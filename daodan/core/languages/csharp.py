@@ -4,7 +4,6 @@ C# language adapter, read from the Tree-sitter tree; a file whose grammar does n
 
 from __future__ import annotations
 
-import threading
 from typing import Any
 
 from . import _treesitter
@@ -51,38 +50,16 @@ def _is_internal_import(module: str) -> bool:
     return not (module == "System" or module.startswith("System.") or module.startswith(_CSHARP_STDLIB_PREFIXES))
 
 
-class _ThreadLocalErrorHolder:
-    def __init__(self) -> None:
-        self._local = threading.local()
-
-    def __setitem__(self, key: str, value: str) -> None:
-        d = getattr(self._local, "data", None)
-        if d is None:
-            d = {}
-            self._local.data = d
-        d[key] = value
-
-    def pop(self, key: str, default: str | None = None) -> str | None:
-        d = getattr(self._local, "data", None)
-        if d is None:
-            return default
-        return d.pop(key, default)
-
-
-_TS_ERROR_HOLDER = _ThreadLocalErrorHolder()
-
-
-def _ts_parse(content: str) -> ParseResult | None:
+def _ts_parse(content: str) -> tuple[ParseResult | None, str | None]:
     pair = _treesitter.get_parser(_LANGUAGE_NAME)
     if pair is None:
-        return None
+        return None, None
     parser, _lang = pair
     src = content.encode("utf-8")
     try:
         tree = parser.parse(src)
     except Exception as exc:
-        _TS_ERROR_HOLDER["last"] = f"{type(exc).__name__}: {exc}"
-        return None
+        return None, f"{type(exc).__name__}: {exc}"
 
     classes: list[ClassInfo] = []
     functions: list[FunctionInfo] = []
@@ -259,6 +236,12 @@ def _ts_parse(content: str) -> ParseResult | None:
     if err:
         notes.append(err)
 
+    semantic = None
+    try:  # a syntax error is read around (`semantic._around`)
+        semantic = csharp_semantics(tree.root_node, src)
+    except (RecursionError, ValueError, TypeError, AttributeError) as exc:
+        notes.append(f"semantic unavailable: {type(exc).__name__}: {exc}")
+
     return ParseResult(
         file_path="",
         language=_LANGUAGE_NAME,
@@ -269,18 +252,17 @@ def _ts_parse(content: str) -> ParseResult | None:
         exported_symbols=exported,
         external_calls=scan_ast_external_calls(tree.root_node, src, content, _LANGUAGE_NAME, _APIS),
         notes=notes,
-        semantic=csharp_semantics(tree.root_node, src),
-    )
+        semantic=semantic,
+    ), None
 
 
 class _CSharpAdapter(LanguageAdapter):
     language = _LANGUAGE_NAME
 
     def parse_source(self, content: str, file_path: str) -> ParseResult:
-        _TS_ERROR_HOLDER.pop("last", None)
-        result = _ts_parse(content)
+        result, error = _ts_parse(content)
         if result is None:
-            result = unread(_LANGUAGE_NAME, _LANGUAGE_NAME, _TS_ERROR_HOLDER.pop("last", None))
+            result = unread(_LANGUAGE_NAME, _LANGUAGE_NAME, error)
         result.file_path = file_path
         return result
 

@@ -274,12 +274,10 @@ def test_node_installs_from_its_release_checked_against_shasums256(sandbox, caps
     project = _project(sandbox, "python")
     sandbox["web"].pages.update(_node_release())
     directory = runtime.node(project)
-    script = runtime.npm_package(project, directory, "@sourcegraph/scip-python", python.VERSION)
-    assert script.is_file()
+    assert (directory / rx.executable_name("node")).is_file()
     assert not any("SHASUMS256" in url for url in sandbox["web"].asked)
     out = capsys.readouterr().out
     assert f"installing node {runtime.NODE_VERSION} into" in out
-    assert f"installing scip-python {python.VERSION} into" in out
 
 
 def test_a_wrong_checksum_is_refused(sandbox):
@@ -302,22 +300,11 @@ def test_a_download_that_cannot_happen_is_unavailable_with_its_cause(sandbox):
     assert sandbox["fake"].runs() == []
 
 
-def test_an_install_that_crashes_states_the_first_line_of_its_error(sandbox):
-    project = _project(sandbox, "python")
-    _tools(project, "python")
-    shutil.rmtree(rx.shared_engine_dir("scip-python"))
+def test_an_install_that_crashes_states_the_first_line_of_its_error():
     trace = "fatal error: out of memory\n" + "runtime.frame()\n\truntime/malloc.go:2141\n" * 60 + "runtime.rt0_go()\n"
-    fake = sandbox["fake"]
-
-    def crashing(command, *args, **kwargs):
-        if {"install", "--prefix"} <= {str(part) for part in command}:  # npm's, of the indexer
-            raise subprocess.CalledProcessError(2, command, "", trace)
-        return fake(command, *args, **kwargs)
-
-    sandbox["monkeypatch"].setattr(subprocess, "run", crashing)
-    directory = runtime.node(project)
     with pytest.raises(runtime.Unavailable) as raised:
-        runtime.npm_package(project, directory, "@sourcegraph/scip-python", python.VERSION)
+        with runtime.fetching(f"Node {runtime.NODE_VERSION}", "nodejs.org"):
+            raise subprocess.CalledProcessError(2, ["node"], "", trace)
     assert "(exit code 2)" in raised.value.reason
     assert "fatal error: out of memory" in raised.value.reason and raised.value.reason.endswith("runtime.rt0_go()")
     assert len(raised.value.reason) < 1200
@@ -466,6 +453,21 @@ def test_where_scip_python_cannot_start_it_runs_in_a_container_over_the_host_env
     assert built["python"]["edges"] == expected["python"]["edges"] and built["python"]["edges"]
 
 
+@pytest.mark.parametrize("free, heap", [(2, 2048), (12.5, 8192)])
+def test_the_heap_of_scip_python_follows_the_memory_of_its_container(sandbox, free, heap):
+    """paperless-ngx on a Windows PC with 16 GB: with a fixed heap of 1,536 MB scip-python aborted (exit 134) at
+    1.9 GB in a container of 10 GB, and Python had no graph."""
+    from daodan.core import container, preparation
+    project = _project(sandbox, "python")
+    box = _container_python(sandbox, Box(FIXTURES / "python/index.scip"))
+    sandbox["monkeypatch"].setattr(container, "free_memory", lambda: int(free * 2**30))
+    python.index(project, sandbox["root"] / "work", environment=_environment(sandbox["root"]))
+    asked = box.asked[0]
+    assert preparation.node.heap_mb(asked["memory"]) == heap
+    assert asked["env"]["NODE_OPTIONS"] == f"--max-old-space-size={heap}"
+    assert "NODE_OPTIONS" not in asked["command"][2]  # the script does not replace it
+
+
 def test_where_scip_python_cannot_start_and_no_container_engine_answers_it_is_unavailable(sandbox):
     from daodan.core import container
     project = _project(sandbox, "python")
@@ -502,18 +504,10 @@ def test_under_one_gigabyte_of_disk_nothing_is_downloaded(sandbox):
 def test_node_and_npm_keep_their_caches_in_the_shared_directory(sandbox):
     project = _project(sandbox, "python")
     _tools(project, "python")
-    shutil.rmtree(rx.shared_engine_dir("scip-python"))
     directory = runtime.node(project)
-    runtime.npm_package(project, directory, "@sourcegraph/scip-python", python.VERSION)
-    fake = sandbox["fake"]
-    started = [(command, env) for (command, _cwd), env in zip(fake.calls, fake.envs)
-               if Path(command[0]).stem in ("node", "npm")]
-    assert {Path(command[0]).stem for command, _env in started} == {"node"}  # npm's own script runs on Daodan's Node
-    assert len(started) == 1
-    for command, env in started:
-        assert env is not None, command
-        assert Path(env["npm_config_cache"]).is_relative_to(sandbox["cache"])
-        assert Path(env["NODE_COMPILE_CACHE"]).is_relative_to(sandbox["cache"])
+    env = runtime.environment(directory)
+    assert Path(env["npm_config_cache"]).is_relative_to(sandbox["cache"])
+    assert Path(env["NODE_COMPILE_CACHE"]).is_relative_to(sandbox["cache"])
 
 
 def _rooted(index: Path, root: str) -> bytes:

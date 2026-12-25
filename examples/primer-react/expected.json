@@ -51,6 +51,18 @@
     {
       "path": "script/build-docs",
       "language": "Shell"
+    },
+    {
+      "path": "script/check-package-release-age.mts",
+      "language": "TypeScript"
+    },
+    {
+      "path": "packages/react/script/react-compiler.mjs",
+      "language": "JavaScript"
+    },
+    {
+      "path": "script/component-status-project/deploy.rb",
+      "language": "Ruby"
     }
   ],
   "excluded": [
@@ -77,7 +89,10 @@
         "script",
         "e2e"
       ],
-      "depends_on": [],
+      "depends_on": [
+        "@primer/doc-gen",
+        "@primer/react-compiler-check"
+      ],
       "config": {
         "nested_modules": [
           "examples/codesandbox",
@@ -312,6 +327,11 @@
       "tool": "node",
       "version": "^22.18 || ^24.11 || >=26",
       "declared_in": "package.json#engines.node"
+    },
+    {
+      "tool": "node",
+      "version": "v26.4.0",
+      "declared_in": ".nvmrc"
     },
     {
       "tool": "npm",
@@ -2567,6 +2587,26 @@
       "name": "Playwright",
       "unit": "primer",
       "evidence": "playwright.config.ts#L2"
+    },
+    {
+      "name": "styled-components",
+      "unit": "@primer/styled-react",
+      "evidence": "packages/styled-react/src/components/BaseStyles.tsx#L9"
+    },
+    {
+      "name": "Next.js",
+      "unit": "example-nextjs",
+      "evidence": "examples/nextjs/package.json#L15"
+    },
+    {
+      "name": "Storybook",
+      "unit": "@primer/styled-react",
+      "evidence": "packages/styled-react/.storybook/main.ts#L14"
+    },
+    {
+      "name": "Model Context Protocol SDK",
+      "unit": "@primer/mcp",
+      "evidence": "packages/mcp/src/server.ts#L1"
     }
   ],
   "services": [
@@ -2579,6 +2619,66 @@
       "name": "Primer public documentation",
       "kind": "http",
       "evidence": "packages/mcp/src/server.ts#L150"
+    },
+    {
+      "name": "npm registry",
+      "kind": "package registry",
+      "evidence": "package.json#L36"
+    },
+    {
+      "name": "GitHub",
+      "kind": "api",
+      "evidence": ".github/workflows/release-schedule.yml#L190"
+    },
+    {
+      "name": "Github Pages",
+      "kind": "hosting",
+      "evidence": ".github/workflows/deploy_preview.yml#L65"
+    },
+    {
+      "name": "GitHub CodeQL",
+      "kind": "code scanning",
+      "evidence": ".github/workflows/codeql.yml#L45"
+    },
+    {
+      "name": "GitHub Copilot",
+      "kind": "agent engine",
+      "evidence": ".github/workflows/fix-flaky-tests.md#L19"
+    },
+    {
+      "name": "Figma",
+      "kind": "design tool",
+      "evidence": ".github/workflows/figma_connect_publish.yml#L34"
+    },
+    {
+      "name": "Pagerduty",
+      "kind": "on-call schedule",
+      "evidence": ".github/actions/pagerduty/action.yml#L73"
+    },
+    {
+      "name": "Datadog",
+      "kind": "metrics",
+      "evidence": ".github/workflows/codescan.yml#L69"
+    },
+    {
+      "name": "Dependabot",
+      "kind": "dependency updates",
+      "evidence": ".github/dependabot.yml#L8"
+    },
+    {
+      "name": "Microsoft Container Registry",
+      "kind": "container registry",
+      "evidence": ".github/workflows/ci.yml#L145"
+    },
+    {
+      "name": "GitHub Container Registry",
+      "kind": "container registry",
+      "evidence": ".github/workflows/fix-flaky-tests.lock.yml#L700"
+    },
+    {
+      "name": "unpkg",
+      "kind": "cdn",
+      "evidence": "packages/react/.storybook/index.html#L7"
     }
   ],
   "needs": {
@@ -2589,6 +2689,9 @@
     "The private root starts Storybook through the @primer/react workspace. Its default build excludes example apps.",
     "The root build:docs commands generate static Storybook artifacts under docs/public, with no separate docs package manifest.",
     "The standard npm lockfile links the example packages to workspace copies of Primer. Published peer declarations remain consumer obligations.",
-    "CI tests React 18 and React 19. Browser snapshots and automated accessibility use Playwright separately from Vitest."
+    "CI tests React 18 and React 19. Browser snapshots and automated accessibility use Playwright separately from Vitest.",
+    "The @primer/styled-react Storybook has no story file, although CI builds it and serves it on port 6007.",
+    "Five manifests, the root included, belong to code that imports @primer/vitest-config or another workspace package without declaring it. The imports work only through the workspace links.",
+    "@primer/mcp needs packages/react/generated/components.json, which git ignores and the @primer/react build writes."
   ]
 }

@@ -146,7 +146,8 @@
         "lombok",
         "junit",
         "wiremock",
-        "testcontainers"
+        "testcontainers",
+        "spring-security"
       ],
       "runnable": false,
       "description": "The Spring Boot Admin server library: instance registry, status polling, event store, notifiers and the REST API that an application enables with @EnableAdminServer.",
@@ -192,7 +193,8 @@
         "thymeleaf",
         "frontend-maven-plugin",
         "lombok",
-        "junit"
+        "junit",
+        "spring-security"
       ],
       "runnable": false,
       "description": "Jar that packages the admin web UI and its Spring configuration (templates, resources, UI extensions) into the admin server.",
@@ -249,7 +251,10 @@
         "storybook",
         "msw",
         "eslint",
-        "prettier"
+        "prettier",
+        "react",
+        "vue",
+        "jsdom"
       ],
       "runnable": true,
       "description": "The Vue 3 single-page admin UI that shows the registered applications, their health, metrics, logs and actuator endpoints.",
@@ -286,7 +291,8 @@
         "spring-cloud-netflix-eureka",
         "spring-cloud-kubernetes",
         "project-reactor",
-        "junit"
+        "junit",
+        "spring-security"
       ],
       "runnable": false,
       "description": "Spring Cloud discovery support for the admin server: registers instances found through a DiscoveryClient (Eureka, Consul, Kubernetes).",
@@ -506,7 +512,8 @@
         "typescript",
         "mdx",
         "mermaid",
-        "dotenv"
+        "dotenv",
+        "react-dom"
       ],
       "runnable": false,
       "description": "The Docusaurus documentation site of Spring Boot Admin.",
@@ -613,7 +620,8 @@
       "toolchains": [],
       "technologies": [
         "vue3",
-        "vite"
+        "vite",
+        "vue"
       ],
       "runnable": false,
       "description": "Vue sources of the sample custom UI extension, built with Vite.",
@@ -1559,7 +1567,8 @@
         "spring-boot-admin-samples/spring-boot-admin-sample-eureka/docker-compose.yml:6"
       ],
       "used_by": [
-        "spring-boot-admin-server-cloud/src/main/java/de/codecentric/boot/admin/server/cloud/discovery/EurekaServiceInstanceConverter.java::EurekaServiceInstanceConverter"
+        "spring-boot-admin-server-cloud/src/main/java/de/codecentric/boot/admin/server/cloud/discovery/EurekaServiceInstanceConverter.java::EurekaServiceInstanceConverter",
+        "spring-boot-admin-server-cloud/src/main/java/de/codecentric/boot/admin/server/cloud/discovery/InstanceDiscoveryListener.java:132"
       ]
     },
     {
@@ -2811,7 +2820,7 @@
   ],
   "stores": {
     "event_store/spring-boot-admin-event-store": {
-      "node_type": "entit\u00e0",
+      "node_type": "entità",
       "kind": "ConcurrentMap / Hazelcast IMap",
       "declared_in": [
         "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/eventstore/ConcurrentMapEventStore.java:88",
@@ -2828,7 +2837,7 @@
       ]
     },
     "memory/instance_snapshots": {
-      "node_type": "entit\u00e0",
+      "node_type": "entità",
       "kind": "ConcurrentHashMap",
       "declared_in": [
         "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/domain/entities/SnapshottingInstanceRepository.java:48"
@@ -2844,7 +2853,7 @@
       ]
     },
     "notification_filters/spring-boot-admin-notification-filters": {
-      "node_type": "entit\u00e0",
+      "node_type": "entità",
       "kind": "ConcurrentMap / Hazelcast IMap",
       "declared_in": [
         "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/notify/filter/FilteringNotifier.java:49",
@@ -2860,7 +2869,7 @@
       ]
     },
     "sent_notifications/spring-boot-admin-sent-notifications": {
-      "node_type": "entit\u00e0",
+      "node_type": "entità",
       "kind": "Hazelcast IMap",
       "declared_in": [
         "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/notify/HazelcastNotificationTrigger.java:33",
@@ -2874,7 +2883,7 @@
       ]
     },
     "memory/health_groups_cache": {
-      "node_type": "entit\u00e0",
+      "node_type": "entità",
       "kind": "ConcurrentHashMap",
       "declared_in": [
         "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/services/InMemoryHealthGroupsCache.java:29"
@@ -2889,7 +2898,7 @@
       ]
     },
     "memory/per_instance_cookies": {
-      "node_type": "entit\u00e0",
+      "node_type": "entità",
       "kind": "ConcurrentHashMap of CookieManager",
       "declared_in": [
         "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/client/cookies/JdkPerInstanceCookieStore.java:49"
@@ -2903,7 +2912,7 @@
       ]
     },
     "browser/application_store": {
-      "node_type": "funzionalit\u00e0",
+      "node_type": "funzionalità",
       "kind": "In-browser RxJS Map store",
       "declared_in": [
         "spring-boot-admin-server-ui/src/main/frontend/store.ts:59"
@@ -3029,7 +3038,9 @@
         ".github/workflows/release-to-maven-central.yml:55"
       ],
       "reads": [
-        ".settings.xml:16"
+        ".settings.xml:16",
+        ".github/workflows/release-to-maven-central.yml:55",
+        ".github/workflows/release-to-maven-central.yml:77"
       ]
     },
     {
@@ -3049,6 +3060,159 @@
       ],
       "reads": [
         "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/config/AdminServerAutoConfiguration.java:95"
+      ]
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "declared_in": [
+        ".github/workflows/build-main.yml:89",
+        ".github/workflows/release-to-maven-central.yml:120"
+      ],
+      "reads": [
+        ".github/workflows/build-main.yml:89",
+        ".github/workflows/release-to-maven-central.yml:120",
+        ".github/milestones.sh:53"
+      ]
+    },
+    {
+      "key": "GH_TOKEN",
+      "declared_in": [
+        ".github/workflows/issue-metrics.yml:49"
+      ],
+      "reads": [
+        ".github/workflows/issue-metrics.yml:49"
+      ]
+    },
+    {
+      "key": "SEARCH_QUERY",
+      "declared_in": [
+        ".github/workflows/issue-metrics.yml:50"
+      ],
+      "reads": [
+        ".github/workflows/issue-metrics.yml:50"
+      ]
+    },
+    {
+      "key": "SEMGREP_RULES",
+      "declared_in": [
+        ".github/workflows/vulnerability-scan.yml:25"
+      ],
+      "reads": [
+        ".github/workflows/vulnerability-scan.yml:25"
+      ]
+    },
+    {
+      "key": "MAVEN_GPG_PRIVATE_KEY",
+      "declared_in": [
+        ".github/workflows/release-to-maven-central.yml:51"
+      ],
+      "reads": [
+        ".github/workflows/release-to-maven-central.yml:51"
+      ]
+    },
+    {
+      "key": "JDK_JAVA_OPTIONS",
+      "declared_in": [
+        ".github/workflows/release-to-maven-central.yml:74"
+      ],
+      "reads": [
+        ".github/workflows/release-to-maven-central.yml:74"
+      ]
+    },
+    {
+      "key": "NPM_CONFIG_REGISTRY",
+      "declared_in": [
+        "spring-boot-admin-server-ui/pom.xml:163"
+      ],
+      "reads": [
+        "spring-boot-admin-server-ui/pom.xml:163"
+      ]
+    },
+    {
+      "key": "CI",
+      "declared_in": [],
+      "reads": [
+        "spring-boot-admin-e2e/playwright.config.ts:96"
+      ]
+    },
+    {
+      "key": "EUREKA_INSTANCE_PREFER_IP_ADDRESS",
+      "declared_in": [
+        "spring-boot-admin-samples/spring-boot-admin-sample-eureka/docker-compose.yml:28"
+      ],
+      "reads": [
+        "spring-boot-admin-samples/spring-boot-admin-sample-eureka/docker-compose.yml:28"
+      ]
+    },
+    {
+      "key": "LOGGING_FILE",
+      "declared_in": [
+        "spring-boot-admin-samples/spring-boot-admin-sample-eureka/docker-compose.yml:29"
+      ],
+      "reads": [
+        "spring-boot-admin-samples/spring-boot-admin-sample-eureka/docker-compose.yml:29"
+      ]
+    },
+    {
+      "key": "AUTH",
+      "declared_in": [
+        "spring-boot-admin-samples/spring-boot-admin-sample-eureka/docker-compose.yml:98"
+      ],
+      "reads": [
+        "spring-boot-admin-samples/spring-boot-admin-sample-eureka/docker-compose.yml:98"
+      ]
+    },
+    {
+      "key": "TRAVIS",
+      "declared_in": [],
+      "reads": [
+        "spring-boot-admin-samples/pom.xml:113"
+      ]
+    },
+    {
+      "key": "MAVEN_USER_HOME",
+      "declared_in": [],
+      "reads": [
+        "mvnw:145"
+      ]
+    },
+    {
+      "key": "MVNW_USERNAME",
+      "declared_in": [],
+      "reads": [
+        "mvnw:209"
+      ]
+    },
+    {
+      "key": "MVNW_PASSWORD",
+      "declared_in": [],
+      "reads": [
+        "mvnw:189"
+      ]
+    },
+    {
+      "key": "OSS_SONATYPE_USERNAME",
+      "declared_in": [
+        ".github/workflows/release-to-maven-central.yml:75"
+      ],
+      "reads": [
+        ".github/workflows/release-to-maven-central.yml:75"
+      ]
+    },
+    {
+      "key": "OSS_SONATYPE_PASSWORD",
+      "declared_in": [
+        ".github/workflows/release-to-maven-central.yml:76"
+      ],
+      "reads": [
+        ".github/workflows/release-to-maven-central.yml:76"
+      ]
+    },
+    {
+      "key": "GITHUB_ENV",
+      "declared_in": [],
+      "reads": [
+        ".github/workflows/issue-metrics.yml:44"
       ]
     }
   ],

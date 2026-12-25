@@ -66,6 +66,17 @@ def test_cocoapods_inputs_are_inventoried_without_evaluating_ruby(tmp_path):
         assert {path for path, _ in store.iter_listed()} == set(inputs)
 
 
+def test_hidden_build_configuration_is_inventoried_without_admitting_other_hidden_folders(tmp_path):
+    inputs = {
+        ".mvn/wrapper/maven-wrapper.properties": "distributionUrl=https://repo.maven.apache.org/maven2/example.zip",
+        "nested/.buildkite/pipeline.yml": "steps:\n  - command: echo ready",
+        ".pipelines/azure-pipelines.yml": "steps:\n  - task: UseDotNet@2",
+    }
+    manifest, _ = read(tmp_path, {**inputs, ".private/pipeline.yml": "steps: []"})
+    with open_snapshot(manifest) as store:
+        assert {path for path, _ in store.iter_listed()} == set(inputs)
+
+
 def test_the_index_of_a_project_without_a_large_file_is_fresh(tmp_path):
     """Control: the same project as below without the large file gives a fresh lexical index."""
     manifest, _ = read(tmp_path, APP)
@@ -344,3 +355,59 @@ def test_virtual_tree_keeps_its_own_declarations_and_waits_for_nested_python_mod
     assert technologies.owned_files(owner, [owner], requirements) == nested
     docs = {**owner, "paths": ["docs"], "files": []}
     assert technologies.owned_files(docs, [docs], requirements) == {"docs/requirements.txt"}
+
+
+def test_unreadable_and_non_regular_files_stay_out_of_walked_for_git_binary(tmp_path, monkeypatch):
+    import os
+    from daodan.core import confinement, file_inventory
+
+    project = files(tmp_path / "proj", {"app.py": "x = 1\n", "locked.py": "y = 2\n", "secret.bin": "raw\n"})
+    if hasattr(os, "mkfifo"):
+        os.mkfifo(project / "pipe.dat")
+
+    real_stream = confinement._source_stream
+
+    def refusing_stream(path, *args, **kwargs):
+        if path.name == "locked.py":
+            raise PermissionError(13, "Permission denied", str(path))
+        return real_stream(path, *args, **kwargs)
+
+    real_access = os.access
+
+    def refusing_access(path, mode, *args, **kwargs):
+        if isinstance(path, (str, os.PathLike)) and Path(path).name == "secret.bin":
+            return False
+        return real_access(path, mode, *args, **kwargs)
+
+    asked: list[list[str]] = []
+    real_binary = file_inventory.git_binary
+
+    def spy_binary(root, paths):
+        asked.append(list(paths))
+        return real_binary(root, paths)
+
+    monkeypatch.setattr(confinement, "_source_stream", refusing_stream)
+    monkeypatch.setattr(file_inventory.os, "access", refusing_access)
+    monkeypatch.setattr(file_inventory, "git_binary", spy_binary)
+
+    header = file_inventory.write(project, tmp_path / "inventory.sqlite")
+    assert len(asked) == 1
+    assert "app.py" in asked[0]
+    assert "locked.py" not in asked[0]
+    assert "secret.bin" not in asked[0]
+    assert "pipe.dat" not in asked[0]
+    assert "excluded_unknown" not in header
+    assert ("file_unreadable", "locked.py") in {(g["kind"], g["path"]) for g in header.get("gaps", [])}
+
+
+def test_gitattributes_folder_glob_vendored_appears_in_inventory_excluded(tmp_path):
+    from daodan.core import file_inventory
+
+    project = git(files(tmp_path / "proj", {
+        ".gitattributes": "build/** linguist-vendored\n",
+        "main.py": "x = 1\n",
+        "build/gen.py": "x = 1\n",
+    }))
+    header = file_inventory.write(project, tmp_path / "inventory.sqlite")
+    assert header["scope"]["skipped"]["dependency_directories"] == ["build"]
+    assert {"path": "build/", "why": "vendored"} in header["excluded"]

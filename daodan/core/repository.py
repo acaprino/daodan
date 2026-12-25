@@ -10,14 +10,17 @@ repository could name), with `tree_scope.GIT_OPTIONS` (no fsmonitor, no hooks), 
 symbolic link written, and only the transports `ALLOWED` lists. The checkout is shallow, of one branch, and lives
 under the app's work folder at `repositories/<owner>/<name>/<commit>/source`: a commit's checkout is written once and
 reused, and its folder holds the analysis beside the checkout, so that nothing Daodan writes is inside the project;
-the project file (`project.daodan`) is in `repositories/<owner>/<name>`, for every commit.
+the project file (`project.daodan`) is in `repositories/<owner>/<name>`, for every commit. Only the objects of a commit
+compared with it (`commit_changes`) are added to a checkout's Git store afterwards.
 """
 from __future__ import annotations
 
+import contextlib
 import os
 import re
 import secrets
 import shutil
+import stat
 import subprocess
 from pathlib import Path
 
@@ -47,14 +50,18 @@ def parse(address: str) -> dict:
     return {"host": "github.com", "owner": owner, "name": name, "url": f"https://github.com/{owner}/{name}"}
 
 
-def _git(arguments: list[str], work: Path, seconds: int, transports=ALLOWED, cwd: Path | None = None):
-    """Git with nothing of the user's or the system's configuration, never asking, in English."""
+def _git(arguments: list[str], work: Path, seconds: int, transports=ALLOWED, cwd: Path | None = None, text: bool = True,
+         objects: Path | None = None):
+    """Git with nothing of the user's or the system's configuration, never asking, in English. `text` false answers
+    in bytes, as the project's own text needs (a carriage return is not a line's end); `objects`: another store to
+    read from beside the repository's own."""
     work.mkdir(parents=True, exist_ok=True)
     empty = work / "git-config-empty"
     empty.touch(exist_ok=True)
     environment = {**os.environ, "GIT_CONFIG_GLOBAL": str(empty), "GIT_CONFIG_NOSYSTEM": "1",
                    "GIT_TERMINAL_PROMPT": "0", "GIT_ASKPASS": "", "GCM_INTERACTIVE": "never",
-                   "GIT_LFS_SKIP_SMUDGE": "1", "LC_ALL": "C"}
+                   "GIT_LFS_SKIP_SMUDGE": "1", "LC_ALL": "C",
+                   **({"GIT_ALTERNATE_OBJECT_DIRECTORIES": str(objects)} if objects else {})}
     protocols = ["-c", "protocol.allow=never", *(option for name in transports
                                                  for option in ("-c", f"protocol.{name}.allow=always"))]
     git_bin = git_executable()
@@ -62,8 +69,8 @@ def _git(arguments: list[str], work: Path, seconds: int, transports=ALLOWED, cwd
         raise ValueError("git executable not found on PATH")
     command = [git_bin, *GIT_OPTIONS, "-c", "core.symlinks=false", "-c", "core.longpaths=true",
                "-c", "core.excludesFile=", *protocols, *arguments]  # nor the user's ignore file
-    return subprocess.run(command, cwd=cwd, env=environment, capture_output=True, text=True, encoding="utf-8",
-                          errors="replace", timeout=seconds, stdin=subprocess.DEVNULL)
+    return subprocess.run(command, cwd=cwd, env=environment, capture_output=True, timeout=seconds,
+                          stdin=subprocess.DEVNULL, **({"encoding": "utf-8", "errors": "replace"} if text else {}))
 
 
 def _unreached(error: str) -> tuple[str, str]:
@@ -103,6 +110,15 @@ def branches(address: str, work: Path) -> dict:
     return {"repository": found, **_listed(found["url"], Path(work))}
 
 
+def _unlock(_remove, path: str, _error: BaseException) -> None:
+    """`shutil.rmtree`'s `onexc`: Windows refuses to delete Git's objects, which are read-only. Never through a link,
+    whose target is not the checkout's."""
+    if not os.path.islink(path):
+        with contextlib.suppress(OSError):
+            os.chmod(path, stat.S_IWRITE)
+            os.unlink(path)
+
+
 def _clone(source: str, branch: str, folder: Path, work: Path, transports=ALLOWED) -> tuple[Path, str, str]:
     """A shallow checkout of `branch` of `source` under `folder`, in `CHECKOUT` of the folder named by its commit;
     the checkout's folder, the commit and its date (strict ISO 8601, as Git gives it). A commit already there is not
@@ -131,8 +147,7 @@ def _clone(source: str, branch: str, folder: Path, work: Path, transports=ALLOWE
     except subprocess.TimeoutExpired:
         raise ValueError(f"the checkout did not end in {CLONE_SECONDS} s") from None
     finally:
-        shutil.rmtree(incoming, ignore_errors=True)  # shortcut: read-only objects may stay on Windows, a few KB;
-        # when `.incoming-*` folders are seen to pile up under `work`, clear the read-only bit in `rmtree(onexc=...)`
+        shutil.rmtree(incoming, onexc=_unlock)
 
 
 def checkout(address: str, branch: str, work: Path) -> dict:

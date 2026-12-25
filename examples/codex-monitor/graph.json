@@ -35,6 +35,11 @@
     },
     {
      "tool": "node",
+     "version": "lts/*",
+     "declared_in": ".github/workflows/release.yml:256"
+    },
+    {
+     "tool": "node",
      "version": "nodejs_20",
      "declared_in": "flake.nix:30"
     }
@@ -111,6 +116,16 @@
      "tool": "rust",
      "version": "stable",
      "declared_in": ".github/workflows/release.yml:34"
+    },
+    {
+     "tool": "rust",
+     "version": "stable",
+     "declared_in": ".github/workflows/release.yml:199"
+    },
+    {
+     "tool": "rust",
+     "version": "stable",
+     "declared_in": ".github/workflows/release.yml:260"
     }
    ],
    "technologies": [
@@ -145,10 +160,8 @@
     "base64",
     "objc2",
     "block2",
-    "futures-util",
     "libc",
-    "fix-path-env",
-    "tokio-tungstenite"
+    "fix-path-env"
    ],
    "start": {
     "command": "npm run tauri:dev",
@@ -230,26 +243,49 @@
    "to_root": "src-tauri",
    "kind": "ipc",
    "declared_in": [
-    "src-tauri/tauri.conf.json:10",
-    "src/services/tauri.ts:1",
-    "src/services/events.ts:1"
+    "src/services/tauri.ts:106",
+    "src/services/events.ts:18"
    ],
-   "note": "Vite builds dist/ which Tauri embeds via frontendDist ../dist; runtime webview invokes 125 Rust commands and subscribes to 25 distinct Tauri events (29 event hubs)",
-   "via": "tauri frontend bundle and IPC"
+   "note": "the webview invokes 125 Rust commands and subscribes to 25 distinct Tauri events (29 event hubs)",
+   "via": "Tauri IPC"
+  },
+  {
+   "from": "codex-monitor@src-tauri",
+   "from_root": "src-tauri",
+   "to": "codex-monitor@.",
+   "to_root": ".",
+   "kind": "embeds",
+   "declared_in": [
+    "src-tauri/tauri.conf.json:10",
+    "src-tauri/tauri.conf.json:9"
+   ],
+   "note": "beforeBuildCommand runs npm run build and the Tauri bundle embeds the Vite output through frontendDist ../dist",
+   "via": "tauri frontendDist"
   },
   {
    "from": "codex-monitor_iOS",
    "from_root": "src-tauri/gen/apple",
    "to": "codex-monitor@src-tauri",
    "to_root": "src-tauri",
-   "kind": "ipc",
+   "kind": "dependency",
    "declared_in": [
     "src-tauri/gen/apple/project.yml:76",
-    "src-tauri/gen/apple/project.yml:87",
     "src-tauri/gen/apple/Sources/codex-monitor/main.mm:4"
    ],
-   "note": "Xcode pre-build script runs npm run -- tauri ios xcode-script to compile codex_monitor_lib into libapp.a and calls ffi::start_app()",
-   "via": "native static library FFI"
+   "note": "the iOS target links libapp.a, the static library built from the crate, and calls ffi::start_app() in the same process",
+   "via": "static library libapp.a"
+  },
+  {
+   "from": "codex-monitor_iOS",
+   "from_root": "src-tauri/gen/apple",
+   "to": "codex-monitor@.",
+   "to_root": ".",
+   "kind": "build-dependency",
+   "declared_in": [
+    "src-tauri/gen/apple/project.yml:87"
+   ],
+   "note": "the Xcode pre-build phase runs the npm script tauri of the root package (tauri ios xcode-script) to compile the crate",
+   "via": "npm run tauri"
   }
  ],
  "externals": [
@@ -259,13 +295,15 @@
    "type": "servizio o API",
    "declared_in": [
     "src-tauri/src/backend/app_server.rs:763",
-    "src-tauri/src/shared/account.rs:76",
+    "src-tauri/src/backend/app_server.rs:703",
     "src-tauri/src/shared/codex_core.rs:681"
    ],
    "used_by": [
     "src-tauri/src/backend/app_server.rs::spawn_workspace_session",
+    "src-tauri/src/backend/app_server.rs::check_codex_installation",
     "src-tauri/src/shared/codex_core.rs::codex_login_core",
-    "src-tauri/src/shared/account.rs::read_auth_account"
+    "src-tauri/src/shared/codex_aux_core.rs::codex_doctor_core",
+    "src/features/app/hooks/useAccountSwitching.ts"
    ]
   },
   {
@@ -283,7 +321,8 @@
     "src/features/update/hooks/useUpdater.ts::useUpdater",
     "src-tauri/src/shared/git_ui_core/github.rs::get_github_issues_inner",
     "src-tauri/src/shared/git_ui_core/github.rs::checkout_github_pull_request_inner",
-    "docs/changelog.html"
+    "docs/changelog.html",
+    "src-tauri/src/shared/git_ui_core/commands.rs"
    ]
   },
   {
@@ -406,6 +445,23 @@
    "used_by": [
     "src-tauri/src/shared/workspaces_core/io.rs::open_workspace_in_core"
    ]
+  },
+  {
+   "name": "Git remote hosts",
+   "type": "servizio o API",
+   "declared_in": [
+    "src-tauri/src/shared/workspaces_core/crud_persistence.rs:351",
+    "src-tauri/src/shared/git_ui_core/commands.rs:346",
+    "src-tauri/src/shared/workspaces_core/worktree.rs:618"
+   ],
+   "used_by": [
+    "src-tauri/src/shared/workspaces_core/crud_persistence.rs::add_workspace_from_git_url_core",
+    "src-tauri/src/shared/git_ui_core/commands.rs::push_with_upstream",
+    "src-tauri/src/shared/git_ui_core/commands.rs::fetch_with_default_remote",
+    "src-tauri/src/shared/git_ui_core/commands.rs::pull_with_default_strategy",
+    "src-tauri/src/shared/workspaces_core/worktree.rs::rename_worktree_upstream_core",
+    "src-tauri/src/shared/git_core.rs::git_remote_branch_exists_live"
+   ]
   }
  ],
  "entry_points": {
@@ -413,7 +469,7 @@
   "ipc": [
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "get_app_settings",
     "handler": "src-tauri/src/settings/mod.rs::get_app_settings",
@@ -422,7 +478,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "update_app_settings",
     "handler": "src-tauri/src/settings/mod.rs::update_app_settings",
@@ -431,7 +487,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "get_codex_config_path",
     "handler": "src-tauri/src/settings/mod.rs::get_codex_config_path",
@@ -440,7 +496,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "file_read",
     "handler": "src-tauri/src/files/mod.rs::file_read",
@@ -449,7 +505,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "file_write",
     "handler": "src-tauri/src/files/mod.rs::file_write",
@@ -458,7 +514,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "read_image_as_data_url",
     "handler": "src-tauri/src/files/mod.rs::read_image_as_data_url",
@@ -467,7 +523,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "write_text_file",
     "handler": "src-tauri/src/files/mod.rs::write_text_file",
@@ -476,7 +532,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "get_config_model",
     "handler": "src-tauri/src/codex/mod.rs::get_config_model",
@@ -485,7 +541,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "menu_set_accelerators",
     "handler": "src-tauri/src/menu.rs::menu_set_accelerators",
@@ -495,7 +551,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "set_tray_recent_threads",
     "handler": "src-tauri/src/tray.rs::set_tray_recent_threads",
@@ -504,7 +560,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "set_tray_session_usage",
     "handler": "src-tauri/src/tray.rs::set_tray_session_usage",
@@ -513,7 +569,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "codex_doctor",
     "handler": "src-tauri/src/codex/mod.rs::codex_doctor",
@@ -522,7 +578,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "codex_update",
     "handler": "src-tauri/src/codex/mod.rs::codex_update",
@@ -531,7 +587,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "list_workspaces",
     "handler": "src-tauri/src/workspaces/commands.rs::list_workspaces",
@@ -540,7 +596,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "is_workspace_path_dir",
     "handler": "src-tauri/src/workspaces/commands.rs::is_workspace_path_dir",
@@ -549,7 +605,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "add_workspace",
     "handler": "src-tauri/src/workspaces/commands.rs::add_workspace",
@@ -558,7 +614,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "add_workspace_from_git_url",
     "handler": "src-tauri/src/workspaces/commands.rs::add_workspace_from_git_url",
@@ -567,7 +623,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "add_clone",
     "handler": "src-tauri/src/workspaces/commands.rs::add_clone",
@@ -576,7 +632,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "add_worktree",
     "handler": "src-tauri/src/workspaces/commands.rs::add_worktree",
@@ -585,7 +641,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "worktree_setup_status",
     "handler": "src-tauri/src/workspaces/commands.rs::worktree_setup_status",
@@ -594,7 +650,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "worktree_setup_mark_ran",
     "handler": "src-tauri/src/workspaces/commands.rs::worktree_setup_mark_ran",
@@ -603,7 +659,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "remove_workspace",
     "handler": "src-tauri/src/workspaces/commands.rs::remove_workspace",
@@ -612,7 +668,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "remove_worktree",
     "handler": "src-tauri/src/workspaces/commands.rs::remove_worktree",
@@ -621,7 +677,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "rename_worktree",
     "handler": "src-tauri/src/workspaces/commands.rs::rename_worktree",
@@ -630,7 +686,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "rename_worktree_upstream",
     "handler": "src-tauri/src/workspaces/commands.rs::rename_worktree_upstream",
@@ -639,7 +695,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "apply_worktree_changes",
     "handler": "src-tauri/src/workspaces/commands.rs::apply_worktree_changes",
@@ -648,7 +704,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "update_workspace_settings",
     "handler": "src-tauri/src/workspaces/commands.rs::update_workspace_settings",
@@ -657,7 +713,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "set_workspace_runtime_codex_args",
     "handler": "src-tauri/src/workspaces/commands.rs::set_workspace_runtime_codex_args",
@@ -666,7 +722,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "start_thread",
     "handler": "src-tauri/src/codex/mod.rs::start_thread",
@@ -675,7 +731,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "send_user_message",
     "handler": "src-tauri/src/codex/mod.rs::send_user_message",
@@ -684,7 +740,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "turn_steer",
     "handler": "src-tauri/src/codex/mod.rs::turn_steer",
@@ -693,7 +749,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "turn_interrupt",
     "handler": "src-tauri/src/codex/mod.rs::turn_interrupt",
@@ -702,7 +758,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "start_review",
     "handler": "src-tauri/src/codex/mod.rs::start_review",
@@ -711,7 +767,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "respond_to_server_request",
     "handler": "src-tauri/src/codex/mod.rs::respond_to_server_request",
@@ -720,7 +776,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "remember_approval_rule",
     "handler": "src-tauri/src/codex/mod.rs::remember_approval_rule",
@@ -729,7 +785,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "generate_commit_message",
     "handler": "src-tauri/src/codex/mod.rs::generate_commit_message",
@@ -738,7 +794,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "generate_run_metadata",
     "handler": "src-tauri/src/codex/mod.rs::generate_run_metadata",
@@ -747,7 +803,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "generate_agent_description",
     "handler": "src-tauri/src/codex/mod.rs::generate_agent_description",
@@ -756,7 +812,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "resume_thread",
     "handler": "src-tauri/src/codex/mod.rs::resume_thread",
@@ -765,7 +821,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "read_thread",
     "handler": "src-tauri/src/codex/mod.rs::read_thread",
@@ -774,7 +830,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "thread_live_subscribe",
     "handler": "src-tauri/src/codex/mod.rs::thread_live_subscribe",
@@ -783,7 +839,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "thread_live_unsubscribe",
     "handler": "src-tauri/src/codex/mod.rs::thread_live_unsubscribe",
@@ -792,7 +848,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "fork_thread",
     "handler": "src-tauri/src/codex/mod.rs::fork_thread",
@@ -801,7 +857,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "list_threads",
     "handler": "src-tauri/src/codex/mod.rs::list_threads",
@@ -810,7 +866,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "list_mcp_server_status",
     "handler": "src-tauri/src/codex/mod.rs::list_mcp_server_status",
@@ -819,7 +875,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "archive_thread",
     "handler": "src-tauri/src/codex/mod.rs::archive_thread",
@@ -828,7 +884,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "compact_thread",
     "handler": "src-tauri/src/codex/mod.rs::compact_thread",
@@ -837,7 +893,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "set_thread_name",
     "handler": "src-tauri/src/codex/mod.rs::set_thread_name",
@@ -846,7 +902,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "collaboration_mode_list",
     "handler": "src-tauri/src/codex/mod.rs::collaboration_mode_list",
@@ -855,7 +911,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "connect_workspace",
     "handler": "src-tauri/src/workspaces/commands.rs::connect_workspace",
@@ -864,7 +920,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "get_git_status",
     "handler": "src-tauri/src/git/mod.rs::get_git_status",
@@ -873,7 +929,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "init_git_repo",
     "handler": "src-tauri/src/git/mod.rs::init_git_repo",
@@ -882,7 +938,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "create_github_repo",
     "handler": "src-tauri/src/git/mod.rs::create_github_repo",
@@ -891,7 +947,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "list_git_roots",
     "handler": "src-tauri/src/git/mod.rs::list_git_roots",
@@ -900,7 +956,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "get_git_diffs",
     "handler": "src-tauri/src/git/mod.rs::get_git_diffs",
@@ -909,7 +965,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "get_git_log",
     "handler": "src-tauri/src/git/mod.rs::get_git_log",
@@ -918,7 +974,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "get_git_commit_diff",
     "handler": "src-tauri/src/git/mod.rs::get_git_commit_diff",
@@ -927,7 +983,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "get_git_remote",
     "handler": "src-tauri/src/git/mod.rs::get_git_remote",
@@ -936,7 +992,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "stage_git_file",
     "handler": "src-tauri/src/git/mod.rs::stage_git_file",
@@ -945,7 +1001,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "stage_git_all",
     "handler": "src-tauri/src/git/mod.rs::stage_git_all",
@@ -954,7 +1010,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "unstage_git_file",
     "handler": "src-tauri/src/git/mod.rs::unstage_git_file",
@@ -963,7 +1019,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "revert_git_file",
     "handler": "src-tauri/src/git/mod.rs::revert_git_file",
@@ -972,7 +1028,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "revert_git_all",
     "handler": "src-tauri/src/git/mod.rs::revert_git_all",
@@ -981,7 +1037,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "commit_git",
     "handler": "src-tauri/src/git/mod.rs::commit_git",
@@ -990,7 +1046,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "push_git",
     "handler": "src-tauri/src/git/mod.rs::push_git",
@@ -999,7 +1055,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "pull_git",
     "handler": "src-tauri/src/git/mod.rs::pull_git",
@@ -1008,7 +1064,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "fetch_git",
     "handler": "src-tauri/src/git/mod.rs::fetch_git",
@@ -1017,7 +1073,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "sync_git",
     "handler": "src-tauri/src/git/mod.rs::sync_git",
@@ -1026,7 +1082,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "get_github_issues",
     "handler": "src-tauri/src/git/mod.rs::get_github_issues",
@@ -1035,7 +1091,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "get_github_pull_requests",
     "handler": "src-tauri/src/git/mod.rs::get_github_pull_requests",
@@ -1044,7 +1100,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "get_github_pull_request_diff",
     "handler": "src-tauri/src/git/mod.rs::get_github_pull_request_diff",
@@ -1053,7 +1109,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "get_github_pull_request_comments",
     "handler": "src-tauri/src/git/mod.rs::get_github_pull_request_comments",
@@ -1062,7 +1118,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "checkout_github_pull_request",
     "handler": "src-tauri/src/git/mod.rs::checkout_github_pull_request",
@@ -1071,7 +1127,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "list_workspace_files",
     "handler": "src-tauri/src/workspaces/commands.rs::list_workspace_files",
@@ -1080,7 +1136,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "read_workspace_file",
     "handler": "src-tauri/src/workspaces/commands.rs::read_workspace_file",
@@ -1089,7 +1145,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "open_workspace_in",
     "handler": "src-tauri/src/workspaces/commands.rs::open_workspace_in",
@@ -1098,7 +1154,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "get_open_app_icon",
     "handler": "src-tauri/src/workspaces/commands.rs::get_open_app_icon",
@@ -1107,7 +1163,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "list_git_branches",
     "handler": "src-tauri/src/git/mod.rs::list_git_branches",
@@ -1116,7 +1172,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "checkout_git_branch",
     "handler": "src-tauri/src/git/mod.rs::checkout_git_branch",
@@ -1125,7 +1181,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "create_git_branch",
     "handler": "src-tauri/src/git/mod.rs::create_git_branch",
@@ -1134,7 +1190,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "model_list",
     "handler": "src-tauri/src/codex/mod.rs::model_list",
@@ -1143,7 +1199,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "experimental_feature_list",
     "handler": "src-tauri/src/codex/mod.rs::experimental_feature_list",
@@ -1152,7 +1208,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "set_codex_feature_flag",
     "handler": "src-tauri/src/codex/mod.rs::set_codex_feature_flag",
@@ -1161,7 +1217,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "get_agents_settings",
     "handler": "src-tauri/src/codex/mod.rs::get_agents_settings",
@@ -1170,7 +1226,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "set_agents_core_settings",
     "handler": "src-tauri/src/codex/mod.rs::set_agents_core_settings",
@@ -1179,7 +1235,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "create_agent",
     "handler": "src-tauri/src/codex/mod.rs::create_agent",
@@ -1188,7 +1244,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "update_agent",
     "handler": "src-tauri/src/codex/mod.rs::update_agent",
@@ -1197,7 +1253,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "delete_agent",
     "handler": "src-tauri/src/codex/mod.rs::delete_agent",
@@ -1206,7 +1262,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "read_agent_config_toml",
     "handler": "src-tauri/src/codex/mod.rs::read_agent_config_toml",
@@ -1215,7 +1271,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "write_agent_config_toml",
     "handler": "src-tauri/src/codex/mod.rs::write_agent_config_toml",
@@ -1224,7 +1280,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "account_rate_limits",
     "handler": "src-tauri/src/codex/mod.rs::account_rate_limits",
@@ -1233,7 +1289,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "account_read",
     "handler": "src-tauri/src/codex/mod.rs::account_read",
@@ -1242,7 +1298,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "codex_login",
     "handler": "src-tauri/src/codex/mod.rs::codex_login",
@@ -1251,7 +1307,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "codex_login_cancel",
     "handler": "src-tauri/src/codex/mod.rs::codex_login_cancel",
@@ -1260,7 +1316,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "skills_list",
     "handler": "src-tauri/src/codex/mod.rs::skills_list",
@@ -1269,7 +1325,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "apps_list",
     "handler": "src-tauri/src/codex/mod.rs::apps_list",
@@ -1278,7 +1334,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "prompts_list",
     "handler": "src-tauri/src/prompts.rs::prompts_list",
@@ -1287,7 +1343,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "prompts_create",
     "handler": "src-tauri/src/prompts.rs::prompts_create",
@@ -1296,7 +1352,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "prompts_update",
     "handler": "src-tauri/src/prompts.rs::prompts_update",
@@ -1305,7 +1361,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "prompts_delete",
     "handler": "src-tauri/src/prompts.rs::prompts_delete",
@@ -1314,7 +1370,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "prompts_move",
     "handler": "src-tauri/src/prompts.rs::prompts_move",
@@ -1323,7 +1379,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "prompts_workspace_dir",
     "handler": "src-tauri/src/prompts.rs::prompts_workspace_dir",
@@ -1332,7 +1388,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "prompts_global_dir",
     "handler": "src-tauri/src/prompts.rs::prompts_global_dir",
@@ -1341,7 +1397,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "terminal_open",
     "handler": "src-tauri/src/terminal.rs::terminal_open",
@@ -1351,7 +1407,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "terminal_write",
     "handler": "src-tauri/src/terminal.rs::terminal_write",
@@ -1361,7 +1417,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "terminal_resize",
     "handler": "src-tauri/src/terminal.rs::terminal_resize",
@@ -1371,7 +1427,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "terminal_close",
     "handler": "src-tauri/src/terminal.rs::terminal_close",
@@ -1381,7 +1437,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "dictation_model_status",
     "handler": "src-tauri/src/dictation/real.rs::dictation_model_status",
@@ -1391,7 +1447,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "dictation_download_model",
     "handler": "src-tauri/src/dictation/real.rs::dictation_download_model",
@@ -1401,7 +1457,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "dictation_cancel_download",
     "handler": "src-tauri/src/dictation/real.rs::dictation_cancel_download",
@@ -1411,7 +1467,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "dictation_remove_model",
     "handler": "src-tauri/src/dictation/real.rs::dictation_remove_model",
@@ -1421,7 +1477,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "dictation_start",
     "handler": "src-tauri/src/dictation/real.rs::dictation_start",
@@ -1431,7 +1487,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "dictation_request_permission",
     "handler": "src-tauri/src/dictation/real.rs::dictation_request_permission",
@@ -1441,7 +1497,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "dictation_stop",
     "handler": "src-tauri/src/dictation/real.rs::dictation_stop",
@@ -1451,7 +1507,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "dictation_cancel",
     "handler": "src-tauri/src/dictation/real.rs::dictation_cancel",
@@ -1461,7 +1517,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "local_usage_snapshot",
     "handler": "src-tauri/src/local_usage.rs::local_usage_snapshot",
@@ -1470,7 +1526,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "is_macos_debug_build",
     "handler": "src-tauri/src/notifications.rs::is_macos_debug_build",
@@ -1479,7 +1535,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "app_build_type",
     "handler": "src-tauri/src/notifications.rs::app_build_type",
@@ -1488,7 +1544,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "send_notification_fallback",
     "handler": "src-tauri/src/notifications.rs::send_notification_fallback",
@@ -1497,7 +1553,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "tailscale_status",
     "handler": "src-tauri/src/tailscale/mod.rs::tailscale_status",
@@ -1506,7 +1562,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "tailscale_daemon_command_preview",
     "handler": "src-tauri/src/tailscale/mod.rs::tailscale_daemon_command_preview",
@@ -1515,7 +1571,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "tailscale_daemon_start",
     "handler": "src-tauri/src/tailscale/mod.rs::tailscale_daemon_start",
@@ -1524,7 +1580,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "tailscale_daemon_stop",
     "handler": "src-tauri/src/tailscale/mod.rs::tailscale_daemon_stop",
@@ -1533,7 +1589,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "tailscale_daemon_status",
     "handler": "src-tauri/src/tailscale/mod.rs::tailscale_daemon_status",
@@ -1542,7 +1598,7 @@
    },
    {
     "kind": "ipc_command",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "name": "is_mobile_runtime",
     "handler": "src-tauri/src/lib.rs::is_mobile_runtime",
@@ -1553,7 +1609,7 @@
   "rpc": [
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "auth",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/transport.rs::handle_client",
@@ -1562,7 +1618,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "get_codex_config_path",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/codex.rs::try_handle",
@@ -1570,7 +1626,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "get_config_model",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/codex.rs::try_handle",
@@ -1578,7 +1634,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "start_thread",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/codex.rs::try_handle",
@@ -1586,7 +1642,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "resume_thread",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/codex.rs::try_handle",
@@ -1594,7 +1650,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "read_thread",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/codex.rs::try_handle",
@@ -1602,7 +1658,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "thread_live_subscribe",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/codex.rs::try_handle",
@@ -1610,7 +1666,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "thread_live_unsubscribe",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/codex.rs::try_handle",
@@ -1618,7 +1674,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "fork_thread",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/codex.rs::try_handle",
@@ -1626,7 +1682,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "list_threads",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/codex.rs::try_handle",
@@ -1634,7 +1690,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "list_mcp_server_status",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/codex.rs::try_handle",
@@ -1642,7 +1698,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "archive_thread",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/codex.rs::try_handle",
@@ -1650,7 +1706,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "compact_thread",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/codex.rs::try_handle",
@@ -1658,7 +1714,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "set_thread_name",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/codex.rs::try_handle",
@@ -1666,7 +1722,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "send_user_message",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/codex.rs::try_handle",
@@ -1674,7 +1730,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "turn_interrupt",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/codex.rs::try_handle",
@@ -1682,7 +1738,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "turn_steer",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/codex.rs::try_handle",
@@ -1690,7 +1746,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "start_review",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/codex.rs::try_handle",
@@ -1698,7 +1754,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "model_list",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/codex.rs::try_handle",
@@ -1706,7 +1762,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "experimental_feature_list",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/codex.rs::try_handle",
@@ -1714,7 +1770,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "collaboration_mode_list",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/codex.rs::try_handle",
@@ -1722,7 +1778,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "set_codex_feature_flag",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/codex.rs::try_handle",
@@ -1730,7 +1786,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "get_agents_settings",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/codex.rs::try_handle",
@@ -1738,7 +1794,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "set_agents_core_settings",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/codex.rs::try_handle",
@@ -1746,7 +1802,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "create_agent",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/codex.rs::try_handle",
@@ -1754,7 +1810,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "update_agent",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/codex.rs::try_handle",
@@ -1762,7 +1818,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "delete_agent",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/codex.rs::try_handle",
@@ -1770,7 +1826,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "read_agent_config_toml",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/codex.rs::try_handle",
@@ -1778,7 +1834,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "write_agent_config_toml",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/codex.rs::try_handle",
@@ -1786,7 +1842,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "account_rate_limits",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/codex.rs::try_handle",
@@ -1794,7 +1850,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "account_read",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/codex.rs::try_handle",
@@ -1802,7 +1858,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "codex_login",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/codex.rs::try_handle",
@@ -1810,7 +1866,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "codex_login_cancel",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/codex.rs::try_handle",
@@ -1818,7 +1874,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "skills_list",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/codex.rs::try_handle",
@@ -1826,7 +1882,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "apps_list",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/codex.rs::try_handle",
@@ -1834,7 +1890,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "respond_to_server_request",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/codex.rs::try_handle",
@@ -1842,7 +1898,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "remember_approval_rule",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/codex.rs::try_handle",
@@ -1850,7 +1906,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "codex_doctor",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/codex.rs::try_handle",
@@ -1858,7 +1914,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "generate_run_metadata",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/codex.rs::try_handle",
@@ -1866,7 +1922,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "generate_agent_description",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/codex.rs::try_handle",
@@ -1874,7 +1930,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "ping",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/daemon.rs::try_handle",
@@ -1882,7 +1938,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "daemon_info",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/daemon.rs::try_handle",
@@ -1890,7 +1946,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "daemon_shutdown",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/daemon.rs::try_handle",
@@ -1898,7 +1954,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "menu_set_accelerators",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/daemon.rs::try_handle",
@@ -1906,7 +1962,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "is_macos_debug_build",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/daemon.rs::try_handle",
@@ -1914,7 +1970,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "send_notification_fallback",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/daemon.rs::try_handle",
@@ -1922,7 +1978,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "get_git_status",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/git.rs::try_handle",
@@ -1930,7 +1986,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "init_git_repo",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/git.rs::try_handle",
@@ -1938,7 +1994,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "create_github_repo",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/git.rs::try_handle",
@@ -1946,7 +2002,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "list_git_roots",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/git.rs::try_handle",
@@ -1954,7 +2010,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "get_git_diffs",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/git.rs::try_handle",
@@ -1962,7 +2018,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "get_git_log",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/git.rs::try_handle",
@@ -1970,7 +2026,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "get_git_commit_diff",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/git.rs::try_handle",
@@ -1978,7 +2034,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "get_git_remote",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/git.rs::try_handle",
@@ -1986,7 +2042,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "stage_git_file",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/git.rs::try_handle",
@@ -1994,7 +2050,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "stage_git_all",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/git.rs::try_handle",
@@ -2002,7 +2058,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "unstage_git_file",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/git.rs::try_handle",
@@ -2010,7 +2066,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "revert_git_file",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/git.rs::try_handle",
@@ -2018,7 +2074,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "revert_git_all",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/git.rs::try_handle",
@@ -2026,7 +2082,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "commit_git",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/git.rs::try_handle",
@@ -2034,7 +2090,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "push_git",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/git.rs::try_handle",
@@ -2042,7 +2098,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "pull_git",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/git.rs::try_handle",
@@ -2050,7 +2106,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "fetch_git",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/git.rs::try_handle",
@@ -2058,7 +2114,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "sync_git",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/git.rs::try_handle",
@@ -2066,7 +2122,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "get_github_issues",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/git.rs::try_handle",
@@ -2074,7 +2130,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "get_github_pull_requests",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/git.rs::try_handle",
@@ -2082,7 +2138,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "get_github_pull_request_diff",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/git.rs::try_handle",
@@ -2090,7 +2146,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "get_github_pull_request_comments",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/git.rs::try_handle",
@@ -2098,7 +2154,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "checkout_github_pull_request",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/git.rs::try_handle",
@@ -2106,7 +2162,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "list_git_branches",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/git.rs::try_handle",
@@ -2114,7 +2170,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "checkout_git_branch",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/git.rs::try_handle",
@@ -2122,7 +2178,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "create_git_branch",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/git.rs::try_handle",
@@ -2130,7 +2186,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "generate_commit_message",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/git.rs::try_handle",
@@ -2138,7 +2194,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "prompts_list",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/prompts.rs::try_handle",
@@ -2146,7 +2202,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "prompts_workspace_dir",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/prompts.rs::try_handle",
@@ -2154,7 +2210,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "prompts_global_dir",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/prompts.rs::try_handle",
@@ -2162,7 +2218,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "prompts_create",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/prompts.rs::try_handle",
@@ -2170,7 +2226,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "prompts_update",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/prompts.rs::try_handle",
@@ -2178,7 +2234,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "prompts_delete",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/prompts.rs::try_handle",
@@ -2186,7 +2242,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "prompts_move",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/prompts.rs::try_handle",
@@ -2194,7 +2250,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "list_workspaces",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/workspace.rs::try_handle",
@@ -2202,7 +2258,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "is_workspace_path_dir",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/workspace.rs::try_handle",
@@ -2210,7 +2266,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "add_workspace",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/workspace.rs::try_handle",
@@ -2218,7 +2274,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "add_workspace_from_git_url",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/workspace.rs::try_handle",
@@ -2226,7 +2282,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "add_worktree",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/workspace.rs::try_handle",
@@ -2234,7 +2290,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "worktree_setup_status",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/workspace.rs::try_handle",
@@ -2242,7 +2298,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "worktree_setup_mark_ran",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/workspace.rs::try_handle",
@@ -2250,7 +2306,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "connect_workspace",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/workspace.rs::try_handle",
@@ -2258,7 +2314,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "set_workspace_runtime_codex_args",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/workspace.rs::try_handle",
@@ -2266,7 +2322,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "remove_workspace",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/workspace.rs::try_handle",
@@ -2274,7 +2330,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "remove_worktree",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/workspace.rs::try_handle",
@@ -2282,7 +2338,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "rename_worktree",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/workspace.rs::try_handle",
@@ -2290,7 +2346,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "rename_worktree_upstream",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/workspace.rs::try_handle",
@@ -2298,7 +2354,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "update_workspace_settings",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/workspace.rs::try_handle",
@@ -2306,7 +2362,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "list_workspace_files",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/workspace.rs::try_handle",
@@ -2314,7 +2370,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "read_workspace_file",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/workspace.rs::try_handle",
@@ -2322,7 +2378,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "add_clone",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/workspace.rs::try_handle",
@@ -2330,7 +2386,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "file_read",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/workspace.rs::try_handle",
@@ -2338,7 +2394,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "file_write",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/workspace.rs::try_handle",
@@ -2346,7 +2402,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "get_app_settings",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/workspace.rs::try_handle",
@@ -2354,7 +2410,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "update_app_settings",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/workspace.rs::try_handle",
@@ -2362,7 +2418,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "apply_worktree_changes",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/workspace.rs::try_handle",
@@ -2370,7 +2426,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "open_workspace_in",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/workspace.rs::try_handle",
@@ -2378,7 +2434,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "get_open_app_icon",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/workspace.rs::try_handle",
@@ -2386,7 +2442,7 @@
    },
    {
     "kind": "daemon_rpc",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "method": "local_usage_snapshot",
     "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/workspace.rs::try_handle",
@@ -2516,39 +2572,39 @@
     "module": "codex-monitor@.",
     "module_root": ".",
     "symbol": "src/main.tsx",
-    "at": "src/main.tsx:1",
+    "at": "src/main.tsx:92",
     "how": "React webview entry point loaded by index.html"
    },
    {
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "symbol": "src-tauri/src/main.rs::main",
     "at": "src-tauri/src/main.rs:4",
     "how": "Desktop Tauri executable syncing shell PATH via fix_path_env and calling codex_monitor_lib::run()"
    },
    {
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "symbol": "src-tauri/src/lib.rs::run",
     "at": "src-tauri/src/lib.rs:70",
     "how": "Tauri application builder and mobile_entry_point for desktop and iOS"
    },
    {
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "symbol": "src-tauri/src/bin/codex_monitor_daemon.rs::main",
     "at": "src-tauri/src/bin/codex_monitor_daemon.rs:1913",
     "how": "Headless TCP JSON-RPC server (default 127.0.0.1:4732; 0.0.0.0:4732 when launched via daemonctl/Tailscale)"
    },
    {
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "symbol": "src-tauri/src/bin/codex_monitor_daemonctl.rs::main",
     "at": "src-tauri/src/bin/codex_monitor_daemonctl.rs:74",
     "how": "Standalone daemon control CLI (start, stop, status, command-preview)"
    },
    {
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "symbol": "src-tauri/build.rs::main",
     "at": "src-tauri/build.rs:1",
@@ -2788,7 +2844,7 @@
    },
    {
     "kind": "native_menu",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "what": "Desktop application menu event handler",
     "handler": "src-tauri/src/menu.rs::handle_menu_event",
@@ -2796,7 +2852,7 @@
    },
    {
     "kind": "native_tray",
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "what": "macOS status-bar tray menu initialization and thread selection",
     "handler": "src-tauri/src/tray.rs::initialize",
@@ -3645,214 +3701,270 @@
     "at": "src/utils/threadStatus.test.ts"
    },
    {
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "runner": "cargo test",
     "at": "src-tauri/src/backend/app_server.rs:1116"
    },
    {
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "runner": "cargo test",
     "at": "src-tauri/src/bin/codex_monitor_daemon.rs:1687"
    },
    {
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "runner": "cargo test",
     "at": "src-tauri/src/bin/codex_monitor_daemonctl.rs:1286"
    },
    {
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "runner": "cargo test",
     "at": "src-tauri/src/codex/args.rs:40"
    },
    {
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "runner": "cargo test",
     "at": "src-tauri/src/codex/config.rs:120"
    },
    {
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "runner": "cargo test",
     "at": "src-tauri/src/codex/home.rs:199"
    },
    {
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "runner": "cargo test",
     "at": "src-tauri/src/daemon_binary.rs:96"
    },
    {
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "runner": "cargo test",
     "at": "src-tauri/src/files/io.rs:149"
    },
    {
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "runner": "cargo test",
     "at": "src-tauri/src/files/ops.rs:54"
    },
    {
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "runner": "cargo test",
     "at": "src-tauri/src/files/policy.rs:62"
    },
    {
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "runner": "cargo test",
     "at": "src-tauri/src/git_utils.rs:100"
    },
    {
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "runner": "cargo test",
     "at": "src-tauri/src/remote_backend/mod.rs:253"
    },
    {
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "runner": "cargo test",
     "at": "src-tauri/src/settings/mod.rs:75"
    },
    {
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "runner": "cargo test",
     "at": "src-tauri/src/shared/account.rs:170"
    },
    {
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "runner": "cargo test",
     "at": "src-tauri/src/shared/agents_config_core.rs:862"
    },
    {
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "runner": "cargo test",
     "at": "src-tauri/src/shared/codex_aux_core.rs:659"
    },
    {
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "runner": "cargo test",
     "at": "src-tauri/src/shared/codex_core.rs:896"
    },
    {
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "runner": "cargo test",
     "at": "src-tauri/src/shared/git_ui_core/commands.rs:784"
    },
    {
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "runner": "cargo test",
     "at": "src-tauri/src/shared/git_ui_core/tests.rs:22"
    },
    {
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "runner": "cargo test",
     "at": "src-tauri/src/shared/local_usage_core.rs:637"
    },
    {
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "runner": "cargo test",
     "at": "src-tauri/src/shared/workspaces_core/connect.rs:186"
    },
    {
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "runner": "cargo test",
     "at": "src-tauri/src/shared/workspaces_core/crud_persistence.rs:625"
    },
    {
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "runner": "cargo test",
     "at": "src-tauri/src/shared/workspaces_core/helpers.rs:170"
    },
    {
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "runner": "cargo test",
     "at": "src-tauri/src/shared/workspaces_core/io.rs:312"
    },
    {
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "runner": "cargo test",
     "at": "src-tauri/src/shared/workspaces_core/runtime_codex_args.rs:186"
    },
    {
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "runner": "cargo test",
     "at": "src-tauri/src/storage.rs:239"
    },
    {
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "runner": "cargo test",
     "at": "src-tauri/src/tailscale/core.rs:299"
    },
    {
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "runner": "cargo test",
     "at": "src-tauri/src/tailscale/daemon_commands.rs:438"
    },
    {
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "runner": "cargo test",
     "at": "src-tauri/src/tailscale/mod.rs:529"
    },
    {
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "runner": "cargo test",
     "at": "src-tauri/src/terminal.rs:379"
    },
    {
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "runner": "cargo test",
     "at": "src-tauri/src/tray.rs:522"
    },
    {
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "runner": "cargo test",
     "at": "src-tauri/src/types.rs:1213"
    },
    {
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "runner": "cargo test",
     "at": "src-tauri/src/utils.rs:133"
    },
    {
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "runner": "cargo test",
     "at": "src-tauri/src/workspaces/tests.rs:71"
    },
    {
-    "module": "codex-monitor@.",
+    "module": "codex-monitor@src-tauri",
     "module_root": "src-tauri",
     "runner": "cargo test",
     "at": "src-tauri/tests/tauri_config.rs:6"
+   }
+  ],
+  "scheduled": [
+   {
+    "module": "codex-monitor@.",
+    "module_root": ".",
+    "what": "refresh of the open thread from the remote daemon while the window is visible, remote backend mode only",
+    "symbol": "src/features/app/hooks/useRemoteThreadRefreshOnFocus.ts::useRemoteThreadRefreshOnFocus",
+    "at": "src/features/app/hooks/useRemoteThreadRefreshOnFocus.ts:128",
+    "every": "12 seconds",
+    "declared_in": "src/features/app/hooks/useRemoteThreadRefreshOnFocus.ts:5"
+   },
+   {
+    "module": "codex-monitor@.",
+    "module_root": ".",
+    "what": "refresh of the workspace list from the remote daemon, remote backend mode only",
+    "symbol": "src/features/workspaces/hooks/useWorkspaceRefreshOnFocus.ts::useWorkspaceRefreshOnFocus",
+    "at": "src/features/workspaces/hooks/useWorkspaceRefreshOnFocus.ts:85",
+    "every": "15 seconds",
+    "declared_in": "src/features/workspaces/hooks/useWorkspaceRefreshOnFocus.ts:4"
+   },
+   {
+    "module": "codex-monitor@.",
+    "module_root": ".",
+    "what": "refresh of the Git status of the active workspace",
+    "symbol": "src/features/git/hooks/useGitStatus.ts::useGitStatus",
+    "at": "src/features/git/hooks/useGitStatus.ts:113",
+    "every": "3 seconds",
+    "declared_in": "src/features/git/hooks/useGitStatus.ts:25"
+   },
+   {
+    "module": "codex-monitor@.",
+    "module_root": ".",
+    "what": "refresh of the commit log while its panel is enabled",
+    "symbol": "src/features/git/hooks/useGitLog.ts::useGitLog",
+    "at": "src/features/git/hooks/useGitLog.ts:103",
+    "every": "10 seconds",
+    "declared_in": "src/features/git/hooks/useGitLog.ts:29"
+   },
+   {
+    "module": "codex-monitor@.",
+    "module_root": ".",
+    "what": "refresh of the workspace file list",
+    "symbol": "src/features/workspaces/hooks/useWorkspaceFiles.ts::useWorkspaceFiles",
+    "at": "src/features/workspaces/hooks/useWorkspaceFiles.ts:133",
+    "every": "30 seconds, 60 seconds for large file lists",
+    "declared_in": "src/features/workspaces/hooks/useWorkspaceFiles.ts:41"
+   },
+   {
+    "module": "codex-monitor@.",
+    "module_root": ".",
+    "what": "refresh of the local usage snapshot shown on the Home dashboard",
+    "symbol": "src/features/home/hooks/useLocalUsage.ts::useLocalUsage",
+    "at": "src/features/home/hooks/useLocalUsage.ts:64",
+    "every": "5 minutes",
+    "declared_in": "src/features/home/hooks/useLocalUsage.ts:17"
    }
   ]
  },
@@ -3860,9 +3972,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:100",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/files/mod.rs::write_text_file",
    "at": "src-tauri/src/files/mod.rs:114",
@@ -3873,9 +3985,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:106",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/workspaces/commands.rs::list_workspaces",
    "at": "src-tauri/src/workspaces/commands.rs:74",
@@ -3886,9 +3998,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:119",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/settings/mod.rs::get_codex_config_path",
    "at": "src-tauri/src/settings/mod.rs:38",
@@ -3899,9 +4011,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:185",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/files/mod.rs::file_read",
    "at": "src-tauri/src/files/mod.rs:65",
@@ -3912,9 +4024,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:194",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/files/mod.rs::file_write",
    "at": "src-tauri/src/files/mod.rs:76",
@@ -3925,9 +4037,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:198",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/files/mod.rs::read_image_as_data_url",
    "at": "src-tauri/src/files/mod.rs:88",
@@ -3938,9 +4050,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:218",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/codex/mod.rs::get_agents_settings",
    "at": "src-tauri/src/codex/mod.rs:590",
@@ -3951,9 +4063,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:224",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/codex/mod.rs::set_agents_core_settings",
    "at": "src-tauri/src/codex/mod.rs:604",
@@ -3964,9 +4076,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:228",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/codex/mod.rs::create_agent",
    "at": "src-tauri/src/codex/mod.rs:624",
@@ -3977,9 +4089,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:232",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/codex/mod.rs::update_agent",
    "at": "src-tauri/src/codex/mod.rs:640",
@@ -3990,9 +4102,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:236",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/codex/mod.rs::delete_agent",
    "at": "src-tauri/src/codex/mod.rs:656",
@@ -4003,9 +4115,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:240",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/codex/mod.rs::read_agent_config_toml",
    "at": "src-tauri/src/codex/mod.rs:672",
@@ -4016,9 +4128,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:247",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/codex/mod.rs::write_agent_config_toml",
    "at": "src-tauri/src/codex/mod.rs:692",
@@ -4029,9 +4141,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:251",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/codex/mod.rs::get_config_model",
    "at": "src-tauri/src/codex/mod.rs:871",
@@ -4042,9 +4154,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:263",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/workspaces/commands.rs::add_workspace",
    "at": "src-tauri/src/workspaces/commands.rs:146",
@@ -4055,9 +4167,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:271",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/workspaces/commands.rs::add_workspace_from_git_url",
    "at": "src-tauri/src/workspaces/commands.rs:178",
@@ -4068,9 +4180,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:279",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/workspaces/commands.rs::is_workspace_path_dir",
    "at": "src-tauri/src/workspaces/commands.rs:126",
@@ -4081,9 +4193,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:287",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/workspaces/commands.rs::add_clone",
    "at": "src-tauri/src/workspaces/commands.rs:218",
@@ -4094,9 +4206,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:300",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/workspaces/commands.rs::add_worktree",
    "at": "src-tauri/src/workspaces/commands.rs:241",
@@ -4107,9 +4219,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:311",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/workspaces/commands.rs::worktree_setup_status",
    "at": "src-tauri/src/workspaces/commands.rs:303",
@@ -4120,9 +4232,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:315",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/workspaces/commands.rs::worktree_setup_mark_ran",
    "at": "src-tauri/src/workspaces/commands.rs:328",
@@ -4133,9 +4245,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:322",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/workspaces/commands.rs::update_workspace_settings",
    "at": "src-tauri/src/workspaces/commands.rs:553",
@@ -4146,9 +4258,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:326",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/workspaces/commands.rs::remove_workspace",
    "at": "src-tauri/src/workspaces/commands.rs:353",
@@ -4159,9 +4271,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:330",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/workspaces/commands.rs::remove_worktree",
    "at": "src-tauri/src/workspaces/commands.rs:392",
@@ -4172,9 +4284,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:337",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/workspaces/commands.rs::rename_worktree",
    "at": "src-tauri/src/workspaces/commands.rs:429",
@@ -4185,9 +4297,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:345",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/workspaces/commands.rs::rename_worktree_upstream",
    "at": "src-tauri/src/workspaces/commands.rs:485",
@@ -4198,9 +4310,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:349",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/workspaces/commands.rs::apply_worktree_changes",
    "at": "src-tauri/src/workspaces/commands.rs:545",
@@ -4211,9 +4323,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:362",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/workspaces/commands.rs::open_workspace_in",
    "at": "src-tauri/src/workspaces/commands.rs:643",
@@ -4224,9 +4336,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:373",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/workspaces/commands.rs::get_open_app_icon",
    "at": "src-tauri/src/workspaces/commands.rs:655",
@@ -4237,9 +4349,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:377",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/workspaces/commands.rs::connect_workspace",
    "at": "src-tauri/src/workspaces/commands.rs:589",
@@ -4250,9 +4362,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:384",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/workspaces/commands.rs::set_workspace_runtime_codex_args",
    "at": "src-tauri/src/workspaces/commands.rs:93",
@@ -4263,9 +4375,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:391",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/codex/mod.rs::start_thread",
    "at": "src-tauri/src/codex/mod.rs:75",
@@ -4276,9 +4388,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:395",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/codex/mod.rs::fork_thread",
    "at": "src-tauri/src/codex/mod.rs:210",
@@ -4289,9 +4401,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:399",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/codex/mod.rs::compact_thread",
    "at": "src-tauri/src/codex/mod.rs:298",
@@ -4302,9 +4414,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:481",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/codex/mod.rs::send_user_message",
    "at": "src-tauri/src/codex/mod.rs:339",
@@ -4315,9 +4427,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:489",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/codex/mod.rs::turn_interrupt",
    "at": "src-tauri/src/codex/mod.rs:467",
@@ -4328,9 +4440,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:511",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/codex/mod.rs::turn_steer",
    "at": "src-tauri/src/codex/mod.rs:402",
@@ -4341,9 +4453,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:524",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/codex/mod.rs::start_review",
    "at": "src-tauri/src/codex/mod.rs:488",
@@ -4354,9 +4466,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:532",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/codex/mod.rs::respond_to_server_request",
    "at": "src-tauri/src/codex/mod.rs:839",
@@ -4367,9 +4479,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:544",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/codex/mod.rs::respond_to_server_request",
    "at": "src-tauri/src/codex/mod.rs:839",
@@ -4380,9 +4492,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:555",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/codex/mod.rs::remember_approval_rule",
    "at": "src-tauri/src/codex/mod.rs:862",
@@ -4393,9 +4505,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:566",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/git/mod.rs::get_git_status",
    "at": "src-tauri/src/git/mod.rs:82",
@@ -4406,9 +4518,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:579",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/git/mod.rs::init_git_repo",
    "at": "src-tauri/src/git/mod.rs:100",
@@ -4419,9 +4531,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:598",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/git/mod.rs::create_github_repo",
    "at": "src-tauri/src/git/mod.rs:128",
@@ -4432,9 +4544,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:610",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/git/mod.rs::list_git_roots",
    "at": "src-tauri/src/git/mod.rs:341",
@@ -4445,9 +4557,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:616",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/git/mod.rs::get_git_diffs",
    "at": "src-tauri/src/git/mod.rs:375",
@@ -4458,9 +4570,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:623",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/git/mod.rs::get_git_log",
    "at": "src-tauri/src/git/mod.rs:394",
@@ -4471,9 +4583,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:630",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/git/mod.rs::get_git_commit_diff",
    "at": "src-tauri/src/git/mod.rs:415",
@@ -4484,9 +4596,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:634",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/git/mod.rs::get_git_remote",
    "at": "src-tauri/src/git/mod.rs:437",
@@ -4497,9 +4609,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:638",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/git/mod.rs::stage_git_file",
    "at": "src-tauri/src/git/mod.rs:153",
@@ -4510,9 +4622,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:642",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/git/mod.rs::stage_git_all",
    "at": "src-tauri/src/git/mod.rs:173",
@@ -4523,9 +4635,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:646",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/git/mod.rs::unstage_git_file",
    "at": "src-tauri/src/git/mod.rs:191",
@@ -4536,9 +4648,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:650",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/git/mod.rs::revert_git_file",
    "at": "src-tauri/src/git/mod.rs:211",
@@ -4549,9 +4661,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:654",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/git/mod.rs::revert_git_all",
    "at": "src-tauri/src/git/mod.rs:231",
@@ -4562,9 +4674,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:661",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/git/mod.rs::commit_git",
    "at": "src-tauri/src/git/mod.rs:249",
@@ -4575,9 +4687,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:665",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/git/mod.rs::push_git",
    "at": "src-tauri/src/git/mod.rs:269",
@@ -4588,9 +4700,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:669",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/git/mod.rs::pull_git",
    "at": "src-tauri/src/git/mod.rs:287",
@@ -4601,9 +4713,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:673",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/git/mod.rs::fetch_git",
    "at": "src-tauri/src/git/mod.rs:305",
@@ -4614,9 +4726,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:677",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/git/mod.rs::sync_git",
    "at": "src-tauri/src/git/mod.rs:323",
@@ -4627,9 +4739,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:683",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/git/mod.rs::get_github_issues",
    "at": "src-tauri/src/git/mod.rs:456",
@@ -4640,9 +4752,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:689",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/git/mod.rs::get_github_pull_requests",
    "at": "src-tauri/src/git/mod.rs:475",
@@ -4653,9 +4765,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:696",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/git/mod.rs::get_github_pull_request_diff",
    "at": "src-tauri/src/git/mod.rs:494",
@@ -4666,9 +4778,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:706",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/git/mod.rs::get_github_pull_request_comments",
    "at": "src-tauri/src/git/mod.rs:515",
@@ -4679,9 +4791,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:716",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/git/mod.rs::checkout_github_pull_request",
    "at": "src-tauri/src/git/mod.rs:537",
@@ -4692,9 +4804,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:730",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/local_usage.rs::local_usage_snapshot",
    "at": "src-tauri/src/local_usage.rs:10",
@@ -4705,9 +4817,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:734",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/codex/mod.rs::model_list",
    "at": "src-tauri/src/codex/mod.rs:522",
@@ -4718,9 +4830,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:742",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/codex/mod.rs::experimental_feature_list",
    "at": "src-tauri/src/codex/mod.rs:541",
@@ -4731,9 +4843,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:749",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/codex/mod.rs::set_codex_feature_flag",
    "at": "src-tauri/src/codex/mod.rs:566",
@@ -4744,9 +4856,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:753",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/codex/mod.rs::generate_run_metadata",
    "at": "src-tauri/src/codex/mod.rs:944",
@@ -4757,9 +4869,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:760",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/codex/mod.rs::collaboration_mode_list",
    "at": "src-tauri/src/codex/mod.rs:448",
@@ -4770,9 +4882,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:764",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/codex/mod.rs::account_rate_limits",
    "at": "src-tauri/src/codex/mod.rs:716",
@@ -4783,9 +4895,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:768",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/codex/mod.rs::account_read",
    "at": "src-tauri/src/codex/mod.rs:735",
@@ -4796,9 +4908,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:772",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/codex/mod.rs::codex_login",
    "at": "src-tauri/src/codex/mod.rs:754",
@@ -4809,9 +4921,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:778",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/codex/mod.rs::codex_login_cancel",
    "at": "src-tauri/src/codex/mod.rs:773",
@@ -4822,9 +4934,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:785",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/codex/mod.rs::skills_list",
    "at": "src-tauri/src/codex/mod.rs:793",
@@ -4835,9 +4947,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:794",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/codex/mod.rs::apps_list",
    "at": "src-tauri/src/codex/mod.rs:812",
@@ -4848,9 +4960,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:798",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/prompts.rs::prompts_list",
    "at": "src-tauri/src/prompts.rs:7",
@@ -4861,9 +4973,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:802",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/prompts.rs::prompts_workspace_dir",
    "at": "src-tauri/src/prompts.rs:15",
@@ -4874,9 +4986,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:806",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/prompts.rs::prompts_global_dir",
    "at": "src-tauri/src/prompts.rs:24",
@@ -4887,9 +4999,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:819",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/prompts.rs::prompts_create",
    "at": "src-tauri/src/prompts.rs:32",
@@ -4900,9 +5012,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:839",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/prompts.rs::prompts_update",
    "at": "src-tauri/src/prompts.rs:55",
@@ -4913,9 +5025,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:850",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/prompts.rs::prompts_delete",
    "at": "src-tauri/src/prompts.rs:78",
@@ -4926,9 +5038,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:857",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/prompts.rs::prompts_move",
    "at": "src-tauri/src/prompts.rs:88",
@@ -4939,9 +5051,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:865",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/settings/mod.rs::get_app_settings",
    "at": "src-tauri/src/settings/mod.rs:11",
@@ -4952,9 +5064,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:869",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/lib.rs::is_mobile_runtime",
    "at": "src-tauri/src/lib.rs:65",
@@ -4965,9 +5077,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:873",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/settings/mod.rs::update_app_settings",
    "at": "src-tauri/src/settings/mod.rs:21",
@@ -4978,9 +5090,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:877",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/tailscale/mod.rs::tailscale_status",
    "at": "src-tauri/src/tailscale/mod.rs:419",
@@ -4991,9 +5103,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:881",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/tailscale/mod.rs::tailscale_daemon_command_preview",
    "at": "src-tauri/src/tailscale/mod.rs:660",
@@ -5004,9 +5116,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:885",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/tailscale/mod.rs::tailscale_daemon_start",
    "at": "src-tauri/src/tailscale/mod.rs:667",
@@ -5017,9 +5129,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:889",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/tailscale/mod.rs::tailscale_daemon_stop",
    "at": "src-tauri/src/tailscale/mod.rs:674",
@@ -5030,9 +5142,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:893",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/tailscale/mod.rs::tailscale_daemon_status",
    "at": "src-tauri/src/tailscale/mod.rs:681",
@@ -5043,9 +5155,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:904",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/menu.rs::menu_set_accelerators",
    "at": "src-tauri/src/menu.rs:50",
@@ -5056,9 +5168,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:911",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/codex/mod.rs::codex_doctor",
    "at": "src-tauri/src/codex/mod.rs:55",
@@ -5069,9 +5181,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:918",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/codex/mod.rs::codex_update",
    "at": "src-tauri/src/codex/mod.rs:65",
@@ -5082,9 +5194,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:922",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/workspaces/commands.rs::list_workspace_files",
    "at": "src-tauri/src/workspaces/commands.rs:619",
@@ -5095,9 +5207,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:929",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/workspaces/commands.rs::read_workspace_file",
    "at": "src-tauri/src/workspaces/commands.rs:46",
@@ -5108,9 +5220,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:944",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/git/mod.rs::list_git_branches",
    "at": "src-tauri/src/git/mod.rs:557",
@@ -5121,9 +5233,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:948",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/git/mod.rs::checkout_git_branch",
    "at": "src-tauri/src/git/mod.rs:575",
@@ -5134,9 +5246,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:952",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/git/mod.rs::create_git_branch",
    "at": "src-tauri/src/git/mod.rs:595",
@@ -5147,9 +5259,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:962",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/dictation/real.rs::dictation_model_status",
    "at": "src-tauri/src/dictation/real.rs:370",
@@ -5160,9 +5272,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:971",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/dictation/real.rs::dictation_download_model",
    "at": "src-tauri/src/dictation/real.rs:380",
@@ -5173,9 +5285,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:980",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/dictation/real.rs::dictation_cancel_download",
    "at": "src-tauri/src/dictation/real.rs:685",
@@ -5186,9 +5298,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:989",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/dictation/real.rs::dictation_remove_model",
    "at": "src-tauri/src/dictation/real.rs:710",
@@ -5199,9 +5311,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:998",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/dictation/real.rs::dictation_start",
    "at": "src-tauri/src/dictation/real.rs:740",
@@ -5212,9 +5324,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:1002",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/dictation/real.rs::dictation_request_permission",
    "at": "src-tauri/src/dictation/real.rs:864",
@@ -5225,9 +5337,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:1006",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/dictation/real.rs::dictation_stop",
    "at": "src-tauri/src/dictation/real.rs:869",
@@ -5238,9 +5350,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:1010",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/dictation/real.rs::dictation_cancel",
    "at": "src-tauri/src/dictation/real.rs:1047",
@@ -5251,9 +5363,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:1019",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/terminal.rs::terminal_open",
    "at": "src-tauri/src/terminal.rs:199",
@@ -5264,9 +5376,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:1027",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/terminal.rs::terminal_write",
    "at": "src-tauri/src/terminal.rs:290",
@@ -5277,9 +5389,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:1036",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/terminal.rs::terminal_resize",
    "at": "src-tauri/src/terminal.rs:322",
@@ -5290,9 +5402,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:1043",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/terminal.rs::terminal_close",
    "at": "src-tauri/src/terminal.rs:356",
@@ -5303,9 +5415,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:1052",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/codex/mod.rs::list_threads",
    "at": "src-tauri/src/codex/mod.rs:230",
@@ -5316,9 +5428,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:1060",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/codex/mod.rs::list_mcp_server_status",
    "at": "src-tauri/src/codex/mod.rs:257",
@@ -5329,9 +5441,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:1064",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/codex/mod.rs::resume_thread",
    "at": "src-tauri/src/codex/mod.rs:94",
@@ -5342,9 +5454,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:1068",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/codex/mod.rs::read_thread",
    "at": "src-tauri/src/codex/mod.rs:114",
@@ -5355,9 +5467,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:1072",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/codex/mod.rs::thread_live_subscribe",
    "at": "src-tauri/src/codex/mod.rs:134",
@@ -5368,9 +5480,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:1076",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/codex/mod.rs::thread_live_unsubscribe",
    "at": "src-tauri/src/codex/mod.rs:174",
@@ -5381,9 +5493,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:1080",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/codex/mod.rs::archive_thread",
    "at": "src-tauri/src/codex/mod.rs:278",
@@ -5394,9 +5506,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:1088",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/codex/mod.rs::set_thread_name",
    "at": "src-tauri/src/codex/mod.rs:318",
@@ -5407,9 +5519,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:1092",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/tray.rs::set_tray_recent_threads",
    "at": "src-tauri/src/tray.rs:67",
@@ -5420,9 +5532,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:1096",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/tray.rs::set_tray_session_usage",
    "at": "src-tauri/src/tray.rs:91",
@@ -5433,9 +5545,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:1103",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/codex/mod.rs::generate_commit_message",
    "at": "src-tauri/src/codex/mod.rs:891",
@@ -5446,9 +5558,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:1115",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/codex/mod.rs::generate_agent_description",
    "at": "src-tauri/src/codex/mod.rs:985",
@@ -5459,9 +5571,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:1121",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/notifications.rs::app_build_type",
    "at": "src-tauri/src/notifications.rs:10",
@@ -5472,9 +5584,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:1136",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/notifications.rs::is_macos_debug_build",
    "at": "src-tauri/src/notifications.rs:5",
@@ -5485,9 +5597,9 @@
   {
    "kind": "tauri_ipc",
    "caller": "src/services/tauri.ts:1141",
-   "from": "codex-monitor",
+   "from": "codex-monitor@.",
    "from_root": ".",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "handler": "src-tauri/src/notifications.rs::send_notification_fallback",
    "at": "src-tauri/src/notifications.rs:28",
@@ -5498,9 +5610,9 @@
   {
    "kind": "daemon_rpc",
    "caller": "src-tauri/src/codex/mod.rs:81",
-   "from": "codex-monitor",
+   "from": "codex-monitor@src-tauri",
    "from_root": "src-tauri",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "method": "RPC",
    "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/codex.rs::try_handle",
@@ -5510,9 +5622,9 @@
   {
    "kind": "daemon_rpc",
    "caller": "src-tauri/src/codex/mod.rs:101",
-   "from": "codex-monitor",
+   "from": "codex-monitor@src-tauri",
    "from_root": "src-tauri",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "method": "RPC",
    "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/codex.rs::try_handle",
@@ -5522,9 +5634,9 @@
   {
    "kind": "daemon_rpc",
    "caller": "src-tauri/src/codex/mod.rs:121",
-   "from": "codex-monitor",
+   "from": "codex-monitor@src-tauri",
    "from_root": "src-tauri",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "method": "RPC",
    "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/codex.rs::try_handle",
@@ -5534,9 +5646,9 @@
   {
    "kind": "daemon_rpc",
    "caller": "src-tauri/src/codex/mod.rs:141",
-   "from": "codex-monitor",
+   "from": "codex-monitor@src-tauri",
    "from_root": "src-tauri",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "method": "RPC",
    "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/codex.rs::try_handle",
@@ -5546,9 +5658,9 @@
   {
    "kind": "daemon_rpc",
    "caller": "src-tauri/src/codex/mod.rs:181",
-   "from": "codex-monitor",
+   "from": "codex-monitor@src-tauri",
    "from_root": "src-tauri",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "method": "RPC",
    "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/codex.rs::try_handle",
@@ -5558,9 +5670,9 @@
   {
    "kind": "daemon_rpc",
    "caller": "src-tauri/src/codex/mod.rs:217",
-   "from": "codex-monitor",
+   "from": "codex-monitor@src-tauri",
    "from_root": "src-tauri",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "method": "RPC",
    "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/codex.rs::try_handle",
@@ -5570,9 +5682,9 @@
   {
    "kind": "daemon_rpc",
    "caller": "src-tauri/src/codex/mod.rs:239",
-   "from": "codex-monitor",
+   "from": "codex-monitor@src-tauri",
    "from_root": "src-tauri",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "method": "RPC",
    "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/codex.rs::try_handle",
@@ -5582,9 +5694,9 @@
   {
    "kind": "daemon_rpc",
    "caller": "src-tauri/src/codex/mod.rs:265",
-   "from": "codex-monitor",
+   "from": "codex-monitor@src-tauri",
    "from_root": "src-tauri",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "method": "RPC",
    "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/codex.rs::try_handle",
@@ -5594,9 +5706,9 @@
   {
    "kind": "daemon_rpc",
    "caller": "src-tauri/src/codex/mod.rs:285",
-   "from": "codex-monitor",
+   "from": "codex-monitor@src-tauri",
    "from_root": "src-tauri",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "method": "RPC",
    "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/codex.rs::try_handle",
@@ -5606,9 +5718,9 @@
   {
    "kind": "daemon_rpc",
    "caller": "src-tauri/src/codex/mod.rs:305",
-   "from": "codex-monitor",
+   "from": "codex-monitor@src-tauri",
    "from_root": "src-tauri",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "method": "RPC",
    "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/codex.rs::try_handle",
@@ -5618,9 +5730,9 @@
   {
    "kind": "daemon_rpc",
    "caller": "src-tauri/src/codex/mod.rs:326",
-   "from": "codex-monitor",
+   "from": "codex-monitor@src-tauri",
    "from_root": "src-tauri",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "method": "RPC",
    "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/codex.rs::try_handle",
@@ -5630,9 +5742,9 @@
   {
    "kind": "daemon_rpc",
    "caller": "src-tauri/src/codex/mod.rs:375",
-   "from": "codex-monitor",
+   "from": "codex-monitor@src-tauri",
    "from_root": "src-tauri",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "method": "RPC",
    "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/codex.rs::try_handle",
@@ -5642,9 +5754,9 @@
   {
    "kind": "daemon_rpc",
    "caller": "src-tauri/src/codex/mod.rs:419",
-   "from": "codex-monitor",
+   "from": "codex-monitor@src-tauri",
    "from_root": "src-tauri",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "method": "RPC",
    "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/codex.rs::try_handle",
@@ -5654,9 +5766,9 @@
   {
    "kind": "daemon_rpc",
    "caller": "src-tauri/src/codex/mod.rs:454",
-   "from": "codex-monitor",
+   "from": "codex-monitor@src-tauri",
    "from_root": "src-tauri",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "method": "RPC",
    "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/codex.rs::try_handle",
@@ -5666,9 +5778,9 @@
   {
    "kind": "daemon_rpc",
    "caller": "src-tauri/src/codex/mod.rs:475",
-   "from": "codex-monitor",
+   "from": "codex-monitor@src-tauri",
    "from_root": "src-tauri",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "method": "RPC",
    "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/codex.rs::try_handle",
@@ -5678,9 +5790,9 @@
   {
    "kind": "daemon_rpc",
    "caller": "src-tauri/src/codex/mod.rs:497",
-   "from": "codex-monitor",
+   "from": "codex-monitor@src-tauri",
    "from_root": "src-tauri",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "method": "RPC",
    "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/codex.rs::try_handle",
@@ -5690,9 +5802,9 @@
   {
    "kind": "daemon_rpc",
    "caller": "src-tauri/src/codex/mod.rs:528",
-   "from": "codex-monitor",
+   "from": "codex-monitor@src-tauri",
    "from_root": "src-tauri",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "method": "RPC",
    "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/codex.rs::try_handle",
@@ -5702,9 +5814,9 @@
   {
    "kind": "daemon_rpc",
    "caller": "src-tauri/src/codex/mod.rs:549",
-   "from": "codex-monitor",
+   "from": "codex-monitor@src-tauri",
    "from_root": "src-tauri",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "method": "RPC",
    "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/codex.rs::try_handle",
@@ -5714,9 +5826,9 @@
   {
    "kind": "daemon_rpc",
    "caller": "src-tauri/src/codex/mod.rs:573",
-   "from": "codex-monitor",
+   "from": "codex-monitor@src-tauri",
    "from_root": "src-tauri",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "method": "RPC",
    "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/codex.rs::try_handle",
@@ -5726,9 +5838,9 @@
   {
    "kind": "daemon_rpc",
    "caller": "src-tauri/src/codex/mod.rs:596",
-   "from": "codex-monitor",
+   "from": "codex-monitor@src-tauri",
    "from_root": "src-tauri",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "method": "RPC",
    "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/codex.rs::try_handle",
@@ -5738,9 +5850,9 @@
   {
    "kind": "daemon_rpc",
    "caller": "src-tauri/src/codex/mod.rs:610",
-   "from": "codex-monitor",
+   "from": "codex-monitor@src-tauri",
    "from_root": "src-tauri",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "method": "RPC",
    "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/codex.rs::try_handle",
@@ -5750,9 +5862,9 @@
   {
    "kind": "daemon_rpc",
    "caller": "src-tauri/src/codex/mod.rs:631",
-   "from": "codex-monitor",
+   "from": "codex-monitor@src-tauri",
    "from_root": "src-tauri",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "method": "RPC",
    "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/codex.rs::try_handle",
@@ -5762,9 +5874,9 @@
   {
    "kind": "daemon_rpc",
    "caller": "src-tauri/src/codex/mod.rs:647",
-   "from": "codex-monitor",
+   "from": "codex-monitor@src-tauri",
    "from_root": "src-tauri",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "method": "RPC",
    "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/codex.rs::try_handle",
@@ -5774,9 +5886,9 @@
   {
    "kind": "daemon_rpc",
    "caller": "src-tauri/src/codex/mod.rs:663",
-   "from": "codex-monitor",
+   "from": "codex-monitor@src-tauri",
    "from_root": "src-tauri",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "method": "RPC",
    "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/codex.rs::try_handle",
@@ -5786,9 +5898,9 @@
   {
    "kind": "daemon_rpc",
    "caller": "src-tauri/src/codex/mod.rs:678",
-   "from": "codex-monitor",
+   "from": "codex-monitor@src-tauri",
    "from_root": "src-tauri",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "method": "RPC",
    "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/codex.rs::try_handle",
@@ -5798,9 +5910,9 @@
   {
    "kind": "daemon_rpc",
    "caller": "src-tauri/src/codex/mod.rs:699",
-   "from": "codex-monitor",
+   "from": "codex-monitor@src-tauri",
    "from_root": "src-tauri",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "method": "RPC",
    "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/codex.rs::try_handle",
@@ -5810,9 +5922,9 @@
   {
    "kind": "daemon_rpc",
    "caller": "src-tauri/src/codex/mod.rs:722",
-   "from": "codex-monitor",
+   "from": "codex-monitor@src-tauri",
    "from_root": "src-tauri",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "method": "RPC",
    "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/codex.rs::try_handle",
@@ -5822,9 +5934,9 @@
   {
    "kind": "daemon_rpc",
    "caller": "src-tauri/src/codex/mod.rs:741",
-   "from": "codex-monitor",
+   "from": "codex-monitor@src-tauri",
    "from_root": "src-tauri",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "method": "RPC",
    "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/codex.rs::try_handle",
@@ -5834,9 +5946,9 @@
   {
    "kind": "daemon_rpc",
    "caller": "src-tauri/src/codex/mod.rs:760",
-   "from": "codex-monitor",
+   "from": "codex-monitor@src-tauri",
    "from_root": "src-tauri",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "method": "RPC",
    "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/codex.rs::try_handle",
@@ -5846,9 +5958,9 @@
   {
    "kind": "daemon_rpc",
    "caller": "src-tauri/src/codex/mod.rs:779",
-   "from": "codex-monitor",
+   "from": "codex-monitor@src-tauri",
    "from_root": "src-tauri",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "method": "RPC",
    "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/codex.rs::try_handle",
@@ -5858,9 +5970,9 @@
   {
    "kind": "daemon_rpc",
    "caller": "src-tauri/src/codex/mod.rs:799",
-   "from": "codex-monitor",
+   "from": "codex-monitor@src-tauri",
    "from_root": "src-tauri",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "method": "RPC",
    "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/codex.rs::try_handle",
@@ -5870,9 +5982,9 @@
   {
    "kind": "daemon_rpc",
    "caller": "src-tauri/src/codex/mod.rs:821",
-   "from": "codex-monitor",
+   "from": "codex-monitor@src-tauri",
    "from_root": "src-tauri",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "method": "RPC",
    "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/codex.rs::try_handle",
@@ -5882,9 +5994,9 @@
   {
    "kind": "daemon_rpc",
    "caller": "src-tauri/src/codex/mod.rs:847",
-   "from": "codex-monitor",
+   "from": "codex-monitor@src-tauri",
    "from_root": "src-tauri",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "method": "RPC",
    "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/codex.rs::try_handle",
@@ -5894,9 +6006,9 @@
   {
    "kind": "daemon_rpc",
    "caller": "src-tauri/src/codex/mod.rs:877",
-   "from": "codex-monitor",
+   "from": "codex-monitor@src-tauri",
    "from_root": "src-tauri",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "method": "RPC",
    "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/codex.rs::try_handle",
@@ -5906,9 +6018,9 @@
   {
    "kind": "daemon_rpc",
    "caller": "src-tauri/src/codex/mod.rs:898",
-   "from": "codex-monitor",
+   "from": "codex-monitor@src-tauri",
    "from_root": "src-tauri",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "method": "RPC",
    "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/git.rs::try_handle",
@@ -5918,9 +6030,9 @@
   {
    "kind": "daemon_rpc",
    "caller": "src-tauri/src/codex/mod.rs:951",
-   "from": "codex-monitor",
+   "from": "codex-monitor@src-tauri",
    "from_root": "src-tauri",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "method": "RPC",
    "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/codex.rs::try_handle",
@@ -5930,9 +6042,9 @@
   {
    "kind": "daemon_rpc",
    "caller": "src-tauri/src/codex/mod.rs:992",
-   "from": "codex-monitor",
+   "from": "codex-monitor@src-tauri",
    "from_root": "src-tauri",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "method": "RPC",
    "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/codex.rs::try_handle",
@@ -5942,9 +6054,9 @@
   {
    "kind": "daemon_rpc",
    "caller": "src-tauri/src/local_usage.rs:17",
-   "from": "codex-monitor",
+   "from": "codex-monitor@src-tauri",
    "from_root": "src-tauri",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "method": "RPC",
    "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/workspace.rs::try_handle",
@@ -5954,9 +6066,9 @@
   {
    "kind": "daemon_rpc",
    "caller": "src-tauri/src/workspaces/commands.rs:54",
-   "from": "codex-monitor",
+   "from": "codex-monitor@src-tauri",
    "from_root": "src-tauri",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "method": "RPC",
    "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/workspace.rs::try_handle",
@@ -5966,9 +6078,9 @@
   {
    "kind": "daemon_rpc",
    "caller": "src-tauri/src/workspaces/commands.rs:79",
-   "from": "codex-monitor",
+   "from": "codex-monitor@src-tauri",
    "from_root": "src-tauri",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "method": "RPC",
    "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/workspace.rs::try_handle",
@@ -5978,9 +6090,9 @@
   {
    "kind": "daemon_rpc",
    "caller": "src-tauri/src/workspaces/commands.rs:104",
-   "from": "codex-monitor",
+   "from": "codex-monitor@src-tauri",
    "from_root": "src-tauri",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "method": "RPC",
    "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/workspace.rs::try_handle",
@@ -5990,9 +6102,9 @@
   {
    "kind": "daemon_rpc",
    "caller": "src-tauri/src/workspaces/commands.rs:133",
-   "from": "codex-monitor",
+   "from": "codex-monitor@src-tauri",
    "from_root": "src-tauri",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "method": "RPC",
    "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/workspace.rs::try_handle",
@@ -6002,9 +6114,9 @@
   {
    "kind": "daemon_rpc",
    "caller": "src-tauri/src/workspaces/commands.rs:154",
-   "from": "codex-monitor",
+   "from": "codex-monitor@src-tauri",
    "from_root": "src-tauri",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "method": "RPC",
    "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/workspace.rs::try_handle",
@@ -6014,9 +6126,9 @@
   {
    "kind": "daemon_rpc",
    "caller": "src-tauri/src/workspaces/commands.rs:192",
-   "from": "codex-monitor",
+   "from": "codex-monitor@src-tauri",
    "from_root": "src-tauri",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "method": "RPC",
    "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/workspace.rs::try_handle",
@@ -6026,9 +6138,9 @@
   {
    "kind": "daemon_rpc",
    "caller": "src-tauri/src/workspaces/commands.rs:257",
-   "from": "codex-monitor",
+   "from": "codex-monitor@src-tauri",
    "from_root": "src-tauri",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "method": "RPC",
    "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/workspace.rs::try_handle",
@@ -6038,9 +6150,9 @@
   {
    "kind": "daemon_rpc",
    "caller": "src-tauri/src/workspaces/commands.rs:310",
-   "from": "codex-monitor",
+   "from": "codex-monitor@src-tauri",
    "from_root": "src-tauri",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "method": "RPC",
    "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/workspace.rs::try_handle",
@@ -6050,9 +6162,9 @@
   {
    "kind": "daemon_rpc",
    "caller": "src-tauri/src/workspaces/commands.rs:335",
-   "from": "codex-monitor",
+   "from": "codex-monitor@src-tauri",
    "from_root": "src-tauri",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "method": "RPC",
    "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/workspace.rs::try_handle",
@@ -6062,9 +6174,9 @@
   {
    "kind": "daemon_rpc",
    "caller": "src-tauri/src/workspaces/commands.rs:360",
-   "from": "codex-monitor",
+   "from": "codex-monitor@src-tauri",
    "from_root": "src-tauri",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "method": "RPC",
    "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/workspace.rs::try_handle",
@@ -6074,9 +6186,9 @@
   {
    "kind": "daemon_rpc",
    "caller": "src-tauri/src/workspaces/commands.rs:399",
-   "from": "codex-monitor",
+   "from": "codex-monitor@src-tauri",
    "from_root": "src-tauri",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "method": "RPC",
    "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/workspace.rs::try_handle",
@@ -6086,9 +6198,9 @@
   {
    "kind": "daemon_rpc",
    "caller": "src-tauri/src/workspaces/commands.rs:437",
-   "from": "codex-monitor",
+   "from": "codex-monitor@src-tauri",
    "from_root": "src-tauri",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "method": "RPC",
    "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/workspace.rs::try_handle",
@@ -6098,9 +6210,9 @@
   {
    "kind": "daemon_rpc",
    "caller": "src-tauri/src/workspaces/commands.rs:498",
-   "from": "codex-monitor",
+   "from": "codex-monitor@src-tauri",
    "from_root": "src-tauri",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "method": "RPC",
    "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/workspace.rs::try_handle",
@@ -6110,9 +6222,9 @@
   {
    "kind": "daemon_rpc",
    "caller": "src-tauri/src/workspaces/commands.rs:561",
-   "from": "codex-monitor",
+   "from": "codex-monitor@src-tauri",
    "from_root": "src-tauri",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "method": "RPC",
    "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/workspace.rs::try_handle",
@@ -6122,9 +6234,9 @@
   {
    "kind": "daemon_rpc",
    "caller": "src-tauri/src/workspaces/commands.rs:596",
-   "from": "codex-monitor",
+   "from": "codex-monitor@src-tauri",
    "from_root": "src-tauri",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "method": "RPC",
    "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/workspace.rs::try_handle",
@@ -6134,9 +6246,9 @@
   {
    "kind": "daemon_rpc",
    "caller": "src-tauri/src/workspaces/commands.rs:626",
-   "from": "codex-monitor",
+   "from": "codex-monitor@src-tauri",
    "from_root": "src-tauri",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "method": "RPC",
    "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/workspace.rs::try_handle",
@@ -6146,9 +6258,9 @@
   {
    "kind": "daemon_rpc",
    "caller": "src-tauri/src/files/mod.rs:24",
-   "from": "codex-monitor",
+   "from": "codex-monitor@src-tauri",
    "from_root": "src-tauri",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "method": "RPC",
    "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/workspace.rs::try_handle",
@@ -6158,9 +6270,9 @@
   {
    "kind": "daemon_rpc",
    "caller": "src-tauri/src/files/mod.rs:46",
-   "from": "codex-monitor",
+   "from": "codex-monitor@src-tauri",
    "from_root": "src-tauri",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "method": "RPC",
    "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/workspace.rs::try_handle",
@@ -6170,9 +6282,9 @@
   {
    "kind": "daemon_rpc",
    "caller": "src-tauri/src/git/mod.rs:93",
-   "from": "codex-monitor",
+   "from": "codex-monitor@src-tauri",
    "from_root": "src-tauri",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "method": "RPC",
    "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/git.rs::try_handle",
@@ -6182,9 +6294,9 @@
   {
    "kind": "daemon_rpc",
    "caller": "src-tauri/src/git/mod.rs:115",
-   "from": "codex-monitor",
+   "from": "codex-monitor@src-tauri",
    "from_root": "src-tauri",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "method": "RPC",
    "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/git.rs::try_handle",
@@ -6194,9 +6306,9 @@
   {
    "kind": "daemon_rpc",
    "caller": "src-tauri/src/git/mod.rs:145",
-   "from": "codex-monitor",
+   "from": "codex-monitor@src-tauri",
    "from_root": "src-tauri",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "method": "RPC",
    "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/git.rs::try_handle",
@@ -6206,9 +6318,9 @@
   {
    "kind": "daemon_rpc",
    "caller": "src-tauri/src/git/mod.rs:166",
-   "from": "codex-monitor",
+   "from": "codex-monitor@src-tauri",
    "from_root": "src-tauri",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "method": "RPC",
    "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/git.rs::try_handle",
@@ -6218,9 +6330,9 @@
   {
    "kind": "daemon_rpc",
    "caller": "src-tauri/src/git/mod.rs:184",
-   "from": "codex-monitor",
+   "from": "codex-monitor@src-tauri",
    "from_root": "src-tauri",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "method": "RPC",
    "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/git.rs::try_handle",
@@ -6230,9 +6342,9 @@
   {
    "kind": "daemon_rpc",
    "caller": "src-tauri/src/git/mod.rs:204",
-   "from": "codex-monitor",
+   "from": "codex-monitor@src-tauri",
    "from_root": "src-tauri",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "method": "RPC",
    "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/git.rs::try_handle",
@@ -6242,9 +6354,9 @@
   {
    "kind": "daemon_rpc",
    "caller": "src-tauri/src/git/mod.rs:224",
-   "from": "codex-monitor",
+   "from": "codex-monitor@src-tauri",
    "from_root": "src-tauri",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "method": "RPC",
    "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/git.rs::try_handle",
@@ -6254,9 +6366,9 @@
   {
    "kind": "daemon_rpc",
    "caller": "src-tauri/src/git/mod.rs:242",
-   "from": "codex-monitor",
+   "from": "codex-monitor@src-tauri",
    "from_root": "src-tauri",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "method": "RPC",
    "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/git.rs::try_handle",
@@ -6266,9 +6378,9 @@
   {
    "kind": "daemon_rpc",
    "caller": "src-tauri/src/git/mod.rs:262",
-   "from": "codex-monitor",
+   "from": "codex-monitor@src-tauri",
    "from_root": "src-tauri",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "method": "RPC",
    "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/git.rs::try_handle",
@@ -6278,9 +6390,9 @@
   {
    "kind": "daemon_rpc",
    "caller": "src-tauri/src/git/mod.rs:280",
-   "from": "codex-monitor",
+   "from": "codex-monitor@src-tauri",
    "from_root": "src-tauri",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "method": "RPC",
    "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/git.rs::try_handle",
@@ -6290,9 +6402,9 @@
   {
    "kind": "daemon_rpc",
    "caller": "src-tauri/src/git/mod.rs:298",
-   "from": "codex-monitor",
+   "from": "codex-monitor@src-tauri",
    "from_root": "src-tauri",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "method": "RPC",
    "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/git.rs::try_handle",
@@ -6302,9 +6414,9 @@
   {
    "kind": "daemon_rpc",
    "caller": "src-tauri/src/git/mod.rs:316",
-   "from": "codex-monitor",
+   "from": "codex-monitor@src-tauri",
    "from_root": "src-tauri",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "method": "RPC",
    "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/git.rs::try_handle",
@@ -6314,9 +6426,9 @@
   {
    "kind": "daemon_rpc",
    "caller": "src-tauri/src/git/mod.rs:334",
-   "from": "codex-monitor",
+   "from": "codex-monitor@src-tauri",
    "from_root": "src-tauri",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "method": "RPC",
    "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/git.rs::try_handle",
@@ -6326,9 +6438,9 @@
   {
    "kind": "daemon_rpc",
    "caller": "src-tauri/src/git/mod.rs:354",
-   "from": "codex-monitor",
+   "from": "codex-monitor@src-tauri",
    "from_root": "src-tauri",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "method": "RPC",
    "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/git.rs::try_handle",
@@ -6338,9 +6450,9 @@
   {
    "kind": "daemon_rpc",
    "caller": "src-tauri/src/git/mod.rs:386",
-   "from": "codex-monitor",
+   "from": "codex-monitor@src-tauri",
    "from_root": "src-tauri",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "method": "RPC",
    "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/git.rs::try_handle",
@@ -6350,9 +6462,9 @@
   {
    "kind": "daemon_rpc",
    "caller": "src-tauri/src/git/mod.rs:407",
-   "from": "codex-monitor",
+   "from": "codex-monitor@src-tauri",
    "from_root": "src-tauri",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "method": "RPC",
    "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/git.rs::try_handle",
@@ -6362,9 +6474,9 @@
   {
    "kind": "daemon_rpc",
    "caller": "src-tauri/src/git/mod.rs:428",
-   "from": "codex-monitor",
+   "from": "codex-monitor@src-tauri",
    "from_root": "src-tauri",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "method": "RPC",
    "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/git.rs::try_handle",
@@ -6374,9 +6486,9 @@
   {
    "kind": "daemon_rpc",
    "caller": "src-tauri/src/git/mod.rs:448",
-   "from": "codex-monitor",
+   "from": "codex-monitor@src-tauri",
    "from_root": "src-tauri",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "method": "RPC",
    "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/git.rs::try_handle",
@@ -6386,9 +6498,9 @@
   {
    "kind": "daemon_rpc",
    "caller": "src-tauri/src/git/mod.rs:467",
-   "from": "codex-monitor",
+   "from": "codex-monitor@src-tauri",
    "from_root": "src-tauri",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "method": "RPC",
    "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/git.rs::try_handle",
@@ -6398,9 +6510,9 @@
   {
    "kind": "daemon_rpc",
    "caller": "src-tauri/src/git/mod.rs:486",
-   "from": "codex-monitor",
+   "from": "codex-monitor@src-tauri",
    "from_root": "src-tauri",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "method": "RPC",
    "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/git.rs::try_handle",
@@ -6410,9 +6522,9 @@
   {
    "kind": "daemon_rpc",
    "caller": "src-tauri/src/git/mod.rs:507",
-   "from": "codex-monitor",
+   "from": "codex-monitor@src-tauri",
    "from_root": "src-tauri",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "method": "RPC",
    "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/git.rs::try_handle",
@@ -6422,9 +6534,9 @@
   {
    "kind": "daemon_rpc",
    "caller": "src-tauri/src/git/mod.rs:528",
-   "from": "codex-monitor",
+   "from": "codex-monitor@src-tauri",
    "from_root": "src-tauri",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "method": "RPC",
    "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/git.rs::try_handle",
@@ -6434,9 +6546,9 @@
   {
    "kind": "daemon_rpc",
    "caller": "src-tauri/src/git/mod.rs:550",
-   "from": "codex-monitor",
+   "from": "codex-monitor@src-tauri",
    "from_root": "src-tauri",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "method": "RPC",
    "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/git.rs::try_handle",
@@ -6446,9 +6558,9 @@
   {
    "kind": "daemon_rpc",
    "caller": "src-tauri/src/git/mod.rs:568",
-   "from": "codex-monitor",
+   "from": "codex-monitor@src-tauri",
    "from_root": "src-tauri",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "method": "RPC",
    "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/git.rs::try_handle",
@@ -6458,9 +6570,9 @@
   {
    "kind": "daemon_rpc",
    "caller": "src-tauri/src/git/mod.rs:588",
-   "from": "codex-monitor",
+   "from": "codex-monitor@src-tauri",
    "from_root": "src-tauri",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "method": "RPC",
    "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/git.rs::try_handle",
@@ -6470,9 +6582,9 @@
   {
    "kind": "daemon_rpc",
    "caller": "src-tauri/src/git/mod.rs:608",
-   "from": "codex-monitor",
+   "from": "codex-monitor@src-tauri",
    "from_root": "src-tauri",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "method": "RPC",
    "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/git.rs::try_handle",
@@ -6482,9 +6594,9 @@
   {
    "kind": "daemon_rpc",
    "caller": "src-tauri/src/remote_backend/mod.rs:219",
-   "from": "codex-monitor",
+   "from": "codex-monitor@src-tauri",
    "from_root": "src-tauri",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "method": "RPC",
    "handler": "src-tauri/src/bin/codex_monitor_daemon/transport.rs::handle_client",
@@ -6494,9 +6606,9 @@
   {
    "kind": "daemon_rpc",
    "caller": "src-tauri/src/tailscale/rpc_client.rs:150",
-   "from": "codex-monitor",
+   "from": "codex-monitor@src-tauri",
    "from_root": "src-tauri",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "method": "RPC",
    "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/daemon.rs::try_handle",
@@ -6506,9 +6618,9 @@
   {
    "kind": "daemon_rpc",
    "caller": "src-tauri/src/tailscale/rpc_client.rs:167",
-   "from": "codex-monitor",
+   "from": "codex-monitor@src-tauri",
    "from_root": "src-tauri",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "method": "RPC",
    "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/daemon.rs::try_handle",
@@ -6518,9 +6630,9 @@
   {
    "kind": "daemon_rpc",
    "caller": "src-tauri/src/tailscale/rpc_client.rs:193",
-   "from": "codex-monitor",
+   "from": "codex-monitor@src-tauri",
    "from_root": "src-tauri",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "method": "RPC",
    "handler": "src-tauri/src/bin/codex_monitor_daemon/transport.rs::handle_client",
@@ -6530,9 +6642,9 @@
   {
    "kind": "daemon_rpc",
    "caller": "src-tauri/src/bin/codex_monitor_daemonctl.rs:565",
-   "from": "codex-monitor",
+   "from": "codex-monitor@src-tauri",
    "from_root": "src-tauri",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "method": "RPC",
    "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/daemon.rs::try_handle",
@@ -6542,9 +6654,9 @@
   {
    "kind": "daemon_rpc",
    "caller": "src-tauri/src/bin/codex_monitor_daemonctl.rs:582",
-   "from": "codex-monitor",
+   "from": "codex-monitor@src-tauri",
    "from_root": "src-tauri",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "method": "RPC",
    "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/daemon.rs::try_handle",
@@ -6554,9 +6666,9 @@
   {
    "kind": "daemon_rpc",
    "caller": "src-tauri/src/bin/codex_monitor_daemonctl.rs:611",
-   "from": "codex-monitor",
+   "from": "codex-monitor@src-tauri",
    "from_root": "src-tauri",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "method": "RPC",
    "handler": "src-tauri/src/bin/codex_monitor_daemon/transport.rs::handle_client",
@@ -6566,9 +6678,9 @@
   {
    "kind": "daemon_rpc",
    "caller": "src-tauri/src/tailscale/rpc_client.rs:274",
-   "from": "codex-monitor",
+   "from": "codex-monitor@src-tauri",
    "from_root": "src-tauri",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "method": "RPC",
    "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/daemon.rs::try_handle",
@@ -6578,9 +6690,9 @@
   {
    "kind": "daemon_rpc",
    "caller": "src-tauri/src/bin/codex_monitor_daemonctl.rs:689",
-   "from": "codex-monitor",
+   "from": "codex-monitor@src-tauri",
    "from_root": "src-tauri",
-   "module": "codex-monitor",
+   "module": "codex-monitor@src-tauri",
    "module_root": "src-tauri",
    "method": "RPC",
    "handler": "src-tauri/src/bin/codex_monitor_daemon/rpc/daemon.rs::try_handle",
@@ -6592,7 +6704,17 @@
   {
    "caller": "src-tauri/src/backend/app_server.rs:763",
    "to": "openai",
-   "what": "spawns codex app-server subprocess per workspace and exchanges JSON-RPC messages over stdio"
+   "what": "spawns one codex app-server subprocess, shared by the connected workspaces, and exchanges JSON-RPC messages over stdio"
+  },
+  {
+   "caller": "src-tauri/src/backend/app_server.rs:703",
+   "to": "openai",
+   "what": "runs codex --version to check the installed Codex CLI"
+  },
+  {
+   "caller": "src-tauri/src/shared/codex_aux_core.rs:311",
+   "to": "openai",
+   "what": "runs codex app-server --help in the Codex doctor to check that the installed CLI supports app-server"
   },
   {
    "caller": "src-tauri/src/shared/codex_core.rs:681",
@@ -6615,9 +6737,19 @@
    "what": "runs gh issue list to fetch open GitHub issues"
   },
   {
+   "caller": "src-tauri/src/shared/git_ui_core/github.rs:206",
+   "to": "github",
+   "what": "runs gh api on the search endpoint to count the open issues"
+  },
+  {
    "caller": "src-tauri/src/shared/git_ui_core/github.rs:235",
    "to": "github",
    "what": "runs gh pr list to fetch open GitHub pull requests"
+  },
+  {
+   "caller": "src-tauri/src/shared/git_ui_core/github.rs:265",
+   "to": "github",
+   "what": "runs gh api on the search endpoint to count the open pull requests"
   },
   {
    "caller": "src-tauri/src/shared/git_ui_core/github.rs:298",
@@ -6627,12 +6759,32 @@
   {
    "caller": "src-tauri/src/shared/git_ui_core/github.rs:337",
    "to": "github",
-   "what": "runs gh pr view to fetch pull request comments"
+   "what": "runs gh api on the issue comments endpoint to fetch pull request comments"
   },
   {
-   "caller": "src-tauri/src/shared/git_ui_core/commands.rs:46",
+   "caller": "src-tauri/src/shared/git_ui_core/commands.rs:232",
    "to": "github",
    "what": "runs gh repo create to initialize a GitHub remote repository"
+  },
+  {
+   "caller": "src-tauri/src/shared/git_ui_core/commands.rs:223",
+   "to": "github",
+   "what": "runs gh repo view to check that the repository of an existing origin is reachable"
+  },
+  {
+   "caller": "src-tauri/src/shared/git_ui_core/commands.rs:618",
+   "to": "github",
+   "what": "runs gh api user to read the login that owns the new repository"
+  },
+  {
+   "caller": "src-tauri/src/shared/git_ui_core/commands.rs:652",
+   "to": "github",
+   "what": "runs gh repo view to read the SSH or HTTPS URL of the new repository"
+  },
+  {
+   "caller": "src-tauri/src/shared/git_ui_core/commands.rs:691",
+   "to": "github",
+   "what": "runs gh api -X PATCH to set the default branch of the new repository"
   },
   {
    "caller": "src/features/update/hooks/useUpdater.ts:102",
@@ -6748,6 +6900,46 @@
    "caller": "scripts/release_testflight_ios.sh:275",
    "to": "app-store",
    "what": "uploads iOS IPA and submits TestFlight beta review via asc CLI"
+  },
+  {
+   "caller": "src-tauri/src/shared/workspaces_core/crud_persistence.rs:351",
+   "to": "Git remote hosts",
+   "what": "runs git clone on the URL typed by the user to create a workspace"
+  },
+  {
+   "caller": "src-tauri/src/shared/git_ui_core/commands.rs:346",
+   "to": "Git remote hosts",
+   "what": "runs git push of the current branch, to the upstream when there is one"
+  },
+  {
+   "caller": "src-tauri/src/shared/git_ui_core/commands.rs:354",
+   "to": "Git remote hosts",
+   "what": "runs git fetch --prune, on the upstream remote when there is one"
+  },
+  {
+   "caller": "src-tauri/src/shared/git_ui_core/commands.rs:367",
+   "to": "Git remote hosts",
+   "what": "runs git pull --autostash, with fallbacks for old Git versions and divergent branches"
+  },
+  {
+   "caller": "src-tauri/src/shared/git_ui_core/commands.rs:672",
+   "to": "Git remote hosts",
+   "what": "runs git push -u origin HEAD after the creation of the GitHub repository"
+  },
+  {
+   "caller": "src-tauri/src/shared/git_core.rs:116",
+   "to": "Git remote hosts",
+   "what": "runs git ls-remote --heads to see whether a branch exists on the remote"
+  },
+  {
+   "caller": "src-tauri/src/shared/workspaces_core/worktree.rs:618",
+   "to": "Git remote hosts",
+   "what": "runs git push of a renamed worktree branch to the remote of the old one, which it then deletes there"
+  },
+  {
+   "caller": "src-tauri/src/shared/workspaces_core/worktree.rs:627",
+   "to": "Git remote hosts",
+   "what": "runs git push of a renamed worktree branch to origin when the old branch has no remote"
   }
  ],
  "stores": {
@@ -6766,7 +6958,9 @@
    "writes": [
     "src-tauri/src/storage.rs::write_workspaces",
     "src-tauri/src/shared/workspaces_core/crud_persistence.rs:79",
-    "src-tauri/src/shared/workspaces_core/worktree.rs:243"
+    "src-tauri/src/shared/workspaces_core/worktree.rs:243",
+    "src-tauri/src/shared/workspaces_core/worktree.rs:493",
+    "src-tauri/src/shared/workspaces_core/crud_persistence.rs:522"
    ]
   },
   "app_data/settings.json": {
@@ -6800,12 +6994,27 @@
    "writes": [
     "src-tauri/src/shared/workspaces_core/worktree.rs:152",
     "src-tauri/src/shared/workspaces_core/worktree.rs:163",
-    "src-tauri/src/shared/workspaces_core/worktree.rs:308"
+    "src-tauri/src/shared/workspaces_core/worktree.rs:308",
+    "src-tauri/src/shared/workspaces_core/worktree.rs:426",
+    "src-tauri/src/shared/workspaces_core/worktree.rs:442"
    ]
   },
-  "app_data/dictation": {
+  "app_data/worktree-setup": {
    "node_type": "filesystem",
-   "kind": "directory of downloaded Whisper GGML binary models",
+   "kind": "marker files <workspace id>.ran that record that the setup script of a worktree has run",
+   "declared_in": [
+    "src-tauri/src/shared/workspaces_core/helpers.rs:61"
+   ],
+   "reads": [
+    "src-tauri/src/shared/workspaces_core/worktree.rs:39"
+   ],
+   "writes": [
+    "src-tauri/src/shared/workspaces_core/worktree.rs:72"
+   ]
+  },
+  "app_data/models/whisper": {
+   "node_type": "filesystem",
+   "kind": "directory of downloaded Whisper GGML binary models (app_data/models/whisper)",
    "declared_in": [
     "src-tauri/src/dictation/real.rs:237"
    ],
@@ -6813,7 +7022,9 @@
     "src-tauri/src/dictation/real.rs:954"
    ],
    "writes": [
-    "src-tauri/src/dictation/real.rs:537"
+    "src-tauri/src/dictation/real.rs:537",
+    "src-tauri/src/dictation/real.rs:657",
+    "src-tauri/src/dictation/real.rs:718"
    ]
   },
   "app_data/workspaces/prompts": {
@@ -6911,15 +7122,30 @@
    ],
    "writes": []
   },
-  "workspace/AGENTS.md": {
+  "codex_home/AGENTS.md": {
    "node_type": "filesystem",
-   "kind": "workspace or global AGENTS.md instructions file",
+   "kind": "global AGENTS.md instructions file under CODEX_HOME",
    "declared_in": [
-    "src-tauri/src/files/policy.rs:31",
     "src-tauri/src/files/policy.rs:38"
    ],
    "reads": [
-    "src-tauri/src/files/ops.rs::read_with_policy"
+    "src-tauri/src/files/ops.rs::read_with_policy",
+    "src-tauri/src/files/io.rs:81"
+   ],
+   "writes": [
+    "src-tauri/src/files/ops.rs::write_with_policy",
+    "src-tauri/src/files/io.rs:135"
+   ]
+  },
+  "workspace/AGENTS.md": {
+   "node_type": "filesystem",
+   "kind": "AGENTS.md instructions file of the workspace, copied into new worktrees when asked",
+   "declared_in": [
+    "src-tauri/src/files/policy.rs:31"
+   ],
+   "reads": [
+    "src-tauri/src/files/ops.rs::read_with_policy",
+    "src-tauri/src/files/io.rs:81"
    ],
    "writes": [
     "src-tauri/src/files/ops.rs::write_with_policy",
@@ -6953,27 +7179,45 @@
   },
   "localStorage/layoutAndPreferences": {
    "node_type": "database",
-   "kind": "browser localStorage keys for panel sizes, sidebar toggles, collapsed groups, sort order, transparency, open-in app, prompt history, and remote paths",
+   "kind": "browser localStorage keys for panel sizes, sidebar toggles, collapsed groups, thread sort order and grouping, transparency, composer size, prompt history, and recent remote paths",
    "declared_in": [
     "src/features/layout/hooks/useResizablePanels.ts:4",
-    "src/features/app/constants.ts:8",
+    "src/features/layout/hooks/useSidebarToggles.tsx:14",
     "src/features/app/components/Sidebar.tsx:43",
     "src/features/app/hooks/useThreadListSortKey.ts:4",
-    "src/features/layout/hooks/useTransparencyPreference.ts:3"
+    "src/features/app/hooks/useThreadListSortKey.ts:5",
+    "src/features/layout/hooks/useTransparencyPreference.ts:3",
+    "src/features/app/hooks/useWorkspaceDialogs.ts:8",
+    "src/features/composer/hooks/useComposerEditorState.ts:3",
+    "src/features/composer/hooks/usePromptHistory.ts:6"
    ],
    "reads": [
     "src/features/layout/hooks/useResizablePanels.ts:69",
+    "src/features/layout/hooks/useSidebarToggles.tsx:14",
     "src/features/app/hooks/useCollapsedGroups.ts:8",
     "src/features/app/hooks/useThreadListSortKey.ts:11",
+    "src/features/app/hooks/useThreadListSortKey.ts:22",
     "src/features/layout/hooks/useTransparencyPreference.ts:5",
+    "src/features/app/hooks/useWorkspaceDialogs.ts:47",
+    "src/features/composer/hooks/useComposerEditorState.ts:11",
     "src/features/composer/hooks/usePromptHistory.ts:16"
    ],
    "writes": [
     "src/features/layout/hooks/useResizablePanels.ts:142",
+    "src/features/layout/hooks/useResizablePanels.ts:146",
+    "src/features/layout/hooks/useResizablePanels.ts:153",
+    "src/features/layout/hooks/useResizablePanels.ts:160",
+    "src/features/layout/hooks/useResizablePanels.ts:167",
+    "src/features/layout/hooks/useResizablePanels.ts:174",
+    "src/features/layout/hooks/useSidebarToggles.tsx:26",
+    "src/features/layout/hooks/useSidebarToggles.tsx:33",
     "src/features/app/hooks/useCollapsedGroups.ts:28",
     "src/features/app/hooks/useThreadListSortKey.ts:40",
+    "src/features/app/hooks/useThreadListSortKey.ts:48",
     "src/features/layout/hooks/useTransparencyPreference.ts:10",
-    "src/features/app/components/OpenAppMenu.tsx:173",
+    "src/features/app/hooks/useWorkspaceDialogs.ts:70",
+    "src/features/composer/hooks/useComposerEditorState.ts:19",
+    "src/features/composer/hooks/usePromptHistory.ts:38",
     "src/features/composer/hooks/usePromptHistory.ts:41"
    ]
   },
@@ -6993,12 +7237,19 @@
   },
   "localStorage/open-workspace-app": {
    "node_type": "database",
-   "kind": "browser localStorage keys for thread custom names, pins, activity, codex params, and detached review links",
+   "kind": "browser localStorage key with the id of the preferred Open in application",
    "declared_in": [
-    "src/features/threads/utils/threadStorage.ts:63"
+    "src/features/app/constants.ts:8"
    ],
-   "writes": [],
-   "reads": []
+   "writes": [
+    "src/features/app/components/OpenAppMenu.tsx:173",
+    "src/features/app/hooks/useMainAppSettingsActions.ts:19",
+    "src/features/settings/hooks/useSettingsOpenAppDrafts.ts:139"
+   ],
+   "reads": [
+    "src/features/app/utils/openApp.ts:26",
+    "src/features/settings/hooks/useAppSettings.ts:223"
+   ]
   }
  },
  "config": [
@@ -7083,7 +7334,10 @@
    "reads": [
     ".github/workflows/release.yml:19",
     ".github/workflows/release.yml:175",
-    ".github/workflows/release.yml:249"
+    ".github/workflows/release.yml:249",
+    ".github/workflows/release.yml:84",
+    ".github/workflows/release.yml:213",
+    ".github/workflows/release.yml:287"
    ]
   },
   {
@@ -7094,7 +7348,8 @@
    "reads": [
     ".github/workflows/release.yml:18",
     ".github/workflows/release.yml:174",
-    ".github/workflows/release.yml:248"
+    ".github/workflows/release.yml:248",
+    ".github/workflows/release.yml:151"
    ]
   },
   {
@@ -7103,7 +7358,8 @@
     "scripts/build_run_ios_device.sh:10"
    ],
    "reads": [
-    "scripts/build_run_ios_device.sh:10"
+    "scripts/build_run_ios_device.sh:10",
+    "scripts/build_run_ios_device.sh:197"
    ]
   },
   {
@@ -7130,8 +7386,7 @@
   {
    "key": "TESTFLIGHT_ENV_FILE",
    "declared_in": [
-    "scripts/release_testflight_ios.sh:8",
-    ".testflight.local.env.example:1"
+    "scripts/release_testflight_ios.sh:8"
    ],
    "reads": [
     "scripts/release_testflight_ios.sh:8"
@@ -7190,6 +7445,589 @@
    "reads": [
     "src-tauri/src/lib.rs:74"
    ]
+  },
+  {
+   "key": "GITHUB_SHA",
+   "declared_in": [
+    "vite.config.ts:18"
+   ],
+   "reads": [
+    "vite.config.ts:18",
+    ".github/workflows/release.yml:393",
+    ".github/workflows/release.yml:590"
+   ]
+  },
+  {
+   "key": "CI_COMMIT_SHA",
+   "declared_in": [
+    "vite.config.ts:18"
+   ],
+   "reads": [
+    "vite.config.ts:18"
+   ]
+  },
+  {
+   "key": "GITHUB_REF_NAME",
+   "declared_in": [
+    "vite.config.ts:42"
+   ],
+   "reads": [
+    "vite.config.ts:42"
+   ]
+  },
+  {
+   "key": "CI_COMMIT_REF_NAME",
+   "declared_in": [
+    "vite.config.ts:42"
+   ],
+   "reads": [
+    "vite.config.ts:42"
+   ]
+  },
+  {
+   "key": "XDG_DATA_HOME",
+   "declared_in": [
+    "src-tauri/src/bin/codex_monitor_daemon.rs:1486",
+    "src-tauri/src/bin/codex_monitor_daemonctl.rs:277"
+   ],
+   "reads": [
+    "src-tauri/src/bin/codex_monitor_daemon.rs:1486",
+    "src-tauri/src/bin/codex_monitor_daemonctl.rs:277"
+   ]
+  },
+  {
+   "key": "COMSPEC",
+   "declared_in": [
+    "src-tauri/src/terminal.rs:54"
+   ],
+   "reads": [
+    "src-tauri/src/terminal.rs:54"
+   ]
+  },
+  {
+   "key": "SHELL",
+   "declared_in": [
+    "src-tauri/src/terminal.rs:59"
+   ],
+   "reads": [
+    "src-tauri/src/terminal.rs:59"
+   ]
+  },
+  {
+   "key": "APPLE_CERTIFICATE_P12",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/release.yml:49"
+   ],
+   "reads": [
+    ".github/workflows/release.yml:56",
+    ".github/workflows/release.yml:57"
+   ]
+  },
+  {
+   "key": "APPLE_CERTIFICATE_PASSWORD",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/release.yml:50"
+   ],
+   "reads": [
+    ".github/workflows/release.yml:62"
+   ]
+  },
+  {
+   "key": "APPLE_API_KEY_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/release.yml:68"
+   ],
+   "reads": [
+    ".github/workflows/release.yml:76"
+   ]
+  },
+  {
+   "key": "APPLE_API_ISSUER_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/release.yml:69"
+   ],
+   "reads": [
+    ".github/workflows/release.yml:77"
+   ]
+  },
+  {
+   "key": "APPLE_API_PRIVATE_KEY_B64",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/release.yml:70"
+   ],
+   "reads": [
+    ".github/workflows/release.yml:74"
+   ]
+  },
+  {
+   "key": "ENTITLEMENTS_PATH",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts/macos-fix-openssl.sh:6"
+   ],
+   "reads": [
+    "scripts/macos-fix-openssl.sh:6"
+   ]
+  },
+  {
+   "key": "DAEMON_BINARY_PATH",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts/macos-fix-openssl.sh:50"
+   ],
+   "reads": [
+    "scripts/macos-fix-openssl.sh:50"
+   ]
+  },
+  {
+   "key": "DAEMONCTL_BINARY_PATH",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts/macos-fix-openssl.sh:51"
+   ],
+   "reads": [
+    "scripts/macos-fix-openssl.sh:51"
+   ]
+  },
+  {
+   "key": "SIMULATOR_NAME",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts/build_run_ios.sh:7"
+   ],
+   "reads": [
+    "scripts/build_run_ios.sh:7"
+   ]
+  },
+  {
+   "key": "TARGET",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts/build_run_ios.sh:8"
+   ],
+   "reads": [
+    "scripts/build_run_ios.sh:8",
+    "scripts/build_run_ios_device.sh:8",
+    "scripts/release_testflight_ios.sh:16"
+   ]
+  },
+  {
+   "key": "BUNDLE_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    ".testflight.local.env.example:5"
+   ],
+   "reads": [
+    "scripts/build_run_ios.sh:9",
+    "scripts/build_run_ios_device.sh:9",
+    "scripts/release_testflight_ios.sh:17"
+   ]
+  },
+  {
+   "key": "APP_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    ".testflight.local.env.example:4"
+   ],
+   "reads": [
+    "scripts/release_testflight_ios.sh:18"
+   ]
+  },
+  {
+   "key": "BUILD_NUMBER",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts/release_testflight_ios.sh:20"
+   ],
+   "reads": [
+    "scripts/release_testflight_ios.sh:20"
+   ]
+  },
+  {
+   "key": "BETA_GROUP_NAME",
+   "kind": "environment variable",
+   "declared_in": [
+    ".testflight.local.env.example:6"
+   ],
+   "reads": [
+    "scripts/release_testflight_ios.sh:22"
+   ]
+  },
+  {
+   "key": "LOCALE",
+   "kind": "environment variable",
+   "declared_in": [
+    ".testflight.local.env.example:7"
+   ],
+   "reads": [
+    "scripts/release_testflight_ios.sh:21"
+   ]
+  },
+  {
+   "key": "REVIEW_FIRST_NAME",
+   "kind": "environment variable",
+   "declared_in": [
+    ".testflight.local.env.example:9"
+   ],
+   "reads": [
+    "scripts/release_testflight_ios.sh:25"
+   ]
+  },
+  {
+   "key": "REVIEW_LAST_NAME",
+   "kind": "environment variable",
+   "declared_in": [
+    ".testflight.local.env.example:10"
+   ],
+   "reads": [
+    "scripts/release_testflight_ios.sh:26"
+   ]
+  },
+  {
+   "key": "REVIEW_CONTACT_EMAIL",
+   "kind": "environment variable",
+   "declared_in": [
+    ".testflight.local.env.example:11"
+   ],
+   "reads": [
+    "scripts/release_testflight_ios.sh:27"
+   ]
+  },
+  {
+   "key": "REVIEW_CONTACT_PHONE",
+   "kind": "environment variable",
+   "declared_in": [
+    ".testflight.local.env.example:12"
+   ],
+   "reads": [
+    "scripts/release_testflight_ios.sh:28"
+   ]
+  },
+  {
+   "key": "FEEDBACK_EMAIL",
+   "kind": "environment variable",
+   "declared_in": [
+    ".testflight.local.env.example:13"
+   ],
+   "reads": [
+    "scripts/release_testflight_ios.sh:24"
+   ]
+  },
+  {
+   "key": "BETA_DESCRIPTION",
+   "kind": "environment variable",
+   "declared_in": [
+    ".testflight.local.env.example:15"
+   ],
+   "reads": [
+    "scripts/release_testflight_ios.sh:23"
+   ]
+  },
+  {
+   "key": "REVIEW_NOTES",
+   "kind": "environment variable",
+   "declared_in": [
+    ".testflight.local.env.example:16"
+   ],
+   "reads": [
+    "scripts/release_testflight_ios.sh:29"
+   ]
+  },
+  {
+   "key": "IPA_PATH",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts/release_testflight_ios.sh:19"
+   ],
+   "reads": [
+    "scripts/release_testflight_ios.sh:19"
+   ]
+  },
+  {
+   "key": "GITHUB_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/release.yml:554",
+    ".github/workflows/release.yml:603"
+   ],
+   "reads": [
+    ".github/workflows/release.yml:554",
+    ".github/workflows/release.yml:603"
+   ]
+  },
+  {
+   "key": "NVM_DIR",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts/build_run_ios.sh:79"
+   ],
+   "reads": [
+    "scripts/build_run_ios.sh:79",
+    "scripts/build_run_ios_device.sh:93",
+    "scripts/release_testflight_ios.sh:177"
+   ]
+  },
+  {
+   "key": "PATH",
+   "kind": "environment variable",
+   "declared_in": [
+    "src-tauri/src/backend/app_server.rs:695",
+    "src-tauri/src/shared/git_core.rs:26"
+   ],
+   "reads": [
+    "scripts/doctor.mjs:19",
+    "src-tauri/src/backend/app_server.rs:564",
+    "src-tauri/src/utils.rs:52",
+    "src-tauri/src/utils.rs:101",
+    "src-tauri/src/shared/process_core.rs:103",
+    "src-tauri/src/shared/workspaces_core/io.rs:117"
+   ]
+  },
+  {
+   "key": "PATHEXT",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts/doctor.mjs:28"
+   ],
+   "reads": [
+    "scripts/doctor.mjs:28"
+   ]
+  },
+  {
+   "key": "HOME",
+   "kind": "environment variable",
+   "declared_in": [
+    "src-tauri/src/codex/home.rs:141"
+   ],
+   "reads": [
+    "src-tauri/src/codex/home.rs:141",
+    "src-tauri/src/backend/app_server.rs:585",
+    "src-tauri/src/bin/codex_monitor_daemon.rs:1492",
+    "src-tauri/src/bin/codex_monitor_daemonctl.rs:253",
+    "src-tauri/src/bin/codex_monitor_daemonctl.rs:283",
+    "src-tauri/src/workspaces/macos.rs:17",
+    ".github/workflows/release.yml:84",
+    ".github/workflows/release.yml:213"
+   ]
+  },
+  {
+   "key": "USERPROFILE",
+   "kind": "environment variable",
+   "declared_in": [
+    "src-tauri/src/codex/home.rs:146"
+   ],
+   "reads": [
+    "src-tauri/src/codex/home.rs:146",
+    "src-tauri/src/backend/app_server.rs:615",
+    "src-tauri/src/bin/codex_monitor_daemonctl.rs:268"
+   ]
+  },
+  {
+   "key": "APPDATA",
+   "kind": "environment variable",
+   "declared_in": [
+    "src-tauri/src/backend/app_server.rs:605"
+   ],
+   "reads": [
+    "src-tauri/src/backend/app_server.rs:605",
+    "src-tauri/src/bin/codex_monitor_daemonctl.rs:262"
+   ]
+  },
+  {
+   "key": "LOCALAPPDATA",
+   "kind": "environment variable",
+   "declared_in": [
+    "src-tauri/src/backend/app_server.rs:608"
+   ],
+   "reads": [
+    "src-tauri/src/backend/app_server.rs:608"
+   ]
+  },
+  {
+   "key": "PROGRAMDATA",
+   "kind": "environment variable",
+   "declared_in": [
+    "src-tauri/src/backend/app_server.rs:620"
+   ],
+   "reads": [
+    "src-tauri/src/backend/app_server.rs:620"
+   ]
+  },
+  {
+   "key": "XDG_SESSION_TYPE",
+   "kind": "environment variable",
+   "declared_in": [
+    "src-tauri/src/lib.rs:77"
+   ],
+   "reads": [
+    "src-tauri/src/lib.rs:77"
+   ]
+  },
+  {
+   "key": "WAYLAND_DISPLAY",
+   "kind": "environment variable",
+   "declared_in": [
+    "src-tauri/src/lib.rs:80"
+   ],
+   "reads": [
+    "src-tauri/src/lib.rs:80"
+   ]
+  },
+  {
+   "key": "DISPLAY",
+   "kind": "environment variable",
+   "declared_in": [
+    "src-tauri/src/lib.rs:86"
+   ],
+   "reads": [
+    "src-tauri/src/lib.rs:86"
+   ]
+  },
+  {
+   "key": "LC_ALL",
+   "kind": "environment variable",
+   "declared_in": [
+    "src-tauri/src/terminal.rs:238"
+   ],
+   "reads": [
+    "src-tauri/src/terminal.rs:93"
+   ]
+  },
+  {
+   "key": "LANG",
+   "kind": "environment variable",
+   "declared_in": [
+    "src-tauri/src/terminal.rs:237"
+   ],
+   "reads": [
+    "src-tauri/src/terminal.rs:94"
+   ]
+  },
+  {
+   "key": "TERM",
+   "kind": "environment variable",
+   "declared_in": [
+    "src-tauri/src/tailscale/mod.rs:35",
+    "src-tauri/src/terminal.rs:235"
+   ],
+   "reads": [
+    "src-tauri/src/tailscale/mod.rs:34"
+   ]
+  },
+  {
+   "key": "CARGO_CFG_TARGET_OS",
+   "kind": "environment variable",
+   "declared_in": [
+    "src-tauri/build.rs:4"
+   ],
+   "reads": [
+    "src-tauri/build.rs:4"
+   ]
+  },
+  {
+   "key": "LD_LIBRARY_PATH",
+   "kind": "environment variable",
+   "declared_in": [
+    "flake.nix:115"
+   ],
+   "reads": [
+    "flake.nix:115"
+   ]
+  },
+  {
+   "key": "PLATFORM_DISPLAY_NAME",
+   "kind": "environment variable",
+   "declared_in": [
+    "src-tauri/gen/apple/project.yml:87"
+   ],
+   "reads": [
+    "src-tauri/gen/apple/project.yml:87"
+   ]
+  },
+  {
+   "key": "SDKROOT",
+   "kind": "environment variable",
+   "declared_in": [
+    "src-tauri/gen/apple/project.yml:87"
+   ],
+   "reads": [
+    "src-tauri/gen/apple/project.yml:87"
+   ]
+  },
+  {
+   "key": "FRAMEWORK_SEARCH_PATHS",
+   "kind": "environment variable",
+   "declared_in": [
+    "src-tauri/gen/apple/project.yml:87"
+   ],
+   "reads": [
+    "src-tauri/gen/apple/project.yml:87"
+   ]
+  },
+  {
+   "key": "HEADER_SEARCH_PATHS",
+   "kind": "environment variable",
+   "declared_in": [
+    "src-tauri/gen/apple/project.yml:87"
+   ],
+   "reads": [
+    "src-tauri/gen/apple/project.yml:87"
+   ]
+  },
+  {
+   "key": "GCC_PREPROCESSOR_DEFINITIONS",
+   "kind": "environment variable",
+   "declared_in": [
+    "src-tauri/gen/apple/project.yml:87"
+   ],
+   "reads": [
+    "src-tauri/gen/apple/project.yml:87"
+   ]
+  },
+  {
+   "key": "CONFIGURATION",
+   "kind": "environment variable",
+   "declared_in": [
+    "src-tauri/gen/apple/project.yml:87"
+   ],
+   "reads": [
+    "src-tauri/gen/apple/project.yml:87"
+   ]
+  },
+  {
+   "key": "FORCE_COLOR",
+   "kind": "environment variable",
+   "declared_in": [
+    "src-tauri/gen/apple/project.yml:87"
+   ],
+   "reads": [
+    "src-tauri/gen/apple/project.yml:87"
+   ]
+  },
+  {
+   "key": "ARCHS",
+   "kind": "environment variable",
+   "declared_in": [
+    "src-tauri/gen/apple/project.yml:87"
+   ],
+   "reads": [
+    "src-tauri/gen/apple/project.yml:87"
+   ]
+  },
+  {
+   "key": "SRCROOT",
+   "kind": "environment variable",
+   "declared_in": [
+    "src-tauri/gen/apple/project.yml:88"
+   ],
+   "reads": [
+    "src-tauri/gen/apple/project.yml:88"
+   ]
   }
  ],
  "gaps": [
@@ -7202,8 +8040,8 @@
    "why": "all 126 direct invoke() sites in src/services/tauri.ts are joined to the 125 Rust #[tauri::command] handlers in routes; transitive React hook/component wrappers calling src/services/tauri.ts exports are not enumerated individually"
   },
   {
-   "what": "unused tokio-tungstenite dependency in src-tauri/Cargo.toml:34",
-   "why": "no WebSocket transport implementation or call site exists in src-tauri/src; remote backend uses newline-delimited TCP JSON-RPC"
+   "what": "unused tokio-tungstenite (src-tauri/Cargo.toml:34) and futures-util (src-tauri/Cargo.toml:33) dependencies of codex-monitor@src-tauri",
+   "why": "a search of the whole crate source finds no use of either: the remote backend speaks newline-delimited JSON-RPC over a plain TCP stream. They are left out of the technologies of the module"
   },
   {
    "what": "unscaffolded Android mobile platform in src-tauri/capabilities/default.json:31",
@@ -7212,6 +8050,18 @@
   {
    "what": "design-system codemod scripts in scripts/codemods/*.mjs",
    "why": "offline developer refactoring utilities invoked manually via package.json codemod:* scripts rather than runtime entry points"
+  },
+  {
+   "what": "operating system variables read by codex-monitor@src-tauri (PATH, HOME, USERPROFILE, APPDATA, LOCALAPPDATA, PROGRAMDATA, TERM, LANG, LC_ALL, DISPLAY, WAYLAND_DISPLAY, XDG_SESSION_TYPE) and the options of the iOS and TestFlight scripts",
+   "why": "they are given by the system or by the shell that starts a script and are not settings of the product, so config does not list them; the options of the scripts are in the environment of commands.json"
+  },
+  {
+   "what": "hosts reached by git clone, push, pull and fetch",
+   "why": "the address is the URL typed by the user or the remote of the opened repository; the source names no host, so Git remote hosts stands for all of them"
+  },
+  {
+   "what": "daemon RPC methods with no caller in the repository (19): add_clone, apply_worktree_changes, codex_doctor, get_app_settings, get_codex_config_path, get_open_app_icon, is_macos_debug_build, menu_set_accelerators, open_workspace_in, prompts_create, prompts_delete, prompts_global_dir, prompts_list, prompts_move, prompts_update, prompts_workspace_dir, remember_approval_rule, send_notification_fallback, update_app_settings",
+   "why": "the desktop app handles these commands locally even in remote mode and daemonctl does not send them, so routes holds no caller; only a client outside this repository can call them"
   }
  ]
 }

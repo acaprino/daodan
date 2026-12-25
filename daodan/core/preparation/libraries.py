@@ -53,6 +53,7 @@ from pathlib import Path
 
 DATA = Path(__file__).resolve().parents[2] / "data"
 TABLE = DATA / "system-libraries.tsv"
+WHEELS = Path(__file__).with_name("desktop_wheels.py")
 PKGCONFIG = DATA / "system-pkgconfig.tsv"
 POCKETS = ("", "-updates", "-security")
 COMPONENTS = ("main", "restricted", "universe", "multiverse")  # Ubuntu's components, from the one Canonical supports
@@ -143,7 +144,12 @@ def build(image: str, said: str | None = None) -> dict[Path, list[str]]:
     """The two tables' files for `image` (`TABLE`, `PKGCONFIG`): each a header that says its sources, then its rows.
     `said` is what `FACTS` writes in the image, read with Docker when not given."""
     if said is None:
-        said = subprocess.run(["docker", "run", "--rm", image, "sh", "-c", FACTS],
+        from daodan.core.tree_scope import program
+
+        docker = program("docker")
+        if not docker:
+            raise FileNotFoundError("docker executable not found on an absolute PATH entry")
+        said = subprocess.run([docker, "run", "--rm", image, "sh", "-c", FACTS],
                               capture_output=True, text=True, check=True, timeout=600).stdout
     arch, release, pc_path, loader = said.split("\n", 3)
     folders = search_path(loader)
@@ -193,15 +199,30 @@ def packages(names: Iterable[str], at: Path = TABLE) -> dict[str, list[str]]:
     return found
 
 
-def lines(folders: Sequence[str], install: str, at: str) -> list[str]:
+def lines(folders: Sequence[str], install: str, at: str, interpreters: Sequence[str] = ()) -> list[str]:
     """Preparation lines that install the libraries the shared objects under `folders` need and the loader does not
     find: `ldd` names them, the table at `at` gives their packages, `install` (an `apt-get install` command) installs
     them. A library in no package or in more than one is a `DAODAN-LIBRARIES` line of the log."""
     where = " ".join(shlex.quote(folder) for folder in folders)
+    helper = posixpath.join(posixpath.dirname(at), WHEELS.name)
+    wheels = []
+    if interpreters:
+        wheels.append(f"timeout -k 5 30 /usr/bin/python3 -I {shlex.join([helper, at, *interpreters])} >> {PACKAGES}"
+                      " || echo 'DAODAN-MISSING libraries@ubuntu Python library lookup failed (prepare.log)' >&2")
+    verify_dpkg = (
+        f' && for pkg in $(cat {PACKAGES}); do'
+        ' state=$(/usr/bin/dpkg-query -W -f=\'${db:Status-Status}\' -- "$pkg" 2>/dev/null)'
+        ' && [ "$state" = installed ] || { echo "Package not installed: $pkg" >&2; exit 1; }; done'
+        if "apt-get" in install else ""
+    )
     return [
-        # ldd writes "<tab>NAME => not found" for a library the loader does not find (text with no grammar: its fields)
+        # ldd writes "<tab>NAME => not found" for a library the loader does not find (text with no grammar: its fields).
+        # Drop root privileges when running in a root preparation phase so project ELF interpreters never execute as root.
         f"find {where} -type f \\( -name '*.so' -o -name '*.so.*' -o -perm -u=x \\)"
-        " -exec sh -c 'for f do ldd \"$f\"; done' sh {} + 2>/dev/null"
+        " -exec sh -c 'if [ \"$(id -u)\" = 0 ] && command -v setpriv >/dev/null 2>&1;"
+        " then exec setpriv --reuid=65532 --regid=65532 --clear-groups --no-new-privs"
+        " sh -c \"for f do ldd \\\"\\$f\\\"; done\" sh \"$@\"; fi;"
+        " for f do ldd \"$f\"; done' sh {} + 2>/dev/null"
         f" | awk '$2 == \"=>\" && $3 == \"not\" {{ print $1 }}' | sort -u > {NEEDED}",
         "awk -F '\\t' 'FILENAME == ARGV[1] { need[$1]; next } ($1 in need) { delete need[$1];"
         " if (split($2, p, \" \") == 1) print $2;"
@@ -209,8 +230,9 @@ def lines(folders: Sequence[str], install: str, at: str) -> list[str]:
         " END { for (n in need) print \"DAODAN-LIBRARIES \" n \" is in no package that puts it in the search path\""
         " > \"/dev/stderr\" }'"
         f" {NEEDED} {shlex.quote(at)} > {PACKAGES}",
+        *wheels,
         f"[ ! -s {PACKAGES} ] || {{ echo \"DAODAN-LIBRARIES install $(tr '\\n' ' ' < {PACKAGES})\""
-        f" && {install} $(cat {PACKAGES}) ; }} >&2"
+        f" && {install} $(cat {PACKAGES}){verify_dpkg} ; }} >&2"
         " || echo 'DAODAN-MISSING libraries@ubuntu the system libraries the environment needs did not install"
         " (prepare.log)' >&2",
     ]

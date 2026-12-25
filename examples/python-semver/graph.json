@@ -1802,6 +1802,13 @@
         "docs/contribute/release-procedure.rst:105"
       ],
       "reads": []
+    },
+    {
+      "key": "GITHUB_OUTPUT",
+      "declared_in": [],
+      "reads": [
+        ".github/workflows/python-testing.yml:56"
+      ]
     }
   ],
   "gaps": [

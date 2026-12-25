@@ -7,6 +7,9 @@ way for the three. Everything about Node itself (restoring `node_modules`, Corep
 
 Cards: [Nx](../nx.md), [Turborepo](../turborepo.md), [Lerna](../lerna.md).
 
+The problems met with these tools, the rule that holds today and the tests to run when one changes are in the
+[tool playbook](../../tool-playbook.md#node-and-its-package-managers).
+
 ## How the family is recognised
 
 - None of the three is gated by step 3: `daodan/data/build-tools.json` names no source of theirs, so the pre-map
@@ -60,7 +63,7 @@ How step 4 joins the facets: [step 4](../../../architecture/steps/04-find-module
 | Step 4, Turborepo | `TURBO_TELEMETRY_DISABLED=1` | no telemetry |
 | Step 7, recorded tests | see the next section | tests run live |
 | Step 7, builds, starts and verified suites whose argv names `nx` | `NX_DAEMON=false NX_NO_CLOUD=true` (`preparation.NX_ENV`) | as above |
-| Step 7, the same whose argv names `turbo` | `TURBO_TELEMETRY_DISABLED=1 TURBO_ENV_MODE=loose` (`preparation.TURBO_ENV`) | a task keeps the run's proxy variables |
+| Step 7, the same whose argv names `turbo` | `TURBO_TELEMETRY_DISABLED=1 TURBO_ENV_MODE=loose` (`preparation.TURBO_ENV`) | a task keeps the run's variables: `HOME`, the `PATH` of the installed tools, the test recorder's |
 
 ## Recorded tests run live, never from the cache
 

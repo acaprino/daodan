@@ -2,10 +2,11 @@
 // the project's history and its records (Meta-Code cards, flow cards, the system map, the decisions on entries), each field with who
 // wrote it and who confirmed it, written by hand or confirmed, as details of their own; «Apri» and «Salva una copia» as commands of the palette.
 import { useEffect, useRef, useState } from 'react';
-import { Badge, Button, Cluster, Column, Icon, Input, Section, Select, Text, Textarea } from '@acaprino/sigrid/primitives';
-import { ChipStrip, DescriptionList, Dialog, FileDrop, FormField, Note, SearchField } from '@acaprino/sigrid/components';
+import { Badge, Button, Cluster, Column, Icon, Input, Section, Select, Switch, Text, Textarea } from '@acaprino/sigrid/primitives';
+import { ChipStrip, DescriptionList, Dialog, FileDrop, FormField, Note, SearchField, SettingRow } from '@acaprino/sigrid/components';
 import type { FileDropReason } from '@acaprino/sigrid/components';
 import { useCommand } from '@acaprino/sigrid/assemblies';
+import { focusContent } from '@acaprino/sigrid/shell';
 import { causeOf } from '../src/http.ts';
 import { Fold, List, Listed } from '../src/listed.tsx';
 import { plural } from '../src/words.ts';
@@ -13,9 +14,11 @@ import type { Detail } from './frame.tsx';
 import {
   analysisNameOf, answerLogRow, canReleaseName, commandLogRow, confirmable, fieldKey, fieldRow, FIELDS, fieldLabel, historyOf, isListField, KEEPS, objectRow, openConflicts,
   provenanceText,
-  RECORD_KINDS, recordDraft, recordedText, recordFacts, recordFields, recordMatches, recordName, recordPointer, revisionRow, sentValue, valueText,
+  RECORD_KINDS, recordDraft, recordedText, recordFacts, recordFields, recordMatches, recordName, recordPointer, referenceFacts, referenceSection, revisionRow, sentValue, valueText,
 } from './project.ts';
 import type { Conflict, Field, ProjectLogs, ProjectRecord, RecordKind } from './project.ts';
+import { PasswordForm } from './password-form.tsx';
+import { LEAST_PASSWORD } from './password.ts';
 import { recordedStep } from './plan.ts';
 import { RunName } from './provenance.tsx';
 import { ctx, isOpenedFile, openedRevision } from './snapshot.ts';
@@ -316,6 +319,27 @@ function RecordDetails({ record, editable, choices }: {
 }
 
 const PAGE = 20;
+
+// The button under a list drawn a page at a time. With everything in sight it stays, off, and says why: the focus stays on it.
+function ShowMore({ shown, total, onMore }: { shown: number; total: number; onMore: (shown: number) => void }) {
+  const rest = total - shown;
+  return total > PAGE && <Cluster>
+    <Button size="sm" variant="ghost" disabled={rest <= 0} disabledReason="Le voci sono già tutte in vista."
+      onClick={() => onMore(shown + PAGE)}>{rest > 0 ? `Mostra altre ${Math.min(PAGE, rest)}` : 'Mostra altre'}</Button>
+  </Cluster>;
+}
+
+// A register can contain thousands of source locations. Only draw the requested rows of an open section.
+function ReferenceRows({ section }: { section: ReturnType<typeof referenceSection> }) {
+  const [shown, setShown] = useState(PAGE);
+  const { label, rows } = section;
+  return rows.length ? <Column gap="md">
+    <List ordered label={label} items={rows.slice(0, shown).map((row, i) =>
+      <DescriptionList key={i} aria-label={`${label} ${i + 1}`} items={referenceFacts(row)} />)} />
+    <ShowMore shown={shown} total={rows.length} onMore={setShown} />
+  </Column> : muted('Nessuna voce registrata per questo progetto.');
+}
+
 // The records of the file at the head, of the kind chosen, read when they are shown: a search over their texts, one row per record,
 // opened in place, the first ones and then more on request. The choice of the kind and the search stay in place while they are read.
 function Records() {
@@ -327,9 +351,13 @@ function Records() {
   useEffect(() => { setShown(PAGE); }, [search, s.recordKind]);
   if (!project) return muted(s.projectError || recordedText(s.server?.project));
   const kind = RECORD_KINDS.find(item => item.value === s.recordKind) ?? RECORD_KINDS[0];
-  const found = records ? records.records.filter(record => recordMatches(record, search)) : [];
+  const reference = kind.value === 'reference';
+  const sections = reference && records ? records.records.map(record => referenceSection(record, search))
+    .filter(section => !search.trim() || section.rows.length) : [];
+  const found = records && !reference ? records.records.filter(record => recordMatches(record, search)) : [];
   return <Column gap="md">
-    <Text as="p" variant="muted">Ogni voce dice chi l’ha scritta. Confermare un campo tiene il suo valore e chi l’ha scritto; modificarlo lo scrive a tuo nome.</Text>
+    {muted(reference ? 'Registri in sola lettura. I comandi dichiarati e le proposte non autorizzano alcuna esecuzione.'
+      : 'Ogni voce dice chi l’ha scritta. Confermare un campo tiene il suo valore e chi l’ha scritto. Modificarlo lo scrive a tuo nome.')}
     <FormField label="Che cosa">
       <Select size="sm" value={kind.value} options={[...RECORD_KINDS]} onValueChange={value => model.pickRecordKind(value as RecordKind)} />
     </FormField>
@@ -337,15 +365,19 @@ function Records() {
     {s.recordsError && <Note tone="warning" announce={false} title="Il file non si rilegge"
       actions={<Button size="sm" variant="outline" onClick={() => { model.loadRecords(); }}>Rileggi</Button>}>{s.recordsError}</Note>}
     {!records ? (!s.recordsError && muted('Leggo il file…'))
+      : reference && !records.records.length ? muted('Questo file non contiene i registri degli esempi.')
+      : reference && sections.length ? <List label={kind.label} items={sections.map(section =>
+        <Fold key={section.key} label={section.label} summary={section.rows.length === section.total
+          ? plural(section.total, 'voce', 'voci') : `${section.rows.length} di ${section.total}`}>
+          <ReferenceRows key={search} section={section} />
+        </Fold>)} />
       : !records.records.length ? muted(`Il file non ha ${kind.label.toLowerCase()}. Le scrive un assistente con gli strumenti di Daodan. Entrano nel file alla prossima analisi dall’App o alla pubblicazione da MCP o da riga di comando.`)
       : !found.length ? muted(`Nessuna voce contiene «${search.trim()}».`)
       : <>
         <Text as="p" variant="note">{found.length === records.records.length ? plural(found.length, 'voce', 'voci') : `${found.length} di ${records.records.length}`}</Text>
         <List label={kind.label} items={found.slice(0, shown).map(record =>
           <Fold key={record.key} label={recordName(record)}><RecordDetails record={record} editable={records.editable} choices={records.choices} /></Fold>)} />
-        {found.length > shown && <Cluster>
-          <Button size="sm" variant="ghost" onClick={() => setShown(shown + PAGE)}>{`Mostra altre ${Math.min(PAGE, found.length - shown)}`}</Button>
-        </Cluster>}
+        <ShowMore shown={shown} total={found.length} onMore={setShown} />
       </>}
   </Column>;
 }
@@ -389,6 +421,52 @@ const FILE_WORK: Record<FileWork, { title: string; description: string; action: 
     description: 'Una copia completa, con la cronologia, da passare ad altri. Il file di destinazione si sostituisce.' },
 };
 
+const COPY = 'daodan-copy-form', UNLOCK = 'daodan-unlock-form';
+const PROTECT = 'Proteggi con una password';
+
+// Where the copy goes, and whether only a password opens it. The copy of a protected file is protected, as that one is.
+function CopyForm({ path, onPath, onDone }: { path: string; onPath: (path: string) => void; onDone: () => void }) {
+  const kept = useModelSlice(s => ctx(s)?.protected === true);
+  const [protect, setProtect] = useState(kept);
+  const save = async (password: string) => { if (await model.saveProject(path, protect, password)) onDone(); };
+  return <PasswordForm id={COPY} ask={protect ? 'new' : null} keeps={kept} onSend={password => { save(password); }}
+    help={`${kept ? 'Lasciala vuota per tenere quella di adesso. ' : ''}Almeno ${LEAST_PASSWORD} caratteri, diversa da quella della cassaforte. Se la perdi, la copia non si apre più.`}>
+    <FormField label="Percorso del file" help="Sul computer dove gira Daodan, per esempio /home/ada/progetti/shop.daodan.">
+      <Input mono autoFocus value={path} onChange={event => onPath(event.target.value)} />
+    </FormField>
+    <SettingRow label={PROTECT} description="Chi riceve la copia la apre solo con la password. Non protegge il progetto su questo PC."
+      control={<Switch aria-label={PROTECT} checked={protect} onCheckedChange={setProtect} />} />
+  </PasswordForm>;
+}
+
+function UnlockForm() {
+  const [refused, setRefused] = useState('');
+  const open = async (password: string) => { setRefused(''); setRefused(await model.unlockFile(password)); };
+  return <PasswordForm id={UNLOCK} ask="current" foreign refused={refused} onSend={password => { open(password); }} />;
+}
+
+// A file received that a password protects: it stays closed until the password arrives, and what is on the screen stays as it is.
+// One window at a time, since one opened over another closes with it: after the vault's, where both ask as the page opens, and after the one
+// the file was chosen in, which the App's stream can outrun.
+// `edited`: Daodan started again with the file open, and the copy that waits is the only one with the changes made since: leaving it
+// deletes them, so only the button that says so does, never Escape or a click outside.
+export function LockedFile() {
+  const file = useModelSlice(s => s.server?.locked_file ?? null), first = useModelSlice(s => s.vaultView !== null || s.projectDialog !== null);
+  const edited = useModelSlice(s => s.server?.locked_file_edited === true);
+  const busy = useModelSlice(s => s.projectBusy) === 'unlock';
+  return <Dialog open={file !== null && !first} onOpenChange={open => { if (!open && !busy && !edited) model.leaveFile(); }} title="Il file è protetto da una password"
+    onCloseAutoFocus={event => { if (!first) { event.preventDefault(); focusContent(); } }}
+    description={edited
+      ? `Daodan è ripartito. ${file} contiene le modifiche fatte da quando l’hai aperto: per ritrovarle serve la password scelta da chi l’ha salvato, che Daodan non conserva.`
+      : `Per aprire ${file} serve la password scelta da chi l’ha salvato. Daodan non la conserva.`}
+    footer={<>
+      <Button variant={edited ? 'destructive' : 'ghost'} disabled={busy} onClick={() => { model.leaveFile(); }}>{edited ? 'Abbandona le modifiche' : 'Annulla'}</Button>
+      <Button type="submit" form={UNLOCK} loading={busy}>Apri</Button>
+    </>}>
+    <UnlockForm key={file} />
+  </Dialog>;
+}
+
 export function ProjectFileCommands() {
   const [path, setPath] = useState('');
   const work = useModelSlice(s => s.projectDialog);
@@ -404,15 +482,13 @@ export function ProjectFileCommands() {
   useCommand({ id: 'daodan.project.open', label: 'Apri un file .daodan…', group: 'File', icon: <Icon name="upload" />, run: () => start('open') });
   useCommand({ id: 'daodan.project.save', label: 'Salva una copia del file di progetto…', group: 'File', icon: <Icon name="download" />, when: selected,
     run: () => start('save') });
-  const done = async () => {
-    if (work && await (work === 'open' ? model.openProject(path) : model.saveProject(path))) close();
-  };
+  const openPath = async () => { if (await model.openProject(path)) close(); };
   const shown = work && FILE_WORK[work];
   return <Dialog drawer open={shown !== null} onOpenChange={open => { if (!open) close(); }} restoreFocusTo={opener}
     title={shown?.title ?? ''} description={shown?.description}
     footer={work === 'save' ? <>
       <Button variant="ghost" onClick={close}>Annulla</Button>
-      <Button loading={busy === work} disabled={busy !== '' || !path.trim()} onClick={() => { done(); }}>{shown?.action}</Button>
+      <Button type="submit" form={COPY} loading={busy === work} disabled={busy !== '' || !path.trim()}>{shown?.action}</Button>
     </> : <Button variant="ghost" onClick={close}>Chiudi</Button>}>
     {work === 'open' ? <Column gap="lg">
       <OpenProjectDrop focusRef={takeFocus} onDone={close} />
@@ -422,12 +498,10 @@ export function ProjectFileCommands() {
             <Input mono value={path} onChange={event => setPath(event.target.value)} />
           </FormField>
           <Cluster>
-            <Button variant="outline" size="sm" loading={busy === 'open'} disabled={busy !== '' || !path.trim()} onClick={() => { done(); }}>{shown?.action}</Button>
+            <Button variant="outline" size="sm" loading={busy === 'open'} disabled={busy !== '' || !path.trim()} onClick={() => { openPath(); }}>{shown?.action}</Button>
           </Cluster>
         </Column>
       </Fold>
-    </Column> : <FormField label="Percorso del file" help="Sul computer dove gira Daodan, per esempio /home/ada/progetti/shop.daodan.">
-      <Input mono autoFocus value={path} onChange={event => setPath(event.target.value)} />
-    </FormField>}
+    </Column> : <CopyForm path={path} onPath={setPath} onDone={close} />}
   </Dialog>;
 }

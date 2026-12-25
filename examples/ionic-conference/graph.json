@@ -93,8 +93,7 @@
       "technologies": [
         "gradle",
         "android",
-        "capacitorjs",
-        "google-services"
+        "capacitorjs"
       ],
       "start": null,
       "build": null,
@@ -129,13 +128,18 @@
         "capacitorjs",
         "gradle",
         "java",
-        "junit",
-        "espresso"
+        "junit"
       ],
-      "start": null,
+      "start": {
+        "command": "npx cap run android",
+        "declared_in": "package.json",
+        "source": "convention",
+        "port": null
+      },
       "build": {
         "command": "./gradlew assembleDebug",
-        "declared_in": "android/app/build.gradle"
+        "declared_in": "android/app/build.gradle",
+        "source": "convention"
       },
       "test": {
         "command": "./gradlew testDebugUnitTest",
@@ -176,8 +180,17 @@
         "swiftpm",
         "capacitorjs"
       ],
-      "start": null,
-      "build": null,
+      "start": {
+        "command": "npx cap run ios",
+        "declared_in": "package.json",
+        "source": "convention",
+        "port": null
+      },
+      "build": {
+        "command": "xcodebuild -project App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator build",
+        "declared_in": "ios/App/App.xcodeproj/project.pbxproj",
+        "source": "convention"
+      },
       "test": null,
       "runnable": true,
       "description": "Capacitor iOS shell Xcode project that hosts the built web app in a WKWebView.",
@@ -249,6 +262,22 @@
       "at": "capacitor.config.ts:6",
       "note": "npx cap sync copies www/ from angular.json into ios/App/App/public",
       "via": "capacitor-web-bundle"
+    },
+    {
+      "from": ":app",
+      "to": "ionic-angular-conference-app",
+      "kind": "dependency",
+      "at": "android/capacitor.settings.gradle:3",
+      "note": "the Gradle projects :capacitor-android and the six :capacitor-* plugins that :app implements are read from node_modules/@capacitor/*, installed by the npm package",
+      "via": "local-capacitor-plugin-projects"
+    },
+    {
+      "from": "CapApp-SPM",
+      "to": "ionic-angular-conference-app",
+      "kind": "dependency",
+      "at": "ios/App/CapApp-SPM/Package.swift:15",
+      "note": "the six Capacitor plugin packages are path dependencies into node_modules/@capacitor/*, installed by the npm package",
+      "via": "local-capacitor-plugin-packages"
     }
   ],
   "externals": [
@@ -292,19 +321,24 @@
       "registry": "github.actions",
       "type": "servizio o API",
       "declared_in": [
+        ".github/workflows/CI.yml:7",
+        ".github/workflows/capacitor-sync.yml:6"
+      ],
+      "used_by": [
         ".github/workflows/CI.yml",
         ".github/workflows/capacitor-sync.yml"
-      ],
-      "used_by": []
+      ]
     },
     {
       "name": "Renovate",
       "registry": "renovate",
       "type": "servizio o API",
       "declared_in": [
-        "renovate.json"
+        "renovate.json:3"
       ],
-      "used_by": []
+      "used_by": [
+        "renovate.json"
+      ]
     },
     {
       "name": "GitHub",
@@ -348,6 +382,7 @@
     },
     {
       "name": "Maven Central",
+      "registry": "maven-central",
       "type": "servizio o API",
       "declared_in": [
         "android/build.gradle:7",
@@ -356,6 +391,29 @@
       "used_by": [
         "android/build.gradle",
         "android/app/build.gradle"
+      ]
+    },
+    {
+      "name": "Gradle distribution server",
+      "type": "servizio o API",
+      "url": "https://services.gradle.org/distributions/",
+      "declared_in": [
+        "android/gradle/wrapper/gradle-wrapper.properties:3"
+      ],
+      "used_by": [
+        "android/gradlew",
+        "android/gradlew.bat",
+        "android/gradle/wrapper/gradle-wrapper.properties"
+      ]
+    },
+    {
+      "name": "Ionitron issue bot",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/ionic-issue-bot.yml:1"
+      ],
+      "used_by": [
+        ".github/ionic-issue-bot.yml"
       ]
     }
   ],
@@ -741,6 +799,13 @@
         "handler": "src/app/pages/schedule/schedule.ts::SchedulePage.updateSchedule"
       },
       {
+        "label": "Cancel search",
+        "in": "src/app/pages/schedule/schedule.html",
+        "at": "src/app/pages/schedule/schedule.html:19",
+        "does": "hides the search bar, clears the query and reloads the timeline",
+        "handler": "src/app/pages/schedule/schedule.ts::SchedulePage.cancelSearch"
+      },
+      {
         "label": "Filter",
         "in": "src/app/pages/schedule/schedule.html",
         "at": "src/app/pages/schedule/schedule.html:29",
@@ -775,10 +840,31 @@
         "handler": "src/app/pages/schedule/schedule.ts::SchedulePage.openSocial"
       },
       {
-        "label": "Cancel / Reset / Done / Select All / Deselect All",
+        "label": "Cancel (Filter Sessions, iOS mode)",
+        "in": "src/app/pages/schedule-filter/schedule-filter.html",
+        "at": "src/app/pages/schedule-filter/schedule-filter.html:5",
+        "does": "closes the modal without changing the excluded tracks",
+        "handler": "src/app/pages/schedule-filter/schedule-filter.ts::ScheduleFilterPage.dismiss"
+      },
+      {
+        "label": "Reset / Deselect All (Filter Sessions)",
+        "in": "src/app/pages/schedule-filter/schedule-filter.html",
+        "at": "src/app/pages/schedule-filter/schedule-filter.html:38",
+        "does": "unchecks every track",
+        "handler": "src/app/pages/schedule-filter/schedule-filter.ts::ScheduleFilterPage.selectAll"
+      },
+      {
+        "label": "Select All (Filter Sessions)",
+        "in": "src/app/pages/schedule-filter/schedule-filter.html",
+        "at": "src/app/pages/schedule-filter/schedule-filter.html:41",
+        "does": "checks every track",
+        "handler": "src/app/pages/schedule-filter/schedule-filter.ts::ScheduleFilterPage.selectAll"
+      },
+      {
+        "label": "Done (Filter Sessions)",
         "in": "src/app/pages/schedule-filter/schedule-filter.html",
         "at": "src/app/pages/schedule-filter/schedule-filter.html:14",
-        "does": "updates or dismisses excluded conference tracks",
+        "does": "closes the modal and returns the unchecked track names to the Schedule",
         "handler": "src/app/pages/schedule-filter/schedule-filter.ts::ScheduleFilterPage.applyFilters"
       },
       {
@@ -884,11 +970,18 @@
         "handler": "src/app/pages/signup/signup.ts::SignupPage.onSignup"
       },
       {
-        "label": "Update Picture / Change Password",
+        "label": "Update Picture",
         "in": "src/app/pages/account/account.html",
         "at": "src/app/pages/account/account.html:24",
         "does": "logs placeholder click to console",
         "handler": "src/app/pages/account/account.ts::AccountPage.updatePicture"
+      },
+      {
+        "label": "Change Password",
+        "in": "src/app/pages/account/account.html",
+        "at": "src/app/pages/account/account.html:26",
+        "does": "logs placeholder click to console",
+        "handler": "src/app/pages/account/account.ts::AccountPage.changePassword"
       },
       {
         "label": "Change Username",
@@ -917,6 +1010,13 @@
         "at": "src/app/pages/support/support.html:16",
         "does": "resets form and shows confirmation toast without network call",
         "handler": "src/app/pages/support/support.ts::SupportPage.submit"
+      },
+      {
+        "label": "Reload (Update available toast)",
+        "in": "src/app/app.component.ts",
+        "at": "src/app/app.component.ts:128",
+        "does": "dismisses the toast, which activates the new service worker version and reloads the page",
+        "handler": "src/app/app.component.ts::AppComponent.ngOnInit"
       }
     ],
     "main": [
@@ -987,6 +1087,20 @@
         "name": "push (renovate/**capacitor**)",
         "at": ".github/workflows/capacitor-sync.yml:7",
         "what": "GitHub Actions Capacitor sync trigger"
+      },
+      {
+        "module": "App",
+        "name": "scene openURLContexts",
+        "handler": "ios/App/App/SceneDelegate.swift::SceneDelegate",
+        "at": "ios/App/App/SceneDelegate.swift:17",
+        "what": "forwards an opened URL to the Capacitor SceneDelegateProxy; Info.plist declares no URL scheme"
+      },
+      {
+        "module": "App",
+        "name": "scene continue userActivity",
+        "handler": "ios/App/App/SceneDelegate.swift::SceneDelegate",
+        "at": "ios/App/App/SceneDelegate.swift:21",
+        "what": "forwards a universal link or Handoff activity to the Capacitor SceneDelegateProxy"
       }
     ],
     "scheduled": [
@@ -1137,7 +1251,7 @@
       },
       {
         "module": ":app",
-        "runner": "espresso",
+        "runner": "AndroidJUnitRunner",
         "at": "android/app/src/androidTest/java/com/getcapacitor/myapp/ExampleInstrumentedTest.java"
       }
     ]
@@ -1515,6 +1629,16 @@
       "what": "installs locked npm packages via npm ci"
     },
     {
+      "caller": ".github/workflows/CI.yml:45",
+      "to": "npm",
+      "what": "installs locked npm packages via npm ci"
+    },
+    {
+      "caller": ".github/workflows/CI.yml:62",
+      "to": "npm",
+      "what": "installs locked npm packages via npm ci"
+    },
+    {
       "caller": ".github/workflows/capacitor-sync.yml:34",
       "to": "npm",
       "what": "installs locked npm packages via npm ci"
@@ -1538,6 +1662,13 @@
       "caller": "android/build.gradle:7",
       "to": "Maven Central",
       "what": "resolves JUnit and JVM build dependencies"
+    },
+    {
+      "caller": "android/gradle/wrapper/gradle-wrapper.properties:3",
+      "to": "Gradle distribution server",
+      "method": "GET",
+      "path": "/distributions/gradle-8.14.3-all.zip",
+      "what": "Gradle 8.14.3 downloaded by the wrapper on its first run"
     }
   ],
   "stores": {
@@ -1689,6 +1820,19 @@
       "reads": [
         "src/global.scss:45"
       ]
+    },
+    "cacheStorage/ngsw": {
+      "node_type": "filesystem",
+      "kind": "Browser Cache Storage of the Angular service worker (production web build only)",
+      "declared_in": [
+        "ngsw-config.json:6",
+        "ngsw-config.json:19"
+      ],
+      "writes": [
+        "ngsw-config.json:7",
+        "ngsw-config.json:20"
+      ],
+      "reads": []
     }
   },
   "config": [
@@ -1769,6 +1913,59 @@
       "reads": [
         "android/app/build.gradle:49"
       ]
+    },
+    {
+      "key": "JAVA_HOME",
+      "kind": "Gradle wrapper environment variable",
+      "declared_in": [
+        "android/gradlew:121"
+      ],
+      "reads": [
+        "android/gradlew:121",
+        "android/gradlew.bat:42"
+      ]
+    },
+    {
+      "key": "JAVA_OPTS",
+      "kind": "Gradle wrapper environment variable",
+      "declared_in": [
+        "android/gradlew:245"
+      ],
+      "reads": [
+        "android/gradlew:245",
+        "android/gradlew.bat:77"
+      ]
+    },
+    {
+      "key": "GRADLE_OPTS",
+      "kind": "Gradle wrapper environment variable",
+      "declared_in": [
+        "android/gradlew:245"
+      ],
+      "reads": [
+        "android/gradlew:245",
+        "android/gradlew.bat:77"
+      ]
+    },
+    {
+      "key": "DEBUG",
+      "kind": "Gradle wrapper environment variable (Windows only)",
+      "declared_in": [
+        "android/gradlew.bat:19"
+      ],
+      "reads": [
+        "android/gradlew.bat:19"
+      ]
+    },
+    {
+      "key": "GRADLE_EXIT_CONSOLE",
+      "kind": "Gradle wrapper environment variable (Windows only)",
+      "declared_in": [
+        "android/gradlew.bat:88"
+      ],
+      "reads": [
+        "android/gradlew.bat:88"
+      ]
     }
   ],
   "gaps": [
@@ -1814,6 +2011,26 @@
     },
     {
       "what": "android/app/build.gradle:48 conditionally applies com.google.gms.google-services only when an uncommitted google-services.json file exists",
+      "class": "note"
+    },
+    {
+      "what": "twitter.com, instagram.com and github.com (src/app/pages/speaker-detail/speaker-detail.html:42, :52, :62) and ionicframework.com, showcase.ionicframework.com and github.com (src/app/pages/about-popover/about-popover.ts:8-17) are only addresses the attendee opens in a new window; the app sends them no request of its own, so they are not listed as externals",
+      "class": "note"
+    },
+    {
+      "what": "routes lists every caller in src/, and one Playwright caller for each address: of the 30 page.goto calls in e2e/, 8 are listed and the 22 others open the same addresses again",
+      "class": "not_enumerated"
+    },
+    {
+      "what": "ionicons is imported by eight files of src/ (for example src/app/app.component.ts:26) and copied by angular.json:69 but package.json does not declare it: it arrives as a dependency of @ionic/angular in package-lock.json",
+      "class": "undeclared_dependency"
+    },
+    {
+      "what": "ngsw-worker.js, the program that writes and reads the store cacheStorage/ngsw, is generated by the production build (angular.json:52) and is not in the checkout: the writes of the store cite the rules of ngsw-config.json, and no line of the repository reads it",
+      "class": "generated_outside_checkout"
+    },
+    {
+      "what": "npx playwright install (.github/workflows/CI.yml:64, .github/CONTRIBUTING.md:69) downloads Chromium, and with --with-deps system packages, from servers that no file of the repository names, so they are not listed as externals",
       "class": "note"
     }
   ]

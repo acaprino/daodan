@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "zls",
   "commit": "37a0d59803419dda5f97133cbc8fe6c68098386d",
-  "made": "2026-12-01",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "tests",
@@ -30,18 +30,6 @@
           }
         ]
       },
-      "before": [
-        {
-          "root": ".",
-          "argv": [
-            "zig",
-            "fmt",
-            "--check",
-            "."
-          ],
-          "declared_in": ".github/workflows/main.yml:30"
-        }
-      ],
       "what": "Checks compilation and runs all native ZLS unit, LSP feature, and analysis tests across Linux, macOS, and Windows in CI.",
       "in_daodan": "not measured"
     },
@@ -78,7 +66,8 @@
         ]
       },
       "what": "Cross-compiles and runs the ZLS test suite for wasm32-wasi under Wasmtime on Ubuntu in CI.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "platform": "linux"
     },
     {
       "kind": "tests",
@@ -112,7 +101,8 @@
         ]
       },
       "what": "Runs the ZLS test suite under kcov with LLVM backend enabled to produce merged coverage data.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "platform": "linux"
     },
     {
       "kind": "tests",
@@ -214,7 +204,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "zls",
       "root": ".",
       "argv": [
@@ -244,7 +234,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "zls",
       "root": ".",
       "argv": [
@@ -265,6 +255,135 @@
         ]
       },
       "what": "Runs src/tools/config_gen.zig directly with pass-through arguments such as --generate-vscode-config.",
+      "note": "The help of the tool says `zig build gen -- [command]` (src/tools/config_gen.zig:994), but only this step forwards arguments (build.zig:129); gen has a fixed command line (build.zig:119-122).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "zls",
+      "root": ".",
+      "argv": [
+        "wget",
+        "https://github.com/bytecodealliance/wasmtime/releases/download/${WASMTIME_VERSION}/wasmtime-${WASMTIME_VERSION}-x86_64-linux.tar.xz"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/main.yml:39",
+      "has": "wget https://github.com/bytecodealliance/wasmtime/releases/download",
+      "platform": "linux",
+      "needs": {
+        "env": [
+          {
+            "name": "WASMTIME_VERSION",
+            "at": ".github/workflows/main.yml:38"
+          }
+        ]
+      },
+      "what": "Downloads Wasmtime for the WASI tests; the step then checks its SHA-256, extracts it and adds its folder to PATH (lines 40-42).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "zls",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "apt-get",
+        "install",
+        "-y",
+        "patchelf",
+        "libdw-dev"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/coverage.yml:28",
+      "has": "sudo apt-get install -y patchelf libdw-dev",
+      "platform": "linux",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "apt-get",
+            "update"
+          ],
+          "declared_in": ".github/workflows/coverage.yml:27"
+        }
+      ],
+      "what": "Installs what kcov needs in the coverage job.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "zls",
+      "root": ".",
+      "argv": [
+        "wget",
+        "https://github.com/SimonKagstrom/kcov/releases/download/v42/kcov-amd64.tar.gz"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/coverage.yml:29",
+      "has": "wget https://github.com/SimonKagstrom/kcov/releases/download/v42/kcov-amd64.tar.gz",
+      "platform": "linux",
+      "what": "Downloads kcov 42 for the coverage job; the step then checks its SHA-256, extracts it into / and points it to the binutils libraries of the runner (lines 30-32).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "zls",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "apt-get",
+        "install",
+        "tar",
+        "7zip",
+        "s3cmd"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/artifacts.yml:53",
+      "has": "sudo apt-get install tar 7zip s3cmd",
+      "platform": "linux",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "apt-get",
+            "update"
+          ],
+          "declared_in": ".github/workflows/artifacts.yml:52"
+        }
+      ],
+      "what": "Installs the archivers and the S3 client of the release job.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "zls",
+      "root": ".",
+      "argv": [
+        "wget",
+        "https://github.com/jedisct1/minisign/releases/download/${MINISIGN_VERSION}/minisign-${MINISIGN_VERSION}-linux.tar.gz"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/artifacts.yml:59",
+      "has": "wget https://github.com/jedisct1/minisign/releases/download",
+      "platform": "linux",
+      "needs": {
+        "env": [
+          {
+            "name": "MINISIGN_VERSION",
+            "at": ".github/workflows/artifacts.yml:58"
+          }
+        ]
+      },
+      "what": "Downloads minisign to sign the release archives; the step then checks its SHA-256, extracts it in HOME and adds it to PATH (lines 60-62).",
       "in_daodan": "not measured"
     },
     {
@@ -277,8 +396,8 @@
       ],
       "source": "project",
       "grade": "dichiarato",
-      "declared_in": "build.zig:210",
-      "has": "// zig build",
+      "declared_in": "build.zig:217",
+      "has": "b.installArtifact(exe)",
       "also_in": [
         "CONTRIBUTING.md:13"
       ],
@@ -291,6 +410,7 @@
         ]
       },
       "what": "Compiles and installs the zls executable to zig-out/bin/zls.",
+      "note": "The default optimization is Debug. The options are at build.zig:35-40, :58-60, :78-80 and :315, among them -Denable-tracy (Tracy profiler), -Ddebug-allocator and -Dversion-string.",
       "in_daodan": "not measured"
     },
     {
@@ -316,6 +436,33 @@
         ]
       },
       "what": "Compiles and installs an optimized ReleaseSafe zls binary from source.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "zls",
+      "root": ".",
+      "argv": [
+        "zig",
+        "build",
+        "-Dtest-filter=array.zig"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tests/analysis/README.md:49",
+      "has": "zig build -Dtest-filter=array.zig",
+      "from_docs": true,
+      "configured_in": "build.zig:38",
+      "needs": {
+        "tools": [
+          {
+            "name": "zig",
+            "at": "build.zig.zon:13"
+          }
+        ]
+      },
+      "what": "Documented as the way to run a subset of the analysis tests; as written it has no test step, so it builds and installs zls and runs no test.",
+      "note": "The filter only acts on the test executables (build.zig:244, :251) and on the analysis cases (build.zig:260), which hang from the steps test and test-analysis.",
       "in_daodan": "not measured"
     },
     {
@@ -352,6 +499,34 @@
       "argv": [
         "zig",
         "build",
+        "check",
+        "--watch",
+        "-fincremental"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CONTRIBUTING.md:15",
+      "has": "zig build check --watch -fincremental",
+      "from_docs": true,
+      "configured_in": "build.zig:226",
+      "needs": {
+        "tools": [
+          {
+            "name": "zig",
+            "at": "build.zig.zon:13"
+          }
+        ]
+      },
+      "what": "Development loop: checks the compilation again at every change, with incremental compilation; does not end.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "zls",
+      "root": ".",
+      "argv": [
+        "zig",
+        "build",
         "release"
       ],
       "source": "project",
@@ -371,10 +546,15 @@
           {
             "name": "7z",
             "at": "build.zig:562"
+          },
+          {
+            "name": "git",
+            "at": "build.zig:368"
           }
         ]
       },
       "what": "Cross-compiles ZLS for all release targets, compresses .tar.xz/.tar.gz/.zip archives, and writes zig-out/release.json.",
+      "note": "12 targets, 14 when build.zig.zon holds a tagged version (build.zig:11, :26, :134). A development version needs the Git history or -Dversion-string: without them the step fails (build.zig:525-526). The declared optimization is the default one, Debug.",
       "in_daodan": "not measured"
     },
     {
@@ -411,6 +591,10 @@
           {
             "name": "minisign",
             "at": ".github/workflows/artifacts.yml:58"
+          },
+          {
+            "name": "git",
+            "at": ".github/workflows/artifacts.yml:23"
           }
         ],
         "env": [
@@ -421,6 +605,21 @@
         ]
       },
       "what": "Builds optimized multi-target release archives and signs them with Minisign in the release workflow.",
+      "platform": "linux",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "echo",
+            "${MINISIGN_SECRET_FILE}",
+            ">",
+            "minisign.key"
+          ],
+          "shell": true,
+          "declared_in": ".github/workflows/artifacts.yml:67"
+        }
+      ],
+      "note": "build.zig reads the key from minisign.key in the folder of the command (build.zig:606); the workflow deletes the file afterwards (line 69).",
       "in_daodan": "not measured"
     },
     {
@@ -468,6 +667,45 @@
       "in_daodan": "not measured"
     },
     {
+      "kind": "builds",
+      "unit": "zls",
+      "root": ".",
+      "argv": [
+        "nix",
+        "build"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "flake.nix:47",
+      "has": "default = zls",
+      "evidence": [
+        "flake.nix:66",
+        "flake.nix:71",
+        "flake.nix:74"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "nix",
+            "at": "flake.nix:1"
+          }
+        ],
+        "files": [
+          {
+            "name": "flake.lock",
+            "at": "flake.lock:1"
+          },
+          {
+            "name": "deps.nix",
+            "at": "flake.nix:69"
+          }
+        ]
+      },
+      "what": "Builds the default package of the flake, zls: the build phase and then the check phase, which runs the tests.",
+      "note": "For Linux and macOS, x86_64 and aarch64 (flake.nix:81).",
+      "in_daodan": "not measured"
+    },
+    {
       "kind": "starts",
       "unit": "zls",
       "interface": "Language server",
@@ -476,8 +714,15 @@
         "./zig-out/bin/zls"
       ],
       "port": null,
-      "source": "proposal",
-      "grade": "proposto",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CONTRIBUTING.md:31",
+      "has": "manually set the ZLS to the binary in `./zig-out/bin/zls`",
+      "from_docs": true,
+      "evidence": [
+        "src/main.zig:515",
+        "src/main.zig:559"
+      ],
       "before": [
         {
           "root": ".",
@@ -485,7 +730,7 @@
             "zig",
             "build"
           ],
-          "declared_in": "build.zig:210"
+          "declared_in": "CONTRIBUTING.md:13"
         }
       ],
       "needs": {
@@ -496,29 +741,56 @@
           }
         ]
       },
-      "rests_on": [
-        "src/main.zig:515",
-        "src/main.zig:559",
-        "build.zig:217",
-        "CONTRIBUTING.md:31"
-      ],
-      "why": "build.zig installs the zls binary to zig-out/bin/zls without defining a run step, and src/main.zig serves JSON-RPC Language Server Protocol messages over stdin and stdout.",
-      "what": "Starts the ZLS language server over stdin/stdout for an LSP editor client.",
-      "note": "ZLS disables networking (src/main.zig:40) and binds no port; pass `env`, `--version`, or `--help` for one-shot CLI queries.",
+      "what": "Starts the ZLS language server over stdin and stdout; an editor starts it with this path and speaks LSP to it.",
+      "note": "It opens no socket: networking is off (src/main.zig:40) and the transport is stdio, so there is no port. Without zig in PATH and without zig_exe_path it starts, with the features that call the compiler off (src/configuration.zig:165-175). Its options are at src/main.zig:20-31.",
       "in_daodan": "not measured"
     },
     {
       "kind": "starts",
-      "unit": null,
-      "whole_system": true,
+      "unit": "zls",
       "interface": "Language server",
       "root": ".",
       "argv": [
-        "./zig-out/bin/zls"
+        "nix",
+        "run"
       ],
       "port": null,
-      "source": "proposal",
-      "grade": "proposto",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "flake.nix:51",
+      "has": "meta.mainProgram = \"zls\"",
+      "evidence": [
+        "flake.nix:47"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "nix",
+            "at": "flake.nix:1"
+          }
+        ]
+      },
+      "what": "Builds the default package of the flake and starts its main program, zls, over stdin and stdout.",
+      "note": "For Linux and macOS, x86_64 and aarch64 (flake.nix:81).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "zls",
+      "interface": "CLI and process launcher",
+      "root": ".",
+      "argv": [
+        "./zig-out/bin/zls",
+        "env"
+      ],
+      "port": null,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/main.zig:17",
+      "has": "env                       Print config path, log path and version",
+      "evidence": [
+        "src/main.zig:467"
+      ],
       "before": [
         {
           "root": ".",
@@ -526,26 +798,323 @@
             "zig",
             "build"
           ],
-          "declared_in": "build.zig:210"
+          "declared_in": "CONTRIBUTING.md:13"
+        }
+      ],
+      "what": "Prints as JSON the version, the cache and configuration folders, the zls.json found and the log file, then ends.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "zls",
+      "root": ".",
+      "argv": [
+        "zig",
+        "run",
+        "src/print_ast.zig",
+        "--",
+        "./my_source.zig"
+      ],
+      "port": null,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/print_ast.zig:5",
+      "has": "zig run src/print_ast.zig -- ./my_source.zig",
+      "evidence": [
+        "src/print_ast.zig:844"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "zig",
+            "at": "build.zig.zon:13"
+          }
+        ]
+      },
+      "what": "Development tool with its own main: prints the syntax tree of a Zig or ZON file. It is not the language server.",
+      "note": "./my_source.zig is the example name of the comment. build.zig has no step for this program.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "zls",
+      "root": ".",
+      "argv": [
+        "s3cmd",
+        "--add-header=cache-control: public, max-age=31536000, immutable",
+        "--add-header=If-None-Match: *",
+        "--host=${R2_ACCOUNT_ID}.r2.cloudflarestorage.com",
+        "--host-bucket=${R2_ACCOUNT_ID}.r2.cloudflarestorage.com",
+        "put",
+        "./zig-out/artifacts/",
+        "--recursive",
+        "s3://${R2_BUCKET}"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/artifacts.yml:76",
+      "has": "put ./zig-out/artifacts/ --recursive s3://${R2_BUCKET}",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "s3cmd",
+        "job": "deploy",
+        "step": 7,
+        "conditional": true
+      },
+      "platform": "linux",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "zig",
+            "build",
+            "release",
+            "-Drelease-minisign",
+            "-Doptimize=ReleaseSafe",
+            "--summary",
+            "all"
+          ],
+          "declared_in": ".github/workflows/artifacts.yml:68"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "s3cmd",
+            "at": ".github/workflows/artifacts.yml:53"
+          }
+        ],
+        "env": [
+          {
+            "name": "AWS_ACCESS_KEY_ID",
+            "at": ".github/workflows/artifacts.yml:78"
+          },
+          {
+            "name": "AWS_SECRET_ACCESS_KEY",
+            "at": ".github/workflows/artifacts.yml:79"
+          },
+          {
+            "name": "R2_ACCOUNT_ID",
+            "at": ".github/workflows/artifacts.yml:80"
+          },
+          {
+            "name": "R2_BUCKET",
+            "at": ".github/workflows/artifacts.yml:81"
+          }
+        ]
+      },
+      "what": "Uploads the signed release archives to the Cloudflare R2 bucket; the If-None-Match header asks not to overwrite an object that exists.",
+      "note": "Runs on a pushed tag, by hand, or every night when master has new commits (artifacts.yml:3-9, :26-42), only in the repositories of zigtools (line 17).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "zls",
+      "root": ".",
+      "argv": [
+        "zig",
+        "run",
+        ".github/workflows/prepare_release_payload.zig",
+        "|",
+        "curl",
+        "--request",
+        "POST",
+        "--user",
+        "admin:${ZLS_WORKER_API_TOKEN}",
+        "--header",
+        "Content-Type: application/json",
+        "--data",
+        "@-",
+        "https://releases.zigtools.org/v1/zls/publish"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/artifacts.yml:87",
+      "has": "zig run .github/workflows/prepare_release_payload.zig | curl",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "curl",
+        "job": "deploy",
+        "step": 8,
+        "conditional": true
+      },
+      "platform": "linux",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "zig",
+            "build",
+            "release",
+            "-Drelease-minisign",
+            "-Doptimize=ReleaseSafe",
+            "--summary",
+            "all"
+          ],
+          "declared_in": ".github/workflows/artifacts.yml:68"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "s3cmd",
+            "--add-header=cache-control: public, max-age=31536000, immutable",
+            "--add-header=If-None-Match: *",
+            "--host=${R2_ACCOUNT_ID}.r2.cloudflarestorage.com",
+            "--host-bucket=${R2_ACCOUNT_ID}.r2.cloudflarestorage.com",
+            "put",
+            "./zig-out/artifacts/",
+            "--recursive",
+            "s3://${R2_BUCKET}"
+          ],
+          "shell": true,
+          "declared_in": ".github/workflows/artifacts.yml:76"
         }
       ],
       "needs": {
         "tools": [
           {
             "name": "zig",
-            "at": "src/configuration.zig:657"
+            "at": ".github/workflows/artifacts.yml:46"
+          },
+          {
+            "name": "curl",
+            "at": ".github/workflows/artifacts.yml:87"
+          }
+        ],
+        "env": [
+          {
+            "name": "ZLS_WORKER_API_TOKEN",
+            "at": ".github/workflows/artifacts.yml:89"
+          }
+        ],
+        "files": [
+          {
+            "name": "zig-out/release.json",
+            "at": ".github/workflows/prepare_release_payload.zig:18"
+          },
+          {
+            "name": "zig-out/artifacts",
+            "at": ".github/workflows/prepare_release_payload.zig:19"
           }
         ]
       },
-      "rests_on": [
-        "src/main.zig:515",
-        "src/main.zig:559",
-        "build.zig:217",
-        "CONTRIBUTING.md:31"
-      ],
-      "why": "ZLS is a single local executable; building and launching ./zig-out/bin/zls starts the whole language server.",
-      "what": "Builds and starts the whole ZLS language server process over stdio.",
+      "what": "Publishes the release: the Zig program makes the JSON with the versions, sizes and SHA-256 of the archives, and curl posts it to the releases service of Zigtools.",
+      "note": "Runs on a pushed tag, by hand, or every night when master has new commits (artifacts.yml:3-9, :26-42), only in the repositories of zigtools (line 17). A published build cannot be changed (line 10).",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "zls",
+      "root": ".",
+      "argv": [
+        "git",
+        "clone",
+        "https://github.com/zigtools/zls"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:19",
+      "has": "git clone https://github.com/zigtools/zls",
+      "from_docs": true,
+      "what": "Downloads the sources of ZLS before a build from source.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "zls",
+      "root": ".",
+      "argv": [
+        "zig",
+        "fmt",
+        "--check",
+        "."
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/main.yml:30",
+      "has": "zig fmt --check .",
+      "what": "Checks the format of the Zig sources.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "zls",
+      "root": ".",
+      "argv": [
+        "nix",
+        "fmt"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "flake.nix:45",
+      "has": "formatter.${system} = pkgs.alejandra;",
+      "what": "Formats the Nix files with alejandra.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "zls",
+      "root": ".",
+      "argv": [
+        "curl",
+        "-H",
+        "Accept: application/vnd.github+json",
+        "-H",
+        "X-GitHub-Api-Version: 2022-11-28",
+        "-H",
+        "Authorization: Bearer $GH_TOKEN",
+        "https://api.github.com/repos/zigtools/zls/actions/workflows/artifacts.yml/runs?branch=master&status=success&per_page=1"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/artifacts.yml:28",
+      "has": "curl -H \"Accept: application/vnd.github+json\" -H \"X-GitHub-Api-Version: 2022-11-28\" -H \"Authorization: Bearer $GH_TOKEN\" \"https://api.github.com/repos/zigtools/zls/actions/workflows/artifacts.yml/runs?branch=master&status=success&per_page=1\"",
+      "what": "Asks GitHub for the commit of the last successful release run, so that a scheduled run stops when nothing is new.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "zls",
+      "root": ".",
+      "argv": [
+        "nix",
+        "flake",
+        "update",
+        "--commit-lock-file"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "build.zig.zon:10",
+      "has": "nix flake update --commit-lock-file",
+      "what": "Updates the pinned inputs of the Nix flake and commits its lock file, after the minimum Zig version is raised.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "zls",
+      "root": ".",
+      "argv": [
+        "git",
+        "-C",
+        "$ROOT",
+        "--git-dir",
+        ".git",
+        "describe",
+        "--match",
+        "*.*.*",
+        "--tags"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "build.zig:368",
+      "has": "\"git\", \"-C\", root_path",
+      "what": "Reads the version of ZLS from the Git tags; the build script runs it by itself.",
+      "in_daodan": "not measured",
+      "note": "It is not run when the version is given with -Dversion-string."
     }
   ],
   "environment": [
@@ -607,7 +1176,7 @@
         "builds",
         "tests"
       ],
-      "read_in": "flake.nix:68",
+      "read_in": null,
       "required": false,
       "feature": "isolated Zig cache inside Nix sandbox builds",
       "default_in": null,
@@ -618,7 +1187,7 @@
           "how": "reference"
         }
       ],
-      "what": "Directs Zig's global build cache to a writable temporary directory during Nix builds and checks."
+      "what": "Global cache folder of Zig, set to a writable temporary folder in the Nix build and check phases. The zig program reads it, not ZLS."
     },
     {
       "name": "GH_TOKEN",
@@ -628,7 +1197,7 @@
         "release"
       ],
       "read_in": ".github/workflows/artifacts.yml:28",
-      "required": true,
+      "required": false,
       "default_in": null,
       "set_in": [
         {
@@ -637,7 +1206,7 @@
           "how": "secret"
         }
       ],
-      "what": "GitHub Actions token used to query the latest successful nightly release workflow run."
+      "what": "Token of the GitHub Actions run, used only by the nightly run to ask the GitHub API for the commit of the last successful run of this workflow and skip the release when nothing changed."
     },
     {
       "name": "MINISIGN_SECRET_FILE",
@@ -666,7 +1235,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/artifacts.yml:76",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -676,7 +1245,7 @@
           "how": "secret"
         }
       ],
-      "what": "Cloudflare R2 S3-compatible access key ID passed to s3cmd for uploading release artifacts."
+      "what": "Id of the access key of the Cloudflare R2 bucket, read by s3cmd when it uploads the release archives."
     },
     {
       "name": "AWS_SECRET_ACCESS_KEY",
@@ -685,7 +1254,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/artifacts.yml:76",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -695,7 +1264,7 @@
           "how": "secret"
         }
       ],
-      "what": "Cloudflare R2 S3-compatible secret access key passed to s3cmd for uploading release artifacts."
+      "what": "Secret of the access key of the Cloudflare R2 bucket, read by s3cmd when it uploads the release archives."
     },
     {
       "name": "R2_ACCOUNT_ID",
@@ -753,45 +1322,424 @@
         }
       ],
       "what": "API token used with HTTP Basic auth when posting release metadata to https://releases.zigtools.org/v1/zls/publish."
+    },
+    {
+      "name": "R2_ACCESS_KEY_ID",
+      "secret": true,
+      "required": true,
+      "units": [],
+      "read_in": ".github/workflows/artifacts.yml:78",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/artifacts.yml:78",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "Repository secret of GitHub, not a variable of the step: the workflow gives its value to AWS_ACCESS_KEY_ID, which s3cmd reads."
+    },
+    {
+      "name": "R2_SECRET_ACCESS_KEY",
+      "secret": true,
+      "required": true,
+      "units": [],
+      "read_in": ".github/workflows/artifacts.yml:79",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/artifacts.yml:79",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "Repository secret of GitHub, not a variable of the step: the workflow gives its value to AWS_SECRET_ACCESS_KEY, which s3cmd reads."
+    },
+    {
+      "name": "ZIG_LIB_DIR",
+      "secret": false,
+      "units": [
+        "zls"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "code",
+          "at": "src/bsp.zig:107",
+          "how": "reference"
+        },
+        {
+          "where": "code",
+          "at": "src/bsp.zig:847",
+          "how": "reference"
+        }
+      ],
+      "what": "Folder of the Zig library that ZLS gives to every `zig build --listen=-` it starts. The child zig program reads it; ZLS writes it over a value of the environment."
+    },
+    {
+      "name": "ZIG_DEBUG_CMD",
+      "secret": false,
+      "units": [
+        "zls"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "code",
+          "at": "src/bsp.zig:106",
+          "how": "literal"
+        },
+        {
+          "where": "code",
+          "at": "src/bsp.zig:846",
+          "how": "literal"
+        }
+      ],
+      "what": "Set to 1 by ZLS for every `zig build --listen=-` it starts. The child zig program reads it; what it does there is outside this repository."
+    },
+    {
+      "name": "XZ_OPT",
+      "secret": false,
+      "units": [
+        "zls"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "build.zig:572",
+          "how": "literal"
+        }
+      ],
+      "what": "Compression options that `zig build release` gives to tar, for xz; the rest of the environment of that process is empty."
+    },
+    {
+      "name": "TEMP",
+      "secret": false,
+      "units": [
+        "zls"
+      ],
+      "used_for": [
+        "builds",
+        "tests"
+      ],
+      "read_in": "flake.nix:68",
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "Temporary folder of the Nix build, under which the Zig cache is kept; Nix sets it."
+    },
+    {
+      "name": "PACKAGE_DIR",
+      "secret": false,
+      "units": [
+        "zls"
+      ],
+      "used_for": [
+        "builds",
+        "tests"
+      ],
+      "read_in": [
+        "flake.nix:72",
+        "flake.nix:75"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "flake.nix:69",
+          "how": "reference"
+        }
+      ],
+      "what": "Folder with the Zig dependencies that deps.nix downloads, given to `zig build --system` in the build and check phases."
+    },
+    {
+      "name": "out",
+      "secret": false,
+      "units": [
+        "zls"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "flake.nix:72",
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "Output folder of the Nix derivation, where zls is installed; Nix sets it."
+    },
+    {
+      "name": "SKIP_DEPLOY",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/artifacts.yml:47",
+        ".github/workflows/artifacts.yml:50",
+        ".github/workflows/artifacts.yml:56",
+        ".github/workflows/artifacts.yml:65",
+        ".github/workflows/artifacts.yml:74",
+        ".github/workflows/artifacts.yml:84"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/artifacts.yml:35",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/artifacts.yml:39",
+          "how": "literal"
+        }
+      ],
+      "what": "Set to true by the first step of a nightly run when the commit is a tag or was already released: every later step is then skipped."
+    },
+    {
+      "name": "MINISIGN_VERSION",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/artifacts.yml:59",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/artifacts.yml:58",
+          "how": "literal"
+        }
+      ],
+      "what": "Version of minisign that the release job downloads."
+    },
+    {
+      "name": "WASMTIME_VERSION",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": ".github/workflows/main.yml:39",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/main.yml:38",
+          "how": "literal"
+        }
+      ],
+      "what": "Version of Wasmtime that the CI job downloads for the WASI tests."
+    },
+    {
+      "name": "GITHUB_ENV",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/artifacts.yml:35",
+        ".github/workflows/artifacts.yml:39"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "File of the runner where the first step of the release job writes SKIP_DEPLOY for the next ones."
+    },
+    {
+      "name": "GITHUB_OUTPUT",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/artifacts.yml:36",
+        ".github/workflows/artifacts.yml:40"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "File of the runner where the first step of the release job writes the output skipped; the step has no id, so nothing reads it."
+    },
+    {
+      "name": "GITHUB_PATH",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "tests",
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/main.yml:42",
+        ".github/workflows/artifacts.yml:62"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "File of the runner that adds Wasmtime and minisign to PATH for the next steps."
+    },
+    {
+      "name": "HOME",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/artifacts.yml:61",
+        ".github/workflows/artifacts.yml:62"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "Home folder of the runner, where the release job extracts minisign."
+    },
+    {
+      "name": "PWD",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": ".github/workflows/main.yml:42",
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "Folder of the CI job, where Wasmtime is extracted."
     }
   ],
-  "logins": [],
+  "logins": [
+    {
+      "interface": null,
+      "unit": null,
+      "external": "Zigtools Releases API",
+      "method": "basic",
+      "at": ".github/workflows/artifacts.yml:87",
+      "has": "--user admin:",
+      "account": {
+        "from": "external",
+        "env": [
+          "ZLS_WORKER_API_TOKEN"
+        ],
+        "at": ".github/workflows/artifacts.yml:89"
+      },
+      "needed_for": [
+        "Nightly and tagged release publication"
+      ],
+      "what": "The release job posts the metadata of the release with HTTP Basic, as the user admin and with a repository secret as the password."
+    },
+    {
+      "interface": null,
+      "unit": null,
+      "external": "Cloudflare R2",
+      "method": "api key",
+      "at": ".github/workflows/artifacts.yml:76",
+      "has": "s3cmd",
+      "account": {
+        "from": "external",
+        "env": [
+          "AWS_ACCESS_KEY_ID",
+          "AWS_SECRET_ACCESS_KEY"
+        ],
+        "at": ".github/workflows/artifacts.yml:78"
+      },
+      "needed_for": [
+        "Nightly and tagged release publication"
+      ],
+      "what": "s3cmd uploads the archives with an S3 access key of the bucket, kept in two repository secrets."
+    },
+    {
+      "interface": null,
+      "unit": null,
+      "external": "GitHub",
+      "method": "token",
+      "at": ".github/workflows/artifacts.yml:28",
+      "has": "Authorization: Bearer",
+      "account": {
+        "from": "external",
+        "env": [
+          "GH_TOKEN"
+        ],
+        "at": ".github/workflows/artifacts.yml:44"
+      },
+      "needed_for": [
+        "Nightly and tagged release publication"
+      ],
+      "what": "The nightly run asks the GitHub API for the last successful run with the token that GitHub Actions gives to the run."
+    }
+  ],
   "gaps": [
     {
       "class": "no_login",
       "unit": "zls",
-      "what": "ZLS has no runtime login, account, or authentication mechanism",
-      "why": "ZLS is a local stdio Language Server Protocol server with networking disabled (src/main.zig:40); only CI release publishing authenticates with external release endpoints."
+      "what": "ZLS itself has no login, account or authentication",
+      "why": "It is a process that the editor starts and that speaks over stdin and stdout, with networking off (src/main.zig:40). The three logins listed are those of the release job."
     },
     {
       "class": "no_debug",
       "unit": "zls",
-      "what": "no debug command or launch configuration is declared for zls",
-      "why": "no debugger configuration exists in the repository, and native Zig binaries use external debuggers (lldb/gdb) rather than a runtime attach flag convention."
+      "what": "No debugger command or configuration is declared for zls",
+      "why": "No .vscode, .idea or .run folder is tracked, and no script or document names lldb, gdb or a debug port. The aids that exist are diagnostics: the log options (src/main.zig:21-31), the build options -Denable-tracy (CONTRIBUTING.md:41) and -Ddebug-allocator (build.zig:60)."
     },
     {
       "class": "other_kind",
       "unit": "zls",
-      "what": "zig fmt --check . (.github/workflows/main.yml:30), s3cmd upload (.github/workflows/artifacts.yml:76), zig run .github/workflows/prepare_release_payload.zig piped to curl (.github/workflows/artifacts.yml:87), nix flake update --commit-lock-file (build.zig.zon:10), zig build check --watch -fincremental (CONTRIBUTING.md:15), zls help/version/env (src/main.zig:15-17), and standalone AST printer src/print_ast.zig:844",
-      "why": "formatting checks, release uploads, lockfile maintenance, watch checks, and diagnostic/utility subcommands are outside the five command kinds."
+      "what": "zls help and zls version (src/main.zig:15-16)",
+      "why": "They only print the help text and the version number of the program."
     },
     {
       "class": "external_account_required",
       "unit": null,
-      "what": "publishing releases (.github/workflows/artifacts.yml) and uploading coverage (.github/workflows/coverage.yml)",
-      "why": "requires external Cloudflare R2 credentials, a Minisign private key, a Zigtools Releases API token, and a Codecov repository integration."
+      "what": "A real run of the release job (.github/workflows/artifacts.yml)",
+      "why": "It needs the Cloudflare R2 keys, the minisign private key and the token of the releases service, kept in the repository secrets of zigtools."
     },
     {
-      "class": "not_established",
-      "unit": "zls",
-      "what": "OS config and cache directory environment variables (XDG_CONFIG_HOME, XDG_CACHE_HOME, HOME, APPDATA, LOCALAPPDATA)",
-      "why": "read inside the external known-folders dependency called from src/main.zig:129 and src/main.zig:353, whose source lives outside this checkout."
+      "class": "external_account_required",
+      "unit": null,
+      "what": "How the coverage upload authenticates to Codecov (.github/workflows/coverage.yml:39)",
+      "why": "The action has neither a token nor use_oidc among its inputs (lines 41-43), although the job may ask for an OIDC token (line 11); it depends on the action and on the settings of the Codecov account."
     },
     {
-      "class": "not_established",
+      "class": "outside_repository",
       "unit": "zls",
-      "what": "network port of Language server",
-      "why": "ZLS does not open a TCP or UDP socket; it communicates over JSON-RPC on stdin and stdout (src/main.zig:559), so port is null rather than undeclared."
+      "what": "Which variables of the system choose the configuration, cache and log folders",
+      "why": "The package known-folders reads them from the environment that src/main.zig passes to it (lines 129, 195, 203, 208, 353 and 412); its source is a tarball (build.zig.zon:18) that is not in the checkout, and no file here names them."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "zls",
+      "what": "How each editor is configured to start zls",
+      "why": "CONTRIBUTING.md:31 and README.md:12 send to the guide on zigtools.org; the repository has only the path of the binary."
     }
   ]
 }

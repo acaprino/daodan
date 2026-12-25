@@ -112,7 +112,7 @@ def _interpreter(root: Path, version: str) -> tuple[Path | None, str | None]:
     from daodan.core import engine_tools
     try:
         with contextlib.redirect_stdout(sys.stderr):  # its progress is no server's output
-            environment = engine_tools.python_environment(root, [], version)
+            environment = engine_tools.python_environment(version)
     except (OSError, subprocess.SubprocessError) as error:
         return None, str(error)[:400]
     if environment is None:

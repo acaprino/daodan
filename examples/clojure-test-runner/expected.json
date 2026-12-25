@@ -1,0 +1,159 @@
+{
+  "languages": [
+    {
+      "path": "deps.edn",
+      "language": "Clojure"
+    },
+    {
+      "path": "src/cognitect/test_runner.clj",
+      "language": "Clojure"
+    },
+    {
+      "path": "src/cognitect/test_runner/api.clj",
+      "language": "Clojure"
+    },
+    {
+      "path": "test/cognitect/test_runner_test.clj",
+      "language": "Clojure"
+    },
+    {
+      "path": "test/cognitect/test_runner/samples_test.clj",
+      "language": "Clojure"
+    },
+    {
+      "path": "test/cognitect/test_runner/sample_property_test.clj",
+      "language": "Clojure"
+    }
+  ],
+  "excluded": [
+    {
+      "path": "readme.md",
+      "why": "documentation"
+    },
+    {
+      "path": "changes.md",
+      "why": "documentation"
+    },
+    {
+      "path": "SECURITY.md",
+      "why": "documentation"
+    },
+    {
+      "path": "LICENSE",
+      "why": "documentation"
+    }
+  ],
+  "units": [
+    {
+      "name": null,
+      "kind": "source-tree",
+      "root": ".",
+      "manifest": "deps.edn",
+      "source_roots": [
+        "src",
+        "test"
+      ],
+      "depends_on": [],
+      "config": {
+        "entry_files": [
+          "src/cognitect/test_runner.clj",
+          "src/cognitect/test_runner/api.clj"
+        ],
+        "packages": [
+          "cognitect.test-runner",
+          "cognitect.test-runner.api"
+        ]
+      }
+    }
+  ],
+  "workspace": null,
+  "toolchains": [
+    {
+      "tool": "clojure",
+      "version": "1.9.0",
+      "declared_in": "deps.edn"
+    }
+  ],
+  "dependencies": [
+    {
+      "unit": ".",
+      "name": "org.clojure/tools.namespace",
+      "declared": "1.3.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "deps.edn"
+    },
+    {
+      "unit": ".",
+      "name": "org.clojure/tools.cli",
+      "declared": "1.0.206",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "deps.edn"
+    },
+    {
+      "unit": ".",
+      "name": "org.clojure/clojure",
+      "declared": "1.9.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "deps.edn"
+    },
+    {
+      "unit": ".",
+      "name": "org.clojure/test.check",
+      "declared": "1.1.1",
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "deps.edn#aliases.test.extra-deps"
+    }
+  ],
+  "frameworks": [
+    {
+      "name": "clojure.test",
+      "unit": ".",
+      "evidence": "src/cognitect/test_runner.clj#L4"
+    },
+    {
+      "name": "clojure.tools.cli",
+      "unit": ".",
+      "evidence": "deps.edn#L3"
+    },
+    {
+      "name": "clojure.test.check",
+      "unit": ".",
+      "evidence": "deps.edn#L6"
+    }
+  ],
+  "services": [
+    {
+      "name": "Maven Central",
+      "kind": "registry",
+      "evidence": "deps.edn#L2"
+    }
+  ],
+  "needs": {
+    "container": false,
+    "reason": ""
+  },
+  "traps": [
+    "deps.edn has no project name field: the single root unit is unnamed (name null, unit_key '.'), while readme.md:34 documents the downstream gitlib coordinate io.github.cognitect-labs/test-runner",
+    "Clojure deps.edn has no dedicated unit kind in score.py KINDS yet, so the manifest is encoded with kind source-tree and manifest deps.edn, matching biff",
+    "deps.edn defines one :test alias carrying BOTH :main-opts [\"-m\" \"cognitect.test-runner\"] (for clj -M:test) and :exec-fn cognitect.test-runner.api/test (for clj -X:test), so the project runs itself to execute its own test suite",
+    "There is no lockfile in Clojure deps.edn: all four Maven coordinates have resolved null, and no Java/JDK or Clojure CLI version is pinned anywhere (only org.clojure/clojure 1.9.0 is declared in deps.edn:4)",
+    "There is no CI workflow, Makefile, build.clj, pom.xml, or container file in the 11-file repository: the only build/run declarations live in deps.edn and readme.md",
+    "readme.md:65 contains an upstream documentation typo saying 'If neither :dirs or :nses is supplied, will use :patterns [\".*-test$\"]', whereas src/cognitect/test_runner/api.clj:26 and src/cognitect/test_runner.clj:11 actually apply the default regex #\".*\\-test$\" when neither :nses (:namespace) nor :patterns (:namespace-regex) is supplied",
+    "src/cognitect/test_runner.clj:80 calls clojure.core/read-string on -i/-e keyword arguments that start with ':' (parse-kw) rather than clojure.edn/read-string",
+    "test/cognitect/test_runner/samples_test.clj:9 tags test-i with ^:integration, and test/cognitect/test_runner/sample_property_test.clj defines a clojure.test.check defspec (first-element-is-min-after-sorting) exercising property-based testing alongside standard clojure.test deftests",
+    "src/cognitect/test_runner.clj:43 mutates var metadata in place (alter-meta! moving :test to ::test before test/run-tests and restoring it in a finally block) so filtered-out tests and their namespace fixtures are skipped (contains-tests?, line 56)",
+    "readme.md:35 cites git tag v0.5.1 and sha dfb30dd as an example consumer coordinate, whereas this commit (3f288f1f) is later (LICENSE/readme copyright updated to Nu North America, Inc., plus SECURITY.md) and has no version file in the repository"
+  ],
+  "cases": [
+    "no-build-file",
+    "unit-no-name",
+    "custom-source-roots",
+    "no-lockfile",
+    "version-absent",
+    "documentation-tree"
+  ]
+}

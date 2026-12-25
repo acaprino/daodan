@@ -89,6 +89,43 @@ with closing(project_file.open_project("examples/linkding/linkding.daodan")) as 
     history = project_file.history(db)        # the revisions, with versions opened and closed and the edits
 ```
 
+### A copy protected with a password
+
+A person can [protect the copy they save](../adr/2026-12-24-protect-a-saved-copy-of-the-project-file-with-a-password.md). The
+decision has an example, the reasons and the limits. The file is then JSON, on one line, with the whole SQLite file sealed
+inside (`daodan/core/sealing.py`):
+
+| Field | Value |
+|---|---|
+| `schema` | `daodan.protected-project/1`. It comes first: `project_file.protected` recognises the file by its first bytes |
+| `scrypt` | `n`, `r`, `p` and `salt` (16 bytes in base64), which make the key from the password. More than 2^20, 16 and 4 is refused |
+| `content` | the bytes of the SQLite file, in a Fernet token |
+
+`project_file.unlock` makes the key from the password. With it `open_project` opens the file in memory, after the same
+checks as above. Without it the answer is `project_file.Protected`. What is committed is sealed again as the connection
+closes: the sealed bytes are flushed to the disk before they take the old file's place, and the replacement is tried
+again while another program holds the file open. Only the App opens a protected file.
+
+The App keeps the protected file sealed in its work folder, edits included. A new start of the App asks for the password
+again. Its state then has `locked_file_edited: true` beside `locked_file`: the copy that waits may hold changes made since
+the file was opened, which the server cannot tell without the password. The window says so, Escape and a click outside
+do nothing, and only «Abbandona le modifiche» forgets the copy.
+
+**Example.** Bob opens the shop's protected file, renames a group and closes the App. The next day the App says that
+Daodan started again and that the file holds the changes made since he opened it. He types the password and finds the
+group with its new name. Had he pressed «Abbandona le modifiche», the App would have forgotten that copy, and the file
+Ada sent him would be as she sent it.
+
+Of a protected file the page writes in the browser's storage nothing that names things of the project: the module
+selected or searched, the groups opened, the deployment profile, the file and line read, the requests closed. They stay
+in the page's memory and are lost at a reload.
+
+```python
+key = project_file.unlock(path, password)     # sealing.WrongPassword where the password is another
+with closing(project_file.open_project(path, key=key)) as db:
+    rev = project_file.head(db)
+```
+
 ## The tables in one page
 
 The schema has 26 tables.
@@ -105,7 +142,7 @@ objects ──< versions [from_rev, until_rev)        ← stable identity and hi
                │               │            └──< step_transitions  (following steps)
                │               └──< variant_endpoints (entries and outcomes)
                ├── gaps
-               ├── technical_records              ← `identity_match` proposals, cards, system map, entry reviews, saved ZAP evidence
+               ├── technical_records              ← `identity_match` proposals, cards, system map, entry reviews, saved ZAP evidence, corpus registers
                ├──< version_evidence >── evidence
                └──< version_fields >── producers  ← who produced a field's value
 
@@ -202,6 +239,18 @@ envelope exposes `meta.pipeline` when recorded. A revision without a record supp
 ### `revisions`
 
 The history, one row per change.
+
+Each distinct analysis has its own revision. [Retrying the same publication](../adr/2026-12-22-record-an-identical-publication-only-once.md)
+can return the current analysis revision. The writer checks the head, source
+inventory, author, configuration, run identifier, version and any supplied
+start time under the write lock. Any changed object, manual edit or change
+of conflict state prevents reuse.
+
+Before persisting a manual choice, the writer checks its value and reason
+against the local secret catalogue. A detected secret or failed check
+rejects the edit without storing the input. Run records such as symbol
+and flow cards are masked before reconciliation. An unreadable batch or a
+masked identity produces a gap with no raw diagnostic text.
 
 | Column | Type | Meaning |
 |---|---|---|
@@ -412,7 +461,7 @@ A flow is a path across the map, in three levels.
 |---|---|---|
 | `flows` | `name` | the flow's name; the App writes the envelope flow's `label`, else the name of its entry |
 | | `feature_id` | → `objects`, optional: the feature node it belongs to |
-| | `attributes_json` | `identity` and, when available, `entry_kind`, `site`, `column`, `event`, `shape`, `complete` and `generators`. The producer of `entry_kind` is a row of `version_fields` |
+| | `attributes_json` | `identity` and, when available, `entry_kind`, `site`, `column`, `event`, `shape`, `complete` and `generators`; `succession` in a reference whose flow declares it. The producer of `entry_kind` is a row of `version_fields` |
 | `variants` | `flow_id` | → `objects`: its flow |
 | | `name`, `profile`, `condition` | one way of walking the flow; `profile` and `condition` optional |
 | `variant_endpoints` | `variant_version` | → `variants(version_id)` |
@@ -428,6 +477,13 @@ A flow is a path across the map, in three levels.
 
 `display_order` is presentation, `step_transitions` is causality: they are distinct, so branches, joins and cycles can
 be read. Two steps may cite the same edge.
+
+Only a flow with the attribute `succession` has transitions read in the source
+([ADR](../adr/2026-12-23-show-a-flows-branches-only-where-their-succession-was-read.md)): one item per step, `{step, next}`,
+with `step` and `to` as `display_order` and each follower's `when`, `else`, `gap`, `cite` and `has`
+([what they mean](../reference/reference-corpus.md#what-follows-a-step)). Its `step_transitions` say the same: `condition`
+is the `when`, `else`, or `unknown: <gap>`. In any other flow they were not read in the source, and
+the App does not show them: an analysis writes the order of the steps, the corpus generator joins the ends of the arrows.
 
 In the App's files a flow without profile variants has one variant named `predefinita` (default), with no profile;
 a flow whose envelope carries variants has one per entry, keyed `<flow>#variant:<profile>`. Each variant has one
@@ -525,12 +581,13 @@ The persistent identity is `objects.object_id`. Each analysis reconciles its row
 | Case | Rule |
 |---|---|
 | Same key and kind (node, flow, or record with a key) | Keeps the id, also when the content changed |
-| A node, flow or record an earlier analysis took away, come again with the same key | Takes the id it had (`project_rows._returned`; of several, the one that ended last): its versions, edits and conflicts are one history, with a span in which it was not there. See [Give a node or a flow that comes again the id it had](../adr/2026-12-12-give-a-node-or-flow-that-comes-again-the-id-it-had.md) |
+| A node, flow or record an earlier analysis took away, come again with the same key | Takes the id it had (`project_rows._returned`; of several, the one that ended last; an object that had two of the keys takes the last): its versions, edits and conflicts are one history, with a span in which it was not there. See [Give a node or a flow that comes again the id it had](../adr/2026-12-12-give-a-node-or-flow-that-comes-again-the-id-it-had.md) |
 | File renamed or moved, same content | One old path gone and one new path come, with a digest equal and unique in both inventories: keeps the id. Git is not consulted. The symbols of the file (`symbol:<path>::…`) follow it |
 | Copy | The original keeps its id; the copy gets a new one |
 | One or more vanished paths with the new file's digest, but the digest is not unique in both inventories | No automatic match. The new file gets a new id, and an `identity_match` record plus a gap with `subject_id` on that record, cause `identity_match` and remedy `confermare la corrispondenza` (confirm the match), ask for a confirmation |
 | File renamed and changed | No automatic match: the new file gets a new id. A person can pair the two (`project_file.pair`) |
 | File a partial analysis did not read | Its node stays as it is, with what it needs, and a gap with cause `analisi parziale` (partial analysis) |
+| A flow whose binding moved, or a function called after its place (`function@<line>:<column>`), in the same file | Keeps the id when [one correspondence is possible](#a-line-that-moved) |
 | Anything with no candidate | A new UUID |
 
 Edges, variants, steps and gaps are reconciled after the nodes and flows, by signature read through the reconciled
@@ -543,12 +600,24 @@ ids:
 | step | variant, first edge, and its occurrence among the steps of that variant on that edge |
 | gap | subject, description and cause |
 
-Exact sites match first. For the remaining flow edges with a `path:line` site, the writer compares the same
-signature using the path alone, also requiring equal route and condition. Only one old and one new candidate
-may share that signature. A match keeps the edge id and lets its steps keep theirs. The new version records
-the new line, and the previous version keeps the old citation. A confirmation on the grade still holds.
-Confirming the location itself can produce a conflict when the line moves. Several unmatched calls between
-the same endpoints in the same file get separate new ids when their other attributes cannot distinguish them.
+### A line that moved
+
+Exact identities match first. What they leave unmatched is compared once more by everything but its line, in the
+same file ([ADR](../adr/2026-12-21-follow-a-line-shift-only-when-one-correspondence-is-possible.md)):
+
+| Object | Compared by |
+|---|---|
+| function called after its place | the rest of its name, its column included |
+| flow | the function it enters, and the `column`, `event` and `shape` of its binding |
+| edge with a `path:line` site | its signature with the path alone, and equal route and condition |
+
+Only one old and one new candidate may share it, and no exact match of the same group may stand between their two lines.
+An object kept only for a person's choices, which no analysis finds any more, is no candidate. A match keeps the id, and lets the steps of a flow or of an edge keep
+theirs. The new version records the new line, and the previous version keeps the old one. A name a person gave to the
+flow and a confirmation on the grade still hold. Confirming the location itself can produce a conflict when the line
+moves. Several unmatched candidates that nothing else distinguishes, such as two calls between the same endpoints, get
+separate new ids: the revision removes the old ones and adds the new ones. The calls and flows of a renamed file get new
+ids too, because a site holds its path, and so does a flow or a function whose column changed.
 
 Open identity proposals are carried to the next revision until a person settles them:
 
@@ -798,13 +867,14 @@ with who removed it and when. A confirmation leaves a command where it was in th
 
 The last row holds the current choice. For a command, `file_env` records project-relative file paths and
 key names. `env` records process variable names and their source IDs. Neither field stores resolved values.
-Values entered by the person stay in the local `command-env-values.json` cache. Local approval covers
-the whole selection. See [Project settings in Kiri](../reference/configuration.md#project-settings-in-kiri).
+Values entered by the person and the files they supply for a start are in [the vault](../reference/configuration.md#the-vault),
+never in this file. Local approval covers the whole selection. See [Project settings in Kiri](../reference/configuration.md#project-settings-in-kiri).
 
 ### Copies
 
 `project_file.copy` makes a consistent, whole copy with SQLite's backup API and recognises it before it takes the
-target's place. It changes nothing in the copy. A copy is at another place, so none of its network answers, commands
+target's place. With `sealed_with` the copy is [protected with a password](#a-copy-protected-with-a-password), and no copy in
+the clear reaches the disk. It changes nothing in the copy. A copy is at another place, so none of its network answers, commands
 and choice is approved there: they are proposals to confirm, also where a row names the receiver as its author.
 
 ## The App's file and a corpus case's file
@@ -823,12 +893,24 @@ analysis.
 | `object_id` | a random UUID, kept at re-analysis | a UUID derived from the case and the key: writing again gives the same ids |
 | `nodes.status`, `edges.grade` | the analysis's | `dedotto` and `dichiarato` (declared): drafts |
 | `source_snapshots` | `tree_sha256` always | the commit and its date, no `tree_sha256` |
-| Module attributes | `module_category`, `module_kind` | `category`, `kind`, with `root`, `tool`, `manifest`, `start`, `test` |
+| Module attributes | `module_category`, `module_kind` | The same classification, plus the reference manifest, tool and declared scripts |
 | Flows | one `entry` per variant; a step's `label` is its verb | entries and outcomes with descriptions; a step's `label` describes the data |
 | Revisions | one per analysis and per edit | one |
 
+Each [reference register](../adr/2026-12-22-keep-reference-registers-separate-from-execution.md) is a read-only
+`technical_records` object of kind `reference` with key `reference:<section>`. Its payload holds
+`section`, `items` and the object identity. Use `project_records.kept(db, kind="reference")` or
+`/api/app/project/records?kind=reference`. In the App, open **Schede del file di progetto → Registri degli esempi**
+to search the entries by command, path or service. The ten sections are `technologies` by unit, `externals`,
+`entry_points` by kind, `config`, `areas`, `packages`, `commands`, `environment`, `logins` and command `gaps`.
+The flow attributes preserve the declared entries and effects with their types. When the source gives no causal
+link for an independent step, its variant has an extra starting point and the flow carries a gap for the unknown
+trigger. In a flow with a `succession`, a start that ends on a declared entry is how that entry is reached and has no gap.
+Display order alone creates no transition.
+The stated-command and execution-choice logs stay empty.
+
 How the corpus files are generated and verified is in [08 ·
-`assemble_graph`](../architecture/steps/08-assemble-graph.md#reference-corpus-daodan-generation-and-l1l4-verification).
+`assemble_graph`](../architecture/steps/08-assemble-graph.md#reference-corpus-daodan-generation-and-l1l5-verification).
 
 ## Reading recipes
 
@@ -921,6 +1003,8 @@ write revision, versions and head in one transaction and check the state before 
 | [`tests/test_codebase_map_project_file.py`](../../tests/test_codebase_map_project_file.py) | A new file has the identity, the version and the 26 tables. Another identity, version or schema, a file that is no database and a link are refused with the cause. Every species of `node_model.SPECIES` enters and an invented one is refused by the schema. Foreign keys hold on every connection. A minimal project is created and read back; a revision that breaks the integrity is refused and the file stays as it was; of two writers from the same head the second is refused. Rename, re-analysis, conflict and resolution; absent versus `null`; an edit on a list; an edited object the analysis removes; a declared value under an edit. A producer is written once, a change of producer under an equal value is a new version, and a producer that does not read writes nothing. Network answers, commands and the choice |
 | [`tests/test_codebase_map_project_rows.py`](../../tests/test_codebase_map_project_rows.py) | The rows of a revision from the envelope: every entity a node of an admitted species, one parent and `member` edges, a flow's edges, steps and transitions, the digest rule of `tree_sha256`. Re-analysis: a rename with the same content keeps the id and its symbols follow, a copy gets a new id, two equal candidates ask for a confirmation, distinct candidates keep the new id, an unread file stays with a gap. Reading the file back into the envelope |
 | [`tests/test_codebase_map_project_acceptance.py`](../../tests/test_codebase_map_project_acceptance.py) | On a file on disk, through the App's routes: a rename after a manual edit keeps the id and the edit, also after reopening, with and without Git; a copy beside its original gets a new id and the edit stays on the original; two equal candidates, and a rename with changes, ask for a confirmation and keep author, decision and history; a file received from someone brings its changes into the history. The 24 species are accepted, an invented one is refused by the schema, and a file with another schema (`tests/fixtures/project-file/earlier-build.sql`) is refused at opening. A cycle between parents is refused by the writer and the file stays as it was |
+
+| [`tests/test_protected_copy.py`](../../tests/test_protected_copy.py) | On the App's routes, a copy protected with a password: it waits for the password and leaves on the screen what was there, an edit and a copy of it leave nothing in the clear on the disk, a new server asks the password again, a damaged file is refused |
 
 Each file's header gives the Modal command that runs it.
 

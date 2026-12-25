@@ -5,8 +5,7 @@
     python reference.py pin EXPECTED.json PROJECT_ROOT [REPOSITORY_FOLDER ...]
 
 A reference is the system map a person who knows the product would draw (`docs/reference/reference-corpus.md`, «The system map
-(`reference.py`)»): the fields of `daodan/system-map/v1` plus `inside`, `what`, `proof`, `routes`, `registry`, `family`,
-`role` and `mode` on a node, `has`, `entries` and `effects` on a flow, and `packages` and `gaps` on the map. Every
+(`reference.py`)»): the fields of `daodan/system-map/v1` plus those that page lists. Every
 node and every arrow cites a line of the project and a text that line holds, so a wrong citation is found without
 reading the reference by hand. With `commit` (an id, or folder to id when the case spans repositories) the files are
 those of that commit, read with git: the project goes on, the reference stays where it was written. `pin` binds a
@@ -255,12 +254,55 @@ def _flows(value: dict, nodes: dict, project: Project) -> list[str]:
             problems += project.cited(arrow.get("cite", ""), arrow.get("has"), link) if arrow.get("cite") else [f"{link}: no cite"]
         if flow.get("arrows") and (unused := [n for n in flow.get("nodes", []) if system_map.key(n) not in touched]):
             problems.append(f"{where}: nodes not touched by any arrow: {', '.join(unused)}")
+        problems += _succession(flow, {gap.get("what") for gap in value.get("gaps", []) if isinstance(gap, dict) and gap.get("what")}, project, where)
         for end, kinds in (("entries", ENTRY_KINDS), ("effects", None)):
             for item in flow.get(end, []):
                 if system_map.key(item.get("node", "")) not in inside or not item.get("what"):
                     problems.append(f"{where}: {end} name a node of the flow and say what")
                 if kinds and item.get("kind") not in kinds:
                     problems.append(f"{where}: entry kind {item.get('kind')!r}")
+    return problems
+
+
+def _succession(flow: dict, gaps: set, project: Project, where: str) -> list[str]:
+    """What a flow declares about what follows each step (`id` and `next` of its arrows)."""
+    problems = []
+    steps = [arrow for arrow in flow.get("arrows", []) if arrow.get("kind") != "stessa informazione"]
+    ids = Counter(arrow["id"] for arrow in steps if "id" in arrow)
+    problems += [f"{where}: id {name!r} is used twice" for name, count in ids.items() if count > 1]
+    problems += [f"{where}: an arrow «stessa informazione» is no step and has no next" for arrow in flow.get("arrows", [])
+                 if arrow.get("kind") == "stessa informazione" and "next" in arrow]
+    for arrow in steps:
+        if "next" not in arrow:
+            continue
+        here = f"{where}: what follows {arrow.get('id') or arrow.get('data')!r}"
+        if not isinstance(arrow["next"], list):
+            problems.append(f"{here}: next is a list")
+            continue
+        for item in arrow["next"]:
+            if unknown := sorted(set(item) - {"to", "when", "else", "gap", "cite", "has"}):
+                problems.append(f"{here}: unknown fields {unknown}")
+            if item.get("to") not in ids:
+                problems.append(f"{here}: {item.get('to')!r} names no step of the flow")
+            if "when" in item and "else" in item:
+                problems.append(f"{here}: a step has a when and an else")
+            if "when" in item and item["when"] is not None and not (isinstance(item["when"], str) and item["when"].strip()):
+                problems.append(f"{here}: a when is a text or null")
+            if "when" in item and item["when"] is None:
+                if item.get("gap") not in gaps:
+                    problems.append(f"{here}: an unknown when names no gap of the map ({item.get('gap')!r})")
+            elif "gap" in item:
+                problems.append(f"{here}: a gap goes with an unknown when")
+            if "else" in item and item["else"] is not True:
+                problems.append(f"{here}: else is true or absent")
+            if not item.get("has"):
+                problems.append(f"{here}: no has")
+            problems += project.cited(item["cite"], item.get("has"), here) if item.get("cite") else [f"{here}: no cite"]
+        others = sum("else" in item for item in arrow["next"])
+        if others > 1:
+            problems.append(f"{here}: more than one else")
+        if others and not any("when" in item for item in arrow["next"]):
+            problems.append(f"{here}: an else with no when")
     return problems
 
 
@@ -309,7 +351,8 @@ def pin(value: dict, root: Path, commit: str | dict) -> dict:
     text is gone stays where it was. The check of the result, and how many citations moved."""
     project, moved = Committed(root, {"": commit} if isinstance(commit, str) else commit), 0
     cited = [(proof, "at") for node in value.get("nodes", []) for proof in node.get("proof", [])]
-    cited += [(arrow, "cite") for flow in value.get("flows", []) for arrow in flow.get("arrows", [])]
+    cited += [(item, "cite") for flow in value.get("flows", []) for arrow in flow.get("arrows", [])
+              for item in (arrow, *arrow.get("next", ()))]
     for item, key in cited:
         parsed = parse_place(item.get(key, ""))
         has = item.get("has")

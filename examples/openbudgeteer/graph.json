@@ -87,7 +87,6 @@
         "aspnetcore",
         "openapi",
         "scalar",
-        "aspnet-api-versioning",
         "entity-framework-core",
         "docker"
       ],
@@ -121,8 +120,6 @@
       ],
       "technologies": [
         "entity-framework-core",
-        "mysql",
-        "mariadb",
         "tinycsvparser"
       ],
       "runnable": false,
@@ -502,7 +499,7 @@
     {
       "from": "OpenBudgeteer.API",
       "to": "OpenBudgeteer.Blazor",
-      "kind": "dependency",
+      "kind": "config",
       "at": "OpenBudgeteer.API/OpenBudgeteer.API.csproj:12",
       "via": "appsettings.json of the web app, copied to the output"
     },
@@ -558,7 +555,7 @@
     {
       "from": "OpenBudgeteer.Core.Data",
       "to": "OpenBudgeteer.Blazor",
-      "kind": "dependency",
+      "kind": "config",
       "at": "OpenBudgeteer.Core.Data/OpenBudgeteer.Core.Data.csproj:31",
       "via": "appsettings.json of the web app, copied to the output"
     },
@@ -638,6 +635,44 @@
       "kind": "project-reference",
       "at": "OpenBudgeteer.Core.Test/OpenBudgeteer.Core.Test.csproj:58",
       "via": "project reference"
+    },
+    {
+      "from": "OpenBudgeteer.API",
+      "to": "OpenBudgeteer.Blazor",
+      "kind": "database",
+      "declared_in": [
+        "OpenBudgeteer.API/Program.cs:22",
+        "OpenBudgeteer.Blazor/Common/Services/DatabaseMigratorService.cs:27"
+      ],
+      "via": "the same relational database; only the web app migrates its tables"
+    },
+    {
+      "from": "OpenBudgeteer.Core.Test",
+      "to": "OpenBudgeteer.Core",
+      "kind": "tests",
+      "at": "OpenBudgeteer.Core.Test/Tests/PageViewModels/AccountPageViewModelTest.cs:30",
+      "via": "tests of the page view models on mocks"
+    },
+    {
+      "from": "OpenBudgeteer.Core.Test",
+      "to": "OpenBudgeteer.Core.Data.Repository",
+      "kind": "tests",
+      "at": "OpenBudgeteer.Core.Test/Tests/Database/AccountDatabaseTest.cs:25",
+      "via": "tests of the repositories on an in-memory database; reached through the other references, with none of its own"
+    },
+    {
+      "from": "OpenBudgeteer.Core.Test",
+      "to": "OpenBudgeteer.Core.Data.Services",
+      "kind": "tests",
+      "at": "OpenBudgeteer.Core.Test/Mocking/Services/MockAccountService.cs:6",
+      "via": "the generic services run over mock repositories; reached through the other references, with none of its own"
+    },
+    {
+      "from": "OpenBudgeteer.Blazor.Test",
+      "to": "OpenBudgeteer.Blazor",
+      "kind": "tests",
+      "at": "OpenBudgeteer.Blazor.Test/AuthenticationTests.cs:46",
+      "via": "the authentication endpoints on a test host"
     }
   ],
   "externals": [
@@ -652,7 +687,8 @@
       ],
       "used_by": [
         "OpenBudgeteer.Core.Data/Connection/MariaDbConnector.cs::MariaDbConnector",
-        "OpenBudgeteer.Core.Data/Initialization/MariaDbDatabaseInitializer.cs::MariaDbDatabaseInitializer"
+        "OpenBudgeteer.Core.Data/Initialization/MariaDbDatabaseInitializer.cs::MariaDbDatabaseInitializer",
+        "OpenBudgeteer.Core.Data/Connection/BaseDatabaseConnector.cs:40"
       ]
     },
     {
@@ -665,7 +701,8 @@
       ],
       "used_by": [
         "OpenBudgeteer.Core.Data/Connection/MariaDbConnector.cs::MariaDbConnector",
-        "OpenBudgeteer.Core.Data/Initialization/MariaDbDatabaseInitializer.cs::MariaDbDatabaseInitializer"
+        "OpenBudgeteer.Core.Data/Initialization/MariaDbDatabaseInitializer.cs::MariaDbDatabaseInitializer",
+        "OpenBudgeteer.Core.Data/Connection/BaseDatabaseConnector.cs:40"
       ]
     },
     {
@@ -678,7 +715,8 @@
       ],
       "used_by": [
         "OpenBudgeteer.Core.Data/Connection/PostgresConnector.cs::PostgresConnector",
-        "OpenBudgeteer.Core.Data/Initialization/PostgresDatabaseInitializer.cs::PostgresDatabaseInitializer"
+        "OpenBudgeteer.Core.Data/Initialization/PostgresDatabaseInitializer.cs::PostgresDatabaseInitializer",
+        "OpenBudgeteer.Core.Data/Connection/BaseDatabaseConnector.cs:40"
       ]
     },
     {
@@ -701,7 +739,11 @@
         ".github/workflows/docker-image-pre-release.yml",
         ".github/workflows/docker-image-release.yml"
       ],
-      "used_by": []
+      "used_by": [
+        ".github/workflows/test.yml:16",
+        ".github/workflows/docker-image-pre-release.yml:19",
+        ".github/workflows/docker-image-release.yml:19"
+      ]
     },
     {
       "registry": "github",
@@ -710,7 +752,8 @@
         ".github/workflows/docker-image-release.yml:143"
       ],
       "used_by": [
-        ".github/workflows/docker-image-release.yml:136"
+        ".github/workflows/docker-image-release.yml:136",
+        ".github/workflows/docker-image-release.yml:143"
       ]
     },
     {
@@ -2977,7 +3020,7 @@
       "method": "GET",
       "path": "/login",
       "handler": "OpenBudgeteer.Blazor/Pages/Login.razor",
-      "how": "navigation with returnUrl"
+      "how": "navigation with the absolute address as returnUrl, which the sign-in replaces with /"
     },
     {
       "caller": "OpenBudgeteer.Blazor/Pages/Login.razor.cs:23",
@@ -3017,7 +3060,7 @@
       "method": "GET",
       "path": "/",
       "handler": "OpenBudgeteer.Blazor/Pages/Index.razor",
-      "how": "redirect after sign-in, to returnUrl or / by default"
+      "how": "redirect after sign-in, to a returnUrl inside the app, otherwise to /"
     },
     {
       "caller": "OpenBudgeteer.Blazor/Common/Endpoints/AuthenticationEndpoints.cs:73",
@@ -3358,12 +3401,15 @@
       ],
       "reads": [
         "OpenBudgeteer.Core.Data.Repository/AccountRepository.cs::AccountRepository.All",
-        "OpenBudgeteer.Core.Data.Repository/BankTransactionRepository.cs::BankTransactionRepository.AllWithIncludedEntities"
+        "OpenBudgeteer.Core.Data.Repository/BankTransactionRepository.cs::BankTransactionRepository.AllWithIncludedEntities",
+        "OpenBudgeteer.Core.Data.Repository/AccountRepository.cs::AccountRepository.ById"
       ],
       "through": {
         "writes": [
           "OpenBudgeteer.Core.Data.Services/Generic/GenericAccountService.cs::GenericAccountService.CloseAccount",
-          "OpenBudgeteer.Core.Data.Services/Generic/GenericBaseService.cs::GenericBaseService.Create"
+          "OpenBudgeteer.Core.Data.Services/Generic/GenericBaseService.cs::GenericBaseService.Create",
+          "OpenBudgeteer.Core.Data.Services/Generic/GenericBaseService.cs::GenericBaseService.Update",
+          "OpenBudgeteer.Core.Data.Services/Generic/GenericBaseService.cs::GenericBaseService.Delete"
         ],
         "reads": [
           "OpenBudgeteer.Core.Data.Services/Generic/GenericAccountService.cs::GenericAccountService.GetActiveAccounts",
@@ -3390,7 +3436,8 @@
         "OpenBudgeteer.Core.Data.Repository/BankTransactionRepository.cs::BankTransactionRepository.All",
         "OpenBudgeteer.Core.Data.Repository/BankTransactionRepository.cs::BankTransactionRepository.AllWithIncludedEntities",
         "OpenBudgeteer.Core.Data.Repository/BankTransactionRepository.cs::BankTransactionRepository.ByIdWithIncludedEntities",
-        "OpenBudgeteer.Core.Data.Repository/BudgetedTransactionRepository.cs::BudgetedTransactionRepository.AllWithTransactions"
+        "OpenBudgeteer.Core.Data.Repository/BudgetedTransactionRepository.cs::BudgetedTransactionRepository.AllWithTransactions",
+        "OpenBudgeteer.Core.Data.Repository/BankTransactionRepository.cs::BankTransactionRepository.ById"
       ],
       "through": {
         "writes": [
@@ -3422,11 +3469,14 @@
       ],
       "reads": [
         "OpenBudgeteer.Core.Data.Repository/RecurringBankTransactionRepository.cs::RecurringBankTransactionRepository.AllWithIncludedEntities",
-        "OpenBudgeteer.Core.Data.Repository/RecurringBankTransactionRepository.cs::RecurringBankTransactionRepository.ByIdWithIncludedEntities"
+        "OpenBudgeteer.Core.Data.Repository/RecurringBankTransactionRepository.cs::RecurringBankTransactionRepository.ByIdWithIncludedEntities",
+        "OpenBudgeteer.Core.Data.Repository/RecurringBankTransactionRepository.cs::RecurringBankTransactionRepository.ById"
       ],
       "through": {
         "writes": [
-          "OpenBudgeteer.Core.Data.Services/Generic/GenericBaseService.cs::GenericBaseService.Create"
+          "OpenBudgeteer.Core.Data.Services/Generic/GenericBaseService.cs::GenericBaseService.Create",
+          "OpenBudgeteer.Core.Data.Services/Generic/GenericBaseService.cs::GenericBaseService.Update",
+          "OpenBudgeteer.Core.Data.Services/Generic/GenericBaseService.cs::GenericBaseService.Delete"
         ],
         "reads": [
           "OpenBudgeteer.Core.Data.Services/Generic/GenericRecurringBankTransactionService.cs::GenericRecurringBankTransactionService.GetAllWithEntities",
@@ -3455,7 +3505,8 @@
         "OpenBudgeteer.Core.Data.Repository/BucketRepository.cs::BucketRepository.AllWithVersions",
         "OpenBudgeteer.Core.Data.Repository/BucketRepository.cs::BucketRepository.ByIdWithTransactions",
         "OpenBudgeteer.Core.Data.Repository/BucketRepository.cs::BucketRepository.ByIdWithMovements",
-        "OpenBudgeteer.Core.Data.Repository/BucketRepository.cs::BucketRepository.ByIdWithVersions"
+        "OpenBudgeteer.Core.Data.Repository/BucketRepository.cs::BucketRepository.ByIdWithVersions",
+        "OpenBudgeteer.Core.Data.Repository/BucketRepository.cs::BucketRepository.ById"
       ],
       "through": {
         "writes": [
@@ -3521,12 +3572,15 @@
       ],
       "reads": [
         "OpenBudgeteer.Core.Data.Repository/BucketMovementRepository.cs::BucketMovementRepository.All",
-        "OpenBudgeteer.Core.Data.Repository/BucketRepository.cs::BucketRepository.ByIdWithMovements"
+        "OpenBudgeteer.Core.Data.Repository/BucketRepository.cs::BucketRepository.ByIdWithMovements",
+        "OpenBudgeteer.Core.Data.Repository/BucketMovementRepository.cs::BucketMovementRepository.ById"
       ],
       "through": {
         "writes": [
           "OpenBudgeteer.Core.Data.Services/Generic/GenericBucketService.cs::GenericBucketService.CreateMovement",
-          "OpenBudgeteer.Core.Data.Services/Generic/GenericBaseService.cs::GenericBaseService.Create"
+          "OpenBudgeteer.Core.Data.Services/Generic/GenericBaseService.cs::GenericBaseService.Create",
+          "OpenBudgeteer.Core.Data.Services/Generic/GenericBaseService.cs::GenericBaseService.Update",
+          "OpenBudgeteer.Core.Data.Services/Generic/GenericBaseService.cs::GenericBaseService.Delete"
         ],
         "reads": [
           "OpenBudgeteer.Core.Data.Services/Generic/GenericBucketMovementService.cs::GenericBucketMovementService.GetAll",
@@ -3588,7 +3642,8 @@
       ],
       "through": {
         "writes": [
-          "OpenBudgeteer.Core.Data.Services/Generic/GenericBankTransactionService.cs::GenericBankTransactionService.Update"
+          "OpenBudgeteer.Core.Data.Services/Generic/GenericBankTransactionService.cs::GenericBankTransactionService.Update",
+          "OpenBudgeteer.Core.Data.Services/Generic/GenericBankTransactionService.cs::GenericBankTransactionService.Delete"
         ],
         "reads": [
           "OpenBudgeteer.Core.Data.Services/Generic/GenericBudgetedTransactionService.cs::GenericBudgetedTransactionService.GetAllFromTransaction",
@@ -3611,7 +3666,8 @@
         "OpenBudgeteer.Core.Data.Repository/ImportProfileRepository.cs::ImportProfileRepository.Delete"
       ],
       "reads": [
-        "OpenBudgeteer.Core.Data.Repository/ImportProfileRepository.cs::ImportProfileRepository.All"
+        "OpenBudgeteer.Core.Data.Repository/ImportProfileRepository.cs::ImportProfileRepository.All",
+        "OpenBudgeteer.Core.Data.Repository/ImportProfileRepository.cs::ImportProfileRepository.ById"
       ],
       "through": {
         "writes": [
@@ -4073,6 +4129,128 @@
       "reads": [
         "OpenBudgeteer.Blazor/Program.cs:59"
       ]
+    },
+    {
+      "key": "TARGETARCH",
+      "kind": "environment variable",
+      "declared_in": [
+        "Dockerfile:9",
+        "API.Dockerfile:9"
+      ],
+      "reads": [
+        "Dockerfile:13",
+        "Dockerfile:15",
+        "API.Dockerfile:13",
+        "API.Dockerfile:15"
+      ]
+    },
+    {
+      "key": "BUILDPLATFORM",
+      "kind": "environment variable",
+      "declared_in": [
+        "Dockerfile:8"
+      ],
+      "reads": [
+        "Dockerfile:8",
+        "API.Dockerfile:8"
+      ]
+    },
+    {
+      "key": "APP_UID",
+      "kind": "environment variable",
+      "declared_in": [
+        "Dockerfile:2"
+      ],
+      "reads": [
+        "Dockerfile:2"
+      ]
+    },
+    {
+      "key": "DOTNET_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/test.yml:12"
+      ],
+      "reads": [
+        ".github/workflows/test.yml:46"
+      ]
+    },
+    {
+      "key": "DOCKERHUB_USERNAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/docker-image-pre-release.yml:33",
+        ".github/workflows/docker-image-pre-release.yml:62",
+        ".github/workflows/docker-image-release.yml:70",
+        ".github/workflows/docker-image-release.yml:101"
+      ],
+      "reads": [
+        ".github/workflows/docker-image-pre-release.yml:33",
+        ".github/workflows/docker-image-pre-release.yml:62",
+        ".github/workflows/docker-image-release.yml:70",
+        ".github/workflows/docker-image-release.yml:101"
+      ]
+    },
+    {
+      "key": "DOCKERHUB_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/docker-image-pre-release.yml:34",
+        ".github/workflows/docker-image-pre-release.yml:63",
+        ".github/workflows/docker-image-release.yml:71",
+        ".github/workflows/docker-image-release.yml:102"
+      ],
+      "reads": [
+        ".github/workflows/docker-image-pre-release.yml:34",
+        ".github/workflows/docker-image-pre-release.yml:63",
+        ".github/workflows/docker-image-release.yml:71",
+        ".github/workflows/docker-image-release.yml:102"
+      ]
+    },
+    {
+      "key": "VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/docker-image-release.yml:133"
+      ],
+      "reads": [
+        ".github/workflows/docker-image-release.yml:136",
+        ".github/workflows/docker-image-release.yml:137",
+        ".github/workflows/docker-image-release.yml:141",
+        ".github/workflows/docker-image-release.yml:143",
+        ".github/workflows/docker-image-release.yml:145"
+      ]
+    },
+    {
+      "key": "IS_LATEST",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/docker-image-release.yml:134"
+      ],
+      "reads": [
+        ".github/workflows/docker-image-release.yml:147"
+      ]
+    },
+    {
+      "key": "GITHUB_REF_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/docker-image-release.yml:33"
+      ],
+      "reads": [
+        ".github/workflows/docker-image-release.yml:33"
+      ]
+    },
+    {
+      "key": "GITHUB_OUTPUT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/docker-image-release.yml:50"
+      ],
+      "reads": [
+        ".github/workflows/docker-image-release.yml:50",
+        ".github/workflows/docker-image-release.yml:51"
+      ]
     }
   ],
   "gaps": [
@@ -4127,6 +4305,22 @@
     {
       "what": "the keys the web app reads come from a .env file found upwards from the working folder, then from the host configuration, which wins (OpenBudgeteer.Blazor/Program.cs:24); the API reads only the host configuration",
       "class": "configuration_order"
+    },
+    {
+      "what": "three declared packages have no use in the code: Asp.Versioning.Http and Asp.Versioning.Mvc.ApiExplorer (OpenBudgeteer.API/OpenBudgeteer.API.csproj:24, :25) and Microting.EntityFrameworkCore.MySql in the core library (OpenBudgeteer.Core/OpenBudgeteer.Core.csproj:14); a search of ApiVersion, Asp.Versioning and MySql in the C# files of the two projects finds nothing, so they are not listed as technologies of those modules",
+      "class": "unused_package"
+    },
+    {
+      "what": "the MariaDB service container and the CONNECTION_* variables of the test workflow (.github/workflows/test.yml:24, :56) are read by no active test: the only code that used them is commented out (OpenBudgeteer.Core.Test/Tests/Database/BaseDatabaseTest.cs:13), and the database tests run in memory (:39)",
+      "class": "unused_ci_service"
+    },
+    {
+      "what": "the registries the builds pull from are not listed as externals: the packages come from the default source of NuGet, which no nuget.config names, and the base images from mcr.microsoft.com (Dockerfile:1, :8 and API.Dockerfile:1, :8)",
+      "class": "build_registries"
+    },
+    {
+      "what": "ASP.NET Core and Scalar decide whether the browser loads the script of the API reference page from the program or from another site; no line of the project says it (OpenBudgeteer.API/Program.cs:246)",
+      "class": "library_assets"
     }
   ]
 }

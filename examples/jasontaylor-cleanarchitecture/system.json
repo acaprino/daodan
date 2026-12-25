@@ -3,7 +3,7 @@
  "root": "stack-jasontaylor-cleanarchitecture-57c9d5d4",
  "commit": "57c9d5d4a61aa44bdc6471bac9c7ddb03b4497d8",
  "scope": "sistema",
- "made": "2026-11-29",
+ "made": "2026-12-23",
  "nodes": [
   {
    "name": "Clean Architecture Solution Template",
@@ -822,6 +822,48 @@
    ]
   },
   {
+   "name": "Session cookie",
+   "type": "entità",
+   "inside": "Web API",
+   "on": [
+    "Browser"
+   ],
+   "members": [
+    "store:cookies/.AspNetCore.Identity.Application"
+   ],
+   "when": "!UseApiOnly",
+   "what": "The ASP.NET Core Identity cookie the browser keeps after a login and sends with the next requests.",
+   "proof": [
+    {
+     "at": "src/Infrastructure/DependencyInjection.cs:63",
+     "has": "AddIdentityCookies"
+    }
+   ]
+  },
+  {
+   "name": "Theme preference",
+   "type": "entità",
+   "inside": "Clean Architecture Solution Template",
+   "on": [
+    "Browser"
+   ],
+   "members": [
+    "store:localStorage/picoColorScheme"
+   ],
+   "when": "a client selected (UseAngular or UseReact)",
+   "what": "The theme a person chose (auto, light or dark), kept in the local storage of the browser by either client.",
+   "proof": [
+    {
+     "at": "src/Web/ClientApp/src/app/theme.service.ts:7",
+     "has": "picoColorScheme"
+    },
+    {
+     "at": "src/Web/ClientApp-React/src/components/ThemeContext.jsx:3",
+     "has": "picoColorScheme"
+    }
+   ]
+  },
+  {
    "name": "App host",
    "type": "altro",
    "inside": "Clean Architecture Solution Template",
@@ -849,7 +891,7 @@
    "members": [
     "tests"
    ],
-   "what": "The six test projects of the solution.",
+   "what": "The five test projects of the solution and the test app host that serves the functional ones.",
    "proof": [
     {
      "at": "CleanArchitecture.slnx:19",
@@ -1155,6 +1197,7 @@
    "name": "Google Fonts",
    "type": "servizio o API",
    "position": "external",
+   "registry": "googlefonts",
    "evidence": [
     "src/Web/ClientApp/src/index.html:11",
     "src/Web/ClientApp-React/index.html:12"
@@ -1375,7 +1418,7 @@
     "Authentication state (React)",
     "Users endpoints",
     "User account",
-    "Browser"
+    "Session cookie"
    ],
    "entries": [
     {
@@ -1391,7 +1434,7 @@
    ],
    "effects": [
     {
-     "node": "Browser",
+     "node": "Session cookie",
      "kind": "state change",
      "what": "the identity cookie is kept and sent with the next requests"
     },
@@ -1471,9 +1514,9 @@
     },
     {
      "from": "Users endpoints",
-     "to": "Browser",
+     "to": "Session cookie",
      "data": "the identity cookie",
-     "kind": "trasferisce",
+     "kind": "scrive",
      "cite": "src/Infrastructure/DependencyInjection.cs:63",
      "has": "AddIdentityCookies",
      "when": "client selected (!UseApiOnly); with UseApiOnly the answer is a bearer token"
@@ -1493,7 +1536,7 @@
     "Navigation menu (React)",
     "Authentication state (React)",
     "Users endpoints",
-    "Browser"
+    "Session cookie"
    ],
    "entries": [
     {
@@ -1509,7 +1552,7 @@
    ],
    "effects": [
     {
-     "node": "Browser",
+     "node": "Session cookie",
      "kind": "state change",
      "what": "the identity cookie is cleared"
     },
@@ -1581,9 +1624,9 @@
     },
     {
      "from": "Users endpoints",
-     "to": "Browser",
+     "to": "Session cookie",
      "data": "the cleared identity cookie",
-     "kind": "trasferisce",
+     "kind": "scrive",
      "cite": "src/Web/Endpoints/Users.cs:23",
      "has": "signInManager.SignOutAsync()"
     }
@@ -1600,7 +1643,8 @@
     "Authentication state (React)",
     "Users endpoints",
     "Log in (Angular)",
-    "Log in (React)"
+    "Log in (React)",
+    "Session cookie"
    ],
    "entries": [
     {
@@ -1676,6 +1720,15 @@
      "cite": "src/Web/ClientApp-React/src/components/api-authorization/ProtectedRoute.jsx:9",
      "has": "<Navigate to=\"/login\"",
      "when": "UseReact"
+    },
+    {
+     "from": "Session cookie",
+     "to": "Users endpoints",
+     "data": "the identity of the signed-in user",
+     "kind": "legge",
+     "cite": "src/Infrastructure/DependencyInjection.cs:63",
+     "has": "AddIdentityCookies",
+     "when": "!UseApiOnly"
     }
    ]
   },
@@ -1797,8 +1850,8 @@
      "to": "Todo lists endpoints",
      "data": "the items of each list, projected with it",
      "kind": "legge",
-     "cite": "src/Application/TodoLists/Queries/GetTodos/TodoListDto.cs:18",
-     "has": "IReadOnlyCollection<TodoItemDto> Items"
+     "cite": "src/Application/TodoLists/Queries/GetTodos/GetTodos.cs:45",
+     "has": ".ProjectTo<TodoListDto>"
     }
    ]
   },
@@ -1831,7 +1884,7 @@
     {
      "node": "Todo list",
      "kind": "state change",
-     "what": "a list is added; a title that is empty, too long or not unique is refused"
+     "what": "a list is added; a title that is empty, too long or not unique is refused; a colour outside the supported ones raises an exception the problem details handler does not map"
     },
     {
      "node": "Tasks (Angular)",
@@ -1928,7 +1981,7 @@
     {
      "node": "Todo list",
      "kind": "state change",
-     "what": "the list has the new title and colour; a title that is empty, too long or not unique is refused, and the pages write the refusal only to the console"
+     "what": "the list has the new title and colour; a title that is empty, too long or not unique is refused, and the pages write the refusal only to the console; a colour outside the supported ones raises an exception the problem details handler does not map"
     }
    ],
    "arrows": [
@@ -1977,6 +2030,14 @@
      "has": "_context.TodoLists"
     },
     {
+     "from": "Todo list",
+     "to": "Todo lists endpoints",
+     "data": "the list to change; none with that id is answered with 404",
+     "kind": "legge",
+     "cite": "src/Application/TodoLists/Commands/UpdateTodoList/UpdateTodoList.cs:26",
+     "has": "_context.TodoLists"
+    },
+    {
      "from": "Todo lists endpoints",
      "to": "Todo list",
      "data": "the title and the colour",
@@ -1997,7 +2058,8 @@
     "Tasks (Angular)",
     "Tasks (React)",
     "Todo lists endpoints",
-    "Todo list"
+    "Todo list",
+    "Todo item"
    ],
    "entries": [
     {
@@ -2016,6 +2078,11 @@
      "node": "Todo list",
      "kind": "state change",
      "what": "the list is deleted"
+    },
+    {
+     "node": "Todo item",
+     "kind": "state change",
+     "what": "The UI indicates that deleting the list also deletes its items. The cascade depends on EF Core conventions."
     }
    ],
    "arrows": [
@@ -2056,9 +2123,25 @@
      "when": "UseReact"
     },
     {
+     "from": "Todo list",
+     "to": "Todo lists endpoints",
+     "data": "the list to delete; none with that id is answered with 404",
+     "kind": "legge",
+     "cite": "src/Application/TodoLists/Commands/DeleteTodoList/DeleteTodoList.cs:18",
+     "has": "_context.TodoLists"
+    },
+    {
      "from": "Todo lists endpoints",
      "to": "Todo list",
      "data": "the list removed",
+     "kind": "scrive",
+     "cite": "src/Application/TodoLists/Commands/DeleteTodoList/DeleteTodoList.cs:24",
+     "has": "_context.TodoLists.Remove(entity)"
+    },
+    {
+     "from": "Todo lists endpoints",
+     "to": "Todo item",
+     "data": "Removal of the parent list implies deletion of dependent items by convention, without an explicit child delete.",
      "kind": "scrive",
      "cite": "src/Application/TodoLists/Commands/DeleteTodoList/DeleteTodoList.cs:24",
      "has": "_context.TodoLists.Remove(entity)"
@@ -2220,6 +2303,14 @@
      "when": "UseReact"
     },
     {
+     "from": "Todo item",
+     "to": "Todo items endpoints",
+     "data": "the item to change; none with that id is answered with 404",
+     "kind": "legge",
+     "cite": "src/Application/TodoItems/Commands/UpdateTodoItem/UpdateTodoItem.cs:25",
+     "has": "_context.TodoItems"
+    },
+    {
      "from": "Todo items endpoints",
      "to": "Todo item",
      "data": "the title and whether it is done",
@@ -2307,6 +2398,14 @@
      "when": "UseReact"
     },
     {
+     "from": "Todo item",
+     "to": "Todo items endpoints",
+     "data": "the item to change; none with that id is answered with 404",
+     "kind": "legge",
+     "cite": "src/Application/TodoItems/Commands/UpdateTodoItemDetail/UpdateTodoItemDetail.cs:28",
+     "has": "_context.TodoItems"
+    },
+    {
      "from": "Todo items endpoints",
      "to": "Todo item",
      "data": "the list it belongs to, the priority and the note",
@@ -2384,6 +2483,14 @@
      "cite": "src/Web/ClientApp-React/src/components/Todo.jsx:155",
      "has": "itemsClient.deleteTodoItem(item.id)",
      "when": "UseReact"
+    },
+    {
+     "from": "Todo item",
+     "to": "Todo items endpoints",
+     "data": "the item to delete; none with that id is answered with 404",
+     "kind": "legge",
+     "cite": "src/Application/TodoItems/Commands/DeleteTodoItem/DeleteTodoItem.cs:18",
+     "has": "_context.TodoItems"
     },
     {
      "from": "Todo items endpoints",
@@ -2559,8 +2666,11 @@
    ],
    "nodes": [
     "User",
+    "Angular client",
     "Navigation menu (Angular)",
+    "React client",
     "Navigation menu (React)",
+    "Theme preference",
     "Browser"
    ],
    "entries": [
@@ -2573,69 +2683,292 @@
      "node": "Navigation menu (React)",
      "kind": "controllo dell'interfaccia",
      "what": "the theme toggle button"
+    },
+    {
+     "node": "Angular client",
+     "kind": "avvio di un processo",
+     "what": "the page loads"
+    },
+    {
+     "node": "React client",
+     "kind": "avvio di un processo",
+     "what": "the page loads"
     }
    ],
    "effects": [
     {
-     "node": "Browser",
+     "node": "Theme preference",
      "kind": "state change",
-     "what": "the theme is kept in the local storage and applied to the page, also at the next load"
+     "what": "the theme is kept in the local storage, for the next load"
+    },
+    {
+     "node": "Browser",
+     "kind": "value shown",
+     "what": "the page in the light or dark colours chosen, or in those of the system when the theme is auto"
     }
    ],
    "arrows": [
     {
+     "id": "angular-click",
      "from": "User",
      "to": "Navigation menu (Angular)",
-     "data": "click on the theme toggle",
+     "data": "click on the theme toggle, which goes from auto to light, from light to dark and from dark to auto",
      "kind": "attiva",
      "cite": "src/Web/ClientApp/src/app/theme-toggle/theme-toggle.component.html:1",
      "has": "(click)=\"cycle()\"",
-     "when": "UseAngular"
+     "when": "UseAngular",
+     "next": [
+      {
+       "to": "angular-keep",
+       "cite": "src/Web/ClientApp/src/app/theme-toggle/theme-toggle.component.ts:31",
+       "has": "this.themeService.setTheme(next[this.themeService.theme()])"
+      }
+     ]
     },
     {
+     "id": "angular-keep",
      "from": "Navigation menu (Angular)",
-     "to": "Browser",
+     "to": "Theme preference",
      "data": "the theme (auto, light or dark) under the local storage key picoColorScheme",
      "kind": "scrive",
      "cite": "src/Web/ClientApp/src/app/theme.service.ts:20",
      "has": "localStorage.setItem(this.STORAGE_KEY, value)",
-     "when": "UseAngular"
+     "when": "UseAngular",
+     "next": [
+      {
+       "to": "angular-follow-system",
+       "when": "the new theme is auto",
+       "cite": "src/Web/ClientApp/src/app/theme.service.ts:25",
+       "has": "if (theme === 'auto')"
+      },
+      {
+       "to": "angular-show-chosen",
+       "else": true,
+       "cite": "src/Web/ClientApp/src/app/theme.service.ts:25",
+       "has": "if (theme === 'auto')"
+      }
+     ]
     },
     {
-     "from": "User",
-     "to": "Navigation menu (React)",
-     "data": "click on the theme toggle",
-     "kind": "attiva",
-     "cite": "src/Web/ClientApp-React/src/components/ThemeToggle.jsx:18",
-     "has": "onClick={() => setTheme(next[theme])}",
-     "when": "UseReact"
+     "id": "angular-early-read",
+     "from": "Theme preference",
+     "to": "Angular client",
+     "data": "the theme kept, read by the script of index.html when the page loads",
+     "kind": "legge",
+     "cite": "src/Web/ClientApp/src/index.html:14",
+     "has": "localStorage.getItem('picoColorScheme')",
+     "when": "UseAngular",
+     "next": [
+      {
+       "to": "angular-early-show",
+       "when": "the theme kept is light or dark",
+       "cite": "src/Web/ClientApp/src/index.html:15",
+       "has": "if (theme && theme !== 'auto')"
+      },
+      {
+       "to": "angular-start-read",
+       "else": true,
+       "cite": "src/Web/ClientApp/src/index.html:15",
+       "has": "if (theme && theme !== 'auto')"
+      }
+     ]
     },
     {
-     "from": "Navigation menu (React)",
+     "id": "angular-early-show",
+     "from": "Angular client",
      "to": "Browser",
-     "data": "the theme (auto, light or dark) under the local storage key picoColorScheme",
+     "data": "the kept theme, light or dark, as the attribute data-theme of the page, before the application starts",
      "kind": "scrive",
-     "cite": "src/Web/ClientApp-React/src/components/ThemeContext.jsx:22",
-     "has": "localStorage.setItem(STORAGE_KEY, theme)",
-     "when": "UseReact"
+     "cite": "src/Web/ClientApp/src/index.html:16",
+     "has": "document.documentElement.setAttribute('data-theme', theme)",
+     "when": "UseAngular",
+     "next": [
+      {
+       "to": "angular-start-read",
+       "cite": "src/Web/ClientApp/src/app/nav-menu/nav-menu.component.html:20",
+       "has": "<app-theme-toggle />"
+      }
+     ]
     },
     {
-     "from": "Browser",
+     "id": "angular-start-read",
+     "from": "Theme preference",
      "to": "Navigation menu (Angular)",
-     "data": "the theme kept, at the next load",
+     "data": "the theme kept, or auto when none is, read when the application starts",
      "kind": "legge",
      "cite": "src/Web/ClientApp/src/app/theme.service.ts:12",
      "has": "localStorage.getItem(this.STORAGE_KEY)",
-     "when": "UseAngular"
+     "when": "UseAngular",
+     "next": [
+      {
+       "to": "angular-follow-system",
+       "when": "the theme kept is auto, or none is kept",
+       "cite": "src/Web/ClientApp/src/app/theme.service.ts:25",
+       "has": "if (theme === 'auto')"
+      },
+      {
+       "to": "angular-show-chosen",
+       "else": true,
+       "cite": "src/Web/ClientApp/src/app/theme.service.ts:25",
+       "has": "if (theme === 'auto')"
+      }
+     ]
     },
     {
-     "from": "Browser",
+     "id": "angular-show-chosen",
+     "from": "Navigation menu (Angular)",
+     "to": "Browser",
+     "data": "the attribute data-theme of the page set to light or dark, so the page takes the colours of that theme",
+     "kind": "scrive",
+     "cite": "src/Web/ClientApp/src/app/theme.service.ts:28",
+     "has": "document.documentElement.setAttribute('data-theme', theme)",
+     "when": "UseAngular",
+     "next": []
+    },
+    {
+     "id": "angular-follow-system",
+     "from": "Navigation menu (Angular)",
+     "to": "Browser",
+     "data": "the attribute data-theme of the page removed, so the page follows the light or dark setting of the system",
+     "kind": "scrive",
+     "cite": "src/Web/ClientApp/src/app/theme.service.ts:26",
+     "has": "document.documentElement.removeAttribute('data-theme')",
+     "when": "UseAngular",
+     "next": []
+    },
+    {
+     "id": "react-click",
+     "from": "User",
      "to": "Navigation menu (React)",
-     "data": "the theme kept, at the next load",
+     "data": "click on the theme toggle, which goes from auto to light, from light to dark and from dark to auto",
+     "kind": "attiva",
+     "cite": "src/Web/ClientApp-React/src/components/ThemeToggle.jsx:18",
+     "has": "onClick={() => setTheme(next[theme])}",
+     "when": "UseReact",
+     "next": [
+      {
+       "to": "react-follow-system",
+       "when": "the new theme is auto",
+       "cite": "src/Web/ClientApp-React/src/components/ThemeContext.jsx:17",
+       "has": "if (theme === 'auto')"
+      },
+      {
+       "to": "react-show-chosen",
+       "else": true,
+       "cite": "src/Web/ClientApp-React/src/components/ThemeContext.jsx:17",
+       "has": "if (theme === 'auto')"
+      }
+     ]
+    },
+    {
+     "id": "react-early-read",
+     "from": "Theme preference",
+     "to": "React client",
+     "data": "the theme kept, read by the script of index.html when the page loads",
+     "kind": "legge",
+     "cite": "src/Web/ClientApp-React/index.html:16",
+     "has": "localStorage.getItem('picoColorScheme')",
+     "when": "UseReact",
+     "next": [
+      {
+       "to": "react-early-show",
+       "when": "the theme kept is light or dark",
+       "cite": "src/Web/ClientApp-React/index.html:17",
+       "has": "if (theme && theme !== 'auto')"
+      },
+      {
+       "to": "react-start-read",
+       "else": true,
+       "cite": "src/Web/ClientApp-React/index.html:17",
+       "has": "if (theme && theme !== 'auto')"
+      }
+     ]
+    },
+    {
+     "id": "react-early-show",
+     "from": "React client",
+     "to": "Browser",
+     "data": "the kept theme, light or dark, as the attribute data-theme of the page, before the application starts",
+     "kind": "scrive",
+     "cite": "src/Web/ClientApp-React/index.html:18",
+     "has": "document.documentElement.setAttribute('data-theme', theme)",
+     "when": "UseReact",
+     "next": [
+      {
+       "to": "react-start-read",
+       "cite": "src/Web/ClientApp-React/src/App.jsx:13",
+       "has": "<ThemeProvider>"
+      }
+     ]
+    },
+    {
+     "id": "react-start-read",
+     "from": "Theme preference",
+     "to": "Navigation menu (React)",
+     "data": "the theme kept, or auto when none is, read when the application starts",
      "kind": "legge",
      "cite": "src/Web/ClientApp-React/src/components/ThemeContext.jsx:13",
      "has": "localStorage.getItem(STORAGE_KEY)",
-     "when": "UseReact"
+     "when": "UseReact",
+     "next": [
+      {
+       "to": "react-follow-system",
+       "when": "the theme kept is auto, or none is kept",
+       "cite": "src/Web/ClientApp-React/src/components/ThemeContext.jsx:17",
+       "has": "if (theme === 'auto')"
+      },
+      {
+       "to": "react-show-chosen",
+       "else": true,
+       "cite": "src/Web/ClientApp-React/src/components/ThemeContext.jsx:17",
+       "has": "if (theme === 'auto')"
+      }
+     ]
+    },
+    {
+     "id": "react-show-chosen",
+     "from": "Navigation menu (React)",
+     "to": "Browser",
+     "data": "the attribute data-theme of the page set to light or dark, so the page takes the colours of that theme",
+     "kind": "scrive",
+     "cite": "src/Web/ClientApp-React/src/components/ThemeContext.jsx:20",
+     "has": "document.documentElement.setAttribute('data-theme', theme)",
+     "when": "UseReact",
+     "next": [
+      {
+       "to": "react-keep",
+       "cite": "src/Web/ClientApp-React/src/components/ThemeContext.jsx:22",
+       "has": "localStorage.setItem(STORAGE_KEY, theme)"
+      }
+     ]
+    },
+    {
+     "id": "react-follow-system",
+     "from": "Navigation menu (React)",
+     "to": "Browser",
+     "data": "the attribute data-theme of the page removed, so the page follows the light or dark setting of the system",
+     "kind": "scrive",
+     "cite": "src/Web/ClientApp-React/src/components/ThemeContext.jsx:18",
+     "has": "document.documentElement.removeAttribute('data-theme')",
+     "when": "UseReact",
+     "next": [
+      {
+       "to": "react-keep",
+       "cite": "src/Web/ClientApp-React/src/components/ThemeContext.jsx:22",
+       "has": "localStorage.setItem(STORAGE_KEY, theme)"
+      }
+     ]
+    },
+    {
+     "id": "react-keep",
+     "from": "Navigation menu (React)",
+     "to": "Theme preference",
+     "data": "the theme (auto, light or dark) under the local storage key picoColorScheme, written after a click and at every page load",
+     "kind": "scrive",
+     "cite": "src/Web/ClientApp-React/src/components/ThemeContext.jsx:22",
+     "has": "localStorage.setItem(STORAGE_KEY, theme)",
+     "when": "UseReact",
+     "next": []
     }
    ]
   },
@@ -2804,7 +3137,8 @@
     "Weather forecasts endpoints",
     "Request pipeline",
     "Users endpoints",
-    "User account"
+    "User account",
+    "Session cookie"
    ],
    "entries": [
     {
@@ -2891,6 +3225,15 @@
      "kind": "legge",
      "cite": "src/Infrastructure/Identity/IdentityService.cs:27",
      "has": "_userManager.FindByIdAsync(userId)"
+    },
+    {
+     "from": "Session cookie",
+     "to": "Users endpoints",
+     "data": "the id of the signed-in user, taken from the claims of the request",
+     "kind": "legge",
+     "cite": "src/Web/Services/CurrentUser.cs:16",
+     "has": "FindFirstValue(ClaimTypes.NameIdentifier)",
+     "when": "!UseApiOnly; with UseApiOnly the claims come from the bearer token"
     }
    ]
   },
@@ -3607,6 +3950,14 @@
      "has": "nuget pack CleanArchitecture.nuspec"
     },
     {
+     "from": "NuGet",
+     "to": "Build and CI scripts",
+     "data": "the key of the push, given to the workflow in exchange for its OIDC identity",
+     "kind": "trasferisce",
+     "cite": ".github/workflows/release.yml:71",
+     "has": "uses: NuGet/login@v1"
+    },
+    {
      "from": "Build and CI scripts",
      "to": "NuGet",
      "data": "the package Clean.Architecture.Solution.Template",
@@ -3695,7 +4046,7 @@
     {
      "from": "Renovate",
      "to": "Build and CI scripts",
-     "data": "pull requests that raise the NuGet, npm and GitHub Actions versions, grouped as renovate.json says; minor and patch ones merge by themselves",
+     "data": "pull requests that raise the NuGet, npm and GitHub Actions versions, grouped as renovate.json says; automerge is enabled for minor, patch and digest updates and the GitHub Actions group",
      "kind": "scrive",
      "cite": "renovate.json:12",
      "has": "\"schedule\": [\"on monday\"]"
@@ -3957,6 +4308,115 @@
    ]
   },
   {
+   "name": "Unit tests of the layers and of the Angular client",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Github Actions",
+    "Build and CI scripts",
+    "Developer",
+    "Unit tests",
+    "Request pipeline",
+    "Todo lists endpoints",
+    "Todo list",
+    "Counter (Angular)",
+    "Authentication state (Angular)"
+   ],
+   "entries": [
+    {
+     "node": "Unit tests",
+     "kind": "comando",
+     "what": "dotnet test on the solution, or npm test in the folder of the Angular client"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Unit tests",
+     "kind": "value returned",
+     "what": "the result of each test; the integration test project has none"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Github Actions",
+     "to": "Build and CI scripts",
+     "data": "a pull request to main",
+     "kind": "attiva",
+     "cite": ".github/workflows/build.yml:4",
+     "has": "pull_request:"
+    },
+    {
+     "from": "Build and CI scripts",
+     "to": "Unit tests",
+     "data": "dotnet test on the solution, without the two Angular specs",
+     "kind": "attiva",
+     "cite": ".github/workflows/build.yml:66",
+     "has": "dotnet test --no-build --configuration Release"
+    },
+    {
+     "from": "Developer",
+     "to": "Unit tests",
+     "data": "npm test in the Angular client, which runs its two specs with Vitest",
+     "kind": "attiva",
+     "cite": "src/Web/ClientApp/package.json:13",
+     "has": "\"test\": \"ng test\"",
+     "when": "UseAngular"
+    },
+    {
+     "from": "Unit tests",
+     "to": "Request pipeline",
+     "data": "a CreateTodoItemCommand given to the logging behaviour with a mocked user",
+     "kind": "chiama",
+     "cite": "tests/Application.UnitTests/Common/Behaviours/RequestLoggerTests.cs:31",
+     "has": "requestLogger.Process("
+    },
+    {
+     "from": "Unit tests",
+     "to": "Request pipeline",
+     "data": "validation failures grouped by property in the validation exception",
+     "kind": "chiama",
+     "cite": "tests/Application.UnitTests/Common/Exceptions/ValidationExceptionTests.cs:26",
+     "has": "new ValidationException(failures)"
+    },
+    {
+     "from": "Unit tests",
+     "to": "Todo lists endpoints",
+     "data": "the AutoMapper mappings of the lists and of the items to their DTOs",
+     "kind": "usa",
+     "cite": "tests/Application.UnitTests/Common/Mappings/MappingTests.cs:37",
+     "has": "typeof(TodoListDto)"
+    },
+    {
+     "from": "Unit tests",
+     "to": "Todo list",
+     "data": "the codes given to the Colour value object, supported or not",
+     "kind": "chiama",
+     "cite": "tests/Domain.UnitTests/ValueObjects/ColourTests.cs:15",
+     "has": "Colour.From(code)"
+    },
+    {
+     "from": "Unit tests",
+     "to": "Counter (Angular)",
+     "data": "a click on the button of the rendered component",
+     "kind": "attiva",
+     "cite": "src/Web/ClientApp/src/app/counter/counter.component.spec.ts:30",
+     "has": "incrementButton.click()",
+     "when": "UseAngular"
+    },
+    {
+     "from": "Unit tests",
+     "to": "Authentication state (Angular)",
+     "data": "the creation of the HTTP interceptor",
+     "kind": "usa",
+     "cite": "src/Web/ClientApp/src/api-authorization/authorize.interceptor.spec.ts:16",
+     "has": "inject([AuthorizeInterceptor]",
+     "when": "UseAngular"
+    }
+   ]
+  },
+  {
    "name": "Names of the Aspire resources",
    "area": "esercizio",
    "types": [
@@ -4211,6 +4671,21 @@
      "node": "Scalar API Reference",
      "kind": "rotta",
      "what": "GET /scalar"
+    },
+    {
+     "node": "Developer",
+     "kind": "comando",
+     "what": "the start of the Web project with a launch profile, which opens the browser on /scalar"
+    },
+    {
+     "node": "App host",
+     "kind": "controllo dell'interfaccia",
+     "what": "the link Scalar API Reference of the resource webapi in the dashboard"
+    },
+    {
+     "node": "Static files and SPA fallback",
+     "kind": "rotta",
+     "what": "GET / of the Web API, with UseApiOnly"
     }
    ],
    "effects": [
@@ -4325,19 +4800,19 @@
    ],
    "arrows": [
     {
-     "from": "Google Fonts",
-     "to": "Angular client",
-     "data": "the stylesheet of Inter, JetBrains Mono and Outfit",
-     "kind": "legge",
+     "from": "Angular client",
+     "to": "Google Fonts",
+     "data": "the request of the stylesheet of Inter, JetBrains Mono and Outfit",
+     "kind": "chiama",
      "cite": "src/Web/ClientApp/src/index.html:11",
      "has": "fonts.googleapis.com/css2",
      "when": "UseAngular"
     },
     {
-     "from": "Google Fonts",
-     "to": "React client",
-     "data": "the stylesheet of Inter, JetBrains Mono and Outfit",
-     "kind": "legge",
+     "from": "React client",
+     "to": "Google Fonts",
+     "data": "the request of the stylesheet of Inter, JetBrains Mono and Outfit",
+     "kind": "chiama",
      "cite": "src/Web/ClientApp-React/index.html:12",
      "has": "fonts.googleapis.com/css2",
      "when": "UseReact"
@@ -4656,8 +5131,12 @@
    "why": "The app host builds those environment variables at run time; none of their values is in a file."
   },
   {
-   "what": "What is deployed to Azure, and how, is not established beyond the container app environment the app host names: no azure.yaml, no infrastructure files, no deployment workflow.",
+   "what": "The app host describes an Azure Container Apps environment, a Web project and database options including Azure SQL and PostgreSQL. The actual Azure provisioning and deployment steps are not established.",
    "why": "Aspire generates the deployment from the app host when it is published; .template.config/template.json:298 even excludes a local `.azure` folder from the template."
+  },
+  {
+   "what": "How the database of a deployed solution gets its tables is not in the repository: a Web API that runs outside Development creates none.",
+   "why": "The only creation of the schema is EnsureCreatedAsync (src/Infrastructure/Data/ApplicationDbContextInitialiser.cs:46), called only when the environment is Development (src/Web/Program.cs:17-19); there are no migrations, and the app host gives a published Web API the Production environment unless its own is set (src/AppHost/Extensions.cs:10-11)."
   },
   {
    "what": "The health endpoints /health and /alive have no caller in the repository and are in no flow.",
@@ -4673,15 +5152,11 @@
   },
   {
    "what": "The folders .devcontainer, docs and .github (issue templates, funding, icon) and the root files of the repository (README.md, AGENTS.md, LICENSE, CODE_OF_CONDUCT.md, .editorconfig, .gitattributes, .gitignore) belong to no node below the whole system.",
-   "why": "Tooling and documentation: the dev container only names an image and two editor extensions, docs holds the architecture decision records."
+   "why": "Tooling and documentation: the dev container names an image, the docker-in-docker feature and two editor extensions (.devcontainer/devcontainer.json:3, :6, :12-13), docs holds the architecture decision records."
   },
   {
    "what": "The two unseen nodes Generated API client stand for one generated file each; the OpenAPI document src/Web/wwwroot/openapi/v1.json, also generated and ignored, has no node.",
    "why": "It is a build output read once by NSwag, not something the running program reads or writes."
-  },
-  {
-   "what": "The two .env files of the React client (src/Web/ClientApp-React/.env and .env.development) were not opened.",
-   "why": "Files of values are not read; no line of the client's code reads a variable from them (vite.config.ts reads only PORT and services__webapi__*, which the app host gives)."
   }
  ]
 }

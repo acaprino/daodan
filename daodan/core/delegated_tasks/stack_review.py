@@ -27,7 +27,7 @@ from daodan.core.delegated_tasks import commands
 
 NAME, FILE = "stack_review", "stack-review-box.json"
 INPUT = "daodan/box/stack-review-input/v1"
-CALLS, CHARS = 4, 12_000  # the pilot's budget per snapshot and per call, instructions included
+CALLS, CHARS = 64, 12_000  # per-snapshot module call budget and per-call character budget, instructions included
 FIELD = 120  # the characters of one value in a rendered fact
 SHOWN = 3  # the places of one gap kind a call names; the rest are counted
 ISSUES = ("conflict", "omission", "scope")  # in the order questions are ranked

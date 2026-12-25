@@ -1,0 +1,703 @@
+{
+  "case": "clojure-test-runner",
+  "root": "clojure-test-runner-3f288f1f-git",
+  "scope": "sistema",
+  "commit": "3f288f1f16d167723ad87cc35b1dfee3c1681e10",
+  "made": "2026-12-25",
+  "nodes": [
+    {
+      "name": "test-runner",
+      "type": "applicazione",
+      "members": [
+        "deps.edn",
+        "src",
+        "test"
+      ],
+      "what": "Cognitect Labs' Clojure deps.edn test runner providing both a clojure.main CLI (-M:test) and a clojure -X exec API (-X:test) to discover, filter, and execute clojure.test and test.check suites.",
+      "proof": [
+        {
+          "at": "deps.edn:7",
+          "has": ":main-opts [\"-m\" \"cognitect.test-runner\"]"
+        },
+        {
+          "at": "deps.edn:8",
+          "has": ":exec-fn cognitect.test-runner.api/test"
+        }
+      ]
+    },
+    {
+      "name": "CLI entry point",
+      "type": "funzionalità",
+      "inside": "test-runner",
+      "members": [
+        "src/cognitect/test_runner.clj::cli-options",
+        "src/cognitect/test_runner.clj::parse-kw",
+        "src/cognitect/test_runner.clj::accumulate",
+        "src/cognitect/test_runner.clj::help"
+      ],
+      "what": "clojure.main entry point parsing repeatable command-line flags (-d, -n, -r, -v, -i, -e, -H) with clojure.tools.cli, printing usage help, shutting down agents, and setting process exit code 0 or 1.",
+      "proof": [
+        {
+          "at": "src/cognitect/test_runner.clj:115",
+          "has": "(defn -main"
+        },
+        {
+          "at": "src/cognitect/test_runner.clj:118",
+          "has": "(let [args (cli/parse-opts args cli-options)]"
+        }
+      ]
+    },
+    {
+      "name": "Exec API adapter",
+      "type": "servizio o API",
+      "inside": "test-runner",
+      "members": [
+        "src/cognitect/test_runner/api.clj"
+      ],
+      "what": "clj -X exec entry point (cognitect.test-runner.api/test) adapting map options (:dirs, :nses, :patterns, :vars, :includes, :excludes) to the core runner and throwing an ExceptionInfo when failures or errors occur.",
+      "proof": [
+        {
+          "at": "src/cognitect/test_runner/api.clj:16",
+          "has": "(defn test"
+        },
+        {
+          "at": "src/cognitect/test_runner/api.clj:30",
+          "has": "(throw (ex-info \"Test failures or errors occurred.\" {}))"
+        }
+      ]
+    },
+    {
+      "name": "Test discovery and execution engine",
+      "type": "funzionalità",
+      "inside": "test-runner",
+      "members": [
+        "src/cognitect/test_runner.clj::ns-filter",
+        "src/cognitect/test_runner.clj::var-filter",
+        "src/cognitect/test_runner.clj::test",
+        "store:memory/var-test-metadata"
+      ],
+      "what": "Scans test directories with clojure.tools.namespace.find, filters namespaces (default #\".*\\-test$\"), requires them, temporarily parks excluded vars' :test metadata under ::test, runs non-empty test namespaces via clojure.test/run-tests, and restores var metadata in a finally block.",
+      "proof": [
+        {
+          "at": "src/cognitect/test_runner.clj:62",
+          "has": "(defn test"
+        },
+        {
+          "at": "src/cognitect/test_runner.clj:74",
+          "has": "(apply test/run-tests (filter contains-tests? nses))"
+        }
+      ]
+    },
+    {
+      "name": "Self-test suite",
+      "type": "altro",
+      "inside": "test-runner",
+      "members": [
+        "test"
+      ],
+      "what": "Unit and sample test namespaces verifying namespace filtering (cognitect.test-runner-test), basic assertions and :integration metadata tagging (cognitect.test-runner.samples-test), and test.check property testing (cognitect.test-runner.sample-property-test).",
+      "proof": [
+        {
+          "at": "test/cognitect/test_runner_test.clj:6",
+          "has": "(deftest ns-filters"
+        },
+        {
+          "at": "test/cognitect/test_runner/sample_property_test.clj:7",
+          "has": "(defspec first-element-is-min-after-sorting 100"
+        }
+      ]
+    },
+    {
+      "name": "Developer",
+      "type": "attore",
+      "position": "external",
+      "evidence": [
+        "readme.md:48",
+        "readme.md:82"
+      ],
+      "what": "Clojure developer or CI script invoking clj -M:test, clj -X:test, or cognitect.test-runner/test to discover and run project tests.",
+      "proof": [
+        {
+          "at": "readme.md:48",
+          "has": "clj -X:test ...args..."
+        },
+        {
+          "at": "readme.md:82",
+          "has": "clj -M:test ...args..."
+        }
+      ]
+    },
+    {
+      "name": "Test directories",
+      "type": "filesystem",
+      "position": "external",
+      "evidence": [
+        "src/cognitect/test_runner.clj:67",
+        "src/cognitect/test_runner.clj:68"
+      ],
+      "what": "Local filesystem directories (default \"test\") scanned by clojure.tools.namespace.find/find-namespaces-in-dir for Clojure test source files.",
+      "proof": [
+        {
+          "at": "src/cognitect/test_runner.clj:67",
+          "has": "(map io/file)"
+        },
+        {
+          "at": "src/cognitect/test_runner.clj:68",
+          "has": "(mapcat find/find-namespaces-in-dir)"
+        }
+      ]
+    },
+    {
+      "name": "Terminal output",
+      "type": "dispositivo",
+      "position": "external",
+      "evidence": [
+        "src/cognitect/test_runner.clj:70",
+        "src/cognitect/test_runner.clj:109"
+      ],
+      "what": "Standard output receiving the directory banner, usage/error messages, and clojure.test execution reports.",
+      "proof": [
+        {
+          "at": "src/cognitect/test_runner.clj:70",
+          "has": "(println (format \"\\nRunning tests in %s\" dirs))"
+        },
+        {
+          "at": "src/cognitect/test_runner.clj:109",
+          "has": "(println \"\\nUSAGE:\\n\")"
+        }
+      ]
+    },
+    {
+      "name": "Maven Central",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "maven-central",
+      "family": "provider",
+      "role": "Maven artifact repository for declared Clojure dependencies",
+      "mode": "Clojure CLI deps.edn :mvn/version dependency resolution",
+      "evidence": [
+        "deps.edn:2",
+        "deps.edn:3",
+        "deps.edn:4",
+        "deps.edn:6"
+      ],
+      "what": "Serves org.clojure/tools.namespace 1.3.0, org.clojure/tools.cli 1.0.206, org.clojure/clojure 1.9.0, and org.clojure/test.check 1.1.1 when Clojure CLI resolves the classpath.",
+      "proof": [
+        {
+          "at": "deps.edn:2",
+          "has": "org.clojure/tools.namespace {:mvn/version \"1.3.0\"}"
+        },
+        {
+          "at": "deps.edn:6",
+          "has": "org.clojure/test.check {:mvn/version \"1.1.1\"}"
+        }
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "name": "Run tests via CLI (-M:test)",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Developer",
+        "CLI entry point",
+        "Test discovery and execution engine",
+        "Test directories",
+        "Terminal output"
+      ],
+      "entries": [
+        {
+          "node": "Developer",
+          "kind": "comando",
+          "what": "Invokes clj -M:test with optional -d, -n, -r, -v, -i, -e, or -H flags."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal output",
+          "what": "Receives CLI errors/usage help or the test run banner and clojure.test summary."
+        },
+        {
+          "node": "Developer",
+          "what": "Receives process exit code 0 when fail and error counts are both zero, or 1 on CLI parse errors or any test failure/error."
+        }
+      ],
+      "arrows": [
+        {
+          "id": "parse-args",
+          "from": "Developer",
+          "to": "CLI entry point",
+          "data": "Command-line arguments passed to cognitect.test-runner/-main",
+          "kind": "attiva",
+          "cite": "src/cognitect/test_runner.clj:118",
+          "has": "(let [args (cli/parse-opts args cli-options)]",
+          "next": [
+            {
+              "to": "print-errors",
+              "when": "CLI option parsing produces :errors",
+              "cite": "src/cognitect/test_runner.clj:119",
+              "has": "(if (:errors args)"
+            },
+            {
+              "to": "print-help",
+              "when": ":test-help (-H) is set without parse errors",
+              "cite": "src/cognitect/test_runner.clj:124",
+              "has": "(if (-> args :options :test-help)"
+            },
+            {
+              "to": "invoke-engine",
+              "else": true,
+              "cite": "src/cognitect/test_runner.clj:127",
+              "has": "(let [{:keys [fail error]} (test (:options args))]"
+            }
+          ]
+        },
+        {
+          "id": "print-errors",
+          "from": "CLI entry point",
+          "to": "Terminal output",
+          "data": "Parse error lines and usage summary before System/exit 1",
+          "kind": "scrive",
+          "cite": "src/cognitect/test_runner.clj:121",
+          "has": "(println e)",
+          "next": [
+            {
+              "to": "exit-error",
+              "cite": "src/cognitect/test_runner.clj:123",
+              "has": "(System/exit 1)"
+            }
+          ]
+        },
+        {
+          "id": "exit-error",
+          "from": "CLI entry point",
+          "to": "Developer",
+          "data": "Non-zero exit status 1 on invalid CLI arguments",
+          "kind": "trasferisce",
+          "cite": "src/cognitect/test_runner.clj:123",
+          "has": "(System/exit 1)",
+          "next": []
+        },
+        {
+          "id": "print-help",
+          "from": "CLI entry point",
+          "to": "Terminal output",
+          "data": "CLI usage message and option summary",
+          "kind": "scrive",
+          "cite": "src/cognitect/test_runner.clj:125",
+          "has": "(help args)",
+          "next": []
+        },
+        {
+          "id": "invoke-engine",
+          "from": "CLI entry point",
+          "to": "Test discovery and execution engine",
+          "data": "Parsed option map (:dir, :namespace, :namespace-regex, :var, :include, :exclude)",
+          "kind": "chiama",
+          "cite": "src/cognitect/test_runner.clj:127",
+          "has": "(let [{:keys [fail error]} (test (:options args))]",
+          "next": [
+            {
+              "to": "scan-dirs",
+              "cite": "src/cognitect/test_runner.clj:68",
+              "has": "(mapcat find/find-namespaces-in-dir)"
+            }
+          ]
+        },
+        {
+          "id": "scan-dirs",
+          "from": "Test directories",
+          "to": "Test discovery and execution engine",
+          "data": "Clojure namespaces discovered under configured directories (default #{\"test\"})",
+          "kind": "legge",
+          "cite": "src/cognitect/test_runner.clj:68",
+          "has": "(mapcat find/find-namespaces-in-dir)",
+          "next": [
+            {
+              "to": "filter-and-run",
+              "cite": "src/cognitect/test_runner.clj:69",
+              "has": "nses (filter (ns-filter options) nses)"
+            }
+          ]
+        },
+        {
+          "id": "filter-and-run",
+          "from": "Test discovery and execution engine",
+          "to": "Test discovery and execution engine",
+          "data": "Filters namespaces, requires them, stashes non-matching var :test metadata under ::test, executes clojure.test/run-tests on namespaces with active tests, and restores metadata in finally",
+          "kind": "trasforma",
+          "cite": "src/cognitect/test_runner.clj:74",
+          "has": "(apply test/run-tests (filter contains-tests? nses))",
+          "next": [
+            {
+              "to": "print-report",
+              "cite": "src/cognitect/test_runner.clj:70",
+              "has": "(println (format \"\\nRunning tests in %s\" dirs))"
+            },
+            {
+              "to": "return-counts",
+              "cite": "src/cognitect/test_runner.clj:127",
+              "has": "(let [{:keys [fail error]} (test (:options args))]"
+            }
+          ]
+        },
+        {
+          "id": "print-report",
+          "from": "Test discovery and execution engine",
+          "to": "Terminal output",
+          "data": "Directory banner and clojure.test pass/fail/error output",
+          "kind": "scrive",
+          "cite": "src/cognitect/test_runner.clj:70",
+          "has": "(println (format \"\\nRunning tests in %s\" dirs))",
+          "next": []
+        },
+        {
+          "id": "return-counts",
+          "from": "Test discovery and execution engine",
+          "to": "CLI entry point",
+          "data": "clojure.test summary map containing :fail and :error counts",
+          "kind": "trasferisce",
+          "cite": "src/cognitect/test_runner.clj:127",
+          "has": "(let [{:keys [fail error]} (test (:options args))]",
+          "next": [
+            {
+              "to": "exit-status",
+              "cite": "src/cognitect/test_runner.clj:128",
+              "has": "(System/exit (if (zero? (+ fail error)) 0 1))"
+            }
+          ]
+        },
+        {
+          "id": "exit-status",
+          "from": "CLI entry point",
+          "to": "Developer",
+          "data": "Process exit code 0 when (+ fail error) is zero, else 1 (shutdown-agents runs in finally if test throws)",
+          "kind": "trasferisce",
+          "cite": "src/cognitect/test_runner.clj:128",
+          "has": "(System/exit (if (zero? (+ fail error)) 0 1))",
+          "next": []
+        }
+      ]
+    },
+    {
+      "name": "Run tests via exec API (-X:test)",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Developer",
+        "Exec API adapter",
+        "Test discovery and execution engine",
+        "Test directories",
+        "Terminal output"
+      ],
+      "entries": [
+        {
+          "node": "Developer",
+          "kind": "comando",
+          "what": "Invokes clj -X:test (or calls cognitect.test-runner.api/test) with an options map."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal output",
+          "what": "Receives the directory banner and clojure.test summary output."
+        },
+        {
+          "node": "Developer",
+          "what": "Returns nil on success or throws ExceptionInfo \"Test failures or errors occurred.\" so clj -X exits non-zero."
+        }
+      ],
+      "arrows": [
+        {
+          "id": "exec-call",
+          "from": "Developer",
+          "to": "Exec API adapter",
+          "data": "Options map with :dirs, :nses, :patterns, :vars, :includes, and :excludes",
+          "kind": "attiva",
+          "cite": "src/cognitect/test_runner/api.clj:16",
+          "has": "(defn test",
+          "next": [
+            {
+              "to": "adapt-options",
+              "cite": "src/cognitect/test_runner/api.clj:28",
+              "has": "(let [{:keys [fail error]} (do-test opts)]"
+            }
+          ]
+        },
+        {
+          "id": "adapt-options",
+          "from": "Exec API adapter",
+          "to": "Exec API adapter",
+          "data": "Converts plural exec keys into sets and compiled regex patterns (:dir, :namespace, :namespace-regex, :var, :include, :exclude)",
+          "kind": "trasforma",
+          "cite": "src/cognitect/test_runner/api.clj:8",
+          "has": "(let [adapted {:dir (when (seq dirs) (set dirs))",
+          "next": [
+            {
+              "to": "call-runner",
+              "cite": "src/cognitect/test_runner/api.clj:14",
+              "has": "(tr/test adapted)"
+            }
+          ]
+        },
+        {
+          "id": "call-runner",
+          "from": "Exec API adapter",
+          "to": "Test discovery and execution engine",
+          "data": "Adapted option map forwarded to cognitect.test-runner/test",
+          "kind": "chiama",
+          "cite": "src/cognitect/test_runner/api.clj:14",
+          "has": "(tr/test adapted)",
+          "next": [
+            {
+              "to": "scan-dirs-api",
+              "cite": "src/cognitect/test_runner.clj:68",
+              "has": "(mapcat find/find-namespaces-in-dir)"
+            }
+          ]
+        },
+        {
+          "id": "scan-dirs-api",
+          "from": "Test directories",
+          "to": "Test discovery and execution engine",
+          "data": "Clojure namespaces discovered under configured directories (default #{\"test\"})",
+          "kind": "legge",
+          "cite": "src/cognitect/test_runner.clj:68",
+          "has": "(mapcat find/find-namespaces-in-dir)",
+          "next": [
+            {
+              "to": "execute-tests-api",
+              "cite": "src/cognitect/test_runner.clj:74",
+              "has": "(apply test/run-tests (filter contains-tests? nses))"
+            }
+          ]
+        },
+        {
+          "id": "execute-tests-api",
+          "from": "Test discovery and execution engine",
+          "to": "Test discovery and execution engine",
+          "data": "Filters namespaces and var :test metadata, runs active test namespaces via clojure.test/run-tests, and restores var metadata",
+          "kind": "trasforma",
+          "cite": "src/cognitect/test_runner.clj:74",
+          "has": "(apply test/run-tests (filter contains-tests? nses))",
+          "next": [
+            {
+              "to": "print-report-api",
+              "cite": "src/cognitect/test_runner.clj:70",
+              "has": "(println (format \"\\nRunning tests in %s\" dirs))"
+            },
+            {
+              "to": "return-summary-api",
+              "cite": "src/cognitect/test_runner/api.clj:28",
+              "has": "(let [{:keys [fail error]} (do-test opts)]"
+            }
+          ]
+        },
+        {
+          "id": "print-report-api",
+          "from": "Test discovery and execution engine",
+          "to": "Terminal output",
+          "data": "Directory banner and clojure.test output",
+          "kind": "scrive",
+          "cite": "src/cognitect/test_runner.clj:70",
+          "has": "(println (format \"\\nRunning tests in %s\" dirs))",
+          "next": []
+        },
+        {
+          "id": "return-summary-api",
+          "from": "Test discovery and execution engine",
+          "to": "Exec API adapter",
+          "data": "clojure.test summary map containing :fail and :error counts",
+          "kind": "trasferisce",
+          "cite": "src/cognitect/test_runner/api.clj:28",
+          "has": "(let [{:keys [fail error]} (do-test opts)]",
+          "next": [
+            {
+              "to": "throw-on-failure",
+              "when": "(+ fail error) is greater than zero",
+              "cite": "src/cognitect/test_runner/api.clj:29",
+              "has": "(when (> (+ fail error) 0)"
+            }
+          ]
+        },
+        {
+          "id": "throw-on-failure",
+          "from": "Exec API adapter",
+          "to": "Developer",
+          "data": "ExceptionInfo signaling test failures or errors to clj -X",
+          "kind": "trasferisce",
+          "cite": "src/cognitect/test_runner/api.clj:30",
+          "has": "(throw (ex-info \"Test failures or errors occurred.\" {}))",
+          "next": []
+        }
+      ]
+    },
+    {
+      "name": "Run self-tests of test-runner",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Developer",
+        "Maven Central",
+        "CLI entry point",
+        "Test discovery and execution engine",
+        "Self-test suite"
+      ],
+      "entries": [
+        {
+          "node": "Developer",
+          "kind": "comando",
+          "what": "Runs clj -M:test or clj -X:test at the repository root using the :test alias in deps.edn."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Self-test suite",
+          "what": "Executes ns-filters, math-works, test-i, and the 100-trial first-element-is-min-after-sorting property spec."
+        }
+      ],
+      "arrows": [
+        {
+          "id": "resolve-deps",
+          "from": "Developer",
+          "to": "Maven Central",
+          "data": "Clojure CLI downloads Clojure, tools.namespace, tools.cli, and test.check from deps.edn",
+          "kind": "usa",
+          "cite": "deps.edn:6",
+          "has": "org.clojure/test.check {:mvn/version \"1.1.1\"}",
+          "next": [
+            {
+              "to": "start-self-test",
+              "cite": "deps.edn:7",
+              "has": ":main-opts [\"-m\" \"cognitect.test-runner\"]"
+            }
+          ]
+        },
+        {
+          "id": "start-self-test",
+          "from": "Developer",
+          "to": "CLI entry point",
+          "data": "Launches cognitect.test-runner with test/ on the classpath via :test :extra-paths",
+          "kind": "attiva",
+          "cite": "deps.edn:5",
+          "has": ":aliases {:test {:extra-paths [\"test\"]",
+          "next": [
+            {
+              "to": "dispatch-self-test",
+              "cite": "src/cognitect/test_runner.clj:127",
+              "has": "(let [{:keys [fail error]} (test (:options args))]"
+            }
+          ]
+        },
+        {
+          "id": "dispatch-self-test",
+          "from": "CLI entry point",
+          "to": "Test discovery and execution engine",
+          "data": "Default options scanning \"test\" for namespaces ending in -test",
+          "kind": "chiama",
+          "cite": "src/cognitect/test_runner.clj:127",
+          "has": "(let [{:keys [fail error]} (test (:options args))]",
+          "next": [
+            {
+              "to": "run-test-nses",
+              "cite": "src/cognitect/test_runner.clj:74",
+              "has": "(apply test/run-tests (filter contains-tests? nses))"
+            }
+          ]
+        },
+        {
+          "id": "run-test-nses",
+          "from": "Test discovery and execution engine",
+          "to": "Self-test suite",
+          "data": "Requires and executes test_runner_test, samples_test, and sample_property_test",
+          "kind": "chiama",
+          "cite": "src/cognitect/test_runner.clj:74",
+          "has": "(apply test/run-tests (filter contains-tests? nses))",
+          "next": [
+            {
+              "to": "exercise-ns-filter",
+              "cite": "test/cognitect/test_runner_test.clj:8",
+              "has": "(#'tr/ns-filter {:namespace ns-names :namespace-regex ns-regexes})"
+            }
+          ]
+        },
+        {
+          "id": "exercise-ns-filter",
+          "from": "Self-test suite",
+          "to": "Test discovery and execution engine",
+          "data": "Direct var call to private #'cognitect.test-runner/ns-filter with default, explicit, regex, and combined filter inputs",
+          "kind": "chiama",
+          "cite": "test/cognitect/test_runner_test.clj:8",
+          "has": "(#'tr/ns-filter {:namespace ns-names :namespace-regex ns-regexes})",
+          "next": []
+        }
+      ]
+    }
+  ],
+  "areas": [
+    {
+      "name": "accesso e identità",
+      "present": false
+    },
+    {
+      "name": "funzioni principali",
+      "present": true
+    },
+    {
+      "name": "pagamenti e abbonamenti",
+      "present": false
+    },
+    {
+      "name": "dati dell'utente",
+      "present": false
+    },
+    {
+      "name": "integrazioni esterne",
+      "present": false
+    },
+    {
+      "name": "comunicazioni",
+      "present": false
+    },
+    {
+      "name": "amministrazione",
+      "present": false
+    },
+    {
+      "name": "esercizio",
+      "present": true
+    }
+  ],
+  "packages": [
+    {
+      "path": ".",
+      "manifest": "deps.edn",
+      "kind": "clojure-deps"
+    }
+  ],
+  "gaps": [
+    {
+      "what": "readme.md, changes.md, SECURITY.md, LICENSE, and .gitignore have no node of their own.",
+      "why": "Documentation, changelog, security policy, EPL-2.0 license text, and Git ignore rules rather than executable parts of the system."
+    },
+    {
+      "what": "No CI workflow or release automation exists in the repository.",
+      "why": "All 11 tracked files were inspected; there is no .github/ folder, Makefile, build.clj, or publishing script. Consumers fetch tagged commits directly from GitHub via :git/tag and :git/sha as shown in readme.md:34-35."
+    },
+    {
+      "what": "Only private #'cognitect.test-runner/ns-filter is directly unit-tested by test/cognitect/test_runner_test.clj; var-filter, filter-vars!, restore-vars!, contains-tests?, -main, and cognitect.test-runner.api/test have no dedicated assertion tests.",
+      "why": "samples_test.clj and sample_property_test.clj are fixture/sample tests executed when the runner runs against test/, leaving CLI argument parsing, var filtering, and API exception throwing uncovered by direct unit assertions."
+    },
+    {
+      "what": "User-supplied test namespaces loaded dynamically at runtime via require (src/cognitect/test_runner.clj:71) are not nodes of the static map.",
+      "why": "When used as a library/CLI in another project, the target test namespaces live in the consumer repository and are discovered from the filesystem at runtime."
+    }
+  ]
+}

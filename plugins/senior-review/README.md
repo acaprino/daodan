@@ -229,13 +229,13 @@ the next.
 **Mechanical blocks.** [hooks/hooks.json](hooks/hooks.json) registers one `PreToolUse` hook on
 `Read|Write|Edit|Glob|Grep|NotebookEdit` that runs `daodan review_guard --hook`. At the start of a review,
 `daodan review_guard write` walks the project and scans its text files with Secretlint: the files where it finds a
-secret, and the paths given with `--forbid`, are forbidden. No file is forbidden for its name
+secret and the paths given with `--forbid` are forbidden. No file is forbidden for its name
 ([ADR](../../docs/adr/2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-and-environment-values.md)). While
 the guard is active, and for every such call of either worker, the hook blocks before the tool opens the file:
 
 - `Read`, `Write`, `Edit` and `NotebookEdit` on a forbidden file, and `Grep` and `Glob` whose search path is one;
 - `Read` of a file that was not scanned at the start or changed since, when Secretlint finds a secret in it, does not
-  answer, or the file exceeds the scan limit;
+  answer, or the file is a PKCS#12 key store or exceeds the scan limit;
 - `Grep` outside the reviewed project and the output folders, `Grep` when the scan at the start did not complete, and
   `Grep` on a folder that holds forbidden files without a `glob` or `type` that excludes them (such as
   `!**/jwt-secret.yaml`);
@@ -251,7 +251,7 @@ Outside a review the hook allows everything; `daodan review_guard close` deactiv
   runs in Daodan's container.
 - Reviewers do not run the tests: `testing-auditor` reads tests, fixtures and recorded results. In the light review
   the coordinator runs the project's tests and linters only in Daodan's container; without a container each is a gap.
-- Stack reviewers exist for TypeScript, React, Python, Tauri and Stripe. A browser, PWA or mobile platform has no
+- Stack reviewers exist for TypeScript, React, Python, Rust, Tauri and Stripe. A browser, PWA or mobile platform has no
   specialist: the review declares the gap.
 - A `covered` cell means the check concluded, not that the file is free of defects.
 - Findings left out by the rigor or the budget are reported as unverified, never dropped.

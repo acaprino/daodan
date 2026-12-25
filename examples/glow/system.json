@@ -3,12 +3,12 @@
   "root": "glow",
   "scope": "sistema",
   "commit": "6ede681f674bf55802295860dd53cd43cdbfb50e",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "nodes": [
     {
       "name": "Glow",
       "type": "applicazione",
-      "what": "Command-line and interactive terminal application.",
+      "what": "Command-line program and interactive terminal application that renders Markdown.",
       "proof": [
         {
           "at": "main.go:448",
@@ -24,7 +24,7 @@
     {
       "name": "Source selection",
       "type": "funzionalità",
-      "what": "Resolves stdin, files, directories, repository READMEs and HTTP(S) sources.",
+      "what": "Resolves the argument: standard input, a GitHub or GitLab repository, an HTTP(S) URL or a local file.",
       "proof": [
         {
           "at": "main.go:84",
@@ -33,7 +33,7 @@
       ],
       "inside": "Glow",
       "members": [
-        "main.go",
+        "main.go::sourceFromArg",
         "url.go",
         "github.go",
         "gitlab.go"
@@ -42,7 +42,7 @@
     {
       "name": "Markdown rendering",
       "type": "funzionalità",
-      "what": "Renders Markdown with Glamour, width and style settings, and terminal image support.",
+      "what": "Removes the front matter, renders Markdown with Glamour in the chosen style and width, wraps other files as code, and adds images, links and enlarged headings where the terminal shows them.",
       "proof": [
         {
           "at": "main.go:342",
@@ -51,14 +51,15 @@
       ],
       "inside": "Glow",
       "members": [
-        "style.go",
-        "utils"
+        "main.go::executeCLI",
+        "utils/utils.go",
+        "ui/pager.go::glamourRender"
       ]
     },
     {
       "name": "Terminal browser and pager",
       "type": "schermata",
-      "what": "Bubble Tea model for finding, filtering and reading Markdown documents.",
+      "what": "Bubble Tea program: starts the file search, keeps the current screen and routes keys and messages to the list or the pager.",
       "proof": [
         {
           "at": "ui/ui.go:30",
@@ -67,13 +68,18 @@
       ],
       "inside": "Glow",
       "members": [
-        "ui"
+        "ui/ui.go",
+        "ui/config.go",
+        "ui/keys.go",
+        "ui/styles.go",
+        "ui/ignore_general.go",
+        "ui/ignore_darwin.go"
       ]
     },
     {
       "name": "Configuration",
       "type": "funzionalità",
-      "what": "Loads Viper configuration and opens or creates a user YAML file.",
+      "what": "Looks for glow.yml in the configuration folders, writes the default one when none is found, and opens it in the editor with glow config.",
       "proof": [
         {
           "at": "main.go:529",
@@ -82,13 +88,14 @@
       ],
       "inside": "Glow",
       "members": [
-        "config_cmd.go"
+        "config_cmd.go",
+        "main.go::tryLoadConfigFromDefaultPlaces"
       ]
     },
     {
       "name": "Build and test automation",
       "type": "altro",
-      "what": "Go tests and coverage from the local Taskfile and GitHub workflow.",
+      "what": "Taskfile tasks and the workflows that test, measure coverage, build, lint and scan each push.",
       "proof": [
         {
           "at": "Taskfile.yaml:14",
@@ -98,7 +105,10 @@
       "inside": "Glow",
       "members": [
         "Taskfile.yaml",
-        ".github/workflows"
+        ".golangci.yml",
+        ".github/workflows/build.yml",
+        ".github/workflows/coverage.yml",
+        ".github/workflows/lint.yml"
       ]
     },
     {
@@ -116,7 +126,7 @@
     {
       "name": "Terminal",
       "type": "dispositivo",
-      "what": "Consumes text or interactive TUI output.",
+      "what": "Shows the rendered text or the interactive screens, and answers the queries about graphics and text size.",
       "proof": [
         {
           "at": "main.go:422",
@@ -128,7 +138,7 @@
     {
       "name": "Local Markdown files",
       "type": "filesystem",
-      "what": "Markdown files discovered in local paths.",
+      "what": "Documents of the person, given as an argument or found under a folder. Glow only reads them; the editor changes them.",
       "proof": [
         {
           "at": "ui/stash.go:847",
@@ -140,11 +150,15 @@
     {
       "name": "YAML configuration",
       "type": "filesystem",
-      "what": "User-supplied configuration file.",
+      "what": "glow.yml in the user's configuration folder, created with the defaults at the first run.",
       "proof": [
         {
           "at": "main.go:541",
           "has": "\"glow.yml\""
+        },
+        {
+          "at": "config_cmd.go:85",
+          "has": "f.WriteString(defaultConfig)"
         }
       ],
       "position": "external"
@@ -162,7 +176,7 @@
       "position": "external",
       "family": "provider",
       "role": "Resolves and serves a requested GitHub repository README.",
-      "mode": "API or CI",
+      "mode": "HTTPS GET without credentials",
       "registry": "github"
     },
     {
@@ -178,7 +192,7 @@
       "position": "external",
       "family": "provider",
       "role": "Resolves and serves a requested GitLab project README.",
-      "mode": "API or CI",
+      "mode": "HTTPS GET without credentials",
       "registry": "gitlab"
     },
     {
@@ -194,12 +208,12 @@
       "position": "external",
       "family": "provider",
       "role": "Serves the document at an explicitly supplied HTTP(S) URL.",
-      "mode": "API or CI"
+      "mode": "HTTP or HTTPS GET"
     },
     {
       "name": "Github Actions",
       "type": "servizio o API",
-      "what": "Runs submitted build and coverage workflows.",
+      "what": "Runs the coverage, build, lint, release and weekly synchronization workflows.",
       "proof": [
         {
           "at": ".github/workflows/coverage.yml:1",
@@ -208,9 +222,404 @@
       ],
       "position": "external",
       "family": "provider",
-      "role": "Runs submitted build and coverage workflows.",
-      "mode": "API or CI",
+      "role": "continuous integration and release",
+      "mode": "workflows of .github/workflows",
       "registry": "github.actions"
+    },
+    {
+      "name": "Command line",
+      "type": "funzionalità",
+      "what": "Cobra command glow: reads flags and settings, tells a pipe, a folder and a document apart, and starts direct output, the external pager or the interactive interface.",
+      "proof": [
+        {
+          "at": "main.go:58",
+          "has": "glow [SOURCE|DIR]"
+        }
+      ],
+      "inside": "Glow",
+      "members": [
+        "main.go::execute",
+        "main.go::validateOptions",
+        "main.go::runTUI",
+        "style.go",
+        "console_windows.go"
+      ]
+    },
+    {
+      "name": "File listing",
+      "type": "schermata",
+      "what": "List of the Markdown files found, with pages, fuzzy filter and the keys to open or edit one.",
+      "proof": [
+        {
+          "at": "ui/stash.go:364",
+          "has": "func newStashModel"
+        }
+      ],
+      "inside": "Terminal browser and pager",
+      "members": [
+        "ui/stash.go",
+        "ui/stashhelp.go",
+        "ui/stashitem.go",
+        "ui/sort.go",
+        "ui/markdown.go"
+      ]
+    },
+    {
+      "name": "Document pager",
+      "type": "schermata",
+      "what": "Scrollable view of one rendered document, with status bar, reload, edit and copy.",
+      "proof": [
+        {
+          "at": "ui/pager.go:164",
+          "has": "func newPagerModel"
+        }
+      ],
+      "inside": "Terminal browser and pager",
+      "members": [
+        "ui/pager.go",
+        "ui/editor.go"
+      ]
+    },
+    {
+      "name": "Raw frame painter",
+      "type": "funzionalità",
+      "what": "Writes whole frames to the terminal in place of the Bubble Tea renderer, which would drop the text sizing sequences.",
+      "proof": [
+        {
+          "at": "ui/rawpaint.go:18",
+          "has": "type rawPainter struct"
+        }
+      ],
+      "inside": "Terminal browser and pager",
+      "members": [
+        "ui/rawpaint.go",
+        "ui/rawpaint_unix.go",
+        "ui/rawpaint_windows.go"
+      ]
+    },
+    {
+      "name": "Terminal capability detection",
+      "type": "funzionalità",
+      "what": "Finds from the environment or by asking the terminal whether it shows images (kitty or sixel) and enlarged text (OSC 66).",
+      "proof": [
+        {
+          "at": "utils/graphics.go:51",
+          "has": "func DetectImageProtocol"
+        }
+      ],
+      "inside": "Glow",
+      "members": [
+        "utils/graphics.go",
+        "utils/textsize.go"
+      ]
+    },
+    {
+      "name": "Logger",
+      "type": "funzionalità",
+      "what": "Opens the log file of the user's cache folder at each run and sends every message there at debug level.",
+      "proof": [
+        {
+          "at": "log.go:21",
+          "has": "func setupLog"
+        }
+      ],
+      "inside": "Glow",
+      "members": [
+        "log.go"
+      ]
+    },
+    {
+      "name": "Manual page generator",
+      "type": "funzionalità",
+      "what": "Hidden man command that prints the manual page built from the command definitions.",
+      "proof": [
+        {
+          "at": "man_cmd.go:20",
+          "has": "mcobra.NewManPage(1, rootCmd)"
+        }
+      ],
+      "inside": "Glow",
+      "members": [
+        "man_cmd.go"
+      ]
+    },
+    {
+      "name": "Container image",
+      "type": "altro",
+      "what": "Distroless image that holds only a glow binary built beforehand.",
+      "proof": [
+        {
+          "at": "Dockerfile:3",
+          "has": "ENTRYPOINT"
+        }
+      ],
+      "inside": "Glow",
+      "members": [
+        "Dockerfile"
+      ]
+    },
+    {
+      "name": "Release automation",
+      "type": "altro",
+      "what": "Tag workflow and GoReleaser settings, both completed by files of charmbracelet/meta.",
+      "proof": [
+        {
+          "at": ".github/workflows/goreleaser.yml:16",
+          "has": "charmbracelet/meta/.github/workflows/goreleaser.yml@main"
+        }
+      ],
+      "inside": "Glow",
+      "members": [
+        ".goreleaser.yml",
+        ".github/workflows/goreleaser.yml"
+      ]
+    },
+    {
+      "name": "Repository upkeep",
+      "type": "altro",
+      "what": "Dependabot rules and the two weekly jobs that synchronize shared settings.",
+      "proof": [
+        {
+          "at": ".github/dependabot.yml:4",
+          "has": "package-ecosystem"
+        }
+      ],
+      "inside": "Glow",
+      "members": [
+        ".github/dependabot.yml",
+        ".github/workflows/dependabot-sync.yml",
+        ".github/workflows/lint-sync.yml"
+      ]
+    },
+    {
+      "name": "Maintainer",
+      "type": "attore",
+      "what": "Pushes the version tags and reviews the proposed updates.",
+      "proof": [
+        {
+          "at": ".github/workflows/goreleaser.yml:8",
+          "has": "v*.*.*"
+        }
+      ],
+      "position": "external"
+    },
+    {
+      "name": "Local image files",
+      "type": "filesystem",
+      "what": "Images a document names with a relative path, resolved from the folder of the document.",
+      "proof": [
+        {
+          "at": "main.go:307",
+          "has": "utils.FileBaseURL(src.URL)"
+        }
+      ],
+      "position": "external"
+    },
+    {
+      "name": "Style file",
+      "type": "filesystem",
+      "what": "JSON stylesheet of the person, used instead of a built-in style.",
+      "proof": [
+        {
+          "at": "utils/utils.go:128",
+          "has": "os.ReadFile(path)"
+        }
+      ],
+      "position": "external"
+    },
+    {
+      "name": "Log file",
+      "type": "filesystem",
+      "what": "glow.log in the user's cache folder, appended at every run.",
+      "proof": [
+        {
+          "at": "log.go:32",
+          "has": "os.OpenFile(logFile"
+        }
+      ],
+      "position": "external"
+    },
+    {
+      "name": "System clipboard",
+      "type": "dispositivo",
+      "what": "Clipboard of the operating system, which receives the copied document.",
+      "proof": [
+        {
+          "at": "ui/pager.go:318",
+          "has": "clipboard.WriteAll"
+        }
+      ],
+      "position": "external"
+    },
+    {
+      "name": "External pager",
+      "type": "altro",
+      "what": "Program of PAGER, or less -r, that shows the rendered text.",
+      "proof": [
+        {
+          "at": "main.go:372",
+          "has": "exec.Command(fields[0]"
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "scrolls the rendered text",
+      "mode": "child process with the text on standard input"
+    },
+    {
+      "name": "Text editor",
+      "type": "altro",
+      "what": "Editor of the person that changes a document or the configuration file.",
+      "proof": [
+        {
+          "at": "ui/editor.go:14",
+          "has": "editor.Cmd(\"Glow\", path"
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "edits a document or the configuration",
+      "mode": "child process that takes the terminal"
+    },
+    {
+      "name": "Image host",
+      "type": "servizio o API",
+      "what": "Any HTTP(S) host that a document names as the source of an image. It is asked only when loadRemoteImages is on.",
+      "proof": [
+        {
+          "at": "ui/pager.go:676",
+          "has": "glamour.WithRemoteImages()"
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "serves the images of a document",
+      "mode": "HTTP or HTTPS GET made by Glamour"
+    },
+    {
+      "name": "Coveralls",
+      "type": "servizio o API",
+      "what": "Receives the coverage profile of each push and pull request.",
+      "proof": [
+        {
+          "at": ".github/workflows/coverage.yml:24",
+          "has": "goveralls -coverprofile=profile.cov"
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "coverage reports",
+      "mode": "upload by the goveralls command",
+      "registry": "coveralls"
+    },
+    {
+      "name": "Charm shared workflows",
+      "type": "servizio o API",
+      "what": "Repository charmbracelet/meta, which holds the reusable workflows and the GoReleaser configuration that this project calls.",
+      "proof": [
+        {
+          "at": ".goreleaser.yml:7",
+          "has": "charmbracelet/meta/main/goreleaser-glow.yaml"
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "steps of build, scan, release and synchronization",
+      "mode": "reusable workflows and an included configuration, both taken from the branch main"
+    },
+    {
+      "name": "GitHub releases",
+      "type": "servizio o API",
+      "what": "Page of the published binaries and packages.",
+      "proof": [
+        {
+          "at": "README.md:101",
+          "has": "releases"
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "distributes the binaries",
+      "mode": "release made by the shared workflow",
+      "registry": "github"
+    },
+    {
+      "name": "Docker Hub",
+      "type": "servizio o API",
+      "what": "Image registry whose credentials the release passes to the shared workflow.",
+      "proof": [
+        {
+          "at": ".github/workflows/goreleaser.yml:19",
+          "has": "docker_token"
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "distributes the container image",
+      "mode": "login with user name and token",
+      "registry": "docker-hub"
+    },
+    {
+      "name": "Gemfury",
+      "type": "servizio o API",
+      "what": "Linux package repository whose token the release passes to the shared workflow.",
+      "proof": [
+        {
+          "at": ".github/workflows/goreleaser.yml:22",
+          "has": "fury_token"
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "distributes the Linux packages",
+      "mode": "upload with a token"
+    },
+    {
+      "name": "Snapcraft",
+      "type": "servizio o API",
+      "what": "Snap store whose token the release passes to the shared workflow.",
+      "proof": [
+        {
+          "at": ".github/workflows/goreleaser.yml:25",
+          "has": "snapcraft_token"
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "distributes the snap package",
+      "mode": "upload with a token"
+    },
+    {
+      "name": "Google Container Registry",
+      "type": "servizio o API",
+      "what": "Serves the distroless base image.",
+      "proof": [
+        {
+          "at": "Dockerfile:1",
+          "has": "gcr.io/distroless/static"
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "base image",
+      "mode": "image pull",
+      "registry": "google-container-registry"
+    },
+    {
+      "name": "Dependabot",
+      "type": "servizio o API",
+      "what": "Opens the monthly pull requests for Go modules, workflow actions and the base image.",
+      "proof": [
+        {
+          "at": ".github/dependabot.yml:7",
+          "has": "monthly"
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "dependency updates",
+      "mode": "rules of .github/dependabot.yml",
+      "registry": "dependabot"
     }
   ],
   "flows": [
@@ -222,6 +631,7 @@
       ],
       "nodes": [
         "Terminal user",
+        "Command line",
         "Source selection",
         "Local Markdown files",
         "Markdown rendering",
@@ -231,17 +641,25 @@
         {
           "node": "Terminal user",
           "kind": "comando",
-          "what": "Passes a file or stdin to Glow."
+          "what": "Passes the path of a file to Glow."
         }
       ],
       "arrows": [
         {
           "from": "Terminal user",
-          "to": "Source selection",
+          "to": "Command line",
           "kind": "attiva",
-          "data": "Input argument",
-          "cite": "main.go:84",
-          "has": "func sourceFromArg"
+          "data": "Path of the document",
+          "cite": "main.go:448",
+          "has": "rootCmd.Execute()"
+        },
+        {
+          "from": "Command line",
+          "to": "Source selection",
+          "kind": "chiama",
+          "data": "Argument to resolve",
+          "cite": "main.go:279",
+          "has": "sourceFromArg(arg)"
         },
         {
           "from": "Local Markdown files",
@@ -252,19 +670,43 @@
           "has": "os.Open(arg)"
         },
         {
-          "from": "Source selection",
+          "from": "Command line",
           "to": "Markdown rendering",
           "kind": "chiama",
-          "data": "Requested document consumed by renderer",
-          "cite": "main.go:353",
-          "has": "r.Render(content)"
+          "data": "Source to render",
+          "cite": "main.go:284",
+          "has": "executeCLI(cmd, src, w)"
+        },
+        {
+          "from": "Source selection",
+          "to": "Markdown rendering",
+          "kind": "trasferisce",
+          "data": "Bytes of the document",
+          "cite": "main.go:288",
+          "has": "io.ReadAll(src.reader)"
+        },
+        {
+          "from": "Markdown rendering",
+          "to": "Markdown rendering",
+          "kind": "trasforma",
+          "data": "A file whose extension is not Markdown becomes one code block",
+          "cite": "main.go:350",
+          "has": "utils.WrapCodeBlock"
+        },
+        {
+          "from": "Markdown rendering",
+          "to": "Markdown rendering",
+          "kind": "trasforma",
+          "data": "Headings enlarged when the terminal supports text sizing",
+          "cite": "main.go:358",
+          "has": "utils.ApplyTextSizing(out)"
         },
         {
           "from": "Markdown rendering",
           "to": "Terminal",
           "kind": "scrive",
           "data": "Formatted output",
-          "cite": "main.go:385",
+          "cite": "main.go:386",
           "has": "fmt.Fprint(w, out)"
         }
       ],
@@ -276,6 +718,66 @@
       ]
     },
     {
+      "name": "Render Markdown from standard input",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Terminal user",
+        "Command line",
+        "Markdown rendering",
+        "Terminal"
+      ],
+      "entries": [
+        {
+          "node": "Terminal user",
+          "kind": "comando",
+          "what": "Pipes text into Glow, with or without the argument -."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Terminal user",
+          "to": "Command line",
+          "kind": "trasferisce",
+          "data": "Markdown on standard input",
+          "cite": "main.go:239",
+          "has": "stdinIsPipe()"
+        },
+        {
+          "from": "Command line",
+          "to": "Markdown rendering",
+          "kind": "chiama",
+          "data": "Standard input as the source; an argument is not read",
+          "cite": "main.go:244",
+          "has": "executeCLI(cmd, src, os.Stdout)"
+        },
+        {
+          "from": "Markdown rendering",
+          "to": "Markdown rendering",
+          "kind": "trasforma",
+          "data": "Front matter removed",
+          "cite": "main.go:293",
+          "has": "utils.RemoveFrontmatter(b)"
+        },
+        {
+          "from": "Markdown rendering",
+          "to": "Terminal",
+          "kind": "scrive",
+          "data": "Formatted output",
+          "cite": "main.go:386",
+          "has": "fmt.Fprint(w, out)"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal",
+          "what": "Receives the text rendered from the pipe."
+        }
+      ]
+    },
+    {
       "name": "Browse Markdown files in the terminal",
       "area": "funzioni principali",
       "types": [
@@ -283,20 +785,30 @@
       ],
       "nodes": [
         "Terminal user",
+        "Command line",
         "Terminal browser and pager",
         "Local Markdown files",
+        "File listing",
         "Terminal"
       ],
       "entries": [
         {
           "node": "Terminal user",
           "kind": "comando",
-          "what": "Starts Glow without a document argument."
+          "what": "Starts Glow without a document argument, or with a folder."
         }
       ],
       "arrows": [
         {
           "from": "Terminal user",
+          "to": "Command line",
+          "kind": "attiva",
+          "data": "No argument, or a folder",
+          "cite": "main.go:448",
+          "has": "rootCmd.Execute()"
+        },
+        {
+          "from": "Command line",
           "to": "Terminal browser and pager",
           "kind": "attiva",
           "data": "Launches TUI",
@@ -307,37 +819,324 @@
           "from": "Local Markdown files",
           "to": "Terminal browser and pager",
           "kind": "legge",
-          "data": "Selected local Markdown bytes",
-          "cite": "ui/stash.go:847",
-          "has": "os.ReadFile(md.localPath)"
+          "data": "Paths under the folder, without the ignored ones unless all is set",
+          "cite": "ui/ui.go:429",
+          "has": "gitcha.FindFilesExcept"
         },
         {
           "from": "Terminal browser and pager",
+          "to": "File listing",
+          "kind": "trasferisce",
+          "data": "One found document at a time",
+          "cite": "ui/ui.go:329",
+          "has": "m.stash.addMarkdowns(newMd)"
+        },
+        {
+          "from": "File listing",
+          "to": "File listing",
+          "kind": "trasforma",
+          "data": "Sorted by path",
+          "cite": "ui/stash.go:290",
+          "has": "sortMarkdowns(m.markdowns)"
+        },
+        {
+          "from": "File listing",
           "to": "Terminal",
           "kind": "scrive",
-          "data": "Terminal application view",
-          "cite": "main.go:422",
-          "has": "prog.Run()"
+          "data": "Page of the list with name and age of each file",
+          "cite": "ui/ui.go:370",
+          "has": "m.stash.view()"
         }
       ],
       "effects": [
         {
-          "node": "Terminal browser and pager",
-          "what": "Shows the file browser and the interactive pager."
+          "node": "Terminal",
+          "what": "Shows the list, which grows while the search goes on."
         }
       ]
     },
     {
-      "name": "Read a remote repository README",
-      "area": "integrazioni esterne",
+      "name": "Open a document from the list",
+      "area": "funzioni principali",
       "types": [
         "funzionale"
       ],
       "nodes": [
         "Terminal user",
+        "File listing",
+        "Local Markdown files",
+        "Document pager",
+        "Markdown rendering",
+        "Terminal"
+      ],
+      "entries": [
+        {
+          "node": "Terminal user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Presses Enter on a row."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Terminal user",
+          "to": "File listing",
+          "kind": "attiva",
+          "data": "Selected row",
+          "cite": "ui/stash.go:529",
+          "has": "m.openMarkdown(md)"
+        },
+        {
+          "from": "Local Markdown files",
+          "to": "File listing",
+          "kind": "legge",
+          "data": "Selected local Markdown bytes",
+          "cite": "ui/stash.go:847",
+          "has": "os.ReadFile(md.localPath)"
+        },
+        {
+          "from": "File listing",
+          "to": "Document pager",
+          "kind": "trasferisce",
+          "data": "Loaded document",
+          "cite": "ui/ui.go:299",
+          "has": "m.pager.setDocument(*msg)"
+        },
+        {
+          "from": "Document pager",
+          "to": "Markdown rendering",
+          "kind": "chiama",
+          "data": "Document rendered for the current width",
+          "cite": "ui/pager.go:587",
+          "has": "glamourRender(m, md, remote)"
+        },
+        {
+          "from": "Markdown rendering",
+          "to": "Document pager",
+          "kind": "trasferisce",
+          "data": "Rendered text and image sequences",
+          "cite": "ui/pager.go:592",
+          "has": "contentRenderedMsg{"
+        },
+        {
+          "from": "Document pager",
+          "to": "Terminal",
+          "kind": "scrive",
+          "data": "Visible part of the document and status bar",
+          "cite": "ui/ui.go:368",
+          "has": "m.pager.View()"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Document pager",
+          "what": "Shows the rendered document. Esc goes back to the list."
+        }
+      ]
+    },
+    {
+      "name": "Filter the file list",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "ui_ux"
+      ],
+      "nodes": [
+        "Terminal user",
+        "File listing",
+        "Terminal"
+      ],
+      "entries": [
+        {
+          "node": "Terminal user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Presses / and types."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Terminal user",
+          "to": "File listing",
+          "kind": "attiva",
+          "data": "Filter mode",
+          "cite": "ui/stash.go:544",
+          "has": "m.filterState = filtering"
+        },
+        {
+          "from": "File listing",
+          "to": "File listing",
+          "kind": "trasforma",
+          "data": "File names without diacritics",
+          "cite": "ui/markdown.go:33",
+          "has": "normalize(m.Note)"
+        },
+        {
+          "from": "File listing",
+          "to": "File listing",
+          "kind": "trasforma",
+          "data": "Fuzzy ranking of the names against the typed text",
+          "cite": "ui/stash.go:870",
+          "has": "fuzzy.Find"
+        },
+        {
+          "from": "File listing",
+          "to": "Terminal",
+          "kind": "scrive",
+          "data": "Filter field and matching rows",
+          "cite": "ui/stash.go:681",
+          "has": "m.filterInput.View()"
+        }
+      ],
+      "effects": [
+        {
+          "node": "File listing",
+          "what": "Keeps only the matching documents. With one match left, Enter opens it."
+        }
+      ]
+    },
+    {
+      "name": "Search the files of the list again",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Terminal user",
+        "Terminal browser and pager",
+        "Local Markdown files",
+        "File listing",
+        "Terminal"
+      ],
+      "entries": [
+        {
+          "node": "Terminal user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Presses r in the list. F searches too, without emptying the list first."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Terminal user",
+          "to": "Terminal browser and pager",
+          "kind": "attiva",
+          "data": "Key r outside the filter field",
+          "cite": "ui/ui.go:254",
+          "has": "m.Init()"
+        },
+        {
+          "from": "Terminal browser and pager",
+          "to": "File listing",
+          "kind": "trasferisce",
+          "data": "Empty list",
+          "cite": "ui/ui.go:253",
+          "has": "m.stash.markdowns = nil"
+        },
+        {
+          "from": "Local Markdown files",
+          "to": "Terminal browser and pager",
+          "kind": "legge",
+          "data": "Paths under the folder, without the ignored ones unless all is set",
+          "cite": "ui/ui.go:429",
+          "has": "gitcha.FindFilesExcept"
+        },
+        {
+          "from": "Terminal browser and pager",
+          "to": "File listing",
+          "kind": "trasferisce",
+          "data": "One found document at a time",
+          "cite": "ui/ui.go:329",
+          "has": "m.stash.addMarkdowns(newMd)"
+        },
+        {
+          "from": "File listing",
+          "to": "Terminal",
+          "kind": "scrive",
+          "data": "Page of the list with name and age of each file",
+          "cite": "ui/ui.go:370",
+          "has": "m.stash.view()"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal",
+          "what": "Shows the list filled again from the disk."
+        }
+      ]
+    },
+    {
+      "name": "Show the last error of the file list",
+      "area": "funzioni principali",
+      "types": [
+        "tecnico",
+        "ui_ux"
+      ],
+      "nodes": [
+        "Local Markdown files",
+        "Terminal browser and pager",
+        "Terminal user",
+        "File listing",
+        "Terminal"
+      ],
+      "entries": [
+        {
+          "node": "Terminal user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Presses ! in the list after a search or a read failed."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Local Markdown files",
+          "to": "Terminal browser and pager",
+          "kind": "legge",
+          "data": "Folder that cannot be searched",
+          "cite": "ui/ui.go:434",
+          "has": "errMsg{err}"
+        },
+        {
+          "from": "Terminal browser and pager",
+          "to": "File listing",
+          "kind": "trasferisce",
+          "data": "Error kept by the list",
+          "cite": "ui/stash.go:406",
+          "has": "m.err = msg"
+        },
+        {
+          "from": "Terminal user",
+          "to": "File listing",
+          "kind": "attiva",
+          "data": "Error screen, only when an error is kept",
+          "cite": "ui/stash.go:557",
+          "has": "m.viewState = stashStateShowingError"
+        },
+        {
+          "from": "File listing",
+          "to": "Terminal",
+          "kind": "scrive",
+          "data": "Error and how to leave it",
+          "cite": "ui/stash.go:663",
+          "has": "errorView(m.common.styles, m.err, false)"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal",
+          "what": "Shows the error. Any key that does not quit goes back to the list."
+        }
+      ]
+    },
+    {
+      "name": "Read one document in the interactive pager",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Terminal user",
+        "Command line",
         "Source selection",
-        "GitHub README API",
-        "Gitlab README API",
+        "Local Markdown files",
+        "Terminal browser and pager",
+        "Document pager",
         "Markdown rendering",
         "Terminal"
       ],
@@ -345,17 +1144,541 @@
         {
           "node": "Terminal user",
           "kind": "comando",
-          "what": "Provides a GitHub or GitLab repository URL."
+          "what": "Runs glow with a file and the flag -t."
         }
       ],
       "arrows": [
         {
           "from": "Terminal user",
+          "to": "Command line",
+          "kind": "attiva",
+          "data": "Path and flag --tui",
+          "cite": "main.go:448",
+          "has": "rootCmd.Execute()"
+        },
+        {
+          "from": "Command line",
           "to": "Source selection",
+          "kind": "chiama",
+          "data": "Argument to resolve",
+          "cite": "main.go:279",
+          "has": "sourceFromArg(arg)"
+        },
+        {
+          "from": "Local Markdown files",
+          "to": "Source selection",
+          "kind": "legge",
+          "data": "Local file reader",
+          "cite": "main.go:151",
+          "has": "os.Open(arg)"
+        },
+        {
+          "from": "Command line",
+          "to": "Markdown rendering",
+          "kind": "chiama",
+          "data": "Source to read",
+          "cite": "main.go:284",
+          "has": "executeCLI(cmd, src, w)"
+        },
+        {
+          "from": "Source selection",
+          "to": "Markdown rendering",
+          "kind": "trasferisce",
+          "data": "Bytes of the document",
+          "cite": "main.go:288",
+          "has": "io.ReadAll(src.reader)"
+        },
+        {
+          "from": "Markdown rendering",
+          "to": "Command line",
+          "kind": "chiama",
+          "data": "Path and content without front matter; the text rendered for direct output is not used",
+          "cite": "main.go:384",
+          "has": "runTUI(path, content)"
+        },
+        {
+          "from": "Command line",
+          "to": "Terminal browser and pager",
+          "kind": "attiva",
+          "data": "Interface opened on the document",
+          "cite": "main.go:420",
+          "has": "ui.NewProgram(cfg, content)"
+        },
+        {
+          "from": "Terminal browser and pager",
+          "to": "Document pager",
+          "kind": "trasferisce",
+          "data": "Document without front matter",
+          "cite": "ui/ui.go:194",
+          "has": "m.pager.currentDocument = markdown{"
+        },
+        {
+          "from": "Document pager",
+          "to": "Markdown rendering",
+          "kind": "chiama",
+          "data": "Document rendered for the current width",
+          "cite": "ui/pager.go:587",
+          "has": "glamourRender(m, md, remote)"
+        },
+        {
+          "from": "Markdown rendering",
+          "to": "Document pager",
+          "kind": "trasferisce",
+          "data": "Rendered text and image sequences",
+          "cite": "ui/pager.go:592",
+          "has": "contentRenderedMsg{"
+        },
+        {
+          "from": "Document pager",
+          "to": "Terminal",
+          "kind": "scrive",
+          "data": "Visible part of the document and status bar",
+          "cite": "ui/ui.go:368",
+          "has": "m.pager.View()"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal",
+          "what": "Shows the document in the scrollable pager."
+        }
+      ]
+    },
+    {
+      "name": "Reload the open document when its file changes",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "tecnico"
+      ],
+      "nodes": [
+        "Document pager",
+        "Local Markdown files",
+        "Markdown rendering",
+        "Terminal"
+      ],
+      "entries": [
+        {
+          "node": "Local Markdown files",
+          "kind": "cambio di un dato",
+          "what": "Another program writes or creates the open file."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Document pager",
+          "to": "Local Markdown files",
+          "kind": "ascolta",
+          "data": "Folder of the open document",
+          "cite": "ui/pager.go:750",
+          "has": "m.watcher.Add(dir)"
+        },
+        {
+          "from": "Local Markdown files",
+          "to": "Document pager",
+          "kind": "invia",
+          "data": "Write or create event of the file",
+          "cite": "ui/pager.go:759",
+          "has": "m.watcher.Events"
+        },
+        {
+          "from": "Local Markdown files",
+          "to": "Document pager",
+          "kind": "legge",
+          "data": "New content of the file",
+          "cite": "ui/pager.go:395",
+          "has": "loadLocalMarkdown(&m.currentDocument)"
+        },
+        {
+          "from": "Document pager",
+          "to": "Markdown rendering",
+          "kind": "chiama",
+          "data": "Document rendered for the current width",
+          "cite": "ui/pager.go:587",
+          "has": "glamourRender(m, md, remote)"
+        },
+        {
+          "from": "Markdown rendering",
+          "to": "Document pager",
+          "kind": "trasferisce",
+          "data": "Rendered text and image sequences",
+          "cite": "ui/pager.go:592",
+          "has": "contentRenderedMsg{"
+        },
+        {
+          "from": "Document pager",
+          "to": "Terminal",
+          "kind": "scrive",
+          "data": "Visible part of the document and status bar",
+          "cite": "ui/ui.go:368",
+          "has": "m.pager.View()"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Document pager",
+          "what": "Shows the new content without a key press."
+        }
+      ]
+    },
+    {
+      "name": "Render the document again after a resize",
+      "area": "funzioni principali",
+      "types": [
+        "tecnico",
+        "ui_ux"
+      ],
+      "nodes": [
+        "Terminal",
+        "Terminal browser and pager",
+        "Document pager",
+        "Markdown rendering"
+      ],
+      "entries": [
+        {
+          "node": "Terminal",
+          "kind": "evento del sistema operativo",
+          "what": "The window of the terminal changes size while a document is open."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Terminal",
+          "to": "Terminal browser and pager",
+          "kind": "invia",
+          "data": "New width and height",
+          "cite": "ui/ui.go:286",
+          "has": "case tea.WindowSizeMsg:"
+        },
+        {
+          "from": "Terminal browser and pager",
+          "to": "Document pager",
+          "kind": "trasferisce",
+          "data": "New size of the view",
+          "cite": "ui/ui.go:290",
+          "has": "m.pager.setSize(msg.Width, msg.Height)"
+        },
+        {
+          "from": "Document pager",
+          "to": "Document pager",
+          "kind": "trasforma",
+          "data": "Passes that load remote images for the old size become stale",
+          "cite": "ui/pager.go:407",
+          "has": "m.remoteImagesPass++"
+        },
+        {
+          "from": "Document pager",
+          "to": "Markdown rendering",
+          "kind": "chiama",
+          "data": "Document rendered for the current width",
+          "cite": "ui/pager.go:587",
+          "has": "glamourRender(m, md, remote)"
+        },
+        {
+          "from": "Markdown rendering",
+          "to": "Document pager",
+          "kind": "trasferisce",
+          "data": "Rendered text and image sequences",
+          "cite": "ui/pager.go:592",
+          "has": "contentRenderedMsg{"
+        },
+        {
+          "from": "Document pager",
+          "to": "Terminal",
+          "kind": "scrive",
+          "data": "Visible part of the document and status bar",
+          "cite": "ui/ui.go:368",
+          "has": "m.pager.View()"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal",
+          "what": "Shows the document wrapped for the new width. A rendering made for the old width is dropped."
+        }
+      ]
+    },
+    {
+      "name": "Edit a document in the text editor",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Terminal user",
+        "Document pager",
+        "File listing",
+        "Text editor",
+        "Local Markdown files"
+      ],
+      "entries": [
+        {
+          "node": "Terminal user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Presses e in the pager or in the list."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Terminal user",
+          "to": "Document pager",
+          "kind": "attiva",
+          "data": "Edit the open document at the current line",
+          "cite": "ui/pager.go:312",
+          "has": "openEditor(m.currentDocument.localPath, lineno)"
+        },
+        {
+          "from": "Terminal user",
+          "to": "File listing",
+          "kind": "attiva",
+          "data": "Edit the selected document",
+          "cite": "ui/stash.go:516",
+          "has": "openEditor(md.localPath, 0)"
+        },
+        {
+          "from": "Document pager",
+          "to": "Text editor",
+          "kind": "attiva",
+          "data": "Path and line number",
+          "cite": "ui/editor.go:18",
+          "has": "tea.ExecProcess(cmd, cb)"
+        },
+        {
+          "from": "File listing",
+          "to": "Text editor",
+          "kind": "attiva",
+          "data": "Path",
+          "cite": "ui/editor.go:18",
+          "has": "tea.ExecProcess(cmd, cb)"
+        },
+        {
+          "from": "Text editor",
+          "to": "Local Markdown files",
+          "kind": "scrive",
+          "data": "Changes saved by the person",
+          "cite": "ui/editor.go:14",
+          "has": "editor.Cmd(\"Glow\", path"
+        },
+        {
+          "from": "Text editor",
+          "to": "Document pager",
+          "kind": "trasferisce",
+          "data": "End of the editor",
+          "cite": "ui/pager.go:400",
+          "has": "case editorFinishedMsg:"
+        },
+        {
+          "from": "Local Markdown files",
+          "to": "Document pager",
+          "kind": "legge",
+          "data": "Edited content",
+          "cite": "ui/pager.go:401",
+          "has": "loadLocalMarkdown(&m.currentDocument)"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Local Markdown files",
+          "what": "Holds the changes of the person."
+        },
+        {
+          "node": "Document pager",
+          "what": "Reads the open document again when the editor ends."
+        }
+      ]
+    },
+    {
+      "name": "Copy the document to the clipboard",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Terminal user",
+        "Document pager",
+        "Terminal",
+        "System clipboard"
+      ],
+      "entries": [
+        {
+          "node": "Terminal user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Presses c in the pager."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Terminal user",
+          "to": "Document pager",
+          "kind": "attiva",
+          "data": "Copy the open document",
+          "cite": "ui/pager.go:314",
+          "has": "case \"c\":"
+        },
+        {
+          "from": "Document pager",
+          "to": "Terminal",
+          "kind": "invia",
+          "data": "Markdown source in an OSC 52 sequence",
+          "cite": "ui/pager.go:316",
+          "has": "termenv.Copy"
+        },
+        {
+          "from": "Document pager",
+          "to": "System clipboard",
+          "kind": "scrive",
+          "data": "Markdown source",
+          "cite": "ui/pager.go:318",
+          "has": "clipboard.WriteAll"
+        },
+        {
+          "from": "Document pager",
+          "to": "Terminal",
+          "kind": "scrive",
+          "data": "Message Copied contents for three seconds",
+          "cite": "ui/pager.go:319",
+          "has": "Copied contents"
+        }
+      ],
+      "effects": [
+        {
+          "node": "System clipboard",
+          "what": "Holds the Markdown source. An error of the system clipboard is ignored."
+        }
+      ]
+    },
+    {
+      "name": "Show the output in an external pager",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Terminal user",
+        "Command line",
+        "Source selection",
+        "Local Markdown files",
+        "Markdown rendering",
+        "External pager",
+        "Terminal"
+      ],
+      "entries": [
+        {
+          "node": "Terminal user",
+          "kind": "comando",
+          "what": "Runs glow with a document and the flag -p, or sets pager in the configuration."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Terminal user",
+          "to": "Command line",
+          "kind": "attiva",
+          "data": "Path and flag --pager",
+          "cite": "main.go:448",
+          "has": "rootCmd.Execute()"
+        },
+        {
+          "from": "Command line",
+          "to": "Source selection",
+          "kind": "chiama",
+          "data": "Argument to resolve",
+          "cite": "main.go:279",
+          "has": "sourceFromArg(arg)"
+        },
+        {
+          "from": "Local Markdown files",
+          "to": "Source selection",
+          "kind": "legge",
+          "data": "Local file reader",
+          "cite": "main.go:151",
+          "has": "os.Open(arg)"
+        },
+        {
+          "from": "Command line",
+          "to": "Markdown rendering",
+          "kind": "chiama",
+          "data": "Source to render",
+          "cite": "main.go:284",
+          "has": "executeCLI(cmd, src, w)"
+        },
+        {
+          "from": "Source selection",
+          "to": "Markdown rendering",
+          "kind": "trasferisce",
+          "data": "Bytes of the document",
+          "cite": "main.go:288",
+          "has": "io.ReadAll(src.reader)"
+        },
+        {
+          "from": "Markdown rendering",
+          "to": "External pager",
+          "kind": "attiva",
+          "data": "Command of PAGER, or less -r",
+          "cite": "main.go:375",
+          "has": "c.Run()"
+        },
+        {
+          "from": "Markdown rendering",
+          "to": "External pager",
+          "kind": "trasferisce",
+          "data": "Rendered text on standard input",
+          "cite": "main.go:373",
+          "has": "strings.NewReader(out)"
+        },
+        {
+          "from": "External pager",
+          "to": "Terminal",
+          "kind": "scrive",
+          "data": "Scrollable text",
+          "cite": "main.go:374",
+          "has": "c.Stdout = os.Stdout"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal",
+          "what": "Shows the text in the pager. Glow ends when the pager ends."
+        }
+      ]
+    },
+    {
+      "name": "Read a GitHub repository README",
+      "area": "integrazioni esterne",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Terminal user",
+        "Command line",
+        "Source selection",
+        "GitHub README API",
+        "Markdown rendering",
+        "Terminal"
+      ],
+      "entries": [
+        {
+          "node": "Terminal user",
+          "kind": "comando",
+          "what": "Provides a GitHub repository as a URL, without the scheme or as github://owner/repo."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Terminal user",
+          "to": "Command line",
           "kind": "attiva",
           "data": "Repository URL",
-          "cite": "main.go:91",
-          "has": "readmeURL(arg)"
+          "cite": "main.go:448",
+          "has": "rootCmd.Execute()"
+        },
+        {
+          "from": "Command line",
+          "to": "Source selection",
+          "kind": "chiama",
+          "data": "Argument to resolve",
+          "cite": "main.go:279",
+          "has": "sourceFromArg(arg)"
         },
         {
           "from": "Source selection",
@@ -366,6 +1689,100 @@
           "has": "http.Get(apiURL)"
         },
         {
+          "from": "GitHub README API",
+          "to": "Source selection",
+          "kind": "trasferisce",
+          "data": "Download address of the README",
+          "cite": "github.go:39",
+          "has": "json.Unmarshal(body, &result)"
+        },
+        {
+          "from": "Source selection",
+          "to": "GitHub README API",
+          "kind": "chiama",
+          "data": "Download of the README",
+          "cite": "github.go:46",
+          "has": "http.Get(result.DownloadURL)"
+        },
+        {
+          "from": "GitHub README API",
+          "to": "Source selection",
+          "kind": "trasferisce",
+          "data": "README bytes",
+          "cite": "github.go:52",
+          "has": "resp.Body"
+        },
+        {
+          "from": "Command line",
+          "to": "Markdown rendering",
+          "kind": "chiama",
+          "data": "Source to render",
+          "cite": "main.go:284",
+          "has": "executeCLI(cmd, src, w)"
+        },
+        {
+          "from": "Source selection",
+          "to": "Markdown rendering",
+          "kind": "trasferisce",
+          "data": "README bytes",
+          "cite": "main.go:288",
+          "has": "io.ReadAll(src.reader)"
+        },
+        {
+          "from": "Markdown rendering",
+          "to": "Terminal",
+          "kind": "scrive",
+          "data": "Formatted output",
+          "cite": "main.go:386",
+          "has": "fmt.Fprint(w, out)"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal",
+          "what": "Receives the requested README as terminal text. When the lookup fails, the argument is tried as a plain URL and then as a path."
+        }
+      ]
+    },
+    {
+      "name": "Read a GitLab project README",
+      "area": "integrazioni esterne",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Terminal user",
+        "Command line",
+        "Source selection",
+        "Gitlab README API",
+        "Markdown rendering",
+        "Terminal"
+      ],
+      "entries": [
+        {
+          "node": "Terminal user",
+          "kind": "comando",
+          "what": "Provides a GitLab project as a URL, without the scheme or as gitlab://owner/project."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Terminal user",
+          "to": "Command line",
+          "kind": "attiva",
+          "data": "Project URL",
+          "cite": "main.go:448",
+          "has": "rootCmd.Execute()"
+        },
+        {
+          "from": "Command line",
+          "to": "Source selection",
+          "kind": "chiama",
+          "data": "Argument to resolve",
+          "cite": "main.go:279",
+          "has": "sourceFromArg(arg)"
+        },
+        {
           "from": "Source selection",
           "to": "Gitlab README API",
           "kind": "chiama",
@@ -374,26 +1791,623 @@
           "has": "http.Get(apiURL)"
         },
         {
+          "from": "Gitlab README API",
+          "to": "Source selection",
+          "kind": "trasferisce",
+          "data": "Page address of the README",
+          "cite": "gitlab.go:41",
+          "has": "json.Unmarshal(body, &result)"
+        },
+        {
           "from": "Source selection",
+          "to": "Source selection",
+          "kind": "trasforma",
+          "data": "Page address turned into the raw file address",
+          "cite": "gitlab.go:45",
+          "has": "strings.ReplaceAll(result.ReadmeURL, \"blob\", \"raw\")"
+        },
+        {
+          "from": "Source selection",
+          "to": "Gitlab README API",
+          "kind": "chiama",
+          "data": "Download of the README",
+          "cite": "gitlab.go:50",
+          "has": "http.Get(readmeRawURL)"
+        },
+        {
+          "from": "Gitlab README API",
+          "to": "Source selection",
+          "kind": "trasferisce",
+          "data": "README bytes",
+          "cite": "gitlab.go:56",
+          "has": "resp.Body"
+        },
+        {
+          "from": "Command line",
           "to": "Markdown rendering",
           "kind": "chiama",
-          "data": "Discovered README bytes",
-          "cite": "main.go:353",
-          "has": "r.Render(content)"
+          "data": "Source to render",
+          "cite": "main.go:284",
+          "has": "executeCLI(cmd, src, w)"
+        },
+        {
+          "from": "Source selection",
+          "to": "Markdown rendering",
+          "kind": "trasferisce",
+          "data": "README bytes",
+          "cite": "main.go:288",
+          "has": "io.ReadAll(src.reader)"
         },
         {
           "from": "Markdown rendering",
           "to": "Terminal",
           "kind": "scrive",
-          "data": "Formatted terminal text",
-          "cite": "main.go:385",
+          "data": "Formatted output",
+          "cite": "main.go:386",
           "has": "fmt.Fprint(w, out)"
         }
       ],
       "effects": [
         {
           "node": "Terminal",
-          "what": "Receives the requested README as terminal text."
+          "what": "Receives the requested README as terminal text. When the lookup fails, the argument is tried as a plain URL and then as a path."
+        }
+      ]
+    },
+    {
+      "name": "Render a Markdown document from a URL",
+      "area": "integrazioni esterne",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Terminal user",
+        "Command line",
+        "Source selection",
+        "Requested Markdown host",
+        "Markdown rendering",
+        "Terminal"
+      ],
+      "entries": [
+        {
+          "node": "Terminal user",
+          "kind": "comando",
+          "what": "Supply the HTTP or HTTPS URL of a document."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Terminal user",
+          "to": "Command line",
+          "kind": "attiva",
+          "data": "Document URL supplied to the CLI",
+          "cite": "main.go:448",
+          "has": "rootCmd.Execute()"
+        },
+        {
+          "from": "Command line",
+          "to": "Source selection",
+          "kind": "chiama",
+          "data": "Argument to resolve",
+          "cite": "main.go:279",
+          "has": "sourceFromArg(arg)"
+        },
+        {
+          "from": "Source selection",
+          "to": "Requested Markdown host",
+          "kind": "chiama",
+          "data": "HTTP GET for a URL that is not a repository shortcut",
+          "cite": "main.go:104",
+          "has": "http.Get(u.String())"
+        },
+        {
+          "from": "Requested Markdown host",
+          "to": "Source selection",
+          "kind": "trasferisce",
+          "data": "Response body after a successful status check",
+          "cite": "main.go:111",
+          "has": "resp.Body"
+        },
+        {
+          "from": "Command line",
+          "to": "Markdown rendering",
+          "kind": "chiama",
+          "data": "Source to render",
+          "cite": "main.go:284",
+          "has": "executeCLI(cmd, src, w)"
+        },
+        {
+          "from": "Source selection",
+          "to": "Markdown rendering",
+          "kind": "trasferisce",
+          "data": "Bytes of the document",
+          "cite": "main.go:288",
+          "has": "io.ReadAll(src.reader)"
+        },
+        {
+          "from": "Markdown rendering",
+          "to": "Terminal",
+          "kind": "scrive",
+          "data": "Formatted output",
+          "cite": "main.go:386",
+          "has": "fmt.Fprint(w, out)"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal",
+          "what": "Displays the formatted document."
+        }
+      ]
+    },
+    {
+      "name": "Report a URL that cannot be read",
+      "area": "integrazioni esterne",
+      "types": [
+        "tecnico"
+      ],
+      "nodes": [
+        "Terminal user",
+        "Command line",
+        "Source selection",
+        "Requested Markdown host",
+        "Terminal"
+      ],
+      "entries": [
+        {
+          "node": "Terminal user",
+          "kind": "comando",
+          "what": "Passes a URL whose host answers with an error."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Terminal user",
+          "to": "Command line",
+          "kind": "attiva",
+          "data": "Document URL",
+          "cite": "main.go:448",
+          "has": "rootCmd.Execute()"
+        },
+        {
+          "from": "Command line",
+          "to": "Source selection",
+          "kind": "chiama",
+          "data": "Argument to resolve",
+          "cite": "main.go:279",
+          "has": "sourceFromArg(arg)"
+        },
+        {
+          "from": "Source selection",
+          "to": "Requested Markdown host",
+          "kind": "chiama",
+          "data": "HTTP GET",
+          "cite": "main.go:104",
+          "has": "http.Get(u.String())"
+        },
+        {
+          "from": "Requested Markdown host",
+          "to": "Source selection",
+          "kind": "trasferisce",
+          "data": "Status other than 200",
+          "cite": "main.go:108",
+          "has": "resp.StatusCode != http.StatusOK"
+        },
+        {
+          "from": "Source selection",
+          "to": "Command line",
+          "kind": "trasferisce",
+          "data": "Error with the HTTP status",
+          "cite": "main.go:109",
+          "has": "HTTP status %d"
+        },
+        {
+          "from": "Command line",
+          "to": "Terminal",
+          "kind": "scrive",
+          "data": "Error message printed by Cobra, then exit code 1",
+          "cite": "main.go:448",
+          "has": "rootCmd.Execute()"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal",
+          "what": "Shows the error. Nothing is rendered and there is no retry."
+        }
+      ]
+    },
+    {
+      "name": "Draw images in the direct output",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "tecnico"
+      ],
+      "nodes": [
+        "Command line",
+        "Markdown rendering",
+        "Terminal capability detection",
+        "Terminal",
+        "Local image files",
+        "Image host"
+      ],
+      "entries": [
+        {
+          "node": "Command line",
+          "kind": "avvio di un processo",
+          "what": "A Markdown document goes straight to the terminal with images on."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Command line",
+          "to": "Markdown rendering",
+          "kind": "chiama",
+          "data": "Document to render",
+          "cite": "main.go:284",
+          "has": "executeCLI(cmd, src, w)"
+        },
+        {
+          "from": "Markdown rendering",
+          "to": "Terminal capability detection",
+          "kind": "chiama",
+          "data": "Graphics protocol, looked for once",
+          "cite": "main.go:434",
+          "has": "utils.DetectImageProtocol()"
+        },
+        {
+          "from": "Terminal capability detection",
+          "to": "Terminal",
+          "kind": "invia",
+          "data": "Kitty query and device attributes request, when the environment does not tell",
+          "cite": "utils/graphics.go:187",
+          "has": "out.WriteString(query)"
+        },
+        {
+          "from": "Terminal",
+          "to": "Terminal capability detection",
+          "kind": "trasferisce",
+          "data": "Answer within 150 ms",
+          "cite": "utils/graphics.go:201",
+          "has": "in.Read(b)"
+        },
+        {
+          "from": "Terminal capability detection",
+          "to": "Markdown rendering",
+          "kind": "trasferisce",
+          "data": "Kitty, sixel or none",
+          "cite": "main.go:332",
+          "has": "glamour.WithImageProtocol(p)"
+        },
+        {
+          "from": "Local image files",
+          "to": "Markdown rendering",
+          "kind": "legge",
+          "data": "Images relative to the document",
+          "cite": "main.go:307",
+          "has": "utils.FileBaseURL(src.URL)"
+        },
+        {
+          "from": "Markdown rendering",
+          "to": "Image host",
+          "kind": "chiama",
+          "data": "Remote images, only with loadRemoteImages",
+          "cite": "main.go:336",
+          "has": "glamour.WithRemoteImages()"
+        },
+        {
+          "from": "Markdown rendering",
+          "to": "Terminal",
+          "kind": "scrive",
+          "data": "Formatted output",
+          "cite": "main.go:386",
+          "has": "fmt.Fprint(w, out)"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal",
+          "what": "Shows the images among the text. Remote images stay a link with a note unless they are enabled."
+        }
+      ]
+    },
+    {
+      "name": "Turn on images in the pager",
+      "area": "funzioni principali",
+      "types": [
+        "tecnico",
+        "ui_ux"
+      ],
+      "nodes": [
+        "Terminal browser and pager",
+        "Terminal",
+        "Document pager"
+      ],
+      "entries": [
+        {
+          "node": "Terminal browser and pager",
+          "kind": "avvio di un processo",
+          "what": "The interface starts with images on and the protocol set to auto."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Terminal browser and pager",
+          "to": "Terminal",
+          "kind": "invia",
+          "data": "Kitty graphics query",
+          "cite": "ui/ui.go:211",
+          "has": "tea.Raw(utils.GraphicsQuery())"
+        },
+        {
+          "from": "Terminal",
+          "to": "Terminal browser and pager",
+          "kind": "trasferisce",
+          "data": "Answer of a terminal that supports the protocol",
+          "cite": "ui/ui.go:303",
+          "has": "case uv.KittyGraphicsEvent:"
+        },
+        {
+          "from": "Terminal browser and pager",
+          "to": "Document pager",
+          "kind": "chiama",
+          "data": "Render the open document again with images",
+          "cite": "ui/ui.go:312",
+          "has": "renderWithGlamour(m.pager, body)"
+        },
+        {
+          "from": "Document pager",
+          "to": "Terminal",
+          "kind": "invia",
+          "data": "Image data, before the text that refers to it",
+          "cite": "ui/pager.go:231",
+          "has": "tea.Raw(raw.String())"
+        },
+        {
+          "from": "Document pager",
+          "to": "Terminal",
+          "kind": "scrive",
+          "data": "Visible part of the document and status bar",
+          "cite": "ui/ui.go:368",
+          "has": "m.pager.View()"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal",
+          "what": "Shows images that scroll with the text. Without an answer the document stays text."
+        }
+      ]
+    },
+    {
+      "name": "Load the remote images of a document in the pager",
+      "area": "integrazioni esterne",
+      "types": [
+        "funzionale",
+        "tecnico"
+      ],
+      "nodes": [
+        "Document pager",
+        "Terminal",
+        "Markdown rendering",
+        "Image host"
+      ],
+      "entries": [
+        {
+          "node": "Document pager",
+          "kind": "messaggio",
+          "what": "The text is ready and its remote images are still to be fetched."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Document pager",
+          "to": "Terminal",
+          "kind": "scrive",
+          "data": "Text without images and a spinner in the status bar",
+          "cite": "ui/pager.go:343",
+          "has": "m.remoteSpinner.Tick"
+        },
+        {
+          "from": "Document pager",
+          "to": "Markdown rendering",
+          "kind": "chiama",
+          "data": "Second rendering of the document",
+          "cite": "ui/pager.go:614",
+          "has": "glamourRender(m, md, true)"
+        },
+        {
+          "from": "Markdown rendering",
+          "to": "Image host",
+          "kind": "chiama",
+          "data": "Images named by an HTTP(S) address",
+          "cite": "ui/pager.go:676",
+          "has": "glamour.WithRemoteImages()"
+        },
+        {
+          "from": "Markdown rendering",
+          "to": "Document pager",
+          "kind": "trasferisce",
+          "data": "Document with its images",
+          "cite": "ui/pager.go:619",
+          "has": "remoteImagesLoadedMsg{"
+        },
+        {
+          "from": "Document pager",
+          "to": "Terminal",
+          "kind": "scrive",
+          "data": "Document with images, unless a newer pass replaced it",
+          "cite": "ui/pager.go:363",
+          "has": "m.showContent(msg.content, msg.graphics)"
+        },
+        {
+          "from": "Markdown rendering",
+          "to": "Document pager",
+          "kind": "trasferisce",
+          "data": "Error of the second rendering",
+          "cite": "ui/pager.go:617",
+          "has": "errMsg{err}"
+        },
+        {
+          "from": "Document pager",
+          "to": "Terminal",
+          "kind": "scrive",
+          "data": "Error in the status bar in place of the spinner",
+          "cite": "ui/pager.go:374",
+          "has": "msg.Error()"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal",
+          "what": "Shows the images, or keeps the text and the error message."
+        }
+      ]
+    },
+    {
+      "name": "Paint enlarged headings in the interactive interface",
+      "area": "funzioni principali",
+      "types": [
+        "tecnico",
+        "ui_ux"
+      ],
+      "nodes": [
+        "Terminal browser and pager",
+        "Terminal capability detection",
+        "Terminal",
+        "Raw frame painter"
+      ],
+      "entries": [
+        {
+          "node": "Terminal browser and pager",
+          "kind": "avvio di un processo",
+          "what": "The interface starts."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Terminal browser and pager",
+          "to": "Terminal capability detection",
+          "kind": "chiama",
+          "data": "Support for kitty text sizing",
+          "cite": "ui/ui.go:39",
+          "has": "utils.TextSizingEnabled()"
+        },
+        {
+          "from": "Terminal capability detection",
+          "to": "Terminal",
+          "kind": "invia",
+          "data": "Probe text and cursor position requests",
+          "cite": "utils/textsize.go:82",
+          "has": "io.WriteString(tty"
+        },
+        {
+          "from": "Terminal",
+          "to": "Terminal capability detection",
+          "kind": "trasferisce",
+          "data": "Cursor positions, waited for 800 ms",
+          "cite": "utils/textsize.go:98",
+          "has": "reader.Read(tmp)"
+        },
+        {
+          "from": "Terminal browser and pager",
+          "to": "Raw frame painter",
+          "kind": "attiva",
+          "data": "Program without the Bubble Tea renderer",
+          "cite": "ui/ui.go:41",
+          "has": "newRawPainter("
+        },
+        {
+          "from": "Terminal",
+          "to": "Raw frame painter",
+          "kind": "trasferisce",
+          "data": "New size after a resize signal",
+          "cite": "ui/rawpaint.go:85",
+          "has": "case <-ch:"
+        },
+        {
+          "from": "Raw frame painter",
+          "to": "Terminal",
+          "kind": "scrive",
+          "data": "Whole frame with the text sizing sequences",
+          "cite": "ui/rawpaint.go:110",
+          "has": "io.WriteString(p.w, b.String())"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal",
+          "what": "Shows headings of levels 1 to 3 larger. On Windows, or without support, the normal renderer is used."
+        }
+      ]
+    },
+    {
+      "name": "Render with a custom JSON style",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Terminal user",
+        "Command line",
+        "Style file",
+        "Markdown rendering",
+        "Terminal"
+      ],
+      "entries": [
+        {
+          "node": "Terminal user",
+          "kind": "comando",
+          "what": "Passes the path of a stylesheet with -s, or sets it in the configuration."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Terminal user",
+          "to": "Command line",
+          "kind": "attiva",
+          "data": "Flag --style with a path",
+          "cite": "main.go:448",
+          "has": "rootCmd.Execute()"
+        },
+        {
+          "from": "Style file",
+          "to": "Command line",
+          "kind": "legge",
+          "data": "The file exists",
+          "cite": "main.go:167",
+          "has": "os.Stat(style)"
+        },
+        {
+          "from": "Command line",
+          "to": "Markdown rendering",
+          "kind": "chiama",
+          "data": "Document and style",
+          "cite": "main.go:284",
+          "has": "executeCLI(cmd, src, w)"
+        },
+        {
+          "from": "Style file",
+          "to": "Markdown rendering",
+          "kind": "legge",
+          "data": "Glamour style rules",
+          "cite": "utils/utils.go:128",
+          "has": "os.ReadFile(path)"
+        },
+        {
+          "from": "Markdown rendering",
+          "to": "Terminal",
+          "kind": "scrive",
+          "data": "Formatted output",
+          "cite": "main.go:386",
+          "has": "fmt.Fprint(w, out)"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal",
+          "what": "Shows the document in the style of the person."
         }
       ]
     },
@@ -404,25 +2418,25 @@
         "dati"
       ],
       "nodes": [
-        "Terminal user",
+        "Command line",
         "Configuration",
         "YAML configuration"
       ],
       "entries": [
         {
-          "node": "Terminal user",
-          "kind": "comando",
-          "what": "Invokes Glow or opens its config command."
+          "node": "Command line",
+          "kind": "avvio di un processo",
+          "what": "Every run of Glow, before the flags are read."
         }
       ],
       "arrows": [
         {
-          "from": "Terminal user",
+          "from": "Command line",
           "to": "Configuration",
-          "kind": "attiva",
-          "data": "Configuration command",
-          "cite": "README.md:221",
-          "has": "glow config"
+          "kind": "chiama",
+          "data": "Search in GLOW_CONFIG_HOME, XDG_CONFIG_HOME and the user folders",
+          "cite": "main.go:456",
+          "has": "tryLoadConfigFromDefaultPlaces()"
         },
         {
           "from": "YAML configuration",
@@ -437,14 +2451,216 @@
           "to": "YAML configuration",
           "kind": "scrive",
           "data": "Initial YAML settings",
-          "cite": "config_cmd.go:86",
+          "cite": "config_cmd.go:85",
           "has": "f.WriteString(defaultConfig)"
+        },
+        {
+          "from": "Configuration",
+          "to": "Command line",
+          "kind": "trasferisce",
+          "data": "Values of flags, GLOW_ variables, file and defaults, in this order",
+          "cite": "main.go:178",
+          "has": "viper.GetUint(\"width\")"
         }
       ],
       "effects": [
         {
           "node": "YAML configuration",
           "what": "Creates a default config file only when it is missing."
+        },
+        {
+          "node": "Command line",
+          "what": "Works with the merged settings. A file that cannot be parsed only gives a warning."
+        }
+      ]
+    },
+    {
+      "name": "Edit the configuration file",
+      "area": "amministrazione",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Terminal user",
+        "Configuration",
+        "YAML configuration",
+        "Text editor",
+        "Terminal"
+      ],
+      "entries": [
+        {
+          "node": "Terminal user",
+          "kind": "comando",
+          "what": "Runs glow config, with --config to name another file."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Terminal user",
+          "to": "Configuration",
+          "kind": "attiva",
+          "data": "Configuration command",
+          "cite": "README.md:221",
+          "has": "glow config"
+        },
+        {
+          "from": "Configuration",
+          "to": "YAML configuration",
+          "kind": "scrive",
+          "data": "Default settings when the file is missing",
+          "cite": "config_cmd.go:85",
+          "has": "f.WriteString(defaultConfig)"
+        },
+        {
+          "from": "Configuration",
+          "to": "Text editor",
+          "kind": "attiva",
+          "data": "Path of the file",
+          "cite": "config_cmd.go:51",
+          "has": "c.Run()"
+        },
+        {
+          "from": "Text editor",
+          "to": "YAML configuration",
+          "kind": "scrive",
+          "data": "Settings changed by the person",
+          "cite": "config_cmd.go:44",
+          "has": "editor.Cmd(\"Glow\", configFile)"
+        },
+        {
+          "from": "Configuration",
+          "to": "Terminal",
+          "kind": "scrive",
+          "data": "Path of the configuration file",
+          "cite": "config_cmd.go:55",
+          "has": "Wrote config file to:"
+        }
+      ],
+      "effects": [
+        {
+          "node": "YAML configuration",
+          "what": "Holds the settings of the person for the next run."
+        }
+      ]
+    },
+    {
+      "name": "Print the manual page",
+      "area": "esercizio",
+      "types": [
+        "operativo"
+      ],
+      "nodes": [
+        "Terminal user",
+        "Manual page generator",
+        "Command line",
+        "Terminal"
+      ],
+      "entries": [
+        {
+          "node": "Terminal user",
+          "kind": "comando",
+          "what": "Runs the hidden command glow man."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Terminal user",
+          "to": "Manual page generator",
+          "kind": "attiva",
+          "data": "Command man",
+          "cite": "man_cmd.go:13",
+          "has": "\"man\""
+        },
+        {
+          "from": "Command line",
+          "to": "Manual page generator",
+          "kind": "trasferisce",
+          "data": "Commands and flags",
+          "cite": "man_cmd.go:20",
+          "has": "mcobra.NewManPage(1, rootCmd)"
+        },
+        {
+          "from": "Manual page generator",
+          "to": "Terminal",
+          "kind": "scrive",
+          "data": "Manual page in roff",
+          "cite": "man_cmd.go:24",
+          "has": "manPage.Build(roff.NewDocument())"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal",
+          "what": "Receives the manual page on standard output."
+        }
+      ]
+    },
+    {
+      "name": "Record and follow the log of a run",
+      "area": "esercizio",
+      "types": [
+        "tecnico"
+      ],
+      "nodes": [
+        "Command line",
+        "Logger",
+        "Log file",
+        "Terminal browser and pager",
+        "Maintainer"
+      ],
+      "entries": [
+        {
+          "node": "Command line",
+          "kind": "avvio di un processo",
+          "what": "Every run of Glow."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Command line",
+          "to": "Logger",
+          "kind": "attiva",
+          "data": "Log setup",
+          "cite": "main.go:443",
+          "has": "setupLog()"
+        },
+        {
+          "from": "Logger",
+          "to": "Log file",
+          "kind": "scrive",
+          "data": "File opened to append, level debug",
+          "cite": "log.go:32",
+          "has": "os.OpenFile(logFile"
+        },
+        {
+          "from": "Command line",
+          "to": "Terminal browser and pager",
+          "kind": "attiva",
+          "data": "Interactive interface",
+          "cite": "main.go:420",
+          "has": "ui.NewProgram(cfg, content)"
+        },
+        {
+          "from": "Terminal browser and pager",
+          "to": "Logger",
+          "kind": "invia",
+          "data": "Messages of the interface, from its start on",
+          "cite": "ui/ui.go:31",
+          "has": "log.Debug("
+        },
+        {
+          "from": "Log file",
+          "to": "Maintainer",
+          "kind": "legge",
+          "data": "Lines followed with task log",
+          "cite": "Taskfile.yaml:22",
+          "has": "tail -f ~/.cache/glow/glow.log"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Log file",
+          "what": "Grows at every run. When it cannot be opened, logging is off and the run goes on."
         }
       ]
     },
@@ -457,7 +2673,8 @@
       "nodes": [
         "Github Actions",
         "Build and test automation",
-        "Glow"
+        "Glow",
+        "Coveralls"
       ],
       "entries": [
         {
@@ -482,12 +2699,383 @@
           "data": "Race tests and coverage profile",
           "cite": ".github/workflows/coverage.yml:22",
           "has": "go test -race -covermode atomic"
+        },
+        {
+          "from": "Build and test automation",
+          "to": "Coveralls",
+          "kind": "invia",
+          "data": "Coverage profile",
+          "cite": ".github/workflows/coverage.yml:24",
+          "has": "goveralls -coverprofile=profile.cov"
         }
       ],
       "effects": [
         {
           "node": "Glow",
           "what": "Produces Go test results and a coverage report."
+        },
+        {
+          "node": "Coveralls",
+          "what": "Receives the coverage of the commit."
+        }
+      ]
+    },
+    {
+      "name": "Build, lint and scan each push",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Github Actions",
+        "Build and test automation",
+        "Charm shared workflows",
+        "Glow"
+      ],
+      "entries": [
+        {
+          "node": "Github Actions",
+          "kind": "evento del repository",
+          "what": "Runs on push or pull request."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Github Actions",
+          "to": "Build and test automation",
+          "kind": "attiva",
+          "data": "Build workflow run",
+          "cite": ".github/workflows/build.yml:3",
+          "has": "on: [push, pull_request]"
+        },
+        {
+          "from": "Build and test automation",
+          "to": "Charm shared workflows",
+          "kind": "chiama",
+          "data": "Build of the program",
+          "cite": ".github/workflows/build.yml:7",
+          "has": "workflows/build.yml@main"
+        },
+        {
+          "from": "Build and test automation",
+          "to": "Charm shared workflows",
+          "kind": "chiama",
+          "data": "Snapshot of the release",
+          "cite": ".github/workflows/build.yml:10",
+          "has": "workflows/snapshot.yml@main"
+        },
+        {
+          "from": "Build and test automation",
+          "to": "Charm shared workflows",
+          "kind": "chiama",
+          "data": "Known vulnerabilities of the Go code",
+          "cite": ".github/workflows/build.yml:15",
+          "has": "workflows/govulncheck.yml@main"
+        },
+        {
+          "from": "Build and test automation",
+          "to": "Charm shared workflows",
+          "kind": "chiama",
+          "data": "Semgrep rules",
+          "cite": ".github/workflows/build.yml:20",
+          "has": "workflows/semgrep.yml@main"
+        },
+        {
+          "from": "Build and test automation",
+          "to": "Charm shared workflows",
+          "kind": "chiama",
+          "data": "Ruleguard rules",
+          "cite": ".github/workflows/build.yml:23",
+          "has": "workflows/ruleguard.yml@main"
+        },
+        {
+          "from": "Github Actions",
+          "to": "Build and test automation",
+          "kind": "attiva",
+          "data": "Lint workflow run",
+          "cite": ".github/workflows/lint.yml:3",
+          "has": "push:"
+        },
+        {
+          "from": "Glow",
+          "to": "Build and test automation",
+          "kind": "legge",
+          "data": "Go source checked by golangci-lint",
+          "cite": ".github/workflows/lint.yml:13",
+          "has": "golangci/golangci-lint-action"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Github Actions",
+          "what": "Shows the result of each job. The lint job never fails on an issue."
+        }
+      ]
+    },
+    {
+      "name": "Release a version from a tag",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Maintainer",
+        "Github Actions",
+        "Release automation",
+        "Charm shared workflows",
+        "GitHub releases",
+        "Docker Hub",
+        "Gemfury",
+        "Snapcraft"
+      ],
+      "entries": [
+        {
+          "node": "Maintainer",
+          "kind": "evento del repository",
+          "what": "Pushes a tag of the form v*.*.*."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Maintainer",
+          "to": "Github Actions",
+          "kind": "attiva",
+          "data": "Version tag",
+          "cite": ".github/workflows/goreleaser.yml:8",
+          "has": "v*.*.*"
+        },
+        {
+          "from": "Github Actions",
+          "to": "Release automation",
+          "kind": "attiva",
+          "data": "Goreleaser job",
+          "cite": ".github/workflows/goreleaser.yml:15",
+          "has": "goreleaser:"
+        },
+        {
+          "from": "Release automation",
+          "to": "Charm shared workflows",
+          "kind": "chiama",
+          "data": "Shared release job with the credentials",
+          "cite": ".github/workflows/goreleaser.yml:16",
+          "has": "workflows/goreleaser.yml@main"
+        },
+        {
+          "from": "Charm shared workflows",
+          "to": "Release automation",
+          "kind": "legge",
+          "data": "GoReleaser configuration included from the shared repository",
+          "cite": ".goreleaser.yml:7",
+          "has": "goreleaser-glow.yaml"
+        },
+        {
+          "from": "Charm shared workflows",
+          "to": "GitHub releases",
+          "kind": "scrive",
+          "data": "Binaries and packages of the version",
+          "cite": "README.md:101",
+          "has": "releases"
+        },
+        {
+          "from": "Charm shared workflows",
+          "to": "Docker Hub",
+          "kind": "trasferisce",
+          "data": "Channel for which the job receives user name and token",
+          "cite": ".github/workflows/goreleaser.yml:19",
+          "has": "docker_token"
+        },
+        {
+          "from": "Charm shared workflows",
+          "to": "Gemfury",
+          "kind": "trasferisce",
+          "data": "Channel for which the job receives a token",
+          "cite": ".github/workflows/goreleaser.yml:22",
+          "has": "fury_token"
+        },
+        {
+          "from": "Charm shared workflows",
+          "to": "Snapcraft",
+          "kind": "trasferisce",
+          "data": "Channel for which the job receives a token",
+          "cite": ".github/workflows/goreleaser.yml:25",
+          "has": "snapcraft_token"
+        }
+      ],
+      "effects": [
+        {
+          "node": "GitHub releases",
+          "what": "Offers the version to download."
+        }
+      ]
+    },
+    {
+      "name": "Build and run the container image",
+      "area": "esercizio",
+      "types": [
+        "devops",
+        "operativo"
+      ],
+      "nodes": [
+        "Google Container Registry",
+        "Container image",
+        "Glow"
+      ],
+      "entries": [
+        {
+          "node": "Container image",
+          "kind": "comando",
+          "what": "The image is built from the Dockerfile after the program."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Container image",
+          "to": "Google Container Registry",
+          "kind": "chiama",
+          "data": "Pull of the base image",
+          "cite": "Dockerfile:1",
+          "has": "FROM gcr.io/distroless/static"
+        },
+        {
+          "from": "Google Container Registry",
+          "to": "Container image",
+          "kind": "trasferisce",
+          "data": "Distroless static base image",
+          "cite": "Dockerfile:1",
+          "has": "FROM gcr.io/distroless/static"
+        },
+        {
+          "from": "Glow",
+          "to": "Container image",
+          "kind": "trasferisce",
+          "data": "Program built beforehand, taken from the build context",
+          "cite": "Dockerfile:2",
+          "has": "COPY glow"
+        },
+        {
+          "from": "Container image",
+          "to": "Glow",
+          "kind": "attiva",
+          "data": "Entry point of the container",
+          "cite": "Dockerfile:3",
+          "has": "ENTRYPOINT"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Glow",
+          "what": "Runs in the container with the arguments given to it."
+        }
+      ]
+    },
+    {
+      "name": "Propose dependency updates every month",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Repository upkeep",
+        "Dependabot",
+        "Glow",
+        "Maintainer"
+      ],
+      "entries": [
+        {
+          "node": "Dependabot",
+          "kind": "orario",
+          "what": "Once a month."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Repository upkeep",
+          "to": "Dependabot",
+          "kind": "trasferisce",
+          "data": "Rules for Go modules, workflow actions and the base image",
+          "cite": ".github/dependabot.yml:4",
+          "has": "package-ecosystem"
+        },
+        {
+          "from": "Glow",
+          "to": "Dependabot",
+          "kind": "legge",
+          "data": "Declared versions of the Go modules",
+          "cite": ".github/dependabot.yml:4",
+          "has": "gomod"
+        },
+        {
+          "from": "Dependabot",
+          "to": "Maintainer",
+          "kind": "invia",
+          "data": "One grouped pull request for each ecosystem",
+          "cite": ".github/dependabot.yml:14",
+          "has": "all:"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Maintainer",
+          "what": "Receives the pull requests, labelled dependencies."
+        }
+      ]
+    },
+    {
+      "name": "Synchronize the shared settings every week",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Github Actions",
+        "Repository upkeep",
+        "Charm shared workflows"
+      ],
+      "entries": [
+        {
+          "node": "Github Actions",
+          "kind": "orario",
+          "what": "Every Sunday at midnight, or by hand."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Github Actions",
+          "to": "Repository upkeep",
+          "kind": "attiva",
+          "data": "Dependabot settings job",
+          "cite": ".github/workflows/dependabot-sync.yml:4",
+          "has": "cron:"
+        },
+        {
+          "from": "Github Actions",
+          "to": "Repository upkeep",
+          "kind": "attiva",
+          "data": "Lint settings job",
+          "cite": ".github/workflows/lint-sync.yml:4",
+          "has": "cron:"
+        },
+        {
+          "from": "Repository upkeep",
+          "to": "Charm shared workflows",
+          "kind": "chiama",
+          "data": "Shared job for the Dependabot settings",
+          "cite": ".github/workflows/dependabot-sync.yml:13",
+          "has": "workflows/dependabot-sync.yml@main"
+        },
+        {
+          "from": "Repository upkeep",
+          "to": "Charm shared workflows",
+          "kind": "chiama",
+          "data": "Shared job for the lint settings",
+          "cite": ".github/workflows/lint-sync.yml:13",
+          "has": "workflows/lint-sync.yml@main"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Charm shared workflows",
+          "what": "Works with write permission on the contents and the pull requests of the repository."
         }
       ]
     }
@@ -535,8 +3123,16 @@
   ],
   "gaps": [
     {
-      "what": "Terminal graphics support varies with runtime capabilities.",
-      "why": "Sixel and Kitty support, external pager behavior, and file discovery depend on the terminal and OS."
+      "what": "Which terminals show images, enlarged headings and links.",
+      "why": "utils/graphics.go:52-111, utils/textsize.go:36-58 and utils/utils.go:153-173 decide from the environment and from the answer of the terminal. Only a run in each terminal shows the result."
+    },
+    {
+      "what": "What the jobs of charmbracelet/meta do, and which packages and channels a release publishes.",
+      "why": "The eight called workflows and the included goreleaser-glow.yaml are in another repository and follow its branch main. This checkout holds only the calls, the description variables and the names of the credentials, so the arrows to Docker Hub, Gemfury and Snapcraft rest on the credential passed for each."
+    },
+    {
+      "what": "Which project publishes the packages of Homebrew, MacPorts, Arch, Void, Nix, FreeBSD, Solus, Chocolatey, Scoop, Winget and Termux, and what fills the Charm repository repo.charm.sh.",
+      "why": "README.md:32-74 and README.md:82-98 only give the install commands. No file of the checkout builds or uploads those packages, apart from the Homebrew author name at .goreleaser.yml:13, and none names repo.charm.sh as a target of the release."
     }
   ]
 }

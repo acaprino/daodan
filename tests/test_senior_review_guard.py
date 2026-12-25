@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 import os
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -288,8 +289,6 @@ class ReviewGuardTest(unittest.TestCase):
     def test_a_grep_never_reaches_a_hidden_ignored_or_later_file_unchecked(self):
         """Claude Code's Grep is ripgrep with `--hidden`: it reads dot directories, which the Perimeter skips, a path Git
         ignores when it is named outright, and a file written after the review's start."""
-        import subprocess
-
         subprocess.run(["git", "init", "-q", str(self.tree)], check=True)
         (self.tree / ".gitignore").write_text("src/local_settings.py\n", encoding="utf-8")
         (self.tree / ".vscode").mkdir()
@@ -316,7 +315,7 @@ class ReviewGuardTest(unittest.TestCase):
         marks.mkdir()
         tool = self.tree / "tools/pre"
         tool.parent.mkdir(parents=True, exist_ok=True)
-        tool.write_text(f"#!/bin/sh\ntouch {marks}/ran\ncat \"$1\"\n", encoding="utf-8")
+        tool.write_text(f"#!/bin/sh\ntouch {marks.as_posix()}/ran\ncat \"$1\"\n", encoding="utf-8")
         tool.chmod(0o755)
         config = self.tree / ".ripgreprc"
         config.write_text(f"--pre={tool}\n--search-zip\n", encoding="utf-8")
@@ -327,6 +326,29 @@ class ReviewGuardTest(unittest.TestCase):
                     "tool_input": {"path": str(self.tree / "src/frontend"), "pattern": "ok"}}
             self.assertIsNone(review_guard.evaluate(grep, env=self.env()))
         self.assertEqual(list(marks.iterdir()), [])
+
+    def test_the_ripgrep_of_the_path_lists_what_a_grep_reads_never_the_project_s(self):
+        """The hook starts in the reviewed project, where Windows looks for a name first: the project's own `rg` would
+        run on the host and choose which files are checked."""
+        for folder in (self.tree, self.root / "tools"):
+            folder.mkdir(exist_ok=True)
+            rg = folder / ("rg.exe" if os.name == "nt" else "rg")
+            rg.write_bytes(b"")
+            rg.chmod(0o755)
+        started = []
+
+        def run(argv, **_options):
+            started.append(argv[0])
+            return subprocess.CompletedProcess(argv, 1, b"", b"")
+
+        here = os.getcwd()
+        self.addCleanup(os.chdir, here)
+        os.chdir(self.tree)
+        with mock.patch.object(review_guard.subprocess, "run", run):
+            for path in (".", os.pathsep.join([".", str(self.root / "tools")])):
+                with mock.patch.dict(os.environ, {"PATH": path}):
+                    review_guard._grep_reads(self.tree / "src")
+        self.assertEqual(started, [str(self.root / "tools" / rg.name)])
 
     def test_a_large_binary_file_a_grep_skips_is_not_forbidden(self):
         from daodan.core import source_files

@@ -1,0 +1,269 @@
+{
+  "languages": [
+    {
+      "path": "src/cryptography/Ciphers.java",
+      "language": "Java"
+    },
+    {
+      "path": "src/cryptography/JunitTestSuite.java",
+      "language": "Java"
+    },
+    {
+      "path": "src/cryptography/certificates/X509.java",
+      "language": "Java"
+    },
+    {
+      "path": "src/cryptography/signatures/jwt/JWT.java",
+      "language": "Java"
+    },
+    {
+      "path": "src/cryptography/other/hmac/IPM.js",
+      "language": "JavaScript"
+    },
+    {
+      "path": "build.xml",
+      "language": "XML"
+    },
+    {
+      "path": ".classpath",
+      "language": "XML"
+    },
+    {
+      "path": ".project",
+      "language": "XML"
+    },
+    {
+      "path": ".github/workflows/Tests.yml",
+      "language": "YAML"
+    }
+  ],
+  "excluded": [
+    {
+      "path": "img/crypto_policy_note.png",
+      "why": "binary"
+    },
+    {
+      "path": "img/cryptography_repository_image.png",
+      "why": "binary"
+    },
+    {
+      "path": "jar/",
+      "why": "vendored binary JAR archives"
+    }
+  ],
+  "units": [
+    {
+      "name": "Cryptography",
+      "kind": "ant-project",
+      "root": ".",
+      "manifest": "build.xml",
+      "source_roots": [
+        "src"
+      ],
+      "depends_on": [],
+      "config": {
+        "default_target": "junitreport",
+        "output_dir": "bin",
+        "junit_output_dir": "junit",
+        "source_level": "1.8",
+        "target_level": "1.8",
+        "targets": [
+          "init",
+          "clean",
+          "cleanall",
+          "build",
+          "build-subprojects",
+          "build-project",
+          "build-refprojects",
+          "Cryptography",
+          "TestRunner",
+          "JunitTestSuite",
+          "Ciphers",
+          "junitreport"
+        ]
+      }
+    }
+  ],
+  "workspace": null,
+  "toolchains": [
+    {
+      "tool": "java",
+      "version": "1.8",
+      "declared_in": "build.xml#property.source"
+    },
+    {
+      "tool": "java",
+      "version": "1.8",
+      "declared_in": "build.xml#property.target"
+    },
+    {
+      "tool": "java",
+      "version": "1.7",
+      "declared_in": ".classpath#JRE_CONTAINER"
+    },
+    {
+      "tool": "java",
+      "version": "11",
+      "declared_in": ".github/workflows/Tests.yml"
+    },
+    {
+      "tool": "ant",
+      "version": null,
+      "declared_in": ".github/workflows/Tests.yml"
+    }
+  ],
+  "dependencies": [
+    {
+      "unit": "Cryptography",
+      "name": "commons-codec:commons-codec",
+      "declared": "1.10",
+      "resolved": "1.10",
+      "scope": "compile",
+      "declared_in": "build.xml"
+    },
+    {
+      "unit": "Cryptography",
+      "name": "jacksum",
+      "declared": "1.7.0",
+      "resolved": "1.7.0",
+      "scope": "compile",
+      "declared_in": "build.xml"
+    },
+    {
+      "unit": "Cryptography",
+      "name": "com.madgag.spongycastle:core",
+      "declared": "1.58.0.0",
+      "resolved": "1.58.0.0",
+      "scope": "compile",
+      "declared_in": "build.xml"
+    },
+    {
+      "unit": "Cryptography",
+      "name": "com.madgag.spongycastle:prov",
+      "declared": "1.58.0.0",
+      "resolved": "1.58.0.0",
+      "scope": "compile",
+      "declared_in": "build.xml"
+    },
+    {
+      "unit": "Cryptography",
+      "name": "com.madgag.spongycastle:bcpkix-jdk15on",
+      "declared": "1.58.0.0",
+      "resolved": "1.58.0.0",
+      "scope": "compile",
+      "declared_in": "build.xml"
+    },
+    {
+      "unit": "Cryptography",
+      "name": "com.madgag.spongycastle:bcpg-jdk15on",
+      "declared": "1.58.0.0",
+      "resolved": "1.58.0.0",
+      "scope": "compile",
+      "declared_in": "build.xml"
+    },
+    {
+      "unit": "Cryptography",
+      "name": "org.bouncycastle:bcprov-jdk15on",
+      "declared": "1.70",
+      "resolved": "1.70",
+      "scope": "compile",
+      "declared_in": "build.xml"
+    },
+    {
+      "unit": "Cryptography",
+      "name": "org.bouncycastle:bcpkix-jdk15on",
+      "declared": "1.70",
+      "resolved": "1.70",
+      "scope": "compile",
+      "declared_in": "build.xml"
+    },
+    {
+      "unit": "Cryptography",
+      "name": "org.bouncycastle:bcutil-jdk15on",
+      "declared": "1.70",
+      "resolved": "1.70",
+      "scope": "runtime",
+      "declared_in": "build.xml"
+    },
+    {
+      "unit": "Cryptography",
+      "name": "com.auth0:java-jwt",
+      "declared": "3.1.0",
+      "resolved": "3.1.0",
+      "scope": "compile",
+      "declared_in": "build.xml"
+    },
+    {
+      "unit": "Cryptography",
+      "name": "com.fasterxml.jackson.core:jackson-core",
+      "declared": "2.13.0",
+      "resolved": "2.13.0",
+      "scope": "runtime",
+      "declared_in": "build.xml"
+    },
+    {
+      "unit": "Cryptography",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "declared": "2.13.0",
+      "resolved": "2.13.0",
+      "scope": "runtime",
+      "declared_in": "build.xml"
+    },
+    {
+      "unit": "Cryptography",
+      "name": "com.fasterxml.jackson.core:jackson-annotations",
+      "declared": "2.13.0",
+      "resolved": "2.13.0",
+      "scope": "runtime",
+      "declared_in": "build.xml"
+    },
+    {
+      "unit": "Cryptography",
+      "name": "org.eclipse.orbit.bundles:org.junit",
+      "declared": "4.13.0",
+      "resolved": "4.13.0",
+      "scope": "test",
+      "declared_in": "build.xml"
+    },
+    {
+      "unit": "Cryptography",
+      "name": "org.hamcrest:hamcrest-core",
+      "declared": "1.3.0",
+      "resolved": "1.3.0",
+      "scope": "test",
+      "declared_in": "build.xml"
+    }
+  ],
+  "frameworks": [
+    {
+      "name": "JUnit",
+      "unit": "Cryptography",
+      "evidence": "build.xml"
+    }
+  ],
+  "services": [],
+  "needs": {
+    "container": true,
+    "reason": "Apache Ant configures build.xml and compiles Java sources with javac against the vendored JAR classpath, and Daodan runs builds only inside its container"
+  },
+  "traps": [
+    "single Eclipse-exported Apache Ant project (build.xml, .classpath, .project) with all 15 dependencies vendored as JARs under jar/ and no Maven/Ivy lockfile or external package repository",
+    "conflicting Java versions declared across files: .classpath:20 specifies JavaSE-1.7, build.xml:6-7 sets source=1.8 and target=1.8 (and X509.java, PEM.java, PEMToKey.java use Java 8 java.time and java.util.Base64 APIs), while .github/workflows/Tests.yml:14 runs AdoptOpenJDK 11",
+    "build.xml:8-11 defines JUnit 4.libraryclasspath pointing to stale Eclipse p2 plugin paths outside the checkout (../../.p2/pool/plugins/...), superseded in Cryptography.classpath (build.xml:20-21) by jar/org.junit_4.13.0.v20200204-1500.jar and jar/core-1.3.0.jar (Hamcrest Core 1.3.0)",
+    "flat src/ source tree mixes 97 non-test Java files and 73 JUnit 4 *Test.java classes in the same packages (no src/main/java vs src/test/java split), alongside a standalone JavaScript file src/cryptography/other/hmac/IPM.js copied to bin/ by ant init (build.xml:31-35)",
+    "build.xml default target is junitreport (depends on JunitTestSuite -> build), so CI's bare ant -noinput -buildfile build.xml compiles, runs all 73 JUnit test classes (80 @Test methods), and builds HTML reports in junit/, yet neither <junit> task sets haltonfailure or failureproperty so Ant does not fail on JUnit assertion failures",
+    "build.xml target Cryptography (build.xml:53-97) runs JunitTestSuite and then duplicates 37 individual test classes a second time; targets Ciphers (build.xml:113) and TestRunner (build.xml:99) omit depends=build and therefore require ant build first",
+    "both Spongy Castle 1.58.0.0 (org.spongycastle.*) and Bouncy Castle 1.70 (org.bouncycastle.*) are vendored and installed simultaneously as JCE security providers; bcpg-jdk15on-1.58.0.0.jar and bcpkix-jdk15on-1.58.0.0.jar have no direct imports in src/, while jackson-*-2.13.0.jar and bcutil-jdk15on-170.jar act as runtime dependencies of java-jwt-3.1.0.jar and Bouncy Castle PKIX",
+    "java.awt.Point is imported in Adfgvx.java:3 and Playfair.java:3 solely as a 2D coordinate value object (no Swing or AWT GUI exists); dict/dictionary is an unreferenced 26-term spellcheck wordlist rather than a runtime dictionary"
+  ],
+  "cases": [
+    "binary-file",
+    "vendored-code",
+    "no-lockfile",
+    "version-disagree",
+    "dot-folder-facts",
+    "custom-source-roots",
+    "test-only-framework",
+    "needs-build"
+  ]
+}

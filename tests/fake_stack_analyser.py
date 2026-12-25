@@ -3,7 +3,7 @@ release does.
 
 `install(folder)` writes a program in `folder` that runs this file with the record's path; the program appends
 `{argv, cwd, env}` to `folder/calls.jsonl` (`env`: the names of the variables that begin with `NODE_`), copies the
-files named after `--declarations` and `--perimeter` to `folder/declarations.json` and `folder/perimeter.json`, writes
+files named after `--perimeter` to `folder/perimeter.json`, writes
 `ANSWER` to the file after `--output`, and `CATALOGUE` to the file after `--catalogue`.
 `FAKE_STACK_ANALYSER=fail|garbage|sleep` makes it exit with status 1 and a message on stderr, write what is not
 JSON, or sleep.
@@ -52,14 +52,14 @@ def main(record: str, argv: list[str]) -> int:
         handle.write(json.dumps({"argv": argv, "cwd": os.getcwd(),
                                  "env": sorted(name for name in os.environ if name.upper().startswith("NODE_"))})
                      + "\n")
-    for option, copy in (("--declarations", "declarations.json"), ("--perimeter", "perimeter.json")):
-        if _after(argv, option):
-            shutil.copyfile(_after(argv, option), Path(record).parent / copy)
+    if _after(argv, "--perimeter"):
+        shutil.copyfile(_after(argv, "--perimeter"), Path(record).parent / "perimeter.json")
     mode = os.environ.get("FAKE_STACK_ANALYSER")
     if mode == "fail":
         print("Error: the fake failed", file=sys.stderr)
         return 1
     if mode == "sleep":
+        os.chdir(Path(record).parent)  # on Windows it outlives the killed `node.bat` and would hold the run's folder
         time.sleep(3)
     answer = CATALOGUE if "--catalogue" in argv else ANSWER
     Path(_after(argv, "--catalogue") or _after(argv, "--output")).write_text(

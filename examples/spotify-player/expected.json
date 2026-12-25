@@ -108,6 +108,7 @@
   {"name": "Github Actions", "kind": "ci", "evidence": ".github/workflows/ci.yml#L1"},
   {"name": "GitHub", "kind": "releases", "evidence": ".github/workflows/cd.yml#L67"},
   {"name": "Docker Hub", "kind": "registry", "evidence": ".github/workflows/docker.yml#L17"},
+  {"name": "Google Container Registry", "kind": "registry", "evidence": "Dockerfile#L6"},
   {"name": "crates.io", "kind": "registry", "evidence": "scripts/publish#L11"}
  ],
  "needs": {"container": false, "reason": "No build.rs, no proc-macro crate of the project and no generated code: the units, features and dependencies are read from the manifests and Cargo.lock."},
@@ -118,6 +119,9 @@
   "rustfft is declared as \"6\" and resolves to 6.4.1; vergen and html5ever are pinned with =.",
   "The crate and binary are spotify_player while the repository, the Nix package and the Scoop package are spotify-player.",
   "Cargo.lock lists several versions of base64, rand, sha2, which and windows; the spotify_player entry names the one it uses.",
+  "The custom_queue option and the CustomQueue type (spotify_player/src/state/queue.rs) are not wired in: nothing outside the tests builds the queue, and should_use_custom_queue (spotify_player/src/state/mod.rs:86) has no caller.",
+  "The -t/--theme option of docs/config.md:183 is declared (spotify_player/src/cli/mod.rs:183) but no code reads it: the theme comes from app.toml (spotify_player/src/state/mod.rs:47).",
+  "AGENTS.md:35 calls the CLI transport a Unix socket; the code binds a UDP socket on 127.0.0.1 (spotify_player/src/cli/client.rs:45), also on Unix.",
   "The Nix workflow's path filter names spotify_player/Cargo.lock (.github/workflows/nix.yml:7, :12), a file that is not in the repository: the lockfile is Cargo.lock at the root.",
   "One crate holds several parts: the spotify_player binary is the TUI, the CLI client of the running instance, the UDP socket server and, with the daemon feature, a headless daemon."
  ],

@@ -290,6 +290,7 @@ exports[`python lockfile: pyproject.toml > should match everything 1`] = `
   "pyside",
   "pysimplegui",
   "pytest",
+  "pytest-cov",
   "pytorch",
   "pywebview",
   "pyyaml",
@@ -2056,6 +2057,11 @@ exports[`python lockfile: pyproject.toml > should match everything 2`] = `
   ],
   [
     "python",
+    "pytest-cov",
+    "1.0.0",
+  ],
+  [
+    "python",
     "pytest-playwright",
     "1.0.0",
   ],
@@ -2887,6 +2893,7 @@ exports[`python lockfile: requirements.txt > should match everything 1`] = `
   "pyside",
   "pysimplegui",
   "pytest",
+  "pytest-cov",
   "python",
   "pytorch",
   "pywebview",
@@ -4650,6 +4657,11 @@ exports[`python lockfile: requirements.txt > should match everything 2`] = `
   [
     "python",
     "pytest",
+    "1.0.0",
+  ],
+  [
+    "python",
+    "pytest-cov",
     "1.0.0",
   ],
   [

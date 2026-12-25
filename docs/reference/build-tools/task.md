@@ -10,7 +10,7 @@ Family: [Task runners](families/task-runners.md).
 | Support level | 5/5 ([scale](README.md#support-scale)) |
 | Capabilities | static read, model in the container, command nodes, run in step 7; no restore, no step 5 index |
 | Official site | [taskfile.dev](https://taskfile.dev/) · [github.com/go-task/task](https://github.com/go-task/task) |
-| Pinned version | `3.55.0`, the Linux amd64 archive with its SHA-256 (`preparation/task.py`, `VERSION` and `ARCHIVE`) |
+| Project version | [mise](mise.md) installs the declared release or the latest stable release. |
 | Trigger files | `Taskfile.yml`, `taskfile.yml`, `Taskfile.yaml`, `taskfile.yaml`, `Taskfile.dist.yml`, `taskfile.dist.yml`, `Taskfile.dist.yaml`, `taskfile.dist.yaml`, in Task's order (`premap/command_nodes.py`, `TASKFILES`) |
 | `build-tools.json` gate | none: the source runs on every project |
 
@@ -37,8 +37,7 @@ Step 4, for each Taskfile, in its folder:
 task --taskfile <name> --list-all --json
 ```
 
-Preparation (steps 4 and 7): `tar -xzf /daodan/state/in/task.tar.gz -C /daodan/state/tools/bin --no-same-owner task`
-(the paths are `preparation.base.IN` and `T`).
+In steps 4 and 7, [mise](mise.md) prepares the release in Kiri before the command runs.
 
 Step 7: the node's call, `task <name>`.
 

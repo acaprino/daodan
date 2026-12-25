@@ -13,11 +13,16 @@
         "xaml"
       ],
       "technologies": [
-        "Windows App SDK",
-        "WinUI 3",
-        "MSBuild",
-        "Roslyn",
-        "MSIX"
+        "dotnet",
+        "msbuild",
+        "winui",
+        "Microsoft.WindowsAppSDK",
+        "CommunityToolkit.WinUI",
+        "Microsoft.Graphics.Win2D",
+        "ColorCode.WinUI",
+        "Microsoft.Windows.CsWin32",
+        "Microsoft.Windows.CsWinRT",
+        "Microsoft.Windows.SDK.BuildTools.MSIX"
       ],
       "runnable": true,
       "description": "WinUI 3 gallery app that shows the WinUI controls, styles and samples with their XAML and C# code.",
@@ -37,12 +42,15 @@
         "csharp"
       ],
       "technologies": [
-        "Roslyn"
+        "dotnet",
+        "msbuild",
+        "Microsoft.CodeAnalysis.CSharp",
+        "System.Text.Json"
       ],
       "runnable": false,
-      "description": "Roslyn source generator that turns the gallery's control metadata into navigation code at build time.",
-      "category": "module",
-      "kind": "plugin",
+      "description": "Roslyn source generator that turns the gallery control metadata into the map from sample id to page type. Only the build of this repository loads it.",
+      "category": "support",
+      "kind": "tooling",
       "surfaces": []
     },
     {
@@ -55,8 +63,9 @@
         "csharp"
       ],
       "technologies": [
-        ".NET 10",
-        "Roslyn"
+        "dotnet",
+        "msbuild",
+        "Microsoft.CodeAnalysis.CSharp"
       ],
       "runnable": false,
       "description": "Console tool that generates and checks the committed machine-readable sample index catalog/windows-samples.json.",
@@ -74,7 +83,9 @@
         "csharp"
       ],
       "technologies": [
-        "MSTest"
+        "dotnet",
+        "msbuild",
+        "mstest"
       ],
       "runnable": false,
       "description": "MSTest suite that checks the catalog exporter and that the committed sample index is current and conforms to its contract.",
@@ -92,11 +103,14 @@
         "csharp"
       ],
       "technologies": [
-        "MSTest",
-        "WinUI"
+        "dotnet",
+        "msbuild",
+        "mstest",
+        "winui",
+        "Microsoft.WindowsAppSDK"
       ],
       "runnable": false,
-      "description": "MSTest unit tests of the WinUI Gallery app.",
+      "description": "MSTest unit tests of the WinUI Gallery app, run inside a packaged WinUI test window.",
       "category": "support",
       "kind": "test",
       "surfaces": []
@@ -111,14 +125,37 @@
         "csharp"
       ],
       "technologies": [
-        "MSTest",
-        "Appium",
-        "Windows Application Driver"
+        "dotnet",
+        "msbuild",
+        "mstest",
+        "Appium.WebDriver",
+        "Axe.Windows"
       ],
       "runnable": false,
-      "description": "MSTest UI tests that drive the packaged gallery app through Appium and WinAppDriver.",
+      "description": "MSTest UI and accessibility tests that drive the installed gallery package through Appium, WinAppDriver and Axe.Windows.",
       "category": "support",
       "kind": "test",
+      "surfaces": []
+    },
+    {
+      "name": "WinUIGallery.slnx",
+      "root": ".",
+      "manifest": "WinUIGallery.slnx",
+      "tool": "dotnet",
+      "lockfile": null,
+      "languages": [
+        "powershell",
+        "yaml"
+      ],
+      "technologies": [
+        "dotnet",
+        "msbuild",
+        "nuget"
+      ],
+      "runnable": false,
+      "description": "Solution that groups the six projects, with the shared build properties, the package sources, the scripts and the pipelines of the root folder.",
+      "category": "support",
+      "kind": "workspace",
       "surfaces": []
     }
   ],
@@ -127,22 +164,106 @@
       "from": "WinUIGallery",
       "to": "WinUIGallery.SourceGenerator",
       "kind": "build-dependency",
-      "at": "WinUIGallery/WinUIGallery.csproj",
+      "at": "WinUIGallery/WinUIGallery.csproj:145",
       "via": "compile-time analyzer"
     },
     {
       "from": "WinUIGallery.UnitTests",
       "to": "WinUIGallery",
       "kind": "project-reference",
-      "at": "tests/WinUIGallery.UnitTests/WinUIGallery.UnitTests.csproj",
+      "at": "tests/WinUIGallery.UnitTests/WinUIGallery.UnitTests.csproj:38",
       "via": "project reference"
     },
     {
       "from": "WinUIGallery.CatalogExporter.Tests",
       "to": "CatalogExporter",
       "kind": "project-reference",
-      "at": "tests/WinUIGallery.CatalogExporter.Tests/WinUIGallery.CatalogExporter.Tests.csproj",
+      "at": "tests/WinUIGallery.CatalogExporter.Tests/WinUIGallery.CatalogExporter.Tests.csproj:25",
       "via": "project reference"
+    },
+    {
+      "from": "WinUIGallery",
+      "to": "WinUIGallery.SourceGenerator",
+      "kind": "codegen",
+      "at": "WinUIGallery/Pages/ItemPage.xaml.cs:67",
+      "via": "generated NavigationPageMappings class"
+    },
+    {
+      "from": "CatalogExporter",
+      "to": "WinUIGallery",
+      "kind": "assets",
+      "at": "tools/CatalogExporter/CatalogGenerator.cs:88",
+      "via": "reads the control metadata, the sample pages and their code files"
+    },
+    {
+      "from": "WinUIGallery.UITests",
+      "to": "WinUIGallery",
+      "kind": "tests",
+      "at": "tests/WinUIGallery.UITests/SessionManager.cs:200",
+      "via": "WinAppDriver session on the installed package"
+    },
+    {
+      "from": "WinUIGallery.UITests",
+      "to": "WinUIGallery",
+      "kind": "assets",
+      "at": "tests/WinUIGallery.UITests/WinUIGallery.UITests.csproj:24",
+      "via": "copied control metadata that lists the pages to scan"
+    },
+    {
+      "from": "WinUIGallery.UnitTests",
+      "to": "WinUIGallery",
+      "kind": "tests",
+      "at": "tests/WinUIGallery.UnitTests/UnitTests.cs:31",
+      "via": "MSTest calls on the app classes"
+    },
+    {
+      "from": "WinUIGallery.CatalogExporter.Tests",
+      "to": "CatalogExporter",
+      "kind": "tests",
+      "at": "tests/WinUIGallery.CatalogExporter.Tests/ManifestUpToDateTests.cs:31",
+      "via": "MSTest calls on the generator"
+    },
+    {
+      "from": "WinUIGallery.slnx",
+      "to": "WinUIGallery.UITests",
+      "kind": "workspace-member",
+      "at": "WinUIGallery.slnx:20",
+      "via": "project of the solution"
+    },
+    {
+      "from": "WinUIGallery.slnx",
+      "to": "WinUIGallery.UnitTests",
+      "kind": "workspace-member",
+      "at": "WinUIGallery.slnx:31",
+      "via": "project of the solution"
+    },
+    {
+      "from": "WinUIGallery.slnx",
+      "to": "WinUIGallery.CatalogExporter.Tests",
+      "kind": "workspace-member",
+      "at": "WinUIGallery.slnx:51",
+      "via": "project of the solution"
+    },
+    {
+      "from": "WinUIGallery.slnx",
+      "to": "CatalogExporter",
+      "kind": "workspace-member",
+      "at": "WinUIGallery.slnx:61",
+      "via": "project of the solution"
+    },
+    {
+      "from": "WinUIGallery.slnx",
+      "to": "WinUIGallery.SourceGenerator",
+      "kind": "workspace-member",
+      "at": "WinUIGallery.slnx:70",
+      "via": "project of the solution"
+    },
+    {
+      "from": "WinUIGallery.slnx",
+      "to": "WinUIGallery",
+      "kind": "workspace-member",
+      "at": "WinUIGallery.slnx:78",
+      "via": "project of the solution"
     }
   ],
   "externals": [
@@ -152,7 +273,100 @@
       "type": "servizio o API",
       "used_by": [
         ".pipelines/azure-pipelines.yml:45",
-        ".pipelines/azure-pipelines.yml:97"
+        ".pipelines/azure-pipelines.yml:97",
+        ".pipelines/WinUI-Gallery-OneBranch-Official.yml:97",
+        ".pipelines/WinUI-Gallery-Store-Release.yml:78",
+        ".pipelines/WinUI-Gallery-SyncMirror.yml:26"
+      ],
+      "declared_in": [
+        ".pipelines/azure-pipelines.yml",
+        ".pipelines/WinUI-Gallery-OneBranch-Official.yml",
+        ".pipelines/WinUI-Gallery-Store-Release.yml",
+        ".pipelines/WinUI-Gallery-SyncMirror.yml"
+      ]
+    },
+    {
+      "name": "MUX-Dependencies package feed",
+      "type": "servizio o API",
+      "declared_in": [
+        "nuget.config:11"
+      ],
+      "used_by": [
+        ".pipelines/azure-pipelines.yml:24",
+        ".pipelines/WinUI-Gallery-OneBranch-Official.yml:80",
+        ".pipelines/WinUI-Gallery-Store-Release.yml:76"
+      ]
+    },
+    {
+      "name": "Windows Application Driver",
+      "type": "applicazione",
+      "declared_in": [
+        "tests/WinUIGallery.UITests/SessionManager.cs:18"
+      ],
+      "used_by": [
+        "tests/WinUIGallery.UITests/SessionManager.cs:204",
+        "tests/WinUIGallery.UITests/SessionManager.cs:78",
+        ".pipelines/azure-pipelines.yml:92",
+        ".pipelines/WinUI-Gallery-OneBranch-Official.yml:139"
+      ]
+    },
+    {
+      "name": "GitHub",
+      "registry": "github",
+      "type": "servizio o API",
+      "declared_in": [
+        ".pipelines/WinUI-Gallery-SyncMirror.yml:12",
+        "WinUIGallery/Pages/ItemPage.xaml.cs:23"
+      ],
+      "used_by": [
+        "WinUIGallery/Pages/SettingsPage.xaml.cs:158",
+        "WinUIGallery/Controls/PageHeader.xaml.cs:47",
+        "WinUIGallery/Controls/PageHeader.xaml.cs:57",
+        "WinUIGallery/Samples/IconElement/IconElementPage.xaml:75",
+        ".pipelines/WinUI-Gallery-SyncMirror.yml:63"
+      ]
+    },
+    {
+      "name": "Azure Maps",
+      "type": "servizio o API",
+      "declared_in": [
+        "WinUIGallery/Samples/MapControl/MapControlPage.xaml:45"
+      ],
+      "used_by": [
+        "WinUIGallery/Samples/MapControl/MapControlPage.xaml.cs:50",
+        "WinUIGallery/Samples/MapControl/MapControlPage.xaml.cs:57"
+      ]
+    },
+    {
+      "name": "Microsoft Learn",
+      "type": "servizio o API",
+      "declared_in": [
+        "WinUIGallery/Samples/WebView2/WebView2Page.xaml:41"
+      ],
+      "used_by": [
+        "WinUIGallery/Samples/WebView2/WebView2Page.xaml:41",
+        "WinUIGallery/Samples/PersonPicture/PersonPicturePage.xaml.cs:21"
+      ]
+    },
+    {
+      "name": "Microsoft Partner Center",
+      "type": "servizio o API",
+      "declared_in": [
+        ".pipelines/WinUI-Gallery-Store-Release.yml:239"
+      ],
+      "used_by": [
+        ".pipelines/WinUI-Gallery-Store-Release.yml:235"
+      ]
+    },
+    {
+      "name": "WinUI Gallery internal mirror",
+      "type": "servizio o API",
+      "declared_in": [
+        ".pipelines/WinUI-Gallery-SyncMirror.yml:22"
+      ],
+      "used_by": [
+        ".pipelines/WinUI-Gallery-SyncMirror.yml:38",
+        ".pipelines/WinUI-Gallery-SyncMirror.yml:69"
       ]
     }
   ],
@@ -166,8 +380,9 @@
       },
       {
         "module": "CatalogExporter",
-        "at": "tools/CatalogExporter/Program.cs:23",
-        "name": "CatalogExporter generate and check commands"
+        "at": "tools/CatalogExporter/Program.cs:21",
+        "name": "CatalogExporter generate and check commands",
+        "symbol": "tools/CatalogExporter/Program.cs::Main"
       }
     ],
     "test": [
@@ -183,31 +398,429 @@
       },
       {
         "module": "WinUIGallery.UnitTests",
-        "at": "tests/WinUIGallery.UnitTests/UnitTests.cs:28",
+        "at": "tests/WinUIGallery.UnitTests/UnitTests.cs:26",
         "name": "Local WinUI unit tests"
+      },
+      {
+        "module": "WinUIGallery.UnitTests",
+        "at": "tests/WinUIGallery.UnitTests/UnitTestApp.xaml.cs:26",
+        "name": "WinUI host window of the unit tests",
+        "symbol": "tests/WinUIGallery.UnitTests/UnitTestApp.xaml.cs::OnLaunched"
+      },
+      {
+        "module": "WinUIGallery.UnitTests",
+        "at": "tests/WinUIGallery.UnitTests/TableViewLiveItemTests.cs:15",
+        "name": "TableViewLiveItemTests"
+      },
+      {
+        "module": "WinUIGallery.UnitTests",
+        "at": "tests/WinUIGallery.UnitTests/VersionHelperTests.cs:12",
+        "name": "VersionHelperTests"
+      },
+      {
+        "module": "WinUIGallery.UnitTests",
+        "at": "tests/WinUIGallery.UnitTests/IconSvgExporterTests.cs:17",
+        "name": "IconSvgExporterTests"
+      },
+      {
+        "module": "WinUIGallery.UnitTests",
+        "at": "tests/WinUIGallery.UnitTests/TableViewHierarchyItemTests.cs:15",
+        "name": "TableViewHierarchyItemTests"
+      },
+      {
+        "module": "WinUIGallery.UnitTests",
+        "at": "tests/WinUIGallery.UnitTests/TableViewSampleItemTests.cs:16",
+        "name": "TableViewSampleItemTests"
+      },
+      {
+        "module": "WinUIGallery.CatalogExporter.Tests",
+        "at": "tests/WinUIGallery.CatalogExporter.Tests/CatalogGeneratorTests.cs:14",
+        "name": "CatalogGeneratorTests"
+      },
+      {
+        "module": "WinUIGallery.CatalogExporter.Tests",
+        "at": "tests/WinUIGallery.CatalogExporter.Tests/ChartSamplesTests.cs:10",
+        "name": "ChartSamplesTests"
+      },
+      {
+        "module": "WinUIGallery.CatalogExporter.Tests",
+        "at": "tests/WinUIGallery.CatalogExporter.Tests/CodeDeclarationsTests.cs:19",
+        "name": "CodeDeclarationsTests"
+      },
+      {
+        "module": "WinUIGallery.CatalogExporter.Tests",
+        "at": "tests/WinUIGallery.CatalogExporter.Tests/ContractConformanceTests.cs:23",
+        "name": "ContractConformanceTests"
+      },
+      {
+        "module": "WinUIGallery.CatalogExporter.Tests",
+        "at": "tests/WinUIGallery.CatalogExporter.Tests/ManifestUpToDateTests.cs:18",
+        "name": "ManifestUpToDateTests"
+      },
+      {
+        "module": "WinUIGallery.CatalogExporter.Tests",
+        "at": "tests/WinUIGallery.CatalogExporter.Tests/SampleBundleParserTests.cs:16",
+        "name": "SampleBundleParserTests"
+      },
+      {
+        "module": "WinUIGallery.CatalogExporter.Tests",
+        "at": "tests/WinUIGallery.CatalogExporter.Tests/SubstitutionResolverTests.cs:17",
+        "name": "SubstitutionResolverTests"
+      },
+      {
+        "module": "WinUIGallery.CatalogExporter.Tests",
+        "at": "tests/WinUIGallery.CatalogExporter.Tests/TableViewSamplesTests.cs:12",
+        "name": "TableViewSamplesTests"
+      },
+      {
+        "module": "WinUIGallery.CatalogExporter.Tests",
+        "at": "tests/WinUIGallery.CatalogExporter.Tests/TokenFallbackTests.cs:19",
+        "name": "TokenFallbackTests"
+      },
+      {
+        "module": "WinUIGallery.CatalogExporter.Tests",
+        "at": "tests/WinUIGallery.CatalogExporter.Tests/XamlFragmentTests.cs:18",
+        "name": "XamlFragmentTests"
+      },
+      {
+        "module": "WinUIGallery.UITests",
+        "at": "tests/WinUIGallery.UITests/SessionManager.cs:48",
+        "name": "Assembly setup of the driver session",
+        "symbol": "tests/WinUIGallery.UITests/SessionManager.cs::Setup"
+      },
+      {
+        "module": "WinUIGallery.UITests",
+        "at": "tests/WinUIGallery.UITests/Tests/AxeScanAllTests.cs:17",
+        "name": "AxeScanAll"
+      },
+      {
+        "module": "WinUIGallery.UITests",
+        "at": "tests/WinUIGallery.UITests/Tests/AccessibleNames.cs:14",
+        "name": "AccessibleNames"
+      },
+      {
+        "module": "WinUIGallery.UITests",
+        "at": "tests/WinUIGallery.UITests/Tests/Button.cs:10",
+        "name": "Button"
+      },
+      {
+        "module": "WinUIGallery.UITests",
+        "at": "tests/WinUIGallery.UITests/Tests/Chart.cs:10",
+        "name": "Chart"
+      },
+      {
+        "module": "WinUIGallery.UITests",
+        "at": "tests/WinUIGallery.UITests/Tests/CheckBox.cs:10",
+        "name": "CheckBox"
+      },
+      {
+        "module": "WinUIGallery.UITests",
+        "at": "tests/WinUIGallery.UITests/Tests/ComboBox.cs:11",
+        "name": "ComboBox"
+      },
+      {
+        "module": "WinUIGallery.UITests",
+        "at": "tests/WinUIGallery.UITests/Tests/DatePicker.cs:12",
+        "name": "DatePicker"
+      },
+      {
+        "module": "WinUIGallery.UITests",
+        "at": "tests/WinUIGallery.UITests/Tests/MediaPlayerElement.cs:11",
+        "name": "MediaPlayerElement"
+      },
+      {
+        "module": "WinUIGallery.UITests",
+        "at": "tests/WinUIGallery.UITests/Tests/PersonPicture.cs:9",
+        "name": "PersonPicture"
+      },
+      {
+        "module": "WinUIGallery.UITests",
+        "at": "tests/WinUIGallery.UITests/Tests/ProgressBar.cs:10",
+        "name": "ProgressBar"
+      },
+      {
+        "module": "WinUIGallery.UITests",
+        "at": "tests/WinUIGallery.UITests/Tests/RadioButton.cs:10",
+        "name": "RadioButton"
+      },
+      {
+        "module": "WinUIGallery.UITests",
+        "at": "tests/WinUIGallery.UITests/Tests/SearchResults.cs:11",
+        "name": "SearchResults"
+      },
+      {
+        "module": "WinUIGallery.UITests",
+        "at": "tests/WinUIGallery.UITests/Tests/Slider.cs:11",
+        "name": "Slider"
+      },
+      {
+        "module": "WinUIGallery.UITests",
+        "at": "tests/WinUIGallery.UITests/Tests/TextBlock.cs:10",
+        "name": "TextBlock"
+      },
+      {
+        "module": "WinUIGallery.UITests",
+        "at": "tests/WinUIGallery.UITests/Tests/TextBox.cs:13",
+        "name": "TextBox"
+      },
+      {
+        "module": "WinUIGallery.UITests",
+        "at": "tests/WinUIGallery.UITests/Tests/ToggleButton.cs:10",
+        "name": "ToggleButton"
+      },
+      {
+        "module": "WinUIGallery.UITests",
+        "at": "tests/WinUIGallery.UITests/Tests/ToggleSwitch.cs:11",
+        "name": "ToggleSwitch"
+      }
+    ],
+    "page": [
+      {
+        "module": "WinUIGallery",
+        "name": "Home",
+        "at": "WinUIGallery/Pages/HomePage.xaml:13"
+      },
+      {
+        "module": "WinUIGallery",
+        "name": "All controls",
+        "at": "WinUIGallery/Pages/AllControlsPage.xaml:13"
+      },
+      {
+        "module": "WinUIGallery",
+        "name": "Control category",
+        "at": "WinUIGallery/Pages/SectionPage.xaml:13"
+      },
+      {
+        "module": "WinUIGallery",
+        "name": "Sample page host",
+        "at": "WinUIGallery/Pages/ItemPage.xaml:13"
+      },
+      {
+        "module": "WinUIGallery",
+        "name": "Search results",
+        "at": "WinUIGallery/Pages/SearchResultsPage.xaml:2"
+      },
+      {
+        "module": "WinUIGallery",
+        "name": "Settings",
+        "at": "WinUIGallery/Pages/SettingsPage.xaml:2"
+      }
+    ],
+    "activation": [
+      {
+        "module": "WinUIGallery",
+        "name": "winui3gallery protocol",
+        "at": "WinUIGallery/Package.appxmanifest:38",
+        "symbol": "WinUIGallery/App.xaml.cs::EnsureWindow"
+      },
+      {
+        "module": "WinUIGallery",
+        "name": "winui3gallerydev protocol of the Debug package",
+        "at": "WinUIGallery/Package.Dev.appxmanifest:38",
+        "symbol": "WinUIGallery/App.xaml.cs::EnsureWindow"
+      },
+      {
+        "module": "WinUIGallery",
+        "name": "winuigallery.com and xamlcontrolsgallery.com links",
+        "at": "WinUIGallery/Package.appxmanifest:33",
+        "symbol": "WinUIGallery/App.xaml.cs::EnsureWindow"
+      },
+      {
+        "module": "WinUIGallery",
+        "name": "jump list item",
+        "at": "WinUIGallery/App.xaml.cs:145",
+        "symbol": "WinUIGallery/App.xaml.cs::EnsureWindow"
+      }
+    ],
+    "event": [
+      {
+        "module": "WinUIGallery",
+        "name": "unhandled exception",
+        "at": "WinUIGallery/App.xaml.cs:35",
+        "symbol": "WinUIGallery/App.xaml.cs::HandleExceptions"
+      }
+    ],
+    "source_generator": [
+      {
+        "module": "WinUIGallery.SourceGenerator",
+        "name": "NavigationPageMapperGenerator",
+        "at": "WinUIGallery.SourceGenerator/NavigationPageMapperGenerator.cs:10",
+        "symbol": "WinUIGallery.SourceGenerator/NavigationPageMapperGenerator.cs::Execute"
       }
     ]
   },
-  "routes": [],
-  "external_calls": [],
+  "routes": [
+    {
+      "module": "WinUIGallery",
+      "method": "URL",
+      "path": "winui3gallery://item/[UniqueId]",
+      "handler": "WinUIGallery/App.xaml.cs::App.EnsureWindow",
+      "at": "WinUIGallery/App.xaml.cs:138",
+      "caller": "WinUIGallery/Helpers/ProtocolActivationClipboardHelper.cs:33"
+    },
+    {
+      "module": "WinUIGallery",
+      "method": "URL",
+      "path": "winui3gallery://category/[UniqueId]",
+      "handler": "WinUIGallery/App.xaml.cs::App.EnsureWindow",
+      "at": "WinUIGallery/App.xaml.cs:134",
+      "caller": "WinUIGallery/Helpers/ProtocolActivationClipboardHelper.cs:39"
+    },
+    {
+      "module": "WinUIGallery",
+      "method": "URL",
+      "path": "winui3gallery:///AllControls",
+      "handler": "WinUIGallery/App.xaml.cs::App.EnsureWindow",
+      "at": "WinUIGallery/App.xaml.cs:126"
+    },
+    {
+      "module": "WinUIGallery",
+      "method": "URL",
+      "path": "winui3gallery:///NewControls",
+      "handler": "WinUIGallery/App.xaml.cs::App.EnsureWindow",
+      "at": "WinUIGallery/App.xaml.cs:130"
+    }
+  ],
+  "external_calls": [
+    {
+      "caller": "WinUIGallery/Pages/SettingsPage.xaml.cs:158",
+      "to": "GitHub",
+      "kind": "browser",
+      "what": "Open the form for a new issue of the gallery"
+    },
+    {
+      "caller": "WinUIGallery/Controls/PageHeader.xaml.cs:47",
+      "to": "GitHub",
+      "kind": "browser",
+      "what": "Link to the C# source of the open sample page"
+    },
+    {
+      "caller": "WinUIGallery/Controls/PageHeader.xaml.cs:48",
+      "to": "GitHub",
+      "kind": "browser",
+      "what": "Link to the XAML source of the open sample page"
+    },
+    {
+      "caller": "WinUIGallery/Controls/PageHeader.xaml.cs:57",
+      "to": "GitHub",
+      "kind": "browser",
+      "what": "Link to the source of the control in the WinUI repository"
+    },
+    {
+      "caller": "WinUIGallery/Samples/IconElement/IconElementPage.xaml:75",
+      "to": "GitHub",
+      "kind": "http",
+      "what": "Load the SVG image of the ImageIcon example"
+    },
+    {
+      "caller": "WinUIGallery/Samples/WebView2/WebView2Page.xaml:41",
+      "to": "Microsoft Learn",
+      "kind": "http",
+      "what": "Load the WinUI documentation page in the embedded WebView2"
+    },
+    {
+      "caller": "WinUIGallery/Samples/PersonPicture/PersonPicturePage.xaml.cs:21",
+      "to": "Microsoft Learn",
+      "kind": "http",
+      "what": "Load the sample profile picture"
+    },
+    {
+      "caller": "WinUIGallery/Samples/MapControl/MapControlPage.xaml.cs:50",
+      "to": "Azure Maps",
+      "kind": "http",
+      "what": "Give MapControl the service token that the user typed, so that it loads the map"
+    },
+    {
+      "caller": "tests/WinUIGallery.UITests/SessionManager.cs:204",
+      "to": "Windows Application Driver",
+      "kind": "http",
+      "what": "Open a WebDriver session on the installed gallery"
+    },
+    {
+      "caller": "tests/WinUIGallery.UITests/SessionManager.cs:78",
+      "to": "Windows Application Driver",
+      "kind": "process",
+      "what": "Start the installed driver when no session can be opened"
+    },
+    {
+      "caller": ".pipelines/WinUI-Gallery-Store-Release.yml:235",
+      "to": "Microsoft Partner Center",
+      "kind": "http",
+      "what": "Submit the MSIX bundle for Store certification with manual publishing"
+    },
+    {
+      "caller": ".pipelines/WinUI-Gallery-SyncMirror.yml:63",
+      "to": "GitHub",
+      "kind": "git",
+      "what": "Fetch the source branch of the public repository"
+    },
+    {
+      "caller": ".pipelines/WinUI-Gallery-SyncMirror.yml:69",
+      "to": "WinUI Gallery internal mirror",
+      "kind": "git",
+      "what": "Push the merged branch to the mirror"
+    }
+  ],
   "stores": {
     "Control catalog metadata": {
       "kind": "bundled JSON",
-      "declared_in": "WinUIGallery/Helpers/ControlInfoDataSource.cs:93",
+      "declared_in": "WinUIGallery/SampleSupport/Data/ControlInfoData.json",
       "reads": [
-        "WinUIGallery/Helpers/ControlInfoDataSource.cs:93"
+        "WinUIGallery/Helpers/ControlInfoDataSource.cs:93",
+        "WinUIGallery.SourceGenerator/NavigationPageMapperGenerator.cs:46",
+        "tools/CatalogExporter/CatalogGenerator.cs:88",
+        "tests/WinUIGallery.UITests/Tests/AxeScanAllTests.cs:91"
       ],
-      "writes": []
+      "writes": [],
+      "holds": "19 groups with 127 controls: titles, tags, documentation links and related controls"
     },
     "Generated sample catalog": {
       "kind": "generated JSON",
       "declared_in": "catalog/windows-samples.json",
       "reads": [
-        "tools/CatalogExporter/Program.cs:63"
+        "tools/CatalogExporter/Program.cs:70",
+        "tests/WinUIGallery.CatalogExporter.Tests/ManifestUpToDateTests.cs:30"
       ],
       "writes": [
         "tools/CatalogExporter/Program.cs:57"
-      ]
+      ],
+      "holds": "Published index of the samples with their XAML and C# code"
+    },
+    "Gallery app data": {
+      "kind": "Windows application data settings",
+      "declared_in": "WinUIGallery/Helpers/SettingsHelper/Providers/SettingsProviderFactory.cs:11",
+      "reads": [
+        "WinUIGallery/Helpers/SettingsHelper/Providers/ApplicationDataSettingsProvider.cs:28",
+        "WinUIGallery/MainWindow.xaml.cs:74",
+        "WinUIGallery/Helpers/SettingsHelper/SettingsMigration.cs:30"
+      ],
+      "writes": [
+        "WinUIGallery/Helpers/SettingsHelper/Providers/ApplicationDataSettingsProvider.cs:69",
+        "WinUIGallery/MainWindow.xaml.cs:91",
+        "WinUIGallery/Helpers/SettingsHelper/SettingsMigration.cs:59",
+        "WinUIGallery/Helpers/SettingsHelper/SettingsMigration.cs:75"
+      ],
+      "holds": "Theme, navigation position, favourites, recently visited samples, first run flag, copy link tip and window size"
+    },
+    "Sample code files": {
+      "kind": "bundled text files",
+      "declared_in": "WinUIGallery/WinUIGallery.csproj:109",
+      "reads": [
+        "WinUIGallery/Controls/ControlExample.xaml.cs:280",
+        "WinUIGallery/Controls/SampleCodePresenter.xaml.cs:200",
+        "tools/CatalogExporter/CatalogGenerator.cs:475"
+      ],
+      "writes": [],
+      "holds": "526 text files with the XAML and C# code shown beside the samples"
+    },
+    "Icon metadata": {
+      "kind": "bundled JSON",
+      "declared_in": "WinUIGallery/Samples/Iconography/IconsData.json",
+      "reads": [
+        "WinUIGallery/Helpers/IconsDataSource.cs:31"
+      ],
+      "writes": [],
+      "holds": "Icons of the Iconography page with their code points, names and tags"
     }
   },
   "config": [
@@ -222,12 +835,88 @@
     {
       "name": "CI x64 Debug publish profile",
       "at": ".pipelines/azure-pipelines.yml:50"
+    },
+    {
+      "name": "Standalone build or build inside the WinUI repository",
+      "at": "Directory.Build.props:20"
+    },
+    {
+      "name": "Appx flavors of the standalone build",
+      "at": "WinUIGallery/Directory.Build.props:23"
+    },
+    {
+      "name": "Packaged and unpackaged configurations",
+      "at": "WinUIGallery/WinUIGallery.csproj:24"
+    },
+    {
+      "name": "Self-contained Windows App SDK runtime",
+      "at": "WinUIGallery/WinUIGallery.csproj:38"
+    },
+    {
+      "name": "Release package manifest",
+      "at": "WinUIGallery/WinUIGallery.csproj:88"
+    },
+    {
+      "name": "Debug package manifest",
+      "at": "WinUIGallery/WinUIGallery.csproj:91"
+    },
+    {
+      "name": "App version copied into both package manifests",
+      "at": "WinUIGallery/WinUIGallery.csproj:189"
+    },
+    {
+      "name": "Package manifest of the unit test host",
+      "at": "tests/WinUIGallery.UnitTests/Package.appxmanifest:10"
+    },
+    {
+      "name": "Common targets of the app build",
+      "at": "WinUIGallery/Directory.Build.targets"
+    },
+    {
+      "name": "NuGet package sources",
+      "at": "nuget.config:11"
+    },
+    {
+      "name": "Test signing certificate path",
+      "at": "WinUIGallery/WinUIGallery.csproj:69"
+    },
+    {
+      "name": "WinAppDriver address of the UI tests",
+      "at": "tests/WinUIGallery.UITests/SessionManager.cs:18"
+    },
+    {
+      "name": "Store release version, track and flight",
+      "at": ".pipelines/WinUI-Gallery-Store-Release.yml:14"
     }
   ],
   "gaps": [
     {
-      "what": "Live gallery and UI automation depend on Windows.",
-      "why": "The catalog tool and its tests target .NET 10 without the Gallery's WinUI project reference."
+      "what": "Behaviour of most sample pages",
+      "why": "The app has 127 sample pages under WinUIGallery/Samples. Seven are shown one by one: Button and six that use files, a camera, notifications or the network. Others also use Windows services, for example Clipboard, StoragePickers, JumpList, BadgeNotificationManager and MediaPlayerElement. They repeat the same kinds of call and are represented by the sample page host."
+    },
+    {
+      "what": "Azure Pipelines templates outside the repository",
+      "why": "The OneBranch, Store release and mirror pipelines name governed templates of other repositories. Their steps, the OneBranch container image and the static analysis cannot be read here."
+    },
+    {
+      "what": "UI tests of the OneBranch pipeline and the driver port",
+      "why": "WinUI-Gallery-OneBranch-Official.yml:143 starts WinAppDriver with 4724, while SessionManager.cs:18 calls port 4723. The tests start their own driver when the first session fails, so only a pipeline run shows which driver answers."
+    },
+    {
+      "what": "Web side of the winuigallery.com and xamlcontrolsgallery.com links",
+      "why": "Both hosts are declared in the package manifests. The association files that let Windows open the app are served by the sites and are not in the repository."
+    },
+    {
+      "what": "Service endpoints used by MapControl and WebView2",
+      "why": "The controls come from the Windows App SDK. The repository gives them a token and an address, and their own requests are not in its source."
+    },
+    {
+      "what": "Store account and StoreBroker connection",
+      "why": "The pipeline names a service connection of Azure DevOps. The Partner Center account, the flights and their testers are configured outside the repository."
+    },
+    {
+      "what": "Saved session state of the pages",
+      "why": "SuspensionManager and NavigationHelper hold code that saves and restores page state, but no caller saves the state or registers the frame: MainWindow.GetRootFrame has no caller. It is not shown as a store or a flow."
     }
   ]
 }

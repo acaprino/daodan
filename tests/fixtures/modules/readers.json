@@ -1102,7 +1102,7 @@
       ],
       [
         "lib",
-        "workspace-member",
+        "terraform-root",
         "lib",
         []
       ]

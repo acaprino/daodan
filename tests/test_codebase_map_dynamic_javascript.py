@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import json
 import os
+import shlex
 import shutil
 import signal
 import subprocess
@@ -317,8 +318,8 @@ def test_fastapi_s_playwright_tests_run_as_before(tmp_path):
     played = Played({}, {"execute.log": "DAODAN-DYNAMIC 0 exit 1 3\nDAODAN-DYNAMIC 1 exit 1 2\n"})
     observe(tmp_path, played, runs=planned["runs"], files=files)
     execute = played.given["command"][-1]
-    assert "\nrun 0 . test\n" in execute
-    assert f"\nrun 1 frontend test {observer.IN}/{observer.PLAYWRIGHT_CONTROLS.name}\n" in execute
+    assert " run 0 . npm test\n" in execute
+    assert f" run 1 frontend npm test {observer.IN}/{observer.PLAYWRIGHT_CONTROLS.name}\n" in execute
 
 
 def test_a_script_that_runs_bun_has_the_bun_the_project_declares(tmp_path):
@@ -342,8 +343,8 @@ def test_a_run_declared_by_another_script_runs_that_script(tmp_path):
                     {"execute.log": "DAODAN-DYNAMIC 0 exit 0 3\nDAODAN-DYNAMIC 1 exit 1 2\n"})
     result = observe(tmp_path, played, runs=planned["runs"])
     execute = played.given["command"][-1]
-    assert f'timeout -k 30 {observer.LIMIT} npm run "$3"' in execute
-    assert "\nrun 0 . test\n" in execute and "\nrun 1 . frontend:test\n" in execute
+    assert f'timeout -k 30 {observer.LIMIT} "$3" run "$4"' in execute
+    assert " run 0 . npm test\n" in execute and " run 1 . npm frontend:test\n" in execute
     assert [test["declared_in"] for test in result["runs"]] == ["package.json#scripts.test",
                                                                  "package.json#scripts.frontend:test"]
     assert any(gap["detail"].startswith("npm run frontend:test in . exited with code 1") for gap in result["gaps"])
@@ -413,6 +414,30 @@ def test_the_preparation_reaches_the_hosts_the_project_declares(tmp_path):
     played = Played({"tests-0.log": "ok\n"}, {"execute.log": "DAODAN-DYNAMIC 0 exit 0 3\n"})
     observe(tmp_path, played, declared={"hosts": ("npm.corp.example",), "where": {}})  # as dynamic.run adds it
     assert "npm.corp.example" in played.given["registries"]
+
+
+def test_recorded_package_scripts_use_the_manager_of_each_restore(tmp_path):
+    files = {
+        "package.json": json.dumps({"name": "root", "packageManager": "pnpm@10.34.5"}),
+        "pnpm-lock.yaml": "lockfileVersion: '9.0'\n",
+        "pnpm-workspace.yaml": "packages:\n  - packages/*\n",
+        "packages/web/package.json": package("vitest"),
+        "tools/package.json": package("jest"), "tools/yarn.lock": "",
+        "other/package.json": package("mocha"), "other/package-lock.json": "{}",
+        "api/package.json": package("bun test"), "api/bun.lock": "{}",
+    }
+    tests = [entry("packages/web", "vitest"), entry("tools", "jest"), entry("other", "mocha"), entry("api", "bun"),
+             {**entry("packages/web", "vitest"), "script": True, "argv": ["npm", "run", "chosen"]}]
+    played = Played({}, {"execute.log": "".join(f"DAODAN-DYNAMIC {i} exit 1 1\n" for i in range(len(tests)))})
+    result = observe(tmp_path, played, runs=tests, files=files, roots=["", "packages/web", "tools", "other", "api"])
+    prepare, execute = played.given["prepare"][-1], played.given["command"][-1]
+    assert "corepack enable" in prepare and "pnpm yarn" in prepare
+    assert " run 0 packages/web pnpm test\n" in execute
+    assert " run 1 tools yarn test\n" in execute
+    assert " run 2 other npm test\n" in execute
+    assert " bun_run 3 api 'exec bun run test'\n" in execute
+    assert " script 4 packages/web 'exec npm run chosen'\n" in execute
+    assert any(gap["detail"].startswith("pnpm run test in packages/web") for gap in result["gaps"])
 
 
 def test_playwright_control_observations_stay_with_their_document_and_test_run(tmp_path):
@@ -516,15 +541,16 @@ def test_the_tests_run_as_declared_under_the_recorder_and_only_in_the_container(
     prepare, execute = given["prepare"][-1], given["command"][-1]
     # the preparation, with the registries: Node, the Babel the recorder prints with, the project's own restore
     assert "node-v" in prepare and f"@babel/core@{observer.BABEL}" in prepare
-    assert "npm ci" in prepare and "for f in '.'" in prepare
+    # Each restore now has its own sh -c argument, quoted for the outer preparation.
+    assert any("npm ci" in arg and "for f in '.'" in arg for arg in shlex.split(prepare))
     assert set(preparation.NODE_REGISTRIES) <= set(given["registries"])
     # the execution: the declared script, the recorder preloaded, nothing of the project changed
     assert 'NODE_OPTIONS="--require /daodan/state/in/javascript_record.js"' in execute
     assert "DYN_TEST_INSPECTOR=1" in execute and "DYN_TEST_INSPECTOR" not in prepare
     assert "DYN_ROOT=/work" in execute and "DYN_BABEL=/daodan/state/tools/npm/lib/node_modules/@babel/core" in execute
     assert "TURBO_ENV_MODE=loose" in execute  # Turborepo's tasks get the recorder's variables too
-    assert execute.index("CIRCLE_NODE_TOTAL") < execute.index("\nrun 0 . test\n")
-    assert f'timeout -k 30 {observer.LIMIT} npm run "$3"' in execute and "\nrun 0 . test\n" in execute
+    assert execute.index("CIRCLE_NODE_TOTAL") < execute.index(" run 0 . npm test\n")
+    assert f'timeout -k 30 {observer.LIMIT} "$3" run "$4"' in execute and " run 0 . npm test\n" in execute
     assert "npm ci" not in execute and "npm install" not in execute
     assert played.inputs["/daodan/state/in/javascript_record.js"] == observer.RECORDER
     assert given["outputs"] == ["/daodan/out"] and given["env"]["CI"] == "true"
@@ -551,7 +577,7 @@ def test_bun_shim_is_scoped_to_native_test_runs(tmp_path):
     result = observe(tmp_path, played, runs=runs)
     assert f"bun@{preparation.BUN}" in played.given["prepare"][-1]
     execute = played.given["command"][-1]
-    assert "\nbun_run 0 . 'exec npm run test'\n" in execute and "\nrun 1 . test\n" in execute
+    assert " bun_run 0 . 'exec npm run test'\n" in execute and " run 1 . npm test\n" in execute
     for path in (observer.BUN_RECORDER, observer.BUN_LAUNCHER):
         assert played.inputs[f"{observer.IN}/{path.name}"] == path
     [gap] = [gap for gap in result["gaps"] if gap.get("path") == "." and gap["kind"] == "not_observed"]
@@ -634,6 +660,11 @@ def test_what_a_project_process_forged_in_an_observation_file_is_left_out(tmp_pa
     ("exit 1 2", {"tests-0.log": "Error: connect ECONNREFUSED 127.0.0.1:5432\n",
                   "observed-0-7-0.json": observed(site("a.js", 1, 2, "f", FIRST))},
      "services_unreachable", "ran", "(127.0.0.1:5432 ×1): the tests run behind the run's proxy and with only the services"),
+    # the run's gateway refusing an outside host: the TLS alert access_denied, which names no address
+    ("exit 1 2", {"tests-0.log": "Error: write EPROTO C0E7:error:0A000419:SSL routines:ssl3_read_bytes:tlsv1 alert "
+                                 "access denied:../deps/openssl/openssl/ssl/record/rec_layer_s3.c:1605:SSL alert number 49\n",
+                  "observed-0-7-0.json": observed(site("a.js", 1, 2, "f", FIRST))},
+     "services_unreachable", "ran", "1 lines of its log report a refused connection or an unreachable host: the tests"),
     ("exit 0 2", {"tests-0.log": "ok\n", "observed-0-7-0.json": observed(site("a.js", 1, 2, "f", FIRST)),
                   "observed-0-9-0.json": observed(site("a.js", 2, 0, "f", FIRST), final=False)},
      "processes_killed", "ran", "1 process of the run ended with no exit handler"),

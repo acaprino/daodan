@@ -53,6 +53,11 @@
         },
         {
           "tool": "python",
+          "version": "3.14",
+          "declared_in": ".github/workflows/build.yml"
+        },
+        {
+          "tool": "python",
           "version": "3.13",
           "declared_in": ".github/workflows/cyber.yml"
         },
@@ -86,7 +91,6 @@
         "pyjwt",
         "msgpack",
         "requests",
-        "jinja2",
         "chevron",
         "mcp",
         "zeroconf",
@@ -122,7 +126,19 @@
         "playwright",
         "ruff",
         "sphinx",
-        "snapcraft"
+        "snapcraft",
+        "jinja",
+        "nvidia-ml-py",
+        "pymdstat",
+        "batinfo",
+        "pysmart",
+        "python-dateutil",
+        "shtab",
+        "windows-curses",
+        "make",
+        "docker-compose",
+        "pre-commit",
+        "github.actions"
       ],
       "start": {
         "command": "python -m glances -C conf/glances.conf -s",
@@ -172,8 +188,7 @@
         "webpack-dev-server",
         "vue-loader",
         "terser",
-        "eslint",
-        "prettier"
+        "eslint"
       ],
       "start": {
         "command": "webpack serve --mode=development",
@@ -216,6 +231,13 @@
       "kind": "http",
       "declared_in": "glances/outputs/static/webpack.config.js:93",
       "via": "dev-proxy"
+    },
+    {
+      "from": "Glances",
+      "to": "glances/outputs/static",
+      "kind": "tests",
+      "declared_in": "tests/test_webui_js.py:34",
+      "via": "node-test-runner"
     }
   ],
   "externals": [
@@ -293,7 +315,7 @@
       "type": "database",
       "declared_in": [
         "pyproject.toml:73",
-        "glances/exports/glances_clickhouse/export.py:100"
+        "glances/exports/glances_clickhouse/export.py:107"
       ],
       "used_by": [
         "glances/exports/glances_clickhouse/export.py::Export"
@@ -478,6 +500,217 @@
       ],
       "used_by": [
         ".github/workflows/build_docker.yml"
+      ]
+    },
+    {
+      "name": "libvirt",
+      "type": "altro",
+      "declared_in": [
+        "glances/plugins/vms/engines/virsh.py:24",
+        "glances/plugins/vms/engines/virsh.py:46"
+      ],
+      "used_by": [
+        "glances/plugins/vms/engines/virsh.py"
+      ]
+    },
+    {
+      "name": "Multipass",
+      "type": "altro",
+      "declared_in": [
+        "glances/plugins/vms/engines/multipass.py:22",
+        "glances/plugins/vms/engines/multipass.py:52"
+      ],
+      "used_by": [
+        "glances/plugins/vms/engines/multipass.py"
+      ]
+    },
+    {
+      "name": "MQTT broker",
+      "type": "coda",
+      "declared_in": [
+        "pyproject.toml:82",
+        "glances/exports/glances_mqtt/export.py:128"
+      ],
+      "used_by": [
+        "glances/exports/glances_mqtt/export.py"
+      ]
+    },
+    {
+      "name": "StatsD",
+      "type": "servizio o API",
+      "declared_in": [
+        "glances/exports/glances_statsd/export.py:63"
+      ],
+      "used_by": [
+        "glances/exports/glances_statsd/export.py"
+      ]
+    },
+    {
+      "name": "Riemann",
+      "type": "servizio o API",
+      "declared_in": [
+        "glances/exports/glances_riemann/export.py:52"
+      ],
+      "used_by": [
+        "glances/exports/glances_riemann/export.py"
+      ]
+    },
+    {
+      "name": "ZeroMQ subscribers",
+      "type": "coda",
+      "declared_in": [
+        "glances/exports/glances_zeromq/export.py:57"
+      ],
+      "used_by": [
+        "glances/exports/glances_zeromq/export.py"
+      ]
+    },
+    {
+      "name": "REST metrics endpoint",
+      "type": "servizio o API",
+      "declared_in": [
+        "glances/exports/glances_restful/export.py:69"
+      ],
+      "used_by": [
+        "glances/exports/glances_restful/export.py"
+      ]
+    },
+    {
+      "name": "Model provider via LiteLLM",
+      "type": "servizio o API",
+      "declared_in": [
+        "glances/plugins/llm_reporter/llm_reporter.py:164"
+      ],
+      "used_by": [
+        "glances/plugins/llm_reporter/llm_reporter.py"
+      ]
+    },
+    {
+      "name": "Public IP lookup API",
+      "type": "servizio o API",
+      "declared_in": [
+        "glances/plugins/ip/model.py:318"
+      ],
+      "used_by": [
+        "glances/plugins/ip/model.py"
+      ]
+    },
+    {
+      "name": "Remote Glances servers",
+      "type": "servizio o API",
+      "declared_in": [
+        "glances/client.py:435",
+        "glances/servers_list.py:213",
+        "glances/zeroconf.py:104"
+      ],
+      "used_by": [
+        "glances/client.py",
+        "glances/servers_list.py",
+        "glances/zeroconf.py"
+      ]
+    },
+    {
+      "name": "Monitored hosts and web URLs",
+      "type": "servizio o API",
+      "declared_in": [
+        "glances/plugins/ports/scanner.py:103",
+        "glances/plugins/ports/scanner.py:211"
+      ],
+      "used_by": [
+        "glances/plugins/ports/scanner.py::ThreadScanner"
+      ]
+    },
+    {
+      "registry": "pypi",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/build.yml:63"
+      ],
+      "used_by": [
+        ".github/workflows/build.yml"
+      ]
+    },
+    {
+      "name": "TestPyPI",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/build.yml:91"
+      ],
+      "used_by": [
+        ".github/workflows/build.yml"
+      ]
+    },
+    {
+      "registry": "github",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/needs_contributor.yml:18",
+        ".github/workflows/cyber.yml:31",
+        "snap/snapcraft.yaml:71"
+      ],
+      "used_by": [
+        ".github/workflows/needs_contributor.yml",
+        ".github/workflows/inactive_issues.yml",
+        ".github/workflows/cyber.yml",
+        "snap/snapcraft.yaml"
+      ]
+    },
+    {
+      "registry": "github.actions",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/ci.yml:1"
+      ],
+      "used_by": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/quality.yml",
+        ".github/workflows/test.yml",
+        ".github/workflows/webui.yml",
+        ".github/workflows/build.yml",
+        ".github/workflows/build_docker.yml",
+        ".github/workflows/cyber.yml",
+        ".github/workflows/inactive_issues.yml",
+        ".github/workflows/needs_contributor.yml"
+      ]
+    },
+    {
+      "registry": "github.codeql",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/quality.yml:55"
+      ],
+      "used_by": [
+        ".github/workflows/quality.yml"
+      ]
+    },
+    {
+      "registry": "dependabot",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/dependabot.yml:2"
+      ],
+      "used_by": [
+        ".github/dependabot.yml"
+      ]
+    },
+    {
+      "registry": "readthedocs",
+      "type": "servizio o API",
+      "declared_in": [
+        ".readthedocs.yaml:18"
+      ],
+      "used_by": [
+        ".readthedocs.yaml"
+      ]
+    },
+    {
+      "name": "Snapcraft",
+      "type": "servizio o API",
+      "declared_in": [
+        "Makefile:289"
+      ],
+      "used_by": [
+        "snap/snapcraft.yaml"
       ]
     }
   ],
@@ -783,6 +1016,16 @@
         "handler": "glances/outputs/glances_mcp.py::GlancesMcpServer.get_streamable_http_app",
         "at": "glances/webserver.py:324",
         "auth": "optional-basic-or-bearer"
+      },
+      {
+        "module": "Glances",
+        "method": "POST",
+        "path": "/mcp/messages/",
+        "literal": "get_asgi_app",
+        "handler": "glances/outputs/glances_mcp.py::GlancesMcpServer.get_asgi_app",
+        "at": "glances/webserver.py:320",
+        "auth": "optional-basic-or-bearer",
+        "note": "Built by the MCP SDK for the clients of /mcp/sse; the project names it only in glances/outputs/glances_mcp.py:169."
       }
     ],
     "page": [
@@ -836,6 +1079,17 @@
         "module": "Glances",
         "symbol": "docker-bin.sh",
         "at": "docker-bin.sh:3"
+      },
+      {
+        "module": "Glances",
+        "symbol": "glances/api_doc.py::main",
+        "at": "glances/api_doc.py:205"
+      },
+      {
+        "module": "Glances",
+        "symbol": "snap/local/launchers/glances-launch",
+        "at": "snap/local/launchers/glances-launch:26",
+        "note": "No line of snap/snapcraft.yaml names this launcher: the application starts bin/glances (snap/snapcraft.yaml:31)."
       }
     ],
     "scheduled": [
@@ -848,6 +1102,80 @@
         "module": "Glances",
         "symbol": "glances/servers_list.py::ServersPoller.start",
         "at": "glances/servers_list.py:250"
+      },
+      {
+        "module": "Glances",
+        "symbol": "glances/plugins/ports/scanner.py::ThreadScanner.run",
+        "at": "glances/plugins/ports/scanner.py:59"
+      },
+      {
+        "module": "Glances",
+        "symbol": ".github/workflows/inactive_issues.yml",
+        "at": ".github/workflows/inactive_issues.yml:4"
+      },
+      {
+        "module": "Glances",
+        "symbol": "glances/client.py::RemoteSource.run_forever",
+        "at": "glances/client.py:509"
+      }
+    ],
+    "server": [
+      {
+        "module": "Glances",
+        "symbol": "glances/main.py::serve",
+        "at": "glances/main.py:1857"
+      },
+      {
+        "module": "Glances",
+        "symbol": "glances/exports/glances_prometheus/export.py::Export",
+        "at": "glances/exports/glances_prometheus/export.py:82"
+      },
+      {
+        "module": "Glances",
+        "symbol": "glances/exports/glances_zeromq/export.py::Export",
+        "at": "glances/exports/glances_zeromq/export.py:57"
+      }
+    ],
+    "workflow": [
+      {
+        "module": "Glances",
+        "symbol": ".github/workflows/ci.yml",
+        "at": ".github/workflows/ci.yml:3"
+      },
+      {
+        "module": "Glances",
+        "symbol": ".github/workflows/quality.yml",
+        "at": ".github/workflows/quality.yml:4"
+      },
+      {
+        "module": "Glances",
+        "symbol": ".github/workflows/test.yml",
+        "at": ".github/workflows/test.yml:6"
+      },
+      {
+        "module": "Glances",
+        "symbol": ".github/workflows/webui.yml",
+        "at": ".github/workflows/webui.yml:4"
+      },
+      {
+        "module": "Glances",
+        "symbol": ".github/workflows/build.yml",
+        "at": ".github/workflows/build.yml:6"
+      },
+      {
+        "module": "Glances",
+        "symbol": ".github/workflows/build_docker.yml",
+        "at": ".github/workflows/build_docker.yml:16"
+      },
+      {
+        "module": "Glances",
+        "symbol": ".github/workflows/cyber.yml",
+        "at": ".github/workflows/cyber.yml:4"
+      },
+      {
+        "module": "Glances",
+        "symbol": ".github/workflows/needs_contributor.yml",
+        "at": ".github/workflows/needs_contributor.yml:2"
       }
     ],
     "mcp": [
@@ -1106,32 +1434,56 @@
       "method": "GET",
       "path": "/api/5/{plugin_name}",
       "handler": "glances/routes.py::plugin_payload"
+    },
+    {
+      "caller": "docker-files/alpine.Dockerfile:115",
+      "module": "Glances",
+      "method": "GET",
+      "path": "/healthz",
+      "handler": "glances/webserver.py::status_handler",
+      "from": "container healthcheck"
+    },
+    {
+      "caller": "docker-files/ubuntu.Dockerfile:114",
+      "module": "Glances",
+      "method": "GET",
+      "path": "/healthz",
+      "handler": "glances/webserver.py::status_handler",
+      "from": "container healthcheck"
+    },
+    {
+      "caller": "docker-compose/docker-compose.yml:8",
+      "module": "Glances",
+      "method": "GET",
+      "path": "/healthz",
+      "handler": "glances/webserver.py::status_handler",
+      "from": "container healthcheck"
     }
   ],
   "external_calls": [
     {
-      "caller": "glances/plugins/containers/engines/docker.py:271",
+      "caller": "glances/plugins/containers/engines/docker.py:302",
       "to": "docker",
       "what": "DockerClient connection to Docker daemon for container metrics"
     },
     {
-      "caller": "glances/plugins/containers/engines/podman.py:315",
+      "caller": "glances/plugins/containers/engines/podman.py:348",
       "to": "podman",
       "what": "PodmanClient connection to Podman socket for container metrics"
     },
     {
-      "caller": "glances/plugins/containers/engines/lxd.py:220",
+      "caller": "glances/plugins/containers/engines/lxd.py:253",
       "to": "lxd",
       "what": "pylxd Client connection to LXD daemon for container metrics"
     },
     {
-      "caller": "glances/plugins/vms/engines/virsh.py:24",
+      "caller": "glances/plugins/vms/engines/virsh.py:46",
       "to": "libvirt",
       "what": "virsh subprocess queries against local libvirt hypervisor"
     },
     {
-      "caller": "glances/plugins/vms/engines/multipass.py:22",
-      "to": "multipass",
+      "caller": "glances/plugins/vms/engines/multipass.py:52",
+      "to": "Multipass",
       "what": "multipass subprocess queries via secure_popen"
     },
     {
@@ -1140,123 +1492,123 @@
       "what": "Embedded prometheus_client HTTP server exposing metrics for scraping"
     },
     {
-      "caller": "glances/exports/glances_influxdb/export.py:85",
+      "caller": "glances/exports/glances_influxdb/export.py:119",
       "to": "influxdb",
       "what": "InfluxDB v1 client writing periodic metric points"
     },
     {
-      "caller": "glances/exports/glances_influxdb2/export.py:110",
+      "caller": "glances/exports/glances_influxdb2/export.py:153",
       "to": "influxdb",
       "what": "InfluxDB v2 client writing line-protocol metric points"
     },
     {
-      "caller": "glances/exports/glances_influxdb3/export.py:79",
+      "caller": "glances/exports/glances_influxdb3/export.py:101",
       "to": "influxdb",
       "what": "InfluxDB v3 Core client writing metric points"
     },
     {
-      "caller": "glances/exports/glances_timescaledb/export.py:105",
+      "caller": "glances/exports/glances_timescaledb/export.py:223",
       "to": "timescaledb",
       "what": "psycopg connection writing SQL metric rows to TimescaleDB"
     },
     {
-      "caller": "glances/exports/glances_clickhouse/export.py:100",
+      "caller": "glances/exports/glances_clickhouse/export.py:183",
       "to": "clickhouse",
       "what": "clickhouse-connect client inserting columnar metrics"
     },
     {
-      "caller": "glances/exports/glances_elasticsearch/export.py:63",
+      "caller": "glances/exports/glances_elasticsearch/export.py:84",
       "to": "elasticsearch",
       "what": "Elasticsearch client indexing metric documents"
     },
     {
-      "caller": "glances/exports/glances_cassandra/export.py:111",
+      "caller": "glances/exports/glances_cassandra/export.py:149",
       "to": "apache_cassandra",
       "what": "Cassandra Cluster session inserting metric rows"
     },
     {
-      "caller": "glances/exports/glances_couchdb/export.py:63",
+      "caller": "glances/exports/glances_couchdb/export.py:92",
       "to": "apache_couchdb",
       "what": "pycouchdb Server storing JSON metric documents"
     },
     {
-      "caller": "glances/exports/glances_duckdb/export.py:103",
+      "caller": "glances/exports/glances_duckdb/export.py:161",
       "to": "duckdb",
       "what": "DuckDB connection inserting metric rows into local database file"
     },
     {
-      "caller": "glances/exports/glances_mongodb/export.py:58",
+      "caller": "glances/exports/glances_mongodb/export.py:70",
       "to": "mongodb",
       "what": "pymongo MongoClient inserting metric documents"
     },
     {
-      "caller": "glances/exports/glances_kafka/export.py:58",
+      "caller": "glances/exports/glances_kafka/export.py:73",
       "to": "apache_kafka",
       "what": "KafkaProducer publishing JSON metric messages"
     },
     {
-      "caller": "glances/exports/glances_mqtt/export.py:90",
-      "to": "mqtt",
+      "caller": "glances/exports/glances_mqtt/export.py:148",
+      "to": "MQTT broker",
       "what": "paho-mqtt client publishing metric payloads to MQTT broker"
     },
     {
-      "caller": "glances/exports/glances_nats/export.py:154",
+      "caller": "glances/exports/glances_nats/export.py:145",
       "to": "nats",
       "what": "nats-py async publish of JSON metrics per plugin subject"
     },
     {
-      "caller": "glances/exports/glances_rabbitmq/export.py:69",
+      "caller": "glances/exports/glances_rabbitmq/export.py:85",
       "to": "rabbitmq",
       "what": "pika BlockingConnection publishing metrics over AMQP"
     },
     {
-      "caller": "glances/exports/glances_graphite/export.py:70",
+      "caller": "glances/exports/glances_graphite/export.py:87",
       "to": "graphite",
       "what": "GraphiteClient sending Carbon metric lines"
     },
     {
-      "caller": "glances/exports/glances_statsd/export.py:63",
-      "to": "statsd",
+      "caller": "glances/exports/glances_statsd/export.py:70",
+      "to": "StatsD",
       "what": "StatsClient sending UDP gauge metrics"
     },
     {
-      "caller": "glances/exports/glances_opentsdb/export.py:69",
+      "caller": "glances/exports/glances_opentsdb/export.py:79",
       "to": "opentsdb",
       "what": "potsdb Client sending metric points to OpenTSDB"
     },
     {
-      "caller": "glances/exports/glances_riemann/export.py:52",
-      "to": "riemann",
+      "caller": "glances/exports/glances_riemann/export.py:64",
+      "to": "Riemann",
       "what": "bernhard Client sending metric events to Riemann"
     },
     {
-      "caller": "glances/exports/glances_zeromq/export.py:55",
-      "to": "zeromq",
+      "caller": "glances/exports/glances_zeromq/export.py:70",
+      "to": "ZeroMQ subscribers",
       "what": "pyzmq PUB socket publishing multipart JSON metric frames"
     },
     {
       "caller": "glances/exports/glances_restful/export.py:69",
-      "to": "restful",
+      "to": "REST metrics endpoint",
       "what": "requests.post sending JSON metrics to configured HTTP receiver"
     },
     {
-      "caller": "glances/plugins/llm_reporter/llm_reporter.py:194",
+      "caller": "glances/plugins/llm_reporter/llm_reporter.py:204",
       "to": "openai",
       "what": "OpenAI SDK chat completion call for system health report"
     },
     {
-      "caller": "glances/plugins/llm_reporter/llm_reporter.py:177",
+      "caller": "glances/plugins/llm_reporter/llm_reporter.py:185",
       "to": "anthropic",
       "what": "Anthropic SDK Messages API call for system health report"
     },
     {
-      "caller": "glances/plugins/llm_reporter/llm_reporter.py:193",
+      "caller": "glances/plugins/llm_reporter/llm_reporter.py:204",
       "to": "ollama",
       "what": "OpenAI-compatible HTTP call to local Ollama server"
     },
     {
       "caller": "glances/plugins/llm_reporter/llm_reporter.py:164",
-      "to": "litellm",
+      "to": "Model provider via LiteLLM",
       "what": "LiteLLM completion router call for configured model"
     },
     {
@@ -1265,13 +1617,13 @@
       "what": "Link-local HTTP GET to OpenStack instance metadata service"
     },
     {
-      "caller": "glances/plugins/cloud/model.py:82",
+      "caller": "glances/plugins/cloud/model.py:130",
       "to": "aws",
       "what": "Link-local HTTP GET to Amazon EC2 instance metadata service"
     },
     {
       "caller": "glances/plugins/ip/model.py:318",
-      "to": "public_ip_api",
+      "to": "Public IP lookup API",
       "what": "SSRF-guarded urllib GET to configured public IP JSON API"
     },
     {
@@ -1281,8 +1633,38 @@
     },
     {
       "caller": "glances/zeroconf.py:104",
-      "to": "zeroconf",
+      "to": "Remote Glances servers",
       "what": "mDNS _glances._tcp.local. service announcement and discovery"
+    },
+    {
+      "caller": "glances/plugins/ports/scanner.py:103",
+      "to": "Monitored hosts and web URLs",
+      "what": "HTTP HEAD request to every configured web URL"
+    },
+    {
+      "caller": "glances/plugins/ports/scanner.py:169",
+      "to": "Monitored hosts and web URLs",
+      "what": "ping command for the targets declared without a port"
+    },
+    {
+      "caller": "glances/plugins/ports/scanner.py:211",
+      "to": "Monitored hosts and web URLs",
+      "what": "TCP connection to the configured host and port"
+    },
+    {
+      "caller": "glances/zeroconf.py:168",
+      "to": "Remote Glances servers",
+      "what": "mDNS browser that finds the other Glances servers on the LAN"
+    },
+    {
+      "caller": "glances/client.py:435",
+      "to": "Remote Glances servers",
+      "what": "REST polling of the server given to -c"
+    },
+    {
+      "caller": "glances/servers_list.py:213",
+      "to": "Remote Glances servers",
+      "what": "REST polling of the status and summary of every server of the list"
     }
   ],
   "stores": {
@@ -1294,7 +1676,7 @@
       ],
       "writes": [
         "glances/plugins/plugin/base.py::GlancesPluginBase.update",
-        "glances/client.py::RemoteSource.update"
+        "glances/client.py::RemoteSource.poll_once"
       ],
       "reads": [
         "glances/routes.py::_get_all_stats",
@@ -1333,7 +1715,7 @@
         "glances/routes.py::alert_history",
         "glances/routes.py::_alert_incidents",
         "glances/outputs/glances_curses.py::Tui",
-        "glances/outputs/mcp_adapter.py::incidents_payload",
+        "glances/outputs/mcp_adapter.py::McpStatsAdapter.get_alert_incidents",
         "glances/plugins/llm_reporter/model.py::PluginModel._start_call"
       ]
     },
@@ -1344,7 +1726,7 @@
         "glances/servers_list.py:164"
       ],
       "writes": [
-        "glances/servers_list.py::ServersPoller.start"
+        "glances/servers_list.py::ServersPoller.poll_server"
       ],
       "reads": [
         "glances/outputs/browser_curses.py::BrowserTui",
@@ -1406,6 +1788,19 @@
         "glances/exports/glances_graph/export.py::Export"
       ],
       "reads": []
+    },
+    "localStorage/glances.refresh": {
+      "node_type": "entità",
+      "kind": "browser localStorage key with the chosen refresh seconds",
+      "declared_in": [
+        "glances/outputs/static/js/refresh.js:13"
+      ],
+      "writes": [
+        "glances/outputs/static/js/refresh.js:44"
+      ],
+      "reads": [
+        "glances/outputs/static/js/refresh.js:33"
+      ]
     }
   },
   "config": [
@@ -1520,7 +1915,8 @@
         "Makefile:17"
       ],
       "reads": [
-        "docker-compose/docker-compose.yml:54"
+        "docker-compose/docker-compose.yml:54",
+        "Makefile:17"
       ]
     },
     {
@@ -1542,15 +1938,201 @@
         "docker-files/alpine.Dockerfile:125",
         "docker-files/ubuntu.Dockerfile:127"
       ]
+    },
+    {
+      "key": "WINDIR",
+      "declared_in": [
+        "glances/plugins/gpu/cards/nvidia.py:26"
+      ],
+      "reads": [
+        "glances/plugins/gpu/cards/nvidia.py:26"
+      ]
+    },
+    {
+      "key": "ProgramFiles",
+      "declared_in": [
+        "glances/plugins/gpu/cards/nvidia.py:28"
+      ],
+      "reads": [
+        "glances/plugins/gpu/cards/nvidia.py:28"
+      ]
+    },
+    {
+      "key": "SOURCE_DATE_EPOCH",
+      "declared_in": [
+        "docs/conf.py:58"
+      ],
+      "reads": [
+        "docs/conf.py:58"
+      ]
+    },
+    {
+      "key": "http_proxy",
+      "declared_in": [
+        "docs/aoa/ip.rst:62"
+      ],
+      "reads": [
+        "glances/plugins/ip/model.py:271"
+      ]
+    },
+    {
+      "key": "https_proxy",
+      "declared_in": [
+        "docs/aoa/ip.rst:62"
+      ],
+      "reads": [
+        "glances/plugins/ip/model.py:271"
+      ]
+    },
+    {
+      "key": "IMAGE_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        "docker-files/alpine.Dockerfile:12",
+        "docker-files/ubuntu.Dockerfile:11"
+      ],
+      "reads": [
+        "docker-files/alpine.Dockerfile:19",
+        "docker-files/ubuntu.Dockerfile:18"
+      ]
+    },
+    {
+      "key": "SNAP_USER_DATA",
+      "kind": "environment variable",
+      "declared_in": [
+        "snap/local/launchers/glances-launch:21"
+      ],
+      "reads": [
+        "snap/local/launchers/glances-launch:21",
+        "snap/local/launchers/glances-launch:22"
+      ]
+    },
+    {
+      "key": "DOCKER_USERNAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yml:49",
+        ".github/workflows/build_docker.yml:98"
+      ],
+      "reads": [
+        ".github/workflows/build_docker.yml:98",
+        ".github/workflows/ci.yml:49"
+      ]
+    },
+    {
+      "key": "DOCKER_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yml:50",
+        ".github/workflows/build_docker.yml:99"
+      ],
+      "reads": [
+        ".github/workflows/build_docker.yml:99",
+        ".github/workflows/ci.yml:50"
+      ]
+    },
+    {
+      "key": "DEFAULT_DOCKER_IMAGE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build_docker.yml:6"
+      ],
+      "reads": [
+        ".github/workflows/build_docker.yml:79",
+        ".github/workflows/build_docker.yml:105"
+      ]
+    },
+    {
+      "key": "PUSH_BRANCH",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build_docker.yml:7"
+      ],
+      "reads": [
+        ".github/workflows/build_docker.yml:96",
+        ".github/workflows/build_docker.yml:104"
+      ]
+    },
+    {
+      "key": "DOCKER_PLATFORMS",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build_docker.yml:10"
+      ],
+      "reads": [
+        ".github/workflows/build_docker.yml:110"
+      ]
+    },
+    {
+      "key": "DOCKER_PLATFORMS_UBUNTU",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build_docker.yml:13"
+      ],
+      "reads": [
+        ".github/workflows/build_docker.yml:110"
+      ]
+    },
+    {
+      "key": "GLANCES_TEST_PG",
+      "kind": "environment variable",
+      "declared_in": [
+        "tests/test_phase3_cve.py:123"
+      ],
+      "reads": [
+        "tests/test_phase3_cve.py:123"
+      ]
+    },
+    {
+      "key": "NUMBER",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/needs_contributor.yml:22"
+      ],
+      "reads": [
+        ".github/workflows/needs_contributor.yml:18"
+      ]
+    },
+    {
+      "key": "BODY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/needs_contributor.yml:23"
+      ],
+      "reads": [
+        ".github/workflows/needs_contributor.yml:18"
+      ]
+    },
+    {
+      "key": "GITHUB_REF",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build_docker.yml:38"
+      ],
+      "reads": [
+        ".github/workflows/build_docker.yml:38",
+        ".github/workflows/build_docker.yml:39",
+        ".github/workflows/build_docker.yml:48"
+      ]
+    },
+    {
+      "key": "GITHUB_OUTPUT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build_docker.yml:55"
+      ],
+      "reads": [
+        ".github/workflows/build_docker.yml:55"
+      ]
     }
   ],
   "gaps": [
     {
-      "what": "35 concrete plugin models under glances/plugins/*/model.py (and 32 Vue plugin components under glances/outputs/static/js/Plugin*.vue) are auto-discovered at runtime via pkgutil and grouped rather than enumerated as individual graph entry points",
+      "what": "35 concrete plugin models under glances/plugins/*/model.py, which pkgutil finds at run time, and the 32 Vue components glances/outputs/static/js/Plugin*.vue that show them are grouped, not listed one by one as entry points",
       "class": "large_surface_not_enumerated"
     },
     {
-      "what": "201 test files under tests/ (including 72 tests/test_plugin_*.py files, 20 tests/js/*.mjs files, and 9 tests/test_export_*.sh scripts) are summarized by representative entries rather than enumerated file-by-file",
+      "what": "The 201 files of tests/, of which 196 are test files (among them 72 tests/test_plugin_*.py, 20 tests/js/*.mjs and 9 tests/test_export_*.sh), are represented by a few entries",
       "class": "large_surface_not_enumerated"
     },
     {

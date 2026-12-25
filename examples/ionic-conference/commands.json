@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "ionic-conference",
   "commit": "189c41561fdcce7825cef5645797827a89d072d0",
-  "made": "2026-12-01",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -77,6 +77,58 @@
       "unit": "ionic-angular-conference-app",
       "root": ".",
       "argv": [
+        "npm",
+        "install",
+        "-g",
+        "@ionic/cli"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "npm",
+            "at": "README.md:36"
+          }
+        ]
+      },
+      "declared_in": "README.md:39",
+      "has": "npm install -g @ionic/cli",
+      "what": "Installs the Ionic CLI globally, the documented prerequisite of `ionic serve`. The project also pins it as a development dependency (package.json:61).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "ionic-angular-conference-app",
+      "root": ".",
+      "argv": [
+        "npm",
+        "install",
+        "-g",
+        "@angular/cli"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "npm",
+            "at": "README.md:36"
+          }
+        ]
+      },
+      "declared_in": "README.md:43",
+      "has": "npm install -g @angular/cli",
+      "what": "Installs the Angular CLI globally, as the README asks. The project also has it as a development dependency (package.json:55).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "ionic-angular-conference-app",
+      "root": ".",
+      "argv": [
         "npx",
         "playwright",
         "install",
@@ -138,6 +190,7 @@
       "kind": "prepares",
       "unit": "ionic-angular-conference-app",
       "targets": [
+        ":",
         ":app",
         "App",
         "CapApp-SPM"
@@ -325,6 +378,7 @@
         ]
       },
       "what": "Builds the default Angular web bundle into www/ before Capacitor sync.",
+      "note": "angular.json:55 leaves defaultConfiguration empty, so this is the development build: no optimization, environment.production false, no service worker.",
       "in_daodan": "not measured"
     },
     {
@@ -349,6 +403,7 @@
         ]
       },
       "what": "Compiles the Angular application into www/.",
+      "note": "angular.json:55 leaves defaultConfiguration empty, so this is the development build: no optimization, environment.production false, no service worker. The configuration ci (angular.json:17) is declared, but no script, workflow or page uses it.",
       "in_daodan": "not measured"
     },
     {
@@ -414,6 +469,67 @@
     },
     {
       "kind": "builds",
+      "unit": ":app",
+      "root": "android",
+      "argv": [
+        "./gradlew",
+        "assembleRelease"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "android/app/build.gradle:20",
+      "has": "release {",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": ".github/workflows/capacitor-sync.yml:34"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "run",
+            "build"
+          ],
+          "declared_in": ".github/workflows/capacitor-sync.yml:36"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "npx",
+            "cap",
+            "sync"
+          ],
+          "declared_in": ".github/workflows/capacitor-sync.yml:38"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "java",
+            "at": "android/app/capacitor.build.gradle:5"
+          },
+          {
+            "name": "android-sdk",
+            "at": "android/variables.gradle:3"
+          }
+        ],
+        "commands": [
+          {
+            "name": "npx cap sync",
+            "at": ".github/workflows/capacitor-sync.yml:38"
+          }
+        ]
+      },
+      "what": "Assembles the release Android APK with the Gradle wrapper after Capacitor sync. No signingConfig is declared, so the APK is unsigned and nothing publishes it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
       "unit": "App",
       "root": "ios/App",
       "argv": [
@@ -428,8 +544,8 @@
         "iphonesimulator",
         "build"
       ],
-      "source": "proposal",
-      "grade": "proposto",
+      "source": "convention",
+      "grade": "dichiarato",
       "before": [
         {
           "root": ".",
@@ -482,13 +598,18 @@
           }
         ]
       },
-      "rests_on": [
-        "ios/App/App.xcodeproj/project.pbxproj:95",
-        "ios/App/CapApp-SPM/Package.swift:7",
-        ".github/workflows/capacitor-sync.yml:40"
+      "targets": [
+        "App",
+        "CapApp-SPM"
       ],
-      "why": "No file declares an iOS build command; the Xcode project defines native target App targeting iOS 15+ and requires macOS with Xcode.",
+      "declared_in": "ios/App/App.xcodeproj/project.pbxproj:101",
+      "has": "com.apple.product-type.application",
+      "evidence": [
+        "ios/App/App.xcodeproj/project.pbxproj:135",
+        "ios/App/App.xcodeproj/project.pbxproj:188"
+      ],
       "what": "Builds the iOS Capacitor App target for the iOS Simulator on macOS.",
+      "note": "No shared .xcscheme is committed: the scheme App is the one Xcode creates by itself for the only target.",
       "in_daodan": "not measured"
     },
     {
@@ -615,6 +736,10 @@
         ],
         "commands": [
           {
+            "name": "npm install -g @ionic/cli",
+            "at": "README.md:39"
+          },
+          {
             "name": "npm install",
             "at": "README.md:57"
           }
@@ -634,8 +759,8 @@
         "run",
         "android"
       ],
-      "source": "proposal",
-      "grade": "proposto",
+      "source": "convention",
+      "grade": "dichiarato",
       "port": null,
       "surface": "android",
       "before": [
@@ -684,14 +809,15 @@
           }
         ]
       },
-      "rests_on": [
-        "package.json:37",
+      "declared_in": "package.json:37",
+      "has": "\"@capacitor/android\": \"8.6.2\"",
+      "evidence": [
         "package.json:59",
         "capacitor.config.ts:4",
         "android/app/build.gradle:7"
       ],
-      "why": "No project file declares an Android launch command; @capacitor/cli and @capacitor/android are declared and npx cap run android is Capacitor's documented CLI command.",
       "what": "Builds and launches the Capacitor Android shell on a connected Android device or emulator.",
+      "note": "Capacitor CLI's own command for the declared Android platform. No script or page of the project names it.",
       "in_daodan": "not measured"
     },
     {
@@ -705,8 +831,8 @@
         "run",
         "ios"
       ],
-      "source": "proposal",
-      "grade": "proposto",
+      "source": "convention",
+      "grade": "dichiarato",
       "port": null,
       "surface": "ios",
       "before": [
@@ -751,14 +877,15 @@
           }
         ]
       },
-      "rests_on": [
-        "package.json:41",
+      "declared_in": "package.json:41",
+      "has": "\"@capacitor/ios\": \"8.6.2\"",
+      "evidence": [
         "package.json:59",
         "capacitor.config.ts:4",
         "ios/App/App.xcodeproj/project.pbxproj:312"
       ],
-      "why": "No project file declares an iOS launch command; @capacitor/cli and @capacitor/ios are declared and npx cap run ios is Capacitor's documented CLI command on macOS.",
       "what": "Builds and launches the Capacitor iOS shell on an iOS simulator or device on macOS.",
+      "note": "Capacitor CLI's own command for the declared iOS platform, on macOS only. No script or page of the project names it.",
       "in_daodan": "not measured"
     },
     {
@@ -970,7 +1097,6 @@
         "test"
       ],
       "runner": "vitest+playwright",
-      "scope": "ui",
       "surface": "web",
       "port": 4312,
       "port_in": "playwright.config.ts:3",
@@ -1068,8 +1194,8 @@
         "./gradlew",
         "connectedDebugAndroidTest"
       ],
-      "runner": "espresso",
-      "scope": "ui",
+      "runner": "AndroidJUnitRunner",
+      "scope": "integration",
       "surface": "android",
       "source": "convention",
       "grade": "dichiarato",
@@ -1125,7 +1251,7 @@
         ]
       },
       "what": "Runs the template Android instrumented test on an Android device or emulator.",
-      "note": "ExampleInstrumentedTest.java:24 still asserts the Capacitor default package name com.getcapacitor.app instead of io.ionic.conference.angular.",
+      "note": "ExampleInstrumentedTest.java:24 still asserts the Capacitor default package name com.getcapacitor.app, while applicationId is io.ionic.conference.angular (android/app/build.gradle:7). It reads only the application context: no Espresso call, no screen.",
       "in_daodan": "not measured"
     },
     {
@@ -1146,16 +1272,16 @@
           "root": ".",
           "argv": [
             "npm",
-            "ci"
+            "install"
           ],
-          "declared_in": ".github/workflows/CI.yml:27"
+          "declared_in": "README.md:57"
         }
       ],
       "needs": {
         "commands": [
           {
-            "name": "npm ci",
-            "at": ".github/workflows/CI.yml:27"
+            "name": "npm install",
+            "at": "README.md:57"
           }
         ]
       },
@@ -1164,6 +1290,190 @@
       "declared_in": "package.json:9",
       "has": "\"start\": \"ng serve\"",
       "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "ionic-angular-conference-app",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "eslint",
+        "&&",
+        "npm",
+        "run",
+        "lint:sass",
+        "&&",
+        "npm",
+        "run",
+        "typecheck:e2e",
+        "&&",
+        "npm",
+        "run",
+        "prettier",
+        "--",
+        "--check"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:11",
+      "has": "npm run eslint && npm run lint:sass && npm run typecheck:e2e && npm run prettier -- --check",
+      "also_in": [
+        ".github/workflows/CI.yml:29"
+      ],
+      "what": "Runs ESLint, Stylelint, the type check of the end-to-end tests and the format check.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "ionic-angular-conference-app",
+      "root": ".",
+      "argv": [
+        "tsc",
+        "-p",
+        "tsconfig.e2e.json"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:12",
+      "has": "tsc -p tsconfig.e2e.json",
+      "what": "Type checks the end-to-end tests.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "ionic-angular-conference-app",
+      "root": ".",
+      "argv": [
+        "stylelint",
+        "src/**/*.scss"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:13",
+      "has": "stylelint \\\"src/**/*.scss\\\"",
+      "what": "Lints the style sheets with Stylelint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "ionic-angular-conference-app",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "eslint",
+        "--",
+        "--fix",
+        "&&",
+        "npm",
+        "run",
+        "prettier",
+        "--",
+        "--write"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:14",
+      "has": "npm run eslint -- --fix && npm run prettier -- --write",
+      "what": "Writes the fixes of ESLint and of Prettier.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "ionic-angular-conference-app",
+      "root": ".",
+      "argv": [
+        "ng",
+        "lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:15",
+      "has": "ng lint",
+      "what": "Lints the app with ESLint through the Angular command.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "ionic-angular-conference-app",
+      "root": ".",
+      "argv": [
+        "prettier",
+        "**/*.{ts,html}",
+        "*.{js,mjs,cjs,mts}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:16",
+      "has": "prettier \\\"**/*.{ts,html}\\\" \\\"*.{js,mjs,cjs,mts}\\\"",
+      "what": "Runs Prettier on the sources; the lint script adds --check and the lint:fix script adds --write.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "ionic-angular-conference-app",
+      "root": ".",
+      "argv": [
+        "ng",
+        "extract-i18n"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "angular.json:92",
+      "has": "\"extract-i18n\"",
+      "what": "Extracts the translatable strings of the app into a message file.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "git",
+        "push"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/capacitor-sync.yml:51",
+      "has": "git push",
+      "also_in": [
+        ".github/workflows/capacitor-sync.yml:50"
+      ],
+      "what": "Commits the regenerated Android and iOS files and pushes them to the branch the workflow runs on.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "ionic-angular-conference-app",
+      "root": ".",
+      "argv": [
+        "ionic",
+        "info"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".github/CONTRIBUTING.md:41",
+      "has": "ionic info",
+      "from_docs": true,
+      "what": "Prints the versions of the tools and of the project, for an issue report.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": ":",
+      "root": "android",
+      "argv": [
+        "./gradlew",
+        "clean"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "android/build.gradle:27",
+      "has": "task clean(type: Delete)",
+      "what": "Deletes the build folder of the Android project.",
       "in_daodan": "not measured"
     }
   ],
@@ -1189,7 +1499,7 @@
       "feature": "CI mode in Playwright (forbidOnly, 2 retries, GitHub+HTML reports, production Angular build)",
       "default_in": null,
       "set_in": [],
-      "what": "Switches Playwright from local dev mode to CI production-build verification mode."
+      "what": "Switches Playwright from local dev mode to CI production-build verification mode. GitHub Actions sets it by itself: no workflow line writes it."
     },
     {
       "name": "IONITRON_GITHUB_TOKEN",
@@ -1211,6 +1521,109 @@
         }
       ],
       "what": "GitHub personal/bot token allowing the Capacitor Sync workflow to push regenerated native files to Renovate branches."
+    },
+    {
+      "name": "JAVA_HOME",
+      "secret": false,
+      "units": [
+        ":",
+        ":app"
+      ],
+      "used_for": [
+        "builds",
+        "tests",
+        "starts"
+      ],
+      "read_in": [
+        "android/gradlew:121",
+        "android/gradlew.bat:42"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Folder of the JDK the Gradle wrapper starts. Without it the wrapper takes java from PATH. The app compiles for Java 21 (android/app/capacitor.build.gradle:5)."
+    },
+    {
+      "name": "JAVA_OPTS",
+      "secret": false,
+      "units": [
+        ":",
+        ":app"
+      ],
+      "used_for": [
+        "builds",
+        "tests",
+        "starts"
+      ],
+      "read_in": [
+        "android/gradlew:245",
+        "android/gradlew.bat:77"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Optional JVM flags of the Gradle wrapper process."
+    },
+    {
+      "name": "GRADLE_OPTS",
+      "secret": false,
+      "units": [
+        ":",
+        ":app"
+      ],
+      "used_for": [
+        "builds",
+        "tests",
+        "starts"
+      ],
+      "read_in": [
+        "android/gradlew:245",
+        "android/gradlew.bat:77"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Optional JVM flags of the Gradle client started by the wrapper."
+    },
+    {
+      "name": "DEBUG",
+      "secret": false,
+      "units": [
+        ":",
+        ":app"
+      ],
+      "used_for": [
+        "builds",
+        "tests",
+        "starts"
+      ],
+      "read_in": [
+        "android/gradlew.bat:19"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "When set, the Windows wrapper prints each command it runs."
+    },
+    {
+      "name": "GRADLE_EXIT_CONSOLE",
+      "secret": false,
+      "units": [
+        ":",
+        ":app"
+      ],
+      "used_for": [
+        "builds",
+        "tests",
+        "starts"
+      ],
+      "read_in": [
+        "android/gradlew.bat:88"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "When set, a failure of the Windows wrapper exits the command interpreter instead of returning to the calling script."
     }
   ],
   "logins": [
@@ -1237,14 +1650,8 @@
     {
       "class": "other_kind",
       "unit": "ionic-angular-conference-app",
-      "what": "ng (package.json:8), lint (package.json:11, .github/workflows/CI.yml:29), typecheck:e2e (package.json:12), lint:sass (package.json:13), lint:fix (package.json:14), eslint (package.json:15), prettier (package.json:16), and extract-i18n (angular.json:92)",
-      "why": "Linting, formatting, type-checking, CLI passthrough, and i18n extraction are outside the five command kinds."
-    },
-    {
-      "class": "other_kind",
-      "unit": ":",
-      "what": "./gradlew clean (android/build.gradle:27)",
-      "why": "Clean task is outside the five command kinds."
+      "what": "The ng script of package.json:8.",
+      "why": "It is the bare Angular command, which does nothing until a subcommand is given."
     },
     {
       "class": "port_not_declared",
@@ -1274,31 +1681,55 @@
       "class": "no_debug",
       "unit": ":app",
       "what": "no debug command is declared for Android shell",
-      "why": "Native Android and WebView debugging relies on Android Studio or Chrome DevTools via adb."
+      "why": "android/ holds no IDE run configuration, debug port or debugger script, and the setup documents name none. Android Studio and Chrome DevTools can attach to a debug build, but nothing in the repository says so."
     },
     {
       "class": "no_debug",
       "unit": "App",
       "what": "no debug command is declared for iOS shell",
-      "why": "Native iOS and WKWebView debugging relies on Xcode and Safari Web Inspector on macOS (enabled by CAPACITOR_DEBUG in ios/debug.xcconfig:1)."
-    },
-    {
-      "class": "secret_in_source",
-      "unit": "ionic-angular-conference-app",
-      "what": "test password inputs in src/app/pages/login/login.spec.ts:47, src/app/pages/signup/signup.spec.ts:47, e2e/helpers.ts:46, and e2e/account.spec.ts:45, plus fictional demo Wi-Fi password in src/app/pages/about/about.html:71",
-      "why": "Hard-coded dummy strings used for client-side demo form validation and About UI display; values were not copied."
+      "why": "ios/ holds no shared .xcscheme and no debugger script. ios/debug.xcconfig:1 sets CAPACITOR_DEBUG for the Debug configuration and ios/App/App/Info.plist:5 passes it on; what it turns on is decided inside the Capacitor framework, which is not in the checkout."
     },
     {
       "class": "outside_repository",
       "unit": "ionic-angular-conference-app",
       "what": "Vercel deployment command and configuration for the live demo linked in README.md:11",
-      "why": "No vercel.json or deployment workflow exists in the repository."
+      "why": "No vercel.json, hosting configuration or deployment workflow exists in the repository. playwright.config.ts:27-28 only says that the production build is what gets deployed."
     },
     {
       "class": "not_established",
       "unit": ":app",
-      "what": "native Android and iOS build/test execution requires npm install, npm run build, and npx cap sync plus Android SDK or macOS Xcode",
-      "why": "Gitignored node_modules/@capacitor/* and android/capacitor-cordova-android-plugins are absent from a fresh checkout and CI only runs web lint, build, unit, and Playwright E2E tests."
+      "what": "whether the Android shell builds and its tests pass",
+      "why": "No workflow or document runs Gradle. The build reads node_modules/@capacitor/* and android/capacitor-cordova-android-plugins (android/settings.gradle:2-3, ignored by android/.gitignore:93), which exist only after npm install and npx cap sync, and needs the Android SDK. Only a run can tell."
+    },
+    {
+      "class": "not_established",
+      "unit": "App",
+      "what": "whether the iOS shell builds",
+      "why": "CI only resolves the Swift packages (.github/workflows/capacitor-sync.yml:40) and never compiles. The target needs macOS with Xcode and the files public, capacitor.config.json and config.xml (ios/App/App.xcodeproj/project.pbxproj:146-150), which npx cap sync generates. Only a run can tell."
+    },
+    {
+      "class": "no_ui_tests",
+      "unit": ":app",
+      "what": "no test drives the native Android screen",
+      "why": "Espresso is declared (android/app/build.gradle:41) but the only instrumented test, ExampleInstrumentedTest.java, checks a package name. Playwright runs the web app in Chromium, not in the native shell."
+    },
+    {
+      "class": "environment_file",
+      "unit": ":app",
+      "what": "google-services.json and local.properties are not in the repository",
+      "why": "android/app/build.gradle:48-53 reads google-services.json if it is there and goes on without it, so it is optional. local.properties, which names the folder of the Android SDK, is ignored by android/.gitignore:27, and no document says how to give the SDK."
+    },
+    {
+      "class": "outside_repository",
+      "unit": ":app",
+      "what": "signing and Google Play delivery of the Android app",
+      "why": "The release build type (android/app/build.gradle:19-24) has no signingConfig, and no fastlane file, upload script or workflow publishes the app."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "App",
+      "what": "signing and App Store delivery of the iOS app",
+      "why": "Signing is automatic (ios/App/App.xcodeproj/project.pbxproj:324) with no development team, and no export options, fastlane file or workflow archives or uploads the app."
     }
   ]
 }

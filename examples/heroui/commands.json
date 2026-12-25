@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "heroui",
   "commit": "9adb9c89305ed814ff160a7368b7e8575a50f790",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -48,7 +48,9 @@
       "declared_in": "CONTRIBUTING.md:136",
       "has": "pnpm i --hoist",
       "also_in": [
-        "AGENTS.md:52"
+        "AGENTS.md:52",
+        "CLAUDE.md:28",
+        "CONTRIBUTING.md:140"
       ],
       "what": "Documented local dependency installation for the pnpm workspace.",
       "in_daodan": "not measured"
@@ -155,6 +157,49 @@
     {
       "kind": "prepares",
       "unit": "heroui",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "install",
+        "--color"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".husky/scripts/pnpm-install:14",
+      "has": "\"pnpm install --color\"",
+      "evidence": [
+        ".husky/post-merge:1",
+        ".husky/post-rebase:1",
+        ".husky/scripts/pnpm-install:6"
+      ],
+      "what": "Installs again after a merge or a rebase when pnpm-lock.yaml changed.",
+      "note": "Run by the post-merge and post-rebase hooks, not by hand.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "heroui",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "clean:cache",
+        "&&",
+        "pnpm",
+        "i"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:42",
+      "has": "\"clean\": \"pnpm clean:cache && pnpm i\"",
+      "configured_in": "package.json:43",
+      "what": "Deletes the build outputs, caches, node_modules and pnpm-lock.yaml of the whole workspace, then installs the dependencies again.",
+      "note": "clean:cache also deletes pnpm-lock.yaml, so the new install resolves the versions again.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "heroui",
       "targets": [
         "@heroui/docs"
       ],
@@ -227,6 +272,58 @@
       "in_daodan": "not measured"
     },
     {
+      "kind": "prepares",
+      "unit": "@heroui/docs",
+      "root": ".",
+      "argv": [
+        "curl",
+        "-sSL",
+        "https://heroui.com/install",
+        "|",
+        "bash",
+        "-s",
+        "heroui-react"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "apps/docs/skills/install.sh:3",
+      "has": "curl -sSL https://heroui.com/install | bash -s",
+      "also_in": [
+        "skills/heroui-react/SKILL.md:18",
+        "skills/heroui-native/SKILL.md:18",
+        "skills/heroui-migration/SKILL.md:19",
+        "skills/heroui-theming/SKILL.md:18"
+      ],
+      "configured_in": "apps/docs/skills/install.sh:13",
+      "needs": {
+        "env": [
+          {
+            "name": "HEROUI_SKILL_SCOPE",
+            "at": "apps/docs/skills/install.sh:16"
+          },
+          {
+            "name": "BASE_URL",
+            "at": "apps/docs/skills/install.sh:20"
+          },
+          {
+            "name": "CODEX_HOME",
+            "at": "apps/docs/skills/install.sh:24"
+          }
+        ],
+        "tools": [
+          {
+            "name": "curl and tar",
+            "at": "apps/docs/skills/install.sh:51"
+          }
+        ]
+      },
+      "what": "Installs an agent skill on the computer of a user: the script the site serves at /install downloads the skill tarball and unpacks it in the skills folder of each coding agent found.",
+      "note": "It uses the published site, not this checkout, and runs in the folder of the user. The argument names one of four skills; heroui-react is the default.",
+      "in_daodan": "not measured"
+    },
+    {
       "kind": "builds",
       "unit": "heroui",
       "root": ".",
@@ -279,6 +376,12 @@
       "targets": [
         "@heroui/styles",
         "@heroui/react"
+      ],
+      "also_in": [
+        "AGENTS.md:53",
+        "CONTRIBUTING.md:161",
+        "CONTRIBUTING.md:219",
+        "CONTRIBUTING.md:223"
       ]
     },
     {
@@ -438,6 +541,74 @@
     },
     {
       "kind": "builds",
+      "unit": "@heroui/react",
+      "root": "packages/react",
+      "argv": [
+        "node",
+        "scripts/build-docs.mjs",
+        "&&",
+        "clean-package",
+        "&&",
+        "node",
+        "scripts/update-exports.mjs"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/react/package.json:61",
+      "has": "\"prepack\": \"node scripts/build-docs.mjs",
+      "configured_in": "packages/react/clean-package.config.json:2",
+      "what": "Prepares the package content: writes docs/, removes the development fields of package.json and points its exports at dist. pnpm runs it by itself before it packs.",
+      "note": "postpack (packages/react/package.json:62) restores package.json with clean-package restore.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@heroui/react",
+      "root": "packages/react",
+      "argv": [
+        "pnpm",
+        "pack",
+        "--pack-destination",
+        "$RUNNER_TEMP/heroui-release"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:83",
+      "has": "pnpm pack --pack-destination \"$RUNNER_TEMP/heroui-release\"",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/common-actions/install/action.yml:31"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "build"
+          ],
+          "declared_in": ".github/workflows/release.yml:46"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "RUNNER_TEMP",
+            "at": ".github/workflows/release.yml:83"
+          }
+        ]
+      },
+      "what": "Makes the tarball of @heroui/react that the next line of the release publishes.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
       "unit": "@heroui/styles",
       "root": "packages/styles",
       "argv": [
@@ -467,6 +638,67 @@
       "declared_in": "packages/styles/package.json:52",
       "has": "\"dev\": \"rollup -c rollup.config.mjs --watch\"",
       "what": "Rebuilds @heroui/styles variant recipes on file changes in watch mode; does not exit.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@heroui/styles",
+      "root": "packages/styles",
+      "argv": [
+        "clean-package"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/styles/package.json:56",
+      "has": "\"prepack\": \"clean-package\"",
+      "configured_in": "packages/styles/clean-package.config.json:2",
+      "what": "Removes the development fields of package.json and points its exports at dist. pnpm runs it by itself before it packs.",
+      "note": "postpack (packages/styles/package.json:57) restores package.json with clean-package restore.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@heroui/styles",
+      "root": "packages/styles",
+      "argv": [
+        "pnpm",
+        "pack",
+        "--pack-destination",
+        "$RUNNER_TEMP/heroui-release"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:74",
+      "has": "pnpm pack --pack-destination \"$RUNNER_TEMP/heroui-release\"",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/common-actions/install/action.yml:31"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "build"
+          ],
+          "declared_in": ".github/workflows/release.yml:46"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "RUNNER_TEMP",
+            "at": ".github/workflows/release.yml:74"
+          }
+        ]
+      },
+      "what": "Makes the tarball of @heroui/styles that the next line of the release publishes.",
       "in_daodan": "not measured"
     },
     {
@@ -862,6 +1094,66 @@
       "has": "\"test:changed\": \"vitest related --changed --project react-jsdom\"",
       "configured_in": "packages/react/vitest.config.ts:58",
       "what": "Runs react-jsdom tests related to files changed in git.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "AGENTS.md:64",
+        "CONTRIBUTING.md:208"
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": "heroui",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "--filter",
+        "@heroui/react",
+        "exec",
+        "vitest",
+        "run",
+        "button"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "AGENTS.md:62",
+      "has": "pnpm --filter @heroui/react exec vitest run button",
+      "also_in": [
+        "CLAUDE.md:53",
+        "CONTRIBUTING.md:202"
+      ],
+      "needs": {
+        "commands": [
+          {
+            "name": "pnpm --filter @heroui/testing exec playwright install chromium",
+            "at": "CONTRIBUTING.md:196"
+          }
+        ]
+      },
+      "targets": [
+        "@heroui/react"
+      ],
+      "what": "Runs the test files of @heroui/react whose name holds the given word, here button, in both Vitest projects.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@heroui/styles",
+      "root": "packages/styles",
+      "argv": [
+        "node",
+        "scripts/measure-bundle-size.mjs"
+      ],
+      "runner": "node",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/styles/package.json:53",
+      "has": "\"measure-size\": \"node scripts/measure-bundle-size.mjs\"",
+      "configured_in": "packages/styles/scripts/measure-bundle-size.mjs:76",
+      "what": "Benchmark: builds the package and reports the size of the CSS bundle and of each component stylesheet, compared with the previous measurement. It sets no limit.",
+      "note": "--skip-build measures the existing dist and --compare prints the last measurement (packages/styles/scripts/measure-bundle-size.mjs:126, :127).",
       "in_daodan": "not measured"
     },
     {
@@ -906,7 +1198,15 @@
       "declared_in": "apps/docs/package.json:18",
       "has": "\"test:skills\": \"node test_skills_scripts.mjs\"",
       "what": "Exercises the heroui-react skill scripts against the production HeroUI MCP API (https://mcp-api.heroui.com).",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "services": [
+          {
+            "name": "production HeroUI MCP API https://mcp-api.heroui.com",
+            "at": "apps/docs/test_skills_scripts.mjs:40"
+          }
+        ]
+      }
     },
     {
       "kind": "tests",
@@ -952,7 +1252,15 @@
       "declared_in": "apps/docs/package.json:20",
       "has": "\"test:skills:staging\": \"node test_skills_scripts.mjs --env staging\"",
       "what": "Exercises the heroui-react skill scripts against https://staging-mcp-api.heroui.com.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "services": [
+          {
+            "name": "staging HeroUI MCP API https://staging-mcp-api.heroui.com",
+            "at": "apps/docs/test_skills_scripts.mjs:41"
+          }
+        ]
+      }
     },
     {
       "kind": "tests",
@@ -971,7 +1279,15 @@
       "declared_in": "apps/docs/package.json:21",
       "has": "\"test:skills:prod\": \"node test_skills_scripts.mjs --env production\"",
       "what": "Exercises the heroui-react skill scripts against https://mcp-api.heroui.com.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "services": [
+          {
+            "name": "production HeroUI MCP API https://mcp-api.heroui.com",
+            "at": "apps/docs/test_skills_scripts.mjs:40"
+          }
+        ]
+      }
     },
     {
       "kind": "starts",
@@ -997,7 +1313,11 @@
       "targets": [
         "@heroui/storybook"
       ],
-      "whole_system": true
+      "whole_system": true,
+      "also_in": [
+        "AGENTS.md:57",
+        "CONTRIBUTING.md:149"
+      ]
     },
     {
       "kind": "starts",
@@ -1031,7 +1351,11 @@
       "targets": [
         "@heroui/docs"
       ],
-      "whole_system": true
+      "whole_system": true,
+      "also_in": [
+        "AGENTS.md:58",
+        "CONTRIBUTING.md:153"
+      ]
     },
     {
       "kind": "starts",
@@ -1092,7 +1416,7 @@
       "declared_in": "package.json:24",
       "has": "\"start:storybook\": \"dotenv -- turbo start --filter=@heroui/storybook\"",
       "what": "Forwards to @heroui/storybook's start script through Turborepo.",
-      "note": "Broken at this commit: @heroui/storybook's start script runs storybook start, which Storybook 10 CLI does not provide.",
+      "note": "The Storybook command line has no known start command, and the pinned storybook 10.6.8 (packages/storybook/package.json:40) is not in the repository: expected to fail, only a run confirms it.",
       "in_daodan": "not measured",
       "targets": [
         "@heroui/storybook"
@@ -1139,7 +1463,7 @@
       "declared_in": "packages/storybook/package.json:9",
       "has": "\"start\": \"storybook start\"",
       "what": "Declared start script for Storybook.",
-      "note": "Broken at this commit: Storybook 10 CLI has no start subcommand; use storybook dev or serve storybook-static after storybook build.",
+      "note": "The Storybook command line has no known start command, and the pinned storybook 10.6.8 (packages/storybook/package.json:40) is not in the repository: expected to fail, only a run confirms it.",
       "in_daodan": "not measured"
     },
     {
@@ -1338,6 +1662,896 @@
       },
       "what": "Starts the Next.js documentation site with the Node.js inspector enabled.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "@heroui/styles",
+      "root": "packages/styles",
+      "argv": [
+        "npm",
+        "publish",
+        "$RUNNER_TEMP/heroui-release/$PACKAGE_TARBALL",
+        "--access",
+        "public",
+        "${{ inputs.dry_run && '--dry-run' || '' }}"
+      ],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "npm publish",
+        "job": "release",
+        "step": 11,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:75",
+      "has": "npm publish \"$RUNNER_TEMP/heroui-release/$PACKAGE_TARBALL\" --access public",
+      "what": "Publishes the tarball of @heroui/styles on npm, at a pushed tag v* or by hand. With the input dry_run it adds --dry-run and publishes nothing.",
+      "in_daodan": "not measured",
+      "shell": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/common-actions/install/action.yml:31"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "build"
+          ],
+          "declared_in": ".github/workflows/release.yml:46"
+        },
+        {
+          "root": "packages/styles",
+          "argv": [
+            "pnpm",
+            "pack",
+            "--pack-destination",
+            "$RUNNER_TEMP/heroui-release"
+          ],
+          "declared_in": ".github/workflows/release.yml:74"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "RUNNER_TEMP",
+            "at": ".github/workflows/release.yml:75"
+          }
+        ],
+        "tools": [
+          {
+            "name": "node 24",
+            "at": ".github/workflows/release.yml:51"
+          }
+        ]
+      },
+      "note": "The job runs in the environment npm-publish (.github/workflows/release.yml:18) with an OIDC token (.github/workflows/release.yml:22); no step passes an npm token."
+    },
+    {
+      "kind": "deploys",
+      "unit": "@heroui/react",
+      "root": "packages/react",
+      "argv": [
+        "npm",
+        "publish",
+        "$RUNNER_TEMP/heroui-release/$PACKAGE_TARBALL",
+        "--access",
+        "public",
+        "${{ inputs.dry_run && '--dry-run' || '' }}"
+      ],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "npm publish",
+        "job": "release",
+        "step": 12,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:84",
+      "has": "npm publish \"$RUNNER_TEMP/heroui-release/$PACKAGE_TARBALL\" --access public",
+      "what": "Publishes the tarball of @heroui/react on npm, at a pushed tag v* or by hand. With the input dry_run it adds --dry-run and publishes nothing.",
+      "in_daodan": "not measured",
+      "shell": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/common-actions/install/action.yml:31"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "build"
+          ],
+          "declared_in": ".github/workflows/release.yml:46"
+        },
+        {
+          "root": "packages/react",
+          "argv": [
+            "pnpm",
+            "pack",
+            "--pack-destination",
+            "$RUNNER_TEMP/heroui-release"
+          ],
+          "declared_in": ".github/workflows/release.yml:83"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "RUNNER_TEMP",
+            "at": ".github/workflows/release.yml:84"
+          }
+        ],
+        "tools": [
+          {
+            "name": "node 24",
+            "at": ".github/workflows/release.yml:51"
+          }
+        ]
+      },
+      "note": "The job runs in the environment npm-publish (.github/workflows/release.yml:18) with an OIDC token (.github/workflows/release.yml:22); no step passes an npm token. It runs only when @heroui/styles was published (.github/workflows/release.yml:78)."
+    },
+    {
+      "kind": "deploys",
+      "unit": "heroui",
+      "root": ".",
+      "argv": [
+        "npx",
+        "changelogithub",
+        "--from",
+        "${{ steps.prev-tag.outputs.tag }}"
+      ],
+      "shell": true,
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "npx changelogithub",
+        "job": "release",
+        "step": 10,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:63",
+      "has": "npx changelogithub --from",
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/release.yml:65"
+          }
+        ]
+      },
+      "evidence": [
+        ".github/workflows/release.yml:57",
+        ".github/workflows/release.yml:62",
+        ".github/workflows/release.yml:66"
+      ],
+      "what": "Creates the GitHub Release of the tag with the notes made from the commits since the previous tag; skipped in a dry run.",
+      "note": "changelogithub is in no manifest, so npx downloads the version of the moment. A failure does not stop the publication (continue-on-error).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "heroui",
+      "root": ".",
+      "argv": [
+        "pnpx",
+        "pkg-pr-new",
+        "publish",
+        "--pnpm",
+        "./packages/styles",
+        "./packages/react"
+      ],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "pnpx pkg-pr-new publish",
+        "job": "continuous-release",
+        "step": 4,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/QA.yaml:95",
+      "has": "pnpx pkg-pr-new publish --pnpm './packages/styles' './packages/react'",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/common-actions/install/action.yml:31"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "build"
+          ],
+          "declared_in": ".github/workflows/QA.yaml:92"
+        }
+      ],
+      "targets": [
+        "@heroui/styles",
+        "@heroui/react"
+      ],
+      "what": "Publishes to pkg.pr.new a preview of @heroui/styles and @heroui/react for each pull request, after the build job; no token is passed.",
+      "note": "The job runs only in heroui-inc/heroui (.github/workflows/QA.yaml:74). pkg-pr-new is in no manifest.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "heroui",
+      "root": ".",
+      "argv": [
+        "bumpp",
+        "package.json",
+        "packages/react/package.json",
+        "packages/styles/package.json"
+      ],
+      "interactive": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:40",
+      "has": "\"version:bump\": \"bumpp package.json",
+      "also_in": [
+        "AGENTS.md:67",
+        "CONTRIBUTING.md:125"
+      ],
+      "evidence": [
+        "CONTRIBUTING.md:127",
+        ".github/workflows/release.yml:6"
+      ],
+      "targets": [
+        "@heroui/react",
+        "@heroui/styles"
+      ],
+      "what": "Starts a release: raises the version of the three manifests, commits, and pushes the tag that triggers release.yml.",
+      "note": "The command itself publishes no package. No bumpp configuration is in the repository: commit, tag and push are its defaults, as CONTRIBUTING.md:125 describes.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "heroui",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "build",
+        "&&",
+        "bumpp",
+        "package.json",
+        "packages/react/package.json",
+        "packages/styles/package.json",
+        "--all"
+      ],
+      "shell": true,
+      "interactive": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:41",
+      "has": "\"release\": \"pnpm run build && bumpp",
+      "targets": [
+        "@heroui/react",
+        "@heroui/styles"
+      ],
+      "what": "Builds the libraries, then starts a release as version:bump does, with every changed file in the commit.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "@heroui/testing",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "--filter",
+        "@heroui/testing",
+        "exec",
+        "playwright",
+        "install",
+        "--with-deps",
+        "chromium"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:40",
+      "has": "playwright install --with-deps chromium",
+      "what": "Install Chromium and its system dependencies before the release tests.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "heroui",
+      "root": ".",
+      "argv": [
+        "turbo",
+        "lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:25",
+      "has": "turbo lint",
+      "also_in": [
+        ".github/workflows/QA.yaml:40",
+        ".github/workflows/release.yml:34"
+      ],
+      "what": "Runs the lint script, ESLint, of every workspace package through Turborepo.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "heroui",
+      "root": ".",
+      "argv": [
+        "turbo",
+        "lint",
+        "--",
+        "--fix"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:26",
+      "has": "turbo lint -- --fix",
+      "what": "Runs ESLint in every workspace package and fixes what it can.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "heroui",
+      "root": ".",
+      "argv": [
+        "dotenv",
+        "--",
+        "turbo",
+        "lint",
+        "--filter=@heroui/docs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:27",
+      "has": "dotenv -- turbo lint --filter=@heroui/docs",
+      "what": "Lints the documentation site.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "heroui",
+      "root": ".",
+      "argv": [
+        "turbo",
+        "lint",
+        "--filter=@heroui/react"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:28",
+      "has": "turbo lint --filter=@heroui/react",
+      "what": "Lints the React package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "heroui",
+      "root": ".",
+      "argv": [
+        "dotenv",
+        "--",
+        "turbo",
+        "lint",
+        "--filter=@heroui/storybook"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:29",
+      "has": "dotenv -- turbo lint --filter=@heroui/storybook",
+      "what": "Lints the Storybook package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "heroui",
+      "root": ".",
+      "argv": [
+        "prettier",
+        "--ignore-path",
+        ".prettierignore",
+        "--check",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:30",
+      "has": "prettier --ignore-path .prettierignore --check .",
+      "what": "Checks the format of the repository with Prettier.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "heroui",
+      "root": ".",
+      "argv": [
+        "prettier",
+        "--ignore-path",
+        ".prettierignore",
+        "--write",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:31",
+      "has": "prettier --ignore-path .prettierignore --write .",
+      "what": "Formats the files of the repository with Prettier.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "heroui",
+      "root": ".",
+      "argv": [
+        "turbo",
+        "typecheck"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:32",
+      "has": "turbo typecheck",
+      "also_in": [
+        ".github/workflows/QA.yaml:43",
+        ".github/workflows/release.yml:37"
+      ],
+      "what": "Runs the typecheck script of every workspace package through Turborepo.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "heroui",
+      "root": ".",
+      "argv": [
+        "dotenv",
+        "--",
+        "turbo",
+        "typecheck",
+        "--filter=@heroui/docs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:33",
+      "has": "dotenv -- turbo typecheck --filter=@heroui/docs",
+      "what": "Checks the types of the documentation site.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "heroui",
+      "root": ".",
+      "argv": [
+        "turbo",
+        "typecheck",
+        "--filter=@heroui/react"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:34",
+      "has": "turbo typecheck --filter=@heroui/react",
+      "what": "Checks the types of the React package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "heroui",
+      "root": ".",
+      "argv": [
+        "dotenv",
+        "--",
+        "turbo",
+        "typecheck",
+        "--filter=@heroui/storybook"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:35",
+      "has": "dotenv -- turbo typecheck --filter=@heroui/storybook",
+      "what": "Checks the types of the Storybook package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "heroui",
+      "root": ".",
+      "argv": [
+        "find",
+        ".",
+        "(",
+        "-name",
+        ".turbo",
+        "-o",
+        "-name",
+        ".next",
+        "-o",
+        "-name",
+        "dist",
+        "-o",
+        "-name",
+        "node_modules",
+        "-o",
+        "-name",
+        ".source",
+        "-o",
+        "-name",
+        ".contentlayer",
+        "-o",
+        "-name",
+        ".vitest-attachments",
+        "-o",
+        "-name",
+        "coverage",
+        "-o",
+        "-name",
+        "bundle-sizes.json",
+        "-o",
+        "-name",
+        "tsconfig.tsbuildinfo",
+        "-o",
+        "-name",
+        "pnpm-lock.yaml",
+        ")",
+        "-prune",
+        "-exec",
+        "rm",
+        "-rf",
+        "{}",
+        "+"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:43",
+      "has": "find . \\\\( -name '.turbo' -o -name '.next' -o -name 'dist' -o -name 'node_modules' -o -name '.source' -o -name '.contentlayer' -o -name '.vitest-attachments' -o -name 'coverage' -o -name 'bundle-sizes.json'  -o -name 'tsconfig.tsbuildinfo'  -o -name 'pnpm-lock.yaml' \\\\) -prune -exec rm -rf '{}' +",
+      "what": "Deletes the build outputs, the caches, node_modules and pnpm-lock.yaml in the whole workspace.",
+      "in_daodan": "not measured",
+      "note": "It deletes the lockfile too, so the next installation resolves the versions again."
+    },
+    {
+      "kind": "maintains",
+      "unit": "heroui",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "up",
+        "--filter",
+        "./**",
+        "-L",
+        "-i"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:44",
+      "has": "pnpm up --filter \\\"./**\\\"  -L -i",
+      "what": "Raises the dependencies of every workspace package to their latest versions, chosen by hand in a list.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "heroui",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "commitlint",
+        "--config",
+        "commitlint.config.mjs",
+        "--edit",
+        "${1}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".husky/commit-msg:1",
+      "has": "pnpm commitlint --config commitlint.config.mjs --edit ${1}",
+      "what": "The Git commit-msg hook: checks the commit message with commitlint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "heroui",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "lint-staged",
+        "-c",
+        "lint-staged.config.mjs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".husky/pre-commit:1",
+      "has": "pnpm lint-staged -c lint-staged.config.mjs",
+      "what": "The Git pre-commit hook: ESLint fixes the staged scripts and Prettier formats the staged styles, pages and data files.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "heroui",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "lint",
+        "--fix",
+        "${filePath}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".claude/hooks.mjs:36",
+      "has": "pnpm lint --fix \"${filePath}\"",
+      "what": "The editing hooks of a coding agent: they check the format of a script file before a change, then lint and fix it and check its types.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "heroui",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "peter-evans/repository-dispatch@v3"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/trigger-mcp-extraction.yml:18",
+      "has": "peter-evans/repository-dispatch@v3",
+      "also_in": [
+        ".github/workflows/trigger-mcp-extraction.yml:37"
+      ],
+      "what": "Tells the repository heroui-inc/heroui-mcp, by a repository event, that the native and the React documentation have been deployed.",
+      "in_daodan": "not measured",
+      "note": "It publishes nothing of this repository."
+    },
+    {
+      "kind": "maintains",
+      "unit": "@heroui/react",
+      "root": "packages/react",
+      "argv": [
+        "node",
+        "scripts/add-component.mjs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/react/package.json:52",
+      "has": "node scripts/add-component.mjs",
+      "what": "Writes the starting files of a new component from templates.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@heroui/react",
+      "root": "packages/react",
+      "argv": [
+        "eslint",
+        ".",
+        "--max-warnings=0"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/react/package.json:53",
+      "has": "eslint . --max-warnings=0",
+      "what": "Lints the package with ESLint; a warning fails it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@heroui/react",
+      "root": "packages/react",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/react/package.json:54",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@heroui/react",
+      "root": "packages/react",
+      "argv": [
+        "clean-package",
+        "restore"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/react/package.json:62",
+      "has": "clean-package restore",
+      "what": "The postpack hook: puts package.json back as it was before the package was packed.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@heroui/styles",
+      "root": "packages/styles",
+      "argv": [
+        "rm",
+        "-rf",
+        "dist",
+        ".turbo",
+        "tsconfig.tsbuildinfo"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/styles/package.json:54",
+      "has": "rm -rf dist .turbo tsconfig.tsbuildinfo",
+      "what": "Deletes the build output and the caches of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@heroui/styles",
+      "root": "packages/styles",
+      "argv": [
+        "eslint",
+        ".",
+        "--max-warnings=0"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/styles/package.json:55",
+      "has": "eslint . --max-warnings=0",
+      "what": "Lints the package with ESLint; a warning fails it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@heroui/styles",
+      "root": "packages/styles",
+      "argv": [
+        "clean-package",
+        "restore"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/styles/package.json:57",
+      "has": "clean-package restore",
+      "what": "The postpack hook: puts package.json back as it was before the package was packed.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@heroui/styles",
+      "root": "packages/styles",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/styles/package.json:58",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@heroui/styles",
+      "root": "packages/styles/scripts",
+      "argv": [
+        "node",
+        "fix-css-attributes.js"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/styles/scripts/fix-css-attributes.js:9",
+      "has": "node fix-css-attributes.js",
+      "what": "Rewrites the attribute selectors of the component styles that lack the value \"true\".",
+      "in_daodan": "not measured",
+      "note": "The form with --dry-run only shows the changes; no script calls it."
+    },
+    {
+      "kind": "checks",
+      "unit": "@heroui/storybook",
+      "root": "packages/storybook",
+      "argv": [
+        "eslint",
+        ".",
+        "--max-warnings=0"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/storybook/package.json:10",
+      "has": "eslint . --max-warnings=0",
+      "what": "Lints the package with ESLint; a warning fails it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@heroui/storybook",
+      "root": "packages/storybook",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/storybook/package.json:11",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@heroui/testing",
+      "root": "packages/testing",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/testing/package.json:19",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@heroui/docs",
+      "root": "apps/docs",
+      "argv": [
+        "eslint",
+        "--max-warnings=0"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/docs/package.json:13",
+      "has": "eslint --max-warnings=0",
+      "what": "Lints the package with ESLint; a warning fails it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@heroui/docs",
+      "root": "apps/docs",
+      "argv": [
+        "eslint",
+        "--fix"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/docs/package.json:14",
+      "has": "eslint --fix",
+      "what": "Lints the package with ESLint and fixes what it can.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@heroui/docs",
+      "root": "apps/docs",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/docs/package.json:15",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the package.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -1367,7 +2581,7 @@
           "how": "empty"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "apps/docs/vitest.config.ts:32",
           "how": "literal"
         }
@@ -1400,12 +2614,17 @@
           "how": "empty"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "apps/docs/vitest.config.ts:31",
           "how": "literal"
+        },
+        {
+          "at": "apps/docs/tests/agent-readiness.test.ts:416",
+          "where": "test",
+          "how": "variable"
         }
       ],
-      "what": "Deployment environment (production, preview, or development); controls canonical base URL, indexing headers, and PostHog capture."
+      "what": "Deployment environment (production, preview, or development); controls canonical base URL, indexing headers, and PostHog capture. The template holds the list of the three choices, which env.ts refuses as it is: one must be kept."
     },
     {
       "name": "NEXT_PUBLIC_HEROUI_AGENT_ID",
@@ -1581,13 +2800,15 @@
         "packages/react/src/components/color-slider/color-slider.tsx:70",
         "packages/react/src/utils/collection-prop-injection.tsx:14",
         "packages/react/src/utils/dom.tsx:43",
-        "packages/storybook/.storybook/utils/css-variable-reader.ts:52"
+        "packages/storybook/.storybook/utils/css-variable-reader.ts:52",
+        "packages/storybook/.storybook/utils/css-variable-reader.ts:149",
+        "packages/storybook/.storybook/utils/css-variable-reader.ts:246"
       ],
       "required": false,
       "default_in": "apps/docs/env.ts:40",
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "apps/docs/vitest.config.ts:33",
           "how": "literal"
         }
@@ -1708,7 +2929,8 @@
       ],
       "used_for": [
         "starts",
-        "builds"
+        "builds",
+        "tests"
       ],
       "read_in": [
         "apps/docs/env.ts:37",
@@ -1722,9 +2944,24 @@
           "where": "template",
           "at": "apps/docs/.env.example:13",
           "how": "empty"
+        },
+        {
+          "where": "test",
+          "at": "apps/docs/tests/agent-readiness.test.ts:96",
+          "how": "literal"
+        },
+        {
+          "at": "apps/docs/tests/agent-readiness.test.ts:120",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "apps/docs/tests/agent-readiness.test.ts:160",
+          "where": "test",
+          "how": "literal"
         }
       ],
-      "what": "Server-side HeroUI Agent API key used by POST /api/heroui-agent/auth-token; without it the route responds 503."
+      "what": "Server-side HeroUI Agent API key used by POST /api/heroui-agent/auth-token; without it the route responds 503. turbo.json globalEnv does not list it, unlike the Loops and Featurebase keys."
     },
     {
       "name": "VERCEL_ENV",
@@ -1784,7 +3021,8 @@
       "name": "HEROUI_API_BASE",
       "secret": false,
       "units": [
-        "@heroui/docs"
+        "@heroui/docs",
+        "heroui"
       ],
       "used_for": [
         "tests"
@@ -1801,7 +3039,7 @@
       "default_in": "skills/heroui-react/scripts/get_component_docs.mjs:20",
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "apps/docs/test_skills_scripts.mjs:117",
           "how": "variable"
         }
@@ -1811,7 +3049,9 @@
     {
       "name": "HEROUI_NATIVE_API_BASE",
       "secret": false,
-      "units": [],
+      "units": [
+        "heroui"
+      ],
       "used_for": [
         "starts"
       ],
@@ -1829,7 +3069,9 @@
     {
       "name": "HEROUI_DOCS_SOURCE",
       "secret": false,
-      "units": [],
+      "units": [
+        "heroui"
+      ],
       "used_for": [
         "starts"
       ],
@@ -1842,7 +3084,9 @@
     {
       "name": "HEROUI_MIGRATION_DOCS_BASE",
       "secret": false,
-      "units": [],
+      "units": [
+        "heroui"
+      ],
       "used_for": [
         "starts"
       ],
@@ -1860,7 +3104,9 @@
     {
       "name": "HEROUI_STYLES_DIR",
       "secret": false,
-      "units": [],
+      "units": [
+        "heroui"
+      ],
       "used_for": [
         "starts"
       ],
@@ -1963,16 +3209,171 @@
           "how": "secret"
         }
       ],
-      "what": "GitHub token used by trigger-mcp-extraction.yml to dispatch docs-deployed events to heroui-inc/heroui-mcp."
+      "what": "GitHub token used by trigger-mcp-extraction.yml to dispatch docs-deployed events to heroui-inc/heroui-mcp. Without it the two steps cannot reach the other repository."
+    },
+    {
+      "name": "HOME",
+      "secret": false,
+      "units": [
+        "@heroui/docs"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": [
+        "apps/docs/skills/install.sh:24",
+        "apps/docs/skills/install.sh:31",
+        "apps/docs/skills/install.sh:104"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "Home folder where install.sh looks for the folders of the coding agents and installs the skill in the global scope; the shell sets it."
+    },
+    {
+      "name": "RUNNER_TEMP",
+      "secret": false,
+      "units": [
+        "heroui",
+        "@heroui/styles",
+        "@heroui/react"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/release.yml:72",
+        ".github/workflows/release.yml:74",
+        ".github/workflows/release.yml:75",
+        ".github/workflows/release.yml:81",
+        ".github/workflows/release.yml:83",
+        ".github/workflows/release.yml:84"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "Temporary folder of the GitHub runner, where the release keeps the two tarballs; GitHub Actions sets it."
+    },
+    {
+      "name": "GITHUB_OUTPUT",
+      "secret": false,
+      "units": [
+        "heroui"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/release.yml:58",
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "File where the release step writes the previous tag for the changelog; GitHub Actions sets it."
     }
   ],
-  "logins": [],
+  "logins": [
+    {
+      "interface": "Docs agent",
+      "unit": "@heroui/docs",
+      "external": "HeroUI Agent",
+      "method": "token",
+      "at": "apps/docs/src/components/ai/heroui-docs-agent.tsx:26",
+      "has": "/api/heroui-agent/auth-token",
+      "checked_at": "apps/docs/src/app/api/heroui-agent/auth-token/route.ts:29",
+      "account": {
+        "from": "none",
+        "env": [],
+        "at": null
+      },
+      "needed_for": [
+        "Docs agent conversation",
+        "Search question to the docs agent",
+        "Docs agent site control"
+      ],
+      "what": "The chat of the docs asks the site for a token with an anonymous visitor id; no account is needed. The route accepts only the agent of the docs and ids of at most 200 characters."
+    },
+    {
+      "interface": null,
+      "unit": "@heroui/docs",
+      "external": "HeroUI Agent",
+      "method": "api key",
+      "at": "apps/docs/src/app/api/heroui-agent/auth-token/route.ts:39",
+      "has": "createAuthToken(",
+      "account": {
+        "from": "external",
+        "env": [
+          "HEROUI_AGENT_API_KEY"
+        ],
+        "at": "apps/docs/src/app/api/heroui-agent/auth-token/route.ts:23"
+      },
+      "needed_for": [
+        "Docs agent conversation",
+        "Search question to the docs agent",
+        "Docs agent site control"
+      ],
+      "what": "The site gives its agent key to the HeroUI Agent service to get the token of a visitor."
+    },
+    {
+      "interface": null,
+      "unit": "@heroui/docs",
+      "external": "Loops",
+      "method": "api key",
+      "at": "apps/docs/src/app/api/newsletter/route.ts:28",
+      "has": "Authorization",
+      "account": {
+        "from": "external",
+        "env": [
+          "LOOPS_API_KEY"
+        ],
+        "at": "apps/docs/src/app/api/newsletter/route.ts:13"
+      },
+      "needed_for": [
+        "Newsletter subscription"
+      ],
+      "what": "The site sends its Loops key as a bearer header to add a contact."
+    },
+    {
+      "interface": null,
+      "unit": "@heroui/docs",
+      "external": "Featurebase",
+      "method": "api key",
+      "at": "apps/docs/src/app/api/changelog/route.ts:28",
+      "has": "X-API-Key",
+      "account": {
+        "from": "external",
+        "env": [
+          "FEATUREBASE_API_KEY"
+        ],
+        "at": "apps/docs/src/app/api/changelog/route.ts:13"
+      },
+      "needed_for": [
+        "Changelog subscription"
+      ],
+      "what": "The site sends its Featurebase key in a header to subscribe an e-mail to the changelog."
+    },
+    {
+      "interface": null,
+      "unit": "heroui",
+      "external": "npm registry",
+      "method": "external provider",
+      "at": ".github/workflows/release.yml:22",
+      "has": "id-token",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": null
+      },
+      "needed_for": [
+        "Package release"
+      ],
+      "what": "The release job may ask GitHub for an OIDC token and passes no npm token: npm trusted publishing. The publisher setting is on npmjs.com."
+    }
+  ],
   "gaps": [
     {
       "class": "no_login",
       "unit": null,
-      "what": "Storybook and Documentation site have no user login",
-      "why": "All documentation pages, search, public agent APIs, and Storybook are unauthenticated (apps/docs/src/app/.well-known/oauth-authorization-server/route.ts:14); the docs agent issues anonymous tokens."
+      "what": "no person signs in to Storybook or to the documentation site",
+      "why": "The pages, the search and the public agent API are open (apps/docs/src/app/.well-known/oauth-authorization-server/route.ts:14 says so), and a search of apps/docs/src and packages/storybook finds login forms only as component demos. The logins listed are those of the anonymous chat visitor, of the site at its services and of the release."
     },
     {
       "class": "external_account_required",
@@ -1984,73 +3385,55 @@
       "class": "no_tests",
       "unit": "@heroui/styles",
       "what": "no test suite",
-      "why": "No test files or test script in packages/styles."
+      "why": "No test file, Vitest configuration or test script is in packages/styles; measure-size only reports sizes."
     },
     {
       "class": "no_debug",
       "unit": "@heroui/storybook",
       "what": "Storybook",
-      "why": "No debug configuration (.vscode has no launch.json); stories run in the browser."
+      "why": ".vscode holds only settings and extensions, and no script or document uses an inspector flag; the stories run in the browser."
     },
     {
       "class": "port_not_declared",
       "unit": "@heroui/storybook",
       "what": "storybook start (packages/storybook/package.json:9) and root start:storybook (package.json:24)",
-      "why": "The start script names no port (and invokes a subcommand Storybook 10 does not implement)."
-    },
-    {
-      "class": "other_kind",
-      "unit": "heroui",
-      "what": "lint, lint:fix, lint:docs, lint:react, lint:storybook (package.json:25-29; CI QA.yaml:40, release.yml:34), format, format:fix (package.json:30-31), typecheck, typecheck:docs, typecheck:react, typecheck:storybook (package.json:32-35; CI QA.yaml:43, release.yml:37), version:bump, release (package.json:40-41; CI release.yml:63-84, QA.yaml:95 pkg-pr-new), clean, clean:cache, upli (package.json:42-44), and Husky Git hooks (.husky/pre-commit, .husky/commit-msg, .husky/post-merge, .husky/post-rebase)",
-      "why": "Lint, format, type check, release, cleanup, dependency-upgrade, and Git-hook commands are outside the five command kinds."
-    },
-    {
-      "class": "other_kind",
-      "unit": "@heroui/react",
-      "what": "add:component (packages/react/package.json:52), lint (:53), typecheck (:54), prepack (:61), postpack (:62)",
-      "why": "Component scaffolding, lint, type check, and release packaging are outside the five command kinds."
-    },
-    {
-      "class": "other_kind",
-      "unit": "@heroui/styles",
-      "what": "measure-size (packages/styles/package.json:53), clean (:54), lint (:55), prepack (:56), postpack (:57), typecheck (:58)",
-      "why": "Bundle-size measurement, cleanup, lint, release packaging, and type check are outside the five command kinds."
-    },
-    {
-      "class": "other_kind",
-      "unit": "@heroui/storybook",
-      "what": "lint (packages/storybook/package.json:10), typecheck (:11)",
-      "why": "Lint and type check are outside the five command kinds."
-    },
-    {
-      "class": "other_kind",
-      "unit": "@heroui/testing",
-      "what": "typecheck (packages/testing/package.json:19)",
-      "why": "Type check is outside the five command kinds."
-    },
-    {
-      "class": "other_kind",
-      "unit": "@heroui/docs",
-      "what": "lint (apps/docs/package.json:13), lint:fix (:14), typecheck (:15)",
-      "why": "Lint and type check are outside the five command kinds."
+      "why": "The start script names no port and no file of packages/storybook sets one for it."
     },
     {
       "class": "outside_repository",
       "unit": "@heroui/docs",
-      "what": "test:skills:dev (local MCP API at http://localhost:8787), trigger-mcp-extraction.yml dispatch to heroui-inc/heroui-mcp, and the heroui.com multi-zone Website app",
-      "why": "The HeroUI MCP API server (heroui-inc/heroui-mcp) and the heroui.com website app (heroui-inc/heroui-pro) live outside this repository."
+      "what": "the HeroUI MCP API behind test:skills and the dispatch events of trigger-mcp-extraction.yml, and the website app that routes heroui.com to these docs",
+      "why": "Their code is in other repositories (.github/workflows/trigger-mcp-extraction.yml:21, apps/docs/src/components/plausible-analytics.tsx:7), so what an event starts there and how a local MCP API runs on port 8787 cannot be read here."
     },
     {
       "class": "not_established",
       "unit": "@heroui/storybook",
-      "what": "storybook start (packages/storybook/package.json:9) and root start:storybook (package.json:24)",
-      "why": "Broken at this commit: Storybook 10 CLI does not provide a start subcommand; no static server command is declared for storybook-static."
+      "what": "whether storybook start (packages/storybook/package.json:9) and root start:storybook (package.json:24) work",
+      "why": "The code of storybook 10.6.8 is not in the repository and no document mentions the command; it is expected to fail, and only a run tells. No other command that serves storybook-static is declared."
     },
     {
       "class": "not_established",
       "unit": "@heroui/docs",
       "what": "apps/docs/src/components/ai/docs-agent-tools.browser.test.ts",
       "why": "This test file sits outside apps/docs/vitest.config.ts:36 include glob (tests/**/*.test.{ts,tsx}) and is not executed by any declared test command."
+    },
+    {
+      "class": "other_kind",
+      "unit": "heroui",
+      "what": "the 17 scripts of skills/*/scripts that a coding agent runs with node (skills/heroui-react/SKILL.md:105-121, skills/heroui-native/SKILL.md:75-85, skills/heroui-migration/SKILL.md:49-63, skills/heroui-theming/SKILL.md:42-45)",
+      "why": "Each one only prints documentation, tokens or styles for the agent and ends; it does nothing to the project. skills/ has no manifest, so no module of its own holds them."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "@heroui/docs",
+      "what": "how the documentation site and Storybook reach their hosts",
+      "why": "vercel.json:4 sets only the cancellation of older jobs and trigger-mcp-extraction.yml:6 receives the events of Vercel; the build command and the variables are in the project settings on Vercel. A hosted Storybook is named (apps/docs/src/utils/constants.ts:47, packages/react/README.md:85), but no workflow or file deploys it."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "heroui",
+      "what": "who may publish: the trusted publisher on npm and the protection of the environment npm-publish",
+      "why": "They are settings of npmjs.com and GitHub; the repository shows only the environment (.github/workflows/release.yml:18) and the permission id-token (.github/workflows/release.yml:22)."
     }
   ]
 }

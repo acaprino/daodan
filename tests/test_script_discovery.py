@@ -91,7 +91,7 @@ def test_delegated_tool_reads_a_gui_source_and_supplies_an_alternative_launch(tm
     engine = Said(json.dumps(answer(launch)))
     monkeypatch.setattr(delegated_tasks, "_masked", lambda text: text)
     monkeypatch.setattr(delegated_tasks, "engine_of", lambda _setting, _env: engine)
-    monkeypatch.setenv("DAODAN_TASK_COMMANDS", '{"engine":"test"}')
+    monkeypatch.setenv("DAODAN_TASK_COMMANDS", '{"engine":"test","variant":"commands"}')
     assert script_discovery.assist(manifest)["state"] == "ran"
     assert any(all(fragment in call["prompt"] for fragment in (
         'GUI_IMPORT: {"path":"viewer.py","tech":"tkinter","import":"tkinter","line":1}',
@@ -105,6 +105,48 @@ def test_delegated_tool_reads_a_gui_source_and_supplies_an_alternative_launch(tm
     result = commands.ensure(manifest, premap_record=record, engine=engine)
     assert result["state"] == "ran" and not result["output"]["commands"]
     assert not script_discovery.proposed(manifest, record).get("starts")
+
+
+def test_assist_uses_module_commands_planner_by_default_when_an_engine_is_configured(tmp_path, monkeypatch):
+    from daodan.core.delegated_tasks import module_commands, runnable
+
+    script = "from tkinter import Tk\ndef run():\n    Tk().mainloop()\n"
+    _, manifest, record = build(tmp_path, "python_nested", sources=(premap.python_build,), extra={
+        "viewer.py": script, "launcher.py": "from viewer import run\nrun()\n",
+        "README.md": "Run the desktop viewer with python launcher.py\n",
+    })
+    stack_recognition._publish(manifest, {
+        "schema": stack_recognition.SCHEMA, "inventory_digest": record["binding"]["inventory_digest"],
+        "found": [{"id": "tkinter", "signs": [{"sign": "source", "source": "stack-analyser",
+                                               "path": "viewer.py", "value": "tkinter", "line": 1}]}],
+    })
+
+    class PlannerEngine:
+        NAME = "planner"
+
+        def __init__(self):
+            self.prompts: list[str] = []
+
+        def run(self, task, say=lambda *a, **kw: None, cancelled=lambda: False):
+            self.prompts.append(task["prompt"])
+            if task["schema"] == runnable.OUTPUT:
+                return {"state": "done", "session": None, "cause": None, "text": json.dumps({"modules": []})}
+            plan = [{"root": ".", "action": {"type": "start", "argv": ["python", "launcher.py"],
+                                             "surface": "desktop", "port": None},
+                     "source": {"declared_in": "README.md:1", "has": "python launcher.py"}}]
+            return {"state": "done", "session": None, "cause": None,
+                    "text": json.dumps({"plan": plan, "set_aside": [], "read": []})}
+
+    engine = PlannerEngine()
+    monkeypatch.setattr(delegated_tasks, "_masked", lambda text: text)
+    monkeypatch.setattr(delegated_tasks, "engine_of", lambda _setting, _env=None: engine)
+    monkeypatch.setenv("DAODAN_ENGINE", "codex")
+    ran = script_discovery.assist(manifest)
+    assert ran["state"] == "ran" and ran["version"] == module_commands.VERSION
+    assert any('"gui_imports"' in prompt and "=== README.md ===" in prompt for prompt in engine.prompts)
+    [start] = dynamic.offered(None, script_discovery.proposed(manifest, record))
+    assert (start["argv"], start["surface"], start["grade"]) == (["python", "launcher.py"], "desktop", "proposto")
+    assert not dynamic.preselected([start])
 
 
 PORCU = {"pyproject.toml": '[project]\nname = "porcu"\nversion = "1"\n[project.scripts]\nporcu = "porcu.main:run"\n'

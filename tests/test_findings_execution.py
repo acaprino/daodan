@@ -1,6 +1,5 @@
 """Step 7 in Kiri: when a start is ready, what its outcome says, which environment its tests and start run in, and
-what an observer keeps of a red run. A test marked `xfail` asserts the correct behaviour of a defect still open (its
-reason says which); once the defect is fixed it passes, the strict marker fails the run, and the marker goes.
+what an observer keeps of a red run.
 
 The project's code runs only in Daodan's Kiri on a Modal VM:
 
@@ -120,7 +119,8 @@ def run(tmp_path_factory):
     }
     planned = app.plan(record, explore=True, verify=True, seeds=("/ok",), project=project)
     out = base / "runs"
-    seen = app.observe(project, planned, out)
+    with egress.analysis(str(project), allow_all_hosts=True):
+        seen = app.observe(project, planned, out)
     back = out / Path(app.OUT).name
     numbers = {one["root"]: index for index, one in enumerate(planned["apps"])}
     logs = {}
@@ -152,12 +152,10 @@ def test_real_kiri_a_server_that_answers_500_on_the_root_is_ready_and_its_health
     and its button pressed."""
     r500 = row(run, "r500")
     assert r500["state"] == "ready", (r500, gaps(run, "r500"))
+    assert r500["probe"] == {"status": 500, "path": "/"}
     assert (r500.get("explored") or {}).get("pressed", 0) >= 1, (r500, gaps(run, "r500"))
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "Picked starts run one after the other, so a frontend is explored with the backend it calls stopped, and no gap "
-    "says so (F5, R3-6)"))
 def test_real_kiri_the_backend_picked_beside_a_frontend_answers_while_the_frontend_is_explored(run):
     """Two starts, `api/` (http.server on 8000) and `web/` (a Node server that forwards `/api/x` to 127.0.0.1:8000);
     the button of `web` calls `/api/x`. Correct: while `web` is explored the backend answers (`UPSTREAM 200` in the log
@@ -170,9 +168,6 @@ def test_real_kiri_the_backend_picked_beside_a_frontend_answers_while_the_fronte
     assert "UPSTREAM 200" in log or told, (log, run["seen"]["gaps"])
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "Test dependencies declared as an extra (`optional-dependencies.test`) are not installed for the module "
-    "verification (`No module named pytest`), and the failing test keeps the start from running (F4, R3-4 = R1-6)"))
 def test_real_kiri_a_test_dependency_declared_as_an_extra_is_installed_and_the_start_runs(run):
     """`py/pyproject.toml`, setuptools with no lock, pytest only in `optional-dependencies.test` (the pre-map's reader
     writes `deps.extras: ["test"]`), one passing test, the start `python -m http.server`. Correct: the test passes and
@@ -188,34 +183,24 @@ def test_real_kiri_a_server_listening_on_ipv6_loopback_that_prints_localhost_is_
     pressed): the browser reaches `localhost` on the address that answered the readiness check."""
     v6 = row(run, "v6")
     assert v6["state"] == "ready", (v6, gaps(run, "v6"))
+    assert v6["probe"] == {"status": 200, "path": "/"}
     assert (v6.get("explored") or {}).get("pressed", 0) >= 1, (v6, gaps(run, "v6"), run["logs"].get("v6:explore"))
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "A CLI start that does its work and exits 0 is reported as a failed start (`not_started`, `app_not_started`) "
-    "(F5, R3-27)"))
 def test_real_kiri_a_cli_that_ends_with_code_0_is_a_completed_run_not_a_failed_start(run):
-    """The start `node -e "console.log('done')"`. Correct: a state of its own (`completed`), or at least no
-    `app_not_started`."""
+    """The command completes without a listener and keeps its exit code."""
     cli = row(run, "cli")
     kinds = [gap["kind"] for gap in gaps(run, "cli")]
-    assert cli["state"] != "not_started" and "app_not_started" not in kinds, (cli, gaps(run, "cli"))
+    assert cli["state"] == "completed" and cli["exit"] == 0 and "app_not_started" not in kinds, (cli, gaps(run, "cli"))
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "A worker alive without a port is reported as a failed start for a missing address (`port_not_declared`) after "
-    "90 s (F5, R3-27)"))
 def test_real_kiri_a_worker_alive_without_a_port_is_running_not_a_missing_address(run):
-    """The start `node -e "setInterval(...)"`. Correct: `running` (alive at the end of the wait), or at least no
-    `port_not_declared`."""
+    """The worker is alive at the end of the wait and has no declared listener."""
     worker = row(run, "worker")
     kinds = [gap["kind"] for gap in gaps(run, "worker")]
-    assert worker["state"] != "not_started" and "port_not_declared" not in kinds, (worker, gaps(run, "worker"))
+    assert worker["state"] == "running" and "port_not_declared" not in kinds, (worker, gaps(run, "worker"))
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "A desktop window that is only an error dialog, never read by the exploration, gets a `total` observation "
-    "receipt (F5, R3-28)"))
 def test_real_kiri_a_window_that_is_only_an_error_dialog_is_not_a_total_observation(run, tmp_path):
     """`python3 main.py` (tkinter) opens only `messagebox.showerror`. The real outcome of Kiri goes to `dynamic._app`
     (which writes the `work` receipt), with `app.explore` replaced by it. Correct: the receipt is not `total`: the
@@ -233,7 +218,23 @@ def test_real_kiri_a_window_that_is_only_an_error_dialog_is_not_a_total_observat
             mock.patch("daodan.core.entry_points.read_record", return_value={}):
         dynamic._app(tmp_path / "manifest.sqlite", snapshot, bus, lambda *args: None, run["record"], picks, work=work)
     [receipt] = [one for one in work if one["root"] == "tk"]
-    assert receipt["outcome"] != "total", (receipt, tk, gaps(run, "tk"))
+    assert receipt["outcome"] == "partial", json.dumps([receipt, tk, gaps(run, "tk")])
+    assert next(one for one in work if one["root"] == "r500")["outcome"] == "partial"
+
+
+def test_a_dialog_and_a_regular_window_are_distinguished_by_the_window_manager(tmp_path):
+    header = "import tkinter as tk\nfrom tkinter import messagebox\nroot = tk.Tk()\n"
+    files = {"prompt/main.py": header + "root.withdraw()\nmessagebox.showinfo('Notice', 'Continue')\n",
+             "ordinary/main.py": header + "root.title('Notice')\ntk.Label(root, text='Continue').pack()\nroot.mainloop()\n"}
+    project = write(tmp_path / "proj", files)
+    record = {"starts": [python_start(root, ["python3", "main.py"], f"{root}/main.py#L3", surface="desktop")
+                         for root in ("ordinary", "prompt")]}
+    plan = app.plan(record, verify=True, project=project)
+    with egress.analysis(str(project), allow_all_hosts=True):
+        result = app.observe(project, plan, tmp_path / "runs")
+    assert len(result["apps"]) == 2 and all(row["state"] == "ready" for row in result["apps"]), result
+    windows = {row["root"]: row["window"] for row in result["apps"]}
+    assert windows["prompt"].get("dialog") and not windows["ordinary"].get("dialog"), windows
 
 
 PY_FILES = {  # `make test` runs pytest over one green test and one red one
@@ -245,9 +246,6 @@ PY_FILES = {  # `make test` runs pytest over one green test and one red one
 }
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "When a `make test` recipe exits non-zero because one test fails, the observer's run is `not_started` "
-    "(`tests_not_started`) and the call sites it recorded are not joined (F5, R1-7)"))
 def test_real_kiri_make_test_with_a_red_test_keeps_its_observed_sites(tmp_path):
     """The test command `make test` (an arbitrary command, a `script`); the recipe runs pytest with a green test and a
     red one, pytest exits 1, make exits 2. Correct: the run is `ran` (the tests started and recorded calls) with a
@@ -269,32 +267,34 @@ def test_real_kiri_make_test_with_a_red_test_keeps_its_observed_sites(tmp_path):
         pytest.fail(f"setup: the observer recorded no call: {seen}")
     [one] = result["runs"]
     assert one["state"] in dynamic.TESTS[:3], seen
+    assert one["exit_code"] == 2 and any(g["kind"] == "tests_failed" for g in result["gaps"])
 
 
 UV_FILES = {  # a uv project (virtual, no dependencies) with uv.lock; its start prints the environment it runs in
     "uvapp/pyproject.toml": '[project]\nname = "uvapp"\nversion = "0.1.0"\nrequires-python = ">=3.12"\ndependencies = []\n',
     "uvapp/uv.lock": ('version = 1\nrevision = 3\nrequires-python = ">=3.12"\n\n[[package]]\nname = "uvapp"\n'
                       'version = "0.1.0"\nsource = { virtual = "." }\n'),
-    "uvapp/serve.py": ("import os, sys, http.server\nprint('PREFIX', sys.prefix, flush=True)\n"
+    "uvapp/serve.py": ("import os, sys, http.server\nassert os.environ.get('UV_FROZEN') == '1'\n"
+                       "print('PREFIX', sys.prefix, flush=True)\n"
                        "v = '/daodan/state/venvs'\nprint('VENVS', sorted(os.listdir(v)) if os.path.isdir(v) else None, flush=True)\n"
                        "http.server.ThreadingHTTPServer(('127.0.0.1', 8010), http.server.SimpleHTTPRequestHandler)"
                        ".serve_forever()\n"),
 }
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "A `uv run` start creates its own `.venv` in the project's copy instead of running in the environment the "
-    "preparation restored (F4, R3-19)"))
-def test_real_kiri_a_uv_run_start_uses_the_prepared_environment(tmp_path):
+@pytest.mark.parametrize("inherited_frozen", [False, True])
+def test_real_kiri_a_uv_run_start_uses_the_prepared_environment(tmp_path, inherited_frozen):
     """`uvapp` with pyproject and uv.lock (restored by `uv sync --locked` under `/daodan/state/venvs`), the start
     `uv run python serve.py`, which prints `sys.prefix`. Correct: the start runs in the prepared environment (its
-    prefix under `preparation.python.VENVS`), and no new `.venv` appears in the copy."""
+    prefix under `preparation.python.VENVS`) with a frozen lock even if the setting was already present."""
     from daodan.core.preparation import python as prepared
     project = write(tmp_path / "proj", UV_FILES)
     record = {"units": [{"kind": "python-project", "root": "uvapp", "name": "uvapp", "manifest": "uvapp/pyproject.toml"}],
               "starts": [{"root": "uvapp", "mode": "start", "runner": "uv", "argv": ["uv", "run", "python", "serve.py"],
                           "declared_in": "uvapp/pyproject.toml", "port": 8010, "needs_build": False}]}
     planned = app.plan(record, verify=True, project=project)
+    if inherited_frozen:
+        planned["beside"]["env"]["UV_FROZEN"] = "1"
     if not planned["apps"]:
         pytest.fail(f"setup: nothing planned: {planned['gaps']}")
     out = tmp_path / "runs"
@@ -307,4 +307,4 @@ def test_real_kiri_a_uv_run_start_uses_the_prepared_environment(tmp_path):
     prefixes = [line.split(" ", 1)[1].strip() for line in text.splitlines() if line.startswith("PREFIX ")]
     if not prefixes:
         pytest.fail(f"setup: the start printed no prefix: {seen.get('state')} {seen.get('cause')} {text[-800:]}")
-    assert all(p.startswith(prepared.VENVS) for p in prefixes), {"prefixes": prefixes, "log": text[-800:]}
+    assert set(prefixes) == {prepared.venv("uvapp")}, {"prefixes": prefixes, "log": text[-800:]}

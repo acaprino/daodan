@@ -1,0 +1,988 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "cppitertools",
+  "commit": "531b3d753d2bbfe3b0ababe61c2e95e965c54a66",
+  "made": "2026-12-25",
+  "commands": [
+    {
+      "kind": "prepares",
+      "unit": "cppitertools_tests",
+      "targets": [
+        "cppitertools"
+      ],
+      "root": ".",
+      "argv": [
+        "bash",
+        ".install-libcxx-travis.sh"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".travis.yml:143",
+      "has": "bash .install-libcxx-travis.sh;",
+      "evidence": [
+        ".travis.yml:142",
+        ".install-libcxx-travis.sh:1",
+        ".install-libcxx-travis.sh:2",
+        ".install-libcxx-travis.sh:12"
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "USE_LIBCXX",
+            "at": ".travis.yml:142"
+          }
+        ],
+        "tools": [
+          {
+            "name": "bash",
+            "at": ".travis.yml:143"
+          },
+          {
+            "name": "wget",
+            "at": ".install-libcxx-travis.sh:2"
+          },
+          {
+            "name": "dpkg",
+            "at": ".install-libcxx-travis.sh:3"
+          },
+          {
+            "name": "apt-get",
+            "at": ".install-libcxx-travis.sh:1"
+          }
+        ]
+      },
+      "what": "Downloads and installs five libc++ and libc++abi 6.0-2 .deb archives from Launchpad Librarian on TravisCI Ubuntu Xenial Clang matrix jobs when USE_LIBCXX is set.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "cppitertools_tests",
+      "root": "test",
+      "argv": [
+        "./download_catch.sh"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".travis.yml:146",
+      "has": "./download_catch.sh",
+      "also_in": [
+        "test/download_catch.sh:2",
+        "test/CMakeLists.txt:23",
+        "test/SConstruct:67"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "sh",
+            "at": "test/download_catch.sh:1"
+          },
+          {
+            "name": "wget",
+            "at": "test/download_catch.sh:2"
+          }
+        ]
+      },
+      "what": "Downloads the gitignored Catch2 v2.13.10 single header catch.hpp from GitHub Releases into test/, required before CMake, Bazel, or SCons can compile tests.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "cppitertools_tests",
+      "root": "test",
+      "argv": [
+        "${COMPILER}",
+        "--version"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".travis.yml:135",
+      "has": "${COMPILER} --version",
+      "needs": {
+        "env": [
+          {
+            "name": "COMPILER",
+            "at": ".travis.yml:135"
+          }
+        ]
+      },
+      "what": "Prints the active matrix compiler version (clang++-5.0..9 or g++-7..9) in TravisCI before invoking SCons.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "cppitertools_tests",
+      "targets": [
+        "cppitertools"
+      ],
+      "root": "test",
+      "argv": [
+        "scons"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".travis.yml:136",
+      "has": "CXX=\"${COMPILER}\" scons",
+      "configured_in": "test/SConstruct:3",
+      "before": [
+        {
+          "root": "test",
+          "argv": [
+            "./download_catch.sh"
+          ],
+          "declared_in": ".travis.yml:146"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "COMPILER",
+            "at": ".travis.yml:136"
+          },
+          {
+            "name": "CXX",
+            "at": ".travis.yml:136"
+          },
+          {
+            "name": "TERM",
+            "at": "test/SConstruct:12"
+          }
+        ],
+        "tools": [
+          {
+            "name": "scons",
+            "at": ".travis.yml:20"
+          }
+        ]
+      },
+      "what": "Builds all 34 (or 35 with boost/optional.hpp) individual Catch2 test executables and test_all in test/ with the TravisCI matrix compiler via SCons.",
+      "note": "Runs after cd test (.travis.yml:145). When CXX starts with clang++, test/SConstruct:19-21 appends -stdlib=libc++.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "cppitertools_tests",
+      "targets": [
+        "cppitertools"
+      ],
+      "root": "test",
+      "argv": [
+        "./test_all"
+      ],
+      "runner": "catch2",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".travis.yml:137",
+      "has": "./test_all",
+      "also_in": [
+        "README.md:70"
+      ],
+      "configured_in": "test/SConstruct:82",
+      "before": [
+        {
+          "root": "test",
+          "argv": [
+            "./download_catch.sh"
+          ],
+          "declared_in": ".travis.yml:146"
+        },
+        {
+          "root": "test",
+          "argv": [
+            "scons"
+          ],
+          "declared_in": ".travis.yml:136"
+        }
+      ],
+      "what": "Runs the combined Catch2 unit test suite binary test_all covering all compiled cppitertools test suites.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "cppitertools_tests",
+      "targets": [
+        "cppitertools"
+      ],
+      "root": "test",
+      "argv": [
+        "valgrind",
+        "./test_all"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".travis.yml:138",
+      "has": "valgrind ./test_all",
+      "before": [
+        {
+          "root": "test",
+          "argv": [
+            "./download_catch.sh"
+          ],
+          "declared_in": ".travis.yml:146"
+        },
+        {
+          "root": "test",
+          "argv": [
+            "scons"
+          ],
+          "declared_in": ".travis.yml:136"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "valgrind",
+            "at": ".travis.yml:17"
+          }
+        ]
+      },
+      "what": "Runs test_all under Valgrind in TravisCI to detect memory errors and leaks across all 8 Linux compiler matrix jobs.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "cppitertools_tests",
+      "targets": [
+        "cppitertools"
+      ],
+      "root": "test",
+      "argv": [
+        "scons"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:69",
+      "has": "test$ scons",
+      "configured_in": "test/SConstruct:3",
+      "before": [
+        {
+          "root": "test",
+          "argv": [
+            "./download_catch.sh"
+          ],
+          "declared_in": "test/download_catch.sh:2"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "TERM",
+            "at": "test/SConstruct:12"
+          },
+          {
+            "name": "CXX",
+            "at": "test/SConstruct:15"
+          }
+        ],
+        "tools": [
+          {
+            "name": "scons",
+            "at": "README.md:69"
+          }
+        ]
+      },
+      "what": "Builds all test binaries and test_all locally inside test/ using SCons with the default or CXX-selected compiler.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "cppitertools_tests",
+      "targets": [
+        "cppitertools"
+      ],
+      "root": "test",
+      "argv": [
+        "scons",
+        "test_enumerate"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:72",
+      "has": "test$ scons test_enumerate",
+      "configured_in": "test/SConstruct:80",
+      "before": [
+        {
+          "root": "test",
+          "argv": [
+            "./download_catch.sh"
+          ],
+          "declared_in": "test/download_catch.sh:2"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "TERM",
+            "at": "test/SConstruct:12"
+          },
+          {
+            "name": "CXX",
+            "at": "test/SConstruct:15"
+          }
+        ],
+        "tools": [
+          {
+            "name": "scons",
+            "at": "README.md:72"
+          }
+        ]
+      },
+      "what": "Builds a single Catch2 test binary (illustrated with test_enumerate) inside test/ via SCons.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "cppitertools_tests",
+      "targets": [
+        "cppitertools"
+      ],
+      "root": "test",
+      "argv": [
+        "./test_enumerate"
+      ],
+      "runner": "catch2",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:73",
+      "has": "test$ ./test_enumerate",
+      "before": [
+        {
+          "root": "test",
+          "argv": [
+            "./download_catch.sh"
+          ],
+          "declared_in": "test/download_catch.sh:2"
+        },
+        {
+          "root": "test",
+          "argv": [
+            "scons",
+            "test_enumerate"
+          ],
+          "declared_in": "README.md:72"
+        }
+      ],
+      "what": "Runs a single SCons-built Catch2 test binary (illustrated with test_enumerate).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "cppitertools_tests",
+      "targets": [
+        "cppitertools"
+      ],
+      "root": "test",
+      "argv": [
+        "valgrind",
+        "./test_enumerate"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:74",
+      "has": "test$ valgrind ./test_enumerate",
+      "before": [
+        {
+          "root": "test",
+          "argv": [
+            "./download_catch.sh"
+          ],
+          "declared_in": "test/download_catch.sh:2"
+        },
+        {
+          "root": "test",
+          "argv": [
+            "scons",
+            "test_enumerate"
+          ],
+          "declared_in": "README.md:72"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "valgrind",
+            "at": "README.md:74"
+          }
+        ]
+      },
+      "what": "Runs a single Catch2 test binary (illustrated with test_enumerate) under Valgrind for memory checking.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "cppitertools_tests",
+      "targets": [
+        "cppitertools"
+      ],
+      "root": ".",
+      "argv": [
+        "bazel",
+        "test",
+        "//test:all"
+      ],
+      "runner": "bazel",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:80",
+      "has": "$ bazel test //test:all # runs all tests",
+      "configured_in": "test/BUILD:49",
+      "before": [
+        {
+          "root": "test",
+          "argv": [
+            "./download_catch.sh"
+          ],
+          "declared_in": "test/download_catch.sh:2"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "bazel",
+            "at": ".bazelversion:1"
+          }
+        ]
+      },
+      "what": "Builds and executes all 34 Bazel cc_test targets under //test (omits test_zip_longest; links test_main built with -fsanitize=address,undefined).",
+      "note": "Requires test/catch.hpp to exist first because test/BUILD:44 and test/make_tests.bzl:5 list catch.hpp directly in srcs.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "cppitertools_tests",
+      "targets": [
+        "cppitertools"
+      ],
+      "root": ".",
+      "argv": [
+        "bazel",
+        "test",
+        "//test:test_enumerate"
+      ],
+      "runner": "bazel",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:81",
+      "has": "$ bazel test //test:test_enumerate # runs a specific test",
+      "configured_in": "test/make_tests.bzl:3",
+      "before": [
+        {
+          "root": "test",
+          "argv": [
+            "./download_catch.sh"
+          ],
+          "declared_in": "test/download_catch.sh:2"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "bazel",
+            "at": ".bazelversion:1"
+          }
+        ]
+      },
+      "what": "Builds and runs a single Bazel cc_test target (illustrated with //test:test_enumerate).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "cppitertools_tests",
+      "root": "test",
+      "argv": [
+        "cmake",
+        "..",
+        "-G",
+        "Ninja"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "test/CMakeLists.txt:5",
+      "has": "#   cmake .. -G Ninja",
+      "configured_in": "test/CMakeLists.txt:9",
+      "needs": {
+        "env": [
+          {
+            "name": "CXX",
+            "at": "test/CMakeLists.txt:4"
+          }
+        ],
+        "tools": [
+          {
+            "name": "cmake",
+            "at": "test/CMakeLists.txt:8"
+          },
+          {
+            "name": "ninja",
+            "at": "test/CMakeLists.txt:5"
+          }
+        ]
+      },
+      "what": "Configures the standalone CMake test project with Ninja (documented for an out-of-source build subdirectory such as test/buildMsvc; requires Boost >= 1.60.0).",
+      "note": "Comment at test/CMakeLists.txt:3-6 runs this from a build directory inside test/ after setting CXX=cl.exe on MSVC.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "cppitertools_tests",
+      "targets": [
+        "cppitertools"
+      ],
+      "root": "test",
+      "argv": [
+        "cmake",
+        "--build",
+        ".",
+        "--",
+        "-k99"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "test/CMakeLists.txt:6",
+      "has": "#   cmake --build . -- -k99",
+      "configured_in": "test/CMakeLists.txt:32",
+      "before": [
+        {
+          "root": "test",
+          "argv": [
+            "./download_catch.sh"
+          ],
+          "declared_in": "test/download_catch.sh:2"
+        },
+        {
+          "root": "test",
+          "argv": [
+            "cmake",
+            "..",
+            "-G",
+            "Ninja"
+          ],
+          "declared_in": "test/CMakeLists.txt:5"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "cmake",
+            "at": "test/CMakeLists.txt:6"
+          },
+          {
+            "name": "ninja",
+            "at": "test/CMakeLists.txt:5"
+          }
+        ]
+      },
+      "what": "Builds the 35 test_* executables and test_all in the CMake test build directory (passing -k99 to Ninja to keep going on errors).",
+      "note": "test/CMakeLists.txt declares no enable_testing() or add_test(), so compiled test binaries must be run directly (e.g. ./test_all) rather than through ctest.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "cppitertools_examples",
+      "root": "examples",
+      "argv": [
+        "cmake",
+        "..",
+        "-G",
+        "Ninja"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "examples/CMakeLists.txt:5",
+      "has": "#   cmake .. -G Ninja",
+      "configured_in": "examples/CMakeLists.txt:9",
+      "needs": {
+        "env": [
+          {
+            "name": "CXX",
+            "at": "examples/CMakeLists.txt:4"
+          }
+        ],
+        "tools": [
+          {
+            "name": "cmake",
+            "at": "examples/CMakeLists.txt:8"
+          },
+          {
+            "name": "ninja",
+            "at": "examples/CMakeLists.txt:5"
+          }
+        ]
+      },
+      "what": "Configures the standalone CMake examples project with Ninja (documented for an out-of-source build subdirectory such as examples/buildMsvc).",
+      "note": "Does not invoke find_package(Boost); examples/CMakeLists.txt:1-3 notes that zip_longest_examples and mixed_examples fail without boost/optional.hpp on the include path.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "cppitertools_examples",
+      "targets": [
+        "cppitertools"
+      ],
+      "root": "examples",
+      "argv": [
+        "cmake",
+        "--build",
+        ".",
+        "--",
+        "-k99"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "examples/CMakeLists.txt:6",
+      "has": "#   cmake --build . -- -k99",
+      "configured_in": "examples/CMakeLists.txt:21",
+      "before": [
+        {
+          "root": "examples",
+          "argv": [
+            "cmake",
+            "..",
+            "-G",
+            "Ninja"
+          ],
+          "declared_in": "examples/CMakeLists.txt:5"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "cmake",
+            "at": "examples/CMakeLists.txt:6"
+          },
+          {
+            "name": "ninja",
+            "at": "examples/CMakeLists.txt:5"
+          }
+        ]
+      },
+      "what": "Builds all 27 *_examples executables via CMake and Ninja, passing -k99 so non-Boost examples still build when boost/optional.hpp is unavailable.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "cppitertools_examples",
+      "targets": [
+        "cppitertools"
+      ],
+      "root": "examples",
+      "argv": [
+        "scons"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "examples/SConstruct:3",
+      "has": "env = Environment(",
+      "configured_in": "examples/SConstruct:49",
+      "needs": {
+        "env": [
+          {
+            "name": "TERM",
+            "at": "examples/SConstruct:13"
+          }
+        ],
+        "tools": [
+          {
+            "name": "scons",
+            "at": "examples/SConstruct:3"
+          }
+        ]
+      },
+      "what": "Builds the 25 stdlib-only *_examples binaries (plus zip_longest_examples and mixed_examples when boost/optional.hpp is detected) via SCons.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "cppitertools",
+      "root": ".",
+      "argv": [
+        "cmake",
+        "-S",
+        ".",
+        "-B",
+        "build"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "CMakeLists.txt:2",
+      "has": "project(cppitertools VERSION 2.0)",
+      "configured_in": "CMakeLists.txt:1",
+      "needs": {
+        "env": [
+          {
+            "name": "CXX",
+            "at": "CMakeLists.txt:2"
+          }
+        ],
+        "tools": [
+          {
+            "name": "cmake",
+            "at": "CMakeLists.txt:1"
+          }
+        ]
+      },
+      "what": "Configures the root header-only CMake package, generating build/cppitertools-config.cmake (from cmake/dummy-config.cmake.in) and build/cppitertools-config-version.cmake.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "cppitertools",
+      "root": ".",
+      "argv": [
+        "cmake",
+        "--install",
+        "build"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "CMakeLists.txt:27",
+      "has": "install(",
+      "configured_in": "CMakeLists.txt:31",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cmake",
+            "-S",
+            ".",
+            "-B",
+            "build"
+          ],
+          "declared_in": "CMakeLists.txt:2"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "cmake",
+            "at": "CMakeLists.txt:1"
+          }
+        ]
+      },
+      "what": "Installs the cppitertools/ headers and exported cppitertools::cppitertools CMake config and version files into the configured install prefix.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "cppitertools",
+      "root": ".",
+      "argv": [
+        "bazel",
+        "build",
+        "//:cppitertools"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "BUILD:1",
+      "has": "cc_library(",
+      "configured_in": "MODULE.bazel:1",
+      "needs": {
+        "tools": [
+          {
+            "name": "bazel",
+            "at": ".bazelversion:1"
+          }
+        ]
+      },
+      "what": "Builds/validates the root Bazel header-only cc_library target //:cppitertools.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "cppitertools",
+      "root": ".",
+      "argv": [
+        "conan",
+        "create",
+        "."
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "conanfile.py:5",
+      "has": "class CppIterTools(ConanFile):",
+      "configured_in": "conanfile.py:34",
+      "needs": {
+        "tools": [
+          {
+            "name": "conan",
+            "at": "conanfile.py:1"
+          },
+          {
+            "name": "cmake",
+            "at": "conanfile.py:2"
+          }
+        ]
+      },
+      "what": "Creates the header-only Conan 2 package cppitertools/3.0 by exporting headers and delegating configure, build, and install to the root CMakeLists.txt.",
+      "in_daodan": "not measured"
+    }
+  ],
+  "environment": [
+    {
+      "name": "CXX",
+      "secret": false,
+      "units": [
+        "cppitertools",
+        "cppitertools_tests",
+        "cppitertools_examples"
+      ],
+      "used_for": [
+        "prepares",
+        "builds",
+        "tests"
+      ],
+      "read_in": [
+        "test/SConstruct:15",
+        "test/SConstruct:19",
+        "CMakeLists.txt:2",
+        "test/CMakeLists.txt:9",
+        "examples/CMakeLists.txt:9"
+      ],
+      "required": false,
+      "feature": "selecting the C++ compiler (and enabling -stdlib=libc++ in test/SConstruct when starting with clang++)",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".travis.yml:136",
+          "how": "reference"
+        },
+        {
+          "where": "docs",
+          "at": "test/CMakeLists.txt:4",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "examples/CMakeLists.txt:4",
+          "how": "literal"
+        }
+      ],
+      "what": "C++ compiler executable read explicitly by test/SConstruct (which also appends -stdlib=libc++ when CXX starts with clang++) and by CMake configure; TravisCI sets it from COMPILER and CMake header comments illustrate setting it to cl.exe."
+    },
+    {
+      "name": "TERM",
+      "secret": false,
+      "units": [
+        "cppitertools_tests",
+        "cppitertools_examples"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "test/SConstruct:12",
+        "examples/SConstruct:13"
+      ],
+      "required": false,
+      "feature": "SCons builds in test/ and examples/ (unconditional os.environ['TERM'] lookup raises KeyError if unset)",
+      "default_in": null,
+      "set_in": [],
+      "what": "Terminal type read unconditionally via os.environ['TERM'] by test/SConstruct and examples/SConstruct so compiler diagnostics keep color highlighting."
+    },
+    {
+      "name": "COMPILER",
+      "secret": false,
+      "units": [
+        "cppitertools_tests"
+      ],
+      "used_for": [
+        "prepares",
+        "builds"
+      ],
+      "read_in": [
+        ".travis.yml:135",
+        ".travis.yml:136"
+      ],
+      "required": false,
+      "feature": "TravisCI 8-compiler Linux matrix (.travis.yml)",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".travis.yml:22",
+          "how": "literal"
+        }
+      ],
+      "what": "TravisCI matrix variable selecting clang++-5.0..9 or g++-7..9 (set across the eight matrix entries at .travis.yml:22, 40, 58, 76, 98, 111, 121, 131), printed with --version and passed as CXX to scons."
+    },
+    {
+      "name": "USE_LIBCXX",
+      "secret": false,
+      "units": [
+        "cppitertools_tests"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": [
+        ".travis.yml:142"
+      ],
+      "required": false,
+      "feature": "TravisCI Clang matrix jobs installing libc++ 6.0-2 via .install-libcxx-travis.sh",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".travis.yml:23",
+          "how": "literal"
+        }
+      ],
+      "what": "TravisCI matrix flag set to 1 on all five Clang jobs (.travis.yml:23, 41, 59, 77, 99) so before_script runs bash .install-libcxx-travis.sh."
+    }
+  ],
+  "logins": [],
+  "gaps": [
+    {
+      "class": "no_login",
+      "unit": null,
+      "what": "The system has no authentication or login flow.",
+      "why": "cppitertools is a local header-only C++17 library with Catch2 unit tests and CLI example executables, without user accounts, network listeners, or UI."
+    },
+    {
+      "class": "other_kind",
+      "unit": "cppitertools",
+      "what": "Formatting check with clang-format is configured by .clang-format but has no declared command.",
+      "why": ".clang-format defines Google-based C++ formatting rules, but no script, build target, or CI job invokes clang-format."
+    },
+    {
+      "class": "no_debug",
+      "unit": "cppitertools",
+      "what": "No debugger configuration or debug launch command is declared for the header-only library itself.",
+      "why": "cppitertools compiles no standalone executable; Valgrind is declared only for cppitertools_tests binaries (./test_all and ./test_enumerate)."
+    },
+    {
+      "class": "no_debug",
+      "unit": "cppitertools_examples",
+      "what": "No debugger configuration or debug launch command is declared for the example executables.",
+      "why": "Neither examples/CMakeLists.txt, examples/SConstruct, nor README.md declares a gdb, lldb, or valgrind invocation for examples/."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "cppitertools_tests",
+      "what": "AppVeyor MSVC 2017/2019 CI workflow and external Catch2/libc++ download assets live outside this repository.",
+      "why": "README.md:15 shows an AppVeyor status badge with no appveyor.yml committed; test/download_catch.sh:2 downloads Catch2 v2.13.10 from GitHub Releases and .install-libcxx-travis.sh fetches five Xenial .deb packages from launchpadlibrarian.net."
+    },
+    {
+      "class": "not_established",
+      "unit": "cppitertools",
+      "what": "Whether CMake, Bazel 8, Conan 2, and SCons builds and Catch2 tests currently pass on modern toolchains is unverified.",
+      "why": "No project code was executed. .travis.yml targets end-of-life Ubuntu Xenial (16.04) and only exercises test/SConstruct; MODULE.bazel declares no rules_cc dependency despite .bazelversion pinning 8.*; test/CMakeLists.txt declares no CTest add_test() entries."
+    }
+  ]
+}

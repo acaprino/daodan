@@ -26,13 +26,13 @@ from pathlib import PurePosixPath
 
 from daodan.core.analysis_services import FactContext, FactResult
 
-from daodan.core import python_manifests
+from daodan.core import python_manifests, test_runners
 from daodan.core.build_units import normalize_pypi_name, parse_error
 from daodan.core.premap import command_nodes, make, requirements, shell
 from daodan.core.paths import inside, outermost
 
-# v6: a setup.py without a setup() call cannot own a conftest.py
-NAME, VERSION, RANK = "python-tests", "daodan/premap/v6", "reader"
+# v7: runner() recognizes Django's manage.py / django-admin test and unwraps env/coverage flags
+NAME, VERSION, RANK = "python-tests", "daodan/premap/v7", "reader"
 CONFIGS = ("pytest.ini", ".pytest.ini", "pytest.toml", ".pytest.toml")
 MANIFESTS = ("pyproject.toml", "setup.cfg")
 LISTS = (("dependency-groups.", "groups"), ("project.optional-dependencies.", "extras"))  # installed by their name
@@ -88,19 +88,166 @@ def _pytest(rel: str, text: str) -> str | None:
     return None
 
 
+ENV_RUN_VALUED = {
+    "uv": frozenset({
+        "-p", "--python", "--group", "--only-group", "--no-group", "--extra", "--package",
+        "--directory", "--project", "--env-file", "--no-install-package", "--with",
+        "--with-editable", "--with-requirements", "--index", "--default-index", "-i",
+        "--index-url", "--extra-index-url", "-f", "--find-links", "-c", "--constraint",
+        "--override", "--build-constraint",
+    }),
+    "poetry": frozenset({"-C", "--directory", "-P", "--project"}),
+    "pdm": frozenset({"-p", "--project", "-g", "--global", "-v", "--venv"}),
+    "pipenv": frozenset(),
+    "hatch": frozenset({"-e", "--env", "-p", "--project"}),
+}
+# Coverage.py's official `coverage run` options taking a separate argument (`coverage/cmdline.py`, `CMDS["run"]`).
+COVERAGE_RUN_VALUED = frozenset({
+    "--concurrency", "--context", "--data-file", "--debug", "--include",
+    "--omit", "--rcfile", "--save-signal", "--source",
+})
+PYTHON_BOOL_FLAGS = frozenset({
+    "-b", "-bb", "-B", "-d", "-E", "-i", "-I", "-O", "-OO", "-P", "-q", "-s", "-S", "-u", "-v", "-x",
+})
+
+
+def _is_python_program(program: str) -> bool:
+    version = program.removeprefix("python")
+    return program == "python" or (program.startswith("python") and all(v.isdigit() for v in version.split(".")))
+
+
+def _unwrap_env_run(words: list[str]) -> list[str]:
+    """Strip an environment manager's `run [options]` prefix (`uv run`, `poetry run`, `pdm run`, `pipenv run`, `hatch run`)."""
+    if len(words) < 2 or words[1] != "run":
+        return words
+    program = PurePosixPath(words[0]).name
+    valued = ENV_RUN_VALUED.get(program)
+    if valued is None:
+        return words
+    i = 2
+    while i < len(words) and words[i].startswith("-"):
+        if words[i] == "--":
+            return words[i + 1:]
+        if "=" in words[i]:
+            i += 1
+        elif words[i] in valued:
+            i += 2
+        else:
+            i += 1
+    return words[i:]
+
+
+def _django_script(words: list[str]) -> tuple[str | None, list[str]]:
+    if len(words) >= 2 and PurePosixPath(words[0]).name == "manage.py" and words[1] == "test":
+        return test_runners.DJANGO_RUNNER, words[2:]
+    return None, []
+
+
+def _coverage_target(words: list[str]) -> tuple[bool, list[str]]:
+    """Split `coverage run [options] (-m <module> ... | <script> ...)` into `(as_module, rest)`."""
+    i, as_module = 0, False
+    while i < len(words) and words[i].startswith("-"):
+        word = words[i]
+        if word == "--":
+            i += 1
+            break
+        if word in ("-m", "--module"):
+            as_module = True
+            i += 1
+        elif "=" in word:
+            i += 1
+        elif word in COVERAGE_RUN_VALUED:
+            i += 2
+        else:
+            i += 1
+    return as_module, words[i:]
+
+
+def _coverage_runner(words: list[str]) -> tuple[str | None, list[str]]:
+    """Recognize the target of `coverage run [options] (-m <module> | <path/>manage.py test)`."""
+    as_module, rest = _coverage_target(words)
+    if not rest:
+        return None, []
+    if as_module:
+        if rest[0] in ("pytest", "unittest"):
+            return rest[0], rest[1:]
+        if rest[:2] == ["django", "test"]:
+            return test_runners.DJANGO_RUNNER, rest[2:]
+        return None, []
+    return _django_script(rest)
+
+
+def unwrap_coverage_django(words: list[str]) -> list[str] | None:
+    """Strip an outer env-runner and `coverage run [options]` around a Django test invocation, returning the
+    interpreter arguments (`['manage.py', 'test', ...]` or `['-m', 'django', 'test', ...]`), or None."""
+    words = _unwrap_env_run(list(words))
+    if not words:
+        return None
+    program = PurePosixPath(words[0]).name
+    cov_args: list[str] | None = None
+    if program == "coverage" and words[1:2] == ["run"]:
+        cov_args = words[2:]
+    elif _is_python_program(program):
+        i = 1
+        while i < len(words) and words[i].startswith("-"):
+            word = words[i]
+            if word == "-m":
+                if words[i + 1:i + 3] == ["coverage", "run"]:
+                    cov_args = words[i + 3:]
+                break
+            if word in ("-W", "-X", "--check-hash-based-pycs"):
+                i += 2
+            elif word.startswith(("-W", "-X", "--check-hash-based-pycs=")) or word in PYTHON_BOOL_FLAGS:
+                i += 1
+            else:
+                break
+    if cov_args is None:
+        return None
+    as_module, rest = _coverage_target(cov_args)
+    if as_module:
+        return ["-m", "django", "test", *rest[2:]] if rest[:2] == ["django", "test"] else None
+    return list(rest) if _django_script(rest)[0] == test_runners.DJANGO_RUNNER else None
+
+
 def runner(words: list[str]) -> tuple[str | None, list[str]]:
     """Recognize only a command's executable and module arguments, never words inside other arguments."""
+    words = _unwrap_env_run(words)
     if not words:
         return None, []
     program = PurePosixPath(words[0]).name
     if program in ("py.test", "pytest"):
         return "pytest", words[1:]
-    version = program.removeprefix("python")
-    if program == "python" or (program.startswith("python") and all(v.isdigit() for v in version.split("."))):
-        if words[1:3] in (["-m", "unittest"], ["-m", "pytest"]):
-            return words[2], words[3:]
-    if program == "coverage" and words[1:4] in (["run", "-m", "pytest"], ["run", "-m", "unittest"]):
-        return words[3], words[4:]
+    if program == "django-admin" and words[1:2] == ["test"]:
+        return test_runners.DJANGO_RUNNER, words[2:]
+    if program == "manage.py" and words[1:2] == ["test"]:
+        return test_runners.DJANGO_RUNNER, words[2:]
+    if _is_python_program(program):
+        i = 1
+        while i < len(words) and words[i].startswith("-"):
+            word = words[i]
+            if word in ("-c", "-", "-V", "--version", "-h", "--help"):
+                return None, []
+            if word == "-m":
+                rest = words[i + 1:]
+                if rest[:1] in (["unittest"], ["pytest"]):
+                    return rest[0], rest[1:]
+                if rest[:2] == ["django", "test"]:
+                    return test_runners.DJANGO_RUNNER, rest[2:]
+                if rest[:2] == ["coverage", "run"]:
+                    return _coverage_runner(rest[2:])
+                return None, []
+            if word == "--":
+                i += 1
+                break
+            if word in ("-W", "-X", "--check-hash-based-pycs"):
+                i += 2
+            elif word.startswith(("-W", "-X", "--check-hash-based-pycs=")) or word in PYTHON_BOOL_FLAGS:
+                i += 1
+            else:
+                return None, []
+        return _django_script(words[i:])
+    if program == "coverage" and words[1:2] == ["run"]:
+        return _coverage_runner(words[2:])
     return None, []
 
 
@@ -159,7 +306,7 @@ def run(context: FactContext) -> FactResult | None:
         if name in MANIFESTS:
             manifests.add(_folder(rel))
         elif requirements.is_requirements(rel):
-            manifests.add(requirements._home(rel))
+            manifests.add(python_manifests.requirements_home(rel))
         if name == "conftest.py":
             conftests.append(_folder(rel))
             continue
@@ -191,7 +338,7 @@ def run(context: FactContext) -> FactResult | None:
                 gaps.append({"kind": "manifest_unreadable", "path": rel, "cause": type(error).__name__,
                              "detail": parse_error(error),
                              "remedy": "Check the command syntax and use literal arguments."})
-        root = requirements._home(rel) if requirements.is_requirements(rel) else _folder(rel)
+        root = python_manifests.requirements_home(rel) if requirements.is_requirements(rel) else _folder(rel)
         if named:
             listed.setdefault(root, named)
         if declared:

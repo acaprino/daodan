@@ -26,16 +26,20 @@ for the remaining checks before enabling a model during an analysis.
 | **Step ID** | `run_and_observe` (`RunAndObserve` in `daodan/core/pipeline/__init__.py`) |
 | **Reads** | `RunAndObserve.INPUTS`: `snapshot`, `premap` (`tests`, `starts`, `builds`, `targets`, `services`, `ci_steps`), `technologies`, `modules`, `entry_points`, `edges` (`engine-edges.sqlite`); the commands the person and the assistant stated (`commands.py`) and `ui.json`; the mode `run_commands` (`dynamic.RUN_COMMANDS`: `none`, `preselected`, `chosen`) |
 | **Planning records** | The [`commands` task](../../../daodan/core/delegated_tasks/README.md#the-commands-task) writes `commands-box.json` (a stub without an engine). Each run writes the alternatives to `dynamic-runs/offered.json` and the base plan to `dynamic-runs/base.json`. |
-| **Module edges** | Before command discovery, `script_discovery.assist` calls `modules.ensure_graph` to fill missing `imports` and `calls` in `modules.json`. In a full pass this step writes them [before step 8](../../adr/2026-12-13-run-the-analysis-as-nine-steps-with-one-owner-per-fact.md). |
-| **Observation records** | When commands run, `code_graph.write_observed` stores observed edges in `engine-edges.sqlite`. Observer records go under `dynamic-runs/<observer>/`, Dockerfile test stages in `dynamic-runs/stages/stages.json` and explored controls in `observed-controls.json`. |
+| **Module edges** | Before command discovery, `script_discovery.assist` calls `modules.ensure_graph` to fill missing `imports` and `calls` in `modules.json`. In a full pass this step writes them [before step 8](../../adr/2026-12-22-run-independent-checks-within-the-selected-analysis-steps.md). |
+| **Observation records** | When commands run, `code_graph.write_observed` stores observed edges in `engine-edges.sqlite`. Observer records go under `dynamic-runs/<observer>/`, Dockerfile test stages in `dynamic-runs/stages/stages.json` and explored controls in `observed-controls.json`. The prediction and the outcome of each start go in `dynamic-runs/app/attempts.jsonl`. |
 | **Executes project code** | Only in Daodan's container (`EXECUTES = "container"`, through `container.run_in_container`) |
 | **Failure** | A missing, corrupt or stale [pre-map](04-find-modules.md#pre-map-ownership-and-recovery) raises `StepFailed` before command discovery, even in mode `none`. On observation failure the static graph remains available. |
-| **Default** | `chosen` uses the local selection, or the preselection when no choice exists. An empty selection stays empty. With `none`, the step lists alternatives and ends `step.skipped` without starting a container. [Decision and amendment](../../adr/2026-12-13-run-project-commands-for-observation-only-when-the-person-asks.md) |
+| **Default** | `chosen` uses the local selection, or the preselection when no choice exists. An empty selection stays empty. With `none`, the step lists alternatives and ends `step.skipped` without starting a container. [Execution decision](../../adr/2026-12-21-verify-only-selected-suites-before-application-starts.md) |
 
 The step guarantees that planning runs nothing, that a command is never guessed, and that an observed edge proves a
 call can reach a callee, never that it reaches only that one. A call no test executed keeps what the static steps
 gave it. How one module is prepared, built, tested and started is the contract of
 [`module-preparation-and-start.md`](../../specs/module-preparation-and-start.md).
+
+**Example.** In a test, `gateway.charge(order)` reaches the cash gateway, and the map gets that arrow as observed. It
+does not say that the shop never charges a card: the test paid in cash. A run adds what it saw and never removes what
+the earlier steps found.
 
 ### Contract departures
 
@@ -62,6 +66,8 @@ The departures of the `commands` task itself are in
 | `dynamic/python.py`, `javascript.py`, `jvm.py`, `go.py`, `dotnet.py`, `rust.py`, `clang.py` | One observer per technology, with its recorder beside it (`python_record.py`, `javascript_record.js`, `jvm_record/`, `go_record.go`, `dotnet_record/`, `callgrind.py`) |
 | `dynamic/runner.py`, `module_runtime.py`, `app.cjs` | The container run of a build, test or start: runner families, preparation scripts, readiness, memory accounting |
 | `dynamic/app.py`, `explore.cjs`, `webkit.cjs`, `login_wall.cjs`, `window_probe.py`, `window_reader.py`, `window_tk.py` | Surface planning and the exploration of a started app |
+| `dynamic/recipe.py` | What each selected start gets beside its command (`Needs`, for the plan and the run), said before it runs, and the record of prediction and outcome |
+| `dynamic/start_dialogue.py`, `ui_dialogue.py` | What the person is asked between two runs of the starts, and the conversation of the App it is asked in |
 | `dynamic/execution_cache.py` | Reuse and retry of a run |
 | `commands.py`, `script_discovery/`, `delegated_tasks/commands.py` | Stated commands and their authors, proposals from `ui.json` and from the `commands` task |
 | `test_runners.py` | The runner names the pre-map and the observers share |
@@ -85,11 +91,21 @@ Every recorder is exact: a site is `{file, line, column, name, role, callees}`, 
 no call site
 ([Observe calls with exact recorders injected through the command's environment](../../adr/2026-11-28-observe-calls-with-exact-recorders-injected-through-the-environment.md)).
 
+**Example.** Cedar's Rust test launches the shop binary and checks its status.
+Cargo starts the test under Callgrind once. The child is followed by that recorder
+even if the test starts it with a clean environment.
+
+The [Cargo runner removes its own setting](../../adr/2026-12-23-keep-cargos-recorder-setting-out-of-test-processes.md)
+before starting the test. A failed suite reports its recorded outcome. Instrumentation
+can affect timed assertions. Daodan keeps the recorded calls and does not repeat the command.
+
 ### The run
 
 1. **Discover commands** (`RunAndObserve.discover_commands` → `script_discovery.assist`). The `commands`
-   [delegated task](../../concepts/glossary.md) reads the static graph and confirms, corrects or proposes starts
-   and tests
+   [delegated task](../../concepts/glossary.md) (`module_commands` `VERSION = 16` by default whenever an AI profile is
+   configured, reusing `runnable-box.json` from Step 4 and exposing every non-source operational script, task file and
+   container/service configuration under `FILES:` for whole-file second-turn reading while withholding private `.env`
+   values) reads the static graph and confirms, corrects or proposes starts and tests
    ([AI touchpoints](../services/ai-touchpoints.md#command-discovery-task)). A failure here is a warning, never the
    step's.
 2. **Plan** (`dynamic.run`). The planner reads `premap.current(manifest)` even when no observer applies.
@@ -108,23 +124,38 @@ no call site
    - A proposal (grade `proposto`, proposed: the assistant's, or a command the person did not approve on this computer) is offered and never
      preselected. It becomes the person's (`confermato`, confirmed) only through `commands.confirm`
      ([Keep each stated command as a log, with its source and author, and trust only what the person approved](../../adr/2026-12-12-keep-each-stated-command-as-a-log-with-its-source-and-author-and-trust-only-what-the-person-approved.md)).
+
+     **Example.** The project declares no start command, and the model proposes `npm run demo`. You find it in the
+     list as `proposto`, and with the preselected commands nothing starts. It runs only if you choose it.
+
    - A command whose runner no observer declares goes to the observers of the units of its folder, where the
      recorder enters it from its environment (`dynamic.scripted`). .NET's recorder does not follow such a command.
 3. **Pick** (`dynamic.picked`). The App asks once for the whole step. On Yes, `dynamic.all_commands` includes
    one alternative per eligible suite, one start per app folder and each named CI stage.
-   The worker replays the locally approved set (`commands.chosen`). MCP and the CLI can ask for `preselected`.
+   Retry replays the locally approved set (`commands.chosen`). New defaults remain outside this set.
+   The plan lists missing approvals under `none_chosen`. MCP and the CLI can ask for `preselected`.
+   The module launcher verifies only matching suites in its own environment. A command-line flag
+   identifies who chose a suite. The selected source, folder, runner, declaration and arguments
+   identify the check. A failing test leaves the module unverified and the start still runs.
+   A test step's variables require an explicit choice
+   to enter the start environment. Nested pytest suites without an independent run get `not_planned`.
    A [local choice](../../reference/configuration.md#project-settings-in-kiri) can grant file assignments
    (`file_env`) and process variables (`env`) independently. A change to a suite's arguments invalidates
    its private selection. A BuildKit test stage rejects private test inputs.
 4. **Run the tests.** Every host the project declares passes `egress.preflight`, then the engine is asked once.
-   The services the project's CI starts beside its tests (`premap`'s `services`) start beside every container run,
+   CI services follow the test folders of their jobs. Unbound jobs use the root. Resolve service versions and
+   diagnostics inside the folder. Separate different service or preparation contexts before execution,
    and the steps a CI job runs before the tests (`ci_steps`) run at the end of the preparation
-   ([Start Compose services from the resolved model in Daodan's pod](../../adr/2026-11-28-start-compose-services-from-the-resolved-model-in-daodans-pod.md)).
+   ([Run CI and Compose services with their consuming modules](../../adr/2026-12-22-run-ci-and-compose-services-with-their-consuming-modules.md)).
    A run's tests end in one state of `dynamic.TESTS`: `ran`, `timeout` (exit 124, or 137 at the limit), `killed`
    (137 before it), `not_started`, `no_tests`.
 5. **Join** (`dynamic.join`). Each observed call is placed on the snapshot's reference at the same position and
    saved by `code_graph.write_observed` with confidence `observed`. Project destinations retain their
    declaration IDs during deduplication, including same-named lambdas at different positions in one file.
+
+   **Example.** A shop test monkeypatches `payments.charge` with `fake_charge` in `tests/test_payments.py`. Daodan
+   records the run without marking a conflict on the proven product link to `gateway.charge`, so the checkout flow
+   stays `verified`.
    A language's outcome is `observed`, or why not:
    `no-observer`, `no-static-graph`, `not-run`, `unavailable`, `failed`, `not-observed`.
 6. **Stage tests** (`dynamic._stage_tests`, `runner.stage_tests`): a Dockerfile stage the CI builds by name is built
@@ -134,12 +165,30 @@ no call site
    tests for module verification. If a suite needs private inputs that shared verification cannot isolate,
    Daodan stops that module and explains why. The observer can run the suite separately. Each module with
    private start inputs gets a separate copy. [Delivery](../services/secrets-and-masking.md#reading-a-private-file-at-start)
-   follows successful build and verification. The result keeps required checks under `work[].tests`.
+   waits for successful preparation and build and for the test phase to finish. The result keeps
+   required checks under `work[].tests`.
+
+   **Example.** Cedar approves a private setting for its web start. The build and tests see only
+   placeholders. If a test fails, the approved start can still receive the setting and answer
+   a request. Its module stays `not_verified`. A failed build prevents delivery and startup.
+
+   Before anything is built, the [start recipe](../../specs/module-preparation-and-start.md#the-start-recipe) says
+   whether each selected start is `ready`, `to_verify` or `incomplete`, and why. The outcome is recorded beside it.
+
+   In the App Daodan [asks the person](../../specs/module-preparation-and-start.md#what-the-person-is-asked-during-the-run)
+   for a variable a start lacks and for the user and the password of a login, and starts again what got an answer.
+   The prediction changes no plan, no command and no outcome. The App shows the same state for every start it offers,
+   [before the approval](../../specs/module-preparation-and-start.md#before-the-approval).
+
    Services without a UI appear in the plan and start without a browser. For
    web content `explore.cjs` reads the controls from the accessibility tree and presses each once, within `LIMITS`
    (25 pages, 300 presses, 900 seconds, depth 3). Value fields (text boxes, sliders) are not pressed. The exploration
    is seeded with the static page routes of Step 6. What a press ran is kept in `observed-controls.json`
    ([Explore programmatically first](../../adr/2026-12-09-explore-programmatically-first-and-let-a-model-act-only-on-the-gaps.md)).
+
+   **Example.** Daodan opens the shop, presses the button Add to cart and records which functions ran. The page also
+   has a price slider, outside any form. Daodan does not move it, because somebody has to choose a value. What only
+   the slider changes was never tried, which does not mean that it is broken.
 
 **Lifetime of passive results.** `observed_entries.expire_passive` removes the
 previous step's `passive` and `passive_gap` from the working observations before
@@ -154,12 +203,17 @@ Preparation can still retry. An exploration with explicit choices bypasses
 the exploration result cache for both reading and writing.
 
 **Reuse and retry** (`execution_cache.py`,
-[Reuse an observation run that reached its end, and retry the ones the environment failed](../../adr/2026-11-28-reuse-an-observation-run-that-reached-its-end.md)).
+[Retry observation failures caused by the environment](../../adr/2026-12-22-retry-observation-failures-caused-by-the-environment.md)).
 A run whose tests ended `ran`, whatever their exit code, is reused on the same key even if it placed no row. Every
 other outcome, and a run with an unplanned gap of `execution_cache.RETRIED` (`service_unavailable`, `ci_step_failed`,
-`ci_step_not_run`, `approval_required`, `passive_scan_not_started`, `passive_scan_not_finished`),
+`ci_step_not_run`, `approval_required`, `host_unreachable`, `host_denied`, `toolchain_unavailable`,
+`memory_limit_reached`, `passive_scan_not_started`, `passive_scan_not_finished`),
 runs again at the next analysis where its slot is picked. So does a run
 whose observed rows a rebuild of the static graph replaced.
+
+**Example.** One test of the shop fails. The suite still ran to its end, so the next analysis of the same code does
+not run it again: Daodan expects the same result. A suite stopped by the time limit or by lack of memory does run
+again, because the next try can end differently.
 
 **Memory** (`runner.shape`,
 [Size project containers like a CI runner](../../adr/2026-12-10-size-project-containers-like-a-ci-runner-from-free-memory.md)).
@@ -195,10 +249,38 @@ ones in `ACTIVE` and records a gap for the others.
   says its files use it, not that the start opens a window.
 - **No interface:** when `ui.json` ran, a folder with no UI target and no stated surface is not explored, and
   Chromium is not installed when no planned start needs it.
+- **Webview coverage.** The [Kiri controls](../../../benchmarks/minimum-product/w3.md#web-and-webviews)
+  verify the appearance of a new button after a click in Chromium, Electron and Tauri.
+  The WebKitGTK driver observes only the first Tauri window and its main document.
+  Other windows, frames and shadow roots remain outside this measurement.
+- **Rust desktop starts.** A [Cargo binary with a direct window import](../../adr/2026-12-22-request-a-private-display-from-cargo-and-event-loop-evidence.md)
+  uses a private X11 display unless an explicit UI assessment rules out that surface.
+  A visible window, test completion and an observed interaction are separate facts.
 - **Verified HTTP starts.** `app.cjs` matches listening sockets in procfs to descriptors
   of the processes it started (the members of the start's session). It checks declared and printed ports as well as ports
   discovered at runtime. An unverified listener gets no HTTP probe. The runner reports
   the reason under `not_ready`. Image starts have a separate Kiri service lifecycle.
+  [Process outcomes](../../adr/2026-12-22-separate-process-outcomes-from-observation-coverage.md) keep HTTP status and path,
+  command completion, worker liveness and partial observations distinct.
+  A private setting can mask even one digit of an HTTP status. In that case the runner
+  drops the probe, keeps the independent start state and reports `output_withheld`.
+  A plain TCP check requires an owned listener too. The fallback probe for a command
+  with no stated interface carries `surface_defaulted`. If the driver times out
+  before writing a receipt, the launch gap retains the timeout exit code.
+- **Page results.** Chromium records the main document response when available.
+  A navigation failure or HTTP error sets `exploration_incomplete` on the affected
+  launch. The map retains `http_error` on its screen, the highest observed error
+  code when visits share a route. Recording a server interval signals only processes
+  in the launch session that report an installed handler. An unrecorded app keeps running.
+- **Browser presses.** In `observed-controls.json`, `run_id` identifies the browser
+  exploration and `press_id` identifies one dispatch in that run. Keep the first ten
+  fetch, XHR and same-origin main document HTTP requests in order, including form
+  submissions. `requests_omitted` counts any others. Each
+  `status` is the matching response code, `unanswered` at interval close or
+  `withheld` after masking. A failed transfer also carries `failed`. The final
+  `effect` distinguishes staying on the same page, navigation and leaving the app.
+  A matching route edge keeps one example. The complete bounded record stays
+  with its control. [Limits on attribution](../../adr/2026-12-22-bind-web-responses-to-browser-requests-within-one-press.md).
 - **Addresses in the exploration report.** `explore.cjs` uses the full URL for navigation,
   source lookup and login detection. The WHATWG URL parser removes credentials, queries and
   fragments from the HTTP addresses written for pages, links, requests, destinations,
@@ -224,14 +306,21 @@ ones in `ACTIVE` and records a gap for the others.
 - **Login walls.** `login_wall.cjs` reads a login from standard signals only (a `401` document, credential fields by
   `type` and `autocomplete`, a navigation carrying OAuth 2.0 or SAML parameters).
   [The detector](../../adr/2026-11-30-detect-login-walls-from-standard-signals-without-a-model.md)
-  receives no personal credentials. The explorer can fill synthetic values by HTML type.
+  receives no personal credentials. The explorer fills forms with synthetic values by HTML type.
+- **With the person's login.** The driver types the user and the password that
+  [the person gave](../../adr/2026-12-24-ask-in-the-conversation-for-what-a-start-needs.md#the-login) only in a login of
+  the app's origin, before a session, and answers with them an HTTP login of that origin, also for the scripts and the
+  source maps it reads. The press waits for its requests up to `login` (30 s). The arrival proves nothing: the session
+  begins when a page that had been sent to the login opens with the cookies and the `localStorage` the press left. Up to
+  `proofs` pages (3) are tried. The pages sent to the login are then read again, and so is the one the press arrived at.
+  A visit that ends at the login again has the same press made once more, up to `signIns` times a run (3). The record's
+  `limits` has the three bounds.
 - **After a password form.** When the explorer fills a password, the form passes browser validation and
   the submit control is pressed, it reads the same tab on the app's origin. The press stores an
   [`arrival`](../../../benchmarks/ui-flows-auth/arrival.md) with the reduced URL, a login signal and up to
-  30 controls by role, name and occurrence. It queues no visit from that press and does not repeat the form
-  to press those controls. No cookies or live references are copied. The controls add no presses or handler
-  evidence. `login_not_passed` still describes clean visits. An arrival without a visible login leaves access
-  unverified.
+  30 controls by role, name and occurrence. It does not repeat the form to press those controls, which add no presses
+  or handler evidence. After synthetic values it queues no visit and copies no cookies: `login_not_passed` still
+  describes clean visits, and an arrival without a visible login leaves access unverified.
 - **Guided visits in synthetic benchmarks.** A library pilot can supply `onArrival` to keep the same
   tab open after the scripted measurement closes. The [text session](../../../benchmarks/ui-vision/session.md)
   accepts one button at a time. The [MCP agent](../../../benchmarks/ui-vision/agent.md) can also request
@@ -267,10 +356,22 @@ says none of them.
 | `memory_limit_reached` | The kernel killed a process at the container's memory limit |
 | `no_start_command`, `start_runner_not_supported` | The project declares no start, or a start whose runner family the step does not prepare |
 | `build_failed`, `app_not_started`, `explore_failed`, `browser_unavailable` | The app's build failed, it did not become ready, its exploration failed, or Playwright could not prepare the browser |
+| `sequential_starts` | Multiple process servers answered during separate runs. Requests from one to another may have failed. |
 | `ui_execution_deferred:<surface>` | A deferred surface, or `desktop` where no start of the folder states it |
 | `window_not_explored` | A native window opened: its controls were read by its toolkit's reader (`window_tk.py`, `window_reader.py`; the app's `read` and `controls`) and none was pressed (its toolkit gave none, or no call recorder ran), or a press ended the app before the others |
-| `login_not_passed` | Pages of the exploration show a login; the gap counts them |
+| `login_not_passed` | Pages of the exploration show a login it did not pass; the gap counts them, a login in a dialog over a public page included. Its [keys](../../reference/gap-kinds.md#the-keys-of-login_not_passed) say what became of the person's user and password |
 | `frontiers_not_observed` | An explored app runs beside non-HTTP services (a database, a cache, a queue), whose calls are not instrumented ([Reject OpenTelemetry auto-instrumentation for runtime frontiers](../../adr/2026-12-01-reject-opentelemetry-for-runtime-frontiers.md)) |
+
+**Example.** Daodan starts the shop's web app and its server, but never both at the same time. It presses Order in the
+web app, and `POST /orders` finds nobody to answer. `sequential_starts` names the two folders. The request can have
+failed for this reason alone, so do not read it as a defect of the shop.
+
+**Example.** The shop also has an Android app in `mobile/`. Daodan starts the web page and not the phone app, because
+it runs no emulator. The gap `ui_execution_deferred:android` names the folder and the file that declares the app. The
+phone app was not tried, so the map says nothing about whether it works.
+
+[Gap kinds](../../reference/gap-kinds.md#run_and_observe) has more examples: a test that fails, a missing service, a
+page behind a login.
 
 Observers and `explore.cjs` add gaps of their own tool (`recorder_failed`, `explore_cap`, `page_without_controls`
 among them). The gaps of one module's preparation, build, tests and start (`not_ready`, `port_not_declared`,

@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "primer-react",
   "commit": "ed62894b21a6aec190ce2feb390efc3a0cb853e6",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -21,7 +21,32 @@
       "whole_system": true,
       "also_in": [
         ".github/workflows/ci.yml:180",
-        ".github/workflows/deploy_preview.yml:32"
+        ".github/workflows/deploy_preview.yml:32",
+        ".github/workflows/ci.yml:32",
+        ".github/workflows/ci.yml:102",
+        ".github/workflows/ci.yml:212",
+        ".github/workflows/ci.yml:237",
+        ".github/workflows/ci.yml:265",
+        ".github/workflows/vrt-reports.yml:35",
+        ".github/workflows/vrt-reports.yml:85",
+        ".github/workflows/aat-reports.yml:35",
+        ".github/workflows/aat-reports.yml:75",
+        ".github/workflows/vrt.yml:51",
+        ".github/workflows/stress-tests.yml:16",
+        ".github/workflows/npm.yml:29",
+        ".github/workflows/migration-status.yml:17",
+        ".github/workflows/migration-status.yml:30",
+        ".github/workflows/deploy_preview_forks.yml:32",
+        ".github/workflows/deploy_production.yml:65",
+        ".github/workflows/release.yml:44",
+        ".github/workflows/release.yml:87",
+        ".github/workflows/release.yml:137",
+        ".github/workflows/assign_release_conductor.yml:21",
+        ".github/workflows/codescan.yml:22",
+        ".github/workflows/lint-autofix.yml:111",
+        ".github/workflows/copilot-setup-steps.yml:33",
+        ".github/workflows/copilot-code-review.yml:33",
+        ".github/workflows/fix-flaky-tests.md:171"
       ],
       "needs": {
         "tools": [
@@ -62,7 +87,11 @@
             "at": "package.json:123"
           }
         ]
-      }
+      },
+      "also_in": [
+        "script/reset:7",
+        ".github/copilot-instructions.md:31"
+      ]
     },
     {
       "kind": "prepares",
@@ -84,7 +113,8 @@
       "also_in": [
         "package.json:12",
         "script/setup:7",
-        "script/setup:10"
+        "script/setup:10",
+        ".devcontainer/devcontainer.json:16"
       ],
       "needs": {
         "tools": [
@@ -101,7 +131,8 @@
             "at": "script/setup:1"
           }
         ]
-      }
+      },
+      "note": "The development container runs it when it is created."
     },
     {
       "kind": "prepares",
@@ -142,7 +173,12 @@
             "at": "package.json:123"
           }
         ]
-      }
+      },
+      "also_in": [
+        "script/setup:10",
+        ".github/workflows/copilot-setup-steps.yml:37",
+        ".github/workflows/copilot-code-review.yml:37"
+      ]
     },
     {
       "kind": "prepares",
@@ -156,7 +192,7 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/ci.yml:140",
       "has": "node script/setup-react-19.mts",
-      "what": "Prepare the React 19 matrix variant after installation.",
+      "what": "Rewrite the React ranges of every package.json under packages and examples to version 19, then run npm install. The React 19 CI jobs run it after the first installation.",
       "in_daodan": "not measured",
       "whole_system": true,
       "before": [
@@ -263,7 +299,15 @@
       ],
       "also_in": [
         ".github/workflows/ci.yml:142",
-        "script/setup:7"
+        "script/setup:7",
+        ".github/workflows/ci.yml:184",
+        ".github/workflows/ci.yml:267",
+        ".github/workflows/npm.yml:31",
+        ".github/workflows/release.yml:90",
+        ".github/workflows/release.yml:139",
+        ".github/workflows/copilot-setup-steps.yml:35",
+        ".github/workflows/copilot-code-review.yml:35",
+        "script/reset:10"
       ],
       "needs": {
         "tools": [
@@ -277,7 +321,7 @@
           },
           {
             "name": "Bash",
-            "at": "script/setup:1"
+            "at": "packages/react/script/build:1"
           }
         ]
       },
@@ -328,7 +372,10 @@
           }
         ]
       },
-      "note": "The React 19 matrix branch runs its setup helper first."
+      "note": "The React 19 matrix branch runs its setup helper first.",
+      "also_in": [
+        ".github/copilot-instructions.md:33"
+      ]
     },
     {
       "kind": "builds",
@@ -343,7 +390,7 @@
       "grade": "dichiarato",
       "declared_in": "packages/react/package.json:39",
       "has": "\"build\": \"./script/build\"",
-      "what": "Build this workspace package.",
+      "what": "Remove the old output, generate the CSS module types, bundle with Rolldown and write components.json and hooks.json.",
       "in_daodan": "not measured",
       "before": [
         {
@@ -353,6 +400,15 @@
           ],
           "declared_in": ".github/workflows/ci.yml:138",
           "root": "."
+        },
+        {
+          "argv": [
+            "npm",
+            "run",
+            "build"
+          ],
+          "declared_in": "packages/doc-gen/package.json:24",
+          "root": "packages/doc-gen"
         }
       ],
       "needs": {
@@ -367,10 +423,11 @@
           },
           {
             "name": "Bash",
-            "at": "script/setup:1"
+            "at": "packages/react/script/build:1"
           }
         ]
-      }
+      },
+      "note": "The metadata step imports the built @primer/doc-gen; Turbo declares the same order with ^build (turbo.json:5)."
     },
     {
       "kind": "builds",
@@ -385,7 +442,7 @@
       "grade": "dichiarato",
       "declared_in": "packages/styled-react/package.json:22",
       "has": "\"build\": \"script/build\"",
-      "what": "Build this workspace package.",
+      "what": "Precompile the color schemes, bundle with Rolldown and write dist/components.json.",
       "in_daodan": "not measured",
       "before": [
         {
@@ -395,6 +452,24 @@
           ],
           "declared_in": ".github/workflows/ci.yml:138",
           "root": "."
+        },
+        {
+          "argv": [
+            "npm",
+            "run",
+            "build"
+          ],
+          "declared_in": "packages/doc-gen/package.json:24",
+          "root": "packages/doc-gen"
+        },
+        {
+          "argv": [
+            "npm",
+            "run",
+            "build"
+          ],
+          "declared_in": "packages/react/package.json:39",
+          "root": "packages/react"
         }
       ],
       "needs": {
@@ -409,7 +484,7 @@
           },
           {
             "name": "Bash",
-            "at": "script/setup:1"
+            "at": "packages/styled-react/script/build:1"
           }
         ]
       }
@@ -427,7 +502,7 @@
       "grade": "dichiarato",
       "declared_in": "packages/doc-gen/package.json:24",
       "has": "\"build\": \"rolldown -c\"",
-      "what": "Build this workspace package.",
+      "what": "Bundle the documentation generator and its type declarations with Rolldown.",
       "in_daodan": "not measured",
       "before": [
         {
@@ -465,7 +540,7 @@
       "grade": "dichiarato",
       "declared_in": "packages/mcp/package.json:34",
       "has": "\"build\": \"rolldown -c\"",
-      "what": "Build this workspace package.",
+      "what": "Bundle the MCP server and its stdio entry with Rolldown.",
       "in_daodan": "not measured",
       "before": [
         {
@@ -475,6 +550,24 @@
           ],
           "declared_in": ".github/workflows/ci.yml:138",
           "root": "."
+        },
+        {
+          "argv": [
+            "npm",
+            "run",
+            "build"
+          ],
+          "declared_in": "packages/doc-gen/package.json:24",
+          "root": "packages/doc-gen"
+        },
+        {
+          "argv": [
+            "npm",
+            "run",
+            "build"
+          ],
+          "declared_in": "packages/react/package.json:39",
+          "root": "packages/react"
         }
       ],
       "needs": {
@@ -503,7 +596,7 @@
       "grade": "dichiarato",
       "declared_in": "packages/canvas/package.json:20",
       "has": "\"build\": \"rolldown -c\"",
-      "what": "Build this workspace package.",
+      "what": "Bundle React components, their CSS and their dependencies into browser modules with Rolldown.",
       "in_daodan": "not measured",
       "before": [
         {
@@ -513,6 +606,24 @@
           ],
           "declared_in": ".github/workflows/ci.yml:138",
           "root": "."
+        },
+        {
+          "argv": [
+            "npm",
+            "run",
+            "build"
+          ],
+          "declared_in": "packages/doc-gen/package.json:24",
+          "root": "packages/doc-gen"
+        },
+        {
+          "argv": [
+            "npm",
+            "run",
+            "build"
+          ],
+          "declared_in": "packages/react/package.json:39",
+          "root": "packages/react"
         }
       ],
       "needs": {
@@ -551,6 +662,15 @@
           ],
           "declared_in": ".github/workflows/ci.yml:138",
           "root": "."
+        },
+        {
+          "argv": [
+            "npm",
+            "run",
+            "build"
+          ],
+          "declared_in": "packages/doc-gen/package.json:24",
+          "root": "packages/doc-gen"
         }
       ],
       "needs": {
@@ -589,6 +709,15 @@
           ],
           "declared_in": ".github/workflows/ci.yml:138",
           "root": "."
+        },
+        {
+          "argv": [
+            "npm",
+            "run",
+            "build"
+          ],
+          "declared_in": "packages/doc-gen/package.json:24",
+          "root": "packages/doc-gen"
         }
       ],
       "needs": {
@@ -822,7 +951,8 @@
       "surface": "web",
       "interface": "Storybook catalogues",
       "port": 6006,
-      "port_in": "packages/react/package.json:42"
+      "port_in": "packages/react/package.json:42",
+      "note": "The Storybook MCP addon answers on /mcp of the same port (.mcp.json:28). The older direct form in contributor-docs/testing.md:198 names start-storybook, which no dependency of the repository provides."
     },
     {
       "kind": "starts",
@@ -904,11 +1034,12 @@
           },
           {
             "name": "Bash",
-            "at": "script/setup:1"
+            "at": "script/build-storybook:1"
           }
         ]
       },
-      "interface": "Storybook catalogues"
+      "interface": "Storybook catalogues",
+      "note": "The script appends a base address to the Storybook manager head, builds, copies the index page and removes the added file."
     },
     {
       "kind": "builds",
@@ -947,12 +1078,15 @@
           },
           {
             "name": "Bash",
-            "at": "script/setup:1"
+            "at": "script/build-docs:1"
           }
         ]
       },
       "shell": true,
-      "interface": "Storybook catalogues"
+      "interface": "Storybook catalogues",
+      "also_in": [
+        ".github/workflows/deploy_production.yml:66"
+      ]
     },
     {
       "kind": "builds",
@@ -991,13 +1125,14 @@
           },
           {
             "name": "Bash",
-            "at": "script/setup:1"
+            "at": "script/build-docs:1"
           }
         ]
       },
       "shell": true,
       "also_in": [
-        ".github/workflows/deploy_preview.yml:34"
+        ".github/workflows/deploy_preview.yml:34",
+        ".github/workflows/deploy_preview_forks.yml:34"
       ],
       "interface": "Storybook catalogues"
     },
@@ -1192,7 +1327,10 @@
           }
         ]
       },
-      "interface": "Browser example apps"
+      "interface": "Browser example apps",
+      "also_in": [
+        "examples/codesandbox/.codesandbox/tasks.json:11"
+      ]
     },
     {
       "kind": "starts",
@@ -1582,7 +1720,10 @@
       "in_daodan": "not measured",
       "from_docs": true,
       "also_in": [
-        "package.json:30"
+        "package.json:30",
+        ".github/copilot-instructions.md:42",
+        ".github/copilot-instructions.md:43",
+        "contributor-docs/testing.md:123"
       ],
       "before": [
         {
@@ -1734,7 +1875,7 @@
       "grade": "dichiarato",
       "declared_in": "package.json:33",
       "has": "\"test:classname-coverage\": \"node script/check-classname-tests.mjs\"",
-      "what": "Check the expected className test coverage.",
+      "what": "Fail when a component test file does not call implementsClassName.",
       "in_daodan": "not measured",
       "before": [
         {
@@ -1758,7 +1899,10 @@
             "at": "package.json:123"
           }
         ]
-      }
+      },
+      "also_in": [
+        ".github/workflows/ci.yml:112"
+      ]
     },
     {
       "kind": "tests",
@@ -1881,6 +2025,23 @@
           ],
           "declared_in": "contributor-docs/CONTRIBUTING.md:55",
           "root": "."
+        },
+        {
+          "argv": [
+            "npm",
+            "start"
+          ],
+          "declared_in": "contributor-docs/CONTRIBUTING.md:62",
+          "root": "."
+        },
+        {
+          "argv": [
+            "npm",
+            "run",
+            "storybook:dev"
+          ],
+          "declared_in": "packages/styled-react/package.json:27",
+          "root": "packages/styled-react"
         }
       ],
       "runner": "Playwright",
@@ -1898,7 +2059,7 @@
           },
           {
             "name": "Bash",
-            "at": "script/setup:1"
+            "at": "script/test-e2e:1"
           },
           {
             "name": "Docker",
@@ -1921,7 +2082,12 @@
         ]
       },
       "surface": "web",
-      "interface": "Storybook catalogues"
+      "interface": "Storybook catalogues",
+      "also_in": [
+        "contributor-docs/testing.md:156",
+        "contributor-docs/testing.md:161",
+        "contributor-docs/testing.md:162"
+      ]
     },
     {
       "kind": "tests",
@@ -1950,6 +2116,23 @@
           ],
           "declared_in": "contributor-docs/CONTRIBUTING.md:55",
           "root": "."
+        },
+        {
+          "argv": [
+            "npm",
+            "start"
+          ],
+          "declared_in": "contributor-docs/CONTRIBUTING.md:62",
+          "root": "."
+        },
+        {
+          "argv": [
+            "npm",
+            "run",
+            "storybook:dev"
+          ],
+          "declared_in": "packages/styled-react/package.json:27",
+          "root": "packages/styled-react"
         }
       ],
       "runner": "Playwright",
@@ -2009,6 +2192,23 @@
           ],
           "declared_in": "contributor-docs/CONTRIBUTING.md:55",
           "root": "."
+        },
+        {
+          "argv": [
+            "npm",
+            "start"
+          ],
+          "declared_in": "contributor-docs/CONTRIBUTING.md:62",
+          "root": "."
+        },
+        {
+          "argv": [
+            "npm",
+            "run",
+            "storybook:dev"
+          ],
+          "declared_in": "packages/styled-react/package.json:27",
+          "root": "packages/styled-react"
         }
       ],
       "runner": "Playwright",
@@ -2068,6 +2268,23 @@
           ],
           "declared_in": "contributor-docs/CONTRIBUTING.md:55",
           "root": "."
+        },
+        {
+          "argv": [
+            "npm",
+            "start"
+          ],
+          "declared_in": "contributor-docs/CONTRIBUTING.md:62",
+          "root": "."
+        },
+        {
+          "argv": [
+            "npm",
+            "run",
+            "storybook:dev"
+          ],
+          "declared_in": "packages/styled-react/package.json:27",
+          "root": "packages/styled-react"
         }
       ],
       "runner": "Playwright",
@@ -2144,6 +2361,28 @@
           ],
           "declared_in": ".github/workflows/vrt-reports.yml:37",
           "root": "."
+        },
+        {
+          "argv": [
+            "npx",
+            "serve",
+            "-l",
+            "6006",
+            "storybook-static"
+          ],
+          "declared_in": ".github/workflows/vrt-reports.yml:42",
+          "root": "packages/react"
+        },
+        {
+          "argv": [
+            "npx",
+            "serve",
+            "-l",
+            "6007",
+            "packages/styled-react/storybook-static"
+          ],
+          "declared_in": ".github/workflows/vrt-reports.yml:49",
+          "root": "."
         }
       ],
       "needs": {
@@ -2167,7 +2406,7 @@
       "surface": "web",
       "interface": "Storybook catalogues",
       "port": 6006,
-      "port_in": "packages/react/package.json:42"
+      "port_in": ".github/workflows/vrt-reports.yml:42"
     },
     {
       "kind": "tests",
@@ -2211,6 +2450,17 @@
           ],
           "declared_in": ".github/workflows/aat-reports.yml:37",
           "root": "."
+        },
+        {
+          "argv": [
+            "npx",
+            "serve",
+            "-l",
+            "6006",
+            "storybook-static"
+          ],
+          "declared_in": ".github/workflows/aat-reports.yml:42",
+          "root": "packages/react"
         }
       ],
       "needs": {
@@ -2230,7 +2480,7 @@
       "surface": "web",
       "interface": "Storybook catalogues",
       "port": 6006,
-      "port_in": "packages/react/package.json:42"
+      "port_in": ".github/workflows/aat-reports.yml:42"
     },
     {
       "kind": "starts",
@@ -2254,7 +2504,3487 @@
             "at": "packages/mcp/README.md:11"
           }
         ]
+      },
+      "also_in": [
+        ".mcp.json:24"
+      ]
+    },
+    {
+      "kind": "debug",
+      "unit": "primer",
+      "root": ".",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".vscode/launch.json:10",
+      "has": "Jest Current File",
+      "what": "Targets the current test file under the VS Code Node debugger using Jest.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "vscode",
+        "type": "node",
+        "request": "launch",
+        "name": "Jest Current File",
+        "program": "${workspaceFolder}/node_modules/.bin/jest",
+        "args": [
+          "${fileBasenameNoExtension}",
+          "--config",
+          "jest.config.js"
+        ]
+      },
+      "note": "Stale profile: no manifest declares jest, no jest.config.js exists and the tests run with Vitest."
+    },
+    {
+      "kind": "tests",
+      "unit": "primer",
+      "root": ".",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".vscode/tasks.json:5",
+      "has": "Run e2e tests",
+      "what": "Build the core Storybook, then run the full end-to-end suite with script/test-e2e.",
+      "in_daodan": "not measured",
+      "runner": "Playwright",
+      "scope": "ui",
+      "launcher": {
+        "tool": "vscode",
+        "type": "task",
+        "name": "Run e2e tests"
+      },
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js contributor version",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "npm 11.16.0",
+            "at": "package.json:123"
+          },
+          {
+            "name": "Docker",
+            "at": "script/test-e2e:26"
+          },
+          {
+            "name": "jq",
+            "at": "script/test-e2e:5"
+          }
+        ],
+        "services": [
+          {
+            "name": "Primer React Storybook",
+            "at": "e2e/test-helpers/storybook.ts:25"
+          },
+          {
+            "name": "Styled React Storybook",
+            "at": "e2e/test-helpers/storybook.ts:25"
+          }
+        ]
+      },
+      "surface": "web",
+      "interface": "Storybook catalogues",
+      "note": "The task builds static files and starts no server: the suite needs a Storybook already listening on port 6006."
+    },
+    {
+      "kind": "tests",
+      "unit": "primer",
+      "root": ".",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".vscode/tasks.json:25",
+      "has": "Run e2e tests (specific file)",
+      "what": "Runs the selected component test file with the Docker-based Playwright runner.",
+      "in_daodan": "not measured",
+      "runner": "Playwright",
+      "scope": "ui",
+      "launcher": {
+        "tool": "vscode",
+        "type": "task",
+        "name": "Run e2e tests (specific file)"
+      },
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js contributor version",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "npm 11.16.0",
+            "at": "package.json:123"
+          },
+          {
+            "name": "Docker",
+            "at": "script/test-e2e:26"
+          },
+          {
+            "name": "jq",
+            "at": "script/test-e2e:5"
+          }
+        ],
+        "services": [
+          {
+            "name": "Primer React Storybook",
+            "at": "e2e/test-helpers/storybook.ts:25"
+          },
+          {
+            "name": "Styled React Storybook",
+            "at": "e2e/test-helpers/storybook.ts:25"
+          }
+        ]
+      },
+      "surface": "web",
+      "interface": "Storybook catalogues"
+    },
+    {
+      "kind": "tests",
+      "unit": "primer",
+      "root": ".",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".vscode/tasks.json:45",
+      "has": "Update e2e snapshots (specific file)",
+      "what": "Runs the selected component test with snapshot updates enabled.",
+      "in_daodan": "not measured",
+      "runner": "Playwright",
+      "scope": "ui",
+      "launcher": {
+        "tool": "vscode",
+        "type": "task",
+        "name": "Update e2e snapshots (specific file)"
+      },
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js contributor version",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "npm 11.16.0",
+            "at": "package.json:123"
+          },
+          {
+            "name": "Docker",
+            "at": "script/test-e2e:26"
+          },
+          {
+            "name": "jq",
+            "at": "script/test-e2e:5"
+          }
+        ],
+        "services": [
+          {
+            "name": "Primer React Storybook",
+            "at": "e2e/test-helpers/storybook.ts:25"
+          },
+          {
+            "name": "Styled React Storybook",
+            "at": "e2e/test-helpers/storybook.ts:25"
+          }
+        ]
+      },
+      "surface": "web",
+      "interface": "Storybook catalogues"
+    },
+    {
+      "kind": "tests",
+      "unit": "primer",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "test:update"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:32",
+      "has": "\"test:update\": \"npm run test -- -u\"",
+      "what": "Runs the test suite with snapshot updates enabled.",
+      "in_daodan": "not measured",
+      "runner": "Vitest",
+      "scope": "unit",
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": ".github/workflows/ci.yml:138",
+          "root": "."
+        },
+        {
+          "argv": [
+            "npm",
+            "run",
+            "build"
+          ],
+          "declared_in": "package.json:13",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js contributor version",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "npm 11.16.0",
+            "at": "package.json:123"
+          }
+        ]
       }
+    },
+    {
+      "kind": "tests",
+      "unit": "@primer/doc-gen",
+      "root": "packages/doc-gen",
+      "argv": [
+        "npm",
+        "run",
+        "test:watch"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/doc-gen/package.json:28",
+      "has": "\"test:watch\": \"vitest\"",
+      "what": "Runs the documentation generator tests in watch mode.",
+      "in_daodan": "not measured",
+      "runner": "Vitest",
+      "scope": "unit",
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": ".github/workflows/ci.yml:138",
+          "root": "."
+        },
+        {
+          "argv": [
+            "npm",
+            "run",
+            "build"
+          ],
+          "declared_in": "package.json:13",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js contributor version",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "npm 11.16.0",
+            "at": "package.json:123"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "@primer/doc-gen",
+      "root": "packages/doc-gen",
+      "argv": [
+        "npm",
+        "run",
+        "watch"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/doc-gen/package.json:26",
+      "has": "\"watch\": \"rolldown -c -w\"",
+      "what": "Rebuilds @primer/doc-gen in Rolldown watch mode.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": ".github/workflows/ci.yml:138",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js contributor version",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "npm 11.16.0",
+            "at": "package.json:123"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "@primer/mcp",
+      "root": "packages/mcp",
+      "argv": [
+        "npm",
+        "run",
+        "watch"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/mcp/package.json:37",
+      "has": "\"watch\": \"rolldown -c -w\"",
+      "what": "Rebuilds @primer/mcp in Rolldown watch mode.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": ".github/workflows/ci.yml:138",
+          "root": "."
+        },
+        {
+          "argv": [
+            "npm",
+            "run",
+            "build"
+          ],
+          "declared_in": "packages/doc-gen/package.json:24",
+          "root": "packages/doc-gen"
+        },
+        {
+          "argv": [
+            "npm",
+            "run",
+            "build"
+          ],
+          "declared_in": "packages/react/package.json:39",
+          "root": "packages/react"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js contributor version",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "npm 11.16.0",
+            "at": "package.json:123"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "@primer/react",
+      "root": "packages/react",
+      "argv": [
+        "npm",
+        "run",
+        "build:docs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/react/package.json:44",
+      "has": "\"build:docs\": \"NODE_OPTIONS=--openssl-legacy-provider script/build-docs\"",
+      "what": "Meant to build the documentation from the package folder.",
+      "in_daodan": "not measured",
+      "shell": true,
+      "note": "packages/react/script/build-docs does not exist at this commit, so the script fails. The working one is the root script of the same name."
+    },
+    {
+      "kind": "builds",
+      "unit": "@primer/react",
+      "root": "packages/react",
+      "argv": [
+        "npm",
+        "run",
+        "build:docs:preview"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/react/package.json:45",
+      "has": "\"build:docs:preview\": \"NODE_OPTIONS=--openssl-legacy-provider script/build-docs preview\"",
+      "what": "Meant to build the documentation in preview mode from the package folder.",
+      "in_daodan": "not measured",
+      "shell": true,
+      "note": "packages/react/script/build-docs does not exist at this commit, so the script fails. The working one is the root script of the same name."
+    },
+    {
+      "kind": "builds",
+      "unit": "@primer/styled-react",
+      "root": "packages/styled-react",
+      "argv": [
+        "npm",
+        "run",
+        "build:precompile-color-schemes"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/styled-react/package.json:23",
+      "has": "\"build:precompile-color-schemes\": \"tsx script/precompile-color-schemes.ts\"",
+      "what": "Precompiles the styled React color schemes with tsx.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": ".github/workflows/ci.yml:138",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js contributor version",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "npm 11.16.0",
+            "at": "package.json:123"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346",
+        "job": "deploy-preview",
+        "step": 1,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/deploy_preview.yml:65",
+      "has": "actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346",
+      "what": "Publish the pull request's Storybook, visual and accessibility reports as a GitHub Pages preview.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": ".github/workflows/deploy_preview.yml:32",
+          "root": "."
+        },
+        {
+          "argv": [
+            "npm",
+            "run",
+            "build:docs:preview"
+          ],
+          "declared_in": ".github/workflows/deploy_preview.yml:34",
+          "root": "."
+        }
+      ],
+      "note": "Only for branches of primer/react. A following job records the address as a GitHub deployment (chrnorm/deployment-action, .github/workflows/deploy_preview.yml:77)."
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346",
+        "job": "deploy-preview",
+        "step": 1,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/deploy_preview_forks.yml:65",
+      "has": "actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346",
+      "what": "Publish the same GitHub Pages preview for a pull request from a fork, with pull_request_target.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": ".github/workflows/deploy_preview_forks.yml:32",
+          "root": "."
+        },
+        {
+          "argv": [
+            "npm",
+            "run",
+            "build:docs:preview"
+          ],
+          "declared_in": ".github/workflows/deploy_preview_forks.yml:34",
+          "root": "."
+        }
+      ]
+    },
+    {
+      "kind": "deploys",
+      "unit": "@primer/react",
+      "root": "packages/react",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "npx figma connect publish",
+        "job": "code-connect",
+        "step": 5
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/figma_connect_publish.yml:34",
+      "has": "npx figma connect publish",
+      "what": "Publish the Figma Code Connect mappings of the component library after a change of a .figma.tsx file on main.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "i",
+            "--legacy-peer-deps"
+          ],
+          "declared_in": ".github/workflows/figma_connect_publish.yml:32",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "FIGMA_ACCESS_TOKEN",
+            "at": ".github/workflows/figma_connect_publish.yml:36"
+          }
+        ]
+      },
+      "configured_in": "packages/react/figma.config.json:2"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51",
+        "job": "release-main",
+        "step": 5,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:57",
+      "has": "changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51",
+      "what": "On main, open the release pull request or, when no changeset is pending, publish the new package versions to npm with npm run release.",
+      "in_daodan": "not measured",
+      "targets": [
+        "@primer/react",
+        "@primer/styled-react",
+        "@primer/mcp",
+        "@primer/react-canvas"
+      ],
+      "configured_in": ".changeset/config.json:6",
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/release.yml:64"
+          },
+          {
+            "name": "PRIMER_APP_PRIVATE_KEY_SHARED",
+            "at": ".github/workflows/release.yml:50"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "npx changeset publish --tag next",
+        "job": "release-candidate",
+        "step": 5,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:104",
+      "has": "npx changeset publish",
+      "what": "Publish release candidates to npm under the tag next, from the branch changeset-release/main.",
+      "in_daodan": "not measured",
+      "targets": [
+        "@primer/react",
+        "@primer/styled-react",
+        "@primer/mcp",
+        "@primer/react-canvas"
+      ],
+      "configured_in": ".changeset/config.json:6",
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": ".github/workflows/release.yml:87",
+          "root": "."
+        },
+        {
+          "argv": [
+            "npm",
+            "run",
+            "build"
+          ],
+          "declared_in": ".github/workflows/release.yml:90",
+          "root": "."
+        }
+      ],
+      "note": "Outside changeset prerelease mode the job writes a -rc version only for @primer/react, @primer/styled-react and @primer/mcp (line 98).",
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/release.yml:106"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "npx changeset publish --tag canary",
+        "job": "release-canary",
+        "step": 5,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:148",
+      "has": "npx changeset publish",
+      "what": "Publish snapshot versions to npm under the tag canary, for a pull request with the label Canary Release.",
+      "in_daodan": "not measured",
+      "targets": [
+        "@primer/react",
+        "@primer/styled-react",
+        "@primer/mcp",
+        "@primer/react-canvas"
+      ],
+      "configured_in": ".changeset/config.json:6",
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": ".github/workflows/release.yml:137",
+          "root": "."
+        },
+        {
+          "argv": [
+            "npx",
+            "changeset",
+            "version",
+            "--snapshot"
+          ],
+          "declared_in": ".github/workflows/release.yml:147",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/release.yml:150"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "release"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:36",
+      "has": "\"release\": \"npm run build && changeset publish\"",
+      "what": "Build the packages and publish the ones with a new version to npm.",
+      "in_daodan": "not measured",
+      "targets": [
+        "@primer/react",
+        "@primer/styled-react",
+        "@primer/mcp",
+        "@primer/react-canvas"
+      ],
+      "also_in": [
+        ".github/workflows/release.yml:62"
+      ],
+      "configured_in": ".changeset/config.json:6",
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js contributor version",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "npm 11.16.0",
+            "at": "package.json:123"
+          }
+        ]
+      },
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": ".github/workflows/ci.yml:138",
+          "root": "."
+        }
+      ]
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/deploy_production.yml:60",
+      "has": "primer/.github/.github/workflows/deploy.yml@2bbbbf004e8281856e08f6607eb46a7ee59e65ed",
+      "what": "Build the Storybook site with npm run build:docs and publish docs/public through the shared deployment workflow.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "launcher": {
+        "tool": "github-actions",
+        "type": "primer/.github/.github/workflows/deploy.yml@2bbbbf004e8281856e08f6607eb46a7ee59e65ed",
+        "job": "deploy",
+        "conditional": true
+      },
+      "note": "The guard job lets it run when no changeset is pending and GitHub Pages is configured, or when force_deploy is set (.github/workflows/deploy_production.yml:27). The steps of the called workflow are in primer/.github."
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "reset"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:37",
+      "has": "\"reset\": \"script/reset\"",
+      "what": "Remove every build output and node_modules folder, install again and rebuild.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js contributor version",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "npm 11.16.0",
+            "at": "package.json:123"
+          },
+          {
+            "name": "Bash",
+            "at": "script/reset:1"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "maintains",
+      "unit": "primer",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "version-packages"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:35",
+      "has": "\"version-packages\": \"changeset version && npm install --package-lock-only\"",
+      "what": "Apply the pending changesets: write the new versions and changelogs, then refresh the lockfile.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": ".github/workflows/ci.yml:138",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js contributor version",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "npm 11.16.0",
+            "at": "package.json:123"
+          }
+        ],
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/release.yml:64"
+          }
+        ]
+      },
+      "also_in": [
+        ".github/workflows/release.yml:61"
+      ],
+      "configured_in": ".changeset/config.json:3"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "npx",
+        "playwright",
+        "install",
+        "--with-deps",
+        "chromium"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/fix-flaky-tests.md:174",
+      "has": "npx playwright install --with-deps chromium",
+      "what": "Install only Chromium for the agent that investigates flaky tests.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": ".github/workflows/fix-flaky-tests.md:171",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js contributor version",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "npm 11.16.0",
+            "at": "package.json:123"
+          }
+        ],
+        "env": [
+          {
+            "name": "PLAYWRIGHT_BROWSERS_PATH",
+            "at": ".github/workflows/fix-flaky-tests.md:22"
+          }
+        ]
+      },
+      "also_in": [
+        ".github/workflows/fix-flaky-tests.lock.yml:640"
+      ]
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "npm",
+        "i",
+        "--legacy-peer-deps"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/figma_connect_publish.yml:32",
+      "has": "npm i --legacy-peer-deps",
+      "what": "Install the workspaces before the Figma Code Connect publication.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js contributor version",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "npm 11.16.0",
+            "at": "package.json:123"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "npm",
+        "i",
+        "date-fns"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release-schedule.yml:35",
+      "has": "npm i date-fns",
+      "what": "Install the date library the release schedule script requires.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js contributor version",
+            "at": ".nvmrc:1"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "@primer/react",
+      "root": "packages/react",
+      "argv": [
+        "npm",
+        "run",
+        "type-css-modules"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/react/package.json:52",
+      "has": "\"type-css-modules\": \"tcm -p src/**/*.module.css\"",
+      "what": "Generate type declarations for the CSS modules. The package build runs it before the bundle.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": ".github/workflows/ci.yml:138",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js contributor version",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "npm 11.16.0",
+            "at": "package.json:123"
+          }
+        ]
+      },
+      "also_in": [
+        "packages/react/script/build:9"
+      ]
+    },
+    {
+      "kind": "prepares",
+      "unit": "@primer/react",
+      "root": "packages/react",
+      "argv": [
+        "npx",
+        "tsx",
+        "script/hooks-json/build.ts"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:244",
+      "has": "npx tsx script/hooks-json/build.ts",
+      "what": "Generate the hook metadata in CI.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": ".github/workflows/ci.yml:237",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js contributor version",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "npm 11.16.0",
+            "at": "package.json:123"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "@primer/react",
+      "root": "packages/react",
+      "argv": [
+        "npx",
+        "tsx",
+        "script/components-json/build.ts",
+        "--storybook-data",
+        "storybook-static/index.json"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:241",
+      "has": "npx tsx script/components-json/build.ts --storybook-data",
+      "what": "Generate the component metadata and check every story id against the built Storybook index.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": ".github/workflows/ci.yml:237",
+          "root": "."
+        },
+        {
+          "argv": [
+            "npx",
+            "turbo",
+            "run",
+            "build:storybook",
+            "--filter=@primer/react"
+          ],
+          "declared_in": ".github/workflows/ci.yml:239",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js contributor version",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "npm 11.16.0",
+            "at": "package.json:123"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "@primer/react",
+      "root": ".",
+      "argv": [
+        "npm",
+        "install",
+        "-S",
+        "@primer/react",
+        "@primer/primitives"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/react/README.md:31",
+      "has": "npm install -S @primer/react @primer/primitives",
+      "what": "Install the published library with its design tokens in a separate consumer app.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "npm",
+            "at": "packages/react/README.md:31"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "@primer/react",
+      "root": ".",
+      "argv": [
+        "yarn",
+        "add",
+        "@primer/react",
+        "@primer/primitives"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/react/README.md:37",
+      "has": "yarn add @primer/react @primer/primitives",
+      "what": "Install the published library with its design tokens in a separate consumer app, with Yarn.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Yarn",
+            "at": "packages/react/README.md:37"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "@primer/styled-react",
+      "root": ".",
+      "argv": [
+        "npm",
+        "install",
+        "-S",
+        "@primer/styled-react"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/styled-react/README.md:11",
+      "has": "npm install -S @primer/styled-react",
+      "what": "Install the published styled-components companion in a separate consumer app.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "npm",
+            "at": "packages/styled-react/README.md:11"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "@primer/react-canvas",
+      "root": ".",
+      "argv": [
+        "npm",
+        "install",
+        "-S",
+        "@primer/react-canvas"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/canvas/README.md:13",
+      "has": "npm install -S @primer/react-canvas",
+      "what": "Install the published browser bundle of Primer React in a separate project.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "npm",
+            "at": "packages/canvas/README.md:13"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "postcss-preset-primer",
+      "root": ".",
+      "argv": [
+        "npm",
+        "install",
+        "postcss-preset-primer",
+        "--save-dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/postcss-preset-primer/README.md:10",
+      "has": "npm install postcss-preset-primer --save-dev",
+      "what": "Install the PostCSS preset in a separate project, as its README says.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "npm",
+            "at": "packages/postcss-preset-primer/README.md:10"
+          }
+        ]
+      },
+      "note": "The package is private at this commit (packages/postcss-preset-primer/package.json:4), so the release does not publish it."
+    },
+    {
+      "kind": "prepares",
+      "unit": "codesandbox",
+      "root": "examples/codesandbox",
+      "argv": [
+        "npm",
+        "install"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/codesandbox/.codesandbox/tasks.json:5",
+      "has": "\"command\": \"npm install\"",
+      "what": "Install the example's dependencies when the CodeSandbox is created.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "npm",
+            "at": "examples/codesandbox/.codesandbox/tasks.json:5"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "@primer/doc-gen",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "build",
+        "-w",
+        "@primer/doc-gen"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/migration-status.yml:32",
+      "has": "npm run build -w @primer/doc-gen",
+      "what": "Build the documentation generator before the nightly documentation status report.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": ".github/workflows/migration-status.yml:30",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js contributor version",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "npm 11.16.0",
+            "at": "package.json:123"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "@primer/react",
+      "root": ".",
+      "argv": [
+        "npx",
+        "turbo",
+        "run",
+        "build:storybook",
+        "--filter=@primer/react"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:239",
+      "has": "npx turbo run build:storybook --filter=@primer/react",
+      "what": "Build the core Storybook with its dependencies, to obtain the story ids.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": ".github/workflows/ci.yml:237",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js contributor version",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "npm 11.16.0",
+            "at": "package.json:123"
+          }
+        ]
+      },
+      "interface": "Storybook catalogues"
+    },
+    {
+      "kind": "builds",
+      "unit": "@primer/react",
+      "root": ".",
+      "argv": [
+        "npx",
+        "turbo",
+        "run",
+        "build:storybook",
+        "--filter=@primer/react",
+        "--",
+        "--test"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/aat-reports.yml:37",
+      "has": "npx turbo run build:storybook --filter=@primer/react -- --test",
+      "what": "Build the core Storybook in test mode for the accessibility checks.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": ".github/workflows/aat-reports.yml:35",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js contributor version",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "npm 11.16.0",
+            "at": "package.json:123"
+          }
+        ]
+      },
+      "interface": "Storybook catalogues"
+    },
+    {
+      "kind": "builds",
+      "unit": "primer",
+      "root": ".",
+      "argv": [
+        "npx",
+        "turbo",
+        "run",
+        "build:storybook",
+        "--filter=@primer/react",
+        "--filter=@primer/styled-react",
+        "--",
+        "--test"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/vrt-reports.yml:37",
+      "has": "npx turbo run build:storybook --filter=@primer/react --filter=@primer/styled-react -- --test",
+      "what": "Build both Storybooks in test mode for the visual regression checks.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": ".github/workflows/vrt-reports.yml:35",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js contributor version",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "npm 11.16.0",
+            "at": "package.json:123"
+          }
+        ]
+      },
+      "also_in": [
+        ".github/workflows/vrt.yml:53"
+      ],
+      "targets": [
+        "@primer/react",
+        "@primer/styled-react"
+      ],
+      "interface": "Storybook catalogues"
+    },
+    {
+      "kind": "builds",
+      "unit": "@primer/react",
+      "root": "packages/react",
+      "argv": [
+        "npx",
+        "storybook",
+        "build"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/stress-tests.yml:18",
+      "has": "npx storybook build",
+      "what": "Build the core Storybook for the stress tests.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": ".github/workflows/stress-tests.yml:16",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js contributor version",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "npm 11.16.0",
+            "at": "package.json:123"
+          }
+        ]
+      },
+      "interface": "Storybook catalogues"
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/npm.yml:49",
+      "has": "const args = ['pack',",
+      "what": "Pack every public workspace with npm pack and upload the archives as a CI artifact. Nothing is published.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": ".github/workflows/npm.yml:29",
+          "root": "."
+        },
+        {
+          "argv": [
+            "npm",
+            "run",
+            "build"
+          ],
+          "declared_in": ".github/workflows/npm.yml:31",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js contributor version",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "npm 11.16.0",
+            "at": "package.json:123"
+          }
+        ]
+      },
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3",
+        "command": "npm pack",
+        "job": "pack",
+        "step": 6
+      },
+      "targets": [
+        "@primer/react",
+        "@primer/styled-react",
+        "@primer/mcp",
+        "@primer/react-canvas"
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "@primer/react",
+      "root": "packages/react",
+      "argv": [
+        "npm",
+        "start"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/react/package.json:41",
+      "has": "\"start\": \"concurrently npm:start:*\"",
+      "what": "Start every start script of the package, which is only the Storybook server.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "run",
+            "setup"
+          ],
+          "declared_in": "contributor-docs/CONTRIBUTING.md:55",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js contributor version",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "npm 11.16.0",
+            "at": "package.json:123"
+          }
+        ]
+      },
+      "port": 6006,
+      "port_in": "packages/react/package.json:42",
+      "surface": "web",
+      "interface": "Storybook catalogues"
+    },
+    {
+      "kind": "starts",
+      "unit": "@primer/react",
+      "root": "packages/react",
+      "argv": [
+        "npx",
+        "serve",
+        "-l",
+        "6006",
+        "storybook-static"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/vrt-reports.yml:42",
+      "has": "npx serve -l 6006 storybook-static",
+      "what": "Serve the built core Storybook in the background for the browser checks.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "npx",
+            "turbo",
+            "run",
+            "build:storybook",
+            "--filter=@primer/react",
+            "--filter=@primer/styled-react",
+            "--",
+            "--test"
+          ],
+          "declared_in": ".github/workflows/vrt-reports.yml:37",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js contributor version",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "npm 11.16.0",
+            "at": "package.json:123"
+          }
+        ]
+      },
+      "also_in": [
+        ".github/workflows/aat-reports.yml:42"
+      ],
+      "port": 6006,
+      "port_in": ".github/workflows/vrt-reports.yml:42",
+      "note": "The static server is not a dependency of the repository: npx downloads it.",
+      "surface": "web",
+      "interface": "Storybook catalogues"
+    },
+    {
+      "kind": "starts",
+      "unit": "@primer/react",
+      "root": ".",
+      "argv": [
+        "npx",
+        "serve",
+        "-l",
+        "6006",
+        "packages/react/storybook-static"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/vrt.yml:57",
+      "has": "npx serve -l 6006 packages/react/storybook-static",
+      "what": "Serve the built core Storybook from the repository root for the snapshot update and the stress tests.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "npx",
+            "turbo",
+            "run",
+            "build:storybook",
+            "--filter=@primer/react",
+            "--filter=@primer/styled-react",
+            "--",
+            "--test"
+          ],
+          "declared_in": ".github/workflows/vrt.yml:53",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js contributor version",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "npm 11.16.0",
+            "at": "package.json:123"
+          }
+        ]
+      },
+      "also_in": [
+        ".github/workflows/stress-tests.yml:23"
+      ],
+      "port": 6006,
+      "port_in": ".github/workflows/vrt.yml:57",
+      "note": "The static server is not a dependency of the repository: npx downloads it.",
+      "surface": "web",
+      "interface": "Storybook catalogues"
+    },
+    {
+      "kind": "starts",
+      "unit": "@primer/styled-react",
+      "root": ".",
+      "argv": [
+        "npx",
+        "serve",
+        "-l",
+        "6007",
+        "packages/styled-react/storybook-static"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/vrt-reports.yml:49",
+      "has": "npx serve -l 6007 packages/styled-react/storybook-static",
+      "what": "Serve the built styled Storybook in the background for the browser checks.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "npx",
+            "turbo",
+            "run",
+            "build:storybook",
+            "--filter=@primer/react",
+            "--filter=@primer/styled-react",
+            "--",
+            "--test"
+          ],
+          "declared_in": ".github/workflows/vrt-reports.yml:37",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js contributor version",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "npm 11.16.0",
+            "at": "package.json:123"
+          }
+        ]
+      },
+      "also_in": [
+        ".github/workflows/vrt.yml:64"
+      ],
+      "port": 6007,
+      "port_in": ".github/workflows/vrt-reports.yml:49",
+      "note": "The static server is not a dependency of the repository: npx downloads it.",
+      "surface": "web",
+      "interface": "Storybook catalogues"
+    },
+    {
+      "kind": "starts",
+      "unit": "codesandbox",
+      "root": "examples/codesandbox",
+      "argv": [
+        "npm",
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "3000"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/codesandbox/.codesandbox/tasks.json:16",
+      "has": "npm run dev -- --port 3000",
+      "what": "Start the Vite example when the CodeSandbox opens.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "install"
+          ],
+          "declared_in": "examples/codesandbox/.codesandbox/tasks.json:5",
+          "root": "examples/codesandbox"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js contributor version",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "npm 11.16.0",
+            "at": "package.json:123"
+          }
+        ]
+      },
+      "port": 3000,
+      "port_in": "examples/codesandbox/.codesandbox/tasks.json:19",
+      "surface": "web",
+      "interface": "Browser example apps"
+    },
+    {
+      "kind": "starts",
+      "unit": "@primer/mcp",
+      "root": "packages/mcp",
+      "argv": [
+        "node",
+        "bin/mcp.js"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "packages/mcp/package.json:7",
+      "has": "\"mcp\": \"./bin/mcp.js\"",
+      "what": "Run the MCP server of the checkout on standard input and output, through the file its bin field declares.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": ".github/workflows/ci.yml:138",
+          "root": "."
+        },
+        {
+          "argv": [
+            "npm",
+            "run",
+            "build"
+          ],
+          "declared_in": "packages/doc-gen/package.json:24",
+          "root": "packages/doc-gen"
+        },
+        {
+          "argv": [
+            "npm",
+            "run",
+            "build"
+          ],
+          "declared_in": "packages/react/package.json:39",
+          "root": "packages/react"
+        },
+        {
+          "argv": [
+            "npm",
+            "run",
+            "build"
+          ],
+          "declared_in": "packages/mcp/package.json:34",
+          "root": "packages/mcp"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js contributor version",
+            "at": ".nvmrc:1"
+          }
+        ]
+      },
+      "also_in": [
+        "packages/mcp/bin/mcp.js:3"
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "@primer/doc-gen",
+      "root": ".",
+      "argv": [
+        "npx",
+        "doc-gen",
+        "validate",
+        "./packages/react/src/Button"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/doc-gen/README.md:18",
+      "has": "npx doc-gen validate ./packages/react/src/Button",
+      "what": "Compare the documented props of one component with its TypeScript types and print a table.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": ".github/workflows/ci.yml:138",
+          "root": "."
+        },
+        {
+          "argv": [
+            "npm",
+            "run",
+            "build"
+          ],
+          "declared_in": "packages/doc-gen/package.json:24",
+          "root": "packages/doc-gen"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js contributor version",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "npm 11.16.0",
+            "at": "package.json:123"
+          }
+        ]
+      },
+      "also_in": [
+        "packages/doc-gen/README.md:102"
+      ],
+      "note": "The documented option --fix also writes the corrections in the source and in the docs file."
+    },
+    {
+      "kind": "tests",
+      "unit": "primer",
+      "root": ".",
+      "argv": [
+        "script/test-e2e",
+        "--grep",
+        "@vrt"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "contributor-docs/testing.md:204",
+      "has": "script/test-e2e --grep @vrt",
+      "what": "Run the visual regression checks inside the Playwright image that mirrors CI.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "run",
+            "setup"
+          ],
+          "declared_in": "contributor-docs/CONTRIBUTING.md:55",
+          "root": "."
+        },
+        {
+          "argv": [
+            "npm",
+            "start"
+          ],
+          "declared_in": "contributor-docs/CONTRIBUTING.md:62",
+          "root": "."
+        },
+        {
+          "argv": [
+            "npm",
+            "run",
+            "storybook:dev"
+          ],
+          "declared_in": "packages/styled-react/package.json:27",
+          "root": "packages/styled-react"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js contributor version",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "npm 11.16.0",
+            "at": "package.json:123"
+          },
+          {
+            "name": "Bash",
+            "at": "script/test-e2e:1"
+          },
+          {
+            "name": "Docker",
+            "at": "script/test-e2e:26"
+          },
+          {
+            "name": "jq",
+            "at": "script/test-e2e:5"
+          }
+        ],
+        "services": [
+          {
+            "name": "Primer React Storybook",
+            "at": "e2e/test-helpers/storybook.ts:25"
+          },
+          {
+            "name": "Styled React Storybook",
+            "at": "e2e/test-helpers/storybook.ts:25"
+          }
+        ]
+      },
+      "runner": "Playwright",
+      "scope": "ui",
+      "shell": true,
+      "surface": "web",
+      "interface": "Storybook catalogues",
+      "also_in": [
+        ".github/copilot-instructions.md:82"
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": "primer",
+      "root": ".",
+      "argv": [
+        "script/test-e2e",
+        "--grep",
+        "@avt"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "contributor-docs/testing.md:228",
+      "has": "script/test-e2e --grep @avt",
+      "what": "Run the accessibility checks tagged @avt inside the Playwright image.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "run",
+            "setup"
+          ],
+          "declared_in": "contributor-docs/CONTRIBUTING.md:55",
+          "root": "."
+        },
+        {
+          "argv": [
+            "npm",
+            "start"
+          ],
+          "declared_in": "contributor-docs/CONTRIBUTING.md:62",
+          "root": "."
+        },
+        {
+          "argv": [
+            "npm",
+            "run",
+            "storybook:dev"
+          ],
+          "declared_in": "packages/styled-react/package.json:27",
+          "root": "packages/styled-react"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js contributor version",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "npm 11.16.0",
+            "at": "package.json:123"
+          },
+          {
+            "name": "Bash",
+            "at": "script/test-e2e:1"
+          },
+          {
+            "name": "Docker",
+            "at": "script/test-e2e:26"
+          },
+          {
+            "name": "jq",
+            "at": "script/test-e2e:5"
+          }
+        ],
+        "services": [
+          {
+            "name": "Primer React Storybook",
+            "at": "e2e/test-helpers/storybook.ts:25"
+          },
+          {
+            "name": "Styled React Storybook",
+            "at": "e2e/test-helpers/storybook.ts:25"
+          }
+        ]
+      },
+      "runner": "Playwright",
+      "scope": "ui",
+      "shell": true,
+      "surface": "web",
+      "interface": "Storybook catalogues",
+      "also_in": [
+        ".github/copilot-instructions.md:81"
+      ],
+      "note": "The guide is behind the tests: 2 tags in e2e still say @avt, 32 say @aat, which is the tag CI selects."
+    },
+    {
+      "kind": "tests",
+      "unit": "primer",
+      "root": ".",
+      "argv": [
+        "script/test-e2e",
+        "--update-snapshots"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "contributor-docs/testing.md:158",
+      "has": "script/test-e2e --update-snapshots",
+      "what": "Run the browser checks and rewrite the reference screenshots.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "run",
+            "setup"
+          ],
+          "declared_in": "contributor-docs/CONTRIBUTING.md:55",
+          "root": "."
+        },
+        {
+          "argv": [
+            "npm",
+            "start"
+          ],
+          "declared_in": "contributor-docs/CONTRIBUTING.md:62",
+          "root": "."
+        },
+        {
+          "argv": [
+            "npm",
+            "run",
+            "storybook:dev"
+          ],
+          "declared_in": "packages/styled-react/package.json:27",
+          "root": "packages/styled-react"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js contributor version",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "npm 11.16.0",
+            "at": "package.json:123"
+          },
+          {
+            "name": "Bash",
+            "at": "script/test-e2e:1"
+          },
+          {
+            "name": "Docker",
+            "at": "script/test-e2e:26"
+          },
+          {
+            "name": "jq",
+            "at": "script/test-e2e:5"
+          }
+        ],
+        "services": [
+          {
+            "name": "Primer React Storybook",
+            "at": "e2e/test-helpers/storybook.ts:25"
+          },
+          {
+            "name": "Styled React Storybook",
+            "at": "e2e/test-helpers/storybook.ts:25"
+          }
+        ]
+      },
+      "runner": "Playwright",
+      "scope": "ui",
+      "shell": true,
+      "surface": "web",
+      "interface": "Storybook catalogues"
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "npx",
+        "playwright",
+        "test",
+        "--grep",
+        "@vrt",
+        "--update-snapshots",
+        "--shard=${{ matrix.shard }}/${{ strategy.job-total }}"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/vrt.yml:74",
+      "has": "npx playwright test --grep @vrt --update-snapshots",
+      "what": "Rewrite the reference screenshots of a pull request labelled update snapshots. Another workflow commits them.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": ".github/workflows/vrt.yml:51",
+          "root": "."
+        },
+        {
+          "argv": [
+            "npx",
+            "turbo",
+            "run",
+            "build:storybook",
+            "--filter=@primer/react",
+            "--filter=@primer/styled-react",
+            "--",
+            "--test"
+          ],
+          "declared_in": ".github/workflows/vrt.yml:53",
+          "root": "."
+        },
+        {
+          "argv": [
+            "npx",
+            "serve",
+            "-l",
+            "6006",
+            "packages/react/storybook-static"
+          ],
+          "declared_in": ".github/workflows/vrt.yml:57",
+          "root": "."
+        },
+        {
+          "argv": [
+            "npx",
+            "serve",
+            "-l",
+            "6007",
+            "packages/styled-react/storybook-static"
+          ],
+          "declared_in": ".github/workflows/vrt.yml:64",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Playwright v1.64.1 Jammy container",
+            "at": ".github/workflows/vrt.yml:69"
+          }
+        ],
+        "services": [
+          {
+            "name": "Primer React Storybook",
+            "at": "e2e/test-helpers/storybook.ts:25"
+          },
+          {
+            "name": "Styled React Storybook",
+            "at": "e2e/test-helpers/storybook.ts:25"
+          }
+        ]
+      },
+      "runner": "Playwright",
+      "scope": "ui",
+      "port": 6006,
+      "port_in": ".github/workflows/vrt.yml:57",
+      "surface": "web",
+      "interface": "Storybook catalogues"
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "npx",
+        "playwright",
+        "test",
+        "--grep",
+        "@stress-test"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/stress-tests.yml:32",
+      "has": "npx playwright test --grep @stress-test",
+      "what": "Benchmark: run the render stress test and write its times in results.json, compared with the cached earlier runs.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": ".github/workflows/stress-tests.yml:16",
+          "root": "."
+        },
+        {
+          "argv": [
+            "npx",
+            "storybook",
+            "build"
+          ],
+          "declared_in": ".github/workflows/stress-tests.yml:18",
+          "root": "packages/react"
+        },
+        {
+          "argv": [
+            "npx",
+            "serve",
+            "-l",
+            "6006",
+            "packages/react/storybook-static"
+          ],
+          "declared_in": ".github/workflows/stress-tests.yml:23",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Playwright v1.64.1 Jammy container",
+            "at": ".github/workflows/stress-tests.yml:28"
+          }
+        ],
+        "services": [
+          {
+            "name": "Primer React Storybook",
+            "at": "e2e/test-helpers/storybook.ts:25"
+          }
+        ]
+      },
+      "runner": "Playwright",
+      "scope": "ui",
+      "port": 6006,
+      "port_in": ".github/workflows/stress-tests.yml:23",
+      "note": "The declared arguments end with an unpaired double quote.",
+      "surface": "web",
+      "interface": "Storybook catalogues"
+    },
+    {
+      "kind": "maintains",
+      "unit": "primer",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "clean",
+        "--workspaces",
+        "--if-present"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:14",
+      "has": "npm run clean --workspaces --if-present",
+      "what": "Deletes the build output of every workspace.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "primer",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "clean",
+        "&&",
+        "rimraf",
+        "node_modules",
+        "packages/*/node_modules",
+        "examples/*/node_modules"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:15",
+      "has": "npm run clean && rimraf node_modules packages/*/node_modules examples/*/node_modules",
+      "what": "Deletes the build output and the installed dependencies of the whole repository.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "primer",
+      "root": ".",
+      "argv": [
+        "prettier",
+        "--cache",
+        "--write",
+        "**/*.{js,css,md,mdx,ts,tsx,yml}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:16",
+      "has": "prettier --cache --write '**/*.{js,css,md,mdx,ts,tsx,yml}'",
+      "also_in": [
+        ".github/workflows/lint-autofix.yml:115"
+      ],
+      "what": "Formats the repository with Prettier.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "primer",
+      "root": ".",
+      "argv": [
+        "prettier",
+        "--cache",
+        "--list-different",
+        "**/*.{js,css,md,mdx,ts,tsx,yml}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:17",
+      "has": "prettier --cache --list-different '**/*.{js,css,md,mdx,ts,tsx,yml}'",
+      "also_in": [
+        ".github/workflows/ci.yml:34"
+      ],
+      "what": "Lists the files whose format differs from the one of Prettier.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "primer",
+      "root": ".",
+      "argv": [
+        "eslint",
+        "**/*.{js,ts,tsx,md,mdx}",
+        "--max-warnings=0",
+        "--cache"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:25",
+      "has": "eslint '**/*.{js,ts,tsx,md,mdx}' --max-warnings=0 --cache",
+      "also_in": [
+        ".github/workflows/ci.yml:104"
+      ],
+      "what": "Lints the scripts and the Markdown with ESLint; a warning is a failure.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "primer",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "lint",
+        "--",
+        "--fix"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:28",
+      "has": "npm run lint -- --fix",
+      "also_in": [
+        ".github/workflows/lint-autofix.yml:120"
+      ],
+      "what": "Lints with ESLint and fixes what it can.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "primer",
+      "root": ".",
+      "argv": [
+        "stylelint",
+        "--rd",
+        "-q",
+        "--cache",
+        "**/*.css"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:26",
+      "has": "stylelint --rd -q --cache '**/*.css'",
+      "also_in": [
+        ".github/workflows/ci.yml:106"
+      ],
+      "what": "Lints the styles with Stylelint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "primer",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "lint:css",
+        "--",
+        "--fix"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:27",
+      "has": "npm run lint:css -- --fix",
+      "also_in": [
+        ".github/workflows/lint-autofix.yml:121"
+      ],
+      "what": "Lints the styles and fixes what it can.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "primer",
+      "root": ".",
+      "argv": [
+        "markdownlint-cli2",
+        "**/*.{md,mdx}",
+        "!.github",
+        "!.changeset",
+        "!.agent",
+        "!.agents",
+        "!**/node_modules/**",
+        "!**/CHANGELOG.md"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:29",
+      "has": "markdownlint-cli2 \\\"**/*.{md,mdx}\\\" \\\"!.github\\\" \\\"!.changeset\\\" \\\"!.agent\\\" \\\"!.agents\\\" \\\"!**/node_modules/**\\\" \\\"!**/CHANGELOG.md\\\"",
+      "also_in": [
+        ".github/workflows/ci.yml:108"
+      ],
+      "what": "Lints the Markdown files.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "primer",
+      "root": ".",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:31",
+      "has": "tsc --noEmit",
+      "what": "Checks the types from the root of the repository.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "primer",
+      "root": ".",
+      "argv": [
+        "tsc",
+        "--noEmit",
+        "&&",
+        "turbo",
+        "run",
+        "type-check"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:34",
+      "has": "tsc --noEmit && turbo run type-check",
+      "also_in": [
+        ".github/workflows/ci.yml:187"
+      ],
+      "what": "Checks the types from the root and then in every workspace.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "primer",
+      "root": ".",
+      "argv": [
+        "size-limit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:38",
+      "has": "size-limit",
+      "what": "Measures the size of two browser bundles of the package.",
+      "in_daodan": "not measured",
+      "note": "The build does not write the two files it names."
+    },
+    {
+      "kind": "maintains",
+      "unit": "@primer/react-canvas",
+      "root": "packages/canvas",
+      "argv": [
+        "rimraf",
+        "dist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/canvas/package.json:21",
+      "has": "rimraf dist",
+      "what": "Deletes the build output of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@primer/doc-gen",
+      "root": "packages/doc-gen",
+      "argv": [
+        "rimraf",
+        "dist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/doc-gen/package.json:23",
+      "has": "rimraf dist",
+      "what": "Deletes the build output of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@primer/mcp",
+      "root": "packages/mcp",
+      "argv": [
+        "rimraf",
+        "dist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/mcp/package.json:33",
+      "has": "rimraf dist",
+      "what": "Deletes the build output of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@primer/styled-react",
+      "root": "packages/styled-react",
+      "argv": [
+        "rimraf",
+        "dist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/styled-react/package.json:25",
+      "has": "rimraf dist",
+      "what": "Deletes the build output of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@primer/react",
+      "root": "packages/react",
+      "argv": [
+        "rimraf",
+        "dist",
+        "generated"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/react/package.json:40",
+      "has": "rimraf dist generated",
+      "what": "Deletes the build output and the generated files of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "example-nextjs",
+      "root": "examples/nextjs",
+      "argv": [
+        "rimraf",
+        ".next"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/nextjs/package.json:6",
+      "has": "rimraf .next",
+      "what": "Deletes the build output of the example.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "example-theming",
+      "root": "examples/theming",
+      "argv": [
+        "rimraf",
+        ".next"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/theming/package.json:6",
+      "has": "rimraf .next",
+      "what": "Deletes the build output of the example.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@primer/react-canvas",
+      "root": "packages/canvas",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/canvas/package.json:22",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@primer/doc-gen",
+      "root": "packages/doc-gen",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/doc-gen/package.json:25",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@primer/mcp",
+      "root": "packages/mcp",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/mcp/package.json:36",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "postcss-preset-primer",
+      "root": "packages/postcss-preset-primer",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/postcss-preset-primer/package.json:8",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@primer/react-compiler-check",
+      "root": "packages/react-compiler-check",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/react-compiler-check/package.json:8",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@primer/react",
+      "root": "packages/react",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/react/package.json:51",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "rolldown-plugin-import-css",
+      "root": "packages/rolldown-plugin-import-css",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/rolldown-plugin-import-css/package.json:11",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "rolldown-plugin-preserve-directives",
+      "root": "packages/rolldown-plugin-preserve-directives",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/rolldown-plugin-preserve-directives/package.json:11",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@primer/styled-react",
+      "root": "packages/styled-react",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/styled-react/package.json:28",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "codesandbox",
+      "root": "examples/codesandbox",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/codesandbox/package.json:10",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "example-nextjs",
+      "root": "examples/nextjs",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/nextjs/package.json:10",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "example-theming",
+      "root": "examples/theming",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/theming/package.json:10",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@primer/react",
+      "root": "packages/react",
+      "argv": [
+        "publint",
+        "--types"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/react/package.json:48",
+      "has": "publint --types",
+      "also_in": [
+        ".github/workflows/ci.yml:110"
+      ],
+      "what": "Checks with publint that the package is ready for npm.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@primer/styled-react",
+      "root": "packages/styled-react",
+      "argv": [
+        "publint",
+        "--types"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/styled-react/package.json:26",
+      "has": "publint --types",
+      "also_in": [
+        ".github/workflows/ci.yml:110"
+      ],
+      "what": "Checks with publint that the package is ready for npm.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@primer/react",
+      "root": "packages/react",
+      "argv": [
+        "node",
+        "script/lint-react-compiler.ts"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/react/package.json:49",
+      "has": "node script/lint-react-compiler.ts",
+      "also_in": [
+        ".github/workflows/ci.yml:114"
+      ],
+      "what": "Checks that the files of the library already moved to the React Compiler still compile with it, and fails when one does not.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "node",
+        "script/check-package-release-age.mts",
+        "--diff",
+        "$BASE_REF"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:89",
+      "has": "node script/check-package-release-age.mts --diff \"$BASE_REF\"",
+      "what": "Checks how long ago the versions that a pull request adds to the lock file were published.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@primer/react",
+      "root": ".",
+      "argv": [
+        "node",
+        "packages/react/script/get-export-sizes.cjs"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:269",
+      "has": "node packages/react/script/get-export-sizes.cjs",
+      "what": "Reports the size of every export of the built library.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "node",
+        "script/react-compiler-migration-status.mts",
+        ">>",
+        "$GITHUB_STEP_SUMMARY"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/migration-status.yml:19",
+      "has": "node script/react-compiler-migration-status.mts >> $GITHUB_STEP_SUMMARY",
+      "what": "Reports which files the React Compiler already accepts.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "node",
+        "script/ts-docs-status.mts",
+        ">>",
+        "$GITHUB_STEP_SUMMARY"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/migration-status.yml:34",
+      "has": "node script/ts-docs-status.mts >> $GITHUB_STEP_SUMMARY",
+      "what": "Reports where the documentation of the components differs from their types.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "npx",
+        "playwright",
+        "merge-reports",
+        "--reporter",
+        "html",
+        "./all-blob-reports"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/vrt-reports.yml:93",
+      "has": "npx playwright merge-reports --reporter html ./all-blob-reports",
+      "also_in": [
+        ".github/workflows/aat-reports.yml:83"
+      ],
+      "what": "Joins the partial reports of the visual and of the accessibility tests into one page.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "npx",
+        "playwright",
+        "show-report",
+        ".playwright/report"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "contributor-docs/testing.md:157",
+      "has": "npx playwright show-report .playwright/report",
+      "from_docs": true,
+      "what": "Shows the report of a test run in the browser.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gh",
+        "aw",
+        "compile",
+        "--validate"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:49",
+      "has": "gh aw compile --validate",
+      "what": "Compiles the agent workflows again and fails when the files in the repository are out of date.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "github/codeql-action/analyze@v4.39.4"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/codeql.yml:71",
+      "has": "github/codeql-action/analyze@v4.39.4",
+      "also_in": [
+        ".github/workflows/codeql.yml:45",
+        ".github/workflows/codeql.yml:58"
+      ],
+      "what": "Scans the code for security problems with CodeQL.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/github-script"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/cleanup.yml:21",
+      "has": "actions/github-script",
+      "also_in": [
+        ".github/workflows/cleanup.yml:126"
+      ],
+      "what": "Every night deletes the preview environments of the pull requests that are no longer open. A second job deletes every unprotected branch whose pull request is closed or merged, and every one with no commit for six months, even when its pull request is open.",
+      "in_daodan": "not measured",
+      "note": "The deleted branches take with them the commits that were never merged. The default branch and the protected ones are kept."
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gh",
+        "api",
+        "--method",
+        "PUT",
+        "-H",
+        "Accept: application/vnd.github+json",
+        "-H",
+        "X-GitHub-Api-Version: 2022-11-28",
+        "/repos/primer/react/rulesets/3801256",
+        "-f",
+        "enforcement=active"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/lock-release.yml:43",
+      "has": "gh api",
+      "also_in": [
+        ".github/workflows/lock-release.yml:35",
+        ".github/workflows/lock-release.yml:67",
+        ".github/workflows/lock-release.yml:73",
+        ".github/workflows/lock-release.yml:87"
+      ],
+      "what": "Locks the main branch for a release through the rulesets of the repository; another job unlocks it and puts the waiting pull requests back in the queue.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/github-script"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release-schedule.yml:37",
+      "has": "actions/github-script",
+      "what": "Every Monday opens the issue that tracks the release of the current shift, assigned to the person on duty, and closes the issue of the previous shift.",
+      "in_daodan": "not measured",
+      "note": "With the input dry it creates and closes nothing."
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/github-script"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/assign_release_conductor.yml:29",
+      "has": "actions/github-script",
+      "what": "Assigns the release pull request to the person on duty.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gh",
+        "api",
+        "-X",
+        "POST",
+        "/repos/primer/react/statuses/$SHA",
+        "-f",
+        "state=success",
+        "-f",
+        "context=github-ui / ci",
+        "-f",
+        "description=Skipped",
+        "-f",
+        "target_url=$TARGET_URL"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/status-checks.yml:54",
+      "has": "gh api -X POST \"/repos/primer/react/statuses/$SHA\"",
+      "also_in": [
+        ".github/workflows/status-checks.yml:80",
+        ".github/workflows/status-checks.yml:119"
+      ],
+      "what": "Writes on a commit the states of the integration checks that do not run, also when a maintainer asks for it in a comment.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gh",
+        "pr",
+        "edit",
+        "-R",
+        "$GH_REPO",
+        "$PR_NUMBER",
+        "--add-label",
+        "$ADD_LABEL",
+        "--remove-label",
+        "$REMOVE_LABEL"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/integration-result.yml:103",
+      "has": "gh pr edit -R \"$GH_REPO\" \"$PR_NUMBER\"",
+      "what": "Labels a pull request with the result of the integration tests.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "stefanzweifel/git-auto-commit-action"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/update-snapshots.yml:113",
+      "has": "stefanzweifel/git-auto-commit-action",
+      "also_in": [
+        ".github/workflows/update-snapshots.yml:125"
+      ],
+      "what": "Commits the new reference images of the visual tests to a pull request, and a later step removes the label that asked for them.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "stefanzweifel/git-auto-commit-action"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/lint-autofix.yml:125",
+      "has": "stefanzweifel/git-auto-commit-action",
+      "what": "Commits the format and lint fixes to a pull request.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "masci/datadog"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/codescan.yml:69",
+      "has": "masci/datadog",
+      "also_in": [
+        ".github/workflows/codescan.yml:24"
+      ],
+      "what": "Counts the lines of the old and of the new styles in the components and sends the counts to Datadog.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/stale"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/stale.yml:11",
+      "has": "actions/stale",
+      "what": "Marks inactive issues and pull requests as stale, closes them and deletes the branch.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/github-script"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/report-workflow-failures.yml:25",
+      "has": "actions/github-script",
+      "also_in": [
+        ".github/workflows/report-workflow-failures.yml:170",
+        ".github/workflows/report-workflow-failures.yml:200"
+      ],
+      "what": "Opens or updates an issue when the Codespaces Prebuilds workflow fails, gives it to a coding agent, and closes it when that workflow passes again.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "curl",
+        "-w",
+        "%{http_code}",
+        "-s",
+        "-X",
+        "POST",
+        "-H",
+        "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}",
+        "-H",
+        "Content-Type: application/json",
+        "-d",
+        "{\"query\": \"$(echo $QUERY | tr '\\n' ' ' | sed 's/\"/\\\\\"/g')\"}",
+        "-o",
+        "response.json",
+        "https://api.github.com/graphql"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/graphql-test.yml:351",
+      "has": "curl -w \"%{http_code}\" -s -X POST",
+      "what": "Sends to the GitHub API, only when started by hand, a trial query about fifteen commits of the repository and their pull requests, and prints the answer.",
+      "in_daodan": "not measured",
+      "note": "It tests nothing of the product."
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gh",
+        "issue",
+        "edit",
+        "${{github.event.issue.html_url}}",
+        "--add-label",
+        "staff"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/add_staff_label.yml:21",
+      "has": "gh issue edit ${{github.event.issue.html_url}} --add-label staff",
+      "also_in": [
+        ".github/workflows/add_staff_label.yml:25"
+      ],
+      "what": "Labels the issues and the pull requests of the staff.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/github-script"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/pull_request.yml:22",
+      "has": "actions/github-script",
+      "what": "Writes on a release pull request the comment with the checklist of the release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gh",
+        "api",
+        "--paginate",
+        "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/files",
+        "--jq",
+        ".[].filename"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/check_for_changeset.yml:35",
+      "has": "gh api --paginate \"repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/files\" --jq '.[].filename'",
+      "what": "Fails when a pull request has no changeset and no label that excuses it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/github-script"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/recommend-integration-tests.yml:35",
+      "has": "actions/github-script",
+      "what": "Labels and comments a pull request that changes the sources, to recommend the integration tests.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "github/accessibility-alt-text-bot"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/accessibility-alt-text-bot.yml:26",
+      "has": "github/accessibility-alt-text-bot",
+      "what": "Looks for images without a text alternative in issues, pull requests and discussions and comments on them.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "github/gh-aw-actions/setup"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/cleanup-feature-flags.lock.yml:127",
+      "has": "github/gh-aw-actions/setup",
+      "also_in": [
+        ".github/workflows/cleanup-feature-flags.md:3"
+      ],
+      "what": "An agent opens every week a pull request that removes the feature flags no longer in use.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "github/gh-aw-actions/setup"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/fix-flaky-tests.lock.yml:130",
+      "has": "github/gh-aw-actions/setup",
+      "also_in": [
+        ".github/workflows/fix-flaky-tests.md:3"
+      ],
+      "what": "An agent keeps every day an issue for each unstable test and proposes a correction.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "github/gh-aw-actions/setup"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/issue-triage.lock.yml:125",
+      "has": "github/gh-aw-actions/setup",
+      "also_in": [
+        ".github/workflows/issue-triage.md:3"
+      ],
+      "what": "An agent labels new issues, looks for duplicates and asks for what is missing.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "npx",
+        "changeset"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "contributor-docs/CONTRIBUTING.md:251",
+      "has": "npx changeset",
+      "from_docs": true,
+      "what": "Writes a new changeset for the next release, from the answers to its questions.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -2268,16 +5998,32 @@
       "used_for": [
         "starts"
       ],
-      "read_in": [
-        "packages/react/package.json:42"
-      ],
+      "read_in": null,
       "default_in": null,
-      "what": "The development wrapper sets the Storybook mode flag."
+      "what": "Flag the start script gives to Storybook. No code of the repository reads it.",
+      "set_in": [
+        {
+          "where": "script",
+          "at": "packages/react/package.json:42",
+          "how": "literal"
+        },
+        {
+          "at": "contributor-docs/testing.md:198",
+          "where": "docs",
+          "how": "literal"
+        },
+        {
+          "at": "contributor-docs/testing.md:221",
+          "where": "docs",
+          "how": "literal"
+        }
+      ]
     },
     {
       "name": "DEPLOY_ENV",
       "units": [
-        "@primer/react"
+        "@primer/react",
+        "@primer/styled-react"
       ],
       "secret": false,
       "required": false,
@@ -2286,27 +6032,60 @@
         "starts"
       ],
       "read_in": [
-        "packages/react/.storybook/main.ts:12"
+        "packages/react/.storybook/main.ts:12",
+        "packages/styled-react/.storybook/main.ts:8"
       ],
       "default_in": "packages/react/.storybook/main.ts:12",
-      "what": "Preview and production select a story glob that excludes development-only stories."
+      "what": "Preview and production leave the development stories out of the core Storybook. In development both Storybooks set the hosts their server accepts.",
+      "set_in": [
+        {
+          "where": "script",
+          "at": "script/build-docs:5",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "script/build-docs:8",
+          "how": "literal"
+        }
+      ]
     },
     {
       "name": "NODE_OPTIONS",
       "units": [
-        "primer"
+        "primer",
+        "@primer/react"
       ],
       "secret": false,
       "required": false,
       "used_for": [
         "builds"
       ],
-      "read_in": [
-        "package.json:21",
-        "package.json:22"
-      ],
+      "read_in": null,
       "default_in": null,
-      "what": "Root docs wrappers enable the OpenSSL legacy provider for their Node child process."
+      "what": "The docs scripts give their Node process the OpenSSL legacy provider. Node itself reads the variable.",
+      "set_in": [
+        {
+          "where": "script",
+          "at": "package.json:21",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "package.json:22",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "packages/react/package.json:44",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "packages/react/package.json:45",
+          "how": "literal"
+        }
+      ]
     },
     {
       "name": "STORYBOOK_URL",
@@ -2325,7 +6104,34 @@
         "e2e/test-helpers/storybook.ts:25"
       ],
       "default_in": "e2e/test-helpers/storybook.ts:25",
-      "what": "Override the core Storybook base used in Playwright tests. The Docker wrapper supplies its own host mapping."
+      "what": "Override the core Storybook base used in Playwright tests. The Docker wrapper supplies its own host mapping.",
+      "set_in": [
+        {
+          "where": "script",
+          "at": "script/test-e2e:15",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/vrt-reports.yml:56",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/vrt.yml:71",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/aat-reports.yml:49",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/stress-tests.yml:30",
+          "how": "literal"
+        }
+      ]
     },
     {
       "name": "STYLED_REACT_STORYBOOK_URL",
@@ -2344,12 +6150,31 @@
         "e2e/test-helpers/storybook.ts:25"
       ],
       "default_in": "e2e/test-helpers/storybook.ts:25",
-      "what": "Override the styled Storybook base used in browser tests."
+      "what": "Override the styled Storybook base used in browser tests.",
+      "set_in": [
+        {
+          "where": "script",
+          "at": "script/test-e2e:21",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/vrt-reports.yml:57",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/vrt.yml:72",
+          "how": "literal"
+        }
+      ]
     },
     {
       "name": "CI",
       "units": [
-        "primer"
+        "primer",
+        "@primer/react",
+        "@primer/vitest-config"
       ],
       "secret": false,
       "required": false,
@@ -2358,19 +6183,1687 @@
       ],
       "read_in": [
         "playwright.config.ts:19",
-        "playwright.config.ts:20"
+        "playwright.config.ts:20",
+        "playwright.config.ts:41",
+        "e2e/test-helpers/storybook.ts:38",
+        "packages/vitest-config/src/config.ts:7",
+        "packages/vitest-config/src/setup.ts:10",
+        "packages/react/vitest.config.browser.mts:29",
+        "packages/react/script/get-export-sizes.cjs:120"
       ],
       "default_in": null,
-      "what": "Playwright changes retries and focused-test handling on CI."
+      "what": "GitHub Actions sets it. Playwright then retries twice, refuses focused tests, writes the blob report and opens stories without the .html ending; Vitest fails on console output; the size script writes a job summary."
+    },
+    {
+      "name": "FIGMA_ACCESS_TOKEN",
+      "units": [
+        "@primer/react"
+      ],
+      "secret": true,
+      "required": false,
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/figma_connect_publish.yml:36",
+        "packages/react/script/figma-connect-icons.ts:91",
+        "packages/react/script/figma-connect-icons.ts:96"
+      ],
+      "default_in": null,
+      "what": "Token the Figma command uses to publish the Code Connect mappings. The icon script stops without it.",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/figma_connect_publish.yml:36",
+          "how": "secret"
+        }
+      ]
+    },
+    {
+      "name": "GITHUB_TOKEN",
+      "units": [
+        "primer"
+      ],
+      "secret": true,
+      "required": false,
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/release.yml:64",
+        ".github/workflows/release.yml:106",
+        ".github/workflows/release.yml:150",
+        "script/component-status-project/deploy.rb:16",
+        ".github/workflows/graphql-test.yml:352",
+        ".github/workflows/graphql-test.yml:397",
+        ".github/workflows/lock-release.yml:50",
+        ".github/workflows/lock-release.yml:80",
+        ".github/workflows/lock-release.yml:94"
+      ],
+      "default_in": null,
+      "what": "GitHub token of the release steps, of the ruleset changes around a release and of the unused component status script. The main release and the ruleset changes give a GitHub App token instead of the one of the job.",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:64",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:106",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:150",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/deploy_production.yml:62",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/lock-release.yml:50",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/lock-release.yml:80",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/lock-release.yml:94",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/graphql-test.yml:397",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/deploy_preview.yml:81",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/stress-tests.yml:48",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/pull_request.yml:24",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/recommend-integration-tests.yml:37",
+          "how": "secret"
+        }
+      ]
+    },
+    {
+      "name": "VITEST_FAIL_ON_CONSOLE",
+      "units": [
+        "@primer/vitest-config"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "packages/vitest-config/src/config.ts:6",
+        "packages/vitest-config/src/config.ts:7",
+        "packages/vitest-config/src/setup.ts:9",
+        "packages/vitest-config/src/setup.ts:10"
+      ],
+      "default_in": null,
+      "what": "true makes tests fail on unexpected console output outside CI, false turns the check off in CI.",
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "contributor-docs/testing.md:126",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": ".github/copilot-instructions.md:43",
+          "how": "literal"
+        }
+      ]
+    },
+    {
+      "name": "DEBUG_BROWSER_TESTS",
+      "units": [
+        "@primer/react",
+        "@primer/styled-react"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "tests",
+        "debug"
+      ],
+      "read_in": [
+        "packages/react/vitest.config.browser.mts:53",
+        "packages/styled-react/vitest.config.browser.ts:35"
+      ],
+      "default_in": null,
+      "what": "true shows the Chromium window of the Vitest browser tests."
+    },
+    {
+      "name": "SHOW_ALL",
+      "units": [
+        "@primer/doc-gen"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "builds",
+        "prepares"
+      ],
+      "read_in": [
+        "packages/doc-gen/src/index.ts:112"
+      ],
+      "default_in": null,
+      "what": "1 prints the comparison of documented and TypeScript props of every component while the metadata is generated."
+    },
+    {
+      "name": "DEBUG",
+      "units": [
+        "@primer/doc-gen"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "builds",
+        "prepares"
+      ],
+      "read_in": [
+        "packages/doc-gen/src/ts-utils.ts:240"
+      ],
+      "default_in": null,
+      "what": "The value * raises the log level of the documentation parser to debug."
+    },
+    {
+      "name": "NODE_ENV",
+      "units": [
+        "@primer/react",
+        "@primer/react-canvas"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "builds",
+        "starts"
+      ],
+      "read_in": [
+        "packages/react/rolldown.config.ts:127",
+        "packages/canvas/rolldown.config.ts:49"
+      ],
+      "default_in": null,
+      "what": "The published library keeps its development warnings unless the consumer's bundler sets production. The canvas bundle fixes production at build time.",
+      "set_in": [
+        {
+          "where": "config",
+          "at": "packages/canvas/rolldown.config.ts:49",
+          "how": "literal"
+        }
+      ]
+    },
+    {
+      "name": "API_URL",
+      "units": [
+        "@primer/react"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "maintains"
+      ],
+      "read_in": [
+        "packages/react/script/figma-connect-icons.ts:82"
+      ],
+      "default_in": "packages/react/script/figma-connect-icons.ts:82",
+      "what": "Address of the Figma files API for the script that generates the icon mappings."
+    },
+    {
+      "name": "FILE_URL",
+      "units": [
+        "@primer/react"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "maintains"
+      ],
+      "read_in": [
+        "packages/react/script/figma-connect-icons.ts:83"
+      ],
+      "default_in": "packages/react/script/figma-connect-icons.ts:83",
+      "what": "Base address of the Figma file links written in the generated icon mappings."
+    },
+    {
+      "name": "GH_TOKEN",
+      "units": [
+        "primer"
+      ],
+      "secret": true,
+      "required": false,
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/deploy_production.yml:47",
+        ".github/workflows/add_staff_label.yml:14",
+        ".github/workflows/check_for_changeset.yml:24",
+        ".github/workflows/integration-result.yml:21",
+        ".github/workflows/integration-result.yml:44",
+        ".github/workflows/integration-result.yml:75",
+        ".github/workflows/report-workflow-failures.yml:166",
+        ".github/workflows/status-checks.yml:72",
+        ".github/workflows/status-checks.yml:95",
+        ".github/workflows/status-checks.yml:138"
+      ],
+      "default_in": null,
+      "what": "Token the GitHub command line reads in the deployment guard and in the pull request and issue automations.",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/deploy_production.yml:47",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/report-workflow-failures.yml:166",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/add_staff_label.yml:14",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/check_for_changeset.yml:24",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/integration-result.yml:21",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/status-checks.yml:72",
+          "how": "reference"
+        }
+      ]
+    },
+    {
+      "name": "PRIMER_APP_ID_SHARED",
+      "units": [
+        "primer"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/release.yml:49",
+        ".github/workflows/lock-release.yml:28",
+        ".github/workflows/lock-release.yml:61"
+      ],
+      "default_in": null,
+      "what": "Repository variable with the number of the GitHub App that signs releases and changes the release rulesets.",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:49",
+          "how": "variable"
+        }
+      ]
+    },
+    {
+      "name": "PRIMER_APP_PRIVATE_KEY_SHARED",
+      "units": [
+        "primer"
+      ],
+      "secret": true,
+      "required": false,
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/release.yml:50",
+        ".github/workflows/lock-release.yml:31",
+        ".github/workflows/lock-release.yml:64"
+      ],
+      "default_in": null,
+      "what": "Private key of the shared Primer GitHub App.",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:50",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/lock-release.yml:31",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/lock-release.yml:64",
+          "how": "secret"
+        }
+      ]
+    },
+    {
+      "name": "APP_ID",
+      "units": [
+        "primer"
+      ],
+      "secret": true,
+      "required": false,
+      "used_for": [
+        "checks",
+        "maintains"
+      ],
+      "read_in": [
+        ".github/workflows/cleanup.yml:19",
+        ".github/workflows/cleanup.yml:124",
+        ".github/workflows/lint-autofix.yml:58",
+        ".github/workflows/update-snapshots.yml:67"
+      ],
+      "default_in": null,
+      "what": "Number of the GitHub App that cleans environments and branches, commits lint fixes and commits new screenshots. The project keeps it as a secret.",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/cleanup.yml:19",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cleanup.yml:124",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/lint-autofix.yml:58",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/update-snapshots.yml:67",
+          "how": "secret"
+        }
+      ]
+    },
+    {
+      "name": "PRIVATE_KEY",
+      "units": [
+        "primer"
+      ],
+      "secret": true,
+      "required": false,
+      "used_for": [
+        "checks",
+        "maintains"
+      ],
+      "read_in": [
+        ".github/workflows/cleanup.yml:20",
+        ".github/workflows/cleanup.yml:125",
+        ".github/workflows/lint-autofix.yml:59",
+        ".github/workflows/update-snapshots.yml:68"
+      ],
+      "default_in": null,
+      "what": "Private key of the same maintenance GitHub App.",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/cleanup.yml:20",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cleanup.yml:125",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/lint-autofix.yml:59",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/update-snapshots.yml:68",
+          "how": "secret"
+        }
+      ]
+    },
+    {
+      "name": "PRIMER_INTEGRATION_APP_PRIVATE_KEY",
+      "units": [
+        "primer"
+      ],
+      "secret": true,
+      "required": false,
+      "used_for": [
+        "checks"
+      ],
+      "read_in": [
+        ".github/workflows/status-checks.yml:35"
+      ],
+      "default_in": null,
+      "what": "Private key of the GitHub App that writes the skipped integration statuses.",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/status-checks.yml:35",
+          "how": "secret"
+        }
+      ]
+    },
+    {
+      "name": "DATADOG_API_KEY",
+      "units": [
+        "primer"
+      ],
+      "secret": true,
+      "required": false,
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/release_tracking.yml:19",
+        ".github/workflows/codescan.yml:71"
+      ],
+      "default_in": null,
+      "what": "Datadog key for the release events and the hourly code metrics. codescan.yml writes the secret's name in lower case; GitHub ignores the case.",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release_tracking.yml:19",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/codescan.yml:71",
+          "how": "secret"
+        }
+      ]
+    },
+    {
+      "name": "PAGERDUTY_API_KEY_SID",
+      "units": [
+        "primer"
+      ],
+      "secret": true,
+      "required": false,
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/release-schedule.yml:29"
+      ],
+      "default_in": null,
+      "what": "PagerDuty key that reads the on-call schedule for the weekly release issue.",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-schedule.yml:29",
+          "how": "secret"
+        }
+      ]
+    },
+    {
+      "name": "PAGERDUTY_TOKEN_SHARED",
+      "units": [
+        "primer"
+      ],
+      "secret": true,
+      "required": false,
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/assign_release_conductor.yml:26"
+      ],
+      "default_in": null,
+      "what": "PagerDuty key that finds the release conductor of the release pull request.",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/assign_release_conductor.yml:26",
+          "how": "secret"
+        }
+      ]
+    },
+    {
+      "name": "PAGERDUTY_API_KEY",
+      "units": [
+        "primer"
+      ],
+      "secret": true,
+      "required": false,
+      "used_for": [],
+      "read_in": [
+        ".github/actions/pagerduty/action.yml:47"
+      ],
+      "default_in": null,
+      "what": "The PagerDuty action reads it and never uses it: the request takes the token input. No workflow sets it."
+    },
+    {
+      "name": "GH_AW_AGENT_TOKEN",
+      "units": [
+        "primer"
+      ],
+      "secret": true,
+      "required": false,
+      "used_for": [
+        "maintains"
+      ],
+      "read_in": [
+        ".github/workflows/report-workflow-failures.yml:166",
+        ".github/workflows/issue-triage.lock.yml:2454"
+      ],
+      "default_in": null,
+      "what": "Token that assigns an issue to the Copilot coding agent.",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/report-workflow-failures.yml:166",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/issue-triage.lock.yml:2454",
+          "how": "secret"
+        }
+      ]
+    },
+    {
+      "name": "GH_AW_CI_TRIGGER_TOKEN",
+      "units": [
+        "primer"
+      ],
+      "secret": true,
+      "required": false,
+      "used_for": [
+        "maintains"
+      ],
+      "read_in": [
+        ".github/workflows/cleanup-feature-flags.lock.yml:2348",
+        ".github/workflows/fix-flaky-tests.lock.yml:2354"
+      ],
+      "default_in": null,
+      "what": "Optional token of the two agent workflows that open pull requests, used so that CI starts on them.",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/cleanup-feature-flags.lock.yml:2348",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/fix-flaky-tests.lock.yml:2354",
+          "how": "secret"
+        }
+      ]
+    },
+    {
+      "name": "GH_AW_GITHUB_TOKEN",
+      "units": [
+        "primer"
+      ],
+      "secret": true,
+      "required": false,
+      "used_for": [
+        "maintains"
+      ],
+      "read_in": [
+        ".github/workflows/cleanup-feature-flags.lock.yml:241",
+        ".github/workflows/fix-flaky-tests.lock.yml:242",
+        ".github/workflows/issue-triage.lock.yml:253"
+      ],
+      "default_in": null,
+      "what": "Optional GitHub token of the three agent workflows. The token of the job is the fallback.",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/cleanup-feature-flags.lock.yml:241",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/fix-flaky-tests.lock.yml:242",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/issue-triage.lock.yml:253",
+          "how": "secret"
+        }
+      ]
+    },
+    {
+      "name": "GH_AW_GITHUB_MCP_SERVER_TOKEN",
+      "units": [
+        "primer"
+      ],
+      "secret": true,
+      "required": false,
+      "used_for": [
+        "maintains"
+      ],
+      "read_in": [
+        ".github/workflows/cleanup-feature-flags.lock.yml:242",
+        ".github/workflows/fix-flaky-tests.lock.yml:243",
+        ".github/workflows/issue-triage.lock.yml:254"
+      ],
+      "default_in": null,
+      "what": "Optional token for the GitHub tools of the three agent workflows, tried before the other two.",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/cleanup-feature-flags.lock.yml:242",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/fix-flaky-tests.lock.yml:243",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/issue-triage.lock.yml:254",
+          "how": "secret"
+        }
+      ]
+    },
+    {
+      "name": "GH_AW_DEFAULT_OTLP_ENDPOINT",
+      "units": [
+        "primer"
+      ],
+      "secret": true,
+      "required": false,
+      "used_for": [
+        "maintains"
+      ],
+      "read_in": [
+        ".github/workflows/cleanup-feature-flags.lock.yml:78",
+        ".github/workflows/fix-flaky-tests.lock.yml:83",
+        ".github/workflows/issue-triage.lock.yml:74"
+      ],
+      "default_in": null,
+      "what": "Optional OpenTelemetry address of the agent workflows. A repository variable of the same name is the alternative.",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/cleanup-feature-flags.lock.yml:78",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/fix-flaky-tests.lock.yml:83",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/issue-triage.lock.yml:74",
+          "how": "secret"
+        }
+      ]
+    },
+    {
+      "name": "GH_AW_DEFAULT_OTLP_HEADERS",
+      "units": [
+        "primer"
+      ],
+      "secret": true,
+      "required": false,
+      "used_for": [
+        "maintains"
+      ],
+      "read_in": [
+        ".github/workflows/cleanup-feature-flags.lock.yml:83",
+        ".github/workflows/fix-flaky-tests.lock.yml:88",
+        ".github/workflows/issue-triage.lock.yml:79"
+      ],
+      "default_in": null,
+      "what": "Optional OpenTelemetry headers of the agent workflows, which can hold a credential.",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/cleanup-feature-flags.lock.yml:83",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/fix-flaky-tests.lock.yml:88",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/issue-triage.lock.yml:79",
+          "how": "secret"
+        }
+      ]
+    },
+    {
+      "name": "PLAYWRIGHT_BROWSERS_PATH",
+      "units": [
+        "primer"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "prepares",
+        "tests"
+      ],
+      "read_in": null,
+      "default_in": null,
+      "what": "Folder where Playwright installs and finds the browser in the flaky test workflow. Playwright itself reads it.",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/fix-flaky-tests.md:22",
+          "how": "literal"
+        },
+        {
+          "at": ".github/workflows/fix-flaky-tests.lock.yml:82",
+          "where": "ci",
+          "how": "literal"
+        }
+      ]
+    },
+    {
+      "name": "BASE_REF",
+      "units": [
+        "primer"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "checks"
+      ],
+      "read_in": [
+        ".github/workflows/ci.yml:88",
+        ".github/workflows/ci.yml:89"
+      ],
+      "default_in": null,
+      "what": "Commit the package age check compares the lockfiles with.",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:88",
+          "how": "reference"
+        }
+      ]
+    },
+    {
+      "name": "DRY",
+      "units": [
+        "primer"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "maintains"
+      ],
+      "read_in": [
+        ".github/workflows/release-schedule.yml:65"
+      ],
+      "default_in": null,
+      "what": "true makes the release schedule print the issue instead of writing it. It comes from the input of a manual run.",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-schedule.yml:46",
+          "how": "reference"
+        }
+      ]
+    },
+    {
+      "name": "GITHUB_OUTPUT",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/aat-reports.yml:44",
+        ".github/workflows/cleanup-feature-flags.lock.yml:595",
+        ".github/workflows/cleanup-feature-flags.lock.yml:1480",
+        ".github/workflows/cleanup-feature-flags.lock.yml:1860",
+        ".github/workflows/cleanup-feature-flags.lock.yml:1893",
+        ".github/workflows/cleanup-feature-flags.lock.yml:1896",
+        ".github/workflows/cleanup-feature-flags.lock.yml:2306",
+        ".github/workflows/deploy_production.yml:42",
+        ".github/workflows/deploy_production.yml:44",
+        ".github/workflows/fix-flaky-tests.lock.yml:600",
+        ".github/workflows/fix-flaky-tests.lock.yml:1544",
+        ".github/workflows/fix-flaky-tests.lock.yml:1924",
+        ".github/workflows/fix-flaky-tests.lock.yml:1957",
+        ".github/workflows/fix-flaky-tests.lock.yml:1960",
+        ".github/workflows/fix-flaky-tests.lock.yml:2312",
+        ".github/workflows/integration-result.yml:39",
+        ".github/workflows/integration-result.yml:69",
+        ".github/workflows/integration-result.yml:70",
+        ".github/workflows/integration-result.yml:71",
+        ".github/workflows/issue-triage.lock.yml:638",
+        ".github/workflows/issue-triage.lock.yml:1627",
+        ".github/workflows/issue-triage.lock.yml:2006",
+        ".github/workflows/issue-triage.lock.yml:2039",
+        ".github/workflows/issue-triage.lock.yml:2042",
+        ".github/workflows/issue-triage.lock.yml:2431",
+        ".github/workflows/recommend-integration-tests.yml:25",
+        ".github/workflows/recommend-integration-tests.yml:27",
+        ".github/workflows/stress-tests.yml:25",
+        ".github/workflows/vrt-reports.yml:44",
+        ".github/workflows/vrt-reports.yml:51",
+        ".github/workflows/vrt.yml:59",
+        ".github/workflows/vrt.yml:66"
+      ],
+      "default_in": null,
+      "what": "GitHub Actions runner variable used by workflow steps.",
+      "used_for": [
+        "tests",
+        "release",
+        "builds",
+        "starts"
+      ],
+      "units": [],
+      "set_in": []
+    },
+    {
+      "name": "GITHUB_EVENT_PATH",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/check_for_changeset.yml:30",
+        ".github/workflows/cleanup-feature-flags.lock.yml:875",
+        ".github/workflows/cleanup-feature-flags.lock.yml:877",
+        ".github/workflows/cleanup-feature-flags.lock.yml:936",
+        ".github/workflows/fix-flaky-tests.lock.yml:939",
+        ".github/workflows/fix-flaky-tests.lock.yml:941",
+        ".github/workflows/fix-flaky-tests.lock.yml:1000",
+        ".github/workflows/issue-triage.lock.yml:1006",
+        ".github/workflows/issue-triage.lock.yml:1008",
+        ".github/workflows/issue-triage.lock.yml:1084"
+      ],
+      "default_in": null,
+      "what": "GitHub Actions runner variable used by workflow steps.",
+      "used_for": [
+        "checks",
+        "maintains"
+      ],
+      "units": [],
+      "set_in": []
+    },
+    {
+      "name": "GITHUB_REPOSITORY",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/check_for_changeset.yml:35",
+        ".github/workflows/cleanup-feature-flags.lock.yml:937",
+        ".github/workflows/fix-flaky-tests.lock.yml:1001",
+        ".github/workflows/issue-triage.lock.yml:1085",
+        ".github/workflows/report-workflow-failures.yml:174",
+        ".github/workflows/report-workflow-failures.yml:180"
+      ],
+      "default_in": null,
+      "what": "GitHub Actions runner variable used by workflow steps.",
+      "used_for": [
+        "checks",
+        "maintains"
+      ],
+      "units": [],
+      "set_in": []
+    },
+    {
+      "name": "RUNNER_TEMP",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/cleanup-feature-flags.lock.yml:142",
+        ".github/workflows/cleanup-feature-flags.lock.yml:153",
+        ".github/workflows/cleanup-feature-flags.lock.yml:239",
+        ".github/workflows/cleanup-feature-flags.lock.yml:261",
+        ".github/workflows/cleanup-feature-flags.lock.yml:295",
+        ".github/workflows/cleanup-feature-flags.lock.yml:429",
+        ".github/workflows/cleanup-feature-flags.lock.yml:444",
+        ".github/workflows/cleanup-feature-flags.lock.yml:481",
+        ".github/workflows/cleanup-feature-flags.lock.yml:592",
+        ".github/workflows/cleanup-feature-flags.lock.yml:593",
+        ".github/workflows/cleanup-feature-flags.lock.yml:594",
+        ".github/workflows/cleanup-feature-flags.lock.yml:597",
+        ".github/workflows/cleanup-feature-flags.lock.yml:599",
+        ".github/workflows/cleanup-feature-flags.lock.yml:611",
+        ".github/workflows/cleanup-feature-flags.lock.yml:613",
+        ".github/workflows/cleanup-feature-flags.lock.yml:631",
+        ".github/workflows/cleanup-feature-flags.lock.yml:649",
+        ".github/workflows/cleanup-feature-flags.lock.yml:655",
+        ".github/workflows/cleanup-feature-flags.lock.yml:673",
+        ".github/workflows/cleanup-feature-flags.lock.yml:678",
+        ".github/workflows/cleanup-feature-flags.lock.yml:682",
+        ".github/workflows/cleanup-feature-flags.lock.yml:684",
+        ".github/workflows/cleanup-feature-flags.lock.yml:687",
+        ".github/workflows/cleanup-feature-flags.lock.yml:874",
+        ".github/workflows/cleanup-feature-flags.lock.yml:876",
+        ".github/workflows/cleanup-feature-flags.lock.yml:891",
+        ".github/workflows/cleanup-feature-flags.lock.yml:902",
+        ".github/workflows/cleanup-feature-flags.lock.yml:903",
+        ".github/workflows/cleanup-feature-flags.lock.yml:907",
+        ".github/workflows/cleanup-feature-flags.lock.yml:913",
+        ".github/workflows/cleanup-feature-flags.lock.yml:916",
+        ".github/workflows/cleanup-feature-flags.lock.yml:941",
+        ".github/workflows/cleanup-feature-flags.lock.yml:989",
+        ".github/workflows/cleanup-feature-flags.lock.yml:990",
+        ".github/workflows/cleanup-feature-flags.lock.yml:994",
+        ".github/workflows/cleanup-feature-flags.lock.yml:1016",
+        ".github/workflows/cleanup-feature-flags.lock.yml:1039",
+        ".github/workflows/cleanup-feature-flags.lock.yml:1040",
+        ".github/workflows/cleanup-feature-flags.lock.yml:1076",
+        ".github/workflows/cleanup-feature-flags.lock.yml:1083",
+        ".github/workflows/cleanup-feature-flags.lock.yml:1103",
+        ".github/workflows/cleanup-feature-flags.lock.yml:1104",
+        ".github/workflows/cleanup-feature-flags.lock.yml:1105",
+        ".github/workflows/cleanup-feature-flags.lock.yml:1142",
+        ".github/workflows/cleanup-feature-flags.lock.yml:1164",
+        ".github/workflows/cleanup-feature-flags.lock.yml:1168",
+        ".github/workflows/cleanup-feature-flags.lock.yml:1177",
+        ".github/workflows/cleanup-feature-flags.lock.yml:1213",
+        ".github/workflows/cleanup-feature-flags.lock.yml:1269",
+        ".github/workflows/cleanup-feature-flags.lock.yml:1312",
+        ".github/workflows/cleanup-feature-flags.lock.yml:1322",
+        ".github/workflows/cleanup-feature-flags.lock.yml:1703",
+        ".github/workflows/cleanup-feature-flags.lock.yml:1884",
+        ".github/workflows/cleanup-feature-flags.lock.yml:1902",
+        ".github/workflows/cleanup-feature-flags.lock.yml:1908",
+        ".github/workflows/cleanup-feature-flags.lock.yml:1934",
+        ".github/workflows/cleanup-feature-flags.lock.yml:1941",
+        ".github/workflows/cleanup-feature-flags.lock.yml:1951",
+        ".github/workflows/cleanup-feature-flags.lock.yml:2007",
+        ".github/workflows/cleanup-feature-flags.lock.yml:2008",
+        ".github/workflows/cleanup-feature-flags.lock.yml:2032",
+        ".github/workflows/cleanup-feature-flags.lock.yml:2039",
+        ".github/workflows/cleanup-feature-flags.lock.yml:2040",
+        ".github/workflows/cleanup-feature-flags.lock.yml:2050",
+        ".github/workflows/cleanup-feature-flags.lock.yml:2051",
+        ".github/workflows/cleanup-feature-flags.lock.yml:2150",
+        ".github/workflows/cleanup-feature-flags.lock.yml:2290",
+        ".github/workflows/cleanup-feature-flags.lock.yml:2326",
+        ".github/workflows/fix-flaky-tests.lock.yml:143",
+        ".github/workflows/fix-flaky-tests.lock.yml:154",
+        ".github/workflows/fix-flaky-tests.lock.yml:240",
+        ".github/workflows/fix-flaky-tests.lock.yml:262",
+        ".github/workflows/fix-flaky-tests.lock.yml:296",
+        ".github/workflows/fix-flaky-tests.lock.yml:430",
+        ".github/workflows/fix-flaky-tests.lock.yml:446",
+        ".github/workflows/fix-flaky-tests.lock.yml:484",
+        ".github/workflows/fix-flaky-tests.lock.yml:597",
+        ".github/workflows/fix-flaky-tests.lock.yml:598",
+        ".github/workflows/fix-flaky-tests.lock.yml:599",
+        ".github/workflows/fix-flaky-tests.lock.yml:602",
+        ".github/workflows/fix-flaky-tests.lock.yml:604",
+        ".github/workflows/fix-flaky-tests.lock.yml:616",
+        ".github/workflows/fix-flaky-tests.lock.yml:618",
+        ".github/workflows/fix-flaky-tests.lock.yml:647",
+        ".github/workflows/fix-flaky-tests.lock.yml:665",
+        ".github/workflows/fix-flaky-tests.lock.yml:671",
+        ".github/workflows/fix-flaky-tests.lock.yml:689",
+        ".github/workflows/fix-flaky-tests.lock.yml:694",
+        ".github/workflows/fix-flaky-tests.lock.yml:698",
+        ".github/workflows/fix-flaky-tests.lock.yml:700",
+        ".github/workflows/fix-flaky-tests.lock.yml:703",
+        ".github/workflows/fix-flaky-tests.lock.yml:938",
+        ".github/workflows/fix-flaky-tests.lock.yml:940",
+        ".github/workflows/fix-flaky-tests.lock.yml:955",
+        ".github/workflows/fix-flaky-tests.lock.yml:966",
+        ".github/workflows/fix-flaky-tests.lock.yml:967",
+        ".github/workflows/fix-flaky-tests.lock.yml:971",
+        ".github/workflows/fix-flaky-tests.lock.yml:977",
+        ".github/workflows/fix-flaky-tests.lock.yml:980",
+        ".github/workflows/fix-flaky-tests.lock.yml:1005",
+        ".github/workflows/fix-flaky-tests.lock.yml:1053",
+        ".github/workflows/fix-flaky-tests.lock.yml:1054",
+        ".github/workflows/fix-flaky-tests.lock.yml:1058",
+        ".github/workflows/fix-flaky-tests.lock.yml:1080",
+        ".github/workflows/fix-flaky-tests.lock.yml:1103",
+        ".github/workflows/fix-flaky-tests.lock.yml:1104",
+        ".github/workflows/fix-flaky-tests.lock.yml:1140",
+        ".github/workflows/fix-flaky-tests.lock.yml:1147",
+        ".github/workflows/fix-flaky-tests.lock.yml:1167",
+        ".github/workflows/fix-flaky-tests.lock.yml:1168",
+        ".github/workflows/fix-flaky-tests.lock.yml:1169",
+        ".github/workflows/fix-flaky-tests.lock.yml:1206",
+        ".github/workflows/fix-flaky-tests.lock.yml:1228",
+        ".github/workflows/fix-flaky-tests.lock.yml:1232",
+        ".github/workflows/fix-flaky-tests.lock.yml:1241",
+        ".github/workflows/fix-flaky-tests.lock.yml:1277",
+        ".github/workflows/fix-flaky-tests.lock.yml:1333",
+        ".github/workflows/fix-flaky-tests.lock.yml:1376",
+        ".github/workflows/fix-flaky-tests.lock.yml:1386",
+        ".github/workflows/fix-flaky-tests.lock.yml:1767",
+        ".github/workflows/fix-flaky-tests.lock.yml:1948",
+        ".github/workflows/fix-flaky-tests.lock.yml:1966",
+        ".github/workflows/fix-flaky-tests.lock.yml:1972",
+        ".github/workflows/fix-flaky-tests.lock.yml:1998",
+        ".github/workflows/fix-flaky-tests.lock.yml:2005",
+        ".github/workflows/fix-flaky-tests.lock.yml:2015",
+        ".github/workflows/fix-flaky-tests.lock.yml:2071",
+        ".github/workflows/fix-flaky-tests.lock.yml:2072",
+        ".github/workflows/fix-flaky-tests.lock.yml:2096",
+        ".github/workflows/fix-flaky-tests.lock.yml:2103",
+        ".github/workflows/fix-flaky-tests.lock.yml:2104",
+        ".github/workflows/fix-flaky-tests.lock.yml:2114",
+        ".github/workflows/fix-flaky-tests.lock.yml:2115",
+        ".github/workflows/fix-flaky-tests.lock.yml:2214",
+        ".github/workflows/fix-flaky-tests.lock.yml:2296",
+        ".github/workflows/fix-flaky-tests.lock.yml:2332",
+        ".github/workflows/issue-triage.lock.yml:139",
+        ".github/workflows/issue-triage.lock.yml:150",
+        ".github/workflows/issue-triage.lock.yml:251",
+        ".github/workflows/issue-triage.lock.yml:273",
+        ".github/workflows/issue-triage.lock.yml:321",
+        ".github/workflows/issue-triage.lock.yml:463",
+        ".github/workflows/issue-triage.lock.yml:478",
+        ".github/workflows/issue-triage.lock.yml:515",
+        ".github/workflows/issue-triage.lock.yml:635",
+        ".github/workflows/issue-triage.lock.yml:636",
+        ".github/workflows/issue-triage.lock.yml:637",
+        ".github/workflows/issue-triage.lock.yml:640",
+        ".github/workflows/issue-triage.lock.yml:642",
+        ".github/workflows/issue-triage.lock.yml:654",
+        ".github/workflows/issue-triage.lock.yml:656",
+        ".github/workflows/issue-triage.lock.yml:669",
+        ".github/workflows/issue-triage.lock.yml:687",
+        ".github/workflows/issue-triage.lock.yml:693",
+        ".github/workflows/issue-triage.lock.yml:711",
+        ".github/workflows/issue-triage.lock.yml:716",
+        ".github/workflows/issue-triage.lock.yml:720",
+        ".github/workflows/issue-triage.lock.yml:722",
+        ".github/workflows/issue-triage.lock.yml:725",
+        ".github/workflows/issue-triage.lock.yml:1005",
+        ".github/workflows/issue-triage.lock.yml:1007",
+        ".github/workflows/issue-triage.lock.yml:1022",
+        ".github/workflows/issue-triage.lock.yml:1033",
+        ".github/workflows/issue-triage.lock.yml:1034",
+        ".github/workflows/issue-triage.lock.yml:1038",
+        ".github/workflows/issue-triage.lock.yml:1061",
+        ".github/workflows/issue-triage.lock.yml:1064",
+        ".github/workflows/issue-triage.lock.yml:1089",
+        ".github/workflows/issue-triage.lock.yml:1137",
+        ".github/workflows/issue-triage.lock.yml:1138",
+        ".github/workflows/issue-triage.lock.yml:1142",
+        ".github/workflows/issue-triage.lock.yml:1180",
+        ".github/workflows/issue-triage.lock.yml:1181",
+        ".github/workflows/issue-triage.lock.yml:1217",
+        ".github/workflows/issue-triage.lock.yml:1224",
+        ".github/workflows/issue-triage.lock.yml:1244",
+        ".github/workflows/issue-triage.lock.yml:1245",
+        ".github/workflows/issue-triage.lock.yml:1246",
+        ".github/workflows/issue-triage.lock.yml:1313",
+        ".github/workflows/issue-triage.lock.yml:1317",
+        ".github/workflows/issue-triage.lock.yml:1326",
+        ".github/workflows/issue-triage.lock.yml:1362",
+        ".github/workflows/issue-triage.lock.yml:1418",
+        ".github/workflows/issue-triage.lock.yml:1461",
+        ".github/workflows/issue-triage.lock.yml:1471",
+        ".github/workflows/issue-triage.lock.yml:1850",
+        ".github/workflows/issue-triage.lock.yml:2030",
+        ".github/workflows/issue-triage.lock.yml:2048",
+        ".github/workflows/issue-triage.lock.yml:2054",
+        ".github/workflows/issue-triage.lock.yml:2080",
+        ".github/workflows/issue-triage.lock.yml:2087",
+        ".github/workflows/issue-triage.lock.yml:2097",
+        ".github/workflows/issue-triage.lock.yml:2153",
+        ".github/workflows/issue-triage.lock.yml:2154",
+        ".github/workflows/issue-triage.lock.yml:2178",
+        ".github/workflows/issue-triage.lock.yml:2185",
+        ".github/workflows/issue-triage.lock.yml:2186",
+        ".github/workflows/issue-triage.lock.yml:2196",
+        ".github/workflows/issue-triage.lock.yml:2197",
+        ".github/workflows/issue-triage.lock.yml:2296",
+        ".github/workflows/issue-triage.lock.yml:2415",
+        ".github/workflows/cleanup-feature-flags.lock.yml:1072",
+        ".github/workflows/cleanup-feature-flags.lock.yml:1074",
+        ".github/workflows/cleanup-feature-flags.lock.yml:2031",
+        ".github/workflows/fix-flaky-tests.lock.yml:1136",
+        ".github/workflows/fix-flaky-tests.lock.yml:1138",
+        ".github/workflows/fix-flaky-tests.lock.yml:2095",
+        ".github/workflows/issue-triage.lock.yml:1213",
+        ".github/workflows/issue-triage.lock.yml:1215",
+        ".github/workflows/issue-triage.lock.yml:2177"
+      ],
+      "default_in": null,
+      "what": "GitHub Actions runner variable used by workflow steps.",
+      "used_for": [
+        "maintains"
+      ],
+      "units": [],
+      "set_in": [
+        {
+          "at": "packages/vitest-config/src/flaky-test-workflow.test.ts:41",
+          "where": "test",
+          "how": "literal"
+        }
+      ]
+    },
+    {
+      "name": "RUNNER_TOOL_CACHE",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/cleanup-feature-flags.lock.yml:588",
+        ".github/workflows/cleanup-feature-flags.lock.yml:1086",
+        ".github/workflows/cleanup-feature-flags.lock.yml:1105",
+        ".github/workflows/cleanup-feature-flags.lock.yml:2043",
+        ".github/workflows/cleanup-feature-flags.lock.yml:2051",
+        ".github/workflows/fix-flaky-tests.lock.yml:593",
+        ".github/workflows/fix-flaky-tests.lock.yml:1150",
+        ".github/workflows/fix-flaky-tests.lock.yml:1169",
+        ".github/workflows/fix-flaky-tests.lock.yml:2107",
+        ".github/workflows/fix-flaky-tests.lock.yml:2115",
+        ".github/workflows/issue-triage.lock.yml:631",
+        ".github/workflows/issue-triage.lock.yml:1227",
+        ".github/workflows/issue-triage.lock.yml:1246",
+        ".github/workflows/issue-triage.lock.yml:2189",
+        ".github/workflows/issue-triage.lock.yml:2197"
+      ],
+      "default_in": null,
+      "what": "GitHub Actions runner variable used by workflow steps.",
+      "used_for": [
+        "maintains"
+      ],
+      "units": [],
+      "set_in": []
+    },
+    {
+      "name": "GITHUB_ENV",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/cleanup-feature-flags.lock.yml:589",
+        ".github/workflows/cleanup-feature-flags.lock.yml:2335",
+        ".github/workflows/fix-flaky-tests.lock.yml:594",
+        ".github/workflows/fix-flaky-tests.lock.yml:2341",
+        ".github/workflows/issue-triage.lock.yml:632",
+        ".github/workflows/issue-triage.lock.yml:2441"
+      ],
+      "default_in": null,
+      "what": "GitHub Actions runner variable used by workflow steps.",
+      "used_for": [
+        "maintains"
+      ],
+      "units": [],
+      "set_in": []
+    },
+    {
+      "name": "GITHUB_RUN_ID",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/cleanup-feature-flags.lock.yml:608",
+        ".github/workflows/cleanup-feature-flags.lock.yml:1095",
+        ".github/workflows/cleanup-feature-flags.lock.yml:1875",
+        ".github/workflows/cleanup-feature-flags.lock.yml:1996",
+        ".github/workflows/fix-flaky-tests.lock.yml:613",
+        ".github/workflows/fix-flaky-tests.lock.yml:1159",
+        ".github/workflows/fix-flaky-tests.lock.yml:1939",
+        ".github/workflows/fix-flaky-tests.lock.yml:2060",
+        ".github/workflows/issue-triage.lock.yml:651",
+        ".github/workflows/issue-triage.lock.yml:1236",
+        ".github/workflows/issue-triage.lock.yml:2021",
+        ".github/workflows/issue-triage.lock.yml:2142"
+      ],
+      "default_in": null,
+      "what": "GitHub Actions runner variable used by workflow steps.",
+      "used_for": [
+        "maintains"
+      ],
+      "units": [],
+      "set_in": []
+    },
+    {
+      "name": "GITHUB_RUN_ATTEMPT",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/cleanup-feature-flags.lock.yml:608",
+        ".github/workflows/cleanup-feature-flags.lock.yml:1095",
+        ".github/workflows/cleanup-feature-flags.lock.yml:1875",
+        ".github/workflows/cleanup-feature-flags.lock.yml:1996",
+        ".github/workflows/fix-flaky-tests.lock.yml:613",
+        ".github/workflows/fix-flaky-tests.lock.yml:1159",
+        ".github/workflows/fix-flaky-tests.lock.yml:1939",
+        ".github/workflows/fix-flaky-tests.lock.yml:2060",
+        ".github/workflows/issue-triage.lock.yml:651",
+        ".github/workflows/issue-triage.lock.yml:1236",
+        ".github/workflows/issue-triage.lock.yml:2021",
+        ".github/workflows/issue-triage.lock.yml:2142"
+      ],
+      "default_in": null,
+      "what": "GitHub Actions runner variable used by workflow steps.",
+      "used_for": [
+        "maintains"
+      ],
+      "units": [],
+      "set_in": []
+    },
+    {
+      "name": "GITHUB_WORKSPACE",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/cleanup-feature-flags.lock.yml:891",
+        ".github/workflows/cleanup-feature-flags.lock.yml:903",
+        ".github/workflows/cleanup-feature-flags.lock.yml:913",
+        ".github/workflows/cleanup-feature-flags.lock.yml:914",
+        ".github/workflows/cleanup-feature-flags.lock.yml:940",
+        ".github/workflows/cleanup-feature-flags.lock.yml:1104",
+        ".github/workflows/cleanup-feature-flags.lock.yml:1105",
+        ".github/workflows/cleanup-feature-flags.lock.yml:1904",
+        ".github/workflows/cleanup-feature-flags.lock.yml:2050",
+        ".github/workflows/fix-flaky-tests.lock.yml:955",
+        ".github/workflows/fix-flaky-tests.lock.yml:967",
+        ".github/workflows/fix-flaky-tests.lock.yml:977",
+        ".github/workflows/fix-flaky-tests.lock.yml:978",
+        ".github/workflows/fix-flaky-tests.lock.yml:1004",
+        ".github/workflows/fix-flaky-tests.lock.yml:1168",
+        ".github/workflows/fix-flaky-tests.lock.yml:1169",
+        ".github/workflows/fix-flaky-tests.lock.yml:1968",
+        ".github/workflows/fix-flaky-tests.lock.yml:2114",
+        ".github/workflows/issue-triage.lock.yml:1022",
+        ".github/workflows/issue-triage.lock.yml:1034",
+        ".github/workflows/issue-triage.lock.yml:1061",
+        ".github/workflows/issue-triage.lock.yml:1062",
+        ".github/workflows/issue-triage.lock.yml:1088",
+        ".github/workflows/issue-triage.lock.yml:1245",
+        ".github/workflows/issue-triage.lock.yml:1246",
+        ".github/workflows/issue-triage.lock.yml:2050",
+        ".github/workflows/issue-triage.lock.yml:2196"
+      ],
+      "default_in": null,
+      "what": "GitHub Actions runner variable used by workflow steps.",
+      "used_for": [
+        "maintains"
+      ],
+      "units": [],
+      "set_in": []
+    },
+    {
+      "name": "GITHUB_EVENT_NAME",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/cleanup-feature-flags.lock.yml:935",
+        ".github/workflows/fix-flaky-tests.lock.yml:999",
+        ".github/workflows/issue-triage.lock.yml:1083"
+      ],
+      "default_in": null,
+      "what": "GitHub Actions runner variable used by workflow steps.",
+      "used_for": [
+        "maintains"
+      ],
+      "units": [],
+      "set_in": []
+    },
+    {
+      "name": "GITHUB_SHA",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/cleanup-feature-flags.lock.yml:938",
+        ".github/workflows/fix-flaky-tests.lock.yml:1002",
+        ".github/workflows/issue-triage.lock.yml:1086"
+      ],
+      "default_in": null,
+      "what": "GitHub Actions runner variable used by workflow steps.",
+      "used_for": [
+        "maintains"
+      ],
+      "units": [],
+      "set_in": []
+    },
+    {
+      "name": "GITHUB_AW_OTEL_TRACE_ID",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/cleanup-feature-flags.lock.yml:965",
+        ".github/workflows/fix-flaky-tests.lock.yml:1029",
+        ".github/workflows/issue-triage.lock.yml:1113"
+      ],
+      "default_in": null,
+      "what": "GitHub Actions runner variable used by workflow steps.",
+      "used_for": [
+        "maintains"
+      ],
+      "units": [],
+      "set_in": []
+    },
+    {
+      "name": "GITHUB_AW_OTEL_PARENT_SPAN_ID",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/cleanup-feature-flags.lock.yml:966",
+        ".github/workflows/fix-flaky-tests.lock.yml:1030",
+        ".github/workflows/issue-triage.lock.yml:1114"
+      ],
+      "default_in": null,
+      "what": "GitHub Actions runner variable used by workflow steps.",
+      "used_for": [
+        "maintains"
+      ],
+      "units": [],
+      "set_in": []
+    },
+    {
+      "name": "RUNNER_ENVIRONMENT",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/cleanup-feature-flags.lock.yml:1312",
+        ".github/workflows/fix-flaky-tests.lock.yml:1376",
+        ".github/workflows/issue-triage.lock.yml:1461"
+      ],
+      "default_in": null,
+      "what": "GitHub Actions runner variable used by workflow steps.",
+      "used_for": [
+        "maintains"
+      ],
+      "units": [],
+      "set_in": []
+    },
+    {
+      "name": "GITHUB_STEP_SUMMARY",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/cleanup-feature-flags.lock.yml:1504",
+        ".github/workflows/fix-flaky-tests.lock.yml:1568",
+        ".github/workflows/issue-triage.lock.yml:1651",
+        ".github/workflows/migration-status.yml:19",
+        ".github/workflows/migration-status.yml:34",
+        ".github/workflows/status-checks.yml:26"
+      ],
+      "default_in": null,
+      "what": "GitHub Actions runner variable used by workflow steps.",
+      "used_for": [
+        "builds"
+      ],
+      "units": [],
+      "set_in": []
+    },
+    {
+      "name": "GITHUB_SERVER_URL",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/cleanup-feature-flags.lock.yml:2333",
+        ".github/workflows/fix-flaky-tests.lock.yml:2339",
+        ".github/workflows/issue-triage.lock.yml:1046",
+        ".github/workflows/issue-triage.lock.yml:2439"
+      ],
+      "default_in": null,
+      "what": "GitHub Actions runner variable used by workflow steps.",
+      "used_for": [
+        "maintains"
+      ],
+      "units": [],
+      "set_in": []
+    },
+    {
+      "name": "GITHUB_MCP_SERVER_TOKEN",
+      "secret": true,
+      "required": false,
+      "read_in": ".github/workflows/issue-triage.lock.yml:1047",
+      "default_in": null,
+      "what": "GitHub Actions runner variable used by workflow steps.",
+      "used_for": [
+        "maintains"
+      ],
+      "units": [],
+      "set_in": []
+    },
+    {
+      "name": "GITHUB_MCP_GUARD_MIN_INTEGRITY",
+      "secret": false,
+      "required": false,
+      "read_in": ".github/workflows/issue-triage.lock.yml:1053",
+      "default_in": null,
+      "what": "GitHub Actions runner variable used by workflow steps.",
+      "used_for": [
+        "maintains"
+      ],
+      "units": [],
+      "set_in": []
+    },
+    {
+      "name": "GITHUB_MCP_GUARD_REPOS",
+      "secret": false,
+      "required": false,
+      "read_in": ".github/workflows/issue-triage.lock.yml:1054",
+      "default_in": null,
+      "what": "GitHub Actions runner variable used by workflow steps.",
+      "used_for": [
+        "maintains"
+      ],
+      "units": [],
+      "set_in": []
     }
   ],
-  "logins": [],
+  "logins": [
+    {
+      "interface": null,
+      "unit": "primer",
+      "external": "npm registry",
+      "method": "external provider",
+      "at": ".github/workflows/release.yml:19",
+      "has": "id-token: write",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": null
+      },
+      "needed_for": [
+        "Stable, candidate and canary package publication"
+      ],
+      "what": "Trusted publishing: the release jobs show npm the GitHub identity token of the run. No npm token is named in the workflow."
+    },
+    {
+      "interface": null,
+      "unit": "primer",
+      "external": "GitHub",
+      "method": "token",
+      "at": ".github/workflows/release.yml:46",
+      "has": "actions/create-github-app-token",
+      "account": {
+        "from": "external",
+        "env": [
+          "PRIMER_APP_ID_SHARED",
+          "PRIMER_APP_PRIVATE_KEY_SHARED"
+        ],
+        "at": null
+      },
+      "needed_for": [
+        "Release pull request and publication",
+        "Release lock and unlock"
+      ],
+      "what": "The release and the lock workflow sign in as the shared Primer GitHub App with its private key and get a short-lived token (also .github/workflows/lock-release.yml:25 and 58)."
+    },
+    {
+      "interface": null,
+      "unit": "primer",
+      "external": "GitHub",
+      "method": "token",
+      "at": ".github/workflows/cleanup.yml:17",
+      "has": "tibdex/github-app-token",
+      "account": {
+        "from": "external",
+        "env": [
+          "APP_ID",
+          "PRIVATE_KEY"
+        ],
+        "at": null
+      },
+      "needed_for": [
+        "Nightly cleanup of environments and branches",
+        "Automatic lint fixes",
+        "Snapshot update commits"
+      ],
+      "what": "A second GitHub App for the maintenance jobs. lint-autofix.yml:56 and update-snapshots.yml:65 use the same pair with the action of GitHub."
+    },
+    {
+      "interface": null,
+      "unit": "primer",
+      "external": "GitHub",
+      "method": "token",
+      "at": ".github/workflows/status-checks.yml:30",
+      "has": "actions/create-github-app-token",
+      "account": {
+        "from": "external",
+        "env": [
+          "PRIMER_INTEGRATION_APP_PRIVATE_KEY"
+        ],
+        "at": null
+      },
+      "needed_for": [
+        "Skipping the integration status checks"
+      ],
+      "what": "The integration GitHub App, whose number is written in the workflow, may write commit statuses in primer/react."
+    },
+    {
+      "interface": null,
+      "unit": "primer",
+      "external": "GitHub",
+      "method": "external provider",
+      "at": ".github/workflows/status-checks.yml:106",
+      "has": "permissions: 'write,admin'",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": null
+      },
+      "needed_for": [
+        "Skipping the integration status checks from a comment"
+      ],
+      "what": "The comment command .skip-integration-checks is accepted only from a GitHub user with write or admin permission.",
+      "checked_at": ".github/workflows/status-checks.yml:111"
+    },
+    {
+      "interface": null,
+      "unit": "@primer/react",
+      "external": "GitHub Pages",
+      "method": "external provider",
+      "at": ".github/workflows/deploy_preview.yml:55",
+      "has": "id-token: write",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": null
+      },
+      "needed_for": [
+        "Storybook preview of a pull request",
+        "Production Storybook deployment"
+      ],
+      "what": "The deployment step shows GitHub Pages the identity token of the job. deploy_preview_forks.yml:55 and deploy_production.yml:18 ask for the same permission."
+    },
+    {
+      "interface": null,
+      "unit": "@primer/react",
+      "external": "Figma",
+      "method": "token",
+      "at": ".github/workflows/figma_connect_publish.yml:36",
+      "has": "FIGMA_ACCESS_TOKEN",
+      "account": {
+        "from": "external",
+        "env": [
+          "FIGMA_ACCESS_TOKEN"
+        ],
+        "at": null
+      },
+      "needed_for": [
+        "Figma Code Connect publication"
+      ],
+      "what": "The Figma command reads the access token from the environment. The unused icon script sends it in the X-Figma-Token header (packages/react/script/figma-connect-icons.ts:96)."
+    },
+    {
+      "interface": null,
+      "unit": "primer",
+      "external": "PagerDuty",
+      "method": "token",
+      "at": ".github/actions/pagerduty/action.yml:82",
+      "has": "Authorization",
+      "account": {
+        "from": "external",
+        "env": [
+          "PAGERDUTY_API_KEY_SID",
+          "PAGERDUTY_TOKEN_SHARED"
+        ],
+        "at": null
+      },
+      "needed_for": [
+        "Weekly release issue",
+        "Assignment of the release conductor"
+      ],
+      "what": "The action asks PagerDuty who is on call with the key given as its token input."
+    },
+    {
+      "interface": null,
+      "unit": "primer",
+      "external": "Datadog",
+      "method": "api key",
+      "at": ".github/workflows/codescan.yml:71",
+      "has": "api-key:",
+      "account": {
+        "from": "external",
+        "env": [
+          "DATADOG_API_KEY"
+        ],
+        "at": null
+      },
+      "needed_for": [
+        "Hourly code metrics",
+        "Release event tracking"
+      ],
+      "what": "The metric action sends the counts with the Datadog key. The called release tracking workflow receives the same key."
+    },
+    {
+      "interface": null,
+      "unit": "primer",
+      "external": "GitHub",
+      "method": "token",
+      "at": ".github/workflows/report-workflow-failures.yml:166",
+      "has": "GH_TOKEN:",
+      "account": {
+        "from": "external",
+        "env": [
+          "GH_AW_AGENT_TOKEN"
+        ],
+        "at": null
+      },
+      "needed_for": [
+        "Assigning a workflow failure to the Copilot agent"
+      ],
+      "what": "The token of a user who may assign issues to the Copilot coding agent."
+    }
+  ],
   "gaps": [
     {
       "class": "outside_repository",
       "unit": "@primer/react",
       "what": "Full public documentation runtime",
-      "why": "The docs wrappers here produce static Storybook artifacts. The public design system documentation lives on primer.style."
+      "why": "contributor-docs/CONTRIBUTING.md:230 describes a Doctocat site in docs/content, but the repository tracks no docs folder. The docs scripts here write only Storybook into docs/public. The public site is on primer.style."
     },
     {
       "class": "no_login",
@@ -2379,9 +7872,106 @@
       "why": "The example persists a color preference cookie without an account."
     },
     {
+      "class": "outside_repository",
+      "what": "Steps of the shared Primer workflows and actions",
+      "why": "deploy_production.yml:60 and release_tracking.yml:17 call workflows of primer/.github, and release.yml uses its actions upload-versions and report-versions. Their files are not in this checkout, so the commands and variables inside them are unknown."
+    },
+    {
+      "class": "outside_repository",
+      "what": "Integration tests of github-ui",
+      "why": "status-checks.yml and integration-result.yml only write and read statuses named github-ui. The tests themselves and the commands that run them are in another repository, not in this checkout."
+    },
+    {
+      "class": "not_established",
+      "what": "Scripts no command, workflow or guide runs",
+      "why": "script/component-status-project/build.ts and deploy.rb read docs/content and dist/component-status.json, which no tracked file provides. script/generate-e2e-tests.js, script/update-registry-download-urls and packages/react/script/figma-connect-icons.ts are named only in texts or comments, without a command line. A search of their names in all tracked files found no caller; contributor-docs/deprecating-components.md:55 only asks to update the test generator."
+    },
+    {
+      "class": "not_established",
+      "unit": "codesandbox",
+      "what": "Lint task of the CodeSandbox",
+      "why": "examples/codesandbox/.codesandbox/tasks.json:24 runs npm run lint, but the example's package.json has no lint script."
+    },
+    {
+      "class": "not_established",
+      "what": "Port 8000 of the development container",
+      "why": "devcontainer.json:15 forwards port 8000. No script, configuration or guide of the checkout listens on it: a search of 8000 finds only that line and a changelog link."
+    },
+    {
+      "class": "not_established",
+      "what": "Feature flags from the environment",
+      "why": "packages/react/.storybook/preview.jsx:248 reads VITE_ followed by a flag name, but the list of names at line 245 is empty at this commit, so no variable is read."
+    },
+    {
       "class": "other_kind",
-      "what": "Standalone format and type diagnostics.",
-      "why": "Root and example manifests declare lint or type-check separately from the Vitest and Playwright runner commands."
+      "what": "Variables that only pass values inside a workflow",
+      "why": "The written workflows use step variables such as PR_NUMBER, SHA, GH_REPO, SKIP_LABEL, RELEASE_CONDUCTOR, the SCHEDULE group, ISSUE_NUMBER, NUMBER, COMMENT_URL, PASSING, LABEL_NAME, OWNER and REPO, and the ones of the runner (GITHUB_OUTPUT, GITHUB_REPOSITORY, GITHUB_EVENT_PATH, RUNNER_TEMP). They hold event data and configure nothing. The three .lock.yml files, generated by gh-aw, assign about 270 distinct names and read 19 repository variables, almost all beginning with GH_AW_; only their secrets are listed."
+    },
+    {
+      "class": "port_not_declared",
+      "unit": "codesandbox",
+      "what": "Vite port of the example outside CodeSandbox",
+      "why": "The scripts dev and preview and vite.config.ts name no port. Only the CodeSandbox task gives one, 3000."
+    },
+    {
+      "class": "port_not_declared",
+      "unit": "example-nextjs",
+      "what": "Next.js port",
+      "why": "The scripts develop and start name no port and the example has no configuration that sets one."
+    },
+    {
+      "class": "no_login",
+      "unit": "@primer/mcp",
+      "what": "MCP server account",
+      "why": "The server speaks on standard input and output and asks for no credential. Its requests to primer.style carry none."
+    },
+    {
+      "class": "no_debug",
+      "unit": "@primer/mcp",
+      "what": "Debugging the MCP server",
+      "why": "The package has @modelcontextprotocol/inspector as a development dependency (packages/mcp/package.json:50), but no script, editor profile or guide runs it."
+    },
+    {
+      "class": "no_tests",
+      "unit": "@primer/react-canvas",
+      "what": "Tests of its own",
+      "why": "packages/canvas tracks no test file and no Vitest configuration, and its manifest has no test script. CI only builds it or uses it in a build."
+    },
+    {
+      "class": "no_tests",
+      "unit": "rolldown-plugin-import-css",
+      "what": "Tests of its own",
+      "why": "packages/rolldown-plugin-import-css tracks no test file and no Vitest configuration, and its manifest has no test script. CI only builds it or uses it in a build."
+    },
+    {
+      "class": "no_tests",
+      "unit": "rolldown-plugin-preserve-directives",
+      "what": "Tests of its own",
+      "why": "packages/rolldown-plugin-preserve-directives tracks no test file and no Vitest configuration, and its manifest has no test script. CI only builds it or uses it in a build."
+    },
+    {
+      "class": "no_tests",
+      "unit": "codesandbox",
+      "what": "Tests of its own",
+      "why": "examples/codesandbox tracks no test file and no Vitest configuration, and its manifest has no test script. CI only builds it or uses it in a build."
+    },
+    {
+      "class": "no_tests",
+      "unit": "example-nextjs",
+      "what": "Tests of its own",
+      "why": "examples/nextjs tracks no test file and no Vitest configuration, and its manifest has no test script. CI only builds it or uses it in a build."
+    },
+    {
+      "class": "no_tests",
+      "unit": "example-theming",
+      "what": "Tests of its own",
+      "why": "examples/theming tracks no test file and no Vitest configuration, and its manifest has no test script. CI only builds it or uses it in a build."
+    },
+    {
+      "what": "The storybook script in packages/react/package.json:50 exposes the Storybook executable without a subcommand.",
+      "why": "It supplies neither dev nor build. The adjacent start:storybook and build:storybook scripts select those operations.",
+      "class": "other_kind",
+      "unit": "@primer/react"
     }
   ]
 }

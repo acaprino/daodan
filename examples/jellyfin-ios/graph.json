@@ -48,14 +48,14 @@
         "react-native-safe-area-context",
         "react-native-screens",
         "react-native-menu",
-        "react-native-web",
         "metro",
         "jest",
         "testinglibrary",
         "jsdom",
         "typescript",
         "eslint",
-        "babel"
+        "babel",
+        "react-dom"
       ],
       "start": {
         "command": "expo start --dev-client",
@@ -212,6 +212,16 @@
       ]
     },
     {
+      "from": "jellyfin-ios",
+      "to": "Jellyfin",
+      "kind": "launches",
+      "at": "package.json:8",
+      "via": "the script ios (expo run:ios) builds the native project and opens the app on a simulator or a device",
+      "declared_in": [
+        "package.json:8"
+      ]
+    },
+    {
       "from": ".@bundler",
       "to": "Jellyfin",
       "kind": "build-dependency",
@@ -221,6 +231,16 @@
         "fastlane/Fastfile:35",
         "fastlane/Fastfile:52",
         "fastlane/Fastfile:53"
+      ]
+    },
+    {
+      "from": "Jellyfin",
+      "to": "jellyfin-ios",
+      "kind": "launches",
+      "at": "ios/Jellyfin.xcodeproj/project.pbxproj:284",
+      "via": "the build phase Start Packager opens the React Native packager of node_modules when none answers on its port",
+      "declared_in": [
+        "ios/Jellyfin.xcodeproj/project.pbxproj:284"
       ]
     }
   ],
@@ -292,7 +312,47 @@
         "CONTRIBUTING.md:30"
       ],
       "used_by": [
-        "constants/Links.js:41"
+        "CONTRIBUTING.md:67"
+      ]
+    },
+    {
+      "name": "GitHub",
+      "registry": "github",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/bump-version.yml:43",
+        "scripts/bump_version:40",
+        ".github/workflows/automation.yml:21",
+        ".github/workflows/repo-stale.yaml:13"
+      ],
+      "used_by": [
+        ".github/workflows/bump-version.yml:43",
+        "scripts/bump_version:40",
+        ".github/workflows/automation.yml:21",
+        ".github/workflows/repo-stale.yaml:13"
+      ]
+    },
+    {
+      "name": "GitHub CodeQL",
+      "registry": "github.codeql",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/codeql-analysis.yml:26"
+      ],
+      "used_by": [
+        ".github/workflows/codeql-analysis.yml:26",
+        ".github/workflows/codeql-analysis.yml:35"
+      ]
+    },
+    {
+      "name": "Renovate",
+      "registry": "renovate",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/renovate.json:2"
+      ],
+      "used_by": [
+        ".github/renovate.json"
       ]
     }
   ],
@@ -846,7 +906,7 @@
         "how": "creates the React bridge and the root view of the module main"
       },
       {
-        "module": "jellyfin-ios",
+        "module": ".@bundler",
         "symbol": "fastlane/Fastfile::beta",
         "how": "fastlane lane of the platform ios"
       },
@@ -1269,6 +1329,41 @@
       "method": null,
       "path": null,
       "what": "scan of the sources and the coverage of a pull request by the scan action"
+    },
+    {
+      "caller": ".github/workflows/bump-version.yml:43",
+      "to": "GitHub",
+      "method": null,
+      "path": null,
+      "what": "branch bump-<version> and its pull request, made by the action create-pr-action"
+    },
+    {
+      "caller": "scripts/bump_version:40",
+      "to": "GitHub",
+      "method": null,
+      "path": null,
+      "what": "git push of the branch bump-<version> to the remote origin"
+    },
+    {
+      "caller": ".github/workflows/automation.yml:21",
+      "to": "GitHub",
+      "method": null,
+      "path": null,
+      "what": "label and comment on the pull requests with merge conflicts, by the labelling action"
+    },
+    {
+      "caller": ".github/workflows/repo-stale.yaml:13",
+      "to": "GitHub",
+      "method": null,
+      "path": null,
+      "what": "stale label, comment and closing of the question issues, by the action stale"
+    },
+    {
+      "caller": ".github/workflows/codeql-analysis.yml:35",
+      "to": "GitHub CodeQL",
+      "method": null,
+      "path": null,
+      "what": "analysis of the JavaScript sources and upload of its results"
     }
   ],
   "stores": {
@@ -1353,7 +1448,8 @@
         "screens/DownloadScreen.tsx:139",
         "screens/DownloadScreen.tsx:207",
         "screens/SettingsScreen.js:84",
-        "screens/SettingsScreen.js:89"
+        "screens/SettingsScreen.js:89",
+        "stores/DownloadStore.ts:130"
       ],
       "reads": [
         "features/downloads/hooks/useDownloadHandler.ts:189",
@@ -1361,7 +1457,8 @@
         "screens/DownloadScreen.tsx:192",
         "screens/DownloadScreen.tsx:203",
         "screens/DownloadScreen.tsx:241",
-        "screens/DownloadScreen.tsx:243"
+        "screens/DownloadScreen.tsx:243",
+        "stores/DownloadStore.ts:118"
       ]
     },
     "AsyncStorage/RootStore": {
@@ -1709,6 +1806,210 @@
         "ios/Jellyfin.xcodeproj/project.pbxproj:224",
         "ios/Jellyfin.xcodeproj/project.pbxproj:284"
       ]
+    },
+    {
+      "key": "CFBundleURLSchemes",
+      "kind": "framework configuration",
+      "value": [
+        "org.jellyfin.expo"
+      ],
+      "declared_in": [
+        "ios/Jellyfin/Info.plist:28"
+      ],
+      "reads": [
+        "ios/Jellyfin/AppDelegate.mm:99"
+      ]
+    },
+    {
+      "key": "sonar.projectKey, sonar.organization",
+      "kind": "tool configuration",
+      "value": [
+        "jellyfin_jellyfin-expo",
+        "jellyfin"
+      ],
+      "declared_in": [
+        "sonar-project.properties:1",
+        "sonar-project.properties:2"
+      ],
+      "reads": [
+        ".github/workflows/sonarcloud.yml:34"
+      ]
+    },
+    {
+      "key": "PILOT_CHANGELOG, PILOT_NOTIFY_EXTERNAL_TESTERS",
+      "kind": "environment keys, optional, read by fastlane",
+      "value": null,
+      "declared_in": [
+        ".github/workflows/publish-beta.yml:87",
+        ".github/workflows/publish-beta.yml:88"
+      ],
+      "reads": [
+        "fastlane/Fastfile:58"
+      ]
+    },
+    {
+      "key": "BUILD_CERTIFICATE_BASE64",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/publish-beta.yml:47"
+      ],
+      "reads": [
+        ".github/workflows/publish-beta.yml:58"
+      ]
+    },
+    {
+      "key": "BUILD_PROVISION_PROFILE_BASE64",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/publish-beta.yml:48"
+      ],
+      "reads": [
+        ".github/workflows/publish-beta.yml:59"
+      ]
+    },
+    {
+      "key": "KEYCHAIN_PASSWORD",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/publish-beta.yml:49"
+      ],
+      "reads": [
+        ".github/workflows/publish-beta.yml:62",
+        ".github/workflows/publish-beta.yml:64",
+        ".github/workflows/publish-beta.yml:68"
+      ]
+    },
+    {
+      "key": "P12_PASSWORD",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/publish-beta.yml:50"
+      ],
+      "reads": [
+        ".github/workflows/publish-beta.yml:67"
+      ]
+    },
+    {
+      "key": "APP_STORE_KEY_ID_EXPO",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/publish-beta.yml:84"
+      ],
+      "reads": [
+        ".github/workflows/publish-beta.yml:84"
+      ]
+    },
+    {
+      "key": "APP_STORE_ISSUER_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/publish-beta.yml:85"
+      ],
+      "reads": [
+        ".github/workflows/publish-beta.yml:85"
+      ]
+    },
+    {
+      "key": "APP_STORE_KEY_CONTENTS_EXPO",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/publish-beta.yml:86"
+      ],
+      "reads": [
+        ".github/workflows/publish-beta.yml:86"
+      ]
+    },
+    {
+      "key": "BUILD_PROVISION_PROFILE_BASE64_EXPO",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/publish-beta.yml:48"
+      ],
+      "reads": [
+        ".github/workflows/publish-beta.yml:48"
+      ]
+    },
+    {
+      "key": "CODE_SIGN_64",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/publish-beta.yml:79"
+      ],
+      "reads": [
+        ".github/workflows/publish-beta.yml:79"
+      ]
+    },
+    {
+      "key": "PROFILE_NAME_64_EXPO",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/publish-beta.yml:80"
+      ],
+      "reads": [
+        ".github/workflows/publish-beta.yml:80"
+      ]
+    },
+    {
+      "key": "JF_BOT_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/automation.yml:25",
+        ".github/workflows/bump-version.yml:61",
+        ".github/workflows/repo-stale.yaml:15",
+        ".github/workflows/sonarcloud.yml:36"
+      ],
+      "reads": [
+        ".github/workflows/automation.yml:25",
+        ".github/workflows/bump-version.yml:61",
+        ".github/workflows/repo-stale.yaml:15",
+        ".github/workflows/sonarcloud.yml:36"
+      ]
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/sonarcloud.yml:36",
+        ".github/workflows/bump-version.yml:61"
+      ],
+      "reads": [
+        ".github/workflows/sonarcloud.yml:31",
+        ".github/workflows/sonarcloud.yml:42"
+      ]
+    },
+    {
+      "key": "SONAR_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/sonarcloud.yml:37"
+      ],
+      "reads": [
+        ".github/workflows/sonarcloud.yml:37"
+      ]
+    },
+    {
+      "key": "GITHUB_ENV",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/bump-version.yml:40"
+      ],
+      "reads": [
+        ".github/workflows/bump-version.yml:40",
+        ".github/workflows/publish-beta.yml:79",
+        ".github/workflows/publish-beta.yml:80"
+      ]
+    },
+    {
+      "key": "RUNNER_TEMP",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/publish-beta.yml:53"
+      ],
+      "reads": [
+        ".github/workflows/publish-beta.yml:53",
+        ".github/workflows/publish-beta.yml:54",
+        ".github/workflows/publish-beta.yml:55"
+      ]
     }
   ],
   "gaps": [
@@ -1769,7 +2070,11 @@
       "class": "executed_configuration"
     },
     {
-      "what": "react-native-web, react-dom, the script android and the browserslist target Android are declared, while app.json targets only ios",
+      "what": "react-native-web, react-dom, the script android and the browserslist target Android are declared, while app.json targets only ios: no file imports react-native-web, and react-dom serves only @testing-library/react in the tests",
+      "class": "note"
+    },
+    {
+      "what": "axios is declared (package.json:53) and imported by no file: it is kept as the HTTP client of the calls made through @jellyfin/sdk, whose errors the code reads by the fields response and request (features/downloads/hooks/useDownloadHandler.ts:170); the code of the SDK that uses it is not in the checkout",
       "class": "note"
     },
     {
@@ -1777,7 +2082,11 @@
       "class": "note"
     },
     {
-      "what": "patches/xcode15.patch and patches/xcode26.patch are applied by no file; their changes are already in ios/Podfile",
+      "what": "patches/xcode15.patch and patches/xcode26.patch are applied by no file; their changes are already in ios/Podfile and ios/Podfile.lock (the checksum at ios/Podfile.lock:647 is the one xcode26.patch writes)",
+      "class": "note"
+    },
+    {
+      "what": "the package registries that the installs reach (npm, rubygems.org of Gemfile:1, the CocoaPods sources) and archives.boost.io of patches/boost1760.patch:10 are not externals: only the package managers talk to them",
       "class": "note"
     }
   ]

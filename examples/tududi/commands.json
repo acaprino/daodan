@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "tududi",
   "commit": "71da9d7b34dfd1600657e9c5ddf40420206fd263",
-  "made": "2026-12-01",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -338,6 +338,40 @@
       "unit": "tududi",
       "root": ".",
       "argv": [
+        "docker",
+        "run",
+        "-d",
+        "-p",
+        "5432:5432",
+        "-e",
+        "POSTGRES_USER=tududi",
+        "-e",
+        "POSTGRES_PASSWORD=$POSTGRES_PASSWORD",
+        "-e",
+        "POSTGRES_DB=tududi_test",
+        "postgres:16-alpine"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/testing.md:435",
+      "has": "docker run -d -p 5432:5432",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "docs/testing.md:435"
+          }
+        ]
+      },
+      "what": "Starts the PostgreSQL server the backend tests run against on a developer machine, on port 5432.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "tududi",
+      "root": ".",
+      "argv": [
         "npm",
         "run",
         "db:prepare"
@@ -357,6 +391,10 @@
           {
             "name": "DATABASE_URL",
             "at": "backend/config/database-settings.js:51"
+          },
+          {
+            "name": "NODE_ENV",
+            "at": "backend/config/config.js:4"
           }
         ]
       },
@@ -492,6 +530,10 @@
           {
             "name": "DATABASE_URL",
             "at": "backend/config/database-settings.js:51"
+          },
+          {
+            "name": "NODE_ENV",
+            "at": "backend/config/config.js:4"
           }
         ]
       },
@@ -499,7 +541,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "tududi",
       "root": ".",
       "argv": [
@@ -522,6 +564,10 @@
           {
             "name": "DATABASE_URL",
             "at": "backend/config/database-settings.js:51"
+          },
+          {
+            "name": "NODE_ENV",
+            "at": "backend/config/config.js:4"
           }
         ]
       },
@@ -529,7 +575,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "tududi",
       "root": ".",
       "argv": [
@@ -552,6 +598,10 @@
           {
             "name": "DATABASE_URL",
             "at": "backend/config/database-settings.js:51"
+          },
+          {
+            "name": "NODE_ENV",
+            "at": "backend/config/config.js:4"
           }
         ]
       },
@@ -582,6 +632,10 @@
           {
             "name": "DATABASE_URL",
             "at": "backend/config/database-settings.js:51"
+          },
+          {
+            "name": "NODE_ENV",
+            "at": "backend/config/config.js:4"
           }
         ]
       },
@@ -589,7 +643,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "tududi",
       "root": ".",
       "argv": [
@@ -615,8 +669,9 @@
           }
         ]
       },
-      "what": "Drops, syncs, seeds development data, and generates sample notifications.",
-      "in_daodan": "not measured"
+      "what": "Drops all the tables of the configured database, creates them again from the models, seeds the development data and generates sample notifications. The database variables (DATABASE_URL, or DB_HOST and the others) have to be exported: the script loads the configuration before any .env file is read (backend/scripts/reset-and-seed.js:3).",
+      "in_daodan": "not measured",
+      "note": "It erases all the data of the database."
     },
     {
       "kind": "prepares",
@@ -642,10 +697,14 @@
           {
             "name": "DATABASE_URL",
             "at": "backend/config/database-settings.js:51"
+          },
+          {
+            "name": "NODE_ENV",
+            "at": "backend/config/config.js:4"
           }
         ]
       },
-      "what": "Creates or updates a user or administrator account from CLI arguments.",
+      "what": "Creates an account from <email> <password> [is_admin] [--update-password]. An account that already exists still takes the is_admin flag and keeps its password unless --update-password is given.",
       "in_daodan": "not measured"
     },
     {
@@ -691,7 +750,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "tududi",
       "root": ".",
       "argv": [
@@ -721,6 +780,130 @@
         ]
       },
       "what": "Drops and recreates the clean tududi_e2e PostgreSQL database before Playwright runs.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "tududi",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "migration:undo"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:50",
+      "has": "\"migration:undo\":",
+      "also_in": [
+        "docs/database.md:371"
+      ],
+      "needs": {
+        "services": [
+          {
+            "name": "postgresql",
+            "at": "backend/config/db.js:31"
+          }
+        ],
+        "env": [
+          {
+            "name": "DATABASE_URL",
+            "at": "backend/config/database-settings.js:51"
+          },
+          {
+            "name": "NODE_ENV",
+            "at": "backend/config/config.js:4"
+          }
+        ]
+      },
+      "what": "Rolls back the last applied Sequelize migration.",
+      "in_daodan": "not measured",
+      "note": "Data in a table or a column that the undone migration had added is lost."
+    },
+    {
+      "kind": "maintains",
+      "unit": "tududi",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "migration:undo:all"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:51",
+      "has": "\"migration:undo:all\":",
+      "also_in": [
+        "docs/database.md:377"
+      ],
+      "needs": {
+        "services": [
+          {
+            "name": "postgresql",
+            "at": "backend/config/db.js:31"
+          }
+        ],
+        "env": [
+          {
+            "name": "DATABASE_URL",
+            "at": "backend/config/database-settings.js:51"
+          },
+          {
+            "name": "NODE_ENV",
+            "at": "backend/config/config.js:4"
+          }
+        ]
+      },
+      "what": "Asks sequelize-cli to roll back every migration recorded as applied. At this commit backend/migrations holds no migration file, only the archive of 1.x that is never run, so no migration in the repository can be undone.",
+      "in_daodan": "not measured",
+      "note": "Once migrations are added to backend/migrations, the data in the tables and columns they created is lost."
+    },
+    {
+      "kind": "prepares",
+      "unit": "tududi",
+      "root": ".",
+      "argv": [
+        "npx",
+        "playwright",
+        "install",
+        "--with-deps"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "e2e/bin/run-e2e.sh:30",
+      "has": "npx playwright install --with-deps",
+      "inside": "e2e/bin/run-e2e.sh",
+      "what": "Installs the Playwright browsers and their system packages; run-e2e.sh runs it only when `npx playwright --version` fails.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "tududi",
+      "root": ".",
+      "argv": [
+        "docker",
+        "run",
+        "-d",
+        "--name",
+        "apprise",
+        "-p",
+        "8000:8000",
+        "caronc/apprise:latest"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/26-apprise.md:10",
+      "has": "docker run -d --name apprise -p 8000:8000 caronc/apprise:latest",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "docs/26-apprise.md:10"
+          }
+        ]
+      },
+      "what": "Starts the optional apprise-api server, on port 8000, that receives the notifications of users who turn Apprise on.",
       "in_daodan": "not measured"
     },
     {
@@ -816,6 +999,12 @@
             "name": "postgresql",
             "at": "backend/tests/helpers/globalSetup.js:1"
           }
+        ],
+        "env": [
+          {
+            "name": "DATABASE_URL",
+            "at": "backend/tests/helpers/test-db.js:10"
+          }
         ]
       },
       "what": "Runs backend Jest tests under backend/tests/unit/.",
@@ -846,9 +1035,49 @@
             "name": "postgresql",
             "at": "backend/tests/helpers/globalSetup.js:1"
           }
+        ],
+        "env": [
+          {
+            "name": "DATABASE_URL",
+            "at": "backend/tests/helpers/test-db.js:10"
+          }
         ]
       },
       "what": "Runs backend Jest integration tests under backend/tests/integration/.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "tududi",
+      "root": "backend",
+      "argv": [
+        "npx",
+        "jest",
+        "tests/unit/models/task.test.js"
+      ],
+      "runner": "jest",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CLAUDE.md:55",
+      "has": "npx jest tests/unit/models/task.test.js",
+      "from_docs": true,
+      "configured_in": "backend/jest.config.js:1",
+      "needs": {
+        "services": [
+          {
+            "name": "postgresql",
+            "at": "backend/tests/helpers/globalSetup.js:1"
+          }
+        ],
+        "env": [
+          {
+            "name": "DATABASE_URL",
+            "at": "backend/tests/helpers/test-db.js:10"
+          }
+        ]
+      },
+      "what": "Runs one backend test file. The global setup of Jest creates the worker databases, so PostgreSQL is needed for a unit test too.",
       "in_daodan": "not measured"
     },
     {
@@ -871,6 +1100,20 @@
       "env": {
         "NODE_ENV": "test"
       },
+      "needs": {
+        "services": [
+          {
+            "name": "postgresql",
+            "at": "backend/tests/helpers/globalSetup.js:1"
+          }
+        ],
+        "env": [
+          {
+            "name": "DATABASE_URL",
+            "at": "backend/tests/helpers/test-db.js:10"
+          }
+        ]
+      },
       "what": "Runs backend Jest tests in interactive watch mode.",
       "in_daodan": "not measured"
     },
@@ -892,6 +1135,20 @@
       "configured_in": "backend/jest.config.js:1",
       "env": {
         "NODE_ENV": "test"
+      },
+      "needs": {
+        "services": [
+          {
+            "name": "postgresql",
+            "at": "backend/tests/helpers/globalSetup.js:1"
+          }
+        ],
+        "env": [
+          {
+            "name": "DATABASE_URL",
+            "at": "backend/tests/helpers/test-db.js:10"
+          }
+        ]
       },
       "what": "Runs backend Jest tests with coverage reporting.",
       "in_daodan": "not measured"
@@ -989,7 +1246,64 @@
       "grade": "dichiarato",
       "declared_in": "package.json:18",
       "has": "\"test:coverage\":",
+      "needs": {
+        "services": [
+          {
+            "name": "postgresql",
+            "at": "backend/tests/helpers/globalSetup.js:1"
+          }
+        ],
+        "env": [
+          {
+            "name": "DATABASE_URL",
+            "at": "backend/tests/helpers/test-db.js:10"
+          }
+        ]
+      },
       "what": "Runs both frontend and backend Jest suites with coverage.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "pre-release"
+      ],
+      "runner": "jest",
+      "scope": "integration",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:12",
+      "has": "\"pre-release\":",
+      "needs": {
+        "services": [
+          {
+            "name": "postgresql",
+            "at": "backend/tests/helpers/globalSetup.js:1"
+          }
+        ],
+        "env": [
+          {
+            "name": "DATABASE_URL",
+            "at": "backend/tests/helpers/test-db.js:10"
+          },
+          {
+            "name": "E2E_DATABASE_URL",
+            "at": "e2e/bin/run-e2e.sh:38"
+          }
+        ],
+        "tools": [
+          {
+            "name": "playwright",
+            "at": "e2e/bin/run-e2e.sh:28"
+          }
+        ]
+      },
+      "what": "Check before a release: fixes lint and format in the working tree, then runs the backend Jest suite and the Playwright E2E run of e2e/bin/run-e2e.sh.",
       "in_daodan": "not measured"
     },
     {
@@ -1111,6 +1425,34 @@
       "env": {
         "E2E_MODE": "ui"
       },
+      "needs": {
+        "services": [
+          {
+            "name": "postgresql",
+            "at": "e2e/bin/run-e2e.sh:38"
+          }
+        ],
+        "env": [
+          {
+            "name": "E2E_DATABASE_URL",
+            "at": "e2e/bin/run-e2e.sh:38"
+          },
+          {
+            "name": "E2E_EMAIL",
+            "at": "e2e/bin/run-e2e.sh:47"
+          },
+          {
+            "name": "E2E_PASSWORD",
+            "at": "e2e/bin/run-e2e.sh:48"
+          }
+        ],
+        "tools": [
+          {
+            "name": "playwright",
+            "at": "e2e/bin/run-e2e.sh:28"
+          }
+        ]
+      },
       "what": "Runs Playwright E2E tests in interactive Playwright UI mode.",
       "in_daodan": "not measured"
     },
@@ -1140,7 +1482,242 @@
         "E2E_MODE": "headed",
         "E2E_SLOWMO": "500"
       },
+      "needs": {
+        "services": [
+          {
+            "name": "postgresql",
+            "at": "e2e/bin/run-e2e.sh:38"
+          }
+        ],
+        "env": [
+          {
+            "name": "E2E_DATABASE_URL",
+            "at": "e2e/bin/run-e2e.sh:38"
+          },
+          {
+            "name": "E2E_EMAIL",
+            "at": "e2e/bin/run-e2e.sh:47"
+          },
+          {
+            "name": "E2E_PASSWORD",
+            "at": "e2e/bin/run-e2e.sh:48"
+          }
+        ],
+        "tools": [
+          {
+            "name": "playwright",
+            "at": "e2e/bin/run-e2e.sh:28"
+          }
+        ]
+      },
       "what": "Runs Playwright E2E tests sequentially in headed Chromium with 500ms slow motion.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Web app",
+      "root": ".",
+      "argv": [
+        "npx",
+        "playwright",
+        "test",
+        "--ui",
+        "--config=e2e/playwright.config.ts"
+      ],
+      "runner": "playwright",
+      "scope": "ui",
+      "surface": "web",
+      "interactive": true,
+      "port": 4180,
+      "port_in": "e2e/bin/run-e2e.sh:5",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "e2e/bin/run-e2e.sh:122",
+      "has": "npx playwright test --ui --config=e2e/playwright.config.ts",
+      "inside": "e2e/bin/run-e2e.sh",
+      "configured_in": "e2e/playwright.config.ts:9",
+      "needs": {
+        "env": [
+          {
+            "name": "APP_URL",
+            "at": "e2e/playwright.config.ts:6"
+          },
+          {
+            "name": "E2E_EMAIL",
+            "at": "e2e/helpers/testHelpers.ts:17"
+          },
+          {
+            "name": "E2E_PASSWORD",
+            "at": "e2e/helpers/testHelpers.ts:18"
+          }
+        ]
+      },
+      "what": "Playwright run behind E2E_MODE=ui (npm run test:ui:mode), once the script has started the backend and the frontend.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Web app",
+      "root": ".",
+      "argv": [
+        "npx",
+        "playwright",
+        "test",
+        "--headed",
+        "--project=Chromium",
+        "--workers=1",
+        "--config=e2e/playwright.config.ts"
+      ],
+      "runner": "playwright",
+      "scope": "ui",
+      "surface": "web",
+      "interactive": true,
+      "port": 4180,
+      "port_in": "e2e/bin/run-e2e.sh:5",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "e2e/bin/run-e2e.sh:125",
+      "has": "npx playwright test --headed --project=Chromium --workers=1",
+      "inside": "e2e/bin/run-e2e.sh",
+      "configured_in": "e2e/playwright.config.ts:9",
+      "needs": {
+        "env": [
+          {
+            "name": "APP_URL",
+            "at": "e2e/playwright.config.ts:6"
+          },
+          {
+            "name": "E2E_EMAIL",
+            "at": "e2e/helpers/testHelpers.ts:17"
+          },
+          {
+            "name": "E2E_PASSWORD",
+            "at": "e2e/helpers/testHelpers.ts:18"
+          }
+        ]
+      },
+      "what": "Playwright run behind E2E_MODE=headed (npm run test:ui:headed), one Chromium worker.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Web app",
+      "root": "e2e",
+      "argv": [
+        "npx",
+        "playwright",
+        "test",
+        "--project=Chromium"
+      ],
+      "runner": "playwright",
+      "scope": "ui",
+      "surface": "web",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "e2e/README.md:34",
+      "has": "npx playwright test --project=Chromium",
+      "configured_in": "e2e/playwright.config.ts:9",
+      "from_docs": true,
+      "needs": {
+        "env": [
+          {
+            "name": "APP_URL",
+            "at": "e2e/playwright.config.ts:6"
+          },
+          {
+            "name": "E2E_EMAIL",
+            "at": "e2e/helpers/testHelpers.ts:17"
+          },
+          {
+            "name": "E2E_PASSWORD",
+            "at": "e2e/helpers/testHelpers.ts:18"
+          }
+        ]
+      },
+      "what": "Runs the E2E specs in Chromium, the only project playwright.config.ts enables, against an app already running at APP_URL (default http://localhost:8080).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Web app",
+      "root": ".",
+      "argv": [
+        "npx",
+        "playwright",
+        "test",
+        "e2e/tests/inbox.spec.ts"
+      ],
+      "runner": "playwright",
+      "scope": "ui",
+      "surface": "web",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/testing.md:100",
+      "has": "npx playwright test e2e/tests/inbox.spec.ts",
+      "from_docs": true,
+      "needs": {
+        "env": [
+          {
+            "name": "APP_URL",
+            "at": "e2e/helpers/testHelpers.ts:13"
+          },
+          {
+            "name": "E2E_EMAIL",
+            "at": "e2e/helpers/testHelpers.ts:17"
+          },
+          {
+            "name": "E2E_PASSWORD",
+            "at": "e2e/helpers/testHelpers.ts:18"
+          }
+        ]
+      },
+      "what": "Runs one E2E spec from the repository root. The root has no playwright.config.ts, so the options of e2e/playwright.config.ts (base URL, reporters) are not loaded unless --config is added.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "tududi",
+      "root": ".",
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "--entrypoint",
+        "sh",
+        "chrisvel/tududi@$DIGEST",
+        "-c",
+        "cd /app/backend && node -e \"require('sequelize'); require('pg'); require('express')\""
+      ],
+      "shell": true,
+      "runner": "shell",
+      "scope": "integration",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "job": "build",
+        "step": 6
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docker-publish.yml:145",
+      "has": "docker run --rm --entrypoint sh",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": ".github/workflows/docker-publish.yml:145"
+          }
+        ]
+      },
+      "what": "Smoke test of the image just pushed by digest, on each platform: loads sequelize, pg and express inside the container without starting the server.",
       "in_daodan": "not measured"
     },
     {
@@ -1214,7 +1791,7 @@
           }
         ]
       },
-      "what": "Builds a local test Docker image and verifies /api/health on port 3003.",
+      "what": "Builds a local test image, runs it on port 3003 and asks /api/health. As written the check cannot pass: the docker run of scripts/test-docker-build.sh:23 sets no DATABASE_URL or DB_HOST, and the server exits without one (backend/config/database-settings.js:51).",
       "in_daodan": "not measured"
     },
     {
@@ -1249,6 +1826,39 @@
         ]
       },
       "what": "Builds the multi-stage tududi production container image from Dockerfile.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "tududi",
+      "root": ".",
+      "argv": [
+        "docker",
+        "build",
+        "-t",
+        "tududi:latest",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/development-workflow.md:561",
+      "has": "docker build -t tududi:latest .",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "docs/development-workflow.md:561"
+          }
+        ],
+        "files": [
+          {
+            "name": "Dockerfile",
+            "at": "Dockerfile:1"
+          }
+        ]
+      },
+      "what": "Builds the production container image from Dockerfile under a local tag.",
       "in_daodan": "not measured"
     },
     {
@@ -1621,7 +2231,7 @@
           }
         ]
       },
-      "what": "Starts the standalone Model Context Protocol server communicating over stdin/stdout.",
+      "what": "Starts the standalone Model Context Protocol server communicating over stdin/stdout. NODE_ENV and DATABASE_URL have to be in the environment already: the models load the configuration (line 13) before dotenv runs (line 130).",
       "note": "Communicates over stdio, not an HTTP port.",
       "in_daodan": "not measured"
     },
@@ -1661,7 +2271,158 @@
           }
         ]
       },
-      "what": "Starts the standalone stdio MCP server under nodemon for development.",
+      "what": "Starts the standalone stdio MCP server under nodemon for development. NODE_ENV and DATABASE_URL have to be in the environment already: the models load the configuration (line 13) before dotenv runs (line 130).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "tududi",
+      "interface": "Web app",
+      "root": ".",
+      "argv": [
+        "docker",
+        "run",
+        "-e",
+        "DATABASE_URL=$DATABASE_URL",
+        "-e",
+        "TUDUDI_USER_EMAIL=$TUDUDI_USER_EMAIL",
+        "-e",
+        "TUDUDI_USER_PASSWORD=$TUDUDI_USER_PASSWORD",
+        "-e",
+        "TUDUDI_SESSION_SECRET=$TUDUDI_SESSION_SECRET",
+        "-v",
+        "~/tududi_uploads:/app/uploads",
+        "-v",
+        "~/tududi_backups:/app/backups",
+        "-p",
+        "3002:3002",
+        "-d",
+        "chrisvel/tududi:latest"
+      ],
+      "shell": true,
+      "surface": "web",
+      "port": 3002,
+      "port_in": "README.md:115",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:108",
+      "has": "docker run",
+      "from_docs": true,
+      "needs": {
+        "services": [
+          {
+            "name": "postgresql",
+            "at": "README.md:109"
+          }
+        ],
+        "env": [
+          {
+            "name": "DATABASE_URL",
+            "at": "README.md:109"
+          },
+          {
+            "name": "TUDUDI_USER_EMAIL",
+            "at": "README.md:110"
+          },
+          {
+            "name": "TUDUDI_USER_PASSWORD",
+            "at": "README.md:111"
+          },
+          {
+            "name": "TUDUDI_SESSION_SECRET",
+            "at": "README.md:112"
+          }
+        ],
+        "tools": [
+          {
+            "name": "docker",
+            "at": "README.md:108"
+          }
+        ]
+      },
+      "what": "Runs the published image on port 3002 against a PostgreSQL server that already exists. The documentation writes sample values in the four -e options; they are named here as variables.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "tududi",
+      "interface": "Web app",
+      "root": ".",
+      "argv": [
+        "docker",
+        "run",
+        "-e",
+        "DATABASE_URL=$DATABASE_URL",
+        "-e",
+        "TUDUDI_USER_EMAIL=$TUDUDI_USER_EMAIL",
+        "-e",
+        "TUDUDI_USER_PASSWORD=$TUDUDI_USER_PASSWORD",
+        "-e",
+        "TUDUDI_SESSION_SECRET=$TUDUDI_SESSION_SECRET",
+        "-v",
+        "~/tududi_uploads:/app/uploads",
+        "-v",
+        "~/tududi_backups:/app/backups",
+        "-p",
+        "3002:3002",
+        "-d",
+        "tududi:latest"
+      ],
+      "shell": true,
+      "surface": "web",
+      "port": 3002,
+      "port_in": "docs/development-workflow.md:571",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/development-workflow.md:564",
+      "has": "docker run",
+      "from_docs": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "docker",
+            "build",
+            "-t",
+            "tududi:latest",
+            "."
+          ],
+          "declared_in": "docs/development-workflow.md:561"
+        }
+      ],
+      "needs": {
+        "services": [
+          {
+            "name": "postgresql",
+            "at": "docs/development-workflow.md:565"
+          }
+        ],
+        "env": [
+          {
+            "name": "DATABASE_URL",
+            "at": "docs/development-workflow.md:565"
+          },
+          {
+            "name": "TUDUDI_USER_EMAIL",
+            "at": "docs/development-workflow.md:566"
+          },
+          {
+            "name": "TUDUDI_USER_PASSWORD",
+            "at": "docs/development-workflow.md:567"
+          },
+          {
+            "name": "TUDUDI_SESSION_SECRET",
+            "at": "docs/development-workflow.md:568"
+          }
+        ],
+        "tools": [
+          {
+            "name": "docker",
+            "at": "docs/development-workflow.md:564"
+          }
+        ]
+      },
+      "what": "Runs the locally built image on port 3002 against a PostgreSQL server that already exists. The documentation writes sample values in the four -e options; they are named here as variables.",
       "in_daodan": "not measured"
     },
     {
@@ -1771,6 +2532,1138 @@
       "why": "No debug configuration is declared for the stdio MCP server; node --inspect attaches the Node.js debugger to modules/mcp/server.js.",
       "what": "Starts the standalone stdio MCP server with the Node.js inspector enabled.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Web app",
+      "root": ".",
+      "argv": [
+        "npx",
+        "playwright",
+        "test",
+        "--debug"
+      ],
+      "surface": "web",
+      "interactive": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/testing.md:103",
+      "has": "npx playwright test --debug",
+      "from_docs": true,
+      "needs": {
+        "env": [
+          {
+            "name": "APP_URL",
+            "at": "e2e/helpers/testHelpers.ts:13"
+          },
+          {
+            "name": "E2E_EMAIL",
+            "at": "e2e/helpers/testHelpers.ts:17"
+          },
+          {
+            "name": "E2E_PASSWORD",
+            "at": "e2e/helpers/testHelpers.ts:18"
+          }
+        ]
+      },
+      "what": "Steps through the E2E specs in the Playwright inspector. As with the single spec above it, the options of e2e/playwright.config.ts are loaded only from e2e/ or with --config.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "tududi",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@v7",
+        "job": "build",
+        "step": 5
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docker-publish.yml:133",
+      "has": "docker/build-push-action@v7",
+      "needs": {
+        "env": [
+          {
+            "name": "DOCKERHUB_USERNAME",
+            "at": ".github/workflows/docker-publish.yml:128"
+          },
+          {
+            "name": "DOCKERHUB_TOKEN",
+            "at": ".github/workflows/docker-publish.yml:129"
+          }
+        ]
+      },
+      "what": "Builds the image of one platform (amd64 or arm64) from the version tag and pushes it to Docker Hub by digest, without a tag.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:100",
+      "has": "./.github/workflows/docker-publish.yml",
+      "what": "Delegate container publication to the repository workflow.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "launcher": {
+        "tool": "github-actions",
+        "type": "./.github/workflows/docker-publish.yml",
+        "job": "publish"
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "docker",
+        "compose",
+        "up",
+        "-d"
+      ],
+      "ports": [
+        {
+          "service": "caddy",
+          "port": 80,
+          "port_in": "docs/examples/docker-compose.hosted.yml:20"
+        },
+        {
+          "service": "caddy",
+          "port": 443,
+          "port_in": "docs/examples/docker-compose.hosted.yml:21"
+        }
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/examples/docker-compose.hosted.yml:11",
+      "has": "docker compose up -d",
+      "configured_in": "docs/examples/docker-compose.hosted.yml:15",
+      "from_docs": true,
+      "needs": {
+        "files": [
+          {
+            "name": ".env",
+            "at": "docs/examples/docker-compose.hosted.yml:10"
+          },
+          {
+            "name": "Caddyfile",
+            "at": "docs/examples/docker-compose.hosted.yml:9"
+          }
+        ],
+        "env": [
+          {
+            "name": "APP_DOMAIN",
+            "at": "docs/examples/docker-compose.hosted.yml:27"
+          },
+          {
+            "name": "DB_PASSWORD",
+            "at": "docs/examples/docker-compose.hosted.yml:38"
+          },
+          {
+            "name": "TUDUDI_SESSION_SECRET",
+            "at": "docs/examples/docker-compose.hosted.yml:103"
+          },
+          {
+            "name": "TUDUDI_ALLOWED_ORIGINS",
+            "at": "docs/examples/docker-compose.hosted.yml:104"
+          },
+          {
+            "name": "FRONTEND_URL",
+            "at": "docs/examples/docker-compose.hosted.yml:105"
+          },
+          {
+            "name": "BACKEND_URL",
+            "at": "docs/examples/docker-compose.hosted.yml:106"
+          },
+          {
+            "name": "TUDUDI_USER_EMAIL",
+            "at": "docs/examples/docker-compose.hosted.yml:107"
+          },
+          {
+            "name": "TUDUDI_USER_PASSWORD",
+            "at": "docs/examples/docker-compose.hosted.yml:107"
+          },
+          {
+            "name": "ENABLE_EMAIL",
+            "at": "docs/examples/docker-compose.hosted.yml:108"
+          },
+          {
+            "name": "EMAIL_SMTP_HOST",
+            "at": "docs/examples/docker-compose.hosted.yml:108"
+          }
+        ],
+        "tools": [
+          {
+            "name": "docker",
+            "at": "docs/examples/docker-compose.hosted.yml:11"
+          }
+        ]
+      },
+      "what": "Hosted, multi-user deployment on one machine from the example stack copied as docker-compose.yml: Caddy with TLS (80, 443), a web container without background jobs, a worker container and PostgreSQL 16.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": "docs/examples/kubernetes",
+      "argv": [
+        "kubectl",
+        "apply",
+        "-k",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/22-kubernetes.md:15",
+      "has": "kubectl apply -k .",
+      "also_in": [
+        "docs/examples/kubernetes/kustomization.yaml:1"
+      ],
+      "configured_in": "docs/examples/kubernetes/kustomization.yaml:3",
+      "from_docs": true,
+      "needs": {
+        "files": [
+          {
+            "name": "secret.yaml",
+            "at": "docs/22-kubernetes.md:13"
+          }
+        ],
+        "services": [
+          {
+            "name": "postgresql",
+            "at": "docs/examples/kubernetes/secret.example.yaml:15"
+          }
+        ],
+        "env": [
+          {
+            "name": "DATABASE_URL",
+            "at": "docs/examples/kubernetes/secret.example.yaml:15"
+          },
+          {
+            "name": "TUDUDI_USER_EMAIL",
+            "at": "docs/examples/kubernetes/secret.example.yaml:11"
+          },
+          {
+            "name": "TUDUDI_USER_PASSWORD",
+            "at": "docs/examples/kubernetes/secret.example.yaml:12"
+          },
+          {
+            "name": "TUDUDI_SESSION_SECRET",
+            "at": "docs/examples/kubernetes/secret.example.yaml:13"
+          }
+        ],
+        "tools": [
+          {
+            "name": "kubectl",
+            "at": "docs/22-kubernetes.md:15"
+          }
+        ]
+      },
+      "what": "Applies the example manifests (namespace, secret, uploads volume, one replica of the published image, service on 3002, ingress) from a copy of docs/examples/kubernetes. PostgreSQL is not part of them.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "tududi",
+      "root": ".",
+      "argv": [
+        "docker",
+        "buildx",
+        "imagetools",
+        "create",
+        "$@"
+      ],
+      "shell": true,
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "job": "publish",
+        "step": 5
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docker-publish.yml:218",
+      "has": "docker buildx imagetools create \"$@\"",
+      "needs": {
+        "env": [
+          {
+            "name": "DOCKERHUB_USERNAME",
+            "at": ".github/workflows/docker-publish.yml:193"
+          },
+          {
+            "name": "DOCKERHUB_TOKEN",
+            "at": ".github/workflows/docker-publish.yml:194"
+          }
+        ],
+        "tools": [
+          {
+            "name": "docker buildx",
+            "at": ".github/workflows/docker-publish.yml:188"
+          }
+        ]
+      },
+      "what": "Publishes the multi-platform version tag on Docker Hub and ghcr.io from the images pushed by digest, and moves latest for a stable version. The sign-in to ghcr.io uses the token of the workflow run itself, not a stored secret.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gh",
+        "release",
+        "$ACTION",
+        "$@"
+      ],
+      "shell": true,
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "job": "release",
+        "step": 3
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docker-publish.yml:274",
+      "has": "gh release \"$ACTION\" \"$@\"",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "./scripts/release-notes.sh",
+            "$VERSION"
+          ],
+          "declared_in": ".github/workflows/docker-publish.yml:252"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "GH_TOKEN",
+            "at": ".github/workflows/docker-publish.yml:256"
+          }
+        ],
+        "tools": [
+          {
+            "name": "gh",
+            "at": ".github/workflows/docker-publish.yml:262"
+          }
+        ]
+      },
+      "what": "Creates the GitHub Release of the tag, or edits it when it exists, marked pre-release or latest by its version. The next job announces it on Discord (docker-publish.yml:302).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "git",
+        "push",
+        "origin",
+        "$VERSION"
+      ],
+      "shell": true,
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "job": "cut",
+        "step": 2
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:93",
+      "has": "git push origin \"$VERSION\"",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "./scripts/create-version.sh",
+            "--no-push",
+            "$VERSION"
+          ],
+          "declared_in": ".github/workflows/release.yml:87"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "git",
+            "push",
+            "origin",
+            "HEAD:main"
+          ],
+          "declared_in": ".github/workflows/release.yml:92"
+        }
+      ],
+      "what": "Release workflow on main: pushes the version commit and then its tag. The workflow token does not start docker-publish.yml, which the next job calls.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gh",
+        "api",
+        "repos/tududi/ci/dispatches",
+        "-f",
+        "event_type=deploy",
+        "-f",
+        "client_payload[version]=$VERSION",
+        "-f",
+        "client_payload[request_id]=$REQUEST_ID"
+      ],
+      "shell": true,
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "job": "deploy",
+        "step": 1
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:130",
+      "has": "gh api repos/tududi/ci/dispatches",
+      "needs": {
+        "env": [
+          {
+            "name": "CI_DISPATCH_TOKEN",
+            "at": ".github/workflows/release.yml:126"
+          }
+        ],
+        "tools": [
+          {
+            "name": "gh",
+            "at": ".github/workflows/release.yml:130"
+          }
+        ]
+      },
+      "what": "Asks the repository tududi/ci to deploy the published version to app.tududi.com, for a stable or rc version when the deploy input is ticked, then follows that run to its end.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "./scripts/create-version.sh"
+      ],
+      "interactive": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/create-version.sh:8",
+      "has": "./scripts/create-version.sh",
+      "what": "Cuts a release by hand: asks for the version, bumps package.json, commits, tags and, once confirmed, pushes the branch and the tag; the tag starts docker-publish.yml. --no-push stops at the local commit and tag.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "node",
+            "at": "scripts/create-version.sh:172"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "scripts/release-notes.sh",
+        "--apply",
+        "$VERSION"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/release-notes.sh:11",
+      "has": "scripts/release-notes.sh --apply",
+      "needs": {
+        "tools": [
+          {
+            "name": "gh",
+            "at": "scripts/release-notes.sh:13"
+          }
+        ]
+      },
+      "what": "Rewrites the notes of a GitHub Release that already exists (gh release edit, line 74).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "tududi",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "frontend:lint",
+        "&&",
+        "npm",
+        "run",
+        "backend:lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:54",
+      "has": "npm run frontend:lint && npm run backend:lint",
+      "what": "Lints the frontend and the backend.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "tududi",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "frontend:lint:fix",
+        "&&",
+        "npm",
+        "run",
+        "backend:lint:fix"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:55",
+      "has": "npm run frontend:lint:fix && npm run backend:lint:fix",
+      "what": "Lints the frontend and the backend and fixes what ESLint can fix.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "tududi",
+      "root": ".",
+      "argv": [
+        "eslint",
+        "frontend/**/*.{js,jsx,ts,tsx}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:24",
+      "has": "eslint 'frontend/**/*.{js,jsx,ts,tsx}'",
+      "what": "Lints the frontend with ESLint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "tududi",
+      "root": ".",
+      "argv": [
+        "eslint",
+        "--fix",
+        "frontend/**/*.{js,jsx,ts,tsx}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:25",
+      "has": "eslint --fix 'frontend/**/*.{js,jsx,ts,tsx}'",
+      "what": "Fixes the lint problems of the frontend that ESLint can fix.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "tududi",
+      "root": ".",
+      "argv": [
+        "cd",
+        "backend",
+        "&&",
+        "eslint",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:35",
+      "has": "cd backend && eslint .",
+      "what": "Lints the backend with ESLint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "tududi",
+      "root": ".",
+      "argv": [
+        "cd",
+        "backend",
+        "&&",
+        "eslint",
+        ".",
+        "--fix"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:36",
+      "has": "cd backend && eslint . --fix",
+      "what": "Fixes the lint problems of the backend that ESLint can fix.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "tududi",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "frontend:format",
+        "&&",
+        "npm",
+        "run",
+        "backend:format"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:56",
+      "has": "npm run frontend:format && npm run backend:format",
+      "what": "Checks the format of the frontend and the backend.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "tududi",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "frontend:format:fix",
+        "&&",
+        "npm",
+        "run",
+        "backend:format:fix"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:57",
+      "has": "npm run frontend:format:fix && npm run backend:format:fix",
+      "what": "Formats the frontend and the backend.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "tududi",
+      "root": ".",
+      "argv": [
+        "prettier",
+        "-c",
+        "frontend/**/*.{js,jsx,ts,tsx}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:26",
+      "has": "prettier -c 'frontend/**/*.{js,jsx,ts,tsx}'",
+      "what": "Checks the format of the frontend with Prettier.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "tududi",
+      "root": ".",
+      "argv": [
+        "prettier",
+        "--write",
+        "frontend/**/*.{js,jsx,ts,tsx}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:27",
+      "has": "prettier --write 'frontend/**/*.{js,jsx,ts,tsx}'",
+      "what": "Formats the frontend with Prettier.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "tududi",
+      "root": ".",
+      "argv": [
+        "cd",
+        "backend",
+        "&&",
+        "prettier",
+        "-c",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:37",
+      "has": "cd backend && prettier -c .",
+      "what": "Checks the format of the backend with Prettier.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "tududi",
+      "root": ".",
+      "argv": [
+        "cd",
+        "backend",
+        "&&",
+        "prettier",
+        "--write",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:38",
+      "has": "cd backend && prettier --write .",
+      "what": "Formats the backend with Prettier.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "tududi",
+      "root": ".",
+      "argv": [
+        "lint-staged"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:11",
+      "has": "lint-staged",
+      "what": "Runs the lint and format tools on the files staged in git.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "tududi",
+      "root": "backend",
+      "argv": [
+        "node",
+        "scripts/landing-i18n-check.js"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "backend/scripts/landing-i18n-check.js:8",
+      "has": "node scripts/landing-i18n-check.js",
+      "also_in": [
+        "docs/17-hosted-mode.md:421"
+      ],
+      "what": "Checks that every translation of the marketing page has the keys and the placeholders of the English one.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "tududi",
+      "root": ".",
+      "argv": [
+        "rimraf",
+        "dist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:53",
+      "has": "rimraf dist",
+      "what": "Deletes the built frontend.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "tududi",
+      "root": ".",
+      "argv": [
+        "lsof",
+        "-ti:8080,3002",
+        "|",
+        "xargs",
+        "kill",
+        "-9",
+        "2>/dev/null",
+        "||",
+        "true"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:59",
+      "has": "lsof -ti:8080,3002 | xargs kill -9 2>/dev/null || true",
+      "what": "Stops the processes on the ports of the development servers.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "tududi",
+      "root": ".",
+      "argv": [
+        "cd",
+        "backend",
+        "&&",
+        "node",
+        "scripts/db-status.js"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:43",
+      "has": "cd backend && node scripts/db-status.js",
+      "also_in": [
+        "docs/database.md:374"
+      ],
+      "what": "Prints whether the database answers and basic facts about it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "tududi",
+      "root": ".",
+      "argv": [
+        "cd",
+        "backend",
+        "&&",
+        "node",
+        "scripts/migration-create.js"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:48",
+      "has": "cd backend && node scripts/migration-create.js",
+      "also_in": [
+        "docs/common-tasks.md:50",
+        "docs/database.md:334"
+      ],
+      "what": "Writes a new migration file from a template.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "tududi",
+      "root": ".",
+      "argv": [
+        "cd",
+        "backend",
+        "&&",
+        "npx",
+        "sequelize-cli",
+        "db:migrate:status"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:52",
+      "has": "cd backend && npx sequelize-cli db:migrate:status",
+      "what": "Lists the migrations with their state.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "tududi",
+      "root": ".",
+      "argv": [
+        "cd",
+        "backend",
+        "&&",
+        "node",
+        "scripts/preview-emails.js"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:45",
+      "has": "cd backend && node scripts/preview-emails.js",
+      "what": "Writes every e-mail in every language as an HTML page with sample data, to read it without sending it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "tududi",
+      "root": ".",
+      "argv": [
+        "./scripts/pg-backup.sh",
+        "/var/backups/tududi"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/pg-backup.sh:6",
+      "has": "./scripts/pg-backup.sh /var/backups/tududi",
+      "also_in": [
+        "docs/backups.md:38"
+      ],
+      "what": "Dumps the database to a compressed file and deletes the dumps older than two weeks.",
+      "in_daodan": "not measured",
+      "note": "It needs DATABASE_URL; BACKUP_KEEP_DAYS changes the days."
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "docker",
+        "compose",
+        "up",
+        "-d",
+        "backup"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/backups.md:26",
+      "has": "docker compose up -d backup",
+      "from_docs": true,
+      "also_in": [
+        "docker-compose.yml:45",
+        "docker-compose.yml:62"
+      ],
+      "what": "Starts the service that dumps the database every night and deletes the old dumps.",
+      "in_daodan": "not measured",
+      "note": "The service is commented out in docker-compose.yml."
+    },
+    {
+      "kind": "maintains",
+      "unit": "tududi",
+      "root": ".",
+      "argv": [
+        "pg_dump",
+        "$DATABASE_URL",
+        "|",
+        "gzip",
+        ">",
+        "tududi-$(date +%F).sql.gz"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/backups.md:45",
+      "has": "pg_dump \"$DATABASE_URL\" | gzip > tududi-$(date +%F).sql.gz",
+      "from_docs": true,
+      "what": "Dumps the database to a compressed file by hand.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "docker",
+        "compose",
+        "exec",
+        "db",
+        "pg_dump",
+        "-U",
+        "tududi",
+        "tududi",
+        "|",
+        "gzip",
+        ">",
+        "tududi-$(date +%F).sql.gz"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/backups.md:48",
+      "has": "docker compose exec db pg_dump -U tududi tududi | gzip > tududi-$(date +%F).sql.gz",
+      "from_docs": true,
+      "what": "Dumps the database of the compose system to a compressed file by hand.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gunzip",
+        "-c",
+        "backups/db/tududi-2026-10-28.sql.gz",
+        "|",
+        "docker",
+        "compose",
+        "exec",
+        "-T",
+        "db",
+        "psql",
+        "-U",
+        "tududi",
+        "tududi"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/backups.md:70",
+      "has": "gunzip -c backups/db/tududi-2026-10-28.sql.gz | docker compose exec -T db psql -U tududi tududi",
+      "from_docs": true,
+      "what": "Loads a dump into the compose system, after the steps that stop the application and create its database again and before the one that starts it.",
+      "in_daodan": "not measured",
+      "note": "The steps before drop the database."
+    },
+    {
+      "kind": "maintains",
+      "unit": "tududi",
+      "root": ".",
+      "argv": [
+        "gunzip",
+        "-c",
+        "tududi-2026-10-28.sql.gz",
+        "|",
+        "psql",
+        "$DATABASE_URL"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/backups.md:81",
+      "has": "gunzip -c tududi-2026-10-28.sql.gz | psql \"$DATABASE_URL\"",
+      "from_docs": true,
+      "also_in": [
+        "docs/backups.md:137"
+      ],
+      "what": "Loads a dump into an empty database of any server, after the line that drops and creates it.",
+      "in_daodan": "not measured",
+      "note": "The line before drops the database; the lines at 136 to 139 try a restore in a scratch database."
+    },
+    {
+      "kind": "maintains",
+      "unit": "tududi",
+      "root": ".",
+      "argv": [
+        "pg_restore",
+        "--no-owner",
+        "-d",
+        "$DATABASE_URL",
+        "tududi.dump"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/backups.md:84",
+      "has": "pg_restore --no-owner -d \"$DATABASE_URL\" tududi.dump",
+      "from_docs": true,
+      "what": "Loads a dump made in the custom format of pg_dump.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "tududi",
+      "root": ".",
+      "argv": [
+        "gunzip",
+        "-c",
+        "tududi-2026-10-28.sql.gz",
+        "|",
+        "psql",
+        "postgres://tududi:$POSTGRES_PASSWORD@localhost:5432/tududi_dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/backups.md:92",
+      "has": "gunzip -c tududi-2026-10-28.sql.gz | psql",
+      "from_docs": true,
+      "what": "Loads a dump into the development database, after the lines that drop and create it.",
+      "in_daodan": "not measured",
+      "note": "The lines before drop the development database."
+    },
+    {
+      "kind": "prepares",
+      "unit": "tududi",
+      "root": ".",
+      "argv": [
+        "node",
+        "scripts/version-plan.js"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:71",
+      "has": "node scripts/version-plan.js",
+      "also_in": [
+        "scripts/create-version.sh:70"
+      ],
+      "what": "Works out from the tags the next version of each channel for the release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "tududi",
+      "root": ".",
+      "argv": [
+        "stripe",
+        "listen",
+        "--forward-to",
+        "localhost:3002/api/billing/webhook"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/17-hosted-mode.md:312",
+      "has": "stripe listen --forward-to localhost:3002/api/billing/webhook",
+      "from_docs": true,
+      "what": "Forwards the test events of Stripe to the local server.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "tududi",
+      "root": ".",
+      "argv": [
+        "stripe",
+        "trigger",
+        "checkout.session.completed"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/17-hosted-mode.md:313",
+      "has": "stripe trigger checkout.session.completed",
+      "from_docs": true,
+      "what": "Sends a test event of Stripe to the running server.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "tududi",
+      "root": ".",
+      "argv": [
+        "npx",
+        "web-push",
+        "generate-vapid-keys"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/15-pwa.md:195",
+      "has": "npx web-push generate-vapid-keys",
+      "from_docs": true,
+      "also_in": [
+        ".env.example:118"
+      ],
+      "what": "Generates the pair of keys of the push notifications.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "tududi",
+      "root": ".",
+      "argv": [
+        "openssl",
+        "rand",
+        "-hex",
+        "64"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".env.example:21",
+      "has": "openssl rand -hex 64",
+      "also_in": [
+        "docs/development-workflow.md:186"
+      ],
+      "what": "Generates the value that signs the session cookies.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "tududi",
+      "root": ".",
+      "argv": [
+        "openssl",
+        "rand",
+        "-hex",
+        "32"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".env.example:174",
+      "has": "openssl rand -hex 32",
+      "what": "Generates the encryption key of the instance.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -1804,7 +3697,9 @@
       ],
       "read_in": [
         "e2e/helpers/testHelpers.ts:13",
-        "e2e/playwright.config.ts:6"
+        "e2e/playwright.config.ts:6",
+        "e2e/bin/run-e2e.sh:12",
+        "e2e/bin/run-single-test.sh:24"
       ],
       "required": false,
       "default_in": "e2e/helpers/testHelpers.ts:13",
@@ -1817,7 +3712,12 @@
         {
           "where": "script",
           "at": "e2e/bin/run-e2e.sh:117",
-          "how": "reference"
+          "how": "variable"
+        },
+        {
+          "where": "script",
+          "at": "e2e/bin/run-single-test.sh:133",
+          "how": "variable"
         }
       ],
       "what": "Base URL targeted by Playwright E2E tests (default http://localhost:8080)."
@@ -1830,12 +3730,15 @@
       ],
       "used_for": [
         "builds",
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": [
         "backend/config/config.js:318",
         "backend/config/hostedConfig.js:33",
-        "webpack.config.js:26"
+        "webpack.config.js:26",
+        "e2e/bin/run-e2e.sh:9",
+        "e2e/bin/run-single-test.sh:21"
       ],
       "required": false,
       "default_in": "backend/config/config.js:318",
@@ -1843,6 +3746,21 @@
         {
           "where": "template",
           "at": "backend/.env.example:25",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "e2e/bin/run-e2e.sh:92",
+          "how": "variable"
+        },
+        {
+          "where": "script",
+          "at": "e2e/bin/run-single-test.sh:108",
+          "how": "variable"
+        },
+        {
+          "at": "backend/tests/unit/config/config.test.js:14",
+          "where": "test",
           "how": "literal"
         }
       ],
@@ -1877,6 +3795,21 @@
           "where": "template",
           "at": "backend/.env.example:171",
           "how": "literal"
+        },
+        {
+          "at": "backend/tests/unit/config/config.test.js:15",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "backend/tests/unit/modules/oauth/protectedResource.test.js:27",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "backend/tests/unit/modules/oidc/service.test.js:25",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Public deployment URL used for OIDC callbacks, RFC 9728 metadata, and frontend/backend fallback."
@@ -1900,7 +3833,7 @@
           "how": "literal"
         }
       ],
-      "what": "Configuration variable BILLING_PROVIDER read by backend/config/config.js.",
+      "what": "Payment provider that sells new subscriptions: paddle, lemonsqueezy or stripe. When unset, Paddle if it has a key, then Lemon Squeezy if it has one and Stripe does not, else Stripe.",
       "feature": "hosted billing provider selection"
     },
     {
@@ -1922,7 +3855,7 @@
           "how": "literal"
         }
       ],
-      "what": "Configuration variable CALDAV_ALLOW_PRIVATE_HOSTS read by backend/config/config.js.",
+      "what": "Allows remote calendars on loopback, LAN or other private addresses, and plain http to them, when 'true' (default off).",
       "feature": "CalDAV server and remote sync"
     },
     {
@@ -1949,7 +3882,7 @@
           "how": "literal"
         }
       ],
-      "what": "Configuration variable CALDAV_DEFAULT_SYNC_INTERVAL read by backend/modules/caldav/services/sync-scheduler.js.",
+      "what": "Minutes between runs of the scheduled CalDAV sync (default 15).",
       "feature": "CalDAV server and remote sync"
     },
     {
@@ -1964,8 +3897,19 @@
       "read_in": "backend/modules/caldav/webdav/projects.js:40",
       "required": false,
       "default_in": "backend/modules/caldav/webdav/projects.js:40",
-      "set_in": [],
-      "what": "Configuration variable CALDAV_PROJECTS_AS_CALENDARS read by backend/modules/caldav/webdav/projects.js.",
+      "set_in": [
+        {
+          "at": "backend/tests/integration/caldav-projects.test.js:70",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "backend/tests/integration/caldav-shared-projects.test.js:77",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
+      "what": "Publishes each project as its own CalDAV calendar when 'true' (default off).",
       "feature": "CalDAV server and remote sync"
     },
     {
@@ -1998,7 +3942,7 @@
           "how": "literal"
         }
       ],
-      "what": "Configuration variable CALDAV_REQUEST_TIMEOUT read by backend/modules/caldav/api/remote-calendar-controller.js.",
+      "what": "Timeout in milliseconds of requests to remote CalDAV servers (default 30000).",
       "feature": "CalDAV server and remote sync"
     },
     {
@@ -2061,9 +4005,12 @@
         "backend/config/database-settings.js:58",
         "backend/config/database-settings.js:59",
         "backend/config/database-settings.js:74",
-        "e2e/bin/reset-e2e-db.js:7"
+        "e2e/bin/reset-e2e-db.js:7",
+        "scripts/pg-backup.sh:16",
+        "backend/tests/helpers/test-db.js:10",
+        "backend/tests/helpers/setup.js:17"
       ],
-      "required": true,
+      "required": false,
       "default_in": null,
       "set_in": [
         {
@@ -2090,9 +4037,44 @@
           "where": "ci",
           "at": ".github/workflows/ci.yml:32",
           "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "e2e/bin/run-e2e.sh:38",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "e2e/bin/run-single-test.sh:54",
+          "how": "reference"
+        },
+        {
+          "where": "compose",
+          "at": "docs/examples/docker-compose.hosted.yml:57",
+          "how": "reference"
+        },
+        {
+          "where": "compose",
+          "at": "docs/examples/docker-compose.hosted.yml:79",
+          "how": "reference"
+        },
+        {
+          "where": "deployment",
+          "at": "docs/examples/kubernetes/secret.example.yaml:15",
+          "how": "literal"
+        },
+        {
+          "where": "test",
+          "at": "backend/tests/helpers/test-db.js:11",
+          "how": "literal"
+        },
+        {
+          "at": "backend/tests/helpers/setup.js:20",
+          "where": "test",
+          "how": "variable"
         }
       ],
-      "what": "PostgreSQL connection URI (alternative to DB_HOST/DB_NAME/DB_USER/DB_PASSWORD); required to connect."
+      "what": "PostgreSQL connection URI. The server refuses to start without this or the alternative DB_HOST (with DB_NAME, DB_USER and DB_PASSWORD); the backend tests fall back to a local database."
     },
     {
       "name": "DB_DIALECT",
@@ -2166,7 +4148,9 @@
       ],
       "read_in": [
         "backend/config/database-settings.js:84",
-        "docker-compose.yml:14"
+        "docker-compose.yml:14",
+        "docs/examples/docker-compose.hosted.yml:36",
+        "docs/examples/docker-compose.hosted.yml:57"
       ],
       "required": false,
       "default_in": "backend/config/database-settings.js:84",
@@ -2180,6 +4164,11 @@
           "where": "template",
           "at": "backend/.env.example:14",
           "how": "literal"
+        },
+        {
+          "at": "backend/tests/helpers/setup.js:22",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "PostgreSQL database name (default tududi)."
@@ -2197,7 +4186,9 @@
       ],
       "read_in": [
         "backend/config/database-settings.js:86",
-        "docker-compose.yml:16"
+        "docker-compose.yml:16",
+        "docs/examples/docker-compose.hosted.yml:38",
+        "docs/examples/docker-compose.hosted.yml:57"
       ],
       "required": false,
       "default_in": null,
@@ -2239,6 +4230,16 @@
           "where": "template",
           "at": "backend/.env.example:20",
           "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "docs/examples/docker-compose.hosted.yml:58",
+          "how": "reference"
+        },
+        {
+          "where": "compose",
+          "at": "docs/examples/docker-compose.hosted.yml:80",
+          "how": "reference"
         }
       ],
       "what": "Maximum Sequelize PostgreSQL connection pool size (default 10)."
@@ -2333,7 +4334,9 @@
       ],
       "read_in": [
         "backend/config/database-settings.js:85",
-        "docker-compose.yml:15"
+        "docker-compose.yml:15",
+        "docs/examples/docker-compose.hosted.yml:37",
+        "docs/examples/docker-compose.hosted.yml:57"
       ],
       "required": false,
       "default_in": "backend/config/database-settings.js:85",
@@ -2405,6 +4408,16 @@
           "where": "dockerfile",
           "at": "Dockerfile:134",
           "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "docs/examples/docker-compose.hosted.yml:62",
+          "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "docs/examples/docker-compose.hosted.yml:83",
+          "how": "literal"
         }
       ],
       "what": "Disables node-cron taskScheduler and demo reset timer when 'true'."
@@ -2436,6 +4449,16 @@
           "where": "dockerfile",
           "at": "Dockerfile:133",
           "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "docs/examples/docker-compose.hosted.yml:63",
+          "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "docs/examples/docker-compose.hosted.yml:84",
+          "how": "literal"
         }
       ],
       "what": "Disables Telegram polling on this process when 'true'.",
@@ -2450,7 +4473,12 @@
       "used_for": [
         "tests"
       ],
-      "read_in": "e2e/helpers/testHelpers.ts:17",
+      "read_in": [
+        "e2e/helpers/testHelpers.ts:17",
+        "e2e/bin/run-e2e.sh:47",
+        "e2e/bin/run-single-test.sh:63",
+        "e2e/tests/caldav-client.spec.ts:8"
+      ],
       "required": false,
       "default_in": "e2e/helpers/testHelpers.ts:17",
       "set_in": [
@@ -2462,7 +4490,12 @@
         {
           "where": "script",
           "at": "e2e/bin/run-e2e.sh:118",
-          "how": "literal"
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "e2e/bin/run-single-test.sh:134",
+          "how": "reference"
         }
       ],
       "what": "Email of the test account signed into during Playwright E2E tests (default test@tududi.com)."
@@ -2476,7 +4509,12 @@
       "used_for": [
         "tests"
       ],
-      "read_in": "e2e/helpers/testHelpers.ts:18",
+      "read_in": [
+        "e2e/helpers/testHelpers.ts:18",
+        "e2e/bin/run-e2e.sh:48",
+        "e2e/bin/run-single-test.sh:64",
+        "e2e/tests/caldav-client.spec.ts:9"
+      ],
       "required": false,
       "default_in": "e2e/helpers/testHelpers.ts:18",
       "set_in": [
@@ -2488,7 +4526,12 @@
         {
           "where": "script",
           "at": "e2e/bin/run-e2e.sh:119",
-          "how": "literal"
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "e2e/bin/run-single-test.sh:135",
+          "how": "reference"
         }
       ],
       "what": "Password of the test account signed into during Playwright E2E tests."
@@ -2538,7 +4581,7 @@
           "how": "literal"
         }
       ],
-      "what": "Configuration variable EMAIL_FROM_ADDRESS read by backend/config/config.js.",
+      "what": "Sender address of outgoing emails.",
       "feature": "outgoing SMTP email"
     },
     {
@@ -2565,7 +4608,7 @@
           "how": "literal"
         }
       ],
-      "what": "Configuration variable EMAIL_FROM_NAME read by backend/config/config.js.",
+      "what": "Sender name of outgoing emails (default Tududi).",
       "feature": "outgoing SMTP email"
     },
     {
@@ -2592,7 +4635,7 @@
           "how": "literal"
         }
       ],
-      "what": "Configuration variable EMAIL_SMTP_HOST read by backend/config/config.js.",
+      "what": "SMTP server host; hosted mode refuses to start without it.",
       "feature": "outgoing SMTP email"
     },
     {
@@ -2619,7 +4662,7 @@
           "how": "literal"
         }
       ],
-      "what": "Configuration variable EMAIL_SMTP_PASSWORD read by backend/config/config.js.",
+      "what": "Password of the SMTP account.",
       "feature": "outgoing SMTP email"
     },
     {
@@ -2649,7 +4692,7 @@
           "how": "literal"
         }
       ],
-      "what": "Configuration variable EMAIL_SMTP_PORT read by backend/config/config.js.",
+      "what": "SMTP server port (default 587).",
       "feature": "outgoing SMTP email"
     },
     {
@@ -2676,7 +4719,7 @@
           "how": "literal"
         }
       ],
-      "what": "Configuration variable EMAIL_SMTP_SECURE read by backend/config/config.js.",
+      "what": "Opens the SMTP connection with TLS from the start when 'true'.",
       "feature": "outgoing SMTP email"
     },
     {
@@ -2703,7 +4746,7 @@
           "how": "literal"
         }
       ],
-      "what": "Configuration variable EMAIL_SMTP_USERNAME read by backend/config/config.js.",
+      "what": "User name of the SMTP account.",
       "feature": "outgoing SMTP email"
     },
     {
@@ -2730,7 +4773,7 @@
           "how": "literal"
         }
       ],
-      "what": "Configuration variable ENABLE_EMAIL read by backend/config/config.js.",
+      "what": "Turns on outgoing email when 'true'; hosted mode requires it.",
       "feature": "outgoing SMTP email"
     },
     {
@@ -2757,7 +4800,7 @@
           "how": "literal"
         }
       ],
-      "what": "Key encrypting stored CalDAV remote credentials (falls back to SECRET_KEY or session secret)."
+      "what": "Key that encrypts the credentials of remote CalDAV calendars; the only fallback is SECRET_KEY. The templates and a code comment name TUDUDI_SESSION_SECRET as fallback, but encryption-service.js does not read it and, outside tests, encrypting fails without a key."
     },
     {
       "name": "FILE_UPLOAD_LIMIT_MB",
@@ -2791,12 +4834,28 @@
       ],
       "used_for": [
         "builds",
-        "starts"
+        "starts",
+        "tests"
       ],
-      "read_in": "webpack.config.js:25",
+      "read_in": [
+        "webpack.config.js:25",
+        "e2e/bin/run-e2e.sh:6",
+        "e2e/bin/run-single-test.sh:18"
+      ],
       "required": false,
       "default_in": "webpack.config.js:25",
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "script",
+          "at": "e2e/bin/run-e2e.sh:94",
+          "how": "variable"
+        },
+        {
+          "where": "script",
+          "at": "e2e/bin/run-single-test.sh:110",
+          "how": "variable"
+        }
+      ],
       "what": "Host interface for webpack-dev-server (default 0.0.0.0)."
     },
     {
@@ -2807,12 +4866,28 @@
       ],
       "used_for": [
         "builds",
-        "starts"
+        "starts",
+        "tests"
       ],
-      "read_in": "webpack.config.js:28",
+      "read_in": [
+        "webpack.config.js:28",
+        "e2e/bin/run-e2e.sh:13",
+        "e2e/bin/run-single-test.sh:25"
+      ],
       "required": false,
       "default_in": "webpack.config.js:28",
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "script",
+          "at": "e2e/bin/run-e2e.sh:95",
+          "how": "variable"
+        },
+        {
+          "where": "script",
+          "at": "e2e/bin/run-single-test.sh:111",
+          "how": "variable"
+        }
+      ],
       "what": "Origin rewritten onto CORS and cookies by webpack-dev-server proxy."
     },
     {
@@ -2823,12 +4898,28 @@
       ],
       "used_for": [
         "builds",
-        "starts"
+        "starts",
+        "tests"
       ],
-      "read_in": "webpack.config.js:24",
+      "read_in": [
+        "webpack.config.js:24",
+        "e2e/bin/run-e2e.sh:5",
+        "e2e/bin/run-single-test.sh:17"
+      ],
       "required": false,
       "default_in": "webpack.config.js:24",
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "script",
+          "at": "e2e/bin/run-e2e.sh:93",
+          "how": "variable"
+        },
+        {
+          "where": "script",
+          "at": "e2e/bin/run-single-test.sh:109",
+          "how": "variable"
+        }
+      ],
       "what": "Port for webpack-dev-server (default 8080)."
     },
     {
@@ -2851,6 +4942,11 @@
         {
           "where": "template",
           "at": "backend/.env.example:22",
+          "how": "literal"
+        },
+        {
+          "at": "backend/tests/unit/config/config.test.js:54",
+          "where": "test",
           "how": "literal"
         }
       ],
@@ -2875,7 +4971,7 @@
           "how": "empty"
         }
       ],
-      "what": "Configuration variable GOOGLE_CLIENT_ID read by backend/config/config.js.",
+      "what": "Google OAuth client ID loaded into the configuration; no code uses it.",
       "feature": "unused Google OAuth config"
     },
     {
@@ -2897,7 +4993,7 @@
           "how": "empty"
         }
       ],
-      "what": "Configuration variable GOOGLE_CLIENT_SECRET read by backend/config/config.js.",
+      "what": "Google OAuth client secret loaded into the configuration; no code uses it.",
       "feature": "unused Google OAuth config"
     },
     {
@@ -2919,7 +5015,7 @@
           "how": "literal"
         }
       ],
-      "what": "Configuration variable GOOGLE_REDIRECT_URI read by backend/config/config.js.",
+      "what": "Google OAuth callback address loaded into the configuration; no code uses it.",
       "feature": "unused Google OAuth config"
     },
     {
@@ -2939,6 +5035,16 @@
           "where": "template",
           "at": "backend/.env.example:3",
           "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "e2e/bin/run-e2e.sh:46",
+          "how": "variable"
+        },
+        {
+          "where": "script",
+          "at": "e2e/bin/run-single-test.sh:62",
+          "how": "variable"
         }
       ],
       "what": "Network interface the Express server binds to (default 0.0.0.0, or 127.0.0.1 in test)."
@@ -2978,9 +5084,9 @@
       ],
       "read_in": "backend/config/config.js:194",
       "required": false,
-      "default_in": "backend/config/config.js:194",
+      "default_in": "backend/modules/billing/providers/lemonsqueezy.js:16",
       "set_in": [],
-      "what": "Configuration variable LEMONSQUEEZY_API_BASE read by backend/config/config.js.",
+      "what": "Replaces the Lemon Squeezy API address (default https://api.lemonsqueezy.com/v1).",
       "feature": "Lemon Squeezy hosted billing"
     },
     {
@@ -3005,7 +5111,7 @@
           "how": "literal"
         }
       ],
-      "what": "Configuration variable LEMONSQUEEZY_API_KEY read by backend/config/config.js.",
+      "what": "Lemon Squeezy API key; it also makes Lemon Squeezy the provider when Paddle and Stripe have none.",
       "feature": "Lemon Squeezy hosted billing"
     },
     {
@@ -3027,7 +5133,7 @@
           "how": "literal"
         }
       ],
-      "what": "Configuration variable LEMONSQUEEZY_STORE_ID read by backend/config/config.js.",
+      "what": "Lemon Squeezy store that sells the plans.",
       "feature": "Lemon Squeezy hosted billing"
     },
     {
@@ -3049,7 +5155,7 @@
           "how": "literal"
         }
       ],
-      "what": "Configuration variable LEMONSQUEEZY_TEAM_VARIANTS_JSON read by backend/config/config.js.",
+      "what": "JSON object with the monthly and yearly variant IDs of each Team plan.",
       "feature": "Lemon Squeezy hosted billing"
     },
     {
@@ -3071,7 +5177,7 @@
           "how": "literal"
         }
       ],
-      "what": "Configuration variable LEMONSQUEEZY_VARIANT_PRO_ANNUAL read by backend/config/config.js.",
+      "what": "Variant ID of the yearly Pro plan.",
       "feature": "Lemon Squeezy hosted billing"
     },
     {
@@ -3093,7 +5199,7 @@
           "how": "literal"
         }
       ],
-      "what": "Configuration variable LEMONSQUEEZY_VARIANT_PRO_MONTHLY read by backend/config/config.js.",
+      "what": "Variant ID of the monthly Pro plan.",
       "feature": "Lemon Squeezy hosted billing"
     },
     {
@@ -3115,7 +5221,7 @@
           "how": "literal"
         }
       ],
-      "what": "Configuration variable LEMONSQUEEZY_WEBHOOK_SECRET read by backend/config/config.js.",
+      "what": "Secret that verifies the signature of Lemon Squeezy webhooks.",
       "feature": "Lemon Squeezy hosted billing"
     },
     {
@@ -3135,9 +5241,84 @@
           "where": "template",
           "at": ".env.example:201",
           "how": "literal"
+        },
+        {
+          "at": "backend/tests/integration/ai-assistant-config-hosted.test.js:19",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "backend/tests/integration/ai-assistant-config-hosted.test.js:39",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "backend/tests/integration/ai-assistant-not-configured.test.js:28",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "backend/tests/integration/ai-assistant-not-configured.test.js:89",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "backend/tests/integration/daily-plan-ai.test.js:24",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "backend/tests/unit/modules/ai-assistant/aiCreditsQuota.test.js:27",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "backend/tests/unit/modules/ai-assistant/callWithFallback.test.js:24",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "backend/tests/unit/modules/ai-assistant/callWithFallback.test.js:35",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "backend/tests/unit/modules/ai-assistant/dailyBriefLogging.test.js:19",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "backend/tests/unit/modules/ai-assistant/dailyBriefLogging.test.js:38",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "backend/tests/unit/modules/ai-assistant/languageRule.test.js:19",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "backend/tests/unit/modules/ai-assistant/languageRule.test.js:40",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "backend/tests/unit/modules/ai-assistant/maxTokens.test.js:24",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "backend/tests/unit/modules/ai-assistant/resolveAIConfig.test.js:24",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "backend/tests/unit/modules/ai-assistant/ssrfGuard.test.js:88",
+          "where": "test",
+          "how": "literal"
         }
       ],
-      "what": "Configuration variable LLM_API_KEY read by backend/modules/ai-assistant/service.js.",
+      "what": "Instance API key of the AI assistant, used when the user has not saved one.",
       "feature": "AI assistant completions"
     },
     {
@@ -3157,9 +5338,29 @@
           "where": "template",
           "at": ".env.example:202",
           "how": "literal"
+        },
+        {
+          "at": "backend/tests/integration/ai-assistant-config-hosted.test.js:21",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "backend/tests/integration/ai-assistant-config-hosted.test.js:43",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "backend/tests/unit/modules/ai-assistant/resolveAIConfig.test.js:25",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "backend/tests/unit/modules/ai-assistant/ssrfGuard.test.js:89",
+          "where": "test",
+          "how": "literal"
         }
       ],
-      "what": "Configuration variable LLM_BASE_URL read by backend/modules/ai-assistant/service.js.",
+      "what": "Address of the OpenAI-compatible API, used when the user has not set one.",
       "feature": "AI assistant completions"
     },
     {
@@ -3174,8 +5375,14 @@
       "read_in": "backend/modules/ai-assistant/service.js:146",
       "required": false,
       "default_in": "backend/modules/ai-assistant/service.js:146",
-      "set_in": [],
-      "what": "Configuration variable LLM_DISABLE_THINKING read by backend/modules/ai-assistant/service.js.",
+      "set_in": [
+        {
+          "at": "backend/tests/unit/modules/ai-assistant/maxTokens.test.js:139",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
+      "what": "Asks vLLM-served reasoning models to skip their hidden thinking phase when 'true' (default off).",
       "feature": "AI assistant completions"
     },
     {
@@ -3190,7 +5397,13 @@
       "read_in": "backend/modules/ai-assistant/service.js:561",
       "required": false,
       "default_in": "backend/modules/ai-assistant/service.js:561",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "backend/tests/unit/modules/ai-assistant/maxTokens.test.js:118",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Maximum completion tokens override for daily brief.",
       "feature": "AI assistant completions"
     },
@@ -3238,7 +5451,13 @@
       "read_in": "backend/modules/ai-assistant/service.js:965",
       "required": false,
       "default_in": "backend/modules/ai-assistant/service.js:965",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "backend/tests/unit/modules/ai-assistant/maxTokens.test.js:82",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Maximum completion tokens override for project insights.",
       "feature": "AI assistant completions"
     },
@@ -3254,7 +5473,13 @@
       "read_in": "backend/modules/ai-assistant/service.js:798",
       "required": false,
       "default_in": "backend/modules/ai-assistant/service.js:798",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "backend/tests/unit/modules/ai-assistant/maxTokens.test.js:58",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Maximum completion tokens override for task insights.",
       "feature": "AI assistant completions"
     },
@@ -3285,15 +5510,30 @@
       ],
       "read_in": "backend/modules/ai-assistant/service.js:59",
       "required": false,
-      "default_in": "backend/modules/ai-assistant/service.js:59",
+      "default_in": "backend/modules/ai-assistant/service.js:66",
       "set_in": [
         {
           "where": "template",
           "at": ".env.example:203",
           "how": "literal"
+        },
+        {
+          "at": "backend/tests/integration/ai-assistant-config-hosted.test.js:22",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "backend/tests/integration/ai-assistant-config-hosted.test.js:45",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "backend/tests/unit/modules/ai-assistant/resolveAIConfig.test.js:26",
+          "where": "test",
+          "how": "literal"
         }
       ],
-      "what": "Configuration variable LLM_MODEL read by backend/modules/ai-assistant/service.js.",
+      "what": "Model of the AI assistant when the user has not chosen one (default gpt-4o-mini).",
       "feature": "AI assistant completions"
     },
     {
@@ -3311,7 +5551,7 @@
       "set_in": [
         {
           "where": "template",
-          "at": "backend/.env.example:51",
+          "at": "backend/.env.example:53",
           "how": "literal"
         }
       ],
@@ -3362,7 +5602,7 @@
           "how": "literal"
         }
       ],
-      "what": "Configuration variable MARKETPLACE_API_KEY read by backend/config/config.js.",
+      "what": "API key sent to the project templates marketplace.",
       "feature": "remote project templates marketplace"
     },
     {
@@ -3389,7 +5629,7 @@
           "how": "literal"
         }
       ],
-      "what": "Configuration variable MARKETPLACE_URL read by backend/config/config.js.",
+      "what": "Address of the project templates marketplace; empty by default.",
       "feature": "remote project templates marketplace"
     },
     {
@@ -3419,7 +5659,7 @@
           "how": "literal"
         }
       ],
-      "what": "Maximum templates per user (default 50)."
+      "what": "Maximum number of project templates each user can save (default 50)."
     },
     {
       "name": "MCP_SERVER_NAME",
@@ -3437,7 +5677,7 @@
       "required": false,
       "default_in": "backend/modules/mcp/httpTransport.js:28",
       "set_in": [],
-      "what": "Configuration variable MCP_SERVER_NAME read by backend/modules/mcp/httpTransport.js.",
+      "what": "Server name announced to MCP clients (default tududi).",
       "feature": "MCP server identity"
     },
     {
@@ -3456,7 +5696,7 @@
       "required": false,
       "default_in": "backend/modules/mcp/httpTransport.js:29",
       "set_in": [],
-      "what": "Configuration variable MCP_SERVER_VERSION read by backend/modules/mcp/httpTransport.js.",
+      "what": "Server version announced to MCP clients (default 1.0.0).",
       "feature": "MCP server identity"
     },
     {
@@ -3501,7 +5741,10 @@
         "backend/config/config.js:4",
         "backend/config/config.js:5",
         "backend/config/config.js:6",
-        "backend/config/config.js:14"
+        "backend/config/config.js:14",
+        "backend/cmd/start.sh:5",
+        "webpack.config.js:7",
+        "backend/services/logService.js:6"
       ],
       "required": true,
       "default_in": null,
@@ -3509,6 +5752,11 @@
         {
           "where": "template",
           "at": "backend/.env.example:1",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "Dockerfile:31",
           "how": "literal"
         },
         {
@@ -3525,6 +5773,61 @@
           "where": "script",
           "at": "backend/cmd/start-dev.sh:14",
           "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "e2e/bin/run-e2e.sh:44",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "e2e/bin/run-single-test.sh:60",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "package.json:30",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "package.json:41",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "package.json:46",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "scripts/test-docker-build.sh:28",
+          "how": "literal"
+        },
+        {
+          "at": "backend/tests/integration/ai-assistant-not-configured.test.js:72",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "backend/tests/integration/ai-assistant-not-configured.test.js:84",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "backend/tests/unit/middleware/auth-edge-cases.test.js:181",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "backend/tests/unit/shared/errorHandler.test.js:143",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "backend/tests/unit/shared/errorHandler.test.js:154",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "Runtime environment ('production', 'development', or 'test'); backend exits if unset or invalid."
@@ -3546,9 +5849,19 @@
           "where": "template",
           "at": ".env.example:157",
           "how": "empty"
+        },
+        {
+          "at": "backend/tests/helpers/oidcRealTokenCheck.js:29",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "backend/tests/unit/modules/oidc/service-tokens.test.js:85",
+          "where": "test",
+          "how": "empty"
         }
       ],
-      "what": "Configuration variable OIDC_ACCESS_TOKEN_AUDIENCE read by backend/modules/oidc/service.js.",
+      "what": "Comma-separated audiences accepted in OIDC access tokens; without it any token of the issuer is accepted, with a warning.",
       "feature": "OpenID Connect SSO"
     },
     {
@@ -3573,9 +5886,14 @@
           "where": "template",
           "at": "backend/.env.example:186",
           "how": "literal"
+        },
+        {
+          "at": "backend/tests/unit/modules/oidc/providerConfig.test.js:197",
+          "where": "test",
+          "how": "literal"
         }
       ],
-      "what": "Configuration variable OIDC_ADMIN_EMAIL_DOMAINS read by backend/modules/oidc/providerConfig.js.",
+      "what": "Comma-separated email domains whose SSO users become administrators.",
       "feature": "OpenID Connect SSO"
     },
     {
@@ -3600,9 +5918,14 @@
           "where": "template",
           "at": "backend/.env.example:185",
           "how": "literal"
+        },
+        {
+          "at": "backend/tests/unit/modules/oidc/providerConfig.test.js:215",
+          "where": "test",
+          "how": "literal"
         }
       ],
-      "what": "Configuration variable OIDC_AUTO_PROVISION read by backend/modules/oidc/providerConfig.js.",
+      "what": "Creates the account at the first SSO sign-in (default on, 'false' turns it off).",
       "feature": "OpenID Connect SSO"
     },
     {
@@ -3627,9 +5950,19 @@
           "where": "template",
           "at": "backend/.env.example:182",
           "how": "literal"
+        },
+        {
+          "at": "backend/tests/unit/modules/oidc/configService.test.js:40",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "backend/tests/unit/modules/oidc/providerConfig.test.js:48",
+          "where": "test",
+          "how": "literal"
         }
       ],
-      "what": "Configuration variable OIDC_CLIENT_ID read by backend/modules/oidc/providerConfig.js.",
+      "what": "Client ID of the single OIDC provider.",
       "feature": "OpenID Connect SSO"
     },
     {
@@ -3654,9 +5987,19 @@
           "where": "template",
           "at": "backend/.env.example:183",
           "how": "literal"
+        },
+        {
+          "at": "backend/tests/unit/modules/oidc/configService.test.js:41",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "backend/tests/unit/modules/oidc/providerConfig.test.js:49",
+          "where": "test",
+          "how": "literal"
         }
       ],
-      "what": "Configuration variable OIDC_CLIENT_SECRET read by backend/modules/oidc/providerConfig.js.",
+      "what": "Client secret of the single OIDC provider.",
       "feature": "OpenID Connect SSO"
     },
     {
@@ -3688,9 +6031,29 @@
           "where": "template",
           "at": "backend/.env.example:170",
           "how": "literal"
+        },
+        {
+          "at": "backend/tests/unit/middleware/auth-oidc-bearer.test.js:143",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "backend/tests/unit/modules/oauth/protectedResource.test.js:35",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "backend/tests/unit/modules/oidc/configService.test.js:36",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "backend/tests/unit/modules/oidc/providerConfig.test.js:25",
+          "where": "test",
+          "how": "literal"
         }
       ],
-      "what": "Configuration variable OIDC_ENABLED read by backend/middleware/auth.js.",
+      "what": "Turns on SSO sign-in and OIDC access tokens for the API and MCP when 'true'.",
       "feature": "OpenID Connect SSO"
     },
     {
@@ -3719,9 +6082,29 @@
           "where": "template",
           "at": "backend/.env.example:181",
           "how": "literal"
+        },
+        {
+          "at": "backend/tests/helpers/oidcRealTokenCheck.js:28",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "backend/tests/unit/modules/oauth/protectedResource.test.js:26",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "backend/tests/unit/modules/oidc/configService.test.js:39",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "backend/tests/unit/modules/oidc/providerConfig.test.js:47",
+          "where": "test",
+          "how": "literal"
         }
       ],
-      "what": "Configuration variable OIDC_ISSUER_URL read by backend/modules/oauth/protectedResource.js.",
+      "what": "Issuer address of the single OIDC provider, also used to validate access tokens.",
       "feature": "OpenID Connect SSO"
     },
     {
@@ -3749,9 +6132,24 @@
           "where": "template",
           "at": "backend/.env.example:179",
           "how": "literal"
+        },
+        {
+          "at": "backend/tests/unit/modules/oidc/configService.test.js:37",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "backend/tests/unit/modules/oidc/providerConfig.test.js:45",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "backend/tests/unit/modules/oidc/providerConfig.test.js:109",
+          "where": "test",
+          "how": "literal"
         }
       ],
-      "what": "Configuration variable OIDC_PROVIDER_NAME read by backend/modules/oidc/providerConfig.js.",
+      "what": "Name shown for the single OIDC provider; it is configured only when this is set and no numbered provider is.",
       "feature": "OpenID Connect SSO"
     },
     {
@@ -3776,9 +6174,19 @@
           "where": "template",
           "at": "backend/.env.example:180",
           "how": "literal"
+        },
+        {
+          "at": "backend/tests/unit/modules/oidc/configService.test.js:38",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "backend/tests/unit/modules/oidc/providerConfig.test.js:46",
+          "where": "test",
+          "how": "literal"
         }
       ],
-      "what": "Configuration variable OIDC_PROVIDER_SLUG read by backend/modules/oidc/providerConfig.js.",
+      "what": "Slug of the single OIDC provider in the sign-in and callback addresses (default default).",
       "feature": "OpenID Connect SSO"
     },
     {
@@ -3792,7 +6200,7 @@
       ],
       "read_in": "backend/modules/oidc/providerConfig.js:86",
       "required": false,
-      "default_in": "backend/modules/oidc/providerConfig.js:86",
+      "default_in": "backend/modules/oidc/providerConfig.js:14",
       "set_in": [
         {
           "where": "template",
@@ -3803,9 +6211,14 @@
           "where": "template",
           "at": "backend/.env.example:184",
           "how": "literal"
+        },
+        {
+          "at": "backend/tests/unit/modules/oidc/providerConfig.test.js:128",
+          "where": "test",
+          "how": "literal"
         }
       ],
-      "what": "Configuration variable OIDC_SCOPE read by backend/modules/oidc/providerConfig.js.",
+      "what": "Scopes asked to the single OIDC provider (default openid profile email).",
       "feature": "OpenID Connect SSO"
     },
     {
@@ -3827,7 +6240,7 @@
           "how": "literal"
         }
       ],
-      "what": "Configuration variable OIDC_TRUST_UNVERIFIED_EMAIL read by backend/modules/oidc/providerConfig.js.",
+      "what": "Accepts SSO emails the provider does not mark as verified when 'true'.",
       "feature": "OpenID Connect SSO"
     },
     {
@@ -3842,8 +6255,19 @@
       "read_in": "backend/modules/ai-assistant/service.js:57",
       "required": false,
       "default_in": null,
-      "set_in": [],
-      "what": "Configuration variable OPENAI_API_KEY read by backend/modules/ai-assistant/service.js.",
+      "set_in": [
+        {
+          "at": "backend/tests/integration/ai-assistant-config-hosted.test.js:41",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "backend/tests/integration/ai-assistant-not-configured.test.js:33",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
+      "what": "Fallback of LLM_API_KEY.",
       "feature": "AI assistant completions"
     },
     {
@@ -3859,7 +6283,7 @@
       "required": false,
       "default_in": null,
       "set_in": [],
-      "what": "Configuration variable OPENAI_BASE_URL read by backend/modules/ai-assistant/service.js.",
+      "what": "Fallback of LLM_BASE_URL.",
       "feature": "AI assistant completions"
     },
     {
@@ -3873,9 +6297,9 @@
       ],
       "read_in": "backend/config/config.js:209",
       "required": false,
-      "default_in": "backend/config/config.js:209",
+      "default_in": "backend/modules/billing/providers/paddle.js:18",
       "set_in": [],
-      "what": "Configuration variable PADDLE_API_BASE read by backend/config/config.js.",
+      "what": "Replaces the Paddle API address, which otherwise follows PADDLE_ENVIRONMENT.",
       "feature": "Paddle hosted billing"
     },
     {
@@ -3900,7 +6324,7 @@
           "how": "literal"
         }
       ],
-      "what": "Configuration variable PADDLE_API_KEY read by backend/config/config.js.",
+      "what": "Paddle API key; its presence makes Paddle the default billing provider.",
       "feature": "Paddle hosted billing"
     },
     {
@@ -3922,7 +6346,7 @@
           "how": "literal"
         }
       ],
-      "what": "Configuration variable PADDLE_CLIENT_TOKEN read by backend/config/config.js.",
+      "what": "Client-side token of the Paddle checkout, public by design.",
       "feature": "Paddle hosted billing"
     },
     {
@@ -3944,7 +6368,7 @@
           "how": "literal"
         }
       ],
-      "what": "Configuration variable PADDLE_ENVIRONMENT read by backend/config/config.js.",
+      "what": "Paddle environment: production (default) or sandbox.",
       "feature": "Paddle hosted billing"
     },
     {
@@ -3966,7 +6390,7 @@
           "how": "literal"
         }
       ],
-      "what": "Configuration variable PADDLE_PRICES_JSON read by backend/config/config.js.",
+      "what": "JSON object with the monthly and yearly Paddle price IDs of each plan.",
       "feature": "Paddle hosted billing"
     },
     {
@@ -3988,7 +6412,7 @@
           "how": "literal"
         }
       ],
-      "what": "Configuration variable PADDLE_WEBHOOK_SECRET read by backend/config/config.js.",
+      "what": "Secret that verifies the signature of Paddle webhooks.",
       "feature": "Paddle hosted billing"
     },
     {
@@ -4012,6 +6436,16 @@
         {
           "where": "template",
           "at": "backend/.env.example:176",
+          "how": "literal"
+        },
+        {
+          "at": "backend/tests/integration/auth.test.js:170",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "backend/tests/integration/auth.test.js:176",
+          "where": "test",
           "how": "literal"
         }
       ],
@@ -4068,6 +6502,16 @@
           "where": "script",
           "at": "backend/cmd/start-dev.sh:14",
           "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "e2e/bin/run-e2e.sh:45",
+          "how": "variable"
+        },
+        {
+          "where": "script",
+          "at": "e2e/bin/run-single-test.sh:61",
+          "how": "variable"
         }
       ],
       "what": "TCP port the Express server listens on (default 3002)."
@@ -4117,7 +6561,7 @@
           "how": "literal"
         }
       ],
-      "what": "Configuration variable RATE_LIMITING_ENABLED read by backend/config/config.js.",
+      "what": "Turns HTTP rate limiting off when 'false'; it is always off under test.",
       "feature": "HTTP rate limiting"
     },
     {
@@ -4139,7 +6583,7 @@
           "how": "literal"
         }
       ],
-      "what": "Override for rate-limiter setting RATE_LIMIT_API_KEY_MAX in backend/config/config.js.",
+      "what": "Requests allowed per window for API key management (default 10).",
       "feature": "HTTP rate limiting"
     },
     {
@@ -4161,7 +6605,7 @@
           "how": "literal"
         }
       ],
-      "what": "Override for rate-limiter setting RATE_LIMIT_API_KEY_WINDOW_MS in backend/config/config.js.",
+      "what": "Window in milliseconds of the limit on API key management (default 1 hour).",
       "feature": "HTTP rate limiting"
     },
     {
@@ -4183,7 +6627,7 @@
           "how": "literal"
         }
       ],
-      "what": "Override for rate-limiter setting RATE_LIMIT_API_MAX in backend/config/config.js.",
+      "what": "Requests allowed per window for unauthenticated API requests (default 100).",
       "feature": "HTTP rate limiting"
     },
     {
@@ -4205,7 +6649,7 @@
           "how": "literal"
         }
       ],
-      "what": "Override for rate-limiter setting RATE_LIMIT_API_WINDOW_MS in backend/config/config.js.",
+      "what": "Window in milliseconds of the limit on unauthenticated API requests (default 15 minutes).",
       "feature": "HTTP rate limiting"
     },
     {
@@ -4227,7 +6671,7 @@
           "how": "literal"
         }
       ],
-      "what": "Override for rate-limiter setting RATE_LIMIT_AUTH_API_MAX in backend/config/config.js.",
+      "what": "Requests allowed per window for authenticated API requests (default 1000).",
       "feature": "HTTP rate limiting"
     },
     {
@@ -4249,7 +6693,7 @@
           "how": "literal"
         }
       ],
-      "what": "Override for rate-limiter setting RATE_LIMIT_AUTH_API_WINDOW_MS in backend/config/config.js.",
+      "what": "Window in milliseconds of the limit on authenticated API requests (default 15 minutes).",
       "feature": "HTTP rate limiting"
     },
     {
@@ -4265,7 +6709,7 @@
       "required": false,
       "default_in": "backend/config/config.js:452",
       "set_in": [],
-      "what": "Override for rate-limiter setting RATE_LIMIT_AUTH_EMAIL_MAX in backend/config/config.js.",
+      "what": "Requests allowed per window for login and password reset, per email address (default 10).",
       "feature": "HTTP rate limiting"
     },
     {
@@ -4281,7 +6725,7 @@
       "required": false,
       "default_in": "backend/config/config.js:450",
       "set_in": [],
-      "what": "Override for rate-limiter setting RATE_LIMIT_AUTH_EMAIL_WINDOW_MS in backend/config/config.js.",
+      "what": "Window in milliseconds of the limit on login and password reset, per email address (default 15 minutes).",
       "feature": "HTTP rate limiting"
     },
     {
@@ -4303,7 +6747,7 @@
           "how": "literal"
         }
       ],
-      "what": "Override for rate-limiter setting RATE_LIMIT_AUTH_MAX in backend/config/config.js.",
+      "what": "Requests allowed per window for login and registration, per IP (default 5).",
       "feature": "HTTP rate limiting"
     },
     {
@@ -4325,7 +6769,7 @@
           "how": "literal"
         }
       ],
-      "what": "Override for rate-limiter setting RATE_LIMIT_AUTH_WINDOW_MS in backend/config/config.js.",
+      "what": "Window in milliseconds of the limit on login and registration, per IP (default 15 minutes).",
       "feature": "HTTP rate limiting"
     },
     {
@@ -4347,7 +6791,7 @@
           "how": "literal"
         }
       ],
-      "what": "Override for rate-limiter setting RATE_LIMIT_BEARER_FAILURE_MAX in backend/config/config.js.",
+      "what": "Failed Bearer requests (401) allowed per IP in the window (default 50).",
       "feature": "HTTP rate limiting"
     },
     {
@@ -4363,7 +6807,7 @@
       "required": false,
       "default_in": "backend/config/config.js:466",
       "set_in": [],
-      "what": "Override for rate-limiter setting RATE_LIMIT_CALDAV_AUTH_MAX in backend/config/config.js.",
+      "what": "CalDAV Basic sign-in attempts allowed per IP and user name in the auth window (default 20).",
       "feature": "HTTP rate limiting"
     },
     {
@@ -4385,7 +6829,7 @@
           "how": "literal"
         }
       ],
-      "what": "Override for rate-limiter setting RATE_LIMIT_CREATE_MAX in backend/config/config.js.",
+      "what": "Requests allowed per window for requests that create a resource (default 50).",
       "feature": "HTTP rate limiting"
     },
     {
@@ -4407,7 +6851,7 @@
           "how": "literal"
         }
       ],
-      "what": "Override for rate-limiter setting RATE_LIMIT_CREATE_WINDOW_MS in backend/config/config.js.",
+      "what": "Window in milliseconds of the limit on requests that create a resource (default 15 minutes).",
       "feature": "HTTP rate limiting"
     },
     {
@@ -4429,7 +6873,7 @@
           "how": "literal"
         }
       ],
-      "what": "Override for rate-limiter setting RATE_LIMIT_PASSWORD_CONFIRM_MAX in backend/config/config.js.",
+      "what": "Requests allowed per window for endpoints that verify or change account credentials (default 10).",
       "feature": "HTTP rate limiting"
     },
     {
@@ -4451,7 +6895,7 @@
           "how": "literal"
         }
       ],
-      "what": "Override for rate-limiter setting RATE_LIMIT_PASSWORD_CONFIRM_WINDOW_MS in backend/config/config.js.",
+      "what": "Window in milliseconds of the limit on endpoints that verify or change account credentials (default 15 minutes).",
       "feature": "HTTP rate limiting"
     },
     {
@@ -4473,7 +6917,7 @@
           "how": "literal"
         }
       ],
-      "what": "Override for rate-limiter setting RATE_LIMIT_SIGNUP_MAX in backend/config/config.js.",
+      "what": "Requests allowed per window for accounts created on a hosted instance, per IP (default 3).",
       "feature": "HTTP rate limiting"
     },
     {
@@ -4489,7 +6933,7 @@
       "required": false,
       "default_in": "backend/config/config.js:459",
       "set_in": [],
-      "what": "Override for rate-limiter setting RATE_LIMIT_SIGNUP_WINDOW_MS in backend/config/config.js.",
+      "what": "Window in milliseconds of the limit on accounts created on a hosted instance, per IP (default 24 hours).",
       "feature": "HTTP rate limiting"
     },
     {
@@ -4511,7 +6955,7 @@
           "how": "literal"
         }
       ],
-      "what": "Override for rate-limiter setting RATE_LIMIT_SIGN_IN_LINK_MAX in backend/config/config.js.",
+      "what": "Requests allowed per window for member sign-in links, per IP (default 30).",
       "feature": "HTTP rate limiting"
     },
     {
@@ -4533,7 +6977,7 @@
           "how": "literal"
         }
       ],
-      "what": "Override for rate-limiter setting RATE_LIMIT_SIGN_IN_LINK_WINDOW_MS in backend/config/config.js.",
+      "what": "Window in milliseconds of the limit on member sign-in links, per IP (default 15 minutes).",
       "feature": "HTTP rate limiting"
     },
     {
@@ -4555,7 +6999,7 @@
           "how": "literal"
         }
       ],
-      "what": "Override for rate-limiter setting RATE_LIMIT_UPLOADS_MAX in backend/config/config.js.",
+      "what": "Requests allowed per window for uploaded files served (default 3000).",
       "feature": "HTTP rate limiting"
     },
     {
@@ -4577,7 +7021,7 @@
           "how": "literal"
         }
       ],
-      "what": "Override for rate-limiter setting RATE_LIMIT_UPLOADS_WINDOW_MS in backend/config/config.js.",
+      "what": "Window in milliseconds of the limit on uploaded files served (default 15 minutes).",
       "feature": "HTTP rate limiting"
     },
     {
@@ -4593,7 +7037,7 @@
       "required": false,
       "default_in": "backend/config/config.js:529",
       "set_in": [],
-      "what": "Override for rate-limiter setting RATE_LIMIT_WAITLIST_MAX in backend/config/config.js.",
+      "what": "Requests allowed per window for the waitlist form of the marketing site, per IP (default 5).",
       "feature": "HTTP rate limiting"
     },
     {
@@ -4609,7 +7053,7 @@
       "required": false,
       "default_in": "backend/config/config.js:527",
       "set_in": [],
-      "what": "Override for rate-limiter setting RATE_LIMIT_WAITLIST_WINDOW_MS in backend/config/config.js.",
+      "what": "Window in milliseconds of the limit on the waitlist form of the marketing site, per IP (default 10 minutes).",
       "feature": "HTTP rate limiting"
     },
     {
@@ -4683,7 +7127,7 @@
       "required": false,
       "default_in": null,
       "set_in": [],
-      "what": "Legacy fallback encryption key for stored CalDAV credentials."
+      "what": "Older name of ENCRYPTION_KEY, read when that is unset."
     },
     {
       "name": "STRIPE_API_VERSION",
@@ -4696,9 +7140,9 @@
       ],
       "read_in": "backend/config/config.js:182",
       "required": false,
-      "default_in": "backend/config/config.js:182",
+      "default_in": null,
       "set_in": [],
-      "what": "Configuration variable STRIPE_API_VERSION read by backend/config/config.js.",
+      "what": "Stripe API version; the version of the SDK applies when unset.",
       "feature": "Stripe hosted billing"
     },
     {
@@ -4720,7 +7164,7 @@
           "how": "literal"
         }
       ],
-      "what": "Configuration variable STRIPE_PRICE_PRO_ANNUAL read by backend/config/config.js.",
+      "what": "Stripe price ID of the yearly Pro plan.",
       "feature": "Stripe hosted billing"
     },
     {
@@ -4742,7 +7186,7 @@
           "how": "literal"
         }
       ],
-      "what": "Configuration variable STRIPE_PRICE_PRO_MONTHLY read by backend/config/config.js.",
+      "what": "Stripe price ID of the monthly Pro plan.",
       "feature": "Stripe hosted billing"
     },
     {
@@ -4767,7 +7211,7 @@
           "how": "literal"
         }
       ],
-      "what": "Configuration variable STRIPE_SECRET_KEY read by backend/config/config.js.",
+      "what": "Stripe secret API key.",
       "feature": "Stripe hosted billing"
     },
     {
@@ -4789,7 +7233,7 @@
           "how": "literal"
         }
       ],
-      "what": "Configuration variable STRIPE_TEAM_PRICES_JSON read by backend/config/config.js.",
+      "what": "JSON object with the monthly and yearly Stripe price IDs of each Team plan.",
       "feature": "Stripe hosted billing"
     },
     {
@@ -4811,7 +7255,7 @@
           "how": "literal"
         }
       ],
-      "what": "Configuration variable STRIPE_WEBHOOK_SECRET read by backend/config/config.js.",
+      "what": "Secret that verifies the signature of Stripe webhooks.",
       "feature": "Stripe hosted billing"
     },
     {
@@ -4863,6 +7307,16 @@
           "where": "template",
           "at": "backend/.env.example:58",
           "how": "literal"
+        },
+        {
+          "where": "test",
+          "at": "backend/tests/helpers/setup.js:12",
+          "how": "literal"
+        },
+        {
+          "at": "backend/tests/integration/telegram-disabled.test.js:83",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "Master switch enabling Telegram bot polling, notifications, and routes.",
@@ -4901,9 +7355,9 @@
       ],
       "read_in": "backend/modules/ai-assistant/service.js:59",
       "required": false,
-      "default_in": "backend/modules/ai-assistant/service.js:59",
+      "default_in": "backend/modules/ai-assistant/service.js:66",
       "set_in": [],
-      "what": "Configuration variable TUDUDI_AI_MODEL read by backend/modules/ai-assistant/service.js.",
+      "what": "Fallback of LLM_MODEL.",
       "feature": "AI assistant completions"
     },
     {
@@ -4931,6 +7385,11 @@
         {
           "where": "dockerfile",
           "at": "Dockerfile:128",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "docs/examples/kubernetes/deployment.yaml:34",
           "how": "literal"
         }
       ],
@@ -5035,7 +7494,7 @@
           "how": "literal"
         }
       ],
-      "what": "Configuration variable TUDUDI_BLOG_HOSTS read by backend/config/config.js.",
+      "what": "Comma-separated host names that serve the blog at their root; without it the blog is read at /blog.",
       "feature": "dedicated blog host"
     },
     {
@@ -5060,7 +7519,7 @@
           "how": "literal"
         }
       ],
-      "what": "Configuration variable TUDUDI_BLOG_URL read by backend/config/config.js.",
+      "what": "Public address of the blog in links and in the sitemap (default https:// and the first blog host).",
       "feature": "dedicated blog host"
     },
     {
@@ -5082,7 +7541,7 @@
           "how": "literal"
         }
       ],
-      "what": "Configuration variable TUDUDI_DELETE_EXPIRED_TRIALS read by backend/config/config.js.",
+      "what": "Deletes accounts whose trial ended unpaid after the read-only days (default on, 'false' keeps them read-only).",
       "feature": "hosted trial expiration cleanup"
     },
     {
@@ -5104,7 +7563,7 @@
           "how": "literal"
         }
       ],
-      "what": "Configuration variable TUDUDI_DEMO_EMAIL read by backend/config/config.js.",
+      "what": "Email of the shared demo account (default demo@tududi.com).",
       "feature": "public demo sandbox"
     },
     {
@@ -5126,7 +7585,7 @@
           "how": "literal"
         }
       ],
-      "what": "Configuration variable TUDUDI_DEMO_ENABLED read by backend/config/config.js.",
+      "what": "Turns on the public demo with one shared account when 'true' (default off).",
       "feature": "public demo sandbox"
     },
     {
@@ -5148,7 +7607,7 @@
           "how": "empty"
         }
       ],
-      "what": "Configuration variable TUDUDI_DEMO_PASSWORD read by backend/config/config.js.",
+      "what": "Password of the shared demo account, with a default written in the code.",
       "feature": "public demo sandbox"
     },
     {
@@ -5173,7 +7632,7 @@
           "how": "literal"
         }
       ],
-      "what": "Configuration variable TUDUDI_DEMO_RESET_MINUTES read by backend/config/config.js.",
+      "what": "Minutes between two resets of the demo account data (default 60).",
       "feature": "public demo sandbox"
     },
     {
@@ -5195,7 +7654,7 @@
           "how": "literal"
         }
       ],
-      "what": "Configuration variable TUDUDI_HOSTED_EXEMPT_ADMINS read by backend/config/config.js.",
+      "what": "Treats administrators as Pro on a hosted instance (default on, 'false' turns it off).",
       "feature": "hosted multi-tenant mode"
     },
     {
@@ -5215,9 +7674,19 @@
           "where": "template",
           "at": "backend/.env.example:66",
           "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "docs/examples/docker-compose.hosted.yml:59",
+          "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "docs/examples/docker-compose.hosted.yml:81",
+          "how": "literal"
         }
       ],
-      "what": "Configuration variable TUDUDI_HOSTED_MODE read by backend/config/config.js.",
+      "what": "Runs the instance as a public multi-user service with plans and trials when 'true'; the server then refuses to start until the settings hosted mode needs are set.",
       "feature": "hosted multi-tenant mode"
     },
     {
@@ -5248,7 +7717,7 @@
           "how": "literal"
         }
       ],
-      "what": "Configuration variable TUDUDI_LANDING_HOSTS read by backend/config/config.js.",
+      "what": "Comma-separated host names that get the marketing site instead of the app; empty by default, so it is never served.",
       "feature": "marketing landing site"
     },
     {
@@ -5270,7 +7739,7 @@
           "how": "literal"
         }
       ],
-      "what": "Configuration variable TUDUDI_LANDING_PRICING_JSON read by backend/config/config.js.",
+      "what": "Fallback of TUDUDI_PRICING_JSON.",
       "feature": "marketing landing site"
     },
     {
@@ -5292,7 +7761,7 @@
           "how": "literal"
         }
       ],
-      "what": "Configuration variable TUDUDI_LANDING_URL read by backend/config/config.js.",
+      "what": "Public address of the marketing site (default https:// and the first landing host, or https://tududi.com).",
       "feature": "marketing landing site"
     },
     {
@@ -5339,7 +7808,7 @@
           "how": "literal"
         }
       ],
-      "what": "Configuration variable TUDUDI_PAST_DUE_GRACE_DAYS read by backend/config/config.js.",
+      "what": "Days Pro continues past the end of the period after a failed payment (default 14).",
       "feature": "hosted past-due grace period"
     },
     {
@@ -5359,9 +7828,34 @@
           "where": "template",
           "at": "backend/.env.example:78",
           "how": "literal"
+        },
+        {
+          "at": "backend/tests/integration/cloud-trial.test.js:185",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "backend/tests/integration/entitlements.test.js:45",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "backend/tests/integration/plan-enforcement.test.js:42",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "backend/tests/unit/modules/ai-assistant/aiCreditsQuota.test.js:28",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "backend/tests/unit/services/entitlementsService.test.js:49",
+          "where": "test",
+          "how": "variable"
         }
       ],
-      "what": "Configuration variable TUDUDI_PLANS_JSON read by backend/config/plans.js.",
+      "what": "JSON object merged over the default plan catalog: limits, seats and features.",
       "feature": "custom hosted plan limits"
     },
     {
@@ -5377,7 +7871,7 @@
       "required": false,
       "default_in": "backend/config/config.js:48",
       "set_in": [],
-      "what": "Configuration variable TUDUDI_PRICING_JSON read by backend/config/config.js.",
+      "what": "JSON object merged over the prices the marketing and subscription pages show; it does not change what the provider charges.",
       "feature": "custom displayed pricing"
     },
     {
@@ -5399,7 +7893,7 @@
           "how": "literal"
         }
       ],
-      "what": "Configuration variable TUDUDI_REQUIRE_SUBSCRIPTION read by backend/config/config.js.",
+      "what": "Closes the app to hosted accounts without an active subscription or trial when 'true' (default off).",
       "feature": "hosted subscription gate"
     },
     {
@@ -5433,6 +7927,76 @@
           "where": "dockerfile",
           "at": "Dockerfile:129",
           "how": "empty"
+        },
+        {
+          "where": "deployment",
+          "at": "docs/examples/kubernetes/secret.example.yaml:13",
+          "how": "literal"
+        },
+        {
+          "at": "backend/tests/integration/admin-oidc-config.test.js:41",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "backend/tests/integration/apprise.test.js:1",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "backend/tests/integration/calendar-feeds.test.js:41",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "backend/tests/integration/calendar-feeds.test.js:48",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "backend/tests/integration/mfa-oidc.test.js:3",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "backend/tests/integration/mfa.test.js:1",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "backend/tests/integration/profile-ai-settings.test.js:17",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "backend/tests/integration/spreadsheets-formats.test.js:1",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "backend/tests/integration/spreadsheets.test.js:1",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "backend/tests/integration/webhooks.test.js:1",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "backend/tests/unit/modules/ai-assistant/resolveAIConfig.test.js:29",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "backend/tests/unit/modules/ai-assistant/ssrfGuard.test.js:31",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "backend/tests/unit/modules/oidc/configService.test.js:22",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "Secret signing Express session cookies and fallback key for encrypting stored secrets."
@@ -5459,7 +8023,7 @@
           "how": "literal"
         }
       ],
-      "what": "Configuration variable TUDUDI_TRIAL_DAYS read by backend/config/config.js.",
+      "what": "Length in days of the trial of a self-registered hosted account (default 7, 0 turns trials off).",
       "feature": "hosted trial lifecycle"
     },
     {
@@ -5484,7 +8048,7 @@
           "how": "literal"
         }
       ],
-      "what": "Configuration variable TUDUDI_TRIAL_READ_ONLY_DAYS read by backend/config/config.js.",
+      "what": "Days an ended, unpaid trial stays readable before the account is deleted (default 30).",
       "feature": "hosted trial lifecycle"
     },
     {
@@ -5514,9 +8078,24 @@
           "where": "dockerfile",
           "at": "Dockerfile:132",
           "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "docs/examples/docker-compose.hosted.yml:60",
+          "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "docs/examples/docker-compose.hosted.yml:82",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "docs/examples/kubernetes/deployment.yaml:37",
+          "how": "literal"
         }
       ],
-      "what": "Express trust proxy setting (false, true, hop count, or subnet)."
+      "what": "Express trust proxy setting: number of proxy hops, or an address list (default off); hosted mode requires it."
     },
     {
       "name": "TUDUDI_UPLOAD_PATH",
@@ -5555,7 +8134,10 @@
         "starts",
         "tests"
       ],
-      "read_in": "backend/config/config.js:301",
+      "read_in": [
+        "backend/config/config.js:301",
+        "backend/cmd/start.sh:28"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [
@@ -5573,6 +8155,26 @@
           "where": "dockerfile",
           "at": "Dockerfile:130",
           "how": "empty"
+        },
+        {
+          "where": "script",
+          "at": "e2e/bin/run-e2e.sh:47",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "e2e/bin/run-single-test.sh:63",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "scripts/test-docker-build.sh:26",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "docs/examples/kubernetes/secret.example.yaml:11",
+          "how": "literal"
         }
       ],
       "what": "Initial administrator email created or ensured by backend/cmd/start.sh."
@@ -5609,6 +8211,26 @@
           "where": "dockerfile",
           "at": "Dockerfile:131",
           "how": "empty"
+        },
+        {
+          "where": "script",
+          "at": "e2e/bin/run-e2e.sh:48",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "e2e/bin/run-single-test.sh:64",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "scripts/test-docker-build.sh:27",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "docs/examples/kubernetes/secret.example.yaml:12",
+          "how": "literal"
         }
       ],
       "what": "Initial administrator password created by backend/cmd/start.sh."
@@ -5653,7 +8275,7 @@
           "how": "empty"
         }
       ],
-      "what": "Configuration variable TURNSTILE_SECRET_KEY read by backend/config/config.js.",
+      "what": "Cloudflare Turnstile secret key; the CAPTCHA is on only when both keys are set.",
       "feature": "Cloudflare Turnstile CAPTCHA"
     },
     {
@@ -5675,7 +8297,7 @@
           "how": "empty"
         }
       ],
-      "what": "Configuration variable TURNSTILE_SITE_KEY read by backend/config/config.js.",
+      "what": "Cloudflare Turnstile site key, sent to the browser.",
       "feature": "Cloudflare Turnstile CAPTCHA"
     },
     {
@@ -5689,9 +8311,9 @@
       ],
       "read_in": "backend/config/config.js:256",
       "required": false,
-      "default_in": "backend/config/config.js:256",
+      "default_in": "backend/middleware/captcha.js:15",
       "set_in": [],
-      "what": "Configuration variable TURNSTILE_VERIFY_URL read by backend/config/config.js.",
+      "what": "Replaces the Turnstile verification address (default Cloudflare siteverify).",
       "feature": "Cloudflare Turnstile CAPTCHA"
     },
     {
@@ -5739,7 +8361,7 @@
           "how": "empty"
         }
       ],
-      "what": "Configuration variable VAPID_PRIVATE_KEY read by backend/modules/push/vapid.js.",
+      "what": "Web Push private key; without the pair the server generates one and stores it in the settings table.",
       "feature": "Web Push notifications"
     },
     {
@@ -5761,7 +8383,7 @@
           "how": "empty"
         }
       ],
-      "what": "Configuration variable VAPID_PUBLIC_KEY read by backend/modules/push/vapid.js.",
+      "what": "Web Push public key, used only together with VAPID_PRIVATE_KEY.",
       "feature": "Web Push notifications"
     },
     {
@@ -5775,7 +8397,7 @@
       ],
       "read_in": "backend/modules/push/vapid.js:21",
       "required": false,
-      "default_in": null,
+      "default_in": "backend/modules/push/vapid.js:16",
       "set_in": [
         {
           "where": "template",
@@ -5783,7 +8405,7 @@
           "how": "literal"
         }
       ],
-      "what": "Configuration variable VAPID_SUBJECT read by backend/modules/push/vapid.js.",
+      "what": "Contact address sent to push services (default the public https address of the app, else a mailto address).",
       "feature": "Web Push notifications"
     },
     {
@@ -5807,14 +8429,16 @@
     {
       "name": "APP_GID",
       "secret": false,
-      "units": [],
+      "units": [
+        "tududi"
+      ],
       "used_for": [
         "builds",
         "starts"
       ],
       "read_in": "scripts/docker-entrypoint.sh:9",
       "required": false,
-      "default_in": "Dockerfile:52",
+      "default_in": null,
       "set_in": [
         {
           "where": "dockerfile",
@@ -5827,14 +8451,16 @@
     {
       "name": "APP_UID",
       "secret": false,
-      "units": [],
+      "units": [
+        "tududi"
+      ],
       "used_for": [
         "builds",
         "starts"
       ],
       "read_in": "scripts/docker-entrypoint.sh:8",
       "required": false,
-      "default_in": "Dockerfile:51",
+      "default_in": null,
       "set_in": [
         {
           "where": "dockerfile",
@@ -6074,12 +8700,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": [
-        ".github/workflows/docker-publish.yml:250",
-        ".github/workflows/docker-publish.yml:256",
-        ".github/workflows/docker-publish.yml:289",
-        ".github/workflows/release.yml:126"
-      ],
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -6104,7 +8725,7 @@
           "how": "secret"
         }
       ],
-      "what": "GitHub CLI token used by release workflows to generate release notes, publish GitHub Releases, and dispatch tududi/ci deployments."
+      "what": "GitHub CLI token used by release workflows to generate release notes, publish GitHub Releases, and dispatch tududi/ci deployments. The gh command reads it."
     },
     {
       "name": "GITHUB_REPOSITORY",
@@ -6158,6 +8779,11 @@
           "where": "template",
           "at": "backend/.env.example:194",
           "how": "literal"
+        },
+        {
+          "at": "backend/tests/unit/modules/oidc/providerConfig.test.js:310",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Whether numbered OIDC provider N auto-creates new users.",
@@ -6184,6 +8810,11 @@
         {
           "where": "template",
           "at": "backend/.env.example:192",
+          "how": "literal"
+        },
+        {
+          "at": "backend/tests/unit/modules/oidc/providerConfig.test.js:250",
+          "where": "test",
           "how": "literal"
         }
       ],
@@ -6212,6 +8843,11 @@
           "where": "template",
           "at": "backend/.env.example:193",
           "how": "literal"
+        },
+        {
+          "at": "backend/tests/unit/modules/oidc/providerConfig.test.js:251",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "OAuth2 client secret for numbered OIDC provider N.",
@@ -6238,6 +8874,11 @@
         {
           "where": "template",
           "at": "backend/.env.example:191",
+          "how": "literal"
+        },
+        {
+          "at": "backend/tests/unit/modules/oidc/providerConfig.test.js:249",
+          "where": "test",
           "how": "literal"
         }
       ],
@@ -6266,6 +8907,11 @@
           "where": "template",
           "at": "backend/.env.example:189",
           "how": "literal"
+        },
+        {
+          "at": "backend/tests/unit/modules/oidc/providerConfig.test.js:247",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Display name for numbered OIDC provider N (N=1,2,...).",
@@ -6283,7 +8929,13 @@
       "read_in": "backend/modules/oidc/providerConfig.js:46",
       "required": false,
       "default_in": "backend/modules/oidc/providerConfig.js:14",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "backend/tests/unit/modules/oidc/providerConfig.test.js:340",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "OIDC scopes for numbered provider N (default openid profile email).",
       "feature": "multi-provider OIDC SSO"
     },
@@ -6309,6 +8961,11 @@
           "where": "template",
           "at": "backend/.env.example:190",
           "how": "literal"
+        },
+        {
+          "at": "backend/tests/unit/modules/oidc/providerConfig.test.js:248",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "URL slug for numbered OIDC provider N.",
@@ -6333,7 +8990,9 @@
     {
       "name": "PGID",
       "secret": false,
-      "units": [],
+      "units": [
+        "tududi"
+      ],
       "used_for": [
         "starts"
       ],
@@ -6357,11 +9016,7 @@
         "starts",
         "tests"
       ],
-      "read_in": [
-        "docker-compose.yml:14",
-        "docker-compose.dev.yml:15",
-        ".github/workflows/ci.yml:22"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": "docker-compose.yml:14",
       "set_in": [
@@ -6379,9 +9034,19 @@
           "where": "ci",
           "at": ".github/workflows/ci.yml:22",
           "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "docs/examples/docker-compose.hosted.yml:36",
+          "how": "reference"
+        },
+        {
+          "where": "docs",
+          "at": "docs/testing.md:435",
+          "how": "literal"
         }
       ],
-      "what": "PostgreSQL database name created by the postgres:16-alpine container."
+      "what": "PostgreSQL database name created by the postgres:16-alpine container. The entrypoint of the postgres image reads it."
     },
     {
       "name": "POSTGRES_PASSWORD",
@@ -6391,11 +9056,7 @@
         "starts",
         "tests"
       ],
-      "read_in": [
-        "docker-compose.yml:16",
-        "docker-compose.dev.yml:17",
-        ".github/workflows/ci.yml:21"
-      ],
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -6413,9 +9074,19 @@
           "where": "ci",
           "at": ".github/workflows/ci.yml:21",
           "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "docs/examples/docker-compose.hosted.yml:38",
+          "how": "variable"
+        },
+        {
+          "where": "docs",
+          "at": "docs/testing.md:435",
+          "how": "literal"
         }
       ],
-      "what": "PostgreSQL superuser password for the database container."
+      "what": "PostgreSQL superuser password for the database container. The entrypoint of the postgres image reads it."
     },
     {
       "name": "POSTGRES_USER",
@@ -6425,11 +9096,7 @@
         "starts",
         "tests"
       ],
-      "read_in": [
-        "docker-compose.yml:15",
-        "docker-compose.dev.yml:16",
-        ".github/workflows/ci.yml:20"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": "docker-compose.yml:15",
       "set_in": [
@@ -6447,14 +9114,26 @@
           "where": "ci",
           "at": ".github/workflows/ci.yml:20",
           "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "docs/examples/docker-compose.hosted.yml:37",
+          "how": "reference"
+        },
+        {
+          "where": "docs",
+          "at": "docs/testing.md:435",
+          "how": "literal"
         }
       ],
-      "what": "PostgreSQL superuser created by the postgres:16-alpine container."
+      "what": "PostgreSQL superuser created by the postgres:16-alpine container. The entrypoint of the postgres image reads it."
     },
     {
       "name": "PUID",
       "secret": false,
-      "units": [],
+      "units": [
+        "tududi"
+      ],
       "used_for": [
         "starts"
       ],
@@ -6469,6 +9148,218 @@
         }
       ],
       "what": "Runtime numeric UID for the app user inside the Docker container."
+    },
+    {
+      "name": "API_URL",
+      "secret": false,
+      "units": [
+        "tududi"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "e2e/tests/caldav-client.spec.ts:6"
+      ],
+      "required": false,
+      "default_in": "e2e/tests/caldav-client.spec.ts:6",
+      "set_in": [],
+      "what": "Backend address the CalDAV E2E spec calls directly (default http://localhost:3002)."
+    },
+    {
+      "name": "DB_ADMIN_DATABASE",
+      "secret": false,
+      "units": [
+        "tududi"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "backend/tests/helpers/globalSetup.js:22"
+      ],
+      "required": false,
+      "default_in": "backend/tests/helpers/globalSetup.js:22",
+      "set_in": [],
+      "what": "Database the backend tests connect to while they create the one of each worker (default postgres)."
+    },
+    {
+      "name": "JEST_WORKER_ID",
+      "secret": false,
+      "units": [
+        "tududi"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "backend/tests/helpers/setup.js:16"
+      ],
+      "required": false,
+      "default_in": "backend/tests/helpers/setup.js:16",
+      "set_in": [],
+      "what": "Number of the worker, set by Jest itself; it picks the test database of that worker (default 1)."
+    },
+    {
+      "name": "APP_DOMAIN",
+      "secret": false,
+      "units": [
+        "tududi"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        "docs/examples/docker-compose.hosted.yml:27",
+        "docs/examples/Caddyfile:4"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "docs/examples/docker-compose.hosted.yml:27",
+          "how": "variable"
+        }
+      ],
+      "what": "Public host name Caddy serves and gets its certificate for; the hosted compose example does not start without it.",
+      "feature": "hosted compose example"
+    },
+    {
+      "name": "TUDUDI_VERSION",
+      "secret": false,
+      "units": [
+        "tududi"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        "docs/examples/docker-compose.hosted.yml:53",
+        "docs/examples/docker-compose.hosted.yml:75"
+      ],
+      "required": false,
+      "default_in": "docs/examples/docker-compose.hosted.yml:53",
+      "set_in": [],
+      "what": "Image tag of the web and worker containers in the hosted compose example (default latest).",
+      "feature": "hosted compose example"
+    },
+    {
+      "name": "GITHUB_EVENT_NAME",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/docker-publish.yml:61",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the value of GITHUB_EVENT_NAME provided to the job on GitHub Actions. Local execution does not require the runner context."
+    },
+    {
+      "name": "GITHUB_REF_NAME",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/docker-publish.yml:62",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the value of GITHUB_REF_NAME provided to the job on GitHub Actions. Local execution does not require the runner context."
+    },
+    {
+      "name": "GITHUB_OUTPUT",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/docker-publish.yml:87",
+        ".github/workflows/docker-publish.yml:88",
+        ".github/workflows/docker-publish.yml:89",
+        ".github/workflows/docker-publish.yml:90",
+        ".github/workflows/docker-publish.yml:120",
+        ".github/workflows/release.yml:95"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the file used to pass step outputs on GitHub Actions. Local execution does not require the runner context."
+    },
+    {
+      "name": "GITHUB_STEP_SUMMARY",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/docker-publish.yml:224",
+        ".github/workflows/docker-publish.yml:276",
+        ".github/workflows/release.yml:96",
+        ".github/workflows/release.yml:158"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the file used to write the job summary on GitHub Actions. Local execution does not require the runner context."
+    },
+    {
+      "name": "CALDAV_ENABLED",
+      "secret": false,
+      "units": [
+        "tududi"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".env.example:171",
+          "where": "template",
+          "how": "literal"
+        },
+        {
+          "at": "backend/.env.example:198",
+          "where": "template",
+          "how": "literal"
+        }
+      ],
+      "what": "Written in the two templates as the switch of the CalDAV synchronization. Nothing reads it, so it turns nothing on or off.",
+      "feature": "CalDAV server and remote sync"
+    },
+    {
+      "name": "SEQUELIZE_LOGGING",
+      "secret": false,
+      "units": [
+        "tududi"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "e2e/bin/run-e2e.sh:49",
+          "where": "script",
+          "how": "literal"
+        },
+        {
+          "at": "e2e/bin/run-single-test.sh:65",
+          "where": "script",
+          "how": "literal"
+        }
+      ],
+      "what": "Meant to silence the SQL log of the backend that the end-to-end scripts start. Nothing in the project reads it: the log follows the options of backend/config/db.js:37, which are off outside development."
     }
   ],
   "logins": [
@@ -6529,10 +9420,10 @@
         "user": "test@tududi.com"
       },
       "needed_for": [
-        "tests of tududi",
         "Local end-to-end Playwright browser testing"
       ],
-      "what": "Email and password login using the disposable E2E fixture account seeded by e2e/bin/run-e2e.sh."
+      "what": "Email and password login using the disposable E2E fixture account seeded by e2e/bin/run-e2e.sh.",
+      "note": "Command context · tests of tududi."
     },
     {
       "interface": "Web app",
@@ -6704,24 +9595,6 @@
       "why": "The EJS marketing site runs inside the Express backend process behind host-switching and shares backend/app.js's proposed node --inspect command."
     },
     {
-      "class": "secret_in_source",
-      "unit": "tududi",
-      "what": "Hardcoded local development PostgreSQL password and DATABASE_URL in docker-compose.dev.yml:17, docker-compose.dev.yml:38, .github/workflows/ci.yml:21, .github/workflows/ci.yml:32, and backend/tests/helpers/test-db.js:6",
-      "why": "Development and test database credentials are written directly as literals in repository files; their values were masked and not copied."
-    },
-    {
-      "class": "secret_in_source",
-      "unit": "tududi",
-      "what": "Hardcoded default demo password at backend/config/config.js:245 and seeded dev/E2E/Docker-smoke-test passwords at backend/seeders/dev-seeder.js:30, e2e/bin/run-e2e.sh:38,48,119, e2e/bin/run-single-test.sh:54,64,135, e2e/helpers/testHelpers.ts:18, and scripts/test-docker-build.sh:27",
-      "why": "Fallback test/demo passwords are written in source and scripts; their literal values were not copied."
-    },
-    {
-      "class": "other_kind",
-      "unit": "tududi",
-      "what": "Non-5-kind npm and repository scripts: lint, lint:fix, frontend:lint, frontend:lint:fix, backend:lint, backend:lint:fix, format, format:fix, frontend:format, frontend:format:fix, backend:format, backend:format:fix, pre-push, pre-release, clean, kill:all, db:status, migration:create, migration:undo, migration:undo:all, migration:status, emails:preview, scripts/create-version.sh, scripts/release-notes.sh, scripts/pg-backup.sh, scripts/version-plan.js, and backend/scripts/landing-i18n-check.js",
-      "why": "Linting, formatting, cleanup, release automation, email preview, migration inspection, and backup scripts fall outside tests/starts/builds/prepares/debug."
-    },
-    {
       "class": "external_account_required",
       "unit": "tududi",
       "what": "Live end-to-end verification of OIDC SSO, Stripe/Paddle/Lemon Squeezy hosted billing, OpenAI/LLM features, Telegram bot polling, SMTP email delivery, Cloudflare Turnstile CAPTCHA, Apprise, remote CalDAV sync, and release publishing",
@@ -6736,8 +9609,8 @@
     {
       "class": "not_established",
       "unit": "tududi",
-      "what": "e2e/bin/run-single-test.sh:38 checks for e2e/package.json and runs npm ci in e2e/",
-      "why": "e2e/package.json does not exist in this commit (all dependencies live in root package.json), so run-single-test.sh cannot run as written without modification."
+      "what": "e2e/bin/run-single-test.sh and the by-hand steps of e2e/README.md:26 (npm ci, npm run install-browsers, npm test, inside e2e/)",
+      "why": "e2e/package.json is not in this commit. run-single-test.sh:38 exits without it. Inside e2e/ npm falls back to the root package.json: npm ci installs the root dependencies, install-browsers is declared nowhere, and the `npm test` of e2e/README.md:28 starts the backend Jest suite instead of Playwright."
     },
     {
       "class": "not_established",
@@ -6748,8 +9621,20 @@
     {
       "class": "not_established",
       "unit": "tududi",
-      "what": "Unused template and script environment variables CALDAV_ENABLED (.env.example:171, backend/.env.example:198) and SEQUELIZE_LOGGING (e2e/bin/run-e2e.sh:49, e2e/bin/run-single-test.sh:65)",
-      "why": "Both variables are declared in templates or exported by E2E scripts but never read by application code, so they are omitted from environment[]."
+      "what": "npm run translations:sync (.github/CONTRIBUTING.md:259) and npm run translations:check (.github/CONTRIBUTING.md:264)",
+      "why": "The contribution guide asks for them, but package.json declares neither. The linguaisync package (package.json:162) and its linguaisync.config.js are there for this work, and no script calls them."
+    },
+    {
+      "class": "not_established",
+      "unit": "tududi",
+      "what": "npm run frontend:test -- TaskItem (CLAUDE.md:57), the example of one frontend test chosen by name",
+      "why": "Jest matches the pattern with the paths of the tests, and no test file has TaskItem in its path: only the component frontend/components/Task/TaskItem.tsx exists."
+    },
+    {
+      "class": "not_established",
+      "unit": null,
+      "what": "Variables that live inside one workflow step or script: INPUT_TAG, INPUT_LATEST, INPUT_RELEASE, KIND, BUMP, EXACT, VERSION, LATEST, PRERELEASE, DIGEST, PLATFORM, REPO, REQUEST_ID, TAG and WEBHOOK in docker-publish.yml and release.yml. The GITHUB_* names the runner supplies and BUILDPLATFORM (Dockerfile:7), supplied by BuildKit, are left out too",
+      "why": "The workflows fill them from inputs, earlier outputs or a recorded secret (WEBHOOK is DISCORD_WEBHOOK_URL), so nobody who runs the project sets them and they are not listed one by one."
     }
   ]
 }

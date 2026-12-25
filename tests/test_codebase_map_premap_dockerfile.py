@@ -182,6 +182,27 @@ def test_a_build_s_values_from_a_tracked_env_file_are_named_never_given():
     assert failed["gaps"][0]["detail"] == "buildkit: docker compose config: invalid proto: ${VALKEY_PORT}"
 
 
+def test_apt_in_buildkit_run_is_an_offer_only_at_the_build_context():
+    answer = json.loads((FIXTURES / "robot-shop-dispatch.json").read_bytes())
+    answer["stages"][0]["commands"] = [
+        {"kind": "RUN", "line": 2, "shell": True, "cmd": ["apt-get update && apt-get install -y cmake"]},
+        {"kind": "RUN", "line": 3, "shell": False, "cmd": ["apt-get", "install", "libpq-dev"]},
+        {"kind": "RUN", "line": 4, "shell": True, "cmd": ["apt-get install $PACKAGES"]},
+        {"kind": "RUN", "line": 5, "shell": True, "cmd": ["if test -f flag; then apt install other; fi"]},
+        {"kind": "CMD", "line": 6, "shell": True, "cmd": ["apt install unrelated"]},
+    ]
+    path = "service/Dockerfile"
+    facts = dockerfile.read(context(path), [command(path)], [{"returncode": 0, "stdout": json.dumps(answer)}])["facts"]
+    assert [(row["root"], row["declared_in"], row["argv"]) for row in facts.get("prepares", [])] == [
+        ("service", f"{path}#L2", ["apt-get", "install", "cmake"]),
+        ("service", f"{path}#L3", ["apt-get", "install", "libpq-dev"])]
+    assert len(facts["ci_steps"]) == 2
+    for step in facts["ci_steps"]:
+        assert step["optional"] and step["cwd"] == "service"
+        assert "project" not in step and "run" not in step and "tests" not in step
+    assert all(row["optional"] for row in facts["prepares"])
+
+
 def test_buildkit_s_stages_of_a_dockerfile_are_its_build_fact():
     answer = (FIXTURES / "robot-shop-dispatch.json").read_text(encoding="utf-8")
     out = dockerfile.read(context("dispatch/Dockerfile", "dispatch/main.go"), [command("dispatch/Dockerfile")],
@@ -288,6 +309,12 @@ def test_smoke_the_helper_s_go_test_passes_and_its_answers_are_the_fixtures(tmp_
         (project / rel).parent.mkdir(parents=True, exist_ok=True)
         (project / rel).write_text((FIXTURES / source).read_text(encoding="utf-8"), encoding="utf-8")
     (project / ".env").write_text("ENV_TEST_KEY=helper-only\n", encoding="utf-8")
+    (project / "Dockerfile").write_text("FROM scratch\nARG NOTE\nENV TEXT=$NOTE\n", encoding="utf-8")
+    (project / "compose.yaml").write_text(
+        'services:\n'
+        '  app:\n    build:\n      context: .\n      args: ["NOTE=prefix=${ENV_TEST_KEY}"]\n'
+        '  other:\n    build:\n      context: .\n      args: ["${ENV_TEST_KEY}=private"]\n',
+        encoding="utf-8")
     manifest = tmp_path / "out" / "manifest.sqlite"
     snapshot.read_project(project, manifest)
     test = (container_runner.BUILD_SCRIPTS / "dockerfile_stages_test.go").read_text(encoding="utf-8")
@@ -298,11 +325,19 @@ def test_smoke_the_helper_s_go_test_passes_and_its_answers_are_the_fixtures(tmp_
     cases = [("dispatch/Dockerfile", {}, "robot-shop-dispatch.json"),
              ("src/currency/Dockerfile", {"OPENTELEMETRY_CPP_VERSION": "1.28.0"}, "otel-demo-currency.json"),
              ("src/currency/Dockerfile", {}, "otel-demo-currency-no-args.json")]
-    tested, *answers = container_runner.runner(manifest, engine=container.find_engine())([
+    tested, composed, *answers = container_runner.runner(manifest, engine=container.find_engine())([
         {"tool": "daodan-dockerfile", "argv": ["sh", "-c", script], "cwd": ".", "env": {}, "phase": "execute",
          "inputs": {"dockerfile_stages_test.go": test}},
+        *dockerfile.commands(context("compose.yaml")),
         *(command(rel, json.dumps(args)) for rel, args, _ in cases)])
     assert tested["returncode"] == 0, tested
+    assert composed["returncode"] == 0, composed["stderr"]
+    assert "helper-only" not in composed["stdout"]
+    model = json.loads(composed["stdout"])
+    [build] = model["builds"]
+    assert build["service"] == "app" and build["args"] == {"NOTE": "prefix=${ENV_TEST_KEY}"}
+    assert build["dotenv"] == {"ENV_TEST_KEY": ".env"}
+    assert [error["service"] for error in model["errors"]] == ["other"]
     for (rel, _, fixture), answer in zip(cases, answers):
         assert answer["returncode"] == 0, answer
         assert json.loads(answer["stdout"])["stages"] == json.loads(
@@ -648,3 +683,22 @@ def test_only_external_buildkit_stage_bases_are_packages():
         "", "REGISTRY without a value", "TARGETARCH without a value", "PY without a value"]
     assert service_registry.step1_packages(Path("unused"), out["facts"]) == [("docker", "node", "Dockerfile", 2, None),
                                                                              ("docker", "python", "Dockerfile", 14, None)]
+
+
+def test_unrendered_template_dockerfile_and_compose_paths_are_skipped():
+    """Unrendered Cookiecutter/Jinja template directories (`{{cookiecutter.project_name}}`) are not runnable
+    Dockerfiles or Compose files and must produce no build or compose commands."""
+    from daodan.core.premap import compose
+
+    files = [
+        "fastapi_forge/template/{{cookiecutter.project_name}}/Dockerfile",
+        "fastapi_forge/template/{{cookiecutter.project_name}}/docker-compose.yaml",
+        "fastapi_forge/template/{{cookiecutter.project_name}}/compose.dev.yaml",
+        "fastapi_forge/template/{{cookiecutter.project_name}}/.env.example",
+        "templates/{% if docker %}svc{% endif %}/Dockerfile",
+        "app/Dockerfile",
+    ]
+    ctx = SimpleNamespace(inventory=SimpleNamespace(files=files, text=lambda _rel: ""), stated={})
+    df_cmds = dockerfile.commands(ctx)
+    assert [c["argv"] for c in df_cmds] == [["daodan-dockerfile", "app/Dockerfile", "{}"]]
+    assert compose.commands(ctx) is None

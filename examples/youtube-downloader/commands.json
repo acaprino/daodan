@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "youtube-downloader",
   "commit": "1a082671540dba077bb5792f691c9a4ed3c14524",
-  "made": "2026-12-01",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -285,6 +285,108 @@
       "what": "Starts the whole desktop application from the repository root.",
       "note": "Native desktop GUI with no network port; in the DevContainer, the XFCE4 VNC desktop is exposed on port 6080 (.devcontainer/devcontainer.json:6).",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "gh release create",
+        "job": "release",
+        "step": 1,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/main.yml:133",
+      "has": "gh release create",
+      "what": "Create the GitHub release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "gh release upload",
+        "job": "deploy",
+        "step": 4
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/main.yml:188",
+      "has": "gh release upload",
+      "what": "Upload assets to the GitHub release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "YoutubeDownloader",
+      "root": "YoutubeDownloader",
+      "argv": [
+        "zip",
+        "-r",
+        "../YoutubeDownloader.${{ matrix.rid }}.zip",
+        "."
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/main.yml:182",
+      "has": "zip -r",
+      "what": "Package the downloaded artifact for the current runtime before the release upload.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "zip",
+            "at": ".github/workflows/main.yml:182"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "build",
+        "-t:CSharpierFormat",
+        "--configuration",
+        "Release",
+        "--no-restore"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/main.yml:44",
+      "has": "dotnet build",
+      "what": "Checks the formatting of the C# code with CSharpier, through its build target.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "YoutubeDownloader",
+      "root": ".",
+      "argv": [
+        "mv",
+        "YoutubeDownloader/bin/publish/YTD.app",
+        "YoutubeDownloader/bin/publish/YoutubeDownloader.app"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/main.yml:94",
+      "has": "mv YoutubeDownloader/bin/publish/YTD.app YoutubeDownloader/bin/publish/YoutubeDownloader.app",
+      "what": "Gives the published macOS app its final name before it is packaged.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -376,7 +478,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": ".github/workflows/main.yml:15",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -386,7 +488,7 @@
           "how": "literal"
         }
       ],
-      "what": "Skips .NET SDK first-time welcome experience in CI."
+      "what": "Skips .NET SDK first-time welcome experience in CI. The dotnet command reads it."
     },
     {
       "name": "DOTNET_NOLOGO",
@@ -398,7 +500,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": ".github/workflows/main.yml:16",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -408,7 +510,7 @@
           "how": "literal"
         }
       ],
-      "what": "Suppresses the .NET CLI logo banner in CI."
+      "what": "Suppresses the .NET CLI logo banner in CI. The dotnet command reads it."
     },
     {
       "name": "DOTNET_CLI_TELEMETRY_OPTOUT",
@@ -420,7 +522,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": ".github/workflows/main.yml:17",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -430,7 +532,7 @@
           "how": "literal"
         }
       ],
-      "what": "Disables .NET CLI telemetry in CI."
+      "what": "Disables .NET CLI telemetry in CI. The dotnet command reads it."
     },
     {
       "name": "GITHUB_TOKEN",
@@ -536,12 +638,6 @@
       "unit": "YoutubeDownloader",
       "what": "No declared or plain CLI debug command for YoutubeDownloader",
       "why": "No .vscode/launch.json or CLI debug invocation is declared; attaching a .NET debugger relies on IDE tooling (MainViewModel.cs:53 inspects Debugger.IsAttached)."
-    },
-    {
-      "class": "other_kind",
-      "unit": null,
-      "what": "Non-lifecycle CI commands in .github/workflows/main.yml: CSharpier format check (dotnet build -t:CSharpierFormat --configuration Release --no-restore, line 44), macOS bundle rename (mv, line 94), release zip packaging (zip -r, line 182), and GitHub release commands (gh release create at line 133, gh release upload at line 188)",
-      "why": "Formatting verification and release packaging/publishing steps fall outside the five command kinds."
     },
     {
       "class": "secret_in_source",

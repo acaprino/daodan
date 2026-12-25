@@ -3,7 +3,7 @@
   "root": "stack-hexpm-92147c59",
   "scope": "sistema",
   "commit": "92147c5982cfdf4fe34f742efbf9ae5ecf069beb",
-  "made": "2026-11-29",
+  "made": "2026-12-23",
   "nodes": [
     {
       "name": "Hexpm",
@@ -1536,7 +1536,7 @@
       "what": "The worker mode of the release: the Oban queues, the schedules and the two queue consumers.",
       "proof": [
         {
-          "at": "lib/hexpm/application.ex:271",
+          "at": "lib/hexpm/application.ex:269",
           "has": "Hexpm.Hexdocs.Queue, Hexpm.Preview.Queue"
         },
         {
@@ -1973,7 +1973,9 @@
         "lib/hexpm/accounts/user.ex",
         "lib/hexpm/accounts/user_provider.ex",
         "lib/hexpm/accounts/reserved_username.ex",
-        "store:hexpm-db/users"
+        "store:hexpm-db/users",
+        "store:hexpm-db/user_providers",
+        "store:hexpm-db/reserved_usernames"
       ],
       "what": "A person or an organization's account, with its linked providers.",
       "on": [
@@ -1993,7 +1995,8 @@
       "members": [
         "lib/hexpm/accounts/email.ex",
         "lib/hexpm/accounts/blocked_email_domain.ex",
-        "store:hexpm-db/emails"
+        "store:hexpm-db/emails",
+        "store:hexpm-db/blocked_email_domains"
       ],
       "what": "An address of a user and whether it is verified.",
       "on": [
@@ -2097,8 +2100,10 @@
       "members": [
         "lib/hexpm/accounts/organization.ex",
         "lib/hexpm/accounts/organization_user.ex",
+        "lib/hexpm/accounts/organization_tfa_notification.ex",
         "store:hexpm-db/organizations",
-        "store:hexpm-db/organization_users"
+        "store:hexpm-db/organization_users",
+        "store:hexpm-db/organization_tfa_notifications"
       ],
       "what": "An organization with its members and its billing state.",
       "on": [
@@ -2118,7 +2123,8 @@
       "members": [
         "lib/hexpm/accounts/organization_invitation.ex",
         "lib/hexpm/accounts/organization_invitation_block.ex",
-        "store:hexpm-db/organization_invitations"
+        "store:hexpm-db/organization_invitations",
+        "store:hexpm-db/organization_invitation_blocks"
       ],
       "what": "An invitation to an organization or the block of its invitations.",
       "on": [
@@ -2181,7 +2187,11 @@
         "lib/hexpm/accounts/sso/failure.ex",
         "lib/hexpm/accounts/sso/authorization.ex",
         "store:hexpm-db/organization_sso_connections",
-        "store:hexpm-db/organization_sso_sessions"
+        "store:hexpm-db/organization_sso_sessions",
+        "store:hexpm-db/organization_sso_identities",
+        "store:hexpm-db/organization_sso_transactions",
+        "store:hexpm-db/organization_sso_failures",
+        "store:hexpm-db/organization_sso_authorizations"
       ],
       "what": "The identity provider of an organization, with the identities, the open sign-ins, the sessions and the failures.",
       "on": [
@@ -2222,7 +2232,9 @@
         "lib/hexpm/repository/package_dependant.ex",
         "lib/hexpm/repository/repository.ex",
         "store:hexpm-db/packages",
-        "store:hexpm-db/repositories"
+        "store:hexpm-db/repositories",
+        "store:hexpm-db/package_dependants",
+        "store:hexpm-db/reserved_packages"
       ],
       "what": "A package of the public or of a private repository.",
       "on": [
@@ -2244,7 +2256,8 @@
         "lib/hexpm/repository/requirement.ex",
         "lib/hexpm/repository/release_doc_files.ex",
         "store:hexpm-db/releases",
-        "store:hexpm-db/requirements"
+        "store:hexpm-db/requirements",
+        "store:hexpm-db/release_doc_files"
       ],
       "what": "A version of a package with its requirements, its retirement and its documentation files.",
       "on": [
@@ -2382,7 +2395,11 @@
         "lib/hexpm/security/advisory.ex",
         "lib/hexpm/security/advisory_affected_version.ex",
         "lib/hexpm/security/advisory_reference.ex",
-        "store:hexpm-db/security_advisories"
+        "store:hexpm-db/security_advisories",
+        "store:hexpm-db/security_advisory_affected_versions",
+        "store:hexpm-db/security_advisory_references",
+        "store:hexpm-db/security_advisory_affected_packages",
+        "store:hexpm-db/security_advisory_affected_releases"
       ],
       "what": "An advisory with the versions it affects.",
       "on": [
@@ -2484,7 +2501,8 @@
       "members": [
         "lib/hexpm/short_urls/short_url.ex",
         "lib/hexpm/short_urls/target.ex",
-        "store:hexpm-db/short_urls"
+        "store:hexpm-db/short_urls",
+        "store:hexpm-db/short_url_targets"
       ],
       "what": "A short address and its target.",
       "on": [
@@ -2523,7 +2541,8 @@
       "type": "filesystem",
       "inside": "Object store",
       "members": [
-        "lib/hexpm/store/local.ex"
+        "lib/hexpm/store/local.ex",
+        "store:local store"
       ],
       "what": "The folder that stands for every bucket in development and in the hex environment.",
       "proof": [
@@ -2538,7 +2557,8 @@
       "type": "filesystem",
       "inside": "Registry core",
       "members": [
-        "lib/hexpm/tmp_dir.ex"
+        "lib/hexpm/tmp_dir.ex",
+        "store:temporary folder"
       ],
       "what": "The tarballs and unpacked packages of the running jobs and uploads.",
       "proof": [
@@ -2553,7 +2573,8 @@
       "type": "filesystem",
       "inside": "Accounts",
       "members": [
-        "lib/hexpm/geo/geolix.ex"
+        "lib/hexpm/geo/geolix.ex",
+        "store:geoip file"
       ],
       "what": "The file of countries by address that the image carries.",
       "proof": [
@@ -2568,7 +2589,8 @@
       "type": "filesystem",
       "inside": "Billing client",
       "members": [
-        "lib/hexpm/billing/hexpm.ex"
+        "lib/hexpm/billing/hexpm.ex",
+        "store:billing token file"
       ],
       "what": "The file with the token of the billing service, read at every call.",
       "proof": [
@@ -3014,7 +3036,8 @@
       "registry": "aws.s3",
       "evidence": [
         "lib/hexpm/store/s3.ex:4",
-        "config/runtime.exs:66"
+        "lib/hexpm/store/store.ex:15",
+        "mix.exs:48"
       ],
       "family": "provider",
       "role": "storage of package files and registry",
@@ -3552,6 +3575,84 @@
           "has": "download.db-ip.com"
         }
       ]
+    },
+    {
+      "name": "Google Fonts",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "googlefonts",
+      "evidence": [
+        "lib/hexpm_web/templates/layout/root.html.heex:53",
+        "lib/hexpm_web/router.ex:35"
+      ],
+      "family": "provider",
+      "role": "typefaces of the site",
+      "mode": "style sheet linked by every page",
+      "what": "The host of the site's typefaces.",
+      "proof": [
+        {
+          "at": "lib/hexpm_web/templates/layout/root.html.heex:53",
+          "has": "fonts.googleapis.com"
+        }
+      ]
+    },
+    {
+      "name": "asciinema",
+      "type": "servizio o API",
+      "position": "external",
+      "evidence": [
+        "lib/hexpm_web/templates/blog/008-hex-v020-released.html.md:19",
+        "lib/hexpm_web/router.ex:38"
+      ],
+      "family": "provider",
+      "role": "player of terminal recordings",
+      "mode": "script inside one post of the blog",
+      "what": "The host of the recording that a post of the blog shows.",
+      "proof": [
+        {
+          "at": "lib/hexpm_web/templates/blog/008-hex-v020-released.html.md:19",
+          "has": "asciinema.org"
+        }
+      ]
+    },
+    {
+      "name": "Dependabot",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "dependabot",
+      "evidence": [
+        ".github/dependabot.yml:3"
+      ],
+      "family": "provider",
+      "role": "proposals of dependency updates",
+      "mode": "weekly schedule read from the repository",
+      "what": "The service of GitHub that opens the pull requests of the updates.",
+      "proof": [
+        {
+          "at": ".github/dependabot.yml:3",
+          "has": "github-actions"
+        }
+      ]
+    },
+    {
+      "name": "Docker Hub",
+      "type": "altro",
+      "position": "external",
+      "registry": "docker-hub",
+      "evidence": [
+        "Dockerfile:5",
+        "Dockerfile:69"
+      ],
+      "family": "provider",
+      "role": "registry of the base images",
+      "mode": "pull while the image is built",
+      "what": "The registry that holds the Elixir and Debian images the release image starts from.",
+      "proof": [
+        {
+          "at": "Dockerfile:5",
+          "has": "FROM"
+        }
+      ]
     }
   ],
   "flows": [
@@ -3642,8 +3743,8 @@
           "to": "Sendgrid",
           "data": "message",
           "kind": "trasferisce",
-          "cite": "config/config.exs:149",
-          "has": "Swoosh.Adapters.Sendgrid"
+          "cite": "lib/hexpm/accounts/users.ex:97",
+          "has": "Mailer.deliver!"
         }
       ]
     },
@@ -4096,8 +4197,8 @@
           "to": "Sendgrid",
           "data": "message",
           "kind": "trasferisce",
-          "cite": "config/config.exs:149",
-          "has": "Swoosh.Adapters.Sendgrid"
+          "cite": "lib/hexpm/accounts/users.ex:502",
+          "has": "Mailer.deliver!"
         },
         {
           "from": "Reset your password",
@@ -4394,6 +4495,22 @@
           "kind": "chiama",
           "cite": "lib/hexpm_web/controllers/api/oauth_controller.ex:165",
           "has": "poll_device_token"
+        },
+        {
+          "from": "OAuth server",
+          "to": "OAuth grant",
+          "data": "token and session of the device",
+          "kind": "scrive",
+          "cite": "lib/hexpm/oauth/device_codes.ex:306",
+          "has": "Repo.insert(changeset)"
+        },
+        {
+          "from": "OAuth API",
+          "to": "Hex client",
+          "data": "access and refresh tokens",
+          "kind": "trasferisce",
+          "cite": "lib/hexpm_web/controllers/api/oauth_controller.ex:171",
+          "has": "render(conn, :token"
         }
       ]
     },
@@ -4498,13 +4615,21 @@
           "to": "OAuth API",
           "data": "signed token of the job",
           "kind": "chiama",
+          "cite": "lib/hexpm_web/router.ex:734",
+          "has": "OAuthController, :token"
+        },
+        {
+          "from": "OAuth API",
+          "to": "Workload identities",
+          "data": "signed token to verify",
+          "kind": "chiama",
           "cite": "lib/hexpm_web/controllers/api/oauth_controller.ex:317",
           "has": "WorkloadIdentities.verify"
         },
         {
           "from": "OAuth API",
           "to": "Workload identities",
-          "data": "verified token and scope",
+          "data": "verified claims and scope",
           "kind": "chiama",
           "cite": "lib/hexpm_web/controllers/api/oauth_controller.ex:340",
           "has": "WorkloadIdentities.mint"
@@ -4611,7 +4736,8 @@
         "Repository file",
         "CDN invalidation",
         "Registry rebuild",
-        "CDN purge"
+        "CDN purge",
+        "E-mail"
       ],
       "entries": [
         {
@@ -4694,6 +4820,14 @@
           "kind": "attiva",
           "cite": "lib/hexpm/repository/releases.ex:499",
           "has": "enqueue_package"
+        },
+        {
+          "from": "Package publishing",
+          "to": "E-mail",
+          "data": "notice to the owners",
+          "kind": "chiama",
+          "cite": "lib/hexpm/repository/releases.ex:722",
+          "has": "Emails.package_published"
         }
       ]
     },
@@ -4708,7 +4842,8 @@
         "Package publishing",
         "Repository file",
         "Staged release",
-        "E-mail"
+        "E-mail",
+        "Outbox message"
       ],
       "entries": [
         {
@@ -4755,6 +4890,14 @@
           "kind": "chiama",
           "cite": "lib/hexpm/repository/staged_releases.ex:1045",
           "has": "Emails.staged_release"
+        },
+        {
+          "from": "Package publishing",
+          "to": "Outbox message",
+          "data": "notice to the approvers",
+          "kind": "scrive",
+          "cite": "lib/hexpm/repository/staged_releases.ex:1115",
+          "has": "Outbox.enqueue!"
         }
       ]
     },
@@ -4771,7 +4914,8 @@
         "Staged publication jobs",
         "Staged release",
         "Release",
-        "Repository file"
+        "Repository file",
+        "Registry rebuild"
       ],
       "entries": [
         {
@@ -4842,6 +4986,14 @@
           "kind": "scrive",
           "cite": "lib/hexpm/repository/staged_releases.ex:537",
           "has": "Repo.delete!"
+        },
+        {
+          "from": "Package publishing",
+          "to": "Registry rebuild",
+          "data": "package and repository to rebuild",
+          "kind": "attiva",
+          "cite": "lib/hexpm/repository/releases.ex:499",
+          "has": "RegistryWorker.enqueue_package"
         }
       ]
     },
@@ -5150,8 +5302,8 @@
           "to": "Documentation jobs",
           "data": "upload job",
           "kind": "attiva",
-          "cite": "lib/hexpm/hexdocs/workers.ex:2",
-          "has": "use Oban.Worker"
+          "cite": "lib/hexpm/hexdocs/workers.ex:18",
+          "has": "Hexpm.Hexdocs.upload("
         },
         {
           "from": "Documentation jobs",
@@ -5236,8 +5388,8 @@
           "to": "Documentation jobs",
           "data": "search job",
           "kind": "attiva",
-          "cite": "lib/hexpm/hexdocs/workers.ex:43",
-          "has": "use Oban.Worker"
+          "cite": "lib/hexpm/hexdocs/workers.ex:60",
+          "has": "Hexpm.Hexdocs.search("
         },
         {
           "from": "Documentation jobs",
@@ -5316,8 +5468,8 @@
           "to": "Preview jobs",
           "data": "preview job",
           "kind": "attiva",
-          "cite": "lib/hexpm/preview/workers.ex:2",
-          "has": "use Oban.Worker"
+          "cite": "lib/hexpm/preview/workers.ex:17",
+          "has": "Hexpm.Preview.upload("
         },
         {
           "from": "Preview jobs",
@@ -5395,8 +5547,8 @@
           "to": "Preview jobs",
           "data": "scan job",
           "kind": "attiva",
-          "cite": "lib/hexpm/secret_scan/worker.ex:13",
-          "has": "use Oban.Worker"
+          "cite": "lib/hexpm/secret_scan/worker.ex:23",
+          "has": "Hexpm.SecretScan.scan_key("
         },
         {
           "from": "Preview jobs",
@@ -5967,10 +6119,10 @@
         {
           "from": "Job queue",
           "to": "Diff jobs",
-          "data": "diff job",
+          "data": "Parse the diff job arguments before starting generation.",
           "kind": "attiva",
-          "cite": "lib/hexpm/diff/worker.ex:2",
-          "has": "use Oban.Worker"
+          "cite": "lib/hexpm/diff/worker.ex:15",
+          "has": "Request.from_args(args)"
         },
         {
           "from": "Diff jobs",
@@ -6553,7 +6705,6 @@
       "nodes": [
         "Organization admin",
         "Organization members",
-        "Organization dashboard",
         "Organizations",
         "Organization invitation",
         "E-mail",
@@ -6576,18 +6727,34 @@
         {
           "from": "Organization admin",
           "to": "Organization members",
-          "data": "address or username with a role",
+          "data": "address with a role",
           "kind": "attiva",
           "cite": "lib/hexpm_web/templates/dashboard/organization/components/members_tab.ex:518",
           "has": "/dashboard/orgs/"
         },
         {
-          "from": "Organization dashboard",
+          "from": "Organization admin",
+          "to": "Organization members",
+          "data": "username with a role",
+          "kind": "attiva",
+          "cite": "lib/hexpm_web/templates/dashboard/organization/components/members_tab.ex:471",
+          "has": "/dashboard/orgs/"
+        },
+        {
+          "from": "Organization members",
           "to": "Organizations",
-          "data": "invitation",
+          "data": "invitation of an address",
           "kind": "chiama",
           "cite": "lib/hexpm_web/controllers/dashboard/organization_controller.ex:326",
           "has": "OrganizationInvitations.invite"
+        },
+        {
+          "from": "Organization members",
+          "to": "Organizations",
+          "data": "invitation of a user",
+          "kind": "chiama",
+          "cite": "lib/hexpm_web/controllers/dashboard/organization_controller.ex:177",
+          "has": "OrganizationInvitations.invite_user("
         },
         {
           "from": "Organizations",
@@ -6868,7 +7035,6 @@
       "nodes": [
         "Organization admin",
         "Organization policies",
-        "Organization dashboard",
         "Registry files",
         "Dependency policy",
         "Repository file",
@@ -6897,7 +7063,7 @@
           "has": "/policies\""
         },
         {
-          "from": "Organization dashboard",
+          "from": "Organization policies",
           "to": "Registry files",
           "data": "policy",
           "kind": "chiama",
@@ -7098,7 +7264,9 @@
         "Erasure jobs",
         "Object store",
         "Slack",
-        "Outbox message"
+        "Outbox message",
+        "Deletion record",
+        "CDN invalidation"
       ],
       "entries": [
         {
@@ -7149,10 +7317,10 @@
         {
           "from": "Job queue",
           "to": "Erasure jobs",
-          "data": "job of the stored files",
+          "data": "The worker receives the persisted job arguments for erasing the files.",
           "kind": "attiva",
-          "cite": "lib/hexpm/accounts/organization_data_worker.ex:21",
-          "has": "use Oban.Worker"
+          "cite": "lib/hexpm/accounts/organization_data_worker.ex:44",
+          "has": "def perform(%Oban.Job"
         },
         {
           "from": "Erasure jobs",
@@ -7169,6 +7337,30 @@
           "kind": "trasferisce",
           "cite": "lib/hexpm/accounts/organization_deletions.ex:78",
           "has": "Hexpm.Slack.post"
+        },
+        {
+          "from": "Erasure jobs",
+          "to": "Administrative tasks",
+          "data": "organization to record as deleted",
+          "kind": "chiama",
+          "cite": "lib/hexpm/accounts/organization_data_worker.ex:78",
+          "has": "Backups.delete_organization"
+        },
+        {
+          "from": "Administrative tasks",
+          "to": "Deletion record",
+          "data": "name and date for the backup",
+          "kind": "scrive",
+          "cite": "lib/hexpm/backups.ex:19",
+          "has": "Store.put(:deletions_bucket"
+        },
+        {
+          "from": "Erasure jobs",
+          "to": "CDN invalidation",
+          "data": "keys of the deleted objects",
+          "kind": "chiama",
+          "cite": "lib/hexpm/accounts/organization_data_worker.ex:145",
+          "has": "CDN.purge"
         }
       ]
     },
@@ -7798,8 +7990,8 @@
           "to": "E-mail delivery",
           "data": "delivery job",
           "kind": "attiva",
-          "cite": "lib/hexpm/emails/outbox_worker.ex:2",
-          "has": "use Oban.Worker"
+          "cite": "lib/hexpm/emails/outbox_worker.ex:32",
+          "has": "perform_entry(outbox_entry_id)"
         },
         {
           "from": "Outbox message",
@@ -7822,8 +8014,8 @@
           "to": "Sendgrid",
           "data": "message",
           "kind": "trasferisce",
-          "cite": "config/config.exs:149",
-          "has": "Swoosh.Adapters.Sendgrid"
+          "cite": "lib/hexpm/emails/outbox_worker.ex:134",
+          "has": "Mailer.deliver!"
         }
       ]
     },
@@ -7918,8 +8110,8 @@
           "to": "Sendgrid",
           "data": "message",
           "kind": "trasferisce",
-          "cite": "config/config.exs:149",
-          "has": "Swoosh.Adapters.Sendgrid"
+          "cite": "lib/hexpm/repository/typosquat_worker.ex:56",
+          "has": "Mailer.deliver!"
         }
       ]
     },
@@ -7985,7 +8177,8 @@
         "Sign-on enforcement",
         "Single sign-on",
         "Sign-on connection",
-        "Outbox message"
+        "Outbox message",
+        "API key"
       ],
       "entries": [
         {
@@ -7998,6 +8191,10 @@
         {
           "node": "Outbox message",
           "what": "notices to the members"
+        },
+        {
+          "node": "API key",
+          "what": "refused keys no longer reach the organization"
         }
       ],
       "arrows": [
@@ -8024,6 +8221,14 @@
           "kind": "scrive",
           "cite": "lib/hexpm/accounts/sso/enforcement.ex:548",
           "has": "Outbox.enqueue!"
+        },
+        {
+          "from": "Single sign-on",
+          "to": "API key",
+          "data": "removal of the organization's permissions, or revocation",
+          "kind": "scrive",
+          "cite": "lib/hexpm/accounts/sso/enforcement.ex:742",
+          "has": "Repo.update_all"
         }
       ]
     },
@@ -8878,7 +9083,7 @@
         {
           "node": "Organization",
           "kind": "cambio di un dato",
-          "what": "an organization is created, renamed or deleted"
+          "what": "an organization is created, made from a user or deleted"
         }
       ],
       "effects": [
@@ -9039,13 +9244,14 @@
         "Release image",
         "DB-IP",
         "Google Container Registry",
-        "Sentry"
+        "Sentry",
+        "Docker Hub"
       ],
       "entries": [
         {
           "node": "CI workflow",
           "kind": "evento del repository",
-          "what": "a push or a pull request"
+          "what": "a push; for a pull request from a fork the image is built and not pushed"
         }
       ],
       "effects": [
@@ -9070,6 +9276,14 @@
           "kind": "chiama",
           "cite": ".github/workflows/main.yml:287",
           "has": "docker/build-push-action"
+        },
+        {
+          "from": "Release image",
+          "to": "Docker Hub",
+          "data": "base images",
+          "kind": "chiama",
+          "cite": "Dockerfile:5",
+          "has": "FROM"
         },
         {
           "from": "Release image",
@@ -9221,6 +9435,2898 @@
           "has": "Store.put(:preview_bucket"
         }
       ]
+    },
+    {
+      "name": "Password change",
+      "area": "accesso e identità",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Account holder",
+        "Account security",
+        "Accounts",
+        "User",
+        "Session",
+        "E-mail"
+      ],
+      "entries": [
+        {
+          "node": "Account security",
+          "kind": "controllo dell'interfaccia",
+          "what": "the form of a new password is sent"
+        }
+      ],
+      "effects": [
+        {
+          "node": "User",
+          "what": "the new password, with the other sessions and tokens revoked"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Account holder",
+          "to": "Account security",
+          "data": "current and new password",
+          "kind": "attiva",
+          "cite": "lib/hexpm_web/templates/dashboard/security/components/password_card.ex:35",
+          "has": "/dashboard/security/change-password"
+        },
+        {
+          "from": "Account security",
+          "to": "Accounts",
+          "data": "new password",
+          "kind": "chiama",
+          "cite": "lib/hexpm_web/controllers/dashboard/security_controller.ex:164",
+          "has": "Users.update_password"
+        },
+        {
+          "from": "Accounts",
+          "to": "User",
+          "data": "new password hash",
+          "kind": "scrive",
+          "cite": "lib/hexpm/accounts/users.ex:374",
+          "has": "Multi.update(:user"
+        },
+        {
+          "from": "Accounts",
+          "to": "Session",
+          "data": "revocation of the sessions",
+          "kind": "scrive",
+          "cite": "lib/hexpm/accounts/users.ex:377",
+          "has": "Multi.update_all(:revoke_sessions"
+        },
+        {
+          "from": "Accounts",
+          "to": "E-mail",
+          "data": "notice",
+          "kind": "chiama",
+          "cite": "lib/hexpm/accounts/users.ex:388",
+          "has": "Emails.password_changed"
+        }
+      ]
+    },
+    {
+      "name": "GitHub account connection",
+      "area": "accesso e identità",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Account holder",
+        "Account security",
+        "Log in",
+        "GitHub OAuth",
+        "Accounts",
+        "User"
+      ],
+      "entries": [
+        {
+          "node": "Account security",
+          "kind": "controllo dell'interfaccia",
+          "what": "the button that connects GitHub is pressed"
+        }
+      ],
+      "effects": [
+        {
+          "node": "User",
+          "what": "the account can sign in with GitHub"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Account holder",
+          "to": "Account security",
+          "data": "choice of GitHub",
+          "kind": "attiva",
+          "cite": "lib/hexpm_web/templates/dashboard/security/components/connected_accounts_card.ex:51",
+          "has": "/dashboard/security/connect-github"
+        },
+        {
+          "from": "Account security",
+          "to": "Log in",
+          "data": "start of the GitHub authorization",
+          "kind": "chiama",
+          "cite": "lib/hexpm_web/controllers/dashboard/security_controller.ex:186",
+          "has": "/auth/github"
+        },
+        {
+          "from": "Log in",
+          "to": "GitHub OAuth",
+          "data": "redirect to the authorization",
+          "kind": "chiama",
+          "cite": "lib/hexpm_web/controllers/auth_controller.ex:5",
+          "has": "plug Ueberauth"
+        },
+        {
+          "from": "GitHub OAuth",
+          "to": "Log in",
+          "data": "identity of the person",
+          "kind": "trasferisce",
+          "cite": "lib/hexpm_web/router.ex:228",
+          "has": "AuthController, :callback"
+        },
+        {
+          "from": "Log in",
+          "to": "Accounts",
+          "data": "provider and its id",
+          "kind": "chiama",
+          "cite": "lib/hexpm_web/controllers/auth_controller.ex:200",
+          "has": "UserProviders.create"
+        },
+        {
+          "from": "Accounts",
+          "to": "User",
+          "data": "linked provider",
+          "kind": "scrive",
+          "cite": "lib/hexpm/accounts/user_providers.ex:22",
+          "has": "Multi.insert(:user_provider"
+        }
+      ]
+    },
+    {
+      "name": "Session revocation",
+      "area": "accesso e identità",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Account holder",
+        "Account security",
+        "Accounts",
+        "Log in",
+        "Session"
+      ],
+      "entries": [
+        {
+          "node": "Account security",
+          "kind": "controllo dell'interfaccia",
+          "what": "the revoke button of a session is pressed"
+        },
+        {
+          "node": "Log in",
+          "kind": "rotta",
+          "what": "POST /logout"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Session",
+          "what": "the session is closed"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Account holder",
+          "to": "Account security",
+          "data": "session to close",
+          "kind": "attiva",
+          "cite": "lib/hexpm_web/templates/dashboard/session/components/revoke_session_modal.ex:50",
+          "has": "/dashboard/sessions"
+        },
+        {
+          "from": "Account security",
+          "to": "Accounts",
+          "data": "session to close",
+          "kind": "chiama",
+          "cite": "lib/hexpm_web/controllers/dashboard/session_controller.ex:52",
+          "has": "UserSessions.revoke"
+        },
+        {
+          "from": "Account holder",
+          "to": "Log in",
+          "data": "sign-out",
+          "kind": "attiva",
+          "cite": "lib/hexpm_web/components/navbar.ex:366",
+          "has": "/logout"
+        },
+        {
+          "from": "Log in",
+          "to": "Accounts",
+          "data": "current session",
+          "kind": "chiama",
+          "cite": "lib/hexpm_web/controllers/login_controller.ex:72",
+          "has": "UserSessions.revoke"
+        },
+        {
+          "from": "Accounts",
+          "to": "Session",
+          "data": "revocation date",
+          "kind": "scrive",
+          "cite": "lib/hexpm/user_sessions.ex:308",
+          "has": "Multi.update(:session"
+        }
+      ]
+    },
+    {
+      "name": "E-mail address addition",
+      "area": "dati dell'utente",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Account holder",
+        "Profile and e-mail",
+        "Accounts",
+        "E-mail address",
+        "E-mail"
+      ],
+      "entries": [
+        {
+          "node": "Profile and e-mail",
+          "kind": "controllo dell'interfaccia",
+          "what": "the form of a new address is sent"
+        }
+      ],
+      "effects": [
+        {
+          "node": "E-mail address",
+          "what": "an address that is not verified"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Account holder",
+          "to": "Profile and e-mail",
+          "data": "address",
+          "kind": "attiva",
+          "cite": "lib/hexpm_web/templates/dashboard/email/components/add_email_modal.ex:32",
+          "has": "/dashboard/email"
+        },
+        {
+          "from": "Profile and e-mail",
+          "to": "Accounts",
+          "data": "address",
+          "kind": "chiama",
+          "cite": "lib/hexpm_web/controllers/dashboard/email_controller.ex:16",
+          "has": "Users.add_email"
+        },
+        {
+          "from": "Accounts",
+          "to": "E-mail address",
+          "data": "address with its key",
+          "kind": "scrive",
+          "cite": "lib/hexpm/accounts/users.ex:566",
+          "has": "Multi.insert(:email"
+        },
+        {
+          "from": "Accounts",
+          "to": "E-mail",
+          "data": "verification message",
+          "kind": "chiama",
+          "cite": "lib/hexpm/accounts/users.ex:573",
+          "has": "Emails.verification"
+        }
+      ]
+    },
+    {
+      "name": "API key revocation",
+      "area": "accesso e identità",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Account holder",
+        "User keys",
+        "Accounts",
+        "Hex client",
+        "Accounts API",
+        "API key",
+        "E-mail"
+      ],
+      "entries": [
+        {
+          "node": "User keys",
+          "kind": "controllo dell'interfaccia",
+          "what": "the revoke button of a key is pressed"
+        },
+        {
+          "node": "Accounts API",
+          "kind": "rotta",
+          "what": "DELETE /api/keys/:name"
+        }
+      ],
+      "effects": [
+        {
+          "node": "API key",
+          "what": "the key and its tokens are refused"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Account holder",
+          "to": "User keys",
+          "data": "name of the key",
+          "kind": "attiva",
+          "cite": "lib/hexpm_web/templates/dashboard/key/components/revoke_key_modal.ex:32",
+          "has": "@delete_key_path"
+        },
+        {
+          "from": "User keys",
+          "to": "Accounts",
+          "data": "name of the key",
+          "kind": "chiama",
+          "cite": "lib/hexpm_web/controllers/dashboard/key_controller.ex:16",
+          "has": "Keys.revoke"
+        },
+        {
+          "from": "Hex client",
+          "to": "Accounts API",
+          "data": "name of the key",
+          "kind": "chiama",
+          "cite": "lib/hexpm_web/router.ex:721",
+          "has": "KeyController, :delete"
+        },
+        {
+          "from": "Accounts API",
+          "to": "Accounts",
+          "data": "name of the key",
+          "kind": "chiama",
+          "cite": "lib/hexpm_web/controllers/api/key_controller.ex:88",
+          "has": "Keys.revoke"
+        },
+        {
+          "from": "Accounts",
+          "to": "API key",
+          "data": "revocation",
+          "kind": "scrive",
+          "cite": "lib/hexpm/accounts/keys.ex:122",
+          "has": "Key.revoke(key)"
+        },
+        {
+          "from": "Accounts",
+          "to": "E-mail",
+          "data": "notice",
+          "kind": "chiama",
+          "cite": "lib/hexpm/accounts/keys.ex:135",
+          "has": "Emails.api_key_revoked"
+        }
+      ]
+    },
+    {
+      "name": "API key exchange for a token",
+      "area": "accesso e identità",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Hex client",
+        "OAuth API",
+        "OAuth server",
+        "OAuth grant"
+      ],
+      "entries": [
+        {
+          "node": "OAuth API",
+          "kind": "rotta",
+          "what": "POST /api/oauth/token with the client credentials grant"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Hex client",
+          "what": "a short-lived token"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Hex client",
+          "to": "OAuth API",
+          "data": "API key and scopes",
+          "kind": "chiama",
+          "cite": "lib/hexpm_web/router.ex:734",
+          "has": "OAuthController, :token"
+        },
+        {
+          "from": "OAuth API",
+          "to": "OAuth server",
+          "data": "owner of the key and scopes",
+          "kind": "chiama",
+          "cite": "lib/hexpm_web/controllers/api/oauth_controller.ex:260",
+          "has": "Tokens.create_session_and_token_for_api_key"
+        },
+        {
+          "from": "OAuth server",
+          "to": "OAuth grant",
+          "data": "token bound to the key",
+          "kind": "scrive",
+          "cite": "lib/hexpm/oauth/tokens.ex:254",
+          "has": "Repo.insert()"
+        },
+        {
+          "from": "OAuth API",
+          "to": "Hex client",
+          "data": "access token",
+          "kind": "trasferisce",
+          "cite": "lib/hexpm_web/controllers/api/oauth_controller.ex:271",
+          "has": "render(conn, :token"
+        }
+      ]
+    },
+    {
+      "name": "OAuth token refresh",
+      "area": "accesso e identità",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Hex client",
+        "OAuth API",
+        "OAuth server",
+        "OAuth grant"
+      ],
+      "entries": [
+        {
+          "node": "OAuth API",
+          "kind": "rotta",
+          "what": "POST /api/oauth/token with the refresh token grant"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Hex client",
+          "what": "a new pair of tokens"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Hex client",
+          "to": "OAuth API",
+          "data": "refresh token",
+          "kind": "chiama",
+          "cite": "lib/hexpm_web/router.ex:734",
+          "has": "OAuthController, :token"
+        },
+        {
+          "from": "OAuth API",
+          "to": "OAuth server",
+          "data": "token to replace",
+          "kind": "chiama",
+          "cite": "lib/hexpm_web/controllers/api/oauth_controller.ex:196",
+          "has": "Tokens.revoke_and_create_token"
+        },
+        {
+          "from": "OAuth server",
+          "to": "OAuth grant",
+          "data": "revocation of the old token and the new one",
+          "kind": "scrive",
+          "cite": "lib/hexpm/oauth/tokens.ex:373",
+          "has": "Repo.update!(revoke_changeset(token))"
+        },
+        {
+          "from": "OAuth API",
+          "to": "Hex client",
+          "data": "access and refresh tokens",
+          "kind": "trasferisce",
+          "cite": "lib/hexpm_web/controllers/api/oauth_controller.ex:207",
+          "has": "render(conn, :token"
+        }
+      ]
+    },
+    {
+      "name": "OAuth token revocation",
+      "area": "accesso e identità",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Hex client",
+        "OAuth API",
+        "Accounts",
+        "OAuth grant",
+        "Session"
+      ],
+      "entries": [
+        {
+          "node": "OAuth API",
+          "kind": "rotta",
+          "what": "POST /api/oauth/revoke"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Session",
+          "what": "the session of the client is closed"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Hex client",
+          "to": "OAuth API",
+          "data": "token to revoke",
+          "kind": "chiama",
+          "cite": "lib/hexpm_web/router.ex:736",
+          "has": "OAuthController, :revoke"
+        },
+        {
+          "from": "OAuth API",
+          "to": "Accounts",
+          "data": "token of a session",
+          "kind": "chiama",
+          "cite": "lib/hexpm_web/controllers/api/oauth_controller.ex:610",
+          "has": "UserSessions.revoke_for_oauth_token"
+        },
+        {
+          "from": "Accounts",
+          "to": "OAuth grant",
+          "data": "revocation of the tokens of the session",
+          "kind": "scrive",
+          "cite": "lib/hexpm/user_sessions.ex:279",
+          "has": "Ecto.Multi.update_all("
+        },
+        {
+          "from": "Accounts",
+          "to": "Session",
+          "data": "revocation date",
+          "kind": "scrive",
+          "cite": "lib/hexpm/user_sessions.ex:284",
+          "has": "Ecto.Multi.update(:session"
+        }
+      ]
+    },
+    {
+      "name": "Authorization of a client session for an organization",
+      "area": "accesso e identità",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Hex client",
+        "OAuth API",
+        "Single sign-on",
+        "Sign-on connection",
+        "Account holder",
+        "Organization sign-on",
+        "Identity provider"
+      ],
+      "entries": [
+        {
+          "node": "OAuth API",
+          "kind": "rotta",
+          "what": "POST /api/oauth/organization_authorization"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Sign-on connection",
+          "what": "the session of the client reaches the organization"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Hex client",
+          "to": "OAuth API",
+          "data": "names of the organizations",
+          "kind": "chiama",
+          "cite": "lib/hexpm_web/router.ex:728",
+          "has": "SSOAuthorizationController, :create"
+        },
+        {
+          "from": "OAuth API",
+          "to": "Single sign-on",
+          "data": "session and organizations",
+          "kind": "chiama",
+          "cite": "lib/hexpm_web/controllers/api/sso_authorization_controller.ex:12",
+          "has": "SSO.request_authorization"
+        },
+        {
+          "from": "Single sign-on",
+          "to": "Sign-on connection",
+          "data": "request with its code",
+          "kind": "scrive",
+          "cite": "lib/hexpm/accounts/sso.ex:1466",
+          "has": "Repo.insert!(log: false)"
+        },
+        {
+          "from": "Account holder",
+          "to": "Organization sign-on",
+          "data": "organization to authorize",
+          "kind": "attiva",
+          "cite": "lib/hexpm_web/templates/sso/authorize.html.heex:39",
+          "has": "/organizations/authorize"
+        },
+        {
+          "from": "Organization sign-on",
+          "to": "Single sign-on",
+          "data": "sign-in for the client's session",
+          "kind": "chiama",
+          "cite": "lib/hexpm_web/controllers/sso_controller.ex:510",
+          "has": "SSO.start_login("
+        },
+        {
+          "from": "Organization sign-on",
+          "to": "Identity provider",
+          "data": "redirect to the authorization",
+          "kind": "chiama",
+          "cite": "lib/hexpm_web/controllers/sso_controller.ex:522",
+          "has": "redirect(external: uri)"
+        },
+        {
+          "from": "Organization sign-on",
+          "to": "Single sign-on",
+          "data": "request that is satisfied",
+          "kind": "chiama",
+          "cite": "lib/hexpm_web/controllers/sso_controller.ex:436",
+          "has": "SSO.consume_authorization!"
+        }
+      ]
+    },
+    {
+      "name": "Identity linking at the first sign-on",
+      "area": "accesso e identità",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Account holder",
+        "Organization sign-on",
+        "Single sign-on",
+        "Sign-on connection"
+      ],
+      "entries": [
+        {
+          "node": "Organization sign-on",
+          "kind": "controllo dell'interfaccia",
+          "what": "the link form is confirmed"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Sign-on connection",
+          "what": "the identity belongs to the account"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Account holder",
+          "to": "Organization sign-on",
+          "data": "confirmation",
+          "kind": "attiva",
+          "cite": "lib/hexpm_web/templates/sso/link.html.heex:24",
+          "has": "/sso/link"
+        },
+        {
+          "from": "Organization sign-on",
+          "to": "Single sign-on",
+          "data": "pending link",
+          "kind": "chiama",
+          "cite": "lib/hexpm_web/controllers/sso_controller.ex:385",
+          "has": "SSO.complete_link("
+        },
+        {
+          "from": "Single sign-on",
+          "to": "Sign-on connection",
+          "data": "identity of the account",
+          "kind": "scrive",
+          "cite": "lib/hexpm/accounts/sso.ex:1013",
+          "has": "Repo.insert(identity"
+        }
+      ]
+    },
+    {
+      "name": "Sign-on enforcement setting",
+      "area": "accesso e identità",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Organization admin",
+        "Organization single sign-on",
+        "Single sign-on",
+        "Sign-on connection",
+        "Outbox message"
+      ],
+      "entries": [
+        {
+          "node": "Organization single sign-on",
+          "kind": "controllo dell'interfaccia",
+          "what": "the enforcement form is sent"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Sign-on connection",
+          "what": "the mode and its date"
+        },
+        {
+          "node": "Outbox message",
+          "what": "notices to the members"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Organization admin",
+          "to": "Organization single sign-on",
+          "data": "mode, date and treatment of personal keys",
+          "kind": "attiva",
+          "cite": "lib/hexpm_web/templates/dashboard/organization/components/sso_tab.ex:428",
+          "has": "sso/enforcement\""
+        },
+        {
+          "from": "Organization single sign-on",
+          "to": "Single sign-on",
+          "data": "enforcement",
+          "kind": "chiama",
+          "cite": "lib/hexpm_web/controllers/dashboard/organization_sso_controller.ex:289",
+          "has": "SSO.configure_enforcement"
+        },
+        {
+          "from": "Single sign-on",
+          "to": "Sign-on connection",
+          "data": "enforcement",
+          "kind": "scrive",
+          "cite": "lib/hexpm/accounts/sso.ex:662",
+          "has": "Repo.update(changeset)"
+        },
+        {
+          "from": "Single sign-on",
+          "to": "Outbox message",
+          "data": "notices of the change",
+          "kind": "scrive",
+          "cite": "lib/hexpm/accounts/sso/enforcement.ex:548",
+          "has": "Outbox.enqueue!("
+        }
+      ]
+    },
+    {
+      "name": "Provisioning token generation",
+      "area": "accesso e identità",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Organization admin",
+        "Organization single sign-on",
+        "Single sign-on",
+        "Sign-on connection"
+      ],
+      "entries": [
+        {
+          "node": "Organization single sign-on",
+          "kind": "controllo dell'interfaccia",
+          "what": "the token is generated"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Sign-on connection",
+          "what": "a new token, shown once"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Organization admin",
+          "to": "Organization single sign-on",
+          "data": "request of a token",
+          "kind": "attiva",
+          "cite": "lib/hexpm_web/templates/dashboard/organization/components/sso_tab.ex:397",
+          "has": "sso/scim/generate"
+        },
+        {
+          "from": "Organization single sign-on",
+          "to": "Single sign-on",
+          "data": "settings of the token",
+          "kind": "chiama",
+          "cite": "lib/hexpm_web/controllers/dashboard/organization_sso_controller.ex:233",
+          "has": "SSO.generate_scim_token"
+        },
+        {
+          "from": "Single sign-on",
+          "to": "Sign-on connection",
+          "data": "hash of the token",
+          "kind": "scrive",
+          "cite": "lib/hexpm/accounts/sso.ex:662",
+          "has": "Repo.update(changeset)"
+        }
+      ]
+    },
+    {
+      "name": "Two-factor requirement of an organization",
+      "area": "accesso e identità",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Organization admin",
+        "Organization members",
+        "Organizations",
+        "Organization",
+        "Outbox message"
+      ],
+      "entries": [
+        {
+          "node": "Organization members",
+          "kind": "controllo dell'interfaccia",
+          "what": "the two-factor policy is sent"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Organization",
+          "what": "the date from which the second factor is required"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Organization admin",
+          "to": "Organization members",
+          "data": "policy",
+          "kind": "attiva",
+          "cite": "lib/hexpm_web/templates/dashboard/organization/components/members_tab.ex:61",
+          "has": "/tfa\""
+        },
+        {
+          "from": "Organization members",
+          "to": "Organizations",
+          "data": "policy",
+          "kind": "chiama",
+          "cite": "lib/hexpm_web/controllers/dashboard/organization_controller.ex:118",
+          "has": "OrganizationTFA.configure"
+        },
+        {
+          "from": "Organizations",
+          "to": "Organization",
+          "data": "required date and revision",
+          "kind": "scrive",
+          "cite": "lib/hexpm/accounts/organization_tfa.ex:110",
+          "has": "Repo.update()"
+        },
+        {
+          "from": "Organizations",
+          "to": "Outbox message",
+          "data": "notice of the change",
+          "kind": "scrive",
+          "cite": "lib/hexpm/accounts/organization_tfa_notifications.ex:201",
+          "has": "Outbox.enqueue!"
+        }
+      ]
+    },
+    {
+      "name": "Organization member removal",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Organization admin",
+        "Organization members",
+        "Organizations",
+        "Hex client",
+        "Accounts API",
+        "Organization"
+      ],
+      "entries": [
+        {
+          "node": "Organization members",
+          "kind": "controllo dell'interfaccia",
+          "what": "the removal of a member is confirmed"
+        },
+        {
+          "node": "Accounts API",
+          "kind": "rotta",
+          "what": "DELETE /api/orgs/:organization/members/:name"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Organization",
+          "what": "the person is no longer a member"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Organization admin",
+          "to": "Organization members",
+          "data": "member to remove",
+          "kind": "attiva",
+          "cite": "lib/hexpm_web/templates/dashboard/organization/components/members_tab.ex:440",
+          "has": "/dashboard/orgs/"
+        },
+        {
+          "from": "Organization members",
+          "to": "Organizations",
+          "data": "member to remove",
+          "kind": "chiama",
+          "cite": "lib/hexpm_web/controllers/dashboard/organization_controller.ex:261",
+          "has": "Organizations.remove_member"
+        },
+        {
+          "from": "Hex client",
+          "to": "Accounts API",
+          "data": "member to remove",
+          "kind": "chiama",
+          "cite": "lib/hexpm_web/router.ex:681",
+          "has": "OrganizationUserController, :delete"
+        },
+        {
+          "from": "Accounts API",
+          "to": "Organizations",
+          "data": "member to remove",
+          "kind": "chiama",
+          "cite": "lib/hexpm_web/controllers/api/organization_user_controller.ex:156",
+          "has": "Organizations.remove_member"
+        },
+        {
+          "from": "Organizations",
+          "to": "Organization",
+          "data": "removal of the member",
+          "kind": "scrive",
+          "cite": "lib/hexpm/accounts/organizations.ex:397",
+          "has": "Multi.delete(:organization_user"
+        }
+      ]
+    },
+    {
+      "name": "Member role change",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Organization admin",
+        "Organization members",
+        "Organizations",
+        "Hex client",
+        "Accounts API",
+        "Organization"
+      ],
+      "entries": [
+        {
+          "node": "Organization members",
+          "kind": "controllo dell'interfaccia",
+          "what": "another role is chosen for a member"
+        },
+        {
+          "node": "Accounts API",
+          "kind": "rotta",
+          "what": "POST /api/orgs/:organization/members/:name"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Organization",
+          "what": "the member has the new role"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Organization admin",
+          "to": "Organization members",
+          "data": "member and role",
+          "kind": "attiva",
+          "cite": "lib/hexpm_web/templates/dashboard/organization/components/members_tab.ex:249",
+          "has": "/dashboard/orgs/"
+        },
+        {
+          "from": "Organization members",
+          "to": "Organizations",
+          "data": "member and role",
+          "kind": "chiama",
+          "cite": "lib/hexpm_web/controllers/dashboard/organization_controller.ex:294",
+          "has": "Organizations.change_role"
+        },
+        {
+          "from": "Hex client",
+          "to": "Accounts API",
+          "data": "member and role",
+          "kind": "chiama",
+          "cite": "lib/hexpm_web/router.ex:680",
+          "has": "OrganizationUserController, :update"
+        },
+        {
+          "from": "Accounts API",
+          "to": "Organizations",
+          "data": "member and role",
+          "kind": "chiama",
+          "cite": "lib/hexpm_web/controllers/api/organization_user_controller.ex:130",
+          "has": "Organizations.change_role"
+        },
+        {
+          "from": "Organizations",
+          "to": "Organization",
+          "data": "role of the member",
+          "kind": "scrive",
+          "cite": "lib/hexpm/accounts/organizations.ex:436",
+          "has": "Multi.update(:organization_user"
+        }
+      ]
+    },
+    {
+      "name": "Organization key generation",
+      "area": "accesso e identità",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Organization admin",
+        "Organization keys and workload identities",
+        "Accounts",
+        "API key"
+      ],
+      "entries": [
+        {
+          "node": "Organization keys and workload identities",
+          "kind": "controllo dell'interfaccia",
+          "what": "the form of the organization's key is sent"
+        }
+      ],
+      "effects": [
+        {
+          "node": "API key",
+          "what": "a key of the organization"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Organization admin",
+          "to": "Organization keys and workload identities",
+          "data": "name and permissions",
+          "kind": "attiva",
+          "cite": "lib/hexpm_web/router.ex:555",
+          "has": "OrganizationController, :create_key"
+        },
+        {
+          "from": "Organization keys and workload identities",
+          "to": "Accounts",
+          "data": "new key",
+          "kind": "chiama",
+          "cite": "lib/hexpm_web/controllers/dashboard/organization_controller.ex:1057",
+          "has": "Keys.create"
+        },
+        {
+          "from": "Accounts",
+          "to": "API key",
+          "data": "key",
+          "kind": "scrive",
+          "cite": "lib/hexpm/accounts/keys.ex:102",
+          "has": "Multi.insert(:key"
+        }
+      ]
+    },
+    {
+      "name": "Organization workload identity registration",
+      "area": "accesso e identità",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Organization admin",
+        "Organization keys and workload identities",
+        "Workload identities",
+        "GitHub",
+        "Workload identity"
+      ],
+      "entries": [
+        {
+          "node": "Organization keys and workload identities",
+          "kind": "controllo dell'interfaccia",
+          "what": "the identity's form is sent"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Workload identity",
+          "what": "the workload may publish for the organization"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Organization admin",
+          "to": "Organization keys and workload identities",
+          "data": "repository, workflow and packages",
+          "kind": "attiva",
+          "cite": "lib/hexpm_web/templates/dashboard/organization/components/workload_identities_tab.ex:192",
+          "has": "form_action(@organization, @editing)"
+        },
+        {
+          "from": "Organization keys and workload identities",
+          "to": "Workload identities",
+          "data": "new identity",
+          "kind": "chiama",
+          "cite": "lib/hexpm_web/controllers/dashboard/organization_controller.ex:1114",
+          "has": "WorkloadIdentities.create"
+        },
+        {
+          "from": "Workload identities",
+          "to": "GitHub",
+          "data": "names to resolve into permanent ids",
+          "kind": "chiama",
+          "cite": "lib/hexpm/workload_identities/provider/github.ex:281",
+          "has": "Hexpm.HTTP.impl().get"
+        },
+        {
+          "from": "Workload identities",
+          "to": "Workload identity",
+          "data": "identity",
+          "kind": "scrive",
+          "cite": "lib/hexpm/workload_identities.ex:387",
+          "has": "Multi.insert(:workload_identity"
+        }
+      ]
+    },
+    {
+      "name": "Staged publishing requirement",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Package maintainer",
+        "Package settings",
+        "Package publishing",
+        "Package",
+        "Organization admin",
+        "Organization dashboard",
+        "Organization",
+        "Outbox message"
+      ],
+      "entries": [
+        {
+          "node": "Package settings",
+          "kind": "controllo dell'interfaccia",
+          "what": "staged publishing is switched for a package"
+        },
+        {
+          "node": "Organization dashboard",
+          "kind": "controllo dell'interfaccia",
+          "what": "staged publishing is switched for an organization"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Package",
+          "what": "releases need an approval"
+        },
+        {
+          "node": "Organization",
+          "what": "releases of its packages need an approval"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Package maintainer",
+          "to": "Package settings",
+          "data": "switch",
+          "kind": "attiva",
+          "cite": "lib/hexpm_web/templates/package_staged_publishing/show.html.heex:56",
+          "has": "path_for_staged_publishing"
+        },
+        {
+          "from": "Package settings",
+          "to": "Package publishing",
+          "data": "requirement of the package",
+          "kind": "chiama",
+          "cite": "lib/hexpm_web/controllers/package_staged_publishing_controller.ex:17",
+          "has": "StagedReleases.configure"
+        },
+        {
+          "from": "Package publishing",
+          "to": "Package",
+          "data": "requirement",
+          "kind": "scrive",
+          "cite": "lib/hexpm/repository/staged_releases.ex:651",
+          "has": "require_staged_publishing: enabled"
+        },
+        {
+          "from": "Organization admin",
+          "to": "Organization dashboard",
+          "data": "switch",
+          "kind": "attiva",
+          "cite": "lib/hexpm_web/templates/staged_publishing/show.html.heex:50",
+          "has": "staged-publishing/enable"
+        },
+        {
+          "from": "Organization dashboard",
+          "to": "Package publishing",
+          "data": "requirement of the organization",
+          "kind": "chiama",
+          "cite": "lib/hexpm_web/controllers/staged_publishing_controller.ex:18",
+          "has": "StagedReleases.configure"
+        },
+        {
+          "from": "Package publishing",
+          "to": "Organization",
+          "data": "requirement",
+          "kind": "scrive",
+          "cite": "lib/hexpm/repository/staged_releases.ex:681",
+          "has": "require_staged_publishing: enabled"
+        },
+        {
+          "from": "Package publishing",
+          "to": "Outbox message",
+          "data": "notice, when the requirement is removed",
+          "kind": "scrive",
+          "cite": "lib/hexpm/repository/staged_releases.ex:1115",
+          "has": "Outbox.enqueue!"
+        }
+      ]
+    },
+    {
+      "name": "Subscription cancellation and resumption",
+      "area": "pagamenti e abbonamenti",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Organization admin",
+        "Organization billing",
+        "Billing client",
+        "Hex billing"
+      ],
+      "entries": [
+        {
+          "node": "Organization billing",
+          "kind": "controllo dell'interfaccia",
+          "what": "the cancel or the resume button is pressed"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Hex billing",
+          "what": "the subscription ends with its period, or goes on"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Organization admin",
+          "to": "Organization billing",
+          "data": "cancellation",
+          "kind": "attiva",
+          "cite": "lib/hexpm_web/templates/dashboard/organization/components/billing_subscription.ex:519",
+          "has": "cancel-billing"
+        },
+        {
+          "from": "Organization billing",
+          "to": "Billing client",
+          "data": "cancellation",
+          "kind": "chiama",
+          "cite": "lib/hexpm_web/controllers/dashboard/organization_controller.ex:693",
+          "has": "Hexpm.Billing.cancel"
+        },
+        {
+          "from": "Billing client",
+          "to": "Hex billing",
+          "data": "cancellation",
+          "kind": "chiama",
+          "cite": "lib/hexpm/billing/hexpm.ex:28",
+          "has": "/cancel"
+        },
+        {
+          "from": "Organization admin",
+          "to": "Organization billing",
+          "data": "resumption",
+          "kind": "attiva",
+          "cite": "lib/hexpm_web/templates/dashboard/organization/components/billing_subscription.ex:207",
+          "has": "resume-billing"
+        },
+        {
+          "from": "Organization billing",
+          "to": "Billing client",
+          "data": "resumption",
+          "kind": "chiama",
+          "cite": "lib/hexpm_web/controllers/dashboard/organization_controller.ex:706",
+          "has": "Hexpm.Billing.resume"
+        },
+        {
+          "from": "Billing client",
+          "to": "Hex billing",
+          "data": "resumption",
+          "kind": "chiama",
+          "cite": "lib/hexpm/billing/hexpm.ex:33",
+          "has": "/resume"
+        }
+      ]
+    },
+    {
+      "name": "Subscription plan change",
+      "area": "pagamenti e abbonamenti",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Organization admin",
+        "Organization billing",
+        "Billing client",
+        "Hex billing"
+      ],
+      "entries": [
+        {
+          "node": "Organization billing",
+          "kind": "controllo dell'interfaccia",
+          "what": "the plan form is sent"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Hex billing",
+          "what": "monthly or annual billing"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Organization admin",
+          "to": "Organization billing",
+          "data": "plan",
+          "kind": "attiva",
+          "cite": "lib/hexpm_web/templates/dashboard/organization/components/billing_subscription.ex:690",
+          "has": "change-plan"
+        },
+        {
+          "from": "Organization billing",
+          "to": "Billing client",
+          "data": "plan",
+          "kind": "chiama",
+          "cite": "lib/hexpm_web/controllers/dashboard/organization_controller.ex:915",
+          "has": "Hexpm.Billing.change_plan"
+        },
+        {
+          "from": "Billing client",
+          "to": "Hex billing",
+          "data": "plan",
+          "kind": "chiama",
+          "cite": "lib/hexpm/billing/hexpm.ex:68",
+          "has": "/plan"
+        }
+      ]
+    },
+    {
+      "name": "Documentation removal",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Hex client",
+        "Publishing API",
+        "Package publishing",
+        "Release",
+        "Repository file",
+        "CDN invalidation"
+      ],
+      "entries": [
+        {
+          "node": "Publishing API",
+          "kind": "rotta",
+          "what": "DELETE /api/packages/:name/releases/:version/docs"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Release",
+          "what": "the release has no documentation"
+        },
+        {
+          "node": "Repository file",
+          "what": "the archive is gone"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Hex client",
+          "to": "Publishing API",
+          "data": "package and version",
+          "kind": "chiama",
+          "cite": "lib/hexpm_web/router.ex:706",
+          "has": "DocsController, :delete"
+        },
+        {
+          "from": "Publishing API",
+          "to": "Package publishing",
+          "data": "release",
+          "kind": "chiama",
+          "cite": "lib/hexpm_web/controllers/api/docs_controller.ex:139",
+          "has": "Releases.revert_docs"
+        },
+        {
+          "from": "Package publishing",
+          "to": "Release",
+          "data": "flag of the documentation",
+          "kind": "scrive",
+          "cite": "lib/hexpm/repository/releases.ex:398",
+          "has": "Multi.update(:release"
+        },
+        {
+          "from": "Package publishing",
+          "to": "Repository file",
+          "data": "removal of the archive",
+          "kind": "scrive",
+          "cite": "lib/hexpm/repository/assets.ex:42",
+          "has": "Store.delete(:repo_bucket"
+        },
+        {
+          "from": "Package publishing",
+          "to": "CDN invalidation",
+          "data": "key of the archive",
+          "kind": "chiama",
+          "cite": "lib/hexpm/repository/assets.ex:43",
+          "has": "docs_cdn_key(release)"
+        }
+      ]
+    },
+    {
+      "name": "Removed documentation cleanup",
+      "area": "funzioni principali",
+      "types": [
+        "operativo"
+      ],
+      "nodes": [
+        "AWS SQS",
+        "Documentation queue",
+        "Job queue",
+        "Documentation jobs",
+        "Documentation processing",
+        "Documentation page",
+        "Typesense"
+      ],
+      "entries": [
+        {
+          "node": "Documentation queue",
+          "kind": "messaggio",
+          "what": "an SQS message of a removed archive"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Documentation page",
+          "what": "the pages of the version are gone"
+        },
+        {
+          "node": "Typesense",
+          "what": "the version is no longer found"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "AWS SQS",
+          "to": "Documentation queue",
+          "data": "event of a removed archive",
+          "kind": "trasferisce",
+          "cite": "lib/hexpm/hexdocs/queue.ex:76",
+          "has": "ObjectRemoved:"
+        },
+        {
+          "from": "Documentation queue",
+          "to": "Job queue",
+          "data": "removal job",
+          "kind": "scrive",
+          "cite": "lib/hexpm/hexdocs/queue.ex:45",
+          "has": "Oban.insert!"
+        },
+        {
+          "from": "Job queue",
+          "to": "Documentation jobs",
+          "data": "removal job",
+          "kind": "attiva",
+          "cite": "lib/hexpm/hexdocs/workers.ex:119",
+          "has": "Hexpm.Hexdocs.delete("
+        },
+        {
+          "from": "Documentation jobs",
+          "to": "Documentation processing",
+          "data": "key of the archive",
+          "kind": "chiama",
+          "cite": "lib/hexpm/hexdocs/workers.ex:119",
+          "has": "Hexpm.Hexdocs.delete(key)"
+        },
+        {
+          "from": "Documentation processing",
+          "to": "Documentation page",
+          "data": "removal of the pages",
+          "kind": "scrive",
+          "cite": "lib/hexpm/hexdocs/bucket.ex:319",
+          "has": "Hexpm.Store.delete_many"
+        },
+        {
+          "from": "Documentation processing",
+          "to": "Typesense",
+          "data": "items to remove",
+          "kind": "chiama",
+          "cite": "lib/hexpm/hexdocs/search/typesense.ex:107",
+          "has": "HTTP.impl().delete"
+        }
+      ]
+    },
+    {
+      "name": "Removed release preview cleanup",
+      "area": "funzioni principali",
+      "types": [
+        "operativo"
+      ],
+      "nodes": [
+        "AWS SQS",
+        "Preview queue",
+        "Job queue",
+        "Preview jobs",
+        "Preview processing",
+        "Preview file",
+        "CDN invalidation"
+      ],
+      "entries": [
+        {
+          "node": "Preview queue",
+          "kind": "messaggio",
+          "what": "an SQS message of a removed tarball"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Preview file",
+          "what": "the files of the release are gone"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "AWS SQS",
+          "to": "Preview queue",
+          "data": "event of a removed tarball",
+          "kind": "trasferisce",
+          "cite": "lib/hexpm/preview/queue.ex:69",
+          "has": "ObjectRemoved:"
+        },
+        {
+          "from": "Preview queue",
+          "to": "Job queue",
+          "data": "removal job",
+          "kind": "scrive",
+          "cite": "lib/hexpm/preview/queue.ex:45",
+          "has": "Oban.insert!"
+        },
+        {
+          "from": "Job queue",
+          "to": "Preview jobs",
+          "data": "removal job",
+          "kind": "attiva",
+          "cite": "lib/hexpm/preview/workers.ex:47",
+          "has": "Hexpm.Preview.delete("
+        },
+        {
+          "from": "Preview jobs",
+          "to": "Preview processing",
+          "data": "key of the tarball",
+          "kind": "chiama",
+          "cite": "lib/hexpm/preview/workers.ex:47",
+          "has": "Hexpm.Preview.delete(key)"
+        },
+        {
+          "from": "Preview processing",
+          "to": "Preview file",
+          "data": "removal of the files",
+          "kind": "scrive",
+          "cite": "lib/hexpm/preview/bucket.ex:53",
+          "has": "Hexpm.Store.delete_many"
+        },
+        {
+          "from": "Preview processing",
+          "to": "CDN invalidation",
+          "data": "keys of the preview",
+          "kind": "chiama",
+          "cite": "lib/hexpm/preview/preview.ex:338",
+          "has": "Hexpm.CDN.purge"
+        }
+      ]
+    },
+    {
+      "name": "Home page view",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Visitor",
+        "Home and information pages",
+        "Package publishing",
+        "Package",
+        "Download"
+      ],
+      "entries": [
+        {
+          "node": "Home and information pages",
+          "kind": "rotta",
+          "what": "GET /"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Home and information pages",
+          "what": "the counters and the newest packages"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Visitor",
+          "to": "Home and information pages",
+          "data": "request",
+          "kind": "attiva",
+          "cite": "lib/hexpm_web/router.ex:195",
+          "has": "PageController, :index"
+        },
+        {
+          "from": "Home and information pages",
+          "to": "Package publishing",
+          "data": "request of counters and new packages",
+          "kind": "chiama",
+          "cite": "lib/hexpm_web/controllers/page_controller.ex:17",
+          "has": "Packages.count()"
+        },
+        {
+          "from": "Package",
+          "to": "Package publishing",
+          "data": "newest packages",
+          "kind": "legge",
+          "cite": "lib/hexpm/repository/packages.ex:268",
+          "has": "Repo.all(Package.recent"
+        },
+        {
+          "from": "Download",
+          "to": "Home and information pages",
+          "data": "most downloaded packages and total",
+          "kind": "legge",
+          "cite": "lib/hexpm_web/controllers/page_controller.ex:22",
+          "has": "Downloads.total()"
+        }
+      ]
+    },
+    {
+      "name": "Typeface loading",
+      "area": "esercizio",
+      "types": [
+        "tecnico"
+      ],
+      "nodes": [
+        "Website",
+        "Google Fonts"
+      ],
+      "entries": [
+        {
+          "node": "Website",
+          "kind": "rotta",
+          "what": "any page"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Google Fonts",
+          "what": "the request of a style sheet"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Website",
+          "to": "Google Fonts",
+          "data": "names of the typefaces",
+          "kind": "usa",
+          "cite": "lib/hexpm_web/templates/layout/root.html.heex:53",
+          "has": "fonts.googleapis.com"
+        }
+      ]
+    },
+    {
+      "name": "Repository file storage",
+      "area": "esercizio",
+      "types": [
+        "tecnico"
+      ],
+      "nodes": [
+        "Package publishing",
+        "Object store",
+        "AWS S3"
+      ],
+      "entries": [
+        {
+          "node": "Package publishing",
+          "kind": "cambio di un dato",
+          "what": "a tarball or an archive is stored"
+        }
+      ],
+      "effects": [
+        {
+          "node": "AWS S3",
+          "what": "the object of the repository bucket"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Package publishing",
+          "to": "Object store",
+          "data": "file and its key",
+          "kind": "chiama",
+          "cite": "lib/hexpm/repository/assets.ex:12",
+          "has": "Hexpm.Store.put_file(:repo_bucket"
+        },
+        {
+          "from": "Object store",
+          "to": "AWS S3",
+          "data": "content of the file",
+          "kind": "trasferisce",
+          "cite": "lib/hexpm/store/s3.ex:107",
+          "has": "ExAws.request!"
+        }
+      ]
+    },
+    {
+      "name": "Registry download from a local system",
+      "area": "esercizio",
+      "types": [
+        "tecnico"
+      ],
+      "nodes": [
+        "Hex client",
+        "Local registry",
+        "Repository file"
+      ],
+      "entries": [
+        {
+          "node": "Local registry",
+          "kind": "rotta",
+          "what": "GET /repo/packages/:package"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Hex client",
+          "what": "the package as the CDN would serve it"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Hex client",
+          "to": "Local registry",
+          "data": "name of the package or of the tarball",
+          "kind": "chiama",
+          "cite": "lib/hexpm_web/router.ex:771",
+          "has": "TestController, :package"
+        },
+        {
+          "from": "Repository file",
+          "to": "Local registry",
+          "data": "signed registry object",
+          "kind": "legge",
+          "cite": "lib/hexpm_web/controllers/test_controller.ex:27",
+          "has": "Store.get(:repo_bucket, \"packages/"
+        }
+      ]
+    },
+    {
+      "name": "Dependency review of a pull request",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Security workflows",
+        "GitHub"
+      ],
+      "entries": [
+        {
+          "node": "Security workflows",
+          "kind": "evento del repository",
+          "what": "a pull request that changes the Mix files or the workflows"
+        }
+      ],
+      "effects": [
+        {
+          "node": "GitHub",
+          "what": "a comment with the changed dependencies"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Security workflows",
+          "to": "GitHub",
+          "data": "review of the dependencies",
+          "kind": "trasferisce",
+          "cite": ".github/workflows/dependency-review.yml:24",
+          "has": "actions/dependency-review-action"
+        }
+      ]
+    },
+    {
+      "name": "Dependency update proposal",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Security workflows",
+        "Dependabot"
+      ],
+      "entries": [
+        {
+          "node": "Security workflows",
+          "kind": "orario",
+          "what": "every week"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Dependabot",
+          "what": "a pull request for each group of updates"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Security workflows",
+          "to": "Dependabot",
+          "data": "ecosystems, schedule and groups",
+          "kind": "legge",
+          "cite": ".github/dependabot.yml:3",
+          "has": "github-actions"
+        }
+      ]
+    },
+    {
+      "name": "Package owner removal",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Package maintainer",
+        "Package settings",
+        "Package publishing",
+        "Hex client",
+        "Packages API",
+        "Package owner",
+        "E-mail"
+      ],
+      "entries": [
+        {
+          "node": "Package settings",
+          "kind": "controllo dell'interfaccia",
+          "what": "the removal of an owner is confirmed"
+        },
+        {
+          "node": "Packages API",
+          "kind": "rotta",
+          "what": "DELETE /api/packages/:name/owners/:username"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Package owner",
+          "what": "the person no longer owns the package"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Package maintainer",
+          "to": "Package settings",
+          "data": "owner to remove",
+          "kind": "attiva",
+          "cite": "lib/hexpm_web/templates/package_owner/index.html.heex:204",
+          "has": "path_for_owner"
+        },
+        {
+          "from": "Package settings",
+          "to": "Package publishing",
+          "data": "owner to remove",
+          "kind": "chiama",
+          "cite": "lib/hexpm_web/controllers/package_owner_controller.ex:192",
+          "has": "Owners.remove"
+        },
+        {
+          "from": "Hex client",
+          "to": "Packages API",
+          "data": "username",
+          "kind": "chiama",
+          "cite": "lib/hexpm_web/router.ex:711",
+          "has": "OwnerController, :delete"
+        },
+        {
+          "from": "Packages API",
+          "to": "Package publishing",
+          "data": "owner to remove",
+          "kind": "chiama",
+          "cite": "lib/hexpm_web/controllers/api/owner_controller.ex:125",
+          "has": "Owners.remove"
+        },
+        {
+          "from": "Package publishing",
+          "to": "Package owner",
+          "data": "removal",
+          "kind": "scrive",
+          "cite": "lib/hexpm/repository/owners.ex:284",
+          "has": "Multi.delete(:removed"
+        },
+        {
+          "from": "Package publishing",
+          "to": "E-mail",
+          "data": "notice to the owners",
+          "kind": "chiama",
+          "cite": "lib/hexpm/repository/owners.ex:301",
+          "has": "Emails.owner_removed"
+        }
+      ]
+    },
+    {
+      "name": "Release unretirement",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Package maintainer",
+        "Package settings",
+        "Package publishing",
+        "Hex client",
+        "Publishing API",
+        "Release",
+        "Registry rebuild"
+      ],
+      "entries": [
+        {
+          "node": "Package settings",
+          "kind": "controllo dell'interfaccia",
+          "what": "the end of the retirement is confirmed"
+        },
+        {
+          "node": "Publishing API",
+          "kind": "rotta",
+          "what": "DELETE /api/packages/:name/releases/:version/retire"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Release",
+          "what": "the release is no longer marked as retired"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Package maintainer",
+          "to": "Package settings",
+          "data": "release",
+          "kind": "attiva",
+          "cite": "lib/hexpm_web/templates/release_retirement/show.html.heex:141",
+          "has": "unretire-form"
+        },
+        {
+          "from": "Package settings",
+          "to": "Package publishing",
+          "data": "release",
+          "kind": "chiama",
+          "cite": "lib/hexpm_web/controllers/release_retirement_controller.ex:40",
+          "has": "Releases.unretire"
+        },
+        {
+          "from": "Hex client",
+          "to": "Publishing API",
+          "data": "package and version",
+          "kind": "chiama",
+          "cite": "lib/hexpm_web/router.ex:703",
+          "has": "RetirementController, :delete"
+        },
+        {
+          "from": "Publishing API",
+          "to": "Package publishing",
+          "data": "release",
+          "kind": "chiama",
+          "cite": "lib/hexpm_web/controllers/api/retirement_controller.ex:52",
+          "has": "Releases.unretire"
+        },
+        {
+          "from": "Package publishing",
+          "to": "Release",
+          "data": "removal of the retirement",
+          "kind": "scrive",
+          "cite": "lib/hexpm/repository/releases.ex:483",
+          "has": "Release.unretire"
+        },
+        {
+          "from": "Package publishing",
+          "to": "Registry rebuild",
+          "data": "package to rebuild",
+          "kind": "attiva",
+          "cite": "lib/hexpm/repository/releases.ex:486",
+          "has": "enqueue_package"
+        }
+      ]
+    },
+    {
+      "name": "Workload identity removal",
+      "area": "accesso e identità",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Package maintainer",
+        "Package settings",
+        "Workload identities",
+        "Organization admin",
+        "Organization keys and workload identities",
+        "OAuth grant",
+        "Workload identity",
+        "E-mail"
+      ],
+      "entries": [
+        {
+          "node": "Package settings",
+          "kind": "controllo dell'interfaccia",
+          "what": "the removal of an identity of the package is confirmed"
+        },
+        {
+          "node": "Organization keys and workload identities",
+          "kind": "controllo dell'interfaccia",
+          "what": "the removal of an identity of the organization is confirmed"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Workload identity",
+          "what": "the workload may no longer publish"
+        },
+        {
+          "node": "OAuth grant",
+          "what": "its tokens are revoked"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Package maintainer",
+          "to": "Package settings",
+          "data": "identity to remove",
+          "kind": "attiva",
+          "cite": "lib/hexpm_web/templates/package_workload_identity/index.html.heex:262",
+          "has": "path_for_workload_identity"
+        },
+        {
+          "from": "Package settings",
+          "to": "Workload identities",
+          "data": "identity to remove",
+          "kind": "chiama",
+          "cite": "lib/hexpm_web/controllers/package_workload_identity_controller.ex:141",
+          "has": "WorkloadIdentities.delete"
+        },
+        {
+          "from": "Organization admin",
+          "to": "Organization keys and workload identities",
+          "data": "identity to remove",
+          "kind": "attiva",
+          "cite": "lib/hexpm_web/templates/dashboard/organization/components/workload_identities_tab.ex:416",
+          "has": "workload-identities"
+        },
+        {
+          "from": "Organization keys and workload identities",
+          "to": "Workload identities",
+          "data": "identity to remove",
+          "kind": "chiama",
+          "cite": "lib/hexpm_web/controllers/dashboard/organization_controller.ex:1244",
+          "has": "WorkloadIdentities.delete"
+        },
+        {
+          "from": "Workload identities",
+          "to": "OAuth grant",
+          "data": "revocation of the tokens",
+          "kind": "scrive",
+          "cite": "lib/hexpm/workload_identities.ex:559",
+          "has": "revoke_tokens_query"
+        },
+        {
+          "from": "Workload identities",
+          "to": "Workload identity",
+          "data": "removal",
+          "kind": "scrive",
+          "cite": "lib/hexpm/workload_identities.ex:560",
+          "has": "Multi.delete(:workload_identity"
+        },
+        {
+          "from": "Workload identities",
+          "to": "E-mail",
+          "data": "notice to the owners",
+          "kind": "chiama",
+          "cite": "lib/hexpm/workload_identities.ex:640",
+          "has": "Emails.workload_identity_removed"
+        },
+        {
+          "from": "Workload identities",
+          "to": "E-mail",
+          "data": "notice to the organization",
+          "kind": "chiama",
+          "cite": "lib/hexpm/workload_identities.ex:622",
+          "has": "Emails.organization_workload_identity_removed"
+        }
+      ]
+    },
+    {
+      "name": "Dependency policy removal",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Organization admin",
+        "Organization policies",
+        "Registry files",
+        "Dependency policy",
+        "Repository file",
+        "CDN invalidation"
+      ],
+      "entries": [
+        {
+          "node": "Organization policies",
+          "kind": "controllo dell'interfaccia",
+          "what": "the removal of a policy is confirmed with its name"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Dependency policy",
+          "what": "the policy is gone"
+        },
+        {
+          "node": "Repository file",
+          "what": "the signed policy is gone"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Organization admin",
+          "to": "Organization policies",
+          "data": "name of the policy",
+          "kind": "attiva",
+          "cite": "lib/hexpm_web/templates/dashboard/policy/components/policy_edit.ex:1611",
+          "has": "/policies/"
+        },
+        {
+          "from": "Organization policies",
+          "to": "Registry files",
+          "data": "policy",
+          "kind": "chiama",
+          "cite": "lib/hexpm_web/controllers/dashboard/organization_controller.ex:621",
+          "has": "Policies.delete"
+        },
+        {
+          "from": "Registry files",
+          "to": "Dependency policy",
+          "data": "removal",
+          "kind": "scrive",
+          "cite": "lib/hexpm/repository/policies.ex:157",
+          "has": "Multi.delete(:policy"
+        },
+        {
+          "from": "Registry files",
+          "to": "Repository file",
+          "data": "removal of the signed policy",
+          "kind": "scrive",
+          "cite": "lib/hexpm/repository/storage.ex:49",
+          "has": "Store.delete(:repo_bucket"
+        },
+        {
+          "from": "Registry files",
+          "to": "CDN invalidation",
+          "data": "key of the policy",
+          "kind": "chiama",
+          "cite": "lib/hexpm/repository/policy_builder.ex:62",
+          "has": "Hexpm.CDN.purge"
+        }
+      ]
+    },
+    {
+      "name": "Sign-on connection test and activation",
+      "area": "accesso e identità",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Organization admin",
+        "Organization single sign-on",
+        "Single sign-on",
+        "Identity provider",
+        "Organization sign-on",
+        "Sign-on connection"
+      ],
+      "entries": [
+        {
+          "node": "Organization single sign-on",
+          "kind": "controllo dell'interfaccia",
+          "what": "the test button is pressed, then the enable button"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Sign-on connection",
+          "what": "a tested connection that the members can use"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Organization admin",
+          "to": "Organization single sign-on",
+          "data": "test of the connection",
+          "kind": "attiva",
+          "cite": "lib/hexpm_web/templates/dashboard/organization/components/sso_tab.ex:103",
+          "has": "/sso/test"
+        },
+        {
+          "from": "Organization single sign-on",
+          "to": "Single sign-on",
+          "data": "start of the test",
+          "kind": "chiama",
+          "cite": "lib/hexpm_web/controllers/dashboard/organization_sso_controller.ex:81",
+          "has": "SSO.start_test"
+        },
+        {
+          "from": "Organization single sign-on",
+          "to": "Identity provider",
+          "data": "redirect to the authorization",
+          "kind": "chiama",
+          "cite": "lib/hexpm_web/controllers/dashboard/organization_sso_controller.ex:90",
+          "has": "redirect(external: uri)"
+        },
+        {
+          "from": "Identity provider",
+          "to": "Organization sign-on",
+          "data": "state and code",
+          "kind": "trasferisce",
+          "cite": "lib/hexpm_web/router.ex:230",
+          "has": "/sso/callback/:organization"
+        },
+        {
+          "from": "Organization sign-on",
+          "to": "Single sign-on",
+          "data": "claims of the test",
+          "kind": "chiama",
+          "cite": "lib/hexpm_web/controllers/sso_controller.ex:290",
+          "has": "SSO.complete_callback"
+        },
+        {
+          "from": "Single sign-on",
+          "to": "Sign-on connection",
+          "data": "date of the test",
+          "kind": "scrive",
+          "cite": "lib/hexpm/accounts/sso.ex:1722",
+          "has": "Repo.update!"
+        },
+        {
+          "from": "Organization admin",
+          "to": "Organization single sign-on",
+          "data": "activation",
+          "kind": "attiva",
+          "cite": "lib/hexpm_web/templates/dashboard/organization/components/sso_tab.ex:111",
+          "has": "/sso/enable"
+        },
+        {
+          "from": "Organization single sign-on",
+          "to": "Single sign-on",
+          "data": "activation",
+          "kind": "chiama",
+          "cite": "lib/hexpm_web/controllers/dashboard/organization_sso_controller.ex:103",
+          "has": "SSO.enable"
+        },
+        {
+          "from": "Single sign-on",
+          "to": "Sign-on connection",
+          "data": "date of the activation",
+          "kind": "scrive",
+          "cite": "lib/hexpm/accounts/sso.ex:258",
+          "has": "enabled_at"
+        }
+      ]
+    },
+    {
+      "name": "Optional mail choice",
+      "area": "dati dell'utente",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Account holder",
+        "Profile and e-mail",
+        "Accounts",
+        "User"
+      ],
+      "entries": [
+        {
+          "node": "Profile and e-mail",
+          "kind": "controllo dell'interfaccia",
+          "what": "the options of the mail are saved"
+        }
+      ],
+      "effects": [
+        {
+          "node": "User",
+          "what": "the messages the person does not want are no longer sent"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Account holder",
+          "to": "Profile and e-mail",
+          "data": "messages to receive",
+          "kind": "attiva",
+          "cite": "lib/hexpm_web/templates/dashboard/email/components/email_options_card.ex:34",
+          "has": "/dashboard/email/options"
+        },
+        {
+          "from": "Profile and e-mail",
+          "to": "Accounts",
+          "data": "messages to receive",
+          "kind": "chiama",
+          "cite": "lib/hexpm_web/controllers/dashboard/email_controller.ex:126",
+          "has": "Users.update_optional_emails"
+        },
+        {
+          "from": "Accounts",
+          "to": "User",
+          "data": "preferences",
+          "kind": "scrive",
+          "cite": "lib/hexpm/accounts/users.ex:348",
+          "has": "Multi.update(:user"
+        }
+      ]
+    },
+    {
+      "name": "Documentation sitemap refresh",
+      "area": "funzioni principali",
+      "types": [
+        "operativo"
+      ],
+      "nodes": [
+        "AWS SQS",
+        "Documentation queue",
+        "Job queue",
+        "Documentation jobs",
+        "Documentation processing",
+        "Repository file",
+        "Documentation page"
+      ],
+      "entries": [
+        {
+          "node": "Documentation queue",
+          "kind": "messaggio",
+          "what": "an SQS message hexdocs:sitemap"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Documentation page",
+          "what": "the sitemaps are up to date"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "AWS SQS",
+          "to": "Documentation queue",
+          "data": "key of an archive",
+          "kind": "trasferisce",
+          "cite": "lib/hexpm/hexdocs/queue.ex:67",
+          "has": "hexdocs:sitemap"
+        },
+        {
+          "from": "Documentation queue",
+          "to": "Job queue",
+          "data": "sitemap job",
+          "kind": "scrive",
+          "cite": "lib/hexpm/hexdocs/queue.ex:45",
+          "has": "Oban.insert!"
+        },
+        {
+          "from": "Job queue",
+          "to": "Documentation jobs",
+          "data": "sitemap job",
+          "kind": "attiva",
+          "cite": "lib/hexpm/hexdocs/workers.ex:159",
+          "has": "Hexpm.Hexdocs.sitemap("
+        },
+        {
+          "from": "Documentation jobs",
+          "to": "Documentation processing",
+          "data": "key of the archive",
+          "kind": "chiama",
+          "cite": "lib/hexpm/hexdocs/workers.ex:159",
+          "has": "Hexpm.Hexdocs.sitemap(key)"
+        },
+        {
+          "from": "Repository file",
+          "to": "Documentation processing",
+          "data": "archive",
+          "kind": "legge",
+          "cite": "lib/hexpm/hexdocs/hexdocs.ex:319",
+          "has": "get_to_file(:repo_bucket"
+        },
+        {
+          "from": "Documentation processing",
+          "to": "Documentation page",
+          "data": "sitemaps",
+          "kind": "scrive",
+          "cite": "lib/hexpm/hexdocs/bucket.ex:59",
+          "has": "Store.put(:docs_bucket"
+        }
+      ]
+    },
+    {
+      "name": "Documentation search exclusion",
+      "area": "amministrazione",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Moderator",
+        "Admin",
+        "Administrative tasks",
+        "Package",
+        "Job queue",
+        "Documentation jobs",
+        "Documentation processing",
+        "Typesense"
+      ],
+      "entries": [
+        {
+          "node": "Admin",
+          "kind": "controllo dell'interfaccia",
+          "what": "the task that disables the search of a package is run"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Package",
+          "what": "new versions are not indexed"
+        },
+        {
+          "node": "Typesense",
+          "what": "the versions of the package are no longer found, where the removal is asked"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Moderator",
+          "to": "Admin",
+          "data": "package and options",
+          "kind": "attiva",
+          "cite": "lib/hexpm_web/templates/dashboard/admin/show.html.heex:65",
+          "has": "/dashboard/admin/tasks/"
+        },
+        {
+          "from": "Admin",
+          "to": "Administrative tasks",
+          "data": "package and options",
+          "kind": "chiama",
+          "cite": "lib/hexpm_web/controllers/dashboard/admin_controller.ex:352",
+          "has": "AdminTasks.disable_search"
+        },
+        {
+          "from": "Administrative tasks",
+          "to": "Package",
+          "data": "date of the exclusion",
+          "kind": "scrive",
+          "cite": "lib/hexpm/admin_tasks.ex:968",
+          "has": "Packages.set_search_disabled"
+        },
+        {
+          "from": "Administrative tasks",
+          "to": "Job queue",
+          "data": "a removal job for each version",
+          "kind": "scrive",
+          "cite": "lib/hexpm/admin_tasks.ex:974",
+          "has": "Oban.insert!"
+        },
+        {
+          "from": "Job queue",
+          "to": "Documentation jobs",
+          "data": "removal job",
+          "kind": "attiva",
+          "cite": "lib/hexpm/hexdocs/workers.ex:98",
+          "has": "Hexpm.Hexdocs.delete_search(package, version)"
+        },
+        {
+          "from": "Documentation jobs",
+          "to": "Documentation processing",
+          "data": "package and version",
+          "kind": "chiama",
+          "cite": "lib/hexpm/hexdocs/workers.ex:98",
+          "has": "Hexpm.Hexdocs.delete_search"
+        },
+        {
+          "from": "Documentation processing",
+          "to": "Typesense",
+          "data": "items to remove",
+          "kind": "chiama",
+          "cite": "lib/hexpm/hexdocs/search/typesense.ex:107",
+          "has": "HTTP.impl().delete"
+        }
+      ]
+    },
+    {
+      "name": "E-mail domain blocking",
+      "area": "amministrazione",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Moderator",
+        "Admin",
+        "Administrative tasks",
+        "E-mail address"
+      ],
+      "entries": [
+        {
+          "node": "Admin",
+          "kind": "controllo dell'interfaccia",
+          "what": "the task that blocks a domain is run"
+        }
+      ],
+      "effects": [
+        {
+          "node": "E-mail address",
+          "what": "new addresses of the domain are refused"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Moderator",
+          "to": "Admin",
+          "data": "domain and comment",
+          "kind": "attiva",
+          "cite": "lib/hexpm_web/templates/dashboard/admin/show.html.heex:65",
+          "has": "/dashboard/admin/tasks/"
+        },
+        {
+          "from": "Admin",
+          "to": "Administrative tasks",
+          "data": "domain and comment",
+          "kind": "chiama",
+          "cite": "lib/hexpm_web/controllers/dashboard/admin_controller.ex:304",
+          "has": "AdminTasks.block_email_domain"
+        },
+        {
+          "from": "Administrative tasks",
+          "to": "E-mail address",
+          "data": "blocked domain",
+          "kind": "scrive",
+          "cite": "lib/hexpm/admin_tasks.ex:643",
+          "has": "BlockedEmailDomain.changeset"
+        }
+      ]
+    },
+    {
+      "name": "Password reset imposed for security",
+      "area": "amministrazione",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Moderator",
+        "Admin",
+        "Administrative tasks",
+        "Session",
+        "API key",
+        "Password reset",
+        "E-mail",
+        "Sendgrid"
+      ],
+      "entries": [
+        {
+          "node": "Admin",
+          "kind": "controllo dell'interfaccia",
+          "what": "the security reset of a user is run"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Password reset",
+          "what": "a pending reset"
+        },
+        {
+          "node": "Session",
+          "what": "the sessions are closed, where the revocation is asked"
+        },
+        {
+          "node": "Sendgrid",
+          "what": "a message with the link"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Moderator",
+          "to": "Admin",
+          "data": "user and options",
+          "kind": "attiva",
+          "cite": "lib/hexpm_web/templates/dashboard/admin/show.html.heex:65",
+          "has": "/dashboard/admin/tasks/"
+        },
+        {
+          "from": "Admin",
+          "to": "Administrative tasks",
+          "data": "user and options",
+          "kind": "chiama",
+          "cite": "lib/hexpm_web/controllers/dashboard/admin_controller.ex:275",
+          "has": "AdminTasks.security_password_reset"
+        },
+        {
+          "from": "Administrative tasks",
+          "to": "Session",
+          "data": "revocation of the sessions",
+          "kind": "scrive",
+          "cite": "lib/hexpm/admin_tasks.ex:1572",
+          "has": "Repo.update_all(session_query"
+        },
+        {
+          "from": "Administrative tasks",
+          "to": "API key",
+          "data": "revocation of the keys",
+          "kind": "scrive",
+          "cite": "lib/hexpm/admin_tasks.ex:1575",
+          "has": "Key.revoke_all"
+        },
+        {
+          "from": "Administrative tasks",
+          "to": "Password reset",
+          "data": "pending reset",
+          "kind": "scrive",
+          "cite": "lib/hexpm/admin_tasks.ex:1580",
+          "has": "Repo.insert!(changeset)"
+        },
+        {
+          "from": "Administrative tasks",
+          "to": "E-mail",
+          "data": "message with the link",
+          "kind": "chiama",
+          "cite": "lib/hexpm/admin_tasks.ex:1583",
+          "has": "Emails.security_password_reset"
+        },
+        {
+          "from": "E-mail",
+          "to": "Sendgrid",
+          "data": "message",
+          "kind": "trasferisce",
+          "cite": "lib/hexpm/admin_tasks.ex:1584",
+          "has": "Mailer.deliver!"
+        }
+      ]
+    },
+    {
+      "name": "Organization renaming",
+      "area": "amministrazione",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Moderator",
+        "Admin",
+        "Administrative tasks",
+        "Organization",
+        "User",
+        "API key"
+      ],
+      "entries": [
+        {
+          "node": "Admin",
+          "kind": "controllo dell'interfaccia",
+          "what": "the task that renames an organization is run and confirmed"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Organization",
+          "what": "the new name, with the old one reserved"
+        },
+        {
+          "node": "API key",
+          "what": "the permissions of the keys name the new organization"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Moderator",
+          "to": "Admin",
+          "data": "old and new name",
+          "kind": "attiva",
+          "cite": "lib/hexpm_web/templates/dashboard/admin/show.html.heex:65",
+          "has": "/dashboard/admin/tasks/"
+        },
+        {
+          "from": "Admin",
+          "to": "Administrative tasks",
+          "data": "old and new name",
+          "kind": "chiama",
+          "cite": "lib/hexpm_web/controllers/dashboard/admin_controller.ex:379",
+          "has": "AdminTasks.rename_organization"
+        },
+        {
+          "from": "Administrative tasks",
+          "to": "Organization",
+          "data": "new name",
+          "kind": "scrive",
+          "cite": "lib/hexpm/admin_tasks.ex:1267",
+          "has": "Repo.update!(changeset)"
+        },
+        {
+          "from": "Administrative tasks",
+          "to": "User",
+          "data": "reserved old name",
+          "kind": "scrive",
+          "cite": "lib/hexpm/admin_tasks.ex:1268",
+          "has": "ReservedUsername"
+        },
+        {
+          "from": "Administrative tasks",
+          "to": "API key",
+          "data": "permissions with the new name",
+          "kind": "scrive",
+          "cite": "lib/hexpm/admin_tasks.ex:1293",
+          "has": "Repo.update!(key_changeset)"
+        }
+      ]
+    },
+    {
+      "name": "Hex version registration",
+      "area": "amministrazione",
+      "types": [
+        "operativo"
+      ],
+      "nodes": [
+        "Operator",
+        "Administrative tasks",
+        "Hex install",
+        "Repository file",
+        "CDN invalidation"
+      ],
+      "entries": [
+        {
+          "node": "Administrative tasks",
+          "kind": "comando",
+          "what": "a call of add_install on the console of a node"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Hex install",
+          "what": "a version of the Hex archive with its Elixir versions"
+        },
+        {
+          "node": "Repository file",
+          "what": "the list of the versions that the clients read"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Operator",
+          "to": "Administrative tasks",
+          "data": "version of Hex and of Elixir",
+          "kind": "attiva",
+          "cite": "lib/hexpm/admin_tasks.ex:1616",
+          "has": "def add_install"
+        },
+        {
+          "from": "Administrative tasks",
+          "to": "Hex install",
+          "data": "version",
+          "kind": "scrive",
+          "cite": "lib/hexpm/admin_tasks.ex:1627",
+          "has": "Repo.insert!()"
+        },
+        {
+          "from": "Administrative tasks",
+          "to": "Repository file",
+          "data": "list of the versions",
+          "kind": "scrive",
+          "cite": "lib/hexpm/admin_tasks.ex:1644",
+          "has": "Store.put(:repo_bucket"
+        },
+        {
+          "from": "Administrative tasks",
+          "to": "CDN invalidation",
+          "data": "key of the list",
+          "kind": "chiama",
+          "cite": "lib/hexpm/admin_tasks.ex:1645",
+          "has": "Hexpm.CDN.purge"
+        }
+      ]
+    },
+    {
+      "name": "Orphaned object removal",
+      "area": "esercizio",
+      "types": [
+        "operativo"
+      ],
+      "nodes": [
+        "Operator",
+        "Administrative tasks",
+        "Object store",
+        "Deletion record"
+      ],
+      "entries": [
+        {
+          "node": "Administrative tasks",
+          "kind": "comando",
+          "what": "a call of delete_orphaned_objects on the console of a node"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Object store",
+          "what": "the objects without a row in the database are gone"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Operator",
+          "to": "Administrative tasks",
+          "data": "buckets and age",
+          "kind": "attiva",
+          "cite": "lib/hexpm/admin_tasks.ex:1505",
+          "has": "def delete_orphaned_objects"
+        },
+        {
+          "from": "Administrative tasks",
+          "to": "Object store",
+          "data": "keys to delete",
+          "kind": "chiama",
+          "cite": "lib/hexpm/orphaned_objects.ex:180",
+          "has": "Store.delete_many"
+        },
+        {
+          "from": "Administrative tasks",
+          "to": "Deletion record",
+          "data": "repositories that are gone",
+          "kind": "scrive",
+          "cite": "lib/hexpm/backups.ex:19",
+          "has": "Store.put(:deletions_bucket"
+        }
+      ]
+    },
+    {
+      "name": "Terminal recording in a blog post",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Visitor",
+        "Home and information pages",
+        "asciinema"
+      ],
+      "entries": [
+        {
+          "node": "Home and information pages",
+          "kind": "rotta",
+          "what": "GET /blog/:slug"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Home and information pages",
+          "what": "the post with its recording"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Visitor",
+          "to": "Home and information pages",
+          "data": "post",
+          "kind": "attiva",
+          "cite": "lib/hexpm_web/router.ex:445",
+          "has": "BlogController, :show"
+        },
+        {
+          "from": "Home and information pages",
+          "to": "asciinema",
+          "data": "address of the recording",
+          "kind": "usa",
+          "cite": "lib/hexpm_web/templates/blog/008-hex-v020-released.html.md:19",
+          "has": "asciinema.org"
+        }
+      ]
     }
   ],
   "areas": [
@@ -9292,6 +12398,10 @@
     {
       "what": "folders that are nobody's on purpose: priv/static/images, priv/static/reports, assets/vendor",
       "why": "static and vendored files, inside the Website's members"
+    },
+    {
+      "what": "the arrows of the nodes Browser and Postgres",
+      "why": "they are the platform of other nodes, written in their `on`: the screens run in the browser and the entities live in the database server, so the arrows of the flows stop at the screen and at the entity"
     }
   ]
 }

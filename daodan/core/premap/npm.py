@@ -1,16 +1,10 @@
-"""Source: npm's own model of the packages, `npm query ":root, .workspace"`, run in Daodan's container.
+"""Ask the project manager for workspace units and links in Kiri.
 
-`commands` describes the query from the lockfile (`--package-lock-only`) and without it (npm then reads the
-manifests, since nothing is installed) for the folders holding a `package.json`, in one process (`MODEL`) that runs
-them once for each workspace root; neither installs, runs a script or reaches a registry. `read` keeps the lockfile's
-answer, else the other, and gives
-the units (the root and the workspaces npm resolves), from the lockfile only the workspace with its members
-and the edges between units, also to a package a `file:` dependency links to a folder of the project
-(`npm query ":link"`; without a lockfile npm links nothing: a `model_partial` gap, which names the manager when
-the folder's is pnpm, Yarn or Bun, whose lockfile and `workspace:` links npm does not read), and each unit's
-`config.entry_files`: the files its `main`, `module`, `browser`, `bin` and `exports` name, relative to the
-project's root, as written (a build output the snapshot does not hold stays as declared).
-The same answer confirms scripts, with their declaration lines from the manifest.
+npm query models ordinary npm packages in one process. Each distinct pnpm, Yarn or Bun root
+gets one manager-specific probe (node_workspaces). npm-package-arg only decodes hosted Git names, and npm's config
+says which registry a project's .npmrc sets for every package or for a scope.
+Keep manifest entry files relative to the project, even when they name missing build output.
+Only a script confirmed in the model supplies a corroborated command node.
 """
 from __future__ import annotations
 
@@ -20,11 +14,12 @@ import posixpath
 from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand, quoted
 
 from daodan.core import preparation
-from daodan.core.premap import npm_lock, npm_start
-from daodan.core.premap.origins import origin
+from daodan.core.premap import node_workspaces, npm_lock, npm_start
+from daodan.core.premap.origins import EVERY, origin, registries, stated
 
 NAME, VERSION, RANK = "npm", "bundled with Node", "model"  # the version that answers (`npm --version`) labels the facts
-CACHE_KEYS = ("npm-registry-aliases-v2", "npm-command-files-v2", "npm-manager-gaps-v1", "npm-workspace-roots-v2")
+CACHE_KEYS = ("npm-registry-aliases-v2", "npm-command-files-v2", "npm-manager-gaps-v1", "npm-workspace-roots-v4",
+              "npm-package-origins-v2")
 COMMAND_NODES = True
 COMMAND_MANIFESTS = ("package.json",)
 MODEL_FACETS = ("units", "workspace")
@@ -64,16 +59,32 @@ MODEL = ["node", "-e",
          "  process.stdout.write(JSON.stringify(out));"
          "})();"]
 # npm query returns Git shorthands as written. Use the same npm-package-arg npm installs with the pinned Node.
-HOSTS = ["node", "-e",
-         f"const npa = require('{NPM}/node_modules/npm-package-arg');"
-         "const pkg = JSON.parse(require('node:fs').readFileSync('package.json', 'utf8'));"
-         "const hosts = new Set();"
-         f"for (const group of {json.dumps(npm_lock.DECLARED)}) "
-         "for (const [name, spec] of Object.entries(pkg[group] || {})) {"
-         "  if (typeof spec !== 'string') continue;"
-         "  let arg; try { arg = npa.resolve(name, spec); } catch { continue; }"
-         "  if (arg.hosted) hosts.add('https://' + arg.hosted.domain);"
-         "} process.stdout.write(JSON.stringify([...hosts]));"]
+# The registries of a project's .npmrc come from npm's own config, which reads the workspace root's in a member: the root
+# alone states them, for the folders inside it.
+# `[[package, "@scope/" or "*", origin]]`, an origin with no path or credentials.
+ORIGINS = ["node", "-e",
+           f"const npa = require('{NPM}/node_modules/npm-package-arg'),"
+           f" Config = require('{NPM}/node_modules/@npmcli/config');"
+           f"const {{ definitions, flatten, shorthands }} = require('{NPM}/node_modules/@npmcli/config/lib/definitions');"
+           "const pkg = JSON.parse(require('node:fs').readFileSync('package.json', 'utf8'));"
+           "const origins = [];"
+           f"for (const group of {json.dumps(npm_lock.DECLARED)}) "
+           "for (const [name, spec] of Object.entries(pkg[group] || {})) {"
+           "  if (typeof spec !== 'string') continue;"
+           "  let arg; try { arg = npa.resolve(name, spec); } catch { continue; }"
+           "  if (arg.hosted) origins.push([name, 'https://' + arg.hosted.domain]);"
+           "}"
+           "(async () => {"
+           f"  const config = new Config({{ npmPath: '{NPM}', definitions, flatten, shorthands, argv: [],"
+           "    cwd: process.cwd() });"
+           "  await config.load();"
+           "  const own = config.localPrefix === process.cwd() ? config.data.get('project').data : {};"
+           "  for (const [key, url] of Object.entries(own)) {"
+           f"    const packages = key === 'registry' ? '{EVERY}' : key.endsWith(':registry') && key.slice(0, -9) + '/';"
+           "    if (packages && URL.canParse(url)) origins.push([packages, new URL(url).origin]);"
+           "  }"
+           "  process.stdout.write(JSON.stringify(origins));"
+           "})();"]
 
 
 def _join(folder: str, name: str) -> str:
@@ -82,15 +93,21 @@ def _join(folder: str, name: str) -> str:
 
 
 def commands(context: FactContext) -> list[NativeCommand] | None:
-    manifests, _ = npm_lock.package_documents(context)
-    folders = sorted(manifests, key=lambda f: (f.count("/"), f))
-    if not folders:
-        return None
+    manifests = npm_lock.manifests(context)
+    ordinary, native = node_workspaces.scopes(context.inventory, manifests)
     env = {"npm_config_update_notifier": "false"}
-    return [{"tool": "npm", "argv": ["npm", "--version"], "cwd": ".", "env": env, "phase": "execute"},
-            {"tool": "npm", "argv": [*MODEL, *folders], "cwd": ".", "env": env, "phase": "execute"},
-            *({"tool": "npm", "argv": HOSTS, "cwd": folder, "env": env, "phase": "execute"}
-              for folder in folders if npm_lock.needs_host_parser(manifests[folder]))]
+    batch = []
+    if ordinary:
+        batch.extend([{"tool": "npm", "argv": ["npm", "--version"], "cwd": ".", "env": env, "phase": "execute"},
+                      {"tool": "npm", "argv": [*MODEL, *ordinary], "cwd": ".", "env": env, "phase": "execute"}])
+    for root, manager in native:
+        if manager in node_workspaces.PROBES:
+            workspace = _join(root, "pnpm-workspace.yaml") in context.inventory.headers
+            batch.append(node_workspaces.command(root, manager, workspace=workspace))
+    batch.extend({"tool": "npm", "argv": ORIGINS, "cwd": folder, "env": env, "phase": "execute"}
+                 for folder in sorted(manifests)
+                 if npm_lock.needs_host_parser(manifests[folder]) or (context.root / folder / ".npmrc").is_file())
+    return batch or None
 
 
 def _strings(value) -> list[str]:
@@ -109,6 +126,37 @@ def _entries(node: dict, root: str) -> list[str]:
     if isinstance(node.get("browser"), str):
         declared.append(node["browser"])
     return sorted({_join(root, path) for path in declared if not path.startswith(("http:", "https:"))})
+
+
+def _unit(node, root):
+    unit = {"name": node.get("name"), "kind": "npm-package", "root": root,
+            "manifest": _join(root, "package.json")}
+    if entries := _entries(node, root):
+        unit["config"] = {"entry_files": entries}
+    return unit
+
+
+def _usable_entry(inventory, entries):
+    """A public source entry is stronger evidence than an unrelated script beside it.
+
+    Check only entries already in the inventory. Build outputs can still be absent.
+    The package manager lists paths without parsing the files they expose.
+    """
+    from daodan.core import manifest_syntax
+
+    present = False
+    for path in entries:
+        language = inventory.headers.get(path, {}).get("language")
+        if language not in node_workspaces.SCRIPT_LANGUAGES:
+            continue
+        present = True
+        text = inventory.text(path)
+        try:
+            manifest_syntax.tree(language, text)
+        except ValueError:
+            continue
+        return True
+    return not present
 
 
 def _json(result):
@@ -151,18 +199,52 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
     manifests = npm_lock.manifests(context)
     managers = npm_start.named(manifests)
     answers: dict[str, dict | str] = {}
-    version = results[0]["stdout"].strip() if results[0]["returncode"] == 0 else None
-    declarations, gaps, base = [], [], None
-    for command, result in zip(commands[1:], results[1:]):
-        if command["argv"] == HOSTS:
-            hosts = _nodes(result)
-            if hosts is None:
+    version = None
+    declarations, statements, gaps, base = [], [], [], None
+    units, workspaces, command_files, covered = [], [], [], set()
+    _, native = node_workspaces.scopes(context.inventory, manifests)
+    other_roots = {path for paths in native.values() for path in paths}
+    unlisted, failed = set(), set()
+    for command, result in zip(commands, results):
+        if command["argv"] == ["npm", "--version"]:
+            version = result["stdout"].strip() if result["returncode"] == 0 else None
+            continue
+        manager = command.get("env", {}).get("DAODAN_WORKSPACE")
+        if manager:
+            root = command["cwd"]
+            group = {path: manifests[path] for path in native.get((root, manager), ())}
+            try:
+                members, missing = node_workspaces.read(command, result, group, context.inventory)
+            except (KeyError, TypeError, ValueError, RecursionError, AttributeError):
+                if len(group) == 1 and root in group and npm_start.locked_manager(root, context.inventory) == manager:
+                    failed.add(root)
+                gaps.extend({"kind": "model_failed", "path": folder,
+                             "detail": f"{manager} workspace model unavailable. Check the manager and lockfile."}
+                            for folder in group)
+                continue
+            gaps.extend(missing)
+            unlisted.update(group.keys() - members.keys())
+            for path, links in members.items():
+                unit = _unit(manifests[path], path)
+                unit.update(manager=manager, depends_on=links)
+                units.append(unit)
+            covered.update(members)
+            children = sorted(set(members) - {root})
+            if children:
+                yaml = _join(root, "pnpm-workspace.yaml")
+                manifest = yaml if manager == "pnpm" and yaml in context.inventory.headers else _join(root, "package.json")
+                workspaces.append({"tool": manager, "root": root, "manifest": manifest, "members": children})
+            continue
+        if command["argv"] == ORIGINS:
+            origins = _nodes(result)
+            if origins is None:
                 gaps.append({"kind": "model_partial", "path": _join(command["cwd"], "package.json"),
-                             "detail": "npm-package-arg could not resolve hosted Git names. "
+                             "detail": "npm-package-arg could not resolve hosted Git names, or npm's config a .npmrc. "
                                        "Check the dependencies and retry with the bundled Node in the container."})
-            elif hosts:
-                declarations.append({"root": command["cwd"], "registries": sorted(
-                    {address for host in hosts if isinstance(host, str) and (address := origin(host))})})
+            elif origins:
+                pairs = [(name, origin(url)) for name, url in origins]
+                declarations.append({"root": command["cwd"], **registries(pairs)})
+                statements += stated("npm", command["cwd"], pairs)
             continue
         said, base = _json(result), result.get("root")  # `MODEL`
         if isinstance(said, dict):
@@ -176,7 +258,6 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
             stderr = quoted(result["stderr"])[-400:]
             gaps += [{"kind": "model_failed", "path": folder, "detail": f"npm's config and npm query did not answer. "
                       f"Check the bundled npm and retry. {stderr}"} for folder in command["argv"][len(MODEL):]]
-    units, workspaces, command_files, covered = [], [], [], set()
     for folder in sorted(answers, key=lambda f: (f.count("/"), f)):
         if folder in covered:
             continue
@@ -211,17 +292,13 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
         names = {n.get("name") for n in local + _local(linked or []) if n.get("name")}
         for node in local:
             root = place(node)
-            if root in covered:
+            if root in covered or root in other_roots:
                 continue
             covered.add(root)
-            unit = {"name": node.get("name"), "kind": "npm-package", "root": root,
-                    "manifest": _join(root, "package.json")}
+            unit = _unit(node, root)
             if linked is not None:
                 unit["depends_on"] = sorted({dep for _, dep, spec in npm_lock.dependencies(node)
                                              if dep in names and not npm_lock.is_alias(spec)})
-            entries = _entries(node, root)
-            if entries:
-                unit["config"] = {"entry_files": entries}
             units.append(unit)
             if root in manifests:
                 listing = _scripts(context, node, root, manifests[root], managers)
@@ -250,8 +327,18 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                 else "npm query answered without the lockfile. Supply it to resolve workspace members.")})
         elif not any(w["root"] == top for w in workspaces):
             workspaces.append({"tool": "npm", "root": top,
-                               "members": sorted(place(n) for n in local if n.get("location"))})
+                               "members": sorted(place(n) for n in local if n.get("location") and place(n) not in other_roots)})
+    for folder in node_workspaces.independent(context, manifests, unlisted, failed):
+        unit = _unit(manifests[folder], folder)
+        if not _usable_entry(context.inventory, unit.get("config", {}).get("entry_files", ())):
+            continue  # retain the manager's gap and all source files
+        unit.setdefault("config", {})["independent"] = True
+        units.append(unit)
     facts = {"units": units, "workspace": workspaces, "command_files": command_files}
     if declarations:
         facts["node_declarations"] = declarations
+    if statements:
+        facts["package_origins"] = statements
+    if native:
+        version = "+".join(([version] if version else []) + sorted({m for _, m in native if m in node_workspaces.PROBES}))
     return {"version": version, "facts": facts, "gaps": gaps}

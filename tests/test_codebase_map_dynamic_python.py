@@ -77,7 +77,7 @@ def test_a_test_folder_outside_every_python_project_uses_the_only_environment_th
 
 def test_manifests_inside_the_test_folders_are_fixtures_not_the_environment_nor_tests_of_their_own():
     """A test tree holds fixture projects: their manifests are not where the tests' dependencies are declared, and
-    a pytest declared inside the folders another pytest run is given is collected by that run."""
+    the parent may collect the inner tests. Its actual collection stays unverified until the run."""
     tests = [{"root": ".", "runner": "pytest", "declared_in": "tests/conftest.py", "args": ["tests"]},
              {"root": "tests/fixtures/app", "runner": "pytest", "declared_in": "tests/fixtures/app/pytest.ini",
               "args": []},
@@ -86,7 +86,8 @@ def test_manifests_inside_the_test_folders_are_fixtures_not_the_environment_nor_
              "tests/fixtures/app/pytest.ini", "tests/fixtures/lib/requirements.txt", "tools/pytest.ini"]
     found = plan(tests, files)
     assert [(run["root"], run["env"]) for run in found["runs"]] == [(".", "scripts"), ("tools", None)]
-    assert found["gaps"] == []
+    [gap] = found["gaps"]
+    assert (gap["kind"], gap["root"], gap["path"]) == ("not_planned", "tests/fixtures/app", "tests/fixtures/app/pytest.ini")
 
 
 def test_without_a_manifest_the_tests_run_in_an_empty_environment():
@@ -98,7 +99,7 @@ def test_without_a_manifest_the_tests_run_in_an_empty_environment():
 @pytest.mark.parametrize("stated, kind", [
     ("3.11", "python_too_old"), ("3.11.9", "python_too_old"), ("3.11-slim", "python_too_old"),
     (">=3.8,<3.12", "python_too_old"), ("~3.10", "python_too_old"), ("^2.7", "python_too_old"),
-    (">=3.15", "python_unavailable"), (">=3.9", None), ("^3.9", None), ("~=3.12", None), ("3.13", None),
+    (">=3.15", None), (">=3.9", None), ("^3.9", None), ("~=3.12", None), ("3.13", None),
     (">=3.12,<3.14", None), ("==3.12.*", None), ("==3.13.*", None),
     ("~3", None), ("3", None), ("whatever", None)])
 def test_a_python_the_recorder_cannot_run_on_is_a_gap_and_its_tests_do_not_run(stated, kind):
@@ -116,18 +117,76 @@ def test_an_exact_python_the_image_does_not_hold_is_installed_at_that_version():
               {"tool": "node", "version": "22.1.0", "declared_in": ".nvmrc"},
               {"tool": "python", "version": "3.9", "declared_in": "elsewhere/.python-version"}]
     found = plan([PYTEST], ["pyproject.toml", "tests/test_a.py"], chains)
-    assert found["toolchains"] == [chains[0]] and len(found["runs"]) == 1 and found["gaps"] == []
+    assert [run["toolchains"] for run in found["runs"]] == [[chains[0]]] and found["gaps"] == []
     stated = {**chains[0], "version": "==3.13.*"}
-    assert plan([PYTEST], ["pyproject.toml"], [stated])["toolchains"] == [{**stated, "version": "3.13"}]
+    assert plan([PYTEST], ["pyproject.toml"], [stated])["runs"][0]["toolchains"] == [{**stated, "version": "3.13"}]
+
+
+@pytest.mark.parametrize("stated, installed", [
+    ([">=3.13"], [">=3.13"]), ([">=3.9", ">=3.13", "<3.15"], [">=3.9", ">=3.13", "<3.15"]), ([">=3.13", "3.14"], ["3.14", ">=3.13"]),
+    (["3.13", ">=3.12"], ["3.13", ">=3.12"]), (["3.12", ">=3.12"], ["3.12", ">=3.12"]), (["3.12", ">=3.13"], None),
+    ([">=3.14", "3.13"], None), (["3.12", ">=3.12.4"], ["3.12", ">=3.12.4"]), (["3.12", "^3.12.4"], ["3.12", "^3.12.4"]),
+    (["3.13", "==3.13.2"], ["3.13", "==3.13.2"]), (["3.13", ">=3.10,<3.13"], None), ([">=3.13", "<3.13"], None),
+    (["3.13", "whatever"], ["3.13"]), (["3.15.0rc2", ">=3.15"], ["3.15.0rc2", ">=3.15"])])
+def test_the_python_installed_is_one_every_statement_of_the_run_admits(stated, installed):
+    """A range the image's Python is outside of is installed at a release in all the run's ranges, and in the version a
+    file names. Statements no release satisfies together are a contradiction of the project's: no run on either."""
+    chains = [{"tool": "python", "version": version, "declared_in": f"{number}.toml"}
+              for number, version in enumerate(stated)]
+    found = plan([PYTEST], ["pyproject.toml"], chains)
+    if installed is None:
+        [gap] = found["gaps"]
+        assert gap["kind"] == "python_unavailable" and all(version in gap["detail"] for version in stated)
+        assert found["runs"] == []
+    else:
+        assert found["gaps"] == []
+        [asked] = [run.get("toolchains", []) for run in found["runs"]]
+        assert [item["version"] for item in asked] == installed
+        assert preparation.toolchains(asked)["gaps"] == []
+
+
+def two_suites(first: str, second: str) -> dict:
+    """Two pip folders, `a` and `b`, each with its own suite and its own statement of a Python."""
+    return plan([{**PYTEST, "root": root, "declared_in": f"{root}/pyproject.toml"} for root in ("a", "b")],
+                ["a/pyproject.toml", "b/pyproject.toml"],
+                [{"tool": "python", "version": version, "declared_in": f"{root}/pyproject.toml"}
+                 for root, version in (("a", first), ("b", second))])
+
+
+@pytest.mark.parametrize("first, second, asked", [
+    (">=3.13", ">=3.10,<3.13", [[">=3.13"], [">=3.10,<3.13"]]), ("3.13", ">=3.14", [["3.13"], [">=3.14"]]),
+    (">=3.9", ">=3.10,<3.13", [[">=3.9"], [">=3.10,<3.13"]])])
+def test_each_suite_says_the_python_it_asks_and_no_folder_takes_another_folders_suite_away(first, second, asked):
+    """The plan offers both suites, with what each asks: `dynamic.run` gives different Pythons different containers."""
+    found = two_suites(first, second)
+    assert found["gaps"] == [] and [run["root"] for run in found["runs"]] == ["a", "b"]
+    assert [[item["version"] for item in run["toolchains"]] if "toolchains" in run else None
+            for run in found["runs"]] == asked
+
+
+def test_a_suite_whose_python_was_not_installed_does_not_run_on_the_images(tmp_path):
+    """No release is in `>=3.15`: its suite is not started, and the one beside it, of the image's Python, is."""
+    planned = two_suites(">=3.15", ">=3.9")
+    _prepare, execute, _needs = observer.scripts(planned)
+    [a, b] = [line for line in execute.splitlines() if " -m pytest" in line]
+    assert a.startswith("if [ -x ") and b.startswith("if [ -x ") and "run 1 b " in b
+    played = Played(prepare="DAODAN-MISSING python@>=3.15,>=3.9 uv lists no CPython release\n"
+                            f"DAODAN-DYNAMIC 0 brought pytest {observer.PYTEST}\n",
+                    execute="DAODAN-DYNAMIC 0 no-python\nDAODAN-DYNAMIC 1 python 3.12.3 1\nDAODAN-DYNAMIC 1 exit 0 3\n")
+    with mock.patch.object(container, "run_in_container", side_effect=played):
+        found = observer.observe(tmp_path / "project", planned, tmp_path / "out")
+    assert [run["state"] for run in found["runs"]] == ["not_started", "ran"]
+    assert {"toolchain_unavailable", "tests_not_started"} <= set(kinds(found))
+    assert "runner_brought" not in kinds(found)  # it says that pytest ran the tests
 
 
 def test_a_folder_uv_restores_runs_on_the_python_uv_chooses_for_it(tmp_path):
     """full-stack-fastapi: a uv workspace whose backend states >=3.14,<4.0 and whose .python-version
     states 3.14, neither the image's 3.12.3. uv picks the interpreter of a folder it restores as `uv sync` does (a
-    version file, else requires-python; downloaded when none installed has it), so its restore may download it from
-    uv's host; the run says the version uv chose and the specifier it read (a version file uv sync, run in the
-    workspace's folder, does not see is not it). A folder another manager restores names no version to install
-    from a range."""
+    version file, else the range of its lock; downloaded when none installed has it), so its restore may download it
+    from uv's host; the run says the version uv chose and the specifier it read (a version file uv sync, run in the
+    workspace's folder, does not see is not it). In a folder another manager restores the preparation installs a
+    release of the range."""
     chains = [{"tool": "python", "version": "3.14", "declared_in": "backend/Dockerfile"},
               {"tool": "python", "version": ">=3.14,<4.0", "declared_in": "backend/pyproject.toml"},
               {"tool": "python", "version": "3.14", "declared_in": ".python-version"},
@@ -135,12 +194,14 @@ def test_a_folder_uv_restores_runs_on_the_python_uv_chooses_for_it(tmp_path):
     tests = [{"root": "backend", "runner": "pytest", "args": [],
               "declared_in": "backend/pyproject.toml#dependency-groups.dev"}]
     files = ["pyproject.toml", "uv.lock", "backend/pyproject.toml", "backend/tests/conftest.py"]
-    planned = plan(tests, files, chains)
-    assert planned["gaps"] == [] and planned["toolchains"] == []  # no mise: uv picks
+    locked = {"uv.lock": 'version = 1\nrequires-python = ">=3.14, <4.0"\n'}
+    ranged = {"tool": "python", "version": ">=3.14, <4.0", "declared_in": "uv.lock"}
+    planned = plan(tests, files, chains, texts=locked)
+    assert planned["gaps"] == [] and planned["runs"][0]["toolchains"] == [chains[2], ranged]  # what uv reads
     request = {"version": "3.14", "declared_in": ".python-version"}  # a version file before requires-python
     assert planned["runs"][0]["python_request"] == request
-    assert plan(tests, files, [*chains[:2], chains[3]])["runs"][0]["python_request"] == {
-        "version": ">=3.14,<4.0", "declared_in": "backend/pyproject.toml"}
+    assert plan(tests, files, [*chains[:2], chains[3]], texts=locked)["runs"][0]["python_request"] == {
+        "version": ">=3.14, <4.0", "declared_in": "uv.lock"}
     prepare, _execute, needs = observer.scripts(planned)
     restore = preparation.restore("uv", ["."])
     assert restore in prepare and "UV_PYTHON_DOWNLOADS=automatic" in restore
@@ -149,12 +210,88 @@ def test_a_folder_uv_restores_runs_on_the_python_uv_chooses_for_it(tmp_path):
     with mock.patch.object(container, "run_in_container", side_effect=played):
         [run] = observer.observe(tmp_path / "project", planned, tmp_path / "out")["runs"]
     assert (run["python"], run["python_request"]) == ("3.14.6", request)
-    assert kinds(plan(tests, ["backend/pyproject.toml", "backend/tests/conftest.py"], chains[1:2])) == [
-        "python_unavailable"]
+    ranged = plan(tests, ["backend/pyproject.toml", "backend/tests/conftest.py"], chains[1:2])
+    assert ranged["gaps"] == [] and ranged["runs"][0]["toolchains"] == chains[1:2]
     # The snapshot keeps no lockfile: the one the checkout holds names the manager all the same.
     unlocked = [rel for rel in files if rel != "uv.lock"]
     found = plan(tests, unlocked, chains, texts={"uv.lock": "version = 1\n"})
     assert found["gaps"] == [] and found["runs"][0]["manager"] == "uv"
+
+
+def uv_folder(stated: dict, locked: str | None, tests=None):
+    """The plan and the scripts of a uv folder whose files state `stated` and whose lock holds the range `locked`."""
+    chains = [{"tool": "python", "version": version, "declared_in": file} for file, version in stated.items()]
+    lock = "version = 1\n" + (f'requires-python = "{locked}"\n' if locked else "")
+    return scripts_of(tests or [PYTEST], ["pyproject.toml", "uv.lock"], toolchains=chains, texts={"uv.lock": lock})
+
+
+@pytest.mark.parametrize("stated, locked, asked", [
+    ({"pyproject.toml": ">=3.11"}, ">=3.11", [">=3.11"]),
+    ({"pyproject.toml": ">=3.11"}, ">=3.11, <3.14", [">=3.11, <3.14"]),  # a member of the workspace narrows it
+    ({}, ">=3.12", [">=3.12"]),  # the members alone state one, in a workspace whose root is no package
+    ({"pyproject.toml": ">=3.11", "Dockerfile": "3.14-slim"}, ">=3.11", [">=3.11"]),
+    ({"pyproject.toml": ">=3.11", ".python-version": "3.13"}, ">=3.11", ["3.13", ">=3.11"]),
+    ({"pyproject.toml": ">=3.11", ".python-version": "my-env"}, ">=3.11", [">=3.11"]),  # uv passes over it too
+    ({"pyproject.toml": ">=3.14", ".tool-versions": "3.13"}, ">=3.14", [">=3.14"]),
+    ({"mise.toml": ">=3.14", "Dockerfile": "3.13"}, None, []), ({}, None, [])])
+def test_a_folder_uv_restores_gets_a_python_uv_admits_and_the_latest_only_without_a_statement(stated, locked, asked):
+    """uv takes the first Python on the path its request admits. The latest release there, 3.15, was in `>=3.11` and
+    out of the lock's ready packages: the installer gets what uv itself reads, the version file of the project and the
+    range of its lock, which is the workspace's."""
+    planned, prepare, _execute = uv_folder(stated, locked)
+    assert planned["gaps"] == []
+    [run] = planned["runs"]
+    assert [item["version"] for item in run.get("toolchains", ())] == asked
+    assert ("DAODAN-MISSING python@latest" in prepare) is (not asked)
+
+
+def test_python_request_is_said_only_where_the_images_python_is_not_admitted():
+    assert "python_request" not in uv_folder({}, ">=3.11")[0]["runs"][0]
+    assert uv_folder({}, ">=3.14")[0]["runs"][0]["python_request"] == {"version": ">=3.14", "declared_in": "uv.lock"}
+
+
+@pytest.mark.parametrize("lock", ["poetry.lock", "requirements.txt"])
+def test_the_other_managers_keep_what_every_file_states(lock):
+    chains = [{"tool": "python", "version": ">=3.11", "declared_in": "pyproject.toml"},
+              {"tool": "python", "version": "3.13", "declared_in": ".tool-versions"}]
+    [run] = plan([PYTEST], ["pyproject.toml", lock], chains)["runs"]
+    assert [item["version"] for item in run["toolchains"]] == ["3.13", ">=3.11"]
+
+
+def test_the_suites_of_one_uv_environment_ask_one_python():
+    """Their members state ranges of their own, and uv makes one environment: one container serves them all."""
+    tests = [{"root": folder, "runner": "unittest", "declared_in": "Makefile", "args": []} for folder in ("api", "jobs")]
+    chains = [{"tool": "python", "version": version, "declared_in": f"{folder}/pyproject.toml"}
+              for folder, version in (("api", ">=3.12"), ("jobs", ">=3.11,<3.14"))]
+    runs = plan(tests, ["pyproject.toml", "uv.lock"], chains,
+                texts={"uv.lock": 'requires-python = ">=3.12, <3.14"\n'})["runs"]
+    assert [[item["version"] for item in run["toolchains"]] for run in runs] == [[">=3.12, <3.14"]] * 2
+
+
+def test_a_version_file_above_the_uv_project_is_not_its_own():
+    chains = [{"tool": "python", "version": "3.13", "declared_in": ".python-version"}]
+    tests = [{**PYTEST, "root": "backend"}]
+    [run] = plan(tests, ["backend/pyproject.toml", "backend/uv.lock"], chains,
+                 texts={"backend/uv.lock": 'requires-python = ">=3.14"\n'})["runs"]
+    assert [item["version"] for item in run["toolchains"]] == [">=3.14"]
+
+
+def test_what_uv_refuses_and_a_python_too_old_for_the_recorder_stop_a_uv_suite_with_their_cause():
+    planned, *_ = uv_folder({".python-version": "3.13"}, ">=3.14")  # uv: the request is incompatible with the range
+    assert planned["runs"] == [] and kinds(planned) == ["python_unavailable"]
+    planned, *_ = uv_folder({"Dockerfile": "3.9-slim"}, ">=3.12")
+    assert planned["runs"] == [] and kinds(planned) == ["python_too_old"]
+
+
+@pytest.mark.parametrize("tests", [[PYTEST], [{"root": ".", "runner": "tox", "declared_in": "tox.ini", "args": []}]])
+def test_a_range_the_pinned_list_does_not_reach_puts_the_latest_on_uvs_path(tests):
+    """`>=3.15` with a list that ends at 3.14.6: uv takes the latest release only where the range admits it, so the
+    suite starts. No other manager checks it, and there the range stays without a Python."""
+    _planned, prepare, _execute = uv_folder({}, ">=3.15", tests)
+    assert "|| MISE_DATA_DIR" in prepare and " latest python)" in prepare
+    _planned, prepare, _execute = scripts_of([PYTEST], ["pyproject.toml"], toolchains=[
+        {"tool": "python", "version": ">=3.15", "declared_in": "pyproject.toml"}])
+    assert " latest python" not in prepare
 
 
 # ------------------------------------------------------------------ the two scripts
@@ -185,6 +322,7 @@ def test_a_project_with_a_build_configuration_is_installed_as_its_tests_import_i
     planned, prepare, execute = scripts_of([PYTEST], ["pyproject.toml", "uv.lock"],
                                            texts={"pyproject.toml": PACKAGED})
     assert preparation.restore("uv", ["."]) in prepare
+    assert prepare.index(" latest uv") < prepare.index("uv sync")
     assert "--no-deps -e /work/." in prepare
     assert f"run 0 . {preparation.python.venv('.')}/bin/python -m pytest" in execute
 
@@ -192,6 +330,7 @@ def test_a_project_with_a_build_configuration_is_installed_as_its_tests_import_i
 def test_poetry_runs_the_tests_in_the_environment_poetry_made():
     planned, prepare, execute = scripts_of([PYTEST], ["pyproject.toml", "poetry.lock"])
     assert preparation.restore("poetry", ["."]) in prepare
+    assert prepare.index(" latest poetry") < prepare.index("poetry install")
     assert 'run 0 . "$(cd /work/. && poetry env info -e)" -m pytest' in execute
 
 
@@ -208,7 +347,7 @@ def test_the_declared_vcs_requirements_bring_git_and_their_hosts_and_nothing_els
         preparation.restore("pip", ["."]))
     planned, prepare, _execute = scripts_of([PYTEST], ["requirements.txt"], texts={"requirements.txt": "click\n"})
     assert planned["vcs"] == {"names": [], "hosts": []} and "apt-get" not in prepare
-    assert f"> {preparation.WITHOUT}" not in prepare and "github.com" not in observer.scripts(planned)[2]["hosts"]
+    assert f"> {preparation.WITHOUT}" not in prepare and "latest python" in prepare
     # Without git, which apt installs into the image, uv installs as root before the preparation, which runs as
     # 65532 (`T3.A`, `preparer:dynamic.python` of `https://github.com/acaprino/daodan/blob/3e5513e9/benchmarks/egress/modal_hardening.py`); with it, all as root.
     uv = preparation.setup(["uv"])
@@ -239,8 +378,8 @@ def test_the_tests_dependencies_the_project_declares_are_installed_in_their_envi
     planned, prepare, _execute = scripts_of(tests, ["pyproject.toml", "uv.lock", "tox.ini"],
                                             texts={"pyproject.toml": PACKAGED})
     venv = preparation.python.venv(".")
-    synced = (f"( cd /work/. && UV_PROJECT_ENVIRONMENT={venv} uv sync -q --locked --inexact --all-packages"
-              " --no-install-project --group dev --extra test )")
+    synced = (f"( cd /work/. && UV_PROJECT_ENVIRONMENT={venv} /usr/bin/env -u UV_FROZEN"
+              " uv sync --locked -q --inexact --all-packages --no-install-project --group dev --extra test )")
     installed = f"( cd /work/. && uv pip install -q --python {venv}/bin/python pytest -r ./requirements.txt )"
     assert prepare.index(preparation.restore("uv", ["."])) < prepare.index(synced) < prepare.index(installed) \
         < prepare.index("--no-deps -e")
@@ -462,13 +601,16 @@ def test_the_preparation_reaches_the_hosts_the_project_declares(tmp_path):
 
 def test_tests_that_reach_for_a_service_or_the_network_are_said(tmp_path):
     """The execution has no network, only the services the project's CI declares, which the step starts beside
-    it: a test that reaches for another one, or for the network, is said."""
+    it: a test that reaches for another one, or for the network (a name with no address, a host the run's gateway
+    refuses with the TLS alert access_denied), is said."""
     tests = ("E   ConnectionRefusedError: [Errno 111] Connection refused\n"
-             "E   socket.gaierror: [Errno -3] Temporary failure in name resolution\n=== 2 failed, 1 passed ===\n")
+             "E   socket.gaierror: [Errno -3] Temporary failure in name resolution\n"
+             "E   ssl.SSLError: [SSL: TLSV1_ALERT_ACCESS_DENIED] tlsv1 alert access denied (_ssl.c:1010)\n"
+             "=== 3 failed, 1 passed ===\n")
     result = observe(tmp_path, Played(execute="DAODAN-DYNAMIC 0 python 3.13.18 1\nDAODAN-DYNAMIC 0 exit 1 4\n",
                                       tests=tests))
     assert [gap["kind"] for gap in result["gaps"]] == ["tests_failed", "services_unreachable"]
-    assert "2 lines" in result["gaps"][1]["detail"]
+    assert "3 lines" in result["gaps"][1]["detail"]
 
 
 def test_a_preparation_that_fails_or_a_run_the_engine_ends_is_a_gap_with_its_cause(tmp_path):
@@ -576,3 +718,73 @@ def test_a_signal_during_a_write_is_answered_after_it_and_never_hangs_the_app(tm
                           env=env, cwd=tmp_path, capture_output=True, text=True, timeout=30)
     assert done.returncode == 0, done.stderr[-800:]
     assert [name.split("-")[1] for name in _intervals(intervals)] == ["0", "1"]
+
+
+WRAPPER_RUN = '''import functools
+from unittest.mock import MagicMock
+import ext_wrappers
+import app
+
+app.cached(1)
+app.plain_wrapped(2)
+app.instance_wrapped(3)
+app.ambiguous(4)
+app.mocked(5)
+'''
+
+
+@recorded
+def test_recorder_unwraps_pep362_and_single_target_external_wrappers_without_touching_mocks(tmp_path):
+    project, ext, site, out = tmp_path / "project", tmp_path / "ext", tmp_path / "site", tmp_path / "out.json"
+    project.mkdir()
+    ext.mkdir()
+    (ext / "ext_wrappers.py").write_text(
+        "def bare_decorator(fn):\n"
+        "    def inner(*a, **kw):\n"
+        "        return fn(*a, **kw)\n"
+        "    return inner\n\n"
+        "class CallableWrapper:\n"
+        "    def __init__(self, target):\n"
+        "        self._target = target\n"
+        "    def __call__(self, *a, **kw):\n"
+        "        return self._target(*a, **kw)\n\n"
+        "class TwoTargets:\n"
+        "    def __init__(self, a, b):\n"
+        "        self.a = a\n"
+        "        self.b = b\n"
+        "    def __call__(self, x):\n"
+        "        return self.a(x)\n",
+        encoding="utf-8",
+    )
+    (project / "app.py").write_text(
+        "import functools\n"
+        "from unittest.mock import MagicMock\n"
+        "import ext_wrappers\n\n"
+        "@functools.lru_cache(maxsize=4)\n"
+        "def cached(x):\n"
+        "    return x\n\n"
+        "@ext_wrappers.bare_decorator\n"
+        "def plain_wrapped(x):\n"
+        "    return x\n\n"
+        "def _raw(x):\n"
+        "    return x\n\n"
+        "def _other(x):\n"
+        "    return x\n\n"
+        "instance_wrapped = ext_wrappers.CallableWrapper(_raw)\n"
+        "ambiguous = ext_wrappers.TwoTargets(_raw, _other)\n"
+        "mocked = MagicMock()\n",
+        encoding="utf-8",
+    )
+    (project / "run.py").write_text(WRAPPER_RUN, encoding="utf-8")
+    subprocess.run([sys.executable, str(SCRIPTS / "dynamic/python_record.py"), "site", str(site)], check=True)
+    py_path = os.pathsep.join([str(site), str(ext)])
+    env = {**os.environ, "PYTHONPATH": py_path, "DYN_ROOT": str(project), "DYN_OUT": str(out)}
+    done = subprocess.run([sys.executable, "run.py"], cwd=project, env=env, capture_output=True, text=True, timeout=30)
+    assert done.returncode == 0, done.stderr
+    recorded_sites = {s["name"]: s["callees"][0] for s in json.loads(out.read_text(encoding="utf-8"))["sites"]
+                      if s["file"] == "run.py"}
+    assert recorded_sites["cached"]["wraps"]["name"] == "cached"
+    assert recorded_sites["plain_wrapped"]["wraps"]["name"] == "plain_wrapped"
+    assert recorded_sites["instance_wrapped"]["wraps"]["name"] == "_raw"
+    assert "wraps" not in recorded_sites["ambiguous"]
+    assert recorded_sites["mocked"].get("mock") is True and "wraps" not in recorded_sites["mocked"]

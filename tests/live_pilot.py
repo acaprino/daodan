@@ -20,14 +20,7 @@ def _reason(gap):
     return gap["kind"]
 
 
-@pytest.mark.live_llm
-@pytest.mark.parametrize("profile", ["openrouter-qwen-9b", "openrouter-qwen-27b"])
-def test_pilot_planner_keeps_the_declared_suite(profile, tmp_path):
-    """Run the actual planner and checker on a small in-memory plan. No project command is executed."""
-    assert os.environ.get("DAODAN_LIVE_LLM") == "1"
-    assert os.environ.get("OPENROUTER_API_KEY")
-    engine = llm_gateway.remote_engine(profile, seconds=300, data_dir=tmp_path / "config",
-                                       mukade_path=os.environ["DAODAN_MUKADE"])
+def _sample(tmp_path):
     root = tmp_path / "sample"
     root.mkdir()
     (root / "README.md").write_text("Run the required test suite with pytest -q\n", encoding="utf-8")
@@ -50,10 +43,43 @@ def test_pilot_planner_keeps_the_declared_suite(profile, tmp_path):
     text += "\nMANIFESTS:" + "".join(f"\n {path} {size}" for path, size in manifests.items())
     unit = {"module": module, "prefix": around["prefix"], "roots": ["."], "found": found,
             "readable": dict.fromkeys(manifests, True), "nodes": nodes, "text": around["text"] + text}
-    record = delegated_tasks.run(module_commands.TASK, {"modules": {"sample": unit}}, engine, project)
+    return {"modules": {"sample": unit}}, project, suite
+
+
+@pytest.mark.live_llm
+def test_pilot_planner_keeps_the_declared_suite(tmp_path):
+    """Run the actual planner and checker on a small in-memory plan. No project command is executed."""
+    assert llm_gateway.live_enabled(), "the live pilot requires opt-in and the Janura key"
+    profile = llm_gateway.BENCH_PROFILE
+    engine = llm_gateway.remote_engine(profile, seconds=300, data_dir=tmp_path / "config",
+                                       mukade_path=os.environ["DAODAN_MUKADE"])
+    given, project, _ = _sample(tmp_path)
+    record = delegated_tasks.run(module_commands.TASK, given, engine, project)
     gaps = [_reason(gap) for gap in record["gaps"]]
     assert record["state"] == "ran", gaps
     plan = record["output"]["modules"]["sample"]["plan"]
     suites = sum(item["type"] == "test" and item["argv"] == ["pytest", "-q"] for item in plan)
     print(f"{profile}: declared suites kept={suites}, gaps={gaps}")
     assert suites and not gaps, gaps
+
+
+@pytest.mark.live_llm
+def test_output_control_keeps_the_same_declared_suite_at_both_caps(tmp_path):
+    """The same small task as the planner smoke test, with the larger cap first."""
+    import json
+    from time import monotonic
+
+    import corpus_reader
+
+    assert llm_gateway.live_enabled()
+    engine = llm_gateway.remote_engine(llm_gateway.BENCH_PROFILE, seconds=300, data_dir=tmp_path / "config",
+                                       mukade_path=os.environ["DAODAN_MUKADE"])
+    given, project, suite = _sample(tmp_path)
+    inventory = {"base": [suite], "found": [], "references": [{"kind": "tests", "root": ".", "argv": suite["argv"]}]}
+    report = corpus_reader.compare_output(given, project, engine, "fixture", deadline=monotonic() + 1500,
+                                          reverse=True, inventory=inventory)
+    print("KIRI_OUTPUT_CONTROL " + json.dumps(report), flush=True)
+    assert report["lost"] == 0
+    for result in report["results"]:
+        assert result["answered"] and not result["gaps"]
+        assert {"origin": "base", "type": "test", "references": [1]} in result["commands"]

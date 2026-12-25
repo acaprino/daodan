@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "winui-gallery",
   "commit": "6da9e3ab57e4bdfd00082d47b151ac96b5d7ce9a",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "unit": "WinUIGallery",
@@ -18,7 +18,7 @@
       ],
       "declared_in": "README.md:69",
       "has": "winget install --id Microsoft.WinAppCli --exact --source winget",
-      "what": "Installs the alternative Windows App CLI launcher.",
+      "what": "Installs the winapp CLI, the documented alternative to Visual Studio for building and running the app.",
       "source": "project",
       "root": ".",
       "grade": "dichiarato",
@@ -41,7 +41,21 @@
       "grade": "dichiarato",
       "in_daodan": "not measured",
       "from_docs": true,
-      "whole_system": true
+      "whole_system": true,
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 10 SDK",
+            "at": "README.md:66"
+          }
+        ],
+        "services": [
+          {
+            "name": "MUX-Dependencies package feed",
+            "at": "nuget.config:11"
+          }
+        ]
+      }
     },
     {
       "unit": "WinUIGallery",
@@ -52,8 +66,8 @@
         "WinUIGallery\\WinUIGallery.csproj"
       ],
       "declared_in": "README.md:85",
-      "has": "winapp run",
-      "what": "Builds and launches the Windows app using the documented CLI path.",
+      "has": "winapp run WinUIGallery\\WinUIGallery.csproj",
+      "what": "Builds and launches the gallery with the winapp CLI.",
       "source": "project",
       "root": ".",
       "grade": "dichiarato",
@@ -95,10 +109,7 @@
             "at": "README.md:66"
           }
         ]
-      },
-      "also_in": [
-        "README.md:80"
-      ]
+      }
     },
     {
       "unit": null,
@@ -128,7 +139,15 @@
           ],
           "declared_in": ".github/copilot-instructions.md:9"
         }
-      ]
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Visual Studio 2026 with the WinUI application development workload",
+            "at": "README.md:64"
+          }
+        ]
+      }
     },
     {
       "unit": "WinUIGallery.UnitTests",
@@ -139,8 +158,8 @@
         "tests\\WinUIGallery.UnitTests\\WinUIGallery.UnitTests.csproj"
       ],
       "declared_in": ".github/copilot-instructions.md:13",
-      "has": "dotnet test tests\\WinUIGallery.UnitTests",
-      "what": "Runs the local Windows WinUI unit-test project independently of the Azure packaged-gallery UI test step.",
+      "has": "dotnet test tests\\WinUIGallery.UnitTests\\WinUIGallery.UnitTests.csproj",
+      "what": "Runs the MSTest unit tests of the gallery inside a WinUI test app.",
       "source": "project",
       "root": ".",
       "grade": "dichiarato",
@@ -175,7 +194,11 @@
       },
       "targets": [
         "WinUIGallery"
-      ]
+      ],
+      "also_in": [
+        ".github/copilot-instructions.md:16"
+      ],
+      "note": "Line 16 of the same file adds --filter \"FullyQualifiedName~TestMethodName\" to run one test."
     },
     {
       "unit": "WinUIGallery.UITests",
@@ -186,8 +209,8 @@
         "tests\\WinUIGallery.UITests\\WinUIGallery.UITests.csproj"
       ],
       "declared_in": ".github/copilot-instructions.md:19",
-      "has": "dotnet test tests\\WinUIGallery.UITests",
-      "what": "Runs the documented WinUI UI tests after preparing the installed app and driver.",
+      "has": "dotnet test tests\\WinUIGallery.UITests\\WinUIGallery.UITests.csproj",
+      "what": "Runs the UI and accessibility tests against the installed gallery: Appium drives the app through WinAppDriver on 127.0.0.1:4723 and Axe.Windows scans the pages.",
       "source": "project",
       "root": ".",
       "grade": "dichiarato",
@@ -200,6 +223,13 @@
         {
           "root": ".",
           "argv": [
+            ".\\scripts\\GenerateTestPfx.ps1"
+          ],
+          "declared_in": "tests/WinUIGallery.UITests/README.md:14"
+        },
+        {
+          "root": ".",
+          "argv": [
             "dotnet.exe",
             "publish",
             "WinUIGallery.slnx",
@@ -208,6 +238,13 @@
             "/p:PublishProfile=./WinUIGallery/Properties/PublishProfiles/win-x64.pubxml"
           ],
           "declared_in": "tests/WinUIGallery.UITests/README.md:20"
+        },
+        {
+          "root": ".",
+          "argv": [
+            ".\\WinUIGallery\\AppxPackages\\WinUIGallery_Test\\Install.ps1"
+          ],
+          "declared_in": "tests/WinUIGallery.UITests/README.md:26"
         }
       ],
       "needs": {
@@ -217,14 +254,20 @@
             "at": "README.md:66"
           },
           {
-            "name": "WinAppDriver running on the Windows test host",
-            "at": "tests/WinUIGallery.UITests/README.md:38"
+            "name": "Windows Application Driver, installed on the Windows test host",
+            "at": "tests/WinUIGallery.UITests/README.md:33"
           }
         ],
         "services": [
           {
             "name": "Published WinUI Gallery test package installed on the Windows test host",
             "at": "tests/WinUIGallery.UITests/README.md:26"
+          }
+        ],
+        "devices": [
+          {
+            "name": "Windows desktop and development mode",
+            "at": "README.md:66"
           }
         ]
       },
@@ -233,7 +276,8 @@
       ],
       "targets": [
         "WinUIGallery"
-      ]
+      ],
+      "note": "When no driver answers on port 4723 the suite starts WinAppDriver.exe from Program Files by itself (tests/WinUIGallery.UITests/SessionManager.cs:73)."
     },
     {
       "unit": "WinUIGallery.CatalogExporter.Tests",
@@ -245,122 +289,15 @@
       ],
       "declared_in": ".pipelines/azure-pipelines.yml:36",
       "has": "tests/WinUIGallery.CatalogExporter.Tests/WinUIGallery.CatalogExporter.Tests.csproj",
-      "what": "Checks that the generated site-independent catalog matches the sources and contract.",
+      "what": "Tests the catalogue exporter and checks that the committed catalog/windows-samples.json matches a fresh generation and the contract of its consumers.",
       "source": "ci",
       "root": ".",
       "grade": "dichiarato",
       "in_daodan": "not measured",
       "runner": "MSTest",
-      "scope": "integration"
-    },
-    {
-      "unit": "CatalogExporter",
-      "kind": "prepares",
-      "argv": [
-        "dotnet",
-        "run",
-        "--project",
-        "tools/CatalogExporter",
-        "--",
-        "generate"
-      ],
-      "declared_in": "catalog/README.md:31",
-      "has": "dotnet run --project tools/CatalogExporter -- generate",
-      "what": "Regenerates the separate sample catalog.",
-      "source": "project",
-      "root": ".",
-      "grade": "dichiarato",
-      "in_daodan": "not measured",
-      "from_docs": true
-    },
-    {
-      "kind": "prepares",
-      "argv": [
-        "dotnet",
-        "restore",
-        "WinUIGallery.slnx",
-        "--configfile",
-        "$(System.DefaultWorkingDirectory)\\nuget.config"
-      ],
-      "declared_in": ".pipelines/azure-pipelines.yml:29",
-      "has": "--configfile",
-      "what": "Restore the solution in Azure Pipelines with the checkout NuGet config.",
-      "source": "ci",
-      "root": ".",
-      "grade": "dichiarato",
-      "in_daodan": "not measured",
-      "unit": null,
-      "whole_system": true,
-      "also_in": [
-        ".pipelines/azure-pipelines.yml:27",
-        ".pipelines/azure-pipelines.yml:28"
-      ],
-      "needs": {
-        "tools": [
-          {
-            "name": ".NET 10 SDK",
-            "at": "README.md:66"
-          }
-        ]
-      }
-    },
-    {
-      "kind": "builds",
-      "argv": [
-        "dotnet.exe",
-        "publish",
-        "WinUIGallery.slnx",
-        "/p:AppxPackageDir=AppxPackages\\",
-        "/p:platform=x64",
-        "/p:PublishProfile=./WinUIGallery/Properties/PublishProfiles/win-x64.pubxml"
-      ],
-      "declared_in": "tests/WinUIGallery.UITests/README.md:20",
-      "has": "dotnet.exe publish WinUIGallery.slnx",
-      "what": "Publish the local x64 package that the UI test guide installs before running WinAppDriver.",
-      "source": "project",
-      "root": ".",
-      "grade": "dichiarato",
-      "in_daodan": "not measured",
-      "unit": null,
-      "whole_system": true,
-      "from_docs": true,
-      "needs": {
-        "tools": [
-          {
-            "name": ".NET 10 SDK",
-            "at": "README.md:66"
-          },
-          {
-            "name": "Windows App SDK build tooling",
-            "at": "README.md:64"
-          }
-        ]
-      }
-    },
-    {
-      "kind": "builds",
-      "argv": [
-        "dotnet",
-        "publish",
-        "WinUIGallery.slnx",
-        "/p:AppxPackageDir=$(appxPackageDir)",
-        "/p:platform=x64",
-        "/p:configuration=Debug",
-        "/p:PublishProfile=./WinUIGallery/Properties/PublishProfiles/win-x64.pubxml"
-      ],
-      "declared_in": ".pipelines/azure-pipelines.yml:47",
-      "has": "command: 'publish'",
-      "what": "Publish the Debug x64 solution and stage its packaged gallery with the x64 publish profile in Azure.",
-      "source": "ci",
-      "root": ".",
-      "grade": "dichiarato",
-      "in_daodan": "not measured",
-      "unit": null,
-      "whole_system": true,
-      "also_in": [
-        ".pipelines/azure-pipelines.yml:9",
-        ".pipelines/azure-pipelines.yml:10",
-        ".pipelines/azure-pipelines.yml:50"
+      "scope": "integration",
+      "targets": [
+        "CatalogExporter"
       ],
       "before": [
         {
@@ -378,14 +315,217 @@
       "needs": {
         "tools": [
           {
+            "name": ".NET 10 SDK, installed by the pipeline",
+            "at": ".pipelines/azure-pipelines.yml:18"
+          }
+        ]
+      },
+      "also_in": [
+        ".pipelines/azure-pipelines.yml:35",
+        ".github/skills/gallery-control-samples/SKILL.md:88",
+        "catalog/README.md:39"
+      ]
+    },
+    {
+      "unit": "CatalogExporter",
+      "kind": "maintains",
+      "argv": [
+        "dotnet",
+        "run",
+        "--project",
+        "tools/CatalogExporter",
+        "--",
+        "generate"
+      ],
+      "declared_in": "catalog/README.md:31",
+      "has": "dotnet run --project tools/CatalogExporter -- generate",
+      "what": "Regenerates catalog/windows-samples.json from the metadata and the sample pages of the gallery.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "also_in": [
+        "README.md:47",
+        ".github/copilot-instructions.md:79",
+        ".github/skills/gallery-control-samples/SKILL.md:87"
+      ],
+      "needs": {
+        "tools": [
+          {
             "name": ".NET 10 SDK",
             "at": "README.md:66"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "argv": [
+        "dotnet",
+        "restore",
+        "WinUIGallery.slnx",
+        "--configfile",
+        "$(System.DefaultWorkingDirectory)\\nuget.config"
+      ],
+      "declared_in": ".pipelines/azure-pipelines.yml:29",
+      "has": "--configfile",
+      "what": "Restores the packages of the solution in Azure Pipelines with the NuGet configuration of the checkout.",
+      "source": "ci",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "unit": null,
+      "whole_system": true,
+      "also_in": [
+        ".pipelines/azure-pipelines.yml:27",
+        ".pipelines/azure-pipelines.yml:28",
+        ".pipelines/WinUI-Gallery-OneBranch-Official.yml:83",
+        ".pipelines/WinUI-Gallery-OneBranch-Official.yml:84",
+        ".pipelines/WinUI-Gallery-OneBranch-Official.yml:85"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 10 SDK, installed by the pipeline",
+            "at": ".pipelines/azure-pipelines.yml:18"
+          }
+        ],
+        "services": [
+          {
+            "name": "MUX-Dependencies package feed",
+            "at": "nuget.config:11"
+          }
+        ],
+        "env": [
+          {
+            "name": "solutionGallery",
+            "at": ".pipelines/azure-pipelines.yml:28"
+          },
+          {
+            "name": "System.DefaultWorkingDirectory",
+            "at": ".pipelines/azure-pipelines.yml:29"
+          }
+        ]
+      },
+      "note": "The task NuGetAuthenticate@1 signs the job in to the feed before it (line 20)."
+    },
+    {
+      "kind": "builds",
+      "argv": [
+        "dotnet.exe",
+        "publish",
+        "WinUIGallery.slnx",
+        "/p:AppxPackageDir=AppxPackages\\",
+        "/p:platform=x64",
+        "/p:PublishProfile=./WinUIGallery/Properties/PublishProfiles/win-x64.pubxml"
+      ],
+      "declared_in": "tests/WinUIGallery.UITests/README.md:20",
+      "has": "dotnet.exe publish WinUIGallery.slnx",
+      "what": "Publishes the solution for x64 and writes the MSIX package that the UI test guide installs.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "unit": null,
+      "whole_system": true,
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 10 SDK",
+            "at": "README.md:66"
+          },
+          {
+            "name": "Visual Studio 2026 with the WinUI application development workload",
+            "at": "README.md:64"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            ".\\scripts\\GenerateTestPfx.ps1"
+          ],
+          "declared_in": "tests/WinUIGallery.UITests/README.md:14"
+        }
+      ]
+    },
+    {
+      "kind": "builds",
+      "argv": [
+        "dotnet",
+        "publish",
+        "WinUIGallery.slnx",
+        "/p:AppxPackageDir=$(appxPackageDir)",
+        "/p:platform=x64",
+        "/p:configuration=Debug",
+        "/p:PublishProfile=./WinUIGallery/Properties/PublishProfiles/win-x64.pubxml"
+      ],
+      "declared_in": ".pipelines/azure-pipelines.yml:47",
+      "has": "command: 'publish'",
+      "what": "Publishes the solution for x64 in Debug and writes the test package of the gallery to the artifact staging folder. The pipelines keep it as a CI artifact and publish it nowhere.",
+      "source": "ci",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "unit": null,
+      "whole_system": true,
+      "also_in": [
+        ".pipelines/azure-pipelines.yml:9",
+        ".pipelines/azure-pipelines.yml:10",
+        ".pipelines/azure-pipelines.yml:50",
+        ".pipelines/azure-pipelines.yml:116",
+        ".pipelines/WinUI-Gallery-OneBranch-Official.yml:99",
+        ".pipelines/WinUI-Gallery-OneBranch-Official.yml:102",
+        ".pipelines/WinUI-Gallery-OneBranch-Official.yml:163"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "restore",
+            "WinUIGallery.slnx",
+            "--configfile",
+            "$(System.DefaultWorkingDirectory)\\nuget.config"
+          ],
+          "declared_in": ".pipelines/azure-pipelines.yml:29"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "scripts/GenerateTestPFX.ps1"
+          ],
+          "declared_in": ".pipelines/azure-pipelines.yml:42"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 10 SDK, installed by the pipeline",
+            "at": ".pipelines/azure-pipelines.yml:18"
           }
         ],
         "files": [
           {
             "name": "Pipeline-generated test signing material",
             "at": ".pipelines/azure-pipelines.yml:42"
+          }
+        ],
+        "env": [
+          {
+            "name": "appxPackageDir",
+            "at": ".pipelines/azure-pipelines.yml:50"
+          },
+          {
+            "name": "buildPlatform",
+            "at": ".pipelines/azure-pipelines.yml:50"
+          },
+          {
+            "name": "buildConfiguration",
+            "at": ".pipelines/azure-pipelines.yml:50"
           }
         ]
       }
@@ -395,19 +535,21 @@
       "argv": [],
       "declared_in": ".pipelines/azure-pipelines.yml:97",
       "has": "VSTest@2",
-      "what": "Run the published UI test assembly after the pipeline installs the gallery app package and starts WinAppDriver.",
+      "what": "Runs the published UI test assembly after the pipeline has installed the package of the gallery and started WinAppDriver.",
       "source": "ci",
       "root": ".",
       "grade": "dichiarato",
       "in_daodan": "not measured",
       "unit": "WinUIGallery.UITests",
-      "launcher": "Azure Pipelines VSTest@2",
+      "launcher": {
+        "tool": "azure-pipelines",
+        "type": "VSTest@2"
+      },
       "runner": "VSTest with WinAppDriver",
       "scope": "ui",
       "also_in": [
-        ".pipelines/azure-pipelines.yml:86",
-        ".pipelines/azure-pipelines.yml:91",
-        ".pipelines/azure-pipelines.yml:102"
+        ".pipelines/azure-pipelines.yml:102",
+        ".pipelines/azure-pipelines.yml:108"
       ],
       "before": [
         {
@@ -422,22 +564,60 @@
             "/p:PublishProfile=./WinUIGallery/Properties/PublishProfiles/win-x64.pubxml"
           ],
           "declared_in": ".pipelines/azure-pipelines.yml:47"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "Get-AppxPackage",
+            "Microsoft.WinUI3ControlsGallery*",
+            "|",
+            "ForEach-Object",
+            "{",
+            "Remove-AppxPackage",
+            "$_.PackageFullName",
+            "}"
+          ],
+          "declared_in": ".pipelines/azure-pipelines.yml:72",
+          "shell": true
+        },
+        {
+          "root": ".",
+          "argv": [
+            "./Install.ps1",
+            "-Force"
+          ],
+          "declared_in": ".pipelines/azure-pipelines.yml:86"
         }
       ],
       "needs": {
         "tools": [
           {
-            "name": "WinAppDriver running on the Windows test host",
-            "at": "tests/WinUIGallery.UITests/README.md:38"
+            "name": "Windows Application Driver, started by the pipeline",
+            "at": ".pipelines/azure-pipelines.yml:91"
           }
         ],
         "services": [
           {
-            "name": "Published WinUI Gallery test package installed on the Windows test host",
-            "at": "tests/WinUIGallery.UITests/README.md:26"
+            "name": "Gallery test package installed on the build machine",
+            "at": ".pipelines/azure-pipelines.yml:86"
+          }
+        ],
+        "env": [
+          {
+            "name": "Build.ArtifactStagingDirectory",
+            "at": ".pipelines/azure-pipelines.yml:107"
+          },
+          {
+            "name": "System.DefaultWorkingDirectory",
+            "at": ".pipelines/azure-pipelines.yml:106"
           }
         ]
-      }
+      },
+      "targets": [
+        "WinUIGallery"
+      ],
+      "surface": "windows",
+      "note": "The run parameter ArtifactStagingDirectory (line 108) is where the suite writes its screenshots (tests/WinUIGallery.UITests/SessionManager.cs:54). It is a test run parameter, not an environment variable."
     },
     {
       "kind": "builds",
@@ -453,20 +633,2006 @@
       "what": "Builds the Roslyn source generator.",
       "grade": "dichiarato",
       "in_daodan": "not measured"
+    },
+    {
+      "root": "WinUIGallery",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "unit": "WinUIGallery",
+      "kind": "debug",
+      "argv": [],
+      "launcher": {
+        "tool": "launchSettings.json",
+        "type": "MsixPackage",
+        "request": "WinUIGallery Packaged",
+        "nativeDebugging": false
+      },
+      "interface": "WinUI Gallery app",
+      "surface": "windows",
+      "needs": {
+        "tools": [
+          {
+            "name": "Visual Studio 2026 with the WinUI application development workload",
+            "at": "README.md:64"
+          }
+        ],
+        "devices": [
+          {
+            "name": "Windows desktop and development mode",
+            "at": "README.md:66"
+          }
+        ]
+      },
+      "declared_in": "WinUIGallery/Properties/launchSettings.json:3",
+      "has": "\"WinUIGallery Packaged\"",
+      "what": "Visual Studio profile that installs the MSIX package of the gallery and debugs it with the managed debugger. It is the first profile, so F5 on the startup project uses it.",
+      "also_in": [
+        "README.md:80",
+        ".github/copilot-instructions.md:5"
+      ]
+    },
+    {
+      "root": "WinUIGallery",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "unit": "WinUIGallery",
+      "kind": "debug",
+      "argv": [],
+      "launcher": {
+        "tool": "launchSettings.json",
+        "type": "Project",
+        "request": "WinUIGallery Unpackaged",
+        "nativeDebugging": true
+      },
+      "interface": "WinUI Gallery app",
+      "surface": "windows",
+      "needs": {
+        "tools": [
+          {
+            "name": "Visual Studio 2026 with the WinUI application development workload",
+            "at": "README.md:64"
+          }
+        ],
+        "devices": [
+          {
+            "name": "Windows desktop and development mode",
+            "at": "README.md:66"
+          }
+        ]
+      },
+      "declared_in": "WinUIGallery/Properties/launchSettings.json:7",
+      "has": "\"WinUIGallery Unpackaged\"",
+      "what": "Visual Studio profile that debugs the gallery as a plain executable, with native debugging on.",
+      "note": "The project builds without a package only in the configurations Debug-Unpackaged and Release-Unpackaged (WinUIGallery/WinUIGallery.csproj:28)."
+    },
+    {
+      "kind": "debug",
+      "unit": "WinUIGallery.UITests",
+      "root": "tests/WinUIGallery.UITests",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tests/WinUIGallery.UITests/Properties/launchSettings.json:3",
+      "has": "\"WinUIGallery.UITests (Package)\"",
+      "what": "Launches the packaged WinUIGallery.UITests test host.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "launchSettings.json",
+        "type": "MsixPackage",
+        "request": "WinUIGallery.UITests (Package)"
+      },
+      "surface": "windows",
+      "needs": {
+        "tools": [
+          {
+            "name": "Visual Studio 2026 with the WinUI application development workload",
+            "at": "README.md:64"
+          }
+        ]
+      },
+      "note": "The profile asks for an MSIX package, but this project has no package manifest and no MSIX setting in its project file."
+    },
+    {
+      "kind": "debug",
+      "unit": "WinUIGallery.UITests",
+      "root": "tests/WinUIGallery.UITests",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tests/WinUIGallery.UITests/Properties/launchSettings.json:6",
+      "has": "\"WinUIGallery.UITests (Unpackaged)\"",
+      "what": "Launches the unpackaged WinUIGallery.UITests test host.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "launchSettings.json",
+        "type": "Project",
+        "request": "WinUIGallery.UITests (Unpackaged)"
+      },
+      "surface": "windows",
+      "needs": {
+        "tools": [
+          {
+            "name": "Visual Studio 2026 with the WinUI application development workload",
+            "at": "README.md:64"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "debug",
+      "unit": "WinUIGallery.UnitTests",
+      "root": "tests/WinUIGallery.UnitTests",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tests/WinUIGallery.UnitTests/Properties/launchSettings.json:3",
+      "has": "\"WinUIGallery.UnitTests (Package)\"",
+      "what": "Launches the packaged WinUIGallery.UnitTests test host.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "launchSettings.json",
+        "type": "MsixPackage",
+        "request": "WinUIGallery.UnitTests (Package)"
+      },
+      "surface": "windows",
+      "needs": {
+        "tools": [
+          {
+            "name": "Visual Studio 2026 with the WinUI application development workload",
+            "at": "README.md:64"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "debug",
+      "unit": "WinUIGallery.UnitTests",
+      "root": "tests/WinUIGallery.UnitTests",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tests/WinUIGallery.UnitTests/Properties/launchSettings.json:6",
+      "has": "\"WinUIGallery.UnitTests (Unpackaged)\"",
+      "what": "Launches the unpackaged WinUIGallery.UnitTests test host.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "launchSettings.json",
+        "type": "Project",
+        "request": "WinUIGallery.UnitTests (Unpackaged)"
+      },
+      "surface": "windows",
+      "needs": {
+        "tools": [
+          {
+            "name": "Visual Studio 2026 with the WinUI application development workload",
+            "at": "README.md:64"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": "WinUIGallery",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "azure-pipelines",
+        "type": "MS-RDX-MRO.windows-store-publish.publish-task.store-publish@3",
+        "job": "Publish",
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".pipelines/WinUI-Gallery-Store-Release.yml:235",
+      "has": "MS-RDX-MRO.windows-store-publish.publish-task.store-publish@3",
+      "what": "Submits the msixbundle (x64 and ARM64) of the gallery to the Microsoft Store for certification, to a package flight or to production. The submission waits for a person: targetPublishMode is Manual.",
+      "in_daodan": "not measured",
+      "also_in": [
+        ".pipelines/WinUI-Gallery-Store-Release.yml:138",
+        ".pipelines/WinUI-Gallery-Store-Release.yml:238",
+        ".pipelines/WinUI-Gallery-Store-Release.yml:239",
+        ".pipelines/WinUI-Gallery-Store-Release.yml:240",
+        ".pipelines/WinUI-Gallery-Store-Release.yml:251",
+        "docs/PublishingNewVersion.md:123"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "makeappx.exe",
+            "bundle",
+            "/d",
+            "$bundleInputDirectory",
+            "/p",
+            "$bundlePath",
+            "/bv",
+            "$(StorePackageVersion)",
+            "/o"
+          ],
+          "declared_in": ".pipelines/WinUI-Gallery-Store-Release.yml:218",
+          "shell": true
+        }
+      ],
+      "needs": {
+        "services": [
+          {
+            "name": "Microsoft Partner Center",
+            "at": ".pipelines/WinUI-Gallery-Store-Release.yml:238"
+          }
+        ],
+        "env": [
+          {
+            "name": "Pipeline.Workspace",
+            "at": ".pipelines/WinUI-Gallery-Store-Release.yml:245"
+          }
+        ]
+      },
+      "note": "The pipeline is started by hand (trigger: none). The stage exists only when publishToStore is true (default false). storeReleaseTrack is Flight by default and then storeFlightName is required."
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "Set-ExecutionPolicy",
+        "RemoteSigned",
+        "-Scope",
+        "CurrentUser"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/readme.md:8",
+      "has": "Set-ExecutionPolicy RemoteSigned -Scope CurrentUser",
+      "what": "Allows the PowerShell scripts of the repository to run for the current Windows user.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "from_docs": true,
+      "platform": "windows"
+    },
+    {
+      "kind": "prepares",
+      "unit": "WinUIGallery",
+      "root": ".",
+      "argv": [
+        ".\\scripts\\GenerateTestPfx.ps1"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tests/WinUIGallery.UITests/README.md:14",
+      "has": ".\\scripts\\GenerateTestPfx.ps1",
+      "what": "Creates a self-signed test certificate, build/WinUI-Gallery-Test.pfx, with which the build signs the package.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "platform": "windows",
+      "also_in": [
+        ".pipelines/azure-pipelines.yml:42",
+        ".pipelines/WinUI-Gallery-OneBranch-Official.yml:93"
+      ],
+      "evidence": [
+        "scripts/GenerateTestPfx.ps1:13",
+        "WinUIGallery/WinUIGallery.csproj:69"
+      ],
+      "note": "The pipelines write the name as GenerateTestPFX.ps1: it is found because the Windows file system ignores case."
+    },
+    {
+      "kind": "builds",
+      "unit": "WinUIGallery",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "build",
+        "WinUIGallery\\WinUIGallery.csproj",
+        "-p:Configuration=Debug",
+        "-p:Platform=x64"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/PublishingNewVersion.md:71",
+      "has": "dotnet build WinUIGallery\\WinUIGallery.csproj -p:Configuration=Debug -p:Platform=x64",
+      "what": "Builds the gallery for x64 in Debug. In a release it copies the version of the project file into the two package manifests.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "platform": "windows",
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 10 SDK",
+            "at": "README.md:66"
+          }
+        ]
+      },
+      "evidence": [
+        "WinUIGallery/WinUIGallery.csproj:202"
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "build",
+        "WinUIGallery.slnx"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tests/WinUIGallery.UITests/README.md:56",
+      "has": "dotnet build WinUIGallery.slnx",
+      "what": "Builds the solution, UI tests included, before the tests are run from the command line.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "from_docs": true,
+      "platform": "windows",
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 10 SDK",
+            "at": "README.md:66"
+          },
+          {
+            "name": "Visual Studio 2026 with the WinUI application development workload",
+            "at": "README.md:64"
+          }
+        ]
+      },
+      "also_in": [
+        "tests/WinUIGallery.UITests/README.md:58"
+      ],
+      "note": "Line 58 gives msbuild WinUIGallery.slnx as the alternative."
+    },
+    {
+      "kind": "prepares",
+      "unit": "WinUIGallery.UITests",
+      "root": ".",
+      "argv": [
+        ".\\WinUIGallery\\AppxPackages\\WinUIGallery_Test\\Install.ps1"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tests/WinUIGallery.UITests/README.md:26",
+      "has": ".\\WinUIGallery\\AppxPackages\\WinUIGallery_Test\\Install.ps1",
+      "what": "Installs the published test package of the gallery on the computer that runs the UI tests.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "platform": "windows",
+      "targets": [
+        "WinUIGallery"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            ".\\scripts\\GenerateTestPfx.ps1"
+          ],
+          "declared_in": "tests/WinUIGallery.UITests/README.md:14"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "dotnet.exe",
+            "publish",
+            "WinUIGallery.slnx",
+            "/p:AppxPackageDir=AppxPackages\\",
+            "/p:platform=x64",
+            "/p:PublishProfile=./WinUIGallery/Properties/PublishProfiles/win-x64.pubxml"
+          ],
+          "declared_in": "tests/WinUIGallery.UITests/README.md:20"
+        }
+      ],
+      "note": "Install.ps1 is written by the MSIX build tools and is not in the repository."
+    },
+    {
+      "kind": "maintains",
+      "unit": "WinUIGallery.UITests",
+      "root": ".",
+      "argv": [
+        "Get-AppxPackage",
+        "Microsoft.WinUI3ControlsGallery*",
+        "|",
+        "ForEach-Object",
+        "{",
+        "Remove-AppxPackage",
+        "$_.PackageFullName",
+        "}"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".pipelines/azure-pipelines.yml:72",
+      "has": "Get-AppxPackage Microsoft.WinUI3ControlsGallery*",
+      "what": "Removes the copies of the gallery already installed on the build machine.",
+      "in_daodan": "not measured",
+      "shell": true,
+      "platform": "windows",
+      "targets": [
+        "WinUIGallery"
+      ]
+    },
+    {
+      "kind": "prepares",
+      "unit": "WinUIGallery.UITests",
+      "root": ".",
+      "argv": [
+        "./Install.ps1",
+        "-Force"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".pipelines/azure-pipelines.yml:86",
+      "has": "./Install.ps1 -Force",
+      "what": "Installs the test package that the pipeline has just built.",
+      "in_daodan": "not measured",
+      "shell": true,
+      "platform": "windows",
+      "targets": [
+        "WinUIGallery"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "publish",
+            "WinUIGallery.slnx",
+            "/p:AppxPackageDir=$(appxPackageDir)",
+            "/p:platform=x64",
+            "/p:configuration=Debug",
+            "/p:PublishProfile=./WinUIGallery/Properties/PublishProfiles/win-x64.pubxml"
+          ],
+          "declared_in": ".pipelines/azure-pipelines.yml:47"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "Get-AppxPackage",
+            "Microsoft.WinUI3ControlsGallery*",
+            "|",
+            "ForEach-Object",
+            "{",
+            "Remove-AppxPackage",
+            "$_.PackageFullName",
+            "}"
+          ],
+          "declared_in": ".pipelines/azure-pipelines.yml:72",
+          "shell": true
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "appxPackageDir",
+            "at": ".pipelines/azure-pipelines.yml:82"
+          }
+        ]
+      },
+      "also_in": [
+        ".pipelines/azure-pipelines.yml:82",
+        ".pipelines/azure-pipelines.yml:84"
+      ],
+      "note": "The step runs in the folder WinUIGallery*Test under appxPackageDir. Install.ps1 is written by the MSIX build tools."
+    },
+    {
+      "kind": "prepares",
+      "unit": "WinUIGallery.UITests",
+      "root": ".",
+      "argv": [
+        ".\\Install.ps1",
+        "-Certificate",
+        "WinUIGallery.cer",
+        "-Force"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".pipelines/WinUI-Gallery-OneBranch-Official.yml:133",
+      "has": ".\\Install.ps1 -Certificate WinUIGallery.cer -Force",
+      "what": "Installs the test package and its certificate in the OneBranch pipeline.",
+      "in_daodan": "not measured",
+      "shell": true,
+      "platform": "windows",
+      "targets": [
+        "WinUIGallery"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "publish",
+            "WinUIGallery.slnx",
+            "/p:AppxPackageDir=$(appxPackageDir)",
+            "/p:platform=x64",
+            "/p:configuration=Debug",
+            "/p:PublishProfile=./WinUIGallery/Properties/PublishProfiles/win-x64.pubxml"
+          ],
+          "declared_in": ".pipelines/WinUI-Gallery-OneBranch-Official.yml:99"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "appxPackageDir",
+            "at": ".pipelines/WinUI-Gallery-OneBranch-Official.yml:128"
+          }
+        ]
+      },
+      "note": "The step runs in the folder WinUIGallery*Test under appxPackageDir (lines 128-131)."
+    },
+    {
+      "kind": "prepares",
+      "unit": "WinUIGallery.UITests",
+      "root": ".",
+      "argv": [
+        "C:\\Program Files (x86)\\Windows Application Driver\\WinAppDriver.exe"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tests/WinUIGallery.UITests/README.md:38",
+      "has": "WinAppDriver.exe",
+      "what": "Starts WinAppDriver by hand to read its diagnostic output during the UI tests.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "platform": "windows",
+      "interactive": true,
+      "port": 4723,
+      "port_in": "tests/WinUIGallery.UITests/SessionManager.cs:18",
+      "needs": {
+        "tools": [
+          {
+            "name": "Windows Application Driver, installed on the Windows test host",
+            "at": "tests/WinUIGallery.UITests/README.md:33"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "WinUIGallery.UITests",
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".pipelines/azure-pipelines.yml:91",
+      "has": "Windows Application Driver@0",
+      "what": "Starts WinAppDriver on the build machine for the UI tests.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "azure-pipelines",
+        "type": "Windows Application Driver@0",
+        "operation": "Start"
+      },
+      "platform": "windows",
+      "also_in": [
+        ".pipelines/azure-pipelines.yml:94"
+      ],
+      "note": "Line 110 stops it, also after a failure. No port is given, and the tests connect to 4723."
+    },
+    {
+      "kind": "prepares",
+      "unit": "WinUIGallery.UITests",
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".pipelines/WinUI-Gallery-OneBranch-Official.yml:138",
+      "has": "Windows Application Driver@0",
+      "what": "Starts WinAppDriver on port 4724 in the OneBranch pipeline.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "azure-pipelines",
+        "type": "Windows Application Driver@0",
+        "operation": "Start"
+      },
+      "platform": "windows",
+      "port": 4724,
+      "port_in": ".pipelines/WinUI-Gallery-OneBranch-Official.yml:143",
+      "also_in": [
+        ".pipelines/WinUI-Gallery-OneBranch-Official.yml:141",
+        ".pipelines/WinUI-Gallery-OneBranch-Official.yml:143"
+      ],
+      "note": "The tests connect to port 4723 (tests/WinUIGallery.UITests/SessionManager.cs:18), not to this one."
+    },
+    {
+      "kind": "tests",
+      "unit": "WinUIGallery.UnitTests",
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".pipelines/WinUI-Gallery-OneBranch-Official.yml:112",
+      "has": "VSTest@2",
+      "what": "Runs the packaged unit test app of the gallery and fails when fewer than 3 tests ran.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "azure-pipelines",
+        "type": "VSTest@2"
+      },
+      "runner": "VSTest with MSTest",
+      "scope": "unit",
+      "platform": "windows",
+      "surface": "windows",
+      "targets": [
+        "WinUIGallery"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "publish",
+            "WinUIGallery.slnx",
+            "/p:AppxPackageDir=$(appxPackageDir)",
+            "/p:platform=x64",
+            "/p:configuration=Debug",
+            "/p:PublishProfile=./WinUIGallery/Properties/PublishProfiles/win-x64.pubxml"
+          ],
+          "declared_in": ".pipelines/WinUI-Gallery-OneBranch-Official.yml:99"
+        }
+      ],
+      "also_in": [
+        ".pipelines/WinUI-Gallery-OneBranch-Official.yml:118",
+        ".pipelines/WinUI-Gallery-OneBranch-Official.yml:120"
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "System.DefaultWorkingDirectory",
+            "at": ".pipelines/WinUI-Gallery-OneBranch-Official.yml:116"
+          }
+        ]
+      },
+      "note": "The same step is commented out in .pipelines/azure-pipelines.yml:59, so the public pipeline does not run the unit tests."
+    },
+    {
+      "kind": "tests",
+      "unit": "WinUIGallery.UITests",
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".pipelines/WinUI-Gallery-OneBranch-Official.yml:145",
+      "has": "VSTest@2",
+      "what": "Runs the published UI test assembly in the OneBranch pipeline.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "azure-pipelines",
+        "type": "VSTest@2"
+      },
+      "runner": "VSTest with WinAppDriver",
+      "scope": "ui",
+      "platform": "windows",
+      "surface": "windows",
+      "targets": [
+        "WinUIGallery"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            ".\\Install.ps1",
+            "-Certificate",
+            "WinUIGallery.cer",
+            "-Force"
+          ],
+          "declared_in": ".pipelines/WinUI-Gallery-OneBranch-Official.yml:133",
+          "shell": true
+        }
+      ],
+      "also_in": [
+        ".pipelines/WinUI-Gallery-OneBranch-Official.yml:150"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Windows Application Driver, started by the pipeline on port 4724",
+            "at": ".pipelines/WinUI-Gallery-OneBranch-Official.yml:138"
+          }
+        ],
+        "env": [
+          {
+            "name": "buildPlatform",
+            "at": ".pipelines/WinUI-Gallery-OneBranch-Official.yml:154"
+          },
+          {
+            "name": "buildConfiguration",
+            "at": ".pipelines/WinUI-Gallery-OneBranch-Official.yml:155"
+          },
+          {
+            "name": "System.DefaultWorkingDirectory",
+            "at": ".pipelines/WinUI-Gallery-OneBranch-Official.yml:156"
+          }
+        ]
+      },
+      "note": "The suite looks for a driver on port 4723, so it can start a second WinAppDriver by itself (tests/WinUIGallery.UITests/SessionManager.cs:73)."
+    },
+    {
+      "kind": "tests",
+      "unit": "WinUIGallery.UITests",
+      "root": ".",
+      "argv": [
+        "vstest.console.exe",
+        ".\\tests\\WinUIGallery.UITests\\bin\\WinUIGallery.UITests\\x64\\Debug\\net10.0\\win-x64\\WinUIGallery.UITests.dll"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tests/WinUIGallery.UITests/README.md:66",
+      "has": "vstest.console.exe .\\tests\\WinUIGallery.UITests\\bin",
+      "what": "Runs the UI tests already built for x64 in Debug with the console runner of Visual Studio.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "runner": "VSTest with WinAppDriver",
+      "scope": "ui",
+      "platform": "windows",
+      "surface": "windows",
+      "targets": [
+        "WinUIGallery"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "build",
+            "WinUIGallery.slnx"
+          ],
+          "declared_in": "tests/WinUIGallery.UITests/README.md:56"
+        },
+        {
+          "root": ".",
+          "argv": [
+            ".\\WinUIGallery\\AppxPackages\\WinUIGallery_Test\\Install.ps1"
+          ],
+          "declared_in": "tests/WinUIGallery.UITests/README.md:26"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Visual Studio 2026 with the WinUI application development workload",
+            "at": "README.md:64"
+          },
+          {
+            "name": "Windows Application Driver, installed on the Windows test host",
+            "at": "tests/WinUIGallery.UITests/README.md:33"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "debug",
+      "unit": "WinUIGallery.UITests",
+      "root": ".",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tests/WinUIGallery.UITests/README.md:49",
+      "has": "**Test Explorer** to choose  test scenarios to run/debug",
+      "what": "Runs or debugs chosen UI tests from the Test Explorer of Visual Studio.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "launcher": {
+        "tool": "visual-studio",
+        "solution": "WinUIGallery.slnx",
+        "action": "Test Explorer"
+      },
+      "platform": "windows",
+      "surface": "windows",
+      "targets": [
+        "WinUIGallery"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            ".\\WinUIGallery\\AppxPackages\\WinUIGallery_Test\\Install.ps1"
+          ],
+          "declared_in": "tests/WinUIGallery.UITests/README.md:26"
+        }
+      ],
+      "also_in": [
+        "tests/WinUIGallery.UITests/README.md:45",
+        "tests/WinUIGallery.UITests/README.md:47"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Visual Studio 2026 with the WinUI application development workload",
+            "at": "README.md:64"
+          },
+          {
+            "name": "Windows Application Driver, installed on the Windows test host",
+            "at": "tests/WinUIGallery.UITests/README.md:33"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "WinUIGallery",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "publish",
+        "WinUIGallery\\WinUIGallery.csproj",
+        "--runtime",
+        "win-${{ lower(platform) }}",
+        "--configuration",
+        "Release",
+        "/p:Platform=${{ platform }}",
+        "/p:AppxPackageDir=$(AppxPackageDir)",
+        "/p:UapAppxPackageBuildMode=SideloadOnly",
+        "/p:AppxBundle=Never",
+        "/p:GenerateAppxPackageOnBuild=true",
+        "/p:AppxPackageSigningEnabled=false",
+        "/p:Version=$(StorePackageVersion)"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".pipelines/WinUI-Gallery-Store-Release.yml:101",
+      "has": "dotnet publish WinUIGallery\\WinUIGallery.csproj",
+      "what": "Builds the unsigned MSIX package for the Store, once for x64 and once for ARM64, and uploads each as a CI artifact.",
+      "in_daodan": "not measured",
+      "shell": true,
+      "platform": "windows",
+      "launcher": {
+        "tool": "azure-pipelines",
+        "type": "PowerShell@2",
+        "job": "Build_${{ platform }}"
+      },
+      "also_in": [
+        ".pipelines/WinUI-Gallery-Store-Release.yml:102",
+        ".pipelines/WinUI-Gallery-Store-Release.yml:132"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 10 SDK, installed by the pipeline",
+            "at": ".pipelines/WinUI-Gallery-Store-Release.yml:75"
+          }
+        ],
+        "services": [
+          {
+            "name": "MUX-Dependencies package feed",
+            "at": "nuget.config:11"
+          }
+        ],
+        "env": [
+          {
+            "name": "AppxPackageDir",
+            "at": ".pipelines/WinUI-Gallery-Store-Release.yml:105"
+          },
+          {
+            "name": "StorePackageVersion",
+            "at": ".pipelines/WinUI-Gallery-Store-Release.yml:110"
+          }
+        ]
+      },
+      "note": "The step stops when the release version is not the one of WinUIGallery.csproj (line 96). A run with publishToStore false ends here."
+    },
+    {
+      "kind": "builds",
+      "unit": "WinUIGallery",
+      "root": ".",
+      "argv": [
+        "makeappx.exe",
+        "bundle",
+        "/d",
+        "$bundleInputDirectory",
+        "/p",
+        "$bundlePath",
+        "/bv",
+        "$(StorePackageVersion)",
+        "/o"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".pipelines/WinUI-Gallery-Store-Release.yml:218",
+      "has": "$makeAppx.FullName bundle /d $bundleInputDirectory",
+      "what": "Joins the x64 and ARM64 packages in the msixbundle for the Store.",
+      "in_daodan": "not measured",
+      "shell": true,
+      "platform": "windows",
+      "launcher": {
+        "tool": "azure-pipelines",
+        "type": "PowerShell@2",
+        "job": "Publish",
+        "conditional": true
+      },
+      "also_in": [
+        ".pipelines/WinUI-Gallery-Store-Release.yml:206",
+        ".pipelines/WinUI-Gallery-Store-Release.yml:223"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "makeappx.exe of the Windows SDK",
+            "at": ".pipelines/WinUI-Gallery-Store-Release.yml:206"
+          }
+        ],
+        "env": [
+          {
+            "name": "StorePackageVersion",
+            "at": ".pipelines/WinUI-Gallery-Store-Release.yml:218"
+          },
+          {
+            "name": "Pipeline.Workspace",
+            "at": ".pipelines/WinUI-Gallery-Store-Release.yml:197"
+          },
+          {
+            "name": "ProgramFiles(x86)",
+            "at": ".pipelines/WinUI-Gallery-Store-Release.yml:206"
+          }
+        ]
+      },
+      "note": "Line 223 unpacks the bundle in a scratch folder to check that it holds the two packages."
+    },
+    {
+      "kind": "builds",
+      "unit": "WinUIGallery",
+      "root": ".",
+      "argv": [
+        "makeappx",
+        "bundle",
+        "/d",
+        "<folder with both .msix files>",
+        "/p",
+        "WinUIGallery_X.Y.Z.0.msixbundle",
+        "/bv",
+        "X.Y.Z.0"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/PublishingNewVersion.md:51",
+      "has": "makeappx bundle /d",
+      "what": "Makes the msixbundle by hand from the two artifacts of the pipeline, for the first submission of a new package flight.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "platform": "windows",
+      "needs": {
+        "tools": [
+          {
+            "name": "Windows SDK",
+            "at": "docs/PublishingNewVersion.md:50"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": "WinUIGallery",
+      "root": ".",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/PublishingNewVersion.md:52",
+      "has": "Upload the `.msixbundle`",
+      "what": "Submits the bundle to a new package flight by hand: the pipeline cannot make the first submission of a flight.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "interactive": true,
+      "launcher": {
+        "tool": "partner-center",
+        "type": "package flight submission made by hand"
+      },
+      "also_in": [
+        "docs/PublishingNewVersion.md:42"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "makeappx",
+            "bundle",
+            "/d",
+            "<folder with both .msix files>",
+            "/p",
+            "WinUIGallery_X.Y.Z.0.msixbundle",
+            "/bv",
+            "X.Y.Z.0"
+          ],
+          "declared_in": "docs/PublishingNewVersion.md:51"
+        }
+      ],
+      "needs": {
+        "services": [
+          {
+            "name": "Microsoft Partner Center",
+            "at": "docs/PublishingNewVersion.md:26"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": "WinUIGallery",
+      "root": ".",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/PublishingNewVersion.md:206",
+      "has": "Select **Publish now** in Partner Center",
+      "what": "Releases the certified package to all the customers of the Microsoft Store: a person presses Publish now.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "interactive": true,
+      "launcher": {
+        "tool": "partner-center",
+        "type": "Publish now"
+      },
+      "also_in": [
+        "docs/PublishingNewVersion.md:145",
+        "docs/PublishingNewVersion.md:181"
+      ],
+      "needs": {
+        "services": [
+          {
+            "name": "Microsoft Partner Center",
+            "at": "docs/PublishingNewVersion.md:26"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": "WinUIGallery",
+      "root": ".",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/PublishingNewVersion.md:208",
+      "has": "Publish the draft GitHub release",
+      "what": "Publishes the GitHub release vX.Y.Z, which creates the tag. It carries the notes and no MSIX file.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "interactive": true,
+      "launcher": {
+        "tool": "github",
+        "type": "release made by hand"
+      },
+      "also_in": [
+        "docs/PublishingNewVersion.md:161",
+        "docs/PublishingNewVersion.md:163",
+        "docs/PublishingNewVersion.md:172"
+      ],
+      "needs": {
+        "services": [
+          {
+            "name": "GitHub",
+            "at": "docs/PublishingNewVersion.md:161"
+          }
+        ]
+      },
+      "note": "It is done after the Store offers the version (line 207). No workflow makes the release."
+    },
+    {
+      "kind": "deploys",
+      "unit": "WinUIGallery",
+      "root": ".",
+      "argv": [
+        "msstore",
+        "publish",
+        ".",
+        "-i",
+        ".\\WinUIGallery_X.Y.Z.0.msixbundle",
+        "-id",
+        "9P3JFPWWDZRC",
+        "-f",
+        "<flightId>",
+        "-nc"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/PublishingNewVersion.md:226",
+      "has": "msstore publish . -i .\\WinUIGallery_X.Y.Z.0.msixbundle",
+      "what": "Uploads a bundle to a package flight with the Store developer CLI and leaves it as a draft, not sent for certification. The runbook keeps it for local experiments.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "msstore",
+            "reconfigure"
+          ],
+          "declared_in": "docs/PublishingNewVersion.md:219"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Microsoft Store Developer CLI",
+            "at": "docs/PublishingNewVersion.md:216"
+          }
+        ],
+        "services": [
+          {
+            "name": "Microsoft Partner Center",
+            "at": "docs/PublishingNewVersion.md:26"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "git",
+        "push"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".pipelines/WinUI-Gallery-SyncMirror.yml:69",
+      "has": "git push",
+      "what": "Pushes the branches fetched from the public repository to the internal mirror WinUI/WinUI-Gallery-Mirror on Azure DevOps. It publishes source code, not the app.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "shell": true,
+      "platform": "windows",
+      "launcher": {
+        "tool": "azure-pipelines",
+        "type": "CmdLine@2",
+        "job": "SyncMirror"
+      },
+      "also_in": [
+        ".pipelines/WinUI-Gallery-SyncMirror.yml:22",
+        ".pipelines/WinUI-Gallery-SyncMirror.yml:50"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "git",
+            "pull",
+            "sourcerepo",
+            "$source"
+          ],
+          "declared_in": ".pipelines/WinUI-Gallery-SyncMirror.yml:64",
+          "shell": true
+        }
+      ],
+      "needs": {
+        "services": [
+          {
+            "name": "WinUI Gallery internal mirror",
+            "at": ".pipelines/WinUI-Gallery-SyncMirror.yml:22"
+          }
+        ],
+        "env": [
+          {
+            "name": "SourceBranch",
+            "at": ".pipelines/WinUI-Gallery-SyncMirror.yml:58"
+          },
+          {
+            "name": "TargetBranch",
+            "at": ".pipelines/WinUI-Gallery-SyncMirror.yml:53"
+          }
+        ]
+      },
+      "note": "The push uses the credentials that the checkout keeps (line 40). The file declares no trigger."
+    },
+    {
+      "kind": "checks",
+      "unit": "CatalogExporter",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "run",
+        "--project",
+        "tools/CatalogExporter",
+        "--",
+        "check"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "catalog/README.md:34",
+      "has": "dotnet run --project tools/CatalogExporter -- check",
+      "from_docs": true,
+      "what": "Compares the committed catalog index with a fresh generation and fails when they differ, without writing any file.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": "WinUIGallery",
+      "argv": [
+        "..\\scripts\\Get-LatestAddedSamples.ps1"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/readme.md:25",
+      "has": "..\\scripts\\Get-LatestAddedSamples.ps1",
+      "from_docs": true,
+      "what": "Lists the control pages of the gallery by the date of their first commit.",
+      "in_daodan": "not measured",
+      "note": "It looks for a ControlPages folder that no longer exists at this commit (scripts/Get-LatestAddedSamples.ps1:8)."
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "Get-LatestUpdatedSamples.ps1"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/readme.md:35",
+      "has": "Get-LatestUpdatedSamples tool",
+      "from_docs": true,
+      "what": "Lists the control pages of the gallery by the date of their latest commit.",
+      "in_daodan": "not measured",
+      "note": "The readme names the script without a command line, and the script looks for a ControlPages folder that no longer exists at this commit."
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "msstore",
+        "flights",
+        "list",
+        "9P3JFPWWDZRC"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/PublishingNewVersion.md:223",
+      "has": "msstore flights list 9P3JFPWWDZRC",
+      "from_docs": true,
+      "what": "Lists the package flights of the app in the Microsoft Store.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "msstore",
+        "flights",
+        "submission",
+        "status",
+        "9P3JFPWWDZRC",
+        "<flightId>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/PublishingNewVersion.md:229",
+      "has": "msstore flights submission status 9P3JFPWWDZRC <flightId>",
+      "from_docs": true,
+      "what": "Reads the status of the submission of a package flight in the Microsoft Store.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "git",
+        "push",
+        "origin",
+        "<commit-sha>:refs/heads/release/X.Y"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/PublishingNewVersion.md:97",
+      "has": "git push origin <commit-sha>:refs/heads/release/X.Y",
+      "from_docs": true,
+      "what": "Creates the release branch on the remote from the commit chosen for the release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "git",
+        "cherry-pick",
+        "-x",
+        "<commit>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/PublishingNewVersion.md:239",
+      "has": "git cherry-pick -x <commit>",
+      "from_docs": true,
+      "what": "Brings a fix from the main branch into the release branch, with the original commit named in the message.",
+      "in_daodan": "not measured"
     }
   ],
-  "environment": [],
-  "logins": [],
+  "environment": [
+    {
+      "name": "ProgramFiles",
+      "secret": false,
+      "required": false,
+      "units": [
+        "WinUIGallery.UITests"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "tests/WinUIGallery.UITests/SessionManager.cs:73"
+      ],
+      "default_in": null,
+      "set_in": [],
+      "what": "Folder where the UI tests look first for WinAppDriver.exe when no driver answers. Windows sets it."
+    },
+    {
+      "name": "ProgramFiles(x86)",
+      "secret": false,
+      "required": false,
+      "units": [
+        "WinUIGallery.UITests",
+        "WinUIGallery"
+      ],
+      "used_for": [
+        "tests",
+        "builds",
+        "release"
+      ],
+      "read_in": [
+        "tests/WinUIGallery.UITests/SessionManager.cs:74",
+        ".pipelines/WinUI-Gallery-Store-Release.yml:206"
+      ],
+      "default_in": null,
+      "set_in": [],
+      "what": "Folder of the 32-bit programs, set by Windows: the UI tests look for WinAppDriver.exe there and the Store pipeline for makeappx.exe of the Windows SDK."
+    },
+    {
+      "name": "solutionGallery",
+      "secret": false,
+      "required": false,
+      "units": [],
+      "used_for": [
+        "prepares",
+        "builds"
+      ],
+      "read_in": [
+        ".pipelines/azure-pipelines.yml:28",
+        ".pipelines/azure-pipelines.yml:49",
+        ".pipelines/WinUI-Gallery-OneBranch-Official.yml:84",
+        ".pipelines/WinUI-Gallery-OneBranch-Official.yml:101"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".pipelines/azure-pipelines.yml:8",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".pipelines/WinUI-Gallery-OneBranch-Official.yml:63",
+          "how": "literal"
+        }
+      ],
+      "what": "Pipeline variable: the solution that the two build pipelines restore and publish."
+    },
+    {
+      "name": "buildPlatform",
+      "secret": false,
+      "required": false,
+      "units": [],
+      "used_for": [
+        "builds",
+        "tests"
+      ],
+      "read_in": [
+        ".pipelines/azure-pipelines.yml:50",
+        ".pipelines/WinUI-Gallery-OneBranch-Official.yml:61",
+        ".pipelines/WinUI-Gallery-OneBranch-Official.yml:102",
+        ".pipelines/WinUI-Gallery-OneBranch-Official.yml:154",
+        ".pipelines/WinUI-Gallery-OneBranch-Official.yml:166"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".pipelines/azure-pipelines.yml:9",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".pipelines/WinUI-Gallery-OneBranch-Official.yml:64",
+          "how": "literal"
+        }
+      ],
+      "what": "Pipeline variable: the platform of the published solution, which also names the publish profile."
+    },
+    {
+      "name": "buildConfiguration",
+      "secret": false,
+      "required": false,
+      "units": [],
+      "used_for": [
+        "builds",
+        "tests"
+      ],
+      "read_in": [
+        ".pipelines/azure-pipelines.yml:50",
+        ".pipelines/WinUI-Gallery-OneBranch-Official.yml:61",
+        ".pipelines/WinUI-Gallery-OneBranch-Official.yml:102",
+        ".pipelines/WinUI-Gallery-OneBranch-Official.yml:155",
+        ".pipelines/WinUI-Gallery-OneBranch-Official.yml:166"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".pipelines/azure-pipelines.yml:10",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".pipelines/WinUI-Gallery-OneBranch-Official.yml:65",
+          "how": "literal"
+        }
+      ],
+      "what": "Pipeline variable: the build configuration of the published solution."
+    },
+    {
+      "name": "appxPackageDir",
+      "secret": false,
+      "required": false,
+      "units": [
+        "WinUIGallery"
+      ],
+      "used_for": [
+        "prepares",
+        "builds"
+      ],
+      "read_in": [
+        ".pipelines/azure-pipelines.yml:50",
+        ".pipelines/azure-pipelines.yml:82",
+        ".pipelines/WinUI-Gallery-OneBranch-Official.yml:102",
+        ".pipelines/WinUI-Gallery-OneBranch-Official.yml:128"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".pipelines/azure-pipelines.yml:11",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".pipelines/WinUI-Gallery-OneBranch-Official.yml:66",
+          "how": "reference"
+        }
+      ],
+      "what": "Pipeline variable: folder where the build writes the MSIX package and from which the UI test steps install it. The Store pipeline has the same variable under the name AppxPackageDir."
+    },
+    {
+      "name": "AppxPackageDir",
+      "secret": false,
+      "required": false,
+      "units": [
+        "WinUIGallery"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": [
+        ".pipelines/WinUI-Gallery-Store-Release.yml:105",
+        ".pipelines/WinUI-Gallery-Store-Release.yml:121"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".pipelines/WinUI-Gallery-Store-Release.yml:68",
+          "how": "reference"
+        }
+      ],
+      "what": "Pipeline variable of the Store build: folder where the MSIX package of each platform is written."
+    },
+    {
+      "name": "StorePackageVersion",
+      "secret": false,
+      "required": false,
+      "units": [
+        "WinUIGallery"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": [
+        ".pipelines/WinUI-Gallery-Store-Release.yml:1",
+        ".pipelines/WinUI-Gallery-Store-Release.yml:82",
+        ".pipelines/WinUI-Gallery-Store-Release.yml:110",
+        ".pipelines/WinUI-Gallery-Store-Release.yml:200",
+        ".pipelines/WinUI-Gallery-Store-Release.yml:218"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".pipelines/WinUI-Gallery-Store-Release.yml:44",
+          "how": "reference"
+        }
+      ],
+      "what": "Pipeline variable: the version of the Store package, the releaseVersion parameter followed by .0. It must be the version of WinUIGallery.csproj."
+    },
+    {
+      "name": "Build.ArtifactStagingDirectory",
+      "secret": false,
+      "required": false,
+      "units": [],
+      "used_for": [
+        "builds",
+        "tests",
+        "release"
+      ],
+      "read_in": [
+        ".pipelines/azure-pipelines.yml:11",
+        ".pipelines/azure-pipelines.yml:55",
+        ".pipelines/azure-pipelines.yml:107",
+        ".pipelines/azure-pipelines.yml:108",
+        ".pipelines/azure-pipelines.yml:119",
+        ".pipelines/WinUI-Gallery-OneBranch-Official.yml:60",
+        ".pipelines/WinUI-Gallery-OneBranch-Official.yml:66",
+        ".pipelines/WinUI-Gallery-OneBranch-Official.yml:107",
+        ".pipelines/WinUI-Gallery-Store-Release.yml:68",
+        ".pipelines/WinUI-Gallery-Store-Release.yml:130",
+        ".pipelines/WinUI-Gallery-Store-Release.yml:131",
+        ".pipelines/WinUI-Gallery-Store-Release.yml:135"
+      ],
+      "default_in": null,
+      "set_in": [],
+      "what": "Folder of the artifacts of a run, given by Azure Pipelines. Packages, test results and screenshots go there."
+    },
+    {
+      "name": "System.DefaultWorkingDirectory",
+      "secret": false,
+      "required": false,
+      "units": [],
+      "used_for": [
+        "prepares",
+        "builds",
+        "tests"
+      ],
+      "read_in": [
+        ".pipelines/azure-pipelines.yml:29",
+        ".pipelines/azure-pipelines.yml:30",
+        ".pipelines/azure-pipelines.yml:56",
+        ".pipelines/azure-pipelines.yml:75",
+        ".pipelines/azure-pipelines.yml:89",
+        ".pipelines/azure-pipelines.yml:106",
+        ".pipelines/WinUI-Gallery-OneBranch-Official.yml:85",
+        ".pipelines/WinUI-Gallery-OneBranch-Official.yml:86",
+        ".pipelines/WinUI-Gallery-OneBranch-Official.yml:108",
+        ".pipelines/WinUI-Gallery-OneBranch-Official.yml:116",
+        ".pipelines/WinUI-Gallery-OneBranch-Official.yml:136",
+        ".pipelines/WinUI-Gallery-OneBranch-Official.yml:156"
+      ],
+      "default_in": null,
+      "set_in": [],
+      "what": "Folder of the checkout, given by Azure Pipelines."
+    },
+    {
+      "name": "Pipeline.Workspace",
+      "secret": false,
+      "required": false,
+      "units": [
+        "WinUIGallery"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".pipelines/WinUI-Gallery-Store-Release.yml:151",
+        ".pipelines/WinUI-Gallery-Store-Release.yml:180",
+        ".pipelines/WinUI-Gallery-Store-Release.yml:197",
+        ".pipelines/WinUI-Gallery-Store-Release.yml:198",
+        ".pipelines/WinUI-Gallery-Store-Release.yml:199",
+        ".pipelines/WinUI-Gallery-Store-Release.yml:245"
+      ],
+      "default_in": null,
+      "set_in": [],
+      "what": "Folder of the job, given by Azure Pipelines: the Store job downloads the packages and writes the bundle there."
+    },
+    {
+      "name": "ob_outputDirectory",
+      "secret": false,
+      "required": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        ".pipelines/WinUI-Gallery-OneBranch-Official.yml:165"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".pipelines/WinUI-Gallery-OneBranch-Official.yml:60",
+          "how": "reference"
+        }
+      ],
+      "what": "Pipeline variable of OneBranch: the folder kept as the artifact of the run."
+    },
+    {
+      "name": "SourceBranch",
+      "secret": false,
+      "required": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".pipelines/WinUI-Gallery-SyncMirror.yml:46",
+        ".pipelines/WinUI-Gallery-SyncMirror.yml:58"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".pipelines/WinUI-Gallery-SyncMirror.yml:33",
+          "how": "reference"
+        }
+      ],
+      "what": "Matrix variable of the mirror job: the branch read from the public repository."
+    },
+    {
+      "name": "TargetBranch",
+      "secret": false,
+      "required": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".pipelines/WinUI-Gallery-SyncMirror.yml:47",
+        ".pipelines/WinUI-Gallery-SyncMirror.yml:53"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".pipelines/WinUI-Gallery-SyncMirror.yml:34",
+          "how": "reference"
+        }
+      ],
+      "what": "Matrix variable of the mirror job: the branch pushed to the internal mirror."
+    },
+    {
+      "name": "CDP_DEFINITION_BUILD_COUNT",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".pipelines/WinUI-Gallery-OneBranch-Official.yml:13",
+          "where": "ci",
+          "how": "variable"
+        }
+      ],
+      "what": "Pipeline variable: a counter of the runs. The version task of the OneBranch pipelines, in another repository, reads it."
+    },
+    {
+      "name": "system.debug",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".pipelines/WinUI-Gallery-OneBranch-Official.yml:14",
+          "where": "ci",
+          "how": "reference"
+        }
+      ],
+      "what": "Pipeline variable: detailed logs, from the parameter debug that a person chooses at the start of a run. Azure Pipelines reads it."
+    },
+    {
+      "name": "ENABLE_PRS_DELAYSIGN",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".pipelines/WinUI-Gallery-OneBranch-Official.yml:15",
+          "where": "ci",
+          "how": "literal"
+        }
+      ],
+      "what": "Pipeline variable about delayed signing, set to 1. The OneBranch templates, in another repository, are its possible readers; no file here reads it."
+    },
+    {
+      "name": "ROOT",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".pipelines/WinUI-Gallery-OneBranch-Official.yml:16",
+          "where": "ci",
+          "how": "reference"
+        }
+      ],
+      "what": "Pipeline variable: the folder of the sources. The OneBranch templates, in another repository, are its possible readers; no file here reads it."
+    },
+    {
+      "name": "REPOROOT",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        ".pipelines/WinUI-Gallery-OneBranch-Official.yml:18"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".pipelines/WinUI-Gallery-OneBranch-Official.yml:17",
+          "where": "ci",
+          "how": "reference"
+        }
+      ],
+      "what": "Pipeline variable: the folder of the sources, from which OUTPUTROOT is made."
+    },
+    {
+      "name": "OUTPUTROOT",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".pipelines/WinUI-Gallery-OneBranch-Official.yml:18",
+          "where": "ci",
+          "how": "reference"
+        }
+      ],
+      "what": "Pipeline variable: the folder out inside the sources. The OneBranch templates, in another repository, are its possible readers; no file here reads it."
+    },
+    {
+      "name": "NUGET_XMLDOC_MODE",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".pipelines/WinUI-Gallery-OneBranch-Official.yml:19",
+          "where": "ci",
+          "how": "literal"
+        }
+      ],
+      "what": "Pipeline variable about the XML documentation of the restored packages, set to none. NuGet reads it."
+    },
+    {
+      "name": "WindowsContainerImage",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".pipelines/WinUI-Gallery-OneBranch-Official.yml:22",
+          "where": "ci",
+          "how": "literal"
+        }
+      ],
+      "what": "Pipeline variable: the container image that builds the project. The OneBranch templates, in another repository, read it."
+    },
+    {
+      "name": "Codeql.Enabled",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".pipelines/WinUI-Gallery-OneBranch-Official.yml:24",
+          "where": "ci",
+          "how": "literal"
+        }
+      ],
+      "what": "Pipeline variable: turns the CodeQL analysis on. The OneBranch templates, in another repository, read it."
+    },
+    {
+      "name": "ob_artifactSuffix",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".pipelines/WinUI-Gallery-OneBranch-Official.yml:61",
+          "where": "ci",
+          "how": "reference"
+        }
+      ],
+      "what": "Pipeline variable of OneBranch: the end of the name of the artifact, made of the platform and the configuration. The OneBranch templates, in another repository, read it."
+    }
+  ],
+  "logins": [
+    {
+      "interface": null,
+      "unit": "WinUIGallery",
+      "external": "Microsoft Partner Center",
+      "method": "external provider",
+      "at": ".pipelines/WinUI-Gallery-Store-Release.yml:238",
+      "has": "serviceEndpoint",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": ".pipelines/WinUI-Gallery-Store-Release.yml:33"
+      },
+      "needed_for": [
+        "Build and submit a Store release"
+      ],
+      "what": "The Store pipeline signs in to Partner Center with a service connection of Azure DevOps for StoreBroker, chosen by the storeServiceEndpoint parameter. Its credential stays in Azure DevOps."
+    },
+    {
+      "interface": null,
+      "unit": "WinUIGallery",
+      "external": "Microsoft Partner Center",
+      "method": "external provider",
+      "at": "docs/PublishingNewVersion.md:219",
+      "has": "msstore reconfigure",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": "docs/PublishingNewVersion.md:218"
+      },
+      "needed_for": [
+        "Submit a bundle to a flight with the Store CLI"
+      ],
+      "what": "For a local submission the Store developer CLI is set up with an Entra app registered in Partner Center."
+    },
+    {
+      "interface": null,
+      "unit": "WinUIGallery",
+      "external": "Microsoft Partner Center",
+      "method": "external provider",
+      "at": "docs/PublishingNewVersion.md:26",
+      "has": "Access to the WinUI Gallery product in Partner Center",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": "docs/PublishingNewVersion.md:26"
+      },
+      "needed_for": [
+        "Test a release with a package flight",
+        "Publish a certified release"
+      ],
+      "what": "The person who releases signs in to the website of Partner Center to create a flight, upload a bundle and publish a certified submission."
+    },
+    {
+      "interface": null,
+      "unit": "WinUIGallery",
+      "external": "MUX-Dependencies package feed",
+      "method": "token",
+      "at": ".pipelines/azure-pipelines.yml:20",
+      "has": "NuGetAuthenticate@1",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": "nuget.config:11"
+      },
+      "needed_for": [
+        "Run installed-gallery UI tests",
+        "Test the sample index in the pipeline",
+        "Build and test the gallery in OneBranch",
+        "Build and submit a Store release"
+      ],
+      "what": "The pipelines sign in to the Azure DevOps package feed with the identity of the job before the restore. The same task is in the OneBranch pipeline (line 76) and in the Store pipeline (line 76)."
+    },
+    {
+      "interface": null,
+      "unit": null,
+      "external": "WinUI Gallery internal mirror",
+      "method": "token",
+      "at": ".pipelines/WinUI-Gallery-SyncMirror.yml:40",
+      "has": "persistCredentials: true",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": ".pipelines/WinUI-Gallery-SyncMirror.yml:38"
+      },
+      "needed_for": [
+        "Sync the internal mirror from GitHub"
+      ],
+      "what": "The checkout keeps the token of the pipeline job, and git push uses it on the mirror repository."
+    },
+    {
+      "interface": "WinUI Gallery app",
+      "unit": "WinUIGallery",
+      "external": "Azure Maps",
+      "method": "token",
+      "at": "WinUIGallery/Samples/MapControl/MapControlPage.xaml.cs:50",
+      "has": "map1.MapServiceToken",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": "WinUIGallery/Samples/MapControl/MapControlPage.xaml:37"
+      },
+      "needed_for": [
+        "Show an online map with a service token"
+      ],
+      "what": "On the MapControl page the person types the token of a map service account, and the page hands it to the control. The page does not save it."
+    }
+  ],
   "gaps": [
     {
       "class": "outside_repository",
-      "what": "Windows UI automation prerequisites",
-      "why": "The Windows App Driver and interactive desktop session are provided by the configured runner."
+      "unit": "WinUIGallery.UITests",
+      "what": "The scripts and programs that the UI tests need on Windows and the repository does not hold: WinAppDriver and the Install.ps1 of the test package.",
+      "why": "WinAppDriver is downloaded from its GitHub releases (tests/WinUIGallery.UITests/README.md:33) or started by a pipeline task (.pipelines/azure-pipelines.yml:91). Install.ps1 is written by the MSIX build tools beside the package, so its arguments are read only where a pipeline or the guide calls it."
     },
     {
-      "class": "other_kind",
-      "what": "Catalog verification CLI",
-      "why": "The standalone index check is declared at catalog/README.md:34. The CatalogExporter MSTest project separately exercises conformance and drift in Azure."
+      "class": "not_established",
+      "unit": "WinUIGallery.UITests",
+      "what": "Which driver the UI tests use in the OneBranch pipeline.",
+      "why": "The pipeline starts WinAppDriver with the argument 4724 (.pipelines/WinUI-Gallery-OneBranch-Official.yml:143) and the tests connect only to 127.0.0.1:4723 (tests/WinUIGallery.UITests/SessionManager.cs:18), then start their own copy from Program Files. Only a run on that build machine tells whether the second driver starts."
+    },
+    {
+      "class": "outside_repository",
+      "what": "What starts and governs the internal pipelines, and what their templates do with the variables that .pipelines/WinUI-Gallery-OneBranch-Official.yml sets and no file reads. BuildDefinitionName, given by Azure Pipelines, only names the runs and is not in the list.",
+      "why": "The templates they extend, OneBranch.Pipelines/GovernedTemplates and 1ESPipelineTemplates, are other repositories and are not in this one. The approvals, the service connection and the default trigger of the mirror job are settings of Azure DevOps."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "WinUIGallery",
+      "what": "The build inside the repository of WinUI: the MSBuild properties IsInWinUIRepo, UseStandalone and BuildAllAppFlavors.",
+      "why": "Directory.Build.props:20, WinUIGallery/Directory.Build.props:11 and :22 and WinUIGallery/WinUIGallery.csproj:96 test them, and no file here sets the first two. MSBuild would also take them from the environment, but nothing declares them as variables, so they are not in the list."
+    },
+    {
+      "class": "no_login",
+      "unit": "WinUIGallery",
+      "what": "The gallery has no account and no sign in of its own.",
+      "why": "No C# file uses an authentication API or reads a credential store (searched for credential, account, sign in, token and password). The PasswordBox pages are samples of a control and check nothing; the token of the MapControl page belongs to the map service."
     }
   ]
 }

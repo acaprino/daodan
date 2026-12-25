@@ -21,6 +21,11 @@
           "tool": "python",
           "version": ">=3.7",
           "declared_in": "setup.cfg:22"
+        },
+        {
+          "tool": "setuptools",
+          "version": ">=42",
+          "declared_in": "pyproject.toml:2"
         }
       ],
       "technologies": [
@@ -32,9 +37,12 @@
         "pillow",
         "packaging",
         "typing_extensions",
-        "tbump"
+        "tbump",
+        "build",
+        "twine",
+        "pre-commit"
       ],
-      "note": "One setuptools distribution defined by setup.cfg and built via pyproject.toml; desktop examples and tests are scripts in that source tree.",
+      "note": "One setuptools distribution defined by setup.cfg and built via pyproject.toml; desktop examples and tests are scripts in that source tree. build and twine are named only by the release notes (dev-proces.md:24-25), pre-commit by its own file.",
       "runnable": false,
       "description": "Python UI library of modern, themed and scalable widgets built on Tkinter.",
       "category": "module",
@@ -49,13 +57,90 @@
       "type": "servizio o API",
       "declared_in": [
         "customtkinter/windows/widgets/scaling/scaling_tracker.py:164",
-        "customtkinter/windows/widgets/font/font_manager.py:41"
+        "customtkinter/windows/widgets/font/font_manager.py:41",
+        "customtkinter/windows/widgets/scaling/scaling_tracker.py:146",
+        "customtkinter/windows/ctk_tk.py:304",
+        "customtkinter/windows/ctk_toplevel.py:263"
+      ],
+      "used_by": [
+        "customtkinter/windows/widgets/scaling/scaling_tracker.py::get_window_dpi_scaling",
+        "customtkinter/windows/widgets/scaling/scaling_tracker.py::activate_high_dpi_awareness",
+        "customtkinter/windows/widgets/font/font_manager.py::windows_load_font",
+        "customtkinter/windows/ctk_tk.py::_windows_set_titlebar_color",
+        "customtkinter/windows/ctk_toplevel.py::_windows_set_titlebar_color"
       ]
     },
     {
-      "name": "darkdetect appearance provider",
+      "name": "Operating system appearance setting",
       "type": "servizio o API",
-      "declared_in": "customtkinter/windows/widgets/appearance_mode/appearance_mode_tracker.py:3"
+      "declared_in": "customtkinter/windows/widgets/appearance_mode/appearance_mode_tracker.py:48",
+      "used_by": [
+        "customtkinter/windows/widgets/appearance_mode/appearance_mode_tracker.py::detect_appearance_mode"
+      ],
+      "note": "Light or dark setting of the system, read through the darkdetect library."
+    },
+    {
+      "name": "Host desktop window system",
+      "type": "servizio o API",
+      "declared_in": [
+        "customtkinter/windows/ctk_tk.py:15",
+        "customtkinter/windows/ctk_tk.py:170"
+      ],
+      "used_by": [
+        "customtkinter/windows/ctk_tk.py::CTk",
+        "customtkinter/windows/ctk_toplevel.py::CTkToplevel",
+        "customtkinter/windows/widgets/core_widget_classes/ctk_base_class.py::CTkBaseClass",
+        "customtkinter/windows/widgets/core_rendering/ctk_canvas.py::CTkCanvas",
+        "customtkinter/windows/widgets/core_widget_classes/dropdown_menu.py::DropdownMenu",
+        "customtkinter/windows/widgets/core_rendering/draw_engine.py"
+      ],
+      "note": "Windows, canvases, menus and input events, reached through tkinter and Tk."
+    },
+    {
+      "name": "macOS global preferences",
+      "type": "servizio o API",
+      "declared_in": [
+        "customtkinter/windows/ctk_tk.py:254",
+        "customtkinter/windows/ctk_toplevel.py:222"
+      ],
+      "used_by": [
+        "customtkinter/windows/ctk_tk.py::_enable_macos_dark_title_bar",
+        "customtkinter/windows/ctk_tk.py::_disable_macos_dark_title_bar",
+        "customtkinter/windows/ctk_toplevel.py::_enable_macos_dark_title_bar",
+        "customtkinter/windows/ctk_toplevel.py::_disable_macos_dark_title_bar"
+      ],
+      "note": "Key NSRequiresAquaSystemAppearance of the global domain, for every program of the user. Only with Python below 3.10 and Tk 8.6.9 or later."
+    },
+    {
+      "name": "PyPI",
+      "registry": "pypi",
+      "type": "servizio o API",
+      "declared_in": [
+        "dev-proces.md:25",
+        "Readme.md:55"
+      ],
+      "used_by": [
+        "dev-proces.md:25",
+        "Readme.md:55"
+      ],
+      "note": "Target of the upload by hand and source of the installed package."
+    },
+    {
+      "name": "GitHub",
+      "registry": "github",
+      "type": "servizio o API",
+      "declared_in": [
+        "dev-proces.md:16",
+        "pyproject.toml:6",
+        ".pre-commit-config.yaml:2",
+        ".pre-commit-config.yaml:8"
+      ],
+      "used_by": [
+        "dev-proces.md:16",
+        "pyproject.toml:24",
+        ".pre-commit-config.yaml:2"
+      ],
+      "note": "Holds the develop and master branches, the release pull request and the version tag. No workflow runs there. pre-commit takes its two hook repositories from there."
     }
   ],
   "entry_points": {
@@ -107,6 +192,174 @@
         "symbol": "customtkinter/__init__.py::run_showroom",
         "at": "customtkinter/__init__.py:92",
         "what": "Open the built-in desktop widget showroom"
+      },
+      {
+        "module": "customtkinter",
+        "symbol": "customtkinter/__init__.py::get_appearance_mode",
+        "at": "customtkinter/__init__.py:60",
+        "what": "Read the current mode, Light or Dark"
+      },
+      {
+        "module": "customtkinter",
+        "symbol": "customtkinter/__init__.py::deactivate_automatic_dpi_awareness",
+        "at": "customtkinter/__init__.py:83",
+        "what": "Stop the automatic DPI scaling of the process"
+      },
+      {
+        "module": "customtkinter",
+        "symbol": "customtkinter/__init__.py::set_ctk_parent_class",
+        "at": "customtkinter/__init__.py:88",
+        "what": "Replace the parent class name used by the CTk constructor"
+      },
+      {
+        "module": "customtkinter",
+        "symbol": "customtkinter/windows/ctk_toplevel.py::CTkToplevel",
+        "at": "customtkinter/windows/ctk_toplevel.py:16",
+        "what": "Additional window"
+      },
+      {
+        "module": "customtkinter",
+        "symbol": "customtkinter/windows/ctk_input_dialog.py::CTkInputDialog",
+        "at": "customtkinter/windows/ctk_input_dialog.py:11",
+        "what": "Modal window that asks for one line of text"
+      },
+      {
+        "module": "customtkinter",
+        "symbol": "customtkinter/windows/widgets/ctk_checkbox.py::CTkCheckBox",
+        "at": "customtkinter/windows/widgets/ctk_checkbox.py:12",
+        "what": "Check box bound to an optional variable"
+      },
+      {
+        "module": "customtkinter",
+        "symbol": "customtkinter/windows/widgets/ctk_combobox.py::CTkComboBox",
+        "at": "customtkinter/windows/widgets/ctk_combobox.py:14",
+        "what": "Text entry with a drop-down list"
+      },
+      {
+        "module": "customtkinter",
+        "symbol": "customtkinter/windows/widgets/ctk_entry.py::CTkEntry",
+        "at": "customtkinter/windows/widgets/ctk_entry.py:12",
+        "what": "One-line text entry with a placeholder"
+      },
+      {
+        "module": "customtkinter",
+        "symbol": "customtkinter/windows/widgets/ctk_frame.py::CTkFrame",
+        "at": "customtkinter/windows/widgets/ctk_frame.py:9",
+        "what": "Rounded container"
+      },
+      {
+        "module": "customtkinter",
+        "symbol": "customtkinter/windows/widgets/ctk_label.py::CTkLabel",
+        "at": "customtkinter/windows/widgets/ctk_label.py:13",
+        "what": "Text and image label"
+      },
+      {
+        "module": "customtkinter",
+        "symbol": "customtkinter/windows/widgets/ctk_optionmenu.py::CTkOptionMenu",
+        "at": "customtkinter/windows/widgets/ctk_optionmenu.py:14",
+        "what": "Drop-down choice"
+      },
+      {
+        "module": "customtkinter",
+        "symbol": "customtkinter/windows/widgets/ctk_progressbar.py::CTkProgressBar",
+        "at": "customtkinter/windows/widgets/ctk_progressbar.py:15",
+        "what": "Progress bar, set by value or animated"
+      },
+      {
+        "module": "customtkinter",
+        "symbol": "customtkinter/windows/widgets/ctk_radiobutton.py::CTkRadioButton",
+        "at": "customtkinter/windows/widgets/ctk_radiobutton.py:12",
+        "what": "Radio button bound to an optional variable"
+      },
+      {
+        "module": "customtkinter",
+        "symbol": "customtkinter/windows/widgets/ctk_scrollbar.py::CTkScrollbar",
+        "at": "customtkinter/windows/widgets/ctk_scrollbar.py:10",
+        "what": "Scroll bar for a scrollable Tk widget"
+      },
+      {
+        "module": "customtkinter",
+        "symbol": "customtkinter/windows/widgets/ctk_segmented_button.py::CTkSegmentedButton",
+        "at": "customtkinter/windows/widgets/ctk_segmented_button.py:16",
+        "what": "Row of buttons of which one is selected"
+      },
+      {
+        "module": "customtkinter",
+        "symbol": "customtkinter/windows/widgets/ctk_slider.py::CTkSlider",
+        "at": "customtkinter/windows/widgets/ctk_slider.py:11",
+        "what": "Slider with range, steps and callback"
+      },
+      {
+        "module": "customtkinter",
+        "symbol": "customtkinter/windows/widgets/ctk_switch.py::CTkSwitch",
+        "at": "customtkinter/windows/widgets/ctk_switch.py:12",
+        "what": "On and off switch"
+      },
+      {
+        "module": "customtkinter",
+        "symbol": "customtkinter/windows/widgets/ctk_tabview.py::CTkTabview",
+        "at": "customtkinter/windows/widgets/ctk_tabview.py:13",
+        "what": "Tabs, each with its own frame"
+      },
+      {
+        "module": "customtkinter",
+        "symbol": "customtkinter/windows/widgets/ctk_textbox.py::CTkTextbox",
+        "at": "customtkinter/windows/widgets/ctk_textbox.py:13",
+        "what": "Multi-line text with automatic scroll bars"
+      },
+      {
+        "module": "customtkinter",
+        "symbol": "customtkinter/windows/widgets/ctk_scrollable_frame.py::CTkScrollableFrame",
+        "at": "customtkinter/windows/widgets/ctk_scrollable_frame.py:21",
+        "what": "Frame that scrolls its content"
+      },
+      {
+        "module": "customtkinter",
+        "symbol": "customtkinter/windows/widgets/font/ctk_font.py::CTkFont",
+        "at": "customtkinter/windows/widgets/font/ctk_font.py:12",
+        "what": "Font object that updates the widgets that use it"
+      },
+      {
+        "module": "customtkinter",
+        "symbol": "customtkinter/windows/widgets/core_rendering/ctk_canvas.py::CTkCanvas",
+        "at": "customtkinter/windows/widgets/core_rendering/ctk_canvas.py:6",
+        "what": "Canvas with antialiased circles made of font glyphs"
+      },
+      {
+        "module": "customtkinter",
+        "symbol": "customtkinter/windows/widgets/core_widget_classes/ctk_base_class.py::CTkBaseClass",
+        "at": "customtkinter/windows/widgets/core_widget_classes/ctk_base_class.py:23",
+        "what": "Base class for own widgets"
+      },
+      {
+        "module": "customtkinter",
+        "symbol": "customtkinter/windows/widgets/appearance_mode/appearance_mode_tracker.py::AppearanceModeTracker",
+        "at": "customtkinter/windows/widgets/appearance_mode/appearance_mode_tracker.py:6",
+        "what": "Exported manager of the appearance mode"
+      },
+      {
+        "module": "customtkinter",
+        "symbol": "customtkinter/windows/widgets/font/font_manager.py::FontManager",
+        "at": "customtkinter/windows/widgets/font/font_manager.py:7",
+        "what": "Exported manager that loads font files"
+      },
+      {
+        "module": "customtkinter",
+        "symbol": "customtkinter/windows/widgets/scaling/scaling_tracker.py::ScalingTracker",
+        "at": "customtkinter/windows/widgets/scaling/scaling_tracker.py:6",
+        "what": "Exported manager of DPI and user scaling"
+      },
+      {
+        "module": "customtkinter",
+        "symbol": "customtkinter/windows/widgets/theme/theme_manager.py::ThemeManager",
+        "at": "customtkinter/windows/widgets/theme/theme_manager.py:8",
+        "what": "Exported manager of the loaded theme"
+      },
+      {
+        "module": "customtkinter",
+        "symbol": "customtkinter/windows/widgets/core_rendering/draw_engine.py::DrawEngine",
+        "at": "customtkinter/windows/widgets/core_rendering/draw_engine.py:11",
+        "what": "Exported drawing engine with its three drawing methods"
       }
     ],
     "main": [
@@ -171,18 +424,284 @@
         "runner": "python",
         "scope": "ui",
         "what": "Opens a visual integration check for widget colors and appearance mode."
+      },
+      {
+        "module": "customtkinter",
+        "at": "test/unit_tests/test_ctk_toplevel.py:109",
+        "runner": "python",
+        "scope": "unit",
+        "what": "Creates the CTk and CTkToplevel windows and ends; only test_all.py calls main() and its checks."
+      },
+      {
+        "module": "customtkinter",
+        "at": "test/manual_integration_tests/simple_example_standard_tkinter.py:51",
+        "runner": "python",
+        "scope": "ui",
+        "what": "Window of plain tkinter and ttk widgets for comparison; it does not import the library."
+      },
+      {
+        "module": "customtkinter",
+        "at": "test/manual_integration_tests/test_all_widgets_with_colors.py:178",
+        "runner": "python",
+        "scope": "ui",
+        "what": "Every widget on tkinter and CTk parents with own colors; a slider changes the mode."
+      },
+      {
+        "module": "customtkinter",
+        "at": "test/manual_integration_tests/test_button_antialiasing.py:48",
+        "runner": "python",
+        "scope": "ui",
+        "what": "Buttons with corner radius 0 to 15 on four backgrounds."
+      },
+      {
+        "module": "customtkinter",
+        "at": "test/manual_integration_tests/test_configure_dimensions.py:36",
+        "runner": "python",
+        "scope": "ui",
+        "what": "A button gives random sizes to six widgets."
+      },
+      {
+        "module": "customtkinter",
+        "at": "test/manual_integration_tests/test_ctk_behavior/test_ctk_appearance_mode_change.py:32",
+        "runner": "python",
+        "scope": "ui",
+        "what": "Mode change while the window is hidden, iconified and zoomed."
+      },
+      {
+        "module": "customtkinter",
+        "at": "test/manual_integration_tests/test_ctk_behavior/test_ctk_iconify_at_beginning.py:9",
+        "runner": "python",
+        "scope": "ui",
+        "what": "Window iconified before it is shown."
+      },
+      {
+        "module": "customtkinter",
+        "at": "test/manual_integration_tests/test_ctk_behavior/test_ctk_withdraw_at_beginning.py:9",
+        "runner": "python",
+        "scope": "ui",
+        "what": "Window withdrawn before it is shown."
+      },
+      {
+        "module": "customtkinter",
+        "at": "test/manual_integration_tests/test_ctk_behavior/test_ctk_zoomed_state.py:27",
+        "runner": "python",
+        "scope": "ui",
+        "what": "Zoomed state of the main window."
+      },
+      {
+        "module": "customtkinter",
+        "at": "test/manual_integration_tests/test_ctk_toplevel.py:51",
+        "runner": "python",
+        "scope": "ui",
+        "what": "Second window opened from the main one."
+      },
+      {
+        "module": "customtkinter",
+        "at": "test/manual_integration_tests/test_ctk_toplevel_behavior/test_ctk_toplevel_appearance_mode_change.py:35",
+        "runner": "python",
+        "scope": "ui",
+        "what": "Mode change while the second window is hidden, iconified and zoomed."
+      },
+      {
+        "module": "customtkinter",
+        "at": "test/manual_integration_tests/test_ctk_toplevel_behavior/test_ctk_toplevel_iconify_at_beginning.py:12",
+        "runner": "python",
+        "scope": "ui",
+        "what": "Second window iconified before it is shown."
+      },
+      {
+        "module": "customtkinter",
+        "at": "test/manual_integration_tests/test_ctk_toplevel_behavior/test_ctk_toplevel_withdraw_at_beginning.py:12",
+        "runner": "python",
+        "scope": "ui",
+        "what": "Second window withdrawn before it is shown."
+      },
+      {
+        "module": "customtkinter",
+        "at": "test/manual_integration_tests/test_ctk_toplevel_behavior/test_ctk_toplevel_zoomed_state.py:29",
+        "runner": "python",
+        "scope": "ui",
+        "what": "Zoomed state of the second window."
+      },
+      {
+        "module": "customtkinter",
+        "at": "test/manual_integration_tests/test_filedialog.py:31",
+        "runner": "python",
+        "scope": "ui",
+        "what": "File dialogs of tkinter opened from a CTk window."
+      },
+      {
+        "module": "customtkinter",
+        "at": "test/manual_integration_tests/test_font.py:79",
+        "runner": "python",
+        "scope": "ui",
+        "what": "Fonts as tuples and CTkFont objects, changed while shown."
+      },
+      {
+        "module": "customtkinter",
+        "at": "test/manual_integration_tests/test_images.py:42",
+        "runner": "python",
+        "scope": "ui",
+        "what": "Images in buttons and labels; it opens add_folder_dark.png and add_folder_light.png, which are not in the tree."
+      },
+      {
+        "module": "customtkinter",
+        "at": "test/manual_integration_tests/test_optionmenu_combobox.py:43",
+        "runner": "python",
+        "scope": "ui",
+        "what": "Option menu and combo box beside the tkinter ones on one variable, with a scaling slider."
+      },
+      {
+        "module": "customtkinter",
+        "at": "test/manual_integration_tests/test_progressbar_intermediate_mode.py:47",
+        "runner": "python",
+        "scope": "ui",
+        "what": "Start, stop, step and indeterminate mode of the progress bar beside the ttk one."
+      },
+      {
+        "module": "customtkinter",
+        "at": "test/manual_integration_tests/test_scaling/test_scaling_simple_place.py:57",
+        "runner": "python",
+        "scope": "ui",
+        "what": "Scaling of widgets laid out with place."
+      },
+      {
+        "module": "customtkinter",
+        "at": "test/manual_integration_tests/test_scaling/test_scaling_toplevel_pack.py:82",
+        "runner": "python",
+        "scope": "ui",
+        "what": "Scaling of a main and a second window laid out with pack."
+      },
+      {
+        "module": "customtkinter",
+        "at": "test/manual_integration_tests/test_scrollable_frame.py:39",
+        "runner": "python",
+        "scope": "ui",
+        "what": "Five scrollable frames of check boxes and a mode switch in a second window."
+      },
+      {
+        "module": "customtkinter",
+        "at": "test/manual_integration_tests/test_segmented_button.py:89",
+        "runner": "python",
+        "scope": "ui",
+        "what": "Values inserted, deleted and set in segmented buttons."
+      },
+      {
+        "module": "customtkinter",
+        "at": "test/manual_integration_tests/test_states.py:62",
+        "runner": "python",
+        "scope": "ui",
+        "what": "Widgets disabled and enabled by a button."
+      },
+      {
+        "module": "customtkinter",
+        "at": "test/manual_integration_tests/test_string_dialog.py:37",
+        "runner": "python",
+        "scope": "ui",
+        "what": "Input dialog opened from a button."
+      },
+      {
+        "module": "customtkinter",
+        "at": "test/manual_integration_tests/test_tabview.py:34",
+        "runner": "python",
+        "scope": "ui",
+        "what": "Tabs added, inserted, moved and deleted."
+      },
+      {
+        "module": "customtkinter",
+        "at": "test/manual_integration_tests/test_textbox.py:102",
+        "runner": "python",
+        "scope": "ui",
+        "what": "Text boxes with several borders, corners and wrap modes."
+      },
+      {
+        "module": "customtkinter",
+        "at": "test/manual_integration_tests/test_ttk_frames.py:55",
+        "runner": "python",
+        "scope": "ui",
+        "what": "CTk buttons inside tkinter and ttk containers."
+      },
+      {
+        "module": "customtkinter",
+        "at": "test/manual_integration_tests/test_variables.py:91",
+        "runner": "python",
+        "scope": "ui",
+        "what": "Widgets bound to tkinter variables."
+      },
+      {
+        "module": "customtkinter",
+        "at": "test/manual_integration_tests/test_vertical_widgets.py:25",
+        "runner": "python",
+        "scope": "ui",
+        "what": "Vertical and horizontal sliders and progress bars."
+      },
+      {
+        "module": "customtkinter",
+        "at": "test/manual_integration_tests/test_window_geometry.py:37",
+        "runner": "python",
+        "scope": "ui",
+        "what": "Geometry strings applied one per second with window scaling 1.3."
+      },
+      {
+        "module": "customtkinter",
+        "at": "test/manual_integration_tests/text_entry_placeholder.py:27",
+        "runner": "python",
+        "scope": "ui",
+        "what": "Placeholders with and without a variable, insert and delete."
       }
     ],
     "scheduled": [
       {
         "module": "customtkinter",
         "at": "customtkinter/windows/widgets/appearance_mode/appearance_mode_tracker.py:35",
-        "what": "Schedule appearance polling on the Tk root."
+        "what": "Schedule appearance polling on the Tk root, every 30 ms (lines 11 and 92)."
       },
       {
         "module": "customtkinter",
         "at": "customtkinter/windows/widgets/scaling/scaling_tracker.py:83",
-        "what": "Schedule per-window DPI checks."
+        "what": "Schedule per-window DPI checks, every 100 ms (line 201) or 1500 ms after a change (line 199)."
+      },
+      {
+        "module": "customtkinter",
+        "at": "customtkinter/windows/widgets/ctk_textbox.py:177",
+        "what": "Check every 200 ms whether a text box needs its scroll bars, from 50 ms after its creation (line 122)."
+      },
+      {
+        "module": "customtkinter",
+        "at": "customtkinter/windows/widgets/ctk_progressbar.py:271",
+        "what": "Advance a started progress bar every 20 ms, also in indeterminate mode (line 275), until stop()."
+      },
+      {
+        "module": "customtkinter",
+        "at": "customtkinter/windows/ctk_tk.py:74",
+        "what": "Set the title bar icon 200 ms after the window is created, on Windows; CTkToplevel does the same (ctk_toplevel.py:70)."
+      }
+    ],
+    "startup": [
+      {
+        "module": "customtkinter",
+        "at": "customtkinter/windows/widgets/appearance_mode/__init__.py:4",
+        "what": "On import, read the system appearance once."
+      },
+      {
+        "module": "customtkinter",
+        "at": "customtkinter/windows/widgets/core_rendering/__init__.py:12",
+        "what": "On import, choose the drawing method: polygons on macOS (line 10), font glyphs elsewhere."
+      },
+      {
+        "module": "customtkinter",
+        "at": "customtkinter/windows/widgets/font/__init__.py:10",
+        "what": "On import, create the Linux font folder and load the three bundled fonts (lines 14, 15 and 18)."
+      },
+      {
+        "module": "customtkinter",
+        "at": "customtkinter/windows/widgets/theme/__init__.py:5",
+        "what": "On import, load the blue theme."
+      },
+      {
+        "module": "customtkinter",
+        "at": "customtkinter/windows/widgets/scaling/__init__.py:7",
+        "what": "On import, turn DPI scaling off on Windows before 8.1."
       }
     ]
   },
@@ -201,20 +720,122 @@
       "what": "Register a private Windows font"
     },
     {
-      "to": "darkdetect appearance provider",
+      "to": "Operating system appearance setting",
       "caller": "customtkinter/windows/widgets/appearance_mode/appearance_mode_tracker.py:48",
       "at": "customtkinter/windows/widgets/appearance_mode/appearance_mode_tracker.py:48",
       "what": "Detect dark or light system appearance"
+    },
+    {
+      "to": "Windows display API",
+      "caller": "customtkinter/windows/widgets/scaling/scaling_tracker.py:146",
+      "at": "customtkinter/windows/widgets/scaling/scaling_tracker.py:146",
+      "what": "Make the process aware of the DPI of each monitor"
+    },
+    {
+      "to": "Windows display API",
+      "caller": "customtkinter/windows/widgets/scaling/scaling_tracker.py:162",
+      "at": "customtkinter/windows/widgets/scaling/scaling_tracker.py:162",
+      "what": "Find the monitor of a window"
+    },
+    {
+      "to": "Windows display API",
+      "caller": "customtkinter/windows/ctk_tk.py:304",
+      "at": "customtkinter/windows/ctk_tk.py:304",
+      "what": "Set the dark or light title bar of the main window, again with the older attribute number when refused (line 309)"
+    },
+    {
+      "to": "Windows display API",
+      "caller": "customtkinter/windows/ctk_toplevel.py:263",
+      "at": "customtkinter/windows/ctk_toplevel.py:263",
+      "what": "Set the dark or light title bar of a second window, again with the older attribute number when refused (line 267)"
+    },
+    {
+      "to": "macOS global preferences",
+      "caller": "customtkinter/windows/ctk_tk.py:254",
+      "at": "customtkinter/windows/ctk_tk.py:254",
+      "what": "Allow the dark title bar for every program"
+    },
+    {
+      "to": "macOS global preferences",
+      "caller": "customtkinter/windows/ctk_tk.py:262",
+      "at": "customtkinter/windows/ctk_tk.py:262",
+      "what": "Remove the setting when the main window is destroyed"
+    },
+    {
+      "to": "macOS global preferences",
+      "caller": "customtkinter/windows/ctk_toplevel.py:222",
+      "at": "customtkinter/windows/ctk_toplevel.py:222",
+      "what": "Allow the dark title bar for every program"
+    },
+    {
+      "to": "macOS global preferences",
+      "caller": "customtkinter/windows/ctk_toplevel.py:229",
+      "at": "customtkinter/windows/ctk_toplevel.py:229",
+      "what": "Remove the setting when a second window is destroyed"
+    },
+    {
+      "to": "Host desktop window system",
+      "caller": "customtkinter/windows/ctk_tk.py:40",
+      "at": "customtkinter/windows/ctk_tk.py:40",
+      "what": "Create the Tk root window"
+    },
+    {
+      "to": "Host desktop window system",
+      "caller": "customtkinter/windows/ctk_tk.py:170",
+      "at": "customtkinter/windows/ctk_tk.py:170",
+      "what": "Run the Tk event loop"
+    },
+    {
+      "to": "Host desktop window system",
+      "caller": "customtkinter/windows/widgets/core_rendering/ctk_canvas.py:76",
+      "at": "customtkinter/windows/widgets/core_rendering/ctk_canvas.py:76",
+      "what": "Draw a circle as a glyph of the shapes font"
+    },
+    {
+      "to": "Host desktop window system",
+      "caller": "customtkinter/windows/widgets/core_rendering/draw_engine.py:139",
+      "at": "customtkinter/windows/widgets/core_rendering/draw_engine.py:139",
+      "what": "Draw a rounded shape as a polygon"
+    },
+    {
+      "to": "Host desktop window system",
+      "caller": "customtkinter/windows/widgets/core_widget_classes/dropdown_menu.py:118",
+      "at": "customtkinter/windows/widgets/core_widget_classes/dropdown_menu.py:118",
+      "what": "Open a native menu on Windows and macOS, with tk_popup on Linux (line 120)"
+    },
+    {
+      "to": "PyPI",
+      "caller": "dev-proces.md:25",
+      "at": "dev-proces.md:25",
+      "what": "Upload of the distribution, run by hand by the owner"
+    },
+    {
+      "to": "GitHub",
+      "caller": "dev-proces.md:16",
+      "at": "dev-proces.md:16",
+      "what": "Release pull request from develop to master, opened by hand"
+    },
+    {
+      "to": "PyPI",
+      "caller": "Readme.md:55",
+      "at": "Readme.md:55",
+      "what": "Installation of the published package with pip"
     }
   ],
   "stores": {
     "theme JSON files": {
       "kind": "filesystem",
       "reads": [
-        "customtkinter/windows/widgets/theme/theme_manager.py:21",
-        "customtkinter/windows/widgets/theme/theme_manager.py:24"
+        "customtkinter/windows/widgets/theme/theme_manager.py:21"
       ],
-      "writes": []
+      "writes": [],
+      "declared_in": [
+        "customtkinter/windows/widgets/theme/theme_manager.py:11",
+        "customtkinter/assets/themes/blue.json",
+        "customtkinter/assets/themes/dark-blue.json",
+        "customtkinter/assets/themes/gold.json",
+        "customtkinter/assets/themes/green.json"
+      ]
     },
     "bundled font files": {
       "kind": "filesystem",
@@ -237,9 +858,198 @@
       "kind": "filesystem",
       "reads": [
         "examples/image_example.py:19",
-        "examples/example_background_image.py:21"
+        "examples/image_example.py:20",
+        "examples/image_example.py:21",
+        "examples/image_example.py:22",
+        "examples/image_example.py:23",
+        "examples/image_example.py:24",
+        "examples/image_example.py:25",
+        "examples/image_example.py:26",
+        "examples/image_example.py:27",
+        "examples/example_background_image.py:21",
+        "examples/scrollable_frame_example.py:118"
       ],
       "writes": []
+    },
+    "custom theme file": {
+      "kind": "filesystem",
+      "declared_in": [
+        "customtkinter/windows/widgets/theme/theme_manager.py:23"
+      ],
+      "reads": [
+        "customtkinter/windows/widgets/theme/theme_manager.py:24"
+      ],
+      "writes": [],
+      "note": "Path given by the application. save_theme opens it with mode \"r\" (line 55) before json.dump, so no code writes it."
+    },
+    "window title bar icon": {
+      "kind": "filesystem",
+      "declared_in": [
+        "customtkinter/assets/icons/CustomTkinter_icon_Windows.ico"
+      ],
+      "reads": [
+        "customtkinter/windows/ctk_tk.py:245",
+        "customtkinter/windows/ctk_toplevel.py:213"
+      ],
+      "writes": []
+    },
+    "manual test images": {
+      "kind": "filesystem",
+      "declared_in": [
+        "test/manual_integration_tests/test_images/bg_gradient.jpg"
+      ],
+      "reads": [
+        "test/manual_integration_tests/test_images.py:7",
+        "test/manual_integration_tests/test_images.py:8",
+        "test/manual_integration_tests/test_images.py:10",
+        "test/manual_integration_tests/test_images.py:11",
+        "test/manual_integration_tests/test_images.py:38"
+      ],
+      "writes": []
+    },
+    "memory/theme values": {
+      "node_type": "entità",
+      "kind": "in-memory class attribute",
+      "declared_in": [
+        "customtkinter/windows/widgets/theme/theme_manager.py:10"
+      ],
+      "reads": [
+        "customtkinter/__init__.py:264",
+        "customtkinter/windows/ctk_input_dialog.py:33",
+        "customtkinter/windows/ctk_tk.py:53",
+        "customtkinter/windows/ctk_toplevel.py:49",
+        "customtkinter/windows/widgets/core_widget_classes/ctk_base_class.py:160",
+        "customtkinter/windows/widgets/core_widget_classes/dropdown_menu.py:31",
+        "customtkinter/windows/widgets/ctk_button.py:55",
+        "customtkinter/windows/widgets/ctk_checkbox.py:54",
+        "customtkinter/windows/widgets/ctk_combobox.py:52",
+        "customtkinter/windows/widgets/ctk_entry.py:52",
+        "customtkinter/windows/widgets/ctk_frame.py:36",
+        "customtkinter/windows/widgets/ctk_label.py:50",
+        "customtkinter/windows/widgets/ctk_optionmenu.py:51",
+        "customtkinter/windows/widgets/ctk_progressbar.py:57",
+        "customtkinter/windows/widgets/ctk_radiobutton.py:53",
+        "customtkinter/windows/widgets/ctk_scrollable_frame.py:67",
+        "customtkinter/windows/widgets/ctk_scrollbar.py:51",
+        "customtkinter/windows/widgets/ctk_segmented_button.py:49",
+        "customtkinter/windows/widgets/ctk_slider.py:61",
+        "customtkinter/windows/widgets/ctk_switch.py:57",
+        "customtkinter/windows/widgets/ctk_tabview.py:54",
+        "customtkinter/windows/widgets/ctk_textbox.py:57",
+        "customtkinter/windows/widgets/font/ctk_font.py:37"
+      ],
+      "writes": [
+        "customtkinter/windows/widgets/theme/theme_manager.py:21",
+        "customtkinter/windows/widgets/theme/theme_manager.py:24",
+        "customtkinter/windows/widgets/theme/theme_manager.py:34",
+        "customtkinter/windows/widgets/theme/theme_manager.py:36",
+        "customtkinter/windows/widgets/theme/theme_manager.py:38",
+        "customtkinter/windows/widgets/theme/theme_manager.py:42",
+        "customtkinter/windows/widgets/theme/theme_manager.py:44",
+        "customtkinter/windows/widgets/theme/theme_manager.py:47",
+        "customtkinter/windows/widgets/theme/theme_manager.py:49"
+      ],
+      "note": "One read per file, the first. The key text, read at ctk_base_class.py:160 and dropdown_menu.py:190 for a font without size, is in none of the built-in themes."
+    },
+    "memory/appearance mode": {
+      "node_type": "entità",
+      "kind": "in-memory class attributes: mode, who set it and the list of callbacks",
+      "declared_in": [
+        "customtkinter/windows/widgets/appearance_mode/appearance_mode_tracker.py:8",
+        "customtkinter/windows/widgets/appearance_mode/appearance_mode_tracker.py:13",
+        "customtkinter/windows/widgets/appearance_mode/appearance_mode_tracker.py:14"
+      ],
+      "reads": [
+        "customtkinter/windows/widgets/appearance_mode/appearance_mode_tracker.py:66",
+        "customtkinter/windows/widgets/appearance_mode/appearance_mode_tracker.py:82",
+        "customtkinter/windows/widgets/appearance_mode/appearance_mode_tracker.py:101",
+        "customtkinter/__init__.py:62"
+      ],
+      "writes": [
+        "customtkinter/windows/widgets/appearance_mode/appearance_mode_tracker.py:22",
+        "customtkinter/windows/widgets/appearance_mode/appearance_mode_tracker.py:27",
+        "customtkinter/windows/widgets/appearance_mode/appearance_mode_tracker.py:41",
+        "customtkinter/windows/widgets/appearance_mode/appearance_mode_tracker.py:86",
+        "customtkinter/windows/widgets/appearance_mode/appearance_mode_tracker.py:106",
+        "customtkinter/windows/widgets/appearance_mode/appearance_mode_tracker.py:110",
+        "customtkinter/windows/widgets/appearance_mode/appearance_mode_tracker.py:114",
+        "customtkinter/windows/widgets/appearance_mode/appearance_mode_tracker.py:118",
+        "customtkinter/windows/widgets/appearance_mode/appearance_mode_tracker.py:122"
+      ]
+    },
+    "memory/scaling factors": {
+      "node_type": "entità",
+      "kind": "in-memory class attributes: user factors, DPI factor and callbacks per window",
+      "declared_in": [
+        "customtkinter/windows/widgets/scaling/scaling_tracker.py:9",
+        "customtkinter/windows/widgets/scaling/scaling_tracker.py:10",
+        "customtkinter/windows/widgets/scaling/scaling_tracker.py:12",
+        "customtkinter/windows/widgets/scaling/scaling_tracker.py:13"
+      ],
+      "reads": [
+        "customtkinter/windows/widgets/scaling/scaling_tracker.py:22",
+        "customtkinter/windows/widgets/scaling/scaling_tracker.py:27",
+        "customtkinter/windows/widgets/scaling/scaling_tracker.py:54",
+        "customtkinter/windows/widgets/scaling/scaling_tracker.py:64",
+        "customtkinter/windows/widgets/scaling/scaling_tracker.py:180",
+        "customtkinter/__init__.py:128"
+      ],
+      "writes": [
+        "customtkinter/windows/widgets/scaling/scaling_tracker.py:31",
+        "customtkinter/windows/widgets/scaling/scaling_tracker.py:36",
+        "customtkinter/windows/widgets/scaling/scaling_tracker.py:75",
+        "customtkinter/windows/widgets/scaling/scaling_tracker.py:77",
+        "customtkinter/windows/widgets/scaling/scaling_tracker.py:80",
+        "customtkinter/windows/widgets/scaling/scaling_tracker.py:90",
+        "customtkinter/windows/widgets/scaling/scaling_tracker.py:97",
+        "customtkinter/windows/widgets/scaling/scaling_tracker.py:104",
+        "customtkinter/windows/widgets/scaling/scaling_tracker.py:106",
+        "customtkinter/windows/widgets/scaling/scaling_tracker.py:109",
+        "customtkinter/windows/widgets/scaling/scaling_tracker.py:181"
+      ]
+    },
+    "memory/preferred drawing method": {
+      "node_type": "entità",
+      "kind": "in-memory class attribute",
+      "declared_in": [
+        "customtkinter/windows/widgets/core_rendering/draw_engine.py:30"
+      ],
+      "reads": [
+        "customtkinter/windows/widgets/core_rendering/draw_engine.py:43",
+        "customtkinter/windows/widgets/core_rendering/draw_engine.py:124",
+        "customtkinter/windows/widgets/core_rendering/draw_engine.py:432",
+        "customtkinter/windows/widgets/core_rendering/draw_engine.py:718",
+        "customtkinter/windows/widgets/core_rendering/draw_engine.py:897",
+        "customtkinter/windows/widgets/core_rendering/draw_engine.py:1051",
+        "customtkinter/windows/widgets/core_rendering/draw_engine.py:1184",
+        "customtkinter/windows/widgets/core_rendering/draw_engine.py:1213",
+        "customtkinter/windows/widgets/font/__init__.py:20",
+        "customtkinter/__init__.py:133"
+      ],
+      "writes": [
+        "customtkinter/windows/widgets/core_rendering/__init__.py:10",
+        "customtkinter/windows/widgets/core_rendering/__init__.py:12",
+        "customtkinter/windows/widgets/font/__init__.py:24",
+        "customtkinter/__init__.py:312"
+      ]
+    },
+    "memory/scaled image cache": {
+      "node_type": "entità",
+      "kind": "in-memory dictionaries of one CTkImage, light and dark images by size",
+      "declared_in": [
+        "customtkinter/windows/widgets/image/ctk_image.py:35",
+        "customtkinter/windows/widgets/image/ctk_image.py:36"
+      ],
+      "reads": [
+        "customtkinter/windows/widgets/image/ctk_image.py:99",
+        "customtkinter/windows/widgets/image/ctk_image.py:106"
+      ],
+      "writes": [
+        "customtkinter/windows/widgets/image/ctk_image.py:56",
+        "customtkinter/windows/widgets/image/ctk_image.py:61",
+        "customtkinter/windows/widgets/image/ctk_image.py:101",
+        "customtkinter/windows/widgets/image/ctk_image.py:108"
+      ]
     }
   },
   "config": [
@@ -261,7 +1071,7 @@
     },
     {
       "at": "requirements.txt:1",
-      "what": "Separate development dependency constraints"
+      "what": "Second list of the dependencies with version limits; no file of the project says when it is installed"
     },
     {
       "at": "MANIFEST.in:1",
@@ -270,16 +1080,32 @@
     {
       "at": "customtkinter/windows/widgets/theme/theme_manager.py:11",
       "what": "Built-in theme names and custom JSON file handling"
+    },
+    {
+      "at": ".pre-commit-config.yaml:2",
+      "what": "Commit hooks: check-yaml, end-of-file-fixer, trailing-whitespace and setup-cfg-fmt"
+    },
+    {
+      "at": ".editorconfig:1",
+      "what": "Editor rules for indentation and line ends"
+    },
+    {
+      "at": "customtkinter/windows/ctk_tk.py:15",
+      "what": "Parent class of CTk, changed by set_ctk_parent_class (customtkinter/__init__.py:89)"
+    },
+    {
+      "at": "customtkinter/windows/ctk_tk.py:30",
+      "what": "Flags that leave the title bar alone on macOS and Windows; CTkToplevel has its own (ctk_toplevel.py:26-27)"
+    },
+    {
+      "at": "customtkinter/windows/widgets/scaling/scaling_tracker.py:7",
+      "what": "Flag that turns the automatic DPI scaling off"
     }
   ],
   "gaps": [
     {
-      "what": "Network routes or external data services",
-      "why": "The mapped library and examples present local desktop windows and call local libraries and OS APIs."
-    },
-    {
-      "what": "Optional Pillow installation",
-      "why": "The package imports Pillow conditionally and checks for it in CTkImage, but does not declare it in setup.cfg install_requires."
+      "what": "Result of the unit harness test/unit_tests/test_all.py",
+      "why": "It needs a display. TestCTk and TestCTkToplevel assert on current_width, min_width, window_scaling and fg_color (test_ctk.py:42, 46 and 66, test_ctk_toplevel.py:44 and 81), and the window classes and their two base classes define only names with a leading underscore. The checks run in after() callbacks, where Tk reports an exception and goes on, so the printed result and the exit code are known only from a run."
     }
   ]
 }

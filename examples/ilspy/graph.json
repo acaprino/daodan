@@ -15,15 +15,21 @@
       "technologies": [
         "dotnet",
         "nuget",
-        "Microsoft.Sbom.Targets",
-        "avalonia"
+        "Microsoft.Sbom.Targets"
       ],
       "target_framework": "net10.0",
       "runnable": false,
       "description": "Cross-platform library that decompiles BAML resources back to XAML.",
       "category": "module",
       "kind": "library",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "11.0.100",
+          "declared_in": "global.json:3"
+        }
+      ]
     },
     {
       "name": "ICSharpCode.Decompiler.AotTest",
@@ -44,7 +50,14 @@
       "description": "Console program of the Native AOT gate: it decompiles one assembly to a file so the native and the managed build of the decompiler can be compared.",
       "category": "support",
       "kind": "test",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "11.0.100",
+          "declared_in": "global.json:3"
+        }
+      ]
     },
     {
       "name": "ICSharpCode.Decompiler.Generators",
@@ -64,9 +77,16 @@
       "target_framework": "netstandard2.0",
       "runnable": false,
       "description": "Roslyn source generators that write the decompiler's settings and syntax tree boilerplate at compile time.",
-      "category": "module",
-      "kind": "plugin",
-      "surfaces": []
+      "category": "support",
+      "kind": "tooling",
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "11.0.100",
+          "declared_in": "global.json:3"
+        }
+      ]
     },
     {
       "name": "ICSharpCode.Decompiler.PowerShell",
@@ -82,7 +102,7 @@
         "dotnet",
         "nuget",
         "PowerShellStandard.Library",
-        "Mono.Cecil",
+        "mono-cecil",
         "System.Memory"
       ],
       "target_framework": "netstandard2.0",
@@ -90,7 +110,14 @@
       "description": "PowerShell binary module with cmdlets that decompile assemblies through the ILSpy decompiler engine.",
       "category": "module",
       "kind": "plugin",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "11.0.100",
+          "declared_in": "global.json:3"
+        }
+      ]
     },
     {
       "name": "ICSharpCode.Decompiler.TestRunner",
@@ -111,7 +138,14 @@
       "description": "Console host that loads a compiled test assembly in its own load context and runs its entry point, used out of process by the decompiler tests.",
       "category": "support",
       "kind": "test",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "11.0.100",
+          "declared_in": "global.json:3"
+        }
+      ]
     },
     {
       "name": "ICSharpCode.Decompiler.Tests",
@@ -137,12 +171,12 @@
         "Microsoft.CodeAnalysis.VisualBasic",
         "NUnit3TestAdapter",
         "coverlet.MTP",
-        "NUnit",
+        "nunit",
         "AwesomeAssertions",
         "Microsoft.Testing.Extensions.TrxReport",
         "Microsoft.Testing.Extensions.VSTestBridge",
         "System.Memory",
-        "Mono.Cecil",
+        "mono-cecil",
         "Microsoft.NETCore.ILAsm",
         "Microsoft.NETCore.ILDAsm",
         "System.Resources.Extensions"
@@ -152,7 +186,14 @@
       "description": "NUnit test project of the decompiler engine: pretty, correctness, IL, PDB and type system tests over compiled test cases.",
       "category": "support",
       "kind": "test",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "11.0.100",
+          "declared_in": "global.json:3"
+        }
+      ]
     },
     {
       "name": "ICSharpCode.Decompiler",
@@ -179,7 +220,14 @@
       "description": "The decompiler engine used in ILSpy, a library that turns .NET assemblies into C# and IL.",
       "category": "module",
       "kind": "library",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "11.0.100",
+          "declared_in": "global.json:3"
+        }
+      ]
     },
     {
       "name": "ICSharpCode.ILSpyCmd.Tests",
@@ -195,7 +243,7 @@
         "dotnet",
         "nuget",
         "Microsoft.CodeAnalysis.CSharp",
-        "NUnit",
+        "nunit",
         "NUnit3TestAdapter",
         "Microsoft.Testing.Extensions.TrxReport",
         "Microsoft.Testing.Extensions.VSTestBridge"
@@ -205,7 +253,14 @@
       "description": "NUnit test project of the ilspycmd command line: argument parsing and the output of its options.",
       "category": "support",
       "kind": "test",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "11.0.100",
+          "declared_in": "global.json:3"
+        }
+      ]
     },
     {
       "name": "ICSharpCode.ILSpyCmd",
@@ -229,7 +284,14 @@
       "description": "ilspycmd, the command-line decompiler packaged as a .NET tool on the ILSpy decompilation engine.",
       "category": "module",
       "kind": "cli",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "11.0.100",
+          "declared_in": "global.json:3"
+        }
+      ]
     },
     {
       "name": "ICSharpCode.ILSpyX",
@@ -247,7 +309,7 @@
         "System.Composition.AttributedModel",
         "System.Reflection.Metadata",
         "System.Runtime.CompilerServices.Unsafe",
-        "Mono.Cecil",
+        "mono-cecil",
         "K4os.Compression.LZ4",
         "Microsoft.SourceLink.GitHub",
         "Microsoft.Sbom.Targets"
@@ -257,7 +319,14 @@
       "description": "Core cross-platform library shared by the ILSpy front ends: assembly lists, loaded assemblies, analyzers, search and PDB providers.",
       "category": "module",
       "kind": "library",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "11.0.100",
+          "declared_in": "global.json:3"
+        }
+      ]
     },
     {
       "name": "ILSpy.AddIn.VS2022",
@@ -277,7 +346,7 @@
         "Microsoft.CodeAnalysis.CSharp",
         "Microsoft.VisualStudio.LanguageServices",
         "Microsoft.VSSDK.BuildTools",
-        "Mono.Cecil",
+        "mono-cecil",
         "TunnelVisionLabs.ReferenceAssemblyAnnotator"
       ],
       "target_framework": "net472",
@@ -285,7 +354,14 @@
       "description": "Visual Studio 2022 extension (VSIX) that opens references, projects and code elements in ILSpy.",
       "category": "module",
       "kind": "plugin",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "11.0.100",
+          "declared_in": "global.json:3"
+        }
+      ]
     },
     {
       "name": "ILSpy.BamlDecompiler.Tests.Windows",
@@ -300,7 +376,7 @@
       "technologies": [
         "dotnet",
         "nuget",
-        "NUnit",
+        "nunit",
         "NUnit3TestAdapter",
         "AwesomeAssertions",
         "Microsoft.Testing.Extensions.TrxReport",
@@ -312,7 +388,14 @@
       "description": "Windows-only NUnit test project that compiles WPF XAML fixtures to BAML and checks the BAML decompiler against them.",
       "category": "support",
       "kind": "test",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "11.0.100",
+          "declared_in": "global.json:3"
+        }
+      ]
     },
     {
       "name": "ILSpy.BamlDecompiler.Tests",
@@ -327,7 +410,7 @@
       "technologies": [
         "dotnet",
         "nuget",
-        "NUnit",
+        "nunit",
         "NUnit3TestAdapter",
         "AwesomeAssertions",
         "Microsoft.Testing.Extensions.TrxReport",
@@ -339,7 +422,14 @@
       "description": "Cross-platform NUnit test project of the BAML decompiler.",
       "category": "support",
       "kind": "test",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "11.0.100",
+          "declared_in": "global.json:3"
+        }
+      ]
     },
     {
       "name": "ILSpy.Installer",
@@ -361,7 +451,14 @@
       "description": "WixSharp builder program that produces the ILSpy MSI installers from the published binaries; the project runs it as its post-build step.",
       "category": "support",
       "kind": "tooling",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "11.0.100",
+          "declared_in": "global.json:3"
+        }
+      ]
     },
     {
       "name": "ILSpy.ReadyToRun",
@@ -376,7 +473,7 @@
       "technologies": [
         "dotnet",
         "nuget",
-        "Avalonia",
+        "avalonia",
         "CommunityToolkit.Mvvm",
         "Iced",
         "ILCompiler.Reflection.ReadyToRun.Experimental",
@@ -388,7 +485,14 @@
       "description": "ILSpy plugin that adds a ReadyToRun language, disassembling the native code of ReadyToRun images.",
       "category": "module",
       "kind": "plugin",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "11.0.100",
+          "declared_in": "global.json:3"
+        }
+      ]
     },
     {
       "name": "ILSpy.Tests.Windows",
@@ -403,10 +507,10 @@
       "technologies": [
         "dotnet",
         "nuget",
-        "Avalonia",
+        "avalonia",
         "Avalonia.Headless.NUnit",
         "Avalonia.Themes.Simple",
-        "NUnit",
+        "nunit",
         "NUnit3TestAdapter",
         "coverlet.MTP",
         "Microsoft.Testing.Extensions.TrxReport",
@@ -420,7 +524,14 @@
       "description": "Windows-only NUnit test project of the ILSpy app: native PDB dumping, process modules, GAC dialog and image lists.",
       "category": "support",
       "kind": "test",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "11.0.100",
+          "declared_in": "global.json:3"
+        }
+      ]
     },
     {
       "name": "ILSpy.Tests",
@@ -435,10 +546,10 @@
       "technologies": [
         "dotnet",
         "nuget",
-        "Avalonia",
+        "avalonia",
         "Avalonia.Headless.NUnit",
         "Avalonia.Themes.Simple",
-        "NUnit",
+        "nunit",
         "NUnit3TestAdapter",
         "coverlet.MTP",
         "Microsoft.Testing.Extensions.TrxReport",
@@ -451,7 +562,14 @@
       "description": "Headless Avalonia NUnit test project of the ILSpy desktop app.",
       "category": "support",
       "kind": "test",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "11.0.100",
+          "declared_in": "global.json:3"
+        }
+      ]
     },
     {
       "name": "ILSpy",
@@ -466,7 +584,7 @@
       "technologies": [
         "dotnet",
         "nuget",
-        "Avalonia",
+        "avalonia",
         "Avalonia.Desktop",
         "Avalonia.Themes.Simple",
         "Svg.Controls.Skia.Avalonia",
@@ -496,6 +614,13 @@
       "kind": "app",
       "surfaces": [
         "desktop"
+      ],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "11.0.100",
+          "declared_in": "global.json:3"
+        }
       ]
     },
     {
@@ -503,7 +628,7 @@
       "root": "TestFixtures.Resources",
       "manifest": "TestFixtures.Resources/Generate.csproj",
       "tool": "dotnet",
-      "lockfile": null,
+      "lockfile": "TestFixtures.Resources/packages.lock.json",
       "languages": [
         "csharp",
         "xml"
@@ -517,8 +642,15 @@
       "runnable": false,
       "description": "One-shot console tool that writes the binary resource fixtures (images, icons, .resources) into TestFixtures.Resources/fixtures.",
       "category": "support",
-      "kind": "test",
-      "surfaces": []
+      "kind": "tooling",
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "11.0.100",
+          "declared_in": "global.json:3"
+        }
+      ]
     },
     {
       "name": "TestFixtures.Resources",
@@ -539,7 +671,14 @@
       "description": "Fixture assembly that embeds sample resources of every kind for manual testing of ILSpy's resource nodes.",
       "category": "support",
       "kind": "test",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "11.0.100",
+          "declared_in": "global.json:3"
+        }
+      ]
     },
     {
       "name": "TestPlugin",
@@ -554,7 +693,7 @@
       "technologies": [
         "dotnet",
         "nuget",
-        "Avalonia",
+        "avalonia",
         "Avalonia.AvaloniaEdit",
         "CommunityToolkit.Mvvm"
       ],
@@ -563,6 +702,135 @@
       "description": "Sample ILSpy plugin that exercises the plugin extension points: a language, menu commands, an options page and an about-page addition.",
       "category": "support",
       "kind": "example",
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "11.0.100",
+          "declared_in": "global.json:3"
+        }
+      ]
+    },
+    {
+      "name": null,
+      "root": "ICSharpCode.ILSpyX/MermaidDiagrammer/html",
+      "tool": "npm",
+      "manifest": "ICSharpCode.ILSpyX/MermaidDiagrammer/html/package.json",
+      "lockfile": null,
+      "languages": [
+        "javascript",
+        "less",
+        "css",
+        "html"
+      ],
+      "technologies": [
+        "gulp",
+        "less",
+        "eslint"
+      ],
+      "runnable": false,
+      "description": "Gulp builds the LESS stylesheet for the Mermaid diagrams embedded by ILSpyX.",
+      "category": "support",
+      "kind": "tooling",
+      "surfaces": []
+    },
+    {
+      "name": "ILSpy.slnx",
+      "root": ".",
+      "manifest": "ILSpy.slnx",
+      "tool": "dotnet",
+      "lockfile": null,
+      "languages": [
+        "xml"
+      ],
+      "technologies": [
+        "dotnet",
+        "nuget",
+        "powershell",
+        "TomsToolbox.Composition.Analyzer"
+      ],
+      "runnable": false,
+      "description": "Main solution that groups sixteen projects: the desktop app, the command-line tool, the libraries, the plugins and the tests. The filters ILSpy.Desktop.slnf and ILSpy.XPlat.slnf select parts of it.",
+      "category": "support",
+      "kind": "workspace",
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "11.0.100",
+          "declared_in": "global.json:3"
+        }
+      ]
+    },
+    {
+      "name": "ILSpy.Installer.slnx",
+      "root": ".",
+      "manifest": "ILSpy.Installer.slnx",
+      "tool": "dotnet",
+      "lockfile": null,
+      "languages": [
+        "xml"
+      ],
+      "technologies": [
+        "dotnet",
+        "nuget"
+      ],
+      "runnable": false,
+      "description": "Solution that builds the MSI installer program together with the decompiler library.",
+      "category": "support",
+      "kind": "workspace",
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "11.0.100",
+          "declared_in": "global.json:3"
+        }
+      ]
+    },
+    {
+      "name": "ILSpy.VSExtensions.slnx",
+      "root": ".",
+      "manifest": "ILSpy.VSExtensions.slnx",
+      "tool": "dotnet",
+      "lockfile": null,
+      "languages": [
+        "xml"
+      ],
+      "technologies": [
+        "dotnet",
+        "nuget"
+      ],
+      "runnable": false,
+      "description": "Solution that builds the Visual Studio 2022 extension.",
+      "category": "support",
+      "kind": "workspace",
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "11.0.100",
+          "declared_in": "global.json:3"
+        }
+      ]
+    },
+    {
+      "name": null,
+      "root": "ICSharpCode.ILSpyCmd/AsContainer",
+      "manifest": "ICSharpCode.ILSpyCmd/AsContainer/Dockerfile",
+      "tool": "docker",
+      "lockfile": null,
+      "languages": [
+        "dockerfile"
+      ],
+      "technologies": [
+        "docker",
+        "dotnet"
+      ],
+      "runnable": false,
+      "description": "Two container recipes that install the published ilspycmd tool on the .NET SDK image: Dockerfile for an interactive shell and DockerfileForAutomation for a single command.",
+      "category": "support",
+      "kind": "config",
       "surfaces": []
     }
   ],
@@ -601,7 +869,8 @@
       "from": "ICSharpCode.Decompiler",
       "to": "ICSharpCode.Decompiler.Generators",
       "kind": "project-reference",
-      "at": "ICSharpCode.Decompiler/ICSharpCode.Decompiler.csproj:123"
+      "at": "ICSharpCode.Decompiler/ICSharpCode.Decompiler.csproj:123",
+      "via": "Roslyn source generator loaded as an analyzer, not referenced at run time"
     },
     {
       "from": "ICSharpCode.ILSpyCmd.Tests",
@@ -697,7 +966,8 @@
       "from": "ILSpy.Tests",
       "to": "TestPlugin",
       "kind": "project-reference",
-      "at": "ILSpy.Tests/ILSpy.Tests.csproj:49"
+      "at": "ILSpy.Tests/ILSpy.Tests.csproj:49",
+      "via": "build order only: the composition test loads Test.Plugin.dll from its own output folder"
     },
     {
       "from": "ILSpy",
@@ -728,6 +998,216 @@
       "to": "ICSharpCode.Decompiler",
       "kind": "project-reference",
       "at": "TestPlugin/TestPlugin.csproj:11"
+    },
+    {
+      "from": "ICSharpCode.ILSpyX",
+      "to": "ICSharpCode.ILSpyX/MermaidDiagrammer/html",
+      "kind": "assets",
+      "at": "ICSharpCode.ILSpyX/ICSharpCode.ILSpyX.csproj:88",
+      "via": "Embedded styles.css and the diagram viewer resources",
+      "declared_in": "ICSharpCode.ILSpyX/MermaidDiagrammer/html/gulpfile.js:8"
+    },
+    {
+      "from": "ICSharpCode.Decompiler.PowerShell",
+      "to": "ICSharpCode.ILSpyX",
+      "kind": "build-dependency",
+      "at": "ICSharpCode.Decompiler.PowerShell/ICSharpCode.Decompiler.PowerShell.csproj:25",
+      "via": "linked source files",
+      "note": "Compiles three PdbProvider files of ILSpyX into the module (lines 25-27)."
+    },
+    {
+      "from": "ILSpy.AddIn.VS2022",
+      "to": "ICSharpCode.Decompiler",
+      "kind": "build-dependency",
+      "at": "ILSpy.AddIn.VS2022/ILSpy.AddIn.VS2022.csproj:77",
+      "via": "linked source files",
+      "note": "Compiles twelve source files of the decompiler (lines 77-88) instead of referencing the project."
+    },
+    {
+      "from": "ILSpy.AddIn.VS2022",
+      "to": "ILSpy",
+      "kind": "embeds",
+      "at": "ILSpy.AddIn.VS2022/ILSpy.AddIn.VS2022.csproj:142",
+      "via": "VSIX content",
+      "note": "Packs the published x64 and arm64 builds of ILSpy in the extension."
+    },
+    {
+      "from": "ILSpy.AddIn.VS2022",
+      "to": "ILSpy",
+      "kind": "launches",
+      "at": "ILSpy.AddIn.VS2022/ILSpyInstance.cs:95",
+      "via": "process_spawn",
+      "note": "Starts the packed ILSpy.exe with --instanceid and a response file of assemblies and arguments."
+    },
+    {
+      "from": "ILSpy",
+      "to": "ILSpy.ReadyToRun",
+      "kind": "embeds",
+      "at": "ILSpy/AppEnv/AppComposition.cs:125",
+      "via": "runtime plugin load",
+      "note": "Loads every *.Plugin.dll beside the program; publish.ps1:25 publishes the ReadyToRun plugin there."
+    },
+    {
+      "from": "ILSpy.Installer",
+      "to": "ILSpy",
+      "kind": "build-dependency",
+      "at": "ILSpy.Installer/setup.cs:51",
+      "via": "file_copy",
+      "note": "Packs the published win-x64 or win-arm64 folder of ILSpy."
+    },
+    {
+      "from": "ILSpy.Installer",
+      "to": "ILSpy.ReadyToRun",
+      "kind": "build-dependency",
+      "at": "ILSpy.Installer/setup.cs:55",
+      "via": "file_copy",
+      "note": "The same published folder holds the plugin and its resources."
+    },
+    {
+      "from": "ICSharpCode.Decompiler.Tests",
+      "to": "ICSharpCode.Decompiler.TestRunner",
+      "kind": "launches",
+      "at": "ICSharpCode.Decompiler.Tests/Helpers/Tester.cs:1039",
+      "via": "process_spawn",
+      "note": "Tester.cs:277 builds the runner with dotnet build before the tests use it."
+    },
+    {
+      "from": "TestFixtures.Resources",
+      "to": "Generate",
+      "kind": "codegen",
+      "at": "TestFixtures.Resources/TestFixtures.Resources.csproj:19",
+      "via": "committed fixture files",
+      "note": "Embeds the binary fixtures that Generate.cs writes; the project does not run the generator."
+    },
+    {
+      "from": "ICSharpCode.ILSpyX/MermaidDiagrammer/html",
+      "to": "ICSharpCode.ILSpyCmd",
+      "kind": "launches",
+      "at": "ICSharpCode.ILSpyX/MermaidDiagrammer/html/.vscode/tasks.json:16",
+      "via": "process_spawn",
+      "note": "Editor task that runs the Debug build of ilspycmd to write model.json for the template."
+    },
+    {
+      "from": "ICSharpCode.ILSpyCmd/AsContainer",
+      "to": "ICSharpCode.ILSpyCmd",
+      "kind": "dependency",
+      "at": "ICSharpCode.ILSpyCmd/AsContainer/Dockerfile:8",
+      "via": "published NuGet tool package",
+      "note": "Both recipes install version 11.2.0.10050 from the package feed, not the source of this checkout."
+    },
+    {
+      "from": "ILSpy.slnx",
+      "to": "ICSharpCode.BamlDecompiler",
+      "kind": "workspace-member",
+      "at": "ILSpy.slnx:19"
+    },
+    {
+      "from": "ILSpy.slnx",
+      "to": "ICSharpCode.Decompiler.Generators",
+      "kind": "workspace-member",
+      "at": "ILSpy.slnx:20"
+    },
+    {
+      "from": "ILSpy.slnx",
+      "to": "ICSharpCode.Decompiler.PowerShell",
+      "kind": "workspace-member",
+      "at": "ILSpy.slnx:21"
+    },
+    {
+      "from": "ILSpy.slnx",
+      "to": "ICSharpCode.Decompiler.TestRunner",
+      "kind": "workspace-member",
+      "at": "ILSpy.slnx:22"
+    },
+    {
+      "from": "ILSpy.slnx",
+      "to": "ICSharpCode.Decompiler.Tests",
+      "kind": "workspace-member",
+      "at": "ILSpy.slnx:23"
+    },
+    {
+      "from": "ILSpy.slnx",
+      "to": "ICSharpCode.Decompiler",
+      "kind": "workspace-member",
+      "at": "ILSpy.slnx:24"
+    },
+    {
+      "from": "ILSpy.slnx",
+      "to": "ICSharpCode.ILSpyCmd.Tests",
+      "kind": "workspace-member",
+      "at": "ILSpy.slnx:25"
+    },
+    {
+      "from": "ILSpy.slnx",
+      "to": "ICSharpCode.ILSpyCmd",
+      "kind": "workspace-member",
+      "at": "ILSpy.slnx:26"
+    },
+    {
+      "from": "ILSpy.slnx",
+      "to": "ICSharpCode.ILSpyX",
+      "kind": "workspace-member",
+      "at": "ILSpy.slnx:27"
+    },
+    {
+      "from": "ILSpy.slnx",
+      "to": "ILSpy.BamlDecompiler.Tests.Windows",
+      "kind": "workspace-member",
+      "at": "ILSpy.slnx:28"
+    },
+    {
+      "from": "ILSpy.slnx",
+      "to": "ILSpy.BamlDecompiler.Tests",
+      "kind": "workspace-member",
+      "at": "ILSpy.slnx:29"
+    },
+    {
+      "from": "ILSpy.slnx",
+      "to": "ILSpy.ReadyToRun",
+      "kind": "workspace-member",
+      "at": "ILSpy.slnx:30"
+    },
+    {
+      "from": "ILSpy.slnx",
+      "to": "ILSpy.Tests.Windows",
+      "kind": "workspace-member",
+      "at": "ILSpy.slnx:31"
+    },
+    {
+      "from": "ILSpy.slnx",
+      "to": "ILSpy.Tests",
+      "kind": "workspace-member",
+      "at": "ILSpy.slnx:32"
+    },
+    {
+      "from": "ILSpy.slnx",
+      "to": "ILSpy",
+      "kind": "workspace-member",
+      "at": "ILSpy.slnx:33"
+    },
+    {
+      "from": "ILSpy.slnx",
+      "to": "TestPlugin",
+      "kind": "workspace-member",
+      "at": "ILSpy.slnx:34"
+    },
+    {
+      "from": "ILSpy.Installer.slnx",
+      "to": "ICSharpCode.Decompiler",
+      "kind": "workspace-member",
+      "at": "ILSpy.Installer.slnx:2"
+    },
+    {
+      "from": "ILSpy.Installer.slnx",
+      "to": "ILSpy.Installer",
+      "kind": "workspace-member",
+      "at": "ILSpy.Installer.slnx:3"
+    },
+    {
+      "from": "ILSpy.VSExtensions.slnx",
+      "to": "ILSpy.AddIn.VS2022",
+      "kind": "workspace-member",
+      "at": "ILSpy.VSExtensions.slnx:2"
     }
   ],
   "externals": [
@@ -735,19 +1215,221 @@
       "name": "Github Actions",
       "type": "servizio o API",
       "declared_in": [
-        ".github/workflows/build-ilspy.yml:30",
-        ".github/workflows/build-ilspy.yml:369"
+        ".github/workflows/build-ilspy.yml:30"
       ],
-      "registry": "github.actions"
+      "registry": "github.actions",
+      "used_by": [
+        ".github/workflows/build-ilspy.yml:1",
+        ".github/workflows/build-frontends.yml:1",
+        ".github/workflows/codeql-analysis.yml:1",
+        ".github/workflows/generate-bom.yml:1",
+        ".github/workflows/lock.yml:1",
+        ".github/workflows/pr-build-gate.yml:1",
+        ".github/workflows/scorecard.yml:1",
+        ".github/workflows/verify-lockfile.yml:1"
+      ]
     },
     {
       "name": "NuGet package index",
       "type": "servizio o API",
       "declared_in": [
+        "NuGet.config:5",
         "ICSharpCode.ILSpyCmd/DotNetToolUpdateChecker.cs:36",
-        ".github/workflows/build-ilspy.yml:86"
+        "ILSpy/NuGetFeeds/NuGetFeedSettings.cs:39"
       ],
-      "registry": "nuget"
+      "registry": "nuget",
+      "used_by": [
+        "ICSharpCode.ILSpyCmd/DotNetToolUpdateChecker.cs:43",
+        ".github/workflows/build-ilspy.yml:86",
+        "ILSpy/NuGetFeeds/NuGetFeedClient.cs:68",
+        "ILSpy/NuGetFeeds/NuGetFeedClient.cs:92",
+        "ILSpy/NuGetFeeds/NuGetFeedClient.cs:126",
+        "TestTools/nugetfuzz.cs:560",
+        "TestTools/nugetfuzz.cs:745",
+        "TestTools/nuget-top.ps1:42",
+        "TestTools/nugetfuzz-all.ps1:74",
+        ".github/workflows/build-ilspy.yml:354",
+        ".github/workflows/build-frontends.yml:38",
+        ".github/workflows/build-ilspy.yml:73",
+        ".github/workflows/generate-bom.yml:23",
+        "ICSharpCode.ILSpyCmd/AsContainer/Dockerfile:8",
+        "ICSharpCode.ILSpyCmd/AsContainer/DockerfileForAutomation:8",
+        "ICSharpCode.Decompiler.Tests/Helpers/RoslynToolset.cs:104"
+      ],
+      "note": "Default feed of the desktop package browser; the person can add other feeds."
+    },
+    {
+      "name": "Azure Artifacts feeds of the .NET project (dnceng)",
+      "type": "servizio o API",
+      "declared_in": [
+        "NuGet.config:6",
+        "NuGet.config:7",
+        "NuGet.config:8",
+        "ICSharpCode.Decompiler.Tests/Helpers/RoslynToolset.cs:55"
+      ],
+      "used_by": [
+        "ICSharpCode.Decompiler.Tests/Helpers/RoslynToolset.cs:104",
+        ".github/workflows/build-ilspy.yml:70"
+      ],
+      "note": "Preview Roslyn, ReadyToRun reflection and dotnet-format packages."
+    },
+    {
+      "name": "Github Pages (ILSpy update feed)",
+      "type": "servizio o API",
+      "declared_in": [
+        "ILSpy/Updates/UpdateService.cs:59"
+      ],
+      "used_by": [
+        "ILSpy/Updates/UpdateService.cs:75"
+      ],
+      "registry": "github.pages"
+    },
+    {
+      "name": "GitHub",
+      "type": "servizio o API",
+      "declared_in": [
+        "ILSpy/Updates/UpdateService.cs:58",
+        ".gitmodules:3"
+      ],
+      "used_by": [
+        "ILSpy/ViewModels/UpdatePanelViewModel.cs:112",
+        ".github/workflows/pr-build-gate.yml:28",
+        ".github/workflows/lock.yml:16",
+        ".github/workflows/verify-lockfile.yml:24",
+        ".github/workflows/build-ilspy.yml:47",
+        "BuildTools/package-linux.ps1:61",
+        "BuildTools/package-linux.ps1:156"
+      ],
+      "registry": "github"
+    },
+    {
+      "name": "GitHub Packages (NuGet feed)",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/build-ilspy.yml:221"
+      ],
+      "used_by": [
+        ".github/workflows/build-ilspy.yml:219",
+        ".github/workflows/build-ilspy.yml:234",
+        ".github/workflows/build-ilspy.yml:249"
+      ]
+    },
+    {
+      "name": "GitHub CodeQL",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/codeql-analysis.yml:34"
+      ],
+      "used_by": [
+        ".github/workflows/codeql-analysis.yml:49"
+      ],
+      "registry": "github.codeql"
+    },
+    {
+      "name": "OpenSSF Scorecard",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/scorecard.yml:36"
+      ],
+      "used_by": [
+        ".github/workflows/scorecard.yml:32"
+      ],
+      "note": "The workflow only starts by hand."
+    },
+    {
+      "name": "jsDelivr",
+      "type": "servizio o API",
+      "declared_in": [
+        "ICSharpCode.ILSpyX/MermaidDiagrammer/html/template.html:191"
+      ],
+      "used_by": [
+        "ICSharpCode.ILSpyX/MermaidDiagrammer/html/template.html:191"
+      ],
+      "registry": "jsdelivr"
+    },
+    {
+      "name": "Microsoft Learn",
+      "type": "servizio o API",
+      "declared_in": [
+        "ILSpy/Commands/SearchMsdnContextMenuEntry.cs:42"
+      ],
+      "used_by": [
+        "ILSpy/Commands/SearchMsdnContextMenuEntry.cs:127"
+      ]
+    },
+    {
+      "name": "Microsoft Artifact Registry",
+      "type": "servizio o API",
+      "declared_in": [
+        "ICSharpCode.ILSpyCmd/AsContainer/Dockerfile:1"
+      ],
+      "used_by": [
+        "ICSharpCode.ILSpyCmd/AsContainer/Dockerfile:1",
+        "ICSharpCode.ILSpyCmd/AsContainer/DockerfileForAutomation:1"
+      ]
+    },
+    {
+      "name": "Apple notary service",
+      "type": "servizio o API",
+      "declared_in": [
+        "BuildTools/packaging/macos/create-dmg.ps1:58"
+      ],
+      "used_by": [
+        "BuildTools/packaging/macos/create-dmg.ps1:59"
+      ],
+      "registry": "apple",
+      "note": "Run by hand on the release manager's Mac, never by a workflow."
+    },
+    {
+      "name": "Running .NET processes",
+      "type": "applicazione",
+      "declared_in": [
+        "ILSpy/Processes/DiagnosticsIpcClient.cs:294"
+      ],
+      "used_by": [
+        "ILSpy/Processes/DiagnosticsIpcClient.cs:298",
+        "ILSpy/Processes/DiagnosticsIpcClient.cs:313"
+      ],
+      "note": "The process explorer lists their modules through the .NET runtime diagnostics protocol."
+    },
+    {
+      "name": "Visual Studio 2022",
+      "type": "applicazione",
+      "declared_in": [
+        "ILSpy.AddIn.VS2022/source.extension.vsixmanifest.template:13"
+      ],
+      "used_by": [
+        "ILSpy.AddIn.VS2022/ILSpyAddInPackage.cs:106",
+        "ILSpy.AddIn.VS2022/ILSpyAddInPackage.cs:109"
+      ],
+      "note": "Hosts the extension and gives it the selection, the projects and the Roslyn workspace."
+    },
+    {
+      "name": "Operating system file manager and terminal",
+      "type": "altro",
+      "declared_in": [
+        "ILSpy/Util/ShellHelper.cs:45",
+        "ILSpy/Commands/OpenCommandLineHereContextMenuEntry.cs:74"
+      ],
+      "used_by": [
+        "ILSpy/Util/ShellHelper.cs:52",
+        "ILSpy/Util/ShellHelper.cs:55",
+        "ILSpy/Util/ShellHelper.cs:57",
+        "ILSpy/Commands/OpenCommandLineHereContextMenuEntry.cs:82",
+        "ILSpy/Commands/OpenCommandLineHereContextMenuEntry.cs:90",
+        "ILSpy/Commands/OpenCommandLineHereContextMenuEntry.cs:112"
+      ]
+    },
+    {
+      "name": "Graphviz",
+      "type": "altro",
+      "declared_in": [
+        "ILSpy/Util/GraphVizGraph.cs:63"
+      ],
+      "used_by": [
+        "ILSpy/Util/GraphVizGraph.cs:66"
+      ],
+      "note": "Debug builds only (ILSpy/Commands/ShowCFGContextMenuEntry.cs:19)."
     }
   ],
   "entry_points": {
@@ -762,7 +1444,30 @@
         "module": "ICSharpCode.ILSpyCmd",
         "symbol": "ICSharpCode.ILSpyCmd/IlspyCmdProgram.cs::Main",
         "at": "ICSharpCode.ILSpyCmd/IlspyCmdProgram.cs:98",
-        "what": "CLI entry point"
+        "what": "Command-line tool entry point"
+      },
+      {
+        "module": "ICSharpCode.Decompiler.TestRunner",
+        "at": "ICSharpCode.Decompiler.TestRunner/Program.cs:27",
+        "symbol": "ICSharpCode.Decompiler.TestRunner/Program.cs::Main",
+        "what": "Runs a compiled test assembly out of process"
+      },
+      {
+        "module": "ICSharpCode.Decompiler.AotTest",
+        "at": "ICSharpCode.Decompiler.AotTest/Program.cs:36",
+        "symbol": "ICSharpCode.Decompiler.AotTest/Program.cs::Main",
+        "what": "Decompiles one assembly to a file for the Native AOT gate"
+      },
+      {
+        "module": "ILSpy.Installer",
+        "at": "ILSpy.Installer/setup.cs:31",
+        "symbol": "ILSpy.Installer/setup.cs::Main",
+        "what": "Builds the MSI"
+      },
+      {
+        "module": "Generate",
+        "at": "TestFixtures.Resources/Generate.cs:35",
+        "what": "Top-level program that writes the resource fixtures"
       }
     ],
     "library": [
@@ -785,6 +1490,16 @@
         "module": "ILSpy.ReadyToRun",
         "symbol": "ILSpy.ReadyToRun/ReadyToRunLanguage.cs::DecompileAssembly",
         "at": "ILSpy.ReadyToRun/ReadyToRunLanguage.cs:131"
+      },
+      {
+        "module": "ICSharpCode.Decompiler.Generators",
+        "at": "ICSharpCode.Decompiler.Generators/DecompilerSettingsGenerator.cs:35",
+        "what": "Source generator of the decompiler settings"
+      },
+      {
+        "module": "ICSharpCode.Decompiler.Generators",
+        "at": "ICSharpCode.Decompiler.Generators/DecompilerSyntaxTreeGenerator.cs:30",
+        "what": "Source generator of the C# syntax tree"
       }
     ],
     "screen": [
@@ -797,13 +1512,537 @@
     "test": [
       {
         "module": "ICSharpCode.Decompiler.Tests",
-        "at": "ICSharpCode.Decompiler.Tests/CorrectnessTestRunner.cs:52",
+        "at": "ICSharpCode.Decompiler.Tests/CorrectnessTestRunner.cs:36",
         "runner": "NUnit"
       },
       {
         "module": "ILSpy.Tests",
         "at": "ILSpy.Tests/Editor/DecompilerViewTests.cs:43",
         "runner": "NUnit"
+      },
+      {
+        "module": "ICSharpCode.ILSpyCmd.Tests",
+        "at": "ICSharpCode.ILSpyCmd.Tests/ArgumentParsingTests.cs:82",
+        "runner": "NUnit"
+      },
+      {
+        "module": "ILSpy.BamlDecompiler.Tests",
+        "at": "ILSpy.BamlDecompiler.Tests/FacadeAssemblyTests.cs:75",
+        "runner": "NUnit"
+      },
+      {
+        "module": "ILSpy.BamlDecompiler.Tests.Windows",
+        "at": "ILSpy.BamlDecompiler.Tests.Windows/BamlSecurityTests.cs:85",
+        "runner": "NUnit"
+      },
+      {
+        "module": "ILSpy.Tests.Windows",
+        "at": "ILSpy.Tests.Windows/ImageList/ImageListDecoderTests.cs:41",
+        "runner": "NUnit"
+      }
+    ],
+    "cli": [
+      {
+        "module": "ICSharpCode.ILSpyCmd",
+        "at": "ICSharpCode.ILSpyCmd/IlspyCmdProgram.cs:134",
+        "name": "<assembly file name(s)>",
+        "what": "Assemblies to decompile, mandatory"
+      },
+      {
+        "module": "ICSharpCode.ILSpyCmd",
+        "at": "ICSharpCode.ILSpyCmd/IlspyCmdProgram.cs:137",
+        "name": "-o|--outputdir <directory>",
+        "what": "Output directory. Without it the output goes to standard output."
+      },
+      {
+        "module": "ICSharpCode.ILSpyCmd",
+        "at": "ICSharpCode.ILSpyCmd/IlspyCmdProgram.cs:140",
+        "name": "-p|--project",
+        "what": "Decompile as a compilable project. Needs the output directory."
+      },
+      {
+        "module": "ICSharpCode.ILSpyCmd",
+        "at": "ICSharpCode.ILSpyCmd/IlspyCmdProgram.cs:143",
+        "name": "-t|--type <type-name>",
+        "what": "The fully qualified name of the type to decompile."
+      },
+      {
+        "module": "ICSharpCode.ILSpyCmd",
+        "at": "ICSharpCode.ILSpyCmd/IlspyCmdProgram.cs:146",
+        "name": "-m|--member <doc-id-or-token>",
+        "what": "Decompile a single member, given by documentation id or metadata token."
+      },
+      {
+        "module": "ICSharpCode.ILSpyCmd",
+        "at": "ICSharpCode.ILSpyCmd/IlspyCmdProgram.cs:149",
+        "name": "-il|--ilcode",
+        "what": "Show IL code."
+      },
+      {
+        "module": "ICSharpCode.ILSpyCmd",
+        "at": "ICSharpCode.ILSpyCmd/IlspyCmdProgram.cs:152",
+        "name": "--il-sequence-points",
+        "what": "Show IL with sequence points. Implies -il."
+      },
+      {
+        "module": "ICSharpCode.ILSpyCmd",
+        "at": "ICSharpCode.ILSpyCmd/IlspyCmdProgram.cs:159",
+        "name": "--ilast",
+        "what": "Show the intermediate representation of method bodies. Debug builds only."
+      },
+      {
+        "module": "ICSharpCode.ILSpyCmd",
+        "at": "ICSharpCode.ILSpyCmd/IlspyCmdProgram.cs:162",
+        "name": "--after-transform <name-or-index>",
+        "what": "Stop the IL transform pipeline after a transform and show the result. Debug builds only."
+      },
+      {
+        "module": "ICSharpCode.ILSpyCmd",
+        "at": "ICSharpCode.ILSpyCmd/IlspyCmdProgram.cs:166",
+        "name": "-genpdb|--generate-pdb",
+        "what": "Generate PDB."
+      },
+      {
+        "module": "ICSharpCode.ILSpyCmd",
+        "at": "ICSharpCode.ILSpyCmd/IlspyCmdProgram.cs:170",
+        "name": "-usepdb|--use-varnames-from-pdb",
+        "what": "Use variable names from PDB."
+      },
+      {
+        "module": "ICSharpCode.ILSpyCmd",
+        "at": "ICSharpCode.ILSpyCmd/IlspyCmdProgram.cs:173",
+        "name": "-l|--list <entity-type(s)>",
+        "what": "List the entities of the given types."
+      },
+      {
+        "module": "ICSharpCode.ILSpyCmd",
+        "at": "ICSharpCode.ILSpyCmd/IlspyCmdProgram.cs:176",
+        "name": "--list-resources",
+        "what": "List the embedded resources."
+      },
+      {
+        "module": "ICSharpCode.ILSpyCmd",
+        "at": "ICSharpCode.ILSpyCmd/IlspyCmdProgram.cs:179",
+        "name": "--resource <name>",
+        "what": "Extract a single resource. BAML is converted to XAML."
+      },
+      {
+        "module": "ICSharpCode.ILSpyCmd",
+        "at": "ICSharpCode.ILSpyCmd/IlspyCmdProgram.cs:182",
+        "name": "--decompile-baml",
+        "what": "Deprecated and without effect: -p already converts BAML."
+      },
+      {
+        "module": "ICSharpCode.ILSpyCmd",
+        "at": "ICSharpCode.ILSpyCmd/IlspyCmdProgram.cs:185",
+        "name": "--dump-table <table>",
+        "what": "Print a metadata table."
+      },
+      {
+        "module": "ICSharpCode.ILSpyCmd",
+        "at": "ICSharpCode.ILSpyCmd/IlspyCmdProgram.cs:188",
+        "name": "--dump-pdb",
+        "what": "Print the debug information of the PDB."
+      },
+      {
+        "module": "ICSharpCode.ILSpyCmd",
+        "at": "ICSharpCode.ILSpyCmd/IlspyCmdProgram.cs:191",
+        "name": "--json",
+        "what": "Print as JSON, with --dump-table or --dump-pdb."
+      },
+      {
+        "module": "ICSharpCode.ILSpyCmd",
+        "at": "ICSharpCode.ILSpyCmd/IlspyCmdProgram.cs:199",
+        "name": "-lv|--languageversion <version>",
+        "what": "C# language version of the output."
+      },
+      {
+        "module": "ICSharpCode.ILSpyCmd",
+        "at": "ICSharpCode.ILSpyCmd/IlspyCmdProgram.cs:205",
+        "name": "--ilspy-settingsfile <path>",
+        "what": "Path to an ILSpy settings file."
+      },
+      {
+        "module": "ICSharpCode.ILSpyCmd",
+        "at": "ICSharpCode.ILSpyCmd/IlspyCmdProgram.cs:208",
+        "name": "-ds|--decompiler-setting <name>=<value>",
+        "what": "Set a decompiler setting. Can be repeated."
+      },
+      {
+        "module": "ICSharpCode.ILSpyCmd",
+        "at": "ICSharpCode.ILSpyCmd/IlspyCmdProgram.cs:212",
+        "name": "-r|--referencepath <path>",
+        "what": "Path to a directory containing dependencies of the assembly that is being decompiled."
+      },
+      {
+        "module": "ICSharpCode.ILSpyCmd",
+        "at": "ICSharpCode.ILSpyCmd/IlspyCmdProgram.cs:215",
+        "name": "--ignore-decompilation-errors",
+        "what": "Exit with success even when parts of the assembly could not be decompiled."
+      },
+      {
+        "module": "ICSharpCode.ILSpyCmd",
+        "at": "ICSharpCode.ILSpyCmd/IlspyCmdProgram.cs:220",
+        "name": "--no-dead-code",
+        "what": "Remove dead code."
+      },
+      {
+        "module": "ICSharpCode.ILSpyCmd",
+        "at": "ICSharpCode.ILSpyCmd/IlspyCmdProgram.cs:223",
+        "name": "--no-dead-stores",
+        "what": "Remove dead stores."
+      },
+      {
+        "module": "ICSharpCode.ILSpyCmd",
+        "at": "ICSharpCode.ILSpyCmd/IlspyCmdProgram.cs:226",
+        "name": "-d|--dump-package",
+        "what": "Write the assemblies of a package to a folder. Needs the output directory."
+      },
+      {
+        "module": "ICSharpCode.ILSpyCmd",
+        "at": "ICSharpCode.ILSpyCmd/IlspyCmdProgram.cs:229",
+        "name": "--bundle-entry <name>",
+        "what": "Choose the assembly inside a single-file bundle or package."
+      },
+      {
+        "module": "ICSharpCode.ILSpyCmd",
+        "at": "ICSharpCode.ILSpyCmd/IlspyCmdProgram.cs:232",
+        "name": "--nested-directories",
+        "what": "Use nested directories for namespaces."
+      },
+      {
+        "module": "ICSharpCode.ILSpyCmd",
+        "at": "ICSharpCode.ILSpyCmd/IlspyCmdProgram.cs:235",
+        "name": "--disable-updatecheck",
+        "what": "Skip the check for a newer version on the NuGet index."
+      },
+      {
+        "module": "ICSharpCode.ILSpyCmd",
+        "at": "ICSharpCode.ILSpyCmd/IlspyCmdProgram.cs:245",
+        "name": "--generate-diagrammer",
+        "what": "Write an interactive HTML class diagrammer of the assembly."
+      },
+      {
+        "module": "ICSharpCode.ILSpyCmd",
+        "at": "ICSharpCode.ILSpyCmd/IlspyCmdProgram.cs:249",
+        "name": "--generate-diagrammer-include",
+        "what": "Regular expression of the types to include."
+      },
+      {
+        "module": "ICSharpCode.ILSpyCmd",
+        "at": "ICSharpCode.ILSpyCmd/IlspyCmdProgram.cs:252",
+        "name": "--generate-diagrammer-exclude",
+        "what": "Regular expression of the types to exclude."
+      },
+      {
+        "module": "ICSharpCode.ILSpyCmd",
+        "at": "ICSharpCode.ILSpyCmd/IlspyCmdProgram.cs:255",
+        "name": "--generate-diagrammer-report-excluded",
+        "what": "Write a report of the excluded types."
+      },
+      {
+        "module": "ICSharpCode.ILSpyCmd",
+        "at": "ICSharpCode.ILSpyCmd/IlspyCmdProgram.cs:260",
+        "name": "--generate-diagrammer-docs",
+        "what": "XML documentation file of the assembly."
+      },
+      {
+        "module": "ICSharpCode.ILSpyCmd",
+        "at": "ICSharpCode.ILSpyCmd/IlspyCmdProgram.cs:267",
+        "name": "--generate-diagrammer-strip-namespaces",
+        "what": "Namespace names removed from the documentation comments."
+      },
+      {
+        "module": "ICSharpCode.ILSpyCmd",
+        "at": "ICSharpCode.ILSpyCmd/IlspyCmdProgram.cs:271",
+        "name": "--generate-diagrammer-json-only",
+        "what": "Write only model.json. Hidden from the help."
+      },
+      {
+        "module": "ILSpy",
+        "at": "ILSpy/AppEnv/CommandLineArguments.cs:87",
+        "name": "<assemblies>",
+        "what": "Assemblies to load"
+      },
+      {
+        "module": "ILSpy",
+        "at": "ILSpy/AppEnv/CommandLineArguments.cs:59",
+        "name": "--newinstance",
+        "what": "Start a new instance even when single-instance is configured"
+      },
+      {
+        "module": "ILSpy",
+        "at": "ILSpy/AppEnv/CommandLineArguments.cs:63",
+        "name": "-n|--navigateto <TYPENAME>",
+        "what": "Open the member with the given ID string"
+      },
+      {
+        "module": "ILSpy",
+        "at": "ILSpy/AppEnv/CommandLineArguments.cs:67",
+        "name": "-s|--search <SEARCHTERM>",
+        "what": "Search for a type, member or constant"
+      },
+      {
+        "module": "ILSpy",
+        "at": "ILSpy/AppEnv/CommandLineArguments.cs:71",
+        "name": "-l|--language <LANGUAGEIDENTIFIER>",
+        "what": "Select the output language"
+      },
+      {
+        "module": "ILSpy",
+        "at": "ILSpy/AppEnv/CommandLineArguments.cs:75",
+        "name": "-c|--config <CONFIGFILENAME>",
+        "what": "Use another settings file"
+      },
+      {
+        "module": "ILSpy",
+        "at": "ILSpy/AppEnv/CommandLineArguments.cs:79",
+        "name": "--noactivate",
+        "what": "Do not bring the existing instance to the front"
+      },
+      {
+        "module": "ILSpy",
+        "at": "ILSpy/AppEnv/CommandLineArguments.cs:83",
+        "name": "--instanceid <NAME>",
+        "what": "Reuse only the instance with this identity"
+      }
+    ],
+    "cmdlet": [
+      {
+        "module": "ICSharpCode.Decompiler.PowerShell",
+        "at": "ICSharpCode.Decompiler.PowerShell/GetDecompilerCmdlet.cs:32",
+        "name": "Get-Decompiler"
+      },
+      {
+        "module": "ICSharpCode.Decompiler.PowerShell",
+        "at": "ICSharpCode.Decompiler.PowerShell/GetDecompiledProjectCmdlet.cs:32",
+        "name": "Get-DecompiledProject"
+      },
+      {
+        "module": "ICSharpCode.Decompiler.PowerShell",
+        "at": "ICSharpCode.Decompiler.PowerShell/GetDecompiledSourceCmdlet.cs:30",
+        "name": "Get-DecompiledSource"
+      },
+      {
+        "module": "ICSharpCode.Decompiler.PowerShell",
+        "at": "ICSharpCode.Decompiler.PowerShell/GetDecompiledTypesCmdlet.cs:31",
+        "name": "Get-DecompiledTypes"
+      },
+      {
+        "module": "ICSharpCode.Decompiler.PowerShell",
+        "at": "ICSharpCode.Decompiler.PowerShell/GetDecompilerVersion.cs:26",
+        "name": "Get-DecompilerVersion"
+      },
+      {
+        "module": "ICSharpCode.Decompiler.PowerShell",
+        "at": "ICSharpCode.Decompiler.PowerShell/GetTargetFramework.cs:26",
+        "name": "Get-TargetFramework"
+      }
+    ],
+    "ide_command": [
+      {
+        "module": "ILSpy.AddIn.VS2022",
+        "at": "ILSpy.AddIn.VS2022/ILSpyAddInPackage.cs:112",
+        "name": "OpenILSpyCommand",
+        "what": "Start ILSpy from the Tools menu"
+      },
+      {
+        "module": "ILSpy.AddIn.VS2022",
+        "at": "ILSpy.AddIn.VS2022/ILSpyAddInPackage.cs:113",
+        "name": "OpenProjectOutputCommand",
+        "what": "Open the output of a project in ILSpy"
+      },
+      {
+        "module": "ILSpy.AddIn.VS2022",
+        "at": "ILSpy.AddIn.VS2022/ILSpyAddInPackage.cs:114",
+        "name": "OpenReferenceCommand",
+        "what": "Open a reference in ILSpy"
+      },
+      {
+        "module": "ILSpy.AddIn.VS2022",
+        "at": "ILSpy.AddIn.VS2022/ILSpyAddInPackage.cs:115",
+        "name": "OpenCodeItemCommand",
+        "what": "Open the code element at the cursor in ILSpy"
+      }
+    ],
+    "plugin": [
+      {
+        "module": "ILSpy.ReadyToRun",
+        "at": "ILSpy.ReadyToRun/ReadyToRunLanguage.cs:111",
+        "name": "ReadyToRun language",
+        "what": "MEF export found by ILSpy when it loads the plugin"
+      },
+      {
+        "module": "ILSpy.ReadyToRun",
+        "at": "ILSpy.ReadyToRun/ReadyToRunOptionsViewModel.cs:30",
+        "name": "ReadyToRun options page",
+        "what": "MEF export of a settings page"
+      },
+      {
+        "module": "TestPlugin",
+        "at": "TestPlugin/CustomLanguage.cs:21",
+        "name": "Sample language"
+      },
+      {
+        "module": "TestPlugin",
+        "at": "TestPlugin/MainMenuCommand.cs:16",
+        "name": "Sample toolbar command"
+      },
+      {
+        "module": "TestPlugin",
+        "at": "TestPlugin/MainMenuCommand.cs:21",
+        "name": "Sample main menu command"
+      },
+      {
+        "module": "TestPlugin",
+        "at": "TestPlugin/ContextMenuCommand.cs:13",
+        "name": "Sample context menu command"
+      },
+      {
+        "module": "TestPlugin",
+        "at": "TestPlugin/CustomOptionsViewModel.cs:19",
+        "name": "Sample options page"
+      },
+      {
+        "module": "TestPlugin",
+        "at": "TestPlugin/AboutPageAddition.cs:17",
+        "name": "Sample about page text"
+      }
+    ],
+    "ipc": [
+      {
+        "module": "ILSpy",
+        "at": "ILSpy/AppEnv/SingleInstance.cs:237",
+        "name": "Command line of a second instance",
+        "transport": "named pipe of the current user, guarded by a global mutex",
+        "caller": "ILSpy/AppEnv/SingleInstance.cs:283",
+        "handler": "ILSpy/App.axaml.cs::OnNewInstanceDetected",
+        "what": "The second instance sends its arguments as JSON and exits when the first accepts them"
+      }
+    ],
+    "event": [
+      {
+        "module": "ILSpy",
+        "at": "ILSpy/AssemblyTree/AssemblyTreeModel.cs:164",
+        "name": "NavigateToReferenceEventArgs",
+        "transport": "in-process message bus",
+        "callers": [
+          "ILSpy/Analyzers/AnalyzerEntityTreeNode.cs:110",
+          "ILSpy/Commands/DecompileInNewViewCommand.cs:85",
+          "ILSpy/Commands/DecompileReferenceContextMenuEntry.cs:44",
+          "ILSpy/TextView/DocumentationRenderer.cs:392",
+          "ILSpy/TextView/DocumentationRenderer.cs:494"
+        ],
+        "what": "Select the referenced member in the tree or open it in a new tab"
+      },
+      {
+        "module": "ILSpy",
+        "at": "ILSpy/AssemblyTree/AssemblyTreeModel.cs:168",
+        "name": "SettingsChangedEventArgs",
+        "transport": "in-process message bus",
+        "callers": [
+          "ILSpy/SettingsService.cs:50"
+        ],
+        "what": "Refresh the tree after a settings change"
+      },
+      {
+        "module": "ILSpy",
+        "at": "ILSpy/Docking/DockWorkspace.cs:237",
+        "name": "CurrentAssemblyListChangedEventArgs",
+        "transport": "in-process message bus",
+        "callers": [
+          "ILSpy/AssemblyTree/AssemblyTreeModel.cs:577",
+          "ILSpy/AssemblyTree/AssemblyTreeModel.cs:1082"
+        ],
+        "what": "React to loaded and unloaded assemblies"
+      },
+      {
+        "module": "ILSpy",
+        "at": "ILSpy/Search/SearchPaneModel.cs:72",
+        "name": "CurrentAssemblyListChangedEventArgs",
+        "transport": "in-process message bus",
+        "callers": [
+          "ILSpy/AssemblyTree/AssemblyTreeModel.cs:577",
+          "ILSpy/AssemblyTree/AssemblyTreeModel.cs:1082"
+        ],
+        "what": "React to loaded and unloaded assemblies"
+      },
+      {
+        "module": "ILSpy",
+        "at": "ILSpy/ViewModels/DebugStepsPaneModel.cs:209",
+        "name": "AssemblyTreeSelectionChangedEventArgs",
+        "transport": "in-process message bus",
+        "callers": [
+          "ILSpy/AssemblyTree/AssemblyTreeModel.cs:278"
+        ],
+        "what": "Refresh the debug steps pane"
+      }
+    ],
+    "scheduled": [
+      {
+        "module": "ILSpy",
+        "at": "ILSpy/ViewModels/MainWindowViewModel.cs:72",
+        "name": "Update check of the desktop app",
+        "schedule": "at start, when the last successful check is more than 7 days old",
+        "what": "Read the update feed when automatic checks are enabled"
+      },
+      {
+        "module": "ICSharpCode.ILSpyCmd",
+        "at": "ICSharpCode.ILSpyCmd/IlspyCmdProgram.cs:289",
+        "name": "Update check of ilspycmd",
+        "schedule": "at every run, unless --disable-updatecheck is given",
+        "what": "Compare the version with the NuGet index"
+      },
+      {
+        "module": "ILSpy.slnx",
+        "at": ".github/workflows/lock.yml:5",
+        "name": "Lock threads",
+        "schedule": "0 0 * * *",
+        "what": "Lock issues inactive for 90 days"
+      }
+    ],
+    "workflow": [
+      {
+        "module": "ILSpy.slnx",
+        "at": ".github/workflows/build-ilspy.yml:3",
+        "name": "Build ILSpy",
+        "what": "Every push and pull request: build, test and package on Windows, Linux and macOS; push three libraries to GitHub Packages from master"
+      },
+      {
+        "module": "ILSpy.slnx",
+        "at": ".github/workflows/build-frontends.yml:3",
+        "name": "Build XPlat Frontends",
+        "what": "Every push and pull request: build the cross-platform filter on Linux"
+      },
+      {
+        "module": "ILSpy.slnx",
+        "at": ".github/workflows/codeql-analysis.yml:3",
+        "name": "CodeQL",
+        "what": "Every push and pull request: code scanning"
+      },
+      {
+        "module": "ILSpy.slnx",
+        "at": ".github/workflows/generate-bom.yml:4",
+        "name": "Generate BOM",
+        "what": "By hand: CycloneDX bill of materials of the desktop app as an artifact"
+      },
+      {
+        "module": "ILSpy.slnx",
+        "at": ".github/workflows/scorecard.yml:7",
+        "name": "Scorecard supply-chain security",
+        "what": "By hand: OpenSSF Scorecard"
+      },
+      {
+        "module": "ILSpy.slnx",
+        "at": ".github/workflows/verify-lockfile.yml:6",
+        "name": "verify-lockfile",
+        "what": "Pull requests and pushes to main: verify the pinned actions"
+      },
+      {
+        "module": "ILSpy.slnx",
+        "at": ".github/workflows/pr-build-gate.yml:4",
+        "name": "PR build gate",
+        "what": "Called by the two build workflows: skip a push build when a pull request already builds the branch"
       }
     ]
   },
@@ -822,6 +2061,307 @@
       "at": ".github/workflows/build-ilspy.yml:86",
       "kind": "build-time restore",
       "operation": "Restore NuGet packages"
+    },
+    {
+      "to": "NuGet package index",
+      "caller": "ILSpy/NuGetFeeds/NuGetFeedClient.cs:68",
+      "at": "ILSpy/NuGetFeeds/NuGetFeedClient.cs:68",
+      "kind": "HTTPS",
+      "operation": "Search packages on the chosen feed"
+    },
+    {
+      "to": "NuGet package index",
+      "caller": "ILSpy/NuGetFeeds/NuGetFeedClient.cs:92",
+      "at": "ILSpy/NuGetFeeds/NuGetFeedClient.cs:92",
+      "kind": "HTTPS",
+      "operation": "List the versions of a package"
+    },
+    {
+      "to": "NuGet package index",
+      "caller": "ILSpy/NuGetFeeds/NuGetFeedClient.cs:126",
+      "at": "ILSpy/NuGetFeeds/NuGetFeedClient.cs:126",
+      "kind": "HTTPS",
+      "operation": "Download the chosen package"
+    },
+    {
+      "to": "NuGet package index",
+      "caller": "TestTools/nugetfuzz.cs:560",
+      "at": "TestTools/nugetfuzz.cs:560",
+      "kind": "HTTPS",
+      "operation": "List the versions of a package to test"
+    },
+    {
+      "to": "NuGet package index",
+      "caller": "TestTools/nugetfuzz.cs:745",
+      "at": "TestTools/nugetfuzz.cs:745",
+      "kind": "HTTPS",
+      "operation": "Download a package to decompile"
+    },
+    {
+      "to": "NuGet package index",
+      "caller": "TestTools/nuget-top.ps1:42",
+      "at": "TestTools/nuget-top.ps1:42",
+      "kind": "HTTPS",
+      "operation": "Query the most downloaded packages"
+    },
+    {
+      "to": "NuGet package index",
+      "caller": "TestTools/nugetfuzz-all.ps1:74",
+      "at": "TestTools/nugetfuzz-all.ps1:74",
+      "kind": "HTTPS",
+      "operation": "Read the package catalog"
+    },
+    {
+      "to": "NuGet package index",
+      "caller": ".github/workflows/build-ilspy.yml:354",
+      "at": ".github/workflows/build-ilspy.yml:354",
+      "kind": "build-time restore",
+      "operation": "Restore NuGet packages of the desktop filter"
+    },
+    {
+      "to": "NuGet package index",
+      "caller": ".github/workflows/build-frontends.yml:38",
+      "at": ".github/workflows/build-frontends.yml:38",
+      "kind": "build-time restore",
+      "operation": "Restore NuGet packages of the cross-platform filter"
+    },
+    {
+      "to": "NuGet package index",
+      "caller": ".github/workflows/build-ilspy.yml:73",
+      "at": ".github/workflows/build-ilspy.yml:73",
+      "kind": "tool install",
+      "operation": "Install the WiX command-line tool"
+    },
+    {
+      "to": "NuGet package index",
+      "caller": ".github/workflows/generate-bom.yml:23",
+      "at": ".github/workflows/generate-bom.yml:23",
+      "kind": "tool install",
+      "operation": "Install the CycloneDX tool"
+    },
+    {
+      "to": "NuGet package index",
+      "caller": "ICSharpCode.ILSpyCmd/AsContainer/Dockerfile:8",
+      "at": "ICSharpCode.ILSpyCmd/AsContainer/Dockerfile:8",
+      "kind": "tool install",
+      "operation": "Install the published ilspycmd in the interactive image"
+    },
+    {
+      "to": "NuGet package index",
+      "caller": "ICSharpCode.ILSpyCmd/AsContainer/DockerfileForAutomation:8",
+      "at": "ICSharpCode.ILSpyCmd/AsContainer/DockerfileForAutomation:8",
+      "kind": "tool install",
+      "operation": "Install the published ilspycmd in the automation image"
+    },
+    {
+      "to": "Azure Artifacts feeds of the .NET project (dnceng)",
+      "caller": "ICSharpCode.Decompiler.Tests/Helpers/RoslynToolset.cs:104",
+      "at": "ICSharpCode.Decompiler.Tests/Helpers/RoslynToolset.cs:104",
+      "kind": "HTTPS",
+      "operation": "Fetch the preview Roslyn compilers the tests run"
+    },
+    {
+      "to": "NuGet package index",
+      "caller": "ICSharpCode.Decompiler.Tests/Helpers/RoslynToolset.cs:104",
+      "at": "ICSharpCode.Decompiler.Tests/Helpers/RoslynToolset.cs:104",
+      "kind": "HTTPS",
+      "operation": "Fetch the released Roslyn compilers and reference packages the tests run"
+    },
+    {
+      "to": "Azure Artifacts feeds of the .NET project (dnceng)",
+      "caller": ".github/workflows/build-ilspy.yml:70",
+      "at": ".github/workflows/build-ilspy.yml:70",
+      "kind": "tool install",
+      "operation": "Install a preview of dotnet-format"
+    },
+    {
+      "to": "Github Pages (ILSpy update feed)",
+      "caller": "ILSpy/Updates/UpdateService.cs:75",
+      "at": "ILSpy/Updates/UpdateService.cs:75",
+      "kind": "HTTPS",
+      "operation": "Read updates.xml with the latest stable version"
+    },
+    {
+      "to": "GitHub",
+      "caller": "ILSpy/ViewModels/UpdatePanelViewModel.cs:112",
+      "at": "ILSpy/ViewModels/UpdatePanelViewModel.cs:112",
+      "kind": "opens in the browser",
+      "operation": "Open the release page of the new version"
+    },
+    {
+      "to": "GitHub",
+      "caller": ".github/workflows/pr-build-gate.yml:28",
+      "at": ".github/workflows/pr-build-gate.yml:28",
+      "kind": "GitHub API",
+      "operation": "List the open pull requests of a branch"
+    },
+    {
+      "to": "GitHub",
+      "caller": ".github/workflows/lock.yml:16",
+      "at": ".github/workflows/lock.yml:16",
+      "kind": "GitHub API",
+      "operation": "Lock issues inactive for 90 days"
+    },
+    {
+      "to": "GitHub",
+      "caller": ".github/workflows/verify-lockfile.yml:24",
+      "at": ".github/workflows/verify-lockfile.yml:24",
+      "kind": "HTTPS",
+      "operation": "Install the extension that verifies the pinned actions"
+    },
+    {
+      "to": "GitHub",
+      "caller": ".github/workflows/build-ilspy.yml:47",
+      "at": ".github/workflows/build-ilspy.yml:47",
+      "kind": "git",
+      "operation": "Check out the repository with the ILSpy-tests submodule"
+    },
+    {
+      "to": "GitHub",
+      "caller": "BuildTools/package-linux.ps1:61",
+      "at": "BuildTools/package-linux.ps1:61",
+      "kind": "HTTPS",
+      "operation": "Download appimagetool from its GitHub release"
+    },
+    {
+      "to": "GitHub",
+      "caller": "BuildTools/package-linux.ps1:156",
+      "at": "BuildTools/package-linux.ps1:156",
+      "kind": "HTTPS",
+      "operation": "Download the AppImage runtime from its GitHub release"
+    },
+    {
+      "to": "GitHub Packages (NuGet feed)",
+      "caller": ".github/workflows/build-ilspy.yml:219",
+      "at": ".github/workflows/build-ilspy.yml:219",
+      "kind": "dotnet nuget push",
+      "operation": "Publish ICSharpCode.Decompiler from the master branch, Release build"
+    },
+    {
+      "to": "GitHub Packages (NuGet feed)",
+      "caller": ".github/workflows/build-ilspy.yml:234",
+      "at": ".github/workflows/build-ilspy.yml:234",
+      "kind": "dotnet nuget push",
+      "operation": "Publish ICSharpCode.ILSpyX from the master branch, Release build"
+    },
+    {
+      "to": "GitHub Packages (NuGet feed)",
+      "caller": ".github/workflows/build-ilspy.yml:249",
+      "at": ".github/workflows/build-ilspy.yml:249",
+      "kind": "dotnet nuget push",
+      "operation": "Publish ICSharpCode.BamlDecompiler from the master branch, Release build"
+    },
+    {
+      "to": "GitHub CodeQL",
+      "caller": ".github/workflows/codeql-analysis.yml:49",
+      "at": ".github/workflows/codeql-analysis.yml:49",
+      "kind": "GitHub action",
+      "operation": "Analyze the C# code of the cross-platform filter"
+    },
+    {
+      "to": "OpenSSF Scorecard",
+      "caller": ".github/workflows/scorecard.yml:32",
+      "at": ".github/workflows/scorecard.yml:32",
+      "kind": "GitHub action",
+      "operation": "Compute and publish the supply-chain score"
+    },
+    {
+      "to": "jsDelivr",
+      "caller": "ICSharpCode.ILSpyX/MermaidDiagrammer/html/template.html:191",
+      "at": "ICSharpCode.ILSpyX/MermaidDiagrammer/html/template.html:191",
+      "kind": "HTTPS from the browser",
+      "operation": "Load Mermaid 11.4.0 when a generated diagrammer page is opened"
+    },
+    {
+      "to": "Microsoft Learn",
+      "caller": "ILSpy/Commands/SearchMsdnContextMenuEntry.cs:127",
+      "at": "ILSpy/Commands/SearchMsdnContextMenuEntry.cs:127",
+      "kind": "opens in the browser",
+      "operation": "Open the API page of the selected member"
+    },
+    {
+      "to": "Microsoft Artifact Registry",
+      "caller": "ICSharpCode.ILSpyCmd/AsContainer/Dockerfile:1",
+      "at": "ICSharpCode.ILSpyCmd/AsContainer/Dockerfile:1",
+      "kind": "image pull",
+      "operation": "Pull the .NET SDK 10.0 base image"
+    },
+    {
+      "to": "Microsoft Artifact Registry",
+      "caller": "ICSharpCode.ILSpyCmd/AsContainer/DockerfileForAutomation:1",
+      "at": "ICSharpCode.ILSpyCmd/AsContainer/DockerfileForAutomation:1",
+      "kind": "image pull",
+      "operation": "Pull the .NET SDK 10.0 base image"
+    },
+    {
+      "to": "Apple notary service",
+      "caller": "BuildTools/packaging/macos/create-dmg.ps1:59",
+      "at": "BuildTools/packaging/macos/create-dmg.ps1:59",
+      "kind": "notarytool",
+      "operation": "Notarize the signed disk image"
+    },
+    {
+      "to": "Running .NET processes",
+      "caller": "ILSpy/Processes/DiagnosticsIpcClient.cs:298",
+      "at": "ILSpy/Processes/DiagnosticsIpcClient.cs:298",
+      "kind": "named pipe",
+      "operation": "Connect to the diagnostics port of a process on Windows"
+    },
+    {
+      "to": "Running .NET processes",
+      "caller": "ILSpy/Processes/DiagnosticsIpcClient.cs:313",
+      "at": "ILSpy/Processes/DiagnosticsIpcClient.cs:313",
+      "kind": "unix socket",
+      "operation": "Connect to the diagnostics port of a process on Linux and macOS"
+    },
+    {
+      "to": "Operating system file manager and terminal",
+      "caller": "ILSpy/Util/ShellHelper.cs:52",
+      "at": "ILSpy/Util/ShellHelper.cs:52",
+      "kind": "process",
+      "operation": "Open a folder in Windows Explorer"
+    },
+    {
+      "to": "Operating system file manager and terminal",
+      "caller": "ILSpy/Util/ShellHelper.cs:55",
+      "at": "ILSpy/Util/ShellHelper.cs:55",
+      "kind": "process",
+      "operation": "Open a folder in Finder"
+    },
+    {
+      "to": "Operating system file manager and terminal",
+      "caller": "ILSpy/Util/ShellHelper.cs:57",
+      "at": "ILSpy/Util/ShellHelper.cs:57",
+      "kind": "process",
+      "operation": "Open a folder with xdg-open"
+    },
+    {
+      "to": "Operating system file manager and terminal",
+      "caller": "ILSpy/Commands/OpenCommandLineHereContextMenuEntry.cs:82",
+      "at": "ILSpy/Commands/OpenCommandLineHereContextMenuEntry.cs:82",
+      "kind": "process",
+      "operation": "Open cmd.exe in the folder of an assembly"
+    },
+    {
+      "to": "Operating system file manager and terminal",
+      "caller": "ILSpy/Commands/OpenCommandLineHereContextMenuEntry.cs:90",
+      "at": "ILSpy/Commands/OpenCommandLineHereContextMenuEntry.cs:90",
+      "kind": "process",
+      "operation": "Open Terminal in the folder of an assembly"
+    },
+    {
+      "to": "Operating system file manager and terminal",
+      "caller": "ILSpy/Commands/OpenCommandLineHereContextMenuEntry.cs:112",
+      "at": "ILSpy/Commands/OpenCommandLineHereContextMenuEntry.cs:112",
+      "kind": "process",
+      "operation": "Open a Linux terminal in the folder of an assembly"
+    },
+    {
+      "to": "Graphviz",
+      "caller": "ILSpy/Util/GraphVizGraph.cs:66",
+      "at": "ILSpy/Util/GraphVizGraph.cs:66",
+      "kind": "process",
+      "operation": "Render a control flow graph as PNG with dot"
     }
   ],
   "stores": {
@@ -833,7 +2373,8 @@
       ],
       "writes": [
         "ICSharpCode.ILSpyX/Settings/ILSpySettings.cs:140"
-      ]
+      ],
+      "holds": "ILSpy.xml: assembly lists, options and window state. It lies beside the program when it exists there, otherwise in the ICSharpCode folder of the application data; -c names another file."
     },
     "local assemblies": {
       "kind": "filesystem",
@@ -847,9 +2388,99 @@
       "kind": "filesystem",
       "writes": [
         "ICSharpCode.ILSpyCmd/IlspyCmdProgram.cs:314",
-        "ICSharpCode.ILSpyCmd/BamlAwareWholeProjectDecompiler.cs:86"
+        "ICSharpCode.ILSpyCmd/BamlAwareWholeProjectDecompiler.cs:86",
+        "ILSpy/Languages/CSharpLanguage.cs:573",
+        "ICSharpCode.Decompiler/CSharp/ProjectDecompiler/WholeProjectDecompiler.cs:312",
+        "ICSharpCode.Decompiler/CSharp/ProjectDecompiler/WholeProjectDecompiler.cs:655",
+        "ICSharpCode.Decompiler/Solution/SolutionCreator.cs:63"
       ],
       "reads": []
+    },
+    "dock layout": {
+      "kind": "filesystem",
+      "declared_in": "ILSpy/Docking/DockWorkspace.cs:146",
+      "reads": [
+        "ILSpy/Docking/ILSpyDockFactory.cs:252"
+      ],
+      "writes": [
+        "ILSpy/Docking/ILSpyDockFactory.cs:224"
+      ],
+      "holds": "ILSpy.Layout.json beside the settings: pane positions, written when the window closes."
+    },
+    "bookmarks": {
+      "kind": "filesystem",
+      "declared_in": "ILSpy/Bookmarks/BookmarkManager.cs:57",
+      "reads": [
+        "ILSpy/Bookmarks/BookmarkManager.cs:319"
+      ],
+      "writes": [
+        "ILSpy/Bookmarks/BookmarkManager.cs:297"
+      ],
+      "holds": "ILSpy.Bookmarks.json beside the settings, guarded by a mutex shared by the instances. Import and export use the same format."
+    },
+    "NuGet global packages folder": {
+      "kind": "filesystem",
+      "declared_in": "ILSpy/NuGetFeeds/NuGetFeedClient.cs:109",
+      "reads": [
+        "ILSpy/NuGetFeeds/NuGetFeedClient.cs:114"
+      ],
+      "writes": [
+        "ILSpy/NuGetFeeds/NuGetFeedClient.cs:137"
+      ],
+      "holds": "Packages that the desktop package browser downloads, shared with every other NuGet client of the machine."
+    },
+    "application log": {
+      "kind": "filesystem",
+      "declared_in": "ILSpy/AppEnv/AppLog.cs:86",
+      "reads": [],
+      "writes": [
+        "ILSpy/AppEnv/AppLog.cs:163",
+        "ILSpy/AppEnv/AppLog.cs:166"
+      ],
+      "holds": "ilspy-avalonia.log in the temporary folder, only for the categories that ILSPY_LOG enables."
+    },
+    "tree thread affinity log": {
+      "kind": "filesystem",
+      "declared_in": "ICSharpCode.ILSpyX/TreeView/TreeThreadAffinity.cs:183",
+      "reads": [],
+      "writes": [
+        "ICSharpCode.ILSpyX/TreeView/TreeThreadAffinity.cs:247"
+      ],
+      "holds": "ILSpy.TreeAffinity.log in the temporary folder: tree changes made on the wrong thread. Debug builds only."
+    },
+    "Visual Studio launch arguments": {
+      "kind": "filesystem",
+      "declared_in": "ILSpy.AddIn.VS2022/ILSpyInstance.cs:75",
+      "reads": [
+        "ILSpy/AppEnv/CommandLineArguments.cs:50"
+      ],
+      "writes": [
+        "ILSpy.AddIn.VS2022/ILSpyInstance.cs:76"
+      ],
+      "holds": "Temporary response file with the assemblies and arguments for ILSpy, deleted when Visual Studio closes."
+    },
+    "HTML diagrammer folder": {
+      "kind": "filesystem",
+      "declared_in": "ICSharpCode.ILSpyX/MermaidDiagrammer/Generator.Run.cs:123",
+      "reads": [],
+      "writes": [
+        "ICSharpCode.ILSpyX/MermaidDiagrammer/Generator.Run.cs:127",
+        "ICSharpCode.ILSpyX/MermaidDiagrammer/Generator.Run.cs:136",
+        "ICSharpCode.ILSpyX/MermaidDiagrammer/Generator.Run.cs:148",
+        "ICSharpCode.ILSpyX/MermaidDiagrammer/EmbeddedResource.cs:38"
+      ],
+      "holds": "Generated page with its script and styles, or only model.json."
+    },
+    "generated PDB files": {
+      "kind": "filesystem",
+      "declared_in": "ICSharpCode.ILSpyCmd/IlspyCmdProgram.cs:1349",
+      "reads": [],
+      "writes": [
+        "ICSharpCode.ILSpyCmd/IlspyCmdProgram.cs:1360",
+        "ILSpy/Commands/PdbGenerator.cs:124",
+        "ILSpy/Commands/ProjectExporter.cs:219"
+      ],
+      "holds": "Portable PDB files written from the decompiled code."
     }
   },
   "config": [
@@ -884,16 +2515,695 @@
     {
       "at": ".vscode/launch.json:20",
       "what": "CoreCLR fallback launch profile"
+    },
+    {
+      "at": "NuGet.config:5",
+      "what": "Package feeds: nuget.org and three preview feeds of the .NET project"
+    },
+    {
+      "at": "NuGet.config:10",
+      "what": "Which feed serves which package pattern"
+    },
+    {
+      "at": "ILSpy.slnx:13",
+      "what": "Editor configuration listed among the solution items"
+    },
+    {
+      "at": "Directory.Build.props:15",
+      "what": "Warnings are errors in every project"
+    },
+    {
+      "at": "ILSpy/App.axaml.cs:130",
+      "what": "Path of the settings file of the desktop app"
+    },
+    {
+      "at": "ICSharpCode.ILSpyCmd/IlspyCmdProgram.cs:548",
+      "what": "Settings file given to ilspycmd"
+    },
+    {
+      "at": "ILSpy/Updates/UpdateService.cs:112",
+      "what": "Automatic update check can be switched off"
+    },
+    {
+      "at": "ILSpy/NuGetFeeds/NuGetFeedSettings.cs:39",
+      "what": "Default feed of the package browser"
+    },
+    {
+      "at": ".github/dependabot.yml:6",
+      "what": "Weekly updates of the GitHub actions"
+    },
+    {
+      "at": ".github/workflows/actions.lock:4",
+      "what": "Pinned versions of the GitHub actions"
+    },
+    {
+      "at": "TestTools/Directory.Packages.props:5",
+      "what": "File-based test tools stay out of the central NuGet versions"
+    },
+    {
+      "at": "ICSharpCode.ILSpyCmd/AsContainer/sbob/cp-ilspycmd.yaml:350",
+      "what": "Declared runtime behavior of the automation image: its only network peer"
+    },
+    {
+      "at": "ICSharpCode.ILSpyX/MermaidDiagrammer/html/.vscode/tasks.json:5",
+      "what": "Editor tasks of the diagrammer template"
+    },
+    {
+      "at": "ICSharpCode.ILSpyCmd/AsContainer/sbob/Directory.Build.props:1",
+      "what": "Local MSBuild settings for scripts under ICSharpCode.ILSpyCmd/AsContainer/sbob."
+    },
+    {
+      "at": "ICSharpCode.ILSpyCmd/AsContainer/sbob/Directory.Packages.props:1",
+      "what": "Local MSBuild settings for scripts under ICSharpCode.ILSpyCmd/AsContainer/sbob."
+    },
+    {
+      "at": "TestTools/Directory.Build.props:1",
+      "what": "Local MSBuild settings for scripts under TestTools."
+    },
+    {
+      "key": "BuildPlatform",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/build-ilspy.yml:36"
+      ],
+      "reads": [
+        ".github/workflows/build-ilspy.yml:89",
+        ".github/workflows/build-ilspy.yml:95"
+      ]
+    },
+    {
+      "key": "DOTNET_gcServer",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/build-ilspy.yml:108"
+      ],
+      "reads": [
+        ".github/workflows/build-ilspy.yml:108"
+      ]
+    },
+    {
+      "key": "DOTNET_CLI_USE_MSBUILD_SERVER",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/build-ilspy.yml:176"
+      ],
+      "reads": [
+        ".github/workflows/build-ilspy.yml:176"
+      ]
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/build-ilspy.yml:220",
+        ".github/workflows/build-ilspy.yml:235",
+        ".github/workflows/build-ilspy.yml:250"
+      ],
+      "reads": [
+        ".github/workflows/build-ilspy.yml:220",
+        ".github/workflows/build-ilspy.yml:235",
+        ".github/workflows/build-ilspy.yml:250"
+      ]
+    },
+    {
+      "key": "DOTNET_ROOT",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/build-ilspy.yml:61",
+        ".github/workflows/build-ilspy.yml:344",
+        ".github/workflows/build-ilspy.yml:504",
+        ".github/workflows/build-ilspy.yml:594"
+      ],
+      "reads": [
+        "ICSharpCode.Decompiler/Metadata/DotNetCorePathFinder.cs:347"
+      ]
+    },
+    {
+      "key": "DOTNET_INSTALL_DIR",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/build-ilspy.yml:60",
+        ".github/workflows/build-ilspy.yml:343",
+        ".github/workflows/build-ilspy.yml:503",
+        ".github/workflows/build-ilspy.yml:593"
+      ],
+      "reads": [
+        ".github/workflows/build-ilspy.yml:60",
+        ".github/workflows/build-ilspy.yml:343",
+        ".github/workflows/build-ilspy.yml:503",
+        ".github/workflows/build-ilspy.yml:593"
+      ]
+    },
+    {
+      "key": "NUGET_PACKAGES",
+      "kind": "environment",
+      "declared_in": [
+        "ICSharpCode.Decompiler/Metadata/DotNetCorePathFinder.cs:63"
+      ],
+      "reads": [
+        "ICSharpCode.Decompiler/Metadata/DotNetCorePathFinder.cs:63",
+        "TestTools/decompdiff.cs:601",
+        "TestTools/nugetfuzz.cs:86"
+      ]
+    },
+    {
+      "key": "MONO_GAC_PREFIX",
+      "kind": "environment",
+      "declared_in": [
+        "ICSharpCode.Decompiler/Metadata/UniversalAssemblyResolver.cs:839"
+      ],
+      "reads": [
+        "ICSharpCode.Decompiler/Metadata/UniversalAssemblyResolver.cs:839"
+      ]
+    },
+    {
+      "key": "ILSPY_LOG",
+      "kind": "environment",
+      "declared_in": [
+        "ILSpy/AppEnv/AppLog.cs:183"
+      ],
+      "reads": [
+        "ILSpy/AppEnv/AppLog.cs:183"
+      ]
+    },
+    {
+      "key": "TERMINAL",
+      "kind": "environment",
+      "declared_in": [
+        "ILSpy/Commands/OpenCommandLineHereContextMenuEntry.cs:99"
+      ],
+      "reads": [
+        "ILSpy/Commands/OpenCommandLineHereContextMenuEntry.cs:99"
+      ]
+    },
+    {
+      "key": "XDG_CONFIG_HOME",
+      "kind": "environment",
+      "declared_in": [
+        "ILSpy/TextView/SystemScrollSettings.cs:71"
+      ],
+      "reads": [
+        "ILSpy/TextView/SystemScrollSettings.cs:71"
+      ]
+    },
+    {
+      "key": "PATH",
+      "kind": "environment",
+      "declared_in": [
+        "ILSpy/Util/ShellHelper.cs:170"
+      ],
+      "reads": [
+        "ILSpy/Util/ShellHelper.cs:170",
+        "ICSharpCode.Decompiler.Tests/Helpers/Tester.cs:191",
+        "ICSharpCode.Decompiler/Metadata/DotNetCorePathFinder.cs:377",
+        "BuildTools/update-assemblyinfo.ps1:40"
+      ]
+    },
+    {
+      "key": "PATHEXT",
+      "kind": "environment",
+      "declared_in": [
+        "ILSpy/Util/ShellHelper.cs:181"
+      ],
+      "reads": [
+        "ILSpy/Util/ShellHelper.cs:181"
+      ]
+    },
+    {
+      "key": "WINDIR",
+      "kind": "environment",
+      "declared_in": [
+        "ICSharpCode.Decompiler.Tests/Helpers/RoslynToolset.cs:134"
+      ],
+      "reads": [
+        "ICSharpCode.Decompiler.Tests/Helpers/RoslynToolset.cs:134",
+        "TestTools/nugetfuzz.cs:451"
+      ]
+    },
+    {
+      "key": "ILSPY_TESTS_VISIBLE",
+      "kind": "environment",
+      "declared_in": [
+        "ILSpy.Tests/TestAppBuilder.cs:41"
+      ],
+      "reads": [
+        "ILSpy.Tests/TestAppBuilder.cs:41",
+        "ILSpy.Tests/TestCaptureExtensions.cs:60"
+      ]
+    },
+    {
+      "key": "ILSPY_TEST_CAPTURES",
+      "kind": "environment",
+      "declared_in": [
+        "ILSpy.Tests/TestCaptureExtensions.cs:53"
+      ],
+      "reads": [
+        "ILSpy.Tests/TestCaptureExtensions.cs:53"
+      ]
+    },
+    {
+      "key": "ILSPY_ACCEPT_PDB_RESIDUAL",
+      "kind": "environment",
+      "declared_in": [
+        "ICSharpCode.Decompiler.Tests/PdbGenerationTestRunner.cs:647"
+      ],
+      "reads": [
+        "ICSharpCode.Decompiler.Tests/PdbGenerationTestRunner.cs:647"
+      ]
+    },
+    {
+      "key": "NUGETFUZZ_VERBOSE",
+      "kind": "environment",
+      "declared_in": [
+        "TestTools/nugetfuzz.cs:95"
+      ],
+      "reads": [
+        "TestTools/nugetfuzz.cs:95"
+      ]
+    },
+    {
+      "key": "NUGETFUZZ_DUMP",
+      "kind": "environment",
+      "declared_in": [
+        "TestTools/nugetfuzz.cs:96"
+      ],
+      "reads": [
+        "TestTools/nugetfuzz.cs:96"
+      ]
+    },
+    {
+      "key": "NUGETFUZZ_LEDGER",
+      "kind": "environment",
+      "declared_in": [
+        "TestTools/nugetfuzz-all.ps1:27"
+      ],
+      "reads": [
+        "TestTools/nugetfuzz.cs:266",
+        "TestTools/nugetfuzz-all.ps1:26"
+      ]
+    },
+    {
+      "key": "NUGETFUZZ_HTML",
+      "kind": "environment",
+      "declared_in": [
+        "TestTools/nugetfuzz.cs:278"
+      ],
+      "reads": [
+        "TestTools/nugetfuzz.cs:278"
+      ]
+    },
+    {
+      "key": "NUGETFUZZ_FRAMEWORKS",
+      "kind": "environment",
+      "declared_in": [
+        "TestTools/nugetfuzz.cs:453"
+      ],
+      "reads": [
+        "TestTools/nugetfuzz.cs:453"
+      ]
+    },
+    {
+      "key": "DOTNET_EnableEventPipe",
+      "kind": "environment",
+      "declared_in": [
+        "TestTools/allocview.md:25"
+      ],
+      "reads": [
+        "TestTools/allocview.md:25"
+      ]
+    },
+    {
+      "key": "DOTNET_EventPipeConfig",
+      "kind": "environment",
+      "declared_in": [
+        "TestTools/allocview.md:26"
+      ],
+      "reads": [
+        "TestTools/allocview.md:26"
+      ]
+    },
+    {
+      "key": "DOTNET_EventPipeOutputPath",
+      "kind": "environment",
+      "declared_in": [
+        "TestTools/allocview.md:27"
+      ],
+      "reads": [
+        "TestTools/allocview.md:27"
+      ]
+    },
+    {
+      "key": "SBOB_WORK",
+      "kind": "environment",
+      "declared_in": [
+        "ICSharpCode.ILSpyCmd/AsContainer/sbob/record-sbob.sh:17"
+      ],
+      "reads": [
+        "ICSharpCode.ILSpyCmd/AsContainer/sbob/record-sbob.sh:17"
+      ]
+    },
+    {
+      "key": "SBOB_IMAGE",
+      "kind": "environment",
+      "declared_in": [
+        "ICSharpCode.ILSpyCmd/AsContainer/sbob/record-sbob.sh:18"
+      ],
+      "reads": [
+        "ICSharpCode.ILSpyCmd/AsContainer/sbob/record-sbob.sh:18"
+      ]
+    },
+    {
+      "key": "PODMAN_SOCK",
+      "kind": "environment",
+      "declared_in": [
+        "ICSharpCode.ILSpyCmd/AsContainer/sbob/record-sbob.sh:19"
+      ],
+      "reads": [
+        "ICSharpCode.ILSpyCmd/AsContainer/sbob/record-sbob.sh:19"
+      ]
+    },
+    {
+      "key": "IG",
+      "kind": "environment",
+      "declared_in": [
+        "ICSharpCode.ILSpyCmd/AsContainer/sbob/record-sbob.sh:20"
+      ],
+      "reads": [
+        "ICSharpCode.ILSpyCmd/AsContainer/sbob/record-sbob.sh:20"
+      ]
+    },
+    {
+      "key": "BOBCTL",
+      "kind": "environment",
+      "declared_in": [
+        "ICSharpCode.ILSpyCmd/AsContainer/sbob/record-sbob.sh:21"
+      ],
+      "reads": [
+        "ICSharpCode.ILSpyCmd/AsContainer/sbob/record-sbob.sh:21"
+      ]
+    },
+    {
+      "key": "SBOB_OUT",
+      "kind": "environment",
+      "declared_in": [
+        "ICSharpCode.ILSpyCmd/AsContainer/sbob/record-sbob.sh:23"
+      ],
+      "reads": [
+        "ICSharpCode.ILSpyCmd/AsContainer/sbob/record-sbob.sh:23"
+      ]
+    },
+    {
+      "key": "OPENSSL_ENABLE_SHA1_SIGNATURES",
+      "kind": "environment",
+      "declared_in": [
+        "restore.ps1:5",
+        "build.ps1:9",
+        "clean.ps1:4",
+        "publish.ps1:17",
+        "publishlocaldev.ps1:5",
+        "updatedeps.ps1:6",
+        "BuildTools/format.ps1:5",
+        "BuildTools/pre-commit:11",
+        "TestTools/nugetfuzz-all.ps1:31",
+        "TestTools/nuget-top.ps1:25"
+      ],
+      "reads": [
+        "ICSharpCode.Decompiler/CSharp/Syntax/README.md:162",
+        "TestTools/nugetfuzz-all.ps1:30",
+        "TestTools/nuget-top.ps1:24"
+      ]
+    },
+    {
+      "key": "ILSPY_VERSION_NUMBER",
+      "kind": "environment",
+      "declared_in": [
+        "BuildTools/ghactions-install.ps1:47"
+      ],
+      "reads": [
+        "BuildTools/package-linux.ps1:33",
+        "BuildTools/package-macos.ps1:26"
+      ]
+    },
+    {
+      "key": "GITHUB_REF",
+      "kind": "environment",
+      "declared_in": [
+        "BuildTools/ghactions-install.ps1:28"
+      ],
+      "reads": [
+        "BuildTools/ghactions-install.ps1:28",
+        "BuildTools/ghactions-install.ps1:31",
+        "BuildTools/ghactions-install.ps1:34"
+      ]
+    },
+    {
+      "key": "GITHUB_ACTIONS",
+      "kind": "environment",
+      "declared_in": [
+        "ICSharpCode.Decompiler/ICSharpCode.Decompiler.csproj:80"
+      ],
+      "reads": [
+        "ICSharpCode.Decompiler/ICSharpCode.Decompiler.csproj:80",
+        "ICSharpCode.BamlDecompiler/ICSharpCode.BamlDecompiler.csproj:54",
+        "ICSharpCode.ILSpyX/ICSharpCode.ILSpyX.csproj:62",
+        "ILSpy/ILSpy.csproj:198"
+      ]
+    },
+    {
+      "key": "GITHUB_OUTPUT",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/build-ilspy.yml:82"
+      ],
+      "reads": [
+        ".github/workflows/build-ilspy.yml:82",
+        ".github/workflows/build-ilspy.yml:350",
+        ".github/workflows/build-ilspy.yml:510",
+        ".github/workflows/pr-build-gate.yml:32"
+      ]
+    },
+    {
+      "key": "GITHUB_EVENT_NAME",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/pr-build-gate.yml:26"
+      ],
+      "reads": [
+        ".github/workflows/pr-build-gate.yml:26"
+      ]
+    },
+    {
+      "key": "GITHUB_REF_NAME",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/pr-build-gate.yml:26"
+      ],
+      "reads": [
+        ".github/workflows/pr-build-gate.yml:26",
+        ".github/workflows/pr-build-gate.yml:29"
+      ]
+    },
+    {
+      "key": "GITHUB_REPOSITORY",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/pr-build-gate.yml:28"
+      ],
+      "reads": [
+        ".github/workflows/pr-build-gate.yml:28"
+      ]
+    },
+    {
+      "key": "GITHUB_REPOSITORY_OWNER",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/pr-build-gate.yml:29"
+      ],
+      "reads": [
+        ".github/workflows/pr-build-gate.yml:29"
+      ]
+    },
+    {
+      "key": "APPVEYOR_REPO_BRANCH",
+      "kind": "environment",
+      "declared_in": [
+        "BuildTools/update-assemblyinfo.ps1:92"
+      ],
+      "reads": [
+        "BuildTools/update-assemblyinfo.ps1:92"
+      ]
+    },
+    {
+      "key": "BUILD_SOURCEBRANCHNAME",
+      "kind": "environment",
+      "declared_in": [
+        "BuildTools/update-assemblyinfo.ps1:94"
+      ],
+      "reads": [
+        "BuildTools/update-assemblyinfo.ps1:94"
+      ]
+    },
+    {
+      "key": "PROGRAMFILES",
+      "kind": "environment",
+      "declared_in": [
+        "BuildTools/update-assemblyinfo.ps1:33"
+      ],
+      "reads": [
+        "BuildTools/update-assemblyinfo.ps1:33"
+      ]
+    },
+    {
+      "key": "ARCH",
+      "kind": "environment",
+      "declared_in": [
+        "BuildTools/package-linux.ps1:174"
+      ],
+      "reads": [
+        "BuildTools/package-linux.ps1:174"
+      ]
+    },
+    {
+      "key": "DOTNET_SDK_VERSION",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/build-ilspy.yml:13"
+      ],
+      "reads": [
+        ".github/workflows/build-ilspy.yml:55",
+        ".github/workflows/build-ilspy.yml:338",
+        ".github/workflows/build-ilspy.yml:498",
+        ".github/workflows/build-ilspy.yml:588"
+      ]
+    },
+    {
+      "key": "DOTNET_SDK_QUALITY",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/build-ilspy.yml:14"
+      ],
+      "reads": [
+        ".github/workflows/build-ilspy.yml:56",
+        ".github/workflows/build-ilspy.yml:339",
+        ".github/workflows/build-ilspy.yml:499",
+        ".github/workflows/build-ilspy.yml:589"
+      ]
+    },
+    {
+      "key": "StagingDirectory",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/build-ilspy.yml:15"
+      ],
+      "reads": [
+        ".github/workflows/build-ilspy.yml:44",
+        ".github/workflows/build-ilspy.yml:152",
+        ".github/workflows/build-ilspy.yml:158",
+        ".github/workflows/build-ilspy.yml:164",
+        ".github/workflows/build-ilspy.yml:328",
+        ".github/workflows/build-ilspy.yml:420"
+      ]
+    },
+    {
+      "key": "BuildAndPublishVsix",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/build-ilspy.yml:37"
+      ],
+      "reads": [
+        ".github/workflows/build-ilspy.yml:190",
+        ".github/workflows/build-ilspy.yml:201"
+      ]
+    },
+    {
+      "key": "DOTNET_FORMAT_VERSION",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/build-ilspy.yml:68",
+        "BuildTools/pre-commit:9"
+      ],
+      "reads": [
+        ".github/workflows/build-ilspy.yml:70",
+        "BuildTools/pre-commit:28"
+      ]
+    },
+    {
+      "key": "DOTNET_FORMAT_SOURCE",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/build-ilspy.yml:69",
+        "BuildTools/pre-commit:10"
+      ],
+      "reads": [
+        ".github/workflows/build-ilspy.yml:70"
+      ]
+    },
+    {
+      "key": "LOCALAPPDATA",
+      "kind": "environment",
+      "declared_in": [
+        "BuildTools/pre-commit:19"
+      ],
+      "reads": [
+        "BuildTools/pre-commit:19"
+      ]
+    },
+    {
+      "key": "XDG_DATA_HOME",
+      "kind": "environment",
+      "declared_in": [
+        "BuildTools/pre-commit:23"
+      ],
+      "reads": [
+        "BuildTools/pre-commit:23"
+      ]
+    },
+    {
+      "key": "HOME",
+      "kind": "environment",
+      "declared_in": [
+        "BuildTools/pre-commit:23"
+      ],
+      "reads": [
+        "BuildTools/pre-commit:23",
+        "ICSharpCode.ILSpyCmd/AsContainer/sbob/record-sbob.sh:17"
+      ]
+    },
+    {
+      "key": "ide",
+      "kind": "environment",
+      "declared_in": [
+        "ILSpy.Installer/ILSpy.Installer.csproj:32"
+      ],
+      "reads": [
+        "ILSpy.Installer/ILSpy.Installer.csproj:32"
+      ]
     }
   ],
   "gaps": [
     {
       "what": "No hosted HTTP routes for the decompiler.",
-      "why": "The application is a desktop and command-line tool operating on local files. The CLI has an optional outbound NuGet version check."
+      "why": "The application is a desktop and command-line tool operating on local files: no project of the solutions references a web framework or opens an HTTP listener. The local channel between two instances is in entry_points.ipc and the outbound requests are in external_calls."
     },
     {
       "what": "Source checkouts of external fixtures.",
-      "why": "The pinned test gitlink is present without its tracked file contents in this checkout."
+      "why": "ILSpy-tests is a git submodule (.gitmodules:3) at commit 4ccc3f0108007242c95025590edd4cc6ef1fb731, and its folder is empty in this checkout. The tests that need it are skipped when it is missing (ICSharpCode.Decompiler.Tests/RoundtripAssembly.cs:158)."
+    },
+    {
+      "what": "File-based programs without a project file are not modules.",
+      "why": "TestTools holds three C# programs (nugetfuzz.cs, decompdiff.cs, allocview.cs) and ICSharpCode.ILSpyCmd/AsContainer/sbob holds one (IgToContainerProfile.cs). The SDK runs each .cs file directly, no manifest or solution declares them (TestTools/README.md:14), and the two props files in each folder only cut the inherited settings. nugetfuzz.cs:19 references the decompiler project."
+    },
+    {
+      "what": "Menu, toolbar, context menu and pane commands of the desktop app are not listed one by one.",
+      "why": "ILSpy declares them as MEF exports: 24 main menu commands, 35 context menu entries, 5 toolbar commands, 5 tool panes and 3 option pages (ExportMainMenuCommand, ExportContextMenuEntry, ExportToolbarCommand, ExportToolPane, ExportOptionPage under ILSpy/). The entry points keep the programs, the command lines, the channels, the events and the plugin exports."
+    },
+    {
+      "what": "Hosts of the package icons in the NuGet browser.",
+      "why": "ILSpy/NuGetFeeds/NuGetIconLoader.cs:86 downloads the icon address that the feed returns for each package, so the host depends on the package. The same holds for the external links of XML documentation comments (ILSpy/TextView/DocumentationRenderer.cs:559), which open after a confirmation."
+    },
+    {
+      "what": "Publication of the installer, the archives, the extension and the ilspycmd tool.",
+      "why": "No workflow publishes them: build-ilspy.yml uploads them as artifacts, and its comment (lines 467-469) describes the push of ilspycmd by hand. The disk image is signed and attached to a GitHub release by hand (BuildTools/packaging/macos/README.md:24) and the Homebrew tap is another repository (BuildTools/packaging/homebrew/README.md:3). README.md:13 links the Visual Studio marketplace, without a declared upload."
     }
   ]
 }

@@ -3,7 +3,7 @@
   "root": "stack-opengist-2acf3dae",
   "scope": "sistema",
   "commit": "2acf3dae87f9c3d536e0a870787941bbd06d0b46",
-  "made": "2026-11-29",
+  "made": "2026-12-23",
   "nodes": [
     {
       "name": "Opengist",
@@ -2255,7 +2255,7 @@
       "position": "external",
       "registry": "github.oauth",
       "family": "provider",
-      "role": "sign-in with a GitHub account and source of its public SSH keys",
+      "role": "sign-in with a GitHub account and source of its public SSH keys and avatar",
       "mode": "OAuth2 redirect and callback, then a public page read",
       "evidence": [
         "internal/auth/oauth/github.go:23",
@@ -2434,16 +2434,40 @@
       ]
     },
     {
+      "name": "Dependabot",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "dependabot",
+      "family": "provider",
+      "role": "update of the dependencies",
+      "mode": "pull requests opened on a schedule",
+      "evidence": [
+        ".github/dependabot.yml"
+      ],
+      "what": "The GitHub service that opens every week a pull request for the GitHub Actions and one for the base images of the Dockerfile.",
+      "proof": [
+        {
+          "at": ".github/dependabot.yml:3",
+          "has": "package-ecosystem: \"github-actions\""
+        },
+        {
+          "at": ".github/dependabot.yml:7",
+          "has": "package-ecosystem: \"docker\""
+        }
+      ]
+    },
+    {
       "name": "GitHub",
       "type": "servizio o API",
       "position": "external",
       "registry": "github",
       "family": "provider",
-      "role": "hosts the repository and its release assets, and counts its stars for the docs site",
-      "mode": "release assets uploaded by the CI, one public API call from the docs site",
+      "role": "hosts the repository and its release assets, counts its stars and serves the logo for the docs site",
+      "mode": "release assets uploaded by the CI, one public API call and the logo file asked by the docs site",
       "evidence": [
         ".github/workflows/release.yml:33",
-        "docs/.vitepress/theme/components/home/Hero.vue:30"
+        "docs/.vitepress/theme/components/home/Hero.vue:30",
+        "docs/.vitepress/theme/components/home/Hero.vue:72"
       ],
       "what": "GitHub, where a published release receives the binaries.",
       "proof": [
@@ -2478,16 +2502,54 @@
       "position": "external",
       "registry": "docker-hub",
       "family": "provider",
-      "role": "registry of the container image",
-      "mode": "image push from the CI",
+      "role": "registry of the container image and source of the base images",
+      "mode": "image push from the CI, base images pulled by the image build and by the cluster",
       "evidence": [
-        ".github/workflows/release.yml:57"
+        ".github/workflows/release.yml:57",
+        "Dockerfile:1",
+        "helm/opengist/templates/deployment.yaml:52"
       ],
-      "what": "docker.io/thomiceli/opengist.",
+      "what": "docker.io/thomiceli/opengist, and the official images alpine, golang, node and busybox.",
       "proof": [
         {
           "at": ".github/workflows/release.yml:57",
           "has": "docker.io/thomiceli/opengist"
+        }
+      ]
+    },
+    {
+      "name": "Bitnami Helm registry",
+      "type": "altro",
+      "position": "external",
+      "family": "provider",
+      "role": "Helm chart registry of the optional PostgreSQL subchart",
+      "mode": "OCI registry named in Chart.yaml, read by helm dependency update",
+      "evidence": [
+        "helm/opengist/Chart.yaml:13"
+      ],
+      "what": "The Bitnami charts on registry-1.docker.io, from which the postgresql chart comes.",
+      "proof": [
+        {
+          "at": "helm/opengist/Chart.yaml:13",
+          "has": "oci://registry-1.docker.io/bitnamicharts"
+        }
+      ]
+    },
+    {
+      "name": "Meilisearch chart repository",
+      "type": "altro",
+      "position": "external",
+      "family": "provider",
+      "role": "Helm chart repository of the optional Meilisearch subchart",
+      "mode": "HTTPS chart repository named in Chart.yaml, read by helm dependency update",
+      "evidence": [
+        "helm/opengist/Chart.yaml:17"
+      ],
+      "what": "The chart repository of the Meilisearch project on GitHub Pages.",
+      "proof": [
+        {
+          "at": "helm/opengist/Chart.yaml:17",
+          "has": "https://meilisearch.github.io/meilisearch-kubernetes"
         }
       ]
     },
@@ -3265,13 +3327,19 @@
         "Search index",
         "Bleve index",
         "Meilisearch",
-        "Gist"
+        "Gist",
+        "All gists"
       ],
       "entries": [
         {
           "node": "Search results",
           "kind": "controllo dell'interfaccia",
           "what": "the search box of the header (GET /-/search)"
+        },
+        {
+          "node": "All gists",
+          "kind": "controllo dell'interfaccia",
+          "what": "the same search box, when no index is enabled"
         }
       ],
       "effects": [
@@ -3279,6 +3347,11 @@
           "node": "Search results",
           "kind": "valore mostrato",
           "what": "the matching gists and the languages found"
+        },
+        {
+          "node": "All gists",
+          "kind": "valore mostrato",
+          "what": "the matching gists, when no index is enabled"
         }
       ],
       "arrows": [
@@ -3321,6 +3394,22 @@
           "kind": "legge",
           "cite": "internal/web/handlers/gist/all.go:285",
           "has": "db.GetAllGistsByIds(gistsIds)"
+        },
+        {
+          "from": "Visitor",
+          "to": "All gists",
+          "data": "search query, when no index is enabled",
+          "kind": "attiva",
+          "cite": "internal/web/server/router.go:185",
+          "has": "setAllGistsMode(\"search\")"
+        },
+        {
+          "from": "Gist",
+          "to": "All gists",
+          "data": "gists found by the database",
+          "kind": "legge",
+          "cite": "internal/web/handlers/gist/all.go:88",
+          "has": "db.GetAllGistsFromSearch("
         }
       ]
     },
@@ -3334,7 +3423,8 @@
         "Visitor",
         "Embedded gist",
         "Gist",
-        "Git repositories"
+        "Git repositories",
+        "Gist topic"
       ],
       "entries": [
         {
@@ -3374,6 +3464,14 @@
           "kind": "legge",
           "cite": "internal/web/handlers/gist/gist.go:171",
           "has": "gist.Files(\"HEAD\", true)"
+        },
+        {
+          "from": "Gist topic",
+          "to": "Embedded gist",
+          "data": "topics of the gist",
+          "kind": "legge",
+          "cite": "internal/web/handlers/gist/gist.go:80",
+          "has": "gist.GetTopics()"
         }
       ]
     },
@@ -3442,7 +3540,9 @@
         "Gist",
         "User",
         "Access token",
-        "Git repositories"
+        "Git repositories",
+        "LDAP directory",
+        "Log file"
       ],
       "entries": [
         {
@@ -3506,6 +3606,30 @@
           "kind": "legge",
           "cite": "internal/web/handlers/git/pack.go:55",
           "has": "exec.Command(\"git\", serviceType, \"--stateless-rpc\""
+        },
+        {
+          "from": "Git over HTTP",
+          "to": "LDAP directory",
+          "data": "username and password, when the user has no local password and LDAP is set",
+          "kind": "chiama",
+          "cite": "internal/auth/try_login.go:85",
+          "has": "ldap.Authenticate(username"
+        },
+        {
+          "from": "Git over HTTP",
+          "to": "Access token",
+          "data": "time of the last use of the token",
+          "kind": "scrive",
+          "cite": "internal/web/handlers/git/auth.go:44",
+          "has": "token.UpdateLastUsed()"
+        },
+        {
+          "from": "Git over HTTP",
+          "to": "Log file",
+          "data": "refused sign-in with the address of the client",
+          "kind": "scrive",
+          "cite": "internal/web/handlers/git/auth.go:41",
+          "has": "Invalid HTTP authentication attempt from "
         }
       ]
     },
@@ -3524,7 +3648,10 @@
         "Git hooks",
         "Internal API",
         "Gist",
-        "Search index"
+        "Search index",
+        "LDAP directory",
+        "Log file",
+        "Gist topic"
       ],
       "entries": [
         {
@@ -3622,6 +3749,70 @@
           "kind": "chiama",
           "cite": "internal/hooks/post_receive.go:153",
           "has": "gist.AddInIndex()"
+        },
+        {
+          "from": "Gist",
+          "to": "Git over HTTP",
+          "data": "gist by user and name",
+          "kind": "legge",
+          "cite": "internal/web/server/middlewares.go:555",
+          "has": "db.GetGist(userName, gistName)"
+        },
+        {
+          "from": "Git over HTTP",
+          "to": "LDAP directory",
+          "data": "username and password, when the user has no local password and LDAP is set",
+          "kind": "chiama",
+          "cite": "internal/auth/try_login.go:85",
+          "has": "ldap.Authenticate(username"
+        },
+        {
+          "from": "Git over HTTP",
+          "to": "Access token",
+          "data": "time of the last use of the token",
+          "kind": "scrive",
+          "cite": "internal/web/handlers/git/auth.go:44",
+          "has": "token.UpdateLastUsed()"
+        },
+        {
+          "from": "Git over HTTP",
+          "to": "Log file",
+          "data": "refused sign-in with the address of the client",
+          "kind": "scrive",
+          "cite": "internal/web/handlers/git/auth.go:41",
+          "has": "Invalid HTTP authentication attempt from "
+        },
+        {
+          "from": "Gist",
+          "to": "Internal API",
+          "data": "gist by the id the hook sends",
+          "kind": "legge",
+          "cite": "internal/web/handlers/ipc/hook.go:40",
+          "has": "db.GetGistByID(req.GistID)"
+        },
+        {
+          "from": "Internal API",
+          "to": "Git repositories",
+          "data": "HEAD set to the pushed branch, when it names no commit",
+          "kind": "scrive",
+          "cite": "internal/hooks/post_receive.go:73",
+          "has": "setSymbolicRef(repoDir, ref.RefName)"
+        },
+        {
+          "from": "Internal API",
+          "to": "Gist topic",
+          "data": "topics of the push options",
+          "kind": "scrive",
+          "cite": "internal/hooks/post_receive.go:115",
+          "has": "db.GistTopic{Topic: name}"
+        },
+        {
+          "from": "Internal API",
+          "to": "Gist",
+          "data": "gist removed when the push leaves no commit",
+          "kind": "scrive",
+          "cite": "internal/hooks/post_receive.go:143",
+          "has": "gist.Delete()"
         }
       ]
     },
@@ -3635,12 +3826,16 @@
         "Git client",
         "Git over HTTP",
         "User",
+        "Access token",
         "Gist",
         "Gist init queue entry",
         "Git repositories",
         "Git hooks",
         "Internal API",
-        "Search index"
+        "Search index",
+        "LDAP directory",
+        "Log file",
+        "Gist topic"
       ],
       "entries": [
         {
@@ -3677,6 +3872,14 @@
           "kind": "legge",
           "cite": "internal/web/handlers/git/init.go:52",
           "has": "authOrFail(ctx, username, password"
+        },
+        {
+          "from": "Access token",
+          "to": "Git over HTTP",
+          "data": "access token given as the password",
+          "kind": "legge",
+          "cite": "internal/web/handlers/git/auth.go:39",
+          "has": "auth.TryAuthenticationWithAccessToken("
         },
         {
           "from": "Git over HTTP",
@@ -3729,6 +3932,14 @@
         {
           "from": "Git hooks",
           "to": "Internal API",
+          "data": "changed files of the push, before it is accepted",
+          "kind": "chiama",
+          "cite": "internal/ipc/hooks.go:30",
+          "has": "/api/ipc/hook/pre-receive"
+        },
+        {
+          "from": "Git hooks",
+          "to": "Internal API",
           "data": "updated refs and push options",
           "kind": "chiama",
           "cite": "internal/ipc/hooks.go:55",
@@ -3749,6 +3960,54 @@
           "kind": "chiama",
           "cite": "internal/hooks/post_receive.go:153",
           "has": "gist.AddInIndex()"
+        },
+        {
+          "from": "Git over HTTP",
+          "to": "LDAP directory",
+          "data": "username and password, when the user has no local password and LDAP is set",
+          "kind": "chiama",
+          "cite": "internal/auth/try_login.go:85",
+          "has": "ldap.Authenticate(username"
+        },
+        {
+          "from": "Git over HTTP",
+          "to": "Access token",
+          "data": "time of the last use of the token",
+          "kind": "scrive",
+          "cite": "internal/web/handlers/git/auth.go:44",
+          "has": "token.UpdateLastUsed()"
+        },
+        {
+          "from": "Git over HTTP",
+          "to": "Log file",
+          "data": "refused sign-in with the address of the client",
+          "kind": "scrive",
+          "cite": "internal/web/handlers/git/auth.go:41",
+          "has": "Invalid HTTP authentication attempt from "
+        },
+        {
+          "from": "Gist",
+          "to": "Internal API",
+          "data": "gist by the id the hook sends",
+          "kind": "legge",
+          "cite": "internal/web/handlers/ipc/hook.go:40",
+          "has": "db.GetGistByID(req.GistID)"
+        },
+        {
+          "from": "Internal API",
+          "to": "Git repositories",
+          "data": "HEAD set to the pushed branch, when it names no commit",
+          "kind": "scrive",
+          "cite": "internal/hooks/post_receive.go:73",
+          "has": "setSymbolicRef(repoDir, ref.RefName)"
+        },
+        {
+          "from": "Internal API",
+          "to": "Gist topic",
+          "data": "topics of the push options",
+          "kind": "scrive",
+          "cite": "internal/hooks/post_receive.go:115",
+          "has": "db.GistTopic{Topic: name}"
         }
       ]
     },
@@ -3762,8 +4021,15 @@
         "Git client",
         "Git over HTTP",
         "User",
+        "Access token",
         "Gist",
-        "Git repositories"
+        "Git repositories",
+        "Git hooks",
+        "Internal API",
+        "Search index",
+        "LDAP directory",
+        "Log file",
+        "Gist topic"
       ],
       "entries": [
         {
@@ -3802,6 +4068,14 @@
           "has": "authOrFail(ctx, username, password"
         },
         {
+          "from": "Access token",
+          "to": "Git over HTTP",
+          "data": "access token given as the password",
+          "kind": "legge",
+          "cite": "internal/web/handlers/git/auth.go:39",
+          "has": "auth.TryAuthenticationWithAccessToken("
+        },
+        {
           "from": "Git over HTTP",
           "to": "Git repositories",
           "data": "new bare repository",
@@ -3824,6 +4098,94 @@
           "kind": "scrive",
           "cite": "internal/web/handlers/git/pack.go:55",
           "has": "exec.Command(\"git\", serviceType, \"--stateless-rpc\""
+        },
+        {
+          "from": "Git repositories",
+          "to": "Git hooks",
+          "data": "pre-receive and post-receive hook run",
+          "kind": "attiva",
+          "cite": "internal/git/commands.go:751",
+          "has": "hook %s"
+        },
+        {
+          "from": "Git hooks",
+          "to": "Internal API",
+          "data": "changed files of the push, before it is accepted",
+          "kind": "chiama",
+          "cite": "internal/ipc/hooks.go:30",
+          "has": "/api/ipc/hook/pre-receive"
+        },
+        {
+          "from": "Git hooks",
+          "to": "Internal API",
+          "data": "updated refs and push options",
+          "kind": "chiama",
+          "cite": "internal/ipc/hooks.go:55",
+          "has": "/api/ipc/hook/post-receive"
+        },
+        {
+          "from": "Internal API",
+          "to": "Gist",
+          "data": "metadata from push options, preview and number of files",
+          "kind": "scrive",
+          "cite": "internal/hooks/post_receive.go:149",
+          "has": "gist.UpdatePreviewAndCount(true)"
+        },
+        {
+          "from": "Internal API",
+          "to": "Search index",
+          "data": "gist to index",
+          "kind": "chiama",
+          "cite": "internal/hooks/post_receive.go:153",
+          "has": "gist.AddInIndex()"
+        },
+        {
+          "from": "Git over HTTP",
+          "to": "LDAP directory",
+          "data": "username and password, when the user has no local password and LDAP is set",
+          "kind": "chiama",
+          "cite": "internal/auth/try_login.go:85",
+          "has": "ldap.Authenticate(username"
+        },
+        {
+          "from": "Git over HTTP",
+          "to": "Access token",
+          "data": "time of the last use of the token",
+          "kind": "scrive",
+          "cite": "internal/web/handlers/git/auth.go:44",
+          "has": "token.UpdateLastUsed()"
+        },
+        {
+          "from": "Git over HTTP",
+          "to": "Log file",
+          "data": "refused sign-in with the address of the client",
+          "kind": "scrive",
+          "cite": "internal/web/handlers/git/auth.go:41",
+          "has": "Invalid HTTP authentication attempt from "
+        },
+        {
+          "from": "Gist",
+          "to": "Internal API",
+          "data": "gist by the id the hook sends",
+          "kind": "legge",
+          "cite": "internal/web/handlers/ipc/hook.go:40",
+          "has": "db.GetGistByID(req.GistID)"
+        },
+        {
+          "from": "Internal API",
+          "to": "Git repositories",
+          "data": "HEAD set to the pushed branch, when it names no commit",
+          "kind": "scrive",
+          "cite": "internal/hooks/post_receive.go:73",
+          "has": "setSymbolicRef(repoDir, ref.RefName)"
+        },
+        {
+          "from": "Internal API",
+          "to": "Gist topic",
+          "data": "topics of the push options",
+          "kind": "scrive",
+          "cite": "internal/hooks/post_receive.go:115",
+          "has": "db.GistTopic{Topic: name}"
         }
       ]
     },
@@ -3838,7 +4200,8 @@
         "Git over SSH",
         "SSH key",
         "Gist",
-        "Git repositories"
+        "Git repositories",
+        "Log file"
       ],
       "entries": [
         {
@@ -3894,6 +4257,22 @@
           "kind": "legge",
           "cite": "internal/ssh/git_ssh.go:103",
           "has": "exec.Command(\"git\", verb, repositoryPath)"
+        },
+        {
+          "from": "Git over SSH",
+          "to": "SSH key",
+          "data": "time of the last use",
+          "kind": "scrive",
+          "cite": "internal/ssh/git_ssh.go:78",
+          "has": "db.SSHKeyLastUsedNow(pubKey.Content)"
+        },
+        {
+          "from": "Git over SSH",
+          "to": "Log file",
+          "data": "refused key with the address of the client",
+          "kind": "scrive",
+          "cite": "internal/ssh/git_ssh.go:72",
+          "has": "Invalid SSH authentication attempt from "
         }
       ]
     },
@@ -3911,7 +4290,8 @@
         "Git repositories",
         "Git hooks",
         "Internal API",
-        "Search index"
+        "Search index",
+        "Log file"
       ],
       "entries": [
         {
@@ -4012,6 +4392,14 @@
           "kind": "chiama",
           "cite": "internal/ssh/git_ssh.go:132",
           "has": "gist.AddInIndex()"
+        },
+        {
+          "from": "Git over SSH",
+          "to": "Log file",
+          "data": "refused key with the address of the client",
+          "kind": "scrive",
+          "cite": "internal/ssh/git_ssh.go:72",
+          "has": "Invalid SSH authentication attempt from "
         }
       ]
     },
@@ -4031,7 +4419,9 @@
         "Gist",
         "Git repositories",
         "Git hooks",
-        "Search index"
+        "Search index",
+        "Log file",
+        "Gist topic"
       ],
       "entries": [
         {
@@ -4063,8 +4453,8 @@
           "to": "OpenSSH server",
           "data": "SSH session with a public key and a git command",
           "kind": "chiama",
-          "cite": "internal/cli/keys.go:25",
-          "has": "AuthorizedKeysCommand"
+          "cite": "docs/administration/openssh.md:127",
+          "has": "git clone gist@gist.example.com"
         },
         {
           "from": "authorized_keys file",
@@ -4143,8 +4533,8 @@
           "to": "Internal API",
           "data": "updated refs and push options, for the gist id the shell sets",
           "kind": "chiama",
-          "cite": "internal/cli/shell.go:70",
-          "has": "OPENGIST_REPOSITORY_ID="
+          "cite": "internal/ipc/hooks.go:55",
+          "has": "/api/ipc/hook/post-receive"
         },
         {
           "from": "Internal API",
@@ -4161,6 +4551,54 @@
           "kind": "chiama",
           "cite": "internal/hooks/post_receive.go:153",
           "has": "gist.AddInIndex()"
+        },
+        {
+          "from": "Internal API",
+          "to": "Log file",
+          "data": "refused key with the address of the client",
+          "kind": "scrive",
+          "cite": "internal/ssh/git_ssh.go:72",
+          "has": "Invalid SSH authentication attempt from "
+        },
+        {
+          "from": "Internal API",
+          "to": "SSH key",
+          "data": "time of the last use",
+          "kind": "scrive",
+          "cite": "internal/ssh/git_ssh.go:78",
+          "has": "db.SSHKeyLastUsedNow(pubKey.Content)"
+        },
+        {
+          "from": "Gist",
+          "to": "Internal API",
+          "data": "gist by the id the hook sends",
+          "kind": "legge",
+          "cite": "internal/web/handlers/ipc/hook.go:40",
+          "has": "db.GetGistByID(req.GistID)"
+        },
+        {
+          "from": "Internal API",
+          "to": "Git repositories",
+          "data": "HEAD set to the pushed branch, when it names no commit",
+          "kind": "scrive",
+          "cite": "internal/hooks/post_receive.go:73",
+          "has": "setSymbolicRef(repoDir, ref.RefName)"
+        },
+        {
+          "from": "Internal API",
+          "to": "Gist topic",
+          "data": "topics of the push options",
+          "kind": "scrive",
+          "cite": "internal/hooks/post_receive.go:115",
+          "has": "db.GistTopic{Topic: name}"
+        },
+        {
+          "from": "Internal API",
+          "to": "Gist",
+          "data": "gist removed when the push leaves no commit",
+          "kind": "scrive",
+          "cite": "internal/hooks/post_receive.go:143",
+          "has": "gist.Delete()"
         }
       ]
     },
@@ -4178,7 +4616,8 @@
         "Passkey",
         "TOTP secret",
         "Sessions",
-        "Multi-factor authentication"
+        "Multi-factor authentication",
+        "Log file"
       ],
       "entries": [
         {
@@ -4263,6 +4702,14 @@
           "kind": "scrive",
           "cite": "internal/web/handlers/auth/password.go:156",
           "has": "ctx.SaveSession(sess)"
+        },
+        {
+          "from": "Login",
+          "to": "Log file",
+          "data": "refused attempt with its address, the line the fail2ban guide filters",
+          "kind": "scrive",
+          "cite": "internal/web/handlers/auth/password.go:135",
+          "has": "Invalid HTTP authentication attempt from "
         }
       ]
     },
@@ -4405,32 +4852,32 @@
           "to": "GitHub OAuth",
           "data": "authorization request and code exchange",
           "kind": "chiama",
-          "cite": "internal/auth/oauth/github.go:23",
-          "has": "github.New("
+          "cite": "internal/auth/oauth/github.go:37",
+          "has": "gothic.BeginAuthHandler("
         },
         {
           "from": "OAuth sign-in",
           "to": "GitLab OAuth",
           "data": "authorization request and code exchange",
           "kind": "chiama",
-          "cite": "internal/auth/oauth/gitlab.go:26",
-          "has": "gitlab.NewCustomisedURL("
+          "cite": "internal/auth/oauth/gitlab.go:43",
+          "has": "gothic.BeginAuthHandler("
         },
         {
           "from": "OAuth sign-in",
           "to": "Gitea",
           "data": "authorization request and code exchange",
           "kind": "chiama",
-          "cite": "internal/auth/oauth/gitea.go:23",
-          "has": "gitea.NewCustomisedURL("
+          "cite": "internal/auth/oauth/gitea.go:40",
+          "has": "gothic.BeginAuthHandler("
         },
         {
           "from": "OAuth sign-in",
           "to": "OpenID Connect provider",
           "data": "authorization request with PKCE and code exchange",
           "kind": "chiama",
-          "cite": "internal/auth/oauth/openid.go:28",
-          "has": "openidConnect.New("
+          "cite": "internal/auth/oauth/openid.go:52",
+          "has": "gothic.BeginAuthHandler("
         },
         {
           "from": "GitHub OAuth",
@@ -5059,7 +5506,8 @@
         "User",
         "Git repositories",
         "Avatars",
-        "authorized_keys file"
+        "authorized_keys file",
+        "Gist"
       ],
       "entries": [
         {
@@ -5115,6 +5563,14 @@
           "kind": "scrive",
           "cite": "internal/web/handlers/settings/account.go:49",
           "has": "SyncAuthorizedKeysLogged()"
+        },
+        {
+          "from": "Account",
+          "to": "Gist",
+          "data": "gists of the user removed",
+          "kind": "scrive",
+          "cite": "internal/db/user.go:92",
+          "has": "Delete(&Gist{})"
         }
       ]
     },
@@ -5207,7 +5663,9 @@
         "Signed-in user",
         "Gist page",
         "Git repositories",
-        "Gist"
+        "Gist",
+        "Git hooks",
+        "Internal API"
       ],
       "entries": [
         {
@@ -5247,6 +5705,22 @@
           "kind": "scrive",
           "cite": "internal/web/handlers/gist/edit.go:54",
           "has": "gist.UpdatePreviewAndCount(true)"
+        },
+        {
+          "from": "Git repositories",
+          "to": "Git hooks",
+          "data": "pre-receive hook run by the push of the temporary clone",
+          "kind": "attiva",
+          "cite": "internal/git/commands.go:524",
+          "has": "\"push\""
+        },
+        {
+          "from": "Git hooks",
+          "to": "Internal API",
+          "data": "changed files of the commit",
+          "kind": "chiama",
+          "cite": "internal/ipc/hooks.go:30",
+          "has": "/api/ipc/hook/pre-receive"
         }
       ]
     },
@@ -5570,7 +6044,8 @@
         "Web app",
         "User",
         "Browser",
-        "Gravatar"
+        "Gravatar",
+        "GitHub OAuth"
       ],
       "entries": [
         {
@@ -5610,6 +6085,14 @@
           "kind": "chiama",
           "cite": "internal/web/server/renderer.go:92",
           "has": "https://www.gravatar.com/avatar/"
+        },
+        {
+          "from": "Browser",
+          "to": "GitHub OAuth",
+          "data": "avatar image of an account linked to GitHub",
+          "kind": "chiama",
+          "cite": "internal/auth/oauth/github.go:83",
+          "has": "https://avatars.githubusercontent.com/u/"
         }
       ]
     },
@@ -5714,32 +6197,32 @@
           "to": "GitHub OAuth",
           "data": "authorization request and code exchange",
           "kind": "chiama",
-          "cite": "internal/auth/oauth/github.go:23",
-          "has": "github.New("
+          "cite": "internal/auth/oauth/github.go:37",
+          "has": "gothic.BeginAuthHandler("
         },
         {
           "from": "OAuth sign-in",
           "to": "GitLab OAuth",
           "data": "authorization request and code exchange, then the avatar",
           "kind": "chiama",
-          "cite": "internal/auth/oauth/gitlab.go:26",
-          "has": "gitlab.NewCustomisedURL("
+          "cite": "internal/auth/oauth/gitlab.go:43",
+          "has": "gothic.BeginAuthHandler("
         },
         {
           "from": "OAuth sign-in",
           "to": "Gitea",
           "data": "authorization request and code exchange",
           "kind": "chiama",
-          "cite": "internal/auth/oauth/gitea.go:23",
-          "has": "gitea.NewCustomisedURL("
+          "cite": "internal/auth/oauth/gitea.go:40",
+          "has": "gothic.BeginAuthHandler("
         },
         {
           "from": "OAuth sign-in",
           "to": "OpenID Connect provider",
           "data": "authorization request with PKCE and code exchange",
           "kind": "chiama",
-          "cite": "internal/auth/oauth/openid.go:28",
-          "has": "openidConnect.New("
+          "cite": "internal/auth/oauth/openid.go:52",
+          "has": "gothic.BeginAuthHandler("
         },
         {
           "from": "OAuth sign-in",
@@ -5748,6 +6231,46 @@
           "kind": "scrive",
           "cite": "internal/web/handlers/auth/oauth.go:110",
           "has": "currUser.Update()"
+        },
+        {
+          "from": "GitHub OAuth",
+          "to": "OAuth sign-in",
+          "data": "redirect with the authorization code",
+          "kind": "chiama",
+          "cite": "internal/auth/oauth/github.go:26",
+          "has": "/oauth/github/callback"
+        },
+        {
+          "from": "GitLab OAuth",
+          "to": "OAuth sign-in",
+          "data": "redirect with the authorization code",
+          "kind": "chiama",
+          "cite": "internal/auth/oauth/gitlab.go:29",
+          "has": "/oauth/gitlab/callback"
+        },
+        {
+          "from": "Gitea",
+          "to": "OAuth sign-in",
+          "data": "redirect with the authorization code",
+          "kind": "chiama",
+          "cite": "internal/auth/oauth/gitea.go:26",
+          "has": "/oauth/gitea/callback"
+        },
+        {
+          "from": "OpenID Connect provider",
+          "to": "OAuth sign-in",
+          "data": "redirect with the authorization code",
+          "kind": "chiama",
+          "cite": "internal/auth/oauth/openid.go:31",
+          "has": "/oauth/openid-connect/callback"
+        },
+        {
+          "from": "User",
+          "to": "OAuth sign-in",
+          "data": "account the provider identity is already linked to",
+          "kind": "legge",
+          "cite": "internal/web/handlers/auth/oauth.go:97",
+          "has": "db.GetUserByProvider(user.UserID"
         }
       ]
     },
@@ -6264,6 +6787,14 @@
           "kind": "scrive",
           "cite": "internal/web/handlers/admin/admin.go:202",
           "has": "invitation.Delete()"
+        },
+        {
+          "from": "Invitation",
+          "to": "Invitations - Admin panel",
+          "data": "invitations of the instance",
+          "kind": "legge",
+          "cite": "internal/web/handlers/admin/admin.go:161",
+          "has": "db.GetAllInvitations()"
         }
       ]
     },
@@ -6279,7 +6810,10 @@
         "Access token",
         "Git repositories",
         "Gist",
-        "Gist language"
+        "Gist language",
+        "Git hooks",
+        "Internal API",
+        "Gist topic"
       ],
       "entries": [
         {
@@ -6340,6 +6874,46 @@
           "kind": "scrive",
           "cite": "internal/web/handlers/api/v1/gist_edit.go:209",
           "has": "g.UpdateLanguages()"
+        },
+        {
+          "from": "Git repositories",
+          "to": "Git hooks",
+          "data": "pre-receive hook run by the push of the temporary clone",
+          "kind": "attiva",
+          "cite": "internal/git/commands.go:524",
+          "has": "\"push\""
+        },
+        {
+          "from": "Git hooks",
+          "to": "Internal API",
+          "data": "changed files of the commit",
+          "kind": "chiama",
+          "cite": "internal/ipc/hooks.go:30",
+          "has": "/api/ipc/hook/pre-receive"
+        },
+        {
+          "from": "Gists API",
+          "to": "Gist topic",
+          "data": "topics removed: the gist is loaded without them and saved",
+          "kind": "scrive",
+          "cite": "internal/db/gist.go:612",
+          "has": "Delete(&GistTopic{})"
+        },
+        {
+          "from": "Gist",
+          "to": "Gists API",
+          "data": "gist by uuid",
+          "kind": "legge",
+          "cite": "internal/web/handlers/api/v1/gist.go:25",
+          "has": "db.GetGistByUUID(uuid)"
+        },
+        {
+          "from": "Gists API",
+          "to": "Access token",
+          "data": "time of the last use of the token",
+          "kind": "scrive",
+          "cite": "internal/web/server/middlewares.go:621",
+          "has": "tok.UpdateLastUsed()"
         }
       ]
     },
@@ -6354,7 +6928,8 @@
         "Gists API",
         "Gist",
         "Git repositories",
-        "Search index"
+        "Search index",
+        "Access token"
       ],
       "entries": [
         {
@@ -6402,6 +6977,30 @@
           "kind": "chiama",
           "cite": "internal/db/gist.go:112",
           "has": "gist.RemoveFromIndex()"
+        },
+        {
+          "from": "Access token",
+          "to": "Gists API",
+          "data": "token of the Authorization header",
+          "kind": "legge",
+          "cite": "internal/web/server/middlewares.go:603",
+          "has": "db.GetAccessTokenByToken(plain)"
+        },
+        {
+          "from": "Gist",
+          "to": "Gists API",
+          "data": "gist by uuid",
+          "kind": "legge",
+          "cite": "internal/web/handlers/api/v1/gist.go:25",
+          "has": "db.GetGistByUUID(uuid)"
+        },
+        {
+          "from": "Gists API",
+          "to": "Access token",
+          "data": "time of the last use of the token",
+          "kind": "scrive",
+          "cite": "internal/web/server/middlewares.go:621",
+          "has": "tok.UpdateLastUsed()"
         }
       ]
     },
@@ -6415,7 +7014,8 @@
         "Signed-in user",
         "Gists API",
         "Gist",
-        "Git repositories"
+        "Git repositories",
+        "Access token"
       ],
       "entries": [
         {
@@ -6460,6 +7060,30 @@
           "kind": "scrive",
           "cite": "internal/web/handlers/api/v1/gist_forks.go:168",
           "has": "parent.ForkClone("
+        },
+        {
+          "from": "Access token",
+          "to": "Gists API",
+          "data": "token of the Authorization header",
+          "kind": "legge",
+          "cite": "internal/web/server/middlewares.go:603",
+          "has": "db.GetAccessTokenByToken(plain)"
+        },
+        {
+          "from": "Gist",
+          "to": "Gists API",
+          "data": "gist by uuid",
+          "kind": "legge",
+          "cite": "internal/web/handlers/api/v1/gist.go:25",
+          "has": "db.GetGistByUUID(uuid)"
+        },
+        {
+          "from": "Gists API",
+          "to": "Access token",
+          "data": "time of the last use of the token",
+          "kind": "scrive",
+          "cite": "internal/web/server/middlewares.go:621",
+          "has": "tok.UpdateLastUsed()"
         }
       ]
     },
@@ -6472,7 +7096,9 @@
       "nodes": [
         "Signed-in user",
         "Gists API",
-        "Like"
+        "Like",
+        "Gist",
+        "Access token"
       ],
       "entries": [
         {
@@ -6504,6 +7130,38 @@
           "kind": "scrive",
           "cite": "internal/web/handlers/api/v1/gist_like.go:67",
           "has": "g.AppendUserLike(ctx.User)"
+        },
+        {
+          "from": "Gists API",
+          "to": "Gist",
+          "data": "number of likes",
+          "kind": "scrive",
+          "cite": "internal/db/gist.go:640",
+          "has": "nb_likes"
+        },
+        {
+          "from": "Access token",
+          "to": "Gists API",
+          "data": "token of the Authorization header",
+          "kind": "legge",
+          "cite": "internal/web/server/middlewares.go:603",
+          "has": "db.GetAccessTokenByToken(plain)"
+        },
+        {
+          "from": "Gist",
+          "to": "Gists API",
+          "data": "gist by uuid",
+          "kind": "legge",
+          "cite": "internal/web/handlers/api/v1/gist.go:25",
+          "has": "db.GetGistByUUID(uuid)"
+        },
+        {
+          "from": "Gists API",
+          "to": "Access token",
+          "data": "time of the last use of the token",
+          "kind": "scrive",
+          "cite": "internal/web/server/middlewares.go:621",
+          "has": "tok.UpdateLastUsed()"
         }
       ]
     },
@@ -6592,6 +7250,14 @@
           "kind": "scrive",
           "cite": "docs/.vitepress/theme/components/home/Hero.vue:34",
           "has": "localStorage.setItem(STARS_KEY"
+        },
+        {
+          "from": "Home",
+          "to": "GitHub",
+          "data": "logo of the project",
+          "kind": "chiama",
+          "cite": "docs/.vitepress/theme/components/home/Hero.vue:72",
+          "has": "raw.githubusercontent.com/thomiceli/opengist"
         }
       ]
     },
@@ -6686,7 +7352,9 @@
         "Users - Admin panel",
         "User",
         "Git repositories",
-        "authorized_keys file"
+        "authorized_keys file",
+        "Avatars",
+        "Gist"
       ],
       "entries": [
         {
@@ -6734,6 +7402,30 @@
           "kind": "scrive",
           "cite": "internal/web/handlers/admin/admin.go:110",
           "has": "SyncAuthorizedKeysLogged()"
+        },
+        {
+          "from": "Users - Admin panel",
+          "to": "Avatars",
+          "data": "uploaded avatar removed",
+          "kind": "scrive",
+          "cite": "internal/db/user.go:104",
+          "has": "os.Remove("
+        },
+        {
+          "from": "Users - Admin panel",
+          "to": "Gist",
+          "data": "gists of the user removed",
+          "kind": "scrive",
+          "cite": "internal/db/user.go:92",
+          "has": "Delete(&Gist{})"
+        },
+        {
+          "from": "User",
+          "to": "Users - Admin panel",
+          "data": "page of users",
+          "kind": "legge",
+          "cite": "internal/web/handlers/admin/admin.go:71",
+          "has": "db.GetAllUsers("
         }
       ]
     },
@@ -6796,6 +7488,14 @@
           "kind": "chiama",
           "cite": "internal/web/handlers/admin/admin.go:126",
           "has": "gist.RemoveFromIndex()"
+        },
+        {
+          "from": "Gist",
+          "to": "Gists - Admin panel",
+          "data": "page of gists",
+          "kind": "legge",
+          "cite": "internal/web/handlers/admin/admin.go:89",
+          "has": "db.GetAllGists("
         }
       ]
     },
@@ -6858,7 +7558,8 @@
         "Git repositories",
         "Gist",
         "Gist language",
-        "Search index"
+        "Search index",
+        "authorized_keys file"
       ],
       "entries": [
         {
@@ -6940,6 +7641,14 @@
           "kind": "chiama",
           "cite": "internal/actions/actions.go:193",
           "has": "index.AddInIndex(indexedGist)"
+        },
+        {
+          "from": "Maintenance actions",
+          "to": "authorized_keys file",
+          "data": "managed block rewritten, when the server manages the file",
+          "kind": "scrive",
+          "cite": "internal/actions/actions.go:218",
+          "has": "ssh.SyncAuthorizedKeys()"
         }
       ]
     },
@@ -6955,7 +7664,10 @@
         "Access token",
         "Git repositories",
         "Gist",
-        "Search index"
+        "Search index",
+        "Git hooks",
+        "Internal API",
+        "Gist language"
       ],
       "entries": [
         {
@@ -7016,6 +7728,38 @@
           "kind": "chiama",
           "cite": "internal/web/handlers/api/v1/gist_edit.go:113",
           "has": "gist.AddInIndex()"
+        },
+        {
+          "from": "Git repositories",
+          "to": "Git hooks",
+          "data": "pre-receive hook run by the push of the temporary clone",
+          "kind": "attiva",
+          "cite": "internal/git/commands.go:524",
+          "has": "\"push\""
+        },
+        {
+          "from": "Git hooks",
+          "to": "Internal API",
+          "data": "changed files of the commit",
+          "kind": "chiama",
+          "cite": "internal/ipc/hooks.go:30",
+          "has": "/api/ipc/hook/pre-receive"
+        },
+        {
+          "from": "Gists API",
+          "to": "Gist language",
+          "data": "languages found in the files",
+          "kind": "scrive",
+          "cite": "internal/web/handlers/api/v1/gist_edit.go:114",
+          "has": "gist.UpdateLanguages()"
+        },
+        {
+          "from": "Gists API",
+          "to": "Access token",
+          "data": "time of the last use of the token",
+          "kind": "scrive",
+          "cite": "internal/web/server/middlewares.go:621",
+          "has": "tok.UpdateLastUsed()"
         }
       ]
     },
@@ -7082,7 +7826,8 @@
         "Signed-in user",
         "Users API",
         "User",
-        "Git repositories"
+        "Git repositories",
+        "Access token"
       ],
       "entries": [
         {
@@ -7122,6 +7867,22 @@
           "kind": "scrive",
           "cite": "internal/web/handlers/api/v1/user.go:86",
           "has": "user.Update()"
+        },
+        {
+          "from": "Access token",
+          "to": "Users API",
+          "data": "token of the Authorization header",
+          "kind": "legge",
+          "cite": "internal/web/server/middlewares.go:603",
+          "has": "db.GetAccessTokenByToken(plain)"
+        },
+        {
+          "from": "Users API",
+          "to": "Access token",
+          "data": "time of the last use of the token",
+          "kind": "scrive",
+          "cite": "internal/web/server/middlewares.go:621",
+          "has": "tok.UpdateLastUsed()"
         }
       ]
     },
@@ -7268,7 +8029,8 @@
         "Maintenance actions",
         "Action lock",
         "Gist",
-        "Git repositories"
+        "Git repositories",
+        "Search index"
       ],
       "entries": [
         {
@@ -7316,6 +8078,14 @@
           "kind": "scrive",
           "cite": "internal/db/gist.go:111",
           "has": "gist.DeleteRepository()"
+        },
+        {
+          "from": "Expired gists cleanup",
+          "to": "Search index",
+          "data": "ids of the deleted gists",
+          "kind": "chiama",
+          "cite": "internal/db/gist.go:112",
+          "has": "gist.RemoveFromIndex()"
         }
       ]
     },
@@ -7329,7 +8099,8 @@
         "Authorized keys sync",
         "Maintenance actions",
         "SSH key",
-        "authorized_keys file"
+        "authorized_keys file",
+        "Action lock"
       ],
       "entries": [
         {
@@ -7353,6 +8124,14 @@
           "kind": "attiva",
           "cite": "internal/actions/cron.go:24",
           "has": "c.AddFunc(a.spec"
+        },
+        {
+          "from": "Authorized keys sync",
+          "to": "Action lock",
+          "data": "lease of one hour",
+          "kind": "scrive",
+          "cite": "internal/actions/actions.go:86",
+          "has": "db.AcquireLock(actionType, lockLease)"
         },
         {
           "from": "SSH key",
@@ -7399,7 +8178,11 @@
         "Git over SSH",
         "SSH host key",
         "Maintenance actions",
-        "Metrics server"
+        "Metrics server",
+        "Data directory",
+        "Gist init queue entry",
+        "Migration version",
+        "Sessions"
       ],
       "entries": [
         {
@@ -7533,10 +8316,10 @@
         {
           "from": "Search index",
           "to": "Meilisearch",
-          "data": "client and index settings",
+          "data": "index looked up, created when missing, and its settings",
           "kind": "chiama",
-          "cite": "internal/index/meilisearch.go:52",
-          "has": "meilisearch.New(i.host"
+          "cite": "internal/index/meilisearch.go:53",
+          "has": "i.client.GetIndex(i.indexName)"
         },
         {
           "from": "Start command",
@@ -7585,6 +8368,38 @@
           "kind": "attiva",
           "cite": "internal/cli/main.go:50",
           "has": "metricsServer.Start()"
+        },
+        {
+          "from": "Start command",
+          "to": "Data directory",
+          "data": "folders of the sessions, the repositories, the temporary clones and the custom assets",
+          "kind": "scrive",
+          "cite": "internal/cli/main.go:117",
+          "has": "os.MkdirAll("
+        },
+        {
+          "from": "Start command",
+          "to": "Gist init queue entry",
+          "data": "entries of pushes never finished, deleted",
+          "kind": "scrive",
+          "cite": "internal/db/db.go:164",
+          "has": "Delete(&GistInitQueue{})"
+        },
+        {
+          "from": "Start command",
+          "to": "Migration version",
+          "data": "number of the last migration applied",
+          "kind": "scrive",
+          "cite": "internal/db/migration.go:79",
+          "has": "db.Save(&currentVersion)"
+        },
+        {
+          "from": "Web app",
+          "to": "Sessions",
+          "data": "key that encrypts the sessions, generated at the first start",
+          "kind": "scrive",
+          "cite": "internal/web/context/store.go:29",
+          "has": "session-encrypt.key"
         }
       ]
     },
@@ -7961,7 +8776,9 @@
         "GitHub Container Registry",
         "Docker Hub",
         "Helm chart",
-        "Static site repository"
+        "Static site repository",
+        "Bitnami Helm registry",
+        "Meilisearch chart repository"
       ],
       "entries": [
         {
@@ -8048,6 +8865,38 @@
           "kind": "trasferisce",
           "cite": ".github/workflows/helm.yml:42",
           "has": "target-repo/srv/helm/"
+        },
+        {
+          "from": "Docker Hub",
+          "to": "Docker image",
+          "data": "base images alpine, golang and node",
+          "kind": "legge",
+          "cite": "Dockerfile:1",
+          "has": "alpine:3.24"
+        },
+        {
+          "from": "Bitnami Helm registry",
+          "to": "Helm chart",
+          "data": "postgresql chart 16.7.27",
+          "kind": "legge",
+          "cite": ".github/workflows/helm.yml:22",
+          "has": "helm dependency update"
+        },
+        {
+          "from": "Meilisearch chart repository",
+          "to": "Helm chart",
+          "data": "meilisearch chart 0.26.0",
+          "kind": "legge",
+          "cite": ".github/workflows/helm.yml:22",
+          "has": "helm dependency update"
+        },
+        {
+          "from": "Static site repository",
+          "to": "Helm chart",
+          "data": "index already published at helm.opengist.io, to merge",
+          "kind": "legge",
+          "cite": ".github/workflows/helm.yml:30",
+          "has": "https://helm.opengist.io/index.yaml"
         }
       ]
     },
@@ -8096,6 +8945,54 @@
       ]
     },
     {
+      "name": "Update of the dependencies",
+      "area": "esercizio",
+      "types": [
+        "devops",
+        "operativo"
+      ],
+      "nodes": [
+        "Dependabot",
+        "Opengist",
+        "Docker image"
+      ],
+      "entries": [
+        {
+          "node": "Dependabot",
+          "kind": "orario",
+          "what": "every week for the GitHub Actions and for the base images"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Opengist",
+          "what": "a pull request that updates the workflows"
+        },
+        {
+          "node": "Docker image",
+          "what": "a pull request that updates the base images of the Dockerfile"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Dependabot",
+          "to": "Opengist",
+          "data": "pull request with the new versions of the GitHub Actions",
+          "kind": "trasferisce",
+          "cite": ".github/dependabot.yml:3",
+          "has": "package-ecosystem: \"github-actions\""
+        },
+        {
+          "from": "Dependabot",
+          "to": "Docker image",
+          "data": "pull request with the new versions of the base images",
+          "kind": "trasferisce",
+          "cite": ".github/dependabot.yml:7",
+          "has": "package-ecosystem: \"docker\""
+        }
+      ]
+    },
+    {
       "name": "Kubernetes installation",
       "area": "esercizio",
       "types": [
@@ -8105,7 +9002,11 @@
         "Operator",
         "Helm chart",
         "Kubernetes",
-        "GitHub Container Registry"
+        "GitHub Container Registry",
+        "Docker Hub",
+        "Postgres",
+        "Meilisearch",
+        "Docker image"
       ],
       "entries": [
         {
@@ -8145,6 +9046,38 @@
           "kind": "legge",
           "cite": "helm/opengist/values.yaml:19",
           "has": "ghcr.io/thomiceli/opengist"
+        },
+        {
+          "from": "Docker Hub",
+          "to": "Kubernetes",
+          "data": "busybox image of the init container that copies the configuration",
+          "kind": "legge",
+          "cite": "helm/opengist/templates/deployment.yaml:52",
+          "has": "busybox:1.37"
+        },
+        {
+          "from": "Helm chart",
+          "to": "Postgres",
+          "data": "subchart installed when postgresql.enabled is true",
+          "kind": "usa",
+          "cite": "helm/opengist/Chart.yaml:15",
+          "has": "postgresql.enabled"
+        },
+        {
+          "from": "Helm chart",
+          "to": "Meilisearch",
+          "data": "subchart installed when meilisearch.enabled is true",
+          "kind": "usa",
+          "cite": "helm/opengist/Chart.yaml:19",
+          "has": "meilisearch.enabled"
+        },
+        {
+          "from": "Kubernetes",
+          "to": "Docker image",
+          "data": "container of the pod, with the configuration and the data volume mounted",
+          "kind": "attiva",
+          "cite": "helm/opengist/templates/deployment.yaml:68",
+          "has": ".Values.image.repository"
         }
       ]
     },
@@ -8211,6 +9144,360 @@
           "kind": "trasferisce",
           "cite": "internal/web/server/renderer.go:105",
           "has": "http://localhost:16157/"
+        }
+      ]
+    },
+    {
+      "name": "Sign-in requirement for visitors",
+      "area": "accesso e identità",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Visitor",
+        "All gists",
+        "Admin setting",
+        "Login"
+      ],
+      "entries": [
+        {
+          "node": "All gists",
+          "kind": "rotta",
+          "what": "a list or a gist asked by a person who is not signed in"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Login",
+          "kind": "valore mostrato",
+          "what": "the login form with a message, when the instance requires a login"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Visitor",
+          "to": "All gists",
+          "data": "address of a list without a session",
+          "kind": "attiva",
+          "cite": "internal/web/server/router.go:176",
+          "has": "checkRequireLogin"
+        },
+        {
+          "from": "Admin setting",
+          "to": "All gists",
+          "data": "switches require-login and allow-gists-without-login",
+          "kind": "legge",
+          "cite": "internal/web/server/middlewares.go:251",
+          "has": "auth.ShouldAllowUnauthenticatedGistAccess("
+        },
+        {
+          "from": "All gists",
+          "to": "Login",
+          "data": "redirect when the visitor is not allowed",
+          "kind": "attiva",
+          "cite": "internal/web/server/middlewares.go:258",
+          "has": "ctx.RedirectTo(\"/-/login\")"
+        }
+      ]
+    },
+    {
+      "name": "Error page display",
+      "area": "funzioni principali",
+      "types": [
+        "tecnico"
+      ],
+      "nodes": [
+        "Visitor",
+        "Web app",
+        "Log file",
+        "Error page"
+      ],
+      "entries": [
+        {
+          "node": "Web app",
+          "kind": "rotta",
+          "what": "an address no route serves, or a request whose handler fails"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Error page",
+          "kind": "valore mostrato",
+          "what": "the code and the message of the error"
+        },
+        {
+          "node": "Log file",
+          "kind": "cambio di stato",
+          "what": "an unexpected error is logged"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Visitor",
+          "to": "Web app",
+          "data": "request that fails",
+          "kind": "attiva",
+          "cite": "internal/web/server/router.go:245",
+          "has": "noRouteFound"
+        },
+        {
+          "from": "Web app",
+          "to": "Log file",
+          "data": "error that is not an HTTP answer of the handlers",
+          "kind": "scrive",
+          "cite": "internal/web/server/middlewares.go:111",
+          "has": "log.Error().Err(err).Send()"
+        },
+        {
+          "from": "Web app",
+          "to": "Error page",
+          "data": "code and message of the error",
+          "kind": "attiva",
+          "cite": "internal/web/server/middlewares.go:125",
+          "has": "\"error.html\""
+        }
+      ]
+    },
+    {
+      "name": "Instance overview view",
+      "area": "amministrazione",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Administrator",
+        "General",
+        "User",
+        "Gist",
+        "SSH key"
+      ],
+      "entries": [
+        {
+          "node": "General",
+          "kind": "rotta",
+          "what": "GET /-/admin-panel"
+        }
+      ],
+      "effects": [
+        {
+          "node": "General",
+          "kind": "valore mostrato",
+          "what": "versions and counts of the instance"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Administrator",
+          "to": "General",
+          "data": "opening of the admin panel",
+          "kind": "attiva",
+          "cite": "templates/partials/sidebar.html:222",
+          "has": "/-/admin-panel\""
+        },
+        {
+          "from": "User",
+          "to": "General",
+          "data": "number of users",
+          "kind": "legge",
+          "cite": "internal/web/handlers/admin/admin.go:29",
+          "has": "db.CountAll(&db.User{})"
+        },
+        {
+          "from": "Gist",
+          "to": "General",
+          "data": "number of gists",
+          "kind": "legge",
+          "cite": "internal/web/handlers/admin/admin.go:35",
+          "has": "db.CountAll(&db.Gist{})"
+        },
+        {
+          "from": "SSH key",
+          "to": "General",
+          "data": "number of SSH keys",
+          "kind": "legge",
+          "cite": "internal/web/handlers/admin/admin.go:41",
+          "has": "db.CountAll(&db.SSHKey{})"
+        }
+      ]
+    },
+    {
+      "name": "User read through the API",
+      "area": "integrazioni esterne",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Visitor",
+        "Users API",
+        "User"
+      ],
+      "entries": [
+        {
+          "node": "Users API",
+          "kind": "rotta",
+          "what": "GET /api/users/:username, /api/user/:id, or /api/user with a token"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Users API",
+          "kind": "valore restituito",
+          "what": "the profile as JSON, with the e-mail only for the caller itself"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Visitor",
+          "to": "Users API",
+          "data": "username or id of a user",
+          "kind": "chiama",
+          "cite": "internal/web/server/router.go:157",
+          "has": "apiv1.GetUserByUsername"
+        },
+        {
+          "from": "User",
+          "to": "Users API",
+          "data": "user by username",
+          "kind": "legge",
+          "cite": "internal/web/handlers/api/v1/user.go:114",
+          "has": "db.GetUserByUsername("
+        },
+        {
+          "from": "User",
+          "to": "Users API",
+          "data": "user by id",
+          "kind": "legge",
+          "cite": "internal/web/handlers/api/v1/user.go:100",
+          "has": "db.GetUserById("
+        }
+      ]
+    },
+    {
+      "name": "Server stop",
+      "area": "esercizio",
+      "types": [
+        "tecnico"
+      ],
+      "nodes": [
+        "Operator",
+        "Start command",
+        "Maintenance actions",
+        "Database",
+        "Search index",
+        "Web app",
+        "Metrics server"
+      ],
+      "entries": [
+        {
+          "node": "Start command",
+          "kind": "evento del sistema operativo",
+          "what": "SIGINT or SIGTERM"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Web app",
+          "kind": "cambio di stato",
+          "what": "the server no longer answers"
+        },
+        {
+          "node": "Database",
+          "kind": "cambio di stato",
+          "what": "the connection is closed"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Operator",
+          "to": "Start command",
+          "data": "interrupt or termination signal",
+          "kind": "attiva",
+          "cite": "internal/cli/main.go:37",
+          "has": "signal.NotifyContext("
+        },
+        {
+          "from": "Start command",
+          "to": "Maintenance actions",
+          "data": "stop of the scheduler, which waits up to ten seconds for a running action",
+          "kind": "chiama",
+          "cite": "internal/cli/main.go:54",
+          "has": "stopCron()"
+        },
+        {
+          "from": "Start command",
+          "to": "Database",
+          "data": "connection closed",
+          "kind": "chiama",
+          "cite": "internal/cli/main.go:147",
+          "has": "db.Close()"
+        },
+        {
+          "from": "Start command",
+          "to": "Search index",
+          "data": "index closed",
+          "kind": "chiama",
+          "cite": "internal/cli/main.go:153",
+          "has": "index.Close()"
+        },
+        {
+          "from": "Start command",
+          "to": "Web app",
+          "data": "HTTP server closed",
+          "kind": "chiama",
+          "cite": "internal/cli/main.go:156",
+          "has": "httpServer.Stop()"
+        },
+        {
+          "from": "Start command",
+          "to": "Metrics server",
+          "data": "metrics server closed, when it runs",
+          "kind": "chiama",
+          "cite": "internal/cli/main.go:159",
+          "has": "metricsServer.Stop()"
+        }
+      ]
+    },
+    {
+      "name": "Documentation reading",
+      "area": "integrazioni esterne",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Visitor",
+        "Home",
+        "Documentation"
+      ],
+      "entries": [
+        {
+          "node": "Home",
+          "kind": "rotta",
+          "what": "the landing page of the docs site"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Documentation",
+          "kind": "valore mostrato",
+          "what": "the guides, from the introduction"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Visitor",
+          "to": "Home",
+          "data": "opening of the landing page",
+          "kind": "attiva",
+          "cite": "docs/index.md:2",
+          "has": "layout: home"
+        },
+        {
+          "from": "Home",
+          "to": "Documentation",
+          "data": "click on Get started",
+          "kind": "attiva",
+          "cite": "docs/.vitepress/theme/components/home/Hero.vue:85",
+          "has": "href=\"/docs\""
         }
       ]
     }
@@ -8293,8 +9580,8 @@
       "why": "User.BeforeDelete deletes the gists with SkipHooks (internal/db/user.go:92), so no gist leaves the index"
     },
     {
-      "what": "the address and the name of the static-site repository that receives the docs site and the Helm repository",
-      "why": "it is the CI secret STATIC_REPO; only the paths srv/opengist and srv/helm inside it are written"
+      "what": "the owner and the name of the static-site repository that receives the docs site and the Helm repository",
+      "why": "they are the CI secret STATIC_REPO: the workflows write only its host, github.com (.github/workflows/docs.yml:31, .github/workflows/helm.yml:40), and the paths srv/opengist and srv/helm inside it"
     },
     {
       "what": "which reverse proxy, if any, sits in front of the server",
@@ -8315,6 +9602,14 @@
     {
       "what": "the built front-end assets (public/assets, public/.vite/manifest.json) that the binary embeds are not in the checkout",
       "why": "generated by the Vite build and ignored by git"
+    },
+    {
+      "what": "no arrow touches the grouping nodes Gists, Explore, Sign-in, Settings, Admin panel, REST API, Git server, Command line and Monitoring endpoints",
+      "why": "each only holds other nodes, and the arrows start and end at the screens, routes and commands inside them"
+    },
+    {
+      "what": "the import of a person's gists from GitHub has no node and no flow",
+      "why": "it is a shell script written in the guide docs/usage/import-from-github-gist.md that a person runs with curl, jq and git against the /init address; no file of the project runs it"
     }
   ]
 }

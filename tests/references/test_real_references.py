@@ -51,6 +51,10 @@ def test_a_command_names_what_is_wrong_and_a_line_that_does_not_hold_its_text(tm
                 "in_daodan": "not measured"}
     proposed = {"kind": "starts", "unit": "web", "root": ".", "argv": ["vite"], "source": "proposal", "grade": "proposto",
                 "rests_on": ["package.json:3"], "why": "No start script.", "what": "Starts it.", "in_daodan": "not measured"}
+    for kind in ("deploys", "checks", "maintains"):
+        assert real_references._command_problems({**declared, "kind": kind}, {"web"}, set()) == []
+        assert real_references._command_problems({**proposed, "kind": kind}, {"web"}, set()) == [
+            f"{kind} needs a declaration in the project"]
     wrong = [{**declared, "has": "jest"}, {**proposed, "grade": "dichiarato", "unit": "api"}, {**declared, "surface": "tv"},
              {**proposed, "rests_on": ["missing.json:1"]}]
     commands = {"schema": real_references.COMMANDS_SCHEMA, "case": "x", "commit": "c", "made": "d",
@@ -68,12 +72,12 @@ def test_a_command_names_what_is_wrong_and_a_line_that_does_not_hold_its_text(tm
         "x: command 3 (starts of api): source is ci, project, convention (dichiarato) or proposal (proposto)",
         "x: command 3 (starts of api): unit 'api' is a module of the graph, or null with whole_system",
         "x: command 4 (tests of web): surface is one of web, webview, desktop, tui, android, ios, windows",
-        "x: variable KEY: one entry per name, with secret, required, read_in, a default_in (a place or null), its units among "
-        "the modules and what",
+        "x: variable KEY: one entry per name, with secret, required, a read_in (places, or null beside a set_in or a "
+        "documented_in), a default_in (a place or null), its units among the modules and what",
         "x: command 6: needs the variable TOKEN, which environment does not list",
         "x: login 1: method one of form, external provider, token, basic, api key, certificate; account.from one of seed, "
         "fixture, registration, external, none, its env among the variables; at, has, what; unit and interface that exist",
-        "x: gap 0: what, why and a class of commands-brief.md, not 'no_debug'"]
+        "x: gap 0: what, why and a class of reference-corpus.md, not 'no_debug'"]
     assert real_references.commands_cited("x", tmp_path) == [
         "x: missing.json:1: missing.json is not in the checkout",
         "x: command 2: «jest» is not within 3 lines of package.json:3",
@@ -121,12 +125,13 @@ def test_a_unit_says_what_it_is_and_an_active_module_has_its_commands_or_says_wh
                 "commands": [{**command, "kind": "starts", "unit": "api"}, {**command, "kind": "prepares", "unit": "types"},
                              {**command, "kind": "tests", "unit": "api.tests", "runner": "xunit", "targets": ["shell"]},
                              {**command, "kind": "builds", "unit": None, "whole_system": True},
-                             {**command, "kind": "debug", "unit": "guide"}]}
+                             {**command, "kind": "debug", "unit": "guide"},
+                             {**command, "kind": "checks", "unit": "types"}, {**command, "kind": "maintains", "unit": "rules"}]}
     graph["modules"] = modules[:12]  # the units whose tags hold
     monkeypatch.setattr(real_references, "_commands", lambda case: commands)
     monkeypatch.setattr(real_references, "_system", lambda case: {"nodes": []})
     # api starts and says why it has no tests; shell is tested through the test unit's targets; core says why it has no
-    # command; the support units need none; a prepare, a debug or a command of the whole system is no module's own
+    # command; the support units need none; a prepare, a debug, a check, upkeep or a command of the whole system is no module's own
     assert real_references.commands_shape("x") == [
         "x: module shell: it runs, with no starts command and no gap of its own that says why",
         *(f"x: module {name}: no command builds or tests it, and no gap of its own that says why" for name in ("rules", "types"))]
@@ -135,8 +140,11 @@ def test_a_unit_says_what_it_is_and_an_active_module_has_its_commands_or_says_wh
 def test_registry_excludes_platform_and_release_only_vars_and_formats_read_in_lists(monkeypatch):
     commands = {
         "schema": real_references.COMMANDS_SCHEMA, "case": "x", "commit": "c", "made": "d",
-        "commands": [], "logins": [], "gaps": [],
+        "commands": [{"kind": kind, "unit": "web", "argv": [kind], "source": "project", "declared_in": "Makefile:1"}
+                     for kind in ("checks", "maintains", "maintains")], "logins": [], "gaps": [],
         "environment": [
+            {"name": "CROWDIN_TOKEN", "secret": True, "required": True, "units": [], "used_for": ["checks", "maintains"],
+             "read_in": "sync.sh:2", "default_in": None, "set_in": [], "what": "Exchanges the translations."},
             {"name": "TARGETARCH", "secret": False, "required": True, "units": [], "used_for": ["builds"],
              "read_in": "Dockerfile:2", "default_in": None, "set_in": [], "what": "BuildKit arch."},
             {"name": "GITHUB_TOKEN", "secret": True, "required": True, "units": [], "used_for": ["release"],
@@ -144,13 +152,16 @@ def test_registry_excludes_platform_and_release_only_vars_and_formats_read_in_li
             {"name": "NPM_PUBLISH_KEY", "secret": True, "required": True, "units": [], "used_for": ["release"],
              "read_in": ".github/workflows/rel.yml:12", "default_in": None, "set_in": [], "what": "Release key."},
             {"name": "API_KEY", "secret": True, "required": True, "units": [], "used_for": ["starts"],
-             "read_in": ["a.py:1", "b.py:2"], "default_in": None, "set_in": [], "what": "Runtime key."},
+             "read_in": ["a.py:1", "b.py:2"], "default_in": None,
+             "set_in": [{"where": "test", "at": "test_a.py:3", "how": "literal"}], "what": "Runtime key: a test gives itself one, a person must still give theirs."},
         ],
     }
     monkeypatch.setattr(real_references, "cases", lambda: ["x"])
     monkeypatch.setattr(real_references, "_commands", lambda case: commands)
     text = real_references.registry()
-    assert "| x | 0 | 0 | 0 | 0 | 0 | 0 | 4 | 3 | 1 | 0 | 0 |" in text
+    assert "| x | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 2 | 0 | 5 | 4 | 1 | 0 | 0 |" in text
+    assert "| x | web | Checks | project | `checks` | `Makefile:1` |" in text
+    assert "| x | web | Maintains | project | `maintains` | `Makefile:1` |" in text
     assert "`a.py:1`, `b.py:2`" in text and "`['a.py:1'" not in text
 
 
@@ -199,6 +210,15 @@ def test_unit_lookup_flags_cross_name_root_collisions_while_preserving_exact_uni
     assert real_references._lookup_ref("libtransmission", ref_t) == "libtransmission"
 
 
+def test_a_variable_no_line_reads_says_so_and_where_it_is_set_or_documented():
+    given = {"where": "test", "at": "a_test.go:3", "how": "literal"}
+    for variable, accepted in (({"read_in": "a.py:1"}, True), ({"read_in": ["a.py:1", "b.py:2"]}, True),
+                               ({"read_in": None, "set_in": [given]}, True), ({"read_in": None, "documented_in": ["README.md:4"]}, True),
+                               ({"read_in": None, "set_in": []}, False), ({"read_in": None}, False),
+                               ({"read_in": [], "set_in": [given]}, False), ({"set_in": [given]}, False)):
+        assert real_references._read_or_given(variable) is accepted, variable
+
+
 def test_the_secrets_register_names_a_place_and_a_key_and_never_the_value(tmp_path, monkeypatch):
     (tmp_path / ".env").write_text("PORT=8080\nDB_PASSWORD=correct-horse-battery\nMODE=dev\n", encoding="utf-8")
     secret = {"at": ".env:2", "key": "DB_PASSWORD", "label": "chosen_secret", "carrier": "env file", "variable": "DB_PASSWORD",
@@ -221,5 +241,13 @@ def test_the_secrets_register_names_a_place_and_a_key_and_never_the_value(tmp_pa
         "x: secret 4: gone.env:1: gone.env is not in the checkout"]
     register["secrets"] = [{**secret, "what": "It is correct-horse-battery."}]
     assert real_references.secrets_cited("x", tmp_path) == ["x: secret 0: the value at .env:2 is written in the register"]
+    # A stand-in that repeats its key, a variable or the name of its file is no pasted value; the same text in a sentence with more is.
+    (tmp_path / "google0123456789.html").write_text("verification: google0123456789.html\n", encoding="utf-8")
+    (tmp_path / "test.exs").write_text('fastly_docs_key: "fastly_docs_key"\n', encoding="utf-8")
+    register["secrets"] = [{**secret, "at": "google0123456789.html:1", "key": "verification", "label": "not_secret", "variable": None},
+                           {**secret, "at": "test.exs:1", "key": "fastly_docs_key", "label": "placeholder", "variable": None}]
+    assert real_references.secrets_cited("x", tmp_path) == []
+    register["gaps"] = [{"what": "w", "why": "It holds google0123456789.html."}]
+    assert real_references.secrets_cited("x", tmp_path) == ["x: secret 0: the value at google0123456789.html:1 is written in the register"]
     assert real_references.in_pact(secret) and real_references.in_pact({"label": "provider_token", "carrier": "code"})
     assert not real_references.in_pact({**secret, "carrier": "code"}) and not real_references.in_pact({**secret, "label": "placeholder"})

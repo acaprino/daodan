@@ -10,7 +10,7 @@ Family: [Node.js](families/node.md).
 | Support level | [5/5](README.md#support-scale) |
 | Capabilities | static read of `package.json`; model in the container (`npm query`); command nodes for the scripts npm confirms; restore and `npm rebuild`; step 5 index; step 7 recorded tests, builds and starts |
 | Official site | [npmjs.com](https://www.npmjs.com/), [`npm query`](https://docs.npmjs.com/cli/commands/npm-query) |
-| Pinned version | the npm inside Daodan's Node `24.22.3` (`VERSION` in `daodan/core/preparation/node.py`); the answering version labels the facts (`npm --version`) |
+| Project version | `packageManager` or `engines.npm`; otherwise the npm bundled with a project-declared Node release, or the latest stable npm when Node itself is unconstrained. The answering version labels the facts (`npm --version`). Daodan keeps its bundled npm for internal tools. |
 | Trigger files | `package.json`; `package-lock.json`, `npm-shrinkwrap.json` (`NPM_LOCKS`) |
 | `build-tools.json` gate | `nodejs`, `npm`, `pnpm`, `yarn`, `bunsh` each enable `npm`, `npm-files`, `npm-installed`, `npm-tests`, `npm-start` |
 
@@ -23,7 +23,7 @@ Family: [Node.js](families/node.md).
 | 4 `find_modules` | container | `npm-installed` reads the restored tree with Arborist and looks up eligible direct tags separately | `node_installations` with versions and workspace roots |
 | 5 `link_calls` | container | as the [family](families/node.md#index-step-5-scip-typescript) | |
 | 6 `find_entry_points` | container | the restore, for the framework extractors, as the [family](families/node.md#shared-seed-volumes) | restored packages |
-| 7 `run_and_observe` | container | as the [family](families/node.md#tests-and-apps-step-7); every recorded test script starts with `npm run` | observed call sites, run logs |
+| 7 `run_and_observe` | container | [Recorded scripts](families/node.md#tests-and-apps-step-7) in packages restored with npm use `npm run` | observed call sites, run logs |
 | 9 `check_dependencies` | host | checks lock selections, observed installations and tag targets separately | [Dependency report](../../architecture/steps/09-check-dependencies.md) |
 
 During [npm preparation](../../architecture/services/security.md#before-an-npm-restore), a public lock selection
@@ -74,7 +74,7 @@ timeout 600 sh -c 'npm rebuild'
 Step 7:
 
 ```sh
-npm run "$3"                        # a recorded test script, under the recorder's NODE_OPTIONS
+npm run <script>                    # a recorded test script, under the recorder's NODE_OPTIONS
 npm run build
 npm run dev
 npm run start

@@ -17,7 +17,8 @@ process may have no effect. If it reads only the process environment, changing t
 | Both | Both fields above | Both inputs. The project's loader decides which wins. |
 
 The table shows the fields to add to a command choice. The App's graphical selector edits process variables
-only. The local App API accepts `file_env` on a start or test in `choices` at `/api/app/run`.
+only. The local App API accepts `file_env` on a start or test in `choices` at `/api/app/run`, and at `/api/app/foresee`,
+which says what each start lacks with those choices and keeps nothing.
 With `enabled: true`, submit the complete selection, keeping each chosen command's identity and arguments.
 The [project file](../specs/project-file.md#command_choice) stores the selection. A copied project needs
 local confirmation.
@@ -28,7 +29,8 @@ interpolation. For example, if `DATABASE_URL` depends on `DB_HOST` in the same f
 
 For a file-only key, Daodan skips automatic process defaults from CI and example files. To supply a different
 process value, select its source explicitly. A typed value uses `"env": {"DATABASE_URL": "user"}` in the choice.
-The value itself goes in `env_values` and stays on this computer. Keep literal credentials out of the choice.
+The value itself goes in `env_values`, and Daodan keeps it in [the vault](#the-vault). Keep literal credentials out of
+the choice.
 
 Each service receives its own declared inputs. Neither network approval nor a successful secret check
 grants access to a private key. If a key is missing or Kiri cannot isolate it, Daodan stops the affected
@@ -80,11 +82,10 @@ on request (`daodan delegate runnable`)
 | --- | --- | --- |
 | `DAODAN_TASK_<NAME>` | The engine of one task: `DAODAN_TASK_COMMANDS`, `DAODAN_TASK_RUNNABLE`, `DAODAN_TASK_HOSTS`, `DAODAN_TASK_STACK_REVIEW` | A JSON object with `engine` and the fields of an engine setting (`base_url`, `model`, `endpoint`, `protocol`, `effort`). `api_key_env` names the variable that holds the key: the key itself is never in the object |
 | `DAODAN_TASK` | The engine of every task that has no setting of its own | The same JSON object |
-| `DAODAN_BOX_<NAME>`, `DAODAN_BOX` | Accepted alternative names of the two above | The same JSON object |
 
-Read by `delegated_tasks.raw_setting` in this order: `DAODAN_TASK_<NAME>`, `DAODAN_BOX_<NAME>`, `DAODAN_TASK`,
-`DAODAN_BOX`. With none, the task's record is a stub with the gap `box_engine_unavailable`; a value that is not such
-an object gives `box_setting_invalid` ([Gap kinds](gap-kinds.md)).
+Read by `delegated_tasks.raw_setting` in this order: `DAODAN_TASK_<NAME>`, `DAODAN_TASK`. With none, the task's
+record is a stub with the gap `box_engine_unavailable`; a value that is not such an object gives
+`box_setting_invalid` ([Gap kinds](gap-kinds.md)).
 
 ### The UI model
 
@@ -126,9 +127,9 @@ the gap `ui_model_unavailable`.
 `PATH`. The current folder and relative `PATH` entries are never searched.
 
 The shared folder holds `engines/` (tools installed on first use), `models/`, `grammars/`, `runtime/`, `python/`,
-`uv/`, `coursier/`, `container-volumes/`, `passes/`, `explorer/`, and two per-user files:
-`command-env-values.json` (values a person wrote for a command's variables) and `run-memory.json` (the memory a
-project's runs may take), both written by `daodan/core/commands.py`.
+`uv/`, `coursier/`, `container-volumes/`, `passes/`, `explorer/`, and two per-user files: `secrets.daodan-vault`
+([the vault](#the-vault)) and `run-memory.json` (the memory a project's runs may take, written by
+`daodan/core/commands.py`).
 
 ### Variables of the system
 
@@ -142,9 +143,11 @@ These are not configuration: Daodan sets them when it starts a process and reads
 | Variable | Set by | Read by | Meaning |
 | --- | --- | --- | --- |
 | `DAODAN_ANSWERS` | `daodan/core/app.py` (`main`), value `app` | `daodan/core/egress.py` (`answerable`) | A person answers network requests in this process, so a run waits instead of ending with `approval_required`. It answers nothing by itself; no variable sets `--dangerously-allow-all-hosts` ([CLI](cli.md#--dangerously-allow-all-hosts)) |
+| `DAODAN_VAULT_KEY` | `daodan/core/app.py`, for each analysis it starts while the vault is open | `daodan/core/vault.py` (`take`), in that analysis, before it starts any other process | The key of [the vault](#the-vault), never its password. It is removed from the environment as it is read |
+| `DAODAN_LOGIN_USER`, `DAODAN_LOGIN_PASSWORD` | `daodan/core/dynamic/start_dialogue.py`, with what the person answers | `daodan/core/dynamic/explore.cjs` | What the driver types in the login of an app. The app never has them in its environment |
 | `DAODAN_NODE_PREPARATION` | `daodan/core/node_preparation.py` (`child_environment`) | the same module, in a child process | The folder through which a child process reuses the parent's container engine |
 | `DAODAN_MUKADE_API_KEY` | `daodan/core/engines.py` | `mukade`, through `--key-env` | Carries the API key to Mukade; a value inherited from the environment is removed first |
-| `DAODAN_ASK` | `daodan/core/container.py` | `daodan/core/egress_proxy.py` | The folder where the egress proxy writes its questions |
+| `DAODAN_ASK` | `daodan/core/container.py` | `daodan/core/egress_proxy.py` | The folder where the egress proxy reads the answers for the connections it holds. Without it the proxy holds none and refuses at once |
 | `DAODAN_PUBLIC` | `daodan/core/container.py` | the helper script of the same module | Seconds allowed to the lookup of public values in a helper container |
 | `DAODAN_CPUS` | `daodan/core/dynamic/runner.py` | the modules' script in the container | The CPUs of the run |
 | `DAODAN_APP_ENV`, `DAODAN_VERIFY_HTTP`, `DAODAN_READY_WINDOW` | `daodan/core/dynamic/app.py`, `daodan/core/dynamic/runner.py` | `daodan/core/dynamic/app.cjs` | The recorder's variables for the started app, and which readiness check to use |
@@ -199,11 +202,49 @@ not stop the start or the save: the setting carries the cause (`unkept`) and the
 The App never shows a key. `engines.described` reports `api_key` as `set` or `missing`, and `unkept` as the reason
 why something a person saved is not kept, or null.
 
+## The vault
+
+One file keeps what a person gives to the commands of their projects: the values of variables, the user and the password
+of a login, the files of a start. A password the person chooses encrypts it. The
+[decision](../adr/2026-12-24-keep-what-a-person-gives-in-one-file-their-password-opens.md) has the reasons, the limits and an example with two computers.
+
+| | |
+| --- | --- |
+| Where | `secrets.daodan-vault` in the shared folder (`DAODAN_SHARED_DIR` above). «Cassaforte…», in the palette of the App, shows its path |
+| Format | JSON with `schema` (`daodan.vault/1`), `scrypt` (the cost and the salt of the key) and `content`, sealed with Fernet (`daodan/core/sealing.py`) |
+| Content | The values and the files by project, then by the folder of the command. A checkout of the App is known by its repository (`owner/name`, in lower case: `Acme/Shop` and `acme/shop` find the same values), every other project by its folder |
+| Opened by | The App: at its start, in the window «Cassaforte», or when an analysis asks for the password in the conversation. It closes with the App |
+| Read and written by | `daodan/core/commands.py`, through `daodan/core/vault.py` |
+
+- **Another computer.** Copy the file to the path that the App of the other computer shows under «Hai già una cassaforte
+  su un altro PC?», and type the same password there.
+- **A forgotten password.** «Password dimenticata» starts from an empty vault. The old file stays in the same folder with a
+  name that ends in `.old`. If the password is found, give the file its name back.
+- **A closed vault, or a file that cannot be read.** The starts run without the values and the files it holds, and the App
+  says so. A start whose choice names a value of the person then stops with the cause `missing selected value for` and
+  the name of the variable; an app with a login is explored as a visitor. MCP and the command line never open the vault.
+  In the App's conversation an analysis asks for the password before a value the vault may hold. A vault that stays
+  closed, or can no longer be written, is said once («La cassaforte resta chiusa: i valori che dai valgono solo per
+  questa analisi.») and the analysis goes on with the values in memory.
+- **«Più tardi».** The window «Cassaforte» that opens with the App can be put off. It then stays closed for that run
+  of the App, also after a reload or a return from the map. The palette and whatever needs the vault still open it.
+- **The fields.** Every field that hides a value is `autocomplete="new-password"`, so a browser offers none of its saved
+  passwords there; the vault's own password alone is `current-password`. A paste that goes on after a line break is not
+  taken: the field says that a value of several lines goes in a file of the start.
+- **Before the vault.** `command-env-values.json` and `start-files.json` held the same things in the clear. Until the
+  vault opens they are still read, under what the vault keeps. Their content moves into the vault the first time it
+  opens, and they are deleted. They kept the values by checkout and without a date. Of several checkouts of one
+  repository the value of the checkout written last moves. A value the vault already has stays, unless the plain file
+  was written after the vault (an older Daodan used again): then the plain value takes its place.
+
+  **Example.** The shop was analysed at two commits, and `SHOP_API_KEY` was renewed in December for the second. When
+  the vault opens for the first time, the shop gets December's key: the first commit's checkout is the older folder.
+
 ## Per-surface configuration
 
 | Surface | What it reads |
 | --- | --- |
-| The App (`daodan app`) | The work folder: `--work DIR`, default `.daodan/app` in the home folder. It holds `settings.sqlite`, the folders `repositories/`, `opened/`, `uploads/` and `engine/` (where an engine is probed and asked). `--port N` names the port on `127.0.0.1`, default a free one |
+| The App (`daodan app`) | The work folder: `--work DIR`, default `.daodan/app` in the home folder. It holds `settings.sqlite`, the folders `repositories/`, `opened/` (a copy of the `.daodan` file opened last, still sealed if a password protects it), `uploads/` and `engine/` (where an engine is probed and asked). `--port N` names the port on `127.0.0.1`, default a free one |
 | The window | Its application data folder holds `server.log`, `server-port` (the port kept between starts) and `mukade/`. It starts, in that folder, `daodan app --desktop --port N` with its own Python (`-I`), removes `PYTHONHOME` and `PYTHONPATH`, and sets `PYTHONNOUSERSITE=1`, `DAODAN_TOOLS_DIR`, `MUKADE_DATA_DIR` and `MUKADE_INTENT_DIR` (`apps/desktop/src-tauri/src/life.rs`) |
 | The MCP server (`daodan mcp`) | `--project DIR`, else `CLAUDE_PROJECT_DIR` |
 | The `codebase-map` plugin | `plugins/codebase-map/.mcp.json` and the `[[mcp.servers]]` entry of `plugins/codebase-map/plugin.toml` both declare the server `codebase-map` as the command `daodan` with the arguments `mcp --project ${CLAUDE_PROJECT_DIR}`; the host fills the variable |

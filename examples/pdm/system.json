@@ -1,0 +1,2148 @@
+{
+  "case": "pdm",
+  "root": "pdm-ce3973e9-git",
+  "scope": "sistema",
+  "commit": "ce3973e925da47f16ad686c75a2082d81ac0984a",
+  "made": "2026-12-25",
+  "nodes": [
+    {
+      "name": "pdm",
+      "type": "altro",
+      "members": [
+        "src",
+        "tests",
+        "docs",
+        "tasks",
+        "news",
+        "typings",
+        ".github",
+        "pyproject.toml",
+        "pdm.lock",
+        "tox.ini",
+        "mkdocs.yml",
+        ".readthedocs.yaml",
+        ".pre-commit-config.yaml",
+        ".pre-commit-hooks.yaml",
+        "codecov.yml",
+        "install-pdm.py",
+        "install-pdm.py.sha256",
+        "install-pdm.sh",
+        "install-pdm.ps1"
+      ],
+      "what": "PDM (Python Dependency Manager): PEP 517/621/735 Python package and dependency manager CLI, resolver, installer, builder, publisher, pytest plugin, standalone installers, Zensical documentation site, and GitHub Actions CI/release automation.",
+      "proof": [
+        {
+          "at": "pyproject.toml:8",
+          "has": "name = \"pdm\""
+        },
+        {
+          "at": "README.md:7",
+          "has": "A modern Python package and dependency manager"
+        }
+      ]
+    },
+    {
+      "name": "PDM CLI",
+      "type": "applicazione",
+      "inside": "pdm",
+      "members": [
+        "src/pdm/core.py",
+        "src/pdm/__main__.py",
+        "src/pdm/cli"
+      ],
+      "on": [
+        "Command-line shell"
+      ],
+      "what": "Command-line application exposed via the pdm console script and python -m pdm, registering built-in subcommands, loading pdm/pdm.plugin entry-point plugins, injecting [tool.pdm.options] arguments, and dispatching commands or user script shortcuts.",
+      "proof": [
+        {
+          "at": "pyproject.toml:76",
+          "has": "pdm = \"pdm.core:main\""
+        },
+        {
+          "at": "src/pdm/core.py:444",
+          "has": "def main("
+        },
+        {
+          "at": "src/pdm/__main__.py:1",
+          "has": "from pdm.core import main"
+        }
+      ]
+    },
+    {
+      "name": "Dependency and lock commands",
+      "type": "funzionalità",
+      "inside": "PDM CLI",
+      "members": [
+        "src/pdm/cli/actions.py",
+        "src/pdm/cli/filters.py",
+        "src/pdm/cli/commands/add.py",
+        "src/pdm/cli/commands/lock.py",
+        "src/pdm/cli/commands/install.py",
+        "src/pdm/cli/commands/sync.py",
+        "src/pdm/cli/commands/update.py",
+        "src/pdm/cli/commands/remove.py",
+        "src/pdm/cli/commands/outdated.py",
+        "src/pdm/cli/commands/list.py",
+        "src/pdm/cli/commands/show.py",
+        "src/pdm/cli/commands/export.py",
+        "src/pdm/cli/commands/import_cmd.py"
+      ],
+      "what": "Subcommands and shared action orchestrators managing dependency declarations, lockfile generation and freshness checks, package synchronization, graph inspection, and requirements/pylock import and export.",
+      "proof": [
+        {
+          "at": "src/pdm/cli/commands/install.py:22",
+          "has": "class Command(BaseCommand):"
+        },
+        {
+          "at": "src/pdm/cli/actions.py:40",
+          "has": "def do_lock("
+        },
+        {
+          "at": "src/pdm/cli/actions.py:278",
+          "has": "def do_sync("
+        }
+      ]
+    },
+    {
+      "name": "Build and publish commands",
+      "type": "funzionalità",
+      "inside": "PDM CLI",
+      "members": [
+        "src/pdm/cli/commands/build.py",
+        "src/pdm/cli/commands/publish"
+      ],
+      "what": "Subcommands for building wheel/sdist distributions, optionally GPG-signing artifacts, negotiating PyPI OIDC or Basic Auth credentials, and uploading packages to PyPI, TestPyPI, or custom repositories.",
+      "proof": [
+        {
+          "at": "src/pdm/cli/commands/build.py:25",
+          "has": "class Command(BaseCommand):"
+        },
+        {
+          "at": "src/pdm/cli/commands/publish/__init__.py:22",
+          "has": "class Command(BaseCommand):"
+        },
+        {
+          "at": "src/pdm/cli/commands/publish/repository.py:47",
+          "has": "class Repository:"
+        }
+      ]
+    },
+    {
+      "name": "Project and script commands",
+      "type": "funzionalità",
+      "inside": "PDM CLI",
+      "members": [
+        "src/pdm/cli/commands/init.py",
+        "src/pdm/cli/commands/new.py",
+        "src/pdm/cli/commands/run.py",
+        "src/pdm/cli/commands/config.py",
+        "src/pdm/cli/commands/fix",
+        "src/pdm/cli/commands/info.py",
+        "src/pdm/cli/commands/search.py",
+        "src/pdm/cli/commands/cache.py",
+        "src/pdm/cli/commands/completion.py",
+        "src/pdm/cli/completions",
+        "src/pdm/cli/templates",
+        "src/pdm/cli/hooks.py",
+        "src/pdm/cli/options.py",
+        "src/pdm/cli/utils.py",
+        "src/pdm/cli/commands/base.py"
+      ],
+      "what": "Subcommands for project scaffolding (builtin/git/copier/cookiecutter templates), user script execution with dotenv and lifecycle hooks, configuration editing, search, cache management, shell completion, and automated project fixers.",
+      "proof": [
+        {
+          "at": "src/pdm/cli/commands/run.py:532",
+          "has": "class Command(BaseCommand):"
+        },
+        {
+          "at": "src/pdm/cli/commands/config.py:15",
+          "has": "class Command(BaseCommand):"
+        },
+        {
+          "at": "src/pdm/cli/commands/search.py:48",
+          "has": "class Command(BaseCommand):"
+        }
+      ]
+    },
+    {
+      "name": "Python and environment commands",
+      "type": "funzionalità",
+      "inside": "PDM CLI",
+      "members": [
+        "src/pdm/cli/commands/use.py",
+        "src/pdm/cli/commands/venv",
+        "src/pdm/cli/commands/python.py",
+        "src/pdm/cli/commands/self_cmd.py"
+      ],
+      "what": "Subcommands for selecting project interpreters, managing virtualenvs (virtualenv, venv, conda, uv), installing/linking standalone Python builds, and managing PDM's own environment and plugins.",
+      "proof": [
+        {
+          "at": "src/pdm/cli/commands/python.py:96",
+          "has": "class InstallCommand(BaseCommand):"
+        },
+        {
+          "at": "src/pdm/cli/commands/venv/create.py:18",
+          "has": "class CreateCommand(BaseCommand):"
+        },
+        {
+          "at": "src/pdm/cli/commands/self_cmd.py:59",
+          "has": "class Command(BaseCommand):"
+        }
+      ]
+    },
+    {
+      "name": "Project and configuration engine",
+      "type": "servizio o API",
+      "inside": "pdm",
+      "members": [
+        "src/pdm/project",
+        "src/pdm/formats",
+        "src/pdm/signals.py",
+        "src/pdm/utils.py",
+        "src/pdm/_types.py",
+        "src/pdm/termui.py",
+        "src/pdm/exceptions.py",
+        "src/pdm/compat.py",
+        "src/pdm/__version__.py",
+        "src/pdm/__init__.py"
+      ],
+      "what": "Core Project model, hierarchical configuration merging (site, global, project, env vars), workspace management, format converters (requirements, Pipfile, Poetry, Flit, setup.py, uv, pylock), Blinker lifecycle signals, and Rich terminal UI.",
+      "proof": [
+        {
+          "at": "src/pdm/project/core.py:65",
+          "has": "class Project:"
+        },
+        {
+          "at": "src/pdm/signals.py:21",
+          "has": "pdm_signals = Namespace()"
+        }
+      ]
+    },
+    {
+      "name": "Project manifest store",
+      "type": "entità",
+      "inside": "Project and configuration engine",
+      "members": [
+        "store:pyproject-toml",
+        "src/pdm/project/project_file.py",
+        "src/pdm/project/toml_file.py"
+      ],
+      "what": "Project pyproject.toml file holding PEP 621 metadata, dependencies, PEP 735 dependency-groups, [tool.pdm.*] settings, scripts, sources, and workspace members.",
+      "proof": [
+        {
+          "at": "src/pdm/project/project_file.py:23",
+          "has": "class PyProject(TOMLFile):"
+        },
+        {
+          "at": "src/pdm/project/toml_file.py:62",
+          "has": "def write(self) -> None:"
+        }
+      ]
+    },
+    {
+      "name": "Lockfile store",
+      "type": "entità",
+      "inside": "Project and configuration engine",
+      "members": [
+        "store:lockfile",
+        "src/pdm/project/lockfile"
+      ],
+      "what": "Project lockfile (pdm.lock or PEP 751 pylock.toml) storing resolved candidates, file hashes, environment markers, groups, lock targets, and freshness metadata.",
+      "proof": [
+        {
+          "at": "src/pdm/project/lockfile/pdmlock.py:23",
+          "has": "class PDMLock(Lockfile):"
+        },
+        {
+          "at": "src/pdm/project/lockfile/pylock.py:18",
+          "has": "class PyLock(Lockfile):"
+        }
+      ]
+    },
+    {
+      "name": "PDM configuration store",
+      "type": "entità",
+      "inside": "Project and configuration engine",
+      "members": [
+        "store:pdm-config",
+        "src/pdm/project/config.py"
+      ],
+      "what": "Layered TOML configuration files: site config, global user config (<user_config_dir>/pdm/config.toml), and project-local pdm.toml.",
+      "proof": [
+        {
+          "at": "src/pdm/project/config.py:107",
+          "has": "class Config(MutableMapping[str, str]):"
+        },
+        {
+          "at": "src/pdm/project/core.py:90",
+          "has": "global_config = platformdirs.user_config_path(\"pdm\") / \"config.toml\""
+        }
+      ]
+    },
+    {
+      "name": "Saved Python pointer",
+      "type": "entità",
+      "inside": "Project and configuration engine",
+      "members": [
+        "store:saved-python",
+        "src/pdm/project/core.py::_saved_python"
+      ],
+      "what": "Project-local .pdm-python file recording the absolute path of the selected Python interpreter.",
+      "proof": [
+        {
+          "at": "src/pdm/project/core.py:297",
+          "has": "self.root.joinpath(\".pdm-python\").read_text"
+        },
+        {
+          "at": "src/pdm/project/core.py:305",
+          "has": "python_file = self.root.joinpath(\".pdm-python\")"
+        }
+      ]
+    },
+    {
+      "name": "Dependency resolver",
+      "type": "servizio o API",
+      "inside": "pdm",
+      "members": [
+        "src/pdm/resolver"
+      ],
+      "what": "Dependency resolution subsystem combining resolvelib-based RLResolver (with environment-marker merging and group propagation) and optional uv lock delegation via UvResolver.",
+      "proof": [
+        {
+          "at": "src/pdm/resolver/resolvelib.py:22",
+          "has": "class RLResolver(Resolver):"
+        },
+        {
+          "at": "src/pdm/resolver/uv.py:33",
+          "has": "class UvResolver(Resolver):"
+        }
+      ]
+    },
+    {
+      "name": "Package repository and HTTP client",
+      "type": "servizio o API",
+      "inside": "pdm",
+      "members": [
+        "src/pdm/models"
+      ],
+      "what": "Package index and candidate models: unearth-backed PyPIRepository, LockedRepository, httpx2/hishel HTTP client with truststore/certifi TLS, multi-domain Basic Auth, keyring adapter, and in-process interpreter probes.",
+      "proof": [
+        {
+          "at": "src/pdm/models/repositories/pypi.py:30",
+          "has": "class PyPIRepository(BaseRepository):"
+        },
+        {
+          "at": "src/pdm/models/session.py:140",
+          "has": "class PDMPyPIClient(PyPIClient):"
+        }
+      ]
+    },
+    {
+      "name": "HTTP cache database",
+      "type": "database",
+      "inside": "Package repository and HTTP client",
+      "members": [
+        "store:http-cache",
+        "src/pdm/models/session.py::ThreadedSyncSqliteStorage"
+      ],
+      "what": "Thread-safe SQLite database managed by hishel at <cache_dir>/http/.cache/hishel caching HTTP responses from package indexes for 7 days.",
+      "proof": [
+        {
+          "at": "src/pdm/models/session.py:93",
+          "has": "class ThreadedSyncSqliteStorage(hishel.SqliteStorage):"
+        },
+        {
+          "at": "src/pdm/models/session.py:152",
+          "has": "cache_db = cache_dir / \".cache/hishel\""
+        }
+      ]
+    },
+    {
+      "name": "Package and metadata caches",
+      "type": "entità",
+      "inside": "Package repository and HTTP client",
+      "members": [
+        "store:package-caches",
+        "src/pdm/models/caches.py",
+        "src/pdm/models/cached_package.py"
+      ],
+      "what": "File-based caches under PDM cache_dir storing candidate metadata JSON, artifact hashes, built wheels, centralized unpacked wheel trees (symlink/hardlink), project plugins, and self-update checks.",
+      "proof": [
+        {
+          "at": "src/pdm/models/caches.py:71",
+          "has": "class CandidateInfoCache("
+        },
+        {
+          "at": "src/pdm/models/caches.py:281",
+          "has": "class PackageCache:"
+        }
+      ]
+    },
+    {
+      "name": "Keyring credential store",
+      "type": "entità",
+      "inside": "Package repository and HTTP client",
+      "members": [
+        "store:os-keyring",
+        "src/pdm/models/auth.py::Keyring"
+      ],
+      "what": "Optional OS keyring integration (via keyring package or CLI) persisting index and publish repository credentials under pdm-pypi-<name> and pdm-repository-<name>.",
+      "proof": [
+        {
+          "at": "src/pdm/models/auth.py:82",
+          "has": "class Keyring:"
+        },
+        {
+          "at": "src/pdm/project/config.py:447",
+          "has": "keyring.save_auth_info(service, username, value)"
+        }
+      ]
+    },
+    {
+      "name": "Environment and installer engine",
+      "type": "servizio o API",
+      "inside": "pdm",
+      "members": [
+        "src/pdm/environments",
+        "src/pdm/installers",
+        "src/pdm/pep582",
+        "src/pdm/misc"
+      ],
+      "what": "Environment abstractions (virtualenv, system, bare, PEP 582 __pypackages__), parallel wheel Synchronizer, InstallManager, UvSynchronizer delegation, PEP 582 sitecustomize hook, and sysconfig prefix patcher.",
+      "proof": [
+        {
+          "at": "src/pdm/installers/synchronizers.py:32",
+          "has": "class Synchronizer(BaseSynchronizer):"
+        },
+        {
+          "at": "src/pdm/environments/local.py:77",
+          "has": "class PythonLocalEnvironment(BaseEnvironment):"
+        }
+      ]
+    },
+    {
+      "name": "Project Python environment",
+      "type": "entità",
+      "inside": "Environment and installer engine",
+      "members": [
+        "store:project-environment",
+        "src/pdm/environments/python.py",
+        "src/pdm/environments/local.py"
+      ],
+      "what": "Target project installation directory: .venv, centralized virtualenv, conda prefix, or PEP 582 __pypackages__/<ver> holding installed distributions and console scripts.",
+      "proof": [
+        {
+          "at": "src/pdm/environments/python.py:14",
+          "has": "class PythonEnvironment(BaseEnvironment):"
+        },
+        {
+          "at": "src/pdm/cli/commands/venv/backends.py:134",
+          "has": "location = (self.project.root / \".venv\")"
+        }
+      ]
+    },
+    {
+      "name": "Managed Python installations",
+      "type": "entità",
+      "inside": "Environment and installer engine",
+      "members": [
+        "store:managed-pythons",
+        "src/pdm/cli/commands/python.py::InstallCommand",
+        "src/pdm/misc/sysconfig_patcher.py"
+      ],
+      "what": "Standalone Python interpreter trees downloaded from python-build-standalone and patched under python.install_root (<user_data_dir>/pdm/python).",
+      "proof": [
+        {
+          "at": "src/pdm/project/config.py:224",
+          "has": "os.path.join(platformdirs.user_data_dir(\"pdm\"), \"python\")"
+        },
+        {
+          "at": "src/pdm/cli/commands/python.py:172",
+          "has": "install_file(archive, destination, original_filename)"
+        }
+      ]
+    },
+    {
+      "name": "PEP 517 build engine",
+      "type": "servizio o API",
+      "inside": "pdm",
+      "members": [
+        "src/pdm/builders"
+      ],
+      "what": "PEP 517 isolated/non-isolated build front-end managing shared and overlay build prefixes via pyproject-hooks to produce sdists, wheels, and editable wheels.",
+      "proof": [
+        {
+          "at": "src/pdm/builders/base.py:172",
+          "has": "class EnvBuilder:"
+        },
+        {
+          "at": "src/pdm/builders/wheel.py:8",
+          "has": "class WheelBuilder(EnvBuilder):"
+        }
+      ]
+    },
+    {
+      "name": "Standalone installers",
+      "type": "altro",
+      "inside": "pdm",
+      "members": [
+        "install-pdm.py",
+        "install-pdm.py.sha256",
+        "install-pdm.sh",
+        "install-pdm.ps1"
+      ],
+      "what": "Bootstrap scripts installing PDM either as a PyApp standalone release binary from GitHub (install-pdm.sh, install-pdm.ps1) or into an isolated Python venv from PyPI/GitHub (install-pdm.py with SHA-256 verification).",
+      "proof": [
+        {
+          "at": "install-pdm.py:187",
+          "has": "class Installer:"
+        },
+        {
+          "at": "install-pdm.sh:4",
+          "has": "# PDM Installer Script"
+        },
+        {
+          "at": "install-pdm.ps1:4",
+          "has": "PDM Installer Script for Windows"
+        }
+      ]
+    },
+    {
+      "name": "Test suite and pytest plugin",
+      "type": "altro",
+      "inside": "pdm",
+      "members": [
+        "tests",
+        "src/pdm/pytest.py",
+        "tox.ini",
+        "typings/shellingham.pyi"
+      ],
+      "what": "Pytest test suite (64 test modules, 1066 test functions, 22 fixture projects, 21 mock distribution artifacts), reusable pdm.pytest plugin shipped in the package, and tox-pdm configuration.",
+      "proof": [
+        {
+          "at": "tests/conftest.py:29",
+          "has": "pytest_plugins = ["
+        },
+        {
+          "at": "src/pdm/pytest.py:2",
+          "has": "Some reusable fixtures for `pytest`."
+        },
+        {
+          "at": "tox.ini:3",
+          "has": "envlist = py3{10,11,12,13,14}"
+        }
+      ]
+    },
+    {
+      "name": "Documentation site",
+      "type": "altro",
+      "inside": "pdm",
+      "members": [
+        "docs",
+        "mkdocs.yml",
+        ".readthedocs.yaml",
+        "tasks/render_reference_docs.py",
+        "tasks/doc_templates",
+        "README.md",
+        "README_zh.md",
+        "CHANGELOG.md",
+        "CONTRIBUTING.md",
+        "AGENTS.md",
+        "SECURITY.md"
+      ],
+      "on": [
+        "Read The Docs"
+      ],
+      "what": "Zensical + mkdocstrings documentation configured via mkdocs.yml and .readthedocs.yaml, with CLI and config reference pages generated from live Core/Config metadata by tasks/render_reference_docs.py.",
+      "proof": [
+        {
+          "at": "mkdocs.yml:1",
+          "has": "site_name: PDM"
+        },
+        {
+          "at": ".readthedocs.yaml:20",
+          "has": "pdm run zensical build"
+        },
+        {
+          "at": "tasks/render_reference_docs.py:76",
+          "has": "def render_cli_reference()"
+        }
+      ]
+    },
+    {
+      "name": "Release and repository automation",
+      "type": "altro",
+      "inside": "pdm",
+      "members": [
+        ".github",
+        "tasks/release.py",
+        "tasks/max_versions.py",
+        "tasks/complete.py",
+        "pyproject.toml",
+        "pdm.lock",
+        ".pre-commit-config.yaml",
+        ".pre-commit-hooks.yaml",
+        "codecov.yml",
+        "news"
+      ],
+      "on": [
+        "Github Actions"
+      ],
+      "what": "PDM self-packaging and lockfile, GitHub Actions CI/pack/release workflows (PyPI OIDC publish, GitHub Release, PyApp Rust binary builds, Scoop bucket dispatch), Dependabot, Towncrier release script, max Python version scraper, completion generator, and pre-commit hooks.",
+      "proof": [
+        {
+          "at": ".github/workflows/ci.yml:1",
+          "has": "name: Tests"
+        },
+        {
+          "at": ".github/workflows/release.yml:1",
+          "has": "name: Release"
+        },
+        {
+          "at": "tasks/release.py:56",
+          "has": "def release("
+        }
+      ]
+    },
+    {
+      "name": "Developer",
+      "type": "attore",
+      "position": "external",
+      "evidence": [
+        "README.md:109",
+        "src/pdm/core.py:444"
+      ],
+      "what": "A Python developer invoking pdm CLI commands or standalone install scripts to manage project dependencies, virtualenvs, scripts, builds, and package publishing.",
+      "proof": [
+        {
+          "at": "README.md:117",
+          "has": "pdm install"
+        }
+      ]
+    },
+    {
+      "name": "Maintainer",
+      "type": "attore",
+      "position": "external",
+      "evidence": [
+        "CONTRIBUTING.md:179",
+        "tasks/release.py:56"
+      ],
+      "what": "A PDM contributor or maintainer running tests, linting, previewing docs, updating python_max_versions.json, and cutting releases.",
+      "proof": [
+        {
+          "at": "CONTRIBUTING.md:192",
+          "has": "pdm run release"
+        }
+      ]
+    },
+    {
+      "name": "Command-line shell",
+      "type": "dispositivo",
+      "position": "external",
+      "evidence": [
+        "pyproject.toml:76",
+        "src/pdm/cli/commands/run.py:353",
+        "install-pdm.sh:308"
+      ],
+      "what": "Terminal and OS shell environment invoking pdm, executing user scripts as subprocesses, and loading PATH / shell completions.",
+      "proof": [
+        {
+          "at": "src/pdm/cli/commands/run.py:353",
+          "has": "process = subprocess.Popen("
+        }
+      ]
+    },
+    {
+      "name": "Browser",
+      "type": "dispositivo",
+      "position": "external",
+      "evidence": [
+        "docs/assets/extra.js:1",
+        "mkdocs.yml:105"
+      ],
+      "what": "Web browser displaying the hosted PDM documentation site and executing docs/assets/extra.js and analytics scripts.",
+      "proof": [
+        {
+          "at": "docs/assets/extra.js:1",
+          "has": "document.addEventListener('DOMContentLoaded'"
+        }
+      ]
+    },
+    {
+      "name": "PyPI",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "pypi",
+      "family": "provider",
+      "role": "Python package index for package resolution, downloads, self-updates, OIDC token minting, and release uploads",
+      "mode": "HTTPS Simple API, JSON API, OIDC trusted-publishing endpoints, and multipart package upload",
+      "evidence": [
+        "src/pdm/project/config.py:78",
+        "src/pdm/project/config.py:23",
+        "src/pdm/cli/commands/publish/repository.py:85",
+        ".github/workflows/release.yml:56"
+      ],
+      "what": "Primary Python package index queried by PDM during dependency resolution, installation, self-update checks, and release publishing.",
+      "proof": [
+        {
+          "at": "src/pdm/project/config.py:78",
+          "has": "DEFAULT_PYPI_INDEX = \"https://pypi.org/simple\""
+        },
+        {
+          "at": "src/pdm/project/config.py:23",
+          "has": "\"pypi\": \"https://upload.pypi.org/legacy/\""
+        }
+      ]
+    },
+    {
+      "name": "TestPyPI",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "staging Python package upload repository",
+      "mode": "HTTPS multipart package upload and OIDC token exchange when publishing with --repository testpypi",
+      "evidence": [
+        "src/pdm/project/config.py:24",
+        "src/pdm/cli/commands/publish/repository.py:134"
+      ],
+      "what": "Built-in staging upload repository configured under DEFAULT_REPOSITORIES for pre-release publishing tests.",
+      "proof": [
+        {
+          "at": "src/pdm/project/config.py:24",
+          "has": "\"testpypi\": \"https://test.pypi.org/legacy/\""
+        }
+      ]
+    },
+    {
+      "name": "PyOven search API",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "PyPI package search API",
+      "mode": "HTTPS GET JSON request from PyPIRepository.search",
+      "evidence": [
+        "src/pdm/models/repositories/pypi.py:33",
+        "src/pdm/models/repositories/pypi.py:108"
+      ],
+      "what": "External search endpoint at https://pyoven.org/api/search queried by pdm search.",
+      "proof": [
+        {
+          "at": "src/pdm/models/repositories/pypi.py:33",
+          "has": "SEARCH_API_URL = \"https://pyoven.org/api/search\""
+        }
+      ]
+    },
+    {
+      "name": "GitHub",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github",
+      "family": "provider",
+      "role": "source repository host, releases/assets API, template/standalone-Python host, and downstream Scoop workflow target",
+      "mode": "HTTPS GitHub REST API, git clone/push, release asset download/upload, and workflow dispatch",
+      "evidence": [
+        "install-pdm.sh:104",
+        "install-pdm.ps1:133",
+        "src/pdm/cli/templates/__init__.py:113",
+        ".github/workflows/release.yml:64"
+      ],
+      "what": "Hosts pdm-project/pdm, release binaries and checksums, project templates, ofek/pyapp source tarballs, astral-sh/python-build-standalone downloads (via pbs-installer), and frostming/scoop-frostming.",
+      "proof": [
+        {
+          "at": "install-pdm.sh:104",
+          "has": "https://api.github.com/repos/${REPO}/releases/latest"
+        },
+        {
+          "at": ".github/workflows/release.yml:115",
+          "has": "https://github.com/ofek/pyapp/releases/download"
+        }
+      ]
+    },
+    {
+      "name": "Github Actions",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github.actions",
+      "family": "provider",
+      "role": "CI test matrix, zipapp packing, and multi-platform release automation",
+      "mode": "GitHub Actions YAML workflows triggered by pushes, pull requests, and version tags",
+      "evidence": [
+        ".github/workflows/ci.yml:1",
+        ".github/workflows/release.yml:1"
+      ],
+      "what": "Runs the Python 3.10-3.15 + PyPy 3.11 test matrix across Ubuntu/Windows/macOS, zipapp packing, PyPI OIDC publication, and PyApp binary builds.",
+      "proof": [
+        {
+          "at": ".github/workflows/ci.yml:33",
+          "has": "os: [ubuntu-latest, windows-latest, macos-latest]"
+        },
+        {
+          "at": ".github/workflows/release.yml:14",
+          "has": "release-pypi:"
+        }
+      ]
+    },
+    {
+      "name": "Codecov",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "codecov",
+      "family": "provider",
+      "role": "test coverage reporting platform",
+      "mode": "codecov/codecov-action uploading coverage.xml from CI runs",
+      "evidence": [
+        ".github/workflows/ci.yml:95",
+        "codecov.yml:1"
+      ],
+      "what": "Receives XML coverage reports from the CI Testing job and renders coverage status notifications.",
+      "proof": [
+        {
+          "at": ".github/workflows/ci.yml:95",
+          "has": "uses: codecov/codecov-action@v7.1.1"
+        },
+        {
+          "at": "codecov.yml:1",
+          "has": "codecov:"
+        }
+      ]
+    },
+    {
+      "name": "Read The Docs",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "readthedocs",
+      "family": "provider",
+      "role": "documentation build and hosting platform",
+      "mode": ".readthedocs.yaml build jobs installing PDM and running Zensical",
+      "evidence": [
+        ".readthedocs.yaml:5",
+        ".readthedocs.yaml:20"
+      ],
+      "what": "Builds and serves the PDM documentation site at pdm-project.org using PDM and Zensical.",
+      "proof": [
+        {
+          "at": ".readthedocs.yaml:9",
+          "has": "os: ubuntu-22.04"
+        },
+        {
+          "at": ".readthedocs.yaml:20",
+          "has": "pdm run zensical build"
+        }
+      ]
+    },
+    {
+      "name": "Dependabot",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "dependabot",
+      "family": "provider",
+      "role": "automated GitHub Actions dependency updater",
+      "mode": "monthly schedule configured in .github/dependabot.yml",
+      "evidence": [
+        ".github/dependabot.yml:4"
+      ],
+      "what": "Checks GitHub Actions versions monthly and groups updates into pull requests.",
+      "proof": [
+        {
+          "at": ".github/dependabot.yml:4",
+          "has": "package-ecosystem: \"github-actions\""
+        }
+      ]
+    },
+    {
+      "name": "Google Analytics",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "google.analytics",
+      "family": "provider",
+      "role": "documentation website analytics",
+      "mode": "browser telemetry configured under extra.analytics in mkdocs.yml",
+      "evidence": [
+        "mkdocs.yml:105"
+      ],
+      "what": "Collects anonymous page view analytics for the hosted PDM documentation site.",
+      "proof": [
+        {
+          "at": "mkdocs.yml:106",
+          "has": "provider: google"
+        }
+      ]
+    },
+    {
+      "name": "PyPA virtualenv bootstrap",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "fallback virtualenv zipapp download host",
+      "mode": "HTTPS download via urllib.request.urlretrieve in install-pdm.py",
+      "evidence": [
+        "install-pdm.py:236"
+      ],
+      "what": "Serves virtualenv.pyz when install-pdm.py runs on a Python installation lacking both stdlib venv and virtualenv.",
+      "proof": [
+        {
+          "at": "install-pdm.py:236",
+          "has": "https://bootstrap.pypa.io/virtualenv/"
+        }
+      ]
+    },
+    {
+      "name": "Python.org downloads",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "CPython release version listing",
+      "mode": "HTTPS GET HTML scrape by tasks/max_versions.py",
+      "evidence": [
+        "tasks/max_versions.py:40"
+      ],
+      "what": "Provides the HTML table of CPython releases parsed before release to regenerate src/pdm/models/python_max_versions.json.",
+      "proof": [
+        {
+          "at": "tasks/max_versions.py:40",
+          "has": "httpx.get(\"https://python.org/downloads/\""
+        }
+      ]
+    },
+    {
+      "name": "PDM expansions API",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "interactive announcement banner tagline API",
+      "mode": "browser CORS fetch() from docs/assets/extra.js",
+      "evidence": [
+        "docs/assets/extra.js:26"
+      ],
+      "what": "Serves playful PDM acronym expansions displayed in the documentation site header banner.",
+      "proof": [
+        {
+          "at": "docs/assets/extra.js:26",
+          "has": "https://expansion.pdm-project.org/api/sample"
+        }
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "name": "Lock and install dependencies",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "dati"
+      ],
+      "nodes": [
+        "Developer",
+        "Dependency and lock commands",
+        "Project manifest store",
+        "Lockfile store",
+        "Dependency resolver",
+        "Package repository and HTTP client",
+        "HTTP cache database",
+        "Package and metadata caches",
+        "PyPI",
+        "Environment and installer engine",
+        "Project Python environment"
+      ],
+      "arrows": [
+        {
+          "id": "invoke",
+          "from": "Developer",
+          "to": "Dependency and lock commands",
+          "data": "pdm install / pdm lock CLI invocation with group and strategy options",
+          "kind": "attiva",
+          "cite": "src/pdm/cli/commands/install.py:74",
+          "has": "def handle(self, project: Project",
+          "next": [
+            {
+              "to": "read-manifest",
+              "cite": "src/pdm/cli/commands/install.py:85",
+              "has": "actions.check_lockfile(project, False)"
+            }
+          ]
+        },
+        {
+          "id": "read-manifest",
+          "from": "Project manifest store",
+          "to": "Dependency and lock commands",
+          "data": "project dependencies, dependency-groups, requires-python, and sources from pyproject.toml",
+          "kind": "legge",
+          "cite": "src/pdm/cli/actions.py:77",
+          "has": "all_deps = project._resolve_dependencies(groups)",
+          "next": [
+            {
+              "to": "read-lock",
+              "cite": "src/pdm/cli/actions.py:57",
+              "has": "locked_repo = project.get_locked_repository()"
+            }
+          ]
+        },
+        {
+          "id": "read-lock",
+          "from": "Lockfile store",
+          "to": "Dependency and lock commands",
+          "data": "existing lockfile entries, groups, and freshness hash",
+          "kind": "legge",
+          "cite": "src/pdm/cli/actions.py:272",
+          "has": "if not project.is_lockfile_fresh():",
+          "next": [
+            {
+              "to": "resolve",
+              "when": "lockfile is missing, incompatible, or outdated",
+              "cite": "src/pdm/cli/commands/install.py:86",
+              "has": "if strategy:"
+            },
+            {
+              "to": "sync",
+              "else": true,
+              "cite": "src/pdm/cli/commands/install.py:107",
+              "has": "actions.do_sync("
+            }
+          ]
+        },
+        {
+          "id": "resolve",
+          "from": "Dependency and lock commands",
+          "to": "Dependency resolver",
+          "data": "target EnvSpec, requirements, update strategy, and locked repository",
+          "kind": "chiama",
+          "cite": "src/pdm/cli/actions.py:138",
+          "has": "resolved, new_groups = resolver.resolve()",
+          "next": [
+            {
+              "to": "query-repo",
+              "cite": "src/pdm/resolver/resolvelib.py:76",
+              "has": "result = resolver.resolve(requirements, max_rounds)"
+            }
+          ]
+        },
+        {
+          "id": "query-repo",
+          "from": "Dependency resolver",
+          "to": "Package repository and HTTP client",
+          "data": "candidate lookup, dependency metadata, and artifact hash requests",
+          "kind": "chiama",
+          "cite": "src/pdm/resolver/resolvelib.py:44",
+          "has": "self.provider.repository.fetch_hashes(mapping.values())",
+          "next": [
+            {
+              "to": "http-cache-read",
+              "cite": "src/pdm/models/session.py:171",
+              "has": "storage = ThreadedSyncSqliteStorage("
+            },
+            {
+              "to": "fetch-pypi",
+              "cite": "src/pdm/models/repositories/pypi.py:96",
+              "has": "finder.find_all_packages("
+            }
+          ]
+        },
+        {
+          "id": "http-cache-read",
+          "from": "HTTP cache database",
+          "to": "Package repository and HTTP client",
+          "data": "cached Simple/JSON API responses from hishel SQLite storage",
+          "kind": "legge",
+          "cite": "src/pdm/models/session.py:224",
+          "has": "if response.extensions.get(\"caching\", {}).get(\"from_cache\"):",
+          "next": [
+            {
+              "to": "write-caches",
+              "cite": "src/pdm/models/caches.py:153",
+              "has": "self.set(link.url_without_fragment, hash_value)"
+            }
+          ]
+        },
+        {
+          "id": "fetch-pypi",
+          "from": "Package repository and HTTP client",
+          "to": "PyPI",
+          "data": "HTTPS Simple API, optional JSON API, and artifact download requests",
+          "kind": "invia",
+          "cite": "src/pdm/models/repositories/pypi.py:64",
+          "has": "resp = session.get(json_url)",
+          "next": [
+            {
+              "to": "http-cache-write",
+              "cite": "src/pdm/models/session.py:174",
+              "has": "hishel.httpx2.CacheTransport("
+            }
+          ]
+        },
+        {
+          "id": "http-cache-write",
+          "from": "Package repository and HTTP client",
+          "to": "HTTP cache database",
+          "data": "fetched HTTP responses persisted with 7-day TTL",
+          "kind": "scrive",
+          "cite": "src/pdm/models/session.py:171",
+          "has": "default_ttl=CACHES_TTL",
+          "next": [
+            {
+              "to": "write-caches",
+              "cite": "src/pdm/models/caches.py:153",
+              "has": "self.set(link.url_without_fragment, hash_value)"
+            }
+          ]
+        },
+        {
+          "id": "write-caches",
+          "from": "Package repository and HTTP client",
+          "to": "Package and metadata caches",
+          "data": "candidate dependency metadata and SHA-256 artifact hashes",
+          "kind": "scrive",
+          "cite": "src/pdm/models/caches.py:66",
+          "has": "self._write_cache()",
+          "next": [
+            {
+              "to": "write-lock",
+              "cite": "src/pdm/cli/actions.py:163",
+              "has": "project.lockfile.format_lockfile("
+            }
+          ]
+        },
+        {
+          "id": "write-lock",
+          "from": "Dependency and lock commands",
+          "to": "Lockfile store",
+          "data": "formatted pdm.lock or pylock.toml written atomically",
+          "kind": "scrive",
+          "cite": "src/pdm/cli/actions.py:164",
+          "has": "project.write_lockfile(write=not dry_run)",
+          "next": [
+            {
+              "to": "sync",
+              "cite": "src/pdm/cli/commands/install.py:107",
+              "has": "actions.do_sync("
+            }
+          ]
+        },
+        {
+          "id": "sync",
+          "from": "Dependency and lock commands",
+          "to": "Environment and installer engine",
+          "data": "selected locked packages and installation flags (clean, editable, reinstall)",
+          "kind": "chiama",
+          "cite": "src/pdm/cli/actions.py:319",
+          "has": "synchronizer.synchronize()",
+          "next": [
+            {
+              "to": "cache-wheel",
+              "when": "centralized wheel cache is enabled",
+              "cite": "src/pdm/installers/manager.py:32",
+              "has": "install_links=self.use_install_cache"
+            },
+            {
+              "to": "install-env",
+              "else": true,
+              "cite": "src/pdm/installers/manager.py:28",
+              "has": "dist_info = install_wheel("
+            }
+          ]
+        },
+        {
+          "id": "cache-wheel",
+          "from": "Environment and installer engine",
+          "to": "Package and metadata caches",
+          "data": "unpacked wheel files cached under cache_dir/packages for symlinking or hardlinking",
+          "kind": "scrive",
+          "cite": "src/pdm/models/caches.py:285",
+          "has": "def cache_wheel(self, wheel: Path)",
+          "next": [
+            {
+              "to": "install-env",
+              "cite": "src/pdm/installers/installers.py:232",
+              "has": "def install("
+            }
+          ]
+        },
+        {
+          "id": "install-env",
+          "from": "Environment and installer engine",
+          "to": "Project Python environment",
+          "data": "installed package distributions, console scripts, and .dist-info metadata",
+          "kind": "scrive",
+          "cite": "src/pdm/installers/installers.py:138",
+          "has": "def write_to_fs(",
+          "next": []
+        }
+      ],
+      "entries": [
+        {
+          "node": "Dependency and lock commands",
+          "kind": "comando",
+          "what": "pdm install, pdm lock, pdm add, pdm sync, or pdm update"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Lockfile store",
+          "kind": "file write",
+          "what": "pdm.lock or pylock.toml updated with resolved packages and hashes"
+        },
+        {
+          "node": "Project Python environment",
+          "kind": "file write",
+          "what": "project virtualenv or __pypackages__ synchronized with locked distributions"
+        }
+      ]
+    },
+    {
+      "name": "Build and publish package to PyPI",
+      "area": "accesso e identità",
+      "types": [
+        "funzionale",
+        "operativo"
+      ],
+      "nodes": [
+        "Developer",
+        "Build and publish commands",
+        "PEP 517 build engine",
+        "PDM configuration store",
+        "Keyring credential store",
+        "PyPI",
+        "TestPyPI"
+      ],
+      "arrows": [
+        {
+          "id": "invoke",
+          "from": "Developer",
+          "to": "Build and publish commands",
+          "data": "pdm publish invocation with repository, credentials, or --no-build flags",
+          "kind": "attiva",
+          "cite": "src/pdm/cli/commands/publish/__init__.py:183",
+          "has": "def handle(self, project: Project",
+          "next": [
+            {
+              "to": "build",
+              "when": "options.build is true",
+              "cite": "src/pdm/cli/commands/publish/__init__.py:188",
+              "has": "if options.build:"
+            },
+            {
+              "to": "read-config",
+              "else": true,
+              "cite": "src/pdm/cli/commands/publish/__init__.py:195",
+              "has": "repository = self.get_repository(project, options)"
+            }
+          ]
+        },
+        {
+          "id": "build",
+          "from": "Build and publish commands",
+          "to": "PEP 517 build engine",
+          "data": "build sdist and wheel artifacts into dist/ via isolated PEP 517 backend",
+          "kind": "chiama",
+          "cite": "src/pdm/cli/commands/build.py:66",
+          "has": "sdist_file = SdistBuilder(project.root, project.environment).build(dest)",
+          "next": [
+            {
+              "to": "read-config",
+              "cite": "src/pdm/cli/commands/publish/__init__.py:195",
+              "has": "repository = self.get_repository(project, options)"
+            }
+          ]
+        },
+        {
+          "id": "read-config",
+          "from": "PDM configuration store",
+          "to": "Build and publish commands",
+          "data": "repository URL, ca_certs, verify_ssl, and username/password from global and project config",
+          "kind": "legge",
+          "cite": "src/pdm/cli/commands/publish/__init__.py:153",
+          "has": "global_config = project.global_config.get_repository_config(",
+          "next": [
+            {
+              "to": "read-keyring",
+              "cite": "src/pdm/cli/commands/publish/repository.py:67",
+              "has": "if keyring.enabled:"
+            }
+          ]
+        },
+        {
+          "id": "read-keyring",
+          "from": "Keyring credential store",
+          "to": "Build and publish commands",
+          "data": "stored upload credentials for repository service or URL",
+          "kind": "legge",
+          "cite": "src/pdm/cli/commands/publish/repository.py:68",
+          "has": "auth = keyring.get_auth_info(self.url, username)",
+          "next": [
+            {
+              "to": "oidc-pypi",
+              "when": "no explicit/keyring credentials and publishing to PyPI with ambient OIDC",
+              "cite": "src/pdm/cli/commands/publish/repository.py:71",
+              "has": "token = self._get_pypi_token_via_oidc()"
+            },
+            {
+              "to": "upload-testpypi",
+              "when": "target repository is testpypi",
+              "cite": "src/pdm/cli/commands/publish/repository.py:134",
+              "has": "DEFAULT_REPOSITORIES[\"testpypi\"]"
+            },
+            {
+              "to": "upload-pypi",
+              "else": true,
+              "cite": "src/pdm/cli/commands/publish/repository.py:171",
+              "has": "resp = self.session.send(request, follow_redirects=False)"
+            }
+          ]
+        },
+        {
+          "id": "oidc-pypi",
+          "from": "Build and publish commands",
+          "to": "PyPI",
+          "data": "GET /_/oidc/audience and POST /_/oidc/mint-token with CI OIDC JWT",
+          "kind": "invia",
+          "cite": "src/pdm/cli/commands/publish/repository.py:96",
+          "has": "mint_token_url = urlunparse(parsed_url._replace(path=\"/_/oidc/mint-token\"))",
+          "next": [
+            {
+              "to": "upload-pypi",
+              "cite": "src/pdm/cli/commands/publish/repository.py:171",
+              "has": "resp = self.session.send(request, follow_redirects=False)"
+            }
+          ]
+        },
+        {
+          "id": "upload-pypi",
+          "from": "Build and publish commands",
+          "to": "PyPI",
+          "data": "multipart POST with package metadata, SHA-256/MD5/BLAKE2 digests, optional GPG .asc, and distribution archive",
+          "kind": "invia",
+          "cite": "src/pdm/cli/commands/publish/repository.py:167",
+          "has": "request = self.session.build_request(\"POST\", self.url, data=data_fields, files=file_fields)",
+          "next": []
+        },
+        {
+          "id": "upload-testpypi",
+          "from": "Build and publish commands",
+          "to": "TestPyPI",
+          "data": "multipart POST uploading pre-release distribution artifacts to https://test.pypi.org/legacy/",
+          "kind": "invia",
+          "cite": "src/pdm/cli/commands/publish/repository.py:167",
+          "has": "request = self.session.build_request(\"POST\", self.url, data=data_fields, files=file_fields)",
+          "next": []
+        }
+      ],
+      "entries": [
+        {
+          "node": "Build and publish commands",
+          "kind": "comando",
+          "what": "pdm build or pdm publish [--repository testpypi]"
+        }
+      ],
+      "effects": [
+        {
+          "node": "PyPI",
+          "kind": "network request",
+          "what": "distribution wheels and source tarballs published to PyPI or TestPyPI"
+        }
+      ]
+    },
+    {
+      "name": "Manage Python interpreters and virtualenvs",
+      "area": "funzioni principali",
+      "types": [
+        "operativo"
+      ],
+      "nodes": [
+        "Developer",
+        "Python and environment commands",
+        "GitHub",
+        "Managed Python installations",
+        "Project Python environment",
+        "Saved Python pointer"
+      ],
+      "arrows": [
+        {
+          "id": "invoke-py",
+          "from": "Developer",
+          "to": "Python and environment commands",
+          "data": "pdm python install / pdm venv create / pdm use request",
+          "kind": "attiva",
+          "cite": "src/pdm/cli/commands/python.py:116",
+          "has": "def handle(self, project: Project, options: Namespace)",
+          "next": [
+            {
+              "to": "download-pbs",
+              "when": "installing a standalone Python build",
+              "cite": "src/pdm/cli/commands/python.py:132",
+              "has": "self.install_python(project, version)"
+            },
+            {
+              "to": "create-venv",
+              "else": true,
+              "cite": "src/pdm/cli/commands/venv/create.py:54",
+              "has": "def handle(self, project: Project, options: Namespace)"
+            }
+          ]
+        },
+        {
+          "id": "download-pbs",
+          "from": "Python and environment commands",
+          "to": "GitHub",
+          "data": "download python-build-standalone release archive via pbs_installer",
+          "kind": "riceve",
+          "cite": "src/pdm/cli/commands/python.py:169",
+          "has": "original_filename = download(python_file, archive, env.session)",
+          "next": [
+            {
+              "to": "extract-py",
+              "cite": "src/pdm/cli/commands/python.py:172",
+              "has": "install_file(archive, destination, original_filename)"
+            }
+          ]
+        },
+        {
+          "id": "extract-py",
+          "from": "Python and environment commands",
+          "to": "Managed Python installations",
+          "data": "unpacked standalone Python tree with sysconfig/pkgconfig prefixes patched",
+          "kind": "scrive",
+          "cite": "src/pdm/cli/commands/python.py:185",
+          "has": "sysconfig_patcher.patch(install_root)",
+          "next": [
+            {
+              "to": "create-venv",
+              "cite": "src/pdm/cli/commands/venv/create.py:60",
+              "has": "path = venv_backend.create("
+            }
+          ]
+        },
+        {
+          "id": "create-venv",
+          "from": "Python and environment commands",
+          "to": "Project Python environment",
+          "data": "created virtualenv (.venv or centralized venv) via virtualenv, venv, conda, or uv backend",
+          "kind": "scrive",
+          "cite": "src/pdm/cli/commands/venv/backends.py:142",
+          "has": "self.perform_create(location, args, prompt=prompt)",
+          "next": [
+            {
+              "to": "save-python",
+              "cite": "src/pdm/project/core.py:303",
+              "has": "def _saved_python(self, value: str | None)"
+            }
+          ]
+        },
+        {
+          "id": "save-python",
+          "from": "Python and environment commands",
+          "to": "Saved Python pointer",
+          "data": "selected interpreter absolute path written to .pdm-python",
+          "kind": "scrive",
+          "cite": "src/pdm/project/core.py:310",
+          "has": "with open_for_write_no_symlink(python_file) as fp:",
+          "next": []
+        }
+      ],
+      "entries": [
+        {
+          "node": "Python and environment commands",
+          "kind": "comando",
+          "what": "pdm python install, pdm venv create, or pdm use"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Managed Python installations",
+          "kind": "file write",
+          "what": "standalone interpreter installed under python.install_root"
+        },
+        {
+          "node": "Saved Python pointer",
+          "kind": "file write",
+          "what": ".pdm-python updated with the active project interpreter path"
+        }
+      ]
+    },
+    {
+      "name": "Run project scripts and commands",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Developer",
+        "Project and script commands",
+        "Project manifest store",
+        "Project Python environment",
+        "Command-line shell"
+      ],
+      "arrows": [
+        {
+          "id": "invoke",
+          "from": "Developer",
+          "to": "Project and script commands",
+          "data": "pdm run <script|cmd> [args] or direct script shortcut",
+          "kind": "attiva",
+          "cite": "src/pdm/cli/commands/run.py:619",
+          "has": "exit_code = runner.run(options.script, options.args)",
+          "next": [
+            {
+              "to": "read-scripts",
+              "cite": "src/pdm/project/core.py:262",
+              "has": "return self.pyproject.settings.get(\"scripts\", {})"
+            }
+          ]
+        },
+        {
+          "id": "read-scripts",
+          "from": "Project manifest store",
+          "to": "Project and script commands",
+          "data": "script definition (cmd, shell, call, composite), env, env_file, and working_dir from [tool.pdm.scripts]",
+          "kind": "legge",
+          "cite": "src/pdm/cli/commands/run.py:250",
+          "has": "script = dict(script)",
+          "next": [
+            {
+              "to": "read-env",
+              "cite": "src/pdm/cli/commands/run.py:304",
+              "has": "os.environ.update(project_env.process_env)"
+            }
+          ]
+        },
+        {
+          "id": "read-env",
+          "from": "Project Python environment",
+          "to": "Project and script commands",
+          "data": "interpreter executable, scripts PATH, VIRTUAL_ENV / PEP582_PACKAGES, and PDM_PROJECT_ROOT",
+          "kind": "legge",
+          "cite": "src/pdm/environments/base.py:145",
+          "has": "return {\"PATH\": new_path, \"PDM_PROJECT_ROOT\": str(project.root)}",
+          "next": [
+            {
+              "to": "spawn",
+              "cite": "src/pdm/cli/commands/run.py:353",
+              "has": "process = subprocess.Popen("
+            }
+          ]
+        },
+        {
+          "id": "spawn",
+          "from": "Project and script commands",
+          "to": "Command-line shell",
+          "data": "child process launched with resolved PATH, dotenv variables, and PDM_RUN_CWD; exit code propagated",
+          "kind": "attiva",
+          "cite": "src/pdm/cli/commands/run.py:353",
+          "has": "process = subprocess.Popen(process_cmd",
+          "next": []
+        }
+      ],
+      "entries": [
+        {
+          "node": "Project and script commands",
+          "kind": "comando",
+          "what": "pdm run <script|command> or pdm <script>"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Command-line shell",
+          "kind": "process exit",
+          "what": "child script executes inside the project environment and exits with its return code"
+        }
+      ]
+    },
+    {
+      "name": "Search packages via PyOven",
+      "area": "integrazioni esterne",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Developer",
+        "Project and script commands",
+        "Package repository and HTTP client",
+        "PyOven search API"
+      ],
+      "arrows": [
+        {
+          "id": "invoke",
+          "from": "Developer",
+          "to": "Project and script commands",
+          "data": "pdm search <query>",
+          "kind": "attiva",
+          "cite": "src/pdm/cli/commands/search.py:56",
+          "has": "def handle(self, project: Project, options: argparse.Namespace)",
+          "next": [
+            {
+              "to": "call-repo",
+              "cite": "src/pdm/cli/commands/search.py:60",
+              "has": "result = project.get_repository().search(options.query)"
+            }
+          ]
+        },
+        {
+          "id": "call-repo",
+          "from": "Project and script commands",
+          "to": "Package repository and HTTP client",
+          "data": "search query string",
+          "kind": "chiama",
+          "cite": "src/pdm/cli/commands/search.py:60",
+          "has": "project.get_repository().search(options.query)",
+          "next": [
+            {
+              "to": "http-search",
+              "cite": "src/pdm/models/repositories/pypi.py:108",
+              "has": "resp = self.environment.session.get(self.SEARCH_API_URL"
+            }
+          ]
+        },
+        {
+          "id": "http-search",
+          "from": "Package repository and HTTP client",
+          "to": "PyOven search API",
+          "data": "HTTPS GET https://pyoven.org/api/search?q=<query>",
+          "kind": "invia",
+          "cite": "src/pdm/models/repositories/pypi.py:108",
+          "has": "self.environment.session.get(self.SEARCH_API_URL, params={\"q\": query})",
+          "next": [
+            {
+              "to": "display",
+              "cite": "src/pdm/cli/commands/search.py:62",
+              "has": "print_results(project.core.ui, result"
+            }
+          ]
+        },
+        {
+          "id": "display",
+          "from": "Project and script commands",
+          "to": "Developer",
+          "data": "formatted search matches annotated with locally installed versions",
+          "kind": "trasferisce",
+          "cite": "src/pdm/cli/commands/search.py:40",
+          "has": "ui.echo(line)",
+          "next": []
+        }
+      ],
+      "entries": [
+        {
+          "node": "Project and script commands",
+          "kind": "comando",
+          "what": "pdm search <query>"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Developer",
+          "kind": "terminal output",
+          "what": "matching PyPI package names, versions, and summaries printed to stdout"
+        }
+      ]
+    },
+    {
+      "name": "Configure credentials and settings",
+      "area": "amministrazione",
+      "types": [
+        "dati",
+        "operativo"
+      ],
+      "nodes": [
+        "Developer",
+        "Project and script commands",
+        "PDM configuration store",
+        "Keyring credential store"
+      ],
+      "arrows": [
+        {
+          "id": "invoke",
+          "from": "Developer",
+          "to": "Project and script commands",
+          "data": "pdm config [-l] <key> [<value>] or --delete / --edit",
+          "kind": "attiva",
+          "cite": "src/pdm/cli/commands/config.py:59",
+          "has": "def handle(self, project: Project, options: argparse.Namespace)",
+          "next": [
+            {
+              "to": "save-keyring",
+              "when": "setting a global index/repository password with keyring enabled",
+              "cite": "src/pdm/project/config.py:447",
+              "has": "and keyring.save_auth_info(service, username, value)"
+            },
+            {
+              "to": "write-config",
+              "else": true,
+              "cite": "src/pdm/project/config.py:467",
+              "has": "self._save_config()"
+            }
+          ]
+        },
+        {
+          "id": "save-keyring",
+          "from": "Project and script commands",
+          "to": "Keyring credential store",
+          "data": "repository or index password saved to OS keyring instead of plaintext TOML",
+          "kind": "scrive",
+          "cite": "src/pdm/project/config.py:447",
+          "has": "keyring.save_auth_info(service, username, value)",
+          "next": []
+        },
+        {
+          "id": "write-config",
+          "from": "Project and script commands",
+          "to": "PDM configuration store",
+          "data": "updated TOML setting persisted to config.toml or project-local pdm.toml",
+          "kind": "scrive",
+          "cite": "src/pdm/project/config.py:398",
+          "has": "tomlkit.dump(toml_data, fp)",
+          "next": []
+        }
+      ],
+      "entries": [
+        {
+          "node": "Project and script commands",
+          "kind": "comando",
+          "what": "pdm config [-l] <key> <value>"
+        }
+      ],
+      "effects": [
+        {
+          "node": "PDM configuration store",
+          "kind": "file write",
+          "what": "global config.toml or local pdm.toml updated"
+        },
+        {
+          "node": "Keyring credential store",
+          "kind": "credential store write",
+          "what": "password stored in OS keyring when enabled"
+        }
+      ]
+    },
+    {
+      "name": "Install PDM via standalone installer",
+      "area": "esercizio",
+      "types": [
+        "operativo",
+        "devops"
+      ],
+      "nodes": [
+        "Developer",
+        "Standalone installers",
+        "GitHub",
+        "PyPI",
+        "PyPA virtualenv bootstrap",
+        "Command-line shell"
+      ],
+      "arrows": [
+        {
+          "id": "invoke",
+          "from": "Developer",
+          "to": "Standalone installers",
+          "data": "run install-pdm.sh, install-pdm.ps1, or python install-pdm.py",
+          "kind": "attiva",
+          "cite": "install-pdm.py:398",
+          "has": "def main():",
+          "next": [
+            {
+              "to": "fetch-gh",
+              "when": "installing binary via install-pdm.sh/ps1 or --version HEAD",
+              "cite": "install-pdm.sh:104",
+              "has": "https://api.github.com/repos/${REPO}/releases/latest"
+            },
+            {
+              "to": "bootstrap-venv",
+              "when": "install-pdm.py lacks both venv and virtualenv",
+              "cite": "install-pdm.py:236",
+              "has": "https://bootstrap.pypa.io/virtualenv/"
+            },
+            {
+              "to": "pip-pypi",
+              "else": true,
+              "cite": "install-pdm.py:282",
+              "has": "pip_cmd = [str(venv_python), \"-Im\", \"pip\", \"install\", *args]"
+            }
+          ]
+        },
+        {
+          "id": "fetch-gh",
+          "from": "Standalone installers",
+          "to": "GitHub",
+          "data": "fetch release metadata, platform archive, and .sha256 checksum (or git+HEAD repo)",
+          "kind": "riceve",
+          "cite": "install-pdm.ps1:138",
+          "has": "$releaseInfo = Invoke-RestMethod -Uri $apiUrl -Headers $headers",
+          "next": [
+            {
+              "to": "register-path",
+              "cite": "install-pdm.sh:312",
+              "has": "echo \"export PATH="
+            }
+          ]
+        },
+        {
+          "id": "bootstrap-venv",
+          "from": "Standalone installers",
+          "to": "PyPA virtualenv bootstrap",
+          "data": "download virtualenv.pyz zipapp to create the isolated installer venv",
+          "kind": "riceve",
+          "cite": "install-pdm.py:239",
+          "has": "urllib.request.urlretrieve(url, virtualenv_zip)",
+          "next": [
+            {
+              "to": "pip-pypi",
+              "cite": "install-pdm.py:282",
+              "has": "pip_cmd = [str(venv_python), \"-Im\", \"pip\", \"install\", *args]"
+            }
+          ]
+        },
+        {
+          "id": "pip-pypi",
+          "from": "Standalone installers",
+          "to": "PyPI",
+          "data": "pip install pdm[locked] and optional extra dependencies into installer venv",
+          "kind": "riceve",
+          "cite": "install-pdm.py:283",
+          "has": "_call_subprocess(pip_cmd)",
+          "next": [
+            {
+              "to": "register-path",
+              "cite": "install-pdm.py:338",
+              "has": "_add_to_path(bin_path)"
+            }
+          ]
+        },
+        {
+          "id": "register-path",
+          "from": "Standalone installers",
+          "to": "Command-line shell",
+          "data": "symlink/install pdm executable, update user PATH or shell rcfile, and verify pdm --version/--help",
+          "kind": "scrive",
+          "cite": "install-pdm.sh:345",
+          "has": "\"$pdm_cmd\" --version",
+          "next": []
+        }
+      ],
+      "entries": [
+        {
+          "node": "Standalone installers",
+          "kind": "comando",
+          "what": "bash install-pdm.sh, pwsh install-pdm.ps1, or python install-pdm.py"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Command-line shell",
+          "kind": "environment update",
+          "what": "pdm executable installed and added to user PATH"
+        }
+      ]
+    },
+    {
+      "name": "CI test and release pipeline",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Maintainer",
+        "Release and repository automation",
+        "Python.org downloads",
+        "Github Actions",
+        "Test suite and pytest plugin",
+        "Codecov",
+        "PyPI",
+        "GitHub"
+      ],
+      "arrows": [
+        {
+          "id": "pre-release",
+          "from": "Maintainer",
+          "to": "Release and repository automation",
+          "data": "pdm run release (running pre_release max_versions.py, towncrier build, git commit/tag/push)",
+          "kind": "attiva",
+          "cite": "pyproject.toml:243",
+          "has": "release = \"python tasks/release.py\"",
+          "next": [
+            {
+              "to": "scrape-py",
+              "cite": "pyproject.toml:242",
+              "has": "pre_release = \"python tasks/max_versions.py\""
+            },
+            {
+              "to": "push-tag",
+              "cite": "tasks/release.py:67",
+              "has": "subprocess.check_call([\"git\", \"push\", \"--tags\"])"
+            }
+          ]
+        },
+        {
+          "id": "scrape-py",
+          "from": "Release and repository automation",
+          "to": "Python.org downloads",
+          "data": "GET https://python.org/downloads/ to refresh src/pdm/models/python_max_versions.json",
+          "kind": "riceve",
+          "cite": "tasks/max_versions.py:40",
+          "has": "resp = httpx.get(\"https://python.org/downloads/\"",
+          "next": [
+            {
+              "to": "push-tag",
+              "cite": "tasks/release.py:66",
+              "has": "subprocess.check_call([\"git\", \"push\"])"
+            }
+          ]
+        },
+        {
+          "id": "push-tag",
+          "from": "Release and repository automation",
+          "to": "Github Actions",
+          "data": "push/PR/tag triggers ci.yml (Testing + Pack) and release.yml (release-pypi + binary)",
+          "kind": "attiva",
+          "cite": ".github/workflows/release.yml:3",
+          "has": "on:",
+          "next": [
+            {
+              "to": "run-tests",
+              "cite": ".github/workflows/ci.yml:92",
+              "has": "pdm run pytest -n auto"
+            },
+            {
+              "to": "publish-pypi",
+              "when": "a Git tag is pushed",
+              "cite": ".github/workflows/release.yml:56",
+              "has": "uses: pypa/gh-action-pypi-publish@release/v1"
+            }
+          ]
+        },
+        {
+          "id": "run-tests",
+          "from": "Github Actions",
+          "to": "Test suite and pytest plugin",
+          "data": "execute pytest matrix across Python 3.10-3.15 and PyPy 3.11 on Linux, Windows, and macOS",
+          "kind": "attiva",
+          "cite": ".github/workflows/ci.yml:92",
+          "has": "pdm run pytest -n auto --cov=pdm",
+          "next": [
+            {
+              "to": "upload-cov",
+              "cite": ".github/workflows/ci.yml:95",
+              "has": "uses: codecov/codecov-action@v7.1.1"
+            }
+          ]
+        },
+        {
+          "id": "upload-cov",
+          "from": "Github Actions",
+          "to": "Codecov",
+          "data": "coverage.xml report uploaded with CODECOV_TOKEN",
+          "kind": "invia",
+          "cite": ".github/workflows/ci.yml:98",
+          "has": "file: ./coverage.xml",
+          "next": []
+        },
+        {
+          "id": "publish-pypi",
+          "from": "Github Actions",
+          "to": "PyPI",
+          "data": "sdist and wheel built by pipx run build published via OIDC Trusted Publishing",
+          "kind": "invia",
+          "cite": ".github/workflows/release.yml:56",
+          "has": "uses: pypa/gh-action-pypi-publish@release/v1",
+          "next": [
+            {
+              "to": "release-gh",
+              "cite": ".github/workflows/release.yml:64",
+              "has": "uses: actions/create-release@main"
+            }
+          ]
+        },
+        {
+          "id": "release-gh",
+          "from": "Github Actions",
+          "to": "GitHub",
+          "data": "create GitHub Release, dispatch frostming/scoop-frostming, build PyApp Rust binaries, and upload release archives + checksums",
+          "kind": "invia",
+          "cite": ".github/workflows/release.yml:176",
+          "has": "gh release upload ${{ github.ref_name }}",
+          "next": []
+        }
+      ],
+      "entries": [
+        {
+          "node": "Release and repository automation",
+          "kind": "evento del repository",
+          "what": "push/pull_request to main, dev, maintain/* or push of a version tag"
+        }
+      ],
+      "effects": [
+        {
+          "node": "PyPI",
+          "kind": "published package",
+          "what": "pdm sdist and wheel released on PyPI"
+        },
+        {
+          "node": "GitHub",
+          "kind": "release assets",
+          "what": "GitHub Release created with platform PyApp binaries and SHA-256 files"
+        }
+      ]
+    },
+    {
+      "name": "Build and serve documentation",
+      "area": "esercizio",
+      "types": [
+        "devops",
+        "ui_ux"
+      ],
+      "nodes": [
+        "Maintainer",
+        "Documentation site",
+        "Read The Docs",
+        "Browser",
+        "Google Analytics",
+        "PDM expansions API"
+      ],
+      "arrows": [
+        {
+          "id": "trigger-docs",
+          "from": "Maintainer",
+          "to": "Documentation site",
+          "data": "pdm run doc-build or git push triggering Read the Docs build",
+          "kind": "attiva",
+          "cite": "pyproject.toml:256",
+          "has": "doc-build = {composite = [\"pre_doc\", \"zensical build\"]",
+          "next": [
+            {
+              "to": "build-rtd",
+              "cite": ".readthedocs.yaml:19",
+              "has": "pdm run python tasks/render_reference_docs.py"
+            }
+          ]
+        },
+        {
+          "id": "build-rtd",
+          "from": "Documentation site",
+          "to": "Read The Docs",
+          "data": "rendered CLI/configuration reference Markdown and Zensical static HTML output copied to $READTHEDOCS_OUTPUT/html/",
+          "kind": "trasferisce",
+          "cite": ".readthedocs.yaml:22",
+          "has": "cp --recursive site/. $READTHEDOCS_OUTPUT/html/",
+          "next": [
+            {
+              "to": "browse-docs",
+              "cite": "mkdocs.yml:2",
+              "has": "site_url: https://pdm-project.org"
+            }
+          ]
+        },
+        {
+          "id": "browse-docs",
+          "from": "Browser",
+          "to": "Read The Docs",
+          "data": "visitor loads documentation pages at https://pdm-project.org",
+          "kind": "riceve",
+          "cite": "docs/assets/extra.js:2",
+          "has": "function isLatestDocsPath()",
+          "next": [
+            {
+              "to": "analytics",
+              "cite": "mkdocs.yml:106",
+              "has": "provider: google"
+            },
+            {
+              "to": "expansions",
+              "cite": "docs/assets/extra.js:31",
+              "has": "fetch(expansionsApi"
+            }
+          ]
+        },
+        {
+          "id": "analytics",
+          "from": "Browser",
+          "to": "Google Analytics",
+          "data": "page view telemetry sent with configured GA measurement property",
+          "kind": "invia",
+          "cite": "mkdocs.yml:105",
+          "has": "analytics:",
+          "next": []
+        },
+        {
+          "id": "expansions",
+          "from": "Browser",
+          "to": "PDM expansions API",
+          "data": "CORS GET https://expansion.pdm-project.org/api/sample to populate the header banner",
+          "kind": "riceve",
+          "cite": "docs/assets/extra.js:31",
+          "has": "fetch(expansionsApi, { mode: 'cors', redirect: 'follow' })",
+          "next": []
+        }
+      ],
+      "entries": [
+        {
+          "node": "Documentation site",
+          "kind": "comando",
+          "what": "pdm run doc-build, pdm run doc, or Read the Docs build trigger"
+        },
+        {
+          "node": "Browser",
+          "kind": "controllo dell'interfaccia",
+          "what": "visitor opens https://pdm-project.org in a web browser"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Read The Docs",
+          "kind": "static site",
+          "what": "HTML documentation published to pdm-project.org"
+        }
+      ]
+    }
+  ],
+  "areas": [
+    {
+      "name": "accesso e identità",
+      "present": true
+    },
+    {
+      "name": "funzioni principali",
+      "present": true
+    },
+    {
+      "name": "pagamenti e abbonamenti",
+      "present": false
+    },
+    {
+      "name": "dati dell'utente",
+      "present": true
+    },
+    {
+      "name": "integrazioni esterne",
+      "present": true
+    },
+    {
+      "name": "comunicazioni",
+      "present": false
+    },
+    {
+      "name": "amministrazione",
+      "present": true
+    },
+    {
+      "name": "esercizio",
+      "present": true
+    }
+  ],
+  "packages": [
+    {
+      "path": ".",
+      "manifest": "pyproject.toml"
+    }
+  ],
+  "gaps": [
+    {
+      "what": "Dynamic third-party PDM plugins loaded at runtime via importlib.metadata entry points (groups 'pdm' and 'pdm.plugin') or installed into cache_dir/plugins.",
+      "why": "Plugin code lives in external packages outside this repository and is discovered only in a populated runtime environment."
+    },
+    {
+      "what": "Optional external CLI tools delegated at runtime: uv (resolution/sync/venv/build/pip), conda (venv backend), git (VCS dependencies and git templates), gpg/gpg2 (package signing), and copier/cookiecutter (project generators).",
+      "why": "Invoked conditionally via subprocess or optional extras when configured by the user; their binaries are not bundled in this repository."
+    },
+    {
+      "what": "Standalone binary compilation via ofek/pyapp (Rust/Cargo) in .github/workflows/release.yml.",
+      "why": "PyApp source code is downloaded during the release workflow at v0.27.0 and is not tracked in this repository."
+    }
+  ]
+}

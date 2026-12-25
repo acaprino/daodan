@@ -9,7 +9,8 @@
       "tool": "pnpm",
       "lockfile": "pnpm-lock.yaml",
       "languages": [
-        "typescript"
+        "typescript",
+        "javascript"
       ],
       "toolchains": [
         {
@@ -21,14 +22,42 @@
           "tool": "node",
           "version": ">=22.18.0",
           "declared_in": "package.json:27"
+        },
+        {
+          "tool": "typescript",
+          "version": "^6.0.3",
+          "declared_in": "pnpm-workspace.yaml:10"
+        },
+        {
+          "tool": "vitest",
+          "version": "^4.1.12",
+          "declared_in": "pnpm-workspace.yaml:11"
+        },
+        {
+          "tool": "eslint",
+          "version": "^9.39.5",
+          "declared_in": "pnpm-workspace.yaml:8"
+        },
+        {
+          "tool": "prettier",
+          "version": "^3.9.10",
+          "declared_in": "package.json:18"
+        },
+        {
+          "tool": "node (CI)",
+          "version": "26.13.1",
+          "declared_in": ".github/workflows/test.yml:22"
         }
       ],
       "technologies": [
         "pnpm",
-        "Vitest"
+        "Vitest",
+        "eslint",
+        "prettier",
+        "typescript"
       ],
       "runnable": false,
-      "description": "pnpm workspace root that aggregates the packages' Vitest suites, lint and type checks.",
+      "description": "pnpm workspace root that aggregates the packages' Vitest suites, lint and type checks, and holds the release scripts and the release-commenter action.",
       "category": "support",
       "kind": "workspace",
       "surfaces": []
@@ -44,13 +73,32 @@
       ],
       "technologies": [
         "Node.js",
-        "Github Actions"
+        "Github Actions",
+        "esbuild",
+        "rollup"
       ],
       "runnable": false,
-      "description": "Local GitHub Action that measures the bundle size of the packages and reports it on pull requests.",
+      "description": "Local GitHub Action that builds the tailwind-merge library on the pull request head and base, measures its bundle size and reports the difference on the pull request.",
       "category": "support",
       "kind": "tooling",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "node (action runtime)",
+          "version": "24",
+          "declared_in": ".github/actions/metrics-report/action.yml:9"
+        },
+        {
+          "tool": "esbuild",
+          "version": "^0.28.2",
+          "declared_in": ".github/actions/metrics-report/package.json:14"
+        },
+        {
+          "tool": "rollup",
+          "version": "^4.68.2",
+          "declared_in": ".github/actions/metrics-report/package.json:15"
+        }
+      ]
     },
     {
       "name": "@tailwind-merge/configurator",
@@ -62,13 +110,35 @@
         "typescript"
       ],
       "technologies": [
-        "TypeScript"
+        "TypeScript",
+        "tailwind",
+        "postcss",
+        "eslint",
+        "vitest",
+        "enhanced-resolve"
       ],
-      "runnable": false,
-      "description": "Library that generates a project-specific tailwind-merge setup from a Tailwind CSS v4 entrypoint.",
+      "runnable": true,
+      "description": "Generator of a project-specific tailwind-merge setup from a Tailwind CSS v4 entrypoint, with a command line that runs from a repository checkout and an API used by the plugins.",
       "category": "module",
-      "kind": "library",
-      "surfaces": []
+      "kind": "cli",
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "typescript",
+          "version": "^6.0.3",
+          "declared_in": "pnpm-workspace.yaml:10"
+        },
+        {
+          "tool": "vitest",
+          "version": "^4.1.12",
+          "declared_in": "pnpm-workspace.yaml:11"
+        },
+        {
+          "tool": "eslint",
+          "version": "^9.39.5",
+          "declared_in": "pnpm-workspace.yaml:8"
+        }
+      ]
     },
     {
       "name": "@tailwind-merge/next",
@@ -77,18 +147,54 @@
       "tool": "pnpm",
       "lockfile": "pnpm-lock.yaml",
       "languages": [
-        "typescript"
+        "typescript",
+        "javascript"
       ],
       "technologies": [
         "TypeScript",
         "Next.js",
-        "tsdown"
+        "tsdown",
+        "tailwind",
+        "postcss",
+        "eslint",
+        "react",
+        "react-dom",
+        "vitest",
+        "webpack",
+        "Turbopack"
       ],
       "runnable": false,
       "description": "Next.js plugin that generates a project-optimized twMerge from the project's Tailwind CSS.",
       "category": "module",
       "kind": "plugin",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "typescript",
+          "version": "^6.0.3",
+          "declared_in": "pnpm-workspace.yaml:10"
+        },
+        {
+          "tool": "vitest",
+          "version": "^4.1.12",
+          "declared_in": "pnpm-workspace.yaml:11"
+        },
+        {
+          "tool": "eslint",
+          "version": "^9.39.5",
+          "declared_in": "pnpm-workspace.yaml:8"
+        },
+        {
+          "tool": "tsdown",
+          "version": "^0.23.7",
+          "declared_in": "pnpm-workspace.yaml:9"
+        },
+        {
+          "tool": "next",
+          "version": "^16.4.6",
+          "declared_in": "packages/next/package.json:72"
+        }
+      ]
     },
     {
       "name": "@tailwind-merge/plugin-core",
@@ -100,13 +206,33 @@
         "typescript"
       ],
       "technologies": [
-        "TypeScript"
+        "TypeScript",
+        "eslint",
+        "tailwind",
+        "vitest"
       ],
       "runnable": false,
       "description": "Shared core of the bundler plugins: Tailwind CSS root discovery, runtime-module generation and the watching generation session.",
       "category": "module",
       "kind": "library",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "typescript",
+          "version": "^6.0.3",
+          "declared_in": "pnpm-workspace.yaml:10"
+        },
+        {
+          "tool": "vitest",
+          "version": "^4.1.12",
+          "declared_in": "pnpm-workspace.yaml:11"
+        },
+        {
+          "tool": "eslint",
+          "version": "^9.39.5",
+          "declared_in": "pnpm-workspace.yaml:8"
+        }
+      ]
     },
     {
       "name": "tailwind-merge",
@@ -115,17 +241,55 @@
       "tool": "pnpm",
       "lockfile": "pnpm-lock.yaml",
       "languages": [
-        "typescript"
+        "typescript",
+        "javascript"
       ],
       "technologies": [
         "TypeScript",
-        "Rollup"
+        "Rollup",
+        "babel",
+        "eslint",
+        "vitest",
+        "zx",
+        "CodSpeed"
       ],
       "runnable": false,
       "description": "Library that merges Tailwind CSS classes without style conflicts.",
       "category": "module",
       "kind": "library",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "typescript",
+          "version": "^6.0.3",
+          "declared_in": "pnpm-workspace.yaml:10"
+        },
+        {
+          "tool": "vitest",
+          "version": "^4.1.12",
+          "declared_in": "pnpm-workspace.yaml:11"
+        },
+        {
+          "tool": "eslint",
+          "version": "^9.39.5",
+          "declared_in": "pnpm-workspace.yaml:8"
+        },
+        {
+          "tool": "rollup",
+          "version": "^4.68.2",
+          "declared_in": "packages/tailwind-merge/package.json:85"
+        },
+        {
+          "tool": "babel",
+          "version": "^8.1.0",
+          "declared_in": "packages/tailwind-merge/package.json:74"
+        },
+        {
+          "tool": "typescript (declaration compatibility)",
+          "version": "3.8.3",
+          "declared_in": "packages/tailwind-merge/package.json:90"
+        }
+      ]
     },
     {
       "name": "@tailwind-merge/vite",
@@ -134,18 +298,50 @@
       "tool": "pnpm",
       "lockfile": "pnpm-lock.yaml",
       "languages": [
-        "typescript"
+        "typescript",
+        "javascript"
       ],
       "technologies": [
         "TypeScript",
         "Vite",
-        "tsdown"
+        "tsdown",
+        "tailwind",
+        "postcss",
+        "eslint",
+        "vitest"
       ],
       "runnable": false,
       "description": "Vite plugin that generates a project-optimized twMerge from the project's Tailwind CSS.",
       "category": "module",
       "kind": "plugin",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "typescript",
+          "version": "^6.0.3",
+          "declared_in": "pnpm-workspace.yaml:10"
+        },
+        {
+          "tool": "vitest",
+          "version": "^4.1.12",
+          "declared_in": "pnpm-workspace.yaml:11"
+        },
+        {
+          "tool": "eslint",
+          "version": "^9.39.5",
+          "declared_in": "pnpm-workspace.yaml:8"
+        },
+        {
+          "tool": "tsdown",
+          "version": "^0.23.7",
+          "declared_in": "pnpm-workspace.yaml:9"
+        },
+        {
+          "tool": "vite",
+          "version": "^8.4.0",
+          "declared_in": "packages/vite/package.json:82"
+        }
+      ]
     }
   ],
   "module_edges": [
@@ -153,7 +349,7 @@
       "from": "@tailwind-merge/configurator",
       "to": "tailwind-merge",
       "kind": "dependency",
-      "at": "packages/configurator/package.json",
+      "at": "packages/configurator/package.json:33",
       "scope": "dev",
       "via": "depends_on"
     },
@@ -161,7 +357,7 @@
       "from": "@tailwind-merge/next",
       "to": "tailwind-merge",
       "kind": "dependency",
-      "at": "packages/next/package.json",
+      "at": "packages/next/package.json:64",
       "scope": "runtime",
       "via": "depends_on"
     },
@@ -169,7 +365,7 @@
       "from": "@tailwind-merge/next",
       "to": "@tailwind-merge/configurator",
       "kind": "dependency",
-      "at": "packages/next/package.json",
+      "at": "packages/next/package.json:67",
       "scope": "dev",
       "via": "depends_on"
     },
@@ -177,7 +373,7 @@
       "from": "@tailwind-merge/next",
       "to": "@tailwind-merge/plugin-core",
       "kind": "dependency",
-      "at": "packages/next/package.json",
+      "at": "packages/next/package.json:68",
       "scope": "dev",
       "via": "depends_on"
     },
@@ -185,7 +381,7 @@
       "from": "@tailwind-merge/plugin-core",
       "to": "@tailwind-merge/configurator",
       "kind": "dependency",
-      "at": "packages/plugin-core/package.json",
+      "at": "packages/plugin-core/package.json:19",
       "scope": "runtime",
       "via": "depends_on"
     },
@@ -193,7 +389,7 @@
       "from": "@tailwind-merge/plugin-core",
       "to": "tailwind-merge",
       "kind": "dependency",
-      "at": "packages/plugin-core/package.json",
+      "at": "packages/plugin-core/package.json:29",
       "scope": "dev",
       "via": "depends_on"
     },
@@ -201,7 +397,7 @@
       "from": "@tailwind-merge/vite",
       "to": "tailwind-merge",
       "kind": "dependency",
-      "at": "packages/vite/package.json",
+      "at": "packages/vite/package.json:71",
       "scope": "runtime",
       "via": "depends_on"
     },
@@ -209,7 +405,7 @@
       "from": "@tailwind-merge/vite",
       "to": "@tailwind-merge/configurator",
       "kind": "dependency",
-      "at": "packages/vite/package.json",
+      "at": "packages/vite/package.json:74",
       "scope": "dev",
       "via": "depends_on"
     },
@@ -217,9 +413,108 @@
       "from": "@tailwind-merge/vite",
       "to": "@tailwind-merge/plugin-core",
       "kind": "dependency",
-      "at": "packages/vite/package.json",
+      "at": "packages/vite/package.json:75",
       "scope": "dev",
       "via": "depends_on"
+    },
+    {
+      "from": "tailwind-merge-monorepo",
+      "to": "metrics-report-action",
+      "kind": "workspace-member",
+      "at": "pnpm-workspace.yaml:2"
+    },
+    {
+      "from": "tailwind-merge-monorepo",
+      "to": "@tailwind-merge/configurator",
+      "kind": "workspace-member",
+      "at": "pnpm-workspace.yaml:3"
+    },
+    {
+      "from": "tailwind-merge-monorepo",
+      "to": "@tailwind-merge/next",
+      "kind": "workspace-member",
+      "at": "pnpm-workspace.yaml:3"
+    },
+    {
+      "from": "tailwind-merge-monorepo",
+      "to": "@tailwind-merge/plugin-core",
+      "kind": "workspace-member",
+      "at": "pnpm-workspace.yaml:3"
+    },
+    {
+      "from": "tailwind-merge-monorepo",
+      "to": "tailwind-merge",
+      "kind": "workspace-member",
+      "at": "pnpm-workspace.yaml:3"
+    },
+    {
+      "from": "tailwind-merge-monorepo",
+      "to": "@tailwind-merge/vite",
+      "kind": "workspace-member",
+      "at": "pnpm-workspace.yaml:3"
+    },
+    {
+      "from": "@tailwind-merge/vite",
+      "to": "@tailwind-merge/plugin-core",
+      "kind": "embeds",
+      "at": "packages/vite/tsdown.config.ts:21",
+      "via": "tsdown bundles the unpublished plugin core into dist as local source"
+    },
+    {
+      "from": "@tailwind-merge/vite",
+      "to": "@tailwind-merge/configurator",
+      "kind": "embeds",
+      "at": "packages/vite/tsdown.config.ts:21",
+      "via": "tsdown bundles the unpublished configurator into dist as local source"
+    },
+    {
+      "from": "@tailwind-merge/next",
+      "to": "@tailwind-merge/plugin-core",
+      "kind": "embeds",
+      "at": "packages/next/tsdown.config.ts:21",
+      "via": "tsdown bundles the unpublished plugin core into dist as local source"
+    },
+    {
+      "from": "@tailwind-merge/next",
+      "to": "@tailwind-merge/configurator",
+      "kind": "embeds",
+      "at": "packages/next/tsdown.config.ts:21",
+      "via": "tsdown bundles the unpublished configurator into dist as local source"
+    },
+    {
+      "from": "metrics-report-action",
+      "to": "tailwind-merge",
+      "kind": "launches",
+      "at": ".github/actions/metrics-report/src/get-package-size.mjs:57",
+      "via": "process: pnpm --filter tailwind-merge build"
+    },
+    {
+      "from": "tailwind-merge",
+      "to": "tailwind-merge-monorepo",
+      "kind": "launches",
+      "at": "packages/tailwind-merge/package.json:70",
+      "via": "version script runs scripts/update-pinned-links.mjs"
+    },
+    {
+      "from": "@tailwind-merge/vite",
+      "to": "tailwind-merge-monorepo",
+      "kind": "launches",
+      "at": "packages/vite/package.json:52",
+      "via": "npm scripts run scripts/check-library-release.mjs, update-pinned-links.mjs and pin-readme-links.mjs"
+    },
+    {
+      "from": "@tailwind-merge/next",
+      "to": "tailwind-merge-monorepo",
+      "kind": "launches",
+      "at": "packages/next/package.json:45",
+      "via": "npm scripts run scripts/check-library-release.mjs, update-pinned-links.mjs and pin-readme-links.mjs"
+    },
+    {
+      "from": "@tailwind-merge/next",
+      "to": "tailwind-merge",
+      "kind": "launches",
+      "at": "packages/next/tests/global-setup.ts:37",
+      "via": "test setup builds the library when its dist is missing"
     }
   ],
   "externals": [
@@ -227,7 +522,94 @@
       "name": "Github Actions",
       "type": "servizio o API",
       "registry": "github.actions",
-      "declared_in": ".github/workflows/test.yml:37"
+      "declared_in": [
+        ".github/workflows/test.yml:3",
+        ".github/workflows/npm-publish.yml:3",
+        ".github/workflows/benchmark.yml:3",
+        ".github/workflows/codeql-analysis.yml:3",
+        ".github/workflows/draft-release.yml:3",
+        ".github/workflows/label.yml:3",
+        ".github/workflows/metrics-report.yml:3",
+        ".github/workflows/comment-released-prs-and-issues.yml:3"
+      ],
+      "used_by": [
+        ".github/actions/metrics-report/action.yml:9",
+        ".github/actions/release-commenter/action.yml:38",
+        ".github/actions/metrics-report/src/main.mjs:40",
+        ".github/actions/release-commenter/index.js:946",
+        ".github/workflows/npm-publish.yml:30",
+        ".github/workflows/metrics-report.yml:25"
+      ]
+    },
+    {
+      "name": "GitHub",
+      "type": "servizio o API",
+      "registry": "github",
+      "declared_in": [
+        ".github/actions/release-commenter/index.js:16",
+        ".github/actions/metrics-report/src/post-comment.mjs:113"
+      ],
+      "used_by": [
+        ".github/actions/release-commenter/index.js:1474",
+        ".github/actions/release-commenter/index.js:1555",
+        ".github/actions/metrics-report/src/post-comment.mjs:113",
+        ".github/workflows/label.yml:31",
+        ".github/workflows/label.yml:51",
+        ".github/workflows/comment-released-prs-and-issues.yml:60",
+        ".github/workflows/draft-release.yml:19"
+      ]
+    },
+    {
+      "name": "npm registry",
+      "type": "servizio o API",
+      "registry": "npm",
+      "declared_in": [
+        "scripts/check-library-release.mjs:18",
+        "scripts/stamp-dev-version.mjs:21",
+        ".github/actions/release-commenter/index.js:12"
+      ],
+      "used_by": [
+        "scripts/check-library-release.mjs:131",
+        "scripts/stamp-dev-version.mjs:100",
+        ".github/actions/release-commenter/index.js:1592",
+        ".github/workflows/npm-publish.yml:89",
+        ".github/workflows/npm-publish.yml:189"
+      ]
+    },
+    {
+      "name": "GitHub CodeQL",
+      "type": "servizio o API",
+      "registry": "github.codeql",
+      "declared_in": [
+        ".github/workflows/codeql-analysis.yml:32"
+      ],
+      "used_by": [
+        ".github/workflows/codeql-analysis.yml:41",
+        ".github/workflows/codeql-analysis.yml:61"
+      ]
+    },
+    {
+      "name": "CodSpeed",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/benchmark.yml:27",
+        "packages/tailwind-merge/package.json:76"
+      ],
+      "used_by": [
+        ".github/workflows/benchmark.yml:27",
+        "packages/tailwind-merge/vitest.config.mts:8"
+      ]
+    },
+    {
+      "name": "Renovate",
+      "type": "servizio o API",
+      "registry": "renovate",
+      "declared_in": [
+        ".github/renovate.json:1"
+      ],
+      "used_by": [
+        ".github/renovate.json:1"
+      ]
     }
   ],
   "entry_points": {
@@ -235,7 +617,146 @@
       {
         "module": "tailwind-merge",
         "symbol": "packages/tailwind-merge/src/lib/tw-merge.ts::twMerge",
-        "at": "packages/tailwind-merge/src/lib/tw-merge.ts:4"
+        "at": "packages/tailwind-merge/src/lib/tw-merge.ts:4",
+        "what": "Merges the given class lists with the default configuration."
+      },
+      {
+        "module": "tailwind-merge",
+        "symbol": "packages/tailwind-merge/src/lib/create-tailwind-merge.ts::createTailwindMerge",
+        "what": "Builds a merge function from one or more configuration callbacks.",
+        "at": "packages/tailwind-merge/src/lib/create-tailwind-merge.ts:11"
+      },
+      {
+        "module": "tailwind-merge",
+        "symbol": "packages/tailwind-merge/src/lib/extend-tailwind-merge.ts::extendTailwindMerge",
+        "what": "Builds a merge function that extends the default configuration.",
+        "at": "packages/tailwind-merge/src/lib/extend-tailwind-merge.ts:8"
+      },
+      {
+        "module": "tailwind-merge",
+        "symbol": "packages/tailwind-merge/src/lib/merge-configs.ts::mergeConfigs",
+        "what": "Merges a base configuration with an extend or override object.",
+        "at": "packages/tailwind-merge/src/lib/merge-configs.ts:7"
+      },
+      {
+        "module": "tailwind-merge",
+        "symbol": "packages/tailwind-merge/src/lib/default-config.ts::getDefaultConfig",
+        "what": "Returns the default Tailwind class configuration.",
+        "at": "packages/tailwind-merge/src/lib/default-config.ts:33"
+      },
+      {
+        "module": "tailwind-merge",
+        "symbol": "packages/tailwind-merge/src/lib/from-theme.ts::fromTheme",
+        "what": "Reads a theme scale inside a class group definition.",
+        "at": "packages/tailwind-merge/src/lib/from-theme.ts:5"
+      },
+      {
+        "module": "tailwind-merge",
+        "symbol": "packages/tailwind-merge/src/lib/tw-join.ts::twJoin",
+        "what": "Joins class lists without resolving conflicts.",
+        "at": "packages/tailwind-merge/src/lib/tw-join.ts:14"
+      },
+      {
+        "module": "tailwind-merge",
+        "name": "tailwind-merge/es5",
+        "what": "Same API built for ES5 targets.",
+        "at": "packages/tailwind-merge/package.json:38"
+      },
+      {
+        "module": "tailwind-merge",
+        "name": "tailwind-merge/unstable-do-not-import",
+        "what": "Internal class lookup and parsing functions for the configurator and the plugins, without compatibility guarantees.",
+        "at": "packages/tailwind-merge/src/unstable-do-not-import.ts:6"
+      },
+      {
+        "module": "@tailwind-merge/configurator",
+        "symbol": "packages/configurator/src/generate.ts::generate",
+        "what": "Generates the merge module from a Tailwind CSS entrypoint.",
+        "at": "packages/configurator/src/generate.ts:59"
+      },
+      {
+        "module": "@tailwind-merge/configurator",
+        "symbol": "packages/configurator/src/scan.ts::createSourceScanner",
+        "what": "Finds the classes used in the project sources the way Tailwind scans them.",
+        "at": "packages/configurator/src/scan.ts:50"
+      },
+      {
+        "module": "@tailwind-merge/plugin-core",
+        "symbol": "packages/plugin-core/src/discovery.ts::discoverCssRoot",
+        "what": "Finds the Tailwind CSS entrypoint of a project.",
+        "at": "packages/plugin-core/src/discovery.ts:24"
+      },
+      {
+        "module": "@tailwind-merge/plugin-core",
+        "symbol": "packages/plugin-core/src/generation-session.ts::createGenerationSession",
+        "what": "Owns the generation, refresh and pruning of the runtime module for one plugin configuration.",
+        "at": "packages/plugin-core/src/generation-session.ts:25"
+      },
+      {
+        "module": "@tailwind-merge/vite",
+        "name": "@tailwind-merge/vite/runtime",
+        "what": "Import path of the application. The plugin replaces it with the generated module and the file on disk is the fallback.",
+        "at": "packages/vite/src/runtime.ts:10"
+      },
+      {
+        "module": "@tailwind-merge/next",
+        "name": "@tailwind-merge/next/runtime",
+        "what": "Import path of the application. The loader replaces it with the generated module and the file on disk is the fallback.",
+        "at": "packages/next/src/runtime.ts:12"
+      },
+      {
+        "module": "tailwind-merge",
+        "name": "validators",
+        "what": "Class value validators for custom configurations.",
+        "at": "packages/tailwind-merge/src/index.ts:17"
+      },
+      {
+        "module": "@tailwind-merge/configurator",
+        "symbol": "packages/configurator/src/css-statements.ts::cssStatements",
+        "what": "Splits a stylesheet into its top-level statements.",
+        "at": "packages/configurator/src/css-statements.ts:5"
+      },
+      {
+        "module": "@tailwind-merge/configurator",
+        "symbol": "packages/configurator/src/resolvers.ts::createStylesheetResolver",
+        "what": "Resolves stylesheet imports the way the generator does.",
+        "at": "packages/configurator/src/resolvers.ts:14"
+      },
+      {
+        "module": "@tailwind-merge/plugin-core",
+        "symbol": "packages/plugin-core/src/generation.ts::generateRuntimeModule",
+        "what": "Generates the runtime module of a project once, with its dependencies.",
+        "at": "packages/plugin-core/src/generation.ts:71"
+      },
+      {
+        "module": "@tailwind-merge/plugin-core",
+        "symbol": "packages/plugin-core/src/generation.ts::pruneRuntimeModule",
+        "what": "Prunes a generated module again for a new scan of the sources.",
+        "at": "packages/plugin-core/src/generation.ts:150"
+      },
+      {
+        "module": "@tailwind-merge/plugin-core",
+        "symbol": "packages/plugin-core/src/generation.ts::fallbackModuleCode",
+        "what": "Source of the runtime module with the default configuration.",
+        "at": "packages/plugin-core/src/generation.ts:239"
+      },
+      {
+        "module": "@tailwind-merge/plugin-core",
+        "symbol": "packages/plugin-core/src/generation.ts::dependenciesChanged",
+        "what": "Tells whether a CSS dependency changed since the generation.",
+        "at": "packages/plugin-core/src/generation.ts:192"
+      },
+      {
+        "module": "@tailwind-merge/plugin-core",
+        "symbol": "packages/plugin-core/src/generation.ts::hashClasses",
+        "what": "Fingerprint of the used classes, independent of their order.",
+        "at": "packages/plugin-core/src/generation.ts:185"
+      },
+      {
+        "module": "@tailwind-merge/vite",
+        "name": "@tailwind-merge/vite/tailwind-merge",
+        "what": "Internal copy of the library API that the generated virtual module imports.",
+        "at": "packages/vite/src/tailwind-merge.ts:8"
       }
     ],
     "plugin": [
@@ -270,26 +791,1088 @@
         "module": "@tailwind-merge/next",
         "at": "packages/next/package.json:44",
         "name": "Packed tarball tests"
+      },
+      {
+        "module": "tailwind-merge",
+        "name": "Built bundle and type compatibility tests",
+        "at": "packages/tailwind-merge/package.json:64"
+      },
+      {
+        "module": "tailwind-merge-monorepo",
+        "name": "Vitest projects of the packages and of the GitHub actions",
+        "at": "vitest.config.mts:8"
+      },
+      {
+        "module": "@tailwind-merge/next",
+        "name": "Fixture applications built and served with a real Next.js process",
+        "at": "packages/next/tests/helpers.ts:131"
+      }
+    ],
+    "cli": [
+      {
+        "module": "@tailwind-merge/configurator",
+        "symbol": "packages/configurator/src/run-cli.ts::runCli",
+        "name": "configurator CLI",
+        "what": "Generates the module for a CSS entrypoint, or compares it with the committed file under --check. Run with node from a checkout, the package declares no bin.",
+        "at": "packages/configurator/src/cli.ts:3"
+      }
+    ],
+    "script": [
+      {
+        "module": "@tailwind-merge/configurator",
+        "name": "explain.mts",
+        "what": "Development inspector that shows how the classes of an entrypoint are classified and merged.",
+        "at": "packages/configurator/scripts/explain.mts:34"
+      },
+      {
+        "module": "tailwind-merge-monorepo",
+        "name": "check-library-release",
+        "what": "Checks that the published library exports what a plugin release imports.",
+        "at": "scripts/check-library-release.mjs:20"
+      },
+      {
+        "module": "tailwind-merge-monorepo",
+        "name": "stamp-dev-version",
+        "what": "Writes the dev version of the commit in the manifest and pins the workspace dependencies to it.",
+        "at": "scripts/stamp-dev-version.mjs:23"
+      },
+      {
+        "module": "tailwind-merge-monorepo",
+        "name": "update-pinned-links",
+        "what": "Moves the documentation links from the previous release tag to the new one.",
+        "at": "scripts/update-pinned-links.mjs:40"
+      },
+      {
+        "module": "tailwind-merge-monorepo",
+        "name": "pin-readme-links",
+        "what": "Rewrites the relative README links of a plugin to links pinned to the release.",
+        "at": "scripts/pin-readme-links.mjs:47"
+      },
+      {
+        "module": "tailwind-merge",
+        "name": "update-readme",
+        "what": "Copies the package documentation into the package and repository READMEs.",
+        "at": "packages/tailwind-merge/scripts/update-readme.mjs:28"
+      }
+    ],
+    "action": [
+      {
+        "module": "metrics-report-action",
+        "label": "metrics-report action",
+        "does": "Measures the library at the pull request and at its base branch and writes the report comment body.",
+        "at": ".github/actions/metrics-report/src/main.mjs:12"
+      },
+      {
+        "module": "metrics-report-action",
+        "label": "post-comment script",
+        "does": "Creates or updates the metrics comment on the pull request.",
+        "at": ".github/actions/metrics-report/src/post-comment.mjs:9"
+      },
+      {
+        "module": "tailwind-merge-monorepo",
+        "label": "release-commenter action",
+        "does": "Comments and labels the issues and pull requests contained in a release.",
+        "at": ".github/actions/release-commenter/index.js:21"
+      }
+    ],
+    "workflow": [
+      {
+        "module": "tailwind-merge-monorepo",
+        "name": "Test",
+        "what": "push to any branch and pull requests: lint, types, tests, builds and export gates",
+        "at": ".github/workflows/test.yml:3"
+      },
+      {
+        "module": "tailwind-merge-monorepo",
+        "name": "npm Publish",
+        "what": "push to main publishes the dev builds, a published release publishes the package named by its tag",
+        "at": ".github/workflows/npm-publish.yml:3"
+      },
+      {
+        "module": "tailwind-merge-monorepo",
+        "name": "Comment released PRs and issues",
+        "what": "published release, successful npm Publish run of a push to main, or manual start",
+        "at": ".github/workflows/comment-released-prs-and-issues.yml:3"
+      },
+      {
+        "module": "tailwind-merge-monorepo",
+        "name": "Draft Release",
+        "what": "push to main updates the release drafts, a pull request gets its category label",
+        "at": ".github/workflows/draft-release.yml:3"
+      },
+      {
+        "module": "tailwind-merge-monorepo",
+        "name": "Auto Label New Issues, PRs, and Discussions",
+        "what": "new issues, pull requests and discussions",
+        "at": ".github/workflows/label.yml:3"
+      },
+      {
+        "module": "tailwind-merge-monorepo",
+        "name": "Metrics report",
+        "what": "pull requests",
+        "at": ".github/workflows/metrics-report.yml:3"
+      },
+      {
+        "module": "tailwind-merge-monorepo",
+        "name": "Benchmark",
+        "what": "push to main and pull requests",
+        "at": ".github/workflows/benchmark.yml:3"
+      },
+      {
+        "module": "tailwind-merge-monorepo",
+        "name": "CodeQL",
+        "what": "push to main, pull requests that touch actions or workflows, and a weekly schedule",
+        "at": ".github/workflows/codeql-analysis.yml:3"
+      }
+    ],
+    "scheduled": [
+      {
+        "module": "tailwind-merge-monorepo",
+        "what": "CodeQL analysis of the JavaScript code and of the workflows",
+        "every": "30 8 * * 5",
+        "at": ".github/workflows/codeql-analysis.yml:12"
+      }
+    ],
+    "hook": [
+      {
+        "module": "@tailwind-merge/vite",
+        "symbol": "packages/vite/src/index.ts::config",
+        "what": "Keeps the runtime import out of the dependency optimizer and inside the server bundle",
+        "at": "packages/vite/src/index.ts:241"
+      },
+      {
+        "module": "@tailwind-merge/vite",
+        "symbol": "packages/vite/src/index.ts::configResolved",
+        "what": "Finds the CSS entrypoint and starts the generation",
+        "at": "packages/vite/src/index.ts:248"
+      },
+      {
+        "module": "@tailwind-merge/vite",
+        "symbol": "packages/vite/src/index.ts::configureServer",
+        "what": "Registers the watched files and the update scheduler of the dev server",
+        "at": "packages/vite/src/index.ts:291"
+      },
+      {
+        "module": "@tailwind-merge/vite",
+        "symbol": "packages/vite/src/index.ts::buildStart",
+        "what": "Refreshes the generation and fails the build when it fails",
+        "at": "packages/vite/src/index.ts:313"
+      },
+      {
+        "module": "@tailwind-merge/vite",
+        "symbol": "packages/vite/src/index.ts::resolveId",
+        "what": "Redirects the runtime import to the virtual module",
+        "at": "packages/vite/src/index.ts:344"
+      },
+      {
+        "module": "@tailwind-merge/vite",
+        "symbol": "packages/vite/src/index.ts::load",
+        "what": "Serves the generated module or the fallback",
+        "at": "packages/vite/src/index.ts:351"
+      },
+      {
+        "module": "@tailwind-merge/vite",
+        "symbol": "packages/vite/src/index.ts::closeBundle",
+        "what": "Stops the update scheduler of a closed server",
+        "at": "packages/vite/src/index.ts:362"
+      },
+      {
+        "module": "@tailwind-merge/vite",
+        "symbol": "packages/vite/src/index.ts::hotUpdate",
+        "what": "Schedules a regeneration or a new source scan after a file change",
+        "at": "packages/vite/src/index.ts:371"
+      },
+      {
+        "module": "@tailwind-merge/next",
+        "symbol": "packages/next/src/index.ts::applyToConfig",
+        "what": "Adds the Turbopack rule that runs the loader on the runtime file",
+        "at": "packages/next/src/index.ts:70"
+      },
+      {
+        "module": "@tailwind-merge/next",
+        "symbol": "packages/next/src/index.ts::applyToConfig",
+        "what": "Adds the webpack rule that runs the loader on the runtime file",
+        "at": "packages/next/src/index.ts:74"
+      }
+    ],
+    "timer": [
+      {
+        "module": "@tailwind-merge/vite",
+        "symbol": "packages/vite/src/updates.ts::createUpdateScheduler",
+        "what": "Groups the dev server file changes of 100 ms into one update",
+        "at": "packages/vite/src/updates.ts:22"
+      }
+    ],
+    "event": [
+      {
+        "module": "@tailwind-merge/vite",
+        "symbol": "packages/vite/src/index.ts::reloadIfChanged",
+        "what": "Sends a full-reload message on the dev server WebSocket when the generated module changed",
+        "at": "packages/vite/src/index.ts:167"
+      },
+      {
+        "module": "@tailwind-merge/vite",
+        "symbol": "packages/vite/src/index.ts::onUpdate",
+        "what": "Lets other plugins listen to the dev updates of the merge configuration",
+        "at": "packages/vite/src/index.ts:233"
+      }
+    ],
+    "benchmark": [
+      {
+        "module": "tailwind-merge",
+        "runner": "vitest bench",
+        "name": "twMerge benchmark",
+        "at": "packages/tailwind-merge/tests/tw-merge.benchmark.ts:24"
       }
     ]
   },
   "routes": [],
-  "external_calls": [],
-  "stores": {},
+  "external_calls": [
+    {
+      "caller": ".github/actions/metrics-report/src/post-comment.mjs:63",
+      "to": "GitHub",
+      "kind": "http",
+      "method": "GET",
+      "path": "/repos/{owner}/{repo}/issues/{number}/comments",
+      "what": "Looks for the existing metrics comment"
+    },
+    {
+      "caller": ".github/actions/metrics-report/src/post-comment.mjs:87",
+      "to": "GitHub",
+      "kind": "http",
+      "method": "PATCH",
+      "path": "/repos/{owner}/{repo}/issues/comments/{id}",
+      "what": "Updates the metrics comment"
+    },
+    {
+      "caller": ".github/actions/metrics-report/src/post-comment.mjs:101",
+      "to": "GitHub",
+      "kind": "http",
+      "method": "POST",
+      "path": "/repos/{owner}/{repo}/issues/{number}/comments",
+      "what": "Creates the metrics comment"
+    },
+    {
+      "caller": ".github/actions/release-commenter/index.js:1743",
+      "to": "GitHub",
+      "kind": "http",
+      "method": "GET",
+      "path": "/repos/{owner}/{repo}/releases/tags/{tag}",
+      "what": "Reads the release of a tag"
+    },
+    {
+      "caller": ".github/actions/release-commenter/index.js:307",
+      "to": "GitHub",
+      "kind": "http",
+      "method": "GET",
+      "path": "/repos/{owner}/{repo}/compare/{base}...{head}",
+      "what": "Lists the commits between two releases"
+    },
+    {
+      "caller": ".github/actions/release-commenter/index.js:1684",
+      "to": "GitHub",
+      "kind": "http",
+      "method": "GET",
+      "path": "/repos/{owner}/{repo}/compare/{candidate}...{head}",
+      "what": "Measures the distance from a published dev commit"
+    },
+    {
+      "caller": ".github/actions/release-commenter/index.js:447",
+      "to": "GitHub",
+      "kind": "http",
+      "method": "GET",
+      "path": "/repos/{owner}/{repo}/releases",
+      "what": "Lists the releases to find the previous one"
+    },
+    {
+      "caller": ".github/actions/release-commenter/index.js:476",
+      "to": "GitHub",
+      "kind": "http",
+      "method": "GET",
+      "path": "/repos/{owner}/{repo}/commits/{sha}",
+      "what": "Reads the files of a commit to keep the ones of the package"
+    },
+    {
+      "caller": ".github/actions/release-commenter/index.js:565",
+      "to": "GitHub",
+      "kind": "http",
+      "method": "GET",
+      "path": "/repos/{owner}/{repo}/pulls/{number}/files",
+      "what": "Reads the files of a pull request to keep the ones of the package"
+    },
+    {
+      "caller": ".github/actions/release-commenter/index.js:486",
+      "to": "GitHub",
+      "kind": "http",
+      "method": "POST",
+      "path": "/graphql",
+      "what": "Finds the pull requests and issues linked to a commit"
+    },
+    {
+      "caller": ".github/actions/release-commenter/index.js:345",
+      "to": "GitHub",
+      "kind": "http",
+      "method": "GET",
+      "path": "/repos/{owner}/{repo}/issues/{number}/comments",
+      "what": "Reads the comments to skip targets that already have a dev release comment"
+    },
+    {
+      "caller": ".github/actions/release-commenter/index.js:818",
+      "to": "GitHub",
+      "kind": "http",
+      "method": "GET",
+      "path": "/repos/{owner}/{repo}/issues/{number}/comments",
+      "what": "Reads the comments for the duplicate stable release guard"
+    },
+    {
+      "caller": ".github/actions/release-commenter/index.js:883",
+      "to": "GitHub",
+      "kind": "http",
+      "method": "POST",
+      "path": "/repos/{owner}/{repo}/issues/{number}/comments",
+      "what": "Posts the release comment"
+    },
+    {
+      "caller": ".github/actions/release-commenter/index.js:905",
+      "to": "GitHub",
+      "kind": "http",
+      "method": "POST",
+      "path": "/repos/{owner}/{repo}/issues/{number}/labels",
+      "what": "Adds the configured labels"
+    },
+    {
+      "caller": ".github/actions/release-commenter/index.js:1592",
+      "to": "npm registry",
+      "kind": "http",
+      "method": "GET",
+      "path": "/{package}",
+      "what": "Reads the published versions to find the previous dev build"
+    },
+    {
+      "caller": "scripts/check-library-release.mjs:131",
+      "to": "npm registry",
+      "kind": "http",
+      "method": "GET",
+      "path": "/tailwind-merge/{version}",
+      "what": "Reads the manifest of the published library"
+    },
+    {
+      "caller": "scripts/check-library-release.mjs:146",
+      "to": "npm registry",
+      "kind": "http",
+      "method": "GET",
+      "path": "dist.tarball",
+      "what": "Downloads the tarball of the published library"
+    },
+    {
+      "caller": "scripts/stamp-dev-version.mjs:100",
+      "to": "npm registry",
+      "kind": "http",
+      "method": "GET",
+      "path": "/{package}/{version}",
+      "what": "Checks that a pinned dev version is published, only with --check-registry"
+    },
+    {
+      "caller": ".github/workflows/comment-released-prs-and-issues.yml:60",
+      "to": "GitHub",
+      "kind": "http",
+      "method": "GET",
+      "path": "/repos/{owner}/{repo}/contents/packages/tailwind-merge/package.json",
+      "what": "Reads the library version at the published commit"
+    },
+    {
+      "caller": ".github/workflows/label.yml:31",
+      "to": "GitHub",
+      "kind": "command",
+      "what": "Adds the context label to a new issue"
+    },
+    {
+      "caller": ".github/workflows/label.yml:37",
+      "to": "GitHub",
+      "kind": "command",
+      "what": "Adds the context label to a new pull request"
+    },
+    {
+      "caller": ".github/workflows/label.yml:43",
+      "to": "GitHub",
+      "kind": "http",
+      "method": "GET",
+      "path": "/repos/{owner}/{repo}/labels/{name}",
+      "what": "Reads the id of the context label"
+    },
+    {
+      "caller": ".github/workflows/label.yml:51",
+      "to": "GitHub",
+      "kind": "http",
+      "method": "POST",
+      "path": "/graphql",
+      "what": "Adds the context label to a new discussion with the addLabelsToLabelable mutation"
+    },
+    {
+      "caller": ".github/workflows/draft-release.yml:19",
+      "to": "GitHub",
+      "kind": "action",
+      "what": "Release Drafter updates the tailwind-merge release draft"
+    },
+    {
+      "caller": ".github/workflows/draft-release.yml:32",
+      "to": "GitHub",
+      "kind": "action",
+      "what": "Release Drafter updates the vite release draft"
+    },
+    {
+      "caller": ".github/workflows/draft-release.yml:45",
+      "to": "GitHub",
+      "kind": "action",
+      "what": "Release Drafter updates the next release draft"
+    },
+    {
+      "caller": ".github/workflows/draft-release.yml:58",
+      "to": "GitHub",
+      "kind": "action",
+      "what": "Release Drafter labels the pull request by branch name"
+    },
+    {
+      "caller": ".github/workflows/npm-publish.yml:89",
+      "to": "npm registry",
+      "kind": "command",
+      "what": "Publishes the tailwind-merge dev build under the dev tag with provenance"
+    },
+    {
+      "caller": ".github/workflows/npm-publish.yml:91",
+      "to": "npm registry",
+      "kind": "command",
+      "what": "Publishes the vite dev build under the dev tag with provenance"
+    },
+    {
+      "caller": ".github/workflows/npm-publish.yml:93",
+      "to": "npm registry",
+      "kind": "command",
+      "what": "Publishes the next dev build under the dev tag with provenance"
+    },
+    {
+      "caller": ".github/workflows/npm-publish.yml:189",
+      "to": "npm registry",
+      "kind": "command",
+      "what": "Publishes the released package with provenance"
+    },
+    {
+      "caller": ".github/workflows/benchmark.yml:27",
+      "to": "CodSpeed",
+      "kind": "action",
+      "what": "Runs the benchmark in simulation mode and uploads the result"
+    },
+    {
+      "caller": ".github/workflows/codeql-analysis.yml:41",
+      "to": "GitHub CodeQL",
+      "kind": "action",
+      "what": "Analyses the JavaScript code"
+    },
+    {
+      "caller": ".github/workflows/codeql-analysis.yml:61",
+      "to": "GitHub CodeQL",
+      "kind": "action",
+      "what": "Analyses the workflows"
+    }
+  ],
+  "stores": {
+    "memory/class-list-cache": {
+      "node_type": "entità",
+      "kind": "in-memory LRU cache of merged class lists, in two generations",
+      "declared_in": [
+        "packages/tailwind-merge/src/lib/lru-cache.ts:20",
+        "packages/tailwind-merge/src/lib/lru-cache.ts:21"
+      ],
+      "writes": [
+        "packages/tailwind-merge/src/lib/create-tailwind-merge.ts:42",
+        "packages/tailwind-merge/src/lib/lru-cache.ts:24"
+      ],
+      "reads": [
+        "packages/tailwind-merge/src/lib/create-tailwind-merge.ts:35",
+        "packages/tailwind-merge/src/lib/lru-cache.ts:36"
+      ]
+    },
+    "memory/generation-session": {
+      "node_type": "entità",
+      "kind": "in-memory last generated module and its dependency files",
+      "declared_in": [
+        "packages/plugin-core/src/generation-session.ts:27",
+        "packages/plugin-core/src/generation-session.ts:28"
+      ],
+      "writes": [
+        "packages/plugin-core/src/generation-session.ts:105",
+        "packages/plugin-core/src/generation-session.ts:115"
+      ],
+      "reads": [
+        "packages/vite/src/index.ts:355",
+        "packages/next/src/loader.ts:102"
+      ]
+    },
+    "memory/next-projects": {
+      "node_type": "entità",
+      "kind": "in-memory map of one generation session per project and option set, for the life of the loader process",
+      "declared_in": [
+        "packages/next/src/loader.ts:53"
+      ],
+      "writes": [
+        "packages/next/src/loader.ts:117"
+      ],
+      "reads": [
+        "packages/next/src/loader.ts:57"
+      ]
+    },
+    "memory/declarations": {
+      "node_type": "entità",
+      "kind": "in-memory cache of the declarations compiled for each class, per design system",
+      "declared_in": [
+        "packages/configurator/src/design-system.ts:206"
+      ],
+      "writes": [
+        "packages/configurator/src/design-system.ts:151"
+      ],
+      "reads": [
+        "packages/configurator/src/design-system.ts:148"
+      ]
+    },
+    "file/generated-module": {
+      "node_type": "filesystem",
+      "kind": "module written by the configurator CLI at the --output path",
+      "declared_in": [
+        "packages/configurator/src/run-cli.ts:32"
+      ],
+      "writes": [
+        "packages/configurator/src/run-cli.ts:90"
+      ],
+      "reads": [
+        "packages/configurator/src/run-cli.ts:76"
+      ]
+    },
+    "file/metrics-report-comment.md": {
+      "node_type": "filesystem",
+      "kind": "comment body passed between the two metrics jobs as a workflow artifact",
+      "declared_in": [
+        ".github/workflows/metrics-report.yml:24"
+      ],
+      "writes": [
+        ".github/actions/metrics-report/src/main.mjs:45"
+      ],
+      "reads": [
+        ".github/actions/metrics-report/src/post-comment.mjs:13"
+      ]
+    },
+    "file/package-documentation": {
+      "node_type": "filesystem",
+      "kind": "README files and documentation pages whose links point to a release tag or commit",
+      "declared_in": [
+        "packages/tailwind-merge/scripts/update-readme.mjs:22"
+      ],
+      "writes": [
+        "scripts/update-pinned-links.mjs:98",
+        "scripts/pin-readme-links.mjs:47",
+        "packages/tailwind-merge/scripts/update-readme.mjs:44",
+        "packages/tailwind-merge/scripts/update-readme.mjs:47"
+      ],
+      "reads": [
+        "scripts/update-pinned-links.mjs:65",
+        "packages/tailwind-merge/scripts/update-readme.mjs:30"
+      ]
+    },
+    "file/package.json": {
+      "node_type": "filesystem",
+      "kind": "manifest of a published package, rewritten with the dev version before a dev publication",
+      "declared_in": [
+        "scripts/stamp-dev-version.mjs:24"
+      ],
+      "writes": [
+        "scripts/stamp-dev-version.mjs:59"
+      ],
+      "reads": [
+        "scripts/stamp-dev-version.mjs:25",
+        "scripts/stamp-dev-version.mjs:92"
+      ]
+    }
+  },
   "config": [
     {
       "at": "pnpm-workspace.yaml:1",
       "what": "Defines the workspace package globs and shared dependency catalog."
     },
     {
-      "at": "packages/tailwind-merge/src/lib/create-tailwind-merge.ts:49",
-      "what": "The exported helper joins the input before applying its class configuration."
+      "key": "@tailwind-merge/vite css",
+      "kind": "plugin option",
+      "declared_in": [
+        "packages/vite/src/index.ts:20"
+      ],
+      "reads": [
+        "packages/vite/src/index.ts:85"
+      ],
+      "what": "Path of the Tailwind CSS entrypoint, found automatically when missing."
+    },
+    {
+      "key": "@tailwind-merge/next css",
+      "kind": "plugin option",
+      "declared_in": [
+        "packages/next/src/options.ts:3"
+      ],
+      "reads": [
+        "packages/next/src/loader.ts:64"
+      ],
+      "what": "Path of the Tailwind CSS entrypoint, found automatically when missing."
+    },
+    {
+      "key": "@tailwind-merge/vite cacheSize",
+      "kind": "plugin option",
+      "declared_in": [
+        "packages/vite/src/index.ts:22"
+      ],
+      "reads": [
+        "packages/vite/src/index.ts:271"
+      ],
+      "what": "Size of the LRU cache of the generated twMerge."
+    },
+    {
+      "key": "@tailwind-merge/next cacheSize",
+      "kind": "plugin option",
+      "declared_in": [
+        "packages/next/src/options.ts:5"
+      ],
+      "reads": [
+        "packages/next/src/loader.ts:79"
+      ],
+      "what": "Size of the LRU cache of the generated twMerge."
+    },
+    {
+      "key": "@tailwind-merge/vite encoding",
+      "kind": "plugin option",
+      "declared_in": [
+        "packages/vite/src/index.ts:24"
+      ],
+      "reads": [
+        "packages/vite/src/index.ts:272"
+      ],
+      "what": "compact or exact encoding of the theme scales."
+    },
+    {
+      "key": "@tailwind-merge/next encoding",
+      "kind": "plugin option",
+      "declared_in": [
+        "packages/next/src/options.ts:7"
+      ],
+      "reads": [
+        "packages/next/src/loader.ts:80"
+      ],
+      "what": "compact or exact encoding of the theme scales."
+    },
+    {
+      "key": "@tailwind-merge/vite prune",
+      "kind": "plugin option",
+      "declared_in": [
+        "packages/vite/src/index.ts:30"
+      ],
+      "reads": [
+        "packages/vite/src/index.ts:256"
+      ],
+      "what": "Prunes the generated configuration to the used classes, in builds by default."
+    },
+    {
+      "key": "@tailwind-merge/next prune",
+      "kind": "plugin option",
+      "declared_in": [
+        "packages/next/src/options.ts:13"
+      ],
+      "reads": [
+        "packages/next/src/options.ts:54"
+      ],
+      "what": "Prunes the generated configuration to the used classes, in builds by default."
+    },
+    {
+      "key": "configurator --input",
+      "kind": "command flag",
+      "declared_in": [
+        "packages/configurator/src/run-cli.ts:171"
+      ],
+      "reads": [
+        "packages/configurator/src/run-cli.ts:31"
+      ],
+      "what": "Required path of the CSS entrypoint."
+    },
+    {
+      "key": "configurator --output",
+      "kind": "command flag",
+      "declared_in": [
+        "packages/configurator/src/run-cli.ts:173"
+      ],
+      "reads": [
+        "packages/configurator/src/run-cli.ts:32"
+      ],
+      "what": "Required path of the generated module."
+    },
+    {
+      "key": "configurator --format",
+      "kind": "command flag",
+      "declared_in": [
+        "packages/configurator/src/run-cli.ts:175"
+      ],
+      "reads": [
+        "packages/configurator/src/run-cli.ts:37"
+      ],
+      "what": "ts or js output, otherwise taken from the file extension."
+    },
+    {
+      "key": "configurator --encoding",
+      "kind": "command flag",
+      "declared_in": [
+        "packages/configurator/src/run-cli.ts:177"
+      ],
+      "reads": [
+        "packages/configurator/src/run-cli.ts:45"
+      ],
+      "what": "compact or exact encoding."
+    },
+    {
+      "key": "configurator --prune",
+      "kind": "command flag",
+      "declared_in": [
+        "packages/configurator/src/run-cli.ts:179"
+      ],
+      "reads": [
+        "packages/configurator/src/run-cli.ts:54"
+      ],
+      "what": "Prunes to the classes used from the given directory."
+    },
+    {
+      "key": "configurator --check",
+      "kind": "command flag",
+      "declared_in": [
+        "packages/configurator/src/run-cli.ts:182"
+      ],
+      "reads": [
+        "packages/configurator/src/run-cli.ts:75"
+      ],
+      "what": "Compares with the existing file without writing it."
+    },
+    {
+      "key": "NODE_PATH",
+      "kind": "environment",
+      "declared_in": [
+        "packages/configurator/src/resolvers.ts:167"
+      ],
+      "reads": [
+        "packages/configurator/src/resolvers.ts:167"
+      ],
+      "what": "Extra directories where Tailwind configuration modules are resolved."
+    },
+    {
+      "key": "CI",
+      "kind": "environment",
+      "declared_in": [
+        "packages/tailwind-merge/vitest.config.mts:8"
+      ],
+      "reads": [
+        "packages/tailwind-merge/vitest.config.mts:8"
+      ],
+      "what": "Turns on the CodSpeed plugin of the benchmark."
+    },
+    {
+      "key": "DANYS_MACHINE",
+      "kind": "environment",
+      "declared_in": [
+        "packages/tailwind-merge/package.json:69"
+      ],
+      "reads": [
+        "packages/tailwind-merge/package.json:69",
+        "packages/tailwind-merge/package.json:71"
+      ],
+      "what": "Turns on the git pull before the version bump and the push after it on the maintainer's computer."
+    },
+    {
+      "key": "GITHUB_SHA",
+      "kind": "environment",
+      "declared_in": [
+        "scripts/stamp-dev-version.mjs:71"
+      ],
+      "reads": [
+        "scripts/stamp-dev-version.mjs:71"
+      ],
+      "what": "Commit of the dev version, otherwise the local HEAD."
+    },
+    {
+      "key": "NPM_REGISTRY_URL",
+      "kind": "environment",
+      "declared_in": [
+        ".github/actions/release-commenter/index.js:12"
+      ],
+      "reads": [
+        ".github/actions/release-commenter/index.js:12"
+      ],
+      "what": "Registry read by the release commenter, otherwise the public one."
+    },
+    {
+      "key": "renovate",
+      "declared_in": [
+        ".github/renovate.json:1"
+      ],
+      "what": "Schedule and rules of the dependency updates proposed by Renovate."
+    },
+    {
+      "key": "release drafts",
+      "declared_in": [
+        ".github/release-drafter-tailwind-merge.yml:1",
+        ".github/release-drafter-vite.yml:1",
+        ".github/release-drafter-next.yml:1"
+      ],
+      "what": "Tag prefix, included paths and categories of the release draft of each published package."
+    },
+    {
+      "key": "TWM_OPTIONS",
+      "kind": "environment variable",
+      "declared_in": [
+        "packages/next/tests/helpers.ts:185"
+      ],
+      "reads": [
+        "packages/next/tests/fixtures/app/next.config.mjs:4",
+        "packages/next/tests/fixtures/pages/next.config.mjs:4",
+        "packages/next/tests/fixtures/no-tailwind/next.config.mjs:4"
+      ]
+    },
+    {
+      "key": "NODE_ENV",
+      "kind": "environment variable",
+      "declared_in": [
+        "packages/next/tests/helpers.ts:184",
+        "packages/next/scripts/test-packed-package.mjs:321"
+      ],
+      "reads": [
+        "packages/next/scripts/test-packed-package.mjs:321"
+      ]
+    },
+    {
+      "key": "NEXT_TELEMETRY_DISABLED",
+      "kind": "environment variable",
+      "declared_in": [
+        "packages/next/tests/helpers.ts:186",
+        "packages/next/scripts/test-packed-package.mjs:321"
+      ],
+      "reads": [
+        "packages/next/scripts/test-packed-package.mjs:321"
+      ]
+    },
+    {
+      "key": "RELEASE_TAG",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/npm-publish.yml:106"
+      ],
+      "reads": [
+        ".github/workflows/npm-publish.yml:109",
+        ".github/workflows/npm-publish.yml:123"
+      ]
+    },
+    {
+      "key": "PACKAGE_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/npm-publish.yml:144",
+        ".github/workflows/npm-publish.yml:148",
+        ".github/workflows/npm-publish.yml:153",
+        ".github/workflows/npm-publish.yml:182"
+      ],
+      "reads": [
+        ".github/workflows/npm-publish.yml:142",
+        ".github/workflows/npm-publish.yml:146",
+        ".github/workflows/npm-publish.yml:151",
+        ".github/workflows/npm-publish.yml:180"
+      ]
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/metrics-report.yml:72",
+        ".github/workflows/label.yml:21"
+      ],
+      "reads": [
+        ".github/actions/release-commenter/index.js:228"
+      ]
+    },
+    {
+      "key": "GITHUB_EVENT_PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/actions/release-commenter/index.js:14"
+      ],
+      "reads": [
+        ".github/actions/release-commenter/index.js:14"
+      ]
+    },
+    {
+      "key": "GITHUB_REPOSITORY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/actions/release-commenter/index.js:15"
+      ],
+      "reads": [
+        ".github/actions/release-commenter/index.js:15",
+        ".github/workflows/comment-released-prs-and-issues.yml:62"
+      ]
+    },
+    {
+      "key": "GITHUB_API_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/actions/release-commenter/index.js:16"
+      ],
+      "reads": [
+        ".github/actions/release-commenter/index.js:16"
+      ]
+    },
+    {
+      "key": "GITHUB_GRAPHQL_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/actions/release-commenter/index.js:17"
+      ],
+      "reads": [
+        ".github/actions/release-commenter/index.js:17"
+      ]
+    },
+    {
+      "key": "GITHUB_SERVER_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/actions/release-commenter/index.js:18"
+      ],
+      "reads": [
+        ".github/actions/release-commenter/index.js:18"
+      ]
+    },
+    {
+      "key": "GITHUB_RUN_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/actions/release-commenter/index.js:19"
+      ],
+      "reads": [
+        ".github/actions/release-commenter/index.js:19"
+      ]
+    },
+    {
+      "key": "GITHUB_STEP_SUMMARY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/actions/release-commenter/index.js:943"
+      ],
+      "reads": [
+        ".github/actions/release-commenter/index.js:943"
+      ]
+    },
+    {
+      "key": "GITHUB_OUTPUT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/npm-publish.yml:127"
+      ],
+      "reads": [
+        ".github/workflows/npm-publish.yml:127",
+        ".github/workflows/npm-publish.yml:128",
+        ".github/workflows/comment-released-prs-and-issues.yml:64",
+        ".github/workflows/metrics-report.yml:39",
+        ".github/workflows/metrics-report.yml:41",
+        ".github/workflows/label.yml:47"
+      ]
+    },
+    {
+      "key": "BASE_SHA",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/metrics-report.yml:34"
+      ],
+      "reads": [
+        ".github/workflows/metrics-report.yml:36",
+        ".github/workflows/metrics-report.yml:38"
+      ]
+    },
+    {
+      "key": "HEAD_SHA",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/comment-released-prs-and-issues.yml:52"
+      ],
+      "reads": [
+        ".github/workflows/comment-released-prs-and-issues.yml:54",
+        ".github/workflows/comment-released-prs-and-issues.yml:62",
+        ".github/workflows/comment-released-prs-and-issues.yml:64"
+      ]
+    },
+    {
+      "key": "REPO_OWNER",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/label.yml:22"
+      ],
+      "reads": [
+        ".github/workflows/label.yml:31",
+        ".github/workflows/label.yml:37",
+        ".github/workflows/label.yml:46"
+      ]
+    },
+    {
+      "key": "REPO_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/label.yml:23"
+      ],
+      "reads": [
+        ".github/workflows/label.yml:31",
+        ".github/workflows/label.yml:37",
+        ".github/workflows/label.yml:46"
+      ]
+    },
+    {
+      "key": "LABEL_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/label.yml:24"
+      ],
+      "reads": [
+        ".github/workflows/label.yml:31",
+        ".github/workflows/label.yml:37",
+        ".github/workflows/label.yml:46"
+      ]
+    },
+    {
+      "key": "DISCUSSION_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/label.yml:54"
+      ],
+      "reads": [
+        ".github/workflows/label.yml:61"
+      ]
+    },
+    {
+      "key": "LABEL_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/label.yml:55"
+      ],
+      "reads": [
+        ".github/workflows/label.yml:62"
+      ]
     }
   ],
   "gaps": [
     {
-      "what": "Representative library merge and integration entry points",
-      "why": "Vite and Next.js plugins are consumed by host projects. Nested Next.js fixtures are test inputs outside the pnpm workspace member list."
+      "what": "Next.js fixture manifests are not modules",
+      "why": "packages/next/tests/fixtures/app, pages and no-tailwind each have a package.json with only a name and the private flag. They are outside the workspace globs (pnpm-workspace.yaml:1-3) and the tests copy them to temporary folders before they run (packages/next/tests/helpers.ts)."
+    },
+    {
+      "what": "Bundler that runs the Next.js loader",
+      "why": "packages/next/src/index.ts registers a Turbopack rule and a webpack rule. Which bundler, webpack or Turbopack, runs the loader depends on the command of the host application, so the source shows both rules and not the one that applies."
+    },
+    {
+      "what": "Benchmark and CodeQL results",
+      "why": "CodSpeed and GitHub CodeQL receive the results through their own actions. The repository holds the invocation only, so the endpoints they call are not known without a run."
     }
   ]
 }

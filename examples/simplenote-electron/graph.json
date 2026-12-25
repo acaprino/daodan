@@ -1334,6 +1334,263 @@
       "key": "fastlane_env_template",
       "at": "fastlane/example.env:1",
       "what": "Template listing the 6 App Store Connect and Fastlane match S3 signing variables"
+    },
+    {
+      "key": "NODE_ENV",
+      "declared_in": [
+        ".buildkite/pipeline.yml:11",
+        ".buildkite/pipeline.yml:22",
+        "package.json:15",
+        "Makefile:70",
+        "bin/deploy.sh:53"
+      ],
+      "reads": [
+        "webpack.config.js:37",
+        "desktop/env.js:3",
+        "desktop/app.js:101",
+        "desktop/logger/index.js:83",
+        "desktop/logger/namespaces/index.js:17",
+        "lib/analytics/index.ts:58",
+        "lib/utils/is-dev-config/index.ts:4"
+      ]
+    },
+    {
+      "key": "DEV_SERVER",
+      "declared_in": [
+        "Makefile:70"
+      ],
+      "reads": [
+        "desktop/app.js:59"
+      ]
+    },
+    {
+      "key": "HOST",
+      "declared_in": [],
+      "reads": [
+        "Makefile:76"
+      ]
+    },
+    {
+      "key": "PORT",
+      "declared_in": [],
+      "reads": [
+        "Makefile:76",
+        "vip/webapp/index.js:5"
+      ]
+    },
+    {
+      "key": "SOURCEMAP",
+      "declared_in": [],
+      "reads": [
+        "webpack.config.js:49"
+      ]
+    },
+    {
+      "key": "LOG_LEVEL",
+      "declared_in": [],
+      "reads": [
+        "desktop/logger/index.js:69"
+      ]
+    },
+    {
+      "key": "APPIMAGE",
+      "declared_in": [],
+      "reads": [
+        "desktop/updater/index.js:13"
+      ]
+    },
+    {
+      "key": "ELECTRON_ENABLE_LOGGING",
+      "declared_in": [],
+      "reads": [
+        "README.md:17"
+      ]
+    },
+    {
+      "key": "SKIP_BUILD",
+      "declared_in": [
+        ".buildkite/pipeline.yml:61",
+        ".buildkite/pipeline.yml:98",
+        ".buildkite/commands/package_windows.ps1:26"
+      ],
+      "reads": [
+        "Makefile:86"
+      ]
+    },
+    {
+      "key": "BUILDKITE_TAG",
+      "declared_in": [],
+      "reads": [
+        "Makefile:57"
+      ]
+    },
+    {
+      "key": "PUBLISH",
+      "declared_in": [],
+      "reads": [
+        "Makefile:150",
+        "Makefile:154",
+        "Makefile:158",
+        "Makefile:162"
+      ]
+    },
+    {
+      "key": "SECRETS_ENCRYPTION_KEY",
+      "declared_in": [],
+      "reads": [
+        "Makefile:223"
+      ]
+    },
+    {
+      "key": "APP_STORE_CONNECT_API_KEY_KEY_ID",
+      "declared_in": [],
+      "reads": [
+        "after_sign_hook.js:41",
+        "fastlane/Fastfile:35"
+      ]
+    },
+    {
+      "key": "APP_STORE_CONNECT_API_KEY_ISSUER_ID",
+      "declared_in": [],
+      "reads": [
+        "after_sign_hook.js:46",
+        "fastlane/Fastfile:36"
+      ]
+    },
+    {
+      "key": "APP_STORE_CONNECT_API_KEY_KEY",
+      "declared_in": [],
+      "reads": [
+        "after_sign_hook.js:7",
+        "fastlane/Fastfile:37"
+      ]
+    },
+    {
+      "key": "MATCH_PASSWORD",
+      "declared_in": [],
+      "reads": [
+        "fastlane/Fastfile:28"
+      ]
+    },
+    {
+      "key": "MATCH_S3_ACCESS_KEY",
+      "declared_in": [],
+      "reads": [
+        "fastlane/Fastfile:26"
+      ]
+    },
+    {
+      "key": "MATCH_S3_SECRET_ACCESS_KEY",
+      "declared_in": [],
+      "reads": [
+        "fastlane/Fastfile:27"
+      ]
+    },
+    {
+      "key": "SIGNTOOL_PATH",
+      "declared_in": [],
+      "reads": [
+        "scripts/azure-sign.cjs:13",
+        ".buildkite/commands/package_windows.ps1:8"
+      ]
+    },
+    {
+      "key": "AZURE_CODE_SIGNING_DLIB",
+      "declared_in": [],
+      "reads": [
+        "scripts/azure-sign.cjs:14"
+      ]
+    },
+    {
+      "key": "AZURE_METADATA_JSON",
+      "declared_in": [],
+      "reads": [
+        "scripts/azure-sign.cjs:15"
+      ]
+    },
+    {
+      "key": "AZURE_TIMESTAMP_SERVER",
+      "declared_in": [],
+      "reads": [
+        "scripts/azure-sign.cjs:38"
+      ]
+    },
+    {
+      "key": "FASTLANE_USER",
+      "declared_in": [
+        "fastlane/lib/helpers.rb:47"
+      ],
+      "reads": [
+        "fastlane/lib/helpers.rb:47"
+      ]
+    },
+    {
+      "key": "CI",
+      "declared_in": [],
+      "reads": [
+        "Makefile:210",
+        "scripts/azure-sign.cjs:93"
+      ]
+    },
+    {
+      "key": "HOME",
+      "declared_in": [],
+      "reads": [
+        "after_sign_hook.js:28"
+      ]
+    },
+    {
+      "key": "IMAGE_ID",
+      "declared_in": [
+        ".buildkite/shared-pipeline-vars:11"
+      ],
+      "reads": [
+        ".buildkite/pipeline.yml:47"
+      ]
+    },
+    {
+      "key": "CI_TOOLKIT_PLUGIN",
+      "declared_in": [
+        ".buildkite/shared-pipeline-vars:12"
+      ],
+      "reads": [
+        ".buildkite/pipeline.yml:49",
+        ".buildkite/pipeline.yml:73",
+        ".buildkite/pipeline.yml:89"
+      ]
+    },
+    {
+      "key": "NVM_PLUGIN",
+      "declared_in": [
+        ".buildkite/shared-pipeline-vars:13"
+      ],
+      "reads": [
+        ".buildkite/pipeline.yml:13",
+        ".buildkite/pipeline.yml:24",
+        ".buildkite/pipeline.yml:50",
+        ".buildkite/pipeline.yml:74",
+        ".buildkite/pipeline.yml:90"
+      ]
+    },
+    {
+      "key": "BUILDKITE_PLUGINS_ALWAYS_CLONE_FRESH",
+      "declared_in": [
+        ".buildkite/pipeline.yml:2"
+      ],
+      "reads": [
+        ".buildkite/pipeline.yml:2"
+      ]
+    },
+    {
+      "key": "PWD",
+      "kind": "environment",
+      "declared_in": [
+        "docker-compose.yml:8"
+      ],
+      "reads": [
+        "docker-compose.yml:8",
+        "docker-compose.yml:17"
+      ]
     }
   ],
   "gaps": [

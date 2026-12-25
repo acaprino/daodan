@@ -224,7 +224,7 @@
   {
    "from": "koel/koel",
    "to": "koel",
-   "kind": "build-dependency",
+   "kind": "assets",
    "at": "resources/views/index.blade.php:25",
    "via": "@vite of resources/assets/js/app.ts",
    "declared_in": [
@@ -234,16 +234,16 @@
   {
    "from": "koel/koel",
    "to": "koel",
-   "kind": "dependency",
+   "kind": "launches",
    "at": "app/Console/Commands/InitCommand.php:375",
-   "via": "koel:init runs pnpm install and pnpm run build"
+   "via": "The installer invokes the pnpm frontend build."
   },
   {
    "from": "koel/koel",
    "to": "koel",
-   "kind": "dependency",
+   "kind": "launches",
    "at": "app/Providers/AppServiceProvider.php:61",
-   "via": "php artisan dev runs vp dev"
+   "via": "The application service provider registers vp dev as a development subprocess."
   }
  ],
  "externals": [
@@ -350,7 +350,9 @@
    "used_by": [
     "resources/assets/js/services/socketService.ts",
     "resources/assets/js/services/broadcastSubscriber.ts",
-    "app/Responses/BroadcastableResponse.php"
+    "app/Responses/BroadcastableResponse.php",
+    "app/Console/Commands/AnnounceUpdateCommand.php:30",
+    "app/Jobs/HandleSongUploadJob.php:30"
    ]
   },
   {
@@ -428,7 +430,8 @@
     "composer.json:39"
    ],
    "used_by": [
-    "app/Services/SongStorages/SftpStorage.php"
+    "app/Services/SongStorages/SftpStorage.php",
+    "app/Services/SongStorages/RemoteDiskStorage.php:53"
    ]
   },
   {
@@ -451,7 +454,8 @@
    "used_by": [
     "app/Services/UserInvitationService.php",
     "app/Services/EmailChangeService.php",
-    "app/Services/SecurityNoticeService.php"
+    "app/Services/SecurityNoticeService.php",
+    "app/Services/Auth/AuthenticationService.php:108"
    ]
   },
   {
@@ -534,7 +538,14 @@
    "used_by": [
     "app/Services/Integrations/MusicBrainzService.php",
     "app/Services/Integrations/MbidService.php",
-    "app/Pipelines/Encyclopedia"
+    "app/Pipelines/Encyclopedia",
+    "app/Pipelines/Encyclopedia/GetMbidForArtist.php:26",
+    "app/Pipelines/Encyclopedia/GetReleaseAndReleaseGroupMbidsForAlbum.php:29",
+    "app/Pipelines/Encyclopedia/GetAlbumTracksUsingMbid.php:32",
+    "app/Pipelines/Encyclopedia/GetAlbumYearUsingReleaseMbid.php:28",
+    "app/Pipelines/Encyclopedia/GetReleaseGroupMbidUsingReleaseMbid.php:27",
+    "app/Pipelines/Encyclopedia/GetAlbumWikidataIdUsingReleaseGroupMbid.php:30",
+    "app/Pipelines/Encyclopedia/GetArtistWikidataIdUsingMbid.php:30"
    ]
   },
   {
@@ -723,7 +734,8 @@
     "app/Values/AiSettings.php:12"
    ],
    "used_by": [
-    "app/Ai/Services/AiProviderRegistrar.php"
+    "app/Ai/Services/AiProviderRegistrar.php",
+    "app/Http/Controllers/API/AiController.php:62"
    ]
   },
   {
@@ -821,7 +833,8 @@
     "app/Services/Radio/RadioStreamConnector.php:63"
    ],
    "used_by": [
-    "app/Services/Radio/RadioStreamService.php"
+    "app/Services/Radio/RadioStreamService.php",
+    "app/Services/Radio/RadioStreamConnector.php:63"
    ]
   },
   {
@@ -6655,6 +6668,1678 @@
    "declared_in": [],
    "reads": [
     "vite.config.ts:80"
+   ]
+  },
+  {
+   "key": "APP_NAME",
+   "declared_in": [],
+   "reads": [
+    "config/database.php:189"
+   ]
+  },
+  {
+   "key": "APP_ENV",
+   "declared_in": [
+    "phpunit.xml.dist:16"
+   ],
+   "reads": [
+    "config/app.php:42"
+   ]
+  },
+  {
+   "key": "APP_DEBUG",
+   "declared_in": [],
+   "reads": [
+    "config/app.php:56"
+   ]
+  },
+  {
+   "key": "APP_URL",
+   "declared_in": [
+    "phpunit.xml.dist:18"
+   ],
+   "reads": [
+    "config/app.php:69"
+   ]
+  },
+  {
+   "key": "TRUSTED_HOSTS",
+   "declared_in": [],
+   "reads": [
+    "config/app.php:82"
+   ]
+  },
+  {
+   "key": "TRUSTED_PROXIES",
+   "declared_in": [],
+   "reads": [
+    "config/trustedproxy.php:4"
+   ]
+  },
+  {
+   "key": "APP_KEY",
+   "declared_in": [
+    "phpunit.xml.dist:19",
+    "app/Console/Commands/InitCommand.php:152"
+   ],
+   "reads": [
+    "config/app.php:134"
+   ]
+  },
+  {
+   "key": "APP_PREVIOUS_KEYS",
+   "declared_in": [],
+   "reads": [
+    "config/app.php:139"
+   ]
+  },
+  {
+   "key": "X_API_VERSION",
+   "declared_in": [],
+   "reads": [
+    "app/Providers/RouteServiceProvider.php:31"
+   ]
+  },
+  {
+   "key": "GITHUB_ACTIONS",
+   "declared_in": [],
+   "reads": [
+    "database/migrations/2025_05_17_131024_add_folders_table.php:11"
+   ]
+  },
+  {
+   "key": "PATH",
+   "declared_in": [],
+   "reads": [
+    "app/Helpers.php:225"
+   ]
+  },
+  {
+   "key": "LARAVEL_BYPASS_ENV_CHECK",
+   "declared_in": [
+    ".github/workflows/unit-frontend.yml:25",
+    ".github/workflows/lint-frontend.yml:25"
+   ],
+   "reads": [
+    ".github/workflows/unit-frontend.yml:25"
+   ]
+  },
+  {
+   "key": "COMPOSER_PROCESS_TIMEOUT",
+   "declared_in": [
+    ".github/workflows/test-backend-sqlite.yml:52",
+    ".github/workflows/test-backend-mariadb.yml:74",
+    ".github/workflows/test-backend-pgsql.yml:73"
+   ],
+   "reads": [
+    ".github/workflows/test-backend-sqlite.yml:52"
+   ]
+  },
+  {
+   "key": "CADDY_VERSION",
+   "declared_in": [
+    ".github/workflows/test-proxy-auth-e2e.yml:116"
+   ],
+   "reads": [
+    ".github/workflows/test-proxy-auth-e2e.yml:119"
+   ]
+  },
+  {
+   "key": "KOEL_PLUS_LICENSE_KEY",
+   "declared_in": [
+    ".github/workflows/test-proxy-auth-e2e.yml:101"
+   ],
+   "reads": [
+    ".github/workflows/test-proxy-auth-e2e.yml:101"
+   ]
+  },
+  {
+   "key": "GITHUB_REF",
+   "declared_in": [],
+   "reads": [
+    ".github/workflows/release.yml:20"
+   ]
+  },
+  {
+   "key": "GITHUB_TOKEN",
+   "declared_in": [
+    ".github/workflows/release.yml:57"
+   ],
+   "reads": [
+    ".github/workflows/release.yml:57"
+   ]
+  },
+  {
+   "key": "MYSQL_DATABASE",
+   "declared_in": [
+    ".github/workflows/test-backend-mariadb.yml:37"
+   ],
+   "reads": [
+    ".github/workflows/test-backend-mariadb.yml:37"
+   ]
+  },
+  {
+   "key": "MYSQL_USER",
+   "declared_in": [
+    ".github/workflows/test-backend-mariadb.yml:38"
+   ],
+   "reads": [
+    ".github/workflows/test-backend-mariadb.yml:38"
+   ]
+  },
+  {
+   "key": "MYSQL_PASSWORD",
+   "declared_in": [
+    ".github/workflows/test-backend-mariadb.yml:39"
+   ],
+   "reads": [
+    ".github/workflows/test-backend-mariadb.yml:39"
+   ]
+  },
+  {
+   "key": "MYSQL_ROOT_PASSWORD",
+   "declared_in": [
+    ".github/workflows/test-backend-mariadb.yml:40"
+   ],
+   "reads": [
+    ".github/workflows/test-backend-mariadb.yml:40"
+   ]
+  },
+  {
+   "key": "POSTGRES_DB",
+   "declared_in": [
+    ".github/workflows/test-backend-pgsql.yml:37"
+   ],
+   "reads": [
+    ".github/workflows/test-backend-pgsql.yml:37"
+   ]
+  },
+  {
+   "key": "POSTGRES_USER",
+   "declared_in": [
+    ".github/workflows/test-backend-pgsql.yml:38"
+   ],
+   "reads": [
+    ".github/workflows/test-backend-pgsql.yml:38"
+   ]
+  },
+  {
+   "key": "POSTGRES_PASSWORD",
+   "declared_in": [
+    ".github/workflows/test-backend-pgsql.yml:39"
+   ],
+   "reads": [
+    ".github/workflows/test-backend-pgsql.yml:39"
+   ]
+  },
+  {
+   "key": "DB_HOST",
+   "declared_in": [
+    ".github/workflows/test-backend-mariadb.yml:50",
+    ".github/workflows/test-backend-pgsql.yml:49",
+    "app/Console/Commands/InitCommand.php:186"
+   ],
+   "reads": [
+    "config/database.php:65",
+    "config/database.php:86",
+    "config/database.php:107",
+    "config/database.php:121",
+    "config/database.php:136",
+    "config/database.php:149"
+   ]
+  },
+  {
+   "key": "DB_PORT",
+   "declared_in": [
+    ".github/workflows/test-backend-mariadb.yml:51",
+    ".github/workflows/test-backend-pgsql.yml:50",
+    "app/Console/Commands/InitCommand.php:187"
+   ],
+   "reads": [
+    "config/database.php:66",
+    "config/database.php:87",
+    "config/database.php:108",
+    "config/database.php:122",
+    "config/database.php:137",
+    "config/database.php:150"
+   ]
+  },
+  {
+   "key": "DB_DATABASE",
+   "declared_in": [
+    ".github/workflows/test-backend-mariadb.yml:52",
+    ".github/workflows/test-backend-pgsql.yml:51",
+    "phpunit.xml.dist:28",
+    ".github/workflows/release.yml:43",
+    ".github/workflows/release.yml:48",
+    "app/Console/Commands/InitCommand.php:184",
+    "app/Console/Commands/InitCommand.php:188"
+   ],
+   "reads": [
+    "config/database.php:39",
+    "config/database.php:52",
+    "config/database.php:58",
+    "config/database.php:67",
+    "config/database.php:88",
+    "config/database.php:109",
+    "config/database.php:123",
+    "config/database.php:138",
+    "config/database.php:151"
+   ]
+  },
+  {
+   "key": "DB_USERNAME",
+   "declared_in": [
+    ".github/workflows/test-backend-mariadb.yml:53",
+    ".github/workflows/test-backend-pgsql.yml:52",
+    "app/Console/Commands/InitCommand.php:189"
+   ],
+   "reads": [
+    "config/database.php:68",
+    "config/database.php:89",
+    "config/database.php:110",
+    "config/database.php:124",
+    "config/database.php:139",
+    "config/database.php:152"
+   ]
+  },
+  {
+   "key": "DB_PASSWORD",
+   "declared_in": [
+    ".github/workflows/test-backend-mariadb.yml:54",
+    ".github/workflows/test-backend-pgsql.yml:53",
+    "app/Console/Commands/InitCommand.php:190"
+   ],
+   "reads": [
+    "config/database.php:69",
+    "config/database.php:90",
+    "config/database.php:111",
+    "config/database.php:125",
+    "config/database.php:140",
+    "config/database.php:153"
+   ]
+  },
+  {
+   "key": "DATABASE_URL",
+   "declared_in": [],
+   "reads": [
+    "config/database.php:64",
+    "config/database.php:106",
+    "config/database.php:148"
+   ]
+  },
+  {
+   "key": "DB_URL",
+   "declared_in": [],
+   "reads": [
+    "config/database.php:38",
+    "config/database.php:85"
+   ]
+  },
+  {
+   "key": "DB_SOCKET",
+   "declared_in": [],
+   "reads": [
+    "config/database.php:70",
+    "config/database.php:91"
+   ]
+  },
+  {
+   "key": "DB_CHARSET",
+   "declared_in": [],
+   "reads": [
+    "config/database.php:92"
+   ]
+  },
+  {
+   "key": "DB_COLLATION",
+   "declared_in": [],
+   "reads": [
+    "config/database.php:93"
+   ]
+  },
+  {
+   "key": "DB_FOREIGN_KEYS",
+   "declared_in": [],
+   "reads": [
+    "config/database.php:42"
+   ]
+  },
+  {
+   "key": "MYSQL_ATTR_SSL_CA",
+   "declared_in": [],
+   "reads": [
+    "config/database.php:79",
+    "config/database.php:100"
+   ]
+  },
+  {
+   "key": "REDIS_CLIENT",
+   "declared_in": [],
+   "reads": [
+    "config/database.php:185"
+   ]
+  },
+  {
+   "key": "REDIS_CLUSTER",
+   "declared_in": [],
+   "reads": [
+    "config/database.php:188"
+   ]
+  },
+  {
+   "key": "REDIS_PREFIX",
+   "declared_in": [],
+   "reads": [
+    "config/database.php:189"
+   ]
+  },
+  {
+   "key": "REDIS_URL",
+   "declared_in": [],
+   "reads": [
+    "config/database.php:193",
+    "config/database.php:202",
+    "config/reverb.php:42"
+   ]
+  },
+  {
+   "key": "REDIS_HOST",
+   "declared_in": [],
+   "reads": [
+    "config/database.php:194",
+    "config/database.php:203",
+    "config/reverb.php:43"
+   ]
+  },
+  {
+   "key": "REDIS_USERNAME",
+   "declared_in": [],
+   "reads": [
+    "config/database.php:195",
+    "config/database.php:204",
+    "config/reverb.php:45"
+   ]
+  },
+  {
+   "key": "REDIS_PASSWORD",
+   "declared_in": [],
+   "reads": [
+    "config/database.php:196",
+    "config/database.php:205",
+    "config/reverb.php:46"
+   ]
+  },
+  {
+   "key": "REDIS_PORT",
+   "declared_in": [],
+   "reads": [
+    "config/database.php:197",
+    "config/database.php:206",
+    "config/reverb.php:44"
+   ]
+  },
+  {
+   "key": "REDIS_DB",
+   "declared_in": [],
+   "reads": [
+    "config/database.php:198",
+    "config/reverb.php:47"
+   ]
+  },
+  {
+   "key": "REDIS_CACHE_DB",
+   "declared_in": [],
+   "reads": [
+    "config/database.php:207"
+   ]
+  },
+  {
+   "key": "REDIS_TIMEOUT",
+   "declared_in": [],
+   "reads": [
+    "config/reverb.php:48"
+   ]
+  },
+  {
+   "key": "LARAVEL_STORAGE_PATH",
+   "declared_in": [],
+   "reads": [
+    "docs/environment-variables.md:24"
+   ]
+  },
+  {
+   "key": "AWS_ACCESS_KEY_ID",
+   "declared_in": [
+    "app/Console/Commands/Storage/SetupS3StorageCommand.php:23"
+   ],
+   "reads": [
+    "config/filesystems.php:51",
+    "config/filesystems.php:85",
+    "config/queue.php:55"
+   ]
+  },
+  {
+   "key": "AWS_SECRET_ACCESS_KEY",
+   "declared_in": [
+    "app/Console/Commands/Storage/SetupS3StorageCommand.php:24"
+   ],
+   "reads": [
+    "config/filesystems.php:52",
+    "config/filesystems.php:86",
+    "config/queue.php:56"
+   ]
+  },
+  {
+   "key": "AWS_REGION",
+   "declared_in": [
+    "phpunit.xml.dist:39",
+    "app/Console/Commands/Storage/SetupS3StorageCommand.php:29"
+   ],
+   "reads": [
+    "config/filesystems.php:53",
+    "config/filesystems.php:87"
+   ]
+  },
+  {
+   "key": "AWS_ENDPOINT",
+   "declared_in": [
+    "app/Console/Commands/Storage/SetupS3StorageCommand.php:30"
+   ],
+   "reads": [
+    "config/filesystems.php:55",
+    "config/filesystems.php:90"
+   ]
+  },
+  {
+   "key": "AWS_BUCKET",
+   "declared_in": [
+    "phpunit.xml.dist:40",
+    "app/Console/Commands/Storage/SetupS3StorageCommand.php:31"
+   ],
+   "reads": [
+    "config/filesystems.php:54",
+    "config/filesystems.php:88"
+   ]
+  },
+  {
+   "key": "AWS_URL",
+   "declared_in": [],
+   "reads": [
+    "config/filesystems.php:89"
+   ]
+  },
+  {
+   "key": "AWS_USE_PATH_STYLE_ENDPOINT",
+   "declared_in": [],
+   "reads": [
+    "config/filesystems.php:56",
+    "config/filesystems.php:91"
+   ]
+  },
+  {
+   "key": "AWS_DEFAULT_REGION",
+   "declared_in": [],
+   "reads": [
+    "config/queue.php:60"
+   ]
+  },
+  {
+   "key": "PRESIGNED_UPLOAD_MAX_SIZE",
+   "declared_in": [],
+   "reads": [
+    "config/koel.php:34"
+   ]
+  },
+  {
+   "key": "DROPBOX_APP_KEY",
+   "declared_in": [
+    "app/Console/Commands/Storage/SetupDropboxStorageCommand.php:29"
+   ],
+   "reads": [
+    "config/filesystems.php:97"
+   ]
+  },
+  {
+   "key": "DROPBOX_APP_SECRET",
+   "declared_in": [
+    "app/Console/Commands/Storage/SetupDropboxStorageCommand.php:34"
+   ],
+   "reads": [
+    "config/filesystems.php:98"
+   ]
+  },
+  {
+   "key": "DROPBOX_REFRESH_TOKEN",
+   "declared_in": [
+    "app/Console/Commands/Storage/SetupDropboxStorageCommand.php:63"
+   ],
+   "reads": [
+    "config/filesystems.php:99"
+   ]
+  },
+  {
+   "key": "SFTP_HOST",
+   "declared_in": [],
+   "reads": [
+    "config/filesystems.php:104"
+   ]
+  },
+  {
+   "key": "SFTP_ROOT",
+   "declared_in": [],
+   "reads": [
+    "config/filesystems.php:105"
+   ]
+  },
+  {
+   "key": "SFTP_USERNAME",
+   "declared_in": [],
+   "reads": [
+    "config/filesystems.php:107"
+   ]
+  },
+  {
+   "key": "SFTP_PASSWORD",
+   "declared_in": [],
+   "reads": [
+    "config/filesystems.php:108"
+   ]
+  },
+  {
+   "key": "SFTP_PRIVATE_KEY",
+   "declared_in": [],
+   "reads": [
+    "config/filesystems.php:110"
+   ]
+  },
+  {
+   "key": "SFTP_PASSPHRASE",
+   "declared_in": [],
+   "reads": [
+    "config/filesystems.php:111"
+   ]
+  },
+  {
+   "key": "WEBDAV_BASE_URL",
+   "declared_in": [
+    "app/Console/Commands/Storage/SetupWebDAVStorageCommand.php:25"
+   ],
+   "reads": [
+    "config/filesystems.php:117"
+   ]
+  },
+  {
+   "key": "WEBDAV_USERNAME",
+   "declared_in": [
+    "app/Console/Commands/Storage/SetupWebDAVStorageCommand.php:34"
+   ],
+   "reads": [
+    "config/filesystems.php:118"
+   ]
+  },
+  {
+   "key": "WEBDAV_PASSWORD",
+   "declared_in": [
+    "app/Console/Commands/Storage/SetupWebDAVStorageCommand.php:39"
+   ],
+   "reads": [
+    "config/filesystems.php:119"
+   ]
+  },
+  {
+   "key": "WEBDAV_PATH_PREFIX",
+   "declared_in": [
+    "app/Console/Commands/Storage/SetupWebDAVStorageCommand.php:44"
+   ],
+   "reads": [
+    "config/filesystems.php:120"
+   ]
+  },
+  {
+   "key": "IMAGE_STORAGE_DIR",
+   "declared_in": [],
+   "reads": [
+    "config/filesystems.php:49",
+    "config/filesystems.php:50",
+    "config/koel.php:14"
+   ]
+  },
+  {
+   "key": "IMAGE_STORAGE_BUCKET",
+   "declared_in": [],
+   "reads": [
+    "config/filesystems.php:54"
+   ]
+  },
+  {
+   "key": "IMAGE_STORAGE_URL",
+   "declared_in": [],
+   "reads": [
+    "config/filesystems.php:57"
+   ]
+  },
+  {
+   "key": "IMAGE_DRIVER",
+   "declared_in": [],
+   "reads": [
+    "config/images.php:17"
+   ]
+  },
+  {
+   "key": "TICKETMASTER_API_KEY",
+   "declared_in": [],
+   "reads": [
+    "config/koel.php:170"
+   ]
+  },
+  {
+   "key": "TICKETMASTER_DEFAULT_COUNTRY_CODE",
+   "declared_in": [],
+   "reads": [
+    "config/koel.php:172"
+   ]
+  },
+  {
+   "key": "IPINFO_TOKEN",
+   "declared_in": [],
+   "reads": [
+    "config/koel.php:175"
+   ]
+  },
+  {
+   "key": "IGNORE_DOT_FILES",
+   "declared_in": [],
+   "reads": [
+    "config/koel.php:225"
+   ]
+  },
+  {
+   "key": "APP_MAX_SCAN_TIME",
+   "declared_in": [],
+   "reads": [
+    "config/koel.php:26"
+   ]
+  },
+  {
+   "key": "MEMORY_LIMIT",
+   "declared_in": [],
+   "reads": [
+    "config/koel.php:27"
+   ]
+  },
+  {
+   "key": "SCAN_JOBS",
+   "declared_in": [],
+   "reads": [
+    "config/koel.php:28"
+   ]
+  },
+  {
+   "key": "AUDIO_ANALYSIS_QUEUE",
+   "declared_in": [],
+   "reads": [
+    "config/koel.php:30"
+   ]
+  },
+  {
+   "key": "SCOUT_PREFIX",
+   "declared_in": [],
+   "reads": [
+    "config/scout.php:32"
+   ]
+  },
+  {
+   "key": "SCOUT_QUEUE",
+   "declared_in": [],
+   "reads": [
+    "config/scout.php:45"
+   ]
+  },
+  {
+   "key": "SCOUT_IDENTIFY",
+   "declared_in": [],
+   "reads": [
+    "config/scout.php:89"
+   ]
+  },
+  {
+   "key": "ALGOLIA_APP_ID",
+   "declared_in": [],
+   "reads": [
+    "config/scout.php:103"
+   ]
+  },
+  {
+   "key": "ALGOLIA_SECRET",
+   "declared_in": [],
+   "reads": [
+    "config/scout.php:104"
+   ]
+  },
+  {
+   "key": "TNTSEARCH_FUZZINESS",
+   "declared_in": [],
+   "reads": [
+    "config/scout.php:110"
+   ]
+  },
+  {
+   "key": "TNTSEARCH_BOOLEAN",
+   "declared_in": [],
+   "reads": [
+    "config/scout.php:117"
+   ]
+  },
+  {
+   "key": "MUSICBRAINZ_USER_AGENT",
+   "declared_in": [],
+   "reads": [
+    "config/koel.php:146"
+   ]
+  },
+  {
+   "key": "LASTFM_API_KEY",
+   "declared_in": [
+    "phpunit.xml.dist:33"
+   ],
+   "reads": [
+    "config/koel.php:153"
+   ]
+  },
+  {
+   "key": "LASTFM_API_SECRET",
+   "declared_in": [
+    "phpunit.xml.dist:34"
+   ],
+   "reads": [
+    "config/koel.php:154"
+   ]
+  },
+  {
+   "key": "LISTENBRAINZ_API_ENDPOINT",
+   "declared_in": [],
+   "reads": [
+    "config/koel.php:158"
+   ]
+  },
+  {
+   "key": "SPOTIFY_CLIENT_ID",
+   "declared_in": [
+    "phpunit.xml.dist:36"
+   ],
+   "reads": [
+    "config/koel.php:161"
+   ]
+  },
+  {
+   "key": "SPOTIFY_CLIENT_SECRET",
+   "declared_in": [
+    "phpunit.xml.dist:37"
+   ],
+   "reads": [
+    "config/koel.php:162"
+   ]
+  },
+  {
+   "key": "YOUTUBE_API_KEY",
+   "declared_in": [
+    "phpunit.xml.dist:38"
+   ],
+   "reads": [
+    "config/koel.php:149"
+   ]
+  },
+  {
+   "key": "CDN_URL",
+   "declared_in": [],
+   "reads": [
+    "config/koel.php:181"
+   ]
+  },
+  {
+   "key": "FFMPEG_PATH",
+   "declared_in": [],
+   "reads": [
+    "config/koel.php:52"
+   ]
+  },
+  {
+   "key": "TRANSCODE_BIT_RATE",
+   "declared_in": [],
+   "reads": [
+    "config/koel.php:49"
+   ]
+  },
+  {
+   "key": "OUTPUT_BIT_RATE",
+   "declared_in": [],
+   "reads": [
+    "config/koel.php:49"
+   ]
+  },
+  {
+   "key": "TRANSCODE_AAC_FAST",
+   "declared_in": [],
+   "reads": [
+    "config/koel.php:50"
+   ]
+  },
+  {
+   "key": "TRANSCODE_TIMEOUT",
+   "declared_in": [],
+   "reads": [
+    "config/koel.php:56"
+   ]
+  },
+  {
+   "key": "BACKUP_ON_DELETE",
+   "declared_in": [],
+   "reads": [
+    "config/koel.php:228"
+   ]
+  },
+  {
+   "key": "SSO_GOOGLE_CLIENT_ID",
+   "declared_in": [],
+   "reads": [
+    "config/services.php:48"
+   ]
+  },
+  {
+   "key": "SSO_GOOGLE_CLIENT_SECRET",
+   "declared_in": [],
+   "reads": [
+    "config/services.php:49"
+   ]
+  },
+  {
+   "key": "SSO_GOOGLE_HOSTED_DOMAIN",
+   "declared_in": [],
+   "reads": [
+    "config/services.php:51"
+   ]
+  },
+  {
+   "key": "SSO_OIDC_ISSUER",
+   "declared_in": [],
+   "reads": [
+    "config/services.php:40"
+   ]
+  },
+  {
+   "key": "SSO_OIDC_CLIENT_ID",
+   "declared_in": [],
+   "reads": [
+    "config/services.php:41"
+   ]
+  },
+  {
+   "key": "SSO_OIDC_CLIENT_SECRET",
+   "declared_in": [],
+   "reads": [
+    "config/services.php:42"
+   ]
+  },
+  {
+   "key": "SSO_OIDC_BUTTON_LABEL",
+   "declared_in": [],
+   "reads": [
+    "config/services.php:44"
+   ]
+  },
+  {
+   "key": "SSO_DEFAULT_ROLE",
+   "declared_in": [],
+   "reads": [
+    "config/koel.php:242"
+   ]
+  },
+  {
+   "key": "PROXY_AUTH_USER_HEADER",
+   "declared_in": [
+    ".github/workflows/test-proxy-auth-e2e.yml:78"
+   ],
+   "reads": [
+    "config/koel.php:236"
+   ]
+  },
+  {
+   "key": "PROXY_AUTH_PREFERRED_NAME_HEADER",
+   "declared_in": [
+    ".github/workflows/test-proxy-auth-e2e.yml:79"
+   ],
+   "reads": [
+    "config/koel.php:237"
+   ]
+  },
+  {
+   "key": "PROXY_AUTH_ALLOW_LIST",
+   "declared_in": [
+    ".github/workflows/test-proxy-auth-e2e.yml:80"
+   ],
+   "reads": [
+    "config/koel.php:238"
+   ]
+  },
+  {
+   "key": "SYNC_LOG_LEVEL",
+   "declared_in": [],
+   "reads": [
+    "config/koel.php:230"
+   ]
+  },
+  {
+   "key": "SCAN_LOG_MAX_FILES",
+   "declared_in": [],
+   "reads": [
+    "config/koel.php:232"
+   ]
+  },
+  {
+   "key": "FORCE_HTTPS",
+   "declared_in": [],
+   "reads": [
+    "config/koel.php:227"
+   ]
+  },
+  {
+   "key": "PLUS_PRODUCT_ID",
+   "declared_in": [],
+   "reads": [
+    "config/lemonsqueezy.php:5"
+   ]
+  },
+  {
+   "key": "PUSHER_APP_ID",
+   "declared_in": [],
+   "reads": [
+    "config/broadcasting.php:52"
+   ]
+  },
+  {
+   "key": "PUSHER_APP_KEY",
+   "declared_in": [],
+   "reads": [
+    "config/broadcasting.php:18",
+    "config/broadcasting.php:50"
+   ]
+  },
+  {
+   "key": "PUSHER_APP_SECRET",
+   "declared_in": [],
+   "reads": [
+    "config/broadcasting.php:51"
+   ]
+  },
+  {
+   "key": "PUSHER_APP_CLUSTER",
+   "declared_in": [],
+   "reads": [
+    "config/broadcasting.php:54",
+    "config/broadcasting.php:55"
+   ]
+  },
+  {
+   "key": "PUSHER_HOST",
+   "declared_in": [],
+   "reads": [
+    "config/broadcasting.php:55"
+   ]
+  },
+  {
+   "key": "PUSHER_PORT",
+   "declared_in": [],
+   "reads": [
+    "config/broadcasting.php:56"
+   ]
+  },
+  {
+   "key": "PUSHER_SCHEME",
+   "declared_in": [],
+   "reads": [
+    "config/broadcasting.php:57",
+    "config/broadcasting.php:59"
+   ]
+  },
+  {
+   "key": "ABLY_KEY",
+   "declared_in": [],
+   "reads": [
+    "config/broadcasting.php:68"
+   ]
+  },
+  {
+   "key": "REVERB_APP_ID",
+   "declared_in": [],
+   "reads": [
+    "config/broadcasting.php:36",
+    "config/reverb.php:74"
+   ]
+  },
+  {
+   "key": "REVERB_APP_KEY",
+   "declared_in": [],
+   "reads": [
+    "config/broadcasting.php:34",
+    "config/reverb.php:72"
+   ]
+  },
+  {
+   "key": "REVERB_APP_SECRET",
+   "declared_in": [],
+   "reads": [
+    "config/broadcasting.php:35",
+    "config/reverb.php:73"
+   ]
+  },
+  {
+   "key": "REVERB_HOST",
+   "declared_in": [],
+   "reads": [
+    "config/broadcasting.php:38",
+    "config/reverb.php:33",
+    "config/reverb.php:76"
+   ]
+  },
+  {
+   "key": "REVERB_PORT",
+   "declared_in": [],
+   "reads": [
+    "config/broadcasting.php:39",
+    "config/reverb.php:77"
+   ]
+  },
+  {
+   "key": "REVERB_SCHEME",
+   "declared_in": [],
+   "reads": [
+    "config/broadcasting.php:40",
+    "config/reverb.php:78",
+    "config/broadcasting.php:41",
+    "config/reverb.php:79"
+   ]
+  },
+  {
+   "key": "REVERB_SERVER",
+   "declared_in": [],
+   "reads": [
+    "config/reverb.php:15"
+   ]
+  },
+  {
+   "key": "REVERB_SERVER_HOST",
+   "declared_in": [],
+   "reads": [
+    "config/reverb.php:30"
+   ]
+  },
+  {
+   "key": "REVERB_SERVER_PORT",
+   "declared_in": [],
+   "reads": [
+    "config/reverb.php:31"
+   ]
+  },
+  {
+   "key": "REVERB_SERVER_PATH",
+   "declared_in": [],
+   "reads": [
+    "config/reverb.php:32"
+   ]
+  },
+  {
+   "key": "REVERB_MAX_REQUEST_SIZE",
+   "declared_in": [],
+   "reads": [
+    "config/reverb.php:37"
+   ]
+  },
+  {
+   "key": "REVERB_SCALING_ENABLED",
+   "declared_in": [],
+   "reads": [
+    "config/reverb.php:39"
+   ]
+  },
+  {
+   "key": "REVERB_SCALING_CHANNEL",
+   "declared_in": [],
+   "reads": [
+    "config/reverb.php:40"
+   ]
+  },
+  {
+   "key": "REVERB_PULSE_INGEST_INTERVAL",
+   "declared_in": [],
+   "reads": [
+    "config/reverb.php:51"
+   ]
+  },
+  {
+   "key": "REVERB_TELESCOPE_INGEST_INTERVAL",
+   "declared_in": [],
+   "reads": [
+    "config/reverb.php:52"
+   ]
+  },
+  {
+   "key": "REVERB_APP_PING_INTERVAL",
+   "declared_in": [],
+   "reads": [
+    "config/reverb.php:82"
+   ]
+  },
+  {
+   "key": "REVERB_APP_ACTIVITY_TIMEOUT",
+   "declared_in": [],
+   "reads": [
+    "config/reverb.php:83"
+   ]
+  },
+  {
+   "key": "REVERB_APP_MAX_CONNECTIONS",
+   "declared_in": [],
+   "reads": [
+    "config/reverb.php:84"
+   ]
+  },
+  {
+   "key": "REVERB_APP_MAX_MESSAGE_SIZE",
+   "declared_in": [],
+   "reads": [
+    "config/reverb.php:85"
+   ]
+  },
+  {
+   "key": "REVERB_APP_ACCEPT_CLIENT_EVENTS_FROM",
+   "declared_in": [],
+   "reads": [
+    "config/reverb.php:86"
+   ]
+  },
+  {
+   "key": "REVERB_APP_RATE_LIMITING_ENABLED",
+   "declared_in": [],
+   "reads": [
+    "config/reverb.php:88"
+   ]
+  },
+  {
+   "key": "REVERB_APP_RATE_LIMIT_MAX_ATTEMPTS",
+   "declared_in": [],
+   "reads": [
+    "config/reverb.php:89"
+   ]
+  },
+  {
+   "key": "REVERB_APP_RATE_LIMIT_DECAY_SECONDS",
+   "declared_in": [],
+   "reads": [
+    "config/reverb.php:90"
+   ]
+  },
+  {
+   "key": "REVERB_APP_RATE_LIMIT_TERMINATE",
+   "declared_in": [],
+   "reads": [
+    "config/reverb.php:91"
+   ]
+  },
+  {
+   "key": "MAIL_FROM_ADDRESS",
+   "declared_in": [],
+   "reads": [
+    "config/mail.php:94"
+   ]
+  },
+  {
+   "key": "MAIL_FROM_NAME",
+   "declared_in": [],
+   "reads": [
+    "config/mail.php:95"
+   ]
+  },
+  {
+   "key": "MAIL_HOST",
+   "declared_in": [],
+   "reads": [
+    "config/mail.php:38"
+   ]
+  },
+  {
+   "key": "MAIL_PORT",
+   "declared_in": [],
+   "reads": [
+    "config/mail.php:39"
+   ]
+  },
+  {
+   "key": "MAIL_USERNAME",
+   "declared_in": [],
+   "reads": [
+    "config/mail.php:41"
+   ]
+  },
+  {
+   "key": "MAIL_PASSWORD",
+   "declared_in": [],
+   "reads": [
+    "config/mail.php:42"
+   ]
+  },
+  {
+   "key": "MAIL_ENCRYPTION",
+   "declared_in": [],
+   "reads": [
+    "config/mail.php:40"
+   ]
+  },
+  {
+   "key": "MAIL_EHLO_DOMAIN",
+   "declared_in": [],
+   "reads": [
+    "config/mail.php:44"
+   ]
+  },
+  {
+   "key": "MAIL_SENDMAIL_PATH",
+   "declared_in": [],
+   "reads": [
+    "config/mail.php:61"
+   ]
+  },
+  {
+   "key": "MAIL_LOG_CHANNEL",
+   "declared_in": [],
+   "reads": [
+    "config/mail.php:66"
+   ]
+  },
+  {
+   "key": "MAILGUN_DOMAIN",
+   "declared_in": [],
+   "reads": [
+    "config/services.php:19"
+   ]
+  },
+  {
+   "key": "MAILGUN_SECRET",
+   "declared_in": [],
+   "reads": [
+    "config/services.php:20"
+   ]
+  },
+  {
+   "key": "MANDRILL_SECRET",
+   "declared_in": [],
+   "reads": [
+    "config/services.php:24"
+   ]
+  },
+  {
+   "key": "SES_KEY",
+   "declared_in": [],
+   "reads": [
+    "config/services.php:28"
+   ]
+  },
+  {
+   "key": "SES_SECRET",
+   "declared_in": [],
+   "reads": [
+    "config/services.php:29"
+   ]
+  },
+  {
+   "key": "STRIPE_KEY",
+   "declared_in": [],
+   "reads": [
+    "config/services.php:35"
+   ]
+  },
+  {
+   "key": "STRIPE_SECRET",
+   "declared_in": [],
+   "reads": [
+    "config/services.php:36"
+   ]
+  },
+  {
+   "key": "GRAVATAR_URL",
+   "declared_in": [],
+   "reads": [
+    "config/services.php:55"
+   ]
+  },
+  {
+   "key": "GRAVATAR_DEFAULT",
+   "declared_in": [],
+   "reads": [
+    "config/services.php:56"
+   ]
+  },
+  {
+   "key": "CACHE_STORE",
+   "declared_in": [],
+   "reads": [
+    "config/ai.php:36"
+   ]
+  },
+  {
+   "key": "DB_QUEUE_CONNECTION",
+   "declared_in": [],
+   "reads": [
+    "config/queue.php:37"
+   ]
+  },
+  {
+   "key": "DB_QUEUE_TABLE",
+   "declared_in": [],
+   "reads": [
+    "config/queue.php:38"
+   ]
+  },
+  {
+   "key": "DB_QUEUE",
+   "declared_in": [],
+   "reads": [
+    "config/queue.php:39"
+   ]
+  },
+  {
+   "key": "DB_QUEUE_RETRY_AFTER",
+   "declared_in": [],
+   "reads": [
+    "config/queue.php:40"
+   ]
+  },
+  {
+   "key": "BEANSTALKD_QUEUE_HOST",
+   "declared_in": [],
+   "reads": [
+    "config/queue.php:46"
+   ]
+  },
+  {
+   "key": "BEANSTALKD_QUEUE",
+   "declared_in": [],
+   "reads": [
+    "config/queue.php:47"
+   ]
+  },
+  {
+   "key": "BEANSTALKD_QUEUE_RETRY_AFTER",
+   "declared_in": [],
+   "reads": [
+    "config/queue.php:48"
+   ]
+  },
+  {
+   "key": "SQS_PREFIX",
+   "declared_in": [],
+   "reads": [
+    "config/queue.php:57"
+   ]
+  },
+  {
+   "key": "SQS_QUEUE",
+   "declared_in": [],
+   "reads": [
+    "config/queue.php:58"
+   ]
+  },
+  {
+   "key": "SQS_SUFFIX",
+   "declared_in": [],
+   "reads": [
+    "config/queue.php:59"
+   ]
+  },
+  {
+   "key": "REDIS_QUEUE_CONNECTION",
+   "declared_in": [],
+   "reads": [
+    "config/queue.php:66"
+   ]
+  },
+  {
+   "key": "REDIS_QUEUE",
+   "declared_in": [],
+   "reads": [
+    "config/queue.php:67"
+   ]
+  },
+  {
+   "key": "REDIS_QUEUE_RETRY_AFTER",
+   "declared_in": [],
+   "reads": [
+    "config/queue.php:68"
+   ]
+  },
+  {
+   "key": "QUEUE_FAILED_DRIVER",
+   "declared_in": [],
+   "reads": [
+    "config/queue.php:104"
+   ]
+  },
+  {
+   "key": "LOG_SLACK_WEBHOOK_URL",
+   "declared_in": [],
+   "reads": [
+    "config/logging.php:50"
+   ]
+  },
+  {
+   "key": "BCRYPT_ROUNDS",
+   "declared_in": [
+    "phpunit.xml.dist:17"
+   ],
+   "reads": [
+    "config/hashing.php:29"
+   ]
+  },
+  {
+   "key": "AUDITING_ENABLED",
+   "declared_in": [],
+   "reads": [
+    "config/audit.php:10"
+   ]
+  },
+  {
+   "key": "IGNITION_EDITOR",
+   "declared_in": [],
+   "reads": [
+    "config/ignition.php:18"
+   ]
+  },
+  {
+   "key": "IGNITION_THEME",
+   "declared_in": [],
+   "reads": [
+    "config/ignition.php:31"
+   ]
+  },
+  {
+   "key": "IGNITION_SHARING_ENABLED",
+   "declared_in": [],
+   "reads": [
+    "config/ignition.php:45"
+   ]
+  },
+  {
+   "key": "REGISTER_IGNITION_COMMANDS",
+   "declared_in": [],
+   "reads": [
+    "config/ignition.php:59"
+   ]
+  },
+  {
+   "key": "IGNITION_ENABLE_RUNNABLE_SOLUTIONS",
+   "declared_in": [],
+   "reads": [
+    "config/ignition.php:87"
+   ]
+  },
+  {
+   "key": "IGNITION_REMOTE_SITES_PATH",
+   "declared_in": [],
+   "reads": [
+    "config/ignition.php:112"
+   ]
+  },
+  {
+   "key": "IGNITION_LOCAL_SITES_PATH",
+   "declared_in": [],
+   "reads": [
+    "config/ignition.php:113"
+   ]
+  },
+  {
+   "key": "ANTHROPIC_API_KEY",
+   "declared_in": [
+    "phpunit.xml.dist:31"
+   ],
+   "reads": [
+    "config/ai.php:54"
+   ]
+  },
+  {
+   "key": "AZURE_OPENAI_API_KEY",
+   "declared_in": [],
+   "reads": [
+    "config/ai.php:59"
+   ]
+  },
+  {
+   "key": "AZURE_OPENAI_URL",
+   "declared_in": [],
+   "reads": [
+    "config/ai.php:60"
+   ]
+  },
+  {
+   "key": "AZURE_OPENAI_API_VERSION",
+   "declared_in": [],
+   "reads": [
+    "config/ai.php:61"
+   ]
+  },
+  {
+   "key": "AZURE_OPENAI_DEPLOYMENT",
+   "declared_in": [],
+   "reads": [
+    "config/ai.php:62"
+   ]
+  },
+  {
+   "key": "AZURE_OPENAI_EMBEDDING_DEPLOYMENT",
+   "declared_in": [],
+   "reads": [
+    "config/ai.php:63"
+   ]
+  },
+  {
+   "key": "COHERE_API_KEY",
+   "declared_in": [],
+   "reads": [
+    "config/ai.php:68"
+   ]
+  },
+  {
+   "key": "DEEPSEEK_API_KEY",
+   "declared_in": [],
+   "reads": [
+    "config/ai.php:73"
+   ]
+  },
+  {
+   "key": "ELEVENLABS_API_KEY",
+   "declared_in": [],
+   "reads": [
+    "config/ai.php:78"
+   ]
+  },
+  {
+   "key": "GEMINI_API_KEY",
+   "declared_in": [
+    "phpunit.xml.dist:32"
+   ],
+   "reads": [
+    "config/ai.php:83"
+   ]
+  },
+  {
+   "key": "GROQ_API_KEY",
+   "declared_in": [],
+   "reads": [
+    "config/ai.php:88"
+   ]
+  },
+  {
+   "key": "JINA_API_KEY",
+   "declared_in": [],
+   "reads": [
+    "config/ai.php:93"
+   ]
+  },
+  {
+   "key": "MISTRAL_API_KEY",
+   "declared_in": [],
+   "reads": [
+    "config/ai.php:98"
+   ]
+  },
+  {
+   "key": "OLLAMA_API_KEY",
+   "declared_in": [],
+   "reads": [
+    "config/ai.php:103"
+   ]
+  },
+  {
+   "key": "OLLAMA_BASE_URL",
+   "declared_in": [],
+   "reads": [
+    "config/ai.php:104"
+   ]
+  },
+  {
+   "key": "OPENAI_API_KEY",
+   "declared_in": [
+    "phpunit.xml.dist:30"
+   ],
+   "reads": [
+    "config/ai.php:109"
+   ]
+  },
+  {
+   "key": "OPENROUTER_API_KEY",
+   "declared_in": [],
+   "reads": [
+    "config/ai.php:114"
+   ]
+  },
+  {
+   "key": "VOYAGEAI_API_KEY",
+   "declared_in": [],
+   "reads": [
+    "config/ai.php:119"
+   ]
+  },
+  {
+   "key": "XAI_API_KEY",
+   "declared_in": [],
+   "reads": [
+    "config/ai.php:124"
+   ]
+  },
+  {
+   "key": "DEV",
+   "declared_in": [],
+   "reads": [
+    "resources/assets/js/utils/logger.ts:5"
    ]
   }
  ],

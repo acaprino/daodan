@@ -8,12 +8,32 @@ Il codice del progetto analizzato gira solo nel container di Daodan, mai sull'ho
 
 Per ogni framework, libreria o strumento che il progetto analizzato usa, Daodan usa il più possibile il materiale ufficiale di quello: il suo parser, il suo compilatore, il suo controllore dei tipi, il suo comando. Prima di scrivere un lettore o una regola si cerca lo strumento ufficiale e lo si prova nel container. Una regola scritta a mano sulla forma di un caso (un `if` per un componente, per un modo di scrivere un gestore, per una libreria) non entra: vale per il progetto su cui è nata, e ogni progetto diverso è manutenzione e una regressione possibile. Un lettore scritto a mano resta solo dove nessuno strumento ufficiale dà il dato, con scritto accanto quale è stato valutato e perché non si presta.
 
+## Collaborazione tra strumenti e IA
+
+**[Strumenti e IA lavorano insieme](docs/product-brief.md#strumenti-e-ia-lavorano-insieme)**
+(decisione del proprietario, 22 dicembre 2026). Raccogli i fatti con gli strumenti ufficiali.
+Il modello può interpretarli alla luce del contesto. In review valuta quali risultati in più
+si riescono a verificare e quali si sono persi.
+
+Le versioni degli strumenti le determina Daodan. Rispetta le dichiarazioni del progetto e, in assenza
+di vincoli, usa l’ultima stabile disponibile. L’IA può usare le versioni rilevate per la diagnosi.
+Non delegarle mai la ricerca o la scelta di versioni, neanche in un giro di correzione.
+
+È normale che senza IA Daodan trovi meno comandi di build, test e avvio. Non aggiungere euristiche,
+eccezioni per progetto o nuovi livelli di analisi per pareggiare i conteggi. Se il motore smette di leggere
+una dichiarazione dalle [fonti previste](docs/adr/2026-12-18-take-programmatic-commands-from-four-sources.md),
+indaga la regressione anche se il modello recupera il comando.
+
 ## Analisi del sorgente e costruzione dei grafi
 
 Prima di creare o modificare qualsiasi componente della pipeline, **leggi e segui il
 [playbook dei servizi di analisi](docs/architecture/analysis-playbook.md)**. La regola vale anche per nuovi
 linguaggi, servizi, adapter e agenti AI. Per ogni passo usa le interfacce e i meccanismi di registrazione
 previsti e rispetta i contratti di input e output sia nelle chiamate programmatiche sia negli scambi con l’AI.
+
+Prima di toccare uno strumento riconosciuto o avviato da Daodan, o di alzarne la versione, leggi la sua sezione nel
+[playbook degli strumenti](docs/reference/tool-playbook.md) e lancia i test che indica. Un problema che è costato una
+corsa o una correzione sbagliata si aggiunge lì, nella stessa modifica.
 
 ## Senior Review
 
@@ -67,8 +87,10 @@ producono e il catalogo locale; evolve insieme a ciò che Daodan sa riconoscere.
 - Progetta per stabilità, pulizia, eleganza e manutenibilità: moduli coesi, responsabilità chiare, interfacce piccole e dipendenze esplicite. Usa pattern consolidati quando semplificano un'esigenza concreta.
 - Mantieni il nucleo applicativo indipendente da UI, trasporti HTTP/MCP e motori LLM; gli adattatori riusano la stessa logica applicativa.
 - Gestisci esplicitamente errori, timeout e ciclo di vita di processi e risorse; verifica i percorsi di errore rilevanti con test mirati.
-- Mantieni prompt, brief e documenti essenziali: esempi solo quando chiariscono un comportamento, elenchi brevi, niente riepiloghi ridondanti.
+- Mantieni prompt, brief e documenti essenziali: elenchi brevi, niente riepiloghi ridondanti. In prompt e brief gli esempi stanno solo dove chiariscono un comportamento.
+- **Un esempio semplice per ogni controllo e caso limite (regola del proprietario, 22 dicembre 2026).** Nella documentazione ogni tipo di controllo e ogni caso limite che si può fraintendere ha un esempio, prima del dettaglio tecnico: che cosa c'è nel progetto, che cosa fa Daodan, che cosa vede la persona. È un paragrafo che inizia con «**Example.**» («**Esempio.**» nelle pagine in italiano), da due a quattro frasi brevi, con nomi inventati, meglio se del [negozio d'esempio](docs/overview/what-is-daodan.md). I casi che si comportano allo stesso modo ne condividono uno; le altre pagine rimandano a quello. L'esempio si verifica sul codice o su un test, e chi aggiunge o cambia un controllo lo scrive o lo aggiorna nella stessa modifica.
 - Fai interventi circoscritti e verificabili. Distingui sempre comportamento attuale, proposta e gap senza trasformare la completezza formale in lavoro non necessario.
+- Nella review di ogni giro verifica anche le decisioni architetturali interessate. Se una decisione nasce o cambia, aggiorna nello stesso lavoro gli [ADR](docs/adr/README.md), il loro indice e i rimandi secondo le regole del progetto.
 - Prima di modificare, riassumi in una frase cosa chiede la richiesta e perché; se non riesci, chiedi.
 - Stile e formato sono del linter o formatter configurato, non delle review.
 - Ogni regola di questo file è verificabile e vale per ogni compito; il resto vive nel metodo che lo usa.
@@ -235,6 +257,9 @@ Nei test automatici di preparazione e avvio dei progetti, inclusi i benchmark, p
   che richiede un modello reale, usa il gateway OpenAI-compatible interno configurato nella cartella Mukade portabile
   [`.mukade/endpoints.json`](.mukade/endpoints.json) (`https://llm.janura.com/v1/`): `janura-fast` per test live e
   prove rapide, `janura-bench` per le black box e i benchmark, `janura` come profilo generale.
+- Per Daodan quello che risponde dietro il gateway è «il modello Janura», e basta (il proprietario, 22 dicembre 2026):
+  documenti, piani e benchmark non scrivono mai il nome del modello servito, che cambia senza una modifica qui. Un
+  risultato su Janura porta la data della corsa: due corse di giorni diversi possono venire da modelli diversi.
 - Il gateway Janura è attivo dal lunedì al venerdì, dalle 8:30 alle 19:00 (ora italiana). Fuori da quella fascia non
   accetta connessioni, da Modal come dal PC: lancia lì test live, prove, black box e benchmark, e prima di chiamare
   guasto di rete o di setup una corsa fallita guarda a che ora è partita.

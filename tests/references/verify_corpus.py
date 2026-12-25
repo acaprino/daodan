@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Official 4-layer read-only verifier for the Daodan reference corpus (`examples/<case>/`).
+"""Official 5-layer read-only verifier for the Daodan reference corpus (`examples/<case>/`).
 
-    python tests/references/verify_corpus.py [--cases C1,C2 | --all] [--layers 1,2,3,4] [--cache DIR] [--json OUT]
+    python tests/references/verify_corpus.py [--cases C1,C2 | --all] [--layers 1,2,3,4,5] [--cache DIR] [--json OUT]
 
 Layers (see `docs/architecture/steps/08-assemble-graph.md`):
 - L1: SQLite `.daodan` integrity (`project_file.open_project`, `check`, `to_envelope`, source metadata, sync vs generator).
@@ -11,6 +11,8 @@ Layers (see `docs/architecture/steps/08-assemble-graph.md`):
       no unresolved `TECH_ALIASES`; `expected.json` units aligned).
 - L4: Source veracity against immutable GitHub commits (GraphQL batched blobs + automatic raw fallback when
       `len(text.encode("utf-8")) < byteSize` for blobs > 512 KB; zero empty/out-of-range lines, symbols, `has`, or route literals).
+- L5: What the App answers of a flow (`app_view.flow` on the `.daodan`) against the facts read apart in the source
+      (`flow_facts.py`), for the cases that have a sheet.
 
 Strictly read-only: never executes any code of an analyzed project.
 """
@@ -26,12 +28,14 @@ import urllib.request
 import uuid
 from collections.abc import Sequence
 from contextlib import closing
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Protocol
 
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parents[1]), str(HERE.parents[1] / "daodan/core")]
 import app_view  # noqa: E402
+import flow_facts  # noqa: E402
 import module_taxonomy  # noqa: E402
 import project_file  # noqa: E402
 import project_files  # noqa: E402
@@ -49,6 +53,16 @@ VALID_EXTERNAL_SPECIES = frozenset({
 })
 
 
+_REGISTRY_ENTRIES: dict[str, dict] | None = None
+
+
+def _registry_entries() -> dict[str, dict]:
+    global _REGISTRY_ENTRIES
+    if _REGISTRY_ENTRIES is None:
+        _REGISTRY_ENTRIES = {e["id"]: e for e in service_registry.load()["entries"]}
+    return _REGISTRY_ENTRIES
+
+
 def _load_json(folder: Path, name: str) -> dict | None:
     path = folder / name
     return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else None
@@ -62,6 +76,92 @@ def _case_files(case: str, fixtures: Path = real_references.FIXTURES) -> tuple[P
     commands = _load_json(folder, "commands.json")
     expected = _load_json(folder, "expected.json")
     return folder, source, system, graph, commands, expected
+
+
+@dataclass
+class CaseBundle:
+    """Per-case loaded JSON files and cached `.daodan` / `app_view` projections shared across L1–L5."""
+    case: str
+    folder: Path
+    source: dict
+    system: dict
+    graph: dict
+    commands: dict | None
+    expected: dict | None
+    daodan_path: Path
+    _daodan_loaded: bool = False
+    open_error: Exception | None = None
+    check_error: Exception | None = None
+    app_id: int | None = None
+    user_ver: int | None = None
+    head: int | None = None
+    title: str | None = None
+    src: dict = field(default_factory=dict)
+    has_command_log: bool = False
+    has_choice: bool = False
+    env: dict | None = None
+    db_state: dict | None = None
+    _flows_cache: list[dict] | None = None
+    _flows_by_ref: dict[str, dict] | None = None
+    _rows_by_tree: dict[tuple[frozenset[str], frozenset[str]], list[dict]] = field(default_factory=dict)
+
+    def ensure_daodan(self) -> None:
+        if self._daodan_loaded:
+            return
+        self._daodan_loaded = True
+        if not self.daodan_path.is_file():
+            return
+        try:
+            with closing(project_file.open_project(self.daodan_path)) as db:
+                self.app_id = db.execute("PRAGMA application_id").fetchone()[0]
+                self.user_ver = db.execute("PRAGMA user_version").fetchone()[0]
+                self.head = project_file.head(db)
+                try:
+                    project_file.check(db, self.head)
+                except Exception as exc:
+                    self.check_error = exc
+                    return
+                self.title = db.execute("SELECT name FROM project").fetchone()[0]
+                self.src = project_file.source_of(db)
+                self.has_command_log = bool(project_file.command_log(db))
+                self.has_choice = project_file.choice_kept(db) is not None
+                self.env = project_rows.to_envelope(db)
+                self.db_state = project_file.state(db, self.head)
+        except Exception as exc:
+            self.open_error = exc
+
+    def flows(self) -> list[dict]:
+        if self._flows_cache is None:
+            assert self.env is not None
+            self._flows_cache = app_view.flows_all(self.env)
+            self._flows_by_ref = {item["flow"]: item for item in self._flows_cache}
+        return self._flows_cache
+
+    def flow(self, ref: str) -> dict:
+        if self._flows_by_ref is not None:
+            if ref not in self._flows_by_ref:
+                raise ValueError(f"the run has no flow {json.dumps(ref, ensure_ascii=False)}")
+            return self._flows_by_ref[ref]
+        assert self.env is not None
+        return app_view.flow(self.env, ref)
+
+    def strict_rows(self, sync_folders: frozenset[str], sync_blobs: frozenset[str]) -> list[dict]:
+        key = (sync_folders, sync_blobs)
+        if key not in self._rows_by_tree:
+            self._rows_by_tree[key] = project_files.rows_of(
+                self.source, self.system, self.graph, self.commands or {},
+                sync_folders, files=sync_blobs, strict=True,
+            )
+        return self._rows_by_tree[key]
+
+
+def load_case_bundle(case: str, fixtures: Path | None = None) -> CaseBundle:
+    resolved = real_references.FIXTURES if fixtures is None else fixtures
+    folder, source, system, graph, commands, expected = _case_files(case, resolved)
+    return CaseBundle(
+        case=case, folder=folder, source=source, system=system, graph=graph,
+        commands=commands, expected=expected, daodan_path=folder / f"{case}.daodan",
+    )
 
 
 # ------------------------------------------------------------------ L1: SQLite & sync
@@ -108,94 +208,95 @@ def check_l1_sqlite(
     blobs: frozenset[str] | None = None,
     folders: frozenset[str] | None = None,
     fixtures: Path = real_references.FIXTURES,
+    bundle: CaseBundle | None = None,
 ) -> list[str]:
     """L1: `.daodan` opens cleanly, passes `project_file.check`, builds an envelope, and stays synced with references."""
-    folder, source, system, graph, commands, _ = _case_files(case, fixtures)
-    daodan_path = folder / f"{case}.daodan"
+    bundle = bundle or load_case_bundle(case, fixtures)
+    source, daodan_path = bundle.source, bundle.daodan_path
     if not daodan_path.is_file():
         return [f"{case} [L1]: missing {daodan_path.name}"]
     errors: list[str] = []
     try:
-        with closing(project_file.open_project(daodan_path)) as db:
-            app_id = db.execute("PRAGMA application_id").fetchone()[0]
-            user_ver = db.execute("PRAGMA user_version").fetchone()[0]
-            if app_id != APP_ID:
-                errors.append(f"{case} [L1]: application_id={app_id:#x}, expected {APP_ID:#x}")
-            if user_ver != project_file.FORMAT_VERSION:
-                errors.append(f"{case} [L1]: user_version={user_ver}, expected {project_file.FORMAT_VERSION}")
-            head = project_file.head(db)
-            if head != 1:
-                errors.append(f"{case} [L1]: head_rev={head}, expected 1 for generated reference")
-            project_file.check(db, head)
-            src = project_file.source_of(db)
-            if src.get("repository_uri") != source.get("repo"):
-                errors.append(f"{case} [L1]: repository_uri {src.get('repository_uri')!r} != {source.get('repo')!r}")
-            if src.get("git_commit") != source.get("commit"):
-                errors.append(f"{case} [L1]: git_commit {src.get('git_commit')!r} != {source.get('commit')!r}")
-            committed_at = src.get("git_committed_at") or ""
-            if not committed_at.endswith("Z"):
-                errors.append(f"{case} [L1]: git_committed_at {committed_at!r} is not UTC (Z)")
-            env = project_rows.to_envelope(db)
-            if env.get("schema") != "daodan/visual@1":
-                errors.append(f"{case} [L1]: unexpected envelope schema {env.get('schema')!r}")
-            cache_err: str | None = None
-            if blobs is None and folders is None:
-                blobs, folders, cache_err = _load_tree_cache(cache_dir, case, source)
-            if cache_err:
-                errors.append(f"{case} [L1]: {cache_err}")
-            else:
-                actual_state = project_file.state(db, head)
-                sync_blobs = blobs or frozenset()
-                sync_folders = folders or frozenset()
-                if not sync_blobs and not sync_folders:
-                    sync_folders = frozenset(
-                        project_file.key_of(row).removeprefix("directory:")
-                        for row in actual_state.values()
-                        if row["kind"] == "node" and (project_file.key_of(row) or "").startswith("directory:")
-                    )
-                    sync_blobs = frozenset(
-                        project_file.key_of(row).removeprefix("file:")
-                        for row in actual_state.values()
-                        if row["kind"] == "node" and (project_file.key_of(row) or "").startswith("file:")
-                    )
-                expected_rows = project_files.rows_of(
-                    source, system, graph, commands or {}, sync_folders, files=sync_blobs, strict=True
+        bundle.ensure_daodan()
+        if bundle.open_error is not None:
+            raise bundle.open_error
+        if bundle.app_id != APP_ID:
+            errors.append(f"{case} [L1]: application_id={bundle.app_id:#x}, expected {APP_ID:#x}")
+        if bundle.user_ver != project_file.FORMAT_VERSION:
+            errors.append(f"{case} [L1]: user_version={bundle.user_ver}, expected {project_file.FORMAT_VERSION}")
+        if bundle.head != 1:
+            errors.append(f"{case} [L1]: head_rev={bundle.head}, expected 1 for generated reference")
+        if bundle.check_error is not None:
+            raise bundle.check_error
+        src = bundle.src
+        if src.get("repository_uri") != source.get("repo"):
+            errors.append(f"{case} [L1]: repository_uri {src.get('repository_uri')!r} != {source.get('repo')!r}")
+        if src.get("git_commit") != source.get("commit"):
+            errors.append(f"{case} [L1]: git_commit {src.get('git_commit')!r} != {source.get('commit')!r}")
+        committed_at = src.get("git_committed_at") or ""
+        if not committed_at.endswith("Z"):
+            errors.append(f"{case} [L1]: git_committed_at {committed_at!r} is not UTC (Z)")
+        if bundle.has_command_log or bundle.has_choice:
+            errors.append(f"{case} [L1]: reference contains stated commands or an execution choice")
+        env = bundle.env or {}
+        if env.get("schema") != "daodan/visual@1":
+            errors.append(f"{case} [L1]: unexpected envelope schema {env.get('schema')!r}")
+        cache_err: str | None = None
+        if blobs is None and folders is None:
+            blobs, folders, cache_err = _load_tree_cache(cache_dir, case, source)
+        if cache_err:
+            errors.append(f"{case} [L1]: {cache_err}")
+        else:
+            actual_state = bundle.db_state or {}
+            sync_blobs = blobs or frozenset()
+            sync_folders = folders or frozenset()
+            if not sync_blobs and not sync_folders:
+                sync_folders = frozenset(
+                    project_file.key_of(row).removeprefix("directory:")
+                    for row in actual_state.values()
+                    if row["kind"] == "node" and (project_file.key_of(row) or "").startswith("directory:")
                 )
-                all_kinds = ("node", "edge", "flow", "variant", "step", "gap")
-                ids = {r["key"]: str(uuid.uuid5(project_files.NAMESPACE, f"{case}:{r['key']}")) for r in expected_rows}
-                assigned = project_rows.assign(expected_rows, ids)
-                id_to_key = {ids[r["key"]]: r["key"] for r in expected_rows if r["kind"] in all_kinds}
-                assigned_by_id = {r["id"]: r for r in assigned if r["kind"] in all_kinds}
-                expected_ids = set(assigned_by_id)
-                actual_ids = {oid for oid, r in actual_state.items() if r["kind"] in all_kinds}
-                missing_ids = sorted(expected_ids - actual_ids)
-                extra_ids = sorted(actual_ids - expected_ids)
-                if missing_ids or extra_ids:
-                    missing_sample = [id_to_key[oid] for oid in missing_ids[:3]]
+                sync_blobs = frozenset(
+                    project_file.key_of(row).removeprefix("file:")
+                    for row in actual_state.values()
+                    if row["kind"] == "node" and (project_file.key_of(row) or "").startswith("file:")
+                )
+            expected_rows = bundle.strict_rows(sync_folders, sync_blobs)
+            all_kinds = project_file.COLUMNS
+            ids = {r["key"]: str(uuid.uuid5(project_files.NAMESPACE, f"{case}:{r['key']}")) for r in expected_rows}
+            assigned = project_rows.assign(expected_rows, ids)
+            id_to_key = {ids[r["key"]]: r["key"] for r in expected_rows if r["kind"] in all_kinds}
+            assigned_by_id = {r["id"]: r for r in assigned if r["kind"] in all_kinds}
+            expected_ids = set(assigned_by_id)
+            actual_ids = {oid for oid, r in actual_state.items() if r["kind"] in all_kinds}
+            missing_ids = sorted(expected_ids - actual_ids)
+            extra_ids = sorted(actual_ids - expected_ids)
+            if missing_ids or extra_ids:
+                missing_sample = [id_to_key[oid] for oid in missing_ids[:3]]
+                errors.append(
+                    f"{case} [L1]: .daodan out of sync with generator "
+                    f"(missing={len(missing_ids)} e.g. {missing_sample}, extra={len(extra_ids)})"
+                )
+            else:
+                drifted_nodes: list[str] = []
+                drifted_other: list[str] = []
+                for oid, exp_row in assigned_by_id.items():
+                    if _comparable_row(actual_state[oid]) != _comparable_row(exp_row):
+                        key = id_to_key[oid]
+                        if exp_row["kind"] == "node":
+                            drifted_nodes.append(key)
+                        else:
+                            drifted_other.append(f"{exp_row['kind']}:{key}")
+                if drifted_nodes:
                     errors.append(
-                        f"{case} [L1]: .daodan out of sync with generator "
-                        f"(missing={len(missing_ids)} e.g. {missing_sample}, extra={len(extra_ids)})"
+                        f"{case} [L1]: .daodan node attributes out of sync with generator "
+                        f"({len(drifted_nodes)} nodes e.g. {drifted_nodes[:3]})"
                     )
-                else:
-                    drifted_nodes: list[str] = []
-                    drifted_other: list[str] = []
-                    for oid, exp_row in assigned_by_id.items():
-                        if _comparable_row(actual_state[oid]) != _comparable_row(exp_row):
-                            key = id_to_key[oid]
-                            if exp_row["kind"] == "node":
-                                drifted_nodes.append(key)
-                            else:
-                                drifted_other.append(f"{exp_row['kind']}:{key}")
-                    if drifted_nodes:
-                        errors.append(
-                            f"{case} [L1]: .daodan node attributes out of sync with generator "
-                            f"({len(drifted_nodes)} nodes e.g. {drifted_nodes[:3]})"
-                        )
-                    if drifted_other:
-                        errors.append(
-                            f"{case} [L1]: .daodan rows out of sync with generator "
-                            f"({len(drifted_other)} objects e.g. {drifted_other[:3]})"
-                        )
+                if drifted_other:
+                    errors.append(
+                        f"{case} [L1]: .daodan rows out of sync with generator "
+                        f"({len(drifted_other)} objects e.g. {drifted_other[:3]})"
+                    )
     except Exception as exc:
         errors.append(f"{case} [L1]: failed to open/verify {daodan_path.name}: {exc}")
     return errors
@@ -219,9 +320,11 @@ def check_l2_coherence(
     blobs: frozenset[str] | None = None,
     folders: frozenset[str] | None = None,
     fixtures: Path = real_references.FIXTURES,
+    bundle: CaseBundle | None = None,
 ) -> list[str]:
     """L2: Strict taxonomy, zero silent drops, store/external/species parity, title, and `app_view` invariants."""
-    folder, source, system, graph, commands, _ = _case_files(case, fixtures)
+    bundle = bundle or load_case_bundle(case, fixtures)
+    folder, source, system, graph, commands = bundle.folder, bundle.source, bundle.system, bundle.graph, bundle.commands
     errors: list[str] = []
     if not source or not system or not graph:
         return [f"{case} [L2]: missing source.json, system.json, or graph.json"]
@@ -248,7 +351,7 @@ def check_l2_coherence(
 
     # Externals: valid external species, no framework/library registry ids, sys_ext_regs <= graph_ext_regs,
     # and species agreement across system.json <-> graph.json for shared registry ids.
-    reg_entries = {e["id"]: e for e in service_registry.load()["entries"]}
+    reg_entries = _registry_entries()
     sys_ext_types: dict[str, set[str]] = {}
     for node in system.get("nodes", []):
         if node.get("position") != "external":
@@ -295,21 +398,23 @@ def check_l2_coherence(
     sync_blobs = blobs or frozenset()
     sync_folders = folders or frozenset()
     try:
-        project_files.rows_of(source, system, graph, commands or {}, sync_folders, files=sync_blobs, strict=True)
+        bundle.strict_rows(sync_folders, sync_blobs)
     except ValueError as exc:
         errors.append(f"{case} [L2]: project_files strict drop/ambiguity: {exc}")
 
     # Opened .daodan checks (title, app_view unassigned, flow navigability, isolated steps)
-    daodan_path = folder / f"{case}.daodan"
+    daodan_path = bundle.daodan_path
     if daodan_path.is_file():
         try:
-            with closing(project_file.open_project(daodan_path)) as db:
-                head = project_file.head(db)
-                title = db.execute("SELECT name FROM project").fetchone()[0]
-                if expected_title and title != expected_title:
-                    errors.append(f"{case} [L2]: project.name {title!r} != expected {expected_title!r}")
-                env = project_rows.to_envelope(db)
-                db_state = project_file.state(db, head)
+            bundle.ensure_daodan()
+            if bundle.open_error is not None:
+                raise bundle.open_error
+            if bundle.check_error is not None:
+                raise bundle.check_error
+            if expected_title and bundle.title != expected_title:
+                errors.append(f"{case} [L2]: project.name {bundle.title!r} != expected {expected_title!r}")
+            env = bundle.env or {}
+            db_state = bundle.db_state or {}
             view = app_view.view(env)
             view_edge_ids = {e["id"] for e in view.get("edges", ())}
             _, entities, files_list, top_nodes, owner = app_view._top(env, include_ui=app_view._has_persone(env))
@@ -345,26 +450,26 @@ def check_l2_coherence(
                     return ent.get("node_type") not in app_view.NON_SERVICE_EXTERNALS
                 return ref in top_nodes or ref in owner or ref in owned_members_by_group
 
-            for fl in env.get("flows", []):
-                fl_res = app_view.flow(env, fl["ref"])
+            for fl_res in bundle.flows():
+                fl_ref = fl_res["flow"]
                 for step in fl_res.get("steps", ()):
                     edge_id = step.get("edge")
                     reason = step.get("edge_reason")
                     if edge_id is not None:
                         if edge_id not in view_edge_ids:
                             errors.append(
-                                f"{case} [L2]: flow {fl['ref']} step {step.get('n')}: edge {edge_id!r} not in view"
+                                f"{case} [L2]: flow {fl_ref} step {step.get('n')}: edge {edge_id!r} not in view"
                             )
                     elif reason in BROKEN_FLOW_EDGE_REASONS:
                         errors.append(
-                            f"{case} [L2]: flow {fl['ref']} step {step.get('n')}: unnavigable step ({reason})"
+                            f"{case} [L2]: flow {fl_ref} step {step.get('n')}: unnavigable step ({reason})"
                         )
                     elif reason == "estremo fuori dalla vista":
                         rel = step.get("relation") or {}
                         raw_src, raw_dst = rel.get("source"), rel.get("target")
                         if isinstance(raw_src, str) and isinstance(raw_dst, str) and _expected_visible(raw_src) and _expected_visible(raw_dst):
                             errors.append(
-                                f"{case} [L2]: flow {fl['ref']} step {step.get('n')}: expected-visible ends "
+                                f"{case} [L2]: flow {fl_ref} step {step.get('n')}: expected-visible ends "
                                 f"{raw_src!r} -> {raw_dst!r} reported out of view"
                             )
 
@@ -413,9 +518,11 @@ def check_l3_completeness(
     trees: set[str],
     *,
     fixtures: Path = real_references.FIXTURES,
+    bundle: CaseBundle | None = None,
 ) -> list[str]:
     """L3: Every manifest is a real blob (never a tree), module roots exist, workspace roots and expected.json align."""
-    _, _, _, graph, _, expected = _case_files(case, fixtures)
+    bundle = bundle or load_case_bundle(case, fixtures)
+    graph, expected = bundle.graph, bundle.expected
     if not graph:
         return [f"{case} [L3]: missing graph.json"]
     errors: list[str] = []
@@ -599,6 +706,8 @@ def _collect_veracity_checks(system: dict, graph: dict, commands: dict | None) -
         for idx, arrow in enumerate(fl.get("arrows", [])):
             if arrow.get("cite"):
                 citations.append((f"flow {fl.get('name')}[{idx}]", arrow["cite"], arrow.get("has")))
+            for item in arrow.get("next", ()):
+                citations.append((f"flow {fl.get('name')}[{idx}] -> {item.get('to')}", item.get("cite", ""), item.get("has")))
 
     graph_places_fields = real_references.PLACES - {"used_by"}
     for place in real_references._places(graph, None, graph_places_fields):
@@ -642,9 +751,11 @@ def check_l4_veracity(
     fetcher: BlobFetcher,
     *,
     fixtures: Path = real_references.FIXTURES,
+    bundle: CaseBundle | None = None,
 ) -> list[str]:
     """L4: Verify every cited path, line (non-empty), `has` (±3 lines), symbol, and route literal against the repo commit."""
-    _, source, system, graph, commands, _ = _case_files(case, fixtures)
+    bundle = bundle or load_case_bundle(case, fixtures)
+    source, system, graph, commands = bundle.source, bundle.system, bundle.graph, bundle.commands
     repo, commit = source.get("repo") or "", source.get("commit") or ""
     if not repo or not commit:
         return [f"{case} [L4]: missing repo or commit in source.json"]
@@ -738,15 +849,45 @@ def check_l4_veracity(
     return errors
 
 
+# ------------------------------------------------------------------ L5: The App's answer
+
+
+def check_l5_answer(
+    case: str,
+    *,
+    fixtures: Path = real_references.FIXTURES,
+    bundle: CaseBundle | None = None,
+) -> list[str]:
+    """L5: the App tells the flow of the case's sheet of facts as the source does; no sheet, nothing to compare."""
+    sheet = flow_facts.sheet_of(case)
+    if sheet is None:
+        return []
+    bundle = bundle or load_case_bundle(case, fixtures)
+    if sheet["commit"] != bundle.source.get("commit"):
+        return [f"{case} [L5]: the sheet of facts is of another commit"]
+    try:
+        bundle.ensure_daodan()
+        if bundle.open_error is not None:
+            raise bundle.open_error
+        if bundle.check_error is not None:
+            raise bundle.check_error
+        if bundle.env is None:
+            raise ValueError(f"missing {bundle.daodan_path.name}")
+        answer = bundle.flow(f"flow:{sheet['flow']}")
+    except ValueError as error:
+        return [f"{case} [L5]: {error}"]
+    return [f"{case} [L5]: {problem}" for problem in flow_facts.problems(answer, sheet)]
+
+
 # ------------------------------------------------------------------ CLI
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="4-layer read-only verifier for the Daodan reference corpus.")
+    parser = argparse.ArgumentParser(description="5-layer read-only verifier for the Daodan reference corpus.")
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--all", action="store_true", help="Verify all cases in examples/.")
     group.add_argument("--cases", help="Comma-separated case names.")
-    parser.add_argument("--layers", default="1,2,3", help="Comma-separated subset of 1,2,3,4 (default: 1,2,3).")
+    parser.add_argument("--layers", default="1,2,3", help="Comma-separated subset of 1,2,3,4,5 (default: 1,2,3).")
     parser.add_argument("--cache", type=Path, help="Directory of cached GitHub tree JSONs (<dir>/<case>.json).")
     parser.add_argument("--json", type=Path, dest="out_json", help="Write full report JSON to this path.")
     args = parser.parse_args(argv)
@@ -756,37 +897,44 @@ def main(argv: Sequence[str] | None = None) -> int:
     fetcher = GitHubBlobFetcher(cache_dir=args.cache) if (3 in layers or 4 in layers) else None
 
     report: dict[str, dict[str, list[str]]] = {}
-    totals = {1: 0, 2: 0, 3: 0, 4: 0}
+    totals = {1: 0, 2: 0, 3: 0, 4: 0, 5: 0}
     for case in selected:
         case_errs: dict[str, list[str]] = {}
+        bundle = load_case_bundle(case)
         tree_blobs: set[str] | None = None
         tree_folders: set[str] | None = None
         if fetcher is not None and (layers & {1, 2, 3}):
-            source = _load_json(real_references.FIXTURES / case, "source.json") or {}
-            tree_blobs, tree_folders, _ = fetcher.tree(source.get("repo", ""), source.get("commit", ""), case=case)
+            tree_blobs, tree_folders, _ = fetcher.tree(
+                bundle.source.get("repo", ""), bundle.source.get("commit", ""), case=case
+            )
         frozen_blobs = frozenset(tree_blobs) if tree_blobs is not None else None
         frozen_folders = frozenset(tree_folders) if tree_folders is not None else None
         if 1 in layers:
-            e1 = check_l1_sqlite(case, cache_dir=args.cache, blobs=frozen_blobs, folders=frozen_folders)
+            e1 = check_l1_sqlite(case, cache_dir=args.cache, blobs=frozen_blobs, folders=frozen_folders, bundle=bundle)
             totals[1] += len(e1)
             if e1:
                 case_errs["L1"] = e1
         if 2 in layers:
-            e2 = check_l2_coherence(case, cache_dir=args.cache, blobs=frozen_blobs, folders=frozen_folders)
+            e2 = check_l2_coherence(case, cache_dir=args.cache, blobs=frozen_blobs, folders=frozen_folders, bundle=bundle)
             totals[2] += len(e2)
             if e2:
                 case_errs["L2"] = e2
         if 3 in layers:
             assert tree_blobs is not None and tree_folders is not None
-            e3 = check_l3_completeness(case, tree_blobs, tree_folders)
+            e3 = check_l3_completeness(case, tree_blobs, tree_folders, bundle=bundle)
             totals[3] += len(e3)
             if e3:
                 case_errs["L3"] = e3
         if 4 in layers:
-            e4 = check_l4_veracity(case, fetcher)  # type: ignore[arg-type]
+            e4 = check_l4_veracity(case, fetcher, bundle=bundle)  # type: ignore[arg-type]
             totals[4] += len(e4)
             if e4:
                 case_errs["L4"] = e4
+        if 5 in layers:
+            e5 = check_l5_answer(case, bundle=bundle)
+            totals[5] += len(e5)
+            if e5:
+                case_errs["L5"] = e5
         if case_errs:
             report[case] = case_errs
 

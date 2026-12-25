@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import importlib.util
+import threading
 from pathlib import Path
 
 SPEC = importlib.util.spec_from_file_location("ui_flows_auth_measure", Path(__file__).with_name("modal_measure.py"))
@@ -47,6 +48,34 @@ def test_arrivals_keep_controls_out_of_press_counts_and_new_visits():
     assert row["screens"] == {"reached": 1, "with_login": 1}
     assert row["presses"]["pressed"] == 3
     assert row["arrivals"] == {"observed": 2, "with_login": 1, "controls": 2, "omitted": 4}
+
+
+def test_the_questions_of_an_analysis_in_another_thread_are_answered_once(tmp_path, monkeypatch):
+    from daodan.core import egress
+    monkeypatch.setenv("DAODAN_SHARED_DIR", str(tmp_path))
+    project, asked, opened, done, seen = "/work/project", [], threading.Event(), threading.Event(), {}
+    ask = {"tool": "app", "address": None, "declared_in": []}
+    rows = [{**ask, "host": "registry-1.docker.io", "port": 443, "network": False},
+            {**ask, "host": "registry-1.docker.io", "port": 80, "network": False},
+            {**ask, "host": "printer.home", "port": 443, "network": True}]
+
+    def analysed():
+        with egress.analysis(project):
+            egress._write(egress.PENDING_FILE, {egress._key(project): rows})
+            opened.set()
+            done.wait(10)
+            seen.update({host: egress.decide(host, project, egress.EMPTY, egress.session(project))
+                         for host in ("registry-1.docker.io", "printer.home", "other.example")}, left=egress.pending(project))
+
+    running = threading.Thread(target=analysed)
+    running.start()
+    assert opened.wait(10)
+    measure.answer_waiting(project, asked)
+    done.set()
+    running.join()
+    assert seen == {"registry-1.docker.io": "allow", "printer.home": "deny", "other.example": "ask", "left": []}
+    assert [(row["host"], row["port"], row["reply"]) for row in asked] == [
+        ("registry-1.docker.io", 443, "once"), ("registry-1.docker.io", 80, "once"), ("printer.home", 443, "no")]
 
 
 def test_no_exploration_counts_nothing():

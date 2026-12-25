@@ -118,23 +118,23 @@ def _runtime_files(manifest, store, headers):
 
 def _groups(links: dict) -> tuple[list[dict], list[str]]:
     """One group per resource touched by two or more entry points, and the entry points that share nothing."""
-    calls = defaultdict(set)
+    calls: dict[str, set[str]] = defaultdict(set)
+    resources_of: dict[str, set[str]] = defaultdict(set)
     for edge in links["edges"]:
+        src, dst = edge["from"], edge["to"]
         if edge["type"] in ("chiama", "attiva"):
-            calls[edge["from"]].add(edge["to"])
+            calls[src].add(dst)
+        if dst.startswith(("store:", "module:")):
+            resources_of[src].add(dst)
+        if src.startswith("store:"):
+            resources_of[dst].add(src)
+        if edge.get("route"):
+            resources_of[src].add("route:" + " ".join(edge["route"]))
     entries = sorted({e["symbol"] for e in links["entries"]})
     touched = {}
     for entry in entries:
         reached = graph_algorithms.reachable([entry], lambda node: calls.get(node, ()))
-        resources = set()
-        for edge in links["edges"]:
-            if edge["from"] in reached and edge["to"].startswith(("store:", "module:")):
-                resources.add(edge["to"])
-            if edge["to"] in reached and edge["from"].startswith("store:"):
-                resources.add(edge["from"])
-            if edge["from"] in reached and edge.get("route"):
-                resources.add("route:" + " ".join(edge["route"]))
-        touched[entry] = resources
+        touched[entry] = {res for node in reached for res in resources_of.get(node, ())}
     holders = defaultdict(list)
     for entry, resources in touched.items():
         for resource in resources:
@@ -254,6 +254,12 @@ def _text(value: dict, cap: int, holders: int) -> tuple[str, int]:
         low, high = (middle, high) if len(compose(middle)) <= cap else (low, middle - 1)
     kept, out = low, compose(low)
     return (out if len(out) <= cap else out[: cap - 1] + "…"), len(lines) - kept
+
+
+def render(value: dict, limit: int = LIMIT, holders: int = HOLDERS) -> str:
+    """Render a `brief()` dict as bounded plain text for model prompts without wrapping it in a response dict."""
+    text, _ = _text(value, max(limit, 1), holders)
+    return text
 
 
 def fit(value: dict, answer: dict, limit: int = LIMIT, holders: int = HOLDERS) -> dict:

@@ -2,10 +2,10 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "pot-desktop",
   "commit": "594d32ede96acd106b0256deaa8bb440ffcdff40",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
-      "unit": "pot-webview",
+      "unit": "pot@.",
       "kind": "prepares",
       "argv": [
         "pnpm",
@@ -13,12 +13,33 @@
       ],
       "declared_in": "README_EN.md:438",
       "has": "pnpm install",
-      "what": "Installs the JavaScript dependencies needed by the webview and Tauri CLI.",
+      "what": "Installs the JavaScript dependencies of the webview, of the Tauri CLI and of the updater scripts.",
       "source": "project",
       "root": ".",
       "grade": "dichiarato",
       "in_daodan": "not measured",
-      "from_docs": true
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >= 18.0.0",
+            "at": "README_EN.md:420"
+          },
+          {
+            "name": "pnpm >= 8.5.0",
+            "at": "README_EN.md:422"
+          }
+        ]
+      },
+      "also_in": [
+        "README.md:440",
+        "README_KR.md:438",
+        ".github/workflows/package.yml:115",
+        ".github/workflows/package.yml:207",
+        ".github/workflows/package.yml:269",
+        ".github/workflows/package.yml:414",
+        ".github/actions/build.sh:2"
+      ]
     },
     {
       "unit": null,
@@ -47,7 +68,12 @@
       "in_daodan": "not measured",
       "from_docs": true,
       "whole_system": true,
-      "note": "Linux Debian/Ubuntu preparation only."
+      "note": "Linux Debian/Ubuntu preparation only.",
+      "also_in": [
+        "README.md:446",
+        "README_KR.md:444"
+      ],
+      "platform": "linux"
     },
     {
       "unit": null,
@@ -81,11 +107,33 @@
       "interactive": true,
       "port": 60828,
       "port_in": "src-tauri/src/server.rs:12",
-      "note": "60828 is the default configurable native loopback listener. Vite serves assets on port 1420 in development.",
+      "note": "60828 is the default configurable native loopback listener. Vite serves assets on port 1420 in development. With the developer mode of the settings, F12 opens the webview devtools (src/App.jsx:48, src-tauri/src/cmd.rs:219).",
       "targets": [
-        "pot-native",
-        "pot-webview"
-      ]
+        "pot@src-tauri",
+        "pot@."
+      ],
+      "also_in": [
+        "README.md:452",
+        "README_KR.md:450",
+        ".vscode/tasks.json:8",
+        "package.json:10"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >= 18.0.0",
+            "at": "README_EN.md:420"
+          },
+          {
+            "name": "pnpm >= 8.5.0",
+            "at": "README_EN.md:422"
+          },
+          {
+            "name": "Rust >= 1.80.0",
+            "at": "README_EN.md:424"
+          }
+        ]
+      }
     },
     {
       "unit": null,
@@ -116,12 +164,34 @@
         }
       ],
       "targets": [
-        "pot-native",
-        "pot-webview"
-      ]
+        "pot@src-tauri",
+        "pot@."
+      ],
+      "also_in": [
+        "README.md:457",
+        "README_KR.md:455",
+        ".vscode/tasks.json:14",
+        "package.json:10"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >= 18.0.0",
+            "at": "README_EN.md:420"
+          },
+          {
+            "name": "pnpm >= 8.5.0",
+            "at": "README_EN.md:422"
+          },
+          {
+            "name": "Rust >= 1.80.0",
+            "at": "README_EN.md:424"
+          }
+        ]
+      }
     },
     {
-      "unit": "pot-webview",
+      "unit": "pot@.",
       "kind": "starts",
       "argv": [
         "pnpm",
@@ -147,10 +217,26 @@
           "declared_in": "README_EN.md:438"
         }
       ],
-      "note": "The native Tauri host supplies screenshot, OCR and operating-system IPC."
+      "note": "The native Tauri host supplies screenshot, OCR and operating-system IPC.",
+      "also_in": [
+        "package.json:7",
+        ".vscode/tasks.json:21"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >= 18.0.0",
+            "at": "README_EN.md:420"
+          },
+          {
+            "name": "pnpm >= 8.5.0",
+            "at": "README_EN.md:422"
+          }
+        ]
+      }
     },
     {
-      "unit": "pot-webview",
+      "unit": "pot@.",
       "kind": "builds",
       "argv": [
         "pnpm",
@@ -172,7 +258,23 @@
           ],
           "declared_in": "README_EN.md:438"
         }
-      ]
+      ],
+      "also_in": [
+        "package.json:8",
+        ".vscode/tasks.json:27"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >= 18.0.0",
+            "at": "README_EN.md:420"
+          },
+          {
+            "name": "pnpm >= 8.5.0",
+            "at": "README_EN.md:422"
+          }
+        ]
+      }
     },
     {
       "unit": null,
@@ -188,7 +290,7 @@
       ],
       "declared_in": ".github/workflows/package.yml:214",
       "has": "pnpm tauri build -b nsis,updater --target",
-      "what": "Packages Windows NSIS and updater artifacts for the configured CI architecture.",
+      "what": "Packages the Windows NSIS installer and the signed updater archive for the three targets of the CI matrix (x64, x86, arm64).",
       "source": "ci",
       "root": ".",
       "grade": "dichiarato",
@@ -205,39 +307,1089 @@
         }
       ],
       "needs": {
-        "env": [
+        "tools": [
           {
-            "name": "TAURI_PRIVATE_KEY"
+            "name": "Node.js 21",
+            "at": ".github/workflows/package.yml:195"
           },
           {
-            "name": "TAURI_KEY_PASSWORD"
+            "name": "Rust stable",
+            "at": ".github/workflows/package.yml:197"
+          },
+          {
+            "name": "pnpm 9",
+            "at": ".github/workflows/package.yml:205"
+          }
+        ],
+        "env": [
+          {
+            "name": "TAURI_PRIVATE_KEY",
+            "at": ".github/workflows/package.yml:212"
+          },
+          {
+            "name": "TAURI_KEY_PASSWORD",
+            "at": ".github/workflows/package.yml:213"
           }
         ]
       },
       "targets": [
-        "pot-native",
-        "pot-webview"
+        "pot@src-tauri",
+        "pot@."
+      ],
+      "platform": "windows",
+      "interface": "Pot desktop",
+      "configured_in": "src-tauri/tauri.windows.conf.json:12"
+    },
+    {
+      "kind": "debug",
+      "unit": "pot@src-tauri",
+      "root": ".",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".vscode/launch.json:7",
+      "has": "Tauri Development Debug",
+      "what": "Builds the Tauri host without default features and launches it under LLDB alongside the UI dev server.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "vscode",
+        "type": "lldb",
+        "request": "launch",
+        "name": "Tauri Development Debug",
+        "cargo": {
+          "args": [
+            "build",
+            "--manifest-path=./src-tauri/Cargo.toml",
+            "--no-default-features"
+          ]
+        },
+        "preLaunchTask": "ui:dev"
+      },
+      "surface": "webview",
+      "interface": "Pot desktop",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "dev"
+          ],
+          "declared_in": ".vscode/tasks.json:21"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >= 18.0.0",
+            "at": "README_EN.md:420"
+          },
+          {
+            "name": "pnpm >= 8.5.0",
+            "at": "README_EN.md:422"
+          },
+          {
+            "name": "Rust >= 1.80.0",
+            "at": "README_EN.md:424"
+          },
+          {
+            "name": "VS Code extension vadimcn.vscode-lldb",
+            "at": ".vscode/extensions.json:2"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "debug",
+      "unit": "pot@src-tauri",
+      "root": ".",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".vscode/launch.json:16",
+      "has": "Tauri Production Debug",
+      "what": "Builds the UI, compiles the Tauri host in release mode and launches it under LLDB.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "vscode",
+        "type": "lldb",
+        "request": "launch",
+        "name": "Tauri Production Debug",
+        "cargo": {
+          "args": [
+            "build",
+            "--release",
+            "--manifest-path=./src-tauri/Cargo.toml"
+          ]
+        },
+        "preLaunchTask": "ui:build"
+      },
+      "surface": "webview",
+      "interface": "Pot desktop",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "build"
+          ],
+          "declared_in": ".vscode/tasks.json:27"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >= 18.0.0",
+            "at": "README_EN.md:420"
+          },
+          {
+            "name": "pnpm >= 8.5.0",
+            "at": "README_EN.md:422"
+          },
+          {
+            "name": "Rust >= 1.80.0",
+            "at": "README_EN.md:424"
+          },
+          {
+            "name": "VS Code extension vadimcn.vscode-lldb",
+            "at": ".vscode/extensions.json:2"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "unit": "pot@.",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "preview"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:9",
+      "has": "\"preview\":",
+      "what": "Serves the built webview assets with Vite preview.",
+      "in_daodan": "not measured",
+      "surface": "web",
+      "note": "Native IPC features require the Tauri host.",
+      "port": null,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "build"
+          ],
+          "declared_in": "src-tauri/tauri.conf.json:4"
+        }
       ]
     },
     {
+      "kind": "deploys",
+      "unit": ".scripts/popclip",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "softprops/action-gh-release@v1",
+        "job": "build-extension",
+        "step": 6,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/package.yml:75",
+      "has": "softprops/action-gh-release@v1",
+      "what": "Attaches the PopClip extension Pot.popclipextz to the GitHub release of the pushed tag.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".scripts/popclip",
+          "argv": [
+            "bash",
+            "./build.sh"
+          ],
+          "declared_in": ".github/workflows/package.yml:54"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/package.yml:78"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": ".scripts/snipdo",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "softprops/action-gh-release@v1",
+        "job": "build-extension",
+        "step": 7,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/package.yml:82",
+      "has": "softprops/action-gh-release@v1",
+      "what": "Attaches the SnipDo extension pot.pbar to the GitHub release of the pushed tag.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".scripts/snipdo",
+          "argv": [
+            "bash",
+            "./build.sh"
+          ],
+          "declared_in": ".github/workflows/package.yml:59"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/package.yml:85"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "deploys",
       "unit": null,
-      "kind": "debug",
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "softprops/action-gh-release@v1",
+        "job": "build-for-macos",
+        "step": 13,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/package.yml:157",
+      "has": "softprops/action-gh-release@v1",
+      "what": "Attaches the macOS disk images of the two targets to the GitHub release of the pushed tag.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "tauri",
+            "build",
+            "--target",
+            "${{ matrix.target }}"
+          ],
+          "declared_in": ".github/workflows/package.yml:130"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/package.yml:160"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "softprops/action-gh-release@v1",
+        "job": "build-for-macos",
+        "step": 14,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/package.yml:164",
+      "has": "softprops/action-gh-release@v1",
+      "what": "Attaches the macOS updater archives and their signatures to the GitHub release of the pushed tag.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "tauri",
+            "build",
+            "--target",
+            "${{ matrix.target }}"
+          ],
+          "declared_in": ".github/workflows/package.yml:130"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/package.yml:167"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "softprops/action-gh-release@v1",
+        "job": "build-for-windows",
+        "step": 10,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/package.yml:223",
+      "has": "softprops/action-gh-release@v1",
+      "what": "Attaches the Windows installers, updater archives and signatures of the three targets to the GitHub release of the pushed tag.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "tauri",
+            "build",
+            "-b",
+            "nsis,updater",
+            "--target",
+            "${{ matrix.target }}"
+          ],
+          "declared_in": ".github/workflows/package.yml:214"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/package.yml:226"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "softprops/action-gh-release@v1",
+        "job": "build-for-windows-fix-runtime",
+        "step": 11,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/package.yml:294",
+      "has": "softprops/action-gh-release@v1",
+      "what": "Attaches the Windows installers with a fixed WebView2 runtime to the GitHub release of the pushed tag.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "tauri",
+            "build",
+            "-b",
+            "nsis,updater",
+            "--target",
+            "${{ matrix.target }}"
+          ],
+          "declared_in": ".github/workflows/package.yml:282"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/package.yml:297"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "softprops/action-gh-release@v1",
+        "job": "build-for-linux",
+        "step": 6,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/package.yml:360",
+      "has": "softprops/action-gh-release@v1",
+      "what": "Attaches the x86_64 AppImage, its updater archive and signature to the GitHub release of the pushed tag.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "tauri",
+            "build",
+            "--target",
+            "$INPUT_TARGET"
+          ],
+          "declared_in": ".github/actions/build.sh:5"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/package.yml:363"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "softprops/action-gh-release@v1",
+        "job": "build-for-linux",
+        "step": 7,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/package.yml:367",
+      "has": "softprops/action-gh-release@v1",
+      "what": "Attaches the deb packages of the four Linux targets to the GitHub release of the pushed tag.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "tauri",
+            "build",
+            "--target",
+            "$INPUT_TARGET"
+          ],
+          "declared_in": ".github/actions/build.sh:5"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "tauri",
+            "build",
+            "--target",
+            "$INPUT_TARGET",
+            "-b",
+            "deb",
+            "rpm"
+          ],
+          "declared_in": ".github/actions/build.sh:7"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/package.yml:370"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "softprops/action-gh-release@v1",
+        "job": "build-for-linux",
+        "step": 8,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/package.yml:374",
+      "has": "softprops/action-gh-release@v1",
+      "what": "Attaches the rpm packages of the four Linux targets to the GitHub release of the pushed tag.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "tauri",
+            "build",
+            "--target",
+            "$INPUT_TARGET"
+          ],
+          "declared_in": ".github/actions/build.sh:5"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "tauri",
+            "build",
+            "--target",
+            "$INPUT_TARGET",
+            "-b",
+            "deb",
+            "rpm"
+          ],
+          "declared_in": ".github/actions/build.sh:7"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/package.yml:377"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "softprops/action-gh-release@v1",
+        "job": "release-update",
+        "step": 7,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/package.yml:422",
+      "has": "softprops/action-gh-release@v1",
+      "what": "Replaces update.json and update-fix-runtime.json on the fixed GitHub release \"updater\", from which installed apps learn of a new version.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "run",
+            "updater"
+          ],
+          "declared_in": ".github/workflows/package.yml:417"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "run",
+            "updater:fixRuntime"
+          ],
+          "declared_in": ".github/workflows/package.yml:418"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/package.yml:426"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "pot@src-tauri",
+      "root": ".",
+      "argv": [
+        "rustup",
+        "target",
+        "add",
+        "${{ matrix.target }}"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/package.yml:109",
+      "has": "rustup target add ${{ matrix.target }}",
+      "what": "Adds the Rust target of the matrix on the macOS and Windows runners.",
+      "in_daodan": "not measured",
+      "also_in": [
+        ".github/workflows/package.yml:200",
+        ".github/workflows/package.yml:262"
+      ]
+    },
+    {
+      "kind": "prepares",
+      "unit": "pot@src-tauri",
+      "root": ".",
+      "argv": [
+        "rustup",
+        "toolchain",
+        "install",
+        "--force-non-host",
+        "${{ matrix.toolchain }}"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/package.yml:201",
+      "has": "rustup toolchain install --force-non-host",
+      "what": "Installs the Rust toolchain of the target on the Windows runners.",
+      "in_daodan": "not measured",
+      "also_in": [
+        ".github/workflows/package.yml:263"
+      ],
+      "platform": "windows"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "sed",
+        "-i",
+        "s/\"version\":.*/\"version\": \"$(git describe --tags | sed 's/-[0-9]*-.*//g')\",/g",
+        "package.json"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/package.yml:28",
+      "has": "package.json",
+      "what": "Writes the version of the last git tag in package.json, tauri.conf.json and Cargo.toml before the sources go to the build jobs.",
+      "in_daodan": "not measured",
+      "also_in": [
+        ".github/workflows/package.yml:30",
+        ".github/workflows/package.yml:32"
+      ],
+      "shell": true
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "invoke-webrequest",
+        "-uri",
+        "https://github.com/westinyang/WebView2RuntimeArchive/releases/download/109.0.1518.78/Microsoft.WebView2.FixedVersionRuntime.109.0.1518.78.${{ matrix.arch }}.cab",
+        "-outfile",
+        "Microsoft.WebView2.FixedVersionRuntime.109.0.1518.78.${{ matrix.arch }}.cab"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/package.yml:274",
+      "has": "invoke-webrequest -uri https://github.com/westinyang/WebView2RuntimeArchive",
+      "what": "Downloads a fixed WebView2 109 runtime, expands it in src-tauri and puts webview.<arch>.json in place of tauri.windows.conf.json.",
+      "in_daodan": "not measured",
+      "also_in": [
+        ".github/workflows/package.yml:275",
+        ".github/workflows/package.yml:276",
+        ".github/workflows/package.yml:277"
+      ],
+      "platform": "windows",
+      "shell": true
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "wget",
+        "https://nodejs.org/dist/v19.8.1/node-v19.8.1-linux-x64.tar.xz"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/build-for-linux/entrypoint.sh:3",
+      "has": "wget https://nodejs.org/dist/v19.8.1/",
+      "what": "Downloads Node.js 19.8.1 into the build container; the next lines unpack it and put it on the PATH.",
+      "in_daodan": "not measured",
+      "also_in": [
+        ".github/actions/build-for-linux/entrypoint.sh:4",
+        ".github/actions/build-for-linux/entrypoint.sh:5"
+      ],
+      "inside": ".github/actions/build-for-linux/Dockerfile",
+      "platform": "linux",
+      "note": "Runs in the container of the Docker action build-for-linux, which .github/workflows/package.yml:332 calls for each Linux target."
+    },
+    {
+      "kind": "prepares",
+      "unit": "pot@.",
+      "root": ".",
+      "argv": [
+        "npm",
+        "install",
+        "pnpm",
+        "-g"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/build-for-linux/entrypoint.sh:6",
+      "has": "npm install pnpm -g",
+      "what": "Installs pnpm, with no version, in the build container.",
+      "in_daodan": "not measured",
+      "inside": ".github/actions/build-for-linux/Dockerfile",
+      "platform": "linux",
+      "note": "Runs in the container of the Docker action build-for-linux, which .github/workflows/package.yml:332 calls for each Linux target."
+    },
+    {
+      "kind": "prepares",
+      "unit": "pot@src-tauri",
+      "root": ".",
+      "argv": [
+        "rustup",
+        "target",
+        "add",
+        "$INPUT_TARGET"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/build-for-linux/entrypoint.sh:8",
+      "has": "rustup target add \"$INPUT_TARGET\"",
+      "what": "Adds the Rust target of the Linux build.",
+      "in_daodan": "not measured",
+      "shell": true,
+      "needs": {
+        "env": [
+          {
+            "name": "INPUT_TARGET",
+            "at": ".github/actions/build-for-linux/entrypoint.sh:8"
+          }
+        ]
+      },
+      "inside": ".github/actions/build-for-linux/Dockerfile",
+      "platform": "linux",
+      "note": "Runs in the container of the Docker action build-for-linux, which .github/workflows/package.yml:332 calls for each Linux target."
+    },
+    {
+      "kind": "prepares",
+      "unit": "pot@src-tauri",
+      "root": ".",
+      "argv": [
+        "rustup",
+        "toolchain",
+        "install",
+        "--force-non-host",
+        "$INPUT_TOOLCHAIN"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/build-for-linux/entrypoint.sh:9",
+      "has": "rustup toolchain install --force-non-host \"$INPUT_TOOLCHAIN\"",
+      "what": "Installs the Rust toolchain of the Linux target.",
+      "in_daodan": "not measured",
+      "shell": true,
+      "needs": {
+        "env": [
+          {
+            "name": "INPUT_TOOLCHAIN",
+            "at": ".github/actions/build-for-linux/entrypoint.sh:9"
+          }
+        ]
+      },
+      "inside": ".github/actions/build-for-linux/Dockerfile",
+      "platform": "linux",
+      "note": "Runs in the container of the Docker action build-for-linux, which .github/workflows/package.yml:332 calls for each Linux target."
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "apt-get",
+        "install",
+        "-y",
+        "libgtk-3-dev",
+        "libwebkit2gtk-4.0-dev",
+        "libayatana-appindicator3-dev",
+        "librsvg2-dev",
+        "patchelf",
+        "libxdo-dev",
+        "libxcb1",
+        "libxrandr2",
+        "libdbus-1-3"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/build-for-linux/entrypoint.sh:13",
+      "has": "apt-get install -y libgtk-3-dev libwebkit2gtk-4.0-dev",
+      "what": "Installs the native libraries that the x86_64 Linux package is built against.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "apt-get",
+            "update"
+          ],
+          "declared_in": ".github/actions/build-for-linux/entrypoint.sh:12"
+        }
+      ],
+      "inside": ".github/actions/build-for-linux/Dockerfile",
+      "platform": "linux",
+      "note": "Runs in the container of the Docker action build-for-linux, which .github/workflows/package.yml:332 calls for each Linux target."
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "apt-get",
+        "install",
+        "-y",
+        "libstdc++6:i386",
+        "libgdk-pixbuf2.0-dev:i386",
+        "libatomic1:i386",
+        "gcc-multilib",
+        "g++-multilib",
+        "libwebkit2gtk-4.0-dev:i386",
+        "libssl-dev:i386",
+        "libgtk-3-dev:i386",
+        "librsvg2-dev:i386",
+        "patchelf:i386",
+        "libxdo-dev:i386",
+        "libxcb1:i386",
+        "libxrandr2:i386",
+        "libdbus-1-3:i386",
+        "libayatana-appindicator3-dev:i386"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/build-for-linux/entrypoint.sh:17",
+      "has": "apt-get install -y libstdc++6:i386 libgdk-pixbuf2.0-dev:i386",
+      "what": "Installs the native libraries that the i686 Linux package is built against.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dpkg",
+            "--add-architecture",
+            "i386"
+          ],
+          "declared_in": ".github/actions/build-for-linux/entrypoint.sh:15"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "apt-get",
+            "update"
+          ],
+          "declared_in": ".github/actions/build-for-linux/entrypoint.sh:16"
+        }
+      ],
+      "inside": ".github/actions/build-for-linux/Dockerfile",
+      "platform": "linux",
+      "note": "Runs in the container of the Docker action build-for-linux, which .github/workflows/package.yml:332 calls for each Linux target."
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "apt-get",
+        "install",
+        "-y",
+        "--no-install-recommends",
+        "g++-aarch64-linux-gnu",
+        "libc6-dev-arm64-cross",
+        "libssl-dev:arm64",
+        "libwebkit2gtk-4.0-dev:arm64",
+        "libgtk-3-dev:arm64",
+        "patchelf:arm64",
+        "librsvg2-dev:arm64",
+        "libxdo-dev:arm64",
+        "libxcb1:arm64",
+        "libxrandr2:arm64",
+        "libdbus-1-3:arm64",
+        "libayatana-appindicator3-dev:arm64"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/build-for-linux/entrypoint.sh:24",
+      "has": "apt-get install -y --no-install-recommends g++-aarch64-linux-gnu",
+      "what": "Installs the native libraries that the aarch64 Linux package is built against.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dpkg",
+            "--add-architecture",
+            "arm64"
+          ],
+          "declared_in": ".github/actions/build-for-linux/entrypoint.sh:21"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "apt-get",
+            "update"
+          ],
+          "declared_in": ".github/actions/build-for-linux/entrypoint.sh:22"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "apt-get",
+            "install",
+            "-y",
+            "libncurses6:arm64",
+            "libtinfo6:arm64",
+            "linux-libc-dev:arm64",
+            "libncursesw6:arm64",
+            "libcups2:arm64"
+          ],
+          "declared_in": ".github/actions/build-for-linux/entrypoint.sh:23"
+        }
+      ],
+      "inside": ".github/actions/build-for-linux/Dockerfile",
+      "platform": "linux",
+      "note": "Runs in the container of the Docker action build-for-linux, which .github/workflows/package.yml:332 calls for each Linux target."
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "apt-get",
+        "install",
+        "-y",
+        "--no-install-recommends",
+        "g++-arm-linux-gnueabihf",
+        "libc6-dev-armhf-cross",
+        "libssl-dev:armhf",
+        "libwebkit2gtk-4.0-dev:armhf",
+        "libgtk-3-dev:armhf",
+        "patchelf:armhf",
+        "librsvg2-dev:armhf",
+        "libxdo-dev:armhf",
+        "libxcb1:armhf",
+        "libxrandr2:armhf",
+        "libdbus-1-3:armhf",
+        "libayatana-appindicator3-dev:armhf"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/build-for-linux/entrypoint.sh:34",
+      "has": "apt-get install -y --no-install-recommends g++-arm-linux-gnueabihf",
+      "what": "Installs the native libraries that the armv7 Linux package is built against.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dpkg",
+            "--add-architecture",
+            "armhf"
+          ],
+          "declared_in": ".github/actions/build-for-linux/entrypoint.sh:31"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "apt-get",
+            "update"
+          ],
+          "declared_in": ".github/actions/build-for-linux/entrypoint.sh:32"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "apt-get",
+            "install",
+            "-y",
+            "libncurses6:armhf",
+            "libtinfo6:armhf",
+            "linux-libc-dev:armhf",
+            "libncursesw6:armhf",
+            "libcups2:armhf"
+          ],
+          "declared_in": ".github/actions/build-for-linux/entrypoint.sh:33"
+        }
+      ],
+      "inside": ".github/actions/build-for-linux/Dockerfile",
+      "platform": "linux",
+      "note": "Runs in the container of the Docker action build-for-linux, which .github/workflows/package.yml:332 calls for each Linux target."
+    },
+    {
+      "kind": "prepares",
+      "unit": "pot@src-tauri",
+      "root": ".",
+      "argv": [
+        "sed",
+        "-i",
+        "s/#openssl/openssl={version=\"0.10\",features=[\"vendored\"]}/g",
+        "src-tauri/Cargo.toml"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/build.sh:3",
+      "has": "s/#openssl/openssl=",
+      "what": "Turns the comment #openssl of Cargo.toml into a vendored OpenSSL dependency before a Linux build.",
+      "in_daodan": "not measured",
+      "inside": ".github/actions/build-for-linux/Dockerfile",
+      "platform": "linux",
+      "note": "Runs in the container of the Docker action build-for-linux, which .github/workflows/package.yml:332 calls for each Linux target."
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
       "argv": [
         "pnpm",
         "tauri",
-        "dev"
+        "build",
+        "--target",
+        "${{ matrix.target }}"
       ],
-      "declared_in": "README_EN.md:450",
-      "has": "pnpm tauri dev",
-      "what": "Runs the desktop development mode. The native host registers a webview devtools command.",
-      "source": "project",
-      "root": ".",
+      "source": "ci",
       "grade": "dichiarato",
+      "declared_in": ".github/workflows/package.yml:130",
+      "has": "pnpm tauri build --target ${{ matrix.target }}",
+      "what": "Builds, signs and packages the macOS app and its updater archive for Apple silicon and Intel.",
       "in_daodan": "not measured",
-      "from_docs": true,
-      "whole_system": true,
       "interface": "Pot desktop",
-      "surface": "webview",
+      "targets": [
+        "pot@src-tauri",
+        "pot@."
+      ],
+      "platform": "macos",
+      "configured_in": "src-tauri/tauri.macos.conf.json:8",
       "before": [
         {
           "root": ".",
@@ -245,89 +1397,2202 @@
             "pnpm",
             "install"
           ],
-          "declared_in": "README_EN.md:438"
+          "declared_in": ".github/workflows/package.yml:115"
         }
       ],
-      "interactive": true,
-      "also_in": [
-        "src/App.jsx:49",
-        "src-tauri/src/cmd.rs:219"
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js 21",
+            "at": ".github/workflows/package.yml:104"
+          },
+          {
+            "name": "Rust stable",
+            "at": ".github/workflows/package.yml:106"
+          },
+          {
+            "name": "pnpm 9",
+            "at": ".github/workflows/package.yml:113"
+          }
+        ],
+        "env": [
+          {
+            "name": "TAURI_PRIVATE_KEY",
+            "at": ".github/workflows/package.yml:120"
+          },
+          {
+            "name": "TAURI_KEY_PASSWORD",
+            "at": ".github/workflows/package.yml:121"
+          },
+          {
+            "name": "APPLE_SIGNING_IDENTITY",
+            "at": ".github/workflows/package.yml:122"
+          },
+          {
+            "name": "APPLE_CERTIFICATE",
+            "at": ".github/workflows/package.yml:123"
+          },
+          {
+            "name": "APPLE_CERTIFICATE_PASSWORD",
+            "at": ".github/workflows/package.yml:124"
+          },
+          {
+            "name": "APPLE_TEAM_ID",
+            "at": ".github/workflows/package.yml:125"
+          },
+          {
+            "name": "APPLE_API_ISSUER",
+            "at": ".github/workflows/package.yml:126"
+          },
+          {
+            "name": "APPLE_API_KEY",
+            "at": ".github/workflows/package.yml:127"
+          },
+          {
+            "name": "APPLE_ID",
+            "at": ".github/workflows/package.yml:128"
+          },
+          {
+            "name": "APPLE_PASSWORD",
+            "at": ".github/workflows/package.yml:129"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "tauri",
+        "build",
+        "-b",
+        "nsis,updater",
+        "--target",
+        "${{ matrix.target }}"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/package.yml:282",
+      "has": "pnpm tauri build -b nsis,updater --target",
+      "what": "Packages the Windows variant that carries its own WebView2 109 runtime and reads update-fix-runtime.json; the next lines rename its files.",
+      "in_daodan": "not measured",
+      "interface": "Pot desktop",
+      "targets": [
+        "pot@src-tauri",
+        "pot@."
+      ],
+      "platform": "windows",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install"
+          ],
+          "declared_in": ".github/workflows/package.yml:269"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "invoke-webrequest",
+            "-uri",
+            "https://github.com/westinyang/WebView2RuntimeArchive/releases/download/109.0.1518.78/Microsoft.WebView2.FixedVersionRuntime.109.0.1518.78.${{ matrix.arch }}.cab",
+            "-outfile",
+            "Microsoft.WebView2.FixedVersionRuntime.109.0.1518.78.${{ matrix.arch }}.cab"
+          ],
+          "declared_in": ".github/workflows/package.yml:274"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js 21",
+            "at": ".github/workflows/package.yml:257"
+          },
+          {
+            "name": "Rust stable",
+            "at": ".github/workflows/package.yml:259"
+          },
+          {
+            "name": "pnpm 9",
+            "at": ".github/workflows/package.yml:267"
+          }
+        ],
+        "env": [
+          {
+            "name": "TAURI_PRIVATE_KEY",
+            "at": ".github/workflows/package.yml:280"
+          },
+          {
+            "name": "TAURI_KEY_PASSWORD",
+            "at": ".github/workflows/package.yml:281"
+          }
+        ]
+      },
+      "configured_in": [
+        "src-tauri/webview.x64.json:13",
+        "src-tauri/webview.x86.json:13",
+        "src-tauri/webview.arm64.json:13"
       ]
+    },
+    {
+      "kind": "builds",
+      "unit": ".github/actions/build-for-linux",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "./.github/actions/build-for-linux",
+        "job": "build-for-linux",
+        "step": 2
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/package.yml:332",
+      "has": "uses: ./.github/actions/build-for-linux",
+      "what": "Builds the image of the Docker action and runs its entry point, which builds the Linux packages of one target of the matrix.",
+      "in_daodan": "not measured",
+      "targets": [
+        "pot@src-tauri",
+        "pot@."
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Docker image rust:bullseye",
+            "at": ".github/actions/build-for-linux/Dockerfile:1"
+          }
+        ],
+        "env": [
+          {
+            "name": "INPUT_TARGET",
+            "at": ".github/workflows/package.yml:337"
+          },
+          {
+            "name": "INPUT_TOOLCHAIN",
+            "at": ".github/workflows/package.yml:338"
+          },
+          {
+            "name": "TAURI_PRIVATE_KEY",
+            "at": ".github/workflows/package.yml:334"
+          },
+          {
+            "name": "TAURI_KEY_PASSWORD",
+            "at": ".github/workflows/package.yml:335"
+          }
+        ]
+      },
+      "also_in": [
+        ".github/actions/build-for-linux/action.yml:14",
+        ".github/actions/build-for-linux/Dockerfile:4"
+      ],
+      "platform": "linux",
+      "note": "One run for each of the four Linux targets of the matrix."
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "tauri",
+        "build",
+        "--target",
+        "$INPUT_TARGET"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/build.sh:5",
+      "has": "pnpm tauri build --target $INPUT_TARGET",
+      "what": "Builds every Linux bundle (deb, rpm and AppImage) of the x86_64 target in the container of the Docker action.",
+      "in_daodan": "not measured",
+      "interface": "Pot desktop",
+      "targets": [
+        "pot@src-tauri",
+        "pot@."
+      ],
+      "shell": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install"
+          ],
+          "declared_in": ".github/actions/build.sh:2"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Docker image rust:bullseye",
+            "at": ".github/actions/build-for-linux/Dockerfile:1"
+          },
+          {
+            "name": "Node.js 19.8.1",
+            "at": ".github/actions/build-for-linux/entrypoint.sh:3"
+          }
+        ],
+        "env": [
+          {
+            "name": "INPUT_TARGET",
+            "at": ".github/actions/build.sh:4"
+          },
+          {
+            "name": "TAURI_PRIVATE_KEY",
+            "at": ".github/workflows/package.yml:334"
+          },
+          {
+            "name": "TAURI_KEY_PASSWORD",
+            "at": ".github/workflows/package.yml:335"
+          }
+        ]
+      },
+      "also_in": [
+        ".github/actions/build-for-linux/entrypoint.sh:44"
+      ],
+      "inside": ".github/actions/build-for-linux/Dockerfile",
+      "platform": "linux",
+      "note": "Runs in the container of the Docker action build-for-linux, which .github/workflows/package.yml:332 calls for each Linux target."
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "tauri",
+        "build",
+        "--target",
+        "$INPUT_TARGET",
+        "-b",
+        "deb",
+        "rpm"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/build.sh:7",
+      "has": "-b deb rpm",
+      "what": "Builds only the deb and rpm packages of the i686, aarch64 and armv7 targets in the container of the Docker action.",
+      "in_daodan": "not measured",
+      "interface": "Pot desktop",
+      "targets": [
+        "pot@src-tauri",
+        "pot@."
+      ],
+      "shell": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install"
+          ],
+          "declared_in": ".github/actions/build.sh:2"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Docker image rust:bullseye",
+            "at": ".github/actions/build-for-linux/Dockerfile:1"
+          },
+          {
+            "name": "Node.js 19.8.1",
+            "at": ".github/actions/build-for-linux/entrypoint.sh:3"
+          }
+        ],
+        "env": [
+          {
+            "name": "INPUT_TARGET",
+            "at": ".github/actions/build.sh:4"
+          },
+          {
+            "name": "TAURI_PRIVATE_KEY",
+            "at": ".github/workflows/package.yml:334"
+          },
+          {
+            "name": "TAURI_KEY_PASSWORD",
+            "at": ".github/workflows/package.yml:335"
+          }
+        ]
+      },
+      "also_in": [
+        ".github/actions/build-for-linux/entrypoint.sh:44"
+      ],
+      "inside": ".github/actions/build-for-linux/Dockerfile",
+      "platform": "linux",
+      "note": "Runs in the container of the Docker action build-for-linux, which .github/workflows/package.yml:332 calls for each Linux target."
+    },
+    {
+      "kind": "builds",
+      "unit": ".scripts/popclip",
+      "root": ".scripts/popclip",
+      "argv": [
+        "bash",
+        "./build.sh"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/package.yml:54",
+      "has": "bash ./build.sh",
+      "what": "Zips the PopClip extension of macOS, which sends the selected text to the local HTTP server.",
+      "in_daodan": "not measured",
+      "also_in": [
+        ".scripts/popclip/build.sh:6"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "zip",
+            "at": ".scripts/popclip/build.sh:6"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": ".scripts/snipdo",
+      "root": ".scripts/snipdo",
+      "argv": [
+        "bash",
+        "./build.sh"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/package.yml:59",
+      "has": "bash ./build.sh",
+      "what": "Zips the SnipDo extension of Windows, which sends the selected text to the local HTTP server.",
+      "in_daodan": "not measured",
+      "also_in": [
+        ".scripts/snipdo/build.sh:1"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "zip",
+            "at": ".scripts/snipdo/build.sh:1"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "pot@.",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "updater"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/package.yml:417",
+      "has": "pnpm run updater",
+      "what": "Reads the latest GitHub release with its signatures and writes the update manifest update.json. It publishes nothing by itself.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "package.json:11"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install"
+          ],
+          "declared_in": ".github/workflows/package.yml:414"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/package.yml:420"
+          }
+        ],
+        "services": [
+          {
+            "name": "GitHub releases",
+            "at": "updater/updater.mjs:48"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "pot@.",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "updater:fixRuntime"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/package.yml:418",
+      "has": "pnpm run updater:fixRuntime",
+      "what": "Reads the latest GitHub release with its signatures and writes the update manifest update-fix-runtime.json. It publishes nothing by itself.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "package.json:12"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install"
+          ],
+          "declared_in": ".github/workflows/package.yml:414"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/package.yml:420"
+          }
+        ],
+        "services": [
+          {
+            "name": "GitHub releases",
+            "at": "updater/updater-for-fix-runtime.mjs:36"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "open",
+        "-g",
+        "-a",
+        "pot"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".scripts/popclip/Pot.sh:6",
+      "has": "open -g -a pot",
+      "what": "Starts the installed macOS app in the background when the PopClip extension finds no local server, then sends the text again.",
+      "in_daodan": "not measured",
+      "interface": "Pot desktop",
+      "targets": [
+        "pot@src-tauri",
+        "pot@."
+      ],
+      "surface": "webview",
+      "port": 60828,
+      "port_in": "src-tauri/src/server.rs:12",
+      "platform": "macos",
+      "inside": ".scripts/popclip/Pot.sh"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "curl",
+        "-X",
+        "POST",
+        "https://api.github.com/repos/pot-app/pot-docs/dispatches",
+        "-H",
+        "Accept: application/vnd.github.everest-preview+json",
+        "-H",
+        "Authorization: token ${{ secrets.TOKEN }}",
+        "-d",
+        "{\"event_type\": \"plugins-updated\"}"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/package.yml:387",
+      "has": "repos/pot-app/pot-docs/dispatches",
+      "what": "Asks the documentation repository pot-app/pot-docs to update itself after a tagged release.",
+      "in_daodan": "not measured",
+      "shell": true,
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "job": "trigger-docs-update",
+        "step": 1,
+        "conditional": true
+      },
+      "needs": {
+        "services": [
+          {
+            "name": "GitHub API",
+            "at": ".github/workflows/package.yml:387"
+          }
+        ],
+        "env": [
+          {
+            "name": "TOKEN",
+            "at": ".github/workflows/package.yml:389"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "brew",
+        "bump-cask-pr",
+        "pot",
+        "--version",
+        "${{ env.VERSION }}",
+        "--no-browse"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/package.yml:458",
+      "has": "brew bump-cask-pr pot --version",
+      "what": "Opens a pull request that moves the Homebrew cask of pot-app/homebrew-tap to the released version.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "job": "homebrew",
+        "step": 5,
+        "conditional": true
+      },
+      "platform": "macos",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "brew",
+            "tap",
+            "pot-app/homebrew-tap"
+          ],
+          "declared_in": ".github/workflows/package.yml:456"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "brew",
+            "update"
+          ],
+          "declared_in": ".github/workflows/package.yml:457"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Homebrew",
+            "at": ".github/workflows/package.yml:446"
+          }
+        ],
+        "env": [
+          {
+            "name": "HOMEBREW_GITHUB_API_TOKEN",
+            "at": ".github/workflows/package.yml:454"
+          },
+          {
+            "name": "VERSION",
+            "at": ".github/workflows/package.yml:458"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/package.yml:480",
+      "has": "vedantmgoyal2009/winget-releaser@v2",
+      "what": "Submits the .exe installers of the release to WinGet as Pylogmon.pot, from the fork of Pylogmon. A failure does not fail the job (line 487).",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "vedantmgoyal2009/winget-releaser@v2",
+        "job": "winget",
+        "step": 4,
+        "conditional": true
+      },
+      "needs": {
+        "env": [
+          {
+            "name": "TOKEN",
+            "at": ".github/workflows/package.yml:485"
+          },
+          {
+            "name": "VERSION",
+            "at": ".github/workflows/package.yml:483"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "winget",
+        "install",
+        "Pylogmon.pot"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README_EN.md:181",
+      "has": "winget install Pylogmon.pot",
+      "what": "Installs the published Windows app with WinGet.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "platform": "windows",
+      "also_in": [
+        "README.md:181",
+        "README_KR.md:181"
+      ]
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "brew",
+        "install",
+        "--cask",
+        "pot"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README_EN.md:217",
+      "has": "brew install --cask pot",
+      "what": "Installs the published macOS app from the tap of the project.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "platform": "macos",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "brew",
+            "tap",
+            "pot-app/homebrew-tap"
+          ],
+          "declared_in": "README_EN.md:211"
+        }
+      ],
+      "also_in": [
+        "README.md:217",
+        "README_KR.md:217"
+      ]
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "brew",
+        "upgrade",
+        "--cask",
+        "pot"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README_EN.md:223",
+      "has": "brew upgrade --cask pot",
+      "what": "Upgrades the installed macOS app.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "platform": "macos",
+      "also_in": [
+        "README.md:223",
+        "README_KR.md:223"
+      ]
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "sudo",
+        "apt-get",
+        "install",
+        "./pot_{version}_amd64.deb"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:254",
+      "has": "sudo apt-get install ./pot_{version}_amd64.deb",
+      "what": "Installs the deb package downloaded from the release on Debian or Ubuntu.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "platform": "linux"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "yay",
+        "-S",
+        "pot-translation"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README_EN.md:264",
+      "has": "yay -S pot-translation",
+      "what": "Installs the app from the Arch User Repository.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "platform": "linux",
+      "also_in": [
+        "README.md:268",
+        "README_KR.md:265"
+      ],
+      "note": "README_EN.md:266 gives paru as the alternative helper."
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "sudo",
+        "pacman",
+        "-S",
+        "pot-translation"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README_EN.md:272",
+      "has": "sudo pacman -S pot-translation",
+      "what": "Installs the app from the archlinuxcn repository.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "platform": "linux",
+      "also_in": [
+        "README.md:276",
+        "README_KR.md:273"
+      ]
+    },
+    {
+      "kind": "checks",
+      "unit": "pot@.",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "prettier",
+        "--write",
+        "."
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/package.yml:117",
+      "has": "pnpm prettier --write .",
+      "also_in": [
+        ".github/workflows/package.yml:209",
+        ".github/workflows/package.yml:271"
+      ],
+      "what": "Formats the files of the checkout with Prettier before the build.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "sudo",
+        "apt-get",
+        "install",
+        "-y",
+        "git"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/package.yml:22",
+      "has": "sudo apt-get install -y git",
+      "also_in": [
+        ".github/workflows/package.yml:404",
+        ".github/workflows/package.yml:473"
+      ],
+      "what": "Installs git on the runner after the checkout, for the next step that reads the version from the tags with git describe. The job at line 404 installs curl too.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "sudo",
+        "mv",
+        "src-tauri/target/aarch64-apple-darwin/release/bundle/macos/pot.app.tar.gz"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/package.yml:136",
+      "has": "sudo mv src-tauri/target/aarch64-apple-darwin/release/bundle/macos/pot.app.tar.gz",
+      "also_in": [
+        ".github/workflows/package.yml:137",
+        ".github/workflows/package.yml:141",
+        ".github/workflows/package.yml:142",
+        ".github/workflows/package.yml:283",
+        ".github/workflows/package.yml:284",
+        ".github/workflows/package.yml:285"
+      ],
+      "what": "Gives the built packages the names of the release before the upload.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "sudo",
+        "xattr",
+        "-d",
+        "com.apple.quarantine",
+        "/Applications/pot.app"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README_EN.md:240",
+      "has": "sudo xattr -d com.apple.quarantine /Applications/pot.app",
+      "from_docs": true,
+      "what": "Removes the quarantine mark of macOS from the installed app, so that it can open.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
     {
-      "units": [
-        "pot-native"
-      ],
       "name": "TAURI_PRIVATE_KEY",
       "secret": true,
       "required": true,
+      "units": [
+        "pot@src-tauri"
+      ],
       "read_in": [
-        ".github/workflows/package.yml:212"
+        ".github/workflows/package.yml:120",
+        ".github/workflows/package.yml:212",
+        ".github/workflows/package.yml:280",
+        ".github/workflows/package.yml:334"
       ],
       "default_in": null,
       "used_for": [
         "builds",
         "release"
       ],
-      "what": "Signing key supplied to the Windows updater packaging step.",
+      "what": "Private key with which the Tauri CLI signs the updater archives of every release build. Its public half is pubkey of tauri.conf.json.",
       "set_in": [
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/package.yml:120"
+        },
         {
           "where": "ci",
           "how": "secret",
           "at": ".github/workflows/package.yml:212"
+        },
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/package.yml:280"
+        },
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/package.yml:334"
         }
       ]
     },
     {
-      "units": [
-        "pot-native"
-      ],
       "name": "TAURI_KEY_PASSWORD",
       "secret": true,
       "required": true,
+      "units": [
+        "pot@src-tauri"
+      ],
       "read_in": [
-        ".github/workflows/package.yml:213"
+        ".github/workflows/package.yml:121",
+        ".github/workflows/package.yml:213",
+        ".github/workflows/package.yml:281",
+        ".github/workflows/package.yml:335"
       ],
       "default_in": null,
       "used_for": [
         "builds",
         "release"
       ],
-      "what": "Password for the configured updater signing key.",
+      "what": "Password of the updater signing key.",
       "set_in": [
         {
           "where": "ci",
           "how": "secret",
+          "at": ".github/workflows/package.yml:121"
+        },
+        {
+          "where": "ci",
+          "how": "secret",
           "at": ".github/workflows/package.yml:213"
+        },
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/package.yml:281"
+        },
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/package.yml:335"
         }
       ]
+    },
+    {
+      "name": "GITHUB_TOKEN",
+      "secret": true,
+      "required": true,
+      "units": [
+        "pot@."
+      ],
+      "read_in": [
+        "updater/updater.mjs:5",
+        "updater/updater-for-fix-runtime.mjs:5",
+        ".github/workflows/package.yml:78",
+        ".github/workflows/package.yml:85",
+        ".github/workflows/package.yml:160",
+        ".github/workflows/package.yml:167",
+        ".github/workflows/package.yml:226",
+        ".github/workflows/package.yml:297",
+        ".github/workflows/package.yml:363",
+        ".github/workflows/package.yml:370",
+        ".github/workflows/package.yml:377",
+        ".github/workflows/package.yml:426"
+      ],
+      "default_in": null,
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "what": "Token of the workflow run. The two updater scripts read it to call the GitHub API and stop with an error without it; the release steps receive it as an input.",
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/package.yml:78"
+        },
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/package.yml:85"
+        },
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/package.yml:160"
+        },
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/package.yml:167"
+        },
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/package.yml:226"
+        },
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/package.yml:297"
+        },
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/package.yml:363"
+        },
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/package.yml:370"
+        },
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/package.yml:377"
+        },
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/package.yml:420"
+        },
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/package.yml:426"
+        }
+      ]
+    },
+    {
+      "name": "TOKEN",
+      "secret": true,
+      "required": true,
+      "units": [],
+      "read_in": [
+        ".github/workflows/package.yml:389",
+        ".github/workflows/package.yml:454",
+        ".github/workflows/package.yml:485"
+      ],
+      "default_in": null,
+      "used_for": [
+        "release"
+      ],
+      "what": "Repository secret that asks the docs repository to update, and with which the cask pull request and the WinGet submission are opened. No process reads a variable of this name: the workflow writes it into a header, HOMEBREW_GITHUB_API_TOKEN and an action input.",
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/package.yml:389"
+        },
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/package.yml:454"
+        },
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/package.yml:485"
+        }
+      ]
+    },
+    {
+      "name": "HOMEBREW_GITHUB_API_TOKEN",
+      "secret": true,
+      "required": true,
+      "units": [],
+      "read_in": null,
+      "default_in": null,
+      "used_for": [
+        "release"
+      ],
+      "what": "Token with which brew bump-cask-pr opens the pull request; the workflow gives it the secret TOKEN.",
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/package.yml:454"
+        }
+      ]
+    },
+    {
+      "name": "APPLE_SIGNING_IDENTITY",
+      "secret": true,
+      "required": false,
+      "units": [
+        "pot@src-tauri"
+      ],
+      "read_in": [
+        ".github/workflows/package.yml:122"
+      ],
+      "default_in": null,
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "what": "Identity of the certificate that signs the macOS app.",
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/package.yml:122"
+        }
+      ]
+    },
+    {
+      "name": "APPLE_CERTIFICATE",
+      "secret": true,
+      "required": false,
+      "units": [
+        "pot@src-tauri"
+      ],
+      "read_in": [
+        ".github/workflows/package.yml:123"
+      ],
+      "default_in": null,
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "what": "Signing certificate of the macOS app.",
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/package.yml:123"
+        }
+      ]
+    },
+    {
+      "name": "APPLE_CERTIFICATE_PASSWORD",
+      "secret": true,
+      "required": false,
+      "units": [
+        "pot@src-tauri"
+      ],
+      "read_in": [
+        ".github/workflows/package.yml:124"
+      ],
+      "default_in": null,
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "what": "Password of the macOS signing certificate.",
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/package.yml:124"
+        }
+      ]
+    },
+    {
+      "name": "APPLE_TEAM_ID",
+      "secret": true,
+      "required": false,
+      "units": [
+        "pot@src-tauri"
+      ],
+      "read_in": [
+        ".github/workflows/package.yml:125"
+      ],
+      "default_in": null,
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "what": "Apple developer team used in the notarization.",
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/package.yml:125"
+        }
+      ]
+    },
+    {
+      "name": "APPLE_API_ISSUER",
+      "secret": true,
+      "required": false,
+      "units": [
+        "pot@src-tauri"
+      ],
+      "read_in": [
+        ".github/workflows/package.yml:126"
+      ],
+      "default_in": null,
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "what": "Issuer of the App Store Connect key, one of the two ways to notarize; the workflow exports both.",
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/package.yml:126"
+        }
+      ]
+    },
+    {
+      "name": "APPLE_API_KEY",
+      "secret": true,
+      "required": false,
+      "units": [
+        "pot@src-tauri"
+      ],
+      "read_in": [
+        ".github/workflows/package.yml:127"
+      ],
+      "default_in": null,
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "what": "App Store Connect key for the notarization, the alternative to APPLE_ID and APPLE_PASSWORD.",
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/package.yml:127"
+        }
+      ]
+    },
+    {
+      "name": "APPLE_ID",
+      "secret": true,
+      "required": false,
+      "units": [
+        "pot@src-tauri"
+      ],
+      "read_in": [
+        ".github/workflows/package.yml:128"
+      ],
+      "default_in": null,
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "what": "Apple account for the notarization, with APPLE_PASSWORD the alternative to the App Store Connect key.",
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/package.yml:128"
+        }
+      ]
+    },
+    {
+      "name": "APPLE_PASSWORD",
+      "secret": true,
+      "required": false,
+      "units": [
+        "pot@src-tauri"
+      ],
+      "read_in": [
+        ".github/workflows/package.yml:129"
+      ],
+      "default_in": null,
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "what": "Password of the Apple account for the notarization.",
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/package.yml:129"
+        }
+      ]
+    },
+    {
+      "name": "VERSION",
+      "secret": false,
+      "required": true,
+      "units": [],
+      "read_in": [
+        ".github/workflows/package.yml:424",
+        ".github/workflows/package.yml:458",
+        ".github/workflows/package.yml:483"
+      ],
+      "default_in": null,
+      "used_for": [
+        "release"
+      ],
+      "what": "Version of the last git tag, passed to later steps as the release text, the cask version and the WinGet version. The job change-version gives the same value as an output (line 25).",
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "reference",
+          "at": ".github/workflows/package.yml:407"
+        },
+        {
+          "where": "ci",
+          "how": "reference",
+          "at": ".github/workflows/package.yml:443"
+        },
+        {
+          "where": "ci",
+          "how": "reference",
+          "at": ".github/workflows/package.yml:476"
+        }
+      ]
+    },
+    {
+      "name": "INPUT_TARGET",
+      "secret": false,
+      "required": true,
+      "units": [
+        "pot@src-tauri"
+      ],
+      "read_in": [
+        ".github/actions/build-for-linux/entrypoint.sh:8",
+        ".github/actions/build-for-linux/entrypoint.sh:11",
+        ".github/actions/build.sh:4",
+        ".github/actions/build.sh:5",
+        ".github/actions/build.sh:7"
+      ],
+      "default_in": null,
+      "used_for": [
+        "prepares",
+        "builds"
+      ],
+      "what": "Rust target of the Linux build, the input target of the Docker action. An unknown value stops the build (entrypoint.sh:41).",
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "variable",
+          "at": ".github/workflows/package.yml:337"
+        }
+      ]
+    },
+    {
+      "name": "INPUT_TOOLCHAIN",
+      "secret": false,
+      "required": true,
+      "units": [
+        "pot@src-tauri"
+      ],
+      "read_in": [
+        ".github/actions/build-for-linux/entrypoint.sh:9"
+      ],
+      "default_in": null,
+      "used_for": [
+        "prepares",
+        "builds"
+      ],
+      "what": "Rust toolchain of the Linux build, the input toolchain of the Docker action.",
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "variable",
+          "at": ".github/workflows/package.yml:338"
+        }
+      ]
+    },
+    {
+      "name": "PKG_CONFIG_PATH",
+      "secret": false,
+      "required": false,
+      "units": [
+        "pot@src-tauri"
+      ],
+      "read_in": [
+        ".github/actions/build-for-linux/entrypoint.sh:18"
+      ],
+      "default_in": null,
+      "used_for": [
+        "builds"
+      ],
+      "what": "Folder of the .pc files of the foreign architecture, exported for the cross builds of i686, aarch64 and armv7.",
+      "set_in": [
+        {
+          "where": "script",
+          "how": "literal",
+          "at": ".github/actions/build-for-linux/entrypoint.sh:18"
+        },
+        {
+          "where": "script",
+          "how": "literal",
+          "at": ".github/actions/build-for-linux/entrypoint.sh:28"
+        },
+        {
+          "where": "script",
+          "how": "literal",
+          "at": ".github/actions/build-for-linux/entrypoint.sh:38"
+        }
+      ]
+    },
+    {
+      "name": "PKG_CONFIG_SYSROOT_DIR",
+      "secret": false,
+      "required": false,
+      "units": [
+        "pot@src-tauri"
+      ],
+      "read_in": null,
+      "default_in": null,
+      "used_for": [
+        "builds"
+      ],
+      "what": "Root that pkg-config puts before the paths of the i686 build.",
+      "set_in": [
+        {
+          "where": "script",
+          "how": "literal",
+          "at": ".github/actions/build-for-linux/entrypoint.sh:19"
+        }
+      ]
+    },
+    {
+      "name": "PKG_CONFIG_ALLOW_CROSS",
+      "secret": false,
+      "required": false,
+      "units": [
+        "pot@src-tauri"
+      ],
+      "read_in": null,
+      "default_in": null,
+      "used_for": [
+        "builds"
+      ],
+      "what": "Lets the pkg-config crate answer for a target that is not the host, in the ARM builds.",
+      "set_in": [
+        {
+          "where": "script",
+          "how": "literal",
+          "at": ".github/actions/build-for-linux/entrypoint.sh:29"
+        },
+        {
+          "where": "script",
+          "how": "literal",
+          "at": ".github/actions/build-for-linux/entrypoint.sh:39"
+        }
+      ]
+    },
+    {
+      "name": "CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER",
+      "secret": false,
+      "required": false,
+      "units": [
+        "pot@src-tauri"
+      ],
+      "read_in": null,
+      "default_in": null,
+      "used_for": [
+        "builds"
+      ],
+      "what": "Cross linker that Cargo uses for aarch64_unknown_linux_gnu.",
+      "set_in": [
+        {
+          "where": "script",
+          "how": "literal",
+          "at": ".github/actions/build-for-linux/entrypoint.sh:25"
+        }
+      ]
+    },
+    {
+      "name": "CC_aarch64_unknown_linux_gnu",
+      "secret": false,
+      "required": false,
+      "units": [
+        "pot@src-tauri"
+      ],
+      "read_in": null,
+      "default_in": null,
+      "used_for": [
+        "builds"
+      ],
+      "what": "C cross compiler for aarch64_unknown_linux_gnu; the cc crate reads it in the build scripts.",
+      "set_in": [
+        {
+          "where": "script",
+          "how": "literal",
+          "at": ".github/actions/build-for-linux/entrypoint.sh:26"
+        }
+      ]
+    },
+    {
+      "name": "CXX_aarch64_unknown_linux_gnu",
+      "secret": false,
+      "required": false,
+      "units": [
+        "pot@src-tauri"
+      ],
+      "read_in": null,
+      "default_in": null,
+      "used_for": [
+        "builds"
+      ],
+      "what": "C++ cross compiler for aarch64_unknown_linux_gnu; the cc crate reads it in the build scripts.",
+      "set_in": [
+        {
+          "where": "script",
+          "how": "literal",
+          "at": ".github/actions/build-for-linux/entrypoint.sh:27"
+        }
+      ]
+    },
+    {
+      "name": "CARGO_TARGET_ARMV7_UNKNOWN_LINUX_GNUEABIHF_LINKER",
+      "secret": false,
+      "required": false,
+      "units": [
+        "pot@src-tauri"
+      ],
+      "read_in": null,
+      "default_in": null,
+      "used_for": [
+        "builds"
+      ],
+      "what": "Cross linker that Cargo uses for armv7_unknown_linux_gnueabihf.",
+      "set_in": [
+        {
+          "where": "script",
+          "how": "literal",
+          "at": ".github/actions/build-for-linux/entrypoint.sh:35"
+        }
+      ]
+    },
+    {
+      "name": "CC_armv7_unknown_linux_gnueabihf",
+      "secret": false,
+      "required": false,
+      "units": [
+        "pot@src-tauri"
+      ],
+      "read_in": null,
+      "default_in": null,
+      "used_for": [
+        "builds"
+      ],
+      "what": "C cross compiler for armv7_unknown_linux_gnueabihf; the cc crate reads it in the build scripts.",
+      "set_in": [
+        {
+          "where": "script",
+          "how": "literal",
+          "at": ".github/actions/build-for-linux/entrypoint.sh:36"
+        }
+      ]
+    },
+    {
+      "name": "CXX_armv7_unknown_linux_gnueabihf",
+      "secret": false,
+      "required": false,
+      "units": [
+        "pot@src-tauri"
+      ],
+      "read_in": null,
+      "default_in": null,
+      "used_for": [
+        "builds"
+      ],
+      "what": "C++ cross compiler for armv7_unknown_linux_gnueabihf; the cc crate reads it in the build scripts.",
+      "set_in": [
+        {
+          "where": "script",
+          "how": "literal",
+          "at": ".github/actions/build-for-linux/entrypoint.sh:37"
+        }
+      ]
+    },
+    {
+      "name": "TAURI_PLATFORM",
+      "secret": false,
+      "required": false,
+      "units": [
+        "pot@."
+      ],
+      "read_in": [
+        "vite.config.js:28"
+      ],
+      "default_in": null,
+      "used_for": [
+        "builds"
+      ],
+      "what": "Platform for which the Tauri CLI builds; windows picks the JavaScript target chrome105, anything else safari11. The CLI sets it for beforeBuildCommand and beforeDevCommand.",
+      "set_in": []
+    },
+    {
+      "name": "TAURI_DEBUG",
+      "secret": false,
+      "required": false,
+      "units": [
+        "pot@."
+      ],
+      "read_in": [
+        "vite.config.js:30",
+        "vite.config.js:32"
+      ],
+      "default_in": null,
+      "used_for": [
+        "builds",
+        "debug"
+      ],
+      "what": "Set by the Tauri CLI for a debug build: Vite then does not minify and writes source maps.",
+      "set_in": []
+    },
+    {
+      "name": "POPCLIP_TEXT",
+      "secret": false,
+      "required": true,
+      "units": [
+        ".scripts/popclip"
+      ],
+      "read_in": [
+        ".scripts/popclip/Pot.sh:1",
+        ".scripts/popclip/Pot.sh:8"
+      ],
+      "default_in": null,
+      "used_for": [
+        "starts"
+      ],
+      "what": "Selected text, which PopClip gives to the shell script of the extension.",
+      "set_in": []
+    },
+    {
+      "name": "WEBKIT_DISABLE_DMABUF_RENDERER",
+      "secret": false,
+      "required": false,
+      "units": [
+        "pot@src-tauri"
+      ],
+      "read_in": null,
+      "default_in": null,
+      "used_for": [
+        "starts"
+      ],
+      "what": "Read by WebKitGTK, not by the code of Pot. The README asks for it where the app does not start with the proprietary Nvidia driver.",
+      "set_in": [
+        {
+          "where": "docs",
+          "how": "literal",
+          "at": "README_EN.md:257"
+        }
+      ]
+    },
+    {
+      "name": "http_proxy",
+      "secret": false,
+      "required": false,
+      "units": [
+        "pot@src-tauri"
+      ],
+      "read_in": [
+        "src/services/translate/google/index.jsx:15",
+        "src/utils/invoke_plugin.js:24",
+        "src-tauri/src/backup.rs:22",
+        "src-tauri/src/backup.rs:27",
+        "src-tauri/src/backup.rs:182",
+        "src-tauri/src/backup.rs:190",
+        "src-tauri/src/updater.rs:15",
+        "src/window/Updater/index.jsx:29"
+      ],
+      "default_in": null,
+      "used_for": [
+        "starts"
+      ],
+      "what": "Proxy address for the HTTP clients of the native process. The app itself writes it at its start (src-tauri/src/main.rs:105) from the settings proxy_host and proxy_port, when proxy_enable is on, and replaces a value inherited from the system. A change in the settings page acts at the next start, because nothing calls unset_proxy or set_proxy later. The user name and password that the settings page asks (src/window/Config/pages/General/index.jsx:42) are never used.",
+      "set_in": [
+        {
+          "at": "src-tauri/src/cmd.rs:114",
+          "where": "code",
+          "how": "variable"
+        }
+      ]
+    },
+    {
+      "name": "https_proxy",
+      "secret": false,
+      "required": false,
+      "units": [
+        "pot@src-tauri"
+      ],
+      "read_in": [
+        "src/services/translate/google/index.jsx:15",
+        "src/utils/invoke_plugin.js:24",
+        "src-tauri/src/backup.rs:22",
+        "src-tauri/src/backup.rs:27",
+        "src-tauri/src/backup.rs:182",
+        "src-tauri/src/backup.rs:190",
+        "src-tauri/src/updater.rs:15",
+        "src/window/Updater/index.jsx:29"
+      ],
+      "default_in": null,
+      "used_for": [
+        "starts"
+      ],
+      "what": "Proxy address for the HTTP clients of the native process. The app itself writes it at its start (src-tauri/src/main.rs:105) from the settings proxy_host and proxy_port, when proxy_enable is on, and replaces a value inherited from the system. A change in the settings page acts at the next start, because nothing calls unset_proxy or set_proxy later.",
+      "set_in": [
+        {
+          "at": "src-tauri/src/cmd.rs:115",
+          "where": "code",
+          "how": "variable"
+        }
+      ]
+    },
+    {
+      "name": "all_proxy",
+      "secret": false,
+      "required": false,
+      "units": [
+        "pot@src-tauri"
+      ],
+      "read_in": [
+        "src/services/translate/google/index.jsx:15",
+        "src/utils/invoke_plugin.js:24",
+        "src-tauri/src/backup.rs:22",
+        "src-tauri/src/backup.rs:27",
+        "src-tauri/src/backup.rs:182",
+        "src-tauri/src/backup.rs:190",
+        "src-tauri/src/updater.rs:15",
+        "src/window/Updater/index.jsx:29"
+      ],
+      "default_in": null,
+      "used_for": [
+        "starts"
+      ],
+      "what": "Proxy address for the HTTP clients of the native process. The app itself writes it at its start (src-tauri/src/main.rs:105) from the settings proxy_host and proxy_port, when proxy_enable is on, and replaces a value inherited from the system. A change in the settings page acts at the next start, because nothing calls unset_proxy or set_proxy later.",
+      "set_in": [
+        {
+          "at": "src-tauri/src/cmd.rs:116",
+          "where": "code",
+          "how": "variable"
+        }
+      ]
+    },
+    {
+      "name": "no_proxy",
+      "secret": false,
+      "required": false,
+      "units": [
+        "pot@src-tauri"
+      ],
+      "read_in": [
+        "src/services/translate/google/index.jsx:15",
+        "src/utils/invoke_plugin.js:24",
+        "src-tauri/src/backup.rs:22",
+        "src-tauri/src/backup.rs:27",
+        "src-tauri/src/backup.rs:182",
+        "src-tauri/src/backup.rs:190",
+        "src-tauri/src/updater.rs:15",
+        "src/window/Updater/index.jsx:29"
+      ],
+      "default_in": null,
+      "used_for": [
+        "starts"
+      ],
+      "what": "Hosts that skip the proxy for the HTTP clients of the native process. The app itself writes it at its start (src-tauri/src/main.rs:105) from the settings no_proxy, when proxy_enable is on, and replaces a value inherited from the system. A change in the settings page acts at the next start, because nothing calls unset_proxy or set_proxy later.",
+      "set_in": [
+        {
+          "at": "src-tauri/src/cmd.rs:117",
+          "where": "code",
+          "how": "reference"
+        }
+      ]
+    },
+    {
+      "name": "GITHUB_OUTPUT",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": ".github/workflows/package.yml:25",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the file used to pass step outputs on GitHub Actions. Local execution does not require the runner context."
+    },
+    {
+      "name": "GITHUB_ENV",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/package.yml:407",
+        ".github/workflows/package.yml:443",
+        ".github/workflows/package.yml:476"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the file used to pass environment settings to later steps on GitHub Actions. Local execution does not require the runner context."
     }
   ],
-  "logins": [],
+  "logins": [
+    {
+      "interface": "Backup settings",
+      "unit": "pot@.",
+      "method": "external provider",
+      "external": "Aliyun Drive",
+      "at": "src/window/Config/pages/Backup/utils/aliyun.jsx:96",
+      "has": "openapi.alipan.com/oauth/authorize/qrcode",
+      "checked_at": "src/window/Config/pages/Backup/utils/aliyun.jsx:164",
+      "account": {
+        "from": "external",
+        "env": []
+      },
+      "needed_for": [
+        "Back up the application to Aliyun Drive",
+        "List available Aliyun backups",
+        "Restore a backup from Aliyun Drive",
+        "Delete a remote backup",
+        "Sign in to Aliyun Drive with a QR code"
+      ],
+      "what": "The person scans a QR code with an Aliyun Drive account. The page asks for the state every two seconds, exchanges the code for an access token at pot-app.com and keeps the token in config.json."
+    },
+    {
+      "interface": "Backup settings",
+      "unit": "pot@.",
+      "method": "basic",
+      "at": "src/window/Config/pages/Backup/index.jsx:240",
+      "has": "value={davPassword}",
+      "checked_at": "src-tauri/src/backup.rs:21",
+      "account": {
+        "from": "external",
+        "env": []
+      },
+      "needed_for": [
+        "Back up the application to a WebDAV server",
+        "Restore a backup from a WebDAV server",
+        "Delete a remote backup"
+      ],
+      "what": "Address, user name and password of a WebDAV server the person chooses, kept in config.json and sent as basic authentication."
+    },
+    {
+      "interface": null,
+      "unit": "pot@.",
+      "method": "api key",
+      "at": "src/services/translate/openai/Config.jsx:187",
+      "has": "value={openaiConfig['apiKey']}",
+      "checked_at": "src/services/translate/openai/index.jsx:49",
+      "account": {
+        "from": "external",
+        "env": []
+      },
+      "needed_for": [
+        "Send the translation prompt to the selected model"
+      ],
+      "what": "API key of OpenAI, of Azure OpenAI or of a compatible service at the address the person writes."
+    },
+    {
+      "interface": null,
+      "unit": "pot@.",
+      "method": "api key",
+      "external": "ChatGLM",
+      "at": "src/services/translate/chatglm/Config.jsx:127",
+      "has": "value={serviceConfig['apiKey']}",
+      "checked_at": "src/services/translate/chatglm/index.jsx:33",
+      "account": {
+        "from": "external",
+        "env": []
+      },
+      "needed_for": [
+        "Send the translation prompt to the selected model"
+      ],
+      "what": "API key of ChatGLM, split into an id and a secret that sign a JWT valid for one minute."
+    },
+    {
+      "interface": null,
+      "unit": "pot@.",
+      "method": "api key",
+      "at": "src/services/translate/geminipro/Config.jsx:163",
+      "has": "value={serviceConfig['apiKey']}",
+      "checked_at": "src/services/translate/geminipro/index.jsx:18",
+      "account": {
+        "from": "external",
+        "env": []
+      },
+      "needed_for": [
+        "Send the translation prompt to the selected model"
+      ],
+      "what": "API key of Gemini, sent in the query string."
+    },
+    {
+      "interface": null,
+      "unit": "pot@.",
+      "method": "api key",
+      "at": "src/services/translate/deepl/Config.jsx:115",
+      "has": "value={deeplConfig['authKey']}",
+      "checked_at": "src/services/translate/deepl/index.jsx:90",
+      "account": {
+        "from": "external",
+        "env": []
+      },
+      "needed_for": [
+        "Translate text with a machine translation service"
+      ],
+      "what": "Authentication key of the DeepL API. The free and the DeepLX modes of the same adapter use none."
+    },
+    {
+      "interface": null,
+      "unit": "pot@.",
+      "method": "api key",
+      "at": "src/services/translate/alibaba/Config.jsx:102",
+      "has": "value={config['accesskey_secret']}",
+      "checked_at": "src/services/translate/alibaba/index.jsx:39",
+      "account": {
+        "from": "external",
+        "env": []
+      },
+      "needed_for": [
+        "Translate text with a machine translation service"
+      ],
+      "what": "AccessKey id and secret of Alibaba Cloud, which sign each translation request."
+    },
+    {
+      "interface": null,
+      "unit": "pot@.",
+      "method": "api key",
+      "at": "src/services/translate/baidu/Config.jsx:102",
+      "has": "value={config['secret']}",
+      "checked_at": "src/services/translate/baidu/index.jsx:17",
+      "account": {
+        "from": "external",
+        "env": []
+      },
+      "needed_for": [
+        "Translate text with a machine translation service"
+      ],
+      "what": "App id and secret of Baidu Translate, hashed in the signature of each request. The field translation adapter (baidu_field) asks the same pair again."
+    },
+    {
+      "interface": null,
+      "unit": "pot@.",
+      "method": "api key",
+      "at": "src/services/recognize/baidu/Config.jsx:105",
+      "has": "value={config['client_secret']}",
+      "checked_at": "src/services/recognize/baidu/index.jsx:11",
+      "account": {
+        "from": "external",
+        "env": []
+      },
+      "needed_for": [
+        "Recognize text with an online OCR service"
+      ],
+      "what": "Client id and secret of Baidu Cloud, exchanged for an access token before each recognition. The accurate variant does the same."
+    },
+    {
+      "interface": null,
+      "unit": "pot@.",
+      "method": "api key",
+      "at": "src/services/recognize/baidu_img/Config.jsx:105",
+      "has": "value={config['secret']}",
+      "checked_at": "src/services/recognize/baidu_img/index.jsx:19",
+      "account": {
+        "from": "external",
+        "env": []
+      },
+      "needed_for": [
+        "Recognize text with an online OCR service"
+      ],
+      "what": "App id and secret of Baidu Translate for the translation of a picture, hashed in the signature."
+    },
+    {
+      "interface": null,
+      "unit": "pot@.",
+      "method": "token",
+      "at": "src/services/translate/caiyun/Config.jsx:82",
+      "has": "value={config['token']}",
+      "checked_at": "src/services/translate/caiyun/index.jsx:23",
+      "account": {
+        "from": "external",
+        "env": []
+      },
+      "needed_for": [
+        "Translate text with a machine translation service"
+      ],
+      "what": "Token of Caiyun, sent in the header x-authorization."
+    },
+    {
+      "interface": null,
+      "unit": "pot@.",
+      "method": "api key",
+      "at": "src/services/translate/niutrans/Config.jsx:96",
+      "has": "value={config['apikey']}",
+      "checked_at": "src/services/translate/niutrans/index.jsx:18",
+      "account": {
+        "from": "external",
+        "env": []
+      },
+      "needed_for": [
+        "Translate text with a machine translation service"
+      ],
+      "what": "API key of NiuTrans, sent in the body of the request."
+    },
+    {
+      "interface": null,
+      "unit": "pot@.",
+      "method": "api key",
+      "at": "src/services/translate/tencent/Config.jsx:98",
+      "has": "value={config['secret_key']}",
+      "checked_at": "src/services/translate/tencent/index.jsx:75",
+      "account": {
+        "from": "external",
+        "env": []
+      },
+      "needed_for": [
+        "Translate text with a machine translation service",
+        "Recognize text with an online OCR service"
+      ],
+      "what": "Secret id and key of Tencent Cloud, which sign each translation. The three Tencent recognition adapters sign the same way."
+    },
+    {
+      "interface": null,
+      "unit": "pot@.",
+      "method": "api key",
+      "at": "src/services/translate/volcengine/Config.jsx:102",
+      "has": "value={config['secret']}",
+      "checked_at": "src/services/translate/volcengine/index.jsx:88",
+      "account": {
+        "from": "external",
+        "env": []
+      },
+      "needed_for": [
+        "Translate text with a machine translation service",
+        "Recognize text with an online OCR service"
+      ],
+      "what": "Access key and secret of Volcengine, which sign each translation. The two Volcengine recognition adapters sign the same way."
+    },
+    {
+      "interface": null,
+      "unit": "pot@.",
+      "method": "api key",
+      "at": "src/services/translate/youdao/Config.jsx:102",
+      "has": "value={config['key']}",
+      "checked_at": "src/services/translate/youdao/index.jsx:14",
+      "account": {
+        "from": "external",
+        "env": []
+      },
+      "needed_for": [
+        "Translate text with a machine translation service"
+      ],
+      "what": "App key and secret of Youdao, hashed in the signature of each request."
+    },
+    {
+      "interface": null,
+      "unit": "pot@.",
+      "method": "token",
+      "at": "src/services/translate/transmart/Config.jsx:102",
+      "has": "value={config['token']}",
+      "checked_at": "src/services/translate/transmart/index.jsx:11",
+      "account": {
+        "from": "external",
+        "env": []
+      },
+      "needed_for": [
+        "Translate text with a machine translation service"
+      ],
+      "what": "Optional user name and token of Tencent TranSmart. The request is sent without them when they are empty."
+    },
+    {
+      "interface": null,
+      "unit": "pot@.",
+      "method": "api key",
+      "at": "src/services/recognize/iflytek/Config.jsx:107",
+      "has": "value={config['apisecret']}",
+      "checked_at": "src/services/recognize/iflytek/index.jsx:14",
+      "account": {
+        "from": "external",
+        "env": []
+      },
+      "needed_for": [
+        "Recognize text with an online OCR service"
+      ],
+      "what": "App id, key and secret of iFlytek, which sign the recognition. The document and the formula adapters use the same three fields."
+    },
+    {
+      "interface": null,
+      "unit": "pot@.",
+      "method": "token",
+      "at": "src/services/recognize/simple_latex/Config.jsx:86",
+      "has": "value={config['token']}",
+      "checked_at": "src/services/recognize/simple_latex/index.jsx:16",
+      "account": {
+        "from": "external",
+        "env": []
+      },
+      "needed_for": [
+        "Recognize text with an online OCR service"
+      ],
+      "what": "Token of SimpleTex for the recognition of formulas."
+    },
+    {
+      "interface": null,
+      "unit": "pot@.",
+      "method": "token",
+      "external": "Eudic",
+      "at": "src/services/collection/eudic/Config.jsx:102",
+      "has": "value={config['token']}",
+      "checked_at": "src/services/collection/eudic/index.jsx:20",
+      "account": {
+        "from": "external",
+        "env": []
+      },
+      "needed_for": [
+        "Save a word to an Eudic collection"
+      ],
+      "what": "Token of the Eudic open API, sent in the header Authorization."
+    }
+  ],
   "gaps": [
     {
+      "class": "external_account_required",
+      "unit": "pot@.",
+      "what": "No account to try the providers that ask for a key.",
+      "why": "The credential fields of 25 provider adapters start empty (for example src/services/translate/openai/Config.jsx:35). Neither the README nor the workflow names a test account, so those adapters can be run only with a person's own account."
+    },
+    {
+      "class": "port_not_declared",
+      "unit": "pot@.",
+      "what": "Port of pnpm run preview.",
+      "why": "vite.config.js sets server.port only (line 14) and has no preview section, so the port is the default of Vite, which no file of the project states."
+    },
+    {
       "class": "outside_repository",
-      "what": "External service configuration",
-      "why": "Enabled translation and OCR providers are chosen and configured inside the desktop app."
+      "unit": null,
+      "what": "Packages of Flathub, of the Arch User Repository and of archlinuxcn, and the workflow of pot-docs.",
+      "why": "README_EN.md:259, 269 and 280 point to them, and com.pot_app.pot.metainfo.xml describes the Flathub app, but no recipe, workflow or script here builds or publishes them. The docs repository only receives an event (.github/workflows/package.yml:387)."
     },
     {
-      "class": "other_kind",
-      "what": "Additional release build variants",
-      "why": "The Windows updater command is representative. The workflow also declares signed macOS builds at .github/workflows/package.yml:130, an additional Windows variant at line 282, and uses the Linux Docker action at line 332."
+      "class": "not_established",
+      "unit": "pot@src-tauri",
+      "what": "Whether the documented pnpm tauri build ends without error when no signing key is set.",
+      "why": "The updater is active with a public key (src-tauri/tauri.conf.json:124, 130) and every CI build passes TAURI_PRIVATE_KEY, while the README names no key. Only a run with the pinned Tauri CLI can tell."
+    },
+    {
+      "class": "not_established",
+      "unit": null,
+      "what": "How patches/hyprland.patch is applied.",
+      "why": "No script, workflow or page of the README names the file (searched the tracked files for hyprland.patch and git apply)."
+    },
+    {
+      "class": "not_established",
+      "unit": null,
+      "what": "Variables given by the platform, left out of environment.",
+      "why": "The workflow writes the runner files GITHUB_OUTPUT (.github/workflows/package.yml:25) and GITHUB_ENV (407, 443, 476). import.meta.env.PROD (src/main.jsx:11) is a build mode constant of Vite, and vite.config.js:19 also exposes the prefix VITE_, which no code reads."
+    },
+    {
+      "class": "no_login",
+      "unit": "pot@src-tauri",
+      "what": "The app has no login of its own, and its local HTTP server asks for no credential.",
+      "why": "src-tauri/src/server.rs:36 dispatches on the address alone. The server listens on 127.0.0.1 only (line 17)."
     },
     {
       "class": "no_tests",
-      "unit": "pot-webview",
+      "unit": "pot@.",
       "what": "The front end has no tests.",
-      "why": "package.json declares no test script and the project holds no test file."
+      "why": "package.json declares no test script or test library, the tracked files hold no test or spec file, and no CI step runs a test."
     },
     {
       "class": "no_tests",
-      "unit": "pot-native",
+      "unit": "pot@src-tauri",
       "what": "The Tauri crate has no tests.",
-      "why": "No file under src-tauri/src holds a test function."
+      "why": "No file under src-tauri holds #[test] or #[cfg(test)], and there is no tests folder."
+    },
+    {
+      "class": "no_tests",
+      "unit": ".scripts/popclip",
+      "what": "The PopClip extension has no tests.",
+      "why": ".scripts/popclip holds only the manifest, the icon, the script and build.sh, and no CI step tests it."
+    },
+    {
+      "class": "no_tests",
+      "unit": ".scripts/snipdo",
+      "what": "The SnipDo extension has no tests.",
+      "why": ".scripts/snipdo holds only the manifest, the icon, the script and build.sh, and no CI step tests it."
     }
   ]
 }

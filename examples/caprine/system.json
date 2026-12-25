@@ -3,7 +3,7 @@
  "root": "caprine",
  "scope": "sistema",
  "commit": "c3cbcf94e0c2f964fc9a709a8192625e57ce5206",
- "made": "2026-12-01",
+ "made": "2026-12-23",
  "nodes": [
   {
    "name": "Caprine",
@@ -3058,7 +3058,15 @@
     {
      "from": "Linux computer",
      "to": "Gemfury",
-     "data": "apt update and apt install caprine from apt.fury.io/lefterisgar",
+     "data": "refresh APT package metadata",
+     "kind": "chiama",
+     "cite": "packages/deb/addRepo.sh:82",
+     "has": "sudo apt update"
+    },
+    {
+     "from": "Linux computer",
+     "to": "Gemfury",
+     "data": "install the Caprine package if requested",
      "kind": "chiama",
      "cite": "packages/deb/addRepo.sh:94",
      "has": "sudo apt install -y caprine"

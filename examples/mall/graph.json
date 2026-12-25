@@ -404,7 +404,7 @@
       "from": "com.macro.mall:mall-demo",
       "to": "com.macro.mall:mall-admin",
       "kind": "http",
-      "at": "mall-demo/src/main/java/com/macro/mall/demo/controller/RestTemplateDemoController.java:34",
+      "at": "mall-demo/src/main/java/com/macro/mall/demo/controller/RestTemplateDemoController.java:42",
       "via": "host.mall.admin=http://localhost:8080",
       "declared_in": [
         "mall-demo/src/main/resources/application.yml:33"
@@ -569,7 +569,49 @@
         "document/docker/docker-compose-app.yml",
         "document/docker/docker-compose-env.yml"
       ],
-      "used_by": []
+      "used_by": [
+        "pom.xml:234",
+        "document/sh/run.sh:18",
+        "document/sh/mall-admin.sh:9",
+        "document/sh/mall-portal.sh:9",
+        "document/sh/mall-search.sh:9"
+      ]
+    },
+    {
+      "registry": "maven-central",
+      "type": "servizio o API",
+      "declared_in": [
+        "pom.xml:289",
+        "pom.xml:303"
+      ],
+      "used_by": [
+        "pom.xml"
+      ]
+    },
+    {
+      "name": "Aliyun Maven mirror",
+      "type": "servizio o API",
+      "url": "https://maven.aliyun.com/repository/public",
+      "declared_in": [
+        "pom.xml:284",
+        "pom.xml:298"
+      ],
+      "used_by": [
+        "pom.xml"
+      ]
+    },
+    {
+      "registry": "docker-hub",
+      "type": "altro",
+      "declared_in": [
+        "pom.xml:242",
+        "document/sh/Dockerfile:2",
+        "document/docker/docker-compose-env.yml"
+      ],
+      "used_by": [
+        "pom.xml",
+        "document/sh/Dockerfile"
+      ]
     }
   ],
   "entry_points": {
@@ -2686,6 +2728,18 @@
         "what": "CORS filter for every path",
         "symbol": "mall-portal/src/main/java/com/macro/mall/portal/config/GlobalCorsConfig.java::GlobalCorsConfig",
         "at": "mall-portal/src/main/java/com/macro/mall/portal/config/GlobalCorsConfig.java:31"
+      },
+      {
+        "module": "com.macro.mall:mall-demo",
+        "what": "security filter chain of the demo application, which permits every path",
+        "symbol": "mall-demo/src/main/java/com/macro/mall/demo/config/SecurityConfig.java::SecurityConfig.filterChain",
+        "at": "mall-demo/src/main/java/com/macro/mall/demo/config/SecurityConfig.java:35"
+      },
+      {
+        "module": "com.macro.mall:mall-common",
+        "what": "error handler of the Admin, Portal and Search APIs: business, validation and SQL errors become the response envelope",
+        "symbol": "mall-common/src/main/java/com/macro/mall/common/exception/GlobalExceptionHandler.java::GlobalExceptionHandler",
+        "at": "mall-common/src/main/java/com/macro/mall/common/exception/GlobalExceptionHandler.java:19"
       }
     ],
     "test": [
@@ -3103,6 +3157,26 @@
       "what": "saveAll of the products"
     },
     {
+      "caller": "mall-search/src/main/java/com/macro/mall/search/service/impl/EsProductServiceImpl.java:59",
+      "to": "elasticsearch",
+      "what": "deleteById of one product"
+    },
+    {
+      "caller": "mall-search/src/main/java/com/macro/mall/search/service/impl/EsProductServiceImpl.java:68",
+      "to": "elasticsearch",
+      "what": "save of one product"
+    },
+    {
+      "caller": "mall-search/src/main/java/com/macro/mall/search/service/impl/EsProductServiceImpl.java:82",
+      "to": "elasticsearch",
+      "what": "deleteAll of the chosen products"
+    },
+    {
+      "caller": "mall-search/src/main/java/com/macro/mall/search/service/impl/EsProductServiceImpl.java:89",
+      "to": "elasticsearch",
+      "what": "simple search by name, subtitle or keywords"
+    },
+    {
       "caller": "mall-search/src/main/java/com/macro/mall/search/service/impl/EsProductServiceImpl.java:152",
       "to": "elasticsearch",
       "what": "search with filters, weights and sort"
@@ -3156,7 +3230,8 @@
         "mall-portal/src/main/java/com/macro/mall/portal/dao/PortalProductDao.java::PortalProductDao.getPromotionProductList",
         "mall-portal/src/main/java/com/macro/mall/portal/service/impl/MemberCollectionServiceImpl.java::MemberCollectionServiceImpl.add",
         "mall-portal/src/main/java/com/macro/mall/portal/service/impl/MemberReadHistoryServiceImpl.java::MemberReadHistoryServiceImpl.create",
-        "mall-search/src/main/java/com/macro/mall/search/dao/EsProductDao.java::EsProductDao.getAllEsProductList"
+        "mall-search/src/main/java/com/macro/mall/search/dao/EsProductDao.java::EsProductDao.getAllEsProductList",
+        "mall-admin/src/main/java/com/macro/mall/dao/SmsFlashPromotionProductRelationDao.java::SmsFlashPromotionProductRelationDao.getList"
       ]
     },
     "mysql/pms_brand": {
@@ -3206,7 +3281,9 @@
         "mall-admin/src/main/java/com/macro/mall/service/impl/PmsProductCategoryServiceImpl.java::PmsProductCategoryServiceImpl.getItem",
         "mall-admin/src/main/java/com/macro/mall/service/impl/PmsProductCategoryServiceImpl.java::PmsProductCategoryServiceImpl.listWithChildren",
         "mall-portal/src/main/java/com/macro/mall/portal/service/impl/HomeServiceImpl.java::HomeServiceImpl.getProductCateList",
-        "mall-portal/src/main/java/com/macro/mall/portal/service/impl/PmsPortalProductServiceImpl.java::PmsPortalProductServiceImpl.categoryTreeList"
+        "mall-portal/src/main/java/com/macro/mall/portal/service/impl/PmsPortalProductServiceImpl.java::PmsPortalProductServiceImpl.categoryTreeList",
+        "mall-admin/src/main/java/com/macro/mall/service/impl/PmsProductCategoryServiceImpl.java::PmsProductCategoryServiceImpl.setCategoryLevel",
+        "mall-admin/src/main/java/com/macro/mall/dao/PmsProductDao.java::PmsProductDao.getUpdateInfo"
       ]
     },
     "mysql/pms_product_category_attribute_relation": {
@@ -3240,7 +3317,9 @@
         "mall-admin/src/main/java/com/macro/mall/dao/PmsProductAttributeCategoryDao.java::PmsProductAttributeCategoryDao.getListWithAttr",
         "mall-admin/src/main/java/com/macro/mall/service/impl/PmsProductAttributeServiceImpl.java::PmsProductAttributeServiceImpl.getList",
         "mall-portal/src/main/java/com/macro/mall/portal/service/impl/PmsPortalProductServiceImpl.java::PmsPortalProductServiceImpl.detail",
-        "mall-search/src/main/java/com/macro/mall/search/dao/EsProductDao.java::EsProductDao.getAllEsProductList"
+        "mall-search/src/main/java/com/macro/mall/search/dao/EsProductDao.java::EsProductDao.getAllEsProductList",
+        "mall-admin/src/main/java/com/macro/mall/service/impl/PmsProductAttributeServiceImpl.java::PmsProductAttributeServiceImpl.delete",
+        "mall-portal/src/main/java/com/macro/mall/portal/dao/PortalProductDao.java::PortalProductDao.getCartProduct"
       ]
     },
     "mysql/pms_product_attribute_category": {
@@ -3259,7 +3338,10 @@
       "reads": [
         "mall-admin/src/main/java/com/macro/mall/service/impl/PmsProductAttributeCategoryServiceImpl.java::PmsProductAttributeCategoryServiceImpl.getItem",
         "mall-admin/src/main/java/com/macro/mall/service/impl/PmsProductAttributeCategoryServiceImpl.java::PmsProductAttributeCategoryServiceImpl.getList",
-        "mall-admin/src/main/java/com/macro/mall/service/impl/PmsProductAttributeCategoryServiceImpl.java::PmsProductAttributeCategoryServiceImpl.getListWithAttr"
+        "mall-admin/src/main/java/com/macro/mall/service/impl/PmsProductAttributeCategoryServiceImpl.java::PmsProductAttributeCategoryServiceImpl.getListWithAttr",
+        "mall-admin/src/main/java/com/macro/mall/service/impl/PmsProductAttributeServiceImpl.java::PmsProductAttributeServiceImpl.delete",
+        "mall-admin/src/main/java/com/macro/mall/service/impl/PmsProductAttributeServiceImpl.java::PmsProductAttributeServiceImpl.create",
+        "mall-admin/src/main/java/com/macro/mall/dao/PmsProductAttributeDao.java::PmsProductAttributeDao.getProductAttrInfo"
       ]
     },
     "mysql/pms_product_attribute_value": {
@@ -3274,7 +3356,8 @@
       ],
       "reads": [
         "mall-portal/src/main/java/com/macro/mall/portal/service/impl/PmsPortalProductServiceImpl.java::PmsPortalProductServiceImpl.detail",
-        "mall-search/src/main/java/com/macro/mall/search/dao/EsProductDao.java::EsProductDao.getAllEsProductList"
+        "mall-search/src/main/java/com/macro/mall/search/dao/EsProductDao.java::EsProductDao.getAllEsProductList",
+        "mall-admin/src/main/java/com/macro/mall/dao/PmsProductDao.java::PmsProductDao.getUpdateInfo"
       ]
     },
     "mysql/pms_sku_stock": {
@@ -3294,7 +3377,11 @@
       "reads": [
         "mall-portal/src/main/java/com/macro/mall/portal/service/impl/PmsPortalProductServiceImpl.java::PmsPortalProductServiceImpl.detail",
         "mall-portal/src/main/java/com/macro/mall/portal/dao/PortalProductDao.java::PortalProductDao.getPromotionProductList",
-        "mall-admin/src/main/java/com/macro/mall/service/impl/PmsSkuStockServiceImpl.java::PmsSkuStockServiceImpl.getList"
+        "mall-admin/src/main/java/com/macro/mall/service/impl/PmsSkuStockServiceImpl.java::PmsSkuStockServiceImpl.getList",
+        "mall-admin/src/main/java/com/macro/mall/service/impl/PmsProductServiceImpl.java::PmsProductServiceImpl.handleUpdateSkuStockList",
+        "mall-portal/src/main/java/com/macro/mall/portal/service/impl/OmsPortalOrderServiceImpl.java::OmsPortalOrderServiceImpl.lockStock",
+        "mall-portal/src/main/java/com/macro/mall/portal/dao/PortalProductDao.java::PortalProductDao.getCartProduct",
+        "mall-admin/src/main/java/com/macro/mall/dao/PmsProductDao.java::PmsProductDao.getUpdateInfo"
       ]
     },
     "mysql/pms_product_ladder": {
@@ -3309,7 +3396,8 @@
       ],
       "reads": [
         "mall-portal/src/main/java/com/macro/mall/portal/service/impl/PmsPortalProductServiceImpl.java::PmsPortalProductServiceImpl.detail",
-        "mall-portal/src/main/java/com/macro/mall/portal/dao/PortalProductDao.java::PortalProductDao.getPromotionProductList"
+        "mall-portal/src/main/java/com/macro/mall/portal/dao/PortalProductDao.java::PortalProductDao.getPromotionProductList",
+        "mall-admin/src/main/java/com/macro/mall/dao/PmsProductDao.java::PmsProductDao.getUpdateInfo"
       ]
     },
     "mysql/pms_product_full_reduction": {
@@ -3324,7 +3412,8 @@
       ],
       "reads": [
         "mall-portal/src/main/java/com/macro/mall/portal/service/impl/PmsPortalProductServiceImpl.java::PmsPortalProductServiceImpl.detail",
-        "mall-portal/src/main/java/com/macro/mall/portal/dao/PortalProductDao.java::PortalProductDao.getPromotionProductList"
+        "mall-portal/src/main/java/com/macro/mall/portal/dao/PortalProductDao.java::PortalProductDao.getPromotionProductList",
+        "mall-admin/src/main/java/com/macro/mall/dao/PmsProductDao.java::PmsProductDao.getUpdateInfo"
       ]
     },
     "mysql/pms_member_price": {
@@ -3395,7 +3484,12 @@
         "mall-portal/src/main/java/com/macro/mall/portal/service/impl/OmsPortalOrderServiceImpl.java::OmsPortalOrderServiceImpl.detail",
         "mall-portal/src/main/java/com/macro/mall/portal/service/impl/OmsPortalOrderServiceImpl.java::OmsPortalOrderServiceImpl.getOrderByOrderSn",
         "mall-portal/src/main/java/com/macro/mall/portal/dao/PortalOrderDao.java::PortalOrderDao.getTimeOutOrders",
-        "mall-admin/src/main/java/com/macro/mall/dao/OmsOrderDao.java::OmsOrderDao.getList"
+        "mall-admin/src/main/java/com/macro/mall/dao/OmsOrderDao.java::OmsOrderDao.getList",
+        "mall-portal/src/main/java/com/macro/mall/portal/service/impl/OmsPortalOrderServiceImpl.java::OmsPortalOrderServiceImpl.deleteOrder",
+        "mall-portal/src/main/java/com/macro/mall/portal/service/impl/OmsPortalOrderServiceImpl.java::OmsPortalOrderServiceImpl.confirmReceiveOrder",
+        "mall-portal/src/main/java/com/macro/mall/portal/service/impl/OmsPortalOrderServiceImpl.java::OmsPortalOrderServiceImpl.cancelOrder",
+        "mall-admin/src/main/java/com/macro/mall/dao/OmsOrderDao.java::OmsOrderDao.getDetail",
+        "mall-portal/src/main/java/com/macro/mall/portal/dao/PortalOrderDao.java::PortalOrderDao.getDetail"
       ]
     },
     "mysql/oms_order_item": {
@@ -3410,7 +3504,10 @@
       "reads": [
         "mall-portal/src/main/java/com/macro/mall/portal/service/impl/OmsPortalOrderServiceImpl.java::OmsPortalOrderServiceImpl.detail",
         "mall-portal/src/main/java/com/macro/mall/portal/dao/PortalOrderDao.java::PortalOrderDao.getDetail",
-        "mall-admin/src/main/java/com/macro/mall/dao/OmsOrderDao.java::OmsOrderDao.getDetail"
+        "mall-admin/src/main/java/com/macro/mall/dao/OmsOrderDao.java::OmsOrderDao.getDetail",
+        "mall-portal/src/main/java/com/macro/mall/portal/service/impl/OmsPortalOrderServiceImpl.java::OmsPortalOrderServiceImpl.cancelOrder",
+        "mall-portal/src/main/java/com/macro/mall/portal/service/impl/OmsPortalOrderServiceImpl.java::OmsPortalOrderServiceImpl.list",
+        "mall-portal/src/main/java/com/macro/mall/portal/dao/PortalOrderDao.java::PortalOrderDao.getTimeOutOrders"
       ]
     },
     "mysql/oms_order_operate_history": {
@@ -3506,7 +3603,10 @@
         "mall-admin/src/main/java/com/macro/mall/service/impl/SmsCouponServiceImpl.java::SmsCouponServiceImpl.list",
         "mall-portal/src/main/java/com/macro/mall/portal/service/impl/UmsMemberCouponServiceImpl.java::UmsMemberCouponServiceImpl.listByProduct",
         "mall-portal/src/main/java/com/macro/mall/portal/dao/PortalProductDao.java::PortalProductDao.getAvailableCouponList",
-        "mall-portal/src/main/java/com/macro/mall/portal/dao/SmsCouponHistoryDao.java::SmsCouponHistoryDao.getCouponList"
+        "mall-portal/src/main/java/com/macro/mall/portal/dao/SmsCouponHistoryDao.java::SmsCouponHistoryDao.getCouponList",
+        "mall-portal/src/main/java/com/macro/mall/portal/service/impl/UmsMemberCouponServiceImpl.java::UmsMemberCouponServiceImpl.add",
+        "mall-portal/src/main/java/com/macro/mall/portal/dao/SmsCouponHistoryDao.java::SmsCouponHistoryDao.getDetailList",
+        "mall-admin/src/main/java/com/macro/mall/dao/SmsCouponDao.java::SmsCouponDao.getItem"
       ]
     },
     "mysql/sms_coupon_history": {
@@ -3522,7 +3622,10 @@
       "reads": [
         "mall-portal/src/main/java/com/macro/mall/portal/service/impl/UmsMemberCouponServiceImpl.java::UmsMemberCouponServiceImpl.listHistory",
         "mall-portal/src/main/java/com/macro/mall/portal/dao/SmsCouponHistoryDao.java::SmsCouponHistoryDao.getDetailList",
-        "mall-admin/src/main/java/com/macro/mall/service/impl/SmsCouponHistoryServiceImpl.java::SmsCouponHistoryServiceImpl.list"
+        "mall-admin/src/main/java/com/macro/mall/service/impl/SmsCouponHistoryServiceImpl.java::SmsCouponHistoryServiceImpl.list",
+        "mall-portal/src/main/java/com/macro/mall/portal/service/impl/OmsPortalOrderServiceImpl.java::OmsPortalOrderServiceImpl.updateCouponStatus",
+        "mall-portal/src/main/java/com/macro/mall/portal/service/impl/UmsMemberCouponServiceImpl.java::UmsMemberCouponServiceImpl.add",
+        "mall-portal/src/main/java/com/macro/mall/portal/dao/SmsCouponHistoryDao.java::SmsCouponHistoryDao.getCouponList"
       ]
     },
     "mysql/sms_coupon_product_relation": {
@@ -3533,11 +3636,14 @@
       ],
       "writes": [
         "mall-admin/src/main/java/com/macro/mall/service/impl/SmsCouponServiceImpl.java::SmsCouponServiceImpl.create",
-        "mall-admin/src/main/java/com/macro/mall/service/impl/SmsCouponServiceImpl.java::SmsCouponServiceImpl.update"
+        "mall-admin/src/main/java/com/macro/mall/service/impl/SmsCouponServiceImpl.java::SmsCouponServiceImpl.update",
+        "mall-admin/src/main/java/com/macro/mall/service/impl/SmsCouponServiceImpl.java::SmsCouponServiceImpl.deleteProductRelation"
       ],
       "reads": [
         "mall-portal/src/main/java/com/macro/mall/portal/service/impl/UmsMemberCouponServiceImpl.java::UmsMemberCouponServiceImpl.listByProduct",
-        "mall-portal/src/main/java/com/macro/mall/portal/dao/SmsCouponHistoryDao.java::SmsCouponHistoryDao.getDetailList"
+        "mall-portal/src/main/java/com/macro/mall/portal/dao/SmsCouponHistoryDao.java::SmsCouponHistoryDao.getDetailList",
+        "mall-portal/src/main/java/com/macro/mall/portal/dao/PortalProductDao.java::PortalProductDao.getAvailableCouponList",
+        "mall-admin/src/main/java/com/macro/mall/dao/SmsCouponDao.java::SmsCouponDao.getItem"
       ]
     },
     "mysql/sms_coupon_product_category_relation": {
@@ -3548,11 +3654,14 @@
       ],
       "writes": [
         "mall-admin/src/main/java/com/macro/mall/service/impl/SmsCouponServiceImpl.java::SmsCouponServiceImpl.create",
-        "mall-admin/src/main/java/com/macro/mall/service/impl/SmsCouponServiceImpl.java::SmsCouponServiceImpl.update"
+        "mall-admin/src/main/java/com/macro/mall/service/impl/SmsCouponServiceImpl.java::SmsCouponServiceImpl.update",
+        "mall-admin/src/main/java/com/macro/mall/service/impl/SmsCouponServiceImpl.java::SmsCouponServiceImpl.deleteProductCategoryRelation"
       ],
       "reads": [
         "mall-portal/src/main/java/com/macro/mall/portal/service/impl/UmsMemberCouponServiceImpl.java::UmsMemberCouponServiceImpl.listByProduct",
-        "mall-portal/src/main/java/com/macro/mall/portal/dao/SmsCouponHistoryDao.java::SmsCouponHistoryDao.getDetailList"
+        "mall-portal/src/main/java/com/macro/mall/portal/dao/SmsCouponHistoryDao.java::SmsCouponHistoryDao.getDetailList",
+        "mall-portal/src/main/java/com/macro/mall/portal/dao/PortalProductDao.java::PortalProductDao.getAvailableCouponList",
+        "mall-admin/src/main/java/com/macro/mall/dao/SmsCouponDao.java::SmsCouponDao.getItem"
       ]
     },
     "mysql/sms_flash_promotion": {
@@ -3711,7 +3820,9 @@
       "reads": [
         "mall-portal/src/main/java/com/macro/mall/portal/service/impl/UmsMemberServiceImpl.java::UmsMemberServiceImpl.getByUsername",
         "mall-portal/src/main/java/com/macro/mall/portal/service/impl/UmsMemberServiceImpl.java::UmsMemberServiceImpl.getById",
-        "mall-portal/src/main/java/com/macro/mall/portal/service/impl/UmsMemberCacheServiceImpl.java::UmsMemberCacheServiceImpl.delMember"
+        "mall-portal/src/main/java/com/macro/mall/portal/service/impl/UmsMemberCacheServiceImpl.java::UmsMemberCacheServiceImpl.delMember",
+        "mall-portal/src/main/java/com/macro/mall/portal/service/impl/UmsMemberServiceImpl.java::UmsMemberServiceImpl.register",
+        "mall-portal/src/main/java/com/macro/mall/portal/service/impl/UmsMemberServiceImpl.java::UmsMemberServiceImpl.updatePassword"
       ]
     },
     "mysql/ums_member_level": {
@@ -3769,7 +3880,11 @@
       "reads": [
         "mall-admin/src/main/java/com/macro/mall/service/impl/UmsAdminServiceImpl.java::UmsAdminServiceImpl.getAdminByUsername",
         "mall-admin/src/main/java/com/macro/mall/service/impl/UmsAdminServiceImpl.java::UmsAdminServiceImpl.list",
-        "mall-demo/src/main/java/com/macro/mall/demo/config/SecurityConfig.java::SecurityConfig.userDetailsService"
+        "mall-demo/src/main/java/com/macro/mall/demo/config/SecurityConfig.java::SecurityConfig.userDetailsService",
+        "mall-admin/src/main/java/com/macro/mall/service/impl/UmsAdminServiceImpl.java::UmsAdminServiceImpl.updatePassword",
+        "mall-admin/src/main/java/com/macro/mall/service/impl/UmsAdminServiceImpl.java::UmsAdminServiceImpl.update",
+        "mall-admin/src/main/java/com/macro/mall/service/impl/UmsAdminServiceImpl.java::UmsAdminServiceImpl.register",
+        "mall-admin/src/main/java/com/macro/mall/service/impl/UmsAdminServiceImpl.java::UmsAdminServiceImpl.getItem"
       ]
     },
     "mysql/ums_admin_login_log": {
@@ -3795,7 +3910,10 @@
       "reads": [
         "mall-admin/src/main/java/com/macro/mall/dao/UmsAdminRoleRelationDao.java::UmsAdminRoleRelationDao.getRoleList",
         "mall-admin/src/main/java/com/macro/mall/dao/UmsAdminRoleRelationDao.java::UmsAdminRoleRelationDao.getResourceList",
-        "mall-admin/src/main/java/com/macro/mall/service/impl/UmsAdminCacheServiceImpl.java::UmsAdminCacheServiceImpl.delResourceListByRole"
+        "mall-admin/src/main/java/com/macro/mall/service/impl/UmsAdminCacheServiceImpl.java::UmsAdminCacheServiceImpl.delResourceListByRole",
+        "mall-admin/src/main/java/com/macro/mall/service/impl/UmsAdminCacheServiceImpl.java::UmsAdminCacheServiceImpl.delResourceListByRoleIds",
+        "mall-admin/src/main/java/com/macro/mall/dao/UmsRoleDao.java::UmsRoleDao.getMenuList",
+        "mall-admin/src/main/java/com/macro/mall/dao/UmsAdminRoleRelationDao.java::UmsAdminRoleRelationDao.getAdminIdList"
       ]
     },
     "mysql/ums_role": {
@@ -3811,7 +3929,9 @@
       ],
       "reads": [
         "mall-admin/src/main/java/com/macro/mall/service/impl/UmsRoleServiceImpl.java::UmsRoleServiceImpl.list",
-        "mall-admin/src/main/java/com/macro/mall/dao/UmsAdminRoleRelationDao.java::UmsAdminRoleRelationDao.getRoleList"
+        "mall-admin/src/main/java/com/macro/mall/dao/UmsAdminRoleRelationDao.java::UmsAdminRoleRelationDao.getRoleList",
+        "mall-admin/src/main/java/com/macro/mall/dao/UmsAdminRoleRelationDao.java::UmsAdminRoleRelationDao.getResourceList",
+        "mall-admin/src/main/java/com/macro/mall/dao/UmsRoleDao.java::UmsRoleDao.getMenuList"
       ]
     },
     "mysql/ums_role_menu_relation": {
@@ -3824,7 +3944,8 @@
         "mall-admin/src/main/java/com/macro/mall/service/impl/UmsRoleServiceImpl.java::UmsRoleServiceImpl.allocMenu"
       ],
       "reads": [
-        "mall-admin/src/main/java/com/macro/mall/dao/UmsRoleDao.java::UmsRoleDao.getMenuList"
+        "mall-admin/src/main/java/com/macro/mall/dao/UmsRoleDao.java::UmsRoleDao.getMenuList",
+        "mall-admin/src/main/java/com/macro/mall/dao/UmsRoleDao.java::UmsRoleDao.getMenuListByRoleId"
       ]
     },
     "mysql/ums_role_resource_relation": {
@@ -3838,7 +3959,8 @@
       ],
       "reads": [
         "mall-admin/src/main/java/com/macro/mall/dao/UmsAdminRoleRelationDao.java::UmsAdminRoleRelationDao.getResourceList",
-        "mall-admin/src/main/java/com/macro/mall/dao/UmsRoleDao.java::UmsRoleDao.getResourceListByRoleId"
+        "mall-admin/src/main/java/com/macro/mall/dao/UmsRoleDao.java::UmsRoleDao.getResourceListByRoleId",
+        "mall-admin/src/main/java/com/macro/mall/dao/UmsAdminRoleRelationDao.java::UmsAdminRoleRelationDao.getAdminIdList"
       ]
     },
     "mysql/ums_menu": {
@@ -3858,7 +3980,8 @@
         "mall-admin/src/main/java/com/macro/mall/service/impl/UmsMenuServiceImpl.java::UmsMenuServiceImpl.list",
         "mall-admin/src/main/java/com/macro/mall/dao/UmsRoleDao.java::UmsRoleDao.getMenuListByRoleId",
         "mall-admin/src/main/java/com/macro/mall/service/impl/UmsMenuServiceImpl.java::UmsMenuServiceImpl.treeList",
-        "mall-admin/src/main/java/com/macro/mall/dao/UmsRoleDao.java::UmsRoleDao.getMenuList"
+        "mall-admin/src/main/java/com/macro/mall/dao/UmsRoleDao.java::UmsRoleDao.getMenuList",
+        "mall-admin/src/main/java/com/macro/mall/service/impl/UmsMenuServiceImpl.java::UmsMenuServiceImpl.updateLevel"
       ]
     },
     "mysql/ums_resource": {
@@ -3960,6 +4083,7 @@
         "mall-portal/src/main/java/com/macro/mall/portal/service/impl/MemberAttentionServiceImpl.java::MemberAttentionServiceImpl.clear"
       ],
       "reads": [
+        "mall-portal/src/main/java/com/macro/mall/portal/service/impl/MemberAttentionServiceImpl.java::MemberAttentionServiceImpl.add",
         "mall-portal/src/main/java/com/macro/mall/portal/service/impl/MemberAttentionServiceImpl.java::MemberAttentionServiceImpl.list",
         "mall-portal/src/main/java/com/macro/mall/portal/service/impl/MemberAttentionServiceImpl.java::MemberAttentionServiceImpl.detail"
       ]
@@ -3976,6 +4100,7 @@
         "mall-portal/src/main/java/com/macro/mall/portal/service/impl/MemberCollectionServiceImpl.java::MemberCollectionServiceImpl.clear"
       ],
       "reads": [
+        "mall-portal/src/main/java/com/macro/mall/portal/service/impl/MemberCollectionServiceImpl.java::MemberCollectionServiceImpl.add",
         "mall-portal/src/main/java/com/macro/mall/portal/service/impl/MemberCollectionServiceImpl.java::MemberCollectionServiceImpl.list",
         "mall-portal/src/main/java/com/macro/mall/portal/service/impl/MemberCollectionServiceImpl.java::MemberCollectionServiceImpl.detail"
       ]
@@ -4399,6 +4524,242 @@
       "reads": [
         "mall-common/src/main/resources/logback-spring.xml:17"
       ]
+    },
+    {
+      "key": "minio.accessKey",
+      "declared_in": [
+        "mall-admin/src/main/resources/application-dev.yml:26",
+        "mall-admin/src/main/resources/application-prod.yml:26"
+      ],
+      "reads": [
+        "mall-admin/src/main/java/com/macro/mall/controller/MinioController.java:36"
+      ]
+    },
+    {
+      "key": "minio.secretKey",
+      "declared_in": [
+        "mall-admin/src/main/resources/application-dev.yml:27",
+        "mall-admin/src/main/resources/application-prod.yml:27"
+      ],
+      "reads": [
+        "mall-admin/src/main/java/com/macro/mall/controller/MinioController.java:38"
+      ]
+    },
+    {
+      "key": "spring.application.name",
+      "declared_in": [
+        "mall-admin/src/main/resources/application.yml:3",
+        "mall-demo/src/main/resources/application.yml:6",
+        "mall-portal/src/main/resources/application.yml:3",
+        "mall-search/src/main/resources/application.yml:3"
+      ],
+      "reads": [
+        "mall-common/src/main/resources/logback-spring.xml:11"
+      ]
+    },
+    {
+      "key": "redis.key.admin",
+      "declared_in": [
+        "mall-admin/src/main/resources/application.yml:28"
+      ],
+      "reads": [
+        "mall-admin/src/main/java/com/macro/mall/service/impl/UmsAdminCacheServiceImpl.java:38"
+      ]
+    },
+    {
+      "key": "redis.key.resourceList",
+      "declared_in": [
+        "mall-admin/src/main/resources/application.yml:29"
+      ],
+      "reads": [
+        "mall-admin/src/main/java/com/macro/mall/service/impl/UmsAdminCacheServiceImpl.java:40"
+      ]
+    },
+    {
+      "key": "aliyun.oss.accessKeyId",
+      "declared_in": [
+        "mall-admin/src/main/resources/application.yml:73"
+      ],
+      "reads": [
+        "mall-admin/src/main/java/com/macro/mall/config/OssConfig.java:16"
+      ]
+    },
+    {
+      "key": "aliyun.oss.accessKeySecret",
+      "declared_in": [
+        "mall-admin/src/main/resources/application.yml:74"
+      ],
+      "reads": [
+        "mall-admin/src/main/java/com/macro/mall/config/OssConfig.java:18"
+      ]
+    },
+    {
+      "key": "aliyun.oss.bucketName",
+      "declared_in": [
+        "mall-admin/src/main/resources/application.yml:75"
+      ],
+      "reads": [
+        "mall-admin/src/main/java/com/macro/mall/service/impl/OssServiceImpl.java:36"
+      ]
+    },
+    {
+      "key": "aliyun.oss.policy.expire",
+      "declared_in": [
+        "mall-admin/src/main/resources/application.yml:77"
+      ],
+      "reads": [
+        "mall-admin/src/main/java/com/macro/mall/service/impl/OssServiceImpl.java:30"
+      ]
+    },
+    {
+      "key": "aliyun.oss.maxSize",
+      "declared_in": [
+        "mall-admin/src/main/resources/application.yml:78"
+      ],
+      "reads": [
+        "mall-admin/src/main/java/com/macro/mall/service/impl/OssServiceImpl.java:32"
+      ]
+    },
+    {
+      "key": "aliyun.oss.dir.prefix",
+      "declared_in": [
+        "mall-admin/src/main/resources/application.yml:81"
+      ],
+      "reads": [
+        "mall-admin/src/main/java/com/macro/mall/service/impl/OssServiceImpl.java:40"
+      ]
+    },
+    {
+      "key": "redis.key.authCode",
+      "declared_in": [
+        "mall-portal/src/main/resources/application.yml:60"
+      ],
+      "reads": [
+        "mall-portal/src/main/java/com/macro/mall/portal/service/impl/UmsMemberCacheServiceImpl.java:30",
+        "mall-portal/src/main/java/com/macro/mall/portal/service/impl/UmsMemberServiceImpl.java:52"
+      ]
+    },
+    {
+      "key": "redis.key.orderId",
+      "declared_in": [
+        "mall-portal/src/main/resources/application.yml:61"
+      ],
+      "reads": [
+        "mall-portal/src/main/java/com/macro/mall/portal/service/impl/OmsPortalOrderServiceImpl.java:56"
+      ]
+    },
+    {
+      "key": "redis.key.member",
+      "declared_in": [
+        "mall-portal/src/main/resources/application.yml:62"
+      ],
+      "reads": [
+        "mall-portal/src/main/java/com/macro/mall/portal/service/impl/UmsMemberCacheServiceImpl.java:28"
+      ]
+    },
+    {
+      "key": "logging.file.path",
+      "declared_in": [
+        "mall-admin/src/main/resources/application-prod.yml:31",
+        "mall-portal/src/main/resources/application-prod.yml:42",
+        "mall-search/src/main/resources/application-prod.yml:24"
+      ],
+      "reads": []
+    },
+    {
+      "key": "docker.host",
+      "declared_in": [
+        "pom.xml:36"
+      ],
+      "reads": [
+        "pom.xml:234"
+      ]
+    },
+    {
+      "key": "jdbc.driverClass",
+      "declared_in": [
+        "mall-mbg/src/main/resources/generator.properties:1"
+      ],
+      "reads": [
+        "mall-mbg/src/main/resources/generatorConfig.xml:30"
+      ]
+    },
+    {
+      "key": "jdbc.connectionURL",
+      "declared_in": [
+        "mall-mbg/src/main/resources/generator.properties:2"
+      ],
+      "reads": [
+        "mall-mbg/src/main/resources/generatorConfig.xml:31"
+      ]
+    },
+    {
+      "key": "jdbc.userId",
+      "declared_in": [
+        "mall-mbg/src/main/resources/generator.properties:3"
+      ],
+      "reads": [
+        "mall-mbg/src/main/resources/generatorConfig.xml:32"
+      ]
+    },
+    {
+      "key": "jdbc.password",
+      "declared_in": [
+        "mall-mbg/src/main/resources/generator.properties:4"
+      ],
+      "reads": [
+        "mall-mbg/src/main/resources/generatorConfig.xml:33"
+      ]
+    },
+    {
+      "key": "LOG_FILE",
+      "kind": "environment variable",
+      "declared_in": [
+        "mall-common/src/main/resources/logback-spring.xml:13"
+      ],
+      "reads": [
+        "mall-common/src/main/resources/logback-spring.xml:13"
+      ]
+    },
+    {
+      "key": "LOG_PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        "mall-common/src/main/resources/logback-spring.xml:13"
+      ],
+      "reads": [
+        "mall-common/src/main/resources/logback-spring.xml:13"
+      ]
+    },
+    {
+      "key": "LOG_TEMP",
+      "kind": "environment variable",
+      "declared_in": [
+        "mall-common/src/main/resources/logback-spring.xml:13"
+      ],
+      "reads": [
+        "mall-common/src/main/resources/logback-spring.xml:13"
+      ]
+    },
+    {
+      "key": "LOG_FILE_MAX_SIZE",
+      "kind": "environment variable",
+      "declared_in": [
+        "mall-common/src/main/resources/logback-spring.xml:35"
+      ],
+      "reads": [
+        "mall-common/src/main/resources/logback-spring.xml:35"
+      ]
+    },
+    {
+      "key": "LOG_FILE_MAX_HISTORY",
+      "kind": "environment variable",
+      "declared_in": [
+        "mall-common/src/main/resources/logback-spring.xml:37"
+      ],
+      "reads": [
+        "mall-common/src/main/resources/logback-spring.xml:37"
+      ]
     }
   ],
   "gaps": [
@@ -4469,6 +4830,22 @@
     {
       "what": "mall-admin/src/test/com/macro/mall/PmsDaoTests.java is outside src/test/java and no build configuration adds that folder: its two tests are never compiled",
       "class": "test_not_built"
+    },
+    {
+      "what": "34 keys of the Spring profiles are not in config: only Spring Boot, Druid, springdoc or Thymeleaf read them (accounts, ports, pool sizes, log levels, documentation paths) and no line of the project does; config lists every key the project reads, and the addresses of its services",
+      "class": "config_keys_of_the_framework"
+    },
+    {
+      "what": "kibana and nginx have no used_by: only document/docker/docker-compose-env.yml starts them, and no code, script or configuration of a server names them",
+      "class": "external_without_caller"
+    },
+    {
+      "what": "the Admin, Portal and Search APIs read and write the same MySQL schema (an order placed by mall-portal is shipped by mall-admin, a product changed by mall-admin is read by mall-portal and mall-search) with no call between them: the tables belong to mall-mbg, which each of them depends on, so there is no database edge between the servers",
+      "class": "shared_database"
+    },
+    {
+      "what": "the POST routes of mall-demo may be refused before the controller: its SecurityConfig does not turn off the CSRF protection that Spring Security has on by default (SecurityConfig.java:34-37)",
+      "class": "refused_call"
     }
   ]
 }

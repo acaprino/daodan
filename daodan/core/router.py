@@ -25,16 +25,10 @@ class Router(Generic[K, T]):
         self._by_key[key] = target
         return target
 
-    def get(self, key: K, default: T | None = None) -> T | None:
-        return self._by_key.get(key, default)
-
     def require(self, key: K) -> T:
         if key not in self._by_key:
             raise KeyError(f"{self.name}: unknown route {key!r} (registered: {', '.join(map(str, self._by_key))})")
         return self._by_key[key]
-
-    def keys(self) -> tuple[K, ...]:
-        return tuple(self._by_key)
 
     def values(self) -> tuple[T, ...]:
         """Unique registered targets in registration order."""
@@ -50,9 +44,6 @@ class Router(Generic[K, T]):
     def __contains__(self, key: object) -> bool:
         return key in self._by_key
 
-    def __len__(self) -> int:
-        return len(self._by_key)
-
 
 class CatalogRouter(Generic[T]):
     """Routes a catalog mapping (e.g. `daodan/data/build-tools.json` or `READERS`) to ordered sources.
@@ -65,14 +56,33 @@ class CatalogRouter(Generic[T]):
     def __init__(self, name: str, catalog: Mapping[str, Iterable[str]], key_of: Callable[[T], str]):
         self.name = name
         self._key_of = key_of
-        self._catalog: dict[str, tuple[str, ...]] = {
-            ident: tuple(names) for ident, names in catalog.items()
-        }
-        self._gated: frozenset[str] = frozenset(item for items in self._catalog.values() for item in items)
+        self._owners: dict[str, set[str]] = {}
+        for ident, names in catalog.items():
+            for source in names:
+                self._owners.setdefault(source, set()).add(ident)
+
+    def plan(self, sources: Iterable[T], detected: Iterable[str] | None, *,
+             declarations: Mapping[str, set[str]] | None = None) -> tuple[tuple[T, ...], dict]:
+        """Keep source order and record why a source was selected or left out."""
+        tools = set(detected or ())
+        selected, decisions = [], {}
+        for source in sources:
+            name = self._key_of(source)
+            owners = self._owners.get(name)
+            if not owners:
+                reason = {"via": "universal"}
+            elif detected is None:
+                reason = {"via": "fallback"}
+            elif matched := owners & tools:
+                reason = {"via": "tool", "ids": sorted(matched)}
+            elif declarations and name in declarations:
+                reason = {"via": "declaration", "ecosystems": sorted(declarations[name])}
+            else:
+                reason = {"via": "skipped", "requires": sorted(owners)}
+            decisions[name] = reason
+            if reason["via"] != "skipped":
+                selected.append(source)
+        return tuple(selected), decisions
 
     def select(self, sources: Iterable[T], detected: Iterable[str] | None) -> tuple[T, ...]:
-        items = tuple(sources)
-        if detected is None:
-            return items
-        wanted = {name for ident in detected for name in self._catalog.get(ident, ())}
-        return tuple(src for src in items if self._key_of(src) not in self._gated or self._key_of(src) in wanted)
+        return self.plan(sources, detected)[0]

@@ -3,7 +3,7 @@
   "root": "spring-boot-admin",
   "scope": "sistema",
   "commit": "af1e29efb90ca3fbbcfefc773add48f714d2cbab",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "nodes": [
     {
       "name": "Spring Boot Admin",
@@ -31,8 +31,14 @@
       ],
       "what": "Open-source monitoring and management platform for Spring Boot applications combining an event-sourced Java server, a Vue 3 web dashboard, a client auto-registration library, Spring Cloud service discovery, an MCP server for AI assistants, and runnable samples.",
       "proof": [
-        {"at": "pom.xml:23", "has": "<artifactId>spring-boot-admin</artifactId>"},
-        {"at": "README.md:10", "has": "Spring Boot Admin provides a web-based dashboard"}
+        {
+          "at": "pom.xml:23",
+          "has": "<artifactId>spring-boot-admin</artifactId>"
+        },
+        {
+          "at": "README.md:10",
+          "has": "Spring Boot Admin provides a web-based dashboard"
+        }
       ]
     },
     {
@@ -45,22 +51,36 @@
       ],
       "what": "Core Spring Boot server module providing instance registration and event APIs, actuator reverse proxying, periodic health and info polling, endpoint detection, and multi-channel alerting.",
       "proof": [
-        {"at": "spring-boot-admin-server/pom.xml:22", "has": "<artifactId>spring-boot-admin-server</artifactId>"},
-        {"at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/config/AdminServerAutoConfiguration.java:77", "has": "public class AdminServerAutoConfiguration"}
+        {
+          "at": "spring-boot-admin-server/pom.xml:22",
+          "has": "<artifactId>spring-boot-admin-server</artifactId>"
+        },
+        {
+          "at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/config/AdminServerAutoConfiguration.java:77",
+          "has": "public class AdminServerAutoConfiguration"
+        }
       ]
     },
     {
       "name": "Admin Web UI",
       "type": "applicazione",
       "inside": "Spring Boot Admin",
-      "on": ["Browser"],
+      "on": [
+        "Browser"
+      ],
       "members": [
         "spring-boot-admin-server-ui"
       ],
       "what": "Vue 3 single-page administration console and Thymeleaf host controller serving real-time application dashboards, wallboard, event journal, actuator inspection views, MCP tool explorer, and custom UI extensions.",
       "proof": [
-        {"at": "spring-boot-admin-server-ui/package.json:2", "has": "\"name\": \"spring-boot-admin-server-ui\""},
-        {"at": "spring-boot-admin-server-ui/src/main/frontend/index.ts:97", "has": "const app = createApp("}
+        {
+          "at": "spring-boot-admin-server-ui/package.json:2",
+          "has": "\"name\": \"spring-boot-admin-server-ui\""
+        },
+        {
+          "at": "spring-boot-admin-server-ui/src/main/frontend/index.ts:97",
+          "has": "const app = createApp("
+        }
       ]
     },
     {
@@ -72,8 +92,14 @@
       ],
       "what": "Spring Cloud DiscoveryClient integration that automatically discovers, converts, registers, and deregisters service instances from Eureka, Consul, ZooKeeper, Kubernetes, or simple discovery.",
       "proof": [
-        {"at": "spring-boot-admin-server-cloud/pom.xml:22", "has": "<artifactId>spring-boot-admin-server-cloud</artifactId>"},
-        {"at": "spring-boot-admin-server-cloud/src/main/java/de/codecentric/boot/admin/server/cloud/discovery/InstanceDiscoveryListener.java:52", "has": "public class InstanceDiscoveryListener"}
+        {
+          "at": "spring-boot-admin-server-cloud/pom.xml:22",
+          "has": "<artifactId>spring-boot-admin-server-cloud</artifactId>"
+        },
+        {
+          "at": "spring-boot-admin-server-cloud/src/main/java/de/codecentric/boot/admin/server/cloud/discovery/InstanceDiscoveryListener.java:52",
+          "has": "public class InstanceDiscoveryListener"
+        }
       ]
     },
     {
@@ -86,8 +112,14 @@
       ],
       "what": "Spring AI Model Context Protocol server exposing registered instances, actuator diagnostics, logger updates, and lifecycle operations over Streamable HTTP.",
       "proof": [
-        {"at": "spring-boot-admin-server-mcp/pom.xml:22", "has": "<artifactId>spring-boot-admin-server-mcp</artifactId>"},
-        {"at": "spring-boot-admin-server-mcp/src/main/java/de/codecentric/boot/admin/server/mcp/config/McpAutoConfiguration.java:52", "has": "public class McpAutoConfiguration"}
+        {
+          "at": "spring-boot-admin-server-mcp/pom.xml:22",
+          "has": "<artifactId>spring-boot-admin-server-mcp</artifactId>"
+        },
+        {
+          "at": "spring-boot-admin-server-mcp/src/main/java/de/codecentric/boot/admin/server/mcp/config/McpAutoConfiguration.java:52",
+          "has": "public class McpAutoConfiguration"
+        }
       ]
     },
     {
@@ -100,15 +132,23 @@
       ],
       "what": "Auto-configured Spring Boot client library embedded in monitored applications to periodically register and deregister their management and health URLs with the Admin Server.",
       "proof": [
-        {"at": "spring-boot-admin-client/pom.xml:22", "has": "<artifactId>spring-boot-admin-client</artifactId>"},
-        {"at": "spring-boot-admin-client/src/main/java/de/codecentric/boot/admin/client/registration/DefaultApplicationRegistrator.java:25", "has": "public class DefaultApplicationRegistrator"}
+        {
+          "at": "spring-boot-admin-client/pom.xml:22",
+          "has": "<artifactId>spring-boot-admin-client</artifactId>"
+        },
+        {
+          "at": "spring-boot-admin-client/src/main/java/de/codecentric/boot/admin/client/registration/DefaultApplicationRegistrator.java:25",
+          "has": "public class DefaultApplicationRegistrator"
+        }
       ]
     },
     {
       "name": "Event Store and State",
       "type": "database",
       "inside": "Spring Boot Admin",
-      "on": ["Hazelcast IMDG"],
+      "on": [
+        "Hazelcast IMDG"
+      ],
       "members": [
         "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/eventstore",
         "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/domain/entities/EventsourcingInstanceRepository.java",
@@ -119,36 +159,58 @@
       ],
       "what": "Event-sourced instance state, snapshotting repository, health groups cache, per-instance cookie store, and optional Hazelcast-backed cluster maps for events, sent notifications, and notification filters.",
       "proof": [
-        {"at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/config/AdminServerHazelcastAutoConfiguration.java:54", "has": "DEFAULT_NAME_EVENT_STORE_MAP"},
-        {"at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/domain/entities/SnapshottingInstanceRepository.java:42", "has": "public class SnapshottingInstanceRepository"}
+        {
+          "at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/config/AdminServerHazelcastAutoConfiguration.java:54",
+          "has": "DEFAULT_NAME_EVENT_STORE_MAP"
+        },
+        {
+          "at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/domain/entities/SnapshottingInstanceRepository.java:42",
+          "has": "public class SnapshottingInstanceRepository"
+        }
       ]
     },
     {
       "name": "Sample Applications",
       "type": "applicazione",
       "inside": "Spring Boot Admin",
-      "on": ["Browser"],
+      "on": [
+        "Browser"
+      ],
       "members": [
         "spring-boot-admin-samples"
       ],
       "what": "Ten runnable reference applications demonstrating servlet, reactive, WAR, Hazelcast, MCP, Eureka, Consul, ZooKeeper, GraalVM native, and custom UI extension deployments.",
       "proof": [
-        {"at": "spring-boot-admin-samples/pom.xml:22", "has": "<artifactId>spring-boot-admin-samples</artifactId>"},
-        {"at": "spring-boot-admin-samples/spring-boot-admin-sample-servlet/src/main/java/de/codecentric/boot/admin/sample/SpringBootAdminServletApplication.java:45", "has": "@EnableAdminServer"}
+        {
+          "at": "spring-boot-admin-samples/pom.xml:22",
+          "has": "<artifactId>spring-boot-admin-samples</artifactId>"
+        },
+        {
+          "at": "spring-boot-admin-samples/spring-boot-admin-sample-servlet/src/main/java/de/codecentric/boot/admin/sample/SpringBootAdminServletApplication.java:45",
+          "has": "@EnableAdminServer"
+        }
       ]
     },
     {
       "name": "Documentation Site",
       "type": "applicazione",
       "inside": "Spring Boot Admin",
-      "on": ["Browser"],
+      "on": [
+        "Browser"
+      ],
       "members": [
         "spring-boot-admin-docs"
       ],
       "what": "Docusaurus static documentation website built via Maven site lifecycle with auto-generated Spring configuration property documentation.",
       "proof": [
-        {"at": "spring-boot-admin-docs/pom.xml:22", "has": "<artifactId>spring-boot-admin-docs</artifactId>"},
-        {"at": "spring-boot-admin-docs/src/site/docusaurus.config.ts:12", "has": "title: 'Spring Boot Admin'"}
+        {
+          "at": "spring-boot-admin-docs/pom.xml:22",
+          "has": "<artifactId>spring-boot-admin-docs</artifactId>"
+        },
+        {
+          "at": "spring-boot-admin-docs/src/site/docusaurus.config.ts:12",
+          "has": "title: 'Spring Boot Admin'"
+        }
       ]
     },
     {
@@ -160,8 +222,14 @@
       ],
       "what": "Playwright Chromium smoke test suite launching the packaged servlet sample in insecure and secured /admin scenarios to verify login, shell routing, instance views, and custom UI extensions.",
       "proof": [
-        {"at": "spring-boot-admin-e2e/package.json:2", "has": "\"name\": \"spring-boot-admin-e2e\""},
-        {"at": "spring-boot-admin-e2e/playwright.config.ts:26", "has": "export const scenarios ="}
+        {
+          "at": "spring-boot-admin-e2e/package.json:2",
+          "has": "\"name\": \"spring-boot-admin-e2e\""
+        },
+        {
+          "at": "spring-boot-admin-e2e/playwright.config.ts:26",
+          "has": "export const scenarios ="
+        }
       ]
     },
     {
@@ -180,8 +248,14 @@
       ],
       "what": "Maven multi-module build, BOM, wrapper, and GitHub Actions workflows for PR verification, JaCoCo coverage, Playwright E2E tests, Semgrep scans, documentation deployment, and Maven Central releases.",
       "proof": [
-        {"at": "pom.xml:94", "has": "<modules>"},
-        {"at": ".github/workflows/build-feature.yml:52", "has": "./mvnw -B --no-transfer-progress install -P coverage"}
+        {
+          "at": "pom.xml:94",
+          "has": "<modules>"
+        },
+        {
+          "at": ".github/workflows/build-feature.yml:52",
+          "has": "./mvnw -B --no-transfer-progress install -P coverage"
+        }
       ]
     },
     {
@@ -201,8 +275,14 @@
       ],
       "what": "REST and Server-Sent Events controller for registering, listing, inspecting, deregistering, and streaming lifecycle events of monitored instances.",
       "proof": [
-        {"at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/InstancesController.java:82", "has": "@PostMapping(path = \"/instances\""},
-        {"at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/InstancesController.java:168", "has": "@GetMapping(path = \"/instances/events\", produces = MediaType.TEXT_EVENT_STREAM_VALUE)"}
+        {
+          "at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/InstancesController.java:82",
+          "has": "@PostMapping(path = \"/instances\""
+        },
+        {
+          "at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/InstancesController.java:168",
+          "has": "@GetMapping(path = \"/instances/events\", produces = MediaType.TEXT_EVENT_STREAM_VALUE)"
+        }
       ]
     },
     {
@@ -220,8 +300,14 @@
       ],
       "what": "REST and SSE controller grouping registered instances by application name, streaming real-time updates, triggering refresh events, and unregistering whole applications.",
       "proof": [
-        {"at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/ApplicationsController.java:62", "has": "@GetMapping(path = \"/applications\", produces = MediaType.APPLICATION_JSON_VALUE)"},
-        {"at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/ApplicationsController.java:77", "has": "@GetMapping(path = \"/applications\", produces = MediaType.TEXT_EVENT_STREAM_VALUE)"}
+        {
+          "at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/ApplicationsController.java:62",
+          "has": "@GetMapping(path = \"/applications\", produces = MediaType.APPLICATION_JSON_VALUE)"
+        },
+        {
+          "at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/ApplicationsController.java:77",
+          "has": "@GetMapping(path = \"/applications\", produces = MediaType.TEXT_EVENT_STREAM_VALUE)"
+        }
       ]
     },
     {
@@ -244,8 +330,14 @@
       ],
       "what": "Servlet and reactive proxy endpoints forwarding single-instance and fan-out application actuator requests with SSRF validation and header filtering.",
       "proof": [
-        {"at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/servlet/InstancesProxyController.java:61", "has": "INSTANCE_MAPPED_PATH = \"/instances/{instanceId}/actuator/**\""},
-        {"at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/InstanceWebProxy.java:118", "has": "this.instanceWebClient.instance(instance)"}
+        {
+          "at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/servlet/InstancesProxyController.java:61",
+          "has": "INSTANCE_MAPPED_PATH = \"/instances/{instanceId}/actuator/**\""
+        },
+        {
+          "at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/InstanceWebProxy.java:118",
+          "has": "this.instanceWebClient.instance(instance)"
+        }
       ]
     },
     {
@@ -262,8 +354,14 @@
       ],
       "what": "REST controller creating, listing, and deleting temporary or permanent notification suppression filters by application name or instance ID.",
       "proof": [
-        {"at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/notify/filter/web/NotificationFilterController.java:56", "has": "@GetMapping(path = \"/notifications/filters\""},
-        {"at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/notify/filter/web/NotificationFilterController.java:61", "has": "@PostMapping(path = \"/notifications/filters\""}
+        {
+          "at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/notify/filter/web/NotificationFilterController.java:56",
+          "has": "@GetMapping(path = \"/notifications/filters\""
+        },
+        {
+          "at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/notify/filter/web/NotificationFilterController.java:61",
+          "has": "@PostMapping(path = \"/notifications/filters\""
+        }
       ]
     },
     {
@@ -281,8 +379,14 @@
       ],
       "what": "Domain services that validate registration URLs against SSRF rules, generate stable instance IDs, persist instance lifecycle changes, and aggregate instances into applications.",
       "proof": [
-        {"at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/services/InstanceRegistry.java:64", "has": "public Mono<InstanceId> register(Registration registration)"},
-        {"at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/services/ApplicationRegistry.java:63", "has": "public Flux<Application> getApplications()"}
+        {
+          "at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/services/InstanceRegistry.java:64",
+          "has": "public Mono<InstanceId> register(Registration registration)"
+        },
+        {
+          "at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/services/ApplicationRegistry.java:63",
+          "has": "public Flux<Application> getApplications()"
+        }
       ]
     },
     {
@@ -296,8 +400,14 @@
       ],
       "what": "Reactive WebClient pipeline resolving instance endpoints, injecting Basic Auth and Cloud Foundry routing headers, managing per-instance cookies, and converting legacy actuator responses.",
       "proof": [
-        {"at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/client/InstanceWebClient.java:31", "has": "public class InstanceWebClient"},
-        {"at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/config/AdminServerCloudFoundryAutoConfiguration.java:36", "has": "public class AdminServerCloudFoundryAutoConfiguration"}
+        {
+          "at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/client/InstanceWebClient.java:31",
+          "has": "public class InstanceWebClient"
+        },
+        {
+          "at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/config/AdminServerCloudFoundryAutoConfiguration.java:36",
+          "has": "public class AdminServerCloudFoundryAutoConfiguration"
+        }
       ]
     },
     {
@@ -312,8 +422,14 @@
       ],
       "what": "Event-driven and interval-scheduled monitor that queries each registered instance's health URL, extracts health groups into cache, and appends status-changed events.",
       "proof": [
-        {"at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/services/StatusUpdateTrigger.java:58", "has": "new IntervalCheck(\"status\""},
-        {"at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/services/StatusUpdater.java:94", "has": ".uri(Endpoint.HEALTH)"}
+        {
+          "at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/services/StatusUpdateTrigger.java:58",
+          "has": "new IntervalCheck(\"status\""
+        },
+        {
+          "at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/services/StatusUpdater.java:94",
+          "has": ".uri(Endpoint.HEALTH)"
+        }
       ]
     },
     {
@@ -326,8 +442,14 @@
       ],
       "what": "Event-driven and interval-scheduled monitor that queries each online instance's /info actuator endpoint and appends info-changed events.",
       "proof": [
-        {"at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/services/InfoUpdateTrigger.java:38", "has": "public class InfoUpdateTrigger"},
-        {"at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/services/InfoUpdater.java:77", "has": ".uri(Endpoint.INFO)"}
+        {
+          "at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/services/InfoUpdateTrigger.java:38",
+          "has": "public class InfoUpdateTrigger"
+        },
+        {
+          "at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/services/InfoUpdater.java:77",
+          "has": ".uri(Endpoint.INFO)"
+        }
       ]
     },
     {
@@ -341,8 +463,14 @@
       ],
       "what": "Event handler that queries an instance's actuator index or probes known endpoint paths whenever an instance comes up or updates registration.",
       "proof": [
-        {"at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/services/EndpointDetectionTrigger.java:30", "has": "public class EndpointDetectionTrigger"},
-        {"at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/services/EndpointDetector.java:45", "has": "public Mono<Void> detectEndpoints(InstanceId id)"}
+        {
+          "at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/services/EndpointDetectionTrigger.java:30",
+          "has": "public class EndpointDetectionTrigger"
+        },
+        {
+          "at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/services/EndpointDetector.java:45",
+          "has": "public Mono<Void> detectEndpoints(InstanceId id)"
+        }
       ]
     },
     {
@@ -356,8 +484,14 @@
       ],
       "what": "Reactive notification pipeline deduplicating alerts via Hazelcast, applying mute filters and reminders, and dispatching status change alerts to SMTP and chat or incident webhooks.",
       "proof": [
-        {"at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/notify/NotificationTrigger.java:45", "has": "this.notifier.notify(event)"},
-        {"at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/config/AdminServerNotifierAutoConfiguration.java:135", "has": "public CompositeNotifier compositeNotifier"}
+        {
+          "at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/notify/NotificationTrigger.java:45",
+          "has": "this.notifier.notify(event)"
+        },
+        {
+          "at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/config/AdminServerNotifierAutoConfiguration.java:135",
+          "has": "public CompositeNotifier compositeNotifier"
+        }
       ]
     },
     {
@@ -377,15 +511,23 @@
       ],
       "what": "Spring MVC and WebFlux UI host rendering Thymeleaf entry templates, exposing dynamic UI settings and theme CSS variables, forwarding SPA routes, and scanning classpath UI extensions.",
       "proof": [
-        {"at": "spring-boot-admin-server-ui/src/main/java/de/codecentric/boot/admin/server/ui/web/UiController.java:112", "has": "@GetMapping(path = \"/\", produces = MediaType.TEXT_HTML_VALUE)"},
-        {"at": "spring-boot-admin-server-ui/src/main/java/de/codecentric/boot/admin/server/ui/extensions/UiExtensionsScanner.java:43", "has": "public UiExtensions scan("}
+        {
+          "at": "spring-boot-admin-server-ui/src/main/java/de/codecentric/boot/admin/server/ui/web/UiController.java:112",
+          "has": "@GetMapping(path = \"/\", produces = MediaType.TEXT_HTML_VALUE)"
+        },
+        {
+          "at": "spring-boot-admin-server-ui/src/main/java/de/codecentric/boot/admin/server/ui/extensions/UiExtensionsScanner.java:43",
+          "has": "public UiExtensions scan("
+        }
       ]
     },
     {
       "name": "Sign-in Screen",
       "type": "schermata",
       "inside": "Admin Web UI",
-      "on": ["Browser"],
+      "on": [
+        "Browser"
+      ],
       "members": [
         "spring-boot-admin-server-ui/src/main/frontend/login.html",
         "spring-boot-admin-server-ui/src/main/frontend/login.ts",
@@ -394,70 +536,107 @@
       ],
       "what": "Username and password form login page with CSRF token binding, remember-me checkbox, and authentication error or logout feedback.",
       "proof": [
-        {"at": "spring-boot-admin-server-ui/src/main/frontend/login/login.vue:2", "has": "<form class=\"w-5/6 md:1/2 max-w-lg\" method=\"post\">"},
-        {"at": "spring-boot-admin-server-ui/src/main/frontend/login/login.vue:47", "has": "<sba-button type=\"submit\">"}
+        {
+          "at": "spring-boot-admin-server-ui/src/main/frontend/login/login.vue:2",
+          "has": "<form class=\"w-5/6 md:1/2 max-w-lg\" method=\"post\">"
+        },
+        {
+          "at": "spring-boot-admin-server-ui/src/main/frontend/login/login.vue:47",
+          "has": "<sba-button type=\"submit\">"
+        }
       ]
     },
     {
       "name": "Applications Overview",
       "type": "schermata",
       "inside": "Admin Web UI",
-      "on": ["Browser"],
+      "on": [
+        "Browser"
+      ],
       "members": [
         "spring-boot-admin-server-ui/src/main/frontend/views/applications"
       ],
       "what": "Primary dashboard listing registered applications and instances, live status summary, search filtering, notification mute controls, refresh trigger, and restart/shutdown/unregister actions.",
       "proof": [
-        {"at": "spring-boot-admin-server-ui/src/main/frontend/views/applications/index.vue:494", "has": "path: '/applications/:selected?'"},
-        {"at": "spring-boot-admin-server-ui/src/main/frontend/views/applications/ActionHandler.ts:20", "has": "async unregister(item: Instance)"}
+        {
+          "at": "spring-boot-admin-server-ui/src/main/frontend/views/applications/index.vue:494",
+          "has": "path: '/applications/:selected?'"
+        },
+        {
+          "at": "spring-boot-admin-server-ui/src/main/frontend/views/applications/ActionHandler.ts:20",
+          "has": "async unregister(item: Instance)"
+        }
       ]
     },
     {
       "name": "Wallboard",
       "type": "schermata",
       "inside": "Admin Web UI",
-      "on": ["Browser"],
+      "on": [
+        "Browser"
+      ],
       "members": [
         "spring-boot-admin-server-ui/src/main/frontend/views/wallboard"
       ],
       "what": "Hexagonal status wallboard visualizing live application health across all monitored services for operations displays.",
       "proof": [
-        {"at": "spring-boot-admin-server-ui/src/main/frontend/views/wallboard/index.vue:233", "has": "path: '/wallboard'"}
+        {
+          "at": "spring-boot-admin-server-ui/src/main/frontend/views/wallboard/index.vue:233",
+          "has": "path: '/wallboard'"
+        }
       ]
     },
     {
       "name": "Event Journal",
       "type": "schermata",
       "inside": "Admin Web UI",
-      "on": ["Browser"],
+      "on": [
+        "Browser"
+      ],
       "members": [
         "spring-boot-admin-server-ui/src/main/frontend/views/journal"
       ],
       "what": "Chronological event log screen fetching historical instance events and streaming live updates over SSE with pause and deduplication.",
       "proof": [
-        {"at": "spring-boot-admin-server-ui/src/main/frontend/views/journal/index.vue:186", "has": "path: '/journal'"},
-        {"at": "spring-boot-admin-server-ui/src/main/frontend/views/journal/index.vue:154", "has": "Instance.getEventStream()"}
+        {
+          "at": "spring-boot-admin-server-ui/src/main/frontend/views/journal/index.vue:186",
+          "has": "path: '/journal'"
+        },
+        {
+          "at": "spring-boot-admin-server-ui/src/main/frontend/views/journal/index.vue:154",
+          "has": "Instance.getEventStream()"
+        }
       ]
     },
     {
       "name": "MCP Inspector",
       "type": "schermata",
       "inside": "Admin Web UI",
-      "on": ["Browser"],
+      "on": [
+        "Browser"
+      ],
       "members": [
         "spring-boot-admin-server-ui/src/main/frontend/views/mcp"
       ],
       "what": "UI view that initializes an MCP session against POST /mcp and displays available MCP tools grouped by category with parameter schemas.",
       "proof": [
-        {"at": "spring-boot-admin-server-ui/src/main/frontend/views/mcp/index.ts:10", "has": "path: '/mcp'"},
-        {"at": "spring-boot-admin-server-ui/src/main/frontend/views/mcp/McpView.vue:16", "has": "McpService.fetchTools()"}
+        {
+          "at": "spring-boot-admin-server-ui/src/main/frontend/views/mcp/index.ts:10",
+          "has": "path: '/mcp'"
+        },
+        {
+          "at": "spring-boot-admin-server-ui/src/main/frontend/views/mcp/McpView.vue:16",
+          "has": "McpService.fetchTools()"
+        }
       ]
     },
     {
       "name": "Instance Details and Health Screen",
       "type": "schermata",
       "inside": "Admin Web UI",
-      "on": ["Browser"],
+      "on": [
+        "Browser"
+      ],
       "members": [
         "spring-boot-admin-server-ui/src/main/frontend/views/instances/shell",
         "spring-boot-admin-server-ui/src/main/frontend/views/instances/details",
@@ -467,15 +646,23 @@
       ],
       "what": "Per-instance navigation shell and overview screens displaying health details, cached health groups, info metadata, memory/GC/thread gauges, startup timeline, and CycloneDX SBOM dependency trees.",
       "proof": [
-        {"at": "spring-boot-admin-server-ui/src/main/frontend/views/instances/shell/index.ts:7", "has": "path: '/instances/:instanceId'"},
-        {"at": "spring-boot-admin-server-ui/src/main/frontend/views/instances/details/details-health.vue:232", "has": "fetchCachedHealthGroups()"}
+        {
+          "at": "spring-boot-admin-server-ui/src/main/frontend/views/instances/shell/index.ts:7",
+          "has": "path: '/instances/:instanceId'"
+        },
+        {
+          "at": "spring-boot-admin-server-ui/src/main/frontend/views/instances/details/details-health.vue:232",
+          "has": "fetchCachedHealthGroups()"
+        }
       ]
     },
     {
       "name": "Metrics and Diagnostics Screens",
       "type": "schermata",
       "inside": "Admin Web UI",
-      "on": ["Browser"],
+      "on": [
+        "Browser"
+      ],
       "members": [
         "spring-boot-admin-server-ui/src/main/frontend/views/instances/metrics",
         "spring-boot-admin-server-ui/src/main/frontend/views/instances/threaddump",
@@ -487,30 +674,46 @@
       ],
       "what": "Actuator diagnostics views for querying Micrometer metrics, live thread dumps, heap dump downloads, HTTP exchanges/traces, audit events, and Jolokia JMX MBean operations.",
       "proof": [
-        {"at": "spring-boot-admin-server-ui/src/main/frontend/views/instances/metrics/index.vue:263", "has": "path: 'metrics'"},
-        {"at": "spring-boot-admin-server-ui/src/main/frontend/views/instances/jolokia/index.vue:203", "has": "this.instance.listMBeans()"}
+        {
+          "at": "spring-boot-admin-server-ui/src/main/frontend/views/instances/metrics/index.vue:263",
+          "has": "path: 'metrics'"
+        },
+        {
+          "at": "spring-boot-admin-server-ui/src/main/frontend/views/instances/jolokia/index.vue:203",
+          "has": "this.instance.listMBeans()"
+        }
       ]
     },
     {
       "name": "Loggers and Logfile Screens",
       "type": "schermata",
       "inside": "Admin Web UI",
-      "on": ["Browser"],
+      "on": [
+        "Browser"
+      ],
       "members": [
         "spring-boot-admin-server-ui/src/main/frontend/views/instances/loggers",
         "spring-boot-admin-server-ui/src/main/frontend/views/instances/logfile"
       ],
       "what": "Runtime logging views for inspecting and changing log levels across instances or applications and streaming paginated byte ranges of the remote logfile.",
       "proof": [
-        {"at": "spring-boot-admin-server-ui/src/main/frontend/views/instances/loggers/index.vue:69", "has": "path: 'loggers'"},
-        {"at": "spring-boot-admin-server-ui/src/main/frontend/views/instances/logfile/index.vue:565", "has": ".streamLogfile("}
+        {
+          "at": "spring-boot-admin-server-ui/src/main/frontend/views/instances/loggers/index.vue:69",
+          "has": "path: 'loggers'"
+        },
+        {
+          "at": "spring-boot-admin-server-ui/src/main/frontend/views/instances/logfile/index.vue:565",
+          "has": ".streamLogfile("
+        }
       ]
     },
     {
       "name": "Environment and Runtime Operations Screens",
       "type": "schermata",
       "inside": "Admin Web UI",
-      "on": ["Browser"],
+      "on": [
+        "Browser"
+      ],
       "members": [
         "spring-boot-admin-server-ui/src/main/frontend/views/instances/env",
         "spring-boot-admin-server-ui/src/main/frontend/views/instances/configprops",
@@ -528,15 +731,23 @@
       ],
       "what": "Configuration and runtime inspection screens for environment properties, Spring context refresh, beans, mappings, caches, HTTP sessions, Quartz/scheduled jobs, Spring Cloud Gateway routes, and database migrations.",
       "proof": [
-        {"at": "spring-boot-admin-server-ui/src/main/frontend/views/instances/env/env-manager.vue:258", "has": "target.setEnv("},
-        {"at": "spring-boot-admin-server-ui/src/main/frontend/views/instances/caches/index.vue:133", "has": "this.instance.clearCaches()"}
+        {
+          "at": "spring-boot-admin-server-ui/src/main/frontend/views/instances/env/env-manager.vue:258",
+          "has": "target.setEnv("
+        },
+        {
+          "at": "spring-boot-admin-server-ui/src/main/frontend/views/instances/caches/index.vue:133",
+          "has": "this.instance.clearCaches()"
+        }
       ]
     },
     {
       "name": "About and Custom Extension Views",
       "type": "schermata",
       "inside": "Admin Web UI",
-      "on": ["Browser"],
+      "on": [
+        "Browser"
+      ],
       "members": [
         "spring-boot-admin-server-ui/src/main/frontend/shell",
         "spring-boot-admin-server-ui/src/main/frontend/views/about",
@@ -548,8 +759,14 @@
       ],
       "what": "Application navbar, user logout control, language switcher, About page, external link/iframe views, and dynamic loading of classpath custom UI extensions.",
       "proof": [
-        {"at": "spring-boot-admin-server-ui/src/main/frontend/shell/sba-dropdown-logout-item.vue:2", "has": "<form action=\"logout\" class=\"w-full\" method=\"post\">"},
-        {"at": "spring-boot-admin-server-ui/src/main/frontend/index.ts:70", "has": "sbaConfig.extensions.js.forEach"}
+        {
+          "at": "spring-boot-admin-server-ui/src/main/frontend/shell/sba-dropdown-logout-item.vue:2",
+          "has": "<form action=\"logout\" class=\"w-full\" method=\"post\">"
+        },
+        {
+          "at": "spring-boot-admin-server-ui/src/main/frontend/index.ts:70",
+          "has": "sbaConfig.extensions.js.forEach"
+        }
       ]
     },
     {
@@ -567,8 +784,14 @@
       ],
       "what": "Browser-side RxJS store, Axios API clients, EventSource subscriber, browser toast/desktop notification handler, and ViewRegistry router wiring.",
       "proof": [
-        {"at": "spring-boot-admin-server-ui/src/main/frontend/store.ts:94", "has": "Application.list()"},
-        {"at": "spring-boot-admin-server-ui/src/main/frontend/services/application.ts:147", "has": "openEventSource('applications')"}
+        {
+          "at": "spring-boot-admin-server-ui/src/main/frontend/store.ts:94",
+          "has": "Application.list()"
+        },
+        {
+          "at": "spring-boot-admin-server-ui/src/main/frontend/services/application.ts:147",
+          "has": "openEventSource('applications')"
+        }
       ]
     },
     {
@@ -581,8 +804,14 @@
       ],
       "what": "Spring event listener handling ApplicationReadyEvent, HeartbeatEvent, InstanceRegisteredEvent, and RefreshInstancesEvent to sync DiscoveryClient services into InstanceRegistry.",
       "proof": [
-        {"at": "spring-boot-admin-server-cloud/src/main/java/de/codecentric/boot/admin/server/cloud/discovery/InstanceDiscoveryListener.java:132", "has": "discoveryClient.getServices()"},
-        {"at": "spring-boot-admin-server-cloud/src/main/java/de/codecentric/boot/admin/server/cloud/discovery/InstanceDiscoveryListener.java:181", "has": "registry.register(registration)"}
+        {
+          "at": "spring-boot-admin-server-cloud/src/main/java/de/codecentric/boot/admin/server/cloud/discovery/InstanceDiscoveryListener.java:132",
+          "has": "discoveryClient.getServices()"
+        },
+        {
+          "at": "spring-boot-admin-server-cloud/src/main/java/de/codecentric/boot/admin/server/cloud/discovery/InstanceDiscoveryListener.java:181",
+          "has": "registry.register(registration)"
+        }
       ]
     },
     {
@@ -597,8 +826,14 @@
       ],
       "what": "Converters translating generic Spring Cloud, Netflix Eureka, and Kubernetes ServiceInstance metadata into Spring Boot Admin Registration records.",
       "proof": [
-        {"at": "spring-boot-admin-server-cloud/src/main/java/de/codecentric/boot/admin/server/cloud/discovery/EurekaServiceInstanceConverter.java:41", "has": "((EurekaServiceInstance) instance).getInstanceInfo()"},
-        {"at": "spring-boot-admin-server-cloud/src/main/java/de/codecentric/boot/admin/server/cloud/discovery/KubernetesServiceInstanceConverter.java:24", "has": "public class KubernetesServiceInstanceConverter"}
+        {
+          "at": "spring-boot-admin-server-cloud/src/main/java/de/codecentric/boot/admin/server/cloud/discovery/EurekaServiceInstanceConverter.java:41",
+          "has": "((EurekaServiceInstance) instance).getInstanceInfo()"
+        },
+        {
+          "at": "spring-boot-admin-server-cloud/src/main/java/de/codecentric/boot/admin/server/cloud/discovery/KubernetesServiceInstanceConverter.java:24",
+          "has": "public class KubernetesServiceInstanceConverter"
+        }
       ]
     },
     {
@@ -613,8 +848,14 @@
       ],
       "what": "Spring AI WebFlux MCP Streamable HTTP endpoint configured with async mode and conditional tool toggles under spring.boot.admin.mcp.*.",
       "proof": [
-        {"at": "spring-boot-admin-server-mcp/src/main/java/de/codecentric/boot/admin/server/mcp/config/McpServerDefaultsEnvironmentPostProcessor.java:112", "has": "DEFAULT_SERVER_PROTOCOL = \"streamable\""},
-        {"at": "spring-boot-admin-server-mcp/src/main/java/de/codecentric/boot/admin/server/mcp/config/McpAutoConfiguration.java:50", "has": "@ConditionalOnProperty(prefix = \"spring.boot.admin.mcp\""}
+        {
+          "at": "spring-boot-admin-server-mcp/src/main/java/de/codecentric/boot/admin/server/mcp/config/McpServerDefaultsEnvironmentPostProcessor.java:112",
+          "has": "DEFAULT_SERVER_PROTOCOL = \"streamable\""
+        },
+        {
+          "at": "spring-boot-admin-server-mcp/src/main/java/de/codecentric/boot/admin/server/mcp/config/McpAutoConfiguration.java:50",
+          "has": "@ConditionalOnProperty(prefix = \"spring.boot.admin.mcp\""
+        }
       ]
     },
     {
@@ -636,8 +877,14 @@
       ],
       "what": "Read-only @McpTool handlers querying registered applications from InstanceRepository and fetching actuator diagnostics via ActuatorClient.",
       "proof": [
-        {"at": "spring-boot-admin-server-mcp/src/main/java/de/codecentric/boot/admin/server/mcp/tools/ApplicationTools.java:55", "has": "@McpTool(name = \"list-applications\""},
-        {"at": "spring-boot-admin-server-mcp/src/main/java/de/codecentric/boot/admin/server/mcp/tools/ActuatorClient.java:89", "has": "this.instanceRepository.findByName(applicationName)"}
+        {
+          "at": "spring-boot-admin-server-mcp/src/main/java/de/codecentric/boot/admin/server/mcp/tools/ApplicationTools.java:55",
+          "has": "@McpTool(name = \"list-applications\""
+        },
+        {
+          "at": "spring-boot-admin-server-mcp/src/main/java/de/codecentric/boot/admin/server/mcp/tools/ActuatorClient.java:89",
+          "has": "this.instanceRepository.findByName(applicationName)"
+        }
       ]
     },
     {
@@ -650,8 +897,14 @@
       ],
       "what": "Mutating @McpTool handlers that inspect or update remote log levels and invoke actuator /restart or /refresh operations on monitored instances.",
       "proof": [
-        {"at": "spring-boot-admin-server-mcp/src/main/java/de/codecentric/boot/admin/server/mcp/tools/LoggersTools.java:112", "has": "@McpTool(name = \"set-logger-level\""},
-        {"at": "spring-boot-admin-server-mcp/src/main/java/de/codecentric/boot/admin/server/mcp/tools/OperationsTools.java:56", "has": "@McpTool(name = \"restart-application\""}
+        {
+          "at": "spring-boot-admin-server-mcp/src/main/java/de/codecentric/boot/admin/server/mcp/tools/LoggersTools.java:112",
+          "has": "@McpTool(name = \"set-logger-level\""
+        },
+        {
+          "at": "spring-boot-admin-server-mcp/src/main/java/de/codecentric/boot/admin/server/mcp/tools/OperationsTools.java:56",
+          "has": "@McpTool(name = \"restart-application\""
+        }
       ]
     },
     {
@@ -665,8 +918,14 @@
       ],
       "what": "Scheduled task started on ApplicationReadyEvent that periodically posts client registration payloads to the Admin Server and deregisters on ContextClosedEvent.",
       "proof": [
-        {"at": "spring-boot-admin-client/src/main/java/de/codecentric/boot/admin/client/registration/RegistrationApplicationListener.java:99", "has": "taskScheduler.scheduleAtFixedRate(registrator::register, registerPeriod)"},
-        {"at": "spring-boot-admin-client/src/main/java/de/codecentric/boot/admin/client/registration/RestClientRegistrationClient.java:40", "has": "this.restClient.post()"}
+        {
+          "at": "spring-boot-admin-client/src/main/java/de/codecentric/boot/admin/client/registration/RegistrationApplicationListener.java:99",
+          "has": "taskScheduler.scheduleAtFixedRate(registrator::register, registerPeriod)"
+        },
+        {
+          "at": "spring-boot-admin-client/src/main/java/de/codecentric/boot/admin/client/registration/RestClientRegistrationClient.java:40",
+          "has": "this.restClient.post()"
+        }
       ]
     },
     {
@@ -684,29 +943,42 @@
       ],
       "what": "Factory and metadata contributors building the client Application descriptor including service URL, management URL, health URL, startup date, and Cloud Foundry VCAP metadata.",
       "proof": [
-        {"at": "spring-boot-admin-client/src/main/java/de/codecentric/boot/admin/client/registration/DefaultApplicationRegistrator.java:55", "has": "this.applicationFactory.createApplication()"},
-        {"at": "spring-boot-admin-client/src/main/java/de/codecentric/boot/admin/client/config/CloudFoundryApplicationProperties.java:26", "has": "@ConfigurationProperties(\"vcap.application\")"}
+        {
+          "at": "spring-boot-admin-client/src/main/java/de/codecentric/boot/admin/client/registration/DefaultApplicationRegistrator.java:55",
+          "has": "this.applicationFactory.createApplication()"
+        },
+        {
+          "at": "spring-boot-admin-client/src/main/java/de/codecentric/boot/admin/client/config/CloudFoundryApplicationProperties.java:26",
+          "has": "@ConfigurationProperties(\"vcap.application\")"
+        }
       ]
     },
     {
       "name": "Instance Event Log",
       "type": "entità",
       "inside": "Event Store and State",
-      "on": ["Event Store and State"],
+      "on": [
+        "Event Store and State"
+      ],
       "members": [
         "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/domain/events",
         "store:event_store/spring-boot-admin-event-store"
       ],
       "what": "Append-only per-instance event stream recording registration, status changes, endpoint detection, info updates, and deregistration.",
       "proof": [
-        {"at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/eventstore/ConcurrentMapEventStore.java:88", "has": "public Mono<Void> append(List<InstanceEvent> events)"}
+        {
+          "at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/eventstore/ConcurrentMapEventStore.java:88",
+          "has": "public Mono<Void> append(List<InstanceEvent> events)"
+        }
       ]
     },
     {
       "name": "Instance Snapshot",
       "type": "entità",
       "inside": "Event Store and State",
-      "on": ["Event Store and State"],
+      "on": [
+        "Event Store and State"
+      ],
       "members": [
         "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/domain/entities/Instance.java",
         "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/domain/values",
@@ -714,70 +986,95 @@
       ],
       "what": "Materialized projection of each monitored instance's registration, status, endpoints, info, and version held in SnapshottingInstanceRepository.",
       "proof": [
-        {"at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/domain/entities/SnapshottingInstanceRepository.java:48", "has": "snapshots = new ConcurrentHashMap<>()"}
+        {
+          "at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/domain/entities/SnapshottingInstanceRepository.java:48",
+          "has": "snapshots = new ConcurrentHashMap<>()"
+        }
       ]
     },
     {
       "name": "Notification Filter",
       "type": "entità",
       "inside": "Event Store and State",
-      "on": ["Event Store and State"],
+      "on": [
+        "Event Store and State"
+      ],
       "members": [
         "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/notify/filter/NotificationFilter.java",
         "store:notification_filters/spring-boot-admin-notification-filters"
       ],
       "what": "Optional expiring mute rule suppressing notifications for an application name or instance ID, stored locally or in Hazelcast.",
       "proof": [
-        {"at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/config/AdminServerHazelcastAutoConfiguration.java:58", "has": "DEFAULT_NAME_NOTIFICATION_FILTERS_MAP"}
+        {
+          "at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/config/AdminServerHazelcastAutoConfiguration.java:58",
+          "has": "DEFAULT_NAME_NOTIFICATION_FILTERS_MAP"
+        }
       ]
     },
     {
       "name": "Sent Notification Marker",
       "type": "entità",
       "inside": "Event Store and State",
-      "on": ["Event Store and State"],
+      "on": [
+        "Event Store and State"
+      ],
       "members": [
         "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/notify/HazelcastNotificationTrigger.java",
         "store:sent_notifications/spring-boot-admin-sent-notifications"
       ],
       "what": "Last notified event version per instance shared across a Hazelcast cluster to prevent duplicate alerts.",
       "proof": [
-        {"at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/config/AdminServerHazelcastAutoConfiguration.java:56", "has": "DEFAULT_NAME_SENT_NOTIFICATIONS_MAP"}
+        {
+          "at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/config/AdminServerHazelcastAutoConfiguration.java:56",
+          "has": "DEFAULT_NAME_SENT_NOTIFICATIONS_MAP"
+        }
       ]
     },
     {
       "name": "Health Groups Cache",
       "type": "entità",
       "inside": "Event Store and State",
-      "on": ["Event Store and State"],
+      "on": [
+        "Event Store and State"
+      ],
       "members": [
         "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/services/InMemoryHealthGroupsCache.java",
         "store:memory/health_groups_cache"
       ],
       "what": "In-memory map caching discovered Spring Boot health groups per instance ID.",
       "proof": [
-        {"at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/services/InMemoryHealthGroupsCache.java:39", "has": "this.cache.put(instanceId, List.copyOf(groups))"}
+        {
+          "at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/services/InMemoryHealthGroupsCache.java:39",
+          "has": "this.cache.put(instanceId, List.copyOf(groups))"
+        }
       ]
     },
     {
       "name": "Per-Instance Cookie Jar",
       "type": "entità",
       "inside": "Event Store and State",
-      "on": ["Event Store and State"],
+      "on": [
+        "Event Store and State"
+      ],
       "members": [
         "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/client/cookies",
         "store:memory/per_instance_cookies"
       ],
       "what": "In-memory HTTP cookie store isolated per monitored instance and cleaned up upon deregistration.",
       "proof": [
-        {"at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/client/cookies/JdkPerInstanceCookieStore.java:108", "has": "getCookieHandler(instanceId).put(requestUrl, headers)"}
+        {
+          "at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/client/cookies/JdkPerInstanceCookieStore.java:108",
+          "has": "getCookieHandler(instanceId).put(requestUrl, headers)"
+        }
       ]
     },
     {
       "name": "Servlet Sample Server",
       "type": "applicazione",
       "inside": "Sample Applications",
-      "on": ["Browser"],
+      "on": [
+        "Browser"
+      ],
       "members": [
         "spring-boot-admin-samples/spring-boot-admin-sample-servlet",
         "spring-boot-admin-samples/spring-boot-admin-sample-custom-ui",
@@ -786,8 +1083,14 @@
       ],
       "what": "Primary runnable Spring MVC sample packaging Admin Server, Admin Web UI, self-registering client, custom UI extension, JDBC sessions, Quartz jobs, Jolokia, and CycloneDX SBOM.",
       "proof": [
-        {"at": "spring-boot-admin-samples/spring-boot-admin-sample-servlet/src/main/java/de/codecentric/boot/admin/sample/SpringBootAdminServletApplication.java:52", "has": "public static void main(String[] args)"},
-        {"at": "spring-boot-admin-samples/spring-boot-admin-sample-custom-ui/pom.xml:22", "has": "<artifactId>spring-boot-admin-sample-custom-ui</artifactId>"}
+        {
+          "at": "spring-boot-admin-samples/spring-boot-admin-sample-servlet/src/main/java/de/codecentric/boot/admin/sample/SpringBootAdminServletApplication.java:52",
+          "has": "public static void main(String[] args)"
+        },
+        {
+          "at": "spring-boot-admin-samples/spring-boot-admin-sample-custom-ui/pom.xml:22",
+          "has": "<artifactId>spring-boot-admin-sample-custom-ui</artifactId>"
+        }
       ]
     },
     {
@@ -801,8 +1104,14 @@
       ],
       "what": "Spring Security filter chain for the servlet sample supporting form login at /login, HTTP Basic for API clients, CSRF cookie tokens, and an insecure permit-all profile.",
       "proof": [
-        {"at": "spring-boot-admin-samples/spring-boot-admin-sample-servlet/src/main/java/de/codecentric/boot/admin/sample/SecuritySecureConfig.java:80", "has": "formLogin.loginPage(this.adminServer.path(\"/login\"))"},
-        {"at": "spring-boot-admin-samples/spring-boot-admin-sample-servlet/src/main/java/de/codecentric/boot/admin/sample/SecuritySecureConfig.java:82", "has": ".httpBasic(Customizer.withDefaults())"}
+        {
+          "at": "spring-boot-admin-samples/spring-boot-admin-sample-servlet/src/main/java/de/codecentric/boot/admin/sample/SecuritySecureConfig.java:80",
+          "has": "formLogin.loginPage(this.adminServer.path(\"/login\"))"
+        },
+        {
+          "at": "spring-boot-admin-samples/spring-boot-admin-sample-servlet/src/main/java/de/codecentric/boot/admin/sample/SecuritySecureConfig.java:82",
+          "has": ".httpBasic(Customizer.withDefaults())"
+        }
       ]
     },
     {
@@ -814,14 +1123,19 @@
       ],
       "what": "Demo Quartz jobs configured in the servlet sample to populate the Actuator Quartz inspection view.",
       "proof": [
-        {"at": "spring-boot-admin-samples/spring-boot-admin-sample-servlet/src/main/java/de/codecentric/boot/admin/sample/QuartzJobsConfiguration.java:76", "has": "withIntervalInSeconds(10).repeatForever()"}
+        {
+          "at": "spring-boot-admin-samples/spring-boot-admin-sample-servlet/src/main/java/de/codecentric/boot/admin/sample/QuartzJobsConfiguration.java:76",
+          "has": "withIntervalInSeconds(10).repeatForever()"
+        }
       ]
     },
     {
       "name": "Reactive and Clustered Sample Servers",
       "type": "applicazione",
       "inside": "Sample Applications",
-      "on": ["Browser"],
+      "on": [
+        "Browser"
+      ],
       "members": [
         "spring-boot-admin-samples/spring-boot-admin-sample-reactive",
         "spring-boot-admin-samples/spring-boot-admin-sample-hazelcast",
@@ -832,8 +1146,14 @@
       ],
       "what": "Additional runnable sample servers showcasing WebFlux reactive hosting, Hazelcast clustering, MCP server integration, and Eureka/Consul/ZooKeeper discovery.",
       "proof": [
-        {"at": "spring-boot-admin-samples/spring-boot-admin-sample-reactive/src/main/java/de/codecentric/boot/admin/sample/SpringBootAdminReactiveApplication.java:48", "has": "public static void main(String[] args)"},
-        {"at": "spring-boot-admin-samples/spring-boot-admin-sample-mcp/src/main/java/de/codecentric/boot/admin/sample/mcp/SpringBootAdminMcpApplication.java:28", "has": "public static void main(String[] args)"}
+        {
+          "at": "spring-boot-admin-samples/spring-boot-admin-sample-reactive/src/main/java/de/codecentric/boot/admin/sample/SpringBootAdminReactiveApplication.java:48",
+          "has": "public static void main(String[] args)"
+        },
+        {
+          "at": "spring-boot-admin-samples/spring-boot-admin-sample-mcp/src/main/java/de/codecentric/boot/admin/sample/mcp/SpringBootAdminMcpApplication.java:28",
+          "has": "public static void main(String[] args)"
+        }
       ]
     },
     {
@@ -848,47 +1168,74 @@
       ],
       "what": "Local log files written under target/*.log by runnable sample servers and read back through the Actuator /logfile endpoint.",
       "proof": [
-        {"at": "spring-boot-admin-samples/spring-boot-admin-sample-servlet/src/main/resources/application.yml:12", "has": "name: \"target/boot-admin-sample-servlet.log\""}
+        {
+          "at": "spring-boot-admin-samples/spring-boot-admin-sample-servlet/src/main/resources/application.yml:12",
+          "has": "name: \"target/boot-admin-sample-servlet.log\""
+        }
       ]
     },
     {
       "name": "Operations Engineer",
       "type": "attore",
       "position": "external",
-      "evidence": ["README.md:30", "spring-boot-admin-server-ui/src/main/frontend/views/applications/index.vue:21"],
+      "evidence": [
+        "README.md:30",
+        "spring-boot-admin-server-ui/src/main/frontend/views/applications/index.vue:21"
+      ],
       "what": "Operator monitoring application health, inspecting actuator diagnostics, muting alerts, and executing runtime actions in the browser UI.",
       "proof": [
-        {"at": "README.md:30", "has": "operations teams monitor production"}
+        {
+          "at": "README.md:30",
+          "has": "operations teams monitor production"
+        }
       ]
     },
     {
       "name": "Developer",
       "type": "attore",
       "position": "external",
-      "evidence": ["README.md:30", "CONTRIBUTING.md:12"],
+      "evidence": [
+        "README.md:30",
+        "CONTRIBUTING.md:12"
+      ],
       "what": "Developer integrating the client library, customizing UI extensions, or building, testing, and releasing Spring Boot Admin.",
       "proof": [
-        {"at": "README.md:30", "has": "Development teams diagnose issues"}
+        {
+          "at": "README.md:30",
+          "has": "Development teams diagnose issues"
+        }
       ]
     },
     {
       "name": "AI Assistant Client",
       "type": "attore",
       "position": "external",
-      "evidence": ["spring-boot-admin-server-mcp/pom.xml:25", "spring-boot-admin-server-mcp/src/main/java/de/codecentric/boot/admin/server/mcp/config/McpServerDefaultsEnvironmentPostProcessor.java:68"],
+      "evidence": [
+        "spring-boot-admin-server-mcp/pom.xml:25",
+        "spring-boot-admin-server-mcp/src/main/java/de/codecentric/boot/admin/server/mcp/config/McpServerDefaultsEnvironmentPostProcessor.java:68"
+      ],
       "what": "External MCP client or AI agent querying registered Spring Boot applications and invoking actuator tools over POST /mcp.",
       "proof": [
-        {"at": "spring-boot-admin-server-mcp/pom.xml:25", "has": "Model Context Protocol"}
+        {
+          "at": "spring-boot-admin-server-mcp/pom.xml:25",
+          "has": "Model Context Protocol"
+        }
       ]
     },
     {
       "name": "Browser",
       "type": "dispositivo",
       "position": "external",
-      "evidence": ["spring-boot-admin-server-ui/package.json:109", "spring-boot-admin-e2e/playwright.config.ts:75"],
+      "evidence": [
+        "spring-boot-admin-server-ui/package.json:109",
+        "spring-boot-admin-e2e/playwright.config.ts:75"
+      ],
       "what": "Web browser hosting the Admin Web UI, Sample Applications UI, and Documentation Site.",
       "proof": [
-        {"at": "spring-boot-admin-server-ui/package.json:109", "has": "\"browserslist\""}
+        {
+          "at": "spring-boot-admin-server-ui/package.json:109",
+          "has": "\"browserslist\""
+        }
       ]
     },
     {
@@ -904,7 +1251,10 @@
       ],
       "what": "External Spring Boot application registered via HTTP or service discovery whose Actuator endpoints are polled and proxied.",
       "proof": [
-        {"at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/services/StatusUpdater.java:94", "has": ".uri(Endpoint.HEALTH)"}
+        {
+          "at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/services/StatusUpdater.java:94",
+          "has": ".uri(Endpoint.HEALTH)"
+        }
       ]
     },
     {
@@ -921,7 +1271,10 @@
       ],
       "what": "Optional distributed in-memory data grid backing replicated event stores, sent-notification deduplication maps, and notification filters across Admin Server clusters.",
       "proof": [
-        {"at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/eventstore/HazelcastEventStore.java:35", "has": "public class HazelcastEventStore"}
+        {
+          "at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/eventstore/HazelcastEventStore.java:35",
+          "has": "public class HazelcastEventStore"
+        }
       ]
     },
     {
@@ -936,7 +1289,10 @@
       ],
       "what": "External SMTP relay used by MailNotifier to deliver HTML status-change emails.",
       "proof": [
-        {"at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/notify/MailNotifier.java:104", "has": "mailSender.send(mimeMessage)"}
+        {
+          "at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/notify/MailNotifier.java:104",
+          "has": "mailSender.send(mimeMessage)"
+        }
       ]
     },
     {
@@ -952,7 +1308,10 @@
       ],
       "what": "Slack incoming webhook receiving formatted instance status alerts.",
       "proof": [
-        {"at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/notify/SlackNotifier.java:80", "has": "restTemplate.postForEntity(webhookUrl"}
+        {
+          "at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/notify/SlackNotifier.java:80",
+          "has": "restTemplate.postForEntity(webhookUrl"
+        }
       ]
     },
     {
@@ -968,7 +1327,10 @@
       ],
       "what": "Discord channel webhook receiving status change notifications.",
       "proof": [
-        {"at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/notify/DiscordNotifier.java:80", "has": "restTemplate.postForEntity(webhookUrl"}
+        {
+          "at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/notify/DiscordNotifier.java:80",
+          "has": "restTemplate.postForEntity(webhookUrl"
+        }
       ]
     },
     {
@@ -984,7 +1346,10 @@
       ],
       "what": "Telegram Bot API endpoint delivering status alert messages to configured chats.",
       "proof": [
-        {"at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/notify/TelegramNotifier.java:81", "has": "restTemplate.getForObject(buildUrl()"}
+        {
+          "at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/notify/TelegramNotifier.java:81",
+          "has": "restTemplate.getForObject(buildUrl()"
+        }
       ]
     },
     {
@@ -1000,7 +1365,10 @@
       ],
       "what": "PagerDuty Events API triggered on instance outage and resolved on recovery.",
       "proof": [
-        {"at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/notify/PagerdutyNotifier.java:93", "has": "restTemplate.postForEntity(url, createPagerdutyEvent"}
+        {
+          "at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/notify/PagerdutyNotifier.java:93",
+          "has": "restTemplate.postForEntity(url, createPagerdutyEvent"
+        }
       ]
     },
     {
@@ -1016,7 +1384,10 @@
       ],
       "what": "OpsGenie Alert API creating and closing incidents for instance status transitions.",
       "proof": [
-        {"at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/notify/OpsGenieNotifier.java:110", "has": "restTemplate.exchange(buildUrl(event, instance)"}
+        {
+          "at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/notify/OpsGenieNotifier.java:110",
+          "has": "restTemplate.exchange(buildUrl(event, instance)"
+        }
       ]
     },
     {
@@ -1032,7 +1403,10 @@
       ],
       "what": "Mattermost webhook endpoint receiving status alerts.",
       "proof": [
-        {"at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/notify/MattermostNotifier.java:74", "has": "restTemplate.postForEntity(apiUrl"}
+        {
+          "at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/notify/MattermostNotifier.java:74",
+          "has": "restTemplate.postForEntity(apiUrl"
+        }
       ]
     },
     {
@@ -1048,7 +1422,10 @@
       ],
       "what": "Rocket.Chat chat.postMessage API receiving status notifications.",
       "proof": [
-        {"at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/notify/RocketChatNotifier.java:78", "has": "restTemplate.exchange(getUri(), HttpMethod.POST"}
+        {
+          "at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/notify/RocketChatNotifier.java:78",
+          "has": "restTemplate.exchange(getUri(), HttpMethod.POST"
+        }
       ]
     },
     {
@@ -1064,7 +1441,10 @@
       ],
       "what": "Cisco Webex messages API receiving status notifications.",
       "proof": [
-        {"at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/notify/WebexNotifier.java:100", "has": "restTemplate.postForEntity(url,"}
+        {
+          "at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/notify/WebexNotifier.java:100",
+          "has": "restTemplate.postForEntity(url,"
+        }
       ]
     },
     {
@@ -1079,7 +1459,10 @@
       ],
       "what": "Microsoft Teams incoming webhook receiving status change cards.",
       "proof": [
-        {"at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/notify/MicrosoftTeamsNotifier.java:168", "has": "this.restTemplate.postForEntity(uri"}
+        {
+          "at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/notify/MicrosoftTeamsNotifier.java:168",
+          "has": "this.restTemplate.postForEntity(uri"
+        }
       ]
     },
     {
@@ -1097,7 +1480,10 @@
       ],
       "what": "Secondary chat webhook targets supported by DingTalkNotifier, FeiShuNotifier, HipchatNotifier, and LetsChatNotifier.",
       "proof": [
-        {"at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/notify/DingTalkNotifier.java:71", "has": "restTemplate.postForEntity(buildUrl()"}
+        {
+          "at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/notify/DingTalkNotifier.java:71",
+          "has": "restTemplate.postForEntity(buildUrl()"
+        }
       ]
     },
     {
@@ -1114,7 +1500,10 @@
       ],
       "what": "Netflix Eureka service registry providing discovered application instances and metadata.",
       "proof": [
-        {"at": "spring-boot-admin-server-cloud/src/main/java/de/codecentric/boot/admin/server/cloud/discovery/EurekaServiceInstanceConverter.java:41", "has": "EurekaServiceInstance"}
+        {
+          "at": "spring-boot-admin-server-cloud/src/main/java/de/codecentric/boot/admin/server/cloud/discovery/EurekaServiceInstanceConverter.java:41",
+          "has": "EurekaServiceInstance"
+        }
       ]
     },
     {
@@ -1131,7 +1520,10 @@
       ],
       "what": "HashiCorp Consul catalog supplying service instances to the Consul sample and Cloud Discovery Adapter.",
       "proof": [
-        {"at": "spring-boot-admin-samples/spring-boot-admin-sample-consul/docker-compose.yml:3", "has": "image: hashicorp/consul"}
+        {
+          "at": "spring-boot-admin-samples/spring-boot-admin-sample-consul/docker-compose.yml:3",
+          "has": "image: hashicorp/consul"
+        }
       ]
     },
     {
@@ -1148,7 +1540,10 @@
       ],
       "what": "Apache ZooKeeper coordination service supplying discovered instances to the ZooKeeper sample.",
       "proof": [
-        {"at": "spring-boot-admin-samples/spring-boot-admin-sample-zookeeper/docker-compose.yml:3", "has": "image: zookeeper"}
+        {
+          "at": "spring-boot-admin-samples/spring-boot-admin-sample-zookeeper/docker-compose.yml:3",
+          "has": "image: zookeeper"
+        }
       ]
     },
     {
@@ -1164,7 +1559,10 @@
       ],
       "what": "Kubernetes control-plane API queried by Spring Cloud Kubernetes discovery clients and converted by KubernetesServiceInstanceConverter.",
       "proof": [
-        {"at": "spring-boot-admin-server-cloud/src/main/java/de/codecentric/boot/admin/server/cloud/discovery/KubernetesServiceInstanceConverter.java:24", "has": "KubernetesServiceInstanceConverter"}
+        {
+          "at": "spring-boot-admin-server-cloud/src/main/java/de/codecentric/boot/admin/server/cloud/discovery/KubernetesServiceInstanceConverter.java:24",
+          "has": "KubernetesServiceInstanceConverter"
+        }
       ]
     },
     {
@@ -1181,7 +1579,10 @@
       ],
       "what": "Cloud Foundry GoRouter and VCAP environment supplying app/instance routing headers and identity metadata.",
       "proof": [
-        {"at": "spring-boot-admin-client/src/main/java/de/codecentric/boot/admin/client/config/CloudFoundryApplicationProperties.java:26", "has": "@ConfigurationProperties(\"vcap.application\")"}
+        {
+          "at": "spring-boot-admin-client/src/main/java/de/codecentric/boot/admin/client/config/CloudFoundryApplicationProperties.java:26",
+          "has": "@ConfigurationProperties(\"vcap.application\")"
+        }
       ]
     },
     {
@@ -1197,7 +1598,10 @@
       ],
       "what": "Embedded HSQLDB database backing Spring Session JDBC storage in the servlet sample application.",
       "proof": [
-        {"at": "spring-boot-admin-samples/spring-boot-admin-sample-servlet/pom.xml:77", "has": "<artifactId>hsqldb</artifactId>"}
+        {
+          "at": "spring-boot-admin-samples/spring-boot-admin-sample-servlet/pom.xml:77",
+          "has": "<artifactId>hsqldb</artifactId>"
+        }
       ]
     },
     {
@@ -1215,7 +1619,10 @@
       ],
       "what": "CI/CD platform running Maven builds, coverage, Playwright E2E smoke tests, Semgrep scans, documentation builds, and releases.",
       "proof": [
-        {"at": ".github/workflows/build-feature.yml:1", "has": "name: Build Pull Request"}
+        {
+          "at": ".github/workflows/build-feature.yml:1",
+          "has": "name: Build Pull Request"
+        }
       ]
     },
     {
@@ -1233,7 +1640,10 @@
       ],
       "what": "GitHub Packages Maven snapshot repository, GitHub Releases, and issue metrics API.",
       "proof": [
-        {"at": "pom.xml:616", "has": "https://maven.pkg.github.com/codecentric/spring-boot-admin"}
+        {
+          "at": "pom.xml:616",
+          "has": "https://maven.pkg.github.com/codecentric/spring-boot-admin"
+        }
       ]
     },
     {
@@ -1250,7 +1660,10 @@
       ],
       "what": "Static web hosting publishing the built Docusaurus documentation site from the gh-pages branch.",
       "proof": [
-        {"at": ".github/workflows/build-main.yml:102", "has": "JamesIves/github-pages-deploy-action"}
+        {
+          "at": ".github/workflows/build-main.yml:102",
+          "has": "JamesIves/github-pages-deploy-action"
+        }
       ]
     },
     {
@@ -1267,7 +1680,10 @@
       ],
       "what": "Sonatype Central Portal receiving GPG-signed Maven release artifacts.",
       "proof": [
-        {"at": "pom.xml:532", "has": "<artifactId>central-publishing-maven-plugin</artifactId>"}
+        {
+          "at": "pom.xml:532",
+          "has": "<artifactId>central-publishing-maven-plugin</artifactId>"
+        }
       ]
     },
     {
@@ -1283,7 +1699,10 @@
       ],
       "what": "Coverage tracking service receiving JaCoCo coverage reports from main branch builds.",
       "proof": [
-        {"at": ".github/workflows/build-main.yml:56", "has": "codecov/codecov-action"}
+        {
+          "at": ".github/workflows/build-main.yml:56",
+          "has": "codecov/codecov-action"
+        }
       ]
     }
   ],
@@ -1291,7 +1710,9 @@
     {
       "name": "Form sign-in and session creation",
       "area": "accesso e identità",
-      "types": ["funzionale"],
+      "types": [
+        "funzionale"
+      ],
       "nodes": [
         "Operations Engineer",
         "Sign-in Screen",
@@ -1343,17 +1764,31 @@
         }
       ],
       "entries": [
-        {"node": "Operations Engineer", "kind": "controllo dell'interfaccia", "what": "Sign-in form submission on /login"}
+        {
+          "node": "Operations Engineer",
+          "kind": "controllo dell'interfaccia",
+          "what": "Sign-in form submission on /login"
+        }
       ],
       "effects": [
-        {"node": "HSQLDB", "kind": "state change", "what": "HTTP session persisted in JDBC session store"},
-        {"node": "Applications Overview", "kind": "shown value", "what": "Authenticated applications dashboard rendered"}
+        {
+          "node": "HSQLDB",
+          "kind": "state change",
+          "what": "HTTP session persisted in JDBC session store"
+        },
+        {
+          "node": "Applications Overview",
+          "kind": "shown value",
+          "what": "Authenticated applications dashboard rendered"
+        }
       ]
     },
     {
       "name": "Session sign-out",
       "area": "accesso e identità",
-      "types": ["funzionale"],
+      "types": [
+        "funzionale"
+      ],
       "nodes": [
         "Operations Engineer",
         "About and Custom Extension Views",
@@ -1396,17 +1831,31 @@
         }
       ],
       "entries": [
-        {"node": "Operations Engineer", "kind": "controllo dell'interfaccia", "what": "Logout button in user dropdown menu"}
+        {
+          "node": "Operations Engineer",
+          "kind": "controllo dell'interfaccia",
+          "what": "Logout button in user dropdown menu"
+        }
       ],
       "effects": [
-        {"node": "HSQLDB", "kind": "state change", "what": "Authenticated session invalidated"},
-        {"node": "Sign-in Screen", "kind": "shown value", "what": "Login page rendered with logout confirmation banner"}
+        {
+          "node": "HSQLDB",
+          "kind": "state change",
+          "what": "Authenticated session invalidated"
+        },
+        {
+          "node": "Sign-in Screen",
+          "kind": "shown value",
+          "what": "Login page rendered with logout confirmation banner"
+        }
       ]
     },
     {
       "name": "Client self-registration",
       "area": "funzioni principali",
-      "types": ["operativo"],
+      "types": [
+        "operativo"
+      ],
       "nodes": [
         "Monitored Spring Boot Application",
         "Scheduled Client Registrator",
@@ -1467,17 +1916,31 @@
         }
       ],
       "entries": [
-        {"node": "Monitored Spring Boot Application", "kind": "avvio di un processo", "what": "ApplicationReadyEvent and fixed-rate registration scheduler"}
+        {
+          "node": "Monitored Spring Boot Application",
+          "kind": "avvio di un processo",
+          "what": "ApplicationReadyEvent and fixed-rate registration scheduler"
+        }
       ],
       "effects": [
-        {"node": "Instance Event Log", "kind": "state change", "what": "Registration event appended to event store"},
-        {"node": "Instance Snapshot", "kind": "state change", "what": "Registered instance materialized in snapshot map"}
+        {
+          "node": "Instance Event Log",
+          "kind": "state change",
+          "what": "Registration event appended to event store"
+        },
+        {
+          "node": "Instance Snapshot",
+          "kind": "state change",
+          "what": "Registered instance materialized in snapshot map"
+        }
       ]
     },
     {
       "name": "Client shutdown deregistration",
       "area": "funzioni principali",
-      "types": ["operativo"],
+      "types": [
+        "operativo"
+      ],
       "nodes": [
         "Monitored Spring Boot Application",
         "Scheduled Client Registrator",
@@ -1538,17 +2001,31 @@
         }
       ],
       "entries": [
-        {"node": "Monitored Spring Boot Application", "kind": "evento del sistema operativo", "what": "ContextClosedEvent on client shutdown"}
+        {
+          "node": "Monitored Spring Boot Application",
+          "kind": "evento del sistema operativo",
+          "what": "ContextClosedEvent on client shutdown"
+        }
       ],
       "effects": [
-        {"node": "Instance Snapshot", "kind": "state change", "what": "Instance marked deregistered"},
-        {"node": "Per-Instance Cookie Jar", "kind": "state change", "what": "Instance cookie state evicted"}
+        {
+          "node": "Instance Snapshot",
+          "kind": "state change",
+          "what": "Instance marked deregistered"
+        },
+        {
+          "node": "Per-Instance Cookie Jar",
+          "kind": "state change",
+          "what": "Instance cookie state evicted"
+        }
       ]
     },
     {
       "name": "Live applications dashboard and SSE stream",
       "area": "funzioni principali",
-      "types": ["funzionale"],
+      "types": [
+        "funzionale"
+      ],
       "nodes": [
         "Operations Engineer",
         "UI Assets and Settings Server",
@@ -1617,17 +2094,31 @@
         }
       ],
       "entries": [
-        {"node": "Operations Engineer", "kind": "rotta", "what": "Browser navigation to /applications or /wallboard"}
+        {
+          "node": "Operations Engineer",
+          "kind": "rotta",
+          "what": "Browser navigation to /applications or /wallboard"
+        }
       ],
       "effects": [
-        {"node": "Applications Overview", "kind": "shown value", "what": "Live application and instance status list updated"},
-        {"node": "Wallboard", "kind": "shown value", "what": "Live hexagonal wallboard status cells updated"}
+        {
+          "node": "Applications Overview",
+          "kind": "shown value",
+          "what": "Live application and instance status list updated"
+        },
+        {
+          "node": "Wallboard",
+          "kind": "shown value",
+          "what": "Live hexagonal wallboard status cells updated"
+        }
       ]
     },
     {
       "name": "Real-time event journal streaming",
       "area": "funzioni principali",
-      "types": ["funzionale"],
+      "types": [
+        "funzionale"
+      ],
       "nodes": [
         "Operations Engineer",
         "Event Journal",
@@ -1678,16 +2169,26 @@
         }
       ],
       "entries": [
-        {"node": "Operations Engineer", "kind": "rotta", "what": "Navigation to /journal view"}
+        {
+          "node": "Operations Engineer",
+          "kind": "rotta",
+          "what": "Navigation to /journal view"
+        }
       ],
       "effects": [
-        {"node": "Event Journal", "kind": "shown value", "what": "Live deduplicated instance event journal displayed"}
+        {
+          "node": "Event Journal",
+          "kind": "shown value",
+          "what": "Live deduplicated instance event journal displayed"
+        }
       ]
     },
     {
       "name": "Periodic instance health polling and health group caching",
       "area": "funzioni principali",
-      "types": ["operativo"],
+      "types": [
+        "operativo"
+      ],
       "nodes": [
         "Status Polling Trigger",
         "Instance HTTP Client",
@@ -1747,17 +2248,31 @@
         }
       ],
       "entries": [
-        {"node": "Status Polling Trigger", "kind": "orario", "what": "IntervalCheck periodic status polling and registration event trigger"}
+        {
+          "node": "Status Polling Trigger",
+          "kind": "orario",
+          "what": "IntervalCheck periodic status polling and registration event trigger"
+        }
       ],
       "effects": [
-        {"node": "Health Groups Cache", "kind": "state change", "what": "Cached health groups updated for instance"},
-        {"node": "Instance Snapshot", "kind": "state change", "what": "Instance health status updated"}
+        {
+          "node": "Health Groups Cache",
+          "kind": "state change",
+          "what": "Cached health groups updated for instance"
+        },
+        {
+          "node": "Instance Snapshot",
+          "kind": "state change",
+          "what": "Instance health status updated"
+        }
       ]
     },
     {
       "name": "Actuator endpoint detection and info polling",
       "area": "funzioni principali",
-      "types": ["operativo"],
+      "types": [
+        "operativo"
+      ],
       "nodes": [
         "Instance Event Log",
         "Endpoint Detection Trigger",
@@ -1770,10 +2285,10 @@
         {
           "from": "Instance Event Log",
           "to": "Endpoint Detection Trigger",
-          "data": "InstanceStatusChangedEvent or registration update",
+          "data": "React to a status change or an updated registration.",
           "kind": "attiva",
-          "cite": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/services/EndpointDetectionTrigger.java:30",
-          "has": "public class EndpointDetectionTrigger"
+          "cite": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/services/EndpointDetectionTrigger.java:44",
+          "has": "event instanceof InstanceStatusChangedEvent"
         },
         {
           "from": "Endpoint Detection Trigger",
@@ -1802,10 +2317,10 @@
         {
           "from": "Instance Event Log",
           "to": "Info Polling Trigger",
-          "data": "endpoint detection or periodic info check trigger",
+          "data": "Filter instance events that trigger an information refresh.",
           "kind": "attiva",
-          "cite": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/services/InfoUpdateTrigger.java:38",
-          "has": "public class InfoUpdateTrigger"
+          "cite": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/services/InfoUpdateTrigger.java:70",
+          "has": "event instanceof InstanceEndpointsDetectedEvent"
         },
         {
           "from": "Info Polling Trigger",
@@ -1833,16 +2348,26 @@
         }
       ],
       "entries": [
-        {"node": "Instance Event Log", "kind": "cambio di un dato", "what": "Instance status change, endpoint detection, or periodic info interval"}
+        {
+          "node": "Instance Event Log",
+          "kind": "cambio di un dato",
+          "what": "Instance status change, endpoint detection, or periodic info interval"
+        }
       ],
       "effects": [
-        {"node": "Instance Snapshot", "kind": "state change", "what": "Available actuator endpoints and /info metadata stored on instance"}
+        {
+          "node": "Instance Snapshot",
+          "kind": "state change",
+          "what": "Available actuator endpoints and /info metadata stored on instance"
+        }
       ]
     },
     {
       "name": "Instance details and diagnostics inspection",
       "area": "funzioni principali",
-      "types": ["funzionale"],
+      "types": [
+        "funzionale"
+      ],
       "nodes": [
         "Operations Engineer",
         "Instance Details and Health Screen",
@@ -1938,17 +2463,31 @@
         }
       ],
       "entries": [
-        {"node": "Operations Engineer", "kind": "rotta", "what": "Navigation to instance details or diagnostics views"}
+        {
+          "node": "Operations Engineer",
+          "kind": "rotta",
+          "what": "Navigation to instance details or diagnostics views"
+        }
       ],
       "effects": [
-        {"node": "Monitored Spring Boot Application", "kind": "external message", "what": "Actuator diagnostic endpoints queried"},
-        {"node": "Instance Registration and Events API", "kind": "shown value", "what": "Health groups and diagnostics responses returned to browser"}
+        {
+          "node": "Monitored Spring Boot Application",
+          "kind": "external message",
+          "what": "Actuator diagnostic endpoints queried"
+        },
+        {
+          "node": "Instance Registration and Events API",
+          "kind": "shown value",
+          "what": "Health groups and diagnostics responses returned to browser"
+        }
       ]
     },
     {
       "name": "Remote logger level configuration and live logfile tailing",
       "area": "amministrazione",
-      "types": ["funzionale"],
+      "types": [
+        "funzionale"
+      ],
       "nodes": [
         "Operations Engineer",
         "Loggers and Logfile Screens",
@@ -1988,7 +2527,7 @@
           "to": "Instance HTTP Client",
           "data": "proxied single-instance or application-wide logger/logfile request",
           "kind": "chiama",
-          "cite": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/servlet/InstancesProxyController.java:105",
+          "cite": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/servlet/InstancesProxyController.java:104",
           "has": "this.instanceWebProxy"
         },
         {
@@ -2009,16 +2548,26 @@
         }
       ],
       "entries": [
-        {"node": "Operations Engineer", "kind": "controllo dell'interfaccia", "what": "Logger level buttons and logfile viewer on /instances/:id/loggers and /logfile"}
+        {
+          "node": "Operations Engineer",
+          "kind": "controllo dell'interfaccia",
+          "what": "Logger level buttons and logfile viewer on /instances/:id/loggers and /logfile"
+        }
       ],
       "effects": [
-        {"node": "Monitored Spring Boot Application", "kind": "state change", "what": "Runtime logger threshold updated or logfile byte range streamed"}
+        {
+          "node": "Monitored Spring Boot Application",
+          "kind": "state change",
+          "what": "Runtime logger threshold updated or logfile byte range streamed"
+        }
       ]
     },
     {
       "name": "Runtime environment override, cache eviction, and lifecycle actions",
       "area": "amministrazione",
-      "types": ["funzionale"],
+      "types": [
+        "funzionale"
+      ],
       "nodes": [
         "Operations Engineer",
         "Environment and Runtime Operations Screens",
@@ -2096,17 +2645,31 @@
         }
       ],
       "entries": [
-        {"node": "Operations Engineer", "kind": "controllo dell'interfaccia", "what": "Environment manager, cache clear, refresh, restart, or shutdown buttons"}
+        {
+          "node": "Operations Engineer",
+          "kind": "controllo dell'interfaccia",
+          "what": "Environment manager, cache clear, refresh, restart, or shutdown buttons"
+        }
       ],
       "effects": [
-        {"node": "Monitored Spring Boot Application", "kind": "state change", "what": "Remote environment, cache, or lifecycle state changed"},
-        {"node": "Applications API", "kind": "state change", "what": "Discovery refresh triggered or application unregistered"}
+        {
+          "node": "Monitored Spring Boot Application",
+          "kind": "state change",
+          "what": "Remote environment, cache, or lifecycle state changed"
+        },
+        {
+          "node": "Applications API",
+          "kind": "state change",
+          "what": "Discovery refresh triggered or application unregistered"
+        }
       ]
     },
     {
       "name": "Notification mute filter creation and deletion",
       "area": "amministrazione",
-      "types": ["funzionale"],
+      "types": [
+        "funzionale"
+      ],
       "nodes": [
         "Operations Engineer",
         "Applications Overview",
@@ -2158,16 +2721,26 @@
         }
       ],
       "entries": [
-        {"node": "Operations Engineer", "kind": "controllo dell'interfaccia", "what": "Notification mute popover on /applications"}
+        {
+          "node": "Operations Engineer",
+          "kind": "controllo dell'interfaccia",
+          "what": "Notification mute popover on /applications"
+        }
       ],
       "effects": [
-        {"node": "Notification Filter", "kind": "state change", "what": "Notification suppression rule added or removed"}
+        {
+          "node": "Notification Filter",
+          "kind": "state change",
+          "what": "Notification suppression rule added or removed"
+        }
       ]
     },
     {
       "name": "Email and chat alert dispatch on status change",
       "area": "comunicazioni",
-      "types": ["operativo"],
+      "types": [
+        "operativo"
+      ],
       "nodes": [
         "Instance Event Log",
         "Instance Snapshot",
@@ -2317,19 +2890,41 @@
         }
       ],
       "entries": [
-        {"node": "Instance Event Log", "kind": "cambio di un dato", "what": "InstanceStatusChangedEvent emitted on status transition"}
+        {
+          "node": "Instance Event Log",
+          "kind": "cambio di un dato",
+          "what": "InstanceStatusChangedEvent emitted on status transition"
+        }
       ],
       "effects": [
-        {"node": "SMTP Mail Server", "kind": "external message", "what": "HTML status alert email delivered"},
-        {"node": "Slack", "kind": "external message", "what": "Chat alert posted to Slack webhook"},
-        {"node": "Pagerduty", "kind": "external message", "what": "Incident triggered or resolved in PagerDuty"},
-        {"node": "Sent Notification Marker", "kind": "state change", "what": "Notified event version recorded"}
+        {
+          "node": "SMTP Mail Server",
+          "kind": "external message",
+          "what": "HTML status alert email delivered"
+        },
+        {
+          "node": "Slack",
+          "kind": "external message",
+          "what": "Chat alert posted to Slack webhook"
+        },
+        {
+          "node": "Pagerduty",
+          "kind": "external message",
+          "what": "Incident triggered or resolved in PagerDuty"
+        },
+        {
+          "node": "Sent Notification Marker",
+          "kind": "state change",
+          "what": "Notified event version recorded"
+        }
       ]
     },
     {
       "name": "Spring Cloud service discovery synchronization",
       "area": "integrazioni esterne",
-      "types": ["operativo"],
+      "types": [
+        "operativo"
+      ],
       "nodes": [
         "Netflix Eureka",
         "Consul",
@@ -2399,19 +2994,41 @@
         }
       ],
       "entries": [
-        {"node": "Netflix Eureka", "kind": "messaggio", "what": "DiscoveryClient heartbeat, startup, or manual refresh"},
-        {"node": "Consul", "kind": "messaggio", "what": "Consul catalog discovery poll"},
-        {"node": "Apache Zookeeper", "kind": "messaggio", "what": "ZooKeeper discovery update"},
-        {"node": "Kubernetes API", "kind": "messaggio", "what": "Kubernetes endpoints discovery event"}
+        {
+          "node": "Netflix Eureka",
+          "kind": "messaggio",
+          "what": "DiscoveryClient heartbeat, startup, or manual refresh"
+        },
+        {
+          "node": "Consul",
+          "kind": "messaggio",
+          "what": "Consul catalog discovery poll"
+        },
+        {
+          "node": "Apache Zookeeper",
+          "kind": "messaggio",
+          "what": "ZooKeeper discovery update"
+        },
+        {
+          "node": "Kubernetes API",
+          "kind": "messaggio",
+          "what": "Kubernetes endpoints discovery event"
+        }
       ],
       "effects": [
-        {"node": "Instance Event Log", "kind": "state change", "what": "Discovered instances registered and stale discovery instances removed"}
+        {
+          "node": "Instance Event Log",
+          "kind": "state change",
+          "what": "Discovered instances registered and stale discovery instances removed"
+        }
       ]
     },
     {
       "name": "Cloud Foundry routing and instance identification",
       "area": "integrazioni esterne",
-      "types": ["tecnico"],
+      "types": [
+        "tecnico"
+      ],
       "nodes": [
         "Cloud Foundry Application Runtime",
         "Application Metadata Factory",
@@ -2471,16 +3088,26 @@
         }
       ],
       "entries": [
-        {"node": "Cloud Foundry Application Runtime", "kind": "avvio di un processo", "what": "VCAP_APPLICATION environment detected on client or server"}
+        {
+          "node": "Cloud Foundry Application Runtime",
+          "kind": "avvio di un processo",
+          "what": "VCAP_APPLICATION environment detected on client or server"
+        }
       ],
       "effects": [
-        {"node": "Cloud Foundry Application Runtime", "kind": "external message", "what": "Actuator calls routed to specific Cloud Foundry container instance"}
+        {
+          "node": "Cloud Foundry Application Runtime",
+          "kind": "external message",
+          "what": "Actuator calls routed to specific Cloud Foundry container instance"
+        }
       ]
     },
     {
       "name": "AI assistant inspection and control via MCP server",
       "area": "integrazioni esterne",
-      "types": ["funzionale"],
+      "types": [
+        "funzionale"
+      ],
       "nodes": [
         "AI Assistant Client",
         "MCP Streamable HTTP Endpoint",
@@ -2549,16 +3176,26 @@
         }
       ],
       "entries": [
-        {"node": "AI Assistant Client", "kind": "rotta", "what": "MCP Streamable HTTP JSON-RPC call to POST /mcp"}
+        {
+          "node": "AI Assistant Client",
+          "kind": "rotta",
+          "what": "MCP Streamable HTTP JSON-RPC call to POST /mcp"
+        }
       ],
       "effects": [
-        {"node": "Monitored Spring Boot Application", "kind": "state change", "what": "Actuator diagnostics read or runtime operation executed"}
+        {
+          "node": "Monitored Spring Boot Application",
+          "kind": "state change",
+          "what": "Actuator diagnostics read or runtime operation executed"
+        }
       ]
     },
     {
       "name": "Browser MCP tool catalog inspection",
       "area": "funzioni principali",
-      "types": ["funzionale"],
+      "types": [
+        "funzionale"
+      ],
       "nodes": [
         "Operations Engineer",
         "MCP Inspector",
@@ -2609,16 +3246,27 @@
         }
       ],
       "entries": [
-        {"node": "Operations Engineer", "kind": "rotta", "what": "Browser navigation to /mcp"}
+        {
+          "node": "Operations Engineer",
+          "kind": "rotta",
+          "what": "Browser navigation to /mcp"
+        }
       ],
       "effects": [
-        {"node": "MCP Inspector", "kind": "shown value", "what": "Categorized list of active MCP tools and parameter schemas displayed"}
+        {
+          "node": "MCP Inspector",
+          "kind": "shown value",
+          "what": "Categorized list of active MCP tools and parameter schemas displayed"
+        }
       ]
     },
     {
       "name": "Hazelcast cluster state replication and alert deduplication",
       "area": "esercizio",
-      "types": ["tecnico", "dati"],
+      "types": [
+        "tecnico",
+        "dati"
+      ],
       "nodes": [
         "Instance Event Log",
         "Sent Notification Marker",
@@ -2661,19 +3309,42 @@
         }
       ],
       "entries": [
-        {"node": "Instance Event Log", "kind": "cambio di un dato", "what": "Instance event appended on any Admin Server cluster member"},
-        {"node": "Sent Notification Marker", "kind": "cambio di un dato", "what": "Cluster node claims notification version"},
-        {"node": "Notification Filter", "kind": "cambio di un dato", "what": "Mute rule created or removed on a cluster member"}
+        {
+          "node": "Instance Event Log",
+          "kind": "cambio di un dato",
+          "what": "Instance event appended on any Admin Server cluster member"
+        },
+        {
+          "node": "Sent Notification Marker",
+          "kind": "cambio di un dato",
+          "what": "Cluster node claims notification version"
+        },
+        {
+          "node": "Notification Filter",
+          "kind": "cambio di un dato",
+          "what": "Mute rule created or removed on a cluster member"
+        }
       ],
       "effects": [
-        {"node": "Hazelcast IMDG", "kind": "state change", "what": "Cluster-wide event log, notification markers, and filters synchronized"},
-        {"node": "Instance Snapshot", "kind": "state change", "what": "Peer nodes update in-memory snapshots from Hazelcast entry events"}
+        {
+          "node": "Hazelcast IMDG",
+          "kind": "state change",
+          "what": "Cluster-wide event log, notification markers, and filters synchronized"
+        },
+        {
+          "node": "Instance Snapshot",
+          "kind": "state change",
+          "what": "Peer nodes update in-memory snapshots from Hazelcast entry events"
+        }
       ]
     },
     {
       "name": "Custom UI extension loading and Quartz demo scheduling",
       "area": "esercizio",
-      "types": ["tecnico", "operativo"],
+      "types": [
+        "tecnico",
+        "operativo"
+      ],
       "nodes": [
         "Servlet Sample Server",
         "UI Assets and Settings Server",
@@ -2707,17 +3378,31 @@
         }
       ],
       "entries": [
-        {"node": "Sample Quartz Scheduler", "kind": "orario", "what": "Quartz 10s, hourly, and daily 03:00 UTC demo schedules"},
-        {"node": "Servlet Sample Server", "kind": "avvio di un processo", "what": "Servlet sample startup scanning custom UI classpath resources"}
+        {
+          "node": "Sample Quartz Scheduler",
+          "kind": "orario",
+          "what": "Quartz 10s, hourly, and daily 03:00 UTC demo schedules"
+        },
+        {
+          "node": "Servlet Sample Server",
+          "kind": "avvio di un processo",
+          "what": "Servlet sample startup scanning custom UI classpath resources"
+        }
       ],
       "effects": [
-        {"node": "About and Custom Extension Views", "kind": "shown value", "what": "Custom UMD Vue extension routes registered in Admin Web UI"}
+        {
+          "node": "About and Custom Extension Views",
+          "kind": "shown value",
+          "what": "Custom UMD Vue extension routes registered in Admin Web UI"
+        }
       ]
     },
     {
       "name": "Continuous integration, Playwright E2E verification, and Maven Central release",
       "area": "esercizio",
-      "types": ["devops"],
+      "types": [
+        "devops"
+      ],
       "nodes": [
         "Developer",
         "GitHub",
@@ -2813,54 +3498,206 @@
         }
       ],
       "entries": [
-        {"node": "Developer", "kind": "evento del repository", "what": "Pull request, push to master, or release workflow dispatch"}
+        {
+          "node": "Developer",
+          "kind": "evento del repository",
+          "what": "Pull request, push to master, or release workflow dispatch"
+        }
       ],
       "effects": [
-        {"node": "Servlet Sample Server", "kind": "shown value", "what": "E2E smoke suite passes against packaged servlet sample"},
-        {"node": "Codecov", "kind": "external message", "what": "Code coverage uploaded"},
-        {"node": "Sonatype Central", "kind": "external message", "what": "Release artifacts published to Maven Central"},
-        {"node": "Github Pages", "kind": "external message", "what": "Versioned documentation published"}
+        {
+          "node": "Servlet Sample Server",
+          "kind": "shown value",
+          "what": "E2E smoke suite passes against packaged servlet sample"
+        },
+        {
+          "node": "Codecov",
+          "kind": "external message",
+          "what": "Code coverage uploaded"
+        },
+        {
+          "node": "Sonatype Central",
+          "kind": "external message",
+          "what": "Release artifacts published to Maven Central"
+        },
+        {
+          "node": "Github Pages",
+          "kind": "external message",
+          "what": "Versioned documentation published"
+        }
       ]
     }
   ],
   "areas": [
-    {"name": "accesso e identità", "present": true},
-    {"name": "funzioni principali", "present": true},
-    {"name": "pagamenti e abbonamenti", "present": false},
-    {"name": "dati dell'utente", "present": false},
-    {"name": "integrazioni esterne", "present": true},
-    {"name": "comunicazioni", "present": true},
-    {"name": "amministrazione", "present": true},
-    {"name": "esercizio", "present": true}
+    {
+      "name": "accesso e identità",
+      "present": true
+    },
+    {
+      "name": "funzioni principali",
+      "present": true
+    },
+    {
+      "name": "pagamenti e abbonamenti",
+      "present": false
+    },
+    {
+      "name": "dati dell'utente",
+      "present": false
+    },
+    {
+      "name": "integrazioni esterne",
+      "present": true
+    },
+    {
+      "name": "comunicazioni",
+      "present": true
+    },
+    {
+      "name": "amministrazione",
+      "present": true
+    },
+    {
+      "name": "esercizio",
+      "present": true
+    }
   ],
   "packages": [
-    {"path": ".", "manifest": "pom.xml", "kind": "maven-module"},
-    {"path": "spring-boot-admin-build", "manifest": "spring-boot-admin-build/pom.xml", "kind": "maven-module"},
-    {"path": "spring-boot-admin-dependencies", "manifest": "spring-boot-admin-dependencies/pom.xml", "kind": "maven-module"},
-    {"path": "spring-boot-admin-server", "manifest": "spring-boot-admin-server/pom.xml", "kind": "maven-module"},
-    {"path": "spring-boot-admin-server-ui", "manifest": "spring-boot-admin-server-ui/pom.xml", "kind": "maven-module"},
-    {"path": "spring-boot-admin-server-ui", "manifest": "spring-boot-admin-server-ui/package.json", "kind": "npm-package"},
-    {"path": "spring-boot-admin-server-cloud", "manifest": "spring-boot-admin-server-cloud/pom.xml", "kind": "maven-module"},
-    {"path": "spring-boot-admin-server-mcp", "manifest": "spring-boot-admin-server-mcp/pom.xml", "kind": "maven-module"},
-    {"path": "spring-boot-admin-client", "manifest": "spring-boot-admin-client/pom.xml", "kind": "maven-module"},
-    {"path": "spring-boot-admin-starter-server", "manifest": "spring-boot-admin-starter-server/pom.xml", "kind": "maven-module"},
-    {"path": "spring-boot-admin-starter-server-mcp", "manifest": "spring-boot-admin-starter-server-mcp/pom.xml", "kind": "maven-module"},
-    {"path": "spring-boot-admin-starter-client", "manifest": "spring-boot-admin-starter-client/pom.xml", "kind": "maven-module"},
-    {"path": "spring-boot-admin-docs", "manifest": "spring-boot-admin-docs/pom.xml", "kind": "maven-module"},
-    {"path": "spring-boot-admin-docs/src/site", "manifest": "spring-boot-admin-docs/src/site/package.json", "kind": "npm-package"},
-    {"path": "spring-boot-admin-e2e", "manifest": "spring-boot-admin-e2e/package.json", "kind": "npm-package"},
-    {"path": "spring-boot-admin-samples", "manifest": "spring-boot-admin-samples/pom.xml", "kind": "maven-module"},
-    {"path": "spring-boot-admin-samples/spring-boot-admin-sample-custom-ui", "manifest": "spring-boot-admin-samples/spring-boot-admin-sample-custom-ui/pom.xml", "kind": "maven-module"},
-    {"path": "spring-boot-admin-samples/spring-boot-admin-sample-custom-ui", "manifest": "spring-boot-admin-samples/spring-boot-admin-sample-custom-ui/package.json", "kind": "npm-package"},
-    {"path": "spring-boot-admin-samples/spring-boot-admin-sample-servlet", "manifest": "spring-boot-admin-samples/spring-boot-admin-sample-servlet/pom.xml", "kind": "maven-module"},
-    {"path": "spring-boot-admin-samples/spring-boot-admin-sample-reactive", "manifest": "spring-boot-admin-samples/spring-boot-admin-sample-reactive/pom.xml", "kind": "maven-module"},
-    {"path": "spring-boot-admin-samples/spring-boot-admin-sample-war", "manifest": "spring-boot-admin-samples/spring-boot-admin-sample-war/pom.xml", "kind": "maven-module"},
-    {"path": "spring-boot-admin-samples/spring-boot-admin-sample-hazelcast", "manifest": "spring-boot-admin-samples/spring-boot-admin-sample-hazelcast/pom.xml", "kind": "maven-module"},
-    {"path": "spring-boot-admin-samples/spring-boot-admin-sample-mcp", "manifest": "spring-boot-admin-samples/spring-boot-admin-sample-mcp/pom.xml", "kind": "maven-module"},
-    {"path": "spring-boot-admin-samples/spring-boot-admin-sample-eureka", "manifest": "spring-boot-admin-samples/spring-boot-admin-sample-eureka/pom.xml", "kind": "maven-module"},
-    {"path": "spring-boot-admin-samples/spring-boot-admin-sample-consul", "manifest": "spring-boot-admin-samples/spring-boot-admin-sample-consul/pom.xml", "kind": "maven-module"},
-    {"path": "spring-boot-admin-samples/spring-boot-admin-sample-zookeeper", "manifest": "spring-boot-admin-samples/spring-boot-admin-sample-zookeeper/pom.xml", "kind": "maven-module"},
-    {"path": "spring-boot-admin-samples/spring-boot-admin-sample-servlet-graalvm", "manifest": "spring-boot-admin-samples/spring-boot-admin-sample-servlet-graalvm/pom.xml", "kind": "maven-module"}
+    {
+      "path": ".",
+      "manifest": "pom.xml",
+      "kind": "maven-module"
+    },
+    {
+      "path": "spring-boot-admin-build",
+      "manifest": "spring-boot-admin-build/pom.xml",
+      "kind": "maven-module"
+    },
+    {
+      "path": "spring-boot-admin-dependencies",
+      "manifest": "spring-boot-admin-dependencies/pom.xml",
+      "kind": "maven-module"
+    },
+    {
+      "path": "spring-boot-admin-server",
+      "manifest": "spring-boot-admin-server/pom.xml",
+      "kind": "maven-module"
+    },
+    {
+      "path": "spring-boot-admin-server-ui",
+      "manifest": "spring-boot-admin-server-ui/pom.xml",
+      "kind": "maven-module"
+    },
+    {
+      "path": "spring-boot-admin-server-ui",
+      "manifest": "spring-boot-admin-server-ui/package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "spring-boot-admin-server-cloud",
+      "manifest": "spring-boot-admin-server-cloud/pom.xml",
+      "kind": "maven-module"
+    },
+    {
+      "path": "spring-boot-admin-server-mcp",
+      "manifest": "spring-boot-admin-server-mcp/pom.xml",
+      "kind": "maven-module"
+    },
+    {
+      "path": "spring-boot-admin-client",
+      "manifest": "spring-boot-admin-client/pom.xml",
+      "kind": "maven-module"
+    },
+    {
+      "path": "spring-boot-admin-starter-server",
+      "manifest": "spring-boot-admin-starter-server/pom.xml",
+      "kind": "maven-module"
+    },
+    {
+      "path": "spring-boot-admin-starter-server-mcp",
+      "manifest": "spring-boot-admin-starter-server-mcp/pom.xml",
+      "kind": "maven-module"
+    },
+    {
+      "path": "spring-boot-admin-starter-client",
+      "manifest": "spring-boot-admin-starter-client/pom.xml",
+      "kind": "maven-module"
+    },
+    {
+      "path": "spring-boot-admin-docs",
+      "manifest": "spring-boot-admin-docs/pom.xml",
+      "kind": "maven-module"
+    },
+    {
+      "path": "spring-boot-admin-docs/src/site",
+      "manifest": "spring-boot-admin-docs/src/site/package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "spring-boot-admin-e2e",
+      "manifest": "spring-boot-admin-e2e/package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "spring-boot-admin-samples",
+      "manifest": "spring-boot-admin-samples/pom.xml",
+      "kind": "maven-module"
+    },
+    {
+      "path": "spring-boot-admin-samples/spring-boot-admin-sample-custom-ui",
+      "manifest": "spring-boot-admin-samples/spring-boot-admin-sample-custom-ui/pom.xml",
+      "kind": "maven-module"
+    },
+    {
+      "path": "spring-boot-admin-samples/spring-boot-admin-sample-custom-ui",
+      "manifest": "spring-boot-admin-samples/spring-boot-admin-sample-custom-ui/package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "spring-boot-admin-samples/spring-boot-admin-sample-servlet",
+      "manifest": "spring-boot-admin-samples/spring-boot-admin-sample-servlet/pom.xml",
+      "kind": "maven-module"
+    },
+    {
+      "path": "spring-boot-admin-samples/spring-boot-admin-sample-reactive",
+      "manifest": "spring-boot-admin-samples/spring-boot-admin-sample-reactive/pom.xml",
+      "kind": "maven-module"
+    },
+    {
+      "path": "spring-boot-admin-samples/spring-boot-admin-sample-war",
+      "manifest": "spring-boot-admin-samples/spring-boot-admin-sample-war/pom.xml",
+      "kind": "maven-module"
+    },
+    {
+      "path": "spring-boot-admin-samples/spring-boot-admin-sample-hazelcast",
+      "manifest": "spring-boot-admin-samples/spring-boot-admin-sample-hazelcast/pom.xml",
+      "kind": "maven-module"
+    },
+    {
+      "path": "spring-boot-admin-samples/spring-boot-admin-sample-mcp",
+      "manifest": "spring-boot-admin-samples/spring-boot-admin-sample-mcp/pom.xml",
+      "kind": "maven-module"
+    },
+    {
+      "path": "spring-boot-admin-samples/spring-boot-admin-sample-eureka",
+      "manifest": "spring-boot-admin-samples/spring-boot-admin-sample-eureka/pom.xml",
+      "kind": "maven-module"
+    },
+    {
+      "path": "spring-boot-admin-samples/spring-boot-admin-sample-consul",
+      "manifest": "spring-boot-admin-samples/spring-boot-admin-sample-consul/pom.xml",
+      "kind": "maven-module"
+    },
+    {
+      "path": "spring-boot-admin-samples/spring-boot-admin-sample-zookeeper",
+      "manifest": "spring-boot-admin-samples/spring-boot-admin-sample-zookeeper/pom.xml",
+      "kind": "maven-module"
+    },
+    {
+      "path": "spring-boot-admin-samples/spring-boot-admin-sample-servlet-graalvm",
+      "manifest": "spring-boot-admin-samples/spring-boot-admin-sample-servlet-graalvm/pom.xml",
+      "kind": "maven-module"
+    }
   ],
   "gaps": [
     {

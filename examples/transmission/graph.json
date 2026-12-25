@@ -410,6 +410,37 @@
       ]
     },
     {
+      "name": "transmission-gtk-po",
+      "root": "po",
+      "tool": "cmake",
+      "manifest": "po/CMakeLists.txt",
+      "lockfile": null,
+      "languages": [
+        "gettext catalog"
+      ],
+      "toolchains": [
+        {
+          "tool": "cmake",
+          "version": "3.16.3",
+          "declared_in": "CMakeLists.txt"
+        },
+        {
+          "tool": "gettext",
+          "version": "0.19.7",
+          "declared_in": "CMakeLists.txt"
+        }
+      ],
+      "technologies": [
+        "cmake",
+        "gettext"
+      ],
+      "runnable": false,
+      "description": "Custom target that compiles the enabled gettext translation catalogs installed for the GTK client.",
+      "category": "support",
+      "kind": "tooling",
+      "surfaces": []
+    },
+    {
       "name": "vdkqueue",
       "root": "macosx/VDKQueue",
       "tool": "cmake",
@@ -568,6 +599,33 @@
       "description": "Vendored wildcard pattern matching library linked into libtransmission.",
       "category": "module",
       "kind": "library",
+      "surfaces": []
+    },
+    {
+      "name": "pack-msi",
+      "root": "dist/msi",
+      "tool": "cmake",
+      "manifest": "dist/msi/CMakeLists.txt",
+      "lockfile": null,
+      "languages": [
+        "xml",
+        "xslt"
+      ],
+      "toolchains": [
+        {
+          "tool": "cmake",
+          "version": "3.16.3",
+          "declared_in": "CMakeLists.txt"
+        }
+      ],
+      "technologies": [
+        "cmake",
+        "wix"
+      ],
+      "runnable": false,
+      "description": "Custom target that packs the Windows installer (MSI) with the WiX tools from the installed daemon, Qt client, utilities and Web UI.",
+      "category": "support",
+      "kind": "tooling",
       "surfaces": []
     },
     {
@@ -1203,6 +1261,97 @@
       "kind": "rpc",
       "declared_in": "utils/remote.cc:2458",
       "via": "http-rpc"
+    },
+    {
+      "from": "transmission-app",
+      "to": "transmission",
+      "kind": "dependency",
+      "declared_in": "libtransmission-app/app.cc:6",
+      "via": "cxx-include"
+    },
+    {
+      "from": "transmission-mac",
+      "to": "transmission-mac-qlappex",
+      "kind": "embeds",
+      "declared_in": "macosx/QuickLookExtension/CMakeLists.txt:111",
+      "via": "cmake-install"
+    },
+    {
+      "from": "transmission-mac",
+      "to": "transmission-web",
+      "kind": "embeds",
+      "declared_in": "macosx/CMakeLists.txt:439",
+      "via": "cmake-install"
+    },
+    {
+      "from": "Transmission",
+      "to": "transmission-web",
+      "kind": "embeds",
+      "declared_in": "Transmission.xcodeproj/project.pbxproj:3139",
+      "via": "xcode-resources"
+    },
+    {
+      "from": "transmission",
+      "to": "transmission-web",
+      "kind": "assets",
+      "declared_in": "libtransmission/rpc-server.cc:369",
+      "via": "http-static-files"
+    },
+    {
+      "from": "transmission-gtk",
+      "to": "transmission-gtk-po",
+      "kind": "assets",
+      "declared_in": "gtk/main.cc:75",
+      "via": "gettext-catalogs"
+    },
+    {
+      "from": "pack-msi",
+      "to": "transmission-daemon",
+      "kind": "embeds",
+      "declared_in": "dist/msi/components/Daemon.wxs:9",
+      "via": "wix-file"
+    },
+    {
+      "from": "pack-msi",
+      "to": "transmission-qt",
+      "kind": "embeds",
+      "declared_in": "dist/msi/components/QtClient.wxs:10",
+      "via": "wix-file"
+    },
+    {
+      "from": "pack-msi",
+      "to": "transmission-remote",
+      "kind": "embeds",
+      "declared_in": "dist/msi/components/CliTools.wxs:9",
+      "via": "wix-file"
+    },
+    {
+      "from": "pack-msi",
+      "to": "transmission-create",
+      "kind": "embeds",
+      "declared_in": "dist/msi/components/CliTools.wxs:12",
+      "via": "wix-file"
+    },
+    {
+      "from": "pack-msi",
+      "to": "transmission-edit",
+      "kind": "embeds",
+      "declared_in": "dist/msi/components/CliTools.wxs:15",
+      "via": "wix-file"
+    },
+    {
+      "from": "pack-msi",
+      "to": "transmission-show",
+      "kind": "embeds",
+      "declared_in": "dist/msi/components/CliTools.wxs:18",
+      "via": "wix-file"
+    },
+    {
+      "from": "pack-msi",
+      "to": "transmission-web",
+      "kind": "embeds",
+      "declared_in": "dist/msi/CMakeLists.txt:72",
+      "via": "wix-heat"
     }
   ],
   "externals": [
@@ -1210,21 +1359,25 @@
       "name": "BitTorrent peers",
       "type": "servizio o API",
       "declared_in": [
-        "libtransmission/peer-mgr.cc:1207",
-        "libtransmission/peer-msgs.cc:1926"
+        "libtransmission/peer-io.cc:156",
+        "libtransmission/session.cc:404"
       ],
       "used_by": [
-        "libtransmission/peer-mgr.cc::tr_peerMgrNew",
+        "libtransmission/peer-mgr.cc::initiate_connection",
         "libtransmission/peer-msgs.cc",
-        "libtransmission/bep55-holepunch.cc"
+        "libtransmission/bep55-holepunch.cc",
+        "libtransmission/tr-lpd.cc",
+        "libtransmission/session.cc",
+        "libtransmission/tr-utp.cc",
+        "libtransmission/peer-io.cc"
       ]
     },
     {
       "name": "BitTorrent trackers",
       "type": "servizio o API",
       "declared_in": [
-        "libtransmission/announcer-http.cc:260",
-        "libtransmission/announcer-udp.cc:1"
+        "libtransmission/announcer-http.cc:289",
+        "libtransmission/announcer-udp.cc:396"
       ],
       "used_by": [
         "libtransmission/announcer-http.cc::tr_tracker_http_announce",
@@ -1236,7 +1389,8 @@
       "name": "BitTorrent DHT network",
       "type": "servizio o API",
       "declared_in": [
-        "libtransmission/tr-dht.cc:145"
+        "libtransmission/tr-dht.cc:116",
+        "libtransmission/tr-dht.cc:93"
       ],
       "used_by": [
         "libtransmission/tr-dht.cc"
@@ -1250,6 +1404,20 @@
       ],
       "used_by": [
         "libtransmission/webseed.cc::tr_webseed_task"
+      ]
+    },
+    {
+      "name": "Torrent file web servers",
+      "type": "servizio o API",
+      "declared_in": [
+        "libtransmission/rpcimpl.cc:1878",
+        "cli/cli.cc:377",
+        "macosx/Controller.mm:1678"
+      ],
+      "used_by": [
+        "libtransmission/rpcimpl.cc::torrentAdd",
+        "cli/cli.cc::tr_main",
+        "macosx/Controller.mm"
       ]
     },
     {
@@ -1281,7 +1449,7 @@
       "type": "servizio o API",
       "declared_in": [
         "libtransmission/rpcimpl.cc:1658",
-        "macosx/BlocklistDownloader.mm:183"
+        "macosx/BlocklistDownloader.mm:187"
       ],
       "used_by": [
         "libtransmission/rpcimpl.cc::blocklistUpdate",
@@ -1296,7 +1464,8 @@
       ],
       "used_by": [
         "macosx/Controller.mm",
-        "macosx/SparkleProxy.mm"
+        "macosx/SparkleProxy.mm",
+        "macosx/Info.plist.in"
       ]
     },
     {
@@ -1304,13 +1473,17 @@
       "type": "servizio o API",
       "declared_in": [
         "daemon/daemon.cc:994",
-        "gtk/Notify.cc:39",
+        "gtk/Notify.cc:165",
+        "gtk/Session.cc:1043",
         "qt/DBusInteropHelper.cc:42",
-        "macosx/BonjourController.mm:45"
+        "qt/Application.cc:509",
+        "macosx/BonjourController.mm:48"
       ],
       "used_by": [
         "daemon/daemon.cc",
         "gtk/Notify.cc",
+        "gtk/Session.cc",
+        "qt/Application.cc",
         "qt/DBusInteropHelper.cc",
         "qt/ComInteropHelper.cc",
         "macosx/Controller.mm",
@@ -1337,7 +1510,10 @@
       "used_by": [
         ".github/workflows/actions.yml",
         ".github/workflows/webapp.yml",
-        ".github/workflows/codeql.yml"
+        ".github/workflows/codeql.yml",
+        ".github/workflows/update-copyright.yml",
+        ".github/actions/detect-platform/action.yml",
+        ".github/actions/detect-platform/detect-platform.sh"
       ]
     },
     {
@@ -1348,6 +1524,103 @@
       ],
       "used_by": [
         "appveyor.yml"
+      ]
+    },
+    {
+      "name": "Public IP address lookup service",
+      "type": "servizio o API",
+      "declared_in": [
+        "libtransmission/session-settings.h:124",
+        "libtransmission/ip-cache.cc:269"
+      ],
+      "used_by": [
+        "libtransmission/ip-cache.cc"
+      ]
+    },
+    {
+      "name": "Tracker web sites (favicons)",
+      "type": "servizio o API",
+      "declared_in": [
+        "libtransmission-app/favicon-cache.h:97"
+      ],
+      "used_by": [
+        "qt/FaviconCache.cc",
+        "gtk/FaviconCache.cc",
+        "libtransmission-app/favicon-cache.h"
+      ]
+    },
+    {
+      "registry": "duckduckgo-icons",
+      "type": "servizio o API",
+      "declared_in": [
+        "macosx/TrackerCell.mm:203"
+      ],
+      "used_by": [
+        "macosx/TrackerCell.mm"
+      ]
+    },
+    {
+      "registry": "jsdelivr",
+      "type": "servizio o API",
+      "declared_in": [
+        "libtransmission/mime-types.js:20"
+      ],
+      "used_by": [
+        "libtransmission/mime-types.js"
+      ]
+    },
+    {
+      "registry": "github.codeql",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/codeql.yml:97"
+      ],
+      "used_by": [
+        ".github/workflows/codeql.yml"
+      ]
+    },
+    {
+      "registry": "aws.s3",
+      "type": "servizio o API",
+      "declared_in": [
+        "release/windows/main.ps1:205",
+        "release/windows/main.ps1:226"
+      ],
+      "used_by": [
+        "release/windows/main.ps1"
+      ]
+    },
+    {
+      "name": "SignPath code signing service",
+      "type": "servizio o API",
+      "declared_in": [
+        "appveyor.yml:115"
+      ],
+      "used_by": [
+        "appveyor.yml"
+      ]
+    },
+    {
+      "name": "Build dependency download sites",
+      "type": "servizio o API",
+      "declared_in": [
+        "release/windows/build-openssl.ps1:9",
+        "release/windows/build-curl.ps1:12",
+        "release/windows/build-dbus.ps1:11",
+        "release/windows/build-expat.ps1:9",
+        "release/windows/build-zlib.ps1:9",
+        "release/windows/build-qt5.ps1:13",
+        "release/windows/build-qt6.ps1:13",
+        "web/CMakeLists.txt:70",
+        ".github/workflows/actions.yml:98",
+        ".github/workflows/actions.yml:1587",
+        ".github/actions/install-deps/action.yml:87"
+      ],
+      "used_by": [
+        "release/windows/main.ps1",
+        "web/CMakeLists.txt",
+        ".github/workflows/actions.yml",
+        ".github/actions/install-deps/action.yml"
       ]
     }
   ],
@@ -1568,6 +1841,15 @@
         "literal": "TR_KEY_torrent_rename_path",
         "handler": "libtransmission/rpcimpl.cc::torrentRenamePath",
         "at": "libtransmission/rpcimpl.cc:2838"
+      },
+      {
+        "module": "transmission",
+        "method": "GET",
+        "path": "/*",
+        "literal": "deprecated_web_path",
+        "handler": "libtransmission/rpc-server.cc::handle_request",
+        "at": "libtransmission/rpc-server.cc:596",
+        "what": "any address outside the base path, or the web path without its slash, is redirected to /transmission/web/"
       }
     ],
     "main": [
@@ -1615,6 +1897,21 @@
         "module": "transmission-mac",
         "symbol": "macosx/main.mm::main",
         "at": "macosx/main.mm:15"
+      },
+      {
+        "module": "Transmission",
+        "symbol": "macosx/main.mm::main",
+        "at": "macosx/main.mm:15"
+      },
+      {
+        "module": "transmissioncli",
+        "symbol": "cli/cli.cc::tr_main",
+        "at": "cli/cli.cc:327"
+      },
+      {
+        "module": "subprocess-test",
+        "symbol": "tests/libtransmission/subprocess-test-program.cc::main",
+        "at": "tests/libtransmission/subprocess-test-program.cc:15"
       }
     ],
     "page": [
@@ -1629,7 +1926,7 @@
       {
         "module": "transmission-qt-lib",
         "name": "Qt MainWindow",
-        "at": "qt/MainWindow.cc:121"
+        "at": "qt/MainWindow.cc:81"
       },
       {
         "module": "transmission-qt-lib",
@@ -1639,7 +1936,7 @@
       {
         "module": "transmission-qt-lib",
         "name": "Qt PrefsDialog",
-        "at": "qt/PrefsDialog.cc:247"
+        "at": "qt/PrefsDialog.cc:586"
       },
       {
         "module": "transmission-qt-lib",
@@ -1649,17 +1946,17 @@
       {
         "module": "transmission-gtk",
         "name": "GTK Application and MainWindow",
-        "at": "gtk/Application.cc:607"
+        "at": "gtk/MainWindow.cc:645"
       },
       {
         "module": "transmission-gtk",
         "name": "GTK OptionsDialog",
-        "at": "gtk/OptionsDialog.cc:175"
+        "at": "gtk/OptionsDialog.cc:225"
       },
       {
         "module": "transmission-gtk",
         "name": "GTK PrefsDialog",
-        "at": "gtk/PrefsDialog.cc:594"
+        "at": "gtk/PrefsDialog.cc:1082"
       },
       {
         "module": "transmission-mac",
@@ -1669,17 +1966,122 @@
       {
         "module": "transmission-mac",
         "name": "macOS PrefsController",
-        "at": "macosx/PrefsController.mm:470"
+        "at": "macosx/PrefsController.mm:117"
       },
       {
         "module": "transmission-mac",
         "name": "macOS CreatorWindowController",
-        "at": "macosx/CreatorWindowController.mm:96"
+        "at": "macosx/CreatorWindowController.mm:86"
       },
       {
         "module": "transmission-mac-qlappex",
         "name": "macOS QuickLook PreviewProvider",
         "at": "macosx/QuickLookExtension/PreviewProvider.mm:68"
+      },
+      {
+        "module": "transmission-qt-lib",
+        "name": "Qt DetailsDialog",
+        "at": "qt/DetailsDialog.cc:256"
+      },
+      {
+        "module": "transmission-qt-lib",
+        "name": "Qt OptionsDialog",
+        "at": "qt/OptionsDialog.cc:34"
+      },
+      {
+        "module": "transmission-qt-lib",
+        "name": "Qt RelocateDialog",
+        "at": "qt/RelocateDialog.cc:29"
+      },
+      {
+        "module": "transmission-qt-lib",
+        "name": "Qt StatsDialog",
+        "at": "qt/StatsDialog.cc:18"
+      },
+      {
+        "module": "transmission-qt-lib",
+        "name": "Qt AboutDialog",
+        "at": "qt/AboutDialog.cc:19"
+      },
+      {
+        "module": "transmission-qt-lib",
+        "name": "Qt LicenseDialog",
+        "at": "qt/LicenseDialog.cc:11"
+      },
+      {
+        "module": "transmission-gtk",
+        "name": "GTK DetailsDialog",
+        "at": "gtk/DetailsDialog.cc:2438"
+      },
+      {
+        "module": "transmission-gtk",
+        "name": "GTK MakeDialog",
+        "at": "gtk/MakeDialog.cc:506"
+      },
+      {
+        "module": "transmission-gtk",
+        "name": "GTK RelocateDialog",
+        "at": "gtk/RelocateDialog.cc:170"
+      },
+      {
+        "module": "transmission-gtk",
+        "name": "GTK StatsDialog",
+        "at": "gtk/StatsDialog.cc:136"
+      },
+      {
+        "module": "transmission-gtk",
+        "name": "GTK MessageLogWindow",
+        "at": "gtk/MessageLogWindow.cc:472"
+      },
+      {
+        "module": "transmission-gtk",
+        "name": "GTK TorrentFileChooserDialog",
+        "at": "gtk/OptionsDialog.cc:347"
+      },
+      {
+        "module": "transmission-gtk",
+        "name": "GTK TorrentUrlChooserDialog",
+        "at": "gtk/OptionsDialog.cc:402"
+      },
+      {
+        "module": "transmission-mac",
+        "name": "macOS InfoWindowController",
+        "at": "macosx/InfoWindowController.mm:67"
+      },
+      {
+        "module": "transmission-mac",
+        "name": "macOS AddWindowController",
+        "at": "macosx/AddWindowController.mm:67"
+      },
+      {
+        "module": "transmission-mac",
+        "name": "macOS AddMagnetWindowController",
+        "at": "macosx/AddMagnetWindowController.mm:40"
+      },
+      {
+        "module": "transmission-mac",
+        "name": "macOS URLSheetWindowController",
+        "at": "macosx/URLSheetWindowController.mm:21"
+      },
+      {
+        "module": "transmission-mac",
+        "name": "macOS FileRenameSheetController",
+        "at": "macosx/FileRenameSheetController.mm:35"
+      },
+      {
+        "module": "transmission-mac",
+        "name": "macOS StatsWindowController",
+        "at": "macosx/StatsWindowController.mm:51"
+      },
+      {
+        "module": "transmission-mac",
+        "name": "macOS MessageWindowController",
+        "at": "macosx/MessageWindowController.mm:55"
+      },
+      {
+        "module": "transmission-mac",
+        "name": "macOS AboutWindowController",
+        "at": "macosx/AboutWindowController.mm:29"
       }
     ],
     "scheduled": [
@@ -1715,7 +2117,7 @@
       },
       {
         "module": "transmission",
-        "name": "peer bandwidth and rechoke timers",
+        "name": "peer bandwidth timer",
         "at": "libtransmission/peer-mgr.cc:1111"
       },
       {
@@ -1737,6 +2139,136 @@
         "module": "transmission",
         "name": "watchdir generic rescan timer",
         "at": "libtransmission/watchdir-generic.cc:33"
+      },
+      {
+        "module": "transmission",
+        "name": "peer info refresh timer",
+        "at": "libtransmission/peer-mgr.cc:1112"
+      },
+      {
+        "module": "transmission",
+        "name": "peer rechoke timer",
+        "at": "libtransmission/peer-mgr.cc:1113"
+      },
+      {
+        "module": "transmission",
+        "name": "DHT bootstrap timer",
+        "at": "libtransmission/tr-dht.cc:160"
+      },
+      {
+        "module": "transmission",
+        "name": "DHT periodic timer",
+        "at": "libtransmission/tr-dht.cc:376"
+      },
+      {
+        "module": "transmission",
+        "name": "LPD flood protection timer",
+        "at": "libtransmission/tr-lpd.cc:235"
+      },
+      {
+        "module": "transmission",
+        "name": "public and source IP address refresh timer",
+        "at": "libtransmission/ip-cache.h:118"
+      },
+      {
+        "module": "transmission",
+        "name": "watchdir retry timer",
+        "at": "libtransmission/watchdir-base.h:119"
+      },
+      {
+        "module": "transmission-qt-lib",
+        "name": "Qt torrent list refresh timer",
+        "at": "qt/Application.cc:201"
+      },
+      {
+        "module": "transmission-qt-lib",
+        "name": "Qt session statistics refresh timer",
+        "at": "qt/Application.cc:207"
+      },
+      {
+        "module": "transmission-qt-lib",
+        "name": "Qt session settings refresh timer",
+        "at": "qt/Application.cc:213"
+      },
+      {
+        "module": "transmission-gtk",
+        "name": "GTK model refresh timer",
+        "at": "gtk/Application.cc:761"
+      },
+      {
+        "module": "transmission-mac",
+        "name": "macOS window refresh timer",
+        "at": "macosx/Controller.mm:823"
+      },
+      {
+        "module": "transmission-mac",
+        "name": "macOS blocklist update timer",
+        "at": "macosx/BlocklistScheduler.mm:57"
+      },
+      {
+        "module": "transmission",
+        "name": "RPC server start retry timer",
+        "at": "libtransmission/rpc-server.cc:724"
+      },
+      {
+        "module": "transmission",
+        "name": "uTP timeout check timer",
+        "at": "libtransmission/tr-utp.cc:148"
+      },
+      {
+        "module": "transmission-daemon",
+        "name": "daemon status timer (1s)",
+        "at": "daemon/daemon.cc:982"
+      },
+      {
+        "module": "transmission-web",
+        "name": "Web torrent list refresh interval",
+        "at": "web/src/transmission.js:500"
+      },
+      {
+        "module": "transmission-web",
+        "name": "Web session settings refresh interval (8s)",
+        "at": "web/src/transmission.js:922"
+      },
+      {
+        "module": "transmission-web",
+        "name": "Web inspector refresh interval (3s)",
+        "at": "web/src/inspector.js:31"
+      },
+      {
+        "module": "transmission-web",
+        "name": "Web statistics dialog refresh interval (5s)",
+        "at": "web/src/statistics-dialog.js:23"
+      },
+      {
+        "module": "transmission-qt-lib",
+        "name": "Qt watch folder retry timer",
+        "at": "qt/WatchDir.cc:103"
+      },
+      {
+        "module": "transmission-gtk",
+        "name": "GTK watch folder check timer",
+        "at": "gtk/Session.cc:399"
+      },
+      {
+        "module": "transmission-mac",
+        "name": "macOS watch folder check timer",
+        "at": "macosx/Controller.mm:3646"
+      },
+      {
+        "module": "transmission-mac",
+        "name": "macOS port status timer",
+        "at": "macosx/PrefsController.mm:252"
+      },
+      {
+        "module": null,
+        "name": "CodeQL analysis, cron 29 14 * * 1",
+        "at": ".github/workflows/codeql.yml:15"
+      },
+      {
+        "module": null,
+        "name": "Copyright year update, cron 0 3 1 1 *",
+        "at": ".github/workflows/update-copyright.yml:5"
       }
     ],
     "ipc": [
@@ -1754,6 +2286,11 @@
         "module": "transmission-mac-qlappex",
         "name": "QuickLook QLFilePreviewRequest",
         "at": "macosx/QuickLookExtension/PreviewProvider.mm:68"
+      },
+      {
+        "module": "transmission-daemon",
+        "name": "Windows service control dispatcher",
+        "at": "daemon/daemon-win32.cc:238"
       }
     ],
     "test": [
@@ -2256,13 +2793,166 @@
       "method": "RPC",
       "path": "group_get",
       "handler": "libtransmission/rpcimpl.cc::groupGet"
+    },
+    {
+      "caller": "web/src/open-dialog.js:115",
+      "module": "transmission",
+      "method": "RPC",
+      "path": "torrent_add",
+      "handler": "libtransmission/rpcimpl.cc::torrentAdd"
+    },
+    {
+      "caller": "qt/Session.cc:664",
+      "module": "transmission",
+      "method": "RPC",
+      "path": "torrent_get",
+      "handler": "libtransmission/rpcimpl.cc::torrentGet"
+    },
+    {
+      "caller": "qt/Session.cc:1022",
+      "module": "transmission",
+      "method": "RPC",
+      "path": "torrent_add",
+      "handler": "libtransmission/rpcimpl.cc::torrentAdd"
+    },
+    {
+      "caller": "utils/remote.cc:3478",
+      "module": "transmission",
+      "method": "RPC",
+      "path": "torrent_set_location",
+      "handler": "libtransmission/rpcimpl.cc::torrentSetLocation"
+    },
+    {
+      "caller": "gtk/Application.cc:1442",
+      "module": "transmission",
+      "method": "RPC",
+      "path": "torrent_start",
+      "handler": "libtransmission/rpcimpl.cc::torrentStart"
+    },
+    {
+      "caller": "gtk/Application.cc:1447",
+      "module": "transmission",
+      "method": "RPC",
+      "path": "torrent_stop",
+      "handler": "libtransmission/rpcimpl.cc::torrentStop"
+    },
+    {
+      "caller": "gtk/DetailsDialog.cc:122",
+      "module": "transmission",
+      "method": "RPC",
+      "path": "torrent_set",
+      "handler": "libtransmission/rpcimpl.cc::torrentSet"
+    },
+    {
+      "caller": "gtk/DetailsDialog.cc:2293",
+      "module": "transmission",
+      "method": "RPC",
+      "path": "torrent_set",
+      "handler": "libtransmission/rpcimpl.cc::torrentSet"
+    },
+    {
+      "caller": "gtk/DetailsDialog.cc:2336",
+      "module": "transmission",
+      "method": "RPC",
+      "path": "torrent_set",
+      "handler": "libtransmission/rpcimpl.cc::torrentSet"
+    },
+    {
+      "caller": "gtk/Session.cc:992",
+      "module": "transmission",
+      "method": "RPC",
+      "path": "torrent_start_now",
+      "handler": "libtransmission/rpcimpl.cc::torrentStartNow"
+    },
+    {
+      "caller": "gtk/Application.cc:1486",
+      "module": "transmission",
+      "method": "RPC",
+      "path": "queue_move_bottom",
+      "handler": "libtransmission/rpcimpl.cc::queueMoveBottom"
+    },
+    {
+      "caller": "gtk/Application.cc:1487",
+      "module": "transmission",
+      "method": "RPC",
+      "path": "queue_move_down",
+      "handler": "libtransmission/rpcimpl.cc::queueMoveDown"
+    },
+    {
+      "caller": "gtk/Application.cc:1488",
+      "module": "transmission",
+      "method": "RPC",
+      "path": "queue_move_top",
+      "handler": "libtransmission/rpcimpl.cc::queueMoveTop"
+    },
+    {
+      "caller": "gtk/Application.cc:1489",
+      "module": "transmission",
+      "method": "RPC",
+      "path": "queue_move_up",
+      "handler": "libtransmission/rpcimpl.cc::queueMoveUp"
+    },
+    {
+      "caller": "gtk/Application.cc:1490",
+      "module": "transmission",
+      "method": "RPC",
+      "path": "torrent_reannounce",
+      "handler": "libtransmission/rpcimpl.cc::torrentReannounce"
+    },
+    {
+      "caller": "gtk/Application.cc:1491",
+      "module": "transmission",
+      "method": "RPC",
+      "path": "torrent_start",
+      "handler": "libtransmission/rpcimpl.cc::torrentStart"
+    },
+    {
+      "caller": "gtk/Application.cc:1492",
+      "module": "transmission",
+      "method": "RPC",
+      "path": "torrent_start_now",
+      "handler": "libtransmission/rpcimpl.cc::torrentStartNow"
+    },
+    {
+      "caller": "gtk/Application.cc:1493",
+      "module": "transmission",
+      "method": "RPC",
+      "path": "torrent_stop",
+      "handler": "libtransmission/rpcimpl.cc::torrentStop"
+    },
+    {
+      "caller": "gtk/Application.cc:1494",
+      "module": "transmission",
+      "method": "RPC",
+      "path": "torrent_verify",
+      "handler": "libtransmission/rpcimpl.cc::torrentVerify"
     }
   ],
   "external_calls": [
     {
-      "caller": "libtransmission/peer-mgr.cc:1648",
+      "caller": "libtransmission/session.cc:404",
       "to": "BitTorrent peers",
-      "what": "Accepts incoming and manages outgoing TCP/uTP BitTorrent peer wire connections"
+      "what": "Accepts incoming TCP BitTorrent peer wire connections"
+    },
+    {
+      "caller": "libtransmission/tr-utp.cc:74",
+      "to": "BitTorrent peers",
+      "what": "Accepts incoming uTP BitTorrent peer wire connections"
+    },
+    {
+      "caller": "libtransmission/peer-io.cc:148",
+      "to": "BitTorrent peers",
+      "what": "Opens an outgoing uTP connection to a peer"
+    },
+    {
+      "caller": "libtransmission/peer-io.cc:156",
+      "to": "BitTorrent peers",
+      "what": "Opens an outgoing TCP connection to a peer"
+    },
+    {
+      "caller": "libtransmission/tr-lpd.cc:644",
+      "to": "BitTorrent peers",
+      "what": "Local Peer Discovery announce by UDP multicast to peers on the local network"
     },
     {
       "caller": "libtransmission/announcer-http.cc:289",
@@ -2275,12 +2965,17 @@
       "what": "HTTP/HTTPS tracker scrape request via libcurl"
     },
     {
-      "caller": "utils/show.cc:316",
+      "caller": "libtransmission/announcer-udp.cc:396",
+      "to": "BitTorrent trackers",
+      "what": "UDP tracker connect, announce and scrape packets"
+    },
+    {
+      "caller": "utils/show.cc:349",
       "to": "BitTorrent trackers",
       "what": "Standalone tracker scrape request from transmission-show --scrape"
     },
     {
-      "caller": "libtransmission/tr-dht.cc:165",
+      "caller": "libtransmission/tr-dht.cc:93",
       "to": "BitTorrent DHT network",
       "what": "UDP Kademlia DHT peer discovery and announcements"
     },
@@ -2300,12 +2995,12 @@
       "what": "NAT-PMP UDP port mapping request to local gateway"
     },
     {
-      "caller": "libtransmission/rpcimpl.cc:1530",
+      "caller": "libtransmission/rpcimpl.cc:1562",
       "to": "Transmission port check service",
       "what": "HTTPS GET to portcheck.transmissionbt.com for peer port reachability test"
     },
     {
-      "caller": "macosx/PortChecker.mm:71",
+      "caller": "macosx/PortChecker.mm:76",
       "to": "Transmission port check service",
       "what": "macOS native HTTPS port check request to portcheck.transmissionbt.com"
     },
@@ -2315,7 +3010,7 @@
       "what": "HTTP/HTTPS fetch of configured blocklist URL"
     },
     {
-      "caller": "macosx/BlocklistDownloader.mm:183",
+      "caller": "macosx/BlocklistDownloader.mm:187",
       "to": "Blocklist feed servers",
       "what": "macOS native download of configured blocklist URL"
     },
@@ -2330,7 +3025,7 @@
       "what": "systemd sd_notify READY=1 and status reporting"
     },
     {
-      "caller": "gtk/Notify.cc:39",
+      "caller": "gtk/Notify.cc:253",
       "to": "Host desktop notification and IPC services",
       "what": "FreeDesktop org.freedesktop.Notifications D-Bus desktop notification"
     },
@@ -2350,7 +3045,7 @@
       "what": "macOS UNUserNotificationCenter torrent alert delivery"
     },
     {
-      "caller": "macosx/BonjourController.mm:45",
+      "caller": "macosx/BonjourController.mm:48",
       "to": "Host desktop notification and IPC services",
       "what": "Bonjour mDNS _http._tcp service advertisement for Web UI"
     },
@@ -2358,6 +3053,81 @@
       "caller": "libtransmission/torrent.cc:435",
       "to": "User completion hook script",
       "what": "Async subprocess spawn of configured torrent-added/done/done-seeding script"
+    },
+    {
+      "caller": "qt/Application.cc:509",
+      "to": "Host desktop notification and IPC services",
+      "what": "Qt FreeDesktop D-Bus desktop notification"
+    },
+    {
+      "caller": "gtk/Session.cc:1043",
+      "to": "Host desktop notification and IPC services",
+      "what": "GTK org.gnome.SessionManager D-Bus request that keeps the desktop from sleeping"
+    },
+    {
+      "caller": "libtransmission/ip-cache.cc:269",
+      "to": "Public IP address lookup service",
+      "what": "HTTPS GET of the public IPv4 or IPv6 address from the configured endpoints, ip4 and ip6.transmissionbt.com by default"
+    },
+    {
+      "caller": "libtransmission-app/favicon-cache.h:97",
+      "to": "Tracker web sites (favicons)",
+      "what": "HTTP/HTTPS GET of the favicon of a tracker's site by the Qt and GTK clients"
+    },
+    {
+      "caller": "macosx/TrackerCell.mm:208",
+      "to": "duckduckgo-icons",
+      "what": "HTTPS GET of the favicon of a tracker by the macOS client"
+    },
+    {
+      "caller": "libtransmission/mime-types.js:20",
+      "to": "jsdelivr",
+      "what": "Download of the MIME database when a maintainer regenerates mime-types.h"
+    },
+    {
+      "caller": ".github/workflows/codeql.yml:97",
+      "to": "github.codeql",
+      "what": "Code scanning analysis of the C++ and JavaScript sources"
+    },
+    {
+      "caller": "release/windows/main.ps1:205",
+      "to": "aws.s3",
+      "what": "Download of the cached Windows dependency archives"
+    },
+    {
+      "caller": "release/windows/main.ps1:226",
+      "to": "aws.s3",
+      "what": "Upload of the built Windows dependency archives to the cache"
+    },
+    {
+      "caller": "appveyor.yml:115",
+      "to": "SignPath code signing service",
+      "what": "AppVeyor webhook that asks for the release signing of a tagged build"
+    },
+    {
+      "caller": "release/windows/main.ps1:73",
+      "to": "Build dependency download sites",
+      "what": "Download of the OpenSSL, curl, D-Bus, expat, zlib and Qt sources for the Windows build"
+    },
+    {
+      "caller": "web/CMakeLists.txt:70",
+      "to": "Build dependency download sites",
+      "what": "npm ci of the Web UI packages from the npm registry when REBUILD_WEB is on"
+    },
+    {
+      "caller": "libtransmission/rpcimpl.cc:1878",
+      "to": "Torrent file web servers",
+      "what": "Download of a .torrent file whose address was given to torrent_add"
+    },
+    {
+      "caller": "cli/cli.cc:377",
+      "to": "Torrent file web servers",
+      "what": "Download of the .torrent file whose address was given to transmission-cli"
+    },
+    {
+      "caller": "macosx/Controller.mm:1678",
+      "to": "Torrent file web servers",
+      "what": "Download of a .torrent file whose address was opened in the macOS client"
     }
   ],
   "stores": {
@@ -2370,11 +3140,16 @@
       ],
       "writes": [
         "libtransmission/session.cc:559",
-        "daemon/daemon.cc:869"
+        "daemon/daemon.cc:869",
+        "cli/cli.cc:455",
+        "gtk/Prefs.cc:164",
+        "qt/Prefs.cc:156"
       ],
       "reads": [
         "libtransmission/session.cc:518",
-        "daemon/daemon.cc:394"
+        "daemon/daemon.cc:394",
+        "gtk/Prefs.cc:92",
+        "qt/Prefs.cc:37"
       ]
     },
     "config_dir/bandwidth-groups.json": {
@@ -2420,15 +3195,14 @@
       "node_type": "entità",
       "kind": "Bencoded files directory",
       "declared_in": [
-        "libtransmission/session.cc:2184",
-        "libtransmission/resume.cc:640"
+        "libtransmission/session.cc:2184"
       ],
       "writes": [
-        "libtransmission/resume.cc:998",
+        "libtransmission/resume.cc:999",
         "libtransmission/session.cc:740"
       ],
       "reads": [
-        "libtransmission/resume.cc:640"
+        "libtransmission/resume.cc:635"
       ]
     },
     "config_dir/torrents": {
@@ -2442,7 +3216,8 @@
         "libtransmission/torrent.cc:1005"
       ],
       "reads": [
-        "libtransmission/session.cc:1529"
+        "libtransmission/session.cc:1539",
+        "libtransmission/session.cc:1547"
       ]
     },
     "config_dir/blocklists": {
@@ -2453,12 +3228,13 @@
         "libtransmission/constants.h:15"
       ],
       "writes": [
-        "libtransmission/blocklist.cc:495",
-        "libtransmission/blocklist.cc:590"
+        "libtransmission/blocklist.cc:511",
+        "libtransmission/blocklist.cc:526",
+        "libtransmission/blocklist.cc:574"
       ],
       "reads": [
-        "libtransmission/blocklist.cc:352",
-        "libtransmission/blocklist.cc:546"
+        "libtransmission/blocklist.cc:241",
+        "libtransmission/blocklist.cc:378"
       ]
     },
     "config_dir/lock": {
@@ -2478,31 +3254,36 @@
       "node_type": "filesystem",
       "kind": "Downloaded torrent payload files",
       "declared_in": [
-        "libtransmission/inout.cc:247"
+        "libtransmission/inout.cc:91"
       ],
       "writes": [
-        "libtransmission/inout.cc:275",
+        "libtransmission/inout.cc:59",
         "libtransmission/peer-msgs.cc:1926",
         "libtransmission/webseed.cc:400",
-        "libtransmission/torrent.cc:1172"
+        "libtransmission/torrent.cc:1106"
       ],
       "reads": [
-        "libtransmission/inout.cc:247",
+        "libtransmission/inout.cc:41",
         "libtransmission/peer-msgs.cc:2230",
-        "libtransmission/verify.cc:33",
-        "utils/create.cc:214"
+        "libtransmission/verify.cc:73",
+        "libtransmission/makemeta.cc:207"
       ]
     },
     "disk/watch_dir": {
       "node_type": "filesystem",
       "kind": "Watched directory for .torrent/.magnet auto-add",
       "declared_in": [
-        "daemon/daemon.cc:922"
+        "daemon/daemon.cc:928"
       ],
-      "writes": [],
+      "writes": [
+        "daemon/daemon.cc:250",
+        "daemon/daemon.cc:262"
+      ],
       "reads": [
-        "libtransmission/watchdir-generic.cc:33",
+        "libtransmission/watchdir.cc:111",
         "daemon/daemon.cc:939",
+        "qt/WatchDir.cc:76",
+        "gtk/Session.cc:424",
         "macosx/PrefsController.mm:161"
       ]
     },
@@ -2513,7 +3294,8 @@
         "daemon/daemon.cc:880"
       ],
       "writes": [
-        "daemon/daemon.cc:895"
+        "daemon/daemon.cc:893",
+        "daemon/daemon.cc:1043"
       ],
       "reads": []
     },
@@ -2527,7 +3309,165 @@
         "web/esbuild.mjs:14"
       ],
       "reads": [
-        "libtransmission/rpc-server.cc:309"
+        "libtransmission/rpc-server.cc:293"
+      ]
+    },
+    "config_dir/queue.json": {
+      "node_type": "entità",
+      "kind": "JSON file",
+      "declared_in": [
+        "libtransmission/torrent-queue.cc:22"
+      ],
+      "writes": [
+        "libtransmission/torrent-queue.cc:122"
+      ],
+      "reads": [
+        "libtransmission/torrent-queue.cc:127"
+      ]
+    },
+    "config_dir/dht.bootstrap": {
+      "node_type": "entità",
+      "kind": "Optional text file of DHT bootstrap nodes written by the user",
+      "declared_in": [
+        "libtransmission/tr-dht.cc:155"
+      ],
+      "writes": [],
+      "reads": [
+        "libtransmission/tr-dht.cc:549"
+      ]
+    },
+    "disk/session_id_lockfiles": {
+      "node_type": "filesystem",
+      "kind": "Lock files that tell whether an RPC session id belongs to this machine",
+      "declared_in": [
+        "libtransmission/session-id.cc:33"
+      ],
+      "writes": [
+        "libtransmission/session-id.cc:47",
+        "libtransmission/session-id.cc:89"
+      ],
+      "reads": [
+        "libtransmission/session-id.cc:131"
+      ]
+    },
+    "disk/favicon_cache": {
+      "node_type": "filesystem",
+      "kind": "Cached tracker favicons of the Qt and GTK clients",
+      "declared_in": [
+        "libtransmission-app/favicon-cache.h:39"
+      ],
+      "writes": [
+        "libtransmission-app/favicon-cache.h:236"
+      ],
+      "reads": [
+        "libtransmission-app/favicon-cache.h:193"
+      ]
+    },
+    "os/macos_user_defaults": {
+      "node_type": "filesystem",
+      "kind": "NSUserDefaults preferences of the macOS client",
+      "declared_in": [
+        "macosx/Controller.mm:478"
+      ],
+      "writes": [
+        "macosx/PrefsController.mm:153",
+        "macosx/BlocklistDownloader.mm:151"
+      ],
+      "reads": [
+        "macosx/BlocklistDownloader.mm:173",
+        "macosx/PrefsController.mm:158"
+      ]
+    },
+    "os/macos_keychain": {
+      "node_type": "filesystem",
+      "kind": "macOS Keychain item with the RPC access password",
+      "declared_in": [
+        "macosx/PrefsController.mm:1623"
+      ],
+      "writes": [
+        "macosx/PrefsController.mm:1664",
+        "macosx/PrefsController.mm:1680",
+        "macosx/PrefsController.mm:1696"
+      ],
+      "reads": [
+        "macosx/PrefsController.mm:1623"
+      ]
+    },
+    "browser/localStorage": {
+      "node_type": "filesystem",
+      "kind": "Browser storage of the magnet handler registration flag",
+      "declared_in": [
+        "web/src/prefs-dialog.js:210"
+      ],
+      "writes": [
+        "web/src/prefs-dialog.js:251",
+        "web/src/prefs-dialog.js:243"
+      ],
+      "reads": [
+        "web/src/prefs-dialog.js:210"
+      ]
+    },
+    "config_dir/Transfers.plist": {
+      "node_type": "entità",
+      "kind": "Property list with the state of each transfer of the macOS client",
+      "declared_in": [
+        "macosx/Controller.mm:130"
+      ],
+      "writes": [
+        "macosx/Controller.mm:2796"
+      ],
+      "reads": [
+        "macosx/Controller.mm:737"
+      ]
+    },
+    "config_dir/cookies.txt": {
+      "node_type": "entità",
+      "kind": "Optional cookie file of libcurl written by the user",
+      "declared_in": [
+        "libtransmission/session.cc:314"
+      ],
+      "writes": [],
+      "reads": [
+        "libtransmission/web.cc:657"
+      ]
+    },
+    "disk/daemon_log": {
+      "node_type": "filesystem",
+      "kind": "Optional daemon log file of the --logfile option",
+      "declared_in": [
+        "daemon/daemon.cc:100"
+      ],
+      "writes": [
+        "daemon/daemon.cc:403",
+        "daemon/daemon.cc:367"
+      ],
+      "reads": []
+    },
+    "browser/cookies": {
+      "node_type": "filesystem",
+      "kind": "Browser cookies with the display preferences of the Web interface",
+      "declared_in": [
+        "web/src/prefs.js:66"
+      ],
+      "writes": [
+        "web/src/prefs.js:66"
+      ],
+      "reads": [
+        "web/src/prefs.js:93"
+      ]
+    },
+    "localStorage/protocol-handler-registered": {
+      "node_type": "entità",
+      "kind": "Browser localStorage entry accessed under a literal key.",
+      "declared_in": [
+        "web/src/prefs-dialog.js:243"
+      ],
+      "writes": [
+        "web/src/prefs-dialog.js:243",
+        "web/src/prefs-dialog.js:251"
+      ],
+      "reads": [
+        "web/src/prefs-dialog.js:210"
       ]
     }
   },
@@ -2718,24 +3658,425 @@
       "reads": [
         "libtransmission/platform.cc:77"
       ]
+    },
+    {
+      "key": "JENKINS_URL",
+      "declared_in": [
+        "CMakeLists.txt:205"
+      ],
+      "reads": [
+        "CMakeLists.txt:205",
+        "update-version-h.sh:67"
+      ]
+    },
+    {
+      "key": "GIT_COMMIT",
+      "declared_in": [
+        "CMakeLists.txt:206"
+      ],
+      "reads": [
+        "CMakeLists.txt:206",
+        "update-version-h.sh:67"
+      ]
+    },
+    {
+      "key": "TEAMCITY_PROJECT_NAME",
+      "declared_in": [
+        "CMakeLists.txt:207"
+      ],
+      "reads": [
+        "CMakeLists.txt:207",
+        "update-version-h.sh:69"
+      ]
+    },
+    {
+      "key": "BUILD_VCS_NUMBER",
+      "declared_in": [
+        "CMakeLists.txt:208"
+      ],
+      "reads": [
+        "CMakeLists.txt:208",
+        "update-version-h.sh:69"
+      ]
+    },
+    {
+      "key": "LGTM_SRC",
+      "declared_in": [
+        "CMakeLists.txt:887"
+      ],
+      "reads": [
+        "CMakeLists.txt:887"
+      ]
+    },
+    {
+      "key": "APPVEYOR",
+      "declared_in": [
+        "CMakeLists.txt:887"
+      ],
+      "reads": [
+        "CMakeLists.txt:887"
+      ]
+    },
+    {
+      "key": "APPVEYOR_URL",
+      "declared_in": [
+        "release/windows/main.ps1:154"
+      ],
+      "reads": [
+        "release/windows/main.ps1:154"
+      ]
+    },
+    {
+      "key": "APPVEYOR_JOB_ID",
+      "declared_in": [
+        "release/windows/main.ps1:160"
+      ],
+      "reads": [
+        "release/windows/main.ps1:160"
+      ]
+    },
+    {
+      "key": "AWS_S3_BUCKET_NAME",
+      "declared_in": [
+        "appveyor.yml:8"
+      ],
+      "reads": [
+        "release/windows/main.ps1:202",
+        "release/windows/main.ps1:223"
+      ]
+    },
+    {
+      "key": "TR_ARCH",
+      "declared_in": [
+        "appveyor.yml:15"
+      ],
+      "reads": [
+        "appveyor.yml:87",
+        "appveyor.yml:103"
+      ]
+    },
+    {
+      "key": "QT_VERSION",
+      "declared_in": [
+        "appveyor.yml:16"
+      ],
+      "reads": [
+        "appveyor.yml:89"
+      ]
+    },
+    {
+      "key": "TR_TORRENT_NAME",
+      "declared_in": [
+        "libtransmission/torrent.cc:427"
+      ],
+      "reads": [
+        "extras/send-email-when-torrent-done.sh:51"
+      ]
+    },
+    {
+      "key": "TR_TIME_LOCALTIME",
+      "declared_in": [
+        "libtransmission/torrent.cc:421"
+      ],
+      "reads": [
+        "extras/send-email-when-torrent-done.sh:51"
+      ]
+    },
+    {
+      "key": "TMPDIR",
+      "declared_in": [
+        "tests/libtransmission/test-fixtures.h:168"
+      ],
+      "reads": [
+        "tests/libtransmission/test-fixtures.h:168"
+      ]
+    },
+    {
+      "key": "DESTDIR",
+      "declared_in": [
+        "macosx/CMakeLists.txt:446"
+      ],
+      "reads": [
+        "macosx/CMakeLists.txt:446",
+        "macosx/QuickLookExtension/CMakeLists.txt:118"
+      ]
+    },
+    {
+      "key": "LDFLAGS",
+      "declared_in": [
+        "release/windows/main.ps1:287"
+      ],
+      "reads": [
+        "release/windows/build-qt5.ps1:68"
+      ]
+    },
+    {
+      "key": "ProgramFiles(x86)",
+      "declared_in": [
+        "release/windows/toolchain.ps1:15"
+      ],
+      "reads": [
+        "release/windows/toolchain.ps1:15"
+      ]
+    },
+    {
+      "key": "CommonProgramFiles(x86)",
+      "declared_in": [
+        "dist/msi/UtilityFunctions.cmake:22"
+      ],
+      "reads": [
+        "dist/msi/UtilityFunctions.cmake:27"
+      ]
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/update-copyright.yml:19"
+      ],
+      "reads": [
+        ".github/workflows/update-copyright.yml:19",
+        ".github/workflows/update-copyright.yml:25",
+        ".github/workflows/update-copyright.yml:33",
+        ".github/workflows/update-copyright.yml:44"
+      ]
+    },
+    {
+      "key": "GITHUB_BASE_REF",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/webapp.yml:46"
+      ],
+      "reads": [
+        ".github/workflows/webapp.yml:46",
+        ".github/workflows/webapp.yml:105",
+        ".github/workflows/webapp.yml:47",
+        ".github/workflows/webapp.yml:112"
+      ]
+    },
+    {
+      "key": "DEPS_PREFIX",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/actions/prepare-deps-win32/action.yml:16"
+      ],
+      "reads": [
+        ".github/actions/prepare-deps-win32/action.yml:42",
+        ".github/actions/prepare-deps-win32/action.yml:60"
+      ]
+    },
+    {
+      "key": "RUNNER_TEMP",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/actions/run-tests/action.yml:122"
+      ],
+      "reads": [
+        ".github/actions/run-tests/action.yml:122"
+      ]
+    },
+    {
+      "key": "OS_FAMILY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/actions/detect-platform/detect-platform.sh:39"
+      ],
+      "reads": [
+        ".github/actions/install-deps/action.yml:35",
+        ".github/actions/install-deps/action.yml:161",
+        ".github/actions/install-deps/action.yml:186",
+        ".github/actions/install-deps/action.yml:211",
+        ".github/actions/install-deps/action.yml:233",
+        ".github/actions/install-deps/action.yml:243",
+        ".github/actions/run-tests/action.yml:121",
+        ".github/actions/run-tests/action.yml:127",
+        ".github/actions/run-tests/action.yml:139",
+        ".github/actions/set-test-env/action.yml:71"
+      ]
+    },
+    {
+      "key": "PKG_FAMILY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/actions/detect-platform/detect-platform.sh:42"
+      ],
+      "reads": [
+        ".github/actions/install-deps/action.yml:40",
+        ".github/actions/install-deps/action.yml:76",
+        ".github/actions/install-deps/action.yml:156",
+        ".github/actions/install-deps/action.yml:161"
+      ]
+    },
+    {
+      "key": "DISTRO",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/actions/detect-platform/detect-platform.sh:40"
+      ],
+      "reads": [
+        ".github/actions/install-deps/action.yml:86",
+        ".github/actions/install-deps/action.yml:120"
+      ]
+    },
+    {
+      "key": "DISTRO_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/actions/detect-platform/detect-platform.sh:41"
+      ],
+      "reads": [
+        ".github/actions/install-deps/action.yml:86"
+      ]
+    },
+    {
+      "key": "NUMBER_OF_PROCESSORS",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/actions/run-tests/action.yml:102"
+      ],
+      "reads": [
+        ".github/actions/run-tests/action.yml:102"
+      ]
+    },
+    {
+      "key": "GITHUB_EVENT_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/actions.yml:39"
+      ],
+      "reads": [
+        ".github/workflows/actions.yml:39",
+        ".github/workflows/webapp.yml:31",
+        ".github/workflows/webapp.yml:43"
+      ]
+    },
+    {
+      "key": "GITHUB_REF_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/actions.yml:39"
+      ],
+      "reads": [
+        ".github/workflows/actions.yml:39",
+        ".github/workflows/webapp.yml:31",
+        ".github/workflows/webapp.yml:43"
+      ]
+    },
+    {
+      "key": "GITHUB_REPOSITORY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/actions.yml:127"
+      ],
+      "reads": [
+        ".github/workflows/actions.yml:127",
+        ".github/workflows/webapp.yml:91",
+        ".github/workflows/webapp.yml:109"
+      ]
+    },
+    {
+      "key": "GITHUB_ACTION_PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/actions/detect-platform/action.yml:23"
+      ],
+      "reads": [
+        ".github/actions/detect-platform/action.yml:23"
+      ]
+    },
+    {
+      "key": "GITHUB_ENV",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/actions/install-deps/action.yml:152"
+      ],
+      "reads": [
+        ".github/actions/install-deps/action.yml:152",
+        ".github/actions/install-deps/action.yml:153",
+        ".github/actions/set-test-env/action.yml:45",
+        ".github/actions/set-test-env/action.yml:46",
+        ".github/actions/set-test-env/action.yml:60",
+        ".github/actions/set-test-env/action.yml:61",
+        ".github/actions/set-test-env/action.yml:63",
+        ".github/actions/set-test-env/action.yml:64",
+        ".github/actions/set-test-env/action.yml:66",
+        ".github/actions/set-test-env/action.yml:67",
+        ".github/actions/set-test-env/action.yml:81",
+        ".github/actions/set-test-env/action.yml:89",
+        ".github/actions/set-test-env/action.yml:97"
+      ]
+    },
+    {
+      "key": "GITHUB_OUTPUT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/actions.yml:40"
+      ],
+      "reads": [
+        ".github/workflows/actions.yml:40",
+        ".github/workflows/actions.yml:42",
+        ".github/workflows/actions.yml:61",
+        ".github/workflows/actions.yml:78",
+        ".github/workflows/actions.yml:113",
+        ".github/workflows/actions.yml:351",
+        ".github/workflows/webapp.yml:32",
+        ".github/workflows/webapp.yml:34",
+        ".github/workflows/webapp.yml:51",
+        ".github/workflows/webapp.yml:75"
+      ]
+    },
+    {
+      "key": "GITHUB_RUN_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/actions.yml:127"
+      ],
+      "reads": [
+        ".github/workflows/actions.yml:127",
+        ".github/workflows/webapp.yml:91"
+      ]
     }
   ],
   "gaps": [
     {
       "what": "64 individual GoogleTest source files under tests/libtransmission/ (63 .cc test files plus utils-apple-test.mm) and 6 transmission-show fixture tests under tests/utils/CMakeLists.txt are summarized at target level in entry_points.test rather than enumerated per test case.",
-      "class": "large_surface_not_enumerated"
+      "class": "large_surface_not_enumerated",
+      "why": "The build registers the cases of each file at build time with gtest discovery, so their list is only known after a build. The targets that hold them are all listed."
     },
     {
       "what": "Direct C/C++ in-process API calls from transmission-gtk, transmission-mac, transmission-daemon, transmission-cli, and utils/* into libtransmission are captured as cmake-link/xcode-dependency module edges rather than per-function edges.",
-      "class": "in_process_library_calls"
+      "class": "in_process_library_calls",
+      "why": "An arrow for each function call belongs to the code index. The link between the two units is stated by the module edges."
     },
     {
       "what": "5 app/CLI Xcode targets in Transmission.xcodeproj/project.pbxproj that duplicate CMake target names (transmission-daemon, transmission-remote, transmission-create, transmission-edit, transmission-show) plus 10 third-party static library Xcode targets (wildmat, madler-crcany, and 8 Git submodule targets) are omitted from graph.json modules (the 6 project/vendored targets are tracked in expected.json).",
-      "class": "duplicate_build_system_targets"
+      "class": "duplicate_build_system_targets",
+      "why": "Adding them would make transmission-daemon, transmission-remote, transmission-create, transmission-edit, transmission-show and wildmat ambiguous by name in every file of the case that refers to the CMake units. The third-party targets build the same sources as the CMake build."
     },
     {
       "what": "17 Git submodules under third-party/ are external libraries with empty gitlink folders in a non-recursive checkout and are excluded from internal modules.",
-      "class": "submodule_not_materialized"
+      "class": "submodule_not_materialized",
+      "why": "The checkout holds only the pinned commits of the submodules, not their files. Their versions are in expected.json."
+    },
+    {
+      "what": "The root CMake project declared in CMakeLists.txt, which adds every CMake unit, is not a module of its own.",
+      "class": "workspace_without_module",
+      "why": "It is a workspace and builds nothing itself. Its project name, transmission, is also the name of the libtransmission target, and a second unit with that name would make the references to the library ambiguous. The workspace of expected.json states it with its members."
+    },
+    {
+      "what": "docs/Environment-Variables.md describes TR_DHT_VERBOSE, which is not in config.",
+      "class": "documented_not_read",
+      "why": "No file of the checkout reads it. The third-party/dht submodule, which could read it, is not in the checkout."
+    },
+    {
+      "what": "The other 8 variables given to the hook script (TR_APP_VERSION and 7 TR_TORRENT_* ones besides TR_TORRENT_NAME), the other variables used only by the CI jobs, the tests or an outside tool, and the CMake options of CMakeLists.txt, are not listed one by one in config.",
+      "class": "large_surface_not_enumerated",
+      "why": "The first are only written for a program chosen by the user (libtransmission/torrent.cc:420) and nothing in the repository reads them. The second are listed with their places in the environment of commands.json. The options are not environment variables."
+    },
+    {
+      "what": "The timers of single dialogs and labels in the Qt, GTK and macOS clients (progress of the torrent creation, free space, details, statistics, filters, message log) are not listed one by one in entry_points.scheduled.",
+      "class": "large_surface_not_enumerated",
+      "why": "They only redraw an open window or wait for the end of the typing. The timers that refresh the session, the torrent list, the watch folders and the Web interface are all listed."
     }
   ]
 }

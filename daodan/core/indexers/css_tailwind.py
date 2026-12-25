@@ -42,7 +42,7 @@ def index(project_dir: Path, runner: ParserRunner, tokens: list[str], entries: l
         return {"indexer": {"name": "tailwindcss", "version": None, "seconds": 0, "peak_mb": None}, "valid": None,
                 "version": None, "error": "tailwindcss not declared"}
     config = next((project_dir / name for name in CONFIGS if (project_dir / name).is_file()), None)
-    sources = [{"path": rel, "text": (project_dir / rel).read_text(encoding="utf-8")} for rel in entries or ()]
+    sources = [{"path": rel, "text": (project_dir / rel).read_text(encoding="utf-8", errors="replace")} for rel in entries or ()]
     data, run = runner(SCRIPT, {"tailwind": "node_modules/tailwindcss",
                                 "config": config.relative_to(project_dir).as_posix() if config else None,
                                 "entries": sources, "tokens": tokens})

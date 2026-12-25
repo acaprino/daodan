@@ -3,7 +3,7 @@
  "root": "winui-gallery",
  "scope": "sistema",
  "commit": "6da9e3ab57e4bdfd00082d47b151ac96b5d7ce9a",
- "made": "2026-12-02",
+ "made": "2026-12-23",
  "nodes": [
   {
    "name": "WinUI Gallery",
@@ -22,7 +22,7 @@
   {
    "name": "Windows developer",
    "type": "attore",
-   "what": "Starts the Windows app or regenerates the sample index.",
+   "what": "Browses the samples in the app, copies their code, builds the gallery and regenerates the sample index.",
    "proof": [
     {
      "at": "README.md:85",
@@ -34,7 +34,7 @@
   {
    "name": "WinUI Gallery app",
    "type": "applicazione",
-   "what": "Hosts the navigation frame and interactive sample pages.",
+   "what": "Window of the WinUI app: activation, navigation menu, settings and the frame that hosts every page.",
    "proof": [
     {
      "at": "WinUIGallery/App.xaml.cs:47",
@@ -64,7 +64,7 @@
   {
    "name": "Gallery control metadata",
    "type": "filesystem",
-   "what": "Bundled catalog of gallery control groups.",
+   "what": "Bundled JSON with the 19 groups and 127 controls of the gallery.",
    "proof": [
     {
      "at": "WinUIGallery/Helpers/ControlInfoDataSource.cs:93",
@@ -97,8 +97,8 @@
    "what": "Generated JSON index for external tooling.",
    "proof": [
     {
-     "at": "catalog/README.md:39",
-     "has": "CatalogExporter.Tests"
+     "at": "tools/CatalogExporter/Program.cs:19",
+     "has": "IndexRelativePath = \"catalog/windows-samples.json\""
     }
    ],
    "members": [
@@ -109,11 +109,11 @@
   {
    "name": "UI test suite",
    "type": "funzionalità",
-   "what": "Runs packaged Windows UI tests through VSTest.",
+   "what": "MSTest project that drives the installed gallery through WinAppDriver and scans its pages with Axe.Windows.",
    "proof": [
     {
-     "at": ".pipelines/azure-pipelines.yml:98",
-     "has": "Run UI Tests"
+     "at": "tests/WinUIGallery.UITests/SessionManager.cs:204",
+     "has": "new WindowsDriver<WindowsElement>("
     }
    ],
    "members": [
@@ -127,13 +127,426 @@
    "position": "external",
    "registry": "azure-pipelines",
    "family": "provider",
-   "role": "Package and test the x64 Windows gallery",
-   "mode": "Azure Pipelines Windows agent and tasks",
-   "what": "Publishes a Debug x64 package, installs the resulting gallery and runs the published UI tests via WinAppDriver.",
+   "role": "Build, test, release and mirror the gallery",
+   "mode": "Azure Pipelines YAML on Windows agents",
+   "what": "Runs four pipelines: the check of main, the OneBranch build, the Store release and the sync of the internal mirror.",
    "proof": [
     {
      "at": ".pipelines/azure-pipelines.yml:45",
      "has": "Build WinUI Gallery Package"
+    }
+   ]
+  },
+  {
+   "name": "Sample page",
+   "type": "schermata",
+   "what": "Host page of a sample: header with links and favourite button, the live example and its XAML and C# code.",
+   "proof": [
+    {
+     "at": "WinUIGallery/Pages/ItemPage.xaml.cs:77",
+     "has": "this.contentFrame.Navigate(pageType)"
+    }
+   ],
+   "inside": "WinUI Gallery app",
+   "members": [
+    "WinUIGallery/Pages/ItemPage.xaml",
+    "WinUIGallery/Pages/ItemPage.xaml.cs",
+    "WinUIGallery/Controls/PageHeader.xaml",
+    "WinUIGallery/Controls/PageHeader.xaml.cs",
+    "WinUIGallery/Controls/ControlExample.xaml",
+    "WinUIGallery/Controls/ControlExample.xaml.cs",
+    "WinUIGallery/Controls/SampleCodePresenter.xaml",
+    "WinUIGallery/Controls/SampleCodePresenter.xaml.cs"
+   ]
+  },
+  {
+   "name": "Home page",
+   "type": "schermata",
+   "what": "Shows the recently visited, favourite, new and updated samples.",
+   "proof": [
+    {
+     "at": "WinUIGallery/Pages/HomePage.xaml.cs:34",
+     "has": "RecentlyVisitedSamplesList = GetValidItems("
+    }
+   ],
+   "inside": "WinUI Gallery app",
+   "members": [
+    "WinUIGallery/Pages/HomePage.xaml",
+    "WinUIGallery/Pages/HomePage.xaml.cs"
+   ]
+  },
+  {
+   "name": "Sample lists",
+   "type": "schermata",
+   "what": "Pages that list the samples of one category or all the samples.",
+   "proof": [
+    {
+     "at": "WinUIGallery/Pages/SectionPage.xaml.cs:32",
+     "has": "Items = group.Items.OrderBy("
+    }
+   ],
+   "inside": "WinUI Gallery app",
+   "members": [
+    "WinUIGallery/Pages/SectionPage.xaml",
+    "WinUIGallery/Pages/SectionPage.xaml.cs",
+    "WinUIGallery/Pages/AllControlsPage.xaml",
+    "WinUIGallery/Pages/AllControlsPage.xaml.cs",
+    "WinUIGallery/Pages/ItemsPageBase.cs"
+   ]
+  },
+  {
+   "name": "Settings page",
+   "type": "schermata",
+   "what": "Theme, navigation position, sound, saved lists and links to the repository.",
+   "proof": [
+    {
+     "at": "WinUIGallery/Pages/SettingsPage.xaml.cs:93",
+     "has": "ThemeHelper.RootTheme = EnumHelper"
+    }
+   ],
+   "inside": "WinUI Gallery app",
+   "members": [
+    "WinUIGallery/Pages/SettingsPage.xaml",
+    "WinUIGallery/Pages/SettingsPage.xaml.cs"
+   ]
+  },
+  {
+   "name": "Sample search",
+   "type": "funzionalità",
+   "what": "Finds samples by title, subtitle and tags, with suggestions in the title bar and a results page.",
+   "proof": [
+    {
+     "at": "WinUIGallery/MainWindow.xaml.cs:488",
+     "has": "controlsSearchBox.ItemsSource = suggestions"
+    }
+   ],
+   "inside": "WinUI Gallery app",
+   "members": [
+    "WinUIGallery/Pages/SearchResultsPage.xaml",
+    "WinUIGallery/Pages/SearchResultsPage.xaml.cs"
+   ]
+  },
+  {
+   "name": "Sample code files",
+   "type": "filesystem",
+   "what": "Bundled text files with the XAML and C# code shown beside each example.",
+   "proof": [
+    {
+     "at": "WinUIGallery/Controls/ControlExample.xaml.cs:280",
+     "has": "FileIO.ReadTextAsync(file)"
+    }
+   ],
+   "inside": "WinUI Gallery app",
+   "members": [
+    "WinUIGallery/Samples"
+   ]
+  },
+  {
+   "name": "Iconography sample",
+   "type": "schermata",
+   "what": "Lists the Windows icons and copies or saves one as SVG.",
+   "proof": [
+    {
+     "at": "WinUIGallery/Samples/Iconography/IconographyPage.xaml.cs:75",
+     "has": "IconSvgExporter.CreateSvg(value)"
+    }
+   ],
+   "inside": "WinUI Gallery app",
+   "members": [
+    "WinUIGallery/Samples/Iconography"
+   ]
+  },
+  {
+   "name": "RichEditBox sample",
+   "type": "schermata",
+   "what": "Opens, edits and saves a rich text file.",
+   "proof": [
+    {
+     "at": "WinUIGallery/Samples/RichEditBox/RichEditBoxPage.xaml.cs:84",
+     "has": "editor.Document.LoadFromStream("
+    }
+   ],
+   "inside": "WinUI Gallery app",
+   "members": [
+    "WinUIGallery/Samples/RichEditBox"
+   ]
+  },
+  {
+   "name": "MapControl sample",
+   "type": "schermata",
+   "what": "Shows an online map after the user types a service token.",
+   "proof": [
+    {
+     "at": "WinUIGallery/Samples/MapControl/MapControlPage.xaml.cs:50",
+     "has": "map1.MapServiceToken"
+    }
+   ],
+   "inside": "WinUI Gallery app",
+   "members": [
+    "WinUIGallery/Samples/MapControl"
+   ]
+  },
+  {
+   "name": "WebView2 sample",
+   "type": "schermata",
+   "what": "Shows a web page in the embedded browser.",
+   "proof": [
+    {
+     "at": "WinUIGallery/Samples/WebView2/WebView2Page.xaml:41",
+     "has": "Source=\"https://learn.microsoft.com"
+    }
+   ],
+   "inside": "WinUI Gallery app",
+   "members": [
+    "WinUIGallery/Samples/WebView2"
+   ]
+  },
+  {
+   "name": "Camera preview sample",
+   "type": "schermata",
+   "what": "Shows the live picture of a camera.",
+   "proof": [
+    {
+     "at": "WinUIGallery/Samples/CaptureElementPreview/CaptureElementPreviewPage.xaml.cs:119",
+     "has": "mediaCapture.InitializeAsync("
+    }
+   ],
+   "inside": "WinUI Gallery app",
+   "members": [
+    "WinUIGallery/Samples/CaptureElementPreview"
+   ]
+  },
+  {
+   "name": "App notification sample",
+   "type": "schermata",
+   "what": "Shows Windows notifications with text, images and controls.",
+   "proof": [
+    {
+     "at": "WinUIGallery/Samples/AppNotification/AppNotificationPage.xaml.cs:41",
+     "has": "AppNotificationManager.Default.Show(notification)"
+    }
+   ],
+   "inside": "WinUI Gallery app",
+   "members": [
+    "WinUIGallery/Samples/AppNotification"
+   ]
+  },
+  {
+   "name": "Page map generator",
+   "type": "funzionalità",
+   "what": "Roslyn generator that maps every sample id to its page type at build time.",
+   "proof": [
+    {
+     "at": "WinUIGallery.SourceGenerator/NavigationPageMapperGenerator.cs:107",
+     "has": "ctx.AddSource("
+    }
+   ],
+   "inside": "WinUI Gallery",
+   "members": [
+    "WinUIGallery.SourceGenerator"
+   ]
+  },
+  {
+   "name": "Catalog test suite",
+   "type": "funzionalità",
+   "what": "Checks the exporter and proves that the committed index is current.",
+   "proof": [
+    {
+     "at": "tests/WinUIGallery.CatalogExporter.Tests/ManifestUpToDateTests.cs:23",
+     "has": "CommittedManifest_MatchesFreshGeneration"
+    }
+   ],
+   "inside": "WinUI Gallery",
+   "members": [
+    "tests/WinUIGallery.CatalogExporter.Tests"
+   ]
+  },
+  {
+   "name": "Unit test suite",
+   "type": "funzionalità",
+   "what": "Runs MSTest inside a packaged WinUI window against the classes of the app.",
+   "proof": [
+    {
+     "at": "tests/WinUIGallery.UnitTests/UnitTestApp.xaml.cs:26",
+     "has": "UnitTestClient.Run("
+    }
+   ],
+   "inside": "WinUI Gallery",
+   "members": [
+    "tests/WinUIGallery.UnitTests"
+   ]
+  },
+  {
+   "name": "Repository maintainer",
+   "type": "attore",
+   "position": "external",
+   "what": "Runs the release pipeline and publishes the certified version.",
+   "proof": [
+    {
+     "at": "docs/PublishingNewVersion.md:24",
+     "has": "Permission to run the Azure DevOps pipeline"
+    }
+   ]
+  },
+  {
+   "name": "Windows desktop",
+   "type": "dispositivo",
+   "position": "external",
+   "what": "Windows Shell services: clipboard, taskbar jump list, notifications and protocol activation.",
+   "proof": [
+    {
+     "at": "WinUIGallery/Helpers/ProtocolActivationClipboardHelper.cs:62",
+     "has": "Clipboard.SetContentWithOptions("
+    },
+    {
+     "at": "WinUIGallery/Helpers/JumpListHelper.cs:49",
+     "has": "jumpList.SaveAsync()"
+    }
+   ]
+  },
+  {
+   "name": "Gallery app data",
+   "type": "filesystem",
+   "position": "external",
+   "what": "Windows application data of the user: theme, navigation position, favourites, recent samples and window size.",
+   "proof": [
+    {
+     "at": "WinUIGallery/Helpers/SettingsHelper/Providers/ApplicationDataSettingsProvider.cs:69",
+     "has": "container.Values[key] = storedValue"
+    }
+   ]
+  },
+  {
+   "name": "User files",
+   "type": "filesystem",
+   "position": "external",
+   "what": "Files that the user picks in the open and save dialogs.",
+   "proof": [
+    {
+     "at": "WinUIGallery/Samples/RichEditBox/RichEditBoxPage.xaml.cs:73",
+     "has": "picker.PickSingleFileAsync()"
+    }
+   ]
+  },
+  {
+   "name": "Camera",
+   "type": "dispositivo",
+   "position": "external",
+   "what": "Camera of the computer.",
+   "proof": [
+    {
+     "at": "WinUIGallery/Samples/CaptureElementPreview/CaptureElementPreviewPage.xaml.cs:90",
+     "has": "MediaFrameSourceGroup.FindAllAsync()"
+    }
+   ]
+  },
+  {
+   "name": "GitHub",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "github",
+   "family": "provider",
+   "role": "source code hosting and issues",
+   "mode": "browser links and Git over HTTPS",
+   "what": "Hosts the public repository, its issues, the source shown by the links and an image of a sample.",
+   "proof": [
+    {
+     "at": "WinUIGallery/Pages/SettingsPage.xaml.cs:158",
+     "has": "Launcher.LaunchUriAsync("
+    },
+    {
+     "at": ".pipelines/WinUI-Gallery-SyncMirror.yml:12",
+     "has": "https://github.com/microsoft/WinUI-Gallery.git"
+    }
+   ]
+  },
+  {
+   "name": "Azure Maps",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "map tiles",
+   "mode": "Windows App SDK MapControl",
+   "what": "Map service behind MapControl. It answers only with a service token.",
+   "proof": [
+    {
+     "at": "WinUIGallery/Samples/MapControl/MapControlPage.xaml.cs:50",
+     "has": "map1.MapServiceToken"
+    }
+   ]
+  },
+  {
+   "name": "Microsoft Learn",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "documentation page",
+   "mode": "HTTPS in WebView2",
+   "what": "Microsoft documentation site loaded inside the WebView2 sample.",
+   "proof": [
+    {
+     "at": "WinUIGallery/Samples/WebView2/WebView2Page.xaml:41",
+     "has": "Source=\"https://learn.microsoft.com"
+    }
+   ]
+  },
+  {
+   "name": "MUX-Dependencies package feed",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "package registry",
+   "mode": "NuGet restore",
+   "what": "Azure Artifacts feed that serves every NuGet package of the build.",
+   "proof": [
+    {
+     "at": "nuget.config:11",
+     "has": "<add key=\"MUX-Dependencies\""
+    }
+   ]
+  },
+  {
+   "name": "Windows Application Driver",
+   "type": "applicazione",
+   "position": "external",
+   "family": "provider",
+   "role": "UI automation",
+   "mode": "WebDriver over HTTP",
+   "what": "WebDriver server that automates the installed gallery on Windows.",
+   "proof": [
+    {
+     "at": "tests/WinUIGallery.UITests/SessionManager.cs:18",
+     "has": "WindowsApplicationDriverUrl ="
+    }
+   ]
+  },
+  {
+   "name": "Microsoft Partner Center",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "app distribution",
+   "mode": "StoreBroker pipeline task and Partner Center website",
+   "what": "Certifies the package and publishes it in the Microsoft Store.",
+   "proof": [
+    {
+     "at": ".pipelines/WinUI-Gallery-Store-Release.yml:235",
+     "has": "store-publish@3"
+    }
+   ]
+  },
+  {
+   "name": "WinUI Gallery internal mirror",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "internal source mirror",
+   "mode": "Git push from a pipeline",
+   "what": "Azure Repos copy of the public repository.",
+   "proof": [
+    {
+     "at": ".pipelines/WinUI-Gallery-SyncMirror.yml:22",
+     "has": "name: WinUI/WinUI-Gallery-Mirror"
     }
    ]
   }
@@ -141,14 +554,16 @@
  "flows": [
   {
    "name": "Start the gallery and load control metadata",
-   "area": "esercizio",
+   "area": "funzioni principali",
    "types": [
     "funzionale"
    ],
    "nodes": [
     "Windows developer",
     "WinUI Gallery app",
-    "Gallery control metadata"
+    "Gallery control metadata",
+    "Gallery app data",
+    "Home page"
    ],
    "entries": [
     {
@@ -161,6 +576,10 @@
     {
      "node": "Gallery control metadata",
      "what": "Reads the bundled control groups for navigation."
+    },
+    {
+     "node": "Home page",
+     "what": "Opens as the first page when the launch names no sample."
     }
    ],
    "arrows": [
@@ -179,6 +598,30 @@
      "data": "Load the shipped sample group metadata",
      "cite": "WinUIGallery/Helpers/ControlInfoDataSource.cs:93",
      "has": "FileLoader.LoadText("
+    },
+    {
+     "from": "WinUI Gallery app",
+     "to": "WinUI Gallery app",
+     "kind": "trasforma",
+     "data": "Build the navigation menu from the control groups",
+     "cite": "WinUIGallery/MainWindow.xaml.cs:250",
+     "has": "in ControlInfoDataSource.Instance.Groups.OrderBy("
+    },
+    {
+     "from": "Gallery app data",
+     "to": "WinUI Gallery app",
+     "kind": "legge",
+     "data": "Apply the saved theme",
+     "cite": "WinUIGallery/Helpers/ThemeHelper.cs:69",
+     "has": "RootTheme = SettingsHelper.Current.SelectedAppTheme"
+    },
+    {
+     "from": "WinUI Gallery app",
+     "to": "Home page",
+     "kind": "attiva",
+     "data": "Open the start page",
+     "cite": "WinUIGallery/App.xaml.cs:162",
+     "has": "MainWindow.Navigate(targetPageType, targetPageArguments)"
     }
    ]
   },
@@ -222,6 +665,14 @@
      "data": "Dispatch the selected Button click",
      "cite": "WinUIGallery/Samples/Button/ButtonPage.xaml.cs:16",
      "has": "Button_Click("
+    },
+    {
+     "from": "Button sample",
+     "to": "Button sample",
+     "kind": "trasforma",
+     "data": "Write the name of the clicked button in the output text",
+     "cite": "WinUIGallery/Samples/Button/ButtonPage.xaml.cs:25",
+     "has": "Control1Output.Text"
     }
    ]
   },
@@ -229,12 +680,14 @@
    "name": "Regenerate the sample index",
    "area": "esercizio",
    "types": [
-    "funzionale"
+    "devops"
    ],
    "nodes": [
     "Windows developer",
     "Sample catalog exporter",
-    "Generated sample catalog"
+    "Generated sample catalog",
+    "Gallery control metadata",
+    "Sample code files"
    ],
    "entries": [
     {
@@ -259,6 +712,30 @@
      "has": "dotnet run --project tools/CatalogExporter -- generate"
     },
     {
+     "from": "Gallery control metadata",
+     "to": "Sample catalog exporter",
+     "kind": "legge",
+     "data": "Read groups, controls, tags and documentation links",
+     "cite": "tools/CatalogExporter/CatalogGenerator.cs:88",
+     "has": "File.ReadAllText(controlInfoPath)"
+    },
+    {
+     "from": "Sample code files",
+     "to": "Sample catalog exporter",
+     "kind": "legge",
+     "data": "Read the example page that names each code file",
+     "cite": "tools/CatalogExporter/CatalogGenerator.cs:431",
+     "has": "XDocument.Load(pageFile)"
+    },
+    {
+     "from": "Sample code files",
+     "to": "Sample catalog exporter",
+     "kind": "legge",
+     "data": "Read the XAML and C# code of each example",
+     "cite": "tools/CatalogExporter/CatalogGenerator.cs:475",
+     "has": "File.ReadAllText(bundlePath)"
+    },
+    {
      "from": "Sample catalog exporter",
      "to": "Generated sample catalog",
      "kind": "scrive",
@@ -277,7 +754,10 @@
    "nodes": [
     "Azure Pipelines",
     "UI test suite",
-    "WinUI Gallery app"
+    "WinUI Gallery app",
+    "Windows Application Driver",
+    "Gallery control metadata",
+    "MUX-Dependencies package feed"
    ],
    "entries": [
     {
@@ -288,24 +768,40 @@
    ],
    "effects": [
     {
-     "node": "WinUI Gallery app",
-     "what": "Exercises the installed app using the Windows application driver."
+     "node": "UI test suite",
+     "what": "Fails when a control does not behave as expected or a page has an accessibility error."
     }
    ],
    "arrows": [
     {
+     "from": "MUX-Dependencies package feed",
+     "to": "Azure Pipelines",
+     "kind": "trasferisce",
+     "data": "Restore the NuGet packages",
+     "cite": ".pipelines/azure-pipelines.yml:24",
+     "has": "displayName: Restore NuGet Packages"
+    },
+    {
      "from": "Azure Pipelines",
      "to": "WinUI Gallery app",
      "kind": "attiva",
-     "data": "Publish the x64 gallery package",
+     "data": "Publish the x64 gallery package that the next step installs",
      "cite": ".pipelines/azure-pipelines.yml:45",
      "has": "Build WinUI Gallery Package"
     },
     {
      "from": "Azure Pipelines",
+     "to": "WinUI Gallery app",
+     "kind": "attiva",
+     "data": "Install the package on the agent",
+     "cite": ".pipelines/azure-pipelines.yml:86",
+     "has": "./Install.ps1 -Force"
+    },
+    {
+     "from": "Azure Pipelines",
      "to": "UI test suite",
      "kind": "attiva",
-     "data": "Start the Windows application driver and run the published test assembly",
+     "data": "Run the published test assembly",
      "cite": ".pipelines/azure-pipelines.yml:97",
      "has": "VSTest@2"
     },
@@ -313,9 +809,2283 @@
      "from": "UI test suite",
      "to": "WinUI Gallery app",
      "kind": "chiama",
-     "data": "Exercise the previously installed gallery package",
-     "cite": ".pipelines/azure-pipelines.yml:86",
-     "has": "./Install.ps1 -Force"
+     "data": "Scan the open page for accessibility errors",
+     "cite": "tests/WinUIGallery.UITests/AxeHelper.cs:106",
+     "has": "AccessibilityScanner.Scan(null)"
+    },
+    {
+     "from": "Azure Pipelines",
+     "to": "Windows Application Driver",
+     "kind": "attiva",
+     "data": "Start the driver on the agent",
+     "cite": ".pipelines/azure-pipelines.yml:92",
+     "has": "displayName: Start Windows Application Driver"
+    },
+    {
+     "from": "Gallery control metadata",
+     "to": "UI test suite",
+     "kind": "legge",
+     "data": "List the pages to scan",
+     "cite": "tests/WinUIGallery.UITests/Tests/AxeScanAllTests.cs:91",
+     "has": "File.ReadAllText(jsonUri)"
+    },
+    {
+     "from": "UI test suite",
+     "to": "Windows Application Driver",
+     "kind": "chiama",
+     "data": "Open a session on the installed package",
+     "cite": "tests/WinUIGallery.UITests/SessionManager.cs:204",
+     "has": "new WindowsDriver<WindowsElement>("
+    },
+    {
+     "from": "Windows Application Driver",
+     "to": "WinUI Gallery app",
+     "kind": "attiva",
+     "data": "Launch the package named by the session",
+     "cite": "tests/WinUIGallery.UITests/SessionManager.cs:200",
+     "has": "AddAdditionalCapability(\"app\", WinUIGalleryAppIDs"
+    },
+    {
+     "from": "Azure Pipelines",
+     "to": "Azure Pipelines",
+     "kind": "trasforma",
+     "data": "Keep the packages, results and screenshots as the artifact of the run",
+     "cite": ".pipelines/azure-pipelines.yml:116",
+     "has": "PublishBuildArtifacts@1"
+    }
+   ]
+  },
+  {
+   "name": "Recover the driver session of the UI tests",
+   "area": "esercizio",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "UI test suite",
+    "Windows Application Driver"
+   ],
+   "entries": [
+    {
+     "node": "UI test suite",
+     "kind": "avvio di un processo",
+     "what": "The test run starts and opens its first session."
+    }
+   ],
+   "effects": [
+    {
+     "node": "UI test suite",
+     "what": "Has a session, or stops the run when none opens."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "UI test suite",
+     "to": "Windows Application Driver",
+     "kind": "chiama",
+     "data": "Try to open a session",
+     "cite": "tests/WinUIGallery.UITests/SessionManager.cs:204",
+     "has": "new WindowsDriver<WindowsElement>("
+    },
+    {
+     "from": "UI test suite",
+     "to": "UI test suite",
+     "kind": "trasforma",
+     "data": "Take the next package name when the first is not installed",
+     "cite": "tests/WinUIGallery.UITests/SessionManager.cs:211",
+     "has": "appIdIndex++"
+    },
+    {
+     "from": "UI test suite",
+     "to": "Windows Application Driver",
+     "kind": "attiva",
+     "data": "Start the installed driver when no session opened",
+     "cite": "tests/WinUIGallery.UITests/SessionManager.cs:78",
+     "has": "Process.Start(winAppDriverX64Path)"
+    },
+    {
+     "from": "UI test suite",
+     "to": "UI test suite",
+     "kind": "trasforma",
+     "data": "Try again with longer waits",
+     "cite": "tests/WinUIGallery.UITests/SessionManager.cs:97",
+     "has": "timeoutCount *= 2"
+    }
+   ]
+  },
+  {
+   "name": "Open a sample page with its code",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "ui_ux"
+   ],
+   "nodes": [
+    "Windows developer",
+    "WinUI Gallery app",
+    "Sample page",
+    "Gallery control metadata",
+    "Sample code files"
+   ],
+   "entries": [
+    {
+     "node": "Windows developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Selects a control in the navigation menu."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Sample page",
+     "what": "Shows the live example, its description and its formatted code."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Windows developer",
+     "to": "WinUI Gallery app",
+     "kind": "attiva",
+     "data": "Select a sample in the menu",
+     "cite": "WinUIGallery/MainWindow.xaml.cs:436",
+     "has": "Navigate(typeof(ItemPage), item.UniqueId)"
+    },
+    {
+     "from": "WinUI Gallery app",
+     "to": "Sample page",
+     "kind": "attiva",
+     "data": "Open the host page with the sample id",
+     "cite": "WinUIGallery/MainWindow.xaml.cs:196",
+     "has": "rootFrame.Navigate(pageType"
+    },
+    {
+     "from": "Gallery control metadata",
+     "to": "Sample page",
+     "kind": "legge",
+     "data": "Find the group and the item of the sample",
+     "cite": "WinUIGallery/Pages/ItemPage.xaml.cs:59",
+     "has": "ControlInfoDataSource.GetGroupFromItemAsync(uniqueId)"
+    },
+    {
+     "from": "Sample code files",
+     "to": "Sample page",
+     "kind": "legge",
+     "data": "Read the code file of each example",
+     "cite": "WinUIGallery/Controls/ControlExample.xaml.cs:280",
+     "has": "FileIO.ReadTextAsync(file)"
+    },
+    {
+     "from": "Sample page",
+     "to": "Sample page",
+     "kind": "trasforma",
+     "data": "Insert the current option values in the code",
+     "cite": "WinUIGallery/Controls/SampleCodePresenter.xaml.cs:224",
+     "has": "SubstitutionPattern.Replace(sampleString"
+    },
+    {
+     "from": "Sample page",
+     "to": "Sample page",
+     "kind": "trasforma",
+     "data": "Colour the code by its syntax",
+     "cite": "WinUIGallery/Controls/SampleCodePresenter.xaml.cs:252",
+     "has": "formatter.FormatRichTextBlock("
+    }
+   ]
+  },
+  {
+   "name": "Switch the theme of the examples on a page",
+   "area": "funzioni principali",
+   "types": [
+    "ui_ux"
+   ],
+   "nodes": [
+    "Windows developer",
+    "Sample page"
+   ],
+   "entries": [
+    {
+     "node": "Windows developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Presses the theme button of the sample header."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Sample page",
+     "what": "Shows the examples in the other theme. The theme of the app does not change."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Windows developer",
+     "to": "Sample page",
+     "kind": "attiva",
+     "data": "Ask for the other theme",
+     "cite": "WinUIGallery/Controls/PageHeader.xaml.cs:89",
+     "has": "OnThemeButtonClick("
+    },
+    {
+     "from": "Sample page",
+     "to": "Sample page",
+     "kind": "trasforma",
+     "data": "Apply the theme to each example",
+     "cite": "WinUIGallery/Pages/ItemPage.xaml.cs:176",
+     "has": "controlExample.RequestedTheme = theme"
+    }
+   ]
+  },
+  {
+   "name": "Browse the samples of a category",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Windows developer",
+    "WinUI Gallery app",
+    "Gallery control metadata",
+    "Sample lists",
+    "Sample page"
+   ],
+   "entries": [
+    {
+     "node": "Windows developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Selects a category or All in the navigation menu."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Sample lists",
+     "what": "Shows the samples in order of title."
+    },
+    {
+     "node": "Sample page",
+     "what": "Shows the sample chosen from the list."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Windows developer",
+     "to": "WinUI Gallery app",
+     "kind": "attiva",
+     "data": "Select a category",
+     "cite": "WinUIGallery/MainWindow.xaml.cs:431",
+     "has": "Navigate(typeof(SectionPage), itemId)"
+    },
+    {
+     "from": "Windows developer",
+     "to": "WinUI Gallery app",
+     "kind": "attiva",
+     "data": "Select the list of all samples",
+     "cite": "WinUIGallery/MainWindow.xaml.cs:356",
+     "has": "Navigate(typeof(AllControlsPage))"
+    },
+    {
+     "from": "WinUI Gallery app",
+     "to": "Sample lists",
+     "kind": "attiva",
+     "data": "Open the list page",
+     "cite": "WinUIGallery/MainWindow.xaml.cs:196",
+     "has": "rootFrame.Navigate(pageType"
+    },
+    {
+     "from": "Gallery control metadata",
+     "to": "Sample lists",
+     "kind": "legge",
+     "data": "Find the category and its samples",
+     "cite": "WinUIGallery/Pages/SectionPage.xaml.cs:28",
+     "has": "ControlInfoDataSource.GetGroupAsync(groupID)"
+    },
+    {
+     "from": "Gallery control metadata",
+     "to": "Sample lists",
+     "kind": "legge",
+     "data": "List the samples of every category",
+     "cite": "WinUIGallery/Pages/AllControlsPage.xaml.cs:28",
+     "has": "ControlInfoDataSource.Instance.Groups"
+    },
+    {
+     "from": "Sample lists",
+     "to": "Sample page",
+     "kind": "attiva",
+     "data": "Open the clicked sample",
+     "cite": "WinUIGallery/Pages/ItemsPageBase.cs:57",
+     "has": "Navigate(typeof(ItemPage), _itemId"
+    }
+   ]
+  },
+  {
+   "name": "Search samples by name or tag",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Windows developer",
+    "Sample search",
+    "Gallery control metadata",
+    "WinUI Gallery app"
+   ],
+   "entries": [
+    {
+     "node": "Windows developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Types words in the search box of the title bar."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Sample search",
+     "what": "Lists the matching samples by category."
+    },
+    {
+     "node": "WinUI Gallery app",
+     "what": "Opens the chosen sample."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Windows developer",
+     "to": "Sample search",
+     "kind": "attiva",
+     "data": "Type a query",
+     "cite": "WinUIGallery/MainWindow.xaml.cs:452",
+     "has": "OnControlsSearchBoxTextChanged("
+    },
+    {
+     "from": "Gallery control metadata",
+     "to": "Sample search",
+     "kind": "legge",
+     "data": "Match titles and tags of the controls",
+     "cite": "WinUIGallery/MainWindow.xaml.cs:459",
+     "has": "foreach (var group in ControlInfoDataSource.Instance.Groups)"
+    },
+    {
+     "from": "Sample search",
+     "to": "Sample search",
+     "kind": "trasforma",
+     "data": "Order the suggestions, titles that start with the query first",
+     "cite": "WinUIGallery/MainWindow.xaml.cs:488",
+     "has": "controlsSearchBox.ItemsSource = suggestions"
+    },
+    {
+     "from": "Sample search",
+     "to": "WinUI Gallery app",
+     "kind": "attiva",
+     "data": "Open the chosen suggestion",
+     "cite": "WinUIGallery/MainWindow.xaml.cs:507",
+     "has": "Navigate(typeof(ItemPage), infoDataItem.UniqueId)"
+    },
+    {
+     "from": "Sample search",
+     "to": "Sample search",
+     "kind": "trasforma",
+     "data": "Group the results by category on the results page",
+     "cite": "WinUIGallery/Pages/SearchResultsPage.xaml.cs:104",
+     "has": "filterList.Add(new Filter(group.Title"
+    }
+   ]
+  },
+  {
+   "name": "Open a sample from a link",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Windows desktop",
+    "WinUI Gallery app",
+    "Gallery control metadata",
+    "Sample page"
+   ],
+   "entries": [
+    {
+     "node": "Windows desktop",
+     "kind": "evento del sistema operativo",
+     "what": "Activates the app with a winui3gallery address."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Sample page",
+     "what": "Shows the sample named by the link. An unknown name opens the home page."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Windows desktop",
+     "to": "WinUI Gallery app",
+     "kind": "attiva",
+     "data": "Pass the address of the link",
+     "cite": "WinUIGallery/App.xaml.cs:120",
+     "has": "eventArgs.Kind == ExtendedActivationKind.Protocol"
+    },
+    {
+     "from": "Gallery control metadata",
+     "to": "WinUI Gallery app",
+     "kind": "legge",
+     "data": "Look for a category or sample with that id",
+     "cite": "WinUIGallery/App.xaml.cs:138",
+     "has": "g.Items.Any(i => i.UniqueId == uri)"
+    },
+    {
+     "from": "WinUI Gallery app",
+     "to": "Sample page",
+     "kind": "attiva",
+     "data": "Open the page found",
+     "cite": "WinUIGallery/App.xaml.cs:162",
+     "has": "MainWindow.Navigate(targetPageType, targetPageArguments)"
+    }
+   ]
+  },
+  {
+   "name": "Open a sample from the jump list",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Windows desktop",
+    "WinUI Gallery app",
+    "Gallery control metadata",
+    "Sample page"
+   ],
+   "entries": [
+    {
+     "node": "Windows desktop",
+     "kind": "evento del sistema operativo",
+     "what": "The user picks a recent or favourite sample on the taskbar."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Sample page",
+     "what": "Shows the chosen sample."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Windows desktop",
+     "to": "WinUI Gallery app",
+     "kind": "attiva",
+     "data": "Launch the app with the sample id as argument",
+     "cite": "WinUIGallery/App.xaml.cs:145",
+     "has": "eventArgs.Kind == ExtendedActivationKind.Launch"
+    },
+    {
+     "from": "Gallery control metadata",
+     "to": "WinUI Gallery app",
+     "kind": "legge",
+     "data": "Look for a sample with that id",
+     "cite": "WinUIGallery/App.xaml.cs:156",
+     "has": "g.Items.Any(i => i.UniqueId == arg)"
+    },
+    {
+     "from": "WinUI Gallery app",
+     "to": "Sample page",
+     "kind": "attiva",
+     "data": "Open the page found",
+     "cite": "WinUIGallery/App.xaml.cs:162",
+     "has": "MainWindow.Navigate(targetPageType, targetPageArguments)"
+    }
+   ]
+  },
+  {
+   "name": "Copy the code of a sample",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Windows developer",
+    "Sample page",
+    "Windows desktop"
+   ],
+   "entries": [
+    {
+     "node": "Windows developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Presses the copy button of a code box."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Windows desktop",
+     "what": "The clipboard holds the code with the current option values."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Windows developer",
+     "to": "Sample page",
+     "kind": "attiva",
+     "data": "Ask for a copy of the code",
+     "cite": "WinUIGallery/Controls/SampleCodePresenter.xaml.cs:332",
+     "has": "CopyCodeButton_Click("
+    },
+    {
+     "from": "Sample page",
+     "to": "Windows desktop",
+     "kind": "invia",
+     "data": "Put the shown code on the clipboard",
+     "cite": "WinUIGallery/Controls/SampleCodePresenter.xaml.cs:336",
+     "has": "Clipboard.SetContent(package)"
+    }
+   ]
+  },
+  {
+   "name": "Copy a link to a sample",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Windows developer",
+    "Sample page",
+    "Windows desktop",
+    "Gallery app data",
+    "WinUI Gallery app"
+   ],
+   "entries": [
+    {
+     "node": "Windows developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Presses the copy link button of the sample header."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Windows desktop",
+     "what": "The clipboard holds the winui3gallery link as text and HTML."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Windows developer",
+     "to": "Sample page",
+     "kind": "attiva",
+     "data": "Ask for the link",
+     "cite": "WinUIGallery/Controls/PageHeader.xaml.cs:79",
+     "has": "OnCopyLinkButtonClick("
+    },
+    {
+     "from": "Sample page",
+     "to": "Windows desktop",
+     "kind": "invia",
+     "data": "Put the link on the clipboard",
+     "cite": "WinUIGallery/Helpers/ProtocolActivationClipboardHelper.cs:62",
+     "has": "Clipboard.SetContentWithOptions("
+    },
+    {
+     "from": "Gallery app data",
+     "to": "Sample page",
+     "kind": "legge",
+     "data": "Check whether to show the explanation tip",
+     "cite": "WinUIGallery/Controls/PageHeader.xaml.cs:83",
+     "has": "if (ProtocolActivationClipboardHelper.ShowCopyLinkTeachingTip)"
+    },
+    {
+     "from": "Sample page",
+     "to": "Gallery app data",
+     "kind": "scrive",
+     "data": "Save the choice to hide the tip",
+     "cite": "WinUIGallery/Controls/PageHeader.xaml.cs:97",
+     "has": "ProtocolActivationClipboardHelper.ShowCopyLinkTeachingTip = false"
+    },
+    {
+     "from": "Windows developer",
+     "to": "WinUI Gallery app",
+     "kind": "attiva",
+     "data": "Choose copy link in the context menu of a sample or a category",
+     "cite": "WinUIGallery/MainWindow.xaml.cs:288",
+     "has": "OnMenuFlyoutItemClick("
+    },
+    {
+     "from": "WinUI Gallery app",
+     "to": "Windows desktop",
+     "kind": "invia",
+     "data": "Put the link of the category on the clipboard",
+     "cite": "WinUIGallery/MainWindow.xaml.cs:296",
+     "has": "ProtocolActivationClipboardHelper.Copy(group)"
+    }
+   ]
+  },
+  {
+   "name": "Copy the command that clones the repository",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Windows developer",
+    "Settings page",
+    "Windows desktop"
+   ],
+   "entries": [
+    {
+     "node": "Windows developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Presses the clone card of the settings page."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Windows desktop",
+     "what": "The clipboard holds the git clone command."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Windows developer",
+     "to": "Settings page",
+     "kind": "attiva",
+     "data": "Ask for the command",
+     "cite": "WinUIGallery/Pages/SettingsPage.xaml.cs:149",
+     "has": "toCloneRepoCard_Click("
+    },
+    {
+     "from": "Settings page",
+     "to": "Windows desktop",
+     "kind": "invia",
+     "data": "Put the command on the clipboard",
+     "cite": "WinUIGallery/Pages/SettingsPage.xaml.cs:153",
+     "has": "Clipboard.SetContent(package)"
+    }
+   ]
+  },
+  {
+   "name": "Add or remove a favourite sample",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Windows developer",
+    "Sample page",
+    "Gallery app data",
+    "Home page",
+    "WinUI Gallery app",
+    "Windows desktop"
+   ],
+   "entries": [
+    {
+     "node": "Windows developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Presses the favourite button of a sample."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Gallery app data",
+     "what": "Keeps the updated list of favourites."
+    },
+    {
+     "node": "Windows desktop",
+     "what": "The jump list shows the favourites."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Windows developer",
+     "to": "Sample page",
+     "kind": "attiva",
+     "data": "Toggle the favourite button",
+     "cite": "WinUIGallery/Controls/PageHeader.xaml.cs:133",
+     "has": "FavoriteButton_Click("
+    },
+    {
+     "from": "Sample page",
+     "to": "Gallery app data",
+     "kind": "scrive",
+     "data": "Add the sample id to the favourites",
+     "cite": "WinUIGallery/Controls/PageHeader.xaml.cs:139",
+     "has": "UpdateFavorites(items => items.AddAsLast("
+    },
+    {
+     "from": "Sample page",
+     "to": "Gallery app data",
+     "kind": "scrive",
+     "data": "Remove the sample id from the favourites",
+     "cite": "WinUIGallery/Controls/PageHeader.xaml.cs:143",
+     "has": "UpdateFavorites(items => items.Remove("
+    },
+    {
+     "from": "Gallery app data",
+     "to": "Home page",
+     "kind": "legge",
+     "data": "List the favourites on the home page",
+     "cite": "WinUIGallery/Pages/HomePage.xaml.cs:36",
+     "has": "FavoriteSamplesList = GetValidItems("
+    },
+    {
+     "from": "Home page",
+     "to": "Gallery app data",
+     "kind": "scrive",
+     "data": "Remove a favourite that is no longer in the gallery",
+     "cite": "WinUIGallery/Pages/HomePage.xaml.cs:61",
+     "has": "UpdateFavorites(items => items.Remove(id))"
+    },
+    {
+     "from": "Gallery app data",
+     "to": "WinUI Gallery app",
+     "kind": "legge",
+     "data": "Read the favourites for the taskbar",
+     "cite": "WinUIGallery/Helpers/JumpListHelper.cs:43",
+     "has": "SettingsHelper.Current.Favorites"
+    },
+    {
+     "from": "WinUI Gallery app",
+     "to": "Windows desktop",
+     "kind": "invia",
+     "data": "Save the jump list",
+     "cite": "WinUIGallery/Helpers/JumpListHelper.cs:49",
+     "has": "jumpList.SaveAsync()"
+    }
+   ]
+  },
+  {
+   "name": "Keep the list of recently visited samples",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Windows developer",
+    "WinUI Gallery app",
+    "Gallery app data",
+    "Home page",
+    "Windows desktop"
+   ],
+   "entries": [
+    {
+     "node": "Windows developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Opens a sample."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Gallery app data",
+     "what": "Keeps the last seven samples."
+    },
+    {
+     "node": "Windows desktop",
+     "what": "The jump list shows the recent samples."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Windows developer",
+     "to": "WinUI Gallery app",
+     "kind": "attiva",
+     "data": "Open a sample page",
+     "cite": "WinUIGallery/MainWindow.xaml.cs:436",
+     "has": "Navigate(typeof(ItemPage), item.UniqueId)"
+    },
+    {
+     "from": "WinUI Gallery app",
+     "to": "Gallery app data",
+     "kind": "scrive",
+     "data": "Put the sample id first in the list",
+     "cite": "WinUIGallery/MainWindow.xaml.cs:202",
+     "has": "UpdateRecentlyVisited(items => items.AddAsFirst("
+    },
+    {
+     "from": "Gallery app data",
+     "to": "Home page",
+     "kind": "legge",
+     "data": "List the recent samples on the home page",
+     "cite": "WinUIGallery/Pages/HomePage.xaml.cs:34",
+     "has": "RecentlyVisitedSamplesList = GetValidItems("
+    },
+    {
+     "from": "Home page",
+     "to": "Gallery app data",
+     "kind": "scrive",
+     "data": "Remove a recent sample that is no longer in the gallery",
+     "cite": "WinUIGallery/Pages/HomePage.xaml.cs:65",
+     "has": "UpdateRecentlyVisited(items => items.Remove(id))"
+    },
+    {
+     "from": "Gallery app data",
+     "to": "WinUI Gallery app",
+     "kind": "legge",
+     "data": "Read the recent samples for the taskbar",
+     "cite": "WinUIGallery/Helpers/JumpListHelper.cs:36",
+     "has": "SettingsHelper.Current.RecentlyVisited"
+    },
+    {
+     "from": "WinUI Gallery app",
+     "to": "Windows desktop",
+     "kind": "invia",
+     "data": "Save the jump list",
+     "cite": "WinUIGallery/Helpers/JumpListHelper.cs:49",
+     "has": "jumpList.SaveAsync()"
+    }
+   ]
+  },
+  {
+   "name": "Clear the favourites or the recent samples",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Windows developer",
+    "Settings page",
+    "Gallery app data"
+   ],
+   "entries": [
+    {
+     "node": "Windows developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Presses a clear button on the settings page and confirms."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Gallery app data",
+     "what": "Holds an empty list."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Windows developer",
+     "to": "Settings page",
+     "kind": "attiva",
+     "data": "Ask to remove all favourites",
+     "cite": "WinUIGallery/Pages/SettingsPage.xaml.cs:161",
+     "has": "UnfavoriteBtn_Click("
+    },
+    {
+     "from": "Windows developer",
+     "to": "Settings page",
+     "kind": "attiva",
+     "data": "Ask to clear the recent samples",
+     "cite": "WinUIGallery/Pages/SettingsPage.xaml.cs:182",
+     "has": "ClearRecentBtn_Click("
+    },
+    {
+     "from": "Settings page",
+     "to": "Gallery app data",
+     "kind": "scrive",
+     "data": "Empty the favourites after the confirmation",
+     "cite": "WinUIGallery/Pages/SettingsPage.xaml.cs:176",
+     "has": "UpdateFavorites(items => items.Clear())"
+    },
+    {
+     "from": "Settings page",
+     "to": "Gallery app data",
+     "kind": "scrive",
+     "data": "Empty the recent samples after the confirmation",
+     "cite": "WinUIGallery/Pages/SettingsPage.xaml.cs:197",
+     "has": "UpdateRecentlyVisited(items => items.Clear())"
+    }
+   ]
+  },
+  {
+   "name": "Change the theme of the app",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale",
+    "ui_ux"
+   ],
+   "nodes": [
+    "Windows developer",
+    "Settings page",
+    "WinUI Gallery app",
+    "Gallery app data"
+   ],
+   "entries": [
+    {
+     "node": "Windows developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Chooses light, dark or system on the settings page."
+    }
+   ],
+   "effects": [
+    {
+     "node": "WinUI Gallery app",
+     "what": "Every open window takes the new theme."
+    },
+    {
+     "node": "Gallery app data",
+     "what": "Keeps the choice for the next start."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Windows developer",
+     "to": "Settings page",
+     "kind": "attiva",
+     "data": "Choose a theme",
+     "cite": "WinUIGallery/Pages/SettingsPage.xaml.cs:84",
+     "has": "themeMode_SelectionChanged("
+    },
+    {
+     "from": "Settings page",
+     "to": "WinUI Gallery app",
+     "kind": "attiva",
+     "data": "Apply the theme to the open windows",
+     "cite": "WinUIGallery/Helpers/ThemeHelper.cs:59",
+     "has": "rootElement.RequestedTheme = value"
+    },
+    {
+     "from": "Settings page",
+     "to": "Gallery app data",
+     "kind": "scrive",
+     "data": "Save the theme",
+     "cite": "WinUIGallery/Helpers/ThemeHelper.cs:63",
+     "has": "SettingsHelper.Current.SelectedAppTheme = value"
+    }
+   ]
+  },
+  {
+   "name": "Move the navigation menu to the left or top",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale",
+    "ui_ux"
+   ],
+   "nodes": [
+    "Windows developer",
+    "Settings page",
+    "WinUI Gallery app",
+    "Gallery app data"
+   ],
+   "entries": [
+    {
+     "node": "Windows developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Chooses the menu position on the settings page."
+    }
+   ],
+   "effects": [
+    {
+     "node": "WinUI Gallery app",
+     "what": "Shows the menu in the chosen position."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Windows developer",
+     "to": "Settings page",
+     "kind": "attiva",
+     "data": "Choose a position",
+     "cite": "WinUIGallery/Pages/SettingsPage.xaml.cs:121",
+     "has": "navigationLocation_SelectionChanged("
+    },
+    {
+     "from": "Settings page",
+     "to": "WinUI Gallery app",
+     "kind": "attiva",
+     "data": "Change the display mode of the menu",
+     "cite": "WinUIGallery/Helpers/NavigationOrientationHelper.cs:17",
+     "has": "UpdateNavigationViewForElement(isLeftMode);"
+    },
+    {
+     "from": "Settings page",
+     "to": "Gallery app data",
+     "kind": "scrive",
+     "data": "Save the position",
+     "cite": "WinUIGallery/Helpers/NavigationOrientationHelper.cs:18",
+     "has": "SettingsHelper.Current.IsLeftMode = isLeftMode"
+    },
+    {
+     "from": "Gallery app data",
+     "to": "WinUI Gallery app",
+     "kind": "legge",
+     "data": "Restore the position when the window loads",
+     "cite": "WinUIGallery/MainWindow.xaml.cs:114",
+     "has": "UpdateNavigationViewForElement(NavigationOrientationHelper.IsLeftMode())"
+    }
+   ]
+  },
+  {
+   "name": "Turn the sounds of the controls on or off",
+   "area": "funzioni principali",
+   "types": [
+    "ui_ux"
+   ],
+   "nodes": [
+    "Windows developer",
+    "Settings page",
+    "WinUI Gallery app"
+   ],
+   "entries": [
+    {
+     "node": "Windows developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Switches the sound setting. The choice is not saved."
+    }
+   ],
+   "effects": [
+    {
+     "node": "WinUI Gallery app",
+     "what": "Its controls play or stop their sounds."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Windows developer",
+     "to": "Settings page",
+     "kind": "attiva",
+     "data": "Switch the sound",
+     "cite": "WinUIGallery/Pages/SettingsPage.xaml.cs:104",
+     "has": "soundToggle_Toggled("
+    },
+    {
+     "from": "Settings page",
+     "to": "WinUI Gallery app",
+     "kind": "attiva",
+     "data": "Set the sound state of the app",
+     "cite": "WinUIGallery/Pages/SettingsPage.xaml.cs:109",
+     "has": "ElementSoundPlayer.State = ElementSoundPlayerState.On"
+    }
+   ]
+  },
+  {
+   "name": "Restore the window size of the last session",
+   "area": "dati dell'utente",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Gallery app data",
+    "WinUI Gallery app"
+   ],
+   "entries": [
+    {
+     "node": "WinUI Gallery app",
+     "kind": "avvio di un processo",
+     "what": "The main window opens or closes."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Gallery app data",
+     "what": "Keeps the last width and height."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Gallery app data",
+     "to": "WinUI Gallery app",
+     "kind": "legge",
+     "data": "Read the saved size when the window opens",
+     "cite": "WinUIGallery/MainWindow.xaml.cs:74",
+     "has": "settingsContainer.Values.TryGetValue("
+    },
+    {
+     "from": "WinUI Gallery app",
+     "to": "Gallery app data",
+     "kind": "scrive",
+     "data": "Save the size when the window closes",
+     "cite": "WinUIGallery/MainWindow.xaml.cs:91",
+     "has": "appDataContainer.Values[valueName] = lastSize"
+    }
+   ]
+  },
+  {
+   "name": "Convert old saved lists on the first run",
+   "area": "dati dell'utente",
+   "types": [
+    "dati"
+   ],
+   "nodes": [
+    "Gallery app data",
+    "WinUI Gallery app"
+   ],
+   "entries": [
+    {
+     "node": "WinUI Gallery app",
+     "kind": "avvio di un processo",
+     "what": "The app starts and the first run flag is still set."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Gallery app data",
+     "what": "Holds the recent and favourite lists in the new format."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Gallery app data",
+     "to": "WinUI Gallery app",
+     "kind": "legge",
+     "data": "Read a list saved in the old format",
+     "cite": "WinUIGallery/Helpers/SettingsHelper/SettingsMigration.cs:30",
+     "has": "appData.LocalSettings.Values[key]"
+    },
+    {
+     "from": "WinUI Gallery app",
+     "to": "WinUI Gallery app",
+     "kind": "trasforma",
+     "data": "Split the old text into sample ids",
+     "cite": "WinUIGallery/Helpers/SettingsHelper/SettingsMigration.cs:44",
+     "has": "raw.Split(delimiter"
+    },
+    {
+     "from": "WinUI Gallery app",
+     "to": "Gallery app data",
+     "kind": "scrive",
+     "data": "Save the recent samples in the new format",
+     "cite": "WinUIGallery/Helpers/SettingsHelper/SettingsMigration.cs:61",
+     "has": "SettingsHelper.Current.UpdateRecentlyVisited("
+    },
+    {
+     "from": "WinUI Gallery app",
+     "to": "Gallery app data",
+     "kind": "scrive",
+     "data": "Save the favourites in the new format",
+     "cite": "WinUIGallery/Helpers/SettingsHelper/SettingsMigration.cs:77",
+     "has": "SettingsHelper.Current.UpdateFavorites("
+    },
+    {
+     "from": "WinUI Gallery app",
+     "to": "Gallery app data",
+     "kind": "scrive",
+     "data": "Clear the first run flag",
+     "cite": "WinUIGallery/App.xaml.cs:65",
+     "has": "SettingsHelper.Current.IsFirstRun = false"
+    }
+   ]
+  },
+  {
+   "name": "Report an unhandled error as a notification",
+   "area": "comunicazioni",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "WinUI Gallery app",
+    "Windows desktop"
+   ],
+   "entries": [
+    {
+     "node": "WinUI Gallery app",
+     "kind": "messaggio",
+     "what": "XAML raises an unhandled exception in the packaged app."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Windows desktop",
+     "what": "Shows the type and message of the error, and the app keeps running."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "WinUI Gallery app",
+     "to": "WinUI Gallery app",
+     "kind": "trasforma",
+     "data": "Build the text from the exception",
+     "cite": "WinUIGallery/App.xaml.cs:189",
+     "has": "new AppNotificationBuilder()"
+    },
+    {
+     "from": "WinUI Gallery app",
+     "to": "Windows desktop",
+     "kind": "invia",
+     "data": "Show the notification",
+     "cite": "WinUIGallery/App.xaml.cs:197",
+     "has": "AppNotificationManager.Default.Show(notification)"
+    }
+   ]
+  },
+  {
+   "name": "Show an app notification from the sample",
+   "area": "comunicazioni",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Windows developer",
+    "App notification sample",
+    "Windows desktop"
+   ],
+   "entries": [
+    {
+     "node": "Windows developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Presses a button of the notification sample."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Windows desktop",
+     "what": "Shows the notification."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Windows developer",
+     "to": "App notification sample",
+     "kind": "attiva",
+     "data": "Choose a kind of notification",
+     "cite": "WinUIGallery/Samples/AppNotification/AppNotificationPage.xaml.cs:31",
+     "has": "ShowInformationalNotificationWithLogoButton_Click("
+    },
+    {
+     "from": "App notification sample",
+     "to": "Windows desktop",
+     "kind": "invia",
+     "data": "Show the built notification",
+     "cite": "WinUIGallery/Samples/AppNotification/AppNotificationPage.xaml.cs:41",
+     "has": "AppNotificationManager.Default.Show(notification)"
+    }
+   ]
+  },
+  {
+   "name": "Export an icon as an SVG file",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Windows developer",
+    "Iconography sample",
+    "User files"
+   ],
+   "entries": [
+    {
+     "node": "Windows developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Selects an icon and chooses to save it."
+    }
+   ],
+   "effects": [
+    {
+     "node": "User files",
+     "what": "Holds the SVG file of the icon."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Windows developer",
+     "to": "Iconography sample",
+     "kind": "attiva",
+     "data": "Choose Save SVG",
+     "cite": "WinUIGallery/Samples/Iconography/IconographyPage.xaml.cs:131",
+     "has": "SaveSvgMenuItem_Click("
+    },
+    {
+     "from": "Iconography sample",
+     "to": "Iconography sample",
+     "kind": "trasforma",
+     "data": "Draw the outline of the font icon as an SVG path",
+     "cite": "WinUIGallery/Samples/Iconography/IconographyPage.xaml.cs:75",
+     "has": "IconSvgExporter.CreateSvg(value)"
+    },
+    {
+     "from": "Iconography sample",
+     "to": "User files",
+     "kind": "scrive",
+     "data": "Write the file chosen in the save dialog",
+     "cite": "WinUIGallery/Samples/Iconography/IconographyPage.xaml.cs:147",
+     "has": "File.WriteAllTextAsync(file.Path, svg)"
+    }
+   ]
+  },
+  {
+   "name": "Open and save a rich text file",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Windows developer",
+    "RichEditBox sample",
+    "User files"
+   ],
+   "entries": [
+    {
+     "node": "Windows developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Presses the open or save button of the RichEditBox sample."
+    }
+   ],
+   "effects": [
+    {
+     "node": "RichEditBox sample",
+     "what": "Shows the text of the opened file."
+    },
+    {
+     "node": "User files",
+     "what": "Holds the saved RTF file."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Windows developer",
+     "to": "RichEditBox sample",
+     "kind": "attiva",
+     "data": "Choose a file to open",
+     "cite": "WinUIGallery/Samples/RichEditBox/RichEditBoxPage.xaml.cs:59",
+     "has": "OpenButton_Click("
+    },
+    {
+     "from": "User files",
+     "to": "RichEditBox sample",
+     "kind": "legge",
+     "data": "Load the RTF text in the editor",
+     "cite": "WinUIGallery/Samples/RichEditBox/RichEditBoxPage.xaml.cs:84",
+     "has": "editor.Document.LoadFromStream("
+    },
+    {
+     "from": "Windows developer",
+     "to": "RichEditBox sample",
+     "kind": "attiva",
+     "data": "Choose where to save",
+     "cite": "WinUIGallery/Samples/RichEditBox/RichEditBoxPage.xaml.cs:89",
+     "has": "SaveButton_Click("
+    },
+    {
+     "from": "RichEditBox sample",
+     "to": "User files",
+     "kind": "scrive",
+     "data": "Write the edited text as RTF",
+     "cite": "WinUIGallery/Samples/RichEditBox/RichEditBoxPage.xaml.cs:118",
+     "has": "editor.Document.SaveToStream("
+    }
+   ]
+  },
+  {
+   "name": "Show an online map with a service token",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Windows developer",
+    "MapControl sample",
+    "Azure Maps"
+   ],
+   "entries": [
+    {
+     "node": "Windows developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Types a map service token and presses Set token."
+    }
+   ],
+   "effects": [
+    {
+     "node": "MapControl sample",
+     "what": "Shows the map with a pin."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Windows developer",
+     "to": "MapControl sample",
+     "kind": "attiva",
+     "data": "Submit the token",
+     "cite": "WinUIGallery/Samples/MapControl/MapControlPage.xaml.cs:48",
+     "has": "Button_Click("
+    },
+    {
+     "from": "MapControl sample",
+     "to": "Azure Maps",
+     "kind": "chiama",
+     "data": "Give the control the token it uses to load the map",
+     "cite": "WinUIGallery/Samples/MapControl/MapControlPage.xaml.cs:50",
+     "has": "map1.MapServiceToken"
+    }
+   ]
+  },
+  {
+   "name": "Show a web page in the WebView2 sample",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Windows developer",
+    "Sample page",
+    "WebView2 sample",
+    "Microsoft Learn"
+   ],
+   "entries": [
+    {
+     "node": "Windows developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Opens the WebView2 sample."
+    }
+   ],
+   "effects": [
+    {
+     "node": "WebView2 sample",
+     "what": "Shows the documentation page inside the app."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Windows developer",
+     "to": "Sample page",
+     "kind": "attiva",
+     "data": "Open the sample",
+     "cite": "WinUIGallery/MainWindow.xaml.cs:436",
+     "has": "Navigate(typeof(ItemPage), item.UniqueId)"
+    },
+    {
+     "from": "Sample page",
+     "to": "WebView2 sample",
+     "kind": "attiva",
+     "data": "Load the sample in the host page",
+     "cite": "WinUIGallery/Pages/ItemPage.xaml.cs:77",
+     "has": "this.contentFrame.Navigate(pageType)"
+    },
+    {
+     "from": "WebView2 sample",
+     "to": "Microsoft Learn",
+     "kind": "chiama",
+     "data": "Load the first page of the embedded browser",
+     "cite": "WinUIGallery/Samples/WebView2/WebView2Page.xaml:41",
+     "has": "Source=\"https://learn.microsoft.com"
+    }
+   ]
+  },
+  {
+   "name": "Preview the camera in a sample",
+   "area": "funzioni principali",
+   "types": [
+    "hardware"
+   ],
+   "nodes": [
+    "Windows developer",
+    "Camera preview sample",
+    "Camera",
+    "Windows desktop"
+   ],
+   "entries": [
+    {
+     "node": "Windows developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Opens the camera sample or chooses another camera."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Camera preview sample",
+     "what": "Shows the live picture, or a message when no camera is found."
+    },
+    {
+     "node": "Windows desktop",
+     "what": "Opens the camera privacy settings when access is denied."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Windows developer",
+     "to": "Camera preview sample",
+     "kind": "attiva",
+     "data": "Choose a camera",
+     "cite": "WinUIGallery/Samples/CaptureElementPreview/CaptureElementPreviewPage.xaml.cs:126",
+     "has": "CameraSourceComboBox_SelectionChanged("
+    },
+    {
+     "from": "Camera preview sample",
+     "to": "Camera",
+     "kind": "chiama",
+     "data": "Find the cameras of the computer",
+     "cite": "WinUIGallery/Samples/CaptureElementPreview/CaptureElementPreviewPage.xaml.cs:90",
+     "has": "MediaFrameSourceGroup.FindAllAsync()"
+    },
+    {
+     "from": "Camera preview sample",
+     "to": "Camera",
+     "kind": "chiama",
+     "data": "Open the camera in shared read mode",
+     "cite": "WinUIGallery/Samples/CaptureElementPreview/CaptureElementPreviewPage.xaml.cs:119",
+     "has": "mediaCapture.InitializeAsync("
+    },
+    {
+     "from": "Camera",
+     "to": "Camera preview sample",
+     "kind": "trasferisce",
+     "data": "Show the video frames",
+     "cite": "WinUIGallery/Samples/CaptureElementPreview/CaptureElementPreviewPage.xaml.cs:123",
+     "has": "CreateFromMediaFrameSource(frameSource)"
+    },
+    {
+     "from": "Camera preview sample",
+     "to": "Windows desktop",
+     "kind": "attiva",
+     "data": "Open the privacy settings after a refusal",
+     "cite": "WinUIGallery/Samples/CaptureElementPreview/CaptureElementPreviewPage.xaml.cs:50",
+     "has": "ms-settings:privacy-webcam"
+    }
+   ]
+  },
+  {
+   "name": "Report a problem on GitHub",
+   "area": "integrazioni esterne",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Windows developer",
+    "Settings page",
+    "GitHub"
+   ],
+   "entries": [
+    {
+     "node": "Windows developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Presses the report card on the settings page."
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "what": "Shows the form for a new issue in the browser."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Windows developer",
+     "to": "Settings page",
+     "kind": "attiva",
+     "data": "Choose to report a problem",
+     "cite": "WinUIGallery/Pages/SettingsPage.xaml.cs:156",
+     "has": "bugRequestCard_Click("
+    },
+    {
+     "from": "Settings page",
+     "to": "GitHub",
+     "kind": "chiama",
+     "data": "Open the new issue page",
+     "cite": "WinUIGallery/Pages/SettingsPage.xaml.cs:158",
+     "has": "Launcher.LaunchUriAsync("
+    }
+   ]
+  },
+  {
+   "name": "Open the source of a sample on GitHub",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Windows developer",
+    "Sample page",
+    "Gallery control metadata",
+    "GitHub"
+   ],
+   "entries": [
+    {
+     "node": "Windows developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Opens a sample and follows a source link in its header."
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "what": "Shows the source file in the browser."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Windows developer",
+     "to": "Sample page",
+     "kind": "attiva",
+     "data": "Open the sample",
+     "cite": "WinUIGallery/MainWindow.xaml.cs:436",
+     "has": "Navigate(typeof(ItemPage), item.UniqueId)"
+    },
+    {
+     "from": "Gallery control metadata",
+     "to": "Sample page",
+     "kind": "legge",
+     "data": "Take the source path of the control",
+     "cite": "WinUIGallery/Pages/ItemPage.xaml.cs:74",
+     "has": "pageHeader.SetControlSourceLink("
+    },
+    {
+     "from": "Sample page",
+     "to": "GitHub",
+     "kind": "chiama",
+     "data": "Link to the XAML file of the sample page",
+     "cite": "WinUIGallery/Controls/PageHeader.xaml.cs:48",
+     "has": "PageMarkupGitHubLink.NavigateUri ="
+    },
+    {
+     "from": "Sample page",
+     "to": "GitHub",
+     "kind": "chiama",
+     "data": "Link to the source of the control",
+     "cite": "WinUIGallery/Controls/PageHeader.xaml.cs:57",
+     "has": "ControlSourceLink.NavigateUri ="
+    }
+   ]
+  },
+  {
+   "name": "Generate the sample page map at build time",
+   "area": "esercizio",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Windows developer",
+    "WinUI Gallery app",
+    "Page map generator",
+    "Gallery control metadata"
+   ],
+   "entries": [
+    {
+     "node": "Windows developer",
+     "kind": "comando",
+     "what": "Builds the app."
+    }
+   ],
+   "effects": [
+    {
+     "node": "WinUI Gallery app",
+     "what": "Contains the map from sample id to page type."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Windows developer",
+     "to": "WinUI Gallery app",
+     "kind": "attiva",
+     "data": "Build and run the app",
+     "cite": "README.md:85",
+     "has": "winapp run"
+    },
+    {
+     "from": "WinUI Gallery app",
+     "to": "Page map generator",
+     "kind": "attiva",
+     "data": "Load the generator in the compiler",
+     "cite": "WinUIGallery/WinUIGallery.csproj:145",
+     "has": "OutputItemType=\"Analyzer\""
+    },
+    {
+     "from": "Gallery control metadata",
+     "to": "Page map generator",
+     "kind": "legge",
+     "data": "Read the control ids",
+     "cite": "WinUIGallery.SourceGenerator/NavigationPageMapperGenerator.cs:46",
+     "has": "file.GetText("
+    },
+    {
+     "from": "Page map generator",
+     "to": "Page map generator",
+     "kind": "trasforma",
+     "data": "Write one map entry for each sample",
+     "cite": "WinUIGallery.SourceGenerator/NavigationPageMapperGenerator.cs:100",
+     "has": "foreach (var pageName in pageNames)"
+    },
+    {
+     "from": "Page map generator",
+     "to": "WinUI Gallery app",
+     "kind": "trasferisce",
+     "data": "Add the generated class to the compilation",
+     "cite": "WinUIGallery.SourceGenerator/NavigationPageMapperGenerator.cs:107",
+     "has": "ctx.AddSource("
+    }
+   ]
+  },
+  {
+   "name": "Check that the sample index is current",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Windows developer",
+    "Sample catalog exporter",
+    "Gallery control metadata",
+    "Generated sample catalog"
+   ],
+   "entries": [
+    {
+     "node": "Windows developer",
+     "kind": "comando",
+     "what": "Runs the exporter with check."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Windows developer",
+     "what": "Gets exit code 1 and a message when the committed index is stale."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Windows developer",
+     "to": "Sample catalog exporter",
+     "kind": "attiva",
+     "data": "Start the check",
+     "cite": "catalog/README.md:34",
+     "has": "dotnet run --project tools/CatalogExporter -- check"
+    },
+    {
+     "from": "Gallery control metadata",
+     "to": "Sample catalog exporter",
+     "kind": "legge",
+     "data": "Read the current control metadata",
+     "cite": "tools/CatalogExporter/CatalogGenerator.cs:88",
+     "has": "File.ReadAllText(controlInfoPath)"
+    },
+    {
+     "from": "Generated sample catalog",
+     "to": "Sample catalog exporter",
+     "kind": "legge",
+     "data": "Compare the committed index with a new one",
+     "cite": "tools/CatalogExporter/Program.cs:70",
+     "has": "File.ReadAllText(absolutePath)"
+    },
+    {
+     "from": "Sample catalog exporter",
+     "to": "Windows developer",
+     "kind": "invia",
+     "data": "Report a stale index",
+     "cite": "tools/CatalogExporter/Program.cs:72",
+     "has": "is stale. Run"
+    }
+   ]
+  },
+  {
+   "name": "Test the sample index in the pipeline",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Azure Pipelines",
+    "Catalog test suite",
+    "Generated sample catalog",
+    "Sample catalog exporter"
+   ],
+   "entries": [
+    {
+     "node": "Azure Pipelines",
+     "kind": "evento del repository",
+     "what": "A push to main starts the pipeline."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Catalog test suite",
+     "what": "Fails the run when the index differs from a new one."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Azure Pipelines",
+     "to": "Catalog test suite",
+     "kind": "attiva",
+     "data": "Run the catalog tests",
+     "cite": ".pipelines/azure-pipelines.yml:36",
+     "has": "WinUIGallery.CatalogExporter.Tests.csproj"
+    },
+    {
+     "from": "Generated sample catalog",
+     "to": "Catalog test suite",
+     "kind": "legge",
+     "data": "Read the committed index",
+     "cite": "tests/WinUIGallery.CatalogExporter.Tests/ManifestUpToDateTests.cs:30",
+     "has": "File.ReadAllText(manifestPath)"
+    },
+    {
+     "from": "Catalog test suite",
+     "to": "Sample catalog exporter",
+     "kind": "chiama",
+     "data": "Generate a new index in memory",
+     "cite": "tests/WinUIGallery.CatalogExporter.Tests/ManifestUpToDateTests.cs:31",
+     "has": "CatalogGenerator.Generate("
+    }
+   ]
+  },
+  {
+   "name": "Run the unit tests in a WinUI window",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Windows developer",
+    "Unit test suite",
+    "WinUI Gallery app"
+   ],
+   "entries": [
+    {
+     "node": "Windows developer",
+     "kind": "comando",
+     "what": "Runs dotnet test on the unit test project."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Unit test suite",
+     "what": "Reports the result of each test."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Windows developer",
+     "to": "Unit test suite",
+     "kind": "attiva",
+     "data": "Start the tests on the computer",
+     "cite": ".github/copilot-instructions.md:13",
+     "has": "dotnet test tests\\WinUIGallery.UnitTests\\WinUIGallery.UnitTests.csproj"
+    },
+    {
+     "from": "Unit test suite",
+     "to": "Unit test suite",
+     "kind": "trasforma",
+     "data": "Run the tests in the opened window",
+     "cite": "tests/WinUIGallery.UnitTests/UnitTestApp.xaml.cs:26",
+     "has": "UnitTestClient.Run("
+    },
+    {
+     "from": "Unit test suite",
+     "to": "WinUI Gallery app",
+     "kind": "chiama",
+     "data": "Load the control groups through the app class",
+     "cite": "tests/WinUIGallery.UnitTests/UnitTests.cs:31",
+     "has": "ControlInfoDataSource.Instance.GetGroupsAsync()"
+    }
+   ]
+  },
+  {
+   "name": "Build and test the gallery in OneBranch",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Repository maintainer",
+    "Azure Pipelines",
+    "MUX-Dependencies package feed",
+    "WinUI Gallery app",
+    "Unit test suite",
+    "UI test suite",
+    "Windows Application Driver"
+   ],
+   "entries": [
+    {
+     "node": "Repository maintainer",
+     "kind": "comando",
+     "what": "Starts the official pipeline by hand."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Azure Pipelines",
+     "what": "Keeps the packages as a pipeline artifact."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Repository maintainer",
+     "to": "Azure Pipelines",
+     "kind": "attiva",
+     "data": "Start a run, because the pipeline has no trigger",
+     "cite": ".pipelines/WinUI-Gallery-OneBranch-Official.yml:4",
+     "has": "trigger: none"
+    },
+    {
+     "from": "MUX-Dependencies package feed",
+     "to": "Azure Pipelines",
+     "kind": "trasferisce",
+     "data": "Restore the NuGet packages",
+     "cite": ".pipelines/WinUI-Gallery-OneBranch-Official.yml:80",
+     "has": "displayName: Restore NuGet Packages"
+    },
+    {
+     "from": "Azure Pipelines",
+     "to": "WinUI Gallery app",
+     "kind": "attiva",
+     "data": "Publish the x64 Debug package",
+     "cite": ".pipelines/WinUI-Gallery-OneBranch-Official.yml:97",
+     "has": "displayName: Build WinUI Gallery Package"
+    },
+    {
+     "from": "Azure Pipelines",
+     "to": "Unit test suite",
+     "kind": "attiva",
+     "data": "Run the unit tests",
+     "cite": ".pipelines/WinUI-Gallery-OneBranch-Official.yml:120",
+     "has": "WinUIGallery.UnitTests.build.appxrecipe"
+    },
+    {
+     "from": "Azure Pipelines",
+     "to": "WinUI Gallery app",
+     "kind": "attiva",
+     "data": "Install the package with its test certificate",
+     "cite": ".pipelines/WinUI-Gallery-OneBranch-Official.yml:133",
+     "has": ".\\Install.ps1 -Certificate WinUIGallery.cer -Force"
+    },
+    {
+     "from": "Azure Pipelines",
+     "to": "Windows Application Driver",
+     "kind": "attiva",
+     "data": "Start the driver on the agent",
+     "cite": ".pipelines/WinUI-Gallery-OneBranch-Official.yml:139",
+     "has": "displayName: Start Windows Application Driver"
+    },
+    {
+     "from": "Azure Pipelines",
+     "to": "UI test suite",
+     "kind": "attiva",
+     "data": "Run the UI tests on the installed package",
+     "cite": ".pipelines/WinUI-Gallery-OneBranch-Official.yml:150",
+     "has": "WinUIGallery.UITests.dll"
+    },
+    {
+     "from": "Azure Pipelines",
+     "to": "Azure Pipelines",
+     "kind": "trasforma",
+     "data": "Collect the output in the run artifact",
+     "cite": ".pipelines/WinUI-Gallery-OneBranch-Official.yml:163",
+     "has": "PublishPipelineArtifact@1"
+    }
+   ]
+  },
+  {
+   "name": "Set the version of a release",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Repository maintainer",
+    "WinUI Gallery app"
+   ],
+   "entries": [
+    {
+     "node": "Repository maintainer",
+     "kind": "comando",
+     "what": "Changes the version of the project and builds it."
+    }
+   ],
+   "effects": [
+    {
+     "node": "WinUI Gallery app",
+     "what": "Both package manifests carry the version of the project."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Repository maintainer",
+     "to": "WinUI Gallery app",
+     "kind": "attiva",
+     "data": "Build the project after the version change",
+     "cite": "docs/PublishingNewVersion.md:71",
+     "has": "dotnet build WinUIGallery\\WinUIGallery.csproj"
+    },
+    {
+     "from": "WinUI Gallery app",
+     "to": "WinUI Gallery app",
+     "kind": "trasforma",
+     "data": "Write the version in the release manifest",
+     "cite": "WinUIGallery/WinUIGallery.csproj:203",
+     "has": "XmlInputPath=\"Package.appxmanifest\""
+    },
+    {
+     "from": "WinUI Gallery app",
+     "to": "WinUI Gallery app",
+     "kind": "trasforma",
+     "data": "Write the version in the Debug manifest",
+     "cite": "WinUIGallery/WinUIGallery.csproj:204",
+     "has": "XmlInputPath=\"Package.Dev.appxmanifest\""
+    }
+   ]
+  },
+  {
+   "name": "Build and submit a Store release",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Repository maintainer",
+    "Azure Pipelines",
+    "WinUI Gallery app",
+    "Microsoft Partner Center",
+    "MUX-Dependencies package feed"
+   ],
+   "entries": [
+    {
+     "node": "Repository maintainer",
+     "kind": "comando",
+     "what": "Starts the Store release pipeline with version, track and flight."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Microsoft Partner Center",
+     "what": "Certifies the bundle and holds it for manual publishing."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Repository maintainer",
+     "to": "Azure Pipelines",
+     "kind": "attiva",
+     "data": "Run the pipeline on the release branch",
+     "cite": "docs/PublishingNewVersion.md:109",
+     "has": "Manually run `WinUI-Gallery-Store-Release`"
+    },
+    {
+     "from": "Azure Pipelines",
+     "to": "Azure Pipelines",
+     "kind": "trasforma",
+     "data": "Refuse a version different from the project version",
+     "cite": ".pipelines/WinUI-Gallery-Store-Release.yml:96",
+     "has": "if ($projectVersion -ne $packageVersion)"
+    },
+    {
+     "from": "MUX-Dependencies package feed",
+     "to": "Azure Pipelines",
+     "kind": "trasferisce",
+     "data": "Sign in to the feed from which the publish step restores the packages",
+     "cite": ".pipelines/WinUI-Gallery-Store-Release.yml:76",
+     "has": "NuGetAuthenticate@1"
+    },
+    {
+     "from": "Azure Pipelines",
+     "to": "WinUI Gallery app",
+     "kind": "attiva",
+     "data": "Publish an unsigned MSIX for x64 and ARM64",
+     "cite": ".pipelines/WinUI-Gallery-Store-Release.yml:101",
+     "has": "dotnet publish WinUIGallery\\WinUIGallery.csproj"
+    },
+    {
+     "from": "Azure Pipelines",
+     "to": "Azure Pipelines",
+     "kind": "trasforma",
+     "data": "Join the two packages in one bundle",
+     "cite": ".pipelines/WinUI-Gallery-Store-Release.yml:218",
+     "has": "$makeAppx.FullName bundle"
+    },
+    {
+     "from": "Azure Pipelines",
+     "to": "Microsoft Partner Center",
+     "kind": "invia",
+     "data": "Submit the bundle to a flight or to production",
+     "cite": ".pipelines/WinUI-Gallery-Store-Release.yml:235",
+     "has": "store-publish@3"
+    }
+   ]
+  },
+  {
+   "name": "Test a release with a package flight",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Repository maintainer",
+    "Azure Pipelines",
+    "Microsoft Partner Center"
+   ],
+   "entries": [
+    {
+     "node": "Repository maintainer",
+     "kind": "comando",
+     "what": "Prepares the first submission of a new flight, which the pipeline cannot make."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Microsoft Partner Center",
+     "what": "Gives the version to the testers, then holds it for everyone until it is certified."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Repository maintainer",
+     "to": "Azure Pipelines",
+     "kind": "attiva",
+     "data": "Build the packages without a Store submission",
+     "cite": "docs/PublishingNewVersion.md:48",
+     "has": "publishToStore: false"
+    },
+    {
+     "from": "Repository maintainer",
+     "to": "Microsoft Partner Center",
+     "kind": "invia",
+     "data": "Upload the bundle to the flight",
+     "cite": "docs/PublishingNewVersion.md:52",
+     "has": "Upload the `.msixbundle`"
+    },
+    {
+     "from": "Repository maintainer",
+     "to": "Microsoft Partner Center",
+     "kind": "attiva",
+     "data": "Publish the certified flight to the testers",
+     "cite": "docs/PublishingNewVersion.md:181",
+     "has": "Select **Publish now** for the flight submission"
+    },
+    {
+     "from": "Repository maintainer",
+     "to": "Microsoft Partner Center",
+     "kind": "attiva",
+     "data": "Submit the tested packages for everyone",
+     "cite": "docs/PublishingNewVersion.md:191",
+     "has": "use the option to add packages from a package"
+    }
+   ]
+  },
+  {
+   "name": "Submit a bundle to a flight with the Store CLI",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Repository maintainer",
+    "Microsoft Partner Center"
+   ],
+   "entries": [
+    {
+     "node": "Repository maintainer",
+     "kind": "comando",
+     "what": "Runs msstore on a computer, for a local experiment."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Microsoft Partner Center",
+     "what": "Holds a flight submission that is not committed for certification."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Repository maintainer",
+     "to": "Microsoft Partner Center",
+     "kind": "attiva",
+     "data": "Set up the CLI with an Entra app",
+     "cite": "docs/PublishingNewVersion.md:219",
+     "has": "msstore reconfigure"
+    },
+    {
+     "from": "Repository maintainer",
+     "to": "Microsoft Partner Center",
+     "kind": "invia",
+     "data": "Submit the bundle to the flight",
+     "cite": "docs/PublishingNewVersion.md:226",
+     "has": "msstore publish . -i"
+    },
+    {
+     "from": "Microsoft Partner Center",
+     "to": "Repository maintainer",
+     "kind": "trasferisce",
+     "data": "Return the state of the submission",
+     "cite": "docs/PublishingNewVersion.md:229",
+     "has": "msstore flights submission status"
+    }
+   ]
+  },
+  {
+   "name": "Publish a certified release",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Repository maintainer",
+    "Microsoft Partner Center",
+    "GitHub"
+   ],
+   "entries": [
+    {
+     "node": "Repository maintainer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Selects Publish now after the certification."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Microsoft Partner Center",
+     "what": "Offers the version to Store users."
+    },
+    {
+     "node": "GitHub",
+     "what": "Shows the release and its tag."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Repository maintainer",
+     "to": "GitHub",
+     "kind": "invia",
+     "data": "Create the draft release while the Store certifies the package",
+     "cite": "docs/PublishingNewVersion.md:161",
+     "has": "create a draft GitHub release"
+    },
+    {
+     "from": "Repository maintainer",
+     "to": "Microsoft Partner Center",
+     "kind": "attiva",
+     "data": "Publish the certified submission",
+     "cite": "docs/PublishingNewVersion.md:206",
+     "has": "2. Select **Publish now** in Partner Center."
+    },
+    {
+     "from": "Repository maintainer",
+     "to": "GitHub",
+     "kind": "attiva",
+     "data": "Publish the draft release",
+     "cite": "docs/PublishingNewVersion.md:208",
+     "has": "4. Publish the draft GitHub release."
+    }
+   ]
+  },
+  {
+   "name": "Sync the internal mirror from GitHub",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "WinUI Gallery internal mirror",
+    "Azure Pipelines",
+    "GitHub"
+   ],
+   "entries": [
+    {
+     "node": "Azure Pipelines",
+     "kind": "comando",
+     "what": "The mirror pipeline runs."
+    }
+   ],
+   "effects": [
+    {
+     "node": "WinUI Gallery internal mirror",
+     "what": "Holds the latest commits of the public main branch."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "WinUI Gallery internal mirror",
+     "to": "Azure Pipelines",
+     "kind": "trasferisce",
+     "data": "Check out the mirror branch",
+     "cite": ".pipelines/WinUI-Gallery-SyncMirror.yml:38",
+     "has": "- checkout: InternalWinUIGallery"
+    },
+    {
+     "from": "GitHub",
+     "to": "Azure Pipelines",
+     "kind": "trasferisce",
+     "data": "Pull the source branch",
+     "cite": ".pipelines/WinUI-Gallery-SyncMirror.yml:64",
+     "has": "git pull sourcerepo"
+    },
+    {
+     "from": "Azure Pipelines",
+     "to": "WinUI Gallery internal mirror",
+     "kind": "invia",
+     "data": "Push the merged branch",
+     "cite": ".pipelines/WinUI-Gallery-SyncMirror.yml:69",
+     "has": "git push"
     }
    ]
   }
@@ -335,15 +3105,15 @@
   },
   {
    "name": "dati dell'utente",
-   "present": false
+   "present": true
   },
   {
    "name": "integrazioni esterne",
-   "present": false
+   "present": true
   },
   {
    "name": "comunicazioni",
-   "present": false
+   "present": true
   },
   {
    "name": "amministrazione",
@@ -355,6 +3125,11 @@
   }
  ],
  "packages": [
+  {
+   "path": ".",
+   "manifest": "WinUIGallery.slnx",
+   "kind": "dotnet-solution"
+  },
   {
    "path": "WinUIGallery",
    "manifest": "WinUIGallery/WinUIGallery.csproj",
@@ -388,8 +3163,32 @@
  ],
  "gaps": [
   {
-   "what": "Live gallery and UI automation depend on Windows.",
-   "why": "The catalog tool and its tests target .NET 10 without the Gallery's WinUI project reference."
+   "what": "Behaviour of most sample pages",
+   "why": "The app has 127 sample pages under WinUIGallery/Samples. Seven are shown one by one: Button and six that use files, a camera, notifications or the network. Others also use Windows services, for example Clipboard, StoragePickers, JumpList, BadgeNotificationManager and MediaPlayerElement. They repeat the same kinds of call and are represented by the sample page host."
+  },
+  {
+   "what": "Azure Pipelines templates outside the repository",
+   "why": "The OneBranch, Store release and mirror pipelines name governed templates of other repositories. Their steps, the OneBranch container image and the static analysis cannot be read here."
+  },
+  {
+   "what": "UI tests of the OneBranch pipeline and the driver port",
+   "why": "WinUI-Gallery-OneBranch-Official.yml:143 starts WinAppDriver with 4724, while SessionManager.cs:18 calls port 4723. The tests start their own driver when the first session fails, so only a pipeline run shows which driver answers."
+  },
+  {
+   "what": "Web side of the winuigallery.com and xamlcontrolsgallery.com links",
+   "why": "Both hosts are declared in the package manifests. The association files that let Windows open the app are served by the sites and are not in the repository."
+  },
+  {
+   "what": "Service endpoints used by MapControl and WebView2",
+   "why": "The controls come from the Windows App SDK. The repository gives them a token and an address, and their own requests are not in its source."
+  },
+  {
+   "what": "Store account and StoreBroker connection",
+   "why": "The pipeline names a service connection of Azure DevOps. The Partner Center account, the flights and their testers are configured outside the repository."
+  },
+  {
+   "what": "Saved session state of the pages",
+   "why": "SuspensionManager and NavigationHelper hold code that saves and restores page state, but no caller saves the state or registers the frame: MainWindow.GetRootFrame has no caller. It is not shown as a store or a flow."
   }
  ]
 }

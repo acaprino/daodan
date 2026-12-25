@@ -1,26 +1,39 @@
 """Declared Node dependencies, install scripts and registry URLs, without inferring packages of the workspace.
 
-npm query owns package units, resolved links and membership. JSON gives the declarations independently, including
+The package manager owns package units, resolved links and membership. JSON gives the declarations independently, including
 the script warning and the URLs a lockfile writes. npm's bundled npm-package-arg resolves hosted Git shorthand
 in the container (premap.npm). Yarn's parser reads yarn.lock beside Renovate (premap.renovate).
 """
 from __future__ import annotations
 
 import json
+from functools import cache
 from pathlib import PurePosixPath
 
 from daodan.core.analysis_services import FactContext, FactResult
 
-from daodan.core.build_units import _described, _table, _yaml, jsonc
+from daodan.core.build_units import _described, _table, _yaml, _yaml_loader, jsonc
 from daodan.core.module_inventory import _join
-from daodan.core.premap import command_nodes
-from daodan.core.premap.origins import origin
+from daodan.core.premap import command_nodes, stack_packages
+from daodan.core.premap.origins import EVERY, LOCAL as PATH, origin, public, registries, stated, whole
 
-NAME, VERSION, RANK = "npm-files", "daodan/premap/v8", "reader"
-PUBLIC_REGISTRY = {"https://registry.npmjs.org", "https://registry.npmjs.org:443"}
+NAME, VERSION, RANK = "npm-files", "daodan/premap/v17", "reader"
+stack_inputs = stack_packages.stack_inputs
 INSTALL_SCRIPTS = ("preinstall", "install", "postinstall", "prepare")
 DECLARED = ("dependencies", "devDependencies", "optionalDependencies", "peerDependencies")
 LOCAL = (".", "/", "~", "file:", "link:", "workspace:", "portal:")
+PATHS = ("./", "../", "/", "~/", "file:", "link:", "portal:")  # `~1.2` is a range, not a folder
+SOURCES = (".yarnrc.yml", "bun.lock", "npm-shrinkwrap.json", "package-lock.json", "pnpm-lock.yaml", "pnpm-workspace.yaml")
+# hosted-git-info's shortcuts, which npm 6 and Bun write in their lockfiles for a repository
+GIT_HOSTS = {"github": "https://github.com", "gitlab": "https://gitlab.com", "bitbucket": "https://bitbucket.org",
+             "gist": "https://gist.github.com"}
+
+
+def _fallback(setting: str) -> str:
+    """A setting of Yarn with no variable set: `${NAME}` is empty, `${NAME-this}` and `${NAME:-this}` are `this`
+    (`miscUtils.replaceEnvVariables`). A name has no dash."""
+    text, *variables = setting.split("${")
+    return text + "".join(name.partition("-")[2] + rest for name, _, rest in (part.partition("}") for part in variables))
 
 
 def _document(inventory, path: str, gaps: list[dict], parse=json.loads) -> dict:
@@ -80,18 +93,127 @@ def needs_host_parser(manifest: dict) -> bool:
                for _, _, spec in dependencies(manifest))
 
 
-def _registries(inventory, root: str, packages: dict, gaps: list[dict]) -> set:
-    urls = [_table(entry).get("resolved") for entry in packages.values()]
-    pnpm = _document(inventory, _join(root, "pnpm-lock.yaml"), gaps, _yaml)
-    for entry in _table(pnpm.get("packages")).values():
-        resolution = _table(_table(entry).get("resolution"))
-        urls.extend((resolution.get("tarball"), resolution.get("repo")))
-    yarn = _document(inventory, _join(root, ".yarnrc.yml"), gaps, _yaml)
-    urls.extend(_table(scope).get("npmRegistryServer") for scope in [yarn, *_table(yarn.get("npmScopes")).values()])
+def _pnpm_lock(text: str) -> dict:
+    """@pnpm/lockfile.fs lib/yamlDocuments.js separates an optional env lock from the project.
+
+    The list command gives members only. Keep the project's resolutions, never those of the
+    manager itself. Reject two project graphs even if one of them would supply a missing link.
+    """
+    import yaml
+
+    documents = yaml.load_all(text, Loader=_yaml_loader())
+    try:
+        first = next(documents, {})
+        importers = _table(_table(first).get("importers"))
+        tools = _table(importers.get("."))
+        if (set(importers) == {"."} and "configDependencies" in tools
+                and tools.keys() <= {"configDependencies", "packageManagerDependencies"}):
+            first = next(documents, {})
+        extra = object()
+        if not isinstance(first, dict) or next(documents, extra) is not extra:
+            raise ValueError("ambiguous pnpm lock")
+        return first
+    except yaml.YAMLError:
+        raise ValueError("invalid pnpm lock") from None
+    finally:
+        documents.close()
+
+
+def pnpm_importers(inventory, root: str) -> dict:
+    """Keep only the importer table after collecting registries, even for large dependency trees."""
+    cache = getattr(inventory, "_pnpm_importers", {})
+    if root not in cache:
+        return _table(_document(inventory, _join(root, "pnpm-lock.yaml"), [], _pnpm_lock).get("importers"))
+    return cache[root]
+
+
+def _identity(key) -> str | None:
+    """The name in pnpm's and Bun's `name@what was selected`: pnpm wrote `/name@version` in its lockfile 6 and
+    `/name/version` before it. None for a key that says no name."""
+    key = key if isinstance(key, str) else ""
+    path = key.removeprefix("/")
+    name = path[:at] if (at := path.find("@", 1)) > 0 else ""
+    if name.count("/") == name.startswith("@") and name:
+        return name
+    return "/".join(path.split("/")[:2 if path.startswith("@") else 1]) if path != key else None
+
+
+def _requested(spec) -> str | None:
+    """The origin a catalog's entry asks for: a path, a URL or a Git host's shortcut. None for a range, a tag or an
+    alias."""
+    text = str(spec)
+    head, colon, _ = text.partition(":")
+    return PATH if text.startswith(PATHS) else colon and GIT_HOSTS.get(head) or origin(text)
+
+
+def _written(text) -> str | None:
+    """The origin of what a lockfile writes for a package: it is a path where it is no address."""
+    return (_requested(text) or PATH) if text else None
+
+
+def _first_format(dependencies):
+    """The packages of an npm lockfile 1, each with its own inside, and the origin it writes for each: a `version` that
+    is no release is the source. A bundled package has no name here, because another package's archive holds it."""
+    tables = [_table(dependencies)]
+    for table in tables:  # it grows with the packages inside each package
+        for name, entry in ((name, _table(entry)) for name, entry in table.items()):
+            text = entry.get("resolved") or entry.get("version")
+            yield (None if entry.get("bundled") else name,
+                   _written(text) if ":" in str(text) and not is_alias(text) else None)
+            tables.append(_table(entry.get("dependencies")))
+
+
+def _catalogs(inventory, root: str, manager: str, manifest: dict) -> list[tuple[str, str, dict]]:
+    """The catalogs of a folder: file, name and entries. Each manager has its own file: Bun's is package.json, in
+    `workspaces` or, when that has none, beside it. npm has none: it stands for a project that shows no manager, whose
+    catalog can be in any."""
+    files = {"pnpm": "pnpm-workspace.yaml", "yarn": ".yarnrc.yml"}
+    holders = [(path, _document(inventory, path, [], _yaml)) for name, file in files.items()
+               if manager in (name, "npm") for path in [_join(root, file)]]
+    if manager in ("bun", "npm"):
+        spaces = _table(manifest.get("workspaces"))
+        holders.append((_join(root, "package.json"), spaces if {"catalog", "catalogs"} & spaces.keys() else manifest))
+    return [(path, name, table) for path, holder in holders
+            for name, table in (("default", holder.get("catalog")), *_table(holder.get("catalogs")).items())
+            if isinstance(table, dict)]
+
+
+def _origins(inventory, root: str, lock: dict, gaps: list[dict]) -> list[tuple[str, str | None]]:
+    """The packages the lockfiles, `.yarnrc.yml` and `pnpm-workspace.yaml` of a folder name, each with the origin they
+    give for it."""
+    packages = _table(lock.get("packages"))
+    npm = whole("npm", [(None if entry.get("inBundle") or "node_modules/" not in location
+                         else entry.get("name") or location.rsplit("node_modules/", 1)[-1], _written(entry.get("resolved")))
+                        for location, entry in ((location, _table(entry)) for location, entry in packages.items())]
+                or list(_first_format(lock.get("dependencies"))))
+    urls = []
+    pnpm = _document(inventory, _join(root, "pnpm-lock.yaml"), gaps, _pnpm_lock)
+    if pnpm:
+        if not hasattr(inventory, "_pnpm_importers"):
+            inventory._pnpm_importers = {}
+        inventory._pnpm_importers[root] = _table(pnpm.get("importers"))
+    for key, entry in _table(pnpm.get("packages")).items():
+        name, resolution = _table(entry).get("name") or _identity(key), _table(_table(entry).get("resolution"))
+        urls.extend((name, url) for field in ("tarball", "repo", "directory") if isinstance(url := resolution.get(field), str)
+                    # pnpm 7 and before write the registry's own address without the registry
+                    and (field != "tarball" or ":" in url))
     bun = _document(inventory, _join(root, "bun.lock"), gaps, jsonc)
-    # Bun's package tuple holds the package identifier then the resolved URL.
-    urls.extend(entry[1] for entry in _table(bun.get("packages")).values() if isinstance(entry, list) and len(entry) > 1)
-    return {address for url in urls if isinstance(url, str) and (address := origin(url))}
+    # Bun's package tuple holds the package identifier, then the registry's URL ("" for the default one). A package of
+    # Git, an archive or a folder has no second text: its identifier holds the source after the name.
+    for entry in _table(bun.get("packages")).values():
+        if isinstance(entry, list) and entry and isinstance(entry[0], str):
+            name, said = _identity(entry[0]), entry[1] if len(entry) > 1 else None
+            urls.append((name, said if isinstance(said, str) else
+                         entry[0].removeprefix(f"{name}@")))
+    yarn = _document(inventory, _join(root, ".yarnrc.yml"), gaps, _yaml)
+    pnpm = _table(_document(inventory, _join(root, "pnpm-workspace.yaml"), gaps, _yaml).get("registries"))
+    settings = [(EVERY, yarn.get("npmRegistryServer")),
+                *((f"@{scope}/", _table(entry).get("npmRegistryServer"))
+                  for scope, entry in _table(yarn.get("npmScopes")).items()),
+                *((EVERY if scope == "default" else f"{scope}/", url) for scope, url in pnpm.items())]
+    return [*npm, *((name, _written(url)) for name, url in urls if isinstance(url, str)),
+            *((name, origin(_fallback(url)))
+              for name, url in settings if isinstance(url, str))]
 
 
 def effective_locks(files):
@@ -110,9 +232,11 @@ def effective_locks(files):
 def locked(packages, path, *, public_only=False):
     """Reuse the packages table already read for script warnings. npm query only describes
     workspaces here. A lock entry is evidence of selection, never an installed package.
+    One from another source keeps its place, and the `package_origins` say where it comes from.
+    `public_only` keeps the exact releases of the public registry, for the check before a restore.
     """
     locked = []
-    ignored = 0
+    gaps = {}
     for location, raw in packages.items():
         entry = _table(raw)
         if not location or entry.get("link") or "node_modules" not in PurePosixPath(location).parts:
@@ -121,17 +245,31 @@ def locked(packages, path, *, public_only=False):
             continue
         name = entry.get("name") or location.rsplit("node_modules/", 1)[-1]
         version = entry.get("version")
-        if (not isinstance(name, str) or not name or not isinstance(version, str) or not version
-                or entry.get("resolved") and origin(entry["resolved"]) not in PUBLIC_REGISTRY):
-            ignored += 1
+        reason = None
+        if public_only and not public("npm", origin(entry["resolved"]) or ""):
+            reason = "non_public_source"
+        elif not isinstance(name, str) or not name or not isinstance(version, str) or not version:
+            reason = "missing_identity_or_version"
+        if reason:
+            gaps[reason] = gaps.get(reason, 0) + 1
             continue
-        locked.append({"name": name, "version": version, "path": path,
-                       "location": location})
+        row = {"name": name, "version": version, "path": path, "location": location}
+        # Only the exact workspace's own slot and declaration establish its request.
+        # A hoisted or transitive package needs the manager's graph to identify its consumers.
+        folder, separator, local = location.rpartition("/node_modules/")
+        if separator and folder and not public_only:
+            relative = PurePosixPath(folder)
+            workspace = _table(packages.get(folder))
+            if (not relative.is_absolute() and relative.as_posix() == folder and ":" not in folder
+                    and "\\" not in folder and not {"..", "node_modules"}.intersection(relative.parts)
+                    and any(local in _table(workspace.get(field)) for field in DECLARED)):
+                row["declared_in"] = (PurePosixPath(path).parent / relative / "package.json").as_posix()
+        locked.append(row)
     declaration = {}
     if locked:
         declaration["locked"] = locked
-    if ignored:
-        declaration["ignored_lock_entries"] = ignored
+    if gaps:
+        declaration.update(ignored_lock_entries=sum(gaps.values()), lock_gaps=gaps)
     return declaration
 
 
@@ -158,7 +296,7 @@ def read_aliases(pending: dict[tuple[str, str], list[dict]], signs: list[dict], 
 
 
 def run(context: FactContext) -> FactResult | None:
-    from daodan.core.premap import stack_packages
+    from daodan.core.premap import npm_start
 
     inventory = context.inventory
     documents, unread = package_documents(context)
@@ -169,13 +307,43 @@ def run(context: FactContext) -> FactResult | None:
                for row in stack_packages.declarations(getattr(context, "stack", {}))
                if row["ecosystem"] == "npm" and row.get("package_name")}
     pending = {}
-    declarations, signs, gaps = [], [], list(unread)
+    declarations, signs, statements, gaps = [], [], [], list(unread)
+
+    managers = npm_start.named(documents)
+
+    @cache
+    def held(folder: str, manager: str) -> list[tuple[str, str, dict]]:
+        return _catalogs(inventory, folder, manager, documents.get(folder, {}))
+
+    @cache
+    def catalogs(root: str) -> list[tuple[str, str, dict]]:
+        """Those that a package can ask, nearest first. The manager's own come before what another one left behind. It is
+        the one of the nearest folder that holds a catalog, where `packageManager` comes before a lockfile: the others
+        refuse a project that names it."""
+        folders = [str(folder) for folder in (PurePosixPath(root), *PurePosixPath(root).parents)]
+        shown = (npm_start.scope(folder, inventory, managers) for folder in folders if held(folder, "npm"))
+        own = next((managers.get(folder, found) for folder, found in shown), "npm")
+        return [catalog for manager in dict.fromkeys((own, "npm")) for folder in folders for catalog in held(folder, manager)]
+
+    def of_catalog(root: str, name: str, spec: str) -> tuple[str, dict]:
+        """What a `catalog:` request asks for, as if it were written in its place, and the catalog that says it."""
+        asked = spec.partition(":")[2].strip() or "default"
+        entries = ((path, table.get(name)) for path, title, table in catalogs(root) if title == asked)
+        return next(((_fallback(entry.strip()), {"catalog": f"catalog:{asked}", "version_from": path})
+                     for path, entry in entries if isinstance(entry, str)), (spec, {}))
+
     for root, manifest in documents.items():
         rel = _join(root, "package.json")
         scripts = _table(manifest.get("scripts"))
         own = [f"scripts.{k}" for k in INSTALL_SCRIPTS if k in scripts]
         lock_path = locks.get(root)
         lock = _document(inventory, lock_path, gaps) if lock_path else {}
+        if lock and lock.get("lockfileVersion") == 1 and not isinstance(lock.get("packages"), dict):
+            gaps.append({"kind": "lock_format_unsupported", "path": lock_path,
+                         "cause": "npm lockfileVersion 1 has no packages table",
+                         "detail": f"{lock_path} uses lockfileVersion 1, which omits the packages table needed to "
+                                   "attribute resolved versions to workspace slots.",
+                         "remedy": "Regenerate the lockfile with npm 7 or later (lockfileVersion 2 or 3)."})
         packages = _table(lock.get("packages"))
         theirs = sorted(key.rsplit("node_modules/", 1)[-1] for key, entry in packages.items()
                         if key and _table(entry).get("hasInstallScript"))
@@ -183,10 +351,12 @@ def run(context: FactContext) -> FactResult | None:
             named = ", ".join([*own, *theirs[:10]]) + (f" and {len(theirs) - 10} more" if len(theirs) > 10 else "")
             gaps.append({"kind": "not_executed", "path": rel,
                          "detail": f"Install scripts are not run ({named}). Check generated files after container setup."})
-        origins = _registries(inventory, root, packages, gaps)
+        origins = _origins(inventory, root, lock, gaps)
         declaration = {}
         _described(declaration, manifest)
         declaration.update(locked(packages, lock_path))
+        if manager := npm_start.locked_manager(root, inventory):  # the folder with a lockfile is a project of its own
+            declaration["manager"] = manager
         try:
             lines = command_nodes.json_lines(inventory.text(rel)) if manifest else {}
         except (ValueError, LookupError):
@@ -194,14 +364,19 @@ def run(context: FactContext) -> FactResult | None:
             gaps.append({"kind": "manifest_unreadable", "path": rel,
                          "detail": "JSON declaration lines unavailable. Restore the bundled grammar and scan again."})
         for field, name, spec in dependencies(manifest):
+            if spec.startswith("workspace:"):
+                declaration.setdefault("workspace_dependencies", []).append({"name": name, "group": field})
+                continue
             if spec.startswith(("file:", "link:")):
                 declaration.setdefault("path_dependencies", []).append(
                     {"name": name, "path": _join(root, spec.partition(":")[2])})
-            if address := origin(spec):
-                origins.add(address)
+            shared = {}
+            if spec.startswith("catalog:"):
+                spec, shared = of_catalog(root, name, spec)
+            origins.append((name, _requested(spec) if shared else PATH if spec.startswith(PATHS) else origin(spec)))
             line = lines.get((field, name))
             sign = {"ecosystem": "npm", "name": name, "group": field,
-                    "declared_in": f"{rel}#L{line}" if line else rel}
+                    "declared_in": f"{rel}#L{line}" if line else rel, **shared}
             if is_alias(spec):
                 target = aliases.get((rel, field, name))
                 if not target:
@@ -211,19 +386,31 @@ def run(context: FactContext) -> FactResult | None:
             elif spec and ":" not in spec and "/" not in spec:
                 sign["version"] = spec
             signs.append(sign)
-        if origins:
-            declaration["registries"] = sorted(origins)
+        declaration.update(registries(origins))
+        statements += stated("npm", root, origins)
         if declaration:
             declarations.append({"root": root, **declaration})
+    # A folder above a package can hold their settings, or a pnpm workspace's lockfile, without a package.json.
+    held = {str(path.parent) for path in map(PurePosixPath, inventory.headers) if path.name in SOURCES}
+    for root in sorted(held - documents.keys()):
+        lock = _document(inventory, locks[root], gaps) if root in locks else {}
+        statements += stated("npm", root, _origins(inventory, root, lock, gaps))
     if pending:
         read_aliases(pending, signs, gaps)
-    return {"facts": {key: items for key, items in (("packages", signs), ("node_declarations", declarations)) if items},
+    return {"facts": {key: items for key, items in (("packages", signs), ("node_declarations", declarations),
+                                                    ("package_origins", statements)) if items},
             "gaps": gaps}
 
 
 def attach(record: dict) -> None:
     """Enrich only the package units a model supplied. A declaration on its own cannot establish a unit."""
     by_root = {row["root"]: row for row in record.get("node_declarations", ())}
+    local = {(_join(root, "package.json"), dep["name"], group)
+             for root, row in by_root.items() for dep in row.get("workspace_dependencies", ())
+             for group in (None, dep["group"])}  # Renovate also reports the name without its group.
+    if local and "packages" in record:
+        record["packages"] = [p for p in record["packages"] if p.get("ecosystem") != "npm" or
+                              (p["declared_in"].partition("#")[0], p["name"], p.get("group")) not in local]
     for unit in record.get("units", ()):
         if unit["kind"] != "npm-package" or unit["root"] not in by_root:
             continue

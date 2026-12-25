@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "javapoet",
   "commit": "b9017a9503b76e11b4ad4c1a9f050e2d29112cb0",
-  "made": "2026-12-01",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "tests",
@@ -43,92 +43,8 @@
           }
         ]
       },
-      "what": "Compiles JavaPoet, runs the full JUnit 4 test suite and Checkstyle check in verify, and builds the sources and Javadoc JARs.",
-      "note": "CI runs on Zulu JDK 8 (.github/workflows/build.yml:13-14); JDK 8 is required because Error Prone 2.3.1 (pom.xml:113) fails on newer JDKs. Maven resolves parent oss-parent:7, plugins, and test dependencies automatically from Maven Central.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "tests",
-      "unit": "com.squareup:javapoet",
-      "root": ".",
-      "argv": [
-        "mvn",
-        "clean",
-        "verify"
-      ],
-      "runner": "junit",
-      "scope": "unit",
-      "source": "project",
-      "grade": "dichiarato",
-      "from_docs": true,
-      "declared_in": ".github/CONTRIBUTING.md:9",
-      "has": "mvn clean verify",
-      "configured_in": "pom.xml:136",
-      "needs": {
-        "tools": [
-          {
-            "name": "java",
-            "at": "pom.xml:23"
-          },
-          {
-            "name": "maven",
-            "at": "pom.xml:3"
-          }
-        ],
-        "files": [
-          {
-            "name": "pom.xml",
-            "at": "pom.xml:1"
-          },
-          {
-            "name": "checkstyle.xml",
-            "at": "pom.xml:131"
-          }
-        ]
-      },
-      "what": "Cleans target output, compiles with Error Prone, runs the JUnit 4 test suite, packages the JAR, and runs Checkstyle verification.",
-      "note": "Requires JDK 8 because Error Prone 2.3.1 (pom.xml:113) fails on newer JDKs; Checkstyle is bound to the verify phase in pom.xml:136-139.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "builds",
-      "unit": "com.squareup:javapoet",
-      "root": ".",
-      "argv": [
-        "mvn",
-        "--no-transfer-progress",
-        "verify",
-        "source:jar",
-        "javadoc:jar"
-      ],
-      "source": "ci",
-      "grade": "dichiarato",
-      "declared_in": ".github/workflows/build.yml:16",
-      "has": "mvn --no-transfer-progress verify source:jar javadoc:jar",
-      "needs": {
-        "tools": [
-          {
-            "name": "java",
-            "at": ".github/workflows/build.yml:14"
-          },
-          {
-            "name": "maven",
-            "at": ".github/workflows/build.yml:16"
-          }
-        ],
-        "files": [
-          {
-            "name": "pom.xml",
-            "at": "pom.xml:1"
-          },
-          {
-            "name": "checkstyle.xml",
-            "at": "pom.xml:131"
-          }
-        ]
-      },
-      "what": "Compiles Java 1.8 bytecode with Error Prone, verifies tests and Checkstyle, and builds the main JAR, sources JAR, and Javadoc JAR.",
-      "note": "CI runs on Zulu JDK 8 (.github/workflows/build.yml:13-14); JDK 8 is required by Error Prone 2.3.1 (pom.xml:113). Maven downloads parent POM, plugins, and test dependencies automatically from Maven Central.",
+      "what": "Compiles JavaPoet with Error Prone, packages the JAR, runs the full JUnit 4 test suite and the Checkstyle check in verify, and builds the sources and Javadoc JARs.",
+      "note": "The only JDK the repository declares is Zulu 8 (.github/workflows/build.yml:13-14). Maven resolves the parent oss-parent:7, plugins and test dependencies from Maven Central by itself.",
       "in_daodan": "not measured"
     },
     {
@@ -168,8 +84,130 @@
           }
         ]
       },
-      "what": "Cleans target output, compiles Java 1.8 bytecode with Error Prone, runs tests, packages the JAR with Automatic-Module-Name, and runs Checkstyle.",
-      "note": "Requires JDK 8 because Error Prone 2.3.1 (pom.xml:113) fails on newer JDKs.",
+      "what": "Cleans target output, compiles Java 1.8 bytecode with Error Prone, runs the JUnit 4 suite, packages the JAR with Automatic-Module-Name, and runs Checkstyle: the check contributors run to make sure the code compiles.",
+      "note": "The only JDK the repository declares is Zulu 8 (.github/workflows/build.yml:13-14); Checkstyle is bound to the verify phase in pom.xml:136-139.",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "com.squareup:javapoet",
+      "kind": "deploys",
+      "root": ".",
+      "argv": [
+        "mvn",
+        "--no-transfer-progress",
+        "deploy",
+        "--settings=.github/workflows/settings.xml",
+        "-Dmaven.test.skip=true"
+      ],
+      "declared_in": ".github/workflows/build.yml:18",
+      "has": "deploy --settings=",
+      "source": "ci",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "what": "Publishes the snapshot to the server sonatype-nexus-snapshots without compiling or running the tests.",
+      "needs": {
+        "tools": [
+          {
+            "name": "java",
+            "at": ".github/workflows/build.yml:14"
+          },
+          {
+            "name": "maven",
+            "at": ".github/workflows/build.yml:18"
+          }
+        ],
+        "files": [
+          {
+            "name": ".github/workflows/settings.xml",
+            "at": ".github/workflows/build.yml:18"
+          }
+        ],
+        "env": [
+          {
+            "name": "SONATYPE_DEPLOY_USERNAME",
+            "at": ".github/workflows/settings.xml:5"
+          },
+          {
+            "name": "SONATYPE_DEPLOY_PASSWORD",
+            "at": ".github/workflows/settings.xml:6"
+          }
+        ]
+      },
+      "note": "Runs only on master of square/javapoet (.github/workflows/build.yml:19), after the verify step of the same job. The address of the repository comes from the parent pom."
+    },
+    {
+      "unit": "com.squareup:javapoet",
+      "kind": "deploys",
+      "root": ".",
+      "argv": [
+        "mvn",
+        "clean",
+        "source:jar",
+        "javadoc:jar",
+        "verify",
+        "&&",
+        "mvn",
+        "clean",
+        "release:clean",
+        "&&",
+        "mvn",
+        "release:prepare",
+        "release:perform"
+      ],
+      "declared_in": "RELEASING.md:42",
+      "has": "mvn clean source:jar javadoc:jar verify && mvn clean release:clean && mvn release:prepare release:perform",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "what": "Verifies and packages the library, then prepares the release (version commits and tag pushed to GitHub) and uploads the signed artifacts to the server sonatype-nexus-staging.",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "java",
+            "at": "pom.xml:23"
+          },
+          {
+            "name": "maven",
+            "at": "RELEASING.md:42"
+          },
+          {
+            "name": "git",
+            "at": "pom.xml:32"
+          },
+          {
+            "name": "gpg",
+            "at": "RELEASING.md:45"
+          }
+        ],
+        "files": [
+          {
+            "name": "~/.m2/settings.xml",
+            "at": "RELEASING.md:25"
+          }
+        ]
+      },
+      "note": "A maintainer types mvn-release (RELEASING.md:7), a shell alias kept in the .rc file, and answers the prompts for the versions and the GPG passphrase (RELEASING.md:8-11). The staged artifacts are then promoted by hand on Sonatype Nexus (RELEASING.md:12).",
+      "shell": true,
+      "interactive": true
+    },
+    {
+      "kind": "checks",
+      "unit": "com.squareup:javapoet",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "maven",
+        "type": "maven-checkstyle-plugin"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "pom.xml:120",
+      "has": "maven-checkstyle-plugin",
+      "also_in": [
+        "pom.xml:138"
+      ],
+      "what": "Checks the style of the Java sources with Checkstyle in the verify phase of Maven.",
       "in_daodan": "not measured"
     }
   ],
@@ -187,7 +225,7 @@
       "required": true,
       "default_in": null,
       "set_in": [],
-      "what": "Sonatype Nexus username used by Maven snapshot deployment via .github/workflows/settings.xml."
+      "what": "Sonatype Nexus username used by Maven snapshot deployment via .github/workflows/settings.xml; no file of the repository sets it."
     },
     {
       "name": "SONATYPE_DEPLOY_PASSWORD",
@@ -202,10 +240,46 @@
       "required": true,
       "default_in": null,
       "set_in": [],
-      "what": "Sonatype Nexus password used by Maven snapshot deployment via .github/workflows/settings.xml."
+      "what": "Sonatype Nexus password used by Maven snapshot deployment via .github/workflows/settings.xml; no file of the repository sets it."
     }
   ],
-  "logins": [],
+  "logins": [
+    {
+      "interface": null,
+      "unit": null,
+      "external": "Sonatype Nexus",
+      "method": "basic",
+      "at": ".github/workflows/settings.xml:5",
+      "has": "SONATYPE_DEPLOY_USERNAME",
+      "account": {
+        "from": "external",
+        "env": [
+          "SONATYPE_DEPLOY_USERNAME",
+          "SONATYPE_DEPLOY_PASSWORD"
+        ]
+      },
+      "needed_for": [
+        "Publication of a snapshot from master"
+      ],
+      "what": "Maven signs in to the server sonatype-nexus-snapshots with the user name and password it reads from the environment of the CI step."
+    },
+    {
+      "interface": null,
+      "unit": null,
+      "external": "Sonatype Nexus",
+      "method": "basic",
+      "at": "RELEASING.md:31",
+      "has": "sonatype-nexus-staging",
+      "account": {
+        "from": "external",
+        "env": []
+      },
+      "needed_for": [
+        "Maven Central release publication"
+      ],
+      "what": "The maintainer's Maven signs in to the server sonatype-nexus-staging with the account written in ~/.m2/settings.xml."
+    }
+  ],
   "gaps": [
     {
       "class": "no_debug",
@@ -216,14 +290,8 @@
     {
       "class": "no_login",
       "unit": "com.squareup:javapoet",
-      "what": "the system has no user or client login",
-      "why": "JavaPoet is an in-process Java code-generation library with no UI, HTTP server, or authentication layer."
-    },
-    {
-      "class": "other_kind",
-      "unit": "com.squareup:javapoet",
-      "what": "CI snapshot deploy `mvn --no-transfer-progress deploy --settings=\".github/workflows/settings.xml\" -Dmaven.test.skip=true` (.github/workflows/build.yml:18), documented release alias `mvn clean source:jar javadoc:jar verify && mvn clean release:clean && mvn release:prepare release:perform` (RELEASING.md:42), and Checkstyle lint goal `checkstyle` bound to verify (pom.xml:136-139)",
-      "why": "Artifact deployment, release automation, and style linting are outside the five command kinds (tests, starts, builds, prepares, debug)."
+      "what": "the library has no login of a user or a client",
+      "why": "JavaPoet is an in-process Java library with no UI, HTTP server or authentication layer; the two logins listed are Maven's, for publication."
     },
     {
       "class": "outside_repository",
@@ -236,6 +304,12 @@
       "unit": "com.squareup:javapoet",
       "what": "how SONATYPE_DEPLOY_USERNAME and SONATYPE_DEPLOY_PASSWORD are provided to the CI deploy step (.github/workflows/build.yml:18)",
       "why": ".github/workflows/settings.xml:5-6 reads both variables, but .github/workflows/build.yml declares no env: block mapping GitHub Actions secrets to them."
+    },
+    {
+      "class": "not_established",
+      "unit": "com.squareup:javapoet",
+      "what": "how the Javadoc site linked at README.md:970 (square.github.io/javapoet) is published",
+      "why": "build.yml only builds the Javadoc JAR, RELEASING.md has no step for the site, and no script or workflow names a gh-pages branch."
     }
   ]
 }

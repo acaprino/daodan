@@ -20,8 +20,8 @@ the very same bytes (a node and its only child).
 - A pick of nodes by type uses `nodes_of_types(language, root, types)` in `daodan/core/languages/_treesitter.py`: a
   tree-sitter query, compiled once and cached, whose nodes come sorted by position (by start, the longer first). A
   type the grammar lacks is left out.
-- Its callers: `dynamic/callgrind.py`, `indexers/clang.py`, `indexers/kotlin.py`, `indexers/rust.py`,
-  `languages/semantic.py`, `entries.py` and `premap/command_nodes.py`.
+- Its callers are listed, with what each picks, in
+  [Syntax tree walks](../architecture/algorithms.md#syntax-tree-walks).
 - `descendants` stays for a pick whose types can nest with the same span and that needs a parent before its child,
   for walks that do more than pick a type, and for `languages/comments.py`, which has the tree but not the grammar's
   name.

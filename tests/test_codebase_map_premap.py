@@ -16,6 +16,7 @@ from daodan.core.pipeline import FindModules  # noqa: E402
 from daodan.core import premap  # noqa: E402
 from daodan.core.premap import cargo, go, module_graph, npm, renovate, tsc, uv  # noqa: E402
 from daodan.core import snapshot  # noqa: E402
+from daodan.core.module_inventory import StaleSource  # noqa: E402
 from daodan.core.snapshot_store import open_snapshot  # noqa: E402
 from tests.fixtures.premap.outputs import record as outputs_record  # noqa: E402
 from tests.fixtures.premap.recording import answers  # noqa: E402
@@ -73,6 +74,10 @@ def by_root(record, kind):
     return {u["root"]: u for u in record["units"] if u["kind"] == kind}
 
 
+def origins(record, eco):
+    return {row["path"]: row["origins"] for row in record.get("package_origins", ()) if row["ecosystem"] == eco}
+
+
 def gaps(record, kind):
     return [g for g in record["gaps"] if g["kind"] == kind]
 
@@ -99,6 +104,7 @@ def test_premap_beside_the_manifest_every_fact_with_its_source(tmp_path):
     assert any(g["path"] == "web/package.json" for g in gaps(record, "model_unit_missing"))
     assert all(item["sources"] and all("@" in s for s in item["sources"]) for item in record["units"])
     assert {s["source"].split("@")[0]: s["state"] for s in record["sources"]} == {
+        "documented-setup": "not_needed",
         "modules.py": "ran", "python-build": "not_needed", "requirements": "not_needed", "npm-files": "ran", "jvm-files": "not_needed",
         "gitmodules": "not_needed", "python-tests": "not_needed", "npm-tests": "not_needed", "npm-start": "not_needed", "autotools": "not_needed",
         "vcpkg": "not_needed", "renovate": "not_run", "compose": "not_needed", "profiles": "not_needed", "profiles-files": "not_needed",
@@ -208,13 +214,36 @@ def test_a_field_one_source_does_not_give_is_no_conflict():
     assert only["source_roots"] == ["src"] and "conflicts" not in only and only["sources"] == ["b@1", "a@1"]
 
 
-def test_the_origins_two_sources_state_for_one_unit_add_up():
+def test_the_origins_two_sources_state_for_one_folder_add_up():
     """`registries` is where some of a unit's dependencies come from, as each source reads it (a lock's indexes, a
     manifest's VCS URLs): two sources add up, and neither is a conflict."""
-    reader = unit(".", "python-project", None, registries=["https://github.com"])
-    model = unit(".", "python-project", None, registries=["https://github.com", "https://pypi.example.org"])
-    [only] = premap.join([part("a@1", "reader", units=[reader]), part("b@1", "model", units=[model])])["units"]
-    assert only["registries"] == ["https://github.com", "https://pypi.example.org"] and "conflicts" not in only
+    git, index = "https://github.com", "https://pypi.example.org"
+    pypi = "https://pypi.org"
+    def said(**names):
+        return [{"ecosystem": "pypi", "path": ".", "origins": names}]
+    reader = part("a@1", "reader", units=[unit(".", "python-project", None, registries=[git])],
+                  package_origins=said(tool=git, lib=git, six=pypi, other=index, near=index, far="?"))
+    model = part("b@1", "model", units=[unit(".", "python-project", None, registries=[git, index])],
+                 package_origins=said(lib=index, six=index, other=pypi, near="?", far=pypi, **{"==": pypi}))
+    joined = premap.join([reader, model])
+    [only], [row] = joined["units"], joined["package_origins"]
+    assert only["registries"] == [git, index] and "conflicts" not in only and "conflicts" not in row
+    # Of two, the model's word on one package, unless it alone says that the package is a public one.
+    assert row["origins"] == {"tool": git, "lib": index, "six": index, "other": index, "==": pypi, "near": index,
+                              "far": pypi}  # any says more than `?`, a lock that does not say
+    with pytest.raises(TypeError, match="package_origins: invalid origins"):
+        premap._check_rows({"package_origins": said(lib=None)})
+
+
+def test_a_start_without_what_the_plan_reads_is_refused_where_it_is_said():
+    """The start plan reads these fields with no default: a source that leaves one out is said there, not in the run."""
+    command = {"root": ".", "declared_in": "package.json#scripts.start", "argv": ["npm", "start"], "port": None,
+               "needs_build": False}
+    image = {**command, "argv": None, "image": {"dockerfile": "Dockerfile"}, "port": 8080}
+    premap._check_rows({"starts": [command, image]})
+    for wrong in ({"root": ""}, {"declared_in": None}, {"needs_build": None}, {"port": "8080"}, {"argv": None}):
+        with pytest.raises((TypeError, ValueError), match="starts: "):
+            premap._check_rows({"starts": [{**command, **wrong}]})
 
 
 def test_config_keys_join_one_by_one():
@@ -445,9 +474,14 @@ def test_a_premap_whose_run_asked_the_user_about_a_host_is_stale_only_when_the_a
     from daodan.core import egress
     monkeypatch.setenv("DAODAN_SHARED_DIR", str(tmp_path / "shared"))
     monkeypatch.setattr(egress, "project_file_of", lambda project: tmp_path / "project.daodan")  # the project's lists
+    monkeypatch.setattr(egress, "REGISTRIES", (*egress.REGISTRIES, "http://apt.example.org"))
     runner = lambda commands: []  # noqa: E731 - any runner
     for case, gap in (("asked", {"kind": "approval_required", "hosts": ["api.github.com"], "detail": "asked"}),
-                      ("port", {"kind": "host_denied", "host": "pypi.org", "port": "80", "detail": "443 only"}),
+                      ("archive_http", {"kind": "approval_required", "hosts": ["apt.example.org"],
+                                        "requests": [{"host": "apt.example.org", "port": "80"}],
+                                        "detail": "asked"}),
+                      ("port", {"kind": "host_denied", "host": "pypi.org", "port": "80",
+                                "requests": [{"host": "pypi.org", "port": "80"}], "detail": "443 only"}),
                       ("refused", {"kind": "host_denied", "host": "api.github.com", "port": "443", "detail": "no"})):
         sources = [fake("asker", "reader", lambda context, gap=gap: {"facts": {}, "gaps": [gap]})]
         name = str((tmp_path / case / "proj").resolve())  # `build`'s project
@@ -456,13 +490,15 @@ def test_a_premap_whose_run_asked_the_user_about_a_host_is_stale_only_when_the_a
         project, manifest, record = build(tmp_path / case, "mixed", sources=sources)
         assert str(project.resolve()) == name
         assert premap.state(manifest, sources=sources)["state"] == "fresh"
-        if case == "asked":
-            assert record["egress"] == {"api.github.com": "ask"}
+        if case in ("asked", "archive_http"):
+            asked_host = gap["hosts"][0]
+            assert record["egress"] == {asked_host: "ask"}
             assert premap.state(manifest, sources=sources, runner=runner)["state"] == "fresh"  # it waits
-            egress.respond("api.github.com", name, "always")
+            egress.respond(asked_host, name, "always")
             assert premap.state(manifest, sources=sources, runner=runner)["state"] == "stale"  # answered
             continue
         if case == "port":  # an allowed host the proxy opens at 443 only stays refused at 80
+            assert record["egress"] == {"pypi.org": "allow"}
             assert premap.state(manifest, sources=sources, runner=runner)["state"] == "fresh"
             continue
         assert record["egress"] == {"api.github.com": "deny"}
@@ -473,17 +509,19 @@ def test_a_premap_whose_run_asked_the_user_about_a_host_is_stale_only_when_the_a
         assert premap.state(manifest, sources=sources, runner=runner)["state"] == "fresh"
 
 
-@pytest.mark.parametrize("port", [None, "80"])
-def test_a_premap_kept_with_a_request_that_waits_asks_it_again_in_the_next_analysis(tmp_path, monkeypatch, port):
+@pytest.mark.parametrize(("host", "port"), [("api.github.com", None), ("api.github.com", "80"),
+                                            ("apt.example.org", "80")])
+def test_a_premap_kept_with_a_request_that_waits_asks_it_again_in_the_next_analysis(tmp_path, monkeypatch, host, port):
     """`egress.begin` empties the requests when an analysis starts, and a pre-map whose request still waits is kept as it
     is: `ensure` with a runner makes the request pending again, under the tool of the source that asked, so MCP and the
     app show it until the user answers."""
     from daodan.core import egress
     monkeypatch.setenv("DAODAN_SHARED_DIR", str(tmp_path / "shared"))
     monkeypatch.setattr(egress, "resolve", lambda rows, *_: [{**row, "address": None, "network": False} for row in rows])
-    gap = {"kind": "approval_required", "hosts": ["api.github.com"], "detail": "asked"}
+    monkeypatch.setattr(egress, "REGISTRIES", (*egress.REGISTRIES, "http://apt.example.org"))
+    gap = {"kind": "approval_required", "hosts": [host], "detail": "asked"}
     if port:
-        gap["requests"] = [{"host": "api.github.com", "port": port, "tool": "model-tool"}]
+        gap["requests"] = [{"host": host, "port": port, "tool": "model-tool"}]
     sources = [fake("asker", "reader", lambda context: {"facts": {}, "gaps": [gap]})]
     project, manifest, record = build(tmp_path, "mixed", sources=sources)
     name = str(project.resolve())
@@ -492,7 +530,7 @@ def test_a_premap_kept_with_a_request_that_waits_asks_it_again_in_the_next_analy
     kept = FindModules.ensure_premap(manifest, sources=sources, runner=lambda commands: pytest.fail("ran again"))
     assert kept == record
     [pending] = egress.pending(name)
-    assert (pending["host"], pending["port"]) == ("api.github.com", port or "443")
+    assert (pending["host"], pending["port"]) == (host, port or "443")
     if port:
         assert pending["tool"] == "model-tool"
     assert FindModules.ensure_premap(manifest, sources=sources) == record  # without a runner nothing is asked
@@ -568,7 +606,7 @@ def test_the_origins_of_git_and_url_dependencies_are_registries_from_the_lockfil
                                          "d": "bitbucket:acme/d", "e": "git+https://git.example.org/e.git",
                                          "f": "https://cdn.example.com/f.tgz", "g": "^1.0.0", "h": "file:../h",
                                          "i": "npm:other@1", "j": "workspace:*"})})
-    declarations = {row["root"]: row["registries"] for row in record["node_declarations"]}
+    declarations = {row["root"]: row["registries"] for row in record["node_declarations"] if "registries" in row}
     assert "c" not in declarations
     assert {root: declarations[root] for root in "abdef"} == {
         "a": ["https://npm.example.org", "ssh://github.com"],
@@ -576,6 +614,13 @@ def test_the_origins_of_git_and_url_dependencies_are_registries_from_the_lockfil
         "d": ["https://acme.example", "https://registry.corp.example"],
         "e": ["https://cdn.example.com", "https://git.example.org"],
         "f": ["https://bun.example"]}
+    assert origins(record, "npm") == {
+        ".": {"==": "https://registry.npmjs.org", "@scope/tool": "?"},  # the lock holds it without an address
+        "a": {"tool": "ssh://github.com", "x": "https://npm.example.org"},
+        "b": {"lib": "https://gitlab.com", "tool": "https://codeload.github.com"},
+        "d": {"*": "https://registry.corp.example", "@acme/": "https://acme.example"},
+        "e": {"e": "https://git.example.org", "f": "https://cdn.example.com", "h": "file:"},
+        "f": {"pkg": "https://bun.example"}}
 
 
 def test_package_folders_come_only_from_what_a_build_configuration_declares(tmp_path):
@@ -613,7 +658,7 @@ url = "https://corp.example/simple"
 [tool.poetry.dependencies]
 pkg = { git = "https://git.corp.example/pkg.git" }
 """
-    setup = "[metadata]\nname = old\n\n[options]\ninstall_requires =\n    old @ git+https://hg.example.org/old\n"
+    setup = "[metadata]\nname = old\n\n[options]\ninstall_requires =\n    old @ git+https://user:secret@hg.example.org/old\n    git+https://user:secret@hg.example.org/x\n"
     backend = '[build-system]\nrequires = ["setuptools>=77"]\nbuild-backend = "setuptools.build_meta"\n'
     extras = f"{setup}\n[options.extras_require]\ngui = PySide6\n"
     dynamic = '[project]\nname = "{}"\ndynamic = ["dependencies"]\n[project.optional-dependencies]\ndev = ["pytest"]\n'
@@ -638,11 +683,11 @@ pkg = { git = "https://git.corp.example/pkg.git" }
     # step 5's environment gets the setup.cfg and setup.py setuptools reads: alone, or beside a pyproject.toml with no [project]
     runs = {run["root"]: run for run in premap.python_runs(record)}
     assert "old/setup.cfg" in runs["old"]["manifests"] and runs["tap"]["manifests"] == ["tap/pyproject.toml", "tap/setup.cfg"]
-    old = "old @ git+https://hg.example.org/old"
-    assert runs["old"]["wheel_requirements"]["old/setup.cfg"] == sorted([old, "PySide6"])
+    # a URL gives no wheel of an index, and can hold a credential
+    assert runs["old"]["wheel_requirements"]["old/setup.cfg"] == ["PySide6"] and "secret" not in json.dumps(record)
     assert runs["pysetup"]["wheel_requirements"] == {"pysetup/setup.py": ["PyQt6", "PySide6", "tomli"]}
     # [project.optional-dependencies] replaces setup.cfg/setup.py extras; `dynamic` lets them give dependencies alone
-    assert runs["dyn"]["wheel_requirements"] == {"dyn/setup.cfg": [old]}
+    assert runs["dyn"]["wheel_requirements"] == {"dyn/setup.cfg": []}
     assert "pydyn/setup.py" in runs["pydyn"]["manifests"] and runs["pydyn"]["wheel_requirements"] == {"pydyn/setup.py": ["dearpygui"]}
     for root in ("new", "filed", "hatch", "bare"):  # [project]'s own, a file of tool.setuptools.dynamic, another backend
         assert f"{root}/setup.cfg" not in runs[root]["manifests"]
@@ -656,6 +701,10 @@ pkg = { git = "https://git.corp.example/pkg.git" }
     assert units["svc"]["registries"] == [
         "https://corp.example", "https://extra.example", "https://files.example.net", "https://git.corp.example",
         "https://git.example.org", "https://github.com", "https://pypi.internal.example", "ssh://gitlab.example.com"]
+    assert origins(record, "pypi")["svc"] == {
+        "*": "https://pypi.internal.example", "fast2": "https://git.example.org", "local": "file:",
+        "mylib": "https://github.com", "pkg": "https://git.corp.example", "tool": "ssh://gitlab.example.com",
+        "wheel1": "https://files.example.net"}
     assert units["old"]["registries"] == ["https://hg.example.org"]
     assert "registries" not in units["utils/arena"]
 
@@ -827,6 +876,124 @@ def test_each_binary_cargo_metadata_gives_is_a_start_with_the_crate_s_build_firs
     assert all(entry["sources"] == [premap.label(cargo)] for entry in [*record["starts"], *record["builds"]])
 
 
+def service(command: str, more: str = "", install: str = "[Install]\nWantedBy=multi-user.target\n") -> str:
+    return f"[Service]\n{more}ExecStart={command}\n{install}"
+
+
+SERVE = service("/a/hello serve")
+
+
+@pytest.mark.parametrize("units, given", [
+    # Cargo names the program, the service the word it starts with
+    ({"packaging/hello.service": "[Unit]\nAfter=network.target\n" + service("/opt/demo/hello run")},
+     {"packaging/hello.service": "run"}),
+    ({"a.service": service("-/usr/bin/hello serve \\\n--config-file /etc/hello.toml")}, {"a.service": "serve"}),
+    ({"a.service": service("-hello serve-all hunter2 %i")}, {"a.service": "serve-all"}),  # no word that can be a secret
+    ({"a.service": service("/a/hello old", more="ExecStart=\n") + service("/a/hello run")}, {"a.service": "run"}),
+    ({"b.service": service("/b/hello serve -v"), "a.service": SERVE}, {"a.service": "serve"}),
+    ({"a.service": service("/a/hello serve", install="[Install]\nAlso=hello.socket\n")}, {"a.service": "serve"}),
+    # systemd ignores a comment inside a command, an indentation and a line that sets nothing
+    ({"a.service": "\t[Service]\nnothing\n ExecStart=/a/hello \\\n; --debug\n  # -v\n  serve \\\n -v\n"
+                   "[Install]\nWantedBy=a.target"}, {"a.service": "serve"}),
+    ({"a.service": service("/a/hello serve --url http://a/?b=1&c=(2) # -v; ")}, {"a.service": "serve"}),
+    # a job is no start of the app: one that ends, or that only another unit starts, such as a timer
+    ({"a.service": SERVE, "b.service": service("/a/hello purge", more="Type=oneshot\n RemainAfterExit=yes\n")},
+     {"a.service": "serve"}),
+    ({"a.service": SERVE, "b.service": service("/a/hello purge", install="")}, {"a.service": "serve"}),
+    ({"a.service": service("/a/hello purge", more="Type=oneshot\n RemainAfterExit=yes\n")}, {}),
+    ({"a.service": service("/a/hello purge", install="")}, {}),
+    # no start is added for another program, a missing word, an installed system's paths and values, a credential
+    ({"a.service": service("/usr/bin/other run")}, {}),
+    ({"a.service": service("/usr/bin/sh -c 'hello run'")}, {}),
+    ({"a.service": service("/usr/bin/hello --config /etc/hello.toml run")}, {}),
+    ({"a.service": service("/usr/bin/hello /etc/hello.toml")}, {}),
+    ({"a.service": service("/usr/bin/hello $ARGS 8080")}, {}),
+    ({"a.service": service("/usr/bin/hello ghp_" + "a1B2" * 9)}, {}),
+    # nor where two services differ, or one gives no word Daodan can read
+    ({"a.service": SERVE, "b.service": service("/a/hello worker")}, {}),
+    ({"a.service": SERVE, "b.service": service("/a/hello")}, {}),
+    ({"a.service": SERVE, "b.service": service("-@/a/hello hello worker")}, {}),
+    ({"a.service": SERVE, "b.service": service("'/a/hello worker")}, {}),
+    # no service of systemd, or one it would refuse
+    ({"a.service": SERVE, "b.service": "<service-group/>\n"}, {"a.service": "serve"}),
+    ({"a.service": "[D-BUS Service]\nName=org.demo\nExec=/usr/bin/hello run\n"}, {}),
+    ({"a.service": "[Service]\nExecStop=/usr/bin/hello stop\n[Install]\nWantedBy=a.target\n"}, {}),
+    ({"a.service": service("/usr/bin/hello 'run")}, {}),
+    ({"a.service": "ExecStart=/usr/bin/hello run\n"}, {}),
+    ({"a.txt": SERVE}, {}),
+])
+def test_a_binary_also_starts_with_the_subcommand_the_projects_own_systemd_service_gives_it(tmp_path, units, given):
+    """Cargo names a binary and not its arguments: one that asks for a subcommand prints its usage and ends. The start
+    with the word is the one Daodan runs, and Cargo's own stays for the person to choose, whether chosen before or not."""
+    from daodan.core.dynamic import app
+
+    _, _, record = build(tmp_path, "rust_bin", extra=units, runner=replay("rust_bin"))
+    starts = {one["declared_in"]: one for one in record["starts"]}
+    assert {place: one["argv"] for place, one in starts.items()} == {
+        "src/bin/tool.rs": ["cargo", "run", "--bin", "tool"], "src/main.rs": ["cargo", "run", "--bin", "hello"],
+        **{place: ["cargo", "run", "--bin", "hello", "--", word] for place, word in given.items()}}
+    assert all(one["needs_build"] and one["root"] == "." for one in starts.values())
+    assert app.chosen(record) == {".": starts[next(iter(given), "src/bin/tool.rs")]}
+    kept = {"kind": "starts", "root": ".", "source": "project", "declared_in": "src/main.rs"}
+    assert app._picked(record, [kept]) == {".": starts["src/main.rs"]}
+
+
+def test_a_service_that_changed_after_the_snapshot_gives_no_subcommand():
+    def text(rel):
+        raise StaleSource(rel)
+
+    assert cargo._service_words(SimpleNamespace(headers={"a.service": SERVE}, text=lambda rel: SERVE)) == {
+        "hello": ("serve", "a.service")}
+    assert cargo._service_words(SimpleNamespace(headers={"a.service": SERVE}, text=text)) == {}
+
+
+def test_cargo_desktop_requires_a_runtime_dependency_and_the_binarys_own_event_loop_import():
+    from daodan.core.dynamic import app
+
+    sources = {
+        "main.rs": "use screen::event_loop::{EventLoop as Loop, EventLoopProxy};\nfn main() {}",
+        "tool.rs": "use screen::dpi::PhysicalPosition;\nfn main() {}",
+        "test.rs": "#[cfg(test)]\nuse screen::event_loop::EventLoop;\nfn main() {}",
+        "other.rs": "mod screen {}\nuse screen::event_loop::EventLoop;\nfn main() {}",
+        "note.rs": "// use screen::event_loop::EventLoop;\nfn main() {}",
+    }
+    inventory = SimpleNamespace(headers=sources, text=sources.__getitem__)
+    context = SimpleNamespace(inventory=inventory)
+    dep = {"name": "winit", "source": "registry+https://example.org", "rename": "screen"}
+    targets = [{"kind": ["bin"], "name": path[:-3], "src_path": "/work/" + path} for path in sources]
+
+    def launches(dependency):
+        package = {"id": "local", "name": "local", "manifest_path": "/work/Cargo.toml",
+                   "dependencies": [dependency], "targets": targets}
+        data = {"packages": [package], "workspace_members": ["local"], "workspace_root": "/work"}
+        result = {"returncode": 0, "root": "/work", "stdout": json.dumps(data)}
+        return cargo.read(context, [{"cwd": ".", "argv": ["cargo", "metadata", "--no-deps"]}], [result])["facts"]
+
+    facts = launches(dep)
+    [window] = [one for one in facts["starts"] if one.get("surface") == "desktop"]
+    assert window["declared_in"] == "main.rs" and window["reaches"] == {
+        "chain": ["main.rs"], "tech": "winit", "import": "screen::event_loop::EventLoop", "line": 1}
+    assert app.stated(window, {}) is None
+    sources["a.service"] = service("/usr/bin/main daemon")  # the window opens without the service's word
+    assert launches(dep) == facts
+    del sources["a.service"]
+    from daodan.core.preparation import display
+    desktop = {"root": ".", "family": "cargo", "surface": "desktop"}
+    prepare = " ".join(display.after_prepare([desktop]))
+    assert all(pkg in prepare for pkg in ("xvfb", "libx11-xcb1", "libxcursor1", "libxi6", "libegl1"))
+    assert not display.after_prepare([{**desktop, "surface": "web"}])
+    sources["main.rs"] = "// entry\nuse screen::event_loop::EventLoopProxy;\nfn main() {}"
+    [proxy] = [one for one in launches(dep)["starts"] if one.get("surface")]
+    assert proxy["reaches"]["line"] == 2 and proxy["reaches"]["import"] == "screen::event_loop::EventLoopProxy"
+    for change in ({"optional": True}, {"target": "cfg(windows)"}, {"kind": "dev"}, {"kind": "build"},
+                   {"name": "other"}, {"path": "/work/local"}, {"rename": None}):
+        assert not any(one.get("surface") for one in launches({**dep, **change})["starts"])
+    sources["main.rs"] += "\nfn broken("
+    gaps = []
+    assert not cargo._display(inventory, "main.rs", dep, gaps)
+    assert gaps[0]["path"] == "main.rs" and gaps[0]["kind"] == "model_partial"
+
+
 def test_a_package_the_go_command_names_main_is_a_start_of_its_module_and_another_package_is_none(tmp_path):
     """`Name` and `Dir` of `go list`: the root's `package main` runs as `go run .` there, declared by its go.mod and its
     import path; the nested module's package `demo` is no start."""
@@ -917,7 +1084,9 @@ archive = { url = "https://user:token@archive.example.org/direct-1.0.tar.gz" }
     commands = [{"tool": "uv", "argv": argv, "cwd": ".", "env": uv.ENV, "phase": "execute"}
                 for argv in (uv.EXPORT, uv.TREE)]
     answers = [{"returncode": 0, "stdout": text, "stderr": ""} for text in (lock, "app v0.1.0\n")]
-    [app] = uv.read(None, commands, answers)["facts"]["units"]
+    facts = uv.read(None, commands, answers)["facts"]
+    [app] = facts["units"]
+    assert "package_origins" not in facts  # an export leaves out extras: `python_build` reads `uv.lock` itself
     assert app["registries"] == ["https://archive.example.org", "https://files.corp.example",
                                  "https://files.pythonhosted.org", "https://github.com", "https://pypi.corp.example",
                                  "https://pypi.org"]
@@ -1062,10 +1231,12 @@ def test_the_graph_keeps_file_names_and_refers_to_unnamed_or_ambiguous_units_by_
     assert module_graph.references(graph) == {"a": "apps/a", "b": "apps/b", "p": "scripts"}
 
 
-def test_writing_a_snapshot_derives_the_pre_map_before_anything_reads_the_project(tmp_path):
+def test_writing_a_snapshot_derives_the_pre_map_before_anything_reads_the_project(tmp_path, monkeypatch):
     """The pre-map is the first thing an analysis knows about a project: `snapshot.py write` leaves it beside the
     manifest with the module graph it is built on, and fresh."""
     import subprocess
+    # --no-engine controls the background indexer. Keep the module probes offline as well.
+    monkeypatch.setenv("DAODAN_CONTAINER", "off")
     project = tmp_path / "proj"
     for rel, text in PROJECTS["go_nested"].items():
         (project / rel).parent.mkdir(parents=True, exist_ok=True)
@@ -1371,6 +1542,9 @@ def test_a_requirements_file_alone_makes_a_unit_and_its_includes_belong_to_it(tm
     assert (root["name"], root["manifest"], root["depends_on"]) == (None, "requirements.txt", ["localpkg"])
     assert root["config"]["requirements"] == ["requirements-dev.txt", "requirements.txt", "requirements/base.txt"]
     assert root["registries"] == ["https://github.com", "https://pypi.example.org"]  # an index, a VCS requirement
+    installed = {"*": "https://pypi.example.org", "mylib": "https://github.com"}  # by each run that installs the file
+    assert origins(record, "pypi") == {".": {"mylib": "https://github.com"}, "requirements-dev.txt": installed,
+                                       "requirements.txt": installed, "requirements/base.txt": installed}
 
 
 def test_the_links_and_url_requirements_of_a_requirements_file_are_registries(tmp_path):
@@ -1381,6 +1555,9 @@ def test_the_links_and_url_requirements_of_a_requirements_file_are_registries(tm
     assert by_root(record, "python-project")["."]["registries"] == [
         "https://archive.example.org", "https://download.example.com", "https://files.example.net",
         "https://github.com", "https://pypi.example.org", "ssh://gitlab.example.com"]
+    assert origins(record, "pypi")["requirements-urls.txt"] == {
+        "*": "https://download.example.com", "pkg": "https://files.example.net", "tool": "ssh://gitlab.example.com"}
+    assert "*" not in origins(record, "pypi")["."]  # what one file sets is not the folder's
 
 
 def test_a_requirement_path_outside_the_copy_is_refused_and_one_inside_is_unresolved(tmp_path):

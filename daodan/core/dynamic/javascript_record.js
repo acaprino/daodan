@@ -6,8 +6,11 @@
 //     DYN_BABEL=<a @babel/core outside the project> npm test
 //
 // As a Babel plugin it passes the callee of every call of a project file through a
-// recorder: f(a) becomes globalThis.__dynC(site, f)(a), o.m(a) becomes
-// globalThis.__dynM(site, o, 'm')(a), (0, o.m)(a) becomes (0, globalThis.__dynC(site, o.m))(a).
+// guarded recorder (falling back cleanly when serialized into a browser realm where
+// globalThis.__dynC/__dynM are absent, e.g. Playwright page.evaluate): f(a) becomes
+// (globalThis.__dynC ? globalThis.__dynC(site, f) : f)(a), o.m(a) passes through
+// globalThis.__dynM when present else binds o['m'] to o, and (0, o.m)(a) keeps
+// unbound invocation without evaluating the callee expression twice.
 // As a preload it defines the recorders in every realm and asks the inspector where
 // each called function is defined; it writes the sites, with "exact": true, as it runs and
 // at its exit ("final": true), so a process killed with SIGKILL leaves those of its last write.
@@ -470,7 +473,6 @@ function install(outFile) {
   if (intervalDir && isMainThread) {
     let localSeq = 0;
     try { fs.mkdirSync(intervalDir, { recursive: true }); } catch (error) { /* exists */ }
-    try { fs.writeFileSync(path.join(intervalDir, `ready-${process.pid}-${threadId}`), String(process.pid)); } catch (error) { /* ignored */ }
     process.on('SIGUSR2', () => {
       let seq = '';
       try { seq = fs.readFileSync(path.join(intervalDir, 'seq'), 'utf8').trim(); } catch (error) { /* fallback */ }
@@ -483,6 +485,7 @@ function install(outFile) {
         fs.renameSync(`${dest}.tmp`, dest);
       } catch (error) { /* leave interval unrecorded */ }
     });
+    try { fs.writeFileSync(path.join(intervalDir, `ready-${process.pid}-${threadId}`), String(process.pid)); } catch (error) { /* ignored */ }
   }
   if (!isMainThread) {
     const channel = new BroadcastChannel('daodan.dynamic');
@@ -562,10 +565,70 @@ function plugin({ types: t }) {
           const at = name && token.loc && place(state, token.loc.start, name);
           if (!at) return;
           const id = t.stringLiteral(`${at[0]}|${at[1]}|${at[2]}|${name}`);
-          if (unbound) node.callee.expressions[1] = t.callExpression(helper('__dynC'), [id, callee]);
+          const wrapCallable = expr => {
+            if (expr.type === 'Identifier') {
+              return t.conditionalExpression(
+                helper('__dynC'),
+                t.callExpression(helper('__dynC'), [id, expr]),
+                t.cloneNode(expr, true),
+              );
+            }
+            const fn = t.arrowFunctionExpression(
+              [t.identifier('__f')],
+              t.conditionalExpression(
+                helper('__dynC'),
+                t.callExpression(helper('__dynC'), [id, t.identifier('__f')]),
+                t.identifier('__f'),
+              ),
+            );
+            return t.callExpression(fn, [expr]);
+          };
+          const wrapMember = (obj, keyNode) => {
+            const bindCall = t.callExpression(
+              t.memberExpression(
+                t.memberExpression(t.memberExpression(t.identifier('Function'), t.identifier('prototype')), t.identifier('bind')),
+                t.identifier('call'),
+              ),
+              [t.identifier('__f'), t.identifier('__o')],
+            );
+            const fallbackBody = [
+              t.variableDeclaration('const', [t.variableDeclarator(
+                t.identifier('__f'),
+                t.memberExpression(t.identifier('__o'), t.identifier('__k'), true),
+              )]),
+              t.returnStatement(t.conditionalExpression(
+                t.binaryExpression('===', t.unaryExpression('typeof', t.identifier('__f')), t.stringLiteral('function')),
+                bindCall,
+                t.identifier('__f'),
+              )),
+            ];
+            if (obj.type === 'Identifier' || obj.type === 'ThisExpression') {
+              const fallback = t.callExpression(
+                t.arrowFunctionExpression([t.identifier('__o'), t.identifier('__k')], t.blockStatement(fallbackBody)),
+                [t.cloneNode(obj, true), t.cloneNode(keyNode, true)],
+              );
+              return t.conditionalExpression(
+                helper('__dynM'),
+                t.callExpression(helper('__dynM'), [id, obj, keyNode]),
+                fallback,
+              );
+            }
+            const body = [
+              t.ifStatement(
+                helper('__dynM'),
+                t.returnStatement(t.callExpression(helper('__dynM'), [id, t.identifier('__o'), t.identifier('__k')])),
+              ),
+              ...fallbackBody,
+            ];
+            return t.callExpression(
+              t.arrowFunctionExpression([t.identifier('__o'), t.identifier('__k')], t.blockStatement(body)),
+              [obj, keyNode],
+            );
+          };
+          if (unbound) node.callee.expressions[1] = wrapCallable(callee);
           else node.callee = member && node.type === 'CallExpression'
-            ? t.callExpression(helper('__dynM'), [id, callee.object, callee.computed ? token : t.stringLiteral(name)])
-            : t.callExpression(helper('__dynC'), [id, callee]);
+            ? wrapMember(callee.object, callee.computed ? token : t.stringLiteral(name))
+            : wrapCallable(callee);
         },
       },
     },

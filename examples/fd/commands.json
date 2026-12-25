@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "fd",
   "commit": "c74413f5015d0f99006592321321e96521e5168b",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -18,7 +18,7 @@
       "grade": "dichiarato",
       "declared_in": "README.md:763",
       "has": "cargo install --path .",
-      "what": "Builds and installs the pinned local fd binary in Cargo's bin directory.",
+      "what": "Builds the checked-out source and installs fd in Cargo's bin directory. Without --locked Cargo may take newer dependencies than Cargo.lock.",
       "in_daodan": "not measured",
       "from_docs": true,
       "needs": {
@@ -50,6 +50,327 @@
             "name": "Make, Cargo, and Unix install utility",
             "at": "Makefile:56"
           }
+        ],
+        "env": [
+          {
+            "name": "DESTDIR",
+            "at": "Makefile:57"
+          },
+          {
+            "name": "PROFILE",
+            "at": "Makefile:1"
+          }
+        ]
+      },
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "fd-find",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "install",
+        "--locked",
+        "-f",
+        "--path",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "doc/release-checklist.md:22",
+      "has": "cargo install --locked -f --path .",
+      "what": "Installs the version to release from the checkout, to try it before the release.",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust and Cargo 1.90.0 or newer",
+            "at": "Cargo.toml:21"
+          }
+        ]
+      },
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "fd-find",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "install",
+        "fd-find"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:741",
+      "has": "cargo install fd-find",
+      "what": "Builds and installs the published crate from crates.io, without a checkout.",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust and Cargo 1.90.0 or newer",
+            "at": "Cargo.toml:21"
+          },
+          {
+            "name": "make",
+            "at": "README.md:745"
+          }
+        ],
+        "services": [
+          {
+            "name": "crates.io",
+            "at": "README.md:741"
+          }
+        ]
+      },
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "fd-find",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "binstall",
+        "fd-find"
+      ],
+      "source": "convention",
+      "declared_in": "Cargo.toml:101",
+      "has": "[package.metadata.binstall]",
+      "what": "Installs the prebuilt binary of a GitHub release: zip on Windows, tgz elsewhere.",
+      "needs": {
+        "tools": [
+          {
+            "name": "cargo-binstall",
+            "at": "Cargo.toml:101"
+          }
+        ],
+        "services": [
+          {
+            "name": "GitHub",
+            "at": "Cargo.toml:102"
+          }
+        ]
+      },
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "fd-find",
+      "root": ".",
+      "argv": [
+        "dpkg",
+        "-i",
+        "fd_9.0.0_amd64.deb"
+      ],
+      "source": "project",
+      "declared_in": "README.md:575",
+      "has": "dpkg -i fd_9.0.0_amd64.deb",
+      "what": "Installs the Debian package of a GitHub release.",
+      "from_docs": true,
+      "note": "The file name changes with the version and the architecture. Writing to the system needs root.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "fd-find",
+      "root": ".",
+      "argv": [
+        "winget",
+        "install",
+        "sharkdp.fd"
+      ],
+      "source": "project",
+      "declared_in": "README.md:691",
+      "has": "winget install sharkdp.fd",
+      "what": "Installs on Windows the package that the CI submits to WinGet.",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Windows Package Manager",
+            "at": "README.md:689"
+          }
+        ],
+        "services": [
+          {
+            "name": "WinGet",
+            "at": "README.md:691"
+          }
+        ]
+      },
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "fd-find",
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/CICD.yml:153",
+      "has": "dtolnay/rust-toolchain@stable",
+      "what": "Installs stable Rust with the matrix target.",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "dtolnay/rust-toolchain@stable",
+        "job": "build",
+        "step": 5
+      },
+      "in_daodan": "not measured",
+      "also_in": [
+        ".github/workflows/CICD.yml:46",
+        ".github/workflows/CICD.yml:58"
+      ],
+      "note": "The jobs ensure_cargo_fmt and lint_check use the same action for the host, with rustfmt and with clippy."
+    },
+    {
+      "kind": "prepares",
+      "unit": "fd-find",
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/CICD.yml:77",
+      "has": "dtolnay/rust-toolchain@master",
+      "what": "Installs the minimum supported Rust version read from Cargo.toml, with clippy.",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "dtolnay/rust-toolchain@master",
+        "job": "min_version",
+        "step": 2
+      },
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "fd-find",
+      "root": ".",
+      "argv": [
+        "bash",
+        "-c",
+        "sudo apt-get -y update ; sudo apt-get -y install gcc-arm-linux-gnueabihf"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/CICD.yml:148",
+      "has": "sudo apt-get -y install gcc-arm-linux-gnueabihf",
+      "what": "Installs the cross linker of the arm-unknown-linux targets.",
+      "note": "Only for the targets arm-unknown-linux-*.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "fd-find",
+      "root": ".",
+      "argv": [
+        "bash",
+        "-c",
+        "sudo apt-get -y update ; sudo apt-get -y install gcc-aarch64-linux-gnu"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/CICD.yml:149",
+      "has": "sudo apt-get -y install gcc-aarch64-linux-gnu",
+      "what": "Installs the cross linker of the aarch64-unknown-linux-gnu target.",
+      "note": "Only for that target.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "fd-find",
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/CICD.yml:126",
+      "has": "msys2/setup-msys2@ec48f7c5447b3140e2b088413ae3a55687bccb6e",
+      "what": "Installs MSYS2 with the ARM64 clang that links aarch64-pc-windows-gnullvm.",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "msys2/setup-msys2@ec48f7c5447b3140e2b088413ae3a55687bccb6e",
+        "job": "build",
+        "step": 2,
+        "conditional": true
+      },
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "fd-find",
+      "root": ".",
+      "argv": [
+        "bash",
+        "-c",
+        "gh release download --repo cross-rs/cross --pattern \"${package_name}\" -O - \"${cross_version}\" | tar -C \"$dir\" -xz"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/CICD.yml:167",
+      "has": "gh release download --repo cross-rs/cross",
+      "what": "Downloads cross v0.2.5 for the matrix entries marked use-cross.",
+      "needs": {
+        "tools": [
+          {
+            "name": "GitHub CLI",
+            "at": ".github/workflows/CICD.yml:167"
+          }
+        ],
+        "services": [
+          {
+            "name": "GitHub",
+            "at": ".github/workflows/CICD.yml:167"
+          }
+        ],
+        "env": [
+          {
+            "name": "GH_TOKEN",
+            "at": ".github/workflows/CICD.yml:163"
+          },
+          {
+            "name": "cross_version",
+            "at": ".github/workflows/CICD.yml:161"
+          },
+          {
+            "name": "package_name",
+            "at": ".github/workflows/CICD.yml:162"
+          }
+        ]
+      },
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "fd-find",
+      "root": ".",
+      "argv": [
+        "bash",
+        "-c",
+        "fd --gen-completions bash > ~/.local/share/bash-completion/completions/fd"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:785",
+      "has": "fd --gen-completions bash",
+      "what": "Writes the bash completions of an installed fd in the person's folder.",
+      "from_docs": true,
+      "also_in": [
+        "README.md:788",
+        "README.md:791",
+        "README.md:794"
+      ],
+      "note": "The other three lines do the same for zsh, fish and PowerShell.",
+      "needs": {
+        "tools": [
+          {
+            "name": "An installed fd with the completions feature",
+            "at": "Cargo.toml:97"
+          }
         ]
       },
       "in_daodan": "not measured"
@@ -68,7 +389,18 @@
       "has": "cargo build",
       "what": "Builds the local development binary.",
       "in_daodan": "not measured",
-      "from_docs": true
+      "from_docs": true,
+      "also_in": [
+        "doc/release-checklist.md:12"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust and Cargo 1.90.0 or newer",
+            "at": "Cargo.toml:21"
+          }
+        ]
+      }
     },
     {
       "kind": "builds",
@@ -100,7 +432,25 @@
       "declared_in": "Makefile:15",
       "has": "$(EXE): Cargo.toml",
       "what": "Builds the default release binary through Cargo with the lockfile enforced.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "GNU Make",
+            "at": "README.md:745"
+          },
+          {
+            "name": "Rust and Cargo 1.90.0 or newer",
+            "at": "Cargo.toml:21"
+          }
+        ],
+        "env": [
+          {
+            "name": "PROFILE",
+            "at": "Makefile:1"
+          }
+        ]
+      }
     },
     {
       "kind": "builds",
@@ -140,6 +490,213 @@
       "note": "GitHub Actions expands the values from the target matrix before running Bash."
     },
     {
+      "kind": "builds",
+      "unit": "fd-find",
+      "root": ".",
+      "argv": [
+        "make",
+        "completions"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:19",
+      "has": "completions: autocomplete/fd.bash",
+      "what": "Writes the completion files of fd and fdfind in autocomplete/: bash, fish and PowerShell from the program, the others copied from contrib/completion.",
+      "also_in": [
+        ".github/workflows/CICD.yml:225"
+      ],
+      "note": "It first builds target/release/fd for the host when it is missing.",
+      "needs": {
+        "tools": [
+          {
+            "name": "GNU Make",
+            "at": "README.md:745"
+          },
+          {
+            "name": "Rust and Cargo 1.90.0 or newer",
+            "at": "Cargo.toml:21"
+          }
+        ]
+      },
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "fd-find",
+      "root": ".",
+      "argv": [
+        "make",
+        "archive"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:51",
+      "has": "archive: $(archive_path)",
+      "what": "Builds the binary and the completions and packs them in package/ as a tar.gz archive.",
+      "needs": {
+        "tools": [
+          {
+            "name": "GNU Make",
+            "at": "README.md:745"
+          },
+          {
+            "name": "Rust and Cargo 1.90.0 or newer",
+            "at": "Cargo.toml:21"
+          }
+        ],
+        "env": [
+          {
+            "name": "VERSION",
+            "at": "Makefile:7"
+          }
+        ]
+      },
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "fd-find",
+      "root": ".",
+      "argv": [
+        "bash",
+        "scripts/create-archive.sh"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/CICD.yml:230",
+      "has": "bash scripts/create-archive.sh",
+      "what": "Packs binary, licences, manual page and completions of the target: zip for Windows, tar.gz elsewhere. The job uploads it as a CI artifact on every run.",
+      "also_in": [
+        "Makefile:54"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "make",
+            "completions"
+          ],
+          "declared_in": ".github/workflows/CICD.yml:225"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "The binary of the target in target/<target>/release",
+            "at": ".github/workflows/CICD.yml:198"
+          },
+          {
+            "name": "7z, for the Windows targets",
+            "at": "scripts/create-archive.sh:58"
+          }
+        ],
+        "env": [
+          {
+            "name": "BIN_PATH",
+            "at": ".github/workflows/CICD.yml:232"
+          },
+          {
+            "name": "TARGET",
+            "at": ".github/workflows/CICD.yml:233"
+          },
+          {
+            "name": "ARCHIVE_NAME",
+            "at": ".github/workflows/CICD.yml:234"
+          },
+          {
+            "name": "PKG_STAGING",
+            "at": ".github/workflows/CICD.yml:235"
+          }
+        ]
+      },
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "fd-find",
+      "root": ".",
+      "argv": [
+        "bash",
+        "scripts/create-deb.sh"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/CICD.yml:241",
+      "has": "bash scripts/create-deb.sh",
+      "what": "Builds the Debian package fd or fd-musl of the Linux targets. The job uploads it as a CI artifact on every run.",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "make",
+            "completions"
+          ],
+          "declared_in": ".github/workflows/CICD.yml:225"
+        }
+      ],
+      "note": "DPKG_VERSION is always empty here, because the workflow names needs.crate_metadata.version without outputs. The script then takes the version from cargo metadata.",
+      "needs": {
+        "tools": [
+          {
+            "name": "The binary of the target in target/<target>/release",
+            "at": ".github/workflows/CICD.yml:198"
+          },
+          {
+            "name": "fakeroot and dpkg-deb",
+            "at": "scripts/create-deb.sh:135"
+          },
+          {
+            "name": "jq",
+            "at": "scripts/create-deb.sh:25"
+          }
+        ],
+        "env": [
+          {
+            "name": "TARGET",
+            "at": ".github/workflows/CICD.yml:243"
+          },
+          {
+            "name": "DPKG_VERSION",
+            "at": ".github/workflows/CICD.yml:244"
+          },
+          {
+            "name": "BIN_PATH",
+            "at": ".github/workflows/CICD.yml:245"
+          },
+          {
+            "name": "CICD_INTERMEDIATES_DIR",
+            "at": "scripts/create-deb.sh:5"
+          }
+        ]
+      },
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "fd-find",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "publish",
+        "--dry-run"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "doc/release-checklist.md:32",
+      "has": "cargo publish --dry-run",
+      "what": "Packages and builds the crate as a publication would, without sending it.",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust and Cargo 1.90.0 or newer",
+            "at": "Cargo.toml:21"
+          }
+        ]
+      },
+      "in_daodan": "not measured"
+    },
+    {
       "kind": "tests",
       "unit": "fd-find",
       "root": ".",
@@ -151,10 +708,18 @@
       "grade": "dichiarato",
       "declared_in": "README.md:760",
       "has": "cargo test",
-      "what": "Runs Rust unit tests and the binary integration suite.",
+      "what": "Runs Rust unit tests and the integration suite, which starts the compiled fd in temporary folders.",
       "in_daodan": "not measured",
       "from_docs": true,
-      "runner": "cargo test"
+      "runner": "cargo test",
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust and Cargo 1.90.0 or newer",
+            "at": "Cargo.toml:21"
+          }
+        ]
+      }
     },
     {
       "kind": "tests",
@@ -172,7 +737,18 @@
       "has": "cargo test --locked",
       "what": "Runs the feature-enabled test suite using the minimum supported Rust toolchain.",
       "in_daodan": "not measured",
-      "runner": "cargo test"
+      "runner": "cargo test",
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust at the version of rust-version",
+            "at": ".github/workflows/CICD.yml:79"
+          }
+        ]
+      },
+      "env": {
+        "MSRV_FEATURES": "--all-features"
+      }
     },
     {
       "kind": "tests",
@@ -187,7 +763,7 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/CICD.yml:220",
       "has": "test --locked --target",
-      "what": "Tests binaries for CI targets where the workflow enables testing. Some targets run binary unit tests only.",
+      "what": "Tests every target of the matrix. The arm and aarch64 targets run only the unit tests of the binary.",
       "in_daodan": "not measured",
       "runner": "cargo test",
       "env": {
@@ -211,8 +787,8 @@
           }
         ]
       },
-      "note": "GitHub Actions expands the values from the target matrix before running Bash. The workflow selects narrower test options for some ARM targets.",
-      "configured_in": ".github/workflows/CICD.yml:204"
+      "note": "GitHub Actions expands the values from the target matrix before running Bash. For arm-* and aarch64-* the option is --bin=fd, otherwise it is empty.",
+      "configured_in": ".github/workflows/CICD.yml:212"
     },
     {
       "kind": "debug",
@@ -254,8 +830,295 @@
       "source": "convention",
       "declared_in": "Cargo.toml:30",
       "has": "name = \"fd\"",
-      "what": "Runs the fd binary from source.",
+      "what": "Runs the fd binary from source and lists the files of the current folder.",
       "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "interface": "fd"
+    },
+    {
+      "kind": "starts",
+      "unit": "fd-find",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "--release",
+        "--quiet",
+        "--",
+        "-h"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/update-help.awk:20",
+      "has": "cargo run --release --quiet -- -h",
+      "what": "Builds the release binary and prints the short help of fd, which the script copies in the README.",
+      "interface": "fd",
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust and Cargo 1.90.0 or newer",
+            "at": "Cargo.toml:21"
+          }
+        ]
+      },
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "fd-find",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3",
+        "job": "build",
+        "step": 19,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/CICD.yml:280",
+      "has": "softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3",
+      "what": "Creates or updates the GitHub release of a version tag with the archive of the target and, on Linux, its Debian package.",
+      "in_daodan": "not measured",
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/CICD.yml:287"
+          }
+        ]
+      },
+      "note": "Runs only when the ref is a tag that starts with v and a digit (CICD.yml:268)."
+    },
+    {
+      "kind": "deploys",
+      "unit": "fd-find",
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/CICD.yml:272",
+      "has": "actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6",
+      "what": "Publishes on GitHub the provenance attestation of the packages of a version tag.",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6",
+        "job": "build",
+        "step": 18,
+        "conditional": true
+      },
+      "in_daodan": "not measured",
+      "note": "Runs only on a tag that starts with v and a digit (CICD.yml:273)."
+    },
+    {
+      "kind": "deploys",
+      "unit": "fd-find",
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/CICD.yml:295",
+      "has": "vedantmgoyal9/winget-releaser@b7370d4d152efdce803a26cc6ca9eee58cb2ad54",
+      "what": "Submits the MSVC zip archives of a version tag to WinGet as sharkdp.fd, after the build job.",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "vedantmgoyal9/winget-releaser@b7370d4d152efdce803a26cc6ca9eee58cb2ad54",
+        "job": "winget",
+        "step": 1,
+        "conditional": true
+      },
+      "needs": {
+        "env": [
+          {
+            "name": "WINGET_TOKEN",
+            "at": ".github/workflows/CICD.yml:299"
+          }
+        ]
+      },
+      "in_daodan": "not measured",
+      "note": "Runs on every tag that starts with v (CICD.yml:293), a wider condition than the v and digit of the GitHub release."
+    },
+    {
+      "kind": "deploys",
+      "unit": "fd-find",
+      "root": ".",
+      "argv": [
+        "git",
+        "push",
+        "origin",
+        "tag",
+        "vX.Y.Z"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "doc/release-checklist.md:38",
+      "has": "git push origin tag vX.Y.Z",
+      "what": "Pushes the tag of the version, which starts the publication by the workflow.",
+      "from_docs": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "git",
+            "tag",
+            "vX.Y.Z"
+          ],
+          "declared_in": "doc/release-checklist.md:38"
+        }
+      ],
+      "note": "vX.Y.Z stands for the version.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "fd-find",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "publish"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "doc/release-checklist.md:49",
+      "has": "cargo publish",
+      "what": "Publishes the crate fd-find on crates.io by hand, from a clean checkout.",
+      "from_docs": true,
+      "needs": {
+        "services": [
+          {
+            "name": "crates.io",
+            "at": "doc/release-checklist.md:49"
+          }
+        ]
+      },
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "fd-find",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "fmt",
+        "--",
+        "--check"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/CICD.yml:52",
+      "has": "cargo fmt -- --check",
+      "what": "Checks the format of the Rust code.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "fd-find",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "clippy",
+        "--all-targets",
+        "--all-features",
+        "--",
+        "-Dwarnings"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/CICD.yml:64",
+      "has": "cargo clippy --all-targets --all-features -- -Dwarnings",
+      "what": "Lints the Rust code with clippy; a warning is an error.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "fd-find",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "clippy",
+        "--locked",
+        "--all-targets",
+        "${MSRV_FEATURES}"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/CICD.yml:82",
+      "has": "cargo clippy --locked --all-targets \"${MSRV_FEATURES}\"",
+      "what": "Lints the Rust code with clippy on the oldest supported version of Rust.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "fd-find",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "metadata",
+        "--no-deps",
+        "--format-version",
+        "1"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/CICD.yml:31",
+      "has": "cargo metadata --no-deps --format-version 1",
+      "what": "Reads the version of the crate from its manifest and, in the next lines, its maintainer, homepage and oldest Rust version, for the jobs that build and package fd.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "fd-find",
+      "root": ".",
+      "argv": [
+        "scripts/version-bump.sh",
+        "<version>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "doc/release-checklist.md:8",
+      "has": "scripts/version-bump.sh",
+      "from_docs": true,
+      "what": "Creates the branch release-<version>, or resets it if it exists, writes the new version in Cargo.toml and puts it as the title of the upcoming release in CHANGELOG.md.",
+      "in_daodan": "not measured",
+      "note": "It also has a line meant to put the minimum Rust version, not the new version, in README.md, but its pattern no longer matches the text there."
+    },
+    {
+      "kind": "maintains",
+      "unit": "fd-find",
+      "root": ".",
+      "argv": [
+        "gawk",
+        "-i",
+        "inplace",
+        "-f",
+        "scripts/update-help.awk",
+        "README.md"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "doc/release-checklist.md:27",
+      "has": "gawk -i inplace -f scripts/update-help.awk README.md",
+      "from_docs": true,
+      "what": "Replaces the list of options in README.md with the help text of the current source.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "fd-find",
+      "root": ".",
+      "argv": [
+        "svg-term",
+        "--command=bash doc/screencast.sh",
+        "--out",
+        "doc/screencast.svg",
+        "--padding=10"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "doc/screencast.sh:3",
+      "has": "svg-term --command=\"bash doc/screencast.sh\" --out doc/screencast.svg --padding=10",
+      "what": "Records the animation of the README again; the sed of line 5 then enlarges its text.",
       "in_daodan": "not measured"
     }
   ],
@@ -271,7 +1134,10 @@
       "units": [
         "fd-find"
       ],
-      "what": "Disables automatic color selection when non-empty."
+      "what": "Disables automatic color selection when non-empty.",
+      "used_for": [
+        "starts"
+      ]
     },
     {
       "name": "LS_COLORS",
@@ -284,7 +1150,18 @@
       "units": [
         "fd-find"
       ],
-      "what": "Overrides default path colors when color output is active."
+      "what": "Overrides default path colors when color output is active.",
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "set_in": [
+        {
+          "where": "test",
+          "at": "tests/testenv/mod.rs:327",
+          "how": "empty"
+        }
+      ]
     },
     {
       "name": "TERM",
@@ -297,7 +1174,742 @@
       "units": [
         "fd-find"
       ],
-      "what": "Contributes to automatic ANSI color support detection on Windows."
+      "what": "Contributes to automatic ANSI color support detection on Windows.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GITHUB_TOKEN",
+      "secret": true,
+      "required": false,
+      "units": [
+        "fd-find"
+      ],
+      "read_in": [
+        ".github/workflows/CICD.yml:287"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/CICD.yml:287",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "Token of the workflow with which the publication step writes the GitHub release."
+    },
+    {
+      "name": "MSYSTEM",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/filesystem.rs:173"
+      ],
+      "default_in": null,
+      "units": [
+        "fd-find"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "what": "On Windows, when not empty, makes / the default separator of the printed paths (MSYS2)."
+    },
+    {
+      "name": "SHELL",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/cli.rs:805"
+      ],
+      "default_in": null,
+      "units": [
+        "fd-find"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "what": "Gives the shell of --gen-completions when the option names none. clap_complete reads it."
+    },
+    {
+      "name": "XDG_CONFIG_HOME",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/walk.rs:370"
+      ],
+      "default_in": null,
+      "units": [
+        "fd-find"
+      ],
+      "set_in": [
+        {
+          "where": "test",
+          "at": "tests/testenv/mod.rs:321",
+          "how": "variable"
+        }
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "what": "Folder that holds fd/ignore, the global ignore file. The etcetera crate reads it, doc/fd.1:553 documents it."
+    },
+    {
+      "name": "HOME",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/walk.rs:370",
+        ".github/workflows/CICD.yml:165"
+      ],
+      "default_in": null,
+      "units": [
+        "fd-find"
+      ],
+      "used_for": [
+        "starts",
+        "prepares"
+      ],
+      "what": "Base of .config/fd/ignore when XDG_CONFIG_HOME is not set. The CI installs cross under it."
+    },
+    {
+      "name": "APPDATA",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/walk.rs:370"
+      ],
+      "default_in": null,
+      "units": [
+        "fd-find"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "what": "Folder of fd\\ignore on Windows (README.md:275). Without it the system call that finds AppData is used (.cargo/config.toml:13)."
+    },
+    {
+      "name": "CARGO_BIN_EXE_fd",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "tests/testenv/mod.rs:78"
+      ],
+      "default_in": "tests/testenv/mod.rs:78",
+      "units": [
+        "fd-find"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Path of the fd binary that the integration tests start. Cargo sets it, and the value at compile time is the default."
+    },
+    {
+      "name": "JEMALLOC_SYS_WITH_LG_PAGE",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "Cross.toml:3",
+        "Cross.toml:6"
+      ],
+      "default_in": "Cross.toml:3",
+      "units": [
+        "fd-find"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "what": "Page size, as a power of two, of the jemalloc build in the aarch64 containers of cross."
+    },
+    {
+      "name": "PROFILE",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "Makefile:2",
+        "Makefile:16",
+        "scripts/create-archive.sh:29"
+      ],
+      "default_in": "Makefile:1",
+      "units": [
+        "fd-find"
+      ],
+      "used_for": [
+        "builds",
+        "prepares"
+      ],
+      "what": "Cargo profile that make builds and packs."
+    },
+    {
+      "name": "VERSION",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "Makefile:7",
+        "scripts/create-archive.sh:34"
+      ],
+      "default_in": null,
+      "units": [
+        "fd-find"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "what": "Version added to the name of the archive that make creates."
+    },
+    {
+      "name": "DESTDIR",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "Makefile:57"
+      ],
+      "default_in": null,
+      "units": [
+        "fd-find"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "what": "Staging folder put before the prefix of make install."
+    },
+    {
+      "name": "ARCHIVE_NAME",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "scripts/create-archive.sh:32"
+      ],
+      "default_in": "scripts/create-archive.sh:33",
+      "units": [
+        "fd-find"
+      ],
+      "set_in": [
+        {
+          "where": "script",
+          "at": "Makefile:12",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/CICD.yml:234",
+          "how": "variable"
+        }
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "what": "Name of the release archive without its extension."
+    },
+    {
+      "name": "TARGET",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "scripts/create-archive.sh:15",
+        "scripts/create-deb.sh:9"
+      ],
+      "default_in": "scripts/create-archive.sh:16",
+      "units": [
+        "fd-find"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/CICD.yml:233",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/CICD.yml:243",
+          "how": "variable"
+        }
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "what": "Rust target of the package. It chooses zip or tar.gz and the Debian architecture; without it the host of rustc is used."
+    },
+    {
+      "name": "BIN_PATH",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "scripts/create-archive.sh:28",
+        "scripts/create-deb.sh:39"
+      ],
+      "default_in": "scripts/create-archive.sh:29",
+      "units": [
+        "fd-find"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/CICD.yml:232",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/CICD.yml:245",
+          "how": "variable"
+        }
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "what": "Path of the binary to pack."
+    },
+    {
+      "name": "PKG_STAGING",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "scripts/create-archive.sh:39",
+        "scripts/create-archive.sh:66"
+      ],
+      "default_in": "scripts/create-archive.sh:39",
+      "units": [
+        "fd-find"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/CICD.yml:235",
+          "how": "variable"
+        }
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "what": "Folder where the archive is put together."
+    },
+    {
+      "name": "CICD_INTERMEDIATES_DIR",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "scripts/create-deb.sh:5",
+        ".github/workflows/CICD.yml:235"
+      ],
+      "default_in": "scripts/create-deb.sh:5",
+      "units": [
+        "fd-find"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/CICD.yml:4",
+          "how": "literal"
+        }
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "what": "Working folder of the packages of the CI."
+    },
+    {
+      "name": "DPKG_VERSION",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "scripts/create-deb.sh:24"
+      ],
+      "default_in": "scripts/create-deb.sh:25",
+      "units": [
+        "fd-find"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/CICD.yml:244",
+          "how": "variable"
+        }
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "what": "Version of the Debian package. The expression of the workflow gives an empty value and the script reads the version from cargo metadata."
+    },
+    {
+      "name": "MSRV_FEATURES",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".github/workflows/CICD.yml:82",
+        ".github/workflows/CICD.yml:84"
+      ],
+      "default_in": null,
+      "units": [
+        "fd-find"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/CICD.yml:5",
+          "how": "literal"
+        }
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Feature options of the job on the minimum Rust version."
+    },
+    {
+      "name": "BUILD_CMD",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".github/workflows/CICD.yml:184",
+        ".github/workflows/CICD.yml:220"
+      ],
+      "default_in": null,
+      "units": [
+        "fd-find"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/CICD.yml:114",
+          "how": "variable"
+        }
+      ],
+      "used_for": [
+        "builds",
+        "tests"
+      ],
+      "what": "cross for the matrix entries marked use-cross, cargo for the others."
+    },
+    {
+      "name": "target",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".github/workflows/CICD.yml:147",
+        ".github/workflows/CICD.yml:184",
+        ".github/workflows/CICD.yml:192",
+        ".github/workflows/CICD.yml:198",
+        ".github/workflows/CICD.yml:210",
+        ".github/workflows/CICD.yml:220"
+      ],
+      "default_in": null,
+      "units": [
+        "fd-find"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/CICD.yml:115",
+          "how": "variable"
+        }
+      ],
+      "used_for": [
+        "builds",
+        "tests",
+        "prepares"
+      ],
+      "what": "Rust target of the matrix job."
+    },
+    {
+      "name": "name",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".github/workflows/CICD.yml:197",
+        ".github/workflows/CICD.yml:212"
+      ],
+      "default_in": null,
+      "units": [
+        "fd-find"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/CICD.yml:116",
+          "how": "variable"
+        }
+      ],
+      "used_for": [
+        "builds",
+        "tests"
+      ],
+      "what": "Name of the binary, fd, from the metadata job."
+    },
+    {
+      "name": "cargo_test_options",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/CICD.yml:220"
+      ],
+      "default_in": null,
+      "units": [
+        "fd-find"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/CICD.yml:219",
+          "how": "variable"
+        }
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "--bin=fd on the arm and aarch64 targets, empty elsewhere."
+    },
+    {
+      "name": "cross_version",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".github/workflows/CICD.yml:168",
+        ".github/workflows/CICD.yml:171"
+      ],
+      "default_in": null,
+      "units": [
+        "fd-find"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/CICD.yml:161",
+          "how": "literal"
+        }
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "what": "Release of cross to download."
+    },
+    {
+      "name": "package_name",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".github/workflows/CICD.yml:168"
+      ],
+      "default_in": null,
+      "units": [
+        "fd-find"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/CICD.yml:162",
+          "how": "literal"
+        }
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "what": "Archive of the cross release to download."
+    },
+    {
+      "name": "GH_TOKEN",
+      "secret": true,
+      "required": true,
+      "read_in": null,
+      "default_in": null,
+      "units": [
+        "fd-find"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/CICD.yml:163",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "what": "Token of the workflow with which the GitHub CLI downloads cross."
+    },
+    {
+      "name": "MSYS2_LOCATION",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".github/workflows/CICD.yml:138"
+      ],
+      "default_in": null,
+      "units": [
+        "fd-find"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/CICD.yml:136",
+          "how": "variable"
+        }
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "what": "Folder of MSYS2 on the ARM64 Windows runner."
+    },
+    {
+      "name": "CARGO_TARGET_AARCH64_PC_WINDOWS_GNULLVM_LINKER",
+      "secret": false,
+      "required": false,
+      "read_in": null,
+      "default_in": null,
+      "units": [
+        "fd-find"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/CICD.yml:140",
+          "how": "variable"
+        }
+      ],
+      "used_for": [
+        "builds",
+        "tests"
+      ],
+      "what": "Linker that Cargo uses for aarch64-pc-windows-gnullvm."
+    },
+    {
+      "name": "CARGO_TARGET_AARCH64_PC_WINDOWS_GNULLVM_RUSTFLAGS",
+      "secret": false,
+      "required": false,
+      "read_in": null,
+      "default_in": null,
+      "units": [
+        "fd-find"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/CICD.yml:142",
+          "how": "literal"
+        }
+      ],
+      "used_for": [
+        "builds",
+        "tests"
+      ],
+      "what": "Links libunwind statically for aarch64-pc-windows-gnullvm. Cargo reads it."
+    },
+    {
+      "name": "GITHUB_REF",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/CICD.yml:268"
+      ],
+      "default_in": null,
+      "units": [
+        "fd-find"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "Ref of the run. A tag that starts with v and a digit turns the publication on."
+    },
+    {
+      "name": "GITHUB_OUTPUT",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "scripts/create-archive.sh:63",
+        "scripts/create-deb.sh:129",
+        ".github/workflows/CICD.yml:201",
+        ".github/workflows/CICD.yml:214",
+        ".github/workflows/CICD.yml:269",
+        ".github/workflows/CICD.yml:30",
+        ".github/workflows/CICD.yml:31",
+        ".github/workflows/CICD.yml:32",
+        ".github/workflows/CICD.yml:33",
+        ".github/workflows/CICD.yml:34",
+        ".github/workflows/CICD.yml:202"
+      ],
+      "default_in": null,
+      "units": [
+        "fd-find"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "what": "File where steps and scripts leave the package names. Outside the CI the scripts skip it."
+    },
+    {
+      "name": "GITHUB_PATH",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/CICD.yml:139",
+        ".github/workflows/CICD.yml:170"
+      ],
+      "default_in": null,
+      "units": [
+        "fd-find"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "what": "File that adds MSYS2 and cross to the PATH of the next steps."
+    },
+    {
+      "name": "GITHUB_ENV",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/CICD.yml:140",
+        ".github/workflows/CICD.yml:142"
+      ],
+      "default_in": null,
+      "units": [
+        "fd-find"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "what": "File that hands the ARM64 Windows linker settings to the next steps."
+    },
+    {
+      "name": "GITHUB_STEP_SUMMARY",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/CICD.yml:171"
+      ],
+      "default_in": null,
+      "units": [
+        "fd-find"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "what": "File of the job summary, which gets the version of cross."
+    },
+    {
+      "name": "WINGET_TOKEN",
+      "secret": true,
+      "required": true,
+      "read_in": [
+        ".github/workflows/CICD.yml:299"
+      ],
+      "default_in": null,
+      "units": [
+        "fd-find"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/CICD.yml:299",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "Repository secret with the GitHub token that the WinGet action receives."
     }
   ],
   "logins": [],
@@ -309,10 +1921,28 @@
       "why": "The CLI works on local files and standard streams."
     },
     {
-      "class": "other_kind",
+      "class": "no_debug",
       "unit": "fd-find",
-      "what": "The project also generates shell completions, lints, and publishes artifacts.",
-      "why": "The Makefile completions target and CI release packaging operate after compiling the binary."
+      "what": "No debugger command is declared.",
+      "why": "The tree has no .vscode, .idea or .run folder and no file names gdb or lldb. Only the Cargo profile debugging (Cargo.toml:86) prepares for it, and the proposed command rests on that."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "fd-find",
+      "what": "The installs from about 20 package managers that others feed (README.md:555-735, such as apt, dnf, brew, scoop and npm) are not commands of this case.",
+      "why": "They install packages that others build and publish. The two installs of packages made here, the Debian file and WinGet, are commands."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "fd-find",
+      "what": "Variables that only the dependencies read are not listed.",
+      "why": "src/ names no variable for the local time zone (jiff, src/filter/time.rs:53) or for the global Git ignore file (ignore, src/walk.rs:356). Which ones apply is in the source of those crates, which the repository does not hold."
+    },
+    {
+      "class": "external_account_required",
+      "unit": "fd-find",
+      "what": "How the maintainer signs in to crates.io for cargo publish is not declared.",
+      "why": "doc/release-checklist.md:49 gives only the command. No tracked file names cargo login or a registry token variable, and the workflow does not publish the crate."
     }
   ]
 }

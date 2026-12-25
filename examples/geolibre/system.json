@@ -3,7 +3,7 @@
  "root": "geolibre-70348afb-git",
  "scope": "sistema",
  "commit": "70348afb6b27bf8a1fb7f5d634d7ff1d6d389b7b",
- "made": "2026-12-01",
+ "made": "2026-12-23",
  "nodes": [
   {
    "name": "GeoLibre",
@@ -1642,6 +1642,22 @@
    ]
   },
   {
+   "name": "Host web page",
+   "type": "attore",
+   "position": "external",
+   "evidence": [
+    "packages/embed/src/index.ts",
+    "apps/geolibre-desktop/src/hooks/useEmbedApi.ts"
+   ],
+   "what": "Web page of a third party that embeds GeoLibre in an iframe and drives it through the @geolibre/embed SDK.",
+   "proof": [
+    {
+     "at": "packages/embed/src/index.ts:179",
+     "has": "target.postMessage("
+    }
+   ]
+  },
+  {
    "name": "Maintainer",
    "type": "attore",
    "position": "external",
@@ -1754,6 +1770,27 @@
    ]
   },
   {
+   "name": "Local files",
+   "type": "filesystem",
+   "position": "external",
+   "evidence": [
+    "apps/geolibre-desktop/src/lib/file-io/project-files.ts",
+    "apps/geolibre-desktop/src-tauri/src/local_files.rs",
+    "apps/geolibre-desktop/src/lib/print-layout-export.ts"
+   ],
+   "what": "Files the user keeps on the computer or phone: datasets, .geolibre.json projects, exported maps and stories, and the AWS profile files.",
+   "proof": [
+    {
+     "at": "apps/geolibre-desktop/src/lib/file-io/project-files.ts:355",
+     "has": "writeTextFile(projectPath"
+    },
+    {
+     "at": "apps/geolibre-desktop/src-tauri/src/local_files.rs:129",
+     "has": "fs::read(&canonical)"
+    }
+   ]
+  },
+  {
    "name": "Postgres",
    "type": "database",
    "position": "external",
@@ -1835,13 +1872,31 @@
    ]
   },
   {
+   "name": "AWS IAM Identity Center",
+   "type": "autenticazione",
+   "position": "external",
+   "family": "provider",
+   "role": "temporary credentials for S3 datasets read with an AWS SSO profile",
+   "mode": "HTTPS token and role credential requests from the desktop shell",
+   "evidence": [
+    "apps/geolibre-desktop/src-tauri/src/aws_credentials.rs"
+   ],
+   "what": "Single sign-on service that issues temporary role credentials for the AWS profile the user picks on desktop.",
+   "proof": [
+    {
+     "at": "apps/geolibre-desktop/src-tauri/src/aws_credentials.rs:447",
+     "has": "https://oidc.{sso_region}.amazonaws.com/token"
+    }
+   ]
+  },
+  {
    "name": "Cloudflare Workers",
    "type": "servizio o API",
    "position": "external",
    "registry": "cloudflare.workers",
    "family": "provider",
    "role": "edge hosting and Durable Objects runtime for GeoLibre relay workers",
-   "mode": "deployed via Wrangler workflows for collab, tiles, ai-proxy, and viewer",
+   "mode": "deployed with Wrangler, from workflows for collab, tiles, and viewer and by hand for ai-proxy",
    "evidence": [
     "workers/collab/wrangler.toml",
     "workers/tiles/wrangler.toml",
@@ -2094,6 +2149,25 @@
    ]
   },
   {
+   "name": "NTRIP caster",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "piattaforma di integrazione",
+   "role": "RTK correction stream for Bluetooth GNSS receivers",
+   "mode": "NTRIP request over TCP or TLS from the Android plugin",
+   "evidence": [
+    "apps/geolibre-desktop/src-tauri/plugins/tauri-plugin-gnss-bluetooth/android/src/main/java/NtripClient.kt",
+    "apps/geolibre-desktop/src-tauri/plugins/tauri-plugin-gnss-bluetooth/android/src/main/java/GnssBluetoothPlugin.kt"
+   ],
+   "what": "Correction service chosen by the user that streams RTCM data to a paired GNSS receiver on Android.",
+   "proof": [
+    {
+     "at": "apps/geolibre-desktop/src-tauri/plugins/tauri-plugin-gnss-bluetooth/android/src/main/java/NtripClient.kt:269",
+     "has": "raw.connect("
+    }
+   ]
+  },
+  {
    "name": "AI model providers",
    "type": "servizio o API",
    "position": "external",
@@ -2113,6 +2187,27 @@
     {
      "at": "workers/ai-proxy/src/index.ts:37",
      "has": "https://api.tavily.com/search"
+    }
+   ]
+  },
+  {
+   "name": "Anthropic Claude",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "anthropic",
+   "family": "provider",
+   "role": "AI review and fixes of pull requests in CI",
+   "mode": "claude-code-action steps in GitHub Actions workflows",
+   "evidence": [
+    ".github/workflows/claude-code-review.yml",
+    ".github/workflows/claude-autofix.yml",
+    ".github/workflows/claude.yml"
+   ],
+   "what": "Claude models called by the Claude Code action to review pull requests and to prepare fixes on them.",
+   "proof": [
+    {
+     "at": ".github/workflows/claude-code-review.yml:335",
+     "has": "anthropics/claude-code-action"
     }
    ]
   },
@@ -2152,6 +2247,22 @@
     {
      "at": "apps/geolibre-desktop/src/lib/plugin-registry.ts:47",
      "has": "https://plugins.geolibre.app/plugin-registry.json"
+    }
+   ]
+  },
+  {
+   "name": "Language pack service",
+   "type": "servizio o API",
+   "position": "unseen",
+   "where": "separate host published at https://languages.geolibre.app",
+   "evidence": [
+    "apps/geolibre-desktop/src/lib/language-pack.ts"
+   ],
+   "what": "Host of the optional translation packs for the Whitebox tool names, downloaded on request from Settings.",
+   "proof": [
+    {
+     "at": "apps/geolibre-desktop/src/lib/language-pack.ts:16",
+     "has": "https://languages.geolibre.app"
     }
    ]
   },
@@ -2263,15 +2374,15 @@
    "type": "servizio o API",
    "position": "external",
    "family": "provider",
-   "role": "distribution registries for npm packages, PyPI wheels, and desktop/mobile app stores",
-   "mode": "CI publish workflows and store uploads",
+   "role": "distribution registries for npm packages, the PyPI wheel, and desktop packages",
+   "mode": "CI publish jobs started by a GitHub release",
    "evidence": [
     ".github/workflows/publish-packages.yml",
+    ".github/workflows/publish-embed.yml",
     ".github/workflows/publish-python.yml",
-    ".github/workflows/android.yml",
-    ".github/workflows/ios.yml"
+    ".github/workflows/release.yml"
    ],
-   "what": "Public distribution endpoints: npm (@geolibre/core, @geolibre/map, @geolibre/embed), PyPI (geolibre), App Store/MAS, Google Play, Microsoft Store, and Chrome Web Store.",
+   "what": "Public distribution endpoints: npm (@geolibre/core, @geolibre/map, @geolibre/embed), PyPI (geolibre), the Homebrew tap, AUR, COPR, and winget.",
    "proof": [
     {
      "at": ".github/workflows/publish-packages.yml:73",
@@ -2316,10 +2427,10 @@
     {
      "from": "GIS user",
      "to": "Sign-in gate",
-     "data": "sign-in request",
+     "data": "visitor clicks Sign in",
      "kind": "attiva",
-     "cite": "apps/geolibre-desktop/src/main.tsx:455",
-     "has": "loadAuthGate(authGate)"
+     "cite": "apps/geolibre-desktop/src/components/auth/Auth0Gate.tsx:172",
+     "has": "onClick={signIn}"
     },
     {
      "from": "Sign-in gate",
@@ -2350,8 +2461,8 @@
      "to": "Sign-in gate",
      "data": "authorization callback and user profile",
      "kind": "trasferisce",
-     "cite": "apps/geolibre-desktop/src/components/auth/Auth0Gate.tsx:47",
-     "has": "onRedirectCallback"
+     "cite": "apps/geolibre-desktop/src/components/auth/Auth0Gate.tsx:215",
+     "has": "onRedirectCallback={onRedirectCallback}"
     },
     {
      "from": "Sign-in gate",
@@ -2407,21 +2518,21 @@
      "to": "Project gallery and sharing",
      "data": "sign-in click",
      "kind": "attiva",
-     "cite": "apps/geolibre-desktop/src/lib/share-oauth.ts:614",
-     "has": "authorizeShareGrant(baseUrl, \"project\")"
+     "cite": "apps/geolibre-desktop/src/components/layout/ShareAccountSection.tsx:255",
+     "has": "signInToShare()"
     },
     {
      "from": "Project gallery and sharing",
      "to": "Identity and OAuth API",
      "data": "OAuth2 PKCE authorize request",
      "kind": "chiama",
-     "cite": "apps/geolibre-desktop/src/lib/share-oauth.ts:556",
-     "has": "oauthEndpointUrl(issuer, \"authorize\")"
+     "cite": "apps/geolibre-desktop/src/lib/share-oauth.ts:578",
+     "has": "openUrl(authorizeUrl.toString())"
     },
     {
      "from": "Identity and OAuth API",
      "to": "External OIDC provider",
-     "data": "enterprise SSO authorization redirect and token exchange",
+     "data": "authorization code exchange at the provider token endpoint",
      "kind": "chiama",
      "cite": "backend/geolibre_server_api/geolibre_server_api/oidc.py:182",
      "has": "provider.token_endpoint"
@@ -2455,16 +2566,24 @@
      "to": "Project gallery and sharing",
      "data": "access and rotating refresh tokens",
      "kind": "trasferisce",
-     "cite": "backend/geolibre_server_api/geolibre_server_api/auth.py:2652",
-     "has": "@router.post(\"/oauth/token\")"
+     "cite": "backend/geolibre_server_api/geolibre_server_api/auth.py:2522",
+     "has": "return oauth_token_response(payload)"
     },
     {
      "from": "Project gallery and sharing",
      "to": "OS credential store",
      "data": "refresh token saved under issuer key",
      "kind": "scrive",
-     "cite": "apps/geolibre-desktop/src/lib/share-oauth.ts:268",
-     "has": "share.oauth.refreshToken."
+     "cite": "apps/geolibre-desktop/src/lib/share-oauth.ts:441",
+     "has": "persistDesktopRefresh(previous, desktopRefresh)"
+    },
+    {
+     "from": "Identity and OAuth API",
+     "to": "External OIDC provider",
+     "kind": "chiama",
+     "data": "enterprise SSO authorization redirect",
+     "cite": "backend/geolibre_server_api/geolibre_server_api/auth.py:2148",
+     "has": "oidc.build_authorization_redirect("
     }
    ]
   },
@@ -2507,16 +2626,16 @@
      "to": "Web app",
      "data": "non-secret credential index keys",
      "kind": "legge",
-     "cite": "apps/geolibre-desktop/src/lib/credential-hydration.ts:28",
-     "has": "POSTGRES_CONNECTIONS_STORAGE_KEY"
+     "cite": "apps/geolibre-desktop/src/lib/credential-hydration.ts:63",
+     "has": "readKeychainPostgresIds()"
     },
     {
      "from": "Web app",
      "to": "OS credential store",
-     "data": "one-time migration of legacy plaintext tokens and read-gate seal",
+     "data": "read-gate seal once the saved credentials are in memory",
      "kind": "scrive",
-     "cite": "apps/geolibre-desktop/src-tauri/src/secure_store.rs:446",
-     "has": "fn secure_store_seal("
+     "cite": "apps/geolibre-desktop/src/lib/credential-store.ts:57",
+     "has": "invoke(\"secure_store_seal\")"
     }
    ]
   },
@@ -2554,42 +2673,42 @@
     {
      "from": "GIS user",
      "to": "Map workspace",
-     "data": "engine selection, camera move, and style edits",
+     "data": "rendering engine choice in the View menu",
      "kind": "attiva",
-     "cite": "apps/geolibre-desktop/src/components/layout/DesktopShell.tsx:177",
-     "has": "export function DesktopShell({"
+     "cite": "apps/geolibre-desktop/src/components/layout/toolbar/ViewMenu.tsx:388",
+     "has": "onValueChange={(value: string)"
     },
     {
      "from": "Map workspace",
      "to": "Core store and schema",
-     "data": "layer, camera, and primaryRenderer state updates",
+     "data": "primaryRenderer state update",
      "kind": "scrive",
-     "cite": "packages/core/src/store.ts:71",
-     "has": "export const useAppStore = create<AppState>()("
+     "cite": "apps/geolibre-desktop/src/components/layout/toolbar/ViewMenu.tsx:389",
+     "has": "setPrimaryRenderer("
     },
     {
      "from": "Core store and schema",
      "to": "Rendering engines",
      "data": "renderer-neutral GeoLibreLayer and camera state",
      "kind": "legge",
-     "cite": "packages/map/src/arcgis-engine-layers.ts:267",
-     "has": "syncLayers(layers: GeoLibreLayer[])"
+     "cite": "packages/map/src/ArcgisCanvas.tsx:465",
+     "has": "current.syncLayers("
     },
     {
      "from": "Rendering engines",
      "to": "OpenFreeMap",
      "data": "default Liberty style and vector tile requests",
      "kind": "chiama",
-     "cite": "packages/core/src/types.ts:12",
-     "has": "tiles.openfreemap.org"
+     "cite": "packages/map/src/map-controller.ts:131",
+     "has": "this.map = new maplibregl.Map({"
     },
     {
      "from": "Rendering engines",
      "to": "Mapbox",
      "data": "Mapbox styles and tiles when Mapbox engine is chosen",
      "kind": "chiama",
-     "cite": "packages/map/src/mapbox-engine.ts:200",
-     "has": "export class MapboxEngine implements MapEngine"
+     "cite": "packages/map/src/MapboxCanvas.tsx:180",
+     "has": "engine = new MapboxEngine("
     },
     {
      "from": "Rendering engines",
@@ -2604,16 +2723,16 @@
      "to": "ArcGIS",
      "data": "ArcGIS Maps SDK and basemap/layer requests",
      "kind": "chiama",
-     "cite": "packages/map/src/arcgis-sdk.ts:22",
-     "has": "https://js.arcgis.com/"
+     "cite": "packages/map/src/ArcgisCanvas.tsx:176",
+     "has": "loadArcgisSdk()"
     },
     {
      "from": "Rendering engines",
      "to": "Map workspace",
-     "data": "rendered map frames and pick/hover readouts",
+     "data": "rendered map with pointer position and identify results",
      "kind": "trasferisce",
-     "cite": "packages/map/src/cesium-engine.ts:295",
-     "has": "export class CesiumEngine implements MapEngine"
+     "cite": "packages/map/src/MapCanvas.tsx:349",
+     "has": "map.on(\"mousemove\""
     }
    ]
   },
@@ -2629,7 +2748,9 @@
     "Native file and media bridge",
     "In-browser compute engines",
     "Core store and schema",
-    "App local data folder"
+    "App local data folder",
+    "Local files",
+    "SQLite"
    ],
    "entries": [
     {
@@ -2651,48 +2772,127 @@
      "to": "Add data dialogs",
      "data": "selected local geospatial file",
      "kind": "attiva",
-     "cite": "apps/geolibre-desktop/src/components/layout/AddDataDialog.tsx:181",
-     "has": "export function AddDataDialog({"
+     "cite": "apps/geolibre-desktop/src/components/layout/DesktopShell.tsx:491",
+     "has": "onDrop={handleDrop}"
     },
     {
      "from": "Add data dialogs",
      "to": "Native file and media bridge",
      "data": "scoped local file read or MBTiles tile request on desktop/mobile",
      "kind": "chiama",
-     "cite": "apps/geolibre-desktop/src/lib/mbtiles.ts:171",
-     "has": "invoke<ArrayBuffer | number[] | Uint8Array>(\"read_mbtiles_tile\""
+     "cite": "apps/geolibre-desktop/src/lib/file-io/local-fs.ts:86",
+     "has": "invoke<ArrayBuffer>(\"read_local_file\""
     },
     {
      "from": "App local data folder",
      "to": "Native file and media bridge",
      "data": "copied mobile documents and local file bytes",
      "kind": "legge",
-     "cite": "apps/geolibre-desktop/src-tauri/src/local_files.rs:107",
-     "has": "fn read_local_file("
+     "cite": "apps/geolibre-desktop/src-tauri/src/local_files.rs:129",
+     "has": "read("
     },
     {
      "from": "Native file and media bridge",
      "to": "In-browser compute engines",
      "data": "raw local dataset bytes",
      "kind": "trasferisce",
-     "cite": "apps/geolibre-desktop/src/lib/file-io/local-fs.ts:3",
-     "has": "read_local_file"
+     "cite": "apps/geolibre-desktop/src/lib/file-io/vector-loader.ts:167",
+     "has": "invoke"
     },
     {
      "from": "Add data dialogs",
      "to": "In-browser compute engines",
      "data": "browser file bytes for DuckDB-WASM or sql.js conversion",
      "kind": "chiama",
-     "cite": "apps/geolibre-desktop/src/lib/duckdb-processing.ts:60",
-     "has": "ST_Read("
+     "cite": "apps/geolibre-desktop/src/lib/file-io/vector-shared.ts:46",
+     "has": "loadDuckDbVectorFile"
     },
     {
      "from": "In-browser compute engines",
      "to": "Core store and schema",
      "data": "converted GeoJSON features and layer metadata",
      "kind": "scrive",
-     "cite": "apps/geolibre-desktop/src/lib/duckdb-processing.ts:14",
-     "has": "loadDuckDbLoader"
+     "cite": "apps/geolibre-desktop/src/hooks/desktop-shell/useLayerImport.ts:170",
+     "has": "addGeoJsonLayer("
+    },
+    {
+     "from": "Local files",
+     "to": "Native file and media bridge",
+     "kind": "legge",
+     "data": "vector, raster, or MBTiles file chosen on disk",
+     "cite": "apps/geolibre-desktop/src-tauri/src/mbtiles.rs:181",
+     "has": "Connection::open_with_flags("
+    },
+    {
+     "from": "Native file and media bridge",
+     "to": "SQLite",
+     "kind": "usa",
+     "data": "read-only connection to the MBTiles archive",
+     "cite": "apps/geolibre-desktop/src-tauri/src/mbtiles.rs:181",
+     "has": "Connection::open_with_flags("
+    }
+   ]
+  },
+  {
+   "name": "Remote dataset layer addition",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "GIS user",
+    "Add data dialogs",
+    "Native HTTP and auth bridge",
+    "Geospatial data catalogs",
+    "Core store and schema"
+   ],
+   "entries": [
+    {
+     "node": "Add data dialogs",
+     "kind": "controllo dell'interfaccia",
+     "what": "user submits the address of a remote dataset or map service"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Core store and schema",
+     "kind": "state change",
+     "what": "the remote dataset becomes a layer of the project"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "GIS user",
+     "to": "Add data dialogs",
+     "kind": "attiva",
+     "data": "address of the dataset or service",
+     "cite": "apps/geolibre-desktop/src/components/layout/add-data/shared.tsx:293",
+     "has": "type=\"submit\""
+    },
+    {
+     "from": "Add data dialogs",
+     "to": "Native HTTP and auth bridge",
+     "kind": "chiama",
+     "data": "GetCapabilities request on desktop",
+     "cite": "apps/geolibre-desktop/src/components/layout/add-data/helpers.ts:401",
+     "has": "fetchUrlBytes(requestUrl"
+    },
+    {
+     "from": "Native HTTP and auth bridge",
+     "to": "Geospatial data catalogs",
+     "kind": "chiama",
+     "data": "guarded request to the map service",
+     "cite": "apps/geolibre-desktop/src-tauri/src/guarded_http.rs:447",
+     "has": "fetch_url_bytes"
+    },
+    {
+     "from": "Add data dialogs",
+     "to": "Core store and schema",
+     "kind": "scrive",
+     "data": "layer that points to the remote archive",
+     "cite": "apps/geolibre-desktop/src/components/layout/add-data/sources/PmtilesSource.tsx:34",
+     "has": "source.shell.addLayer("
     }
    ]
   },
@@ -2730,48 +2930,111 @@
      "to": "Processing and Model Builder",
      "data": "tool parameters and input layers",
      "kind": "attiva",
-     "cite": "apps/geolibre-desktop/src/components/processing/ProcessingDialog.tsx:67",
-     "has": "export function ProcessingDialog({"
+     "cite": "apps/geolibre-desktop/src/components/processing/VectorToolsDialog.tsx:631",
+     "has": "onClick={handleRun}"
     },
     {
      "from": "Processing and Model Builder",
      "to": "Client processing",
      "data": "WASM or Turf tool invocation",
      "kind": "chiama",
-     "cite": "packages/processing/src/cog-convert-engine.ts:12",
-     "has": "from \"geolibre-wasm\""
+     "cite": "apps/geolibre-desktop/src/hooks/useWhiteboxToolboxController.ts:1415",
+     "has": "services.runWhiteboxToolWasm(request)"
     },
     {
      "from": "Processing and Model Builder",
      "to": "In-browser compute engines",
      "data": "Pyodide GeoPandas vector tool run",
      "kind": "chiama",
-     "cite": "apps/geolibre-desktop/src/lib/pyodide/pyodide-config.ts:15",
-     "has": "cdn.jsdelivr.net/pyodide/v"
+     "cite": "apps/geolibre-desktop/src/components/processing/VectorToolsDialog.tsx:421",
+     "has": "runVectorToolInPyodide, sink"
     },
     {
      "from": "CDN runtime engines",
      "to": "In-browser compute engines",
      "data": "Pyodide runtime and Python wheels on first use",
      "kind": "legge",
-     "cite": "apps/geolibre-desktop/src/lib/pyodide/pyodide-config.ts:21",
-     "has": "VITE_PYODIDE_INDEX_URL"
+     "cite": "apps/geolibre-desktop/public/pyodide/pyodide-worker.js:35",
+     "has": "self.importScripts("
     },
     {
      "from": "Client processing",
      "to": "Core store and schema",
      "data": "computed output vector or COG raster layer",
      "kind": "scrive",
-     "cite": "apps/geolibre-desktop/src/hooks/useWhiteboxToolboxController.ts:107",
-     "has": "WHITEBOX_TOOLBOX_SERVICES"
+     "cite": "apps/geolibre-desktop/src/hooks/useWhiteboxToolboxController.ts:1199",
+     "has": "addGeoJsonLayer(layerName, data"
     },
     {
      "from": "In-browser compute engines",
      "to": "Core store and schema",
      "data": "Pyodide GeoJSON result",
      "kind": "scrive",
-     "cite": "apps/geolibre-desktop/public/pyodide/pyodide-worker.js:42",
-     "has": "run_vector_tool"
+     "cite": "apps/geolibre-desktop/src/components/processing/VectorToolsDialog.tsx:305",
+     "has": "addGeoJsonLayer(layerName, fc)"
+    }
+   ]
+  },
+  {
+   "name": "Model Builder workflow run",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "GIS user",
+    "Processing and Model Builder",
+    "Client processing",
+    "In-browser compute engines",
+    "Core store and schema"
+   ],
+   "entries": [
+    {
+     "node": "Processing and Model Builder",
+     "kind": "controllo dell'interfaccia",
+     "what": "user runs the model drawn on the canvas"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Core store and schema",
+     "kind": "state change",
+     "what": "the outputs of the model are added as layers"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "GIS user",
+     "to": "Processing and Model Builder",
+     "kind": "attiva",
+     "data": "run of the model",
+     "cite": "apps/geolibre-desktop/src/components/processing/model-builder/ModelBuilderPanel.tsx:1619",
+     "has": "handleRun()"
+    },
+    {
+     "from": "Processing and Model Builder",
+     "to": "Client processing",
+     "kind": "chiama",
+     "data": "vector steps of the model with their inputs",
+     "cite": "apps/geolibre-desktop/src/components/processing/model-builder/model-tool-execution.ts:158",
+     "has": "runAlgorithmCapture("
+    },
+    {
+     "from": "Processing and Model Builder",
+     "to": "In-browser compute engines",
+     "kind": "chiama",
+     "data": "Whitebox steps of the model",
+     "cite": "apps/geolibre-desktop/src/components/processing/model-builder/model-tool-execution.ts:198",
+     "has": "runWhiteboxToolWasm("
+    },
+    {
+     "from": "Processing and Model Builder",
+     "to": "Core store and schema",
+     "kind": "scrive",
+     "data": "output layers",
+     "cite": "apps/geolibre-desktop/src/components/processing/model-builder/ModelBuilderPanel.tsx:1266",
+     "has": "addGeoJsonLayer(name, value.geojson)"
     }
    ]
   },
@@ -2789,7 +3052,9 @@
     "Geoprocessing API",
     "ML segmentation proxy",
     "SamGeo API",
-    "Sidecar temp and runtime storage"
+    "Sidecar temp and runtime storage",
+    "Core store and schema",
+    "GitHub"
    ],
    "entries": [
     {
@@ -2816,8 +3081,8 @@
      "to": "Processing and Model Builder",
      "data": "sidecar job or segmentation prompt",
      "kind": "attiva",
-     "cite": "apps/geolibre-desktop/src/components/processing/SegmentationDialog.tsx:405",
-     "has": "t(\"segmentation.segment\")"
+     "cite": "apps/geolibre-desktop/src/components/processing/SegmentationDialog.tsx:396",
+     "has": "onClick={() => void handleRun()}"
     },
     {
      "from": "Processing and Model Builder",
@@ -2832,16 +3097,16 @@
      "to": "Geoprocessing API",
      "data": "spawned uvicorn sidecar process on 127.0.0.1:8765",
      "kind": "attiva",
-     "cite": "apps/geolibre-desktop/src-tauri/src/sidecar.rs:113",
-     "has": "fn start_geolibre_sidecar("
+     "cite": "apps/geolibre-desktop/src-tauri/src/sidecar.rs:273",
+     "has": "spawn_managed_child(command)"
     },
     {
      "from": "Processing and Model Builder",
      "to": "Client processing",
      "data": "sidecar HTTP request dispatch",
      "kind": "chiama",
-     "cite": "packages/processing/src/sidecar-client.ts:396",
-     "has": "sidecarFetch(`${baseUrl}/whitebox/run`"
+     "cite": "apps/geolibre-desktop/src/hooks/useWhiteboxToolboxController.ts:1416",
+     "has": "services.runWhiteboxTool(request)"
     },
     {
      "from": "Client processing",
@@ -2854,10 +3119,10 @@
     {
      "from": "Geoprocessing API",
      "to": "Sidecar temp and runtime storage",
-     "data": "managed uv env and converted geospatial files",
+     "data": "input and output geospatial files of the job",
      "kind": "scrive",
-     "cite": "backend/geolibre_server/geolibre_server/app/whitebox.py:297",
-     "has": "def run_tool_json_stream("
+     "cite": "backend/geolibre_server/geolibre_server/app/whitebox.py:691",
+     "has": "path.write_text(json.dumps(geojson)"
     },
     {
      "from": "Client processing",
@@ -2872,24 +3137,48 @@
      "to": "SamGeo API",
      "data": "forwarded segmentation request",
      "kind": "chiama",
-     "cite": "backend/geolibre_server/geolibre_server/app/ml.py:18",
-     "has": "GEOLIBRE_ML_SAMGEO_URL"
+     "cite": "backend/geolibre_server/geolibre_server/app/ml.py:448",
+     "has": "client.post(f\"{base}{path}\""
     },
     {
      "from": "SamGeo API",
      "to": "ML segmentation proxy",
      "data": "predicted GeoJSON masks",
      "kind": "trasferisce",
-     "cite": "backend/geolibre_server/geolibre_server/app/ml.py:473",
-     "has": "@router.post(\"/segment/text\")"
+     "cite": "backend/geolibre_server/geolibre_server/app/ml.py:452",
+     "has": "content=resp.content"
     },
     {
      "from": "ML segmentation proxy",
      "to": "Processing and Model Builder",
      "data": "segmentation feature collection",
      "kind": "trasferisce",
-     "cite": "apps/geolibre-desktop/src/components/processing/SegmentationDialog.tsx:124",
-     "has": "setResultMessage("
+     "cite": "apps/geolibre-desktop/src/components/processing/SegmentationDialog.tsx:177",
+     "has": "await mlSegment(mode, blob"
+    },
+    {
+     "from": "Processing and Model Builder",
+     "to": "Core store and schema",
+     "kind": "scrive",
+     "data": "segmented polygons as a new layer",
+     "cite": "apps/geolibre-desktop/src/components/processing/SegmentationDialog.tsx:196",
+     "has": "addGeoJsonLayer(name, fc)"
+    },
+    {
+     "from": "Geoprocessing API",
+     "to": "Client processing",
+     "kind": "trasferisce",
+     "data": "polled job status and output",
+     "cite": "packages/processing/src/sidecar-client.ts:411",
+     "has": "whitebox/jobs"
+    },
+    {
+     "from": "Native process manager",
+     "to": "GitHub",
+     "kind": "chiama",
+     "data": "uv archive download when uv is not installed",
+     "cite": "apps/geolibre-desktop/src-tauri/src/uv_bootstrap.rs:237",
+     "has": ".get(url)"
     }
    ]
   },
@@ -2928,56 +3217,64 @@
      "to": "SQL workspace",
      "data": "SQL query text and engine choice",
      "kind": "attiva",
-     "cite": "apps/geolibre-desktop/src/components/panels/SqlWorkspacePanel.tsx:287",
-     "has": "export function SqlWorkspacePanel({"
+     "cite": "apps/geolibre-desktop/src/components/panels/SqlWorkspacePanel.tsx:960",
+     "has": "onClick={() => void runQuery()}"
     },
     {
      "from": "SQL workspace",
      "to": "In-browser compute engines",
      "data": "DuckDB-WASM, PGlite/PostGIS, or CereusDB query",
      "kind": "chiama",
-     "cite": "apps/geolibre-desktop/src/lib/pglite-loader.cdn.ts:37",
-     "has": "const [{ PGlite }, { postgis }]"
+     "cite": "apps/geolibre-desktop/src/components/panels/SqlWorkspacePanel.tsx:464",
+     "has": "runSqlQuery("
     },
     {
      "from": "CDN runtime engines",
      "to": "In-browser compute engines",
      "data": "PGlite/PostGIS and CereusDB WASM bundles on first use",
      "kind": "legge",
-     "cite": "apps/geolibre-desktop/src/lib/pglite-loader.cdn.ts:44",
-     "has": "cdn.jsdelivr.net"
+     "cite": "apps/geolibre-desktop/src/lib/pglite-loader.cdn.ts:38",
+     "has": "import("
     },
     {
      "from": "SQL workspace",
      "to": "Client processing",
      "data": "Sedona SQL query when sidecar is reachable",
      "kind": "chiama",
-     "cite": "packages/processing/src/sidecar-client.ts:1488",
-     "has": "sidecarFetch(`${baseUrl}/sql/run`"
+     "cite": "apps/geolibre-desktop/src/components/panels/SqlWorkspacePanel.tsx:463",
+     "has": "runSedonaQuery("
     },
     {
      "from": "Client processing",
      "to": "Geoprocessing API",
      "data": "POST /sql/run for SedonaDB",
      "kind": "chiama",
-     "cite": "backend/geolibre_server/geolibre_server/app/sql.py:55",
-     "has": "@router.post(\"/run\")"
+     "cite": "packages/processing/src/sidecar-client.ts:1488",
+     "has": "/sql/run`"
     },
     {
      "from": "Geoprocessing API",
      "to": "SQL workspace",
      "data": "GeoJSON query result",
      "kind": "trasferisce",
-     "cite": "backend/geolibre_server/geolibre_server/app/sql.py:25",
-     "has": "router = APIRouter(prefix=\"/sql\""
+     "cite": "apps/geolibre-desktop/src/lib/sedona-workspace.ts:327",
+     "has": "runSedonaSql("
+    },
+    {
+     "from": "SQL workspace",
+     "to": "Core store and schema",
+     "kind": "scrive",
+     "data": "spatial query result layer",
+     "cite": "apps/geolibre-desktop/src/components/panels/SqlWorkspacePanel.tsx:538",
+     "has": "addGeoJsonLayer(name, result.geojson"
     },
     {
      "from": "In-browser compute engines",
-     "to": "Core store and schema",
-     "data": "spatial query result layer",
-     "kind": "scrive",
-     "cite": "apps/geolibre-desktop/src/lib/duckdb-processing.ts:60",
-     "has": "ST_Read("
+     "to": "SQL workspace",
+     "kind": "trasferisce",
+     "data": "result rows and geometries",
+     "cite": "apps/geolibre-desktop/src/lib/sql-workspace.ts:713",
+     "has": ".query("
     }
    ]
   },
@@ -3021,32 +3318,32 @@
      "to": "AI assistant panel",
      "data": "chat prompt",
      "kind": "attiva",
-     "cite": "apps/geolibre-desktop/src/components/panels/AssistantPanel.tsx:180",
-     "has": "export function AssistantPanel("
+     "cite": "apps/geolibre-desktop/src/components/panels/AssistantPanel.tsx:1204",
+     "has": "onClick={() => void send()}"
     },
     {
      "from": "AI assistant panel",
      "to": "AI model providers",
      "data": "direct Strands Agents SDK call (Gemini, Anthropic, OpenAI, Bedrock, Ollama)",
      "kind": "chiama",
-     "cite": "apps/geolibre-desktop/src/lib/assistant/provider.ts:709",
-     "has": "export async function createModel("
+     "cite": "apps/geolibre-desktop/src/lib/assistant/agent.ts:391",
+     "has": "agent.stream(message"
     },
     {
      "from": "AI assistant panel",
      "to": "Native HTTP and auth bridge",
-     "data": "ChatGPT OAuth sign-in and request forwarding on desktop",
+     "data": "completion request forwarded through the signed-in ChatGPT account",
      "kind": "chiama",
-     "cite": "apps/geolibre-desktop/src/lib/assistant/chatgpt.ts:159",
-     "has": "\"chatgpt_sign_in_start\""
+     "cite": "apps/geolibre-desktop/src/lib/assistant/chatgpt.ts:374",
+     "has": "\"chatgpt_request\""
     },
     {
      "from": "Native HTTP and auth bridge",
      "to": "AI model providers",
      "data": "authenticated ChatGPT completion request",
      "kind": "chiama",
-     "cite": "apps/geolibre-desktop/src-tauri/src/chatgpt_auth.rs:1509",
-     "has": "fn chatgpt_request("
+     "cite": "apps/geolibre-desktop/src-tauri/src/chatgpt_auth.rs:1572",
+     "has": ".send()"
     },
     {
      "from": "AI assistant panel",
@@ -3061,8 +3358,8 @@
      "to": "Cloudflare AI Gateway",
      "data": "forwarded chat completion",
      "kind": "chiama",
-     "cite": "workers/ai-proxy/src/index.ts:447",
-     "has": "CF_AI_GATEWAY_TOKEN"
+     "cite": "workers/ai-proxy/src/index.ts:444",
+     "has": "fetch(endpoint, {"
     },
     {
      "from": "AI proxy",
@@ -3077,29 +3374,29 @@
      "to": "AI model providers",
      "data": "routed LLM inference",
      "kind": "chiama",
-     "cite": "workers/ai-proxy/src/index.ts:444",
-     "has": "fetch(endpoint, {"
+     "cite": "workers/ai-proxy/wrangler.jsonc:22",
+     "has": "\"ALLOWED_MODELS\""
     },
     {
      "from": "AI model providers",
      "to": "AI assistant panel",
      "data": "assistant text and tool invocations",
      "kind": "trasferisce",
-     "cite": "apps/geolibre-desktop/src/lib/assistant/provider.ts:728",
-     "has": "new OpenAIModel("
+     "cite": "apps/geolibre-desktop/src/components/panels/AssistantPanel.tsx:548",
+     "has": "session.stream(prompt"
     },
     {
      "from": "AI assistant panel",
      "to": "Core store and schema",
      "data": "map layer, view, and analysis mutations",
      "kind": "scrive",
-     "cite": "apps/geolibre-desktop/src/components/panels/AssistantPanel.tsx:138",
-     "has": "mapControllerRef"
+     "cite": "apps/geolibre-desktop/src/lib/assistant/tools.ts:471",
+     "has": "addGeoJsonLayer("
     }
    ]
   },
   {
-   "name": "Embedded Jupyter notebook execution",
+   "name": "Notebook opening beside the map",
    "area": "funzioni principali",
    "types": [
     "funzionale"
@@ -3108,7 +3405,6 @@
     "GIS user",
     "Notebook panel",
     "Native process manager",
-    "Jupyter widget and extension",
     "Web app"
    ],
    "entries": [
@@ -3116,65 +3412,253 @@
      "node": "Notebook panel",
      "kind": "controllo dell'interfaccia",
      "what": "user opens the Notebook panel in desktop or web"
-    },
-    {
-     "node": "Jupyter widget and extension",
-     "kind": "comando",
-     "what": "user instantiates geolibre.Map() in a Jupyter notebook"
     }
    ],
    "effects": [
     {
-     "node": "Web app",
-     "kind": "state change",
-     "what": "notebook cells and embedded map exchange commands over postMessage or local relay"
+     "node": "Notebook panel",
+     "kind": "returned value",
+     "what": "JupyterLab (desktop) or JupyterLite (web) opens beside the map"
     }
    ],
    "arrows": [
     {
      "from": "GIS user",
      "to": "Notebook panel",
-     "data": "open notebook panel",
      "kind": "attiva",
-     "cite": "apps/geolibre-desktop/src/components/panels/NotebookPanel.tsx:84",
-     "has": "export function NotebookPanel({"
+     "data": "open notebook panel",
+     "cite": "apps/geolibre-desktop/src/components/layout/toolbar/ProcessingMenu.tsx:918",
+     "has": "setNotebookOpen(true)"
     },
     {
      "from": "Notebook panel",
      "to": "Native process manager",
-     "data": "start_jupyter_server on desktop",
      "kind": "chiama",
-     "cite": "apps/geolibre-desktop/src/lib/jupyter.ts:58",
-     "has": "invoke<JupyterServerInfo>(\"start_jupyter_server\")"
+     "data": "start of the local Jupyter server on desktop",
+     "cite": "apps/geolibre-desktop/src/components/panels/NotebookPanel.tsx:45",
+     "has": "startJupyterServer()"
     },
     {
      "from": "Native process manager",
      "to": "Notebook panel",
-     "data": "local JupyterLab iframe URL and token",
      "kind": "trasferisce",
-     "cite": "apps/geolibre-desktop/src-tauri/src/jupyter.rs:88",
-     "has": "fn start_jupyter_server("
+     "data": "local JupyterLab URL shown in an iframe",
+     "cite": "apps/geolibre-desktop/src/components/panels/NotebookPanel.tsx:260",
+     "has": "<iframe"
     },
+    {
+     "from": "Web app",
+     "to": "Notebook panel",
+     "kind": "legge",
+     "data": "self-hosted JupyterLite site on the web",
+     "cite": "apps/geolibre-desktop/src/components/panels/NotebookPanel.tsx:51",
+     "has": "jupyterlite/lab/index.html"
+    }
+   ]
+  },
+  {
+   "name": "Map control from a notebook cell",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Processing sidecar",
+    "Notebook panel",
+    "Core store and schema"
+   ],
+   "entries": [
+    {
+     "node": "Notebook panel",
+     "kind": "messaggio",
+     "what": "a notebook cell sends a map command through the relay or postMessage"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Core store and schema",
+     "kind": "state change",
+     "what": "layers and view of the open map change"
+    },
+    {
+     "node": "Processing sidecar",
+     "kind": "returned value",
+     "what": "the relay returns the result to the kernel"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Processing sidecar",
+     "to": "Notebook panel",
+     "kind": "invia",
+     "data": "map command relayed from the kernel over a WebSocket",
+     "cite": "backend/geolibre_server/geolibre_server/jupyter_relay.py:136",
+     "has": "socket.write_message(encoded)"
+    },
+    {
+     "from": "Notebook panel",
+     "to": "Core store and schema",
+     "kind": "scrive",
+     "data": "layer or view change requested by the cell",
+     "cite": "apps/geolibre-desktop/src/lib/scripting/scriptingApi.ts:236",
+     "has": "addGeoJsonLayer(name, geojson)"
+    },
+    {
+     "from": "Notebook panel",
+     "to": "Processing sidecar",
+     "kind": "trasferisce",
+     "data": "result of the command",
+     "cite": "apps/geolibre-desktop/src/hooks/useJupyterRelay.ts:64",
+     "has": "activeSocket.send(encodeRelayResult(payload))"
+    }
+   ]
+  },
+  {
+   "name": "Jupyter widget map synchronization",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "GIS user",
+    "Jupyter widget and extension",
+    "Web app"
+   ],
+   "entries": [
+    {
+     "node": "Jupyter widget and extension",
+     "kind": "comando",
+     "what": "user displays geolibre.Map() in a Jupyter notebook"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Jupyter widget and extension",
+     "kind": "state change",
+     "what": "the Python project trait follows edits made on the embedded map"
+    }
+   ],
+   "arrows": [
     {
      "from": "GIS user",
      "to": "Jupyter widget and extension",
-     "data": "Map() display in Jupyter cell",
      "kind": "attiva",
+     "data": "Map() display in a Jupyter cell",
      "cite": "python/src/geolibre/geolibre.py:127",
      "has": "class Map("
     },
     {
      "from": "Jupyter widget and extension",
      "to": "Web app",
-     "data": "bundled app iframe and postMessage project commands",
-     "kind": "chiama",
+     "kind": "invia",
+     "data": "project and commands over postMessage to the bundled app iframe",
      "cite": "python/src/geolibre/_frontend.js:301",
-     "has": "win.postMessage(message, iframeOrigin)"
+     "has": "win.postMessage(message"
+    },
+    {
+     "from": "Web app",
+     "to": "Jupyter widget and extension",
+     "kind": "trasferisce",
+     "data": "edited project written to the widget model",
+     "cite": "python/src/geolibre/_frontend.js:400",
+     "has": "model.set(\"project\""
     }
    ]
   },
   {
-   "name": "MCP map authoring and live desktop control",
+   "name": "Dash map component synchronization",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Jupyter widget and extension",
+    "Web app"
+   ],
+   "entries": [
+    {
+     "node": "Jupyter widget and extension",
+     "kind": "cambio di un dato",
+     "what": "a Dash callback changes the project of the map component"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Web app",
+     "kind": "state change",
+     "what": "the embedded map shows the new project"
+    },
+    {
+     "node": "Jupyter widget and extension",
+     "kind": "returned value",
+     "what": "click and selection data reach the Dash callbacks"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Jupyter widget and extension",
+     "to": "Web app",
+     "kind": "invia",
+     "data": "project sent to the iframe",
+     "cite": "python/src/geolibre/static/dash/geolibre.js:23",
+     "has": "geolibre:load-project"
+    },
+    {
+     "from": "Web app",
+     "to": "Jupyter widget and extension",
+     "kind": "trasferisce",
+     "data": "click and selection events",
+     "cite": "python/src/geolibre/static/dash/geolibre.js:50",
+     "has": "setProps({ [property]: payload })"
+    }
+   ]
+  },
+  {
+   "name": "MCP project authoring",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "AI client",
+    "GeoLibre MCP server",
+    "Local files"
+   ],
+   "entries": [
+    {
+     "node": "GeoLibre MCP server",
+     "kind": "comando",
+     "what": "AI client calls create_project, add_layer, or another authoring tool"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Local files",
+     "kind": "state change",
+     "what": "the .geolibre.json project file is written"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "AI client",
+     "to": "GeoLibre MCP server",
+     "kind": "chiama",
+     "data": "authoring tool call with the project path",
+     "cite": "python/src/geolibre/mcp/server.py:330",
+     "has": "def create_project("
+    },
+    {
+     "from": "GeoLibre MCP server",
+     "to": "Local files",
+     "kind": "scrive",
+     "data": "validated project document",
+     "cite": "python/src/geolibre/mcp/server.py:303",
+     "has": "authoring.save_project(file, project)"
+    }
+   ]
+  },
+  {
+   "name": "MCP interactive map preview",
    "area": "funzioni principali",
    "types": [
     "funzionale"
@@ -3183,6 +3667,74 @@
     "AI client",
     "GeoLibre MCP server",
     "MCP map preview",
+    "Geospatial data catalogs"
+   ],
+   "entries": [
+    {
+     "node": "GeoLibre MCP server",
+     "kind": "comando",
+     "what": "AI client calls the show_map tool"
+    }
+   ],
+   "effects": [
+    {
+     "node": "MCP map preview",
+     "kind": "returned value",
+     "what": "the project renders as a read-only map inside the AI client"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "AI client",
+     "to": "GeoLibre MCP server",
+     "kind": "chiama",
+     "data": "show_map with the project path",
+     "cite": "python/src/geolibre/mcp/server.py:2631",
+     "has": "def show_map("
+    },
+    {
+     "from": "GeoLibre MCP server",
+     "to": "MCP map preview",
+     "kind": "trasferisce",
+     "data": "project summary with the preview to show",
+     "cite": "python/src/geolibre/mcp/server.py:2630",
+     "has": "resourceUri"
+    },
+    {
+     "from": "MCP map preview",
+     "to": "GeoLibre MCP server",
+     "kind": "chiama",
+     "data": "request for the project of the preview",
+     "cite": "apps/geolibre-mcp-app/src/main.ts:109",
+     "has": "\"get_map_preview\""
+    },
+    {
+     "from": "GeoLibre MCP server",
+     "to": "MCP map preview",
+     "kind": "trasferisce",
+     "data": "preview project document",
+     "cite": "python/src/geolibre/mcp/server.py:2654",
+     "has": "def get_map_preview("
+    },
+    {
+     "from": "GeoLibre MCP server",
+     "to": "Geospatial data catalogs",
+     "kind": "chiama",
+     "data": "data ranges from the origins the user approved",
+     "cite": "python/src/geolibre/mcp/server.py:2693",
+     "has": "await fetch_resource("
+    }
+   ]
+  },
+  {
+   "name": "MCP live desktop control",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "AI client",
+    "GeoLibre MCP server",
     "Native process manager",
     "Map workspace"
    ],
@@ -3190,61 +3742,48 @@
     {
      "node": "GeoLibre MCP server",
      "kind": "comando",
-     "what": "AI client invokes create_project, show_map, or live_* MCP tools"
+     "what": "AI client calls a live_* tool while the desktop app allows live access"
     }
    ],
    "effects": [
     {
-     "node": "MCP map preview",
-     "kind": "returned value",
-     "what": "interactive read-only map preview renders in the MCP client"
-    },
-    {
      "node": "Map workspace",
      "kind": "state change",
-     "what": "live desktop map updates in real time"
+     "what": "the open desktop map changes and the tool returns the result"
     }
    ],
    "arrows": [
     {
      "from": "AI client",
      "to": "GeoLibre MCP server",
-     "data": "MCP tool calls (create_project, show_map, live_*)",
      "kind": "chiama",
-     "cite": "python/src/geolibre/mcp/server.py:330",
-     "has": "def create_project("
-    },
-    {
-     "from": "GeoLibre MCP server",
-     "to": "MCP map preview",
-     "data": "ui://geolibre/show-map.html view and get_map_preview project JSON",
-     "kind": "trasferisce",
-     "cite": "python/src/geolibre/mcp/server.py:2654",
-     "has": "def get_map_preview(path: str)"
-    },
-    {
-     "from": "MCP map preview",
-     "to": "GeoLibre MCP server",
-     "data": "callServerTool(get_map_preview) and network consent fetches",
-     "kind": "chiama",
-     "cite": "apps/geolibre-mcp-app/src/main.ts:109",
-     "has": "app.callServerTool({ name: \"get_map_preview\""
+     "data": "live_* tool call",
+     "cite": "python/src/geolibre/mcp/server.py:2708",
+     "has": "def live_"
     },
     {
      "from": "GeoLibre MCP server",
      "to": "Native process manager",
-     "data": "loopback HTTP or Unix socket live relay commands",
-     "kind": "chiama",
+     "kind": "invia",
+     "data": "authenticated live command over loopback HTTP or a Unix socket",
      "cite": "python/src/geolibre/mcp/live.py:268",
-     "has": "opener.open(request, timeout=timeout)"
+     "has": "opener.open(request"
     },
     {
      "from": "Native process manager",
      "to": "Map workspace",
-     "data": "Tauri live_relay event dispatch to open workspace",
+     "kind": "invia",
+     "data": "command event to the subscribed window",
+     "cite": "apps/geolibre-desktop/src-tauri/src/live_relay.rs:1236",
+     "has": "emit_to(label, COMMAND_EVENT"
+    },
+    {
+     "from": "Map workspace",
+     "to": "Native process manager",
      "kind": "trasferisce",
-     "cite": "apps/geolibre-desktop/src-tauri/src/live_relay.rs:1260",
-     "has": "fn live_relay_subscribe"
+     "data": "command result",
+     "cite": "apps/geolibre-desktop/src/lib/live-relay.ts:174",
+     "has": "live_relay_result"
     }
    ]
   },
@@ -3279,8 +3818,8 @@
      "to": "Browser extension",
      "data": "click extension icon and select detected datasets",
      "kind": "attiva",
-     "cite": "extensions/geolibre-chrome/popup.mjs:2",
-     "has": "scanDocumentForDatasets"
+     "cite": "extensions/geolibre-chrome/popup.mjs:202",
+     "has": "addEventListener(\"click\""
     },
     {
      "from": "Browser extension",
@@ -3306,7 +3845,7 @@
     "Mobile location and GNSS bridge",
     "Field collection and GPS tracking",
     "Core store and schema",
-    "Browser local storage"
+    "NTRIP caster"
    ],
    "entries": [
     {
@@ -3325,11 +3864,6 @@
      "node": "Core store and schema",
      "kind": "state change",
      "what": "recorded tracks and observations become project layers"
-    },
-    {
-     "node": "Browser local storage",
-     "kind": "state change",
-     "what": "offline feature edits queue in the IndexedDB edit outbox"
     }
    ],
    "arrows": [
@@ -3338,8 +3872,8 @@
      "to": "Field collection and GPS tracking",
      "data": "start GPS watch, pair receiver, or capture observation",
      "kind": "attiva",
-     "cite": "apps/geolibre-desktop/src/components/layout/GpsTrackingDialog.tsx:234",
-     "has": "export function GpsTrackingDialog({"
+     "cite": "apps/geolibre-desktop/src/components/layout/GpsTrackingDialog.tsx:830",
+     "has": "onClick"
     },
     {
      "from": "Field collection and GPS tracking",
@@ -3354,45 +3888,61 @@
      "to": "Mobile location and GNSS bridge",
      "data": "Bluetooth SPP NMEA stream and GnssStatus satellite count",
      "kind": "trasferisce",
-     "cite": "apps/geolibre-desktop/src-tauri/plugins/tauri-plugin-gnss-bluetooth/android/src/main/java/GnssBluetoothPlugin.kt:141",
-     "has": "class GnssBluetoothPlugin"
+     "cite": "apps/geolibre-desktop/src-tauri/plugins/tauri-plugin-gnss-bluetooth/android/src/main/java/GnssBluetoothPlugin.kt:358",
+     "has": "inputStream"
+    },
+    {
+     "from": "Mobile location and GNSS bridge",
+     "to": "NTRIP caster",
+     "kind": "chiama",
+     "data": "correction stream request over a TCP socket",
+     "cite": "apps/geolibre-desktop/src-tauri/plugins/tauri-plugin-gnss-bluetooth/android/src/main/java/NtripClient.kt:269",
+     "has": "connect("
+    },
+    {
+     "from": "NTRIP caster",
+     "to": "Mobile location and GNSS bridge",
+     "kind": "trasferisce",
+     "data": "RTCM corrections relayed to the receiver",
+     "cite": "apps/geolibre-desktop/src-tauri/plugins/tauri-plugin-gnss-bluetooth/android/src/main/java/NtripClient.kt:380",
+     "has": "input.read(buffer)"
     },
     {
      "from": "iOS device",
      "to": "Mobile location and GNSS bridge",
      "data": "CoreLocation GPS position updates",
      "kind": "trasferisce",
-     "cite": "apps/geolibre-desktop/src-tauri/vendor/tauri-plugin-geolocation/ios/Sources/GeolocationPlugin.swift:24",
-     "has": "GeolocationPlugin"
+     "cite": "apps/geolibre-desktop/src-tauri/vendor/tauri-plugin-geolocation/ios/Sources/GeolocationPlugin.swift:165",
+     "has": "didUpdateLocations"
     },
     {
      "from": "Mobile location and GNSS bridge",
      "to": "Field collection and GPS tracking",
      "data": "position fixes and NTRIP correction status",
      "kind": "trasferisce",
-     "cite": "apps/geolibre-desktop/src/hooks/useGpsPositionSource.ts:4",
-     "has": "watchPosition"
+     "cite": "apps/geolibre-desktop/src/hooks/useGpsPositionSource.ts:105",
+     "has": "watchPosition("
     },
     {
      "from": "Field collection and GPS tracking",
      "to": "Core store and schema",
      "data": "saved GPS track and field observation features",
      "kind": "scrive",
-     "cite": "apps/geolibre-desktop/src/components/layout/FieldCollectionDialog.tsx:63",
-     "has": "export function FieldCollectionDialog("
+     "cite": "apps/geolibre-desktop/src/components/layout/GpsTrackingDialog.tsx:660",
+     "has": "addGeoJsonLayer("
     },
     {
      "from": "Field collection and GPS tracking",
-     "to": "Browser local storage",
-     "data": "queued offline feature edits",
+     "to": "Core store and schema",
      "kind": "scrive",
-     "cite": "apps/geolibre-desktop/src/lib/edit-sync/edit-outbox-store.ts:31",
-     "has": "factory.open(DB_NAME, DB_VERSION)"
+     "data": "field observation feature with its attributes",
+     "cite": "apps/geolibre-desktop/src/hooks/useFieldCollectionController.ts:945",
+     "has": "updateLayer(activeLayer.id"
     }
    ]
   },
   {
-   "name": "Print layout export and Story map presentation",
+   "name": "Print layout export",
    "area": "funzioni principali",
    "types": [
     "funzionale"
@@ -3401,46 +3951,122 @@
     "GIS user",
     "Print layout and Story map",
     "Core store and schema",
-    "OpenFreeMap"
+    "OpenFreeMap",
+    "Local files"
    ],
    "entries": [
     {
      "node": "Print layout and Story map",
      "kind": "controllo dell'interfaccia",
-     "what": "user exports a print layout PDF/SVG or presents a Story Map"
+     "what": "user exports the print layout as PDF, SVG, or PNG"
     }
    ],
    "effects": [
     {
-     "node": "Print layout and Story map",
-     "kind": "returned value",
-     "what": "PDF/SVG/PNG map export or interactive chapter presentation is produced"
+     "node": "Local files",
+     "kind": "state change",
+     "what": "the exported map file is saved"
     }
    ],
    "arrows": [
     {
      "from": "GIS user",
      "to": "Print layout and Story map",
-     "data": "layout export or story chapter navigation",
      "kind": "attiva",
-     "cite": "apps/geolibre-desktop/src/components/layout/PrintLayoutDialog.tsx:75",
-     "has": "export function PrintLayoutDialog({"
+     "data": "export format",
+     "cite": "apps/geolibre-desktop/src/components/layout/print-layout/ExportActions.tsx:133",
+     "has": "handleExport(\"pdf\")"
     },
     {
      "from": "Core store and schema",
      "to": "Print layout and Story map",
-     "data": "layers, legend, and story map chapters",
      "kind": "legge",
-     "cite": "apps/geolibre-desktop/src/components/storymap/StoryMapPanel.tsx:86",
-     "has": "export function StoryMapPanel("
+     "data": "layers and legend of the project",
+     "cite": "apps/geolibre-desktop/src/components/layout/PrintLayoutDialog.tsx:89",
+     "has": "useAppStore("
     },
     {
      "from": "Print layout and Story map",
      "to": "OpenFreeMap",
-     "data": "overview map tiles for print layout",
      "kind": "chiama",
-     "cite": "apps/geolibre-desktop/src/lib/print-inset-map.ts:46",
-     "has": "OPENFREEMAP_BASEMAPS.find"
+     "data": "overview inset map tiles",
+     "cite": "apps/geolibre-desktop/src/lib/print-inset-map.ts:78",
+     "has": "map = new MapLibreMap({"
+    },
+    {
+     "from": "Print layout and Story map",
+     "to": "Local files",
+     "kind": "scrive",
+     "data": "exported PDF, SVG, or PNG",
+     "cite": "apps/geolibre-desktop/src/lib/print-layout-export.ts:535",
+     "has": "saveBinaryFileWithFallback("
+    }
+   ]
+  },
+  {
+   "name": "Story map presentation and export",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "GIS user",
+    "Print layout and Story map",
+    "Core store and schema",
+    "Rendering engines",
+    "Local files"
+   ],
+   "entries": [
+    {
+     "node": "Print layout and Story map",
+     "kind": "controllo dell'interfaccia",
+     "what": "user presents a story map or exports it as HTML"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Print layout and Story map",
+     "kind": "returned value",
+     "what": "chapters play over an interactive map"
+    },
+    {
+     "node": "Local files",
+     "kind": "state change",
+     "what": "a standalone HTML story is saved"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "GIS user",
+     "to": "Print layout and Story map",
+     "kind": "attiva",
+     "data": "HTML export or presentation",
+     "cite": "apps/geolibre-desktop/src/components/storymap/StoryMapPanel.tsx:652",
+     "has": "onClick"
+    },
+    {
+     "from": "Core store and schema",
+     "to": "Print layout and Story map",
+     "kind": "legge",
+     "data": "story chapters and layers",
+     "cite": "apps/geolibre-desktop/src/components/storymap/StoryMapPanel.tsx:100",
+     "has": "useAppStore("
+    },
+    {
+     "from": "Print layout and Story map",
+     "to": "Rendering engines",
+     "kind": "usa",
+     "data": "inset map of the presentation",
+     "cite": "apps/geolibre-desktop/src/components/storymap/StoryMapPresenter.tsx:339",
+     "has": "new maplibregl.Map("
+    },
+    {
+     "from": "Print layout and Story map",
+     "to": "Local files",
+     "kind": "scrive",
+     "data": "standalone HTML story",
+     "cite": "apps/geolibre-desktop/src/components/storymap/StoryMapPanel.tsx:382",
+     "has": "saveTextFileWithFallback(html"
     }
    ]
   },
@@ -3457,7 +4083,8 @@
     "Core store and schema",
     "Projects and gallery API",
     "Shared project",
-    "Project object storage"
+    "Project object storage",
+    "AWS S3"
    ],
    "entries": [
     {
@@ -3482,23 +4109,23 @@
     {
      "from": "GIS user",
      "to": "Project gallery and sharing",
-     "data": "publish project or open gallery",
+     "data": "Share button of the publish dialog",
      "kind": "attiva",
-     "cite": "apps/geolibre-desktop/src/components/layout/ProjectGalleryDialog.tsx:133",
-     "has": "export function ProjectGalleryDialog({"
+     "cite": "apps/geolibre-desktop/src/components/layout/ShareProjectDialog.tsx:1007",
+     "has": "onClick={() => void handleShare()}"
     },
     {
      "from": "Core store and schema",
      "to": "Project gallery and sharing",
      "data": "serialized .geolibre.json project document",
      "kind": "legge",
-     "cite": "packages/core/src/project.ts:2199",
-     "has": "export function projectFromStore("
+     "cite": "apps/geolibre-desktop/src/lib/build-project-snapshot.ts:35",
+     "has": "return projectFromStore({"
     },
     {
      "from": "Project gallery and sharing",
      "to": "Projects and gallery API",
-     "data": "POST /api/projects or GET /api/projects",
+     "data": "POST /api/projects with the document",
      "kind": "chiama",
      "cite": "apps/geolibre-desktop/src/lib/share-geolibre.ts:389",
      "has": "fetchImpl(`${base}/api/projects`"
@@ -3514,10 +4141,10 @@
     {
      "from": "Projects and gallery API",
      "to": "Project object storage",
-     "data": "versioned JSON document and thumbnail bytes",
+     "data": "versioned JSON document",
      "kind": "scrive",
-     "cite": "backend/geolibre_server_api/geolibre_server_api/main.py:406",
-     "has": "GEOLIBRE_STORAGE_PATH"
+     "cite": "backend/geolibre_server_api/geolibre_server_api/main.py:2051",
+     "has": "object_storage.put("
     },
     {
      "from": "Shared project",
@@ -3534,6 +4161,350 @@
      "kind": "trasferisce",
      "cite": "apps/geolibre-desktop/src/lib/share-gallery.ts:303",
      "has": "publicJsonGet(`${base}/api/projects"
+    },
+    {
+     "from": "Project object storage",
+     "to": "AWS S3",
+     "kind": "scrive",
+     "data": "document bytes when an S3 bucket is configured",
+     "cite": "backend/geolibre_server_api/geolibre_server_api/main.py:380",
+     "has": "put_object("
+    },
+    {
+     "from": "Project object storage",
+     "to": "Projects and gallery API",
+     "kind": "legge",
+     "data": "stored project document for viewers",
+     "cite": "backend/geolibre_server_api/geolibre_server_api/main.py:4217",
+     "has": "get("
+    }
+   ]
+  },
+  {
+   "name": "Project ownership transfer",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "GIS user",
+    "Project gallery and sharing",
+    "Projects and gallery API",
+    "Shared project"
+   ],
+   "entries": [
+    {
+     "node": "Project gallery and sharing",
+     "kind": "controllo dell'interfaccia",
+     "what": "owner offers the project to another account, which accepts or declines it"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Shared project",
+     "kind": "state change",
+     "what": "the pending transfer and then the new owner are recorded"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "GIS user",
+     "to": "Project gallery and sharing",
+     "kind": "attiva",
+     "data": "transfer accepted from the gallery",
+     "cite": "apps/geolibre-desktop/src/components/layout/ProjectGalleryDialog.tsx:578",
+     "has": "await acceptProjectTransfer({"
+    },
+    {
+     "from": "Project gallery and sharing",
+     "to": "Projects and gallery API",
+     "kind": "chiama",
+     "data": "ownership transfer request",
+     "cite": "apps/geolibre-desktop/src/lib/share-gallery.ts:1070",
+     "has": "/transfers`"
+    },
+    {
+     "from": "Projects and gallery API",
+     "to": "Shared project",
+     "kind": "scrive",
+     "data": "pending transfer to another account",
+     "cite": "backend/geolibre_server_api/geolibre_server_api/main.py:3662",
+     "has": "session.add("
+    },
+    {
+     "from": "Shared project",
+     "to": "Projects and gallery API",
+     "kind": "legge",
+     "data": "incoming transfers of the account",
+     "cite": "backend/geolibre_server_api/geolibre_server_api/main.py:3717",
+     "has": "/api/transfers/incoming"
+    },
+    {
+     "from": "Projects and gallery API",
+     "to": "Project gallery and sharing",
+     "kind": "trasferisce",
+     "data": "transfers waiting for an answer",
+     "cite": "apps/geolibre-desktop/src/lib/share-gallery.ts:1141",
+     "has": "\"/api/transfers/incoming\""
+    },
+    {
+     "from": "Project gallery and sharing",
+     "to": "Projects and gallery API",
+     "kind": "chiama",
+     "data": "refusal of the transfer",
+     "cite": "apps/geolibre-desktop/src/components/layout/ProjectGalleryDialog.tsx:608",
+     "has": "await declineProjectTransfer("
+    },
+    {
+     "from": "Projects and gallery API",
+     "to": "Shared project",
+     "kind": "scrive",
+     "data": "new owner of an accepted project",
+     "cite": "backend/geolibre_server_api/geolibre_server_api/main.py:1955",
+     "has": "project.owner_id = to_account.id"
+    }
+   ]
+  },
+  {
+   "name": "Shared project fork",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "GIS user",
+    "Projects and gallery API",
+    "Project object storage",
+    "Shared project"
+   ],
+   "entries": [
+    {
+     "node": "Projects and gallery API",
+     "kind": "rotta",
+     "what": "POST /api/projects/{id}/forks copies a project the account can read"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Shared project",
+     "kind": "state change",
+     "what": "a new project with its first version is created and the fork count rises"
+    },
+    {
+     "node": "Project object storage",
+     "kind": "state change",
+     "what": "the document is stored for the new project"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "GIS user",
+     "to": "Projects and gallery API",
+     "kind": "chiama",
+     "data": "fork request",
+     "cite": "backend/geolibre_server_api/geolibre_server_api/main.py:3559",
+     "has": "/forks\""
+    },
+    {
+     "from": "Project object storage",
+     "to": "Projects and gallery API",
+     "kind": "legge",
+     "data": "document of the source project",
+     "cite": "backend/geolibre_server_api/geolibre_server_api/main.py:3573",
+     "has": "get("
+    },
+    {
+     "from": "Projects and gallery API",
+     "to": "Shared project",
+     "kind": "scrive",
+     "data": "new project owned by the account",
+     "cite": "backend/geolibre_server_api/geolibre_server_api/main.py:3584",
+     "has": "fork = create_project("
+    },
+    {
+     "from": "Projects and gallery API",
+     "to": "Project object storage",
+     "kind": "scrive",
+     "data": "document of the new project",
+     "cite": "backend/geolibre_server_api/geolibre_server_api/main.py:2051",
+     "has": "object_storage.put("
+    }
+   ]
+  },
+  {
+   "name": "Shared project removal",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "GIS user",
+    "Projects and gallery API",
+    "Shared project",
+    "Project object storage"
+   ],
+   "entries": [
+    {
+     "node": "Projects and gallery API",
+     "kind": "rotta",
+     "what": "DELETE /api/projects/{id} removes an unprotected project"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Shared project",
+     "kind": "state change",
+     "what": "the project and its versions are deleted"
+    },
+    {
+     "node": "Project object storage",
+     "kind": "state change",
+     "what": "the stored documents are deleted"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "GIS user",
+     "to": "Projects and gallery API",
+     "kind": "chiama",
+     "data": "removal request",
+     "cite": "backend/geolibre_server_api/geolibre_server_api/main.py:3545",
+     "has": "@app.delete(\"/api/projects/{project_id}\", "
+    },
+    {
+     "from": "Projects and gallery API",
+     "to": "Shared project",
+     "kind": "scrive",
+     "data": "removal of the project row",
+     "cite": "backend/geolibre_server_api/geolibre_server_api/main.py:3555",
+     "has": "session.delete(project)"
+    },
+    {
+     "from": "Projects and gallery API",
+     "to": "Project object storage",
+     "kind": "scrive",
+     "data": "removal of the stored documents",
+     "cite": "backend/geolibre_server_api/geolibre_server_api/main.py:3557",
+     "has": "object_storage.delete_project("
+    }
+   ]
+  },
+  {
+   "name": "Shared project link revocation",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "GIS user",
+    "Project gallery and sharing",
+    "Projects and gallery API",
+    "Shared project"
+   ],
+   "entries": [
+    {
+     "node": "Project gallery and sharing",
+     "kind": "controllo dell'interfaccia",
+     "what": "user stops sharing a project from the share dialog"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Shared project",
+     "kind": "state change",
+     "what": "the public or unlisted link stops working"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "GIS user",
+     "to": "Project gallery and sharing",
+     "kind": "attiva",
+     "data": "Revoke on a listed share",
+     "cite": "apps/geolibre-desktop/src/components/layout/ShareProjectDialog.tsx:1131",
+     "has": "handleRevoke(s.id)"
+    },
+    {
+     "from": "Project gallery and sharing",
+     "to": "Projects and gallery API",
+     "kind": "chiama",
+     "data": "DELETE /api/shares/{id}",
+     "cite": "apps/geolibre-desktop/src/lib/share-geolibre.ts:618",
+     "has": "/api/shares/${encodeURIComponent("
+    },
+    {
+     "from": "Projects and gallery API",
+     "to": "Shared project",
+     "kind": "scrive",
+     "data": "project visibility",
+     "cite": "backend/geolibre_server_api/geolibre_server_api/main.py:3175",
+     "has": "project.visibility = \"private\""
+    }
+   ]
+  },
+  {
+   "name": "Shared project version recovery",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "GIS user",
+    "Project gallery and sharing",
+    "Projects and gallery API",
+    "Shared project",
+    "Map workspace"
+   ],
+   "entries": [
+    {
+     "node": "Project gallery and sharing",
+     "kind": "controllo dell'interfaccia",
+     "what": "user opens the server history after a save conflict"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Map workspace",
+     "kind": "state change",
+     "what": "the chosen earlier version opens as a copy"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "GIS user",
+     "to": "Project gallery and sharing",
+     "kind": "attiva",
+     "data": "request of the server history",
+     "cite": "apps/geolibre-desktop/src/components/layout/toolbar/ProjectFileDialogs.tsx:504",
+     "has": "setShowHistory(true)"
+    },
+    {
+     "from": "Project gallery and sharing",
+     "to": "Projects and gallery API",
+     "kind": "chiama",
+     "data": "request of the saved versions",
+     "cite": "apps/geolibre-desktop/src/lib/share-geolibre.ts:767",
+     "has": "/versions`"
+    },
+    {
+     "from": "Shared project",
+     "to": "Projects and gallery API",
+     "kind": "legge",
+     "data": "versions of the project",
+     "cite": "backend/geolibre_server_api/geolibre_server_api/main.py:3940",
+     "has": "reversed(project.versions)"
+    },
+    {
+     "from": "Project gallery and sharing",
+     "to": "Map workspace",
+     "kind": "trasferisce",
+     "data": "address of the version to open",
+     "cite": "apps/geolibre-desktop/src/components/layout/toolbar/ProjectFileDialogs.tsx:486",
+     "has": "onOpenVersion(version.rawUrl"
     }
    ]
   },
@@ -3551,7 +4522,8 @@
     "Cloudflare collab worker",
     "Node collab server",
     "Collab session store",
-    "Core store and schema"
+    "Core store and schema",
+    "SQLite"
    ],
    "entries": [
     {
@@ -3578,8 +4550,8 @@
      "to": "Live collaboration",
      "data": "create or join session",
      "kind": "attiva",
-     "cite": "apps/geolibre-desktop/src/components/layout/CollaborateDialog.tsx:46",
-     "has": "export function CollaborateDialog("
+     "cite": "apps/geolibre-desktop/src/components/layout/CollaborateDialog.tsx:321",
+     "has": "onClick={() => void handleStart()}"
     },
     {
      "from": "Live collaboration",
@@ -3587,7 +4559,7 @@
      "data": "POST /api/collab/identity-token for signed-in identity",
      "kind": "chiama",
      "cite": "apps/geolibre-desktop/src/lib/collab-identity.ts:47",
-     "has": "export async function fetchCollabIdentityToken("
+     "has": "fetch"
     },
     {
      "from": "Identity and OAuth API",
@@ -3602,8 +4574,8 @@
      "to": "Cloudflare collab worker",
      "data": "POST /sessions and WebSocket /sessions/{code}/ws",
      "kind": "chiama",
-     "cite": "apps/geolibre-desktop/src/lib/collab-client.ts:79",
-     "has": "encodeURIComponent(sessionId)}/ws"
+     "cite": "apps/geolibre-desktop/src/hooks/useCollaboration.ts:817",
+     "has": "createSession("
     },
     {
      "from": "Live collaboration",
@@ -3618,32 +4590,183 @@
      "to": "Collab session store",
      "data": "Yjs CRDT updates and session snapshots",
      "kind": "scrive",
-     "cite": "workers/collab/src/session.ts:139",
-     "has": "export class CollabSession extends DurableObject"
+     "cite": "workers/collab/src/session.ts:314",
+     "has": "storage"
     },
     {
      "from": "Node collab server",
      "to": "Collab session store",
-     "data": "SQLite session snapshots and logs",
+     "data": "session snapshots and Yjs document chunks",
      "kind": "scrive",
-     "cite": "workers/collab-node/src/store.ts:3",
-     "has": "import { DatabaseSync } from \"node:sqlite\""
+     "cite": "workers/collab-node/src/store.ts:186",
+     "has": "UPDATE collab_sessions SET snapshot"
     },
     {
      "from": "Cloudflare collab worker",
      "to": "Live collaboration",
      "data": "fanned-out peer Yjs updates and cursor presence",
      "kind": "trasferisce",
-     "cite": "workers/collab/src/index.ts:124",
-     "has": "https://collab/ws"
+     "cite": "workers/collab/src/session.ts:1112",
+     "has": ".send("
     },
     {
      "from": "Live collaboration",
      "to": "Core store and schema",
      "data": "merged collaborative layer and comment changes",
      "kind": "scrive",
-     "cite": "apps/geolibre-desktop/src/hooks/useCollaboration.ts:30",
-     "has": "createSession"
+     "cite": "apps/geolibre-desktop/src/hooks/useCollaboration.ts:341",
+     "has": "loadProject(merged"
+    },
+    {
+     "from": "Node collab server",
+     "to": "Live collaboration",
+     "kind": "trasferisce",
+     "data": "peer updates and presence",
+     "cite": "workers/collab-node/src/server.ts:130",
+     "has": ".send("
+    },
+    {
+     "from": "Collab session store",
+     "to": "SQLite",
+     "kind": "usa",
+     "data": "file database of the self-hosted relay",
+     "cite": "workers/collab-node/src/store.ts:73",
+     "has": "new DatabaseSync(path)"
+    }
+   ]
+  },
+  {
+   "name": "Idle collaboration session cleanup",
+   "area": "esercizio",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Cloudflare collab worker",
+    "Collab session store",
+    "Node collab server"
+   ],
+   "entries": [
+    {
+     "node": "Cloudflare collab worker",
+     "kind": "orario",
+     "what": "the alarm set when the last participant leaves fires"
+    },
+    {
+     "node": "Node collab server",
+     "kind": "orario",
+     "what": "the sweep timer of the self-hosted relay fires"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Collab session store",
+     "kind": "state change",
+     "what": "the idle session and its document are deleted"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Cloudflare collab worker",
+     "to": "Collab session store",
+     "kind": "scrive",
+     "data": "removal of the empty session",
+     "cite": "workers/collab/src/session.ts:665",
+     "has": "deleteAll"
+    },
+    {
+     "from": "Node collab server",
+     "to": "Collab session store",
+     "kind": "scrive",
+     "data": "removal of stale sessions",
+     "cite": "workers/collab-node/src/server.ts:221",
+     "has": "store.deleteStaleBefore("
+    }
+   ]
+  },
+  {
+   "name": "Collaboration session moderation",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "GIS user",
+    "Live collaboration",
+    "Cloudflare collab worker",
+    "Collab session store",
+    "Node collab server"
+   ],
+   "entries": [
+    {
+     "node": "Live collaboration",
+     "kind": "controllo dell'interfaccia",
+     "what": "the host switches the session between co-edit and view-only"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Collab session store",
+     "kind": "state change",
+     "what": "the mode is kept for the session and applied to every participant"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "GIS user",
+     "to": "Live collaboration",
+     "kind": "attiva",
+     "data": "switch between co-edit and view-only",
+     "cite": "apps/geolibre-desktop/src/components/layout/CollaborateDialog.tsx:533",
+     "has": "onSetMode("
+    },
+    {
+     "from": "Live collaboration",
+     "to": "Cloudflare collab worker",
+     "kind": "invia",
+     "data": "host command on the session socket",
+     "cite": "apps/geolibre-desktop/src/hooks/useCollaboration.ts:846",
+     "has": "type: \"set-mode\""
+    },
+    {
+     "from": "Cloudflare collab worker",
+     "to": "Collab session store",
+     "kind": "scrive",
+     "data": "session mode",
+     "cite": "workers/collab/src/session.ts:931",
+     "has": "storage.put(\"mode\""
+    },
+    {
+     "from": "Cloudflare collab worker",
+     "to": "Live collaboration",
+     "kind": "invia",
+     "data": "rule change sent to every participant",
+     "cite": "workers/collab/src/session.ts:1112",
+     "has": ".send("
+    },
+    {
+     "from": "Live collaboration",
+     "to": "Node collab server",
+     "kind": "invia",
+     "data": "host command on the socket of a self-hosted relay",
+     "cite": "workers/collab-node/src/server.ts:609",
+     "has": "message.type === \"set-mode\""
+    },
+    {
+     "from": "Node collab server",
+     "to": "Collab session store",
+     "kind": "scrive",
+     "data": "session mode",
+     "cite": "workers/collab-node/src/store.ts:270",
+     "has": "UPDATE collab_sessions SET mode"
+    },
+    {
+     "from": "Node collab server",
+     "to": "Live collaboration",
+     "kind": "invia",
+     "data": "new mode sent to every participant",
+     "cite": "workers/collab-node/src/server.ts:623",
+     "has": "broadcast(session, { type: \"mode\""
     }
    ]
   },
@@ -3686,26 +4809,26 @@
     {
      "from": "GIS user",
      "to": "Add data dialogs",
-     "data": "drawn bounding box and zoom range",
+     "data": "drawn bounding box and zoom range, then Extract",
      "kind": "attiva",
-     "cite": "apps/geolibre-desktop/src/lib/basemap-extract.ts:21",
-     "has": "DEFAULT_ARCHIVE_URL"
+     "cite": "apps/geolibre-desktop/src/components/layout/BasemapExtractPanel.tsx:1382",
+     "has": "onClick={() =>"
     },
     {
      "from": "Add data dialogs",
      "to": "Tiles relay",
      "data": "HTTP range requests to /pmtiles/*",
      "kind": "chiama",
-     "cite": "apps/geolibre-desktop/src/lib/basemap-extract.ts:13",
-     "has": "PLANET_PROXY_PREFIX"
+     "cite": "apps/geolibre-desktop/src/components/layout/BasemapExtractPanel.tsx:542",
+     "has": "extractPmtiles("
     },
     {
      "from": "Tiles relay",
      "to": "Geospatial data catalogs",
      "data": "forwarded PMTiles range fetch to build.protomaps.com",
      "kind": "chiama",
-     "cite": "workers/tiles/src/routes/pmtiles.ts:5",
-     "has": "https://build.protomaps.com"
+     "cite": "workers/tiles/src/allowlisted-fetch.ts:148",
+     "has": "fetchImpl(target"
     },
     {
      "from": "Add data dialogs",
@@ -3720,16 +4843,16 @@
      "to": "App local data folder",
      "data": "extracted PMTiles/MBTiles archive and manifest",
      "kind": "scrive",
-     "cite": "apps/geolibre-desktop/src-tauri/src/offline_package_commands.rs:242",
-     "has": "fn extract_native_mbtiles_package("
+     "cite": "apps/geolibre-desktop/src-tauri/src/offline_packages.rs:321",
+     "has": "write_all("
     },
     {
      "from": "Add data dialogs",
      "to": "Browser local storage",
      "data": "cached basemap tiles in browser CacheStorage",
      "kind": "scrive",
-     "cite": "apps/geolibre-desktop/src/lib/offline-regions.ts:221",
-     "has": "caches.open(BASEMAP_CACHE_NAME)"
+     "cite": "apps/geolibre-desktop/src/lib/offline-tiles.ts:598",
+     "has": "await fetch("
     }
    ]
   },
@@ -3746,7 +4869,8 @@
     "Client processing",
     "Database bridge API",
     "Postgres",
-    "ArcGIS"
+    "ArcGIS",
+    "Core store and schema"
    ],
    "entries": [
     {
@@ -3765,53 +4889,74 @@
      "node": "ArcGIS",
      "kind": "state change",
      "what": "replayed ArcGIS FeatureServer edits apply"
+    },
+    {
+     "node": "Browser local storage",
+     "kind": "state change",
+     "what": "edits made while offline wait in the IndexedDB outbox"
     }
    ],
    "arrows": [
+    {
+     "from": "Core store and schema",
+     "to": "Field collection and GPS tracking",
+     "kind": "trasferisce",
+     "data": "layer edits saved while offline",
+     "cite": "apps/geolibre-desktop/src/lib/edit-sync/outbox-save.ts:98",
+     "has": "enqueue(input)"
+    },
+    {
+     "from": "Field collection and GPS tracking",
+     "to": "Browser local storage",
+     "kind": "scrive",
+     "data": "queued edit batch in the IndexedDB outbox",
+     "cite": "apps/geolibre-desktop/src/lib/edit-sync/edit-outbox-store.ts:91",
+     "has": "store.put(entry)"
+    },
     {
      "from": "Browser local storage",
      "to": "Field collection and GPS tracking",
      "data": "pending outbox edit batches",
      "kind": "legge",
-     "cite": "apps/geolibre-desktop/src/hooks/useEditOutboxRunner.ts:7",
-     "has": "export function useEditOutboxRunner(): void"
+     "cite": "apps/geolibre-desktop/src/lib/edit-sync/edit-outbox-runner.ts:301",
+     "has": "await loadOutbox();"
     },
     {
      "from": "Field collection and GPS tracking",
      "to": "Client processing",
-     "data": "PostGIS write-back request",
      "kind": "chiama",
-     "cite": "apps/geolibre-desktop/src/lib/edit-sync/postgis-edit-sync.ts:375",
-     "has": "async fetchRemote("
+     "data": "PostGIS write-back request",
+     "cite": "apps/geolibre-desktop/src/lib/edit-sync/postgis-edit-sync.ts:448",
+     "has": "write"
     },
     {
      "from": "Client processing",
      "to": "Database bridge API",
-     "data": "POST /postgis/write",
      "kind": "chiama",
+     "data": "POST /postgis/write",
      "cite": "packages/processing/src/sidecar-client.ts:1113",
-     "has": "sidecarFetch(`${baseUrl}/postgis/write`"
+     "has": "/postgis/write`"
     },
     {
      "from": "Database bridge API",
      "to": "Postgres",
-     "data": "SQL INSERT/UPDATE/DELETE transaction",
      "kind": "scrive",
-     "cite": "backend/geolibre_server/geolibre_server/app/postgis.py:263",
-     "has": "psycopg.connect("
+     "data": "SQL INSERT/UPDATE/DELETE transaction",
+     "cite": "backend/geolibre_server/geolibre_server/app/postgis.py:865",
+     "has": "conn.commit()"
     },
     {
      "from": "Field collection and GPS tracking",
      "to": "ArcGIS",
      "data": "applyEdits sync request",
      "kind": "chiama",
-     "cite": "apps/geolibre-desktop/src/lib/arcgis-fetch.ts:132",
-     "has": "\"fetch_arcgis_response\""
+     "cite": "apps/geolibre-desktop/src/lib/edit-sync/arcgis-edit-sync.ts:438",
+     "has": "session.applyEdits"
     }
    ]
   },
   {
-   "name": "Allowlisted geospatial catalog and live-feed relay",
+   "name": "Geospatial catalog and live-feed query",
    "area": "integrazioni esterne",
    "types": [
     "funzionale"
@@ -3844,40 +4989,164 @@
      "to": "Built-in plugins",
      "data": "catalog search or plugin activation",
      "kind": "attiva",
-     "cite": "packages/plugins/src/builtin-plugins.ts:84",
-     "has": "export const loadBuiltInPluginModule"
+     "cite": "apps/geolibre-desktop/src/components/layout/toolbar/PluginsMenu.tsx:126",
+     "has": "toggle(p.id, appApi)"
     },
     {
      "from": "Built-in plugins",
      "to": "Tiles relay",
      "data": "POST /overpass, /earthdata/download, /odp/*, /source-coop/*, live feed requests",
      "kind": "chiama",
-     "cite": "packages/plugins/src/plugins/osm-downloader-api.ts:18",
-     "has": "https://tiles.geolibre.app/overpass"
+     "cite": "packages/plugins/src/plugins/osm-downloader-api.ts:332",
+     "has": "fetchImpl(endpoint, {"
     },
     {
      "from": "Tiles relay",
      "to": "Geospatial data catalogs",
      "data": "allowlisted upstream requests",
      "kind": "chiama",
-     "cite": "workers/tiles/src/routes/overpass.ts:4",
-     "has": "OVERPASS_API_UPSTREAM"
+     "cite": "workers/tiles/src/allowlisted-fetch.ts:148",
+     "has": "fetchImpl(target"
     },
     {
      "from": "Built-in plugins",
      "to": "Google Earth Engine",
      "data": "OAuth sign-in and satellite imagery requests",
      "kind": "chiama",
-     "cite": "packages/plugins/src/plugins/earth-engine-auth.ts:336",
-     "has": "\"start_earth_engine_oauth\""
+     "cite": "packages/plugins/src/plugins/earth-engine-auth.ts:357",
+     "has": "import(\"@google/earthengine\")"
     },
     {
      "from": "Built-in plugins",
      "to": "Google Maps",
-     "data": "Street View and geocoding requests",
+     "data": "Photorealistic 3D Tiles requests",
      "kind": "chiama",
-     "cite": "apps/geolibre-desktop/src-tauri/capabilities/default.json:64",
-     "has": "https://maps.googleapis.com/*"
+     "cite": "packages/plugins/src/plugins/maplibre-3d-tiles.ts:124",
+     "has": "url: GOOGLE_PHOTOREALISTIC_TILES_URL"
+    }
+   ]
+  },
+  {
+   "name": "Earthdata granule download to disk",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "GIS user",
+    "Built-in plugins",
+    "Native HTTP and auth bridge",
+    "Geospatial data catalogs",
+    "Local files"
+   ],
+   "entries": [
+    {
+     "node": "Built-in plugins",
+     "kind": "controllo dell'interfaccia",
+     "what": "user downloads a NASA Earthdata granule"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Local files",
+     "kind": "state change",
+     "what": "the granule files are saved in the chosen folder"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "GIS user",
+     "to": "Built-in plugins",
+     "kind": "attiva",
+     "data": "granule to download",
+     "cite": "packages/plugins/src/plugins/maplibre-earthaccess.ts:1190",
+     "has": "transferGranule(granule, \"all\")"
+    },
+    {
+     "from": "Built-in plugins",
+     "to": "Native HTTP and auth bridge",
+     "kind": "chiama",
+     "data": "native download request",
+     "cite": "apps/geolibre-desktop/src/lib/remote-download.ts:81",
+     "has": "\"download_remote_file\""
+    },
+    {
+     "from": "Native HTTP and auth bridge",
+     "to": "Geospatial data catalogs",
+     "kind": "chiama",
+     "data": "request of the file",
+     "cite": "apps/geolibre-desktop/src-tauri/src/remote_download.rs:299",
+     "has": ".send()"
+    },
+    {
+     "from": "Native HTTP and auth bridge",
+     "to": "Local files",
+     "kind": "scrive",
+     "data": "downloaded file",
+     "cite": "apps/geolibre-desktop/src-tauri/src/remote_download.rs:382",
+     "has": "fs::rename(&part.path, &destination)"
+    }
+   ]
+  },
+  {
+   "name": "Google Earth Engine sign-in",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "GIS user",
+    "Built-in plugins",
+    "Native HTTP and auth bridge",
+    "Google Earth Engine"
+   ],
+   "entries": [
+    {
+     "node": "Built-in plugins",
+     "kind": "controllo dell'interfaccia",
+     "what": "user signs in to Earth Engine from the desktop plugin"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Built-in plugins",
+     "kind": "state change",
+     "what": "the plugin holds a Google access token for Earth Engine requests"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "GIS user",
+     "to": "Built-in plugins",
+     "kind": "attiva",
+     "data": "Earth Engine sign-in",
+     "cite": "packages/plugins/src/plugins/earth-engine-auth.ts:349",
+     "has": "openUrl("
+    },
+    {
+     "from": "Built-in plugins",
+     "to": "Native HTTP and auth bridge",
+     "kind": "chiama",
+     "data": "start of the loopback OAuth session",
+     "cite": "packages/plugins/src/plugins/earth-engine-auth.ts:336",
+     "has": "\"start_earth_engine_oauth\""
+    },
+    {
+     "from": "Native HTTP and auth bridge",
+     "to": "Google Earth Engine",
+     "kind": "usa",
+     "data": "Google sign-in page served on loopback",
+     "cite": "apps/geolibre-desktop/src-tauri/src/earth_engine_oauth.rs:575",
+     "has": "accounts.google.com"
+    },
+    {
+     "from": "Native HTTP and auth bridge",
+     "to": "Built-in plugins",
+     "kind": "trasferisce",
+     "data": "access token of the finished session",
+     "cite": "packages/plugins/src/plugins/earth-engine-auth.ts:366",
+     "has": "poll"
     }
    ]
   },
@@ -3894,7 +5163,9 @@
     "Database bridge API",
     "Mobile location and GNSS bridge",
     "Postgres",
-    "Microsoft SQL Server"
+    "Microsoft SQL Server",
+    "Native process manager",
+    "GitHub"
    ],
    "entries": [
     {
@@ -3921,16 +5192,16 @@
      "to": "Add data dialogs",
      "data": "database connection and table selection",
      "kind": "attiva",
-     "cite": "apps/geolibre-desktop/src/components/layout/AddDataDialog.tsx:181",
-     "has": "export function AddDataDialog({"
+     "cite": "apps/geolibre-desktop/src/components/layout/add-data/sources/PostgresSource.tsx:534",
+     "has": "onClick"
     },
     {
      "from": "Add data dialogs",
      "to": "Client processing",
      "data": "list/read/write spatial database requests",
      "kind": "chiama",
-     "cite": "packages/processing/src/sidecar-client.ts:1039",
-     "has": "sidecarFetch(`${baseUrl}/postgis/tables`"
+     "cite": "apps/geolibre-desktop/src/components/layout/add-data/sources/PostgresSource.tsx:206",
+     "has": "listPostgisTables("
     },
     {
      "from": "Client processing",
@@ -3969,8 +5240,799 @@
      "to": "Postgres",
      "data": "tokio-postgres ST_AsMVT tile queries",
      "kind": "chiama",
-     "cite": "apps/geolibre-desktop/src-tauri/src/postgis_tiles.rs:302",
-     "has": "fn postgis_tiles_tile("
+     "cite": "apps/geolibre-desktop/src-tauri/src/postgis_tiles.rs:317",
+     "has": ".query_one(&plan.sql"
+    },
+    {
+     "from": "Add data dialogs",
+     "to": "Native process manager",
+     "kind": "chiama",
+     "data": "start of the local Martin tile server on desktop",
+     "cite": "apps/geolibre-desktop/src/lib/martin.ts:62",
+     "has": "invoke"
+    },
+    {
+     "from": "Native process manager",
+     "to": "GitHub",
+     "kind": "chiama",
+     "data": "download of the pinned Martin release on first use",
+     "cite": "apps/geolibre-desktop/src-tauri/src/martin.rs:350",
+     "has": ".get("
+    },
+    {
+     "from": "Native process manager",
+     "to": "Postgres",
+     "kind": "usa",
+     "data": "Martin process started with the connection string",
+     "cite": "apps/geolibre-desktop/src-tauri/src/martin.rs:498",
+     "has": "spawn_managed_child"
+    }
+   ]
+  },
+  {
+   "name": "Project file open and save",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "GIS user",
+    "Map workspace",
+    "Local files",
+    "Core store and schema",
+    "Native file and media bridge"
+   ],
+   "entries": [
+    {
+     "node": "Map workspace",
+     "kind": "controllo dell'interfaccia",
+     "what": "user opens or saves a project"
+    },
+    {
+     "node": "Native file and media bridge",
+     "kind": "evento del sistema operativo",
+     "what": "the system opens a project file with the desktop app"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Core store and schema",
+     "kind": "state change",
+     "what": "the opened project replaces the workspace"
+    },
+    {
+     "node": "Local files",
+     "kind": "state change",
+     "what": "the project document is written"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "GIS user",
+     "to": "Map workspace",
+     "kind": "attiva",
+     "data": "Open or Save",
+     "cite": "apps/geolibre-desktop/src/components/layout/toolbar/ProjectMenu.tsx:270",
+     "has": "onSelect={onOpenFromFile}"
+    },
+    {
+     "from": "Local files",
+     "to": "Map workspace",
+     "kind": "legge",
+     "data": ".geolibre.json document",
+     "cite": "apps/geolibre-desktop/src/hooks/useProjectFileActions.ts:700",
+     "has": "openProjectFile"
+    },
+    {
+     "from": "Map workspace",
+     "to": "Core store and schema",
+     "kind": "scrive",
+     "data": "validated project",
+     "cite": "apps/geolibre-desktop/src/hooks/useProjectFileActions.ts:717",
+     "has": "loadProject("
+    },
+    {
+     "from": "Map workspace",
+     "to": "Local files",
+     "kind": "scrive",
+     "data": "serialized project",
+     "cite": "apps/geolibre-desktop/src/lib/file-io/project-files.ts:355",
+     "has": "writeTextFile(projectPath"
+    },
+    {
+     "from": "Native file and media bridge",
+     "to": "Map workspace",
+     "kind": "invia",
+     "data": "path of the project the system launched",
+     "cite": "apps/geolibre-desktop/src-tauri/src/project_launch.rs:106",
+     "has": "emit"
+    }
+   ]
+  },
+  {
+   "name": "Layer export to a data file",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "GIS user",
+    "Map workspace",
+    "Local files"
+   ],
+   "entries": [
+    {
+     "node": "Map workspace",
+     "kind": "controllo dell'interfaccia",
+     "what": "user chooses an export format in the attribute table"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Local files",
+     "kind": "state change",
+     "what": "the features are saved as GeoJSON, GeoParquet, GeoPackage, or KML"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "GIS user",
+     "to": "Map workspace",
+     "kind": "attiva",
+     "data": "export format",
+     "cite": "apps/geolibre-desktop/src/components/panels/AttributeTable.tsx:1645",
+     "has": "exportLayer(\"geojson\")"
+    },
+    {
+     "from": "Map workspace",
+     "to": "Local files",
+     "kind": "scrive",
+     "data": "text file of the exported features",
+     "cite": "apps/geolibre-desktop/src/lib/vector-export.ts:280",
+     "has": "saveTextFileWithFallback("
+    },
+    {
+     "from": "Map workspace",
+     "to": "Local files",
+     "kind": "scrive",
+     "data": "binary file of the exported features",
+     "cite": "apps/geolibre-desktop/src/lib/vector-export.ts:305",
+     "has": "saveBinaryFileWithFallback("
+    }
+   ]
+  },
+  {
+   "name": "Standalone HTML map export",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "GIS user",
+    "Map workspace",
+    "Core store and schema",
+    "Local files"
+   ],
+   "entries": [
+    {
+     "node": "Map workspace",
+     "kind": "controllo dell'interfaccia",
+     "what": "user exports the project as a web page"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Local files",
+     "kind": "state change",
+     "what": "an HTML page that opens the map is saved"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "GIS user",
+     "to": "Map workspace",
+     "kind": "attiva",
+     "data": "Export HTML command",
+     "cite": "apps/geolibre-desktop/src/components/layout/toolbar/ProjectMenu.tsx:183",
+     "has": "onSelect: onExportHtml"
+    },
+    {
+     "from": "Core store and schema",
+     "to": "Map workspace",
+     "kind": "legge",
+     "data": "project with its embedded layers",
+     "cite": "apps/geolibre-desktop/src/hooks/useProjectFileActions.ts:2594",
+     "has": "buildEmbeddedProject(projectName)"
+    },
+    {
+     "from": "Map workspace",
+     "to": "Local files",
+     "kind": "scrive",
+     "data": "self-contained HTML page",
+     "cite": "apps/geolibre-desktop/src/hooks/useProjectFileActions.ts:2608",
+     "has": "saveTextFileWithFallback(html"
+    }
+   ]
+  },
+  {
+   "name": "Location link opening on the map",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Desktop and mobile shell",
+    "Map workspace",
+    "Core store and schema"
+   ],
+   "entries": [
+    {
+     "node": "Desktop and mobile shell",
+     "kind": "evento del sistema operativo",
+     "what": "Android opens a geo: link with the app"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Core store and schema",
+     "kind": "state change",
+     "what": "the map moves to the linked location"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Desktop and mobile shell",
+     "to": "Map workspace",
+     "kind": "invia",
+     "data": "geo: address received by the shell",
+     "cite": "apps/geolibre-desktop/src/lib/native-coordinate-open.ts:25",
+     "has": "onOpenUrl((urls)"
+    },
+    {
+     "from": "Map workspace",
+     "to": "Core store and schema",
+     "kind": "scrive",
+     "data": "new centre and zoom of the map",
+     "cite": "apps/geolibre-desktop/src/lib/native-coordinate-open.ts:22",
+     "has": "setMapView(location)"
+    }
+   ]
+  },
+  {
+   "name": "Automatic project snapshots and crash recovery",
+   "area": "dati dell'utente",
+   "types": [
+    "operativo",
+    "dati"
+   ],
+   "nodes": [
+    "Core store and schema",
+    "Map workspace",
+    "Browser local storage"
+   ],
+   "entries": [
+    {
+     "node": "Core store and schema",
+     "kind": "cambio di un dato",
+     "what": "the project changes and the snapshot delay elapses"
+    },
+    {
+     "node": "Map workspace",
+     "kind": "avvio di un processo",
+     "what": "the app starts after a session that did not close"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Browser local storage",
+     "kind": "state change",
+     "what": "a project snapshot is kept"
+    },
+    {
+     "node": "Map workspace",
+     "kind": "returned value",
+     "what": "the last snapshot is offered for recovery"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Core store and schema",
+     "to": "Map workspace",
+     "kind": "attiva",
+     "data": "project change that schedules a snapshot",
+     "cite": "apps/geolibre-desktop/src/hooks/useProjectHistory.ts:156",
+     "has": "setTimeout"
+    },
+    {
+     "from": "Map workspace",
+     "to": "Browser local storage",
+     "kind": "scrive",
+     "data": "project snapshot",
+     "cite": "apps/geolibre-desktop/src/hooks/useProjectHistory.ts:199",
+     "has": "addProjectSnapshot("
+    },
+    {
+     "from": "Browser local storage",
+     "to": "Map workspace",
+     "kind": "legge",
+     "data": "snapshot of the interrupted session",
+     "cite": "apps/geolibre-desktop/src/hooks/useProjectHistory.ts:113",
+     "has": "setRecoverySnapshot("
+    }
+   ]
+  },
+  {
+   "name": "Address geocoding",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "GIS user",
+    "Processing and Model Builder",
+    "Geospatial data catalogs",
+    "Core store and schema"
+   ],
+   "entries": [
+    {
+     "node": "Processing and Model Builder",
+     "kind": "controllo dell'interfaccia",
+     "what": "user geocodes a table of addresses"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Core store and schema",
+     "kind": "state change",
+     "what": "matched addresses become a point layer"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "GIS user",
+     "to": "Processing and Model Builder",
+     "kind": "attiva",
+     "data": "address table and provider",
+     "cite": "apps/geolibre-desktop/src/components/processing/GeocodeDialog.tsx:394",
+     "has": "onClick={handleRun}"
+    },
+    {
+     "from": "Processing and Model Builder",
+     "to": "Geospatial data catalogs",
+     "kind": "chiama",
+     "data": "address query to the chosen geocoder",
+     "cite": "apps/geolibre-desktop/src/components/processing/GeocodeDialog.tsx:214",
+     "has": "geocodeForward("
+    },
+    {
+     "from": "Processing and Model Builder",
+     "to": "Core store and schema",
+     "kind": "scrive",
+     "data": "geocoded point layer",
+     "cite": "apps/geolibre-desktop/src/components/processing/GeocodeDialog.tsx:246",
+     "has": "addGeoJsonLayer("
+    }
+   ]
+  },
+  {
+   "name": "Isochrone and route analysis",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "GIS user",
+    "Processing and Model Builder",
+    "Geospatial data catalogs",
+    "Core store and schema"
+   ],
+   "entries": [
+    {
+     "node": "Processing and Model Builder",
+     "kind": "controllo dell'interfaccia",
+     "what": "user computes an isochrone, a travel matrix, or a route"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Core store and schema",
+     "kind": "state change",
+     "what": "the network result becomes a layer"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "GIS user",
+     "to": "Processing and Model Builder",
+     "kind": "attiva",
+     "data": "points, travel mode, and limits",
+     "cite": "apps/geolibre-desktop/src/components/processing/NetworkToolsDialog.tsx:406",
+     "has": "onClick"
+    },
+    {
+     "from": "Processing and Model Builder",
+     "to": "Geospatial data catalogs",
+     "kind": "chiama",
+     "data": "request to the Valhalla endpoint",
+     "cite": "packages/core/src/routing.ts:332",
+     "has": "await fetch("
+    },
+    {
+     "from": "Processing and Model Builder",
+     "to": "Core store and schema",
+     "kind": "scrive",
+     "data": "isochrone, matrix, or route layer",
+     "cite": "apps/geolibre-desktop/src/components/processing/NetworkToolsDialog.tsx:189",
+     "has": "addGeoJsonLayer("
+    }
+   ]
+  },
+  {
+   "name": "In-browser object detection",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "GIS user",
+    "Processing and Model Builder",
+    "CDN runtime engines",
+    "Browser local storage",
+    "Core store and schema"
+   ],
+   "entries": [
+    {
+     "node": "Processing and Model Builder",
+     "kind": "controllo dell'interfaccia",
+     "what": "user detects objects in the map image"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Core store and schema",
+     "kind": "state change",
+     "what": "detected objects become a polygon layer"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "GIS user",
+     "to": "Processing and Model Builder",
+     "kind": "attiva",
+     "data": "model and confidence threshold",
+     "cite": "apps/geolibre-desktop/src/components/processing/ObjectDetectionDialog.tsx:737",
+     "has": "onClick={() => void handleRun()}"
+    },
+    {
+     "from": "Processing and Model Builder",
+     "to": "CDN runtime engines",
+     "kind": "chiama",
+     "data": "ONNX model download on first use",
+     "cite": "apps/geolibre-desktop/src/lib/detection-models.ts:178",
+     "has": "fetch("
+    },
+    {
+     "from": "Processing and Model Builder",
+     "to": "Browser local storage",
+     "kind": "scrive",
+     "data": "model kept in CacheStorage",
+     "cite": "apps/geolibre-desktop/src/lib/detection-models.ts:185",
+     "has": "cache.put("
+    },
+    {
+     "from": "Processing and Model Builder",
+     "to": "Core store and schema",
+     "kind": "scrive",
+     "data": "detections",
+     "cite": "apps/geolibre-desktop/src/components/processing/ObjectDetectionDialog.tsx:435",
+     "has": "addGeoJsonLayer("
+    }
+   ]
+  },
+  {
+   "name": "Remote OGC API process execution",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "GIS user",
+    "Processing and Model Builder",
+    "Native HTTP and auth bridge",
+    "Geospatial data catalogs",
+    "Core store and schema"
+   ],
+   "entries": [
+    {
+     "node": "Processing and Model Builder",
+     "kind": "controllo dell'interfaccia",
+     "what": "user runs a process of an OGC API Processes server"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Core store and schema",
+     "kind": "state change",
+     "what": "the process output becomes a layer"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "GIS user",
+     "to": "Processing and Model Builder",
+     "kind": "attiva",
+     "data": "server, process, and inputs",
+     "cite": "apps/geolibre-desktop/src/components/processing/OgcProcessesDialog.tsx:370",
+     "has": "client.execute()"
+    },
+    {
+     "from": "Processing and Model Builder",
+     "to": "Native HTTP and auth bridge",
+     "kind": "chiama",
+     "data": "process request on desktop",
+     "cite": "apps/geolibre-desktop/src/lib/ogc-process-http.ts:88",
+     "has": "requestOgcProcess(url"
+    },
+    {
+     "from": "Native HTTP and auth bridge",
+     "to": "Geospatial data catalogs",
+     "kind": "chiama",
+     "data": "OGC API Processes request",
+     "cite": "apps/geolibre-desktop/src-tauri/src/ogc_process_http.rs:200",
+     "has": "send()"
+    },
+    {
+     "from": "Processing and Model Builder",
+     "to": "Core store and schema",
+     "kind": "scrive",
+     "data": "process result layer",
+     "cite": "apps/geolibre-desktop/src/lib/ogc-process-results.ts:193",
+     "has": "addGeoJsonLayer("
+    }
+   ]
+  },
+  {
+   "name": "ArcGIS account sign-in",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "GIS user",
+    "Add data dialogs",
+    "ArcGIS"
+   ],
+   "entries": [
+    {
+     "node": "Add data dialogs",
+     "kind": "controllo dell'interfaccia",
+     "what": "user signs in to ArcGIS Online or Enterprise"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Add data dialogs",
+     "kind": "state change",
+     "what": "private ArcGIS items can be browsed with the user token"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "GIS user",
+     "to": "Add data dialogs",
+     "kind": "attiva",
+     "data": "ArcGIS sign-in",
+     "cite": "apps/geolibre-desktop/src/components/layout/add-data/sources/ArcGISSignInSection.tsx:41",
+     "has": "signInToArcGIS("
+    },
+    {
+     "from": "Add data dialogs",
+     "to": "ArcGIS",
+     "kind": "chiama",
+     "data": "OAuth authorization page",
+     "cite": "apps/geolibre-desktop/src/lib/arcgis-oauth.ts:355",
+     "has": "openUrl("
+    },
+    {
+     "from": "ArcGIS",
+     "to": "Add data dialogs",
+     "kind": "trasferisce",
+     "data": "access and refresh tokens",
+     "cite": "apps/geolibre-desktop/src/lib/arcgis-oauth.ts:256",
+     "has": "fetch"
+    }
+   ]
+  },
+  {
+   "name": "ChatGPT account sign-in",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "GIS user",
+    "AI assistant panel",
+    "Native HTTP and auth bridge",
+    "AI model providers",
+    "OS credential store"
+   ],
+   "entries": [
+    {
+     "node": "AI assistant panel",
+     "kind": "controllo dell'interfaccia",
+     "what": "user signs in with a ChatGPT account on desktop"
+    }
+   ],
+   "effects": [
+    {
+     "node": "OS credential store",
+     "kind": "state change",
+     "what": "the account tokens are kept in the system keychain"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "GIS user",
+     "to": "AI assistant panel",
+     "kind": "attiva",
+     "data": "ChatGPT sign-in",
+     "cite": "apps/geolibre-desktop/src/components/ChatGptAccount.tsx:125",
+     "has": "signIn(false)"
+    },
+    {
+     "from": "AI assistant panel",
+     "to": "Native HTTP and auth bridge",
+     "kind": "chiama",
+     "data": "start of the loopback sign-in",
+     "cite": "apps/geolibre-desktop/src/lib/assistant/chatgpt.ts:159",
+     "has": "\"chatgpt_sign_in_start\""
+    },
+    {
+     "from": "Native HTTP and auth bridge",
+     "to": "AI model providers",
+     "kind": "chiama",
+     "data": "authorization code exchange at the OpenAI token endpoint",
+     "cite": "apps/geolibre-desktop/src-tauri/src/chatgpt_auth.rs:679",
+     "has": ".post("
+    },
+    {
+     "from": "Native HTTP and auth bridge",
+     "to": "OS credential store",
+     "kind": "scrive",
+     "data": "ChatGPT account tokens",
+     "cite": "apps/geolibre-desktop/src-tauri/src/chatgpt_auth.rs:639",
+     "has": "keychain"
+    }
+   ]
+  },
+  {
+   "name": "AWS profile access to S3 data",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Add data dialogs",
+    "Native HTTP and auth bridge",
+    "Local files",
+    "AWS IAM Identity Center",
+    "AWS S3"
+   ],
+   "entries": [
+    {
+     "node": "Add data dialogs",
+     "kind": "controllo dell'interfaccia",
+     "what": "user adds an S3 dataset with a local AWS profile"
+    }
+   ],
+   "effects": [
+    {
+     "node": "AWS S3",
+     "kind": "returned value",
+     "what": "private S3 objects are read through signed URLs"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Add data dialogs",
+     "to": "Native HTTP and auth bridge",
+     "kind": "chiama",
+     "data": "temporary credentials of the chosen AWS profile",
+     "cite": "apps/geolibre-desktop/src/lib/s3-signer.ts:117",
+     "has": "\"aws_resolve_credentials\""
+    },
+    {
+     "from": "Local files",
+     "to": "Native HTTP and auth bridge",
+     "kind": "legge",
+     "data": "AWS profile and SSO cache files",
+     "cite": "apps/geolibre-desktop/src-tauri/src/aws_credentials.rs:169",
+     "has": "read_to_string"
+    },
+    {
+     "from": "Native HTTP and auth bridge",
+     "to": "AWS IAM Identity Center",
+     "kind": "chiama",
+     "data": "SSO token refresh and role credentials",
+     "cite": "apps/geolibre-desktop/src-tauri/src/aws_credentials.rs:447",
+     "has": "oidc.{sso_region}"
+    },
+    {
+     "from": "Add data dialogs",
+     "to": "AWS S3",
+     "kind": "usa",
+     "data": "signed object URL",
+     "cite": "apps/geolibre-desktop/src/lib/s3-signer.ts:463",
+     "has": "await signer.presign({"
+    }
+   ]
+  },
+  {
+   "name": "Embedded map control through the SDK",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Host web page",
+    "UI primitives and embed SDK",
+    "Web app",
+    "Core store and schema"
+   ],
+   "entries": [
+    {
+     "node": "UI primitives and embed SDK",
+     "kind": "messaggio",
+     "what": "the host page calls a method of the embed SDK"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Core store and schema",
+     "kind": "state change",
+     "what": "the embedded map loads a project or changes view"
+    },
+    {
+     "node": "Host web page",
+     "kind": "returned value",
+     "what": "the call resolves with the reply of the embedded app"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Host web page",
+     "to": "UI primitives and embed SDK",
+     "kind": "chiama",
+     "data": "embed SDK method",
+     "cite": "packages/embed/src/index.ts:217",
+     "has": "load"
+    },
+    {
+     "from": "UI primitives and embed SDK",
+     "to": "Web app",
+     "kind": "invia",
+     "data": "command over postMessage",
+     "cite": "packages/embed/src/index.ts:179",
+     "has": "postMessage("
+    },
+    {
+     "from": "Web app",
+     "to": "Core store and schema",
+     "kind": "scrive",
+     "data": "project or view requested by the host",
+     "cite": "apps/geolibre-desktop/src/hooks/useEmbedApi.ts:225",
+     "has": "loadProjectFromUrl("
+    },
+    {
+     "from": "Web app",
+     "to": "UI primitives and embed SDK",
+     "kind": "trasferisce",
+     "data": "reply and events over postMessage",
+     "cite": "apps/geolibre-desktop/src/hooks/useEmbedApi.ts:101",
+     "has": "postMessage("
     }
    ]
   },
@@ -4019,8 +6081,8 @@
      "to": "Settings and plugins",
      "data": "open Manage Plugins and install plugin",
      "kind": "attiva",
-     "cite": "apps/geolibre-desktop/src/components/layout/ManagePluginsDialog.tsx:570",
-     "has": "https://plugins.geolibre.app"
+     "cite": "apps/geolibre-desktop/src/components/layout/ManagePluginsDialog.tsx:783",
+     "has": "onClick={() => installUrl("
     },
     {
      "from": "Settings and plugins",
@@ -4033,18 +6095,18 @@
     {
      "from": "Plugin registry",
      "to": "Settings and plugins",
-     "data": "plugin catalog, blocklist, and bundle archive",
+     "data": "plugin catalog and blocklist",
      "kind": "legge",
-     "cite": "apps/geolibre-desktop/src/lib/plugin-registry.ts:83",
-     "has": "fetchPluginRegistry("
+     "cite": "apps/geolibre-desktop/src/lib/plugin-blocklist.ts:141",
+     "has": "fetch("
     },
     {
      "from": "Settings and plugins",
      "to": "Native file and media bridge",
      "data": "install_external_plugin_archive on desktop",
      "kind": "chiama",
-     "cite": "apps/geolibre-desktop/src-tauri/src/plugins_io.rs:123",
-     "has": "fn install_external_plugin_archive("
+     "cite": "apps/geolibre-desktop/src/hooks/usePlugins.ts:575",
+     "has": "\"install_external_plugin_archive\""
     },
     {
      "from": "Native file and media bridge",
@@ -4059,8 +6121,61 @@
      "to": "Browser local storage",
      "data": "plugin archive persisted in IndexedDB on web",
      "kind": "scrive",
-     "cite": "apps/geolibre-desktop/src/lib/plugin-archive-store.ts:27",
-     "has": "indexedDB"
+     "cite": "apps/geolibre-desktop/src/lib/plugin-archive-store.ts:60",
+     "has": ".put(record)"
+    }
+   ]
+  },
+  {
+   "name": "Whitebox translation pack installation",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "GIS user",
+    "Settings and plugins",
+    "Language pack service",
+    "Browser local storage"
+   ],
+   "entries": [
+    {
+     "node": "Settings and plugins",
+     "kind": "controllo dell'interfaccia",
+     "what": "user downloads the translation pack of the chosen language"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Browser local storage",
+     "kind": "state change",
+     "what": "the pack is kept in IndexedDB and used for the tool names"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "GIS user",
+     "to": "Settings and plugins",
+     "kind": "attiva",
+     "data": "Download in the language section",
+     "cite": "apps/geolibre-desktop/src/components/layout/settings/LanguageSection.tsx:110",
+     "has": "onClick={handleLanguagePackDownload}"
+    },
+    {
+     "from": "Settings and plugins",
+     "to": "Language pack service",
+     "kind": "chiama",
+     "data": "translation pack of the language",
+     "cite": "apps/geolibre-desktop/src/lib/language-pack.ts:244",
+     "has": "await fetchImpl(sourceUrl"
+    },
+    {
+     "from": "Settings and plugins",
+     "to": "Browser local storage",
+     "kind": "scrive",
+     "data": "validated pack",
+     "cite": "apps/geolibre-desktop/src/lib/language-pack-store.ts:73",
+     "has": ".put(record)"
     }
    ]
   },
@@ -4101,24 +6216,24 @@
      "to": "SCIM provisioning API",
      "data": "SCIM 2.0 user and group sync requests with Bearer SCIM token",
      "kind": "chiama",
-     "cite": "backend/geolibre_server_api/geolibre_server_api/scim.py:783",
-     "has": "prefix=\"/scim/v2/{organization_id}\""
+     "cite": "backend/geolibre_server_api/geolibre_server_api/scim.py:870",
+     "has": "@router.post(\"/Users\")"
     },
     {
      "from": "SCIM provisioning API",
      "to": "Account",
      "data": "provisioned user and SCIM mapping",
      "kind": "scrive",
-     "cite": "backend/geolibre_server_api/geolibre_server_api/scim.py:870",
-     "has": "@router.post(\"/Users\")"
+     "cite": "backend/geolibre_server_api/geolibre_server_api/scim.py:915",
+     "has": "session.add("
     },
     {
      "from": "SCIM provisioning API",
      "to": "Group",
      "data": "provisioned group and membership updates",
      "kind": "scrive",
-     "cite": "backend/geolibre_server_api/geolibre_server_api/scim.py:1064",
-     "has": "@router.post(\"/Groups\")"
+     "cite": "backend/geolibre_server_api/geolibre_server_api/scim.py:1087",
+     "has": "session.add("
     }
    ]
   },
@@ -4229,16 +6344,335 @@
      "to": "External OIDC provider",
      "data": "GET /.well-known/openid-configuration validation",
      "kind": "chiama",
-     "cite": "backend/geolibre_server_api/geolibre_server_api/enterprise_admin.py:156",
-     "has": "/.well-known/openid-configuration"
+     "cite": "backend/geolibre_server_api/geolibre_server_api/enterprise_admin.py:413",
+     "has": "discover_endpoints("
     },
     {
      "from": "Organizations and groups API",
      "to": "Organization",
-     "data": "encrypted IdP record, security policy, and audit log entry",
+     "data": "encrypted identity provider record",
      "kind": "scrive",
-     "cite": "backend/geolibre_server_api/geolibre_server_api/enterprise_admin.py:426",
-     "has": "OrganizationIdentityProvider("
+     "cite": "backend/geolibre_server_api/geolibre_server_api/enterprise_admin.py:432",
+     "has": "session.add(provider)"
+    },
+    {
+     "from": "Organization administrator",
+     "to": "Organizations and groups API",
+     "kind": "chiama",
+     "data": "password, MFA, and SSO enforcement policy",
+     "cite": "backend/geolibre_server_api/geolibre_server_api/enterprise_admin.py:264",
+     "has": "/security-policy\""
+    },
+    {
+     "from": "Organization administrator",
+     "to": "Organizations and groups API",
+     "kind": "chiama",
+     "data": "new SCIM token",
+     "cite": "backend/geolibre_server_api/geolibre_server_api/enterprise_admin.py:518",
+     "has": "/scim-tokens\""
+    }
+   ]
+  },
+  {
+   "name": "Organization membership and invitations",
+   "area": "amministrazione",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Organization administrator",
+    "Organizations and groups API",
+    "Organization",
+    "GIS user"
+   ],
+   "entries": [
+    {
+     "node": "Organizations and groups API",
+     "kind": "rotta",
+     "what": "administrator calls the organization member and invitation routes"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Organization",
+     "kind": "state change",
+     "what": "the organization, its members, and its invitations are saved"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Organization administrator",
+     "to": "Organizations and groups API",
+     "kind": "chiama",
+     "data": "new organization",
+     "cite": "backend/geolibre_server_api/geolibre_server_api/main.py:2064",
+     "has": "@app.post(\"/api/organizations\""
+    },
+    {
+     "from": "Organization administrator",
+     "to": "Organizations and groups API",
+     "kind": "chiama",
+     "data": "invitation to join",
+     "cite": "backend/geolibre_server_api/geolibre_server_api/main.py:2312",
+     "has": "/invitations\", status_code=201"
+    },
+    {
+     "from": "Organizations and groups API",
+     "to": "Organization",
+     "kind": "scrive",
+     "data": "organization, membership, and invitation rows",
+     "cite": "backend/geolibre_server_api/geolibre_server_api/main.py:2089",
+     "has": "session.add("
+    },
+    {
+     "from": "GIS user",
+     "to": "Organizations and groups API",
+     "kind": "chiama",
+     "data": "acceptance of an invitation",
+     "cite": "backend/geolibre_server_api/geolibre_server_api/main.py:2397",
+     "has": "/api/organizations/invitations/{token}/accept"
+    },
+    {
+     "from": "Organizations and groups API",
+     "to": "Organization",
+     "kind": "scrive",
+     "data": "membership of the person who accepted",
+     "cite": "backend/geolibre_server_api/geolibre_server_api/main.py:2416",
+     "has": "session.add("
+    }
+   ]
+  },
+  {
+   "name": "Group membership and joining",
+   "area": "amministrazione",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "GIS user",
+    "Organizations and groups API",
+    "Group"
+   ],
+   "entries": [
+    {
+     "node": "Organizations and groups API",
+     "kind": "rotta",
+     "what": "an account creates a group, joins one, or decides on a request"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Group",
+     "kind": "state change",
+     "what": "the group and its members are saved"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "GIS user",
+     "to": "Organizations and groups API",
+     "kind": "chiama",
+     "data": "new group",
+     "cite": "backend/geolibre_server_api/geolibre_server_api/main.py:2482",
+     "has": "@app.post(\"/api/groups\", "
+    },
+    {
+     "from": "GIS user",
+     "to": "Organizations and groups API",
+     "kind": "chiama",
+     "data": "request to join",
+     "cite": "backend/geolibre_server_api/geolibre_server_api/main.py:2836",
+     "has": "/join\""
+    },
+    {
+     "from": "Organizations and groups API",
+     "to": "Group",
+     "kind": "scrive",
+     "data": "group and membership rows",
+     "cite": "backend/geolibre_server_api/geolibre_server_api/main.py:2505",
+     "has": "session.add("
+    }
+   ]
+  },
+  {
+   "name": "Account registration and recovery",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "GIS user",
+    "Identity and OAuth API",
+    "Account"
+   ],
+   "entries": [
+    {
+     "node": "Identity and OAuth API",
+     "kind": "rotta",
+     "what": "POST /api/accounts, password reset, and MFA enrollment routes"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Account",
+     "kind": "state change",
+     "what": "the account, its password, or its second factor changes"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "GIS user",
+     "to": "Identity and OAuth API",
+     "kind": "chiama",
+     "data": "new account",
+     "cite": "backend/geolibre_server_api/geolibre_server_api/auth.py:1306",
+     "has": "@router.post(\"/api/accounts\""
+    },
+    {
+     "from": "GIS user",
+     "to": "Identity and OAuth API",
+     "kind": "chiama",
+     "data": "confirmation of a password reset",
+     "cite": "backend/geolibre_server_api/geolibre_server_api/account_lifecycle.py:656",
+     "has": "/password-reset/confirm\""
+    },
+    {
+     "from": "GIS user",
+     "to": "Identity and OAuth API",
+     "kind": "chiama",
+     "data": "enrollment of an authenticator app",
+     "cite": "backend/geolibre_server_api/geolibre_server_api/account_lifecycle.py:721",
+     "has": "/mfa/totp/enroll\""
+    },
+    {
+     "from": "Identity and OAuth API",
+     "to": "Account",
+     "kind": "scrive",
+     "data": "account row",
+     "cite": "backend/geolibre_server_api/geolibre_server_api/auth.py:1337",
+     "has": "session.add(account)"
+    }
+   ]
+  },
+  {
+   "name": "Signed-in session revocation",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "GIS user",
+    "Project gallery and sharing",
+    "Identity and OAuth API",
+    "Account"
+   ],
+   "entries": [
+    {
+     "node": "Project gallery and sharing",
+     "kind": "controllo dell'interfaccia",
+     "what": "user ends one session or all the others in the account section"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Account",
+     "kind": "state change",
+     "what": "the revoked session or token no longer grants access"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "GIS user",
+     "to": "Project gallery and sharing",
+     "kind": "attiva",
+     "data": "session to end",
+     "cite": "apps/geolibre-desktop/src/components/layout/ShareAccountSection.tsx:203",
+     "has": "await revokeShareSession("
+    },
+    {
+     "from": "Project gallery and sharing",
+     "to": "Identity and OAuth API",
+     "kind": "chiama",
+     "data": "DELETE of the session",
+     "cite": "apps/geolibre-desktop/src/lib/share-session-management.ts:275",
+     "has": "api/auth/sessions/"
+    },
+    {
+     "from": "Project gallery and sharing",
+     "to": "Identity and OAuth API",
+     "kind": "chiama",
+     "data": "end of every other session",
+     "cite": "apps/geolibre-desktop/src/lib/share-session-management.ts:282",
+     "has": "revoke-others"
+    },
+    {
+     "from": "Identity and OAuth API",
+     "to": "Account",
+     "kind": "scrive",
+     "data": "revocation time of the grant",
+     "cite": "backend/geolibre_server_api/geolibre_server_api/auth.py:1636",
+     "has": "revoked_at="
+    }
+   ]
+  },
+  {
+   "name": "Expired login state cleanup",
+   "area": "esercizio",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Projects and identity API",
+    "Server database",
+    "Postgres",
+    "SQLite"
+   ],
+   "entries": [
+    {
+     "node": "Projects and identity API",
+     "kind": "orario",
+     "what": "the API runs its cleanup task at intervals"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Server database",
+     "kind": "state change",
+     "what": "expired login and authorization rows are deleted"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Projects and identity API",
+     "to": "Projects and identity API",
+     "kind": "trasforma",
+     "data": "expired rows found by the periodic task",
+     "cite": "backend/geolibre_server_api/geolibre_server_api/main.py:1003",
+     "has": "asyncio.to_thread(cleanup_oauth_state)"
+    },
+    {
+     "from": "Projects and identity API",
+     "to": "Server database",
+     "kind": "scrive",
+     "data": "removal of expired security rows",
+     "cite": "backend/geolibre_server_api/geolibre_server_api/main.py:991",
+     "has": "cleanup_expired_security_rows("
+    },
+    {
+     "from": "Server database",
+     "to": "Postgres",
+     "kind": "usa",
+     "data": "SQL connection in the Compose stack",
+     "cite": "backend/geolibre_server_api/geolibre_server_api/main.py:931",
+     "has": "create_engine(database_url"
+    },
+    {
+     "from": "Server database",
+     "to": "SQLite",
+     "kind": "usa",
+     "data": "file database of the standalone image",
+     "cite": "backend/geolibre_server_api/Dockerfile:22",
+     "has": "sqlite:////data"
     }
    ]
   },
@@ -4274,24 +6708,24 @@
      "to": "Settings and plugins",
      "data": "last check timestamp and dismissed version",
      "kind": "legge",
-     "cite": "apps/geolibre-desktop/src/lib/storage-keys.ts:30",
-     "has": "UPDATE_DISMISSED_VERSION_STORAGE_KEY"
+     "cite": "apps/geolibre-desktop/src/hooks/useStartupUpdateCheck.ts:101",
+     "has": "readLastCheck()"
     },
     {
      "from": "Settings and plugins",
      "to": "GitHub",
      "data": "GET /repos/opengeos/GeoLibre/releases/latest",
      "kind": "chiama",
-     "cite": "apps/geolibre-desktop/src/lib/updates.ts:217",
-     "has": "fetch(LATEST_RELEASE_URL"
+     "cite": "apps/geolibre-desktop/src/hooks/useStartupUpdateCheck.ts:108",
+     "has": "fetchLatestRelease("
     },
     {
      "from": "Settings and plugins",
      "to": "Native HTTP and auth bridge",
      "data": "check_desktop_update and install_desktop_update",
      "kind": "chiama",
-     "cite": "apps/geolibre-desktop/src/lib/updates.ts:172",
-     "has": "invoke<DesktopSignedUpdateInfo>(\"check_desktop_update\")"
+     "cite": "apps/geolibre-desktop/src/lib/updates.ts:197",
+     "has": "install_desktop_update"
     },
     {
      "from": "GitHub",
@@ -4300,6 +6734,101 @@
      "kind": "legge",
      "cite": "apps/geolibre-desktop/src-tauri/src/desktop_updater.rs:215",
      "has": ".download_and_install("
+    },
+    {
+     "from": "Settings and plugins",
+     "to": "Browser local storage",
+     "kind": "scrive",
+     "data": "timestamp of the last successful check",
+     "cite": "apps/geolibre-desktop/src/hooks/useStartupUpdateCheck.ts:114",
+     "has": "writeLastCheck(now)"
+    }
+   ]
+  },
+  {
+   "name": "Web app new-build reload",
+   "area": "esercizio",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Web app",
+    "Browser"
+   ],
+   "entries": [
+    {
+     "node": "Web app",
+     "kind": "orario",
+     "what": "the hosted web app looks for a new build every hour"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Web app",
+     "kind": "returned value",
+     "what": "the user is offered a reload into the new build"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Web app",
+     "to": "Browser",
+     "kind": "usa",
+     "data": "service worker registration",
+     "cite": "apps/geolibre-desktop/src/main.tsx:333",
+     "has": "registerSW("
+    },
+    {
+     "from": "Web app",
+     "to": "Web app",
+     "kind": "trasforma",
+     "data": "new build detected and reload offered",
+     "cite": "apps/geolibre-desktop/src/main.tsx:326",
+     "has": "offerAppUpdate"
+    }
+   ]
+  },
+  {
+   "name": "Legacy viewer address forwarding",
+   "area": "integrazioni esterne",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Browser",
+    "Legacy viewer proxy",
+    "GitHub Pages"
+   ],
+   "entries": [
+    {
+     "node": "Legacy viewer proxy",
+     "kind": "rotta",
+     "what": "a browser requests an address of the former viewer host"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Legacy viewer proxy",
+     "kind": "returned value",
+     "what": "the page of the hosted site is returned"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Browser",
+     "to": "Legacy viewer proxy",
+     "kind": "chiama",
+     "data": "request to the legacy viewer address",
+     "cite": "workers/viewer/src/index.ts:23",
+     "has": "async fetch(request"
+    },
+    {
+     "from": "Legacy viewer proxy",
+     "to": "GitHub Pages",
+     "kind": "chiama",
+     "data": "the same path on the hosted site",
+     "cite": "workers/viewer/src/proxy.ts:112",
+     "has": "fetchImpl(target"
     }
    ]
   },
@@ -4333,8 +6862,8 @@
      "to": "Google Analytics",
      "data": "gtag.js load and page_view event",
      "kind": "trasferisce",
-     "cite": "apps/geolibre-desktop/src/lib/analytics.ts:146",
-     "has": "https://www.googletagmanager.com/gtag/js"
+     "cite": "apps/geolibre-desktop/src/lib/analytics.ts:141",
+     "has": "\"page_view\""
     }
    ]
   },
@@ -4437,12 +6966,97 @@
      "data": "pytest across Python 3.11–3.14",
      "kind": "usa",
      "cite": ".github/workflows/publish-python.yml:63",
-     "has": "pytest python/tests"
+     "has": "pytest"
     }
    ]
   },
   {
-   "name": "Multi-platform build and release distribution",
+   "name": "Desktop and mobile release publication",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Maintainer",
+    "GitHub Actions",
+    "CI and release pipelines",
+    "Desktop and mobile shell",
+    "Browser extension",
+    "GitHub",
+    "External registries"
+   ],
+   "entries": [
+    {
+     "node": "CI and release pipelines",
+     "kind": "evento del repository",
+     "what": "a GitHub release is published"
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "kind": "state change",
+     "what": "installers, mobile packages, and the browser extension are attached to the release"
+    },
+    {
+     "node": "External registries",
+     "kind": "state change",
+     "what": "Homebrew tap, AUR, COPR, and winget receive the new version"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Maintainer",
+     "to": "GitHub Actions",
+     "kind": "attiva",
+     "data": "GitHub release",
+     "cite": ".github/workflows/release.yml:4",
+     "has": "release:"
+    },
+    {
+     "from": "GitHub Actions",
+     "to": "CI and release pipelines",
+     "kind": "attiva",
+     "data": "release jobs",
+     "cite": ".github/workflows/release.yml:22",
+     "has": "runs-on"
+    },
+    {
+     "from": "CI and release pipelines",
+     "to": "Desktop and mobile shell",
+     "kind": "usa",
+     "data": "Tauri desktop build",
+     "cite": ".github/workflows/release.yml:129",
+     "has": "tauri-apps/tauri-action"
+    },
+    {
+     "from": "CI and release pipelines",
+     "to": "Browser extension",
+     "kind": "usa",
+     "data": "Chrome extension build",
+     "cite": ".github/workflows/release.yml:40",
+     "has": "npm run build:chrome-extension"
+    },
+    {
+     "from": "CI and release pipelines",
+     "to": "GitHub",
+     "kind": "trasferisce",
+     "data": "release asset uploads",
+     "cite": ".github/workflows/release.yml:54",
+     "has": "gh release upload"
+    },
+    {
+     "from": "CI and release pipelines",
+     "to": "External registries",
+     "kind": "trasferisce",
+     "data": "COPR source package, with the Homebrew, AUR, and winget jobs beside it",
+     "cite": ".github/workflows/release.yml:408",
+     "has": "copr-cli build"
+    }
+   ]
+  },
+  {
+   "name": "Web app and documentation deployment",
    "area": "esercizio",
    "types": [
     "devops"
@@ -4452,164 +7066,648 @@
     "GitHub Actions",
     "CI and release pipelines",
     "Web app",
-    "Desktop and mobile shell",
-    "Nginx proxy",
-    "Collaboration relay",
-    "Tiles relay",
-    "Legacy viewer proxy",
-    "Python package",
-    "GitHub",
-    "GitHub Pages",
-    "Cloudflare Workers",
-    "Cloudflare Pages",
-    "External registries"
+    "GitHub Pages"
    ],
    "entries": [
     {
      "node": "CI and release pipelines",
      "kind": "evento del repository",
-     "what": "release publication, push to main, or manual dispatch"
+     "what": "a push to main changes the web app or the documentation"
     }
    ],
    "effects": [
     {
-     "node": "GitHub",
-     "kind": "state change",
-     "what": "desktop/Android/iOS/extension release assets and GHCR container image are published"
-    },
-    {
      "node": "GitHub Pages",
      "kind": "state change",
-     "what": "docs site, web.geolibre.app, and studio.geolibre.app update"
-    },
-    {
-     "node": "Cloudflare Workers",
-     "kind": "state change",
-     "what": "collab, tiles, and viewer workers deploy"
-    },
-    {
-     "node": "Cloudflare Pages",
-     "kind": "state change",
-     "what": "PR preview deploys"
-    },
-    {
-     "node": "External registries",
-     "kind": "state change",
-     "what": "npm packages, PyPI wheel, and store packages publish"
+     "what": "geolibre.app, web.geolibre.app, and studio.geolibre.app are updated"
     }
    ],
    "arrows": [
     {
      "from": "Maintainer",
      "to": "GitHub Actions",
-     "data": "GitHub release or main push",
      "kind": "attiva",
-     "cite": ".github/workflows/release.yml:4",
-     "has": "release:"
+     "data": "push to main",
+     "cite": ".github/workflows/pages.yml:4",
+     "has": "push:"
     },
     {
      "from": "GitHub Actions",
      "to": "CI and release pipelines",
-     "data": "release and deploy workflows",
      "kind": "attiva",
-     "cite": ".github/workflows/pages.yml:1",
-     "has": "Deploy Website"
-    },
-    {
-     "from": "CI and release pipelines",
-     "to": "Desktop and mobile shell",
-     "data": "Tauri desktop, MAS, MSIX, Android APK/AAB, and iOS builds",
-     "kind": "usa",
-     "cite": ".github/workflows/android.yml:254",
-     "has": "npx tauri android build --aab"
+     "data": "website jobs",
+     "cite": ".github/workflows/pages.yml:22",
+     "has": "runs-on"
     },
     {
      "from": "CI and release pipelines",
      "to": "Web app",
-     "data": "production web, studio, and docs demo builds",
      "kind": "usa",
+     "data": "production web build",
      "cite": ".github/workflows/web-deploy.yml:102",
      "has": "npm run build -w geolibre-desktop"
     },
     {
      "from": "CI and release pipelines",
-     "to": "Nginx proxy",
-     "data": "multi-arch container build",
-     "kind": "usa",
-     "cite": ".github/workflows/publish-container.yml:30",
-     "has": "ghcr.io/${GITHUB_REPOSITORY,,}"
+     "to": "GitHub Pages",
+     "kind": "trasferisce",
+     "data": "documentation site with the web demo",
+     "cite": ".github/workflows/pages.yml:180",
+     "has": "actions/deploy-pages"
+    },
+    {
+     "from": "CI and release pipelines",
+     "to": "GitHub Pages",
+     "kind": "trasferisce",
+     "data": "web.geolibre.app build",
+     "cite": ".github/workflows/web-deploy.yml:184",
+     "has": "git push -q --force"
+    },
+    {
+     "from": "CI and release pipelines",
+     "to": "GitHub Pages",
+     "kind": "trasferisce",
+     "data": "studio.geolibre.app build",
+     "cite": ".github/workflows/studio-deploy.yml:188",
+     "has": "git push -q --force"
+    }
+   ]
+  },
+  {
+   "name": "Edge worker deployment",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Maintainer",
+    "GitHub Actions",
+    "CI and release pipelines",
+    "Collaboration relay",
+    "Tiles relay",
+    "Legacy viewer proxy",
+    "Cloudflare Workers"
+   ],
+   "entries": [
+    {
+     "node": "CI and release pipelines",
+     "kind": "evento del repository",
+     "what": "a push to main changes the collaboration, tiles, or viewer worker"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Cloudflare Workers",
+     "kind": "state change",
+     "what": "the changed worker is deployed"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Maintainer",
+     "to": "GitHub Actions",
+     "kind": "attiva",
+     "data": "push to main",
+     "cite": ".github/workflows/deploy-collab.yml:4",
+     "has": "push:"
+    },
+    {
+     "from": "GitHub Actions",
+     "to": "CI and release pipelines",
+     "kind": "attiva",
+     "data": "worker deploy jobs",
+     "cite": ".github/workflows/deploy-tiles.yml:21",
+     "has": "runs-on"
     },
     {
      "from": "CI and release pipelines",
      "to": "Collaboration relay",
-     "data": "wrangler deploy of collab worker",
      "kind": "usa",
-     "cite": ".github/workflows/deploy-collab.yml:28",
-     "has": "cloudflare/wrangler-action@v4"
+     "data": "collab worker sources",
+     "cite": ".github/workflows/deploy-collab.yml:32",
+     "has": "workingDirectory"
     },
     {
      "from": "CI and release pipelines",
      "to": "Tiles relay",
-     "data": "wrangler deploy of tiles worker",
      "kind": "usa",
-     "cite": ".github/workflows/deploy-tiles.yml:44",
-     "has": "cloudflare/wrangler-action@v4"
+     "data": "tiles worker sources",
+     "cite": ".github/workflows/deploy-tiles.yml:48",
+     "has": "workingDirectory"
     },
     {
      "from": "CI and release pipelines",
      "to": "Legacy viewer proxy",
-     "data": "wrangler deploy of viewer worker",
      "kind": "usa",
-     "cite": ".github/workflows/deploy-viewer.yml:28",
-     "has": "cloudflare/wrangler-action@v4"
+     "data": "viewer worker sources",
+     "cite": ".github/workflows/deploy-viewer.yml:32",
+     "has": "workingDirectory"
+    },
+    {
+     "from": "CI and release pipelines",
+     "to": "Cloudflare Workers",
+     "kind": "trasferisce",
+     "data": "deployed edge workers",
+     "cite": ".github/workflows/deploy-tiles.yml:44",
+     "has": "cloudflare/wrangler-action"
+    }
+   ]
+  },
+  {
+   "name": "Container image publication",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Maintainer",
+    "GitHub Actions",
+    "CI and release pipelines",
+    "Nginx proxy",
+    "GitHub"
+   ],
+   "entries": [
+    {
+     "node": "CI and release pipelines",
+     "kind": "evento del repository",
+     "what": "a push starts the container workflow"
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "kind": "state change",
+     "what": "the multi-arch image is pushed to the GitHub Container Registry"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Maintainer",
+     "to": "GitHub Actions",
+     "kind": "attiva",
+     "data": "push to main or version tag",
+     "cite": ".github/workflows/publish-container.yml:4",
+     "has": "push:"
+    },
+    {
+     "from": "GitHub Actions",
+     "to": "CI and release pipelines",
+     "kind": "attiva",
+     "data": "container job",
+     "cite": ".github/workflows/publish-container.yml:22",
+     "has": "runs-on"
+    },
+    {
+     "from": "CI and release pipelines",
+     "to": "Nginx proxy",
+     "kind": "usa",
+     "data": "image of the self-hosted web app and sidecar",
+     "cite": ".github/workflows/publish-container.yml:59",
+     "has": "docker/build-push-action"
+    },
+    {
+     "from": "CI and release pipelines",
+     "to": "GitHub",
+     "kind": "trasferisce",
+     "data": "image push",
+     "cite": ".github/workflows/publish-container.yml:63",
+     "has": "push:"
+    }
+   ]
+  },
+  {
+   "name": "Library and Python package publication",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Maintainer",
+    "GitHub Actions",
+    "CI and release pipelines",
+    "Shared libraries",
+    "UI primitives and embed SDK",
+    "Python package",
+    "External registries"
+   ],
+   "entries": [
+    {
+     "node": "CI and release pipelines",
+     "kind": "evento del repository",
+     "what": "a GitHub release is published"
+    }
+   ],
+   "effects": [
+    {
+     "node": "External registries",
+     "kind": "state change",
+     "what": "npm packages and the Python wheel are published"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Maintainer",
+     "to": "GitHub Actions",
+     "kind": "attiva",
+     "data": "GitHub release",
+     "cite": ".github/workflows/publish-packages.yml:4",
+     "has": "release:"
+    },
+    {
+     "from": "GitHub Actions",
+     "to": "CI and release pipelines",
+     "kind": "attiva",
+     "data": "package jobs",
+     "cite": ".github/workflows/publish-packages.yml:16",
+     "has": "runs-on"
+    },
+    {
+     "from": "CI and release pipelines",
+     "to": "Shared libraries",
+     "kind": "usa",
+     "data": "@geolibre/core build",
+     "cite": ".github/workflows/publish-packages.yml:40",
+     "has": "npm run build"
+    },
+    {
+     "from": "CI and release pipelines",
+     "to": "UI primitives and embed SDK",
+     "kind": "usa",
+     "data": "@geolibre/embed package",
+     "cite": ".github/workflows/publish-embed.yml:54",
+     "has": "npm publish"
     },
     {
      "from": "CI and release pipelines",
      "to": "Python package",
-     "data": "wheel and sdist build bundling web and MCP apps",
      "kind": "usa",
+     "data": "wheel and source distribution",
      "cite": ".github/workflows/publish-python.yml:103",
      "has": "python -m build"
     },
     {
      "from": "CI and release pipelines",
-     "to": "GitHub",
-     "data": "release artifact uploads and GHCR image push",
+     "to": "External registries",
      "kind": "trasferisce",
-     "cite": ".github/workflows/release.yml:54",
-     "has": "gh release upload"
-    },
-    {
-     "from": "CI and release pipelines",
-     "to": "GitHub Pages",
-     "data": "geolibre.app, web.geolibre.app, and studio.geolibre.app deploy",
-     "kind": "trasferisce",
-     "cite": ".github/workflows/pages.yml:180",
-     "has": "actions/deploy-pages@v5"
-    },
-    {
-     "from": "CI and release pipelines",
-     "to": "Cloudflare Workers",
-     "data": "deployed edge workers",
-     "kind": "trasferisce",
-     "cite": ".github/workflows/deploy-tiles.yml:44",
-     "has": "cloudflare/wrangler-action@v4"
-    },
-    {
-     "from": "CI and release pipelines",
-     "to": "Cloudflare Pages",
-     "data": "PR preview site deployment",
-     "kind": "trasferisce",
-     "cite": ".github/workflows/pr-preview-deploy.yml:160",
-     "has": "cloudflare/wrangler-action@v4"
+     "data": "npm publish",
+     "cite": ".github/workflows/publish-packages.yml:73",
+     "has": "npm publish"
     },
     {
      "from": "CI and release pipelines",
      "to": "External registries",
-     "data": "npm publish (@geolibre/core, @geolibre/map, @geolibre/embed) and PyPI upload",
      "kind": "trasferisce",
-     "cite": ".github/workflows/publish-packages.yml:73",
-     "has": "npm publish -w @geolibre/core"
+     "data": "PyPI upload",
+     "cite": ".github/workflows/publish-python.yml:112",
+     "has": "pypa/gh-action-pypi-publish"
+    }
+   ]
+  },
+  {
+   "name": "Pull request preview deployment",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "GitHub Actions",
+    "CI and release pipelines",
+    "Web app",
+    "Cloudflare Pages",
+    "GitHub Pages",
+    "GitHub"
+   ],
+   "entries": [
+    {
+     "node": "CI and release pipelines",
+     "kind": "evento del repository",
+     "what": "the preview build of a pull request finishes"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Cloudflare Pages",
+     "kind": "state change",
+     "what": "the preview site of the pull request is updated"
+    },
+    {
+     "node": "GitHub Pages",
+     "kind": "state change",
+     "what": "the shared preview site gets the same build, and loses it when the pull request closes"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "GitHub Actions",
+     "to": "CI and release pipelines",
+     "kind": "attiva",
+     "data": "end of the preview build",
+     "cite": ".github/workflows/pr-preview-deploy.yml:45",
+     "has": "workflow_run:"
+    },
+    {
+     "from": "CI and release pipelines",
+     "to": "Web app",
+     "kind": "usa",
+     "data": "web build of the pull request",
+     "cite": ".github/workflows/pr-preview.yml:125",
+     "has": "npm run build -w geolibre-desktop"
+    },
+    {
+     "from": "CI and release pipelines",
+     "to": "Cloudflare Pages",
+     "kind": "trasferisce",
+     "data": "preview site",
+     "cite": ".github/workflows/pr-preview-deploy.yml:160",
+     "has": "cloudflare/wrangler-action"
+    },
+    {
+     "from": "CI and release pipelines",
+     "to": "GitHub Pages",
+     "kind": "trasferisce",
+     "data": "preview site in the shared pages-preview repository",
+     "cite": ".github/workflows/pr-preview-deploy.yml:360",
+     "has": "rossjrw/pr-preview-action"
+    },
+    {
+     "from": "CI and release pipelines",
+     "to": "GitHub",
+     "kind": "chiama",
+     "data": "comment with the preview address",
+     "cite": ".github/workflows/pr-preview-deploy.yml:179",
+     "has": "actions/github-script"
+    }
+   ]
+  },
+  {
+   "name": "Web domain move to GitHub Pages",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Maintainer",
+    "GitHub Actions",
+    "CI and release pipelines",
+    "Cloudflare Workers"
+   ],
+   "entries": [
+    {
+     "node": "CI and release pipelines",
+     "kind": "evento del repository",
+     "what": "maintainer starts the DNS cutover workflow by hand"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Cloudflare Workers",
+     "kind": "state change",
+     "what": "web.geolibre.app is detached from its worker and points to GitHub Pages"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Maintainer",
+     "to": "GitHub Actions",
+     "kind": "attiva",
+     "data": "manual run",
+     "cite": ".github/workflows/web-dns-cutover.yml:9",
+     "has": "workflow_dispatch"
+    },
+    {
+     "from": "GitHub Actions",
+     "to": "CI and release pipelines",
+     "kind": "attiva",
+     "data": "cutover job",
+     "cite": ".github/workflows/web-dns-cutover.yml:22",
+     "has": "runs-on"
+    },
+    {
+     "from": "CI and release pipelines",
+     "to": "Cloudflare Workers",
+     "kind": "chiama",
+     "data": "removal of the worker domain and new DNS record",
+     "cite": ".github/workflows/web-dns-cutover.yml:93",
+     "has": "workers/domains/$domain_id"
+    }
+   ]
+  },
+  {
+   "name": "Release download mirror synchronization",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "GitHub Actions",
+    "CI and release pipelines",
+    "GitHub"
+   ],
+   "entries": [
+    {
+     "node": "CI and release pipelines",
+     "kind": "orario",
+     "what": "the mirror workflow runs on its schedule or after a release build"
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "kind": "state change",
+     "what": "the mirror repository holds the latest release files"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "GitHub Actions",
+     "to": "CI and release pipelines",
+     "kind": "attiva",
+     "data": "schedule",
+     "cite": ".github/workflows/sync-download-mirror.yml:19",
+     "has": "cron"
+    },
+    {
+     "from": "CI and release pipelines",
+     "to": "GitHub",
+     "kind": "chiama",
+     "data": "latest release lookup",
+     "cite": ".github/workflows/sync-download-mirror.yml:103",
+     "has": "releases/latest"
+    },
+    {
+     "from": "CI and release pipelines",
+     "to": "GitHub",
+     "kind": "trasferisce",
+     "data": "snapshot pushed to the mirror repository",
+     "cite": ".github/workflows/sync-download-mirror.yml:152",
+     "has": "git push --force origin"
+    }
+   ]
+  },
+  {
+   "name": "AI review of pull requests",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "GitHub Actions",
+    "CI and release pipelines",
+    "Anthropic Claude",
+    "GitHub"
+   ],
+   "entries": [
+    {
+     "node": "CI and release pipelines",
+     "kind": "evento del repository",
+     "what": "a pull request is opened or a comment mentions the reviewer"
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "kind": "returned value",
+     "what": "the review is posted on the pull request"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "GitHub Actions",
+     "to": "CI and release pipelines",
+     "kind": "attiva",
+     "data": "pull request event",
+     "cite": ".github/workflows/claude-code-review.yml:51",
+     "has": "pull_request_target:"
+    },
+    {
+     "from": "CI and release pipelines",
+     "to": "Anthropic Claude",
+     "kind": "chiama",
+     "data": "review with the Claude Code action",
+     "cite": ".github/workflows/claude-code-review.yml:335",
+     "has": "anthropics/claude-code-action"
+    },
+    {
+     "from": "Anthropic Claude",
+     "to": "GitHub",
+     "kind": "trasferisce",
+     "data": "review comments written with the workflow permissions",
+     "cite": ".github/workflows/claude-code-review.yml:345",
+     "has": "github_token"
+    }
+   ]
+  },
+  {
+   "name": "Installable test build of a pull request",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "GitHub Actions",
+    "CI and release pipelines",
+    "Desktop and mobile shell"
+   ],
+   "entries": [
+    {
+     "node": "CI and release pipelines",
+     "kind": "evento del repository",
+     "what": "a pull request gets a label, or the workflow is started by hand"
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub Actions",
+     "kind": "returned value",
+     "what": "the desktop installers are kept as workflow artifacts for 14 days"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "GitHub Actions",
+     "to": "CI and release pipelines",
+     "kind": "attiva",
+     "data": "labelled pull request",
+     "cite": ".github/workflows/test-build.yml:31",
+     "has": "types: [labeled]"
+    },
+    {
+     "from": "CI and release pipelines",
+     "to": "Desktop and mobile shell",
+     "kind": "usa",
+     "data": "desktop bundles built without a release",
+     "cite": ".github/workflows/test-build.yml:146",
+     "has": "tauri-apps/tauri-action"
+    },
+    {
+     "from": "CI and release pipelines",
+     "to": "GitHub Actions",
+     "kind": "trasferisce",
+     "data": "installers as workflow artifacts",
+     "cite": ".github/workflows/test-build.yml:172",
+     "has": "actions/upload-artifact"
+    }
+   ]
+  },
+  {
+   "name": "AI conflict and review fixes on a pull request",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Maintainer",
+    "GitHub Actions",
+    "CI and release pipelines",
+    "Anthropic Claude",
+    "GitHub"
+   ],
+   "entries": [
+    {
+     "node": "CI and release pipelines",
+     "kind": "evento del repository",
+     "what": "a maintainer adds the autofix label to a pull request"
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "kind": "state change",
+     "what": "the fix commits are pushed to the pull request branch"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Maintainer",
+     "to": "GitHub Actions",
+     "kind": "attiva",
+     "data": "label on the pull request",
+     "cite": ".github/workflows/claude-autofix.yml:56",
+     "has": "pull_request_target:"
+    },
+    {
+     "from": "GitHub Actions",
+     "to": "CI and release pipelines",
+     "kind": "attiva",
+     "data": "fix job",
+     "cite": ".github/workflows/claude-autofix.yml:136",
+     "has": "runs-on"
+    },
+    {
+     "from": "CI and release pipelines",
+     "to": "Anthropic Claude",
+     "kind": "chiama",
+     "data": "conflict resolution with the Claude Code action",
+     "cite": ".github/workflows/claude-autofix.yml:361",
+     "has": "anthropics/claude-code-action"
+    },
+    {
+     "from": "CI and release pipelines",
+     "to": "GitHub",
+     "kind": "trasferisce",
+     "data": "commits pushed to the branch",
+     "cite": ".github/workflows/claude-autofix.yml:704",
+     "has": "git push origin \"$new:refs/heads"
     }
    ]
   },
@@ -4624,7 +7722,8 @@
     "GitHub Actions",
     "CI and release pipelines",
     "Geospatial data catalogs",
-    "Built-in plugins"
+    "Built-in plugins",
+    "GitHub"
    ],
    "entries": [
     {
@@ -4646,24 +7745,32 @@
      "to": "CI and release pipelines",
      "data": "cron schedule trigger",
      "kind": "attiva",
-     "cite": ".github/workflows/refresh-planetary-computer-collections.yml:10",
-     "has": "schedule:"
+     "cite": ".github/workflows/refresh-planetary-computer-collections.yml:12",
+     "has": "cron"
     },
     {
      "from": "CI and release pipelines",
      "to": "Geospatial data catalogs",
      "data": "GET /collections from planetarycomputer.microsoft.com",
      "kind": "chiama",
-     "cite": "scripts/gen-planetary-computer-collections.mjs:26",
-     "has": "planetarycomputer.microsoft.com"
+     "cite": "scripts/gen-planetary-computer-collections.mjs:73",
+     "has": "fetch(COLLECTIONS_URL)"
     },
     {
      "from": "CI and release pipelines",
      "to": "Built-in plugins",
      "data": "regenerated planetary-computer-collections.json",
      "kind": "scrive",
-     "cite": "scripts/gen-planetary-computer-collections.mjs:2",
-     "has": "planetary-computer-collections.json"
+     "cite": "scripts/gen-planetary-computer-collections.mjs:83",
+     "has": "writeFileSync(OUT"
+    },
+    {
+     "from": "CI and release pipelines",
+     "to": "GitHub",
+     "kind": "chiama",
+     "data": "pull request with the refreshed snapshot",
+     "cite": ".github/workflows/refresh-planetary-computer-collections.yml:91",
+     "has": "gh pr create"
     }
    ]
   }
@@ -4877,7 +7984,7 @@
    "why": "scale: docs/network-endpoints.md and packages/plugins/src/plugins/ list dozens of optional opt-in portals and 50+ plugins that share the same fetch and relay patterns"
   },
   {
-   "what": "Individual LLM provider endpoints (OpenAI, Anthropic, Google Gemini, AWS Bedrock, OpenRouter, Ollama, Tavily, Typesafe System One) are grouped under 'AI model providers'",
+   "what": "Individual LLM provider endpoints (OpenAI, Anthropic, Google Gemini, AWS Bedrock, OpenRouter, Ollama, Tavily, Typesafe System One) used by the app are grouped under 'AI model providers'",
    "why": "scale: user-selectable provider adapters behind a single Strands Agents / AI proxy abstraction"
   },
   {
@@ -4885,16 +7992,28 @@
    "why": "separate repositories referenced only by URL or documentation"
   },
   {
-   "what": "Local Martin tile server binary (src-tauri/src/martin.rs) is downloaded on demand and spawned by Native process manager, not built in this repository",
-   "why": "external binary managed at runtime by the desktop shell"
-  },
-  {
-   "what": "Email verification and password reset routes in Projects and identity API do not send outgoing mail through an SMTP server",
-   "why": "backend/geolibre_server_api/geolibre_server_api/account_lifecycle.py manages lifecycle tokens via API/admin flows without an SMTP integration, so comunicazioni is declared absent"
+   "what": "Email verification and password reset routes in Projects and identity API send no mail by themselves, so comunicazioni is declared absent",
+   "why": "account_lifecycle.py:484 passes the message to an optional lifecycle_delivery callback (main.py:917, None by default) and otherwise only writes a log line; no mail client or address of a mail server is in backend/geolibre_server_api"
   },
   {
    "what": "workers/ai-proxy has no automated GitHub Actions deploy workflow in .github/workflows/",
    "why": "unlike collab, tiles, and viewer, ai-proxy only declares a local wrangler deploy:dry-run script in workers/ai-proxy/package.json"
+  },
+  {
+   "what": "Windows PC, Mac, and Linux PC have no arrows in the flows",
+   "why": "they only host the app, the sidecar, and the Python tools, which the nodes state with their on field; no flow in the source exchanges data with the computer itself"
+  },
+  {
+   "what": "The workflows labels.yml, draft-pdf.yml, and release-dry-run.yml are not drawn as flows",
+   "why": "repository housekeeping: they sync issue labels, build the paper PDF as an artifact, and dispatch the release workflows without publishing"
+  },
+  {
+   "what": "Microsoft Store, Mac App Store, App Store, Google Play, and Chrome Web Store submissions are not drawn",
+   "why": ".github/workflows only attaches the store packages to the GitHub release or keeps them as artifacts (msix-store.yml, mas-store.yml, ios.yml, android.yml, release.yml); no step uploads to a store, so the submission happens outside this checkout"
+  },
+  {
+   "what": "The write of web basemap tiles to CacheStorage is cited at the request that warms the cache, not at a cache write",
+   "why": "the service worker generated by the Workbox configuration (runtimeCaching with cacheName geolibre-basemaps in apps/geolibre-desktop/vite.config.ts) stores the response, so no line of the source calls cache.put for it"
   }
  ]
 }

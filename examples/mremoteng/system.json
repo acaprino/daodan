@@ -3,7 +3,7 @@
  "root": "mremoteng",
  "scope": "sistema",
  "commit": "647e51342c41d7c8f609f5fef50ef5238ab1e9ff",
- "made": "2026-12-02",
+ "made": "2026-12-23",
  "nodes": [
   {
    "name": "mRemoteNG",
@@ -96,11 +96,11 @@
    ],
    "proof": [
     {
-     "at": "mRemoteNG.PluginContracts/mRemoteNG.PluginContracts.csproj:11",
+     "at": "mRemoteNG.PluginContracts/mRemoteNG.PluginContracts.csproj:10",
      "has": "<AssemblyName>mRp.Contracts</AssemblyName>"
     },
     {
-     "at": "mRemoteNG.PluginContracts/IPlugin.cs:1",
+     "at": "mRemoteNG.PluginContracts/IPlugin.cs:3",
      "has": "namespace mRemoteNG.PluginContracts"
     }
    ]
@@ -187,7 +187,7 @@
    "on": [
     "Windows PC"
    ],
-   "what": "Local SQLite databases on disk storing user profiles and RBAC permissions (mremoteng.profiles.db), encrypted connection profiles (connections.profile.db), and encrypted settings (mremoteng.settings.db).",
+   "what": "Local SQLite databases on disk storing user profiles and RBAC permissions (mremoteng.profiles.db), encrypted connection profiles (connections.profile.db), and encrypted settings (mremoteng.settings.db, opened only by DEBUG builds).",
    "members": [
     "mRemoteNG/Config/UserProfiles",
     "mRemoteNG/Config/Settings/Store"
@@ -200,6 +200,10 @@
     {
      "at": "mRemoteNG/Config/Settings/Store/SettingsStoreInitializer.cs:22",
      "has": "public const string SettingsDatabaseFileName = \"mremoteng.settings.db\";"
+    },
+    {
+     "at": "mRemoteNG/App/Startup.cs:55",
+     "has": "Runtime.OptionsRepositoryManager.Initialize(SettingsFileInfo.SettingsPath);"
     }
    ]
   },
@@ -411,7 +415,7 @@
    "on": [
     "Windows PC"
    ],
-   "what": "Docked notifications panel and message-collector pipeline routing information, warning, and error messages to the UI list, popups, and log writers.",
+   "what": "Docked notifications panel and message-collector pipeline routing debug, information, warning, and error messages to the UI list, popups, and log writers.",
    "members": [
     "mRemoteNG/UI/Window/ErrorAndInfoWindow.cs",
     "mRemoteNG/Messages"
@@ -422,8 +426,8 @@
      "has": "public partial class ErrorAndInfoWindow : BaseWindow"
     },
     {
-     "at": "mRemoteNG/Messages/MessageWriters/TextLogMessageWriter.cs:12",
-     "has": "public void Write(IMessage message)"
+     "at": "mRemoteNG/Messages/MessageWriters/TextLogMessageWriter.cs:17",
+     "has": "_logger.Log.Info(message.Text);"
     }
    ]
   },
@@ -557,7 +561,7 @@
    "type": "altro",
    "position": "internal",
    "inside": "mRemoteNG Desktop App",
-   "what": "Updater checking release channels on mremoteng.org, fetching changelogs, downloading updates, verifying Authenticode signatures and SHA-512 checksums, and launching the installer on shutdown.",
+   "what": "Updater reading the release channel descriptor on mremoteng.org, fetching the changelog and the update package from the addresses the descriptor names, verifying Authenticode signatures and SHA-512 checksums, and launching the installer on shutdown.",
    "members": [
     "mRemoteNG/App/Checks/AppUpdater.cs",
     "mRemoteNG/App/Checks/UpdateInfo.cs",
@@ -574,6 +578,10 @@
     {
      "at": "mRemoteNG/App/Checks/AppUpdater.cs:100",
      "has": "public async Task DownloadUpdateAsync(IProgress<int> progress)"
+    },
+    {
+     "at": "mRemoteNG/App/Checks/AppUpdater.cs:136",
+     "has": "_httpClient.GetAsync(CurrentUpdateInfo.DownloadAddress"
     }
    ]
   },
@@ -679,7 +687,7 @@
    "on": [
     "Windows PC"
    ],
-   "what": "Local application data files on disk storing DockPanel layout (pnlLayout.xml), external tools (extApps.xml), local SQL connection state (LocalConnectionProperties.xml), themes, credential repositories, and rolling log files (mRemoteNG.log).",
+   "what": "Local application data files on disk storing DockPanel layout (pnlLayout.xml), external tools (extApps.xml), local SQL connection state (LocalConnectionProperties.xml), the user settings, the .vstheme theme files, and the rolling log file (mRemoteNG.log).",
    "members": [
     "mRemoteNG/App/Info/SettingsFileInfo.cs",
     "mRemoteNG/App/Logger.cs",
@@ -929,7 +937,7 @@
    "name": "Release Maintainer",
    "type": "attore",
    "position": "external",
-   "what": "Project maintainer triggering nightly build/release workflows on GitHub Actions and publishing release announcements.",
+   "what": "Project maintainer triggering nightly build/release workflows on GitHub Actions and starting the manual Reddit post.",
    "evidence": [
     ".github/workflows/Build_mR-NB.yml:7",
     ".github/workflows/post_2_Reddit.yml:4"
@@ -984,7 +992,7 @@
    "what": "Target remote servers, desktops, network devices, and web interfaces managed via mRemoteNG protocol sessions, file transfers, and port scans.",
    "family": "piattaforma di integrazione",
    "role": "target remote servers, desktops, network devices, and web panels managed through mRemoteNG",
-   "mode": "RDP, VNC, ARD, SSH, Telnet, rlogin, RAW, HTTP/HTTPS, PowerShell, AnyDesk, SCP/SFTP, Wake-on-LAN UDP, and TCP port probes",
+   "mode": "RDP, VNC, ARD, SSH, Telnet, rlogin, RAW, HTTP/HTTPS, PowerShell, AnyDesk, SCP/SFTP, Wake-on-LAN UDP, ICMP ping, and TCP port probes",
    "evidence": [
     "mRemoteNG/Connection/Protocol/RDP/RdpProtocol.cs:232",
     "mRemoteNG/Connection/Protocol/PuttyBase.cs:621",
@@ -1160,9 +1168,9 @@
    "name": "mRemoteNG Update Server",
    "type": "servizio o API",
    "position": "external",
-   "what": "Project update endpoint at mremoteng.org serving release channel descriptors, changelogs, and installer/portable download packages.",
+   "what": "Project website at mremoteng.org serving the release channel descriptors (version, download address, changelog address, certificate thumbprint, and checksum) read by the updater.",
    "family": "provider",
-   "role": "release update channel metadata, changelog, and installer download host",
+   "role": "host of the release channel descriptors",
    "mode": "HTTPS GET requests to mremoteng.org",
    "evidence": [
     "mRemoteNG/Properties/OptionsUpdatesPage.settings:12",
@@ -1199,13 +1207,14 @@
    "type": "servizio o API",
    "position": "external",
    "registry": "github",
-   "what": "GitHub repository, GitHub Actions Windows build runners, and GitHub Releases hosting nightly ZIP archives and raw project documents.",
+   "what": "GitHub repository, GitHub Actions build runners, issues, and GitHub Releases hosting the nightly ZIP archives; the update descriptors and the About window point to its release files and raw project documents.",
    "family": "provider",
    "role": "source repository, Actions CI/CD runners, and release artifact hosting",
-   "mode": "GitHub Actions workflows and softprops/action-gh-release API calls",
+   "mode": "GitHub Actions workflows, softprops/action-gh-release and issue API calls, and HTTPS GET of release files and raw documents",
    "evidence": [
     ".github/workflows/Build_mR-NB.yml:396",
-    "mRemoteNG/UI/Forms/FrmAbout.cs:78"
+    "mRemoteNG/UI/Forms/FrmAbout.cs:78",
+    "Tools/create_upg_chk_files.ps1:42"
    ],
    "proof": [
     {
@@ -1239,9 +1248,9 @@
    "type": "servizio o API",
    "position": "external",
    "registry": "reddit",
-   "what": "Reddit API receiving automated community posts from the post_2_Reddit.yml GitHub Actions workflow.",
+   "what": "Reddit API receiving a post with a fixed title and text from the manual post_2_Reddit.yml GitHub Actions workflow.",
    "family": "piattaforma di integrazione",
-   "role": "community forum receiving release announcements",
+   "role": "community forum receiving the workflow's post",
    "mode": "OAuth2 token request and REST API submit calls from GitHub Actions",
    "evidence": [
     ".github/workflows/post_2_Reddit.yml:31",
@@ -1264,7 +1273,7 @@
    "role": "hosted Sphinx documentation builder and publisher",
    "mode": "repository build configuration via .readthedocs.yaml",
    "evidence": [
-    ".readthedocs.yaml:9"
+    ".readthedocs.yaml:10"
    ],
    "proof": [
     {
@@ -1278,17 +1287,60 @@
    "type": "servizio o API",
    "position": "external",
    "registry": "renovate",
-   "what": "Renovate dependency automation app monitoring NuGet and GitHub Actions dependencies per renovate.json.",
+   "what": "Renovate dependency automation app proposing dependency updates with the recommended preset of renovate.json.",
    "family": "provider",
    "role": "automated dependency update bot opening pull requests",
    "mode": "GitHub App configured via renovate.json",
    "evidence": [
-    "renovate.json"
+    "renovate.json:4"
    ],
    "proof": [
     {
-     "at": "renovate.json:1",
-     "has": "{"
+     "at": "renovate.json:4",
+     "has": "\"config:recommended\""
+    }
+   ]
+  },
+  {
+   "name": "Connection Exchange Files",
+   "type": "filesystem",
+   "position": "external",
+   "on": [
+    "Windows PC"
+   ],
+   "what": "Files the user picks to import connections (mRemoteNG XML and CSV, RDP, RDG, PuTTY Connection Manager, SecureCRT, Royal TS, Remote Desktop Manager CSV) or to export them (mRemoteNG XML and CSV).",
+   "evidence": [
+    "mRemoteNG/App/Import.cs:30",
+    "mRemoteNG/App/Import.cs:71",
+    "mRemoteNG/App/Export.cs:110"
+   ],
+   "proof": [
+    {
+     "at": "mRemoteNG/App/Export.cs:110",
+     "has": "FileDataProvider fileDataProvider = new(fileName);"
+    },
+    {
+     "at": "mRemoteNG/App/Import.cs:45",
+     "has": "openFileDialog.FileNames,"
+    }
+   ]
+  },
+  {
+   "name": "Microsoft website",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Microsoft web addresses used when the Visual C++ runtime is missing: www.microsoft.com is requested to see whether the Internet is reachable, then the redistributable download is opened in the browser.",
+   "family": "provider",
+   "role": "connectivity probe and download of the Visual C++ redistributable",
+   "mode": "HTTPS GET with a 5 second timeout, and a download address opened in the default browser",
+   "evidence": [
+    "mRemoteNG/App/Checks/InternetConnection.cs:18",
+    "mRemoteNG/App/ProgramRoot.cs:68"
+   ],
+   "proof": [
+    {
+     "at": "mRemoteNG/App/Checks/InternetConnection.cs:18",
+     "has": "client.GetAsync(\"https://www.microsoft.com\")"
     }
    ]
   }
@@ -1311,7 +1363,8 @@
     "Plugins Directory",
     "Connections and Persistence Service",
     "Connections XML Store",
-    "SQL Connections Synchronizer"
+    "SQL Connections Synchronizer",
+    "External Tools Runner"
    ],
    "entries": [
     {
@@ -1350,18 +1403,34 @@
     {
      "from": "App Config and Log Files",
      "to": "Settings and Logging",
-     "data": "DockPanel layout XML and external tools XML",
+     "data": "DockPanel layout XML (pnlLayout.xml)",
      "kind": "legge",
-     "cite": "mRemoteNG/UI/Forms/frmMain.cs:263",
-     "has": "uiLoader.LoadPanelsFromXml();"
+     "cite": "mRemoteNG/Config/Settings/DockPanelLayoutLoader.cs:47",
+     "has": "_mainForm.pnlDock.LoadFromXml(newPath, GetContentFromPersistString);"
+    },
+    {
+     "from": "App Config and Log Files",
+     "to": "External Tools Runner",
+     "data": "external tool definitions (extApps.xml)",
+     "kind": "legge",
+     "cite": "mRemoteNG/Config/Settings/ExternalAppsLoader.cs:49",
+     "has": "xDom = SecureXmlHelper.LoadXmlFromFile(newPath);"
+    },
+    {
+     "from": "Settings and Logging",
+     "to": "External Tools Runner",
+     "data": "external tools load request",
+     "kind": "chiama",
+     "cite": "mRemoteNG/Config/Settings/SettingsLoader.cs:55",
+     "has": "LoadExternalAppsFromXml();"
     },
     {
      "from": "Windows Registry",
      "to": "Settings and Logging",
-     "data": "policy setting overrides and PuTTY session definitions",
+     "data": "administrator policy values that override the options",
      "kind": "legge",
-     "cite": "mRemoteNG/App/Startup.cs:34",
-     "has": "_RegistryLoader = RegistryLoader.Instance;"
+     "cite": "mRemoteNG/Config/Settings/Registry/RegistryLoader.cs:83",
+     "has": "LoadAndApplyAsync<OptRegistryAppearancePage>(),"
     },
     {
      "from": "Main Workspace",
@@ -1423,7 +1492,7 @@
     {
      "node": "Export and Password Dialogs",
      "kind": "controllo dell'interfaccia",
-     "what": "When user profiles are enabled, the user enters a profile password and chooses a connection profile at startup."
+     "what": "When user profiles are enabled, startup asks the user for the profile password (the user name is the Windows one, not typed) and then for one of the granted connection profiles."
     }
    ],
    "effects": [
@@ -1444,7 +1513,7 @@
     {
      "from": "Export and Password Dialogs",
      "to": "Local SQLite Stores",
-     "data": "username and password for PBKDF2 verification",
+     "data": "typed password with the Windows user name, for PBKDF2 verification",
      "kind": "chiama",
      "cite": "mRemoteNG/App/Runtime.cs:108",
      "has": "UserProfileStore.Authenticate(user.UserName, password)"
@@ -1460,10 +1529,10 @@
     {
      "from": "Export and Password Dialogs",
      "to": "Connections and Persistence Service",
-     "data": "selected ConnectionProfile",
+     "data": "provider of the selected connection profile",
      "kind": "chiama",
-     "cite": "mRemoteNG/App/Runtime.cs:118",
-     "has": "ProfileSelectionDialog.Select(profiles)"
+     "cite": "mRemoteNG/App/Runtime.cs:122",
+     "has": "ConnectionsService.ProfileDataProvider = UserProfileStore.OpenProfile("
     },
     {
      "from": "Local SQLite Stores",
@@ -1492,13 +1561,14 @@
     "AWS Compute (EC2)",
     "Connection Sessions Panel",
     "Bundled PuTTYNG Binary",
-    "Remote Hosts"
+    "Remote Hosts",
+    "Windows Registry"
    ],
    "entries": [
     {
      "node": "Connection Tree Window",
      "kind": "controllo dell'interfaccia",
-     "what": "Desktop User double-clicks or chooses Connect on a host in the connection tree (or enters a target in Quick Connect)."
+     "what": "Desktop User double-clicks a host in the connection tree, presses Enter on it, or chooses Connect."
     }
    ],
    "effects": [
@@ -1549,6 +1619,14 @@
      "has": "EC2FetchDataService.GetEC2InstanceDataAsync"
     },
     {
+     "from": "Windows Registry",
+     "to": "External Connectors",
+     "data": "saved AWS access key pair that pre-fills the key dialog",
+     "kind": "legge",
+     "cite": "ExternalConnectors/AWS/EC2FetchDataService.cs:94",
+     "has": "key.GetValue(\"KeyID\")"
+    },
+    {
      "from": "External Connectors",
      "to": "AWS Compute (EC2)",
      "data": "DescribeInstances request",
@@ -1561,8 +1639,8 @@
      "to": "Multi-Address Plugin",
      "data": "saved hostname and IP address selection/DNS check",
      "kind": "chiama",
-     "cite": "mRemoteNG.Plugins.MultiAddress/MultiAddressPlugin.cs:155",
-     "has": "await ResolveHostAddressesAsync(hostname, cancellationToken)"
+     "cite": "mRemoteNG/Plugins/PluginService.cs:304",
+     "has": "await plugin.ResolveAsync(connection, cancellationToken)"
     },
     {
      "from": "Connection Engine and Protocols",
@@ -1603,13 +1681,14 @@
     "Passwordstate",
     "1Password",
     "Vault / OpenBao",
-    "Windows Registry"
+    "Windows Registry",
+    "Connection Tree Window"
    ],
    "entries": [
     {
-     "node": "Connection Engine and Protocols",
+     "node": "Connection Tree Window",
      "kind": "controllo dell'interfaccia",
-     "what": "RDP or PuTTY-based connection configured with an external credential provider fetches credentials before connecting."
+     "what": "Desktop User opens an RDP or SSH connection whose external credential provider is a password vault."
     }
    ],
    "effects": [
@@ -1619,6 +1698,14 @@
     }
    ],
    "arrows": [
+    {
+     "from": "Connection Tree Window",
+     "to": "Connection Engine and Protocols",
+     "data": "open request of a connection that names a vault secret",
+     "kind": "chiama",
+     "cite": "mRemoteNG/Tree/ClickHandlers/OpenConnectionClickHandler.cs:25",
+     "has": "_connectionInitiator.OpenConnection(clickedNode);"
+    },
     {
      "from": "Connection Engine and Protocols",
      "to": "External Connectors",
@@ -1686,13 +1773,25 @@
     "Microsoft SQL Server",
     "MySQL",
     "Local SQLite Stores",
-    "Connection"
+    "Connection",
+    "Connection Tree Window",
+    "Main Workspace"
    ],
    "entries": [
     {
      "node": "Connection Config Panel",
      "kind": "controllo dell'interfaccia",
-     "what": "Desktop User edits connection settings or triggers File > Save."
+     "what": "Desktop User edits a property of a connection or folder; the change is saved at once when saving on every edit is enabled."
+    },
+    {
+     "node": "Connection Tree Window",
+     "kind": "controllo dell'interfaccia",
+     "what": "Desktop User adds, duplicates, moves, or deletes connections and folders."
+    },
+    {
+     "node": "Main Workspace",
+     "kind": "controllo dell'interfaccia",
+     "what": "Desktop User chooses File > Save."
     },
     {
      "node": "Connections Auto-Save Timer",
@@ -1708,6 +1807,10 @@
     {
      "node": "SQL Connections Database",
      "what": "tblCons, tblRoot, and tblUpdate rows are updated for multi-user sync."
+    },
+    {
+     "node": "Local SQLite Stores",
+     "what": "With a user profile open, the connection tree is written encrypted to connections.profile.db."
     }
    ],
    "arrows": [
@@ -1716,8 +1819,8 @@
      "to": "Connection Config Panel",
      "data": "edited connection properties",
      "kind": "attiva",
-     "cite": "mRemoteNG/UI/Window/ConfigWindow.cs:576",
-     "has": "Runtime.ConnectionsService.SaveConnectionsAsync();"
+     "cite": "mRemoteNG/UI/Window/ConfigWindow.cs:62",
+     "has": "_pGrid.PropertyValueChanged += PGrid_PropertyValueChanged;"
     },
     {
      "from": "Connection Config Panel",
@@ -1726,6 +1829,38 @@
      "kind": "chiama",
      "cite": "mRemoteNG/Config/Connections/SaveConnectionsOnEdit.cs:55",
      "has": "_connectionsService.SaveConnectionsAsync(propertyName);"
+    },
+    {
+     "from": "Desktop User",
+     "to": "Connection Tree Window",
+     "data": "added, moved, or deleted node",
+     "kind": "attiva",
+     "cite": "mRemoteNG/UI/Controls/ConnectionContextMenu.cs:1063",
+     "has": "_connectionTree.AddConnection();"
+    },
+    {
+     "from": "Connection Tree Window",
+     "to": "Connections and Persistence Service",
+     "data": "save request after a change of the tree",
+     "kind": "chiama",
+     "cite": "mRemoteNG/Config/Connections/SaveConnectionsOnEdit.cs:44",
+     "has": "SaveConnectionOnEdit();"
+    },
+    {
+     "from": "Desktop User",
+     "to": "Main Workspace",
+     "data": "File > Save command",
+     "kind": "attiva",
+     "cite": "mRemoteNG/UI/Menu/msMain/FileMenu.cs:86",
+     "has": "_mMenFileSave.Click += mMenFileSave_Click;"
+    },
+    {
+     "from": "Main Workspace",
+     "to": "Connections and Persistence Service",
+     "data": "save request of the loaded tree",
+     "kind": "chiama",
+     "cite": "mRemoteNG/UI/Menu/msMain/FileMenu.cs:173",
+     "has": "Runtime.ConnectionsService.SaveConnectionsAsync();"
     },
     {
      "from": "Connections Auto-Save Timer",
@@ -1780,8 +1915,8 @@
      "to": "Connections XML Store",
      "data": "XML serialization of the same Connection entity",
      "kind": "stessa informazione",
-     "cite": "mRemoteNG/Config/Serializers/ConnectionSerializers/Xml/XmlConnectionNodeSerializer28.cs:159",
-     "has": "VaultOpenbaoMount"
+     "cite": "mRemoteNG/Config/Serializers/ConnectionSerializers/Xml/XmlConnectionNodeSerializer29.cs:22",
+     "has": "new XAttribute(\"TerminalBackend\", connectionInfo.TerminalBackend)"
     }
    ]
   },
@@ -1847,40 +1982,40 @@
    ]
   },
   {
-   "name": "Import connections from Active Directory, external files, and export to XML/CSV",
-   "area": "funzioni principali",
+   "name": "Import computers from Active Directory as connections",
+   "area": "integrazioni esterne",
    "types": [
     "funzionale",
     "dati"
    ],
    "nodes": [
-    "Desktop User",
-    "Active Directory Import Window",
-    "Connection Tree Window",
-    "Export and Password Dialogs",
-    "Connections and Persistence Service",
     "Active Directory",
-    "Connections XML Store"
+    "Active Directory Import Window",
+    "Desktop User",
+    "Connections and Persistence Service"
    ],
    "entries": [
     {
      "node": "Active Directory Import Window",
      "kind": "controllo dell'interfaccia",
-     "what": "Desktop User selects an Active Directory OU and clicks Import."
-    },
-    {
-     "node": "Connection Tree Window",
-     "kind": "controllo dell'interfaccia",
-     "what": "Desktop User chooses Import from File or Export to File from the tree context menu."
+     "what": "Desktop User picks an organizational unit and clicks Import, with or without its sub-units."
     }
    ],
    "effects": [
     {
      "node": "Connections and Persistence Service",
-     "what": "Discovered AD computers or file entries are added to the connection tree, or selected nodes are written to an exported XML/CSV file."
+     "what": "Each computer account becomes a connection in the selected folder."
     }
    ],
    "arrows": [
+    {
+     "from": "Active Directory",
+     "to": "Active Directory Import Window",
+     "data": "organizational units of the domain to browse",
+     "kind": "legge",
+     "cite": "mRemoteNG/UI/Controls/mrngAdTree.cs:71",
+     "has": "adhelper.GetChildEntries("
+    },
     {
      "from": "Desktop User",
      "to": "Active Directory Import Window",
@@ -1904,7 +2039,151 @@
      "kind": "legge",
      "cite": "mRemoteNG/Config/Serializers/MiscSerializers/ActiveDirectoryDeserializer.cs:97",
      "has": "SearchResultCollection ldapResults = ldapSearcher.FindAll();"
+    }
+   ]
+  },
+  {
+   "name": "Import connections from files of other clients",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Desktop User",
+    "Connection Tree Window",
+    "Connections and Persistence Service",
+    "Connection Exchange Files"
+   ],
+   "entries": [
+    {
+     "node": "Connection Tree Window",
+     "kind": "controllo dell'interfaccia",
+     "what": "Desktop User chooses Import from File, or the Remote Desktop Manager CSV import, and selects the files."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Connections and Persistence Service",
+     "what": "The connections of the file are added under the selected folder; a file that fails is reported and the others go on."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Desktop User",
+     "to": "Connection Tree Window",
+     "data": "import command",
+     "kind": "attiva",
+     "cite": "mRemoteNG/UI/Controls/ConnectionContextMenu.cs:344",
+     "has": "_cMenTreeImportFile.Click += OnImportFileClicked;"
     },
+    {
+     "from": "Connection Tree Window",
+     "to": "Connections and Persistence Service",
+     "data": "import request for the selected folder",
+     "kind": "chiama",
+     "cite": "mRemoteNG/UI/Controls/ConnectionContextMenu.cs:1026",
+     "has": "Import.ImportFromFile(selectedNodeAsContainer);"
+    },
+    {
+     "from": "Connection Exchange Files",
+     "to": "Connections and Persistence Service",
+     "data": "connections read by the importer of the file extension",
+     "kind": "legge",
+     "cite": "mRemoteNG/App/Import.cs:102",
+     "has": "importer.Import(fileName, importDestinationContainer);"
+    },
+    {
+     "from": "Connection Exchange Files",
+     "to": "Connections and Persistence Service",
+     "data": "connections of a Remote Desktop Manager CSV",
+     "kind": "legge",
+     "cite": "mRemoteNG/App/Import.cs:79",
+     "has": "importer.Import(openFileDialog.FileName, importDestinationContainer);"
+    }
+   ]
+  },
+  {
+   "name": "Copy saved PuTTY sessions into the connection tree",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Desktop User",
+    "Connection Tree Window",
+    "Connections and Persistence Service",
+    "Windows Registry"
+   ],
+   "entries": [
+    {
+     "node": "Connection Tree Window",
+     "kind": "controllo dell'interfaccia",
+     "what": "Desktop User chooses the PuTTY import in the menu of the tree."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Connections and Persistence Service",
+     "what": "A folder 'Imported from PuTTY' with host, port, protocol, and user name of each session is added to the tree."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Desktop User",
+     "to": "Connection Tree Window",
+     "data": "PuTTY import command",
+     "kind": "attiva",
+     "cite": "mRemoteNG/UI/Controls/ConnectionContextMenu.cs:364",
+     "has": "_cMenTreeImportPutty.Click += OnImportPuttyClicked;"
+    },
+    {
+     "from": "Connection Tree Window",
+     "to": "Connections and Persistence Service",
+     "data": "import request for the selected folder",
+     "kind": "chiama",
+     "cite": "mRemoteNG/UI/Controls/ConnectionContextMenu.cs:1037",
+     "has": "Import.ImportFromPutty(selectedNodeAsContainer);"
+    },
+    {
+     "from": "Windows Registry",
+     "to": "Connections and Persistence Service",
+     "data": "saved PuTTY sessions of the Windows user",
+     "kind": "legge",
+     "cite": "mRemoteNG/Config/Import/RegistryImporter.cs:27",
+     "has": "Registry.CurrentUser.OpenSubKey(regPath)"
+    }
+   ]
+  },
+  {
+   "name": "Export connections to an XML or CSV file",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Desktop User",
+    "Connection Tree Window",
+    "Export and Password Dialogs",
+    "Connections and Persistence Service",
+    "Connection Exchange Files"
+   ],
+   "entries": [
+    {
+     "node": "Connection Tree Window",
+     "kind": "controllo dell'interfaccia",
+     "what": "Desktop User chooses Export to File in the menu of the tree."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Connection Exchange Files",
+     "what": "The chosen folder, connection, or whole tree is written to the file the user names, without the fields left out in the dialog."
+    }
+   ],
+   "arrows": [
     {
      "from": "Desktop User",
      "to": "Connection Tree Window",
@@ -1931,8 +2210,8 @@
     },
     {
      "from": "Connections and Persistence Service",
-     "to": "Connections XML Store",
-     "data": "exported XML or CSV file",
+     "to": "Connection Exchange Files",
+     "data": "exported XML or CSV document",
      "kind": "scrive",
      "cite": "mRemoteNG/App/Export.cs:111",
      "has": "fileDataProvider.Save(serializedData);"
@@ -1972,32 +2251,32 @@
      "to": "Main Workspace",
      "data": "Tools menu click for Port Scan plugin",
      "kind": "attiva",
-     "cite": "mRemoteNG/UI/Menu/msMain/ToolsMenu.cs:91",
-     "has": "Runtime.PluginService.ShowToolWindow(plugin.Id);"
+     "cite": "mRemoteNG/UI/Menu/msMain/ToolsMenu.cs:93",
+     "has": "DropDownItems.Add(item);"
     },
     {
      "from": "Main Workspace",
      "to": "Plugin Host",
      "data": "open plugin tool window request",
      "kind": "chiama",
-     "cite": "mRemoteNG/Plugins/PluginService.cs:308",
-     "has": "public void ShowToolWindow(string pluginId"
+     "cite": "mRemoteNG/UI/Menu/msMain/ToolsMenu.cs:91",
+     "has": "Runtime.PluginService.ShowToolWindow(plugin.Id);"
     },
     {
      "from": "Plugin Host",
      "to": "Port Scan Plugin",
      "data": "tool window control instantiation",
      "kind": "chiama",
-     "cite": "mRemoteNG.Plugins.PortScan/PortScanPlugin.cs:40",
-     "has": "return new PortScanControl("
+     "cite": "mRemoteNG/Plugins/PluginService.cs:321",
+     "has": "window = new PluginToolWindow(plugin);"
     },
     {
      "from": "Port Scan Plugin",
      "to": "Remote Hosts",
-     "data": "TCP port connection probes across IP range",
+     "data": "ping and TCP connection probes of each address and port",
      "kind": "chiama",
-     "cite": "mRemoteNG.Plugins.PortScan/PortScanControl.cs:269",
-     "has": "await _portScanService.ScanAsync("
+     "cite": "mRemoteNG.Plugins.PortScan/PortScanService.cs:217",
+     "has": "await client.ConnectAsync(address, port, timeoutCancellation.Token);"
     },
     {
      "from": "Port Scan Plugin",
@@ -2010,10 +2289,10 @@
     {
      "from": "Plugin Host",
      "to": "Connections and Persistence Service",
-     "data": "batched addition of imported ConnectionInfo nodes",
+     "data": "imported ConnectionInfo nodes added to the selected folder",
      "kind": "chiama",
-     "cite": "mRemoteNG/Plugins/PluginConnectionImportService.cs:28",
-     "has": "App.Runtime.ConnectionsService.BatchedSavingContext()"
+     "cite": "mRemoteNG/Plugins/PluginConnectionImportService.cs:50",
+     "has": "destinationContainer.AddChild(connectionInfo);"
     }
    ]
   },
@@ -2047,26 +2326,26 @@
     {
      "from": "Desktop User",
      "to": "Connection Sessions Panel",
-     "data": "SSH File Transfer tool invocation",
+     "data": "Transfer File command of the session tab",
      "kind": "attiva",
-     "cite": "mRemoteNG/UI/Window/ConnectionWindow.cs:643",
-     "has": "Runtime.PluginService.ShowToolWindow(\"mRp.SshTransfer\", connectionInfo);"
+     "cite": "mRemoteNG/UI/Window/ConnectionWindow.cs:91",
+     "has": "cmenTabTransferFile.Click += (sender, args) => TransferFile();"
     },
     {
      "from": "Connection Sessions Panel",
      "to": "Plugin Host",
      "data": "show mRp.SshTransfer tool window with active connection context",
      "kind": "chiama",
-     "cite": "mRemoteNG/Plugins/PluginService.cs:327",
-     "has": "plugin.OnBeforeShow("
+     "cite": "mRemoteNG/UI/Window/ConnectionWindow.cs:643",
+     "has": "Runtime.PluginService.ShowToolWindow(\"mRp.SshTransfer\", connectionInfo);"
     },
     {
      "from": "Plugin Host",
      "to": "SSH File Transfer Plugin",
      "data": "selected connection host, port, and username",
      "kind": "trasferisce",
-     "cite": "mRemoteNG.Plugins.SshTransfer/SshTransferPlugin.cs:52",
-     "has": "PopulateFromConnection(connection);"
+     "cite": "mRemoteNG/Plugins/PluginService.cs:327",
+     "has": "plugin.OnBeforeShow("
     },
     {
      "from": "SSH File Transfer Plugin",
@@ -2089,13 +2368,26 @@
     "External Tools Window",
     "External Tools Runner",
     "App Config and Log Files",
-    "Connection Engine and Protocols"
+    "Connection Engine and Protocols",
+    "External Tool Definition",
+    "Main Workspace",
+    "Windows PC"
    ],
    "entries": [
     {
      "node": "External Tools Window",
      "kind": "controllo dell'interfaccia",
-     "what": "Desktop User defines, saves, or launches an external desktop tool."
+     "what": "Desktop User defines or launches an external tool; the definitions are saved when the window closes."
+    },
+    {
+     "node": "Main Workspace",
+     "kind": "controllo dell'interfaccia",
+     "what": "Desktop User clicks a tool on the external tools toolbar."
+    },
+    {
+     "node": "Connection Engine and Protocols",
+     "kind": "controllo dell'interfaccia",
+     "what": "Opening or closing a connection starts the tool set as its pre- or post-connection application."
     }
    ],
    "effects": [
@@ -2104,8 +2396,12 @@
      "what": "External tool definitions are persisted to extApps.xml."
     },
     {
+     "node": "Windows PC",
+     "what": "The external application runs as its own process, elevated when the tool asks for it."
+    },
+    {
      "node": "Connection Engine and Protocols",
-     "what": "External application starts either standalone or embedded in a ConnectionTab."
+     "what": "A tool set to integrate opens inside a connection tab."
     }
    ],
    "arrows": [
@@ -2120,18 +2416,58 @@
     {
      "from": "External Tools Window",
      "to": "External Tools Runner",
-     "data": "save or start ExternalTool",
+     "data": "start request of the selected tool",
+     "kind": "chiama",
+     "cite": "mRemoteNG/UI/Window/ExternalToolsWindow.cs:147",
+     "has": "externalTool.Start();"
+    },
+    {
+     "from": "External Tools Window",
+     "to": "External Tools Runner",
+     "data": "save request of the tool definitions when the window closes",
      "kind": "chiama",
      "cite": "mRemoteNG/UI/Window/ExternalToolsWindow.cs:198",
      "has": "_externalAppsSaver.Save(Runtime.ExternalToolsService.ExternalTools);"
+    },
+    {
+     "from": "External Tools Window",
+     "to": "External Tool Definition",
+     "data": "edited command, arguments, and flags of the tool",
+     "kind": "scrive",
+     "cite": "mRemoteNG/UI/Window/ExternalToolsWindow.cs:297",
+     "has": "selectedTool.FileName = FilenameTextBox.Text;"
+    },
+    {
+     "from": "Main Workspace",
+     "to": "External Tools Runner",
+     "data": "toolbar tool with the selected connection",
+     "kind": "chiama",
+     "cite": "mRemoteNG/UI/Controls/ExternalToolsToolStrip.cs:105",
+     "has": "extA.Start(selectedTreeNode);"
+    },
+    {
+     "from": "Connection Engine and Protocols",
+     "to": "External Tools Runner",
+     "data": "pre- or post-connection application with the connection",
+     "kind": "chiama",
+     "cite": "mRemoteNG/Connection/ConnectionInitiator.cs:312",
+     "has": "extA?.Start(connectionInfo);"
     },
     {
      "from": "External Tools Runner",
      "to": "App Config and Log Files",
      "data": "serialized extApps.xml",
      "kind": "scrive",
-     "cite": "mRemoteNG/Config/Settings/ExternalAppsSaver.cs:16",
-     "has": "public void Save(IEnumerable<ExternalTool> externalTools)"
+     "cite": "mRemoteNG/Config/Settings/ExternalAppsSaver.cs:38",
+     "has": "xmlTextWriter.WriteStartElement(\"App\");"
+    },
+    {
+     "from": "External Tools Runner",
+     "to": "Windows PC",
+     "data": "process start with the expanded arguments",
+     "kind": "attiva",
+     "cite": "mRemoteNG/Tools/ExternalTool.cs:153",
+     "has": "process.Start();"
     },
     {
      "from": "External Tools Runner",
@@ -2144,45 +2480,38 @@
    ]
   },
   {
-   "name": "Configure application options, themes, plugins, and logging",
+   "name": "Change and save the application options",
    "area": "amministrazione",
    "types": [
-    "funzionale",
-    "tecnico"
+    "funzionale"
    ],
    "nodes": [
     "Desktop User",
     "Options Window",
     "Settings and Logging",
-    "Notifications and Error Window",
-    "App Config and Log Files",
-    "Remote Syslog Server"
+    "App Config and Log Files"
    ],
    "entries": [
     {
      "node": "Options Window",
      "kind": "controllo dell'interfaccia",
-     "what": "Desktop User changes preferences in Options (SQL, security, updates, plugins, notifications, syslog)."
+     "what": "Desktop User changes preferences in Options and clicks OK or Apply."
     }
    ],
    "effects": [
     {
      "node": "App Config and Log Files",
-     "what": "Updated settings are saved and log4net file logging writes to mRemoteNG.log."
-    },
-    {
-     "node": "Remote Syslog Server",
-     "what": "When syslog forwarding is enabled, log4net sends UDP RFC 3164 messages to the configured host."
+     "what": "The options are stored in the user settings; the log destination changes at once."
     }
    ],
    "arrows": [
     {
      "from": "Desktop User",
      "to": "Options Window",
-     "data": "updated application options",
+     "data": "changed options",
      "kind": "attiva",
-     "cite": "mRemoteNG/App/AppWindows.cs:485",
-     "has": "OptionsFormWindow = new OptionsWindow();"
+     "cite": "mRemoteNG/UI/Forms/frmOptions.cs:366",
+     "has": "SaveOptions();"
     },
     {
      "from": "Options Window",
@@ -2193,17 +2522,200 @@
      "has": "Logger.Instance.SetLogPath("
     },
     {
-     "from": "Notifications and Error Window",
-     "to": "Settings and Logging",
-     "data": "application log messages via TextLogMessageWriter",
+     "from": "Options Window",
+     "to": "App Config and Log Files",
+     "data": "user settings",
+     "kind": "scrive",
+     "cite": "mRemoteNG/UI/Forms/frmOptions.cs:392",
+     "has": "Settings.Default.Save();"
+    }
+   ]
+  },
+  {
+   "name": "Enable or disable plugins and choose their folders",
+   "area": "amministrazione",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Desktop User",
+    "Options Window",
+    "Plugin Host",
+    "Plugins Directory"
+   ],
+   "entries": [
+    {
+     "node": "Options Window",
+     "kind": "controllo dell'interfaccia",
+     "what": "Desktop User ticks or unticks a plugin, or edits the plugin folders, and saves the options."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Plugin Host",
+     "what": "The plugin list is built again from the chosen folders without the disabled plugins."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Desktop User",
+     "to": "Options Window",
+     "data": "ticked plugins and folders",
+     "kind": "attiva",
+     "cite": "mRemoteNG/UI/Forms/OptionsPages/PluginsPage.cs:138",
+     "has": "_lvPlugins.ItemChecked += (_, _) => HasChanges = true;"
+    },
+    {
+     "from": "Options Window",
+     "to": "Plugin Host",
+     "data": "reload request with the disabled plugin ids stored in the settings",
      "kind": "chiama",
-     "cite": "mRemoteNG/Messages/MessageWriters/TextLogMessageWriter.cs:12",
-     "has": "public void Write(IMessage message)"
+     "cite": "mRemoteNG/UI/Forms/OptionsPages/PluginsPage.cs:238",
+     "has": "Runtime.PluginService.ReloadPlugins();"
+    },
+    {
+     "from": "Plugins Directory",
+     "to": "Plugin Host",
+     "data": "plugin assemblies of the chosen folders",
+     "kind": "legge",
+     "cite": "mRemoteNG/Plugins/PluginService.cs:148",
+     "has": "Directory.EnumerateFiles(pluginDirectory, \"*.dll\", SearchOption.TopDirectoryOnly)"
+    }
+   ]
+  },
+  {
+   "name": "Create and recolour an interface theme",
+   "area": "amministrazione",
+   "types": [
+    "funzionale",
+    "ui_ux"
+   ],
+   "nodes": [
+    "Desktop User",
+    "Options Window",
+    "Settings and Logging",
+    "App Config and Log Files"
+   ],
+   "entries": [
+    {
+     "node": "Options Window",
+     "kind": "controllo dell'interfaccia",
+     "what": "Desktop User names a new theme copied from the active one or changes the colours of a theme."
+    }
+   ],
+   "effects": [
+    {
+     "node": "App Config and Log Files",
+     "what": "The theme is a .vstheme file of the user's theme folder and becomes the active one."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Desktop User",
+     "to": "Options Window",
+     "data": "name of the new theme",
+     "kind": "attiva",
+     "cite": "mRemoteNG/UI/Forms/OptionsPages/ThemePage.cs:340",
+     "has": "frmInputBox.ShowDialog();"
+    },
+    {
+     "from": "Options Window",
+     "to": "Settings and Logging",
+     "data": "copy request of the active theme",
+     "kind": "chiama",
+     "cite": "mRemoteNG/UI/Forms/OptionsPages/ThemePage.cs:344",
+     "has": "_themeManager.addTheme(_themeManager.ActiveTheme, frmInputBox.returnValue);"
+    },
+    {
+     "from": "Options Window",
+     "to": "Settings and Logging",
+     "data": "changed colours of a theme",
+     "kind": "chiama",
+     "cite": "mRemoteNG/UI/Forms/OptionsPages/ThemePage.cs:114",
+     "has": "_themeManager.updateTheme(updatedTheme);"
     },
     {
      "from": "Settings and Logging",
      "to": "App Config and Log Files",
-     "data": "rolling log lines to mRemoteNG.log",
+     "data": "new theme file",
+     "kind": "scrive",
+     "cite": "mRemoteNG/Themes/ThemeSerializer.cs:29",
+     "has": "File.Copy(baseTheme.URI, toSaveURI);"
+    },
+    {
+     "from": "Settings and Logging",
+     "to": "App Config and Log Files",
+     "data": "colours written into the theme file",
+     "kind": "scrive",
+     "cite": "mRemoteNG/Themes/ThemeSerializer.cs:51",
+     "has": "File.WriteAllBytes(themeToUpdate.URI, bytesOut);"
+    }
+   ]
+  },
+  {
+   "name": "Record application messages in the panel, popups, and the log file or syslog",
+   "area": "esercizio",
+   "types": [
+    "operativo",
+    "tecnico"
+   ],
+   "nodes": [
+    "Connection Engine and Protocols",
+    "Notifications and Error Window",
+    "Settings and Logging",
+    "App Config and Log Files",
+    "Remote Syslog Server"
+   ],
+   "entries": [
+    {
+     "node": "Notifications and Error Window",
+     "kind": "messaggio",
+     "what": "Any part of the application adds a message to the message collector."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Notifications and Error Window",
+     "what": "The message appears in the notifications list, and in a popup when its class is set to."
+    },
+    {
+     "node": "App Config and Log Files",
+     "what": "With syslog off, the message is a line of mRemoteNG.log."
+    },
+    {
+     "node": "Remote Syslog Server",
+     "what": "With syslog on, the message goes to the syslog server and the file is no longer written; an invalid server switches syslog off again."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Connection Engine and Protocols",
+     "to": "Notifications and Error Window",
+     "data": "error or warning of a connection",
+     "kind": "invia",
+     "cite": "mRemoteNG/Connection/ConnectionInitiator.cs:277",
+     "has": "Runtime.MessageCollector.AddExceptionStackTrace(Language.ConnectionOpenFailed, ex);"
+    },
+    {
+     "from": "Notifications and Error Window",
+     "to": "Notifications and Error Window",
+     "data": "message turned into a line of the list",
+     "kind": "trasforma",
+     "cite": "mRemoteNG/Messages/MessageWriters/NotificationPanelMessageWriter.cs:53",
+     "has": "_messageWindow.lvErrorCollector.Items.Insert(0, lvItem);"
+    },
+    {
+     "from": "Notifications and Error Window",
+     "to": "Settings and Logging",
+     "data": "messages of the classes chosen for the log",
+     "kind": "chiama",
+     "cite": "mRemoteNG/Messages/MessageWriters/TextLogMessageWriter.cs:17",
+     "has": "_logger.Log.Info(message.Text);"
+    },
+    {
+     "from": "Settings and Logging",
+     "to": "App Config and Log Files",
+     "data": "log lines to mRemoteNG.log while syslog is off",
      "kind": "scrive",
      "cite": "mRemoteNG/App/Logger.cs:62",
      "has": "storedFileAppender.File = path;"
@@ -2211,7 +2723,7 @@
     {
      "from": "Settings and Logging",
      "to": "Remote Syslog Server",
-     "data": "UDP RFC 3164 syslog log entries",
+     "data": "UDP RFC 3164 log messages in place of the file",
      "kind": "trasferisce",
      "cite": "mRemoteNG/App/Logger.cs:104",
      "has": "root.AddAppender(appender);"
@@ -2230,19 +2742,26 @@
     "Update Window",
     "App Updater",
     "mRemoteNG Update Server",
-    "Windows PC"
+    "Windows PC",
+    "Main Workspace",
+    "GitHub"
    ],
    "entries": [
     {
      "node": "Update Window",
      "kind": "controllo dell'interfaccia",
-     "what": "Desktop User opens Help > Check for Updates or startup update check runs on schedule."
+     "what": "Desktop User opens Help > Check for Updates, then downloads the update."
+    },
+    {
+     "node": "Main Workspace",
+     "kind": "avvio di un processo",
+     "what": "At startup, when automatic checks are on and the set number of days has passed, the descriptor is read without opening the update window."
     }
    ],
    "effects": [
     {
      "node": "Windows PC",
-     "what": "Authenticode- and SHA-512-verified MSI installer is downloaded and launched on shutdown."
+     "what": "The installed edition starts the MSI, checked by Authenticode thumbprint and SHA-512, while it closes; the portable edition only saves the ZIP where the user chose, checked by SHA-512."
     }
    ],
    "arrows": [
@@ -2257,18 +2776,50 @@
     {
      "from": "Update Window",
      "to": "App Updater",
-     "data": "update metadata and download commands",
+     "data": "update check request",
      "kind": "chiama",
      "cite": "mRemoteNG/UI/Window/UpdateWindow.cs:147",
      "has": "await _appUpdate.GetUpdateInfoAsync();"
     },
     {
+     "from": "Main Workspace",
+     "to": "App Updater",
+     "data": "scheduled check for a newer version",
+     "kind": "chiama",
+     "cite": "mRemoteNG/UI/Forms/frmMain.cs:545",
+     "has": "await Startup.Instance.CheckForUpdate();"
+    },
+    {
+     "from": "Update Window",
+     "to": "App Updater",
+     "data": "download request of the offered version",
+     "kind": "chiama",
+     "cite": "mRemoteNG/UI/Window/UpdateWindow.cs:226",
+     "has": "await _appUpdate.DownloadUpdateAsync("
+    },
+    {
      "from": "mRemoteNG Update Server",
      "to": "App Updater",
-     "data": "channel update descriptor, changelog, and MSI/ZIP package",
+     "data": "channel descriptor with version, addresses, thumbprint, and checksum",
      "kind": "legge",
      "cite": "mRemoteNG/App/Checks/AppUpdater.cs:228",
      "has": "_httpClient.GetStringAsync(UpdateChannelInfo.GetUpdateChannelInfo()"
+    },
+    {
+     "from": "GitHub",
+     "to": "App Updater",
+     "data": "changelog at the address in the descriptor",
+     "kind": "legge",
+     "cite": "mRemoteNG/App/Checks/AppUpdater.cs:259",
+     "has": "_httpClient.GetStringAsync(CurrentUpdateInfo.ChangeLogAddress"
+    },
+    {
+     "from": "GitHub",
+     "to": "App Updater",
+     "data": "MSI or ZIP package at the address in the descriptor",
+     "kind": "legge",
+     "cite": "mRemoteNG/App/Checks/AppUpdater.cs:136",
+     "has": "_httpClient.GetAsync(CurrentUpdateInfo.DownloadAddress"
     },
     {
      "from": "App Updater",
@@ -2282,7 +2833,7 @@
   },
   {
    "name": "Nightly build, packaging, GitHub release, and Reddit announcement",
-   "area": "comunicazioni",
+   "area": "esercizio",
    "types": [
     "devops"
    ],
@@ -2291,26 +2842,28 @@
     "GitHub",
     "NuGet",
     "mRemoteNG Desktop App",
-    "Windows Installer",
-    "Reddit",
-    "Read The Docs",
-    "Renovate"
+    "Reddit"
    ],
    "entries": [
     {
      "node": "GitHub",
      "kind": "evento del repository",
-     "what": "Maintainer pushes a commit containing 'NB release' or dispatches Build_mR-NB.yml / post_2_Reddit.yml."
+     "what": "A push to v1.78.2-dev whose message contains 'NB release', or a manual start of Build_mR-NB.yml."
+    },
+    {
+     "node": "GitHub",
+     "kind": "evento del repository",
+     "what": "Release Maintainer starts post_2_Reddit.yml by hand, apart from the build."
     }
    ],
    "effects": [
     {
      "node": "GitHub",
-     "what": "Framework-dependent and self-contained x64/ARM64 ZIP archives are published as a GitHub Release."
+     "what": "Framework-dependent and self-contained ZIP archives for x64 and ARM64 are attached to one pre-release, with the latest changelog section as its text."
     },
     {
      "node": "Reddit",
-     "what": "Release post is submitted to the configured subreddit."
+     "what": "A post with a fixed test title and text appears in the configured subreddit."
     }
    ],
    "arrows": [
@@ -2340,20 +2893,160 @@
     },
     {
      "from": "mRemoteNG Desktop App",
-     "to": "Windows Installer",
-     "data": "harvested x64 application binaries packaged into MSI",
+     "to": "GitHub",
+     "data": "ZIP archive of one platform and deployment, kept as a workflow artifact",
      "kind": "trasferisce",
-     "cite": "mRemoteNGInstaller/Installer/Installer.wixproj:12",
-     "has": "HarvestPath=$(MSBuildProjectDirectory)\\..\\..\\mRemoteNG\\bin\\x64\\$(Configuration)"
+     "cite": ".github/workflows/Build_mR-NB.yml:307",
+     "has": "Compress-Archive"
+    },
+    {
+     "from": "GitHub",
+     "to": "GitHub",
+     "data": "collected archives published as a tagged pre-release",
+     "kind": "trasforma",
+     "cite": ".github/workflows/Build_mR-NB.yml:396",
+     "has": "uses: softprops/action-gh-release"
     },
     {
      "from": "GitHub",
      "to": "Reddit",
-     "data": "OAuth2 token exchange and subreddit announcement post",
+     "data": "access token request, then a post with a fixed title and text",
      "kind": "chiama",
      "cite": ".github/workflows/post_2_Reddit.yml:47",
      "has": "https://oauth.reddit.com/api/submit"
+    }
+   ]
+  },
+  {
+   "name": "Package the desktop application into the MSI installer",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "mRemoteNG Desktop App",
+    "Windows Installer",
+    "NuGet"
+   ],
+   "entries": [
+    {
+     "node": "Windows Installer",
+     "kind": "avvio di un processo",
+     "what": "Installer.wixproj is built after the x64 application build; no workflow of the repository does it."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Windows Installer",
+     "what": "mRemoteNG-Installer.msi is written to the output folder of the installer project."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "mRemoteNG Desktop App",
+     "to": "Windows Installer",
+     "data": "application files of the x64 build",
+     "kind": "trasferisce",
+     "cite": "mRemoteNGInstaller/Installer/Fragments/MainExeFragment.wxs:5",
+     "has": "<File Id=\"MainExeFile\""
     },
+    {
+     "from": "NuGet",
+     "to": "Windows Installer",
+     "data": "WiX toolset extensions",
+     "kind": "legge",
+     "cite": "mRemoteNGInstaller/Installer/Installer.wixproj:18",
+     "has": "<PackageReference Include=\"WixToolset.UI.wixext\" />"
+    },
+    {
+     "from": "Windows Installer",
+     "to": "Windows Installer",
+     "data": "MSI package with the application, shortcuts, and custom actions",
+     "kind": "trasforma",
+     "cite": "mRemoteNGInstaller/Installer/mRemoteNG.wxs:46",
+     "has": "<ComponentRef Id=\"C.MainExe\" Primary=\"yes\" />"
+    }
+   ]
+  },
+  {
+   "name": "Propose dependency updates and note them in the changelog",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Renovate",
+    "GitHub"
+   ],
+   "entries": [
+    {
+     "node": "Renovate",
+     "kind": "orario",
+     "what": "Renovate looks for newer versions of the dependencies with its recommended preset."
+    },
+    {
+     "node": "GitHub",
+     "kind": "evento del repository",
+     "what": "A push to v1.78.2-dev whose message is a Renovate dependency update, or a manual start."
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "what": "CHANGELOG.md gets a line with the pull request, the dependency, and its version, pushed by the workflow."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Renovate",
+     "to": "GitHub",
+     "data": "automated dependency update pull requests",
+     "kind": "chiama",
+     "cite": "renovate.json:4",
+     "has": "\"config:recommended\""
+    },
+    {
+     "from": "GitHub",
+     "to": "GitHub",
+     "data": "changelog line built from the merge message",
+     "kind": "trasforma",
+     "cite": ".github/workflows/add_PR_2_chlog.yml:117",
+     "has": "$lines.Insert($depIndex + 1, $entry)"
+    },
+    {
+     "from": "GitHub",
+     "to": "GitHub",
+     "data": "commit of CHANGELOG.md pushed to the branch",
+     "kind": "scrive",
+     "cite": ".github/workflows/add_PR_2_chlog.yml:128",
+     "has": "git push"
+    }
+   ]
+  },
+  {
+   "name": "Build and publish the user documentation",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "GitHub",
+    "Read The Docs"
+   ],
+   "entries": [
+    {
+     "node": "Read The Docs",
+     "kind": "evento del repository",
+     "what": "Read the Docs builds the repository with the settings of .readthedocs.yaml."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Read The Docs",
+     "what": "The Sphinx documentation is published as web pages and PDF."
+    }
+   ],
+   "arrows": [
     {
      "from": "GitHub",
      "to": "Read The Docs",
@@ -2363,12 +3056,1260 @@
      "has": "configuration: mRemoteNGDocumentation/conf.py"
     },
     {
-     "from": "Renovate",
+     "from": "Read The Docs",
+     "to": "Read The Docs",
+     "data": "documentation rendered also as PDF",
+     "kind": "trasforma",
+     "cite": ".readthedocs.yaml:14",
+     "has": "- pdf"
+    }
+   ]
+  },
+  {
+   "name": "Remove links to other GitHub repositories from issues and comments",
+   "area": "comunicazioni",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "GitHub"
+   ],
+   "entries": [
+    {
+     "node": "GitHub",
+     "kind": "evento del repository",
+     "what": "An issue is opened or edited, or a comment is written or edited."
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "what": "The issue or comment text is replaced by a copy without the links to other repositories."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "GitHub",
      "to": "GitHub",
-     "data": "automated dependency update pull requests",
+     "data": "comment without the links",
+     "kind": "scrive",
+     "cite": ".github/workflows/filter-links.yml:36",
+     "has": "await github.rest.issues.updateComment({"
+    },
+    {
+     "from": "GitHub",
+     "to": "GitHub",
+     "data": "issue text without the links",
+     "kind": "scrive",
+     "cite": ".github/workflows/filter-links.yml:56",
+     "has": "await github.rest.issues.update({"
+    }
+   ]
+  },
+  {
+   "name": "Check the Visual C++ runtime at startup and open its download",
+   "area": "esercizio",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Windows Registry",
+    "mRemoteNG Desktop App",
+    "Desktop User",
+    "Microsoft website",
+    "Windows PC"
+   ],
+   "entries": [
+    {
+     "node": "mRemoteNG Desktop App",
+     "kind": "avvio di un processo",
+     "what": "mRemoteNG.exe starts."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Windows PC",
+     "what": "When the runtime is missing, the user can open its download in the browser and the application closes."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Windows Registry",
+     "to": "mRemoteNG Desktop App",
+     "data": "installed Visual C++ runtimes",
+     "kind": "legge",
+     "cite": "mRemoteNG/App/Checks/VCppRuntimeCheck.cs:28",
+     "has": "Registry.LocalMachine.OpenSubKey(path)"
+    },
+    {
+     "from": "Desktop User",
+     "to": "mRemoteNG Desktop App",
+     "data": "consent to download the runtime",
+     "kind": "attiva",
+     "cite": "mRemoteNG/App/ProgramRoot.cs:77",
+     "has": "result == DialogResult.OK && InternetConnection.IsPosible()"
+    },
+    {
+     "from": "mRemoteNG Desktop App",
+     "to": "Microsoft website",
+     "data": "request that shows whether the Internet is reachable",
      "kind": "chiama",
-     "cite": "renovate.json:1",
-     "has": "{"
+     "cite": "mRemoteNG/App/Checks/InternetConnection.cs:18",
+     "has": "client.GetAsync(\"https://www.microsoft.com\")"
+    },
+    {
+     "from": "mRemoteNG Desktop App",
+     "to": "Windows PC",
+     "data": "download address opened in the default browser",
+     "kind": "attiva",
+     "cite": "mRemoteNG/App/ProgramRoot.cs:81",
+     "has": "Process.Start(new ProcessStartInfo(fileName: downloadUrl2)"
+    }
+   ]
+  },
+  {
+   "name": "Carry the options of an earlier version over at the first start",
+   "area": "esercizio",
+   "types": [
+    "tecnico",
+    "dati"
+   ],
+   "nodes": [
+    "mRemoteNG Desktop App",
+    "Settings and Logging",
+    "App Config and Log Files"
+   ],
+   "entries": [
+    {
+     "node": "mRemoteNG Desktop App",
+     "kind": "avvio di un processo",
+     "what": "The first start of a new version, before any option is read."
+    }
+   ],
+   "effects": [
+    {
+     "node": "App Config and Log Files",
+     "what": "The options of the earlier 1.77 or 1.78 version, or of mRemoteNG 1.76 for the installed edition, are saved as the current ones."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "mRemoteNG Desktop App",
+     "to": "Settings and Logging",
+     "data": "upgrade request",
+     "kind": "chiama",
+     "cite": "mRemoteNG/App/ProgramRoot.cs:100",
+     "has": "SettingsUpgrader.UpgradeIfNeeded(Runtime.MessageCollector);"
+    },
+    {
+     "from": "App Config and Log Files",
+     "to": "Settings and Logging",
+     "data": "user settings of the previous version",
+     "kind": "legge",
+     "cite": "mRemoteNG/Config/Settings/SettingsUpgrader.cs:58",
+     "has": "settings.Upgrade();"
+    },
+    {
+     "from": "App Config and Log Files",
+     "to": "Settings and Logging",
+     "data": "user.config of mRemoteNG 1.76",
+     "kind": "legge",
+     "cite": "mRemoteNG/Config/Settings/Settings176Importer.cs:78",
+     "has": "XDocument.Load(userConfigPath)"
+    },
+    {
+     "from": "Settings and Logging",
+     "to": "App Config and Log Files",
+     "data": "upgraded user settings",
+     "kind": "scrive",
+     "cite": "mRemoteNG/Config/Settings/SettingsUpgrader.cs:86",
+     "has": "settings.Save();"
+    }
+   ]
+  },
+  {
+   "name": "Bring the running window to the front instead of opening a second one",
+   "area": "funzioni principali",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Desktop User",
+    "mRemoteNG Desktop App",
+    "Main Workspace"
+   ],
+   "entries": [
+    {
+     "node": "mRemoteNG Desktop App",
+     "kind": "avvio di un processo",
+     "what": "mRemoteNG.exe starts again while the single instance option is on."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Main Workspace",
+     "what": "The window of the running instance is restored and gets the focus; the new process ends."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Desktop User",
+     "to": "mRemoteNG Desktop App",
+     "data": "second start of the program",
+     "kind": "attiva",
+     "cite": "mRemoteNG/App/ProgramRoot.cs:287",
+     "has": "if (!newInstanceCreated)"
+    },
+    {
+     "from": "mRemoteNG Desktop App",
+     "to": "Main Workspace",
+     "data": "restore and focus of the existing window",
+     "kind": "attiva",
+     "cite": "mRemoteNG/App/ProgramRoot.cs:303",
+     "has": "NativeMethods.SetForegroundWindow(singletonInstanceWindowHandle);"
+    }
+   ]
+  },
+  {
+   "name": "Decrypt the connection file at startup and recover when it does not open",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Main Workspace",
+    "Connections and Persistence Service",
+    "Connections XML Store",
+    "Export and Password Dialogs",
+    "Desktop User",
+    "Connection Tree Window"
+   ],
+   "entries": [
+    {
+     "node": "Main Workspace",
+     "kind": "avvio di un processo",
+     "what": "The main window is shown and the startup connection file is loaded."
+    },
+    {
+     "node": "Main Workspace",
+     "kind": "controllo dell'interfaccia",
+     "what": "Desktop User chooses File > Open and picks another connection file."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Connection Tree Window",
+     "what": "The connection tree shows the content of the file."
+    },
+    {
+     "node": "Main Workspace",
+     "what": "A missing file offers to create a new one, pick another, import, or exit; a startup file that cannot be read ends the program after a message."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Main Workspace",
+     "to": "Connections and Persistence Service",
+     "data": "load request of the connection file",
+     "kind": "chiama",
+     "cite": "mRemoteNG/App/Runtime.cs:217",
+     "has": "ConnectionsService.LoadConnections(Properties.OptionsDBsPage.Default.UseSQLServer, false, connectionFileName);"
+    },
+    {
+     "from": "Connections XML Store",
+     "to": "Connections and Persistence Service",
+     "data": "connection file content",
+     "kind": "legge",
+     "cite": "mRemoteNG/Config/Connections/XmlConnectionsLoader.cs:31",
+     "has": "string xmlString = dataProvider.Load();"
+    },
+    {
+     "from": "Connections and Persistence Service",
+     "to": "Export and Password Dialogs",
+     "data": "password request when the default key does not open the file",
+     "kind": "chiama",
+     "cite": "mRemoteNG/Config/Connections/XmlConnectionsLoader.cs:38",
+     "has": "MiscTools.PasswordDialog(Path.GetFileName(_connectionFilePath), false)"
+    },
+    {
+     "from": "Desktop User",
+     "to": "Export and Password Dialogs",
+     "data": "typed file password",
+     "kind": "attiva",
+     "cite": "mRemoteNG/UI/Forms/FrmPassword.cs:128",
+     "has": "DialogResult = DialogResult.OK;"
+    },
+    {
+     "from": "Connections and Persistence Service",
+     "to": "Connection Tree Window",
+     "data": "ConnectionsLoaded event with the tree",
+     "kind": "trasferisce",
+     "cite": "mRemoteNG/Connection/ConnectionsService.cs:170",
+     "has": "RaiseConnectionsLoadedEvent("
+    },
+    {
+     "from": "Connections and Persistence Service",
+     "to": "Main Workspace",
+     "data": "file that does not exist",
+     "kind": "invia",
+     "cite": "mRemoteNG/App/Runtime.cs:275",
+     "has": "CTaskDialog.ShowTaskDialogBox("
+    },
+    {
+     "from": "Main Workspace",
+     "to": "Connections and Persistence Service",
+     "data": "choice of a new connection file",
+     "kind": "chiama",
+     "cite": "mRemoteNG/App/Runtime.cs:280",
+     "has": "ConnectionsService.NewConnectionsFile(connectionFileName);"
+    },
+    {
+     "from": "Connections and Persistence Service",
+     "to": "Connections XML Store",
+     "data": "new empty connection file",
+     "kind": "scrive",
+     "cite": "mRemoteNG/Connection/ConnectionsService.cs:57",
+     "has": "SaveConnections(newConnectionsModel, false, new SaveFilter(), filename, true);"
+    }
+   ]
+  },
+  {
+   "name": "Load shared connections from SQL and create or upgrade the schema",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Main Workspace",
+    "Connections and Persistence Service",
+    "SQL Connections Database",
+    "Microsoft SQL Server",
+    "MySQL",
+    "App Config and Log Files"
+   ],
+   "entries": [
+    {
+     "node": "Main Workspace",
+     "kind": "avvio di un processo",
+     "what": "The application starts with the SQL database as its connection store."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Connections and Persistence Service",
+     "what": "The shared tree is loaded, with the expanded folders and other local properties of this computer."
+    },
+    {
+     "node": "SQL Connections Database",
+     "what": "An empty database gets the tables; an older schema is upgraded to the supported version."
+    },
+    {
+     "node": "Main Workspace",
+     "what": "When loading fails, the user can try again, open a connection file, or exit."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Main Workspace",
+     "to": "Connections and Persistence Service",
+     "data": "load request with the SQL store on",
+     "kind": "chiama",
+     "cite": "mRemoteNG/App/Runtime.cs:217",
+     "has": "ConnectionsService.LoadConnections(Properties.OptionsDBsPage.Default.UseSQLServer, false, connectionFileName);"
+    },
+    {
+     "from": "Connections and Persistence Service",
+     "to": "SQL Connections Database",
+     "data": "tables of an empty database",
+     "kind": "scrive",
+     "cite": "mRemoteNG/Config/Serializers/ConnectionSerializers/Sql/SqlDatabaseMetaDataRetriever.cs:33",
+     "has": "InitializeDatabaseSchema(databaseConnector);"
+    },
+    {
+     "from": "Connections and Persistence Service",
+     "to": "SQL Connections Database",
+     "data": "schema upgrade steps",
+     "kind": "scrive",
+     "cite": "mRemoteNG/Config/Serializers/Versioning/SqlDatabaseVersionVerifier.cs:48",
+     "has": "databaseVersion = upgrader.Upgrade();"
+    },
+    {
+     "from": "SQL Connections Database",
+     "to": "Microsoft SQL Server",
+     "data": "connection to the SQL Server database",
+     "kind": "chiama",
+     "cite": "mRemoteNG/Config/DatabaseConnectors/MSSqlDatabaseConnector.cs:88",
+     "has": "_dbConnection.Open();"
+    },
+    {
+     "from": "SQL Connections Database",
+     "to": "MySQL",
+     "data": "connection to the MySQL database",
+     "kind": "chiama",
+     "cite": "mRemoteNG/Config/DatabaseConnectors/MySqlDatabaseConnector.cs:57",
+     "has": "_dbConnection.Open();"
+    },
+    {
+     "from": "SQL Connections Database",
+     "to": "Connections and Persistence Service",
+     "data": "root row and connection rows",
+     "kind": "legge",
+     "cite": "mRemoteNG/Config/Connections/SqlConnectionsLoader.cs:51",
+     "has": "System.Data.DataTable dataTable = dataProvider.Load();"
+    },
+    {
+     "from": "App Config and Log Files",
+     "to": "Connections and Persistence Service",
+     "data": "local properties of the connections",
+     "kind": "legge",
+     "cite": "mRemoteNG/Config/Connections/SqlConnectionsLoader.cs:70",
+     "has": "string localPropertiesXml = _dataProvider.Load();"
+    },
+    {
+     "from": "Connections and Persistence Service",
+     "to": "Main Workspace",
+     "data": "loading failure with the choices",
+     "kind": "invia",
+     "cite": "mRemoteNG/App/Runtime.cs:239",
+     "has": "CTaskDialog.ShowCommandBox("
+    }
+   ]
+  },
+  {
+   "name": "Connect to a typed host from the Quick Connect toolbar",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Desktop User",
+    "Main Workspace",
+    "Connections and Persistence Service",
+    "Connection Engine and Protocols",
+    "Connection Sessions Panel",
+    "Remote Hosts"
+   ],
+   "entries": [
+    {
+     "node": "Main Workspace",
+     "kind": "controllo dell'interfaccia",
+     "what": "Desktop User types a host, with an optional user and port, chooses the protocol, and clicks Connect."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Connection Sessions Panel",
+     "what": "A session tab opens for the host; the connection is not added to the tree."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Desktop User",
+     "to": "Main Workspace",
+     "data": "typed host and protocol",
+     "kind": "attiva",
+     "cite": "mRemoteNG/UI/Controls/QuickConnectToolStrip.cs:106",
+     "has": "_btnQuickConnect.ButtonClick += btnQuickConnect_ButtonClick;"
+    },
+    {
+     "from": "Main Workspace",
+     "to": "Connections and Persistence Service",
+     "data": "host text turned into a connection with the default settings",
+     "kind": "chiama",
+     "cite": "mRemoteNG/UI/Controls/QuickConnectToolStrip.cs:191",
+     "has": "Runtime.ConnectionsService.CreateQuickConnect("
+    },
+    {
+     "from": "Main Workspace",
+     "to": "Connection Engine and Protocols",
+     "data": "open request of the temporary connection",
+     "kind": "chiama",
+     "cite": "mRemoteNG/UI/Controls/QuickConnectToolStrip.cs:202",
+     "has": "Runtime.ConnectionInitiator.OpenConnection(connectionInfo, ConnectionInfo.Force.DoNotJump);"
+    },
+    {
+     "from": "Connection Engine and Protocols",
+     "to": "Connection Sessions Panel",
+     "data": "tab of the new session",
+     "kind": "chiama",
+     "cite": "mRemoteNG/Connection/ConnectionInitiator.cs:374",
+     "has": "connectionForm.AddConnectionTab("
+    },
+    {
+     "from": "Connection Engine and Protocols",
+     "to": "Remote Hosts",
+     "data": "protocol session with the host",
+     "kind": "chiama",
+     "cite": "mRemoteNG/Connection/ConnectionInitiator.cs:265",
+     "has": "newProtocol.Connect()"
+    }
+   ]
+  },
+  {
+   "name": "Reopen the sessions left open by the previous run",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Connections and Persistence Service",
+    "Connection Tree Window",
+    "Connection Engine and Protocols",
+    "Remote Hosts"
+   ],
+   "entries": [
+    {
+     "node": "Connection Tree Window",
+     "kind": "avvio di un processo",
+     "what": "The tree is loaded with the reconnect option on and without the no-reconnect argument."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Connection Engine and Protocols",
+     "what": "Each connection still marked as open when the program ended is opened again."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Connections and Persistence Service",
+     "to": "Connection Tree Window",
+     "data": "loaded connections with their open mark",
+     "kind": "trasferisce",
+     "cite": "mRemoteNG/Connection/ConnectionsService.cs:170",
+     "has": "RaiseConnectionsLoadedEvent("
+    },
+    {
+     "from": "Connection Tree Window",
+     "to": "Connection Engine and Protocols",
+     "data": "open request for each marked connection",
+     "kind": "chiama",
+     "cite": "mRemoteNG/Tree/PreviousSessionOpener.cs:34",
+     "has": "_connectionInitiator.OpenConnection(connectionInfo);"
+    },
+    {
+     "from": "Connection Engine and Protocols",
+     "to": "Remote Hosts",
+     "data": "protocol session with the host",
+     "kind": "chiama",
+     "cite": "mRemoteNG/Connection/ConnectionInitiator.cs:265",
+     "has": "newProtocol.Connect()"
+    }
+   ]
+  },
+  {
+   "name": "Open a connection through an SSH tunnel",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "tecnico"
+   ],
+   "nodes": [
+    "Connection Tree Window",
+    "Connection Engine and Protocols",
+    "Bundled PuTTYNG Binary",
+    "Remote Hosts",
+    "Windows PC",
+    "Connection Sessions Panel"
+   ],
+   "entries": [
+    {
+     "node": "Connection Tree Window",
+     "kind": "controllo dell'interfaccia",
+     "what": "Desktop User opens a connection that names an SSH connection as its tunnel."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Connection Sessions Panel",
+     "what": "The session runs over a free local port that PuTTYNG forwards to the target; it does not open when the port is not ready within 60 seconds."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Connection Tree Window",
+     "to": "Connection Engine and Protocols",
+     "data": "open request of the tunnelled connection",
+     "kind": "chiama",
+     "cite": "mRemoteNG/Tree/ClickHandlers/OpenConnectionClickHandler.cs:25",
+     "has": "_connectionInitiator.OpenConnection(clickedNode);"
+    },
+    {
+     "from": "Connection Engine and Protocols",
+     "to": "Connection Engine and Protocols",
+     "data": "forwarding option from a free local port to the target",
+     "kind": "trasforma",
+     "cite": "mRemoteNG/Connection/ConnectionInitiator.cs:143",
+     "has": "connectionInfoSshTunnel.SSHOptions += \" -L \""
+    },
+    {
+     "from": "Connection Engine and Protocols",
+     "to": "Bundled PuTTYNG Binary",
+     "data": "start of the tunnel session",
+     "kind": "attiva",
+     "cite": "mRemoteNG/Connection/ConnectionInitiator.cs:181",
+     "has": "protocolSshTunnel.Connect()"
+    },
+    {
+     "from": "Bundled PuTTYNG Binary",
+     "to": "Remote Hosts",
+     "data": "SSH session with the tunnel host",
+     "kind": "chiama",
+     "cite": "mRemoteNG/Connection/Protocol/PuttyBase.cs:621",
+     "has": "PuttyProcess.Start();"
+    },
+    {
+     "from": "Connection Engine and Protocols",
+     "to": "Windows PC",
+     "data": "probe of the local tunnel port, once a second",
+     "kind": "chiama",
+     "cite": "mRemoteNG/Connection/ConnectionInitiator.cs:212",
+     "has": "testsock.Connect(System.Net.IPAddress.Loopback, localSshTunnelPort);"
+    },
+    {
+     "from": "Connection Engine and Protocols",
+     "to": "Connection Sessions Panel",
+     "data": "tab shared by the tunnel and the session",
+     "kind": "chiama",
+     "cite": "mRemoteNG/Connection/ConnectionInitiator.cs:162",
+     "has": "SetConnectionContainer(connectionInfo, connectionForm, targetPane, targetContentIndex);"
+    },
+    {
+     "from": "Connection Engine and Protocols",
+     "to": "Remote Hosts",
+     "data": "target session through the local port",
+     "kind": "chiama",
+     "cite": "mRemoteNG/Connection/ConnectionInitiator.cs:265",
+     "has": "newProtocol.Connect()"
+    }
+   ]
+  },
+  {
+   "name": "Reconnect a dropped RDP session when the host answers again",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "tecnico"
+   ],
+   "nodes": [
+    "Remote Hosts",
+    "Connection Engine and Protocols",
+    "Connection Sessions Panel"
+   ],
+   "entries": [
+    {
+     "node": "Connection Engine and Protocols",
+     "kind": "messaggio",
+     "what": "The RDP control reports a disconnection while reconnecting is enabled in the options."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Connection Sessions Panel",
+     "what": "The tab shows whether the host is ready and connects again when the user has asked for it."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Remote Hosts",
+     "to": "Connection Engine and Protocols",
+     "data": "disconnection of the session",
+     "kind": "riceve",
+     "cite": "mRemoteNG/Connection/Protocol/RDP/RdpProtocol.cs:1106",
+     "has": "RDPEvent_OnDisconnected(int discReason)"
+    },
+    {
+     "from": "Connection Engine and Protocols",
+     "to": "Connection Sessions Panel",
+     "data": "reconnect box in the session tab",
+     "kind": "invia",
+     "cite": "mRemoteNG/Connection/Protocol/RDP/RdpProtocol.cs:1122",
+     "has": "ReconnectGroup.Show();"
+    },
+    {
+     "from": "Connection Engine and Protocols",
+     "to": "Remote Hosts",
+     "data": "periodic probe of the RDP port",
+     "kind": "chiama",
+     "cite": "mRemoteNG/Connection/Protocol/RDP/RdpProtocol.cs:1190",
+     "has": "PortScanner.IsPortOpen("
+    },
+    {
+     "from": "Connection Engine and Protocols",
+     "to": "Remote Hosts",
+     "data": "new RDP connection",
+     "kind": "chiama",
+     "cite": "mRemoteNG/Connection/Protocol/RDP/RdpProtocol.cs:1198",
+     "has": "_rdpClient.Connect();"
+    }
+   ]
+  },
+  {
+   "name": "Save connections and settings when the application closes",
+   "area": "dati dell'utente",
+   "types": [
+    "operativo",
+    "dati"
+   ],
+   "nodes": [
+    "Desktop User",
+    "Main Workspace",
+    "Connections and Persistence Service",
+    "Connections XML Store",
+    "Settings and Logging",
+    "App Config and Log Files",
+    "External Tools Runner"
+   ],
+   "entries": [
+    {
+     "node": "Main Workspace",
+     "kind": "controllo dell'interfaccia",
+     "what": "Desktop User closes the main window."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Connections and Persistence Service",
+     "what": "The connections are saved when saving on exit is set, or when the daily or weekly save is due."
+    },
+    {
+     "node": "App Config and Log Files",
+     "what": "Window position, toolbars, options, panel layout, and external tools are written."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Desktop User",
+     "to": "Main Workspace",
+     "data": "close of the window",
+     "kind": "attiva",
+     "cite": "mRemoteNG/UI/Forms/frmMain.cs:611",
+     "has": "Shutdown.Cleanup("
+    },
+    {
+     "from": "Main Workspace",
+     "to": "Connections and Persistence Service",
+     "data": "save request on exit",
+     "kind": "chiama",
+     "cite": "mRemoteNG/App/Shutdown.cs:74",
+     "has": "Runtime.ConnectionsService.SaveConnections();"
+    },
+    {
+     "from": "Connections and Persistence Service",
+     "to": "Connections XML Store",
+     "data": "connection file",
+     "kind": "scrive",
+     "cite": "mRemoteNG/Config/Connections/XmlConnectionsSaver.cs:52",
+     "has": "fileDataProvider.Save(xml);"
+    },
+    {
+     "from": "Main Workspace",
+     "to": "Settings and Logging",
+     "data": "save request of the settings",
+     "kind": "chiama",
+     "cite": "mRemoteNG/App/Shutdown.cs:102",
+     "has": "Config.Settings.SettingsSaver.SaveSettings("
+    },
+    {
+     "from": "Settings and Logging",
+     "to": "App Config and Log Files",
+     "data": "user settings",
+     "kind": "scrive",
+     "cite": "mRemoteNG/Config/Settings/SettingsSaver.cs:51",
+     "has": "Properties.App.Default.Save();"
+    },
+    {
+     "from": "Settings and Logging",
+     "to": "App Config and Log Files",
+     "data": "panel layout (pnlLayout.xml)",
+     "kind": "scrive",
+     "cite": "mRemoteNG/Config/Settings/SettingsSaver.cs:118",
+     "has": "panelLayoutSaver.Save();"
+    },
+    {
+     "from": "Settings and Logging",
+     "to": "External Tools Runner",
+     "data": "save request of the external tools",
+     "kind": "chiama",
+     "cite": "mRemoteNG/Config/Settings/SettingsSaver.cs:124",
+     "has": "externalAppsSaver.Save(Runtime.ExternalToolsService.ExternalTools);"
+    },
+    {
+     "from": "External Tools Runner",
+     "to": "App Config and Log Files",
+     "data": "external tools (extApps.xml)",
+     "kind": "scrive",
+     "cite": "mRemoteNG/Config/Settings/ExternalAppsSaver.cs:38",
+     "has": "xmlTextWriter.WriteStartElement(\"App\");"
+    }
+   ]
+  },
+  {
+   "name": "Test the SQL database settings from the options",
+   "area": "amministrazione",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Desktop User",
+    "Options Window",
+    "SQL Connections Database",
+    "Microsoft SQL Server",
+    "MySQL"
+   ],
+   "entries": [
+    {
+     "node": "Options Window",
+     "kind": "controllo dell'interfaccia",
+     "what": "Desktop User clicks Test Connection on the SQL page."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Options Window",
+     "what": "The page says whether the server answered, refused the login, or does not have the database."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Desktop User",
+     "to": "Options Window",
+     "data": "server, database, and login to test",
+     "kind": "attiva",
+     "cite": "mRemoteNG/UI/Forms/OptionsPages/SqlServerPage.cs:293",
+     "has": "string server = txtSQLServer.Text;"
+    },
+    {
+     "from": "Options Window",
+     "to": "SQL Connections Database",
+     "data": "connection attempt with the typed settings",
+     "kind": "chiama",
+     "cite": "mRemoteNG/UI/Forms/OptionsPages/SqlServerPage.cs:304",
+     "has": "await _databaseConnectionTester.TestConnectivity("
+    },
+    {
+     "from": "SQL Connections Database",
+     "to": "Microsoft SQL Server",
+     "data": "connection opened and closed",
+     "kind": "chiama",
+     "cite": "mRemoteNG/Config/DatabaseConnectors/MSSqlDatabaseConnector.cs:93",
+     "has": "await _dbConnection.OpenAsync();"
+    },
+    {
+     "from": "SQL Connections Database",
+     "to": "MySQL",
+     "data": "connection opened and closed",
+     "kind": "chiama",
+     "cite": "mRemoteNG/Config/DatabaseConnectors/MySqlDatabaseConnector.cs:62",
+     "has": "await _dbConnection.OpenAsync();"
+    }
+   ]
+  },
+  {
+   "name": "Show saved PuTTY sessions in the tree and refresh them on registry changes",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale",
+    "tecnico"
+   ],
+   "nodes": [
+    "Main Workspace",
+    "Settings and Logging",
+    "Windows Registry",
+    "Connections and Persistence Service",
+    "Connection Tree Window"
+   ],
+   "entries": [
+    {
+     "node": "Connections and Persistence Service",
+     "kind": "avvio di un processo",
+     "what": "The connections are loaded at startup."
+    },
+    {
+     "node": "Windows Registry",
+     "kind": "evento del sistema operativo",
+     "what": "A saved PuTTY session changes in the registry."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Connection Tree Window",
+     "what": "With the option to show them on, the PuTTY sessions stand beside the user's connections and follow their changes in the registry."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Main Workspace",
+     "to": "Settings and Logging",
+     "data": "start of the watcher of the PuTTY sessions key",
+     "kind": "attiva",
+     "cite": "mRemoteNG/UI/Forms/frmMain.cs:288",
+     "has": "PuttySessionsManager.Instance.StartWatcher();"
+    },
+    {
+     "from": "Windows Registry",
+     "to": "Settings and Logging",
+     "data": "saved PuTTY sessions",
+     "kind": "legge",
+     "cite": "mRemoteNG/Config/Putty/PuttySessionsRegistryProvider.cs:27",
+     "has": "Registry.CurrentUser.OpenSubKey(PuttySessionsKey);"
+    },
+    {
+     "from": "Windows Registry",
+     "to": "Settings and Logging",
+     "data": "WMI event of a change under the sessions key",
+     "kind": "ascolta",
+     "cite": "mRemoteNG/Config/Putty/PuttySessionsRegistryProvider.cs:120",
+     "has": "_eventWatcher.EventArrived += OnManagementEventArrived;"
+    },
+    {
+     "from": "Connections and Persistence Service",
+     "to": "Settings and Logging",
+     "data": "request of the PuTTY session nodes",
+     "kind": "chiama",
+     "cite": "mRemoteNG/Connection/ConnectionsService.cs:163",
+     "has": "_puttySessionsManager.AddSessions();"
+    },
+    {
+     "from": "Connections and Persistence Service",
+     "to": "Connection Tree Window",
+     "data": "tree model with the PuTTY sessions root",
+     "kind": "trasferisce",
+     "cite": "mRemoteNG/Connection/ConnectionsService.cs:165",
+     "has": "newConnectionTreeModel.RootNodes.AddRange(_puttySessionsManager.RootPuttySessionsNodes);"
+    }
+   ]
+  },
+  {
+   "name": "Send a typed command to every open PuTTY session",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Desktop User",
+    "Main Workspace",
+    "Connection Engine and Protocols",
+    "Connection Sessions Panel"
+   ],
+   "entries": [
+    {
+     "node": "Main Workspace",
+     "kind": "controllo dell'interfaccia",
+     "what": "Desktop User types a command in the Multi SSH toolbar and presses Enter."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Connection Sessions Panel",
+     "what": "Every open PuTTY-based session receives the same keys and the Enter."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Desktop User",
+     "to": "Main Workspace",
+     "data": "typed command",
+     "kind": "attiva",
+     "cite": "mRemoteNG/UI/Controls/MultiSshToolStrip.cs:177",
+     "has": "this.txtMultiSsh.KeyDown += ProcessKeyPress;"
+    },
+    {
+     "from": "Connection Engine and Protocols",
+     "to": "Main Workspace",
+     "data": "open PuTTY sessions of the tree",
+     "kind": "legge",
+     "cite": "mRemoteNG/UI/Controls/MultiSshToolStrip.cs:52",
+     "has": "handlers.Add((PuttyBase)_base);"
+    },
+    {
+     "from": "Main Workspace",
+     "to": "Connection Sessions Panel",
+     "data": "characters posted to the window of each session",
+     "kind": "invia",
+     "cite": "mRemoteNG/UI/Controls/MultiSshToolStrip.cs:65",
+     "has": "NativeMethods.PostMessage(proc.PuttyHandle, keyType"
+    }
+   ]
+  },
+  {
+   "name": "Wake a computer over the network from the connection tree",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Desktop User",
+    "Connection Tree Window",
+    "Connection Engine and Protocols",
+    "Remote Hosts"
+   ],
+   "entries": [
+    {
+     "node": "Connection Tree Window",
+     "kind": "controllo dell'interfaccia",
+     "what": "Desktop User chooses Wake on LAN on a connection that has a MAC address."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Remote Hosts",
+     "what": "The magic packet is broadcast on the local network; the user is told whether it was sent, not whether the computer woke."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Desktop User",
+     "to": "Connection Tree Window",
+     "data": "Wake on LAN command",
+     "kind": "attiva",
+     "cite": "mRemoteNG/UI/Controls/ConnectionContextMenu.cs:307",
+     "has": "_cMenTreeWakeOnLan.Click += OnWakeOnLanClicked;"
+    },
+    {
+     "from": "Connection Tree Window",
+     "to": "Connection Engine and Protocols",
+     "data": "MAC address of the connection",
+     "kind": "chiama",
+     "cite": "mRemoteNG/UI/Controls/ConnectionContextMenu.cs:950",
+     "has": "WakeOnLan.TrySend(macAddress);"
+    },
+    {
+     "from": "Connection Engine and Protocols",
+     "to": "Remote Hosts",
+     "data": "magic packet in a UDP broadcast",
+     "kind": "invia",
+     "cite": "mRemoteNG/Tools/WakeOnLan.cs:92",
+     "has": "client.Send(packet, packet.Length, new IPEndPoint(IPAddress.Broadcast, port));"
+    }
+   ]
+  },
+  {
+   "name": "Delete the cached RDP login of a host",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Desktop User",
+    "Connection Tree Window",
+    "Connection Engine and Protocols",
+    "Windows PC"
+   ],
+   "entries": [
+    {
+     "node": "Connection Tree Window",
+     "kind": "controllo dell'interfaccia",
+     "what": "Desktop User chooses to clear the cached credentials of an RDP connection and confirms."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Windows PC",
+     "what": "The TERMSRV entry of the host is deleted from the Windows credential store."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Desktop User",
+     "to": "Connection Tree Window",
+     "data": "clear command and confirmation",
+     "kind": "attiva",
+     "cite": "mRemoteNG/UI/Controls/ConnectionContextMenu.cs:319",
+     "has": "_cMenTreeClearCachedRdpCredentials.Click += OnClearCachedRdpCredentialsClicked;"
+    },
+    {
+     "from": "Connection Tree Window",
+     "to": "Connection Engine and Protocols",
+     "data": "host name of the connection",
+     "kind": "chiama",
+     "cite": "mRemoteNG/UI/Controls/ConnectionContextMenu.cs:988",
+     "has": "RdpCredentialCacheCleaner."
+    },
+    {
+     "from": "Connection Engine and Protocols",
+     "to": "Windows PC",
+     "data": "deletion of the stored login of the host",
+     "kind": "scrive",
+     "cite": "mRemoteNG/Connection/Protocol/RDP/RdpCredentialCacheCleaner.cs:60",
+     "has": "CredDelete(target"
+    }
+   ]
+  },
+  {
+   "name": "Show whether the selected host answers a ping",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Desktop User",
+    "Connection Config Panel",
+    "Remote Hosts"
+   ],
+   "entries": [
+    {
+     "node": "Connection Config Panel",
+     "kind": "controllo dell'interfaccia",
+     "what": "Desktop User selects a connection, changes its host name, or clicks the status button."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Connection Config Panel",
+     "what": "The status icon of the panel shows the host as reachable or not."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Desktop User",
+     "to": "Connection Config Panel",
+     "data": "selected connection",
+     "kind": "attiva",
+     "cite": "mRemoteNG/UI/Window/ConfigWindow.cs:388",
+     "has": "SetHostStatus(_pGrid.SelectedObject);"
+    },
+    {
+     "from": "Connection Config Panel",
+     "to": "Remote Hosts",
+     "data": "ICMP echo request",
+     "kind": "chiama",
+     "cite": "mRemoteNG/UI/Window/ConfigWindow.cs:605",
+     "has": "pingSender.Send((string)hostName)"
+    }
+   ]
+  },
+  {
+   "name": "Open the project pages and the issue form from the application",
+   "area": "comunicazioni",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Desktop User",
+    "Main Workspace",
+    "Windows PC"
+   ],
+   "entries": [
+    {
+     "node": "Main Workspace",
+     "kind": "controllo dell'interfaccia",
+     "what": "Desktop User chooses an entry of the Help menu, a link of the About window, or the report button of an unhandled error."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Windows PC",
+     "what": "The default browser opens the documentation, the forum, the subreddit, or a new GitHub issue."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Desktop User",
+     "to": "Main Workspace",
+     "data": "chosen help entry",
+     "kind": "attiva",
+     "cite": "mRemoteNG/UI/Menu/msMain/HelpMenu.cs:139",
+     "has": "_mMenInfoBug.Click += mMenInfoBug_Click;"
+    },
+    {
+     "from": "Main Workspace",
+     "to": "Windows PC",
+     "data": "page address given to the default browser",
+     "kind": "attiva",
+     "cite": "mRemoteNG/UI/Menu/msMain/HelpMenu.cs:217",
+     "has": "Process.Start(startInfo);"
+    },
+    {
+     "from": "Main Workspace",
+     "to": "Windows PC",
+     "data": "issue form address from the unhandled error window",
+     "kind": "attiva",
+     "cite": "mRemoteNG/UI/Forms/FrmUnhandledException.cs:99",
+     "has": "Process.Start(startInfo);"
+    }
+   ]
+  },
+  {
+   "name": "Install the MSI after checking Windows and removing the old version",
+   "area": "esercizio",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Desktop User",
+    "Windows Installer",
+    "Windows PC",
+    "Windows Registry",
+    "mRemoteNG Desktop App"
+   ],
+   "entries": [
+    {
+     "node": "Windows Installer",
+     "kind": "avvio di un processo",
+     "what": "Desktop User starts the MSI and chooses the folder and the shortcuts."
+    }
+   ],
+   "effects": [
+    {
+     "node": "mRemoteNG Desktop App",
+     "what": "The application files are installed and can be started from the last page."
+    },
+    {
+     "node": "Windows PC",
+     "what": "A legacy NSIS installation is removed silently; a Windows or RDP version that is too old stops the setup."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Desktop User",
+     "to": "Windows Installer",
+     "data": "chosen features and folder",
+     "kind": "attiva",
+     "cite": "mRemoteNGInstaller/Installer/mRemoteNG.wxs:60",
+     "has": "<UIRef Id=\"My_WixUI_FeatureTree\" />"
+    },
+    {
+     "from": "Windows PC",
+     "to": "Windows Installer",
+     "data": "installed Windows updates, on Windows 7",
+     "kind": "legge",
+     "cite": "mRemoteNGInstaller/CustomActions/InstalledWindowsUpdateChecker.cs:54",
+     "has": "new ManagementObjectSearcher(_managementScope, new ObjectQuery(query))"
+    },
+    {
+     "from": "Windows Registry",
+     "to": "Windows Installer",
+     "data": "uninstall command of a legacy version",
+     "kind": "legge",
+     "cite": "mRemoteNGInstaller/CustomActions/UninstallNSISVersions.cs:50",
+     "has": "_activeRegistryPath.GetValue(\"UninstallString\")"
+    },
+    {
+     "from": "Windows Installer",
+     "to": "Windows PC",
+     "data": "silent run of the legacy uninstaller",
+     "kind": "attiva",
+     "cite": "mRemoteNGInstaller/CustomActions/UninstallNSISVersions.cs:36",
+     "has": "Process.Start(processStartInfo);"
+    },
+    {
+     "from": "Windows Installer",
+     "to": "Windows Registry",
+     "data": "installation folder",
+     "kind": "scrive",
+     "cite": "mRemoteNGInstaller/Installer/Fragments/RegistryEntriesFragment.wxs:5",
+     "has": "Name=\"InstallDir\""
+    },
+    {
+     "from": "Windows Installer",
+     "to": "mRemoteNG Desktop App",
+     "data": "installed application files",
+     "kind": "trasferisce",
+     "cite": "mRemoteNGInstaller/Installer/Fragments/MainExeFragment.wxs:5",
+     "has": "<File Id=\"MainExeFile\""
     }
    ]
   }
@@ -2490,11 +4431,11 @@
   },
   {
    "what": "mRemoteNGDocumentation/ and Add-ons/",
-   "why": "Sphinx documentation source tree (built on Read The Docs) and add-on documentation/links; documentation only."
+   "why": "Sphinx documentation source tree and add-on documentation: no runtime component; its publication is the Read the Docs flow."
   },
   {
-   "what": "Tools/ and .github/",
-   "why": "Build, code-signing, legacy AppVeyor release scripts, vendored Microsoft build binaries (Tools/exes/), and GitHub Actions workflows; development/release tooling rather than runtime application components."
+   "what": "Release scripts of Tools/ (signing with a timestamp server, update descriptors, releases.json, publish_to_github.ps1)",
+   "why": "They run only when APPVEYOR_BUILD_FOLDER is set (Installer.wixproj:35, postbuild_installer.ps1:43) or by hand, and the commit has no AppVeyor file and no caller of publish_to_github.ps1: whether the signed MSI, its GitHub release, and the update descriptors are still produced this way cannot be read in the repository."
   },
   {
    "what": "UltraVNC SingleClick panel (mRemoteNG/UI/Window/UltraVNCWindow.cs) and XML Credential Manager (Runtime.UseCredentialManager)",
@@ -2503,6 +4444,14 @@
   {
    "what": "ODBC database connector (mRemoteNG/Config/DatabaseConnectors/OdbcDatabaseConnector.cs)",
    "why": "Present in source, but DatabaseConnectorFactory.DatabaseConnector throws NotSupportedException for 'odbc', so it is not wired as an active runtime database backend."
+  },
+  {
+   "what": "Host of the update package and of the changelog",
+   "why": "The updater downloads both from the addresses in the live channel descriptor (AppUpdater.cs:136 and :259); GitHub is the host written by Tools/create_upg_chk_files.ps1:42, and only the descriptor published today can confirm it."
+  },
+  {
+   "what": "vault-ssh-helper-plugin.exe, started for Vault / OpenBao SSH one-time passwords",
+   "why": "PuttyBase.cs:567 gives PuTTYNG this program of the application folder as its authentication plugin, but neither its source nor its binary is in the commit, so its part of the SSH login cannot be described."
   }
  ]
 }

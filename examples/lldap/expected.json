@@ -237,7 +237,20 @@
    "source_roots": [
     "server"
    ],
-   "depends_on": []
+   "depends_on": [
+    "lldap_access_control",
+    "lldap_auth",
+    "lldap_domain",
+    "lldap_domain_model",
+    "lldap_domain_handlers",
+    "lldap_frontend_options",
+    "lldap_graphql_server",
+    "lldap_ldap",
+    "lldap_sql_backend_handler",
+    "lldap_opaque_handler",
+    "lldap_validation",
+    "lldap_test_utils"
+   ]
   },
   {
    "name": "lldap_app",
@@ -247,7 +260,12 @@
    "source_roots": [
     "app"
    ],
-   "depends_on": []
+   "depends_on": [
+    "lldap_auth",
+    "lldap_frontend_options",
+    "lldap_validation",
+    "."
+   ]
   },
   {
    "name": "lldap_migration_tool",
@@ -257,7 +275,10 @@
    "source_roots": [
     "migration-tool"
    ],
-   "depends_on": []
+   "depends_on": [
+    "lldap_auth",
+    "."
+   ]
   },
   {
    "name": "lldap_set_password",
@@ -267,7 +288,9 @@
    "source_roots": [
     "set-password"
    ],
-   "depends_on": []
+   "depends_on": [
+    "lldap_auth"
+   ]
   },
   {
    "name": "lldap_access_control",
@@ -277,7 +300,12 @@
    "source_roots": [
     "crates/access-control"
    ],
-   "depends_on": []
+   "depends_on": [
+    "lldap_auth",
+    "lldap_domain",
+    "lldap_domain_handlers",
+    "lldap_domain_model"
+   ]
   },
   {
    "name": "lldap_auth",
@@ -297,7 +325,9 @@
    "source_roots": [
     "crates/domain"
    ],
-   "depends_on": []
+   "depends_on": [
+    "lldap_auth"
+   ]
   },
   {
    "name": "lldap_domain_handlers",
@@ -307,7 +337,11 @@
    "source_roots": [
     "crates/domain-handlers"
    ],
-   "depends_on": []
+   "depends_on": [
+    "lldap_auth",
+    "lldap_domain",
+    "lldap_domain_model"
+   ]
   },
   {
    "name": "lldap_domain_model",
@@ -317,7 +351,10 @@
    "source_roots": [
     "crates/domain-model"
    ],
-   "depends_on": []
+   "depends_on": [
+    "lldap_auth",
+    "lldap_domain"
+   ]
   },
   {
    "name": "lldap_frontend_options",
@@ -337,7 +374,17 @@
    "source_roots": [
     "crates/graphql-server"
    ],
-   "depends_on": []
+   "depends_on": [
+    "lldap_access_control",
+    "lldap_auth",
+    "lldap_domain",
+    "lldap_domain_model",
+    "lldap_domain_handlers",
+    "lldap_ldap",
+    "lldap_sql_backend_handler",
+    "lldap_validation",
+    "lldap_test_utils"
+   ]
   },
   {
    "name": "lldap_ldap",
@@ -347,7 +394,15 @@
    "source_roots": [
     "crates/ldap"
    ],
-   "depends_on": []
+   "depends_on": [
+    "lldap_access_control",
+    "lldap_auth",
+    "lldap_domain",
+    "lldap_domain_handlers",
+    "lldap_domain_model",
+    "lldap_opaque_handler",
+    "lldap_test_utils"
+   ]
   },
   {
    "name": "lldap_opaque_handler",
@@ -357,7 +412,11 @@
    "source_roots": [
     "crates/opaque-handler"
    ],
-   "depends_on": []
+   "depends_on": [
+    "lldap_auth",
+    "lldap_domain",
+    "lldap_domain_model"
+   ]
   },
   {
    "name": "lldap_sql_backend_handler",
@@ -367,7 +426,15 @@
    "source_roots": [
     "crates/sql-backend-handler"
    ],
-   "depends_on": []
+   "depends_on": [
+    "lldap_access_control",
+    "lldap_auth",
+    "lldap_domain",
+    "lldap_domain_handlers",
+    "lldap_domain_model",
+    "lldap_opaque_handler",
+    "lldap_test_utils"
+   ]
   },
   {
    "name": "lldap_test_utils",
@@ -377,7 +444,13 @@
    "source_roots": [
     "crates/test-utils"
    ],
-   "depends_on": []
+   "depends_on": [
+    "lldap_access_control",
+    "lldap_domain",
+    "lldap_domain_handlers",
+    "lldap_domain_model",
+    "lldap_opaque_handler"
+   ]
   },
   {
    "name": "lldap_validation",
@@ -389,5 +462,28 @@
    ],
    "depends_on": []
   }
- ]
+ ],
+ "workspace": {
+  "tool": "cargo",
+  "root": ".",
+  "manifest": "Cargo.toml",
+  "members": [
+   "server",
+   "app",
+   "migration-tool",
+   "set-password",
+   "crates/access-control",
+   "crates/auth",
+   "crates/domain",
+   "crates/domain-handlers",
+   "crates/domain-model",
+   "crates/frontend-options",
+   "crates/graphql-server",
+   "crates/ldap",
+   "crates/opaque-handler",
+   "crates/sql-backend-handler",
+   "crates/test-utils",
+   "crates/validation"
+  ]
+ }
 }

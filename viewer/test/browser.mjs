@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import {
   askRequests, stopAskRequests, sourceRequests, checkRequests, commandRequests, engineRequests, errors, fresh, graph, graphRequests, groups, hostRequests, markRequests, marksAsked, mode, opened, plan, planDone, quiet,
-  releaseRequests, respond, run, selectRequests, stream, viewRequests, visualJsonRequests,
+  releaseRequests, respond, REVIEW, run, selectRequests, stream, viewRequests, visualJsonRequests,
 } from './serve.mjs';
 
 const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH });
@@ -52,13 +52,15 @@ try {
 
   {  // The App.
     const bar = page.getByRole('toolbar', { name: 'Daodan', exact: true });
-    const tab = name => bar.getByRole('button', { name: new RegExp(`^${name}`) });
+    const views = page.getByRole('navigation', { name: 'Viste', exact: true });
+    const tab = name => views.getByRole('button', { name: new RegExp(`^${name}`) });
     const screen = name => page.getByRole('main', { name, exact: true }).waitFor();
     const panel = stepPanel;
     const wrong = text => main.getByRole('alert').filter({ hasText: text });  // what a field, or the server, says is wrong
     const serve = patch => page.evaluate(state => window.setServerState(state), patch);
     await stage('Repository').waitFor();
     assert.equal(await page.title(), 'Daodan · Analisi');
+    await page.getByRole('button', { name: 'Espandi la barra laterale' }).waitFor();  // the places start as icons
     // Light, dark and the system's theme are commands, and the choice is kept.
     await page.keyboard.press('Control+k');
     await palette.getByRole('option', { name: 'Tema scuro' }).waitFor();
@@ -74,15 +76,13 @@ try {
     await palette.waitFor();
     await page.keyboard.press('Escape');
     await palette.waitFor({ state: 'detached' });
-    // The frame: the screens in the bar, no sidebar, the context in the status row, the service and the keys at the foot.
-    const expectedScreens = ['Panoramica', 'Analisi', 'Grafo', 'Codice', 'Esplorazione', 'Motore'];
-    assert.deepEqual((await bar.getByRole('button').allInnerTexts()).slice(0, expectedScreens.length), expectedScreens);
+    // The frame: the places in the sidebar, the context in the row at the top, the service and the keys at the foot.
+    for (const name of ['Panoramica', 'Analisi', 'Grafo', 'Codice', 'Modifiche', 'Problemi', 'Esplorazione', 'Motore']) await tab(name).waitFor();
     assert.equal(await tab('Analisi').getAttribute('aria-current'), 'page');
     await page.evaluate(() => document.fonts.ready);
-    const beside = (await tab('Motore').boundingBox()).x;  // before there is a graph to count
-    assert.equal(await page.getByRole('navigation').count(), 0);
+    const beside = (await tab('Motore').boundingBox()).y;  // before there is a graph to count
     await line('Contesto pronto').waitFor();
-    const where = line('Analisi completata').getByText(`demo/shop · main · ${'1'.repeat(12)} · run demo`, { exact: true });
+    const where = line('Analisi completata').getByText('demo/shop', { exact: true });  // its branch and commit are on a wider window, and on the repository's step
     await where.waitFor();
     assert.ok(await selectable(where));
     const foot = page.getByRole('contentinfo');
@@ -115,13 +115,15 @@ try {
     await stageSays('Chiamate', 'non riuscito');
     await serve({});
     await stageSays('Chiamate', 'completato');
-    // The repository: its address is checked, then the branch appears. One button goes on, and says why it waits.
+    // The repository: its address is checked, then the branch can be chosen, and what follows it has not moved. One button goes on, and says why it waits.
     await serve({ context: null, job: { state: 'idle' } });
     const address = main.getByRole('textbox', { name: 'URL GitHub' });
     const verify = forward('Verifica accesso'), prepare = forward('Avvia l’analisi');
     const branch = main.getByRole('combobox', { name: 'Branch da analizzare' });
     await verify.and(page.locator(':disabled')).waitFor();
-    assert.equal(await branch.count(), 0);
+    assert.ok(await branch.isDisabled());
+    assert.match(await branch.innerText(), /Prima verifica l’accesso/);
+    const runs = main.getByRole('switch', { name: 'Esegui i test e le app del progetto' }), still = (await runs.boundingBox()).y;
     await address.fill('https://github.com/demo');
     await footBar.getByText('Poi: il branch', { exact: true }).waitFor();
     await verify.click();
@@ -144,7 +146,8 @@ try {
     assert.deepEqual(checkRequests, [{ url: 'https://github.com/demo/shop' }]);
     mode.checkDelay = 0;
     await prepare.waitFor();
-    assert.match(await branch.innerText(), /main · 1{12}/);
+    assert.match(await branch.innerText(), /main · 1{12} · predefinito/);
+    assert.equal((await runs.boundingBox()).y, still);
     await branch.click();
     await page.getByRole('option', { name: /^dev/ }).click();
     assert.match(await branch.innerText(), /dev · 2{12}/);
@@ -192,7 +195,7 @@ try {
     assert.match(await keys(), /Ctrl\s*F[\s\S]*Cerca in questa vista[\s\S]*F6[\s\S]*Regione successiva/);
     mode.premapDelay = 0;
     await foot.getByText(/ · 2 gruppi nel grafo$/).waitFor();
-    assert.equal((await tab('Motore').boundingBox()).x, beside);  // a count that comes moves no tab
+    assert.equal((await tab('Motore').boundingBox()).y, beside);  // a count that comes moves no tab
     // Choosing a step shows it, and its title takes the focus. Going back loses nothing written; the context in use, to read and copy, is there.
     for (const name of ['Chiamate', 'Grafo finale', 'Repository']) {
       await stage(name).click();
@@ -370,13 +373,13 @@ try {
     await stage('Moduli').press('Enter');
     await panel('Moduli').waitFor();
     await onTitle('Moduli');
-    // The screens are places: by a press, by the arrows and Enter, by their commands.
+    // The screens are places: by a press, by Tab and Enter, by their commands.
     await tab('Grafo').click();
     await screen('Grafo');
     assert.deepEqual([await tab('Grafo').getAttribute('aria-current'), await tab('Analisi').getAttribute('aria-current')], ['page', null]);
-    assert.equal((await tab('Motore').boundingBox()).x, beside);  // nor does the choice of one
+    assert.equal((await tab('Motore').boundingBox()).y, beside);  // nor does the choice of one
     assert.ok(await focused(tab('Grafo')));  // a tab keeps the focus; a command takes it to the content
-    await tab('Grafo').press('ArrowLeft');
+    await tab('Grafo').press('Shift+Tab');
     await page.waitForFunction(() => document.activeElement?.textContent === 'Analisi');
     await page.keyboard.press('Enter');
     await screen('Analisi');
@@ -404,7 +407,7 @@ try {
     await page.keyboard.press('F6');
     assert.ok(await inMain());
     await page.keyboard.press('Shift+F6');
-    assert.ok(await tab('Analisi').evaluate(el => el.closest('header').contains(document.activeElement)));
+    assert.ok(await tab('Analisi').evaluate(el => el.closest('nav').contains(document.activeElement)));
     await page.getByRole('link', { name: 'Vai al contenuto' }).press('Enter');
     await onContent();
     // A server that cannot be reached is said on every screen, until it answers.
@@ -433,26 +436,27 @@ try {
     assert.equal(await address.inputValue(), 'https://github.com/demo/shop');
     // Its run is in view: the address is not checked again to go on, and its branches are read to choose another.
     await forward('Continua').waitFor();
+    assert.deepEqual([await branch.isDisabled(), await branch.innerText()], [true, `main · ${'1'.repeat(12)}`]);
     await main.getByRole('button', { name: 'Cambia branch', exact: true }).click();
-    await branch.filter({ hasText: /^main/ }).waitFor();
+    await branch.and(page.locator(':enabled')).waitFor();
+    await onContent();  // the button has gone
     await forward('Continua').waitFor();
-    // A narrow window: the screens are at the foot, and the path is a disclosure above the step.
+    // A narrow window: the places are a rail, then a drawer, and the path is a disclosure above the step.
     await page.setViewportSize({ width: 700, height: 820 });
-    const views = page.getByRole('toolbar', { name: 'Viste', exact: true });  // under the bar, then at the foot
-    await views.getByRole('button', { name: /^Analisi/ }).waitFor();
-    assert.deepEqual([await tab('Analisi').count(), await fits()], [0, true]);
+    await tab('Analisi').waitFor();
+    assert.ok(await fits());
     const pathButton = main.getByRole('button', { name: /^Percorso di analisi/ });
     await pathButton.click();
     await stage('Repository').waitFor();
     await pathButton.click();
     assert.ok(await fits());
     await page.setViewportSize({ width: 390, height: 820 });
-    const mobileViews = page.getByRole('navigation', { name: 'Viste', exact: true });
-    await mobileViews.getByRole('button', { name: /^Motore/ }).click();
+    const menu = page.getByRole('button', { name: 'Apri il menu', exact: true });
+    const pick = async name => { await menu.click(); const open = page.getByRole('dialog', { name: 'Viste' }); await open.getByRole('button', { name: new RegExp(`^${name}`) }).click(); await open.waitFor({ state: 'detached' }); };
+    await pick('Motore');
     await screen('Motore');
-    assert.equal(await tab('Analisi').count(), 0);
     assert.ok(await fits());
-    await mobileViews.getByRole('button', { name: /^Analisi/ }).click();
+    await pick('Analisi');
     await panel('Repository').waitFor();
     await main.getByText('Scelta della repository', { exact: true }).waitFor();
     assert.ok(await fits());
@@ -491,7 +495,7 @@ try {
 
   // ticket 21: the run and the synthesis
   {
-    const tab = name => page.getByRole('toolbar', { name: 'Daodan', exact: true }).getByRole('button', { name: new RegExp(`^${name}`) });
+    const tab = name => page.getByRole('navigation', { name: 'Viste', exact: true }).getByRole('button', { name: new RegExp(`^${name}`) });
     const screen = name => page.getByRole('main', { name, exact: true }).waitFor();
     const run = stepPanel('Chiamate'), synthesis = stepPanel('Grafo finale');
     const button = (where, name) => where.getByRole('button', { name, exact: true });
@@ -596,7 +600,7 @@ try {
     await stage('Esecuzione').click();
     const exploring = stepPanel('Esecuzione');
     await exploring.waitFor();
-    // The commands found, by module: each slot arrives with its best one picked, and the button starts what is picked.
+    // The commands found, by module: each slot arrives with its best one picked, and the button runs again what is picked.
     const found = exploring.getByRole('region', { name: 'Comandi da eseguire', exact: true });
     await found.getByRole('region', { name: 'web', exact: true }).getByRole('radiogroup', { name: 'Avvio dell’app in web', exact: true })
       .getByRole('radio', { name: /^start\s*File del progetto: web\/package\.json#scripts\.start · porta 3000$/, checked: true }).waitFor();
@@ -607,8 +611,28 @@ try {
     await webCard.getByRole('group', { name: 'Profilo variabili: Avvio dell’app in web', exact: true })
       .getByRole('button', { name: 'CI', exact: true, pressed: true }).waitFor();
     await webCard.getByRole('combobox', { name: 'Variabile DATABASE_URL: Avvio dell’app in web', exact: true }).waitFor();
-    await button(found, 'Sì, esegui tutto (3)').waitFor();
-    await button(found, 'No, salta').waitFor();
+    // What a start lacks, before it runs: the state is the picked start's, and a port typed in the list settles the doubt.
+    await found.getByText('Avvii: 1 pronto.', { exact: true }).waitFor();
+    await webCard.getByText('dev', { exact: true }).click();
+    await webCard.getByText('Da verificare', { exact: true }).waitFor();
+    await webCard.getByText(/^Il comando non la dichiara\./).waitFor();
+    const startPort = webCard.getByRole('textbox', { name: 'Porta: Avvio dell’app in web', exact: true });
+    await startPort.fill('70000');
+    await alertIn(webCard, 'La porta è un numero da 1 a 65535.').waitFor();
+    await startPort.fill('5173');
+    await startPort.blur();  // said again once the field is left, so that it does not move while the person types
+    await webCard.getByText('Pronto', { exact: true }).waitFor();
+    await startPort.fill('');
+    // A file its manifests name is chosen here; the control that takes the place of the one used has the focus.
+    await webCard.locator('input[type="file"]').setInputFiles({ name: 'k.pem', mimeType: 'application/x-pem-file', buffer: Buffer.from('chiave') });
+    const takeAway = webCard.getByRole('button', { name: 'Togli il file /keys/public.pem: Avvio dell’app in web', exact: true });
+    await takeAway.waitFor();
+    assert.ok(await takeAway.evaluate(control => control === document.activeElement));
+    await takeAway.click();
+    await webCard.getByRole('button', { name: /^Scegli il file \/keys\/public\.pem: Avvio dell’app in web$/ }).waitFor();
+    await webCard.getByText('start', { exact: true }).click();
+    await button(found, 'Esegui di nuovo (3)').waitFor();  // this analysis ran them: nothing is left to skip
+    assert.equal(await button(found, 'No, salta').count(), 0);
     await tasks.click();
     await button(activity, 'Comando: Esplorazione dell’app in web').click();
     const commands = page.getByRole('dialog', { name: 'Comandi del progetto', exact: true });
@@ -825,6 +849,10 @@ try {
     await security.getByText('npm · lib-ciao@20.1.7 · MAL-test').waitFor();
     await button(security, 'Ricontrolla dipendenze').click();
     await security.getByText('Ricontrollo sul catalogo locale').waitFor();
+    const moreResults = button(security, 'Mostra altri risultati');
+    await moreResults.press('Enter');
+    await moreResults.and(page.locator('[aria-disabled="true"]')).waitFor();  // all in sight: the button stays, with the focus
+    assert.ok(await focused(moreResults));
     const searchReport = security.getByRole('searchbox', { name: 'Cerca nel rapporto' });
     await security.getByText('Componenti identificati', { exact: true }).waitFor();
     await searchReport.fill('10.1.1#2');
@@ -973,9 +1001,239 @@ try {
     await page.reload();
     await stage('Repository').waitFor();
   }
+  // The vault: its window opens with the page where it holds something, a wrong password stays on it with the focus, and a lost one makes an
+  // empty vault only after the question. Put off, it leaves the page free for this run of the server, and the palette opens it again.
+  {
+    const vault = state => ({ state, cause: null, path: '/home/ada/.cache/daodan/secrets.daodan-vault', plain: false }), sent = [];
+    const phone = await opened(browser, { width: 390 });
+    await phone.addInitScript(stream, { ...fresh, vault: vault('locked') });
+    await phone.route('**/api/app/vault*', route => {
+      const body = route.request().postDataJSON();
+      sent.push(body);
+      return route.fulfill(body.password === 'sbagliata' ? { status: 400, json: { error: 'La password non apre la cassaforte.' } }
+        : { json: { ...fresh, vault: vault(body.restart ? 'none' : 'open') } });
+    });
+    const dialog = name => phone.getByRole('dialog', { name, exact: true }), button = (where, name) => where.getByRole('button', { name, exact: true });
+    const onField = async (where, name) => { const field = where.getByLabel(name, { exact: true }); await field.and(phone.locator(':focus')).waitFor(); return field; };
+    const palette = async () => { await phone.keyboard.press('Control+k'); await phone.getByRole('option', { name: 'Cassaforte…' }).first().click(); };
+    const shut = dialog('Apri la cassaforte'), made = dialog('Scegli la password della cassaforte'), sure = dialog('Ricominciare da una cassaforte vuota?');
+    await phone.goto('http://daodan.test/app/?token=test');
+    await (await onField(shut, 'Password')).press('Enter');
+    await shut.getByText('Scrivi la password.', { exact: true }).waitFor();
+    await (await onField(shut, 'Password')).fill('sbagliata');
+    await phone.keyboard.press('Enter');
+    await shut.getByText('La password non apre la cassaforte.', { exact: true }).waitFor();
+    const typed = async field => [await field.getAttribute('type'), await field.getAttribute('autocomplete')];
+    assert.deepEqual(await typed(await onField(shut, 'Password')), ['password', 'current-password']);  // the one password a browser may keep and fill in
+    assert.ok(await phone.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await button(shut, 'Più tardi').click();
+    await shut.waitFor({ state: 'hidden' });
+    // Put off, it does not open by itself when the page is loaded again, as it is at each return from the map: the state is read, and
+    // no window is there.
+    await phone.reload();
+    await phone.getByText('demo/shop', { exact: true }).first().waitFor();
+    assert.equal(await shut.count(), 0);
+    await palette();
+    await button(shut, 'Password dimenticata').click();
+    await button(sure, 'Annulla').click();
+    await button(shut, 'Password dimenticata').click();
+    await button(sure, 'Ricomincia da vuota').click();
+    assert.deepEqual(await typed(await onField(made, 'Password')), ['password', 'new-password']);
+    await (await onField(made, 'Password')).fill('breve');
+    await button(made, 'Crea la cassaforte').click();
+    await made.getByText('Servono almeno 8 caratteri.', { exact: true }).waitFor();
+    await (await onField(made, 'Password')).fill('una password lunga');
+    await made.getByLabel('Ripeti la password', { exact: true }).fill('una password lungo');
+    await phone.keyboard.press('Enter');
+    await made.getByText('Le due password non sono uguali.', { exact: true }).waitFor();
+    await (await onField(made, 'Ripeti la password')).fill('una password lunga');
+    await phone.keyboard.press('Enter');
+    await made.waitFor({ state: 'hidden' });
+    assert.deepEqual(sent, [{ password: 'sbagliata' }, { restart: true }, { password: 'una password lunga' }]);
+    await palette();
+    await dialog('La cassaforte è aperta').getByText('/home/ada/.cache/daodan/secrets.daodan-vault', { exact: true }).waitFor();
+    await phone.context().close();
+  }
+  // The password of a `.daodan`: a file that has one waits for it, in a window that comes after the vault's. A copy of it keeps the password,
+  // takes another written twice, or goes without.
+  {
+    const file = { ...fresh, context: { ...run, run_id: 'file-shop', opened_file: 'shop.daodan', protected: true }, run: null };
+    const vault = { state: 'locked', cause: null, path: '/home/ada/.cache/daodan/secrets.daodan-vault', plain: false }, path = '/home/ada/shop.daodan', sent = [];
+    const phone = await opened(browser, { width: 390 });
+    await phone.addInitScript(stream, { ...fresh, vault, locked_file: 'shop.daodan' });
+    const chosen = { ...file, locked_file: 'altro.daodan' };
+    await phone.route('**/api/app/project/upload*', async route => {
+      await phone.evaluate(state => window.setServerState(state), chosen);  // the App's stream says it before the answer does
+      await phone.waitForTimeout(100);
+      return route.fulfill({ json: { project: null, repository: null, state: chosen } });
+    });
+    await phone.route(/\/api\/app\/project\/(unlock|save)/, route => {
+      const body = route.request().postDataJSON();
+      sent.push(body);
+      return route.fulfill(body.password === 'sbagliata' ? { status: 400, json: { error: 'La password non apre questo file.' } } : { json: body.path ? { path } : file });
+    });
+    const dialog = name => phone.getByRole('dialog', { name, exact: true });
+    const onField = async (where, name) => { const field = where.getByLabel(name, { exact: true }); await field.and(phone.locator(':focus')).waitFor(); return field; };
+    const shut = dialog('Apri la cassaforte'), locked = dialog('Il file è protetto da una password'), copy = dialog('Salva una copia del file di progetto');
+    await phone.goto('http://daodan.test/app/?token=test');
+    await onField(shut, 'Password');
+    assert.equal(await locked.count(), 0);
+    await shut.getByRole('button', { name: 'Più tardi', exact: true }).click();
+    await locked.getByText(/^Per aprire shop.daodan serve la password/).waitFor();
+    // Someone else chose it: a browser that keeps the vault's password must not fill it in here, where the right one would follow it.
+    assert.equal(await (await onField(locked, 'Password')).getAttribute('autocomplete'), 'new-password');
+    await (await onField(locked, 'Password')).fill('sbagliata');
+    await phone.keyboard.press('Enter');
+    await locked.getByText('La password non apre questo file.', { exact: true }).waitFor();
+    await (await onField(locked, 'Password')).fill('quella giusta');
+    await phone.keyboard.press('Enter');
+    await locked.waitFor({ state: 'hidden' });
+    const protect = copy.getByRole('switch', { name: 'Proteggi con una password', exact: true }), password = copy.getByLabel('Password', { exact: true });
+    const copying = async () => {
+      await phone.keyboard.press('Control+k');
+      await phone.getByRole('option', { name: 'Salva una copia del file di progetto…' }).first().click();
+      await (await onField(copy, 'Percorso del file')).fill(path);
+      assert.deepEqual([await protect.isChecked(), await password.inputValue()], [true, '']);  // as the file shown is, and nothing typed before
+    };
+    await copying();
+    await password.fill('un’altra password');
+    await phone.keyboard.press('Enter');
+    await copy.getByText('Le due password non sono uguali.', { exact: true }).waitFor();
+    assert.ok(await phone.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await (await onField(copy, 'Ripeti la password')).fill('un’altra password');
+    await phone.keyboard.press('Enter');
+    await copy.waitFor({ state: 'hidden' });
+    await copying();
+    await phone.keyboard.press('Enter');
+    await copy.waitFor({ state: 'hidden' });
+    await copying();
+    await protect.press('Space');
+    await password.waitFor({ state: 'detached' });
+    await copy.getByRole('button', { name: 'Salva la copia', exact: true }).click();
+    await copy.waitFor({ state: 'hidden' });
+    // Another file, chosen from the disk: its window takes the place of the one it was chosen in, and closed leaves what was open.
+    await phone.keyboard.press('Control+k');
+    await phone.getByRole('option', { name: 'Apri un file .daodan…' }).first().click();
+    await dialog('Apri un file .daodan').locator('input[type="file"]').setInputFiles({ name: 'altro.daodan', mimeType: 'application/octet-stream', buffer: Buffer.from('chiuso') });
+    await dialog('Apri un file .daodan').waitFor({ state: 'detached' });
+    await onField(locked, 'Password');
+    await locked.getByText(/^Per aprire altro.daodan serve la password/).waitFor();
+    await phone.keyboard.press('Control+k');
+    await phone.getByRole('option', { name: 'Apri un file .daodan…' }).first().click();
+    await dialog('Apri un file .daodan').locator('button:focus').waitFor();
+    assert.equal(await phone.getByRole('dialog').count(), 1);
+    await phone.keyboard.press('Escape');
+    await onField(locked, 'Password');  // no other file chosen: this one still waits
+    await locked.getByRole('button', { name: 'Annulla', exact: true }).click();
+    await locked.waitFor({ state: 'hidden' });
+    await phone.locator('main:focus').waitFor();
+    assert.deepEqual(sent, [{ password: 'sbagliata' }, { password: 'quella giusta' }, { path, protect: true, password: 'un’altra password' },
+      { path, protect: true }, { path, protect: false }, { forget: true }]);
+    // After Daodan started again, the file that waits holds the changes made since it was opened: the window says so, Escape and a
+    // click outside leave it there, and the button that leaves names what goes with it.
+    await phone.evaluate(state => window.setServerState(state), { ...file, locked_file: 'shop.daodan', locked_file_edited: true });
+    await locked.getByText(/^Daodan è ripartito\. shop.daodan contiene le modifiche fatte da quando l’hai aperto/).waitFor();
+    await onField(locked, 'Password');
+    await phone.keyboard.press('Escape');
+    await phone.mouse.click(4, 700);  // outside the window, on what dims the page
+    // the click the window ignores leaves the focus on the page (Sigrid's Dialog does not take it back): the field is found by its label
+    const refused = ['sba', 'gliata'].join('');
+    await locked.getByLabel('Password', { exact: true }).fill(refused);
+    await phone.keyboard.press('Enter');
+    await locked.getByText('La password non apre questo file.', { exact: true }).waitFor();
+    assert.deepEqual([sent.slice(6).map(Object.values), await locked.getByRole('button', { name: 'Annulla', exact: true }).count()], [[[refused]], 0]);
+    await locked.getByRole('button', { name: 'Abbandona le modifiche', exact: true }).click();
+    await locked.waitFor({ state: 'hidden' });
+    assert.deepEqual(sent.slice(6).map(Object.entries), [[['password', refused]], [['forget', true]]]);
+    await phone.context().close();
+  }
+  // The conversation of an exploration: what it asks waits in a card of its own, and a secret is typed in the field that hides it. What is
+  // written meanwhile in the field of the chat would stay readable: it is not sent, and the person is told where the value goes.
+  // A field that hides a value is never the one a browser fills with a saved password: it would put the vault's there. It takes one line:
+  // several, pasted, would enter with a space for each line break, so they are left out, and the field says where such a value goes.
+  // Secrets are given one after another by keyboard: the card that goes leaves the focus to the content and the next takes it from there,
+  // while a question that finds the person writing elsewhere moves no focus.
+  {
+    const at = '2026-12-18T07:30:00+00:00', sent = [];
+    const secret = (n, question) => ({ n, at, from: 'explorer', kind: 'ask', text: question, id: `t-${n}`, state: 'waiting', ask: { kind: 'secret', question } });
+    const talk = { token: 't', next: 3, messages: [{ n: 1, at, from: 'explorer', kind: 'update', text: 'L’avvio di api si è fermato.' }, secret(2, 'Valore di SHOP_JWT_SECRET per api')] };
+    const summary = () => ({ token: talk.token, next: talk.next, waiting: talk.messages.filter(one => one.state === 'waiting').map(one => one.id) });
+    const tab = await opened(browser, { width: 1280 });
+    await tab.addInitScript(stream, { ...fresh, dialogue: summary() });
+    await tab.route('**/api/app/dialogue*', route => {
+      if (route.request().method() !== 'POST') return route.fulfill({ json: { ...talk, asks: talk.messages.filter(one => one.id).map(({ id, state }) => ({ id, state })) } });
+      const body = route.request().postDataJSON();
+      sent.push(body);
+      for (const one of talk.messages) if (one.id === body.ask) one.state = body.value === null ? 'declined' : 'answered';
+      return route.fulfill({ json: { ...fresh, dialogue: summary() } });
+    });
+    await tab.goto('http://daodan.test/app/?token=test');
+    await tab.getByRole('navigation', { name: 'Viste', exact: true }).getByRole('button', { name: /^Esplorazione/ }).click();
+    const screen = tab.getByRole('main', { name: 'Esplorazione', exact: true });
+    const card = screen.getByRole('region', { name: 'Dato riservato chiesto dall’esplorazione', exact: true });
+    const message = screen.getByRole('textbox', { name: 'Messaggio', exact: true });
+    const hidden = async field => [await field.getAttribute('type'), await field.getAttribute('autocomplete')];
+    const value = card.getByLabel('Valore di SHOP_JWT_SECRET per api', { exact: true });
+    assert.deepEqual(await hidden(value), ['password', 'new-password']);
+    // A paste as the browser sends it to the page: whether the field took it is whether the page let it be.
+    const pasted = (field, text) => field.evaluate((input, clip) => {
+      const data = new DataTransfer();
+      data.setData('text/plain', clip);
+      return input.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
+    }, text);
+    const MANY = 'Un valore di più righe non entra in questo campo: se i manifest indicano un file, sceglilo fra i file dell’avvio.';
+    assert.equal(await pasted(value, 'prima riga\nseconda riga\nterza riga\n'), false);
+    await card.getByRole('alert').filter({ hasText: MANY }).waitFor();
+    assert.equal(await pasted(value, 'una riga sola\n'), true);  // the break at the end of a copied line
+    await card.getByRole('alert').waitFor({ state: 'detached' });
+    assert.equal(await message.getAttribute('placeholder'), 'Scrivi all’esplorazione: un’indicazione');  // it asks for no value
+    await message.fill('scritto nel campo sbagliato');
+    await message.press('Enter');
+    await tab.getByRole('status', { name: 'Notifiche', exact: true }).getByText('Scrivi il valore nel campo che lo nasconde: qui resterebbe leggibile.', { exact: true }).waitFor();
+    assert.deepEqual([sent, await screen.getByText('scritto nel campo sbagliato', { exact: true }).count()], [[], 0]);
+    const asks = async question => {  // the next request comes with the stream, some time after the answer
+      talk.messages.push(secret(talk.next, question));
+      talk.next += 1;
+      await tab.evaluate(state => window.setServerState(state), { dialogue: summary() });
+      return card.getByLabel(question, { exact: true });
+    };
+    const onContent = () => tab.waitForFunction(() => document.activeElement?.tagName === 'MAIN');
+    await value.fill('un valore di prova');
+    await value.press('Enter');
+    await onContent();  // its card is gone, and the keys still work
+    const access = await asks('Utente per entrare in api');
+    await access.and(tab.locator(':focus')).waitFor();
+    await access.fill('ada');
+    await access.press('Enter');
+    await onContent();
+    assert.deepEqual(sent, [{ ask: 't-2', value: 'un valore di prova' }, { ask: 't-3', value: 'ada' }]);
+    await message.fill('Prova la pagina dei report');
+    const later = await asks('Valore di SHOP_REPORT_URL per api');
+    await later.waitFor();
+    assert.ok(await message.evaluate(field => field === document.activeElement));  // what they were writing keeps the focus
+    // The values of a start, in the list of the commands: one written for a variable it has, and one for a variable added.
+    await tab.getByRole('navigation', { name: 'Viste', exact: true }).getByRole('button', { name: /^Analisi/ }).click();
+    await tab.getByRole('list', { name: 'Percorso di analisi', exact: true }).getByRole('button', { name: /^Esecuzione/ }).click();
+    const web = tab.getByRole('region', { name: 'Comandi da eseguire', exact: true }).getByRole('region', { name: 'web', exact: true });
+    await web.getByRole('button', { name: 'Aggiungi variabile: Avvio dell’app in web', exact: true }).click();
+    const added = web.getByLabel('Valore nuova variabile: Avvio dell’app in web', { exact: true });
+    assert.deepEqual(await hidden(added), ['password', 'new-password']);
+    assert.equal(await pasted(added, 'a\nb'), false);
+    await web.getByRole('alert').filter({ hasText: MANY }).waitFor();
+    await web.getByRole('button', { name: 'Annulla', exact: true }).click();
+    await web.getByRole('combobox', { name: 'Variabile DATABASE_URL: Avvio dell’app in web', exact: true }).click();
+    await tab.getByRole('option', { name: 'Valore personalizzato…', exact: true }).click();
+    const own = web.getByLabel('Valore personalizzato per DATABASE_URL', { exact: true });
+    assert.deepEqual(await hidden(own), ['password', 'new-password']);
+    assert.equal(await pasted(own, 'a\nb'), false);
+    await web.getByRole('alert').filter({ hasText: MANY }).waitFor();
+    await own.fill('postgres://localhost/shop');  // written by hand, the field has nothing more to say
+    await web.getByRole('alert').waitFor({ state: 'detached' });
+    await tab.context().close();
+  }
   // ticket 22: the graph
   {
-    const tab = name => page.getByRole('toolbar', { name: 'Daodan', exact: true }).getByRole('button', { name: new RegExp(`^${name}`) });
+    const tab = name => page.getByRole('navigation', { name: 'Viste', exact: true }).getByRole('button', { name: new RegExp(`^${name}`) });
     const panel = main.getByRole('region', { name: 'Grafo del codice', exact: true });
     const canvas = panel.getByRole('group', { name: 'Grafo interattivo', exact: true });
     const thing = name => canvas.getByRole('button', { name: new RegExp(`^${name},`) });
@@ -1291,7 +1549,9 @@ try {
     await thing('Client').waitFor();
     // The code: the files as a tree, the text of the one chosen, and its outline, each symbol a way to its line.
     await tab('Codice').click();
-    const code = page.getByRole('main', { name: 'Codice', exact: true });
+    const screen = name => page.getByRole('main', { name, exact: true }).waitFor();
+    const code = page.getByRole('main');  // one screen, whose name is that of the place: the files, the changes, the problems
+    await screen('Codice');
     await code.getByText('Scegli un file', { exact: true }).waitFor();
     await code.getByRole('searchbox', { name: 'Cerca un file', exact: true }).fill('main');
     await code.getByRole('treeitem', { name: /main\.ts/ }).click();
@@ -1301,6 +1561,44 @@ try {
     await detail('Struttura').getByRole('button', { name: /^refund/ }).click();
     await code.getByText('src/main.ts:8', { exact: true }).waitFor();
     assert.deepEqual(sourceRequests, ['src/main.ts']);  // another line of the same file asks nothing
+    // What changed since another commit: a file at a time, ticked as it is read, and the other commit chosen. 
+    await tab('Modifiche').click();
+    await screen('Modifiche');
+    const changed = code.getByRole('list', { name: 'File modificati', exact: true });
+    await changed.getByRole('button', { name: /^main\.ts/ }).waitFor();
+    await code.getByText('000000000000 → 111111111111', { exact: true }).waitFor();
+    await code.getByText('await store.save(order);').waitFor();
+    await code.getByRole('checkbox').press(' ');
+    await code.getByText('5 file modificati · 1 letti', { exact: true }).waitFor();
+    await changed.getByRole('button', { name: /^package-lock/ }).click();
+    await code.getByText('La modifica è troppo lunga per essere mostrata qui.').waitFor();
+    mode.changesCause = 'Git refused the comparison: no route to host';
+    await code.getByRole('combobox', { name: 'Confronta con' }).click();
+    await page.getByRole('option', { name: /^Analizzato/ }).click();
+    await code.getByText(/no route to host/).waitFor();
+    mode.changesCause = null;
+    await button(code, 'Riprova').click();
+    await changed.getByRole('button', { name: /^util\.ts/ }).click();
+    await button(code, 'Leggi il file intero').click();
+    await code.getByRole('treeitem', { name: /util\.ts/ }).waitFor();
+    // The problems of the review and of the dependencies, the worst first: each opens its file at its line and says what is known of it.
+    mode.findings = REVIEW;
+    await tab('Problemi').click();
+    await screen('Problemi');
+    await code.getByRole('list', { name: 'Critici', exact: true }).getByRole('button', { name: /^Il pagamento si ripete/ }).click();
+    await code.getByText('src/main.ts:3', { exact: true }).first().waitFor();
+    await detail('Problema').getByText('Passa l’id dell’ordine come chiave di idempotenza.').waitFor();
+    await code.getByRole('button', { name: /^lib-ciao 20\.1\.7: pacchetto malevolo.*20 avvisi/ }).waitFor();
+    await code.getByText('1 parte non controllata').waitFor();
+    await page.keyboard.press('Escape');
+    // Left and come back to, the screen is as it was.
+    await tab('Panoramica').click();
+    await overview.getByRole('button', { name: /^3 problemi dalla review.*1 critico, 1 medio, 1 lieve/ }).waitFor();
+    await tab('Problemi').click();
+    await code.getByRole('list', { name: 'Critici', exact: true }).waitFor();
+    await tab('Codice').click();
+    await code.getByRole('treeitem', { name: /main\.ts/ }).waitFor();
+    mode.findings = { findings: [], gaps: [] };
     await tab('Grafo').click();
     await thing('Client').waitFor();
     // Renamed node shows original analysis name in details and «Modifiche a mano», matches both names in search, and restores it via release (T2.D.13).
@@ -1502,15 +1800,16 @@ try {
       await field('Chiave').count(),
       await field('Modello').count(),
       await main.getByRole('combobox', { name: 'Protocollo', exact: true }).count(),
+      await main.getByRole('combobox', { name: 'Installazione (Vago)', exact: true }).count(),
       await main.getByRole('combobox', { name: 'Effort', exact: true }).count(),
-    ], [0, 0, 1, 0, 0]);
+    ], [0, 0, 1, 0, 1, 1]);
     await engine.click();
     await page.getByRole('option', { name: 'Servizio API' }).click();
     for (const label of ['Indirizzo dell’endpoint', 'Modello', 'Chiave', 'Domanda']) await field(label).waitFor();
     await main.getByRole('combobox', { name: 'Protocollo', exact: true }).waitFor();
     await main.getByRole('combobox', { name: 'Effort', exact: true }).waitFor();
     await main.getByText('Chiave impostata: lasciare vuoto per tenerla.', { exact: true }).waitFor();
-    assert.equal(await field('Chiave').getAttribute('type'), 'password');
+    assert.deepEqual([await field('Chiave').getAttribute('type'), await field('Chiave').getAttribute('autocomplete')], ['password', 'new-password']);  // no saved password is filled in
     // The key's removal is confirmed, from «Annulla»: Escape and it leave the key, and the focus goes back.
     const forget = button('Rimuovi la chiave');
     const sure = page.getByRole('dialog', { name: 'Rimuovere la chiave?' });
@@ -1555,6 +1854,11 @@ try {
     await said('Motore salvato.').waitFor();
     assert.deepEqual(engineRequests.slice(1), [{ engine: 'remote', base_url: 'https://api.test/v1', model: 'm', api_key: 'segreta' }]);
     assert.equal(await field('Chiave').inputValue(), '');
+    // Saved again: the same words are a new note, so they are announced again.
+    const once = await said('Motore salvato.').getByText('Motore salvato.').first().elementHandle();
+    await button('Salva').click();
+    await page.waitForFunction(note => !note.isConnected, once);
+    await said('Motore salvato.').waitFor();
     await page.setViewportSize({ width: 390, height: 820 });
     assert.deepEqual([await ask.isVisible(), await fits()], [true, true]);
     await page.setViewportSize({ width: 1280, height: 850 });
@@ -2128,6 +2432,13 @@ try {
   assert.match(await flowPanel.getByRole('list', { name: 'Confini dei gruppi chiusi', exact: true }).innerText(), /entra in Pagamenti da a\.py · charge \(passo 1\)[\s\S]*esce da Pagamenti da b\.py · record \(passo 2\)/);
   await flowPanel.getByText(/da dimostrare: nessun arco dentro Pagamenti lega a\.py · charge a b\.py · record/).waitFor();
   await flowPanel.getByRole('list', { name: 'Dove si ferma la prova' }).getByText('call to refund is unresolved').waitFor();
+  // Only a flow whose succession was read says what follows each step, and its proof says where.
+  assert.match(await steps.nth(0).innerText(), /inizio[\s\S]*se the order is unpaid → passo 2/);
+  assert.match(await steps.nth(1).innerText(), /fine del percorso/);
+  await flowPanel.getByRole('button', { name: 'Prova del passo 1', exact: true }).click();
+  const nextProof = flowPanel.getByRole('region', { name: 'Prova del passo 1', exact: true });
+  await nextProof.getByText('Verso il passo 2', { exact: true }).waitFor();
+  await nextProof.getByText('server/jobs.ts:7', { exact: true }).waitFor();
   const long = row(/^Flusso lungo\b.*\b4\s*3\s*passi$/);  // Count can space the animated digits in the accessible name.
   await long.click();
   await flowPanel.getByRole('heading', { name: 'Flusso lungo', exact: true }).waitFor();
@@ -2204,10 +2515,8 @@ try {
   await page.keyboard.press('Shift+F6');
   assert.ok(await nav.evaluate(el => el.closest('aside').contains(document.activeElement)));
   // The rail is the person's choice, and from 620 to 850 the frame's.
-  const head = page.locator('[data-slot="sidebar-row"]').filter({ hasText: /^Mappa\s*8/ });
   const smaller = page.getByRole('button', { name: 'Comprimi la barra laterale' });
   assert.ok((await smaller.boundingBox()).y < (await whole.boundingBox()).y);
-  await head.waitFor();
   await smaller.click();
   await page.getByRole('button', { name: 'Espandi la barra laterale' }).waitFor();
   await page.waitForFunction(() => document.querySelector('nav[aria-label="Mappa"]').getBoundingClientRect().width < 100);
@@ -2507,7 +2816,7 @@ try {
   // In a browser the map opens in a tab of its own, with no way back; in a window the two pages take each other's place.
   const says = "Torna all'analisi";
   await page.goto('http://daodan.test/app/?token=test');
-  await page.getByRole('toolbar', { name: 'Daodan', exact: true }).getByRole('button', { name: /^Grafo/ }).click();
+  await page.getByRole('navigation', { name: 'Viste' }).getByRole('button', { name: /^Grafo/ }).click();
   const [popup] = await Promise.all([page.waitForEvent('popup'), page.getByRole('link', { name: 'Apri l’esploratore', exact: true }).click()]);
   await popup.getByRole('main', { name: 'Mappa', exact: true }).waitFor();
   assert.deepEqual([new URL(page.url()).pathname, popup.url(), await popup.getByRole('button', { name: says }).count()], ['/app/', 'http://daodan.test/?token=test&run=demo', 0]);
@@ -2567,10 +2876,11 @@ try {
       await win.getByRole('main', { name: 'Grafo', exact: true }).waitFor();  // the screen it was left on
     };
     await win.goto('http://daodan.test/app/?token=test');
-    await bar.getByRole('button', { name: /^Analisi/ }).waitFor();
+    const places = win.getByRole('navigation', { name: 'Viste' });
+    await places.getByRole('button', { name: /^Analisi/ }).waitFor();
     assert.deepEqual(await buttons(), ['Riduci a icona', 'Ingrandisci', 'Chiudi']);
     await until(async () => (await told()).at(-1) === 'Daodan · Analisi', 'the title of the App');
-    await bar.getByRole('button', { name: /^Grafo/ }).click();
+    await places.getByRole('button', { name: /^Grafo/ }).click();
     await toMap();
     assert.deepEqual(await buttons(), ['Riduci a icona', 'Ingrandisci', 'Chiudi']);
     await until(async () => (await told()).at(-1) === 'Daodan · Mappa', 'the title of the map');

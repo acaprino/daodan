@@ -10,19 +10,24 @@ uv is Astral's Python package and environment manager (`pyproject.toml` with `uv
 | Support level | 5/5 ([scale](README.md#support-scale)) |
 | Capabilities | Static read, model in the container, command nodes for `[project.scripts]` only (the static reader `_pyproject` of `premap/command_nodes.py`; uv's model states none), restore, index (step 5), tests and starts (step 7) |
 | Official site | [docs.astral.sh/uv](https://docs.astral.sh/uv/) |
-| Pinned version | `0.11.28`: `UV` in `daodan/core/preparation/base.py` (containers), `UV_VERSION` in `daodan/core/engine_tools.py` (host), `VERSION` in `daodan/core/premap/uv.py` |
+| Bundled tools | `0.11.28`: `UV` in `daodan/core/preparation/base.py` (containers), `UV_VERSION` in `daodan/core/engine_tools.py` (host), `VERSION` in `daodan/core/premap/uv.py` |
 | Trigger files | A `uv.lock` beside a `pyproject.toml` |
 | `build-tools.json` gate | `"uv": ["uv"]`, and `uv` among the sources of `"python"` |
 
 ## In the pipeline
 
+Project commands and restores selected by `uv.lock` use the declared version of uv or
+[the latest stable release](mise.md). Daodan keeps a separate copy to resolve Python ranges
+and to prepare dependencies when the project only supplies pip requirements.
+
 | Step | Where it runs | What Daodan uses it for | What it produces |
 | --- | --- | --- | --- |
 | 2 `read_code` | Host | An interpreter of the Python the project states, with no packages, to parse a file in a syntax newer than Daodan's interpreter | The file's syntax tree |
 | 3 `recognize_stack` | Host | As the [family](families/python.md#recognition-step-3) | The `uv` source is enabled |
+| 4 `find_modules` | Host | Reads from `uv.lock` where each package comes from, extras and groups included | `package_origins` |
 | 4 `find_modules` | Container | Exports the lock and prints its tree, offline and without locking again | `units` (`python-project`) with `depends_on` and `registries`, `workspace` (`tool: "uv"`) |
 | 5 `link_calls` | Container | Exports the lock to requirement lines for the wheel-only environment; otherwise as the [family](families/python.md#the-index-step-5) | The environment `scip-python` reads |
-| 7 `run_and_observe` | Container | `uv sync --locked` restores the environment; uv picks the interpreter | `/daodan/state/venvs/<key>`, the folder's [own](families/python.md#restore-restores) |
+| 7 `run_and_observe` | Container | `uv sync --locked` restores the environment; uv picks the [interpreter](families/python.md#which-interpreter) from the project's version file and the lock's range | `/daodan/state/venvs/<key>`, the folder's [own](families/python.md#restore-restores) |
 
 The host uses `tool.uv.workspace` patterns in a locked project to identify which manifests to defer.
 Only uv establishes the units, workspace membership and local edges for these projects. During a fast
@@ -59,13 +64,17 @@ in each folder `$f`, with `$v` its environment (`v=/daodan/state/venvs/<key>`, w
 
 ```sh
 UV_PYTHON_DOWNLOADS=automatic UV_PROJECT_ENVIRONMENT="$v" \
-  uv sync --locked --all-packages --no-install-project
+  /usr/bin/env -u UV_FROZEN uv sync --locked --all-packages --no-install-project
 # second attempt, when the project declares VCS requirements and the first fails:
-... uv sync --locked --all-packages --no-install-project --no-install-package <name> ...
+... /usr/bin/env -u UV_FROZEN uv sync --locked --all-packages --no-install-project --no-install-package <name> ...
 # the tests' groups and extras, declared apart:
-UV_PROJECT_ENVIRONMENT=/daodan/state/venvs/<key> uv sync -q --locked --inexact --all-packages \
-  --no-install-project [--group <g>] [--extra <e>]
+UV_PROJECT_ENVIRONMENT=/daodan/state/venvs/<key> /usr/bin/env -u UV_FROZEN uv sync --locked \
+  -q --inexact --all-packages --no-install-project [--group <g>] [--extra <e>]
 ```
+
+**Example.** Cedar starts with `UV_FROZEN=1`. Only the three commands above
+clear that setting for [lock validation](../../adr/2026-12-23-share-the-prepared-python-environment-within-each-module.md).
+The application still receives it.
 
 Step 2, on the host, with `--no-config --cache-dir <Daodan's shared cache>/uv`:
 

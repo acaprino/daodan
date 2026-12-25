@@ -3,7 +3,7 @@
  "root": "gui-for-singbox",
  "scope": "sistema",
  "commit": "4e457a9f8ec26f51be896fb3067c59e668a684e7",
- "made": "2026-12-02",
+ "made": "2026-12-23",
  "nodes": [
   {
    "name": "GUI for SingBox",
@@ -98,7 +98,9 @@
    "members": [
     "frontend/src/components/_common/AppShell.vue",
     "frontend/src/router",
-    "frontend/src/hooks/useAppLifecycle.ts"
+    "frontend/src/hooks/useAppLifecycle.ts",
+    "frontend/src/utils/command.ts",
+    "frontend/src/components/_common/CommandView.vue"
    ],
    "inside": "GUI for SingBox"
   },
@@ -123,9 +125,9 @@
    "inside": "GUI for SingBox"
   },
   {
-   "name": "Local settings file bridge",
+   "name": "Local file bridge",
    "type": "funzionalità",
-   "what": "Transports the app settings reads and writes between Vue and Go.",
+   "what": "Carries the file operations of the interface (read, write, move, remove, copy, unzip) to the Go host, which resolves them under the data folder.",
    "proof": [
     {
      "at": "frontend/src/bridge/io.ts:9",
@@ -138,6 +140,10 @@
     {
      "at": "bridge/io.go:81",
      "has": "file.WriteAt(data, start)"
+    },
+    {
+     "at": "bridge/utils.go:29",
+     "has": "path = filepath.Join(Env.DataDir, strings.TrimPrefix(path, \"data\"))"
     }
    ],
    "members": [
@@ -149,7 +155,7 @@
   {
    "name": "System tray lifecycle",
    "type": "funzionalità",
-   "what": "Creates the system tray and exposes show and exit menu actions.",
+   "what": "Creates the system tray with the Show, Restart and Exit items, then replaces the menu with the one the interface sends and passes its clicks back as events.",
    "proof": [
     {
      "at": "bridge/tray.go:12",
@@ -158,6 +164,10 @@
     {
      "at": "bridge/tray.go:33",
      "has": "addClickMenuItem(\"Exit\""
+    },
+    {
+     "at": "bridge/tray.go:75",
+     "has": "\"onMenuItemClick\""
     }
    ],
    "members": [
@@ -168,7 +178,7 @@
   {
    "name": "Frontend and package build",
    "type": "altro",
-   "what": "Builds and packages platform binaries from common frontend artifacts.",
+   "what": "Release workflow: builds the interface once, packages it for Windows, macOS and Linux and publishes a GitHub release.",
    "proof": [
     {
      "at": ".github/workflows/release.yml:32",
@@ -185,7 +195,6 @@
    ],
    "members": [
     ".github/workflows/release.yml",
-    ".github/workflows/rolling-release.yml",
     "build",
     "frontend/package.json"
    ],
@@ -194,7 +203,7 @@
   {
    "name": "Desktop user",
    "type": "attore",
-   "what": "Interacts with desktop navigation, preferences, close behavior and tray actions.",
+   "what": "Runs the proxy core and manages profiles, subscriptions, rule sets, plugins, tasks and settings from the window, the tray and the command palette.",
    "proof": [
     {
      "at": "bridge/tray.go:31",
@@ -210,29 +219,6 @@
     "bridge/tray.go:31",
     "frontend/src/router/routes.ts:67"
    ]
-  },
-  {
-   "name": "Wails desktop runtime",
-   "type": "servizio o API",
-   "what": "Wails native host provides webview, event, window and notification lifecycle APIs.",
-   "proof": [
-    {
-     "at": "main.go:40",
-     "has": "wails.Run"
-    },
-    {
-     "at": "main.go:96",
-     "has": "runtime.InitializeNotifications"
-    }
-   ],
-   "position": "external",
-   "evidence": [
-    "main.go:40",
-    "main.go:96"
-   ],
-   "family": "provider",
-   "role": "native window and webview runtime",
-   "mode": "local Wails API"
   },
   {
    "name": "Operating system tray",
@@ -260,7 +246,7 @@
   {
    "name": "Local UI settings",
    "type": "filesystem",
-   "what": "App-local YAML settings store under the selected data directory.",
+   "what": "data/user.yaml: application settings, core choice, plugin settings and window options, read by the interface and, at startup, by the Go host.",
    "proof": [
     {
      "at": "frontend/src/constant/app.ts:18",
@@ -269,18 +255,23 @@
     {
      "at": "bridge/bridge.go:59",
      "has": "initDataDir"
+    },
+    {
+     "at": "bridge/bridge.go:359",
+     "has": "resolvePath(\"data/user.yaml\")"
     }
    ],
    "position": "external",
    "evidence": [
     "frontend/src/constant/app.ts:18",
-    "bridge/bridge.go:59"
+    "bridge/bridge.go:59",
+    "bridge/bridge.go:359"
    ]
   },
   {
    "name": "Github Actions",
    "type": "servizio o API",
-   "what": "Runs release build stages and carries the shared frontend artifact between jobs.",
+   "what": "Runs the release, rolling release and WinGet workflows and carries the shared frontend artifact between jobs.",
    "proof": [
     {
      "at": ".github/workflows/release.yml:33",
@@ -289,17 +280,841 @@
     {
      "at": ".github/workflows/release.yml:50",
      "has": "actions/download-artifact"
+    },
+    {
+     "at": ".github/workflows/rolling-release.yml:7",
+     "has": "frontend/**"
+    },
+    {
+     "at": ".github/workflows/winget.yml:4",
+     "has": "workflow_dispatch:"
     }
    ],
    "position": "external",
    "evidence": [
     ".github/workflows/release.yml:33",
-    ".github/workflows/release.yml:50"
+    ".github/workflows/release.yml:50",
+    ".github/workflows/rolling-release.yml:7",
+    ".github/workflows/winget.yml:4"
    ],
    "family": "provider",
    "registry": "github.actions",
-   "role": "release packaging and shared artifacts",
+   "role": "build, release and publication workflows",
    "mode": "GitHub Actions workflow"
+  },
+  {
+   "name": "Overview screen",
+   "type": "schermata",
+   "what": "Home view: starts the core, shows traffic, memory, connections, groups and logs, and holds the TUN, system proxy and mode controls.",
+   "proof": [
+    {
+     "at": "frontend/src/views/HomeView/index.vue:26",
+     "has": "await kernelApiStore.startCore()"
+    },
+    {
+     "at": "frontend/src/views/HomeView/components/OverView.vue:131",
+     "has": "kernelApiStore.onTraffic("
+    }
+   ],
+   "members": [
+    "frontend/src/views/HomeView"
+   ],
+   "inside": "GUI for SingBox"
+  },
+  {
+   "name": "Core process control",
+   "type": "funzionalità",
+   "what": "Starts, probes, stops and restarts the sing-box process and keeps its running state and configuration.",
+   "proof": [
+    {
+     "at": "frontend/src/stores/kernelApi.ts:276",
+     "has": "await ExecBackground("
+    },
+    {
+     "at": "frontend/src/stores/kernelApi.ts:385",
+     "has": "await KillProcess(corePid.value)"
+    }
+   ],
+   "members": [
+    "frontend/src/stores/kernelApi.ts"
+   ],
+   "inside": "GUI for SingBox"
+  },
+  {
+   "name": "Core API client",
+   "type": "funzionalità",
+   "what": "Talks to the Clash API of the running core over HTTP and WebSocket, with the controller address and bearer of the current profile.",
+   "proof": [
+    {
+     "at": "frontend/src/api/kernel.ts:123",
+     "has": "request.get('/version')"
+    },
+    {
+     "at": "frontend/src/api/websocket.ts:31",
+     "has": "new WebSocket(this.base + url)"
+    }
+   ],
+   "members": [
+    "frontend/src/api"
+   ],
+   "inside": "GUI for SingBox"
+  },
+  {
+   "name": "Core configuration generator",
+   "type": "funzionalità",
+   "what": "Turns a profile into the sing-box configuration, applying plugins, the mixin and the profile script.",
+   "proof": [
+    {
+     "at": "frontend/src/utils/generator.ts:437",
+     "has": "export const generateConfig = async ("
+    },
+    {
+     "at": "frontend/src/utils/generator.ts:524",
+     "has": "WriteFile(CoreConfigFilePath"
+    }
+   ],
+   "members": [
+    "frontend/src/utils/generator.ts"
+   ],
+   "inside": "GUI for SingBox"
+  },
+  {
+   "name": "Profile management",
+   "type": "funzionalità",
+   "what": "Lists, creates, edits, copies and deletes the profiles from which the core configuration is generated.",
+   "proof": [
+    {
+     "at": "frontend/src/stores/profiles.ts:25",
+     "has": "WriteFile(ProfilesFilePath"
+    },
+    {
+     "at": "frontend/src/views/ProfilesView/components/ProfileForm.vue:102",
+     "has": "profilesStore.editProfile("
+    }
+   ],
+   "members": [
+    "frontend/src/stores/profiles.ts",
+    "frontend/src/views/ProfilesView"
+   ],
+   "inside": "GUI for SingBox"
+  },
+  {
+   "name": "Subscription management",
+   "type": "funzionalità",
+   "what": "Keeps the proxy subscriptions, downloads and filters their proxies, and lets the user edit them.",
+   "proof": [
+    {
+     "at": "frontend/src/stores/subscribes.ts:85",
+     "has": "const _doUpdateSub = async"
+    },
+    {
+     "at": "frontend/src/views/SubscribesView/components/ProxiesView.vue:140",
+     "has": "await WriteFile(path, JSON.stringify(sortedArray"
+    }
+   ],
+   "members": [
+    "frontend/src/stores/subscribes.ts",
+    "frontend/src/views/SubscribesView"
+   ],
+   "inside": "GUI for SingBox"
+  },
+  {
+   "name": "Rule set management",
+   "type": "funzionalità",
+   "what": "Keeps local rule sets, updates them from a URL or a file and browses the rule set hub.",
+   "proof": [
+    {
+     "at": "frontend/src/stores/rulesets.ts:80",
+     "has": "const _doUpdateRuleset = async"
+    },
+    {
+     "at": "frontend/src/stores/rulesets.ts:185",
+     "has": "const updateRulesetHub = async"
+    }
+   ],
+   "members": [
+    "frontend/src/stores/rulesets.ts",
+    "frontend/src/views/RulesetsView"
+   ],
+   "inside": "GUI for SingBox"
+  },
+  {
+   "name": "Plugin engine",
+   "type": "funzionalità",
+   "what": "Installs, updates and runs JavaScript plugins inside the webview and calls them on application events.",
+   "proof": [
+    {
+     "at": "frontend/src/stores/plugins.ts:282",
+     "has": "import(/* @vite-ignore */ url)"
+    },
+    {
+     "at": "frontend/src/assets/globalMethods.ts:12",
+     "has": "window.Plugins = {"
+    }
+   ],
+   "members": [
+    "frontend/src/stores/plugins.ts",
+    "frontend/src/assets/globalMethods.ts",
+    "frontend/src/views/PluginsView"
+   ],
+   "inside": "GUI for SingBox"
+  },
+  {
+   "name": "Scheduled task runner",
+   "type": "lavoro a orario",
+   "what": "Runs the cron jobs the user defines while the application is open: updates, plugins and scripts.",
+   "proof": [
+    {
+     "at": "frontend/src/stores/scheduledtasks.ts:22",
+     "has": "cronJobsMap[id] = new Cron(cron, () => {"
+    },
+    {
+     "at": "frontend/src/stores/scheduledtasks.ts:38",
+     "has": "await getTaskFn(task)()"
+    }
+   ],
+   "members": [
+    "frontend/src/stores/scheduledtasks.ts",
+    "frontend/src/views/ScheduledTasksView"
+   ],
+   "inside": "GUI for SingBox"
+  },
+  {
+   "name": "Core version manager",
+   "type": "funzionalità",
+   "what": "Compares, downloads, installs and rolls back the stable or alpha sing-box binary and grants its network permissions.",
+   "proof": [
+    {
+     "at": "frontend/src/hooks/useCoreBranch.ts:76",
+     "has": "const downloadCore = async"
+    },
+    {
+     "at": "frontend/src/hooks/useCoreBranch.ts:214",
+     "has": "const rollbackCore = async"
+    }
+   ],
+   "members": [
+    "frontend/src/hooks/useCoreBranch.ts",
+    "frontend/src/views/SettingsView/components/components/BranchDetail.vue",
+    "frontend/src/views/SettingsView/components/components/SwitchBranch.vue"
+   ],
+   "inside": "GUI for SingBox"
+  },
+  {
+   "name": "Application updater",
+   "type": "funzionalità",
+   "what": "Checks the latest release of the application, replaces its files and lists or loads extra interface languages.",
+   "proof": [
+    {
+     "at": "frontend/src/stores/app.ts:190",
+     "has": "const checkForUpdates = async"
+    },
+    {
+     "at": "frontend/src/stores/app.ts:139",
+     "has": "const downloadApp = async"
+    }
+   ],
+   "members": [
+    "frontend/src/stores/app.ts",
+    "frontend/src/components/_common/AboutView.vue",
+    "frontend/src/lang/index.ts"
+   ],
+   "inside": "GUI for SingBox"
+  },
+  {
+   "name": "Process bridge",
+   "type": "funzionalità",
+   "what": "Runs programs from the interface, in the foreground or in the background with a pid file, a log file and an end event.",
+   "proof": [
+    {
+     "at": "bridge/exec.go:58",
+     "has": "func (a *App) ExecBackground("
+    },
+    {
+     "at": "frontend/src/bridge/exec.ts:45",
+     "has": "await Bridge.ExecBackground("
+    }
+   ],
+   "members": [
+    "bridge/exec.go",
+    "bridge/exec_others.go",
+    "bridge/exec_windows.go",
+    "frontend/src/bridge/exec.ts"
+   ],
+   "inside": "GUI for SingBox"
+  },
+  {
+   "name": "HTTP request bridge",
+   "type": "funzionalità",
+   "what": "Sends HTTP requests, downloads and uploads from the Go host with proxy, cancel, progress and SHA256 check.",
+   "proof": [
+    {
+     "at": "bridge/net.go:23",
+     "has": "func (a *App) Requests("
+    },
+    {
+     "at": "bridge/net.go:317",
+     "has": "if actual != options.Sha256 {"
+    }
+   ],
+   "members": [
+    "bridge/net.go",
+    "frontend/src/bridge/net.ts"
+   ],
+   "inside": "GUI for SingBox"
+  },
+  {
+   "name": "System proxy control",
+   "type": "funzionalità",
+   "what": "Reads and sets the proxy, bypass list and DNS of Windows, macOS, GNOME and KDE.",
+   "proof": [
+    {
+     "at": "bridge/system_proxy.go:39",
+     "has": "func (a *App) SetSystemProxy("
+    },
+    {
+     "at": "frontend/src/stores/env.ts:86",
+     "has": "await SetSystemProxy(true"
+    }
+   ],
+   "members": [
+    "bridge/system_proxy.go",
+    "frontend/src/stores/env.ts"
+   ],
+   "inside": "GUI for SingBox"
+  },
+  {
+   "name": "Plugin HTTP server",
+   "type": "servizio o API",
+   "what": "HTTP or HTTPS server a plugin can open, with optional static files and uploads, whose requests are answered by the plugin.",
+   "proof": [
+    {
+     "at": "bridge/server.go:36",
+     "has": "func (a *App) StartServer("
+    },
+    {
+     "at": "bridge/server.go:97",
+     "has": "mux.HandleFunc(\"/\", handleHttpRequest(a, serverID))"
+    }
+   ],
+   "members": [
+    "bridge/server.go",
+    "frontend/src/bridge/server.ts"
+   ],
+   "inside": "GUI for SingBox"
+  },
+  {
+   "name": "Login and privilege settings",
+   "type": "funzionalità",
+   "what": "Settings that change the operating system: start at login and run as administrator.",
+   "proof": [
+    {
+     "at": "frontend/src/utils/helper.ts:218",
+     "has": "export const EnableAutoStart = async"
+    },
+    {
+     "at": "frontend/src/utils/helper.ts:39",
+     "has": "export const SwitchPermissions = async"
+    }
+   ],
+   "members": [
+    "frontend/src/utils/helper.ts",
+    "frontend/src/views/SettingsView/components/components/BehaviorSettings.vue"
+   ],
+   "inside": "GUI for SingBox"
+  },
+  {
+   "name": "Tray menu builder",
+   "type": "funzionalità",
+   "what": "Builds the tray icon and menu from the state of the core and runs the action of the clicked item.",
+   "proof": [
+    {
+     "at": "frontend/src/utils/tray.ts:336",
+     "has": "export const updateTrayAndMenus = debounce("
+    },
+    {
+     "at": "frontend/src/utils/tray.ts:55",
+     "has": "EventsOn('onMenuItemClick'"
+    }
+   ],
+   "members": [
+    "frontend/src/utils/tray.ts"
+   ],
+   "inside": "GUI for SingBox"
+  },
+  {
+   "name": "Rolling release middleware",
+   "type": "funzionalità",
+   "what": "Serves the interface files from data/rolling-release when the setting is on, and the embedded ones otherwise.",
+   "proof": [
+    {
+     "at": "bridge/utils.go:172",
+     "has": "func RollingRelease("
+    },
+    {
+     "at": "main.go:79",
+     "has": "Middleware: bridge.RollingRelease"
+    }
+   ],
+   "members": [
+    "bridge/utils.go"
+   ],
+   "inside": "GUI for SingBox"
+  },
+  {
+   "name": "Rolling release workflow",
+   "type": "altro",
+   "what": "Workflow that builds the interface alone at each push to main and replaces the rolling-release assets on GitHub.",
+   "proof": [
+    {
+     "at": ".github/workflows/rolling-release.yml:55",
+     "has": "svenstaro/upload-release-action@v2"
+    },
+    {
+     "at": ".github/workflows/rolling-release.yml:37",
+     "has": "pnpm build-only"
+    }
+   ],
+   "members": [
+    ".github/workflows/rolling-release.yml"
+   ],
+   "inside": "GUI for SingBox"
+  },
+  {
+   "name": "WinGet publication workflow",
+   "type": "altro",
+   "what": "Workflow started by hand that submits the Windows archives of a release to WinGet.",
+   "proof": [
+    {
+     "at": ".github/workflows/winget.yml:32",
+     "has": "vedantmgoyal9/winget-releaser@v2"
+    }
+   ],
+   "members": [
+    ".github/workflows/winget.yml"
+   ],
+   "inside": "GUI for SingBox"
+  },
+  {
+   "name": "Maintainer",
+   "type": "attore",
+   "what": "Pushes tags and interface changes and starts the WinGet publication by hand.",
+   "proof": [
+    {
+     "at": ".github/workflows/release.yml:6",
+     "has": "- \"v*\""
+    },
+    {
+     "at": ".github/workflows/winget.yml:4",
+     "has": "workflow_dispatch:"
+    }
+   ],
+   "position": "external",
+   "evidence": [
+    ".github/workflows/release.yml:6",
+    ".github/workflows/winget.yml:4"
+   ]
+  },
+  {
+   "name": "Desktop computer",
+   "type": "dispositivo",
+   "what": "Computer of the user: window and webview, notifications, elevated commands, login entries and the registry.",
+   "proof": [
+    {
+     "at": "main.go:40",
+     "has": "wails.Run"
+    },
+    {
+     "at": "main.go:96",
+     "has": "runtime.InitializeNotifications"
+    },
+    {
+     "at": "frontend/src/utils/helper.ts:231",
+     "has": "'SchTasks', ['/Create'"
+    }
+   ],
+   "position": "external",
+   "evidence": [
+    "main.go:40",
+    "main.go:96",
+    "frontend/src/utils/helper.ts:231"
+   ]
+  },
+  {
+   "name": "Operating system proxy and DNS settings",
+   "type": "dispositivo",
+   "what": "Proxy, bypass and DNS settings of the operating system, changed through reg, networksetup, gsettings, kwriteconfig or nmcli.",
+   "proof": [
+    {
+     "at": "bridge/system_proxy.go:50",
+     "has": "setWindowsSystemProxy(server, enable, proxyType, bypass)"
+    },
+    {
+     "at": "bridge/system_proxy.go:302",
+     "has": "\"-setwebproxy\", device"
+    }
+   ],
+   "position": "external",
+   "evidence": [
+    "bridge/system_proxy.go:50",
+    "bridge/system_proxy.go:302"
+   ]
+  },
+  {
+   "name": "sing-box core",
+   "type": "servizio o API",
+   "what": "sing-box program run as a separate process, controlled through its Clash API, by default on 127.0.0.1:20123.",
+   "proof": [
+    {
+     "at": "frontend/src/constant/kernel.ts:19",
+     "has": "CoreWorkingDirectory = 'data/sing-box'"
+    },
+    {
+     "at": "frontend/src/api/kernel.ts:72",
+     "has": "external_controller || '127.0.0.1:20123'"
+    }
+   ],
+   "position": "external",
+   "evidence": [
+    "frontend/src/constant/kernel.ts:19",
+    "frontend/src/api/kernel.ts:72"
+   ],
+   "family": "provider",
+   "role": "proxy core",
+   "mode": "local process, HTTP and WebSocket"
+  },
+  {
+   "name": "Subscription server",
+   "type": "servizio o API",
+   "what": "Server of the proxy provider that answers the subscription address the user entered.",
+   "proof": [
+    {
+     "at": "frontend/src/stores/subscribes.ts:102",
+     "has": "url: options.url ?? s.url"
+    }
+   ],
+   "position": "external",
+   "evidence": [
+    "frontend/src/stores/subscribes.ts:102"
+   ],
+   "family": "provider",
+   "role": "proxy list source",
+   "mode": "HTTP request"
+  },
+  {
+   "name": "Rule set server",
+   "type": "servizio o API",
+   "what": "Server named by the address of a rule set, typed by the user or built from the hub list.",
+   "proof": [
+    {
+     "at": "frontend/src/stores/rulesets.ts:128",
+     "has": "await Download(r.url, r.path)"
+    },
+    {
+     "at": "frontend/src/stores/rulesets.ts:88",
+     "has": "await HttpGet(r.url)"
+    }
+   ],
+   "position": "external",
+   "evidence": [
+    "frontend/src/stores/rulesets.ts:128",
+    "frontend/src/stores/rulesets.ts:88"
+   ],
+   "family": "provider",
+   "role": "rule set source",
+   "mode": "HTTP request to an address of the user or of the hub"
+  },
+  {
+   "name": "Plugin code server",
+   "type": "servizio o API",
+   "what": "Server named by the address of a plugin, taken from a hub list or typed by the user.",
+   "proof": [
+    {
+     "at": "frontend/src/stores/plugins.ts:566",
+     "has": "await HttpGet<string>(plugin.url)"
+    }
+   ],
+   "position": "external",
+   "evidence": [
+    "frontend/src/stores/plugins.ts:566"
+   ],
+   "family": "provider",
+   "role": "plugin code source",
+   "mode": "HTTP request to an address of the user or of the hub"
+  },
+  {
+   "name": "GitHub",
+   "type": "servizio o API",
+   "what": "Releases of the application, of sing-box and of the rule set hub, contents of the plugin hub and raw language files; also target of the release workflows.",
+   "proof": [
+    {
+     "at": "frontend/src/hooks/useCoreBranch.ts:34",
+     "has": "repos/SagerNet/sing-box/releases/latest"
+    },
+    {
+     "at": "frontend/src/constant/app.ts:143",
+     "has": "contents/plugins/generic.json"
+    },
+    {
+     "at": "frontend/src/stores/rulesets.ts:190",
+     "has": "Ruleset-Hub/releases/download"
+    },
+    {
+     "at": ".github/workflows/release.yml:179",
+     "has": "softprops/action-gh-release@v3"
+    }
+   ],
+   "position": "external",
+   "evidence": [
+    "frontend/src/hooks/useCoreBranch.ts:34",
+    "frontend/src/constant/app.ts:143",
+    "frontend/src/stores/rulesets.ts:190",
+    ".github/workflows/release.yml:179"
+   ],
+   "family": "provider",
+   "registry": "github",
+   "role": "release and catalogue hosting",
+   "mode": "REST API and HTTPS download"
+  },
+  {
+   "name": "jsDelivr",
+   "type": "servizio o API",
+   "what": "Mirror that serves the remote rule sets named in the default profile, downloaded by the core.",
+   "proof": [
+    {
+     "at": "frontend/src/constant/profile.ts:461",
+     "has": "testingcf.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@sing/geo/geosite/category-ads-all.srs"
+    }
+   ],
+   "position": "external",
+   "evidence": [
+    "frontend/src/constant/profile.ts:461"
+   ],
+   "family": "provider",
+   "registry": "jsdelivr",
+   "role": "rule set download",
+   "mode": "HTTPS request of the core"
+  },
+  {
+   "name": "Connection test site",
+   "type": "servizio o API",
+   "what": "Address used to measure proxies and to test a request proxy; the default is gstatic.com/generate_204.",
+   "proof": [
+    {
+     "at": "frontend/src/constant/app.ts:193",
+     "has": "gstatic.com/generate_204"
+    }
+   ],
+   "position": "external",
+   "evidence": [
+    "frontend/src/constant/app.ts:193"
+   ],
+   "family": "provider",
+   "role": "latency and connectivity target",
+   "mode": "HTTP request"
+  },
+  {
+   "name": "WinGet",
+   "type": "servizio o API",
+   "what": "Windows package catalogue where the application is published.",
+   "proof": [
+    {
+     "at": ".github/workflows/winget.yml:34",
+     "has": "identifier: Ayideyia.GUI-for-SingBox"
+    }
+   ],
+   "position": "external",
+   "evidence": [
+    ".github/workflows/winget.yml:34"
+   ],
+   "family": "provider",
+   "role": "package distribution",
+   "mode": "GitHub Action"
+  },
+  {
+   "name": "Plugin server client",
+   "type": "attore",
+   "what": "Any HTTP client that calls the address a plugin has opened.",
+   "proof": [
+    {
+     "at": "bridge/server.go:156",
+     "has": "func handleHttpRequest("
+    }
+   ],
+   "position": "external",
+   "evidence": [
+    "bridge/server.go:156"
+   ]
+  },
+  {
+   "name": "Profiles file",
+   "type": "filesystem",
+   "what": "data/profiles.yaml: profiles of the user.",
+   "proof": [
+    {
+     "at": "frontend/src/constant/app.ts:20",
+     "has": "'data/profiles.yaml'"
+    }
+   ],
+   "position": "external",
+   "evidence": [
+    "frontend/src/constant/app.ts:20"
+   ]
+  },
+  {
+   "name": "Subscription files",
+   "type": "filesystem",
+   "what": "data/subscribes.yaml and one JSON file of proxies per subscription in data/subscribes.",
+   "proof": [
+    {
+     "at": "frontend/src/constant/app.ts:22",
+     "has": "'data/subscribes.yaml'"
+    },
+    {
+     "at": "frontend/src/stores/subscribes.ts:268",
+     "has": "`data/subscribes/${id}.json`"
+    }
+   ],
+   "position": "external",
+   "evidence": [
+    "frontend/src/constant/app.ts:22",
+    "frontend/src/stores/subscribes.ts:268"
+   ]
+  },
+  {
+   "name": "Rule set files",
+   "type": "filesystem",
+   "what": "data/rulesets.yaml, the rule set files in data/rulesets and the cached hub list.",
+   "proof": [
+    {
+     "at": "frontend/src/constant/app.ts:24",
+     "has": "'data/rulesets.yaml'"
+    },
+    {
+     "at": "frontend/src/constant/app.ts:32",
+     "has": "'data/.cache/ruleset-list.json'"
+    }
+   ],
+   "position": "external",
+   "evidence": [
+    "frontend/src/constant/app.ts:24",
+    "frontend/src/constant/app.ts:32"
+   ]
+  },
+  {
+   "name": "Plugin files",
+   "type": "filesystem",
+   "what": "data/plugins.yaml, the source of each plugin and the cached hub list.",
+   "proof": [
+    {
+     "at": "frontend/src/constant/app.ts:26",
+     "has": "'data/plugins.yaml'"
+    },
+    {
+     "at": "frontend/src/constant/app.ts:30",
+     "has": "'data/.cache/plugin-list.json'"
+    }
+   ],
+   "position": "external",
+   "evidence": [
+    "frontend/src/constant/app.ts:26",
+    "frontend/src/constant/app.ts:30"
+   ]
+  },
+  {
+   "name": "Scheduled tasks file",
+   "type": "filesystem",
+   "what": "data/scheduledtasks.yaml: tasks with their cron expression and last run.",
+   "proof": [
+    {
+     "at": "frontend/src/constant/app.ts:28",
+     "has": "'data/scheduledtasks.yaml'"
+    }
+   ],
+   "position": "external",
+   "evidence": [
+    "frontend/src/constant/app.ts:28"
+   ]
+  },
+  {
+   "name": "Core folder",
+   "type": "filesystem",
+   "what": "data/sing-box: core binaries, generated config.json, pid.txt, sing-box.log and cache.db.",
+   "proof": [
+    {
+     "at": "frontend/src/constant/kernel.ts:22",
+     "has": "CoreWorkingDirectory + '/config.json'"
+    },
+    {
+     "at": "frontend/src/constant/kernel.ts:20",
+     "has": "'/pid.txt'"
+    },
+    {
+     "at": "frontend/src/constant/kernel.ts:21",
+     "has": "'/sing-box.log'"
+    }
+   ],
+   "position": "external",
+   "evidence": [
+    "frontend/src/constant/kernel.ts:22",
+    "frontend/src/constant/kernel.ts:20",
+    "frontend/src/constant/kernel.ts:21"
+   ]
+  },
+  {
+   "name": "Rolling release folder",
+   "type": "filesystem",
+   "what": "data/rolling-release: interface files that replace the embedded ones.",
+   "proof": [
+    {
+     "at": "frontend/src/constant/app.ts:34",
+     "has": "'data/rolling-release'"
+    }
+   ],
+   "position": "external",
+   "evidence": [
+    "frontend/src/constant/app.ts:34"
+   ]
+  },
+  {
+   "name": "Cache folder",
+   "type": "filesystem",
+   "what": "data/.cache: icons and images copied from the program, and the archives of the core and of the application while they are installed.",
+   "proof": [
+    {
+     "at": "bridge/bridge.go:319",
+     "has": "\"data/.cache/icons\""
+    },
+    {
+     "at": "frontend/src/hooks/useCoreBranch.ts:99",
+     "has": "data/.cache/${assetName}"
+    },
+    {
+     "at": "frontend/src/stores/app.ts:142",
+     "has": "'data/.cache/gui.zip'"
+    }
+   ],
+   "position": "external",
+   "evidence": [
+    "bridge/bridge.go:319",
+    "frontend/src/hooks/useCoreBranch.ts:99",
+    "frontend/src/stores/app.ts:142"
+   ]
+  },
+  {
+   "name": "Language files",
+   "type": "filesystem",
+   "what": "data/locales: downloaded interface languages.",
+   "proof": [
+    {
+     "at": "frontend/src/constant/app.ts:16",
+     "has": "'data/locales'"
+    }
+   ],
+   "position": "external",
+   "evidence": [
+    "frontend/src/constant/app.ts:16"
+   ]
   }
  ],
  "flows": [
@@ -313,9 +1128,14 @@
     "Desktop user",
     "Vue desktop webview",
     "Wails native host",
-    "Wails desktop runtime",
+    "Desktop computer",
     "Webview bootstrap",
-    "Appearance and application settings"
+    "Appearance and application settings",
+    "Local UI settings",
+    "Plugin engine",
+    "Cache folder",
+    "System tray lifecycle",
+    "Scheduled task runner"
    ],
    "entries": [
     {
@@ -341,14 +1161,46 @@
     },
     {
      "from": "Wails native host",
-     "to": "Wails desktop runtime",
+     "to": "Cache folder",
+     "kind": "scrive",
+     "data": "icons and images that are not there yet",
+     "cite": "bridge/bridge.go:351",
+     "has": "os.WriteFile(dstPath, data"
+    },
+    {
+     "from": "Wails native host",
+     "to": "Desktop computer",
      "kind": "chiama",
-     "data": "initialize native webview",
+     "data": "on Windows, unpack a WebView2 runtime placed in the data folder",
+     "cite": "bridge/bridge.go:304",
+     "has": "exec.Command(\"expand.exe\""
+    },
+    {
+     "from": "Local UI settings",
+     "to": "Wails native host",
+     "kind": "legge",
+     "data": "window size, GPU, title bar and instance options",
+     "cite": "bridge/bridge.go:359",
+     "has": "os.ReadFile(resolvePath(\"data/user.yaml\"))"
+    },
+    {
+     "from": "Wails native host",
+     "to": "Desktop computer",
+     "kind": "chiama",
+     "data": "open the native window and its webview",
      "cite": "main.go:40",
      "has": "wails.Run"
     },
     {
-     "from": "Wails desktop runtime",
+     "from": "Wails native host",
+     "to": "System tray lifecycle",
+     "kind": "chiama",
+     "data": "start the tray",
+     "cite": "main.go:97",
+     "has": "trayStart()"
+    },
+    {
+     "from": "Desktop computer",
      "to": "Vue desktop webview",
      "kind": "trasferisce",
      "data": "embedded frontend assets",
@@ -373,11 +1225,27 @@
     },
     {
      "from": "Webview bootstrap",
+     "to": "Scheduled task runner",
+     "kind": "chiama",
+     "data": "load the tasks and register their cron jobs",
+     "cite": "frontend/src/hooks/useAppBootstrap.ts:39",
+     "has": "scheduledTasksStore.setupScheduledTasks()"
+    },
+    {
+     "from": "Webview bootstrap",
      "to": "Vue desktop webview",
      "kind": "trasferisce",
      "data": "splash completion",
      "cite": "frontend/src/hooks/useAppBootstrap.ts:59",
      "has": "loading.value = false"
+    },
+    {
+     "from": "Webview bootstrap",
+     "to": "Plugin engine",
+     "kind": "chiama",
+     "data": "startup and ready events of the plugins",
+     "cite": "frontend/src/hooks/useAppBootstrap.ts:52",
+     "has": "pluginsStore.onReadyTrigger()"
     }
    ]
   },
@@ -434,7 +1302,7 @@
     "Desktop user",
     "Local UI settings",
     "Appearance and application settings",
-    "Local settings file bridge"
+    "Local file bridge"
    ],
    "entries": [
     {
@@ -460,14 +1328,14 @@
     },
     {
      "from": "Local UI settings",
-     "to": "Local settings file bridge",
+     "to": "Local file bridge",
      "kind": "legge",
      "data": "saved UI settings",
      "cite": "bridge/io.go:94",
      "has": "os.Open(fullPath)"
     },
     {
-     "from": "Local settings file bridge",
+     "from": "Local file bridge",
      "to": "Appearance and application settings",
      "kind": "trasferisce",
      "data": "load saved settings before editing",
@@ -476,14 +1344,14 @@
     },
     {
      "from": "Appearance and application settings",
-     "to": "Local settings file bridge",
+     "to": "Local file bridge",
      "kind": "chiama",
      "data": "debounced YAML save",
      "cite": "frontend/src/stores/appSettings.ts:131",
      "has": "WriteFile(UserFilePath, config)"
     },
     {
-     "from": "Local settings file bridge",
+     "from": "Local file bridge",
      "to": "Local UI settings",
      "kind": "scrive",
      "data": "save settings file",
@@ -500,7 +1368,7 @@
    ],
    "nodes": [
     "Desktop user",
-    "Wails desktop runtime",
+    "Desktop computer",
     "Wails native host",
     "Desktop shell and navigation",
     "Appearance and application settings"
@@ -514,8 +1382,8 @@
    ],
    "effects": [
     {
-     "node": "Wails desktop runtime",
-     "what": "The frontend chooses to hide the window or exit according to its setting."
+     "node": "Desktop computer",
+     "what": "The window is hidden and the application stays in the tray, or the application exits, according to the setting."
     }
    ],
    "arrows": [
@@ -545,7 +1413,7 @@
     },
     {
      "from": "Desktop shell and navigation",
-     "to": "Wails desktop runtime",
+     "to": "Desktop computer",
      "kind": "chiama",
      "data": "hide the window when keeping the app active",
      "cite": "frontend/src/hooks/useAppLifecycle.ts:51",
@@ -600,7 +1468,7 @@
      "from": "Operating system tray",
      "to": "System tray lifecycle",
      "kind": "trasferisce",
-     "data": "registered Show callback",
+     "data": "Show item, available until the interface sends its own menu",
      "cite": "bridge/tray.go:31",
      "has": "addClickMenuItem(\"Show\""
     },
@@ -632,22 +1500,36 @@
     "Github Actions",
     "Frontend and package build",
     "Vue desktop webview",
-    "Wails native host"
+    "Wails native host",
+    "GitHub",
+    "Maintainer"
    ],
    "entries": [
     {
-     "node": "Github Actions",
+     "node": "Maintainer",
      "kind": "evento del repository",
-     "what": "Runs on a matching release tag."
+     "what": "Pushes a tag that starts with v."
     }
    ],
    "effects": [
     {
      "node": "Frontend and package build",
      "what": "Windows, macOS and Linux jobs produce separate packages from the shared renderer assets."
+    },
+    {
+     "node": "GitHub",
+     "what": "A GitHub release holds the Windows, macOS and Linux archives."
     }
    ],
    "arrows": [
+    {
+     "from": "Maintainer",
+     "to": "Github Actions",
+     "kind": "attiva",
+     "data": "push of a version tag",
+     "cite": ".github/workflows/release.yml:6",
+     "has": "- \"v*\""
+    },
     {
      "from": "Github Actions",
      "to": "Frontend and package build",
@@ -687,6 +1569,3501 @@
      "data": "upload native package output",
      "cite": ".github/workflows/release.yml:78",
      "has": "path: build/bin/*.zip"
+    },
+    {
+     "from": "Frontend and package build",
+     "to": "GitHub",
+     "kind": "trasferisce",
+     "data": "create the release with every archive",
+     "cite": ".github/workflows/release.yml:179",
+     "has": "softprops/action-gh-release@v3"
+    }
+   ]
+  },
+  {
+   "name": "Set up the first subscription and profile",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Desktop user",
+    "Overview screen",
+    "Subscription management",
+    "Profile management",
+    "Profiles file",
+    "Appearance and application settings"
+   ],
+   "entries": [
+    {
+     "node": "Desktop user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Pastes a subscription address in the quick start dialog."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Profiles file",
+     "what": "A profile that uses the new subscription is saved and selected."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Desktop user",
+     "to": "Overview screen",
+     "kind": "attiva",
+     "data": "subscription address and name",
+     "cite": "frontend/src/views/HomeView/components/QuickStart.vue:22",
+     "has": "const handleSave = async () => {"
+    },
+    {
+     "from": "Overview screen",
+     "to": "Subscription management",
+     "kind": "chiama",
+     "data": "add and download the subscription",
+     "cite": "frontend/src/views/HomeView/components/QuickStart.vue:33",
+     "has": "await subscribeStore.updateSubscribe(sub.id)"
+    },
+    {
+     "from": "Overview screen",
+     "to": "Profile management",
+     "kind": "chiama",
+     "data": "profile with the subscription in its groups",
+     "cite": "frontend/src/views/HomeView/components/QuickStart.vue:49",
+     "has": "await profilesStore.addProfile(profile)"
+    },
+    {
+     "from": "Profile management",
+     "to": "Profiles file",
+     "kind": "scrive",
+     "data": "new profile",
+     "cite": "frontend/src/stores/profiles.ts:25",
+     "has": "WriteFile(ProfilesFilePath"
+    },
+    {
+     "from": "Overview screen",
+     "to": "Appearance and application settings",
+     "kind": "chiama",
+     "data": "select the profile for the core",
+     "cite": "frontend/src/views/HomeView/components/QuickStart.vue:51",
+     "has": "appSettingsStore.app.kernel.profile = profile.id"
+    }
+   ]
+  },
+  {
+   "name": "Start the sing-box core",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "operativo"
+   ],
+   "nodes": [
+    "Desktop user",
+    "Overview screen",
+    "Core process control",
+    "Core configuration generator",
+    "Subscription files",
+    "Plugin engine",
+    "Core folder",
+    "Process bridge",
+    "sing-box core",
+    "jsDelivr",
+    "Core API client",
+    "System proxy control",
+    "Operating system proxy and DNS settings"
+   ],
+   "entries": [
+    {
+     "node": "Desktop user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Presses start on the home view."
+    }
+   ],
+   "effects": [
+    {
+     "node": "sing-box core",
+     "what": "The core runs with the configuration generated from the selected profile."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Desktop user",
+     "to": "Overview screen",
+     "kind": "attiva",
+     "data": "start button",
+     "cite": "frontend/src/views/HomeView/index.vue:140",
+     "has": "@click=\"handleStartKernel\""
+    },
+    {
+     "from": "Overview screen",
+     "to": "Core process control",
+     "kind": "chiama",
+     "data": "start with the selected profile",
+     "cite": "frontend/src/views/HomeView/index.vue:26",
+     "has": "await kernelApiStore.startCore()"
+    },
+    {
+     "from": "Core process control",
+     "to": "Core configuration generator",
+     "kind": "chiama",
+     "data": "profile to turn into a configuration",
+     "cite": "frontend/src/stores/kernelApi.ts:368",
+     "has": "await generateConfigFile(profile, (config) =>"
+    },
+    {
+     "from": "Subscription files",
+     "to": "Core configuration generator",
+     "kind": "legge",
+     "data": "proxies of the subscriptions in use",
+     "cite": "frontend/src/utils/generator.ts:176",
+     "has": "await ReadFile(sub.path)"
+    },
+    {
+     "from": "Core configuration generator",
+     "to": "Plugin engine",
+     "kind": "chiama",
+     "data": "generated configuration for the generate event",
+     "cite": "frontend/src/utils/generator.ts:480",
+     "has": "pluginsStore.onGenerateTrigger(config, originalProfile)"
+    },
+    {
+     "from": "Core configuration generator",
+     "to": "Core configuration generator",
+     "kind": "trasforma",
+     "data": "apply the mixin and the profile script",
+     "cite": "frontend/src/utils/generator.ts:487",
+     "has": "deepAssign(config, parse(mixin))"
+    },
+    {
+     "from": "Core configuration generator",
+     "to": "Core folder",
+     "kind": "scrive",
+     "data": "config.json",
+     "cite": "frontend/src/utils/generator.ts:524",
+     "has": "WriteFile(CoreConfigFilePath"
+    },
+    {
+     "from": "Core process control",
+     "to": "Process bridge",
+     "kind": "chiama",
+     "data": "core binary, arguments, pid and log files",
+     "cite": "frontend/src/stores/kernelApi.ts:276",
+     "has": "await ExecBackground("
+    },
+    {
+     "from": "Process bridge",
+     "to": "sing-box core",
+     "kind": "attiva",
+     "data": "start the process",
+     "cite": "bridge/exec.go:115",
+     "has": "cmd.Start()"
+    },
+    {
+     "from": "Process bridge",
+     "to": "Core folder",
+     "kind": "scrive",
+     "data": "pid of the core",
+     "cite": "bridge/exec.go:122",
+     "has": "os.WriteFile(pidPath"
+    },
+    {
+     "from": "Process bridge",
+     "to": "Core folder",
+     "kind": "scrive",
+     "data": "log of the core",
+     "cite": "bridge/exec.go:98",
+     "has": "os.O"
+    },
+    {
+     "from": "sing-box core",
+     "to": "jsDelivr",
+     "kind": "chiama",
+     "data": "remote rule sets of the default profile",
+     "cite": "frontend/src/constant/profile.ts:461",
+     "has": "testingcf.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@sing/geo/geosite/category-ads-all.srs"
+    },
+    {
+     "from": "Core process control",
+     "to": "Core API client",
+     "kind": "chiama",
+     "data": "wait until the API answers",
+     "cite": "frontend/src/stores/kernelApi.ts:294",
+     "has": "await probeApiAvailability()"
+    },
+    {
+     "from": "Core API client",
+     "to": "sing-box core",
+     "kind": "chiama",
+     "data": "GET /version",
+     "cite": "frontend/src/api/kernel.ts:123",
+     "has": "request.get('/version')"
+    },
+    {
+     "from": "Core folder",
+     "to": "Core process control",
+     "kind": "legge",
+     "data": "last lines of the log when the process ends before the API answers",
+     "cite": "frontend/src/stores/kernelApi.ts:282",
+     "has": "await ReadFile(CoreLogFilePath"
+    },
+    {
+     "from": "Core process control",
+     "to": "System proxy control",
+     "kind": "chiama",
+     "data": "set the system proxy when the setting asks for it",
+     "cite": "frontend/src/stores/kernelApi.ts:317",
+     "has": "await envStore.setSystemProxy()"
+    },
+    {
+     "from": "Core process control",
+     "to": "System proxy control",
+     "kind": "chiama",
+     "data": "set the DNS of the system when the setting asks for it",
+     "cite": "frontend/src/stores/kernelApi.ts:320",
+     "has": "await envStore.setSystemDNS(true)"
+    },
+    {
+     "from": "System proxy control",
+     "to": "Operating system proxy and DNS settings",
+     "kind": "scrive",
+     "data": "proxy address and bypass list",
+     "cite": "bridge/system_proxy.go:50",
+     "has": "setWindowsSystemProxy("
+    },
+    {
+     "from": "System proxy control",
+     "to": "Operating system proxy and DNS settings",
+     "kind": "scrive",
+     "data": "DNS servers, on macOS and Linux",
+     "cite": "bridge/system_proxy.go:70",
+     "has": "setDarwinSystemDNS(servers, services)"
+    }
+   ]
+  },
+  {
+   "name": "Attach to the running core at startup",
+   "area": "funzioni principali",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Webview bootstrap",
+    "Core process control",
+    "Core folder",
+    "Process bridge",
+    "Core API client",
+    "Appearance and application settings"
+   ],
+   "entries": [
+    {
+     "node": "Webview bootstrap",
+     "kind": "avvio di un processo",
+     "what": "The interface has finished loading its stores."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Core process control",
+     "what": "A core left running is shown as running, or a new one starts when automatic start is on."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Webview bootstrap",
+     "to": "Core process control",
+     "kind": "chiama",
+     "data": "restore the state of the core",
+     "cite": "frontend/src/hooks/useAppBootstrap.ts:60",
+     "has": "kernelApiStore.initCoreState()"
+    },
+    {
+     "from": "Core folder",
+     "to": "Core process control",
+     "kind": "legge",
+     "data": "pid of the last core",
+     "cite": "frontend/src/stores/kernelApi.ts:259",
+     "has": "ReadFile(CorePidFilePath)"
+    },
+    {
+     "from": "Core process control",
+     "to": "Process bridge",
+     "kind": "chiama",
+     "data": "name of the process with that pid",
+     "cite": "frontend/src/stores/kernelApi.ts:260",
+     "has": "await ProcessInfo(corePid.value)"
+    },
+    {
+     "from": "Core process control",
+     "to": "Core API client",
+     "kind": "chiama",
+     "data": "open the event channels again",
+     "cite": "frontend/src/stores/kernelApi.ts:266",
+     "has": "initWebsocket()"
+    },
+    {
+     "from": "Appearance and application settings",
+     "to": "Core process control",
+     "kind": "legge",
+     "data": "automatic start of the core",
+     "cite": "frontend/src/stores/kernelApi.ts:269",
+     "has": "appSettingsStore.app.autoStartKernel"
+    }
+   ]
+  },
+  {
+   "name": "Stop the sing-box core",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "operativo"
+   ],
+   "nodes": [
+    "Desktop user",
+    "Overview screen",
+    "Core process control",
+    "Plugin engine",
+    "Process bridge",
+    "sing-box core",
+    "System proxy control",
+    "Operating system proxy and DNS settings"
+   ],
+   "entries": [
+    {
+     "node": "Desktop user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Presses stop on the home view."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Operating system proxy and DNS settings",
+     "what": "The system proxy that pointed to the core is removed."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Desktop user",
+     "to": "Overview screen",
+     "kind": "attiva",
+     "data": "stop button",
+     "cite": "frontend/src/views/HomeView/components/OverView.vue:42",
+     "has": "await kernelApiStore.stopCore()"
+    },
+    {
+     "from": "Overview screen",
+     "to": "Core process control",
+     "kind": "chiama",
+     "data": "stop the core",
+     "cite": "frontend/src/views/HomeView/components/OverView.vue:42",
+     "has": "await kernelApiStore.stopCore()"
+    },
+    {
+     "from": "Core process control",
+     "to": "Plugin engine",
+     "kind": "chiama",
+     "data": "event before the core stops",
+     "cite": "frontend/src/stores/kernelApi.ts:384",
+     "has": "await pluginsStore.onBeforeCoreStopTrigger()"
+    },
+    {
+     "from": "Core process control",
+     "to": "Process bridge",
+     "kind": "chiama",
+     "data": "end the process, forced after the time limit",
+     "cite": "frontend/src/stores/kernelApi.ts:385",
+     "has": "await KillProcess(corePid.value)"
+    },
+    {
+     "from": "Process bridge",
+     "to": "sing-box core",
+     "kind": "attiva",
+     "data": "exit signal",
+     "cite": "bridge/exec.go:233",
+     "has": "SendExitSignal(process)"
+    },
+    {
+     "from": "Process bridge",
+     "to": "Core process control",
+     "kind": "invia",
+     "data": "end event of the process",
+     "cite": "bridge/exec.go:153",
+     "has": "runtime.EventsEmit(a.Ctx, endEvent)"
+    },
+    {
+     "from": "Core process control",
+     "to": "System proxy control",
+     "kind": "chiama",
+     "data": "remove the system proxy",
+     "cite": "frontend/src/stores/kernelApi.ts:340",
+     "has": "await envStore.clearSystemProxy()"
+    },
+    {
+     "from": "Core process control",
+     "to": "System proxy control",
+     "kind": "chiama",
+     "data": "put back the default DNS",
+     "cite": "frontend/src/stores/kernelApi.ts:343",
+     "has": "await envStore.setSystemDNS(false)"
+    },
+    {
+     "from": "System proxy control",
+     "to": "Operating system proxy and DNS settings",
+     "kind": "scrive",
+     "data": "proxy off",
+     "cite": "bridge/system_proxy.go:50",
+     "has": "setWindowsSystemProxy(server, enable, proxyType, bypass)"
+    }
+   ]
+  },
+  {
+   "name": "Restart the sing-box core",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "operativo"
+   ],
+   "nodes": [
+    "Desktop user",
+    "Overview screen",
+    "Core process control",
+    "Process bridge",
+    "Core configuration generator",
+    "Core folder",
+    "sing-box core"
+   ],
+   "entries": [
+    {
+     "node": "Desktop user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Presses restart on the home view."
+    }
+   ],
+   "effects": [
+    {
+     "node": "sing-box core",
+     "what": "A new process runs with the configuration generated again."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Desktop user",
+     "to": "Overview screen",
+     "kind": "attiva",
+     "data": "restart button",
+     "cite": "frontend/src/views/HomeView/components/OverView.vue:198",
+     "has": "@click=\"handleRestartKernel\""
+    },
+    {
+     "from": "Overview screen",
+     "to": "Core process control",
+     "kind": "chiama",
+     "data": "restart the core",
+     "cite": "frontend/src/views/HomeView/components/OverView.vue:33",
+     "has": "await kernelApiStore.restartCore()"
+    },
+    {
+     "from": "Core process control",
+     "to": "Process bridge",
+     "kind": "chiama",
+     "data": "end the running process",
+     "cite": "frontend/src/stores/kernelApi.ts:385",
+     "has": "await KillProcess(corePid.value)"
+    },
+    {
+     "from": "Core process control",
+     "to": "Core configuration generator",
+     "kind": "chiama",
+     "data": "selected profile",
+     "cite": "frontend/src/stores/kernelApi.ts:368",
+     "has": "await generateConfigFile(profile"
+    },
+    {
+     "from": "Core configuration generator",
+     "to": "Core folder",
+     "kind": "scrive",
+     "data": "config.json",
+     "cite": "frontend/src/utils/generator.ts:524",
+     "has": "WriteFile(CoreConfigFilePath"
+    },
+    {
+     "from": "Core process control",
+     "to": "Process bridge",
+     "kind": "chiama",
+     "data": "start the core",
+     "cite": "frontend/src/stores/kernelApi.ts:276",
+     "has": "await ExecBackground("
+    },
+    {
+     "from": "Process bridge",
+     "to": "sing-box core",
+     "kind": "attiva",
+     "data": "new process",
+     "cite": "bridge/exec.go:115",
+     "has": "cmd.Start()"
+    }
+   ]
+  },
+  {
+   "name": "Restart the core after its profile changes",
+   "area": "funzioni principali",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Profile management",
+    "Core process control",
+    "Appearance and application settings"
+   ],
+   "entries": [
+    {
+     "node": "Profile management",
+     "kind": "cambio di un dato",
+     "what": "The profile in use is saved."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Core process control",
+     "what": "The interface asks for a restart, or restarts the core by itself when the setting is on."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Profile management",
+     "to": "Core process control",
+     "kind": "invia",
+     "data": "profileChange event",
+     "cite": "frontend/src/stores/profiles.ts:66",
+     "has": "eventBus.emit('profileChange', { id })"
+    },
+    {
+     "from": "Core process control",
+     "to": "Core process control",
+     "kind": "trasforma",
+     "data": "mark that a restart is needed",
+     "cite": "frontend/src/stores/kernelApi.ts:468",
+     "has": "eventBus.on('profileChange'"
+    },
+    {
+     "from": "Appearance and application settings",
+     "to": "Core process control",
+     "kind": "legge",
+     "data": "automatic restart of the core",
+     "cite": "frontend/src/stores/kernelApi.ts:529",
+     "has": "appSettingsStore.app.autoRestartKernel"
+    },
+    {
+     "from": "Core process control",
+     "to": "Core process control",
+     "kind": "trasforma",
+     "data": "stop the core and start it with the saved profile",
+     "cite": "frontend/src/stores/kernelApi.ts:530",
+     "has": "restartCore()"
+    }
+   ]
+  },
+  {
+   "name": "Choose the profile in use",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Desktop user",
+    "Profile management",
+    "Appearance and application settings",
+    "Core process control"
+   ],
+   "entries": [
+    {
+     "node": "Desktop user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Selects another profile in the list."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Core process control",
+     "what": "A running core restarts with the chosen profile."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Desktop user",
+     "to": "Profile management",
+     "kind": "attiva",
+     "data": "chosen profile",
+     "cite": "frontend/src/views/ProfilesView/index.vue:183",
+     "has": "const handleUseProfile = async"
+    },
+    {
+     "from": "Profile management",
+     "to": "Appearance and application settings",
+     "kind": "chiama",
+     "data": "profile of the core",
+     "cite": "frontend/src/views/ProfilesView/index.vue:186",
+     "has": "appSettingsStore.app.kernel.profile = p.id"
+    },
+    {
+     "from": "Profile management",
+     "to": "Core process control",
+     "kind": "chiama",
+     "data": "restart when the core runs",
+     "cite": "frontend/src/views/ProfilesView/index.vue:189",
+     "has": "await kernelApiStore.restartCore()"
+    }
+   ]
+  },
+  {
+   "name": "Watch live traffic, connections and logs",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Desktop user",
+    "Overview screen",
+    "Core API client",
+    "sing-box core"
+   ],
+   "entries": [
+    {
+     "node": "Desktop user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Opens the home view while the core runs."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Overview screen",
+     "what": "Speed, memory, connections and log lines change as the core sends them."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Desktop user",
+     "to": "Overview screen",
+     "kind": "attiva",
+     "data": "open the live data of the core",
+     "cite": "frontend/src/views/HomeView/components/OverView.vue:131",
+     "has": "kernelApiStore.onTraffic("
+    },
+    {
+     "from": "Overview screen",
+     "to": "Core API client",
+     "kind": "chiama",
+     "data": "listen to the traffic channel",
+     "cite": "frontend/src/views/HomeView/components/OverView.vue:131",
+     "has": "kernelApiStore.onTraffic("
+    },
+    {
+     "from": "Core API client",
+     "to": "sing-box core",
+     "kind": "chiama",
+     "data": "WebSocket /traffic, /memory, /connections and /logs, opened again after a loss",
+     "cite": "frontend/src/api/websocket.ts:31",
+     "has": "new WebSocket(this.base + url)"
+    },
+    {
+     "from": "sing-box core",
+     "to": "Core API client",
+     "kind": "invia",
+     "data": "live messages",
+     "cite": "frontend/src/api/websocket.ts:32",
+     "has": "ws.onmessage = (e) =>"
+    },
+    {
+     "from": "Core API client",
+     "to": "Overview screen",
+     "kind": "trasferisce",
+     "data": "messages to the registered listeners",
+     "cite": "frontend/src/api/kernel.ts:164",
+     "has": "channel.handlers.forEach((cb) => cb(data))"
+    }
+   ]
+  },
+  {
+   "name": "Close open connections",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Desktop user",
+    "Overview screen",
+    "Core API client",
+    "sing-box core"
+   ],
+   "entries": [
+    {
+     "node": "Desktop user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Closes one connection, or all those in the filtered list."
+    }
+   ],
+   "effects": [
+    {
+     "node": "sing-box core",
+     "what": "The core ends the chosen connections."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Desktop user",
+     "to": "Overview screen",
+     "kind": "attiva",
+     "data": "close all button",
+     "cite": "frontend/src/views/HomeView/components/ConnectionsController.vue:324",
+     "has": "@click=\"handleCloseAll\""
+    },
+    {
+     "from": "Overview screen",
+     "to": "Core API client",
+     "kind": "chiama",
+     "data": "identifier of each connection",
+     "cite": "frontend/src/views/HomeView/components/ConnectionsController.vue:249",
+     "has": "deleteConnection(connection.id)"
+    },
+    {
+     "from": "Core API client",
+     "to": "sing-box core",
+     "kind": "chiama",
+     "data": "DELETE /connections/{id}",
+     "cite": "frontend/src/api/kernel.ts:128",
+     "has": "request.delete<null>(Api.Connections"
+    }
+   ]
+  },
+  {
+   "name": "Select a proxy in a group",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Desktop user",
+    "Overview screen",
+    "Core API client",
+    "sing-box core"
+   ],
+   "entries": [
+    {
+     "node": "Desktop user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Clicks a proxy of a selector group."
+    }
+   ],
+   "effects": [
+    {
+     "node": "sing-box core",
+     "what": "The group sends new connections through the chosen proxy."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Desktop user",
+     "to": "Overview screen",
+     "kind": "attiva",
+     "data": "chosen proxy",
+     "cite": "frontend/src/views/HomeView/components/GroupsController.vue:94",
+     "has": "handleUseProxy(group, proxy)"
+    },
+    {
+     "from": "Overview screen",
+     "to": "Core API client",
+     "kind": "chiama",
+     "data": "choose the proxy in the group",
+     "cite": "frontend/src/utils/helper.ts:274",
+     "has": "await useProxy(encodeURIComponent(group.name), proxy.name)"
+    },
+    {
+     "from": "Core API client",
+     "to": "sing-box core",
+     "kind": "chiama",
+     "data": "PUT /proxies/{group}",
+     "cite": "frontend/src/api/kernel.ts:130",
+     "has": "request.put<null>(Api.Proxies"
+    },
+    {
+     "from": "Core API client",
+     "to": "sing-box core",
+     "kind": "chiama",
+     "data": "DELETE /connections/{id} of the group when automatic closing is on",
+     "cite": "frontend/src/api/kernel.ts:128",
+     "has": "request.delete<null>(Api.Connections"
+    }
+   ]
+  },
+  {
+   "name": "Measure the delay of proxies",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Desktop user",
+    "Overview screen",
+    "Core API client",
+    "HTTP request bridge",
+    "sing-box core",
+    "Connection test site"
+   ],
+   "entries": [
+    {
+     "node": "Desktop user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Tests one proxy or a whole group."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Overview screen",
+     "what": "The delay of each proxy is shown, or zero when it fails."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Desktop user",
+     "to": "Overview screen",
+     "kind": "attiva",
+     "data": "test a group with a limit on parallel requests",
+     "cite": "frontend/src/views/HomeView/components/GroupsController.vue:115",
+     "has": "const handleGroupDelay = async"
+    },
+    {
+     "from": "Overview screen",
+     "to": "Core API client",
+     "kind": "chiama",
+     "data": "proxy, test address and time limit",
+     "cite": "frontend/src/views/HomeView/components/GroupsController.vue:132",
+     "has": "await getProxyDelay("
+    },
+    {
+     "from": "Core API client",
+     "to": "HTTP request bridge",
+     "kind": "chiama",
+     "data": "GET /proxies/{name}/delay",
+     "cite": "frontend/src/api/kernel.ts:140",
+     "has": "await HttpGet<any>("
+    },
+    {
+     "from": "HTTP request bridge",
+     "to": "sing-box core",
+     "kind": "chiama",
+     "data": "request to the Clash API",
+     "cite": "bridge/net.go:53",
+     "has": "resp, err := client.Do(req)"
+    },
+    {
+     "from": "sing-box core",
+     "to": "Connection test site",
+     "kind": "chiama",
+     "data": "request through the proxy to the test address",
+     "cite": "frontend/src/views/HomeView/components/GroupsController.vue:134",
+     "has": "appSettings.app.kernel.testUrl || DefaultTestURL"
+    }
+   ]
+  },
+  {
+   "name": "Change the routing mode",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Desktop user",
+    "Overview screen",
+    "Core process control",
+    "Core API client",
+    "sing-box core"
+   ],
+   "entries": [
+    {
+     "node": "Desktop user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Chooses rule, global or direct."
+    }
+   ],
+   "effects": [
+    {
+     "node": "sing-box core",
+     "what": "The core changes mode and the open connections are closed."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Desktop user",
+     "to": "Overview screen",
+     "kind": "attiva",
+     "data": "chosen mode",
+     "cite": "frontend/src/views/HomeView/components/OverView.vue:273",
+     "has": "@click=\"handleChangeMode(mode.value as any)\""
+    },
+    {
+     "from": "Overview screen",
+     "to": "Core process control",
+     "kind": "chiama",
+     "data": "update the mode",
+     "cite": "frontend/src/utils/helper.ts:284",
+     "has": "kernelApiStore.updateConfig('mode', mode)"
+    },
+    {
+     "from": "Core process control",
+     "to": "Core API client",
+     "kind": "chiama",
+     "data": "new mode",
+     "cite": "frontend/src/stores/kernelApi.ts:156",
+     "has": "await setConfigs({ mode: value })"
+    },
+    {
+     "from": "Core API client",
+     "to": "sing-box core",
+     "kind": "chiama",
+     "data": "PATCH /configs",
+     "cite": "frontend/src/api/kernel.ts:125",
+     "has": "request.patch<null>(Api.Configs"
+    },
+    {
+     "from": "Core API client",
+     "to": "sing-box core",
+     "kind": "chiama",
+     "data": "DELETE /connections/{id} of every connection",
+     "cite": "frontend/src/api/kernel.ts:128",
+     "has": "request.delete<null>(Api.Connections"
+    }
+   ]
+  },
+  {
+   "name": "Change a port or the TUN mode of the running core",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "operativo"
+   ],
+   "nodes": [
+    "Desktop user",
+    "Overview screen",
+    "Core process control",
+    "Core configuration generator",
+    "Core folder",
+    "Process bridge",
+    "sing-box core"
+   ],
+   "entries": [
+    {
+     "node": "Desktop user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Switches TUN or edits a port on the home view."
+    }
+   ],
+   "effects": [
+    {
+     "node": "sing-box core",
+     "what": "The core restarts with the changed inbound; the saved profile stays as it was."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Desktop user",
+     "to": "Overview screen",
+     "kind": "attiva",
+     "data": "TUN switch",
+     "cite": "frontend/src/views/HomeView/components/OverView.vue:92",
+     "has": "const onTunSwitchChange = async"
+    },
+    {
+     "from": "Overview screen",
+     "to": "Core process control",
+     "kind": "chiama",
+     "data": "changed inbound",
+     "cite": "frontend/src/views/HomeView/components/OverView.vue:94",
+     "has": "kernelApiStore.updateConfig('tun', { enable })"
+    },
+    {
+     "from": "Core process control",
+     "to": "Core process control",
+     "kind": "trasforma",
+     "data": "patch the runtime profile and restart",
+     "cite": "frontend/src/stores/kernelApi.ts:236",
+     "has": "await restartCore(undefined, true)"
+    },
+    {
+     "from": "Core process control",
+     "to": "Core configuration generator",
+     "kind": "chiama",
+     "data": "configuration from the runtime profile",
+     "cite": "frontend/src/stores/kernelApi.ts:368",
+     "has": "await generateConfigFile(profile, (config) =>"
+    },
+    {
+     "from": "Core configuration generator",
+     "to": "Core folder",
+     "kind": "scrive",
+     "data": "config.json",
+     "cite": "frontend/src/utils/generator.ts:524",
+     "has": "WriteFile(CoreConfigFilePath"
+    },
+    {
+     "from": "Core process control",
+     "to": "Process bridge",
+     "kind": "chiama",
+     "data": "start the core again",
+     "cite": "frontend/src/stores/kernelApi.ts:276",
+     "has": "await ExecBackground("
+    },
+    {
+     "from": "Process bridge",
+     "to": "sing-box core",
+     "kind": "attiva",
+     "data": "new process",
+     "cite": "bridge/exec.go:115",
+     "has": "cmd.Start()"
+    }
+   ]
+  },
+  {
+   "name": "Turn the system proxy on or off",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "operativo"
+   ],
+   "nodes": [
+    "Desktop user",
+    "Overview screen",
+    "System proxy control",
+    "Core process control",
+    "Operating system proxy and DNS settings"
+   ],
+   "entries": [
+    {
+     "node": "Desktop user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Uses the system proxy switch."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Operating system proxy and DNS settings",
+     "what": "The operating system sends its traffic to the local port of the core, or directly."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Desktop user",
+     "to": "Overview screen",
+     "kind": "attiva",
+     "data": "system proxy switch",
+     "cite": "frontend/src/views/HomeView/components/OverView.vue:102",
+     "has": "const onSystemProxySwitchChange = async"
+    },
+    {
+     "from": "Overview screen",
+     "to": "System proxy control",
+     "kind": "chiama",
+     "data": "enable or disable",
+     "cite": "frontend/src/views/HomeView/components/OverView.vue:104",
+     "has": "await envStore.switchSystemProxy(enable)"
+    },
+    {
+     "from": "Core process control",
+     "to": "System proxy control",
+     "kind": "legge",
+     "data": "host and port of the running core",
+     "cite": "frontend/src/stores/env.ts:79",
+     "has": "kernelApiStore.getProxyEndpoint()"
+    },
+    {
+     "from": "System proxy control",
+     "to": "Operating system proxy and DNS settings",
+     "kind": "scrive",
+     "data": "proxy address and bypass list",
+     "cite": "bridge/system_proxy.go:50",
+     "has": "setWindowsSystemProxy(server, enable, proxyType, bypass)"
+    },
+    {
+     "from": "Operating system proxy and DNS settings",
+     "to": "System proxy control",
+     "kind": "legge",
+     "data": "proxy in force, to show the state",
+     "cite": "frontend/src/stores/env.ts:43",
+     "has": "ignoredError(GetSystemProxy)"
+    }
+   ]
+  },
+  {
+   "name": "Update a subscription",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Desktop user",
+    "Subscription management",
+    "HTTP request bridge",
+    "Subscription server",
+    "Plugin engine",
+    "Subscription files",
+    "Core process control"
+   ],
+   "entries": [
+    {
+     "node": "Desktop user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Asks to update a subscription."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Subscription files",
+     "what": "The filtered proxies and the used and total traffic are saved."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Desktop user",
+     "to": "Subscription management",
+     "kind": "attiva",
+     "data": "subscription to update",
+     "cite": "frontend/src/views/SubscribesView/index.vue:161",
+     "has": "await subscribeStore.updateSubscribe(s.id, options)"
+    },
+    {
+     "from": "Subscription management",
+     "to": "HTTP request bridge",
+     "kind": "chiama",
+     "data": "subscription address, headers and proxy choice",
+     "cite": "frontend/src/stores/subscribes.ts:100",
+     "has": "await Requests({"
+    },
+    {
+     "from": "HTTP request bridge",
+     "to": "Subscription server",
+     "kind": "chiama",
+     "data": "HTTP request of the list",
+     "cite": "bridge/net.go:53",
+     "has": "resp, err := client.Do(req)"
+    },
+    {
+     "from": "Subscription management",
+     "to": "Plugin engine",
+     "kind": "chiama",
+     "data": "proxies for the subscribe event",
+     "cite": "frontend/src/stores/subscribes.ts:140",
+     "has": "await pluginStore.onSubscribeTrigger(proxies, s)"
+    },
+    {
+     "from": "Subscription management",
+     "to": "Subscription management",
+     "kind": "trasforma",
+     "data": "filter by name and protocol, then run the subscription script",
+     "cite": "frontend/src/stores/subscribes.ts:187",
+     "has": "await fn(proxies, s)"
+    },
+    {
+     "from": "Subscription management",
+     "to": "Subscription files",
+     "kind": "scrive",
+     "data": "proxies of the subscription",
+     "cite": "frontend/src/stores/subscribes.ts:198",
+     "has": "await WriteFile(s.path"
+    },
+    {
+     "from": "Subscription management",
+     "to": "Core process control",
+     "kind": "invia",
+     "data": "subscriptionChange event",
+     "cite": "frontend/src/stores/subscribes.ts:216",
+     "has": "eventBus.emit('subscriptionChange', { id })"
+    }
+   ]
+  },
+  {
+   "name": "Create or change a subscription",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Desktop user",
+    "Subscription management",
+    "Subscription files",
+    "Core process control"
+   ],
+   "entries": [
+    {
+     "node": "Desktop user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Fills the subscription form and saves."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Subscription files",
+     "what": "data/subscribes.yaml holds the subscription; a failed write restores the previous list."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Desktop user",
+     "to": "Subscription management",
+     "kind": "attiva",
+     "data": "subscription form",
+     "cite": "frontend/src/views/SubscribesView/components/SubscribeForm.vue:50",
+     "has": "const handleSave = async"
+    },
+    {
+     "from": "Subscription management",
+     "to": "Subscription files",
+     "kind": "scrive",
+     "data": "list of subscriptions",
+     "cite": "frontend/src/stores/subscribes.ts:37",
+     "has": "WriteFile(SubscribesFilePath"
+    },
+    {
+     "from": "Subscription management",
+     "to": "Core process control",
+     "kind": "invia",
+     "data": "subscriptionChange event after a change",
+     "cite": "frontend/src/stores/subscribes.ts:82",
+     "has": "eventBus.emit('subscriptionChange', { id })"
+    }
+   ]
+  },
+  {
+   "name": "Import a subscription from a link",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Desktop user",
+    "Wails native host",
+    "Desktop shell and navigation",
+    "Subscription management",
+    "Subscription files",
+    "Webview bootstrap"
+   ],
+   "entries": [
+    {
+     "node": "Desktop user",
+     "kind": "evento del sistema operativo",
+     "what": "Opens an import link, which starts the application or reaches the one already open."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Subscription files",
+     "what": "The subscription of the link is added to the list."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Desktop user",
+     "to": "Wails native host",
+     "kind": "attiva",
+     "data": "second launch with the link as argument",
+     "cite": "main.go:89",
+     "has": "OnSecondInstanceLaunch:"
+    },
+    {
+     "from": "Wails native host",
+     "to": "Desktop shell and navigation",
+     "kind": "invia",
+     "data": "onLaunchApp event with the arguments",
+     "cite": "main.go:91",
+     "has": "\"onLaunchApp\", data.Args"
+    },
+    {
+     "from": "Webview bootstrap",
+     "to": "Desktop shell and navigation",
+     "kind": "chiama",
+     "data": "link given as an argument to the first launch",
+     "cite": "frontend/src/hooks/useAppBootstrap.ts:42",
+     "has": "await handleLaunchApp(envStore.env.launchArgs)"
+    },
+    {
+     "from": "Desktop shell and navigation",
+     "to": "Subscription management",
+     "kind": "chiama",
+     "data": "name and address read from the link",
+     "cite": "frontend/src/hooks/useAppLifecycle.ts:31",
+     "has": "importSubscribe(_name, _url)"
+    },
+    {
+     "from": "Subscription management",
+     "to": "Subscription files",
+     "kind": "scrive",
+     "data": "new subscription",
+     "cite": "frontend/src/stores/subscribes.ts:37",
+     "has": "WriteFile(SubscribesFilePath"
+    }
+   ]
+  },
+  {
+   "name": "Edit the proxies of a subscription",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Subscription files",
+    "Subscription management",
+    "Desktop user"
+   ],
+   "entries": [
+    {
+     "node": "Desktop user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Opens the proxies of a subscription, then adds, changes or deletes them."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Subscription files",
+     "what": "The JSON file of the subscription holds the edited proxies."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Subscription files",
+     "to": "Subscription management",
+     "kind": "legge",
+     "data": "proxies of the subscription",
+     "cite": "frontend/src/views/SubscribesView/components/ProxiesView.vue:206",
+     "has": "ignoredError(ReadFile, sub.value!.path)"
+    },
+    {
+     "from": "Desktop user",
+     "to": "Subscription management",
+     "kind": "attiva",
+     "data": "edited proxies",
+     "cite": "frontend/src/views/SubscribesView/components/ProxiesView.vue:131",
+     "has": "const handleSave = async"
+    },
+    {
+     "from": "Subscription management",
+     "to": "Subscription files",
+     "kind": "scrive",
+     "data": "proxies in their new order",
+     "cite": "frontend/src/views/SubscribesView/components/ProxiesView.vue:140",
+     "has": "await WriteFile(path, JSON.stringify(sortedArray"
+    }
+   ]
+  },
+  {
+   "name": "Edit a profile",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Profiles file",
+    "Profile management",
+    "Desktop user",
+    "Core configuration generator"
+   ],
+   "entries": [
+    {
+     "node": "Desktop user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Fills the steps of the profile form and saves."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Profiles file",
+     "what": "The profile is saved; a failed write restores the previous one."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Profiles file",
+     "to": "Profile management",
+     "kind": "legge",
+     "data": "saved profiles",
+     "cite": "frontend/src/stores/profiles.ts:18",
+     "has": "ignoredError(ReadFile, ProfilesFilePath)"
+    },
+    {
+     "from": "Desktop user",
+     "to": "Profile management",
+     "kind": "attiva",
+     "data": "profile form",
+     "cite": "frontend/src/views/ProfilesView/components/ProfileForm.vue:98",
+     "has": "const handleSave = async"
+    },
+    {
+     "from": "Profile management",
+     "to": "Core configuration generator",
+     "kind": "chiama",
+     "data": "preview of the configuration",
+     "cite": "frontend/src/views/ProfilesView/components/ProfileForm.vue:126",
+     "has": "await generateConfig(profile.value)"
+    },
+    {
+     "from": "Profile management",
+     "to": "Profiles file",
+     "kind": "scrive",
+     "data": "all profiles",
+     "cite": "frontend/src/stores/profiles.ts:25",
+     "has": "WriteFile(ProfilesFilePath"
+    }
+   ]
+  },
+  {
+   "name": "Update a rule set",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Desktop user",
+    "Rule set management",
+    "HTTP request bridge",
+    "Rule set files",
+    "Core process control",
+    "Rule set server"
+   ],
+   "entries": [
+    {
+     "node": "Desktop user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Asks to update a rule set."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Rule set files",
+     "what": "The rule set file and its rule count are renewed."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Desktop user",
+     "to": "Rule set management",
+     "kind": "attiva",
+     "data": "rule set to update",
+     "cite": "frontend/src/views/RulesetsView/index.vue:94",
+     "has": "await rulesetsStore.updateRuleset(r.id)"
+    },
+    {
+     "from": "Rule set management",
+     "to": "HTTP request bridge",
+     "kind": "chiama",
+     "data": "read a source rule set",
+     "cite": "frontend/src/stores/rulesets.ts:88",
+     "has": "await HttpGet(r.url)"
+    },
+    {
+     "from": "Rule set management",
+     "to": "HTTP request bridge",
+     "kind": "chiama",
+     "data": "download a binary rule set",
+     "cite": "frontend/src/stores/rulesets.ts:128",
+     "has": "await Download(r.url, r.path)"
+    },
+    {
+     "from": "HTTP request bridge",
+     "to": "Rule set server",
+     "kind": "chiama",
+     "data": "GET of a source rule set",
+     "cite": "bridge/net.go:53",
+     "has": "client.Do(req)"
+    },
+    {
+     "from": "HTTP request bridge",
+     "to": "Rule set server",
+     "kind": "chiama",
+     "data": "download of a binary rule set",
+     "cite": "bridge/net.go:279",
+     "has": "client.Do(req)"
+    },
+    {
+     "from": "HTTP request bridge",
+     "to": "Rule set files",
+     "kind": "scrive",
+     "data": "binary rule set file",
+     "cite": "bridge/net.go:306",
+     "has": "io.Copy(writer, reader)"
+    },
+    {
+     "from": "Rule set management",
+     "to": "Rule set files",
+     "kind": "scrive",
+     "data": "checked source rule set",
+     "cite": "frontend/src/stores/rulesets.ts:120",
+     "has": "await WriteFile(r.path"
+    },
+    {
+     "from": "Rule set management",
+     "to": "Core process control",
+     "kind": "invia",
+     "data": "rulesetChange event",
+     "cite": "frontend/src/stores/rulesets.ts:147",
+     "has": "eventBus.emit('rulesetChange', { id })"
+    }
+   ]
+  },
+  {
+   "name": "Edit the rules of a rule set",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Rule set files",
+    "Rule set management",
+    "Desktop user"
+   ],
+   "entries": [
+    {
+     "node": "Desktop user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Opens a local rule set in the editor and saves it."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Rule set files",
+     "what": "The file holds the edited rules and the rule count is renewed."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Rule set files",
+     "to": "Rule set management",
+     "kind": "legge",
+     "data": "content of the rule set",
+     "cite": "frontend/src/views/RulesetsView/components/RulesetView.vue:49",
+     "has": "ignoredError(ReadFile, r.path)"
+    },
+    {
+     "from": "Desktop user",
+     "to": "Rule set management",
+     "kind": "attiva",
+     "data": "edited rules",
+     "cite": "frontend/src/views/RulesetsView/components/RulesetView.vue:27",
+     "has": "const handleSave = async"
+    },
+    {
+     "from": "Rule set management",
+     "to": "Rule set management",
+     "kind": "trasforma",
+     "data": "refuse a text that is not JSON",
+     "cite": "frontend/src/views/RulesetsView/components/RulesetView.vue:31",
+     "has": "!isValidJson(rulesetContent.value)"
+    },
+    {
+     "from": "Rule set management",
+     "to": "Rule set files",
+     "kind": "scrive",
+     "data": "edited rules",
+     "cite": "frontend/src/views/RulesetsView/components/RulesetView.vue:34",
+     "has": "await WriteFile(ruleset.value.path"
+    }
+   ]
+  },
+  {
+   "name": "Refresh the rule set hub",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Desktop user",
+    "Rule set management",
+    "HTTP request bridge",
+    "GitHub",
+    "Rule set files"
+   ],
+   "entries": [
+    {
+     "node": "Desktop user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Opens or updates the rule set hub."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Rule set files",
+     "what": "The cached hub list is replaced and the differences are shown."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Desktop user",
+     "to": "Rule set management",
+     "kind": "attiva",
+     "data": "update the hub",
+     "cite": "frontend/src/views/RulesetsView/components/RulesetHub.vue:170",
+     "has": "await rulesetsStore.updateRulesetHub()"
+    },
+    {
+     "from": "Rule set management",
+     "to": "HTTP request bridge",
+     "kind": "chiama",
+     "data": "sing-full.json of the hub",
+     "cite": "frontend/src/stores/rulesets.ts:189",
+     "has": "await HttpGet<string>("
+    },
+    {
+     "from": "HTTP request bridge",
+     "to": "GitHub",
+     "kind": "chiama",
+     "data": "release asset of GUI-for-Cores/Ruleset-Hub",
+     "cite": "bridge/net.go:53",
+     "has": "resp, err := client.Do(req)"
+    },
+    {
+     "from": "Rule set management",
+     "to": "Rule set files",
+     "kind": "scrive",
+     "data": "cached hub list",
+     "cite": "frontend/src/stores/rulesets.ts:193",
+     "has": "WriteFile(RulesetHubFilePath"
+    }
+   ]
+  },
+  {
+   "name": "Add a hub rule set to a profile",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Rule set files",
+    "Rule set management",
+    "Desktop user",
+    "Profile management",
+    "Profiles file"
+   ],
+   "entries": [
+    {
+     "node": "Desktop user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Picks a rule set of the hub, a profile and an outbound."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Profiles file",
+     "what": "The profile holds the remote rule set and a rule that uses it."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Rule set files",
+     "to": "Rule set management",
+     "kind": "legge",
+     "data": "cached hub list",
+     "cite": "frontend/src/stores/rulesets.ts:30",
+     "has": "RulesetHubFilePath"
+    },
+    {
+     "from": "Desktop user",
+     "to": "Rule set management",
+     "kind": "attiva",
+     "data": "rule set and profile",
+     "cite": "frontend/src/views/RulesetsView/components/RulesetHub.vue:81",
+     "has": "const handleAddRulesetToProfile = async"
+    },
+    {
+     "from": "Rule set management",
+     "to": "Profile management",
+     "kind": "chiama",
+     "data": "profile with the new rule set and rule",
+     "cite": "frontend/src/views/RulesetsView/components/RulesetHub.vue:149",
+     "has": "await profilesStore.editProfile(nextProfile.id, nextProfile)"
+    },
+    {
+     "from": "Profile management",
+     "to": "Profiles file",
+     "kind": "scrive",
+     "data": "all profiles",
+     "cite": "frontend/src/stores/profiles.ts:25",
+     "has": "WriteFile(ProfilesFilePath"
+    }
+   ]
+  },
+  {
+   "name": "Add a connection to a rule set",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Desktop user",
+    "Overview screen",
+    "Rule set files",
+    "Rule set management"
+   ],
+   "entries": [
+    {
+     "node": "Desktop user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Chooses direct, proxy or reject on a connection."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Rule set files",
+     "what": "The domain, address or process is added to the matching local rule set."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Desktop user",
+     "to": "Overview screen",
+     "kind": "attiva",
+     "data": "connection and target",
+     "cite": "frontend/src/views/HomeView/components/ConnectionsController.vue:215",
+     "has": "await addToRuleSet(ruleset, payloads)"
+    },
+    {
+     "from": "Rule set files",
+     "to": "Overview screen",
+     "kind": "legge",
+     "data": "current rules of the target",
+     "cite": "frontend/src/utils/helper.ts:314",
+     "has": "ignoredError(ReadFile, path)"
+    },
+    {
+     "from": "Overview screen",
+     "to": "Rule set files",
+     "kind": "scrive",
+     "data": "rules with the new entries",
+     "cite": "frontend/src/utils/helper.ts:332",
+     "has": "await WriteFile(path, JSON.stringify({ version: 1, rules }"
+    },
+    {
+     "from": "Overview screen",
+     "to": "Rule set management",
+     "kind": "chiama",
+     "data": "count the rules again",
+     "cite": "frontend/src/utils/helper.ts:333",
+     "has": "await rulesetsStoe.updateRuleset(id)"
+    }
+   ]
+  },
+  {
+   "name": "Refresh the plugin hub",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Desktop user",
+    "Plugin engine",
+    "HTTP request bridge",
+    "GitHub",
+    "Plugin files"
+   ],
+   "entries": [
+    {
+     "node": "Desktop user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Asks for the list of available plugins."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Plugin files",
+     "what": "The plugins of all enabled sources are cached; failed sources are reported."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Desktop user",
+     "to": "Plugin engine",
+     "kind": "attiva",
+     "data": "update the hub",
+     "cite": "frontend/src/views/PluginsView/components/PluginHub.vue:85",
+     "has": "await pluginsStore.updatePluginHub()"
+    },
+    {
+     "from": "Plugin engine",
+     "to": "HTTP request bridge",
+     "kind": "chiama",
+     "data": "each enabled source, with the GitHub token only for api.github.com",
+     "cite": "frontend/src/stores/plugins.ts:700",
+     "has": "await Requests<string>({"
+    },
+    {
+     "from": "HTTP request bridge",
+     "to": "GitHub",
+     "kind": "chiama",
+     "data": "contents of GUI-for-Cores/Plugin-Hub",
+     "cite": "bridge/net.go:53",
+     "has": "resp, err := client.Do(req)"
+    },
+    {
+     "from": "Plugin engine",
+     "to": "Plugin files",
+     "kind": "scrive",
+     "data": "cached plugin list",
+     "cite": "frontend/src/stores/plugins.ts:734",
+     "has": "WriteFile(PluginHubFilePath"
+    }
+   ]
+  },
+  {
+   "name": "Install a plugin from the hub",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Desktop user",
+    "Plugin engine",
+    "HTTP request bridge",
+    "Plugin files",
+    "Plugin code server"
+   ],
+   "entries": [
+    {
+     "node": "Desktop user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Adds a plugin of the hub."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Plugin files",
+     "what": "The code is saved only when its SHA256 matches the hub, and the install event runs."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Desktop user",
+     "to": "Plugin engine",
+     "kind": "attiva",
+     "data": "chosen plugin",
+     "cite": "frontend/src/views/PluginsView/components/PluginHub.vue:62",
+     "has": "await pluginsStore.addPlugin(deepClone(plugin))"
+    },
+    {
+     "from": "Plugin engine",
+     "to": "HTTP request bridge",
+     "kind": "chiama",
+     "data": "code of the plugin",
+     "cite": "frontend/src/stores/plugins.ts:566",
+     "has": "await HttpGet<string>(plugin.url)"
+    },
+    {
+     "from": "HTTP request bridge",
+     "to": "Plugin code server",
+     "kind": "chiama",
+     "data": "GET of the code",
+     "cite": "bridge/net.go:53",
+     "has": "client.Do(req)"
+    },
+    {
+     "from": "Plugin engine",
+     "to": "Plugin engine",
+     "kind": "trasforma",
+     "data": "compare the hash and refuse a mismatch",
+     "cite": "frontend/src/stores/plugins.ts:570",
+     "has": "(await sha256(body)) !== hash.toLowerCase()"
+    },
+    {
+     "from": "Plugin engine",
+     "to": "Plugin files",
+     "kind": "scrive",
+     "data": "plugin code",
+     "cite": "frontend/src/stores/plugins.ts:621",
+     "has": "await WriteFile(nextPlugin.path, code)"
+    },
+    {
+     "from": "Plugin engine",
+     "to": "Plugin engine",
+     "kind": "trasforma",
+     "data": "run the install event of the plugin",
+     "cite": "frontend/src/stores/plugins.ts:463",
+     "has": "PluginTriggerEvent.OnInstall"
+    }
+   ]
+  },
+  {
+   "name": "Compare and update an installed plugin",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Desktop user",
+    "Plugin engine",
+    "HTTP request bridge",
+    "Plugin code server",
+    "Plugin files"
+   ],
+   "entries": [
+    {
+     "node": "Desktop user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Opens the differences of a new version, then updates the plugin."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Plugin files",
+     "what": "The new code replaces the old one only when its SHA256 matches the hub."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Desktop user",
+     "to": "Plugin engine",
+     "kind": "attiva",
+     "data": "new version label",
+     "cite": "frontend/src/views/PluginsView/index.vue:284",
+     "has": "@click=\"handleViewChangelog(p.id)\""
+    },
+    {
+     "from": "Plugin engine",
+     "to": "HTTP request bridge",
+     "kind": "chiama",
+     "data": "published code, shown beside the installed one",
+     "cite": "frontend/src/views/PluginsView/components/PluginChangelog.vue:28",
+     "has": "await HttpGet(p.url)"
+    },
+    {
+     "from": "Desktop user",
+     "to": "Plugin engine",
+     "kind": "attiva",
+     "data": "update button",
+     "cite": "frontend/src/views/PluginsView/index.vue:307",
+     "has": "@click=\"handleUpdatePlugin(p)\""
+    },
+    {
+     "from": "Plugin engine",
+     "to": "HTTP request bridge",
+     "kind": "chiama",
+     "data": "code of the new version",
+     "cite": "frontend/src/stores/plugins.ts:566",
+     "has": "await HttpGet<string>(plugin.url)"
+    },
+    {
+     "from": "HTTP request bridge",
+     "to": "Plugin code server",
+     "kind": "chiama",
+     "data": "GET of the code",
+     "cite": "bridge/net.go:53",
+     "has": "client.Do(req)"
+    },
+    {
+     "from": "Plugin engine",
+     "to": "Plugin engine",
+     "kind": "trasforma",
+     "data": "compare the hash and refuse a mismatch",
+     "cite": "frontend/src/stores/plugins.ts:570",
+     "has": "(await sha256(body)) !== hash.toLowerCase()"
+    },
+    {
+     "from": "Plugin engine",
+     "to": "Plugin files",
+     "kind": "scrive",
+     "data": "new code",
+     "cite": "frontend/src/stores/plugins.ts:621",
+     "has": "await WriteFile(nextPlugin.path, code)"
+    }
+   ]
+  },
+  {
+   "name": "Configure a plugin",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Desktop user",
+    "Plugin engine",
+    "Appearance and application settings",
+    "Local file bridge",
+    "Local UI settings"
+   ],
+   "entries": [
+    {
+     "node": "Desktop user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Changes the settings of a plugin and saves them."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Local UI settings",
+     "what": "data/user.yaml holds the settings of the plugin."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Desktop user",
+     "to": "Plugin engine",
+     "kind": "attiva",
+     "data": "settings of the plugin",
+     "cite": "frontend/src/views/PluginsView/components/PluginConfigurator.vue:35",
+     "has": "const handleSave = async"
+    },
+    {
+     "from": "Plugin engine",
+     "to": "Plugin engine",
+     "kind": "trasforma",
+     "data": "pass the new and the old settings to the configure event",
+     "cite": "frontend/src/views/PluginsView/components/PluginConfigurator.vue:38",
+     "has": "await pluginsStore.manualTrigger("
+    },
+    {
+     "from": "Plugin engine",
+     "to": "Appearance and application settings",
+     "kind": "chiama",
+     "data": "settings of the plugin",
+     "cite": "frontend/src/views/PluginsView/components/PluginConfigurator.vue:63",
+     "has": "appSettingsStore.app.pluginSettings[props.plugin.id] = settings.value"
+    },
+    {
+     "from": "Appearance and application settings",
+     "to": "Local file bridge",
+     "kind": "chiama",
+     "data": "debounced YAML save",
+     "cite": "frontend/src/stores/appSettings.ts:131",
+     "has": "WriteFile(UserFilePath, config)"
+    },
+    {
+     "from": "Local file bridge",
+     "to": "Local UI settings",
+     "kind": "scrive",
+     "data": "settings file",
+     "cite": "bridge/io.go:81",
+     "has": "file.WriteAt(data, start)"
+    }
+   ]
+  },
+  {
+   "name": "Run a plugin by hand",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Desktop user",
+    "Plugin engine",
+    "Plugin files"
+   ],
+   "entries": [
+    {
+     "node": "Desktop user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Presses run on a plugin."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Plugin engine",
+     "what": "The plugin function runs in the webview and its exit code is kept as status."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Desktop user",
+     "to": "Plugin engine",
+     "kind": "attiva",
+     "data": "run button",
+     "cite": "frontend/src/views/PluginsView/index.vue:390",
+     "has": "@click=\"handleOnRun(p)\""
+    },
+    {
+     "from": "Plugin files",
+     "to": "Plugin engine",
+     "kind": "legge",
+     "data": "source of the plugin",
+     "cite": "frontend/src/stores/plugins.ts:233",
+     "has": "await ReadFile(cache.plugin.path)"
+    },
+    {
+     "from": "Plugin engine",
+     "to": "Plugin engine",
+     "kind": "trasforma",
+     "data": "import the source as a module and call the handler",
+     "cite": "frontend/src/stores/plugins.ts:282",
+     "has": "import(/* @vite-ignore */ url)"
+    }
+   ]
+  },
+  {
+   "name": "Answer HTTP requests with a plugin",
+   "area": "integrazioni esterne",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Plugin engine",
+    "Plugin HTTP server",
+    "Plugin server client"
+   ],
+   "entries": [
+    {
+     "node": "Plugin server client",
+     "kind": "rotta",
+     "what": "Calls the address opened by a plugin."
+    },
+    {
+     "node": "Plugin engine",
+     "kind": "avvio di un processo",
+     "what": "A running plugin opens the server."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Plugin server client",
+     "what": "Receives the answer of the plugin, or 504 after 60 seconds."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Plugin engine",
+     "to": "Plugin HTTP server",
+     "kind": "chiama",
+     "data": "open the server through the methods given to plugins",
+     "cite": "frontend/src/bridge/server.ts:61",
+     "has": "await Bridge.StartServer(address, id, _options)"
+    },
+    {
+     "from": "Plugin server client",
+     "to": "Plugin HTTP server",
+     "kind": "chiama",
+     "data": "HTTP request",
+     "cite": "bridge/server.go:97",
+     "has": "mux.HandleFunc(\"/\", handleHttpRequest(a, serverID))"
+    },
+    {
+     "from": "Plugin HTTP server",
+     "to": "Plugin engine",
+     "kind": "invia",
+     "data": "request as an event",
+     "cite": "bridge/server.go:182",
+     "has": "runtime.EventsEmit(a.Ctx, serverID, requestID"
+    },
+    {
+     "from": "Plugin engine",
+     "to": "Plugin HTTP server",
+     "kind": "invia",
+     "data": "status, headers and body",
+     "cite": "frontend/src/bridge/server.ts:79",
+     "has": "EventsEmit(id, status, JSON.stringify(headers)"
+    },
+    {
+     "from": "Plugin HTTP server",
+     "to": "Plugin server client",
+     "kind": "trasferisce",
+     "data": "HTTP answer",
+     "cite": "bridge/server.go:190",
+     "has": "w.Write([]byte(res.Body))"
+    }
+   ]
+  },
+  {
+   "name": "Create or change a scheduled task",
+   "area": "esercizio",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Desktop user",
+    "Scheduled task runner",
+    "Scheduled tasks file"
+   ],
+   "entries": [
+    {
+     "node": "Desktop user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Fills the task form with a cron expression and saves."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Scheduled tasks file",
+     "what": "The task is saved and its cron job is registered; a failed write restores the previous list."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Desktop user",
+     "to": "Scheduled task runner",
+     "kind": "attiva",
+     "data": "task form",
+     "cite": "frontend/src/views/ScheduledTasksView/components/ScheduledTaskForm.vue:49",
+     "has": "const handleSave = async"
+    },
+    {
+     "from": "Scheduled task runner",
+     "to": "Scheduled task runner",
+     "kind": "trasforma",
+     "data": "refuse a cron expression that is not valid",
+     "cite": "frontend/src/views/ScheduledTasksView/components/ScheduledTaskForm.vue:50",
+     "has": "isValidCron(task.value.cron)"
+    },
+    {
+     "from": "Scheduled task runner",
+     "to": "Scheduled tasks file",
+     "kind": "scrive",
+     "data": "all tasks",
+     "cite": "frontend/src/stores/scheduledtasks.ts:121",
+     "has": "WriteFile(ScheduledTasksFilePath"
+    },
+    {
+     "from": "Scheduled task runner",
+     "to": "Scheduled task runner",
+     "kind": "trasforma",
+     "data": "register the job again with the new expression",
+     "cite": "frontend/src/stores/scheduledtasks.ts:166",
+     "has": "cronJobsMap[id] = new Cron(s.cron"
+    }
+   ]
+  },
+  {
+   "name": "Run a scheduled task",
+   "area": "esercizio",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Scheduled tasks file",
+    "Scheduled task runner",
+    "Subscription management",
+    "Rule set management",
+    "Plugin engine",
+    "Desktop computer"
+   ],
+   "entries": [
+    {
+     "node": "Scheduled task runner",
+     "kind": "orario",
+     "what": "The cron expression of an enabled task is due."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Scheduled tasks file",
+     "what": "The time of the last run is saved and a notification is shown when the task asks for it."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Scheduled tasks file",
+     "to": "Scheduled task runner",
+     "kind": "legge",
+     "data": "tasks and their cron expressions",
+     "cite": "frontend/src/stores/scheduledtasks.ts:17",
+     "has": "ignoredError(ReadFile, ScheduledTasksFilePath)"
+    },
+    {
+     "from": "Scheduled task runner",
+     "to": "Subscription management",
+     "kind": "chiama",
+     "data": "update the chosen subscriptions",
+     "cite": "frontend/src/stores/scheduledtasks.ts:85",
+     "has": "withOutput(task.subscriptions, subscribesStore.updateSubscribe)"
+    },
+    {
+     "from": "Scheduled task runner",
+     "to": "Rule set management",
+     "kind": "chiama",
+     "data": "update the chosen rule sets",
+     "cite": "frontend/src/stores/scheduledtasks.ts:89",
+     "has": "withOutput(task.rulesets, rulesetsStore.updateRuleset)"
+    },
+    {
+     "from": "Scheduled task runner",
+     "to": "Plugin engine",
+     "kind": "chiama",
+     "data": "update plugins or run their task event",
+     "cite": "frontend/src/stores/scheduledtasks.ts:110",
+     "has": "PluginTriggerEvent.OnTask"
+    },
+    {
+     "from": "Scheduled task runner",
+     "to": "Desktop computer",
+     "kind": "invia",
+     "data": "notification with successes and failures",
+     "cite": "frontend/src/stores/scheduledtasks.ts:45",
+     "has": "Notify(task.name, content)"
+    },
+    {
+     "from": "Scheduled task runner",
+     "to": "Scheduled tasks file",
+     "kind": "scrive",
+     "data": "last run",
+     "cite": "frontend/src/stores/scheduledtasks.ts:121",
+     "has": "WriteFile(ScheduledTasksFilePath"
+    }
+   ]
+  },
+  {
+   "name": "Install or update the sing-box core",
+   "area": "esercizio",
+   "types": [
+    "funzionale",
+    "operativo"
+   ],
+   "nodes": [
+    "Desktop user",
+    "Core version manager",
+    "HTTP request bridge",
+    "GitHub",
+    "Local file bridge",
+    "Core folder",
+    "Process bridge",
+    "Cache folder"
+   ],
+   "entries": [
+    {
+     "node": "Desktop user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Downloads the stable or alpha core in the settings."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Core folder",
+     "what": "The new binary replaces the old one, kept as .bak."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Desktop user",
+     "to": "Core version manager",
+     "kind": "attiva",
+     "data": "download the core",
+     "cite": "frontend/src/views/SettingsView/components/components/BranchDetail.vue:139",
+     "has": "@click=\"downloadCore\""
+    },
+    {
+     "from": "Core version manager",
+     "to": "HTTP request bridge",
+     "kind": "chiama",
+     "data": "latest release of SagerNet/sing-box",
+     "cite": "frontend/src/hooks/useCoreBranch.ts:81",
+     "has": "await HttpGet<Record<string, any>>(releaseUrl, {"
+    },
+    {
+     "from": "HTTP request bridge",
+     "to": "GitHub",
+     "kind": "chiama",
+     "data": "GitHub API and release asset",
+     "cite": "bridge/net.go:279",
+     "has": "resp, err := client.Do(req)"
+    },
+    {
+     "from": "HTTP request bridge",
+     "to": "Cache folder",
+     "kind": "scrive",
+     "data": "downloaded archive, removed when its hash is wrong",
+     "cite": "bridge/net.go:306",
+     "has": "io.Copy(writer, reader)"
+    },
+    {
+     "from": "HTTP request bridge",
+     "to": "HTTP request bridge",
+     "kind": "trasforma",
+     "data": "check the SHA256 of the archive",
+     "cite": "bridge/net.go:317",
+     "has": "if actual != options.Sha256 {"
+    },
+    {
+     "from": "Core version manager",
+     "to": "Local file bridge",
+     "kind": "chiama",
+     "data": "keep the old binary, unzip and move the new one",
+     "cite": "frontend/src/hooks/useCoreBranch.ts:125",
+     "has": "ignoredError(MoveFile, CoreFilePath, CoreBakFilePath)"
+    },
+    {
+     "from": "Cache folder",
+     "to": "Local file bridge",
+     "kind": "legge",
+     "data": "archive to unpack",
+     "cite": "bridge/io.go:265",
+     "has": "zip.OpenReader(fullPath)"
+    },
+    {
+     "from": "Local file bridge",
+     "to": "Core folder",
+     "kind": "scrive",
+     "data": "core binary",
+     "cite": "bridge/io.go:143",
+     "has": "os.Rename("
+    },
+    {
+     "from": "Core version manager",
+     "to": "Process bridge",
+     "kind": "chiama",
+     "data": "make the file executable",
+     "cite": "frontend/src/hooks/useCoreBranch.ts:142",
+     "has": "ignoredError(Exec, 'chmod'"
+    }
+   ]
+  },
+  {
+   "name": "Roll back the sing-box core",
+   "area": "esercizio",
+   "types": [
+    "funzionale",
+    "operativo"
+   ],
+   "nodes": [
+    "Desktop user",
+    "Core version manager",
+    "Core process control",
+    "Core folder"
+   ],
+   "entries": [
+    {
+     "node": "Desktop user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Confirms the return to the previous core."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Core folder",
+     "what": "The .bak binary becomes the core again, with a restart when it was running."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Desktop user",
+     "to": "Core version manager",
+     "kind": "attiva",
+     "data": "rollback button, then a confirmation",
+     "cite": "frontend/src/views/SettingsView/components/components/BranchDetail.vue:70",
+     "has": "@click=\"rollbackCore\""
+    },
+    {
+     "from": "Core version manager",
+     "to": "Core process control",
+     "kind": "chiama",
+     "data": "restart around the change of file",
+     "cite": "frontend/src/hooks/useCoreBranch.ts:222",
+     "has": "await kernelApiStore.restartCore(doRollback)"
+    },
+    {
+     "from": "Core version manager",
+     "to": "Core folder",
+     "kind": "scrive",
+     "data": "previous binary",
+     "cite": "frontend/src/hooks/useCoreBranch.ts:217",
+     "has": "MoveFile(CoreBakFilePath, CoreFilePath)"
+    }
+   ]
+  },
+  {
+   "name": "Switch between the stable and the alpha core",
+   "area": "esercizio",
+   "types": [
+    "funzionale",
+    "operativo"
+   ],
+   "nodes": [
+    "Desktop user",
+    "Core version manager",
+    "Appearance and application settings",
+    "Core process control"
+   ],
+   "entries": [
+    {
+     "node": "Desktop user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Chooses the other core branch in the settings."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Core process control",
+     "what": "A running core restarts with the binary of the chosen branch."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Desktop user",
+     "to": "Core version manager",
+     "kind": "attiva",
+     "data": "chosen branch",
+     "cite": "frontend/src/views/SettingsView/components/components/SwitchBranch.vue:42",
+     "has": "@click=\"handleUseBranch(Branch.Alpha)\""
+    },
+    {
+     "from": "Core version manager",
+     "to": "Appearance and application settings",
+     "kind": "chiama",
+     "data": "branch of the core",
+     "cite": "frontend/src/views/SettingsView/components/components/SwitchBranch.vue:13",
+     "has": "appSettings.app.kernel.branch = branch"
+    },
+    {
+     "from": "Core version manager",
+     "to": "Core process control",
+     "kind": "chiama",
+     "data": "restart when the core runs",
+     "cite": "frontend/src/views/SettingsView/components/components/SwitchBranch.vue:18",
+     "has": "await kernelApiStore.restartCore()"
+    }
+   ]
+  },
+  {
+   "name": "Clear the cache of the core",
+   "area": "esercizio",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Desktop user",
+    "Core version manager",
+    "Core process control",
+    "Local file bridge",
+    "Core folder"
+   ],
+   "entries": [
+    {
+     "node": "Desktop user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Presses the clear cache button of a core."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Core folder",
+     "what": "cache.db is removed, between a stop and a start when the core runs."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Desktop user",
+     "to": "Core version manager",
+     "kind": "attiva",
+     "data": "clear cache button",
+     "cite": "frontend/src/views/SettingsView/components/components/BranchDetail.vue:77",
+     "has": "@click=\"handleClearCoreCache\""
+    },
+    {
+     "from": "Core version manager",
+     "to": "Core process control",
+     "kind": "chiama",
+     "data": "restart around the removal",
+     "cite": "frontend/src/views/SettingsView/components/components/BranchDetail.vue:47",
+     "has": "await kernelApiStore.restartCore("
+    },
+    {
+     "from": "Core version manager",
+     "to": "Local file bridge",
+     "kind": "chiama",
+     "data": "remove cache.db",
+     "cite": "frontend/src/views/SettingsView/components/components/BranchDetail.vue:49",
+     "has": "await RemoveFile(CoreCacheFilePath)"
+    },
+    {
+     "from": "Local file bridge",
+     "to": "Core folder",
+     "kind": "scrive",
+     "data": "file removed",
+     "cite": "bridge/io.go:155",
+     "has": "os.RemoveAll(fullPath)"
+    }
+   ]
+  },
+  {
+   "name": "Grant the TUN permission to the core",
+   "area": "esercizio",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Desktop user",
+    "Core version manager",
+    "Process bridge",
+    "Desktop computer"
+   ],
+   "entries": [
+    {
+     "node": "Desktop user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Asks for the permission on macOS or Linux."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Desktop computer",
+     "what": "The core binary may create the TUN device after the administrator prompt."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Desktop user",
+     "to": "Core version manager",
+     "kind": "attiva",
+     "data": "grant the permission",
+     "cite": "frontend/src/views/SettingsView/components/components/BranchDetail.vue:85",
+     "has": "@click=\"grantCorePermission\""
+    },
+    {
+     "from": "Core version manager",
+     "to": "Process bridge",
+     "kind": "chiama",
+     "data": "elevated setcap, or chown and setuid on macOS",
+     "cite": "frontend/src/utils/helper.ts:87",
+     "has": "await Exec('pkexec', ['setcap'"
+    },
+    {
+     "from": "Process bridge",
+     "to": "Desktop computer",
+     "kind": "attiva",
+     "data": "run the elevated command",
+     "cite": "bridge/exec.go:32",
+     "has": "exec.Command"
+    }
+   ]
+  },
+  {
+   "name": "Install an update of the application",
+   "area": "esercizio",
+   "types": [
+    "funzionale",
+    "operativo"
+   ],
+   "nodes": [
+    "Desktop user",
+    "Application updater",
+    "HTTP request bridge",
+    "GitHub",
+    "Local file bridge",
+    "Rolling release folder",
+    "Wails native host",
+    "Desktop computer",
+    "Cache folder"
+   ],
+   "entries": [
+    {
+     "node": "Desktop user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Opens the About dialog and accepts the new version."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Desktop computer",
+     "what": "The new files take the place of the old ones and wait for a restart."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Desktop user",
+     "to": "Application updater",
+     "kind": "attiva",
+     "data": "check, then download the update",
+     "cite": "frontend/src/components/_common/AboutView.vue:91",
+     "has": "@click=\"appStore.downloadApp\""
+    },
+    {
+     "from": "Application updater",
+     "to": "HTTP request bridge",
+     "kind": "chiama",
+     "data": "latest release of the application",
+     "cite": "frontend/src/stores/app.ts:196",
+     "has": "(APP_VERSION_API, {"
+    },
+    {
+     "from": "HTTP request bridge",
+     "to": "GitHub",
+     "kind": "chiama",
+     "data": "GitHub API and release asset",
+     "cite": "bridge/net.go:279",
+     "has": "resp, err := client.Do(req)"
+    },
+    {
+     "from": "HTTP request bridge",
+     "to": "Cache folder",
+     "kind": "scrive",
+     "data": "downloaded archive",
+     "cite": "bridge/net.go:306",
+     "has": "io.Copy(writer, reader)"
+    },
+    {
+     "from": "Application updater",
+     "to": "Local file bridge",
+     "kind": "chiama",
+     "data": "unzip over the installed files",
+     "cite": "frontend/src/stores/app.ts:176",
+     "has": "await UnzipZIPFile(downloadCacheFile, '.')"
+    },
+    {
+     "from": "Cache folder",
+     "to": "Local file bridge",
+     "kind": "legge",
+     "data": "archive to unpack",
+     "cite": "bridge/io.go:265",
+     "has": "zip.OpenReader(fullPath)"
+    },
+    {
+     "from": "Local file bridge",
+     "to": "Desktop computer",
+     "kind": "scrive",
+     "data": "new program files in the folder of the application",
+     "cite": "bridge/io.go:297",
+     "has": "io.Copy(dstFile, fileInArchive)"
+    },
+    {
+     "from": "Application updater",
+     "to": "Local file bridge",
+     "kind": "chiama",
+     "data": "remove the rolling release folder",
+     "cite": "frontend/src/stores/app.ts:179",
+     "has": "await RemoveFile(RollingReleaseDirectory)"
+    },
+    {
+     "from": "Local file bridge",
+     "to": "Rolling release folder",
+     "kind": "scrive",
+     "data": "remove the interface files that would hide the new ones",
+     "cite": "bridge/io.go:155",
+     "has": "os.RemoveAll(fullPath)"
+    },
+    {
+     "from": "Application updater",
+     "to": "Wails native host",
+     "kind": "chiama",
+     "data": "restart on request",
+     "cite": "frontend/src/components/_common/AboutView.vue:16",
+     "has": "await RestartApp(envStore.env.isPrivileged)"
+    },
+    {
+     "from": "Wails native host",
+     "to": "Desktop computer",
+     "kind": "attiva",
+     "data": "start the new process, then exit",
+     "cite": "bridge/bridge.go:102",
+     "has": "startApp(exePath, args, admin)"
+    }
+   ]
+  },
+  {
+   "name": "Start the application at login",
+   "area": "esercizio",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Desktop user",
+    "Login and privilege settings",
+    "Local file bridge",
+    "Process bridge",
+    "Desktop computer"
+   ],
+   "entries": [
+    {
+     "node": "Desktop user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Turns on the start at login."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Desktop computer",
+     "what": "A scheduled task, a launch agent or an autostart entry opens the application at login."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Desktop user",
+     "to": "Login and privilege settings",
+     "kind": "attiva",
+     "data": "start at login switch",
+     "cite": "frontend/src/views/SettingsView/components/components/BehaviorSettings.vue:37",
+     "has": "const onTaskSchChange = async"
+    },
+    {
+     "from": "Login and privilege settings",
+     "to": "Local file bridge",
+     "kind": "chiama",
+     "data": "write the plist or desktop entry",
+     "cite": "frontend/src/utils/helper.ts:237",
+     "has": "await WriteFile(plistPath, configuration)"
+    },
+    {
+     "from": "Login and privilege settings",
+     "to": "Process bridge",
+     "kind": "chiama",
+     "data": "register the entry",
+     "cite": "frontend/src/utils/helper.ts:238",
+     "has": "await Exec('launchctl', ['load', plistPath])"
+    },
+    {
+     "from": "Process bridge",
+     "to": "Desktop computer",
+     "kind": "attiva",
+     "data": "run the system command",
+     "cite": "bridge/exec.go:32",
+     "has": "exec.Command"
+    }
+   ]
+  },
+  {
+   "name": "Run the application as administrator on Windows",
+   "area": "esercizio",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Desktop user",
+    "Login and privilege settings",
+    "Process bridge",
+    "Desktop computer",
+    "Wails native host"
+   ],
+   "entries": [
+    {
+     "node": "Desktop user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Turns on the administrator mode."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Desktop computer",
+     "what": "The registry holds the RunAsAdmin flag and the application may restart elevated."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Desktop user",
+     "to": "Login and privilege settings",
+     "kind": "attiva",
+     "data": "administrator switch",
+     "cite": "frontend/src/views/SettingsView/components/components/BehaviorSettings.vue:24",
+     "has": "const onPermChange = async"
+    },
+    {
+     "from": "Login and privilege settings",
+     "to": "Process bridge",
+     "kind": "chiama",
+     "data": "change the AppCompatFlags value",
+     "cite": "frontend/src/utils/helper.ts:60",
+     "has": "await Exec('reg', args)"
+    },
+    {
+     "from": "Process bridge",
+     "to": "Desktop computer",
+     "kind": "scrive",
+     "data": "registry value",
+     "cite": "bridge/exec.go:32",
+     "has": "exec.Command"
+    },
+    {
+     "from": "Login and privilege settings",
+     "to": "Wails native host",
+     "kind": "chiama",
+     "data": "restart with the new rights",
+     "cite": "frontend/src/views/SettingsView/components/components/BehaviorSettings.vue:29",
+     "has": "await RestartApp(v)"
+    }
+   ]
+  },
+  {
+   "name": "Run a command from the palette",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Desktop user",
+    "Desktop shell and navigation",
+    "Core process control"
+   ],
+   "entries": [
+    {
+     "node": "Desktop user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Presses Ctrl+Shift+P and picks a command."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Core process control",
+     "what": "The chosen command runs, for example the start of the core."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Desktop user",
+     "to": "Desktop shell and navigation",
+     "kind": "attiva",
+     "data": "keyboard shortcut",
+     "cite": "frontend/src/hooks/useAppLifecycle.ts:57",
+     "has": "event.code === 'KeyP'"
+    },
+    {
+     "from": "Desktop shell and navigation",
+     "to": "Desktop shell and navigation",
+     "kind": "trasforma",
+     "data": "filter the commands and run the selected one",
+     "cite": "frontend/src/components/_common/CommandView.vue:40",
+     "has": "hitCommand.value[index]?.handler?.()"
+    },
+    {
+     "from": "Desktop shell and navigation",
+     "to": "Core process control",
+     "kind": "chiama",
+     "data": "start the core",
+     "cite": "frontend/src/utils/command.ts:61",
+     "has": "handler: kernelStore.startCore"
+    }
+   ]
+  },
+  {
+   "name": "Download an interface language",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Desktop user",
+    "Appearance and application settings",
+    "HTTP request bridge",
+    "GitHub",
+    "Language files",
+    "Application updater"
+   ],
+   "entries": [
+    {
+     "node": "Desktop user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Chooses a language that is not installed."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Language files",
+     "what": "The language file is saved and appears in the list."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Desktop user",
+     "to": "Appearance and application settings",
+     "kind": "attiva",
+     "data": "language to download",
+     "cite": "frontend/src/views/SettingsView/components/components/PersonalizationSettings.vue:57",
+     "has": "const handleDownloadLocale = async"
+    },
+    {
+     "from": "Appearance and application settings",
+     "to": "HTTP request bridge",
+     "kind": "chiama",
+     "data": "raw language file",
+     "cite": "frontend/src/views/SettingsView/components/components/PersonalizationSettings.vue:60",
+     "has": "await Download("
+    },
+    {
+     "from": "HTTP request bridge",
+     "to": "GitHub",
+     "kind": "chiama",
+     "data": "raw file of the repository",
+     "cite": "bridge/net.go:279",
+     "has": "resp, err := client.Do(req)"
+    },
+    {
+     "from": "HTTP request bridge",
+     "to": "Language files",
+     "kind": "scrive",
+     "data": "language file",
+     "cite": "bridge/net.go:306",
+     "has": "io.Copy(writer, reader)"
+    },
+    {
+     "from": "Appearance and application settings",
+     "to": "Application updater",
+     "kind": "chiama",
+     "data": "read the list again",
+     "cite": "frontend/src/views/SettingsView/components/components/PersonalizationSettings.vue:64",
+     "has": "await appStore.loadLocales()"
+    },
+    {
+     "from": "Language files",
+     "to": "Application updater",
+     "kind": "legge",
+     "data": "installed languages",
+     "cite": "frontend/src/stores/app.ts:85",
+     "has": "await ReadDir(LocalesFilePath)"
+    }
+   ]
+  },
+  {
+   "name": "Test the proxy used for requests",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Desktop user",
+    "Appearance and application settings",
+    "HTTP request bridge",
+    "Connection test site"
+   ],
+   "entries": [
+    {
+     "node": "Desktop user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Presses the test button beside the request proxy."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Appearance and application settings",
+     "what": "A message says whether the proxy reaches the test address."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Desktop user",
+     "to": "Appearance and application settings",
+     "kind": "attiva",
+     "data": "proxy to test",
+     "cite": "frontend/src/views/SettingsView/components/components/NetworkSettings.vue:23",
+     "has": "const handleTestProxy = async"
+    },
+    {
+     "from": "Appearance and application settings",
+     "to": "HTTP request bridge",
+     "kind": "chiama",
+     "data": "test address through the proxy",
+     "cite": "frontend/src/views/SettingsView/components/components/NetworkSettings.vue:32",
+     "has": "await HttpGet(DefaultTestURL"
+    },
+    {
+     "from": "HTTP request bridge",
+     "to": "Connection test site",
+     "kind": "chiama",
+     "data": "GET with a time limit",
+     "cite": "bridge/net.go:53",
+     "has": "resp, err := client.Do(req)"
+    }
+   ]
+  },
+  {
+   "name": "Quit the application and stop the core",
+   "area": "esercizio",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Desktop user",
+    "Desktop shell and navigation",
+    "Core process control",
+    "System proxy control",
+    "Plugin engine",
+    "Wails native host",
+    "Desktop computer"
+   ],
+   "entries": [
+    {
+     "node": "Desktop user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Chooses exit in the window menu."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Wails native host",
+     "what": "The core stops when the setting asks for it, plugins receive the shutdown event and the process ends."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Desktop user",
+     "to": "Desktop shell and navigation",
+     "kind": "attiva",
+     "data": "exit",
+     "cite": "frontend/src/components/_common/TitleBar.vue:60",
+     "has": "handler: exitApp"
+    },
+    {
+     "from": "Desktop shell and navigation",
+     "to": "Core process control",
+     "kind": "chiama",
+     "data": "stop the core",
+     "cite": "frontend/src/utils/helper.ts:390",
+     "has": "await kernelApiStore.stopCore()"
+    },
+    {
+     "from": "Desktop shell and navigation",
+     "to": "System proxy control",
+     "kind": "chiama",
+     "data": "remove the system proxy",
+     "cite": "frontend/src/utils/helper.ts:392",
+     "has": "await envStore.clearSystemProxy()"
+    },
+    {
+     "from": "Desktop shell and navigation",
+     "to": "Plugin engine",
+     "kind": "chiama",
+     "data": "shutdown event",
+     "cite": "frontend/src/utils/helper.ts:395",
+     "has": "await pluginsStore.onShutdownTrigger()"
+    },
+    {
+     "from": "Desktop shell and navigation",
+     "to": "Wails native host",
+     "kind": "chiama",
+     "data": "end the process",
+     "cite": "frontend/src/utils/helper.ts:398",
+     "has": "      ExitApp()"
+    },
+    {
+     "from": "Wails native host",
+     "to": "Desktop computer",
+     "kind": "chiama",
+     "data": "close the window",
+     "cite": "bridge/bridge.go:93",
+     "has": "runtime.Quit(a.Ctx)"
+    }
+   ]
+  },
+  {
+   "name": "Reload the interface",
+   "area": "esercizio",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Desktop user",
+    "Desktop shell and navigation",
+    "Plugin engine",
+    "Vue desktop webview"
+   ],
+   "entries": [
+    {
+     "node": "Desktop user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Chooses reload in the window menu."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Vue desktop webview",
+     "what": "The interface loads again; after 10 seconds or an error of a plugin the user is asked first."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Desktop user",
+     "to": "Desktop shell and navigation",
+     "kind": "attiva",
+     "data": "reload",
+     "cite": "frontend/src/components/_common/TitleBar.vue:52",
+     "has": "handler: reloadApp"
+    },
+    {
+     "from": "Desktop shell and navigation",
+     "to": "Plugin engine",
+     "kind": "chiama",
+     "data": "reload event",
+     "cite": "frontend/src/utils/helper.ts:354",
+     "has": "await pluginsStore.onReloadTrigger()"
+    },
+    {
+     "from": "Desktop shell and navigation",
+     "to": "Vue desktop webview",
+     "kind": "chiama",
+     "data": "load the page again",
+     "cite": "frontend/src/utils/helper.ts:357",
+     "has": "WindowReloadApp()"
+    }
+   ]
+  },
+  {
+   "name": "Serve the interface from the rolling release folder",
+   "area": "esercizio",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Vue desktop webview",
+    "Rolling release middleware",
+    "Rolling release folder"
+   ],
+   "entries": [
+    {
+     "node": "Vue desktop webview",
+     "kind": "rotta",
+     "what": "The webview asks for a page or a file."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Vue desktop webview",
+     "what": "Loads the newer file, or the embedded one when the folder lacks it."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Vue desktop webview",
+     "to": "Rolling release middleware",
+     "kind": "chiama",
+     "data": "path of the file",
+     "cite": "main.go:79",
+     "has": "Middleware: bridge.RollingRelease"
+    },
+    {
+     "from": "Rolling release folder",
+     "to": "Rolling release middleware",
+     "kind": "legge",
+     "data": "file with the same path",
+     "cite": "bridge/utils.go:193",
+     "has": "resolvePath(\"data/rolling-release\" + url)"
+    },
+    {
+     "from": "Rolling release middleware",
+     "to": "Vue desktop webview",
+     "kind": "trasferisce",
+     "data": "file from the folder",
+     "cite": "bridge/utils.go:199",
+     "has": "http.ServeFile(w, r, filePath)"
+    }
+   ]
+  },
+  {
+   "name": "Control the core from the tray menu",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Core process control",
+    "Tray menu builder",
+    "Plugin engine",
+    "System tray lifecycle",
+    "Operating system tray",
+    "Desktop user",
+    "Cache folder"
+   ],
+   "entries": [
+    {
+     "node": "Core process control",
+     "kind": "cambio di un dato",
+     "what": "The mode, the TUN state or the running state of the core changes."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Operating system tray",
+     "what": "The icon and the menu show the state of the core and their items act on it."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Core process control",
+     "to": "Tray menu builder",
+     "kind": "chiama",
+     "data": "rebuild the tray",
+     "cite": "frontend/src/stores/kernelApi.ts:548",
+     "has": "watch([watchSources, running], updateTrayAndMenus)"
+    },
+    {
+     "from": "Tray menu builder",
+     "to": "Plugin engine",
+     "kind": "chiama",
+     "data": "tray and menu for the tray event",
+     "cite": "frontend/src/utils/tray.ts:346",
+     "has": "await pluginsStore.onTrayUpdateTrigger(tray, trayMenus)"
+    },
+    {
+     "from": "Tray menu builder",
+     "to": "System tray lifecycle",
+     "kind": "chiama",
+     "data": "icon, title and menu items",
+     "cite": "frontend/src/utils/tray.ts:348",
+     "has": "await UpdateTrayAndMenus("
+    },
+    {
+     "from": "Cache folder",
+     "to": "System tray lifecycle",
+     "kind": "legge",
+     "data": "icon of the state of the core",
+     "cite": "bridge/tray.go:91",
+     "has": "os.ReadFile(resolvePath(tray.Icon))"
+    },
+    {
+     "from": "System tray lifecycle",
+     "to": "Operating system tray",
+     "kind": "chiama",
+     "data": "replace the menu",
+     "cite": "bridge/tray.go:106",
+     "has": "systray.ResetMenu()"
+    },
+    {
+     "from": "Desktop user",
+     "to": "Operating system tray",
+     "kind": "attiva",
+     "data": "click an item",
+     "cite": "bridge/tray.go:16",
+     "has": "menu.ShowMenu() })"
+    },
+    {
+     "from": "Operating system tray",
+     "to": "System tray lifecycle",
+     "kind": "trasferisce",
+     "data": "click on a menu item",
+     "cite": "bridge/tray.go:75",
+     "has": "m.Click(func()"
+    },
+    {
+     "from": "System tray lifecycle",
+     "to": "Tray menu builder",
+     "kind": "invia",
+     "data": "onMenuItemClick event",
+     "cite": "bridge/tray.go:75",
+     "has": "\"onMenuItemClick\""
+    },
+    {
+     "from": "Tray menu builder",
+     "to": "Core process control",
+     "kind": "chiama",
+     "data": "start, stop or restart the core",
+     "cite": "frontend/src/utils/tray.ts:213",
+     "has": "event: kernelApiStore.startCore"
+    }
+   ]
+  },
+  {
+   "name": "Publish the rolling release of the interface",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Maintainer",
+    "Github Actions",
+    "Rolling release workflow",
+    "GitHub"
+   ],
+   "entries": [
+    {
+     "node": "Maintainer",
+     "kind": "evento del repository",
+     "what": "Pushes interface changes to main."
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "what": "The rolling-release tag holds the new archive, version and change log."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Maintainer",
+     "to": "Github Actions",
+     "kind": "attiva",
+     "data": "push that touches frontend",
+     "cite": ".github/workflows/rolling-release.yml:7",
+     "has": "- \"frontend/**\""
+    },
+    {
+     "from": "Github Actions",
+     "to": "Rolling release workflow",
+     "kind": "attiva",
+     "data": "run the job",
+     "cite": ".github/workflows/rolling-release.yml:18",
+     "has": "runs-on: ubuntu-latest"
+    },
+    {
+     "from": "GitHub",
+     "to": "Rolling release workflow",
+     "kind": "legge",
+     "data": "commit of the previous rolling release",
+     "cite": ".github/workflows/rolling-release.yml:47",
+     "has": "releases/download/rolling-release/version.txt"
+    },
+    {
+     "from": "Rolling release workflow",
+     "to": "GitHub",
+     "kind": "trasferisce",
+     "data": "rolling-release.zip, version.txt and changelog.md",
+     "cite": ".github/workflows/rolling-release.yml:55",
+     "has": "svenstaro/upload-release-action@v2"
+    }
+   ]
+  },
+  {
+   "name": "Publish a release to WinGet",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Maintainer",
+    "Github Actions",
+    "WinGet publication workflow",
+    "GitHub",
+    "WinGet"
+   ],
+   "entries": [
+    {
+     "node": "Maintainer",
+     "kind": "comando",
+     "what": "Starts the workflow by hand, with a tag or none."
+    }
+   ],
+   "effects": [
+    {
+     "node": "WinGet",
+     "what": "A new version of the package is submitted."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Maintainer",
+     "to": "Github Actions",
+     "kind": "attiva",
+     "data": "manual run with a release tag",
+     "cite": ".github/workflows/winget.yml:4",
+     "has": "workflow_dispatch:"
+    },
+    {
+     "from": "Github Actions",
+     "to": "WinGet publication workflow",
+     "kind": "attiva",
+     "data": "run the job",
+     "cite": ".github/workflows/winget.yml:16",
+     "has": "runs-on: ubuntu-latest"
+    },
+    {
+     "from": "GitHub",
+     "to": "WinGet publication workflow",
+     "kind": "legge",
+     "data": "latest tag when none is given",
+     "cite": ".github/workflows/winget.yml:27",
+     "has": "gh release view"
+    },
+    {
+     "from": "WinGet publication workflow",
+     "to": "WinGet",
+     "kind": "trasferisce",
+     "data": "Windows archives of the release",
+     "cite": ".github/workflows/winget.yml:32",
+     "has": "vedantmgoyal9/winget-releaser@v2"
     }
    ]
   }
@@ -710,7 +5087,7 @@
   },
   {
    "name": "integrazioni esterne",
-   "present": false
+   "present": true
   },
   {
    "name": "comunicazioni",
@@ -739,12 +5116,24 @@
  ],
  "gaps": [
   {
-   "what": "Optional external core runtime behavior",
-   "why": "This case covers the desktop lifecycle, local UI state, generic bridge wiring and packaging. External core behavior depends on separately installed software."
+   "what": "Requests the sing-box core sends on its own",
+   "why": "The core is a separate program that is not in the repository. The checkout shows the configuration it receives (remote rule sets, outbounds, DNS) and the API it answers, not the traffic it opens; only the default rule set address is mapped."
   },
   {
-   "what": "Platform display behavior",
-   "why": "Webview availability and tray behavior depend on the target operating system. The checkout records code paths and build stages."
+   "what": "Behaviour of installed plugins",
+   "why": "Plugins are JavaScript downloaded from the hub or written by the user and can call every bridge method and store through window.Plugins. Their code is not in the repository, so the services they reach and the ports they open are unknown; the map holds only the generic server and events."
+  },
+  {
+   "what": "Tray, notification and system proxy differences between desktops",
+   "why": "bridge/system_proxy.go picks reg, networksetup, KDE or GNOME commands at run time and the tray items differ by system. The arrows cite one platform branch each; which one runs depends on the computer."
+  },
+  {
+   "what": "Small edits of the interface with no flow of their own: delete, disable, sort and import of subscriptions, rule sets, plugins and tasks, copy and delete of a profile, the code editor of a plugin, the preview of a hub rule set, and the buttons that open a folder or a web page.",
+   "why": "They are visible in the views (frontend/src/views/*/index.vue, PluginView.vue:30, RulesetHub.vue:156) and write the same files through the same store functions as the flows of the map, so they add no node and no direction."
+  },
+  {
+   "what": "Who fills data/rolling-release",
+   "why": "The code only reads the folder (bridge/utils.go:193), opens it (AdvancedSettings.vue:16) and removes it (frontend/src/stores/app.ts:168 and 179). No file of the checkout downloads the rolling-release.zip that .github/workflows/rolling-release.yml:55 publishes, so its writer is the person or a plugin."
   }
  ]
 }

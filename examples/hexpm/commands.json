@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "hexpm",
   "commit": "92147c5982cfdf4fe34f742efbf9ae5ecf069beb",
-  "made": "2026-11-29",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -147,6 +147,12 @@
       "declared_in": ".github/workflows/main.yml:141",
       "has": "mix test",
       "needs": {
+        "tools": [
+          {
+            "name": "git",
+            "at": "lib/hexpm/diff/generator.ex:227"
+          }
+        ],
         "services": [
           {
             "name": "postgres",
@@ -321,6 +327,9 @@
       "grade": "dichiarato",
       "declared_in": "mix.exs:178",
       "has": "setup: [",
+      "also_in": [
+        "README.md:15"
+      ],
       "needs": {
         "services": [
           {
@@ -376,7 +385,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "hexpm",
       "root": ".",
       "argv": [
@@ -400,7 +409,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "hexpm",
       "root": ".",
       "argv": [
@@ -412,6 +421,14 @@
       "declared_in": "mix.exs:186",
       "has": "ecto.drop",
       "inside": "mix.exs:186",
+      "needs": {
+        "services": [
+          {
+            "name": "postgres",
+            "at": "config/dev.exs:110"
+          }
+        ]
+      },
       "what": "Drops the database.",
       "in_daodan": "not measured"
     },
@@ -428,6 +445,14 @@
       "declared_in": "mix.exs:186",
       "has": "ecto.create",
       "inside": "mix.exs:186",
+      "needs": {
+        "services": [
+          {
+            "name": "postgres",
+            "at": "config/dev.exs:110"
+          }
+        ]
+      },
       "what": "Creates the database.",
       "in_daodan": "not measured"
     },
@@ -444,6 +469,14 @@
       "declared_in": "mix.exs:186",
       "has": "ecto.load",
       "inside": "mix.exs:186",
+      "needs": {
+        "services": [
+          {
+            "name": "postgres",
+            "at": "config/dev.exs:110"
+          }
+        ]
+      },
       "what": "Loads the schema dump.",
       "in_daodan": "not measured"
     },
@@ -460,6 +493,14 @@
       "declared_in": "mix.exs:186",
       "has": "ecto.migrate",
       "inside": "mix.exs:186",
+      "needs": {
+        "services": [
+          {
+            "name": "postgres",
+            "at": "config/dev.exs:110"
+          }
+        ]
+      },
       "what": "Applies the migrations after the dump.",
       "in_daodan": "not measured"
     },
@@ -476,6 +517,9 @@
       "grade": "dichiarato",
       "declared_in": "mix.exs:185",
       "has": "run priv/repo/seeds.exs",
+      "also_in": [
+        "README.md:54"
+      ],
       "inside": "mix.exs:185",
       "needs": {
         "services": [
@@ -536,6 +580,7 @@
         "mix.exs:188"
       ],
       "inside": "mix.exs:178",
+      "configured_in": "lib/mix/tasks/generate_lumis_css.ex:19",
       "what": "Generates the style sheet of the highlighter.",
       "in_daodan": "not measured"
     },
@@ -553,7 +598,16 @@
       "grade": "dichiarato",
       "declared_in": "mix.exs:193",
       "has": "test: [",
+      "also_in": [
+        "README.md:16"
+      ],
       "needs": {
+        "tools": [
+          {
+            "name": "git",
+            "at": "lib/hexpm/diff/generator.ex:227"
+          }
+        ],
         "services": [
           {
             "name": "postgres",
@@ -578,6 +632,14 @@
       "declared_in": "mix.exs:193",
       "has": "ecto.create --quiet",
       "inside": "mix.exs:193",
+      "needs": {
+        "services": [
+          {
+            "name": "postgres",
+            "at": "config/test.exs:92"
+          }
+        ]
+      },
       "what": "Creates the test database.",
       "in_daodan": "not measured"
     },
@@ -595,6 +657,14 @@
       "declared_in": "mix.exs:193",
       "has": "ecto.load --skip-if-loaded",
       "inside": "mix.exs:193",
+      "needs": {
+        "services": [
+          {
+            "name": "postgres",
+            "at": "config/test.exs:92"
+          }
+        ]
+      },
       "what": "Loads the schema dump into the test database.",
       "in_daodan": "not measured"
     },
@@ -611,6 +681,14 @@
       "declared_in": "mix.exs:193",
       "has": "\"ecto.migrate\"",
       "inside": "mix.exs:193",
+      "needs": {
+        "services": [
+          {
+            "name": "postgres",
+            "at": "config/test.exs:92"
+          }
+        ]
+      },
       "what": "Applies the migrations to the test database.",
       "in_daodan": "not measured"
     },
@@ -647,6 +725,7 @@
       "declared_in": "mix.exs:189",
       "has": "esbuild hexpm --minify",
       "inside": "mix.exs:187",
+      "configured_in": "config/config.exs:183",
       "what": "Bundles the JavaScript.",
       "in_daodan": "not measured"
     },
@@ -665,6 +744,7 @@
       "declared_in": "mix.exs:190",
       "has": "tailwind default --minify",
       "inside": "mix.exs:187",
+      "configured_in": "config/config.exs:192",
       "what": "Builds the style sheet.",
       "in_daodan": "not measured"
     },
@@ -815,7 +895,8 @@
       "has": "mix download_geoip",
       "configured_in": "lib/mix/tasks/download_geoip.ex:23",
       "what": "Downloads the geolocation database for a deployment without the image.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "It takes --output for the file and --month for the month (lib/mix/tasks/download_geoip.ex:27); without a month it falls back to the previous one when the current file is not published yet."
     },
     {
       "kind": "builds",
@@ -832,6 +913,7 @@
       "grade": "dichiarato",
       "declared_in": "Dockerfile:66",
       "has": "sentry.package_source_code + release",
+      "configured_in": "mix.exs:199",
       "needs": {
         "env": [
           {
@@ -886,8 +968,16 @@
       "from_docs": true,
       "declared_in": "README.md:46",
       "has": "mix do ecto.create + ecto.migrate",
+      "needs": {
+        "services": [
+          {
+            "name": "postgres",
+            "at": "config/dev.exs:110"
+          }
+        ]
+      },
       "what": "Creates and migrates the development database.",
-      "note": "The alias of mix.exs loads the dump before migrating; whether the migrations alone build the database was not established.",
+      "note": "The alias of mix.exs loads the dump of the schema before migrating. The 222 migrations start from the first tables (priv/repo/migrations/20140128201839_add_users_table.exs:5) and so do not need it; whether they all still apply to an empty database is known only by running them.",
       "in_daodan": "not measured"
     },
     {
@@ -921,6 +1011,12 @@
       ],
       "surface": "web",
       "needs": {
+        "tools": [
+          {
+            "name": "git",
+            "at": "lib/hexpm/diff/generator.ex:227"
+          }
+        ],
         "services": [
           {
             "name": "postgres",
@@ -981,8 +1077,26 @@
       "configured_in": "config/dev.exs:63",
       "port": 4000,
       "port_in": "config/dev.exs:64",
+      "ports": [
+        {
+          "service": "website and API",
+          "port": 4000,
+          "port_in": "config/dev.exs:64"
+        },
+        {
+          "service": "metrics",
+          "port": 9568,
+          "port_in": "config/dev.exs:117"
+        }
+      ],
       "surface": "web",
       "needs": {
+        "tools": [
+          {
+            "name": "git",
+            "at": "lib/hexpm/diff/generator.ex:227"
+          }
+        ],
         "services": [
           {
             "name": "postgres",
@@ -996,6 +1110,26 @@
           }
         ]
       },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "docker-compose",
+            "up",
+            "-d",
+            "db"
+          ],
+          "declared_in": "README.md:40"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "mix",
+            "setup"
+          ],
+          "declared_in": "README.md:15"
+        }
+      ],
       "what": "Starts the same server with a console.",
       "in_daodan": "not measured"
     },
@@ -1267,6 +1401,12 @@
       "why": "The release has its own start command, and the code starts the worker part when HEXPM_MODE is worker; no file writes the two together.",
       "port": null,
       "needs": {
+        "tools": [
+          {
+            "name": "git",
+            "at": "lib/hexpm/diff/generator.ex:227"
+          }
+        ],
         "services": [
           {
             "name": "postgres",
@@ -1351,8 +1491,353 @@
         ]
       },
       "what": "Starts the worker part of the production release: queues, schedules and queue consumers.",
-      "note": "It also needs every variable of the web start that config/runtime.exs reads between lines 63 and 155, and the database's and the node's.",
+      "note": "It also needs every variable of the web start that config/runtime.exs reads between lines 63 and 155, and the database's and the node's. bin/hexpm exists only inside the release (in the image, its root is /app, Dockerfile:80).",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "hexpm",
+      "root": ".",
+      "argv": [
+        "docker",
+        "build",
+        "."
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:5",
+      "has": "FROM hexpm/elixir:",
+      "also_in": [
+        ".github/workflows/main.yml:287"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "Dockerfile:5"
+          }
+        ]
+      },
+      "what": "Builds the image of the production release.",
+      "note": "The image declares no command and no port. The build downloads the Hex packages, esbuild, Tailwind and the geolocation database.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "hexpm",
+      "root": ".",
+      "argv": [
+        "bin/hexpm",
+        "eval",
+        "Hexpm.ReleaseTasks.migrate()"
+      ],
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": [
+        "lib/hexpm/release_tasks.ex:29",
+        "mix.exs:199",
+        "lib/hexpm/release_tasks.ex:141"
+      ],
+      "why": "The function is written to run on the release without the application, and eval is the own command of a Mix release that runs one; no file of the repository writes the call.",
+      "needs": {
+        "services": [
+          {
+            "name": "postgres",
+            "at": "lib/hexpm/repo.ex:130"
+          }
+        ],
+        "commands": [
+          {
+            "name": "mix release",
+            "at": "Dockerfile:66"
+          }
+        ],
+        "env": [
+          {
+            "name": "HEXPM_DATABASE_URL",
+            "at": "lib/hexpm/repo.ex:130"
+          }
+        ]
+      },
+      "what": "Applies the migrations from the production release, one node at a time.",
+      "note": "An advisory lock serializes the nodes (lib/hexpm/release_tasks.ex:153). config/runtime.exs is read first, so it also needs every variable of the production start. bin/hexpm exists only inside the release (in the image, its root is /app, Dockerfile:80).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "hexpm",
+      "root": ".",
+      "argv": [
+        "bin/hexpm",
+        "eval",
+        "Hexpm.ReleaseTasks.rollback()"
+      ],
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": [
+        "lib/hexpm/release_tasks.ex:40",
+        "mix.exs:199"
+      ],
+      "why": "The function is written to run on the release without the application, and eval is the own command of a Mix release that runs one; no file of the repository writes the call.",
+      "needs": {
+        "services": [
+          {
+            "name": "postgres",
+            "at": "lib/hexpm/repo.ex:130"
+          }
+        ],
+        "commands": [
+          {
+            "name": "mix release",
+            "at": "Dockerfile:66"
+          }
+        ],
+        "env": [
+          {
+            "name": "HEXPM_DATABASE_URL",
+            "at": "lib/hexpm/repo.ex:130"
+          }
+        ]
+      },
+      "what": "Takes back the last migration from the production release.",
+      "note": "It takes --step, -n, --to or --all as arguments (lib/hexpm/release_tasks.ex:194). It also needs every variable of the production start. bin/hexpm exists only inside the release (in the image, its root is /app, Dockerfile:80).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "hexpm",
+      "root": ".",
+      "argv": [
+        "bin/hexpm",
+        "eval",
+        "Hexpm.ReleaseTasks.seed()"
+      ],
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": [
+        "lib/hexpm/release_tasks.ex:51",
+        "mix.exs:199"
+      ],
+      "why": "The function is written to run on the release without the application, and eval is the own command of a Mix release that runs one; no file of the repository writes the call.",
+      "needs": {
+        "services": [
+          {
+            "name": "postgres",
+            "at": "lib/hexpm/repo.ex:130"
+          }
+        ],
+        "commands": [
+          {
+            "name": "mix release",
+            "at": "Dockerfile:66"
+          }
+        ],
+        "env": [
+          {
+            "name": "HEXPM_DATABASE_URL",
+            "at": "lib/hexpm/repo.ex:130"
+          }
+        ]
+      },
+      "what": "Migrates the database and writes the sample data from the production release.",
+      "note": "It evaluates priv/repo/seeds.exs of the release (lib/hexpm/release_tasks.ex:218). It also needs every variable of the production start. bin/hexpm exists only inside the release (in the image, its root is /app, Dockerfile:80).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "hexpm",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc",
+        "job": "docker",
+        "step": 5,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/main.yml:287",
+      "has": "docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc",
+      "configured_in": "Dockerfile:1",
+      "needs": {
+        "env": [
+          {
+            "name": "PROJECT_ID",
+            "at": ".github/workflows/main.yml:290"
+          },
+          {
+            "name": "IMAGE_NAME",
+            "at": ".github/workflows/main.yml:290"
+          },
+          {
+            "name": "COMMIT_SHORT_SHA",
+            "at": ".github/workflows/main.yml:290"
+          },
+          {
+            "name": "SERVICE_ACCOUNT",
+            "at": ".github/workflows/main.yml:294"
+          },
+          {
+            "name": "WORKLOAD_IDENTITY_PROVIDER",
+            "at": ".github/workflows/main.yml:276"
+          }
+        ]
+      },
+      "what": "Builds the arm64 image and pushes it to gcr.io/hexpm-prod/hexpm with the short commit as its tag.",
+      "note": "It pushes on every branch push of this repository, when the secret of the service account is there (.github/workflows/main.yml:294); on a pull request from a fork it only builds. BuildKit takes the source from the Git address of the commit, with no checkout (line 261).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "hexpm",
+      "root": ".",
+      "argv": [
+        "mix",
+        "format",
+        "--check-formatted"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/main.yml:78",
+      "has": "mix format --check-formatted",
+      "what": "Checks the format of the Elixir code without changing the files.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "hexpm",
+      "root": ".",
+      "argv": [
+        "curl",
+        "-sf",
+        "-X",
+        "POST",
+        "$api",
+        "-H",
+        "Authorization: Bearer $SENTRY_AUTH_TOKEN",
+        "-H",
+        "Content-Type: application/json",
+        "-d",
+        "$refs_payload",
+        "||"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/main.yml:311",
+      "has": "curl -sf -X POST \"$api\"",
+      "also_in": [
+        ".github/workflows/main.yml:315"
+      ],
+      "what": "Registers the new version at Sentry as a release, with its commit.",
+      "in_daodan": "not measured",
+      "shell": true
+    },
+    {
+      "kind": "checks",
+      "unit": "hexpm",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "github/codeql-action/analyze@33d7b85da1a04171e211befe2c739303b9a4c066"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/codeql.yml:37",
+      "has": "github/codeql-action/analyze@33d7b85da1a04171e211befe2c739303b9a4c066",
+      "also_in": [
+        ".github/workflows/codeql.yml:32"
+      ],
+      "what": "Scans the GitHub workflows for security problems with CodeQL.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "hexpm",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "zizmorcore/zizmor-action@45d7276c9ca790aabd705e31ca99c6185c3e76dd"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/codeql.yml:53",
+      "has": "zizmorcore/zizmor-action@45d7276c9ca790aabd705e31ca99c6185c3e76dd",
+      "what": "Checks the security of the GitHub workflows with zizmor.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "hexpm",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/dependency-review-action@a1d282b36b6f3519aa1f3fc636f609c47dddb294"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/dependency-review.yml:24",
+      "has": "actions/dependency-review-action@a1d282b36b6f3519aa1f3fc636f609c47dddb294",
+      "what": "Checks the dependencies that a pull request adds or changes for known vulnerabilities.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "hexpm",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "erlef/mix-dependency-submission@c5bd30a0e18822272a914adb7fb153866d491baf"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/dependency-submission.yml:28",
+      "has": "erlef/mix-dependency-submission@c5bd30a0e18822272a914adb7fb153866d491baf",
+      "what": "Sends the Mix dependencies to GitHub, which watches them for known vulnerabilities.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "hexpm",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "package-ecosystem: \"mix\""
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".github/dependabot.yml:14",
+      "has": "package-ecosystem: \"mix\"",
+      "also_in": [
+        ".github/dependabot.yml:3"
+      ],
+      "what": "Opens every week the pull requests that update the Mix dependencies and the actions of the workflows.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "hexpm",
+      "root": ".",
+      "argv": [
+        "AdminTasks.remove_user(\"spammer\")"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "lib/hexpm/admin_tasks.ex:24",
+      "has": "AdminTasks.remove_user(\"spammer\")",
+      "also_in": [
+        "lib/hexpm/admin_tasks.ex:16",
+        "lib/hexpm/admin_tasks.ex:20",
+        "lib/hexpm/admin_tasks.ex:28"
+      ],
+      "what": "Typed in the console of the application, removes a user; the other functions of the module manage users, packages, organizations and the search in the same way.",
+      "in_daodan": "not measured",
+      "note": "It is an Elixir function with arguments, not a command of the shell; many of them erase live data."
     }
   ],
   "environment": [
@@ -1365,15 +1850,31 @@
       "used_for": [
         "tests",
         "starts",
-        "builds"
+        "builds",
+        "prepares"
       ],
-      "read_in": "mix.exs:9",
+      "read_in": [
+        "mix.exs:9",
+        "mix.exs:11",
+        "mix.exs:12",
+        "mix.exs:23",
+        "mix.exs:44",
+        "mix.exs:150",
+        "config/config.exs:209",
+        "lib/hexpm/application.ex:4",
+        "lib/hexpm_web/router.ex:158"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [
         {
           "where": "ci",
           "at": ".github/workflows/main.yml:91",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/main.yml:215",
           "how": "literal"
         },
         {
@@ -1422,7 +1923,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/main.yml:233",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1441,8 +1942,8 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/main.yml:175",
-      "required": true,
+      "read_in": null,
+      "required": false,
       "default_in": null,
       "set_in": [
         {
@@ -1451,7 +1952,7 @@
           "how": "literal"
         }
       ],
-      "what": "Where the Hex client's suite finds this project; read in the client's repository."
+      "what": "Where the Hex client's suite finds this project; read in the client's repository, which alone says whether it is mandatory."
     },
     {
       "name": "HEX_CORE_PATH",
@@ -1527,7 +2028,13 @@
       "read_in": "config/runtime.exs:22",
       "required": false,
       "default_in": "config/runtime.exs:22",
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "README.md:236",
+          "how": "literal"
+        }
+      ],
       "what": "Requires a person's approval for every publication."
     },
     {
@@ -1661,7 +2168,10 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "config/runtime.exs:57",
+      "read_in": [
+        "config/runtime.exs:57",
+        "lib/hexpm/application.ex:36"
+      ],
       "required": false,
       "default_in": "config/runtime.exs:58",
       "set_in": [],
@@ -1674,9 +2184,13 @@
         "hexpm"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "prepares"
       ],
-      "read_in": "lib/hexpm/repo.ex:130",
+      "read_in": [
+        "lib/hexpm/repo.ex:130",
+        "lib/hexpm/repo.ex:79"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [],
@@ -1812,7 +2326,10 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "config/runtime.exs:70",
+      "read_in": [
+        "config/runtime.exs:70",
+        "config/runtime.exs:147"
+      ],
       "required": true,
       "default_in": null,
       "set_in": [],
@@ -2084,7 +2601,12 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "config/runtime.exs:94",
+      "read_in": [
+        "config/runtime.exs:94",
+        "config/runtime.exs:151",
+        "config/runtime.exs:204",
+        "config/runtime.exs:207"
+      ],
       "required": true,
       "default_in": null,
       "set_in": [],
@@ -2355,7 +2877,10 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "config/runtime.exs:120",
+      "read_in": [
+        "config/runtime.exs:120",
+        "config/dev.exs:130"
+      ],
       "required": true,
       "feature": "GitHub sign-in, in development",
       "default_in": null,
@@ -2371,7 +2896,10 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "config/runtime.exs:121",
+      "read_in": [
+        "config/runtime.exs:121",
+        "config/dev.exs:131"
+      ],
       "required": true,
       "feature": "GitHub sign-in, in development",
       "default_in": null,
@@ -2561,7 +3089,10 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "config/runtime.exs:220",
+      "read_in": [
+        "config/runtime.exs:220",
+        "config/runtime.exs:221"
+      ],
       "required": true,
       "default_in": null,
       "set_in": [],
@@ -2853,9 +3384,139 @@
       "what": "Production only: namespace of the pod, part of the node's name."
     },
     {
+      "name": "POD_A_RECORD",
+      "secret": false,
+      "units": [
+        "hexpm"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "rel/env.sh.eex:13",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "rel/env.sh.eex:11",
+          "how": "reference"
+        }
+      ],
+      "what": "Production only: the pod's address with dashes, part of the node's name; the release's own script computes it from POD_IP."
+    },
+    {
+      "name": "RELEASE_COOKIE",
+      "secret": true,
+      "units": [
+        "hexpm"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "rel/env.sh.eex:10",
+          "how": "reference"
+        }
+      ],
+      "what": "Cookie of the Erlang distribution, read by the start script of a Mix release; it takes the value of COOKIE."
+    },
+    {
+      "name": "RELEASE_DISTRIBUTION",
+      "secret": false,
+      "units": [
+        "hexpm"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "rel/env.sh.eex:12",
+          "how": "literal"
+        }
+      ],
+      "what": "Kind of node names, read by the start script of a Mix release."
+    },
+    {
+      "name": "RELEASE_NODE",
+      "secret": false,
+      "units": [
+        "hexpm"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "rel/env.sh.eex:13",
+          "how": "reference"
+        }
+      ],
+      "what": "Name of the node, read by the start script of a Mix release; made of the pod's address and namespace."
+    },
+    {
+      "name": "NODE_PATH",
+      "secret": false,
+      "units": [
+        "hexpm"
+      ],
+      "used_for": [
+        "builds",
+        "starts"
+      ],
+      "read_in": "config/config.exs:189",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "config",
+          "at": "config/config.exs:189",
+          "how": "reference"
+        }
+      ],
+      "what": "Where esbuild finds the JavaScript of the Elixir dependencies: the deps folder."
+    },
+    {
+      "name": "GIT_DIR",
+      "secret": false,
+      "units": [
+        "hexpm"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": "lib/hexpm/diff/generator.ex:227",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "code",
+          "at": "lib/hexpm/diff/generator.ex:227",
+          "how": "literal"
+        }
+      ],
+      "what": "Given by the server itself to the git command that compares two versions: it names no repository, so git ignores one around the working folder."
+    },
+    {
       "name": "ELIXIR_VERSION",
       "secret": false,
-      "units": [],
+      "units": [
+        "hexpm"
+      ],
       "used_for": [
         "builds"
       ],
@@ -2874,7 +3535,9 @@
     {
       "name": "ERLANG_VERSION",
       "secret": false,
-      "units": [],
+      "units": [
+        "hexpm"
+      ],
       "used_for": [
         "builds"
       ],
@@ -2893,11 +3556,16 @@
     {
       "name": "DEBIAN_VERSION",
       "secret": false,
-      "units": [],
+      "units": [
+        "hexpm"
+      ],
       "used_for": [
         "builds"
       ],
-      "read_in": "Dockerfile:5",
+      "read_in": [
+        "Dockerfile:5",
+        "Dockerfile:69"
+      ],
       "required": false,
       "default_in": "Dockerfile:3",
       "set_in": [
@@ -2912,7 +3580,9 @@
     {
       "name": "GEOIP_MONTH",
       "secret": false,
-      "units": [],
+      "units": [
+        "hexpm"
+      ],
       "used_for": [
         "builds",
         "prepares"
@@ -2933,7 +3603,10 @@
         "builds",
         "starts"
       ],
-      "read_in": "config/runtime.exs:140",
+      "read_in": [
+        "config/runtime.exs:140",
+        "Dockerfile:98"
+      ],
       "required": false,
       "default_in": "Dockerfile:96",
       "set_in": [
@@ -2953,7 +3626,9 @@
     {
       "name": "GIT_AUTHOR",
       "secret": false,
-      "units": [],
+      "units": [
+        "hexpm"
+      ],
       "used_for": [
         "builds",
         "starts"
@@ -2978,13 +3653,15 @@
     {
       "name": "HOME",
       "secret": false,
-      "units": [],
+      "units": [
+        "hexpm"
+      ],
       "used_for": [
         "starts"
       ],
-      "read_in": "Dockerfile:88",
+      "read_in": null,
       "required": false,
-      "default_in": "Dockerfile:88",
+      "default_in": null,
       "set_in": [
         {
           "where": "dockerfile",
@@ -2992,19 +3669,21 @@
           "how": "literal"
         }
       ],
-      "what": "Home of the image's user."
+      "what": "Home of the image's user. The Erlang virtual machine and the other programs of the container read it; no line of the project does."
     },
     {
       "name": "LANG",
       "secret": false,
-      "units": [],
+      "units": [
+        "hexpm"
+      ],
       "used_for": [
         "builds",
         "starts"
       ],
-      "read_in": "Dockerfile:7",
+      "read_in": null,
       "required": false,
-      "default_in": "Dockerfile:7",
+      "default_in": null,
       "set_in": [
         {
           "where": "dockerfile",
@@ -3017,12 +3696,14 @@
           "how": "literal"
         }
       ],
-      "what": "Locale of the image."
+      "what": "Locale of the build image and of the final image. The Erlang virtual machine and the other programs of the container read it; no line of the project does."
     },
     {
       "name": "IMAGE_NAME",
       "secret": false,
-      "units": [],
+      "units": [
+        "hexpm"
+      ],
       "used_for": [
         "release"
       ],
@@ -3041,11 +3722,16 @@
     {
       "name": "PROJECT_ID",
       "secret": false,
-      "units": [],
+      "units": [
+        "hexpm"
+      ],
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/main.yml:274",
+      "read_in": [
+        ".github/workflows/main.yml:274",
+        ".github/workflows/main.yml:290"
+      ],
       "required": true,
       "default_in": null,
       "set_in": [
@@ -3060,11 +3746,19 @@
     {
       "name": "SERVICE_ACCOUNT",
       "secret": true,
-      "units": [],
+      "units": [
+        "hexpm"
+      ],
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/main.yml:275",
+      "read_in": [
+        ".github/workflows/main.yml:275",
+        ".github/workflows/main.yml:271",
+        ".github/workflows/main.yml:280",
+        ".github/workflows/main.yml:294",
+        ".github/workflows/main.yml:306"
+      ],
       "required": false,
       "feature": "push of the image",
       "default_in": null,
@@ -3075,12 +3769,14 @@
           "how": "secret"
         }
       ],
-      "what": "Google service account that pushes the image; without it the image is built and not pushed."
+      "what": "Google service account that pushes the image, from the repository secret GCLOUD_SERVICE_ACCOUNT; without it the image is built and not pushed."
     },
     {
       "name": "WORKLOAD_IDENTITY_PROVIDER",
       "secret": true,
-      "units": [],
+      "units": [
+        "hexpm"
+      ],
       "used_for": [
         "release"
       ],
@@ -3095,16 +3791,22 @@
           "how": "secret"
         }
       ],
-      "what": "Google identity pool for the push."
+      "what": "Google identity pool for the push, from the repository secret GCLOUD_WORKFLOW_IDENTITY_POOL_PROVIDER."
     },
     {
       "name": "SENTRY_AUTH_TOKEN",
       "secret": true,
-      "units": [],
+      "units": [
+        "hexpm"
+      ],
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/main.yml:312",
+      "read_in": [
+        ".github/workflows/main.yml:312",
+        ".github/workflows/main.yml:306",
+        ".github/workflows/main.yml:316"
+      ],
       "required": false,
       "feature": "release at Sentry",
       "default_in": null,
@@ -3120,11 +3822,18 @@
     {
       "name": "COMMIT_SHORT_SHA",
       "secret": false,
-      "units": [],
+      "units": [
+        "hexpm"
+      ],
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/main.yml:290",
+      "read_in": [
+        ".github/workflows/main.yml:290",
+        ".github/workflows/main.yml:292",
+        ".github/workflows/main.yml:309",
+        ".github/workflows/main.yml:310"
+      ],
       "required": true,
       "default_in": null,
       "set_in": [
@@ -3139,12 +3848,14 @@
     {
       "name": "POSTGRES_USER",
       "secret": false,
-      "units": [],
+      "units": [
+        "hexpm"
+      ],
       "used_for": [
         "prepares",
         "tests"
       ],
-      "read_in": "docker-compose.yaml:5",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3155,21 +3866,33 @@
         },
         {
           "where": "ci",
+          "at": ".github/workflows/main.yml:31",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
           "at": ".github/workflows/main.yml:97",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/main.yml:153",
           "how": "literal"
         }
       ],
-      "what": "User of the database's container."
+      "what": "User of the database's container; the image reads it."
     },
     {
       "name": "POSTGRES_PASSWORD",
       "secret": true,
-      "units": [],
+      "units": [
+        "hexpm"
+      ],
       "used_for": [
         "prepares",
         "tests"
       ],
-      "read_in": "docker-compose.yaml:6",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -3180,39 +3903,63 @@
         },
         {
           "where": "ci",
+          "at": ".github/workflows/main.yml:32",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
           "at": ".github/workflows/main.yml:98",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/main.yml:154",
           "how": "literal"
         }
       ],
-      "what": "Password of the database's container."
+      "what": "Password of the database's container; the image reads it."
     },
     {
       "name": "POSTGRES_DB",
       "secret": false,
-      "units": [],
+      "units": [
+        "hexpm"
+      ],
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/main.yml:99",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
         {
           "where": "ci",
+          "at": ".github/workflows/main.yml:33",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
           "at": ".github/workflows/main.yml:99",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/main.yml:155",
           "how": "literal"
         }
       ],
-      "what": "First database of the CI container."
+      "what": "First database of the CI container; the image reads it."
     },
     {
       "name": "PGDATA",
       "secret": false,
-      "units": [],
+      "units": [
+        "hexpm"
+      ],
       "used_for": [
         "prepares"
       ],
-      "read_in": "docker-compose.yaml:7",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3222,7 +3969,106 @@
           "how": "literal"
         }
       ],
-      "what": "Data folder of the database's container."
+      "what": "Data folder of the database's container; the image reads it."
+    },
+    {
+      "name": "otp",
+      "secret": false,
+      "units": [
+        "hexpm"
+      ],
+      "used_for": [
+        "prepares",
+        "builds",
+        "tests"
+      ],
+      "read_in": [
+        ".github/workflows/main.yml:46",
+        ".github/workflows/main.yml:56",
+        ".github/workflows/main.yml:112",
+        ".github/workflows/main.yml:122"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/main.yml:24",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/main.yml:89",
+          "how": "literal"
+        }
+      ],
+      "what": "CI only: version of Erlang/OTP that the jobs install, and part of the keys of the cache."
+    },
+    {
+      "name": "elixir",
+      "secret": false,
+      "units": [
+        "hexpm"
+      ],
+      "used_for": [
+        "prepares",
+        "builds",
+        "tests"
+      ],
+      "read_in": [
+        ".github/workflows/main.yml:47",
+        ".github/workflows/main.yml:56",
+        ".github/workflows/main.yml:113",
+        ".github/workflows/main.yml:122"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/main.yml:25",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/main.yml:90",
+          "how": "literal"
+        }
+      ],
+      "what": "CI only: version of Elixir that the jobs install, and part of the keys of the cache."
+    },
+    {
+      "name": "GITHUB_SHA",
+      "secret": false,
+      "units": [
+        "hexpm"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/main.yml:265",
+        ".github/workflows/main.yml:309"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "Commit of the run, given by GitHub Actions: tag of the image and reference of the release at Sentry."
+    },
+    {
+      "name": "GITHUB_ENV",
+      "secret": false,
+      "units": [
+        "hexpm"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/main.yml:265",
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "File of the variables for the next steps, given by GitHub Actions."
     }
   ],
   "logins": [
@@ -3292,6 +4138,43 @@
       "interface": "Website",
       "unit": "hexpm",
       "method": "form",
+      "at": "lib/hexpm_web/templates/tfa_auth/show.html.heex:5",
+      "has": "~p\"/tfa\"",
+      "checked_at": "lib/hexpm_web/controllers/tfa_auth_controller.ex:21",
+      "account": {
+        "from": "fixture",
+        "env": [],
+        "at": "lib/hexpm/factory.ex:227",
+        "documented_in": null
+      },
+      "needed_for": [
+        "Second factor check"
+      ],
+      "what": "Asks for the code of the authenticator after the password; a recovery code takes its place (lib/hexpm_web/templates/tfa_recovery/show.html.heex:5). No seeded account has the second factor."
+    },
+    {
+      "interface": "Website",
+      "unit": "hexpm",
+      "method": "form",
+      "at": "lib/hexpm_web/templates/sudo/show.html.heex:48",
+      "has": "~p\"/sudo\"",
+      "checked_at": "lib/hexpm_web/controllers/sudo_controller.ex:220",
+      "account": {
+        "from": "seed",
+        "env": [],
+        "at": "priv/repo/seeds.exs:47",
+        "user": "eric",
+        "documented_in": null
+      },
+      "needed_for": [
+        "Identity confirmation before a sensitive action"
+      ],
+      "what": "Asks a signed-in person again for the password, the code or GitHub before a sensitive action; development turns it off (config/dev.exs:25)."
+    },
+    {
+      "interface": "Website",
+      "unit": "hexpm",
+      "method": "form",
       "at": "lib/hexpm_web/templates/login/show.html.heex:9",
       "has": "~p\"/login\"",
       "checked_at": "lib/hexpm/accounts/auth.ex:98",
@@ -3302,9 +4185,10 @@
         "documented_in": null
       },
       "needed_for": [
-        "tests of hexpm"
+        "Password sign-in"
       ],
-      "what": "The tests create a user with the factory; most put its session into the connection (test/support/conn_case.ex:53) without the form."
+      "what": "The tests create a user with the factory; most put its session into the connection (test/support/conn_case.ex:53) without the form.",
+      "note": "Command context · tests of hexpm."
     },
     {
       "interface": "Website",
@@ -3323,7 +4207,8 @@
       },
       "external": "GitHub OAuth",
       "needed_for": [
-        "GitHub sign-in"
+        "GitHub sign-in",
+        "GitHub account connection"
       ],
       "what": "Signs in with a GitHub account; in development it needs an OAuth client of one's own."
     },
@@ -3401,9 +4286,28 @@
         "at": "lib/hexpm/factory.ex:46"
       },
       "needed_for": [
-        "tests of hexpm"
+        "Test run in CI"
       ],
-      "what": "The tests create keys with the factory."
+      "what": "The tests create keys with the factory.",
+      "note": "Command context · tests of hexpm."
+    },
+    {
+      "interface": null,
+      "unit": "hexpm",
+      "method": "api key",
+      "at": "lib/hexpm_web/router.ex:734",
+      "has": "/oauth/token",
+      "checked_at": "lib/hexpm_web/controllers/api/oauth_controller.ex:252",
+      "account": {
+        "from": "seed",
+        "env": [],
+        "at": "priv/repo/seeds.exs:51",
+        "user": "eric"
+      },
+      "needed_for": [
+        "API key exchange for a token"
+      ],
+      "what": "Exchanges an API key, sent as the secret of the client, for a short-lived OAuth token; the seeds give a key to the account eric and create the public client of the Hex command."
     },
     {
       "interface": null,
@@ -3422,7 +4326,26 @@
         "Device authorization of a client",
         "OAuth authorization code grant"
       ],
-      "what": "Calls the API with an OAuth token; the seeds create the client of the Hex command, and a person of the website grants it."
+      "what": "Calls the API with an OAuth token; the seeds create the client of the Hex command, and a person of the website grants it. A write of an account with the second factor also needs its code in the header X-Hex-OTP (lib/hexpm_web/auth_helpers.ex:184)."
+    },
+    {
+      "interface": null,
+      "unit": "hexpm",
+      "method": "token",
+      "at": "lib/hexpm_web/router.ex:734",
+      "has": "/oauth/token",
+      "checked_at": "lib/hexpm/oauth/clients.ex:172",
+      "account": {
+        "from": "seed",
+        "env": [],
+        "at": "priv/repo/seeds.exs:23",
+        "user": "Bob"
+      },
+      "needed_for": [
+        "OAuth authorization code grant",
+        "OAuth token refresh"
+      ],
+      "what": "A confidential client proves itself with its own secret when it asks for or refreshes a token; the seeds create the client Bob, limited to api:read."
     },
     {
       "interface": null,
@@ -3509,13 +4432,7 @@
       "class": "no_debug",
       "unit": "hexpm",
       "what": "No debug command",
-      "why": "No file declares one, and the runtime is not among those whose attaching is a documented convention of this reference; iex -S mix phx.server is a start with a console."
-    },
-    {
-      "class": "other_kind",
-      "unit": "hexpm",
-      "what": "mix format --check-formatted (.github/workflows/main.yml:78), the build and push of the image by an action (.github/workflows/main.yml:287), the release at Sentry with curl (.github/workflows/main.yml:311), the CodeQL, zizmor, dependency review and dependency submission workflows",
-      "why": "They format, scan or release. The image's build has no command words of its own: the action builds the Dockerfile, whose RUN lines are entries."
+      "why": "No file declares one: there is no .vscode, .idea or .run folder, no inspector or remote debugging flag and no breakpoint. In development the server mounts Tidewave (lib/hexpm_web/endpoint.ex:41) and the runtime dashboard, and iex -S mix phx.server is a start with a console."
     },
     {
       "class": "port_not_declared",
@@ -3527,7 +4444,7 @@
       "class": "outside_repository",
       "unit": "hexpm",
       "what": "The start, the worker's deployment, the migrations at deploy and the values of the production variables",
-      "why": "The image declares no command; README.md and .github/workflows/main.yml:301 name hexpm-ops, another repository. lib/hexpm/release_tasks.ex:141 says every pod migrates at boot, and no file here calls it."
+      "why": "The image declares no command; README.md:202 and .github/workflows/main.yml:301 name hexpm-ops, another repository. lib/hexpm/release_tasks.ex:141 says every pod migrates at boot, and no file here calls it: the calls of the release tasks are proposals."
     },
     {
       "class": "outside_repository",
@@ -3538,8 +4455,8 @@
     {
       "class": "outside_repository",
       "unit": "hexpm",
-      "what": "The billing service and the Stripe command that forwards its webhooks (README.md:150 and README.md:163)",
-      "why": "They are in the hexpm_billing repository and on the developer's machine; no test of this repository uses them."
+      "what": "The billing service (README.md:161 to 163), the Stripe command line that forwards its webhooks (README.md:134, 135, 150 and 175) and ChromeDriver (README.md:169)",
+      "why": "They are in the hexpm_billing repository and on the developer's machine, and serve the integration tests that README.md:182 names; no test of this repository uses them."
     },
     {
       "class": "external_account_required",
@@ -3556,8 +4473,8 @@
     {
       "class": "secret_in_source",
       "unit": "hexpm",
-      "what": "Development and test secrets in the configuration: config/dev.exs:28, 29, 39, 44, 49, 70, 71 and 108, config/hex.exs:4, 5, 13, 29, 30 and 34, config/test.exs:17, 18, 27, 33, 39, 40, 71, 72, 90 and 104",
-      "why": "Signing keys, passwords of the local database and of the dashboard, salts and cookie secrets are written as literals; production takes its own from variables."
+      "what": "Development and test secrets in the configuration: config/dev.exs:28, 29, 44, 49, 70, 71 and 108, config/hex.exs:4, 5, 29, 30 and 34, config/test.exs:17, 18, 33, 39, 40, 71, 72, 90 and 104; and the private key files test/fixtures/private.pem, which config/dev.exs:39, config/hex.exs:13 and config/test.exs:27 read, and test/fixtures/varsel_private.pem",
+      "why": "Signing keys, passwords of the local database and of the dashboard, salts and cookie secrets are written in the repository; production takes its own from variables."
     },
     {
       "class": "secret_in_source",
@@ -3574,7 +4491,7 @@
     {
       "class": "secret_in_source",
       "unit": "hexpm",
-      "what": "Password, keys and client secret of the sample accounts in priv/repo/seeds.exs:12, 27, 39 and 54, and the password of the factory in lib/hexpm/factory.ex:6",
+      "what": "Passwords of the sample accounts in priv/repo/seeds.exs:49, 66, 74, 82, 90 and 97, their API keys in the comments of lines 39 and 54, the client secret of line 27, and the password, the authenticator's seed and the recovery codes of the factory in lib/hexpm/factory.ex:6, 239, 243 and 248",
       "why": "Literals of the development and test data."
     },
     {
@@ -3600,6 +4517,12 @@
       "unit": "hexpm",
       "what": "The version of PostgreSQL the project needs",
       "why": "Compose uses 14 (docker-compose.yaml:3), CI 18 (.github/workflows/main.yml:95) and README.md:25 says 9.4 or later."
+    },
+    {
+      "class": "not_established",
+      "unit": "hexpm",
+      "what": "Hexpm.ReleaseTasks.script (lib/hexpm/release_tasks.ex:18)",
+      "why": "It evaluates a file of priv/scripts that its first argument names (lib/hexpm/release_tasks.ex:234); the repository has no such folder and no caller, so there is no command to write."
     }
   ]
 }

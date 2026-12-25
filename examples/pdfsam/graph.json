@@ -1558,79 +1558,79 @@
     {
       "from": "org.pdfsam:pdfsam-core",
       "to": "org.pdfsam:pdfsam-merge",
-      "kind": "dependency",
+      "kind": "embeds",
       "declared_in": "pdfsam-core/src/main/java/org/pdfsam/core/context/ApplicationRuntimeState.java:66",
-      "via": "spi"
+      "via": "SPI provider loaded into the process"
     },
     {
       "from": "org.pdfsam:pdfsam-core",
       "to": "org.pdfsam:pdfsam-simple-split",
-      "kind": "dependency",
+      "kind": "embeds",
       "declared_in": "pdfsam-core/src/main/java/org/pdfsam/core/context/ApplicationRuntimeState.java:66",
-      "via": "spi"
+      "via": "SPI provider loaded into the process"
     },
     {
       "from": "org.pdfsam:pdfsam-core",
       "to": "org.pdfsam:pdfsam-split-by-size",
-      "kind": "dependency",
+      "kind": "embeds",
       "declared_in": "pdfsam-core/src/main/java/org/pdfsam/core/context/ApplicationRuntimeState.java:66",
-      "via": "spi"
+      "via": "SPI provider loaded into the process"
     },
     {
       "from": "org.pdfsam:pdfsam-core",
       "to": "org.pdfsam:pdfsam-split-by-bookmarks",
-      "kind": "dependency",
+      "kind": "embeds",
       "declared_in": "pdfsam-core/src/main/java/org/pdfsam/core/context/ApplicationRuntimeState.java:66",
-      "via": "spi"
+      "via": "SPI provider loaded into the process"
     },
     {
       "from": "org.pdfsam:pdfsam-core",
       "to": "org.pdfsam:pdfsam-alternate-mix",
-      "kind": "dependency",
+      "kind": "embeds",
       "declared_in": "pdfsam-core/src/main/java/org/pdfsam/core/context/ApplicationRuntimeState.java:66",
-      "via": "spi"
+      "via": "SPI provider loaded into the process"
     },
     {
       "from": "org.pdfsam:pdfsam-core",
       "to": "org.pdfsam:pdfsam-rotate",
-      "kind": "dependency",
+      "kind": "embeds",
       "declared_in": "pdfsam-core/src/main/java/org/pdfsam/core/context/ApplicationRuntimeState.java:66",
-      "via": "spi"
+      "via": "SPI provider loaded into the process"
     },
     {
       "from": "org.pdfsam:pdfsam-core",
       "to": "org.pdfsam:pdfsam-extract",
-      "kind": "dependency",
+      "kind": "embeds",
       "declared_in": "pdfsam-core/src/main/java/org/pdfsam/core/context/ApplicationRuntimeState.java:66",
-      "via": "spi"
+      "via": "SPI provider loaded into the process"
     },
     {
       "from": "org.pdfsam:pdfsam-core",
       "to": "org.pdfsam:pdfsam-backpages",
-      "kind": "dependency",
+      "kind": "embeds",
       "declared_in": "pdfsam-core/src/main/java/org/pdfsam/core/context/ApplicationRuntimeState.java:66",
-      "via": "spi"
+      "via": "SPI provider loaded into the process"
     },
     {
       "from": "org.pdfsam:pdfsam-gui",
       "to": "org.pdfsam:pdfsam-themes",
-      "kind": "dependency",
+      "kind": "embeds",
       "declared_in": "pdfsam-gui/src/main/java/org/pdfsam/gui/theme/Themes.java:41",
-      "via": "spi"
+      "via": "SPI provider loaded into the process"
     },
     {
       "from": "org.pdfsam:pdfsam-service",
       "to": "org.pdfsam:pdfsam-fonts",
-      "kind": "dependency",
+      "kind": "embeds",
       "declared_in": "pdfsam-fonts/src/main/java/module-info.java:27",
-      "via": "spi"
+      "via": "SPI provider loaded into the process"
     },
     {
       "from": "org.pdfsam:pdfsam-basic",
       "to": "org.pdfsam:pdfsam-gui",
-      "kind": "dependency",
+      "kind": "embeds",
       "declared_in": "pdfsam-gui/src/main/java/module-info.java:82",
-      "via": "spi"
+      "via": "SPI provider loaded into the process"
     },
     {
       "from": "pdfsam-basic/src/msi/CA/AddLine",
@@ -1638,6 +1638,146 @@
       "kind": "workspace-member",
       "declared_in": "pdfsam-basic/src/msi/CA/AddLine/AddLine.sln:4",
       "via": "solution project"
+    },
+    {
+      "from": "org.pdfsam:pdfsam-basic",
+      "to": "org.pdfsam:pdfsam-parent",
+      "kind": "build-dependency",
+      "declared_in": "pdfsam-basic/pom.xml:8",
+      "via": "Maven parent POM"
+    },
+    {
+      "from": "org.pdfsam:pdfsam-core",
+      "to": "org.pdfsam:pdfsam-parent",
+      "kind": "build-dependency",
+      "declared_in": "pdfsam-core/pom.xml:7",
+      "via": "Maven parent POM"
+    },
+    {
+      "from": "org.pdfsam:pdfsam-docs",
+      "to": "org.pdfsam:pdfsam-parent",
+      "kind": "build-dependency",
+      "declared_in": "pdfsam-docs/pom.xml:7",
+      "via": "Maven parent POM"
+    },
+    {
+      "from": "org.pdfsam:pdfsam-fonts",
+      "to": "org.pdfsam:pdfsam-parent",
+      "kind": "build-dependency",
+      "declared_in": "pdfsam-fonts/pom.xml:8",
+      "via": "Maven parent POM"
+    },
+    {
+      "from": "org.pdfsam:pdfsam-gui",
+      "to": "org.pdfsam:pdfsam-parent",
+      "kind": "build-dependency",
+      "declared_in": "pdfsam-gui/pom.xml:7",
+      "via": "Maven parent POM"
+    },
+    {
+      "from": "org.pdfsam:pdfsam-i18n",
+      "to": "org.pdfsam:pdfsam-parent",
+      "kind": "build-dependency",
+      "declared_in": "pdfsam-i18n/pom.xml:7",
+      "via": "Maven parent POM"
+    },
+    {
+      "from": "org.pdfsam:pdfsam-model",
+      "to": "org.pdfsam:pdfsam-parent",
+      "kind": "build-dependency",
+      "declared_in": "pdfsam-model/pom.xml:7",
+      "via": "Maven parent POM"
+    },
+    {
+      "from": "org.pdfsam:pdfsam-persistence",
+      "to": "org.pdfsam:pdfsam-parent",
+      "kind": "build-dependency",
+      "declared_in": "pdfsam-persistence/pom.xml:7",
+      "via": "Maven parent POM"
+    },
+    {
+      "from": "org.pdfsam:pdfsam-service",
+      "to": "org.pdfsam:pdfsam-parent",
+      "kind": "build-dependency",
+      "declared_in": "pdfsam-service/pom.xml:7",
+      "via": "Maven parent POM"
+    },
+    {
+      "from": "org.pdfsam:pdfsam-test",
+      "to": "org.pdfsam:pdfsam-parent",
+      "kind": "build-dependency",
+      "declared_in": "pdfsam-test/pom.xml:7",
+      "via": "Maven parent POM"
+    },
+    {
+      "from": "org.pdfsam:pdfsam-themes",
+      "to": "org.pdfsam:pdfsam-parent",
+      "kind": "build-dependency",
+      "declared_in": "pdfsam-themes/pom.xml:7",
+      "via": "Maven parent POM"
+    },
+    {
+      "from": "org.pdfsam:pdfsam-alternate-mix",
+      "to": "org.pdfsam:pdfsam-parent",
+      "kind": "build-dependency",
+      "declared_in": "pdfsam-tools/pdfsam-alternate-mix/pom.xml:7",
+      "via": "Maven parent POM"
+    },
+    {
+      "from": "org.pdfsam:pdfsam-backpages",
+      "to": "org.pdfsam:pdfsam-parent",
+      "kind": "build-dependency",
+      "declared_in": "pdfsam-tools/pdfsam-backpages/pom.xml:8",
+      "via": "Maven parent POM"
+    },
+    {
+      "from": "org.pdfsam:pdfsam-extract",
+      "to": "org.pdfsam:pdfsam-parent",
+      "kind": "build-dependency",
+      "declared_in": "pdfsam-tools/pdfsam-extract/pom.xml:8",
+      "via": "Maven parent POM"
+    },
+    {
+      "from": "org.pdfsam:pdfsam-merge",
+      "to": "org.pdfsam:pdfsam-parent",
+      "kind": "build-dependency",
+      "declared_in": "pdfsam-tools/pdfsam-merge/pom.xml:8",
+      "via": "Maven parent POM"
+    },
+    {
+      "from": "org.pdfsam:pdfsam-rotate",
+      "to": "org.pdfsam:pdfsam-parent",
+      "kind": "build-dependency",
+      "declared_in": "pdfsam-tools/pdfsam-rotate/pom.xml:8",
+      "via": "Maven parent POM"
+    },
+    {
+      "from": "org.pdfsam:pdfsam-simple-split",
+      "to": "org.pdfsam:pdfsam-parent",
+      "kind": "build-dependency",
+      "declared_in": "pdfsam-tools/pdfsam-simple-split/pom.xml:8",
+      "via": "Maven parent POM"
+    },
+    {
+      "from": "org.pdfsam:pdfsam-split-by-bookmarks",
+      "to": "org.pdfsam:pdfsam-parent",
+      "kind": "build-dependency",
+      "declared_in": "pdfsam-tools/pdfsam-split-by-bookmarks/pom.xml:8",
+      "via": "Maven parent POM"
+    },
+    {
+      "from": "org.pdfsam:pdfsam-split-by-size",
+      "to": "org.pdfsam:pdfsam-parent",
+      "kind": "build-dependency",
+      "declared_in": "pdfsam-tools/pdfsam-split-by-size/pom.xml:8",
+      "via": "Maven parent POM"
+    },
+    {
+      "from": "org.pdfsam:pdfsam-ui-components",
+      "to": "org.pdfsam:pdfsam-parent",
+      "kind": "build-dependency",
+      "declared_in": "pdfsam-ui-components/pom.xml:7",
+      "via": "Maven parent POM"
     }
   ],
   "externals": [
@@ -1667,7 +1807,8 @@
       ],
       "used_by": [
         "pdfsam-gui/src/main/java/org/pdfsam/gui/components/notification/NotificationsController.java::addShareNotification",
-        "pdfsam-gui/src/main/java/org/pdfsam/gui/components/content/about/AboutPane.java:119"
+        "pdfsam-gui/src/main/java/org/pdfsam/gui/components/content/about/AboutPane.java:119",
+        "pdfsam-gui/src/main/java/org/pdfsam/gui/io/NativeOpenUrlController.java:53"
       ]
     },
     {
@@ -1679,7 +1820,8 @@
       ],
       "used_by": [
         "pdfsam-gui/src/main/java/org/pdfsam/gui/components/notification/NotificationsController.java::addShareNotification",
-        "pdfsam-gui/src/main/java/org/pdfsam/gui/components/content/about/AboutPane.java:120"
+        "pdfsam-gui/src/main/java/org/pdfsam/gui/components/content/about/AboutPane.java:120",
+        "pdfsam-gui/src/main/java/org/pdfsam/gui/io/NativeOpenUrlController.java:53"
       ]
     },
     {
@@ -3062,6 +3204,29 @@
       "reads": [
         "pdfsam-basic/src/msi/CA/AddLine/AddLine/AddLine.csproj:72",
         "pdfsam-basic/src/msi/CA/AddLine/AddLine/AddLine.csproj:74"
+      ]
+    },
+    {
+      "key": "RUNNER_TEMP",
+      "declared_in": [],
+      "reads": [
+        ".github/workflows/release.yml:81",
+        ".github/workflows/release.yml:82"
+      ]
+    },
+    {
+      "key": "GITHUB_ENV",
+      "declared_in": [],
+      "reads": [
+        ".github/workflows/release.yml:82",
+        ".github/workflows/release.yml:75"
+      ]
+    },
+    {
+      "key": "GITHUB_PATH",
+      "declared_in": [],
+      "reads": [
+        ".github/workflows/release.yml:64"
       ]
     }
   ],

@@ -414,11 +414,16 @@ class ObserveTest(unittest.TestCase):
         for rel, text in files.items():
             (self.project / rel).parent.mkdir(parents=True, exist_ok=True)
             (self.project / rel).write_text(text, encoding="utf-8")
+        asked, _ = egress.preflight(str(self.project), preparation.toolchains([], required=["dotnet"])["hosts"])
+        for request in asked:
+            egress.respond(request["host"], str(self.project), "once")
         self.planned = {**dotnet.plan({}, sorted(files), files.get), "declared": {"hosts": ("nuget.corp.example",)}}
         pinned = preparation.NEEDS["dotnet"]
-        self.served = {dotnet.CECIL[0]: CECIL_PACKAGE, pinned["files"][0][0]: SDK}
+        mise = b"fixture for the project SDK installer"
+        self.served = {dotnet.CECIL[0]: CECIL_PACKAGE, pinned["files"][0][0]: SDK, preparation.MISE[0]: mise}
         cache = self.scratch / "cache"
         for patcher in (mock.patch.dict(os.environ, {"LOCALAPPDATA": str(cache), "XDG_CACHE_HOME": str(cache)}),
+                        mock.patch.object(preparation, "MISE", (preparation.MISE[0], digest(mise), "mise")),
                         mock.patch.object(dotnet, "CECIL", (dotnet.CECIL[0], digest(CECIL_PACKAGE), dotnet.CECIL[2])),
                         mock.patch.dict(preparation.NEEDS, {"dotnet": {**pinned, "files": [
                             (pinned["files"][0][0], digest(SDK), pinned["files"][0][2])]}}),
@@ -459,7 +464,7 @@ class ObserveTest(unittest.TestCase):
     def created(self) -> list[list[str]]:
         path = self.state / "calls.jsonl"
         calls = [json.loads(row) for row in path.read_text(encoding="utf-8").splitlines()] if path.exists() else []
-        return [call for call in calls if call[0] == "create"]
+        return [call for call in calls if call[0] == "create" and not any(w.endswith(":/dns") for w in call)]
 
     def test_the_tests_run_recorded_in_the_container_and_a_project_that_does_not_build_is_said(self):
         egress.respond("nuget.corp.example", str(self.project), "once")  # approved for this analysis: it opens only then

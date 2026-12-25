@@ -13,19 +13,48 @@
       ],
       "technologies": [
         "typescript",
-        "node.js",
+        "nodejs",
         "npm",
         "react",
         "react-reconciler",
         "yoga-layout",
+        "chalk",
         "tsx",
-        "node-pty"
+        "node-pty",
+        "sinon",
+        "ws",
+        "react-devtools-core",
+        "reactrouterdom",
+        "xo",
+        "prettier"
       ],
       "runnable": false,
       "description": "React renderer for building command-line interfaces, laid out with Yoga and drawn to the terminal.",
       "category": "module",
       "kind": "library",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "node",
+          "version": ">=22",
+          "declared_in": "package.json:15"
+        },
+        {
+          "tool": "node",
+          "version": "24, 22",
+          "declared_in": ".github/workflows/test.yml:9"
+        },
+        {
+          "tool": "node",
+          "version": "24",
+          "declared_in": ".github/workflows/windows.yml:14"
+        },
+        {
+          "tool": "typescript",
+          "version": "^5.8.3",
+          "declared_in": "package.json:100"
+        }
+      ]
     }
   ],
   "module_edges": [],
@@ -34,17 +63,42 @@
       "name": "React DevTools",
       "type": "servizio o API",
       "used_by": [
+        "src/is-devtools-reachable.ts:6",
         "src/devtools.ts:38"
-      ]
+      ],
+      "declared_in": [
+        "package.json:94",
+        "package.json:107",
+        "src/is-devtools-reachable.ts:2"
+      ],
+      "url": "ws://localhost:8097",
+      "when": "DEV=true and react-devtools-core installed"
     },
     {
       "name": "Github Actions",
       "registry": "github.actions",
       "type": "servizio o API",
       "used_by": [
-        ".github/workflows/test.yml:1",
-        ".github/workflows/windows.yml:1"
+        ".github/workflows/test.yml:19",
+        ".github/workflows/windows.yml:16"
+      ],
+      "declared_in": [
+        ".github/workflows/test.yml:2",
+        ".github/workflows/windows.yml:2"
       ]
+    },
+    {
+      "name": "npm registry",
+      "registry": "npm",
+      "type": "servizio o API",
+      "declared_in": [
+        "package.json:46"
+      ],
+      "used_by": [
+        ".github/workflows/test.yml:18",
+        ".github/workflows/windows.yml:15"
+      ],
+      "note": "Source of the dependencies. No file of the repository publishes to it."
     }
   ],
   "entry_points": {
@@ -60,35 +114,1108 @@
         "at": "src/index.ts:4",
         "symbol": "src/index.ts::renderToString",
         "name": "Render a tree to a string"
+      }
+    ],
+    "library_api": [
+      {
+        "module": "ink",
+        "symbol": "src/index.ts::Box",
+        "at": "src/index.ts:6"
       },
       {
         "module": "ink",
+        "symbol": "src/index.ts::Text",
+        "at": "src/index.ts:8"
+      },
+      {
+        "module": "ink",
+        "symbol": "src/index.ts::Static",
+        "at": "src/index.ts:14"
+      },
+      {
+        "module": "ink",
+        "symbol": "src/index.ts::Transform",
+        "at": "src/index.ts:16"
+      },
+      {
+        "module": "ink",
+        "symbol": "src/index.ts::Newline",
+        "at": "src/index.ts:18"
+      },
+      {
+        "module": "ink",
+        "symbol": "src/index.ts::Spacer",
+        "at": "src/index.ts:19"
+      },
+      {
+        "module": "ink",
+        "symbol": "src/index.ts::useInput",
+        "at": "src/index.ts:21"
+      },
+      {
+        "module": "ink",
+        "symbol": "src/index.ts::usePaste",
+        "at": "src/index.ts:22"
+      },
+      {
+        "module": "ink",
+        "symbol": "src/index.ts::useApp",
+        "at": "src/index.ts:27"
+      },
+      {
+        "module": "ink",
+        "symbol": "src/index.ts::useStdin",
+        "at": "src/index.ts:28"
+      },
+      {
+        "module": "ink",
+        "symbol": "src/index.ts::useStdout",
+        "at": "src/index.ts:29"
+      },
+      {
+        "module": "ink",
+        "symbol": "src/index.ts::useStderr",
+        "at": "src/index.ts:30"
+      },
+      {
+        "module": "ink",
+        "symbol": "src/index.ts::useFocus",
+        "at": "src/index.ts:31"
+      },
+      {
+        "module": "ink",
+        "symbol": "src/index.ts::useFocusManager",
+        "at": "src/index.ts:32"
+      },
+      {
+        "module": "ink",
+        "symbol": "src/index.ts::useIsScreenReaderEnabled",
+        "at": "src/index.ts:33"
+      },
+      {
+        "module": "ink",
+        "symbol": "src/index.ts::useCursor",
+        "at": "src/index.ts:34"
+      },
+      {
+        "module": "ink",
+        "symbol": "src/index.ts::useAnimation",
+        "at": "src/index.ts:36"
+      },
+      {
+        "module": "ink",
+        "symbol": "src/index.ts::useWindowSize",
+        "at": "src/index.ts:38"
+      },
+      {
+        "module": "ink",
+        "symbol": "src/index.ts::useBoxMetrics",
+        "at": "src/index.ts:40"
+      },
+      {
+        "module": "ink",
+        "symbol": "src/index.ts::measureElement",
+        "at": "src/index.ts:42"
+      },
+      {
+        "module": "ink",
+        "symbol": "src/index.ts::kittyFlags",
+        "at": "src/index.ts:45"
+      },
+      {
+        "module": "ink",
+        "symbol": "src/index.ts::kittyModifiers",
+        "at": "src/index.ts:45"
+      }
+    ],
+    "example": [
+      {
+        "module": "ink",
+        "name": "alternate-screen",
+        "at": "examples/alternate-screen/alternate-screen.tsx:278",
+        "how": "npm run example examples/alternate-screen (package.json:25)"
+      },
+      {
+        "module": "ink",
+        "name": "aria",
+        "at": "examples/aria/aria.tsx:31",
+        "how": "npm run example examples/aria (package.json:25)"
+      },
+      {
+        "module": "ink",
+        "name": "border-backgrounds",
+        "at": "examples/border-backgrounds/border-backgrounds.tsx:62",
+        "how": "npm run example examples/border-backgrounds (package.json:25)"
+      },
+      {
+        "module": "ink",
+        "name": "borders",
+        "at": "examples/borders/borders.tsx:42",
+        "how": "npm run example examples/borders (package.json:25)"
+      },
+      {
+        "module": "ink",
+        "name": "box-backgrounds",
+        "at": "examples/box-backgrounds/index.ts:6",
+        "how": "npm run example examples/box-backgrounds (package.json:25)"
+      },
+      {
+        "module": "ink",
+        "name": "chat",
+        "at": "examples/chat/chat.tsx:61",
+        "how": "npm run example examples/chat (package.json:25)"
+      },
+      {
+        "module": "ink",
+        "name": "concurrent-suspense",
+        "at": "examples/concurrent-suspense/concurrent-suspense.tsx:120",
+        "how": "npm run example examples/concurrent-suspense (package.json:25)"
+      },
+      {
+        "module": "ink",
+        "name": "counter",
+        "at": "examples/counter/counter.tsx:20",
+        "how": "npm run example examples/counter (package.json:25)"
+      },
+      {
+        "module": "ink",
+        "name": "cursor-ime",
+        "at": "examples/cursor-ime/cursor-ime.tsx:129",
+        "how": "npm run example examples/cursor-ime (package.json:25)"
+      },
+      {
+        "module": "ink",
+        "name": "incremental-rendering",
+        "at": "examples/incremental-rendering/incremental-rendering.tsx:262",
+        "how": "npm run example examples/incremental-rendering (package.json:25)"
+      },
+      {
+        "module": "ink",
+        "name": "jest",
+        "at": "examples/jest/jest.tsx:85",
+        "how": "npm run example examples/jest (package.json:25)"
+      },
+      {
+        "module": "ink",
+        "name": "justify-content",
+        "at": "examples/justify-content/justify-content.tsx:59",
+        "how": "npm run example examples/justify-content (package.json:25)"
+      },
+      {
+        "module": "ink",
+        "name": "render-throttle",
+        "at": "examples/render-throttle/index.tsx:27",
+        "how": "npm run example examples/render-throttle (package.json:25)"
+      },
+      {
+        "module": "ink",
+        "name": "router",
+        "at": "examples/router/router.tsx:64",
+        "how": "npm run example examples/router (package.json:25)"
+      },
+      {
+        "module": "ink",
+        "name": "scroll",
+        "at": "examples/scroll/scroll.tsx:103",
+        "how": "npm run example examples/scroll (package.json:25)"
+      },
+      {
+        "module": "ink",
+        "name": "select-input",
+        "at": "examples/select-input/select-input.tsx:60",
+        "how": "npm run example examples/select-input (package.json:25)"
+      },
+      {
+        "module": "ink",
+        "name": "static",
+        "at": "examples/static/static.tsx:56",
+        "how": "npm run example examples/static (package.json:25)"
+      },
+      {
+        "module": "ink",
+        "name": "subprocess-output",
+        "at": "examples/subprocess-output/subprocess-output.tsx:38",
+        "how": "npm run example examples/subprocess-output (package.json:25)"
+      },
+      {
+        "module": "ink",
+        "name": "suspend-terminal",
+        "at": "examples/suspend-terminal/suspend-terminal.tsx:85",
+        "how": "npm run example examples/suspend-terminal (package.json:25)"
+      },
+      {
+        "module": "ink",
+        "name": "suspense",
+        "at": "examples/suspense/suspense.tsx:42",
+        "how": "npm run example examples/suspense (package.json:25)"
+      },
+      {
+        "module": "ink",
+        "name": "table",
+        "at": "examples/table/table.tsx:47",
+        "how": "npm run example examples/table (package.json:25)"
+      },
+      {
+        "module": "ink",
+        "name": "terminal-resize",
+        "at": "examples/terminal-resize/terminal-resize.tsx:26",
+        "how": "npm run example examples/terminal-resize (package.json:25)"
+      },
+      {
+        "module": "ink",
+        "name": "use-animation",
+        "at": "examples/use-animation/use-animation.tsx:141",
+        "how": "npm run example examples/use-animation (package.json:25)"
+      },
+      {
+        "module": "ink",
+        "name": "use-focus-with-id",
+        "at": "examples/use-focus-with-id/use-focus-with-id.tsx:50",
+        "how": "npm run example examples/use-focus-with-id (package.json:25)"
+      },
+      {
+        "module": "ink",
+        "name": "use-focus",
+        "at": "examples/use-focus/use-focus.tsx:29",
+        "how": "npm run example examples/use-focus (package.json:25)"
+      },
+      {
+        "module": "ink",
+        "name": "Interactive keyboard example",
         "at": "examples/use-input/use-input.tsx:41",
-        "name": "Interactive keyboard example"
+        "how": "npm run example examples/use-input (package.json:25)"
+      },
+      {
+        "module": "ink",
+        "name": "use-stderr",
+        "at": "examples/use-stderr/use-stderr.tsx:20",
+        "how": "npm run example examples/use-stderr (package.json:25)"
+      },
+      {
+        "module": "ink",
+        "name": "use-stdout",
+        "at": "examples/use-stdout/use-stdout.tsx:38",
+        "how": "npm run example examples/use-stdout (package.json:25)"
+      },
+      {
+        "module": "ink",
+        "name": "use-transition",
+        "at": "examples/use-transition/use-transition.tsx:107",
+        "how": "npm run example examples/use-transition (package.json:25)"
+      },
+      {
+        "module": "ink",
+        "name": "demo recorded for the readme",
+        "at": "media/demo.tsx:39"
+      }
+    ],
+    "benchmark": [
+      {
+        "module": "ink",
+        "at": "benchmark/layout/layout.tsx:111",
+        "what": "renderToString time and retained heap of two scenarios, each in its own process"
+      },
+      {
+        "module": "ink",
+        "at": "benchmark/output/output.ts:9",
+        "what": "Output class with 24 and 200 rows"
+      },
+      {
+        "module": "ink",
+        "at": "benchmark/simple/simple.tsx:42",
+        "what": "100000 rerenders of a mounted tree"
+      },
+      {
+        "module": "ink",
+        "at": "benchmark/static/static.tsx:85",
+        "what": "about 1000 items added to Static"
+      }
+    ],
+    "screen": [
+      {
+        "module": "ink",
+        "path": "/",
+        "at": "examples/router/router.tsx:57",
+        "what": "Home screen of the router example, in memory"
+      },
+      {
+        "module": "ink",
+        "path": "/about",
+        "at": "examples/router/router.tsx:58",
+        "what": "About screen of the router example, in memory"
+      }
+    ],
+    "scheduled": [
+      {
+        "module": "ink",
+        "what": "Weekly test run on Windows with Node 24",
+        "at": ".github/workflows/windows.yml:4",
+        "cron": "0 6 * * 1"
+      },
+      {
+        "module": "ink",
+        "what": "Shared animation timer, set for the earliest deadline of the useAnimation subscribers",
+        "at": "src/components/App.tsx:165"
+      },
+      {
+        "module": "ink",
+        "what": "Flush of a pending escape sequence as typed input after 20 ms",
+        "at": "src/components/App.tsx:317"
+      },
+      {
+        "module": "ink",
+        "what": "End of the kitty keyboard detection after 200 ms without a reply",
+        "at": "src/ink.tsx:1138"
+      },
+      {
+        "module": "ink",
+        "what": "Render throttle: at most maxFps frames per second, 30 by default",
+        "at": "src/ink.tsx:610"
+      },
+      {
+        "module": "ink",
+        "what": "End of the probe of the inspector after 2000 ms without a connection",
+        "at": "src/is-devtools-reachable.ts:8"
+      }
+    ],
+    "event": [
+      {
+        "module": "ink",
+        "what": "Push and pull request: tests on Ubuntu with Node 24 and 22",
+        "at": ".github/workflows/test.yml:2"
+      },
+      {
+        "module": "ink",
+        "what": "Manual start of the Windows tests",
+        "at": ".github/workflows/windows.yml:5"
+      },
+      {
+        "module": "ink",
+        "what": "stdin readable: terminal input while raw mode is on",
+        "at": "src/components/App.tsx:386"
+      },
+      {
+        "module": "ink",
+        "what": "stdout resize: new layout and frame",
+        "at": "src/ink.tsx:710"
+      },
+      {
+        "module": "ink",
+        "what": "stdout resize: useWindowSize updates its component",
+        "at": "src/hooks/use-window-size.ts:32"
+      },
+      {
+        "module": "ink",
+        "what": "key input delivered to a useInput handler",
+        "at": "src/hooks/use-input.ts:264"
+      },
+      {
+        "module": "ink",
+        "what": "key input checked for Tab focus navigation",
+        "at": "src/components/App.tsx:648"
+      },
+      {
+        "module": "ink",
+        "what": "pasted text delivered to a usePaste handler",
+        "at": "src/hooks/use-paste.ts:75"
+      },
+      {
+        "module": "ink",
+        "what": "layout done at a commit: useBoxMetrics measures its box again",
+        "at": "src/hooks/use-box-metrics.ts:145"
+      },
+      {
+        "module": "ink",
+        "what": "console output of the program, written above the frame",
+        "at": "src/ink.tsx:1632"
+      },
+      {
+        "module": "ink",
+        "what": "message from React DevTools on the open WebSocket",
+        "at": "src/devtools.ts:42"
+      }
+    ],
+    "signal": [
+      {
+        "module": "ink",
+        "what": "Termination signals and process exit, through signal-exit: unmount",
+        "at": "src/ink.tsx:692"
+      },
+      {
+        "module": "ink",
+        "what": "process exit: unmount every mounted instance",
+        "at": "src/ink.tsx:695"
+      },
+      {
+        "module": "ink",
+        "what": "process beforeExit: unmount the instances that wait for exit",
+        "at": "src/ink.tsx:1555"
       }
     ],
     "test": [
       {
         "module": "ink",
-        "at": "test/render-to-string.tsx:19"
+        "at": "test/absolute-truncation.tsx:11",
+        "runner": "node:test",
+        "tests_in_file": 1
       },
       {
         "module": "ink",
-        "at": "test/build-output.ts:30"
+        "at": "test/alternate-screen-example.tsx:9",
+        "runner": "node:test",
+        "tests_in_file": 2
       },
       {
         "module": "ink",
-        "at": "test/devtools.tsx:16"
+        "at": "test/ansi-newlines.tsx:10",
+        "runner": "node:test",
+        "tests_in_file": 3
+      },
+      {
+        "module": "ink",
+        "at": "test/ansi-tokenizer.ts:4",
+        "runner": "node:test",
+        "tests_in_file": 26
+      },
+      {
+        "module": "ink",
+        "at": "test/background.tsx:52",
+        "runner": "node:test",
+        "tests_in_file": 31
+      },
+      {
+        "module": "ink",
+        "at": "test/border-backgrounds.tsx:16",
+        "runner": "node:test",
+        "tests_in_file": 5
+      },
+      {
+        "module": "ink",
+        "at": "test/borders.tsx:15",
+        "runner": "node:test",
+        "tests_in_file": 52
+      },
+      {
+        "module": "ink",
+        "at": "test/build-output.ts:22",
+        "runner": "node:test",
+        "tests_in_file": 4
+      },
+      {
+        "module": "ink",
+        "at": "test/c1-rendering.tsx:20",
+        "runner": "node:test",
+        "tests_in_file": 1
+      },
+      {
+        "module": "ink",
+        "at": "test/clear-rerender.tsx:26",
+        "runner": "node:test",
+        "tests_in_file": 3
+      },
+      {
+        "module": "ink",
+        "at": "test/clip-wide-background.tsx:21",
+        "runner": "node:test",
+        "tests_in_file": 3
+      },
+      {
+        "module": "ink",
+        "at": "test/colon-colors.tsx:14",
+        "runner": "node:test",
+        "tests_in_file": 8
+      },
+      {
+        "module": "ink",
+        "at": "test/colorize.ts:9",
+        "runner": "node:test",
+        "tests_in_file": 2
+      },
+      {
+        "module": "ink",
+        "at": "test/component-regressions.tsx:13",
+        "runner": "node:test",
+        "tests_in_file": 1
+      },
+      {
+        "module": "ink",
+        "at": "test/components.tsx:46",
+        "runner": "node:test",
+        "tests_in_file": 95
+      },
+      {
+        "module": "ink",
+        "at": "test/content-offset.tsx:7",
+        "runner": "node:test",
+        "tests_in_file": 23
+      },
+      {
+        "module": "ink",
+        "at": "test/cursor-exit-position.tsx:11",
+        "runner": "node:test",
+        "tests_in_file": 3
+      },
+      {
+        "module": "ink",
+        "at": "test/cursor-helpers.tsx:16",
+        "runner": "node:test",
+        "tests_in_file": 17
+      },
+      {
+        "module": "ink",
+        "at": "test/cursor.tsx:96",
+        "runner": "node:test",
+        "tests_in_file": 18
+      },
+      {
+        "module": "ink",
+        "at": "test/devtools.tsx:16",
+        "runner": "node:test",
+        "tests_in_file": 1
+      },
+      {
+        "module": "ink",
+        "at": "test/display.tsx:10",
+        "runner": "node:test",
+        "tests_in_file": 5
+      },
+      {
+        "module": "ink",
+        "at": "test/docs.ts:47",
+        "runner": "node:test",
+        "tests_in_file": 2
+      },
+      {
+        "module": "ink",
+        "at": "test/error-overview.tsx:16",
+        "runner": "node:test",
+        "tests_in_file": 11
+      },
+      {
+        "module": "ink",
+        "at": "test/errors.tsx:20",
+        "runner": "node:test",
+        "tests_in_file": 8
+      },
+      {
+        "module": "ink",
+        "at": "test/exit-keyboard.tsx:47",
+        "runner": "node:test",
+        "tests_in_file": 1
+      },
+      {
+        "module": "ink",
+        "at": "test/exit-signals.tsx:17",
+        "runner": "node:test",
+        "tests_in_file": 1
+      },
+      {
+        "module": "ink",
+        "at": "test/exit.tsx:19",
+        "runner": "node:test",
+        "tests_in_file": 21
+      },
+      {
+        "module": "ink",
+        "at": "test/flex-align-content.tsx:31",
+        "runner": "node:test",
+        "tests_in_file": 7
+      },
+      {
+        "module": "ink",
+        "at": "test/flex-align-items.tsx:6",
+        "runner": "node:test",
+        "tests_in_file": 9
+      },
+      {
+        "module": "ink",
+        "at": "test/flex-align-self.tsx:6",
+        "runner": "node:test",
+        "tests_in_file": 9
+      },
+      {
+        "module": "ink",
+        "at": "test/flex-direction.tsx:10",
+        "runner": "node:test",
+        "tests_in_file": 10
+      },
+      {
+        "module": "ink",
+        "at": "test/flex-justify-content.tsx:7",
+        "runner": "node:test",
+        "tests_in_file": 12
+      },
+      {
+        "module": "ink",
+        "at": "test/flex-wrap.tsx:7",
+        "runner": "node:test",
+        "tests_in_file": 7
+      },
+      {
+        "module": "ink",
+        "at": "test/flex.tsx:6",
+        "runner": "node:test",
+        "tests_in_file": 8
+      },
+      {
+        "module": "ink",
+        "at": "test/focus-empty-id-regression.tsx:23",
+        "runner": "node:test",
+        "tests_in_file": 2
+      },
+      {
+        "module": "ink",
+        "at": "test/focus-order.tsx:13",
+        "runner": "node:test",
+        "tests_in_file": 3
+      },
+      {
+        "module": "ink",
+        "at": "test/focus-strict-mode.tsx:10",
+        "runner": "node:test",
+        "tests_in_file": 1
+      },
+      {
+        "module": "ink",
+        "at": "test/focus.tsx:134",
+        "runner": "node:test",
+        "tests_in_file": 33
+      },
+      {
+        "module": "ink",
+        "at": "test/gap.tsx:10",
+        "runner": "node:test",
+        "tests_in_file": 7
+      },
+      {
+        "module": "ink",
+        "at": "test/hooks-use-input-kitty.tsx:4",
+        "runner": "node:test",
+        "tests_in_file": 24
+      },
+      {
+        "module": "ink",
+        "at": "test/hooks-use-input-navigation.tsx:4",
+        "runner": "node:test",
+        "tests_in_file": 18
+      },
+      {
+        "module": "ink",
+        "at": "test/hooks-use-input.tsx:13",
+        "runner": "node:test",
+        "tests_in_file": 32
+      },
+      {
+        "module": "ink",
+        "at": "test/hooks-use-paste.tsx:24",
+        "runner": "node:test",
+        "tests_in_file": 6
+      },
+      {
+        "module": "ink",
+        "at": "test/hooks.tsx:6",
+        "runner": "node:test",
+        "tests_in_file": 6
+      },
+      {
+        "module": "ink",
+        "at": "test/input-buffered-ctrl-c.tsx:9",
+        "runner": "node:test",
+        "tests_in_file": 2
+      },
+      {
+        "module": "ink",
+        "at": "test/input-keypad-enter.tsx:12",
+        "runner": "node:test",
+        "tests_in_file": 1
+      },
+      {
+        "module": "ink",
+        "at": "test/input-parser.ts:19",
+        "runner": "node:test",
+        "tests_in_file": 60
+      },
+      {
+        "module": "ink",
+        "at": "test/is-devtools-reachable.tsx:18",
+        "runner": "node:test",
+        "tests_in_file": 3
+      },
+      {
+        "module": "ink",
+        "at": "test/issue-973-static-commit.tsx:12",
+        "runner": "node:test",
+        "tests_in_file": 1
+      },
+      {
+        "module": "ink",
+        "at": "test/kitty-keyboard.tsx:40",
+        "runner": "node:test",
+        "tests_in_file": 77
+      },
+      {
+        "module": "ink",
+        "at": "test/kitty-negotiation.tsx:73",
+        "runner": "node:test",
+        "tests_in_file": 21
+      },
+      {
+        "module": "ink",
+        "at": "test/line-update.ts:7",
+        "runner": "node:test",
+        "tests_in_file": 13
+      },
+      {
+        "module": "ink",
+        "at": "test/log-update-blank-growth.ts:9",
+        "runner": "node:test",
+        "tests_in_file": 2
+      },
+      {
+        "module": "ink",
+        "at": "test/log-update-columns.tsx:9",
+        "runner": "node:test",
+        "tests_in_file": 6
+      },
+      {
+        "module": "ink",
+        "at": "test/log-update-sparse.ts:7",
+        "runner": "node:test",
+        "tests_in_file": 8
+      },
+      {
+        "module": "ink",
+        "at": "test/log-update.tsx:47",
+        "runner": "node:test",
+        "tests_in_file": 51
+      },
+      {
+        "module": "ink",
+        "at": "test/margin.tsx:10",
+        "runner": "node:test",
+        "tests_in_file": 15
+      },
+      {
+        "module": "ink",
+        "at": "test/measure-element.tsx:15",
+        "runner": "node:test",
+        "tests_in_file": 14
+      },
+      {
+        "module": "ink",
+        "at": "test/measure-text.tsx:4",
+        "runner": "node:test",
+        "tests_in_file": 13
+      },
+      {
+        "module": "ink",
+        "at": "test/output-caches.tsx:15",
+        "runner": "node:test",
+        "tests_in_file": 5
+      },
+      {
+        "module": "ink",
+        "at": "test/output.ts:5",
+        "runner": "node:test",
+        "tests_in_file": 11
+      },
+      {
+        "module": "ink",
+        "at": "test/overflow.tsx:23",
+        "runner": "node:test",
+        "tests_in_file": 44
+      },
+      {
+        "module": "ink",
+        "at": "test/overlap-wide-background.tsx:16",
+        "runner": "node:test",
+        "tests_in_file": 3
+      },
+      {
+        "module": "ink",
+        "at": "test/padding.tsx:10",
+        "runner": "node:test",
+        "tests_in_file": 16
+      },
+      {
+        "module": "ink",
+        "at": "test/parse-keypress.ts:5",
+        "runner": "node:test",
+        "tests_in_file": 29
+      },
+      {
+        "module": "ink",
+        "at": "test/position.tsx:10",
+        "runner": "node:test",
+        "tests_in_file": 13
+      },
+      {
+        "module": "ink",
+        "at": "test/reconciler.tsx:9",
+        "runner": "node:test",
+        "tests_in_file": 14
+      },
+      {
+        "module": "ink",
+        "at": "test/render-callback.tsx:12",
+        "runner": "node:test",
+        "tests_in_file": 1
+      },
+      {
+        "module": "ink",
+        "at": "test/render-to-string.tsx:19",
+        "runner": "node:test",
+        "tests_in_file": 39
+      },
+      {
+        "module": "ink",
+        "at": "test/render.tsx:82",
+        "runner": "node:test",
+        "tests_in_file": 109
+      },
+      {
+        "module": "ink",
+        "at": "test/rendering-regressions.tsx:6",
+        "runner": "node:test",
+        "tests_in_file": 2
+      },
+      {
+        "module": "ink",
+        "at": "test/rerender-input.tsx:9",
+        "runner": "node:test",
+        "tests_in_file": 5
+      },
+      {
+        "module": "ink",
+        "at": "test/sanitize-ansi.ts:5",
+        "runner": "node:test",
+        "tests_in_file": 47
+      },
+      {
+        "module": "ink",
+        "at": "test/screen-reader.tsx:22",
+        "runner": "node:test",
+        "tests_in_file": 41
+      },
+      {
+        "module": "ink",
+        "at": "test/sized-cache.ts:7",
+        "runner": "node:test",
+        "tests_in_file": 6
+      },
+      {
+        "module": "ink",
+        "at": "test/squash-text-nodes.tsx:6",
+        "runner": "node:test",
+        "tests_in_file": 2
+      },
+      {
+        "module": "ink",
+        "at": "test/static-abandoned-render.tsx:32",
+        "runner": "node:test",
+        "tests_in_file": 1
+      },
+      {
+        "module": "ink",
+        "at": "test/static-blank-lines.tsx:6",
+        "runner": "node:test",
+        "tests_in_file": 3
+      },
+      {
+        "module": "ink",
+        "at": "test/static-exit.tsx:65",
+        "runner": "node:test",
+        "tests_in_file": 2
+      },
+      {
+        "module": "ink",
+        "at": "test/static-runtime-blank-lines.tsx:8",
+        "runner": "node:test",
+        "tests_in_file": 3
+      },
+      {
+        "module": "ink",
+        "at": "test/static-string-replacement.tsx:6",
+        "runner": "node:test",
+        "tests_in_file": 3
+      },
+      {
+        "module": "ink",
+        "at": "test/static-trailing-layout.tsx:6",
+        "runner": "node:test",
+        "tests_in_file": 3
+      },
+      {
+        "module": "ink",
+        "at": "test/style-types.ts:4",
+        "runner": "node:test",
+        "tests_in_file": 1
+      },
+      {
+        "module": "ink",
+        "at": "test/style-update-consistency.tsx:30",
+        "runner": "node:test",
+        "tests_in_file": 1
+      },
+      {
+        "module": "ink",
+        "at": "test/styled-combining-marks.tsx:16",
+        "runner": "node:test",
+        "tests_in_file": 8
+      },
+      {
+        "module": "ink",
+        "at": "test/styles.ts:13",
+        "runner": "node:test",
+        "tests_in_file": 3
+      },
+      {
+        "module": "ink",
+        "at": "test/suspend-terminal.tsx:79",
+        "runner": "node:test",
+        "tests_in_file": 15
+      },
+      {
+        "module": "ink",
+        "at": "test/suspension-exit.tsx:10",
+        "runner": "node:test",
+        "tests_in_file": 1
+      },
+      {
+        "module": "ink",
+        "at": "test/suspension-handle.tsx:10",
+        "runner": "node:test",
+        "tests_in_file": 1
+      },
+      {
+        "module": "ink",
+        "at": "test/suspension-input-disable.tsx:14",
+        "runner": "node:test",
+        "tests_in_file": 6
+      },
+      {
+        "module": "ink",
+        "at": "test/suspension-output.tsx:8",
+        "runner": "node:test",
+        "tests_in_file": 2
+      },
+      {
+        "module": "ink",
+        "at": "test/suspension-resize.tsx:9",
+        "runner": "node:test",
+        "tests_in_file": 1
+      },
+      {
+        "module": "ink",
+        "at": "test/suspension-static.tsx:148",
+        "runner": "node:test",
+        "tests_in_file": 10
+      },
+      {
+        "module": "ink",
+        "at": "test/terminal-resize.tsx:34",
+        "runner": "node:test",
+        "tests_in_file": 26
+      },
+      {
+        "module": "ink",
+        "at": "test/text-controls.tsx:9",
+        "runner": "node:test",
+        "tests_in_file": 13
+      },
+      {
+        "module": "ink",
+        "at": "test/text-width.tsx:8",
+        "runner": "node:test",
+        "tests_in_file": 18
+      },
+      {
+        "module": "ink",
+        "at": "test/text.tsx:20",
+        "runner": "node:test",
+        "tests_in_file": 57
+      },
+      {
+        "module": "ink",
+        "at": "test/transform-escapes.tsx:5",
+        "runner": "node:test",
+        "tests_in_file": 7
+      },
+      {
+        "module": "ink",
+        "at": "test/truncate-width.tsx:11",
+        "runner": "node:test",
+        "tests_in_file": 3
+      },
+      {
+        "module": "ink",
+        "at": "test/use-animation.tsx:39",
+        "runner": "node:test",
+        "tests_in_file": 45
+      },
+      {
+        "module": "ink",
+        "at": "test/use-box-metrics.tsx:15",
+        "runner": "node:test",
+        "tests_in_file": 19
+      },
+      {
+        "module": "ink",
+        "at": "test/use-layout-effect-frames.tsx:751",
+        "runner": "node:test",
+        "tests_in_file": 32
+      },
+      {
+        "module": "ink",
+        "at": "test/view-transition.tsx:35",
+        "runner": "node:test",
+        "tests_in_file": 3
+      },
+      {
+        "module": "ink",
+        "at": "test/width-height.tsx:10",
+        "runner": "node:test",
+        "tests_in_file": 29
+      },
+      {
+        "module": "ink",
+        "at": "test/wrap-text.tsx:8",
+        "runner": "node:test",
+        "tests_in_file": 14
+      },
+      {
+        "module": "ink",
+        "at": "test/write-synchronized.tsx:19",
+        "runner": "node:test",
+        "tests_in_file": 6
+      },
+      {
+        "module": "ink",
+        "at": "test/yoga-nodes.tsx:19",
+        "runner": "node:test",
+        "tests_in_file": 5
       }
     ]
   },
   "routes": [],
   "external_calls": [
     {
+      "caller": "src/is-devtools-reachable.ts:6",
+      "to": "React DevTools",
+      "kind": "WebSocket",
+      "operation": "Probe ws://localhost:8097 for at most 2000 ms, then close the socket"
+    },
+    {
       "caller": "src/devtools.ts:38",
       "to": "React DevTools",
       "kind": "WebSocket",
       "operation": "Connect to the local inspector on ws://localhost:8097"
+    },
+    {
+      "caller": "src/devtools.ts:66",
+      "to": "React DevTools",
+      "kind": "WebSocket",
+      "operation": "Send inspector protocol messages while the socket is open"
     }
   ],
   "stores": {
@@ -101,6 +1228,100 @@
       "writes": [
         "src/render.ts:272",
         "src/ink.tsx:1499"
+      ],
+      "node_type": "entità"
+    },
+    "memory/instances waiting for process exit": {
+      "node_type": "entità",
+      "kind": "in-memory Set and Map shared by the exit listeners",
+      "declared_in": [
+        "src/ink.tsx:172",
+        "src/ink.tsx:182"
+      ],
+      "writes": [
+        "src/ink.tsx:693",
+        "src/ink.tsx:1396",
+        "src/ink.tsx:1433",
+        "src/ink.tsx:1553"
+      ],
+      "reads": [
+        "src/ink.tsx:176",
+        "src/ink.tsx:186"
+      ]
+    },
+    "memory/text caches": {
+      "node_type": "entità",
+      "kind": "in-memory caches bounded by size: measured text, wrapped text and styled lines, shared by all instances",
+      "declared_in": [
+        "src/measure-text.ts:5",
+        "src/wrap-text.ts:13",
+        "src/output.ts:244"
+      ],
+      "writes": [
+        "src/measure-text.ts:29",
+        "src/wrap-text.ts:83",
+        "src/output.ts:183",
+        "src/output.ts:197",
+        "src/output.ts:208",
+        "src/output.ts:223"
+      ],
+      "reads": [
+        "src/measure-text.ts:20",
+        "src/wrap-text.ts:34",
+        "src/output.ts:166",
+        "src/output.ts:194",
+        "src/output.ts:204",
+        "src/output.ts:220"
+      ]
+    },
+    "memory/fallback terminal sizes": {
+      "node_type": "entità",
+      "kind": "in-memory WeakMap by output stream, filled by terminal-size when the stream has no size",
+      "declared_in": [
+        "src/utils.ts:17"
+      ],
+      "writes": [
+        "src/utils.ts:28"
+      ],
+      "reads": [
+        "src/utils.ts:25"
+      ]
+    },
+    "Application source files": {
+      "node_type": "filesystem",
+      "kind": "source file named by the first line of an error stack",
+      "declared_in": [
+        "src/components/ErrorOverview.tsx:52"
+      ],
+      "writes": [],
+      "reads": [
+        "src/components/ErrorOverview.tsx:52"
+      ]
+    },
+    "file/package.json": {
+      "node_type": "filesystem",
+      "kind": "Ink's own manifest, read for its name and version only with DEV=true",
+      "declared_in": [
+        "src/reconciler.ts:174"
+      ],
+      "writes": [],
+      "reads": [
+        "src/reconciler.ts:173"
+      ]
+    },
+    "file/build": {
+      "node_type": "filesystem",
+      "kind": "compiled package written by tsc",
+      "declared_in": [
+        "tsconfig.json:4"
+      ],
+      "writes": [
+        "package.json:19",
+        "test/build-output.ts:19"
+      ],
+      "reads": [
+        "test/build-output.ts:47",
+        "test/build-output.ts:51"
       ]
     }
   },
@@ -128,12 +1349,101 @@
     {
       "name": "Optional inspector DEV flag",
       "at": "src/ink.tsx:700"
+    },
+    {
+      "name": "Name and version shown to the inspector, read from package.json with DEV",
+      "at": "src/reconciler.ts:196"
+    },
+    {
+      "name": "Inspector address and probe timeout",
+      "at": "src/is-devtools-reachable.ts:2"
+    },
+    {
+      "name": "Render option defaults",
+      "at": "src/render.ts:215"
+    },
+    {
+      "name": "Published files",
+      "at": "package.json:29"
+    },
+    {
+      "name": "No lockfile",
+      "at": ".npmrc:1"
+    },
+    {
+      "name": "Test environment file",
+      "at": "test/test.env:1"
+    },
+    {
+      "name": "Color output in CI",
+      "at": ".github/workflows/test.yml:21"
+    },
+    {
+      "name": "CI detection for synchronized output",
+      "at": "src/write-synchronized.ts:13"
+    },
+    {
+      "name": "Type check of the tests",
+      "at": "test/tsconfig.json:2"
+    },
+    {
+      "name": "Lint rules",
+      "at": "xo.config.ts:4"
+    },
+    {
+      "name": "Editor opened by the suspendTerminal example",
+      "at": "examples/suspend-terminal/suspend-terminal.tsx:50"
+    },
+    {
+      "key": "DEV",
+      "kind": "environment variable",
+      "declared_in": [
+        "readme.md:3078",
+        "test/devtools.tsx:61",
+        "test/exit.tsx:156"
+      ],
+      "reads": [
+        "src/reconciler.ts:39",
+        "src/reconciler.ts:196",
+        "src/ink.tsx:700"
+      ]
+    },
+    {
+      "key": "INK_SCREEN_READER",
+      "kind": "environment variable",
+      "declared_in": [
+        "readme.md:3097",
+        "test/screen-reader.tsx:124",
+        "test/screen-reader.tsx:139",
+        "test/screen-reader.tsx:634"
+      ],
+      "reads": [
+        "src/ink.tsx:578"
+      ]
+    },
+    {
+      "key": "EDITOR",
+      "kind": "environment variable",
+      "declared_in": [
+        "test/render.tsx:608"
+      ],
+      "reads": [
+        "examples/suspend-terminal/suspend-terminal.tsx:50"
+      ]
     }
   ],
   "gaps": [
     {
       "what": "No library inbound routes or managed data store",
-      "why": "Ink exposes functions, React components and hooks. The mount registry is process-local and the optional inspector is an outbound development connection."
+      "why": "Ink exposes functions, React components and hooks. A search of src for servers, HTTP clients and database clients finds only the two outbound WebSocket connections to the inspector. The stores listed are process memory and files read or built locally."
+    },
+    {
+      "what": "Tests are listed one entry per file, not one per test, and the programs of test/fixtures are not listed.",
+      "why": "107 files with 1557 test calls counted in the source (tests_in_file). A test call inside a loop counts once, so the number that runs is higher. The 68 files of test/fixtures are inputs of these tests, most of them run in a pseudoterminal."
+    },
+    {
+      "what": "Exact versions of the installed dependencies",
+      "why": ".npmrc:1 disables the lockfile and package.json declares ranges, so only an installation resolves them."
     }
   ]
 }

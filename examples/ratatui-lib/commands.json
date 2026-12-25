@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "ratatui-lib",
   "commit": "9ecdde77b658b899a447c076c264f9011df2d8a6",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "tests",
@@ -17,12 +17,12 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/ci.yml:288",
       "has": "cargo xtask test-libs",
-      "what": "Runs library tests through cargo-hack and exercises Crossterm feature versions.",
+      "what": "Runs the library tests: cargo-hack tests every target of each published crate with all features except ratatui-crossterm, then cargo test runs the unit tests of ratatui-crossterm once with Crossterm 0.28 and once with 0.29.",
       "in_daodan": "not measured",
       "whole_system": true,
       "runner": "cargo test",
       "scope": "unit",
-      "note": "CI installs cargo-hack and uses stable Rust.",
+      "note": "The option --all-targets also runs the files of the tests folders, the examples in test mode and the benchmark in test mode. ratatui-macros compares the complete messages of the compiler, so CI uses stable Rust only.",
       "targets": [
         "ratatui",
         "ratatui-calendar",
@@ -32,7 +32,24 @@
         "ratatui-termina",
         "ratatui-termwiz",
         "ratatui-widgets"
-      ]
+      ],
+      "configured_in": ".cargo/config.toml:2",
+      "also_in": [
+        "bacon.toml:39",
+        "xtask/src/commands.rs:183"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust stable",
+            "at": ".github/workflows/ci.yml:283"
+          },
+          {
+            "name": "cargo-hack",
+            "at": ".github/workflows/ci.yml:286"
+          }
+        ]
+      }
     },
     {
       "kind": "tests",
@@ -47,16 +64,42 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/ci.yml:266",
       "has": "cargo xtask test-docs",
-      "what": "Runs documentation tests through the xtask helper.",
+      "what": "Runs the examples written in the documentation of the published crates as tests, with all features, and those of ratatui-crossterm once for each of its two Crossterm versions.",
       "in_daodan": "not measured",
       "whole_system": true,
       "runner": "cargo test",
       "scope": "unit",
-      "note": "CI installs cargo-hack and uses stable Rust."
+      "targets": [
+        "ratatui",
+        "ratatui-calendar",
+        "ratatui-core",
+        "ratatui-crossterm",
+        "ratatui-macros",
+        "ratatui-termina",
+        "ratatui-termion",
+        "ratatui-termwiz",
+        "ratatui-widgets"
+      ],
+      "configured_in": ".cargo/config.toml:2",
+      "also_in": [
+        "xtask/src/commands/test_docs.rs:4"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust stable",
+            "at": ".github/workflows/ci.yml:261"
+          },
+          {
+            "name": "cargo-hack",
+            "at": ".github/workflows/ci.yml:264"
+          }
+        ]
+      }
     },
     {
       "kind": "tests",
-      "unit": "ratatui-crossterm",
+      "unit": null,
       "root": ".",
       "argv": [
         "cargo",
@@ -68,15 +111,44 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/ci.yml:311",
       "has": "cargo xtask test-backend",
-      "what": "Runs backend tests for the CI matrix entry.",
+      "what": "Tests the default members of the workspace with the crossterm feature and without the default features, first with the layout cache and then without it.",
       "in_daodan": "not measured",
       "runner": "cargo test",
       "scope": "integration",
-      "note": "CI runs the backend on Linux, macOS and Windows."
+      "note": "CI runs it on Linux, Windows and macOS.",
+      "whole_system": true,
+      "targets": [
+        "ratatui",
+        "ratatui-calendar",
+        "ratatui-core",
+        "ratatui-crossterm",
+        "ratatui-macros",
+        "ratatui-termina",
+        "ratatui-termwiz",
+        "ratatui-widgets",
+        "constraints",
+        "table",
+        "table-detail-tea",
+        "tracing"
+      ],
+      "configured_in": ".github/workflows/ci.yml:298",
+      "evidence": [
+        "xtask/src/commands/backend.rs:62",
+        "xtask/src/commands/backend.rs:69",
+        "Cargo.toml:4"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust stable",
+            "at": ".github/workflows/ci.yml:309"
+          }
+        ]
+      }
     },
     {
       "kind": "tests",
-      "unit": "ratatui-termion",
+      "unit": null,
       "root": ".",
       "argv": [
         "cargo",
@@ -88,15 +160,49 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/ci.yml:311",
       "has": "cargo xtask test-backend",
-      "what": "Runs backend tests for the CI matrix entry.",
+      "what": "Tests the default members of the workspace with the termion feature and without the default features, first with the layout cache and then without it.",
       "in_daodan": "not measured",
       "runner": "cargo test",
       "scope": "integration",
-      "note": "CI excludes Windows for Termion."
+      "note": "CI runs it on Linux and macOS and excludes Windows (ci.yml:299). ratatui/tests/backend_termion.rs runs only here and in the runs with all features. The crate ratatui-termion is not a default member, so its own unit tests are not in this run.",
+      "whole_system": true,
+      "targets": [
+        "ratatui",
+        "ratatui-calendar",
+        "ratatui-core",
+        "ratatui-crossterm",
+        "ratatui-macros",
+        "ratatui-termina",
+        "ratatui-termwiz",
+        "ratatui-widgets",
+        "constraints",
+        "table",
+        "table-detail-tea",
+        "tracing"
+      ],
+      "configured_in": ".github/workflows/ci.yml:298",
+      "evidence": [
+        "xtask/src/commands/backend.rs:62",
+        "xtask/src/commands/backend.rs:69",
+        "Cargo.toml:4",
+        "ratatui/tests/backend_termion.rs:3"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust stable",
+            "at": ".github/workflows/ci.yml:309"
+          }
+        ]
+      },
+      "platform": [
+        "linux",
+        "macos"
+      ]
     },
     {
       "kind": "tests",
-      "unit": "ratatui-termina",
+      "unit": null,
       "root": ".",
       "argv": [
         "cargo",
@@ -108,15 +214,44 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/ci.yml:311",
       "has": "cargo xtask test-backend",
-      "what": "Runs backend tests for the CI matrix entry.",
+      "what": "Tests the default members of the workspace with the termina feature and without the default features, first with the layout cache and then without it.",
       "in_daodan": "not measured",
       "runner": "cargo test",
       "scope": "integration",
-      "note": "CI runs the backend on Linux, macOS and Windows."
+      "note": "CI runs it on Linux, Windows and macOS.",
+      "whole_system": true,
+      "targets": [
+        "ratatui",
+        "ratatui-calendar",
+        "ratatui-core",
+        "ratatui-crossterm",
+        "ratatui-macros",
+        "ratatui-termina",
+        "ratatui-termwiz",
+        "ratatui-widgets",
+        "constraints",
+        "table",
+        "table-detail-tea",
+        "tracing"
+      ],
+      "configured_in": ".github/workflows/ci.yml:298",
+      "evidence": [
+        "xtask/src/commands/backend.rs:62",
+        "xtask/src/commands/backend.rs:69",
+        "Cargo.toml:4"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust stable",
+            "at": ".github/workflows/ci.yml:309"
+          }
+        ]
+      }
     },
     {
       "kind": "tests",
-      "unit": "ratatui-termwiz",
+      "unit": null,
       "root": ".",
       "argv": [
         "cargo",
@@ -128,11 +263,40 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/ci.yml:311",
       "has": "cargo xtask test-backend",
-      "what": "Runs backend tests for the CI matrix entry.",
+      "what": "Tests the default members of the workspace with the termwiz feature and without the default features, first with the layout cache and then without it.",
       "in_daodan": "not measured",
       "runner": "cargo test",
       "scope": "integration",
-      "note": "CI runs the backend on Linux, macOS and Windows."
+      "note": "CI runs it on Linux, Windows and macOS.",
+      "whole_system": true,
+      "targets": [
+        "ratatui",
+        "ratatui-calendar",
+        "ratatui-core",
+        "ratatui-crossterm",
+        "ratatui-macros",
+        "ratatui-termina",
+        "ratatui-termwiz",
+        "ratatui-widgets",
+        "constraints",
+        "table",
+        "table-detail-tea",
+        "tracing"
+      ],
+      "configured_in": ".github/workflows/ci.yml:298",
+      "evidence": [
+        "xtask/src/commands/backend.rs:62",
+        "xtask/src/commands/backend.rs:69",
+        "Cargo.toml:4"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust stable",
+            "at": ".github/workflows/ci.yml:309"
+          }
+        ]
+      }
     },
     {
       "kind": "tests",
@@ -152,11 +316,43 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/daily.yml:35",
       "has": "cargo test --workspace --exclude ratatui-macros --all-features --lib --tests",
-      "what": "Runs the daily workspace test suite with the declared exclusion.",
+      "what": "Runs the unit and integration tests of every package except ratatui-macros on beta Rust, each day at 06:30 UTC or by hand.",
       "in_daodan": "not measured",
       "whole_system": true,
       "runner": "cargo test",
-      "scope": "integration"
+      "scope": "integration",
+      "targets": [
+        "ratatui",
+        "ratatui-calendar",
+        "ratatui-core",
+        "ratatui-crossterm",
+        "ratatui-termina",
+        "ratatui-termion",
+        "ratatui-termwiz",
+        "ratatui-widgets",
+        "constraints",
+        "table",
+        "table-detail-tea",
+        "tracing"
+      ],
+      "env": {
+        "RUSTUP_TOOLCHAIN": "beta"
+      },
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust beta",
+            "at": ".github/workflows/daily.yml:29"
+          }
+        ],
+        "env": [
+          {
+            "name": "RUSTUP_TOOLCHAIN",
+            "at": ".github/workflows/daily.yml:22"
+          }
+        ]
+      },
+      "note": "ratatui-macros is left out because its tests compare the messages of the compiler, which change on beta (daily.yml:33)."
     },
     {
       "kind": "builds",
@@ -176,7 +372,15 @@
       "has": "cargo build --target x86_64-unknown-none -p ratatui-core",
       "what": "Builds a no-std library for the declared bare-metal target.",
       "in_daodan": "not measured",
-      "note": "Requires the x86_64-unknown-none Rust target, installed by CI."
+      "note": "It checks that the crate compiles without the standard library. Nothing is kept or published.",
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust stable with the x86_64-unknown-none target",
+            "at": ".github/workflows/ci.yml:191"
+          }
+        ]
+      }
     },
     {
       "kind": "builds",
@@ -196,7 +400,15 @@
       "has": "cargo build --target x86_64-unknown-none -p ratatui-widgets",
       "what": "Builds a no-std library for the declared bare-metal target.",
       "in_daodan": "not measured",
-      "note": "Requires the x86_64-unknown-none Rust target, installed by CI."
+      "note": "It checks that the crate compiles without the standard library. Nothing is kept or published.",
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust stable with the x86_64-unknown-none target",
+            "at": ".github/workflows/ci.yml:191"
+          }
+        ]
+      }
     },
     {
       "kind": "builds",
@@ -216,7 +428,15 @@
       "has": "cargo build --target x86_64-unknown-none -p ratatui-macros",
       "what": "Builds a no-std library for the declared bare-metal target.",
       "in_daodan": "not measured",
-      "note": "Requires the x86_64-unknown-none Rust target, installed by CI."
+      "note": "It checks that the crate compiles without the standard library. Nothing is kept or published.",
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust stable with the x86_64-unknown-none target",
+            "at": ".github/workflows/ci.yml:191"
+          }
+        ]
+      }
     },
     {
       "kind": "builds",
@@ -237,7 +457,1875 @@
       "has": "cargo build --target x86_64-unknown-none -p ratatui --no-default-features",
       "what": "Builds a no-std library for the declared bare-metal target.",
       "in_daodan": "not measured",
-      "note": "Requires the x86_64-unknown-none Rust target, installed by CI."
+      "note": "It checks that the crate compiles without the standard library. Nothing is kept or published.",
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust stable with the x86_64-unknown-none target",
+            "at": ".github/workflows/ci.yml:191"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "release-plz/action@66b324fd6c72d05d2a08568492ecdd62bfb8a62b",
+        "job": "release-plz-release",
+        "step": 4,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release-plz.yml:38",
+      "has": "release-plz/action@66b324fd6c72d05d2a08568492ecdd62bfb8a62b",
+      "what": "Publishes on crates.io the crates whose version is not there yet, and creates their tags and the GitHub releases with the changelog.",
+      "in_daodan": "not measured",
+      "targets": [
+        "ratatui",
+        "ratatui-calendar",
+        "ratatui-core",
+        "ratatui-crossterm",
+        "ratatui-macros",
+        "ratatui-termina",
+        "ratatui-termion",
+        "ratatui-termwiz",
+        "ratatui-widgets"
+      ],
+      "configured_in": "release-plz.toml:1",
+      "also_in": [
+        "RELEASE.md:36"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust stable",
+            "at": ".github/workflows/release-plz.yml:34"
+          }
+        ],
+        "services": [
+          {
+            "name": "crates.io",
+            "at": ".github/workflows/release-plz.yml:35"
+          },
+          {
+            "name": "GitHub",
+            "at": ".github/workflows/release-plz.yml:42"
+          }
+        ],
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/release-plz.yml:42"
+          },
+          {
+            "name": "CARGO_REGISTRY_TOKEN",
+            "at": ".github/workflows/release-plz.yml:43"
+          }
+        ]
+      },
+      "note": "It runs on each push to main and by hand, only in the repository of ratatui. With release_always = false (release-plz.toml:4) it releases only when the commit comes from a release pull request. The other 35 packages, the examples and xtask, have publish = false."
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "xtask",
+        "coverage"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:134",
+      "has": "cargo xtask coverage",
+      "what": "Runs all the tests with coverage and writes the report target/lcov.info.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "runner": "cargo llvm-cov",
+      "targets": [
+        "ratatui",
+        "ratatui-calendar",
+        "ratatui-core",
+        "ratatui-crossterm",
+        "ratatui-macros",
+        "ratatui-termina",
+        "ratatui-termion",
+        "ratatui-termwiz",
+        "ratatui-widgets",
+        "constraints",
+        "table",
+        "table-detail-tea",
+        "tracing"
+      ],
+      "configured_in": ".cargo/config.toml:2",
+      "also_in": [
+        "bacon.toml:52"
+      ],
+      "evidence": [
+        "xtask/src/commands/coverage.rs:16",
+        "xtask/src/commands/coverage.rs:39"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust stable with llvm-tools",
+            "at": ".github/workflows/ci.yml:129"
+          },
+          {
+            "name": "cargo-llvm-cov",
+            "at": ".github/workflows/ci.yml:132"
+          }
+        ]
+      },
+      "note": "The next step of the job (ci.yml:135) uploads the report to Codecov with CODECOV_TOKEN and fails when the upload fails."
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "xtask",
+        "coverage",
+        "--lib"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "bacon.toml:55",
+      "has": "\"coverage\", \"--lib\"",
+      "what": "Runs only the unit tests of the libraries with coverage and writes target/lcov.info.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "runner": "cargo llvm-cov",
+      "scope": "unit",
+      "targets": [
+        "ratatui",
+        "ratatui-calendar",
+        "ratatui-core",
+        "ratatui-crossterm",
+        "ratatui-macros",
+        "ratatui-termina",
+        "ratatui-termion",
+        "ratatui-termwiz",
+        "ratatui-widgets"
+      ],
+      "configured_in": ".cargo/config.toml:2",
+      "also_in": [
+        "CONTRIBUTING.md:209"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "cargo-llvm-cov",
+            "at": "CONTRIBUTING.md:166"
+          }
+        ]
+      },
+      "note": "Job of the bacon watcher, under the key ctrl-v."
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "xtask",
+        "hack"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "bacon.toml:58",
+      "has": "\"cargo\", \"xtask\", \"hack\"",
+      "what": "Runs the library tests of each crate once for every feature taken alone.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "runner": "cargo hack",
+      "scope": "unit",
+      "targets": [
+        "ratatui",
+        "ratatui-calendar",
+        "ratatui-core",
+        "ratatui-crossterm",
+        "ratatui-macros",
+        "ratatui-termina",
+        "ratatui-termion",
+        "ratatui-termwiz",
+        "ratatui-widgets"
+      ],
+      "configured_in": ".cargo/config.toml:2",
+      "evidence": [
+        "xtask/src/commands.rs:212"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "cargo-hack",
+            "at": "CONTRIBUTING.md:165"
+          }
+        ]
+      },
+      "note": "Job of the bacon watcher. No workflow runs it."
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "xtask",
+        "test"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CONTRIBUTING.md:116",
+      "has": "cargo xtask test",
+      "what": "Runs the library tests, then the tests of the four backends, then the documentation tests.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "from_docs": true,
+      "runner": "cargo test",
+      "targets": [
+        "ratatui",
+        "ratatui-calendar",
+        "ratatui-core",
+        "ratatui-crossterm",
+        "ratatui-macros",
+        "ratatui-termina",
+        "ratatui-termion",
+        "ratatui-termwiz",
+        "ratatui-widgets",
+        "constraints",
+        "table",
+        "table-detail-tea",
+        "tracing"
+      ],
+      "configured_in": ".cargo/config.toml:2",
+      "also_in": [
+        "bacon.toml:35"
+      ],
+      "evidence": [
+        "xtask/src/commands.rs:168"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.88 or newer",
+            "at": "Cargo.toml:29"
+          },
+          {
+            "name": "cargo-hack",
+            "at": "CONTRIBUTING.md:165"
+          }
+        ]
+      },
+      "note": "On Windows the Termion step is not supported (xtask/src/commands/backend.rs:52)."
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "xtask",
+        "ci"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CONTRIBUTING.md:113",
+      "has": "cargo xtask ci",
+      "what": "Runs the lint checks, builds every target with all features and runs all the tests before a pull request.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "from_docs": true,
+      "runner": "cargo test",
+      "targets": [
+        "ratatui",
+        "ratatui-calendar",
+        "ratatui-core",
+        "ratatui-crossterm",
+        "ratatui-macros",
+        "ratatui-termina",
+        "ratatui-termion",
+        "ratatui-termwiz",
+        "ratatui-widgets",
+        "constraints",
+        "table",
+        "table-detail-tea",
+        "tracing"
+      ],
+      "configured_in": ".cargo/config.toml:2",
+      "also_in": [
+        "CONTRIBUTING.md:343"
+      ],
+      "evidence": [
+        "xtask/src/commands.rs:126"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust nightly",
+            "at": "CONTRIBUTING.md:78"
+          },
+          {
+            "name": "cargo-hack",
+            "at": "CONTRIBUTING.md:165"
+          },
+          {
+            "name": "cargo-docs-rs",
+            "at": "CONTRIBUTING.md:169"
+          },
+          {
+            "name": "tombi",
+            "at": "CONTRIBUTING.md:170"
+          },
+          {
+            "name": "typos",
+            "at": "CONTRIBUTING.md:172"
+          }
+        ]
+      },
+      "note": "A failure of markdownlint-cli2 is only a warning (xtask/src/commands.rs:145). No workflow calls this command: CI runs its parts as separate jobs."
+    },
+    {
+      "kind": "tests",
+      "unit": "ratatui",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "bench",
+        "-p",
+        "ratatui",
+        "--bench",
+        "main"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "ratatui/Cargo.toml:166",
+      "has": "name = \"main\"",
+      "what": "Benchmark: measures with criterion the widgets, the buffer, the layout constraints and the text types.",
+      "in_daodan": "not measured",
+      "runner": "criterion",
+      "evidence": [
+        "ratatui/Cargo.toml:167",
+        "ratatui/benches/main.rs:21"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.88 or newer",
+            "at": "Cargo.toml:29"
+          }
+        ]
+      },
+      "note": "No page or workflow runs the measures. The test commands with --all-targets only execute the benchmark in test mode."
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "xtask",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CONTRIBUTING.md:160",
+      "has": "cargo xtask build",
+      "what": "Builds every target of the default members with all features.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "from_docs": true,
+      "configured_in": ".cargo/config.toml:2",
+      "also_in": [
+        "CONTRIBUTING.md:155"
+      ],
+      "evidence": [
+        "xtask/src/commands.rs:135"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.88 or newer",
+            "at": "Cargo.toml:29"
+          }
+        ]
+      },
+      "note": "The default members leave out xtask and ratatui-termion, which does not compile on Windows (Cargo.toml:12)."
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "xtask",
+        "check",
+        "--all-features"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:160",
+      "has": "cargo xtask check --all-features",
+      "what": "Compile check of the crates with all features, with ratatui-crossterm checked once for each Crossterm version. It produces no program.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "configured_in": ".cargo/config.toml:2",
+      "also_in": [
+        "bacon.toml:15"
+      ],
+      "evidence": [
+        "xtask/src/commands/check.rs:17",
+        "xtask/src/commands/check.rs:33"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.88.0 or stable",
+            "at": ".github/workflows/ci.yml:147"
+          },
+          {
+            "name": "cargo-hack",
+            "at": ".github/workflows/ci.yml:158"
+          }
+        ],
+        "env": [
+          {
+            "name": "RUSTUP_TOOLCHAIN",
+            "at": ".github/workflows/ci.yml:162"
+          }
+        ]
+      },
+      "note": "CI runs it on Linux, Windows and macOS with both toolchains. It also reads cargo tree to verify that ratatui depends only on the chosen Crossterm version."
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "xtask",
+        "check"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "bacon.toml:11",
+      "has": "\"cargo\", \"xtask\", \"check\"",
+      "what": "Compile check of every target of the default members with the default features.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "configured_in": ".cargo/config.toml:2",
+      "evidence": [
+        "xtask/src/commands/check.rs:49"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.88 or newer",
+            "at": "Cargo.toml:29"
+          }
+        ]
+      },
+      "note": "Default job of the bacon watcher (bacon.toml:8)."
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "xtask",
+        "check-backend",
+        "crossterm"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "bacon.toml:19",
+      "has": "\"check-backend\", \"crossterm\"",
+      "what": "Compile check of every target of the default members with only the crossterm backend.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "configured_in": ".cargo/config.toml:2",
+      "evidence": [
+        "xtask/src/commands/backend.rs:39"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.88 or newer",
+            "at": "Cargo.toml:29"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "xtask",
+        "check-backend",
+        "termion"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "bacon.toml:23",
+      "has": "\"check-backend\", \"termion\"",
+      "what": "Compile check of every target of the default members with only the termion backend.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "configured_in": ".cargo/config.toml:2",
+      "evidence": [
+        "xtask/src/commands/backend.rs:39"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.88 or newer",
+            "at": "Cargo.toml:29"
+          }
+        ]
+      },
+      "note": "Termion is not supported on Windows (xtask/src/commands/backend.rs:31)."
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "xtask",
+        "check-backend",
+        "termwiz"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "bacon.toml:27",
+      "has": "\"check-backend\", \"termwiz\"",
+      "what": "Compile check of every target of the default members with only the termwiz backend.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "configured_in": ".cargo/config.toml:2",
+      "evidence": [
+        "xtask/src/commands/backend.rs:39"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.88 or newer",
+            "at": "Cargo.toml:29"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "xtask",
+        "check-backend",
+        "termina"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "xtask/src/commands/backend.rs:36",
+      "has": "Backend::Termina => \"termina\"",
+      "what": "Compile check of every target of the default members with only the termina backend.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "configured_in": ".cargo/config.toml:2",
+      "evidence": [
+        "xtask/src/commands/backend.rs:39"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.88 or newer",
+            "at": "Cargo.toml:29"
+          }
+        ]
+      },
+      "note": "The task runner accepts this backend, but bacon has no job for it."
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "minimal-versions",
+        "check",
+        "--direct",
+        "--workspace",
+        "--all-features",
+        "--all-targets"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:179",
+      "has": "cargo minimal-versions check --direct --workspace --all-features --all-targets",
+      "what": "Compile check of the whole workspace with the oldest direct dependencies that the manifests allow.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust stable",
+            "at": ".github/workflows/ci.yml:174"
+          },
+          {
+            "name": "cargo-minimal-versions and cargo-hack",
+            "at": ".github/workflows/ci.yml:177"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "ratatui-widgets",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "check",
+        "--target",
+        "thumbv6m-none-eabi",
+        "-p",
+        "ratatui-widgets",
+        "--features",
+        "portable-atomic"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:205",
+      "has": "cargo check --target thumbv6m-none-eabi -p ratatui-widgets --features portable-atomic",
+      "what": "Compile check for a microcontroller target without native atomic pointers.",
+      "in_daodan": "not measured",
+      "env": {
+        "RUSTFLAGS": "--cfg portable_atomic_unsafe_assume_single_core"
+      },
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust stable with the thumbv6m-none-eabi target",
+            "at": ".github/workflows/ci.yml:191"
+          }
+        ],
+        "env": [
+          {
+            "name": "RUSTFLAGS",
+            "at": ".github/workflows/ci.yml:207"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "ratatui",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "check",
+        "--target",
+        "thumbv6m-none-eabi",
+        "-p",
+        "ratatui",
+        "--no-default-features",
+        "--features",
+        "portable-atomic"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:208",
+      "has": "cargo check --target thumbv6m-none-eabi -p ratatui --no-default-features --features portable-atomic",
+      "what": "Compile check for a microcontroller target without native atomic pointers.",
+      "in_daodan": "not measured",
+      "env": {
+        "RUSTFLAGS": "--cfg portable_atomic_unsafe_assume_single_core"
+      },
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust stable with the thumbv6m-none-eabi target",
+            "at": ".github/workflows/ci.yml:191"
+          }
+        ],
+        "env": [
+          {
+            "name": "RUSTFLAGS",
+            "at": ".github/workflows/ci.yml:210"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "xtask",
+        "docs"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:248",
+      "has": "cargo xtask docs",
+      "what": "Builds the documentation of the published crates with the options of docs.rs. In CI a rustdoc warning is an error. Nothing is published.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "targets": [
+        "ratatui",
+        "ratatui-calendar",
+        "ratatui-core",
+        "ratatui-crossterm",
+        "ratatui-macros",
+        "ratatui-termina",
+        "ratatui-termion",
+        "ratatui-termwiz",
+        "ratatui-widgets"
+      ],
+      "configured_in": ".cargo/config.toml:2",
+      "also_in": [
+        "bacon.toml:43"
+      ],
+      "evidence": [
+        "xtask/src/commands/docs.rs:16"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust nightly",
+            "at": ".github/workflows/ci.yml:240"
+          },
+          {
+            "name": "cargo-docs-rs",
+            "at": ".github/workflows/ci.yml:243"
+          },
+          {
+            "name": "cargo-hack",
+            "at": ".github/workflows/ci.yml:246"
+          }
+        ],
+        "env": [
+          {
+            "name": "RUSTDOCFLAGS",
+            "at": ".github/workflows/ci.yml:233"
+          },
+          {
+            "name": "RATATUI_NIGHTLY_TOOLCHAIN",
+            "at": "xtask/src/main.rs:85"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "xtask",
+        "docs",
+        "--open"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "bacon.toml:47",
+      "has": "\"docs\", \"--open\"",
+      "what": "Builds the same documentation and opens it in the browser.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "targets": [
+        "ratatui",
+        "ratatui-calendar",
+        "ratatui-core",
+        "ratatui-crossterm",
+        "ratatui-macros",
+        "ratatui-termina",
+        "ratatui-termion",
+        "ratatui-termwiz",
+        "ratatui-widgets"
+      ],
+      "configured_in": ".cargo/config.toml:2",
+      "evidence": [
+        "xtask/src/commands/docs.rs:18"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust nightly",
+            "at": "CONTRIBUTING.md:78"
+          },
+          {
+            "name": "cargo-docs-rs",
+            "at": "CONTRIBUTING.md:169"
+          },
+          {
+            "name": "cargo-hack",
+            "at": "CONTRIBUTING.md:165"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "xtask",
+        "readme"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "xtask/src/commands.rs:54",
+      "has": "Readme(Readme)",
+      "what": "Writes the README.md of the eight crates beside ratatui from the documentation in their src/lib.rs.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "targets": [
+        "ratatui-calendar",
+        "ratatui-core",
+        "ratatui-crossterm",
+        "ratatui-macros",
+        "ratatui-termina",
+        "ratatui-termion",
+        "ratatui-termwiz",
+        "ratatui-widgets"
+      ],
+      "configured_in": ".cargo/config.toml:2",
+      "evidence": [
+        "xtask/src/commands/rdme.rs:17",
+        "xtask/src/commands/rdme.rs:34"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "cargo-rdme",
+            "at": "CONTRIBUTING.md:167"
+          }
+        ]
+      },
+      "note": "CI runs it only with --check, which compares and writes nothing (ci.yml:225)."
+    },
+    {
+      "kind": "builds",
+      "unit": "demo2",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "build",
+        "-p",
+        "demo2"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "RELEASE.md:19",
+      "has": "cargo build -p demo2",
+      "what": "Builds the demo2 example before its recording.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.88 or newer",
+            "at": "Cargo.toml:29"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "demo2",
+      "root": ".",
+      "argv": [
+        "vhs",
+        "examples/vhs/demo2.tape"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "RELEASE.md:20",
+      "has": "vhs examples/vhs/demo2.tape",
+      "what": "Records the demo2 example in a terminal and writes target/demo2.gif for the README.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "configured_in": "examples/vhs/demo2.tape:4",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cargo",
+            "build",
+            "-p",
+            "demo2"
+          ],
+          "declared_in": "RELEASE.md:19"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "vhs",
+            "at": "RELEASE.md:16"
+          }
+        ]
+      },
+      "note": "The product is a picture of the documentation, not a program."
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "root": "examples",
+      "argv": [
+        "vhs/generate.bash"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/README.md:260",
+      "has": "vhs/generate.bash",
+      "what": "Meant to record every tape of examples/vhs, commit the pictures to the images branch and open a pull request with them.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "from_docs": true,
+      "evidence": [
+        "examples/vhs/generate.bash:27",
+        "examples/vhs/generate.bash:33",
+        "examples/vhs/generate.bash:43"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "cargo",
+            "at": "examples/vhs/generate.bash:5"
+          },
+          {
+            "name": "gh",
+            "at": "examples/vhs/generate.bash:6"
+          },
+          {
+            "name": "git",
+            "at": "examples/vhs/generate.bash:7"
+          },
+          {
+            "name": "vhs from its main branch",
+            "at": "examples/vhs/generate.bash:10"
+          },
+          {
+            "name": "ttyd",
+            "at": "examples/vhs/generate.bash:12"
+          }
+        ]
+      },
+      "note": "The paths of the script no longer fit the folders: line 26 builds a package for every name of the current folder, and line 30 looks for the tapes from the root of the repository. Neither folder satisfies both."
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "rustup",
+        "install",
+        "nightly"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CONTRIBUTING.md:78",
+      "has": "rustup install nightly",
+      "what": "Installs the nightly toolchain that the format and documentation commands use.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "rustup",
+            "at": "CONTRIBUTING.md:75"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:281",
+      "has": "dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8",
+      "what": "Installs stable Rust for the library tests.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "launcher": {
+        "tool": "github-actions",
+        "type": "dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8",
+        "job": "test-libs",
+        "step": 2
+      },
+      "configured_in": ".github/workflows/ci.yml:283",
+      "also_in": [
+        ".github/workflows/ci.yml:172",
+        ".github/workflows/ci.yml:259",
+        ".github/workflows/ci.yml:307",
+        ".github/workflows/release-plz.yml:32",
+        ".github/workflows/release-plz.yml:64"
+      ],
+      "note": "The jobs for minimal versions, documentation tests, backends and release use the same step."
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:153",
+      "has": "dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8",
+      "what": "Installs Rust 1.88.0, the oldest supported version, or stable, for the compile check.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "launcher": {
+        "tool": "github-actions",
+        "type": "dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8",
+        "job": "check",
+        "step": 2
+      },
+      "configured_in": ".github/workflows/ci.yml:147"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:188",
+      "has": "dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8",
+      "what": "Installs stable Rust with the two targets that have no standard library.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "launcher": {
+        "tool": "github-actions",
+        "type": "dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8",
+        "job": "build-no-std",
+        "step": 2
+      },
+      "configured_in": ".github/workflows/ci.yml:191"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:126",
+      "has": "dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8",
+      "what": "Installs stable Rust with llvm-tools for the coverage.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "launcher": {
+        "tool": "github-actions",
+        "type": "dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8",
+        "job": "coverage",
+        "step": 2
+      },
+      "configured_in": ".github/workflows/ci.yml:129"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:238",
+      "has": "dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8",
+      "what": "Installs nightly Rust for the documentation build.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "launcher": {
+        "tool": "github-actions",
+        "type": "dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8",
+        "job": "lint-docs",
+        "step": 2
+      },
+      "configured_in": ".github/workflows/ci.yml:240"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/daily.yml:27",
+      "has": "dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8",
+      "what": "Installs beta Rust for the daily check.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "launcher": {
+        "tool": "github-actions",
+        "type": "dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8",
+        "job": "beta",
+        "step": 2
+      },
+      "configured_in": ".github/workflows/daily.yml:29"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:284",
+      "has": "taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83",
+      "what": "Installs cargo-hack.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "launcher": {
+        "tool": "github-actions",
+        "type": "taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83",
+        "job": "test-libs",
+        "step": 3
+      },
+      "configured_in": ".github/workflows/ci.yml:286",
+      "also_in": [
+        ".github/workflows/ci.yml:156",
+        ".github/workflows/ci.yml:244",
+        ".github/workflows/ci.yml:262"
+      ]
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:130",
+      "has": "taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83",
+      "what": "Installs cargo-llvm-cov for the coverage.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "launcher": {
+        "tool": "github-actions",
+        "type": "taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83",
+        "job": "coverage",
+        "step": 3
+      },
+      "configured_in": ".github/workflows/ci.yml:132"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:175",
+      "has": "taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83",
+      "what": "Installs cargo-minimal-versions and cargo-hack.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "launcher": {
+        "tool": "github-actions",
+        "type": "taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83",
+        "job": "minimal-versions",
+        "step": 3
+      },
+      "configured_in": ".github/workflows/ci.yml:177"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:241",
+      "has": "dtolnay/install@a75ae3c3a13004d4d2db69b04946c7f7687bda91",
+      "what": "Installs cargo-docs-rs for the documentation build.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "launcher": {
+        "tool": "github-actions",
+        "type": "dtolnay/install@a75ae3c3a13004d4d2db69b04946c7f7687bda91",
+        "job": "lint-docs",
+        "step": 3
+      },
+      "configured_in": ".github/workflows/ci.yml:243"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "rdme",
+        "install-rust-toolchain-for-intralinks"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:224",
+      "has": "cargo rdme install-rust-toolchain-for-intralinks",
+      "what": "Installs the toolchain with which cargo-rdme resolves the links between the documented items.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "cargo-rdme",
+            "at": ".github/workflows/ci.yml:223"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "go",
+        "install",
+        "github.com/charmbracelet/vhs@main"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/vhs/generate.bash:10",
+      "has": "go install github.com/charmbracelet/vhs@main",
+      "what": "Installs the vhs recorder that the tapes of the examples need.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "go",
+            "at": "examples/vhs/generate.bash:11"
+          }
+        ]
+      },
+      "note": "The command is in a comment of the recording script."
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release-plz.yml:68",
+      "has": "release-plz/action@66b324fd6c72d05d2a08568492ecdd62bfb8a62b",
+      "what": "Opens or updates the release pull request, with the new versions in the manifests and the changelog. It publishes nothing.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "launcher": {
+        "tool": "github-actions",
+        "type": "release-plz/action@66b324fd6c72d05d2a08568492ecdd62bfb8a62b",
+        "job": "release-plz-pr",
+        "step": 3,
+        "conditional": true
+      },
+      "targets": [
+        "ratatui",
+        "ratatui-calendar",
+        "ratatui-core",
+        "ratatui-crossterm",
+        "ratatui-macros",
+        "ratatui-termina",
+        "ratatui-termion",
+        "ratatui-termwiz",
+        "ratatui-widgets"
+      ],
+      "configured_in": "cliff.toml:4",
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust stable",
+            "at": ".github/workflows/release-plz.yml:66"
+          }
+        ],
+        "services": [
+          {
+            "name": "GitHub",
+            "at": ".github/workflows/release-plz.yml:72"
+          }
+        ],
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/release-plz.yml:72"
+          },
+          {
+            "name": "CARGO_REGISTRY_TOKEN",
+            "at": ".github/workflows/release-plz.yml:73"
+          }
+        ]
+      },
+      "note": "It runs only for a manual run on main of the repository of ratatui (release-plz.yml:53)."
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "gh",
+        "workflow",
+        "run",
+        "release-plz.yml",
+        "--ref",
+        "main"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "RELEASE.md:32",
+      "has": "gh workflow run release-plz.yml --ref main",
+      "what": "Starts the Release-plz workflow by hand on GitHub, which prepares the release pull request.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "from_docs": true,
+      "configured_in": ".github/workflows/release-plz.yml:12",
+      "needs": {
+        "tools": [
+          {
+            "name": "gh",
+            "at": "RELEASE.md:32"
+          }
+        ],
+        "services": [
+          {
+            "name": "GitHub",
+            "at": "RELEASE.md:32"
+          }
+        ]
+      },
+      "note": "The same page gives the button Run workflow as an alternative. The publication follows when the pull request is merged."
+    },
+    {
+      "kind": "starts",
+      "unit": "advanced-widget-impl",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "advanced-widget-impl"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/apps/advanced-widget-impl/README.md:8",
+      "has": "cargo run -p advanced-widget-impl",
+      "what": "Shows several ways to implement the Widget trait, with boxed widgets.",
+      "in_daodan": "not measured",
+      "surface": "tui",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.88 or newer",
+            "at": "Cargo.toml:29"
+          }
+        ]
+      },
+      "from_docs": true,
+      "also_in": [
+        "examples/vhs/advanced-widget-impl.tape:8"
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "async-github",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "async-github"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/apps/async-github/README.md:8",
+      "has": "cargo run -p async-github",
+      "what": "Lists the pull requests of ratatui/ratatui, which a background task reads from the GitHub API without a token.",
+      "in_daodan": "not measured",
+      "surface": "tui",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.88 or newer",
+            "at": "Cargo.toml:29"
+          }
+        ],
+        "services": [
+          {
+            "name": "GitHub",
+            "at": "examples/apps/async-github/src/main.rs:150"
+          }
+        ]
+      },
+      "from_docs": true,
+      "interface": "Pull request viewer example",
+      "also_in": [
+        "examples/vhs/async-github.tape:8"
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "canvas",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "canvas"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/apps/canvas/README.md:8",
+      "has": "cargo run -p canvas",
+      "what": "Draws shapes and a map on a canvas.",
+      "in_daodan": "not measured",
+      "surface": "tui",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.88 or newer",
+            "at": "Cargo.toml:29"
+          }
+        ]
+      },
+      "from_docs": true,
+      "also_in": [
+        "examples/vhs/canvas.tape:9"
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "chart",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "chart"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/apps/chart/README.md:8",
+      "has": "cargo run -p chart",
+      "what": "Shows line, bar and scatter charts.",
+      "in_daodan": "not measured",
+      "surface": "tui",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.88 or newer",
+            "at": "Cargo.toml:29"
+          }
+        ]
+      },
+      "from_docs": true,
+      "also_in": [
+        "examples/vhs/chart.tape:8"
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "color-explorer",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "color-explorer"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/apps/color-explorer/README.md:8",
+      "has": "cargo run -p color-explorer",
+      "what": "Shows the colors that Ratatui supports with their names and indexes.",
+      "in_daodan": "not measured",
+      "surface": "tui",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.88 or newer",
+            "at": "Cargo.toml:29"
+          }
+        ]
+      },
+      "from_docs": true,
+      "also_in": [
+        "examples/vhs/color-explorer.tape:8"
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "colors-rgb",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "colors-rgb"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/apps/colors-rgb/README.md:8",
+      "has": "cargo run -p colors-rgb",
+      "what": "Animates the full range of RGB colors.",
+      "in_daodan": "not measured",
+      "surface": "tui",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.88 or newer",
+            "at": "Cargo.toml:29"
+          }
+        ]
+      },
+      "from_docs": true,
+      "also_in": [
+        "examples/vhs/colors-rgb.tape:16"
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "constraint-explorer",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "constraint-explorer"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/apps/constraint-explorer/README.md:15",
+      "has": "cargo run -p constraint-explorer",
+      "what": "Compares layout constraints and flex modes while the person changes them.",
+      "in_daodan": "not measured",
+      "surface": "tui",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.88 or newer",
+            "at": "Cargo.toml:29"
+          }
+        ]
+      },
+      "from_docs": true,
+      "also_in": [
+        "examples/vhs/constraint-explorer.tape:9"
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "constraints",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "constraints"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/apps/constraints/README.md:9",
+      "has": "cargo run -p constraints",
+      "what": "Shows the kinds of layout constraints.",
+      "in_daodan": "not measured",
+      "surface": "tui",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.88 or newer",
+            "at": "Cargo.toml:29"
+          }
+        ]
+      },
+      "from_docs": true,
+      "also_in": [
+        "examples/vhs/constraints.tape:9"
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "custom-widget",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "custom-widget"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/apps/custom-widget/README.md:8",
+      "has": "cargo run -p custom-widget",
+      "what": "Shows three buttons that react to the mouse.",
+      "in_daodan": "not measured",
+      "surface": "tui",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.88 or newer",
+            "at": "Cargo.toml:29"
+          }
+        ]
+      },
+      "from_docs": true,
+      "interface": "Custom button example",
+      "also_in": [
+        "examples/vhs/custom-widget.tape:8"
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "demo",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "demo"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/apps/demo/README.md:12",
+      "has": "cargo run -p demo",
+      "what": "Starts the original demo on the default Crossterm backend.",
+      "in_daodan": "not measured",
+      "surface": "tui",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.88 or newer",
+            "at": "Cargo.toml:29"
+          }
+        ]
+      },
+      "from_docs": true,
+      "interface": "Demo application",
+      "also_in": [
+        "examples/vhs/demo.tape:9"
+      ],
+      "note": "After -- it accepts --tick-rate in milliseconds and --unicode (examples/apps/demo/src/main.rs:38)."
+    },
+    {
+      "kind": "starts",
+      "unit": "demo",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "demo",
+        "--no-default-features",
+        "--features",
+        "termion"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/apps/demo/README.md:18",
+      "has": "cargo run -p demo --no-default-features --features termion",
+      "what": "Starts the original demo on the Termion backend.",
+      "in_daodan": "not measured",
+      "surface": "tui",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.88 or newer",
+            "at": "Cargo.toml:29"
+          }
+        ]
+      },
+      "from_docs": true,
+      "interface": "Demo application",
+      "platform": [
+        "linux",
+        "macos"
+      ],
+      "note": "Termion is not available on Windows (examples/apps/demo/Cargo.toml:22)."
+    },
+    {
+      "kind": "starts",
+      "unit": "demo",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "demo",
+        "--no-default-features",
+        "--features",
+        "termina"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/apps/demo/README.md:24",
+      "has": "cargo run -p demo --no-default-features --features termina",
+      "what": "Starts the original demo on the Termina backend.",
+      "in_daodan": "not measured",
+      "surface": "tui",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.88 or newer",
+            "at": "Cargo.toml:29"
+          }
+        ]
+      },
+      "from_docs": true,
+      "interface": "Demo application"
+    },
+    {
+      "kind": "starts",
+      "unit": "demo",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "demo",
+        "--no-default-features",
+        "--features",
+        "termwiz"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/apps/demo/README.md:30",
+      "has": "cargo run -p demo --no-default-features --features termwiz",
+      "what": "Starts the original demo on the Termwiz backend.",
+      "in_daodan": "not measured",
+      "surface": "tui",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.88 or newer",
+            "at": "Cargo.toml:29"
+          }
+        ]
+      },
+      "from_docs": true,
+      "interface": "Demo application"
+    },
+    {
+      "kind": "starts",
+      "unit": "demo2",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "demo2"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/apps/demo2/README.md:6",
+      "has": "cargo run -p demo2",
+      "what": "Starts the demo with several tabs that the main README shows.",
+      "in_daodan": "not measured",
+      "surface": "tui",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.88 or newer",
+            "at": "Cargo.toml:29"
+          }
+        ]
+      },
+      "from_docs": true,
+      "also_in": [
+        "examples/vhs/demo2.tape:14",
+        "examples/vhs/demo2-destroy.tape:13",
+        "examples/vhs/demo2-social.tape:12"
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "flex",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "flex"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/apps/flex/README.md:9",
+      "has": "cargo run -p flex",
+      "what": "Shows the flex layouts and their spacing.",
+      "in_daodan": "not measured",
+      "surface": "tui",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.88 or newer",
+            "at": "Cargo.toml:29"
+          }
+        ]
+      },
+      "from_docs": true,
+      "also_in": [
+        "examples/vhs/flex.tape:8"
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "gauge",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "gauge"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/apps/gauge/README.md:8",
+      "has": "cargo run -p gauge",
+      "what": "Shows kinds of progress gauges.",
+      "in_daodan": "not measured",
+      "surface": "tui",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.88 or newer",
+            "at": "Cargo.toml:29"
+          }
+        ]
+      },
+      "from_docs": true,
+      "also_in": [
+        "examples/vhs/gauge.tape:8"
+      ]
     },
     {
       "kind": "starts",
@@ -258,17 +2346,2884 @@
       "from_docs": true,
       "surface": "tui",
       "interactive": true,
-      "note": "Run from the workspace with an interactive terminal. Press q to exit."
+      "note": "Run from the workspace with an interactive terminal. Press q to exit.",
+      "also_in": [
+        "examples/vhs/hello-world.tape:8"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.88 or newer",
+            "at": "Cargo.toml:29"
+          }
+        ]
+      },
+      "interface": "Hello World example"
+    },
+    {
+      "kind": "starts",
+      "unit": "hyperlink",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "hyperlink"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/apps/hyperlink/README.md:8",
+      "has": "cargo run -p hyperlink",
+      "what": "Draws a clickable link in the terminal.",
+      "in_daodan": "not measured",
+      "surface": "tui",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.88 or newer",
+            "at": "Cargo.toml:29"
+          }
+        ]
+      },
+      "from_docs": true,
+      "also_in": [
+        "examples/vhs/hyperlink.tape:8"
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "inline",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "inline"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/apps/inline/README.md:12",
+      "has": "cargo run -p inline",
+      "what": "Simulates downloads on worker threads in an area below the shell prompt.",
+      "in_daodan": "not measured",
+      "surface": "tui",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.88 or newer",
+            "at": "Cargo.toml:29"
+          }
+        ]
+      },
+      "from_docs": true,
+      "interface": "Inline downloads example",
+      "also_in": [
+        "examples/vhs/inline.tape:7"
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "inline-resizable",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "inline-resizable"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/apps/inline-resizable/README.md:10",
+      "has": "cargo run -p inline-resizable",
+      "what": "Shows an inline area whose height changes while it runs.",
+      "in_daodan": "not measured",
+      "surface": "tui",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.88 or newer",
+            "at": "Cargo.toml:29"
+          }
+        ]
+      },
+      "from_docs": true,
+      "interface": "Resizable inline example",
+      "also_in": [
+        "examples/vhs/inline-resizable.tape:7"
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "input-form",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "input-form"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/apps/input-form/README.md:9",
+      "has": "cargo run -p input-form",
+      "what": "Shows a form with three fields and prints it as JSON after the submission.",
+      "in_daodan": "not measured",
+      "surface": "tui",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.88 or newer",
+            "at": "Cargo.toml:29"
+          }
+        ]
+      },
+      "from_docs": true,
+      "interface": "Input form example"
+    },
+    {
+      "kind": "starts",
+      "unit": "minimal",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "minimal"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/apps/minimal/README.md:8",
+      "has": "cargo run -p minimal",
+      "what": "Starts the shortest complete application.",
+      "in_daodan": "not measured",
+      "surface": "tui",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.88 or newer",
+            "at": "Cargo.toml:29"
+          }
+        ]
+      },
+      "from_docs": true,
+      "also_in": [
+        "examples/vhs/minimal.tape:8"
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "modifiers",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "modifiers"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/apps/modifiers/README.md:8",
+      "has": "cargo run -p modifiers",
+      "what": "Shows the text modifiers in several colors.",
+      "in_daodan": "not measured",
+      "surface": "tui",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.88 or newer",
+            "at": "Cargo.toml:29"
+          }
+        ]
+      },
+      "from_docs": true,
+      "also_in": [
+        "examples/vhs/modifiers.tape:11"
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "mouse-drawing",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "mouse-drawing"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/apps/mouse-drawing/README.md:8",
+      "has": "cargo run -p mouse-drawing",
+      "what": "Draws lines with the mouse.",
+      "in_daodan": "not measured",
+      "surface": "tui",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.88 or newer",
+            "at": "Cargo.toml:29"
+          }
+        ]
+      },
+      "from_docs": true,
+      "interface": "Mouse drawing example"
+    },
+    {
+      "kind": "starts",
+      "unit": "panic",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "panic"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/apps/panic/README.md:8",
+      "has": "cargo run -p panic",
+      "what": "Shows how the terminal is restored after a panic or an error.",
+      "in_daodan": "not measured",
+      "surface": "tui",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.88 or newer",
+            "at": "Cargo.toml:29"
+          }
+        ]
+      },
+      "from_docs": true,
+      "interface": "Panic example",
+      "also_in": [
+        "examples/vhs/panic.tape:7"
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "popup",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "popup"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/apps/popup/README.md:8",
+      "has": "cargo run -p popup",
+      "what": "Shows a popup over the other content.",
+      "in_daodan": "not measured",
+      "surface": "tui",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.88 or newer",
+            "at": "Cargo.toml:29"
+          }
+        ]
+      },
+      "from_docs": true,
+      "also_in": [
+        "examples/vhs/popup.tape:8"
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "release-header",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "release-header"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/vhs/release-header.tape:13",
+      "has": "cargo run -p release-header",
+      "what": "Draws the banner of a Ratatui release.",
+      "in_daodan": "not measured",
+      "surface": "tui",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.88 or newer",
+            "at": "Cargo.toml:29"
+          }
+        ]
+      },
+      "note": "The README writes the option as --p (examples/apps/release-header/README.md:11), which is not an option of cargo run. The recording tape has the right form."
+    },
+    {
+      "kind": "starts",
+      "unit": "scrollbar",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "scrollbar"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/apps/scrollbar/README.md:8",
+      "has": "cargo run -p scrollbar",
+      "what": "Shows vertical and horizontal scrollbars.",
+      "in_daodan": "not measured",
+      "surface": "tui",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.88 or newer",
+            "at": "Cargo.toml:29"
+          }
+        ]
+      },
+      "from_docs": true,
+      "also_in": [
+        "examples/vhs/scrollbar.tape:8"
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "table",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "table"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/apps/table/README.md:8",
+      "has": "cargo run -p table",
+      "what": "Shows an interactive table with a scrollbar.",
+      "in_daodan": "not measured",
+      "surface": "tui",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.88 or newer",
+            "at": "Cargo.toml:29"
+          }
+        ]
+      },
+      "from_docs": true,
+      "also_in": [
+        "examples/vhs/table.tape:8"
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "table-detail-tea",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "table-detail-tea"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/apps/table-detail-tea/README.md:11",
+      "has": "cargo run -p table-detail-tea",
+      "what": "Shows a table of teas with a detail view loaded in the background.",
+      "in_daodan": "not measured",
+      "surface": "tui",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.88 or newer",
+            "at": "Cargo.toml:29"
+          }
+        ]
+      },
+      "from_docs": true,
+      "interface": "Tea menu example",
+      "also_in": [
+        "examples/vhs/table-detail-tea.tape:8"
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "todo-list",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "todo-list"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/apps/todo-list/README.md:8",
+      "has": "cargo run -p todo-list",
+      "what": "Shows a to-do list whose items can be completed.",
+      "in_daodan": "not measured",
+      "surface": "tui",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.88 or newer",
+            "at": "Cargo.toml:29"
+          }
+        ]
+      },
+      "from_docs": true,
+      "interface": "To-do list example",
+      "also_in": [
+        "examples/vhs/todo-list.tape:8"
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "tracing",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "tracing"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/apps/tracing/README.md:9",
+      "has": "cargo run -p tracing",
+      "what": "Shows the last terminal events and logs to tracing.log.",
+      "in_daodan": "not measured",
+      "surface": "tui",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.88 or newer",
+            "at": "Cargo.toml:29"
+          }
+        ],
+        "env": [
+          {
+            "name": "RUST_LOG",
+            "at": "examples/apps/tracing/src/main.rs:96"
+          }
+        ]
+      },
+      "from_docs": true,
+      "interface": "Tracing example",
+      "also_in": [
+        "examples/vhs/tracing.tape:7"
+      ],
+      "note": "The variable is optional: the tape sets it to trace, and without it the level is debug."
+    },
+    {
+      "kind": "starts",
+      "unit": "user-input",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "user-input"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/apps/user-input/README.md:8",
+      "has": "cargo run -p user-input",
+      "what": "Shows a text field and the messages entered.",
+      "in_daodan": "not measured",
+      "surface": "tui",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.88 or newer",
+            "at": "Cargo.toml:29"
+          }
+        ]
+      },
+      "from_docs": true,
+      "interface": "Text input example",
+      "also_in": [
+        "examples/vhs/user-input.tape:8"
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "volatility-surface",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "volatility-surface"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/apps/volatility-surface/README.md:8",
+      "has": "cargo run -p volatility-surface",
+      "what": "Shows a 3D wireframe of an implied volatility surface.",
+      "in_daodan": "not measured",
+      "surface": "tui",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.88 or newer",
+            "at": "Cargo.toml:29"
+          }
+        ]
+      },
+      "from_docs": true,
+      "also_in": [
+        "examples/vhs/volatility-surface.tape:9"
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "weather",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "weather"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/apps/weather/README.md:8",
+      "has": "cargo run -p weather",
+      "what": "Shows random hourly temperatures as a bar chart.",
+      "in_daodan": "not measured",
+      "surface": "tui",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.88 or newer",
+            "at": "Cargo.toml:29"
+          }
+        ]
+      },
+      "from_docs": true
+    },
+    {
+      "kind": "starts",
+      "unit": "widget-ref-container",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "widget-ref-container"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/apps/widget-ref-container/README.md:9",
+      "has": "cargo run -p widget-ref-container",
+      "what": "Shows widgets of different types kept in one container.",
+      "in_daodan": "not measured",
+      "surface": "tui",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.88 or newer",
+            "at": "Cargo.toml:29"
+          }
+        ]
+      },
+      "from_docs": true
+    },
+    {
+      "kind": "starts",
+      "unit": "ratatui-state-examples",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "--bin",
+        "component-trait"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/concepts/state/README.md:25",
+      "has": "cargo run --bin example-name",
+      "what": "Starts the counter that keeps its state with a custom trait instead of Widget.",
+      "in_daodan": "not measured",
+      "surface": "tui",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.88 or newer",
+            "at": "Cargo.toml:29"
+          }
+        ]
+      },
+      "from_docs": true,
+      "evidence": [
+        "examples/concepts/state/src/bin/component-trait.rs:47"
+      ],
+      "note": "The page gives one command with the name of the program to replace."
+    },
+    {
+      "kind": "starts",
+      "unit": "ratatui-state-examples",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "--bin",
+        "immutable-consuming"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/concepts/state/README.md:25",
+      "has": "cargo run --bin example-name",
+      "what": "Starts the counter that keeps its state with a widget consumed when it is drawn.",
+      "in_daodan": "not measured",
+      "surface": "tui",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.88 or newer",
+            "at": "Cargo.toml:29"
+          }
+        ]
+      },
+      "from_docs": true,
+      "evidence": [
+        "examples/concepts/state/src/bin/immutable-consuming.rs:47"
+      ],
+      "note": "The page gives one command with the name of the program to replace."
+    },
+    {
+      "kind": "starts",
+      "unit": "ratatui-state-examples",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "--bin",
+        "immutable-function"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/concepts/state/README.md:25",
+      "has": "cargo run --bin example-name",
+      "what": "Starts the counter that keeps its state with plain functions that only read the state.",
+      "in_daodan": "not measured",
+      "surface": "tui",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.88 or newer",
+            "at": "Cargo.toml:29"
+          }
+        ]
+      },
+      "from_docs": true,
+      "evidence": [
+        "examples/concepts/state/src/bin/immutable-function.rs:46"
+      ],
+      "note": "The page gives one command with the name of the program to replace."
+    },
+    {
+      "kind": "starts",
+      "unit": "ratatui-state-examples",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "--bin",
+        "immutable-shared-ref"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/concepts/state/README.md:25",
+      "has": "cargo run --bin example-name",
+      "what": "Starts the counter that keeps its state with a widget drawn through a shared reference.",
+      "in_daodan": "not measured",
+      "surface": "tui",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.88 or newer",
+            "at": "Cargo.toml:29"
+          }
+        ]
+      },
+      "from_docs": true,
+      "evidence": [
+        "examples/concepts/state/src/bin/immutable-shared-ref.rs:46"
+      ],
+      "note": "The page gives one command with the name of the program to replace."
+    },
+    {
+      "kind": "starts",
+      "unit": "ratatui-state-examples",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "--bin",
+        "mutable-function"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/concepts/state/README.md:25",
+      "has": "cargo run --bin example-name",
+      "what": "Starts the counter that keeps its state with plain functions that change the state.",
+      "in_daodan": "not measured",
+      "surface": "tui",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.88 or newer",
+            "at": "Cargo.toml:29"
+          }
+        ]
+      },
+      "from_docs": true,
+      "evidence": [
+        "examples/concepts/state/src/bin/mutable-function.rs:47"
+      ],
+      "note": "The page gives one command with the name of the program to replace."
+    },
+    {
+      "kind": "starts",
+      "unit": "ratatui-state-examples",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "--bin",
+        "mutable-widget"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/concepts/state/README.md:25",
+      "has": "cargo run --bin example-name",
+      "what": "Starts the counter that keeps its state with a widget drawn through a mutable reference.",
+      "in_daodan": "not measured",
+      "surface": "tui",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.88 or newer",
+            "at": "Cargo.toml:29"
+          }
+        ]
+      },
+      "from_docs": true,
+      "evidence": [
+        "examples/concepts/state/src/bin/mutable-widget.rs:48"
+      ],
+      "note": "The page gives one command with the name of the program to replace."
+    },
+    {
+      "kind": "starts",
+      "unit": "ratatui-state-examples",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "--bin",
+        "nested-mutable-widget"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/concepts/state/README.md:25",
+      "has": "cargo run --bin example-name",
+      "what": "Starts the counter that keeps its state with nested widgets with mutable state.",
+      "in_daodan": "not measured",
+      "surface": "tui",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.88 or newer",
+            "at": "Cargo.toml:29"
+          }
+        ]
+      },
+      "from_docs": true,
+      "evidence": [
+        "examples/concepts/state/src/bin/nested-mutable-widget.rs:50"
+      ],
+      "note": "The page gives one command with the name of the program to replace."
+    },
+    {
+      "kind": "starts",
+      "unit": "ratatui-state-examples",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "--bin",
+        "nested-stateful-widget"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/concepts/state/README.md:25",
+      "has": "cargo run --bin example-name",
+      "what": "Starts the counter that keeps its state with nested stateful widgets.",
+      "in_daodan": "not measured",
+      "surface": "tui",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.88 or newer",
+            "at": "Cargo.toml:29"
+          }
+        ]
+      },
+      "from_docs": true,
+      "evidence": [
+        "examples/concepts/state/src/bin/nested-stateful-widget.rs:51"
+      ],
+      "note": "The page gives one command with the name of the program to replace."
+    },
+    {
+      "kind": "starts",
+      "unit": "ratatui-state-examples",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "--bin",
+        "refcell"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/concepts/state/README.md:25",
+      "has": "cargo run --bin example-name",
+      "what": "Starts the counter that keeps its state with state shared through Rc and RefCell.",
+      "in_daodan": "not measured",
+      "surface": "tui",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.88 or newer",
+            "at": "Cargo.toml:29"
+          }
+        ]
+      },
+      "from_docs": true,
+      "evidence": [
+        "examples/concepts/state/src/bin/refcell.rs:59"
+      ],
+      "note": "The page gives one command with the name of the program to replace."
+    },
+    {
+      "kind": "starts",
+      "unit": "ratatui-state-examples",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "--bin",
+        "stateful-widget"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/concepts/state/README.md:25",
+      "has": "cargo run --bin example-name",
+      "what": "Starts the counter that keeps its state with the StatefulWidget trait.",
+      "in_daodan": "not measured",
+      "surface": "tui",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.88 or newer",
+            "at": "Cargo.toml:29"
+          }
+        ]
+      },
+      "from_docs": true,
+      "evidence": [
+        "examples/concepts/state/src/bin/stateful-widget.rs:50"
+      ],
+      "note": "The page gives one command with the name of the program to replace."
+    },
+    {
+      "kind": "starts",
+      "unit": "ratatui-state-examples",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "--bin",
+        "widget-with-mutable-ref"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/concepts/state/README.md:25",
+      "has": "cargo run --bin example-name",
+      "what": "Starts the counter that keeps its state with a widget that keeps a mutable reference to its state.",
+      "in_daodan": "not measured",
+      "surface": "tui",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.88 or newer",
+            "at": "Cargo.toml:29"
+          }
+        ]
+      },
+      "from_docs": true,
+      "evidence": [
+        "examples/concepts/state/src/bin/widget-with-mutable-ref.rs:57"
+      ],
+      "note": "The page gives one command with the name of the program to replace."
+    },
+    {
+      "kind": "starts",
+      "unit": "ratatui-widgets",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "ratatui-widgets",
+        "--example",
+        "barchart"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ratatui-widgets/examples/vhs/barchart.tape:8",
+      "has": "cargo run -p ratatui-widgets --example barchart",
+      "what": "Starts the widget example: bar chart.",
+      "in_daodan": "not measured",
+      "surface": "tui",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.88 or newer",
+            "at": "Cargo.toml:29"
+          }
+        ]
+      },
+      "also_in": [
+        "ratatui-widgets/examples/README.md:15"
+      ],
+      "evidence": [
+        "ratatui-widgets/examples/barchart.rs:25"
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "ratatui-widgets",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "ratatui-widgets",
+        "--example",
+        "barchart-grouped"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ratatui-widgets/examples/vhs/barchart-grouped.tape:8",
+      "has": "cargo run -p ratatui-widgets --example barchart-grouped",
+      "what": "Starts the widget example: grouped bar chart.",
+      "in_daodan": "not measured",
+      "surface": "tui",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.88 or newer",
+            "at": "Cargo.toml:29"
+          }
+        ]
+      },
+      "also_in": [
+        "ratatui-widgets/examples/README.md:15"
+      ],
+      "evidence": [
+        "ratatui-widgets/examples/barchart-grouped.rs:27"
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "ratatui-widgets",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "ratatui-widgets",
+        "--example",
+        "block"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ratatui-widgets/examples/vhs/block.tape:8",
+      "has": "cargo run -p ratatui-widgets --example block",
+      "what": "Starts the widget example: block.",
+      "in_daodan": "not measured",
+      "surface": "tui",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.88 or newer",
+            "at": "Cargo.toml:29"
+          }
+        ]
+      },
+      "also_in": [
+        "ratatui-widgets/examples/README.md:15"
+      ],
+      "evidence": [
+        "ratatui-widgets/examples/block.rs:25"
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "ratatui-widgets",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "ratatui-widgets",
+        "--example",
+        "canvas"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ratatui-widgets/examples/vhs/canvas.tape:9",
+      "has": "cargo run -p ratatui-widgets --example canvas",
+      "what": "Starts the widget example: canvas.",
+      "in_daodan": "not measured",
+      "surface": "tui",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.88 or newer",
+            "at": "Cargo.toml:29"
+          }
+        ]
+      },
+      "also_in": [
+        "ratatui-widgets/examples/README.md:15"
+      ],
+      "evidence": [
+        "ratatui-widgets/examples/canvas.rs:26"
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "ratatui-widgets",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "ratatui-widgets",
+        "--example",
+        "chart"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ratatui-widgets/examples/vhs/chart.tape:8",
+      "has": "cargo run -p ratatui-widgets --example chart",
+      "what": "Starts the widget example: chart.",
+      "in_daodan": "not measured",
+      "surface": "tui",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.88 or newer",
+            "at": "Cargo.toml:29"
+          }
+        ]
+      },
+      "also_in": [
+        "ratatui-widgets/examples/README.md:15"
+      ],
+      "evidence": [
+        "ratatui-widgets/examples/chart.rs:26"
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "ratatui-widgets",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "ratatui-widgets",
+        "--example",
+        "collapsed-borders"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ratatui-widgets/examples/vhs/collapsed-borders.tape:8",
+      "has": "cargo run -p ratatui-widgets --example collapsed-borders",
+      "what": "Starts the widget example: blocks with collapsed borders.",
+      "in_daodan": "not measured",
+      "surface": "tui",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.88 or newer",
+            "at": "Cargo.toml:29"
+          }
+        ]
+      },
+      "also_in": [
+        "ratatui-widgets/examples/README.md:15"
+      ],
+      "evidence": [
+        "ratatui-widgets/examples/collapsed-borders.rs:28"
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "ratatui-widgets",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "ratatui-widgets",
+        "--example",
+        "gauge"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ratatui-widgets/examples/vhs/gauge.tape:8",
+      "has": "cargo run -p ratatui-widgets --example gauge",
+      "what": "Starts the widget example: gauge.",
+      "in_daodan": "not measured",
+      "surface": "tui",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.88 or newer",
+            "at": "Cargo.toml:29"
+          }
+        ]
+      },
+      "also_in": [
+        "ratatui-widgets/examples/README.md:15"
+      ],
+      "evidence": [
+        "ratatui-widgets/examples/gauge.rs:25"
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "ratatui-widgets",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "ratatui-widgets",
+        "--example",
+        "line-gauge"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ratatui-widgets/examples/vhs/line-gauge.tape:8",
+      "has": "cargo run -p ratatui-widgets --example line-gauge",
+      "what": "Starts the widget example: line gauge.",
+      "in_daodan": "not measured",
+      "surface": "tui",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.88 or newer",
+            "at": "Cargo.toml:29"
+          }
+        ]
+      },
+      "also_in": [
+        "ratatui-widgets/examples/README.md:15"
+      ],
+      "evidence": [
+        "ratatui-widgets/examples/line-gauge.rs:28"
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "ratatui-widgets",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "ratatui-widgets",
+        "--example",
+        "list"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ratatui-widgets/examples/vhs/list.tape:8",
+      "has": "cargo run -p ratatui-widgets --example list",
+      "what": "Starts the widget example: list.",
+      "in_daodan": "not measured",
+      "surface": "tui",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.88 or newer",
+            "at": "Cargo.toml:29"
+          }
+        ]
+      },
+      "also_in": [
+        "ratatui-widgets/examples/README.md:15"
+      ],
+      "evidence": [
+        "ratatui-widgets/examples/list.rs:24"
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "ratatui-widgets",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "ratatui-widgets",
+        "--example",
+        "logo"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ratatui-widgets/examples/vhs/logo.tape:8",
+      "has": "cargo run -p ratatui-widgets --example logo",
+      "what": "Starts the widget example: Ratatui logo.",
+      "in_daodan": "not measured",
+      "surface": "tui",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.88 or newer",
+            "at": "Cargo.toml:29"
+          }
+        ]
+      },
+      "also_in": [
+        "ratatui-widgets/examples/README.md:15"
+      ],
+      "evidence": [
+        "ratatui-widgets/examples/logo.rs:25"
+      ],
+      "note": "After -- it accepts the size, small or tiny (ratatui-widgets/examples/logo.rs:30)."
+    },
+    {
+      "kind": "starts",
+      "unit": "ratatui-widgets",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "ratatui-widgets",
+        "--example",
+        "paragraph"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ratatui-widgets/examples/vhs/paragraph.tape:8",
+      "has": "cargo run -p ratatui-widgets --example paragraph",
+      "what": "Starts the widget example: paragraph.",
+      "in_daodan": "not measured",
+      "surface": "tui",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.88 or newer",
+            "at": "Cargo.toml:29"
+          }
+        ]
+      },
+      "also_in": [
+        "ratatui-widgets/examples/README.md:15"
+      ],
+      "evidence": [
+        "ratatui-widgets/examples/paragraph.rs:25"
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "ratatui-widgets",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "ratatui-widgets",
+        "--example",
+        "scrollbar"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ratatui-widgets/examples/vhs/scrollbar.tape:8",
+      "has": "cargo run -p ratatui-widgets --example scrollbar",
+      "what": "Starts the widget example: scrollbar.",
+      "in_daodan": "not measured",
+      "surface": "tui",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.88 or newer",
+            "at": "Cargo.toml:29"
+          }
+        ]
+      },
+      "also_in": [
+        "ratatui-widgets/examples/README.md:15"
+      ],
+      "evidence": [
+        "ratatui-widgets/examples/scrollbar.rs:26"
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "ratatui-widgets",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "ratatui-widgets",
+        "--example",
+        "shadow"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ratatui-widgets/examples/vhs/shadow.tape:8",
+      "has": "cargo run -p ratatui-widgets --example shadow",
+      "what": "Starts the widget example: shadow.",
+      "in_daodan": "not measured",
+      "surface": "tui",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.88 or newer",
+            "at": "Cargo.toml:29"
+          }
+        ]
+      },
+      "also_in": [
+        "ratatui-widgets/examples/README.md:15"
+      ],
+      "evidence": [
+        "ratatui-widgets/examples/shadow.rs:25"
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "ratatui-widgets",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "ratatui-widgets",
+        "--example",
+        "sparkline"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ratatui-widgets/examples/vhs/sparkline.tape:8",
+      "has": "cargo run -p ratatui-widgets --example sparkline",
+      "what": "Starts the widget example: sparkline.",
+      "in_daodan": "not measured",
+      "surface": "tui",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.88 or newer",
+            "at": "Cargo.toml:29"
+          }
+        ]
+      },
+      "also_in": [
+        "ratatui-widgets/examples/README.md:15"
+      ],
+      "evidence": [
+        "ratatui-widgets/examples/sparkline.rs:27"
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "ratatui-widgets",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "ratatui-widgets",
+        "--example",
+        "table"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ratatui-widgets/examples/vhs/table.tape:8",
+      "has": "cargo run -p ratatui-widgets --example table",
+      "what": "Starts the widget example: table.",
+      "in_daodan": "not measured",
+      "surface": "tui",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.88 or newer",
+            "at": "Cargo.toml:29"
+          }
+        ]
+      },
+      "also_in": [
+        "ratatui-widgets/examples/README.md:15"
+      ],
+      "evidence": [
+        "ratatui-widgets/examples/table.rs:25"
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "ratatui-widgets",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "ratatui-widgets",
+        "--example",
+        "tabs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ratatui-widgets/examples/vhs/tabs.tape:8",
+      "has": "cargo run -p ratatui-widgets --example tabs",
+      "what": "Starts the widget example: tabs.",
+      "in_daodan": "not measured",
+      "surface": "tui",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.88 or newer",
+            "at": "Cargo.toml:29"
+          }
+        ]
+      },
+      "also_in": [
+        "ratatui-widgets/examples/README.md:15"
+      ],
+      "evidence": [
+        "ratatui-widgets/examples/tabs.rs:25"
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "ratatui-calendar",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "ratatui-calendar",
+        "--example",
+        "calendar-explorer"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ratatui-calendar/examples/vhs/calendar-explorer.tape:8",
+      "has": "cargo run -p ratatui-calendar --example calendar-explorer",
+      "what": "Starts the calendar of a whole year with holidays, events and keyboard navigation.",
+      "in_daodan": "not measured",
+      "surface": "tui",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.88 or newer",
+            "at": "Cargo.toml:29"
+          }
+        ]
+      },
+      "also_in": [
+        "ratatui-calendar/README.md:83"
+      ],
+      "evidence": [
+        "ratatui-calendar/examples/calendar-explorer.rs:36"
+      ],
+      "interface": "Calendar explorer example"
+    },
+    {
+      "kind": "starts",
+      "unit": "ratatui-calendar",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "ratatui-calendar",
+        "--example",
+        "calendar"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ratatui-calendar/examples/vhs/calendar.tape:8",
+      "has": "cargo run -p ratatui-calendar --example calendar",
+      "what": "Shows months side by side with different styles.",
+      "in_daodan": "not measured",
+      "surface": "tui",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.88 or newer",
+            "at": "Cargo.toml:29"
+          }
+        ]
+      },
+      "also_in": [
+        "ratatui-calendar/README.md:83"
+      ],
+      "evidence": [
+        "ratatui-calendar/examples/calendar.rs:28"
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "ratatui-calendar",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "ratatui-calendar",
+        "--example",
+        "minimal"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ratatui-calendar/README.md:83",
+      "has": "cargo run -p ratatui-calendar --example <name>",
+      "what": "Shows the current month in a block.",
+      "in_daodan": "not measured",
+      "surface": "tui",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.88 or newer",
+            "at": "Cargo.toml:29"
+          }
+        ]
+      },
+      "from_docs": true,
+      "evidence": [
+        "ratatui-calendar/examples/minimal.rs:20"
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "ratatui-calendar",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "ratatui-calendar",
+        "--example",
+        "time"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ratatui-calendar/README.md:83",
+      "has": "cargo run -p ratatui-calendar --example <name>",
+      "what": "Shows the calendar in an application that keeps its dates with the time crate.",
+      "in_daodan": "not measured",
+      "surface": "tui",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.88 or newer",
+            "at": "Cargo.toml:29"
+          }
+        ]
+      },
+      "from_docs": true,
+      "evidence": [
+        "ratatui-calendar/examples/time.rs:21"
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "ratatui-calendar",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "ratatui-calendar",
+        "--example",
+        "chrono"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ratatui-calendar/README.md:83",
+      "has": "cargo run -p ratatui-calendar --example <name>",
+      "what": "Shows the calendar in an application that keeps its dates with the chrono crate.",
+      "in_daodan": "not measured",
+      "surface": "tui",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.88 or newer",
+            "at": "Cargo.toml:29"
+          }
+        ]
+      },
+      "from_docs": true,
+      "evidence": [
+        "ratatui-calendar/examples/chrono.rs:22"
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "ratatui-termina",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "ratatui-termina",
+        "--example",
+        "termina"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "ratatui-termina/examples/termina.rs:28",
+      "has": "fn main()",
+      "what": "Shows a short text drawn directly through the Termina backend.",
+      "in_daodan": "not measured",
+      "surface": "tui",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.88 or newer",
+            "at": "Cargo.toml:29"
+          }
+        ]
+      },
+      "note": "No page names this example. Press q or Esc to quit."
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "xtask",
+        "format",
+        "--check"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:43",
+      "has": "cargo xtask format --check",
+      "also_in": [
+        "CONTRIBUTING.md:254"
+      ],
+      "what": "Checks the format of the Rust files with rustfmt and of the TOML files with tombi.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "xtask",
+        "format"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "bacon.toml:61",
+      "has": "\"cargo\", \"xtask\", \"format\"",
+      "also_in": [
+        "CONTRIBUTING.md:71",
+        "CONTRIBUTING.md:114",
+        "CONTRIBUTING.md:249"
+      ],
+      "what": "Formats the Rust files with rustfmt and the TOML files with tombi.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "crate-ci/typos@276087d9a4f06398b3e04825487805e2d7375888"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:54",
+      "has": "crate-ci/typos@276087d9a4f06398b3e04825487805e2d7375888",
+      "what": "Checks the spelling of the repository with typos.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "xtask",
+        "typos"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "xtask/src/commands.rs:78",
+      "has": "Typos(Typos)",
+      "what": "Checks the spelling of the repository with typos.",
+      "in_daodan": "not measured",
+      "note": "With --fix it also corrects the files."
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "bnjbvr/cargo-machete@431e75731b681a69a4cfdeb1315b505778bb5c70"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:65",
+      "has": "bnjbvr/cargo-machete@431e75731b681a69a4cfdeb1315b505778bb5c70",
+      "what": "Looks for dependencies that the sources do not use.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "xtask",
+        "udeps"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:86",
+      "has": "cargo xtask udeps",
+      "what": "Looks for unused dependencies by compiling the workspace with cargo-udeps.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "xtask",
+        "clippy"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:101",
+      "has": "cargo xtask clippy",
+      "also_in": [
+        ".github/workflows/daily.yml:32",
+        "bacon.toml:31"
+      ],
+      "what": "Lints the workspace with Clippy, a warning failing it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "DavidAnson/markdownlint-cli2-action@3ce8f712b5d8f31acd8e201be6d97e3d2bb23eb7"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:111",
+      "has": "DavidAnson/markdownlint-cli2-action@3ce8f712b5d8f31acd8e201be6d97e3d2bb23eb7",
+      "what": "Lints the Markdown files.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "xtask",
+        "lint-markdown"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "xtask/src/commands.rs:74",
+      "has": "LintMarkdown",
+      "what": "Lints the Markdown files.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "xtask",
+        "lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CONTRIBUTING.md:115",
+      "has": "cargo xtask lint",
+      "from_docs": true,
+      "also_in": [
+        "xtask/src/commands.rs:35",
+        ".github/copilot-instructions.md:13"
+      ],
+      "what": "Runs the checks of Clippy, documentation, format and spelling, and the one of the Markdown files without failing on it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "xtask",
+        "readme",
+        "--check"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:225",
+      "has": "cargo xtask readme --check",
+      "what": "Checks that the README files agree with the documentation of the crates.",
+      "in_daodan": "not measured",
+      "note": "Without --check it writes the README files again."
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "tree",
+        "--target",
+        "x86_64-unknown-none",
+        "-p",
+        "ratatui-core"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:194",
+      "has": "cargo tree --target x86_64-unknown-none -p ratatui-core",
+      "also_in": [
+        ".github/workflows/ci.yml:195",
+        ".github/workflows/ci.yml:196",
+        ".github/workflows/ci.yml:197"
+      ],
+      "what": "Prints the dependencies of the crate for a target without the standard library; the next three lines do the same for ratatui-widgets, ratatui-macros and ratatui.",
+      "in_daodan": "not measured",
+      "note": "It judges nothing: it is there to read the versions when the build that follows fails."
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "EmbarkStudios/cargo-deny-action@81891abc19297b21343b15ef67dc61e4aea74fda"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/check-dependencies.yml:43",
+      "has": "EmbarkStudios/cargo-deny-action@81891abc19297b21343b15ef67dc61e4aea74fda",
+      "also_in": [
+        ".github/workflows/daily.yml:45"
+      ],
+      "what": "Checks the advisories, licences, bans and sources of the dependencies with cargo-deny; the daily job checks only the advisories.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "obi1kenobi/cargo-semver-checks-action@6b69fcf40e9b5fb17adeb57e4b6ecd020649a239"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/check-semver.yml:22",
+      "has": "obi1kenobi/cargo-semver-checks-action@6b69fcf40e9b5fb17adeb57e4b6ecd020649a239",
+      "what": "Checks that the public interface changes only as the versions allow.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/zizmor.yml:26",
+      "has": "zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1",
+      "what": "Checks the security of the GitHub workflows with zizmor.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "zizmor",
+        "--color",
+        "always",
+        ".github/workflows",
+        "--offline"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "bacon.toml:66",
+      "has": "\"zizmor\", \"--color\", \"always\", \".github/workflows\", \"--offline\"",
+      "what": "Checks the security of the GitHub workflows with zizmor, without the network.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "zizmor",
+        "--color",
+        "always",
+        ".github/workflows"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "bacon.toml:74",
+      "has": "\"zizmor\", \"--color\", \"always\", \".github/workflows\"",
+      "what": "Checks the security of the GitHub workflows with zizmor, with the checks that need the network.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:35",
+      "has": "dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8",
+      "what": "Installs nightly Rust with rustfmt for the format check.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "tombi-toml/setup-tombi@7417bd6e820cf0d4f89d77b48d13ba5d060435bf"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:40",
+      "has": "tombi-toml/setup-tombi@7417bd6e820cf0d4f89d77b48d13ba5d060435bf",
+      "what": "Installs tombi, which formats the TOML files.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:79",
+      "has": "dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8",
+      "what": "Installs the pinned nightly Rust that cargo-udeps needs.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:82",
+      "has": "taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83",
+      "what": "Installs cargo-udeps.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:96",
+      "has": "dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8",
+      "what": "Installs stable Rust with Clippy for the lint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:221",
+      "has": "taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83",
+      "what": "Installs cargo-rdme for the check of the README files.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gh",
+        "issue",
+        "create",
+        "--title",
+        "$TITLE",
+        "--label",
+        "Type: Maintenance",
+        "--body",
+        "Latest failed run: $RUN_URL"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/daily.yml:86",
+      "has": "gh issue create --title \"$TITLE\" --label \"Type: Maintenance\"",
+      "also_in": [
+        ".github/workflows/daily.yml:82",
+        ".github/workflows/daily.yml:84"
+      ],
+      "what": "Opens an issue when the daily check fails; the same script updates it at the next failure and closes it when the check passes again.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/check-pr.yml:73",
+      "has": "actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3",
+      "what": "Adds the label of the breaking changes to a pull request whose title declares one.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "exit",
+        "1"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/check-pr.yml:93",
+      "has": "exit 1",
+      "what": "Fails when the pull request has the label do not merge, so that it cannot be merged.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "vhs",
+        "./examples/vhs/advanced-widget-impl.tape"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/vhs/advanced-widget-impl.tape:2",
+      "has": "vhs ./examples/vhs/advanced-widget-impl.tape",
+      "also_in": [
+        "examples/vhs/async-github.tape:2",
+        "examples/vhs/canvas.tape:2",
+        "examples/vhs/chart.tape:2",
+        "examples/vhs/color-explorer.tape:2",
+        "examples/vhs/colors-rgb.tape:2",
+        "examples/vhs/constraint-explorer.tape:2",
+        "examples/vhs/constraints.tape:2",
+        "examples/vhs/custom-widget.tape:2",
+        "examples/vhs/demo.tape:2",
+        "examples/vhs/demo2-destroy.tape:2",
+        "examples/vhs/demo2-social.tape:2",
+        "examples/vhs/flex.tape:2",
+        "examples/vhs/gauge.tape:2",
+        "examples/vhs/hello-world.tape:2",
+        "examples/vhs/hyperlink.tape:2",
+        "examples/vhs/inline-resizable.tape:2",
+        "examples/vhs/inline.tape:2",
+        "examples/vhs/minimal.tape:2",
+        "examples/vhs/modifiers.tape:2",
+        "examples/vhs/panic.tape:2",
+        "examples/vhs/popup.tape:2",
+        "examples/vhs/release-header.tape:2",
+        "examples/vhs/scrollbar.tape:2",
+        "examples/vhs/table-detail-tea.tape:2",
+        "examples/vhs/table.tape:2",
+        "examples/vhs/todo-list.tape:2",
+        "examples/vhs/tracing.tape:2",
+        "examples/vhs/user-input.tape:2",
+        "examples/vhs/volatility-surface.tape:2"
+      ],
+      "what": "Records an example application in a terminal as a picture; each of the other tapes of the folder has the same command with its own path.",
+      "in_daodan": "not measured",
+      "note": "The product is a picture of the documentation. The comment of inline-resizable.tape names inline.tape by mistake."
+    },
+    {
+      "kind": "builds",
+      "unit": "ratatui-widgets",
+      "root": ".",
+      "argv": [
+        "vhs",
+        "./ratatui-widgets/examples/vhs/barchart-grouped.tape"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ratatui-widgets/examples/vhs/barchart-grouped.tape:2",
+      "has": "vhs ./ratatui-widgets/examples/vhs/barchart-grouped.tape",
+      "also_in": [
+        "ratatui-widgets/examples/vhs/barchart.tape:2",
+        "ratatui-widgets/examples/vhs/block.tape:2",
+        "ratatui-widgets/examples/vhs/canvas.tape:2",
+        "ratatui-widgets/examples/vhs/chart.tape:2",
+        "ratatui-widgets/examples/vhs/collapsed-borders.tape:2",
+        "ratatui-widgets/examples/vhs/gauge.tape:2",
+        "ratatui-widgets/examples/vhs/line-gauge.tape:2",
+        "ratatui-widgets/examples/vhs/list.tape:2",
+        "ratatui-widgets/examples/vhs/logo.tape:2",
+        "ratatui-widgets/examples/vhs/paragraph.tape:2",
+        "ratatui-widgets/examples/vhs/scrollbar.tape:2",
+        "ratatui-widgets/examples/vhs/shadow.tape:2",
+        "ratatui-widgets/examples/vhs/sparkline.tape:2",
+        "ratatui-widgets/examples/vhs/table.tape:2",
+        "ratatui-widgets/examples/vhs/tabs.tape:2"
+      ],
+      "what": "Records an example of a widget in a terminal as a picture; each of the other tapes of the folder has the same command with its own path.",
+      "in_daodan": "not measured",
+      "note": "The product is a picture of the documentation."
+    },
+    {
+      "kind": "builds",
+      "unit": "ratatui-calendar",
+      "root": ".",
+      "argv": [
+        "vhs",
+        "./ratatui-calendar/examples/vhs/calendar-explorer.tape"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ratatui-calendar/examples/vhs/calendar-explorer.tape:2",
+      "has": "vhs ./ratatui-calendar/examples/vhs/calendar-explorer.tape",
+      "also_in": [
+        "ratatui-calendar/examples/vhs/calendar.tape:2"
+      ],
+      "what": "Records an example of the calendar widget in a terminal as a picture; the tape of calendar has the same command with its own path.",
+      "in_daodan": "not measured",
+      "note": "The product is a picture of the documentation."
     }
   ],
-  "environment": [],
-  "logins": [],
+  "environment": [
+    {
+      "name": "GITHUB_TOKEN",
+      "secret": true,
+      "required": true,
+      "units": [],
+      "read_in": [
+        ".github/workflows/release-plz.yml:42",
+        ".github/workflows/release-plz.yml:72",
+        ".github/workflows/check-pr.yml:30",
+        ".github/workflows/check-pr.yml:75"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-plz.yml:42",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-plz.yml:72",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/check-pr.yml:30",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/check-pr.yml:75",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "Token that GitHub gives to the run. The release jobs use it for tags, releases and the release pull request; the pull request rules use it to read the title and add the label."
+    },
+    {
+      "name": "CARGO_REGISTRY_TOKEN",
+      "secret": true,
+      "required": true,
+      "units": [],
+      "read_in": null,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-plz.yml:43",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-plz.yml:73",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "crates.io token that release-plz reads. The release job receives a temporary one from crates.io; the job of the release pull request receives the repository secret CARGO_TOKEN."
+    },
+    {
+      "name": "CODECOV_TOKEN",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": [
+        ".github/workflows/ci.yml:137"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:137",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Token of the Codecov upload, passed as an input of the action. The job fails when the upload fails."
+    },
+    {
+      "name": "RATATUI_NIGHTLY_TOOLCHAIN",
+      "secret": false,
+      "required": false,
+      "units": [
+        "xtask"
+      ],
+      "read_in": [
+        "xtask/src/main.rs:85"
+      ],
+      "default_in": "xtask/src/main.rs:85",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:74",
+          "how": "literal"
+        }
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "what": "Name of the toolchain for the xtask commands that need nightly: docs, format and udeps. The default is nightly. CI pins a dated one for udeps."
+    },
+    {
+      "name": "RUSTUP_TOOLCHAIN",
+      "secret": false,
+      "required": false,
+      "units": [
+        "xtask"
+      ],
+      "read_in": null,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:162",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/daily.yml:22",
+          "how": "literal"
+        },
+        {
+          "at": "xtask/src/main.rs:89",
+          "where": "script",
+          "how": "variable"
+        }
+      ],
+      "used_for": [
+        "builds",
+        "tests"
+      ],
+      "what": "Toolchain that rustup selects before the file rust-toolchain.toml. No code of the project reads it: xtask writes it for the nightly commands (xtask/src/main.rs:89) and CI writes it for the compile check and the beta job."
+    },
+    {
+      "name": "RUSTFLAGS",
+      "secret": false,
+      "required": false,
+      "units": [
+        "ratatui",
+        "ratatui-widgets"
+      ],
+      "read_in": null,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:207",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:210",
+          "how": "literal"
+        }
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "what": "Compiler flags read by Cargo. CI declares a single core for the check without native atomic pointers."
+    },
+    {
+      "name": "RUSTDOCFLAGS",
+      "secret": false,
+      "required": false,
+      "units": [
+        "ratatui",
+        "ratatui-calendar",
+        "ratatui-core",
+        "ratatui-crossterm",
+        "ratatui-macros",
+        "ratatui-termina",
+        "ratatui-termion",
+        "ratatui-termwiz",
+        "ratatui-widgets"
+      ],
+      "read_in": null,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:233",
+          "how": "literal"
+        }
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "what": "Flags for rustdoc, read by Cargo. CI turns the warnings of the documentation into errors."
+    },
+    {
+      "name": "RUST_LOG",
+      "secret": false,
+      "required": false,
+      "units": [
+        "tracing"
+      ],
+      "read_in": [
+        "examples/apps/tracing/src/main.rs:96"
+      ],
+      "default_in": "examples/apps/tracing/src/main.rs:95",
+      "set_in": [
+        {
+          "where": "script",
+          "at": "examples/vhs/tracing.tape:7",
+          "how": "literal"
+        }
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "what": "Log filter of the tracing example. Its name is only in the comments: the code calls EnvFilter::from_env_lossy. Without it the level is debug."
+    },
+    {
+      "name": "TERM_PROGRAM",
+      "secret": false,
+      "required": false,
+      "units": [
+        "constraints",
+        "flex",
+        "gauge"
+      ],
+      "read_in": [
+        "examples/apps/constraints/src/main.rs:400",
+        "examples/apps/flex/src/main.rs:605",
+        "examples/apps/gauge/src/main.rs:236"
+      ],
+      "default_in": null,
+      "set_in": [],
+      "used_for": [
+        "starts"
+      ],
+      "what": "Name of the terminal application, set by the terminal. Three examples use it to recognize the macOS Terminal."
+    },
+    {
+      "name": "TERM_PROGRAM_VERSION",
+      "secret": false,
+      "required": false,
+      "units": [
+        "constraints",
+        "flex",
+        "gauge"
+      ],
+      "read_in": [
+        "examples/apps/constraints/src/main.rs:401",
+        "examples/apps/flex/src/main.rs:607",
+        "examples/apps/gauge/src/main.rs:238"
+      ],
+      "default_in": null,
+      "set_in": [],
+      "used_for": [
+        "starts"
+      ],
+      "what": "Version of the terminal application. The same examples use indexed colors on an old macOS Terminal."
+    },
+    {
+      "name": "NO_COLOR",
+      "secret": false,
+      "required": false,
+      "units": [
+        "modifiers"
+      ],
+      "read_in": null,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "examples/vhs/modifiers.tape:9",
+          "how": "empty"
+        }
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "what": "The tape of the modifiers example empties it before the recording, so that the colors stay on. No code of the repository reads it."
+    },
+    {
+      "name": "GH_TOKEN",
+      "secret": true,
+      "required": true,
+      "units": [],
+      "read_in": null,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/daily.yml:73",
+          "how": "reference"
+        }
+      ],
+      "used_for": [
+        "maintains"
+      ],
+      "what": "Token of the run, read by the gh commands that keep the issues of the daily check."
+    },
+    {
+      "name": "GH_REPO",
+      "secret": false,
+      "required": true,
+      "units": [],
+      "read_in": null,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/daily.yml:74",
+          "how": "reference"
+        }
+      ],
+      "used_for": [
+        "maintains"
+      ],
+      "what": "Repository on which the gh commands of the daily check work."
+    },
+    {
+      "name": "RESULT",
+      "secret": false,
+      "required": true,
+      "units": [],
+      "read_in": [
+        ".github/workflows/daily.yml:81",
+        ".github/workflows/daily.yml:83",
+        ".github/workflows/daily.yml:85"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/daily.yml:75",
+          "how": "reference"
+        }
+      ],
+      "used_for": [
+        "maintains"
+      ],
+      "what": "Result of the beta or the advisories job. It decides whether the issue is opened, updated or closed."
+    },
+    {
+      "name": "RUN_URL",
+      "secret": false,
+      "required": true,
+      "units": [],
+      "read_in": [
+        ".github/workflows/daily.yml:82",
+        ".github/workflows/daily.yml:84",
+        ".github/workflows/daily.yml:87"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/daily.yml:76",
+          "how": "reference"
+        }
+      ],
+      "used_for": [
+        "maintains"
+      ],
+      "what": "Address of the run, written in the issue."
+    },
+    {
+      "name": "TITLE",
+      "secret": false,
+      "required": true,
+      "units": [],
+      "read_in": [
+        ".github/workflows/daily.yml:79",
+        ".github/workflows/daily.yml:86"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/daily.yml:77",
+          "how": "reference"
+        }
+      ],
+      "used_for": [
+        "maintains"
+      ],
+      "what": "Title with which the issue of a daily check is found and created."
+    },
+    {
+      "name": "PR_TITLE",
+      "secret": false,
+      "required": true,
+      "units": [],
+      "read_in": [
+        ".github/workflows/check-pr.yml:66"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/check-pr.yml:59",
+          "how": "reference"
+        }
+      ],
+      "used_for": [
+        "maintains"
+      ],
+      "what": "Title of the pull request, in which the script looks for the mark of a breaking change."
+    },
+    {
+      "name": "GITHUB_OUTPUT",
+      "secret": false,
+      "required": true,
+      "units": [],
+      "read_in": [
+        ".github/workflows/check-pr.yml:67",
+        ".github/workflows/check-pr.yml:69"
+      ],
+      "default_in": null,
+      "set_in": [],
+      "used_for": [
+        "maintains"
+      ],
+      "what": "File of the outputs of a step, given by the runner. The breaking change script writes its result there."
+    },
+    {
+      "name": "NEEDS_JSON",
+      "secret": false,
+      "required": true,
+      "units": [],
+      "read_in": [
+        ".github/workflows/ci.yml:343"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:335",
+          "how": "reference"
+        }
+      ],
+      "used_for": [
+        "checks"
+      ],
+      "what": "Results of the CI jobs, printed by the required job."
+    },
+    {
+      "name": "HAS_FAILED_JOB",
+      "secret": false,
+      "required": true,
+      "units": [],
+      "read_in": [
+        ".github/workflows/ci.yml:344"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:336",
+          "how": "reference"
+        }
+      ],
+      "used_for": [
+        "checks"
+      ],
+      "what": "Whether a CI job failed, was cancelled or was skipped. The required job fails when it is not false."
+    }
+  ],
+  "logins": [
+    {
+      "interface": null,
+      "unit": null,
+      "external": "crates.io",
+      "method": "external provider",
+      "at": ".github/workflows/release-plz.yml:35",
+      "has": "rust-lang/crates-io-auth-action",
+      "checked_at": ".github/workflows/release-plz.yml:43",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": ".github/workflows/release-plz.yml:22"
+      },
+      "needed_for": [
+        "Publish the crates and the GitHub release"
+      ],
+      "what": "Trusted publishing: the release job proves its GitHub identity to crates.io and receives a temporary token. No stored key is used for the publication."
+    },
+    {
+      "interface": null,
+      "unit": null,
+      "external": "GitHub",
+      "method": "token",
+      "at": ".github/workflows/release-plz.yml:42",
+      "has": "GITHUB_TOKEN:",
+      "account": {
+        "from": "external",
+        "env": [
+          "GITHUB_TOKEN",
+          "GH_TOKEN"
+        ],
+        "at": ".github/workflows/release-plz.yml:42"
+      },
+      "needed_for": [
+        "Prepare a release pull request",
+        "Publish the crates and the GitHub release",
+        "Report daily check failures as issues",
+        "Check the title of a pull request",
+        "Label a breaking change"
+      ],
+      "what": "The workflows act on the repository with the token that GitHub gives to the run. The daily check passes it as GH_TOKEN (daily.yml:73)."
+    },
+    {
+      "interface": null,
+      "unit": null,
+      "external": "Codecov",
+      "method": "token",
+      "at": ".github/workflows/ci.yml:137",
+      "has": "token:",
+      "account": {
+        "from": "external",
+        "env": [
+          "CODECOV_TOKEN"
+        ],
+        "at": ".github/workflows/ci.yml:137"
+      },
+      "needed_for": [
+        "Publish test coverage to Codecov"
+      ],
+      "what": "The coverage job uploads its report with the token of the repository."
+    }
+  ],
   "gaps": [
     {
-      "class": "other_kind",
-      "unit": "ratatui",
-      "what": "Other CI checks include portable-atomic and documentation linting.",
-      "why": "Those jobs check compiler configurations and documentation rather than starting an application."
+      "class": "outside_repository",
+      "unit": null,
+      "what": "The commands for users of the crates are not commands of this checkout: cargo install --locked cargo-generate and cargo generate ratatui/templates (README.md:35), and cargo add in the pages of the crates (ratatui-core/README.md:36).",
+      "why": "They create or change a project of the user. The templates are in another repository."
+    },
+    {
+      "class": "no_debug",
+      "unit": null,
+      "what": "No debug profile or debugger command is declared.",
+      "why": "The tracked files of .vscode are only extensions.json and settings.json. There is no launch.json, .idea or .run folder, and no page or script names gdb, lldb or a debug port."
+    },
+    {
+      "class": "no_tests",
+      "unit": null,
+      "what": "29 of the 33 packages in examples/apps, the state examples and xtask have no test of their own.",
+      "why": "Only constraints, table, table-detail-tea and tracing contain test functions. The check and test commands with --all-targets still compile the examples."
+    },
+    {
+      "class": "not_established",
+      "unit": "ratatui-termion",
+      "what": "Whether cargo xtask test-libs also runs the unit tests of ratatui-termion.",
+      "why": "xtask/src/commands.rs:184 calls cargo hack without --workspace, and ratatui-termion is not a default member (Cargo.toml:13). The comment at commands.rs:182 speaks of the default packages, but xtask/src/commands/check.rs:41 excludes ratatui-termion on Windows from the same kind of call. The code of cargo-hack is not in the checkout. Its tests are certainly in the coverage and daily runs, which name --workspace."
+    },
+    {
+      "class": "not_established",
+      "unit": null,
+      "what": "The job nextest of bacon.",
+      "why": "bacon.toml:91 gives the key n to job:nextest, but the file has no table jobs.nextest, and no other file names nextest. Whether bacon supplies a job with that name is in its own code."
+    },
+    {
+      "class": "not_established",
+      "unit": null,
+      "what": "The variables that dependencies read by themselves are not listed.",
+      "why": "ratatui-termwiz/src/lib.rs:127 takes the capabilities of the terminal from the environment inside termwiz, and the examples install color-eyre, which reads its settings by itself. The names are in crates that are not in the checkout."
+    },
+    {
+      "class": "no_login",
+      "unit": "async-github",
+      "what": "The library and the examples have no accounts. The pull request example reads GitHub without signing in.",
+      "why": "examples/apps/async-github/src/main.rs:150 uses the default client of octocrab. The comment at line 7 tells how to create a token, but no line of the program reads one."
     }
   ]
 }

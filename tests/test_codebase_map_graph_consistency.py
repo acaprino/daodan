@@ -7,7 +7,7 @@ from unittest.mock import Mock, call, patch
 import pytest
 
 from daodan.core import code_graph, container, dynamic, edge_view, engine_pass, flows, modules, pipeline
-from daodan.core import premap, resolve_edges, sandbox_factory, scip_pb2, snapshot
+from daodan.core import premap, resolve_edges, scip_pb2, snapshot, system_map
 from daodan.core.dynamic import python as observer
 from daodan.core.indexers import components, css, python, python_prep, python_unbound, typescript
 from test_codebase_map_code_graph import Snapshot, document, occurrence
@@ -93,7 +93,7 @@ def test_bad_scip_is_never_reused(tmp_path, exit_code, corrupt, vue):
         (out_dir / container.RECORD_NAME).write_text(json.dumps(row) + "\n", encoding="utf-8")
         return {"state": "done", "exit_code": exit_code, "outputs": ["out/index.scip"]}
 
-    with (patch.object(sandbox_factory.ContainerRuntimeFactory, "acquire", return_value=nullcontext(None)),
+    with (patch.object(container, "lease", return_value=nullcontext(None)),
           patch.object(typescript, "_project_files", side_effect=AssertionError("rescanned the checkout")),
           patch.object(typescript, "_extending", wraps=typescript._extending) as extending,
           patch.object(container, "run_in_container", side_effect=fake) as runner):
@@ -235,6 +235,113 @@ def test_http_counts_sites_before_grouping_edges(tmp_path):
     data = flows.cached_links(manifest, rules)
     assert data["routes"]["called"] == data["routes"]["linked"] == 2
     assert not data["gaps"]
+
+
+@pytest.fixture
+def stock_update(tmp_path):
+    _, manifest = manifest_of(tmp_path, {
+        "job.py": 'def update():\n    orders = db.get("orders")\n    cache.put("stock", orders)\ndef other(): pass\n',
+        "billing.py": 'def charge():\n    orders = db.get("orders")\n    db.put("charges", orders)\n'})
+    rules = [{"link": "legge", "written": "db.get", "store": "db", "key": "arg0"},
+             {"link": "scrive", "written": "cache.put", "store": "cache", "key": "arg0"},
+             {"link": "scrive", "written": "db.put", "store": "db", "key": "arg0"}]
+    links = flows.link_facts(manifest, flows.validate_rules(rules))
+    nodes = [{"name": "Orders", "type": "entità", "members": ["store:db/orders"]},
+             {"name": "Update", "type": "funzionalità", "members": ["job.py::update"]},
+             {"name": "Stock", "type": "entità", "members": ["store:cache/stock"]}]
+    flow = {"name": "Refresh stock", "area": "esercizio", "types": ["operativo"],
+            "nodes": ["Orders", "Update", "Stock"], "entries": ["Update"], "effects": ["Stock"],
+            "arrows": [{"from": "Orders", "to": "Update", "data": "orders"},
+                       {"from": "Update", "to": "Stock", "data": "stock"}]}
+
+    def check():
+        proposal = system_map.validate({"scope": ["esercizio"], "nodes": nodes, "flows": [flow]})
+        return system_map.verify(manifest, links, proposal)["flows"][0]
+
+    return nodes, flow, links, check
+
+
+def test_store_read_feeds_a_path_without_reversing_the_read(stock_update):
+    _, flow, _, check = stock_update
+    result = check()
+    assert (result["status"], result["reachability"]) == ("accepted", "verified")
+    read, write = result["arrows"]
+    assert (read["from"], read["to"], read["asserts"], read["via"]) == ("Orders", "Update", ["legge"], ["db/orders"])
+    assert write["via"] == ["cache/stock"]
+
+    # An unreachable endpoint and a zero-step path still fail.
+    flow["effects"].append("Orders")
+    assert check()["reachability"] == "unproved"
+    flow["effects"] = ["Update"]
+    flow["nodes"].remove("Stock")
+    flow["arrows"].pop()
+    assert check()["status"] == "incomplete"
+
+
+def test_a_read_into_the_last_node_cannot_prove_its_store_effect(stock_update):
+    nodes, flow, links, check = stock_update
+    nodes[1]["members"].append("store:db/orders")
+    nodes[2] = {"name": "Start", "type": "funzionalità", "members": ["billing.py::charge"]}
+    flow.update(nodes=["Start", "Update", "Orders"], entries=["Start"], effects=["Update"])
+    flow["arrows"][1] = {"from": "Start", "to": "Update", "data": "request"}
+    links["edges"].append({"type": "chiama", "from": "billing.py::charge", "to": "job.py::update",
+                           "site": "billing.py:2", "origin": "diretto"})
+    result = check()
+    assert (result["status"], result["reachability"]) == ("accepted", "unproved")
+
+
+def test_off_path_calls_and_writes_are_not_inputs(stock_update):
+    nodes, flow, links, check = stock_update
+    nodes.append({"name": "Billing", "type": "funzionalità", "members": ["billing.py::charge"]})
+    flow["nodes"].append("Billing")
+    flow["arrows"].append({"from": "Billing", "to": "Update", "data": "request", "kind": "legge"})
+    links["edges"].append({"type": "chiama", "from": "billing.py::charge", "to": "job.py::update",
+                           "site": "billing.py:2", "origin": "diretto"})
+    call = check()
+    assert call["arrows"][-1]["asserts"] == ["chiama"]
+    assert call["status"] == "incomplete"
+    nodes[-1] = {"name": "Charges", "type": "entità", "members": ["store:db/charges"]}
+    flow["nodes"][-1] = "Charges"
+    flow["arrows"][-1] = {"from": "Update", "to": "Charges", "data": "amount"}
+    links["edges"][-1] = {"type": "scrive", "from": "job.py::update", "to": "store:db/charges",
+                          "site": "job.py:3", "origin": "dedotto"}
+    write = check()
+    assert write["arrows"][-1]["asserts"] == ["scrive"]
+    assert write["status"] == "incomplete"
+
+
+def test_read_needs_the_actual_store_and_reader(stock_update):
+    nodes, flow, links, check = stock_update
+    edge = next(e for e in links["edges"] if e["from"] == "store:db/orders" and e["to"] == "job.py::update")
+    edge["to"] = "job.py::other"
+    beside = check()
+    assert beside["arrows"][0]["precise"] is False
+    assert (beside["status"], beside["reachability"]) == ("incomplete", "unproved")
+    edge["to"] = "job.py::update"
+    edge["conflict"] = True
+    assert check()["arrows"][0]["status"] == "refused"
+    links["edges"].remove(edge)
+    flow["arrows"][0]["kind"] = "legge"
+    assert check()["status"] == "incomplete"
+    nodes[0] = {"name": "Orders", "type": "filesystem", "position": "external", "evidence": ["job.py"]}
+    flow["arrows"][0]["cite"] = "job.py:2"
+    declared = check()
+    assert declared["arrows"][0]["status"] == "declared"
+    assert declared["reachability"] == "unproved"
+
+
+def test_a_shared_read_does_not_join_two_independent_paths(stock_update):
+    nodes, flow, _, check = stock_update
+    nodes.extend([{"name": "Billing", "type": "funzionalità", "members": ["billing.py::charge"]},
+                  {"name": "Charges", "type": "entità", "members": ["store:db/charges"]}])
+    flow["nodes"].extend(["Billing", "Charges"])
+    flow["entries"].append("Billing")
+    flow["effects"].append("Charges")
+    flow["arrows"].extend([{"from": "Orders", "to": "Billing", "data": "orders"},
+                           {"from": "Billing", "to": "Charges", "data": "charges"}])
+    result = check()
+    assert (result["status"], result["reachability"]) == ("incomplete", "unproved")
+    assert "disconnected" in result["reason"]
 
 
 def test_deep_chain(tmp_path):

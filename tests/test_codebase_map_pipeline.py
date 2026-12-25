@@ -171,7 +171,8 @@ def test_the_steps_run_in_order_to_the_complete_graph_and_say_what_they_do(tmp_p
     def stage(command, **options):  # the analyzer's stage in this process, as its own process runs it
         if command[1:2] != ["--engine"]:
             return real(command, **options)
-        with mock.patch("daodan.core.container.find_engine", return_value="the engine"):  # its build runs in a container
+        # A real stage inherits the owner's directory from the launcher's child environment.
+        with mock.patch.dict("os.environ", options["env"]), mock.patch("daodan.core.container.find_engine", return_value="the engine"):
             resolve_edges.main(command)
         return subprocess.CompletedProcess(command, 0)
 
@@ -215,7 +216,7 @@ def test_a_run_can_start_and_stop_at_a_step_and_a_failed_step_stops_the_rest(tmp
     with mock.patch.object(pipeline.LinkCalls, "run", side_effect=pipeline.StepFailed("no store", "write it")), \
             mock.patch.object(pipeline.FindEntryPoints, "fresh", return_value=None), \
             mock.patch.object(pipeline.FindEntryPoints, "run", return_value={"gaps": 0}):
-        result = pipeline.run(manifest, listeners=[seen.append], start="link_calls")
+        result = pipeline.run(manifest, listeners=[seen.append], start="link_calls", stop="find_entry_points")
     assert result == {"link_calls": {"failed": "no store", "remedy": "write it"}, "find_entry_points": {"gaps": 0}}
     failed = [e for e in seen if e["kind"] == "step.failed"]
     assert failed[-1]["step"] == "link_calls" and failed[-1]["data"]["remedy"] == "write it"
@@ -432,7 +433,8 @@ def test_writing_a_snapshot_runs_the_scan_through_the_pipeline_and_the_pass_runs
     """One way in: `snapshot.py write` and a run's refresh run the scan step, the detached pass the analysis
     and the union."""
     import inspect
-    assert "pipeline.run(" in inspect.getsource(snapshot.cmd_write)
+    assert "pipeline.initial_map(" in inspect.getsource(snapshot.cmd_write)
+    assert "pipeline.initial_map(" in inspect.getsource(snapshot._refresh_locked)
     assert "premap.ensure" not in inspect.getsource(snapshot.cmd_write)
     assert "pipeline.run(" in inspect.getsource(resolve_edges.main)
 
@@ -506,6 +508,25 @@ def test_the_union_counts_the_routes_of_the_static_links_and_says_the_calls_no_r
     assert "ValueError" in gap["detail"] and gap["remedy"]
     assert seen[-1] == {**seen[-1], "kind": "step.finished", "step": "check_dependencies"}
     assert any(e["kind"] == "graph.ready" for e in seen)
+
+
+def test_optional_model_failures_keep_the_graph_and_hide_private_diagnostics(tmp_path, monkeypatch):
+    from daodan.core import graph_consolidation
+    manifest = _scanned_snapshot(tmp_path)
+    seen = []
+
+    def fail(_manifest):
+        raise RuntimeError("private diagnostic")
+
+    for name in ("consolidate_links", "consolidate_system_map", "consolidate_cards"):
+        monkeypatch.setattr(graph_consolidation, name, fail)
+    result = pipeline.run(manifest, listeners=[seen.append], start="assemble_graph")
+    assert result["assemble_graph"]["assembly"]["state"] != "failed"
+    warnings = [event for event in seen if event["message"].endswith("consolidation unavailable")]
+    assert len(warnings) == 3
+    assert all(w["level"] == "warning" and w["data"]["cause"] == "RuntimeError" and w["data"]["remedy"]
+               for w in warnings)
+    assert "private diagnostic" not in str(seen)
 
 
 def test_the_union_reports_observed_route_count_beside_static_counts(tmp_path):
@@ -618,7 +639,7 @@ def test_a_stage_whose_program_does_not_start_or_reports_no_report_fails_alone(t
 def test_an_error_a_step_the_others_need_does_not_foresee_is_said_before_it_leaves(tmp_path):
     """A step the pipeline cannot do without (`WITHOUT` is None) that raises anything else than `StepFailed` still
     says `step.failed` with the cause, and the error reaches the caller as before; `find_entry_points`, which needs
-    no edge, runs first."""
+    no edge, and the dependency check run first."""
     manifest = _scanned_snapshot(tmp_path)
     seen = []
     with mock.patch.object(pipeline.LinkCalls, "run", side_effect=RuntimeError("the index is gone")), \
@@ -628,7 +649,7 @@ def test_an_error_a_step_the_others_need_does_not_foresee_is_said_before_it_leav
         pipeline.run(manifest, listeners=[seen.append], start="link_calls")
     failed = [e for e in seen if e["kind"] == "step.failed"]
     assert failed[-1]["step"] == "link_calls" and failed[-1]["data"]["cause"] == "RuntimeError: the index is gone"
-    assert (seen[-1]["kind"], seen[-1]["step"]) == ("step.finished", "find_entry_points")
+    assert [e["step"] for e in seen if e["kind"] == "step.finished"] == ["find_entry_points", "check_dependencies"]
 
 
 def test_the_pipeline_declares_its_steps_in_one_place():
@@ -692,6 +713,23 @@ def test_a_snapshot_that_cannot_be_read_stops_the_run_with_its_remedy(tmp_path):
             assert list(result) == [first] and result[first]["remedy"] == "write the snapshot again"
             assert result[first]["failed"].startswith("the snapshot cannot be read")
             assert seen[-1]["kind"] == "step.failed" and seen[-1]["step"] == first
+
+
+@pytest.mark.parametrize("extra", [[], ["--no-engine"]])
+def test_snapshot_defers_build_tools_only_when_an_engine_pass_follows(tmp_path, extra):
+    source = tmp_path / "source"
+    source.mkdir()
+    (source / "one.py").write_text("x = 1\n", encoding="utf-8")
+    manifest = tmp_path / "manifest.sqlite"
+    scan = {"action": "built", "graph": "modules.json", "modules": 1, "units": 1, "gaps": 0, "premap": "premap.json"}
+    ready = {"state": "fresh", "edges_store": "edges"}
+    with mock.patch.object(pipeline, "run", return_value={pipeline.FindModules.NAME: scan}) as run, \
+            mock.patch.object(resolve_edges, "ensure_edges", return_value=ready) as engine:
+        assert snapshot.main(["write", str(source), "--out", str(manifest), "--no-index", *extra]) == 0
+    run.assert_called_once()
+    assert run.call_args.kwargs["fast_scan"] is (not extra)
+    assert run.call_args.kwargs["discovery_only"]
+    assert engine.call_count == (0 if extra else 1)
 
 
 def test_the_callers_say_a_failure_of_the_scan_step(tmp_path, capsys):

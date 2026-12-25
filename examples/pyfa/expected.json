@@ -289,7 +289,7 @@
     {
       "name": "Matplotlib",
       "unit": "pyfa",
-      "evidence": "graphs/gui/canvasPanel.py"
+      "evidence": "graphs/gui/canvasPanel.py#L42"
     },
     {
       "name": "PyInstaller",
@@ -312,6 +312,61 @@
       "name": "Crowdin",
       "kind": "HTTPS",
       "evidence": "scripts/dump_crowdin_progress.py#L46"
+    },
+    {
+      "name": "Fuzzwork market",
+      "kind": "HTTPS",
+      "evidence": "service/marketSources/fuzzwork.py#L58"
+    },
+    {
+      "name": "EVE Tycoon",
+      "kind": "HTTPS",
+      "evidence": "service/marketSources/evetycoon.py#L54"
+    },
+    {
+      "name": "ceve-market.org",
+      "kind": "HTTPS",
+      "evidence": "service/marketSources/cevemarket.py#L42"
+    },
+    {
+      "name": "pyfa.io update endpoint",
+      "kind": "HTTPS",
+      "evidence": "service/update.py#L52"
+    },
+    {
+      "name": "GitHub",
+      "kind": "HTTPS",
+      "evidence": "service/update.py#L58"
+    },
+    {
+      "name": "Github Pages",
+      "kind": "static hosting",
+      "evidence": "docs/_config.yml#L1"
+    },
+    {
+      "name": "Bootstrap CDN",
+      "kind": "HTTPS",
+      "evidence": "gui/updateDialog.py#L36"
+    },
+    {
+      "name": "jQuery CDN",
+      "kind": "HTTPS",
+      "evidence": "gui/utils/exportHtml.py#L95"
+    },
+    {
+      "name": "PyPI",
+      "kind": "HTTPS",
+      "evidence": "uv.lock#L21"
+    },
+    {
+      "name": "Ubuntu package archives",
+      "kind": "APT",
+      "evidence": "dist_assets/linux/AppImageBuilder.yml#L17"
+    },
+    {
+      "name": "Github Actions",
+      "kind": "CI",
+      "evidence": ".github/workflows/build.yml#L1"
     }
   ],
   "needs": {
@@ -322,7 +377,10 @@
     "uv defaults to the dev and wx-source groups. wx-source and wx-binary conflict; the Linux binary group is tied to Ubuntu 22.04.",
     "The application is run directly from pyfa.py. This checkout disables uv package installation, and version.yml supplies the application version.",
     "eve.db is generated from bundled static JSON. The app can rebuild it on startup. The saveddata.db user store has a separate path and lifecycle.",
-    "The documented pytest command injects pytest for the run, and some tracked legacy tests require fixture names absent from the pinned test suite.",
-    "Linux AppImage, Windows PyInstaller/Inno and macOS PyInstaller builds are separate jobs with different platform prerequisites."
+    "The documented pytest command injects pytest for the run. Fixtures of _development are loaded by no conftest.py, the DB fixture they ask for is defined nowhere, and tests/test_unread_desc.py imports IPortUser, absent from service/port.",
+    "Linux AppImage, Windows PyInstaller/Inno and macOS PyInstaller builds are separate jobs with different platform prerequisites.",
+    "scripts/compile_data.py imports jsonToSql, which is not in the repository: eve.db is built only by db_update.py.",
+    "service/marketSources/evemarketdata.py is imported but its registration is commented out, so that price source is never used.",
+    "service/eveapi.py and service/pycrest/eve.py are imported by no file: the old EVE XML API and CREST are not used services."
   ]
 }

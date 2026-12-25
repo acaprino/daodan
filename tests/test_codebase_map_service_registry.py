@@ -35,6 +35,17 @@ class DistributedRegistryTests(unittest.TestCase):
         self.assertEqual(registry_build.check(self.value), [])
         self.assertGreaterEqual(len(self.entries), 1000)
 
+    def test_names_kept_for_older_maps_have_no_detector(self):
+        names = {e["id"] for e in self.entries.values() if e.get("catalogue_only")}
+        self.assertEqual(names, {
+            "apple.maps", "fabric", "meilisearchcloud", "railway.mongodb", "railway.mysql",
+            "railway.postgres", "railway.redis", "replit.postgres", "typesensecloud", "vialink",
+        })
+        for ident in names:
+            self.assertIn("stack-analyser", self.entries[ident]["from"])
+            self.assertEqual(self.entries[ident]["support"], "none")
+        self.assertNotEqual(self.entries["mapkit"]["support"], "none")
+
     def test_every_entry_says_its_support_from_its_rule_and_the_readers(self):
         self.assertEqual([e["id"] for e in self.value["entries"] if e.get("support") != registry_build.support(e)], [])
         for ident, level in (("nextjs", "full"), ("stripe", "full"), ("boto3", "full"), ("docker", "full"),

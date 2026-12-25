@@ -19,6 +19,7 @@ from daodan.core.analysis_services import FactContext, FactResult
 from daodan.core import ecosystems, modules, python_manifests
 from daodan.core.build_units import MODEL_MANIFESTS, _family, normalize_pypi_name
 from daodan.core.module_derive import PREMAP_KIND_ECOSYSTEM
+from daodan.core.paths import is_template_path
 from daodan.core.premap import compose
 
 try:
@@ -222,7 +223,7 @@ def _declared_packages(graph: dict, inventory) -> tuple[list[dict], list[dict], 
     configured, gaps = [], []
     for rel in inventory.files:
         base = PurePosixPath(rel).name
-        if compose.is_compose_file(base):
+        if not is_template_path(rel) and compose.is_compose_file(base):
             try:
                 declared, unread = compose.file_services(rel, inventory.text(rel))
             except (KeyError, OSError, ValueError) as error:

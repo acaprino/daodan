@@ -3,7 +3,7 @@
  "root": "neovide",
  "scope": "sistema",
  "commit": "89ef6d59254cd546e7f12ddf7ef75fe74575d095",
- "made": "2026-12-02",
+ "made": "2026-12-23",
  "nodes": [
   {
    "name": "Neovide",
@@ -144,6 +144,10 @@
     {
      "at": ".github/workflows/build.yml:88",
      "has": "cargo nextest run --profile ci"
+    },
+    {
+     "at": ".github/workflows/build.yml:7",
+     "has": "on:"
     }
    ],
    "members": [
@@ -151,6 +155,21 @@
     ".config/nextest.toml"
    ],
    "inside": "Neovide"
+  },
+  {
+   "name": "Existing Neovim server",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Connect to an existing editor instance over TCP or local IPC.",
+   "proof": [
+    {
+     "at": "src/bridge/session.rs:427",
+     "has": "TcpStream::connect"
+    }
+   ],
+   "family": "provider",
+   "role": "editor server",
+   "mode": "RPC"
   }
  ],
  "flows": [
@@ -287,7 +306,7 @@
    "name": "Run the desktop test matrix",
    "area": "esercizio",
    "types": [
-    "operativo"
+    "devops"
    ],
    "nodes": [
     "Github Actions",
@@ -296,8 +315,13 @@
    "entries": [
     {
      "node": "Github Actions",
+     "kind": "evento del repository",
+     "what": "A pull request or push to main passes the workflow path filters."
+    },
+    {
+     "node": "Github Actions",
      "kind": "comando",
-     "what": "The GitHub workflow starts its test job."
+     "what": "A maintainer dispatches the workflow manually."
     }
    ],
    "arrows": [
@@ -314,6 +338,205 @@
     {
      "node": "Build and test workflow",
      "what": "Tests run across the declared desktop platforms and toolchains."
+    }
+   ]
+  },
+  {
+   "name": "Attach to a running Neovim server",
+   "area": "funzioni principali",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Neovim RPC bridge",
+    "Existing Neovim server"
+   ],
+   "entries": [
+    {
+     "node": "Neovim RPC bridge",
+     "kind": "comando",
+     "what": "Select a server address instead of launching a child."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Neovim RPC bridge",
+     "what": "The graphical UI attaches to an existing server when the connection succeeds."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Neovim RPC bridge",
+     "to": "Neovim RPC bridge",
+     "kind": "trasforma",
+     "data": "Select a server connection.",
+     "cite": "src/bridge/session.rs:360",
+     "has": "Self::connect_to_server"
+    },
+    {
+     "from": "Neovim RPC bridge",
+     "to": "Existing Neovim server",
+     "kind": "chiama",
+     "data": "For a TCP address, open a TCP stream.",
+     "cite": "src/bridge/session.rs:427",
+     "has": "TcpStream::connect"
+    },
+    {
+     "from": "Neovim RPC bridge",
+     "to": "Existing Neovim server",
+     "kind": "chiama",
+     "data": "For a local address on Unix, open the socket.",
+     "cite": "src/bridge/session.rs:430",
+     "has": "UnixStream::connect"
+    },
+    {
+     "from": "Neovim RPC bridge",
+     "to": "Existing Neovim server",
+     "kind": "chiama",
+     "data": "For a local address on Windows, open a named pipe.",
+     "cite": "src/bridge/session.rs:436",
+     "has": ".open(address)"
+    },
+    {
+     "from": "Neovim RPC bridge",
+     "to": "Existing Neovim server",
+     "kind": "chiama",
+     "data": "Attach the graphical UI.",
+     "cite": "src/bridge/mod.rs:336",
+     "has": ".ui_attach("
+    }
+   ]
+  },
+  {
+   "name": "Write the editor register to the host clipboard",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Embedded Neovim",
+    "Neovim RPC bridge"
+   ],
+   "entries": [
+    {
+     "node": "Embedded Neovim",
+     "kind": "comando",
+     "what": "Neovim sends the set-clipboard RPC request."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Embedded Neovim",
+     "to": "Neovim RPC bridge",
+     "kind": "chiama",
+     "data": "Selected register and lines received by the clipboard handler.",
+     "cite": "src/bridge/handler.rs:301",
+     "has": "set_clipboard_contents("
+    },
+    {
+     "from": "Neovim RPC bridge",
+     "to": "Neovim RPC bridge",
+     "kind": "trasforma",
+     "data": "Convert the lines to clipboard contents and propagate a provider error if writing fails.",
+     "cite": "src/bridge/clipboard.rs:48",
+     "has": "clipboard.set_contents("
+    }
+   ],
+   "effects": [
+    {
+     "node": "Neovim RPC bridge",
+     "what": "The host clipboard receives the chosen text, or the handler returns an error."
+    }
+   ]
+  },
+  {
+   "name": "Read the host clipboard into Neovim",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Embedded Neovim",
+    "Neovim RPC bridge"
+   ],
+   "entries": [
+    {
+     "node": "Embedded Neovim",
+     "kind": "comando",
+     "what": "Neovim requests a clipboard register."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Embedded Neovim",
+     "to": "Neovim RPC bridge",
+     "kind": "chiama",
+     "data": "Request the selected register.",
+     "cite": "src/bridge/handler.rs:296",
+     "has": "get_clipboard_contents("
+    },
+    {
+     "from": "Neovim RPC bridge",
+     "to": "Neovim RPC bridge",
+     "kind": "trasforma",
+     "data": "Read text through the provider and strip carriage returns.",
+     "cite": "src/bridge/clipboard.rs:11",
+     "has": "clipboard.get_contents("
+    }
+   ],
+   "effects": [
+    {
+     "node": "Neovim RPC bridge",
+     "what": "The RPC handler returns clipboard contents or reports the provider error."
+    }
+   ]
+  },
+  {
+   "name": "Reload settings on a configuration change",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Neovide window"
+   ],
+   "entries": [
+    {
+     "node": "Neovide window",
+     "kind": "cambio di un dato",
+     "what": "The configuration file watcher receives a change."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Neovide window",
+     "to": "Neovide window",
+     "kind": "trasforma",
+     "data": "Watch the configuration location.",
+     "cite": "src/settings/config.rs:318",
+     "has": "debouncer.watch("
+    },
+    {
+     "from": "Neovide window",
+     "to": "Neovide window",
+     "kind": "trasforma",
+     "data": "Parse the changed file after reading it from disk.",
+     "cite": "src/settings/config.rs:291",
+     "has": "fs::read_to_string(path)"
+    },
+    {
+     "from": "Neovide window",
+     "to": "Neovide window",
+     "kind": "trasforma",
+     "data": "A changed setting produces a configuration event for the window loop.",
+     "cite": "src/settings/config.rs:360",
+     "has": "UserEvent::ConfigsChanged"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Neovide window",
+     "what": "The event loop receives a configuration update for changed settings."
     }
    ]
   }
@@ -364,10 +587,5 @@
    "manifest": "neovide-derive/Cargo.toml"
   }
  ],
- "gaps": [
-  {
-   "what": "Representative embedded session",
-   "why": "Neovide can also attach to a separately launched Neovim via --server. Separate packaging paths and advanced session transitions are outside the map."
-  }
- ]
+ "gaps": []
 }

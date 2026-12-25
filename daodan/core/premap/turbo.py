@@ -163,9 +163,17 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
         items, needs = parsed
 
         if marker in context.inventory.headers:
-            static_nodes, _, _ = command_nodes.read(marker, context.inventory.text(marker) or "")
+            try:
+                static_nodes, _, _ = command_nodes.read(marker, context.inventory.text(marker) or "")
+                root_partial = False
+            except (ValueError, LookupError):
+                static_nodes, root_partial = [], True
+                gaps.append({"kind": "model_partial", "path": marker,
+                             "detail": "Static Turborepo command lines unavailable."})
             by_name = {node["name"]: node for node in static_nodes}
             root_listing = listings.setdefault(marker, {"path": marker, "nodes": [], "partial": False})
+            if root_partial:
+                root_listing["partial"] = True
             for name in declared_tasks:
                 declared = by_name.get(name)
                 node = command_nodes.tool_node(marker, marker, root_lines.get(name), name, [*CLI, "run", name],
@@ -187,7 +195,12 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
             deps = needs[task_id]
             if pkg_rel in context.inventory.headers:
                 if pkg_rel not in pkg_lines_cache:
-                    pkg_lines_cache[pkg_rel] = command_nodes.json_lines(context.inventory.text(pkg_rel) or "{}")
+                    try:
+                        pkg_lines_cache[pkg_rel] = command_nodes.json_lines(context.inventory.text(pkg_rel) or "{}")
+                    except (ValueError, LookupError):
+                        pkg_lines_cache[pkg_rel] = {}
+                        gaps.append({"kind": "model_partial", "path": pkg_rel,
+                                     "detail": "JSON declaration lines unavailable for Turborepo package scripts."})
                 line = pkg_lines_cache[pkg_rel].get(("scripts", task_name))
                 listing = listings.setdefault(pkg_rel, {"path": pkg_rel, "nodes": [], "partial": False})
                 if line is None:

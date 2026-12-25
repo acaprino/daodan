@@ -4729,6 +4729,26 @@
    "evidence": "app/build.gradle#L111"
   },
   {
+   "name": "AndroidX Media3",
+   "unit": ":ui:app-start-intent",
+   "evidence": "ui/app-start-intent/build.gradle#L12"
+  },
+  {
+   "name": "AndroidX Media3",
+   "unit": ":ui:widget",
+   "evidence": "ui/widget/build.gradle#L32"
+  },
+  {
+   "name": "WorkManager",
+   "unit": ":app",
+   "evidence": "app/build.gradle#L108"
+  },
+  {
+   "name": "WorkManager",
+   "unit": ":ui:preferences",
+   "evidence": "ui/preferences/build.gradle#L45"
+  },
+  {
    "name": "WorkManager",
    "unit": ":net:download:service",
    "evidence": "net/download/service/build.gradle#L30"
@@ -4756,7 +4776,7 @@
   {
    "name": "RxJava",
    "unit": ":app",
-   "evidence": "app/build.gradle#L123"
+   "evidence": "app/build.gradle#L124"
   },
   {
    "name": "OkHttp",
@@ -4838,7 +4858,7 @@
   {
    "name": "GitHub",
    "kind": "api",
-   "evidence": "scripts/getChangelog.py#L16"
+   "evidence": "scripts/getChangelog.py#L13"
   }
  ],
  "connections": [
@@ -4888,6 +4908,156 @@
    ]
   },
   {
+   "kind": "ipc-message",
+   "key": "wear:/downloads",
+   "provided_by": [
+    ":app"
+   ],
+   "used_by": [
+    ":app-wearos"
+   ],
+   "evidence": [
+    "app/src/play/java/de/danoeh/antennapod/WearListenerService.java",
+    "app-wearos/src/main/java/de/danoeh/antennapod/wearos/sync/WearDataListenerService.kt",
+    "net/sync/wear-interface/src/main/java/de/danoeh/antennapod/net/sync/wearinterface/WearDataPaths.java"
+   ]
+  },
+  {
+   "kind": "ipc-message",
+   "key": "wear:/episodes",
+   "provided_by": [
+    ":app"
+   ],
+   "used_by": [
+    ":app-wearos"
+   ],
+   "evidence": [
+    "app/src/play/java/de/danoeh/antennapod/WearListenerService.java",
+    "app-wearos/src/main/java/de/danoeh/antennapod/wearos/sync/WearDataListenerService.kt",
+    "net/sync/wear-interface/src/main/java/de/danoeh/antennapod/net/sync/wearinterface/WearDataPaths.java"
+   ]
+  },
+  {
+   "kind": "ipc-message",
+   "key": "wear:/feed_episodes/",
+   "provided_by": [
+    ":app"
+   ],
+   "used_by": [
+    ":app-wearos"
+   ],
+   "evidence": [
+    "app/src/play/java/de/danoeh/antennapod/WearListenerService.java",
+    "app-wearos/src/main/java/de/danoeh/antennapod/wearos/sync/WearDataListenerService.kt",
+    "net/sync/wear-interface/src/main/java/de/danoeh/antennapod/net/sync/wearinterface/WearDataPaths.java"
+   ]
+  },
+  {
+   "kind": "ipc-message",
+   "key": "wear:/play/",
+   "provided_by": [
+    ":app"
+   ],
+   "used_by": [
+    ":app-wearos"
+   ],
+   "evidence": [
+    "app/src/play/java/de/danoeh/antennapod/WearListenerService.java",
+    "app-wearos/src/main/java/de/danoeh/antennapod/wearos/sync/WearMessageSender.kt",
+    "net/sync/wear-interface/src/main/java/de/danoeh/antennapod/net/sync/wearinterface/WearDataPaths.java"
+   ]
+  },
+  {
+   "kind": "ipc-message",
+   "key": "wear:/pause",
+   "provided_by": [
+    ":app"
+   ],
+   "used_by": [
+    ":app-wearos"
+   ],
+   "evidence": [
+    "app/src/play/java/de/danoeh/antennapod/WearListenerService.java",
+    "app-wearos/src/main/java/de/danoeh/antennapod/wearos/sync/WearMessageSender.kt",
+    "net/sync/wear-interface/src/main/java/de/danoeh/antennapod/net/sync/wearinterface/WearDataPaths.java"
+   ]
+  },
+  {
+   "kind": "ipc-message",
+   "key": "wear:/skip_forward",
+   "provided_by": [
+    ":app"
+   ],
+   "used_by": [
+    ":app-wearos"
+   ],
+   "evidence": [
+    "app/src/play/java/de/danoeh/antennapod/WearListenerService.java",
+    "app-wearos/src/main/java/de/danoeh/antennapod/wearos/sync/WearMessageSender.kt",
+    "net/sync/wear-interface/src/main/java/de/danoeh/antennapod/net/sync/wearinterface/WearDataPaths.java"
+   ]
+  },
+  {
+   "kind": "ipc-message",
+   "key": "wear:/skip_backward",
+   "provided_by": [
+    ":app"
+   ],
+   "used_by": [
+    ":app-wearos"
+   ],
+   "evidence": [
+    "app/src/play/java/de/danoeh/antennapod/WearListenerService.java",
+    "app-wearos/src/main/java/de/danoeh/antennapod/wearos/sync/WearMessageSender.kt",
+    "net/sync/wear-interface/src/main/java/de/danoeh/antennapod/net/sync/wearinterface/WearDataPaths.java"
+   ]
+  },
+  {
+   "kind": "ipc-message",
+   "key": "wear:/skip_episode",
+   "provided_by": [
+    ":app"
+   ],
+   "used_by": [
+    ":app-wearos"
+   ],
+   "evidence": [
+    "app/src/play/java/de/danoeh/antennapod/WearListenerService.java",
+    "app-wearos/src/main/java/de/danoeh/antennapod/wearos/sync/WearMessageSender.kt",
+    "net/sync/wear-interface/src/main/java/de/danoeh/antennapod/net/sync/wearinterface/WearDataPaths.java"
+   ]
+  },
+  {
+   "kind": "ipc-message",
+   "key": "wear:/next_playback_speed",
+   "provided_by": [
+    ":app"
+   ],
+   "used_by": [
+    ":app-wearos"
+   ],
+   "evidence": [
+    "app/src/play/java/de/danoeh/antennapod/WearListenerService.java",
+    "app-wearos/src/main/java/de/danoeh/antennapod/wearos/sync/WearMessageSender.kt",
+    "net/sync/wear-interface/src/main/java/de/danoeh/antennapod/net/sync/wearinterface/WearDataPaths.java"
+   ]
+  },
+  {
+   "kind": "ipc-message",
+   "key": "wear:/open_on_phone/",
+   "provided_by": [
+    ":app"
+   ],
+   "used_by": [
+    ":app-wearos"
+   ],
+   "evidence": [
+    "app/src/play/java/de/danoeh/antennapod/WearListenerService.java",
+    "app-wearos/src/main/java/de/danoeh/antennapod/wearos/sync/WearMessageSender.kt",
+    "net/sync/wear-interface/src/main/java/de/danoeh/antennapod/net/sync/wearinterface/WearDataPaths.java"
+   ]
+  },
+  {
    "kind": "ipc-service",
    "key": "androidx.media3.session.MediaLibraryService",
    "provided_by": [
@@ -4898,7 +5068,8 @@
    ],
    "evidence": [
     "playback/service/src/main/AndroidManifest.xml",
-    "playback/service/src/main/java/de/danoeh/antennapod/playback/service/PlaybackController.java"
+    "playback/service/src/main/java/de/danoeh/antennapod/playback/service/PlaybackController.java",
+    "app/src/main/java/de/danoeh/antennapod/ui/screen/playback/video/Media3VideoPlayerActivity.java"
    ]
   },
   {
@@ -4913,6 +5084,67 @@
    "evidence": [
     "app/src/main/AndroidManifest.xml",
     "ui/app-start-intent/src/main/java/de/danoeh/antennapod/ui/appstartintent/MainActivityStarter.java"
+   ]
+  },
+  {
+   "kind": "event",
+   "key": "de.danoeh.antennapod.intents.ONLINE_FEEDVIEW",
+   "provided_by": [
+    ":app"
+   ],
+   "used_by": [
+    ":ui:app-start-intent"
+   ],
+   "evidence": [
+    "app/src/main/AndroidManifest.xml",
+    "ui/app-start-intent/src/main/java/de/danoeh/antennapod/ui/appstartintent/OnlineFeedviewActivityStarter.java"
+   ]
+  },
+  {
+   "kind": "event",
+   "key": "de.danoeh.antennapod.intents.PLAYBACK_SPEED",
+   "provided_by": [
+    ":app"
+   ],
+   "used_by": [
+    ":ui:app-start-intent"
+   ],
+   "evidence": [
+    "app/src/main/AndroidManifest.xml",
+    "ui/app-start-intent/src/main/java/de/danoeh/antennapod/ui/appstartintent/PlaybackSpeedActivityStarter.java"
+   ]
+  },
+  {
+   "kind": "event",
+   "key": "de.danoeh.antennapod.intents.VIDEO_PLAYER_MEDIA3",
+   "provided_by": [
+    ":app"
+   ],
+   "used_by": [
+    ":ui:app-start-intent"
+   ],
+   "evidence": [
+    "app/src/main/AndroidManifest.xml",
+    "ui/app-start-intent/src/main/java/de/danoeh/antennapod/ui/appstartintent/VideoPlayerActivityStarter.java"
+   ]
+  },
+  {
+   "kind": "event",
+   "key": "android.intent.action.MEDIA_BUTTON",
+   "provided_by": [
+    ":playback:service"
+   ],
+   "used_by": [
+    ":ui:app-start-intent",
+    ":storage:database",
+    ":app",
+    ":ui:widget"
+   ],
+   "evidence": [
+    "playback/service/src/main/AndroidManifest.xml",
+    "ui/app-start-intent/src/main/java/de/danoeh/antennapod/ui/appstartintent/MediaButtonStarter.java",
+    "storage/database/src/main/java/de/danoeh/antennapod/storage/database/DBWriter.java",
+    "ui/widget/src/main/java/de/danoeh/antennapod/ui/widget/WidgetUpdater.java"
    ]
   }
  ],

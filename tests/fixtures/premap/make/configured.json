@@ -10,7 +10,7 @@
     "argv": [
      "sh",
      "-c",
-     "{ if [ -x ./configure ]; then ./configure; else sh ./configure; fi ; } > /tmp/daodan-configure.log 2>&1 || { tail -n 20 /tmp/daodan-configure.log >&2; exit 3; }; exec make -pnk --no-print-directory"
+     "{ if [ -x ./configure ]; then ./configure; else sh ./configure; fi ; } > /tmp/daodan-configure.log 2>&1 || { rc=$?; tail -n 20 /tmp/daodan-configure.log >&2; exit \"$rc\"; }; exec make -pnk --no-print-directory"
     ],
     "cwd": ".",
     "env": {

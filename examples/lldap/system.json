@@ -3,7 +3,7 @@
  "root": "stack-lldap-99c510a7",
  "scope": "sistema",
  "commit": "99c510a7a603df1cdaca00a9ffff95ec73b296eb",
- "made": "2026-11-29",
+ "made": "2026-12-23",
  "nodes": [
   {
    "name": "LLDAP",
@@ -6562,6 +6562,10 @@
      "node": "SMTP server",
      "kind": "evento emesso",
      "what": "the test e-mail is sent"
+    },
+    {
+     "node": "Mail sender",
+     "what": "A failed SMTP send is propagated as an error. Corrupt-message and incomplete-response failures get specific advice (server/src/mail.rs:67-69)."
     }
    ],
    "arrows": [
@@ -7854,7 +7858,7 @@
      "to": "GitHub Container Registry",
      "data": "images",
      "kind": "trasferisce",
-     "cite": ".github/workflows/docker-build-static.yml:600",
+     "cite": ".github/workflows/docker-build-static.yml:599",
      "has": "ghcr.io/lldap/lldap"
     }
    ]

@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "opengist",
   "commit": "2acf3dae87f9c3d536e0a870787941bbd06d0b46",
-  "made": "2026-11-29",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "tests",
@@ -156,6 +156,48 @@
       "in_daodan": "not measured"
     },
     {
+      "kind": "tests",
+      "unit": "helm/opengist",
+      "root": ".",
+      "argv": [
+        "helm",
+        "test",
+        "opengist"
+      ],
+      "runner": "helm test",
+      "scope": "integration",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "helm/opengist/templates/tests/test-connection.yaml:8",
+      "has": "\"helm.sh/hook\": test",
+      "evidence": [
+        "helm/opengist/templates/tests/test-connection.yaml:13"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "helm",
+            "install",
+            "opengist",
+            "opengist/opengist"
+          ],
+          "declared_in": "docs/installation/kubernetes.md:11"
+        }
+      ],
+      "needs": {
+        "services": [
+          {
+            "name": "Kubernetes cluster",
+            "at": "docs/installation/kubernetes.md:3"
+          }
+        ]
+      },
+      "what": "Runs the test pod of the chart, which requests the service with wget.",
+      "note": "helm test takes the release name. The pod uses .Values.service.port, which helm/opengist/values.yaml does not define (the port is service.http.port, line 87), so the address has an empty port.",
+      "in_daodan": "not measured"
+    },
+    {
       "kind": "prepares",
       "unit": "github.com/thomiceli/opengist",
       "targets": [
@@ -303,6 +345,27 @@
       "unit": "github.com/thomiceli/opengist",
       "root": ".",
       "argv": [
+        "apk",
+        "add",
+        "--no-cache",
+        "shadow",
+        "curl",
+        "git"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:52",
+      "has": "apk add --no-cache",
+      "inside": "Dockerfile:51",
+      "what": "Installs the runtime tools in the stage prod of the image.",
+      "note": "The entry point uses shadow (groupmod, usermod), the health check uses curl and the server uses git.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/thomiceli/opengist",
+      "root": ".",
+      "argv": [
         "git",
         "config",
         "--global",
@@ -352,6 +415,96 @@
       },
       "what": "Creates an administrator in the database, once.",
       "note": "Without --config it reads the default data directory, so it needs the same configuration as the server. The password is read from stdin; the doc pipes it from printf '%s' \"$OPENGIST_ADMIN_PASSWORD\".",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/thomiceli/opengist",
+      "root": ".",
+      "argv": [
+        "docker",
+        "pull",
+        "ghcr.io/thomiceli/opengist:1"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "docs/installation/docker.md:6",
+      "has": "docker pull ghcr.io/thomiceli/opengist:1",
+      "also_in": [
+        "docs/update.md:19",
+        "README.md:41"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "docs/installation/docker.md:1"
+          }
+        ]
+      },
+      "what": "Pulls the published image.",
+      "note": "README.md names the tag 1.15.3.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "helm/opengist",
+      "root": ".",
+      "argv": [
+        "helm",
+        "repo",
+        "add",
+        "opengist",
+        "https://helm.opengist.io"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "docs/installation/kubernetes.md:9",
+      "has": "helm repo add opengist https://helm.opengist.io",
+      "also_in": [
+        "helm/opengist/README.md:17"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "helm",
+            "at": "docs/installation/kubernetes.md:3"
+          }
+        ]
+      },
+      "what": "Adds the Helm repository of the project.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "helm/opengist",
+      "root": "helm/opengist",
+      "argv": [
+        "helm",
+        "dependency",
+        "update"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/helm.yml:22",
+      "has": "helm dependency update",
+      "needs": {
+        "files": [
+          {
+            "name": "Chart.yaml",
+            "at": "helm/opengist/Chart.yaml"
+          }
+        ],
+        "tools": [
+          {
+            "name": "helm",
+            "at": ".github/workflows/helm.yml:15"
+          }
+        ]
+      },
+      "what": "Downloads the PostgreSQL and Meilisearch charts the chart depends on.",
       "in_daodan": "not measured"
     },
     {
@@ -413,6 +566,31 @@
         ]
       },
       "what": "Builds the front end and the release archives of eight targets.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "opengist",
+      "root": ".",
+      "argv": [
+        "make",
+        "package_webdist"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:30",
+      "has": "make package_webdist",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "make",
+            "all_crosscompile"
+          ],
+          "declared_in": ".github/workflows/release.yml:27"
+        }
+      ],
+      "what": "Archives the built front-end assets for the release and adds their checksum.",
       "in_daodan": "not measured"
     },
     {
@@ -628,6 +806,20 @@
       "grade": "dichiarato",
       "declared_in": "Makefile:30",
       "has": "build_crosscompile:",
+      "needs": {
+        "commands": [
+          {
+            "name": "make build_frontend",
+            "at": "public/fs_embed.go:7"
+          }
+        ],
+        "tools": [
+          {
+            "name": "git tags",
+            "at": "scripts/build-all.sh:6"
+          }
+        ]
+      },
       "what": "Builds and archives the binaries of eight targets.",
       "in_daodan": "not measured"
     },
@@ -653,6 +845,12 @@
           {
             "name": "git tags",
             "at": "scripts/build-all.sh:6"
+          }
+        ],
+        "commands": [
+          {
+            "name": "make build_frontend",
+            "at": "public/fs_embed.go:7"
           }
         ]
       },
@@ -684,6 +882,14 @@
       "declared_in": "scripts/build-all.sh:42",
       "has": "CGO_ENABLED=0 go build -tags fs_embed",
       "inside": "scripts/build-all.sh:14",
+      "needs": {
+        "commands": [
+          {
+            "name": "make build_frontend",
+            "at": "public/fs_embed.go:7"
+          }
+        ]
+      },
       "what": "Go build of one target.",
       "in_daodan": "not measured"
     },
@@ -774,6 +980,50 @@
     },
     {
       "kind": "builds",
+      "unit": "opengist",
+      "root": ".",
+      "argv": [
+        "make",
+        "package_webdist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:39",
+      "has": "package_webdist:",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "make",
+            "build_frontend"
+          ],
+          "declared_in": "Makefile:20"
+        }
+      ],
+      "needs": {
+        "files": [
+          {
+            "name": "public/.vite/manifest.json",
+            "at": "Makefile:40"
+          }
+        ],
+        "tools": [
+          {
+            "name": "tar",
+            "at": "Makefile:43"
+          },
+          {
+            "name": "sha256sum",
+            "at": "Makefile:46"
+          }
+        ]
+      },
+      "what": "Packages the built front-end assets into build/ as a tar.gz with its checksum.",
+      "note": "It does not build the assets and stops when they are missing.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
       "unit": "opengist-docs",
       "root": "docs",
       "argv": [
@@ -850,6 +1100,133 @@
       "has": "vitepress build",
       "inside": "docs/package.json:9",
       "what": "VitePress build.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "helm/opengist",
+      "root": "helm",
+      "argv": [
+        "helm",
+        "package",
+        "./opengist"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/helm.yml:27",
+      "has": "helm package ./opengist",
+      "before": [
+        {
+          "root": "helm/opengist",
+          "argv": [
+            "helm",
+            "dependency",
+            "update"
+          ],
+          "declared_in": ".github/workflows/helm.yml:22"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "helm",
+            "at": ".github/workflows/helm.yml:15"
+          }
+        ]
+      },
+      "what": "Packages the chart into a tgz archive.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "helm/opengist",
+      "root": "helm",
+      "argv": [
+        "helm",
+        "repo",
+        "index",
+        "--url",
+        "https://helm.opengist.io",
+        "--merge",
+        "index.yaml",
+        "."
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/helm.yml:35",
+      "has": "helm repo index --url https://helm.opengist.io --merge index.yaml .",
+      "before": [
+        {
+          "root": "helm",
+          "argv": [
+            "helm",
+            "package",
+            "./opengist"
+          ],
+          "declared_in": ".github/workflows/helm.yml:27"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "wget",
+            "at": ".github/workflows/helm.yml:30"
+          },
+          {
+            "name": "helm",
+            "at": ".github/workflows/helm.yml:15"
+          }
+        ]
+      },
+      "what": "Writes the index of the Helm repository, merged with the published one.",
+      "note": "When no published index is found, line 32 creates one without --merge.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "helm/opengist",
+      "root": ".",
+      "argv": [
+        "helm",
+        "template",
+        "opengist",
+        "./helm/opengist",
+        "--set",
+        "statefulSet.enabled=true",
+        "--set",
+        "replicaCount=2",
+        "--set",
+        "persistence.enabled=true",
+        "--set",
+        "persistence.existingClaim=opengist-shared-rwx",
+        "--set",
+        "postgresql.enabled=false",
+        "--set",
+        "meilisearch.enabled=true",
+        "--set",
+        "config.index.type=meilisearch",
+        "--set",
+        "config.index.meili.host=http://opengist-meilisearch:7700"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "configured_in": "helm/opengist/Chart.yaml:2",
+      "declared_in": "helm/opengist/README.md:145",
+      "has": "helm template opengist ./helm/opengist",
+      "before": [
+        {
+          "root": "helm/opengist",
+          "argv": [
+            "helm",
+            "dependency",
+            "update"
+          ],
+          "declared_in": ".github/workflows/helm.yml:22"
+        }
+      ],
+      "what": "Renders the manifests of a two-replica installation with Meilisearch.",
+      "note": "Two more --set options of the page, the database address (line 151) and the Meilisearch key (line 155), hold credentials and are left out of argv.",
       "in_daodan": "not measured"
     },
     {
@@ -1019,6 +1396,16 @@
       "has": "\"dev\":",
       "port": null,
       "port_in": null,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": "Makefile:16"
+        }
+      ],
       "what": "Runs the dev script of package.json.",
       "note": "Without --port the pages of the Go server do not find the assets: they name port 16157 (internal/web/server/renderer.go:105).",
       "in_daodan": "not measured"
@@ -1039,6 +1426,16 @@
       "inside": "package.json:5",
       "port": null,
       "port_in": null,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": "Makefile:16"
+        }
+      ],
       "what": "Vite dev server on its default port.",
       "in_daodan": "not measured"
     },
@@ -1208,7 +1605,11 @@
       "declared_in": "docs/installation/source.md:16",
       "has": "./opengist",
       "also_in": [
-        "README.md:98"
+        "README.md:98",
+        "README.md:85",
+        "docs/installation/binary.md:12",
+        "docs/update.md:35",
+        "docs/update.md:46"
       ],
       "surface": "web",
       "port": 6157,
@@ -1230,7 +1631,116 @@
           }
         ]
       },
+      "ports": [
+        {
+          "service": "HTTP server",
+          "port": 6157,
+          "port_in": "internal/config/config.go:151"
+        },
+        {
+          "service": "SSH server",
+          "port": 2222,
+          "port_in": "internal/config/config.go:160"
+        }
+      ],
       "what": "Starts the built server with the default configuration.",
+      "note": "The binary of a release archive is started the same way (README.md:85); without a subcommand the program runs start (internal/cli/main.go:73).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/thomiceli/opengist",
+      "interface": "Web app",
+      "root": ".",
+      "argv": [
+        "./opengist",
+        "--config",
+        "/path/to/config.yml"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "configured_in": "internal/cli/main.go:61",
+      "declared_in": "docs/configuration/configure.md:27",
+      "has": "./opengist --config /path/to/config.yml",
+      "surface": "web",
+      "port": 6157,
+      "port_in": "config.yml:57",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "make"
+          ],
+          "declared_in": "Makefile:10"
+        }
+      ],
+      "needs": {
+        "files": [
+          {
+            "name": "config.yml",
+            "at": "docs/configuration/configure.md:30"
+          }
+        ],
+        "tools": [
+          {
+            "name": "git",
+            "at": "internal/cli/main.go:94"
+          }
+        ]
+      },
+      "what": "Starts the built server with a configuration file.",
+      "note": "The port is the one of the config.yml of the repository, which the page says to copy.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/thomiceli/opengist",
+      "interface": "Web app",
+      "root": ".",
+      "argv": [
+        "systemctl",
+        "enable",
+        "--now",
+        "opengist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "configured_in": "docs/administration/run-with-systemd.md:36",
+      "declared_in": "docs/administration/run-with-systemd.md:46",
+      "has": "systemctl enable --now opengist",
+      "also_in": [
+        "docs/administration/run-with-systemd.md:90"
+      ],
+      "platform": "linux",
+      "surface": "web",
+      "port": 6157,
+      "port_in": "config.yml:57",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "systemctl",
+            "daemon-reload"
+          ],
+          "declared_in": "docs/administration/run-with-systemd.md:45"
+        }
+      ],
+      "needs": {
+        "files": [
+          {
+            "name": "/etc/systemd/system/opengist.service, whose text is in the page",
+            "at": "docs/administration/run-with-systemd.md:26"
+          },
+          {
+            "name": "/etc/opengist/config.yml",
+            "at": "docs/administration/run-with-systemd.md:14"
+          }
+        ]
+      },
+      "what": "Starts the server as a systemd service, now and at every boot.",
+      "note": "The service runs opengist --config /etc/opengist/config.yml. A user-level service with systemctl --user is described at lines 72-91.",
       "in_daodan": "not measured"
     },
     {
@@ -1265,7 +1775,16 @@
           "port_in": "Dockerfile:68"
         }
       ],
+      "needs": {
+        "files": [
+          {
+            "name": "config.yml",
+            "at": "Dockerfile:62"
+          }
+        ]
+      },
       "what": "Entry point of the container image.",
+      "note": "In the image the file is /app/opengist/docker/entrypoint.sh. Port 6158 answers only when metrics are enabled; the health check calls /healthcheck on port 6157 (Dockerfile:70).",
       "in_daodan": "not measured"
     },
     {
@@ -1286,11 +1805,12 @@
       "grade": "dichiarato",
       "declared_in": "docker/entrypoint.sh:13",
       "has": "/app/opengist/opengist --config /config.yml",
-      "inside": "docker/entrypoint.sh:11",
+      "inside": "Dockerfile:71",
       "surface": "web",
       "port": 6157,
       "port_in": "config.yml:57",
       "what": "The server in a container started as a user other than root.",
+      "note": "The branch of docker/entrypoint.sh:11; it first loads /run/secrets/opengist_secrets when that file exists. The binary path is the one of the image.",
       "in_daodan": "not measured"
     },
     {
@@ -1314,6 +1834,7 @@
       "port": 6157,
       "port_in": "config.yml:57",
       "what": "The server in a container started as root, run as the user of UID and GID.",
+      "note": "Before it, the script sets the ids of the user, gives it /opengist and /config.yml and loads /run/secrets/opengist_secrets when that file exists.",
       "in_daodan": "not measured"
     },
     {
@@ -1479,6 +2000,66 @@
       "interface": "Web app",
       "root": ".",
       "argv": [
+        "docker",
+        "compose",
+        "up",
+        "-d"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "configured_in": "docs/installation/docker.md:16",
+      "declared_in": "docs/installation/docker.md:12",
+      "has": "docker compose up -d",
+      "also_in": [
+        "README.md:47",
+        "docs/update.md:22"
+      ],
+      "surface": "web",
+      "port": 6157,
+      "port_in": "docs/installation/docker.md:22",
+      "ports": [
+        {
+          "service": "HTTP server",
+          "port": 6157,
+          "port_in": "docs/installation/docker.md:22"
+        },
+        {
+          "service": "SSH server",
+          "port": 2222,
+          "port_in": "docs/installation/docker.md:23"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "HOME",
+            "at": "docs/installation/docker.md:25"
+          }
+        ],
+        "files": [
+          {
+            "name": "docker-compose.yml, whose text is in the page",
+            "at": "docs/installation/docker.md:15"
+          }
+        ],
+        "tools": [
+          {
+            "name": "docker",
+            "at": "docs/installation/docker.md:12"
+          }
+        ]
+      },
+      "what": "Starts the published image with Docker Compose.",
+      "note": "No compose file is in the checkout: a person writes it from the page. The pages of PostgreSQL and MySQL add a database service to it (docs/configuration/databases/postgresql.md:31, mysql.md:31).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "helm/opengist",
+      "interface": "Web app",
+      "root": ".",
+      "argv": [
         "helm",
         "install",
         "opengist",
@@ -1490,6 +2071,9 @@
       "configured_in": "helm/opengist/Chart.yaml:2",
       "declared_in": "docs/installation/kubernetes.md:11",
       "has": "helm install opengist opengist/opengist",
+      "also_in": [
+        "helm/opengist/README.md:19"
+      ],
       "surface": "web",
       "port": 6157,
       "port_in": "helm/opengist/values.yaml:87",
@@ -1519,8 +2103,21 @@
           }
         ]
       },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "helm",
+            "repo",
+            "add",
+            "opengist",
+            "https://helm.opengist.io"
+          ],
+          "declared_in": "docs/installation/kubernetes.md:9"
+        }
+      ],
       "what": "Installs the published chart on a cluster.",
-      "note": "The chart comes from helm.opengist.io, not from the checkout; helm repo add opengist is the line before.",
+      "note": "The chart comes from helm.opengist.io, not from the checkout. It gives the server no variable by default (helm/opengist/values.yaml:264 and 268); the configuration is a config.yml in a Secret (helm/opengist/templates/secret.yaml:59).",
       "in_daodan": "not measured"
     },
     {
@@ -1693,6 +2290,428 @@
       "why": "The development start is go run . --config config.yml with OG_DEV=1, and Delve builds and debugs the same main package with the same arguments.",
       "what": "Debugs the Go server with Delve.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "github.com/thomiceli/opengist",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@v7",
+        "job": "docker-build-release",
+        "step": 7
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:84",
+      "has": "docker/build-push-action@v7",
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/release.yml:75"
+          },
+          {
+            "name": "DOCKERHUB_USERNAME",
+            "at": ".github/workflows/release.yml:80"
+          },
+          {
+            "name": "DOCKERHUB_TOKEN",
+            "at": ".github/workflows/release.yml:81"
+          }
+        ],
+        "files": [
+          {
+            "name": "Dockerfile",
+            "at": "Dockerfile"
+          }
+        ]
+      },
+      "what": "Publishes the server image for amd64 and arm64 on the GitHub Container Registry and Docker Hub when a release is published.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "helm/opengist",
+      "root": "target-repo",
+      "argv": [
+        "git",
+        "push"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/helm.yml:50",
+      "has": "git push",
+      "before": [
+        {
+          "root": "helm",
+          "argv": [
+            "helm",
+            "package",
+            "./opengist"
+          ],
+          "declared_in": ".github/workflows/helm.yml:27"
+        },
+        {
+          "root": "helm",
+          "argv": [
+            "helm",
+            "repo",
+            "index",
+            "--url",
+            "https://helm.opengist.io",
+            "--merge",
+            "index.yaml",
+            "."
+          ],
+          "declared_in": ".github/workflows/helm.yml:35"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "STATIC_REPO",
+            "at": ".github/workflows/helm.yml:40"
+          },
+          {
+            "name": "STATIC_REPO_TOKEN",
+            "at": ".github/workflows/helm.yml:40"
+          }
+        ]
+      },
+      "what": "Publish the Helm archive and repository index from the checked-out docs repository.",
+      "note": "release.yml calls this workflow after the image is published (.github/workflows/release.yml:96). Line 41 creates target-repo/helm while the files are copied to target-repo/srv/helm, which must exist already.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "opengist-docs",
+      "root": "target-repo",
+      "argv": [
+        "git",
+        "push"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docs.yml:41",
+      "has": "git push",
+      "before": [
+        {
+          "root": "docs",
+          "argv": [
+            "npm",
+            "run",
+            "build"
+          ],
+          "declared_in": ".github/workflows/docs.yml:26"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "STATIC_REPO",
+            "at": ".github/workflows/docs.yml:31"
+          },
+          {
+            "name": "STATIC_REPO_TOKEN",
+            "at": ".github/workflows/docs.yml:31"
+          }
+        ]
+      },
+      "what": "Publishes the built docs site to the repository of the static site, on a v* tag or by hand.",
+      "note": "The job replaces srv/opengist of the cloned repository with docs/.vitepress/dist.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "softprops/action-gh-release@v3",
+        "job": "binaries-build-release",
+        "step": 6
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:33",
+      "has": "softprops/action-gh-release@v3",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "make",
+            "all_crosscompile"
+          ],
+          "declared_in": ".github/workflows/release.yml:27"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "make",
+            "package_webdist"
+          ],
+          "declared_in": ".github/workflows/release.yml:30"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/release.yml:40"
+          }
+        ]
+      },
+      "what": "Attaches the archives of the eight targets, the front-end archive and the checksums to the GitHub release that started the workflow.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/thomiceli/opengist",
+      "root": ".",
+      "argv": [
+        "make",
+        "fmt"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:88",
+      "has": "fmt:",
+      "also_in": [
+        ".github/workflows/go.yml:35"
+      ],
+      "what": "Formats the Go code.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/thomiceli/opengist",
+      "root": ".",
+      "argv": [
+        "make",
+        "check_changes"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:80",
+      "has": "check_changes:",
+      "also_in": [
+        ".github/workflows/go.yml:35",
+        ".github/workflows/go.yml:50"
+      ],
+      "what": "Fails when the working copy has changes; the CI runs it after the format and after go mod tidy.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/thomiceli/opengist",
+      "root": ".",
+      "argv": [
+        "make",
+        "go_mod"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:84",
+      "has": "go_mod:",
+      "also_in": [
+        ".github/workflows/go.yml:50"
+      ],
+      "what": "Downloads the Go modules and tidies go.mod and go.sum.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/thomiceli/opengist",
+      "root": ".",
+      "argv": [
+        "make",
+        "check-tr"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:94",
+      "has": "check-tr:",
+      "also_in": [
+        ".github/workflows/go.yml:53"
+      ],
+      "what": "Checks the translation files with scripts/check-translations.sh.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/thomiceli/opengist",
+      "root": ".",
+      "argv": [
+        "make",
+        "clean"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:71",
+      "has": "clean:",
+      "what": "Deletes the built program, the built front end and the folder build with the packaged release archives.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/thomiceli/opengist",
+      "root": ".",
+      "argv": [
+        "make",
+        "clean_docker"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:76",
+      "has": "clean_docker:",
+      "what": "Deletes the Docker image of the project.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/thomiceli/opengist",
+      "root": ".",
+      "argv": [
+        "make",
+        "update_js_deps"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:97",
+      "has": "update_js_deps:",
+      "what": "Raises the npm dependencies to their latest versions and installs them.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/thomiceli/opengist",
+      "root": ".",
+      "argv": [
+        "make",
+        "update_go_deps"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:101",
+      "has": "update_go_deps:",
+      "what": "Raises the Go dependencies to their latest versions and tidies the modules.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/thomiceli/opengist",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "golangci/golangci-lint-action@v9"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/go.yml:29",
+      "has": "golangci/golangci-lint-action@v9",
+      "what": "Lints the Go code with golangci-lint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/thomiceli/opengist",
+      "root": ".",
+      "argv": [
+        "./opengist",
+        "admin",
+        "reset-password",
+        "<username>",
+        "<new-password>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/administration/reset-password.md:6",
+      "has": "./opengist admin reset-password <username> <new-password>",
+      "from_docs": true,
+      "what": "Changes the password of a user in the database.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/thomiceli/opengist",
+      "root": ".",
+      "argv": [
+        "./opengist",
+        "admin",
+        "toggle-admin",
+        "<username>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/administration/manage-admins.md:6",
+      "has": "./opengist admin toggle-admin <username>",
+      "from_docs": true,
+      "what": "Gives or takes the administrator role of a user.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/thomiceli/opengist",
+      "root": ".",
+      "argv": [
+        "cp",
+        "-r",
+        "~/.opengist",
+        "~/.opengist.bak"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/update.md:10",
+      "has": "cp -r ~/.opengist ~/.opengist.bak",
+      "from_docs": true,
+      "what": "Copies the data folder as a backup before an update.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "helm/opengist",
+      "root": "helm/opengist",
+      "argv": [
+        "kubectl",
+        "scale",
+        "sts/opengist",
+        "--replicas=1"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "helm/opengist/README.md:248",
+      "has": "kubectl scale sts/opengist --replicas=1",
+      "from_docs": true,
+      "also_in": [
+        "helm/opengist/README.md:257"
+      ],
+      "what": "Scales the StatefulSet down to one replica to repair a wrong set up; line 257 scales it up again.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "helm/opengist",
+      "root": "helm/opengist",
+      "argv": [
+        "kubectl",
+        "--namespace",
+        "{{ .Release.Namespace }}",
+        "port-forward",
+        "$POD_NAME",
+        "8080:$CONTAINER_PORT"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "helm/opengist/templates/NOTES.txt:21",
+      "has": "kubectl --namespace {{ .Release.Namespace }} port-forward $POD_NAME 8080:$CONTAINER_PORT",
+      "from_docs": true,
+      "what": "Forwards local port 8080 to the installed application.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -1728,6 +2747,11 @@
         {
           "where": "docs",
           "at": "docs/configuration/configure.md:47",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/configuration/configure.md:41",
           "how": "literal"
         }
       ],
@@ -1805,8 +2829,18 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "internal/cli/admin_test.go:25",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "docker/entrypoint.sh:27",
+          "how": "literal"
+        },
+        {
+          "where": "test",
+          "at": "internal/cli/admin_test.go:97",
           "how": "reference"
         }
       ],
@@ -1840,6 +2874,16 @@
         {
           "where": "docs",
           "at": "docs/configuration/databases/sqlite.md:25",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/configuration/databases/mysql.md:45",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/configuration/databases/postgresql.md:45",
           "how": "literal"
         }
       ],
@@ -1983,6 +3027,11 @@
         {
           "where": "docs",
           "at": "docs/configuration/databases/sqlite.md:26",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/configuration/databases/sqlite.md:42",
           "how": "literal"
         }
       ],
@@ -2237,6 +3286,11 @@
           "where": "docs",
           "at": "docs/configuration/oauth-providers.md:32",
           "how": "empty"
+        },
+        {
+          "where": "docs",
+          "at": "docs/configuration/configure.md:56",
+          "how": "empty"
         }
       ],
       "what": "Client id of the GitLab application."
@@ -2258,6 +3312,11 @@
         {
           "where": "docs",
           "at": "docs/configuration/oauth-providers.md:33",
+          "how": "empty"
+        },
+        {
+          "where": "docs",
+          "at": "docs/configuration/configure.md:57",
           "how": "empty"
         }
       ],
@@ -2655,7 +3714,13 @@
       "read_in": "internal/config/config.go:109",
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "docs/configuration/custom-assets.md:44",
+          "how": "literal"
+        }
+      ],
       "what": "Name of the instance."
     },
     {
@@ -2670,7 +3735,13 @@
       "read_in": "internal/config/config.go:110",
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "docs/configuration/custom-assets.md:18",
+          "how": "literal"
+        }
+      ],
       "what": "Logo file in the custom folder."
     },
     {
@@ -2685,7 +3756,13 @@
       "read_in": "internal/config/config.go:111",
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "docs/configuration/custom-assets.md:30",
+          "how": "literal"
+        }
+      ],
       "what": "Favicon file in the custom folder."
     },
     {
@@ -2762,7 +3839,8 @@
         "github.com/thomiceli/opengist"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": "internal/config/config.go:195",
       "required": false,
@@ -2774,7 +3852,7 @@
           "how": "literal"
         }
       ],
-      "what": "Home of the user: default place of the data directory, and of the development data volume (Makefile:58)."
+      "what": "Home of the user: default place of the data directory, and of the development data volume (Makefile:58). The Git tests use it too (internal/git/test_funcs.go:18)."
     },
     {
       "name": "UID",
@@ -2853,7 +3931,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "internal/config/config.go:217",
           "how": "reference"
         }
@@ -2875,12 +3953,12 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "internal/web/handlers/git/pack.go:62",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "code",
           "at": "internal/cli/shell.go:70",
           "how": "reference"
         }
@@ -2901,7 +3979,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "internal/web/handlers/git/pack.go:61",
           "how": "reference"
         }
@@ -2985,12 +4063,12 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "internal/git/test_funcs.go:16",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "internal/web/test/server.go:228",
           "how": "literal"
         }
@@ -3006,12 +4084,12 @@
       "used_for": [
         "tests"
       ],
-      "read_in": "internal/web/test/server.go:250",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "internal/web/test/server.go:250",
           "how": "reference"
         }
@@ -3106,9 +4184,10 @@
       "secret": true,
       "units": [],
       "used_for": [
-        "tests"
+        "tests",
+        "starts"
       ],
-      "read_in": ".github/workflows/go.yml:78",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -3116,18 +4195,24 @@
           "where": "ci",
           "at": ".github/workflows/go.yml:78",
           "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/configuration/databases/postgresql.md:55",
+          "how": "literal"
         }
       ],
-      "what": "Password of the PostgreSQL service container."
+      "what": "Password of the PostgreSQL container of CI and of the documented compose file; the image reads it."
     },
     {
       "name": "POSTGRES_DB",
       "secret": false,
       "units": [],
       "used_for": [
-        "tests"
+        "tests",
+        "starts"
       ],
-      "read_in": ".github/workflows/go.yml:79",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -3135,18 +4220,43 @@
           "where": "ci",
           "at": ".github/workflows/go.yml:79",
           "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/configuration/databases/postgresql.md:56",
+          "how": "literal"
         }
       ],
-      "what": "Database of the PostgreSQL service container."
+      "what": "Database of the PostgreSQL container of CI and of the documented compose file; the image reads it."
+    },
+    {
+      "name": "POSTGRES_USER",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "docs/configuration/databases/postgresql.md:54",
+          "how": "literal"
+        }
+      ],
+      "what": "User the PostgreSQL container of the documented compose file creates; the image reads it."
     },
     {
       "name": "MYSQL_ROOT_PASSWORD",
       "secret": true,
       "units": [],
       "used_for": [
-        "tests"
+        "tests",
+        "starts"
       ],
-      "read_in": ".github/workflows/go.yml:80",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -3154,18 +4264,24 @@
           "where": "ci",
           "at": ".github/workflows/go.yml:80",
           "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/configuration/databases/mysql.md:57",
+          "how": "literal"
         }
       ],
-      "what": "Password of the MySQL service container."
+      "what": "Root password of the MySQL container of CI and of the documented compose file; the image reads it."
     },
     {
       "name": "MYSQL_DATABASE",
       "secret": false,
       "units": [],
       "used_for": [
-        "tests"
+        "tests",
+        "starts"
       ],
-      "read_in": ".github/workflows/go.yml:81",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -3173,9 +4289,52 @@
           "where": "ci",
           "at": ".github/workflows/go.yml:81",
           "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/configuration/databases/mysql.md:56",
+          "how": "literal"
         }
       ],
-      "what": "Database of the MySQL service container."
+      "what": "Database of the MySQL container of CI and of the documented compose file; the image reads it."
+    },
+    {
+      "name": "MYSQL_USER",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "docs/configuration/databases/mysql.md:54",
+          "how": "literal"
+        }
+      ],
+      "what": "User the MySQL container of the documented compose file creates; the image reads it."
+    },
+    {
+      "name": "MYSQL_PASSWORD",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "docs/configuration/databases/mysql.md:55",
+          "how": "literal"
+        }
+      ],
+      "what": "Password of that MySQL user; the image reads it."
     },
     {
       "name": "MEILI_NO_ANALYTICS",
@@ -3184,7 +4343,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/go.yml:92",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3194,16 +4353,19 @@
           "how": "literal"
         }
       ],
-      "what": "Turns off the analytics of the Meilisearch service container."
+      "what": "Turns off the analytics of the Meilisearch service container; Meilisearch reads it."
     },
     {
       "name": "MEILI_ENV",
       "secret": false,
-      "units": [],
-      "used_for": [
-        "tests"
+      "units": [
+        "helm/opengist"
       ],
-      "read_in": ".github/workflows/go.yml:93",
+      "used_for": [
+        "tests",
+        "release"
+      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3211,9 +4373,14 @@
           "where": "ci",
           "at": ".github/workflows/go.yml:93",
           "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "helm/opengist/values.yaml:305",
+          "how": "literal"
         }
       ],
-      "what": "Mode of the Meilisearch service container, which needs no key in development."
+      "what": "Mode of the Meilisearch server: development needs no key, for the service container of CI; the chart sets production."
     },
     {
       "name": "GOOS",
@@ -3287,7 +4454,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": "scripts/build-all.sh:42",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3302,7 +4469,7 @@
           "how": "literal"
         }
       ],
-      "what": "Builds without C."
+      "what": "Builds without C; Go reads it."
     },
     {
       "name": "NODE_PATH",
@@ -3314,7 +4481,7 @@
         "builds",
         "starts"
       ],
-      "read_in": "Dockerfile:16",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3324,7 +4491,7 @@
           "how": "literal"
         }
       ],
-      "what": "Folder of the global npm modules in the image."
+      "what": "Folder of the global npm modules in the image. Node reads it to find modules, no line of the project does."
     },
     {
       "name": "PATH",
@@ -3373,7 +4540,8 @@
       "name": "STATIC_REPO",
       "secret": false,
       "units": [
-        "opengist-docs"
+        "opengist-docs",
+        "helm/opengist"
       ],
       "used_for": [
         "release"
@@ -3399,7 +4567,8 @@
       "name": "STATIC_REPO_TOKEN",
       "secret": true,
       "units": [
-        "opengist-docs"
+        "opengist-docs",
+        "helm/opengist"
       ],
       "used_for": [
         "release"
@@ -3509,7 +4678,31 @@
         "Gist edit",
         "SSH key registration",
         "Access token creation",
-        "Maintenance action run"
+        "Maintenance action run",
+        "File upload for a gist",
+        "Markdown preview",
+        "Gist fork",
+        "Gist like",
+        "Gist deletion",
+        "Gist visibility change",
+        "Gist archiving",
+        "Gist metadata update",
+        "SSH key removal",
+        "Access token removal",
+        "Passkey registration",
+        "Passkey removal",
+        "TOTP activation",
+        "TOTP deactivation",
+        "Recovery codes regeneration",
+        "OAuth account linking",
+        "OAuth account unlinking",
+        "E-mail change",
+        "Username change",
+        "Password change",
+        "Avatar upload",
+        "Avatar removal",
+        "Style preferences change",
+        "Account deletion"
       ],
       "what": "Username and password of an account a person registers at /-/register; the first account is the administrator."
     },
@@ -3533,7 +4726,11 @@
         "Gist creation",
         "Maintenance action run",
         "Instance settings change",
-        "Invitation creation"
+        "Invitation creation",
+        "Invitation deletion",
+        "User deletion by an administrator",
+        "Gist deletion by an administrator",
+        "Instance overview view"
       ],
       "what": "Username and password of an administrator the command admin create-user seeds."
     },
@@ -3551,9 +4748,10 @@
         "user": "thomas"
       },
       "needed_for": [
-        "tests of github.com/thomiceli/opengist"
+        "Password login"
       ],
-      "what": "Account the tests register and sign in on a fresh database."
+      "what": "Account the tests register and sign in on a fresh database.",
+      "note": "Command context · tests of github.com/thomiceli/opengist."
     },
     {
       "interface": "Web app",
@@ -3603,9 +4801,10 @@
         "at": "internal/web/handlers/auth/webauthn.go:59"
       },
       "needed_for": [
-        "Passkey login"
+        "Passkey login",
+        "Multi-factor verification"
       ],
-      "what": "Passkey (WebAuthn key pair) a signed-in user bound before; the closest of the listed methods."
+      "what": "Passkey (WebAuthn key pair) a signed-in user bound before, as the only step or as the second one; the closest of the listed methods."
     },
     {
       "interface": "Web app",
@@ -3701,9 +4900,10 @@
         "at": "internal/web/handlers/auth/oauth_test.go:57"
       },
       "needed_for": [
-        "tests of github.com/thomiceli/opengist"
+        "OAuth login"
       ],
-      "what": "OpenID Connect sign-in of the tests, against a mock provider they start."
+      "what": "OpenID Connect sign-in of the tests, against a mock provider they start.",
+      "note": "Command context · tests of github.com/thomiceli/opengist."
     },
     {
       "interface": null,
@@ -3720,7 +4920,11 @@
       "needed_for": [
         "Gist creation through the API",
         "Gist update through the API",
-        "Profile update through the API"
+        "Profile update through the API",
+        "Gist deletion through the API",
+        "Gist fork through the API",
+        "Gist like through the API",
+        "User read through the API"
       ],
       "what": "Personal access token of a user in the Authorization header of the REST API, with scopes and expiry."
     },
@@ -3774,10 +4978,26 @@
       },
       "needed_for": [
         "Git push over SSH",
-        "Git clone over SSH",
+        "Git clone over SSH"
+      ],
+      "what": "SSH key pair whose public key a user registered, checked by the program's own SSH server; the closest of the listed methods."
+    },
+    {
+      "interface": null,
+      "unit": "github.com/thomiceli/opengist",
+      "method": "certificate",
+      "at": "internal/cli/keys.go:46",
+      "has": "ipc.LookupSSHKey",
+      "checked_at": "internal/web/handlers/ipc/ssh.go:25",
+      "account": {
+        "from": "registration",
+        "env": [],
+        "at": "internal/web/handlers/settings/sshkey.go:45"
+      },
+      "needed_for": [
         "Git access through OpenSSH"
       ],
-      "what": "SSH key pair whose public key a user registered; the closest of the listed methods."
+      "what": "The same registered SSH key when the host's OpenSSH serves Git: sshd checks the key pair and asks the program which user owns the public key."
     },
     {
       "interface": null,
@@ -3826,40 +5046,28 @@
       "why": "package.json and public/vite.config.js set none; only the Makefile passes --port 16157"
     },
     {
-      "class": "other_kind",
-      "unit": "github.com/thomiceli/opengist",
-      "what": "make fmt, make check_changes, make go_mod, make check-tr, make clean, make clean_docker, make update_js_deps, make update_go_deps and make package_webdist (Makefile), golangci-lint (.github/workflows/go.yml:29) and the image build and push of the release (.github/workflows/release.yml:84)",
-      "why": "format, lint, checks, cleaning, dependency updates and release steps"
+      "class": "port_not_declared",
+      "unit": "opengist-docs",
+      "what": "npm run dev and npm run preview of the docs site name no port",
+      "why": "docs/package.json:8 and 10 pass none and docs/.vitepress/config.mts sets none, so VitePress uses its own default"
+    },
+    {
+      "class": "no_tests",
+      "unit": "opengist-docs",
+      "what": "the docs site has no test",
+      "why": "docs/package.json has only dev, build and preview, and docs holds no test file"
     },
     {
       "class": "other_kind",
-      "unit": null,
-      "what": "helm dependency update and helm package ./opengist of the Helm chart (.github/workflows/helm.yml:22 and 27), and the pushes of the docs and of the chart to the static-site repository",
-      "why": "release steps; the chart is not a module of graph.json"
+      "unit": "github.com/thomiceli/opengist",
+      "what": "The version command (internal/cli/main.go:25) and the hidden keys, shell and hook commands of the program.",
+      "why": "The first only prints the version. sshd and Git call the other three while the server runs, never a person."
     },
     {
       "class": "outside_repository",
-      "unit": null,
-      "what": "docker compose up -d (docs/installation/docker.md:12) runs a docker-compose.yml that a person writes from the documentation",
-      "why": "no compose file is in the checkout"
-    },
-    {
-      "class": "not_established",
-      "unit": null,
-      "what": "a helm test command for the pod of helm/opengist/templates/tests/test-connection.yaml",
-      "why": "no file writes it, and the pod names .Values.service.port, which helm/opengist/values.yaml does not define (the port is service.http.port)"
-    },
-    {
-      "class": "not_established",
-      "unit": "github.com/thomiceli/opengist",
-      "what": "the variables and secrets a Helm installation gives the server",
-      "why": "deployment.env and deployment.envFromSecrets of the chart are free lists (helm/opengist/templates/deployment.yaml:72 and 75) and the Secret template was not opened"
-    },
-    {
-      "class": "not_established",
       "unit": "github.com/thomiceli/opengist",
       "what": "the variables of the container secrets file",
-      "why": "docker/entrypoint.sh:6 sources /run/secrets/opengist_secrets, which lives outside the repository"
+      "why": "docker/entrypoint.sh:6 sources /run/secrets/opengist_secrets, which a person writes: any OG_ variable can be in it, and docs/configuration/configure.md:55-57 shows two as an example"
     },
     {
       "class": "secret_in_source",
@@ -3896,12 +5104,6 @@
       "unit": "github.com/thomiceli/opengist",
       "what": "sign-in with GitHub, GitLab, Gitea, an OpenID Connect provider or an LDAP server needs an application or an account there",
       "why": "the providers check the identity; only OpenID Connect has a mock, in the tests"
-    },
-    {
-      "class": "not_established",
-      "unit": "github.com/thomiceli/opengist",
-      "what": "the start of each of the screens of system.json on its own",
-      "why": "the screens have no start: they open with the Web app or the Docs site, the two interfaces that carry starts, debug and test entries"
     },
     {
       "class": "outside_repository",

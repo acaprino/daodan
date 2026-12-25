@@ -5,7 +5,6 @@ Z0 verificata. Z1 e Z2 hanno controlli sintetici e protezioni nel motore.
 Z3 è verificata con dati sintetici. Z4 è parziale.
 La [specifica](../specs/proposed/zap-passive-scan.md) descrive il comportamento atteso e
 l'[ADR](../adr/2026-12-13-run-passive-zap-in-kiri.md) motiva la scelta.
-Il [piano attivo di refactoring](refactoring.md) resta invariato.
 
 **Cosa si può usare oggi.** La visita ordinaria in Kiri resta disponibile.
 Aprendo un progetto `.daodan` con evidenze salvate si possono leggere gli avvisi nella mappa.
@@ -126,7 +125,7 @@ Le soglie di costo sono proposte per il confronto successivo. Restano da misurar
   lasciare invariata l'esplorazione e segnalare il limite senza installare certificati.
   `passive_route.admitted` legge solo le specifiche dei servizi della corsa e le righe di Kiri, pronte e con
   le porte verificate ([prova](../../tests/test_passive_route.py)). Manca la prova in Kiri con il percorso acceso.
-  La rete isolata sta nel motore, non ancora collegata al launcher (`daodan/core/dynamic/zap.py`,
+  La rete isolata sta nel motore ed è collegata al launcher dal passo di Z2 più sotto (`daodan/core/dynamic/zap.py`,
   [prova](../../tests/test_codebase_map_zap.py)): configurazioni e chiave come file copiati, ricontrollo dei
   servizi subito prima della visita, pulizia verificata con ricevuta propria. Il benchmark la usa.
   Decisione del proprietario del 2026-12-13: il percorso copre ogni app, anche quelle avviate come processo,

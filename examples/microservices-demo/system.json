@@ -1,0 +1,1404 @@
+{
+  "case": "microservices-demo",
+  "root": "microservices-demo-097f332b-git",
+  "scope": "sistema",
+  "commit": "097f332bca595d1fa12c1550cf993467bbf5dab3",
+  "made": "2026-12-25",
+  "nodes": [
+    {
+      "name": "Online Boutique",
+      "type": "altro",
+      "members": ["."],
+      "what": "Cloud-native polyglot e-commerce demo application (Go, C#/.NET, Node.js, Python, Java/Gradle) composed of 12 microservices over gRPC and HTTP, pluggable cart/catalog stores, and Kubernetes/Skaffold/Kustomize/Helm/Terraform tooling.",
+      "proof": [
+        {"at": "README.md:6", "has": "**Online Boutique** is a cloud-first microservices demo application."},
+        {"at": "skaffold.yaml:18", "has": "name: app"}
+      ]
+    },
+    {
+      "name": "Web frontend",
+      "type": "applicazione",
+      "inside": "Online Boutique",
+      "on": ["Google Kubernetes"],
+      "members": ["src/frontend"],
+      "what": "Go HTTP web server rendering HTML storefront templates, managing anonymous session and currency cookies, and calling backend gRPC and HTTP microservices.",
+      "proof": [
+        {"at": "src/frontend/go.mod:1", "has": "module github.com/GoogleCloudPlatform/microservices-demo/src/frontend"},
+        {"at": "src/frontend/main.go:150", "has": "r.HandleFunc(baseUrl+\"/\", svc.homeHandler)"}
+      ]
+    },
+    {
+      "name": "Shop header and navigation",
+      "type": "schermata",
+      "inside": "Web frontend",
+      "on": ["Browser"],
+      "routes": ["POST /setCurrency", "GET /logout"],
+      "members": [
+        "src/frontend/templates/header.html",
+        "src/frontend/templates/footer.html",
+        "src/frontend/handlers.go::setCurrencyHandler",
+        "src/frontend/handlers.go::logoutHandler",
+        "src/frontend/deployment_details.go"
+      ],
+      "what": "Shared storefront chrome providing brand logo, currency selector, cart badge, optional AI assistant link, session reset, and pod/cluster/zone metadata footer.",
+      "proof": [
+        {"at": "src/frontend/templates/header.html:73", "has": "action=\"{{ $.baseUrl }}/setCurrency\""},
+        {"at": "src/frontend/main.go:156", "has": "r.HandleFunc(baseUrl+\"/logout\", svc.logoutHandler)"}
+      ]
+    },
+    {
+      "name": "Home page",
+      "type": "schermata",
+      "inside": "Web frontend",
+      "on": ["Browser"],
+      "routes": ["GET /", "HEAD /"],
+      "members": [
+        "src/frontend/templates/home.html",
+        "src/frontend/templates/ad.html",
+        "src/frontend/templates/error.html",
+        "src/frontend/handlers.go::homeHandler"
+      ],
+      "what": "Storefront landing page listing all catalog products with prices converted to the shopper's currency, cart item count, platform badge, and text ad.",
+      "proof": [
+        {"at": "src/frontend/main.go:150", "has": "r.HandleFunc(baseUrl+\"/\", svc.homeHandler)"},
+        {"at": "src/frontend/templates/home.html:43", "has": "<h3>Hot Products</h3>"}
+      ]
+    },
+    {
+      "name": "Product detail page",
+      "type": "schermata",
+      "inside": "Web frontend",
+      "on": ["Browser"],
+      "routes": ["GET /product/{id}", "HEAD /product/{id}"],
+      "members": [
+        "src/frontend/templates/product.html",
+        "src/frontend/templates/recommendations.html",
+        "src/frontend/handlers.go::productHandler",
+        "src/frontend/packaging_info.go"
+      ],
+      "what": "Single-product page displaying description, converted price, add-to-cart form, optional external packaging dimensions, recommended items, and category ad.",
+      "proof": [
+        {"at": "src/frontend/main.go:151", "has": "r.HandleFunc(baseUrl+\"/product/{id}\", svc.productHandler)"},
+        {"at": "src/frontend/templates/product.html:69", "has": "Add To Cart"}
+      ]
+    },
+    {
+      "name": "Cart and checkout page",
+      "type": "schermata",
+      "inside": "Web frontend",
+      "on": ["Browser"],
+      "routes": ["GET /cart", "HEAD /cart", "POST /cart", "POST /cart/empty", "POST /cart/checkout"],
+      "members": [
+        "src/frontend/templates/cart.html",
+        "src/frontend/handlers.go::viewCartHandler",
+        "src/frontend/handlers.go::addToCartHandler",
+        "src/frontend/handlers.go::emptyCartHandler",
+        "src/frontend/handlers.go::placeOrderHandler",
+        "src/frontend/validator/validator.go",
+        "src/frontend/money/money.go"
+      ],
+      "what": "Shopping cart view and checkout form handling item additions, cart clearing, shipping quote estimation, input validation, and order placement.",
+      "proof": [
+        {"at": "src/frontend/main.go:152", "has": "r.HandleFunc(baseUrl+\"/cart\", svc.viewCartHandler)"},
+        {"at": "src/frontend/templates/cart.html:102", "has": "action=\"{{ $.baseUrl }}/cart/checkout\""}
+      ]
+    },
+    {
+      "name": "Order confirmation page",
+      "type": "schermata",
+      "inside": "Web frontend",
+      "on": ["Browser"],
+      "members": [
+        "src/frontend/templates/order.html"
+      ],
+      "what": "Post-checkout confirmation page displaying order confirmation ID, shipping tracking ID, total paid, and follow-up product recommendations.",
+      "proof": [
+        {"at": "src/frontend/templates/order.html:33", "has": "Your order is complete!"},
+        {"at": "src/frontend/handlers.go:392", "has": "templates.ExecuteTemplate(w, \"order\""}
+      ]
+    },
+    {
+      "name": "Shopping assistant page",
+      "type": "schermata",
+      "inside": "Web frontend",
+      "on": ["Browser"],
+      "routes": ["GET /assistant", "POST /bot", "GET /product-meta/{ids}"],
+      "members": [
+        "src/frontend/templates/assistant.html",
+        "src/frontend/handlers.go::assistantHandler",
+        "src/frontend/handlers.go::chatBotHandler",
+        "src/frontend/handlers.go::getProductByID"
+      ],
+      "what": "Optional AI shopping assistant chat UI allowing shoppers to upload a room photo and prompt, forward JSON to shoppingassistantservice via POST /bot, and hydrate returned product IDs via GET /product-meta/{ids}.",
+      "proof": [
+        {"at": "src/frontend/main.go:158", "has": "r.HandleFunc(baseUrl+\"/assistant\", svc.assistantHandler)"},
+        {"at": "src/frontend/templates/assistant.html:134", "has": "fetch(\"{{ $.baseUrl }}/bot\""}
+      ]
+    },
+    {
+      "name": "Frontend health and static routes",
+      "type": "servizio o API",
+      "inside": "Web frontend",
+      "routes": ["GET /_healthz", "GET /robots.txt", "GET /static/*"],
+      "members": [
+        "src/frontend/main.go",
+        "src/frontend/static"
+      ],
+      "what": "Health probe endpoint, robots.txt disallow route, and static asset file server for CSS, icons, and product imagery.",
+      "proof": [
+        {"at": "src/frontend/main.go:161", "has": "r.HandleFunc(baseUrl+\"/_healthz\""},
+        {"at": "src/frontend/main.go:159", "has": "r.PathPrefix(baseUrl + \"/static/\")"}
+      ]
+    },
+    {
+      "name": "Session and currency cookies",
+      "type": "entità",
+      "inside": "Web frontend",
+      "on": ["Browser"],
+      "members": [
+        "store:cookies/shop_session-id",
+        "store:cookies/shop_currency",
+        "src/frontend/middleware.go::ensureSessionID"
+      ],
+      "what": "Browser cookies shop_session-id (anonymous UUID or shared ID when ENABLE_SINGLE_SHARED_SESSION=true) and shop_currency (selected ISO 4217 currency code).",
+      "proof": [
+        {"at": "src/frontend/middleware.go:97", "has": "http.SetCookie(w, &http.Cookie{"},
+        {"at": "src/frontend/handlers.go:512", "has": "Name:   cookieCurrency,"}
+      ]
+    },
+    {
+      "name": "Cart service",
+      "type": "servizio o API",
+      "inside": "Online Boutique",
+      "on": ["Google Kubernetes"],
+      "routes": [
+        "POST /hipstershop.CartService/AddItem",
+        "POST /hipstershop.CartService/GetCart",
+        "POST /hipstershop.CartService/EmptyCart",
+        "POST /grpc.health.v1.Health/Check"
+      ],
+      "members": ["src/cartservice"],
+      "what": "C# ASP.NET Core (.NET 11) gRPC microservice managing per-user shopping carts across Redis, Cloud Spanner, AlloyDB, or an in-memory fallback cache.",
+      "proof": [
+        {"at": "src/cartservice/src/Startup.cs:74", "has": "endpoints.MapGrpcService<CartService>();"},
+        {"at": "src/cartservice/src/services/CartService.cs:34", "has": "public async override Task<Empty> AddItem("}
+      ]
+    },
+    {
+      "name": "Redis cart cache",
+      "type": "database",
+      "inside": "Online Boutique",
+      "on": ["Google Kubernetes"],
+      "members": [
+        "kubernetes-manifests/cartservice.yaml",
+        "src/cartservice/src/cartstore/RedisCartStore.cs"
+      ],
+      "what": "Default in-cluster redis:alpine deployment (redis-cart:6379) backing cartservice via StackExchange.Redis.",
+      "proof": [
+        {"at": "kubernetes-manifests/cartservice.yaml:90", "has": "name: redis-cart"},
+        {"at": "src/cartservice/src/cartstore/RedisCartStore.cs:24", "has": "public class RedisCartStore : ICartStore"}
+      ]
+    },
+    {
+      "name": "Shopping cart",
+      "type": "entità",
+      "inside": "Redis cart cache",
+      "on": ["Redis cart cache"],
+      "members": [
+        "store:redis-cart/cart",
+        "store:spanner/CartItems",
+        "store:alloydb/cart_items",
+        "src/cartservice/src/cartstore/RedisCartStore.cs::RedisCartStore",
+        "src/cartservice/src/cartstore/SpannerCartStore.cs::SpannerCartStore",
+        "src/cartservice/src/cartstore/AlloyDBCartStore.cs::AlloyDBCartStore"
+      ],
+      "what": "Per-session cart items persisted as serialized protobuf bytes in Redis (default) or rows in Spanner CartItems or AlloyDB cart_items.",
+      "proof": [
+        {"at": "src/cartservice/src/cartstore/RedisCartStore.cs:60", "has": "await _cache.SetAsync(userId, cart.ToByteArray());"},
+        {"at": "src/cartservice/src/cartstore/SpannerCartStore.cs:25", "has": "private static readonly string TableName = \"CartItems\";"}
+      ]
+    },
+    {
+      "name": "Product catalog service",
+      "type": "servizio o API",
+      "inside": "Online Boutique",
+      "on": ["Google Kubernetes"],
+      "routes": [
+        "POST /hipstershop.ProductCatalogService/ListProducts",
+        "POST /hipstershop.ProductCatalogService/GetProduct",
+        "POST /hipstershop.ProductCatalogService/SearchProducts",
+        "POST /grpc.health.v1.Health/Check"
+      ],
+      "members": ["src/productcatalogservice"],
+      "what": "Go gRPC microservice serving product listings, lookups, and substring search from products.json or optionally from AlloyDB, with SIGUSR1/SIGUSR2 reload and EXTRA_LATENCY fault injection.",
+      "proof": [
+        {"at": "src/productcatalogservice/server.go:143", "has": "pb.RegisterProductCatalogServiceServer(srv, svc)"},
+        {"at": "src/productcatalogservice/product_catalog.go:41", "has": "func (p *productCatalog) ListProducts("}
+      ]
+    },
+    {
+      "name": "Product catalog data",
+      "type": "entità",
+      "inside": "Product catalog service",
+      "members": [
+        "src/productcatalogservice/products.json",
+        "store:productcatalogservice/products.json",
+        "store:alloydb/catalog_items"
+      ],
+      "what": "Nine Online Boutique products (IDs, names, descriptions, pictures, USD prices, categories) stored in products.json or in the AlloyDB catalog_items table with pgvector embeddings.",
+      "proof": [
+        {"at": "src/productcatalogservice/catalog_loader.go:47", "has": "catalogJSON, err := os.ReadFile(\"products.json\")"},
+        {"at": "src/productcatalogservice/catalog_loader.go:133", "has": "rows, err := pool.Query(context.Background(), query)"}
+      ]
+    },
+    {
+      "name": "Currency service",
+      "type": "servizio o API",
+      "inside": "Online Boutique",
+      "on": ["Google Kubernetes"],
+      "routes": [
+        "POST /hipstershop.CurrencyService/GetSupportedCurrencies",
+        "POST /hipstershop.CurrencyService/Convert",
+        "POST /grpc.health.v1.Health/Check"
+      ],
+      "members": [
+        "src/currencyservice",
+        "store:currencyservice/currency_conversion.json"
+      ],
+      "what": "Node.js gRPC microservice listing supported currency codes and converting Money amounts via EUR using static rates in data/currency_conversion.json.",
+      "proof": [
+        {"at": "src/currencyservice/server.js:185", "has": "server.addService(shopProto.CurrencyService.service"},
+        {"at": "src/currencyservice/server.js:110", "has": "require('./data/currency_conversion.json')"}
+      ]
+    },
+    {
+      "name": "Recommendation service",
+      "type": "servizio o API",
+      "inside": "Online Boutique",
+      "on": ["Google Kubernetes"],
+      "routes": [
+        "POST /hipstershop.RecommendationService/ListRecommendations",
+        "POST /grpc.health.v1.Health/Check"
+      ],
+      "members": ["src/recommendationservice"],
+      "what": "Python gRPC microservice fetching the full product catalog and randomly sampling up to five products excluding items already viewed or in the cart.",
+      "proof": [
+        {"at": "src/recommendationservice/recommendation_server.py:143", "has": "demo_pb2_grpc.add_RecommendationServiceServicer_to_server"},
+        {"at": "src/recommendationservice/recommendation_server.py:70", "has": "def ListRecommendations(self, request, context):"}
+      ]
+    },
+    {
+      "name": "Ad service",
+      "type": "servizio o API",
+      "inside": "Online Boutique",
+      "on": ["Google Kubernetes"],
+      "routes": [
+        "POST /hipstershop.AdService/GetAds",
+        "POST /grpc.health.v1.Health/Check"
+      ],
+      "members": [
+        "src/adservice",
+        "store:adservice/adsMap"
+      ],
+      "what": "Java (Gradle) gRPC microservice returning contextual product advertisements by category or random fallback ads from an in-memory multimap.",
+      "proof": [
+        {"at": "src/adservice/src/main/java/hipstershop/AdService.java:57", "has": ".addService(new AdServiceImpl())"},
+        {"at": "src/adservice/src/main/java/hipstershop/AdService.java:117", "has": "private static final ImmutableListMultimap<String, Ad> adsMap = createAdsMap();"}
+      ]
+    },
+    {
+      "name": "Shipping service",
+      "type": "servizio o API",
+      "inside": "Online Boutique",
+      "on": ["Google Kubernetes"],
+      "routes": [
+        "POST /hipstershop.ShippingService/GetQuote",
+        "POST /hipstershop.ShippingService/ShipOrder",
+        "POST /grpc.health.v1.Health/Check"
+      ],
+      "members": ["src/shippingservice"],
+      "what": "Go gRPC microservice computing flat USD shipping quotes ($0.00 empty / $8.99 non-empty) and generating mock shipment tracking IDs.",
+      "proof": [
+        {"at": "src/shippingservice/main.go:92", "has": "pb.RegisterShippingServiceServer(srv, svc)"},
+        {"at": "src/shippingservice/main.go:119", "has": "func (s *server) GetQuote("}
+      ]
+    },
+    {
+      "name": "Payment service",
+      "type": "servizio o API",
+      "inside": "Online Boutique",
+      "on": ["Google Kubernetes"],
+      "routes": [
+        "POST /hipstershop.PaymentService/Charge",
+        "POST /grpc.health.v1.Health/Check"
+      ],
+      "members": ["src/paymentservice"],
+      "what": "Node.js gRPC microservice validating Visa/MasterCard numbers and expiry dates via simple-card-validator and returning a mock UUID transaction ID.",
+      "proof": [
+        {"at": "src/paymentservice/server.js:89", "has": "hipsterShopPackage.PaymentService.service"},
+        {"at": "src/paymentservice/charge.js:64", "has": "const cardInfo = cardValidator(cardNumber);"}
+      ]
+    },
+    {
+      "name": "Email service",
+      "type": "servizio o API",
+      "inside": "Online Boutique",
+      "on": ["Google Kubernetes"],
+      "routes": [
+        "POST /hipstershop.EmailService/SendOrderConfirmation",
+        "POST /grpc.health.v1.Health/Check"
+      ],
+      "members": ["src/emailservice"],
+      "what": "Python gRPC microservice running in DummyEmailService mode to log order confirmation requests without sending SMTP or cloud mail.",
+      "proof": [
+        {"at": "src/emailservice/email_server.py:108", "has": "class DummyEmailService(BaseEmailService):"},
+        {"at": "src/emailservice/email_server.py:200", "has": "start(dummy_mode = True)"}
+      ]
+    },
+    {
+      "name": "Checkout service",
+      "type": "servizio o API",
+      "inside": "Online Boutique",
+      "on": ["Google Kubernetes"],
+      "routes": [
+        "POST /hipstershop.CheckoutService/PlaceOrder",
+        "POST /grpc.health.v1.Health/Check"
+      ],
+      "members": ["src/checkoutservice"],
+      "what": "Go gRPC orchestrator executing PlaceOrder: loads user cart, prices items, quotes shipping, converts currency, charges payment, ships order, empties cart (with one retry), and triggers order confirmation email.",
+      "proof": [
+        {"at": "src/checkoutservice/main.go:142", "has": "pb.RegisterCheckoutServiceServer(srv, svc)"},
+        {"at": "src/checkoutservice/main.go:230", "has": "func (cs *checkoutService) PlaceOrder("}
+      ]
+    },
+    {
+      "name": "Shopping assistant service",
+      "type": "servizio o API",
+      "inside": "Online Boutique",
+      "on": ["Google Kubernetes"],
+      "routes": ["POST /"],
+      "members": ["src/shoppingassistantservice"],
+      "what": "Optional Python Flask + LangChain RAG microservice analyzing room photos with Gemini, performing pgvector similarity search on AlloyDB catalog_items, and returning tailored product recommendations.",
+      "proof": [
+        {"at": "src/shoppingassistantservice/shoppingassistantservice.py:65", "has": "@app.route(\"/\", methods=['POST'])"},
+        {"at": "src/shoppingassistantservice/shoppingassistantservice.py:72", "has": "llm_vision = ChatGoogleGenerativeAI(model=\"gemini-1.5-flash\")"}
+      ]
+    },
+    {
+      "name": "Load generator",
+      "type": "altro",
+      "inside": "Online Boutique",
+      "on": ["Google Kubernetes"],
+      "members": ["src/loadgenerator"],
+      "what": "Headless Python Locust worker continuously driving simulated browsing, currency changes, cart operations, and checkout requests against the web frontend.",
+      "proof": [
+        {"at": "src/loadgenerator/locustfile.py:90", "has": "class WebsiteUser(FastHttpUser):"},
+        {"at": "src/loadgenerator/Dockerfile:49", "has": "ENTRYPOINT locust --host=\"http://${FRONTEND_ADDR}\""}
+      ]
+    },
+    {
+      "name": "OpenTelemetry Collector",
+      "type": "servizio o API",
+      "inside": "Online Boutique",
+      "on": ["Google Kubernetes"],
+      "members": [
+        "kustomize/components/google-cloud-operations/otel-collector.yaml",
+        "helm-chart/templates/opentelemetry-collector.yaml"
+      ],
+      "what": "Optional OTLP gRPC gateway (port 4317) deployed by the google-cloud-operations Kustomize component or Helm chart to export traces and metrics to Google Cloud Operations.",
+      "proof": [
+        {"at": "kustomize/components/google-cloud-operations/otel-collector.yaml:78", "has": "image: otel/opentelemetry-collector-contrib:0.167.0"},
+        {"at": "kustomize/components/google-cloud-operations/otel-collector.yaml:122", "has": "googlecloud:"}
+      ]
+    },
+    {
+      "name": "Delivery and release pipeline",
+      "type": "altro",
+      "inside": "Online Boutique",
+      "members": [
+        "skaffold.yaml",
+        "cloudbuild.yaml",
+        "kubernetes-manifests",
+        "kustomize",
+        "helm-chart",
+        "istio-manifests",
+        "release",
+        "docs/releasing",
+        ".github/workflows",
+        ".github/release-cluster",
+        ".deploystack",
+        "protos"
+      ],
+      "what": "Skaffold, Kustomize, Helm chart, Istio, Cloud Build, DeployStack, GitHub Actions workflows, release scripts, and shared protobuf contracts automating build, verification, staging, and releases.",
+      "proof": [
+        {"at": "skaffold.yaml:18", "has": "name: app"},
+        {"at": "docs/releasing/make-release.sh:60", "has": "make-docker-images.sh"}
+      ]
+    },
+    {
+      "name": "Infrastructure definitions",
+      "type": "altro",
+      "inside": "Online Boutique",
+      "members": [
+        "terraform",
+        ".github/terraform"
+      ],
+      "what": "Terraform root modules provisioning the demo GKE Autopilot cluster and optional Memorystore Redis instance (terraform/) and the CI/CD PR cluster and GCS state bucket (.github/terraform/).",
+      "proof": [
+        {"at": "terraform/main.tf:40", "has": "resource \"google_container_cluster\" \"my_cluster\""},
+        {"at": ".github/terraform/main.tf:98", "has": "resource \"google_container_cluster\" \"prs_gke_cluster\""}
+      ]
+    },
+    {
+      "name": "Shopper",
+      "type": "attore",
+      "position": "external",
+      "evidence": [
+        "src/frontend/templates/home.html:43",
+        "src/frontend/templates/cart.html:213"
+      ],
+      "what": "End user visiting Online Boutique in a browser to browse products, switch currency, manage the cart, place orders, and interact with the AI shopping assistant.",
+      "proof": [
+        {"at": "src/frontend/templates/home.html:43", "has": "<h3>Hot Products</h3>"},
+        {"at": "src/frontend/templates/cart.html:213", "has": "Place Order"}
+      ]
+    },
+    {
+      "name": "Maintainer",
+      "type": "attore",
+      "position": "external",
+      "evidence": [
+        ".github/workflows/make-release.yaml:18",
+        "docs/development-guide.md:59"
+      ],
+      "what": "Developer or operator running Skaffold, Helm, Terraform, AlloyDB setup scripts, or dispatching releases and production cluster updates.",
+      "proof": [
+        {"at": ".github/workflows/make-release.yaml:18", "has": "workflow_dispatch:"},
+        {"at": "docs/releasing/README.md:33", "has": "gh workflow run make-release.yaml"}
+      ]
+    },
+    {
+      "name": "Browser",
+      "type": "dispositivo",
+      "position": "external",
+      "evidence": [
+        "src/frontend/templates/header.html:19",
+        "src/frontend/templates/assistant.html:134"
+      ],
+      "what": "User web browser rendering Online Boutique pages, storing session/currency cookies, loading Bootstrap/Google Fonts, and running inline JavaScript on /assistant.",
+      "proof": [
+        {"at": "src/frontend/templates/header.html:32", "has": "stackpath.bootstrapcdn.com/bootstrap/4.1.1"},
+        {"at": "src/frontend/templates/assistant.html:134", "has": "fetch(\"{{ $.baseUrl }}/bot\""}
+      ]
+    },
+    {
+      "name": "Google Kubernetes",
+      "type": "altro",
+      "position": "external",
+      "registry": "gcp.gke",
+      "family": "provider",
+      "role": "Kubernetes cluster runtime hosting microservices, Redis, probes, network policies, and production ingress",
+      "mode": "GKE Autopilot / Kubernetes deployments, services, gRPC/HTTP probes, and GCE Ingress",
+      "evidence": [
+        "kubernetes-manifests/frontend.yaml:15",
+        "terraform/main.tf:40",
+        "README.md:74"
+      ],
+      "what": "Google Kubernetes Engine (or any Kubernetes cluster) orchestrating Online Boutique workloads, health probes, and external LoadBalancer or Ingress exposure.",
+      "proof": [
+        {"at": "terraform/main.tf:40", "has": "resource \"google_container_cluster\" \"my_cluster\""},
+        {"at": "kubernetes-manifests/frontend.yaml:50", "has": "readinessProbe:"}
+      ]
+    },
+    {
+      "name": "Google Compute",
+      "type": "altro",
+      "position": "external",
+      "registry": "gcp.gce",
+      "family": "provider",
+      "role": "instance metadata server for cluster/zone/project discovery and optional AlloyDB setup VM",
+      "mode": "HTTP metadata.google.internal queries and gcloud compute VM setup",
+      "evidence": [
+        "src/frontend/deployment_details.go:38",
+        "src/frontend/handlers.go:100",
+        "kustomize/components/google-cloud-operations/otel-collector.yaml:52"
+      ],
+      "what": "Google Compute Engine metadata server queried by frontend and the OpenTelemetry Collector init container, plus a GCE VM used in the AlloyDB setup guide.",
+      "proof": [
+        {"at": "src/frontend/deployment_details.go:38", "has": "metadata.NewClient(&http.Client{})"},
+        {"at": "kustomize/components/google-cloud-operations/otel-collector.yaml:52", "has": "http://metadata.google.internal/computeMetadata/v1/project/project-id"}
+      ]
+    },
+    {
+      "name": "Cloud Memorystore",
+      "type": "database",
+      "position": "external",
+      "registry": "gcp.memorystore",
+      "family": "provider",
+      "role": "optional managed Redis cart cache replacing in-cluster redis-cart",
+      "mode": "Redis TCP protocol via REDIS_ADDR (optional Istio TLS origination in Helm)",
+      "evidence": [
+        "terraform/memorystore.tf:16",
+        "kustomize/components/memorystore/kustomization.yaml:31"
+      ],
+      "what": "Optional Google Cloud Memorystore (Redis 7.0) instance provisioned by Terraform or gcloud and targeted by cartservice via REDIS_ADDR.",
+      "proof": [
+        {"at": "terraform/memorystore.tf:16", "has": "resource \"google_redis_instance\" \"redis-cart\""},
+        {"at": "kustomize/components/memorystore/kustomization.yaml:31", "has": "value: \"REDIS_CONNECTION_STRING\""}
+      ]
+    },
+    {
+      "name": "Cloud Spanner",
+      "type": "database",
+      "position": "external",
+      "registry": "gcp.spanner",
+      "family": "provider",
+      "role": "optional managed distributed SQL database storing shopping carts",
+      "mode": "Google.Cloud.Spanner.Data client reading/writing CartItems table via SPANNER_CONNECTION_STRING",
+      "evidence": [
+        "src/cartservice/src/cartstore/SpannerCartStore.cs:23",
+        "kustomize/components/spanner/kustomization.yaml:32"
+      ],
+      "what": "Optional Google Cloud Spanner database storing per-user shopping cart items in table CartItems when configured on cartservice.",
+      "proof": [
+        {"at": "src/cartservice/src/cartstore/SpannerCartStore.cs:23", "has": "public class SpannerCartStore : ICartStore"},
+        {"at": "kustomize/components/spanner/kustomization.yaml:32", "has": "name: SPANNER_CONNECTION_STRING"}
+      ]
+    },
+    {
+      "name": "Google Cloud AlloyDB",
+      "type": "database",
+      "position": "external",
+      "family": "provider",
+      "role": "optional PostgreSQL-compatible database for carts, product catalog, and pgvector embeddings",
+      "mode": "Npgsql direct IP (cartservice), alloydbconn/pgx (productcatalogservice), and langchain-google-alloydb-pg (shoppingassistantservice)",
+      "evidence": [
+        "src/cartservice/src/cartstore/AlloyDBCartStore.cs:25",
+        "src/productcatalogservice/catalog_loader.go:101",
+        "src/shoppingassistantservice/shoppingassistantservice.py:41"
+      ],
+      "what": "Optional Google Cloud AlloyDB cluster hosting carts.cart_items and products.catalog_items (with pgvector embeddings) when the alloydb and shopping-assistant components are enabled.",
+      "proof": [
+        {"at": "src/productcatalogservice/catalog_loader.go:101", "has": "dialer, err := alloydbconn.NewDialer(context.Background())"},
+        {"at": "src/shoppingassistantservice/shoppingassistantservice.py:41", "has": "engine = AlloyDBEngine.from_instance("}
+      ]
+    },
+    {
+      "name": "Cloud Secret Manager",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "gcp.secretmanager",
+      "family": "provider",
+      "role": "stores AlloyDB password and DeployStack test secrets",
+      "mode": "Google Cloud Secret Manager gRPC/REST SDK calls and Cloud Build availableSecrets",
+      "evidence": [
+        "src/cartservice/src/cartstore/AlloyDBCartStore.cs:38",
+        "src/productcatalogservice/catalog_loader.go:76",
+        "src/shoppingassistantservice/shoppingassistantservice.py:38",
+        ".deploystack/test.yaml:31"
+      ],
+      "what": "Google Cloud Secret Manager storing the AlloyDB database password retrieved at startup by cartservice, productcatalogservice, and shoppingassistantservice, plus DeployStack CI secrets.",
+      "proof": [
+        {"at": "src/productcatalogservice/catalog_loader.go:76", "has": "result, err := client.AccessSecretVersion(ctx, req)"},
+        {"at": "src/shoppingassistantservice/shoppingassistantservice.py:38", "has": "secret_response = secret_manager_client.access_secret_version"}
+      ]
+    },
+    {
+      "name": "Gemini AI",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "geminiai",
+      "family": "provider",
+      "role": "multimodal vision, embedding, and recommendation LLM for the shopping assistant",
+      "mode": "LangChain ChatGoogleGenerativeAI (gemini-1.5-flash) and GoogleGenerativeAIEmbeddings (models/embedding-001) authenticated with GOOGLE_API_KEY",
+      "evidence": [
+        "src/shoppingassistantservice/shoppingassistantservice.py:55",
+        "src/shoppingassistantservice/shoppingassistantservice.py:72",
+        "src/shoppingassistantservice/shoppingassistantservice.py:102"
+      ],
+      "what": "Google Generative AI (Gemini) API invoked by shoppingassistantservice to describe uploaded room images, embed queries, and recommend catalog items.",
+      "proof": [
+        {"at": "src/shoppingassistantservice/shoppingassistantservice.py:72", "has": "llm_vision = ChatGoogleGenerativeAI(model=\"gemini-1.5-flash\")"},
+        {"at": "src/shoppingassistantservice/shoppingassistantservice.py:55", "has": "GoogleGenerativeAIEmbeddings(model=\"models/embedding-001\")"}
+      ]
+    },
+    {
+      "name": "Vertex AI",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "gcp.vertex",
+      "family": "provider",
+      "role": "generates product description vector embeddings inside AlloyDB",
+      "mode": "AlloyDB google_ml_integration SQL embedding('textembedding-gecko@003', description)",
+      "evidence": [
+        "kustomize/components/shopping-assistant/scripts/1_deploy_alloydb_infra.sh:44",
+        "kustomize/components/shopping-assistant/scripts/2_create_populate_alloydb_tables.sh:49"
+      ],
+      "what": "Google Cloud Vertex AI embedding endpoint called by AlloyDB during catalog table population to compute 768-dimensional product vectors.",
+      "proof": [
+        {"at": "kustomize/components/shopping-assistant/scripts/2_create_populate_alloydb_tables.sh:49", "has": "embedding('textembedding-gecko@003', description)"}
+      ]
+    },
+    {
+      "name": "Google Stackdriver",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "google-stackdriver",
+      "family": "provider",
+      "role": "cloud profiling, distributed tracing, and metrics backend",
+      "mode": "Cloud Profiler SDK agents in Go/Node services and OpenTelemetry Collector googlecloud exporter",
+      "evidence": [
+        "src/frontend/main.go:199",
+        "src/currencyservice/server.js:33",
+        "kustomize/components/google-cloud-operations/otel-collector.yaml:122"
+      ],
+      "what": "Google Cloud Operations (Cloud Profiler, Cloud Trace, Cloud Monitoring) receiving continuous profiles directly from services and traces/metrics via the OpenTelemetry Collector.",
+      "proof": [
+        {"at": "src/frontend/main.go:199", "has": "profiler.Start(profiler.Config{"},
+        {"at": "kustomize/components/google-cloud-operations/otel-collector.yaml:122", "has": "googlecloud:"}
+      ]
+    },
+    {
+      "name": "Istio",
+      "type": "gateway",
+      "position": "external",
+      "registry": "istio",
+      "family": "provider",
+      "role": "optional service mesh ingress gateway, egress allowlist, sidecar scoping, authorization policies, and Redis TLS origination",
+      "mode": "Istio Gateway, VirtualService, ServiceEntry, Sidecar, AuthorizationPolicy, DestinationRule, and Kubernetes Gateway API HTTPRoute manifests",
+      "evidence": [
+        "istio-manifests/frontend-gateway.yaml:15",
+        "kustomize/components/service-mesh-istio/frontend-gateway.yaml:15",
+        "helm-chart/templates/cartservice.yaml:369"
+      ],
+      "what": "Optional Istio / Cloud Service Mesh layer routing external HTTP traffic to frontend and enforcing mesh egress, authorization, and external Redis TLS.",
+      "proof": [
+        {"at": "istio-manifests/frontend-gateway.yaml:15", "has": "kind: Gateway"},
+        {"at": "kustomize/components/service-mesh-istio/allow-egress-googleapis.yaml:15", "has": "kind: ServiceEntry"}
+      ]
+    },
+    {
+      "name": "Cloud Artifact Registry",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "gcp.artifactregistry",
+      "family": "provider",
+      "role": "stores release and staging Docker images and OCI Helm charts",
+      "mode": "Docker/Skaffold image push/pull and Helm OCI push/install",
+      "evidence": [
+        "helm-chart/values.yaml:19",
+        "docs/releasing/make-helm-chart.sh:42",
+        ".github/workflows/ci-main.yaml:111"
+      ],
+      "what": "Google Cloud Artifact Registry hosting container images (us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo, us-docker.pkg.dev/...) and the onlineboutique OCI Helm chart.",
+      "proof": [
+        {"at": "helm-chart/values.yaml:19", "has": "repository: us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo"},
+        {"at": "docs/releasing/make-helm-chart.sh:42", "has": "helm push \"${chart_pkg}\" \"oci://${HELM_CHART_REPO}\""}
+      ]
+    },
+    {
+      "name": "Cloud Build",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "gcp.cloudbuild",
+      "family": "provider",
+      "role": "remote container image builds, Skaffold gcb profile, and DeployStack Terraform test runner",
+      "mode": "gcloud builds submit, cloudbuild.yaml, skaffold -p gcb, and .deploystack/test.yaml",
+      "evidence": [
+        "cloudbuild.yaml:29",
+        "docs/releasing/make-docker-images.sh:50",
+        ".deploystack/test.yaml:18"
+      ],
+      "what": "Google Cloud Build building release images in parallel, running cloudbuild.yaml cluster deployments, and executing DeployStack automated Terraform verification.",
+      "proof": [
+        {"at": "docs/releasing/make-docker-images.sh:50", "has": "gcloud builds submit --project=\"${PROJECT_ID}\""},
+        {"at": "cloudbuild.yaml:36", "has": "skaffold run -f=skaffold.yaml"}
+      ]
+    },
+    {
+      "name": "Cloud Storage",
+      "type": "database",
+      "position": "external",
+      "registry": "gcp.gcs",
+      "family": "provider",
+      "role": "Terraform remote state bucket for CI/CD infrastructure and Skaffold release binary download host",
+      "mode": "Terraform GCS backend (cicd-terraform-state) and HTTPS binary download in CI",
+      "evidence": [
+        ".github/terraform/main.tf:25",
+        ".github/workflows/ci-main.yaml:125"
+      ],
+      "what": "Google Cloud Storage bucket storing CI/CD Terraform state (.github/terraform/) and serving Skaffold release binaries during CI workflows.",
+      "proof": [
+        {"at": ".github/terraform/main.tf:25", "has": "bucket = \"cicd-terraform-state\""},
+        {"at": ".github/workflows/ci-main.yaml:125", "has": "https://storage.googleapis.com/skaffold/releases/"}
+      ]
+    },
+    {
+      "name": "GitHub",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github",
+      "family": "provider",
+      "role": "source repository, PR status/comments, release branches, and version tags",
+      "mode": "Git push/pull, gh CLI PR creation/comments/status API, and release tag pushes",
+      "evidence": [
+        ".github/workflows/deploy-pr.yaml:276",
+        ".github/workflows/make-release.yaml:126",
+        ".github/workflows/tag-release.yaml:55"
+      ],
+      "what": "GitHub repository hosting source code, triggering CI/CD workflows, receiving PR staging URL comments and commit statuses, and storing release branches and tags.",
+      "proof": [
+        {"at": ".github/workflows/deploy-pr.yaml:276", "has": "gh pr comment \"$PR_NUMBER\""},
+        {"at": ".github/workflows/tag-release.yaml:55", "has": "git tag -a \"${version}\""}
+      ]
+    },
+    {
+      "name": "Github Actions",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github.actions",
+      "family": "provider",
+      "role": "CI/CD workflow runner for tests, PR staging, cleanup, manifest checks, releases, and tagging",
+      "mode": "GitHub Actions workflows under .github/workflows/ with GCP Workload Identity Federation",
+      "evidence": [
+        ".github/workflows/ci-pr.yaml:15",
+        ".github/workflows/ci-main.yaml:15",
+        ".github/workflows/make-release.yaml:15"
+      ],
+      "what": "GitHub Actions executing Go and .NET unit tests, GKE PR staging deployments, hourly namespace cleanup, Helm/Kustomize/Kubevious/Terraform validation, and releases.",
+      "proof": [
+        {"at": ".github/workflows/ci-pr.yaml:15", "has": "name: \"Continuous Integration - Pull Request\""},
+        {"at": ".github/workflows/make-release.yaml:15", "has": "name: Manual Release Builder"}
+      ]
+    },
+    {
+      "name": "Docker Hub",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "docker-hub",
+      "family": "provider",
+      "role": "public registry supplying base runtime images and sidecar/utility containers",
+      "mode": "Docker FROM base images and Kubernetes image pulls (redis:alpine, busybox, otel-collector-contrib)",
+      "evidence": [
+        "kubernetes-manifests/cartservice.yaml:118",
+        "kubernetes-manifests/loadgenerator.yaml:67",
+        "kustomize/components/google-cloud-operations/otel-collector.yaml:78"
+      ],
+      "what": "Docker Hub providing official language base images, redis:alpine, busybox:1.38.0, and otel/opentelemetry-collector-contrib:0.167.0.",
+      "proof": [
+        {"at": "kubernetes-manifests/cartservice.yaml:118", "has": "image: redis:alpine"},
+        {"at": "kubernetes-manifests/loadgenerator.yaml:67", "has": "image: busybox:1.38.0"}
+      ]
+    },
+    {
+      "name": "Google Fonts",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "googlefonts",
+      "family": "provider",
+      "role": "web font stylesheet CDN for storefront and email confirmation template",
+      "mode": "Browser HTTPS stylesheet link tags",
+      "evidence": [
+        "src/frontend/templates/header.html:36",
+        "src/emailservice/templates/confirmation.html:21"
+      ],
+      "what": "Google Fonts serving DM Sans and Google Symbols CSS stylesheets to the browser.",
+      "proof": [
+        {"at": "src/frontend/templates/header.html:36", "has": "https://fonts.googleapis.com/css2?family=DM+Sans"}
+      ]
+    },
+    {
+      "name": "BootstrapCDN",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "CSS and JavaScript CDN for Bootstrap 4.1.1 UI assets",
+      "mode": "Browser HTTPS link and script tags with SRI integrity hashes",
+      "evidence": [
+        "src/frontend/templates/header.html:32",
+        "src/frontend/templates/footer.html:50"
+      ],
+      "what": "StackPath BootstrapCDN serving Bootstrap 4.1.1 CSS and JavaScript bundles loaded by frontend templates.",
+      "proof": [
+        {"at": "src/frontend/templates/header.html:32", "has": "https://stackpath.bootstrapcdn.com/bootstrap/4.1.1/css/bootstrap.min.css"},
+        {"at": "src/frontend/templates/footer.html:50", "has": "https://stackpath.bootstrapcdn.com/bootstrap/4.1.1/js/bootstrap.min.js"}
+      ]
+    },
+    {
+      "name": "External packaging service",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "piattaforma di integrazione",
+      "role": "optional external HTTP API returning product weight and dimensions",
+      "mode": "HTTP GET to PACKAGING_SERVICE_URL/{productId} when PACKAGING_SERVICE_URL is configured",
+      "evidence": [
+        "src/frontend/packaging_info.go:43",
+        "src/frontend/packaging_info.go:54",
+        "src/frontend/handlers.go:192"
+      ],
+      "what": "Optional external Google Cloud demo microservice not included in this repository, queried by frontend on product detail pages when PACKAGING_SERVICE_URL is set.",
+      "proof": [
+        {"at": "src/frontend/packaging_info.go:43", "has": "packagingServiceUrl = os.Getenv(\"PACKAGING_SERVICE_URL\")"},
+        {"at": "src/frontend/packaging_info.go:54", "has": "resp, err := http.Get(url)"}
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "name": "Browse storefront homepage",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "Shopper",
+        "Home page",
+        "Session and currency cookies",
+        "Currency service",
+        "Product catalog service",
+        "Product catalog data",
+        "Cart service",
+        "Shopping cart",
+        "Ad service",
+        "Google Compute",
+        "Google Fonts",
+        "BootstrapCDN"
+      ],
+      "arrows": [
+        {"from": "Shopper", "to": "Home page", "data": "HTTP GET / storefront request", "kind": "attiva", "cite": "src/frontend/main.go:150", "has": "r.HandleFunc(baseUrl+\"/\", svc.homeHandler)"},
+        {"from": "Session and currency cookies", "to": "Home page", "data": "shop_session-id and shop_currency cookies (creating session ID if absent)", "kind": "legge", "cite": "src/frontend/middleware.go:88", "has": "c, err := r.Cookie(cookieSessionID)"},
+        {"from": "Home page", "to": "Currency service", "data": "GetSupportedCurrencies and Convert calls for each product price", "kind": "chiama", "cite": "src/frontend/rpc.go:32", "has": "GetSupportedCurrencies(ctx, &pb.Empty{})"},
+        {"from": "Home page", "to": "Product catalog service", "data": "ListProducts gRPC request", "kind": "chiama", "cite": "src/frontend/rpc.go:47", "has": "ListProducts(ctx, &pb.Empty{})"},
+        {"from": "Product catalog data", "to": "Product catalog service", "data": "catalog items loaded from products.json or AlloyDB", "kind": "legge", "cite": "src/productcatalogservice/catalog_loader.go:47", "has": "os.ReadFile(\"products.json\")"},
+        {"from": "Home page", "to": "Cart service", "data": "GetCart gRPC request for session ID", "kind": "chiama", "cite": "src/frontend/rpc.go:58", "has": "GetCart(ctx, &pb.GetCartRequest{UserId: userID})"},
+        {"from": "Shopping cart", "to": "Cart service", "data": "stored cart items for badge count", "kind": "legge", "cite": "src/cartservice/src/cartstore/RedisCartStore.cs:90", "has": "var value = await _cache.GetAsync(userId);"},
+        {"from": "Home page", "to": "Ad service", "data": "GetAds gRPC request with empty context keys", "kind": "chiama", "cite": "src/frontend/rpc.go:123", "has": "GetAds(ctx, &pb.AdRequest{"},
+        {"from": "Home page", "to": "Google Compute", "data": "DNS lookup of metadata.google.internal for GCP platform banner detection", "kind": "chiama", "cite": "src/frontend/handlers.go:100", "has": "net.LookupHost(\"metadata.google.internal.\")"},
+        {"from": "Home page", "to": "Google Fonts", "data": "DM Sans and Google Symbols stylesheet links rendered to browser", "kind": "usa", "cite": "src/frontend/templates/header.html:36", "has": "https://fonts.googleapis.com/css2?family=DM+Sans"},
+        {"from": "Home page", "to": "BootstrapCDN", "data": "Bootstrap 4.1.1 CSS and JS links rendered to browser", "kind": "usa", "cite": "src/frontend/templates/header.html:32", "has": "stackpath.bootstrapcdn.com/bootstrap/4.1.1"}
+      ],
+      "entries": [
+        {"node": "Shopper", "kind": "controllo dell'interfaccia", "what": "opens GET / in a web browser"}
+      ],
+      "effects": [
+        {"node": "Home page", "what": "renders product grid with converted prices, cart count, and ad"}
+      ]
+    },
+    {
+      "name": "Inspect product detail and packaging",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "Shopper",
+        "Product detail page",
+        "Product catalog service",
+        "Currency service",
+        "Cart service",
+        "Recommendation service",
+        "Ad service",
+        "External packaging service"
+      ],
+      "arrows": [
+        {"from": "Shopper", "to": "Product detail page", "data": "HTTP GET /product/{id} navigation", "kind": "attiva", "cite": "src/frontend/main.go:151", "has": "r.HandleFunc(baseUrl+\"/product/{id}\", svc.productHandler)"},
+        {"from": "Product detail page", "to": "Product catalog service", "data": "GetProduct gRPC lookup for product ID", "kind": "chiama", "cite": "src/frontend/rpc.go:53", "has": "GetProduct(ctx, &pb.GetProductRequest{Id: id})"},
+        {"from": "Product detail page", "to": "Currency service", "data": "GetSupportedCurrencies and Convert calls for item price", "kind": "chiama", "cite": "src/frontend/rpc.go:82", "has": "Convert(ctx, &pb.CurrencyConversionRequest{"},
+        {"from": "Product detail page", "to": "Cart service", "data": "GetCart gRPC request for cart size badge", "kind": "chiama", "cite": "src/frontend/handlers.go:165", "has": "fe.getCart(r.Context(), sessionID(r))"},
+        {"from": "Product detail page", "to": "Recommendation service", "data": "ListRecommendations gRPC call excluding current product ID", "kind": "chiama", "cite": "src/frontend/rpc.go:101", "has": "ListRecommendations(ctx,"},
+        {"from": "Recommendation service", "to": "Product catalog service", "data": "ListProducts gRPC call to sample candidate product IDs", "kind": "chiama", "cite": "src/recommendationservice/recommendation_server.py:73", "has": "product_catalog_stub.ListProducts(demo_pb2.Empty())"},
+        {"from": "Product detail page", "to": "Ad service", "data": "GetAds gRPC call with product categories as context keys", "kind": "chiama", "cite": "src/frontend/handlers.go:199", "has": "fe.chooseAd(r.Context(), p.Categories, log)"},
+        {"from": "Product detail page", "to": "External packaging service", "data": "optional HTTP GET PACKAGING_SERVICE_URL/{id} for weight and dimensions", "kind": "chiama", "when": "PACKAGING_SERVICE_URL is set", "cite": "src/frontend/packaging_info.go:54", "has": "resp, err := http.Get(url)"}
+      ],
+      "entries": [
+        {"node": "Shopper", "kind": "controllo dell'interfaccia", "what": "clicks a product card to open /product/{id}"}
+      ],
+      "effects": [
+        {"node": "Product detail page", "what": "renders product details, recommendations, contextual ad, and optional packaging metrics"}
+      ]
+    },
+    {
+      "name": "Switch display currency",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "Shopper",
+        "Shop header and navigation",
+        "Session and currency cookies",
+        "Home page"
+      ],
+      "arrows": [
+        {"from": "Shopper", "to": "Shop header and navigation", "data": "POST /setCurrency with selected ISO 4217 currency_code", "kind": "attiva", "cite": "src/frontend/templates/header.html:73", "has": "action=\"{{ $.baseUrl }}/setCurrency\""},
+        {"from": "Shop header and navigation", "to": "Session and currency cookies", "data": "validated shop_currency cookie written with 48-hour expiry", "kind": "scrive", "cite": "src/frontend/handlers.go:511", "has": "http.SetCookie(w, &http.Cookie{"},
+        {"from": "Shop header and navigation", "to": "Home page", "data": "302 redirect back to referer or storefront root", "kind": "attiva", "cite": "src/frontend/handlers.go:520", "has": "w.Header().Set(\"Location\", referer)"}
+      ],
+      "entries": [
+        {"node": "Shopper", "kind": "controllo dell'interfaccia", "what": "selects a currency in the header dropdown"}
+      ],
+      "effects": [
+        {"node": "Session and currency cookies", "what": "updates shop_currency cookie for subsequent price conversions"}
+      ]
+    },
+    {
+      "name": "Reset anonymous session",
+      "area": "accesso e identità",
+      "types": ["funzionale"],
+      "nodes": [
+        "Shopper",
+        "Shop header and navigation",
+        "Session and currency cookies",
+        "Home page"
+      ],
+      "arrows": [
+        {"from": "Shopper", "to": "Shop header and navigation", "data": "HTTP GET /logout request", "kind": "attiva", "cite": "src/frontend/main.go:156", "has": "r.HandleFunc(baseUrl+\"/logout\", svc.logoutHandler)"},
+        {"from": "Shop header and navigation", "to": "Session and currency cookies", "data": "expires shop_session-id and shop_currency cookies (MaxAge=-1)", "kind": "scrive", "cite": "src/frontend/handlers.go:424", "has": "http.SetCookie(w, c)"},
+        {"from": "Shop header and navigation", "to": "Home page", "data": "302 redirect to / where ensureSessionID issues a fresh session ID", "kind": "attiva", "cite": "src/frontend/handlers.go:426", "has": "w.Header().Set(\"Location\", baseUrl + \"/\")"}
+      ],
+      "entries": [
+        {"node": "Shopper", "kind": "rotta", "what": "requests GET /logout"}
+      ],
+      "effects": [
+        {"node": "Session and currency cookies", "what": "clears previous cookies so the next request starts a new anonymous session"}
+      ]
+    },
+    {
+      "name": "Add item to shopping cart",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "Shopper",
+        "Product detail page",
+        "Cart and checkout page",
+        "Product catalog service",
+        "Cart service",
+        "Shopping cart"
+      ],
+      "arrows": [
+        {"from": "Shopper", "to": "Product detail page", "data": "submits Add To Cart form with product_id and quantity (1..10)", "kind": "attiva", "cite": "src/frontend/templates/product.html:69", "has": "Add To Cart"},
+        {"from": "Product detail page", "to": "Cart and checkout page", "data": "HTTP POST /cart handled by addToCartHandler", "kind": "chiama", "cite": "src/frontend/main.go:153", "has": "r.HandleFunc(baseUrl+\"/cart\", svc.addToCartHandler)"},
+        {"from": "Cart and checkout page", "to": "Product catalog service", "data": "GetProduct gRPC verification that product_id exists", "kind": "chiama", "cite": "src/frontend/handlers.go:225", "has": "p, err := fe.getProduct(r.Context(), payload.ProductID)"},
+        {"from": "Cart and checkout page", "to": "Cart service", "data": "AddItem gRPC call with session user_id, product_id, and quantity", "kind": "chiama", "cite": "src/frontend/rpc.go:68", "has": "AddItem(ctx, &pb.AddItemRequest{"},
+        {"from": "Cart service", "to": "Shopping cart", "data": "upserts serialized Cart or SQL row in active cart store", "kind": "scrive", "cite": "src/cartservice/src/cartstore/RedisCartStore.cs:60", "has": "await _cache.SetAsync(userId, cart.ToByteArray());"}
+      ],
+      "entries": [
+        {"node": "Shopper", "kind": "controllo dell'interfaccia", "what": "clicks Add To Cart on a product page"}
+      ],
+      "effects": [
+        {"node": "Shopping cart", "what": "item quantity added to the shopper's cart and browser redirected to /cart"}
+      ]
+    },
+    {
+      "name": "View or empty shopping cart",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "Shopper",
+        "Cart and checkout page",
+        "Cart service",
+        "Shopping cart",
+        "Product catalog service",
+        "Shipping service",
+        "Currency service",
+        "Recommendation service"
+      ],
+      "arrows": [
+        {"from": "Shopper", "to": "Cart and checkout page", "data": "HTTP GET /cart view or POST /cart/empty button", "kind": "attiva", "cite": "src/frontend/main.go:152", "has": "r.HandleFunc(baseUrl+\"/cart\", svc.viewCartHandler)"},
+        {"from": "Cart and checkout page", "to": "Cart service", "data": "GetCart or EmptyCart gRPC call for session user_id", "kind": "chiama", "cite": "src/frontend/rpc.go:58", "has": "GetCart(ctx, &pb.GetCartRequest{UserId: userID})"},
+        {"from": "Shopping cart", "to": "Cart service", "data": "retrieves current items (or clears cart on EmptyCart)", "kind": "legge", "cite": "src/cartservice/src/cartstore/RedisCartStore.cs:90", "has": "var value = await _cache.GetAsync(userId);"},
+        {"from": "Cart service", "to": "Shopping cart", "data": "writes empty Cart protobuf on POST /cart/empty", "kind": "scrive", "cite": "src/cartservice/src/cartstore/RedisCartStore.cs:75", "has": "await _cache.SetAsync(userId, cart.ToByteArray());"},
+        {"from": "Cart and checkout page", "to": "Product catalog service", "data": "GetProduct gRPC calls to hydrate each cart line item", "kind": "chiama", "cite": "src/frontend/handlers.go:286", "has": "p, err := fe.getProduct(r.Context(), item.GetProductId())"},
+        {"from": "Cart and checkout page", "to": "Shipping service", "data": "GetQuote gRPC call for shipping cost estimate", "kind": "chiama", "cite": "src/frontend/rpc.go:89", "has": "GetQuote(ctx,"},
+        {"from": "Cart and checkout page", "to": "Currency service", "data": "Convert gRPC calls for line items and shipping quote", "kind": "chiama", "cite": "src/frontend/handlers.go:291", "has": "fe.convertCurrency(r.Context(), p.GetPriceUsd(), currentCurrency(r))"},
+        {"from": "Cart and checkout page", "to": "Recommendation service", "data": "ListRecommendations gRPC call using cart product IDs", "kind": "chiama", "cite": "src/frontend/handlers.go:268", "has": "fe.getRecommendations(r.Context(), sessionID(r), cartIDs(cart))"}
+      ],
+      "entries": [
+        {"node": "Shopper", "kind": "controllo dell'interfaccia", "what": "opens /cart or clicks Empty Cart"}
+      ],
+      "effects": [
+        {"node": "Cart and checkout page", "what": "displays itemized cart totals and checkout form or empties cart"}
+      ]
+    },
+    {
+      "name": "Complete checkout and order payment",
+      "area": "pagamenti e abbonamenti",
+      "types": ["funzionale"],
+      "nodes": [
+        "Shopper",
+        "Cart and checkout page",
+        "Checkout service",
+        "Cart service",
+        "Shopping cart",
+        "Product catalog service",
+        "Currency service",
+        "Shipping service",
+        "Payment service",
+        "Email service",
+        "Order confirmation page"
+      ],
+      "arrows": [
+        {"id": "submit", "from": "Shopper", "to": "Cart and checkout page", "data": "POST /cart/checkout with email, shipping address, and credit card form fields", "kind": "attiva", "cite": "src/frontend/templates/cart.html:102", "has": "action=\"{{ $.baseUrl }}/cart/checkout\"", "next": [{"to": "place", "cite": "src/frontend/handlers.go:354", "has": "pb.NewCheckoutServiceClient(fe.checkoutSvcConn)."}]},
+        {"id": "place", "from": "Cart and checkout page", "to": "Checkout service", "data": "validated PlaceOrder gRPC request", "kind": "chiama", "cite": "src/frontend/handlers.go:355", "has": "PlaceOrder(r.Context(), &pb.PlaceOrderRequest{", "next": [{"to": "get_cart", "cite": "src/checkoutservice/main.go:238", "has": "prepareOrderItemsAndShippingQuoteFromCart("}]},
+        {"id": "get_cart", "from": "Checkout service", "to": "Cart service", "data": "GetCart gRPC call for session user_id", "kind": "chiama", "cite": "src/checkoutservice/main.go:332", "has": "GetCart(ctx, &pb.GetCartRequest{UserId: userID})", "next": [{"to": "read_cart", "cite": "src/cartservice/src/services/CartService.cs:42", "has": "_cartStore.GetCartAsync(request.UserId)"}]},
+        {"id": "read_cart", "from": "Shopping cart", "to": "Cart service", "data": "cart items returned for order preparation", "kind": "legge", "cite": "src/cartservice/src/cartstore/RedisCartStore.cs:90", "has": "var value = await _cache.GetAsync(userId);", "next": [{"to": "get_products", "cite": "src/checkoutservice/main.go:301", "has": "cs.prepOrderItems(ctx, cartItems, userCurrency)"}]},
+        {"id": "get_products", "from": "Checkout service", "to": "Product catalog service", "data": "GetProduct gRPC calls to fetch unit USD prices", "kind": "chiama", "cite": "src/checkoutservice/main.go:351", "has": "cl.GetProduct(ctx, &pb.GetProductRequest{Id: item.GetProductId()})", "next": [{"to": "quote_ship", "cite": "src/checkoutservice/main.go:305", "has": "cs.quoteShipping(ctx, address, cartItems)"}]},
+        {"id": "quote_ship", "from": "Checkout service", "to": "Shipping service", "data": "GetQuote gRPC call for USD shipping cost", "kind": "chiama", "cite": "src/checkoutservice/main.go:322", "has": "GetQuote(ctx, &pb.GetQuoteRequest{", "next": [{"to": "convert", "cite": "src/checkoutservice/main.go:309", "has": "cs.convertCurrency(ctx, shippingUSD, userCurrency)"}]},
+        {"id": "convert", "from": "Checkout service", "to": "Currency service", "data": "Convert gRPC calls for item prices and shipping cost", "kind": "chiama", "cite": "src/checkoutservice/main.go:367", "has": "Convert(context.TODO(), &pb.CurrencyConversionRequest{", "next": [{"to": "charge", "cite": "src/checkoutservice/main.go:252", "has": "txID, err := cs.chargeCard(ctx, &total, req.CreditCard)"}]},
+        {"id": "charge", "from": "Checkout service", "to": "Payment service", "data": "Charge gRPC call with localized total and CreditCardInfo", "kind": "chiama", "cite": "src/checkoutservice/main.go:377", "has": "Charge(ctx, &pb.ChargeRequest{", "next": [{"to": "ship", "when": "card is valid non-expired Visa or MasterCard", "cite": "src/checkoutservice/main.go:253", "has": "if err != nil {"}]},
+        {"id": "ship", "from": "Checkout service", "to": "Shipping service", "data": "ShipOrder gRPC call returning tracking ID", "kind": "chiama", "cite": "src/checkoutservice/main.go:394", "has": "ShipOrder(ctx, &pb.ShipOrderRequest{", "next": [{"to": "empty_cart", "when": "shipping succeeds", "cite": "src/checkoutservice/main.go:259", "has": "if err != nil {"}]},
+        {"id": "empty_cart", "from": "Checkout service", "to": "Cart service", "data": "EmptyCart gRPC call (retried once on transient failure)", "kind": "chiama", "cite": "src/checkoutservice/main.go:340", "has": "EmptyCart(ctx, &pb.EmptyCartRequest{UserId: userID})", "next": [{"to": "write_empty", "cite": "src/cartservice/src/services/CartService.cs:47", "has": "_cartStore.EmptyCartAsync(request.UserId)"}, {"to": "email", "cite": "src/checkoutservice/main.go:280", "has": "cs.sendOrderConfirmation(ctx, req.Email, orderResult)"}]},
+        {"id": "write_empty", "from": "Cart service", "to": "Shopping cart", "data": "clears persisted cart entries after payment", "kind": "scrive", "cite": "src/cartservice/src/cartstore/RedisCartStore.cs:75", "has": "await _cache.SetAsync(userId, cart.ToByteArray());", "next": []},
+        {"id": "email", "from": "Checkout service", "to": "Email service", "data": "SendOrderConfirmation gRPC call with email and OrderResult", "kind": "chiama", "cite": "src/checkoutservice/main.go:387", "has": "SendOrderConfirmation(ctx, &pb.SendOrderConfirmationRequest{", "next": [{"to": "confirm", "cite": "src/frontend/handlers.go:392", "has": "templates.ExecuteTemplate(w, \"order\""}]},
+        {"id": "confirm", "from": "Cart and checkout page", "to": "Order confirmation page", "data": "renders order ID, tracking ID, and total paid", "kind": "attiva", "cite": "src/frontend/handlers.go:392", "has": "templates.ExecuteTemplate(w, \"order\"", "next": []}
+      ],
+      "entries": [
+        {"node": "Shopper", "kind": "controllo dell'interfaccia", "what": "clicks Place Order on /cart"}
+      ],
+      "effects": [
+        {"node": "Order confirmation page", "what": "displays order confirmation and tracking number"},
+        {"node": "Shopping cart", "what": "empties user cart after successful payment and shipment"}
+      ]
+    },
+    {
+      "name": "Send order confirmation email",
+      "area": "comunicazioni",
+      "types": ["funzionale"],
+      "nodes": [
+        "Checkout service",
+        "Email service"
+      ],
+      "arrows": [
+        {"from": "Checkout service", "to": "Email service", "data": "SendOrderConfirmation gRPC payload with recipient email and OrderResult", "kind": "invia", "cite": "src/checkoutservice/main.go:387", "has": "SendOrderConfirmation(ctx, &pb.SendOrderConfirmationRequest{"},
+        {"from": "Email service", "to": "Email service", "data": "DummyEmailService logs confirmation receipt (non-dummy mail client unimplemented)", "kind": "trasforma", "cite": "src/emailservice/email_server.py:109", "has": "def SendOrderConfirmation(self, request, context):"}
+      ],
+      "entries": [
+        {"node": "Checkout service", "kind": "messaggio", "what": "dispatches SendOrderConfirmation after placing an order"}
+      ],
+      "effects": [
+        {"node": "Email service", "what": "logs confirmation notice in dummy mode without external email delivery"}
+      ]
+    },
+    {
+      "name": "Get AI shopping assistant recommendations",
+      "area": "integrazioni esterne",
+      "types": ["funzionale"],
+      "nodes": [
+        "Shopper",
+        "Shopping assistant page",
+        "Shopping assistant service",
+        "Cloud Secret Manager",
+        "Gemini AI",
+        "Google Cloud AlloyDB",
+        "Product catalog service"
+      ],
+      "arrows": [
+        {"from": "Shopper", "to": "Shopping assistant page", "data": "opens /assistant, uploads room image, and sends chat prompt to POST /bot", "kind": "attiva", "cite": "src/frontend/templates/assistant.html:134", "has": "fetch(\"{{ $.baseUrl }}/bot\""},
+        {"from": "Shopping assistant page", "to": "Shopping assistant service", "data": "HTTP POST JSON {message, image} proxied to SHOPPING_ASSISTANT_SERVICE_ADDR", "kind": "chiama", "cite": "src/frontend/handlers.go:472", "has": "res, err := http.DefaultClient.Do(req)"},
+        {"from": "Cloud Secret Manager", "to": "Shopping assistant service", "data": "AlloyDB password fetched at module startup", "kind": "legge", "cite": "src/shoppingassistantservice/shoppingassistantservice.py:38", "has": "secret_manager_client.access_secret_version"},
+        {"from": "Shopping assistant service", "to": "Gemini AI", "data": "gemini-1.5-flash vision prompt to describe room style and final recommendation prompt", "kind": "chiama", "cite": "src/shoppingassistantservice/shoppingassistantservice.py:72", "has": "ChatGoogleGenerativeAI(model=\"gemini-1.5-flash\")"},
+        {"from": "Shopping assistant service", "to": "Google Cloud AlloyDB", "data": "pgvector similarity_search on catalog_items using Gemini models/embedding-001", "kind": "chiama", "cite": "src/shoppingassistantservice/shoppingassistantservice.py:91", "has": "vectorstore.similarity_search(vector_search_prompt)"},
+        {"from": "Shopping assistant page", "to": "Product catalog service", "data": "GET /product-meta/{ids} -> GetProduct gRPC calls to render recommended product cards", "kind": "chiama", "cite": "src/frontend/handlers.go:436", "has": "p, err := fe.getProduct(r.Context(), id)"}
+      ],
+      "entries": [
+        {"node": "Shopper", "kind": "controllo dell'interfaccia", "what": "sends a room image and message in the shopping assistant UI"}
+      ],
+      "effects": [
+        {"node": "Shopping assistant page", "what": "displays Gemini advice and linked catalog product cards"}
+      ]
+    },
+    {
+      "name": "Persist cart in optional cloud databases",
+      "area": "integrazioni esterne",
+      "types": ["tecnico"],
+      "nodes": [
+        "Cart service",
+        "Cloud Memorystore",
+        "Cloud Spanner",
+        "Google Cloud AlloyDB",
+        "Cloud Secret Manager"
+      ],
+      "arrows": [
+        {"from": "Cart service", "to": "Cloud Memorystore", "data": "Redis protobuf get/set when REDIS_ADDR points to Memorystore", "kind": "usa", "when": "memorystore Kustomize component or Terraform memorystore=true is enabled", "cite": "src/cartservice/src/Startup.cs:36", "has": "services.AddStackExchangeRedisCache("},
+        {"from": "Cart service", "to": "Cloud Spanner", "data": "SQL select/upsert/delete on CartItems when SPANNER_CONNECTION_STRING or SPANNER_PROJECT is set", "kind": "usa", "when": "spanner Kustomize component or Helm cartDatabase.type=spanner is enabled", "cite": "src/cartservice/src/cartstore/SpannerCartStore.cs:80", "has": "CreateInsertOrUpdateCommand(TableName,"},
+        {"from": "Cloud Secret Manager", "to": "Cart service", "data": "AlloyDB postgres password via ALLOYDB_SECRET_NAME", "kind": "legge", "when": "alloydb Kustomize component is enabled", "cite": "src/cartservice/src/cartstore/AlloyDBCartStore.cs:38", "has": "client.AccessSecretVersion(secretVersionName)"},
+        {"from": "Cart service", "to": "Google Cloud AlloyDB", "data": "Npgsql select/upsert/delete on carts.cart_items when ALLOYDB_PRIMARY_IP is set", "kind": "usa", "when": "alloydb Kustomize component is enabled", "cite": "src/cartservice/src/cartstore/AlloyDBCartStore.cs:67", "has": "NpgsqlDataSource.Create(connectionString)"}
+      ],
+      "entries": [
+        {"node": "Cart service", "kind": "avvio di un processo", "what": "Startup.ConfigureServices selects cart storage backend from environment configuration"}
+      ],
+      "effects": [
+        {"node": "Cloud Memorystore", "what": "stores carts in managed Redis"},
+        {"node": "Cloud Spanner", "what": "stores carts in Spanner CartItems"},
+        {"node": "Google Cloud AlloyDB", "what": "stores carts in AlloyDB cart_items"}
+      ]
+    },
+    {
+      "name": "Load product catalog from AlloyDB and reload on signal",
+      "area": "integrazioni esterne",
+      "types": ["tecnico"],
+      "nodes": [
+        "Product catalog service",
+        "Cloud Secret Manager",
+        "Google Cloud AlloyDB",
+        "Product catalog data"
+      ],
+      "arrows": [
+        {"from": "Cloud Secret Manager", "to": "Product catalog service", "data": "AlloyDB password from ALLOYDB_SECRET_NAME", "kind": "legge", "when": "ALLOYDB_CLUSTER_NAME is set", "cite": "src/productcatalogservice/catalog_loader.go:76", "has": "client.AccessSecretVersion(ctx, req)"},
+        {"from": "Product catalog service", "to": "Google Cloud AlloyDB", "data": "pgxpool query over alloydbconn dialer against ALLOYDB_TABLE_NAME", "kind": "chiama", "when": "ALLOYDB_CLUSTER_NAME is set", "cite": "src/productcatalogservice/catalog_loader.go:133", "has": "pool.Query(context.Background(), query)"},
+        {"from": "Product catalog data", "to": "Product catalog service", "data": "re-reads catalog on every RPC while SIGUSR1 reloadCatalog flag is active", "kind": "legge", "cite": "src/productcatalogservice/server.go:100", "has": "signal.Notify(sigs, syscall.SIGUSR1, syscall.SIGUSR2)"}
+      ],
+      "entries": [
+        {"node": "Product catalog service", "kind": "avvio di un processo", "what": "loads catalog at startup and listens for SIGUSR1/SIGUSR2"}
+      ],
+      "effects": [
+        {"node": "Product catalog service", "what": "populates in-memory catalog from AlloyDB or local products.json"}
+      ]
+    },
+    {
+      "name": "Generate synthetic shopping traffic",
+      "area": "esercizio",
+      "types": ["operativo"],
+      "nodes": [
+        "Load generator",
+        "Home page",
+        "Shop header and navigation",
+        "Product detail page",
+        "Cart and checkout page"
+      ],
+      "arrows": [
+        {"from": "Load generator", "to": "Home page", "data": "init container HTTP readiness check and Locust GET / requests", "kind": "chiama", "cite": "src/loadgenerator/locustfile.py:35", "has": "l.client.get(\"/\")"},
+        {"from": "Load generator", "to": "Shop header and navigation", "data": "POST /setCurrency with random currency code", "kind": "chiama", "cite": "src/loadgenerator/locustfile.py:39", "has": "l.client.post(\"/setCurrency\""},
+        {"from": "Load generator", "to": "Product detail page", "data": "GET /product/{id} for random catalog items", "kind": "chiama", "cite": "src/loadgenerator/locustfile.py:43", "has": "l.client.get(\"/product/\" + random.choice(products))"},
+        {"from": "Load generator", "to": "Cart and checkout page", "data": "POST /cart, GET /cart, and POST /cart/checkout with Faker card and address data", "kind": "chiama", "cite": "src/loadgenerator/locustfile.py:61", "has": "l.client.post(\"/cart/checkout\""}
+      ],
+      "entries": [
+        {"node": "Load generator", "kind": "avvio di un processo", "what": "Locust FastHttpUser spawns USERS simulated shoppers against FRONTEND_ADDR"}
+      ],
+      "effects": [
+        {"node": "Home page", "what": "receives continuous synthetic storefront load"},
+        {"node": "Cart and checkout page", "what": "exercises end-to-end cart and checkout RPC paths"}
+      ]
+    },
+    {
+      "name": "Export distributed traces and continuous profiles",
+      "area": "esercizio",
+      "types": ["operativo"],
+      "nodes": [
+        "Web frontend",
+        "Checkout service",
+        "Currency service",
+        "Payment service",
+        "Product catalog service",
+        "Recommendation service",
+        "Email service",
+        "Shipping service",
+        "OpenTelemetry Collector",
+        "Google Compute",
+        "Google Stackdriver"
+      ],
+      "arrows": [
+        {"from": "Web frontend", "to": "OpenTelemetry Collector", "data": "OTLP gRPC trace spans when ENABLE_TRACING=1", "kind": "invia", "cite": "src/frontend/main.go:180", "has": "otlptracegrpc.New("},
+        {"from": "Checkout service", "to": "OpenTelemetry Collector", "data": "OTLP gRPC trace spans when ENABLE_TRACING=1", "kind": "invia", "cite": "src/checkoutservice/main.go:165", "has": "otlptracegrpc.New("},
+        {"from": "Currency service", "to": "OpenTelemetry Collector", "data": "OTLP gRPC trace spans when ENABLE_TRACING=1", "kind": "invia", "cite": "src/currencyservice/server.js:62", "has": "new OTLPTraceExporter({url: collectorUrl})"},
+        {"from": "Payment service", "to": "OpenTelemetry Collector", "data": "OTLP gRPC trace spans when ENABLE_TRACING=1", "kind": "invia", "cite": "src/paymentservice/index.js:48", "has": "new OTLPTraceExporter({url: collectorUrl})"},
+        {"from": "Product catalog service", "to": "OpenTelemetry Collector", "data": "OTLP gRPC trace spans when ENABLE_TRACING=1", "kind": "invia", "cite": "src/productcatalogservice/server.go:167", "has": "otlptracegrpc.New("},
+        {"from": "Recommendation service", "to": "OpenTelemetry Collector", "data": "OTLP gRPC trace spans when ENABLE_TRACING=1", "kind": "invia", "cite": "src/recommendationservice/recommendation_server.py:119", "has": "OTLPSpanExporter("},
+        {"from": "Email service", "to": "OpenTelemetry Collector", "data": "OTLP gRPC trace spans when ENABLE_TRACING=1", "kind": "invia", "cite": "src/emailservice/email_server.py:186", "has": "OTLPSpanExporter("},
+        {"from": "Google Compute", "to": "OpenTelemetry Collector", "data": "GCP project ID fetched by otel-gateway-init container from metadata server", "kind": "legge", "cite": "kustomize/components/google-cloud-operations/otel-collector.yaml:52", "has": "http://metadata.google.internal/computeMetadata/v1/project/project-id"},
+        {"from": "OpenTelemetry Collector", "to": "Google Stackdriver", "data": "traces and metrics exported via googlecloud exporter", "kind": "invia", "cite": "kustomize/components/google-cloud-operations/otel-collector.yaml:122", "has": "googlecloud:"},
+        {"from": "Web frontend", "to": "Google Stackdriver", "data": "Cloud Profiler samples when ENABLE_PROFILER=1", "kind": "invia", "cite": "src/frontend/main.go:199", "has": "profiler.Start(profiler.Config{"},
+        {"from": "Checkout service", "to": "Google Stackdriver", "data": "Cloud Profiler samples when ENABLE_PROFILER=1", "kind": "invia", "cite": "src/checkoutservice/main.go:183", "has": "profiler.Start(profiler.Config{"},
+        {"from": "Product catalog service", "to": "Google Stackdriver", "data": "Cloud Profiler samples unless DISABLE_PROFILER is set", "kind": "invia", "cite": "src/productcatalogservice/server.go:181", "has": "profiler.Start(profiler.Config{"},
+        {"from": "Shipping service", "to": "Google Stackdriver", "data": "Cloud Profiler samples unless DISABLE_PROFILER is set", "kind": "invia", "cite": "src/shippingservice/main.go:167", "has": "profiler.Start(profiler.Config{"},
+        {"from": "Currency service", "to": "Google Stackdriver", "data": "Cloud Profiler samples unless DISABLE_PROFILER is set", "kind": "invia", "cite": "src/currencyservice/server.js:33", "has": "require('@google-cloud/profiler').start({"},
+        {"from": "Payment service", "to": "Google Stackdriver", "data": "Cloud Profiler samples unless DISABLE_PROFILER is set", "kind": "invia", "cite": "src/paymentservice/index.js:25", "has": "require('@google-cloud/profiler').start({"}
+      ],
+      "entries": [
+        {"node": "Web frontend", "kind": "avvio di un processo", "what": "services start with tracing/profiling flags from google-cloud-operations overlay"},
+        {"node": "Checkout service", "kind": "avvio di un processo", "what": "starts with tracing/profiling enabled"},
+        {"node": "Currency service", "kind": "avvio di un processo", "what": "starts with tracing/profiling enabled"},
+        {"node": "Payment service", "kind": "avvio di un processo", "what": "starts with tracing/profiling enabled"},
+        {"node": "Product catalog service", "kind": "avvio di un processo", "what": "starts with tracing/profiling enabled"},
+        {"node": "Recommendation service", "kind": "avvio di un processo", "what": "starts with tracing enabled"},
+        {"node": "Email service", "kind": "avvio di un processo", "what": "starts with tracing enabled"},
+        {"node": "Shipping service", "kind": "avvio di un processo", "what": "starts with profiling enabled"}
+      ],
+      "effects": [
+        {"node": "Google Stackdriver", "what": "receives OTLP traces/metrics and Cloud Profiler data"}
+      ]
+    },
+    {
+      "name": "Pull request CI, GKE staging, and namespace cleanup",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": [
+        "GitHub",
+        "Github Actions",
+        "Delivery and release pipeline",
+        "Cloud Storage",
+        "Cloud Artifact Registry",
+        "Google Kubernetes"
+      ],
+      "arrows": [
+        {"from": "GitHub", "to": "Github Actions", "data": "pull_request event and workflow_run completion (plus hourly cleanup schedule)", "kind": "attiva", "cite": ".github/workflows/deploy-pr.yaml:17", "has": "workflow_run:"},
+        {"from": "Github Actions", "to": "Delivery and release pipeline", "data": "runs Go/C# unit tests, Helm/Kustomize/Kubevious/Terraform checks, and skaffold run", "kind": "chiama", "cite": ".github/workflows/ci-pr.yaml:85", "has": "go test ./..."},
+        {"from": "Cloud Storage", "to": "Github Actions", "data": "downloads verified Skaffold binary release", "kind": "legge", "cite": ".github/workflows/deploy-pr.yaml:176", "has": "https://storage.googleapis.com/skaffold/releases/"},
+        {"from": "Delivery and release pipeline", "to": "Cloud Artifact Registry", "data": "builds and pushes PR container images via Skaffold", "kind": "scrive", "cite": ".github/workflows/deploy-pr.yaml:210", "has": "skaffold run \\"},
+        {"from": "Delivery and release pipeline", "to": "Google Kubernetes", "data": "deploys PR namespace with network-policies, runs loadgenerator smoke test, and deletes closed PR namespaces hourly", "kind": "chiama", "cite": ".github/workflows/cleanup.yaml:66", "has": "kubectl delete namespace \"$NAMESPACE\""},
+        {"from": "Github Actions", "to": "GitHub", "data": "posts staging EXTERNAL_IP comment and Deploy Staging / GKE commit status", "kind": "invia", "cite": ".github/workflows/deploy-pr.yaml:276", "has": "gh pr comment \"$PR_NUMBER\""}
+      ],
+      "entries": [
+        {"node": "GitHub", "kind": "evento del repository", "what": "pull request opened or updated against main"}
+      ],
+      "effects": [
+        {"node": "Google Kubernetes", "what": "stages PR environment with smoke verification and reclaims closed PR namespaces"},
+        {"node": "GitHub", "what": "receives staging URL comment and commit status"}
+      ]
+    },
+    {
+      "name": "Manual release build, Helm chart publish, and auto-tagging",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": [
+        "Maintainer",
+        "Github Actions",
+        "Delivery and release pipeline",
+        "Cloud Build",
+        "Cloud Artifact Registry",
+        "GitHub"
+      ],
+      "arrows": [
+        {"from": "Maintainer", "to": "Github Actions", "data": "workflow_dispatch with release version vX.Y.Z, repo_prefix, and project_id", "kind": "attiva", "cite": ".github/workflows/make-release.yaml:18", "has": "workflow_dispatch:"},
+        {"from": "Github Actions", "to": "Delivery and release pipeline", "data": "invokes docs/releasing/make-release.sh", "kind": "chiama", "cite": ".github/workflows/make-release.yaml:108", "has": "bash ./docs/releasing/make-release.sh"},
+        {"from": "Delivery and release pipeline", "to": "Cloud Build", "data": "submits parallel gcloud builds submit jobs for all 12 src/* services", "kind": "chiama", "cite": "docs/releasing/make-docker-images.sh:50", "has": "gcloud builds submit --project=\"${PROJECT_ID}\""},
+        {"from": "Cloud Build", "to": "Cloud Artifact Registry", "data": "pushes versioned and sample-public-image container tags", "kind": "scrive", "cite": "docs/releasing/make-docker-images.sh:82", "has": "gcloud artifacts docker tags add"},
+        {"from": "Delivery and release pipeline", "to": "Delivery and release pipeline", "data": "regenerates release/kubernetes-manifests.yaml, release/istio-manifests.yaml, and kustomize/base/*.yaml", "kind": "trasforma", "cite": "docs/releasing/make-release.sh:63", "has": "make-release-artifacts.sh"},
+        {"from": "Delivery and release pipeline", "to": "Cloud Artifact Registry", "data": "packages and pushes OCI Helm chart onlineboutique", "kind": "scrive", "cite": "docs/releasing/make-helm-chart.sh:42", "has": "helm push \"${chart_pkg}\" \"oci://${HELM_CHART_REPO}\""},
+        {"from": "Delivery and release pipeline", "to": "GitHub", "data": "pushes release/vX.Y.Z branch and creates PR (then tag-release.yaml tags vX.Y.Z and floating v0 on merge)", "kind": "trasferisce", "cite": "docs/releasing/make-release.sh:75", "has": "git push --set-upstream origin \"release/${TAG}\""}
+      ],
+      "entries": [
+        {"node": "Maintainer", "kind": "comando", "what": "dispatches Manual Release Builder workflow or runs docs/releasing/make-release.sh"}
+      ],
+      "effects": [
+        {"node": "Cloud Artifact Registry", "what": "publishes versioned service images and Helm chart"},
+        {"node": "GitHub", "what": "creates release branch/PR and tags vX.Y.Z + floating major tag on merge"}
+      ]
+    },
+    {
+      "name": "Provision GKE cluster and Memorystore via Terraform",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": [
+        "Maintainer",
+        "Infrastructure definitions",
+        "Google Kubernetes",
+        "Cloud Memorystore",
+        "Cloud Storage",
+        "Delivery and release pipeline",
+        "Docker Hub",
+        "Istio"
+      ],
+      "arrows": [
+        {"from": "Maintainer", "to": "Infrastructure definitions", "data": "runs terraform init and terraform apply in terraform/ or .github/terraform/", "kind": "attiva", "cite": "terraform/README.md:56", "has": "terraform apply"},
+        {"from": "Infrastructure definitions", "to": "Cloud Storage", "data": "reads/writes CI/CD Terraform state in cicd-terraform-state bucket", "kind": "usa", "cite": ".github/terraform/main.tf:25", "has": "bucket = \"cicd-terraform-state\""},
+        {"from": "Infrastructure definitions", "to": "Google Kubernetes", "data": "creates GKE Autopilot cluster (online-boutique or prs-gke-cluster)", "kind": "attiva", "cite": "terraform/main.tf:40", "has": "resource \"google_container_cluster\" \"my_cluster\""},
+        {"from": "Infrastructure definitions", "to": "Cloud Memorystore", "data": "optionally provisions Redis 7.0 instance and patches kustomize/components/memorystore", "kind": "attiva", "when": "var.memorystore is true", "cite": "terraform/memorystore.tf:16", "has": "resource \"google_redis_instance\" \"redis-cart\""},
+        {"from": "Infrastructure definitions", "to": "Delivery and release pipeline", "data": "applies Kustomize manifests via local-exec kubectl apply -k ../kustomize/", "kind": "chiama", "cite": "terraform/main.tf:79", "has": "kubectl apply -k ${var.filepath_manifest}"},
+        {"from": "Delivery and release pipeline", "to": "Google Kubernetes", "data": "deploys Online Boutique pods, services, and optional Istio gateway/routes", "kind": "trasferisce", "cite": "README.md:84", "has": "kubectl apply -f ./release/kubernetes-manifests.yaml"},
+        {"from": "Delivery and release pipeline", "to": "Istio", "data": "optionally configures Gateway, HTTPRoute/VirtualService, and Google APIs ServiceEntry", "kind": "usa", "cite": "istio-manifests/frontend-gateway.yaml:15", "has": "kind: Gateway"},
+        {"from": "Docker Hub", "to": "Google Kubernetes", "data": "pulls redis:alpine, busybox, and otel-collector-contrib images", "kind": "legge", "cite": "kubernetes-manifests/cartservice.yaml:118", "has": "image: redis:alpine"}
+      ],
+      "entries": [
+        {"node": "Maintainer", "kind": "comando", "what": "runs terraform apply or kubectl apply"}
+      ],
+      "effects": [
+        {"node": "Google Kubernetes", "what": "runs Online Boutique workloads on a provisioned GKE cluster"}
+      ]
+    },
+    {
+      "name": "Provision and populate AlloyDB vector catalog",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": [
+        "Maintainer",
+        "Delivery and release pipeline",
+        "Cloud Secret Manager",
+        "Google Cloud AlloyDB",
+        "Product catalog data",
+        "Vertex AI"
+      ],
+      "arrows": [
+        {"from": "Maintainer", "to": "Delivery and release pipeline", "data": "runs 1_deploy_alloydb_infra.sh and 2_create_populate_alloydb_tables.sh", "kind": "attiva", "cite": "kustomize/components/shopping-assistant/README.md:56", "has": "./kustomize/components/shopping-assistant/scripts/1_deploy_alloydb_infra.sh"},
+        {"from": "Delivery and release pipeline", "to": "Cloud Secret Manager", "data": "creates alloydb-secret holding PGPASSWORD", "kind": "scrive", "cite": "kustomize/components/shopping-assistant/scripts/1_deploy_alloydb_infra.sh:48", "has": "gcloud secrets create ${ALLOYDB_SECRET_NAME}"},
+        {"from": "Delivery and release pipeline", "to": "Google Cloud AlloyDB", "data": "creates AlloyDB cluster/instances, carts and products databases, and inserts catalog_items", "kind": "scrive", "cite": "kustomize/components/shopping-assistant/scripts/1_deploy_alloydb_infra.sh:63", "has": "gcloud alloydb clusters create ${ALLOYDB_CLUSTER_NAME}"},
+        {"from": "Product catalog data", "to": "Delivery and release pipeline", "data": "generate_sql_from_products.py reads products.json to emit SQL INSERT statements", "kind": "legge", "cite": "kustomize/components/shopping-assistant/scripts/2_create_populate_alloydb_tables.sh:44", "has": "python3 ./generate_sql_from_products.py > products.sql"},
+        {"from": "Google Cloud AlloyDB", "to": "Vertex AI", "data": "calls textembedding-gecko@003 via google_ml_integration to populate product_embedding vectors", "kind": "chiama", "cite": "kustomize/components/shopping-assistant/scripts/2_create_populate_alloydb_tables.sh:49", "has": "embedding('textembedding-gecko@003', description)"}
+      ],
+      "entries": [
+        {"node": "Maintainer", "kind": "comando", "what": "executes AlloyDB provisioning and population scripts"}
+      ],
+      "effects": [
+        {"node": "Google Cloud AlloyDB", "what": "hosts carts.cart_items and vector-indexed products.catalog_items"}
+      ]
+    }
+  ],
+  "areas": [
+    {"name": "accesso e identità", "present": true},
+    {"name": "funzioni principali", "present": true},
+    {"name": "pagamenti e abbonamenti", "present": true},
+    {"name": "dati dell'utente", "present": false},
+    {"name": "integrazioni esterne", "present": true},
+    {"name": "comunicazioni", "present": true},
+    {"name": "amministrazione", "present": false},
+    {"name": "esercizio", "present": true}
+  ],
+  "packages": [
+    {"path": ".", "manifest": "skaffold.yaml", "kind": "skaffold-workspace"},
+    {"path": "src/adservice", "manifest": "src/adservice/build.gradle", "kind": "gradle-project"},
+    {"path": "src/cartservice", "manifest": "src/cartservice/cartservice.sln", "kind": "dotnet-solution"},
+    {"path": "src/cartservice/src", "manifest": "src/cartservice/src/cartservice.csproj", "kind": "dotnet-project"},
+    {"path": "src/cartservice/tests", "manifest": "src/cartservice/tests/cartservice.tests.csproj", "kind": "dotnet-project"},
+    {"path": "src/checkoutservice", "manifest": "src/checkoutservice/go.mod", "kind": "go-module"},
+    {"path": "src/currencyservice", "manifest": "src/currencyservice/package.json", "kind": "npm-package"},
+    {"path": "src/emailservice", "manifest": "src/emailservice/requirements.in", "kind": "python-requirements"},
+    {"path": "src/frontend", "manifest": "src/frontend/go.mod", "kind": "go-module"},
+    {"path": "src/loadgenerator", "manifest": "src/loadgenerator/requirements.in", "kind": "python-requirements"},
+    {"path": "src/paymentservice", "manifest": "src/paymentservice/package.json", "kind": "npm-package"},
+    {"path": "src/productcatalogservice", "manifest": "src/productcatalogservice/go.mod", "kind": "go-module"},
+    {"path": "src/recommendationservice", "manifest": "src/recommendationservice/requirements.in", "kind": "python-requirements"},
+    {"path": "src/shippingservice", "manifest": "src/shippingservice/go.mod", "kind": "go-module"},
+    {"path": "src/shoppingassistantservice", "manifest": "src/shoppingassistantservice/requirements.in", "kind": "python-requirements"},
+    {"path": "helm-chart", "manifest": "helm-chart/Chart.yaml", "kind": "helm-chart"},
+    {"path": "terraform", "manifest": "terraform/main.tf", "kind": "terraform-module"},
+    {"path": ".github/terraform", "manifest": ".github/terraform/main.tf", "kind": "terraform-module"}
+  ],
+  "gaps": [
+    {
+      "what": "No user accounts, login, profile storage, or admin UI",
+      "why": "Online Boutique identifies shoppers only through an ephemeral anonymous browser cookie (shop_session-id); the dati dell'utente and amministrazione areas are absent."
+    },
+    {
+      "what": "Email delivery is mocked in DummyEmailService",
+      "why": "src/emailservice/email_server.py:200 hardcodes start(dummy_mode = True); the non-dummy EmailService raises an exception in __init__ and has no configured SMTP or cloud mail provider."
+    },
+    {
+      "what": "Payment charging and shipment tracking are mocked",
+      "why": "paymentservice validates card structure/expiry locally and returns a random UUID; shippingservice computes a fixed quote and synthetic tracking ID without calling external payment or carrier APIs."
+    },
+    {
+      "what": "ProductCatalogService.SearchProducts RPC has no caller in the repository",
+      "why": "src/productcatalogservice/product_catalog.go:60 implements SearchProducts and tests it in product_catalog_test.go, but neither frontend nor any other service invokes SearchProducts."
+    },
+    {
+      "what": "External packaging service (PACKAGING_SERVICE_URL) lives outside this repository",
+      "why": "src/frontend/packaging_info.go optionally calls PACKAGING_SERVICE_URL/{productId}, which is an external Google Cloud demo service whose source is not in this repository."
+    },
+    {
+      "what": "Production cluster deploy (cymbal-shops.retail.cymbal.dev) is manual",
+      "why": "docs/releasing/README.md:91-152 and .github/release-cluster/ document manual kubectl apply steps for Ingress, ManagedCertificate, and Cloud Armor; no workflow applies them automatically."
+    },
+    {
+      "what": "skaffold.yaml debug profile patches the wrong artifact index",
+      "why": "skaffold.yaml:86 patches /build/artifacts/7/docker/dockerfile (currencyservice, which has no Dockerfile.debug) instead of index 8 (cartservice), because shoppingassistantservice shifted artifact indices."
+    },
+    {
+      "what": "docs/ guides and .github/ repository metadata",
+      "why": "Documentation files (docs/*.md except docs/releasing/) and GitHub metadata (CODEOWNERS, issue/PR templates, auto-approve, header-checker-lint, snippet-bot) are not mapped as runtime nodes."
+    }
+  ]
+}

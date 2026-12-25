@@ -12,6 +12,10 @@ line that shows it, from the inventory alone and without executing project code.
 which build-tool sources and framework readers to run
 ([decision on Daodan's internal package](../../adr/2026-12-14-recognize-the-stack-from-the-inventory-with-daodans-internal-package.md)).
 
+**Example.** The shop's `docker-compose.yml` starts the image `postgres:17`, so Daodan lists PostgreSQL and the file
+that shows it. The README says that the shop may move to MySQL one day, and MySQL is not listed. A plan written in a
+sentence is not a technology in use.
+
 Look up a technology in the [Stack Analyzer catalog](../../reference/stack-catalog.md).
 The [support guide](../../technology-support.md) explains what Daodan can do once it recognizes that stack.
 
@@ -27,6 +31,10 @@ The [support guide](../../technology-support.md) explains what Daodan can do onc
 | **Freshness** | `stack_recognition.state`: the record's `inputs_digest` covers the inventory digest, the root, the header's `excluded`, the registry, the record's schema and `stack_analyser.VERSION` and `SHA256`. A fresh record needs a matching receipt. Missing contracts, malformed evidence, transient file and parser gaps and checker failures trigger a retry on the next analysis. A failed install waits for a new process |
 
 With `tools: null` every source of Steps 4 and 6 runs.
+
+**Example.** The scanner stops with an error, so Daodan does not know whether the shop uses npm, Gradle or Cargo.
+`null` means not known, which is not the same as none. Steps 4 and 6 then try every reader they have, so no module or
+route is missing just because the scanner failed.
 
 The working cache reuses `stack.json` and derived `technologies.json` only when their SHA-256 matches
 a receipt outside the snapshot, keyed by file location and the release hash. A missing or mismatched
@@ -75,15 +83,27 @@ version identify the tool. This leaves the installed pods unresolved. An HTML st
 link to the Google Fonts CSS API with a family identifies a declared service. Evidence keeps
 the host, file and line and drops the query. A preconnect hint alone is insufficient.
 
+The [remaining groups](../../../benchmarks/stack-coverage/recurring-rest.md) reuse package
+identities and source parsers. Cargo lock sources and Maven wrapper downloads identify registries.
+The Sonatype publishing plugin identifies a configured publisher. HTML script and stylesheet
+resources can identify jsDelivr. A Jina Reader URL is a host mention. None proves a network request.
+The same source pass locates Node test imports and structured declarations in Buildkite,
+Mergify and Istio YAML. A pair of iPhone build settings in a single Xcode configuration
+identifies an iOS target. No Apple toolchain runs here.
+
+**Example.** `web/package.json` holds `"pretty": "npm:widget@^2"`, so npm installs the package `widget` and the code
+imports it as `pretty`. Daodan keeps both names: `pretty` to find the imports, `widget` to look for the technology and
+for security notices. Notices about `pretty` would speak of another package.
+
 For `"pretty": "npm:@scope/real@^2"`, [npm-package-arg](../../../stack-analyzer/src/rules/spec/nodejs/component.ts)
 identifies the registry package and the request. Daodan records `name=pretty` for the import and lock location,
 `package_name=@scope/real` for technology and advisory lookup, and `version=^2`. A match requires both the
 requested package and a compatible release. The [manifest reader](../../../daodan/core/premap/npm_lock.py)
 reuses the scan by file, section and import name. It sends remaining aliases together to the same parser
-with `--npm-aliases`, without scanning the project again. Renovate supplies aliases from shared pnpm
-and Yarn catalogs to that parser. Each use retains the member manifest and the catalog that supplied
-the range. An invalid or unreadable alias produces a
-`dependency_unresolved` gap. A lock entry remains independent evidence. The dependency check uses
+with `--npm-aliases`, without scanning the project again. The manifest reader also takes the aliases that
+stand in a pnpm, Yarn or Bun catalog, and Renovate those of pnpm and Yarn. Each use retains the member manifest
+and the catalog that supplied the range. An invalid or unreadable alias, such as Yarn's `npm:^2.1.0`
+without a name, produces a `dependency_unresolved` gap. A lock entry remains independent evidence. The dependency check uses
 the registry name for the existing npm PURL and OSV lookup and keeps `pretty` as the alias in the
 evidence. The shared [version engine](../../../daodan/core/versions.py) compares the range.
 
@@ -133,6 +153,10 @@ A technology with only `mentioned` signs is no module's technology and no node o
 `org.springframework.boot:spring-boot-starter-web` gives the entry `spring-boot` a `declared` `package` sign at that
 file and line.
 
+**Example.** `settings.yaml` holds the address of a chat service that Daodan knows. This proves that the address is
+written there, not that the shop uses the service. Daodan keeps the service as `mentioned`, with the file and the
+line, gives it to no module and draws no node for it on the map.
+
 ## Gaps
 
 The gaps are in `stack.json` under `gaps`, and the step emits each as a `gap` event; the record of a gap is in
@@ -148,6 +172,9 @@ The gaps are in `stack.json` under `gaps`, and the step emits each as a `gap` ev
 | `not_in_registry` | The scanner named an id the registry lacks: the entry keeps its id as its name until `registry_build.py build` adds it |
 | `host_values_unreadable` | One file and a reason from the scanner (`invalid`, `parser`, `too-large`, `unreadable`). Valid sites from the other documents survive |
 | `host_contract_missing` | Missing root `mentions` or `hostGaps`. Retain valid evidence and retry the incomplete projection |
+
+[Gap kinds](../../reference/gap-kinds.md#recognize_stack) has the example of a scanner that fails after an earlier
+scan worked.
 
 A failed install (Node or the release) is remembered by the process (`stack_analyser._remembered`): later scans return
 the same gap without retrying, and its remedy says to restart Daodan. A run-time failure is not remembered: the next

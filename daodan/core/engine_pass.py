@@ -38,6 +38,15 @@ PACKAGE_ROOT = SCRIPT_DIR.parents[1]
 # What a stage's diagnostics say when it ran out of memory, in lower case.
 MEMORY_EXHAUSTED = ("memoryerror", "out of memory", "outofmemoryerror", "bad_alloc", "cannot allocate memory")
 
+# Gap kinds that make a usable index partial rather than complete.
+INCOMPLETE_GAP_KINDS = frozenset({
+    "restore_failed", "vcs_not_installed", "approval_required", "host_denied", "checker_not_run",
+    "build_not_indexed", "memory_limit_reached", "toolchain_unavailable", "generation_failed",
+    "config_not_generated", "build_script_failed", "proc_macro_not_built", "build_scripts_not_run",
+    "proc_macros_not_expanded", "workspace_failure", "build_failed", "analysis_failed",
+    "implementations_both_ways", "manifest_unread", "manifest_unreadable",
+})
+
 # What to do for a stage that did not start, or ended, for want of memory.
 MEMORY_REMEDY = "close programs, then start the analysis again: the analyzers that are done are not run again"
 
@@ -428,16 +437,16 @@ class EngineSpec(NamedTuple):
     @property
     def descriptor(self) -> analyzer_strategy.AnalyzerDescriptor:
         d = self.strategy.descriptor
-        if (d.name, d.emits_languages, d.policy.required) == (self.name, self.languages, self.needs_container):
+        if (d.name, d.emits_languages, d.needs_container) == (self.name, self.languages, self.needs_container):
             return d
         reads = tuple(dict.fromkeys((*self.languages, *d.snapshot_languages)))
         return replace(d, name=self.name, emits_languages=self.languages, reads_languages=reads,
-                       policy=replace(d.policy, required=self.needs_container))
+                       needs_container=self.needs_container)
 
     @classmethod
     def of(cls, strategy: analyzer_strategy.CodeGraphStrategy) -> EngineSpec:
         d = strategy.descriptor
-        return cls(d.name, d.emits_languages, d.parser, d.install or INDEXER_INSTALL, d.indexer, d.policy.required)
+        return cls(d.name, d.emits_languages, d.parser, d.install or INDEXER_INSTALL, d.indexer, d.needs_container)
 
 
 @cache
@@ -635,7 +644,10 @@ def _launch(spec: EngineSpec, wanted: list[str], manifest: Path) -> tuple[str | 
     if command is None:
         return "unavailable", f"{spec.module} is not available to {sys.executable}", spec.install, None
     from daodan.core import egress
-    if egress.PROJECT.get() in egress.ALLOWS_ALL:  # a stage of an analysis started with the flag answers as it does
+    project = egress.PROJECT.get()
+    if identity := egress.analysis_id(project):
+        command = [*command, "--egress-analysis", identity]
+    if egress.flagged(project):  # a stage of an analysis started with the flag answers as it does
         command = [*command, ALLOW_ALL_HOSTS]
     print(f"engine pass: {spec.name} for {', '.join(wanted)}", flush=True)
     from daodan.core import node_preparation
@@ -737,7 +749,6 @@ def _index_stage(spec: EngineSpec, manifest: Path, project_root: Path, out: Path
     from daodan.core import egress
     egress.declare(egress.name(project_root), declared["where"])  # the requests of its runs name the files
     import contextlib
-    from daodan.core import sandbox_factory
     cache = Path(manifest).parent / INDEX_CACHE / spec.name
     with contextlib.ExitStack() as stack:
         snap = stack.enter_context(code_graph.Snapshot(manifest))
@@ -756,7 +767,7 @@ def _index_stage(spec: EngineSpec, manifest: Path, project_root: Path, out: Path
                 if asked:  # a host the project declares that nobody decided: the stage does not start
                     return {"available": False, "engine": spec.name, "reason": said[0]["detail"], "gaps": said}
             try:
-                options["engine"] = stack.enter_context(sandbox_factory.ContainerRuntimeFactory.acquire())
+                options["engine"] = stack.enter_context(container.lease())
             except container.Gap as gap:
                 if options.get("roots") or options.get("units") or options.get("files"):  # with nothing to build, the indexer says that
                     return {"available": False, "engine": spec.name,
@@ -772,12 +783,12 @@ def _index_stage(spec: EngineSpec, manifest: Path, project_root: Path, out: Path
         if not isinstance(result, dict) or not isinstance(result.get("indexer", {}), dict):
             return {"available": False, "engine": spec.name, "reason": "invalid index result"}
         indexer = result.get("indexer") or {}
-        incomplete = _incomplete_reason(result)
         # The entry names the source: rust-analyzer is also an engine, and scip-java indexes Kotlin too.
         resolver = f"{spec.name}@{indexer.get('version')}"
-        gaps = [*(result.get("gaps") or ()), *_not_indexed(result, options.get("roots"))]
-        gaps += preparation.unreached(gaps, declared)
-        gaps = {"gaps": gaps} if gaps else {}
+        gap_list = [*(result.get("gaps") or ()), *_not_indexed(result, options.get("roots"))]
+        gap_list += preparation.unreached(gap_list, declared)
+        incomplete = _incomplete_reason({"gaps": gap_list})
+        gaps = {"gaps": gap_list} if gap_list else {}
         if result.get("state"):
             # an indexer with no unit of the pre-map (`no_unit`) has the cause of the build model that gave none
             cause = _model_cause(strategy, record) if result.get("no_unit") else None
@@ -804,7 +815,7 @@ def _index_stage(spec: EngineSpec, manifest: Path, project_root: Path, out: Path
             return {"available": False, "engine": resolver, "indexer": indexer, "reason": "; ".join(failed.values()),
                     **({"install": "none: no build compiles these files"} if set(failed) <= quiet else {}), **gaps}
         # A failed decode, a stale snapshot or a rejected store must never publish an index.
-        if work and not failed and not any(gap.get("kind") == "build_not_indexed" for gap in gaps.get("gaps", ())):
+        if work and not failed and not incomplete:
             _keep(cache, inputs, result, work)
         status = {"state": "partial", "reason": incomplete} if incomplete else {"state": "fresh"}
         states = {**{language: status for language in {**built, **rows}},
@@ -911,10 +922,9 @@ def _moved(value, old: str, new: str, found: set | None = None):
 
 
 def _incomplete_reason(result: dict) -> str | None:
-    """Keep usable evidence but let the next pass retry a failed restore or checker."""
+    """Keep usable evidence but let the next pass retry an incomplete index, restore or checker."""
     return next((gap.get("detail") or gap["kind"] for gap in result.get("gaps") or ()
-                 if gap.get("kind") in ("restore_failed", "vcs_not_installed", "approval_required", "host_denied",
-                                        "checker_not_run")), None)
+                 if gap.get("kind") in INCOMPLETE_GAP_KINDS), None)
 
 
 def _cached(cache: Path, key: str) -> dict | None:
@@ -1022,14 +1032,15 @@ def _not_indexed(result: dict, roots) -> list[dict]:
 
 def _memory_exhausted(stage, log: Path, start: int | None) -> bool:
     """A partial index can have a failed build or language alongside fresh results."""
-    def reported(message):
+    def reported(message, *, structured: bool = False):
         text = (message or "").lower()
-        return any(word in text for word in MEMORY_EXHAUSTED)
+        return any(word in text for word in MEMORY_EXHAUSTED) or (structured and "memory limit" in text)
 
     if isinstance(stage, dict) and (
-        stage.get("memory_exhausted") or reported(stage.get("reason"))
-        or any(reported(item.get("reason")) for item in (stage.get("languages") or {}).values())
-        or any(reported(gap.get("detail")) for gap in stage.get("gaps") or ())
+        stage.get("memory_exhausted") or reported(stage.get("reason"), structured=True)
+        or any(reported(item.get("reason"), structured=True) for item in (stage.get("languages") or {}).values())
+        or any(gap.get("kind") == "memory_limit_reached" or reported(gap.get("detail"), structured=True)
+               for gap in stage.get("gaps") or ())
     ):
         return True
     if start is None:
@@ -1042,9 +1053,11 @@ def _memory_exhausted(stage, log: Path, start: int | None) -> bool:
         return False
 
 
-def _spawn_detached(command: list[str], log) -> subprocess.Popen:
-    options = {"stdin": subprocess.DEVNULL, "stdout": log, "stderr": log, "cwd": str(PACKAGE_ROOT),
-               "close_fds": True}
+def _spawn_detached(command: list[str], log, env: dict[str, str] | None = None) -> subprocess.Popen:
+    options: dict = {"stdin": subprocess.DEVNULL, "stdout": log, "stderr": log, "cwd": str(PACKAGE_ROOT),
+                     "close_fds": True}
+    if env:
+        options["env"] = {**os.environ, **env}
     if os.name != "nt":
         return subprocess.Popen(command, start_new_session=True, **options)
     # CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP: a console of its own, with no window. Under DETACHED_PROCESS the
@@ -1086,7 +1099,7 @@ def checked_run_commands(value: str | None) -> str | None:
 
 
 def ensure_edges(manifest: Path, *, check: bool = False, run_commands: str | None = None, again: bool = False,
-                 allow_all_hosts: bool = False) -> dict:
+                 allow_all_hosts: bool = False, env: dict[str, str] | None = None) -> dict:
     """Start the pass unless `check`, when some engine language is neither fresh nor settled.
 
     The pass is a detached child (`engine_command`) that runs one stage per engine
@@ -1140,7 +1153,7 @@ def ensure_edges(manifest: Path, *, check: bool = False, run_commands: str | Non
     with manifest.with_name(LOG_NAME).open("ab") as log:
         try:
             running_path.parent.mkdir(parents=True, exist_ok=True)  # before the pass: one started is one recorded
-            child = _spawn_detached(engine_command(manifest, report_path, run_commands, allow_all_hosts), log)
+            child = _spawn_detached(engine_command(manifest, report_path, run_commands, allow_all_hosts), log, env=env)
         except OSError as error:
             _write_report(report_path, {"pass": True, "manifest_digest": digest, "available": False,
                                         "languages": {language: {"state": "failed", "reason":

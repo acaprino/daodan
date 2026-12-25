@@ -3360,6 +3360,90 @@
         "build-logic/convention/src/main/kotlin/AndroidApplicationFirebaseConventionPlugin.kt:30"
       ],
       "reads": []
+    },
+    {
+      "key": "org.gradle.parallel",
+      "at": "build-logic/gradle.properties:2",
+      "kind": "Build logic Gradle property"
+    },
+    {
+      "key": "org.gradle.caching",
+      "at": "build-logic/gradle.properties:3",
+      "kind": "Build logic Gradle property"
+    },
+    {
+      "key": "org.gradle.configureondemand",
+      "at": "build-logic/gradle.properties:4",
+      "kind": "Build logic Gradle property"
+    },
+    {
+      "key": "ANDROID_HOME",
+      "declared_in": [
+        "kokoro/build.sh:31",
+        "build_android_release.sh:27"
+      ],
+      "reads": [
+        "kokoro/build.sh:33",
+        "build_android_release.sh:28"
+      ]
+    },
+    {
+      "key": "JAVA_HOME",
+      "declared_in": [
+        "kokoro/build.sh:45",
+        "build_android_release.sh:24"
+      ],
+      "reads": [
+        "build_android_release.sh:25"
+      ]
+    },
+    {
+      "key": "DIST_DIR",
+      "declared_in": [],
+      "reads": [
+        "build_android_release.sh:44",
+        "build_android_release.sh:46",
+        "build_android_release.sh:48"
+      ]
+    },
+    {
+      "key": "KOKORO_ARTIFACTS_DIR",
+      "declared_in": [],
+      "reads": [
+        "kokoro/build.sh:36",
+        "kokoro/nightly.sh:29"
+      ]
+    },
+    {
+      "key": "GRADLE_DEBUG",
+      "declared_in": [],
+      "reads": [
+        "kokoro/build.sh:26"
+      ]
+    },
+    {
+      "key": "GRADLE_ENCRYPTION_KEY",
+      "declared_in": [
+        ".github/workflows/Build.yaml:42"
+      ],
+      "reads": [
+        ".github/workflows/Build.yaml:42",
+        ".github/workflows/Build.yaml:234",
+        ".github/workflows/NightlyBaselineProfiles.yaml:42",
+        ".github/workflows/Release.yml:39"
+      ]
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "declared_in": [
+        ".github/workflows/Release.yml:67",
+        ".github/workflows/Release.yml:77"
+      ],
+      "reads": [
+        ".github/workflows/Release.yml:67",
+        ".github/workflows/Release.yml:77",
+        ".github/workflows/Build.yaml:276"
+      ]
     }
   ],
   "gaps": [

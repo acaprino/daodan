@@ -153,7 +153,7 @@ class Visits:
         back = Path(run["out_dir"]) / Path(OUT).name
         log = (Path(run["out_dir"]) / "execute.log").read_text(encoding="utf-8", errors="replace") \
             if (Path(run["out_dir"]) / "execute.log").is_file() else ""
-        turns = marked(log)
+        turns = set(run["passive_turns"]) if "passive_turns" in run else marked(log)
         with tempfile.TemporaryDirectory() as work:
             for number, app in sorted(self.apps.items()):
                 if number in turns:
@@ -197,11 +197,9 @@ class Visits:
         return row
 
     def ordinary(self, run: dict, number: int, app: dict, work: Path, cause: str) -> dict:
-        """The one visit on the pod's network behind the run's own proxy, and the gap with its cause; a served app's
-        marks go straight to its mark port in the pod."""
-        hosts = sorted({name for service in run["services"] for name in (service.get("host"),
-                        *(service.get("aliases") or ())) if name})
-        env = container.proxy_environment(run["egress"], ("localhost", "127.0.0.1", *hosts))
+        """The one visit on the pod's network, whose way out is the run's own proxy, and the gap with its cause; a
+        served app's marks go straight to its mark port in the pod."""
+        env = {}
         if app.get("marks"):
             env.update(DAODAN_MARKS=f"127.0.0.1:{app['marks']}", DAODAN_RECORDER="1" if app.get("recorded") else "0")
         self.browser(run, number, app, work, run["network"], env, None)
@@ -325,6 +323,10 @@ class Visits:
                 container.cli(run["engine"], "kill", box, timeout=10)
             thread.join(10 if interrupted else self.grace)
         if thread.is_alive():
+            container.append_record(Path(run["out_dir"]) / container.RECORD_NAME, {
+                "phase": f"served-{number}-teardown", "outcome": "timeout",
+                "cause": f"served container {box} did not stop after kill",
+            })
             return
         self.collected(run, number, folder, names)
 
@@ -395,7 +397,8 @@ class Visits:
         shutil.rmtree(folder, ignore_errors=True)
 
     def paths(self, run: dict, number: int) -> list[str]:
-        """The paths the ordinary output of this visit already holds: an alert keeps no other."""
+        """The paths the ordinary output of this visit already holds (including revealed controls): an alert keeps no other."""
+        from daodan.core import observed_entries
         explored = Path(run["out_dir"]) / Path(OUT).name / f"explore-{number}.json"
         try:
             pages = json.loads(explored.read_text(encoding="utf-8")).get("pages") or []
@@ -403,7 +406,7 @@ class Visits:
             return []
         urls = [page.get("url") for page in pages if isinstance(page, dict)]
         urls += [request.get("url") for page in pages if isinstance(page, dict)
-                 for control in page.get("controls") or () if isinstance(control, dict)
+                 for control in observed_entries._walk(page.get("controls") or ()) if isinstance(control, dict)
                  for request in control.get("requests") or () if isinstance(request, dict)]
         return sorted({parts.path for parts in map(_split, urls) if parts and parts.path})
 

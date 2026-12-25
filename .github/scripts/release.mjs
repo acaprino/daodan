@@ -17,6 +17,7 @@
 //   secrets    names of the repository's secrets the build gets as variables of the same name
 //   cache      folders the build fills and reuses beyond Rust and npm (a model it downloads, data it computes): kept
 //              between runs, the newest copy restored before the build
+//   cacheKey   files whose contents key the cache folders (default: locks, files and .github/release.json)
 //   sources    commands that bring code from outside the repository (another repository beside this one), run by
 //              release-desktop.yml before the caches, so that cargo can name a workspace that is not in the repository
 //   cargo      the Cargo workspaces the build compiles, as "<workspace> -> <target folder>", the target folder
@@ -33,9 +34,11 @@
 //                                                              file is checked before the first one is written
 //   node .github/scripts/release.mjs config <key>              a value of release.json (arrays: one item per line)
 //   node .github/scripts/release.mjs paths                     every file `bump` writes
+//   node .github/scripts/release.mjs cache-key                 the hash key for the folders of cache
+import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 
-const DEFAULTS = { build: [], release: [], exe: '', npm: '', jobs: '', checks: [], runner: 'windows-latest', assets: 'zip', prepare: [], locks: [], crates: [], cache: [], secrets: [], sources: [], cargo: existsSync('Cargo.toml') ? ['.'] : [], imageBuild: [], images: [] };
+const DEFAULTS = { build: [], release: [], exe: '', npm: '', jobs: '', checks: [], runner: 'windows-latest', assets: 'zip', prepare: [], locks: [], crates: [], cache: [], cacheKey: [], secrets: [], sources: [], cargo: existsSync('Cargo.toml') ? ['.'] : [], imageBuild: [], images: [] };
 const config = { ...DEFAULTS, ...JSON.parse(readFileSync('.github/release.json', 'utf8')) };
 const fail = (message) => { console.error(`release: ${message}`); process.exit(1); };
 const KNOWN = ['app', 'tagPrefix', 'files', ...Object.keys(DEFAULTS)];
@@ -125,10 +128,25 @@ function bump(level) {
   return next;
 }
 
+function cacheKeyOf() {
+  if (!config.cache.length) return '';
+  const inputs = config.cacheKey.length
+    ? config.cacheKey
+    : [...new Set([...(config.locks ?? []), ...config.files, '.github/release.json'])].filter(existsSync);
+  const hash = createHash('sha256');
+  hash.update(JSON.stringify(config.cache)).update('\0');
+  for (const path of inputs) {
+    if (!existsSync(path)) fail(`cacheKey path not found: ${path}`);
+    hash.update(path).update('\0').update(readFileSync(path)).update('\0');
+  }
+  return hash.digest('hex').slice(0, 16);
+}
+
 const [command, arg] = process.argv.slice(2);
 if (command === 'current') console.log(versionOf(config.files[0]));
 else if (command === 'next') console.log(nextOf(versionOf(config.files[0]), arg));
 else if (command === 'bump') console.log(bump(arg));
 else if (command === 'paths') console.log([...config.files, ...(config.locks ?? [])].join('\n'));
+else if (command === 'cache-key') console.log(cacheKeyOf());
 else if (command === 'config') { const value = config[arg]; console.log(Array.isArray(value) ? value.join('\n') : value ?? ''); }
-else fail('usage: current | next <step> | bump <step> | config <key> | paths');
+else fail('usage: current | next <step> | bump <step> | config <key> | paths | cache-key');

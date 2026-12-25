@@ -5,18 +5,23 @@ Daodan recognises by its identity, its version and its schema, and refuses with 
 """
 from __future__ import annotations
 
+import hashlib
 import json
+import os
 import sqlite3
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 from pathlib import Path
 
 import pytest
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
+from daodan.core import egress
 from daodan.core import node_model
 from daodan.core import project_file
 from daodan.core import project_rows
+from daodan.core import sealing
 from daodan.core.project_file import ProjectError
 
 
@@ -464,7 +469,8 @@ def test_a_moved_call_keeps_the_edge_step_and_confirmations_but_updates_the_cita
 
 
 @pytest.mark.parametrize("old,new,kept", [
-    (["a:1", "a:5"], ["a:8", "a:5"], {"a:5": "a:5", "a:8": "a:1"}),
+    (["a:1", "a:5"], ["a:5", "a:3"], {"a:5": "a:5", "a:3": "a:1"}),
+    (["a:1", "a:5"], ["a:5", "a:8"], {"a:5": "a:5"}),  # the new line is past the exact one: another call, or a shift
     (["a:1", "a:5"], ["a:8", "a:9"], {}),
     (["a:1"], ["a:8", "a:9"], {}),
     (["a:1", "a:5"], ["a:8"], {}),
@@ -489,6 +495,158 @@ def test_exact_sites_match_first_and_a_line_shift_must_be_unambiguous(tmp_path, 
         before = sites(project_file.state(db).values())
         after = sites(project_rows.reconcile(db, 1, rows(new), HASHES))
         assert {place: prior for place, oid in after.items() for prior, prev in before.items() if oid == prev} == kept
+
+
+@pytest.mark.parametrize("old,new,kept", [
+    ([(2, 4)], [(9, 4)], {9: 2}),
+    ([(2, 4), (5, 8)], [(9, 4), (12, 8)], {9: 2, 12: 5}),  # the column tells two buttons apart
+    ([(2, 4), (5, 4)], [(2, 4), (9, 4)], {2: 2, 9: 5}),
+    ([(2, 4), (5, 4)], [(9, 4), (12, 4)], {}),
+    ([(2, 4)], [(9, 4), (12, 4)], {}),
+    ([(2, 4), (5, 4)], [(9, 4)], {}),
+    ([(2, 4), (5, 4)], [(5, 4), (8, 4)], {5: 5}),  # a shift equal to their distance: the two never exchange their ids
+])
+@pytest.mark.parametrize("name", ["run", "function@{0}:{1}"], ids=["named", "called after its place"])
+def test_a_moved_binding_keeps_the_flow_its_steps_and_its_handler_only_when_it_is_unambiguous(tmp_path, name, old, new, kept):
+    def rows(places):
+        env = _envelope()
+        handler, flow = env["entities"][4], env["flows"][0]
+        refs = {place: f"symbol:src/a.py::{name.format(*place)}" for place in places}
+        env["entities"] = [*env["entities"], *({**handler, "ref": ref, "name": ref.rpartition("::")[2]}
+                                               for ref in dict.fromkeys(refs.values()) if ref != handler["ref"])]
+        env["flows"] = [{**flow, "ref": f"flow:{line}:{column}", "entry": ref, "site": f"src/a.py:{line}", "column": column,
+                         "event": "click", "steps": [{**flow["steps"][0], "source": ref,  # `run` holds one call, a handler in place its own
+                                                      "site": f"src/a.py:{line if 'function' in ref else 40}"}]}
+                        for (line, column), ref in refs.items()]
+        return project_rows.from_envelope(env, HASHES)
+
+    def found(db, rev):
+        state = project_file.state(db, rev)
+        steps = {state[row["fields"]["variant_id"]]["fields"]["flow_id"]: row["id"] for row in state.values() if row["kind"] == "step"}
+        entries = {row["fields"]["flow_id"]: row["endpoints"][0]["node_id"] for row in state.values() if row["kind"] == "variant"}
+        return {int(row["fields"]["attributes"]["site"].rpartition(":")[2]): (row["id"], entries[row["id"]], steps[row["id"]])
+                for row in state.values() if row["kind"] == "flow"}
+
+    path = tmp_path / "bindings.daodan"
+    project_file.create(path, name="demo", source={"git_commit": "a" * 40}, analysis=ANALYSIS,
+                        rows=project_rows.assign(rows(old), {}))
+    with closing(project_file.open_project(path, write=True)) as db:
+        first = found(db, 1)
+        project_file.analyse(db, rows=rows(new), hashes=HASHES, source={"git_commit": "b" * 40}, analysis=ANALYSIS, author="daodan")
+        second = found(db, 2)
+        assert {line: before for line, ids in second.items() for before, was in first.items() if ids[0] == was[0]} == kept
+        for line, before in kept.items():
+            assert second[line] == first[before]
+        fresh = {ids[0] for line, ids in second.items() if line not in kept}
+        assert len(fresh) == len(second) - len(kept) and not fresh & {ids[0] for ids in first.values()}
+
+
+def _bindings(*places, name="function@{0}:{1}", file="src/a.py", **fields):
+    """The rows of `_envelope` with one flow for each (line, column) of `places`, whose handler is called `name`."""
+    env = _envelope()
+    handler, flow = env["entities"][4], env["flows"][0]
+    refs = {place: f"symbol:src/a.py::{name.format(*place)}" for place in places}
+    env["entities"] = [*env["entities"], *({**handler, "ref": ref, "name": ref.rpartition("::")[2]}
+                                           for ref in dict.fromkeys(refs.values()) if ref != handler["ref"])]
+    env["flows"] = [{**flow, "ref": f"flow:{file}:{line}:{column}", "entry": ref, "site": f"{file}:{line}", "column": column,
+                     "event": "click", **fields, "steps": [{**flow["steps"][0], "source": ref, "site": f"src/a.py:{line}"}]}
+                    for (line, column), ref in refs.items()]
+    return project_rows.from_envelope(env, HASHES)
+
+
+def _recorded(path, *revisions):
+    """A project file with one analysis for each of `revisions`, and the flow ids by line after each."""
+    project_file.create(path, name="demo", source={"git_commit": "a" * 40}, analysis=ANALYSIS,
+                        rows=project_rows.assign(revisions[0], {}))
+    out = []
+    with closing(project_file.open_project(path, write=True)) as db:
+        for rows in revisions[1:]:
+            project_file.analyse(db, rows=rows, hashes=HASHES, source={"git_commit": "b" * 40}, analysis=ANALYSIS, author="daodan")
+        for rev in range(1, len(revisions) + 1):
+            out.append({row["fields"]["attributes"]["site"]: row["id"] for row in project_file.state(db, rev).values()
+                        if row["kind"] == "flow"})
+    return out
+
+
+@pytest.mark.parametrize("name", ["run", "function@{0}:{1}"], ids=["named", "called after its place"])
+@pytest.mark.parametrize("between", [[], [(15, 4), (20, 4)]], ids=["removed", "ambiguous"])
+def test_an_object_that_had_two_keys_comes_back_under_one_of_them(tmp_path, name, between):
+    first, moved, _, back = _recorded(tmp_path / "back.daodan", *(
+        _bindings(*places, name=name) for places in ([(10, 4)], [(11, 4)], between, [(10, 4), (11, 4)])))
+    assert first["src/a.py:10"] == moved["src/a.py:11"] == back["src/a.py:11"] != back["src/a.py:10"]
+
+
+@pytest.mark.parametrize("before,after", [
+    ({}, {"file": "src/b.py"}), ({}, {"event": "submit"}), ({"shape": "jsx"}, {"shape": "listener"}),
+], ids=["another file", "another event", "another shape"])
+def test_a_binding_that_changes_more_than_its_line_is_another_flow(tmp_path, before, after):
+    first, second = _recorded(tmp_path / "other.daodan", _bindings((2, 4), name="run", **before), _bindings((9, 4), name="run", **after))
+    assert not set(first.values()) & set(second.values())
+
+
+@pytest.mark.parametrize("field,values", [("route", ("/a", "/b")), ("condition", ("if ready", "if late"))])
+def test_a_moved_call_with_another_route_or_condition_is_another_call(tmp_path, field, values):
+    def rows(site, value):
+        env = _envelope()
+        env["flows"][0]["steps"][0].update(site=site, **{field: value})
+        return project_rows.from_envelope(env, HASHES)
+
+    def call(rows):
+        edge, = [row for row in rows if row["kind"] == "edge" and "site" in row["fields"]["attributes"]]
+        assert edge["fields"]["attributes"][field] in values
+        return edge["id"]
+
+    path = tmp_path / "calls.daodan"
+    project_file.create(path, name="demo", source={"git_commit": "a" * 40}, analysis=ANALYSIS,
+                        rows=project_rows.assign(rows("a:1", values[0]), {}))
+    with closing(project_file.open_project(path)) as db:
+        first = call(project_file.state(db).values())
+        assert call(project_rows.reconcile(db, 1, rows("a:8", values[0]), HASHES)) == first
+        assert call(project_rows.reconcile(db, 1, rows("a:8", values[1]), HASHES)) != first
+
+
+def test_a_function_called_after_its_place_inside_another_follows_both_lines(tmp_path):
+    first, second = _recorded(tmp_path / "nested.daodan", _bindings((2, 4), name="function@1:2.function@{0}:{1}"),
+                              _bindings((9, 4), name="function@8:2.function@{0}:{1}"))
+    assert first["src/a.py:2"] == second["src/a.py:9"]
+
+
+def test_a_handler_kept_only_for_a_persons_choice_is_no_candidate_for_a_moved_one(tmp_path):
+    path = tmp_path / "gone.daodan"
+    project_file.create(path, name="demo", source={"git_commit": "a" * 40}, analysis=ANALYSIS,
+                        rows=project_rows.assign(_bindings((10, 4), (20, 4)), {}))
+
+    def analyse(db, *places):
+        project_file.analyse(db, rows=_bindings(*places), hashes=HASHES, source={"git_commit": "b" * 40}, analysis=ANALYSIS, author="daodan")
+
+    with closing(project_file.open_project(path, write=True)) as db:
+        named, sibling = (_object(db, f"symbol:src/a.py::function@{line}:4") for line in (10, 20))
+        project_file.edit(db, object_id=named, field_path="/name", value="Deletes the account", author="ada", base_rev=1)
+        analyse(db, (20, 4))  # the named one is deleted, and stays with an open conflict
+        analyse(db, (25, 4))
+        assert _object(db, "symbol:src/a.py::function@25:4") == sibling
+        analyse(db)
+        analyse(db, (77, 4))
+        assert _object(db, "symbol:src/a.py::function@77:4") not in (named, sibling)
+        assert project_file.state(db)[named]["fields"]["name"] == "Deletes the account"
+        assert [one["object_id"] for one in project_file.conflicts(db) if one["open"]] == [named]
+
+
+def test_a_moved_flow_keeps_the_name_a_person_gave_it(tmp_path):
+    with closing(project_file.open_project(_analysed(tmp_path), write=True)) as db:
+        env = _envelope()
+        env["flows"][0].update(ref="flow:2", site="src/a.py:2", column=4, event="click")
+        project_file.analyse(db, rows=project_rows.from_envelope(env, HASHES), hashes=HASHES, source={"git_commit": "a" * 40},
+                             analysis=ANALYSIS, author="daodan")
+        flow = _object(db, "flow:2")
+        project_file.edit(db, object_id=flow, field_path="/name", value="Pay now", author="ada", base_rev=2)
+        env["flows"][0].update(ref="flow:9", site="src/a.py:9")
+        project_file.analyse(db, rows=project_rows.from_envelope(env, HASHES), hashes=HASHES, source={"git_commit": "b" * 40},
+                             analysis=ANALYSIS, author="daodan")
+        assert _object(db, "flow:9") == flow and not project_file.conflicts(db)
+        assert project_file.state(db)[flow]["fields"]["name"] == "Pay now"
+        assert [entry["value"]["value"] for entry in project_file.field_history(db, flow, "/attributes/site")] == [
+            "src/a.py:2", "src/a.py:9"]
 
 
 def test_the_reason_for_an_edit_survives_in_all_three_histories(tmp_path):
@@ -1053,6 +1211,224 @@ def test_project_publications_share_only_the_app_checkout_and_isolate_partial_ta
     other = tmp_path / "another" / checkout.relative_to(tmp_path)
     assert destination(other.parent, other, other) != repository.project_path(other)
     assert destination(other, other, other / "a") != destination(other, other, other / "b")
+
+
+def test_portable_card_keeps_a_conflict_and_a_reason_across_publication_retries(tmp_path):
+    from daodan.core import card_store, project_records
+
+    manifest = tmp_path / "snapshot" / "manifest.sqlite"
+    manifest.parent.mkdir()
+    path = tmp_path / "example.daodan"
+    source = {"tree_sha256": "c" * 64, "inventory_policy": "tracked", "git_commit": "a" * 40}
+    field = "/payload/purpose"
+
+    def read_card(purpose):
+        card_store.write_cards(card_store.default_cards_path(manifest), "root", [{
+            "symbol_id": "s1", "file": "src/a.py", "symbol": "run", "kind": "function", "body_hash": "b",
+            "interface_hash": "i", "effects_hash": "e", "callee_digest": "c", "payload": {"purpose": purpose}}])
+        return project_rows.from_envelope(_envelope(), HASHES) + project_records.rows(manifest, "root")
+
+    project_file.create(path, name="demo", source=source, analysis=ANALYSIS, author="daodan",
+                        rows=project_rows.assign(read_card("Queues a job"), {}))
+    with closing(project_file.open_project(path, write=True)) as db:
+        card = project_file.find(db, "card:s1")
+        assert project_file.edit(db, object_id=card, field_path=field, value="Queues an invoice", author="ada",
+                                 base_rev=1, summary="Checked the billing contract") == 2
+        rows = read_card("Schedules the invoice")
+        other = {"daodan_version": "1.4.1", "config": {"run_id": "r2"}}
+        for _ in range(2):
+            assert project_file.analyse(db, rows=rows, hashes=HASHES, source=source,
+                                        analysis=other, author="daodan") == 3
+
+    portable = tmp_path / "copy.daodan"
+    project_file.copy(path, portable)
+    with closing(project_file.open_project(portable, write=True)) as db:
+        assert project_file.head(db) == 3
+        assert project_file.read(db, card, 1)["payload"]["purpose"] == "Queues a job"
+        assert project_file.read(db, card)["payload"]["purpose"] == "Queues an invoice"
+        manual = project_file.history(db)[1]
+        assert (manual["author"], manual["summary"]) == ("ada", "Checked the billing contract")
+        [conflict] = project_file.conflicts(db)
+        assert conflict["open"] and conflict["object_id"] == card and conflict["detected_rev"] == 3
+        assert conflict["incoming"]["value"] == "Schedules the invoice"
+        assert conflict["provenance"]["producer"] == "meta_code"
+        # A genuinely different run is evidence even when the fields are identical.
+        third = {"daodan_version": "1.4.1", "config": {"run_id": "r3"}}
+        assert project_file.analyse(db, rows=rows, hashes=HASHES, source=source, analysis=third, author="daodan") == 4
+        assert len(project_file.conflicts(db)) == 1
+
+
+@pytest.fixture
+def portable_token():
+    """The standalone file-format suite runs without conftest.py on GitHub."""
+    return "ghp_" + hashlib.sha256(b"synthetic portable record").hexdigest()[:36]
+
+
+@pytest.fixture
+def protected(tmp_path, monkeypatch):
+    """An analysed project, a copy of it that a password protects, and the key the password makes."""
+    monkeypatch.setattr(sealing, "COST", {"n": 2**4, "r": 8, "p": 1})  # the cost of a real one is not what is tried here
+    path, sent = _analysed(tmp_path), tmp_path / "sent" / "demo.daodan"
+    key = sealing.key_of("correct horse")
+    project_file.copy(path, sent, sealed_with=key)
+    return path, sent, key
+
+
+def _names(sent) -> list[str]:
+    return [item.name for item in sent.parent.iterdir()]
+
+
+def test_a_protected_copy_opens_only_with_its_password_and_shows_nothing_in_the_clear(protected):
+    path, sent, _ = protected
+    assert b"Pagamento" in path.read_bytes() and not project_file.protected(path)
+    assert project_file.protected(sent) and _names(sent) == ["demo.daodan"]
+    assert not any(word in sent.read_bytes() for word in (b"Pagamento", b"SQLite", b"correct horse"))
+    with pytest.raises(project_file.Protected, match="protetto da una password"):
+        project_file.open_project(sent)
+    with pytest.raises(sealing.WrongPassword):
+        project_file.unlock(sent, "another password")
+    key = project_file.unlock(sent, "correct horse")
+    with closing(project_file.open_project(path)) as db, closing(project_file.open_project(sent, key=key)) as same:
+        assert _dump(same) == _dump(db) and project_file.path_of(same) == sent.resolve()
+        with pytest.raises(sqlite3.OperationalError, match="readonly"):
+            same.execute("DELETE FROM project")
+    with pytest.raises(project_file.Protected):  # the same password, but the key of another file
+        project_file.open_project(sent, key=sealing.key_of("correct horse"))
+
+
+def test_a_change_in_a_protected_copy_is_sealed_again_and_leaves_nothing_in_the_clear(protected):
+    _, sent, key = protected
+    with closing(project_file.open_project(sent, write=True, key=key)) as db:
+        project_file.edit(db, object_id=_object(db, "module:core"), field_path="/name", value="Cassa", author="ada", base_rev=1)
+        assert _names(sent) == ["demo.daodan"]
+    assert b"Cassa" not in sent.read_bytes() and _names(sent) == ["demo.daodan"]
+    with closing(project_file.open_project(sent, key=project_file.unlock(sent, "correct horse"))) as db:
+        assert project_file.head(db) == 2
+        assert project_file.read(db, _object(db, "module:core"))["name"] == "Cassa"
+
+
+def test_a_protected_copy_keeps_only_what_was_committed_and_survives_a_write_that_fails(protected, monkeypatch):
+    _, sent, key = protected
+    with closing(project_file.open_project(sent, write=True, key=key)) as db:
+        db.execute("BEGIN")
+        db.execute("INSERT INTO network_answers (host, answer, author, answered_at) VALUES ('a.test', 'always', 'ada', 'now')")
+    with closing(project_file.open_project(sent, key=key)) as db:
+        assert project_file.answers(db) == []
+    before = sent.read_bytes()
+    with monkeypatch.context() as full:
+        full.setattr(project_file.os, "replace", lambda *_: (_ for _ in ()).throw(OSError("no space left")))
+        with pytest.raises(OSError, match="no space left"), closing(project_file.open_project(sent, write=True, key=key)) as db:
+            project_file.keep_answer(db, "a.test", "always", "ada")
+    assert sent.read_bytes() == before and _names(sent) == ["demo.daodan"]
+    with closing(project_file.open_project(sent, write=True, key=key)) as db:  # the failed one holds nothing
+        project_file.keep_answer(db, "b.test", "always", "ada")
+        assert [row["host"] for row in project_file.answers(db)] == ["b.test"]
+
+
+def test_a_protected_copy_is_on_the_disk_before_it_takes_its_place_and_waits_for_who_holds_the_file(protected, tmp_path, monkeypatch):
+    path, sent, key = protected
+    done, flush, replace = [], os.fsync, os.replace
+
+    def moved(source, target):  # Windows, while another process holds the target open: refused twice, then done
+        done.append("move")
+        if done.count("move") < 3:
+            raise PermissionError(13, "The process cannot access the file because it is being used by another process")
+        replace(source, target)
+    monkeypatch.setattr(os, "fsync", lambda descriptor: done.append("flush") or flush(descriptor))
+    monkeypatch.setattr(os, "replace", moved)
+    monkeypatch.setattr(egress, "REPLACE_WAIT", 0, raising=False)
+    project_file.copy(path, sent, sealed_with=key)
+    assert done == ["flush", "move", "move", "move"]
+    done.clear()
+    with closing(project_file.open_project(sent, write=True, key=key)) as db:
+        project_file.keep_answer(db, "a.test", "always", "ada")
+    assert done == ["flush", "move", "move", "move"] and _names(sent) == ["demo.daodan"]
+    with closing(project_file.open_project(sent, key=key)) as db:
+        assert [row["host"] for row in project_file.answers(db)] == ["a.test"]
+
+
+def test_changes_made_together_in_a_protected_copy_are_all_kept(protected):
+    _, sent, key = protected
+
+    def answer(number):
+        with closing(project_file.open_project(sent, write=True, key=key)) as db:
+            project_file.keep_answer(db, f"h{number}.test", "always", "ada")
+
+    with ThreadPoolExecutor(4) as pool:
+        list(pool.map(answer, range(12)))
+    with closing(project_file.open_project(sent, key=key)) as db:
+        assert len(project_file.answers(db)) == 12
+
+
+def test_a_protected_copy_is_copied_in_the_clear_or_under_another_password(protected, tmp_path):
+    path, sent, key = protected
+    clear, other = tmp_path / "clear.daodan", tmp_path / "other.daodan"
+    project_file.copy(sent, clear, key=key)
+    project_file.copy(sent, other, key=key, sealed_with=sealing.key_of("battery staple"))
+    with pytest.raises(sealing.WrongPassword):
+        project_file.unlock(other, "correct horse")
+    with (closing(project_file.open_project(path)) as db, closing(project_file.open_project(clear)) as one,
+          closing(project_file.open_project(other, key=project_file.unlock(other, "battery staple"))) as two):
+        assert _dump(one) == _dump(db) == _dump(two)
+    with pytest.raises(project_file.Protected):
+        project_file.copy(sent, clear)
+    assert project_file.started(sent, key=key)
+
+
+def test_a_damaged_protected_copy_and_one_that_holds_no_project_are_refused(protected):
+    _, sent, key = protected
+    whole = sent.read_text(encoding="utf-8")
+    sent.write_text(whole[:-40], encoding="utf-8")
+    for attempt in (lambda: project_file.open_project(sent, key=key), lambda: project_file.unlock(sent, "correct horse")):
+        with pytest.raises(ProjectError, match="rovinato"):
+            attempt()
+    sent.write_text(whole[:-40] + "A" * 38 + '"}', encoding="utf-8")
+    with pytest.raises(ProjectError, match="rovinato"):
+        project_file.open_project(sent, key=key)
+    sent.write_text(sealing.seal(b"no database, only some bytes" * 40, key, project_file.PROTECTED), encoding="utf-8")
+    with pytest.raises(ProjectError, match="non è un file di progetto"):
+        project_file.open_project(sent, key=key)
+    with pytest.raises(ProjectError, match="non è un file di progetto"):
+        project_file.open_project(sent, write=True, key=key)
+    sent.write_text(whole, encoding="utf-8")
+    project_file.open_project(sent, write=True, key=key).close()  # a refused opening holds nothing
+
+
+def test_an_imported_card_cannot_put_a_secret_in_the_portable_copy(tmp_path, portable_token):
+    from daodan.core import card_store, project_records
+
+    manifest = tmp_path / "snapshot" / "manifest.sqlite"
+    manifest.parent.mkdir()
+    card_store.write_cards(card_store.default_cards_path(manifest), "root", [{
+        "symbol_id": "s1", "file": "src/a.py", "symbol": "run", "kind": "function", "body_hash": "b",
+        "interface_hash": "i", "effects_hash": "e", "callee_digest": "c",
+        "payload": {"purpose": "Check " + portable_token, "side_effects": ["writes the ledger"]}}])
+    manifest.with_name(project_records.FLOW_CARDS).write_text(json.dumps({
+        "cards": {"entry": {"name": "Settle", "text": "Check " + portable_token}}}), encoding="utf-8")
+    path = tmp_path / "example.daodan"
+    rows = project_rows.from_envelope(_envelope(), HASHES) + project_records.rows(manifest, "root")
+    project_file.create(path, name="demo", source={"git_commit": "a" * 40}, analysis=ANALYSIS, author="daodan",
+                        rows=project_rows.assign(rows, {}))
+    with closing(project_file.open_project(path)) as db:
+        [card] = project_records.kept(db, kind="card")
+        assert card["payload"]["purpose"].startswith("Check ")
+        assert card["payload"]["side_effects"] == ["writes the ledger"]
+        [flow] = project_records.kept(db, kind="flow_card")
+        assert flow["payload"]["name"] == "Settle"
+    assert portable_token.encode() not in path.read_bytes()
+
+
+@pytest.mark.parametrize("part", ["value", "summary"])
+def test_a_secret_in_an_edit_or_its_reason_never_reaches_the_project_file(tmp_path, portable_token, part):
+    path = _analysed(tmp_path)
+    with closing(project_file.open_project(path, write=True)) as db:
+        fields = {"value": "Billing", "summary": "Verified", part: portable_token}
+        with pytest.raises(ProjectError) as caught:
+            project_file.edit(db, object_id=_object(db, "module:core"), field_path="/name",
+                              author="ada", base_rev=1, **fields)
+        assert portable_token not in str(caught.value)
+        assert project_file.head(db) == 1
+    assert portable_token.encode() not in path.read_bytes()
 
 
 def test_cards_the_system_map_and_entry_decisions_are_versioned_records_with_producer_edits_and_history(tmp_path):

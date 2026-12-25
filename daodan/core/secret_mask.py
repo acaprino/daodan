@@ -15,7 +15,10 @@ from __future__ import annotations
 import functools
 import hashlib
 import json
+import re
+from configparser import ConfigParser
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from daodan.core.container import Gap
 from daodan.secrets import catalog, engine
@@ -145,6 +148,47 @@ def masked(text: str, name: str, *also: str, secrets: set[str] | None = None) ->
     return {"text": text, "found": found, "kinds": sorted({finding.rule for finding in findings})}
 
 
+# The last word of a variable's name that says its value is a credential, whole or as the end of a joined word
+# (`PGPASSWORD`). Measured on the reference corpus in the ADR of 24 December 2026 on Kubernetes manifests.
+CREDENTIAL_WORDS = ("password", "passwd", "passphrase", "secret", "token", "apikey")
+CREDENTIAL_SHORT = {"pass", "pw", "pwd", "key", "pat", "dsn", "credential", "credentials"}
+WORDS = re.compile(r"[A-Z]+(?![a-z])|[A-Z]?[a-z]+")  # a variable's name, without its numbers: no grammar gives its words
+# A setting inside a value (a JDBC address, `host=db password=...`, `-Dspring.datasource.password=...`): each driver has
+# its own form, and none is said beside the value.
+SETTING = re.compile(r"([\w.-]+)\s*=\s*([^;&\s]+)")
+
+
+@functools.lru_cache(maxsize=4096)
+def credential(name: str, value: str) -> bool:
+    """Whether the value a project writes in clear for the variable `name` is left to the person. The engine knows the
+    shape of a credential and leaves short words out, which a manifest often holds, so what `named_credential` reads
+    counts too. A value that could not be checked is one."""
+    if named_credential(name, value) or any(credential(*setting) for setting in SETTING.findall(value)):
+        return True
+    if not value or value.lower() in ConfigParser.BOOLEAN_STATES and not value.isdigit():
+        return False
+    try:
+        return bool(masked(f"{name}={value}\n", ".env")["found"])
+    except Gap:
+        return True
+
+
+def named_credential(name: str, value: str) -> bool:
+    """Whether a name says that its value is a credential, the name of the setting or of one its value holds, or an
+    address in it has a password: what the engine does not read."""
+    if not value or value.lower() in ConfigParser.BOOLEAN_STATES and not value.isdigit():
+        return False
+    last = ([word.lower() for word in WORDS.findall(name)] or [""])[-1]
+    if last in CREDENTIAL_SHORT or last.endswith(CREDENTIAL_WORDS):
+        return True
+    try:
+        if urlsplit(value.removeprefix("jdbc:")).password:
+            return True
+    except ValueError:  # no address
+        pass
+    return any(named_credential(*setting) for setting in SETTING.findall(value))
+
+
 def read_by_name(name: str) -> bool:
     """Whether a rule reads `name` for what it is called (`hashicorp-tf-password` reads `.tf`). The engine tells by
     the name a text is given under, so such a text is checked alone under its own: a batch and a tool result go
@@ -159,6 +203,35 @@ def _read_alike(name: str, other: str) -> bool:
     read alike."""
     return name == other or (name.rsplit("/", 1)[-1] == other.rsplit("/", 1)[-1]
                              and not read_by_name(name) and not read_by_name(other))
+
+
+KEY_STORE = "private-key.pkcs12"  # the kind of a file `key_store` tells, beside the IDs of the engine's rules
+
+# How a PKCS#12 store opens (RFC 7292, section 4, `PFX`): a SEQUENCE that holds version 3 and a ContentInfo of PKCS#7
+# `data` or `signedData`, each length in DER or BER. Evaluated: Betterleaks's `pkcs12-file`, in the pinned catalogue,
+# reads the path alone (no file is judged by its name, and Java writes PKCS#12 under any); Secretlint's `gcp` check of a
+# `.p12` tells only Google's own stores, by their password `notasecret`; cryptography's `load_pkcs12` runs the key
+# derivation with the iteration count the file itself gives before it says that a password is wrong, so a file could
+# hold the review guard for minutes; its `asn1` module reads DER alone and is newer than the cryptography 43 that
+# `pyproject.toml` takes.
+_PKCS7 = bytes.fromhex("06092a864886f70d0107")
+_OPENS = ((b"\x02\x01\x03",), (_PKCS7 + b"\x01", _PKCS7 + b"\x02"))  # what each of the two SEQUENCEs starts with
+
+
+def key_store(data: bytes) -> bool:
+    """Whether `data`, the bytes of a file, is a PKCS#12 key store (`.p12`, `.pfx`), told by how it opens and never by
+    its name. Its private key is encrypted, often under a password the project states, so no rule reads it: the review
+    guard and the review page withhold the whole of such a file. The compressed or encrypted parts of any other binary
+    stay unread too, and nothing says so: `secrets-and-masking.md`, «Known secret holes»."""
+    at = 0
+    for starts in _OPENS:
+        if data[at:at + 1] != b"\x30" or len(data) < at + 2 or data[at + 1] > 0x84:
+            return False
+        at += 2 + max(0, data[at + 1] - 0x80)  # a length above 0x7f says in how many bytes it goes on; 0x80, none
+        if not data.startswith(starts, at):
+            return False
+        at += len(starts[0])
+    return True
 
 
 UNAVAILABLE = "Project content withheld: the secret check could not verify the response."
@@ -315,6 +388,20 @@ def tool_result(value: dict) -> dict:
     except Exception:
         # A diagnostic can quote its input.
         return {"status": "withheld", "error": UNAVAILABLE}
+
+
+def mask_prompt(prompt: str, name: str | None = None) -> str:
+    """Mask the prompt or raise `ValueError` if secret masking is unavailable. With `name`,
+    `prompt` is the text of that project file, checked under it: a rule scoped to a path reads a text only so."""
+    if name is not None:
+        try:
+            return masked(prompt, name)["text"]
+        except Exception:  # noqa: BLE001 - a diagnostic can quote its input
+            raise ValueError(UNAVAILABLE) from None
+    scanned = tool_result({"prompt": prompt})
+    if "prompt" not in scanned:
+        raise ValueError(UNAVAILABLE)
+    return scanned["prompt"]
 
 
 def scan_texts(items: list[tuple[str, str]]) -> dict[str, list[str]]:

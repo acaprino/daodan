@@ -50,6 +50,17 @@ class SqlLexicalTests(unittest.TestCase):
         )
         self.assertEqual(result.functions[0].parameters[0].annotation, '"PERSON"')
 
+    def test_multiline_create_and_package_members_with_the_same_name_are_distinct(self):
+        result = plsql.adapter.parse(
+            "CREATE OR REPLACE\nPROCEDURE post IS BEGIN NULL; END;\n"
+            "CREATE\nFUNCTION total RETURN NUMBER IS BEGIN RETURN 1; END;\n"
+            "CREATE PACKAGE ledger AS\n  PROCEDURE post;\n  FUNCTION total RETURN NUMBER;\nEND;\n",
+            "ledger.sql",
+        )
+        self.assertCountEqual([(fn.name, fn.line_number) for fn in result.functions],
+                              [("post", 1), ("total", 3), ("post", 6), ("total", 7)])
+        self.assertEqual([fn.return_annotation for fn in result.functions if fn.name == "total"], ["NUMBER", "NUMBER"])
+
     def test_inner_plsql_function_retains_literal_parameter_default(self):
         result = plsql.adapter.parse(
             "CREATE PACKAGE p AS\n  FUNCTION run(x VARCHAR2 DEFAULT 'abc') RETURN NUMBER;\nEND;\n", "p.pks",

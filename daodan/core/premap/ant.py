@@ -33,7 +33,7 @@ def commands(context: FactContext) -> list[NativeCommand] | None:
     argv = ["java", f"-Dant.home={home}", f"-Dant.library.dir={home}/lib", "--class-path", f"{home}/lib/*",
             f"{preparation.IN}/{WRAPPER}", MANIFEST]
     return [{"tool": NAME, "cwd": posixpath.dirname(file) or ".", "argv": argv, "phase": "execute"}
-            for file in sorted(context.inventory.files) if posixpath.basename(file) == MANIFEST]
+            for file in sorted(context.inventory.files) if posixpath.basename(file) == MANIFEST] or None
 
 
 def _nodes(inventory, cwd: str, entry: str, root: ET.Element) -> tuple[list[dict], list[dict], list[dict]]:

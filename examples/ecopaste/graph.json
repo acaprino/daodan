@@ -38,7 +38,14 @@
         "Valtio",
         "UnoCSS",
         "Vite",
-        "TypeScript"
+        "TypeScript",
+        "tauri",
+        "dompurify",
+        "i18next",
+        "react-dom",
+        "biomejs",
+        "lint-staged",
+        "sass"
       ],
       "runnable": true,
       "description": "React and Vite front end of the EcoPaste clipboard manager, shown in the Tauri webview.",
@@ -72,7 +79,10 @@
         "Tokio",
         "SQLx",
         "SQLite",
-        "clipboard-rs"
+        "clipboard-rs",
+        "serde",
+        "serde-json",
+        "tempfile-rust"
       ],
       "runnable": true,
       "description": "Rust Tauri application of EcoPaste that watches the system clipboard, stores history in SQLite and hosts the webview.",
@@ -81,6 +91,24 @@
       "surfaces": [
         "webview"
       ]
+    },
+    {
+      "name": null,
+      "root": ".opencode",
+      "tool": "npm",
+      "manifest": ".opencode/package.json",
+      "lockfile": null,
+      "languages": [
+        "javascript"
+      ],
+      "technologies": [
+        "@opencode-ai/plugin"
+      ],
+      "runnable": false,
+      "description": "OpenCode plugins that supply session context and workflow state to development tools.",
+      "category": "support",
+      "kind": "tooling",
+      "surfaces": []
     }
   ],
   "module_edges": [
@@ -222,6 +250,434 @@
       "caller": "src/commands/index.ts:998",
       "handler": "src-tauri/src/commands/clipboard.rs:402",
       "what": "Pastes a chosen history item into the foreground application."
+    },
+    {
+      "method": "INVOKE",
+      "path": "get_run_as_admin_status",
+      "at": "src-tauri/src/lib.rs:98",
+      "handler": "src-tauri/src/commands/admin.rs:9",
+      "caller": "src/commands/index.ts:349"
+    },
+    {
+      "method": "INVOKE",
+      "path": "set_run_as_admin",
+      "at": "src-tauri/src/lib.rs:99",
+      "handler": "src-tauri/src/commands/admin.rs:16",
+      "caller": "src/commands/index.ts:359"
+    },
+    {
+      "method": "INVOKE",
+      "path": "restart_as_admin",
+      "at": "src-tauri/src/lib.rs:100",
+      "handler": "src-tauri/src/commands/admin.rs:30",
+      "caller": "src/commands/index.ts:370"
+    },
+    {
+      "method": "INVOKE",
+      "path": "read_clipboard",
+      "at": "src-tauri/src/lib.rs:101",
+      "handler": "src-tauri/src/commands/clipboard.rs:76"
+    },
+    {
+      "method": "INVOKE",
+      "path": "open_external_url",
+      "at": "src-tauri/src/lib.rs:103",
+      "handler": "src-tauri/src/commands/link.rs:9",
+      "caller": "src/commands/index.ts:766"
+    },
+    {
+      "method": "INVOKE",
+      "path": "list_clipboard_groups",
+      "at": "src-tauri/src/lib.rs:104",
+      "handler": "src-tauri/src/commands/clipboard.rs:1215",
+      "caller": "src/commands/index.ts:843"
+    },
+    {
+      "method": "INVOKE",
+      "path": "create_clipboard_group",
+      "at": "src-tauri/src/lib.rs:105",
+      "handler": "src-tauri/src/commands/clipboard.rs:1222",
+      "caller": "src/commands/index.ts:853"
+    },
+    {
+      "method": "INVOKE",
+      "path": "update_clipboard_group",
+      "at": "src-tauri/src/lib.rs:106",
+      "handler": "src-tauri/src/commands/clipboard.rs:1249",
+      "caller": "src/commands/index.ts:871"
+    },
+    {
+      "method": "INVOKE",
+      "path": "update_clipboard_groups_layout",
+      "at": "src-tauri/src/lib.rs:107",
+      "handler": "src-tauri/src/commands/clipboard.rs:1267",
+      "caller": "src/commands/index.ts:887"
+    },
+    {
+      "method": "INVOKE",
+      "path": "delete_clipboard_group",
+      "at": "src-tauri/src/lib.rs:108",
+      "handler": "src-tauri/src/commands/clipboard.rs:1282",
+      "caller": "src/commands/index.ts:902"
+    },
+    {
+      "method": "INVOKE",
+      "path": "import_clipboard_group_svg",
+      "at": "src-tauri/src/lib.rs:109",
+      "handler": "src-tauri/src/commands/clipboard.rs:1297",
+      "caller": "src/commands/index.ts:928"
+    },
+    {
+      "method": "INVOKE",
+      "path": "get_clipboard_item",
+      "at": "src-tauri/src/lib.rs:110",
+      "handler": "src-tauri/src/commands/clipboard.rs:558"
+    },
+    {
+      "method": "INVOKE",
+      "path": "list_clipboard_apps",
+      "at": "src-tauri/src/lib.rs:111",
+      "handler": "src-tauri/src/commands/clipboard.rs:1076"
+    },
+    {
+      "method": "INVOKE",
+      "path": "add_clipboard_app_from_path",
+      "at": "src-tauri/src/lib.rs:113",
+      "handler": "src-tauri/src/commands/clipboard.rs:1105",
+      "caller": "src/commands/index.ts:810"
+    },
+    {
+      "method": "INVOKE",
+      "path": "delete_unreferenced_clipboard_apps",
+      "at": "src-tauri/src/lib.rs:114",
+      "handler": "src-tauri/src/commands/clipboard.rs:1117",
+      "caller": "src/commands/index.ts:821"
+    },
+    {
+      "method": "INVOKE",
+      "path": "get_clipboard_preview_payload",
+      "at": "src-tauri/src/lib.rs:115",
+      "handler": "src-tauri/src/commands/clipboard.rs:325",
+      "caller": "src/commands/index.ts:1367"
+    },
+    {
+      "method": "INVOKE",
+      "path": "get_clipboard_image_path",
+      "at": "src-tauri/src/lib.rs:117",
+      "handler": "src-tauri/src/commands/clipboard.rs:134"
+    },
+    {
+      "method": "INVOKE",
+      "path": "get_clipboard_app_icon_path",
+      "at": "src-tauri/src/lib.rs:118",
+      "handler": "src-tauri/src/commands/clipboard.rs:158"
+    },
+    {
+      "method": "INVOKE",
+      "path": "save_clipboard_image_to_file",
+      "at": "src-tauri/src/lib.rs:119",
+      "handler": "src-tauri/src/commands/clipboard.rs:174",
+      "caller": "src/commands/index.ts:965"
+    },
+    {
+      "method": "INVOKE",
+      "path": "get_file_icon_path",
+      "at": "src-tauri/src/lib.rs:120",
+      "handler": "src-tauri/src/commands/clipboard.rs:306"
+    },
+    {
+      "method": "INVOKE",
+      "path": "start_drag_clipboard_item",
+      "at": "src-tauri/src/lib.rs:123",
+      "handler": "src-tauri/src/commands/drag.rs:44",
+      "caller": "src/commands/index.ts:1016"
+    },
+    {
+      "method": "INVOKE",
+      "path": "toggle_clipboard_item_favorite",
+      "at": "src-tauri/src/lib.rs:124",
+      "handler": "src-tauri/src/commands/clipboard.rs:1324",
+      "caller": "src/commands/index.ts:1032"
+    },
+    {
+      "method": "INVOKE",
+      "path": "toggle_clipboard_item_pinned",
+      "at": "src-tauri/src/lib.rs:125",
+      "handler": "src-tauri/src/commands/clipboard.rs:1334",
+      "caller": "src/commands/index.ts:1059"
+    },
+    {
+      "method": "INVOKE",
+      "path": "delete_clipboard_item",
+      "at": "src-tauri/src/lib.rs:126",
+      "handler": "src-tauri/src/commands/clipboard.rs:1345",
+      "caller": "src/commands/index.ts:1116"
+    },
+    {
+      "method": "INVOKE",
+      "path": "clear_clipboard_items",
+      "at": "src-tauri/src/lib.rs:127",
+      "handler": "src-tauri/src/commands/clipboard.rs:1361",
+      "caller": "src/commands/index.ts:1135"
+    },
+    {
+      "method": "INVOKE",
+      "path": "update_clipboard_item_note",
+      "at": "src-tauri/src/lib.rs:128",
+      "handler": "src-tauri/src/commands/clipboard.rs:1405",
+      "caller": "src/commands/index.ts:1160"
+    },
+    {
+      "method": "INVOKE",
+      "path": "update_clipboard_item_group",
+      "at": "src-tauri/src/lib.rs:129",
+      "handler": "src-tauri/src/commands/clipboard.rs:1441",
+      "caller": "src/commands/index.ts:915"
+    },
+    {
+      "method": "INVOKE",
+      "path": "open_clipboard_item_link",
+      "at": "src-tauri/src/lib.rs:130",
+      "handler": "src-tauri/src/commands/clipboard.rs:1462",
+      "caller": "src/commands/index.ts:940"
+    },
+    {
+      "method": "INVOKE",
+      "path": "reveal_clipboard_item",
+      "at": "src-tauri/src/lib.rs:131",
+      "handler": "src-tauri/src/commands/clipboard.rs:1495",
+      "caller": "src/commands/index.ts:954"
+    },
+    {
+      "method": "INVOKE",
+      "path": "show_context_submenu",
+      "at": "src-tauri/src/lib.rs:134",
+      "handler": "src-tauri/src/commands/context_menu.rs:90",
+      "caller": "src/commands/index.ts:1454"
+    },
+    {
+      "method": "INVOKE",
+      "path": "hide_context_submenu",
+      "at": "src-tauri/src/lib.rs:135",
+      "handler": "src-tauri/src/commands/context_menu.rs:107",
+      "caller": "src/commands/index.ts:1465"
+    },
+    {
+      "method": "INVOKE",
+      "path": "hide_context_menus",
+      "at": "src-tauri/src/lib.rs:136",
+      "handler": "src-tauri/src/commands/context_menu.rs:123",
+      "caller": "src/commands/index.ts:1476"
+    },
+    {
+      "method": "INVOKE",
+      "path": "get_context_menu_payload",
+      "at": "src-tauri/src/lib.rs:137",
+      "handler": "src-tauri/src/commands/context_menu.rs:62",
+      "caller": "src/commands/index.ts:1423"
+    },
+    {
+      "method": "INVOKE",
+      "path": "get_context_submenu_payload",
+      "at": "src-tauri/src/lib.rs:138",
+      "handler": "src-tauri/src/commands/context_menu.rs:76",
+      "caller": "src/commands/index.ts:1439"
+    },
+    {
+      "method": "INVOKE",
+      "path": "notify_window_ready",
+      "at": "src-tauri/src/lib.rs:140",
+      "handler": "src-tauri/src/commands/window.rs:28",
+      "caller": "src/commands/index.ts:1200"
+    },
+    {
+      "method": "INVOKE",
+      "path": "set_window_dirty",
+      "at": "src-tauri/src/lib.rs:141",
+      "handler": "src-tauri/src/commands/window.rs:34",
+      "caller": "src/commands/index.ts:1215"
+    },
+    {
+      "method": "INVOKE",
+      "path": "acquire_window_keepalive",
+      "at": "src-tauri/src/lib.rs:142",
+      "handler": "src-tauri/src/commands/window.rs:44",
+      "caller": "src/commands/index.ts:1235"
+    },
+    {
+      "method": "INVOKE",
+      "path": "release_window_keepalive",
+      "at": "src-tauri/src/lib.rs:143",
+      "handler": "src-tauri/src/commands/window.rs:60",
+      "caller": "src/commands/index.ts:1251"
+    },
+    {
+      "method": "INVOKE",
+      "path": "get_window_lifecycle_snapshot",
+      "at": "src-tauri/src/lib.rs:144",
+      "handler": "src-tauri/src/commands/window.rs:70",
+      "caller": "src/commands/index.ts:1266"
+    },
+    {
+      "method": "INVOKE",
+      "path": "open_update_window",
+      "at": "src-tauri/src/lib.rs:147",
+      "handler": "src-tauri/src/commands/update.rs:33",
+      "caller": "src/commands/index.ts:486"
+    },
+    {
+      "method": "INVOKE",
+      "path": "set_onboarding_step",
+      "at": "src-tauri/src/lib.rs:149",
+      "handler": "src-tauri/src/commands/onboarding.rs:88",
+      "caller": "src/commands/index.ts:390"
+    },
+    {
+      "method": "INVOKE",
+      "path": "finish_onboarding",
+      "at": "src-tauri/src/lib.rs:150",
+      "handler": "src-tauri/src/commands/onboarding.rs:100",
+      "caller": "src/commands/index.ts:401"
+    },
+    {
+      "method": "INVOKE",
+      "path": "detect_legacy_data",
+      "at": "src-tauri/src/lib.rs:151",
+      "handler": "src-tauri/src/commands/onboarding.rs:121",
+      "caller": "src/commands/index.ts:411"
+    },
+    {
+      "method": "INVOKE",
+      "path": "import_legacy_data",
+      "at": "src-tauri/src/lib.rs:152",
+      "handler": "src-tauri/src/commands/onboarding.rs:139",
+      "caller": "src/commands/index.ts:421"
+    },
+    {
+      "method": "INVOKE",
+      "path": "get_settings",
+      "at": "src-tauri/src/lib.rs:161",
+      "handler": "src-tauri/src/commands/settings.rs:11",
+      "caller": "src/commands/index.ts:339"
+    },
+    {
+      "method": "INVOKE",
+      "path": "suspend_global_shortcuts",
+      "at": "src-tauri/src/lib.rs:162",
+      "handler": "src-tauri/src/commands/settings.rs:17",
+      "caller": "src/commands/index.ts:441"
+    },
+    {
+      "method": "INVOKE",
+      "path": "resume_global_shortcuts",
+      "at": "src-tauri/src/lib.rs:163",
+      "handler": "src-tauri/src/commands/settings.rs:23",
+      "caller": "src/commands/index.ts:451"
+    },
+    {
+      "method": "INVOKE",
+      "path": "reset_settings",
+      "at": "src-tauri/src/lib.rs:165",
+      "handler": "src-tauri/src/commands/settings.rs:79",
+      "caller": "src/commands/index.ts:472"
+    },
+    {
+      "method": "INVOKE",
+      "path": "inspect_history_backup",
+      "at": "src-tauri/src/lib.rs:167",
+      "handler": "src-tauri/src/commands/backup.rs:54",
+      "caller": "src/commands/index.ts:661"
+    },
+    {
+      "method": "INVOKE",
+      "path": "get_storage_usage",
+      "at": "src-tauri/src/lib.rs:170",
+      "handler": "src-tauri/src/commands/storage.rs:67",
+      "caller": "src/commands/index.ts:549"
+    },
+    {
+      "method": "INVOKE",
+      "path": "get_storage_location",
+      "at": "src-tauri/src/lib.rs:171",
+      "handler": "src-tauri/src/commands/storage.rs:61",
+      "caller": "src/commands/index.ts:559"
+    },
+    {
+      "method": "INVOKE",
+      "path": "change_storage_location",
+      "at": "src-tauri/src/lib.rs:172",
+      "handler": "src-tauri/src/commands/storage.rs:83",
+      "caller": "src/commands/index.ts:569"
+    },
+    {
+      "method": "INVOKE",
+      "path": "reset_storage_location",
+      "at": "src-tauri/src/lib.rs:173",
+      "handler": "src-tauri/src/commands/storage.rs:94",
+      "caller": "src/commands/index.ts:584"
+    },
+    {
+      "method": "INVOKE",
+      "path": "clean_resource_cache",
+      "at": "src-tauri/src/lib.rs:174",
+      "handler": "src-tauri/src/commands/storage.rs:104",
+      "caller": "src/commands/index.ts:598"
+    },
+    {
+      "method": "INVOKE",
+      "path": "open_preference_directory",
+      "at": "src-tauri/src/lib.rs:175",
+      "handler": "src-tauri/src/commands/storage.rs:145",
+      "caller": "src/commands/index.ts:622"
+    },
+    {
+      "method": "INVOKE",
+      "path": "get_autostart",
+      "at": "src-tauri/src/lib.rs:176",
+      "handler": "src-tauri/src/commands/autostart.rs:7",
+      "caller": "src/commands/index.ts:777"
+    },
+    {
+      "method": "INVOKE",
+      "path": "set_autostart",
+      "at": "src-tauri/src/lib.rs:177",
+      "handler": "src-tauri/src/commands/autostart.rs:12",
+      "caller": "src/commands/index.ts:787"
+    },
+    {
+      "method": "INVOKE",
+      "path": "get_update_status",
+      "at": "src-tauri/src/lib.rs:178",
+      "handler": "src-tauri/src/commands/update.rs:8",
+      "caller": "src/commands/index.ts:496"
+    },
+    {
+      "method": "INVOKE",
+      "path": "download_update",
+      "at": "src-tauri/src/lib.rs:180",
+      "handler": "src-tauri/src/commands/update.rs:18",
+      "caller": "src/commands/index.ts:516"
+    },
+    {
+      "method": "INVOKE",
+      "path": "install_update",
+      "at": "src-tauri/src/lib.rs:181",
+      "handler": "src-tauri/src/commands/update.rs:23",
+      "caller": "src/commands/index.ts:527"
+    },
+    {
+      "method": "INVOKE",
+      "path": "skip_update_version",
+      "at": "src-tauri/src/lib.rs:182",
+      "handler": "src-tauri/src/commands/update.rs:28",
+      "caller": "src/commands/index.ts:538"
+    },
+    {
+      "method": "INVOKE",
+      "path": "popup_clipboard_item_menu",
+      "at": "src-tauri/src/lib.rs:183",
+      "handler": "src-tauri/src/menu/clipboard_item.rs:490",
+      "caller": "src/commands/index.ts:1401"
     }
   ],
   "external_calls": [
@@ -309,12 +765,323 @@
     {
       "at": "src-tauri/migrations/0001_init.sql:20",
       "what": "SQLite migration declares clipboard_items."
+    },
+    {
+      "at": ".release-it.ts:1",
+      "what": "Release configuration."
+    },
+    {
+      "at": "pnpm-workspace.yaml:1",
+      "what": "Workspace configuration."
+    },
+    {
+      "at": "src-tauri/tauri.macos.conf.json:1",
+      "what": "Platform-specific Tauri configuration."
+    },
+    {
+      "at": "src-tauri/tauri.windows.conf.json:1",
+      "what": "Platform-specific Tauri configuration."
+    },
+    {
+      "key": "PLATFORM",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/pr-check.yml:117",
+        ".github/workflows/release.yml:192"
+      ],
+      "reads": [
+        "scripts/buildIcon.ts:6"
+      ]
+    },
+    {
+      "key": "TAURI_DEV_HOST",
+      "kind": "environment",
+      "declared_in": [
+        "vite.config.ts:6"
+      ],
+      "reads": [
+        "vite.config.ts:6"
+      ]
+    },
+    {
+      "key": "TAURI_UPDATER_PUBLIC_KEY",
+      "kind": "environment",
+      "declared_in": [
+        "src-tauri/src/lib.rs:83"
+      ],
+      "reads": [
+        "src-tauri/src/lib.rs:83"
+      ]
+    },
+    {
+      "key": "TAURI_SIGNING_PUBLIC_KEY",
+      "kind": "environment",
+      "declared_in": [
+        "src-tauri/src/lib.rs:84"
+      ],
+      "reads": [
+        "src-tauri/src/lib.rs:84"
+      ]
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/release.yml:263",
+        ".github/workflows/nightly.yml:248"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:263",
+        ".github/workflows/nightly.yml:248"
+      ]
+    },
+    {
+      "key": "TAURI_SIGNING_PRIVATE_KEY",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/release.yml:265",
+        ".github/workflows/nightly.yml:250"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:265",
+        ".github/workflows/nightly.yml:250"
+      ]
+    },
+    {
+      "key": "TAURI_SIGNING_PRIVATE_KEY_PASSWORD",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/release.yml:266",
+        ".github/workflows/nightly.yml:251"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:266",
+        ".github/workflows/nightly.yml:251"
+      ]
+    },
+    {
+      "key": "RELEASE_TOKEN",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/nightly.yml:112",
+        ".github/workflows/nightly.yml:113",
+        ".github/workflows/nightly.yml:248",
+        ".github/workflows/release.yml:263",
+        ".github/workflows/release.yml:39"
+      ],
+      "reads": [
+        ".github/workflows/nightly.yml:112"
+      ]
+    },
+    {
+      "key": "GITHUB_OUTPUT",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/nightly.yml:105"
+      ],
+      "reads": [
+        ".github/workflows/nightly.yml:105",
+        ".github/workflows/nightly.yml:151",
+        ".github/workflows/pr-check.yml:53",
+        ".github/workflows/release.yml:142",
+        ".github/workflows/release.yml:257"
+      ]
+    },
+    {
+      "key": "GITHUB_REF_NAME",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/release.yml:44"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:44"
+      ]
+    },
+    {
+      "key": "GITHUB_EVENT_NAME",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/release.yml:45"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:45"
+      ]
+    },
+    {
+      "key": "APPDATA",
+      "kind": "environment",
+      "declared_in": [
+        "src-tauri/src/commands/onboarding.rs:643"
+      ],
+      "reads": [
+        "src-tauri/src/commands/onboarding.rs:643"
+      ]
+    },
+    {
+      "key": "CLAUDE_ENV_FILE",
+      "kind": "environment",
+      "declared_in": [
+        ".claude/hooks/session-start.py:245"
+      ],
+      "reads": [
+        ".claude/hooks/session-start.py:245"
+      ]
+    },
+    {
+      "key": "CODEX_NON_INTERACTIVE",
+      "kind": "environment",
+      "declared_in": [
+        ".codex/hooks/session-start.py:105"
+      ],
+      "reads": [
+        ".codex/hooks/session-start.py:105"
+      ]
+    },
+    {
+      "key": "COPILOT_NON_INTERACTIVE",
+      "kind": "environment",
+      "declared_in": [
+        ".github/copilot/hooks/session-start.py:110"
+      ],
+      "reads": [
+        ".github/copilot/hooks/session-start.py:110"
+      ]
+    },
+    {
+      "key": "DEV",
+      "kind": "environment",
+      "declared_in": [
+        "src/utils/is.ts:18"
+      ],
+      "reads": [
+        "src/utils/is.ts:18"
+      ]
+    },
+    {
+      "key": "HOME",
+      "kind": "environment",
+      "declared_in": [
+        "src-tauri/src/commands/onboarding.rs:634"
+      ],
+      "reads": [
+        "src-tauri/src/commands/onboarding.rs:634"
+      ]
+    },
+    {
+      "key": "LOCALAPPDATA",
+      "kind": "environment",
+      "declared_in": [
+        "src-tauri/src/admin.rs:344"
+      ],
+      "reads": [
+        "src-tauri/src/admin.rs:344"
+      ]
+    },
+    {
+      "key": "OPENCODE_NON_INTERACTIVE",
+      "kind": "environment",
+      "declared_in": [
+        ".opencode/plugins/inject-workflow-state.js:140"
+      ],
+      "reads": [
+        ".opencode/plugins/inject-workflow-state.js:140"
+      ]
+    },
+    {
+      "key": "OPENCODE_RUN_ID",
+      "kind": "environment",
+      "declared_in": [
+        ".opencode/lib/trellis-context.js:115"
+      ],
+      "reads": [
+        ".opencode/lib/trellis-context.js:115"
+      ]
+    },
+    {
+      "key": "PYTHONIOENCODING",
+      "kind": "environment",
+      "declared_in": [
+        ".claude/hooks/session-start.py:273"
+      ],
+      "reads": [
+        ".claude/hooks/session-start.py:273"
+      ]
+    },
+    {
+      "key": "TASK_JSON_PATH",
+      "kind": "environment",
+      "declared_in": [
+        ".trellis/scripts/hooks/linear_sync.py:50"
+      ],
+      "reads": [
+        ".trellis/scripts/hooks/linear_sync.py:50"
+      ]
+    },
+    {
+      "key": "TERM_SESSION_ID",
+      "kind": "environment",
+      "declared_in": [
+        ".trellis/scripts/common/session_context.py:370"
+      ],
+      "reads": [
+        ".trellis/scripts/common/session_context.py:370"
+      ]
+    },
+    {
+      "key": "TRELLIS_CONTEXT_ID",
+      "kind": "environment",
+      "declared_in": [
+        ".claude/hooks/session-start.py:275"
+      ],
+      "reads": [
+        ".claude/hooks/session-start.py:275"
+      ]
+    },
+    {
+      "key": "TRELLIS_DISABLE_HOOKS",
+      "kind": "environment",
+      "declared_in": [
+        ".claude/hooks/inject-subagent-context.py:688"
+      ],
+      "reads": [
+        ".claude/hooks/inject-subagent-context.py:688"
+      ]
+    },
+    {
+      "key": "TRELLIS_HOOKS",
+      "kind": "environment",
+      "declared_in": [
+        ".claude/hooks/inject-subagent-context.py:688"
+      ],
+      "reads": [
+        ".claude/hooks/inject-subagent-context.py:688"
+      ]
+    },
+    {
+      "key": "TRELLIS_PLATFORM",
+      "kind": "environment",
+      "declared_in": [
+        ".trellis/scripts/common/cli_adapter.py:719"
+      ],
+      "reads": [
+        ".trellis/scripts/common/cli_adapter.py:719"
+      ]
+    },
+    {
+      "key": "NIGHTLY_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/nightly.yml:202"
+      ],
+      "reads": [
+        ".github/workflows/nightly.yml:209"
+      ]
     }
   ],
   "gaps": [
     {
-      "what": "Tauri route coverage is representative.",
-      "why": "Six exact command links cover history, settings, backups and updater; the complete registration is in src-tauri/src/lib.rs."
+      "what": "18 registered commands lacking an unambiguous Rust handler.",
+      "why": "The handler name is absent or not unique in the native sources. Names: close_clipboard_preview, get_clipboard_preview_state, hide_window, list_all_apps, open_onboarding, open_preference_with_highlight, play_copy_sound, position_window, set_clipboard_window_auto_hide_suspended, set_clipboard_window_editing, set_clipboard_window_pinned, show_clipboard_preview, show_taskbar_icon, show_window, take_pending_backup, take_pending_preference_highlight, toggle_window, write_to_clipboard."
     },
     {
       "what": "Actual system clipboard content and backups are runtime data.",

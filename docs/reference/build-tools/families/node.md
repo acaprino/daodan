@@ -11,6 +11,9 @@ Every command of the project named here runs in Daodan's container, never on the
 ([Container and egress](../../../architecture/services/container-and-egress.md)). Gap identifiers are explained in
 [Gap kinds](../../gap-kinds.md).
 
+The problems met with these tools, the rule that holds today and the tests to run when one changes are in the
+[tool playbook](../../tool-playbook.md#node-and-its-package-managers).
+
 ## Recognition (step 3)
 
 [Step 3](../../../architecture/steps/03-recognize-stack.md) names the build tools of the project. The file
@@ -33,7 +36,7 @@ source reads files and runs nothing of the project.
 | Source | Where | What it states |
 |---|---|---|
 | module graph (`daodan/core/build_units.py`) | host | pnpm workspace declarations and named standalone Nx projects outside an Nx workspace |
-| `npm` (`premap/npm.py`) | container | npm's own model: units, the workspace, edges between units, entry files, confirmed script nodes ([npm](../npm.md)) |
+| `npm` (`premap/npm.py`) | container | the selected manager's package units, membership, edges and entry files. npm can also confirm script nodes |
 | `npm-files` (`premap/npm_lock.py`) | host | dependency names and version declarations, descriptions, file links, registry URLs and install script warnings |
 | `npm-tests` (`premap/npm_tests.py`) | host | the `tests` entries: the `test` script and the runner it names |
 | `npm-start` (`premap/npm_start.py`) | host | the `starts` and `builds` entries of the `dev`, `start` and `build` scripts, Electron and Tauri apps |
@@ -43,12 +46,22 @@ source reads files and runs nothing of the project.
 
 **Fast scan.** The map opens with package declarations and scripts. Package units, npm links, Lerna membership,
 Nx workspace projects and Angular projects wait for their tools in the container. A `model_not_run` gap identifies
-each pending source. The `node_declarations` facet stores descriptions, local dependency paths and registry
+each pending source. The `node_declarations` facet stores descriptions, local dependency paths, the manager of the lockfile and registry
 origins by folder. When a model supplies the package, its unit receives the folder's metadata.
+
+**Workspace evidence.** The model asks each root's manager once. [Yarn](../yarn.md),
+[pnpm](../pnpm.md) and [Bun](../bun.md) supply their own membership and local link evidence.
+A `workspace:` request stays local even if no target is proven. Missing or ambiguous evidence
+leaves a gap. Preparation still needs candidate restore roots before any model can run.
+A glob in a restore plan cannot establish membership.
+An [independent package](../../../concepts/modules.md) outside the returned membership can still
+be a technical module. Its unit records `config.independent` and the model gap remains visible.
+For pnpm only the project's lock document supplies links. The optional environment document
+installs the manager and its configuration.
 
 **Runner of a script.** `npm_start.runner` gives each package the manager that runs its scripts: the one of the
 nearest lockfile in the folder or above it (`pnpm-lock.yaml`, `yarn.lock`, `bun.lock`, `bun.lockb`,
-`package-lock.json`, `npm-shrinkwrap.json`), else the one the nearest `packageManager` field names, else npm. The
+`package-lock.json`, `npm-shrinkwrap.json`), then a pnpm workspace declaration, then the nearest `packageManager` field. Plain packages default to npm. The
 command is `<runner> run <script>`.
 
 **Scripts are read from their syntax tree.** `npm-start` and `npm-tests` read Bash commands and their arguments
@@ -68,11 +81,13 @@ and `react-scripts test` run once. Gaps: `tests_not_declared`, `test_script_plac
 
 Daodan's own Node is pinned in `daodan/core/preparation/node.py`: `VERSION = "24.22.3"`, downloaded from
 `nodejs.org` and verified by SHA-256 (`NODE`), unpacked to `/daodan/state/tools/node`. npm and npx are the ones
-this Node ships.
+this Node ships for Daodan's own tools.
 
-The project's Node or Bun is installed by mise when the pre-map states a version, a name or a range, at the most
-specific release the declaration allows
-([ADR](../../../adr/2026-12-12-install-the-most-specific-declared-toolchain-version-with-mise.md)):
+For project commands, mise installs Node, Bun and npm as needed. Each tool gets the release allowed by the
+nearest declaration, or the latest stable release if there is none. npm is resolved separately when the project
+declares `packageManager` or `engines.npm`, or when Node itself has no declaration; when the project constrains
+Node without stating an npm version, Daodan keeps the npm shipped with that declared Node release
+([ADR](../../../adr/2026-12-23-resolve-project-toolchains-and-use-the-latest-stable-by-default.md)):
 
 - A whole or partial version and a name (`lts`, `lts/iron`, `latest`) go to mise as written. nvm's `node`, `stable`
   and `lts/*` become mise's `latest`, `latest` and `lts` (`NVM`).
@@ -84,21 +99,29 @@ specific release the declaration allows
   wins over a Dockerfile.
 - `plan_runtime` builds, for step 7's builds, tests and starts, one scope per folder: the `bin` directory of the
   versions, names and ranges it states (`/daodan/state/tools/node-env/<n>/bin`, one per distinct set of them), the
-  manager that restores it, the pnpm version, and the declarations to verify. An image's tag that names no release
-  installs nothing there: the folder runs on Daodan's Node, and the tag is only verified.
+  manager that restores it, the pnpm version, and the declarations to verify. An image tag that names
+  no release produces a gap. It never authorizes selecting another release.
 - `verify` is the check a module passes before its build, tests and start: no failed restore, each required tool
   installed, each declared range satisfied (judged by npm's own `semver`), and `lts` or `lts/<name>` matched against
   `process.release.lts`. A second version or name of one tool for one folder fails the check. A failed check is the
   `module_environment_failed` gap.
 - A request mise cannot install, and a range no release satisfies, is a `toolchain_unavailable` gap.
 
-scip-typescript always runs on Daodan's Node, whatever Node the project states. The TypeScript analyzer installs the
-project's Node only for a whole or partial version.
+**Example.** Cedar prepares stock data with Bun before the shop starts. A second folder
+uses a different Bun release. Each selected CI step sees the tools of its own folder.
+
+The app runner gives each CI shell the [prepared tools](../../../../benchmarks/module-runtime/README.md#the-ci-shell-in-the-module-environment)
+for the exact working directory of that step. A missing scope, a conflicting toolchain
+or an explicit step setting for `PATH`, `COREPACK_HOME` or `COREPACK_DEFAULT_TO_LATEST`
+leaves the shell unchanged. A step in the repository root cannot borrow a child folder's tools.
+
+scip-typescript runs on Daodan's Node. The TypeScript analyzer uses the prepared project runtime for
+restores and reads the selected Node major for `@types/node` when the declaration leaves it open.
 
 ## Corepack
 
 pnpm and Yarn run through Corepack (`COREPACK_MANAGERS`). The preparation installs it once
-(`COREPACK_INSTALL`) and sets `COREPACK_ENABLE_DOWNLOAD_PROMPT=0 NODE_USE_ENV_PROXY=1` (`COREPACK`):
+(`COREPACK_INSTALL`) and sets `COREPACK_ENABLE_DOWNLOAD_PROMPT=0` (`COREPACK`):
 
 ```sh
 npm install -g --prefix /daodan/state/tools/corepack --engine-strict --no-audit --no-fund --loglevel=error "corepack@>=0.31.0 <=0.36.0"
@@ -112,8 +135,11 @@ corepack enable --install-directory /daodan/state/tools/bin <pnpm|yarn ...>
 ( cd /work/<root> && <manager> --version )
 ```
 
-How a folder's pnpm version is chosen when Corepack finds no declaration, and the `PNPM_LOCKS` table, are on the
-[pnpm](../pnpm.md) card.
+Without a nearest Corepack declaration naming that manager, the [pnpm](../pnpm.md) and [Yarn](../yarn.md)
+specialists honor an exact `engines.pnpm` / `engines.yarn`. Unversioned pnpm uses `pnpm@latest`. Unversioned
+Yarn uses `yarn@1` when `yarn.lock` carries Yarn Classic's `# yarn lockfile v1` header without `.yarnrc.yml`,
+and `yarn@latest` otherwise. An independent nested folder whose manager differs from an ancestor's
+`packageManager` runs in its own `COREPACK_HOME` with `COREPACK_ENABLE_STRICT=0`.
 
 ## Restore, then lifecycle scripts
 
@@ -136,8 +162,8 @@ The commands are the `RESTORES` table of `preparation/node.py`; each card quotes
    ("no workspace above names this folder").
 
 **Lifecycle scripts.** `rebuild_line` runs the manager's `rebuild` in each restored folder under
-`timeout 600` (`base.LIMIT`). `SCRIPTS_PROXY` gives the scripts the run's proxy: `NODE_USE_ENV_PROXY=1`,
-`npm_config_https_proxy`, `npm_config_proxy`, and Yarn's `YARN_HTTPS_PROXY` / `YARN_HTTP_PROXY`.
+`timeout 600` (`base.LIMIT`). A script that downloads gets no proxy setting: it reaches the run's proxy like any
+program ([example](../../../architecture/services/container-and-egress.md#forwarding-rules)).
 
 **Network.** The preparation reaches `registry.npmjs.org` and `registry.yarnpkg.com` (`NODE_REGISTRIES`), the hosts
 a manager's row names, and mise's hosts for a stated toolchain.
@@ -231,11 +257,13 @@ are owned by [Languages and tools](../../languages.md).
   in every process and thread. It prints code with `@babel/core@7.29.7` (`BABEL`), installed from npm without
   install scripts.
 - It runs the `tests` entries whose runner is one of `jest`, `mocha`, `node:test`, `npm`, `vitest`, `turbo`,
-  `lerna`, `playwright`, `bun` (`test_runners.JAVASCRIPT_RUNNERS`). Each run is the package's script, started with
-  npm whatever the package's manager:
+  `lerna`, `playwright`, `bun` (`test_runners.JAVASCRIPT_RUNNERS`). The recorder uses the
+  [manager of the restore](../../../adr/2026-12-22-run-recorded-package-tests-with-the-restore-manager.md)
+  for that package. A workspace member inherits its owner's manager. Explicit commands retain their arguments.
+  For a Node script the third argument is the manager and the fourth is the script name.
 
 ```sh
-NODE_OPTIONS="--require /daodan/state/in/javascript_record.js" taskset -c "$cpus" timeout -k 30 3600 npm run "$3"
+NODE_OPTIONS="--require /daodan/state/in/javascript_record.js" timeout -k 30 3600 "$3" run "$4"
 ```
 
 - The execution exports `TURBO_ENV_MODE=loose TURBO_FORCE=true TURBO_TELEMETRY_DISABLED=1 NX_DAEMON=false

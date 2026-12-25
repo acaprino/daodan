@@ -19,8 +19,8 @@ from unittest import mock
 
 import pytest
 
-from daodan.core import commands, dynamic
-from daodan.core.dynamic import app, runner
+from daodan.core import commands, dynamic, egress
+from daodan.core.dynamic import app, recipe
 from daodan.core.dynamic import python as python_observer
 from daodan.core.pipeline import plan as planning
 from daodan.core.premap import renovate
@@ -41,14 +41,8 @@ def project(tmp_path):
     return str(folder.resolve())
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "A slot the App shows ticked (a new slot preselected beside a saved choice) does not run on a replay, which runs "
-    "only the saved choice (F6, R3-21)"))
 def test_a_slot_shown_ticked_runs_on_a_replay(project):
-    """The person chose the start of `web`, then states a start for `api`. The plan marks the new slot `preselected`
-    and, since the saved choice leaves it out, the App shows it ticked (`pipeline.plan._listed`, the viewer's
-    `chosen ?? eligible`). A replay (`run_commands="chosen"`, the App's retry, MCP) runs `dynamic.picked`. Correct:
-    what is shown ticked is what runs."""
+    """A new Yes can include api. The saved plan for Retry must show that only web is approved."""
     record = commands.merged({"starts": [NPM_START]}, project)
     alternatives = dynamic.offered(None, record)
     commands.choose(project, dynamic.all_commands({dynamic.APP: alternatives}, []))
@@ -65,7 +59,8 @@ def test_a_slot_shown_ticked_runs_on_a_replay(project):
                              {"kind": one["kind"], "root": one["root"], "runner": None} not in none):
             ticked.add(one["root"])
     ran = {one["root"] for one in dynamic.picked(alternatives, choices)}
-    assert ticked == ran, {"shown": [(o["root"], o["source"], o["preselected"], o["chosen"]) for o in shown],
+    assert {one["root"] for one in dynamic.all_commands({dynamic.APP: alternatives}, [])} == {"web", "api"}
+    assert ticked == ran == {"web"}, {"shown": [(o["root"], o["source"], o["preselected"], o["chosen"]) for o in shown],
                            "ticked": sorted(ticked), "runs": sorted(ran)}
 
 
@@ -125,9 +120,6 @@ def test_each_preselected_suite_runs_or_has_a_receipt(tests):
                          "gaps": planned["gaps"]}
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "A nested pytest suite of the same source as the root's is dropped by the Python observer («collected by that "
-    "run») and is neither offered nor told (F6, R4-py2-1)"))
 def test_a_nested_pytest_suite_of_the_same_source_is_offered_or_told():
     """The project's files declare two pytest suites, the root's and one in `tests/fixture` (its own pyproject), both
     of source `project`. Correct: the inner suite is offered, or a gap says it is left to the root's run."""
@@ -144,6 +136,74 @@ def test_a_nested_pytest_suite_of_the_same_source_is_offered_or_told():
     told = [gap for gap in planned["gaps"] if "tests/fixture" in json.dumps(gap)]
     assert "tests/fixture" in {one["root"] for one in alternatives} or told, {
         "alternatives": [(o["root"], o["runner"], o["source"]) for o in alternatives], "gaps": planned["gaps"]}
+
+
+def test_an_empty_selection_blocks_declared_and_rediscovered_tests(tmp_path):
+    from daodan.core.dynamic import module_runtime
+
+    record = {"tests": [dict(PYTEST, argv=["pytest"])]}
+    (tmp_path / "pyproject.toml").write_text(PYPROJECT, encoding="utf-8")
+    one = {"root": ".", "family": "python"}
+    assert module_runtime.tests(record, one, tmp_path)
+    for choices in ([], [{"kind": "starts", "root": ".", "source": "project"}],
+                    [{"kind": "tests", "root": ".", "runner": "pytest", "source": None}]):
+        assert module_runtime.tests(record, one, tmp_path, choices) == []
+
+
+def test_suites_with_the_same_runner_keep_separate_approvals():
+    from daodan.core.dynamic import module_runtime
+
+    rows = [{"root": "pkg", "declared_in": f"pkg/package.json#scripts.{name}",
+             "runner": "jest", "argv": ["npm", "run", name]} for name in ("unit", "integration")]
+    chosen = dict(rows[1], kind="tests", source="project")
+    checks = module_runtime.tests({"tests": rows}, {"root": "pkg"}, choices=[chosen])
+    assert [row["argv"] for row in checks] == [chosen["argv"]]
+
+
+@pytest.mark.parametrize("runner,variants", [
+    ("cargo test", [["cargo", "test", "--all-features"], ["cargo", "test", "--no-default-features"]]),
+    ("vitest", [["npm", "run", "unit"], ["npm", "run", "integration"]]),
+])
+def test_before_start_only_the_selected_matrix_arguments_run(runner, variants):
+    from daodan.core.dynamic import module_runtime
+
+    tests = [{"root": "shop", "runner": runner, "source": "ci", "declared_in": "ci.yml#jobs.test.steps.2",
+              "argv": words} for words in variants]
+    choice = dict(tests[1], kind="tests")
+    checks = module_runtime.tests({"tests": tests}, {"root": "shop"}, choices=[choice])
+    assert [row["argv"] for row in checks] == [variants[1]]
+
+
+def test_a_python_selection_still_checks_the_original_declaration_before_start():
+    from daodan.core.dynamic import module_runtime
+
+    test = {**PYTEST, "source": "ci", "declared_in": "ci.yml#jobs.test.steps.2",
+            "argv": ["uv", "run", "pytest", "-q"]}
+    record = {"tests": [test]}
+    [choice] = dynamic.preselected(dynamic.offered(python_observer, record, ["pyproject.toml"], lambda rel: ""))
+    assert choice["argv"] != test["argv"]
+    checks = module_runtime.tests(record, {"root": "."}, choices=[choice])
+    assert [row["argv"] for row in checks] == [test["argv"]]
+
+    record["tests"].append({**test, "argv": ["poetry", "run", "pytest", "-q"]})
+    [ambiguous] = module_runtime.tests(record, {"root": "."}, choices=[choice])
+    assert ambiguous["path"] == test["declared_in"] and ambiguous["argv"] is None
+    assert not module_runtime.tests(record, {"root": "other"}, choices=[choice])
+
+
+@pytest.mark.parametrize("source", ["ci", "assistant"])
+def test_who_selected_a_suite_cannot_change_which_source_is_authorized(source):
+    from daodan.core.dynamic import module_runtime
+
+    suite = {"root": "pkg", "runner": "pytest", "declared_in": "ci.yml:3", "argv": ["pytest", "-q"]}
+    declared = {**suite, "source": source}
+    if source == "assistant":
+        declared.update(by=source, grade=commands.GRADES[source])
+    choice = {**suite, "kind": "tests", "source": source, "by": "flag"}
+    checks = module_runtime.tests({"tests": [declared]}, {"root": "pkg"}, choices=[choice])
+    assert [row["argv"] for row in checks] == [suite["argv"]]
+    assert not module_runtime.tests({"tests": [suite]}, {"root": "pkg"}, choices=[choice])
+    assert not module_runtime.tests({"tests": [declared]}, {"root": "pkg"}, choices=[{**choice, "argv": ["pytest"]}])
 
 
 def test_the_person_s_build_runs_before_the_person_s_start(project):
@@ -214,7 +274,7 @@ def ci(root: str, job: str) -> list[dict]:
 def run(tmp_path_factory):
     """Step 7's selection as `dynamic.run` makes it, with no observer planned (so the step says `runner_not_observed`
     for the person's test command): the App's «Yes» (`all_commands`, every eligible slot), the choices as
-    `commands.chosen` reads them back, `picked`, `_planned(..., keep_defaults=False)`, then `app.plan(...,
+    `commands.chosen` reads them back, `picked` for both suites and starts, then `app.plan(...,
     verify=True)` and `app.observe` in Kiri, as `app.explore` calls them."""
     base = tmp_path_factory.mktemp("selection")
     project = base / "proj"
@@ -245,10 +305,11 @@ def run(tmp_path_factory):
                         for one in every)]
     starts = dynamic.picked(found[dynamic.APP], choices)
     suites = [one for name, group in found.items() if name not in (dynamic.APP, dynamic.STAGES) for one in group]
-    verification = dynamic._planned(record, suites, dynamic.picked(suites, choices), keep_defaults=False)
-    planned = app.plan(verification, explore=True, verify=True, picked=starts, choices=choices, project=project)
+    planned = app.plan(record, explore=True, verify=True, picked=starts, choices=choices, project=project,
+                       checks=dynamic.picked(suites, choices))
     out = base / "runs"
-    seen = app.observe(project, planned, out)
+    with egress.analysis(str(project), allow_all_hosts=True):
+        seen = app.observe(project, planned, out)
     logs = {str(path.relative_to(out)): path.read_text(encoding="utf-8", errors="replace")[-3000:]
             for path in sorted(out.rglob("*")) if path.is_file()
             and (path.suffix == ".log" or path.name == "findings-selection-signal")}
@@ -263,14 +324,17 @@ def row(run, root: str) -> dict:
     return one
 
 
-def named(run, name: str) -> dict:
-    return {key: text for key, text in run["logs"].items() if Path(key).name == name}
+def startup_logs(run, root: str) -> dict:
+    number = run["numbers"][root]
+    module = None
+    if run["planned"]["beside"].get("per_app"):
+        module, number = f"module-{number}", 0
+    names = {f"app-{number}.log", f"driver-{number}.log"}
+    return {key: text for key, text in run["logs"].items() if Path(key).name in names
+            and (module is None or module in Path(key).parts)}
 
 
 @NEEDS_KIRI
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "A person's test command that step 7 says is not observed (`runner_not_observed`, «does not run») still runs in "
-    "the module verification (F6, R2-3)"))
 def test_real_kiri_a_command_said_not_to_run_is_neither_chosen_nor_run(run):
     """An HTTP start in `web/` and `./scripts/check.sh` (the person's row, which no observer takes), a second start in
     `api/`, and the App's «Yes». Correct: the script is not among the choices and does not run (no signal in the logs,
@@ -285,9 +349,6 @@ def test_real_kiri_a_command_said_not_to_run_is_neither_chosen_nor_run(run):
 
 
 @NEEDS_KIRI
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "A failing test command the person never chose keeps the start the person chose from starting "
-    "(`app_not_started`) (F6, R2-3)"))
 def test_real_kiri_the_start_the_person_chose_starts(run):
     """Same run. Correct: the start chosen in `web/` is `ready`, with no `app_not_started` for a test nobody chose."""
     web = row(run, "web")
@@ -303,13 +364,10 @@ def test_real_kiri_the_other_chosen_start_runs(run):
 
 
 @NEEDS_KIRI
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "The variables of one module's CI test step reach the starts of every module, the last one winning (F6, R2-3)"))
 def test_real_kiri_a_start_does_not_receive_the_ci_variables_of_another_module(run):
     """`ua/` and `ub/` with the CI steps of their tests at `MODE=ua-ci` and `MODE=ub-ci`; no test chosen. Correct: the
     start of `ua` does not get the `MODE` of `ub`'s job (its own at most, or none)."""
-    number = run["numbers"]["ua"]
-    logs = {**named(run, f"app-{number}.log"), **named(run, f"driver-{number}.log")}
+    logs = startup_logs(run, "ua")
     started = [line for text in logs.values() for line in text.splitlines() if "UA-START MODE=" in line]
     if not started:
         pytest.fail(f"setup: the start of ua printed no MODE: {logs}")
@@ -317,8 +375,6 @@ def test_real_kiri_a_start_does_not_receive_the_ci_variables_of_another_module(r
 
 
 @NEEDS_KIRI
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "Test commands that were never offered nor chosen run in the module verification (F6, R2-3 and R2-RUN-1)"))
 def test_real_kiri_tests_that_were_never_offered_do_not_run(run):
     """Same run: the `npm test` of `ua/` and `ub/` were never offered (no observer planned) nor chosen. Correct: they do
     not run in the verification."""
@@ -369,9 +425,6 @@ def test_a_saved_ci_choice_does_not_run_another_command_at_the_same_place():
     assert dynamic.picked([moved], [choice]) == []
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "For a run with no `declared_in`, the App shows the suite's CI step chosen and `resolve_env` gives it, while the "
-    "default run computes its steps apart and runs none (C12.4, R1-E.3)"))
 def test_the_steps_shown_chosen_are_the_steps_that_run():
     """A jest suite with `npm ci` before it in CI, run by the observer as `{root: ".", runner: "node"}`. Correct: the
     steps the App shows chosen are those the default run runs."""
@@ -381,12 +434,14 @@ def test_the_steps_shown_chosen_are_the_steps_that_run():
     bundle = dynamic.variables_of(record, None, "tests", ".", "node")
     shown = [step["declared_in"] for step in bundle["ci_steps"] if step["chosen"]]
     resolved, _ = dynamic._test_context(record, None, {"root": ".", "runner": "node"}, None, {}, {})
-    assert [step["declared_in"] for step in resolved["steps"]] == shown, {"shown": shown, "run": resolved["steps"]}
+    assert [step["declared_in"] for step in resolved["steps"]] == shown == []
+    exact = {"root": ".", "runner": "node", "declared_in": suite}
+    bundle = dynamic.variables_of(record, None, "tests", ".", "node", declared_in=suite)
+    resolved, _ = dynamic._test_context(record, None, exact, None, {}, {})
+    assert [step["declared_in"] for step in resolved["steps"]] == [
+        step["declared_in"] for step in bundle["ci_steps"] if step["chosen"]] == ["ci.yml#jobs.t.steps.1"]
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "A CI installation linked to no suite is offered only to the module of its own folder, so in a monorepo with no "
-    "module at the root it is offered to none (R1-E.4)"))
 def test_an_unlinked_install_of_the_root_is_offered_to_a_module_below_it():
     """`apt-get install libgtk-3-dev` in a root job with no test step, and a start in `apps/desktop`. Correct: the
     start is offered the install, not preselected."""
@@ -394,6 +449,16 @@ def test_an_unlinked_install_of_the_root_is_offered_to_a_module_below_it():
                                                   "ci.yml#jobs.t.steps.1")]}
     offered = dynamic.variables_of(record, None, "starts", "apps/desktop")["ci_steps"]
     assert [(step["packages"], step["preselected"]) for step in offered] == [(["libgtk-3-dev"], False)], offered
+    app = {"root": "apps/desktop"}
+    assert not recipe.Needs(record).together([app])["steps"]
+    choice = {"kind": "starts", **app, "ci_steps": [offered[0]["declared_in"]]}
+    [installed] = recipe.Needs(record, choices=[choice]).together([app])["steps"]
+    assert installed["packages"] == ["libgtk-3-dev"] and installed["cwd"] == "."
+    [original] = record["ci_steps"]
+    for other in ({"tests": "root-suite"}, {"proposed_by": "assistant"}, {"cwd": "apps/client"},
+                  {"project": True}, {"unresolved": True}):
+        record["ci_steps"] = [{**original, **other}]
+        assert not recipe.Needs(record, choices=[choice]).together([app])["steps"]
 
 
 def test_the_preselected_ci_run_is_what_runs_beside_two_proposals():
@@ -417,21 +482,63 @@ def test_the_preselected_ci_run_is_what_runs_beside_two_proposals():
     assert [run["declared_in"] for run in planned["runs"]] == [ci], planned["runs"]
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "The variables a CI test step gives its tests (`RAILS_ENV=test`) are the default profile of the start of the "
-    "same folder too, so the app starts as the tests do (C11.3, R3-C.3)"))
 def test_a_start_does_not_take_the_variables_of_the_ci_test_step_by_default():
     """`pytest` with `env: {RAILS_ENV: test}` in CI, and a start in the same folder. Correct: the start gets no
     variable by default."""
     record = ci_record({"jobs": {"check": ubuntu_job({"run": "pytest", "env": {"RAILS_ENV": "test"}})}}, [PYTEST])
     bundle = dynamic.variables_of(record, None, "starts", ".")
     assert dynamic.resolve_env(bundle, record)["env"] == {}
-    assert runner.beside(record, [{"root": "."}])["env"] == {}
+    assert recipe.Needs(record).together([{"root": "."}])["env"] == {}
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "The variables of a CI job linked to no suite count as the exact folder's for every folder, so they are "
-    "preselected for any start (C11.3, R3-C.3)"))
+def test_unbound_job_settings_are_private_options_only_for_a_suite_in_its_folder():
+    doc = {"env": {"MODE": "common"}, "jobs": {"check": ubuntu_job(
+        {"run": "./tools/check", "working-directory": "cart"},
+        {"run": "./other", "working-directory": "excluded", "daodanUbuntu": False},
+        env={"MODE": "test-mode-literal", "WORKERS": 2, "FROM_CI": "${{ secrets.VALUE }}",
+             "bad name": "unusable"})}}
+    record = ci_record(doc)
+    source = "ci-job:" + WORKFLOW + "#jobs.check"
+    chosen = {"kind": "tests", "root": "cart", "runner": "tool", "source": "project",
+              "declared_in": "steps.md:1", "argv": ["tool", "test"], "env": {"MODE": source}}
+    for kind, root in (("starts", "cart"), ("tests", "."), ("tests", "excluded")):
+        assert not dynamic.variables_of(record, None, kind, root)["items"]
+    for choice in (None, {"env_profile": "ci"}):
+        bundle = dynamic.variables_of(record, None, "tests", "cart", "tool", choice=choice)
+        assert {item["name"] for item in bundle["items"]} == {"MODE", "WORKERS"}
+        assert all(item["options"][0]["kind"] == "ci-job" and item["options"][0]["hidden"]
+                   for item in bundle["items"])
+        assert all(item["chosen"] is item["preselected"] is None for item in bundle["items"])
+        assert "test-mode-literal" not in json.dumps(bundle) and not bundle["profiles"]
+        assert not dynamic.resolve_env(bundle, record)["secret_env"]
+    assert dynamic.private_choice(chosen)
+    context, _ = dynamic._test_context(record, None, chosen, [chosen], {}, [])
+    assert context["secret_env"] == {"MODE": "test-mode-literal"} and not context["env"]
+    replaced, _ = dynamic._test_context(record, None, {**chosen, "argv": ["tool", "other"]}, [chosen], {}, [])
+    assert not replaced["secret_env"]
+
+
+def test_a_job_without_a_bound_suite_cannot_change_defaults_or_grant_steps():
+    doc = {"jobs": {
+        "normal": ubuntu_job({"run": "pytest", "env": {"MODE": "linked"}}),
+        "extra": ubuntu_job("./scripts/test", env={"MODE": "alternate", "X": "explicit"}),
+        "foreign": ubuntu_job("./run", env={"UNAVAILABLE": "mac"}, daodanUbuntu=False),
+        "unknown": ubuntu_job("./run", env={"UNRESOLVED": "maybe"}, daodanUbuntu=None)}}
+    record = ci_record(doc, [PYTEST])
+    for choice in (None, {"env_profile": "ci"}):
+        bundle = dynamic.variables_of(record, None, "tests", ".", "pytest", choice=choice,
+                                      declared_in=PYTEST["declared_in"])
+        items = {item["name"]: item for item in bundle["items"]}
+        assert set(items) == {"MODE", "X"} and len(items["MODE"]["options"]) == 2
+        resolved = dynamic.resolve_env(bundle, record)
+        assert resolved["env"] == {"MODE": "linked"}
+        assert not resolved["steps"] and not resolved["secret_env"]
+    stale = {"env": {"MODE": "ci-job:" + WORKFLOW + "#jobs.removed"}}
+    bundle = dynamic.variables_of(record, None, "tests", ".", "pytest", choice=stale,
+                                  declared_in=PYTEST["declared_in"])
+    assert not dynamic.resolve_env(bundle, record)["env"]
+
+
 def test_the_variables_of_a_job_without_a_suite_are_not_preselected_for_another_folder():
     """Job `e2e` runs `./run-e2e.sh` with `X=1` and a postgres service; a start in `some/other/folder`. Correct: `X`
     is offered as another folder's and not given."""
@@ -441,56 +548,80 @@ def test_the_variables_of_a_job_without_a_suite_are_not_preselected_for_another_
     assert dynamic.resolve_env(bundle, record)["env"] == {}, bundle["items"]
 
 
-def test_documents_that_every_ci_service_starts_beside_every_start():
-    """Job `api` (postgres 16) and job `worker` (redis, postgres 13): a start in `web`, which no job names, gets
-    postgres and redis, and the gap that two jobs give `postgres` apart."""
-    # Open decision D4: whether several modules share one container (APT, variables, services, with conflicts told)
-    # or run apart; which services a start gets follows it.
+def test_ci_services_follow_the_job_of_the_module_being_started():
+    """The API and worker use different PostgreSQL versions. An unrelated web start needs neither."""
     api = {"runner": "pytest", "root": "api", "declared_in": "api/pyproject.toml"}
+    worker = {"runner": "pytest", "root": "worker", "declared_in": "worker/pytest.ini"}
     doc = {"jobs": {"api": ubuntu_job({"run": "pytest", "working-directory": "api"},
                                       services={"postgres": {"image": "postgres:16"}}),
-                    "worker": ubuntu_job("./worker-tests.sh", services={"redis": {"image": "redis:7"},
-                                                                       "postgres": {"image": "postgres:13"}})}}
-    beside = runner.beside(ci_record(doc, [api]), [{"root": "web"}])
-    assert [service["name"] for service in beside["services"]] == ["postgres", "redis"]
-    assert [gap["kind"] for gap in beside["gaps"]] == ["service_unavailable"]
+                    "worker": ubuntu_job({"run": "pytest", "working-directory": "worker"},
+                                         services={"redis": {"image": "redis:7"}, "postgres": {"image": "postgres:13"}})}}
+    record = ci_record(doc, [api, worker])
+    web = recipe.Needs(record).together([{"root": "web"}])
+    assert not web["services"] and not web["paths"] and not web["gaps"]
+    pair = recipe.Needs(record).together([{"root": "api"}, {"root": "worker"}])
+    first, second = pair["per_app"]
+    assert [s["image"] for s in first["services"]] == ["postgres:16"]
+    assert {s["image"] for s in second["services"]} == {"postgres:13", "redis:7"}
+    assert not any(g["kind"] == "service_unavailable" for g in pair["gaps"])
+    assert "jobs.worker" in second["paths"]["postgres"]
+    plans = dynamic.service_plans(record, ["api", "worker", "web"])
+    assert plans["api"]["services"] == first["services"]
+    assert plans["worker"]["services"] == second["services"]
+    assert not plans["web"]["services"]
 
 
-def test_documents_that_the_starts_of_several_modules_get_one_environment():
-    """`api` and `web` each have a CI test step with its own `PORT` (8000, 3000): each start alone resolves its own,
-    and together they get one environment that holds `web`'s."""
-    # Open decision D4: whether several modules share one container (variables, with conflicts told) or run apart;
-    # whether each start keeps its own `PORT` follows it. Today the only gap naming `PORT` is the tests' conflict.
+def test_a_compose_step_supplies_only_its_suite_and_the_default_job_keeps_no_other_values():
+    path = WORKFLOW + "#jobs.build.steps."
+    record = {"tests": [{"root": "lib", "declared_in": "lib/pytest.ini"}],
+              "services": [{"declared_in": path + "1.services.api", "name": "api", "image": "example:1",
+                            "job_env": {"API_PORT": "5500"}}],
+              "ci_steps": [{"declared_in": path + "2", "tests": "lib/pytest.ini", "test": True}]}
+    for root in ("lib", ".", "web"):
+        resolved = recipe.Needs(record, choices=[]).together([{"root": root}])
+        assert bool(resolved["services"]) == (root == "lib")
+        assert resolved["env"] == ({"API_PORT": "5500"} if root == "lib" else {})
+
+
+def test_an_unbound_job_does_not_make_the_frontend_depend_on_its_database():
+    record = ci_record({"jobs": {"db": ubuntu_job("./db-test", services={"db": {"image": "postgres:16"}},
+                                                 env={"SCHEMA": "database"})}})
+    web = recipe.Needs(record).together([{"root": "client"}])
+    assert not web["services"] and not web["env"]
+    assert [s["name"] for s in recipe.Needs(record).together([{"root": "."}])["services"]] == ["db"]
+
+
+def test_ci_test_ports_belong_to_their_suites_and_do_not_leak_into_starts():
     record = {"tests": [{"root": "api", "runner": "pytest", "declared_in": "api/pyproject.toml"},
                         {"root": "web", "runner": "jest", "declared_in": "web/package.json"}],
               "ci_steps": [{"declared_in": WORKFLOW + "#jobs.api.steps.1", "tests": "api/pyproject.toml", "test": True,
                             "env": {"PORT": "8000"}},
                            {"declared_in": WORKFLOW + "#jobs.web.steps.1", "tests": "web/package.json", "test": True,
                             "env": {"PORT": "3000"}}]}
-    for root, value in (("api", "8000"), ("web", "3000")):
-        assert dynamic.resolve_env(dynamic.variables_of(record, None, "starts", root), record)["env"] == {"PORT": value}
-    assert runner.beside(record, [{"root": "api"}, {"root": "web"}], choices=[])["env"] == {"PORT": "3000"}
+    for root, tool, value in (("api", "pytest", "8000"), ("web", "jest", "3000")):
+        suite = dynamic.variables_of(record, None, "tests", root, tool)
+        assert dynamic.resolve_env(suite, record)["env"] == {"PORT": value}
+        assert dynamic.resolve_env(dynamic.variables_of(record, None, "starts", root), record)["env"] == {}
+        explicit = dynamic.variables_of(record, None, "starts", root, choice={"env_profile": "ci"})
+        assert dynamic.resolve_env(explicit, record)["env"] == {"PORT": value}
+    assert recipe.Needs(record, choices=[]).together([{"root": "api"}, {"root": "web"}])["env"] == {}
 
 
-def test_documents_that_the_suite_of_a_folder_with_a_start_runs_twice():
+def test_the_selected_suite_runs_in_both_the_observer_and_the_start_environment():
     """A pytest suite and a start in `.`: the Python observer plans the suite, and the app's plan verifies the same
     suite again before the start."""
-    # Open decision D3: whether the module's verification stays a run of its own, gated on the tests, or reuses the
-    # observers' outcome.
     start = {"root": ".", "mode": "start", "runner": "npm", "argv": ["npm", "run", "start"],
              "declared_in": "package.json#scripts.start", "port": None, "needs_build": False}
     record = {"starts": [start], "tests": [dict(PYTEST)]}
     observed = dynamic.picked(dynamic.offered(python_observer, record, ["pyproject.toml"], lambda rel: ""), None)
     assert [(one["runner"], one["declared_in"]) for one in observed] == [("pytest", "pyproject.toml")]
-    [planned] = app.plan(record, verify=True)["apps"]
+    [planned] = app.plan(record, verify=True, checks=observed)["apps"]
     assert [row["path"] for row in planned["verify"]] == ["pyproject.toml"]
+    assert app.plan(record, verify=True, checks=[])["apps"][0]["verify"] == []
 
 
 # -------------------------------------------------------------------------------- who states a command
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "Confirming a command another person stated rewrites the row under the confirming person's name, so the row "
-    "that counts no longer says who wrote the command (C06.4, R2-B.11)"))
 def test_a_confirmation_keeps_who_wrote_the_command(tmp_path, monkeypatch):
     """Bruno states `npm run serve` for `web`; Alice, on a computer that approved nothing, confirms it. Correct: the
     confirmed row still names Bruno."""
@@ -506,7 +637,12 @@ def test_a_confirmation_keeps_who_wrote_the_command(tmp_path, monkeypatch):
     if received.get("author") != "Bruno":
         pytest.fail(f"setup: the stated row does not name Bruno: {received}")
     [confirmed] = commands.confirm(checkout, "starts", "web")
-    assert "Bruno" in json.dumps(confirmed), confirmed
+    assert confirmed["written_by"] == "Bruno" and confirmed["author"] == "Alice"
+    assert commands.listed(checkout) == [confirmed] and confirmed["grade"] == "confermato"
+    [offered] = dynamic.offered(None, commands.merged({}, checkout))
+    assert offered["written_by"] == "Bruno" and offered["author"] == "Alice"
+    [edited] = commands.set(checkout, {"kind": "starts", "root": "web", "argv": ["npm", "start"]}, "user")
+    assert "written_by" not in edited and edited["author"] == "Alice"
 
 
 def test_documents_that_a_person_cannot_state_an_installation(tmp_path):

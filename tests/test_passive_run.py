@@ -36,7 +36,8 @@ class Phases:
         if kw.get("copy"):
             with tarfile.open(kw["copy"]) as bundle:
                 files = {m.name: bundle.extractfile(m).read() for m in bundle.getmembers() if m.isfile()}
-        self.seen.append({"name": name, "files": files, **kw})
+        # `resolver`: what the real phase adds to its create line for that network (`container.resolver`)
+        self.seen.append({"name": name, "files": files, "resolver": container.resolver(kw["network"]), **kw})
         if self.error and name.startswith(self.error):
             raise RuntimeError("the engine refused")
         log = self.out / f"{name}.log"
@@ -84,7 +85,9 @@ def visit(tmp_path, phases, *, cause=None, killed=0, marked=True, supported=True
         routed.append(kw)
         yield {"cause": cause} if cause else {"router": "container:router", "scanner": "zap-box", "key": KEY}
 
+    # the pod's network has the run's proxy as its resolver, as `container.run` leaves it for whoever joins the pod
     with mock.patch.object(container, "phase", phases), mock.patch.object(container, "pin"), \
+            mock.patch.dict(container.RESOLVERS, {"container:pod": "daodan-dns-t"}), \
             mock.patch.object(zap, "supported", return_value=supported), mock.patch.object(zap, "route", route), \
             mock.patch.object(zap, "killed", return_value=killed), mock.patch.object(zap, "peak", return_value=PEAK), \
             mock.patch.object(passive_run, "browser_copy", side_effect=lambda target, secret: fake_copy(target, secret)), \
@@ -145,7 +148,9 @@ def test_a_route_that_cannot_be_laid_makes_one_ordinary_visit_and_says_not_start
     verdict, _ = visit(tmp_path, phases, cause=given.get("cause"), supported=given.get("supported", True))
     assert verdict["gap"] == "passive_scan_not_started" and cause in verdict["detail"]
     [browser] = phases.named("browser")
-    assert browser["network"] == "container:pod" and browser["env"]["HTTP_PROXY"] == "http://proxy:3128"
+    assert browser["network"] == "container:pod" and not any("_proxy" in key.lower() for key in browser["env"])
+    _, mount = browser["resolver"]  # its way out is the resolver of the pod's network, never a variable
+    assert "src=daodan-dns-t," in mount and "volume-subpath=resolv.conf" in mount and mount.endswith(",readonly")
     assert "DAODAN_ZAP_PROXY" not in browser["env"] and "work/secret" not in browser["files"]
     assert not phases.named("reader")
 

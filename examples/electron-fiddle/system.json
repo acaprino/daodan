@@ -3,7 +3,7 @@
  "root": "electron-fiddle",
  "scope": "sistema",
  "commit": "3d6d12b2ee55b8e61a108d731adf25cde013d54f",
- "made": "2026-12-02",
+ "made": "2026-12-23",
  "nodes": [
   {
    "name": "Electron Fiddle",
@@ -25,7 +25,10 @@
    "members": [
     "packages/app/src/main/index.ts",
     "packages/app/src/preload",
-    "packages/app/forge.config.ts"
+    "packages/app/forge.config.ts",
+    "packages/app/src/main/run/service.ts",
+    "packages/app/src/main/run/execute.ts",
+    "packages/app/src/main/run/process.ts"
    ],
    "what": "Electron app initializes the platform, settings and document windows.",
    "proof": [
@@ -170,6 +173,53 @@
    "family": "provider",
    "role": "CI and distribution automation",
    "mode": "GitHub Actions workflow"
+  },
+  {
+   "name": "Fiddle GitHub service",
+   "type": "funzionalità",
+   "inside": "Electron Fiddle",
+   "members": [
+    "packages/app/src/main/github"
+   ],
+   "what": "Per-window IPC handlers for GitHub accounts and gist operations.",
+   "proof": [
+    {
+     "at": "packages/app/src/main/github/ipc.ts:40",
+     "has": "github.signIn("
+    }
+   ]
+  },
+  {
+   "name": "GitHub",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "github",
+   "family": "provider",
+   "role": "GitHub accounts, gists and release artifacts.",
+   "mode": "HTTPS",
+   "what": "GitHub accounts, gists and release artifacts.",
+   "proof": [
+    {
+     "at": ".github/workflows/release.yml:233",
+     "has": "--from-dry-run"
+    }
+   ]
+  },
+  {
+   "name": "Sentry",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "sentry",
+   "family": "provider",
+   "role": "Release notification and source map uploads.",
+   "mode": "HTTPS",
+   "what": "Release notification and source map uploads.",
+   "proof": [
+    {
+     "at": ".github/workflows/release.yml:258",
+     "has": "getsentry/action-release@"
+    }
+   ]
   }
  ],
  "flows": [
@@ -207,9 +257,9 @@
      "from": "Local application storage",
      "to": "Settings service",
      "kind": "legge",
-     "data": "Read settings.json",
-     "cite": "packages/app/src/main/settings/index.ts:61",
-     "has": "settings.json"
+     "data": "Read the settings file if present.",
+     "cite": "packages/app/src/main/persistence/json-store.ts:242",
+     "has": "fs.readFileSync(file"
     },
     {
      "from": "Fiddle desktop app",
@@ -218,6 +268,30 @@
      "data": "Start document window lifecycle",
      "cite": "packages/app/src/main/index.ts:122",
      "has": "await startDocuments()"
+    },
+    {
+     "from": "Settings service",
+     "to": "Settings service",
+     "kind": "trasforma",
+     "data": "Use defaults when no file exists.",
+     "cite": "packages/app/src/main/persistence/json-store.ts:176",
+     "has": "return empty"
+    },
+    {
+     "from": "Settings service",
+     "to": "Settings service",
+     "kind": "trasforma",
+     "data": "Use a backup or defaults in read-only mode on a read error.",
+     "cite": "packages/app/src/main/persistence/json-store.ts:185",
+     "has": "readOnly: true"
+    },
+    {
+     "from": "Settings service",
+     "to": "Settings service",
+     "kind": "trasforma",
+     "data": "Schedule a rewrite after recovering corrupt data from a backup.",
+     "cite": "packages/app/src/main/persistence/json-store.ts:160",
+     "has": "if (loaded.recovered) schedule()"
     }
    ],
    "entries": [
@@ -251,8 +325,8 @@
      "to": "Fiddle editor",
      "kind": "attiva",
      "data": "Change a file in the Fiddle editor",
-     "cite": "packages/app/src/renderer/editor/models.ts:81",
-     "has": "documentsApi.EditFile"
+     "cite": "packages/app/src/renderer/editor/models.ts:113",
+     "has": "model.onDidChangeContent("
     },
     {
      "from": "Fiddle editor",
@@ -266,9 +340,33 @@
      "from": "Document service",
      "to": "Fiddle editor",
      "kind": "trasferisce",
-     "data": "Return the updated document revision",
-     "cite": "packages/app/src/ipc/fiddle.eipc:132",
-     "has": "fiddleRev: number) -> number"
+     "data": "After updating the document mirror without changing dirty status, return the current window revision.",
+     "cite": "packages/app/src/main/documents/service.ts:687",
+     "has": "return revOf(windowId)"
+    },
+    {
+     "from": "Document service",
+     "to": "Fiddle editor",
+     "kind": "trasferisce",
+     "data": "An edit for a stale document or unchanged text leaves the revision unchanged.",
+     "cite": "packages/app/src/main/documents/service.ts:678",
+     "has": "return revOf(windowId)"
+    },
+    {
+     "from": "Document service",
+     "to": "Fiddle editor",
+     "kind": "trasferisce",
+     "data": "Commit when the dirty flag or set of dirty files changes and return the resulting revision.",
+     "cite": "packages/app/src/main/documents/service.ts:683",
+     "has": "return commit(windowId, next)"
+    },
+    {
+     "from": "Fiddle editor",
+     "to": "Fiddle editor",
+     "kind": "trasforma",
+     "data": "On failure, requeue the edit for the next flush if the model still exists.",
+     "cite": "packages/app/src/renderer/editor/models.ts:91",
+     "has": "pendingEdits.add(name)"
     }
    ],
    "entries": [
@@ -281,7 +379,7 @@
    "effects": [
     {
      "node": "Fiddle editor",
-     "what": "Renderer receives the document edit revision"
+     "what": "Handle success without consuming the revision number. Failed requests can be retried on a later flush."
     }
    ]
   },
@@ -310,7 +408,7 @@
      "from": "Electron version installer",
      "to": "Electron binary distribution",
      "kind": "chiama",
-     "data": "Request the matching Electron release binary",
+     "data": "Request the release binary when no usable local installation or cached archive is available.",
      "cite": "packages/core/src/installer.ts:402",
      "has": "electronDownload(version"
     },
@@ -321,6 +419,30 @@
      "data": "Move the unpacked version into its cache location",
      "cite": "packages/core/src/installer.ts:562",
      "has": "renameIntoPlace(tmp, dir)"
+    },
+    {
+     "from": "Local application storage",
+     "to": "Electron version installer",
+     "kind": "legge",
+     "data": "Reuse an existing executable before downloading.",
+     "cite": "packages/core/src/installer.ts:542",
+     "has": "fs.existsSync(exec)"
+    },
+    {
+     "from": "Electron version installer",
+     "to": "Local application storage",
+     "kind": "scrive",
+     "data": "Cache a newly downloaded archive.",
+     "cite": "packages/core/src/installer.ts:464",
+     "has": "rename(await this.download"
+    },
+    {
+     "from": "Electron version installer",
+     "to": "Local application storage",
+     "kind": "scrive",
+     "data": "On extraction failure other than cancellation, try to remove the source archive so it can be downloaded again.",
+     "cite": "packages/core/src/installer.ts:569",
+     "has": "removeBestEffort(source)"
     }
    ],
    "entries": [
@@ -379,6 +501,354 @@
      "what": "Records test status on the platform matrix"
     }
    ]
+  },
+  {
+   "name": "Publish a tagged desktop release",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Github Actions",
+    "Build and test automation",
+    "GitHub",
+    "Sentry"
+   ],
+   "arrows": [
+    {
+     "from": "Github Actions",
+     "to": "Build and test automation",
+     "data": "start release preparation on matching tags",
+     "kind": "attiva",
+     "cite": ".github/workflows/release.yml:6",
+     "has": "'v*'"
+    },
+    {
+     "from": "Build and test automation",
+     "to": "Build and test automation",
+     "data": "stage macOS artifacts without publishing",
+     "kind": "trasforma",
+     "cite": ".github/workflows/release.yml:73",
+     "has": "--dry-run"
+    },
+    {
+     "from": "Build and test automation",
+     "to": "Build and test automation",
+     "data": "stage Linux artifacts without publishing",
+     "kind": "trasforma",
+     "cite": ".github/workflows/release.yml:88",
+     "has": "--dry-run"
+    },
+    {
+     "from": "Build and test automation",
+     "to": "Build and test automation",
+     "data": "stage Windows artifacts without publishing",
+     "kind": "trasforma",
+     "cite": ".github/workflows/release.yml:159",
+     "has": "--dry-run"
+    },
+    {
+     "from": "Build and test automation",
+     "to": "GitHub",
+     "data": "publish the staged artifacts",
+     "kind": "chiama",
+     "cite": ".github/workflows/release.yml:233",
+     "has": "--from-dry-run"
+    },
+    {
+     "from": "Build and test automation",
+     "to": "Sentry",
+     "data": "upload renderer source maps",
+     "kind": "chiama",
+     "cite": ".github/workflows/release.yml:258",
+     "has": "getsentry/action-release@"
+    },
+    {
+     "from": "Build and test automation",
+     "to": "Sentry",
+     "data": "notify the production release",
+     "kind": "chiama",
+     "cite": ".github/workflows/release.yml:267",
+     "has": "getsentry/action-release@"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Github Actions",
+     "kind": "evento del repository",
+     "what": "Version tag push"
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "what": "The release job publishes the staged artifacts."
+    },
+    {
+     "node": "Sentry",
+     "what": "Source maps and release information submitted."
+    }
+   ]
+  },
+  {
+   "name": "Sign in to GitHub from Fiddle",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Developer",
+    "Fiddle GitHub service",
+    "GitHub",
+    "Local application storage"
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Fiddle GitHub service",
+     "data": "submit the account token to the sign-in handler",
+     "kind": "attiva",
+     "cite": "packages/app/src/main/github/ipc.ts:40",
+     "has": "github.signIn("
+    },
+    {
+     "from": "Fiddle GitHub service",
+     "to": "GitHub",
+     "data": "verify the account before saving it",
+     "kind": "chiama",
+     "cite": "packages/app/src/main/github/service.ts:171",
+     "has": "verifyToken()"
+    },
+    {
+     "from": "Fiddle GitHub service",
+     "to": "Local application storage",
+     "data": "write protected credentials when storage policy allows",
+     "kind": "scrive",
+     "cite": "packages/app/src/main/github/credentials.ts:113",
+     "has": "writeAtomic("
+    },
+    {
+     "from": "Fiddle GitHub service",
+     "to": "Fiddle GitHub service",
+     "data": "keep the signed-in session even if persistence fails",
+     "kind": "trasforma",
+     "cite": "packages/app/src/main/github/service.ts:181",
+     "has": "this.#setSignedIn("
+    },
+    {
+     "from": "Fiddle GitHub service",
+     "to": "Developer",
+     "data": "return the account name and persistence status",
+     "kind": "trasferisce",
+     "cite": "packages/app/src/main/github/service.ts:182",
+     "has": "return { login, persisted }"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "GitHub sign-in"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Developer",
+     "what": "Verified account and persistence status returned."
+    }
+   ]
+  },
+  {
+   "name": "Publish a gist from the editor",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Developer",
+    "Fiddle GitHub service",
+    "GitHub"
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Fiddle GitHub service",
+     "data": "publish the current document",
+     "kind": "attiva",
+     "cite": "packages/app/src/main/github/ipc.ts:53",
+     "has": "github.publish("
+    },
+    {
+     "from": "Fiddle GitHub service",
+     "to": "GitHub",
+     "data": "create a single gist when no template is supplied",
+     "kind": "chiama",
+     "cite": "packages/app/src/main/github/service.ts:332",
+     "has": "client.createGist("
+    },
+    {
+     "from": "Fiddle GitHub service",
+     "to": "GitHub",
+     "data": "alternatively publish a template as the initial revision",
+     "kind": "chiama",
+     "cite": "packages/app/src/main/github/service.ts:333",
+     "has": "client.createGist("
+    },
+    {
+     "from": "Fiddle GitHub service",
+     "to": "GitHub",
+     "data": "update the newly created gist with current files",
+     "kind": "chiama",
+     "cite": "packages/app/src/main/github/service.ts:338",
+     "has": "client.updateGist("
+    },
+    {
+     "from": "Fiddle GitHub service",
+     "to": "Developer",
+     "data": "return the saved ID and URL",
+     "kind": "trasferisce",
+     "cite": "packages/app/src/main/github/service.ts:234",
+     "has": "url: saved.url"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Publish a gist"
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "what": "Gist created, optionally with a second revision."
+    }
+   ]
+  },
+  {
+   "name": "Sign out and clear GitHub credentials",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Developer",
+    "Fiddle GitHub service",
+    "Local application storage"
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Fiddle GitHub service",
+     "data": "request GitHub sign-out",
+     "kind": "attiva",
+     "cite": "packages/app/src/main/github/ipc.ts:29",
+     "has": "github.signOut()"
+    },
+    {
+     "from": "Fiddle GitHub service",
+     "to": "Local application storage",
+     "data": "remove the locally persisted credentials",
+     "kind": "scrive",
+     "cite": "packages/app/src/main/github/credentials.ts:105",
+     "has": "await rm("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Sign out"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Local application storage",
+     "what": "Stored account credentials removed."
+    }
+   ]
+  },
+  {
+   "name": "Run a trusted fiddle with the selected Electron version",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Fiddle desktop app",
+    "Document service"
+   ],
+   "entries": [
+    {
+     "node": "Fiddle desktop app",
+     "kind": "comando",
+     "what": "Run the current fiddle in the desktop app."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Fiddle desktop app",
+     "to": "Document service",
+     "kind": "chiama",
+     "data": "Ask the document service whether this operation is trusted.",
+     "cite": "packages/app/src/main/run/service.ts:343",
+     "has": "documents.ensureTrusted("
+    },
+    {
+     "from": "Fiddle desktop app",
+     "to": "Fiddle desktop app",
+     "kind": "trasforma",
+     "data": "Refuse before launching anything when approval was denied.",
+     "cite": "packages/app/src/main/run/service.ts:347",
+     "has": "if (!trust.approved)"
+    },
+    {
+     "from": "Fiddle desktop app",
+     "to": "Fiddle desktop app",
+     "kind": "trasforma",
+     "data": "Resolve the requested version and create a run directory.",
+     "cite": "packages/app/src/main/run/service.ts:351",
+     "has": "this.#resolveElectron("
+    },
+    {
+     "from": "Fiddle desktop app",
+     "to": "Fiddle desktop app",
+     "kind": "trasforma",
+     "data": "Write the fiddle files to the temporary application directory.",
+     "cite": "packages/app/src/main/run/execute.ts:90",
+     "has": "await writeRunApp("
+    },
+    {
+     "from": "Fiddle desktop app",
+     "to": "Fiddle desktop app",
+     "kind": "trasforma",
+     "data": "Only when dependencies are present, install modules with the selected package manager.",
+     "cite": "packages/app/src/main/run/execute.ts:103",
+     "has": "await installModules("
+    },
+    {
+     "from": "Fiddle desktop app",
+     "to": "Fiddle desktop app",
+     "kind": "trasforma",
+     "data": "Start the resolved Electron executable.",
+     "cite": "packages/app/src/main/run/execute.ts:148",
+     "has": "spawnElectron("
+    },
+    {
+     "from": "Fiddle desktop app",
+     "to": "Fiddle desktop app",
+     "kind": "trasforma",
+     "data": "Wait for the child process to finish and flush output.",
+     "cite": "packages/app/src/main/run/execute.ts:179",
+     "has": "await exited"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Fiddle desktop app",
+     "what": "The log reports the exit code or signal, or a startup failure. A rejected document is not run."
+    }
+   ]
   }
  ],
  "areas": [
@@ -431,10 +901,6 @@
   {
    "what": "Desktop permissions and execution policies",
    "why": "The reference models desktop editor, storage and build lifecycle. OS-level execution and access controls are outside its scope."
-  },
-  {
-   "what": "Optional GitHub integration",
-   "why": "Dedicated integration code is in packages/app/src/main/github; account or authenticated publishing behavior is not measured."
   }
  ]
 }

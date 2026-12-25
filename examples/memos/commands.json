@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "memos",
   "commit": "509e41bd1a1b2882404ad804ce2f2954cfad236a",
-  "made": "2026-11-29",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "tests",
@@ -113,7 +113,7 @@
           }
         ]
       },
-      "what": "Tests the internal packages with the race detector: no test opens a database or a container (one, internal/webhook, uses a fake HTTP server inside the process).",
+      "what": "Tests the internal packages with the race detector: no test opens a database or a container; internal/webhook uses HTTP servers inside the test process.",
       "in_daodan": "not measured"
     },
     {
@@ -172,6 +172,14 @@
           {
             "name": "go",
             "at": ".github/workflows/upgrade-smoke.yml:55"
+          },
+          {
+            "name": "git",
+            "at": "scripts/release_version_test.go:27"
+          },
+          {
+            "name": "bash",
+            "at": "scripts/release_version_test.go:36"
           }
         ]
       },
@@ -240,7 +248,8 @@
         }
       ],
       "what": "Tests migration, upgrade from the stable version and fresh install, once per driver (the matrix gives DRIVER: sqlite, mysql, postgres); testcontainers starts the containers.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "release.yml:25 calls this workflow before every release. The upgrade tests also run the released images neosmemo/memos 0.30.0 and 0.31.0 in containers (store/test/containers.go:321)."
     },
     {
       "kind": "tests",
@@ -264,12 +273,35 @@
           {
             "name": "pnpm",
             "at": ".github/workflows/upgrade-smoke.yml:80"
+          },
+          {
+            "name": "curl",
+            "at": "scripts/release_smoke_test.sh:80"
+          },
+          {
+            "name": "git",
+            "at": "scripts/release_smoke_test.sh:80"
+          },
+          {
+            "name": "jq",
+            "at": "scripts/release_smoke_test.sh:80"
           }
         ]
       },
-      "what": "Tests the whole release: builds the front end and the candidate image, then checks a fresh install and the upgrade from the stable version through /healthz.",
+      "what": "Tests the whole release: builds the front end and the candidate image, then starts it on an empty volume and on one written by the previous stable image. In both it checks /healthz, the served page, the sign-in and the memos kept through the REST API.",
       "note": "It wants the full git history with the tags (fetch-depth: 0 at line 77 of the workflow), from which it derives the previous stable version.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": "web",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/actions/setup-web/action.yml:23"
+        }
+      ]
     },
     {
       "kind": "tests",
@@ -304,7 +336,10 @@
       "has": "go test ./...",
       "what": "Runs all the Go tests of the module.",
       "note": "Only the repository's guide writes it; CI declares narrower commands, per group. scope is omitted: all the tests together, unit and integration.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "filter/MAINTENANCE.md:25"
+      ]
     },
     {
       "kind": "prepares",
@@ -345,7 +380,7 @@
       "needs": {
         "commands": [
           {
-            "name": "prepares of memos",
+            "name": "builds of memos",
             "at": "scripts/Dockerfile:15"
           }
         ],
@@ -383,7 +418,7 @@
             "at": "scripts/Dockerfile:22"
           },
           {
-            "name": "prepares of memos",
+            "name": "builds of memos",
             "at": "scripts/Dockerfile:15"
           }
         ],
@@ -456,7 +491,7 @@
         ],
         "commands": [
           {
-            "name": "prepares of memos",
+            "name": "builds of memos",
             "at": "scripts/Dockerfile:15"
           },
           {
@@ -492,7 +527,7 @@
       "needs": {
         "commands": [
           {
-            "name": "prepares of memos",
+            "name": "builds of memos",
             "at": ".github/workflows/release.yml:78"
           }
         ],
@@ -507,9 +542,27 @@
             "name": "server/frontend/dist",
             "at": ".github/workflows/release.yml:116"
           }
+        ],
+        "env": [
+          {
+            "name": "GOOS",
+            "at": ".github/workflows/release.yml:123"
+          },
+          {
+            "name": "GOARCH",
+            "at": ".github/workflows/release.yml:124"
+          },
+          {
+            "name": "GOARM",
+            "at": ".github/workflows/release.yml:125"
+          },
+          {
+            "name": "CGO_ENABLED",
+            "at": ".github/workflows/release.yml:126"
+          }
         ]
       },
-      "what": "Compiles the binary of one platform in the release workflow, after downloading the built front end.",
+      "what": "Compiles the binary of one platform in the release workflow, after downloading the built front end: linux amd64, arm64 and armv7, darwin amd64 and arm64, windows amd64. It is a CI artifact until the release job publishes it.",
       "note": "The step sets GOOS, GOARCH, GOARM and CGO_ENABLED from the matrix (lines 123 to 126).",
       "in_daodan": "not measured"
     },
@@ -539,7 +592,7 @@
       "needs": {
         "commands": [
           {
-            "name": "prepares of memos",
+            "name": "builds of memos",
             "at": "scripts/release_smoke_test.sh:166"
           }
         ],
@@ -551,7 +604,8 @@
         ]
       },
       "what": "Builds the candidate image from scripts/Dockerfile, inside the release test.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "AGENTS.md:173 and 174 give the same two build arguments for a local build of the image, after the release build of the front end, without writing the whole command."
     },
     {
       "kind": "debug",
@@ -607,7 +661,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "builds",
       "unit": "memos",
       "targets": [
         "github.com/usememos/memos"
@@ -637,7 +691,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "builds",
       "unit": "memos",
       "targets": [
         "github.com/usememos/memos"
@@ -652,7 +706,9 @@
       "declared_in": ".github/workflows/build-canary-image.yml:24",
       "has": "run: pnpm release",
       "also_in": [
-        ".github/workflows/release.yml:78"
+        ".github/workflows/release.yml:78",
+        "AGENTS.md:58",
+        "AGENTS.md:111"
       ],
       "before": [
         {
@@ -677,7 +733,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "builds",
       "unit": "memos",
       "targets": [
         "github.com/usememos/memos"
@@ -737,7 +793,12 @@
         ]
       },
       "what": "Runs the Vitest tests of the web app in jsdom, after the install and the lint.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "AGENTS.md:56",
+        "AGENTS.md:110",
+        "docs/design/memo-attachment-filters.md:211"
+      ]
     },
     {
       "kind": "tests",
@@ -880,7 +941,11 @@
         ]
       },
       "what": "The production build in the workflow of the front-end tests.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "AGENTS.md:57",
+        "AGENTS.md:111"
+      ]
     },
     {
       "kind": "builds",
@@ -903,7 +968,7 @@
       "needs": {
         "services": [
           {
-            "name": "buf.build",
+            "name": "Buf Schema Registry",
             "at": "proto/buf.gen.yaml:11"
           }
         ],
@@ -916,7 +981,12 @@
       },
       "what": "Regenerates from the definitions the Go code, the gateway and the OpenAPI document in proto/gen and the TypeScript in web/src/types/proto.",
       "note": "The plugins are remote: it needs the network towards Buf's registry. The generated code is already in the repository, so it is needed only after a change to the proto files.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "proto/README.md:10",
+        "server/mcp/README.md:288",
+        "AGENTS.md:112"
+      ]
     },
     {
       "kind": "starts",
@@ -996,6 +1066,1805 @@
       "why": "No file starts everything from source: the system is one process, because the Go binary embeds and serves the web app, so it is enough to build the front end into server/frontend/dist first and then start the server.",
       "what": "Starts the whole of Memos from this source: installs and builds the web app into the server, then starts the server on port 8081.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@v6",
+        "job": "build-push",
+        "step": 8
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-canary-image.yml:82",
+      "has": "docker/build-push-action@v6",
+      "what": "Builds the canary image from scripts/Dockerfile for linux/amd64 and linux/arm64 and pushes it to neosmemo/memos on Docker Hub by digest, without a tag.",
+      "in_daodan": "not measured",
+      "needs": {
+        "commands": [
+          {
+            "name": "builds of memos",
+            "at": ".github/workflows/build-canary-image.yml:24"
+          }
+        ],
+        "env": [
+          {
+            "name": "DOCKER_HUB_USERNAME",
+            "at": ".github/workflows/build-canary-image.yml:70"
+          },
+          {
+            "name": "DOCKER_HUB_TOKEN",
+            "at": ".github/workflows/build-canary-image.yml:71"
+          },
+          {
+            "name": "VERSION",
+            "at": ".github/workflows/build-canary-image.yml:88"
+          },
+          {
+            "name": "COMMIT",
+            "at": ".github/workflows/build-canary-image.yml:89"
+          }
+        ]
+      },
+      "note": "It runs on every push to main; the merge job gives the digests the tag canary."
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "softprops/action-gh-release@v2",
+        "job": "release",
+        "step": 3,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:218",
+      "has": "softprops/action-gh-release@v2",
+      "what": "Publishes the GitHub Release of the tag, with the six archives and checksums.txt as its files and generated notes; a -rc tag makes a prerelease.",
+      "in_daodan": "not measured",
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/release.yml:218"
+          }
+        ]
+      },
+      "note": "Not on a manual run (release.yml:199), which only builds. The step passes no token: the action takes the token of the job by itself."
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@v6",
+        "job": "build-push",
+        "step": 7,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:274",
+      "has": "docker/build-push-action@v6",
+      "what": "Builds the release image from scripts/Dockerfile for linux/amd64, linux/arm/v7 and linux/arm64 and pushes it to neosmemo/memos on Docker Hub by digest, without a tag.",
+      "in_daodan": "not measured",
+      "needs": {
+        "commands": [
+          {
+            "name": "builds of memos",
+            "at": ".github/workflows/release.yml:78"
+          }
+        ],
+        "env": [
+          {
+            "name": "DOCKER_HUB_USERNAME",
+            "at": ".github/workflows/release.yml:262"
+          },
+          {
+            "name": "DOCKER_HUB_TOKEN",
+            "at": ".github/workflows/release.yml:263"
+          },
+          {
+            "name": "VERSION",
+            "at": ".github/workflows/release.yml:280"
+          },
+          {
+            "name": "COMMIT",
+            "at": ".github/workflows/release.yml:281"
+          }
+        ]
+      },
+      "note": "Not on a manual run (release.yml:231); the merge-images job gives the digests their tags."
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "docker",
+        "buildx",
+        "imagetools",
+        "create",
+        "$(jq -cr '.tags | map(\"-t \" + .) | join(\" \")' <<< \"$DOCKER_METADATA_OUTPUT_JSON\")",
+        "$(printf 'neosmemo/memos@sha256:%s ' *)"
+      ],
+      "shell": true,
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "job": "merge",
+        "step": 6
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-canary-image.yml:153",
+      "has": "docker buildx imagetools create",
+      "needs": {
+        "env": [
+          {
+            "name": "DOCKER_HUB_USERNAME",
+            "at": ".github/workflows/build-canary-image.yml:140"
+          },
+          {
+            "name": "DOCKER_HUB_TOKEN",
+            "at": ".github/workflows/build-canary-image.yml:141"
+          },
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/build-canary-image.yml:148"
+          },
+          {
+            "name": "DOCKER_METADATA_OUTPUT_JSON",
+            "at": ".github/workflows/build-canary-image.yml:156"
+          }
+        ],
+        "tools": [
+          {
+            "name": "docker buildx",
+            "at": ".github/workflows/build-canary-image.yml:123"
+          },
+          {
+            "name": "jq",
+            "at": ".github/workflows/build-canary-image.yml:153"
+          }
+        ]
+      },
+      "what": "Publishes the tag canary on Docker Hub (neosmemo/memos) and on GitHub Container Registry (ghcr.io/usememos/memos), as one multi-platform image made of the pushed digests.",
+      "note": "It runs in /tmp/digests, where the digests of the build-push job are downloaded, on every push to main.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "docker",
+        "buildx",
+        "imagetools",
+        "create",
+        "\"${args[@]}\"",
+        "\"${digests[@]}\""
+      ],
+      "shell": true,
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "job": "merge-images",
+        "step": 6,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:347",
+      "has": "docker buildx imagetools create \"${args[@]}\" \"${digests[@]}\"",
+      "needs": {
+        "env": [
+          {
+            "name": "DOCKER_HUB_USERNAME",
+            "at": ".github/workflows/release.yml:325"
+          },
+          {
+            "name": "DOCKER_HUB_TOKEN",
+            "at": ".github/workflows/release.yml:326"
+          },
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/release.yml:333"
+          },
+          {
+            "name": "GITHUB_WORKSPACE",
+            "at": ".github/workflows/release.yml:338"
+          }
+        ],
+        "tools": [
+          {
+            "name": "docker buildx",
+            "at": ".github/workflows/release.yml:320"
+          }
+        ]
+      },
+      "what": "Publishes the tags of the release on Docker Hub and on GitHub Container Registry from the pushed digests: the version and, for a stable release, the month (YY.MM) and stable.",
+      "note": "It runs in /tmp/digests; the tags come from scripts/release_version.sh image-tags (release.yml:338). Not on a manual run (release.yml:303).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "curl",
+        "-X",
+        "POST",
+        "\"${{ secrets.RENDER_DEPLOY_HOOK }}\"",
+        "-H",
+        "\"Content-Type: application/json\"",
+        "-d",
+        "'{\"trigger\": \"github_action\"}'"
+      ],
+      "shell": true,
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "job": "deploy-demo",
+        "step": 1
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/demo-deploy.yml:12",
+      "has": "curl -X POST \"${{ secrets.RENDER_DEPLOY_HOOK }}\"",
+      "needs": {
+        "env": [
+          {
+            "name": "RENDER_DEPLOY_HOOK",
+            "at": ".github/workflows/demo-deploy.yml:12"
+          }
+        ]
+      },
+      "what": "Starts the deployment of the public demo on Render by calling its deploy hook.",
+      "note": "Started by hand only (workflow_dispatch). What Render then deploys is set on Render, not in the repository.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "git",
+        "push",
+        "origin",
+        "<tag>"
+      ],
+      "source": "project",
+      "from_docs": true,
+      "grade": "dichiarato",
+      "declared_in": ".agents/skills/release/SKILL.md:87",
+      "has": "git push origin <tag>",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "git",
+            "tag",
+            "<tag>",
+            "<sha>"
+          ],
+          "declared_in": ".agents/skills/release/SKILL.md:86"
+        }
+      ],
+      "configured_in": ".github/workflows/release.yml:8",
+      "what": "Pushes the release tag, which starts the Release workflow: archives, GitHub Release and images.",
+      "note": "<tag> has the form YY.MM.N or YY.MM.N-rc.K. For a stable tag that does not promote a candidate, the guide first asks for a dry run of the workflow (SKILL.md:69).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gh",
+        "release",
+        "edit",
+        "<tag>",
+        "--notes-file",
+        "<draft>"
+      ],
+      "source": "project",
+      "from_docs": true,
+      "grade": "dichiarato",
+      "declared_in": ".agents/skills/release/SKILL.md:124",
+      "has": "gh release edit <tag> --notes-file <draft>",
+      "needs": {
+        "tools": [
+          {
+            "name": "gh",
+            "at": ".agents/skills/release/SKILL.md:124"
+          }
+        ]
+      },
+      "what": "Replaces the generated notes of the published GitHub Release with the written ones.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/usememos/memos",
+      "root": ".",
+      "argv": [
+        "tar",
+        "czf",
+        "\"${artifact_name}\"",
+        "memos"
+      ],
+      "shell": true,
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "job": "build-binaries",
+        "step": 5
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:161",
+      "has": "tar czf \"${artifact_name}\" memos",
+      "needs": {
+        "commands": [
+          {
+            "name": "builds of github.com/usememos/memos",
+            "at": ".github/workflows/release.yml:135"
+          }
+        ],
+        "env": [
+          {
+            "name": "ARTIFACT_PREFIX",
+            "at": ".github/workflows/release.yml:151"
+          },
+          {
+            "name": "VERSION",
+            "at": ".github/workflows/release.yml:144"
+          },
+          {
+            "name": "GOOS",
+            "at": ".github/workflows/release.yml:145"
+          },
+          {
+            "name": "GOARCH",
+            "at": ".github/workflows/release.yml:146"
+          },
+          {
+            "name": "GOARM",
+            "at": ".github/workflows/release.yml:147"
+          }
+        ]
+      },
+      "what": "Packs the binary of a Linux or macOS target into memos_<version>_<os>_<arch>.tar.gz, a CI artifact until the release job publishes it.",
+      "note": "It runs in the folder build, which the step before it creates.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/usememos/memos",
+      "root": ".",
+      "argv": [
+        "zip",
+        "-q",
+        "\"${artifact_name}\"",
+        "memos.exe"
+      ],
+      "shell": true,
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "job": "build-binaries",
+        "step": 5,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:158",
+      "has": "zip -q \"${artifact_name}\" memos.exe",
+      "needs": {
+        "commands": [
+          {
+            "name": "builds of github.com/usememos/memos",
+            "at": ".github/workflows/release.yml:135"
+          }
+        ],
+        "env": [
+          {
+            "name": "ARTIFACT_PREFIX",
+            "at": ".github/workflows/release.yml:151"
+          },
+          {
+            "name": "VERSION",
+            "at": ".github/workflows/release.yml:144"
+          },
+          {
+            "name": "GOOS",
+            "at": ".github/workflows/release.yml:145"
+          },
+          {
+            "name": "GOARCH",
+            "at": ".github/workflows/release.yml:146"
+          }
+        ]
+      },
+      "what": "Packs the Windows binary into memos_<version>_windows_amd64.zip, a CI artifact until the release job publishes it.",
+      "note": "It runs in the folder build, which the step before it creates.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/usememos/memos",
+      "root": ".",
+      "argv": [
+        "apk",
+        "add",
+        "--no-cache",
+        "git",
+        "ca-certificates"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/Dockerfile:5",
+      "has": "apk add --no-cache git ca-certificates",
+      "inside": "scripts/Dockerfile",
+      "what": "Installs git and the CA certificates in the build stage of the image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/usememos/memos",
+      "root": ".",
+      "argv": [
+        "apk",
+        "add",
+        "--no-cache",
+        "tzdata",
+        "ca-certificates",
+        "su-exec"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/Dockerfile:33",
+      "has": "apk add --no-cache tzdata ca-certificates su-exec",
+      "inside": "scripts/Dockerfile",
+      "what": "Installs in the final image what the program and its entrypoint need: time zones, CA certificates and su-exec, which drops the privileges.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/usememos/memos",
+      "root": "markdown/parser",
+      "argv": [
+        "go",
+        "generate"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "markdown/parser/tag.go:9",
+      "has": "//go:generate go run ./tagdata -output tag_unicode_tables.go",
+      "needs": {
+        "services": [
+          {
+            "name": "unicode.org",
+            "at": "markdown/parser/tagdata/main.go:27"
+          }
+        ],
+        "tools": [
+          {
+            "name": "go",
+            "at": "go.mod:3"
+          }
+        ]
+      },
+      "what": "Regenerates markdown/parser/tag_unicode_tables.go, the Unicode and emoji tables of the tag parser, with the program in markdown/parser/tagdata.",
+      "note": "The directive declares the generator; go generate is the tool's own command. The table is in the repository, so it is needed only for a new Unicode release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "memos",
+      "root": "web",
+      "argv": [
+        "pnpm",
+        "install"
+      ],
+      "source": "project",
+      "from_docs": true,
+      "grade": "dichiarato",
+      "declared_in": "AGENTS.md:53",
+      "has": "cd web && pnpm install",
+      "needs": {
+        "tools": [
+          {
+            "name": "pnpm",
+            "at": "web/package.json:4"
+          },
+          {
+            "name": "node",
+            "at": "web/package.json:6"
+          }
+        ]
+      },
+      "what": "Installs the dependencies of the web app in a development checkout.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "curl",
+        "-fsSL",
+        "https://raw.githubusercontent.com/usememos/memos/main/scripts/install.sh",
+        "|",
+        "sh"
+      ],
+      "shell": true,
+      "source": "project",
+      "from_docs": true,
+      "grade": "dichiarato",
+      "declared_in": "scripts/install.sh:27",
+      "has": "curl -fsSL https://raw.githubusercontent.com/usememos/memos/main/scripts/install.sh | sh",
+      "needs": {
+        "tools": [
+          {
+            "name": "curl",
+            "at": "scripts/install.sh:240"
+          },
+          {
+            "name": "tar",
+            "at": "scripts/install.sh:241"
+          }
+        ]
+      },
+      "what": "Installs a published binary: the script resolves the latest release, downloads the archive of the system from GitHub Releases, checks its SHA-256 when checksums.txt is there and puts memos in /usr/local/bin or ~/.local/bin.",
+      "note": "It installs a release, not this source. scripts/install.sh:28 gives the form with --version. Linux and macOS only.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/usememos/memos",
+      "root": ".",
+      "argv": [
+        "memos",
+        "config",
+        "apply"
+      ],
+      "source": "project",
+      "from_docs": true,
+      "grade": "dichiarato",
+      "declared_in": "docs/design/declarative-configuration.md:680",
+      "has": "memos config apply [--config-dir DIR] [--json]",
+      "configured_in": "cmd/memos/config.go:62",
+      "needs": {
+        "env": [
+          {
+            "name": "MEMOS_CONFIG_DIR",
+            "at": "cmd/memos/config.go:74"
+          },
+          {
+            "name": "MEMOS_DATA",
+            "at": "cmd/memos/config.go:213"
+          },
+          {
+            "name": "MEMOS_DRIVER",
+            "at": "cmd/memos/config.go:214"
+          },
+          {
+            "name": "MEMOS_DSN",
+            "at": "cmd/memos/config.go:215"
+          }
+        ]
+      },
+      "what": "Migrates the database as the server does at start and writes the declarative configuration files into it in one transaction.",
+      "note": "From source it is go run -buildvcs=true ./cmd/memos config apply (AGENTS.md:40). The server applies the same files at start unless MEMOS_CONFIG_APPLY is off.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "memos",
+      "interface": "Web app",
+      "root": "web",
+      "argv": [
+        "pnpm",
+        "dev"
+      ],
+      "source": "project",
+      "from_docs": true,
+      "grade": "dichiarato",
+      "declared_in": "AGENTS.md:54",
+      "has": "cd web && pnpm dev",
+      "port": 3001,
+      "port_in": "web/vite.config.mts:18",
+      "surface": "web",
+      "before": [
+        {
+          "root": "web",
+          "argv": [
+            "pnpm",
+            "install"
+          ],
+          "declared_in": "AGENTS.md:53"
+        }
+      ],
+      "needs": {
+        "commands": [
+          {
+            "name": "starts of github.com/usememos/memos",
+            "at": "AGENTS.md:39"
+          }
+        ]
+      },
+      "what": "The documented development start of the web app: the dev script, Vite on port 3001 with the API forwarded to port 8081.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Web app",
+      "root": ".",
+      "argv": [
+        "docker",
+        "run",
+        "-d",
+        "--name",
+        "memos",
+        "-p",
+        "5230:5230",
+        "-v",
+        "~/.memos:/var/opt/memos",
+        "neosmemo/memos:stable"
+      ],
+      "source": "project",
+      "from_docs": true,
+      "grade": "dichiarato",
+      "declared_in": "README.md:39",
+      "has": "docker run -d",
+      "port": 5230,
+      "port_in": "README.md:41",
+      "surface": "web",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "README.md:36"
+          }
+        ]
+      },
+      "what": "Starts the published image on port 5230 with the folder ~/.memos as its data.",
+      "note": "It starts the published image, not this source.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/usememos/memos",
+      "interface": "MCP server",
+      "root": ".",
+      "argv": [
+        "go",
+        "run",
+        "-buildvcs=true",
+        "./cmd/memos",
+        "--demo",
+        "--driver",
+        "sqlite",
+        "--port",
+        "8099",
+        "--data",
+        "\"$(mktemp -d)\"",
+        "--config-dir",
+        "/tmp/memos-evals/config",
+        "--instance-url",
+        "http://localhost:8099"
+      ],
+      "shell": true,
+      "source": "project",
+      "from_docs": true,
+      "grade": "dichiarato",
+      "declared_in": "server/mcp/evals/README.md:69",
+      "has": "go run -buildvcs=true ./cmd/memos --demo --driver sqlite",
+      "port": 8099,
+      "port_in": "server/mcp/evals/README.md:70",
+      "needs": {
+        "env": [
+          {
+            "name": "MEMOS_EVAL_PASSWORD",
+            "at": "server/mcp/evals/README.md:59"
+          }
+        ],
+        "files": [
+          {
+            "name": "/tmp/memos-evals/config/instance.json",
+            "at": "server/mcp/evals/README.md:56"
+          }
+        ]
+      },
+      "what": "Starts a throwaway demo instance from source on port 8099, with the sample content and a declared administrator, for the evaluations of the MCP server.",
+      "note": "The guide writes the configuration file first (lines 55 to 63). The MCP endpoint is /mcp.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/usememos/memos",
+      "interface": "Web app",
+      "root": ".",
+      "argv": [
+        "docker",
+        "run",
+        "--detach",
+        "--name",
+        "\"$container_name\"",
+        "--label",
+        "\"org.usememos.release-smoke=$run_id\"",
+        "--publish",
+        "\"127.0.0.1::5230\"",
+        "--env",
+        "MEMOS_MODE=prod",
+        "--env",
+        "MEMOS_INSTANCE_URL=http://localhost",
+        "--mount",
+        "\"type=volume,source=$volume,target=/var/opt/memos\"",
+        "\"$image\""
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/release_smoke_test.sh:236",
+      "has": "docker run --detach",
+      "inside": "scripts/release_smoke_test.sh",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "scripts/release_smoke_test.sh:236"
+          }
+        ]
+      },
+      "what": "Starts a container of the candidate image, or of the previous stable one, inside the release test.",
+      "note": "Port 5230 of the container goes to a free port of the host, which the script reads with docker port.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "github.com/usememos/memos",
+      "root": ".",
+      "argv": [
+        "go",
+        "test",
+        "-v",
+        "./store/..."
+      ],
+      "runner": "go test",
+      "scope": "integration",
+      "source": "project",
+      "from_docs": true,
+      "grade": "dichiarato",
+      "declared_in": "AGENTS.md:42",
+      "has": "go test -v ./store/...",
+      "also_in": [
+        "AGENTS.md:107",
+        "store/test/README.md:6"
+      ],
+      "needs": {
+        "services": [
+          {
+            "name": "mysql",
+            "at": "store/test/containers.go:103"
+          },
+          {
+            "name": "postgres",
+            "at": "store/test/containers.go:205"
+          }
+        ],
+        "tools": [
+          {
+            "name": "docker",
+            "at": "store/test/containers.go:88"
+          }
+        ]
+      },
+      "what": "Tests the store; with no DRIVER the store/test package runs on SQLite, MySQL and PostgreSQL.",
+      "in_daodan": "not measured",
+      "note": "Without DRIVER, store/test/main_test.go:41 starts go test -v -count=1 ./store/test/... again, once per driver."
+    },
+    {
+      "kind": "tests",
+      "unit": "github.com/usememos/memos",
+      "root": ".",
+      "argv": [
+        "go",
+        "test",
+        "-v",
+        "-race",
+        "./server/..."
+      ],
+      "runner": "go test",
+      "source": "project",
+      "from_docs": true,
+      "grade": "dichiarato",
+      "declared_in": "AGENTS.md:43",
+      "has": "go test -v -race ./server/...",
+      "what": "Tests the server packages with the race detector.",
+      "note": "scope is omitted: unit and integration tests together.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "github.com/usememos/memos",
+      "root": ".",
+      "argv": [
+        "go",
+        "test",
+        "-v",
+        "-race",
+        "./internal/..."
+      ],
+      "runner": "go test",
+      "scope": "unit",
+      "source": "project",
+      "from_docs": true,
+      "grade": "dichiarato",
+      "declared_in": "AGENTS.md:44",
+      "has": "go test -v -race ./internal/...",
+      "also_in": [
+        "AGENTS.md:109"
+      ],
+      "what": "Tests the internal packages with the race detector.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "github.com/usememos/memos",
+      "root": ".",
+      "argv": [
+        "go",
+        "test",
+        "-v",
+        "-run",
+        "TestFoo",
+        "./core/..."
+      ],
+      "runner": "go test",
+      "source": "project",
+      "from_docs": true,
+      "grade": "dichiarato",
+      "declared_in": "AGENTS.md:45",
+      "has": "go test -v -run TestFoo ./core/...",
+      "what": "Runs only the Go tests whose name matches, in one tree.",
+      "note": "TestFoo is a placeholder. scope is omitted: it depends on the chosen test.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "github.com/usememos/memos",
+      "root": ".",
+      "argv": [
+        "go",
+        "test",
+        "-v",
+        "-race",
+        "./server/...",
+        "./core/..."
+      ],
+      "runner": "go test",
+      "source": "project",
+      "from_docs": true,
+      "grade": "dichiarato",
+      "declared_in": "AGENTS.md:106",
+      "has": "go test -v -race ./server/... ./core/...",
+      "what": "Tests what a change to a service or a router touches.",
+      "note": "scope is omitted: unit and integration tests together.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "github.com/usememos/memos",
+      "root": ".",
+      "argv": [
+        "go",
+        "test",
+        "-v",
+        "-race",
+        "./markdown/...",
+        "./filter/...",
+        "./provider/..."
+      ],
+      "runner": "go test",
+      "source": "project",
+      "from_docs": true,
+      "grade": "dichiarato",
+      "declared_in": "AGENTS.md:108",
+      "has": "go test -v -race ./markdown/... ./filter/... ./provider/...",
+      "what": "Tests the Markdown engine, the filter compiler and the providers.",
+      "note": "scope is omitted: unit and integration tests together.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "github.com/usememos/memos",
+      "root": ".",
+      "argv": [
+        "go",
+        "test",
+        "-v",
+        "./store/test/..."
+      ],
+      "env": {
+        "DRIVER": "mysql"
+      },
+      "runner": "go test",
+      "scope": "integration",
+      "source": "project",
+      "from_docs": true,
+      "grade": "dichiarato",
+      "declared_in": "store/test/README.md:7",
+      "has": "DRIVER=mysql go test -v ./store/test/...",
+      "needs": {
+        "services": [
+          {
+            "name": "mysql",
+            "at": "store/test/containers.go:103"
+          }
+        ],
+        "env": [
+          {
+            "name": "DRIVER",
+            "at": "store/test/README.md:7"
+          }
+        ],
+        "tools": [
+          {
+            "name": "docker",
+            "at": "store/test/containers.go:88"
+          }
+        ]
+      },
+      "what": "Tests the store on one driver only, here MySQL.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "github.com/usememos/memos",
+      "root": ".",
+      "argv": [
+        "go",
+        "test",
+        "-v",
+        "-count=1",
+        "-timeout",
+        "30m",
+        "-run",
+        "'TestMigration|TestUpgrade|TestFreshInstall'",
+        "./store/test/..."
+      ],
+      "shell": true,
+      "env": {
+        "DRIVER": "sqlite"
+      },
+      "runner": "go test",
+      "scope": "integration",
+      "source": "project",
+      "from_docs": true,
+      "grade": "dichiarato",
+      "declared_in": "store/test/README.md:13",
+      "has": "DRIVER=sqlite go test -v -count=1 -timeout 30m -run 'TestMigration|TestUpgrade|TestFreshInstall' ./store/test/...",
+      "needs": {
+        "env": [
+          {
+            "name": "DRIVER",
+            "at": "store/test/README.md:13"
+          }
+        ],
+        "tools": [
+          {
+            "name": "docker",
+            "at": "store/test/containers.go:88"
+          }
+        ]
+      },
+      "what": "Tests migration, upgrade and fresh install on one driver, here SQLite; the released versions run as containers.",
+      "note": "The guide says to use DRIVER=mysql or DRIVER=postgres for the other drivers.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "github.com/usememos/memos",
+      "root": ".",
+      "argv": [
+        "go",
+        "test",
+        "./server/mcp/..."
+      ],
+      "runner": "go test",
+      "source": "project",
+      "from_docs": true,
+      "grade": "dichiarato",
+      "declared_in": "server/mcp/README.md:300",
+      "has": "go test ./server/mcp/...",
+      "what": "Tests the MCP server: catalog, schemas, origin check and protocol.",
+      "note": "scope is omitted: unit tests and requests to the in-process server together.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "github.com/usememos/memos",
+      "root": ".",
+      "argv": [
+        "go",
+        "test",
+        "./internal/email/...",
+        "-v"
+      ],
+      "runner": "go test",
+      "scope": "unit",
+      "source": "project",
+      "from_docs": true,
+      "grade": "dichiarato",
+      "declared_in": "internal/email/README.md:194",
+      "has": "go test ./internal/email/... -v",
+      "what": "Tests the email package.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "internal/email/README.md:487"
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": "github.com/usememos/memos",
+      "root": ".",
+      "argv": [
+        "go",
+        "test",
+        "./internal/email/...",
+        "-v",
+        "-cover"
+      ],
+      "runner": "go test",
+      "scope": "unit",
+      "source": "project",
+      "from_docs": true,
+      "grade": "dichiarato",
+      "declared_in": "internal/email/README.md:197",
+      "has": "go test ./internal/email/... -v -cover",
+      "what": "Tests the email package with coverage.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "github.com/usememos/memos",
+      "root": ".",
+      "argv": [
+        "go",
+        "test",
+        "./internal/email/...",
+        "-race"
+      ],
+      "runner": "go test",
+      "scope": "unit",
+      "source": "project",
+      "from_docs": true,
+      "grade": "dichiarato",
+      "declared_in": "internal/email/README.md:200",
+      "has": "go test ./internal/email/... -race",
+      "what": "Tests the email package with the race detector.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "github.com/usememos/memos",
+      "root": ".",
+      "argv": [
+        "./scripts/release_smoke_test.sh",
+        "--candidate-image",
+        "neosmemo/memos:<tag>"
+      ],
+      "runner": "sh",
+      "scope": "integration",
+      "source": "project",
+      "from_docs": true,
+      "grade": "dichiarato",
+      "declared_in": ".agents/skills/release/SKILL.md:118",
+      "has": "./scripts/release_smoke_test.sh --candidate-image neosmemo/memos:<tag>",
+      "needs": {
+        "tools": [
+          {
+            "name": "curl",
+            "at": "scripts/release_smoke_test.sh:80"
+          },
+          {
+            "name": "docker",
+            "at": "scripts/release_smoke_test.sh:80"
+          },
+          {
+            "name": "git",
+            "at": "scripts/release_smoke_test.sh:80"
+          },
+          {
+            "name": "jq",
+            "at": "scripts/release_smoke_test.sh:80"
+          }
+        ]
+      },
+      "what": "Runs the release test on a published image instead of building one.",
+      "note": "The script's own examples add --previous-image (scripts/release_smoke_test.sh:38).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gh",
+        "workflow",
+        "run",
+        "release.yml",
+        "--ref",
+        "main"
+      ],
+      "source": "project",
+      "from_docs": true,
+      "grade": "dichiarato",
+      "declared_in": ".agents/skills/release/SKILL.md:69",
+      "has": "gh workflow run release.yml --ref main",
+      "configured_in": ".github/workflows/release.yml:9",
+      "needs": {
+        "tools": [
+          {
+            "name": "gh",
+            "at": ".agents/skills/release/SKILL.md:69"
+          }
+        ]
+      },
+      "what": "Dry run of the release: starts the Release workflow by hand, which runs the upgrade check, builds the front end, the six binaries and the checksums, and publishes nothing.",
+      "note": "The jobs that publish are skipped on a manual run (release.yml:199, 231 and 303); the archives stay as CI artifacts.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "github.com/usememos/memos",
+      "root": ".",
+      "argv": [
+        "go",
+        "test",
+        "./markdown/...",
+        "-run",
+        "TestExtractInlineImage"
+      ],
+      "runner": "go test",
+      "scope": "unit",
+      "source": "project",
+      "from_docs": true,
+      "grade": "dichiarato",
+      "declared_in": "docs/design/memo-attachment-filters.md:207",
+      "has": "go test ./markdown/... -run TestExtractInlineImage",
+      "what": "Runs the one Markdown test that tells which images count as images of a memo.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "github.com/usememos/memos",
+      "root": ".",
+      "argv": [
+        "go",
+        "test",
+        "./filter/..."
+      ],
+      "runner": "go test",
+      "source": "project",
+      "from_docs": true,
+      "grade": "dichiarato",
+      "declared_in": "docs/design/memo-attachment-filters.md:208",
+      "has": "go test ./filter/...",
+      "note": "scope is omitted: some tests also run the generated SQL on a real SQLite database (filter/engine_test.go:309).",
+      "what": "Tests the filter compiler: the SQL generated for the three databases, the refused operators and the result on SQLite.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "github.com/usememos/memos",
+      "root": ".",
+      "argv": [
+        "go",
+        "test",
+        "./store/test/",
+        "-run",
+        "TestRefreshMemoDerivedPayload"
+      ],
+      "env": {
+        "DRIVER": "<driver>"
+      },
+      "runner": "go test",
+      "scope": "integration",
+      "source": "project",
+      "from_docs": true,
+      "grade": "dichiarato",
+      "declared_in": "docs/design/memo-attachment-filters.md:209",
+      "has": "DRIVER=<driver> go test ./store/test/ -run TestRefreshMemoDerivedPayload",
+      "needs": {
+        "services": [
+          {
+            "name": "mysql",
+            "at": "store/test/containers.go:103"
+          },
+          {
+            "name": "postgres",
+            "at": "store/test/containers.go:205"
+          }
+        ],
+        "env": [
+          {
+            "name": "DRIVER",
+            "at": "docs/design/memo-attachment-filters.md:209"
+          }
+        ],
+        "tools": [
+          {
+            "name": "docker",
+            "at": "store/test/containers.go:88"
+          }
+        ]
+      },
+      "note": "<driver> is sqlite, mysql or postgres; only the last two need Docker.",
+      "what": "Tests on one driver the write that refreshes the derived data of a memo.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "github.com/usememos/memos",
+      "root": ".",
+      "argv": [
+        "go",
+        "test",
+        "./core/memopayload/..."
+      ],
+      "runner": "go test",
+      "scope": "integration",
+      "source": "project",
+      "from_docs": true,
+      "grade": "dichiarato",
+      "declared_in": "docs/design/memo-attachment-filters.md:210",
+      "has": "go test ./core/memopayload/...",
+      "note": "The tests open a real store (core/memopayload/runner_test.go:19), SQLite unless DRIVER says otherwise.",
+      "what": "Tests when the server rebuilds the derived data of the memos after an upgrade.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "github.com/usememos/memos",
+      "root": ".",
+      "argv": [
+        "go",
+        "test",
+        "./store/..."
+      ],
+      "runner": "go test",
+      "scope": "integration",
+      "source": "project",
+      "from_docs": true,
+      "grade": "dichiarato",
+      "declared_in": "filter/MAINTENANCE.md:50",
+      "has": "go test ./store/...",
+      "needs": {
+        "services": [
+          {
+            "name": "mysql",
+            "at": "store/test/containers.go:103"
+          },
+          {
+            "name": "postgres",
+            "at": "store/test/containers.go:205"
+          }
+        ],
+        "tools": [
+          {
+            "name": "docker",
+            "at": "store/test/containers.go:88"
+          }
+        ]
+      },
+      "what": "Tests the store after a change to the filter compiler, to check that every database accepts its SQL.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/usememos/memos",
+      "root": ".",
+      "argv": [
+        "go",
+        "mod",
+        "tidy"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/backend-tests.yml:33",
+      "has": "go mod tidy",
+      "also_in": [
+        ".github/workflows/backend-tests.yml:34",
+        "AGENTS.md:46"
+      ],
+      "what": "Checks that go.mod and go.sum are clean: the next line fails when the command changed them.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/usememos/memos",
+      "root": ".",
+      "argv": [
+        "go",
+        "fix",
+        "-diff",
+        "./..."
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/backend-tests.yml:37",
+      "has": "go fix -diff ./...",
+      "also_in": [
+        "AGENTS.md:48"
+      ],
+      "what": "Checks that the Go code has no modernization fix left to apply.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/usememos/memos",
+      "root": ".",
+      "argv": [
+        "go",
+        "fix",
+        "./..."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "AGENTS.md:47",
+      "has": "go fix ./...",
+      "from_docs": true,
+      "what": "Applies the Go modernization fixes to the code.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/usememos/memos",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "golangci/golangci-lint-action@v9"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/backend-tests.yml:40",
+      "has": "golangci/golangci-lint-action@v9",
+      "what": "Lints the Go code with golangci-lint in CI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/usememos/memos",
+      "root": ".",
+      "argv": [
+        "golangci-lint",
+        "run"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "AGENTS.md:49",
+      "has": "golangci-lint run",
+      "from_docs": true,
+      "what": "Lints the Go code with golangci-lint by hand.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/usememos/memos",
+      "root": ".",
+      "argv": [
+        "golangci-lint",
+        "run",
+        "--fix"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "AGENTS.md:50",
+      "has": "golangci-lint run --fix",
+      "from_docs": true,
+      "what": "Lints the Go code and fixes what golangci-lint can fix.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/usememos/memos",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "codecov/codecov-action@v5"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/backend-tests.yml:84",
+      "has": "codecov/codecov-action@v5",
+      "what": "Sends the coverage of the Go tests to Codecov.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "bash",
+        "scripts/release_version.sh",
+        "version",
+        "$REF_NAME"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:59",
+      "has": "bash scripts/release_version.sh version \"$REF_NAME\"",
+      "also_in": [
+        ".github/workflows/build-canary-image.yml:52",
+        ".github/workflows/release.yml:52",
+        ".github/workflows/release.yml:62",
+        ".github/workflows/release.yml:338",
+        ".agents/skills/release/SKILL.md:38",
+        ".agents/skills/release/SKILL.md:83"
+      ],
+      "what": "Works out the version of a release from its tag; the other subcommands give the development version, the previous tag and the tags of the images.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/usememos/memos",
+      "root": "artifacts",
+      "argv": [
+        "sha256sum",
+        "*",
+        ">",
+        "checksums.txt"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:187",
+      "has": "sha256sum * > checksums.txt",
+      "what": "Writes the checksums of the release archives before they are published.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "docker",
+        "buildx",
+        "imagetools",
+        "inspect",
+        "neosmemo/memos:${{ needs.prepare.outputs.version }}"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:351",
+      "has": "docker buildx imagetools inspect neosmemo/memos:${{ needs.prepare.outputs.version }}",
+      "also_in": [
+        ".github/workflows/build-canary-image.yml:160",
+        ".github/workflows/build-canary-image.yml:161",
+        ".agents/skills/release/SKILL.md:115"
+      ],
+      "what": "Shows what the published images hold.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/usememos/memos",
+      "root": ".",
+      "argv": [
+        "memos",
+        "config",
+        "validate",
+        "[--config-dir",
+        "DIR]"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/design/declarative-configuration.md:674",
+      "has": "memos config validate [--config-dir DIR]",
+      "from_docs": true,
+      "also_in": [
+        "AGENTS.md:40"
+      ],
+      "what": "Checks the declarative configuration files without a database.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/usememos/memos",
+      "root": ".",
+      "argv": [
+        "memos",
+        "config",
+        "plan",
+        "[--config-dir",
+        "DIR]",
+        "[--json]",
+        "[--detailed-exitcode]"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/design/declarative-configuration.md:677",
+      "has": "memos config plan [--config-dir DIR] [--json] [--detailed-exitcode]",
+      "from_docs": true,
+      "also_in": [
+        "AGENTS.md:40"
+      ],
+      "what": "Shows what the declarative configuration would change in an installation, without changing it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/usememos/memos",
+      "root": ".",
+      "argv": [
+        "memos",
+        "config",
+        "state",
+        "[--json]"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/design/declarative-configuration.md:683",
+      "has": "memos config state [--json]",
+      "from_docs": true,
+      "also_in": [
+        "AGENTS.md:40"
+      ],
+      "what": "Prints the resources that the declarative configuration manages and when it was last applied.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/usememos/memos",
+      "root": ".",
+      "argv": [
+        "memos",
+        "version"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "cmd/memos/main.go:47",
+      "has": "\"version\"",
+      "what": "Prints the version of the program.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/usememos/memos",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/stale@4391f3da665fdf50b6810c1a66712fb9ba21aa93"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/stale.yml:25",
+      "has": "actions/stale@4391f3da665fdf50b6810c1a66712fb9ba21aa93",
+      "what": "Marks and then closes every day the issues and pull requests without activity.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "git",
+        "fetch",
+        "origin",
+        "--tags",
+        "--prune"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".agents/skills/release/SKILL.md:36",
+      "has": "git fetch origin --tags --prune",
+      "from_docs": true,
+      "also_in": [
+        ".agents/skills/release/SKILL.md:37",
+        ".agents/skills/release/SKILL.md:39"
+      ],
+      "what": "Reads the tags of the remote before a release is chosen; the next lines read the commit of main and the published releases.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gh",
+        "run",
+        "list",
+        "--commit",
+        "<sha>",
+        "--json",
+        "name,status,conclusion"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".agents/skills/release/SKILL.md:67",
+      "has": "gh run list --commit <sha> --json name,status,conclusion",
+      "from_docs": true,
+      "also_in": [
+        ".agents/skills/release/SKILL.md:92"
+      ],
+      "what": "Reads whether the CI of the commit to release passed; after the tag the same command finds the run of the release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gh",
+        "run",
+        "rerun",
+        "<id>",
+        "--failed"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".agents/skills/release/SKILL.md:98",
+      "has": "gh run rerun <id>",
+      "from_docs": true,
+      "also_in": [
+        ".agents/skills/release/SKILL.md:99"
+      ],
+      "what": "Runs again the failed jobs of a release after a failure of the infrastructure.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gh",
+        "release",
+        "view",
+        "<tag>",
+        "--json",
+        "isPrerelease,isLatest,assets"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".agents/skills/release/SKILL.md:110",
+      "has": "gh release view <tag> --json isPrerelease,isLatest,assets",
+      "from_docs": true,
+      "what": "Reads the published release, to verify its state and its files.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "memos",
+      "root": "web",
+      "argv": [
+        "tsc",
+        "--noEmit",
+        "--skipLibCheck",
+        "&&",
+        "biome",
+        "check",
+        "src",
+        "tests"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "web/package.json:12",
+      "has": "tsc --noEmit --skipLibCheck && biome check src tests",
+      "also_in": [
+        ".github/workflows/frontend-tests.yml:30",
+        "AGENTS.md:55"
+      ],
+      "what": "Checks the types and lints the web app.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "memos",
+      "root": "web",
+      "argv": [
+        "biome",
+        "check",
+        "--write",
+        "src",
+        "tests"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "web/package.json:13",
+      "has": "biome check --write src tests",
+      "what": "Lints the web app and fixes what Biome can fix.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "memos",
+      "root": "web",
+      "argv": [
+        "biome",
+        "format",
+        "--write",
+        "src",
+        "tests"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "web/package.json:14",
+      "has": "biome format --write src tests",
+      "what": "Formats the web app with Biome.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "proto",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "bufbuild/buf-lint-action@v1"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/proto-linter.yml:29",
+      "has": "bufbuild/buf-lint-action@v1",
+      "also_in": [
+        "AGENTS.md:62"
+      ],
+      "what": "Lints the Protocol Buffers files.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "proto",
+      "root": ".",
+      "argv": [
+        "buf",
+        "format",
+        "-d"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/proto-linter.yml:35",
+      "has": "buf format -d",
+      "also_in": [
+        "AGENTS.md:63"
+      ],
+      "what": "Checks the format of the Protocol Buffers files.",
+      "in_daodan": "not measured",
+      "note": "With -w, the form of AGENTS.md, it writes the format into the files."
     }
   ],
   "environment": [
@@ -1057,7 +2926,8 @@
         "github.com/usememos/memos"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "prepares"
       ],
       "read_in": [
         "cmd/memos/main.go:125",
@@ -1075,7 +2945,8 @@
         "github.com/usememos/memos"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "prepares"
       ],
       "read_in": [
         "cmd/memos/main.go:126",
@@ -1083,7 +2954,18 @@
       ],
       "required": false,
       "default_in": "cmd/memos/main.go:60",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "store/test/containers.go:306",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "store/test/containers.go:314",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
       "what": "The database driver (also --driver): sqlite, mysql or postgres."
     },
     {
@@ -1093,7 +2975,8 @@
         "github.com/usememos/memos"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "prepares"
       ],
       "read_in": [
         "cmd/memos/main.go:127",
@@ -1106,6 +2989,11 @@
           "where": "script",
           "at": "scripts/entrypoint.sh:50",
           "how": "reference"
+        },
+        {
+          "at": "store/test/containers.go:315",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "The connection string of the database (also --dsn), with the credentials for MySQL and PostgreSQL; without it, the SQLite file in the data directory."
@@ -1362,6 +3250,16 @@
           "where": "ci",
           "at": ".github/workflows/upgrade-smoke.yml:66",
           "how": "reference"
+        },
+        {
+          "where": "docs",
+          "at": "store/test/README.md:7",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "store/test/README.md:13",
+          "how": "literal"
         }
       ],
       "what": "The database the store tests run on: sqlite, mysql or postgres; empty, all three for the store/test package."
@@ -1394,7 +3292,7 @@
       "required": false,
       "default_in": null,
       "set_in": [],
-      "what": "At 1, tells the upgrade tests that the local image memos-test:local is already built."
+      "what": "At 1, a container of the version local uses the image memos-test:local instead of building scripts/Dockerfile. No test asks for that version at this commit, so the variable has no effect."
     },
     {
       "name": "MEMOS_SMOKE_CANDIDATE_IMAGE",
@@ -1451,7 +3349,11 @@
         "builds",
         "release"
       ],
-      "read_in": "scripts/Dockerfile:20",
+      "read_in": [
+        "scripts/Dockerfile:20",
+        "scripts/Dockerfile:24",
+        ".github/workflows/release.yml:151"
+      ],
       "required": true,
       "default_in": null,
       "set_in": [
@@ -1474,9 +3376,14 @@
           "where": "script",
           "at": "scripts/release_smoke_test.sh:172",
           "how": "reference"
+        },
+        {
+          "where": "docs",
+          "at": "AGENTS.md:173",
+          "how": "reference"
         }
       ],
-      "what": "Build argument of the image: the version written into the binary; without it the image build stops."
+      "what": "The version of the build. As a build argument of the image it is written into the binary, and without it the image build stops; in the release workflow it names the archives."
     },
     {
       "name": "COMMIT",
@@ -1505,6 +3412,11 @@
         {
           "where": "script",
           "at": "scripts/release_smoke_test.sh:173",
+          "how": "reference"
+        },
+        {
+          "where": "docs",
+          "at": "AGENTS.md:174",
           "how": "reference"
         }
       ],
@@ -1606,6 +3518,779 @@
         }
       ],
       "what": "The address of the Render hook that starts the deploy of the demo."
+    },
+    {
+      "name": "MEMOS_ENTRYPOINT_SWITCHED",
+      "secret": false,
+      "units": [
+        "github.com/usememos/memos"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "scripts/entrypoint.sh:13",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "scripts/entrypoint.sh:19",
+          "how": "literal"
+        }
+      ],
+      "what": "Mark the entrypoint of the image gives itself before it drops the privileges, so that the second pass does not start over."
+    },
+    {
+      "name": "TZ",
+      "secret": false,
+      "units": [
+        "github.com/usememos/memos"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "scripts/Dockerfile:52",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "scripts/release_version.sh:26",
+          "how": "literal"
+        },
+        {
+          "at": "scripts/release_version_test.go:37",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
+      "what": "Time zone of the process in the image, UTC; the Go runtime reads it, no line of the project does. scripts/release_version.sh:26 sets it for one git command."
+    },
+    {
+      "name": "MEMOS_EVAL_PASSWORD",
+      "secret": true,
+      "units": [
+        "github.com/usememos/memos"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "server/mcp/evals/README.md:59",
+      "required": false,
+      "feature": "evaluations of the MCP server",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "server/mcp/evals/README.md:63",
+          "how": "literal"
+        }
+      ],
+      "what": "Password of the administrator declared for the evaluations of the MCP server: the configuration file takes it with ${env:}, and the guide signs in with it."
+    },
+    {
+      "name": "DEV",
+      "secret": false,
+      "units": [
+        "memos"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "web/src/components/MemoEditor/edit/services/mediaMetadataService.ts:349",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Vite's own flag (import.meta.env.DEV): in development the editor writes a warning when it cannot read the metadata of a media file."
+    },
+    {
+      "name": "TARGETOS",
+      "secret": false,
+      "units": [
+        "github.com/usememos/memos"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": "scripts/Dockerfile:21",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Operating system of the image being built, which BuildKit gives; it becomes GOOS."
+    },
+    {
+      "name": "TARGETARCH",
+      "secret": false,
+      "units": [
+        "github.com/usememos/memos"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": "scripts/Dockerfile:21",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Architecture of the image being built, which BuildKit gives; it becomes GOARCH."
+    },
+    {
+      "name": "BUILDPLATFORM",
+      "secret": false,
+      "units": [
+        "github.com/usememos/memos"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": "scripts/Dockerfile:1",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Platform of the machine that builds, which BuildKit gives: the Go stage runs on it and cross-compiles."
+    },
+    {
+      "name": "GOOS",
+      "secret": false,
+      "units": [
+        "github.com/usememos/memos"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/release.yml:129",
+        ".github/workflows/release.yml:151",
+        ".github/workflows/release.yml:156"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:123",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:145",
+          "how": "reference"
+        },
+        {
+          "where": "dockerfile",
+          "at": "scripts/Dockerfile:21",
+          "how": "reference"
+        }
+      ],
+      "what": "Operating system Go compiles for; the release workflow also names the binary and the archive with it."
+    },
+    {
+      "name": "GOARCH",
+      "secret": false,
+      "units": [
+        "github.com/usememos/memos"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": ".github/workflows/release.yml:151",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:124",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:146",
+          "how": "reference"
+        },
+        {
+          "where": "dockerfile",
+          "at": "scripts/Dockerfile:21",
+          "how": "reference"
+        }
+      ],
+      "what": "Architecture Go compiles for; the release workflow also names the archive with it."
+    },
+    {
+      "name": "GOARM",
+      "secret": false,
+      "units": [
+        "github.com/usememos/memos"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": ".github/workflows/release.yml:152",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:125",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:147",
+          "how": "reference"
+        }
+      ],
+      "what": "ARM version Go compiles for, 7 on the arm target of the release and empty on the others."
+    },
+    {
+      "name": "CGO_ENABLED",
+      "secret": false,
+      "units": [
+        "github.com/usememos/memos"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:126",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "scripts/Dockerfile:21",
+          "how": "literal"
+        }
+      ],
+      "what": "At 0, Go links no C code; the go command reads it, no line of the project does."
+    },
+    {
+      "name": "GOCACHE",
+      "secret": false,
+      "units": [
+        "github.com/usememos/memos"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "scripts/build.sh:24",
+          "how": "literal"
+        }
+      ],
+      "what": "Build cache of Go, which scripts/build.sh puts in build/.gocache; the go command reads it."
+    },
+    {
+      "name": "GOMODCACHE",
+      "secret": false,
+      "units": [
+        "github.com/usememos/memos"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "scripts/build.sh:25",
+          "how": "literal"
+        }
+      ],
+      "what": "Module cache of Go, which scripts/build.sh puts in build/.gomodcache; the go command reads it."
+    },
+    {
+      "name": "ARTIFACT_PREFIX",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/release.yml:151",
+        ".github/workflows/release.yml:182",
+        ".github/workflows/release.yml:208"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:20",
+          "how": "literal"
+        }
+      ],
+      "what": "First part of the names of the release archives."
+    },
+    {
+      "name": "ARTIFACT_RETENTION_DAYS",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/release.yml:171",
+        ".github/workflows/release.yml:194"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:19",
+          "how": "literal"
+        }
+      ],
+      "what": "Days for which GitHub keeps the archives and the checksums as CI artifacts."
+    },
+    {
+      "name": "artifact_name",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/release.yml:169",
+        ".github/workflows/release.yml:170"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:164",
+          "how": "reference"
+        }
+      ],
+      "what": "Name of the archive just packed, handed to the upload step."
+    },
+    {
+      "name": "REF_NAME",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/release.yml:59",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:47",
+          "how": "reference"
+        }
+      ],
+      "what": "Tag that started the release workflow, checked by scripts/release_version.sh."
+    },
+    {
+      "name": "EVENT_NAME",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/release.yml:50",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:48",
+          "how": "reference"
+        }
+      ],
+      "what": "Event that started the release workflow: a manual run gets a development version and publishes nothing."
+    },
+    {
+      "name": "DOCKER_METADATA_OUTPUT_JSON",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/build-canary-image.yml:153",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-canary-image.yml:156",
+          "how": "reference"
+        }
+      ],
+      "what": "Tags computed by docker/metadata-action for the canary image."
+    },
+    {
+      "name": "GITHUB_TOKEN",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/build-canary-image.yml:78",
+        ".github/workflows/build-canary-image.yml:148",
+        ".github/workflows/release.yml:270",
+        ".github/workflows/release.yml:333",
+        ".github/workflows/proto-linter.yml:26",
+        ".github/workflows/stale.yml:27"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-canary-image.yml:78",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-canary-image.yml:148",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:270",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:333",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/proto-linter.yml:26",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/stale.yml:27",
+          "how": "secret"
+        }
+      ],
+      "what": "Token of the workflow run, written github.token: it signs in to GitHub Container Registry; the buf and stale actions take it too, and the release action uses it by itself."
+    },
+    {
+      "name": "GITHUB_WORKSPACE",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/release.yml:338",
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "Folder of the checkout, set by GitHub Actions: the step that tags the images runs elsewhere and calls the version script from it."
+    },
+    {
+      "name": "GITHUB_OUTPUT",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/build-canary-image.yml:53",
+        ".github/workflows/release.yml:51",
+        ".github/workflows/release.yml:53",
+        ".github/workflows/release.yml:59",
+        ".github/workflows/release.yml:63",
+        ".github/workflows/release.yml:54",
+        ".github/workflows/release.yml:55"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "File of the runner where the steps write the version, the tag and the previous tag for the later jobs."
+    },
+    {
+      "name": "GITHUB_ENV",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/release.yml:164",
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "File of the runner where the packing step writes artifact_name for the upload step."
+    },
+    {
+      "name": "GITHUB_RUN_ID",
+      "secret": false,
+      "units": [
+        "github.com/usememos/memos"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "scripts/release_smoke_test.sh:86",
+      "required": false,
+      "default_in": "scripts/release_smoke_test.sh:86",
+      "set_in": [],
+      "what": "Number of the CI run, set by GitHub Actions: it goes into the names of the containers and volumes of the release test."
+    },
+    {
+      "name": "MEMOS_VERSION",
+      "secret": false,
+      "units": [
+        "github.com/usememos/memos"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "scripts/install.sh:7",
+      "required": false,
+      "default_in": "scripts/install.sh:252",
+      "set_in": [],
+      "what": "Version the installer downloads (also --version); without it, the latest release."
+    },
+    {
+      "name": "MEMOS_INSTALL_DIR",
+      "secret": false,
+      "units": [
+        "github.com/usememos/memos"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "scripts/install.sh:8",
+      "required": false,
+      "default_in": "scripts/install.sh:104",
+      "set_in": [],
+      "what": "Folder in which the installer puts the binary (also --install-dir); without it, /usr/local/bin or ~/.local/bin."
+    },
+    {
+      "name": "MEMOS_SKIP_CHECKSUM",
+      "secret": false,
+      "units": [
+        "github.com/usememos/memos"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "scripts/install.sh:9",
+      "required": false,
+      "default_in": "scripts/install.sh:9",
+      "set_in": [],
+      "what": "At 1, the installer does not check the SHA-256 of the archive (also --skip-checksum)."
+    },
+    {
+      "name": "MEMOS_INSTALL_QUIET",
+      "secret": false,
+      "units": [
+        "github.com/usememos/memos"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "scripts/install.sh:10",
+      "required": false,
+      "default_in": "scripts/install.sh:10",
+      "set_in": [],
+      "what": "At 1, the installer writes fewer messages (also --quiet)."
+    },
+    {
+      "name": "REPO",
+      "secret": false,
+      "units": [
+        "github.com/usememos/memos"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "scripts/install.sh:5",
+      "required": false,
+      "default_in": "scripts/install.sh:5",
+      "set_in": [],
+      "what": "GitHub repository the installer downloads from (also --repo)."
+    },
+    {
+      "name": "HOME",
+      "secret": false,
+      "units": [
+        "github.com/usememos/memos"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "scripts/install.sh:114",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Home folder of the user: the installer falls back to its .local/bin."
+    },
+    {
+      "name": "PATH",
+      "secret": false,
+      "units": [
+        "github.com/usememos/memos"
+      ],
+      "used_for": [
+        "prepares",
+        "tests"
+      ],
+      "read_in": [
+        "scripts/install.sh:294",
+        "scripts/entrypoint_test.go:30",
+        "scripts/install_test.go:66"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The installer warns when its folder is not in it; the Go tests of the scripts put their fake commands before it."
+    },
+    {
+      "name": "MEMOS_MODE",
+      "secret": false,
+      "units": [
+        "github.com/usememos/memos"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "scripts/release_smoke_test.sh:240",
+          "where": "script",
+          "how": "literal"
+        },
+        {
+          "at": "store/test/containers.go:294",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
+      "what": "Mode of the server in the containers of the tests, some of which run older releases. No line of this source reads it: the options of the server (cmd/memos/main.go:82) have no mode."
+    },
+    {
+      "name": "TEST_POSTGRES_DSN",
+      "secret": true,
+      "units": [
+        "github.com/usememos/memos"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Address of a PostgreSQL for the tests of store/db/postgres, which a comment expects to be set. Nothing reads it: getTestDSN always returns an empty text and those tests are skipped.",
+      "documented_in": "store/db/postgres/user_setting_test.go:252"
+    },
+    {
+      "name": "SMTP_HOST",
+      "secret": false,
+      "units": [
+        "github.com/usememos/memos"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Mail server. Named by the sample code for whoever calls the email package; nothing reads it: the server keeps its SMTP settings in the database.",
+      "documented_in": "internal/email/README.md:262"
+    },
+    {
+      "name": "SMTP_USERNAME",
+      "secret": false,
+      "units": [
+        "github.com/usememos/memos"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "User of the mail server. Named by the sample code for whoever calls the email package; nothing reads it: the server keeps its SMTP settings in the database.",
+      "documented_in": "internal/email/README.md:264"
+    },
+    {
+      "name": "SMTP_PASSWORD",
+      "secret": true,
+      "units": [
+        "github.com/usememos/memos"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Password of the mail server. Named by the sample code for whoever calls the email package; nothing reads it: the server keeps its SMTP settings in the database.",
+      "documented_in": "internal/email/README.md:265"
+    },
+    {
+      "name": "SMTP_FROM_EMAIL",
+      "secret": false,
+      "units": [
+        "github.com/usememos/memos"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Sender of the mails. Named by the sample code for whoever calls the email package; nothing reads it: the server keeps its SMTP settings in the database.",
+      "documented_in": "internal/email/README.md:266"
+    },
+    {
+      "name": "MYSQL_ROOT_PASSWORD",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "store/test/containers.go:109",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
+      "what": "Password of the administrator of the MySQL container that the store tests start. The entrypoint of the MySQL image reads it."
     }
   ],
   "logins": [
@@ -1639,7 +4324,60 @@
         "Instance email test",
         "Instance settings update",
         "Identity provider setup",
-        "User creation by the administrator"
+        "User creation by the administrator",
+        "Sign-out",
+        "External identity linking",
+        "External identity unlinking",
+        "Password change",
+        "Personal access token revocation",
+        "Memo editing",
+        "Memo pinning",
+        "Memo archiving and restoring",
+        "Memo deletion",
+        "Reference to another memo",
+        "Reaction removal",
+        "Share link revocation",
+        "Attachment library display",
+        "Unused attachment deletion",
+        "Drawing editing",
+        "Audio recording",
+        "Location attachment to a memo",
+        "Draft saving and recovery",
+        "Saved view creation",
+        "Saved view editing",
+        "Saved view deletion",
+        "Space creation",
+        "Space editing",
+        "Space deletion",
+        "Space invitation acceptance",
+        "Space invitation declining",
+        "Space invitation revocation",
+        "Space member role change",
+        "Space member removal",
+        "Profile update",
+        "Preferences update",
+        "Account deletion",
+        "Usage display",
+        "Webhook editing",
+        "Webhook deletion",
+        "Webhook signing secret reveal",
+        "Notification archiving",
+        "Notification deletion",
+        "Member editing by the administrator",
+        "Member archiving and restoring",
+        "Member deletion",
+        "Identity provider editing",
+        "Identity provider deletion",
+        "Instance resource statistics",
+        "Managed configuration display",
+        "Space choice and opening",
+        "Space members and invitations display",
+        "Share link list display",
+        "Saved view list display",
+        "Personal access token list display",
+        "Linked identity list display",
+        "Webhook list display",
+        "Member list display"
       ],
       "what": "Username and password in the form of /auth; on a new instance the first user who registers (/auth/signup) becomes the administrator."
     },
@@ -1656,7 +4394,8 @@
         "env": []
       },
       "needed_for": [
-        "SSO sign-in"
+        "SSO sign-in",
+        "External identity linking"
       ],
       "what": "Sign-in with an OAuth2 provider the administrator configured: the button is there only after that configuration, and the account belongs to the provider."
     },
@@ -1676,6 +4415,43 @@
         "MCP tool call"
       ],
       "what": "Personal token (prefix memos_pat_) in the Authorization header, for the REST API and for /mcp: a signed-in user creates it from the settings."
+    },
+    {
+      "interface": "Web app",
+      "unit": "github.com/usememos/memos",
+      "method": "form",
+      "at": "server/mcp/evals/README.md:59",
+      "has": "\"username\": \"steven\", \"role\": \"ADMIN\"",
+      "checked_at": "server/api/auth_service.go:84",
+      "account": {
+        "from": "fixture",
+        "env": [
+          "MEMOS_EVAL_PASSWORD"
+        ],
+        "at": "server/mcp/evals/README.md:59"
+      },
+      "needed_for": [
+        "Personal access token creation",
+        "MCP tool call"
+      ],
+      "what": "A ready administrator for a local demo instance: the guide of the MCP evaluations declares the user steven in a configuration file, with the password in MEMOS_EVAL_PASSWORD, and the sample content attaches to it. The guide signs in with curl on /api/auth/signin; the same account works in the sign-in form."
+    },
+    {
+      "interface": null,
+      "unit": "github.com/usememos/memos",
+      "method": "token",
+      "at": "server/fileserver/fileserver.go:721",
+      "has": "\"share_token\"",
+      "checked_at": "server/fileserver/fileserver.go:722",
+      "account": {
+        "from": "none",
+        "env": [],
+        "at": "server/api/memo_share_service.go:25"
+      },
+      "needed_for": [
+        "Shared memo opening"
+      ],
+      "what": "A visitor with no account opens a private memo with the token of its share link, in the address of the page and as share_token on its files; whoever can edit the memo creates the link, which may expire."
     }
   ],
   "gaps": [
@@ -1690,7 +4466,7 @@
       "unit": "memos",
       "interface": "Web app",
       "what": "no test drives the web app in a browser",
-      "why": "the 202 tests are Vitest in jsdom with Testing Library (web/vitest.config.mts:18): no Playwright, Cypress or the like among the dependencies of web/package.json"
+      "why": "the 202 test files are Vitest in jsdom with Testing Library (web/vitest.config.mts:18): no Playwright, Cypress or the like among the dependencies of web/package.json"
     },
     {
       "class": "no_debug",
@@ -1706,16 +4482,9 @@
       "why": "server/server.go:78 assigns a fixed string as the signing secret when the profile is in demo mode; outside demo mode the key is generated at first start and kept in the instance settings"
     },
     {
-      "class": "no_test_account",
-      "unit": "github.com/usememos/memos",
-      "interface": "Web app",
-      "what": "no ready account for a local run",
-      "why": "the repository creates no user: the first one is registered by hand at /auth/signup (and becomes the administrator); the demo content (store/seed) attaches to users declared in a configuration directory the repository does not give"
-    },
-    {
       "class": "not_established",
       "unit": "github.com/usememos/memos",
-      "what": "omitted scope on three Go test commands: ./server/..., the other group and go test ./...",
+      "what": "omitted scope on the Go test commands that take ./server/... or ./filter/..., several trees or the whole module",
       "why": "each command runs unit tests together with tests that open a real store or boot the server; the closed list of scope (unit, integration, ui) has no value for a mixed command"
     },
     {
@@ -1723,30 +4492,6 @@
       "unit": "github.com/usememos/memos",
       "what": "how scripts/build.sh is launched",
       "why": "no file declares the command that runs the script (no Makefile or task runner): the builds entry cites the go build line inside the script, without inside because no entry calls it"
-    },
-    {
-      "class": "not_established",
-      "unit": "github.com/usememos/memos",
-      "what": "the build of the Docker image in CI is not a command",
-      "why": "build-canary-image.yml:82 and release.yml:274 use the action docker/build-push-action with file ./scripts/Dockerfile: no line writes docker build, except scripts/release_smoke_test.sh:170 for the test image"
-    },
-    {
-      "class": "other_kind",
-      "unit": "github.com/usememos/memos",
-      "what": "declared commands of the back end that are none of the five kinds",
-      "why": "lint and checks: go mod tidy with git diff --exit-code (backend-tests.yml:33), go fix -diff ./... (backend-tests.yml:37), golangci-lint through an action (backend-tests.yml:40); release: scripts/release_version.sh (build-canary-image.yml:52, release.yml:59), sha256sum of the binaries (release.yml:187), docker buildx imagetools for the tags (build-canary-image.yml:153), curl to the Render hook (demo-deploy.yml:12), scripts/install.sh for whoever installs"
-    },
-    {
-      "class": "other_kind",
-      "unit": "memos",
-      "what": "declared commands of the front end that are none of the five kinds",
-      "why": "lint and format: the scripts lint, lint:fix and format (web/package.json:12, 13, 14) and pnpm lint in CI (frontend-tests.yml:30)"
-    },
-    {
-      "class": "other_kind",
-      "unit": "proto",
-      "what": "declared commands of the buf module that are none of the five kinds",
-      "why": "lint and format: buf lint through an action (proto-linter.yml:29) and buf format -d (proto-linter.yml:35)"
     },
     {
       "class": "not_established",
@@ -1770,7 +4515,31 @@
       "class": "not_established",
       "unit": "github.com/usememos/memos",
       "what": "variables and credentials that are not in environment",
-      "why": "the declarative configuration files may name any variable with ${env:NAME} (core/configuration/decode.go:176): the names are in the operator's files, not in the repository; the credentials of SMTP, S3, the AI providers and the OAuth2 providers are not variables but instance settings in the database; the variables of scripts/install.sh serve whoever installs a release, not testing, starting or building the project"
+      "why": "the declarative configuration files may name any variable with ${env:NAME} (core/configuration/decode.go:176): the names are in the operator's files, not in the repository, except MEMOS_EVAL_PASSWORD, the examples of the documents (OIDC_CLIENT_SECRET, ADMIN_SSO_SUBJECT) and the MEMOS_TEST_* names that the tests set for themselves; TEST_FIXTURE, TEST_TAG and TEST_DOWNLOAD_LOG only pass from scripts/install_test.go:66 to the fake curl it writes; the credentials of SMTP, S3, the AI providers and the OAuth2 providers are not variables but instance settings in the database; store/test/store.go:93 also loads a .env file from the folder of the tests, which the repository does not have"
+    },
+    {
+      "class": "not_established",
+      "unit": "github.com/usememos/memos",
+      "what": "no command runs the three PostgreSQL tests of store/db/postgres/user_setting_test.go",
+      "why": "their address comes from getTestDSN, which always returns an empty text (store/db/postgres/user_setting_test.go:251-254), so they are always skipped"
+    },
+    {
+      "class": "not_established",
+      "unit": "github.com/usememos/memos",
+      "what": "no command runs the Go benchmarks",
+      "why": "markdown/markdown_test.go:1111 and 1140 and server/api/test/memo_service_benchmark_test.go:204 and 253 define four benchmarks; no workflow, script or document has a go test -bench line"
+    },
+    {
+      "class": "not_established",
+      "unit": "github.com/usememos/memos",
+      "what": "how the evaluations of the MCP server are run",
+      "why": "server/mcp/evals/README.md:97 tells to point an MCP client or an evaluation program at the instance and compare the answers with memos_eval.xml; the repository has no such program and names no command"
+    },
+    {
+      "class": "not_established",
+      "unit": "memos",
+      "what": "how web/scripts/generate-tag-unicode-data.mjs is run",
+      "why": "no script of web/package.json, workflow or document names it; only the headers of the two files it writes do (web/src/utils/tag-unicode-data.ts:1, web/src/lib/emoji-data.ts:1). It downloads the Unicode tables from unicode.org"
     }
   ]
 }

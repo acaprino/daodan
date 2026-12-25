@@ -1,0 +1,579 @@
+{"case": "actual", "expected": [0, 4], "path": ".github/actions/setup/action.yml", "state": "other-source"}
+{"case": "actual", "expected": [1, 7, 8, 10, 14], "matched": [], "path": ".github/workflows/e2e-test.yml", "state": "read"}
+{"case": "actual", "expected": [2], "matched": [], "path": ".github/workflows/i18n-string-extract-master.yml", "state": "read"}
+{"case": "actual", "expected": [3], "matched": [], "path": ".github/workflows/autofix.yml", "state": "read"}
+{"case": "actual", "expected": [5, 12, 18], "matched": [], "path": ".github/workflows/check.yml", "state": "read"}
+{"case": "actual", "expected": [6], "matched": [], "path": ".github/workflows/api-browser-test.yml", "state": "read"}
+{"case": "actual", "expected": [9], "matched": [], "path": ".github/workflows/vrt-update-generate.yml", "state": "read"}
+{"case": "actual", "expected": [11], "matched": [], "path": ".github/workflows/docker-nightly.yml", "state": "read"}
+{"case": "actual", "expected": [13, 19, 20, 21, 23, 26], "matched": [], "path": ".github/workflows/build.yml", "state": "read"}
+{"case": "actual", "expected": [15], "matched": [], "path": ".github/workflows/publish-ios.yml", "state": "read"}
+{"case": "actual", "expected": [16], "matched": [], "path": ".github/workflows/electron-pr.yml", "state": "read"}
+{"case": "actual", "expected": [17, 25], "matched": [], "path": ".github/workflows/publish-mac-app-store.yml", "state": "read"}
+{"case": "actual", "expected": [22], "matched": [], "path": ".github/workflows/publish-npm-packages.yml", "state": "read"}
+{"case": "actual", "expected": [24], "matched": [], "path": ".github/workflows/publish-crdt.yml", "state": "read"}
+{"case": "alacritty", "expected": [0, 3, 6, 13, 18], "matched": [0], "path": ".github/workflows/ci.yml", "state": "read"}
+{"case": "alacritty", "expected": [1, 2, 7, 8, 9, 10, 11, 15, 16, 17, 19, 20, 21, 22, 23, 24], "matched": [1], "path": ".github/workflows/release.yml", "state": "read"}
+{"case": "alacritty", "expected": [4, 5, 12, 14], "path": ".builds/linux.yml", "state": "other-source"}
+{"case": "android-architecture", "expected": [0, 1], "matched": [], "path": ".github/workflows/build_test.yaml", "state": "read"}
+{"case": "antennapod", "expected": [0, 1, 2, 3, 4, 5, 6, 7, 10], "matched": [], "path": ".github/workflows/checks.yml", "state": "read"}
+{"case": "antennapod", "expected": [8, 9], "path": ".github/workflows/runEmulatorTests.sh", "state": "other-source"}
+{"case": "anything-llm", "expected": [0, 1, 2, 3, 5], "matched": [1, 2, 3], "path": ".github/workflows/run-tests.yaml", "state": "read"}
+{"case": "anything-llm", "expected": [4], "matched": [], "path": ".github/workflows/lint.yaml", "state": "read"}
+{"case": "apache-answer", "expected": [0], "matched": [], "path": ".github/workflows/lint.yml", "state": "read"}
+{"case": "apache-answer", "expected": [1, 2, 3, 4], "matched": [], "path": ".github/workflows/build-binary-for-release.yml", "state": "read"}
+{"case": "apache-answer", "expected": [5], "matched": [], "path": ".github/workflows/build-image-for-release.yml", "state": "read"}
+{"case": "apache-answer", "expected": [6], "matched": [], "path": ".github/workflows/build-image-for-test.yml", "state": "read"}
+{"case": "apache-answer", "expected": [7], "matched": [], "path": ".github/workflows/build-image-for-manual.yml", "state": "read"}
+{"case": "apache-answer", "expected": [8], "matched": [], "path": ".github/workflows/build-image-for-latest-release.yml", "state": "read"}
+{"case": "apache-answer", "expected": [], "includes": [{"file": ".docker-build-push.yml", "project": "segmentfault/devops/templates"}, {"file": ".deploy-helm.yml", "project": "segmentfault/devops/templates"}], "matched": [], "path": ".gitlab-ci.yml", "state": "read", "unlabelled_builds": 0}
+{"case": "ardalis-cleanarchitecture", "expected": [0, 1, 5, 6, 7, 8, 14, 15, 16, 17, 18], "matched": [0, 14], "path": ".github/workflows/cross-platform-build-test.yml", "state": "read"}
+{"case": "ardalis-cleanarchitecture", "expected": [2], "matched": [], "path": ".github/workflows/codeql-analysis.yml", "state": "read"}
+{"case": "ardalis-cleanarchitecture", "expected": [3, 4, 13], "matched": [4], "path": ".github/workflows/publish-templates.yml", "state": "read"}
+{"case": "ardalis-cleanarchitecture", "expected": [9, 10, 20, 21, 22, 23, 24, 25], "matched": [], "path": ".github/workflows/repro-bug.yml", "state": "read"}
+{"case": "ardalis-cleanarchitecture", "expected": [11, 12], "matched": [11], "path": ".github/workflows/cross-platform-build-test-minimal.yml", "state": "read"}
+{"case": "ardalis-cleanarchitecture", "expected": [19], "matched": [], "path": ".github/workflows/docs-build.yml", "state": "read"}
+{"case": "astro-paper", "expected": [0, 1], "matched": [1], "path": ".github/workflows/ci.yml", "state": "read"}
+{"case": "asynqmon", "expected": [0, 1], "matched": [], "path": ".github/workflows/release.yml", "state": "read"}
+{"case": "atuin", "expected": [0, 3, 4, 6, 7, 8, 10, 11, 14, 16, 17, 18, 20, 21, 24], "path": ".buildkite/pipeline.yml", "state": "other-source"}
+{"case": "atuin", "expected": [1, 2], "path": ".buildkite/scripts/toolchain.sh", "state": "other-source"}
+{"case": "atuin", "expected": [5], "path": ".buildkite/scripts/start-postgres.sh", "state": "other-source"}
+{"case": "atuin", "expected": [9], "path": ".buildkite/scripts/build-tests.sh", "state": "other-source"}
+{"case": "atuin", "expected": [12, 13], "path": ".buildkite/scripts/run-tests.sh", "state": "other-source"}
+{"case": "atuin", "expected": [15], "path": ".buildkite/scripts/windows.sh", "state": "other-source"}
+{"case": "atuin", "expected": [19], "path": ".buildkite/scripts/illumos.sh", "state": "other-source"}
+{"case": "atuin", "expected": [22, 23], "matched": [], "path": ".github/workflows/release.yml", "state": "read"}
+{"case": "atuin", "expected": [25, 26], "path": ".github/actions/docs-setup/action.yml", "state": "other-source"}
+{"case": "auth0-go", "expected": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18], "matched": [17], "path": ".github/workflows/ci.yml", "state": "read"}
+{"case": "axum", "expected": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], "matched": [], "path": ".github/workflows/CI.yml", "state": "read"}
+{"case": "bakerydemo", "expected": [0, 3, 4, 7], "matched": [4, 7], "path": ".github/workflows/ci.yml", "state": "read"}
+{"case": "bakerydemo", "expected": [1, 2, 5, 6], "matched": [], "path": ".github/workflows/docker.yml", "state": "read"}
+{"case": "bandwhich", "expected": [0, 1, 3, 4, 5], "matched": [], "path": ".github/workflows/ci.yaml", "state": "read"}
+{"case": "bandwhich", "expected": [2], "matched": [], "path": ".github/workflows/release.yaml", "state": "read"}
+{"case": "bank-of-anthos", "expected": [0, 1, 2], "path": ".github/cloudbuild/ci-pr.yaml", "state": "other-source"}
+{"case": "bank-of-anthos", "expected": [3], "path": "src/frontend/cloudbuild.yaml", "state": "other-source"}
+{"case": "bank-of-anthos", "expected": [4, 5, 6, 7], "path": "src/accounts/cloudbuild.yaml", "state": "other-source"}
+{"case": "bank-of-anthos", "expected": [8, 9, 10, 11, 12, 13], "path": "src/ledger/cloudbuild.yaml", "state": "other-source"}
+{"case": "bank-of-anthos", "expected": [14, 15], "matched": [], "path": ".github/workflows/terraform-validate-ci.yaml", "state": "read"}
+{"case": "beekeeper-studio", "expected": [0, 2, 3, 6, 7], "matched": [], "path": ".github/workflows/studio-test.yml", "state": "read"}
+{"case": "beekeeper-studio", "expected": [1, 4], "matched": [], "path": ".github/workflows/e2e-tests.yml", "state": "read"}
+{"case": "beekeeper-studio", "expected": [5, 8, 9, 10], "matched": [8], "path": ".github/workflows/e2e-smoke-test.yml", "state": "read"}
+{"case": "beekeeper-studio", "expected": [11, 12], "matched": [], "path": ".github/workflows/ui-kit-publish.yml", "state": "read"}
+{"case": "beekeeper-studio", "expected": [13], "matched": [], "path": ".github/workflows/mongodb-kerberos-tests.yaml", "state": "read"}
+{"case": "beekeeper-studio", "expected": [14], "matched": [], "path": ".github/workflows/sqlserver-kerberos-tests.yaml", "state": "read"}
+{"case": "beekeeper-studio", "expected": [15], "matched": [], "path": ".github/workflows/windows-login-tests.yaml", "state": "read"}
+{"case": "beekeeper-studio", "expected": [16, 17, 18], "matched": [], "path": ".github/workflows/studio-build-non-production.yml", "state": "read"}
+{"case": "beekeeper-studio", "expected": [19], "matched": [], "path": ".github/workflows/studio-publish.yml", "state": "read"}
+{"case": "beszel", "expected": [0, 1, 2, 3], "matched": [0], "path": ".github/workflows/release.yml", "state": "read"}
+{"case": "beszel", "expected": [4, 5], "matched": [], "path": ".github/workflows/helm-charts.yml", "state": "read"}
+{"case": "betterdiscord-installer", "expected": [0, 1, 2, 3, 4, 5], "matched": [0, 2], "path": ".github/workflows/ci.yml", "state": "read"}
+{"case": "betterdiscord-installer", "expected": [6], "matched": [], "path": ".github/workflows/snapshot.yml", "state": "read"}
+{"case": "biff", "expected": [0], "matched": [], "path": ".github/workflows/code-quality.yml", "state": "read"}
+{"case": "blueprint", "expected": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17], "path": ".circleci/config.yml", "state": "other-source"}
+{"case": "bluesky-social-app", "expected": [0, 1, 2, 14, 15], "matched": [0], "path": ".github/workflows/lint.yml", "state": "read"}
+{"case": "bluesky-social-app", "expected": [3, 4, 16], "matched": [], "path": ".github/workflows/nightly-e2e.yml", "state": "read"}
+{"case": "bluesky-social-app", "expected": [5, 6, 7, 8], "path": ".github/scripts/run-nightly-e2e.sh", "state": "other-source"}
+{"case": "bluesky-social-app", "expected": [9], "matched": [], "path": ".github/workflows/publish-web-statics.yml", "state": "read"}
+{"case": "bluesky-social-app", "expected": [10], "path": ".github/actions/eas-local-build/action.yml", "state": "other-source"}
+{"case": "bluesky-social-app", "expected": [11, 12, 13], "matched": [], "path": ".github/workflows/golang-test-lint.yml", "state": "read"}
+{"case": "bookstack", "expected": [0, 2, 3, 5], "path": ".forgejo/workflows/test-php.yml", "state": "other-source"}
+{"case": "bookstack", "expected": [1, 6], "path": ".forgejo/workflows/test-js.yml", "state": "other-source"}
+{"case": "bookstack", "expected": [4], "path": ".forgejo/workflows/test-migrations.yml", "state": "other-source"}
+{"case": "bootzooka", "expected": [0, 1, 2], "matched": [], "path": ".github/workflows/bootzooka-ci.yml", "state": "read"}
+{"case": "bootzooka", "expected": [3], "matched": [], "path": ".github/workflows/bootzooka-helm-ci.yaml", "state": "read"}
+{"case": "bottom", "expected": [0, 1], "matched": [], "path": ".github/workflows/ci.yml", "state": "read"}
+{"case": "bottom", "expected": [2, 3], "path": "scripts/ci/bsd_tests.sh", "state": "other-source"}
+{"case": "bottom", "expected": [4, 19], "matched": [], "path": ".github/workflows/coverage.yml", "state": "read"}
+{"case": "bottom", "expected": [5, 21], "matched": [], "path": ".github/workflows/validate_schema.yml", "state": "read"}
+{"case": "bottom", "expected": [6, 7, 8, 9, 10, 13, 14, 15, 16, 17, 18], "matched": [], "path": ".github/workflows/build_releases.yml", "state": "read"}
+{"case": "bottom", "expected": [11], "matched": [], "path": ".github/workflows/deployment.yml", "state": "read"}
+{"case": "bottom", "expected": [12, 20], "matched": [], "path": ".github/workflows/test_docs.yml", "state": "read"}
+{"case": "bruno", "expected": [0], "path": ".github/actions/common/setup-node-deps/action.yml", "state": "other-source"}
+{"case": "bruno", "expected": [1], "path": ".github/actions/tests/run-e2e-tests/action.yml", "state": "other-source"}
+{"case": "bruno", "expected": [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], "path": ".github/actions/tests/run-unit-tests/action.yml", "state": "other-source"}
+{"case": "btop", "expected": [0, 1, 2, 3], "matched": [], "path": ".github/workflows/ci.yml", "state": "read"}
+{"case": "btop", "expected": [4, 5], "matched": [], "path": ".github/workflows/cmake.yml", "state": "read"}
+{"case": "bubbletea-lib", "expected": [0], "matched": [0], "path": ".github/workflows/coverage.yml", "state": "read"}
+{"case": "bubbletea-lib", "expected": [1, 2, 3, 4, 5], "matched": [1, 2], "path": ".github/workflows/build.yml", "state": "read"}
+{"case": "bubbletea-lib", "expected": [6], "matched": [], "path": ".github/workflows/examples.yml", "state": "read"}
+{"case": "caprine", "expected": [0, 1], "matched": [0], "path": ".github/workflows/tests.yml", "state": "read"}
+{"case": "caprine", "expected": [2, 3, 4, 5], "matched": [], "path": ".github/workflows/build.yml", "state": "read"}
+{"case": "chakra-ui", "expected": [0], "path": ".github/composite-actions/install/action.yml", "state": "other-source"}
+{"case": "chakra-ui", "expected": [1, 2], "matched": [], "path": ".github/workflows/quality.yml", "state": "read"}
+{"case": "chalk", "expected": [0, 1], "matched": [1], "path": ".github/workflows/main.yml", "state": "read"}
+{"case": "chi", "expected": [0, 1], "matched": [], "path": ".github/workflows/ci.yml", "state": "read"}
+{"case": "cjson", "expected": [0, 1, 2, 3, 4, 5], "matched": [], "path": ".github/workflows/CI.yml", "state": "read"}
+{"case": "cjson", "expected": [6, 7, 8], "path": ".travis.yml", "state": "other-source"}
+{"case": "cjson", "expected": [9, 10], "path": "appveyor.yml", "state": "other-source"}
+{"case": "clap", "expected": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "matched": [5], "path": ".github/workflows/ci.yml", "state": "read"}
+{"case": "clap", "expected": [13], "matched": [], "path": ".github/workflows/rust-next.yml", "state": "read"}
+{"case": "clash-verge-rev", "expected": [0], "matched": [0], "path": ".github/workflows/frontend-check.yml", "state": "read"}
+{"case": "clash-verge-rev", "expected": [1, 2, 4, 5], "matched": [], "path": ".github/workflows/release.yml", "state": "read"}
+{"case": "clash-verge-rev", "expected": [3], "matched": [], "path": ".github/workflows/lint-clippy.yml", "state": "read"}
+{"case": "clsx", "expected": [0, 1, 2, 3, 4], "matched": [0, 1], "path": ".github/workflows/ci.yml", "state": "read"}
+{"case": "codex-monitor", "expected": [0, 1, 2, 3, 4, 5], "matched": [1, 2], "path": ".github/workflows/ci.yml", "state": "read"}
+{"case": "codex-monitor", "expected": [6, 7, 8, 9], "matched": [], "path": ".github/workflows/release.yml", "state": "read"}
+{"case": "convertx", "expected": [0, 2], "matched": [2], "path": ".github/workflows/run-bun-test.yml", "state": "read"}
+{"case": "convertx", "expected": [1], "matched": [], "path": ".github/workflows/docker-publish.yml", "state": "read"}
+{"case": "ctfd", "expected": [0, 1, 2], "matched": [], "path": ".github/workflows/sqlite.yml", "state": "read"}
+{"case": "ctfd", "expected": [3, 4, 7], "matched": [], "path": ".github/workflows/lint.yml", "state": "read"}
+{"case": "ctfd", "expected": [5, 6, 8, 9], "matched": [5, 8], "path": ".github/workflows/verify-themes.yml", "state": "read"}
+{"case": "czkawka", "expected": [0], "matched": [], "path": ".github/workflows/quality.yml", "state": "read"}
+{"case": "czkawka", "expected": [1, 2, 3, 6, 7, 8, 9, 10, 11, 12, 13, 15], "matched": [], "path": ".github/workflows/linux.yml", "state": "read"}
+{"case": "czkawka", "expected": [4, 5, 14], "matched": [], "path": ".github/workflows/android.yml", "state": "read"}
+{"case": "devtoys", "expected": [0], "matched": [], "path": ".github/workflows/ci.yml", "state": "read"}
+{"case": "dex", "expected": [0, 1, 2], "matched": [], "path": ".github/workflows/ci.yaml", "state": "read"}
+{"case": "documenso", "expected": [0, 8], "matched": [], "path": ".github/workflows/ci.yml", "state": "read"}
+{"case": "documenso", "expected": [1, 2, 3], "path": ".github/actions/node-install/action.yml", "state": "other-source"}
+{"case": "documenso", "expected": [4, 6, 7, 9, 10, 14], "matched": [], "path": ".github/workflows/e2e-tests.yml", "state": "read"}
+{"case": "documenso", "expected": [5], "path": ".github/actions/playwright-install/action.yml", "state": "other-source"}
+{"case": "documenso", "expected": [11, 12], "matched": [], "path": ".github/workflows/translations-upload.yml", "state": "read"}
+{"case": "documenso", "expected": [13], "matched": [], "path": ".github/workflows/publish.yml", "state": "read"}
+{"case": "docuseal", "expected": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13], "matched": [7, 8], "path": ".github/workflows/ci.yml", "state": "read"}
+{"case": "dokploy", "expected": [0, 1, 2, 4, 5], "matched": [2], "path": ".github/workflows/pull-request.yml", "state": "read"}
+{"case": "dokploy", "expected": [3], "matched": [], "path": ".github/workflows/sync-openapi-docs.yml", "state": "read"}
+{"case": "eartrumpet", "expected": [0, 1, 2, 3, 4], "matched": [], "path": ".github/workflows/main.yml", "state": "read"}
+{"case": "echo", "expected": [0, 1, 2], "matched": [0], "path": ".github/workflows/ci.yml", "state": "read"}
+{"case": "ecopaste", "expected": [0, 1], "matched": [0, 1], "path": ".github/workflows/pr-check.yml", "state": "read"}
+{"case": "ecopaste", "expected": [2], "matched": [], "path": ".github/workflows/release.yml", "state": "read"}
+{"case": "ecopaste", "expected": [3], "matched": [], "path": ".github/workflows/nightly.yml", "state": "read"}
+{"case": "electron-fiddle", "expected": [0, 1, 2, 3, 4], "matched": [0], "path": ".github/workflows/ci.yml", "state": "read"}
+{"case": "elk", "expected": [0, 1, 2, 3], "matched": [1], "path": ".github/workflows/ci.yml", "state": "read"}
+{"case": "epic-stack", "expected": [0, 1, 2, 3, 4, 5, 6, 7, 8], "matched": [], "path": ".github/workflows/deploy.yml", "state": "read"}
+{"case": "eshop", "expected": [0, 1], "matched": [1], "path": ".github/workflows/pr-validation.yml", "state": "read"}
+{"case": "eshop", "expected": [2, 3, 4], "matched": [3], "path": ".github/workflows/playwright.yml", "state": "read"}
+{"case": "eshop", "expected": [5, 6, 7, 8, 9, 10, 11], "matched": [6], "path": ".github/workflows/pr-validation-maui.yml", "state": "read"}
+{"case": "express", "expected": [0, 1, 2, 3, 4], "matched": [1, 2], "path": ".github/workflows/ci.yml", "state": "read"}
+{"case": "fastapi-forge", "expected": [0, 4], "matched": [0], "path": ".github/workflows/check.yaml", "state": "read"}
+{"case": "fastapi-forge", "expected": [1, 5], "matched": [], "path": ".github/workflows/cli_test.yaml", "state": "read"}
+{"case": "fastapi-forge", "expected": [2, 3, 6], "matched": [], "path": ".github/workflows/release.yaml", "state": "read"}
+{"case": "fastify-demo", "expected": [0, 1, 2, 3, 4], "matched": [], "path": ".github/workflows/ci.yml", "state": "read"}
+{"case": "fd", "expected": [0, 1, 2], "matched": [], "path": ".github/workflows/CICD.yml", "state": "read"}
+{"case": "files-winui", "expected": [0, 1, 2, 3, 4, 5], "matched": [], "path": ".github/workflows/ci.yml", "state": "read"}
+{"case": "flameshot", "expected": [0, 1, 2, 3, 4, 8], "matched": [], "path": ".github/workflows/build_cmake.yml", "state": "read"}
+{"case": "flameshot", "expected": [5], "matched": [], "path": ".github/workflows/MacOS-pack.yml", "state": "read"}
+{"case": "flameshot", "expected": [6], "matched": [], "path": ".github/workflows/Windows-pack.yml", "state": "read"}
+{"case": "flameshot", "expected": [7], "path": "appveyor.yml", "state": "other-source"}
+{"case": "flameshot", "expected": [9, 10], "matched": [], "path": ".github/workflows/deploy-dev-docs.yml", "state": "read"}
+{"case": "flow-launcher", "expected": [0, 1, 2, 3, 4, 5, 7], "matched": [5], "path": ".github/workflows/dotnet.yml", "state": "read"}
+{"case": "flow-launcher", "expected": [6], "path": "appveyor.yml", "state": "other-source"}
+{"case": "flow-launcher", "expected": [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19], "matched": [], "path": ".github/workflows/default_plugins.yml", "state": "read"}
+{"case": "flower", "expected": [0, 1, 2], "matched": [], "path": ".github/workflows/build.yml", "state": "read"}
+{"case": "fluent-m3u8", "expected": [0, 1], "matched": [], "path": ".github/workflows/build-Windows.yml", "state": "read"}
+{"case": "flutter-wonderous", "expected": [0, 1, 2, 3], "matched": [], "path": ".github/workflows/build_web.yml", "state": "read"}
+{"case": "full-stack-fastapi", "expected": [0, 5], "matched": [], "path": ".github/workflows/test-backend.yml", "state": "read"}
+{"case": "full-stack-fastapi", "expected": [1, 6, 13], "matched": [], "path": ".github/workflows/test-docker-compose.yml", "state": "read"}
+{"case": "full-stack-fastapi", "expected": [2, 7, 14], "matched": [], "path": ".github/workflows/deploy-docker-compose.yml", "state": "read"}
+{"case": "full-stack-fastapi", "expected": [3, 8, 9, 11], "matched": [9], "path": ".github/workflows/playwright.yml", "state": "read"}
+{"case": "full-stack-fastapi", "expected": [4, 12], "matched": [], "path": ".github/workflows/deploy.yml", "state": "read"}
+{"case": "full-stack-fastapi", "expected": [10], "matched": [10], "path": ".github/workflows/pre-commit.yml", "state": "read"}
+{"case": "fyne-lib", "expected": [0, 4, 5, 6, 7], "matched": [], "path": ".github/workflows/platform_tests.yml", "state": "read"}
+{"case": "fyne-lib", "expected": [1, 2], "matched": [], "path": ".github/workflows/mobile_tests.yml", "state": "read"}
+{"case": "fyne-lib", "expected": [3], "matched": [], "path": ".github/workflows/web_tests.yml", "state": "read"}
+{"case": "geolibre", "expected": [0, 1, 2, 3, 7, 18, 20, 21, 23, 24, 25, 27, 29, 30, 31, 32, 33, 34, 35, 36, 41], "matched": [2, 20, 23], "path": ".github/workflows/ci.yml", "state": "read"}
+{"case": "geolibre", "expected": [4, 6, 11], "matched": [], "path": ".github/workflows/pages.yml", "state": "read"}
+{"case": "geolibre", "expected": [5], "matched": [], "path": ".github/workflows/mas-store.yml", "state": "read"}
+{"case": "geolibre", "expected": [8, 9], "matched": [], "path": ".github/workflows/e2e-full.yml", "state": "read"}
+{"case": "geolibre", "expected": [10], "matched": [], "path": ".github/workflows/pr-preview-deploy.yml", "state": "read"}
+{"case": "geolibre", "expected": [12, 13, 14, 15, 26], "matched": [26], "path": ".github/workflows/android.yml", "state": "read"}
+{"case": "geolibre", "expected": [16, 17, 19], "matched": [], "path": ".github/workflows/ios.yml", "state": "read"}
+{"case": "geolibre", "expected": [22], "matched": [], "path": ".github/workflows/publish-packages.yml", "state": "read"}
+{"case": "geolibre", "expected": [28], "matched": [], "path": ".github/workflows/release.yml", "state": "read"}
+{"case": "geolibre", "expected": [37, 38, 39, 40], "matched": [], "path": ".github/workflows/publish-python.yml", "state": "read"}
+{"case": "gh-dash", "expected": [0, 2], "matched": [0, 2], "path": ".github/workflows/test.yaml", "state": "read"}
+{"case": "gh-dash", "expected": [1], "matched": [], "path": ".github/workflows/build.yaml", "state": "read"}
+{"case": "gh-dash", "expected": [3], "matched": [], "path": ".github/workflows/build-docs.yaml", "state": "read"}
+{"case": "gh-dash", "expected": [4], "matched": [], "path": ".github/workflows/publish-docs.yaml", "state": "read"}
+{"case": "gh-dash", "expected": [5], "matched": [], "path": ".github/workflows/go-release.yml", "state": "read"}
+{"case": "gin-vue-admin", "expected": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], "matched": [4, 5], "path": ".github/workflows/ci.yaml", "state": "read"}
+{"case": "gin", "expected": [0], "matched": [], "path": ".github/workflows/gin.yml", "state": "read"}
+{"case": "git-tui", "expected": [0, 1, 2, 3], "matched": [], "path": ".github/workflows/build.yaml", "state": "read"}
+{"case": "gitui", "expected": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], "matched": [], "path": ".github/workflows/ci.yml", "state": "read"}
+{"case": "glances", "expected": [0, 1, 2, 3, 4], "matched": [], "path": ".github/workflows/test.yml", "state": "read"}
+{"case": "glances", "expected": [5, 7], "matched": [5], "path": ".github/workflows/webui.yml", "state": "read"}
+{"case": "glances", "expected": [6], "matched": [], "path": ".github/workflows/build.yml", "state": "read"}
+{"case": "glow", "expected": [0], "matched": [0], "path": ".github/workflows/coverage.yml", "state": "read"}
+{"case": "gorm", "expected": [0, 1, 2, 3, 4, 5, 6], "matched": [], "path": ".github/workflows/tests.yml", "state": "read"}
+{"case": "got", "expected": [0, 1], "matched": [1], "path": ".github/workflows/main.yml", "state": "read"}
+{"case": "gotify", "expected": [0, 1, 2, 3, 4, 5], "matched": [2], "path": ".github/workflows/build.yml", "state": "read"}
+{"case": "gpg-tui", "expected": [0, 1, 3], "matched": [], "path": ".github/workflows/ci.yml", "state": "read"}
+{"case": "gpg-tui", "expected": [2, 4], "matched": [], "path": ".github/workflows/cd.yml", "state": "read"}
+{"case": "graphiql", "expected": [0, 1, 2, 3, 5, 7, 9, 11, 13, 14], "matched": [0, 5], "path": ".github/workflows/pr.yml", "state": "read"}
+{"case": "graphiql", "expected": [4, 8, 12, 15, 16], "matched": [], "path": ".github/workflows/pr-graphql-compat-check.yml", "state": "read"}
+{"case": "graphiql", "expected": [6], "matched": [], "path": ".github/workflows/update-cdn-example.yml", "state": "read"}
+{"case": "graphiql", "expected": [10], "matched": [], "path": ".github/workflows/release.yml", "state": "read"}
+{"case": "gui-for-singbox", "expected": [0, 1, 2, 3], "matched": [], "path": ".github/workflows/release.yml", "state": "read"}
+{"case": "halloy", "expected": [0, 1], "matched": [], "path": ".github/workflows/build.yml", "state": "read"}
+{"case": "halloy", "expected": [2, 3, 5, 6, 7, 8, 10], "matched": [], "path": ".github/workflows/release.yml", "state": "read"}
+{"case": "halloy", "expected": [4, 11], "matched": [4], "path": ".github/workflows/docs.yml", "state": "read"}
+{"case": "halloy", "expected": [9], "matched": [], "path": ".github/workflows/nightly.yml", "state": "read"}
+{"case": "harlequin", "expected": [0, 2, 6], "matched": [0], "path": ".github/workflows/test.yml", "state": "read"}
+{"case": "harlequin", "expected": [1, 3, 7], "matched": [1, 3], "path": ".github/workflows/static.yml", "state": "read"}
+{"case": "harlequin", "expected": [4, 5, 10], "matched": [], "path": ".github/workflows/publish-artifacts.yml", "state": "read"}
+{"case": "harlequin", "expected": [8], "matched": [], "path": ".github/workflows/test-build.yml", "state": "read"}
+{"case": "harlequin", "expected": [9], "matched": [], "path": ".github/workflows/publish.yml", "state": "read"}
+{"case": "healthchecks", "expected": [0, 2, 5, 6, 7, 8, 9], "matched": [], "path": ".github/workflows/tests.yml", "state": "read"}
+{"case": "healthchecks", "expected": [1, 3, 4], "matched": [], "path": ".github/workflows/coverage.yml", "state": "read"}
+{"case": "heroui", "expected": [0], "path": ".github/common-actions/install/action.yml", "state": "other-source"}
+{"case": "heroui", "expected": [1, 2, 3, 4], "matched": [], "path": ".github/workflows/QA.yaml", "state": "read"}
+{"case": "heroui", "expected": [5], "matched": [], "path": ".github/workflows/release.yml", "state": "read"}
+{"case": "hexapod-simulator", "expected": [0, 1, 2, 3], "path": ".travis.yml", "state": "other-source"}
+{"case": "hexpm", "expected": [0, 1, 2, 3, 4, 5, 6, 7], "matched": [], "path": ".github/workflows/main.yml", "state": "read"}
+{"case": "hono", "expected": [0, 1, 2, 3, 4, 5, 6, 7, 10], "matched": [], "path": ".github/workflows/ci.yml", "state": "read"}
+{"case": "hono", "expected": [8, 9, 11], "matched": [], "path": ".github/workflows/ci-adapters.yml", "state": "read"}
+{"case": "hono", "expected": [12, 14, 15], "matched": [14], "path": ".github/workflows/release.yml", "state": "read"}
+{"case": "hono", "expected": [13], "path": ".github/actions/perf-measures/action.yml", "state": "other-source"}
+{"case": "hoppscotch", "expected": [0, 1, 3], "matched": [3], "path": ".github/workflows/tests.yml", "state": "read"}
+{"case": "hoppscotch", "expected": [2], "matched": [], "path": ".github/workflows/release-push-docker.yml", "state": "read"}
+{"case": "hoppscotch", "expected": [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 22, 23], "matched": [], "path": ".github/workflows/build-hoppscotch-desktop.yml", "state": "read"}
+{"case": "hoppscotch", "expected": [15, 16, 17, 18, 19, 20, 21], "matched": [15], "path": ".github/workflows/build-hoppscotch-agent.yml", "state": "read"}
+{"case": "htop", "expected": [0, 1, 2, 3, 5, 6, 7, 8, 9, 11, 13, 14, 15, 16, 17, 18, 19, 20], "matched": [], "path": ".github/workflows/ci.yml", "state": "read"}
+{"case": "htop", "expected": [4], "matched": [], "path": ".github/workflows/coverity.yml", "state": "read"}
+{"case": "htop", "expected": [10, 21], "path": ".travis.yml", "state": "other-source"}
+{"case": "htop", "expected": [12], "matched": [], "path": ".github/workflows/codeql-analysis.yml", "state": "read"}
+{"case": "huginn", "expected": [0, 2, 3], "matched": [], "path": ".github/workflows/ci.yml", "state": "read"}
+{"case": "huginn", "expected": [1], "matched": [1], "path": ".github/workflows/renovate_bundle_install_ruby.yml", "state": "read"}
+{"case": "huginn", "expected": [4], "matched": [], "path": ".github/workflows/container-downloads.yml", "state": "read"}
+{"case": "icecubesapp", "expected": [0, 1], "path": "ci_scripts/ci_pre_xcodebuild.sh", "state": "other-source"}
+{"case": "iced-lib", "expected": [0, 1, 2, 3, 4, 5, 6, 7], "matched": [], "path": ".github/workflows/build.yml", "state": "read"}
+{"case": "iced-lib", "expected": [8, 9, 10, 11], "matched": [], "path": ".github/workflows/check.yml", "state": "read"}
+{"case": "iced-lib", "expected": [12, 13, 14], "matched": [12], "path": ".github/workflows/test.yml", "state": "read"}
+{"case": "ilspy", "expected": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29], "matched": [], "path": ".github/workflows/build-ilspy.yml", "state": "read"}
+{"case": "ilspy", "expected": [11, 12, 13], "matched": [11], "path": ".github/workflows/build-frontends.yml", "state": "read"}
+{"case": "indicatif", "expected": [0, 1, 2, 3, 4], "matched": [1], "path": ".github/workflows/rust.yml", "state": "read"}
+{"case": "ink-lib", "expected": [0, 1], "matched": [0], "path": ".github/workflows/test.yml", "state": "read"}
+{"case": "ionic-conference", "expected": [0, 1, 4, 6, 7], "matched": [0], "path": ".github/workflows/CI.yml", "state": "read"}
+{"case": "ionic-conference", "expected": [2, 3, 5], "matched": [], "path": ".github/workflows/capacitor-sync.yml", "state": "read"}
+{"case": "ionic-react-conference", "expected": [0, 1, 2, 3, 4], "matched": [0], "path": ".github/workflows/CI.yml", "state": "read"}
+{"case": "ionic-react-conference", "expected": [5, 6], "matched": [], "path": ".github/workflows/capacitor-sync.yml", "state": "read"}
+{"case": "jasontaylor-cleanarchitecture", "expected": [0, 1, 2, 3], "matched": [0, 3], "path": ".github/workflows/build.yml", "state": "read"}
+{"case": "jasontaylor-cleanarchitecture", "expected": [4, 5, 6, 7, 8, 9, 10], "matched": [10], "path": ".github/workflows/test-templates.yml", "state": "read"}
+{"case": "jasontaylor-cleanarchitecture", "expected": [11], "matched": [], "path": ".github/workflows/release.yml", "state": "read"}
+{"case": "javapoet", "expected": [0, 1], "matched": [0], "path": ".github/workflows/build.yml", "state": "read"}
+{"case": "jellyfin-ios", "expected": [0, 2, 3], "matched": [0], "path": ".github/workflows/code-quality.yml", "state": "read"}
+{"case": "jellyfin-ios", "expected": [1], "matched": [], "path": ".github/workflows/bump-version.yml", "state": "read"}
+{"case": "jellyfin-ios", "expected": [4], "matched": [], "path": ".github/workflows/publish-beta.yml", "state": "read"}
+{"case": "jellyfin", "expected": [0], "matched": [], "path": ".github/workflows/ci-tests.yml", "state": "read"}
+{"case": "jellyfin", "expected": [1], "matched": [1], "path": ".github/workflows/openapi-generate.yml", "state": "read"}
+{"case": "jellyfin", "expected": [2], "matched": [], "path": ".github/workflows/ci-compat.yml", "state": "read"}
+{"case": "jhipster-sample", "expected": [0, 1, 2, 3, 4, 5, 6], "matched": [5], "path": ".github/workflows/github-actions.yml", "state": "read"}
+{"case": "jjui", "expected": [0], "matched": [0], "path": ".github/workflows/go.yml", "state": "read"}
+{"case": "jjui", "expected": [1], "matched": [], "path": ".github/workflows/nix.yml", "state": "read"}
+{"case": "jjui", "expected": [2], "matched": [], "path": ".github/workflows/release.yml", "state": "read"}
+{"case": "k9s", "expected": [0], "matched": [], "path": ".github/workflows/test.yml", "state": "read"}
+{"case": "karakeep", "expected": [0], "path": "tooling/github/setup/action.yml", "state": "other-source"}
+{"case": "karakeep", "expected": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 16, 19, 20, 21], "matched": [], "path": ".github/workflows/ci.yml", "state": "read"}
+{"case": "karakeep", "expected": [11, 12], "matched": [], "path": ".github/workflows/extension.yml", "state": "read"}
+{"case": "karakeep", "expected": [13], "matched": [], "path": ".github/workflows/cli.yml", "state": "read"}
+{"case": "karakeep", "expected": [14], "matched": [], "path": ".github/workflows/mcp.yml", "state": "read"}
+{"case": "karakeep", "expected": [15], "matched": [], "path": ".github/workflows/sdk.yml", "state": "read"}
+{"case": "karakeep", "expected": [17], "matched": [], "path": ".github/workflows/android.yml", "state": "read"}
+{"case": "karakeep", "expected": [18], "matched": [], "path": ".github/workflows/ios.yml", "state": "read"}
+{"case": "kdash", "expected": [0, 1, 3, 5], "matched": [1], "path": ".github/workflows/ci.yml", "state": "read"}
+{"case": "kdash", "expected": [2], "matched": [], "path": ".github/workflows/cicd-test.yml", "state": "read"}
+{"case": "kdash", "expected": [4], "matched": [], "path": ".github/workflows/cd.yml", "state": "read"}
+{"case": "klaxon", "expected": [0, 1], "matched": [1], "path": ".github/workflows/gradle.yml", "state": "read"}
+{"case": "klaxon", "expected": [2], "path": ".travis.yml", "state": "other-source"}
+{"case": "koa", "expected": [0, 1, 2, 3], "matched": [0], "path": ".github/workflows/node.js.yml", "state": "read"}
+{"case": "koel", "expected": [0, 8], "matched": [], "path": ".github/workflows/test-backend-sqlite.yml", "state": "read"}
+{"case": "koel", "expected": [1], "matched": [], "path": ".github/workflows/test-backend-mariadb.yml", "state": "read"}
+{"case": "koel", "expected": [2], "matched": [], "path": ".github/workflows/test-backend-pgsql.yml", "state": "read"}
+{"case": "koel", "expected": [3, 10], "matched": [10], "path": ".github/workflows/unit-frontend.yml", "state": "read"}
+{"case": "koel", "expected": [4, 5, 7, 9], "matched": [], "path": ".github/workflows/test-proxy-auth-e2e.yml", "state": "read"}
+{"case": "koel", "expected": [6], "matched": [], "path": ".github/workflows/release.yml", "state": "read"}
+{"case": "kotaemon", "expected": [0, 2], "matched": [2], "path": ".github/workflows/unit-test.yaml", "state": "read"}
+{"case": "kotaemon", "expected": [1], "matched": [], "path": ".github/workflows/build-push-docker.yaml", "state": "read"}
+{"case": "kotlinconf", "expected": [0, 1, 2, 3, 4, 5, 6, 8], "matched": [], "path": ".github/workflows/build-all.yml", "state": "read"}
+{"case": "kotlinconf", "expected": [7], "matched": [], "path": ".github/workflows/web-deploy.yml", "state": "read"}
+{"case": "kuvasz", "expected": [0, 1, 2, 4, 7, 8, 11], "matched": [], "path": ".github/workflows/main.yml", "state": "read"}
+{"case": "kuvasz", "expected": [3, 14, 15], "matched": [], "path": ".github/workflows/install-script.yml", "state": "read"}
+{"case": "kuvasz", "expected": [5, 6, 16], "matched": [], "path": ".github/workflows/helm-ci.yml", "state": "read"}
+{"case": "kuvasz", "expected": [9, 12, 13], "matched": [], "path": ".github/workflows/docs-build.yml", "state": "read"}
+{"case": "kuvasz", "expected": [10], "matched": [], "path": ".github/workflows/helm.yml", "state": "read"}
+{"case": "ladle", "expected": [0, 1, 2, 3], "matched": [0], "path": ".github/workflows/ci.yml", "state": "read"}
+{"case": "lapce", "expected": [0, 1, 2, 11, 12], "matched": [0, 12], "path": ".github/workflows/ci.yml", "state": "read"}
+{"case": "lapce", "expected": [3, 4, 5, 6, 7, 8, 9, 10, 13], "matched": [7], "path": ".github/workflows/release.yml", "state": "read"}
+{"case": "lazydocker", "expected": [0, 2, 3, 4], "matched": [], "path": ".github/workflows/ci.yml", "state": "read"}
+{"case": "lazydocker", "expected": [1], "path": ".circleci/config.yml", "state": "other-source"}
+{"case": "lazygit", "expected": [0, 1, 2, 3], "matched": [0], "path": ".github/workflows/ci.yml", "state": "read"}
+{"case": "linkding", "expected": [0, 1, 2, 3, 4, 5, 6, 7], "matched": [2, 3], "path": ".github/workflows/main.yaml", "state": "read"}
+{"case": "linkwarden", "expected": [0, 1], "path": ".github/actions/setup/action.yml", "state": "other-source"}
+{"case": "linkwarden", "expected": [2, 13, 14, 19], "matched": [2], "path": ".github/workflows/extension-build.yml", "state": "read"}
+{"case": "linkwarden", "expected": [3, 6], "matched": [], "path": ".github/workflows/build.yml", "state": "read"}
+{"case": "linkwarden", "expected": [4, 8], "matched": [], "path": ".github/workflows/integration-tests.yml", "state": "read"}
+{"case": "linkwarden", "expected": [5, 9, 10, 11, 12, 15], "matched": [], "path": ".github/workflows/e2e-tests.yml", "state": "read"}
+{"case": "linkwarden", "expected": [7], "matched": [], "path": ".github/workflows/unit-tests.yml", "state": "read"}
+{"case": "linkwarden", "expected": [16, 17, 18], "matched": [], "path": ".github/workflows/mobile-release.yml", "state": "read"}
+{"case": "lipgloss-lib", "expected": [0], "matched": [0], "path": ".github/workflows/coverage.yml", "state": "read"}
+{"case": "listmonk", "expected": [0, 2, 3], "matched": [], "path": ".github/workflows/github-pages.yml", "state": "read"}
+{"case": "listmonk", "expected": [1], "matched": [], "path": ".github/workflows/build-sanity.yml", "state": "read"}
+{"case": "litestar-fullstack", "expected": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], "matched": [2], "path": ".github/workflows/ci.yaml", "state": "read"}
+{"case": "litestar-fullstack", "expected": [12], "matched": [], "path": ".github/workflows/docs.yaml", "state": "read"}
+{"case": "lldap", "expected": [0, 1, 9, 13], "matched": [], "path": ".github/workflows/rust.yml", "state": "read"}
+{"case": "lldap", "expected": [2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 14, 15], "matched": [], "path": ".github/workflows/docker-build-static.yml", "state": "read"}
+{"case": "lobsters", "expected": [0, 1, 2, 3, 4], "matched": [], "path": ".github/workflows/check.yml", "state": "read"}
+{"case": "localsend", "expected": [0, 1, 2, 3, 4, 5, 6, 7], "matched": [2], "path": ".github/workflows/ci.yml", "state": "read"}
+{"case": "localsend", "expected": [8, 25], "matched": [], "path": ".github/workflows/build_linux_cli.yml", "state": "read"}
+{"case": "localsend", "expected": [9, 10, 16], "matched": [], "path": ".github/workflows/build_linux_tar_x64.yml", "state": "read"}
+{"case": "localsend", "expected": [11], "matched": [], "path": ".github/workflows/build_linux_appimage_x64.yml", "state": "read"}
+{"case": "localsend", "expected": [12, 20], "matched": [], "path": ".github/workflows/build_linux_rpm_x64.yml", "state": "read"}
+{"case": "localsend", "expected": [13, 18], "matched": [], "path": ".github/workflows/build_linux_deb_x64.yml", "state": "read"}
+{"case": "localsend", "expected": [14, 15], "matched": [], "path": ".github/workflows/build_android_apk.yml", "state": "read"}
+{"case": "localsend", "expected": [17, 21, 23, 24], "matched": [], "path": ".github/workflows/build_windows_exe.yml", "state": "read"}
+{"case": "localsend", "expected": [19], "matched": [], "path": ".github/workflows/build_linux_deb_arm64.yml", "state": "read"}
+{"case": "localsend", "expected": [22], "matched": [], "path": ".github/workflows/build_windows_exe_unsigned.yml", "state": "read"}
+{"case": "locust", "expected": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13], "matched": [1], "path": ".github/workflows/tests.yml", "state": "read"}
+{"case": "mantine", "expected": [0, 1, 3, 4, 5], "matched": [], "path": ".github/workflows/npm_test.yml", "state": "read"}
+{"case": "mantine", "expected": [2], "matched": [], "path": ".github/workflows/docs.yml", "state": "read"}
+{"case": "mattermost-mobile", "expected": [0, 1, 2, 3, 4, 5, 6], "path": ".github/actions/prepare-node-deps/action.yaml", "state": "other-source"}
+{"case": "mattermost-mobile", "expected": [7, 8], "path": ".github/actions/prepare-ios-build/action.yaml", "state": "other-source"}
+{"case": "mattermost-mobile", "expected": [9], "path": ".github/actions/prepare-android-build/action.yaml", "state": "other-source"}
+{"case": "mattermost-mobile", "expected": [10], "path": ".github/actions/setup-intune/action.yaml", "state": "other-source"}
+{"case": "mattermost-mobile", "expected": [11, 13, 26, 27, 28, 36], "matched": [26, 27], "path": ".github/workflows/ci.yml", "state": "read"}
+{"case": "mattermost-mobile", "expected": [12], "path": ".github/actions/test-coverage/action.yml", "state": "other-source"}
+{"case": "mattermost-mobile", "expected": [14, 31, 32, 39, 40, 41], "matched": [], "path": ".github/workflows/e2e-ios-template.yml", "state": "read"}
+{"case": "mattermost-mobile", "expected": [15, 19], "matched": [], "path": ".github/workflows/build-pr.yml", "state": "read"}
+{"case": "mattermost-mobile", "expected": [16], "matched": [], "path": ".github/workflows/build-android-beta.yml", "state": "read"}
+{"case": "mattermost-mobile", "expected": [17], "matched": [], "path": ".github/workflows/build-android-release.yml", "state": "read"}
+{"case": "mattermost-mobile", "expected": [18, 23], "matched": [], "path": ".github/workflows/github-release.yml", "state": "read"}
+{"case": "mattermost-mobile", "expected": [20, 22], "matched": [], "path": ".github/workflows/build-ios-beta.yml", "state": "read"}
+{"case": "mattermost-mobile", "expected": [21], "matched": [], "path": ".github/workflows/build-ios-release.yml", "state": "read"}
+{"case": "mattermost-mobile", "expected": [24], "path": ".github/actions/prepare-mobile-build/action.yaml", "state": "other-source"}
+{"case": "mattermost-mobile", "expected": [25], "path": ".github/actions/build-android-maestro-apk/action.yaml", "state": "other-source"}
+{"case": "mattermost-mobile", "expected": [29, 37], "matched": [29], "path": ".github/workflows/e2e-detox-pr.yml", "state": "read"}
+{"case": "mattermost-mobile", "expected": [30, 38], "matched": [30], "path": ".github/workflows/e2e-android-template.yml", "state": "read"}
+{"case": "mattermost-mobile", "expected": [33], "path": ".github/actions/provision-e2e-servers/action.yml", "state": "other-source"}
+{"case": "mattermost-mobile", "expected": [34, 35, 42, 43, 44], "matched": [42], "path": ".github/workflows/e2e-maestro-template.yml", "state": "read"}
+{"case": "mealie", "expected": [0, 1, 2, 3], "matched": [], "path": ".github/workflows/test-backend.yml", "state": "read"}
+{"case": "mealie", "expected": [4, 5], "matched": [4], "path": ".github/workflows/docs.yml", "state": "read"}
+{"case": "mealie", "expected": [6], "matched": [], "path": ".github/workflows/locale-sync.yml", "state": "read"}
+{"case": "mealie", "expected": [7, 12], "matched": [], "path": ".github/workflows/build-package.yml", "state": "read"}
+{"case": "mealie", "expected": [8], "matched": [8], "path": ".github/workflows/partial-trivy-container-scanning.yml", "state": "read"}
+{"case": "mealie", "expected": [9, 10, 11], "matched": [10], "path": ".github/workflows/test-frontend.yml", "state": "read"}
+{"case": "mealie", "expected": [13, 14, 15, 16], "matched": [14], "path": ".github/workflows/e2e.yml", "state": "read"}
+{"case": "mediamtx", "expected": [0, 1, 2], "matched": [], "path": ".github/workflows/test.yml", "state": "read"}
+{"case": "mediamtx", "expected": [3], "matched": [], "path": ".github/workflows/lint.yml", "state": "read"}
+{"case": "mediamtx", "expected": [4, 5], "matched": [], "path": ".github/workflows/release.yml", "state": "read"}
+{"case": "memos", "expected": [0, 1, 2, 3], "matched": [0], "path": ".github/workflows/backend-tests.yml", "state": "read"}
+{"case": "memos", "expected": [4, 5, 6, 7], "matched": [4], "path": ".github/workflows/upgrade-smoke.yml", "state": "read"}
+{"case": "memos", "expected": [8], "matched": [], "path": ".github/workflows/release.yml", "state": "read"}
+{"case": "memos", "expected": [9], "path": ".github/actions/setup-web/action.yml", "state": "other-source"}
+{"case": "memos", "expected": [10], "matched": [], "path": ".github/workflows/build-canary-image.yml", "state": "read"}
+{"case": "memos", "expected": [11, 12], "matched": [], "path": ".github/workflows/frontend-tests.yml", "state": "read"}
+{"case": "microbin", "expected": [0, 1], "matched": [0], "path": ".github/workflows/rust.yml", "state": "read"}
+{"case": "microbin", "expected": [2], "matched": [], "path": ".github/workflows/release.yml", "state": "read"}
+{"case": "mitmproxy", "expected": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13], "matched": [0, 1, 12], "path": ".github/workflows/main.yml", "state": "read"}
+{"case": "mremoteng", "expected": [0, 1, 2, 3, 4, 5], "matched": [], "path": ".github/workflows/Build_mR-NB.yml", "state": "read"}
+{"case": "navidrome", "expected": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "matched": [5, 6, 11], "path": ".github/workflows/pipeline.yml", "state": "read"}
+{"case": "neovide", "expected": [0, 1, 2, 3, 4, 5], "matched": [], "path": ".github/workflows/build.yml", "state": "read"}
+{"case": "nestjs-boilerplate", "expected": [0, 1], "matched": [], "path": ".github/workflows/docker-e2e.yml", "state": "read"}
+{"case": "nestjs-boilerplate", "expected": [2, 3, 4, 5, 6], "matched": [6], "path": ".github/workflows/cli.yml", "state": "read"}
+{"case": "netbox", "expected": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 13, 23, 24, 25], "matched": [23], "path": ".github/workflows/ci.yml", "state": "read"}
+{"case": "netbox", "expected": [11, 12], "matched": [], "path": ".github/workflows/update-translation-strings.yml", "state": "read"}
+{"case": "netbox", "expected": [14, 15, 16, 17, 18, 19, 20, 21, 22], "matched": [], "path": ".github/workflows/release.yml", "state": "read"}
+{"case": "netnewswire", "expected": [0, 1, 2], "matched": [], "path": ".github/workflows/ci.yml", "state": "read"}
+{"case": "normcap", "expected": [0, 1, 2, 3], "matched": [], "path": ".github/workflows/cicd.yaml", "state": "read"}
+{"case": "notepad-next", "expected": [0, 1, 2, 3, 4, 5], "matched": [], "path": ".github/workflows/build.yml", "state": "read"}
+{"case": "notepad-next", "expected": [6], "matched": [], "path": ".github/workflows/lupdate.yml", "state": "read"}
+{"case": "nowinandroid", "expected": [0, 3, 4, 5, 6, 7], "matched": [], "path": ".github/workflows/Build.yaml", "state": "read"}
+{"case": "nowinandroid", "expected": [1, 2, 8], "matched": [], "path": ".github/workflows/Release.yml", "state": "read"}
+{"case": "nowinandroid", "expected": [9], "matched": [], "path": ".github/workflows/NightlyBaselineProfiles.yaml", "state": "read"}
+{"case": "nx-examples", "expected": [0, 1, 2, 3], "path": ".circleci/config.yml", "state": "other-source"}
+{"case": "openbudgeteer", "expected": [0, 1, 2, 3], "matched": [0, 2], "path": ".github/workflows/test.yml", "state": "read"}
+{"case": "openfga", "expected": [0, 1, 2, 3, 5], "matched": [], "path": ".github/workflows/pull_request.yaml", "state": "read"}
+{"case": "openfga", "expected": [4], "matched": [], "path": ".github/workflows/main.yaml", "state": "read"}
+{"case": "openfga", "expected": [6], "matched": [], "path": ".github/workflows/release.yaml", "state": "read"}
+{"case": "openfga", "expected": [7], "matched": [], "path": ".github/workflows/release-nightly.yaml", "state": "read"}
+{"case": "opengist", "expected": [0, 1, 3], "matched": [], "path": ".github/workflows/go.yml", "state": "read"}
+{"case": "opengist", "expected": [2, 5], "matched": [2], "path": ".github/workflows/docs.yml", "state": "read"}
+{"case": "opengist", "expected": [4], "matched": [], "path": ".github/workflows/release.yml", "state": "read"}
+{"case": "opengym", "expected": [0, 1, 2, 3, 4, 5, 6, 7, 10, 11, 12, 13, 15, 17, 18, 19, 20, 22, 23, 36], "matched": [0, 6, 10, 17], "path": ".github/workflows/test.yml", "state": "read"}
+{"case": "opengym", "expected": [8, 9, 16, 21], "includes": [], "matched": [], "path": ".gitlab-ci.yml", "state": "read", "unlabelled_builds": 0}
+{"case": "opengym", "expected": [14], "matched": [], "path": ".github/workflows/pages.yml", "state": "read"}
+{"case": "opengym", "expected": [24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35], "matched": [], "path": ".github/workflows/ios.yml", "state": "read"}
+{"case": "ora", "expected": [0, 1], "matched": [1], "path": ".github/workflows/main.yml", "state": "read"}
+{"case": "otel-demo", "expected": [0, 1, 3], "matched": [], "path": ".github/workflows/run-telemetry-tests.yml", "state": "read"}
+{"case": "otel-demo", "expected": [2, 4], "matched": [], "path": ".github/workflows/run-agentic-telemetry-tests.yml", "state": "read"}
+{"case": "otel-demo", "expected": [5], "matched": [], "path": ".github/workflows/component-build-images.yml", "state": "read"}
+{"case": "otel-demo", "expected": [6], "matched": [6], "path": ".github/workflows/checks.yml", "state": "read"}
+{"case": "otel-demo", "expected": [7, 8, 9, 10, 11], "matched": [8], "path": ".github/workflows/react-native-build.yml", "state": "read"}
+{"case": "owncast", "expected": [0, 1], "matched": [0], "path": ".github/workflows/go-tests.yaml", "state": "read"}
+{"case": "owncast", "expected": [2, 3, 4, 5, 6, 7, 16, 21], "matched": [21], "path": ".github/workflows/activitypub-tests.yaml", "state": "read"}
+{"case": "owncast", "expected": [8], "matched": [], "path": ".github/workflows/upgrade-tests.yml", "state": "read"}
+{"case": "owncast", "expected": [9, 13], "matched": [], "path": ".github/workflows/storybook-screenshots.yml", "state": "read"}
+{"case": "owncast", "expected": [10, 11], "matched": [], "path": ".github/workflows/container.yaml", "state": "read"}
+{"case": "owncast", "expected": [12, 17, 24], "matched": [17], "path": ".github/workflows/javascript-format-test-build.yml", "state": "read"}
+{"case": "owncast", "expected": [14, 18, 23], "matched": [18], "path": ".github/workflows/build-storybook.yml", "state": "read"}
+{"case": "owncast", "expected": [15], "matched": [], "path": ".github/workflows/copilot-setup-steps.yml", "state": "read"}
+{"case": "owncast", "expected": [19], "matched": [], "path": ".github/workflows/add-default-web-localizations.yml", "state": "read"}
+{"case": "owncast", "expected": [20], "matched": [20], "path": ".github/workflows/third-party-licenses.yml", "state": "read"}
+{"case": "owncast", "expected": [22], "matched": [], "path": ".github/workflows/translations.yml", "state": "read"}
+{"case": "owncast", "expected": [25], "matched": [], "path": ".github/workflows/automated-end-to-end-api.yaml", "state": "read"}
+{"case": "owncast", "expected": [26], "matched": [], "path": ".github/workflows/auth-tests.yml", "state": "read"}
+{"case": "owncast", "expected": [27], "matched": [], "path": ".github/workflows/browser-testing.yml", "state": "read"}
+{"case": "owncast", "expected": [28, 29], "matched": [], "path": ".github/workflows/hls-tests.yml", "state": "read"}
+{"case": "owncast", "expected": [30], "matched": [], "path": ".github/workflows/plugin-tests.yaml", "state": "read"}
+{"case": "pake", "expected": [0, 1, 3, 4, 5], "matched": [4], "path": ".github/workflows/quality-and-test.yml", "state": "read"}
+{"case": "pake", "expected": [2], "matched": [], "path": ".github/workflows/npm-publish.yml", "state": "read"}
+{"case": "pake", "expected": [6, 7, 8], "matched": [], "path": ".github/workflows/single-app.yaml", "state": "read"}
+{"case": "pake", "expected": [9], "matched": [], "path": ".github/workflows/pake-cli.yaml", "state": "read"}
+{"case": "pake", "expected": [10, 11], "path": ".github/actions/setup-env/action.yml", "state": "other-source"}
+{"case": "paperless-ngx", "expected": [0, 1, 2], "matched": [], "path": ".github/workflows/ci-backend.yml", "state": "read"}
+{"case": "paperless-ngx", "expected": [3, 12, 13, 14, 15, 16], "matched": [], "path": ".github/workflows/ci-frontend.yml", "state": "read"}
+{"case": "paperless-ngx", "expected": [4, 8, 9, 10, 11, 17], "matched": [], "path": ".github/workflows/ci-release.yml", "state": "read"}
+{"case": "paperless-ngx", "expected": [5], "matched": [], "path": ".github/workflows/ci-docs.yml", "state": "read"}
+{"case": "paperless-ngx", "expected": [6, 7, 18], "matched": [6], "path": ".github/workflows/translate-strings.yml", "state": "read"}
+{"case": "pdfsam", "expected": [0, 1, 3, 4, 5], "matched": [], "path": ".github/workflows/build.yml", "state": "read"}
+{"case": "pdfsam", "expected": [2, 6], "matched": [], "path": ".github/workflows/release.yml", "state": "read"}
+{"case": "peopleinspace", "expected": [0, 1, 6], "matched": [], "path": ".github/workflows/android.yml", "state": "read"}
+{"case": "peopleinspace", "expected": [2, 7], "matched": [], "path": ".github/workflows/wearos.yml", "state": "read"}
+{"case": "peopleinspace", "expected": [3], "matched": [3], "path": ".github/workflows/compose-ui-tests.yml", "state": "read"}
+{"case": "peopleinspace", "expected": [4, 5, 10], "matched": [4], "path": ".github/workflows/ios.yml", "state": "read"}
+{"case": "peopleinspace", "expected": [8, 13], "matched": [], "path": ".github/workflows/web.yml", "state": "read"}
+{"case": "peopleinspace", "expected": [9], "matched": [], "path": ".github/workflows/build-and-publish-web.yml", "state": "read"}
+{"case": "peopleinspace", "expected": [11, 12, 14, 15, 16], "matched": [], "path": ".github/workflows/windows.yml", "state": "read"}
+{"case": "petclinic-microservices", "expected": [0, 1], "matched": [1], "path": ".github/workflows/maven-build.yml", "state": "read"}
+{"case": "plausible", "expected": [0, 1, 3, 5, 6, 11, 12, 13, 14, 15, 16, 22, 23], "matched": [], "path": ".github/workflows/elixir.yml", "state": "read"}
+{"case": "plausible", "expected": [2, 8, 17, 18, 21], "matched": [17, 18], "path": ".github/workflows/node.yml", "state": "read"}
+{"case": "plausible", "expected": [4, 19], "matched": [], "path": ".github/workflows/tracker.yml", "state": "read"}
+{"case": "plausible", "expected": [7], "matched": [], "path": ".github/workflows/publish-docs.yml", "state": "read"}
+{"case": "plausible", "expected": [9, 10], "matched": [], "path": ".github/workflows/tracker-script-update.yml", "state": "read"}
+{"case": "plausible", "expected": [20], "matched": [20], "path": ".github/workflows/tracker-script-npm-release.yml", "state": "read"}
+{"case": "plausible", "expected": [24], "matched": [], "path": ".github/workflows/terraform-e2e.yml", "state": "read"}
+{"case": "pocket-id", "expected": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "matched": [8, 9], "path": ".github/workflows/ci.yml", "state": "read"}
+{"case": "pocket-id", "expected": [13], "matched": [], "path": ".github/workflows/release.yml", "state": "read"}
+{"case": "pocket-id", "expected": [14], "matched": [], "path": ".github/workflows/build-next.yml", "state": "read"}
+{"case": "polar", "expected": [0, 17, 24, 25, 26], "matched": [24, 26], "path": ".github/workflows/test_server.yaml", "state": "read"}
+{"case": "polar", "expected": [1], "matched": [], "path": ".github/workflows/benchmark.yaml", "state": "read"}
+{"case": "polar", "expected": [2, 28], "matched": [], "path": ".github/workflows/test_lambda.yaml", "state": "read"}
+{"case": "polar", "expected": [3, 4, 6, 7, 8, 9, 11, 12, 19, 21], "matched": [], "path": ".github/workflows/test_client.yaml", "state": "read"}
+{"case": "polar", "expected": [5, 30, 32], "matched": [30], "path": ".github/workflows/test_e2e.yaml", "state": "read"}
+{"case": "polar", "expected": [10], "matched": [], "path": ".github/workflows/release_cli.yml", "state": "read"}
+{"case": "polar", "expected": [13, 14, 22, 34, 35, 36, 37], "matched": [34], "path": ".github/workflows/test_sdk.yaml", "state": "read"}
+{"case": "polar", "expected": [15], "matched": [], "path": ".github/workflows/test_deploy_notify.yml", "state": "read"}
+{"case": "polar", "expected": [16], "matched": [], "path": ".github/workflows/demo_config_plan.yaml", "state": "read"}
+{"case": "polar", "expected": [18], "matched": [], "path": ".github/workflows/deploy_image_resizer.yml", "state": "read"}
+{"case": "polar", "expected": [20], "matched": [], "path": ".github/workflows/deploy.yml", "state": "read"}
+{"case": "polar", "expected": [23, 33], "matched": [33], "path": ".github/workflows/sdk-release.yml", "state": "read"}
+{"case": "polar", "expected": [27, 31], "matched": [], "path": ".github/workflows/openapi-generate-check.yml", "state": "read"}
+{"case": "polar", "expected": [29], "path": ".github/actions/setup-clients/action.yml", "state": "other-source"}
+{"case": "polar", "expected": [38], "matched": [], "path": ".github/workflows/docs_links.yaml", "state": "read"}
+{"case": "postal", "expected": [0, 1, 2], "matched": [], "path": ".github/workflows/ci.yml", "state": "read"}
+{"case": "postgrest", "expected": [0, 1, 2, 3, 4, 5, 6, 7, 8], "matched": [], "path": ".github/workflows/test.yaml", "state": "read"}
+{"case": "postgrest", "expected": [9, 10, 11, 12, 13, 14, 16, 17, 18], "matched": [], "path": ".github/workflows/build.yaml", "state": "read"}
+{"case": "postgrest", "expected": [15], "matched": [], "path": ".github/workflows/docs.yaml", "state": "read"}
+{"case": "posting", "expected": [0, 1, 2, 3, 4, 6], "matched": [2, 4], "path": ".github/workflows/test.yml", "state": "read"}
+{"case": "posting", "expected": [5], "matched": [], "path": ".github/workflows/docs.yml", "state": "read"}
+{"case": "pot-desktop", "expected": [0], "matched": [], "path": ".github/workflows/package.yml", "state": "read"}
+{"case": "primer-react", "expected": [0, 1, 2, 3], "matched": [0], "path": ".github/workflows/ci.yml", "state": "read"}
+{"case": "primer-react", "expected": [4], "matched": [], "path": ".github/workflows/vrt-reports.yml", "state": "read"}
+{"case": "primer-react", "expected": [5], "matched": [], "path": ".github/workflows/aat-reports.yml", "state": "read"}
+{"case": "pyfa", "expected": [0, 1, 2, 3, 4, 5, 6, 7, 8], "matched": [0], "path": ".github/workflows/build.yml", "state": "read"}
+{"case": "python-semver", "expected": [0, 1, 2, 3, 4, 5], "matched": [1, 3, 4], "path": ".github/workflows/python-testing.yml", "state": "read"}
+{"case": "python-semver", "expected": [6, 7, 8, 9], "path": ".readthedocs.yaml", "state": "other-source"}
+{"case": "pywebview-lib", "expected": [0, 1, 2, 3, 4, 6, 7], "matched": [0], "path": ".github/workflows/ci.yml", "state": "read"}
+{"case": "pywebview-lib", "expected": [5], "matched": [], "path": ".github/workflows/release.yml", "state": "read"}
+{"case": "qbitwebui", "expected": [0, 1, 2, 4], "matched": [0], "path": ".github/workflows/tests.yml", "state": "read"}
+{"case": "qbitwebui", "expected": [3], "matched": [], "path": ".github/workflows/docs.yml", "state": "read"}
+{"case": "quarkus-super-heroes", "expected": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30], "matched": [], "path": ".github/workflows/simple-build-test.yml", "state": "read"}
+{"case": "quarkus-super-heroes", "expected": [31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44], "matched": [], "path": ".github/workflows/build-push-container-images.yml", "state": "read"}
+{"case": "quarkus-super-heroes", "expected": [45], "matched": [], "path": ".github/workflows/deploy-docs-site.yml", "state": "read"}
+{"case": "radicale", "expected": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], "matched": [0], "path": ".github/workflows/test.yml", "state": "read"}
+{"case": "radicale", "expected": [11, 12], "matched": [], "path": ".github/workflows/pypi-publish.yml", "state": "read"}
+{"case": "radix-themes", "expected": [0], "path": ".github/actions/ci-setup/action.yml", "state": "other-source"}
+{"case": "radix-themes", "expected": [1, 2, 3], "matched": [], "path": ".github/workflows/ci.yml", "state": "read"}
+{"case": "ratatui-lib", "expected": [0, 1, 2, 3, 4, 5, 7, 8, 9, 10], "matched": [], "path": ".github/workflows/ci.yml", "state": "read"}
+{"case": "ratatui-lib", "expected": [6], "matched": [6], "path": ".github/workflows/daily.yml", "state": "read"}
+{"case": "react-email", "expected": [0, 1, 2, 3], "matched": [0], "path": ".github/workflows/tests.yml", "state": "read"}
+{"case": "react-email", "expected": [4, 5], "matched": [], "path": ".github/workflows/e2e.yml", "state": "read"}
+{"case": "reflex-chat", "expected": [0, 1, 2, 3], "matched": [0, 1], "path": ".github/workflows/ci.yml", "state": "read"}
+{"case": "reflex-llm-examples", "expected": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25], "matched": [], "path": ".github/workflows/export.yml", "state": "read"}
+{"case": "requests", "expected": [0, 1], "matched": [], "path": ".github/workflows/run-tests.yml", "state": "read"}
+{"case": "requests", "expected": [2, 3], "matched": [], "path": ".github/workflows/publish.yml", "state": "read"}
+{"case": "responsively-app", "expected": [0, 1, 2, 3, 4], "matched": [0], "path": ".github/workflows/test.yml", "state": "read"}
+{"case": "rich", "expected": [0, 1], "matched": [0], "path": ".github/workflows/pythonpackage.yml", "state": "read"}
+{"case": "ripgrep", "expected": [0, 1, 3, 4, 5, 6, 9, 10, 11, 12, 13, 14, 15], "matched": [], "path": ".github/workflows/ci.yml", "state": "read"}
+{"case": "ripgrep", "expected": [2, 7, 8], "matched": [], "path": ".github/workflows/release.yml", "state": "read"}
+{"case": "rn-template-obytes", "expected": [0], "path": ".github/actions/setup-node-pnpm-install/action.yml", "state": "other-source"}
+{"case": "rn-template-obytes", "expected": [1], "matched": [], "path": ".github/workflows/expo-doctor.yml", "state": "read"}
+{"case": "rn-template-obytes", "expected": [2, 6], "path": ".github/actions/setup-jdk-generate-apk/action.yml", "state": "other-source"}
+{"case": "rn-template-obytes", "expected": [3, 8], "matched": [], "path": ".github/workflows/e2e-android.yml", "state": "read"}
+{"case": "rn-template-obytes", "expected": [4, 5], "path": ".github/actions/eas-build/action.yml", "state": "other-source"}
+{"case": "rn-template-obytes", "expected": [7], "matched": [], "path": ".github/workflows/test.yml", "state": "read"}
+{"case": "robot-shop", "expected": [0], "matched": [], "path": ".github/workflows/push.yml", "state": "read"}
+{"case": "saaskit-deno", "expected": [0], "matched": [], "path": ".github/workflows/ci.yml", "state": "read"}
+{"case": "saaskit-deno", "expected": [1], "matched": [], "path": ".github/workflows/deploy.yml", "state": "read"}
+{"case": "seal-android", "expected": [0, 1], "matched": [], "path": ".github/workflows/android_ci.yml", "state": "read"}
+{"case": "seal-android", "expected": [2], "matched": [], "path": ".github/workflows/android.yml", "state": "read"}
+{"case": "semver", "expected": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13], "matched": [0, 1, 6], "path": ".github/workflows/ci.yml", "state": "read"}
+{"case": "sharex", "expected": [0, 1, 2], "matched": [], "path": ".github/workflows/pr.yml", "state": "read"}
+{"case": "sharex", "expected": [3, 4, 5], "matched": [], "path": ".github/workflows/build.yml", "state": "read"}
+{"case": "simplenote-electron", "expected": [0, 1, 2, 3, 4, 5, 7], "path": ".buildkite/pipeline.yml", "state": "other-source"}
+{"case": "simplenote-electron", "expected": [6], "path": ".buildkite/commands/package_windows.ps1", "state": "other-source"}
+{"case": "spotify-player", "expected": [0, 1], "matched": [], "path": ".github/workflows/ci.yml", "state": "read"}
+{"case": "spotify-player", "expected": [2, 3, 4, 5], "matched": [], "path": ".github/workflows/cd.yml", "state": "read"}
+{"case": "spotify-player", "expected": [6], "matched": [], "path": ".github/workflows/nix.yml", "state": "read"}
+{"case": "spring-boot-admin", "expected": [0], "matched": [0], "path": ".github/workflows/build-feature.yml", "state": "read"}
+{"case": "spring-boot-admin", "expected": [1, 6], "matched": [], "path": ".github/workflows/deploy-documentation.yml", "state": "read"}
+{"case": "spring-boot-admin", "expected": [2, 3], "matched": [], "path": ".github/workflows/build-main.yml", "state": "read"}
+{"case": "spring-boot-admin", "expected": [4], "matched": [], "path": ".github/workflows/release-to-maven-central.yml", "state": "read"}
+{"case": "spring-boot-admin", "expected": [5, 7, 8, 9], "matched": [], "path": ".github/workflows/e2e.yml", "state": "read"}
+{"case": "spring-petclinic", "expected": [0, 3], "matched": [0], "path": ".github/workflows/maven-build.yml", "state": "read"}
+{"case": "spring-petclinic", "expected": [1, 4], "matched": [1], "path": ".github/workflows/gradle-build.yml", "state": "read"}
+{"case": "spring-petclinic", "expected": [2], "matched": [], "path": ".github/workflows/deploy-and-test-cluster.yml", "state": "read"}
+{"case": "sqlmodel", "expected": [0, 1, 2, 3, 4, 5], "matched": [], "path": ".github/workflows/test.yml", "state": "read"}
+{"case": "sqlmodel", "expected": [6, 7], "matched": [6], "path": ".github/workflows/build-docs.yml", "state": "read"}
+{"case": "sqlmodel", "expected": [8], "matched": [], "path": ".github/workflows/publish.yml", "state": "read"}
+{"case": "subtitleedit", "expected": [0, 1, 2, 3, 4, 5, 6, 7], "matched": [], "path": ".github/workflows/tests.yml", "state": "read"}
+{"case": "subtitleedit", "expected": [8, 9, 10, 11, 12], "matched": [], "path": ".github/workflows/build-ui.yml", "state": "read"}
+{"case": "subtitleedit", "expected": [13], "matched": [], "path": ".github/workflows/publish-nuget.yml", "state": "read"}
+{"case": "subtitleedit", "expected": [14], "matched": [], "path": ".github/workflows/build-seconv.yml", "state": "read"}
+{"case": "superfile", "expected": [0, 1, 2], "matched": [0, 2], "path": ".github/workflows/superfile-build-test.yml", "state": "read"}
+{"case": "superfile", "expected": [3, 4], "matched": [3], "path": ".github/workflows/website-ci.yml", "state": "read"}
+{"case": "supersonic", "expected": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13], "matched": [], "path": ".github/workflows/ci.yml", "state": "read"}
+{"case": "symfony-demo", "expected": [0, 3], "matched": [3], "path": ".github/workflows/tests.yaml", "state": "read"}
+{"case": "symfony-demo", "expected": [1, 2, 4], "matched": [], "path": ".github/workflows/end_to_end_tests.yaml", "state": "read"}
+{"case": "tailwind-merge", "expected": [0, 1, 2, 3, 4, 5, 6, 7], "matched": [0], "path": ".github/workflows/test.yml", "state": "read"}
+{"case": "teslamate", "expected": [0], "path": ".github/actions/setup-elixir-and-cache-deps/action.yml", "state": "other-source"}
+{"case": "teslamate", "expected": [1], "matched": [], "path": ".github/workflows/elixir_dep_verification_and_static_analysis.yml", "state": "read"}
+{"case": "teslamate", "expected": [2, 3, 4], "matched": [], "path": ".github/workflows/elixir_test.yml", "state": "read"}
+{"case": "teslamate", "expected": [5], "matched": [], "path": ".github/workflows/rust_test.yml", "state": "read"}
+{"case": "teslamate", "expected": [6], "matched": [], "path": ".github/workflows/nix_test.yml", "state": "read"}
+{"case": "tilt-example-microservices", "expected": [0, 1], "path": ".circleci/config.yml", "state": "other-source"}
+{"case": "tiny-rdm", "expected": [0, 1, 2], "matched": [1], "path": ".github/workflows/release-linux.yaml", "state": "read"}
+{"case": "tiny-rdm", "expected": [3], "matched": [], "path": ".github/workflows/release-linux-webkit2-41.yaml", "state": "read"}
+{"case": "tiny-rdm", "expected": [4], "matched": [], "path": ".github/workflows/release-macos.yaml", "state": "read"}
+{"case": "tiny-rdm", "expected": [5, 6], "matched": [], "path": ".github/workflows/release-windows.yaml", "state": "read"}
+{"case": "tinyxml2", "expected": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19], "matched": [2, 5, 8, 11], "path": ".github/workflows/test.yml", "state": "read"}
+{"case": "tqdm", "expected": [0, 1, 2], "matched": [1], "path": ".github/workflows/test.yml", "state": "read"}
+{"case": "transmission", "expected": [0, 5, 9], "path": "appveyor.yml", "state": "other-source"}
+{"case": "transmission", "expected": [1, 2, 3, 4, 6, 8, 12, 13, 14], "matched": [], "path": ".github/workflows/actions.yml", "state": "read"}
+{"case": "transmission", "expected": [7], "path": ".github/actions/run-tests/action.yml", "state": "other-source"}
+{"case": "transmission", "expected": [10, 11], "matched": [], "path": ".github/workflows/webapp.yml", "state": "read"}
+{"case": "tududi", "expected": [0, 1, 2, 3, 4], "matched": [0], "path": ".github/workflows/ci.yml", "state": "read"}
+{"case": "typer", "expected": [0, 3], "matched": [0], "path": ".github/workflows/test.yml", "state": "read"}
+{"case": "typer", "expected": [1, 2], "matched": [1], "path": ".github/workflows/build-docs.yml", "state": "read"}
+{"case": "typer", "expected": [4], "matched": [], "path": ".github/workflows/publish.yml", "state": "read"}
+{"case": "umami", "expected": [0, 1, 2, 3, 4, 5], "matched": [4], "path": ".github/workflows/ci.yml", "state": "read"}
+{"case": "uptime-kuma", "expected": [0, 1, 2, 3, 4], "matched": [], "path": ".github/workflows/auto-test.yml", "state": "read"}
+{"case": "uptime-kuma", "expected": [5, 6], "matched": [], "path": ".github/workflows/build-docker-base.yml", "state": "read"}
+{"case": "vaadin-crm", "expected": [0, 1], "matched": [1], "path": ".github/workflows/validation.yml", "state": "read"}
+{"case": "vaultwarden", "expected": [0, 1, 2, 3, 4], "matched": [0], "path": ".github/workflows/build.yml", "state": "read"}
+{"case": "vaultwarden", "expected": [5], "matched": [], "path": ".github/workflows/sdk-live-tests.yml", "state": "read"}
+{"case": "wallabag", "expected": [0, 1, 2, 3, 4, 5, 6, 7], "matched": [3], "path": ".github/workflows/continuous-integration.yml", "state": "read"}
+{"case": "wallabag", "expected": [8], "matched": [], "path": ".github/workflows/coding-standards.yml", "state": "read"}
+{"case": "wger", "expected": [0, 1, 2, 3], "matched": [], "path": ".github/workflows/ci.yml", "state": "read"}
+{"case": "whisper-webui", "expected": [0, 1, 2, 3, 4, 5], "matched": [], "path": ".github/workflows/ci.yml", "state": "read"}
+{"case": "winui-gallery", "expected": [0, 1, 2, 3], "path": ".pipelines/azure-pipelines.yml", "state": "other-source"}
+{"case": "workbench-gtk", "expected": [0, 1, 2], "matched": [], "path": ".github/workflows/CI.yaml", "state": "read"}
+{"case": "yaak", "expected": [0, 1, 2, 3, 4, 5, 6], "matched": [4], "path": ".github/workflows/ci.yml", "state": "read"}
+{"case": "yaak", "expected": [7, 8, 9], "matched": [7], "path": ".github/workflows/release-cli-npm.yml", "state": "read"}
+{"case": "yaak", "expected": [10], "matched": [], "path": ".github/workflows/release-api-npm.yml", "state": "read"}
+{"case": "yaak", "expected": [11], "matched": [], "path": ".github/workflows/release-app.yml", "state": "read"}
+{"case": "yazi", "expected": [0, 3, 9], "matched": [9], "path": ".github/workflows/test.yml", "state": "read"}
+{"case": "yazi", "expected": [1, 2, 4, 5, 7, 8], "matched": [], "path": ".github/workflows/draft.yml", "state": "read"}
+{"case": "yazi", "expected": [6], "matched": [], "path": ".github/workflows/cachix.yml", "state": "read"}
+{"case": "youtube-downloader", "expected": [0, 1], "matched": [], "path": ".github/workflows/main.yml", "state": "read"}
+{"case": "zlib", "expected": [0, 1, 2, 3], "matched": [], "path": ".github/workflows/cmake.yml", "state": "read"}
+{"case": "zlib", "expected": [4, 5, 6, 7, 8], "matched": [], "path": ".github/workflows/configure.yml", "state": "read"}
+{"case": "zustand", "expected": [0, 1, 2], "matched": [0], "path": ".github/workflows/test.yml", "state": "read"}

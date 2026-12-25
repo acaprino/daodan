@@ -2,7 +2,7 @@
  "case": "jellyfin-ios",
  "root": "stack-jellyfin-ios-38cf4181",
  "scope": "sistema",
- "made": "2026-11-29",
+ "made": "2026-12-23",
  "commit": "38cf41817f46cda9d3c24b81e8b4538894b2e363",
  "nodes": [
   {
@@ -32,9 +32,9 @@
    "name": "Contributor",
    "type": "attore",
    "position": "external",
-   "what": "Whoever pushes to master or opens a pull request, which starts the checks.",
-   "evidence": [".github/workflows/code-quality.yml"],
-   "proof": [{"at": ".github/workflows/code-quality.yml:10", "has": "pull_request"}]
+   "what": "Whoever works on the code: runs the app in development, and pushes to master or opens a pull request, which starts the checks.",
+   "evidence": [".github/workflows/code-quality.yml", "README.md"],
+   "proof": [{"at": ".github/workflows/code-quality.yml:10", "has": "pull_request"}, {"at": "README.md:55", "has": "npm start"}]
   },
   {
    "name": "iPhone or iPad",
@@ -93,15 +93,51 @@
    "proof": [{"at": "sonar-project.properties:1", "has": "jellyfin_jellyfin-expo"}, {"at": ".github/workflows/sonarcloud.yml:34", "has": "sonarqube-scan-action"}]
   },
   {
+   "name": "GitHub",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "github",
+   "what": "The host of the repository: it receives the branch and the pull request of a version bump, the labels and comments on pull requests and issues, and the pull requests of Renovate.",
+   "evidence": [".github/workflows/bump-version.yml", "scripts/bump_version", ".github/workflows/automation.yml", ".github/workflows/repo-stale.yaml"],
+   "family": "provider",
+   "role": "repository, pull requests and issues",
+   "mode": "GitHub actions with the token of the bot, and git push",
+   "proof": [{"at": ".github/workflows/bump-version.yml:43", "has": "create-pr-action"}, {"at": "scripts/bump_version:40", "has": "git push -u origin"}, {"at": ".github/workflows/automation.yml:21", "has": "actions-label-merge-conflict"}]
+  },
+  {
+   "name": "GitHub CodeQL",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "github.codeql",
+   "what": "The security analysis of GitHub, which analyses the JavaScript sources and receives the results of the scan.",
+   "evidence": [".github/workflows/codeql-analysis.yml"],
+   "family": "provider",
+   "role": "security analysis of the code",
+   "mode": "GitHub action",
+   "proof": [{"at": ".github/workflows/codeql-analysis.yml:26", "has": "github/codeql-action/init"}, {"at": ".github/workflows/codeql-analysis.yml:35", "has": "github/codeql-action/analyze"}]
+  },
+  {
+   "name": "Renovate",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "renovate",
+   "what": "The bot that proposes updates of the dependencies with pull requests, following the preset of the Jellyfin project and leaving out the Expo and React Native packages.",
+   "evidence": [".github/renovate.json"],
+   "family": "provider",
+   "role": "dependency update pull requests",
+   "mode": "configuration file of the repository read by the bot",
+   "proof": [{"at": ".github/renovate.json:2", "has": "renovate-schema.json"}, {"at": ".github/renovate.json:4", "has": "renovate-presets/nodejs"}]
+  },
+  {
    "name": "Weblate",
    "type": "servizio o API",
    "position": "external",
    "what": "The Jellyfin project's translation site (translate.jellyfin.org), where every language but English is translated.",
-   "evidence": ["CONTRIBUTING.md", "README.md", "constants/Links.js"],
+   "evidence": ["CONTRIBUTING.md", "README.md"],
    "family": "piattaforma di integrazione",
    "role": "source of the translations",
    "mode": "translation commits to langs/, as the documentation says",
-   "proof": [{"at": "CONTRIBUTING.md:30", "has": "Jellyfin Weblate instance"}, {"at": "constants/Links.js:41", "has": "translate.jellyfin.org"}]
+   "proof": [{"at": "CONTRIBUTING.md:30", "has": "Jellyfin Weblate instance"}, {"at": "CONTRIBUTING.md:67", "has": "only commit changes to en.json"}]
   },
   {
    "name": "Downloads folder",
@@ -587,7 +623,7 @@
    "entries": [{"node": "Jellyfin Server", "kind": "messaggio", "what": "the web interface calls NativeShell.downloadFile when the user downloads an item in it"}],
    "effects": [
     {"node": "Downloads folder", "what": "the media file is saved"},
-    {"node": "Download", "what": "the record ends as complete or failed"},
+    {"node": "Download", "what": "the record ends as complete or failed; an alert tells a failure"},
     {"node": "Tab bar", "what": "the Downloads tab shows the count of new downloads"},
     {"node": "Downloads", "what": "the item is listed with its status"},
     {"node": "Home", "what": "an alert when the message lacks the key, the file name or the item; nothing is added"}
@@ -635,7 +671,7 @@
    "entries": [{"node": "App root", "kind": "avvio di un processo", "what": "at launch, once the stores are hydrated and migrated"}],
    "effects": [
     {"node": "Downloads folder", "what": "the downloads that were pending or interrupted are fetched again from the start"},
-    {"node": "Download", "what": "the record ends as complete or failed"}
+    {"node": "Download", "what": "the record ends as complete or failed; an alert tells a failure"}
    ],
    "arrows": [
     {"from": "Local storage", "to": "Download", "data": "saved downloads; one that was downloading becomes pending", "kind": "legge", "cite": "stores/DownloadStore.ts:90", "has": "obj.status !== DownloadStatus.Downloading"},
@@ -689,7 +725,7 @@
    "entries": [{"node": "User", "kind": "controllo dell'interfaccia", "what": "chooses Share or Open in Files in the menu of a completed download, or taps one that cannot play in the app"}],
    "effects": [{"node": "iPhone or iPad", "what": "the share sheet, or the Files app, opens on the file"}],
    "arrows": [
-    {"from": "User", "to": "Downloads", "data": "Share or Open in Files in the menu", "kind": "attiva", "cite": "features/downloads/utils/downloadItemActions.ts:43", "has": "id: DownloadAction.Share"},
+    {"from": "User", "to": "Downloads", "data": "Share or Open in Files in the menu", "kind": "attiva", "cite": "features/downloads/components/DownloadStatusIndicator.tsx:142", "has": "onPressAction={onMenuPress}"},
     {"from": "Downloads folder", "to": "Downloads", "data": "whether the file is still there", "kind": "legge", "cite": "screens/DownloadScreen.tsx:115", "has": "FileSystem.getInfoAsync(item.uri)"},
     {"from": "Downloads", "to": "iPhone or iPad", "data": "file URI for the system share sheet", "kind": "usa", "cite": "screens/DownloadScreen.tsx:148", "has": "Sharing.shareAsync(item.uri)"},
     {"from": "Downloads", "to": "iPhone or iPad", "data": "shareddocuments:// URI opened in the Files app", "kind": "usa", "cite": "screens/DownloadScreen.tsx:157", "has": "Linking.openURL(uri)"}
@@ -906,7 +942,7 @@
    "arrows": [
     {"from": "Jellyfin Server", "to": "NativeShell scripts", "data": "download URL with the API key in its query, from the web interface", "kind": "chiama", "cite": "assets/js/NativeShell.staticjs:94", "has": "downloadFile: function(item)"},
     {"from": "NativeShell scripts", "to": "Home", "data": "message downloadFile with the URL", "kind": "trasferisce", "cite": "assets/js/NativeShell.staticjs:95", "has": "postExpoEvent('downloadFile'"},
-    {"from": "Home", "to": "Download", "data": "API key read from the query of the URL", "kind": "scrive", "cite": "components/NativeShellWebView.tsx:115", "has": "url.searchParams.get(AUTHORIZATION_PARAMETER)"},
+    {"from": "Home", "to": "Download", "data": "API key read from the query of the URL (components/NativeShellWebView.tsx:115), in the new download record", "kind": "scrive", "cite": "components/NativeShellWebView.tsx:139", "has": "downloadStore.add(new DownloadModel("},
     {"from": "Download", "to": "Download manager", "data": "stored API key and server URL", "kind": "legge", "cite": "features/downloads/hooks/useDownloadHandler.ts:122", "has": "download.apiKey"},
     {"from": "Download manager", "to": "Jellyfin Server", "data": "API key in the SDK client and in the stream URL", "kind": "trasferisce", "cite": "features/downloads/hooks/useDownloadHandler.ts:70", "has": "ApiKey: download.apiKey"}
    ]
@@ -1026,7 +1062,7 @@
    "name": "Version bump",
    "area": "esercizio",
    "types": ["devops"],
-   "nodes": ["Maintainer", "Github Actions", "Version bump", "Mobile app", "iOS project"],
+   "nodes": ["Maintainer", "Github Actions", "Version bump", "Mobile app", "iOS project", "GitHub"],
    "entries": [
     {"node": "Maintainer", "kind": "evento del repository", "what": "starts the workflow Bump Version by hand with the new build version"},
     {"node": "Maintainer", "kind": "comando", "what": "scripts/bump_version <new_version>, which does the same on a local branch"}
@@ -1034,49 +1070,108 @@
    "effects": [
     {"node": "Mobile app", "what": "app.json, package.json and package-lock.json carry the new version"},
     {"node": "iOS project", "what": "Info.plist carries the new version and build number"},
-    {"node": "Version bump", "what": "a branch bump-<version> is pushed, with a pull request from the workflow"}
+    {"node": "GitHub", "what": "a branch bump-<version> is pushed, with a pull request from the workflow"}
    ],
    "arrows": [
     {"from": "Maintainer", "to": "Github Actions", "data": "manual run with build_version", "kind": "attiva", "cite": ".github/workflows/bump-version.yml:4", "has": "workflow_dispatch"},
     {"from": "Github Actions", "to": "Version bump", "data": "job on a macOS runner that runs the commands and opens the pull request", "kind": "attiva", "cite": ".github/workflows/bump-version.yml:43", "has": "create-pr-action"},
     {"from": "Maintainer", "to": "Version bump", "data": "new build version, on the command line", "kind": "attiva", "cite": "scripts/bump_version:21", "has": "build_version=\"$1\""},
     {"from": "Version bump", "to": "Mobile app", "data": "version and build number in app.json, version in package.json", "kind": "scrive", "cite": ".github/workflows/bump-version.yml:47", "has": ".expo.ios.buildNumber |= $bv"},
-    {"from": "Version bump", "to": "iOS project", "data": "Info.plist regenerated by expo prebuild", "kind": "scrive", "cite": ".github/workflows/bump-version.yml:48", "has": "npm run build -- --no-install"}
+    {"from": "Version bump", "to": "iOS project", "data": "Info.plist regenerated by expo prebuild", "kind": "scrive", "cite": ".github/workflows/bump-version.yml:48", "has": "npm run build -- --no-install"},
+    {"from": "Version bump", "to": "GitHub", "data": "branch bump-<version> and its pull request, from the workflow", "kind": "scrive", "cite": ".github/workflows/bump-version.yml:55", "has": "PR_BRANCH_PREFIX: bump-"},
+    {"from": "Version bump", "to": "GitHub", "data": "branch bump-<version>, pushed by the script", "kind": "scrive", "cite": "scripts/bump_version:40", "has": "git push -u origin bump-${build_version}"}
    ]
   },
   {
    "name": "Security scan of the code",
    "area": "esercizio",
    "types": ["devops", "operativo"],
-   "nodes": ["Github Actions", "CodeQL scan", "Mobile app"],
-   "entries": [{"node": "Github Actions", "kind": "orario", "what": "every Saturday at 07:30 UTC; also on pushes and pull requests to master"}],
-   "effects": [{"node": "CodeQL scan", "what": "the analysis with the security-extended queries is reported to the repository"}],
+   "nodes": ["Contributor", "Github Actions", "CodeQL scan", "Mobile app", "GitHub CodeQL"],
+   "entries": [{"node": "Github Actions", "kind": "orario", "what": "every Saturday at 07:30 UTC"}, {"node": "Contributor", "kind": "evento del repository", "what": "pushes to master or opens or updates a pull request to master"}],
+   "effects": [{"node": "GitHub CodeQL", "what": "the results of the security-extended queries are reported to the repository"}],
    "arrows": [
-    {"from": "Github Actions", "to": "CodeQL scan", "data": "weekly schedule", "kind": "attiva", "cite": ".github/workflows/codeql-analysis.yml:9", "has": "cron: '30 7 * * 6'"},
-    {"from": "Mobile app", "to": "CodeQL scan", "data": "JavaScript sources", "kind": "legge", "cite": ".github/workflows/codeql-analysis.yml:19", "has": "language: [ 'javascript' ]"}
+    {"from": "Contributor", "to": "Github Actions", "data": "push or pull request to master", "kind": "attiva", "cite": ".github/workflows/codeql-analysis.yml:6", "has": "pull_request"},
+    {"from": "Github Actions", "to": "CodeQL scan", "data": "job of the weekly schedule, of a push or of a pull request", "kind": "attiva", "cite": ".github/workflows/codeql-analysis.yml:9", "has": "cron: '30 7 * * 6'"},
+    {"from": "Mobile app", "to": "CodeQL scan", "data": "JavaScript sources", "kind": "legge", "cite": ".github/workflows/codeql-analysis.yml:19", "has": "language: [ 'javascript' ]"},
+    {"from": "CodeQL scan", "to": "GitHub CodeQL", "data": "sources to analyse and the results of the analysis", "kind": "trasferisce", "cite": ".github/workflows/codeql-analysis.yml:35", "has": "github/codeql-action/analyze"}
    ]
   },
   {
    "name": "Stale issue closing",
    "area": "esercizio",
    "types": ["devops", "operativo"],
-   "nodes": ["Github Actions", "Stale issue check"],
-   "entries": [{"node": "Github Actions", "kind": "orario", "what": "every day at 01:30 UTC"}],
-   "effects": [{"node": "Stale issue check", "what": "question issues without comments for 120 days are labelled stale and closed 21 days later"}],
+   "nodes": ["Maintainer", "Github Actions", "Stale issue check", "GitHub"],
+   "entries": [{"node": "Github Actions", "kind": "orario", "what": "every day at 01:30 UTC"}, {"node": "Maintainer", "kind": "evento del repository", "what": "starts the workflow Issue Stale Check by hand"}],
+   "effects": [{"node": "GitHub", "what": "question issues without comments for 120 days are labelled stale and closed 21 days later"}],
    "arrows": [
-    {"from": "Github Actions", "to": "Stale issue check", "data": "daily schedule", "kind": "attiva", "cite": ".github/workflows/repo-stale.yaml:5", "has": "cron: '30 1 * * *'"}
+    {"from": "Maintainer", "to": "Github Actions", "data": "manual run", "kind": "attiva", "cite": ".github/workflows/repo-stale.yaml:6", "has": "workflow_dispatch"},
+    {"from": "Github Actions", "to": "Stale issue check", "data": "job of the daily schedule or of the manual run", "kind": "attiva", "cite": ".github/workflows/repo-stale.yaml:5", "has": "cron: '30 1 * * *'"},
+    {"from": "Stale issue check", "to": "GitHub", "data": "stale label and comment on a question issue, then its closing", "kind": "scrive", "cite": ".github/workflows/repo-stale.yaml:13", "has": "actions/stale@"}
    ]
   },
   {
    "name": "Merge conflict labelling",
    "area": "esercizio",
    "types": ["devops", "operativo"],
-   "nodes": ["Contributor", "Github Actions", "Merge conflict labeller"],
+   "nodes": ["Contributor", "Github Actions", "Merge conflict labeller", "GitHub"],
    "entries": [{"node": "Contributor", "kind": "evento del repository", "what": "pushes to master, or updates a pull request"}],
-   "effects": [{"node": "Merge conflict labeller", "what": "the pull requests with conflicts have the label merge conflict and a comment"}],
+   "effects": [{"node": "GitHub", "what": "the pull requests with conflicts have the label merge conflict and a comment"}],
    "arrows": [
     {"from": "Contributor", "to": "Github Actions", "data": "push to master, or new commits on a pull request", "kind": "attiva", "cite": ".github/workflows/automation.yml:8", "has": "types: [synchronize]"},
-    {"from": "Github Actions", "to": "Merge conflict labeller", "data": "job with the label and the comment to leave", "kind": "attiva", "cite": ".github/workflows/automation.yml:21", "has": "actions-label-merge-conflict"}
+    {"from": "Github Actions", "to": "Merge conflict labeller", "data": "job with the label and the comment to leave", "kind": "attiva", "cite": ".github/workflows/automation.yml:21", "has": "actions-label-merge-conflict"},
+    {"from": "Merge conflict labeller", "to": "GitHub", "data": "label merge conflict and comment on each pull request with conflicts", "kind": "scrive", "cite": ".github/workflows/automation.yml:23", "has": "dirtyLabel: \"merge conflict\""}
+   ]
+  },
+  {
+   "name": "Dependency update proposals",
+   "area": "esercizio",
+   "types": ["devops", "operativo"],
+   "nodes": ["Build and release", "Renovate", "GitHub"],
+   "entries": [
+    {"node": "Renovate", "kind": "orario", "what": "the bot reads the configuration when it runs; its schedule is not in this repository"}
+   ],
+   "effects": [
+    {"node": "GitHub", "what": "pull requests that update the dependencies, and the dashboard that lists them"}
+   ],
+   "arrows": [
+    {"from": "Build and release", "to": "Renovate", "data": "preset, packages left out and highest versions allowed", "kind": "legge", "cite": ".github/renovate.json:4", "has": "renovate-presets/nodejs"},
+    {"from": "Renovate", "to": "GitHub", "data": "dependency dashboard, and the update pull requests it lists", "kind": "scrive", "cite": ".github/renovate.json:5", "has": ":dependencyDashboard"}
+   ]
+  },
+  {
+   "name": "Development launch",
+   "area": "esercizio",
+   "types": ["devops"],
+   "nodes": ["Contributor", "iOS project", "Mobile app", "App root"],
+   "entries": [
+    {"node": "Contributor", "kind": "comando", "what": "runs npm start and opens a Debug build, or expo run:ios, or Run on the scheme Jellyfin in Xcode"}
+   ],
+   "effects": [
+    {"node": "App root", "what": "the Debug app runs the JavaScript that the packager serves, not the bundle put in the app"}
+   ],
+   "arrows": [
+    {"from": "Contributor", "to": "Mobile app", "data": "start of the Metro packager with npm start", "kind": "attiva", "cite": "package.json:6", "has": "expo start --dev-client"},
+    {"from": "Contributor", "to": "iOS project", "data": "Debug build and launch on a simulator or a device", "kind": "attiva", "cite": "package.json:8", "has": "expo run:ios"},
+    {"from": "iOS project", "to": "Mobile app", "data": "start of the packager when none answers on its port", "kind": "attiva", "cite": "ios/Jellyfin.xcodeproj/project.pbxproj:284", "has": "launchPackager.command"},
+    {"from": "Mobile app", "to": "iOS project", "data": "JavaScript bundle of index, from the packager", "kind": "trasferisce", "cite": "ios/Jellyfin/AppDelegate.mm:92", "has": "jsBundleURLForBundleRoot:@\"index\""},
+    {"from": "iOS project", "to": "App root", "data": "root component main of the JavaScript bundle", "kind": "attiva", "cite": "ios/Jellyfin/AppDelegate.mm:49", "has": "moduleName:@\"main\""}
+   ]
+  },
+  {
+   "name": "Interface language at launch",
+   "area": "funzioni principali",
+   "types": ["tecnico"],
+   "nodes": ["App root", "iPhone or iPad", "Localization", "Tab bar"],
+   "entries": [
+    {"node": "App root", "kind": "avvio di un processo", "what": "the translations are set up when the bundle starts"}
+   ],
+   "effects": [
+    {"node": "Tab bar", "what": "the titles are in the language of the device, or in English when it has no translation; a right to left language turns the layout"}
+   ],
+   "arrows": [
+    {"from": "App root", "to": "Localization", "data": "setup of the translations", "kind": "attiva", "cite": "App.js:34", "has": "import './i18n'"},
+    {"from": "iPhone or iPad", "to": "Localization", "data": "locale of the device and its writing direction", "kind": "legge", "cite": "i18n.ts:28", "has": "lng: Localization.locale"},
+    {"from": "Localization", "to": "Tab bar", "data": "translated titles of the tabs", "kind": "legge", "cite": "navigation/TabNavigator.tsx:86", "has": "t('headings.home')"}
    ]
   },
   {
@@ -1117,10 +1212,10 @@
   {"what": "The paths of the server's API that the download manager calls through @jellyfin/sdk (playback info, playback stopped).", "why": "The source names the SDK methods getPostedPlaybackInfo and reportPlaybackStopped; the HTTP paths are inside the dependency, which the checkout does not hold."},
   {"what": "How the translations of Weblate reach langs/.", "why": "Only CONTRIBUTING.md and README.md say it; no configuration of Weblate is in the repository and the checkout holds a single commit, so the arrow Weblate to Localization cites the documentation."},
   {"what": "screens/LoadingScreen.js has no node.", "why": "No navigator and no screen imports it, only its own test: it is a member of Mobile app and of no flow."},
-  {"what": "An Android device.", "why": "package.json has the script android and several files branch on Platform.OS for Android, but app.json lists only the platform ios and there is no android project: no Android device node is drawn."},
-  {"what": "Renovate and the release notes categories (.github/release.yaml).", "why": "Repository housekeeping: configuration files only, with no arrow into a part of the product, and Renovate's preset is in another repository (jellyfin/.github). They are members of Build and release and have no node or flow of their own."},
+  {"what": "An Android device, the hardware back button and the message AppHost.exit.", "why": "package.json has the script android and several files branch on Platform.OS for Android, but app.json lists only the platform ios and there is no android project: no Android device node is drawn. The back button (screens/HomeScreen.js:57) and the exit (components/NativeShellWebView.tsx:98) go through BackHandler, React Native's API for the Android button, so neither has a flow."},
+  {"what": "The rules and the schedule of Renovate, and what reads the release notes categories (.github/release.yaml).", "why": "Renovate's preset is in another repository (jellyfin/.github, named at .github/renovate.json:4). No workflow or script of the repository makes a GitHub release, so the categories have no arrow."},
   {"what": "How the web interface learns that the native video player was closed or that the video ended.", "why": "mediaStore.reset() empties the media type with the URI (components/VideoPlayer.js:121), and screens/HomeScreen.js:75-79 reports a status only while the type is Audio or Video: the branch of the plugin for a null URI (playbackManager.stop, event stopped) is never reached from the source read, so no arrow to the web interface is drawn."},
-  {"what": "What applies patches/xcode15.patch and patches/xcode26.patch.", "why": "No file names them: package.json applies only boost1760.patch. Their changes to ios/Podfile are already in its committed text; those to ios/Podfile.lock were not compared."},
+  {"what": "What applies patches/xcode15.patch and patches/xcode26.patch.", "why": "No file names them: package.json applies only boost1760.patch. Their changes to ios/Podfile are already in its committed text, and the checksum at ios/Podfile.lock:647 is the one xcode26.patch writes."},
   {"what": "What the camera and microphone permissions, the push notification entitlement and the background mode fetch are for.", "why": "Info.plist, app.json and Jellyfin.entitlements declare them, and no file of the repository uses the camera, the microphone, notifications or background fetch; the web interface inside the web view may."},
   {"what": "The test target JellyfinTests of the Xcode scheme.", "why": "ios/Jellyfin.xcodeproj/xcshareddata/xcschemes/Jellyfin.xcscheme names it as testable, and the repository has no such target folder or test file."},
   {"what": "The top-level folder .vscode and the root files .editorconfig, .eslintrc.json, .gitattributes, .gitignore, .npmrc, .nvmrc, .watchmanconfig, LICENSE, README.md, CONTRIBUTING.md and package-lock.json.", "why": "Editor settings, tool configuration, documentation and a lockfile: tooling owned by no node."},

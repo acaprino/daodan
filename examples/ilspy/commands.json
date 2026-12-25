@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "ilspy",
   "commit": "4008485e638a9554c7b913fb61af462d69cc718b",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -38,9 +38,9 @@
       ],
       "source": "project",
       "grade": "dichiarato",
-      "declared_in": "restore.ps1:2",
-      "has": "Restore all NuGet packages",
-      "what": "Restores NuGet packages for the checked-in solution.",
+      "declared_in": "AGENTS.md:71",
+      "has": "`restore.ps1`",
+      "what": "Restores the NuGet packages of ILSpy.slnx from the committed lock files, with package pruning off so that a restore does not rewrite them.",
       "in_daodan": "not measured",
       "whole_system": true,
       "needs": {
@@ -54,7 +54,9 @@
             "at": "README.md:70"
           }
         ]
-      }
+      },
+      "from_docs": true,
+      "configured_in": "restore.ps1:6"
     },
     {
       "kind": "prepares",
@@ -154,8 +156,8 @@
       ],
       "source": "project",
       "grade": "dichiarato",
-      "declared_in": "build.ps1:3",
-      "has": "./build.ps1",
+      "declared_in": "AGENTS.md:72",
+      "has": "`build.ps1`",
       "what": "Builds the full solution in Debug unless an alternate configuration is passed.",
       "in_daodan": "not measured",
       "whole_system": true,
@@ -170,7 +172,28 @@
             "at": "README.md:70"
           }
         ]
-      }
+      },
+      "from_docs": true,
+      "configured_in": "build.ps1:10",
+      "targets": [
+        "ICSharpCode.BamlDecompiler",
+        "ICSharpCode.Decompiler.Generators",
+        "ICSharpCode.Decompiler.PowerShell",
+        "ICSharpCode.Decompiler.TestRunner",
+        "ICSharpCode.Decompiler.Tests",
+        "ICSharpCode.Decompiler",
+        "ICSharpCode.ILSpyCmd.Tests",
+        "ICSharpCode.ILSpyCmd",
+        "ICSharpCode.ILSpyX",
+        "ILSpy.BamlDecompiler.Tests.Windows",
+        "ILSpy.BamlDecompiler.Tests",
+        "ILSpy.ReadyToRun",
+        "ILSpy.Tests.Windows",
+        "ILSpy.Tests",
+        "ILSpy",
+        "TestPlugin"
+      ],
+      "note": "The script runs dotnet build -mt ILSpy.slnx with the platform Any CPU and hands extra arguments to it."
     },
     {
       "kind": "builds",
@@ -196,7 +219,20 @@
             "at": "global.json:3"
           }
         ]
-      }
+      },
+      "targets": [
+        "ICSharpCode.BamlDecompiler",
+        "ICSharpCode.Decompiler.TestRunner",
+        "ICSharpCode.Decompiler.Tests",
+        "ICSharpCode.ILSpyCmd.Tests",
+        "ICSharpCode.Decompiler",
+        "ICSharpCode.ILSpyX",
+        "ILSpy.BamlDecompiler.Tests",
+        "ILSpy.ReadyToRun",
+        "ILSpy.Tests.Windows",
+        "ILSpy.Tests",
+        "ILSpy"
+      ]
     },
     {
       "kind": "builds",
@@ -222,7 +258,17 @@
             "at": "global.json:3"
           }
         ]
-      }
+      },
+      "targets": [
+        "ICSharpCode.ILSpyCmd",
+        "ICSharpCode.ILSpyCmd.Tests",
+        "ICSharpCode.Decompiler.PowerShell",
+        "ICSharpCode.Decompiler.TestRunner",
+        "ICSharpCode.Decompiler.Tests",
+        "ICSharpCode.Decompiler",
+        "ICSharpCode.ILSpyX",
+        "ILSpy.BamlDecompiler.Tests"
+      ]
     },
     {
       "kind": "starts",
@@ -290,7 +336,17 @@
           ],
           "declared_in": "ICSharpCode.ILSpyCmd/README.md:6"
         }
-      ]
+      ],
+      "also_in": [
+        "ICSharpCode.ILSpyCmd/README.md:118",
+        "ICSharpCode.ILSpyCmd/README.md:125",
+        "ICSharpCode.ILSpyCmd/README.md:128",
+        "ICSharpCode.ILSpyCmd/README.md:132",
+        "ICSharpCode.ILSpyCmd/README.md:135",
+        "ICSharpCode.ILSpyCmd/README.md:138",
+        "ICSharpCode.ILSpyCmd/README.md:141"
+      ],
+      "note": "The other lines are the same program with other options: one file, nested folders, HTML diagram, resources and project with XAML."
     },
     {
       "kind": "starts",
@@ -333,7 +389,7 @@
       "grade": "dichiarato",
       "declared_in": ".vscode/launch.json:8",
       "has": ".NET Core Debugger (launch)",
-      "what": "Launches the active desktop target under VS Code CoreCLR and DotRush.",
+      "what": "Starts the target that DotRush has active under the VS Code CoreCLR debugger; --newinstance keeps ILSpy from handing its arguments to an instance already open.",
       "in_daodan": "not measured",
       "surface": "desktop",
       "interface": "Avalonia desktop window",
@@ -351,7 +407,8 @@
             "at": ".vscode/launch.json:11"
           }
         ]
-      }
+      },
+      "note": "The program is ${command:dotrush.activeTargetPath}, so it is ILSpy only when that is the active target. The profile first runs the task dotrush: Build (.vscode/launch.json:15), which the extension supplies."
     },
     {
       "kind": "debug",
@@ -394,7 +451,8 @@
             "at": ".vscode/launch.json:21"
           }
         ]
-      }
+      },
+      "configured_in": ".vscode/launch.json:24"
     },
     {
       "kind": "debug",
@@ -412,25 +470,32 @@
         "tool": "vscode",
         "profile": ".NET Core Debugger (attach)",
         "action": "attach"
+      },
+      "needs": {
+        "tools": [
+          {
+            "name": "VS Code with DotRush and CoreCLR debugger",
+            "at": ".vscode/launch.json:34"
+          }
+        ]
       }
     },
     {
       "kind": "debug",
       "unit": "ICSharpCode.ILSpyCmd",
-      "root": ".",
+      "root": "ICSharpCode.ILSpyCmd",
       "argv": [],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "ICSharpCode.ILSpyCmd/Properties/launchSettings.json:7",
-      "has": "print help",
+      "has": "\"print help\"",
       "what": "CLI debug profile launches ilspycmd with the help flag.",
       "in_daodan": "not measured",
       "launcher": {
-        "tool": "dotnet",
-        "profile": "print help",
-        "args": [
-          "--help"
-        ]
+        "tool": "launchSettings.json",
+        "type": "Project",
+        "request": "print help",
+        "commandLineArgs": "--help"
       }
     },
     {
@@ -542,7 +607,20 @@
             "at": "global.json:3"
           }
         ]
-      }
+      },
+      "targets": [
+        "ICSharpCode.BamlDecompiler",
+        "ICSharpCode.Decompiler.TestRunner",
+        "ICSharpCode.Decompiler.Tests",
+        "ICSharpCode.ILSpyCmd.Tests",
+        "ICSharpCode.Decompiler",
+        "ICSharpCode.ILSpyX",
+        "ILSpy.BamlDecompiler.Tests",
+        "ILSpy.ReadyToRun",
+        "ILSpy.Tests.Windows",
+        "ILSpy.Tests",
+        "ILSpy"
+      ]
     },
     {
       "kind": "builds",
@@ -572,11 +650,54 @@
             "at": "README.md:51"
           }
         ]
-      }
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "restore",
+            "ILSpy.slnx",
+            "/p:RestoreEnablePackagePruning=false",
+            "/p:Configuration=${{ matrix.configuration }}",
+            "/p:Platform=$env:BuildPlatform"
+          ],
+          "declared_in": ".github/workflows/build-ilspy.yml:86",
+          "shell": true
+        },
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "build",
+            "-mt",
+            "ILSpy.slnx",
+            "--no-restore",
+            "-c",
+            "${{ matrix.configuration }}",
+            "/p:Platform=$env:BuildPlatform"
+          ],
+          "declared_in": ".github/workflows/build-ilspy.yml:93",
+          "shell": true
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pwsh",
+            "-File",
+            "./publish.ps1",
+            "-Configuration",
+            "${{ matrix.configuration }}"
+          ],
+          "declared_in": ".github/workflows/build-ilspy.yml:148",
+          "shell": true
+        }
+      ],
+      "note": "Release job only. The project packs the two framework-dependent publish folders of ILSpy (ILSpy.AddIn.VS2022/ILSpy.AddIn.VS2022.csproj:136)."
     },
     {
       "kind": "builds",
-      "unit": null,
+      "unit": "ILSpy",
       "root": ".",
       "argv": [
         "pwsh",
@@ -589,9 +710,8 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/build-ilspy.yml:148",
       "has": "publish.ps1 -Configuration",
-      "what": "Publishes the Windows desktop build variants.",
+      "what": "Publishes ILSpy with its ReadyToRun plugin for Windows: win-x64 framework-dependent in every configuration, win-arm64 framework-dependent and win-x64 self-contained only in Release. Nothing leaves the job.",
       "in_daodan": "not measured",
-      "whole_system": true,
       "shell": true,
       "before": [
         {
@@ -634,7 +754,11 @@
             "at": "README.md:70"
           }
         ]
-      }
+      },
+      "targets": [
+        "ILSpy.ReadyToRun"
+      ],
+      "configured_in": "publish.ps1:24"
     },
     {
       "kind": "tests",
@@ -734,7 +858,7 @@
       ],
       "source": "project",
       "grade": "dichiarato",
-      "declared_in": "runuitests.ps1:8",
+      "declared_in": "AGENTS.md:105",
       "has": "./runuitests.ps1",
       "what": "Runs the headless Avalonia tests in four Debug shards by default.",
       "in_daodan": "not measured",
@@ -749,7 +873,7 @@
             "-File",
             "./restore.ps1"
           ],
-          "declared_in": "restore.ps1:2"
+          "declared_in": "restore.ps1:6"
         },
         {
           "root": ".",
@@ -758,7 +882,7 @@
             "-File",
             "./build.ps1"
           ],
-          "declared_in": "build.ps1:3"
+          "declared_in": "build.ps1:10"
         }
       ],
       "needs": {
@@ -775,7 +899,9 @@
       },
       "targets": [
         "ILSpy"
-      ]
+      ],
+      "from_docs": true,
+      "configured_in": "runuitests.ps1:78"
     },
     {
       "kind": "tests",
@@ -854,7 +980,8 @@
       },
       "targets": [
         "ILSpy"
-      ]
+      ],
+      "configured_in": "runuitests.ps1:78"
     },
     {
       "kind": "tests",
@@ -1147,7 +1274,17 @@
             "at": "global.json:3"
           }
         ]
-      }
+      },
+      "targets": [
+        "ICSharpCode.ILSpyCmd",
+        "ICSharpCode.ILSpyCmd.Tests",
+        "ICSharpCode.Decompiler.PowerShell",
+        "ICSharpCode.Decompiler.TestRunner",
+        "ICSharpCode.Decompiler.Tests",
+        "ICSharpCode.Decompiler",
+        "ICSharpCode.ILSpyX",
+        "ILSpy.BamlDecompiler.Tests"
+      ]
     },
     {
       "kind": "builds",
@@ -1187,7 +1324,17 @@
             "at": "global.json:3"
           }
         ]
-      }
+      },
+      "targets": [
+        "ICSharpCode.ILSpyCmd",
+        "ICSharpCode.ILSpyCmd.Tests",
+        "ICSharpCode.Decompiler.PowerShell",
+        "ICSharpCode.Decompiler.TestRunner",
+        "ICSharpCode.Decompiler.Tests",
+        "ICSharpCode.Decompiler",
+        "ICSharpCode.ILSpyX",
+        "ILSpy.BamlDecompiler.Tests"
+      ]
     },
     {
       "kind": "builds",
@@ -1215,7 +1362,38 @@
       },
       "env": {
         "DOTNET_CLI_USE_MSBUILD_SERVER": "false"
-      }
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "restore",
+            "ILSpy.slnx",
+            "/p:RestoreEnablePackagePruning=false",
+            "/p:Configuration=${{ matrix.configuration }}",
+            "/p:Platform=$env:BuildPlatform"
+          ],
+          "declared_in": ".github/workflows/build-ilspy.yml:86",
+          "shell": true
+        },
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "build",
+            "-mt",
+            "ILSpy.slnx",
+            "--no-restore",
+            "-c",
+            "${{ matrix.configuration }}",
+            "/p:Platform=$env:BuildPlatform"
+          ],
+          "declared_in": ".github/workflows/build-ilspy.yml:93",
+          "shell": true
+        }
+      ],
+      "note": "Runs only in the Release leg of the Windows job. The package is kept as an artifact; another step publishes it from master."
     },
     {
       "kind": "builds",
@@ -1243,7 +1421,38 @@
       },
       "env": {
         "DOTNET_CLI_USE_MSBUILD_SERVER": "false"
-      }
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "restore",
+            "ILSpy.slnx",
+            "/p:RestoreEnablePackagePruning=false",
+            "/p:Configuration=${{ matrix.configuration }}",
+            "/p:Platform=$env:BuildPlatform"
+          ],
+          "declared_in": ".github/workflows/build-ilspy.yml:86",
+          "shell": true
+        },
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "build",
+            "-mt",
+            "ILSpy.slnx",
+            "--no-restore",
+            "-c",
+            "${{ matrix.configuration }}",
+            "/p:Platform=$env:BuildPlatform"
+          ],
+          "declared_in": ".github/workflows/build-ilspy.yml:93",
+          "shell": true
+        }
+      ],
+      "note": "Runs only in the Release leg of the Windows job. The package is kept as an artifact; another step publishes it from master."
     },
     {
       "kind": "builds",
@@ -1271,11 +1480,42 @@
       },
       "env": {
         "DOTNET_CLI_USE_MSBUILD_SERVER": "false"
-      }
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "restore",
+            "ILSpy.slnx",
+            "/p:RestoreEnablePackagePruning=false",
+            "/p:Configuration=${{ matrix.configuration }}",
+            "/p:Platform=$env:BuildPlatform"
+          ],
+          "declared_in": ".github/workflows/build-ilspy.yml:86",
+          "shell": true
+        },
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "build",
+            "-mt",
+            "ILSpy.slnx",
+            "--no-restore",
+            "-c",
+            "${{ matrix.configuration }}",
+            "/p:Platform=$env:BuildPlatform"
+          ],
+          "declared_in": ".github/workflows/build-ilspy.yml:93",
+          "shell": true
+        }
+      ],
+      "note": "Runs only in the Release leg of the Windows job. The package is kept as an artifact; another step publishes it from master."
     },
     {
       "kind": "prepares",
-      "unit": null,
+      "unit": "ILSpy.Installer",
       "root": ".",
       "argv": [
         "dotnet",
@@ -1303,7 +1543,6 @@
           }
         ]
       },
-      "whole_system": true,
       "before": [
         {
           "root": ".",
@@ -1333,7 +1572,7 @@
     },
     {
       "kind": "builds",
-      "unit": null,
+      "unit": "ILSpy.Installer",
       "root": ".",
       "argv": [
         "dotnet",
@@ -1346,7 +1585,7 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/build-ilspy.yml:186",
       "has": "dotnet msbuild ILSpy.Installer.slnx",
-      "what": "Builds the framework-dependent x64 installer in Windows release CI.",
+      "what": "Builds the x64 installer in Windows release CI: after the build the project runs the program it made, which writes the MSI from the published win-x64 files. It is only uploaded as an artifact.",
       "in_daodan": "not measured",
       "needs": {
         "tools": [
@@ -1360,8 +1599,19 @@
           }
         ]
       },
-      "whole_system": true,
       "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pwsh",
+            "-File",
+            "./publish.ps1",
+            "-Configuration",
+            "${{ matrix.configuration }}"
+          ],
+          "declared_in": ".github/workflows/build-ilspy.yml:148",
+          "shell": true
+        },
         {
           "root": ".",
           "argv": [
@@ -1376,13 +1626,16 @@
         }
       ],
       "targets": [
-        "ILSpy.Installer",
         "ICSharpCode.Decompiler"
-      ]
+      ],
+      "also_in": [
+        "ILSpy.Installer/README.md:20"
+      ],
+      "configured_in": "ILSpy.Installer/ILSpy.Installer.csproj:32"
     },
     {
       "kind": "builds",
-      "unit": null,
+      "unit": "ILSpy.Installer",
       "root": ".",
       "argv": [
         "dotnet",
@@ -1396,7 +1649,7 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/build-ilspy.yml:187",
       "has": "dotnet msbuild ILSpy.Installer.slnx",
-      "what": "Builds the framework-dependent ARM64 installer in Windows release CI.",
+      "what": "Builds the ARM64 installer in the same way, from the published win-arm64 files. It is only uploaded as an artifact.",
       "in_daodan": "not measured",
       "needs": {
         "tools": [
@@ -1410,8 +1663,19 @@
           }
         ]
       },
-      "whole_system": true,
       "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pwsh",
+            "-File",
+            "./publish.ps1",
+            "-Configuration",
+            "${{ matrix.configuration }}"
+          ],
+          "declared_in": ".github/workflows/build-ilspy.yml:148",
+          "shell": true
+        },
         {
           "root": ".",
           "argv": [
@@ -1426,9 +1690,9 @@
         }
       ],
       "targets": [
-        "ILSpy.Installer",
         "ICSharpCode.Decompiler"
-      ]
+      ],
+      "configured_in": "ILSpy.Installer/ILSpy.Installer.csproj:32"
     },
     {
       "kind": "builds",
@@ -1447,7 +1711,7 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/build-ilspy.yml:417",
       "has": "./publish.ps1 -Configuration Release -Platform",
-      "what": "Publishes the self-contained desktop application for the job platform.",
+      "what": "Publishes the self-contained desktop application with its ReadyToRun plugin for the job platform: linux-x64 and linux-arm64, or osx-arm64 with the ILSpy.app bundle. Nothing leaves the job.",
       "in_daodan": "not measured",
       "needs": {
         "tools": [
@@ -1461,7 +1725,39 @@
           }
         ]
       },
-      "shell": true
+      "shell": true,
+      "targets": [
+        "ILSpy.ReadyToRun"
+      ],
+      "configured_in": "publish.ps1:40",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "restore",
+            "ILSpy.Desktop.slnf",
+            "/p:RestoreEnablePackagePruning=false",
+            "/p:Configuration=Release",
+            "/p:Platform=Any CPU"
+          ],
+          "declared_in": ".github/workflows/build-ilspy.yml:354"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "build",
+            "ILSpy.Desktop.slnf",
+            "--no-restore",
+            "-c",
+            "Release",
+            "/p:Platform=Any CPU",
+            "/m"
+          ],
+          "declared_in": ".github/workflows/build-ilspy.yml:361"
+        }
+      ]
     },
     {
       "kind": "builds",
@@ -1715,7 +2011,8 @@
         ]
       },
       "also_in": [
-        ".github/workflows/build-ilspy.yml:602"
+        ".github/workflows/build-ilspy.yml:602",
+        "ICSharpCode.Decompiler.AotTest/README.md:25"
       ]
     },
     {
@@ -1750,7 +2047,8 @@
         ]
       },
       "also_in": [
-        ".github/workflows/build-ilspy.yml:607"
+        ".github/workflows/build-ilspy.yml:607",
+        "ICSharpCode.Decompiler.AotTest/README.md:26"
       ]
     },
     {
@@ -1784,7 +2082,8 @@
         ]
       },
       "also_in": [
-        ".github/workflows/build-ilspy.yml:615"
+        ".github/workflows/build-ilspy.yml:615",
+        "ICSharpCode.Decompiler.AotTest/README.md:27"
       ]
     },
     {
@@ -1942,6 +2241,2713 @@
       "what": "Runs the ilspycmd command line from source.",
       "grade": "dichiarato",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "ICSharpCode.ILSpyCmd",
+      "root": "ICSharpCode.ILSpyCmd",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ICSharpCode.ILSpyCmd/Properties/launchSettings.json:3",
+      "has": "\"no args\"",
+      "what": "Starts ilspycmd without arguments.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "launchSettings.json",
+        "type": "Project",
+        "request": "no args"
+      }
+    },
+    {
+      "kind": "debug",
+      "unit": "ICSharpCode.ILSpyCmd",
+      "root": "ICSharpCode.ILSpyCmd",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ICSharpCode.ILSpyCmd/Properties/launchSettings.json:11",
+      "has": "\"generate diagrammer\"",
+      "what": "Runs ilspycmd on ICSharpCode.Decompiler.dll to generate a filtered type diagram.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "launchSettings.json",
+        "type": "Project",
+        "request": "generate diagrammer",
+        "commandLineArgs": "ICSharpCode.Decompiler.dll --generate-diagrammer --generate-diagrammer-include Decompiler\\.TypeSystem\\..+ --generate-diagrammer-exclude Decompiler\\.TypeSystem\\.Implementation\\..+"
+      }
+    },
+    {
+      "kind": "debug",
+      "unit": "ICSharpCode.ILSpyCmd",
+      "root": "ICSharpCode.ILSpyCmd",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ICSharpCode.ILSpyCmd/Properties/launchSettings.json:24",
+      "has": "\"generate diagrammer model.json\"",
+      "what": "Runs ilspycmd on ICSharpCode.Decompiler.dll to export only the diagram model.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "launchSettings.json",
+        "type": "Project",
+        "request": "generate diagrammer model.json",
+        "commandLineArgs": "ICSharpCode.Decompiler.dll --generate-diagrammer --generate-diagrammer-json-only"
+      }
+    },
+    {
+      "kind": "debug",
+      "unit": "ILSpy.AddIn.VS2022",
+      "root": "ILSpy.AddIn.VS2022",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ILSpy.AddIn.VS2022/Properties/launchSettings.json:3",
+      "has": "\"Visual Studio Extension\"",
+      "what": "Starts an experimental Visual Studio instance to debug the ILSpy extension.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "launchSettings.json",
+        "type": "Visual Studio Extension",
+        "request": "Visual Studio Extension",
+        "commandLineArgs": "/rootsuffix $(VSSDKTargetPlatformRegRootSuffix) /log"
+      }
+    },
+    {
+      "kind": "debug",
+      "unit": "ILSpy.ReadyToRun",
+      "root": "ILSpy.ReadyToRun",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ILSpy.ReadyToRun/Properties/launchSettings.json:3",
+      "has": "\"ILSpy.ReadyToRun\"",
+      "what": "Launches ILSpy with the ReadyToRun language selected. The path is stale: it names the folder of one developer and the net472 output, which the project no longer makes.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "launchSettings.json",
+        "type": "Executable",
+        "request": "ILSpy.ReadyToRun",
+        "commandLineArgs": "/separate /language:ReadyToRun"
+      },
+      "note": "This profile references an absolute path on a developer machine and a net472 output directory."
+    },
+    {
+      "kind": "debug",
+      "unit": "TestPlugin",
+      "root": "TestPlugin",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "TestPlugin/Properties/launchSettings.json:3",
+      "has": "\"TestPlugin\"",
+      "what": "Starts a separate ILSpy process for the test plugin.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "launchSettings.json",
+        "type": "Executable",
+        "request": "TestPlugin",
+        "commandLineArgs": "/separate"
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "ILSpy",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "build",
+        "/property:GenerateFullPaths=true",
+        "/t:build",
+        "/consoleloggerparameters:NoSummary",
+        "ILSpy/ILSpy.csproj"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".vscode/tasks.json:7",
+      "has": "\"build\"",
+      "what": "Builds ILSpy.csproj for the VS Code fallback launch profile.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "vscode",
+        "type": "task",
+        "name": "build"
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "ICSharpCode.ILSpyX/MermaidDiagrammer/html",
+      "root": "ICSharpCode.ILSpyX/MermaidDiagrammer/html",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ICSharpCode.ILSpyX/MermaidDiagrammer/html/.vscode/tasks.json:7",
+      "has": "Generate model.json",
+      "what": "Uses ilspycmd to export the diagram model for ICSharpCode.Decompiler.dll.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "vscode",
+        "type": "shell",
+        "name": "Generate model.json"
+      },
+      "note": "Requires the Debug build of ilspycmd.exe."
+    },
+    {
+      "kind": "builds",
+      "unit": "ICSharpCode.ILSpyX/MermaidDiagrammer/html",
+      "root": "ICSharpCode.ILSpyX/MermaidDiagrammer/html",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ICSharpCode.ILSpyX/MermaidDiagrammer/html/.vscode/tasks.json:25",
+      "has": "Transpile .less",
+      "what": "Compiles the diagrammer LESS stylesheet with Gulp.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "vscode",
+        "type": "gulp",
+        "name": "Transpile .less",
+        "task": "transpileLess"
+      },
+      "also_in": [
+        "ICSharpCode.ILSpyX/MermaidDiagrammer/html/gulpfile.js:56"
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "ICSharpCode.ILSpyX/MermaidDiagrammer/html",
+      "root": "ICSharpCode.ILSpyX/MermaidDiagrammer/html",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ICSharpCode.ILSpyX/MermaidDiagrammer/html/.vscode/tasks.json:35",
+      "has": "Generate HTML diagrammer",
+      "what": "Generates the HTML diagrammer with Gulp.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "vscode",
+        "type": "gulp",
+        "name": "Generate HTML diagrammer",
+        "task": "generateHtmlDiagrammer"
+      },
+      "also_in": [
+        "ICSharpCode.ILSpyX/MermaidDiagrammer/html/gulpfile.js:57"
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "ICSharpCode.ILSpyX/MermaidDiagrammer/html",
+      "root": "ICSharpCode.ILSpyX/MermaidDiagrammer/html",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ICSharpCode.ILSpyX/MermaidDiagrammer/html/.vscode/tasks.json:45",
+      "has": "Auto-rebuild on change",
+      "what": "Rebuilds the diagrammer and watches its sources for changes.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "vscode",
+        "type": "gulp",
+        "name": "Auto-rebuild on change",
+        "task": "autoRebuildOnChange"
+      },
+      "also_in": [
+        "ICSharpCode.ILSpyX/MermaidDiagrammer/html/gulpfile.js:61"
+      ]
+    },
+    {
+      "kind": "deploys",
+      "unit": "ICSharpCode.Decompiler",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "nuget",
+        "push",
+        "ICSharpCode.Decompiler\\bin\\Release\\ICSharpCode.Decompiler*.nupkg",
+        "--api-key",
+        "${{ secrets.GITHUB_TOKEN }}",
+        "--source",
+        "https://nuget.pkg.github.com/${{ github.repository_owner }}"
+      ],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "dotnet nuget push",
+        "job": "Build",
+        "step": 27,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-ilspy.yml:219",
+      "has": "dotnet nuget push",
+      "shell": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "pack",
+            "ICSharpCode.Decompiler",
+            "--no-restore"
+          ],
+          "declared_in": ".github/workflows/build-ilspy.yml:178"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 11 SDK",
+            "at": "global.json:3"
+          }
+        ],
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/build-ilspy.yml:220"
+          }
+        ]
+      },
+      "what": "Publishes the ICSharpCode.Decompiler package to the GitHub Packages feed of the repository owner.",
+      "note": "Only for a push to master, in the Release leg of the Windows job (.github/workflows/build-ilspy.yml:217). The job has packages: write (.github/workflows/build-ilspy.yml:29).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "ICSharpCode.ILSpyX",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "nuget",
+        "push",
+        "ICSharpCode.ILSpyX\\bin\\Release\\ICSharpCode.ILSpyX*.nupkg",
+        "--api-key",
+        "${{ secrets.GITHUB_TOKEN }}",
+        "--source",
+        "https://nuget.pkg.github.com/${{ github.repository_owner }}"
+      ],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "dotnet nuget push",
+        "job": "Build",
+        "step": 29,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-ilspy.yml:234",
+      "has": "dotnet nuget push",
+      "shell": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "pack",
+            "ICSharpCode.ILSpyX",
+            "--no-restore"
+          ],
+          "declared_in": ".github/workflows/build-ilspy.yml:180"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 11 SDK",
+            "at": "global.json:3"
+          }
+        ],
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/build-ilspy.yml:235"
+          }
+        ]
+      },
+      "what": "Publishes the ICSharpCode.ILSpyX package to the GitHub Packages feed of the repository owner.",
+      "note": "Only for a push to master, in the Release leg of the Windows job (.github/workflows/build-ilspy.yml:232). The job has packages: write (.github/workflows/build-ilspy.yml:29).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "ICSharpCode.BamlDecompiler",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "nuget",
+        "push",
+        "ICSharpCode.BamlDecompiler\\bin\\Release\\ICSharpCode.BamlDecompiler*.nupkg",
+        "--api-key",
+        "${{ secrets.GITHUB_TOKEN }}",
+        "--source",
+        "https://nuget.pkg.github.com/${{ github.repository_owner }}"
+      ],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "dotnet nuget push",
+        "job": "Build",
+        "step": 31,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-ilspy.yml:249",
+      "has": "dotnet nuget push",
+      "shell": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "pack",
+            "ICSharpCode.BamlDecompiler",
+            "--no-restore"
+          ],
+          "declared_in": ".github/workflows/build-ilspy.yml:179"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 11 SDK",
+            "at": "global.json:3"
+          }
+        ],
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/build-ilspy.yml:250"
+          }
+        ]
+      },
+      "what": "Publishes the ICSharpCode.BamlDecompiler package to the GitHub Packages feed of the repository owner.",
+      "note": "Only for a push to master, in the Release leg of the Windows job (.github/workflows/build-ilspy.yml:247). The job has packages: write (.github/workflows/build-ilspy.yml:29).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "git",
+        "submodule",
+        "update",
+        "--init",
+        "ILSpy-tests"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "AGENTS.md:53",
+      "has": "git submodule update --init ILSpy-tests",
+      "what": "Fetches only the submodule with the large assemblies that the round-trip tests need.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "from_docs": true
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "pwsh",
+        "-File",
+        "./prepareworktree.ps1"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "AGENTS.md:76",
+      "has": "`prepareworktree.ps1`",
+      "what": "Gets a new worktree ready for the tests: fetches the submodules, cleans the solution and builds it in Debug.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 11 SDK",
+            "at": "global.json:3"
+          },
+          {
+            "name": "PowerShell",
+            "at": "README.md:70"
+          }
+        ]
+      },
+      "from_docs": true,
+      "configured_in": "prepareworktree.ps1:5"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "pwsh",
+        "-File",
+        "./updatedeps.ps1"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "AGENTS.md:73",
+      "has": "`updatedeps.ps1`",
+      "what": "Resolves every dependency again and rewrites the packages.lock.json files, after a package version changed.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 11 SDK",
+            "at": "global.json:3"
+          },
+          {
+            "name": "PowerShell",
+            "at": "README.md:70"
+          }
+        ]
+      },
+      "from_docs": true,
+      "configured_in": "updatedeps.ps1:7",
+      "also_in": [
+        "AGENTS.md:78"
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "ILSpy",
+      "root": ".",
+      "argv": [
+        "pwsh",
+        "-File",
+        "./publish.ps1"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "AGENTS.md:75",
+      "has": "`publish.ps1`",
+      "what": "Publishes the desktop bundles with the ReadyToRun plugin into the bin folder; -Platform windows, linux or macos chooses which. With no argument it makes the Windows ones in Release.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 11 SDK",
+            "at": "global.json:3"
+          },
+          {
+            "name": "PowerShell",
+            "at": "README.md:70"
+          }
+        ]
+      },
+      "from_docs": true,
+      "targets": [
+        "ILSpy.ReadyToRun"
+      ],
+      "configured_in": "publish.ps1:24",
+      "also_in": [
+        "ILSpy.Installer/README.md:17"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pwsh",
+            "-File",
+            "./restore.ps1"
+          ],
+          "declared_in": "restore.ps1:6"
+        }
+      ],
+      "note": "It writes local folders and sends nothing anywhere."
+    },
+    {
+      "kind": "builds",
+      "unit": "ILSpy",
+      "root": ".",
+      "argv": [
+        "pwsh",
+        "-File",
+        "./publishlocaldev.ps1"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "publishlocaldev.ps1:13",
+      "has": "dotnet publish ./ILSpy/ILSpy.csproj",
+      "what": "Builds the solution in Debug and publishes ILSpy with the ReadyToRun plugin for win-x64 and win-arm64, the folders the Visual Studio extension packs.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 11 SDK",
+            "at": "global.json:3"
+          },
+          {
+            "name": "PowerShell",
+            "at": "README.md:70"
+          }
+        ]
+      },
+      "targets": [
+        "ILSpy.ReadyToRun",
+        "ILSpy.AddIn.VS2022"
+      ],
+      "also_in": [
+        "publishlocaldev.ps1:9",
+        "publishlocaldev.ps1:14",
+        "publishlocaldev.ps1:18",
+        "publishlocaldev.ps1:19"
+      ]
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "pwsh",
+        "-File",
+        "./BuildTools/ghactions-install.ps1"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-ilspy.yml:81",
+      "has": "ghactions-install.ps1",
+      "what": "Computes the version from the template, the commit count and the branch, and writes it to the file ILSPY_VERSION and to a variable for the later steps.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "PowerShell",
+            "at": "README.md:70"
+          }
+        ],
+        "env": [
+          {
+            "name": "GITHUB_REF",
+            "at": "BuildTools/ghactions-install.ps1:28"
+          }
+        ]
+      },
+      "also_in": [
+        ".github/workflows/build-ilspy.yml:349",
+        ".github/workflows/build-ilspy.yml:509",
+        ".github/workflows/build-ilspy.yml:597"
+      ]
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "tool",
+        "install",
+        "-g",
+        "dotnet-format",
+        "--version",
+        "${{env.DOTNET_FORMAT_VERSION}}",
+        "--source",
+        "${{env.DOTNET_FORMAT_SOURCE}}"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-ilspy.yml:70",
+      "has": "dotnet tool install -g dotnet-format",
+      "what": "Installs the formatter that the format check of the Windows job uses.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 11 SDK",
+            "at": "global.json:3"
+          }
+        ],
+        "env": [
+          {
+            "name": "DOTNET_FORMAT_VERSION",
+            "at": ".github/workflows/build-ilspy.yml:68"
+          },
+          {
+            "name": "DOTNET_FORMAT_SOURCE",
+            "at": ".github/workflows/build-ilspy.yml:69"
+          }
+        ]
+      },
+      "shell": true
+    },
+    {
+      "kind": "prepares",
+      "unit": "ILSpy.Installer",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "tool",
+        "install",
+        "--global",
+        "wix",
+        "--version",
+        "6.0.2"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-ilspy.yml:73",
+      "has": "dotnet tool install --global wix",
+      "what": "Installs the WiX tool that the installer needs. The installer guide gives the same command without a version.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 11 SDK",
+            "at": "global.json:3"
+          }
+        ]
+      },
+      "also_in": [
+        "ILSpy.Installer/README.md:8"
+      ]
+    },
+    {
+      "kind": "prepares",
+      "unit": "ILSpy.Installer",
+      "root": ".",
+      "argv": [
+        "wix.exe",
+        "extension",
+        "add",
+        "-g",
+        "WixToolset.UI.wixext/6.0.2"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-ilspy.yml:76",
+      "has": "wix.exe extension add",
+      "what": "Adds the user interface extension of WiX, on Windows.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "WiX Toolset 6.0.2",
+            "at": ".github/workflows/build-ilspy.yml:73"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "tool",
+            "install",
+            "--global",
+            "wix",
+            "--version",
+            "6.0.2"
+          ],
+          "declared_in": ".github/workflows/build-ilspy.yml:73"
+        }
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "ILSpy",
+      "root": ".",
+      "argv": [
+        "7z",
+        "a",
+        "-tzip",
+        "$env:StagingDirectory\\ILSpy_binaries.zip",
+        "${{ matrix.configuration == 'release' && '''-xr!*.pdb''' || '' }}",
+        ".\\ILSpy\\bin\\${{ matrix.configuration }}\\net10.0\\win-x64\\publish\\fwdependent\\*"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-ilspy.yml:152",
+      "has": "ILSpy_binaries.zip",
+      "what": "Packs the win-x64 framework-dependent files in a zip, uploaded only as an artifact of the run.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "7-Zip",
+            "at": ".github/workflows/build-ilspy.yml:152"
+          }
+        ],
+        "env": [
+          {
+            "name": "StagingDirectory",
+            "at": ".github/workflows/build-ilspy.yml:15"
+          }
+        ]
+      },
+      "shell": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pwsh",
+            "-File",
+            "./publish.ps1",
+            "-Configuration",
+            "${{ matrix.configuration }}"
+          ],
+          "declared_in": ".github/workflows/build-ilspy.yml:148",
+          "shell": true
+        }
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "ILSpy",
+      "root": ".",
+      "argv": [
+        "7z",
+        "a",
+        "-tzip",
+        "$env:StagingDirectory\\ILSpy_selfcontained_x64.zip",
+        "-xr!*.pdb",
+        ".\\ILSpy\\bin\\Release\\net10.0\\win-x64\\publish\\selfcontained\\*"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-ilspy.yml:158",
+      "has": "ILSpy_selfcontained_x64.zip",
+      "what": "Packs the win-x64 self-contained files in a zip in the Release leg, uploaded only as an artifact of the run.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "7-Zip",
+            "at": ".github/workflows/build-ilspy.yml:152"
+          }
+        ],
+        "env": [
+          {
+            "name": "StagingDirectory",
+            "at": ".github/workflows/build-ilspy.yml:15"
+          }
+        ]
+      },
+      "shell": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pwsh",
+            "-File",
+            "./publish.ps1",
+            "-Configuration",
+            "${{ matrix.configuration }}"
+          ],
+          "declared_in": ".github/workflows/build-ilspy.yml:148",
+          "shell": true
+        }
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "ILSpy",
+      "root": ".",
+      "argv": [
+        "7z",
+        "a",
+        "-tzip",
+        "$env:StagingDirectory\\ILSpy_binaries_arm64.zip",
+        "-xr!*.pdb",
+        ".\\ILSpy\\bin\\Release\\net10.0\\win-arm64\\publish\\fwdependent\\*"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-ilspy.yml:164",
+      "has": "ILSpy_binaries_arm64.zip",
+      "what": "Packs the win-arm64 framework-dependent files in a zip in the Release leg, uploaded only as an artifact of the run.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "7-Zip",
+            "at": ".github/workflows/build-ilspy.yml:152"
+          }
+        ],
+        "env": [
+          {
+            "name": "StagingDirectory",
+            "at": ".github/workflows/build-ilspy.yml:15"
+          }
+        ]
+      },
+      "shell": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pwsh",
+            "-File",
+            "./publish.ps1",
+            "-Configuration",
+            "${{ matrix.configuration }}"
+          ],
+          "declared_in": ".github/workflows/build-ilspy.yml:148",
+          "shell": true
+        }
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "ILSpy",
+      "root": ".",
+      "argv": [
+        "pwsh",
+        "-File",
+        "./BuildTools/package-${{ matrix.platform }}.ps1",
+        "-Configuration",
+        "Release",
+        "-Version",
+        "${{ steps.version.outputs.ILSPY_VERSION_NUMBER }}",
+        "-StagingDirectory",
+        "$env:StagingDirectory"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-ilspy.yml:420",
+      "has": "./BuildTools/package-${{ matrix.platform }}.ps1",
+      "what": "Packages the published files: on Linux a zip, a deb, an rpm and an AppImage for x64 and arm64, on macOS an unsigned zip with ILSpy.app. They are uploaded only as artifacts of the run.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "PowerShell",
+            "at": "README.md:70"
+          },
+          {
+            "name": "zip",
+            "at": "BuildTools/package-linux.ps1:26"
+          },
+          {
+            "name": "dpkg-deb",
+            "at": "BuildTools/package-linux.ps1:131"
+          },
+          {
+            "name": "rpmbuild",
+            "at": "BuildTools/package-linux.ps1:141"
+          },
+          {
+            "name": "appimagetool 1.9.1, downloaded by the script",
+            "at": "BuildTools/package-linux.ps1:55"
+          }
+        ],
+        "env": [
+          {
+            "name": "StagingDirectory",
+            "at": ".github/workflows/build-ilspy.yml:15"
+          }
+        ]
+      },
+      "shell": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pwsh",
+            "-File",
+            "./publish.ps1",
+            "-Configuration",
+            "Release",
+            "-Platform",
+            "${{ matrix.platform }}"
+          ],
+          "declared_in": ".github/workflows/build-ilspy.yml:417",
+          "shell": true
+        }
+      ],
+      "also_in": [
+        "BuildTools/package-linux.ps1:131",
+        "BuildTools/package-linux.ps1:141",
+        "BuildTools/package-linux.ps1:175",
+        "BuildTools/package-macos.ps1:58",
+        "BuildTools/packaging/linux/rpm/ilspy.spec:1"
+      ]
+    },
+    {
+      "kind": "prepares",
+      "unit": "ILSpy",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "apt-get",
+        "install",
+        "-y",
+        "zip",
+        "dpkg",
+        "rpm"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "BuildTools/package-linux.ps1:10",
+      "has": "sudo apt-get install -y zip dpkg rpm",
+      "what": "Installs the tools that the Linux packaging script needs on a local machine.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "BuildTools/package-linux.ps1:28"
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "build",
+        "ILSpy.XPlat.slnf",
+        "--configuration",
+        "Release",
+        "-p:RestoreEnablePackagePruning=false"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/codeql-analysis.yml:46",
+      "has": "dotnet build ILSpy.XPlat.slnf",
+      "what": "Builds the cross-platform selection while CodeQL watches the compiler, for the code scanning that follows.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 11 SDK",
+            "at": "global.json:3"
+          }
+        ]
+      },
+      "targets": [
+        "ICSharpCode.ILSpyCmd",
+        "ICSharpCode.ILSpyCmd.Tests",
+        "ICSharpCode.Decompiler.PowerShell",
+        "ICSharpCode.Decompiler.TestRunner",
+        "ICSharpCode.Decompiler.Tests",
+        "ICSharpCode.Decompiler",
+        "ICSharpCode.ILSpyX",
+        "ILSpy.BamlDecompiler.Tests"
+      ]
+    },
+    {
+      "kind": "prepares",
+      "unit": "ILSpy",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "tool",
+        "install",
+        "--global",
+        "CycloneDX"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/generate-bom.yml:23",
+      "has": "dotnet tool install --global CycloneDX",
+      "what": "Installs the tool that writes the software bill of materials.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "ILSpy",
+      "root": ".",
+      "argv": [
+        "dotnet-CycloneDX",
+        "ILSpy/ILSpy.csproj",
+        "--output",
+        "sbom",
+        "--recursive",
+        "--exclude-dev",
+        "--exclude-test-projects"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/generate-bom.yml:26",
+      "has": "dotnet-CycloneDX ILSpy/ILSpy.csproj",
+      "what": "Writes the software bill of materials of the desktop application. The workflow starts only by hand and keeps the file as an artifact.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "tool",
+            "install",
+            "--global",
+            "CycloneDX"
+          ],
+          "declared_in": ".github/workflows/generate-bom.yml:23"
+        }
+      ]
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "gh",
+        "extension",
+        "install",
+        "github/gh-actions-lock",
+        "--pin",
+        "v0.2.0"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/verify-lockfile.yml:24",
+      "has": "gh extension install github/gh-actions-lock",
+      "what": "Installs the GitHub CLI extension that checks the lock file of the workflow actions.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "GitHub CLI",
+            "at": ".github/workflows/verify-lockfile.yml:24"
+          }
+        ],
+        "env": [
+          {
+            "name": "GH_TOKEN",
+            "at": ".github/workflows/verify-lockfile.yml:19"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "ILSpy",
+      "root": "BuildTools/packaging/macos",
+      "argv": [
+        "pwsh",
+        "-File",
+        "./create-dmg.ps1",
+        "-AppPath",
+        "./ILSpy.app",
+        "-Version",
+        "<version>",
+        "-SigningIdentity",
+        "Developer ID Application: <name> (<team>)",
+        "-Notarize",
+        "-NotaryProfile",
+        "<notarytool profile>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "BuildTools/packaging/macos/README.md:18",
+      "has": "./create-dmg.ps1 -AppPath ./ILSpy.app",
+      "what": "Makes the disk image of the macOS release from the app that CI built, signs it and has Apple notarize it. The release manager runs it by hand on a Mac; without the last three options it makes an unsigned image for a local test.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "PowerShell",
+            "at": "README.md:70"
+          },
+          {
+            "name": "macOS with codesign, hdiutil and xcrun",
+            "at": "BuildTools/packaging/macos/create-dmg.ps1:29"
+          }
+        ]
+      },
+      "from_docs": true,
+      "also_in": [
+        "BuildTools/packaging/macos/create-dmg.ps1:43",
+        "BuildTools/packaging/macos/create-dmg.ps1:53",
+        "BuildTools/packaging/macos/create-dmg.ps1:59"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "xcrun",
+            "notarytool",
+            "store-credentials",
+            "<profile>",
+            "--apple-id",
+            "<id>",
+            "--team-id",
+            "<team>"
+          ],
+          "declared_in": "BuildTools/packaging/macos/create-dmg.ps1:14"
+        }
+      ],
+      "note": "The words in angle brackets are filled in by the release manager. Uploading the image to the GitHub release is a manual step with no command."
+    },
+    {
+      "kind": "prepares",
+      "unit": "ILSpy",
+      "root": ".",
+      "argv": [
+        "xcrun",
+        "notarytool",
+        "store-credentials",
+        "<profile>",
+        "--apple-id",
+        "<id>",
+        "--team-id",
+        "<team>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "BuildTools/packaging/macos/create-dmg.ps1:14",
+      "has": "xcrun notarytool store-credentials",
+      "what": "Stores once in the keychain of the release manager the Apple account that the notarization uses.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "macOS with xcrun",
+            "at": "BuildTools/packaging/macos/create-dmg.ps1:29"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "ILSpy",
+      "root": ".",
+      "argv": [
+        "brew",
+        "install",
+        "--cask",
+        "icsharpcode/ilspy/ilspy"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "BuildTools/packaging/homebrew/README.md:8",
+      "has": "brew install --cask icsharpcode/ilspy/ilspy",
+      "what": "Installs the published macOS application from the Homebrew tap of the project.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "Homebrew",
+            "at": "BuildTools/packaging/homebrew/README.md:3"
+          }
+        ]
+      },
+      "from_docs": true
+    },
+    {
+      "kind": "builds",
+      "unit": "ILSpy.Installer",
+      "root": ".",
+      "argv": [
+        "msbuild",
+        "ILSpy.Installer.slnx",
+        "/p:Configuration=Release",
+        "/p:Platform=Any CPU",
+        "/p:DefineConstants=ARM64"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ILSpy.Installer/README.md:21",
+      "has": "msbuild ILSpy.Installer.slnx",
+      "what": "Builds the ARM64 installer on a local Windows machine. The guide sets DefineConstants, while CI sets PlatformForInstaller.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "WiX Toolset 6.0.2",
+            "at": ".github/workflows/build-ilspy.yml:73"
+          },
+          {
+            "name": "MSBuild",
+            "at": "ILSpy.Installer/README.md:20"
+          }
+        ]
+      },
+      "from_docs": true,
+      "targets": [
+        "ICSharpCode.Decompiler"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pwsh",
+            "-File",
+            "./publish.ps1"
+          ],
+          "declared_in": "ILSpy.Installer/README.md:17"
+        }
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "test",
+        "--solution",
+        "ILSpy.slnx",
+        "--report-trx"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "AGENTS.md:104",
+      "has": "dotnet test --solution ILSpy.slnx --report-trx",
+      "what": "Runs every test project of the solution and writes the TRX reports.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 11 SDK",
+            "at": "global.json:3"
+          }
+        ]
+      },
+      "runner": "Microsoft.Testing.Platform/NUnit",
+      "scope": "integration",
+      "from_docs": true,
+      "targets": [
+        "ICSharpCode.Decompiler.Tests",
+        "ICSharpCode.ILSpyCmd.Tests",
+        "ILSpy.BamlDecompiler.Tests.Windows",
+        "ILSpy.BamlDecompiler.Tests",
+        "ILSpy.Tests.Windows",
+        "ILSpy.Tests"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "git",
+            "submodule",
+            "update",
+            "--init",
+            "--recursive"
+          ],
+          "declared_in": "README.md:48"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pwsh",
+            "-File",
+            "./restore.ps1"
+          ],
+          "declared_in": "restore.ps1:6"
+        }
+      ],
+      "note": "ILSpy.Tests.Windows and ILSpy.BamlDecompiler.Tests.Windows run only on Windows."
+    },
+    {
+      "kind": "tests",
+      "unit": "ILSpy.Tests",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "test",
+        "--project",
+        "ILSpy.Tests/ILSpy.Tests.csproj",
+        "--no-build",
+        "--filter",
+        "FullyQualifiedName~MyFixture"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "AGENTS.md:105",
+      "has": "dotnet test --project ILSpy.Tests/ILSpy.Tests.csproj",
+      "what": "Runs one fixture of the headless desktop tests. MyFixture stands for its name.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 11 SDK",
+            "at": "global.json:3"
+          }
+        ]
+      },
+      "runner": "Microsoft.Testing.Platform/NUnit",
+      "scope": "ui",
+      "surface": "desktop",
+      "from_docs": true,
+      "targets": [
+        "ILSpy"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pwsh",
+            "-File",
+            "./restore.ps1"
+          ],
+          "declared_in": "restore.ps1:6"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pwsh",
+            "-File",
+            "./build.ps1"
+          ],
+          "declared_in": "build.ps1:10"
+        }
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": "ILSpy.Tests",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "test",
+        "ILSpy.Tests",
+        "--filter",
+        "Category=Performance"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ILSpy.Tests/Diagnostics/StartupPerfTests.cs:46",
+      "has": "dotnet test ILSpy.Tests --filter \"Category=Performance\"",
+      "what": "Runs by hand the benchmarks of the start-up code, which the normal run skips because they are explicit.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 11 SDK",
+            "at": "global.json:3"
+          }
+        ]
+      },
+      "runner": "Microsoft.Testing.Platform/NUnit",
+      "scope": "ui",
+      "surface": "desktop",
+      "targets": [
+        "ILSpy"
+      ],
+      "note": "This is the older form of the command: global.json picks Microsoft.Testing.Platform, and AGENTS.md:104 says that a bare dotnet test path is VSTest syntax."
+    },
+    {
+      "kind": "tests",
+      "unit": "ICSharpCode.Decompiler.Tests",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "test",
+        "--solution",
+        "ILSpy.slnx",
+        "--report-trx",
+        "--filter",
+        "FullyQualifiedName~PrettyTestRunner.SwitchExpressions"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ICSharpCode.Decompiler.Tests/AGENTS.md:117",
+      "has": "dotnet test --solution ILSpy.slnx --report-trx --filter",
+      "what": "Runs one fixture of the decompiler with every compiler and option it is configured for.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 11 SDK",
+            "at": "global.json:3"
+          }
+        ]
+      },
+      "runner": "Microsoft.Testing.Platform/NUnit",
+      "scope": "integration",
+      "from_docs": true,
+      "targets": [
+        "ICSharpCode.Decompiler"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "git",
+            "submodule",
+            "update",
+            "--init",
+            "--recursive"
+          ],
+          "declared_in": "README.md:48"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pwsh",
+            "-File",
+            "./restore.ps1"
+          ],
+          "declared_in": "restore.ps1:6"
+        }
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": "ICSharpCode.Decompiler.Tests",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "test",
+        "--solution",
+        "ILSpy.slnx",
+        "--report-trx",
+        "--no-build",
+        "-c",
+        "Debug",
+        "--filter",
+        "FullyQualifiedName~PrettyTestRunner"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ICSharpCode.Decompiler/CSharp/Syntax/README.md:174",
+      "has": "dotnet test --solution ILSpy.slnx --report-trx --no-build -c Debug",
+      "what": "Runs the whole Pretty suite in Debug, where the syntax tree also checks its own invariants, after a change to the tree or to a transform.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 11 SDK",
+            "at": "global.json:3"
+          }
+        ]
+      },
+      "runner": "Microsoft.Testing.Platform/NUnit",
+      "scope": "integration",
+      "from_docs": true,
+      "targets": [
+        "ICSharpCode.Decompiler"
+      ],
+      "env": {
+        "OPENSSL_ENABLE_SHA1_SIGNATURES": "1"
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pwsh",
+            "./build.ps1",
+            "-Configuration",
+            "Debug",
+            "--no-restore"
+          ],
+          "declared_in": "ICSharpCode.Decompiler/CSharp/Syntax/README.md:162"
+        }
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "pwsh",
+        "./build.ps1",
+        "-Configuration",
+        "Debug",
+        "--no-restore"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ICSharpCode.Decompiler/CSharp/Syntax/README.md:162",
+      "has": "pwsh ./build.ps1 -Configuration Debug --no-restore",
+      "what": "Builds the solution in Debug without a restore, the way to work on the syntax tree generator.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 11 SDK",
+            "at": "global.json:3"
+          },
+          {
+            "name": "PowerShell",
+            "at": "README.md:70"
+          }
+        ]
+      },
+      "from_docs": true,
+      "targets": [
+        "ICSharpCode.BamlDecompiler",
+        "ICSharpCode.Decompiler.Generators",
+        "ICSharpCode.Decompiler.PowerShell",
+        "ICSharpCode.Decompiler.TestRunner",
+        "ICSharpCode.Decompiler.Tests",
+        "ICSharpCode.Decompiler",
+        "ICSharpCode.ILSpyCmd.Tests",
+        "ICSharpCode.ILSpyCmd",
+        "ICSharpCode.ILSpyX",
+        "ILSpy.BamlDecompiler.Tests.Windows",
+        "ILSpy.BamlDecompiler.Tests",
+        "ILSpy.ReadyToRun",
+        "ILSpy.Tests.Windows",
+        "ILSpy.Tests",
+        "ILSpy",
+        "TestPlugin"
+      ],
+      "env": {
+        "OPENSSL_ENABLE_SHA1_SIGNATURES": "1"
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pwsh",
+            "-File",
+            "./restore.ps1"
+          ],
+          "declared_in": "restore.ps1:6"
+        }
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "ICSharpCode.Decompiler.AotTest",
+      "root": ".",
+      "argv": [
+        "aotgate/native/ICSharpCode.Decompiler.AotTest",
+        "aotgate/managed/ICSharpCode.Decompiler.dll",
+        "aot.cs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ICSharpCode.Decompiler.AotTest/README.md:28",
+      "has": "aotgate/native/ICSharpCode.Decompiler.AotTest",
+      "what": "Runs the Native AOT build of the gate program on the decompiler assembly and writes the decompiled C# to aot.cs, to compare with the managed one (cmp at line 30).",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "publish",
+            "ICSharpCode.Decompiler.AotTest",
+            "-c",
+            "Release",
+            "-r",
+            "linux-x64",
+            "-p:RestoreEnablePackagePruning=false",
+            "-o",
+            "aotgate/native"
+          ],
+          "declared_in": "ICSharpCode.Decompiler.AotTest/README.md:25"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "build",
+            "ICSharpCode.Decompiler.AotTest",
+            "-c",
+            "Release",
+            "-p:PublishAot=false",
+            "-p:InvariantGlobalization=false",
+            "-p:RestoreEnablePackagePruning=false",
+            "-o",
+            "aotgate/managed"
+          ],
+          "declared_in": "ICSharpCode.Decompiler.AotTest/README.md:27"
+        }
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "ICSharpCode.Decompiler.PowerShell",
+      "root": ".",
+      "argv": [
+        "pwsh",
+        "-File",
+        "ICSharpCode.Decompiler.PowerShell/Demo.ps1"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ICSharpCode.Decompiler.PowerShell/README.md:5",
+      "has": "Sample usage: Demo.ps1",
+      "what": "Loads the Debug build of the module and tries its cmdlets on it: version, list of types, source of one type and a project written to decomptest.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "PowerShell",
+            "at": "README.md:70"
+          }
+        ]
+      },
+      "from_docs": true,
+      "configured_in": "ICSharpCode.Decompiler.PowerShell/Demo.ps1:9",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "build",
+            "ILSpy.XPlat.slnf"
+          ],
+          "declared_in": "README.md:74"
+        }
+      ],
+      "note": "The path in the script ends in Powershell.dll while the assembly is PowerShell.dll, so a file system that tells upper from lower case does not find it."
+    },
+    {
+      "kind": "prepares",
+      "unit": "ICSharpCode.ILSpyX/MermaidDiagrammer/html",
+      "root": "ICSharpCode.ILSpyX/MermaidDiagrammer/html",
+      "argv": [
+        "npm",
+        "install"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "ICSharpCode.ILSpyX/MermaidDiagrammer/html/package.json:2",
+      "has": "\"devDependencies\"",
+      "what": "Installs Gulp and its LESS plugin, which the editor tasks of the diagrammer need.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "npm",
+            "at": "ICSharpCode.ILSpyX/MermaidDiagrammer/html/package.json:2"
+          }
+        ]
+      },
+      "note": "No page gives the command and no lock file is committed."
+    },
+    {
+      "kind": "builds",
+      "unit": "ICSharpCode.ILSpyCmd/AsContainer",
+      "root": "ICSharpCode.ILSpyCmd/AsContainer",
+      "argv": [
+        "docker",
+        "build",
+        "-t",
+        "ilspycmd:112interactive",
+        ".",
+        "-f",
+        "Dockerfile"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ICSharpCode.ILSpyCmd/AsContainer/README.md:11",
+      "has": "docker build -t ilspycmd:112interactive",
+      "what": "Builds the image for interactive use. It installs the published tool, version 11.2.0.10050, and nothing from the checkout.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "ICSharpCode.ILSpyCmd/AsContainer/README.md:11"
+          }
+        ]
+      },
+      "from_docs": true,
+      "targets": [
+        "ICSharpCode.ILSpyCmd"
+      ],
+      "configured_in": "ICSharpCode.ILSpyCmd/AsContainer/Dockerfile:8"
+    },
+    {
+      "kind": "starts",
+      "unit": "ICSharpCode.ILSpyCmd/AsContainer",
+      "root": "ICSharpCode.ILSpyCmd/AsContainer",
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "-it",
+        "-v",
+        "./:/docker",
+        "ilspycmd:112interactive"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ICSharpCode.ILSpyCmd/AsContainer/README.md:13",
+      "has": "docker run --rm -it -v ./:/docker ilspycmd:112interactive",
+      "what": "Opens a shell in the image with the current folder mounted; the person then types ilspycmd.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "ICSharpCode.ILSpyCmd/AsContainer/README.md:11"
+          }
+        ]
+      },
+      "from_docs": true,
+      "targets": [
+        "ICSharpCode.ILSpyCmd"
+      ],
+      "configured_in": "ICSharpCode.ILSpyCmd/AsContainer/Dockerfile:12",
+      "before": [
+        {
+          "root": "ICSharpCode.ILSpyCmd/AsContainer",
+          "argv": [
+            "docker",
+            "build",
+            "-t",
+            "ilspycmd:112interactive",
+            ".",
+            "-f",
+            "Dockerfile"
+          ],
+          "declared_in": "ICSharpCode.ILSpyCmd/AsContainer/README.md:11"
+        }
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "ICSharpCode.ILSpyCmd/AsContainer",
+      "root": "ICSharpCode.ILSpyCmd/AsContainer",
+      "argv": [
+        "docker",
+        "build",
+        "-t",
+        "ilspycmd:112forautomation",
+        ".",
+        "-f",
+        "DockerfileForAutomation"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ICSharpCode.ILSpyCmd/AsContainer/README.md:17",
+      "has": "docker build -t ilspycmd:112forautomation",
+      "what": "Builds the image for use from a script. It installs the same published version of the tool.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "ICSharpCode.ILSpyCmd/AsContainer/README.md:11"
+          }
+        ]
+      },
+      "from_docs": true,
+      "targets": [
+        "ICSharpCode.ILSpyCmd"
+      ],
+      "configured_in": "ICSharpCode.ILSpyCmd/AsContainer/DockerfileForAutomation:8"
+    },
+    {
+      "kind": "starts",
+      "unit": "ICSharpCode.ILSpyCmd/AsContainer",
+      "root": "ICSharpCode.ILSpyCmd/AsContainer",
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "-v",
+        "./:/infolder",
+        "-v",
+        "./out:/outfolder",
+        "ilspycmd:112forautomation",
+        "/home/ilspy/.dotnet/tools/ilspycmd -p -o /outfolder /infolder/sample.dll"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ICSharpCode.ILSpyCmd/AsContainer/README.md:19",
+      "has": "docker run --rm -v ./:/infolder",
+      "what": "Decompiles sample.dll into a project inside the image and leaves it in ./out. sample.dll stands for the assembly of the person.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "ICSharpCode.ILSpyCmd/AsContainer/README.md:11"
+          }
+        ]
+      },
+      "from_docs": true,
+      "targets": [
+        "ICSharpCode.ILSpyCmd"
+      ],
+      "configured_in": "ICSharpCode.ILSpyCmd/AsContainer/DockerfileForAutomation:12",
+      "before": [
+        {
+          "root": "ICSharpCode.ILSpyCmd/AsContainer",
+          "argv": [
+            "docker",
+            "build",
+            "-t",
+            "ilspycmd:112forautomation",
+            ".",
+            "-f",
+            "DockerfileForAutomation"
+          ],
+          "declared_in": "ICSharpCode.ILSpyCmd/AsContainer/README.md:17"
+        }
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "ICSharpCode.ILSpyCmd/AsContainer",
+      "root": ".",
+      "argv": [
+        "bash",
+        "ICSharpCode.ILSpyCmd/AsContainer/sbob/record-sbob.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ICSharpCode.ILSpyCmd/AsContainer/README.md:31",
+      "has": "sbob/record-sbob.sh",
+      "what": "Records what the automation image does while ilspycmd runs its usual invocations, writes that behaviour to cp-ilspycmd.yaml and checks the document with bobctl.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "podman",
+            "at": "ICSharpCode.ILSpyCmd/AsContainer/sbob/record-sbob.sh:32"
+          },
+          {
+            "name": "sudo",
+            "at": "ICSharpCode.ILSpyCmd/AsContainer/sbob/record-sbob.sh:53"
+          },
+          {
+            "name": "Inspektor Gadget ig",
+            "at": "ICSharpCode.ILSpyCmd/AsContainer/sbob/record-sbob.sh:20"
+          },
+          {
+            "name": "bobctl",
+            "at": "ICSharpCode.ILSpyCmd/AsContainer/sbob/record-sbob.sh:117"
+          }
+        ]
+      },
+      "from_docs": true,
+      "targets": [
+        "ICSharpCode.ILSpyCmd"
+      ],
+      "configured_in": "ICSharpCode.ILSpyCmd/AsContainer/sbob/record-sbob.sh:32",
+      "also_in": [
+        "ICSharpCode.ILSpyCmd/AsContainer/sbob/record-sbob.sh:48",
+        "ICSharpCode.ILSpyCmd/AsContainer/sbob/record-sbob.sh:110"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pwsh",
+            "-File",
+            "./build.ps1",
+            "-Configuration",
+            "Debug"
+          ],
+          "declared_in": "ICSharpCode.ILSpyCmd/AsContainer/sbob/record-sbob.sh:28"
+        }
+      ],
+      "note": "Linux only, with root for the tracer."
+    },
+    {
+      "kind": "tests",
+      "unit": "ICSharpCode.Decompiler",
+      "root": "TestTools",
+      "argv": [
+        "dotnet",
+        "run",
+        "nugetfuzz.cs",
+        "--",
+        "Newtonsoft.Json",
+        "Serilog@3.1.1"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "TestTools/README.md:30",
+      "has": "dotnet run nugetfuzz.cs -- Newtonsoft.Json",
+      "what": "Decompiles packages of nuget.org type by type to find crashes, failed asserts and IL warnings of the decompiler, and writes an HTML report.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 11 SDK",
+            "at": "global.json:3"
+          }
+        ]
+      },
+      "from_docs": true,
+      "runner": "nugetfuzz",
+      "scope": "integration",
+      "note": "With --report (line 32) the same program only turns a saved list of findings into the HTML page.",
+      "also_in": [
+        "TestTools/README.md:31"
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": "ICSharpCode.Decompiler",
+      "root": "TestTools",
+      "argv": [
+        "dotnet",
+        "run",
+        "nugetfuzz.cs",
+        "--",
+        "--pdb",
+        "Microsoft.Extensions.Http"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "TestTools/README.md:102",
+      "has": "dotnet run nugetfuzz.cs -- --pdb",
+      "what": "Generates a portable PDB for each assembly of the package and checks that Mono.Cecil can read it and that its contents are true.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 11 SDK",
+            "at": "global.json:3"
+          }
+        ]
+      },
+      "from_docs": true,
+      "runner": "nugetfuzz",
+      "scope": "integration",
+      "also_in": [
+        "TestTools/README.md:103"
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": "ICSharpCode.Decompiler",
+      "root": "TestTools",
+      "argv": [
+        "dotnet",
+        "run",
+        "nugetfuzz.cs",
+        "--",
+        "--pdb-lint",
+        "../ICSharpCode.Decompiler/bin/Debug/netstandard2.0/ICSharpCode.Decompiler.dll"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "TestTools/README.md:121",
+      "has": "dotnet run nugetfuzz.cs -- --pdb-lint",
+      "what": "Runs the same checks on the PDB that the C# compiler wrote, to prove that the checks themselves are right.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 11 SDK",
+            "at": "global.json:3"
+          }
+        ]
+      },
+      "from_docs": true,
+      "runner": "nugetfuzz",
+      "scope": "integration",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pwsh",
+            "-File",
+            "./build.ps1"
+          ],
+          "declared_in": "build.ps1:10"
+        }
+      ],
+      "also_in": [
+        "TestTools/README.md:122"
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": "ICSharpCode.Decompiler",
+      "root": "TestTools",
+      "argv": [
+        "pwsh",
+        "-File",
+        "./nugetfuzz-all.ps1"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "TestTools/README.md:132",
+      "has": "./nugetfuzz-all.ps1",
+      "what": "Goes through the whole nuget.org catalog and runs nugetfuzz on every package not yet seen; it can be stopped and resumed.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 11 SDK",
+            "at": "global.json:3"
+          },
+          {
+            "name": "PowerShell",
+            "at": "README.md:70"
+          }
+        ]
+      },
+      "from_docs": true,
+      "runner": "nugetfuzz",
+      "scope": "integration",
+      "also_in": [
+        "TestTools/README.md:133"
+      ]
+    },
+    {
+      "kind": "prepares",
+      "unit": "ICSharpCode.Decompiler",
+      "root": "TestTools",
+      "argv": [
+        "pwsh",
+        "-File",
+        "./nuget-top.ps1",
+        "-Count",
+        "200"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "TestTools/README.md:147",
+      "has": "./nuget-top.ps1 -Count 200",
+      "what": "Downloads the 200 most downloaded packages with their dependencies, as a corpus for the two test tools.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 11 SDK",
+            "at": "global.json:3"
+          },
+          {
+            "name": "PowerShell",
+            "at": "README.md:70"
+          }
+        ]
+      },
+      "from_docs": true,
+      "also_in": [
+        "TestTools/README.md:148",
+        "TestTools/README.md:149"
+      ]
+    },
+    {
+      "kind": "prepares",
+      "unit": "ICSharpCode.Decompiler",
+      "root": "TestTools",
+      "argv": [
+        "dotnet",
+        "run",
+        "nugetfuzz.cs",
+        "--",
+        "--download-only",
+        "--corpus-out",
+        "crawl/top-500.corpus.txt",
+        "@top-500.txt"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "TestTools/README.md:156",
+      "has": "dotnet run nugetfuzz.cs -- --download-only",
+      "what": "Downloads the packages of the committed list top-500.txt and writes the folders to use as a corpus.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 11 SDK",
+            "at": "global.json:3"
+          }
+        ]
+      },
+      "from_docs": true
+    },
+    {
+      "kind": "tests",
+      "unit": "ICSharpCode.Decompiler",
+      "root": "TestTools",
+      "argv": [
+        "dotnet",
+        "run",
+        "decompdiff.cs",
+        "--",
+        "--old",
+        "master",
+        "--new",
+        "my-branch",
+        "-o",
+        "report",
+        "@crawl/top-200.corpus.txt"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "TestTools/README.md:168",
+      "has": "dotnet run decompdiff.cs -- --old master",
+      "what": "Builds the decompiler of two branches, decompiles the same corpus with both and reports the differences in the C# output. my-branch stands for the branch under review.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 11 SDK",
+            "at": "global.json:3"
+          }
+        ]
+      },
+      "from_docs": true,
+      "runner": "decompdiff",
+      "scope": "integration",
+      "before": [
+        {
+          "root": "TestTools",
+          "argv": [
+            "pwsh",
+            "-File",
+            "./nuget-top.ps1",
+            "-Count",
+            "200"
+          ],
+          "declared_in": "TestTools/README.md:147"
+        }
+      ],
+      "also_in": [
+        "TestTools/README.md:186",
+        "TestTools/README.md:187",
+        "TestTools/README.md:188",
+        "TestTools/README.md:227"
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": "ICSharpCode.Decompiler",
+      "root": "TestTools",
+      "argv": [
+        "dotnet",
+        "run",
+        "decompdiff.cs",
+        "--",
+        "--old",
+        "master",
+        "--new",
+        "my-branch",
+        "-o",
+        "report",
+        "--packages",
+        "@top-500.txt"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "TestTools/README.md:174",
+      "has": "dotnet run decompdiff.cs -- --old master",
+      "what": "Makes the same comparison and first downloads the packages of the list by itself.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 11 SDK",
+            "at": "global.json:3"
+          }
+        ]
+      },
+      "from_docs": true,
+      "runner": "decompdiff",
+      "scope": "integration",
+      "also_in": [
+        "TestTools/README.md:204"
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": "ICSharpCode.Decompiler",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "run",
+        "TestTools/decompdiff.cs",
+        "--",
+        "top-200.txt"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "TestTools/README.md:200",
+      "has": "dotnet run TestTools/decompdiff.cs -- top-200.txt",
+      "what": "Runs the comparison from the root of the checkout with the default branches and folders.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 11 SDK",
+            "at": "global.json:3"
+          }
+        ]
+      },
+      "from_docs": true,
+      "runner": "decompdiff",
+      "scope": "integration"
+    },
+    {
+      "kind": "builds",
+      "unit": "ICSharpCode.ILSpyCmd",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "build",
+        "ICSharpCode.ILSpyCmd/ICSharpCode.ILSpyCmd.csproj",
+        "-c",
+        "Release"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "TestTools/allocview.md:16",
+      "has": "dotnet build ICSharpCode.ILSpyCmd/ICSharpCode.ILSpyCmd.csproj -c Release",
+      "what": "Builds the command-line tool in Release, as the program to profile.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 11 SDK",
+            "at": "global.json:3"
+          }
+        ]
+      },
+      "from_docs": true
+    },
+    {
+      "kind": "debug",
+      "unit": "ICSharpCode.ILSpyCmd",
+      "root": ".",
+      "argv": [
+        "ICSharpCode.ILSpyCmd/bin/Release/net10.0/ilspycmd",
+        "SomeAssembly.dll",
+        "-o",
+        "/tmp/out"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "TestTools/allocview.md:28",
+      "has": "ICSharpCode.ILSpyCmd/bin/Release/net10.0/ilspycmd SomeAssembly.dll",
+      "what": "Runs the command-line tool with the event trace of the .NET runtime on, to record its allocations. SomeAssembly.dll stands for the assembly to decompile.",
+      "in_daodan": "not measured",
+      "env": {
+        "DOTNET_EnableEventPipe": "1",
+        "DOTNET_EventPipeConfig": "Microsoft-Windows-DotNETRuntime:0x1:5",
+        "DOTNET_EventPipeOutputPath": "$PWD/alloc.nettrace"
+      },
+      "shell": true,
+      "from_docs": true,
+      "also_in": [
+        "TestTools/allocview.md:37"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "build",
+            "ICSharpCode.ILSpyCmd/ICSharpCode.ILSpyCmd.csproj",
+            "-c",
+            "Release"
+          ],
+          "declared_in": "TestTools/allocview.md:16"
+        }
+      ],
+      "note": "The page also gives dotnet-trace collect --profile gc-verbose for any program (line 49)."
+    },
+    {
+      "kind": "debug",
+      "unit": "ICSharpCode.Decompiler",
+      "root": "TestTools",
+      "argv": [
+        "dotnet",
+        "run",
+        "allocview.cs",
+        "--",
+        "alloc.nettrace"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "TestTools/README.md:249",
+      "has": "dotnet run allocview.cs -- alloc.nettrace",
+      "what": "Turns a recorded trace into a flame graph file and a summary of the allocations by area of the decompiler.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 11 SDK",
+            "at": "global.json:3"
+          }
+        ]
+      },
+      "from_docs": true,
+      "targets": [
+        "ICSharpCode.ILSpyCmd"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "ICSharpCode.ILSpyCmd/bin/Release/net10.0/ilspycmd",
+            "SomeAssembly.dll",
+            "-o",
+            "/tmp/out"
+          ],
+          "declared_in": "TestTools/allocview.md:28"
+        }
+      ],
+      "also_in": [
+        "TestTools/allocview.md:56"
+      ]
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "clean",
+        "ILSpy.slnx",
+        "-c",
+        "Debug",
+        "-p:Platform=Any CPU",
+        "@args"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "clean.ps1:5",
+      "has": "dotnet clean ILSpy.slnx -c Debug \"-p:Platform=Any CPU\" @args",
+      "also_in": [
+        "clean.ps1:6",
+        "AGENTS.md:75"
+      ],
+      "what": "Deletes the Debug and the Release build output of the solution.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "BuildTools/format.ps1"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "AGENTS.md:74",
+      "has": "BuildTools/format.ps1",
+      "from_docs": true,
+      "also_in": [
+        "BuildTools/format.ps1:17"
+      ],
+      "what": "Formats the white space of the sources with the formatter of the Git hook, without a commit.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "$DOTNET_FORMAT",
+        "whitespace",
+        "--verify-no-changes",
+        "--no-restore",
+        "--verbosity",
+        "normal",
+        "ILSpy.slnx"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "BuildTools/pre-commit:45",
+      "has": "\"$DOTNET_FORMAT\" whitespace --verify-no-changes --no-restore --verbosity normal ILSpy.slnx",
+      "what": "The Git pre-commit hook: when every change is staged, it formats the white space of the sources and adds the result to the commit; in a partial commit it only checks the white space with this command.",
+      "in_daodan": "not measured",
+      "note": "The hook works only after the person links or copies it into .git/hooks. It downloads the formatter once, and it rewrites and stages files unless the commit is partial."
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "dotnet-format",
+        "whitespace",
+        "--verify-no-changes",
+        "--verbosity",
+        "detailed",
+        "ILSpy.slnx"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-ilspy.yml:98",
+      "has": "dotnet-format whitespace --verify-no-changes --verbosity detailed ILSpy.slnx",
+      "what": "Checks the white space of the sources of the solution.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        ".\\BuildTools\\create-filelists.ps1"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-ilspy.yml:196",
+      "has": ".\\BuildTools\\create-filelists.ps1",
+      "also_in": [
+        ".github/workflows/build-ilspy.yml:197"
+      ],
+      "what": "Writes the list of the files inside the installers over the .filelist files of the repository; the workflow then fails when git diff finds a difference.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the .filelist files in BuildTools."
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gh",
+        "actions-lock",
+        "--verify"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/verify-lockfile.yml:25",
+      "has": "gh actions-lock --verify",
+      "what": "Checks that the lock file of the workflow actions matches the workflows.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "BuildTools/bom-classify-encodings.ps1"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "BuildTools/bom-classify-encodings.ps1:5",
+      "has": "Classify text files by encoding",
+      "what": "Lists the text files that are not UTF-8 and counts the encodings by extension, without changes.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "BuildTools/bom-strip.ps1"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "BuildTools/bom-strip.ps1:5",
+      "has": "Strip UTF-8 BOM",
+      "what": "Removes the UTF-8 byte order mark from the text files of the repository.",
+      "in_daodan": "not measured",
+      "note": "It refuses to run with uncommitted changes, unless -Force is given."
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "dessant/lock-threads@v6.0.2"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/lock.yml:16",
+      "has": "dessant/lock-threads@v6.0.2",
+      "what": "Locks every night the closed issues with no activity for 90 days. Pull requests are left out.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "ossf/scorecard-action@v2.6.0"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/scorecard.yml:32",
+      "has": "ossf/scorecard-action@v2.6.0",
+      "also_in": [
+        ".github/workflows/scorecard.yml:46"
+      ],
+      "what": "Judges the security practices of the repository with OpenSSF Scorecard.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "github/codeql-action/analyze@v4.39.4"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/codeql-analysis.yml:49",
+      "has": "github/codeql-action/analyze@v4.39.4",
+      "also_in": [
+        ".github/workflows/codeql-analysis.yml:34"
+      ],
+      "what": "Scans the code for security problems with CodeQL.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gh",
+        "api",
+        "-X",
+        "GET",
+        "repos/$GITHUB_REPOSITORY/pulls",
+        "-f",
+        "state=open",
+        "-f",
+        "head=$GITHUB_REPOSITORY_OWNER:$GITHUB_REF_NAME",
+        "--jq",
+        "map(select(.base.ref == \"master\" or (.base.ref | startswith(\"release/\")))) | length"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/pr-build-gate.yml:28",
+      "has": "gh api -X GET \"repos/$GITHUB_REPOSITORY/pulls\" -f state=open",
+      "what": "Reads whether a branch has an open pull request, so that a push does not build it twice.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "github-actions"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".github/dependabot.yml:6",
+      "has": "github-actions",
+      "what": "Dependabot opens every week the pull requests that update the workflow actions.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "ICSharpCode.Decompiler",
+      "root": ".",
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "BuildTools/update-assemblyinfo.ps1",
+        "$(Configuration)"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ICSharpCode.Decompiler/ICSharpCode.Decompiler.csproj:160",
+      "has": "pwsh -NoProfile -ExecutionPolicy Bypass -File BuildTools/update-assemblyinfo.ps1 $(Configuration)",
+      "also_in": [
+        "ICSharpCode.Decompiler/ICSharpCode.Decompiler.csproj:156",
+        "ICSharpCode.Decompiler/ICSharpCode.Decompiler.csproj:169"
+      ],
+      "what": "Writes the version of the program into its source before the build.",
+      "in_daodan": "not measured",
+      "note": "MSBuild runs it inside the build."
+    },
+    {
+      "kind": "prepares",
+      "unit": "ILSpy",
+      "root": ".",
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "BuildTools/sort-resx.ps1"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ILSpy/ILSpy.csproj:203",
+      "has": "pwsh -NoProfile -ExecutionPolicy Bypass -File BuildTools/sort-resx.ps1",
+      "also_in": [
+        "ILSpy/ILSpy.csproj:200",
+        "ILSpy/ILSpy.csproj:205"
+      ],
+      "what": "Sorts by name the entries of the resource files before a local build.",
+      "in_daodan": "not measured",
+      "note": "MSBuild runs it inside the build, not on GitHub; it rewrites files of the repository."
+    },
+    {
+      "kind": "builds",
+      "unit": "ILSpy",
+      "root": "ILSpy",
+      "argv": [
+        "chmod",
+        "+x",
+        "$(_MacBundleContents)/MacOS/$(AssemblyName)"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ILSpy/ILSpy.csproj:171",
+      "has": "chmod +x",
+      "also_in": [
+        "ILSpy/ILSpy.csproj:153"
+      ],
+      "what": "Makes the program executable, as the last step of the macOS bundle that the build writes after publishing.",
+      "in_daodan": "not measured",
+      "note": "MSBuild runs it inside the build."
+    },
+    {
+      "kind": "builds",
+      "unit": "ILSpy",
+      "root": "ILSpy",
+      "argv": [
+        "editbin.exe",
+        "/stack:16777216",
+        "$(TargetDir)$(TargetName).exe"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ILSpy/ILSpy.csproj:217",
+      "has": "editbin.exe",
+      "what": "Gives the Windows program a larger stack after the build.",
+      "in_daodan": "not measured",
+      "note": "MSBuild runs it inside the build, only where the Microsoft C++ tools are present."
+    },
+    {
+      "kind": "builds",
+      "unit": "ICSharpCode.Decompiler.PowerShell",
+      "root": "ICSharpCode.Decompiler.PowerShell",
+      "argv": [
+        "pwsh",
+        "-Command",
+        "Copy-Item '$(ProjectDir)manifest.psd1' '$(TargetDir)$(TargetName).psd1'"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ICSharpCode.Decompiler.PowerShell/ICSharpCode.Decompiler.PowerShell.csproj:32",
+      "has": "Copy-Item '$(ProjectDir)manifest.psd1'",
+      "also_in": [
+        "ICSharpCode.Decompiler.PowerShell/ICSharpCode.Decompiler.PowerShell.csproj:31"
+      ],
+      "what": "Copies the manifest of the PowerShell module next to its library.",
+      "in_daodan": "not measured",
+      "note": "MSBuild runs it inside the build."
+    },
+    {
+      "kind": "builds",
+      "unit": "ILSpy.Installer",
+      "root": "ILSpy.Installer",
+      "argv": [
+        "$(TargetPath)"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ILSpy.Installer/ILSpy.Installer.csproj:32",
+      "has": "$(TargetPath)",
+      "what": "Runs the installer project's own program, which writes the Windows installer.",
+      "in_daodan": "not measured",
+      "note": "MSBuild runs it inside the build."
     }
   ],
   "environment": [
@@ -1960,8 +4966,15 @@
         ".github/workflows/build-ilspy.yml:89",
         ".github/workflows/build-ilspy.yml:95"
       ],
-      "default_in": ".github/workflows/build-ilspy.yml:36",
-      "what": "The Windows workflow sets the MSBuild platform to Any CPU."
+      "default_in": null,
+      "what": "The Windows workflow sets the MSBuild platform to Any CPU.",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-ilspy.yml:36",
+          "how": "literal"
+        }
+      ]
     },
     {
       "name": "DOTNET_gcServer",
@@ -1974,11 +4987,16 @@
       "used_for": [
         "tests"
       ],
-      "read_in": [
-        ".github/workflows/build-ilspy.yml:108"
-      ],
+      "read_in": null,
       "default_in": null,
-      "what": "CI overrides the test host garbage collector setting for concurrent solution tests."
+      "what": "Read by the .NET runtime. CI sets it to 0 so that the test hosts running together do not use the server garbage collector that the test project turns on (ICSharpCode.Decompiler.Tests.csproj:26).",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-ilspy.yml:108",
+          "how": "literal"
+        }
+      ]
     },
     {
       "name": "DOTNET_CLI_USE_MSBUILD_SERVER",
@@ -1992,11 +5010,1165 @@
       "used_for": [
         "builds"
       ],
+      "read_in": null,
+      "default_in": null,
+      "what": "Read by the .NET SDK. CI turns the persistent MSBuild server off for the pack steps, because it breaks the software bill of materials of the later packages.",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-ilspy.yml:176",
+          "how": "literal"
+        }
+      ]
+    },
+    {
+      "name": "GITHUB_TOKEN",
+      "secret": true,
+      "required": false,
+      "units": [
+        "ICSharpCode.Decompiler",
+        "ICSharpCode.ILSpyX",
+        "ICSharpCode.BamlDecompiler"
+      ],
       "read_in": [
-        ".github/workflows/build-ilspy.yml:176"
+        ".github/workflows/build-ilspy.yml:220",
+        ".github/workflows/build-ilspy.yml:235",
+        ".github/workflows/build-ilspy.yml:250"
       ],
       "default_in": null,
-      "what": "CI disables the persistent MSBuild server for the library pack steps."
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-ilspy.yml:220",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-ilspy.yml:235",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-ilspy.yml:250",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "Token of the run that GitHub Actions supplies. It is the API key of the three pushes to GitHub Packages."
+    },
+    {
+      "name": "DOTNET_ROOT",
+      "units": [
+        "ICSharpCode.Decompiler"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "ICSharpCode.Decompiler/Metadata/DotNetCorePathFinder.cs:347"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-ilspy.yml:61",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-ilspy.yml:344",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-ilspy.yml:504",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-ilspy.yml:594",
+          "how": "reference"
+        }
+      ],
+      "what": "Folder of the .NET installation where the resolver looks for the shared frameworks. DOTNET_ROOT_ followed by the processor architecture wins over it."
+    },
+    {
+      "name": "DOTNET_ROOT_X64",
+      "units": [
+        "ICSharpCode.Decompiler"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "ICSharpCode.Decompiler/Metadata/DotNetCorePathFinder.cs:347"
+      ],
+      "default_in": null,
+      "what": "Same folder for one architecture: the code adds the architecture of the process to DOTNET_ROOT_, so the name is DOTNET_ROOT_ARM64 on an ARM64 machine."
+    },
+    {
+      "name": "DOTNET_INSTALL_DIR",
+      "units": [],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": null,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-ilspy.yml:60",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-ilspy.yml:343",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-ilspy.yml:503",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-ilspy.yml:593",
+          "how": "reference"
+        }
+      ],
+      "what": "Read by the setup-dotnet action: the folder where it installs the SDK."
+    },
+    {
+      "name": "NUGET_PACKAGES",
+      "units": [
+        "ICSharpCode.Decompiler"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "ICSharpCode.Decompiler/Metadata/DotNetCorePathFinder.cs:63",
+        "TestTools/decompdiff.cs:601",
+        "TestTools/nugetfuzz.cs:86"
+      ],
+      "default_in": "ICSharpCode.Decompiler/Metadata/DotNetCorePathFinder.cs:64",
+      "what": "Folder of the NuGet packages where the resolver and the test tools look for references. Without it they use .nuget/packages in the home folder."
+    },
+    {
+      "name": "MONO_GAC_PREFIX",
+      "units": [
+        "ICSharpCode.Decompiler"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "ICSharpCode.Decompiler/Metadata/UniversalAssemblyResolver.cs:839"
+      ],
+      "default_in": null,
+      "what": "Prefixes of other Mono installations whose assembly cache the resolver also searches."
+    },
+    {
+      "name": "ILSPY_LOG",
+      "units": [
+        "ILSpy"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "starts",
+        "debug"
+      ],
+      "read_in": [
+        "ILSpy/AppEnv/AppLog.cs:183"
+      ],
+      "default_in": null,
+      "what": "Comma-separated names of the log categories to write to the log file in the temporary folder. All are off without it."
+    },
+    {
+      "name": "ILSPY_TREE_AFFINITY_LOG",
+      "units": [
+        "ICSharpCode.ILSpyX"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "debug",
+        "tests"
+      ],
+      "read_in": [
+        "ICSharpCode.ILSpyX/TreeView/TreeThreadAffinity.cs:187"
+      ],
+      "default_in": "ICSharpCode.ILSpyX/TreeView/TreeThreadAffinity.cs:189",
+      "what": "File that receives the uses of tree nodes from a wrong thread, in Debug builds. Without it a file in the temporary folder is used, and an empty value turns the file off."
+    },
+    {
+      "name": "ILSPY_TREE_AFFINITY_FAILFAST",
+      "units": [
+        "ICSharpCode.ILSpyX"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "debug",
+        "tests"
+      ],
+      "read_in": [
+        "ICSharpCode.ILSpyX/TreeView/TreeThreadAffinity.cs:178"
+      ],
+      "default_in": null,
+      "what": "With 1, a Debug build throws at the first use of a tree node from a wrong thread."
+    },
+    {
+      "name": "TERMINAL",
+      "units": [
+        "ILSpy"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "ILSpy/Commands/OpenCommandLineHereContextMenuEntry.cs:99"
+      ],
+      "default_in": null,
+      "what": "Terminal program that ILSpy tries first on Linux when the person opens a command line in a folder."
+    },
+    {
+      "name": "XDG_CONFIG_HOME",
+      "units": [
+        "ILSpy"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "ILSpy/TextView/SystemScrollSettings.cs:71"
+      ],
+      "default_in": "ILSpy/TextView/SystemScrollSettings.cs:73",
+      "what": "Folder of the KDE settings on Linux, read for the lines that the mouse wheel scrolls. Without it .config in the home folder is used."
+    },
+    {
+      "name": "PATH",
+      "units": [
+        "ILSpy",
+        "ICSharpCode.Decompiler",
+        "ICSharpCode.Decompiler.Tests"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "ILSpy/Util/ShellHelper.cs:170",
+        "ICSharpCode.Decompiler.Tests/Helpers/Tester.cs:191",
+        "ICSharpCode.Decompiler/Metadata/DotNetCorePathFinder.cs:377",
+        "BuildTools/update-assemblyinfo.ps1:40"
+      ],
+      "default_in": null,
+      "what": "Folders where ILSpy looks for a program to open, the resolver for dotnet as a last choice and the tests for Mono.",
+      "set_in": [
+        {
+          "at": "BuildTools/update-assemblyinfo.ps1:40",
+          "where": "script",
+          "how": "variable"
+        }
+      ]
+    },
+    {
+      "name": "PATHEXT",
+      "units": [
+        "ILSpy"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "ILSpy/Util/ShellHelper.cs:181"
+      ],
+      "default_in": "ILSpy/Util/ShellHelper.cs:181",
+      "what": "Endings of program files that ILSpy tries on Windows."
+    },
+    {
+      "name": "WINDIR",
+      "units": [
+        "ICSharpCode.Decompiler.Tests",
+        "ICSharpCode.Decompiler"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "ICSharpCode.Decompiler.Tests/Helpers/Tester.cs:289",
+        "ICSharpCode.Decompiler.Tests/Helpers/RoslynToolset.cs:134",
+        "TestTools/nugetfuzz.cs:451"
+      ],
+      "default_in": null,
+      "what": "Windows folder, for the compiler, the assembler and the assemblies of .NET Framework that the tests use."
+    },
+    {
+      "name": "ILSPY_TESTS_VISIBLE",
+      "units": [
+        "ILSpy.Tests"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "tests",
+        "debug"
+      ],
+      "read_in": [
+        "ILSpy.Tests/TestAppBuilder.cs:41",
+        "ILSpy.Tests/TestCaptureExtensions.cs:60"
+      ],
+      "default_in": null,
+      "what": "With 1, the headless tests really draw the window and save the pictures of their steps."
+    },
+    {
+      "name": "ILSPY_TEST_CAPTURES",
+      "units": [
+        "ILSpy.Tests"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "tests",
+        "debug"
+      ],
+      "read_in": [
+        "ILSpy.Tests/TestCaptureExtensions.cs:53"
+      ],
+      "default_in": "ILSpy.Tests/TestCaptureExtensions.cs:54",
+      "what": "Folder of those pictures."
+    },
+    {
+      "name": "ILSPY_ACCEPT_PDB_RESIDUAL",
+      "units": [
+        "ICSharpCode.Decompiler.Tests"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "ICSharpCode.Decompiler.Tests/PdbGenerationTestRunner.cs:647"
+      ],
+      "default_in": null,
+      "what": "With 1, a test of the generated PDB saves the new list of differences as the expected one instead of failing."
+    },
+    {
+      "name": "NUGETFUZZ_VERBOSE",
+      "units": [
+        "ICSharpCode.Decompiler"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "TestTools/nugetfuzz.cs:95"
+      ],
+      "default_in": null,
+      "what": "Any value makes nugetfuzz print more detail."
+    },
+    {
+      "name": "NUGETFUZZ_DUMP",
+      "units": [
+        "ICSharpCode.Decompiler"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "TestTools/nugetfuzz.cs:96"
+      ],
+      "default_in": null,
+      "what": "Folder where nugetfuzz saves the decompiled C#."
+    },
+    {
+      "name": "NUGETFUZZ_LEDGER",
+      "units": [
+        "ICSharpCode.Decompiler"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "TestTools/nugetfuzz.cs:266",
+        "TestTools/nugetfuzz-all.ps1:26"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "TestTools/nugetfuzz-all.ps1:27",
+          "how": "reference"
+        }
+      ],
+      "what": "File to which nugetfuzz adds its findings instead of writing one report for each run."
+    },
+    {
+      "name": "NUGETFUZZ_HTML",
+      "units": [
+        "ICSharpCode.Decompiler"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "TestTools/nugetfuzz.cs:278"
+      ],
+      "default_in": "TestTools/nugetfuzz.cs:278",
+      "what": "Path of the HTML report of nugetfuzz."
+    },
+    {
+      "name": "NUGETFUZZ_FRAMEWORKS",
+      "units": [
+        "ICSharpCode.Decompiler"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "TestTools/nugetfuzz.cs:453"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "TestTools/README.md:73",
+          "how": "literal"
+        }
+      ],
+      "what": "Folders with a copy of the .NET Framework assemblies, for Linux and macOS."
+    },
+    {
+      "name": "DOTNET_EnableEventPipe",
+      "units": [
+        "ICSharpCode.ILSpyCmd"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "debug"
+      ],
+      "read_in": null,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "TestTools/allocview.md:25",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "TestTools/allocview.md:34",
+          "how": "literal"
+        }
+      ],
+      "what": "Read by the .NET runtime: with 1 it writes an event trace of the process."
+    },
+    {
+      "name": "DOTNET_EventPipeConfig",
+      "units": [
+        "ICSharpCode.ILSpyCmd"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "debug"
+      ],
+      "read_in": null,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "TestTools/allocview.md:26",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "TestTools/allocview.md:35",
+          "how": "literal"
+        }
+      ],
+      "what": "Read by the .NET runtime: the events to record, here the allocations."
+    },
+    {
+      "name": "DOTNET_EventPipeOutputPath",
+      "units": [
+        "ICSharpCode.ILSpyCmd"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "debug"
+      ],
+      "read_in": null,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "TestTools/allocview.md:27",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "TestTools/allocview.md:36",
+          "how": "literal"
+        }
+      ],
+      "what": "Read by the .NET runtime: the file of the trace."
+    },
+    {
+      "name": "SBOB_WORK",
+      "units": [
+        "ICSharpCode.ILSpyCmd/AsContainer"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "ICSharpCode.ILSpyCmd/AsContainer/sbob/record-sbob.sh:17"
+      ],
+      "default_in": "ICSharpCode.ILSpyCmd/AsContainer/sbob/record-sbob.sh:17",
+      "what": "Working folder of the recording."
+    },
+    {
+      "name": "SBOB_IMAGE",
+      "units": [
+        "ICSharpCode.ILSpyCmd/AsContainer"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "ICSharpCode.ILSpyCmd/AsContainer/sbob/record-sbob.sh:18"
+      ],
+      "default_in": "ICSharpCode.ILSpyCmd/AsContainer/sbob/record-sbob.sh:18",
+      "what": "Name of the image to build and record."
+    },
+    {
+      "name": "PODMAN_SOCK",
+      "units": [
+        "ICSharpCode.ILSpyCmd/AsContainer"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "ICSharpCode.ILSpyCmd/AsContainer/sbob/record-sbob.sh:19"
+      ],
+      "default_in": "ICSharpCode.ILSpyCmd/AsContainer/sbob/record-sbob.sh:19",
+      "what": "Socket of the Podman service that the tracer reads."
+    },
+    {
+      "name": "IG",
+      "units": [
+        "ICSharpCode.ILSpyCmd/AsContainer"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "ICSharpCode.ILSpyCmd/AsContainer/sbob/record-sbob.sh:20"
+      ],
+      "default_in": "ICSharpCode.ILSpyCmd/AsContainer/sbob/record-sbob.sh:20",
+      "what": "Path of the Inspektor Gadget program."
+    },
+    {
+      "name": "BOBCTL",
+      "units": [
+        "ICSharpCode.ILSpyCmd/AsContainer"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "ICSharpCode.ILSpyCmd/AsContainer/sbob/record-sbob.sh:21"
+      ],
+      "default_in": "ICSharpCode.ILSpyCmd/AsContainer/sbob/record-sbob.sh:21",
+      "what": "Path of the bobctl program."
+    },
+    {
+      "name": "SBOB_OUT",
+      "units": [
+        "ICSharpCode.ILSpyCmd/AsContainer"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "ICSharpCode.ILSpyCmd/AsContainer/sbob/record-sbob.sh:23"
+      ],
+      "default_in": "ICSharpCode.ILSpyCmd/AsContainer/sbob/record-sbob.sh:23",
+      "what": "File of the recorded behaviour."
+    },
+    {
+      "name": "OPENSSL_ENABLE_SHA1_SIGNATURES",
+      "units": [],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "prepares",
+        "builds",
+        "tests"
+      ],
+      "read_in": [
+        "ICSharpCode.Decompiler/CSharp/Syntax/README.md:162",
+        "TestTools/nugetfuzz-all.ps1:30",
+        "TestTools/nuget-top.ps1:24"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "restore.ps1:5",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "build.ps1:9",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "clean.ps1:4",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "publish.ps1:17",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "publishlocaldev.ps1:5",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "updatedeps.ps1:6",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "BuildTools/format.ps1:5",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "BuildTools/pre-commit:11",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "TestTools/nugetfuzz-all.ps1:31",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "TestTools/nuget-top.ps1:25",
+          "how": "literal"
+        }
+      ],
+      "what": "Read by the OpenSSL of the system: with 1 it accepts the SHA-1 signatures of older packages. The scripts of the root set it by themselves."
+    },
+    {
+      "name": "ILSPY_VERSION_NUMBER",
+      "units": [
+        "ILSpy"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "BuildTools/package-linux.ps1:33",
+        "BuildTools/package-macos.ps1:26"
+      ],
+      "default_in": "BuildTools/package-linux.ps1:40",
+      "set_in": [
+        {
+          "where": "script",
+          "at": "BuildTools/ghactions-install.ps1:47",
+          "how": "variable"
+        }
+      ],
+      "what": "Version of the packages when the argument is missing. Without it the scripts read the file ILSPY_VERSION, then VERSION."
+    },
+    {
+      "name": "GITHUB_REF",
+      "units": [],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": [
+        "BuildTools/ghactions-install.ps1:28",
+        "BuildTools/ghactions-install.ps1:31",
+        "BuildTools/ghactions-install.ps1:34"
+      ],
+      "default_in": null,
+      "what": "Set by GitHub Actions: the branch or pull request, which goes into the version name."
+    },
+    {
+      "name": "GITHUB_ACTIONS",
+      "units": [
+        "ICSharpCode.Decompiler",
+        "ICSharpCode.BamlDecompiler",
+        "ICSharpCode.ILSpyX",
+        "ILSpy"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "ICSharpCode.Decompiler/ICSharpCode.Decompiler.csproj:80",
+        "ICSharpCode.BamlDecompiler/ICSharpCode.BamlDecompiler.csproj:54",
+        "ICSharpCode.ILSpyX/ICSharpCode.ILSpyX.csproj:62",
+        "ILSpy/ILSpy.csproj:198"
+      ],
+      "default_in": null,
+      "what": "Set by GitHub Actions: the projects then make a CI build of the packages, and ILSpy does not sort its resource files."
+    },
+    {
+      "name": "GITHUB_OUTPUT",
+      "units": [],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": [
+        ".github/workflows/build-ilspy.yml:82",
+        ".github/workflows/build-ilspy.yml:350",
+        ".github/workflows/build-ilspy.yml:510",
+        ".github/workflows/pr-build-gate.yml:32"
+      ],
+      "default_in": null,
+      "what": "Set by GitHub Actions: the file that hands the version and the choice to build to the later steps."
+    },
+    {
+      "name": "GITHUB_EVENT_NAME",
+      "units": [],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": [
+        ".github/workflows/pr-build-gate.yml:26"
+      ],
+      "default_in": null,
+      "what": "Set by GitHub Actions: tells a push from a pull request when the gate decides whether to build."
+    },
+    {
+      "name": "GITHUB_REF_NAME",
+      "units": [],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": [
+        ".github/workflows/pr-build-gate.yml:26",
+        ".github/workflows/pr-build-gate.yml:29"
+      ],
+      "default_in": null,
+      "what": "Set by GitHub Actions: the branch for which the gate looks for an open pull request."
+    },
+    {
+      "name": "GITHUB_REPOSITORY",
+      "units": [],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": [
+        ".github/workflows/pr-build-gate.yml:28"
+      ],
+      "default_in": null,
+      "what": "Set by GitHub Actions: the repository whose pull requests the gate reads."
+    },
+    {
+      "name": "GITHUB_REPOSITORY_OWNER",
+      "units": [],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": [
+        ".github/workflows/pr-build-gate.yml:29"
+      ],
+      "default_in": null,
+      "what": "Set by GitHub Actions: the owner of the branch the gate asks for."
+    },
+    {
+      "name": "GH_TOKEN",
+      "units": [],
+      "secret": true,
+      "required": false,
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": null,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/pr-build-gate.yml:23",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/verify-lockfile.yml:19",
+          "how": "reference"
+        }
+      ],
+      "what": "Token of the run for the GitHub CLI, which reads the open pull requests and checks the pinned actions."
+    },
+    {
+      "name": "APPVEYOR_REPO_BRANCH",
+      "units": [
+        "ICSharpCode.Decompiler"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "BuildTools/update-assemblyinfo.ps1:92"
+      ],
+      "default_in": null,
+      "what": "Branch name that AppVeyor sets, used in the version when present. No AppVeyor file is in the repository."
+    },
+    {
+      "name": "BUILD_SOURCEBRANCHNAME",
+      "units": [
+        "ICSharpCode.Decompiler"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "BuildTools/update-assemblyinfo.ps1:94"
+      ],
+      "default_in": null,
+      "what": "Branch name that Azure Pipelines sets, used in the version when present. No Azure Pipelines file is in the repository."
+    },
+    {
+      "name": "PROGRAMFILES",
+      "units": [
+        "ICSharpCode.Decompiler"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "BuildTools/update-assemblyinfo.ps1:33"
+      ],
+      "default_in": null,
+      "what": "Windows folder of the programs, where the version script looks for git when the path has none."
+    },
+    {
+      "name": "ARCH",
+      "units": [
+        "ILSpy"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "builds"
+      ],
+      "read_in": null,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "BuildTools/package-linux.ps1:174",
+          "how": "reference"
+        }
+      ],
+      "what": "Read by appimagetool: the processor of the AppImage. The packaging script sets it."
+    },
+    {
+      "name": "DOTNET_SDK_VERSION",
+      "units": [],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": [
+        ".github/workflows/build-ilspy.yml:55",
+        ".github/workflows/build-ilspy.yml:338",
+        ".github/workflows/build-ilspy.yml:498",
+        ".github/workflows/build-ilspy.yml:588"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-ilspy.yml:13",
+          "how": "literal"
+        }
+      ],
+      "what": "Version of the .NET SDK that the build workflow installs."
+    },
+    {
+      "name": "DOTNET_SDK_QUALITY",
+      "units": [],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": [
+        ".github/workflows/build-ilspy.yml:56",
+        ".github/workflows/build-ilspy.yml:339",
+        ".github/workflows/build-ilspy.yml:499",
+        ".github/workflows/build-ilspy.yml:589"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-ilspy.yml:14",
+          "how": "literal"
+        }
+      ],
+      "what": "Release channel of that SDK."
+    },
+    {
+      "name": "StagingDirectory",
+      "units": [
+        "ILSpy"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        ".github/workflows/build-ilspy.yml:44",
+        ".github/workflows/build-ilspy.yml:152",
+        ".github/workflows/build-ilspy.yml:158",
+        ".github/workflows/build-ilspy.yml:164",
+        ".github/workflows/build-ilspy.yml:328",
+        ".github/workflows/build-ilspy.yml:420"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-ilspy.yml:15",
+          "how": "literal"
+        }
+      ],
+      "what": "Folder where the build workflow collects the packages."
+    },
+    {
+      "name": "BuildAndPublishVsix",
+      "units": [
+        "ILSpy.AddIn.VS2022"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        ".github/workflows/build-ilspy.yml:190",
+        ".github/workflows/build-ilspy.yml:201"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-ilspy.yml:37",
+          "how": "literal"
+        }
+      ],
+      "what": "Switch of the build workflow: with true it builds the Visual Studio extension and keeps it as an artifact."
+    },
+    {
+      "name": "DOTNET_FORMAT_VERSION",
+      "units": [],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": [
+        ".github/workflows/build-ilspy.yml:70",
+        "BuildTools/pre-commit:28"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-ilspy.yml:68",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "BuildTools/pre-commit:9",
+          "how": "literal"
+        }
+      ],
+      "what": "Version of the formatter, for the format check of CI and for the Git hook."
+    },
+    {
+      "name": "DOTNET_FORMAT_SOURCE",
+      "units": [],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": [
+        ".github/workflows/build-ilspy.yml:70"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-ilspy.yml:69",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "BuildTools/pre-commit:10",
+          "how": "literal"
+        }
+      ],
+      "what": "Package feed of the formatter. The Git hook also sets it, and does not use it."
+    },
+    {
+      "name": "LOCALAPPDATA",
+      "units": [],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": [
+        "BuildTools/pre-commit:19"
+      ],
+      "default_in": null,
+      "what": "Windows folder where the Git hook keeps the formatter it downloads."
+    },
+    {
+      "name": "XDG_DATA_HOME",
+      "units": [],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": [
+        "BuildTools/pre-commit:23"
+      ],
+      "default_in": "BuildTools/pre-commit:23",
+      "what": "Same folder on Linux and macOS. Without it .local/share in the home folder is used."
+    },
+    {
+      "name": "HOME",
+      "units": [
+        "ICSharpCode.ILSpyCmd/AsContainer"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "prepares",
+        "builds"
+      ],
+      "read_in": [
+        "BuildTools/pre-commit:23",
+        "ICSharpCode.ILSpyCmd/AsContainer/sbob/record-sbob.sh:17"
+      ],
+      "default_in": null,
+      "what": "Home folder, for the default places of the Git hook and of the recording script."
+    },
+    {
+      "name": "ide",
+      "units": [
+        "ILSpy.Installer"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "builds"
+      ],
+      "read_in": null,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "config",
+          "at": "ILSpy.Installer/ILSpy.Installer.csproj:32",
+          "how": "literal"
+        }
+      ],
+      "what": "The step after the build sets it to true for the installer program. No file of the repository reads it: only the WixSharp library that the program uses can, and its source was not read."
     }
   ],
   "logins": [],
@@ -2005,19 +6177,31 @@
       "class": "no_login",
       "unit": "ILSpy",
       "what": "Browsing a local assembly does not need an account.",
-      "why": "The mapped desktop and command-line flows take a local file."
-    },
-    {
-      "class": "other_kind",
-      "unit": null,
-      "what": "Release uploads and signing are workflow operations.",
-      "why": "Packaging records describe the artifacts built by CI. Hosted release publishing takes place in separate workflow steps."
+      "why": "The mapped desktop and command-line flows take a local file. The NuGet feed window opens feeds without credentials (ILSpy/NuGetFeeds/NuGetFeedClient.cs:53). Only the update check can hand the credentials of the Windows session to a proxy or host that asks (ILSpy/Updates/UpdateService.cs:68)."
     },
     {
       "class": "outside_repository",
-      "unit": "ICSharpCode.Decompiler",
-      "what": "Some tests use separate checkout fixtures.",
-      "why": "The repository references ILSpy-tests by gitlink; ICSharpCode.Decompiler.Tests reads it (ILPrettyTestRunner.cs:548, RoundtripAssembly.cs:43) to test the decompiler."
+      "unit": "ILSpy",
+      "what": "How the GitHub release, the signed disk image, the Homebrew cask and the packages of nuget.org and of the Visual Studio Marketplace are published.",
+      "why": "No workflow or script does it. The macOS guide says that the release is made by hand and that signing happens on the machine of the release manager (BuildTools/packaging/macos/README.md:3, :24), the cask lives in another repository (BuildTools/packaging/homebrew/README.md:3), a comment of the build workflow names only the order of the ilspycmd packages (.github/workflows/build-ilspy.yml:467) and README.md:13 links the extension. The only push in the repository goes to GitHub Packages."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "ICSharpCode.Decompiler.Tests",
+      "what": "Whether the round-trip and other tests that need the ILSpy-tests submodule pass.",
+      "why": "The repository holds only the gitlink of ILSpy-tests. ICSharpCode.Decompiler.Tests reads it (ILPrettyTestRunner.cs:548, RoundtripAssembly.cs:43, Helpers/Tester.cs:846) and skips those tests when the folder is absent (AGENTS.md:53)."
+    },
+    {
+      "class": "not_started",
+      "unit": "ILSpy.AddIn.VS2022",
+      "what": "Starting the extension from a command line.",
+      "why": "It runs only inside Visual Studio. The only declared way is the launch profile (ILSpy.AddIn.VS2022/Properties/launchSettings.json:3)."
+    },
+    {
+      "class": "no_tests",
+      "unit": "ILSpy.AddIn.VS2022",
+      "what": "No test of the extension.",
+      "why": "Its README says that the test cases are in the separate repository icsharpcode/ILSpy-Addin-tests (ILSpy.AddIn.VS2022/README.md), and ILSpy.VSExtensions.slnx holds only the extension project."
     }
   ]
 }

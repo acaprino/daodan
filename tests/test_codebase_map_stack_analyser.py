@@ -8,13 +8,16 @@ real release runs nothing of a project is proved on the real tool, not here.
 """
 from __future__ import annotations
 
+import ctypes
 import hashlib
 import http.client
 import io
 import json
+import os
 import shutil
 import sys
 import tarfile
+import tempfile
 from pathlib import Path
 
 import pytest
@@ -24,8 +27,6 @@ from daodan.core import engine_tools  # noqa: E402
 import fake_stack_analyser  # noqa: E402
 from daodan.core import stack_analyser  # noqa: E402
 from daodan.core.indexers import runtime  # noqa: E402
-
-DECLARATION = {"type": "npm", "name": "react", "path": "web/package.json", "line": 4, "source": "npm@1"}
 
 
 @pytest.fixture
@@ -44,12 +45,13 @@ def test_the_recognizer_is_started_outside_the_project_without_the_caller_s_node
     project, program, cli = started
     monkeypatch.setenv("NODE_OPTIONS", f"--require {project / 'trap.js'}")
     monkeypatch.setenv("NODE_PATH", str(project / "node_modules"))
-    result = stack_analyser.run(project, declarations=[DECLARATION], skip_dirs=(), ignore=("gen",))
+    result = stack_analyser.run(project, skip_dirs=(), ignore=("gen",))
     [call] = fake_stack_analyser.calls(program)
     assert call["argv"][0] == f"--max-old-space-size={stack_analyser.MAX_HEAP_MIB}"
     assert Path(call["argv"][1]) == cli and cli.is_absolute() and program.is_absolute()
     assert call["argv"][2] == str(project.resolve()) and "--evidence-only" in call["argv"]
-    assert not {"--skip-dirs", "--ignore"} & set(call["argv"])
+    assert not {"--declarations", "--skip-dirs", "--ignore"} & set(call["argv"])
+    assert call["argv"][3] == "--output"
     assert json.loads((program.parent / "perimeter.json").read_bytes()) == {"skipDirs": [], "ignore": ["gen"]}
     assert not Path(call["cwd"]).resolve().is_relative_to(project.resolve())
     assert "NODE_OPTIONS" not in call["env"] and "NODE_PATH" not in call["env"]
@@ -57,37 +59,17 @@ def test_the_recognizer_is_started_outside_the_project_without_the_caller_s_node
     assert result["evidence"][0]["tech"] == "react"
 
 
-def test_the_declarations_reach_the_fork_as_utf8_json_outside_the_project(started):
+def test_the_perimeter_reaches_the_fork_as_utf8_json_in_a_file_outside_the_project(started):
     project, program, _cli = started
-    declared = {**DECLARATION, "name": "réact — \U0001F600"}
-    stack_analyser.run(project, declarations=[declared])
-    [call] = fake_stack_analyser.calls(program)
-    path = Path(call["argv"][call["argv"].index("--declarations") + 1])
-    assert not path.resolve().is_relative_to(project.resolve())
-    copy = (program.parent / "declarations.json").read_bytes()
-    assert copy.startswith(b"[") and json.loads(copy.decode("utf-8")) == [declared]
-    assert "réact".encode("utf-8") in copy  # written as UTF-8, not as \u escapes
-
-
-def test_without_declarations_the_option_is_not_passed(started):
-    project, program, _cli = started
-    stack_analyser.run(project)
-    [call] = fake_stack_analyser.calls(program)
-    assert not {"--declarations", "--skip-dirs", "--ignore"} & set(call["argv"])
-    assert call["argv"][3] == "--output" and not (program.parent / "declarations.json").exists()
-    assert json.loads((program.parent / "perimeter.json").read_bytes()) == {"skipDirs": [], "ignore": []}
-
-
-def test_the_perimeter_reaches_the_fork_in_a_file(started):
-    project, program, _cli = started
-    ignore = tuple(f"packages/service-{number}/generated/file-{number}.ts" for number in range(10000))
-    stack_analyser.run(project, declarations=[DECLARATION], skip_dirs=("node_modules", "dist"), ignore=ignore)
+    ignore = ("réact — \U0001F600", *(f"packages/service-{number}/generated/file-{number}.ts" for number in range(10000)))
+    stack_analyser.run(project, skip_dirs=("node_modules", "dist"), ignore=ignore)
     [call] = fake_stack_analyser.calls(program)
     assert max(len(argument) for argument in call["argv"]) < 300
     path = Path(call["argv"][call["argv"].index("--perimeter") + 1])
     assert not path.resolve().is_relative_to(project.resolve())
-    assert json.loads((program.parent / "perimeter.json").read_bytes()) == {"skipDirs": ["node_modules", "dist"],
-                                                                         "ignore": list(ignore)}
+    copy = (program.parent / "perimeter.json").read_bytes()
+    assert "réact".encode("utf-8") in copy  # written as UTF-8, not as \u escapes
+    assert json.loads(copy.decode("utf-8")) == {"skipDirs": ["node_modules", "dist"], "ignore": list(ignore)}
 
 
 def test_the_catalogue_is_what_the_fork_writes(started):
@@ -122,16 +104,16 @@ def test_a_cache_folder_that_cannot_be_used_is_a_gap(started, monkeypatch):
     assert "must be an absolute path" in gap.value.cause and gap.value.remedy
 
 
-def test_declarations_that_are_not_valid_unicode_are_a_gap_and_nothing_starts(started):
-    """A lone surrogate comes from a manifest's `\\ud800` escape or a directory name that is not UTF-8 on POSIX."""
+def test_perimeter_that_is_not_valid_unicode_is_a_gap_and_nothing_starts(started):
+    """A lone surrogate comes from a directory name that is not UTF-8 on POSIX."""
     project, program, _cli = started
     with pytest.raises(container.Gap) as gap:
-        stack_analyser.run(project, declarations=[{**DECLARATION, "name": "\ud800"}])
-    assert "declarations could not be written" in gap.value.cause and "not valid Unicode" in gap.value.cause
+        stack_analyser.run(project, ignore=("\ud800",))
+    assert "perimeter could not be written" in gap.value.cause and "not valid Unicode" in gap.value.cause
     assert gap.value.remedy and fake_stack_analyser.calls(program) == []
 
 
-def test_declarations_that_cannot_be_written_are_a_gap_and_nothing_starts(started, monkeypatch):
+def test_perimeter_that_cannot_be_written_is_a_gap_and_nothing_starts(started, monkeypatch):
     project, program, _cli = started
 
     def full(_path, _data):
@@ -139,19 +121,37 @@ def test_declarations_that_cannot_be_written_are_a_gap_and_nothing_starts(starte
 
     monkeypatch.setattr(Path, "write_bytes", full)
     with pytest.raises(container.Gap) as gap:
-        stack_analyser.run(project, declarations=[DECLARATION])
-    assert "declarations could not be written" in gap.value.cause and "No space left" in gap.value.cause
+        stack_analyser.run(project)
+    assert "perimeter could not be written" in gap.value.cause and "No space left" in gap.value.cause
     assert gap.value.remedy and fake_stack_analyser.calls(program) == []
 
 
 def test_nothing_is_left_in_the_temporary_folder(started, monkeypatch):
     project, program, _cli = started
-    stack_analyser.run(project, declarations=[DECLARATION])
+    stack_analyser.run(project)
     monkeypatch.setenv("FAKE_STACK_ANALYSER", "fail")
     with pytest.raises(container.Gap):
-        stack_analyser.run(project, declarations=[DECLARATION])
+        stack_analyser.run(project)
     folders = [Path(call["cwd"]) for call in fake_stack_analyser.calls(program)]
     assert len(folders) == 2 and not any(folder.exists() for folder in folders)
+
+
+def test_a_temporary_folder_under_another_name_gives_the_same_answer(started, tmp_path, monkeypatch):
+    """Windows writes TEMP with the short name of a long or spaced user (`C:\\Users\\RUNNER~1`), and TMPDIR may go through
+    a link: the answer is read at the folder's own name, as `confinement.read_source` asks."""
+    project, _program, _cli = started
+    folder = tmp_path / "a long temporary folder"
+    folder.mkdir()
+    if os.name == "nt":
+        short = ctypes.create_unicode_buffer(32768)
+        assert ctypes.windll.kernel32.GetShortPathNameW(str(folder), short, len(short))
+        named = short.value
+    else:
+        named = str(tmp_path / "link")
+        os.symlink(folder, named)
+    monkeypatch.setattr(tempfile, "tempdir", named)
+    assert stack_analyser.run(project)["evidence"][0]["tech"] == "react"
+    assert not list(folder.iterdir())
 
 
 def test_failed_cleanup_is_visible_in_the_gap(started, monkeypatch):
@@ -390,6 +390,7 @@ def test_a_first_install_writes_nothing_on_stdout(tmp_path, monkeypatch, install
         return program.parent
 
     monkeypatch.setattr(runtime, "node", first_node)
+    monkeypatch.setattr(engine_tools, "executable_name", lambda _name: program.name)  # `node.bat` on Windows
     project = tmp_path / "project"
     project.mkdir()
     stack_analyser.run(project)

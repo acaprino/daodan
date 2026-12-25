@@ -11,7 +11,7 @@ sys.path[:0] = [str(ROOT), str(ROOT / "tests")]
 
 from daodan.core import snapshot  # noqa: E402
 from daodan.core.snapshot_store import _unpack, open_snapshot  # noqa: E402
-from test_codebase_map_snapshot_partial import BROKEN  # noqa: E402
+from partial_fixtures import PAIRS  # noqa: E402
 
 PYTHON = """def ok():
     return 1
@@ -33,20 +33,9 @@ SELECT 'CREATE TABLE ghost (id INT)';
 
 
 def fixtures():
-    # Keep one shared set of input literals with the partial-reading regression tests.
-    # No test function is called. Line numbers refer to the fixtures, starting at one.
-    for language, (path, broken, before, error, after) in sorted(BROKEN.items()):
-        if language in {"c", "cpp"}:
-            name = "helper"
-            # Drop the entire preprocessor-dependent call and preserve the helper calls.
-            lines = broken.splitlines(keepends=True)
-            full = "".join(lines[:4] + ["\n"] * 6 + lines[10:])
-        else:
-            name = "Ok" if language == "csharp" else "ok"
-            full = broken.replace("(1 + )", "(1 + 2)")
-        # Free C++ functions have no lexical binding. A translation unit can add overloads
-        # (languages.semantic._CFamilyEvidence). Keep the call sites with their reason.
-        reason = "included-name-undeclared" if language == "cpp" else None
+    # Keep one shared set of input literals in `tests/partial_fixtures.py`.
+    # Both whole and broken sources are declared explicitly, with 1-based line numbers.
+    for language, (path, full, broken, name, before, error, after, reason) in sorted(PAIRS.items()):
         yield language, path, full, name, [before, after], None, reason
         yield language, path, broken, name, [before, after], error, reason
     yield "cpp", "member.cpp", MEMBER, "helper", [4, 6], None
@@ -91,13 +80,18 @@ def compare(language, path, source, name, sites, error, unresolved=None):
     failures = []
     if observed.get("status") != status or observed.get("language") != language:
         failures.append("reading")
-    if name not in observed.get("symbols", []) + observed.get("declarations", []):
-        failures.append("declaration")
     if language == "sql":
+        if name not in observed.get("symbols", []):
+            failures.append("declaration")
         if {"phantom", "ghost"}.intersection(observed.get("symbols", [])):
             failures.append("non-code")
     else:
         expected["coverage"] = coverage
+        if coverage == "lexical":
+            if name not in observed.get("symbols", []):
+                failures.append("declaration")
+        elif name not in observed.get("declarations", []) or not observed.get("symbols"):
+            failures.append("declaration")
         if observed.get("coverage") != coverage:
             failures.append("coverage")
         if error is not None and not observed.get("notes"):
@@ -108,6 +102,9 @@ def compare(language, path, source, name, sites, error, unresolved=None):
             failures.append("semantic facts after Python syntax error")
         if unresolved:
             expected["unresolved_reason"] = unresolved
+        observed_lines = {call[0] for call in observed.get("calls", [])}
+        if observed_lines != set(sites):
+            failures.append(f"unexpected call lines: {sorted(observed_lines)}")
         for line in sites:
             matches = [call for call in observed.get("calls", []) if call[0] == line]
             if unresolved:

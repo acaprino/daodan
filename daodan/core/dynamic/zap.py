@@ -100,7 +100,8 @@ def _authority(text) -> str:
 
 
 def gate(proxy: str) -> str:
-    """The run's egress proxy (`HTTP_PROXY`, `http://<host>:<port>`) as an HAProxy destination."""
+    """The door of the run's egress proxy that opens tunnels (`container.PROXY_PORT`, given as
+    `http://<host>:<port>`) as an HAProxy destination."""
     parts = urllib.parse.urlsplit(proxy)
     if parts.scheme != "http" or parts.path not in ("", "/") or parts.query or parts.username or not parts.port:
         raise ValueError("not the run's egress proxy")
@@ -228,7 +229,8 @@ def wait_ready(engine, scanner, seconds=100):
     """ZAP's own health check passed, or RuntimeError/TimeoutError."""
     until = time.monotonic() + seconds
     while time.monotonic() < until:
-        state = container.cli(engine, "inspect", "--format", container.SERVICE_STATE, scanner.removeprefix("container:"))
+        state = container.cli(engine, "inspect", "--format", container.SERVICE_STATE,
+                              scanner.removeprefix("container:"), timeout=15)
         status = container.checked(state, "ZAP health").stdout.split()
         if status == [b"running", b"healthy"]:
             return
@@ -351,6 +353,7 @@ def route(engine, *, network, boxes, port, origin, links, egress, out_dir, limit
         scanner = {"image": SCANNER, "command": START, "env": scanner_env(limits, port), "health": HEALTH,
                    "files": {KEY: f"api.key={key}\n"}, "hosts": hosts}
     found: dict = {}
+    torn_down = False
     try:
         try:
             rendered = configs(port, origin, links, gate(egress), marks)
@@ -374,6 +377,8 @@ def route(engine, *, network, boxes, port, origin, links, egress, out_dir, limit
             found = {"cause": "service: a service of the run is no longer ready"}
         if "cause" in found:
             _teardown(engine, child)
+            torn_down = True
         yield found
     finally:
-        _teardown(engine, child)
+        if not torn_down:
+            _teardown(engine, child)

@@ -175,11 +175,14 @@ def find_usages(store, db, symbols, source_file, project_root, *, limit=None, ob
                 str(root / ref["file"]), l0, "", "call" if ref["kind"] == "call" else "reference",
                 "resolved-static" if ref["target_id"] in targets else "ast-candidate",
                 c0, l1, c1, ref["span"], ref["caller"], ref["target_id"], ref["reason"]))
+    module_edges = {
+        (file_rel, mod_name)
+        for file_rel, mod_name in db.execute("SELECT file, module FROM sem_modules WHERE target=?", (source_key,))
+    } if source_key is not None else set()
     for rel in sorted(searched):
         if coverage[rel]["status"] in READ:
             for imported in store.iter_records("imports", path=rel):
-                if db.execute("SELECT 1 FROM sem_modules WHERE file=? AND module=? AND target=?",
-                              (rel, imported["module"], source_key)).fetchone() is None:
+                if (rel, imported["module"]) not in module_edges:
                     continue
                 for symbol, location in _import_matches(root / rel, imported, exported_names):
                     add(symbol, rel, location)

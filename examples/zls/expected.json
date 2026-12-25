@@ -206,7 +206,33 @@
     }
   ],
   "frameworks": [],
-  "services": [],
+  "services": [
+    {
+      "name": "GitHub",
+      "kind": "api",
+      "evidence": ".github/workflows/artifacts.yml#L28"
+    },
+    {
+      "name": "Github Actions",
+      "kind": "ci",
+      "evidence": ".github/workflows/main.yml#L1"
+    },
+    {
+      "name": "Codecov",
+      "kind": "ci",
+      "evidence": ".github/workflows/coverage.yml#L39"
+    },
+    {
+      "name": "Cloudflare R2",
+      "kind": "storage",
+      "evidence": ".github/workflows/artifacts.yml#L76"
+    },
+    {
+      "name": "Zigtools Releases API",
+      "kind": "api",
+      "evidence": ".github/workflows/artifacts.yml#L87"
+    }
+  ],
   "needs": {
     "container": true,
     "reason": "build.zig executes Zig build code (invoking git describe to derive development versions and compiling/running src/tools/config_gen.zig to generate version_data.zig from src/tools/langref.html.in) and enforces a minimum Zig 0.18.0-dev compiler version at comptime; Daodan runs builds only in a container"

@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "fyne-lib",
   "commit": "da3b739741cbf523c7583af356340f5aaade68bc",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -27,7 +27,8 @@
             "at": "README.md:18"
           }
         ]
-      }
+      },
+      "note": "README.md:38 then runs the program it installed, demo. Its source is https://github.com/fyne-io/demo, as cmd/fyne_demo/main.go:80 says, not this repository."
     },
     {
       "kind": "prepares",
@@ -44,7 +45,10 @@
       "has": "go install fyne.io/tools/cmd/fyne@latest",
       "what": "Installs the external current Fyne tools, separate from the pinned local deprecated CLI.",
       "in_daodan": "not measured",
-      "from_docs": true
+      "from_docs": true,
+      "also_in": [
+        "cmd/fyne/main.go:17"
+      ]
     },
     {
       "kind": "tests",
@@ -71,7 +75,10 @@
           }
         ]
       },
-      "scope": "unit"
+      "scope": "unit",
+      "also_in": [
+        "CONTRIBUTING.md:38"
+      ]
     },
     {
       "kind": "tests",
@@ -89,7 +96,7 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/platform_tests.yml:67",
       "has": "go test -race -tags no_glfw,ci,wayland",
-      "what": "Runs the Linux Wayland test configuration.",
+      "what": "Runs the Linux Wayland test configuration, without a display server and without the GLFW window tests.",
       "in_daodan": "not measured",
       "runner": "go test",
       "needs": {
@@ -105,7 +112,8 @@
         "CGO_LDFLAGS": "-fuse-ld=lld",
         "LANG": "en_US.UTF-8"
       },
-      "scope": "unit"
+      "scope": "unit",
+      "platform": "linux"
     },
     {
       "kind": "tests",
@@ -130,8 +138,12 @@
       "needs": {
         "tools": [
           {
-            "name": "Mobile/EGL build dependencies and Xvfb",
+            "name": "clang, lld and the EGL, GLES, Wayland and X11 development libraries",
             "at": ".github/workflows/mobile_tests.yml:29"
+          },
+          {
+            "name": "xvfb-run, which the package list of this job does not name",
+            "at": ".github/workflows/mobile_tests.yml:35"
           }
         ]
       },
@@ -140,7 +152,49 @@
         "CGO_LDFLAGS": "-fuse-ld=lld",
         "LANG": "en_US.UTF-8"
       },
-      "scope": "unit"
+      "scope": "unit",
+      "platform": "linux",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "apt-get",
+            "update"
+          ],
+          "declared_in": ".github/workflows/mobile_tests.yml:28"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "apt-get",
+            "install",
+            "--no-install-recommends",
+            "clang",
+            "lld",
+            "libegl1-mesa-dev",
+            "libgles2-mesa-dev",
+            "libwayland-dev",
+            "libx11-dev",
+            "libxkbcommon-dev",
+            "xorg-dev",
+            "fonts-noto-cjk"
+          ],
+          "declared_in": ".github/workflows/mobile_tests.yml:29"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "echo",
+            "LANG=en_US.UTF-8",
+            ">>",
+            "$GITHUB_ENV"
+          ],
+          "declared_in": ".github/workflows/mobile_tests.yml:32",
+          "shell": true
+        }
+      ]
     },
     {
       "kind": "builds",
@@ -171,7 +225,62 @@
           }
         ]
       },
-      "note": "This CI job builds the mobile driver configuration on Ubuntu for host-mode testing. It does not create an Android or iOS package."
+      "note": "This CI job builds the mobile driver configuration on Ubuntu for host-mode testing. It does not create an Android or iOS package.",
+      "platform": "linux",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "apt-get",
+            "update"
+          ],
+          "declared_in": ".github/workflows/mobile_tests.yml:28"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "apt-get",
+            "install",
+            "--no-install-recommends",
+            "clang",
+            "lld",
+            "libegl1-mesa-dev",
+            "libgles2-mesa-dev",
+            "libwayland-dev",
+            "libx11-dev",
+            "libxkbcommon-dev",
+            "xorg-dev",
+            "fonts-noto-cjk"
+          ],
+          "declared_in": ".github/workflows/mobile_tests.yml:29"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "echo",
+            "LANG=en_US.UTF-8",
+            ">>",
+            "$GITHUB_ENV"
+          ],
+          "declared_in": ".github/workflows/mobile_tests.yml:32",
+          "shell": true
+        },
+        {
+          "root": ".",
+          "argv": [
+            "xvfb-run",
+            "go",
+            "test",
+            "-race",
+            "-tags",
+            "mobile,ci,migrated_fynedo",
+            "./..."
+          ],
+          "declared_in": ".github/workflows/mobile_tests.yml:35"
+        }
+      ]
     },
     {
       "kind": "builds",
@@ -190,7 +299,16 @@
       "env": {
         "GOOS": "js",
         "GOARCH": "wasm"
-      }
+      },
+      "needs": {
+        "tools": [
+          {
+            "name": "Go of the version in go.mod",
+            "at": ".github/workflows/web_tests.yml:16"
+          }
+        ]
+      },
+      "note": "GOOS and GOARCH are set at .github/workflows/web_tests.yml:20 and :21. The job neither serves nor keeps the binary."
     },
     {
       "kind": "tests",
@@ -211,14 +329,14 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/platform_tests.yml:54",
       "has": "go test -race",
-      "what": "Runs the CI platform test combination for ubuntu-latest.",
+      "what": "Runs the CI platform test combination for ubuntu-latest, with Go of go.mod and with the stable Go.",
       "in_daodan": "not measured",
       "runner": "go test",
       "needs": {
         "tools": [
           {
-            "name": "Go toolchain with the CI platform development dependencies",
-            "at": ".github/workflows/platform_tests.yml:33"
+            "name": "clang, lld, Xvfb and the Linux graphics development libraries",
+            "at": ".github/workflows/platform_tests.yml:36"
           }
         ]
       },
@@ -227,7 +345,10 @@
         "CGO_LDFLAGS": "-fuse-ld=lld",
         "LANG": "en_US.UTF-8"
       },
-      "scope": "unit"
+      "scope": "unit",
+      "configured_in": ".github/workflows/platform_tests.yml:16",
+      "platform": "linux",
+      "note": "Without the tag no_glfw this is the one combination that also runs the tests of internal/driver/glfw (internal/driver/glfw/window_test.go:1), which open real windows on the virtual display."
     },
     {
       "kind": "tests",
@@ -251,12 +372,14 @@
       "needs": {
         "tools": [
           {
-            "name": "Go toolchain with the CI platform development dependencies",
-            "at": ".github/workflows/platform_tests.yml:33"
+            "name": "Go of the matrix version and the C toolchain of the runner",
+            "at": ".github/workflows/platform_tests.yml:28"
           }
         ]
       },
-      "scope": "unit"
+      "scope": "unit",
+      "platform": "macos",
+      "configured_in": ".github/workflows/platform_tests.yml:20"
     },
     {
       "kind": "tests",
@@ -281,13 +404,14 @@
       "needs": {
         "tools": [
           {
-            "name": "Go toolchain with the CI platform development dependencies",
-            "at": ".github/workflows/platform_tests.yml:33"
+            "name": "Go of the matrix version and the C toolchain of the runner",
+            "at": ".github/workflows/platform_tests.yml:28"
           }
         ]
       },
       "configured_in": ".github/workflows/platform_tests.yml:50",
-      "scope": "unit"
+      "scope": "unit",
+      "platform": "macos"
     },
     {
       "kind": "tests",
@@ -305,38 +429,39 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/platform_tests.yml:54",
       "has": "go test -race",
-      "what": "Runs the CI platform test combination for windows-latest.",
+      "what": "Runs the CI platform test combination for windows-latest, with Go of go.mod and with the stable Go.",
       "in_daodan": "not measured",
       "runner": "go test",
       "needs": {
         "tools": [
           {
-            "name": "Go toolchain with the CI platform development dependencies",
-            "at": ".github/workflows/platform_tests.yml:33"
+            "name": "Go of the matrix version and the C toolchain of the runner",
+            "at": ".github/workflows/platform_tests.yml:28"
           }
         ]
       },
-      "scope": "unit"
+      "scope": "unit",
+      "platform": "windows",
+      "configured_in": ".github/workflows/platform_tests.yml:22"
     },
     {
       "kind": "starts",
       "unit": "fyne.io/fyne/v2",
-      "root": ".",
+      "root": "cmd/hello",
       "argv": [
         "go",
         "run",
-        "./cmd/hello"
+        "main.go"
       ],
-      "surface": "desktop",
-      "source": "proposal",
-      "grade": "proposto",
-      "rests_on": [
-        "go.mod:1",
-        "cmd/hello/main.go:10"
-      ],
-      "why": "This package declares a main entry point in the pinned module.",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:93",
+      "has": "go run main.go",
       "what": "Opens the minimal Hello Fyne window.",
       "in_daodan": "not measured",
+      "surface": "desktop",
+      "interface": "Hello example window",
+      "from_docs": true,
       "needs": {
         "tools": [
           {
@@ -344,7 +469,40 @@
             "at": "README.md:18"
           }
         ]
-      }
+      },
+      "configured_in": "cmd/hello/main.go:10",
+      "note": "The README writes the program for a new file of the reader; cmd/hello/main.go is the repository's copy of it."
+    },
+    {
+      "kind": "starts",
+      "unit": "fyne.io/fyne/v2",
+      "root": "cmd/hello",
+      "argv": [
+        "go",
+        "run",
+        "-tags",
+        "mobile",
+        "main.go"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:114",
+      "has": "go run -tags mobile main.go",
+      "what": "Opens the hello program in the mobile simulation, a desktop window that uses the mobile driver.",
+      "in_daodan": "not measured",
+      "surface": "desktop",
+      "interface": "Hello example window",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Go 1.22+ and platform C toolchain",
+            "at": "README.md:18"
+          }
+        ]
+      },
+      "configured_in": "cmd/hello/main.go:10",
+      "note": "It does not compile on Windows: app/app_mobile.go:1 leaves that system out of the mobile driver."
     },
     {
       "kind": "starts",
@@ -359,10 +517,11 @@
       "source": "proposal",
       "grade": "proposto",
       "rests_on": [
-        "go.mod:1",
-        "cmd/fyne_demo/main.go:25"
+        "cmd/fyne_demo/main.go:25",
+        "cmd/fyne_demo/FyneApp.toml:3",
+        ".github/workflows/mobile_tests.yml:39"
       ],
-      "why": "This package declares a main entry point in the pinned module.",
+      "why": "CI only compiles this main package, and the start of the README is that of the demo moved to another repository (README.md:37).",
       "what": "Opens the bundled demo with its migration notice.",
       "in_daodan": "not measured",
       "needs": {
@@ -372,7 +531,8 @@
             "at": "README.md:18"
           }
         ]
-      }
+      },
+      "interface": "Fyne demo window"
     },
     {
       "kind": "starts",
@@ -387,10 +547,10 @@
       "source": "proposal",
       "grade": "proposto",
       "rests_on": [
-        "go.mod:1",
-        "cmd/fyne_settings/main.go:10"
+        "cmd/fyne_settings/main.go:10",
+        "README.md:177"
       ],
-      "why": "This package declares a main entry point in the pinned module.",
+      "why": "The README names the import path to install and no file writes a start of the program.",
       "what": "Opens the local appearance settings editor.",
       "in_daodan": "not measured",
       "needs": {
@@ -400,7 +560,8 @@
             "at": "README.md:18"
           }
         ]
-      }
+      },
+      "interface": "Appearance settings editor"
     },
     {
       "kind": "starts",
@@ -415,12 +576,988 @@
       "source": "proposal",
       "grade": "proposto",
       "rests_on": [
-        "go.mod:1",
-        "cmd/fyne/main.go:15"
+        "cmd/fyne/main.go:15",
+        "cmd/fyne_demo/data/icons.go:3"
       ],
-      "why": "The repository keeps the deprecated CLI main package for developer tooling.",
+      "why": "The go:generate lines run this same package from source for its bundle command, and no file writes a plain start.",
       "what": "Prints the local packaging CLI help.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "Go 1.22+",
+            "at": "go.mod:3"
+          }
+        ]
+      },
+      "note": "Its subcommands are bundle, env, get, install, package, release, version, serve, translate, build and vendor (cmd/fyne/main.go:24 to 36). serve builds a WebAssembly package and serves it on port 8080 (cmd/fyne/internal/commands/serve.go:45).",
+      "interface": "Fyne command line"
+    },
+    {
+      "kind": "prepares",
+      "unit": "fyne.io/fyne/v2",
+      "root": ".",
+      "argv": [
+        "go",
+        "get",
+        "fyne.io/fyne/v2@latest"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:24",
+      "has": "go get fyne.io/fyne/v2@latest",
+      "what": "Adds the toolkit to the module of an app that uses it.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Go 1.22+ and platform C toolchain",
+            "at": "README.md:18"
+          }
+        ]
+      },
+      "note": "It runs in the module of the app, not in this checkout."
+    },
+    {
+      "kind": "prepares",
+      "unit": "fyne.io/fyne/v2",
+      "root": ".",
+      "argv": [
+        "go",
+        "mod",
+        "tidy"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:29",
+      "has": "go mod tidy",
+      "what": "Adds the missing dependencies to the module of an app once its source imports the toolkit.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Go 1.22+ and platform C toolchain",
+            "at": "README.md:18"
+          }
+        ]
+      },
+      "note": "It runs in the module of the app, not in this checkout."
+    },
+    {
+      "kind": "prepares",
+      "unit": "fyne.io/fyne/v2",
+      "root": ".",
+      "argv": [
+        "go",
+        "install",
+        "fyne.io/fyne/v2/cmd/fyne_settings"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:177",
+      "has": "fyne.io/fyne/v2/cmd/fyne_settings",
+      "what": "Compiles and installs the settings editor, recommended beside the toolkit on a desktop.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Go 1.22+ and platform C toolchain",
+            "at": "README.md:18"
+          }
+        ]
+      },
+      "configured_in": "cmd/fyne_settings/main.go:10",
+      "note": "The table gives only the import path under the heading go install (README.md:175). Outside this module the command also needs a version suffix."
+    },
+    {
+      "kind": "prepares",
+      "unit": "fyne.io/fyne/v2",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "apt-get",
+        "install",
+        "--no-install-recommends",
+        "bc",
+        "clang",
+        "lld",
+        "libgl1-mesa-dev",
+        "libwayland-dev",
+        "libx11-dev",
+        "libxkbcommon-dev",
+        "xorg-dev",
+        "xvfb",
+        "language-pack-en",
+        "fonts-noto-cjk"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/platform_tests.yml:36",
+      "has": "sudo apt-get install --no-install-recommends",
+      "what": "Installs the compiler, the graphics libraries, the virtual display and the fonts of the Linux test job.",
+      "in_daodan": "not measured",
+      "platform": "linux",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "apt-get",
+            "update"
+          ],
+          "declared_in": ".github/workflows/platform_tests.yml:35"
+        }
+      ]
+    },
+    {
+      "kind": "prepares",
+      "unit": "fyne.io/fyne/v2",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "apt-get",
+        "install",
+        "--no-install-recommends",
+        "clang",
+        "lld",
+        "libegl1-mesa-dev",
+        "libgles2-mesa-dev",
+        "libwayland-dev",
+        "libx11-dev",
+        "libxkbcommon-dev",
+        "xorg-dev",
+        "fonts-noto-cjk"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/mobile_tests.yml:29",
+      "has": "sudo apt-get install --no-install-recommends",
+      "what": "Installs the compiler, the graphics libraries and the fonts of the mobile test job.",
+      "in_daodan": "not measured",
+      "platform": "linux",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "apt-get",
+            "update"
+          ],
+          "declared_in": ".github/workflows/mobile_tests.yml:28"
+        }
+      ]
+    },
+    {
+      "kind": "prepares",
+      "unit": "fyne.io/fyne/v2",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "apt-get",
+        "install",
+        "--no-install-recommends",
+        "clang",
+        "lld",
+        "libegl1-mesa-dev",
+        "libgl1-mesa-dev",
+        "libgles2-mesa-dev",
+        "libwayland-dev",
+        "libx11-dev",
+        "libxkbcommon-dev",
+        "xorg-dev",
+        "xvfb",
+        "language-pack-en"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/static_analysis.yml:31",
+      "has": "sudo apt-get install --no-install-recommends",
+      "what": "Installs the native libraries the static analysis needs to load the packages on Linux.",
+      "in_daodan": "not measured",
+      "platform": "linux",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "apt-get",
+            "update"
+          ],
+          "declared_in": ".github/workflows/static_analysis.yml:30"
+        }
+      ]
+    },
+    {
+      "kind": "prepares",
+      "unit": "fyne.io/fyne/v2",
+      "root": "cmd/hello",
+      "argv": [
+        "fyne",
+        "install"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:125",
+      "has": "fyne install",
+      "what": "Builds, packages and installs an app in the application folder of the desktop system.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "go",
+            "install",
+            "fyne.io/tools/cmd/fyne@latest"
+          ],
+          "declared_in": "README.md:124"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Go 1.22+ and platform C toolchain",
+            "at": "README.md:18"
+          }
+        ]
+      },
+      "note": "The README writes it for the reader's own app; cmd/hello is the repository's copy of that app. The tool is the current one of another repository, and cmd/fyne keeps a deprecated version with the same subcommand, whose source gives the needs."
+    },
+    {
+      "kind": "builds",
+      "unit": "fyne.io/fyne/v2",
+      "root": "cmd/hello",
+      "argv": [
+        "fyne",
+        "package",
+        "-os",
+        "android",
+        "-appID",
+        "my.domain.appname"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:134",
+      "has": "fyne package -os android",
+      "what": "Packages an app as an Android APK signed with the built-in debug key.",
+      "in_daodan": "not measured",
+      "surface": "android",
+      "from_docs": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "go",
+            "install",
+            "fyne.io/tools/cmd/fyne@latest"
+          ],
+          "declared_in": "README.md:124"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "ANDROID_HOME",
+            "at": "cmd/fyne/internal/util/mobile.go:13"
+          },
+          {
+            "name": "ANDROID_NDK_HOME",
+            "at": "cmd/fyne/internal/mobile/env.go:237"
+          }
+        ],
+        "tools": [
+          {
+            "name": "Android SDK and NDK",
+            "at": "cmd/fyne/internal/mobile/env.go:254"
+          }
+        ]
+      },
+      "note": "The README writes it for the reader's own app; cmd/hello is the repository's copy of that app. The tool is the current one of another repository, and cmd/fyne keeps a deprecated version with the same subcommand, whose source gives the needs."
+    },
+    {
+      "kind": "prepares",
+      "unit": "fyne.io/fyne/v2",
+      "root": "cmd/hello",
+      "argv": [
+        "fyne",
+        "install",
+        "-os",
+        "android"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:135",
+      "has": "fyne install -os android",
+      "what": "Installs the packaged APK on the connected Android device or emulator through adb.",
+      "in_daodan": "not measured",
+      "surface": "android",
+      "from_docs": true,
+      "before": [
+        {
+          "root": "cmd/hello",
+          "argv": [
+            "fyne",
+            "package",
+            "-os",
+            "android",
+            "-appID",
+            "my.domain.appname"
+          ],
+          "declared_in": "README.md:134"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "ANDROID_HOME",
+            "at": "cmd/fyne/internal/util/mobile.go:13"
+          },
+          {
+            "name": "ANDROID_NDK_HOME",
+            "at": "cmd/fyne/internal/mobile/env.go:237"
+          }
+        ],
+        "tools": [
+          {
+            "name": "Android SDK and NDK",
+            "at": "cmd/fyne/internal/mobile/env.go:254"
+          },
+          {
+            "name": "adb",
+            "at": "cmd/fyne/internal/commands/install.go:196"
+          }
+        ]
+      },
+      "note": "The README writes it for the reader's own app; cmd/hello is the repository's copy of that app. The tool is the current one of another repository, and cmd/fyne keeps a deprecated version with the same subcommand, whose source gives the needs."
+    },
+    {
+      "kind": "builds",
+      "unit": "fyne.io/fyne/v2",
+      "root": "cmd/hello",
+      "argv": [
+        "fyne",
+        "package",
+        "-os",
+        "ios",
+        "-appID",
+        "my.domain.appname"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:142",
+      "has": "fyne package -os ios",
+      "what": "Packages an app for a real iOS device.",
+      "in_daodan": "not measured",
+      "surface": "ios",
+      "platform": "macos",
+      "from_docs": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "go",
+            "install",
+            "fyne.io/tools/cmd/fyne@latest"
+          ],
+          "declared_in": "README.md:124"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Xcode command line tools",
+            "at": "cmd/fyne/internal/mobile/env.go:439"
+          },
+          {
+            "name": "An Apple signing certificate in the keychain",
+            "at": "cmd/fyne/internal/mobile/build_iosapp.go:174"
+          }
+        ]
+      },
+      "note": "The README writes it for the reader's own app; cmd/hello is the repository's copy of that app. The tool is the current one of another repository, and cmd/fyne keeps a deprecated version with the same subcommand, whose source gives the needs."
+    },
+    {
+      "kind": "builds",
+      "unit": "fyne.io/fyne/v2",
+      "root": "cmd/hello",
+      "argv": [
+        "fyne",
+        "package",
+        "-os",
+        "iossimulator",
+        "-appID",
+        "my.domain.appname"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:143",
+      "has": "fyne package -os iossimulator",
+      "what": "Packages an app for the iOS simulator.",
+      "in_daodan": "not measured",
+      "surface": "ios",
+      "platform": "macos",
+      "from_docs": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "go",
+            "install",
+            "fyne.io/tools/cmd/fyne@latest"
+          ],
+          "declared_in": "README.md:124"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Xcode command line tools",
+            "at": "cmd/fyne/internal/mobile/env.go:439"
+          },
+          {
+            "name": "An Apple signing certificate in the keychain",
+            "at": "cmd/fyne/internal/mobile/build_iosapp.go:29"
+          }
+        ]
+      },
+      "note": "The README writes it for the reader's own app; cmd/hello is the repository's copy of that app. The tool is the current one of another repository, and cmd/fyne keeps a deprecated version with the same subcommand, whose source gives the needs."
+    },
+    {
+      "kind": "builds",
+      "unit": "fyne.io/fyne/v2",
+      "root": "cmd/hello",
+      "argv": [
+        "fyne",
+        "release",
+        "-os",
+        "ios",
+        "-certificate",
+        "Apple Distribution",
+        "-profile",
+        "My App Distribution",
+        "-appID",
+        "com.example.myapp"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:153",
+      "has": "fyne release -os ios",
+      "what": "Builds and signs the .ipa file of an app. It uploads nothing: the README leaves the upload to the App Store to the person.",
+      "in_daodan": "not measured",
+      "surface": "ios",
+      "platform": "macos",
+      "from_docs": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "go",
+            "install",
+            "fyne.io/tools/cmd/fyne@latest"
+          ],
+          "declared_in": "README.md:124"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Xcode command line tools",
+            "at": "cmd/fyne/internal/mobile/env.go:439"
+          },
+          {
+            "name": "codesign with a distribution certificate and a provisioning profile",
+            "at": "cmd/fyne/internal/commands/release.go:309"
+          }
+        ]
+      },
+      "note": "The README writes it for the reader's own app; cmd/hello is the repository's copy of that app. The tool is the current one of another repository, and cmd/fyne keeps a deprecated version with the same subcommand, whose source gives the needs. The names of the certificate, the profile and the app are examples."
+    },
+    {
+      "kind": "maintains",
+      "unit": "fyne.io/fyne/v2",
+      "root": "internal/driver/mobile/event/key",
+      "argv": [
+        "stringer",
+        "-type=Code"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "internal/driver/mobile/event/key/key.go:5",
+      "has": "go:generate stringer -type=Code",
+      "what": "Regenerates code_string.go, the names of the mobile key codes.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "stringer, of golang.org/x/tools",
+            "at": "internal/driver/mobile/event/key/key.go:5"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "maintains",
+      "unit": "fyne.io/fyne/v2",
+      "root": "cmd/fyne_settings/data",
+      "argv": [
+        "go",
+        "run",
+        "../../fyne",
+        "bundle",
+        "-package",
+        "settings",
+        "-o",
+        "../settings/bundled.go",
+        "assets/appearance.svg"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "cmd/fyne_settings/data/data.go:4",
+      "has": "go run ../../fyne bundle -package settings",
+      "what": "Embeds the icon of the Appearance tab of the settings editor in Go code with the local fyne command.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "fyne.io/fyne/v2",
+      "root": "cmd/fyne_demo/data",
+      "argv": [
+        "go",
+        "run",
+        "../../fyne",
+        "bundle",
+        "-package",
+        "data",
+        "-o",
+        "bundled.go",
+        "assets"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "cmd/fyne_demo/data/icons.go:3",
+      "has": "go run ../../fyne bundle -package data",
+      "what": "Embeds the images of the demo in Go code with the local fyne command.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "fyne.io/fyne/v2",
+      "root": "cmd/fyne_demo/data",
+      "argv": [
+        "fyne",
+        "bundle",
+        "-o",
+        "metadata_bundled.go",
+        "-package",
+        "data",
+        "-name",
+        "resourceAuthors",
+        "../../../AUTHORS"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "cmd/fyne_demo/data/metadata.go:1",
+      "has": "go:generate fyne bundle -o metadata_bundled.go",
+      "what": "Embeds the AUTHORS file in Go code for the demo, with an installed fyne command.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "fyne, installed on the PATH",
+            "at": "README.md:124"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "maintains",
+      "unit": "fyne.io/fyne/v2",
+      "root": "cmd/fyne/internal/templates",
+      "argv": [
+        "go",
+        "run",
+        "../..",
+        "bundle",
+        "-package",
+        "templates",
+        "-o",
+        "bundled.go",
+        "data"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "cmd/fyne/internal/templates/templates.go:5",
+      "has": "go run ../.. bundle -package templates",
+      "what": "Embeds the packaging templates of the data folder in the command line tool, with the tool itself.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "fyne.io/fyne/v2",
+      "root": "cmd/fyne/internal/mobile",
+      "argv": [
+        "go",
+        "run",
+        "gendex/gendex.go",
+        "-o",
+        "dex.go"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "cmd/fyne/internal/mobile/build.go:5",
+      "has": "go run gendex/gendex.go -o dex.go",
+      "what": "Compiles the Java activity of the Android driver to a dex file and embeds it in dex.go.",
+      "in_daodan": "not measured",
+      "needs": {
+        "env": [
+          {
+            "name": "ANDROID_HOME",
+            "at": "cmd/fyne/internal/mobile/gendex/gendex.go:54"
+          }
+        ],
+        "tools": [
+          {
+            "name": "javac",
+            "at": "cmd/fyne/internal/mobile/gendex/gendex.go:73"
+          },
+          {
+            "name": "dx of the Android build tools",
+            "at": "cmd/fyne/internal/mobile/gendex/gendex.go:90"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "maintains",
+      "unit": "fyne.io/fyne/v2",
+      "root": "cmd/fyne/internal/mobile/binres",
+      "argv": [
+        "go",
+        "run",
+        "genarsc.go"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "cmd/fyne/internal/mobile/binres/binres.go:5",
+      "has": "go run genarsc.go",
+      "what": "Writes arsc.go, the reduced resource table of the Android SDK used to encode manifests.",
+      "in_daodan": "not measured",
+      "needs": {
+        "env": [
+          {
+            "name": "ANDROID_HOME",
+            "at": "cmd/fyne/internal/mobile/binres/sdk.go:58"
+          }
+        ],
+        "tools": [
+          {
+            "name": "Android SDK with its platforms",
+            "at": "cmd/fyne/internal/mobile/binres/genarsc.go:10"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "maintains",
+      "unit": "fyne.io/fyne/v2",
+      "root": "cmd/fyne/internal/mobile/binres",
+      "argv": [
+        "stringer",
+        "-output",
+        "binres_string.go",
+        "-type",
+        "ResType,DataType"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "cmd/fyne/internal/mobile/binres/binres.go:6",
+      "has": "go:generate stringer -output binres_string.go",
+      "what": "Regenerates the names of the Android binary resource types.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "stringer, of golang.org/x/tools",
+            "at": "cmd/fyne/internal/mobile/binres/binres.go:6"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "maintains",
+      "unit": "fyne.io/fyne/v2",
+      "root": "cmd/fyne/internal/mobile/binres/testdata",
+      "argv": [
+        "./gen.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "cmd/fyne/internal/mobile/binres/testdata/gen.sh:4",
+      "has": "AAPT=${ANDROID_HOME}/build-tools/23.0.1/aapt",
+      "what": "Compiles the XML manifests of the tests with aapt and extracts their binary manifest and resource table as expected results.",
+      "in_daodan": "not measured",
+      "needs": {
+        "env": [
+          {
+            "name": "ANDROID_HOME",
+            "at": "cmd/fyne/internal/mobile/binres/testdata/gen.sh:4"
+          }
+        ],
+        "tools": [
+          {
+            "name": "aapt of build tools 23.0.1",
+            "at": "cmd/fyne/internal/mobile/binres/testdata/gen.sh:4"
+          },
+          {
+            "name": "Android platform 15",
+            "at": "cmd/fyne/internal/mobile/binres/testdata/gen.sh:7"
+          },
+          {
+            "name": "unzip",
+            "at": "cmd/fyne/internal/mobile/binres/testdata/gen.sh:16"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "debug",
+      "unit": "fyne.io/fyne/v2",
+      "root": ".",
+      "argv": [
+        "adb",
+        "logcat",
+        "Fyne:I",
+        "*:S"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "internal/driver/mobile/mobileinit/mobileinit_android.go:9",
+      "has": "adb logcat Fyne:I *:S",
+      "what": "Shows the standard output and error of a Fyne app that runs on the connected Android device.",
+      "in_daodan": "not measured",
+      "surface": "android",
+      "needs": {
+        "tools": [
+          {
+            "name": "adb and a connected device or emulator",
+            "at": "internal/driver/mobile/mobileinit/mobileinit_android.go:9"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "fyne.io/fyne/v2",
+      "root": "theme",
+      "argv": [
+        "go",
+        "run",
+        "gen.go"
+      ],
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": [
+        "theme/gen.go:15",
+        "theme/gen.go:69"
+      ],
+      "why": "The file is a main program kept out of the build by its ignore tag and no go:generate line or document names it; it looks for the font folder in the working directory.",
+      "what": "Regenerates InterSymbols-Regular.ttf by stripping the Inter font to the key symbols.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "pyftsubset, of fontTools",
+            "at": "theme/gen.go:54"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "checks",
+      "unit": "fyne.io/fyne/v2",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "golangci/golangci-lint-action@v9"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/static_analysis.yml:40",
+      "has": "golangci/golangci-lint-action@v9",
+      "what": "Lints the Go code with golangci-lint on Linux and macOS.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "fyne.io/fyne/v2",
+      "root": ".",
+      "argv": [
+        "go",
+        "install",
+        "mvdan.cc/gofumpt@latest"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/static_analysis.yml:47",
+      "has": "go install mvdan.cc/gofumpt@latest",
+      "what": "Installs gofumpt; the next two lines install goimports and lian, all three for the checks of the job.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "fyne.io/fyne/v2",
+      "root": ".",
+      "argv": [
+        "gofumpt",
+        "-d",
+        "-e",
+        "."
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/static_analysis.yml:53",
+      "has": "gofumpt -d -e .",
+      "what": "Shows where the Go code is not formatted as gofumpt wants, without changing it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "fyne.io/fyne/v2",
+      "root": ".",
+      "argv": [
+        "goimports",
+        "-e",
+        "-d",
+        "."
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/static_analysis.yml:54",
+      "has": "goimports -e -d .",
+      "what": "Checks that the imports are in the order goimports gives, and fails on a difference.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "fyne.io/fyne/v2",
+      "root": ".",
+      "argv": [
+        "lian",
+        "-d",
+        "--allowed=Apache-2.0, BSD-2-Clause, BSD-3-Clause, MIT, ISC"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/static_analysis.yml:57",
+      "has": "lian -d --allowed=\"Apache-2.0, BSD-2-Clause, BSD-3-Clause, MIT, ISC\"",
+      "what": "Checks that the licences of the dependencies are among the allowed ones.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "fyne.io/fyne/v2",
+      "root": ".",
+      "argv": [
+        "gofmt"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CONTRIBUTING.md:47",
+      "has": "gofmt",
+      "from_docs": true,
+      "what": "Formats the Go code before a commit.",
+      "in_daodan": "not measured",
+      "note": "The page gives the name of the tool with no arguments."
+    },
+    {
+      "kind": "checks",
+      "unit": "fyne.io/fyne/v2",
+      "root": ".",
+      "argv": [
+        "goimports"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CONTRIBUTING.md:48",
+      "has": "goimports",
+      "from_docs": true,
+      "what": "Formats the Go code and puts its imports in order before a commit, in place of gofmt.",
+      "in_daodan": "not measured",
+      "note": "The page gives the name of the tool with no arguments."
+    },
+    {
+      "kind": "checks",
+      "unit": "fyne.io/fyne/v2",
+      "root": ".",
+      "argv": [
+        "go",
+        "tool",
+        "cover",
+        "-func",
+        "coverage.out"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/platform_tests.yml:75",
+      "has": "go tool cover -func coverage.out",
+      "what": "Reads the total coverage of the tests; the next line fails the job when it is below 60 percent.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "fyne.io/fyne/v2",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "shogo82148/actions-goveralls@v1"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/platform_tests.yml:80",
+      "has": "shogo82148/actions-goveralls@v1",
+      "what": "Sends the coverage of the tests to Coveralls.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "fyne.io/fyne/v2",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/upload-artifact@v5"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/platform_tests.yml:57",
+      "has": "actions/upload-artifact@v5",
+      "what": "Keeps the images of the failed tests as an artifact of the job for a day.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "fyne.io/fyne/v2",
+      "root": "widget/testdata",
+      "argv": [
+        "compare",
+        "-compose",
+        "src",
+        "$n",
+        "$f",
+        "diffs/$n"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "widget/testdata/diff-failed.sh:8",
+      "has": "compare -compose src $n $f diffs/$n",
+      "what": "Draws the differences between the images of the failed tests and the expected ones with ImageMagick.",
+      "in_daodan": "not measured",
+      "note": "Run by hand from its folder; it makes the diffs folder."
     }
   ],
   "environment": [
@@ -435,7 +1572,904 @@
       "units": [
         "fyne.io/fyne/v2"
       ],
-      "what": "Overrides automatic theme variant selection."
+      "what": "Selects the light or dark theme variant (app/settings.go:138) in place of the theme name of the saved settings (app/settings.go:152). settings_test.go sets it for its cases.",
+      "set_in": [
+        {
+          "at": "app/settings_test.go:38",
+          "where": "test",
+          "how": "empty"
+        },
+        {
+          "at": "app/settings_test.go:57",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "FYNE_SCALE",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/driver/glfw/scale.go:47"
+      ],
+      "default_in": null,
+      "set_in": [],
+      "units": [
+        "fyne.io/fyne/v2"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "what": "Scale factor of the desktop windows in place of the saved setting; auto keeps the detected scale."
+    },
+    {
+      "name": "FYNE_DISABLE_DPI_DETECTION",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/driver/glfw/window_desktop.go:384"
+      ],
+      "default_in": null,
+      "set_in": [],
+      "units": [
+        "fyne.io/fyne/v2"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "what": "With true, t or 1 a desktop window ignores the density of its monitor."
+    },
+    {
+      "name": "FYNE_PLATFORM",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/driver/glfw/wayland_csd_linux.go:57"
+      ],
+      "default_in": null,
+      "set_in": [],
+      "units": [
+        "fyne.io/fyne/v2"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "what": "With x11 or wayland it forces the window system of a Linux build that holds both; any other value is ignored."
+    },
+    {
+      "name": "WAYLAND_DISPLAY",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/driver/glfw/wayland_csd_linux.go:64"
+      ],
+      "default_in": null,
+      "set_in": [],
+      "units": [
+        "fyne.io/fyne/v2"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "what": "Set by the session: without it the driver leaves the choice of the window system to GLFW."
+    },
+    {
+      "name": "DISPLAY",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/driver/glfw/wayland_csd_linux.go:67"
+      ],
+      "default_in": null,
+      "set_in": [],
+      "units": [
+        "fyne.io/fyne/v2"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "what": "Set by the session: without it there is no XWayland to fall back to and the driver stays on Wayland."
+    },
+    {
+      "name": "FYNE_FONT",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "theme/theme.go:85"
+      ],
+      "default_in": null,
+      "set_in": [],
+      "units": [
+        "fyne.io/fyne/v2"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "what": "Path of the font used for the regular text; the word Regular in it, replaced, gives the bold and italic files."
+    },
+    {
+      "name": "FYNE_FONT_MONOSPACE",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "theme/theme.go:98"
+      ],
+      "default_in": null,
+      "set_in": [],
+      "units": [
+        "fyne.io/fyne/v2"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "what": "Path of the font used for monospace text."
+    },
+    {
+      "name": "FYNE_FONT_SYMBOL",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "theme/theme.go:102"
+      ],
+      "default_in": null,
+      "set_in": [],
+      "units": [
+        "fyne.io/fyne/v2"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "what": "Path of the font used for symbols."
+    },
+    {
+      "name": "FYNE_CACHE",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/cache/base.go:32"
+      ],
+      "default_in": null,
+      "set_in": [],
+      "units": [
+        "fyne.io/fyne/v2"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "what": "Duration, in the Go format, that a cached render object stays valid; it also sets half of it as the cleaning interval."
+    },
+    {
+      "name": "FYNE_GL_DEBUG",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/painter/gl/stats.go:19"
+      ],
+      "default_in": null,
+      "set_in": [],
+      "units": [
+        "fyne.io/fyne/v2"
+      ],
+      "used_for": [
+        "debug"
+      ],
+      "what": "Any value prints periodic statistics of the OpenGL painter: cost of a frame and draw calls."
+    },
+    {
+      "name": "FILESDIR",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/app/config_mobile_and.go:12",
+        "internal/painter/font_prod.go:18",
+        "internal/driver/mobile/app/android.go:133"
+      ],
+      "default_in": "internal/app/config_mobile_and.go:15",
+      "set_in": [
+        {
+          "where": "code",
+          "at": "internal/driver/mobile/app/android.c:111",
+          "how": "variable"
+        },
+        {
+          "where": "code",
+          "at": "internal/driver/mobile/app/android.go:131",
+          "how": "variable"
+        }
+      ],
+      "units": [
+        "fyne.io/fyne/v2"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "what": "Android app files directory for settings, storage and font cache. Native startup sets FILESDIR from getFilesDir. The Go loop at android.go:131 copies the value at line 133."
+    },
+    {
+      "name": "TMPDIR",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/driver/mobile/app/android.go:131",
+        "app/storage.go:19",
+        "app/meta_development.go:64"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "cmd/fyne/internal/mobile/init.go:112",
+          "where": "code",
+          "how": "variable"
+        },
+        {
+          "at": "internal/driver/mobile/app/android.c:119",
+          "where": "code",
+          "how": "variable"
+        }
+      ],
+      "units": [
+        "fyne.io/fyne/v2"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "what": "Temporary folder of an Android app, set by the native start of the driver (internal/driver/mobile/app/android.c:119) and copied to the Go environment. On the other Unix systems os.TempDir reads it: storage of an app with no ID, and the check that a program was started by go run."
+    },
+    {
+      "name": "LD_LIBRARY_PATH",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/driver/mobile/app/android.go:131"
+      ],
+      "default_in": null,
+      "set_in": [],
+      "units": [
+        "fyne.io/fyne/v2"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "what": "Copied from the C environment to the Go one when an Android app starts."
+    },
+    {
+      "name": "PATH",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/driver/mobile/app/android.go:131"
+      ],
+      "default_in": null,
+      "set_in": [],
+      "units": [
+        "fyne.io/fyne/v2"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "what": "Copied from the C environment to the Go one when an Android app starts."
+    },
+    {
+      "name": "FILESPATH",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "app/app_mobile_and_test.go:15",
+        "app/app_mobile_and_test.go:23"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "app/app_mobile_and_test.go:16",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "app/app_mobile_and_test.go:19",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
+      "units": [
+        "fyne.io/fyne/v2"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Set to a temporary folder by the Android tests of the configuration path. The code they test reads FILESDIR instead."
+    },
+    {
+      "name": "LOCALAPPDATA",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/driver/mobile/gl/dll_windows.go:117",
+        "internal/driver/mobile/gl/dll_windows.go:148",
+        "internal/driver/mobile/gl/dll_windows.go:152",
+        "internal/driver/mobile/gl/dll_windows.go:154",
+        "app/cache_other.go:14"
+      ],
+      "default_in": null,
+      "set_in": [],
+      "units": [
+        "fyne.io/fyne/v2"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "what": "User data folder of Windows: the mobile GL layer looks there for the ANGLE libraries, also among those of Chrome, and saves the ones it downloads. os.UserCacheDir also takes from it the folder of the app cache."
+    },
+    {
+      "name": "ProgramFiles(x86)",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/driver/mobile/gl/dll_windows.go:150"
+      ],
+      "default_in": null,
+      "set_in": [],
+      "units": [
+        "fyne.io/fyne/v2"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "what": "Windows folder searched for the ANGLE libraries of an installed Chrome."
+    },
+    {
+      "name": "GOPATH",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/driver/mobile/gl/dll_windows.go:99",
+        "internal/driver/mobile/gl/dll_windows.go:227",
+        "cmd/fyne/internal/mobile/env.go:39"
+      ],
+      "default_in": "cmd/fyne/internal/mobile/init.go:78",
+      "set_in": [],
+      "units": [
+        "fyne.io/fyne/v2"
+      ],
+      "used_for": [
+        "starts",
+        "builds"
+      ],
+      "what": "Go workspace: second folder for the ANGLE libraries on Windows and, read through goEnv with go env as a fallback, the place of the mobile tool files."
+    },
+    {
+      "name": "XDG_CONFIG_HOME",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/app/config_xdg.go:11"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "test",
+          "at": "dialog/main_test.go:33",
+          "how": "variable"
+        }
+      ],
+      "units": [
+        "fyne.io/fyne/v2"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "what": "Base folder of the settings and preferences on Linux and BSD, read by os.UserConfigDir. dialog/main_test.go:33 points it to a temporary folder."
+    },
+    {
+      "name": "XDG_CACHE_HOME",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "app/cache_other.go:14"
+      ],
+      "default_in": null,
+      "set_in": [],
+      "units": [
+        "fyne.io/fyne/v2"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "what": "Base folder of the app cache on Linux and BSD, read by os.UserCacheDir."
+    },
+    {
+      "name": "HOME",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "dialog/file.go:380",
+        "dialog/file.go:666",
+        "internal/app/config_desktop_darwin.go:11"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "test",
+          "at": "dialog/main_test.go:30",
+          "how": "variable"
+        }
+      ],
+      "units": [
+        "fyne.io/fyne/v2"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "what": "Home folder read by os.UserHomeDir for the file dialog and the settings on macOS. dialog/main_test.go:30 points it to a temporary folder."
+    },
+    {
+      "name": "USERPROFILE",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "dialog/file.go:380",
+        "dialog/file.go:666",
+        "internal/app/config_windows.go:11"
+      ],
+      "default_in": null,
+      "set_in": [],
+      "units": [
+        "fyne.io/fyne/v2"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "what": "Home folder on Windows, read by os.UserHomeDir for the file dialog and the settings. dialog/main_test.go:30 points it to a temporary folder."
+    },
+    {
+      "name": "LANG",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "lang/lang.go:258",
+        "lang/locale.go:13"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/platform_tests.yml:42",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/mobile_tests.yml:32",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/static_analysis.yml:35",
+          "how": "literal"
+        }
+      ],
+      "units": [
+        "fyne.io/fyne/v2"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "what": "Locale of the user on Linux and BSD, read by the go-locale library to choose the translation of the interface."
+    },
+    {
+      "name": "FYNE_TEST_QUIT_BEFORE_RUN",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/driver/glfw/window_test.go:40"
+      ],
+      "default_in": null,
+      "set_in": [],
+      "units": [
+        "fyne.io/fyne/v2"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Makes the test program quit the driver before it runs; the test starts itself again with it (internal/driver/glfw/driver_test.go:145)."
+    },
+    {
+      "name": "ANDROID_HOME",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "cmd/fyne/internal/util/mobile.go:13",
+        "cmd/fyne/internal/util/mobile.go:56",
+        "cmd/fyne/internal/mobile/env.go:245",
+        "cmd/fyne/internal/mobile/build.go:240",
+        "cmd/fyne/internal/mobile/gendex/gendex.go:54",
+        "cmd/fyne/internal/mobile/binres/sdk.go:58",
+        "cmd/fyne/internal/mobile/binres/binres_test.go:379",
+        "cmd/fyne/internal/mobile/binres/binres_test.go:463",
+        "cmd/fyne/internal/mobile/binres/binres_test.go:477",
+        "cmd/fyne/internal/mobile/binres/testdata/gen.sh:4",
+        "cmd/fyne/internal/mobile/binres/testdata/gen.sh:7"
+      ],
+      "default_in": null,
+      "set_in": [],
+      "units": [
+        "fyne.io/fyne/v2"
+      ],
+      "used_for": [
+        "prepares",
+        "builds",
+        "tests",
+        "release"
+      ],
+      "what": "Android SDK folder. Android packages and releases, the two Android generators and gen.sh need it; two resource tests are skipped without it."
+    },
+    {
+      "name": "ANDROID_NDK_HOME",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "cmd/fyne/internal/mobile/env.go:237"
+      ],
+      "default_in": "cmd/fyne/internal/mobile/env.go:247",
+      "set_in": [],
+      "units": [
+        "fyne.io/fyne/v2"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "what": "Android NDK folder; without it the tool looks for ndk-bundle in ANDROID_HOME. An Android package needs one of the two."
+    },
+    {
+      "name": "GO",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "cmd/fyne/internal/commands/build.go:313"
+      ],
+      "default_in": "cmd/fyne/internal/commands/build.go:318",
+      "set_in": [],
+      "units": [
+        "fyne.io/fyne/v2"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "what": "Path of the go program the fyne command runs to build an app."
+    },
+    {
+      "name": "GOOS",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "cmd/fyne/internal/commands/build.go:387",
+        "cmd/fyne/internal/commands/env.go:30"
+      ],
+      "default_in": "cmd/fyne/internal/commands/build.go:392",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/web_tests.yml:20",
+          "how": "literal"
+        },
+        {
+          "at": "cmd/fyne/internal/commands/build.go:245",
+          "where": "code",
+          "how": "variable"
+        },
+        {
+          "at": "cmd/fyne/internal/mobile/bind.go:70",
+          "where": "code",
+          "how": "variable"
+        }
+      ],
+      "units": [
+        "fyne.io/fyne/v2"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "what": "Target system of the Go build and of the fyne command."
+    },
+    {
+      "name": "GOARCH",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "cmd/fyne/internal/commands/package-windows.go:87",
+        "cmd/fyne/internal/commands/env.go:30"
+      ],
+      "default_in": "cmd/fyne/internal/commands/package-windows.go:89",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/web_tests.yml:21",
+          "how": "literal"
+        },
+        {
+          "at": "cmd/fyne/internal/commands/build.go:247",
+          "where": "code",
+          "how": "literal"
+        },
+        {
+          "at": "cmd/fyne/internal/mobile/bind.go:70",
+          "where": "code",
+          "how": "variable"
+        }
+      ],
+      "units": [
+        "fyne.io/fyne/v2"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "what": "Target processor of the Go build and of the resource file of a Windows package."
+    },
+    {
+      "name": "GOFLAGS",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "cmd/fyne/internal/commands/build.go:409"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "cmd/fyne/internal/commands/build.go:413",
+          "where": "code",
+          "how": "variable"
+        }
+      ],
+      "units": [
+        "fyne.io/fyne/v2"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "what": "Flags of the go command; the fyne command takes the linker flags out of it and adds its own."
+    },
+    {
+      "name": "HOMEPATH",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "cmd/fyne/internal/mobile/build.go:249"
+      ],
+      "default_in": null,
+      "set_in": [],
+      "units": [
+        "fyne.io/fyne/v2"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "what": "Home folder on Windows, hidden in the printed commands of a mobile build."
+    },
+    {
+      "name": "ProgramFiles",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "cmd/fyne/internal/commands/install.go:165"
+      ],
+      "default_in": null,
+      "set_in": [],
+      "units": [
+        "fyne.io/fyne/v2"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "what": "Windows folder where fyne install puts an app when no folder is given."
+    },
+    {
+      "name": "CC",
+      "secret": false,
+      "required": false,
+      "read_in": null,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/mobile_tests.yml:6",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/platform_tests.yml:37",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/static_analysis.yml:6",
+          "how": "literal"
+        },
+        {
+          "at": "cmd/fyne/internal/mobile/env.go:165",
+          "where": "code",
+          "how": "variable"
+        },
+        {
+          "at": "cmd/fyne/internal/mobile/env.go:219",
+          "where": "code",
+          "how": "variable"
+        }
+      ],
+      "units": [
+        "fyne.io/fyne/v2"
+      ],
+      "used_for": [
+        "tests",
+        "builds"
+      ],
+      "what": "C compiler that cgo reads when the go command builds C code, clang in the Linux jobs. The fyne command sets it to the clang of the NDK or of Xcode for a mobile build (cmd/fyne/internal/mobile/env.go:165)."
+    },
+    {
+      "name": "CGO_LDFLAGS",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/mobile_tests.yml:7",
+        ".github/workflows/platform_tests.yml:38",
+        ".github/workflows/static_analysis.yml:7",
+        "cmd/fyne/internal/commands/build.go:203"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/mobile_tests.yml:7",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/platform_tests.yml:38",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/static_analysis.yml:7",
+          "how": "literal"
+        }
+      ],
+      "units": [
+        "fyne.io/fyne/v2"
+      ],
+      "used_for": [
+        "tests",
+        "builds"
+      ],
+      "what": "Linker flags of cgo: lld in the Linux jobs. The fyne command appends the minimum macOS version to it."
+    },
+    {
+      "name": "CGO_CFLAGS",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "cmd/fyne/internal/commands/build.go:202"
+      ],
+      "default_in": null,
+      "set_in": [],
+      "units": [
+        "fyne.io/fyne/v2"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "what": "C flags of cgo; the fyne command appends the minimum macOS version to it."
+    },
+    {
+      "name": "CGO_ENABLED",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "cmd/fyne/internal/commands/env.go:30"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "cmd/fyne/internal/commands/build.go:208",
+          "where": "code",
+          "how": "literal"
+        }
+      ],
+      "units": [
+        "fyne.io/fyne/v2"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "what": "Printed by fyne env. The fyne command sets it to 1 for the build of an app (cmd/fyne/internal/commands/build.go:208)."
+    },
+    {
+      "name": "GO111MODULE",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "cmd/fyne/internal/commands/env.go:30"
+      ],
+      "default_in": null,
+      "set_in": [],
+      "units": [
+        "fyne.io/fyne/v2"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "what": "Module mode of the go command, only printed by fyne env."
+    },
+    {
+      "name": "TESTLDFLAGS",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/platform_tests.yml:54"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/platform_tests.yml:50",
+          "how": "literal"
+        }
+      ],
+      "units": [
+        "fyne.io/fyne/v2"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Extra flag of go test on macOS with the Go of go.mod: it forces external linking. Empty in the other jobs."
+    },
+    {
+      "name": "MIN_TEST_COVERAGE",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".github/workflows/platform_tests.yml:76"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/platform_tests.yml:72",
+          "how": "literal"
+        }
+      ],
+      "units": [
+        "fyne.io/fyne/v2"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Lowest coverage percentage the Linux job accepts with the stable Go."
+    },
+    {
+      "name": "GITHUB_ENV",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds",
+        "tests"
+      ],
+      "read_in": [
+        ".github/workflows/mobile_tests.yml:32",
+        ".github/workflows/platform_tests.yml:37",
+        ".github/workflows/platform_tests.yml:38",
+        ".github/workflows/platform_tests.yml:42",
+        ".github/workflows/platform_tests.yml:50",
+        ".github/workflows/static_analysis.yml:35"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "GitHub Actions supplies the path used by shell redirections to pass settings to later build and test steps."
     }
   ],
   "logins": [],
@@ -443,14 +2477,56 @@
     {
       "class": "no_debug",
       "unit": "fyne.io/fyne/v2",
-      "what": "No debugger workflow is established.",
-      "why": "Runnable example packages and a Go test driver are present, but no repository debugger procedure is cited."
+      "what": "No debugger launch or attach profile.",
+      "why": "The checkout has no .vscode, .idea or .run file (.gitignore:29 and :32 exclude the first two), and no script or document names dlv, gdb or lldb. What helps to diagnose is the log of the Android device, listed as a command, FYNE_GL_DEBUG, and the --pprof option of the deprecated fyne build, which adds a profile server on port 6060 to an app (cmd/fyne/internal/commands/build.go:77 and :84)."
     },
     {
       "class": "outside_repository",
       "unit": "fyne.io/fyne/v2",
-      "what": "The latest demo and packaging tool are separate modules.",
-      "why": "The README uses versioned go install module paths for the migrated tools."
+      "what": "The current demo, the current fyne tool and the graphical installer of apps are other modules.",
+      "why": "README.md:37, :124 and :178 install fyne.io/demo, fyne.io/tools/cmd/fyne and github.com/fyne-io/apps, whose sources are not here. What their latest version accepts cannot be read in this checkout."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "fyne.io/fyne/v2",
+      "what": "The make targets install, uninstall, user-install and user-uninstall are not commands of this repository.",
+      "why": "cmd/fyne/internal/templates/data/Makefile:21 to :39 is a template that the fyne command fills and puts in the archive of a packaged Linux or BSD app; the variables DESTDIR and PREFIX belong to it."
+    },
+    {
+      "class": "not_established",
+      "unit": "fyne.io/fyne/v2",
+      "what": "How a version of the toolkit is published.",
+      "why": "The four workflows run on every push and pull request with the permission contents: read and none has a publishing step, and no script or document describes a release. A Go module needs only a version tag; who makes it, and when, is not written."
+    },
+    {
+      "class": "external_account_required",
+      "unit": "fyne.io/fyne/v2",
+      "what": "A signed store package needs the certificates and accounts of the author of the app.",
+      "why": "The release command takes the Android key store, the Apple certificate and profile and the Windows certificate as flags (cmd/fyne/internal/commands/release.go:44 to :110), with no variable and no value in the repository."
+    },
+    {
+      "class": "no_login",
+      "unit": "fyne.io/fyne/v2",
+      "what": "No login to a service.",
+      "why": "The toolkit and its programs talk to no account. The password of App.SecretPreferences (app.go:112) encrypts a local store of the app that calls it, and the password fields of the demo only show the widget (cmd/fyne_demo/tutorials/dialog.go:118)."
+    },
+    {
+      "class": "not_established",
+      "unit": "fyne.io/fyne/v2",
+      "what": "The go:generate line of the data bindings cannot work.",
+      "why": "data/binding/binding.go:1 runs go run gen.go, and data/binding has no gen.go at this commit, so it is not listed as a command."
+    },
+    {
+      "class": "not_established",
+      "unit": "fyne.io/fyne/v2",
+      "what": "Which command runs the tests marked flakey.",
+      "why": "Four files need the build tag flakey (container/apptabs_desktop_flakey_test.go:1, container/apptabs_mobile_flakey_test.go:1, internal/driver/glfw/canvas_flakey_test.go:1, internal/driver/glfw/window_flakey_test.go:1). No workflow or document passes it."
+    },
+    {
+      "class": "not_established",
+      "unit": "fyne.io/fyne/v2",
+      "what": "With which credential the coverage is sent to Coveralls.",
+      "why": ".github/workflows/platform_tests.yml:80 gives the action only the path of the profile, and no workflow names a secret or a token. The default of the action is in its own repository."
     }
   ]
 }

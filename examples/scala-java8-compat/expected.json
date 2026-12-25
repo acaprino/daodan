@@ -1,0 +1,466 @@
+{
+  "languages": [
+    {
+      "path": "build.sbt",
+      "language": "Scala"
+    },
+    {
+      "path": "project/plugins.sbt",
+      "language": "Scala"
+    },
+    {
+      "path": "project/CodeGen.scala",
+      "language": "Scala"
+    },
+    {
+      "path": "project/WrapFnGen.scala",
+      "language": "Scala"
+    },
+    {
+      "path": "project/build.properties",
+      "language": "INI"
+    },
+    {
+      "path": "src/main/scala/scala/compat/java8/FutureConverters.scala",
+      "language": "Scala"
+    },
+    {
+      "path": "src/main/scala/scala/compat/java8/OptionConverters.scala",
+      "language": "Scala"
+    },
+    {
+      "path": "src/main/scala/scala/compat/java8/DurationConverters.scala",
+      "language": "Scala"
+    },
+    {
+      "path": "src/main/scala/scala/compat/java8/PrimitiveIteratorConversions.scala",
+      "language": "Scala"
+    },
+    {
+      "path": "src/main/scala/scala/concurrent/java8/FutureConvertersImpl.scala",
+      "language": "Scala"
+    },
+    {
+      "path": "src/main/scala-2.11/scala/compat/java8/runtime/LambdaDeserializer.scala",
+      "language": "Scala"
+    },
+    {
+      "path": "src/main/scala-2.13+/scala/compat/java8/StreamConverters.scala",
+      "language": "Scala"
+    },
+    {
+      "path": "src/main/scala-2.13-/scala/compat/java8/StreamConverters.scala",
+      "language": "Scala"
+    },
+    {
+      "path": "src/main/java/scala/compat/java8/wrappers/IteratorPrimitiveDoubleWrapper.java",
+      "language": "Java"
+    },
+    {
+      "path": "src/main/java-2.13+/scala/compat/java8/ScalaStreamSupport.java",
+      "language": "Java"
+    },
+    {
+      "path": "src/main/java-2.13-/scala/compat/java8/ScalaStreamSupport.java",
+      "language": "Java"
+    },
+    {
+      "path": "src/main/java-2.13-/scala/compat/java8/runtime/CollectionInternals.java",
+      "language": "Java"
+    },
+    {
+      "path": "src/test/java/scala/compat/java8/FutureConvertersTest.java",
+      "language": "Java"
+    },
+    {
+      "path": "src/test/java/scala/compat/java8/OptionConvertersTest.scala",
+      "language": "Scala"
+    },
+    {
+      "path": "src/test/java/scala/compat/java8/SpecializedTest.scala",
+      "language": "Scala"
+    },
+    {
+      "path": "src/test/java-2.11/scala/compat/java8/runtime/LambdaDeserializerTest.java",
+      "language": "Java"
+    },
+    {
+      "path": "src/test/scala/scala/compat/java8/Issue247Test.scala",
+      "language": "Scala"
+    },
+    {
+      "path": "benchmark/build.sbt",
+      "language": "Scala"
+    },
+    {
+      "path": "benchmark/project/plugins.sbt",
+      "language": "Scala"
+    },
+    {
+      "path": "benchmark/src/main/scala/bench/CodeGen.scala",
+      "language": "Scala"
+    },
+    {
+      "path": "benchmark/src/main/scala/bench/ParseJmhLog.scala",
+      "language": "Scala"
+    },
+    {
+      "path": ".scala-steward.conf",
+      "language": "HOCON"
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "language": "YAML"
+    },
+    {
+      "path": ".github/workflows/cla.yml",
+      "language": "YAML"
+    },
+    {
+      "path": ".github/workflows/release.yml",
+      "language": "YAML"
+    },
+    {
+      "path": ".github/dependabot.yml",
+      "language": "YAML"
+    },
+    {
+      "path": "README.md",
+      "language": "Markdown"
+    },
+    {
+      "path": "doc/goals.md",
+      "language": "Markdown"
+    },
+    {
+      "path": "benchmark/results/jmhbench.log",
+      "language": "Text"
+    }
+  ],
+  "excluded": [
+    {
+      "path": "README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "why": "documentation"
+    },
+    {
+      "path": "CODE_OF_CONDUCT.md",
+      "why": "documentation"
+    },
+    {
+      "path": "LICENSE",
+      "why": "documentation"
+    },
+    {
+      "path": "NOTICE",
+      "why": "documentation"
+    },
+    {
+      "path": "doc/",
+      "why": "documentation"
+    },
+    {
+      "path": "benchmark/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "benchmark/results/",
+      "why": "generated"
+    }
+  ],
+  "units": [
+    {
+      "name": "scala-java8-compat",
+      "kind": "sbt-project",
+      "root": ".",
+      "manifest": "build.sbt",
+      "source_roots": [
+        "project",
+        "src/main/scala",
+        "src/main/scala-2.11",
+        "src/main/scala-2.13-",
+        "src/main/scala-2.13+",
+        "src/main/java",
+        "src/main/java-2.13-",
+        "src/main/java-2.13+",
+        "src/test/scala",
+        "src/test/scala-2.13-",
+        "src/test/scala-2.13+",
+        "src/test/java",
+        "src/test/java-2.11"
+      ],
+      "depends_on": [],
+      "config": {
+        "packages": [
+          "scala.compat.java8",
+          "scala.compat.java8.collectionImpl",
+          "scala.compat.java8.converterImpl",
+          "scala.compat.java8.runtime",
+          "scala.compat.java8.wrappers",
+          "scala.concurrent.java8"
+        ],
+        "cross_scala_versions": [
+          "2.13.18",
+          "2.12.21",
+          "2.11.12",
+          "3.3.9"
+        ],
+        "automatic_module_name": "scala.compat.java8",
+        "source_sets": {
+          "main": [
+            "src/main/scala",
+            "src/main/scala-2.11",
+            "src/main/scala-2.13-",
+            "src/main/scala-2.13+",
+            "src/main/java",
+            "src/main/java-2.13-",
+            "src/main/java-2.13+"
+          ],
+          "test": [
+            "src/test/scala",
+            "src/test/scala-2.13-",
+            "src/test/scala-2.13+",
+            "src/test/java",
+            "src/test/java-2.11"
+          ]
+        },
+        "source_generators": [
+          "project/WrapFnGen.scala",
+          "project/CodeGen.scala"
+        ]
+      }
+    },
+    {
+      "name": "java8-compat-bench",
+      "kind": "sbt-project",
+      "root": "benchmark",
+      "manifest": "benchmark/build.sbt",
+      "source_roots": [
+        "benchmark/src/main/scala"
+      ],
+      "depends_on": [
+        "scala-java8-compat"
+      ],
+      "config": {
+        "entry_files": [
+          "benchmark/src/main/scala/bench/CodeGen.scala",
+          "benchmark/src/main/scala/bench/ParseJmhLog.scala"
+        ],
+        "packages": [
+          "bench.codegen",
+          "bench.examine",
+          "bench.generate",
+          "bench.operate"
+        ],
+        "scala_version": "2.11.12",
+        "unmanaged_jars": [
+          "../target/scala-2.11/scala-java8-compat_2.11-0.9.0-SNAPSHOT.jar"
+        ]
+      }
+    }
+  ],
+  "workspace": null,
+  "toolchains": [
+    {
+      "tool": "sbt",
+      "version": "1.13.2",
+      "declared_in": "project/build.properties"
+    },
+    {
+      "tool": "scala",
+      "version": "2.13.18",
+      "declared_in": "build.sbt#crossScalaVersions"
+    },
+    {
+      "tool": "scala",
+      "version": "2.12.21",
+      "declared_in": "build.sbt#crossScalaVersions"
+    },
+    {
+      "tool": "scala",
+      "version": "2.11.12",
+      "declared_in": "build.sbt#crossScalaVersions"
+    },
+    {
+      "tool": "scala",
+      "version": "3.3.9",
+      "declared_in": "build.sbt#crossScalaVersions"
+    },
+    {
+      "tool": "scala",
+      "version": "2.11.12",
+      "declared_in": "benchmark/build.sbt#scalaVersion"
+    },
+    {
+      "tool": "java",
+      "version": ">=8",
+      "declared_in": "build.sbt#initialize"
+    },
+    {
+      "tool": "java",
+      "version": "8",
+      "declared_in": ".github/workflows/ci.yml#jobs.test.strategy.matrix.java"
+    },
+    {
+      "tool": "java",
+      "version": "11",
+      "declared_in": ".github/workflows/ci.yml#jobs.test.strategy.matrix.java"
+    },
+    {
+      "tool": "java",
+      "version": "17",
+      "declared_in": ".github/workflows/ci.yml#jobs.test.strategy.matrix.java"
+    },
+    {
+      "tool": "java",
+      "version": "21",
+      "declared_in": ".github/workflows/ci.yml#jobs.test.strategy.matrix.java"
+    },
+    {
+      "tool": "java",
+      "version": "25",
+      "declared_in": ".github/workflows/ci.yml#jobs.test.strategy.matrix.java"
+    },
+    {
+      "tool": "java",
+      "version": "8",
+      "declared_in": ".github/workflows/release.yml#jobs.publish.steps.setup-java"
+    }
+  ],
+  "dependencies": [
+    {
+      "unit": ".",
+      "name": "org.scala-lang.modules:sbt-scala-module",
+      "declared": "3.4.1",
+      "resolved": null,
+      "scope": "build",
+      "declared_in": "project/plugins.sbt"
+    },
+    {
+      "unit": ".",
+      "name": "com.typesafe.genjavadoc:genjavadoc-plugin",
+      "declared": "0.18",
+      "resolved": null,
+      "scope": "build",
+      "declared_in": "build.sbt"
+    },
+    {
+      "unit": ".",
+      "name": "com.typesafe.genjavadoc:genjavadoc-plugin",
+      "declared": "0.19",
+      "resolved": null,
+      "scope": "build",
+      "declared_in": "build.sbt"
+    },
+    {
+      "unit": ".",
+      "name": "junit:junit",
+      "declared": "4.13.2",
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "build.sbt"
+    },
+    {
+      "unit": ".",
+      "name": "org.apache.commons:commons-lang3",
+      "declared": "3.12.0",
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "build.sbt"
+    },
+    {
+      "unit": ".",
+      "name": "com.github.sbt:junit-interface",
+      "declared": "0.13.3",
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "build.sbt"
+    },
+    {
+      "unit": "benchmark",
+      "name": "pl.project13.scala:sbt-jmh",
+      "declared": "0.2.6",
+      "resolved": null,
+      "scope": "build",
+      "declared_in": "benchmark/project/plugins.sbt"
+    }
+  ],
+  "frameworks": [
+    {
+      "name": "JUnit",
+      "unit": "scala-java8-compat",
+      "evidence": "build.sbt#L61"
+    },
+    {
+      "name": "sbt-osgi",
+      "unit": "scala-java8-compat",
+      "evidence": "build.sbt#L49"
+    },
+    {
+      "name": "JMH",
+      "unit": "java8-compat-bench",
+      "evidence": "benchmark/build.sbt#L1"
+    }
+  ],
+  "services": [
+    {
+      "name": "GitHub Actions",
+      "kind": "ci",
+      "evidence": ".github/workflows/ci.yml#L1"
+    },
+    {
+      "name": "Sonatype",
+      "kind": "registry",
+      "evidence": ".github/workflows/release.yml#L21"
+    },
+    {
+      "name": "Maven Central",
+      "kind": "registry",
+      "evidence": "src/test/scala/scala/compat/java8/Issue247Test.scala#L63"
+    },
+    {
+      "name": "Dependabot",
+      "kind": "automation",
+      "evidence": ".github/dependabot.yml#L1"
+    },
+    {
+      "name": "Scala Steward",
+      "kind": "automation",
+      "evidence": ".scala-steward.conf#L1"
+    }
+  ],
+  "needs": {
+    "container": true,
+    "reason": "sbt compiles project/*.scala and runs Compile/Test sourceGenerators (WrapFnGen, CodeGen) to materialize FunctionConverters.scala, JFunction*/JProcedure*, and TestApi.java; Daodan runs builds only in a container"
+  },
+  "traps": [
+    "build.sbt declares zero runtime libraryDependencies (only scala-library from the Scala toolchain, three test dependencies, and conditional genjavadoc-plugin compilerPlugin on JDK 8 and Scala 2.x)",
+    "build.sbt dynamically appends cross-versioned unmanagedSourceDirectories (-2.11, -2.13-, -2.13+) for both Compile and Test based on CrossVersion.partialVersion(scalaVersion.value), so multiple incompatible implementations of ScalaStreamSupport, StreamConverters, Accumulator/Stepper, and FuturesConvertersImplCompat coexist under src/main/ and src/test/",
+    "core public API files (FunctionConverters.scala from project/WrapFnGen.scala; JFunction, JFunction0..22, JProcedure0..22, Scala 2.11 specialized variants, and PackageDummy from project/CodeGen.scala) and TestApi.java do not exist as tracked files under src/ — they are emitted at build time by sbt sourceGenerators into target/scala-*/src_managed/",
+    "src/test/java/scala/compat/java8/ contains two Scala source files (OptionConvertersTest.scala and SpecializedTest.scala) placed inside a java/ test source tree alongside Java files",
+    "benchmark/ is an independent nested standalone sbt project (java8-compat-bench) not aggregated by root build.sbt; it has no benchmark/project/build.properties, uses sbt 0.13-era 'in Compile' syntax, pins Scala 2.11.12 and sbt-jmh 0.2.6, and links ../target/scala-2.11/scala-java8-compat_2.11-0.9.0-SNAPSHOT.jar via unmanagedJars",
+    "benchmark/src/main/scala/bench/CodeGen.scala emits gitignored benchmark/JmhBench.scala outside src/main/scala and also contains a quickBenchWithThyme method referencing ichi.bench.Thyme which is not declared in benchmark/build.sbt",
+    "src/test/scala/scala/compat/java8/Issue247Test.scala (runMainMatrix) shells out on Linux/macOS to which, pwd, curl (downloading https://git.io/coursier-cli into target/coursier if cs/coursier is missing), coursier fetch --classpath against Maven Central for older scala-java8-compat versions (0.9.1, 1.0.0, 1.0.1), and java -cp ... scala.compat.java8.issue247.Main",
+    "build.sbt disables genjavadoc automatically whenever java.version does not start with '1.' (JDK 9+) or -Dnodocs=true is set, and initialize fails fast on JDK 1.5/1.6/1.7; only .github/workflows/release.yml runs on Java 8 to produce Javadoc jars",
+    "project/plugins.sbt declares only org.scala-lang.modules:sbt-scala-module:3.4.1, which transitively brings in SbtOsgi, MiMa/versionPolicyCheck, headerCheck, versionCheck, and sbt-ci-release without declaring them directly in plugins.sbt",
+    "src/main/java-2.13+/scala/compat/java8/ScalaStreamSupport.java lines 332 and 347 pass StepperShape.doubleStepperShape() cast to LongStepper in longStreamKeys and longStreamValues",
+    "neither root build.sbt nor benchmark/build.sbt has a lockfile; .scala-steward.conf is HOCON under .conf, project/build.properties is INI/properties, and .jvmopts sets -Xmx4G"
+  ],
+  "cases": [
+    "nested-module",
+    "build-generates-code",
+    "cross-version-sources",
+    "version-matrix",
+    "multi-language-unit",
+    "mixed-source-dir",
+    "no-lockfile",
+    "build-only-dependency",
+    "test-only-framework",
+    "documentation-tree",
+    "needs-build",
+    "transitive-plugin-tasks"
+  ]
+}

@@ -8,6 +8,9 @@ One rule shapes the family: every Python environment is installed by Daodan's pi
 never run. The reason is in the ADR
 [Install Python environments with pinned uv and never run pip](../../../adr/2026-11-28-install-python-environments-with-pinned-uv-and-never-run-pip.md).
 
+The problems met with these tools, the rule that holds today and the tests to run when one changes are in the
+[tool playbook](../../tool-playbook.md#python).
+
 ## The pinned uv
 
 uv is pinned at `0.11.28` in three places that name each other:
@@ -75,7 +78,9 @@ the tool's own words. The cards give the commands. See [Step 4](../../../archite
 ## Restore (`RESTORES`)
 
 `RESTORES` in `daodan/core/preparation/python.py` has three managers of the family `python`. A folder is a Python
-environment when it holds `pyproject.toml` or `requirements.txt`; the lockfile beside the manifest chooses the manager.
+environment when it holds `pyproject.toml`, `requirements.txt` or `setup.py`; the lockfile beside the manifest chooses
+the manager. In a project where no folder does, each folder another requirements file speaks for is one
+(`requirements-dev.txt`, `requirements/base.txt`: `requirements_only`).
 
 | Manager | Chosen by | Restore line | Hosts beside the registries |
 | --- | --- | --- | --- |
@@ -93,7 +98,11 @@ environment when it holds `pyproject.toml` or `requirements.txt`; the lockfile b
   second attempt.
 - A local dependency whose path is absolute or leaves the copy is refused before the restore
   (`local_dependency_refused`); the environment is not made and its runs do not run.
-- A restore that fails is a `restore_failed` gap with the manager, the folder and the matching lines of the log.
+- A restore that fails is a `restore_failed` gap with the manager, the folder and the matching lines of the log. So is
+  one that installed a folder's root requirements file alone because its other files did not install with it: the gap
+  names them, and the folder's suites run.
+- A folder with requirements files of other names alone (`requirements-dev.txt`) and a CI step of its own that installs
+  one of them: the suite follows that step, and a failed restore does not stop it.
 - A distribution with no Linux wheel is built by the restore. For pycairo and PyGObject the Ubuntu packages their
   own guides name for that build are installed first, from APT as root, for an environment whose manifests declare
   one (`SOURCE_BUILDS`, `source_builds`). The names are the declared ones, not those a dependency brings.
@@ -106,21 +115,36 @@ environment when it holds `pyproject.toml` or `requirements.txt`; the lockfile b
 
 ## Which interpreter
 
-The image is `buildpack-deps:noble` at a pinned digest (`IMAGE` in `daodan/core/preparation/__init__.py`).
+The image is `buildpack-deps:noble` at a pinned digest (`IMAGE` in `daodan/core/preparation/__init__.py`). A project
+command runs on the Python that a file of its folder, or of one above, states, installed by [mise](../mise.md) before
+the restore. Where none does it runs on the latest stable release.
+
+**Example.** The shop's catalog has a `uv.lock` that holds `requires-python = ">=3.11"`. Daodan installs the newest
+release of that range in the pinned uv's list, 3.14.6, and uv builds the environment of the tests on it. A catalog with
+a `requirements.txt` that states no Python gets the latest stable, 3.15.3. The result of the suite records the version
+it ran on.
 
 | Case | Interpreter |
 | --- | --- |
 | uv folder | uv chooses as `uv sync` does: the nearest `.python-version` or `.python-versions`, else `requires-python`; it downloads one when none installed matches (`UV_PYTHON_DOWNLOADS=automatic`) |
-| pip folder, tests under the recorder | The image's `python3`; an exact stated version the image does not hold is installed by mise before the restore |
+| uv folder, tests under the recorder | The same choice. mise installs a release of what uv reads there (`_uv_reads`): the version file of the project's folder, in the range uv wrote in `uv.lock` for the whole workspace. uv finds it first on the path |
+| pip folder, tests under the recorder | mise installs the newest release that is the version a file names and lies in every stated range |
 | pip folder of a module the step 7 runner prepares (start, build or test, verified or not) | `UV_PYTHON_DOWNLOADS=automatic uv venv -q --seed` (`project_line`): uv chooses and may download |
 | Poetry folder of a module the step 7 runner prepares | Poetry's own choice where the path holds a Python for the project (`uv python find --no-managed-python`); otherwise the one uv picks for it, downloaded when none is installed, given with `poetry env use` (`project_line`, `POETRY_PYTHON`) |
-| Poetry folder, tests under the recorder | The one of the environment Poetry made (`poetry env info -e`); an exact stated version the image does not hold is installed by mise before the restore |
+| Poetry folder, tests under the recorder | The one of the environment Poetry made (`poetry env info -e`); mise installs the stated Python as for pip |
 | No environment folder | An empty environment `uv venv -q --python python3 /daodan/state/venvs/<key>`, the key of `.daodan-<n>` |
 | Step 5 | The Python the unit's folder states first, as uv reads it (`stated_python`); the image's `python3` when uv cannot provide it |
 
 Gaps: `python_too_old` (the project states a Python below 3.12, which the recorder cannot run on),
-`python_unavailable` (a range that excludes the image's Python and names no version, or in step 5 a stated Python
-the container could not provide or did not run on).
+`python_unavailable` (two statements no release satisfies together, or in step 5 a stated Python the container could
+not provide or did not run on). Suites under the recorder that ask different Pythons run in containers of their own.
+A suite whose Python was not installed (`toolchain_unavailable`) is not started on the image's (`tests_not_started`).
+
+In a uv folder only what uv reads counts, with one exception: a Python below 3.12 in any file above the suite is still
+`python_too_old`. A version file outside the lock's range is `python_unavailable`, and uv refuses it too. For a range
+the pinned list does not reach, such as `>=3.15`, the latest release goes on the path. uv takes it only if the range
+admits it, else it looks for another Python or downloads one. A tox suite there gets the same Python, and tox does not
+check the range.
 
 ## The index (step 5)
 
@@ -206,7 +230,7 @@ nothing by it, and the container's limit holds them (the table below).
 
 | Run | Memory | CPUs | A process killed for memory |
 | --- | --- | --- | --- |
-| Step 5, scip-python | At least 2 GiB (`CONTAINER_MEMORY`), raised to what the host gives (`container.granted`); Node's heap is capped at 1536 MB. The analyzer does not start with less than 1920 MiB free on the host (`MIN_FREE`) | The shape's CPUs (`container.granted`): the preparation and the index are pinned to them with `taskset`, and get the number in `DAODAN_CPUS` and the worker caps | The run has no index: the analyzer is `failed` with the exit code and the end of the log. The peak the kernel measured is kept as `peak_mb` |
+| Step 5, scip-python | At least 2 GiB (`CONTAINER_MEMORY`), raised to what the host gives (`container.granted`); Node's heap is four fifths of that memory (`node.heap_mb`). The analyzer does not start with less than 1920 MiB free on the host (`MIN_FREE`) | The shape's CPUs (`container.granted`): the preparation and the index are pinned to them with `taskset`, and get the number in `DAODAN_CPUS` and the worker caps | The run has no index: the analyzer is `failed` with the exit code and the end of the log. The peak the kernel measured is kept as `peak_mb` |
 | Step 7, tests under the recorder | At least 3 GiB (`MEMORY`), raised to what the host gives | The shape's CPUs (`container.granted`): the preparation and the tests are pinned to them with `taskset`, and get the number in `DAODAN_CPUS` | `tests_killed`: the run was killed before its time limit, with the limit it ran with in GB and the end of the tests' log |
 | Step 7, a module's build, tests and start | The memory the person set for the project, else the shape of the host's free memory (`runner.shape`) | The shape's CPUs: the script is pinned to them with `taskset`, and gets the number in `DAODAN_CPUS` | `memory_limit_reached`: the kernel's count of killed processes rose during the step; the gap gives the limit, the log and, where the machine shows more CPUs than the step was given, both numbers |
 

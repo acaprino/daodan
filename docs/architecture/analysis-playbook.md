@@ -96,10 +96,17 @@ to see which implementations the project needs. A plan alone grants no permissio
   `observed.languages`. Control calls share a lookup per language and keep each press's destinations
   separate. Exploration reuse depends on the control recorder, its implementation and the graph producers.
 
+### Learn from the tools already integrated
+
+Before you add or change an integration, read the [tool playbook](../reference/tool-playbook.md): how each tool is
+recognized and started, what went wrong, and the reference tests to run. A problem that cost a wrong run is added there
+in the same change.
+
 ### Give the planner guidance for a technology
 
 A planner card is a short text on how a technology is built, tested or started. The experimental
-`module_commands` planner adds a module's cards to its input as `GUIDANCE` lines. Cards are off by default.
+`module_commands` planner adds a module's cards to its input as `GUIDANCE` lines. Cards are
+on by default, and `skills=off` leaves them out.
 
 1. **Check entry.** The technology has a specialist in `preparation.TECHNOLOGIES`. The key is its Stack
    Analyzer ID, or the program its commands start with where Stack Analyzer has none. Otherwise record it
@@ -167,8 +174,8 @@ may run the pre-map sources or replace `premap.json`, including during a partial
   cache entry triggers a new run. Only the session assigns references to the validated outputs.
 - `EXECUTES` declares whether project code can run in Daodan's container. `DISCOVERY` selects the reduced
   plan, including both snapshot services. `TASKS` lists optional delegated tasks by name. `WITHOUT` gives
-  a remedy for a recoverable failure. `AFTER_FAILURE` identifies an
-  independent successor for a blocking failure. See the [failure rules](../specs/pipeline-contract.md).
+  a remedy for a recoverable failure. `AFTER_FAILURE` lists the independent successors
+  in pipeline order for a blocking failure. See the [failure rules](../specs/pipeline-contract.md).
 - To replace one implementation, derive from the current service and pass a scoped registry. Keep the same
   data and policy. The registry rejects conflicting producers, missing predecessors and incompatible swaps.
 

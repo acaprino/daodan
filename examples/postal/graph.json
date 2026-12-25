@@ -80,7 +80,6 @@
         "nodejs",
         "mysql2",
         "mariadb",
-        "mysql",
         "nio4r",
         "mail",
         "net-smtp",
@@ -115,8 +114,7 @@
         "github.actions",
         "rspamd",
         "spamassassin",
-        "clamav",
-        "gravatar"
+        "clamav"
       ],
       "start": {
         "command": "foreman start -f Procfile.dev",
@@ -150,21 +148,11 @@
       ],
       "used_by": [
         "config/database.yml",
+        "lib/postal/message_db/connection_pool.rb::ConnectionPool.establish_connection",
+        "lib/migration_waiter.rb::MigrationWaiter.wait",
         "lib/postal/message_db/database.rb::Database",
         "lib/postal/message_db/provisioner.rb::Provisioner",
         "script/queue_size.rb"
-      ]
-    },
-    {
-      "registry": "mysql",
-      "type": "database",
-      "declared_in": [
-        "Gemfile:26",
-        "config/database.yml:2"
-      ],
-      "used_by": [
-        "config/database.yml",
-        "lib/postal/message_db/connection_pool.rb::ConnectionPool.establish_connection"
       ]
     },
     {
@@ -178,8 +166,7 @@
       "used_by": [
         "app/senders/smtp_sender.rb::SMTPSender.send_message",
         "app/lib/smtp_client/endpoint.rb::Endpoint.start_smtp_session",
-        "app/lib/smtp_client/endpoint.rb::Endpoint.send_message",
-        "script/send_html_email.rb"
+        "app/lib/smtp_client/endpoint.rb::Endpoint.send_message"
       ]
     },
     {
@@ -195,7 +182,8 @@
         "app/models/concerns/has_authentication.rb::HasAuthentication.begin_password_reset",
         "app/models/server.rb::Server.send_limit_warning",
         "app/models/server.rb::Server.suspend",
-        "script/test_app_smtp.rb"
+        "script/test_app_smtp.rb",
+        "config/initializers/smtp.rb"
       ]
     },
     {
@@ -289,6 +277,7 @@
         "config/initializers/sentry.rb",
         "app/lib/worker/process.rb::Process.capture_errors",
         "app/lib/smtp_server/server.rb::Server.run_event_loop",
+        "app/lib/message_dequeuer/base.rb::Base.handle_exception",
         "lib/tracking_middleware.rb::TrackingMiddleware.dispatch_image_request",
         "lib/postal/message_parser.rb::MessageParser.generate"
       ]
@@ -320,22 +309,23 @@
       ]
     },
     {
-      "registry": "gravatar",
-      "type": "servizio o API",
-      "url": "https://secure.gravatar.com/avatar/",
-      "declared_in": [
-        "app/models/user_invite.rb:37"
-      ],
-      "used_by": [
-        "app/models/user_invite.rb::UserInvite.avatar_url"
-      ]
-    },
-    {
       "registry": "github.actions",
       "type": "servizio o API",
       "declared_in": [
         ".github/workflows/ci.yml:2",
         ".github/workflows/close.yml:1"
+      ],
+      "used_by": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/close.yml"
+      ]
+    },
+    {
+      "registry": "github",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/ci.yml:15",
+        ".github/workflows/close.yml:13"
       ],
       "used_by": [
         ".github/workflows/ci.yml",
@@ -2373,6 +2363,182 @@
         "rendered_by": "app/controllers/help_controller.rb::HelpController",
         "at": "app/views/help/incoming.html.haml:1",
         "route": "/org/:org_permalink/servers/:server_id/help/incoming"
+      },
+      {
+        "module": ".",
+        "template": "app/views/address_endpoints/new.html.haml",
+        "title": "New Address Endpoint",
+        "rendered_by": "app/controllers/address_endpoints_controller.rb::AddressEndpointsController.new",
+        "at": "app/views/address_endpoints/new.html.haml:4",
+        "route": "/org/:org_permalink/servers/:server_id/address_endpoints/new"
+      },
+      {
+        "module": ".",
+        "template": "app/views/address_endpoints/edit.html.haml",
+        "title": "Edit Address Endpoint",
+        "rendered_by": "app/controllers/address_endpoints_controller.rb::AddressEndpointsController",
+        "at": "app/views/address_endpoints/edit.html.haml:4",
+        "route": "/org/:org_permalink/servers/:server_id/address_endpoints/:id/edit"
+      },
+      {
+        "module": ".",
+        "template": "app/views/credentials/new.html.haml",
+        "title": "Add Credential",
+        "rendered_by": "app/controllers/credentials_controller.rb::CredentialsController.new",
+        "at": "app/views/credentials/new.html.haml:3",
+        "route": "/org/:org_permalink/servers/:server_id/credentials/new"
+      },
+      {
+        "module": ".",
+        "template": "app/views/credentials/edit.html.haml",
+        "title": "Edit Credential",
+        "rendered_by": "app/controllers/credentials_controller.rb::CredentialsController",
+        "at": "app/views/credentials/edit.html.haml:3",
+        "route": "/org/:org_permalink/servers/:server_id/credentials/:id/edit"
+      },
+      {
+        "module": ".",
+        "template": "app/views/http_endpoints/new.html.haml",
+        "title": "New HTTP Endpoint",
+        "rendered_by": "app/controllers/http_endpoints_controller.rb::HTTPEndpointsController.new",
+        "at": "app/views/http_endpoints/new.html.haml:4",
+        "route": "/org/:org_permalink/servers/:server_id/http_endpoints/new"
+      },
+      {
+        "module": ".",
+        "template": "app/views/http_endpoints/edit.html.haml",
+        "title": "Edit HTTP Endpoint",
+        "rendered_by": "app/controllers/http_endpoints_controller.rb::HTTPEndpointsController",
+        "at": "app/views/http_endpoints/edit.html.haml:4",
+        "route": "/org/:org_permalink/servers/:server_id/http_endpoints/:id/edit"
+      },
+      {
+        "module": ".",
+        "template": "app/views/ip_addresses/new.html.haml",
+        "title": "Add new IP address",
+        "rendered_by": "app/controllers/ip_addresses_controller.rb::IPAddressesController.new",
+        "at": "app/views/ip_addresses/new.html.haml:3",
+        "route": "/ip_pools/:ip_pool_id/ip_addresses/new"
+      },
+      {
+        "module": ".",
+        "template": "app/views/ip_addresses/edit.html.haml",
+        "title": "Edit IP address",
+        "rendered_by": "app/controllers/ip_addresses_controller.rb::IPAddressesController",
+        "at": "app/views/ip_addresses/edit.html.haml:3",
+        "route": "/ip_pools/:ip_pool_id/ip_addresses/:id/edit"
+      },
+      {
+        "module": ".",
+        "template": "app/views/ip_pool_rules/new.html.haml",
+        "title": "Add IP Pool Rule",
+        "rendered_by": "app/controllers/ip_pool_rules_controller.rb::IPPoolRulesController.new",
+        "at": "app/views/ip_pool_rules/new.html.haml:3",
+        "route": "/org/:org_permalink/servers/:server_id/ip_pool_rules/new"
+      },
+      {
+        "module": ".",
+        "template": "app/views/ip_pool_rules/edit.html.haml",
+        "title": "Edit IP Pool Rule",
+        "rendered_by": "app/controllers/ip_pool_rules_controller.rb::IPPoolRulesController",
+        "at": "app/views/ip_pool_rules/edit.html.haml:3",
+        "route": "/org/:org_permalink/servers/:server_id/ip_pool_rules/:id/edit"
+      },
+      {
+        "module": ".",
+        "template": "app/views/ip_pools/new.html.haml",
+        "title": "Create a new IP pool",
+        "rendered_by": "app/controllers/ip_pools_controller.rb::IPPoolsController.new",
+        "at": "app/views/ip_pools/new.html.haml:1",
+        "route": "/ip_pools/new"
+      },
+      {
+        "module": ".",
+        "template": "app/views/ip_pools/edit.html.haml",
+        "title": "Edit IP Pool",
+        "rendered_by": "app/controllers/ip_pools_controller.rb::IPPoolsController",
+        "at": "app/views/ip_pools/edit.html.haml:2",
+        "route": "/ip_pools/:id/edit"
+      },
+      {
+        "module": ".",
+        "template": "app/views/routes/new.html.haml",
+        "title": "Add Route",
+        "rendered_by": "app/controllers/routes_controller.rb::RoutesController.new",
+        "at": "app/views/routes/new.html.haml:3",
+        "route": "/org/:org_permalink/servers/:server_id/routes/new"
+      },
+      {
+        "module": ".",
+        "template": "app/views/routes/edit.html.haml",
+        "title": "Edit Route",
+        "rendered_by": "app/controllers/routes_controller.rb::RoutesController",
+        "at": "app/views/routes/edit.html.haml:3",
+        "route": "/org/:org_permalink/servers/:server_id/routes/:id/edit"
+      },
+      {
+        "module": ".",
+        "template": "app/views/smtp_endpoints/new.html.haml",
+        "title": "New SMTP Endpoint",
+        "rendered_by": "app/controllers/smtp_endpoints_controller.rb::SMTPEndpointsController.new",
+        "at": "app/views/smtp_endpoints/new.html.haml:4",
+        "route": "/org/:org_permalink/servers/:server_id/smtp_endpoints/new"
+      },
+      {
+        "module": ".",
+        "template": "app/views/smtp_endpoints/edit.html.haml",
+        "title": "Edit SMTP Endpoint",
+        "rendered_by": "app/controllers/smtp_endpoints_controller.rb::SMTPEndpointsController",
+        "at": "app/views/smtp_endpoints/edit.html.haml:4",
+        "route": "/org/:org_permalink/servers/:server_id/smtp_endpoints/:id/edit"
+      },
+      {
+        "module": ".",
+        "template": "app/views/track_domains/new.html.haml",
+        "title": "New Tracking Domain",
+        "rendered_by": "app/controllers/track_domains_controller.rb::TrackDomainsController.new",
+        "at": "app/views/track_domains/new.html.haml:3",
+        "route": "/org/:org_permalink/servers/:server_id/track_domains/new"
+      },
+      {
+        "module": ".",
+        "template": "app/views/track_domains/edit.html.haml",
+        "title": "Edit Tracking Domain Setting",
+        "rendered_by": "app/controllers/track_domains_controller.rb::TrackDomainsController",
+        "at": "app/views/track_domains/edit.html.haml:3",
+        "route": "/org/:org_permalink/servers/:server_id/track_domains/:id/edit"
+      },
+      {
+        "module": ".",
+        "template": "app/views/users/new.html.haml",
+        "title": "Add User",
+        "rendered_by": "app/controllers/users_controller.rb::UsersController.new",
+        "at": "app/views/users/new.html.haml:2",
+        "route": "/users/new"
+      },
+      {
+        "module": ".",
+        "template": "app/views/users/edit.html.haml",
+        "title": "User Permissions",
+        "rendered_by": "app/controllers/users_controller.rb::UsersController.edit",
+        "at": "app/views/users/edit.html.haml:2",
+        "route": "/users/:id/edit"
+      },
+      {
+        "module": ".",
+        "template": "app/views/webhooks/new.html.haml",
+        "title": "New Webhook",
+        "rendered_by": "app/controllers/webhooks_controller.rb::WebhooksController.new",
+        "at": "app/views/webhooks/new.html.haml:3",
+        "route": "/org/:org_permalink/servers/:server_id/webhooks/new"
+      },
+      {
+        "module": ".",
+        "template": "app/views/webhooks/edit.html.haml",
+        "title": "Edit Webhook",
+        "rendered_by": "app/controllers/webhooks_controller.rb::WebhooksController",
+        "at": "app/views/webhooks/edit.html.haml:3",
+        "route": "/org/:org_permalink/servers/:server_id/webhooks/:id/edit"
       }
     ],
     "email": [
@@ -2515,6 +2681,420 @@
         "in": "app/views/domains/setup.html.haml",
         "at": "app/views/domains/setup.html.haml:28",
         "does": "POST /org/:org_permalink/servers/:server_id/domains/:id/check"
+      },
+      {
+        "label": "Create address endpoint",
+        "in": "app/views/address_endpoints/_form.html.haml",
+        "at": "app/views/address_endpoints/_form.html.haml:1",
+        "does": "POST /org/:org_permalink/servers/:server_id/address_endpoints"
+      },
+      {
+        "label": "Save address endpoint",
+        "in": "app/views/address_endpoints/_form.html.haml",
+        "at": "app/views/address_endpoints/_form.html.haml:1",
+        "does": "PATCH /org/:org_permalink/servers/:server_id/address_endpoints/:id"
+      },
+      {
+        "label": "Delete address endpoint",
+        "in": "app/views/address_endpoints/_form.html.haml",
+        "at": "app/views/address_endpoints/_form.html.haml:12",
+        "does": "DELETE /org/:org_permalink/servers/:server_id/address_endpoints/:id"
+      },
+      {
+        "label": "Create credential",
+        "in": "app/views/credentials/_form.html.haml",
+        "at": "app/views/credentials/_form.html.haml:1",
+        "does": "POST /org/:org_permalink/servers/:server_id/credentials"
+      },
+      {
+        "label": "Save credential",
+        "in": "app/views/credentials/_form.html.haml",
+        "at": "app/views/credentials/_form.html.haml:1",
+        "does": "PATCH /org/:org_permalink/servers/:server_id/credentials/:id"
+      },
+      {
+        "label": "Delete credential",
+        "in": "app/views/credentials/_form.html.haml",
+        "at": "app/views/credentials/_form.html.haml:47",
+        "does": "DELETE /org/:org_permalink/servers/:server_id/credentials/:id"
+      },
+      {
+        "label": "Create HTTP endpoint",
+        "in": "app/views/http_endpoints/_form.html.haml",
+        "at": "app/views/http_endpoints/_form.html.haml:1",
+        "does": "POST /org/:org_permalink/servers/:server_id/http_endpoints"
+      },
+      {
+        "label": "Save HTTP endpoint",
+        "in": "app/views/http_endpoints/_form.html.haml",
+        "at": "app/views/http_endpoints/_form.html.haml:1",
+        "does": "PATCH /org/:org_permalink/servers/:server_id/http_endpoints/:id"
+      },
+      {
+        "label": "Delete HTTP endpoint",
+        "in": "app/views/http_endpoints/_form.html.haml",
+        "at": "app/views/http_endpoints/_form.html.haml:56",
+        "does": "DELETE /org/:org_permalink/servers/:server_id/http_endpoints/:id"
+      },
+      {
+        "label": "Create SMTP endpoint",
+        "in": "app/views/smtp_endpoints/_form.html.haml",
+        "at": "app/views/smtp_endpoints/_form.html.haml:1",
+        "does": "POST /org/:org_permalink/servers/:server_id/smtp_endpoints"
+      },
+      {
+        "label": "Save SMTP endpoint",
+        "in": "app/views/smtp_endpoints/_form.html.haml",
+        "at": "app/views/smtp_endpoints/_form.html.haml:1",
+        "does": "PATCH /org/:org_permalink/servers/:server_id/smtp_endpoints/:id"
+      },
+      {
+        "label": "Delete SMTP endpoint",
+        "in": "app/views/smtp_endpoints/_form.html.haml",
+        "at": "app/views/smtp_endpoints/_form.html.haml:27",
+        "does": "DELETE /org/:org_permalink/servers/:server_id/smtp_endpoints/:id"
+      },
+      {
+        "label": "Create route",
+        "in": "app/views/routes/_form.html.haml",
+        "at": "app/views/routes/_form.html.haml:1",
+        "does": "POST /org/:org_permalink/servers/:server_id/routes"
+      },
+      {
+        "label": "Save route",
+        "in": "app/views/routes/_form.html.haml",
+        "at": "app/views/routes/_form.html.haml:1",
+        "does": "PATCH /org/:org_permalink/servers/:server_id/routes/:id"
+      },
+      {
+        "label": "Delete route",
+        "in": "app/views/routes/_form.html.haml",
+        "at": "app/views/routes/_form.html.haml:55",
+        "does": "DELETE /org/:org_permalink/servers/:server_id/routes/:id"
+      },
+      {
+        "label": "Create Webhook",
+        "in": "app/views/webhooks/_form.html.haml",
+        "at": "app/views/webhooks/_form.html.haml:1",
+        "does": "POST /org/:org_permalink/servers/:server_id/webhooks"
+      },
+      {
+        "label": "Save Webhook",
+        "in": "app/views/webhooks/_form.html.haml",
+        "at": "app/views/webhooks/_form.html.haml:1",
+        "does": "PATCH /org/:org_permalink/servers/:server_id/webhooks/:id"
+      },
+      {
+        "label": "Delete Webhook",
+        "in": "app/views/webhooks/_form.html.haml",
+        "at": "app/views/webhooks/_form.html.haml:43",
+        "does": "DELETE /org/:org_permalink/servers/:server_id/webhooks/:id"
+      },
+      {
+        "label": "Create Track Domain",
+        "in": "app/views/track_domains/_form.html.haml",
+        "at": "app/views/track_domains/_form.html.haml:1",
+        "does": "POST /org/:org_permalink/servers/:server_id/track_domains"
+      },
+      {
+        "label": "Save Track Domain",
+        "in": "app/views/track_domains/_form.html.haml",
+        "at": "app/views/track_domains/_form.html.haml:1",
+        "does": "PATCH /org/:org_permalink/servers/:server_id/track_domains/:id"
+      },
+      {
+        "label": "SSL enabled (switch off)",
+        "in": "app/views/track_domains/index.html.haml",
+        "at": "app/views/track_domains/index.html.haml:34",
+        "does": "POST /org/:org_permalink/servers/:server_id/track_domains/:id/toggle_ssl"
+      },
+      {
+        "label": "SSL disabled (switch on)",
+        "in": "app/views/track_domains/index.html.haml",
+        "at": "app/views/track_domains/index.html.haml:36",
+        "does": "POST /org/:org_permalink/servers/:server_id/track_domains/:id/toggle_ssl"
+      },
+      {
+        "label": "Check DNS",
+        "in": "app/views/track_domains/index.html.haml",
+        "at": "app/views/track_domains/index.html.haml:41",
+        "does": "POST /org/:org_permalink/servers/:server_id/track_domains/:id/check"
+      },
+      {
+        "label": "Delete tracking domain",
+        "in": "app/views/track_domains/index.html.haml",
+        "at": "app/views/track_domains/index.html.haml:42",
+        "does": "DELETE /org/:org_permalink/servers/:server_id/track_domains/:id"
+      },
+      {
+        "label": "Verify this domain (e-mailed code)",
+        "in": "app/views/domains/_verify_with_email.html.haml",
+        "at": "app/views/domains/_verify_with_email.html.haml:5",
+        "does": "POST /org/:org_permalink/servers/:server_id/domains/:id/verify"
+      },
+      {
+        "label": "Continue (send the code by e-mail)",
+        "in": "app/views/domains/_verify_with_email.html.haml",
+        "at": "app/views/domains/_verify_with_email.html.haml:19",
+        "does": "POST /org/:org_permalink/servers/:server_id/domains/:id/verify"
+      },
+      {
+        "label": "Delete domain",
+        "in": "app/views/domains/index.html.haml",
+        "at": "app/views/domains/index.html.haml:74",
+        "does": "DELETE /org/:org_permalink/servers/:server_id/domains/:id"
+      },
+      {
+        "label": "Create domain",
+        "in": "app/views/domains/new.html.haml",
+        "at": "app/views/domains/new.html.haml:19",
+        "does": "POST /org/:org_permalink/servers/:server_id/domains"
+      },
+      {
+        "label": "Cancel new DKIM key",
+        "in": "app/views/domains/setup.html.haml",
+        "at": "app/views/domains/setup.html.haml:83",
+        "does": "POST /org/:org_permalink/servers/:server_id/domains/:id/cancel_dkim_regeneration"
+      },
+      {
+        "label": "Regenerate DKIM key",
+        "in": "app/views/domains/setup.html.haml",
+        "at": "app/views/domains/setup.html.haml:90",
+        "does": "POST /org/:org_permalink/servers/:server_id/domains/:id/regenerate_dkim"
+      },
+      {
+        "label": "Verify TXT record (organization domain)",
+        "in": "app/views/domains/_verify_with_dns.html.haml",
+        "at": "app/views/domains/_verify_with_dns.html.haml:12",
+        "does": "POST /org/:org_permalink/domains/:id/verify"
+      },
+      {
+        "label": "Verify this domain (e-mailed code) (organization domain)",
+        "in": "app/views/domains/_verify_with_email.html.haml",
+        "at": "app/views/domains/_verify_with_email.html.haml:5",
+        "does": "POST /org/:org_permalink/domains/:id/verify"
+      },
+      {
+        "label": "Continue (send the code by e-mail) (organization domain)",
+        "in": "app/views/domains/_verify_with_email.html.haml",
+        "at": "app/views/domains/_verify_with_email.html.haml:19",
+        "does": "POST /org/:org_permalink/domains/:id/verify"
+      },
+      {
+        "label": "Delete domain (organization domain)",
+        "in": "app/views/domains/index.html.haml",
+        "at": "app/views/domains/index.html.haml:74",
+        "does": "DELETE /org/:org_permalink/domains/:id"
+      },
+      {
+        "label": "Create domain (organization domain)",
+        "in": "app/views/domains/new.html.haml",
+        "at": "app/views/domains/new.html.haml:19",
+        "does": "POST /org/:org_permalink/domains"
+      },
+      {
+        "label": "Check my records are correct (organization domain)",
+        "in": "app/views/domains/setup.html.haml",
+        "at": "app/views/domains/setup.html.haml:28",
+        "does": "POST /org/:org_permalink/domains/:id/check"
+      },
+      {
+        "label": "Cancel new DKIM key (organization domain)",
+        "in": "app/views/domains/setup.html.haml",
+        "at": "app/views/domains/setup.html.haml:83",
+        "does": "POST /org/:org_permalink/domains/:id/cancel_dkim_regeneration"
+      },
+      {
+        "label": "Regenerate DKIM key (organization domain)",
+        "in": "app/views/domains/setup.html.haml",
+        "at": "app/views/domains/setup.html.haml:90",
+        "does": "POST /org/:org_permalink/domains/:id/regenerate_dkim"
+      },
+      {
+        "label": "Create IP address",
+        "in": "app/views/ip_addresses/_form.html.haml",
+        "at": "app/views/ip_addresses/_form.html.haml:1",
+        "does": "POST /ip_pools/:ip_pool_id/ip_addresses"
+      },
+      {
+        "label": "Update IP address",
+        "in": "app/views/ip_addresses/_form.html.haml",
+        "at": "app/views/ip_addresses/_form.html.haml:1",
+        "does": "PATCH /ip_pools/:ip_pool_id/ip_addresses/:id"
+      },
+      {
+        "label": "Delete IP address",
+        "in": "app/views/ip_addresses/_form.html.haml",
+        "at": "app/views/ip_addresses/_form.html.haml:31",
+        "does": "DELETE /ip_pools/:ip_pool_id/ip_addresses/:id"
+      },
+      {
+        "label": "Create IP pool",
+        "in": "app/views/ip_pools/_form.html.haml",
+        "at": "app/views/ip_pools/_form.html.haml:1",
+        "does": "POST /ip_pools"
+      },
+      {
+        "label": "Update IP pool",
+        "in": "app/views/ip_pools/_form.html.haml",
+        "at": "app/views/ip_pools/_form.html.haml:1",
+        "does": "PATCH /ip_pools/:id"
+      },
+      {
+        "label": "Delete IP pool",
+        "in": "app/views/ip_pools/_form.html.haml",
+        "at": "app/views/ip_pools/_form.html.haml:35",
+        "does": "DELETE /ip_pools/:id"
+      },
+      {
+        "label": "Save Rule (new)",
+        "in": "app/views/ip_pool_rules/_form.html.haml",
+        "at": "app/views/ip_pool_rules/_form.html.haml:2",
+        "does": "POST /org/:org_permalink/servers/:server_id/ip_pool_rules"
+      },
+      {
+        "label": "Save Rule (existing)",
+        "in": "app/views/ip_pool_rules/_form.html.haml",
+        "at": "app/views/ip_pool_rules/_form.html.haml:2",
+        "does": "PATCH /org/:org_permalink/servers/:server_id/ip_pool_rules/:id"
+      },
+      {
+        "label": "Delete Rule",
+        "in": "app/views/ip_pool_rules/_form.html.haml",
+        "at": "app/views/ip_pool_rules/_form.html.haml:35",
+        "does": "DELETE /org/:org_permalink/servers/:server_id/ip_pool_rules/:id"
+      },
+      {
+        "label": "Save Rule (new) (organization rule)",
+        "in": "app/views/ip_pool_rules/_form.html.haml",
+        "at": "app/views/ip_pool_rules/_form.html.haml:2",
+        "does": "POST /org/:org_permalink/ip_pool_rules"
+      },
+      {
+        "label": "Save Rule (existing) (organization rule)",
+        "in": "app/views/ip_pool_rules/_form.html.haml",
+        "at": "app/views/ip_pool_rules/_form.html.haml:2",
+        "does": "PATCH /org/:org_permalink/ip_pool_rules/:id"
+      },
+      {
+        "label": "Delete Rule (organization rule)",
+        "in": "app/views/ip_pool_rules/_form.html.haml",
+        "at": "app/views/ip_pool_rules/_form.html.haml:35",
+        "does": "DELETE /org/:org_permalink/ip_pool_rules/:id"
+      },
+      {
+        "label": "Save IP pool assignment",
+        "in": "app/views/organization_ip_pools/index.html.haml",
+        "at": "app/views/organization_ip_pools/index.html.haml:20",
+        "does": "PUT /org/:org_permalink/ip_pools/assignments"
+      },
+      {
+        "label": "Delete this organization, mail servers and all messages",
+        "in": "app/views/organizations/delete.html.haml",
+        "at": "app/views/organizations/delete.html.haml:18",
+        "does": "DELETE /org/:org_permalink/delete"
+      },
+      {
+        "label": "Save organization settings",
+        "in": "app/views/organizations/edit.html.haml",
+        "at": "app/views/organizations/edit.html.haml:13",
+        "does": "PATCH /org/:org_permalink/settings"
+      },
+      {
+        "label": "Create organization",
+        "in": "app/views/organizations/new.html.haml",
+        "at": "app/views/organizations/new.html.haml:8",
+        "does": "POST /organizations"
+      },
+      {
+        "label": "Build server",
+        "in": "app/views/servers/_form.html.haml",
+        "at": "app/views/servers/_form.html.haml:1",
+        "does": "POST /org/:org_permalink/servers"
+      },
+      {
+        "label": "Save server",
+        "in": "app/views/servers/_form.html.haml",
+        "at": "app/views/servers/_form.html.haml:1",
+        "does": "PATCH /org/:org_permalink/servers/:id"
+      },
+      {
+        "label": "Save server (advanced settings)",
+        "in": "app/views/servers/advanced.html.haml",
+        "at": "app/views/servers/advanced.html.haml:9",
+        "does": "PATCH /org/:org_permalink/servers/:id"
+      },
+      {
+        "label": "Unsuspend server",
+        "in": "app/views/servers/advanced.html.haml",
+        "at": "app/views/servers/advanced.html.haml:65",
+        "does": "POST /org/:org_permalink/servers/:id/unsuspend"
+      },
+      {
+        "label": "Suspend server",
+        "in": "app/views/servers/advanced.html.haml",
+        "at": "app/views/servers/advanced.html.haml:70",
+        "does": "POST /org/:org_permalink/servers/:id/suspend"
+      },
+      {
+        "label": "Delete this mail server and all messages",
+        "in": "app/views/servers/delete.html.haml",
+        "at": "app/views/servers/delete.html.haml:15",
+        "does": "DELETE /org/:org_permalink/servers/:id"
+      },
+      {
+        "label": "Save Spam Thresholds",
+        "in": "app/views/servers/spam.html.haml",
+        "at": "app/views/servers/spam.html.haml:12",
+        "does": "PATCH /org/:org_permalink/servers/:id"
+      },
+      {
+        "label": "Retry delivery now",
+        "in": "app/views/messages/_deliveries.html.haml",
+        "at": "app/views/messages/_deliveries.html.haml:8",
+        "does": "POST /org/:org_permalink/servers/:server_id/messages/:id/retry"
+      },
+      {
+        "label": "Release message",
+        "in": "app/views/messages/_deliveries.html.haml",
+        "at": "app/views/messages/_deliveries.html.haml:16",
+        "does": "POST /org/:org_permalink/servers/:server_id/messages/:id/retry"
+      },
+      {
+        "label": "Cancel hold",
+        "in": "app/views/messages/_deliveries.html.haml",
+        "at": "app/views/messages/_deliveries.html.haml:17",
+        "does": "POST /org/:org_permalink/servers/:server_id/messages/:id/cancel_hold"
+      },
+      {
+        "label": "Redeliver message",
+        "in": "app/views/messages/_deliveries.html.haml",
+        "at": "app/views/messages/_deliveries.html.haml:21",
+        "does": "POST /org/:org_permalink/servers/:server_id/messages/:id/retry"
+      },
+      {
+        "label": "Remove from queue",
+        "in": "app/views/messages/_deliveries.html.haml",
+        "at": "app/views/messages/_deliveries.html.haml:52",
+        "does": "DELETE /org/:org_permalink/servers/:server_id/messages/:id/remove_from_queue"
+      },
+      {
+        "label": "Add User",
+        "in": "app/views/users/_form.html.haml",
+        "at": "app/views/users/_form.html.haml:1",
+        "does": "POST /users"
+      },
+      {
+        "label": "Save User",
+        "in": "app/views/users/_form.html.haml",
+        "at": "app/views/users/_form.html.haml:1",
+        "does": "PATCH /users/:id"
+      },
+      {
+        "label": "Delete user",
+        "in": "app/views/users/index.html.haml",
+        "at": "app/views/users/index.html.haml:24",
+        "does": "DELETE /users/:id"
       }
     ],
     "main": [
@@ -3453,6 +4033,1667 @@
       "kind": "redirect after logout"
     },
     {
+      "caller": "app/views/address_endpoints/index.html.haml:18",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/address_endpoints/new",
+      "handler": "app/controllers/address_endpoints_controller.rb::AddressEndpointsController.new"
+    },
+    {
+      "caller": "app/views/address_endpoints/index.html.haml:35",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/address_endpoints/new",
+      "handler": "app/controllers/address_endpoints_controller.rb::AddressEndpointsController.new"
+    },
+    {
+      "caller": "app/views/address_endpoints/index.html.haml:25",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/address_endpoints/:id/edit",
+      "handler": "app/controllers/address_endpoints_controller.rb::AddressEndpointsController"
+    },
+    {
+      "caller": "app/views/address_endpoints/_form.html.haml:1",
+      "module": ".",
+      "method": "POST",
+      "path": "/org/:org_permalink/servers/:server_id/address_endpoints",
+      "handler": "app/controllers/address_endpoints_controller.rb::AddressEndpointsController.create"
+    },
+    {
+      "caller": "app/views/address_endpoints/_form.html.haml:1",
+      "module": ".",
+      "method": "PATCH",
+      "path": "/org/:org_permalink/servers/:server_id/address_endpoints/:id",
+      "handler": "app/controllers/address_endpoints_controller.rb::AddressEndpointsController.update"
+    },
+    {
+      "caller": "app/views/address_endpoints/_form.html.haml:12",
+      "module": ".",
+      "method": "DELETE",
+      "path": "/org/:org_permalink/servers/:server_id/address_endpoints/:id",
+      "handler": "app/controllers/address_endpoints_controller.rb::AddressEndpointsController.destroy"
+    },
+    {
+      "caller": "app/views/credentials/index.html.haml:14",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/credentials/new",
+      "handler": "app/controllers/credentials_controller.rb::CredentialsController.new"
+    },
+    {
+      "caller": "app/views/credentials/index.html.haml:41",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/credentials/new",
+      "handler": "app/controllers/credentials_controller.rb::CredentialsController.new"
+    },
+    {
+      "caller": "app/views/credentials/index.html.haml:24",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/credentials/:id/edit",
+      "handler": "app/controllers/credentials_controller.rb::CredentialsController"
+    },
+    {
+      "caller": "app/views/credentials/_form.html.haml:1",
+      "module": ".",
+      "method": "POST",
+      "path": "/org/:org_permalink/servers/:server_id/credentials",
+      "handler": "app/controllers/credentials_controller.rb::CredentialsController.create"
+    },
+    {
+      "caller": "app/views/credentials/_form.html.haml:1",
+      "module": ".",
+      "method": "PATCH",
+      "path": "/org/:org_permalink/servers/:server_id/credentials/:id",
+      "handler": "app/controllers/credentials_controller.rb::CredentialsController.update"
+    },
+    {
+      "caller": "app/views/credentials/_form.html.haml:47",
+      "module": ".",
+      "method": "DELETE",
+      "path": "/org/:org_permalink/servers/:server_id/credentials/:id",
+      "handler": "app/controllers/credentials_controller.rb::CredentialsController.destroy"
+    },
+    {
+      "caller": "app/views/http_endpoints/index.html.haml:18",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/http_endpoints/new",
+      "handler": "app/controllers/http_endpoints_controller.rb::HTTPEndpointsController.new"
+    },
+    {
+      "caller": "app/views/http_endpoints/index.html.haml:38",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/http_endpoints/new",
+      "handler": "app/controllers/http_endpoints_controller.rb::HTTPEndpointsController.new"
+    },
+    {
+      "caller": "app/views/http_endpoints/index.html.haml:25",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/http_endpoints/:id/edit",
+      "handler": "app/controllers/http_endpoints_controller.rb::HTTPEndpointsController"
+    },
+    {
+      "caller": "app/views/http_endpoints/_form.html.haml:1",
+      "module": ".",
+      "method": "POST",
+      "path": "/org/:org_permalink/servers/:server_id/http_endpoints",
+      "handler": "app/controllers/http_endpoints_controller.rb::HTTPEndpointsController.create"
+    },
+    {
+      "caller": "app/views/http_endpoints/_form.html.haml:1",
+      "module": ".",
+      "method": "PATCH",
+      "path": "/org/:org_permalink/servers/:server_id/http_endpoints/:id",
+      "handler": "app/controllers/http_endpoints_controller.rb::HTTPEndpointsController.update"
+    },
+    {
+      "caller": "app/views/http_endpoints/_form.html.haml:56",
+      "module": ".",
+      "method": "DELETE",
+      "path": "/org/:org_permalink/servers/:server_id/http_endpoints/:id",
+      "handler": "app/controllers/http_endpoints_controller.rb::HTTPEndpointsController.destroy"
+    },
+    {
+      "caller": "app/views/smtp_endpoints/index.html.haml:18",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/smtp_endpoints/new",
+      "handler": "app/controllers/smtp_endpoints_controller.rb::SMTPEndpointsController.new"
+    },
+    {
+      "caller": "app/views/smtp_endpoints/index.html.haml:36",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/smtp_endpoints/new",
+      "handler": "app/controllers/smtp_endpoints_controller.rb::SMTPEndpointsController.new"
+    },
+    {
+      "caller": "app/views/smtp_endpoints/index.html.haml:25",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/smtp_endpoints/:id/edit",
+      "handler": "app/controllers/smtp_endpoints_controller.rb::SMTPEndpointsController"
+    },
+    {
+      "caller": "app/views/smtp_endpoints/_form.html.haml:1",
+      "module": ".",
+      "method": "POST",
+      "path": "/org/:org_permalink/servers/:server_id/smtp_endpoints",
+      "handler": "app/controllers/smtp_endpoints_controller.rb::SMTPEndpointsController.create"
+    },
+    {
+      "caller": "app/views/smtp_endpoints/_form.html.haml:1",
+      "module": ".",
+      "method": "PATCH",
+      "path": "/org/:org_permalink/servers/:server_id/smtp_endpoints/:id",
+      "handler": "app/controllers/smtp_endpoints_controller.rb::SMTPEndpointsController.update"
+    },
+    {
+      "caller": "app/views/smtp_endpoints/_form.html.haml:27",
+      "module": ".",
+      "method": "DELETE",
+      "path": "/org/:org_permalink/servers/:server_id/smtp_endpoints/:id",
+      "handler": "app/controllers/smtp_endpoints_controller.rb::SMTPEndpointsController.destroy"
+    },
+    {
+      "caller": "app/views/routes/index.html.haml:25",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/routes/new",
+      "handler": "app/controllers/routes_controller.rb::RoutesController.new"
+    },
+    {
+      "caller": "app/views/routes/index.html.haml:28",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/routes/new",
+      "handler": "app/controllers/routes_controller.rb::RoutesController.new"
+    },
+    {
+      "caller": "app/views/routes/index.html.haml:48",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/routes/new",
+      "handler": "app/controllers/routes_controller.rb::RoutesController.new"
+    },
+    {
+      "caller": "app/views/routes/index.html.haml:38",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/routes/:id/edit",
+      "handler": "app/controllers/routes_controller.rb::RoutesController"
+    },
+    {
+      "caller": "app/views/routes/_form.html.haml:1",
+      "module": ".",
+      "method": "POST",
+      "path": "/org/:org_permalink/servers/:server_id/routes",
+      "handler": "app/controllers/routes_controller.rb::RoutesController.create"
+    },
+    {
+      "caller": "app/views/routes/_form.html.haml:1",
+      "module": ".",
+      "method": "PATCH",
+      "path": "/org/:org_permalink/servers/:server_id/routes/:id",
+      "handler": "app/controllers/routes_controller.rb::RoutesController.update"
+    },
+    {
+      "caller": "app/views/routes/_form.html.haml:55",
+      "module": ".",
+      "method": "DELETE",
+      "path": "/org/:org_permalink/servers/:server_id/routes/:id",
+      "handler": "app/controllers/routes_controller.rb::RoutesController.destroy"
+    },
+    {
+      "caller": "app/views/webhooks/index.html.haml:14",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/webhooks/new",
+      "handler": "app/controllers/webhooks_controller.rb::WebhooksController.new"
+    },
+    {
+      "caller": "app/views/webhooks/index.html.haml:35",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/webhooks/new",
+      "handler": "app/controllers/webhooks_controller.rb::WebhooksController.new"
+    },
+    {
+      "caller": "app/views/webhooks/index.html.haml:20",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/webhooks/:id/edit",
+      "handler": "app/controllers/webhooks_controller.rb::WebhooksController"
+    },
+    {
+      "caller": "app/views/webhooks/index.html.haml:33",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/webhooks/:id/edit",
+      "handler": "app/controllers/webhooks_controller.rb::WebhooksController"
+    },
+    {
+      "caller": "app/views/webhooks/_form.html.haml:1",
+      "module": ".",
+      "method": "POST",
+      "path": "/org/:org_permalink/servers/:server_id/webhooks",
+      "handler": "app/controllers/webhooks_controller.rb::WebhooksController.create"
+    },
+    {
+      "caller": "app/views/webhooks/_form.html.haml:1",
+      "module": ".",
+      "method": "PATCH",
+      "path": "/org/:org_permalink/servers/:server_id/webhooks/:id",
+      "handler": "app/controllers/webhooks_controller.rb::WebhooksController.update"
+    },
+    {
+      "caller": "app/views/webhooks/_form.html.haml:43",
+      "module": ".",
+      "method": "DELETE",
+      "path": "/org/:org_permalink/servers/:server_id/webhooks/:id",
+      "handler": "app/controllers/webhooks_controller.rb::WebhooksController.destroy"
+    },
+    {
+      "caller": "app/views/track_domains/index.html.haml:16",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/track_domains/new",
+      "handler": "app/controllers/track_domains_controller.rb::TrackDomainsController.new"
+    },
+    {
+      "caller": "app/views/track_domains/index.html.haml:44",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/track_domains/new",
+      "handler": "app/controllers/track_domains_controller.rb::TrackDomainsController.new"
+    },
+    {
+      "caller": "app/views/track_domains/index.html.haml:24",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/track_domains/:id/edit",
+      "handler": "app/controllers/track_domains_controller.rb::TrackDomainsController"
+    },
+    {
+      "caller": "app/views/track_domains/index.html.haml:40",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/track_domains/:id/edit",
+      "handler": "app/controllers/track_domains_controller.rb::TrackDomainsController"
+    },
+    {
+      "caller": "app/views/track_domains/_form.html.haml:1",
+      "module": ".",
+      "method": "POST",
+      "path": "/org/:org_permalink/servers/:server_id/track_domains",
+      "handler": "app/controllers/track_domains_controller.rb::TrackDomainsController.create"
+    },
+    {
+      "caller": "app/views/track_domains/_form.html.haml:1",
+      "module": ".",
+      "method": "PATCH",
+      "path": "/org/:org_permalink/servers/:server_id/track_domains/:id",
+      "handler": "app/controllers/track_domains_controller.rb::TrackDomainsController.update"
+    },
+    {
+      "caller": "app/views/track_domains/index.html.haml:34",
+      "module": ".",
+      "method": "POST",
+      "path": "/org/:org_permalink/servers/:server_id/track_domains/:id/toggle_ssl",
+      "handler": "app/controllers/track_domains_controller.rb::TrackDomainsController.toggle_ssl"
+    },
+    {
+      "caller": "app/views/track_domains/index.html.haml:36",
+      "module": ".",
+      "method": "POST",
+      "path": "/org/:org_permalink/servers/:server_id/track_domains/:id/toggle_ssl",
+      "handler": "app/controllers/track_domains_controller.rb::TrackDomainsController.toggle_ssl"
+    },
+    {
+      "caller": "app/views/track_domains/index.html.haml:41",
+      "module": ".",
+      "method": "POST",
+      "path": "/org/:org_permalink/servers/:server_id/track_domains/:id/check",
+      "handler": "app/controllers/track_domains_controller.rb::TrackDomainsController.check"
+    },
+    {
+      "caller": "app/views/track_domains/index.html.haml:42",
+      "module": ".",
+      "method": "DELETE",
+      "path": "/org/:org_permalink/servers/:server_id/track_domains/:id",
+      "handler": "app/controllers/track_domains_controller.rb::TrackDomainsController.destroy"
+    },
+    {
+      "caller": "app/views/address_endpoints/index.html.haml:16",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/routes",
+      "handler": "app/controllers/routes_controller.rb::RoutesController.index"
+    },
+    {
+      "caller": "app/views/http_endpoints/index.html.haml:16",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/routes",
+      "handler": "app/controllers/routes_controller.rb::RoutesController.index"
+    },
+    {
+      "caller": "app/views/smtp_endpoints/index.html.haml:16",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/routes",
+      "handler": "app/controllers/routes_controller.rb::RoutesController.index"
+    },
+    {
+      "caller": "app/views/credentials/index.html.haml:20",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/help/outgoing",
+      "handler": "app/controllers/help_controller.rb::HelpController.outgoing"
+    },
+    {
+      "caller": "app/views/routes/index.html.haml:19",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/http_endpoints/new",
+      "handler": "app/controllers/http_endpoints_controller.rb::HTTPEndpointsController.new"
+    },
+    {
+      "caller": "app/views/routes/index.html.haml:20",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/smtp_endpoints/new",
+      "handler": "app/controllers/smtp_endpoints_controller.rb::SMTPEndpointsController.new"
+    },
+    {
+      "caller": "app/views/routes/index.html.haml:21",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/address_endpoints/new",
+      "handler": "app/controllers/address_endpoints_controller.rb::AddressEndpointsController.new"
+    },
+    {
+      "caller": "app/views/routes/index.html.haml:33",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/help/incoming",
+      "handler": "app/controllers/help_controller.rb::HelpController"
+    },
+    {
+      "caller": "app/views/routes/_header.html.haml:3",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/routes",
+      "handler": "app/controllers/routes_controller.rb::RoutesController.index"
+    },
+    {
+      "caller": "app/views/webhooks/_header.html.haml:3",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/webhooks",
+      "handler": "app/controllers/webhooks_controller.rb::WebhooksController.index"
+    },
+    {
+      "caller": "app/views/webhooks/history.html.haml:24",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/webhooks/history/:uuid",
+      "handler": "app/controllers/webhooks_controller.rb::WebhooksController.history_request"
+    },
+    {
+      "caller": "app/views/webhooks/history_request.html.haml:34",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/webhooks/history",
+      "handler": "app/controllers/webhooks_controller.rb::WebhooksController.history"
+    },
+    {
+      "caller": "app/views/domains/_verify_with_dns.html.haml:13",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/domains",
+      "handler": "app/controllers/domains_controller.rb::DomainsController.index"
+    },
+    {
+      "caller": "app/views/domains/_verify_with_email.html.haml:5",
+      "module": ".",
+      "method": "POST",
+      "path": "/org/:org_permalink/servers/:server_id/domains/:id/verify",
+      "handler": "app/controllers/domains_controller.rb::DomainsController.verify"
+    },
+    {
+      "caller": "app/views/domains/_verify_with_email.html.haml:19",
+      "module": ".",
+      "method": "POST",
+      "path": "/org/:org_permalink/servers/:server_id/domains/:id/verify",
+      "handler": "app/controllers/domains_controller.rb::DomainsController.verify"
+    },
+    {
+      "caller": "app/views/domains/_verify_with_email.html.haml:11",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/domains",
+      "handler": "app/controllers/domains_controller.rb::DomainsController.index"
+    },
+    {
+      "caller": "app/views/domains/_verify_with_email.html.haml:24",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/domains",
+      "handler": "app/controllers/domains_controller.rb::DomainsController.index"
+    },
+    {
+      "caller": "app/views/domains/index.html.haml:26",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/domains/new",
+      "handler": "app/controllers/domains_controller.rb::DomainsController.new"
+    },
+    {
+      "caller": "app/views/domains/index.html.haml:76",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/domains/new",
+      "handler": "app/controllers/domains_controller.rb::DomainsController.new"
+    },
+    {
+      "caller": "app/views/domains/index.html.haml:34",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/domains/:id/setup",
+      "handler": "app/controllers/domains_controller.rb::DomainsController.setup"
+    },
+    {
+      "caller": "app/views/domains/index.html.haml:38",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/domains/:id/setup",
+      "handler": "app/controllers/domains_controller.rb::DomainsController.setup"
+    },
+    {
+      "caller": "app/views/domains/index.html.haml:44",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/domains/:id/setup",
+      "handler": "app/controllers/domains_controller.rb::DomainsController.setup"
+    },
+    {
+      "caller": "app/views/domains/index.html.haml:50",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/domains/:id/setup",
+      "handler": "app/controllers/domains_controller.rb::DomainsController.setup"
+    },
+    {
+      "caller": "app/views/domains/index.html.haml:56",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/domains/:id/setup",
+      "handler": "app/controllers/domains_controller.rb::DomainsController.setup"
+    },
+    {
+      "caller": "app/views/domains/index.html.haml:62",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/domains/:id/setup",
+      "handler": "app/controllers/domains_controller.rb::DomainsController.setup"
+    },
+    {
+      "caller": "app/views/domains/index.html.haml:64",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/domains/:id/setup",
+      "handler": "app/controllers/domains_controller.rb::DomainsController.setup"
+    },
+    {
+      "caller": "app/views/domains/index.html.haml:73",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/domains/:id/setup",
+      "handler": "app/controllers/domains_controller.rb::DomainsController.setup"
+    },
+    {
+      "caller": "app/views/domains/index.html.haml:70",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/domains/:id/verify",
+      "handler": "app/controllers/domains_controller.rb::DomainsController.verify"
+    },
+    {
+      "caller": "app/views/domains/index.html.haml:74",
+      "module": ".",
+      "method": "DELETE",
+      "path": "/org/:org_permalink/servers/:server_id/domains/:id",
+      "handler": "app/controllers/domains_controller.rb::DomainsController.destroy"
+    },
+    {
+      "caller": "app/views/domains/new.html.haml:19",
+      "module": ".",
+      "method": "POST",
+      "path": "/org/:org_permalink/servers/:server_id/domains",
+      "handler": "app/controllers/domains_controller.rb::DomainsController.create"
+    },
+    {
+      "caller": "app/views/domains/setup.html.haml:29",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/domains",
+      "handler": "app/controllers/domains_controller.rb::DomainsController.index"
+    },
+    {
+      "caller": "app/views/domains/setup.html.haml:83",
+      "module": ".",
+      "method": "POST",
+      "path": "/org/:org_permalink/servers/:server_id/domains/:id/cancel_dkim_regeneration",
+      "handler": "app/controllers/domains_controller.rb::DomainsController.cancel_dkim_regeneration"
+    },
+    {
+      "caller": "app/views/domains/setup.html.haml:90",
+      "module": ".",
+      "method": "POST",
+      "path": "/org/:org_permalink/servers/:server_id/domains/:id/regenerate_dkim",
+      "handler": "app/controllers/domains_controller.rb::DomainsController.regenerate_dkim"
+    },
+    {
+      "caller": "app/views/domains/_verify_with_dns.html.haml:12",
+      "module": ".",
+      "method": "POST",
+      "path": "/org/:org_permalink/domains/:id/verify",
+      "handler": "app/controllers/domains_controller.rb::DomainsController.verify"
+    },
+    {
+      "caller": "app/views/domains/_verify_with_dns.html.haml:13",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/domains",
+      "handler": "app/controllers/domains_controller.rb::DomainsController.index"
+    },
+    {
+      "caller": "app/views/domains/_verify_with_email.html.haml:5",
+      "module": ".",
+      "method": "POST",
+      "path": "/org/:org_permalink/domains/:id/verify",
+      "handler": "app/controllers/domains_controller.rb::DomainsController.verify"
+    },
+    {
+      "caller": "app/views/domains/_verify_with_email.html.haml:19",
+      "module": ".",
+      "method": "POST",
+      "path": "/org/:org_permalink/domains/:id/verify",
+      "handler": "app/controllers/domains_controller.rb::DomainsController.verify"
+    },
+    {
+      "caller": "app/views/domains/_verify_with_email.html.haml:11",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/domains",
+      "handler": "app/controllers/domains_controller.rb::DomainsController.index"
+    },
+    {
+      "caller": "app/views/domains/_verify_with_email.html.haml:24",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/domains",
+      "handler": "app/controllers/domains_controller.rb::DomainsController.index"
+    },
+    {
+      "caller": "app/views/domains/index.html.haml:26",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/domains/new",
+      "handler": "app/controllers/domains_controller.rb::DomainsController.new"
+    },
+    {
+      "caller": "app/views/domains/index.html.haml:76",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/domains/new",
+      "handler": "app/controllers/domains_controller.rb::DomainsController.new"
+    },
+    {
+      "caller": "app/views/domains/index.html.haml:34",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/domains/:id/setup",
+      "handler": "app/controllers/domains_controller.rb::DomainsController.setup"
+    },
+    {
+      "caller": "app/views/domains/index.html.haml:38",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/domains/:id/setup",
+      "handler": "app/controllers/domains_controller.rb::DomainsController.setup"
+    },
+    {
+      "caller": "app/views/domains/index.html.haml:44",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/domains/:id/setup",
+      "handler": "app/controllers/domains_controller.rb::DomainsController.setup"
+    },
+    {
+      "caller": "app/views/domains/index.html.haml:50",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/domains/:id/setup",
+      "handler": "app/controllers/domains_controller.rb::DomainsController.setup"
+    },
+    {
+      "caller": "app/views/domains/index.html.haml:56",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/domains/:id/setup",
+      "handler": "app/controllers/domains_controller.rb::DomainsController.setup"
+    },
+    {
+      "caller": "app/views/domains/index.html.haml:62",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/domains/:id/setup",
+      "handler": "app/controllers/domains_controller.rb::DomainsController.setup"
+    },
+    {
+      "caller": "app/views/domains/index.html.haml:64",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/domains/:id/setup",
+      "handler": "app/controllers/domains_controller.rb::DomainsController.setup"
+    },
+    {
+      "caller": "app/views/domains/index.html.haml:73",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/domains/:id/setup",
+      "handler": "app/controllers/domains_controller.rb::DomainsController.setup"
+    },
+    {
+      "caller": "app/views/domains/index.html.haml:70",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/domains/:id/verify",
+      "handler": "app/controllers/domains_controller.rb::DomainsController.verify"
+    },
+    {
+      "caller": "app/views/domains/index.html.haml:74",
+      "module": ".",
+      "method": "DELETE",
+      "path": "/org/:org_permalink/domains/:id",
+      "handler": "app/controllers/domains_controller.rb::DomainsController.destroy"
+    },
+    {
+      "caller": "app/views/domains/new.html.haml:19",
+      "module": ".",
+      "method": "POST",
+      "path": "/org/:org_permalink/domains",
+      "handler": "app/controllers/domains_controller.rb::DomainsController.create"
+    },
+    {
+      "caller": "app/views/domains/setup.html.haml:28",
+      "module": ".",
+      "method": "POST",
+      "path": "/org/:org_permalink/domains/:id/check",
+      "handler": "app/controllers/domains_controller.rb::DomainsController.check"
+    },
+    {
+      "caller": "app/views/domains/setup.html.haml:29",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/domains",
+      "handler": "app/controllers/domains_controller.rb::DomainsController.index"
+    },
+    {
+      "caller": "app/views/domains/setup.html.haml:83",
+      "module": ".",
+      "method": "POST",
+      "path": "/org/:org_permalink/domains/:id/cancel_dkim_regeneration",
+      "handler": "app/controllers/domains_controller.rb::DomainsController.cancel_dkim_regeneration"
+    },
+    {
+      "caller": "app/views/domains/setup.html.haml:90",
+      "module": ".",
+      "method": "POST",
+      "path": "/org/:org_permalink/domains/:id/regenerate_dkim",
+      "handler": "app/controllers/domains_controller.rb::DomainsController.regenerate_dkim"
+    },
+    {
+      "caller": "app/views/domains/_nav.html.haml:3",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/domains",
+      "handler": "app/controllers/domains_controller.rb::DomainsController.index"
+    },
+    {
+      "caller": "app/views/help/_header.html.haml:3",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/help/outgoing",
+      "handler": "app/controllers/help_controller.rb::HelpController.outgoing"
+    },
+    {
+      "caller": "app/views/help/_header.html.haml:4",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/help/incoming",
+      "handler": "app/controllers/help_controller.rb::HelpController"
+    },
+    {
+      "caller": "app/views/help/incoming.html.haml:13",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/help/outgoing",
+      "handler": "app/controllers/help_controller.rb::HelpController.outgoing"
+    },
+    {
+      "caller": "app/views/help/incoming.html.haml:21",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/routes",
+      "handler": "app/controllers/routes_controller.rb::RoutesController.index"
+    },
+    {
+      "caller": "app/views/help/outgoing.html.haml:12",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/help/incoming",
+      "handler": "app/controllers/help_controller.rb::HelpController"
+    },
+    {
+      "caller": "app/views/help/outgoing.html.haml:46",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/credentials",
+      "handler": "app/controllers/credentials_controller.rb::CredentialsController.index"
+    },
+    {
+      "caller": "app/views/ip_addresses/_form.html.haml:1",
+      "module": ".",
+      "method": "POST",
+      "path": "/ip_pools/:ip_pool_id/ip_addresses",
+      "handler": "app/controllers/ip_addresses_controller.rb::IPAddressesController.create"
+    },
+    {
+      "caller": "app/views/ip_addresses/_form.html.haml:1",
+      "module": ".",
+      "method": "PATCH",
+      "path": "/ip_pools/:ip_pool_id/ip_addresses/:id",
+      "handler": "app/controllers/ip_addresses_controller.rb::IPAddressesController.update"
+    },
+    {
+      "caller": "app/views/ip_addresses/_form.html.haml:31",
+      "module": ".",
+      "method": "DELETE",
+      "path": "/ip_pools/:ip_pool_id/ip_addresses/:id",
+      "handler": "app/controllers/ip_addresses_controller.rb::IPAddressesController.destroy"
+    },
+    {
+      "caller": "app/views/ip_addresses/edit.html.haml:7",
+      "module": ".",
+      "method": "GET",
+      "path": "/ip_pools",
+      "handler": "app/controllers/ip_pools_controller.rb::IPPoolsController.index"
+    },
+    {
+      "caller": "app/views/ip_addresses/new.html.haml:7",
+      "module": ".",
+      "method": "GET",
+      "path": "/ip_pools",
+      "handler": "app/controllers/ip_pools_controller.rb::IPPoolsController.index"
+    },
+    {
+      "caller": "app/views/ip_pools/edit.html.haml:7",
+      "module": ".",
+      "method": "GET",
+      "path": "/ip_pools",
+      "handler": "app/controllers/ip_pools_controller.rb::IPPoolsController.index"
+    },
+    {
+      "caller": "app/views/ip_pools/new.html.haml:5",
+      "module": ".",
+      "method": "GET",
+      "path": "/ip_pools",
+      "handler": "app/controllers/ip_pools_controller.rb::IPPoolsController.index"
+    },
+    {
+      "caller": "app/views/ip_pools/_form.html.haml:1",
+      "module": ".",
+      "method": "POST",
+      "path": "/ip_pools",
+      "handler": "app/controllers/ip_pools_controller.rb::IPPoolsController.create"
+    },
+    {
+      "caller": "app/views/ip_pools/_form.html.haml:1",
+      "module": ".",
+      "method": "PATCH",
+      "path": "/ip_pools/:id",
+      "handler": "app/controllers/ip_pools_controller.rb::IPPoolsController.update"
+    },
+    {
+      "caller": "app/views/ip_pools/_form.html.haml:24",
+      "module": ".",
+      "method": "GET",
+      "path": "/ip_pools/:ip_pool_id/ip_addresses/:id/edit",
+      "handler": "app/controllers/ip_addresses_controller.rb::IPAddressesController"
+    },
+    {
+      "caller": "app/views/ip_pools/_form.html.haml:28",
+      "module": ".",
+      "method": "GET",
+      "path": "/ip_pools/:ip_pool_id/ip_addresses/new",
+      "handler": "app/controllers/ip_addresses_controller.rb::IPAddressesController.new"
+    },
+    {
+      "caller": "app/views/ip_pools/_form.html.haml:35",
+      "module": ".",
+      "method": "DELETE",
+      "path": "/ip_pools/:id",
+      "handler": "app/controllers/ip_pools_controller.rb::IPPoolsController.destroy"
+    },
+    {
+      "caller": "app/views/ip_pools/index.html.haml:15",
+      "module": ".",
+      "method": "GET",
+      "path": "/ip_pools/new",
+      "handler": "app/controllers/ip_pools_controller.rb::IPPoolsController.new"
+    },
+    {
+      "caller": "app/views/ip_pools/index.html.haml:24",
+      "module": ".",
+      "method": "GET",
+      "path": "/ip_pools/:id/edit",
+      "handler": "app/controllers/ip_pools_controller.rb::IPPoolsController"
+    },
+    {
+      "caller": "app/views/ip_pools/index.html.haml:27",
+      "module": ".",
+      "method": "GET",
+      "path": "/ip_pools/new",
+      "handler": "app/controllers/ip_pools_controller.rb::IPPoolsController.new"
+    },
+    {
+      "caller": "app/views/ip_pool_rules/_form.html.haml:2",
+      "module": ".",
+      "method": "POST",
+      "path": "/org/:org_permalink/servers/:server_id/ip_pool_rules",
+      "handler": "app/controllers/ip_pool_rules_controller.rb::IPPoolRulesController.create"
+    },
+    {
+      "caller": "app/views/ip_pool_rules/_form.html.haml:2",
+      "module": ".",
+      "method": "PATCH",
+      "path": "/org/:org_permalink/servers/:server_id/ip_pool_rules/:id",
+      "handler": "app/controllers/ip_pool_rules_controller.rb::IPPoolRulesController.update"
+    },
+    {
+      "caller": "app/views/ip_pool_rules/_form.html.haml:35",
+      "module": ".",
+      "method": "DELETE",
+      "path": "/org/:org_permalink/servers/:server_id/ip_pool_rules/:id",
+      "handler": "app/controllers/ip_pool_rules_controller.rb::IPPoolRulesController.destroy"
+    },
+    {
+      "caller": "app/views/ip_pool_rules/index.html.haml:38",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/ip_pool_rules/new",
+      "handler": "app/controllers/ip_pool_rules_controller.rb::IPPoolRulesController.new"
+    },
+    {
+      "caller": "app/views/ip_pool_rules/index.html.haml:44",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/ip_pool_rules/:id/edit",
+      "handler": "app/controllers/ip_pool_rules_controller.rb::IPPoolRulesController"
+    },
+    {
+      "caller": "app/views/ip_pool_rules/index.html.haml:65",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/ip_pool_rules/new",
+      "handler": "app/controllers/ip_pool_rules_controller.rb::IPPoolRulesController.new"
+    },
+    {
+      "caller": "app/views/ip_pool_rules/_form.html.haml:2",
+      "module": ".",
+      "method": "POST",
+      "path": "/org/:org_permalink/ip_pool_rules",
+      "handler": "app/controllers/ip_pool_rules_controller.rb::IPPoolRulesController.create"
+    },
+    {
+      "caller": "app/views/ip_pool_rules/_form.html.haml:2",
+      "module": ".",
+      "method": "PATCH",
+      "path": "/org/:org_permalink/ip_pool_rules/:id",
+      "handler": "app/controllers/ip_pool_rules_controller.rb::IPPoolRulesController.update"
+    },
+    {
+      "caller": "app/views/ip_pool_rules/_form.html.haml:35",
+      "module": ".",
+      "method": "DELETE",
+      "path": "/org/:org_permalink/ip_pool_rules/:id",
+      "handler": "app/controllers/ip_pool_rules_controller.rb::IPPoolRulesController.destroy"
+    },
+    {
+      "caller": "app/views/ip_pool_rules/index.html.haml:31",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/ip_pool_rules/new",
+      "handler": "app/controllers/ip_pool_rules_controller.rb::IPPoolRulesController.new"
+    },
+    {
+      "caller": "app/views/ip_pool_rules/index.html.haml:44",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/ip_pool_rules/:id/edit",
+      "handler": "app/controllers/ip_pool_rules_controller.rb::IPPoolRulesController"
+    },
+    {
+      "caller": "app/views/ip_pool_rules/index.html.haml:65",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/ip_pool_rules/new",
+      "handler": "app/controllers/ip_pool_rules_controller.rb::IPPoolRulesController.new"
+    },
+    {
+      "caller": "app/views/organization_ip_pools/_nav.html.haml:3",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/ip_pools",
+      "handler": "app/controllers/organization_ip_pools_controller.rb::OrganizationIPPoolsController.index"
+    },
+    {
+      "caller": "app/views/organization_ip_pools/_nav.html.haml:4",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/ip_pool_rules",
+      "handler": "app/controllers/ip_pool_rules_controller.rb::IPPoolRulesController.index"
+    },
+    {
+      "caller": "app/views/organization_ip_pools/index.html.haml:20",
+      "module": ".",
+      "method": "PUT",
+      "path": "/org/:org_permalink/ip_pools/assignments",
+      "handler": "app/controllers/organization_ip_pools_controller.rb::OrganizationIPPoolsController.assignments"
+    },
+    {
+      "caller": "app/views/layouts/application.html.haml:30",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink",
+      "handler": "app/controllers/servers_controller.rb::ServersController.index"
+    },
+    {
+      "caller": "app/views/layouts/application.html.haml:32",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink",
+      "handler": "app/controllers/servers_controller.rb::ServersController.index"
+    },
+    {
+      "caller": "app/views/layouts/application.html.haml:39",
+      "module": ".",
+      "method": "GET",
+      "path": "/",
+      "handler": "app/util/health_server.rb::HealthServer.root"
+    },
+    {
+      "caller": "app/views/organizations/_nav.html.haml:3",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink",
+      "handler": "app/controllers/servers_controller.rb::ServersController.index"
+    },
+    {
+      "caller": "app/views/organizations/_nav.html.haml:4",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/domains",
+      "handler": "app/controllers/domains_controller.rb::DomainsController.index"
+    },
+    {
+      "caller": "app/views/organizations/_nav.html.haml:5",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/settings",
+      "handler": "app/controllers/organizations_controller.rb::OrganizationsController.edit"
+    },
+    {
+      "caller": "app/views/organizations/_nav.html.haml:7",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/ip_pools",
+      "handler": "app/controllers/organization_ip_pools_controller.rb::OrganizationIPPoolsController.index"
+    },
+    {
+      "caller": "app/views/organizations/_nav.html.haml:9",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/delete",
+      "handler": "app/controllers/organizations_controller.rb::OrganizationsController"
+    },
+    {
+      "caller": "app/views/organizations/delete.html.haml:18",
+      "module": ".",
+      "method": "DELETE",
+      "path": "/org/:org_permalink/delete",
+      "handler": "app/controllers/organizations_controller.rb::OrganizationsController.destroy"
+    },
+    {
+      "caller": "app/views/organizations/edit.html.haml:13",
+      "module": ".",
+      "method": "PATCH",
+      "path": "/org/:org_permalink/settings",
+      "handler": "app/controllers/organizations_controller.rb::OrganizationsController.update"
+    },
+    {
+      "caller": "app/views/organizations/index.html.haml:15",
+      "module": ".",
+      "method": "GET",
+      "path": "/organizations/new",
+      "handler": "app/controllers/organizations_controller.rb::OrganizationsController.new"
+    },
+    {
+      "caller": "app/views/organizations/index.html.haml:29",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink",
+      "handler": "app/controllers/servers_controller.rb::ServersController.index"
+    },
+    {
+      "caller": "app/views/organizations/index.html.haml:33",
+      "module": ".",
+      "method": "GET",
+      "path": "/organizations/new",
+      "handler": "app/controllers/organizations_controller.rb::OrganizationsController.new"
+    },
+    {
+      "caller": "app/views/organizations/new.html.haml:8",
+      "module": ".",
+      "method": "POST",
+      "path": "/organizations",
+      "handler": "app/controllers/organizations_controller.rb::OrganizationsController.create"
+    },
+    {
+      "caller": "app/views/organizations/new.html.haml:25",
+      "module": ".",
+      "method": "GET",
+      "path": "/",
+      "handler": "app/util/health_server.rb::HealthServer.root"
+    },
+    {
+      "caller": "app/views/servers/_form.html.haml:1",
+      "module": ".",
+      "method": "POST",
+      "path": "/org/:org_permalink/servers",
+      "handler": "app/controllers/servers_controller.rb::ServersController.create"
+    },
+    {
+      "caller": "app/views/servers/_form.html.haml:1",
+      "module": ".",
+      "method": "PATCH",
+      "path": "/org/:org_permalink/servers/:id",
+      "handler": "app/controllers/servers_controller.rb::ServersController.update"
+    },
+    {
+      "caller": "app/views/servers/_form.html.haml:62",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink",
+      "handler": "app/controllers/servers_controller.rb::ServersController.index"
+    },
+    {
+      "caller": "app/views/servers/_header.html.haml:14",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/domains",
+      "handler": "app/controllers/domains_controller.rb::DomainsController.index"
+    },
+    {
+      "caller": "app/views/servers/_header.html.haml:16",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/domains",
+      "handler": "app/controllers/domains_controller.rb::DomainsController.index"
+    },
+    {
+      "caller": "app/views/servers/_header.html.haml:23",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/messages/held",
+      "handler": "app/controllers/messages_controller.rb::MessagesController.held"
+    },
+    {
+      "caller": "app/views/servers/_header.html.haml:25",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:id/queue",
+      "handler": "app/controllers/servers_controller.rb::ServersController.queue"
+    },
+    {
+      "caller": "app/views/servers/_header.html.haml:27",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/messages/outgoing",
+      "handler": "app/controllers/messages_controller.rb::MessagesController.outgoing"
+    },
+    {
+      "caller": "app/views/servers/_header.html.haml:29",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:id/retention",
+      "handler": "app/controllers/servers_controller.rb::ServersController"
+    },
+    {
+      "caller": "app/views/servers/_header.html.haml:54",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:id",
+      "handler": "app/controllers/servers_controller.rb::ServersController.show"
+    },
+    {
+      "caller": "app/views/servers/_settings_header.html.haml:3",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:id/edit",
+      "handler": "app/controllers/servers_controller.rb::ServersController"
+    },
+    {
+      "caller": "app/views/servers/_settings_header.html.haml:4",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:id/spam",
+      "handler": "app/controllers/servers_controller.rb::ServersController"
+    },
+    {
+      "caller": "app/views/servers/_settings_header.html.haml:5",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:id/retention",
+      "handler": "app/controllers/servers_controller.rb::ServersController"
+    },
+    {
+      "caller": "app/views/servers/_settings_header.html.haml:6",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:id/limits",
+      "handler": "app/controllers/servers_controller.rb::ServersController"
+    },
+    {
+      "caller": "app/views/servers/_settings_header.html.haml:8",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/ip_pool_rules",
+      "handler": "app/controllers/ip_pool_rules_controller.rb::IPPoolRulesController.index"
+    },
+    {
+      "caller": "app/views/servers/_settings_header.html.haml:10",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:id/advanced",
+      "handler": "app/controllers/servers_controller.rb::ServersController"
+    },
+    {
+      "caller": "app/views/servers/_settings_header.html.haml:11",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:id/delete",
+      "handler": "app/controllers/servers_controller.rb::ServersController"
+    },
+    {
+      "caller": "app/views/servers/advanced.html.haml:9",
+      "module": ".",
+      "method": "PATCH",
+      "path": "/org/:org_permalink/servers/:id",
+      "handler": "app/controllers/servers_controller.rb::ServersController.update"
+    },
+    {
+      "caller": "app/views/servers/advanced.html.haml:65",
+      "module": ".",
+      "method": "POST",
+      "path": "/org/:org_permalink/servers/:id/unsuspend",
+      "handler": "app/controllers/servers_controller.rb::ServersController.unsuspend"
+    },
+    {
+      "caller": "app/views/servers/advanced.html.haml:70",
+      "module": ".",
+      "method": "POST",
+      "path": "/org/:org_permalink/servers/:id/suspend",
+      "handler": "app/controllers/servers_controller.rb::ServersController.suspend"
+    },
+    {
+      "caller": "app/views/servers/delete.html.haml:15",
+      "module": ".",
+      "method": "DELETE",
+      "path": "/org/:org_permalink/servers/:id",
+      "handler": "app/controllers/servers_controller.rb::ServersController.destroy"
+    },
+    {
+      "caller": "app/views/servers/spam.html.haml:12",
+      "module": ".",
+      "method": "PATCH",
+      "path": "/org/:org_permalink/servers/:id",
+      "handler": "app/controllers/servers_controller.rb::ServersController.update"
+    },
+    {
+      "caller": "app/views/servers/index.html.haml:18",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/new",
+      "handler": "app/controllers/servers_controller.rb::ServersController.new"
+    },
+    {
+      "caller": "app/views/servers/index.html.haml:26",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:id",
+      "handler": "app/controllers/servers_controller.rb::ServersController.show"
+    },
+    {
+      "caller": "app/views/servers/index.html.haml:35",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/new",
+      "handler": "app/controllers/servers_controller.rb::ServersController.new"
+    },
+    {
+      "caller": "app/views/servers/show.html.haml:12",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/help/outgoing",
+      "handler": "app/controllers/help_controller.rb::HelpController.outgoing"
+    },
+    {
+      "caller": "app/views/servers/show.html.haml:13",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/help/incoming",
+      "handler": "app/controllers/help_controller.rb::HelpController"
+    },
+    {
+      "caller": "app/views/servers/show.html.haml:44",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:id/queue",
+      "handler": "app/controllers/servers_controller.rb::ServersController.queue"
+    },
+    {
+      "caller": "app/views/servers/show.html.haml:45",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/messages/outgoing",
+      "handler": "app/controllers/messages_controller.rb::MessagesController.outgoing"
+    },
+    {
+      "caller": "app/views/messages/_deliveries.html.haml:8",
+      "module": ".",
+      "method": "POST",
+      "path": "/org/:org_permalink/servers/:server_id/messages/:id/retry",
+      "handler": "app/controllers/messages_controller.rb::MessagesController.retry"
+    },
+    {
+      "caller": "app/views/messages/_deliveries.html.haml:16",
+      "module": ".",
+      "method": "POST",
+      "path": "/org/:org_permalink/servers/:server_id/messages/:id/retry",
+      "handler": "app/controllers/messages_controller.rb::MessagesController.retry"
+    },
+    {
+      "caller": "app/views/messages/_deliveries.html.haml:17",
+      "module": ".",
+      "method": "POST",
+      "path": "/org/:org_permalink/servers/:server_id/messages/:id/cancel_hold",
+      "handler": "app/controllers/messages_controller.rb::MessagesController.cancel_hold"
+    },
+    {
+      "caller": "app/views/messages/_deliveries.html.haml:21",
+      "module": ".",
+      "method": "POST",
+      "path": "/org/:org_permalink/servers/:server_id/messages/:id/retry",
+      "handler": "app/controllers/messages_controller.rb::MessagesController.retry"
+    },
+    {
+      "caller": "app/views/messages/_deliveries.html.haml:25",
+      "module": ".",
+      "method": "POST",
+      "path": "/org/:org_permalink/servers/:server_id/messages/:id/retry",
+      "handler": "app/controllers/messages_controller.rb::MessagesController.retry"
+    },
+    {
+      "caller": "app/views/messages/_deliveries.html.haml:52",
+      "module": ".",
+      "method": "DELETE",
+      "path": "/org/:org_permalink/servers/:server_id/messages/:id/remove_from_queue",
+      "handler": "app/controllers/messages_controller.rb::MessagesController.remove_from_queue"
+    },
+    {
+      "caller": "app/views/messages/_header.html.haml:3",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/messages/outgoing",
+      "handler": "app/controllers/messages_controller.rb::MessagesController.outgoing"
+    },
+    {
+      "caller": "app/views/messages/_list.html.haml:27",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/messages/:id",
+      "handler": "app/controllers/messages_controller.rb::MessagesController"
+    },
+    {
+      "caller": "app/views/messages/_message_header.html.haml:13",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/messages/outgoing",
+      "handler": "app/controllers/messages_controller.rb::MessagesController.outgoing"
+    },
+    {
+      "caller": "app/views/messages/_message_header.html.haml:13",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/messages/incoming",
+      "handler": "app/controllers/messages_controller.rb::MessagesController.incoming"
+    },
+    {
+      "caller": "app/views/messages/_message_header.html.haml:21",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/messages/outgoing",
+      "handler": "app/controllers/messages_controller.rb::MessagesController.outgoing"
+    },
+    {
+      "caller": "app/views/messages/_message_header.html.haml:21",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/messages/incoming",
+      "handler": "app/controllers/messages_controller.rb::MessagesController.incoming"
+    },
+    {
+      "caller": "app/views/messages/_message_header.html.haml:23",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/messages/outgoing",
+      "handler": "app/controllers/messages_controller.rb::MessagesController.outgoing"
+    },
+    {
+      "caller": "app/views/messages/_message_header.html.haml:23",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/messages/incoming",
+      "handler": "app/controllers/messages_controller.rb::MessagesController.incoming"
+    },
+    {
+      "caller": "app/views/messages/_message_header.html.haml:30",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/messages/:id",
+      "handler": "app/controllers/messages_controller.rb::MessagesController"
+    },
+    {
+      "caller": "app/views/messages/_message_header.html.haml:31",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/messages/:id/activity",
+      "handler": "app/controllers/messages_controller.rb::MessagesController.activity"
+    },
+    {
+      "caller": "app/views/messages/_message_header.html.haml:32",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/messages/:id/headers",
+      "handler": "app/controllers/messages_controller.rb::MessagesController"
+    },
+    {
+      "caller": "app/views/messages/_message_header.html.haml:33",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/messages/:id/spam_checks",
+      "handler": "app/controllers/messages_controller.rb::MessagesController.spam_checks"
+    },
+    {
+      "caller": "app/views/messages/_message_header.html.haml:34",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/messages/:id/plain",
+      "handler": "app/controllers/messages_controller.rb::MessagesController"
+    },
+    {
+      "caller": "app/views/messages/_message_header.html.haml:35",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/messages/:id/html",
+      "handler": "app/controllers/messages_controller.rb::MessagesController"
+    },
+    {
+      "caller": "app/views/messages/_message_header.html.haml:36",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/messages/:id/attachments",
+      "handler": "app/controllers/messages_controller.rb::MessagesController"
+    },
+    {
+      "caller": "app/views/messages/_search.html.haml:1",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/messages/outgoing",
+      "handler": "app/controllers/messages_controller.rb::MessagesController.outgoing",
+      "kind": "remote GET form"
+    },
+    {
+      "caller": "app/views/messages/_search.html.haml:1",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/messages/incoming",
+      "handler": "app/controllers/messages_controller.rb::MessagesController.incoming",
+      "kind": "remote GET form"
+    },
+    {
+      "caller": "app/views/messages/attachments.html.haml:20",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/messages/:id/attachment",
+      "handler": "app/controllers/messages_controller.rb::MessagesController.attachment"
+    },
+    {
+      "caller": "app/views/messages/html.html.haml:17",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/messages/:id/html_raw",
+      "handler": "app/controllers/messages_controller.rb::MessagesController.html_raw",
+      "kind": "sandboxed iframe"
+    },
+    {
+      "caller": "app/views/messages/incoming.html.haml:15",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/messages/incoming",
+      "handler": "app/controllers/messages_controller.rb::MessagesController.incoming"
+    },
+    {
+      "caller": "app/views/messages/new.html.haml:14",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/messages/new",
+      "handler": "app/controllers/messages_controller.rb::MessagesController.new"
+    },
+    {
+      "caller": "app/views/messages/new.html.haml:18",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/messages/new",
+      "handler": "app/controllers/messages_controller.rb::MessagesController.new"
+    },
+    {
+      "caller": "app/views/messages/show.html.haml:15",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/messages/:id/spam_checks",
+      "handler": "app/controllers/messages_controller.rb::MessagesController.spam_checks"
+    },
+    {
+      "caller": "app/views/messages/show.html.haml:19",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/messages/outgoing",
+      "handler": "app/controllers/messages_controller.rb::MessagesController.outgoing"
+    },
+    {
+      "caller": "app/views/messages/show.html.haml:19",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/messages/incoming",
+      "handler": "app/controllers/messages_controller.rb::MessagesController.incoming"
+    },
+    {
+      "caller": "app/views/messages/show.html.haml:34",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/routes/:id/edit",
+      "handler": "app/controllers/routes_controller.rb::RoutesController"
+    },
+    {
+      "caller": "app/views/messages/show.html.haml:41",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/domains",
+      "handler": "app/controllers/domains_controller.rb::DomainsController.index"
+    },
+    {
+      "caller": "app/views/messages/show.html.haml:56",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/domains",
+      "handler": "app/controllers/domains_controller.rb::DomainsController.index"
+    },
+    {
+      "caller": "app/views/messages/show.html.haml:49",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/credentials/:id/edit",
+      "handler": "app/controllers/credentials_controller.rb::CredentialsController"
+    },
+    {
+      "caller": "app/views/messages/suppressions.html.haml:22",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/messages/outgoing",
+      "handler": "app/controllers/messages_controller.rb::MessagesController.outgoing"
+    },
+    {
+      "caller": "app/views/users/_form.html.haml:1",
+      "module": ".",
+      "method": "POST",
+      "path": "/users",
+      "handler": "app/controllers/users_controller.rb::UsersController.create"
+    },
+    {
+      "caller": "app/views/users/_form.html.haml:1",
+      "module": ".",
+      "method": "PATCH",
+      "path": "/users/:id",
+      "handler": "app/controllers/users_controller.rb::UsersController.update"
+    },
+    {
+      "caller": "app/views/users/_form.html.haml:58",
+      "module": ".",
+      "method": "GET",
+      "path": "/users",
+      "handler": "app/controllers/users_controller.rb::UsersController.index"
+    },
+    {
+      "caller": "app/views/users/index.html.haml:23",
+      "module": ".",
+      "method": "GET",
+      "path": "/users/:id/edit",
+      "handler": "app/controllers/users_controller.rb::UsersController.edit"
+    },
+    {
+      "caller": "app/views/users/index.html.haml:24",
+      "module": ".",
+      "method": "DELETE",
+      "path": "/users/:id",
+      "handler": "app/controllers/users_controller.rb::UsersController.destroy"
+    },
+    {
+      "caller": "app/views/users/index.html.haml:26",
+      "module": ".",
+      "method": "GET",
+      "path": "/users/new",
+      "handler": "app/controllers/users_controller.rb::UsersController.new"
+    },
+    {
+      "caller": "app/views/users/edit.html.haml:6",
+      "module": ".",
+      "method": "GET",
+      "path": "/users",
+      "handler": "app/controllers/users_controller.rb::UsersController.index"
+    },
+    {
+      "caller": "app/views/users/new.html.haml:6",
+      "module": ".",
+      "method": "GET",
+      "path": "/users",
+      "handler": "app/controllers/users_controller.rb::UsersController.index"
+    },
+    {
+      "caller": "app/views/sessions/finish_password_reset.html.haml:18",
+      "module": ".",
+      "method": "GET",
+      "path": "/login",
+      "handler": "app/controllers/sessions_controller.rb::SessionsController"
+    },
+    {
+      "caller": "app/views/app_mailer/password_reset.text.erb:5",
+      "module": ".",
+      "method": "GET",
+      "path": "/login/reset/:token",
+      "handler": "app/controllers/sessions_controller.rb::SessionsController.finish_password_reset",
+      "kind": "link in an e-mail"
+    },
+    {
+      "caller": "app/views/app_mailer/server_send_limit_approaching.text.erb:12",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:id",
+      "handler": "app/controllers/servers_controller.rb::ServersController.show",
+      "kind": "link in an e-mail"
+    },
+    {
+      "caller": "app/views/app_mailer/server_send_limit_exceeded.text.erb:12",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:id",
+      "handler": "app/controllers/servers_controller.rb::ServersController.show",
+      "kind": "link in an e-mail"
+    },
+    {
+      "caller": "lib/postal/message_parser.rb:110",
+      "module": ".",
+      "method": "GET",
+      "path": "/:server_token/:link_token",
+      "handler": "lib/tracking_middleware.rb::TrackingMiddleware.dispatch_redirect_request",
+      "kind": "link rewritten into the outgoing message"
+    },
+    {
+      "caller": "lib/postal/message_parser.rb:123",
+      "module": ".",
+      "method": "GET",
+      "path": "/:server_token/:link_token",
+      "handler": "lib/tracking_middleware.rb::TrackingMiddleware.dispatch_redirect_request",
+      "kind": "link rewritten into the outgoing message"
+    },
+    {
+      "caller": "lib/postal/message_parser.rb:140",
+      "module": ".",
+      "method": "GET",
+      "path": "/img/:server_token/:message_token",
+      "handler": "lib/tracking_middleware.rb::TrackingMiddleware.dispatch_image_request",
+      "kind": "pixel inserted into the outgoing HTML message"
+    },
+    {
       "caller": "spec/apis/legacy_api/send/message_spec.rb:9",
       "module": ".",
       "method": "POST",
@@ -3515,6 +5756,27 @@
       "path": "/img/:server_token/:message_token",
       "handler": "lib/tracking_middleware.rb::TrackingMiddleware.dispatch_image_request",
       "kind": "Rack test"
+    },
+    {
+      "caller": "app/helpers/application_helper.rb:9",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:server_id/messages/:id",
+      "handler": "app/controllers/messages_controller.rb::MessagesController"
+    },
+    {
+      "caller": "app/views/servers/_sidebar.html.haml:11",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:id",
+      "handler": "app/controllers/servers_controller.rb::ServersController.show"
+    },
+    {
+      "caller": "app/views/servers/index.html.haml:25",
+      "module": ".",
+      "method": "GET",
+      "path": "/org/:org_permalink/servers/:id",
+      "handler": "app/controllers/servers_controller.rb::ServersController.show"
     }
   ],
   "external_calls": [
@@ -3538,9 +5800,17 @@
       "what": "direct Mysql2 count query on queued_messages"
     },
     {
-      "caller": "app/lib/smtp_client/endpoint.rb:55",
+      "caller": "app/lib/smtp_client/endpoint.rb:85",
       "to": "External SMTP servers",
-      "what": "outbound SMTP/STARTTLS/TLS connection and send_message",
+      "what": "opens the outbound SMTP session, with STARTTLS or TLS when the endpoint asks for it",
+      "used_by": [
+        "app/senders/smtp_sender.rb:188"
+      ]
+    },
+    {
+      "caller": "app/lib/smtp_client/endpoint.rb:104",
+      "to": "External SMTP servers",
+      "what": "sends the raw message over the open SMTP session",
       "used_by": [
         "app/senders/smtp_sender.rb:89",
         "app/lib/message_dequeuer/outgoing_message_processor.rb:142",
@@ -3561,7 +5831,7 @@
       ]
     },
     {
-      "caller": "lib/postal/http.rb:58",
+      "caller": "lib/postal/http.rb:69",
       "to": "Customer webhook and HTTP endpoints",
       "method": "POST",
       "what": "SSRF-guarded, RSA-signed HTTP POST for webhooks and HTTP routing endpoints",
@@ -3587,7 +5857,7 @@
       "what": "host resolution prior to SSRF IP-range validation and connection pinning"
     },
     {
-      "caller": "lib/postal/message_inspectors/rspamd.rb:36",
+      "caller": "lib/postal/message_inspectors/rspamd.rb:58",
       "to": "Rspamd",
       "method": "POST",
       "path": "/checkv2",
@@ -3627,22 +5897,19 @@
       "used_by": [
         "app/lib/worker/process.rb:289",
         "app/lib/smtp_server/server.rb:140",
+        "app/lib/smtp_server/server.rb:260",
+        "app/lib/message_dequeuer/base.rb:94",
         "lib/tracking_middleware.rb:48",
         "lib/postal/message_parser.rb:60"
       ]
     },
     {
-      "caller": "lib/postal/config.rb:133",
+      "caller": "lib/postal/config.rb:136",
       "to": "graylog",
       "what": "GELF log notifications when GELF_HOST is configured",
       "used_by": [
         "lib/postal/config.rb:87"
       ]
-    },
-    {
-      "caller": "app/models/user_invite.rb:37",
-      "to": "gravatar",
-      "what": "Gravatar avatar URL on legacy UserInvite model"
     },
     {
       "caller": "Dockerfile:1",
@@ -3667,7 +5934,32 @@
     {
       "caller": ".github/workflows/ci.yml:36",
       "to": "GitHub Container Registry",
-      "what": "push and pull of CI and release Postal images to ghcr.io"
+      "what": "push of the CI image for each commit"
+    },
+    {
+      "caller": ".github/workflows/ci.yml:55",
+      "to": "GitHub Container Registry",
+      "what": "pull of the CI image by the test job"
+    },
+    {
+      "caller": ".github/workflows/ci.yml:102",
+      "to": "GitHub Container Registry",
+      "what": "push of the latest or branch image"
+    },
+    {
+      "caller": ".github/workflows/ci.yml:129",
+      "to": "GitHub Container Registry",
+      "what": "push of the stable and versioned images after a release"
+    },
+    {
+      "caller": ".github/workflows/ci.yml:15",
+      "to": "github",
+      "what": "release-please opens the release pull request and creates the tag and the GitHub release"
+    },
+    {
+      "caller": ".github/workflows/close.yml:13",
+      "to": "github",
+      "what": "marks and closes stale issues and pull requests"
     }
   ],
   "stores": {
@@ -3682,12 +5974,14 @@
         "app/controllers/organizations_controller.rb::OrganizationsController.create",
         "app/controllers/organizations_controller.rb::OrganizationsController.update",
         "app/controllers/organizations_controller.rb::OrganizationsController.destroy",
-        "app/scheduled_tasks/action_deletions_scheduled_task.rb::ActionDeletionsScheduledTask.call"
+        "app/scheduled_tasks/action_deletions_scheduled_task.rb::ActionDeletionsScheduledTask.call",
+        "app/models/organization.rb::Organization.make_owner"
       ],
       "reads": [
         "app/controllers/organizations_controller.rb::OrganizationsController.index",
         "app/controllers/concerns/within_organization.rb::WithinOrganization.organization",
-        "app/models/user.rb::User.organizations_scope"
+        "app/models/user.rb::User.organizations_scope",
+        "app/controllers/organizations_controller.rb::OrganizationsController.organization"
       ]
     },
     "main_db/servers": {
@@ -3712,7 +6006,11 @@
         "app/controllers/servers_controller.rb::ServersController.show",
         "app/lib/smtp_server/client.rb::Client.rcpt_to",
         "lib/tracking_middleware.rb::TrackingMiddleware.get_message_db_from_server_token",
-        "app/scheduled_tasks/send_notifications_scheduled_task.rb::SendNotificationsScheduledTask.call"
+        "app/scheduled_tasks/send_notifications_scheduled_task.rb::SendNotificationsScheduledTask.call",
+        "app/controllers/legacy_api/base_controller.rb::BaseController.authenticate_as_server",
+        "app/lib/message_dequeuer/outgoing_message_processor.rb::OutgoingMessageProcessor.check_send_limits",
+        "app/scheduled_tasks/process_message_retention_scheduled_task.rb::ProcessMessageRetentionScheduledTask.call",
+        "lib/tasks/postal.rake"
       ]
     },
     "main_db/users": {
@@ -3802,7 +6100,9 @@
         "app/controllers/domains_controller.rb::DomainsController.verify",
         "app/controllers/domains_controller.rb::DomainsController.regenerate_dkim",
         "app/controllers/domains_controller.rb::DomainsController.cancel_dkim_regeneration",
-        "app/models/concerns/has_dns_checks.rb::HasDNSChecks.check_dns"
+        "app/models/concerns/has_dns_checks.rb::HasDNSChecks.check_dns",
+        "app/models/domain.rb::Domain.verify_with_dns",
+        "app/models/domain.rb::Domain.mark_as_verified"
       ],
       "reads": [
         "app/controllers/domains_controller.rb::DomainsController.index",
@@ -3858,7 +6158,8 @@
         "app/controllers/legacy_api/base_controller.rb::BaseController.authenticate_as_server",
         "app/lib/smtp_server/client.rb::Client.authenticate",
         "app/lib/smtp_server/client.rb::Client.auth_cram_md5",
-        "app/lib/smtp_server/client.rb::Client.rcpt_to"
+        "app/lib/smtp_server/client.rb::Client.rcpt_to",
+        "app/controllers/help_controller.rb::HelpController.outgoing"
       ]
     },
     "main_db/routes": {
@@ -3871,7 +6172,10 @@
       "writes": [
         "app/controllers/routes_controller.rb::RoutesController.create",
         "app/controllers/routes_controller.rb::RoutesController.update",
-        "app/controllers/routes_controller.rb::RoutesController.destroy"
+        "app/controllers/routes_controller.rb::RoutesController.destroy",
+        "app/models/http_endpoint.rb::HTTPEndpoint.update_routes",
+        "app/models/smtp_endpoint.rb::SMTPEndpoint.update_routes",
+        "app/models/address_endpoint.rb::AddressEndpoint.update_routes"
       ],
       "reads": [
         "app/controllers/routes_controller.rb::RoutesController.index",
@@ -3904,7 +6208,8 @@
       "writes": [
         "app/controllers/http_endpoints_controller.rb::HTTPEndpointsController.create",
         "app/controllers/http_endpoints_controller.rb::HTTPEndpointsController.update",
-        "app/controllers/http_endpoints_controller.rb::HTTPEndpointsController.destroy"
+        "app/controllers/http_endpoints_controller.rb::HTTPEndpointsController.destroy",
+        "app/models/http_endpoint.rb::HTTPEndpoint.mark_as_used"
       ],
       "reads": [
         "app/controllers/http_endpoints_controller.rb::HTTPEndpointsController.index",
@@ -3921,7 +6226,8 @@
       "writes": [
         "app/controllers/smtp_endpoints_controller.rb::SMTPEndpointsController.create",
         "app/controllers/smtp_endpoints_controller.rb::SMTPEndpointsController.update",
-        "app/controllers/smtp_endpoints_controller.rb::SMTPEndpointsController.destroy"
+        "app/controllers/smtp_endpoints_controller.rb::SMTPEndpointsController.destroy",
+        "app/models/smtp_endpoint.rb::SMTPEndpoint.mark_as_used"
       ],
       "reads": [
         "app/controllers/smtp_endpoints_controller.rb::SMTPEndpointsController.index",
@@ -3938,7 +6244,8 @@
       "writes": [
         "app/controllers/address_endpoints_controller.rb::AddressEndpointsController.create",
         "app/controllers/address_endpoints_controller.rb::AddressEndpointsController.update",
-        "app/controllers/address_endpoints_controller.rb::AddressEndpointsController.destroy"
+        "app/controllers/address_endpoints_controller.rb::AddressEndpointsController.destroy",
+        "app/models/address_endpoint.rb::AddressEndpoint.mark_as_used"
       ],
       "reads": [
         "app/controllers/address_endpoints_controller.rb::AddressEndpointsController.index",
@@ -3958,12 +6265,17 @@
         "app/models/queued_message.rb::QueuedMessage.batchable_messages",
         "app/models/queued_message.rb::QueuedMessage.retry_now",
         "app/controllers/messages_controller.rb::MessagesController.remove_from_queue",
-        "app/scheduled_tasks/tidy_queued_messages_task.rb::TidyQueuedMessagesTask.call"
+        "app/scheduled_tasks/tidy_queued_messages_task.rb::TidyQueuedMessagesTask.call",
+        "app/models/concerns/has_locking.rb::HasLocking.retry_later",
+        "app/models/concerns/has_locking.rb::HasLocking.unlock",
+        "app/lib/message_dequeuer/base.rb::Base.remove_from_queue"
       ],
       "reads": [
         "app/lib/worker/jobs/process_queued_messages_job.rb::ProcessQueuedMessagesJob.obtain_locked_messages",
         "app/controllers/servers_controller.rb::ServersController.queue",
-        "script/queue_size.rb"
+        "script/queue_size.rb",
+        "lib/postal/message_db/message.rb::Message.queued_message",
+        "app/models/server.rb::Server.queue_size"
       ]
     },
     "main_db/webhooks": {
@@ -4137,13 +6449,16 @@
         "lib/postal/message_db/message.rb::Message.update",
         "lib/postal/message_db/message.rb::Message.delete",
         "lib/tracking_middleware.rb::TrackingMiddleware.dispatch_redirect_request",
-        "lib/postal/message_db/provisioner.rb::Provisioner.remove_messages"
+        "lib/postal/message_db/provisioner.rb::Provisioner.remove_messages",
+        "lib/postal/message_db/provisioner.rb::Provisioner.remove_raw_table"
       ],
       "reads": [
         "lib/postal/message_db/message.rb::Message.find_one",
         "lib/postal/message_db/message.rb::Message.find",
         "app/controllers/messages_controller.rb::MessagesController.get_messages",
-        "app/controllers/legacy_api/messages_controller.rb::MessagesController.find_message"
+        "app/controllers/legacy_api/messages_controller.rb::MessagesController.find_message",
+        "app/scheduled_tasks/expire_held_messages_scheduled_task.rb::ExpireHeldMessagesScheduledTask.call",
+        "app/lib/message_dequeuer/outgoing_message_processor.rb::OutgoingMessageProcessor.add_recipient_to_suppression_list_on_too_many_hard_fails"
       ]
     },
     "message_db/raw-YYYY-MM-DD": {
@@ -4297,7 +6612,8 @@
         "lib/postal/message_db/live_stats.rb::LiveStats.increment"
       ],
       "reads": [
-        "lib/postal/message_db/live_stats.rb::LiveStats.total"
+        "lib/postal/message_db/live_stats.rb::LiveStats.total",
+        "app/models/server.rb::Server.send_volume"
       ]
     },
     "message_db/stats": {
@@ -4387,7 +6703,8 @@
         "spec/rails_helper.rb:3"
       ],
       "reads": [
-        "lib/postal/config.rb:49"
+        "lib/postal/config.rb:49",
+        "spec/rails_helper.rb:3"
       ]
     },
     {
@@ -4498,7 +6815,9 @@
         "lib/postal/config_schema.rb:114"
       ],
       "reads": [
-        "config/puma.rb:5"
+        "config/puma.rb:5",
+        "config/puma.rb:7",
+        "config/puma.rb:8"
       ]
     },
     {
@@ -4550,7 +6869,9 @@
         "lib/postal/config_schema.rb:516"
       ],
       "reads": [
-        "lib/postal/message_inspector.rb:27"
+        "lib/postal/message_inspector.rb:27",
+        "lib/postal/message_inspector.rb:29",
+        "lib/postal/message_inspector.rb:33"
       ]
     },
     {
@@ -4592,15 +6913,226 @@
       "reads": [
         "docker-compose.yml:3"
       ]
+    },
+    {
+      "key": "POSTAL_*",
+      "declared_in": [
+        "lib/postal/config_schema.rb:13"
+      ],
+      "reads": [
+        "lib/postal/config.rb:80",
+        "lib/postal/config.rb:128",
+        "config/application.rb:43",
+        "config/initializers/trusted_proxies.rb:4",
+        "app/senders/smtp_sender.rb:62",
+        "app/senders/smtp_sender.rb:244",
+        "app/lib/received_header.rb:6",
+        "app/lib/message_dequeuer/single_message_processor.rb:51",
+        "app/lib/message_dequeuer/initial_processor.rb:58",
+        "app/models/server.rb:75",
+        "app/models/domain.rb:196",
+        "app/models/queued_message.rb:43",
+        "lib/postal/message_db/message.rb:140",
+        "lib/postal/message_db/suppression_list.rb:12",
+        "lib/postal/http/address_guard.rb:193"
+      ]
+    },
+    {
+      "key": "DNS_*",
+      "declared_in": [
+        "lib/postal/config_schema.rb:337"
+      ],
+      "reads": [
+        "app/lib/dns_resolver.rb:115",
+        "app/lib/dns_resolver.rb:149",
+        "app/lib/dkim_header.rb:11",
+        "app/lib/dkim_header.rb:13",
+        "app/lib/smtp_client/endpoint.rb:143",
+        "app/lib/smtp_server/client.rb:327",
+        "app/lib/smtp_server/client.rb:344",
+        "app/models/domain.rb:87",
+        "app/models/domain.rb:160",
+        "app/models/domain.rb:202",
+        "app/models/concerns/has_dns_checks.rb:132",
+        "app/models/track_domain.rb:61",
+        "app/senders/smtp_sender.rb:148"
+      ]
+    },
+    {
+      "key": "SMTP_CLIENT_*",
+      "declared_in": [
+        "lib/postal/config_schema.rb:533"
+      ],
+      "reads": [
+        "app/lib/smtp_client/endpoint.rb:56",
+        "app/lib/smtp_client/endpoint.rb:57"
+      ]
+    },
+    {
+      "key": "SILENCE_POSTAL_CONFIG_MESSAGES",
+      "declared_in": [
+        "lib/postal/config.rb:43"
+      ],
+      "reads": [
+        "lib/postal/config.rb:43"
+      ],
+      "note": "script/default_dkim_record.rb:3 sets SILENCE_POSTAL_CONFIG_LOCATION_MESSAGE, a name nothing reads"
+    },
+    {
+      "key": "RAILS_GROUPS",
+      "declared_in": [
+        "Dockerfile:67"
+      ],
+      "reads": [
+        "config/application.rb:15"
+      ],
+      "note": "read by Rails.groups; adds the assets gem group while the image precompiles the assets"
+    },
+    {
+      "key": "VERSION / BRANCH",
+      "declared_in": [
+        "Dockerfile:49",
+        "Dockerfile:50",
+        ".github/workflows/ci.yml:108",
+        ".github/workflows/ci.yml:109"
+      ],
+      "reads": [
+        "Dockerfile:51"
+      ],
+      "note": "build arguments written to the VERSION and BRANCH files that lib/postal/config.rb:181 reads"
+    },
+    {
+      "key": "ANNOTATERB_SKIP_ON_DB_TASKS",
+      "declared_in": [
+        "lib/tasks/annotate_rb.rake:6"
+      ],
+      "reads": [
+        "lib/tasks/annotate_rb.rake:6"
+      ]
+    },
+    {
+      "key": "BUNDLE_GEMFILE / BUNDLER_VERSION",
+      "declared_in": [
+        "config/boot.rb:3",
+        "bin/bundle:21"
+      ],
+      "reads": [
+        "config/boot.rb:3",
+        "bin/bundle:21",
+        "bin/bundle:41"
+      ]
+    },
+    {
+      "key": "SILENCE_POSTAL_CONFIG_LOCATION_MESSAGE",
+      "kind": "environment variable",
+      "declared_in": [
+        "script/default_dkim_record.rb:3"
+      ],
+      "reads": [
+        "script/default_dkim_record.rb:3"
+      ]
+    },
+    {
+      "key": "BUNDLE_GEMFILE",
+      "kind": "environment variable",
+      "declared_in": [
+        "config/boot.rb:3"
+      ],
+      "reads": [
+        "config/boot.rb:3",
+        "bin/rspec:11",
+        "bin/bundle:41"
+      ]
+    },
+    {
+      "key": "BUNDLER_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        "bin/bundle:21"
+      ],
+      "reads": [
+        "bin/bundle:21"
+      ]
+    },
+    {
+      "key": "DEBUG",
+      "kind": "environment variable",
+      "declared_in": [
+        "docker/wait-for.sh:2"
+      ],
+      "reads": [
+        "docker/wait-for.sh:2"
+      ]
+    },
+    {
+      "key": "WAIT_FOR_TARGETS",
+      "kind": "environment variable",
+      "declared_in": [
+        "docker-compose.yml:19"
+      ],
+      "reads": [
+        "docker/wait-for.sh:49"
+      ]
+    },
+    {
+      "key": "WAIT_FOR_TIMEOUT",
+      "kind": "environment variable",
+      "declared_in": [
+        "docker-compose.yml:18"
+      ],
+      "reads": [
+        "docker/wait-for.sh:53"
+      ]
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yml:32",
+        ".github/workflows/ci.yml:54",
+        ".github/workflows/ci.yml:80",
+        ".github/workflows/ci.yml:124"
+      ],
+      "reads": [
+        ".github/workflows/ci.yml:32",
+        ".github/workflows/ci.yml:54",
+        ".github/workflows/ci.yml:80",
+        ".github/workflows/ci.yml:124"
+      ]
+    },
+    {
+      "key": "GITHUB_REF",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yml:85"
+      ],
+      "reads": [
+        ".github/workflows/ci.yml:85"
+      ]
+    },
+    {
+      "key": "GITHUB_OUTPUT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yml:89"
+      ],
+      "reads": [
+        ".github/workflows/ci.yml:89",
+        ".github/workflows/ci.yml:90",
+        ".github/workflows/ci.yml:92",
+        ".github/workflows/ci.yml:94",
+        ".github/workflows/ci.yml:96",
+        ".github/workflows/ci.yml:98"
+      ]
     }
   ],
   "gaps": [
     {
-      "what": "Rails RESTful resources blocks (config/routes.rb) generate standard index/new/create/show/edit/update/destroy routes (and PUT aliases alongside PATCH); only actions implemented by each controller or rendered via views are enumerated in entry_points.route (179 routes), while 22 standard new.html.haml/edit.html.haml CRUD form views across 11 resources (address_endpoints, credentials, http_endpoints, ip_addresses, ip_pool_rules, ip_pools, routes, smtp_endpoints, track_domains, users, webhooks) are omitted from entry_points.page and individual form/edit links are sampled in routes/action",
+      "what": "Rails resources blocks (config/routes.rb) also draw routes no controller action or view answers (for example GET /org/:org_permalink/servers/:server_id/messages, GET /users/:id or DELETE of a message); entry_points.route holds the 179 routes that an action or a view serves, and the PUT aliases that Rails adds beside each PATCH of a resource are not listed",
       "class": "framework_routing"
     },
     {
-      "what": "routes use Rails polymorphic array helpers such as form_tag [organization, @server, :messages] and link_to [:edit, organization, @server] plus UJS AJAX JSON redirect_to responses handled by app/assets/javascripts/application/elements/ajax.coffee",
+      "what": "views build their paths with Rails polymorphic array helpers such as form_tag [organization, @server, :messages] and link_to [:edit, organization, @server], where a missing @server gives the organization route; routes[] holds the links and forms of the views, resolved by hand to the declared route, while only 3 of the 91 redirects of the controllers and 8 of the calls of the request specs are listed",
       "class": "reverse_routing"
     },
     {
@@ -4624,7 +7156,7 @@
       "class": "dynamic_config"
     },
     {
-      "what": "UserController#new and #create (app/controllers/user_controller.rb:7-29) and UserInvite (app/models/user_invite.rb, including Gravatar avatar_url) have no routes in config/routes.rb",
+      "what": "UserController#new and #create (app/controllers/user_controller.rb:7-29) and UserInvite (app/models/user_invite.rb) have no route in config/routes.rb and nothing creates an invite; UserInvite#avatar_url, the only place that names Gravatar, has no caller, so Gravatar is not an external of the graph",
       "class": "no_caller_in_repository"
     },
     {
@@ -4632,12 +7164,16 @@
       "class": "no_caller_in_repository"
     },
     {
-      "what": "the 4 Legacy HTTP API routes (/api/v1/...) and /.well-known/jwks.json have no in-repo production client callers (only RSpec request specs under spec/apis/)",
+      "what": "the 4 legacy HTTP API routes (/api/v1/...) have no caller in the repository except the request specs under spec/apis/, and /.well-known/jwks.json, GET /ip, GET /organizations/:id/edit, PATCH and DELETE /organizations/:id, GET /org/:org_permalink/servers/:server_id/messages/:id/deliveries and the /health and /metrics paths of the health servers have no caller at all; /auth/oidc/callback is called by the browser on the redirect of the OpenID Connect provider; the edit, PATCH and DELETE of /organizations/:id also find no organization, because OrganizationsController#organization (app/controllers/organizations_controller.rb:61) reads only the org_permalink parameter",
       "class": "no_caller_in_repository"
     },
     {
-      "what": "docker/ci-config/signing.key is a tracked key file excluded from inspection and citations",
+      "what": "docker/ci-config/signing.key is a private key tracked in the repository, cited only by its first line in secrets.json",
       "class": "secret_in_source"
+    },
+    {
+      "what": "the database server is declared as MariaDB by docker-compose.yml:23 and the configuration schema, while CONTRIBUTING.md:7 asks for a MySQL server and the driver is mysql2; it is one server, written once as mariadb",
+      "class": "not_established"
     }
   ]
 }

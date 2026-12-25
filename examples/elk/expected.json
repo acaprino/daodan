@@ -61,13 +61,31 @@
    "name": "Netlify",
    "kind": "hosting",
    "evidence": "netlify.toml#L1"
+  },
+  {
+   "name": "Github Actions",
+   "kind": "ci",
+   "evidence": ".github/workflows/ci.yml#L17"
+  },
+  {
+   "name": "GitHub Container Registry",
+   "kind": "registry",
+   "evidence": ".github/workflows/docker.yml#L43"
+  },
+  {
+   "name": "Docker Hub",
+   "kind": "registry",
+   "evidence": "Dockerfile#L1"
+  },
+  {
+   "name": "GitHub",
+   "kind": "api",
+   "evidence": "scripts/avatars.ts#L25"
   }
  ],
  "unknown": [
   "languages",
   "excluded",
-  "units",
-  "workspace",
   "toolchains",
   "dependencies",
   "needs"
@@ -80,7 +98,7 @@
   "LibreTranslate is named only in a comment beside translateApi, an empty runtime setting",
   "better-sqlite3 in docs is the local store of Docus content, not a database service; the compose file starts only Elk's own container",
   "NUXT_GITHUB_CLIENT_ID and the other GitHub variables of .env.example are read by no source file",
-  "only frameworks and services are measured; the other facets are in unknown"
+  "only frameworks, services, units and the workspace are measured; the other facets are in unknown"
  ],
  "cases": [
   "service-from-config",
@@ -110,5 +128,13 @@
    ],
    "depends_on": []
   }
- ]
+ ],
+ "workspace": {
+  "tool": "pnpm",
+  "root": ".",
+  "manifest": "pnpm-workspace.yaml",
+  "members": [
+   "docs"
+  ]
+ }
 }

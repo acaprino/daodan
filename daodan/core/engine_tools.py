@@ -1,9 +1,10 @@
 """What the pass installs on first use into the shared directory, outside every project: indexers
-(`shared_engine_dir`), the Go and Rust toolchains, Maven artifacts, and the project's declared Python packages
-(`python_environment`), from manifests only and without running the project's code; with the machine's platform
+(`shared_engine_dir`), the Go and Rust toolchains, Maven artifacts, and an interpreter-only Python environment
+(`python_environment`) when parsing syntax newer than Daodan's interpreter; with the machine's platform
 and free memory, which decide what runs."""
 from __future__ import annotations
 
+import csv
 import hashlib
 import http.client
 import json
@@ -16,7 +17,7 @@ import time
 from pathlib import Path, PurePosixPath
 
 from daodan.core.embedding_worker import shared_cache_dir
-from daodan.core.indexers import python_prep
+from daodan.core.tree_scope import program
 
 
 def shared_engine_dir(name: str) -> Path:
@@ -27,8 +28,9 @@ def shared_engine_dir(name: str) -> Path:
 def free_memory() -> int | None:
     """Bytes of memory available to a new process, or None when the system does not say (macOS).
 
-    On Windows the smaller of free physical memory and free commit: a process gets only what the page file
-    can still back, which can be far less than the free physical memory. On Linux `MemAvailable`.
+    On Windows the smaller of free physical memory and free commit, since a process gets only what the page file
+    can still back, plus what the running engine's machine holds and does not use (`_engine_spare`). On Linux
+    `MemAvailable`, which counts the file cache as available.
     """
     if os.name == "nt":
         import ctypes
@@ -44,15 +46,69 @@ def free_memory() -> int | None:
         status.length = ctypes.sizeof(Status)
         if not ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(status)):
             return None
-        return min(status.available, status.page_free)
+        return min(status.available, status.page_free) + _engine_spare()
     try:
         with open("/proc/meminfo", encoding="ascii") as meminfo:
-            for row in meminfo:
-                if row.startswith("MemAvailable:"):
-                    return int(row.split()[1]) * 1024
-    except (OSError, ValueError):
-        pass
-    return None
+            return _meminfo(meminfo.read())["MemAvailable"]
+    except (OSError, ValueError, KeyError):
+        return None
+
+
+def _meminfo(text: str) -> dict[str, int]:
+    """The rows of Linux's `/proc/meminfo` that give a size, in bytes."""
+    rows = (row.split() for row in text.splitlines())
+    return {row[0].rstrip(":"): int(row[1]) * 1024 for row in rows if row[2:] == ["kB"]}
+
+
+def _engine_spare() -> int:
+    """Bytes Windows gave the WSL 2 machine of this analysis's engine that the machine does not use: the files it
+    caches and, for seconds, what was just freed. Windows counts them as used, and a container gets them at once. 0
+    where `_engine_machine` has no answer."""
+    machine = _engine_machine()
+    if machine is None:
+        return 0
+    cached = machine["MemAvailable"] - machine["MemFree"]
+    given = _wsl_machine() - (machine["MemTotal"] - machine["MemAvailable"])
+    return max(0, cached, given)
+
+
+def engine_room() -> int | None:
+    """Bytes the WSL 2 machine of this analysis's engine can still give its containers: by default it has half of the
+    PC's memory, so it can have less than `free_memory`. None on Linux, where the engine has the host's memory, and
+    where `_engine_machine` has no answer."""
+    machine = _engine_machine() if os.name == "nt" else None
+    return machine and machine["MemAvailable"]
+
+
+def _engine_machine() -> dict[str, int] | None:
+    """`/proc/meminfo` of the WSL 2 machine of this analysis's engine. None where the engine is not running, since
+    asking would start the machine, or where it does not answer."""
+    from daodan.core import container, node_preparation
+    if not node_preparation.engine_running():
+        return None
+    try:
+        answer = container.wsl(*container.distro_argv()[1:], "cat", "/proc/meminfo", timeout=10)
+        machine = _meminfo(answer.stdout.decode("ascii"))
+        return {key: machine[key] for key in ("MemTotal", "MemFree", "MemAvailable")}
+    except (container.Gap, OSError, subprocess.TimeoutExpired, ValueError, KeyError):
+        return None
+
+
+def _wsl_machine() -> int:
+    """Bytes of the PC's memory the running WSL 2 machine holds, 0 where `tasklist` does not say. Its process is
+    `vmmemWSL`, or on an older Windows `vmmem`, the name of every virtual machine: that one counts when it is alone."""
+    tasklist = program("tasklist")  # never the name alone: Windows looks for it in the working directory first
+    if tasklist is None:
+        return 0
+    try:
+        listed = subprocess.run([tasklist, "/FI", "IMAGENAME eq vmmem*", "/FO", "CSV", "/NH"], stdin=subprocess.DEVNULL,
+                                capture_output=True, timeout=10).stdout.decode("ascii", "ignore")
+    except (OSError, subprocess.TimeoutExpired):
+        return 0
+    rows = [row for row in csv.reader(listed.splitlines()) if len(row) == 5]
+    held = [row[-1] for row in rows if row[0] == "vmmemWSL"] or [row[-1] for row in rows]
+    # KB, with the separators of the person's language
+    return int("".join(filter(str.isdigit, held[0])) or 0) * 1024 if len(held) == 1 else 0
 
 
 def _platform() -> str:
@@ -320,12 +376,6 @@ def python_inputs(
     return {"manifests": paths, "requirements": sorted(lines), **({"poetry": poetry} if poetry else {})}
 
 
-def _declared_requirements(project_root: Path, manifests: list[str], uv: str) -> list[str]:
-    """Use the indexer's wheel-only selection with the host's private uv cache."""
-    return python_prep._declared_requirements(project_root, uv=uv, env=python_prep._uv_env(), uv_options=uv_options(),
-                                              **python_inputs(project_root, manifests))
-
-
 UV_VERSION = "0.11.28"  # the pre-map's pin (`premap/uv.py`), the containers' (`preparation.UV`)
 # The release's own checksums, per platform key of `_platform()`: (asset, sha256).
 UV_ASSETS = {
@@ -393,106 +443,36 @@ def uv_options() -> list[str]:
     return ["--no-config", "--cache-dir", str(shared_cache_dir() / "uv")]
 
 
-def _inert(environment: Path) -> None:
-    """What an interpreter of `environment` would run as it starts, by `site`'s rules, removed: a `.pth` file's
-    import lines, `sitecustomize` and `usercustomize`, code of the packages it holds. uv starts that interpreter at
-    each install and the analyzers to ask it its paths: none of the project's environment runs on the host. The
-    folders a `.pth` file names stay."""
-    for site in [*Path(environment).glob("lib/python*/site-packages"),
-                 *Path(environment).glob("lib64/python*/site-packages"),
-                 *Path(environment).glob("Lib/site-packages")]:
-        for path in site.iterdir():
-            if path.name.split(".", 1)[0] in ("sitecustomize", "usercustomize"):
-                shutil.rmtree(path) if path.is_dir() else path.unlink()
-            elif path.suffix == ".pth" and path.is_file():
-                try:
-                    lines = path.read_bytes().decode("utf-8-sig").splitlines()
-                except UnicodeDecodeError:  # `site` would read it in the locale's encoding: none of it is kept
-                    path.unlink()
-                    continue
-                kept = [line for line in lines if not line.startswith(("import ", "import\t"))]
-                if kept != lines:
-                    path.write_text("".join(f"{line}\n" for line in kept), encoding="utf-8")
+def python_environment(python: str) -> Path | None:
+    """An interpreter-only environment in Daodan's shared directory for a stated `python` (`languages.python_newer`).
 
-
-def python_environment(project_root: Path, names, python: str | None = None) -> Path | None:
-    """The project's declared Python packages in an environment of the shared directory.
-
-    Built once per set of manifests and interpreter, from wheels only, by Daodan's own
-    uv (`uv_binary`, `uv_options`; OSError without it): no package build script and no
-    project code runs, and nothing is written into the project; what its interpreter
-    would run as it starts is removed (`_inert`). A requirement uv could not install,
-    one without a wheel among them, is in its `daodan-environment.json` (`failed`), with
-    uv's words.
-    The interpreter is Daodan's, else `python`, the Python the project states, which
-    uv resolves as `uv sync` does (an installed one that matches, else its download):
-    a project that declares no package then gets the interpreter alone, and one uv
-    cannot provide fails with uv's words. None when the project declares no package,
-    the disk is short or no package could be installed.
+    Built once per stated Python and platform by Daodan's own uv (`uv_binary`, `uv_options`; OSError without it):
+    uv resolves `python` as `uv sync` does (an installed interpreter that matches, else its download), installing zero
+    project packages and touching nothing in any project. None when `python` is empty or the shared directory's drive
+    has less than `ENVIRONMENT_MIN_FREE` free.
     """
-    project_root = Path(project_root).resolve()
-    manifests = python_manifests(project_root, names)
-    if not (manifests or python):
+    if not python:
         return None
     uv = str(uv_binary())
-    version = python or f"{sys.version_info.major}.{sys.version_info.minor}"
-    digest = hashlib.sha256(f"{version}\0{_platform()}\0".encode("utf-8"))
-    for name in manifests:
-        digest.update(name.encode("utf-8") + b"\0" + (project_root / name).read_bytes() + b"\0")
+    digest = hashlib.sha256(f"{python}\0{_platform()}\0".encode("utf-8"))
     destination = shared_cache_dir() / "python" / digest.hexdigest()[:16]
     marker = destination / "daodan-environment.json"
     if marker.is_file():
-        _inert(destination)  # one built before it was made inert
         return destination
     destination.parent.mkdir(parents=True, exist_ok=True)
     free = shutil.disk_usage(destination.parent).free
     if free < ENVIRONMENT_MIN_FREE:
-        print(f"the project's Python packages were not installed: {free / 2**30:.1f} GB free in "
+        print(f"Python {python} was not installed: {free / 2**30:.1f} GB free in "
               f"{destination.parent}, at least {ENVIRONMENT_MIN_FREE / 2**30:.0f} GB are needed", flush=True)
         return None
-    requirements = _declared_requirements(project_root, manifests, uv) if manifests else []
-    if not (requirements or python):
-        return None
-    print(f"installing the project's Python packages into {destination} (first use)", flush=True)
     shutil.rmtree(destination, ignore_errors=True)
-
     _uv_strip_exact = {"UV_CONFIG_FILE", "UV_NO_BINARY", "UV_COMPILE_BYTECODE"}
     uv_env = {key: value for key, value in os.environ.items()
               if not key.upper().startswith(("PIP_", "PYTHON")) and key.upper() not in _uv_strip_exact}
-
-    def run(*arguments, timeout=1800):
-        return subprocess.run([uv, *arguments, *uv_options()], cwd=destination.parent, stdin=subprocess.DEVNULL,
-                              capture_output=True, text=True, timeout=timeout, env=uv_env)
-
-    failed: list[dict] = []
-
-    def install(*arguments, timeout=1800) -> bool:
-        """Wheels only (`--only-binary :all:`): uv builds no source distribution, so none of a package's code runs;
-        a requirement it cannot install is recorded with its words."""
-        _inert(destination)  # uv starts the environment's interpreter first (`-I`: with `site`)
-        done = run("pip", "install", "--python", str(destination), "--only-binary", ":all:", *arguments,
-                   timeout=timeout)
-        if done.returncode != 0 and arguments[0] != "-r":
-            failed.append({"requirement": arguments[0], "cause": " ".join(done.stderr.split())[-400:]})
-        return done.returncode == 0
-
-    made = run("venv", str(destination), "--python", version)
+    made = subprocess.run([uv, "venv", str(destination), "--python", python, *uv_options()],
+                          cwd=destination.parent, stdin=subprocess.DEVNULL,
+                          capture_output=True, text=True, timeout=1800, env=uv_env)
     if made.returncode != 0:
-        if python:
-            raise subprocess.SubprocessError(f"uv could not provide Python {python}: {made.stderr.strip()[-400:]}")
-        return None
-    installed = len(requirements)
-    if requirements:
-        listed = destination / "daodan-requirements.txt"
-        listed.write_text("\n".join(requirements) + "\n", encoding="utf-8")
-        if not install("-r", str(listed)):
-            # One package without a wheel must not cost the others.
-            installed = sum(1 for requirement in requirements if install(requirement, timeout=600))
-    _inert(destination)
-    if installed == 0 and not python:
-        shutil.rmtree(destination, ignore_errors=True)
-        return None
-    marker.write_text(json.dumps({"manifests": manifests, "requirements": len(requirements), "installed": installed,
-                                  "python": version, "failed": failed}) + "\n", encoding="utf-8")
-    print(f"installed {installed} of {len(requirements)} declared Python packages", flush=True)
+        raise subprocess.SubprocessError(f"uv could not provide Python {python}: {made.stderr.strip()[-400:]}")
+    marker.write_text(json.dumps({"python": python}) + "\n", encoding="utf-8")
     return destination

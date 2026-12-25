@@ -1,0 +1,332 @@
+{
+  "languages": [
+    {
+      "path": "app/layout.tsx",
+      "language": "TSX"
+    },
+    {
+      "path": "app/page.tsx",
+      "language": "TSX"
+    },
+    {
+      "path": "app/product/[handle]/page.tsx",
+      "language": "TSX"
+    },
+    {
+      "path": "app/search/page.tsx",
+      "language": "TSX"
+    },
+    {
+      "path": "app/api/revalidate/route.ts",
+      "language": "TypeScript"
+    },
+    {
+      "path": "app/robots.ts",
+      "language": "TypeScript"
+    },
+    {
+      "path": "app/sitemap.ts",
+      "language": "TypeScript"
+    },
+    {
+      "path": "components/cart/actions.ts",
+      "language": "TypeScript"
+    },
+    {
+      "path": "lib/shopify/index.ts",
+      "language": "TypeScript"
+    },
+    {
+      "path": "next.config.ts",
+      "language": "TypeScript"
+    },
+    {
+      "path": "postcss.config.mjs",
+      "language": "JavaScript"
+    },
+    {
+      "path": "app/globals.css",
+      "language": "CSS"
+    }
+  ],
+  "excluded": [
+    {
+      "path": "README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "license.md",
+      "why": "documentation"
+    },
+    {
+      "path": "app/favicon.ico",
+      "why": "binary"
+    },
+    {
+      "path": "fonts/Inter-Bold.ttf",
+      "why": "binary"
+    }
+  ],
+  "units": [
+    {
+      "name": null,
+      "kind": "npm-package",
+      "root": ".",
+      "manifest": "package.json",
+      "source_roots": [
+        "app",
+        "components",
+        "lib"
+      ],
+      "depends_on": [],
+      "config": {
+        "tsconfig": [
+          "tsconfig.json"
+        ],
+        "base_url": ".",
+        "next_config": "next.config.ts",
+        "postcss_config": "postcss.config.mjs",
+        "entry_files": [
+          "app/layout.tsx",
+          "app/page.tsx",
+          "app/error.tsx",
+          "app/opengraph-image.tsx",
+          "app/robots.ts",
+          "app/sitemap.ts",
+          "app/[page]/layout.tsx",
+          "app/[page]/page.tsx",
+          "app/[page]/opengraph-image.tsx",
+          "app/product/[handle]/page.tsx",
+          "app/search/layout.tsx",
+          "app/search/loading.tsx",
+          "app/search/page.tsx",
+          "app/search/[collection]/page.tsx",
+          "app/search/[collection]/opengraph-image.tsx",
+          "app/api/revalidate/route.ts"
+        ]
+      }
+    }
+  ],
+  "workspace": null,
+  "toolchains": [],
+  "dependencies": [
+    {
+      "unit": null,
+      "name": "@headlessui/react",
+      "declared": "^2.2.0",
+      "resolved": "2.2.0",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": null,
+      "name": "@heroicons/react",
+      "declared": "^2.2.0",
+      "resolved": "2.2.0",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": null,
+      "name": "clsx",
+      "declared": "^2.1.1",
+      "resolved": "2.1.1",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": null,
+      "name": "geist",
+      "declared": "^1.3.1",
+      "resolved": "1.3.1",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": null,
+      "name": "next",
+      "declared": "15.6.0-canary.60",
+      "resolved": "15.6.0-canary.60",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": null,
+      "name": "react",
+      "declared": "19.0.0",
+      "resolved": "19.0.0",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": null,
+      "name": "react-dom",
+      "declared": "19.0.0",
+      "resolved": "19.0.0",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": null,
+      "name": "sonner",
+      "declared": "^2.0.1",
+      "resolved": "2.0.1",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": null,
+      "name": "@tailwindcss/container-queries",
+      "declared": "^0.1.1",
+      "resolved": "0.1.1",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": null,
+      "name": "@tailwindcss/postcss",
+      "declared": "^4.0.14",
+      "resolved": "4.0.14",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": null,
+      "name": "@tailwindcss/typography",
+      "declared": "^0.5.16",
+      "resolved": "0.5.16",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": null,
+      "name": "@types/node",
+      "declared": "22.13.10",
+      "resolved": "22.13.10",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": null,
+      "name": "@types/react",
+      "declared": "19.0.12",
+      "resolved": "19.0.12",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": null,
+      "name": "@types/react-dom",
+      "declared": "19.0.4",
+      "resolved": "19.0.4",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": null,
+      "name": "postcss",
+      "declared": "^8.5.3",
+      "resolved": "8.5.3",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": null,
+      "name": "prettier",
+      "declared": "3.5.3",
+      "resolved": "3.5.3",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": null,
+      "name": "prettier-plugin-tailwindcss",
+      "declared": "^0.6.11",
+      "resolved": "0.6.11",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": null,
+      "name": "tailwindcss",
+      "declared": "^4.0.14",
+      "resolved": "4.0.14",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": null,
+      "name": "typescript",
+      "declared": "5.8.2",
+      "resolved": "5.8.2",
+      "scope": "dev",
+      "declared_in": "package.json"
+    }
+  ],
+  "frameworks": [
+    {
+      "name": "Next.js",
+      "unit": null,
+      "evidence": "package.json#L16"
+    },
+    {
+      "name": "React",
+      "unit": null,
+      "evidence": "package.json#L17"
+    },
+    {
+      "name": "Tailwind CSS",
+      "unit": null,
+      "evidence": "package.json#L31"
+    }
+  ],
+  "services": [
+    {
+      "name": "Shopify",
+      "kind": "ecommerce",
+      "evidence": "lib/shopify/index.ts#L61"
+    },
+    {
+      "name": "Vercel",
+      "kind": "hosting",
+      "evidence": "lib/utils.ts#L3"
+    }
+  ],
+  "needs": {
+    "container": false,
+    "reason": ""
+  },
+  "traps": [
+    "package.json has no name (only private: true): the single unit is identified by root '.' and its dependencies have unit null",
+    "package.json declares \"test\": \"pnpm prettier:check\" (line 9), which only verifies Prettier formatting rather than running unit, integration, or UI tests; no test runner or test file exists",
+    "next is pinned to canary 15.6.0-canary.60 (>= 15.5) with TypeScript next.config.ts enabling experimental ppr, inlineCss, and useCache; lib/shopify/index.ts uses \"use cache\" and \"use cache: private\" directives with unstable_cacheLife, unstable_cacheTag, and revalidateTag, while components/cart/actions.ts calls updateTag",
+    "tsconfig.json includes next-env.d.ts, .next/types/**/*.ts, and .next/dev/types/**/*.ts, none of which are tracked (.gitignore excludes next-env.d.ts and /.next/): they are generated only by next typegen, next dev, or next build",
+    "tsconfig.json sets baseUrl '.' with no paths map: imports across app/, components/, and lib/ use bare root-relative specifiers (lib/shopify, components/cart/actions, components/grid/tile) instead of @/ aliases",
+    "no packageManager, engines, .nvmrc, or CI workflow pins Node.js or pnpm versions; pnpm-lock.yaml declares lockfileVersion \"9.0\" (lockfile format, not pnpm version), and resolved versions in the importer block include peer dependency suffixes (such as 15.6.0-canary.60(react-dom@19.0.0(react@19.0.0))(react@19.0.0)) that must be stripped",
+    "Tailwind CSS v4 (^4.0.14) uses CSS-first configuration in app/globals.css (@import \"tailwindcss\"; and @plugin directives) with @tailwindcss/postcss in postcss.config.mjs and no tailwind.config.* file; utility classes animate-carousel, animate-blink, animate-fadeIn, and animation-delay-[200ms] are still referenced in components without matching keyframes in app/globals.css",
+    "no Prettier configuration file (.prettierrc* or .prettierignore) is tracked although prettier 3.5.3, prettier-plugin-tailwindcss, and prettier/prettier:check scripts are declared; ESLint is neither installed nor configured",
+    "there is no middleware.ts, no database, and no user authentication: all storefront data and carts live in Shopify via raw fetch GraphQL POST requests to /api/2023-01/graphql.json with no GraphQL SDK dependency, and the browser only persists cartId and welcome-toast cookies",
+    "app/sitemap.ts is the only caller of validateEnvironmentVariables() (lib/utils.ts:22) and getPages() (lib/shopify/index.ts:435); getCollectionProducts, getCollections, getMenu, and getProduct return fallback empty data when SHOPIFY_STORE_DOMAIN is unset, whereas getProducts, getCollection, getPage, getPages, getProductRecommendations, getCart, and cart mutations throw inside shopifyFetch",
+    "app/[page]/opengraph-image.tsx and app/search/[collection]/opengraph-image.tsx type params synchronously ({ params: { ... } }) instead of Promise<...>, unlike the async params in the page files, and components/opengraph-image.tsx reads ./fonts/Inter-Bold.ttf from process.cwd() via fs/promises",
+    "lib/shopify/index.ts:526 returns NextResponse.json({ status: 401 }) (HTTP 200 with status: 401 inside the JSON body) when SHOPIFY_REVALIDATION_SECRET mismatches, matching the comment that Shopify retries non-200 webhook responses",
+    "README.md lists twelve alternative commerce providers and two third-party integrations (Orama, React Bricks) for forked templates, none of which are installed or called by this repository",
+    ".vscode/launch.json declares three VS Code debug configurations (node-terminal pnpm dev, chrome http://localhost:3000, and full-stack debugWithChrome) even though package.json has no debug script",
+    "Vercel appears in code only via process.env.VERCEL_PROJECT_PRODUCTION_URL (lib/utils.ts:3) and outbound links (footer, welcome toast, README); there is no vercel.json"
+  ],
+  "cases": [
+    "one-unit-many-parts",
+    "unit-no-name",
+    "base-url-imports",
+    "version-absent",
+    "locked-versions",
+    "transitive-not-direct",
+    "documentation-tree",
+    "binary-file",
+    "build-generates-code",
+    "saas-service",
+    "fake-test-script",
+    "css-first-config",
+    "server-actions",
+    "file-based-routing"
+  ]
+}

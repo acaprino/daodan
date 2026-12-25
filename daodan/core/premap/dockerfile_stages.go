@@ -21,6 +21,7 @@ import (
 	"strings"
 
 	"github.com/compose-spec/compose-go/v2/template"
+	"github.com/compose-spec/compose-go/v2/types"
 	"github.com/distribution/reference"
 	"github.com/docker/buildx/commands"
 	dockercli "github.com/docker/cli/cli/command"
@@ -116,16 +117,32 @@ func lines(location []parser.Range) (int, int) {
 	return location[0].Start.Line, location[len(location)-1].End.Line
 }
 
+// Compose may keep list syntax with --no-interpolate. Use its own semantics for
+// KEY, KEY= and KEY=value, so raw references stay paired with the resolved values.
+type composeArgs types.MappingWithEquals
+
+func (args *composeArgs) UnmarshalJSON(data []byte) error {
+	if data[0] != '[' {
+		return json.Unmarshal(data, (*types.MappingWithEquals)(args))
+	}
+	var list []string
+	if err := json.Unmarshal(data, &list); err != nil {
+		return err
+	}
+	*args = composeArgs(types.NewMappingWithEquals(list))
+	return nil
+}
+
 // A build Compose declares: what `docker-compose config --format json` gives of a service's `build`, and the profiles
 // that start the service (none: Compose starts it by default).
 type composed struct {
 	Services map[string]struct {
 		Profiles []string `json:"profiles"`
 		Build    *struct {
-			Context    string             `json:"context"`
-			Dockerfile string             `json:"dockerfile"`
-			Args       map[string]*string `json:"args"`
-			Target     string             `json:"target"`
+			Context    string      `json:"context"`
+			Dockerfile string      `json:"dockerfile"`
+			Args       composeArgs `json:"args"`
+			Target     string      `json:"target"`
 		} `json:"build"`
 	} `json:"services"`
 }
@@ -286,8 +303,20 @@ func main() {
 					}
 				}
 			}
+			// A list item can interpolate the key itself. Never publish a name
+			// or a value from a tracked file as part of the argument name.
+			for key := range said.Args {
+				if strings.Contains(key, "$") && named(key, values, used) {
+					err = errors.New("a build argument name depends on a tracked .env variable")
+					break
+				}
+			}
 			if err != nil {
-				unread = append(unread, map[string]string{"service": name, "dockerfile": said.Dockerfile,
+				df := said.Dockerfile
+				if df == "" {
+					df = "Dockerfile"
+				}
+				unread = append(unread, map[string]string{"service": name, "dockerfile": df,
 					"error": err.Error()})
 				err = nil
 				continue
@@ -300,6 +329,9 @@ func main() {
 				given[key] = *value
 				if text := said.Args[key]; text != nil && named(*text, values, used) {
 					given[key] = *text // the variable, which the stage's container interpolates
+				} else if _, tracked := values[key]; text == nil && tracked {
+					used[key] = ".env"
+					given[key] = "${" + key + "}"
 				}
 			}
 			target := build.Target

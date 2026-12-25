@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "gin",
   "commit": "eb4d4b52e5a0cf794e915ac2a62f0b0e3c631fa8",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "tests",
@@ -211,6 +211,213 @@
       "what": "Compiles every package of the library with the default encoding/json codec and MsgPack support.",
       "note": "The library has no binary: .goreleaser.yaml:7 skips the build, and no workflow runs go build.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "github.com/gin-gonic/gin",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "goreleaser/goreleaser-action@v7",
+        "job": "goreleaser",
+        "step": 3
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/goreleaser.yml:24",
+      "has": "goreleaser/goreleaser-action@v7",
+      "what": "Publish the GoReleaser distribution.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/gin-gonic/gin",
+      "root": ".",
+      "argv": [
+        "make",
+        "tools"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:83",
+      "has": "tools:",
+      "what": "Install golint and misspell. The Go version check selects versioned or plain install arguments.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "Makefile:83"
+          },
+          {
+            "name": "go",
+            "at": "Makefile:85"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/gin-gonic/gin",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "golangci/golangci-lint-action@v9"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/gin.yml:27",
+      "has": "golangci/golangci-lint-action@v9",
+      "what": "Lints the Go sources with golangci-lint and the rules of .golangci.yml.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/gin-gonic/gin",
+      "root": ".",
+      "argv": [
+        "make",
+        "fmt"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:39",
+      "has": "fmt:",
+      "also_in": [
+        "Makefile:40"
+      ],
+      "what": "Formats the Go sources with gofmt.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/gin-gonic/gin",
+      "root": ".",
+      "argv": [
+        "make",
+        "fmt-check"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:44",
+      "has": "fmt-check:",
+      "also_in": [
+        "Makefile:45"
+      ],
+      "what": "Fails when gofmt would change a Go source, and prints the difference.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/gin-gonic/gin",
+      "root": ".",
+      "argv": [
+        "make",
+        "vet"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:54",
+      "has": "vet:",
+      "also_in": [
+        "Makefile:55"
+      ],
+      "what": "Examines the Go packages with go vet.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/gin-gonic/gin",
+      "root": ".",
+      "argv": [
+        "make",
+        "lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:59",
+      "has": "lint:",
+      "also_in": [
+        "Makefile:63"
+      ],
+      "what": "Lints the Go packages with golint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/gin-gonic/gin",
+      "root": ".",
+      "argv": [
+        "make",
+        "misspell"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:67",
+      "has": "misspell:",
+      "also_in": [
+        "Makefile:71"
+      ],
+      "what": "Corrects common misspellings in the Go sources with misspell.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/gin-gonic/gin",
+      "root": ".",
+      "argv": [
+        "make",
+        "misspell-check"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:75",
+      "has": "misspell-check:",
+      "also_in": [
+        "Makefile:79"
+      ],
+      "what": "Fails when misspell finds a common misspelling in the Go sources.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/gin-gonic/gin",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "github/codeql-action/analyze@v4"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/codeql.yml:49",
+      "has": "github/codeql-action/analyze@v4",
+      "also_in": [
+        ".github/workflows/codeql.yml:40"
+      ],
+      "what": "Analyses the sources with CodeQL for security problems.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/gin-gonic/gin",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "aquasecurity/trivy-action@v0.36.0"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/trivy-scan.yml:30",
+      "has": "aquasecurity/trivy-action@v0.36.0",
+      "also_in": [
+        ".github/workflows/trivy-scan.yml:47"
+      ],
+      "what": "Scans the repository with Trivy for vulnerabilities, secrets and wrong configurations.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -265,7 +472,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/gin.yml:56",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -286,7 +493,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/gin.yml:58",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -296,7 +503,7 @@
           "how": "literal"
         }
       ],
-      "what": "Module proxy the CI test jobs download dependencies from."
+      "what": "Module proxy from which the go command downloads the dependencies in the CI test jobs."
     },
     {
       "name": "GIN_MODE",
@@ -325,7 +532,18 @@
       "read_in": "utils.go:151",
       "required": false,
       "default_in": "utils.go:156",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "gin_integration_test.go:68",
+          "where": "test",
+          "how": "empty"
+        },
+        {
+          "at": "gin_integration_test.go:212",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Port of Engine.Run when no address is given; :8080 otherwise. The integration tests set and clear it."
     },
     {
@@ -425,14 +643,14 @@
     {
       "class": "other_kind",
       "unit": "github.com/gin-gonic/gin",
-      "what": "golangci-lint v2.11 in CI (.github/workflows/gin.yml:27, configured by .golangci.yml); Makefile targets fmt (Makefile:39), fmt-check (Makefile:44), vet (Makefile:54), lint (Makefile:59), misspell (Makefile:67), misspell-check (Makefile:75), tools (Makefile:83, installs golint and misspell) and help (Makefile:94); GoReleaser release --clean (.github/workflows/goreleaser.yml:29); CodeQL (.github/workflows/codeql.yml:49) and Trivy scans (.github/workflows/trivy-scan.yml:30)",
-      "why": "lint, format, spelling, release and security scanning are none of the five kinds"
+      "what": "make help",
+      "why": "The target only prints the list of the targets (Makefile:94)."
     },
     {
       "class": "secret_in_source",
       "unit": "github.com/gin-gonic/gin",
       "what": "hardcoded Basic Auth test credentials in auth_test.go (from line 18) and the committed test TLS key testdata/certificate/key.pem read at gin_integration_test.go:163",
-      "why": "test fixtures in the repository; the values and the key were not opened or copied"
+      "why": "The fixtures use literal test credentials and a private key. See secrets.json for locations."
     },
     {
       "class": "no_login",

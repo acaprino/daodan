@@ -31,6 +31,21 @@
    "evidence": "crates/atuin-ai/Cargo.toml#L91"
   },
   {
+   "name": "Tokio",
+   "unit": "atuin-ai",
+   "evidence": "crates/atuin-ai/Cargo.toml#L63"
+  },
+  {
+   "name": "Crossterm",
+   "unit": "atuin-ai",
+   "evidence": "crates/atuin-ai/Cargo.toml#L33"
+  },
+  {
+   "name": "rmcp",
+   "unit": "atuin-ai",
+   "evidence": "crates/atuin-ai/Cargo.toml#L52"
+  },
+  {
    "name": "Protocol Buffers",
    "unit": "atuin-client",
    "evidence": "crates/atuin-client/Cargo.toml#L53"
@@ -66,6 +81,21 @@
    "evidence": "crates/atuin-client/Cargo.toml#L107"
   },
   {
+   "name": "Tokio",
+   "unit": "atuin-client",
+   "evidence": "crates/atuin-client/Cargo.toml#L71"
+  },
+  {
+   "name": "Crossterm",
+   "unit": "atuin-client",
+   "evidence": "crates/atuin-client/Cargo.toml#L89"
+  },
+  {
+   "name": "mlua",
+   "unit": "atuin-client",
+   "evidence": "crates/atuin-client/Cargo.toml#L51"
+  },
+  {
    "name": "Protocol Buffers",
    "unit": "atuin-common",
    "evidence": "crates/atuin-common/Cargo.toml#L70"
@@ -89,6 +119,11 @@
    "name": "proptest",
    "unit": "atuin-common",
    "evidence": "crates/atuin-common/Cargo.toml#L127"
+  },
+  {
+   "name": "Tokio",
+   "unit": "atuin-common",
+   "evidence": "crates/atuin-common/Cargo.toml#L95"
   },
   {
    "name": "gRPC",
@@ -121,6 +156,11 @@
    "evidence": "crates/atuin-daemon/Cargo.toml#L78"
   },
   {
+   "name": "Tokio",
+   "unit": "atuin-daemon",
+   "evidence": "crates/atuin-daemon/Cargo.toml#L54"
+  },
+  {
    "name": "Axum",
    "unit": "atuin-domain",
    "evidence": "crates/atuin-domain/Cargo.toml#L18"
@@ -151,6 +191,11 @@
    "evidence": "crates/atuin-domain/Cargo.toml#L51"
   },
   {
+   "name": "Tokio",
+   "unit": "atuin-domain",
+   "evidence": "crates/atuin-domain/Cargo.toml#L34"
+  },
+  {
    "name": "Serde",
    "unit": "atuin-dotfiles",
    "evidence": "crates/atuin-dotfiles/Cargo.toml#L24"
@@ -159,6 +204,11 @@
    "name": "rstest",
    "unit": "atuin-dotfiles",
    "evidence": "crates/atuin-dotfiles/Cargo.toml#L29"
+  },
+  {
+   "name": "Tokio",
+   "unit": "atuin-dotfiles",
+   "evidence": "crates/atuin-dotfiles/Cargo.toml#L25"
   },
   {
    "name": "Serde",
@@ -171,6 +221,11 @@
    "evidence": "crates/atuin-history/Cargo.toml#L24"
   },
   {
+   "name": "Crossterm",
+   "unit": "atuin-history",
+   "evidence": "crates/atuin-history/Cargo.toml#L17"
+  },
+  {
    "name": "sqlx",
    "unit": "atuin-kv",
    "evidence": "crates/atuin-kv/Cargo.toml#L25"
@@ -179,6 +234,11 @@
    "name": "rstest",
    "unit": "atuin-kv",
    "evidence": "crates/atuin-kv/Cargo.toml#L32"
+  },
+  {
+   "name": "Tokio",
+   "unit": "atuin-kv",
+   "evidence": "crates/atuin-kv/Cargo.toml#L26"
   },
   {
    "name": "gRPC",
@@ -201,6 +261,11 @@
    "evidence": "crates/atuin-octavo/Cargo.toml#L43"
   },
   {
+   "name": "Tokio",
+   "unit": "atuin-octavo",
+   "evidence": "crates/atuin-octavo/Cargo.toml#L36"
+  },
+  {
    "name": "clap",
    "unit": "atuin-pty-proxy",
    "evidence": "crates/atuin-pty-proxy/Cargo.toml#L15"
@@ -214,6 +279,16 @@
    "name": "proptest",
    "unit": "atuin-pty-proxy",
    "evidence": "crates/atuin-pty-proxy/Cargo.toml#L34"
+  },
+  {
+   "name": "Tokio",
+   "unit": "atuin-pty-proxy",
+   "evidence": "crates/atuin-pty-proxy/Cargo.toml#L30"
+  },
+  {
+   "name": "Crossterm",
+   "unit": "atuin-pty-proxy",
+   "evidence": "crates/atuin-pty-proxy/Cargo.toml#L23"
   },
   {
    "name": "MiniJinja",
@@ -234,6 +309,11 @@
    "name": "rstest",
    "unit": "atuin-scripts",
    "evidence": "crates/atuin-scripts/Cargo.toml#L39"
+  },
+  {
+   "name": "Tokio",
+   "unit": "atuin-scripts",
+   "evidence": "crates/atuin-scripts/Cargo.toml#L32"
   },
   {
    "name": "Axum",
@@ -266,6 +346,11 @@
    "evidence": "crates/atuin-server/Cargo.toml#L74"
   },
   {
+   "name": "Tokio",
+   "unit": "atuin-server",
+   "evidence": "crates/atuin-server/Cargo.toml#L58"
+  },
+  {
    "name": "Ratatui",
    "unit": "atuin",
    "evidence": "crates/atuin/Cargo.toml#L136"
@@ -289,6 +374,51 @@
    "name": "proptest",
    "unit": "atuin",
    "evidence": "crates/atuin/Cargo.toml#L188"
+  },
+  {
+   "name": "Tokio",
+   "unit": "atuin",
+   "evidence": "crates/atuin/Cargo.toml#L152"
+  },
+  {
+   "name": "Crossterm",
+   "unit": "atuin",
+   "evidence": "crates/atuin/Cargo.toml#L119"
+  },
+  {
+   "name": "OpenTelemetry",
+   "unit": "atuin",
+   "evidence": "crates/atuin/Cargo.toml#L132"
+  },
+  {
+   "name": "Serde",
+   "unit": "axoasset",
+   "evidence": "vendor/axoasset/Cargo.toml#L44"
+  },
+  {
+   "name": "Tokio",
+   "unit": "axoasset",
+   "evidence": "vendor/axoasset/Cargo.toml#L56"
+  },
+  {
+   "name": "WireMock",
+   "unit": "axoasset",
+   "evidence": "vendor/axoasset/Cargo.toml#L57"
+  },
+  {
+   "name": "clap",
+   "unit": "axoasset",
+   "evidence": "vendor/axoasset/Cargo.toml#L58"
+  },
+  {
+   "name": "MkDocs",
+   "unit": "atuin-cli-docs",
+   "evidence": "docs/mkdocs.yml#L1"
+  },
+  {
+   "name": "Material for MkDocs",
+   "unit": "atuin-cli-docs",
+   "evidence": "docs/pyproject.toml#L7"
   }
  ],
  "services": [
@@ -321,13 +451,21 @@
    "name": "Atuin Hub",
    "kind": "api",
    "evidence": "crates/atuin-client/src/settings.rs#L68"
+  },
+  {
+   "name": "Discord",
+   "kind": "notification",
+   "evidence": "crates/atuin-server/src/handlers/user.rs#L23"
+  },
+  {
+   "name": "GitHub",
+   "kind": "releases",
+   "evidence": "install.sh#L39"
   }
  ],
  "unknown": [
   "languages",
   "excluded",
-  "units",
-  "workspace",
   "toolchains",
   "dependencies",
   "needs"
@@ -337,9 +475,9 @@
   "every crate writes its dependencies as { workspace = true }: versions are in the root Cargo.toml, frameworks belong to the crates that name them",
   "gRPC comes from tonic in atuin-daemon and atuin-octavo, whose build.rs runs tonic-prost-build with protox; Protocol Buffers (prost) is also used by atuin-client and atuin-common",
   "the client keeps its history in SQLite through sqlx and rusqlite; the server accepts PostgreSQL, SQLite or MySQL by db_uri, with MySQL only in a commented line of server.toml and PostgreSQL in k8s/atuin.yaml",
-  "rstest and proptest are dev-dependencies of almost every crate; wiremock only of atuin-client and atuin-domain",
+  "rstest and proptest are dev-dependencies of almost every crate; wiremock only of atuin-client, atuin-domain and vendor/axoasset",
   "Atuin Sync (api.atuin.sh) and Atuin Hub (hub.atuin.sh) are the project's hosted services, named only as default URLs in settings.rs",
-  "only frameworks and services are measured; the other facets are in unknown"
+  "frameworks, services, units and the workspace are stated; the other facets are in unknown"
  ],
  "cases": [
   "framework-per-unit",
@@ -357,7 +495,9 @@
    "source_roots": [
     "."
    ],
-   "depends_on": []
+   "depends_on": [
+    "axoasset"
+   ]
   },
   {
    "name": "atuin",
@@ -367,7 +507,20 @@
    "source_roots": [
     "crates/atuin"
    ],
-   "depends_on": []
+   "depends_on": [
+    "atuin-ai",
+    "atuin-client",
+    "atuin-common",
+    "atuin-daemon",
+    "atuin-domain",
+    "atuin-dotfiles",
+    "atuin-history",
+    "atuin-kv",
+    "atuin-octavo",
+    "atuin-pty-proxy",
+    "atuin-scripts",
+    "atuin-server"
+   ]
   },
   {
    "name": "atuin-ai",
@@ -377,7 +530,12 @@
    "source_roots": [
     "crates/atuin-ai"
    ],
-   "depends_on": []
+   "depends_on": [
+    "atuin-client",
+    "atuin-common",
+    "atuin-daemon",
+    "atuin-domain"
+   ]
   },
   {
    "name": "atuin-client",
@@ -387,7 +545,10 @@
    "source_roots": [
     "crates/atuin-client"
    ],
-   "depends_on": []
+   "depends_on": [
+    "atuin-common",
+    "atuin-domain"
+   ]
   },
   {
    "name": "atuin-common",
@@ -407,7 +568,15 @@
    "source_roots": [
     "crates/atuin-daemon"
    ],
-   "depends_on": []
+   "depends_on": [
+    "atuin-client",
+    "atuin-common",
+    "atuin-domain",
+    "atuin-history",
+    "atuin-kv",
+    "atuin-octavo",
+    "atuin-scripts"
+   ]
   },
   {
    "name": "atuin-domain",
@@ -417,7 +586,9 @@
    "source_roots": [
     "crates/atuin-domain"
    ],
-   "depends_on": []
+   "depends_on": [
+    "atuin-common"
+   ]
   },
   {
    "name": "atuin-dotfiles",
@@ -427,7 +598,11 @@
    "source_roots": [
     "crates/atuin-dotfiles"
    ],
-   "depends_on": []
+   "depends_on": [
+    "atuin-client",
+    "atuin-common",
+    "atuin-domain"
+   ]
   },
   {
    "name": "atuin-history",
@@ -437,7 +612,9 @@
    "source_roots": [
     "crates/atuin-history"
    ],
-   "depends_on": []
+   "depends_on": [
+    "atuin-client"
+   ]
   },
   {
    "name": "atuin-kv",
@@ -447,7 +624,11 @@
    "source_roots": [
     "crates/atuin-kv"
    ],
-   "depends_on": []
+   "depends_on": [
+    "atuin-client",
+    "atuin-common",
+    "atuin-domain"
+   ]
   },
   {
    "name": "atuin-octavo",
@@ -457,7 +638,11 @@
    "source_roots": [
     "crates/atuin-octavo"
    ],
-   "depends_on": []
+   "depends_on": [
+    "atuin-client",
+    "atuin-common",
+    "atuin-domain"
+   ]
   },
   {
    "name": "atuin-pty-proxy",
@@ -467,7 +652,10 @@
    "source_roots": [
     "crates/atuin-pty-proxy"
    ],
-   "depends_on": []
+   "depends_on": [
+    "atuin-client",
+    "atuin-common"
+   ]
   },
   {
    "name": "atuin-scripts",
@@ -477,7 +665,11 @@
    "source_roots": [
     "crates/atuin-scripts"
    ],
-   "depends_on": []
+   "depends_on": [
+    "atuin-client",
+    "atuin-common",
+    "atuin-domain"
+   ]
   },
   {
    "name": "atuin-server",
@@ -487,7 +679,11 @@
    "source_roots": [
     "crates/atuin-server"
    ],
-   "depends_on": []
+   "depends_on": [
+    "atuin-client",
+    "atuin-common",
+    "atuin-domain"
+   ]
   },
   {
    "name": "axoasset",
@@ -509,5 +705,25 @@
    ],
    "depends_on": []
   }
- ]
+ ],
+ "workspace": {
+  "tool": "cargo",
+  "root": ".",
+  "manifest": "Cargo.toml",
+  "members": [
+   "crates/atuin",
+   "crates/atuin-ai",
+   "crates/atuin-client",
+   "crates/atuin-common",
+   "crates/atuin-daemon",
+   "crates/atuin-domain",
+   "crates/atuin-dotfiles",
+   "crates/atuin-history",
+   "crates/atuin-kv",
+   "crates/atuin-octavo",
+   "crates/atuin-pty-proxy",
+   "crates/atuin-scripts",
+   "crates/atuin-server"
+  ]
+ }
 }

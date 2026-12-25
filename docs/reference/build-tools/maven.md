@@ -10,7 +10,7 @@ Family: [JVM build tools](families/jvm.md).
 | Support level | 5/5 ([scale](README.md#support-scale)) |
 | Capabilities | static read, container model, start commands, restore, step 5 index (Java, Kotlin), step 7 observed tests and starts |
 | Official site | [maven.apache.org](https://maven.apache.org/) |
-| Pinned version | Maven `3.10.0`: `MAVEN` in `daodan/core/preparation/jvm.py` (steps 5 and 7 without a wrapper), `VERSION` and `DOWNLOAD` in `daodan/core/premap/maven.py` (step 4) |
+| Project version | Verified wrapper distribution for builds, otherwise the project request or the latest stable release |
 | Pinned plugins | `maven-help-plugin:3.5.1` (`HELP` in `premap/maven.py`), `maven-dependency-plugin:3.8.1` (`RESTORES["maven"]` in `preparation/jvm.py`) |
 | Trigger files | `pom.xml`; `.mvn/wrapper/maven-wrapper.properties` for the version of steps 5 and 7 |
 | `build-tools.json` gate | `"maven": ["maven"]` |
@@ -80,10 +80,14 @@ The second command resolves Surefire's test provider with a `java` that exits at
 Step 7, starts (`argv` of the `starts` entry; `-f` only when the reactor is not the module's folder):
 
 ```sh
-mvn -B test-compile
+mvn -B -DskipTests install
 mvn [-f <reactor>] -pl <groupId:artifactId> spring-boot:run
 mvn [-f <reactor>] -pl <groupId:artifactId> compile exec:java
 ```
+
+**Example.** The shop's Maven reactor holds `shop-common` and `shop-web`. During preparation Daodan runs
+`mvn -B -DskipTests install` so `shop-common`'s JAR reaches `$HOME/.m2/repository`, and `mvn -f .. -pl com.shop:shop-web spring-boot:run`
+resolves it locally offline instead of querying Maven Central.
 
 ## Code
 
@@ -95,8 +99,8 @@ mvn [-f <reactor>] -pl <groupId:artifactId> compile exec:java
 ## Limits and known gaps
 
 - A failed or empty `effective-pom` answer is `model_failed`. Maven supplies no unit for a POM outside the reactor.
-- Step 4 always runs Maven `3.10.0`. The wrapper's version applies from step 5, and its `distributionUrl` must be
-  on Maven Central, as the [family](families/jvm.md#official-distributions-and-wrappers) says.
+- Step 4 uses the detected version or the latest stable release. Builds use the
+  [verified wrapper distribution](families/jvm.md#official-distributions-and-wrappers) where present.
 - scip-java's index is written to `.daodan-scip-targetroot`, outside every module's `target/`, so the build's `clean`
   does not delete it.
 - A build that gives no index is built once more with the root pom's compiler plugin reduced to the plain javac and

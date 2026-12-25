@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/pawelmalak/flame",
+  "commit": "3e03c25138df4321143c4fbd1a99468ff375ebb2",
+  "licence": "MIT",
+  "why": "Self-hosted Node.js/Express and React/TypeScript startpage with SQLite (Sequelize + Umzug migrations), password-based JWT authentication, WebSocket weather broadcasts via WeatherAPI, Docker Engine socket/TCP and Kubernetes Ingress API auto-discovery, skaffold.yaml + k8s/ Kustomize manifests, .docker/ multi-stage Dockerfiles, and a tracked .env file — providing a second independent skaffold.yaml case beside bank-of-anthos."
+}

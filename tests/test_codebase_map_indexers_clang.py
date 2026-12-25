@@ -446,7 +446,8 @@ def _fake_run(tmp_path, report: dict | None, state: str = "done", **extra):
 
     def run(project, command, **options):
         seen.update(options)
-        seen.update(project=project, command=command, inputs=options["inputs"]())
+        with mock.patch.object(preparation, "fetched", lambda _url, _sha, name: Path(name)):
+            seen.update(project=project, command=command, inputs=options["inputs"]())
         back = Path(options["out_dir"]) / PurePosixPath(clang.OUT).name
         back.mkdir(parents=True, exist_ok=True)
         if report is not None:
@@ -487,11 +488,12 @@ def test_one_run_with_no_network_indexes_the_units_that_configure_and_states_the
         UNAVAILABLE]}
     units = [UNIT, {**UNIT, "name": "vendor", "root": "vendor"}, {"name": "w", "kind": "msbuild-project", "root": "m"}]
     result, seen = _index(tmp_path, report, units)
-    assert seen["image"] == clang.IMAGE and seen["outputs"] == [clang.OUT] and "prepare" not in seen
-    assert seen["command"] == ["python3", f"{clang.TOOLS}/clang_run.py", f"{clang.TOOLS}/units.json", clang.OUT, "1"]
+    assert seen["image"] == clang.IMAGE and seen["outputs"] == [clang.OUT] and "latest cmake" in seen["prepare"][-1]
+    assert seen["command"] == ["python3", f"{clang.TOOLS}/clang_run.py", f"{clang.TOOLS}/units.json", clang.OUT, "1",
+                               f"{preparation.T}/bin/cmake"]
     assert seen["cpus"] == 1
     assert seen["workers"] == {"count": 1, "variables": ("CMAKE_BUILD_PARALLEL_LEVEL", "MESON_TESTTHREADS")}
-    assert set(seen["inputs"]) == set(TOOLS) | {f"{clang.TOOLS}/units.json"}
+    assert set(seen["inputs"]) == set(TOOLS) | {f"{clang.TOOLS}/units.json", f"{preparation.IN}/mise"}
     assert json.loads(seen["inputs"][f"{clang.TOOLS}/units.json"].read_text(encoding="utf-8")) == \
         [{"root": "."}, {"root": "vendor"}]
     assert result["indexes"] == [[str((tmp_path / "work" / "index-0.scip").resolve()), ""]]
@@ -525,7 +527,7 @@ def test_scip_clang_runs_as_many_jobs_as_the_caller_gives_the_container(tmp_path
         ["scip-clang", "--compdb-path=cc.json", "--package-map-path=pm.json", "--jobs=3", "--show-compiler-diagnostics"]
     assert "cpu_count" not in Path(clang_run.__file__).read_text(encoding="utf-8")
     _result, seen = _index(tmp_path, None, [UNIT], cpus=3)
-    assert seen["cpus"] == 3 and seen["command"][-1] == "3"
+    assert seen["cpus"] == 3 and seen["command"][-2:] == ["3", f"{preparation.T}/bin/cmake"]
 
 
 def test_without_an_index_the_result_is_unavailable_when_no_unit_failed(tmp_path):
@@ -569,12 +571,12 @@ def test_the_hosts_fetchcontent_needs_ask_and_the_configure_downloads_after_the_
                                       "compiled": {"main.cpp": 1},
                                       "steps": [{"step": "configure", "returncode": 0, "seconds": 9.0, "tail": ""}]}]}
     result, seen = _index_again(tmp_path, [FETCHING, again])
-    assert len(seen) == 2 and "prepare" not in seen[0]
+    assert len(seen) == 2 and "latest cmake" in seen[0]["prepare"][-1]
     assert json.loads(seen[1]["inputs"][f"{clang.TOOLS}/units.json"].read_text(encoding="utf-8")) == \
         [{"root": ".", "fetch": True}]
     assert seen[1]["prepare"][-1].rstrip().endswith(
-        f"python3 {clang.TOOLS}/clang_run.py prepare {clang.TOOLS}/units.json || true")
-    assert seen[1]["registries"] == ("github.com",)
+        f"python3 {clang.TOOLS}/clang_run.py prepare {clang.TOOLS}/units.json {preparation.T}/bin/cmake || true")
+    assert set(seen[1]["registries"]) == set(preparation.toolchains([], required=["cmake"])["hosts"])
     assert "gaps" not in result and "state" not in result
     assert [(unit["root"], unit["state"]) for unit in result["units"]] == [(".", "indexed")]
     assert result["indexes"] == [[str((tmp_path / "work/fetch/index-0.scip").resolve()), ""]]
@@ -685,11 +687,11 @@ def test_a_root_that_declares_vcpkg_is_restored_as_the_pre_maps_configure_restor
     the initial cache that names its toolchain file; the configure of that root reads it (`premap.cmake`)."""
     result, seen = _index_stated(tmp_path, [], files={"vcpkg.json": '{"dependencies": ["fmt"]}'})
     script = seen["prepare"][-1]
-    assert "git clone -q --filter=blob:none https://github.com/microsoft/vcpkg" in script
-    assert f"tar -xzf {clang.TOOLS}/cmake.tar.gz -C {preparation.T}" in script  # a CMake to build ports with
+    assert "https://github.com/microsoft/vcpkg" in script and "vcpkg latest" in script
+    assert script.index(" latest cmake") < script.index("vcpkg install")
     assert "( cd /work && mkdir -p /daodan/state/prep/root && sh -c " in script and "prepare root )" in script
     assert "vcpkg install --x-manifest-root=." in script and "conan install" not in script
-    assert seen["inputs"][f"{preparation.IN}/vcpkg"] == Path("vcpkg")
+    assert f"{preparation.IN}/vcpkg" not in seen["inputs"]
     assert {"github.com", *container.REGISTRIES} <= set(seen["registries"])
     assert seen["env"]["VCPKG_ROOT"] == preparation.ENV["VCPKG_ROOT"] and seen["env"]["PATH"] == preparation.PATH
     assert _plan(seen) == [{"root": ".", "init": "/daodan/state/prep/root/init.cmake"}]
@@ -700,37 +702,26 @@ def test_a_root_that_declares_vcpkg_is_restored_as_the_pre_maps_configure_restor
                                "detail": "error: building fmt:x64-linux failed"}]
 
 
-def test_the_vcpkg_checkout_builds_the_pinned_ports_and_resolves_a_newer_baseline(tmp_path):
-    """The registry is pinned at a release: its ports and scripts are the ones a manifest without builtin-baseline
-    builds. Its versions database is the newest, from which vcpkg reads a baseline's port versions, so a manifest
-    whose baseline is newer than the pin still resolves."""
+def test_vcpkg_uses_the_latest_released_ports_and_resolves_a_newer_baseline(tmp_path, monkeypatch):
+    """Unreleased ports stay out, but a manifest can explicitly request a newer baseline."""
     import subprocess
+    from daodan.core.preparation import native_tools
     git = ["git", "-c", "user.name=t", "-c", "user.email=t@t", "-c", "init.defaultBranch=master"]
     registry = tmp_path / "registry"
-    commits = []
-    for release in ("pinned", "newer"):
+    for release in ("2026.06.01", "2026.10.16", "2026.12.01-rc1"):
         for rel in ("ports/fmt/portfile.cmake", "versions/f-/fmt.json"):
             (registry / rel).parent.mkdir(parents=True, exist_ok=True)
             (registry / rel).write_text(release, encoding="utf-8")
-        if not commits:
+        if not (registry / ".git").exists():
             subprocess.run([*git, "init", "-q", str(registry)], check=True)
         subprocess.run([*git, "-C", str(registry), "add", "-A"], check=True)
         subprocess.run([*git, "-C", str(registry), "commit", "-q", "-m", release], check=True)
-        commits.append(subprocess.run(["git", "-C", str(registry), "rev-parse", "HEAD"], check=True,
-                                      capture_output=True, text=True).stdout.strip())
-    tools, given = tmp_path / "tools", tmp_path / "in"
-    (tools / "bin").mkdir(parents=True)
-    given.mkdir()
-    (given / "vcpkg").write_text("", encoding="utf-8")
-    [line] = preparation.cmake.VCPKG_NEED["setup"]
-    line = (line.replace("https://github.com/microsoft/vcpkg", f"file://{registry}")
-            .replace(preparation.cmake.VCPKG_REGISTRY, commits[0])
-            .replace(preparation.T, str(tools)).replace(preparation.IN, str(given)))
-    subprocess.run(["sh", "-c", line], check=True, capture_output=True, timeout=60)
-    checkout = tools / "vcpkg"
-    assert (checkout / "ports/fmt/portfile.cmake").read_text(encoding="utf-8") == "pinned"
-    assert (checkout / "versions/f-/fmt.json").read_text(encoding="utf-8") == "newer"
-    assert (tools / "bin/vcpkg").resolve() == checkout / "vcpkg"
+        subprocess.run([*git, "-C", str(registry), "tag", release], check=True)
+    monkeypatch.setattr(native_tools, "PORTS", registry.as_uri())
+    checkout = tmp_path / "vcpkg"
+    native_tools.ports(checkout)
+    assert (checkout / "ports/fmt/portfile.cmake").read_text() == "2026.10.16"
+    assert (checkout / "versions/f-/fmt.json").read_text() == "2026.12.01-rc1"
 
 
 def test_a_root_that_declares_both_managers_is_restored_by_the_one_the_pre_map_chose(tmp_path):
@@ -742,6 +733,7 @@ def test_a_root_that_declares_both_managers_is_restored_by_the_one_the_pre_map_c
         {"name": "conan", "cacheVariables": {"CMAKE_TOOLCHAIN_FILE": "build/conan_toolchain.cmake"}}]}
     _result, seen = _index_stated(tmp_path / "conan", [], files={**both, "CMakePresets.json": json.dumps(presets)})
     assert "conan install" in seen["prepare"][-1] and "vcpkg install" not in seen["prepare"][-1]
+    assert " latest conan" in seen["prepare"][-1]
     assert seen["inputs"][f"{preparation.IN}/uv.tar.gz"] == Path("uv.tar.gz")
     assert "center2.conan.io" in seen["registries"]
 
@@ -752,7 +744,7 @@ def test_the_submodules_the_pre_map_finds_absent_go_to_each_configure(tmp_path):
         {"kind": "model_failed", "path": ".", "detail": "cmake configure: CMake Error"}]}
     assert clang.structure(record)["absent"] == ["third_party/fmt"]
     _result, seen = _index_stated(tmp_path, [], absent=["third_party/fmt"])
-    assert _plan(seen) == [{"root": ".", "absent": ["third_party/fmt"]}] and "prepare" not in seen
+    assert _plan(seen) == [{"root": ".", "absent": ["third_party/fmt"]}] and "latest cmake" in seen["prepare"][-1]
 
 
 def test_the_tools_are_downloaded_once_and_checked_each_time(tmp_path):
@@ -813,7 +805,7 @@ def test_meson_writes_the_database_at_setup_with_wraps_never_downloaded(tmp_path
     run, calls = _tool(0, writes={build / "compile_commands.json": "[]"})
     env = {"PYTHONPATH": "/m", "NINJA": "/n"}
     steps, state = clang_run.meson(run, {"root": "lib", "build": "meson"}, build, env)
-    assert calls == [(["env", "PYTHONPATH=/m", "NINJA=/n", "python3", "-m", "mesonbuild.mesonmain", "setup",
+    assert calls == [(["env", "PYTHONPATH=/m", "NINJA=/n", str(clang_run.T / "bin/meson"), "setup",
                        "--wrap-mode", "nodownload", str(build)], clang_run.WORK / "lib")]
     assert state == {"state": "configured"} and [step["step"] for step in steps] == ["meson setup"]
     run, _calls = _tool(1, MESON_ERROR)
@@ -1012,7 +1004,7 @@ def test_each_unit_states_the_build_that_gave_its_commands(tmp_path):
     database = [{"directory": str(tmp_path / "work"), "file": str(tmp_path / "work/a.c"), "arguments": ["cc", "-c"]}]
     units = [{"root": "m", "build": "meson"}, {"root": "c", "build": "make", "targets": ["app"]},
              {"root": "g", "build": "go", "packages": ["g/p"]}]
-    answers = {"mesonbuild.mesonmain": (0, "", {tmp_path / "scratch/build-0/compile_commands.json": json.dumps(database)}),
+    answers = {str(clang_run.T / "bin/meson"): (0, "", {tmp_path / "scratch/build-0/compile_commands.json": json.dumps(database)}),
                "make": (0, "", {tmp_path / "scratch/build-1/compile_commands.json": json.dumps(database)}),
                "/t/go": (0, "", {tmp_path / "scratch/build-2/compile_commands.json": "[]"})}
     results, calls = _main(tmp_path, units, answers)
@@ -1127,7 +1119,7 @@ def test_bazel_runs_its_aquery_in_the_preparation_with_bazels_hosts(tmp_path):
     assert seen["memory"] >= 3 * 2**30 and seen["inputs"]["builds"] == ["bazel"]
     assert _plan(seen) == [{"root": ".", "build": "bazel"}] and result["indexes"]
     pinned, seen = _index_builds(tmp_path / "pin", BAZEL_UNITS, BAZEL_WORKSPACE)
-    assert "mise" not in seen["prepare"][-1] and "clang_run.py prepare" in seen["prepare"][-1]
+    assert "latest bazel" in seen["prepare"][-1] and "clang_run.py prepare" in seen["prepare"][-1]
 
 
 def test_cgo_downloads_its_modules_in_the_preparation_only_when_it_requires_some(tmp_path):
@@ -1138,7 +1130,7 @@ def test_cgo_downloads_its_modules_in_the_preparation_only_when_it_requires_some
     assert _plan(seen) == [{"root": ".", "build": "go", "packages": ["m/sum"], "download": True}]
     alone = {key: value for key, value in cgo.items() if key != "registries"}
     _result, seen = _index_builds(tmp_path / "alone", [alone])
-    assert "prepare" not in seen and seen["inputs"]["builds"] == ["go"]
+    assert "latest go" in seen["prepare"][-1] and "clang_run.py prepare" not in seen["prepare"][-1]
     # A Go the project states above the pin is installed by mise; one the pin meets is not.
     _result, seen = _index_builds(tmp_path / "newer", [alone], toolchains=[{"tool": "go", "version": "1.99.0"}])
     assert "install go@1.99.0" in seen["prepare"][-1]
@@ -1146,10 +1138,11 @@ def test_cgo_downloads_its_modules_in_the_preparation_only_when_it_requires_some
     assert "prepare" not in seen
 
 
-def test_meson_and_make_need_no_preparation(tmp_path):
+def test_meson_and_ninja_are_prepared_together_with_make_units(tmp_path):
     units = [{"name": "x", "kind": "meson-target", "root": "sub"}, {"name": "app", "kind": "make-target", "root": "c"}]
     _result, seen = _index_builds(tmp_path, units, files=["meson.build", "sub/meson.build"])
-    assert "prepare" not in seen and seen["inputs"]["builds"] == ["make", "meson"]
+    assert "latest meson" in seen["prepare"][-1] and "latest ninja" in seen["prepare"][-1]
+    assert seen["inputs"]["builds"] == ["make", "meson"]
     assert _plan(seen) == [{"root": ".", "build": "meson"}, {"root": "c", "build": "make", "targets": ["app"]}]
 
 
@@ -1166,7 +1159,8 @@ def test_each_build_carries_the_tools_it_runs(tmp_path):
         cmake_only = clang.tools()
     names = {path.removeprefix(f"{clang.TOOLS}/") for path in carried}
     headers = f"clang-{clang.CLANG_HEADERS[0]}-headers.tar"
-    assert {"meson.whl", "ninja.whl", "bazel", "go.tar.gz", "scip-clang", "clang_run.py", headers} <= names
+    assert {"go.tar.gz", "scip-clang", "clang_run.py", headers} <= names
+    assert not names.intersection({"meson.whl", "ninja.whl", "bazel"})
     assert f"{clang.TOOLS}/{headers}" in cmake_only
     assert sorted(name for name in names if name.startswith("bear/")) == sorted(
         f"bear/{posixpath.basename(url)}" for url, _digest in clang.BEAR)

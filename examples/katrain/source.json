@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/sanderland/katrain",
+  "commit": "b124f2ad6e08e73948c9faaacd07c0c09b5734e3",
+  "licence": "MIT",
+  "why": "Kivy desktop Go analysis and teaching application with [project.scripts] entry point, Kivy .kv layouts, local KataGo subprocess (analysis and distributed training) and WebSocket remote-engine communication, local SGF/JSON storage, and cross-platform PyInstaller/AppImage/DMG GitHub Actions packaging."
+}

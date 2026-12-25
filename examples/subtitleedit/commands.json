@@ -2,11 +2,11 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "subtitleedit",
   "commit": "65e74c985991acec4bbb6813c72f39dc7807b7ca",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
-      "unit": null,
+      "unit": "SubtitleEdit.sln",
       "root": ".",
       "argv": [
         "dotnet",
@@ -17,12 +17,10 @@
       "grade": "dichiarato",
       "what": "Restore NuGet dependencies for the whole solution using its declared framework targets.",
       "in_daodan": "not measured",
-      "whole_system": true,
       "declared_in": ".github/workflows/tests.yml:70",
       "has": "dotnet restore",
       "also_in": [
-        ".github/workflows/tests.yml:41",
-        ".github/workflows/build-ui.yml:397"
+        ".github/workflows/tests.yml:41"
       ],
       "needs": {
         "tools": [
@@ -35,7 +33,7 @@
     },
     {
       "kind": "builds",
-      "unit": null,
+      "unit": "SubtitleEdit.sln",
       "root": ".",
       "argv": [
         "dotnet",
@@ -47,7 +45,6 @@
       "grade": "dichiarato",
       "what": "Compile the restored solution, including desktop, CLI, library and test projects.",
       "in_daodan": "not measured",
-      "whole_system": true,
       "declared_in": ".github/workflows/tests.yml:73",
       "has": "dotnet build",
       "before": [
@@ -62,8 +59,7 @@
         }
       ],
       "also_in": [
-        ".github/workflows/tests.yml:41",
-        ".github/workflows/build-ui.yml:400"
+        ".github/workflows/tests.yml:41"
       ],
       "needs": {
         "tools": [
@@ -157,7 +153,12 @@
       "in_daodan": "not measured",
       "declared_in": "src/seconv/README.md:48",
       "has": "seconv formats",
-      "from_docs": true
+      "from_docs": true,
+      "note": "The page docs/reference/command-line.md lists the other subcommands at lines 79-91. info, lint and optimize-nocr have their own entry. The others only print lists or help: list-encodings, list-pac-codepages, list-ocr-engines, list-fce-rules, list-rf-rules, dump-settings, --help, --help-json and --version.",
+      "also_in": [
+        "docs/reference/command-line.md:79"
+      ],
+      "interface": "SeConv converter"
     },
     {
       "kind": "starts",
@@ -174,7 +175,8 @@
       "in_daodan": "not measured",
       "declared_in": "src/seconv/README.md:33",
       "has": "seconv *.srt webvtt",
-      "from_docs": true
+      "from_docs": true,
+      "interface": "SeConv converter"
     },
     {
       "kind": "tests",
@@ -196,7 +198,8 @@
       "has": "dotnet test \"$p\" --no-build",
       "runner": "dotnet test / xUnit v3",
       "also_in": [
-        ".github/workflows/tests.yml:42"
+        ".github/workflows/tests.yml:42",
+        ".github/workflows/tests.yml:99"
       ],
       "before": [
         {
@@ -229,7 +232,8 @@
       },
       "targets": [
         "LibSE"
-      ]
+      ],
+      "note": "When the first run fails, one step repeats the same command in a new process and writes tests-retry.trx (tests.yml:99)."
     },
     {
       "kind": "tests",
@@ -251,7 +255,8 @@
       "has": "dotnet test \"$p\" --no-build",
       "runner": "dotnet test / xUnit v3",
       "also_in": [
-        ".github/workflows/tests.yml:42"
+        ".github/workflows/tests.yml:42",
+        ".github/workflows/tests.yml:99"
       ],
       "before": [
         {
@@ -284,7 +289,8 @@
       },
       "targets": [
         "LibUiLogic"
-      ]
+      ],
+      "note": "When the first run fails, one step repeats the same command in a new process and writes tests-retry.trx (tests.yml:99)."
     },
     {
       "kind": "tests",
@@ -306,7 +312,8 @@
       "has": "dotnet test \"$p\" --no-build",
       "runner": "dotnet test / xUnit v3",
       "also_in": [
-        ".github/workflows/tests.yml:42"
+        ".github/workflows/tests.yml:42",
+        ".github/workflows/tests.yml:99"
       ],
       "before": [
         {
@@ -339,7 +346,8 @@
       },
       "targets": [
         "SeConv"
-      ]
+      ],
+      "note": "When the first run fails, one step repeats the same command in a new process and writes tests-retry.trx (tests.yml:99)."
     },
     {
       "kind": "tests",
@@ -364,7 +372,8 @@
       "scope": "ui",
       "runner": "dotnet test / xUnit v3 with Avalonia Headless",
       "also_in": [
-        ".github/workflows/tests.yml:47"
+        ".github/workflows/tests.yml:47",
+        ".github/workflows/tests.yml:99"
       ],
       "before": [
         {
@@ -397,7 +406,8 @@
       },
       "targets": [
         "UI"
-      ]
+      ],
+      "note": "When the first run fails, one step repeats the same command in a new process and writes tests-retry.trx (tests.yml:99)."
     },
     {
       "kind": "tests",
@@ -422,7 +432,8 @@
       "scope": "ui",
       "runner": "dotnet test / xUnit v3 with Avalonia Headless",
       "also_in": [
-        ".github/workflows/tests.yml:51"
+        ".github/workflows/tests.yml:51",
+        ".github/workflows/tests.yml:99"
       ],
       "before": [
         {
@@ -455,7 +466,8 @@
       },
       "targets": [
         "UI"
-      ]
+      ],
+      "note": "When the first run fails, one step repeats the same command in a new process and writes tests-retry.trx (tests.yml:99)."
     },
     {
       "kind": "tests",
@@ -480,7 +492,8 @@
       "scope": "ui",
       "runner": "dotnet test / xUnit v3 with Avalonia Headless",
       "also_in": [
-        ".github/workflows/tests.yml:55"
+        ".github/workflows/tests.yml:55",
+        ".github/workflows/tests.yml:99"
       ],
       "before": [
         {
@@ -513,7 +526,8 @@
       },
       "targets": [
         "UI"
-      ]
+      ],
+      "note": "When the first run fails, one step repeats the same command in a new process and writes tests-retry.trx (tests.yml:99)."
     },
     {
       "kind": "builds",
@@ -540,7 +554,7 @@
       ],
       "source": "ci",
       "grade": "dichiarato",
-      "what": "Publish the self-contained Avalonia app for the selected release architecture.",
+      "what": "Publish the self-contained desktop app as a single file for Windows x64. The files go in the portable zip and in a CI artifact.",
       "in_daodan": "not measured",
       "declared_in": ".github/workflows/build-ui.yml:414",
       "has": "dotnet publish src/ui/UI.csproj",
@@ -548,7 +562,7 @@
         "tools": [
           {
             "name": ".NET 10 SDK",
-            "at": ".github/workflows/tests.yml:67"
+            "at": ".github/workflows/build-ui.yml:371"
           }
         ],
         "env": [
@@ -561,7 +575,30 @@
             "at": ".github/workflows/build-ui.yml:391"
           }
         ]
-      }
+      },
+      "platform": "windows",
+      "shell": true,
+      "before": [
+        {
+          "argv": [
+            "dotnet",
+            "restore"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/build-ui.yml:397"
+        },
+        {
+          "argv": [
+            "dotnet",
+            "build",
+            "--configuration",
+            "${{ inputs.build_configuration }}",
+            "--no-restore"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/build-ui.yml:400"
+        }
+      ]
     },
     {
       "kind": "builds",
@@ -588,7 +625,7 @@
       ],
       "source": "ci",
       "grade": "dichiarato",
-      "what": "Publish the self-contained Avalonia app for the selected release architecture.",
+      "what": "Publish the self-contained desktop app as a single file for Windows ARM64. The files go in the portable zip and in a CI artifact.",
       "in_daodan": "not measured",
       "declared_in": ".github/workflows/build-ui.yml:433",
       "has": "dotnet publish src/ui/UI.csproj",
@@ -596,7 +633,7 @@
         "tools": [
           {
             "name": ".NET 10 SDK",
-            "at": ".github/workflows/tests.yml:67"
+            "at": ".github/workflows/build-ui.yml:371"
           }
         ],
         "env": [
@@ -609,7 +646,30 @@
             "at": ".github/workflows/build-ui.yml:391"
           }
         ]
-      }
+      },
+      "platform": "windows",
+      "shell": true,
+      "before": [
+        {
+          "argv": [
+            "dotnet",
+            "restore"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/build-ui.yml:397"
+        },
+        {
+          "argv": [
+            "dotnet",
+            "build",
+            "--configuration",
+            "${{ inputs.build_configuration }}",
+            "--no-restore"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/build-ui.yml:400"
+        }
+      ]
     },
     {
       "kind": "builds",
@@ -636,7 +696,7 @@
       ],
       "source": "ci",
       "grade": "dichiarato",
-      "what": "Publish the self-contained Avalonia app for the selected release architecture.",
+      "what": "Publish the self-contained desktop app as a single file for macOS ARM64 and x64, one matrix leg each (build-ui.yml:559 and :568). The executable goes in the app bundle of the DMG.",
       "in_daodan": "not measured",
       "declared_in": ".github/workflows/build-ui.yml:704",
       "has": "dotnet publish src/ui/UI.csproj",
@@ -644,20 +704,43 @@
         "tools": [
           {
             "name": ".NET 10 SDK",
-            "at": ".github/workflows/tests.yml:67"
+            "at": ".github/workflows/build-ui.yml:581"
           }
         ],
         "env": [
           {
             "name": "APP_VER_FULL",
-            "at": ".github/workflows/build-ui.yml:392"
+            "at": ".github/workflows/build-ui.yml:602"
           },
           {
             "name": "APP_VER_DISPLAY",
-            "at": ".github/workflows/build-ui.yml:391"
+            "at": ".github/workflows/build-ui.yml:601"
           }
         ]
-      }
+      },
+      "platform": "macos",
+      "shell": true,
+      "before": [
+        {
+          "argv": [
+            "dotnet",
+            "restore"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/build-ui.yml:607"
+        },
+        {
+          "argv": [
+            "dotnet",
+            "build",
+            "--configuration",
+            "${{ inputs.build_configuration }}",
+            "--no-restore"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/build-ui.yml:610"
+        }
+      ]
     },
     {
       "kind": "builds",
@@ -684,7 +767,7 @@
       ],
       "source": "ci",
       "grade": "dichiarato",
-      "what": "Publish the self-contained Avalonia app for the selected release architecture.",
+      "what": "Publish the self-contained desktop app as a single file for Linux x64. The files go in the tar.gz.",
       "in_daodan": "not measured",
       "declared_in": ".github/workflows/build-ui.yml:889",
       "has": "dotnet publish src/ui/UI.csproj",
@@ -692,20 +775,43 @@
         "tools": [
           {
             "name": ".NET 10 SDK",
-            "at": ".github/workflows/tests.yml:67"
+            "at": ".github/workflows/build-ui.yml:853"
           }
         ],
         "env": [
           {
             "name": "APP_VER_FULL",
-            "at": ".github/workflows/build-ui.yml:392"
+            "at": ".github/workflows/build-ui.yml:874"
           },
           {
             "name": "APP_VER_DISPLAY",
-            "at": ".github/workflows/build-ui.yml:391"
+            "at": ".github/workflows/build-ui.yml:873"
           }
         ]
-      }
+      },
+      "platform": "linux",
+      "shell": true,
+      "before": [
+        {
+          "argv": [
+            "dotnet",
+            "restore"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/build-ui.yml:879"
+        },
+        {
+          "argv": [
+            "dotnet",
+            "build",
+            "--configuration",
+            "${{ inputs.build_configuration }}",
+            "--no-restore"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/build-ui.yml:882"
+        }
+      ]
     },
     {
       "kind": "builds",
@@ -732,7 +838,7 @@
       ],
       "source": "ci",
       "grade": "dichiarato",
-      "what": "Publish the self-contained Avalonia app for the selected release architecture.",
+      "what": "Publish the self-contained desktop app as a single file for Linux ARM64. The files go in the tar.gz.",
       "in_daodan": "not measured",
       "declared_in": ".github/workflows/build-ui.yml:904",
       "has": "dotnet publish src/ui/UI.csproj",
@@ -740,20 +846,43 @@
         "tools": [
           {
             "name": ".NET 10 SDK",
-            "at": ".github/workflows/tests.yml:67"
+            "at": ".github/workflows/build-ui.yml:853"
           }
         ],
         "env": [
           {
             "name": "APP_VER_FULL",
-            "at": ".github/workflows/build-ui.yml:392"
+            "at": ".github/workflows/build-ui.yml:874"
           },
           {
             "name": "APP_VER_DISPLAY",
-            "at": ".github/workflows/build-ui.yml:391"
+            "at": ".github/workflows/build-ui.yml:873"
           }
         ]
-      }
+      },
+      "platform": "linux",
+      "shell": true,
+      "before": [
+        {
+          "argv": [
+            "dotnet",
+            "restore"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/build-ui.yml:879"
+        },
+        {
+          "argv": [
+            "dotnet",
+            "build",
+            "--configuration",
+            "${{ inputs.build_configuration }}",
+            "--no-restore"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/build-ui.yml:882"
+        }
+      ]
     },
     {
       "kind": "builds",
@@ -793,10 +922,11 @@
         "tools": [
           {
             "name": ".NET 10 SDK",
-            "at": ".github/workflows/tests.yml:67"
+            "at": ".github/workflows/publish-nuget.yml:33"
           }
         ]
-      }
+      },
+      "shell": true
     },
     {
       "kind": "builds",
@@ -821,22 +951,393 @@
       ],
       "source": "ci",
       "grade": "dichiarato",
-      "what": "Publish the self-contained Windows x64 converter. Parallel release jobs also produce Windows ARM64, macOS and Linux outputs.",
+      "what": "Publish the self-contained converter as a single file for Windows x64.",
       "in_daodan": "not measured",
       "declared_in": ".github/workflows/build-seconv.yml:92",
       "has": "dotnet publish src/seconv/SeConv.csproj",
-      "also_in": [
-        ".github/workflows/build-seconv.yml:101",
-        ".github/workflows/build-seconv.yml:166",
-        ".github/workflows/build-seconv.yml:176",
-        ".github/workflows/build-seconv.yml:242",
-        ".github/workflows/build-seconv.yml:251"
+      "platform": "windows",
+      "shell": true,
+      "before": [
+        {
+          "argv": [
+            "dotnet",
+            "restore"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/build-seconv.yml:85"
+        },
+        {
+          "argv": [
+            "dotnet",
+            "build",
+            "--configuration",
+            "${{ inputs.build_configuration }}",
+            "--no-restore"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/build-seconv.yml:88"
+        }
       ],
       "needs": {
         "tools": [
           {
             "name": ".NET 10 SDK",
-            "at": ".github/workflows/tests.yml:67"
+            "at": ".github/workflows/build-seconv.yml:59"
+          }
+        ],
+        "env": [
+          {
+            "name": "APP_VER_FULL",
+            "at": ".github/workflows/build-seconv.yml:80"
+          },
+          {
+            "name": "APP_VER_DISPLAY",
+            "at": ".github/workflows/build-seconv.yml:79"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "SeConv",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "publish",
+        "src/seconv/SeConv.csproj",
+        "-c",
+        "${{ inputs.build_configuration }}",
+        "-r",
+        "win-arm64",
+        "--self-contained",
+        "true",
+        "-p:PublishSingleFile=true",
+        "-p:Version=$env:APP_VER_FULL",
+        "-p:FileVersion=$env:APP_VER_FULL",
+        "-p:InformationalVersion=$env:APP_VER_DISPLAY",
+        "-o",
+        "./publish/windows-arm64"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "what": "Publish the self-contained converter as a single file for Windows ARM64.",
+      "in_daodan": "not measured",
+      "declared_in": ".github/workflows/build-seconv.yml:101",
+      "has": "dotnet publish src/seconv/SeConv.csproj",
+      "platform": "windows",
+      "shell": true,
+      "before": [
+        {
+          "argv": [
+            "dotnet",
+            "restore"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/build-seconv.yml:85"
+        },
+        {
+          "argv": [
+            "dotnet",
+            "build",
+            "--configuration",
+            "${{ inputs.build_configuration }}",
+            "--no-restore"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/build-seconv.yml:88"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 10 SDK",
+            "at": ".github/workflows/build-seconv.yml:59"
+          }
+        ],
+        "env": [
+          {
+            "name": "APP_VER_FULL",
+            "at": ".github/workflows/build-seconv.yml:80"
+          },
+          {
+            "name": "APP_VER_DISPLAY",
+            "at": ".github/workflows/build-seconv.yml:79"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "SeConv",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "publish",
+        "src/seconv/SeConv.csproj",
+        "-c",
+        "${{ inputs.build_configuration }}",
+        "-r",
+        "osx-x64",
+        "--self-contained",
+        "true",
+        "-p:PublishSingleFile=true",
+        "-p:Version=$APP_VER_FULL",
+        "-p:FileVersion=$APP_VER_FULL",
+        "-p:InformationalVersion=$APP_VER_DISPLAY",
+        "-o",
+        "./publish/macos-x64"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "what": "Publish the self-contained converter as a single file for macOS x64.",
+      "in_daodan": "not measured",
+      "declared_in": ".github/workflows/build-seconv.yml:166",
+      "has": "dotnet publish src/seconv/SeConv.csproj",
+      "platform": "macos",
+      "shell": true,
+      "before": [
+        {
+          "argv": [
+            "dotnet",
+            "restore"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/build-seconv.yml:160"
+        },
+        {
+          "argv": [
+            "dotnet",
+            "build",
+            "--configuration",
+            "${{ inputs.build_configuration }}",
+            "--no-restore"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/build-seconv.yml:162"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 10 SDK",
+            "at": ".github/workflows/build-seconv.yml:136"
+          }
+        ],
+        "env": [
+          {
+            "name": "APP_VER_FULL",
+            "at": ".github/workflows/build-seconv.yml:156"
+          },
+          {
+            "name": "APP_VER_DISPLAY",
+            "at": ".github/workflows/build-seconv.yml:155"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "SeConv",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "publish",
+        "src/seconv/SeConv.csproj",
+        "-c",
+        "${{ inputs.build_configuration }}",
+        "-r",
+        "osx-arm64",
+        "--self-contained",
+        "true",
+        "-p:PublishSingleFile=true",
+        "-p:Version=$APP_VER_FULL",
+        "-p:FileVersion=$APP_VER_FULL",
+        "-p:InformationalVersion=$APP_VER_DISPLAY",
+        "-o",
+        "./publish/macos-arm64"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "what": "Publish the self-contained converter as a single file for macOS ARM64.",
+      "in_daodan": "not measured",
+      "declared_in": ".github/workflows/build-seconv.yml:176",
+      "has": "dotnet publish src/seconv/SeConv.csproj",
+      "platform": "macos",
+      "shell": true,
+      "before": [
+        {
+          "argv": [
+            "dotnet",
+            "restore"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/build-seconv.yml:160"
+        },
+        {
+          "argv": [
+            "dotnet",
+            "build",
+            "--configuration",
+            "${{ inputs.build_configuration }}",
+            "--no-restore"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/build-seconv.yml:162"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 10 SDK",
+            "at": ".github/workflows/build-seconv.yml:136"
+          }
+        ],
+        "env": [
+          {
+            "name": "APP_VER_FULL",
+            "at": ".github/workflows/build-seconv.yml:156"
+          },
+          {
+            "name": "APP_VER_DISPLAY",
+            "at": ".github/workflows/build-seconv.yml:155"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "SeConv",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "publish",
+        "src/seconv/SeConv.csproj",
+        "-c",
+        "${{ inputs.build_configuration }}",
+        "-r",
+        "linux-x64",
+        "--self-contained",
+        "true",
+        "-p:PublishSingleFile=true",
+        "-p:Version=$APP_VER_FULL",
+        "-p:FileVersion=$APP_VER_FULL",
+        "-p:InformationalVersion=$APP_VER_DISPLAY",
+        "-o",
+        "./publish/linux-x64"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "what": "Publish the self-contained converter as a single file for Linux x64.",
+      "in_daodan": "not measured",
+      "declared_in": ".github/workflows/build-seconv.yml:242",
+      "has": "dotnet publish src/seconv/SeConv.csproj",
+      "platform": "linux",
+      "shell": true,
+      "before": [
+        {
+          "argv": [
+            "dotnet",
+            "restore"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/build-seconv.yml:235"
+        },
+        {
+          "argv": [
+            "dotnet",
+            "build",
+            "--configuration",
+            "${{ inputs.build_configuration }}",
+            "--no-restore"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/build-seconv.yml:238"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 10 SDK",
+            "at": ".github/workflows/build-seconv.yml:209"
+          }
+        ],
+        "env": [
+          {
+            "name": "APP_VER_FULL",
+            "at": ".github/workflows/build-seconv.yml:230"
+          },
+          {
+            "name": "APP_VER_DISPLAY",
+            "at": ".github/workflows/build-seconv.yml:229"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "SeConv",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "publish",
+        "src/seconv/SeConv.csproj",
+        "-c",
+        "${{ inputs.build_configuration }}",
+        "-r",
+        "linux-arm64",
+        "--self-contained",
+        "true",
+        "-p:PublishSingleFile=true",
+        "-p:Version=$APP_VER_FULL",
+        "-p:FileVersion=$APP_VER_FULL",
+        "-p:InformationalVersion=$APP_VER_DISPLAY",
+        "-o",
+        "./publish/linux-arm64"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "what": "Publish the self-contained converter as a single file for Linux ARM64.",
+      "in_daodan": "not measured",
+      "declared_in": ".github/workflows/build-seconv.yml:251",
+      "has": "dotnet publish src/seconv/SeConv.csproj",
+      "platform": "linux",
+      "shell": true,
+      "before": [
+        {
+          "argv": [
+            "dotnet",
+            "restore"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/build-seconv.yml:235"
+        },
+        {
+          "argv": [
+            "dotnet",
+            "build",
+            "--configuration",
+            "${{ inputs.build_configuration }}",
+            "--no-restore"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/build-seconv.yml:238"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 10 SDK",
+            "at": ".github/workflows/build-seconv.yml:209"
+          }
+        ],
+        "env": [
+          {
+            "name": "APP_VER_FULL",
+            "at": ".github/workflows/build-seconv.yml:230"
+          },
+          {
+            "name": "APP_VER_DISPLAY",
+            "at": ".github/workflows/build-seconv.yml:229"
           }
         ]
       }
@@ -885,18 +1386,2643 @@
       "has": "<OutputType>Exe</OutputType>",
       "what": "Run the seconv command-line converter from source.",
       "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "interface": "SeConv converter",
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 10 SDK",
+            "at": ".github/workflows/tests.yml:67"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "SubtitleEdit.sln",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "restore"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "what": "Restore the NuGet packages of the solution in each platform job of the two release workflows.",
+      "in_daodan": "not measured",
+      "declared_in": ".github/workflows/build-ui.yml:397",
+      "has": "run: dotnet restore",
+      "also_in": [
+        ".github/workflows/build-ui.yml:607",
+        ".github/workflows/build-ui.yml:879",
+        ".github/workflows/build-seconv.yml:85",
+        ".github/workflows/build-seconv.yml:160",
+        ".github/workflows/build-seconv.yml:235"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 10 SDK",
+            "at": ".github/workflows/build-ui.yml:371"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "SubtitleEdit.sln",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "build",
+        "--configuration",
+        "${{ inputs.build_configuration }}",
+        "--no-restore"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "what": "Compile the solution in the chosen configuration before the publications of each platform job.",
+      "in_daodan": "not measured",
+      "declared_in": ".github/workflows/build-ui.yml:400",
+      "has": "dotnet build --configuration",
+      "also_in": [
+        ".github/workflows/build-ui.yml:610",
+        ".github/workflows/build-ui.yml:882",
+        ".github/workflows/build-seconv.yml:88",
+        ".github/workflows/build-seconv.yml:162",
+        ".github/workflows/build-seconv.yml:238"
+      ],
+      "before": [
+        {
+          "argv": [
+            "dotnet",
+            "restore"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/build-ui.yml:397"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 10 SDK",
+            "at": ".github/workflows/build-ui.yml:371"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "UITests",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "restore",
+        "tests/UI/UITests.csproj"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "what": "Restore the packages of the UI test project in the three UI shards.",
+      "in_daodan": "not measured",
+      "declared_in": ".github/workflows/tests.yml:70",
+      "has": "dotnet restore",
+      "also_in": [
+        ".github/workflows/tests.yml:45",
+        ".github/workflows/tests.yml:49",
+        ".github/workflows/tests.yml:53"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 10 SDK",
+            "at": ".github/workflows/tests.yml:67"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "UITests",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "build",
+        "tests/UI/UITests.csproj",
+        "--no-restore"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "what": "Compile the UI tests and the app they reference in the three UI shards.",
+      "in_daodan": "not measured",
+      "declared_in": ".github/workflows/tests.yml:73",
+      "has": "dotnet build",
+      "also_in": [
+        ".github/workflows/tests.yml:45",
+        ".github/workflows/tests.yml:49",
+        ".github/workflows/tests.yml:53"
+      ],
+      "before": [
+        {
+          "argv": [
+            "dotnet",
+            "restore",
+            "tests/UI/UITests.csproj"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/tests.yml:70"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 10 SDK",
+            "at": ".github/workflows/tests.yml:67"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "SeConv",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "build",
+        "src/seconv/SeConv.csproj",
+        "-c",
+        "Release"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Build the converter from source in Release, as the command line reference says.",
+      "in_daodan": "not measured",
+      "declared_in": "docs/reference/command-line.md:22",
+      "has": "dotnet build src/seconv/SeConv.csproj -c Release",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 10 SDK",
+            "at": ".github/workflows/tests.yml:67"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "tests",
+      "unit": "LibSETests",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "test",
+        "tests/libse/LibSETests.csproj",
+        "-c",
+        "Release"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "what": "Run the LibSE tests in Release before the NuGet package is made.",
+      "in_daodan": "not measured",
+      "declared_in": ".github/workflows/publish-nuget.yml:43",
+      "has": "dotnet test tests/libse/LibSETests.csproj -c Release",
+      "runner": "dotnet test / xUnit v3",
+      "targets": [
+        "LibSE"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 10 SDK",
+            "at": ".github/workflows/publish-nuget.yml:33"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "tests",
+      "unit": "UITests",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "test",
+        "tests/UI/UITests.csproj"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Run the whole UI test project, with no filter.",
+      "in_daodan": "not measured",
+      "declared_in": "tests/UI/README.md:32",
+      "has": "dotnet test tests/UI/UITests.csproj",
+      "from_docs": true,
+      "scope": "ui",
+      "runner": "dotnet test / xUnit v3 with Avalonia Headless",
+      "targets": [
+        "UI"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 10 SDK",
+            "at": ".github/workflows/tests.yml:67"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "tests",
+      "unit": "SubtitleEdit.sln",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "test"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Run every test project of the solution from its root.",
+      "in_daodan": "not measured",
+      "declared_in": "tests/UI/README.md:38",
+      "has": "dotnet test",
+      "from_docs": true,
+      "runner": "dotnet test / xUnit v3",
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 10 SDK",
+            "at": ".github/workflows/tests.yml:67"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "tests",
+      "unit": "UiBenchmarks",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "run",
+        "-c",
+        "Release",
+        "--project",
+        "tests/benchmarks/UiBenchmarks.csproj",
+        "--",
+        "--filter",
+        "*"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Run all the benchmarks of the subtitle grid and of the waveform.",
+      "in_daodan": "not measured",
+      "declared_in": "tests/benchmarks/README.md:10",
+      "has": "dotnet run -c Release --project tests/benchmarks/UiBenchmarks.csproj",
+      "from_docs": true,
+      "runner": "BenchmarkDotNet",
+      "targets": [
+        "UI"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 10 SDK",
+            "at": ".github/workflows/tests.yml:67"
+          }
+        ]
+      },
+      "note": "The project is outside SubtitleEdit.sln. SE_BENCH_SUBTITLE can name a subtitle file to use instead of the generated text."
+    },
+    {
+      "kind": "tests",
+      "unit": "UiBenchmarks",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "run",
+        "-c",
+        "Release",
+        "--project",
+        "tests/benchmarks/UiBenchmarks.csproj",
+        "--",
+        "--filter",
+        "*IsSelectedHelper*",
+        "--job",
+        "short"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Run one benchmark class with the short job, three iterations.",
+      "in_daodan": "not measured",
+      "declared_in": "tests/benchmarks/README.md:16",
+      "has": "dotnet run -c Release --project tests/benchmarks/UiBenchmarks.csproj",
+      "from_docs": true,
+      "runner": "BenchmarkDotNet",
+      "targets": [
+        "UI"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 10 SDK",
+            "at": ".github/workflows/tests.yml:67"
+          }
+        ]
+      },
+      "note": "The project is outside SubtitleEdit.sln. SE_BENCH_SUBTITLE can name a subtitle file to use instead of the generated text."
+    },
+    {
+      "kind": "tests",
+      "unit": "SubtitleEdit.sln",
+      "root": ".",
+      "argv": [
+        "python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tools/translation-postprocess"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Run the fixture tests of the translation post-processing tool.",
+      "in_daodan": "not measured",
+      "declared_in": "tools/translation-postprocess/README.md:14",
+      "has": "python3 -m unittest discover -s tools/translation-postprocess",
+      "from_docs": true,
+      "scope": "unit",
+      "runner": "unittest",
+      "needs": {
+        "tools": [
+          {
+            "name": "Python 3",
+            "at": "tools/translation-postprocess/README.md:3"
+          }
+        ]
+      },
+      "note": "The folder tools/translation-postprocess has no manifest of its own, so the entry belongs to the module of the root folder."
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "python3",
+        "tools/translation-postprocess/postprocess.py",
+        "source.srt",
+        "draft.da.srt",
+        "--target-language",
+        "da"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Preview the dictionary replacements for a translated SubRip draft.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "declared_in": "tools/translation-postprocess/README.md:6",
+      "has": "python3 tools/translation-postprocess/postprocess.py",
+      "from_docs": true,
+      "also_in": [
+        "tools/translation-postprocess/README.md:7"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Python 3",
+            "at": "tools/translation-postprocess/README.md:3"
+          }
+        ]
+      },
+      "note": "The folder tools/translation-postprocess has no manifest and the only module above it is the solution, which starts nothing. Line 7 adds --output reviewed.da.srt, which writes the corrected draft."
+    },
+    {
+      "kind": "starts",
+      "unit": "UI",
+      "root": ".",
+      "argv": [
+        "SubtitleEdit.exe",
+        "movie.srt",
+        "/video:movie.mkv"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Start the installed app with a subtitle and its video already open.",
+      "in_daodan": "not measured",
+      "declared_in": "docs/features/main-window.md:418",
+      "has": "SubtitleEdit.exe movie.srt /video:movie.mkv",
+      "from_docs": true,
+      "platform": "windows",
+      "surface": "desktop",
+      "interface": "Avalonia subtitle editor",
+      "needs": {
+        "devices": [
+          {
+            "name": "Interactive desktop session",
+            "at": "src/ui/Program.cs:337"
+          }
+        ]
+      },
+      "note": "On Linux and macOS the program is SubtitleEdit, without .exe (docs/features/main-window.md:422)."
+    },
+    {
+      "kind": "starts",
+      "unit": "UI",
+      "root": ".",
+      "argv": [
+        "SubtitleEdit.exe",
+        "/batchconvertui"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Start the installed app directly in the Batch Convert window.",
+      "in_daodan": "not measured",
+      "declared_in": "docs/features/main-window.md:419",
+      "has": "SubtitleEdit.exe /batchconvertui",
+      "from_docs": true,
+      "platform": "windows",
+      "surface": "desktop",
+      "interface": "Avalonia subtitle editor",
+      "needs": {
+        "devices": [
+          {
+            "name": "Interactive desktop session",
+            "at": "src/ui/Program.cs:337"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "unit": "SeConv",
+      "root": ".",
+      "argv": [
+        "seconv",
+        "movie.sup",
+        "subrip",
+        "--ocr-engine:tesseract",
+        "--ocr-language:eng"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Read a Blu-ray image subtitle with Tesseract and write it as SubRip.",
+      "in_daodan": "not measured",
+      "declared_in": "src/seconv/README.md:36",
+      "has": "seconv movie.sup subrip --ocr-engine:tesseract",
+      "from_docs": true,
+      "interface": "SeConv converter",
+      "needs": {
+        "tools": [
+          {
+            "name": "Tesseract",
+            "at": "src/seconv/Core/TesseractOcrEngine.cs:32"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "unit": "SeConv",
+      "root": ".",
+      "argv": [
+        "seconv",
+        "movie.srt",
+        "subrip",
+        "--translate-to:de",
+        "--translate-url:http://192.168.1.10:8080"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Translate a subtitle with a llama-server that is already running.",
+      "in_daodan": "not measured",
+      "declared_in": "docs/reference/command-line.md:390",
+      "has": "--translate-url:http://192.168.1.10:8080",
+      "from_docs": true,
+      "interface": "SeConv converter",
+      "note": "The same page shows an OpenAI-compatible server (line 402) and DeepL (line 405), which take an API key as an argument."
+    },
+    {
+      "kind": "starts",
+      "unit": "SeConv",
+      "root": ".",
+      "argv": [
+        "seconv",
+        "lint",
+        "<pattern>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Validate subtitle files. The exit code is 1 when a file has problems.",
+      "in_daodan": "not measured",
+      "declared_in": "docs/reference/command-line.md:87",
+      "has": "seconv lint <pattern>",
+      "from_docs": true,
+      "interface": "SeConv converter"
+    },
+    {
+      "kind": "prepares",
+      "unit": "UI",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "apt",
+        "install",
+        "-y",
+        "mpv",
+        "libmpv-dev",
+        "ffmpeg"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Install the video libraries that the tar.gz build of the app needs on Debian and Ubuntu.",
+      "in_daodan": "not measured",
+      "declared_in": "README.md:54",
+      "has": "apt install -y mpv libmpv-dev ffmpeg",
+      "from_docs": true,
+      "platform": "linux",
+      "before": [
+        {
+          "argv": [
+            "sudo",
+            "apt",
+            "update"
+          ],
+          "root": ".",
+          "declared_in": "README.md:54"
+        }
+      ]
+    },
+    {
+      "kind": "prepares",
+      "unit": "UI",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "pacman",
+        "-S",
+        "mpv",
+        "ffmpeg"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Install the video libraries that the tar.gz build of the app needs on Arch.",
+      "in_daodan": "not measured",
+      "declared_in": "README.md:59",
+      "has": "sudo pacman -S mpv ffmpeg",
+      "from_docs": true,
+      "platform": "linux"
+    },
+    {
+      "kind": "prepares",
+      "unit": "UI",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "dnf",
+        "install",
+        "mpv-libs",
+        "ffmpeg-free"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Install the video libraries that the tar.gz build of the app needs on Fedora.",
+      "in_daodan": "not measured",
+      "declared_in": "README.md:64",
+      "has": "sudo dnf install mpv-libs ffmpeg-free",
+      "from_docs": true,
+      "platform": "linux"
+    },
+    {
+      "kind": "prepares",
+      "unit": "UI",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "zypper",
+        "install",
+        "mpv",
+        "ffmpeg"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Install the video libraries that the tar.gz build of the app needs on openSUSE.",
+      "in_daodan": "not measured",
+      "declared_in": "README.md:70",
+      "has": "sudo zypper install mpv ffmpeg",
+      "from_docs": true,
+      "platform": "linux"
+    },
+    {
+      "kind": "prepares",
+      "unit": "UI",
+      "root": ".",
+      "argv": [
+        "bash",
+        "/Volumes/SubtitleEdit*/fix-unsigned-app.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Remove the quarantine flag of an unsigned app already copied in Applications and sign it ad hoc.",
+      "in_daodan": "not measured",
+      "declared_in": "installer/macBundle/README-macOS.txt:30",
+      "has": "fix-unsigned-app.sh",
+      "from_docs": true,
+      "platform": "macos",
+      "shell": true,
+      "note": "The script and its page are in the DMG only when the build has no Apple certificate (build-ui.yml:797). It runs the two commands of lines 19 and 21 of the page."
+    },
+    {
+      "kind": "prepares",
+      "unit": "UI",
+      "root": ".",
+      "argv": [
+        "Invoke-WebRequest",
+        "-Uri",
+        "https://github.com/SubtitleEdit/support-files/releases/download/libmpv-2026-08-14b/libmpv2-win64.zip",
+        "-OutFile",
+        "libmpv2-64.zip"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "what": "Download the libmpv build for Windows x64, which the next step copies beside the app.",
+      "in_daodan": "not measured",
+      "declared_in": ".github/workflows/build-ui.yml:407",
+      "has": "Invoke-WebRequest -Uri",
+      "platform": "windows",
+      "shell": true
+    },
+    {
+      "kind": "prepares",
+      "unit": "UI",
+      "root": ".",
+      "argv": [
+        "Invoke-WebRequest",
+        "-Uri",
+        "https://github.com/SubtitleEdit/support-files/releases/download/libmpv-2026-08-14b/libmpv2-win-arm64.zip",
+        "-OutFile",
+        "libmpv2-arm64.zip"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "what": "Download the libmpv build for Windows ARM64, which the next step copies beside the app.",
+      "in_daodan": "not measured",
+      "declared_in": ".github/workflows/build-ui.yml:409",
+      "has": "Invoke-WebRequest -Uri",
+      "platform": "windows",
+      "shell": true
+    },
+    {
+      "kind": "prepares",
+      "unit": "UI",
+      "root": ".",
+      "argv": [
+        "./installer/WindowsInno/update-version.ps1"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "what": "Write the version of Se.cs in the Inno Setup script.",
+      "in_daodan": "not measured",
+      "declared_in": ".github/workflows/build-ui.yml:473",
+      "has": "./installer/WindowsInno/update-version.ps1",
+      "also_in": [
+        "installer/WindowsInno/update-version.ps1:5"
+      ],
+      "platform": "windows",
+      "shell": true
+    },
+    {
+      "kind": "builds",
+      "unit": "UI",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "publish",
+        "src/ui/UI.csproj",
+        "-c",
+        "${{ inputs.build_configuration }}",
+        "-r",
+        "win-x64",
+        "--self-contained",
+        "false",
+        "-p:PublishSingleFile=true",
+        "-p:DebugSymbols=false",
+        "-p:DebugType=none",
+        "-p:Version=$env:APP_VER_FULL",
+        "-p:FileVersion=$env:APP_VER_FULL",
+        "-p:InformationalVersion=$env:APP_VER_DISPLAY",
+        "-o",
+        "./src/ui/bin/Release/net10.0/publish"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "what": "Publish the Windows x64 app that needs an installed .NET runtime, for the Inno Setup installer.",
+      "in_daodan": "not measured",
+      "declared_in": ".github/workflows/build-ui.yml:477",
+      "has": "--self-contained false",
+      "before": [
+        {
+          "argv": [
+            "dotnet",
+            "restore"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/build-ui.yml:397"
+        },
+        {
+          "argv": [
+            "dotnet",
+            "build",
+            "--configuration",
+            "${{ inputs.build_configuration }}",
+            "--no-restore"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/build-ui.yml:400"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 10 SDK",
+            "at": ".github/workflows/build-ui.yml:371"
+          }
+        ],
+        "env": [
+          {
+            "name": "APP_VER_FULL",
+            "at": ".github/workflows/build-ui.yml:392"
+          },
+          {
+            "name": "APP_VER_DISPLAY",
+            "at": ".github/workflows/build-ui.yml:391"
+          }
+        ]
+      },
+      "platform": "windows",
+      "shell": true
+    },
+    {
+      "kind": "prepares",
+      "unit": "UI",
+      "root": ".",
+      "argv": [
+        "Start-Process",
+        "-FilePath",
+        "$env:RUNNER_TEMP\\innosetup.exe",
+        "-ArgumentList",
+        "\"/VERYSILENT\",\"/SUPPRESSMSGBOXES\",\"/NORESTART\",\"/SP-\"",
+        "-Wait"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "what": "Install Inno Setup 6.7.3, the version the installer script requires, after its download from GitHub (build-ui.yml:492).",
+      "in_daodan": "not measured",
+      "declared_in": ".github/workflows/build-ui.yml:493",
+      "has": "Start-Process -FilePath",
+      "platform": "windows",
+      "shell": true
+    },
+    {
+      "kind": "builds",
+      "unit": "UI",
+      "root": ".",
+      "argv": [
+        "C:\\Program Files (x86)\\Inno Setup 6\\ISCC.exe",
+        "installer\\WindowsInno\\Subtitle_Edit_Installer.iss"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "what": "Build the Windows x64 installer. The step copies it as SubtitleEdit-Windows-x64-Setup.exe for the release.",
+      "in_daodan": "not measured",
+      "declared_in": ".github/workflows/build-ui.yml:498",
+      "has": "ISCC.exe",
+      "before": [
+        {
+          "argv": [
+            "./installer/WindowsInno/update-version.ps1"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/build-ui.yml:473"
+        },
+        {
+          "argv": [
+            "dotnet",
+            "publish",
+            "src/ui/UI.csproj",
+            "-c",
+            "${{ inputs.build_configuration }}",
+            "-r",
+            "win-x64",
+            "--self-contained",
+            "false",
+            "-p:PublishSingleFile=true",
+            "-p:DebugSymbols=false",
+            "-p:DebugType=none",
+            "-p:Version=$env:APP_VER_FULL",
+            "-p:FileVersion=$env:APP_VER_FULL",
+            "-p:InformationalVersion=$env:APP_VER_DISPLAY",
+            "-o",
+            "./src/ui/bin/Release/net10.0/publish"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/build-ui.yml:477"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Inno Setup 6.7.3 or newer",
+            "at": "installer/WindowsInno/Subtitle_Edit_Installer.iss:2"
+          }
+        ]
+      },
+      "configured_in": "installer/WindowsInno/Subtitle_Edit_Installer.iss:24",
+      "platform": "windows",
+      "shell": true
+    },
+    {
+      "kind": "builds",
+      "unit": "UI",
+      "root": ".",
+      "argv": [
+        "wix",
+        "build",
+        "./installer/Product.wxs",
+        "-arch",
+        "x64",
+        "-ext",
+        "WixToolset.UI.wixext",
+        "-d",
+        "ProjectDir=./",
+        "-d",
+        "SourceDir=./publish/windows-x64/",
+        "-d",
+        "ProductVersion=5.0.0",
+        "-o",
+        "./SubtitleEdit-Windows-x64.msi"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Build by hand an MSI installer from the published Windows x64 files.",
+      "in_daodan": "not measured",
+      "declared_in": "make-installer.bat:1",
+      "has": "wix build ./installer/Product.wxs",
+      "platform": "windows",
+      "needs": {
+        "tools": [
+          {
+            "name": "WiX Toolset",
+            "at": "make-installer.bat:1"
+          }
+        ]
+      },
+      "note": "The same steps in the release workflow are commented out (build-ui.yml:447-470): the release ships the Inno Setup installer.",
+      "configured_in": "installer/Product.wxs"
+    },
+    {
+      "kind": "builds",
+      "unit": "UI",
+      "root": ".",
+      "argv": [
+        "Compress-Archive",
+        "-Path",
+        "./publish/windows-x64/*",
+        "-DestinationPath",
+        "./SubtitleEdit-Windows-x64.zip"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "what": "Pack the published files and the license in SubtitleEdit-Windows-x64.zip.",
+      "in_daodan": "not measured",
+      "declared_in": ".github/workflows/build-ui.yml:509",
+      "has": "Compress-Archive -Path",
+      "before": [
+        {
+          "argv": [
+            "dotnet",
+            "publish",
+            "src/ui/UI.csproj",
+            "-c",
+            "${{ inputs.build_configuration }}",
+            "-r",
+            "win-x64",
+            "--self-contained",
+            "true",
+            "-p:PublishSingleFile=true",
+            "-p:DebugSymbols=false",
+            "-p:DebugType=none",
+            "-p:Version=$env:APP_VER_FULL",
+            "-p:FileVersion=$env:APP_VER_FULL",
+            "-p:InformationalVersion=$env:APP_VER_DISPLAY",
+            "-o",
+            "./publish/windows-x64"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/build-ui.yml:414"
+        }
+      ],
+      "platform": "windows",
+      "shell": true
+    },
+    {
+      "kind": "builds",
+      "unit": "UI",
+      "root": ".",
+      "argv": [
+        "Compress-Archive",
+        "-Path",
+        "./publish/windows-arm64/*",
+        "-DestinationPath",
+        "./SubtitleEdit-Windows-ARM64.zip"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "what": "Pack the published files and the license in SubtitleEdit-Windows-ARM64.zip.",
+      "in_daodan": "not measured",
+      "declared_in": ".github/workflows/build-ui.yml:510",
+      "has": "Compress-Archive -Path",
+      "before": [
+        {
+          "argv": [
+            "dotnet",
+            "publish",
+            "src/ui/UI.csproj",
+            "-c",
+            "${{ inputs.build_configuration }}",
+            "-r",
+            "win-arm64",
+            "--self-contained",
+            "true",
+            "-p:PublishSingleFile=true",
+            "-p:DebugSymbols=false",
+            "-p:DebugType=none",
+            "-p:Version=$env:APP_VER_FULL",
+            "-p:FileVersion=$env:APP_VER_FULL",
+            "-p:InformationalVersion=$env:APP_VER_DISPLAY",
+            "-o",
+            "./publish/windows-arm64"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/build-ui.yml:433"
+        }
+      ],
+      "platform": "windows",
+      "shell": true
+    },
+    {
+      "kind": "builds",
+      "unit": "SeConv",
+      "root": ".",
+      "argv": [
+        "Compress-Archive",
+        "-Path",
+        "./publish/windows-x64/*",
+        "-DestinationPath",
+        "./SeConv-Windows-x64.zip"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "what": "Pack the published files and the license in SeConv-Windows-x64.zip.",
+      "in_daodan": "not measured",
+      "declared_in": ".github/workflows/build-seconv.yml:118",
+      "has": "Compress-Archive -Path",
+      "before": [
+        {
+          "argv": [
+            "dotnet",
+            "publish",
+            "src/seconv/SeConv.csproj",
+            "-c",
+            "${{ inputs.build_configuration }}",
+            "-r",
+            "win-x64",
+            "--self-contained",
+            "true",
+            "-p:PublishSingleFile=true",
+            "-p:Version=$env:APP_VER_FULL",
+            "-p:FileVersion=$env:APP_VER_FULL",
+            "-p:InformationalVersion=$env:APP_VER_DISPLAY",
+            "-o",
+            "./publish/windows-x64"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/build-seconv.yml:92"
+        }
+      ],
+      "platform": "windows",
+      "shell": true
+    },
+    {
+      "kind": "builds",
+      "unit": "SeConv",
+      "root": ".",
+      "argv": [
+        "Compress-Archive",
+        "-Path",
+        "./publish/windows-arm64/*",
+        "-DestinationPath",
+        "./SeConv-Windows-ARM64.zip"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "what": "Pack the published files and the license in SeConv-Windows-ARM64.zip.",
+      "in_daodan": "not measured",
+      "declared_in": ".github/workflows/build-seconv.yml:119",
+      "has": "Compress-Archive -Path",
+      "before": [
+        {
+          "argv": [
+            "dotnet",
+            "publish",
+            "src/seconv/SeConv.csproj",
+            "-c",
+            "${{ inputs.build_configuration }}",
+            "-r",
+            "win-arm64",
+            "--self-contained",
+            "true",
+            "-p:PublishSingleFile=true",
+            "-p:Version=$env:APP_VER_FULL",
+            "-p:FileVersion=$env:APP_VER_FULL",
+            "-p:InformationalVersion=$env:APP_VER_DISPLAY",
+            "-o",
+            "./publish/windows-arm64"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/build-seconv.yml:101"
+        }
+      ],
+      "platform": "windows",
+      "shell": true
+    },
+    {
+      "kind": "builds",
+      "unit": "UI",
+      "root": ".",
+      "argv": [
+        "cd",
+        "./publish/linux-x64",
+        "&&",
+        "tar",
+        "-czf",
+        "../../SubtitleEdit-Linux-x64.tar.gz",
+        "."
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "what": "Pack the published files and the license in SubtitleEdit-Linux-x64.tar.gz.",
+      "in_daodan": "not measured",
+      "declared_in": ".github/workflows/build-ui.yml:922",
+      "has": "tar -czf",
+      "before": [
+        {
+          "argv": [
+            "dotnet",
+            "publish",
+            "src/ui/UI.csproj",
+            "-c",
+            "${{ inputs.build_configuration }}",
+            "-r",
+            "linux-x64",
+            "--self-contained",
+            "true",
+            "-p:PublishSingleFile=true",
+            "-p:DebugSymbols=false",
+            "-p:DebugType=none",
+            "-p:Version=$APP_VER_FULL",
+            "-p:FileVersion=$APP_VER_FULL",
+            "-p:InformationalVersion=$APP_VER_DISPLAY",
+            "-o",
+            "./publish/linux-x64"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/build-ui.yml:889"
+        }
+      ],
+      "platform": "linux",
+      "shell": true
+    },
+    {
+      "kind": "builds",
+      "unit": "UI",
+      "root": ".",
+      "argv": [
+        "cd",
+        "./publish/linux-arm64",
+        "&&",
+        "tar",
+        "-czf",
+        "../../SubtitleEdit-Linux-ARM64.tar.gz",
+        "."
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "what": "Pack the published files and the license in SubtitleEdit-Linux-ARM64.tar.gz.",
+      "in_daodan": "not measured",
+      "declared_in": ".github/workflows/build-ui.yml:923",
+      "has": "tar -czf",
+      "before": [
+        {
+          "argv": [
+            "dotnet",
+            "publish",
+            "src/ui/UI.csproj",
+            "-c",
+            "${{ inputs.build_configuration }}",
+            "-r",
+            "linux-arm64",
+            "--self-contained",
+            "true",
+            "-p:PublishSingleFile=true",
+            "-p:DebugSymbols=false",
+            "-p:DebugType=none",
+            "-p:Version=$APP_VER_FULL",
+            "-p:FileVersion=$APP_VER_FULL",
+            "-p:InformationalVersion=$APP_VER_DISPLAY",
+            "-o",
+            "./publish/linux-arm64"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/build-ui.yml:904"
+        }
+      ],
+      "platform": "linux",
+      "shell": true
+    },
+    {
+      "kind": "builds",
+      "unit": "SeConv",
+      "root": ".",
+      "argv": [
+        "cd",
+        "./publish/macos-x64",
+        "&&",
+        "zip",
+        "-r",
+        "../../SeConv-macOS-x64.zip",
+        "."
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "what": "Pack the published files and the license in SeConv-macOS-x64.zip.",
+      "in_daodan": "not measured",
+      "declared_in": ".github/workflows/build-seconv.yml:189",
+      "has": "zip -r",
+      "before": [
+        {
+          "argv": [
+            "dotnet",
+            "publish",
+            "src/seconv/SeConv.csproj",
+            "-c",
+            "${{ inputs.build_configuration }}",
+            "-r",
+            "osx-x64",
+            "--self-contained",
+            "true",
+            "-p:PublishSingleFile=true",
+            "-p:Version=$APP_VER_FULL",
+            "-p:FileVersion=$APP_VER_FULL",
+            "-p:InformationalVersion=$APP_VER_DISPLAY",
+            "-o",
+            "./publish/macos-x64"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/build-seconv.yml:166"
+        }
+      ],
+      "platform": "macos",
+      "shell": true
+    },
+    {
+      "kind": "builds",
+      "unit": "SeConv",
+      "root": ".",
+      "argv": [
+        "cd",
+        "./publish/macos-arm64",
+        "&&",
+        "zip",
+        "-r",
+        "../../SeConv-macOS-ARM64.zip",
+        "."
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "what": "Pack the published files and the license in SeConv-macOS-ARM64.zip.",
+      "in_daodan": "not measured",
+      "declared_in": ".github/workflows/build-seconv.yml:190",
+      "has": "zip -r",
+      "before": [
+        {
+          "argv": [
+            "dotnet",
+            "publish",
+            "src/seconv/SeConv.csproj",
+            "-c",
+            "${{ inputs.build_configuration }}",
+            "-r",
+            "osx-arm64",
+            "--self-contained",
+            "true",
+            "-p:PublishSingleFile=true",
+            "-p:Version=$APP_VER_FULL",
+            "-p:FileVersion=$APP_VER_FULL",
+            "-p:InformationalVersion=$APP_VER_DISPLAY",
+            "-o",
+            "./publish/macos-arm64"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/build-seconv.yml:176"
+        }
+      ],
+      "platform": "macos",
+      "shell": true
+    },
+    {
+      "kind": "builds",
+      "unit": "SeConv",
+      "root": ".",
+      "argv": [
+        "cd",
+        "./publish/linux-x64",
+        "&&",
+        "tar",
+        "-czf",
+        "../../SeConv-Linux-x64.tar.gz",
+        "."
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "what": "Pack the published files and the license in SeConv-Linux-x64.tar.gz.",
+      "in_daodan": "not measured",
+      "declared_in": ".github/workflows/build-seconv.yml:268",
+      "has": "tar -czf",
+      "before": [
+        {
+          "argv": [
+            "dotnet",
+            "publish",
+            "src/seconv/SeConv.csproj",
+            "-c",
+            "${{ inputs.build_configuration }}",
+            "-r",
+            "linux-x64",
+            "--self-contained",
+            "true",
+            "-p:PublishSingleFile=true",
+            "-p:Version=$APP_VER_FULL",
+            "-p:FileVersion=$APP_VER_FULL",
+            "-p:InformationalVersion=$APP_VER_DISPLAY",
+            "-o",
+            "./publish/linux-x64"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/build-seconv.yml:242"
+        }
+      ],
+      "platform": "linux",
+      "shell": true
+    },
+    {
+      "kind": "builds",
+      "unit": "SeConv",
+      "root": ".",
+      "argv": [
+        "cd",
+        "./publish/linux-arm64",
+        "&&",
+        "tar",
+        "-czf",
+        "../../SeConv-Linux-ARM64.tar.gz",
+        "."
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "what": "Pack the published files and the license in SeConv-Linux-ARM64.tar.gz.",
+      "in_daodan": "not measured",
+      "declared_in": ".github/workflows/build-seconv.yml:269",
+      "has": "tar -czf",
+      "before": [
+        {
+          "argv": [
+            "dotnet",
+            "publish",
+            "src/seconv/SeConv.csproj",
+            "-c",
+            "${{ inputs.build_configuration }}",
+            "-r",
+            "linux-arm64",
+            "--self-contained",
+            "true",
+            "-p:PublishSingleFile=true",
+            "-p:Version=$APP_VER_FULL",
+            "-p:FileVersion=$APP_VER_FULL",
+            "-p:InformationalVersion=$APP_VER_DISPLAY",
+            "-o",
+            "./publish/linux-arm64"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/build-seconv.yml:251"
+        }
+      ],
+      "platform": "linux",
+      "shell": true
+    },
+    {
+      "kind": "prepares",
+      "unit": "UI",
+      "root": ".",
+      "argv": [
+        "curl",
+        "-fL",
+        "-o",
+        "ffmpeg.zip",
+        "${{ matrix.ffmpeg_url }}"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "what": "Download the static ffmpeg of the architecture. The step then checks its SHA-256 and its architecture.",
+      "in_daodan": "not measured",
+      "declared_in": ".github/workflows/build-ui.yml:615",
+      "has": "curl -fL -o ffmpeg.zip",
+      "platform": "macos",
+      "shell": true
+    },
+    {
+      "kind": "prepares",
+      "unit": "UI",
+      "root": ".",
+      "argv": [
+        "curl",
+        "-fL",
+        "-o",
+        "iina.dmg",
+        "https://github.com/iina/iina/releases/download/${IINA_VERSION}/IINA.${IINA_VERSION}.dmg"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "what": "Download the pinned IINA release, from which the step takes libmpv and its libraries after the SHA-256 check.",
+      "in_daodan": "not measured",
+      "declared_in": ".github/workflows/build-ui.yml:639",
+      "has": "curl -fL -o iina.dmg",
+      "needs": {
+        "env": [
+          {
+            "name": "IINA_VERSION",
+            "at": ".github/workflows/build-ui.yml:37"
+          },
+          {
+            "name": "IINA_SHA256",
+            "at": ".github/workflows/build-ui.yml:38"
+          }
+        ]
+      },
+      "platform": "macos",
+      "shell": true
+    },
+    {
+      "kind": "prepares",
+      "unit": "UI",
+      "root": ".",
+      "argv": [
+        "curl",
+        "-fL",
+        "-o",
+        "libvoikko.zip",
+        "${{ matrix.voikko_url }}"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "what": "Download the libvoikko library for the Finnish spell check and check its SHA-256.",
+      "in_daodan": "not measured",
+      "declared_in": ".github/workflows/build-ui.yml:668",
+      "has": "curl -fL -o libvoikko.zip",
+      "platform": "macos",
+      "shell": true
+    },
+    {
+      "kind": "prepares",
+      "unit": "UI",
+      "root": ".",
+      "argv": [
+        "curl",
+        "-fL",
+        "-o",
+        "voikko-dict.zip",
+        "https://github.com/SubtitleEdit/support-files/releases/download/voikko-4.3-fi-2024-06/dict.zip"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "what": "Download the Finnish dictionary bundled in the app and check its SHA-256.",
+      "in_daodan": "not measured",
+      "declared_in": ".github/workflows/build-ui.yml:677",
+      "has": "curl -fL -o voikko-dict.zip",
+      "platform": "macos",
+      "shell": true
+    },
+    {
+      "kind": "prepares",
+      "unit": "UI",
+      "root": ".",
+      "argv": [
+        "security",
+        "import",
+        "certificate.p12",
+        "-k",
+        "build.keychain",
+        "-P",
+        "${{ secrets.MACOS_CERTIFICATE_PASSWORD }}",
+        "-T",
+        "/usr/bin/codesign"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "what": "Import the Developer ID certificate in a temporary keychain, only when the certificate and the Apple ID are set.",
+      "in_daodan": "not measured",
+      "declared_in": ".github/workflows/build-ui.yml:692",
+      "has": "security import certificate.p12",
+      "needs": {
+        "env": [
+          {
+            "name": "MACOS_CERTIFICATE",
+            "at": ".github/workflows/build-ui.yml:688"
+          },
+          {
+            "name": "MACOS_CERTIFICATE_PASSWORD",
+            "at": ".github/workflows/build-ui.yml:692"
+          },
+          {
+            "name": "APPLE_ID_USER",
+            "at": ".github/workflows/build-ui.yml:686"
+          }
+        ]
+      },
+      "platform": "macos",
+      "shell": true
+    },
+    {
+      "kind": "prepares",
+      "unit": "UI",
+      "root": ".",
+      "argv": [
+        "./installer/macBundle/update-plist-version.sh"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "what": "Write the version of Se.cs in the Info.plist of the app bundle.",
+      "in_daodan": "not measured",
+      "declared_in": ".github/workflows/build-ui.yml:725",
+      "has": "./installer/macBundle/update-plist-version.sh",
+      "also_in": [
+        "installer/macBundle/README.md:10"
+      ],
+      "platform": "macos",
+      "shell": true
+    },
+    {
+      "kind": "builds",
+      "unit": "UI",
+      "root": ".",
+      "argv": [
+        "codesign",
+        "--force",
+        "--options",
+        "runtime",
+        "--timestamp",
+        "--entitlements",
+        "./installer/macBundle/Entitlements.plist",
+        "--sign",
+        "$cert",
+        "$app"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "what": "Sign the app bundle after its nested libraries and ffmpeg (build-ui.yml:775), only when SIGNING_AVAILABLE is true.",
+      "in_daodan": "not measured",
+      "declared_in": ".github/workflows/build-ui.yml:778",
+      "has": "codesign --force --options runtime --timestamp --entitlements",
+      "before": [
+        {
+          "argv": [
+            "dotnet",
+            "publish",
+            "src/ui/UI.csproj",
+            "-c",
+            "${{ inputs.build_configuration }}",
+            "-r",
+            "${{ matrix.runtime }}",
+            "--self-contained",
+            "true",
+            "-p:PublishSingleFile=true",
+            "-p:DebugSymbols=false",
+            "-p:DebugType=none",
+            "-p:Version=$APP_VER_FULL",
+            "-p:FileVersion=$APP_VER_FULL",
+            "-p:InformationalVersion=$APP_VER_DISPLAY",
+            "-o",
+            "./publish/macos-${{ matrix.arch }}"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/build-ui.yml:704"
+        },
+        {
+          "argv": [
+            "./installer/macBundle/update-plist-version.sh"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/build-ui.yml:725"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "SIGNING_AVAILABLE",
+            "at": ".github/workflows/build-ui.yml:767"
+          },
+          {
+            "name": "MACOS_CERTIFICATE_NAME",
+            "at": ".github/workflows/build-ui.yml:768"
+          }
+        ]
+      },
+      "platform": "macos",
+      "shell": true
+    },
+    {
+      "kind": "builds",
+      "unit": "UI",
+      "root": ".",
+      "argv": [
+        "hdiutil",
+        "create",
+        "-volname",
+        "SubtitleEdit ${{ matrix.arch_label }}",
+        "-srcfolder",
+        "$dmg_dir",
+        "-ov",
+        "-format",
+        "${{ matrix.dmg_format }}",
+        "$dmg_out"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "what": "Pack the app bundle, the licenses and the Applications link in the DMG of the architecture, with up to three attempts.",
+      "in_daodan": "not measured",
+      "declared_in": ".github/workflows/build-ui.yml:810",
+      "has": "hdiutil create -volname",
+      "before": [
+        {
+          "argv": [
+            "dotnet",
+            "publish",
+            "src/ui/UI.csproj",
+            "-c",
+            "${{ inputs.build_configuration }}",
+            "-r",
+            "${{ matrix.runtime }}",
+            "--self-contained",
+            "true",
+            "-p:PublishSingleFile=true",
+            "-p:DebugSymbols=false",
+            "-p:DebugType=none",
+            "-p:Version=$APP_VER_FULL",
+            "-p:FileVersion=$APP_VER_FULL",
+            "-p:InformationalVersion=$APP_VER_DISPLAY",
+            "-o",
+            "./publish/macos-${{ matrix.arch }}"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/build-ui.yml:704"
+        },
+        {
+          "argv": [
+            "./installer/macBundle/update-plist-version.sh"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/build-ui.yml:725"
+        }
+      ],
+      "platform": "macos",
+      "shell": true
+    },
+    {
+      "kind": "builds",
+      "unit": "UI",
+      "root": ".",
+      "argv": [
+        "codesign",
+        "--timestamp",
+        "--sign",
+        "${{ secrets.MACOS_CERTIFICATE_NAME }}",
+        "$dmg_out"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "what": "Sign the DMG, only when SIGNING_AVAILABLE is true.",
+      "in_daodan": "not measured",
+      "declared_in": ".github/workflows/build-ui.yml:822",
+      "has": "codesign --timestamp --sign",
+      "before": [
+        {
+          "argv": [
+            "hdiutil",
+            "create",
+            "-volname",
+            "SubtitleEdit ${{ matrix.arch_label }}",
+            "-srcfolder",
+            "$dmg_dir",
+            "-ov",
+            "-format",
+            "${{ matrix.dmg_format }}",
+            "$dmg_out"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/build-ui.yml:810"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "SIGNING_AVAILABLE",
+            "at": ".github/workflows/build-ui.yml:820"
+          },
+          {
+            "name": "MACOS_CERTIFICATE_NAME",
+            "at": ".github/workflows/build-ui.yml:822"
+          }
+        ]
+      },
+      "platform": "macos",
+      "shell": true
+    },
+    {
+      "kind": "builds",
+      "unit": "UI",
+      "root": ".",
+      "argv": [
+        "xcrun",
+        "notarytool",
+        "submit",
+        "$dmg_out",
+        "--apple-id",
+        "${{ secrets.APPLE_ID_USER }}",
+        "--password",
+        "${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}",
+        "--team-id",
+        "${{ secrets.APPLE_TEAM_ID }}",
+        "--wait"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "what": "Send the signed DMG to the Apple notary service and wait for its answer.",
+      "in_daodan": "not measured",
+      "declared_in": ".github/workflows/build-ui.yml:826",
+      "has": "xcrun notarytool submit",
+      "before": [
+        {
+          "argv": [
+            "hdiutil",
+            "create",
+            "-volname",
+            "SubtitleEdit ${{ matrix.arch_label }}",
+            "-srcfolder",
+            "$dmg_dir",
+            "-ov",
+            "-format",
+            "${{ matrix.dmg_format }}",
+            "$dmg_out"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/build-ui.yml:810"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "SIGNING_AVAILABLE",
+            "at": ".github/workflows/build-ui.yml:820"
+          },
+          {
+            "name": "APPLE_ID_USER",
+            "at": ".github/workflows/build-ui.yml:826"
+          },
+          {
+            "name": "APPLE_APP_SPECIFIC_PASSWORD",
+            "at": ".github/workflows/build-ui.yml:826"
+          },
+          {
+            "name": "APPLE_TEAM_ID",
+            "at": ".github/workflows/build-ui.yml:826"
+          }
+        ]
+      },
+      "platform": "macos",
+      "shell": true
+    },
+    {
+      "kind": "builds",
+      "unit": "UI",
+      "root": ".",
+      "argv": [
+        "xcrun",
+        "stapler",
+        "staple",
+        "$dmg_out"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "what": "Attach the notarization ticket to the DMG. The next line validates it.",
+      "in_daodan": "not measured",
+      "declared_in": ".github/workflows/build-ui.yml:827",
+      "has": "xcrun stapler staple",
+      "before": [
+        {
+          "argv": [
+            "xcrun",
+            "notarytool",
+            "submit",
+            "$dmg_out",
+            "--apple-id",
+            "${{ secrets.APPLE_ID_USER }}",
+            "--password",
+            "${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}",
+            "--team-id",
+            "${{ secrets.APPLE_TEAM_ID }}",
+            "--wait"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/build-ui.yml:826"
+        }
+      ],
+      "platform": "macos",
+      "shell": true
+    },
+    {
+      "kind": "prepares",
+      "unit": "UI",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "timeout",
+        "180",
+        "apt-get",
+        "install",
+        "-y",
+        "$apt_opts",
+        "flatpak"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "what": "Install Flatpak on the runner, with three attempts.",
+      "in_daodan": "not measured",
+      "declared_in": ".github/workflows/build-ui.yml:92",
+      "has": "apt-get install -y",
+      "also_in": [
+        ".github/workflows/build-ui.yml:227"
+      ],
+      "before": [
+        {
+          "argv": [
+            "sudo",
+            "timeout",
+            "180",
+            "apt-get",
+            "update",
+            "$apt_opts"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/build-ui.yml:91"
+        }
+      ],
+      "platform": "linux",
+      "shell": true
+    },
+    {
+      "kind": "prepares",
+      "unit": "UI",
+      "root": ".",
+      "argv": [
+        "flatpak",
+        "--user",
+        "install",
+        "-y",
+        "--noninteractive",
+        "flathub",
+        "org.freedesktop.Platform//26.08",
+        "org.freedesktop.Sdk//26.08",
+        "org.freedesktop.Sdk.Extension.dotnet10//26.08"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "what": "Install the Freedesktop runtime, its SDK and the .NET 10 extension. The step then updates them.",
+      "in_daodan": "not measured",
+      "declared_in": ".github/workflows/build-ui.yml:122",
+      "has": "flatpak --user install -y --noninteractive flathub",
+      "also_in": [
+        ".github/workflows/build-ui.yml:250"
+      ],
+      "before": [
+        {
+          "argv": [
+            "flatpak",
+            "--user",
+            "remote-add",
+            "--if-not-exists",
+            "flathub",
+            "https://flathub.org/repo/flathub.flatpakrepo"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/build-ui.yml:121"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Flatpak",
+            "at": ".github/workflows/build-ui.yml:92"
+          }
+        ]
+      },
+      "platform": "linux",
+      "shell": true
+    },
+    {
+      "kind": "prepares",
+      "unit": "UI",
+      "root": ".",
+      "argv": [
+        "bash",
+        "installer/flatpak/generate-nuget-sources.sh"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "what": "Regenerate the list of NuGet packages that the offline Flatpak build downloads first.",
+      "in_daodan": "not measured",
+      "declared_in": ".github/workflows/build-ui.yml:129",
+      "has": "bash installer/flatpak/generate-nuget-sources.sh",
+      "also_in": [
+        ".github/workflows/build-flatpak.yml:38",
+        "installer/flatpak/generate-nuget-sources.sh:18"
+      ],
+      "platform": "linux",
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 10 SDK",
+            "at": ".github/workflows/build-ui.yml:76"
+          },
+          {
+            "name": "Python 3",
+            "at": "installer/flatpak/generate-nuget-sources.sh:14"
+          }
+        ]
+      },
+      "note": "build-flatpak.yml pins the runtime with DOTNET_RUNTIME_VERSION and works without Flatpak, through the .NET SDK of the runner."
+    },
+    {
+      "kind": "prepares",
+      "unit": "UI",
+      "root": ".",
+      "argv": [
+        "bash",
+        "installer/flatpak/generate-nuget-sources.sh",
+        "src/ui/UI.csproj",
+        "installer/flatpak/flathub/nuget-sources.json"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "what": "Regenerate the same list for the commit pinned in the Flathub manifest.",
+      "in_daodan": "not measured",
+      "declared_in": ".github/workflows/build-ui.yml:287",
+      "has": "bash installer/flatpak/generate-nuget-sources.sh",
+      "before": [
+        {
+          "argv": [
+            "git",
+            "checkout",
+            "--quiet",
+            "--detach",
+            "$COMMIT"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/build-ui.yml:277"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 10 SDK",
+            "at": ".github/workflows/build-ui.yml:211"
+          },
+          {
+            "name": "Python 3",
+            "at": "installer/flatpak/generate-nuget-sources.sh:14"
+          }
+        ]
+      },
+      "platform": "linux",
+      "shell": true
+    },
+    {
+      "kind": "prepares",
+      "unit": "UI",
+      "root": ".",
+      "argv": [
+        "bash",
+        "installer/flatpak/update-metainfo-version.sh"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "what": "Add or date the release entry of the version of Se.cs in the AppStream metainfo.",
+      "in_daodan": "not measured",
+      "declared_in": ".github/workflows/build-ui.yml:165",
+      "has": "bash installer/flatpak/update-metainfo-version.sh",
+      "also_in": [
+        ".github/workflows/build-flatpak.yml:74",
+        "installer/flatpak/update-metainfo-version.sh:25"
+      ],
+      "platform": "linux"
+    },
+    {
+      "kind": "maintains",
+      "unit": "UI",
+      "root": ".",
+      "argv": [
+        "./installer/flatpak/flathub/prepare-flathub-release.sh",
+        "v5.1.0"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Point the Flathub manifest to a release tag and regenerate its package list in a separate worktree.",
+      "in_daodan": "not measured",
+      "declared_in": "installer/flatpak/flathub/README.md:68",
+      "has": "prepare-flathub-release.sh v5.1.0",
+      "from_docs": true,
+      "also_in": [
+        "installer/flatpak/flathub/prepare-flathub-release.sh:39"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Git and Python 3",
+            "at": "installer/flatpak/flathub/prepare-flathub-release.sh:33"
+          }
+        ]
+      },
+      "note": "With no argument it keeps the current pin and only regenerates the list (prepare-flathub-release.sh:38). CI does not call it."
+    },
+    {
+      "kind": "builds",
+      "unit": "UI",
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "what": "Build the x64 Flatpak bundle that the release publishes, in the Flathub builder container.",
+      "in_daodan": "not measured",
+      "declared_in": ".github/workflows/build-ui.yml:179",
+      "has": "flatpak/flatpak-github-actions/flatpak-builder@v6",
+      "platform": "linux",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "flatpak/flatpak-github-actions/flatpak-builder@v6",
+        "job": "build-linux-flatpak",
+        "step": 5
+      },
+      "configured_in": "installer/flatpak/dk.nikse.subtitleedit.yaml:1",
+      "before": [
+        {
+          "argv": [
+            "bash",
+            "installer/flatpak/generate-nuget-sources.sh"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/build-ui.yml:129"
+        },
+        {
+          "argv": [
+            "bash",
+            "installer/flatpak/update-metainfo-version.sh"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/build-ui.yml:165"
+        }
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "UI",
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "what": "Build the Flathub variant for x86_64 and aarch64 to prove its manifest. The bundles are only CI artifacts and no release takes them.",
+      "in_daodan": "not measured",
+      "declared_in": ".github/workflows/build-ui.yml:348",
+      "has": "flatpak/flatpak-github-actions/flatpak-builder@v6",
+      "platform": "linux",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "flatpak/flatpak-github-actions/flatpak-builder@v6",
+        "job": "build-linux-flathub",
+        "step": 4
+      },
+      "configured_in": "installer/flatpak/flathub/dk.nikse.subtitleedit.yaml:1",
+      "before": [
+        {
+          "argv": [
+            "bash",
+            "installer/flatpak/generate-nuget-sources.sh",
+            "src/ui/UI.csproj",
+            "installer/flatpak/flathub/nuget-sources.json"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/build-ui.yml:287"
+        }
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "UI",
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "what": "Build the x64 Flatpak bundle alone, by hand. The bundle is only a CI artifact.",
+      "in_daodan": "not measured",
+      "declared_in": ".github/workflows/build-flatpak.yml:77",
+      "has": "flatpak/flatpak-github-actions/flatpak-builder@v6",
+      "platform": "linux",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "flatpak/flatpak-github-actions/flatpak-builder@v6",
+        "job": "build-flatpak",
+        "step": 4
+      },
+      "configured_in": "installer/flatpak/dk.nikse.subtitleedit.yaml:1",
+      "before": [
+        {
+          "argv": [
+            "bash",
+            "installer/flatpak/generate-nuget-sources.sh"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/build-flatpak.yml:38"
+        },
+        {
+          "argv": [
+            "bash",
+            "installer/flatpak/update-metainfo-version.sh"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/build-flatpak.yml:74"
+        }
+      ],
+      "note": "The input create_release says that it uploads the bundle to a release (build-flatpak.yml:6), but no step reads it."
+    },
+    {
+      "kind": "builds",
+      "unit": "UI",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "publish",
+        "src/ui/UI.csproj",
+        "--configuration",
+        "Release",
+        "--runtime",
+        "$RUNTIME",
+        "--self-contained",
+        "true",
+        "-p:PublishSingleFile=true",
+        "-p:RestoreLockedMode=false",
+        "-p:DebugSymbols=false",
+        "-p:DebugType=none",
+        "--source",
+        "/run/build/subtitleedit/nuget-sources",
+        "-o",
+        "/app/bin"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Publish the app inside the Flatpak build, with the packages downloaded before and no network.",
+      "in_daodan": "not measured",
+      "declared_in": "installer/flatpak/dk.nikse.subtitleedit.yaml:454",
+      "has": "dotnet publish src/ui/UI.csproj",
+      "also_in": [
+        "installer/flatpak/flathub/dk.nikse.subtitleedit.yaml:454"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 10 SDK",
+            "at": "installer/flatpak/dk.nikse.subtitleedit.yaml:6"
+          }
+        ],
+        "env": [
+          {
+            "name": "RUNTIME",
+            "at": "installer/flatpak/dk.nikse.subtitleedit.yaml:456"
+          }
+        ]
+      },
+      "note": "It runs in the sandbox of flatpak-builder, not on the machine. The Flathub manifest runs the same command on a pinned tag.",
+      "platform": "linux",
+      "shell": true
+    },
+    {
+      "kind": "builds",
+      "unit": "docs",
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "what": "Build the documentation site from docs/ into _site, which the next steps publish.",
+      "in_daodan": "not measured",
+      "declared_in": ".github/workflows/deploy-docs.yml:22",
+      "has": "actions/jekyll-build-pages@v1",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/jekyll-build-pages@v1",
+        "job": "build-and-deploy",
+        "step": 3
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "UI",
+      "root": ".",
+      "argv": [
+        "python3",
+        "src/ui/Features/Video/TextToSpeech/VoiceManager/VoicePacks/build_mls_packs.py"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "what": "Build the reference voice packs for text to speech from the Multilingual LibriSpeech rows of Hugging Face.",
+      "in_daodan": "not measured",
+      "declared_in": "src/ui/Features/Video/TextToSpeech/VoiceManager/VoicePacks/build_mls_packs.py:136",
+      "has": "__main__",
+      "needs": {
+        "tools": [
+          {
+            "name": "Python 3",
+            "at": "src/ui/Features/Video/TextToSpeech/VoiceManager/VoicePacks/build_mls_packs.py:8"
+          },
+          {
+            "name": "NumPy",
+            "at": "src/ui/Features/Video/TextToSpeech/VoiceManager/VoicePacks/build_mls_packs.py:9"
+          },
+          {
+            "name": "ffmpeg",
+            "at": "src/ui/Features/Video/TextToSpeech/VoiceManager/VoicePacks/build_mls_packs.py:91"
+          }
+        ]
+      },
+      "note": "No page, project or workflow names this script. It takes the language codes as optional arguments and makes the seven packs when there is none."
+    },
+    {
+      "kind": "deploys",
+      "unit": "SeConv",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "softprops/action-gh-release@v3",
+        "job": "create-release",
+        "step": 5,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-seconv.yml:330",
+      "has": "softprops/action-gh-release@v3",
+      "what": "Add the six seconv archives (Windows zip, macOS zip and Linux tar.gz, each for x64 and ARM64) to the GitHub release of the tag, and create the release when it does not exist. It runs only when create_release is true.",
+      "in_daodan": "not measured",
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/build-seconv.yml:333"
+          }
+        ]
+      },
+      "note": "The workflow is started by hand or called by build-ui.yml:1038 after the release of the app."
+    },
+    {
+      "kind": "deploys",
+      "unit": "UI",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "softprops/action-gh-release@v3",
+        "job": "create-release",
+        "step": 6,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-ui.yml:993",
+      "has": "softprops/action-gh-release@v3",
+      "what": "Create the GitHub release of the app with the Windows installer, two Windows zips, two macOS DMGs, two Linux tar.gz and the x64 Flatpak bundle. It runs only when create_release is true, as a pre-release unless the person says otherwise.",
+      "in_daodan": "not measured",
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/build-ui.yml:996"
+          }
+        ]
+      },
+      "note": "The job waits for the Windows, macOS, Linux and Flatpak builds and for the check of the release entry in the AppStream metainfo (build-ui.yml:947)."
+    },
+    {
+      "kind": "deploys",
+      "unit": "docs",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/deploy-pages@v5",
+        "job": "build-and-deploy",
+        "step": 5
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/deploy-docs.yml:36",
+      "has": "actions/deploy-pages@v5",
+      "what": "Publish the site built by Jekyll from docs/ to GitHub Pages. The workflow is started only by hand.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "LibSE",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "nuget",
+        "push",
+        "nupkg/*.nupkg",
+        "--api-key",
+        "${{ steps.nuget-login.outputs.NUGET_API_KEY }}",
+        "--source",
+        "https://api.nuget.org/v3/index.json",
+        "--skip-duplicate"
+      ],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "dotnet nuget push",
+        "job": "pack",
+        "step": 8,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish-nuget.yml:69",
+      "has": "dotnet nuget push",
+      "what": "Publish the LibSE package to nuget.org, only when push_to_nuget is true (its default is false).",
+      "in_daodan": "not measured",
+      "shell": true,
+      "before": [
+        {
+          "argv": [
+            "dotnet",
+            "pack",
+            "src/libse/LibSE.csproj",
+            "-c",
+            "Release",
+            "-p:Version=${{ inputs.version }}",
+            "-p:ContinuousIntegrationBuild=true",
+            "-o",
+            "nupkg"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/publish-nuget.yml:47"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 10 SDK",
+            "at": ".github/workflows/publish-nuget.yml:33"
+          }
+        ],
+        "env": [
+          {
+            "name": "NUGET_API_KEY",
+            "at": ".github/workflows/publish-nuget.yml:70"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "UI",
+      "root": ".",
+      "argv": [
+        "flatpak",
+        "install",
+        "SubtitleEdit-linux-x64.flatpak"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Install the downloaded Flatpak bundle of the app on Linux.",
+      "in_daodan": "not measured",
+      "declared_in": "README.md:44",
+      "has": "flatpak install SubtitleEdit-linux-x64.flatpak",
+      "from_docs": true,
+      "also_in": [
+        "docs/overview.md:47"
+      ],
+      "platform": "linux",
+      "needs": {
+        "tools": [
+          {
+            "name": "Flatpak",
+            "at": "README.md:44"
+          }
+        ]
+      },
+      "note": "The bundle is a file of a GitHub release, downloaded by the person."
+    },
+    {
+      "kind": "starts",
+      "unit": "SeConv",
+      "root": ".",
+      "argv": [
+        "seconv",
+        "info",
+        "movie.srt"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Print the format, encoding, duration and language of a subtitle file.",
+      "in_daodan": "not measured",
+      "declared_in": "docs/reference/command-line.md:122",
+      "has": "seconv info movie.srt",
+      "from_docs": true,
+      "interface": "SeConv converter"
+    },
+    {
+      "kind": "starts",
+      "unit": "SeConv",
+      "root": ".",
+      "argv": [
+        "seconv",
+        "optimize-nocr",
+        "<db>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Remove from an nOCR database the lines that do not tell characters apart. It rewrites the file and keeps a .bak copy.",
+      "in_daodan": "not measured",
+      "declared_in": "docs/reference/command-line.md:88",
+      "has": "seconv optimize-nocr <db>",
+      "from_docs": true,
+      "interface": "SeConv converter",
+      "note": "--output:<path> writes another file instead."
+    },
+    {
+      "kind": "starts",
+      "unit": "SeConv",
+      "root": ".",
+      "argv": [
+        "seconv",
+        "movie.srt",
+        "subrip",
+        "--translate-to:de"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Translate a subtitle with a local llama-server that seconv starts and stops by itself.",
+      "in_daodan": "not measured",
+      "declared_in": "docs/reference/command-line.md:384",
+      "has": "seconv movie.srt subrip --translate-to:de",
+      "from_docs": true,
+      "interface": "SeConv converter",
+      "needs": {
+        "tools": [
+          {
+            "name": "llama.cpp server and a GGUF translation model",
+            "at": "docs/reference/command-line.md:379"
+          }
+        ]
+      },
+      "note": "seconv never downloads the engine or the model (line 376). The desktop app downloads both."
+    },
+    {
+      "kind": "starts",
+      "unit": "SeConv",
+      "root": ".",
+      "argv": [
+        "seconv",
+        "movie.srt",
+        "ass",
+        "--burn-in-video:movie.mp4"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Write an ASSA subtitle and burn it into a copy of the video with FFmpeg.",
+      "in_daodan": "not measured",
+      "declared_in": "src/seconv/Commands/ConvertCommand.cs:923",
+      "has": "seconv movie.srt ass --burn-in-video:movie.mp4",
+      "interface": "SeConv converter",
+      "also_in": [
+        "docs/reference/command-line.md:163"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "ffmpeg",
+            "at": "src/seconv/Commands/ConvertCommand.cs:929"
+          }
+        ]
+      },
+      "note": "The full line is in an error message of the command. The page gives only the option."
+    },
+    {
+      "kind": "checks",
+      "unit": "UI",
+      "root": ".",
+      "argv": [
+        "bash",
+        "installer/flatpak/update-metainfo-version.sh",
+        "--check"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-ui.yml:60",
+      "has": "bash installer/flatpak/update-metainfo-version.sh --check",
+      "also_in": [
+        "installer/flatpak/update-metainfo-version.sh:30"
+      ],
+      "what": "Checks, before a stable release, that the AppStream metainfo has an entry for the version of Se.cs.",
+      "in_daodan": "not measured",
+      "note": "A pre-release skips it."
+    },
+    {
+      "kind": "checks",
+      "unit": "UI",
+      "root": ".",
+      "argv": [
+        "appstreamcli",
+        "validate",
+        "installer/flatpak/dk.nikse.subtitleedit.metainfo.xml"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "installer/flatpak/flathub/README.md:90",
+      "has": "appstreamcli validate installer/flatpak/dk.nikse.subtitleedit.metainfo.xml",
+      "from_docs": true,
+      "also_in": [
+        "installer/flatpak/flathub/prepare-flathub-release.sh:161"
+      ],
+      "what": "Checks the AppStream metainfo by hand before the app is submitted to Flathub.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "UI",
+      "root": ".",
+      "argv": [
+        "flatpak",
+        "run",
+        "--command=flatpak-builder-lint",
+        "org.flatpak.Builder",
+        "manifest",
+        "installer/flatpak/flathub/dk.nikse.subtitleedit.yaml"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "installer/flatpak/flathub/README.md:91",
+      "has": "flatpak run --command=flatpak-builder-lint org.flatpak.Builder manifest",
+      "from_docs": true,
+      "also_in": [
+        "installer/flatpak/flathub/prepare-flathub-release.sh:162"
+      ],
+      "what": "Checks the Flathub manifest by hand before the app is submitted.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "UI",
+      "root": ".",
+      "argv": [
+        "shasum",
+        "-a",
+        "256",
+        "-c",
+        "-"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-ui.yml:616",
+      "has": "shasum -a 256 -c -",
+      "what": "Checks the SHA-256 of the ffmpeg archive downloaded for the macOS build.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "UI",
+      "root": ".",
+      "argv": [
+        "codesign",
+        "--verify",
+        "--verbose",
+        "--deep",
+        "--strict",
+        "$app"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-ui.yml:781",
+      "has": "codesign --verify --verbose --deep --strict \"$app\"",
+      "what": "Checks the signature of the macOS app and of the code inside it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "UI",
+      "root": ".",
+      "argv": [
+        "codesign",
+        "--verify",
+        "--verbose",
+        "$dmg_out"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-ui.yml:823",
+      "has": "codesign --verify --verbose \"$dmg_out\"",
+      "what": "Checks the signature of the macOS disk image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "UI",
+      "root": ".",
+      "argv": [
+        "xcrun",
+        "stapler",
+        "validate",
+        "$dmg_out"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-ui.yml:828",
+      "has": "xcrun stapler validate \"$dmg_out\"",
+      "what": "Checks that the notarization ticket is attached to the macOS disk image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "LibSE",
+      "root": ".",
+      "argv": [
+        "grep",
+        "-Eq",
+        "^[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9A-Za-z\\.-]+)?$"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish-nuget.yml:37",
+      "has": "grep -Eq '^[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9A-Za-z\\.-]+)?$'",
+      "what": "Refuses a version of the NuGet package that is not written as semantic versioning asks.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/stale@v10"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/stale.yml:16",
+      "has": "actions/stale@v10",
+      "what": "Marks as stale the issues without activity for 210 days and closes them seven days later.",
       "in_daodan": "not measured"
     }
   ],
   "environment": [
     {
       "name": "APP_VER_FULL",
-      "what": "Computed numeric assembly and file version used by release publishing.",
+      "what": "Numeric assembly and file version, computed from the version text of src/ui/Logic/Config/Se.cs in each platform job.",
       "secret": false,
       "required": false,
       "read_in": [
         ".github/workflows/build-ui.yml:418",
-        ".github/workflows/build-seconv.yml:94"
+        ".github/workflows/build-ui.yml:437",
+        ".github/workflows/build-ui.yml:481",
+        ".github/workflows/build-ui.yml:708",
+        ".github/workflows/build-ui.yml:893",
+        ".github/workflows/build-ui.yml:908",
+        ".github/workflows/build-seconv.yml:94",
+        ".github/workflows/build-seconv.yml:103",
+        ".github/workflows/build-seconv.yml:168",
+        ".github/workflows/build-seconv.yml:178",
+        ".github/workflows/build-seconv.yml:244",
+        ".github/workflows/build-seconv.yml:253"
       ],
       "default_in": null,
       "units": [
@@ -912,6 +4038,31 @@
           "where": "ci",
           "how": "reference",
           "at": ".github/workflows/build-ui.yml:392"
+        },
+        {
+          "where": "ci",
+          "how": "reference",
+          "at": ".github/workflows/build-ui.yml:602"
+        },
+        {
+          "where": "ci",
+          "how": "reference",
+          "at": ".github/workflows/build-ui.yml:874"
+        },
+        {
+          "where": "ci",
+          "how": "reference",
+          "at": ".github/workflows/build-seconv.yml:80"
+        },
+        {
+          "where": "ci",
+          "how": "reference",
+          "at": ".github/workflows/build-seconv.yml:156"
+        },
+        {
+          "where": "ci",
+          "how": "reference",
+          "at": ".github/workflows/build-seconv.yml:230"
         }
       ]
     },
@@ -922,7 +4073,17 @@
       "required": false,
       "read_in": [
         ".github/workflows/build-ui.yml:420",
-        ".github/workflows/build-seconv.yml:96"
+        ".github/workflows/build-ui.yml:439",
+        ".github/workflows/build-ui.yml:483",
+        ".github/workflows/build-ui.yml:710",
+        ".github/workflows/build-ui.yml:895",
+        ".github/workflows/build-ui.yml:910",
+        ".github/workflows/build-seconv.yml:96",
+        ".github/workflows/build-seconv.yml:105",
+        ".github/workflows/build-seconv.yml:170",
+        ".github/workflows/build-seconv.yml:180",
+        ".github/workflows/build-seconv.yml:246",
+        ".github/workflows/build-seconv.yml:255"
       ],
       "default_in": null,
       "units": [
@@ -938,6 +4099,31 @@
           "where": "ci",
           "how": "reference",
           "at": ".github/workflows/build-ui.yml:391"
+        },
+        {
+          "where": "ci",
+          "how": "reference",
+          "at": ".github/workflows/build-ui.yml:601"
+        },
+        {
+          "where": "ci",
+          "how": "reference",
+          "at": ".github/workflows/build-ui.yml:873"
+        },
+        {
+          "where": "ci",
+          "how": "reference",
+          "at": ".github/workflows/build-seconv.yml:79"
+        },
+        {
+          "where": "ci",
+          "how": "reference",
+          "at": ".github/workflows/build-seconv.yml:155"
+        },
+        {
+          "where": "ci",
+          "how": "reference",
+          "at": ".github/workflows/build-seconv.yml:229"
         }
       ]
     },
@@ -947,7 +4133,8 @@
       "secret": false,
       "required": false,
       "read_in": [
-        ".github/workflows/tests.yml:81"
+        ".github/workflows/tests.yml:81",
+        ".github/workflows/tests.yml:98"
       ],
       "default_in": null,
       "units": [
@@ -969,14 +4156,18 @@
     },
     {
       "name": "FILTER",
-      "what": "Optional xUnit namespace filter passed to dotnet test for each configured UI shard.",
+      "what": "Optional xUnit filter passed to dotnet test. Each UI shard sets its own and the library shard leaves it empty (tests.yml:43).",
       "secret": false,
       "required": false,
       "read_in": [
-        ".github/workflows/tests.yml:82"
+        ".github/workflows/tests.yml:82",
+        ".github/workflows/tests.yml:99"
       ],
-      "default_in": ".github/workflows/tests.yml:43",
+      "default_in": null,
       "units": [
+        "LibSETests",
+        "LibUiLogicTests",
+        "SeConvTests",
         "UITests"
       ],
       "used_for": [
@@ -989,20 +4180,2313 @@
           "at": ".github/workflows/tests.yml:59"
         }
       ]
+    },
+    {
+      "name": "GITHUB_TOKEN",
+      "secret": true,
+      "required": false,
+      "units": [
+        "UI",
+        "SeConv"
+      ],
+      "read_in": [
+        ".github/workflows/build-seconv.yml:333",
+        ".github/workflows/build-ui.yml:996",
+        ".github/workflows/stale.yml:18"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-seconv.yml:333",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-ui.yml:996",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/stale.yml:18",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "Token of the workflow run, with which the release steps write the GitHub release. The stale workflow uses it to comment on and close issues."
+    },
+    {
+      "name": "MACOS_CERTIFICATE",
+      "what": "Developer ID certificate of Apple, in base64. When it is missing the macOS app is built unsigned.",
+      "secret": true,
+      "required": false,
+      "read_in": [
+        ".github/workflows/build-ui.yml:686",
+        ".github/workflows/build-ui.yml:688"
+      ],
+      "default_in": null,
+      "units": [
+        "UI"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/build-ui.yml:686"
+        }
+      ]
+    },
+    {
+      "name": "MACOS_CERTIFICATE_PASSWORD",
+      "what": "Password of the certificate file, used also for the temporary keychain of the runner.",
+      "secret": true,
+      "required": false,
+      "read_in": [
+        ".github/workflows/build-ui.yml:689",
+        ".github/workflows/build-ui.yml:691",
+        ".github/workflows/build-ui.yml:692",
+        ".github/workflows/build-ui.yml:693"
+      ],
+      "default_in": null,
+      "units": [
+        "UI"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/build-ui.yml:689"
+        }
+      ]
+    },
+    {
+      "name": "MACOS_CERTIFICATE_NAME",
+      "what": "Name of the signing identity passed to codesign.",
+      "secret": true,
+      "required": false,
+      "read_in": [
+        ".github/workflows/build-ui.yml:768",
+        ".github/workflows/build-ui.yml:822"
+      ],
+      "default_in": null,
+      "units": [
+        "UI"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/build-ui.yml:768"
+        }
+      ]
+    },
+    {
+      "name": "APPLE_ID_USER",
+      "what": "Apple ID with which the DMG is notarized. The signing starts only when it is set.",
+      "secret": true,
+      "required": false,
+      "read_in": [
+        ".github/workflows/build-ui.yml:686",
+        ".github/workflows/build-ui.yml:826"
+      ],
+      "default_in": null,
+      "units": [
+        "UI"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/build-ui.yml:686"
+        }
+      ]
+    },
+    {
+      "name": "APPLE_APP_SPECIFIC_PASSWORD",
+      "what": "App-specific password of the Apple ID, for notarytool.",
+      "secret": true,
+      "required": false,
+      "read_in": [
+        ".github/workflows/build-ui.yml:826"
+      ],
+      "default_in": null,
+      "units": [
+        "UI"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/build-ui.yml:826"
+        }
+      ]
+    },
+    {
+      "name": "APPLE_TEAM_ID",
+      "what": "Apple developer team, for notarytool.",
+      "secret": true,
+      "required": false,
+      "read_in": [
+        ".github/workflows/build-ui.yml:826"
+      ],
+      "default_in": null,
+      "units": [
+        "UI"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/build-ui.yml:826"
+        }
+      ]
+    },
+    {
+      "name": "NUGET_API_KEY",
+      "what": "Short-lived key of nuget.org, given by the trusted publishing login of the same job.",
+      "secret": true,
+      "required": false,
+      "read_in": ".github/workflows/publish-nuget.yml:70",
+      "default_in": null,
+      "units": [
+        "LibSE"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "reference",
+          "at": ".github/workflows/publish-nuget.yml:70"
+        }
+      ]
+    },
+    {
+      "name": "SIGNING_AVAILABLE",
+      "what": "Says whether the signing keychain was made. It turns on signing and notarization.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/build-ui.yml:767",
+        ".github/workflows/build-ui.yml:797",
+        ".github/workflows/build-ui.yml:820",
+        ".github/workflows/build-ui.yml:834"
+      ],
+      "default_in": null,
+      "units": [
+        "UI"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "literal",
+          "at": ".github/workflows/build-ui.yml:695"
+        },
+        {
+          "where": "ci",
+          "how": "literal",
+          "at": ".github/workflows/build-ui.yml:698"
+        }
+      ]
+    },
+    {
+      "name": "IINA_VERSION",
+      "what": "Pinned IINA release from which the macOS build takes libmpv.",
+      "secret": false,
+      "required": false,
+      "read_in": ".github/workflows/build-ui.yml:639",
+      "default_in": null,
+      "units": [
+        "UI"
+      ],
+      "used_for": [
+        "prepares",
+        "builds"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "literal",
+          "at": ".github/workflows/build-ui.yml:37"
+        }
+      ]
+    },
+    {
+      "name": "IINA_SHA256",
+      "what": "Checksum of the pinned IINA disk image.",
+      "secret": false,
+      "required": false,
+      "read_in": ".github/workflows/build-ui.yml:640",
+      "default_in": null,
+      "units": [
+        "UI"
+      ],
+      "used_for": [
+        "prepares",
+        "builds"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "literal",
+          "at": ".github/workflows/build-ui.yml:38"
+        }
+      ]
+    },
+    {
+      "name": "DOTNET_RUNTIME_VERSION",
+      "what": "Exact .NET runtime for the Flatpak package list. When it is missing the newest patch is taken.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "installer/flatpak/generate-nuget-sources.sh:104",
+        "installer/flatpak/generate-nuget-sources.sh:106"
+      ],
+      "default_in": null,
+      "units": [
+        "UI"
+      ],
+      "used_for": [
+        "prepares",
+        "builds"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "literal",
+          "at": ".github/workflows/build-flatpak.yml:26"
+        }
+      ]
+    },
+    {
+      "name": "RUNTIME",
+      "what": "Runtime identifier of .NET that the Flatpak manifest chooses for the architecture.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "installer/flatpak/dk.nikse.subtitleedit.yaml:456",
+        "installer/flatpak/flathub/dk.nikse.subtitleedit.yaml:456"
+      ],
+      "default_in": null,
+      "units": [
+        "UI"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "set_in": [
+        {
+          "where": "config",
+          "how": "literal",
+          "at": "installer/flatpak/dk.nikse.subtitleedit.yaml:444"
+        },
+        {
+          "where": "config",
+          "how": "literal",
+          "at": "installer/flatpak/dk.nikse.subtitleedit.yaml:447"
+        }
+      ]
+    },
+    {
+      "name": "GOOGLE_APPLICATION_CREDENTIALS",
+      "what": "Path of a Google Cloud credentials file. The variable holds a path and the file holds the secret. The app also sets it for its own process before it calls Google text to speech (TtsDownloadService.cs:654 and :714).",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/ui/Features/Video/SpeechToText/GoogleCloud/GoogleCloudSttService.cs:362",
+        "src/ui/Features/Video/SpeechToText/GoogleCloud/GoogleCloudSttService.cs:381"
+      ],
+      "default_in": null,
+      "units": [
+        "UI"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "set_in": [
+        {
+          "at": "src/ui/Logic/Download/TtsDownloadService.cs:654",
+          "where": "code",
+          "how": "variable"
+        }
+      ]
+    },
+    {
+      "name": "GOOGLE_CLOUD_PROJECT",
+      "what": "Google Cloud project for speech to text, when the settings and the key file do not name one.",
+      "secret": false,
+      "required": false,
+      "read_in": "src/ui/Features/Video/SpeechToText/GoogleCloud/GoogleCloudSttService.cs:329",
+      "default_in": null,
+      "units": [
+        "UI"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "set_in": [
+        {
+          "at": "tests/UI/Features/Video/SpeechToText/GoogleCloud/GoogleCloudSttServiceTests.cs:369",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "tests/UI/Features/Video/SpeechToText/GoogleCloud/GoogleCloudSttServiceTests.cs:374",
+          "where": "test",
+          "how": "variable"
+        }
+      ]
+    },
+    {
+      "name": "GCLOUD_PROJECT",
+      "what": "Older name of the Google Cloud project variable, read after GOOGLE_CLOUD_PROJECT.",
+      "secret": false,
+      "required": false,
+      "read_in": "src/ui/Features/Video/SpeechToText/GoogleCloud/GoogleCloudSttService.cs:330",
+      "default_in": null,
+      "units": [
+        "UI"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "set_in": []
+    },
+    {
+      "name": "HF_HUB_CACHE",
+      "what": "Folder of the Hugging Face models that WhisperX downloads.",
+      "secret": false,
+      "required": false,
+      "read_in": "src/ui/Features/Video/SpeechToText/Engines/WhisperEngineWhisperX.cs:218",
+      "default_in": null,
+      "units": [
+        "UI"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "set_in": []
+    },
+    {
+      "name": "HUGGINGFACE_HUB_CACHE",
+      "what": "Older name of the Hugging Face cache folder, read after HF_HUB_CACHE.",
+      "secret": false,
+      "required": false,
+      "read_in": "src/ui/Features/Video/SpeechToText/Engines/WhisperEngineWhisperX.cs:221",
+      "default_in": null,
+      "units": [
+        "UI"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "set_in": []
+    },
+    {
+      "name": "HF_HOME",
+      "what": "Home folder of Hugging Face, whose hub folder is used when no cache variable is set.",
+      "secret": false,
+      "required": false,
+      "read_in": "src/ui/Features/Video/SpeechToText/Engines/WhisperEngineWhisperX.cs:226",
+      "default_in": null,
+      "units": [
+        "UI"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "set_in": []
+    },
+    {
+      "name": "XDG_CACHE_HOME",
+      "what": "Cache folder of the person, used to find the Hugging Face models. When it is missing the app uses ~/.cache.",
+      "secret": false,
+      "required": false,
+      "read_in": "src/ui/Features/Video/SpeechToText/Engines/WhisperEngineWhisperX.cs:229",
+      "default_in": "src/ui/Features/Video/SpeechToText/Engines/WhisperEngineWhisperX.cs:232",
+      "units": [
+        "UI"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "set_in": []
+    },
+    {
+      "name": "APPIMAGE",
+      "what": "Tells the app that it runs from an AppImage, so that it does not update itself.",
+      "secret": false,
+      "required": false,
+      "read_in": "src/ui/Features/Help/CheckForUpdates/AutoUpdateService.cs:104",
+      "default_in": null,
+      "units": [
+        "UI"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "set_in": []
+    },
+    {
+      "name": "FLATPAK_ID",
+      "what": "Tells the app that it runs in Flatpak, so that it leaves the updates to the store.",
+      "secret": false,
+      "required": false,
+      "read_in": "src/ui/Features/Help/CheckForUpdates/UpdateCheckService.cs:50",
+      "default_in": null,
+      "units": [
+        "UI"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "set_in": []
+    },
+    {
+      "name": "AVALONIA_IM_MODULE",
+      "what": "Input method chosen by the person on Linux. When it is set the app skips its own fix for dead keys.",
+      "secret": false,
+      "required": false,
+      "read_in": "src/ui/Program.cs:405",
+      "default_in": null,
+      "units": [
+        "UI"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "set_in": []
+    },
+    {
+      "name": "LANG",
+      "what": "Language of the Linux session. With Chinese, Japanese or Korean the app keeps the input method of the system.",
+      "secret": false,
+      "required": false,
+      "read_in": "src/ui/Program.cs:410",
+      "default_in": null,
+      "units": [
+        "UI"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "set_in": []
+    },
+    {
+      "name": "DISPLAY",
+      "what": "Says that an X11 session exists, to choose how the clipboard is read.",
+      "secret": false,
+      "required": false,
+      "read_in": "src/ui/Logic/ClipboardHelper.cs:153",
+      "default_in": null,
+      "units": [
+        "UI"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "set_in": []
+    },
+    {
+      "name": "WAYLAND_DISPLAY",
+      "what": "Says that a Wayland session exists, to choose how the clipboard is read.",
+      "secret": false,
+      "required": false,
+      "read_in": "src/ui/Logic/ClipboardHelper.cs:154",
+      "default_in": null,
+      "units": [
+        "UI"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "set_in": []
+    },
+    {
+      "name": "XDG_RUNTIME_DIR",
+      "what": "Runtime folder of the session, to recognize files that come through the document portal.",
+      "secret": false,
+      "required": false,
+      "read_in": "src/ui/Logic/DocumentPortal.cs:34",
+      "default_in": null,
+      "units": [
+        "UI"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "set_in": []
+    },
+    {
+      "name": "SE_DISABLE_FONTCONFIG_GUARD",
+      "what": "The value 1 turns off the Fontconfig protection on Linux.",
+      "secret": false,
+      "required": false,
+      "read_in": "src/ui/Logic/FontconfigFamilyGuard.cs:70",
+      "default_in": null,
+      "units": [
+        "UI"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "set_in": []
+    },
+    {
+      "name": "SE_DISABLE_HARFBUZZ_FIX",
+      "what": "The value 1 turns off the HarfBuzz loading fix on Linux. The app and seconv apply the fix when they start (src/ui/Program.cs:59, src/seconv/Program.cs:15).",
+      "secret": false,
+      "required": false,
+      "read_in": "src/libuilogic/HarfBuzzNativeFix.cs:38",
+      "default_in": null,
+      "units": [
+        "LibUiLogic",
+        "UI",
+        "SeConv"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "set_in": []
+    },
+    {
+      "name": "VULKAN_SDK",
+      "what": "Folder of the Vulkan SDK, one of the places where the app looks for the Vulkan library.",
+      "secret": false,
+      "required": false,
+      "read_in": "src/ui/Logic/VulkanHelper.cs:46",
+      "default_in": null,
+      "units": [
+        "UI"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "set_in": []
+    },
+    {
+      "name": "LD_LIBRARY_PATH",
+      "what": "Library search path on Linux. The app puts the folder of the speech engine before the value it finds.",
+      "secret": false,
+      "required": false,
+      "read_in": "src/ui/Features/Video/SpeechToText/SpeechToTextViewModel.cs:4597",
+      "default_in": null,
+      "units": [
+        "UI"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "set_in": []
+    },
+    {
+      "name": "DYLD_LIBRARY_PATH",
+      "what": "Library search path on macOS. The app puts the folder of the speech engine before the value it finds.",
+      "secret": false,
+      "required": false,
+      "read_in": "src/ui/Features/Video/SpeechToText/SpeechToTextViewModel.cs:4597",
+      "default_in": null,
+      "units": [
+        "UI"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "set_in": []
+    },
+    {
+      "name": "PATH",
+      "what": "Folders of the system where the app and the converter look for ffmpeg, llama-server, PaddleOCR, Tesseract, the Vulkan library and the sleep inhibitors.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/seconv/Core/BurnInRunner.cs:168",
+        "src/seconv/Core/LlamaCppLocal.cs:65",
+        "src/seconv/Core/PaddleOcrEngine.cs:73",
+        "src/seconv/Core/TesseractOcrEngine.cs:32",
+        "src/ui/Features/Ocr/Engines/PaddleOcr.cs:659",
+        "src/ui/Logic/Media/FfmpegHelper.cs:206",
+        "src/ui/Logic/SleepInhibitor.cs:90",
+        "src/ui/Logic/VulkanHelper.cs:25",
+        "tests/UI/Logic/FfmpegPlayerLiveTests.cs:118"
+      ],
+      "default_in": null,
+      "units": [
+        "UI",
+        "SeConv",
+        "UITests"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "set_in": []
+    },
+    {
+      "name": "SE_ALIGN_TEST_AUDIO",
+      "what": "Audio file for the real run of the forced aligner. The test returns at once when it is missing.",
+      "secret": false,
+      "required": false,
+      "read_in": "tests/UI/Features/Files/ImportPlainText/ForcedAlignerIntegrationTests.cs:18",
+      "default_in": null,
+      "units": [
+        "UITests"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "set_in": []
+    },
+    {
+      "name": "SE_ALIGN_TEST_SCRIPT",
+      "what": "Text file for the real run of the forced aligner. The test returns at once when it is missing.",
+      "secret": false,
+      "required": false,
+      "read_in": "tests/UI/Features/Files/ImportPlainText/ForcedAlignerIntegrationTests.cs:19",
+      "default_in": null,
+      "units": [
+        "UITests"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "set_in": []
+    },
+    {
+      "name": "SE_ALIGN_TEST_CRISPASR",
+      "what": "Path of the CrispASR program for the two integration tests. The test returns at once when it is missing.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "tests/UI/Features/Files/ImportPlainText/ForcedAlignerIntegrationTests.cs:20",
+        "tests/UI/Features/Tools/ImproveTimeCodes/SubtitleRetimerIntegrationTests.cs:21"
+      ],
+      "default_in": null,
+      "units": [
+        "UITests"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "set_in": []
+    },
+    {
+      "name": "SE_ALIGN_TEST_ALIGNER",
+      "what": "Path of the aligner model for the two integration tests. The test returns at once when it is missing.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "tests/UI/Features/Files/ImportPlainText/ForcedAlignerIntegrationTests.cs:21",
+        "tests/UI/Features/Tools/ImproveTimeCodes/SubtitleRetimerIntegrationTests.cs:22"
+      ],
+      "default_in": null,
+      "units": [
+        "UITests"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "set_in": []
+    },
+    {
+      "name": "SE_RETIME_TEST_AUDIO",
+      "what": "Audio file for the real run of the time code improvement. The test returns at once when it is missing.",
+      "secret": false,
+      "required": false,
+      "read_in": "tests/UI/Features/Tools/ImproveTimeCodes/SubtitleRetimerIntegrationTests.cs:19",
+      "default_in": null,
+      "units": [
+        "UITests"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "set_in": []
+    },
+    {
+      "name": "SE_RETIME_TEST_SRT",
+      "what": "Subtitle file for the real run of the time code improvement. The test returns at once when it is missing.",
+      "secret": false,
+      "required": false,
+      "read_in": "tests/UI/Features/Tools/ImproveTimeCodes/SubtitleRetimerIntegrationTests.cs:20",
+      "default_in": null,
+      "units": [
+        "UITests"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "set_in": []
+    },
+    {
+      "name": "SE_RETIME_TEST_STT_MODEL",
+      "what": "Speech model for the real run of the time code improvement.",
+      "secret": false,
+      "required": false,
+      "read_in": "tests/UI/Features/Tools/ImproveTimeCodes/SubtitleRetimerIntegrationTests.cs:23",
+      "default_in": null,
+      "units": [
+        "UITests"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "set_in": []
+    },
+    {
+      "name": "SE_PIPER_UPGRADE_TEST_FIXTURES",
+      "what": "Folder with the Piper archives and the voice of the Windows upgrade test, which is skipped when it is missing.",
+      "secret": false,
+      "required": false,
+      "read_in": "tests/UI/Features/Video/TextToSpeech/DownloadTts/PiperPackagedUpgradeTests.cs:17",
+      "default_in": null,
+      "units": [
+        "UITests"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "set_in": []
+    },
+    {
+      "name": "SHOT_DIR",
+      "what": "Folder where some headless tests save pictures of the windows. No picture is saved when it is missing.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "tests/UI/Features/Bookmarks/BookmarksListFilterTests.cs:57",
+        "tests/UI/Features/Files/ExportImageBasedCustomResolutionTests.cs:108",
+        "tests/UI/Features/Options/WordLists/RegexRulesSpellCheckTests.cs:120",
+        "tests/UI/Features/Shared/PleaseWaitWindowTests.cs:57",
+        "tests/UI/Features/Video/OpenFromUrlViewModelTests.cs:70"
+      ],
+      "default_in": null,
+      "units": [
+        "UITests"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "set_in": []
+    },
+    {
+      "name": "XDG_CONFIG_HOME",
+      "what": "Configuration folder of the person. One test changes it to prove where the settings go and then puts the old value back.",
+      "secret": false,
+      "required": false,
+      "read_in": "tests/UI/Logic/Config/DataFolderLocationTests.cs:65",
+      "default_in": null,
+      "units": [
+        "UITests"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "set_in": [
+        {
+          "at": "tests/UI/Logic/Config/DataFolderLocationTests.cs:68",
+          "where": "test",
+          "how": "variable"
+        }
+      ]
+    },
+    {
+      "name": "SE_VOIKKO_DICTIONARIES",
+      "what": "Folder with libvoikko and its dictionary for the real Finnish spell check. The test returns early when it is missing.",
+      "secret": false,
+      "required": false,
+      "read_in": "tests/libuilogic/SpellCheck/VoikkoSpellCheckerTests.cs:68",
+      "default_in": null,
+      "units": [
+        "LibUiLogicTests"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "set_in": []
+    },
+    {
+      "name": "SE_BENCH_SUBTITLE",
+      "what": "Subtitle file for two benchmark classes, used instead of the generated text.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "tests/benchmarks/PerfHuntRound14Benchmarks.cs:47",
+        "tests/benchmarks/PerfHuntRound14RealFileBenchmarks.cs:46"
+      ],
+      "default_in": null,
+      "units": [
+        "UiBenchmarks"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "set_in": []
+    },
+    {
+      "name": "GITHUB_ENV",
+      "what": "File of the variables for the next steps, set by the runner. The jobs write the version texts and SIGNING_AVAILABLE there.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/build-ui.yml:391",
+        ".github/workflows/build-ui.yml:392",
+        ".github/workflows/build-ui.yml:601",
+        ".github/workflows/build-ui.yml:602",
+        ".github/workflows/build-ui.yml:695",
+        ".github/workflows/build-ui.yml:698",
+        ".github/workflows/build-ui.yml:873",
+        ".github/workflows/build-ui.yml:874",
+        ".github/workflows/build-seconv.yml:79",
+        ".github/workflows/build-seconv.yml:80",
+        ".github/workflows/build-seconv.yml:155",
+        ".github/workflows/build-seconv.yml:156",
+        ".github/workflows/build-seconv.yml:229",
+        ".github/workflows/build-seconv.yml:230"
+      ],
+      "default_in": null,
+      "units": [
+        "UI",
+        "SeConv"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "set_in": []
+    },
+    {
+      "name": "GITHUB_OUTPUT",
+      "what": "File of the step outputs, set by the runner. The release jobs write the tag and the date there.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/build-ui.yml:961",
+        ".github/workflows/build-ui.yml:964",
+        ".github/workflows/build-ui.yml:990",
+        ".github/workflows/build-seconv.yml:294",
+        ".github/workflows/build-seconv.yml:297"
+      ],
+      "default_in": null,
+      "units": [
+        "UI",
+        "SeConv"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "set_in": []
+    },
+    {
+      "name": "RUNNER_TEMP",
+      "what": "Temporary folder of the runner, where the Windows job downloads the Inno Setup installer.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/build-ui.yml:492",
+        ".github/workflows/build-ui.yml:493"
+      ],
+      "default_in": null,
+      "units": [
+        "UI"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "set_in": []
+    },
+    {
+      "name": "FLATPAK_BUILDER_N_JOBS",
+      "what": "Number of parallel jobs, set by flatpak-builder for the OpenBLAS module of the bundle.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "installer/flatpak/dk.nikse.subtitleedit.yaml:390",
+        "installer/flatpak/flathub/dk.nikse.subtitleedit.yaml:390"
+      ],
+      "default_in": null,
+      "units": [
+        "UI"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "set_in": []
+    },
+    {
+      "name": "PYTHONIOENCODING",
+      "secret": false,
+      "units": [
+        "UI",
+        "SeConv"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "src/ui/Features/Video/SpeechToText/SpeechToTextViewModel.cs:5051",
+          "where": "code",
+          "how": "literal"
+        },
+        {
+          "at": "src/ui/Features/Ocr/Engines/PaddleOcr.cs:339",
+          "where": "code",
+          "how": "literal"
+        },
+        {
+          "at": "src/ui/Features/Ocr/Engines/GoogleLensOcr.cs:88",
+          "where": "code",
+          "how": "literal"
+        },
+        {
+          "at": "src/seconv/Core/PaddleOcrEngine.cs:220",
+          "where": "code",
+          "how": "literal"
+        }
+      ],
+      "what": "UTF-8 output of the Python engines that the programs start for speech to text and OCR. Python reads it."
+    },
+    {
+      "name": "PYTHONUTF8",
+      "secret": false,
+      "units": [
+        "UI",
+        "SeConv"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "src/ui/Features/Video/SpeechToText/SpeechToTextViewModel.cs:5052",
+          "where": "code",
+          "how": "literal"
+        },
+        {
+          "at": "src/ui/Features/Ocr/Engines/PaddleOcr.cs:340",
+          "where": "code",
+          "how": "literal"
+        },
+        {
+          "at": "src/ui/Features/Ocr/Engines/GoogleLensOcr.cs:89",
+          "where": "code",
+          "how": "literal"
+        },
+        {
+          "at": "src/seconv/Core/PaddleOcrEngine.cs:221",
+          "where": "code",
+          "how": "literal"
+        }
+      ],
+      "what": "UTF-8 mode of the Python engines that the programs start for speech to text and OCR. Python reads it."
+    },
+    {
+      "name": "PYTHONUNBUFFERED",
+      "secret": false,
+      "units": [
+        "UI"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "src/ui/Features/Video/SpeechToText/SpeechToTextViewModel.cs:5059",
+          "where": "code",
+          "how": "literal"
+        }
+      ],
+      "what": "Makes the Python speech engines print each line at once, so that the progress is seen. Python reads it."
+    },
+    {
+      "name": "MPLCONFIGDIR",
+      "secret": false,
+      "units": [
+        "UI"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "src/ui/Features/Video/SpeechToText/SpeechToTextViewModel.cs:4754",
+          "where": "code",
+          "how": "variable"
+        }
+      ],
+      "what": "Folder inside the WhisperX engine where Matplotlib keeps its font cache. Matplotlib, inside that engine, reads it."
+    },
+    {
+      "name": "GGML_VULKAN_DEVICE",
+      "secret": false,
+      "units": [
+        "UI"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "src/ui/Features/Video/SpeechToText/SpeechToTextViewModel.cs:5008",
+          "where": "code",
+          "how": "variable"
+        }
+      ],
+      "what": "Vulkan device that the person chose for the Whisper engine. The engine reads it. It is set only when a device is chosen."
+    },
+    {
+      "name": "PADDLE_PDX_DISABLE_MODEL_SOURCE_CHECK",
+      "secret": false,
+      "units": [
+        "UI",
+        "SeConv"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "src/ui/Features/Ocr/Engines/PaddleOcr.cs:343",
+          "where": "code",
+          "how": "literal"
+        },
+        {
+          "at": "src/seconv/Core/PaddleOcrEngine.cs:224",
+          "where": "code",
+          "how": "literal"
+        }
+      ],
+      "what": "Skips the online check of the model source, which can hang an OCR run. PaddleX, inside the PaddleOCR engine, reads it."
+    },
+    {
+      "name": "DS2_CROP_MODE",
+      "secret": false,
+      "units": [
+        "UI"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "src/ui/Features/Ocr/Engines/CrispEmbedOcr.cs:124",
+          "where": "code",
+          "how": "literal"
+        }
+      ],
+      "what": "Turns off the crop mode of DeepSeek-OCR-2, which is slower on subtitle images. The CrispEmbed server reads it."
+    },
+    {
+      "name": "CRISPEMBED_CONV2D_MK",
+      "secret": false,
+      "units": [
+        "UI"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "src/ui/Features/Ocr/Engines/CrispEmbedOcr.cs:306",
+          "where": "code",
+          "how": "literal"
+        }
+      ],
+      "what": "Keeps an older installed CrispEmbed fast. The CrispEmbed program reads it."
+    },
+    {
+      "name": "CRISPEMBED_MIGAN",
+      "secret": false,
+      "units": [
+        "UI"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "src/ui/Features/Ocr/Engines/CrispEmbedEngine.cs:155",
+          "where": "code",
+          "how": "literal"
+        }
+      ],
+      "what": "One of the six switches that CrispEmbed asks for before it removes burned-in subtitles with the MI-GAN 512 model. The CrispEmbed program reads it; line 157 gives it the value.",
+      "feature": "removal of burned-in subtitles"
+    },
+    {
+      "name": "CRISPEMBED_MIGAN512",
+      "secret": false,
+      "units": [
+        "UI"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "src/ui/Features/Ocr/Engines/CrispEmbedEngine.cs:155",
+          "where": "code",
+          "how": "literal"
+        }
+      ],
+      "what": "One of the six switches that CrispEmbed asks for before it removes burned-in subtitles with the MI-GAN 512 model. The CrispEmbed program reads it; line 157 gives it the value.",
+      "feature": "removal of burned-in subtitles"
+    },
+    {
+      "name": "CRISPEMBED_INPAINT_QUANT",
+      "secret": false,
+      "units": [
+        "UI"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "src/ui/Features/Ocr/Engines/CrispEmbedEngine.cs:155",
+          "where": "code",
+          "how": "literal"
+        }
+      ],
+      "what": "One of the six switches that CrispEmbed asks for before it removes burned-in subtitles with the MI-GAN 512 model. The CrispEmbed program reads it; line 157 gives it the value.",
+      "feature": "removal of burned-in subtitles"
+    },
+    {
+      "name": "CRISPEMBED_INPAINT_GRAPH",
+      "secret": false,
+      "units": [
+        "UI"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "src/ui/Features/Ocr/Engines/CrispEmbedEngine.cs:155",
+          "where": "code",
+          "how": "literal"
+        }
+      ],
+      "what": "One of the six switches that CrispEmbed asks for before it removes burned-in subtitles with the MI-GAN 512 model. The CrispEmbed program reads it; line 157 gives it the value.",
+      "feature": "removal of burned-in subtitles"
+    },
+    {
+      "name": "CRISPEMBED_INPAINT_FAST",
+      "secret": false,
+      "units": [
+        "UI"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "src/ui/Features/Ocr/Engines/CrispEmbedEngine.cs:155",
+          "where": "code",
+          "how": "literal"
+        }
+      ],
+      "what": "One of the six switches that CrispEmbed asks for before it removes burned-in subtitles with the MI-GAN 512 model. The CrispEmbed program reads it; line 157 gives it the value.",
+      "feature": "removal of burned-in subtitles"
+    },
+    {
+      "name": "CRISPEMBED_INPAINT_STREAM",
+      "secret": false,
+      "units": [
+        "UI"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "src/ui/Features/Ocr/Engines/CrispEmbedEngine.cs:155",
+          "where": "code",
+          "how": "literal"
+        }
+      ],
+      "what": "One of the six switches that CrispEmbed asks for before it removes burned-in subtitles with the MI-GAN 512 model. The CrispEmbed program reads it; line 157 gives it the value.",
+      "feature": "removal of burned-in subtitles"
+    },
+    {
+      "name": "CRISPASR_DOTS_ODE_STEPS",
+      "secret": false,
+      "units": [
+        "UI"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "src/ui/Features/Video/TextToSpeech/Engines/DotsTtsCrispAsr.cs:117",
+          "where": "code",
+          "how": "variable"
+        }
+      ],
+      "what": "Number of steps of the dots-tts voice engine, from the settings. The CrispASR server reads it. Line 117 names it and line 576 gives it the value.",
+      "feature": "text to speech with dots-tts"
+    },
+    {
+      "name": "XMODIFIERS",
+      "secret": false,
+      "units": [
+        "UI"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "src/ui/Program.cs:423",
+          "where": "code",
+          "how": "literal"
+        }
+      ],
+      "what": "Local input method of X11, so that dead keys work on Linux. The app sets it for itself, also through setenv on line 424. Avalonia and libX11, inside the program, read it."
+    },
+    {
+      "name": "FONTCONFIG_FILE",
+      "secret": false,
+      "units": [
+        "UI"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "src/ui/Logic/FontconfigFamilyGuard.cs:156",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "src/ui/Logic/FontconfigFamilyGuard.cs:105",
+          "where": "code",
+          "how": "variable"
+        }
+      ],
+      "what": "Configuration file of Fontconfig. The app asks Fontconfig for the file in force, which is the one a person gave here if any, and then sets the variable to its own file that hides fonts without a family name. Skia and Fontconfig read it inside the program."
+    },
+    {
+      "name": "DOTNET_BUNDLE_EXTRACT_BASE_DIR",
+      "secret": false,
+      "units": [
+        "UI"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "installer/flatpak/dk.nikse.subtitleedit.yaml:39",
+          "where": "config",
+          "how": "literal"
+        },
+        {
+          "at": "installer/flatpak/flathub/dk.nikse.subtitleedit.yaml:39",
+          "where": "config",
+          "how": "literal"
+        }
+      ],
+      "what": "Folder where the single-file program unpacks itself in Flatpak. The .NET host reads it."
+    },
+    {
+      "name": "PKG_CONFIG_PATH",
+      "secret": false,
+      "units": [
+        "UI"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "installer/flatpak/dk.nikse.subtitleedit.yaml:15",
+          "where": "config",
+          "how": "literal"
+        },
+        {
+          "at": "installer/flatpak/flathub/dk.nikse.subtitleedit.yaml:15",
+          "where": "config",
+          "how": "literal"
+        }
+      ],
+      "what": "Where the modules of the Flatpak bundle look for libraries. pkg-config reads it."
+    },
+    {
+      "name": "FORCE_JAVASCRIPT_ACTIONS_TO_NODE24",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "maintains"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".github/workflows/stale.yml:14",
+          "where": "ci",
+          "how": "literal"
+        }
+      ],
+      "what": "Runs the action that closes old issues on Node.js 24. The GitHub Actions runner reads it."
     }
   ],
-  "logins": [],
-  "gaps": [
+  "logins": [
     {
-      "class": "no_login",
-      "what": "Account requirement for the standard local subtitle workflows",
-      "why": "Opening, editing and saving local subtitle files and performing local SeConv conversions use local files."
+      "interface": "Avalonia subtitle editor",
+      "unit": "UI",
+      "external": "Mistral AI OCR",
+      "method": "api key",
+      "at": "src/ui/Features/Ocr/Engines/MistralOcr.cs:29",
+      "has": "new AuthenticationHeaderValue(\"Bearer\", _apiKey)",
+      "checked_at": "src/ui/Features/Ocr/OcrViewModel.cs:2949",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": null
+      },
+      "needed_for": [
+        "Recognize selected subtitle images with Mistral"
+      ],
+      "what": "The person types a Mistral API key in the OCR window. Without it the window shows a message and the recognition does not start."
     },
+    {
+      "interface": "Avalonia subtitle editor",
+      "unit": "UI",
+      "external": "Cloud Vision (Google)",
+      "method": "api key",
+      "at": "src/ui/Features/Ocr/Engines/GoogleVisionOcr.cs:160",
+      "has": "?key=",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": null
+      },
+      "needed_for": [
+        "Recognize image subtitles with a Google service"
+      ],
+      "what": "API key of Google Cloud Vision, typed in the OCR window."
+    },
+    {
+      "interface": "Avalonia subtitle editor",
+      "unit": "UI",
+      "external": "Z.ai GLM",
+      "method": "api key",
+      "at": "src/ui/Features/Ocr/Engines/GlmOcr.cs:35",
+      "has": "new AuthenticationHeaderValue(\"Bearer\"",
+      "checked_at": "src/ui/Features/Video/VideoOcr/VideoOcrViewModel.cs:1547",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": null
+      },
+      "needed_for": [
+        "Read burned-in subtitles from a video"
+      ],
+      "what": "API key of Z.ai, typed in the window that reads burned-in subtitles."
+    },
+    {
+      "interface": "Avalonia subtitle editor",
+      "unit": "UI",
+      "external": "Google Lens",
+      "method": "api key",
+      "at": "src/ui/Logic/Ocr/GoogleLens/LensCore.cs:287",
+      "has": "Constants.LENS_API_KEY",
+      "account": {
+        "from": "none",
+        "env": [],
+        "at": "src/ui/Logic/Ocr/GoogleLens/Constants.cs:8"
+      },
+      "needed_for": [
+        "Recognize image subtitles with a Google service"
+      ],
+      "what": "The Google Lens OCR sends a key written in the source. The person has nothing to type."
+    },
+    {
+      "interface": "Avalonia subtitle editor",
+      "unit": "LibUiLogic",
+      "external": "Openai API",
+      "method": "api key",
+      "at": "src/libuilogic/AutoTranslate/ChatGptTranslate.cs:121",
+      "has": "\"Authorization\", \"Bearer",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": null
+      },
+      "needed_for": [
+        "Translate the subtitle with a hosted language model"
+      ],
+      "what": "API key of OpenAI, typed in the translation window."
+    },
+    {
+      "interface": "Avalonia subtitle editor",
+      "unit": "LibUiLogic",
+      "external": "Anthropic",
+      "method": "api key",
+      "at": "src/libuilogic/AutoTranslate/AnthropicTranslate.cs:58",
+      "has": "\"x-api-key\"",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": null
+      },
+      "needed_for": [
+        "Translate the subtitle with a hosted language model"
+      ],
+      "what": "API key of Anthropic, typed in the translation window."
+    },
+    {
+      "interface": "Avalonia subtitle editor",
+      "unit": "LibUiLogic",
+      "external": "Gemini AI",
+      "method": "api key",
+      "at": "src/libuilogic/AutoTranslate/GeminiTranslate.cs:64",
+      "has": "\"x-goog-api-key\"",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": null
+      },
+      "needed_for": [
+        "Translate the subtitle with a hosted language model"
+      ],
+      "what": "API key of Google Gemini, typed in the translation window."
+    },
+    {
+      "interface": "Avalonia subtitle editor",
+      "unit": "LibUiLogic",
+      "external": "Groq",
+      "method": "api key",
+      "at": "src/libuilogic/AutoTranslate/GroqTranslate.cs:70",
+      "has": "\"Authorization\", \"Bearer",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": null
+      },
+      "needed_for": [
+        "Translate the subtitle with a hosted language model"
+      ],
+      "what": "API key of Groq, typed in the translation window."
+    },
+    {
+      "interface": "Avalonia subtitle editor",
+      "unit": "LibUiLogic",
+      "external": "Deepseek",
+      "method": "api key",
+      "at": "src/libuilogic/AutoTranslate/DeepSeekTranslate.cs:48",
+      "has": "\"Authorization\", \"Bearer",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": null
+      },
+      "needed_for": [
+        "Translate the subtitle with a hosted language model"
+      ],
+      "what": "API key of DeepSeek, typed in the translation window."
+    },
+    {
+      "interface": "Avalonia subtitle editor",
+      "unit": "LibUiLogic",
+      "external": "Perplexity AI",
+      "method": "api key",
+      "at": "src/libuilogic/AutoTranslate/PerplexityTranslate.cs:71",
+      "has": "\"Authorization\", \"Bearer",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": null
+      },
+      "needed_for": [
+        "Translate the subtitle with a hosted language model"
+      ],
+      "what": "API key of Perplexity, typed in the translation window."
+    },
+    {
+      "interface": "Avalonia subtitle editor",
+      "unit": "LibUiLogic",
+      "external": "Mistral AI",
+      "method": "api key",
+      "at": "src/libuilogic/AutoTranslate/MistralTranslate.cs:55",
+      "has": "\"Authorization\", \"Bearer",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": null
+      },
+      "needed_for": [
+        "Translate the subtitle with a hosted language model"
+      ],
+      "what": "API key of Mistral, typed in the translation window."
+    },
+    {
+      "interface": "Avalonia subtitle editor",
+      "unit": "LibUiLogic",
+      "external": "NVIDIA NIM API",
+      "method": "api key",
+      "at": "src/libuilogic/AutoTranslate/NvidiaTranslate.cs:106",
+      "has": "\"Authorization\", \"Bearer",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": null
+      },
+      "needed_for": [
+        "Translate the subtitle with a hosted language model"
+      ],
+      "what": "API key of NVIDIA, typed in the translation window."
+    },
+    {
+      "interface": "Avalonia subtitle editor",
+      "unit": "LibUiLogic",
+      "external": "OpenRouter",
+      "method": "api key",
+      "at": "src/libuilogic/AutoTranslate/OpenRouterTranslate.cs:98",
+      "has": "\"Authorization\", \"Bearer",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": null
+      },
+      "needed_for": [
+        "Translate the subtitle with a hosted language model"
+      ],
+      "what": "API key of OpenRouter, typed in the translation window."
+    },
+    {
+      "interface": "Avalonia subtitle editor",
+      "unit": "LibUiLogic",
+      "external": "Opper",
+      "method": "api key",
+      "at": "src/libuilogic/AutoTranslate/OpperTranslate.cs:67",
+      "has": "\"Authorization\", \"Bearer",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": null
+      },
+      "needed_for": [
+        "Translate the subtitle with a hosted language model"
+      ],
+      "what": "API key of Opper, typed in the translation window."
+    },
+    {
+      "interface": "Avalonia subtitle editor",
+      "unit": "LibUiLogic",
+      "external": "API Route",
+      "method": "api key",
+      "at": "src/libuilogic/AutoTranslate/ApiRouteTranslate.cs:80",
+      "has": "\"Authorization\", \"Bearer",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": null
+      },
+      "needed_for": [
+        "Translate the subtitle with a hosted language model"
+      ],
+      "what": "API key of API Route, typed in the translation window."
+    },
+    {
+      "interface": "Avalonia subtitle editor",
+      "unit": "LibUiLogic",
+      "external": "OpenCode Go",
+      "method": "api key",
+      "at": "src/libuilogic/AutoTranslate/OpenCodeGoTranslate.cs:20",
+      "has": "override string ApiKey",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": null
+      },
+      "needed_for": [
+        "Translate the subtitle with a hosted language model"
+      ],
+      "what": "API key of OpenCode Go, typed in the translation window.",
+      "note": "The base class sends it as a Bearer token (OpenAiCompatibleTranslate.cs:77)."
+    },
+    {
+      "interface": "Avalonia subtitle editor",
+      "unit": "LibUiLogic",
+      "external": "Google Translate",
+      "method": "api key",
+      "at": "src/libuilogic/AutoTranslate/GoogleTranslateV2.cs:262",
+      "has": "&key=",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": null
+      },
+      "needed_for": [
+        "Translate the subtitle with a translation service"
+      ],
+      "what": "API key of the Google Translate v2 engine, typed in the translation window. The older Google engine works without a key."
+    },
+    {
+      "interface": "Avalonia subtitle editor",
+      "unit": "LibUiLogic",
+      "external": "Microsoft Translator",
+      "method": "api key",
+      "at": "src/libuilogic/AutoTranslate/MicrosoftTranslator.cs:161",
+      "has": "TryAddWithoutValidation(SecurityHeaderName",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": null
+      },
+      "needed_for": [
+        "Translate the subtitle with a translation service"
+      ],
+      "what": "API key of Microsoft Translator, typed in the translation window. The app exchanges it for an access token.",
+      "note": "The token is the Bearer of the translation requests (MicrosoftTranslator.cs:148)."
+    },
+    {
+      "interface": "Avalonia subtitle editor",
+      "unit": "LibUiLogic",
+      "external": "DeepL",
+      "method": "api key",
+      "at": "src/libuilogic/AutoTranslate/DeepLTranslate.cs:40",
+      "has": "\"DeepL-Auth-Key",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": null
+      },
+      "needed_for": [
+        "Translate the subtitle with a translation service"
+      ],
+      "what": "API key of DeepL, typed in the translation window."
+    },
+    {
+      "interface": "Avalonia subtitle editor",
+      "unit": "LibUiLogic",
+      "external": "MyMemory",
+      "method": "api key",
+      "at": "src/libuilogic/AutoTranslate/MyMemoryApi.cs:211",
+      "has": "apiKeyPart",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": null
+      },
+      "needed_for": [
+        "Translate the subtitle with a translation service"
+      ],
+      "what": "Optional API key of MyMemory. The service also answers without it."
+    },
+    {
+      "interface": "Avalonia subtitle editor",
+      "unit": "LibUiLogic",
+      "external": "Papago",
+      "method": "api key",
+      "at": "src/libuilogic/AutoTranslate/PapagoTranslate.cs:32",
+      "has": "\"X-Naver-Client-Secret\"",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": null
+      },
+      "needed_for": [
+        "Translate the subtitle with a translation service"
+      ],
+      "what": "Client id and client secret of Papago, typed in the translation window.",
+      "note": "The client id is sent at PapagoTranslate.cs:31."
+    },
+    {
+      "interface": "Avalonia subtitle editor",
+      "unit": "LibUiLogic",
+      "external": "Baidu Translate",
+      "method": "api key",
+      "at": "src/libuilogic/AutoTranslate/BaiduTranslate.cs:78",
+      "has": "CalculateMd5Hash(_appId",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": null
+      },
+      "needed_for": [
+        "Translate the subtitle with a translation service"
+      ],
+      "what": "App id and secret key of Baidu Translate. The key signs each request and is not sent.",
+      "note": "The app id and the signature go in the address at BaiduTranslate.cs:84."
+    },
+    {
+      "interface": "Avalonia subtitle editor",
+      "unit": "LibUiLogic",
+      "external": "Lara Translate",
+      "method": "api key",
+      "at": "src/libuilogic/AutoTranslate/LaraTranslate.cs:78",
+      "has": "\"Authorization\", $\"Lara",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": null
+      },
+      "needed_for": [
+        "Translate the subtitle with a translation service"
+      ],
+      "what": "Access key id and secret of Lara Translate. The secret signs each request and is not sent."
+    },
+    {
+      "interface": "Avalonia subtitle editor",
+      "unit": "LibUiLogic",
+      "external": "OpenAI-compatible server",
+      "method": "api key",
+      "at": "src/libuilogic/AutoTranslate/OpenAiCompatibleTranslate.cs:77",
+      "has": "\"Authorization\", \"Bearer",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": null
+      },
+      "needed_for": [
+        "Translate the subtitle with an engine of the person"
+      ],
+      "what": "Optional API key of the server the person chooses, typed in the translation window."
+    },
+    {
+      "interface": "Avalonia subtitle editor",
+      "unit": "LibUiLogic",
+      "external": "LibreTranslate",
+      "method": "api key",
+      "at": "src/libuilogic/AutoTranslate/LibreTranslate.cs:45",
+      "has": "apiKeyPart",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": null
+      },
+      "needed_for": [
+        "Translate the subtitle with an engine of the person"
+      ],
+      "what": "Optional API key of the LibreTranslate server."
+    },
+    {
+      "interface": "Avalonia subtitle editor",
+      "unit": "LibUiLogic",
+      "external": "Ollama",
+      "method": "api key",
+      "at": "src/libuilogic/AutoTranslate/OllamaTranslate.cs:41",
+      "has": "\"Authorization\", \"Bearer",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": null
+      },
+      "needed_for": [
+        "Translate the subtitle with an engine of the person"
+      ],
+      "what": "Optional API key of the Ollama server. A local server needs none."
+    },
+    {
+      "interface": "Avalonia subtitle editor",
+      "unit": "LibUiLogic",
+      "external": "LM Studio",
+      "method": "api key",
+      "at": "src/libuilogic/AutoTranslate/LmStudioTranslate.cs:39",
+      "has": "\"Authorization\", \"Bearer",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": null
+      },
+      "needed_for": [
+        "Translate the subtitle with an engine of the person"
+      ],
+      "what": "Optional API key of the LM Studio server. A local server needs none."
+    },
+    {
+      "interface": "Avalonia subtitle editor",
+      "unit": "LibUiLogic",
+      "external": "llama.cpp server",
+      "method": "api key",
+      "at": "src/libuilogic/AutoTranslate/LlamaCppTranslate.cs:39",
+      "has": "\"Authorization\", \"Bearer",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": null
+      },
+      "needed_for": [
+        "Translate the subtitle with an engine of the person"
+      ],
+      "what": "Optional API key of a llama.cpp server. The server the app starts by itself needs none."
+    },
+    {
+      "interface": "Avalonia subtitle editor",
+      "unit": "UI",
+      "external": "OpenAI-compatible server",
+      "method": "api key",
+      "at": "src/ui/Features/Video/SpeechToText/OpenAiCompatible/OpenAiSttService.cs:224",
+      "has": "new AuthenticationHeaderValue(\"Bearer\"",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": null
+      },
+      "needed_for": [
+        "Transcribe a video with an API server"
+      ],
+      "what": "Optional API key of an OpenAI-compatible speech server, typed in the speech to text window."
+    },
+    {
+      "interface": "Avalonia subtitle editor",
+      "unit": "UI",
+      "external": "OpenRouter",
+      "method": "api key",
+      "at": "src/ui/Features/Video/SpeechToText/OpenRouter/OpenRouterSttService.cs:152",
+      "has": "new AuthenticationHeaderValue(\"Bearer\"",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": null
+      },
+      "needed_for": [
+        "Transcribe a video with an API server"
+      ],
+      "what": "API key of OpenRouter, typed in the speech to text window."
+    },
+    {
+      "interface": "Avalonia subtitle editor",
+      "unit": "UI",
+      "external": "Alibaba Cloud DashScope",
+      "method": "api key",
+      "at": "src/ui/Features/Video/SpeechToText/DashScope/DashScopeSttService.cs:115",
+      "has": "new AuthenticationHeaderValue(\"Bearer\"",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": null
+      },
+      "needed_for": [
+        "Transcribe a video with DashScope"
+      ],
+      "what": "API key of DashScope, typed in the speech to text window.",
+      "note": "Lines 199 and 231 of the same file send it again to start the job and read its state."
+    },
+    {
+      "interface": "Avalonia subtitle editor",
+      "unit": "UI",
+      "external": "Cloud Speech (Google)",
+      "method": "token",
+      "at": "src/ui/Features/Video/SpeechToText/GoogleCloud/GoogleCloudSttService.cs:423",
+      "has": "new AuthenticationHeaderValue(\"Bearer\", token)",
+      "checked_at": "src/ui/Features/Video/SpeechToText/GoogleCloud/GoogleCloudSttService.cs:362",
+      "account": {
+        "from": "external",
+        "env": [
+          "GOOGLE_APPLICATION_CREDENTIALS"
+        ],
+        "at": "src/ui/Features/Video/SpeechToText/GoogleCloud/GoogleCloudSttService.cs:362"
+      },
+      "needed_for": [
+        "Transcribe a video with Google Cloud"
+      ],
+      "what": "Google Cloud speech to text asks for an access token with a service account key file, or with the credentials already on the computer. An API key is not accepted.",
+      "note": "The same token opens the Google Cloud Storage bucket where long audio is uploaded."
+    },
+    {
+      "interface": "Avalonia subtitle editor",
+      "unit": "UI",
+      "external": "Elevenlabs",
+      "method": "api key",
+      "at": "src/ui/Logic/Download/TtsDownloadService.cs:388",
+      "has": "\"xi-api-key\"",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": null
+      },
+      "needed_for": [
+        "Speak the subtitle with an online voice"
+      ],
+      "what": "API key of ElevenLabs, typed in the text to speech window.",
+      "note": "The list of voices uses it at line 230."
+    },
+    {
+      "interface": "Avalonia subtitle editor",
+      "unit": "UI",
+      "external": "Murf",
+      "method": "api key",
+      "at": "src/ui/Logic/Download/TtsDownloadService.cs:599",
+      "has": "\"api-key\"",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": null
+      },
+      "needed_for": [
+        "Speak the subtitle with an online voice"
+      ],
+      "what": "API key of Murf, typed in the text to speech window.",
+      "note": "The list of voices uses it at line 256."
+    },
+    {
+      "interface": "Avalonia subtitle editor",
+      "unit": "UI",
+      "external": "Azure Speech",
+      "method": "api key",
+      "at": "src/ui/Logic/Download/TtsDownloadService.cs:547",
+      "has": "\"Ocp-Apim-Subscription-Key\"",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": null
+      },
+      "needed_for": [
+        "Speak the subtitle with an online voice"
+      ],
+      "what": "Subscription key of Azure Speech, typed in the text to speech window.",
+      "note": "The list of voices uses it at line 286."
+    },
+    {
+      "interface": "Avalonia subtitle editor",
+      "unit": "UI",
+      "external": "Mistral AI",
+      "method": "api key",
+      "at": "src/ui/Logic/Download/TtsDownloadService.cs:823",
+      "has": "new AuthenticationHeaderValue(\"Bearer\"",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": null
+      },
+      "needed_for": [
+        "Speak the subtitle with an online voice"
+      ],
+      "what": "API key of Mistral, typed in the text to speech window.",
+      "note": "The list of voices uses it at line 786."
+    },
+    {
+      "interface": "Avalonia subtitle editor",
+      "unit": "UI",
+      "external": "OpenAI-compatible server",
+      "method": "api key",
+      "at": "src/ui/Logic/Download/TtsDownloadService.cs:882",
+      "has": "new AuthenticationHeaderValue(\"Bearer\"",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": null
+      },
+      "needed_for": [
+        "Speak the subtitle with an online voice"
+      ],
+      "what": "Optional API key of an OpenAI-compatible voice server, typed in the text to speech window."
+    },
+    {
+      "interface": "Avalonia subtitle editor",
+      "unit": "UI",
+      "external": "Google Cloud Text-to-Speech",
+      "method": "token",
+      "at": "src/ui/Logic/Download/TtsDownloadService.cs:714",
+      "has": "GOOGLE_APPLICATION_CREDENTIALS",
+      "account": {
+        "from": "external",
+        "env": [
+          "GOOGLE_APPLICATION_CREDENTIALS"
+        ],
+        "at": "src/ui/Logic/Download/TtsDownloadService.cs:714"
+      },
+      "needed_for": [
+        "Speak the subtitle with an online voice"
+      ],
+      "what": "Service account key file chosen in the text to speech window. The app gives its path to the Google library with an environment variable.",
+      "note": "The list of voices does the same at line 654."
+    },
+    {
+      "interface": "Avalonia subtitle editor",
+      "unit": "UI",
+      "external": "OpenAI-compatible server",
+      "method": "api key",
+      "at": "src/ui/Features/Tools/AiReview/AiReviewClient.cs:323",
+      "has": "AuthenticationHeaderValue(\"Bearer\"",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": null
+      },
+      "needed_for": [
+        "Review the subtitle with a language model",
+        "Rewrite a line with the AI assistant",
+        "Translate the subtitle with an engine of the person"
+      ],
+      "what": "Optional API key of the model server, typed in the review window or in the assistant window.",
+      "note": "The advanced translation engines use the same client (AutoTranslateViewModel.cs:1294)."
+    },
+    {
+      "interface": "Avalonia subtitle editor",
+      "unit": "LibUiLogic",
+      "external": "HTTP proxy set by the person",
+      "method": "basic",
+      "at": "src/libuilogic/Http/HttpClientFactoryWithProxy.cs:54",
+      "has": "new NetworkCredential(proxySettings.UserName",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": "src/libse/Settings/ProxySettings.cs:29"
+      },
+      "needed_for": [],
+      "what": "Optional user, password and domain of the proxy, typed in the settings. The settings file keeps the password in base64, which is not encryption.",
+      "note": "The older download path does the same in src/libuilogic/Http/LegacyDownloader.cs:154."
+    },
+    {
+      "interface": "SeConv converter",
+      "unit": "SeConv",
+      "external": "Translation server chosen on the command line",
+      "method": "api key",
+      "at": "src/seconv/Core/AutoTranslateRunner.cs:148",
+      "has": "options.TranslateApiKey",
+      "checked_at": "src/seconv/Core/AutoTranslateRunner.cs:317",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": "docs/reference/command-line.md:364"
+      },
+      "needed_for": [
+        "Translate subtitles with seconv"
+      ],
+      "what": "The option --translate-api-key gives the key of the translation server. DeepL needs one and the local engines do not."
+    },
+    {
+      "interface": null,
+      "unit": "UI",
+      "external": "GitHub",
+      "method": "token",
+      "at": ".github/workflows/build-ui.yml:996",
+      "has": "GITHUB_TOKEN:",
+      "account": {
+        "from": "external",
+        "env": [
+          "GITHUB_TOKEN"
+        ],
+        "at": ".github/workflows/build-ui.yml:996"
+      },
+      "needed_for": [
+        "Publish platform artifacts",
+        "Release the command-line converter",
+        "Close stale issues"
+      ],
+      "what": "The release steps write the GitHub release with the token of the run. The weekly job closes old issues with the same token.",
+      "note": "The seconv release is at build-seconv.yml:333 and the issues job at stale.yml:18."
+    },
+    {
+      "interface": null,
+      "unit": "UI",
+      "external": "Apple Developer",
+      "method": "certificate",
+      "at": ".github/workflows/build-ui.yml:692",
+      "has": "security import certificate.p12",
+      "account": {
+        "from": "external",
+        "env": [
+          "MACOS_CERTIFICATE",
+          "MACOS_CERTIFICATE_PASSWORD",
+          "MACOS_CERTIFICATE_NAME"
+        ],
+        "at": ".github/workflows/build-ui.yml:686"
+      },
+      "needed_for": [
+        "Sign and notarize the macOS program",
+        "Publish platform artifacts"
+      ],
+      "what": "The macOS build signs with a Developer ID certificate kept in the repository secrets. Without it the DMG is unsigned."
+    },
+    {
+      "interface": null,
+      "unit": "UI",
+      "external": "Apple notary service",
+      "method": "basic",
+      "at": ".github/workflows/build-ui.yml:826",
+      "has": "xcrun notarytool submit",
+      "account": {
+        "from": "external",
+        "env": [
+          "APPLE_ID_USER",
+          "APPLE_APP_SPECIFIC_PASSWORD",
+          "APPLE_TEAM_ID"
+        ],
+        "at": ".github/workflows/build-ui.yml:826"
+      },
+      "needed_for": [
+        "Sign and notarize the macOS program",
+        "Publish platform artifacts"
+      ],
+      "what": "notarytool signs in with an Apple ID, its app-specific password and the team."
+    },
+    {
+      "interface": null,
+      "unit": "LibSE",
+      "external": "NuGet",
+      "method": "external provider",
+      "at": ".github/workflows/publish-nuget.yml:62",
+      "has": "NuGet/login@v1",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": ".github/workflows/publish-nuget.yml:64"
+      },
+      "needed_for": [
+        "Publish the library to NuGet"
+      ],
+      "what": "The packaging job exchanges its GitHub identity token for a short-lived nuget.org key (trusted publishing)."
+    },
+    {
+      "interface": null,
+      "unit": "docs",
+      "external": "Github Pages",
+      "method": "external provider",
+      "at": ".github/workflows/deploy-docs.yml:9",
+      "has": "id-token",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": null
+      },
+      "needed_for": [
+        "Publish the documentation site"
+      ],
+      "what": "The deploy step shows the GitHub identity token of the job to GitHub Pages. No secret is stored."
+    }
+  ],
+  "gaps": [
     {
       "class": "no_debug",
       "unit": "UI",
       "what": "Standalone debugger CLI command",
-      "why": "The app enables developer tools in DEBUG builds. The pinned project does not declare a separate debugger launch command."
+      "why": "The repository has no .vscode/launch.json, launchSettings.json, .run or .idea profile, and no page or script names a debugger, an attach command or a debug port. A DEBUG build only attaches the Avalonia developer tools (src/ui/Program.cs:333)."
+    },
+    {
+      "class": "no_debug",
+      "unit": "SeConv",
+      "what": "Debug command of the command-line converter",
+      "why": "The repository has no .vscode/launch.json, launchSettings.json, .run or .idea profile, and no page or script names a debugger, an attach command or a debug port."
+    },
+    {
+      "class": "external_account_required",
+      "unit": "UI",
+      "what": "The online engines for OCR, translation, speech to text and text to speech",
+      "why": "Each one needs an account and a key of its provider, listed in logins. The repository gives no test account. Editing files, converting with SeConv and the local engines need none."
+    },
+    {
+      "class": "external_account_required",
+      "unit": null,
+      "what": "The signed macOS build and the publications on GitHub, GitHub Pages and nuget.org",
+      "why": "They need the secrets and the token of the repository, Pages turned on in its settings, an Apple developer account and the trusted publishing policy of the maintainer on nuget.org (publish-nuget.yml:20-25). Without the Apple secrets the DMG is built unsigned."
+    },
+    {
+      "class": "secret_in_source",
+      "unit": "UI",
+      "what": "Google API key written in src/ui/Logic/Ocr/GoogleLens/Constants.cs:8",
+      "why": "LensCore.cs:287 sends it with every Google Lens request. Its value was not copied and its place is in secrets.json."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "UI",
+      "what": "The command lines that flatpak/flatpak-github-actions/flatpak-builder@v6 runs (build-ui.yml:179 and :348, build-flatpak.yml:77)",
+      "why": "The action and its container image are in other repositories. The workflows give only the manifest, the bundle name and the architecture."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "UI",
+      "what": "The publication on Flathub",
+      "why": "installer/flatpak/flathub/README.md:97-108 describes a pull request made by hand to flathub/flathub and a bot that follows the release tags. No workflow or script submits anything."
+    },
+    {
+      "class": "outside_repository",
+      "unit": null,
+      "what": "The AppVeyor build named by .github/workflows/tests.yml:7",
+      "why": "No appveyor.yml is in the checkout."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "UI",
+      "what": "GTK_IM_MODULE and QT_IM_MODULE, which the app removes from its own environment on Linux (Program.cs:421-422), are not among the variables",
+      "why": "No code of the repository reads them or gives them a value. Avalonia reads them to choose the input method, and the app clears them so that it falls back to the one of X11."
     }
   ]
 }

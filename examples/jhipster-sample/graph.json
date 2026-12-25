@@ -75,11 +75,18 @@
         "sass",
         "swagger-ui"
       ],
-      "start": null,
+      "start": {
+        "command": "ng serve --hmr",
+        "declared_in": "package.json:66",
+        "port": 9060
+      },
       "test": {
-        "command": "cypress run --e2e --browser chrome",
-        "declared_in": "package.json:40",
-        "needs": "the application listening on http://localhost:8080"
+        "command": "ng test --coverage",
+        "declared_in": "package.json:69"
+      },
+      "build": {
+        "command": "ng build --configuration production",
+        "declared_in": "package.json:74"
       },
       "lint": {
         "command": "eslint .",
@@ -212,24 +219,26 @@
       "from_kind": "angular-project",
       "to": "io.github.jhipster.sample:jhipster-sample-application",
       "kind": "http",
-      "at": "src/main/webapp/app/config/endpoint.constants.ts:3",
+      "at": "src/main/webapp/app/core/auth/auth-jwt.service.ts:26",
       "via": "SERVER_API_URL is the empty string: every call is relative to the page origin; the dev server on 9060 forwards /api, /management, /v3/api-docs and /h2-console to 127.0.0.1:8080",
       "declared_in": [
+        "src/main/webapp/app/config/endpoint.constants.ts:3",
         "angular.json:45",
         "build-plugins/define-esbuild.ts:31",
         "proxy.config.mjs:8"
       ]
     },
     {
-      "from": "jhipster-sample-application",
-      "from_kind": "angular-project",
-      "to": "io.github.jhipster.sample:jhipster-sample-application",
+      "from": "io.github.jhipster.sample:jhipster-sample-application",
+      "to": "jhipster-sample-application",
+      "to_kind": "angular-project",
       "kind": "assets",
-      "at": "angular.json:25",
-      "via": "the Angular build writes to target/classes/static/, the Maven output folder; the server serves it",
+      "at": "src/main/java/io/github/jhipster/sample/config/StaticResourcesWebConfiguration.java:37",
+      "via": "the server serves the files the Angular build writes to target/classes/static/, the Maven output folder",
       "declared_in": [
-        "src/main/java/io/github/jhipster/sample/config/WebConfigurer.java:68",
-        "src/main/java/io/github/jhipster/sample/config/StaticResourcesWebConfiguration.java:17"
+        "angular.json:25",
+        "src/main/java/io/github/jhipster/sample/config/StaticResourcesWebConfiguration.java:17",
+        "src/main/java/io/github/jhipster/sample/config/WebConfigurer.java:68"
       ]
     },
     {
@@ -251,15 +260,41 @@
       "from_kind": "npm-package",
       "to": "io.github.jhipster.sample:jhipster-sample-application",
       "kind": "build-dependency",
-      "at": "package.json:9",
-      "via": "scripts app:start, backend:* and java:* run ./mvnw",
+      "at": "package.json:53",
+      "via": "scripts java:* and backend:unit:test run ./mvnw to test and package the back end",
       "declared_in": [
-        "package.json:9",
-        "package.json:16",
         "package.json:17",
         "package.json:49",
         "package.json:53",
         "package.json:56"
+      ]
+    },
+    {
+      "from": "jhipster-sample-application",
+      "from_kind": "npm-package",
+      "to": "io.github.jhipster.sample:jhipster-sample-application",
+      "kind": "launches",
+      "at": "package.json:9",
+      "via": "scripts app:start and backend:* start the server with ./mvnw (default goal spring-boot:run), ci:e2e:server:start with java -jar target/e2e.jar",
+      "declared_in": [
+        "package.json:9",
+        "package.json:12",
+        "package.json:16",
+        "package.json:27",
+        "pom.xml:306"
+      ]
+    },
+    {
+      "from": "jhipster-sample-application",
+      "from_kind": "npm-package",
+      "to": "io.github.jhipster.sample:jhipster-sample-application",
+      "kind": "tests",
+      "at": "src/test/javascript/cypress/support/commands.ts:101",
+      "via": "the Cypress suite signs in and calls the REST API of the running server",
+      "declared_in": [
+        "cypress.config.ts:18",
+        "cypress.config.ts:27",
+        "package.json:40"
       ]
     }
   ],
@@ -352,7 +387,9 @@
         "sonar-project.properties:8",
         "pom.xml:841"
       ],
-      "used_by": []
+      "used_by": [
+        "sonar-project.properties"
+      ]
     },
     {
       "registry": "github.actions",
@@ -391,15 +428,32 @@
       "note": "disabled in both profiles (jhipster.logging.logstash.enabled: false)"
     },
     {
-      "registry": "testcontainers",
-      "type": "altro",
+      "registry": "maven-central",
+      "type": "servizio o API",
       "declared_in": [
-        "pom.xml:282",
-        "pom.xml:1024"
+        ".mvn/wrapper/maven-wrapper.properties:2"
       ],
       "used_by": [
-        "src/test/java/io/github/jhipster/sample/config/DatabaseTestcontainer.java::DatabaseTestcontainer"
-      ]
+        ".mvn/wrapper/maven-wrapper.properties"
+      ],
+      "note": "mvnw downloads the Maven 3.9.16 distribution from repo.maven.apache.org; the dependencies of pom.xml come from the same repository, Maven's default"
+    },
+    {
+      "registry": "docker-hub",
+      "type": "altro",
+      "declared_in": [
+        "pom.xml:48",
+        "src/main/docker/postgresql.yml:5",
+        "src/main/docker/monitoring.yml:5",
+        "src/main/docker/monitoring.yml:18",
+        "src/main/docker/jhipster-control-center.yml:34",
+        "src/main/docker/sonar.yml:6"
+      ],
+      "used_by": [
+        "src/test/java/io/github/jhipster/sample/config/DatabaseTestcontainer.java::DatabaseTestcontainer",
+        "pom.xml"
+      ],
+      "note": "no image name carries another host: Docker and Jib resolve it to Docker Hub; nothing is pushed there"
     }
   ],
   "entry_points": {
@@ -1784,6 +1838,13 @@
         "in": "src/main/webapp/app/entities/operation/list/operation.html",
         "at": "src/main/webapp/app/entities/operation/list/operation.html:35",
         "does": "route /operation?sort=…, which reloads the list"
+      },
+      {
+        "label": "Scroll to the end of the table (operations)",
+        "in": "src/main/webapp/app/entities/operation/list/operation.html",
+        "at": "src/main/webapp/app/entities/operation/list/operation.html:69",
+        "does": "GET /api/operations for the next page, added to the rows already shown",
+        "handler": "src/main/webapp/app/entities/operation/list/operation.ts:91"
       },
       {
         "label": "Bank account name (operations list)",
@@ -3433,12 +3494,22 @@
     {
       "caller": "pom.xml:627",
       "to": "docker",
-      "what": "jib:dockerBuild loads the image jhipstersampleapplication:latest into the local daemon; the base image eclipse-temurin:25-jre-noble is pulled from its registry"
+      "what": "jib:dockerBuild loads the image jhipstersampleapplication:latest into the local daemon"
     },
     {
       "caller": "sonar-project.properties:8",
       "to": "sonarqube",
       "what": "the sonar-maven-plugin sends the analysis to http://localhost:9001, when sonar:sonar is run"
+    },
+    {
+      "caller": ".mvn/wrapper/maven-wrapper.properties:2",
+      "to": "maven-central",
+      "what": "mvnw downloads Maven 3.9.16 at its first run"
+    },
+    {
+      "caller": "pom.xml:631",
+      "to": "docker-hub",
+      "what": "Jib pulls the base image eclipse-temurin:25-jre-noble"
     }
   ],
   "stores": {
@@ -3613,11 +3684,15 @@
       "kind": "table created only in the Liquibase context test",
       "declared_in": [
         "src/main/resources/config/liquibase/changelog/00000000000000_initial_schema.xml:108",
-        "src/test/java/io/github/jhipster/sample/repository/timezone/DateTimeWrapper.java"
+        "src/test/java/io/github/jhipster/sample/repository/timezone/DateTimeWrapper.java:10"
       ],
-      "writes": [],
-      "reads": [],
-      "note": "its entity and repository are test code (src/test/java/io/github/jhipster/sample/repository/timezone); who writes and reads it was not read"
+      "writes": [
+        "src/test/java/io/github/jhipster/sample/config/timezone/HibernateTimeZoneIT.java::HibernateTimeZoneIT"
+      ],
+      "reads": [
+        "src/test/java/io/github/jhipster/sample/config/timezone/HibernateTimeZoneIT.java::HibernateTimeZoneIT.generateSqlRequest"
+      ],
+      "note": "test data only: the entity, its repository and the integration test that writes and reads it are in src/test/java"
     },
     "localStorage/jhi-authenticationToken": {
       "node_type": "entità",
@@ -3901,11 +3976,14 @@
     {
       "key": "jhipster.security.authentication.jwt.base64-secret",
       "kind": "secret",
-      "declared_in": [],
+      "declared_in": [
+        "src/main/resources/config/application-secret-samples.yml:20",
+        "src/test/resources/config/application.yml:79"
+      ],
       "reads": [
         "src/main/java/io/github/jhipster/sample/config/SecurityJwtConfiguration.java:25"
       ],
-      "note": "declared in the secret-samples profile file, which was not opened; app.yml and the e2e start activate that profile"
+      "note": "the profile secret-samples, in the group of dev and named by app.yml and by the end-to-end start, holds a sample value; with prod alone the key is missing and must come from outside"
     },
     {
       "key": "jhipster.security.authentication.jwt.token-validity-in-seconds",
@@ -3952,10 +4030,14 @@
       ]
     },
     {
-      "key": "jhipster.logging.logstash.enabled",
+      "key": "jhipster.logging.logstash.enabled, jhipster.logging.logstash.host, jhipster.logging.logstash.port",
       "declared_in": [
         "src/main/resources/config/application-dev.yml:97",
-        "src/main/resources/config/application-prod.yml:101"
+        "src/main/resources/config/application-prod.yml:101",
+        "src/main/resources/config/application-dev.yml:98",
+        "src/main/resources/config/application-dev.yml:99",
+        "src/main/resources/config/application-prod.yml:102",
+        "src/main/resources/config/application-prod.yml:103"
       ],
       "reads": [
         "src/main/java/io/github/jhipster/sample/config/LoggingConfiguration.java:40"
@@ -4080,6 +4162,244 @@
         ".github/workflows/github-actions.yml:14"
       ],
       "reads": []
+    },
+    {
+      "key": "management.prometheus.metrics.export.enabled (MANAGEMENT_PROMETHEUS_METRICS_EXPORT_ENABLED)",
+      "declared_in": [
+        "src/main/resources/config/application.yml:69",
+        "src/main/resources/config/application-prod.yml:26",
+        "src/main/docker/app.yml:9"
+      ],
+      "reads": [],
+      "note": "read by Spring Boot Actuator: true by default, false with the profile prod, true again in the Compose file of the application"
+    },
+    {
+      "key": "application.liquibase.async-start",
+      "declared_in": [
+        "src/main/java/io/github/jhipster/sample/config/ApplicationProperties.java:26"
+      ],
+      "reads": [
+        "src/main/java/io/github/jhipster/sample/config/LiquibaseConfiguration.java:42"
+      ],
+      "note": "true by default in the code: no YAML file sets it"
+    },
+    {
+      "key": "server.ssl.key-store",
+      "declared_in": [
+        "src/main/resources/config/application-tls.yml:12"
+      ],
+      "reads": [
+        "src/main/java/io/github/jhipster/sample/JhipsterSampleApplicationApp.java:76"
+      ],
+      "note": "only with the profile tls; Spring Boot reads the other keys of server.ssl"
+    },
+    {
+      "key": "spring.task.execution.pool, spring.task.execution.thread-name-prefix",
+      "declared_in": [
+        "src/main/resources/config/application.yml:155",
+        "src/main/resources/config/application.yml:157",
+        "src/main/resources/config/application.yml:158",
+        "src/main/resources/config/application.yml:159"
+      ],
+      "reads": [
+        "src/main/java/io/github/jhipster/sample/config/AsyncConfiguration.java:37",
+        "src/main/java/io/github/jhipster/sample/config/AsyncConfiguration.java:38",
+        "src/main/java/io/github/jhipster/sample/config/AsyncConfiguration.java:39",
+        "src/main/java/io/github/jhipster/sample/config/AsyncConfiguration.java:40"
+      ]
+    },
+    {
+      "key": "info.display-ribbon-on-profiles",
+      "declared_in": [
+        "src/main/resources/config/application.yml:182"
+      ],
+      "reads": [
+        "src/main/webapp/app/layouts/profiles/profile.service.ts:31"
+      ],
+      "note": "it reaches the browser in the answer of GET /management/info"
+    },
+    {
+      "key": "SPRING_LIQUIBASE_URL, SPRING_LIQUIBASE_USER, SPRING_LIQUIBASE_PASSWORD, JHIPSTER_REGISTRY_PASSWORD",
+      "kind": "environment variables of the container, each also as NAME_FILE",
+      "declared_in": [
+        "src/main/docker/app.yml:13"
+      ],
+      "reads": [
+        "src/main/docker/jib/entrypoint.sh:35",
+        "src/main/docker/jib/entrypoint.sh:36",
+        "src/main/docker/jib/entrypoint.sh:37",
+        "src/main/docker/jib/entrypoint.sh:38"
+      ],
+      "note": "app.yml gives only SPRING_LIQUIBASE_URL"
+    },
+    {
+      "key": "CYPRESS_E2E_USERNAME, CYPRESS_E2E_PASSWORD",
+      "kind": "optional environment variables of the end-to-end tests",
+      "declared_in": [],
+      "reads": [
+        "src/test/javascript/cypress/support/commands.ts:122"
+      ],
+      "note": "README.md:182 says to export them; without them the suite uses the sample accounts of cypress.config.ts"
+    },
+    {
+      "key": "sonar.host.url",
+      "declared_in": [
+        "sonar-project.properties:8"
+      ],
+      "reads": [],
+      "note": "loaded into the Maven build by properties-maven-plugin and read by sonar-maven-plugin"
+    },
+    {
+      "key": "JHIPSTER_SLEEP",
+      "kind": "environment variable",
+      "declared_in": [
+        "pom.xml:653"
+      ],
+      "reads": [
+        "src/main/docker/jib/entrypoint.sh:3"
+      ]
+    },
+    {
+      "key": "JAVA_OPTS",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/main/docker/jib/entrypoint.sh:40"
+      ],
+      "reads": [
+        "src/main/docker/jib/entrypoint.sh:40"
+      ]
+    },
+    {
+      "key": "POSTGRES_USER",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/main/docker/postgresql.yml:9"
+      ],
+      "reads": [
+        "src/main/docker/postgresql.yml:12"
+      ]
+    },
+    {
+      "key": "JAVA_HOME",
+      "kind": "environment variable",
+      "declared_in": [
+        "mvnw:47"
+      ],
+      "reads": [
+        "mvnw:47"
+      ]
+    },
+    {
+      "key": "MAVEN_USER_HOME",
+      "kind": "environment variable",
+      "declared_in": [
+        "mvnw:145"
+      ],
+      "reads": [
+        "mvnw:145"
+      ]
+    },
+    {
+      "key": "MVNW_REPOURL",
+      "kind": "environment variable",
+      "declared_in": [
+        "mvnw:141"
+      ],
+      "reads": [
+        "mvnw:141"
+      ]
+    },
+    {
+      "key": "MVNW_USERNAME",
+      "kind": "environment variable",
+      "declared_in": [
+        "mvnw:191"
+      ],
+      "reads": [
+        "mvnw:191"
+      ]
+    },
+    {
+      "key": "MVNW_PASSWORD",
+      "kind": "environment variable",
+      "declared_in": [
+        "mvnw:189"
+      ],
+      "reads": [
+        "mvnw:189"
+      ]
+    },
+    {
+      "key": "MVNW_VERBOSE",
+      "kind": "environment variable",
+      "declared_in": [
+        "mvnw:33"
+      ],
+      "reads": [
+        "mvnw:33",
+        "mvnw:93"
+      ]
+    },
+    {
+      "key": "VARIANT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".devcontainer/devcontainer.json:11"
+      ],
+      "reads": [
+        ".devcontainer/Dockerfile:5"
+      ]
+    },
+    {
+      "key": "NODE_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        ".devcontainer/devcontainer.json:16",
+        ".github/workflows/github-actions.yml:10"
+      ],
+      "reads": [
+        ".devcontainer/Dockerfile:18"
+      ]
+    },
+    {
+      "key": "INSTALL_MAVEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".devcontainer/Dockerfile:13"
+      ],
+      "reads": [
+        ".devcontainer/Dockerfile:13"
+      ]
+    },
+    {
+      "key": "MAVEN_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        ".devcontainer/Dockerfile:13"
+      ],
+      "reads": [
+        ".devcontainer/Dockerfile:13"
+      ]
+    },
+    {
+      "key": "INSTALL_GRADLE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".devcontainer/Dockerfile:14"
+      ],
+      "reads": [
+        ".devcontainer/Dockerfile:14"
+      ]
+    },
+    {
+      "key": "GRADLE_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        ".devcontainer/Dockerfile:14"
+      ],
+      "reads": [
+        ".devcontainer/Dockerfile:14"
+      ]
     }
   ],
   "gaps": [
@@ -4136,10 +4456,6 @@
       "class": "address_from_response"
     },
     {
-      "what": "the JWT secret is declared in the secret-samples profile file and the TLS settings in application-tls.yml: neither was opened, nor the keystore, .h2.server.properties and liquibase/data/user.csv",
-      "class": "secret_not_read"
-    },
-    {
       "what": "the scripts of the Swagger UI page (swagger-ui-bundle.js, axios.min.js) are copied from node_modules into the build output by build-plugins/define-esbuild.ts: they are not in the checkout",
       "class": "generated_at_build"
     },
@@ -4156,12 +4472,16 @@
       "class": "no_lockfile"
     },
     {
-      "what": "what JHipster Control Center and Grafana call is not in the project: the compose files only place them beside the application",
+      "what": "which endpoints of the application JHipster Control Center calls is not in the project: its Compose file only gives it the address of the instance and the shared signing key",
       "class": "external_without_code"
     },
     {
       "what": "the tables Liquibase keeps for itself (its changelog and lock tables) are not declared anywhere in the project",
       "class": "store_of_a_dependency"
+    },
+    {
+      "what": "the registries the build tools use by default are not listed as external systems: the npm registry (npm install, github-actions.yml:25) and nodejs.org (install-node-and-npm of frontend-maven-plugin, pom.xml:617), because no build file of the project names their address",
+      "class": "implicit_registry"
     }
   ]
 }

@@ -4,6 +4,7 @@ tools come with, the shape of a restore line, and the composable hooks a technol
 A technology module registered in `TECHNOLOGIES` owns how that technology is configured and verified in Kiri:
 - `used(one)` (required): whether a planned module process (`start`, `build`, `verify` test, or pilot) uses it;
 - `NEED` / `needs(project, apps)` and `restores(project, apps)` (or `plan(project, planned)`): tools and restore lines;
+- `PROJECT_MANAGERS` lists manager declarations to collect. The plan names the managers to install in `project_tools`.
 - `install_steps(steps, interpreters)`: target selected installations at the environments this specialist restored.
 - `ENV` / `execute_lines(apps)`, `module_lines(one)`, `checks(one)` and `command_argv(entry)`: execution environment,
   per-module verification predicates, and offline runtime flags.
@@ -20,7 +21,7 @@ from __future__ import annotations
 from collections.abc import Callable, Iterable, Sequence
 import hashlib
 import inspect
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import posixpath
 import shlex
 import sys
@@ -28,6 +29,7 @@ from typing import Protocol, TypedDict, runtime_checkable
 
 from daodan.core.paths import inside, outermost
 from daodan.core.tree_scope import Perimeter
+from daodan.formats import detection
 
 STATE = "/daodan/state"
 OUT = "/daodan/out"
@@ -60,15 +62,9 @@ UNPACK_JDK = unpacked(JDK_IN, JDK_HOME, "bin/java")
 # What a recipe of `NEEDS` needs as root beside `CHOWN` (`container.tool_phase`), measured by
 # `https://github.com/acaprino/daodan/blob/3e5513e9/benchmarks/egress/modal_hardening.py` (T3.A.5): `tar` from root sets the archive's owners and modes; the others none.
 TAR = ("CHOWN", "FOWNER")
-# The JVM ignores HTTPS_PROXY: Java tools get the preparation's proxy as system properties, Maven also in its
-# settings (the same lines as `indexers.jvm.PREPARE`).
-JAVA_PROXY = (r'if [ -n "${HTTPS_PROXY:-}" ]; then a=${HTTPS_PROXY#*://}; a=${a%%/*}; h=${a%:*}; p=${a##*:};'
-              r' export JAVA_TOOL_OPTIONS="${JAVA_TOOL_OPTIONS:-} -Duser.home=$HOME -Dhttps.proxyHost=$h'
-              r' -Dhttps.proxyPort=$p -Dhttp.proxyHost=$h -Dhttp.proxyPort=$p"; mkdir -p "$HOME/.m2";'
-              r' printf "%s\n" "<settings><proxies>"'
-              r' "<proxy><id>https</id><protocol>https</protocol><host>$h</host><port>$p</port></proxy>"'
-              r' "<proxy><id>http</id><protocol>http</protocol><host>$h</host><port>$p</port></proxy>"'
-              r' "</proxies></settings>" > "$HOME/.m2/settings.xml"; fi')
+# The JVM takes user.home from the password database, where the run's user has no entry, and not from HOME: Java
+# tools are given HOME, so Maven's repository and Gradle's home lie where the run can write and keeps them.
+JAVA_USER_HOME = 'export JAVA_TOOL_OPTIONS="${JAVA_TOOL_OPTIONS:-} -Duser.home=$HOME"'
 LOG = "/tmp/daodan-restore.log"  # where a restore line keeps its output (`guarded`)
 
 
@@ -86,6 +82,44 @@ def folder(root: str) -> str:
 
 def folder_of(rel: str) -> str:
     return posixpath.dirname(rel) or "."
+
+
+def imaged(item: dict) -> bool:
+    """Whether `item` comes from a container image file (`Dockerfile*`, `Containerfile*`, Compose, devcontainer)."""
+    from daodan.core.premap import compose
+
+    file = str(item.get("declared_in") or "").partition("#")[0]
+    name = posixpath.basename(file)
+    return (
+        detection.linguist_name(PurePosixPath(file)) == ["Dockerfile"]
+        or name.lower().startswith(("dockerfile", "containerfile"))
+        or name in (*compose.COMPOSE_FILES, "devcontainer.json", ".devcontainer.json")
+    )
+
+
+def nearest_toolchains(stated, root: str, tools) -> list[dict]:
+    """Prefer the nearest native runtime declaration; a container file describes its image at that root."""
+    nearest: dict[str, tuple[tuple[int, bool], list[dict]]] = {}
+    for item in stated:
+        tool = item.get("tool")
+        if tool not in tools:
+            continue
+        source = (item.get("declared_in") or "").partition("#")[0]
+        directory = (
+            posixpath.normpath(item["root"]) if item.get("root")
+            else "." if source.startswith(".github/workflows/")
+            else folder_of(source) if source else "."
+        )
+        if not inside(root, directory):
+            continue
+        depth = 0 if directory == "." else directory.count("/") + 1
+        native = not source or not imaged(item)
+        rank = (depth, native)
+        if tool not in nearest or rank > nearest[tool][0]:
+            nearest[tool] = (rank, [])
+        if rank == nearest[tool][0]:
+            nearest[tool][1].append(item)
+    return [item for _, items in nearest.values() for item in items]
 
 
 def roots_of(one: dict, tool: str) -> list[str]:
@@ -227,6 +261,10 @@ def restore_line(
     if project_python:
         line = spec.get("project_line", line)
     failed = f" && ! grep -Eq '{spec['failed']}' {target_log}" if spec.get("failed") else ""
+    # A restore that installed a part (`partial`, the line of its log that says which) is said and stays done.
+    if left := spec.get("partial"):
+        said = report_failure(specs, manager, "PARTIAL", target_log, cause=f"grep '^{left}' {target_log}")
+        failed += f" && {{ ! grep -q '^{left}' {target_log} || {said}; }}"
 
     def report(mark: str, log_path: str | None = None) -> str:
         return report_failure(specs, manager, mark, log_path or target_log, scoped=scoped)
@@ -234,7 +272,7 @@ def restore_line(
     attempt = f"( cd \"$f\" && {line} ) > {target_log} 2>&1{failed} || {report('RESTORE')}"
     if spec.get("without"):
         first = f"{target_log}.vcs"
-        attempt = (f"( cd \"$f\" && {line} ) > {target_log} 2>&1 || if [ -s {WITHOUT} ]; then mv {target_log} {first};"
+        attempt = (f"( cd \"$f\" && {line} ) > {target_log} 2>&1{failed} || if [ -s {WITHOUT} ]; then mv {target_log} {first};"
                    f" ( cd \"$f\" && {spec['without']} ) > {target_log} 2>&1 && {report('VCS', first)}"
                    f" || {{ cat {target_log} >> {first}; {report('RESTORE', first)}; }}; else {report('RESTORE')}; fi")
     before = f"{spec['before']}; " if spec.get("before") else ""
@@ -308,12 +346,13 @@ class Technology(Protocol):
 class PreparationPlan(TypedDict, total=False):
     """A specialist contributes data to the shared container plan."""
     needs: Sequence[str]
+    project_tools: Sequence[str]
     lines: Sequence[str]
     hosts: Sequence[str]
     setup: Sequence[str]
     files: Sequence[tuple]
     inputs: dict[str, Path]
-    paths: dict[str, str]
+    module_setup: dict[str, str]
     checks: dict[str, str]
     interpreters: dict[str, str]
     env: dict[str, str]
@@ -356,7 +395,7 @@ def plan_technology(
             part = planner(project, planned)
         if not isinstance(part, dict):
             raise TypeError(f"{name}: expected a preparation plan")
-        for field in ("lines", "needs", "setup", "hosts"):
+        for field in ("lines", "needs", "project_tools", "setup", "hosts"):
             if field in part and (not isinstance(part[field], (list, tuple, set, frozenset))
                                   or not all(isinstance(item, str) for item in part[field])):
                 raise TypeError(f"{name}: invalid preparation {field}")
@@ -380,7 +419,8 @@ def plan_technology(
     if not any(technology.used(one) for one in apps):
         return {}
     needs_fn = getattr(technology, "needs", None)
-    needs = list(needs_fn(project, apps)) if needs_fn is not None else ([name] if getattr(technology, "NEED", None) else [])
+    needs = list(needs_fn(project, apps)) if needs_fn is not None else (
+        [name] if name not in mised and getattr(technology, "NEED", None) else [])
     restores_fn = getattr(technology, "restores", None)
     lines = list(restores_fn(project, apps)) if restores_fn is not None else []
     return {"needs": needs, "lines": lines}
@@ -443,12 +483,12 @@ def rewrite_argv(technologies: Iterable[Technology], entry: dict) -> list[str] |
     return None
 
 
-def after_prepare_lines(technology: Technology, apps: Sequence[dict]) -> list[str]:
+def after_prepare_lines(technology: Technology, apps: Sequence[dict], own: dict | None = None) -> list[str]:
     """Preparation lines emitted after dependency and JVM restores (e.g. Xvfb and desktop pilot binaries)."""
     if not any(technology.used(one) for one in apps):
         return []
     after_fn = getattr(technology, "after_prepare", None)
-    return list(after_fn(apps)) if after_fn is not None else []
+    return list(after_fn(apps, own)) if after_fn is not None else []
 
 
 def stated_toolchains(technology: Technology, record: dict, one: dict) -> list[dict]:

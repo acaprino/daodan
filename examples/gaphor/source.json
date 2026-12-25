@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/gaphor/gaphor",
+  "commit": "73a61ff50d37201d329e1dbb96b18d2a621bde20",
+  "licence": "Apache-2.0 (pyproject.toml, REUSE.toml and data/org.gaphor.Gaphor.appdata.xml project_license); individual reused files carry BSD-3-Clause (gaphor/core/styling/selectors.py), PSF-2.0 (gaphor/plugins/console/console.py), GPL-2.0-or-later (_packaging/hook-pydot.py) and LGPL-2.1-or-later (gaphor/ui/language-specs/gaphorcss.lang); AppStream metadata is CC-BY-3.0 (data/org.gaphor.Gaphor.appdata.xml)",
+  "why": "GTK 4 / PyGObject / libadwaita UML, SysML, RAAML and C4 desktop modeling application packaged with Poetry 2 and PEP 621 pyproject.toml (requires-python >=3.13,<3.16, poetry.lock, [project.scripts] and six entry-point plugin groups, PyGObject/pycairo native builds, Graphviz auto-layout, Flatpak/PyInstaller/NSIS/DMG packaging, multi-platform GitHub Actions CI, and a standalone setuptools test-plugin fixture)."
+}

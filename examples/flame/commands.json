@@ -1,0 +1,1161 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "flame",
+  "commit": "3e03c25138df4321143c4fbd1a99468ff375ebb2",
+  "made": "2026-12-25",
+  "commands": [
+    {
+      "kind": "prepares",
+      "unit": "flame",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "init-server"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:8",
+      "has": "\"init-server\": \"echo Instaling server dependencies && npm install\",",
+      "needs": {
+        "tools": [
+          {
+            "name": "npm",
+            "at": "package.json:8"
+          }
+        ],
+        "files": [
+          {
+            "name": "package.json",
+            "at": "package.json"
+          },
+          {
+            "name": "package-lock.json",
+            "at": "package-lock.json"
+          }
+        ]
+      },
+      "what": "Installs root Node.js backend npm dependencies (including native sqlite3).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "client",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "init-client"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:9",
+      "has": "\"init-client\": \"cd client && echo Instaling client dependencies && npm install\",",
+      "needs": {
+        "tools": [
+          {
+            "name": "npm",
+            "at": "package.json:9"
+          }
+        ],
+        "files": [
+          {
+            "name": "client/package.json",
+            "at": "client/package.json"
+          },
+          {
+            "name": "client/package-lock.json",
+            "at": "client/package-lock.json"
+          }
+        ]
+      },
+      "what": "Installs React frontend npm dependencies inside client/.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "flame",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "dir-init"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:10",
+      "has": "\"dir-init\": \"npx mkdirp data public && touch public/flame.css public/customQueries.json\",",
+      "needs": {
+        "tools": [
+          {
+            "name": "npx",
+            "at": "package.json:10"
+          }
+        ]
+      },
+      "what": "Creates data/ and public/ directories and touches seed custom CSS and queries files before first local run.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "targets": [
+        "flame",
+        "client"
+      ],
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "dev-init"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:11",
+      "has": "\"dev-init\": \"npm run dir-init && npm run init-server && npm run init-client\",",
+      "also_in": [
+        "README.md:133"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "npm",
+            "at": "package.json:11"
+          }
+        ]
+      },
+      "what": "One-time development bootstrap creating runtime directories and installing both server and client npm dependencies.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "flame",
+      "root": ".",
+      "argv": [
+        "apk",
+        "--no-cache",
+        "--virtual",
+        "build-dependencies",
+        "add",
+        "python3",
+        "make",
+        "g++"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".docker/Dockerfile:7",
+      "has": "RUN apk --no-cache --virtual build-dependencies add python3 make g++ \\",
+      "also_in": [
+        ".docker/Dockerfile.multiarch:7"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "apk",
+            "at": ".docker/Dockerfile:7"
+          }
+        ]
+      },
+      "what": "Installs native build tools (python3, make, g++) in the Alpine builder image so sqlite3 native addons can compile during npm install.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "flame",
+      "root": ".",
+      "argv": [
+        "pip3",
+        "install",
+        "Pillow,",
+        "beautifulsoup4"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:240",
+      "has": "pip3 install Pillow, beautifulsoup4",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "pip3",
+            "at": "README.md:240"
+          }
+        ]
+      },
+      "what": "Installs Python dependencies for the experimental HTML bookmarks importer (.dev/bookmarks_importer.py).",
+      "note": "README.md:240 includes a literal comma after Pillow and omits lxml, which .dev/bookmarks_importer.py:85 passes as the BeautifulSoup parser.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "client",
+      "root": "client",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "client/package.json:34",
+      "has": "\"build\": \"react-scripts build\",",
+      "also_in": [
+        ".docker/Dockerfile:15",
+        ".docker/Dockerfile.dev:10",
+        ".docker/Dockerfile.multiarch:15"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "run",
+            "init-client"
+          ],
+          "declared_in": "package.json:9"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "node",
+            "at": ".docker/Dockerfile:1"
+          }
+        ],
+        "env": [
+          {
+            "name": "REACT_APP_VERSION",
+            "at": "client/src/utility/checkVersion.ts:15"
+          }
+        ]
+      },
+      "what": "Compiles the React/TypeScript SPA production bundle into client/build/ (moved into ./public by the Dockerfiles).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "whole_system": true,
+      "targets": [
+        "flame",
+        "client"
+      ],
+      "root": ".",
+      "argv": [
+        "docker",
+        "build",
+        "-t",
+        "flame:dev",
+        "-f",
+        ".docker/Dockerfile",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".dev/build_dev.sh:1",
+      "has": "docker build -t flame:dev -f .docker/Dockerfile .",
+      "also_in": [
+        "README.md:45"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": ".dev/build_dev.sh:1"
+          }
+        ],
+        "files": [
+          {
+            "name": ".docker/Dockerfile",
+            "at": ".docker/Dockerfile"
+          }
+        ]
+      },
+      "what": "Builds the single-architecture Node 20 Alpine Docker image containing both the Express backend and built React SPA.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "whole_system": true,
+      "targets": [
+        "flame",
+        "client"
+      ],
+      "root": ".",
+      "argv": [
+        "docker",
+        "buildx",
+        "build",
+        "--platform",
+        "linux/arm/v7,linux/arm64,linux/amd64",
+        "-f",
+        ".docker/Dockerfile.multiarch",
+        "-t",
+        "flame:multiarch",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:49",
+      "has": "docker buildx build \\",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "README.md:49"
+          }
+        ],
+        "files": [
+          {
+            "name": ".docker/Dockerfile.multiarch",
+            "at": ".docker/Dockerfile.multiarch"
+          }
+        ]
+      },
+      "what": "Builds the multi-architecture Docker image locally for linux/arm/v7, linux/arm64, and linux/amd64.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "flame",
+      "interface": "Backend API",
+      "surface": "web",
+      "port": 5005,
+      "port_in": "server.js:20",
+      "root": ".",
+      "argv": [
+        "npm",
+        "start"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:7",
+      "has": "\"start\": \"node server.js\",",
+      "also_in": [
+        ".docker/Dockerfile:31",
+        ".docker/Dockerfile.multiarch:31"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "run",
+            "init-server"
+          ],
+          "declared_in": "package.json:8"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "node",
+            "at": "package.json:7"
+          }
+        ],
+        "env": [
+          {
+            "name": "VERSION",
+            "at": "db/utils/slugify.js:2"
+          },
+          {
+            "name": "PASSWORD",
+            "at": "controllers/auth/login.js:11"
+          }
+        ]
+      },
+      "what": "Starts the Express HTTP and WebSocket server (server.js) on port 5005, serving /api/*, /uploads, /socket, and built SPA static assets in public/.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "flame",
+      "interface": "Backend API",
+      "surface": "web",
+      "port": 5005,
+      "port_in": "server.js:20",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "dev-server"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:12",
+      "has": "\"dev-server\": \"nodemon server.js -e js\",",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "run",
+            "dev-init"
+          ],
+          "declared_in": "package.json:11"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "node",
+            "at": "package.json:12"
+          }
+        ],
+        "env": [
+          {
+            "name": "VERSION",
+            "at": "db/utils/slugify.js:2"
+          },
+          {
+            "name": "PASSWORD",
+            "at": "controllers/auth/login.js:11"
+          }
+        ]
+      },
+      "what": "Starts the Express backend under nodemon with live reload on .js changes.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "client",
+      "interface": "Web app",
+      "surface": "web",
+      "port": 3000,
+      "root": "client",
+      "argv": [
+        "npm",
+        "start"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "client/package.json:33",
+      "has": "\"start\": \"react-scripts start\",",
+      "also_in": [
+        "package.json:13"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "run",
+            "init-client"
+          ],
+          "declared_in": "package.json:9"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "node",
+            "at": "client/package.json:33"
+          }
+        ],
+        "services": [
+          {
+            "name": "Backend API on http://localhost:5005",
+            "at": "client/src/setupProxy.js:5"
+          }
+        ],
+        "env": [
+          {
+            "name": "REACT_APP_VERSION",
+            "at": "client/src/utility/checkVersion.ts:15"
+          }
+        ]
+      },
+      "what": "Starts the Create React App development server (default port 3000), proxying /api, /uploads, and /socket to http://localhost:5005.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "targets": [
+        "flame",
+        "client"
+      ],
+      "interface": "Web app",
+      "surface": "web",
+      "port": 5005,
+      "port_in": "server.js:20",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:14",
+      "has": "\"dev\": \"concurrently \\\"npm run dev-server\\\" \\\"npm run dev-client\\\"\",",
+      "also_in": [
+        "README.md:136"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "run",
+            "dev-init"
+          ],
+          "declared_in": "package.json:11"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "npm",
+            "at": "package.json:14"
+          }
+        ],
+        "env": [
+          {
+            "name": "VERSION",
+            "at": "db/utils/slugify.js:2"
+          },
+          {
+            "name": "PASSWORD",
+            "at": "controllers/auth/login.js:11"
+          },
+          {
+            "name": "REACT_APP_VERSION",
+            "at": "client/src/utility/checkVersion.ts:15"
+          }
+        ]
+      },
+      "what": "Runs the nodemon backend server (port 5005) and React dev server (port 3000) concurrently for local development.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "targets": [
+        "flame",
+        "client"
+      ],
+      "interface": "Backend API",
+      "surface": "web",
+      "port": 5005,
+      "port_in": "k8s/overlays/shokohsc/deployment.yaml:31",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "skaffold"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:15",
+      "has": "\"skaffold\": \"concurrently \\\"npm run init-client\\\" \\\"npm run dev-server\\\"\"",
+      "also_in": [
+        ".docker/Dockerfile.dev:26",
+        "k8s/overlays/shokohsc/deployment.yaml:22"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "npm",
+            "at": "package.json:15"
+          }
+        ],
+        "env": [
+          {
+            "name": "VERSION",
+            "at": "db/utils/slugify.js:2"
+          },
+          {
+            "name": "PASSWORD",
+            "at": "controllers/auth/login.js:11"
+          }
+        ]
+      },
+      "what": "Container startup script used by .docker/Dockerfile.dev and k8s/overlays/shokohsc/deployment.yaml to run init-client and nodemon dev-server.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "targets": [
+        "flame",
+        "client"
+      ],
+      "interface": "Web app",
+      "surface": "web",
+      "port": 5005,
+      "port_in": "k8s/base/deployment.yaml:23",
+      "root": ".",
+      "argv": [
+        "skaffold",
+        "dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:101",
+      "has": "skaffold dev",
+      "from_docs": true,
+      "configured_in": "skaffold.yaml:20",
+      "needs": {
+        "tools": [
+          {
+            "name": "skaffold",
+            "at": "README.md:101"
+          },
+          {
+            "name": "docker",
+            "at": "skaffold.yaml:13"
+          }
+        ],
+        "files": [
+          {
+            "name": "skaffold.yaml",
+            "at": "skaffold.yaml"
+          },
+          {
+            "name": "k8s/base/kustomization.yaml",
+            "at": "k8s/base/kustomization.yaml"
+          }
+        ]
+      },
+      "what": "Builds and deploys Flame to Kubernetes in Skaffold dev profile with manual file sync of controllers/*.js.",
+      "note": "skaffold.yaml references dockerfile: Dockerfile.dev at repository root while the file lives at .docker/Dockerfile.dev.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "targets": [
+        "flame",
+        "client"
+      ],
+      "interface": "Web app",
+      "surface": "web",
+      "port": 5005,
+      "port_in": ".docker/docker-compose.yml:11",
+      "root": ".docker",
+      "argv": [],
+      "launcher": {
+        "type": "docker-compose",
+        "service": "flame",
+        "file": ".docker/docker-compose.yml"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".docker/docker-compose.yml:4",
+      "has": "flame:",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker-compose",
+            "at": ".docker/docker-compose.yml:1"
+          }
+        ],
+        "env": [
+          {
+            "name": "PASSWORD",
+            "at": ".docker/docker-compose.yml:15"
+          }
+        ]
+      },
+      "what": "Runs the prebuilt pawelmalak/flame container via Docker Compose on port 5005 with persistent /app/data volume and optional Docker socket and secrets.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "client",
+      "root": "client",
+      "argv": [
+        "npm",
+        "test"
+      ],
+      "runner": "jest",
+      "scope": "unit",
+      "interactive": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "client/package.json:35",
+      "has": "\"test\": \"react-scripts test\",",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "run",
+            "init-client"
+          ],
+          "declared_in": "package.json:9"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "node",
+            "at": "client/package.json:35"
+          }
+        ]
+      },
+      "what": "Runs Create React App's Jest test runner in interactive watch mode for client/.",
+      "note": "No test files (*.test.* or *.spec.*) exist in client/src/, so the runner has zero tests to execute.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "targets": [
+        "flame",
+        "client"
+      ],
+      "root": ".",
+      "argv": [
+        "sh",
+        ".dev/build_latest.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".dev/build_latest.sh:1",
+      "has": "docker build -t pawelmalak/flame -t \"pawelmalak/flame:$1\" -f .docker/Dockerfile . \\",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": ".dev/build_latest.sh:1"
+          }
+        ],
+        "files": [
+          {
+            "name": ".docker/Dockerfile",
+            "at": ".docker/Dockerfile"
+          }
+        ]
+      },
+      "what": "Builds the amd64 production image and pushes pawelmalak/flame (latest and version tag $1) to Docker Hub.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "targets": [
+        "flame",
+        "client"
+      ],
+      "root": ".",
+      "argv": [
+        "sh",
+        ".dev/build_multiarch.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".dev/build_multiarch.sh:1",
+      "has": "docker buildx build \\",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": ".dev/build_multiarch.sh:1"
+          }
+        ],
+        "files": [
+          {
+            "name": ".docker/Dockerfile.multiarch",
+            "at": ".docker/Dockerfile.multiarch"
+          }
+        ]
+      },
+      "what": "Builds and pushes the multi-architecture Docker image (arm/v7, arm64, amd64) to Docker Hub as pawelmalak/flame:multiarch.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "client",
+      "root": "client",
+      "argv": [
+        "npm",
+        "run",
+        "eject"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "client/package.json:36",
+      "has": "\"eject\": \"react-scripts eject\"",
+      "needs": {
+        "tools": [
+          {
+            "name": "npm",
+            "at": "client/package.json:36"
+          }
+        ]
+      },
+      "what": "One-way Create React App command copying webpack/Babel/Jest configs into client/.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "flame",
+      "root": ".dev",
+      "argv": [
+        "python3",
+        "bookmarks_importer.py",
+        "--bookmarks",
+        "<path to bookmarks.html>",
+        "--data",
+        "<path to flame data folder>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:243",
+      "has": "python3 bookmarks_importer.py --bookmarks <path to bookmarks.html> --data <path to flame data folder>",
+      "from_docs": true,
+      "configured_in": ".dev/bookmarks_importer.py:21",
+      "needs": {
+        "tools": [
+          {
+            "name": "python3",
+            "at": "README.md:233"
+          }
+        ]
+      },
+      "what": "Imports an exported HTML bookmarks file directly into data/db.sqlite and decodes base64 favicons into data/uploads/.",
+      "in_daodan": "not measured"
+    }
+  ],
+  "environment": [
+    {
+      "name": "PORT",
+      "units": [
+        "flame"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "server.js:20",
+        "server.js:38"
+      ],
+      "default_in": "server.js:20",
+      "set_in": [
+        {
+          "at": ".env:1",
+          "where": "env file",
+          "how": "literal"
+        }
+      ],
+      "what": "TCP listening port for the Express HTTP and WebSocket server (defaults to 5005)."
+    },
+    {
+      "name": "NODE_ENV",
+      "units": [
+        "flame"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "server.js:38",
+        "middleware/errorHandler.js:16",
+        "controllers/apps/getAllApps.js:41",
+        "utils/init/createFile.js:17",
+        "utils/init/createFile.js:27"
+      ],
+      "default_in": ".docker/Dockerfile:28",
+      "set_in": [
+        {
+          "at": ".env:2",
+          "where": "env file",
+          "how": "literal"
+        },
+        {
+          "at": ".docker/Dockerfile:28",
+          "where": "dockerfile",
+          "how": "literal"
+        },
+        {
+          "at": ".docker/Dockerfile.multiarch:28",
+          "where": "dockerfile",
+          "how": "literal"
+        },
+        {
+          "at": "k8s/overlays/shokohsc/deployment.yaml:26",
+          "where": "deployment",
+          "how": "literal"
+        }
+      ],
+      "what": "Runtime environment mode enabling development logging or production Cache-Control: no-store headers on /api/apps."
+    },
+    {
+      "name": "VERSION",
+      "units": [
+        "flame"
+      ],
+      "secret": false,
+      "required": true,
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "db/utils/slugify.js:2"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".env:3",
+          "where": "env file",
+          "how": "literal"
+        }
+      ],
+      "what": "Application version read during connectDB() -> backupDB() -> slugify() to name the SQLite backup file; required because db/utils/slugify.js:3 calls version.replace() without a default."
+    },
+    {
+      "name": "PASSWORD",
+      "units": [
+        "flame"
+      ],
+      "secret": true,
+      "required": true,
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "controllers/auth/login.js:11"
+      ],
+      "default_in": ".docker/Dockerfile:29",
+      "set_in": [
+        {
+          "at": ".env:4",
+          "where": "env file",
+          "how": "literal"
+        },
+        {
+          "at": ".docker/Dockerfile:29",
+          "where": "dockerfile",
+          "how": "literal"
+        },
+        {
+          "at": ".docker/Dockerfile.multiarch:29",
+          "where": "dockerfile",
+          "how": "literal"
+        },
+        {
+          "at": ".docker/docker-compose.yml:15",
+          "where": "compose",
+          "how": "literal"
+        },
+        {
+          "at": "README.md:38",
+          "where": "docs",
+          "how": "literal"
+        },
+        {
+          "at": "README.md:72",
+          "where": "docs",
+          "how": "literal"
+        },
+        {
+          "at": "utils/init/initDockerSecrets.js:12",
+          "where": "code",
+          "how": "secret"
+        }
+      ],
+      "what": "Shared administrator password checked by POST /api/auth to issue JWT tokens; overridden at startup when a matching Docker secret exists in /run/secrets/."
+    },
+    {
+      "name": "PASSWORD_FILE",
+      "units": [
+        "flame"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "default_in": null,
+      "documented_in": [
+        "README.md:73",
+        "README.md:84",
+        ".docker/docker-compose.yml:16"
+      ],
+      "what": "Documented in README.md and .docker/docker-compose.yml as a Docker secret path convention for PASSWORD; no source line reads PASSWORD_FILE directly because utils/init/initDockerSecrets.js calls docker-secret.getSecrets(), which reads /run/secrets/."
+    },
+    {
+      "name": "SECRET",
+      "units": [
+        "flame"
+      ],
+      "secret": true,
+      "required": false,
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "utils/init/initSecret.js:12",
+        "utils/signToken.js:4",
+        "middleware/auth.js:14",
+        "controllers/auth/validate.js:10"
+      ],
+      "default_in": "utils/init/initSecret.js:27",
+      "set_in": [
+        {
+          "at": "utils/init/initSecret.js:20",
+          "where": "code",
+          "how": "secret"
+        },
+        {
+          "at": "utils/init/initSecret.js:28",
+          "where": "code",
+          "how": "variable"
+        },
+        {
+          "at": "utils/init/initDockerSecrets.js:12",
+          "where": "code",
+          "how": "secret"
+        }
+      ],
+      "what": "HMAC secret used by jsonwebtoken to sign and verify session JWTs; loaded from data/.secret or randomly generated and persisted to data/.secret when unset."
+    },
+    {
+      "name": "REACT_APP_VERSION",
+      "units": [
+        "client"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "builds",
+        "starts"
+      ],
+      "read_in": [
+        "client/src/utility/checkVersion.ts:15",
+        "client/src/components/Settings/AppDetails/AppDetails.tsx:37"
+      ],
+      "default_in": "client/.env:1",
+      "set_in": [
+        {
+          "at": "client/.env:1",
+          "where": "env file",
+          "how": "literal"
+        }
+      ],
+      "what": "Frontend version string embedded by Create React App, shown on /settings/app and compared against GitHub master/client/.env for update notifications."
+    }
+  ],
+  "logins": [
+    {
+      "interface": "Web app",
+      "unit": "flame",
+      "method": "form",
+      "at": "client/src/components/Settings/AppDetails/AuthForm/AuthForm.tsx:52",
+      "has": "<form onSubmit={formHandler}>",
+      "checked_at": "controllers/auth/login.js:11",
+      "account": {
+        "from": "seed",
+        "env": [
+          "PASSWORD"
+        ],
+        "at": "controllers/auth/login.js:11"
+      },
+      "needed_for": [
+        "Password login and JWT session",
+        "Browse startpage, search, and manage apps and bookmarks",
+        "Customize settings, themes, CSS, and search queries"
+      ],
+      "what": "Password-only login form on /settings/app submitting password and duration to POST /api/auth, verified against process.env.PASSWORD (or Docker secret) and storing the returned JWT in localStorage.token."
+    },
+    {
+      "interface": "Backend API",
+      "unit": "flame",
+      "method": "token",
+      "at": "middleware/auth.js:4",
+      "has": "const authHeader = req.header('Authorization-Flame');",
+      "checked_at": "middleware/auth.js:14",
+      "account": {
+        "from": "seed",
+        "env": [
+          "PASSWORD",
+          "SECRET"
+        ],
+        "at": "utils/signToken.js:4"
+      },
+      "needed_for": [
+        "Password login and JWT session",
+        "Browse startpage, search, and manage apps and bookmarks",
+        "Customize settings, themes, CSS, and search queries"
+      ],
+      "what": "JWT sent in the Authorization-Flame: Bearer header (issued by POST /api/auth and verified with SECRET) protecting all write API endpoints and unlocking private apps, categories, and bookmarks."
+    },
+    {
+      "interface": null,
+      "unit": "flame",
+      "external": "WeatherAPI",
+      "method": "api key",
+      "at": "utils/getExternalWeather.js:11",
+      "has": "`http://api.weatherapi.com/v1/current.json?key=${secret}&q=${lat},${long}`",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": "utils/init/initialConfig.json:2"
+      },
+      "needed_for": [
+        "Fetch, store, broadcast, and prune weather data"
+      ],
+      "what": "External WeatherAPI key configured through /settings/weather, stored in data/config.json (WEATHER_API_KEY), and sent as a query parameter to api.weatherapi.com."
+    }
+  ],
+  "gaps": [
+    {
+      "class": "no_tests",
+      "unit": "flame",
+      "what": "The root flame backend module has no test script, test runner, or test files.",
+      "why": "package.json declares no test script or test dependency and no backend test files exist in the repository."
+    },
+    {
+      "class": "no_tests",
+      "unit": "client",
+      "what": "The client module declares react-scripts test in client/package.json:35, but contains zero test files.",
+      "why": "No *.test.* or *.spec.* file exists anywhere under client/src/ despite @testing-library/* and @types/jest being listed in client/package.json."
+    },
+    {
+      "class": "no_debug",
+      "unit": "flame",
+      "what": "No debugger or inspector configuration is declared for flame or client.",
+      "why": "There is no .vscode/launch.json, no node --inspect script, and no debug Skaffold profile."
+    },
+    {
+      "class": "port_not_declared",
+      "unit": "client",
+      "what": "The React development server listening port (Create React App default 3000) is not declared in any file of the repository.",
+      "why": "client/package.json:33 runs react-scripts start without setting PORT; only the backend proxy target port 5005 appears in client/src/setupProxy.js."
+    },
+    {
+      "class": "secret_in_source",
+      "unit": "flame",
+      "what": "Tracked .env, .docker/Dockerfile, .docker/Dockerfile.multiarch, and .docker/docker-compose.yml set literal PASSWORD values.",
+      "why": "The repository commits a default administrator PASSWORD in .env:4 and container definitions (.docker/Dockerfile:29, .docker/Dockerfile.multiarch:29, .docker/docker-compose.yml:15)."
+    },
+    {
+      "class": "external_account_required",
+      "unit": "flame",
+      "what": "Weather polling requires a WeatherAPI account key in data/config.json, and image pushes require Docker Hub credentials.",
+      "why": "utils/getExternalWeather.js sends WEATHER_API_KEY to api.weatherapi.com, .dev/build_latest.sh and .dev/build_multiarch.sh push to Docker Hub, and skaffold.yaml references kaniko-secret."
+    },
+    {
+      "class": "other_kind",
+      "unit": "flame",
+      "what": "No lint, format, or typecheck script is declared even though .prettierrc, client/tsconfig.json, and client/package.json eslintConfig are present.",
+      "why": "Neither package.json nor client/package.json declares lint, format, or tsc scripts, and the repository has no CI workflow files."
+    }
+  ]
+}

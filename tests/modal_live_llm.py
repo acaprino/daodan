@@ -22,11 +22,11 @@ REPO = HERE.parent
 REMOTE = "/repo"
 PROXIES = ("HTTPS_PROXY", "https_proxy", "HTTP_PROXY", "http_proxy", "ALL_PROXY", "all_proxy")
 
-# Pin the same release as `MUKADE_VERSION` in `daodan/core/engines.py` (tag `v0.1.19`).
+# Pin the same release as `MUKADE_VERSION` in `daodan/core/engines.py` (tag `v0.1.22`).
 # The default Linux build has the chat and the remote calls in `mukade` itself.
 # Built inside Modal's Linux cloud container image (cached layer; never compiled on the owner's machine).
 MUKADE_REPO = "https://github.com/acaprino/mukade.git"
-MUKADE_REF = "v0.1.19"
+MUKADE_REF = "v0.1.22"
 if __name__ == "__main__":
     environment = {key: value for key, value in os.environ.items() if key not in PROXIES}
     environment.update(PYTHONUTF8="1", PYTHONIOENCODING="utf-8")
@@ -81,6 +81,7 @@ READER_HARD_LIMIT = READER_SECONDS + 120
 @app.function(cpu=2, memory=4096, timeout=READER_HARD_LIMIT, max_containers=int(os.environ.get("KIRI_READERS") or 1),
               secrets=[modal.Secret.from_name("daodan-llm")])
 def infer_commands(source: dict, given: dict, endpoint: str = "janura-bench", *, compare_call: int = 0,
+                   output_trial: dict | None = None,
                    runnable_given: dict | None = None, revision: dict | None = None) -> dict:
     """The command reader's record on `given`. With `revision` (`{record, reports}`: the planner's record and Kiri's
     report of each folder that failed), a correction round: only the units those reports name are asked
@@ -106,6 +107,9 @@ def infer_commands(source: dict, given: dict, endpoint: str = "janura-bench", *,
         manifest = Path(folder) / "snapshot" / "manifest.sqlite"
         snapshot.read_project(project, manifest)
         with commands._read(manifest, {}, include_source=per_module) as (checked, _found, _marks, _why):
+            if output_trial is not None:
+                return corpus_reader.compare_output(given, checked, engine, source["commit"], deadline=deadline,
+                                                    reverse=output_trial["reverse"], inventory=output_trial["inventory"])
             if revision is not None:
                 from daodan.core.delegated_tasks import module_commands
                 record = revision["record"]

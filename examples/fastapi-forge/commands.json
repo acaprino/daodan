@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "fastapi-forge",
   "commit": "2052c6e1f6de18444fc6e97e9ca46f3431444732",
-  "made": "2026-12-01",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -174,7 +174,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "starts",
       "unit": "fastapi-forge",
       "root": ".",
       "argv": [
@@ -208,10 +208,13 @@
         ]
       },
       "what": "Starts the optional local sample PostgreSQL container via Docker Compose for schema introspection testing.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "interface": "Local Postgres sample",
+      "port": 5432,
+      "port_in": "docker-compose.yaml:13"
     },
     {
-      "kind": "prepares",
+      "kind": "starts",
       "unit": "fastapi-forge",
       "root": ".",
       "argv": [
@@ -259,6 +262,69 @@
         ]
       },
       "what": "The Makefile recipe line that brings up the local sample PostgreSQL container on port 5432.",
+      "in_daodan": "not measured",
+      "interface": "Local Postgres sample"
+    },
+    {
+      "kind": "prepares",
+      "unit": "fastapi-forge",
+      "root": ".",
+      "argv": [
+        "pip",
+        "install",
+        "fastapi-forge"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:69",
+      "has": "pip install fastapi-forge",
+      "needs": {
+        "tools": [
+          {
+            "name": "pip",
+            "at": "README.md:69"
+          }
+        ]
+      },
+      "what": "Installs the published package, with its console script, from PyPI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "fastapi-forge",
+      "root": ".",
+      "argv": [
+        "fastapi-forge",
+        "start",
+        "--from-yaml=~/Documents/project-config.yaml",
+        "--no-ui"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:127",
+      "has": "fastapi-forge start --from-yaml=~/Documents/project-config.yaml --no-ui",
+      "configured_in": "pyproject.toml:30",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "uv",
+            "at": "fastapi_forge/template/hooks/post_gen_project.py:13"
+          },
+          {
+            "name": "make",
+            "at": "fastapi_forge/template/hooks/post_gen_project.py:17"
+          },
+          {
+            "name": "cp",
+            "at": "fastapi_forge/template/hooks/post_gen_project.py:21"
+          }
+        ]
+      },
+      "what": "Generates a project from a YAML file into the current folder without the web interface.",
+      "note": "Asks to confirm that uv is installed unless --yes is given (fastapi_forge/__main__.py:27).",
       "in_daodan": "not measured"
     },
     {
@@ -279,7 +345,6 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/check.yaml:23",
       "has": "uv run pytest tests -s -v",
-      "configured_in": "pyproject.toml:119",
       "before": [
         {
           "root": ".",
@@ -321,7 +386,6 @@
       "grade": "dichiarato",
       "declared_in": "Makefile:26",
       "has": "test:",
-      "configured_in": "pyproject.toml:119",
       "needs": {
         "tools": [
           {
@@ -356,7 +420,6 @@
       "declared_in": "Makefile:27",
       "has": "uv run pytest tests -s -v",
       "inside": "Makefile",
-      "configured_in": "pyproject.toml:119",
       "needs": {
         "tools": [
           {
@@ -374,7 +437,8 @@
       "root": ".",
       "argv": [
         "make",
-        "test-filter"
+        "test-filter",
+        "filter=<expression>"
       ],
       "runner": "pytest",
       "scope": "unit",
@@ -382,7 +446,6 @@
       "grade": "dichiarato",
       "declared_in": "Makefile:30",
       "has": "test-filter:",
-      "configured_in": "pyproject.toml:119",
       "needs": {
         "tools": [
           {
@@ -420,7 +483,6 @@
       "declared_in": "Makefile:31",
       "has": "uv run pytest tests -v -s -k $(filter)",
       "inside": "Makefile",
-      "configured_in": "pyproject.toml:119",
       "needs": {
         "tools": [
           {
@@ -446,7 +508,6 @@
       "grade": "dichiarato",
       "declared_in": "Makefile:34",
       "has": "test-coverage:",
-      "configured_in": "pyproject.toml:119",
       "needs": {
         "tools": [
           {
@@ -480,7 +541,6 @@
       "declared_in": "Makefile:35",
       "has": "uv run pytest --cov=fastapi_forge tests/",
       "inside": "Makefile",
-      "configured_in": "pyproject.toml:119",
       "needs": {
         "tools": [
           {
@@ -666,7 +726,7 @@
         ]
       },
       "what": "Starts the FastAPI Forge CLI and launches the NiceGUI visual designer in the browser via Makefile.",
-      "note": "Prompts for interactive uv confirmation unless --yes is passed; binds the first open port in 8777..8999.",
+      "note": "Prompts for interactive uv confirmation unless --yes is passed; binds the first open port in 8777..8999. It runs python directly: the dependencies must already be in the active environment (uv sync, .github/workflows/check.yaml:17).",
       "in_daodan": "not measured"
     },
     {
@@ -800,133 +860,248 @@
       "interface": "Visual designer",
       "root": ".",
       "argv": [
-        "uv",
-        "run",
-        "python",
-        "-m",
-        "fastapi_forge.frontend.main"
+        "fastapi-forge",
+        "start",
+        "--use-example"
       ],
-      "source": "proposal",
-      "grade": "proposto",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:100",
+      "has": "fastapi-forge start --use-example",
+      "configured_in": "pyproject.toml:30",
       "port": 8777,
       "port_in": "fastapi_forge/frontend/main.py:44",
       "surface": "web",
-      "before": [
-        {
-          "root": ".",
-          "argv": [
-            "uv",
-            "sync",
-            "--all-extras",
-            "--dev"
-          ],
-          "declared_in": ".github/workflows/check.yaml:17"
-        }
-      ],
-      "rests_on": [
-        "fastapi_forge/frontend/main.py:67",
-        "fastapi_forge/frontend/main.py:94",
-        "pyproject.toml:13"
-      ],
-      "why": "fastapi_forge/frontend/main.py defines a __main__ harness launching NiceGUI with reload=True and a sample ProjectSpec, though no Makefile target or workflow invokes it.",
-      "what": "Starts the NiceGUI designer directly in hot-reload mode with a sample reload ProjectSpec.",
+      "interactive": true,
+      "what": "Opens the designer preloaded with the bundled game_zone project.",
       "in_daodan": "not measured"
     },
     {
       "kind": "starts",
-      "unit": null,
-      "whole_system": true,
-      "interface": "Visual designer",
-      "root": ".",
-      "argv": [
-        "uv",
-        "run",
-        "python",
-        "-m",
-        "fastapi_forge",
-        "start",
-        "--yes"
-      ],
-      "source": "proposal",
-      "grade": "proposto",
-      "port": 8777,
-      "port_in": "fastapi_forge/frontend/main.py:44",
-      "surface": "web",
-      "before": [
-        {
-          "root": ".",
-          "argv": [
-            "uv",
-            "sync",
-            "--all-extras",
-            "--dev"
-          ],
-          "declared_in": ".github/workflows/check.yaml:17"
-        }
-      ],
-      "rests_on": [
-        "Makefile:9",
-        "fastapi_forge/__main__.py:82",
-        "fastapi_forge/frontend/main.py:44",
-        ".github/workflows/check.yaml:17"
-      ],
-      "why": "No single declared command installs dependencies and launches the web UI non-interactively; running uv sync then uv run python -m fastapi_forge start --yes skips the interactive uv prompt and serves the designer on the first open port in 8777..8999.",
-      "what": "Installs dependencies with uv and starts the NiceGUI visual designer without blocking on the CLI confirmation prompt.",
-      "note": "Start make db separately only if testing PostgreSQL schema introspection against the sample database.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "debug",
       "unit": "fastapi-forge",
       "interface": "Visual designer",
       "root": ".",
       "argv": [
-        "uv",
-        "run",
-        "python",
-        "-m",
-        "debugpy",
-        "--listen",
-        "5678",
-        "-m",
-        "fastapi_forge",
+        "fastapi-forge",
         "start",
-        "--yes"
+        "--from-yaml=~/path/to/config.yaml"
       ],
-      "source": "proposal",
-      "grade": "proposto",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:114",
+      "has": "fastapi-forge start --from-yaml=~/path/to/config.yaml",
+      "configured_in": "pyproject.toml:30",
       "port": 8777,
       "port_in": "fastapi_forge/frontend/main.py:44",
       "surface": "web",
+      "interactive": true,
+      "what": "Opens the designer preloaded with a YAML project file.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "fastapi-forge",
+      "interface": "Visual designer",
+      "root": ".",
+      "argv": [
+        "fastapi-forge",
+        "start",
+        "--conn-string=<connection string>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:121",
+      "has": "fastapi-forge start --conn-string=",
+      "configured_in": "pyproject.toml:30",
+      "port": 8777,
+      "port_in": "fastapi_forge/frontend/main.py:44",
+      "surface": "web",
+      "interactive": true,
+      "needs": {
+        "services": [
+          {
+            "name": "postgresql",
+            "at": "fastapi_forge/project_io/database/postgres_inspector.py:13"
+          }
+        ]
+      },
+      "what": "Opens the designer preloaded with the schema of an existing PostgreSQL database.",
+      "note": "The page writes the address with the scheme postgres://, which the program refuses: it accepts only postgresql:// (fastapi_forge/project_io/database/postgres_inspector.py:18).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "fastapi-forge",
+      "interface": "Visual designer",
+      "root": ".",
+      "argv": [
+        "python",
+        "-m",
+        "fastapi_forge.frontend.main"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "fastapi_forge/frontend/main.py:67",
+      "has": "if __name__ in {\"__main__\", \"__mp_main__\"}:",
+      "port": 8777,
+      "port_in": "fastapi_forge/frontend/main.py:44",
+      "surface": "web",
+      "what": "Starts the NiceGUI designer in hot-reload mode with a small ProjectSpec written in the module, for work on the interface.",
+      "note": "reload=True and the sample specification are set at fastapi_forge/frontend/main.py:68-94. No Makefile target, workflow or page names this start.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "fastapi-forge",
+      "root": ".",
+      "argv": [
+        "python",
+        "-m",
+        "twine",
+        "upload",
+        "dist/*"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yaml:34",
+      "has": "python -m twine upload dist/*",
       "before": [
         {
           "root": ".",
           "argv": [
-            "uv",
-            "sync",
-            "--all-extras",
-            "--dev"
+            "python",
+            "-m",
+            "pip",
+            "install",
+            "--upgrade",
+            "pip"
           ],
-          "declared_in": ".github/workflows/check.yaml:17"
+          "declared_in": ".github/workflows/release.yaml:24"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "-m",
+            "pip",
+            "install",
+            "build",
+            "twine"
+          ],
+          "declared_in": ".github/workflows/release.yaml:25"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "-m",
+            "build"
+          ],
+          "declared_in": ".github/workflows/release.yaml:28"
         }
       ],
       "needs": {
         "tools": [
           {
-            "name": "debugpy",
-            "at": "pyproject.toml:9"
+            "name": "python",
+            "at": ".github/workflows/release.yaml:18"
+          },
+          {
+            "name": "twine",
+            "at": ".github/workflows/release.yaml:25"
+          }
+        ],
+        "env": [
+          {
+            "name": "TWINE_USERNAME",
+            "at": ".github/workflows/release.yaml:32"
+          },
+          {
+            "name": "TWINE_PASSWORD",
+            "at": ".github/workflows/release.yaml:33"
           }
         ]
       },
-      "rests_on": [
-        "Makefile:9",
-        "fastapi_forge/__main__.py:82",
-        "fastapi_forge/frontend/main.py:41",
-        "pyproject.toml:9"
+      "what": "Uploads the wheel and the source distribution to PyPI when a GitHub Release is published.",
+      "note": "The workflow starts on release: types: [published] (.github/workflows/release.yaml:4-5); setuptools-scm takes the version from the git tag, so the checkout asks for the whole history (line 15).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "fastapi-forge",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "ruff",
+        "format"
       ],
-      "why": "No debug configuration is declared; debugpy is the standard Python debugger and runs cleanly with reload=False in fastapi_forge/frontend/main.py:50.",
-      "what": "Starts FastAPI Forge under debugpy listening on port 5678.",
-      "note": "debugpy is not declared in pyproject.toml and must be installed into the environment.",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:21",
+      "has": "uv run ruff format",
+      "what": "Formats the Python sources with Ruff.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "fastapi-forge",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "ruff",
+        "check",
+        ".",
+        "--fix",
+        "--unsafe-fixes"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:22",
+      "has": "uv run ruff check . --fix --unsafe-fixes",
+      "what": "Lints the Python sources with Ruff and rewrites what it can correct, also with the corrections it calls unsafe.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "fastapi-forge",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "mypy",
+        "fastapi_forge"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:23",
+      "has": "uv run mypy fastapi_forge",
+      "also_in": [
+        ".github/workflows/check.yaml:21"
+      ],
+      "what": "Checks the types of the package with mypy.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "fastapi-forge",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "ruff",
+        "check",
+        "."
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/check.yaml:19",
+      "has": "uv run ruff check .",
+      "what": "Lints the Python sources with Ruff without changing them.",
       "in_daodan": "not measured"
     }
   ],
@@ -936,13 +1111,10 @@
       "secret": false,
       "units": [],
       "used_for": [
-        "prepares",
+        "starts",
         "tests"
       ],
-      "read_in": [
-        "docker-compose.yaml:8",
-        ".github/workflows/cli_test.yaml:13"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -955,22 +1127,29 @@
           "where": "ci",
           "at": ".github/workflows/cli_test.yaml:13",
           "how": "literal"
+        },
+        {
+          "where": "template",
+          "at": "fastapi_forge/template/{{cookiecutter.project_name}}/docker-compose.yaml:65",
+          "how": "literal"
+        },
+        {
+          "where": "template",
+          "at": "fastapi_forge/template/{{cookiecutter.project_name}}/.github/workflows/check.yaml:30",
+          "how": "literal"
         }
       ],
-      "what": "PostgreSQL superuser name for the local sample database and CI test service container."
+      "what": "PostgreSQL superuser name for the local sample database and CI test service container. The entrypoint of the postgres image reads it."
     },
     {
       "name": "POSTGRES_PASSWORD",
       "secret": true,
       "units": [],
       "used_for": [
-        "prepares",
+        "starts",
         "tests"
       ],
-      "read_in": [
-        "docker-compose.yaml:7",
-        ".github/workflows/cli_test.yaml:12"
-      ],
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -983,22 +1162,29 @@
           "where": "ci",
           "at": ".github/workflows/cli_test.yaml:12",
           "how": "literal"
+        },
+        {
+          "where": "template",
+          "at": "fastapi_forge/template/{{cookiecutter.project_name}}/docker-compose.yaml:64",
+          "how": "literal"
+        },
+        {
+          "where": "template",
+          "at": "fastapi_forge/template/{{cookiecutter.project_name}}/.github/workflows/check.yaml:29",
+          "how": "literal"
         }
       ],
-      "what": "PostgreSQL password for the local sample database and CI test service container."
+      "what": "PostgreSQL password for the local sample database and CI test service container. The entrypoint of the postgres image reads it."
     },
     {
       "name": "POSTGRES_DB",
       "secret": false,
       "units": [],
       "used_for": [
-        "prepares",
+        "starts",
         "tests"
       ],
-      "read_in": [
-        "docker-compose.yaml:9",
-        ".github/workflows/cli_test.yaml:14"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1011,9 +1197,19 @@
           "where": "ci",
           "at": ".github/workflows/cli_test.yaml:14",
           "how": "literal"
+        },
+        {
+          "where": "template",
+          "at": "fastapi_forge/template/{{cookiecutter.project_name}}/docker-compose.yaml:66",
+          "how": "literal"
+        },
+        {
+          "where": "template",
+          "at": "fastapi_forge/template/{{cookiecutter.project_name}}/.github/workflows/check.yaml:31",
+          "how": "literal"
         }
       ],
-      "what": "Initial PostgreSQL database name for the local sample database and CI test service container."
+      "what": "Initial PostgreSQL database name for the local sample database and CI test service container. The entrypoint of the postgres image reads it."
     },
     {
       "name": "GAME_ZONE_PG_HOST",
@@ -1032,6 +1228,11 @@
         {
           "where": "ci",
           "at": ".github/workflows/cli_test.yaml:37",
+          "how": "literal"
+        },
+        {
+          "where": "template",
+          "at": "fastapi_forge/template/{{cookiecutter.project_name}}/.env.example:8",
           "how": "literal"
         }
       ],
@@ -1055,6 +1256,11 @@
           "where": "ci",
           "at": ".github/workflows/cli_test.yaml:38",
           "how": "variable"
+        },
+        {
+          "where": "template",
+          "at": "fastapi_forge/template/{{cookiecutter.project_name}}/.env.example:9",
+          "how": "literal"
         }
       ],
       "what": "Mapped PostgreSQL port passed to the generated game_zone project test suite in CI (defaults to 5432 in DBSettings)."
@@ -1076,6 +1282,11 @@
         {
           "where": "ci",
           "at": ".github/workflows/cli_test.yaml:39",
+          "how": "literal"
+        },
+        {
+          "where": "template",
+          "at": "fastapi_forge/template/{{cookiecutter.project_name}}/.env.example:10",
           "how": "literal"
         }
       ],
@@ -1099,6 +1310,11 @@
           "where": "ci",
           "at": ".github/workflows/cli_test.yaml:40",
           "how": "literal"
+        },
+        {
+          "where": "template",
+          "at": "fastapi_forge/template/{{cookiecutter.project_name}}/.env.example:11",
+          "how": "literal"
         }
       ],
       "what": "PostgreSQL password passed to the generated game_zone project test suite in CI (has a literal default in template DBSettings)."
@@ -1121,9 +1337,19 @@
           "where": "ci",
           "at": ".github/workflows/cli_test.yaml:41",
           "how": "literal"
+        },
+        {
+          "where": "template",
+          "at": "fastapi_forge/template/{{cookiecutter.project_name}}/.env.example:12",
+          "how": "literal"
+        },
+        {
+          "where": "template",
+          "at": "fastapi_forge/template/{{cookiecutter.project_name}}/pyproject.toml:57",
+          "how": "literal"
         }
       ],
-      "what": "PostgreSQL database name passed to the generated game_zone project test suite in CI (defaults to postgres in DBSettings and test in template pytest-env)."
+      "what": "PostgreSQL database name of the generated game_zone project. CI sets it, but the pytest-env setting of the generated pyproject.toml (line 57 of the template) replaces it with test, and the suite creates and drops that database itself."
     },
     {
       "name": "TWINE_USERNAME",
@@ -1132,7 +1358,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/release.yaml:32",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -1142,7 +1368,7 @@
           "how": "secret"
         }
       ],
-      "what": "PyPI username secret used by twine when publishing releases."
+      "what": "PyPI user name twine signs in with, taken from the repository secret PYPI_USERNAME."
     },
     {
       "name": "TWINE_PASSWORD",
@@ -1151,7 +1377,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/release.yaml:33",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -1161,7 +1387,499 @@
           "how": "secret"
         }
       ],
-      "what": "PyPI token or password secret used by twine when publishing releases."
+      "what": "PyPI password or token twine signs in with, taken from the repository secret PYPI_PASSWORD."
+    },
+    {
+      "name": "GAME_ZONE_PG_POOL_SIZE",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "fastapi_forge/template/{{cookiecutter.project_name}}/{{cookiecutter.project_name}}/settings.py:28"
+      ],
+      "required": false,
+      "default_in": "fastapi_forge/template/{{cookiecutter.project_name}}/{{cookiecutter.project_name}}/settings.py:28",
+      "set_in": [],
+      "what": "Declared size of the PostgreSQL connection pool. No code of the template uses it. Read by the generated game_zone project; every generated project has it with its own name as prefix."
+    },
+    {
+      "name": "GAME_ZONE_PG_ECHO",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "fastapi_forge/template/{{cookiecutter.project_name}}/{{cookiecutter.project_name}}/settings.py:29"
+      ],
+      "required": false,
+      "default_in": "fastapi_forge/template/{{cookiecutter.project_name}}/{{cookiecutter.project_name}}/settings.py:29",
+      "set_in": [],
+      "what": "Makes SQLAlchemy log the statements it sends. Read by the generated game_zone project; every generated project has it with its own name as prefix."
+    },
+    {
+      "name": "GAME_ZONE_REDIS_HOST",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "fastapi_forge/template/{{cookiecutter.project_name}}/{{cookiecutter.project_name}}/settings.py:53"
+      ],
+      "required": false,
+      "default_in": "fastapi_forge/template/{{cookiecutter.project_name}}/{{cookiecutter.project_name}}/settings.py:53",
+      "set_in": [
+        {
+          "where": "template",
+          "at": "fastapi_forge/template/{{cookiecutter.project_name}}/.env.example:15",
+          "how": "literal"
+        }
+      ],
+      "what": "Host of the Redis server. Read by the generated game_zone project; every generated project has it with its own name as prefix."
+    },
+    {
+      "name": "GAME_ZONE_REDIS_PORT",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "fastapi_forge/template/{{cookiecutter.project_name}}/{{cookiecutter.project_name}}/settings.py:54"
+      ],
+      "required": false,
+      "default_in": "fastapi_forge/template/{{cookiecutter.project_name}}/{{cookiecutter.project_name}}/settings.py:54",
+      "set_in": [
+        {
+          "where": "template",
+          "at": "fastapi_forge/template/{{cookiecutter.project_name}}/.env.example:16",
+          "how": "literal"
+        }
+      ],
+      "what": "Port of the Redis server. Read by the generated game_zone project; every generated project has it with its own name as prefix."
+    },
+    {
+      "name": "GAME_ZONE_REDIS_PASSWORD",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "fastapi_forge/template/{{cookiecutter.project_name}}/{{cookiecutter.project_name}}/settings.py:55"
+      ],
+      "required": false,
+      "default_in": "fastapi_forge/template/{{cookiecutter.project_name}}/{{cookiecutter.project_name}}/settings.py:55",
+      "set_in": [
+        {
+          "where": "template",
+          "at": "fastapi_forge/template/{{cookiecutter.project_name}}/.env.example:17",
+          "how": "empty"
+        }
+      ],
+      "what": "Password of the Redis server; empty by default. Read by the generated game_zone project; every generated project has it with its own name as prefix."
+    },
+    {
+      "name": "GAME_ZONE_REDIS_MAX_CONNECTIONS",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "fastapi_forge/template/{{cookiecutter.project_name}}/{{cookiecutter.project_name}}/settings.py:56"
+      ],
+      "required": false,
+      "default_in": "fastapi_forge/template/{{cookiecutter.project_name}}/{{cookiecutter.project_name}}/settings.py:56",
+      "set_in": [
+        {
+          "where": "template",
+          "at": "fastapi_forge/template/{{cookiecutter.project_name}}/.env.example:18",
+          "how": "literal"
+        }
+      ],
+      "what": "Largest number of connections of the Redis client. Read by the generated game_zone project; every generated project has it with its own name as prefix."
+    },
+    {
+      "name": "GAME_ZONE_RABBITMQ_HOST",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "fastapi_forge/template/{{cookiecutter.project_name}}/{{cookiecutter.project_name}}/settings.py:76"
+      ],
+      "required": false,
+      "default_in": "fastapi_forge/template/{{cookiecutter.project_name}}/{{cookiecutter.project_name}}/settings.py:76",
+      "set_in": [
+        {
+          "where": "template",
+          "at": "fastapi_forge/template/{{cookiecutter.project_name}}/.env.example:21",
+          "how": "literal"
+        }
+      ],
+      "what": "Host of the RabbitMQ broker. Read by the generated game_zone project; every generated project has it with its own name as prefix."
+    },
+    {
+      "name": "GAME_ZONE_RABBITMQ_PORT",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "fastapi_forge/template/{{cookiecutter.project_name}}/{{cookiecutter.project_name}}/settings.py:77"
+      ],
+      "required": false,
+      "default_in": "fastapi_forge/template/{{cookiecutter.project_name}}/{{cookiecutter.project_name}}/settings.py:77",
+      "set_in": [
+        {
+          "where": "template",
+          "at": "fastapi_forge/template/{{cookiecutter.project_name}}/.env.example:22",
+          "how": "literal"
+        }
+      ],
+      "what": "Port of the RabbitMQ broker. Read by the generated game_zone project; every generated project has it with its own name as prefix."
+    },
+    {
+      "name": "GAME_ZONE_RABBITMQ_USER",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "fastapi_forge/template/{{cookiecutter.project_name}}/{{cookiecutter.project_name}}/settings.py:78"
+      ],
+      "required": false,
+      "default_in": "fastapi_forge/template/{{cookiecutter.project_name}}/{{cookiecutter.project_name}}/settings.py:78",
+      "set_in": [
+        {
+          "where": "template",
+          "at": "fastapi_forge/template/{{cookiecutter.project_name}}/.env.example:23",
+          "how": "literal"
+        }
+      ],
+      "what": "User name for the RabbitMQ broker. Read by the generated game_zone project; every generated project has it with its own name as prefix."
+    },
+    {
+      "name": "GAME_ZONE_RABBITMQ_PASSWORD",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "fastapi_forge/template/{{cookiecutter.project_name}}/{{cookiecutter.project_name}}/settings.py:79"
+      ],
+      "required": false,
+      "default_in": "fastapi_forge/template/{{cookiecutter.project_name}}/{{cookiecutter.project_name}}/settings.py:79",
+      "set_in": [
+        {
+          "where": "template",
+          "at": "fastapi_forge/template/{{cookiecutter.project_name}}/.env.example:24",
+          "how": "literal"
+        }
+      ],
+      "what": "Password for the RabbitMQ broker. Read by the generated game_zone project; every generated project has it with its own name as prefix."
+    },
+    {
+      "name": "GAME_ZONE_RABBITMQ_VHOST",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "fastapi_forge/template/{{cookiecutter.project_name}}/{{cookiecutter.project_name}}/settings.py:80"
+      ],
+      "required": false,
+      "default_in": "fastapi_forge/template/{{cookiecutter.project_name}}/{{cookiecutter.project_name}}/settings.py:80",
+      "set_in": [
+        {
+          "where": "template",
+          "at": "fastapi_forge/template/{{cookiecutter.project_name}}/.env.example:25",
+          "how": "literal"
+        }
+      ],
+      "what": "Virtual host of the RabbitMQ broker. Read by the generated game_zone project; every generated project has it with its own name as prefix."
+    },
+    {
+      "name": "GAME_ZONE_RABBITMQ_CONNECTION_POOL_SIZE",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "fastapi_forge/template/{{cookiecutter.project_name}}/{{cookiecutter.project_name}}/settings.py:81"
+      ],
+      "required": false,
+      "default_in": "fastapi_forge/template/{{cookiecutter.project_name}}/{{cookiecutter.project_name}}/settings.py:81",
+      "set_in": [
+        {
+          "where": "template",
+          "at": "fastapi_forge/template/{{cookiecutter.project_name}}/.env.example:26",
+          "how": "literal"
+        }
+      ],
+      "what": "Size of the pool of RabbitMQ connections. Read by the generated game_zone project; every generated project has it with its own name as prefix."
+    },
+    {
+      "name": "GAME_ZONE_RABBITMQ_CHANNEL_POOL_SIZE",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "fastapi_forge/template/{{cookiecutter.project_name}}/{{cookiecutter.project_name}}/settings.py:82"
+      ],
+      "required": false,
+      "default_in": "fastapi_forge/template/{{cookiecutter.project_name}}/{{cookiecutter.project_name}}/settings.py:82",
+      "set_in": [
+        {
+          "where": "template",
+          "at": "fastapi_forge/template/{{cookiecutter.project_name}}/.env.example:27",
+          "how": "literal"
+        }
+      ],
+      "what": "Size of the pool of RabbitMQ channels. Read by the generated game_zone project; every generated project has it with its own name as prefix."
+    },
+    {
+      "name": "GAME_ZONE_JWT_SECRET",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "fastapi_forge/template/{{cookiecutter.project_name}}/{{cookiecutter.project_name}}/settings.py:103"
+      ],
+      "required": false,
+      "default_in": "fastapi_forge/template/{{cookiecutter.project_name}}/{{cookiecutter.project_name}}/settings.py:103",
+      "set_in": [
+        {
+          "where": "template",
+          "at": "fastapi_forge/template/{{cookiecutter.project_name}}/.env.example:30",
+          "how": "literal"
+        }
+      ],
+      "what": "Key that signs the access tokens of the generated API; empty by default. Read by the generated game_zone project; every generated project has it with its own name as prefix."
+    },
+    {
+      "name": "GAME_ZONE_JWT_ALGORITHM",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "fastapi_forge/template/{{cookiecutter.project_name}}/{{cookiecutter.project_name}}/settings.py:104"
+      ],
+      "required": false,
+      "default_in": "fastapi_forge/template/{{cookiecutter.project_name}}/{{cookiecutter.project_name}}/settings.py:104",
+      "set_in": [
+        {
+          "where": "template",
+          "at": "fastapi_forge/template/{{cookiecutter.project_name}}/.env.example:31",
+          "how": "literal"
+        }
+      ],
+      "what": "Algorithm of the access tokens. Read by the generated game_zone project; every generated project has it with its own name as prefix."
+    },
+    {
+      "name": "GAME_ZONE_PROMETHEUS_ENABLED",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "fastapi_forge/template/{{cookiecutter.project_name}}/{{cookiecutter.project_name}}/settings.py:113"
+      ],
+      "required": false,
+      "default_in": "fastapi_forge/template/{{cookiecutter.project_name}}/{{cookiecutter.project_name}}/settings.py:113",
+      "set_in": [
+        {
+          "where": "template",
+          "at": "fastapi_forge/template/{{cookiecutter.project_name}}/.env.example:34",
+          "how": "literal"
+        }
+      ],
+      "what": "Turns the /metrics endpoint on or off. Read by the generated game_zone project; every generated project has it with its own name as prefix."
+    },
+    {
+      "name": "GAME_ZONE_LOGFIRE_ENABLED",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "fastapi_forge/template/{{cookiecutter.project_name}}/{{cookiecutter.project_name}}/settings.py:122"
+      ],
+      "required": false,
+      "default_in": "fastapi_forge/template/{{cookiecutter.project_name}}/{{cookiecutter.project_name}}/settings.py:122",
+      "set_in": [
+        {
+          "where": "template",
+          "at": "fastapi_forge/template/{{cookiecutter.project_name}}/.env.example:37",
+          "how": "literal"
+        }
+      ],
+      "what": "Turns the Logfire instrumentation on or off. Read by the generated game_zone project; every generated project has it with its own name as prefix."
+    },
+    {
+      "name": "GAME_ZONE_LOGFIRE_WRITE_TOKEN",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "fastapi_forge/template/{{cookiecutter.project_name}}/{{cookiecutter.project_name}}/settings.py:123"
+      ],
+      "required": false,
+      "default_in": "fastapi_forge/template/{{cookiecutter.project_name}}/{{cookiecutter.project_name}}/settings.py:123",
+      "set_in": [
+        {
+          "where": "template",
+          "at": "fastapi_forge/template/{{cookiecutter.project_name}}/.env.example:38",
+          "how": "empty"
+        }
+      ],
+      "what": "Write token of Logfire; without it the instrumentation is skipped. Read by the generated game_zone project; every generated project has it with its own name as prefix."
+    },
+    {
+      "name": "GAME_ZONE_ENV",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "fastapi_forge/template/{{cookiecutter.project_name}}/{{cookiecutter.project_name}}/settings.py:133"
+      ],
+      "required": false,
+      "default_in": "fastapi_forge/template/{{cookiecutter.project_name}}/{{cookiecutter.project_name}}/settings.py:133",
+      "set_in": [
+        {
+          "where": "template",
+          "at": "fastapi_forge/template/{{cookiecutter.project_name}}/pyproject.toml:58",
+          "how": "literal"
+        }
+      ],
+      "what": "Name of the environment; test selects the in-memory Taskiq broker. Read by the generated game_zone project; every generated project has it with its own name as prefix."
+    },
+    {
+      "name": "GAME_ZONE_HOST",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "fastapi_forge/template/{{cookiecutter.project_name}}/{{cookiecutter.project_name}}/settings.py:134"
+      ],
+      "required": false,
+      "default_in": "fastapi_forge/template/{{cookiecutter.project_name}}/{{cookiecutter.project_name}}/settings.py:134",
+      "set_in": [
+        {
+          "where": "template",
+          "at": "fastapi_forge/template/{{cookiecutter.project_name}}/.env.example:1",
+          "how": "literal"
+        }
+      ],
+      "what": "Address the generated API listens on. Read by the generated game_zone project; every generated project has it with its own name as prefix."
+    },
+    {
+      "name": "GAME_ZONE_PORT",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "fastapi_forge/template/{{cookiecutter.project_name}}/{{cookiecutter.project_name}}/settings.py:135"
+      ],
+      "required": false,
+      "default_in": "fastapi_forge/template/{{cookiecutter.project_name}}/{{cookiecutter.project_name}}/settings.py:135",
+      "set_in": [
+        {
+          "where": "template",
+          "at": "fastapi_forge/template/{{cookiecutter.project_name}}/.env.example:2",
+          "how": "literal"
+        }
+      ],
+      "what": "Port the generated API listens on. Read by the generated game_zone project; every generated project has it with its own name as prefix."
+    },
+    {
+      "name": "GAME_ZONE_WORKERS",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "fastapi_forge/template/{{cookiecutter.project_name}}/{{cookiecutter.project_name}}/settings.py:136"
+      ],
+      "required": false,
+      "default_in": "fastapi_forge/template/{{cookiecutter.project_name}}/{{cookiecutter.project_name}}/settings.py:136",
+      "set_in": [
+        {
+          "where": "template",
+          "at": "fastapi_forge/template/{{cookiecutter.project_name}}/.env.example:6",
+          "how": "literal"
+        }
+      ],
+      "what": "Declared number of workers. No code of the template uses it. Read by the generated game_zone project; every generated project has it with its own name as prefix."
+    },
+    {
+      "name": "GAME_ZONE_LOG_LEVEL",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "fastapi_forge/template/{{cookiecutter.project_name}}/{{cookiecutter.project_name}}/settings.py:137"
+      ],
+      "required": false,
+      "default_in": "fastapi_forge/template/{{cookiecutter.project_name}}/{{cookiecutter.project_name}}/settings.py:137",
+      "set_in": [
+        {
+          "where": "template",
+          "at": "fastapi_forge/template/{{cookiecutter.project_name}}/.env.example:4",
+          "how": "literal"
+        }
+      ],
+      "what": "Log level of uvicorn. Read by the generated game_zone project; every generated project has it with its own name as prefix."
+    },
+    {
+      "name": "GAME_ZONE_RELOAD",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "fastapi_forge/template/{{cookiecutter.project_name}}/{{cookiecutter.project_name}}/settings.py:138"
+      ],
+      "required": false,
+      "default_in": "fastapi_forge/template/{{cookiecutter.project_name}}/{{cookiecutter.project_name}}/settings.py:138",
+      "set_in": [
+        {
+          "where": "template",
+          "at": "fastapi_forge/template/{{cookiecutter.project_name}}/.env.example:5",
+          "how": "literal"
+        }
+      ],
+      "what": "Turns on the reload of uvicorn. Read by the generated game_zone project; every generated project has it with its own name as prefix."
     }
   ],
   "logins": [],
@@ -1179,28 +1897,10 @@
       "why": "fastapi-forge runs locally without accounts; JWT authentication exists only as an optional template feature for generated projects"
     },
     {
-      "class": "secret_in_source",
-      "unit": "fastapi-forge",
-      "what": "POSTGRES_PASSWORD is written as a literal in docker-compose.yaml:7",
-      "why": "compose configuration for the local sample database hardcodes a password literal; its value was not read"
-    },
-    {
-      "class": "secret_in_source",
-      "unit": "fastapi-forge",
-      "what": "POSTGRES_PASSWORD and GAME_ZONE_PG_PASSWORD are written as literals in .github/workflows/cli_test.yaml:12 and .github/workflows/cli_test.yaml:40",
-      "why": "CI workflow hardcodes test database password literals; their values were not read"
-    },
-    {
-      "class": "secret_in_source",
-      "unit": "fastapi-forge",
-      "what": "Template DBSettings.password default in fastapi_forge/template/{{cookiecutter.project_name}}/{{cookiecutter.project_name}}/settings.py:26 is written as a literal",
-      "why": "Cookiecutter template settings class hardcodes a default PostgreSQL password for generated projects such as game_zone; its value was not read"
-    },
-    {
       "class": "other_kind",
       "unit": "fastapi-forge",
-      "what": "Makefile declares help (Makefile:4), version (Makefile:16, invoking python -m fastapi_forge version), and lint (Makefile:20: uv run ruff format, uv run ruff check . --fix --unsafe-fixes, uv run mypy fastapi_forge); check.yaml:19,21 run uv run ruff check . and uv run mypy fastapi_forge; release.yaml:34 runs python -m twine upload dist/*",
-      "why": "help, version check, formatting, linting, static type checking, and release upload are outside the five command kinds"
+      "what": "The Makefile targets help (line 4) and version (line 16), and fastapi-forge start --no-ui of README.md:107",
+      "why": "help prints a text. The other two cannot succeed as written: the program has only the command start and gives its version with --version, and --no-ui without --use-example, --from-yaml or --conn-string is a usage error."
     },
     {
       "class": "not_established",
@@ -1209,22 +1909,22 @@
       "why": "fastapi_forge/frontend/main.py:44 calls native.find_open_port(8777, 8999), which uses 8777 when free or falls back to the next open port up to 8999"
     },
     {
-      "class": "not_established",
       "unit": "fastapi-forge",
-      "what": "Makefile:17 target version runs python -m fastapi_forge version",
-      "why": "fastapi_forge/__main__.py:44 registers --version via @click.version_option and defines no version subcommand"
+      "class": "no_debug",
+      "what": "no debug profile, inspector flag or debug guide",
+      "why": "There is no .vscode, .idea, .run or launch file among the 151 tracked files, and a search for debugpy, pdb and breakpoint in the sources, the Makefiles and the README finds nothing."
     },
     {
-      "class": "not_established",
       "unit": "fastapi-forge",
-      "what": "post-generation hook execution requirements on non-POSIX hosts or offline environments",
-      "why": "fastapi_forge/template/hooks/post_gen_project.py shells out to uv lock (PyPI network access), cp .env.example .env (POSIX cp), and make lint inside every generated project"
+      "class": "outside_repository",
+      "what": "the commands of the generated project have no entry: 10 targets of the Makefile of the template beside help and lint (run, up, down, test, test-filter, test-coverage, mig-gen, mig-head, mig-up, mig-down), documented in README.md:86-180, its Dockerfile (install lines 10 and 15, CMD line 28), the 7 services of its docker-compose.yaml and its workflow check.yaml",
+      "why": "They act on a project that exists only after a generation, under a name the person chooses, and start or test that API, not fastapi-forge. The files are Jinja templates that no tool can run in place. Only the test run of the generated game_zone project is declared for this repository (.github/workflows/cli_test.yaml:42), and it has its entry."
     },
     {
-      "class": "not_established",
       "unit": "fastapi-forge",
-      "what": "missing integration test directory configured in pyproject.toml:120",
-      "why": "[tool.pytest] sets testpaths = [\"tests\", \"integration\"], but only tests/ exists in the repository"
+      "class": "outside_repository",
+      "what": "variables of the containers of the generated project: UV_COMPILE_BYTECODE, UV_LINK_MODE and PYTHONPATH (Dockerfile of the template, lines 3 and 21), RABBITMQ_DEFAULT_USER, RABBITMQ_DEFAULT_PASS and RABBITMQ_DEFAULT_VHOST, ALLOW_EMPTY_PASSWORD (its docker-compose.yaml, lines 84 and 101-103), and <PROJECT>_DEBUG (.env.example:3)",
+      "why": "No command of this repository builds or starts those containers, and DEBUG is set in the template but no settings class reads it (settings.py:133-138 of the template). The variables the generated settings read are listed with the prefix of the game_zone example, the one CI generates."
     }
   ]
 }

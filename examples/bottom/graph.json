@@ -311,7 +311,8 @@
       "used_by": [
         "src/lib.rs::start_bottom",
         "src/lib.rs::create_input_thread",
-        "src/canvas.rs::draw_data"
+        "src/canvas.rs::draw_data",
+        "src/options/config/style.rs"
       ]
     },
     {
@@ -904,6 +905,265 @@
         "MKDOCS_NIGHTLY_RELEASE_OVERRIDE",
         "CARGO_TARGET_*_RUNNER",
         "CROSS_RUNNER"
+      ]
+    },
+    {
+      "key": "BTM_GENERATE",
+      "declared_in": [
+        ".github/workflows/build_releases.yml:232",
+        ".github/workflows/build_releases.yml:403"
+      ],
+      "reads": [
+        "Cross.toml:2"
+      ]
+    },
+    {
+      "key": "COMPLETION_DIR",
+      "declared_in": [
+        ".github/workflows/ci.yml:26",
+        ".github/workflows/build_releases.yml:29"
+      ],
+      "reads": [
+        "build.rs:45"
+      ]
+    },
+    {
+      "key": "MANPAGE_DIR",
+      "declared_in": [
+        ".github/workflows/ci.yml:27",
+        ".github/workflows/build_releases.yml:30"
+      ],
+      "reads": [
+        "build.rs:46"
+      ]
+    },
+    {
+      "key": "NIGHTLY_VERSION",
+      "declared_in": [
+        "build.rs:84"
+      ],
+      "reads": [
+        "src/options/args.rs:27"
+      ]
+    },
+    {
+      "key": "XDG_CONFIG_HOME",
+      "declared_in": [],
+      "reads": [
+        "src/options.rs:185"
+      ]
+    },
+    {
+      "key": "CROSS_RUNNER",
+      "declared_in": [],
+      "reads": [
+        "tests/integration/util.rs:55"
+      ]
+    },
+    {
+      "key": "MIKE_DOCS_VERSION",
+      "declared_in": [],
+      "reads": [
+        "docs/hooks/nightly_banner.py:12"
+      ]
+    },
+    {
+      "key": "MKDOCS_NIGHTLY_RELEASE_OVERRIDE",
+      "declared_in": [],
+      "reads": [
+        "docs/hooks/nightly_redirect.py:16"
+      ]
+    },
+    {
+      "key": "CARGO_TARGET_DIR",
+      "declared_in": [
+        "scripts/schema/nightly.sh:8",
+        "scripts/schema/generate.sh:9"
+      ],
+      "reads": [
+        "scripts/schema/nightly.sh:8",
+        "scripts/schema/generate.sh:9"
+      ]
+    },
+    {
+      "key": "RUST_BACKTRACE",
+      "declared_in": [
+        ".github/workflows/ci.yml:22",
+        ".github/workflows/ci.yml:116",
+        ".github/workflows/build_releases.yml:25"
+      ],
+      "reads": [
+        ".github/workflows/ci.yml:22",
+        ".github/workflows/build_releases.yml:25",
+        "Cross.toml:2"
+      ]
+    },
+    {
+      "key": "CARGO_INCREMENTAL",
+      "declared_in": [
+        ".github/workflows/ci.yml:23"
+      ],
+      "reads": [
+        ".github/workflows/ci.yml:23",
+        ".github/workflows/coverage.yml:18",
+        ".github/workflows/build_releases.yml:26"
+      ]
+    },
+    {
+      "key": "CARGO_PROFILE_DEV_DEBUG",
+      "declared_in": [
+        ".github/workflows/ci.yml:24"
+      ],
+      "reads": [
+        ".github/workflows/ci.yml:24",
+        ".github/workflows/build_releases.yml:27"
+      ]
+    },
+    {
+      "key": "CARGO_HUSKY_DONT_INSTALL_HOOKS",
+      "declared_in": [
+        ".github/workflows/ci.yml:25"
+      ],
+      "reads": [
+        ".github/workflows/ci.yml:25",
+        ".github/workflows/coverage.yml:19",
+        ".github/workflows/build_releases.yml:28"
+      ]
+    },
+    {
+      "key": "CROSS_VERSION",
+      "declared_in": [
+        ".github/workflows/ci.yml:28",
+        ".github/workflows/build_releases.yml:31"
+      ],
+      "reads": [
+        ".github/workflows/ci.yml:28",
+        ".github/workflows/build_releases.yml:31"
+      ]
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "declared_in": [
+        ".github/workflows/deployment.yml:142",
+        ".github/workflows/nightly.yml:143"
+      ],
+      "reads": [
+        ".github/workflows/deployment.yml:142",
+        ".github/workflows/nightly.yml:143"
+      ]
+    },
+    {
+      "key": "CARGO_REGISTRY_TOKEN",
+      "declared_in": [
+        ".github/workflows/post_release.yml:100"
+      ],
+      "reads": [
+        ".github/workflows/post_release.yml:100"
+      ]
+    },
+    {
+      "key": "GITHUB_ENV",
+      "declared_in": [],
+      "reads": [
+        ".github/workflows/build_releases.yml:194",
+        ".github/workflows/build_releases.yml:221",
+        ".github/workflows/build_releases.yml:227",
+        ".github/workflows/build_releases.yml:289",
+        ".github/workflows/build_releases.yml:298",
+        ".github/workflows/build_releases.yml:385",
+        ".github/workflows/build_releases.yml:474",
+        ".github/workflows/build_releases.yml:587",
+        ".github/workflows/build_releases.yml:703",
+        ".github/workflows/ci.yml:87",
+        ".github/workflows/ci.yml:292",
+        ".github/workflows/ci.yml:352",
+        ".github/workflows/ci.yml:354",
+        ".github/workflows/ci.yml:359",
+        ".github/workflows/ci.yml:361",
+        ".github/workflows/coverage.yml:60",
+        ".github/workflows/deployment.yml:34",
+        ".github/workflows/deployment.yml:36",
+        ".github/workflows/deployment.yml:70",
+        ".github/workflows/deployment.yml:112",
+        ".github/workflows/nightly.yml:97",
+        ".github/workflows/nightly.yml:103",
+        ".github/workflows/post_release.yml:34",
+        ".github/workflows/post_release.yml:36",
+        ".github/workflows/post_release.yml:68"
+      ]
+    },
+    {
+      "key": "GITHUB_OUTPUT",
+      "declared_in": [],
+      "reads": [
+        ".github/workflows/build_releases.yml:253",
+        ".github/workflows/build_releases.yml:255",
+        ".github/workflows/build_releases.yml:538",
+        ".github/workflows/build_releases.yml:638",
+        ".github/workflows/nightly.yml:98"
+      ]
+    },
+    {
+      "key": "GITHUB_PATH",
+      "declared_in": [],
+      "reads": [
+        ".github/workflows/build_releases.yml:210"
+      ]
+    },
+    {
+      "key": "GITHUB_REF",
+      "declared_in": [],
+      "reads": [
+        ".github/workflows/deployment.yml:36"
+      ]
+    },
+    {
+      "key": "CARGO_PKG_VERSION",
+      "declared_in": [],
+      "reads": [
+        "build.rs:92"
+      ]
+    },
+    {
+      "key": "GITHUB_SHA",
+      "declared_in": [],
+      "reads": [
+        "build.rs:94"
+      ]
+    },
+    {
+      "key": "CARGO_BIN_EXE_btm",
+      "declared_in": [],
+      "reads": [
+        "tests/integration/util.rs:79"
+      ]
+    },
+    {
+      "key": "GITHUB_EVENT_INPUTS_TAG",
+      "declared_in": [
+        ".github/workflows/deployment.yml:39"
+      ],
+      "reads": [
+        ".github/workflows/deployment.yml:32"
+      ]
+    },
+    {
+      "key": "GITHUB_EVENT_INPUTS_ISMOCK",
+      "declared_in": [
+        ".github/workflows/nightly.yml:49"
+      ],
+      "reads": [
+        ".github/workflows/nightly.yml:41"
+      ]
+    },
+    {
+      "key": "GITHUB_EVENT_RELEASE_TAG_NAME",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/post_release.yml:36"
+      ],
+      "reads": [
+        ".github/workflows/post_release.yml:36"
       ]
     }
   ],

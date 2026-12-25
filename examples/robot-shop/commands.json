@@ -2,12 +2,24 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "robot-shop",
   "commit": "55292e2199f2fb00a165b1f7d3045fe7f8922038",
-  "made": "2026-11-29",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "starts",
       "unit": null,
       "whole_system": true,
+      "targets": [
+        "cart",
+        "catalogue",
+        "user",
+        "com.instana:shipping",
+        "ratings/html",
+        "payment",
+        "dispatch",
+        "web",
+        "mongo",
+        "mysql"
+      ],
       "interface": "Storefront",
       "root": ".",
       "argv": [
@@ -65,13 +77,29 @@
         ]
       },
       "what": "Starts the twelve containers of the shop; the site answers on localhost:8080.",
-      "note": "Only the web service publishes a port. The images are built first, or pulled from the registry of REPO: one of the two, not both. Without an Instana agent the sensors only log that they cannot reach it.",
-      "in_daodan": "not measured"
+      "note": "Only the web service publishes a port. The images are built first, or pulled from the registry of REPO: one of the two, not both. fluentd/Docker-Compose/README.md:29 gives the same command with -d, detached.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "fluentd/Docker-Compose/README.md:29"
+      ]
     },
     {
       "kind": "starts",
       "unit": null,
       "whole_system": true,
+      "targets": [
+        "cart",
+        "catalogue",
+        "user",
+        "com.instana:shipping",
+        "ratings/html",
+        "payment",
+        "dispatch",
+        "web",
+        "mongo",
+        "mysql",
+        "load-gen"
+      ],
       "interface": "Storefront",
       "root": ".",
       "argv": [
@@ -129,6 +157,18 @@
       "kind": "builds",
       "unit": null,
       "whole_system": true,
+      "targets": [
+        "cart",
+        "catalogue",
+        "user",
+        "com.instana:shipping",
+        "ratings/html",
+        "payment",
+        "dispatch",
+        "web",
+        "mongo",
+        "mysql"
+      ],
       "root": ".",
       "argv": [
         "docker-compose",
@@ -169,6 +209,18 @@
       "kind": "builds",
       "unit": null,
       "whole_system": true,
+      "targets": [
+        "cart",
+        "catalogue",
+        "user",
+        "com.instana:shipping",
+        "ratings/html",
+        "payment",
+        "dispatch",
+        "web",
+        "mongo",
+        "mysql"
+      ],
       "root": ".",
       "argv": [
         "docker-compose",
@@ -216,6 +268,18 @@
       "kind": "prepares",
       "unit": null,
       "whole_system": true,
+      "targets": [
+        "cart",
+        "catalogue",
+        "user",
+        "com.instana:shipping",
+        "ratings/html",
+        "payment",
+        "dispatch",
+        "web",
+        "mongo",
+        "mysql"
+      ],
       "root": ".",
       "argv": [
         "docker-compose",
@@ -654,13 +718,10 @@
         "mvn",
         "spring-boot:run"
       ],
-      "source": "proposal",
-      "grade": "proposto",
-      "rests_on": [
-        "shipping/pom.xml:73",
-        "shipping/src/main/java/com/instana/robotshop/shipping/ShippingServiceApplication.java:37"
-      ],
-      "why": "the pom declares spring-boot-maven-plugin, whose documented goal spring-boot:run starts the application's main class from the source, without the jar the declared start needs.",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "shipping/pom.xml:73",
+      "has": "<artifactId>spring-boot-maven-plugin</artifactId>",
       "port": 8080,
       "port_in": "web/default.conf.template:73",
       "needs": {
@@ -696,7 +757,7 @@
         ]
       },
       "what": "Starts the shipping API from the source, with the goal of the Spring Boot plugin.",
-      "note": "Outside the image CART_ENDPOINT has no port unless it is set (cart:8080 comes from the Dockerfile).",
+      "note": "The pom declares the plugin, and spring-boot:run is the plugin's documented goal; no file of the project writes the command. Outside the image CART_ENDPOINT has no port unless it is set (cart:8080 comes from the Dockerfile).",
       "in_daodan": "not measured"
     },
     {
@@ -794,15 +855,10 @@
         "up",
         "ratings"
       ],
-      "source": "proposal",
-      "grade": "proposto",
-      "rests_on": [
-        "docker-compose.yaml:97",
-        "ratings/Dockerfile:4",
-        "ratings/Dockerfile:19",
-        "ratings/html/.htaccess:9"
-      ],
-      "why": "ratings/Dockerfile has no CMD and no ENTRYPOINT: the service runs as the Apache of its base image, with html/ copied to the document root and mod_rewrite on; the Compose service ratings is the only thing in the project that says how it runs.",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "docker-compose.yaml:97",
+      "has": "ratings:",
       "port": 80,
       "port_in": "web/default.conf.template:81",
       "needs": {
@@ -846,7 +902,7 @@
         ]
       },
       "what": "Starts the ratings service, and the MySQL it depends on, in the Compose containers.",
-      "note": "Port 80 is inside the Compose network: the service publishes none. Compose starts mysql with it (depends_on) but not catalogue, which the rating of a product needs.",
+      "note": "Compose's own command on one service. ratings/Dockerfile has no CMD and no ENTRYPOINT: the service runs as the Apache of its base image (ratings/Dockerfile:4). Port 80 is inside the Compose network: the service publishes none. Compose starts mysql with it (depends_on) but not catalogue, which the rating of a product needs.",
       "in_daodan": "not measured"
     },
     {
@@ -1278,7 +1334,7 @@
         ]
       },
       "what": "Runs the load generator's image with the options given on the command line.",
-      "note": "Options: -e errors, -d in the background and silent, -n clients, -t run time, -h target host. The image comes from ./build.sh or from the registry of REPO.",
+      "note": "Options: -e errors, -d in the background and silent, -n clients, -t run time, -h target host. The image comes from ./build.sh or from the registry of REPO. load-gen/README.md:64 gives an example with -h, -n 10 and -t 1h30m.",
       "in_daodan": "not measured"
     },
     {
@@ -1758,14 +1814,10 @@
         "up",
         "mongodb"
       ],
-      "source": "proposal",
-      "grade": "proposto",
-      "rests_on": [
-        "docker-compose.yaml:3",
-        "mongo/Dockerfile:1",
-        "mongo/Dockerfile:3"
-      ],
-      "why": "mongo/Dockerfile has no CMD and no ENTRYPOINT: the database runs as its base image mongo:5, whose entrypoint loads the two scripts at the first start; the Compose service mongodb is the only thing in the project that says how it runs.",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "docker-compose.yaml:3",
+      "has": "mongodb:",
       "port": 27017,
       "port_in": "catalogue/server.js:157",
       "needs": {
@@ -1787,7 +1839,7 @@
         ]
       },
       "what": "Starts MongoDB with the sample catalogue and users in the Compose container.",
-      "note": "Port 27017 is inside the Compose network: the service publishes none.",
+      "note": "Compose's own command on one service. mongo/Dockerfile has no CMD and no ENTRYPOINT: the entrypoint of its base image mongo:5 loads the two scripts at the first start (mongo/Dockerfile:3). Port 27017 is inside the Compose network: the service publishes none.",
       "in_daodan": "not measured"
     },
     {
@@ -1799,14 +1851,10 @@
         "up",
         "mysql"
       ],
-      "source": "proposal",
-      "grade": "proposto",
-      "rests_on": [
-        "docker-compose.yaml:72",
-        "mysql/Dockerfile:1",
-        "mysql/Dockerfile:14"
-      ],
-      "why": "mysql/Dockerfile has no CMD and no ENTRYPOINT: the database runs as its base image mysql:5.7, whose entrypoint loads the scripts at the first start; the Compose service mysql is the only thing in the project that says how it runs.",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "docker-compose.yaml:72",
+      "has": "mysql:",
       "port": 3306,
       "port_in": "K8s/helm/templates/mysql-service.yaml:10",
       "needs": {
@@ -1828,7 +1876,7 @@
         ]
       },
       "what": "Starts MySQL with the database of the cities and that of the ratings in the Compose container.",
-      "note": "The first start loads the compressed dump and takes a while; the service publishes no port and gets the NET_ADMIN capability. Port 3306 is declared by K8s/helm/templates/mysql-service.yaml:10, mysql-deployment.yaml:29 and DCOS/manifest/mysql.json:10.",
+      "note": "Compose's own command on one service. mysql/Dockerfile has no CMD and no ENTRYPOINT: the entrypoint of its base image mysql:5.7 loads the scripts at the first start (mysql/Dockerfile:14). The first start loads the compressed dump and takes a while; the service publishes no port and gets the NET_ADMIN capability. Port 3306 is declared by K8s/helm/templates/mysql-service.yaml:10, mysql-deployment.yaml:29 and DCOS/manifest/mysql.json:10.",
       "in_daodan": "not measured"
     },
     {
@@ -1847,8 +1895,20 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "starts",
+      "kind": "deploys",
       "unit": "robot-shop",
+      "targets": [
+        "cart",
+        "catalogue",
+        "user",
+        "com.instana:shipping",
+        "ratings/html",
+        "payment",
+        "dispatch",
+        "web",
+        "mongo",
+        "mysql"
+      ],
       "root": "K8s/helm",
       "argv": [
         "helm",
@@ -1889,8 +1949,20 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "starts",
+      "kind": "deploys",
       "unit": "robot-shop",
+      "targets": [
+        "cart",
+        "catalogue",
+        "user",
+        "com.instana:shipping",
+        "ratings/html",
+        "payment",
+        "dispatch",
+        "web",
+        "mongo",
+        "mysql"
+      ],
       "root": "K8s/helm",
       "argv": [
         "helm",
@@ -1939,12 +2011,24 @@
         ]
       },
       "what": "Installs the shop on a Kubernetes cluster with Helm 3.",
-      "note": "It installs the published images robotshop/rs-*:latest, not this checkout.",
+      "note": "It installs the published images robotshop/rs-*:latest, not this checkout. The README's --set options change the image registry and version, the pod security policy, the payment gateway and the end-user monitoring (K8s/helm/README.md:23 to 60).",
       "in_daodan": "not measured"
     },
     {
-      "kind": "starts",
+      "kind": "deploys",
       "unit": "robot-shop",
+      "targets": [
+        "cart",
+        "catalogue",
+        "user",
+        "com.instana:shipping",
+        "ratings/html",
+        "payment",
+        "dispatch",
+        "web",
+        "mongo",
+        "mysql"
+      ],
       "root": "K8s",
       "argv": [
         "helm",
@@ -2013,6 +2097,1261 @@
       "what": "Installs the shop on OpenShift 3 or Minishift with Helm 3.",
       "note": "It installs the published images, not this checkout. For OpenShift 4 the README gives other steps (OpenShift/README.md:39).",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "targets": [
+        "cart",
+        "catalogue",
+        "user",
+        "com.instana:shipping",
+        "ratings/html",
+        "payment",
+        "dispatch",
+        "web",
+        "mongo",
+        "mysql"
+      ],
+      "root": ".",
+      "argv": [
+        "docker-compose",
+        "push"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:42",
+      "has": "docker-compose push",
+      "from_docs": true,
+      "what": "Pushes the ten images of the shop to the registry of REPO.",
+      "in_daodan": "not measured",
+      "configured_in": "docker-compose.yaml:6",
+      "needs": {
+        "env": [
+          {
+            "name": "REPO",
+            "at": "docker-compose.yaml:6"
+          },
+          {
+            "name": "TAG",
+            "at": "docker-compose.yaml:6"
+          }
+        ],
+        "files": [
+          {
+            "name": ".env",
+            "at": "README.md:25"
+          }
+        ],
+        "commands": [
+          {
+            "name": "docker-compose build",
+            "at": "README.md:36"
+          }
+        ],
+        "tools": [
+          {
+            "name": "docker-compose",
+            "at": "README.md:25"
+          }
+        ]
+      },
+      "note": "The README asks for it only when .env was changed to name another registry (README.md:39). No file signs in to the registry."
+    },
+    {
+      "kind": "deploys",
+      "unit": "load-gen",
+      "root": "load-gen",
+      "argv": [
+        "./build.sh",
+        "push"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "load-gen/build.sh:11",
+      "has": "if [ \"$1\" = \"push\" ]",
+      "what": "When called with push, publish both the versioned and the unqualified rs-load image tags (load-gen/build.sh:14-15).",
+      "in_daodan": "not measured",
+      "also_in": [
+        "load-gen/README.md:6",
+        "README.md:98"
+      ],
+      "configured_in": "load-gen/build.sh:14",
+      "needs": {
+        "env": [
+          {
+            "name": "REPO",
+            "at": "load-gen/build.sh:4"
+          },
+          {
+            "name": "TAG",
+            "at": "load-gen/build.sh:4"
+          }
+        ],
+        "files": [
+          {
+            "name": "../.env",
+            "at": "load-gen/build.sh:4"
+          }
+        ],
+        "tools": [
+          {
+            "name": "docker",
+            "at": "load-gen/build.sh:14"
+          }
+        ]
+      },
+      "note": "The two pushes are at lines 14 and 15 of the script. No file signs in to the registry."
+    },
+    {
+      "kind": "deploys",
+      "unit": "fluentd",
+      "root": "fluentd",
+      "argv": [
+        "./build.sh",
+        "push"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "fluentd/build.sh:10",
+      "has": "docker push \"$IMAGE_NAME\"",
+      "what": "Builds the image robotshop/fluentd:elastic of the log shipper and pushes it.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "fluentd/build.sh:10"
+          }
+        ]
+      },
+      "note": "The script pushes only with the argument push (fluentd/build.sh:8). No file signs in to the registry."
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "targets": [
+        "cart",
+        "catalogue",
+        "user",
+        "com.instana:shipping",
+        "ratings/html",
+        "payment",
+        "dispatch",
+        "web",
+        "mongo",
+        "mysql"
+      ],
+      "root": "Swarm",
+      "argv": [
+        "docker",
+        "stack",
+        "deploy",
+        "robot-shop",
+        "-c",
+        "../docker-compose.yaml"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Swarm/deploy.sh:15",
+      "has": "docker stack deploy robot-shop -c ../docker-compose.yaml",
+      "what": "Deploys the shop as the stack robot-shop on the Docker Swarm of create-swarm.sh.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "inside": "Swarm/deploy.sh",
+      "port": 8080,
+      "port_in": "Swarm/deploy.sh:24",
+      "before": [
+        {
+          "root": "Swarm",
+          "argv": [
+            "./create-swarm.sh",
+            "local"
+          ],
+          "declared_in": "Swarm/create-swarm.sh:6"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "REPO",
+            "at": "Swarm/deploy.sh:7"
+          },
+          {
+            "name": "TAG",
+            "at": "Swarm/deploy.sh:7"
+          }
+        ],
+        "files": [
+          {
+            "name": "../.env",
+            "at": "Swarm/deploy.sh:7"
+          }
+        ],
+        "services": [
+          {
+            "name": "the docker machine master",
+            "at": "Swarm/deploy.sh:13"
+          }
+        ],
+        "tools": [
+          {
+            "name": "docker",
+            "at": "Swarm/deploy.sh:15"
+          },
+          {
+            "name": "docker-machine",
+            "at": "Swarm/deploy.sh:13"
+          }
+        ]
+      },
+      "note": "The script first exports the variables of .env and points docker at the machine master. docker stack deploy does not build: it runs the images of the registry of REPO."
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "targets": [
+        "cart",
+        "catalogue",
+        "user",
+        "com.instana:shipping",
+        "payment",
+        "dispatch",
+        "web",
+        "mongo",
+        "mysql"
+      ],
+      "root": "DCOS/manifest",
+      "argv": [
+        "dcos",
+        "marathon",
+        "app",
+        "add",
+        "$i"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "DCOS/deploy.sh:4",
+      "has": "dcos marathon app add $i",
+      "what": "Submits each Marathon manifest of the folder to DC/OS.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "shell": true,
+      "inside": "DCOS/deploy.sh",
+      "needs": {
+        "services": [
+          {
+            "name": "a DC/OS cluster",
+            "at": "README.md:72"
+          }
+        ],
+        "tools": [
+          {
+            "name": "dcos",
+            "at": "DCOS/deploy.sh:4"
+          }
+        ]
+      },
+      "note": "A loop over *.json: eleven manifests. There is none for ratings, and mysql.json names the image rs-shipping-db, which Compose does not build (DCOS/manifest/mysql.json:18). The script has no execute permission in the repository."
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "root": "K8s",
+      "argv": [
+        "kubectl",
+        "-n",
+        "robot-shop",
+        "apply",
+        "-f",
+        "resource-quota.yaml"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "K8s/README.md:19",
+      "has": "kubectl -n robot-shop apply -f resource-quota.yaml",
+      "what": "Apply the namespace quota.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "from_docs": true,
+      "configured_in": "K8s/resource-quota.yaml:1",
+      "needs": {
+        "services": [
+          {
+            "name": "a Kubernetes cluster",
+            "at": "README.md:77"
+          }
+        ],
+        "tools": [
+          {
+            "name": "kubectl",
+            "at": "K8s/README.md:19"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "root": "K8s",
+      "argv": [
+        "kubectl",
+        "-n",
+        "robot-shop",
+        "apply",
+        "-f",
+        "Istio/gateway.yaml"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "K8s/README.md:31",
+      "has": "kubectl -n robot-shop apply -f Istio/gateway.yaml",
+      "what": "Applies the Istio gateway and the route to the web service.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "from_docs": true,
+      "configured_in": "K8s/Istio/gateway.yaml:3",
+      "port": 80,
+      "port_in": "K8s/Istio/gateway.yaml:11",
+      "needs": {
+        "services": [
+          {
+            "name": "a Kubernetes cluster with Istio",
+            "at": "K8s/README.md:28"
+          }
+        ],
+        "tools": [
+          {
+            "name": "kubectl",
+            "at": "K8s/README.md:31"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": "load-gen",
+      "root": ".",
+      "argv": [
+        "kubectl",
+        "-n",
+        "robot-shop",
+        "apply",
+        "-f",
+        "K8s/load-deployment.yaml"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "load-gen/README.md:46",
+      "has": "kubectl -n robot-shop apply -f K8s/load-deployment.yaml",
+      "what": "Deploys the load generator to the cluster.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "configured_in": "K8s/load-deployment.yaml:28",
+      "needs": {
+        "services": [
+          {
+            "name": "a Kubernetes cluster",
+            "at": "README.md:77"
+          }
+        ],
+        "tools": [
+          {
+            "name": "kubectl",
+            "at": "load-gen/README.md:46"
+          }
+        ]
+      },
+      "note": "It runs the published image robotshop/rs-load:latest, not this checkout."
+    },
+    {
+      "kind": "starts",
+      "unit": "payment",
+      "root": "payment",
+      "argv": [
+        "docker-compose",
+        "up"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "payment/docker-compose.yaml:8",
+      "has": "payment:",
+      "port": 8080,
+      "port_in": "payment/docker-compose.yaml:15",
+      "ports": [
+        {
+          "service": "payment",
+          "port": 8080,
+          "port_in": "payment/docker-compose.yaml:15"
+        },
+        {
+          "service": "rabbitmq",
+          "port": 15672,
+          "port_in": "payment/docker-compose.yaml:7"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "docker-compose",
+            "at": "README.md:25"
+          }
+        ]
+      },
+      "what": "Builds and starts the payment service with a RabbitMQ of its own.",
+      "note": "Compose's own command on the file of the folder: no document writes it. RabbitMQ is 3.7, and port 15672 is its management page. user and cart are not in the file, so a payment is refused with 500 at the check of the user (payment/payment.py:64).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "dispatch",
+      "targets": [
+        "dispatch",
+        "payment"
+      ],
+      "root": "dispatch",
+      "argv": [
+        "docker-compose",
+        "up"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "dispatch/docker-compose.yaml:20",
+      "has": "dispatch:",
+      "port": 8080,
+      "port_in": "dispatch/docker-compose.yaml:17",
+      "ports": [
+        {
+          "service": "payment",
+          "port": 8080,
+          "port_in": "dispatch/docker-compose.yaml:17"
+        },
+        {
+          "service": "rabbitmq",
+          "port": 15672,
+          "port_in": "dispatch/docker-compose.yaml:7"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "docker-compose",
+            "at": "README.md:25"
+          }
+        ]
+      },
+      "what": "Builds and starts dispatch and payment with a RabbitMQ of their own.",
+      "note": "Compose's own command on the file of the folder: no document writes it. The port is that of payment: dispatch listens on none. The images are tagged steveww/rs-*.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "load-gen",
+      "root": ".",
+      "argv": [
+        "docker",
+        "run",
+        "-d",
+        "--rm",
+        "--name=loadgen",
+        "--network=host",
+        "-e",
+        "HOST=http://host:8080/",
+        "-e",
+        "NUM_CLIENTS=5",
+        "-e",
+        "RUN_TIME=1h30m",
+        "-e",
+        "ERROR=1",
+        "-e",
+        "SILENT=1",
+        "robotshop/rs-load"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "load-gen/README.md:20",
+      "has": "$ docker run \\",
+      "from_docs": true,
+      "needs": {
+        "services": [
+          {
+            "name": "the shop on HOST",
+            "at": "load-gen/README.md:17"
+          }
+        ],
+        "tools": [
+          {
+            "name": "docker",
+            "at": "load-gen/README.md:20"
+          }
+        ]
+      },
+      "what": "Runs the published image of the load generator on the host's network.",
+      "note": "The command spans lines 20 to 30 of the README; http://host:8080/ is an example address. It runs the image of Docker Hub, not this checkout.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "./pullbaseimages.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "pullbaseimages.sh:9",
+      "has": "docker pull $IMAGE",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "pullbaseimages.sh:9"
+          }
+        ]
+      },
+      "what": "Pulls the base image of every Dockerfile of the repository.",
+      "note": "The script reads the FROM lines only: the image composer, of COPY --from, is not among them (ratings/Dockerfile:21). No document calls it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "ratings/html",
+      "root": "ratings/html",
+      "argv": [
+        "apt-get",
+        "update",
+        "&&",
+        "apt-get",
+        "install",
+        "-yqq",
+        "unzip",
+        "libzip-dev",
+        "&&",
+        "docker-php-ext-install",
+        "pdo_mysql",
+        "opcache",
+        "zip"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ratings/Dockerfile:6",
+      "has": "RUN apt-get update && apt-get install -yqq unzip libzip-dev",
+      "shell": true,
+      "what": "Installs the system packages and the PHP extensions the ratings service needs.",
+      "note": "A RUN step of the image php:7.4-apache, on lines 6 and 7: docker-php-ext-install is a script of that image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "ratings/html",
+      "root": "ratings/html",
+      "argv": [
+        "a2enmod",
+        "rewrite",
+        "&&",
+        "a2enmod",
+        "status"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ratings/Dockerfile:15",
+      "has": "RUN a2enmod rewrite && a2enmod status",
+      "shell": true,
+      "what": "Turns on the Apache modules rewrite, which ratings/html/.htaccess uses, and status.",
+      "note": "A RUN step of the image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "com.instana:shipping",
+      "root": "shipping",
+      "argv": [
+        "apt-get",
+        "update",
+        "&&",
+        "apt-get",
+        "-y",
+        "install",
+        "maven"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "shipping/Dockerfile:6",
+      "has": "RUN apt-get update && apt-get -y install maven",
+      "shell": true,
+      "what": "Installs Maven, which the build of shipping needs.",
+      "note": "A RUN step of the build stage, on debian:10: the repository has no Maven wrapper.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "web",
+      "root": "web",
+      "argv": [
+        "apk",
+        "add",
+        "--update",
+        "--no-cache",
+        "wget"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "web/Dockerfile:6",
+      "has": "RUN apk add --update --no-cache wget",
+      "what": "Installs wget, with which the build downloads nginx's tracing module.",
+      "note": "A RUN step of the build stage, on alpine. The download at lines 10 to 21 happens only when the build argument KEY is set.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "mysql",
+      "root": "mysql",
+      "argv": [
+        "./convert.sh",
+        "<cities CSV file>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "mysql/convert.sh:7",
+      "has": "File required as first arg",
+      "needs": {
+        "files": [
+          {
+            "name": "a CSV of cities, which is not in the repository",
+            "at": "mysql/convert.sh:26"
+          }
+        ],
+        "tools": [
+          {
+            "name": "awk",
+            "at": "mysql/convert.sh:13"
+          }
+        ]
+      },
+      "what": "Turns a CSV file of cities into INSERT statements for the table cities.",
+      "note": "It prints the statements. No document calls it: the rows are already in the dump mysql/scripts/10-dump.sql.gz.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "fluentd",
+      "root": "fluentd",
+      "argv": [
+        "./build.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "fluentd/build.sh:6",
+      "has": "docker build -t \"$IMAGE_NAME\" .",
+      "also_in": [
+        "fluentd/README.md:7"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "fluentd/build.sh:6"
+          }
+        ]
+      },
+      "what": "Builds the image of the log shipper, Fluentd with the plugins for Elasticsearch and Kubernetes.",
+      "note": "It builds nothing of the shop: neither the Compose files nor the chart use the image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "fluentd",
+      "root": "fluentd/Docker-Compose",
+      "argv": [
+        "./run.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "fluentd/Docker-Compose/README.md:5",
+      "has": "Start `fluentd` in a Docker container using the `run.sh` script.",
+      "from_docs": true,
+      "configured_in": "fluentd/Docker-Compose/run.sh:5",
+      "interface": "Log shipper",
+      "port": 24224,
+      "port_in": "fluentd/Docker-Compose/run.sh:9",
+      "needs": {
+        "files": [
+          {
+            "name": "fluent.conf with the account of the log server",
+            "at": "fluentd/Docker-Compose/README.md:3"
+          }
+        ],
+        "tools": [
+          {
+            "name": "docker",
+            "at": "fluentd/Docker-Compose/run.sh:5"
+          }
+        ]
+      },
+      "what": "Runs the log shipper in a container that receives the logs of the other containers.",
+      "note": "It starts nothing of the shop. The containers of the shop use it only after docker-compose.yaml is edited by hand (fluentd/Docker-Compose/README.md:9).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "fluentd",
+      "root": "fluentd/Kubernetes",
+      "argv": [
+        "kubectl",
+        "apply",
+        "-f",
+        "fluentd.yaml"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "fluentd/Kubernetes/README.md:8",
+      "has": "$ kubectl apply -f fluentd.yaml",
+      "from_docs": true,
+      "configured_in": "fluentd/Kubernetes/fluentd.yaml:93",
+      "needs": {
+        "services": [
+          {
+            "name": "a Kubernetes cluster",
+            "at": "README.md:77"
+          }
+        ],
+        "files": [
+          {
+            "name": "fluentd.yaml with the account of the log server",
+            "at": "fluentd/Kubernetes/README.md:3"
+          }
+        ],
+        "tools": [
+          {
+            "name": "kubectl",
+            "at": "fluentd/Kubernetes/README.md:8"
+          }
+        ]
+      },
+      "what": "Deploys the log shipper to the cluster as a DaemonSet, in the namespace logging.",
+      "note": "The DaemonSet runs the published image robotshop/fluentd:elastic, not a build of this checkout.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": "Swarm",
+      "argv": [
+        "./create-swarm.sh",
+        "local"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Swarm/create-swarm.sh:6",
+      "has": "[local|aws]",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker-machine",
+            "at": "Swarm/create-swarm.sh:32"
+          },
+          {
+            "name": "virtualbox",
+            "at": "Swarm/create-swarm.sh:12"
+          },
+          {
+            "name": "docker",
+            "at": "Swarm/create-swarm.sh:49"
+          }
+        ]
+      },
+      "what": "Creates three machines with Docker Machine and joins them in a Docker Swarm.",
+      "note": "With the argument aws the driver is amazonec2, with its default type of machine: the branch with t2.medium at line 27 never runs, because line 25 compares the driver with aws. The argument is required.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": "Swarm",
+      "argv": [
+        "./instana-agent.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Swarm/instana-agent.sh:12",
+      "has": "docker run \\",
+      "needs": {
+        "services": [
+          {
+            "name": "the Docker machines",
+            "at": "Swarm/instana-agent.sh:8"
+          }
+        ],
+        "tools": [
+          {
+            "name": "docker",
+            "at": "Swarm/instana-agent.sh:12"
+          },
+          {
+            "name": "docker-machine",
+            "at": "Swarm/instana-agent.sh:11"
+          }
+        ]
+      },
+      "what": "Runs the Instana agent in a container on every Docker machine.",
+      "note": "The key and the endpoint are written by hand in the script before it runs (Swarm/instana-agent.sh:3). It deploys the monitoring, not the shop.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": "OpenShift",
+      "argv": [
+        "./setup.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "OpenShift/README.md:9",
+      "has": "run the `setup.sh` script",
+      "from_docs": true,
+      "configured_in": "OpenShift/setup.sh:6",
+      "needs": {
+        "services": [
+          {
+            "name": "an OpenShift 3 cluster or Minishift",
+            "at": "OpenShift/README.md:11"
+          }
+        ],
+        "tools": [
+          {
+            "name": "oc",
+            "at": "OpenShift/setup.sh:5"
+          }
+        ]
+      },
+      "what": "Creates the OpenShift project robot-shop and gives its default account the permissions the containers need.",
+      "note": "It signs in as the cluster administrator, then as developer.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "robot-shop",
+      "targets": [
+        "cart",
+        "catalogue",
+        "user",
+        "com.instana:shipping",
+        "ratings/html",
+        "payment",
+        "dispatch",
+        "web",
+        "mongo",
+        "mysql"
+      ],
+      "root": "K8s",
+      "argv": [
+        "helm",
+        "install",
+        "robot-shop",
+        "--set",
+        "openshift=true",
+        "-n",
+        "robot-shop",
+        "helm"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "OpenShift/README.md:44",
+      "has": "helm install robot-shop --set openshift=true -n robot-shop helm",
+      "from_docs": true,
+      "configured_in": "K8s/helm/values.yaml:23",
+      "port": 8080,
+      "port_in": "K8s/helm/templates/web-service.yaml:10",
+      "before": [
+        {
+          "root": "K8s",
+          "argv": [
+            "oc",
+            "adm",
+            "new-project",
+            "robot-shop"
+          ],
+          "declared_in": "OpenShift/README.md:40"
+        },
+        {
+          "root": "K8s",
+          "argv": [
+            "oc",
+            "adm",
+            "policy",
+            "add-scc-to-user",
+            "anyuid",
+            "-z",
+            "default",
+            "-n",
+            "robot-shop"
+          ],
+          "declared_in": "OpenShift/README.md:41"
+        },
+        {
+          "root": "K8s",
+          "argv": [
+            "oc",
+            "adm",
+            "policy",
+            "add-scc-to-user",
+            "privileged",
+            "-z",
+            "default",
+            "-n",
+            "robot-shop"
+          ],
+          "declared_in": "OpenShift/README.md:42"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "KUBECONFIG",
+            "at": "OpenShift/README.md:39"
+          }
+        ],
+        "services": [
+          {
+            "name": "an OpenShift 4 cluster",
+            "at": "OpenShift/README.md:36"
+          }
+        ],
+        "tools": [
+          {
+            "name": "helm 3",
+            "at": "OpenShift/README.md:44"
+          },
+          {
+            "name": "oc",
+            "at": "OpenShift/README.md:40"
+          }
+        ]
+      },
+      "what": "Installs the shop on OpenShift 4 with Helm 3.",
+      "note": "It installs the published images, not this checkout.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "robot-shop",
+      "targets": [
+        "cart",
+        "catalogue",
+        "user",
+        "com.instana:shipping",
+        "ratings/html",
+        "payment",
+        "dispatch",
+        "web",
+        "mongo",
+        "mysql"
+      ],
+      "root": "K8s",
+      "argv": [
+        "helm",
+        "install",
+        "robot-shop",
+        "--set",
+        "openshift=true",
+        "helm"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "K8s/helm/README.md:80",
+      "has": "$ helm install robot-shop --set openshift=true helm",
+      "from_docs": true,
+      "configured_in": "K8s/helm/values.yaml:23",
+      "port": 8080,
+      "port_in": "K8s/helm/templates/web-service.yaml:10",
+      "needs": {
+        "services": [
+          {
+            "name": "Minishift",
+            "at": "K8s/helm/README.md:75"
+          }
+        ],
+        "tools": [
+          {
+            "name": "helm 3",
+            "at": "K8s/helm/README.md:11"
+          }
+        ]
+      },
+      "what": "Installs the shop on Minishift, in the current project.",
+      "note": "The last word is the folder of the chart, so the command runs in K8s. It installs the published images, not this checkout.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "targets": [
+        "cart",
+        "catalogue",
+        "dispatch",
+        "payment",
+        "ratings/html",
+        "com.instana:shipping",
+        "user",
+        "web"
+      ],
+      "root": ".",
+      "argv": [
+        "K8s/autoscale.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "load-gen/README.md:58",
+      "has": "$ K8s/autoscale.sh",
+      "from_docs": true,
+      "also_in": [
+        "K8s/README.md:24"
+      ],
+      "configured_in": "K8s/autoscale.sh:8",
+      "needs": {
+        "services": [
+          {
+            "name": "a Kubernetes cluster",
+            "at": "README.md:77"
+          },
+          {
+            "name": "metrics-server in the cluster",
+            "at": "load-gen/README.md:49"
+          }
+        ],
+        "tools": [
+          {
+            "name": "kubectl",
+            "at": "K8s/autoscale.sh:8"
+          }
+        ]
+      },
+      "what": "Gives eight deployments of the shop a horizontal autoscaler, from one to two pods at 50% of CPU.",
+      "note": "The script runs kubectl autoscale on each deployment in the namespace robot-shop.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "fluentd",
+      "root": "fluentd",
+      "argv": [
+        "apk",
+        "update",
+        "&&",
+        "apk",
+        "add",
+        "--virtual",
+        ".build-dependencies",
+        "build-base",
+        "ruby-dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "fluentd/Dockerfile:3",
+      "has": "RUN apk update",
+      "shell": true,
+      "what": "Installs the compiler and the Ruby headers the gems of the log shipper need.",
+      "note": "A RUN step of the image, on the base image fluentd with no version.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "fluentd",
+      "root": "fluentd",
+      "argv": [
+        "fluent-gem",
+        "install",
+        "fluent-plugin-elasticsearch",
+        "&&",
+        "fluent-gem",
+        "install",
+        "fluent-plugin-kubernetes_metadata_filter",
+        "&&",
+        "fluent-gem",
+        "install",
+        "fluent-plugin-multi-format-parser"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "fluentd/Dockerfile:6",
+      "has": "RUN fluent-gem install fluent-plugin-elasticsearch",
+      "shell": true,
+      "what": "Installs the three Fluentd plugins of the log shipper: the Elasticsearch output, the Kubernetes metadata and the parser of several formats.",
+      "note": "A RUN step of the image, on the base image fluentd with no version. The gems have no version either.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": "DCOS",
+      "argv": [
+        "dcos",
+        "marathon",
+        "app",
+        "remove",
+        "robotshop/cart"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "DCOS/destroy.sh:3",
+      "has": "dcos marathon app remove robotshop/cart",
+      "what": "Removes the services of the shop from DC/OS one by one; the lines after it name the other services.",
+      "in_daodan": "not measured",
+      "note": "The databases are removed too. Their manifests declare no volumes, so the users, the orders and the ratings kept in them are lost."
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "docker-compose",
+        "down"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "fluentd/Docker-Compose/README.md:27",
+      "has": "docker-compose down",
+      "from_docs": true,
+      "what": "Stops the shop and removes its containers, before it is started again with the fluentd logging.",
+      "in_daodan": "not measured",
+      "note": "docker-compose.yaml declares no volumes, so the users, the carts and the orders kept in the databases are lost. The next start loads the initial data again."
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "kubectl",
+        "get",
+        "svc",
+        "web"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:92",
+      "has": "kubectl get svc web",
+      "from_docs": true,
+      "also_in": [
+        "README.md:91"
+      ],
+      "what": "Shows the port of the web service on Minikube; the line before prints the address.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "kubectl",
+        "-n",
+        "istio-system",
+        "get",
+        "svc",
+        "istio-ingressgateway"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "K8s/README.md:37",
+      "has": "kubectl -n istio-system get svc istio-ingressgateway",
+      "from_docs": true,
+      "what": "Shows the address of the Istio gateway of the shop.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "oc",
+        "get",
+        "svc",
+        "web"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "OpenShift/README.md:27",
+      "has": "oc get svc web",
+      "from_docs": true,
+      "also_in": [
+        "OpenShift/README.md:25"
+      ],
+      "what": "Shows the port of the web service on OpenShift; the line before prints the address of Minishift.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "kubectl",
+        "-n",
+        "kube-system",
+        "get",
+        "deployment"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "load-gen/README.md:52",
+      "has": "kubectl -n kube-system get deployment",
+      "from_docs": true,
+      "what": "Lists the system deployments, to see that the metrics server which autoscaling needs is installed.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "curl",
+        "http://<host>:8080/api/cart/metrics"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:125",
+      "has": "curl http://<host>:8080/api/cart/metrics",
+      "from_docs": true,
+      "also_in": [
+        "README.md:126"
+      ],
+      "what": "Reads the metrics of the cart service; the next line reads those of the payment service.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "robot-shop",
+      "root": "K8s/helm",
+      "argv": [
+        "kubectl",
+        "taint",
+        "node",
+        "<node_name>",
+        "pool_0=true:NoSchedule"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "K8s/helm/README.md:174",
+      "has": "kubectl taint node <node_name> pool_0=true:NoSchedule",
+      "from_docs": true,
+      "also_in": [
+        "K8s/helm/README.md:175",
+        "K8s/helm/README.md:180",
+        "K8s/helm/README.md:181"
+      ],
+      "what": "Reserves a node of the cluster for the pods that tolerate its taint; the example uses two node pools and two effects.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -2040,11 +3379,11 @@
       "set_in": [
         {
           "where": "env file",
-          "at": ".env",
+          "at": ".env:2",
           "how": "literal"
         }
       ],
-      "what": "The registry, or the namespace, of the images rs-* that Compose builds, pulls and starts."
+      "what": "The registry, or the namespace, of the images rs-* that Compose builds, pulls, pushes and starts; .env sets robotshop, the project's namespace on Docker Hub."
     },
     {
       "name": "TAG",
@@ -2070,28 +3409,42 @@
       "set_in": [
         {
           "where": "env file",
-          "at": ".env",
+          "at": ".env:3",
           "how": "literal"
         }
       ],
-      "what": "The version of the images rs-*."
+      "what": "The version of the images rs-*; .env sets 2.1.0."
     },
     {
       "name": "INSTANA_AGENT_KEY",
       "secret": true,
-      "units": [],
+      "units": [
+        "web"
+      ],
       "used_for": [
-        "builds"
+        "builds",
+        "release"
       ],
       "read_in": "docker-compose.yaml:147",
       "also_in": [
-        "web/Dockerfile:10"
+        "Swarm/instana-agent.sh:24"
       ],
       "required": false,
       "feature": "request tracing in nginx",
       "default_in": null,
-      "set_in": [],
-      "what": "The key of the Instana agent, passed as the argument KEY to the build of web to download nginx's tracing module; the README says to export it before the build (README.md:30)."
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "README.md:30",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "Swarm/instana-agent.sh:24",
+          "how": "reference"
+        }
+      ],
+      "what": "The key of the Instana agent: Compose passes it as the argument KEY to the build of web, which downloads nginx's tracing module with it, and the README says to export it before the build. Swarm/instana-agent.sh gives it to the agent's container."
     },
     {
       "name": "CATALOGUE_HOST",
@@ -2610,7 +3963,7 @@
         "load-gen/entrypoint.sh:43"
       ],
       "required": true,
-      "default_in": "load-gen/Dockerfile:4",
+      "default_in": null,
       "set_in": [
         {
           "where": "dockerfile",
@@ -2630,6 +3983,11 @@
         {
           "where": "deployment",
           "at": "K8s/load-deployment.yaml:20",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "load-gen/README.md:25",
           "how": "literal"
         }
       ],
@@ -2665,6 +4023,11 @@
           "where": "deployment",
           "at": "K8s/load-deployment.yaml:22",
           "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "load-gen/README.md:26",
+          "how": "literal"
         }
       ],
       "what": "How many simulated users; the script exits when it is not a number."
@@ -2691,6 +4054,11 @@
           "where": "script",
           "at": "load-gen/load-gen.sh:102",
           "how": "reference"
+        },
+        {
+          "where": "docs",
+          "at": "load-gen/README.md:27",
+          "how": "literal"
         }
       ],
       "what": "How long the load runs, in the form 2h42m; 0 means for ever."
@@ -2721,6 +4089,11 @@
         {
           "where": "deployment",
           "at": "K8s/load-deployment.yaml:24",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "load-gen/README.md:29",
           "how": "literal"
         }
       ],
@@ -2753,6 +4126,11 @@
         {
           "where": "deployment",
           "at": "K8s/load-deployment.yaml:26",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "load-gen/README.md:28",
           "how": "literal"
         }
       ],
@@ -2813,7 +4191,12 @@
       "name": "INSTANA_AGENT_HOST",
       "secret": false,
       "units": [
-        "web"
+        "web",
+        "cart",
+        "catalogue",
+        "dispatch",
+        "payment",
+        "user"
       ],
       "used_for": [
         "starts"
@@ -2876,7 +4259,8 @@
       "name": "INSTANA_SERVICE_NAME",
       "secret": false,
       "units": [
-        "web"
+        "web",
+        "payment"
       ],
       "used_for": [
         "starts"
@@ -2930,6 +4314,281 @@
       "default_in": null,
       "set_in": [],
       "what": "A setting of nginx's sensor, let through from the environment."
+    },
+    {
+      "name": "KEY",
+      "secret": true,
+      "units": [
+        "web"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "web/Dockerfile:10",
+      "also_in": [
+        "web/Dockerfile:11"
+      ],
+      "required": false,
+      "feature": "request tracing in nginx",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "docker-compose.yaml:147",
+          "how": "reference"
+        }
+      ],
+      "what": "The build argument of web with the key of the Instana agent; when it is empty the build adds no tracing module."
+    },
+    {
+      "name": "ARTI_PATH",
+      "secret": false,
+      "units": [
+        "web"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "web/Dockerfile:11",
+      "required": false,
+      "feature": "request tracing in nginx",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "web/Dockerfile:8",
+          "how": "literal"
+        }
+      ],
+      "what": "The address of the Instana server from which the build of web downloads nginx's tracing module."
+    },
+    {
+      "name": "INSTANA_AUTO_PROFILE",
+      "secret": false,
+      "units": [
+        "cart",
+        "catalogue",
+        "user"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "cart/server.js:4",
+        "catalogue/server.js:4",
+        "user/server.js:4"
+      ],
+      "also_in": [
+        "catalogue/Dockerfile:3",
+        "user/Dockerfile:3"
+      ],
+      "required": false,
+      "feature": "request tracing",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "cart/Dockerfile:3",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "catalogue/Dockerfile:3",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "user/Dockerfile:3",
+          "how": "literal"
+        }
+      ],
+      "what": "Turns on the profiling of Instana's Node sensor. No line of the project names it in code: the sensor's library reads it when the service starts the sensor."
+    },
+    {
+      "name": "MYSQL_ALLOW_EMPTY_PASSWORD",
+      "secret": false,
+      "units": [
+        "mysql"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "mysql/Dockerfile:5",
+          "how": "literal"
+        }
+      ],
+      "what": "Lets the MySQL image create its root user with an empty password. The entrypoint of the base image reads it."
+    },
+    {
+      "name": "MYSQL_DATABASE",
+      "secret": false,
+      "units": [
+        "mysql"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": true,
+      "default_in": "mysql/Dockerfile:6",
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "mysql/Dockerfile:6",
+          "how": "literal"
+        }
+      ],
+      "what": "The database the MySQL image creates at the first start, that of the cities. The entrypoint of the base image reads it."
+    },
+    {
+      "name": "MYSQL_USER",
+      "secret": false,
+      "units": [
+        "mysql"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": true,
+      "default_in": "mysql/Dockerfile:7",
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "mysql/Dockerfile:7",
+          "how": "literal"
+        }
+      ],
+      "what": "The user the MySQL image creates, the one of the shipping service. The entrypoint of the base image reads it."
+    },
+    {
+      "name": "MYSQL_PASSWORD",
+      "secret": true,
+      "units": [
+        "mysql"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": true,
+      "default_in": "mysql/Dockerfile:8",
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "mysql/Dockerfile:8",
+          "how": "literal"
+        }
+      ],
+      "what": "The password of that user; the shipping service has the same one in its code. The entrypoint of the base image reads it."
+    },
+    {
+      "name": "INSTANA_AGENT_ENDPOINT",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": "Swarm/instana-agent.sh:25",
+      "required": true,
+      "feature": "the Instana agent on Docker Swarm",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "Swarm/instana-agent.sh:25",
+          "how": "reference"
+        }
+      ],
+      "what": "The address of the Instana tenant the agent reports to, written by hand at the top of the script. The agent's image reads it."
+    },
+    {
+      "name": "INSTANA_AGENT_ENDPOINT_PORT",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": "Swarm/instana-agent.sh:26",
+      "required": false,
+      "feature": "the Instana agent on Docker Swarm",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "Swarm/instana-agent.sh:26",
+          "how": "literal"
+        }
+      ],
+      "what": "The port of that address. The agent's image reads it."
+    },
+    {
+      "name": "INSTANA_AGENT_ZONE",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": "Swarm/instana-agent.sh:27",
+      "required": false,
+      "feature": "the Instana agent on Docker Swarm",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "Swarm/instana-agent.sh:27",
+          "how": "literal"
+        }
+      ],
+      "what": "The zone the agent gives to the machine in Instana. The agent's image reads it."
+    },
+    {
+      "name": "INSTANA_AGENT_HTTP_LISTEN",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": "Swarm/instana-agent.sh:28",
+      "required": false,
+      "feature": "the Instana agent on Docker Swarm",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "Swarm/instana-agent.sh:28",
+          "how": "literal"
+        }
+      ],
+      "what": "The addresses the agent accepts connections on. The agent's image reads it."
+    },
+    {
+      "name": "KUBECONFIG",
+      "secret": false,
+      "units": [
+        "robot-shop"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": null,
+      "required": false,
+      "feature": "deployment on OpenShift 4",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "OpenShift/README.md:39",
+          "how": "literal"
+        }
+      ],
+      "what": "The file of the access to the OpenShift 4 cluster, which oc and helm read."
     }
   ],
   "logins": [
@@ -3072,31 +4731,25 @@
       "class": "no_start_outside_containers",
       "unit": "ratings/html",
       "what": "ratings starts only as its container",
-      "why": "ratings/Dockerfile has no CMD and no ENTRYPOINT: Apache with mod_rewrite, the document root and the PHP extensions are those of the image, and no file writes a command to serve html/ another way; the start is a proposal through the Compose service."
+      "why": "ratings/Dockerfile has no CMD and no ENTRYPOINT: Apache with mod_rewrite, the document root and the PHP extensions are those of the image, and no file writes a command to serve html/ another way; the start is Compose's own command on the service."
     },
     {
       "class": "no_start_outside_containers",
       "unit": "mongo",
       "what": "mongo starts only as its container",
-      "why": "mongo/Dockerfile has no CMD and no ENTRYPOINT: the scripts are loaded by the entrypoint of the base image from a folder of the image; the start is a proposal through the Compose service."
+      "why": "mongo/Dockerfile has no CMD and no ENTRYPOINT: the scripts are loaded by the entrypoint of the base image from a folder of the image; the start is Compose's own command on the service."
     },
     {
       "class": "no_start_outside_containers",
       "unit": "mysql",
       "what": "mysql starts only as its container",
-      "why": "mysql/Dockerfile has no CMD and no ENTRYPOINT: the dump and the scripts are loaded by the entrypoint of the base image, and config.sh edits the image's own configuration; the start is a proposal through the Compose service."
+      "why": "mysql/Dockerfile has no CMD and no ENTRYPOINT: the dump and the scripts are loaded by the entrypoint of the base image, and config.sh edits the image's own configuration; the start is Compose's own command on the service."
     },
     {
       "class": "no_start_outside_containers",
       "unit": "web",
       "what": "web starts only in its image",
       "why": "the entrypoint writes to /usr/share/nginx/html and /etc/nginx of the image and runs nginx-debug; the six back ends are reached by host name, which a variable can change but only a network that resolves it serves."
-    },
-    {
-      "class": "environment_file",
-      "unit": null,
-      "what": ".env, a tracked file of values in the root: it sets REPO and TAG",
-      "why": "it is not a template: only the names of its variables were read, its values were not, so the registry and the version of the images are not known here."
     },
     {
       "class": "secret_in_source",
@@ -3141,46 +4794,52 @@
       "why": "it is written in the code, not read from a variable."
     },
     {
-      "class": "other_kind",
-      "unit": null,
-      "what": "docker-compose push (README.md:42); Swarm/create-swarm.sh, Swarm/deploy.sh and Swarm/instana-agent.sh; DCOS/deploy.sh and DCOS/destroy.sh; kubectl apply of K8s/resource-quota.yaml (K8s/README.md:19), K8s/Istio/gateway.yaml (K8s/README.md:31) and K8s/load-deployment.yaml (load-gen/README.md:46); K8s/autoscale.sh",
-      "why": "they publish images, create machines or deploy published images to a remote cluster: releases and deployments, none of the five kinds. Only the Helm installs are written, as the start of the chart."
-    },
-    {
-      "class": "other_kind",
-      "unit": "load-gen",
-      "what": "./build.sh push (load-gen/build.sh:11 to 15)",
-      "why": "it pushes the image to the registry of REPO, with and without the tag: a release."
-    },
-    {
       "class": "outside_repository",
       "unit": "robot-shop",
       "what": "what the Helm chart, the Marathon manifests and K8s/load-deployment.yaml run",
-      "why": "they name published images (robotshop/rs-*:latest, rs-payment-fix for the Istio canary): which commit those were built from is not in the checkout, so a start of the chart does not start this source."
-    },
-    {
-      "class": "not_established",
-      "unit": null,
-      "what": "fluentd/build.sh (docker build of the Fluentd image), fluentd/Docker-Compose/run.sh (docker run of it on port 24224) and kubectl apply -f fluentd.yaml (fluentd/Kubernetes/README.md:8)",
-      "why": "fluentd is not a module of graph.json, so these commands have no unit to belong to."
-    },
-    {
-      "class": "not_established",
-      "unit": null,
-      "what": "whether anyone runs pullbaseimages.sh (docker pull of every base image) and mysql/convert.sh (a CSV of cities into INSERT statements)",
-      "why": "no file or document calls them, and convert.sh needs a CSV that is not in the repository."
-    },
-    {
-      "class": "not_established",
-      "unit": "payment",
-      "what": "a command for payment/docker-compose.yaml and dispatch/docker-compose.yaml",
-      "why": "the two files start RabbitMQ 3.7 with payment, and with payment and dispatch, but no document or script gives a command for them, so none is written."
+      "why": "they name published images (robotshop/rs-*:latest, and rs-shipping-db for MySQL in DCOS/manifest/mysql.json:18, which Compose does not build): which commit those were built from is not in the checkout, so a start of the chart does not start this source."
     },
     {
       "class": "not_established",
       "unit": null,
       "what": "whether the services work without an Instana agent beyond logging",
       "why": "every service loads its sensor at start and no Compose file starts an agent: the sensors' behaviour without one is the libraries', known only by running."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "mysql",
+      "what": "the CSV file of cities mysql/convert.sh reads",
+      "why": "no .csv file is among the tracked files, and README.md:15 only names Maxmind as the source of the data."
+    },
+    {
+      "class": "not_established",
+      "unit": "payment",
+      "what": "how K8s/Istio/canary.yaml and K8s/Istio/payment-deployment-fix.yaml are applied, and the source of the image robotshop/rs-payment-fix",
+      "why": "no document or script names the two files, and no Dockerfile or Compose service builds that image: K8s/README.md applies only Istio/gateway.yaml."
+    },
+    {
+      "class": "external_account_required",
+      "unit": null,
+      "what": "the account of the registry for docker-compose push, load-gen/build.sh push and fluentd/build.sh push",
+      "why": "no docker login and no registry variable is in the scripts, in the documents or in the workflow: the pushes use the sign-in of who runs them."
+    },
+    {
+      "class": "external_account_required",
+      "unit": null,
+      "what": "the AWS account for Swarm/create-swarm.sh aws",
+      "why": "the script passes the amazonec2 driver no credential (Swarm/create-swarm.sh:32): Docker Machine takes them from the machine of who runs it, and no document says how."
+    },
+    {
+      "class": "external_account_required",
+      "unit": null,
+      "what": "the Instana account behind INSTANA_AGENT_KEY, INSTANA_EUM_KEY and the endpoint of Swarm/instana-agent.sh",
+      "why": "README.md:22 asks for an account to see any trace; the shop builds and starts without it, with no tracing in nginx and no end-user monitoring."
+    },
+    {
+      "class": "external_account_required",
+      "unit": null,
+      "what": "the Humio or Elasticsearch account of the log shipper",
+      "why": "fluentd/Docker-Compose/fluent.conf:20 and fluentd/Kubernetes/fluentd.yaml:87 hold placeholders for user and password, to be replaced by hand."
     }
   ]
 }

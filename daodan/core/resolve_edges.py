@@ -17,6 +17,7 @@ host for that one analysis, with no approval (`egress.analysis`).
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
 import os  # noqa: F401  callers patch these three through this module
 import shutil  # noqa: F401
@@ -37,7 +38,7 @@ from daodan.core.snapshot_store import open_snapshot  # noqa: E402
 # an adapter imports this module back while the pass builds `ENGINES` (`indexers/runtime.py`).
 from daodan.core.source_positions import (byte_to_char, byte_to_utf16, char_to_byte, EngineFailure, Location,  # noqa: E402,F401
                               SourceLines, utf16_to_byte)
-from daodan.core.engine_tools import (_declared_requirements, _platform, download, executable_name,  # noqa: E402,F401
+from daodan.core.engine_tools import (_platform, download, executable_name,  # noqa: E402,F401
                           free_memory, GO_VERSION,
                           KOTLIN_ANALYSIS, KOTLIN_COMPILER, KOTLIN_OPT_INS, KOTLIN_RUNTIME, maven_artifact,
                           MAVEN_CENTRAL, maven_central_dir, node_environment, open_url, python_environment,
@@ -79,18 +80,23 @@ def _arguments(argv: list[str] | None) -> argparse.Namespace:
     parser.add_argument("--run-commands", choices=dynamic.RUN_COMMANDS, default=dynamic.DEFAULT,
                         help="with --pass, use saved choices or their preselection by default, "
                              "force preselection, or disable execution with none")
+    parser.add_argument("--profile", default=None,
+                        help="named AI profile from settings.sqlite or MUKADE_DATA_DIR/endpoints.json")
     parser.add_argument(engine_pass.ALLOW_ALL_HOSTS, dest="allow_all_hosts", action="store_true",
                         help="DANGEROUS: with --pass, answer every request for a public host \"allow once\" for this "
                              "one analysis, with no approval: the project's code reaches any public host. For corpora "
                              "and benchmarks, never for a repository that is not trusted. Private, loopback, "
                              "link-local and cloud-metadata addresses stay refused, and nothing is kept after the "
                              "analysis")
+    parser.add_argument("--egress-analysis", default="", help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
     if args.manifest is None:
         parser.error("a manifest is required")
     if not args.whole_pass and args.engine is None:
         parser.error("--engine or --pass is required")
     from daodan.core import node_preparation
+    if args.egress_analysis and (not args.engine or not _stage_of_a_running_pass()):
+        parser.error("only a stage of a running pass can join its network analysis")
     if args.allow_all_hosts and not args.whole_pass and not _stage_of_a_running_pass():
         # A stage alone is no analysis: nothing would end the answers the flag gives (`egress.end`).
         parser.error(f"{engine_pass.ALLOW_ALL_HOSTS} goes with --pass")
@@ -118,15 +124,17 @@ def _stage(args: argparse.Namespace, manifest: Path) -> dict:
     if project_root.is_file():
         project_root = project_root.parent
     spec = next(spec for spec in engine_pass.ENGINES if spec.name == args.engine)
-    if not args.allow_all_hosts:
-        return index_stage(spec, manifest, project_root, out=args.out)
     from daodan.core import egress
-    with egress.allowing_all(egress.project_of(manifest)):  # a stage of an analysis started with the flag
+    project = egress.project_of(manifest)
+    with egress.scope(project, args.egress_analysis), (
+            egress.allowing_all(project) if args.allow_all_hosts else contextlib.nullcontext()):
         return index_stage(spec, manifest, project_root, out=args.out)
 
 
 def main(argv: list[str] | None = None) -> int:
     require_minimum_interpreter("resolve_edges.py")
+    from daodan.core import vault
+    vault.take()  # before any other process starts
     args = _arguments(argv)
     manifest = args.manifest.resolve()
     if not manifest.is_file():
@@ -143,16 +151,19 @@ def main(argv: list[str] | None = None) -> int:
         # The detached pass runs every step: `recognize_stack`, `find_modules` and `find_entry_points` keep their records
         # while they are fresh, and run the model commands still unrun.
         from daodan.core import pipeline
-        results = pipeline.run(manifest, report_path=(args.report_out or manifest.with_name(REPORT_NAME)).resolve(),
-                               run_commands=args.run_commands, allow_all_hosts=args.allow_all_hosts)
+        with pipeline.detached_profile(args.profile):
+            results = pipeline.run(manifest, report_path=(args.report_out or manifest.with_name(REPORT_NAME)).resolve(),
+                                   run_commands=args.run_commands, allow_all_hosts=args.allow_all_hosts)
 
         report = results.get(pipeline.LinkCalls.NAME) or {}
-        if pipeline.AssembleGraph.NAME not in results:
-            cause = next((value["failed"] for value in results.values() if "failed" in value),
+        assembled = results.get(pipeline.AssembleGraph.NAME)
+        if not isinstance(assembled, dict) or "assembly" not in assembled:
+            cause = next((value["failed"] for value in results.values()
+                          if isinstance(value, dict) and "failed" in value),
                          "the pipeline ended before assemble_graph")
             print(f"the analysis failed: {cause}", file=sys.stderr)
             return 1
-        assembly = results[pipeline.AssembleGraph.NAME]["assembly"]
+        assembly = assembled["assembly"]
         print(json.dumps({"available": report.get("available", False), "languages": report.get("languages", {}),
                           "assembly": assembly}, indent=2, sort_keys=True))
         return 0 if assembly["state"] != "failed" and (report.get("available") or not report.get("languages")) else 1

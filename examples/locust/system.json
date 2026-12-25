@@ -3,7 +3,7 @@
  "root": "locust",
  "scope": "sistema",
  "commit": "e390185d51d815bc2443967c329b96cd78b60b14",
- "made": "2026-12-02",
+ "made": "2026-12-23",
  "nodes": [
   {
    "name": "Locust",
@@ -18,7 +18,15 @@
     "Dockerfile",
     "Dockerfile.ci",
     "Dockerfile.otel",
-    ".github/workflows"
+    ".github/workflows",
+    ".readthedocs.yaml",
+    "docs/conf.py",
+    "docs/_ext/llms_txt.py",
+    "generate_changelog.py",
+    "examples/docker-compose/docker-compose.yml",
+    "examples/terraform/aws",
+    "examples/azure",
+    "examples/use_as_lib.py"
    ],
    "what": "Open-source Python load-testing platform combining a gevent-based virtual user runner, ZeroMQ distributed master/worker coordination, a Flask web server, an embedded React/Vite Web UI, and protocol contrib clients.",
    "proof": [
@@ -192,11 +200,9 @@
     "Dockerfile",
     "Dockerfile.ci",
     "Dockerfile.otel",
-    ".github/workflows/tests.yml",
-    ".github/workflows/stale.yml",
-    ".readthedocs.yaml"
+    ".github/workflows/tests.yml"
    ],
-   "what": "Build, test, containerization, and release pipeline orchestrating uv/Hatch Python packaging, Yarn/Vite Web UI compilation, Docker images, PyPI/npm publishing, and Sphinx docs.",
+   "what": "Build, test, containerization, and release pipeline: uv and Hatch build the Python package, Yarn and Vite the Web UI, Docker the images, and the package goes to PyPI and the images to Docker Hub. The npm publication of locust-ui is commented out.",
    "proof": [
     {
      "at": "hatch_build.py:8",
@@ -205,6 +211,117 @@
     {
      "at": ".github/workflows/tests.yml:27",
      "has": "build_package:"
+    }
+   ]
+  },
+  {
+   "name": "Documentation build",
+   "type": "altro",
+   "inside": "Locust",
+   "members": [
+    "docs/conf.py",
+    "docs/_ext/llms_txt.py",
+    ".readthedocs.yaml"
+   ],
+   "what": "Sphinx build of the documentation: writes the output of locust --help and the table of the environment variables into the pages, resolves references to other projects, and adds llms.txt and llms-full.txt.",
+   "proof": [
+    {
+     "at": "docs/conf.py:41",
+     "has": "save_locust_help_output()"
+    },
+    {
+     "at": "docs/_ext/llms_txt.py:233",
+     "has": "app.connect(\"build-finished\", on_build_finished)"
+    }
+   ]
+  },
+  {
+   "name": "Stale issue sweep",
+   "type": "lavoro a orario",
+   "inside": "Locust",
+   "members": [
+    ".github/workflows/stale.yml"
+   ],
+   "what": "Daily GitHub workflow that marks issues and pull requests without activity as stale, then closes them.",
+   "proof": [
+    {
+     "at": ".github/workflows/stale.yml:5",
+     "has": "- cron: \"30 1 * * *\""
+    }
+   ]
+  },
+  {
+   "name": "Changelog generator",
+   "type": "altro",
+   "inside": "Locust",
+   "members": [
+    "generate_changelog.py"
+   ],
+   "what": "Maintainer script that runs github_changelog_generator for the version given on the command line.",
+   "proof": [
+    {
+     "at": "generate_changelog.py:15",
+     "has": "\"github_changelog_generator\","
+    }
+   ]
+  },
+  {
+   "name": "Docker Compose example",
+   "type": "altro",
+   "inside": "Locust",
+   "members": [
+    "examples/docker-compose/docker-compose.yml"
+   ],
+   "what": "Example Compose file that runs one Locust master and scalable workers from the published image, with the locustfile mounted from the current folder.",
+   "proof": [
+    {
+     "at": "examples/docker-compose/docker-compose.yml:4",
+     "has": "master:"
+    }
+   ]
+  },
+  {
+   "name": "AWS Terraform example",
+   "type": "altro",
+   "inside": "Locust",
+   "members": [
+    "examples/terraform/aws"
+   ],
+   "what": "Example Terraform configuration that creates a Locust leader and worker nodes on AWS. Its README warns that it does not work for some people.",
+   "proof": [
+    {
+     "at": "examples/terraform/aws/main.tf:1",
+     "has": "module \"loadtest\" {"
+    }
+   ]
+  },
+  {
+   "name": "Azure Load Testing example",
+   "type": "altro",
+   "inside": "Locust",
+   "members": [
+    "examples/azure"
+   ],
+   "what": "Example test configurations, with their requirements file, that run Locust scenarios for gRPC and PostgreSQL in Azure Load Testing.",
+   "proof": [
+    {
+     "at": "examples/azure/grpc.yaml:6",
+     "has": "testType: Locust"
+    }
+   ]
+  },
+  {
+   "name": "Library usage example",
+   "type": "altro",
+   "inside": "Locust",
+   "members": [
+    "examples/use_as_lib.py"
+   ],
+   "what": "Example script that starts a load test and the Web UI from Python code, without the locust command.",
+   "proof": [
+    {
+     "at": "examples/use_as_lib.py:21",
+     "has": "env = Environment(user_classes=[MyUser], events=events)"
     }
    ]
   },
@@ -1410,6 +1527,7 @@
    "name": "PyPI",
    "type": "servizio o API",
    "position": "external",
+   "registry": "pypi",
    "family": "provider",
    "role": "Python package registry for locust wheel and sdist releases",
    "mode": "package upload via pypa/gh-action-pypi-publish and twine",
@@ -1422,26 +1540,6 @@
     {
      "at": ".github/workflows/tests.yml:519",
      "has": "uses: pypa/gh-action-pypi-publish@release/v1"
-    }
-   ]
-  },
-  {
-   "name": "npm registry",
-   "type": "servizio o API",
-   "position": "external",
-   "registry": "npm",
-   "family": "provider",
-   "role": "JavaScript package registry for the locust-ui library package",
-   "mode": "Yarn package versioning and npm registry authentication in CI",
-   "evidence": [
-    ".github/workflows/tests.yml:536",
-    "locust/webui/package.json:2"
-   ],
-   "what": "npm package registry targeted by the locust-ui Web UI library build and release workflow.",
-   "proof": [
-    {
-     "at": ".github/workflows/tests.yml:547",
-     "has": "- name: yarn config"
     }
    ]
   },
@@ -1461,6 +1559,132 @@
     {
      "at": ".readthedocs.yaml:16",
      "has": "configuration: docs/conf.py"
+    }
+   ]
+  },
+  {
+   "name": "GitHub",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "github",
+   "family": "provider",
+   "role": "code host of the project, with its issues and pull requests",
+   "mode": "GitHub API calls by actions/stale and github_changelog_generator",
+   "evidence": [
+    ".github/workflows/stale.yml:19",
+    "generate_changelog.py:15"
+   ],
+   "what": "GitHub repository locustio/locust, whose issues and pull requests are swept when stale and read to write the changelog.",
+   "proof": [
+    {
+     "at": ".github/workflows/stale.yml:19",
+     "has": "- uses: actions/stale@v10"
+    }
+   ]
+  },
+  {
+   "name": "Dependabot",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "dependabot",
+   "family": "provider",
+   "role": "update of the dependencies",
+   "mode": "repository configuration read by the bot",
+   "evidence": [
+    ".github/dependabot.yaml:4",
+    ".github/dependabot.yaml:13",
+    ".github/dependabot.yaml:18"
+   ],
+   "what": "Twice a year proposes new versions of the GitHub Actions, of the Python packages locked by uv and of the npm packages of the web UI.",
+   "proof": [
+    {
+     "at": ".github/dependabot.yaml:4",
+     "has": "package-ecosystem: github-actions"
+    },
+    {
+     "at": ".github/dependabot.yaml:13",
+     "has": "package-ecosystem: uv"
+    },
+    {
+     "at": ".github/dependabot.yaml:18",
+     "has": "package-ecosystem: npm"
+    }
+   ]
+  },
+  {
+   "name": "Google Analytics",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "google.analytics",
+   "family": "provider",
+   "role": "visit statistics of the documentation site",
+   "mode": "measurement id added to the pages by sphinxcontrib-googleanalytics",
+   "evidence": [
+    "docs/conf.py:178"
+   ],
+   "what": "Google Analytics property that receives the visits of the published documentation pages.",
+   "proof": [
+    {
+     "at": "docs/conf.py:179",
+     "has": "googleanalytics_enabled = True"
+    }
+   ]
+  },
+  {
+   "name": "Astral uv installer host",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "download host of the uv installer",
+   "mode": "HTTPS download during docker build",
+   "evidence": [
+    "Dockerfile:32"
+   ],
+   "what": "Host from which the local Docker image build takes the uv 0.13.7 install script.",
+   "proof": [
+    {
+     "at": "Dockerfile:32",
+     "has": "ADD https://astral.sh/uv/0.13.7/install.sh /uv-installer.sh"
+    }
+   ]
+  },
+  {
+   "name": "AWS",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "aws",
+   "family": "provider",
+   "role": "cloud that hosts the machines of the Terraform example",
+   "mode": "Terraform AWS provider",
+   "evidence": [
+    "examples/terraform/aws/provisioner.tf:1",
+    "examples/terraform/aws/main.tf:4"
+   ],
+   "what": "AWS account in which the Terraform example creates the leader and node machines.",
+   "proof": [
+    {
+     "at": "examples/terraform/aws/provisioner.tf:1",
+     "has": "provider \"aws\" {"
+    }
+   ]
+  },
+  {
+   "name": "Azure Load Testing",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "azure",
+   "family": "provider",
+   "role": "managed load test service that runs the example locustfiles",
+   "mode": "az load commands with a YAML test configuration",
+   "evidence": [
+    "examples/azure/README.md:5",
+    "examples/azure/grpc.yaml:6"
+   ],
+   "what": "Azure service that receives the test configuration and runs the locustfile on its own engines.",
+   "proof": [
+    {
+     "at": "examples/azure/README.md:5",
+     "has": "az load test create"
     }
    ]
   }
@@ -1519,6 +1743,22 @@
      "kind": "chiama",
      "cite": "locust/webui/src/pages/Auth.tsx:83",
      "has": "href={callbackUrl}"
+    },
+    {
+     "from": "Custom authentication provider",
+     "to": "Web authentication guard",
+     "data": "login session set by the custom callback and checked on the next request",
+     "kind": "trasferisce",
+     "cite": "locust/web.py:687",
+     "has": "return login_required(view_func)(*args, **kwargs)"
+    },
+    {
+     "from": "Web authentication guard",
+     "to": "Web UI shell and asset routes",
+     "data": "page request let through once the session is valid",
+     "kind": "trasferisce",
+     "cite": "locust/web.py:687",
+     "has": "return login_required(view_func)(*args, **kwargs)"
     }
    ],
    "entries": [
@@ -1538,6 +1778,11 @@
      "node": "Custom authentication provider",
      "kind": "external request",
      "what": "User credentials or OAuth redirect dispatched to custom auth callback"
+    },
+    {
+     "node": "Web UI shell and asset routes",
+     "kind": "shown value",
+     "what": "Web UI page returned once the session is valid"
     }
    ]
   },
@@ -1627,6 +1872,128 @@
    ]
   },
   {
+   "name": "Listing the users and the task ratios without a test",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Load test engineer",
+    "CLI and configuration loader",
+    "Virtual user and task engine"
+   ],
+   "arrows": [
+    {
+     "from": "Load test engineer",
+     "to": "CLI and configuration loader",
+     "data": "--list, --show-task-ratio or --show-task-ratio-json",
+     "kind": "attiva",
+     "cite": "locust/main.py:304",
+     "has": "if options.list_commands:"
+    },
+    {
+     "from": "CLI and configuration loader",
+     "to": "Load test engineer",
+     "data": "names of the User classes found in the locustfile",
+     "kind": "trasferisce",
+     "cite": "locust/main.py:307",
+     "has": "print(\"    \" + name)"
+    },
+    {
+     "from": "CLI and configuration loader",
+     "to": "Virtual user and task engine",
+     "data": "User classes and number of users",
+     "kind": "chiama",
+     "cite": "locust/main.py:397",
+     "has": "print_task_ratio(user_classes, options.num_users, False)"
+    },
+    {
+     "from": "Virtual user and task engine",
+     "to": "Load test engineer",
+     "data": "share of each task, for each class and in total, as text or JSON",
+     "kind": "trasferisce",
+     "cite": "locust/user/inspectuser.py:27",
+     "has": "print(dumps(task_data, indent=4))"
+    }
+   ],
+   "entries": [
+    {
+     "node": "CLI and configuration loader",
+     "kind": "comando",
+     "what": "locust --list, --show-task-ratio or --show-task-ratio-json"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Load test engineer",
+     "kind": "shown value",
+     "what": "User classes or task ratios printed, then the process ends without a runner"
+    }
+   ]
+  },
+  {
+   "name": "Opening the Web UI",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Load test engineer",
+    "Browser",
+    "Web UI shell and asset routes",
+    "RTK Query API client and Redux store",
+    "Statistics and charts dashboard"
+   ],
+   "arrows": [
+    {
+     "from": "Load test engineer",
+     "to": "Browser",
+     "data": "address of the Web UI",
+     "kind": "attiva",
+     "cite": "locust/main.py:618",
+     "has": "webbrowser.open_new_tab(url)"
+    },
+    {
+     "from": "Browser",
+     "to": "Web UI shell and asset routes",
+     "data": "request for the first page",
+     "kind": "chiama",
+     "cite": "locust/web.py:206",
+     "has": "@app_blueprint.route(\"/\")"
+    },
+    {
+     "from": "Web UI shell and asset routes",
+     "to": "RTK Query API client and Redux store",
+     "data": "page with the test state and options in window.templateArgs",
+     "kind": "trasferisce",
+     "cite": "locust/web.py:213",
+     "has": "return render_template(\"index.html\", template_args=self.template_args)"
+    },
+    {
+     "from": "RTK Query API client and Redux store",
+     "to": "Statistics and charts dashboard",
+     "data": "initial state given to the dashboard",
+     "kind": "trasferisce",
+     "cite": "locust/webui/src/App.tsx:23",
+     "has": "<Provider store={store}>"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Browser",
+     "kind": "rotta",
+     "what": "GET / on port 8089 by default"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Statistics and charts dashboard",
+     "kind": "shown value",
+     "what": "Start form or running test shown from the state in the page"
+    }
+   ]
+  },
+  {
    "name": "Starting and editing a load test from Web UI",
    "area": "funzioni principali",
    "types": [
@@ -1680,6 +2047,22 @@
      "kind": "attiva",
      "cite": "locust/runners.py:231",
      "has": "new_user.start(self.user_greenlets)"
+    },
+    {
+     "from": "Swarm control routes",
+     "to": "Local and distributed runners",
+     "data": "delayed stop when a run time is given",
+     "kind": "attiva",
+     "cite": "locust/web.py:361",
+     "has": "self._run_time_greenlet = gevent.spawn_later(run_time, self._stop_runners)"
+    },
+    {
+     "from": "RTK Query API client and Redux store",
+     "to": "Start and edit test form",
+     "data": "error message of a refused or failed start",
+     "kind": "trasferisce",
+     "cite": "locust/webui/src/components/SwarmForm/SwarmForm.tsx:171",
+     "has": "setErrorMessage(data ? data.message : 'An unknown error occurred.');"
     }
    ],
    "entries": [
@@ -1694,6 +2077,11 @@
      "node": "Virtual user and task engine",
      "kind": "state change",
      "what": "Virtual users spawned and executing tasks"
+    },
+    {
+     "node": "Start and edit test form",
+     "kind": "shown value",
+     "what": "Reason of the refusal shown in the form when the user count or the spawn rate is not valid"
     }
    ]
   },
@@ -1749,8 +2137,8 @@
      "to": "Virtual user and task engine",
      "data": "graceful or hard user greenlet termination",
      "kind": "chiama",
-     "cite": "locust/runners.py:381",
-     "has": "def stop(self) -> None:"
+     "cite": "locust/runners.py:285",
+     "has": "async_calls_to_stop.add(gevent.spawn_later(0, user_to_stop.stop, force=True))"
     }
    ],
    "entries": [
@@ -1898,6 +2286,14 @@
      "kind": "trasferisce",
      "cite": "locust/env.py:213",
      "has": "self.runner.send_message(\"update_user_class\", user_settings)"
+    },
+    {
+     "from": "ZeroMQ RPC layer",
+     "to": "Local and distributed runners",
+     "data": "update_user_class message applied by each worker to its own User class",
+     "kind": "trasferisce",
+     "cite": "locust/runners.py:1448",
+     "has": "self.environment.update_user_class(msg.data)"
     }
    ],
    "entries": [
@@ -1912,6 +2308,11 @@
      "node": "ZeroMQ RPC layer",
      "kind": "message",
      "what": "Updated User class configuration synced to connected workers"
+    },
+    {
+     "node": "Local and distributed runners",
+     "kind": "state change",
+     "what": "User class weight, fixed count, host and tasks changed on the master and on the workers"
     }
    ]
   },
@@ -1935,10 +2336,10 @@
     {
      "from": "Virtual user and task engine",
      "to": "HTTP and FastHTTP clients",
-     "data": "task HTTP call parameters",
+     "data": "HTTP session created for each user and called by its tasks",
      "kind": "chiama",
-     "cite": "locust/user/users.py:3",
-     "has": "from locust.clients import HttpSession, RestResponseContextManager"
+     "cite": "locust/user/users.py:367",
+     "has": "self.client = HttpSession("
     },
     {
      "from": "HTTP and FastHTTP clients",
@@ -1953,8 +2354,8 @@
      "to": "Local and distributed runners",
      "data": "request event with latency, payload length, and exception",
      "kind": "chiama",
-     "cite": "locust/clients.py:235",
-     "has": "response, request_event=self.request_event, request_meta=request_meta"
+     "cite": "locust/clients.py:444",
+     "has": "self._request_event.fire(**self.request_meta)"
     },
     {
      "from": "Local and distributed runners",
@@ -2057,6 +2458,14 @@
      "has": "new_user.start(self.user_greenlets)"
     },
     {
+     "from": "Local and distributed runners",
+     "to": "Request statistics",
+     "data": "count, response time and failure of each request",
+     "kind": "scrive",
+     "cite": "locust/runners.py:128",
+     "has": "self.stats.log_request(request_type, name, response_time, response_length)"
+    },
+    {
      "from": "Request statistics",
      "to": "Stats history sampler",
      "data": "periodic live stats read for console table printing",
@@ -2087,6 +2496,14 @@
      "kind": "scrive",
      "cite": "locust/main.py:663",
      "has": "stats.save_stats_json(runner.stats, options.json_file)"
+    },
+    {
+     "from": "CLI and configuration loader",
+     "to": "Load test engineer",
+     "data": "process exit code, by default 1 when requests or tasks failed",
+     "kind": "trasferisce",
+     "cite": "locust/main.py:671",
+     "has": "sys.exit(code)"
     }
    ],
    "entries": [
@@ -2116,6 +2533,87 @@
      "node": "CSV and JSON statistics files",
      "kind": "state change",
      "what": "Final JSON stats saved to --json-file path"
+    },
+    {
+     "node": "Load test engineer",
+     "kind": "shown value",
+     "what": "Final statistics on the console and an exit code that a CI job can test"
+    }
+   ]
+  },
+  {
+   "name": "Autostarting a test with the Web UI open",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "operativo"
+   ],
+   "nodes": [
+    "Load test engineer",
+    "CLI and configuration loader",
+    "Local and distributed runners",
+    "Virtual user and task engine",
+    "Web server"
+   ],
+   "arrows": [
+    {
+     "from": "Load test engineer",
+     "to": "CLI and configuration loader",
+     "data": "--autostart, --run-time and --autoquit options",
+     "kind": "attiva",
+     "cite": "locust/main.py:692",
+     "has": "if options.autostart and not options.headless:"
+    },
+    {
+     "from": "CLI and configuration loader",
+     "to": "Local and distributed runners",
+     "data": "start without the form",
+     "kind": "chiama",
+     "cite": "locust/main.py:577",
+     "has": "headless_master_greenlet = gevent.spawn(runner.start, options.num_users, options.spawn_rate)"
+    },
+    {
+     "from": "Local and distributed runners",
+     "to": "Virtual user and task engine",
+     "data": "users started",
+     "kind": "attiva",
+     "cite": "locust/runners.py:231",
+     "has": "new_user.start(self.user_greenlets)"
+    },
+    {
+     "from": "CLI and configuration loader",
+     "to": "Local and distributed runners",
+     "data": "stop when the run time or the load shape ends",
+     "kind": "chiama",
+     "cite": "locust/main.py:509",
+     "has": "runner.stop()"
+    },
+    {
+     "from": "CLI and configuration loader",
+     "to": "Web server",
+     "data": "stop of the web server after the --autoquit seconds",
+     "kind": "chiama",
+     "cite": "locust/main.py:516",
+     "has": "web_ui.stop()"
+    }
+   ],
+   "entries": [
+    {
+     "node": "CLI and configuration loader",
+     "kind": "comando",
+     "what": "locust --autostart"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Virtual user and task engine",
+     "kind": "state change",
+     "what": "Test run without a click in the Web UI"
+    },
+    {
+     "node": "Web server",
+     "kind": "state change",
+     "what": "Web server stopped with --autoquit, left running without it"
     }
    ]
   },
@@ -2204,6 +2702,22 @@
      "kind": "attiva",
      "cite": "locust/runners.py:231",
      "has": "new_user.start(self.user_greenlets)"
+    },
+    {
+     "from": "Load shape ticker",
+     "to": "Local and distributed runners",
+     "data": "end of the test when tick() returns None",
+     "kind": "chiama",
+     "cite": "locust/runners.py:352",
+     "has": "self.stop()"
+    },
+    {
+     "from": "Local and distributed runners",
+     "to": "Virtual user and task engine",
+     "data": "stop of all the running users",
+     "kind": "chiama",
+     "cite": "locust/runners.py:285",
+     "has": "async_calls_to_stop.add(gevent.spawn_later(0, user_to_stop.stop, force=True))"
     }
    ],
    "entries": [
@@ -2261,6 +2775,22 @@
      "has": "with open(filename, encoding=\"utf-8\") as f:"
     },
     {
+     "from": "Local and distributed runners",
+     "to": "ZeroMQ RPC layer",
+     "data": "reply with the locustfile sources, or an error",
+     "kind": "trasferisce",
+     "cite": "locust/runners.py:1097",
+     "has": "data={\"locustfiles\": locustfiles},"
+    },
+    {
+     "from": "ZeroMQ RPC layer",
+     "to": "CLI and configuration loader",
+     "data": "locustfile reply received by the worker",
+     "kind": "trasferisce",
+     "cite": "locust/argument_parser.py:276",
+     "has": "return tempclient.recv()"
+    },
+    {
      "from": "CLI and configuration loader",
      "to": "Locustfile and configuration files",
      "data": "master-supplied locustfile written to worker temp directory",
@@ -2271,10 +2801,18 @@
     {
      "from": "Local and distributed runners",
      "to": "ZeroMQ RPC layer",
-     "data": "client_ready handshake and ack with assigned worker index",
+     "data": "client_ready message with the worker version, repeated until the master answers",
      "kind": "chiama",
      "cite": "locust/runners.py:1513",
      "has": "self.client.send(Message(\"client_ready\", __version__, self.client_id))"
+    },
+    {
+     "from": "ZeroMQ RPC layer",
+     "to": "Local and distributed runners",
+     "data": "client_ready message handled by the master",
+     "kind": "trasferisce",
+     "cite": "locust/runners.py:1020",
+     "has": "case \"client_ready\":"
     },
     {
      "from": "Local and distributed runners",
@@ -2283,6 +2821,22 @@
      "kind": "scrive",
      "cite": "locust/runners.py:1036",
      "has": "self.clients[client_id] = WorkerNode(client_id, heartbeat_liveness=HEARTBEAT_LIVENESS)"
+    },
+    {
+     "from": "Local and distributed runners",
+     "to": "ZeroMQ RPC layer",
+     "data": "ack with the worker index",
+     "kind": "trasferisce",
+     "cite": "locust/runners.py:1033",
+     "has": "self.send_message(\"ack\", client_id=client_id, data={\"index\": self.get_worker_index(client_id)})"
+    },
+    {
+     "from": "ZeroMQ RPC layer",
+     "to": "Local and distributed runners",
+     "data": "ack received by the worker, which stops asking",
+     "kind": "trasferisce",
+     "cite": "locust/runners.py:1380",
+     "has": "self.worker_index = msg.data[\"index\"]"
     }
    ],
    "entries": [
@@ -2306,6 +2860,80 @@
    ]
   },
   {
+   "name": "Starting worker processes on one machine",
+   "area": "esercizio",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Load test engineer",
+    "CLI and configuration loader",
+    "Developer workstation or server",
+    "Local and distributed runners"
+   ],
+   "arrows": [
+    {
+     "from": "Load test engineer",
+     "to": "CLI and configuration loader",
+     "data": "--processes with a number, or -1 for one process per CPU",
+     "kind": "attiva",
+     "cite": "locust/main.py:200",
+     "has": "if options.processes:"
+    },
+    {
+     "from": "CLI and configuration loader",
+     "to": "Developer workstation or server",
+     "data": "fork of one child process for each worker",
+     "kind": "attiva",
+     "cite": "locust/main.py:222",
+     "has": "if child_pid := gevent.fork():"
+    },
+    {
+     "from": "CLI and configuration loader",
+     "to": "Local and distributed runners",
+     "data": "worker runner in each child process",
+     "kind": "chiama",
+     "cite": "locust/main.py:419",
+     "has": "runner = environment.create_worker_runner(options.master_host, options.master_port)"
+    },
+    {
+     "from": "CLI and configuration loader",
+     "to": "Local and distributed runners",
+     "data": "master runner in the parent, which waits for as many workers",
+     "kind": "chiama",
+     "cite": "locust/main.py:413",
+     "has": "runner = environment.create_master_runner("
+    },
+    {
+     "from": "CLI and configuration loader",
+     "to": "Developer workstation or server",
+     "data": "interrupt signal to the children when the parent ends",
+     "kind": "chiama",
+     "cite": "locust/main.py:287",
+     "has": "os.kill(child_pid, signal.SIGINT)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "CLI and configuration loader",
+     "kind": "comando",
+     "what": "locust --processes, not available on Windows"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Developer workstation or server",
+     "kind": "state change",
+     "what": "One worker process for each requested process, stopped with the parent"
+    },
+    {
+     "node": "Local and distributed runners",
+     "kind": "state change",
+     "what": "Master and workers ready on the same machine"
+    }
+   ]
+  },
+  {
    "name": "Distributed test dispatch and worker telemetry aggregation",
    "area": "esercizio",
    "types": [
@@ -2319,7 +2947,8 @@
     "Worker registry",
     "Request statistics",
     "Log ring buffer",
-    "Exception records"
+    "Exception records",
+    "Virtual user and task engine"
    ],
    "arrows": [
     {
@@ -2329,6 +2958,38 @@
      "kind": "trasferisce",
      "cite": "locust/runners.py:807",
      "has": "Message(\"spawn\", data, worker_node_id),"
+    },
+    {
+     "from": "ZeroMQ RPC layer",
+     "to": "Local and distributed runners",
+     "data": "spawn message handled by the worker",
+     "kind": "trasferisce",
+     "cite": "locust/runners.py:1422",
+     "has": "self.spawning_greenlet = self.greenlet.spawn(lambda: self.start_worker(job[\"user_classes_count\"]))"
+    },
+    {
+     "from": "Local and distributed runners",
+     "to": "Virtual user and task engine",
+     "data": "users started on the worker",
+     "kind": "attiva",
+     "cite": "locust/runners.py:231",
+     "has": "new_user.start(self.user_greenlets)"
+    },
+    {
+     "from": "Virtual user and task engine",
+     "to": "Local and distributed runners",
+     "data": "exception raised by a task on the worker",
+     "kind": "trasferisce",
+     "cite": "locust/user/users.py:178",
+     "has": "self.environment.events.user_error.fire(user_instance=self, exception=e, tb=e.__traceback__)"
+    },
+    {
+     "from": "Local and distributed runners",
+     "to": "ZeroMQ RPC layer",
+     "data": "exception message with its traceback",
+     "kind": "trasferisce",
+     "cite": "locust/runners.py:1281",
+     "has": "self.client.send(Message(\"exception\", {\"msg\": str(exception), \"traceback\": formatted_tb}, self.client_id))"
     },
     {
      "from": "Worker heartbeat and stats reporter",
@@ -2353,6 +3014,14 @@
      "kind": "scrive",
      "cite": "locust/runners.py:1125",
      "has": "c.cpu_usage = msg.data[\"current_cpu_usage\"]"
+    },
+    {
+     "from": "Local and distributed runners",
+     "to": "ZeroMQ RPC layer",
+     "data": "heartbeat answer to the worker, which closes when it gets none",
+     "kind": "trasferisce",
+     "cite": "locust/runners.py:1135",
+     "has": "self.server.send_to_client(Message(\"heartbeat\", None, msg.node_id))"
     },
     {
      "from": "Local and distributed runners",
@@ -2411,6 +3080,499 @@
      "node": "Exception records",
      "kind": "state change",
      "what": "Worker exceptions aggregated on master"
+    },
+    {
+     "node": "Virtual user and task engine",
+     "kind": "state change",
+     "what": "The share of users given to each worker is running"
+    }
+   ]
+  },
+  {
+   "name": "Stopping a distributed load test",
+   "area": "esercizio",
+   "types": [
+    "operativo",
+    "tecnico"
+   ],
+   "nodes": [
+    "Swarm control routes",
+    "Local and distributed runners",
+    "ZeroMQ RPC layer",
+    "Virtual user and task engine",
+    "Worker registry"
+   ],
+   "arrows": [
+    {
+     "from": "Swarm control routes",
+     "to": "Local and distributed runners",
+     "data": "stop command on the master",
+     "kind": "chiama",
+     "cite": "locust/web.py:380",
+     "has": "environment.runner.stop()"
+    },
+    {
+     "from": "Local and distributed runners",
+     "to": "ZeroMQ RPC layer",
+     "data": "stop message to every worker",
+     "kind": "trasferisce",
+     "cite": "locust/runners.py:899",
+     "has": "self.server.send_to_client(Message(\"stop\", None, client.id))"
+    },
+    {
+     "from": "ZeroMQ RPC layer",
+     "to": "Local and distributed runners",
+     "data": "stop message handled by the worker",
+     "kind": "trasferisce",
+     "cite": "locust/runners.py:1425",
+     "has": "case \"stop\":"
+    },
+    {
+     "from": "Local and distributed runners",
+     "to": "Virtual user and task engine",
+     "data": "stop of the users of the worker",
+     "kind": "chiama",
+     "cite": "locust/runners.py:285",
+     "has": "async_calls_to_stop.add(gevent.spawn_later(0, user_to_stop.stop, force=True))"
+    },
+    {
+     "from": "Local and distributed runners",
+     "to": "ZeroMQ RPC layer",
+     "data": "client_stopped message, then client_ready for the next test",
+     "kind": "trasferisce",
+     "cite": "locust/runners.py:1427",
+     "has": "self.client.send(Message(\"client_stopped\", None, self.client_id))"
+    },
+    {
+     "from": "ZeroMQ RPC layer",
+     "to": "Local and distributed runners",
+     "data": "client_stopped message handled by the master",
+     "kind": "trasferisce",
+     "cite": "locust/runners.py:1100",
+     "has": "case \"client_stopped\":"
+    },
+    {
+     "from": "Local and distributed runners",
+     "to": "Worker registry",
+     "data": "worker removed until it is ready again",
+     "kind": "scrive",
+     "cite": "locust/runners.py:1105",
+     "has": "del self.clients[msg.node_id]"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Swarm control routes",
+     "kind": "rotta",
+     "what": "POST /stop on a master"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Virtual user and task engine",
+     "kind": "state change",
+     "what": "Users stopped on every worker"
+    },
+    {
+     "node": "Worker registry",
+     "kind": "state change",
+     "what": "Workers registered again as ready for a new test"
+    }
+   ]
+  },
+  {
+   "name": "Shutting down the workers with the master",
+   "area": "esercizio",
+   "types": [
+    "operativo",
+    "tecnico"
+   ],
+   "nodes": [
+    "CLI and configuration loader",
+    "Local and distributed runners",
+    "ZeroMQ RPC layer",
+    "Request statistics"
+   ],
+   "arrows": [
+    {
+     "from": "CLI and configuration loader",
+     "to": "Local and distributed runners",
+     "data": "quitting event when the master process ends",
+     "kind": "attiva",
+     "cite": "locust/main.py:637",
+     "has": "environment.events.quitting.fire(environment=environment, reverse=True)"
+    },
+    {
+     "from": "Local and distributed runners",
+     "to": "ZeroMQ RPC layer",
+     "data": "quit message to every worker",
+     "kind": "trasferisce",
+     "cite": "locust/runners.py:918",
+     "has": "self.server.send_to_client(Message(\"quit\", None, client.id))"
+    },
+    {
+     "from": "ZeroMQ RPC layer",
+     "to": "Local and distributed runners",
+     "data": "quit message handled by the worker, which stops its users",
+     "kind": "trasferisce",
+     "cite": "locust/runners.py:1434",
+     "has": "case \"quit\":"
+    },
+    {
+     "from": "Local and distributed runners",
+     "to": "ZeroMQ RPC layer",
+     "data": "last statistics of the worker",
+     "kind": "trasferisce",
+     "cite": "locust/runners.py:1437",
+     "has": "self._send_stats()"
+    },
+    {
+     "from": "ZeroMQ RPC layer",
+     "to": "Local and distributed runners",
+     "data": "last statistics received while the master waits half a second",
+     "kind": "trasferisce",
+     "cite": "locust/runners.py:979",
+     "has": "client_id, msg = self.server.recv_from_client()"
+    },
+    {
+     "from": "Local and distributed runners",
+     "to": "Request statistics",
+     "data": "last worker statistics merged",
+     "kind": "scrive",
+     "cite": "locust/runners.py:1139",
+     "has": "self.environment.events.worker_report.fire(client_id=msg.node_id, data=msg.data)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "CLI and configuration loader",
+     "kind": "comando",
+     "what": "End of the master process, by a signal, a key or the end of a run"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Local and distributed runners",
+     "kind": "state change",
+     "what": "Greenlets of the workers and of the master ended"
+    },
+    {
+     "node": "Request statistics",
+     "kind": "state change",
+     "what": "Final statistics complete before the summary is printed"
+    }
+   ]
+  },
+  {
+   "name": "Redistributing the users of a lost worker",
+   "area": "esercizio",
+   "types": [
+    "operativo",
+    "tecnico"
+   ],
+   "nodes": [
+    "Worker registry",
+    "Worker heartbeat and stats reporter",
+    "Local and distributed runners",
+    "ZeroMQ RPC layer"
+   ],
+   "arrows": [
+    {
+     "from": "Worker registry",
+     "to": "Worker heartbeat and stats reporter",
+     "data": "heartbeats left to each worker",
+     "kind": "legge",
+     "cite": "locust/runners.py:936",
+     "has": "for client in self.clients.all:"
+    },
+    {
+     "from": "Worker heartbeat and stats reporter",
+     "to": "Worker registry",
+     "data": "missing state, no users, and later the removal",
+     "kind": "scrive",
+     "cite": "locust/runners.py:943",
+     "has": "client.state = STATE_MISSING"
+    },
+    {
+     "from": "Worker heartbeat and stats reporter",
+     "to": "Local and distributed runners",
+     "data": "new distribution of the target users over the workers left",
+     "kind": "chiama",
+     "cite": "locust/runners.py:965",
+     "has": "self.start(user_count=self.target_user_count, spawn_rate=self.spawn_rate)"
+    },
+    {
+     "from": "Worker heartbeat and stats reporter",
+     "to": "Local and distributed runners",
+     "data": "end of the test when no worker is left",
+     "kind": "chiama",
+     "cite": "locust/runners.py:951",
+     "has": "self.stop()"
+    },
+    {
+     "from": "Local and distributed runners",
+     "to": "ZeroMQ RPC layer",
+     "data": "spawn messages with the new shares",
+     "kind": "trasferisce",
+     "cite": "locust/runners.py:807",
+     "has": "Message(\"spawn\", data, worker_node_id),"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Worker heartbeat and stats reporter",
+     "kind": "orario",
+     "what": "heartbeat_worker loop on the master"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Worker registry",
+     "kind": "state change",
+     "what": "Silent worker marked missing and then removed"
+    },
+    {
+     "node": "ZeroMQ RPC layer",
+     "kind": "message",
+     "what": "Users of the lost worker given to the others"
+    }
+   ]
+  },
+  {
+   "name": "Adding a worker to a running distributed test",
+   "area": "esercizio",
+   "types": [
+    "operativo",
+    "tecnico"
+   ],
+   "nodes": [
+    "ZeroMQ RPC layer",
+    "Local and distributed runners",
+    "Worker registry",
+    "Virtual user and task engine"
+   ],
+   "arrows": [
+    {
+     "from": "ZeroMQ RPC layer",
+     "to": "Local and distributed runners",
+     "data": "client_ready message of the new worker",
+     "kind": "trasferisce",
+     "cite": "locust/runners.py:1020",
+     "has": "case \"client_ready\":"
+    },
+    {
+     "from": "Local and distributed runners",
+     "to": "Worker registry",
+     "data": "new worker record",
+     "kind": "scrive",
+     "cite": "locust/runners.py:1036",
+     "has": "self.clients[client_id] = WorkerNode(client_id, heartbeat_liveness=HEARTBEAT_LIVENESS)"
+    },
+    {
+     "from": "Local and distributed runners",
+     "to": "Local and distributed runners",
+     "data": "same number of users divided again, now with the new worker",
+     "kind": "trasforma",
+     "cite": "locust/runners.py:1041",
+     "has": "self.start(self.target_user_count, self.spawn_rate)"
+    },
+    {
+     "from": "Local and distributed runners",
+     "to": "ZeroMQ RPC layer",
+     "data": "spawn messages with the new shares",
+     "kind": "trasferisce",
+     "cite": "locust/runners.py:807",
+     "has": "Message(\"spawn\", data, worker_node_id),"
+    },
+    {
+     "from": "ZeroMQ RPC layer",
+     "to": "Local and distributed runners",
+     "data": "spawn message handled by each worker",
+     "kind": "trasferisce",
+     "cite": "locust/runners.py:1422",
+     "has": "self.spawning_greenlet = self.greenlet.spawn(lambda: self.start_worker(job[\"user_classes_count\"]))"
+    },
+    {
+     "from": "Local and distributed runners",
+     "to": "Virtual user and task engine",
+     "data": "users started on the new worker",
+     "kind": "attiva",
+     "cite": "locust/runners.py:231",
+     "has": "new_user.start(self.user_greenlets)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "ZeroMQ RPC layer",
+     "kind": "cambio di un dato",
+     "what": "client_ready message received while a test runs"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Worker registry",
+     "kind": "state change",
+     "what": "New worker registered"
+    },
+    {
+     "node": "Virtual user and task engine",
+     "kind": "state change",
+     "what": "Users spread over the old and the new workers"
+    }
+   ]
+  },
+  {
+   "name": "Recovering a broken connection between master and workers",
+   "area": "esercizio",
+   "types": [
+    "operativo",
+    "tecnico"
+   ],
+   "nodes": [
+    "ZeroMQ RPC layer",
+    "Local and distributed runners",
+    "Worker heartbeat and stats reporter"
+   ],
+   "arrows": [
+    {
+     "from": "ZeroMQ RPC layer",
+     "to": "Local and distributed runners",
+     "data": "receive error raised for a damaged message",
+     "kind": "trasferisce",
+     "cite": "locust/rpc/zmqrpc.py:59",
+     "has": "raise RPCReceiveError(\"ZMQ interrupted or corrupted message\", addr=addr) from e"
+    },
+    {
+     "from": "Local and distributed runners",
+     "to": "ZeroMQ RPC layer",
+     "data": "reconnect message to the worker",
+     "kind": "trasferisce",
+     "cite": "locust/runners.py:986",
+     "has": "self.server.send_to_client(Message(\"reconnect\", None, client_id))"
+    },
+    {
+     "from": "ZeroMQ RPC layer",
+     "to": "Local and distributed runners",
+     "data": "reconnect message handled by the worker",
+     "kind": "trasferisce",
+     "cite": "locust/runners.py:1439",
+     "has": "case \"reconnect\":"
+    },
+    {
+     "from": "Local and distributed runners",
+     "to": "ZeroMQ RPC layer",
+     "data": "new worker socket with the same identity",
+     "kind": "chiama",
+     "cite": "locust/runners.py:1361",
+     "has": "self.client = rpc.Client(self.master_host, self.master_port, self.client_id)"
+    },
+    {
+     "from": "Local and distributed runners",
+     "to": "ZeroMQ RPC layer",
+     "data": "new master socket when the whole channel is broken",
+     "kind": "chiama",
+     "cite": "locust/runners.py:971",
+     "has": "self.server = rpc.Server(self.master_bind_host, self.master_bind_port)"
+    },
+    {
+     "from": "Worker heartbeat and stats reporter",
+     "to": "Local and distributed runners",
+     "data": "worker shutdown after too long without a heartbeat from the master",
+     "kind": "chiama",
+     "cite": "locust/runners.py:1355",
+     "has": "self.quit()"
+    }
+   ],
+   "entries": [
+    {
+     "node": "ZeroMQ RPC layer",
+     "kind": "cambio di un dato",
+     "what": "Interrupted or damaged ZeroMQ message"
+    },
+    {
+     "node": "Worker heartbeat and stats reporter",
+     "kind": "orario",
+     "what": "Heartbeat checks on the master and on the workers"
+    }
+   ],
+   "effects": [
+    {
+     "node": "ZeroMQ RPC layer",
+     "kind": "state change",
+     "what": "Sockets opened again without a restart of the processes"
+    },
+    {
+     "node": "Local and distributed runners",
+     "kind": "state change",
+     "what": "Worker without a master closed"
+    }
+   ]
+  },
+  {
+   "name": "Exchanging custom messages between master and workers",
+   "area": "esercizio",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Locustfile and configuration files",
+    "Local and distributed runners",
+    "ZeroMQ RPC layer"
+   ],
+   "arrows": [
+    {
+     "from": "Locustfile and configuration files",
+     "to": "Local and distributed runners",
+     "data": "message type and listener registered by the locustfile",
+     "kind": "trasferisce",
+     "cite": "locust/runners.py:440",
+     "has": "self.custom_messages[msg_type] = (listener, concurrent)"
+    },
+    {
+     "from": "Local and distributed runners",
+     "to": "ZeroMQ RPC layer",
+     "data": "message from the master to one worker or to all",
+     "kind": "trasferisce",
+     "cite": "locust/runners.py:1223",
+     "has": "self.server.send_to_client(Message(msg_type, data, client.id))"
+    },
+    {
+     "from": "ZeroMQ RPC layer",
+     "to": "Local and distributed runners",
+     "data": "message given to the listener on the worker",
+     "kind": "trasferisce",
+     "cite": "locust/runners.py:1457",
+     "has": "listener(environment=self.environment, msg=msg)"
+    },
+    {
+     "from": "Local and distributed runners",
+     "to": "ZeroMQ RPC layer",
+     "data": "message from the worker to the master",
+     "kind": "trasferisce",
+     "cite": "locust/runners.py:1501",
+     "has": "self.client.send(Message(msg_type, data, self.client_id))"
+    },
+    {
+     "from": "ZeroMQ RPC layer",
+     "to": "Local and distributed runners",
+     "data": "message given to the listener on the master",
+     "kind": "trasferisce",
+     "cite": "locust/runners.py:1184",
+     "has": "listener(environment=self.environment, msg=msg)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Locustfile and configuration files",
+     "kind": "avvio di un processo",
+     "what": "Locustfile that calls register_message and send_message on the runner"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Local and distributed runners",
+     "kind": "state change",
+     "what": "Listener of the locustfile run on the node that receives the message"
     }
    ]
   },
@@ -2582,6 +3744,22 @@
      "kind": "scrive",
      "cite": "locust/webui/src/components/LogViewer/WorkerLogs.tsx:20",
      "has": "localStorage[workerId] = logs.length;"
+    },
+    {
+     "from": "RTK Query API client and Redux store",
+     "to": "Theme and notification markers",
+     "data": "number of lines already notified",
+     "kind": "scrive",
+     "cite": "locust/webui/src/hooks/useNotifications.ts:30",
+     "has": "localStorage[storageKey] = data.length;"
+    },
+    {
+     "from": "Theme and notification markers",
+     "to": "RTK Query API client and Redux store",
+     "data": "number compared with the new lines to show the badge",
+     "kind": "legge",
+     "cite": "locust/webui/src/hooks/useNotifications.ts:22",
+     "has": "data.length > (localStorage[storageKey] || 0) &&"
     }
    ],
    "entries": [
@@ -2690,21 +3868,27 @@
    ]
   },
   {
-   "name": "Continuous CSV, JSON, and per-request disk export",
+   "name": "Writing CSV statistics during a test",
    "area": "dati dell'utente",
    "types": [
     "operativo",
     "dati"
    ],
    "nodes": [
+    "CLI and configuration loader",
     "Request statistics",
     "CSV stats writer loop",
-    "Statistics and report engine",
-    "CSV and JSON statistics files",
-    "Logging subsystem",
-    "Log output file"
+    "CSV and JSON statistics files"
    ],
    "arrows": [
+    {
+     "from": "CLI and configuration loader",
+     "to": "CSV stats writer loop",
+     "data": "start of the writer when --csv is given",
+     "kind": "attiva",
+     "cite": "locust/main.py:587",
+     "has": "gevent.spawn(stats_csv_writer.stats_writer)"
+    },
     {
      "from": "Request statistics",
      "to": "CSV stats writer loop",
@@ -2720,6 +3904,43 @@
      "kind": "scrive",
      "cite": "locust/stats.py:1179",
      "has": "self.requests_flush()"
+    }
+   ],
+   "entries": [
+    {
+     "node": "CSV stats writer loop",
+     "kind": "orario",
+     "what": "Periodic StatsCSVFileWriter.stats_writer loop when --csv is set"
+    }
+   ],
+   "effects": [
+    {
+     "node": "CSV and JSON statistics files",
+     "kind": "state change",
+     "what": "Statistics, history, failures and exceptions CSV files kept up to date on disk"
+    }
+   ]
+  },
+  {
+   "name": "Logging every request to a CSV file",
+   "area": "dati dell'utente",
+   "types": [
+    "operativo",
+    "dati"
+   ],
+   "nodes": [
+    "HTTP and FastHTTP clients",
+    "Statistics and report engine",
+    "CSV and JSON statistics files"
+   ],
+   "arrows": [
+    {
+     "from": "HTTP and FastHTTP clients",
+     "to": "Statistics and report engine",
+     "data": "request event of every completed request, heard by CsvRequestLogger",
+     "kind": "trasferisce",
+     "cite": "locust/contrib/csv_request_logger.py:117",
+     "has": "environment.events.request.add_listener(self._on_request)"
     },
     {
      "from": "Statistics and report engine",
@@ -2728,6 +3949,52 @@
      "kind": "scrive",
      "cite": "locust/contrib/csv_request_logger.py:168",
      "has": "self._writer.writerow("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Statistics and report engine",
+     "kind": "cambio di un dato",
+     "what": "CsvRequestLogger._on_request event listener"
+    }
+   ],
+   "effects": [
+    {
+     "node": "CSV and JSON statistics files",
+     "kind": "state change",
+     "what": "One CSV row for each request saved on disk"
+    }
+   ]
+  },
+  {
+   "name": "Recording log lines in memory and in the log file",
+   "area": "esercizio",
+   "types": [
+    "operativo",
+    "dati"
+   ],
+   "nodes": [
+    "CLI and configuration loader",
+    "Logging subsystem",
+    "Log ring buffer",
+    "Log output file"
+   ],
+   "arrows": [
+    {
+     "from": "CLI and configuration loader",
+     "to": "Logging subsystem",
+     "data": "log level and --logfile path",
+     "kind": "chiama",
+     "cite": "locust/main.py:187",
+     "has": "setup_logging(options.loglevel, options.logfile)"
+    },
+    {
+     "from": "Logging subsystem",
+     "to": "Log ring buffer",
+     "data": "formatted log line, of which the last 500 are kept",
+     "kind": "scrive",
+     "cite": "locust/log.py:21",
+     "has": "self.logs.append(self.format(record))"
     },
     {
      "from": "Logging subsystem",
@@ -2740,36 +4007,26 @@
    ],
    "entries": [
     {
-     "node": "CSV stats writer loop",
-     "kind": "orario",
-     "what": "Periodic StatsCSVFileWriter.stats_writer loop when --csv is set"
-    },
-    {
-     "node": "Statistics and report engine",
-     "kind": "cambio di un dato",
-     "what": "CsvRequestLogger._on_request event listener"
-    },
-    {
-     "node": "Logging subsystem",
-     "kind": "avvio di un processo",
-     "what": "Python logging FileHandler when --logfile is set"
+     "node": "CLI and configuration loader",
+     "kind": "comando",
+     "what": "locust start, without --skip-log-setup"
     }
    ],
    "effects": [
     {
-     "node": "CSV and JSON statistics files",
+     "node": "Log ring buffer",
      "kind": "state change",
-     "what": "Aggregated and per-request CSV files persisted on disk"
+     "what": "Last log lines ready for the Web UI and for the report of the workers"
     },
     {
      "node": "Log output file",
      "kind": "state change",
-     "what": "Log lines written to disk"
+     "what": "Log lines written to disk instead of the console when --logfile is given"
     }
    ]
   },
   {
-   "name": "UI theme persistence and unread notification state",
+   "name": "Choosing and keeping the dark or light theme",
    "area": "dati dell'utente",
    "types": [
     "funzionale",
@@ -2786,8 +4043,8 @@
      "to": "Statistics and charts dashboard",
      "data": "click on dark/light theme toggle",
      "kind": "attiva",
-     "cite": "locust/webui/src/components/Layout/Navbar/DarkLightToggle.tsx:21",
-     "has": "localStorage.theme = !isDarkMode ? THEME_MODE.DARK : THEME_MODE.LIGHT;"
+     "cite": "locust/webui/src/components/Layout/Navbar/DarkLightToggle.tsx:26",
+     "has": "onClick={toggleMode}"
     },
     {
      "from": "Statistics and charts dashboard",
@@ -2837,64 +4094,66 @@
     "MQTT target broker",
     "DNS target resolver",
     "Socket.io target server",
-    "OpenAI API"
+    "OpenAI API",
+    "Local and distributed runners",
+    "Request statistics"
    ],
    "arrows": [
     {
      "from": "Virtual user and task engine",
      "to": "Protocol contrib clients",
-     "data": "custom User subclass task invocations",
+     "data": "protocol client created for each user and called by its tasks",
      "kind": "chiama",
-     "cite": "locust/contrib/postgres.py:37",
-     "has": "class PostgresUser(User):"
+     "cite": "locust/contrib/postgres.py:42",
+     "has": "self.client = PostgresClient(conn_string=self.conn_string)"
     },
     {
      "from": "Protocol contrib clients",
      "to": "Postgres target database",
      "data": "SQL queries via psycopg connection",
      "kind": "chiama",
-     "cite": "locust/contrib/postgres.py:10",
-     "has": "self.connection = psycopg.connect(conn_string, autocommit=True)"
+     "cite": "locust/contrib/postgres.py:15",
+     "has": "self.connection.execute(query)"
     },
     {
      "from": "Protocol contrib clients",
      "to": "MongoDB target database",
-     "data": "MongoDB CRUD operations via pymongo",
+     "data": "MongoDB find queries via pymongo",
      "kind": "chiama",
-     "cite": "locust/contrib/mongodb.py:9",
-     "has": "class MongoDBClient(MongoClient):"
+     "cite": "locust/contrib/mongodb.py:18",
+     "has": "list(collection.find(query))"
     },
     {
      "from": "Protocol contrib clients",
      "to": "Milvus vector database",
      "data": "gRPC vector search and insert calls via pymilvus",
      "kind": "chiama",
-     "cite": "locust/contrib/milvus.py:73",
-     "has": "self.client = MilvusClient("
+     "cite": "locust/contrib/milvus.py:94",
+     "has": "self.client.insert("
     },
     {
      "from": "Protocol contrib clients",
      "to": "Qdrant vector database",
      "data": "vector search and upsert calls via qdrant-client",
      "kind": "chiama",
-     "cite": "locust/contrib/qdrant.py:19",
-     "has": "self.client = QdrantClient("
+     "cite": "locust/contrib/qdrant.py:63",
+     "has": "self.client.query_points("
     },
     {
      "from": "Protocol contrib clients",
      "to": "MQTT target broker",
      "data": "MQTT publish and subscribe frames via paho-mqtt",
      "kind": "chiama",
-     "cite": "locust/contrib/mqtt.py:110",
-     "has": "super().__init__(*args, client_id=client_id, protocol=protocol, **kwargs)"
+     "cite": "locust/contrib/mqtt.py:440",
+     "has": "super().publish("
     },
     {
      "from": "Protocol contrib clients",
      "to": "DNS target resolver",
      "data": "UDP/TCP DNS queries via dnspython",
      "kind": "chiama",
-     "cite": "locust/contrib/dns.py:17",
-     "has": "func = getattr(dns.query, function_name)"
+     "cite": "locust/contrib/dns.py:31",
+     "has": "response = func(message, *args, **kwargs)"
     },
     {
      "from": "Protocol contrib clients",
@@ -2911,6 +4170,22 @@
      "kind": "chiama",
      "cite": "locust/contrib/oai.py:47",
      "has": "super().__init__("
+    },
+    {
+     "from": "Protocol contrib clients",
+     "to": "Local and distributed runners",
+     "data": "request event with the response time and the error",
+     "kind": "trasferisce",
+     "cite": "locust/contrib/postgres.py:17",
+     "has": "events.request.fire("
+    },
+    {
+     "from": "Local and distributed runners",
+     "to": "Request statistics",
+     "data": "count, response time and failure of each operation",
+     "kind": "scrive",
+     "cite": "locust/runners.py:128",
+     "has": "self.stats.log_request(request_type, name, response_time, response_length)"
     }
    ],
    "entries": [
@@ -2960,6 +4235,11 @@
      "node": "OpenAI API",
      "kind": "external request",
      "what": "LLM API requests sent and output tokens recorded"
+    },
+    {
+     "node": "Request statistics",
+     "kind": "state change",
+     "what": "Operations of the other protocols counted beside the HTTP requests"
     }
    ]
   },
@@ -2975,7 +4255,8 @@
     "OpenTelemetry exporter",
     "HTTP and FastHTTP clients",
     "Logging subsystem",
-    "OpenTelemetry Collector"
+    "OpenTelemetry Collector",
+    "Local and distributed runners"
    ],
    "arrows": [
     {
@@ -2987,12 +4268,20 @@
      "has": "if setup_opentelemetry(options.locustfile, options.profile):"
     },
     {
-     "from": "HTTP and FastHTTP clients",
-     "to": "OpenTelemetry exporter",
-     "data": "auto-instrumented requests/urllib3 spans and request duration events",
-     "kind": "trasferisce",
+     "from": "OpenTelemetry exporter",
+     "to": "HTTP and FastHTTP clients",
+     "data": "instrumentation installed in the requests and urllib3 libraries",
+     "kind": "attiva",
      "cite": "locust/opentelemetry.py:272",
      "has": "RequestsInstrumentor().instrument(request_hook=request_hook)"
+    },
+    {
+     "from": "HTTP and FastHTTP clients",
+     "to": "OpenTelemetry exporter",
+     "data": "duration and outcome of each request, given to the duration histogram",
+     "kind": "trasferisce",
+     "cite": "locust/opentelemetry.py:69",
+     "has": "ttlb_histogram.record(response_time / 1000.0, attributes=attributes)"
     },
     {
      "from": "Logging subsystem",
@@ -3005,10 +4294,34 @@
     {
      "from": "OpenTelemetry exporter",
      "to": "OpenTelemetry Collector",
-     "data": "OTLP gRPC or HTTP/protobuf traces, duration histograms, user gauges, and logs",
+     "data": "batches of spans over OTLP gRPC or HTTP/protobuf",
      "kind": "trasferisce",
      "cite": "locust/opentelemetry.py:134",
      "has": "tracer_provider.add_span_processor(BatchSpanProcessor(OTLPSpanExporter()))"
+    },
+    {
+     "from": "Local and distributed runners",
+     "to": "OpenTelemetry exporter",
+     "data": "number of running users of each User class",
+     "kind": "trasferisce",
+     "cite": "locust/opentelemetry.py:86",
+     "has": "yield metrics.Observation(count, {\"user_class\": user_class})"
+    },
+    {
+     "from": "OpenTelemetry exporter",
+     "to": "OpenTelemetry Collector",
+     "data": "periodic request duration and user count metrics",
+     "kind": "trasferisce",
+     "cite": "locust/opentelemetry.py:179",
+     "has": "metric_reader = PeriodicExportingMetricReader(OTLPMetricExporter())"
+    },
+    {
+     "from": "OpenTelemetry exporter",
+     "to": "OpenTelemetry Collector",
+     "data": "batches of log records",
+     "kind": "trasferisce",
+     "cite": "locust/opentelemetry.py:234",
+     "has": "logger_provider.add_log_record_processor(BatchLogRecordProcessor(OTLPLogExporter()))"
     }
    ],
    "entries": [
@@ -3027,15 +4340,15 @@
    ]
   },
   {
-   "name": "Pytest-based locustfile execution and single-user debugging",
+   "name": "Running a pytest-style locustfile",
    "area": "funzioni principali",
    "types": [
     "funzionale"
    ],
    "nodes": [
     "Load test engineer",
+    "CLI and configuration loader",
     "Pytest locustfile plugin",
-    "Single-user debugger",
     "Virtual user and task engine",
     "HTTP and FastHTTP clients",
     "HTTP target system"
@@ -3043,11 +4356,27 @@
    "arrows": [
     {
      "from": "Load test engineer",
-     "to": "Pytest locustfile plugin",
-     "data": "pytest-style test functions and --host option",
+     "to": "CLI and configuration loader",
+     "data": "locustfile with pytest test functions and --host option",
      "kind": "attiva",
+     "cite": "locust/main.py:157",
+     "has": "options = parse_locustfile_option()"
+    },
+    {
+     "from": "CLI and configuration loader",
+     "to": "Pytest locustfile plugin",
+     "data": "locustfile without User classes, collected by pytest",
+     "kind": "chiama",
      "cite": "locust/main.py:146",
      "has": "user_classes = load_locustfile_pytest(_locustfile)"
+    },
+    {
+     "from": "Pytest locustfile plugin",
+     "to": "Virtual user and task engine",
+     "data": "one PytestUser class for each test function",
+     "kind": "trasferisce",
+     "cite": "locust/util/load_locustfile.py:131",
+     "has": "user_classes[function.name] = type(function.name, (PytestUser,), {})"
     },
     {
      "from": "Pytest locustfile plugin",
@@ -3057,6 +4386,49 @@
      "cite": "pytest_locust/plugin.py:29",
      "has": "s = HttpSession("
     },
+    {
+     "from": "HTTP and FastHTTP clients",
+     "to": "HTTP target system",
+     "data": "HTTP request made by the test function",
+     "kind": "chiama",
+     "cite": "locust/clients.py:248",
+     "has": "return super().request(method, url, **kwargs)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "CLI and configuration loader",
+     "kind": "comando",
+     "what": "locust -f test_pytest.py, when the file has no User class"
+    },
+    {
+     "node": "Pytest locustfile plugin",
+     "kind": "comando",
+     "what": "pytest on the same file, which uses the session fixtures without a load test"
+    }
+   ],
+   "effects": [
+    {
+     "node": "HTTP target system",
+     "kind": "external request",
+     "what": "HTTP calls of the test functions sent to the target system"
+    }
+   ]
+  },
+  {
+   "name": "Debugging a single user from a script or an IDE",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Load test engineer",
+    "Single-user debugger",
+    "Virtual user and task engine",
+    "HTTP and FastHTTP clients",
+    "HTTP target system"
+   ],
+   "arrows": [
     {
      "from": "Load test engineer",
      "to": "Single-user debugger",
@@ -3076,26 +4448,37 @@
     {
      "from": "Virtual user and task engine",
      "to": "HTTP and FastHTTP clients",
-     "data": "debug user HTTP requests",
+     "data": "HTTP session created for the user and called by its tasks",
      "kind": "chiama",
-     "cite": "locust/user/users.py:3",
-     "has": "from locust.clients import HttpSession, RestResponseContextManager"
+     "cite": "locust/user/users.py:367",
+     "has": "self.client = HttpSession("
     },
     {
      "from": "HTTP and FastHTTP clients",
      "to": "HTTP target system",
-     "data": "HTTP request executed under pytest or debugger",
+     "data": "HTTP request of the user under debug",
      "kind": "chiama",
      "cite": "locust/clients.py:248",
      "has": "return super().request(method, url, **kwargs)"
+    },
+    {
+     "from": "HTTP and FastHTTP clients",
+     "to": "Single-user debugger",
+     "data": "request event heard by PrintListener",
+     "kind": "trasferisce",
+     "cite": "locust/debug.py:38",
+     "has": "env.events.request.add_listener(self.on_request)"
+    },
+    {
+     "from": "Single-user debugger",
+     "to": "Load test engineer",
+     "data": "one console line for each request",
+     "kind": "trasferisce",
+     "cite": "locust/debug.py:87",
+     "has": "_print_t(str(round(response_time)).ljust(7))"
     }
    ],
    "entries": [
-    {
-     "node": "Pytest locustfile plugin",
-     "kind": "comando",
-     "what": "pytest or locust -f test_pytest.py invocation"
-    },
     {
      "node": "Single-user debugger",
      "kind": "comando",
@@ -3106,7 +4489,91 @@
     {
      "node": "HTTP target system",
      "kind": "external request",
-     "what": "Single-user or pytest fixture HTTP calls sent to target system"
+     "what": "Requests of one user sent to the target system"
+    },
+    {
+     "node": "Load test engineer",
+     "kind": "shown value",
+     "what": "Type, name, response time and error of each request on the console"
+    }
+   ]
+  },
+  {
+   "name": "Running a load test from a Python script",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Load test engineer",
+    "Library usage example",
+    "Local and distributed runners",
+    "Web server",
+    "Stats history sampler",
+    "Virtual user and task engine"
+   ],
+   "arrows": [
+    {
+     "from": "Load test engineer",
+     "to": "Library usage example",
+     "data": "script with the User classes",
+     "kind": "attiva",
+     "cite": "examples/use_as_lib.py:21",
+     "has": "env = Environment(user_classes=[MyUser], events=events)"
+    },
+    {
+     "from": "Library usage example",
+     "to": "Local and distributed runners",
+     "data": "local runner",
+     "kind": "chiama",
+     "cite": "examples/use_as_lib.py:22",
+     "has": "runner = env.create_local_runner()"
+    },
+    {
+     "from": "Library usage example",
+     "to": "Web server",
+     "data": "optional web server",
+     "kind": "chiama",
+     "cite": "examples/use_as_lib.py:25",
+     "has": "web_ui = env.create_web_ui(\"127.0.0.1\", 8089)"
+    },
+    {
+     "from": "Library usage example",
+     "to": "Stats history sampler",
+     "data": "printing and history of the statistics",
+     "kind": "attiva",
+     "cite": "examples/use_as_lib.py:34",
+     "has": "gevent.spawn(stats_history, env.runner)"
+    },
+    {
+     "from": "Library usage example",
+     "to": "Local and distributed runners",
+     "data": "start of the test, and its end after 30 seconds",
+     "kind": "chiama",
+     "cite": "examples/use_as_lib.py:37",
+     "has": "runner.start(1, spawn_rate=10)"
+    },
+    {
+     "from": "Local and distributed runners",
+     "to": "Virtual user and task engine",
+     "data": "users started",
+     "kind": "attiva",
+     "cite": "locust/runners.py:231",
+     "has": "new_user.start(self.user_greenlets)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Library usage example",
+     "kind": "comando",
+     "what": "Python script that imports locust, without the locust command"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Virtual user and task engine",
+     "kind": "state change",
+     "what": "Test run inside the process of the script"
     }
    ]
   },
@@ -3122,9 +4589,7 @@
     "CI and packaging pipeline",
     "Web UI",
     "Docker Hub",
-    "PyPI",
-    "npm registry",
-    "Read The Docs"
+    "PyPI"
    ],
    "arrows": [
     {
@@ -3138,7 +4603,7 @@
     {
      "from": "GitHub Actions",
      "to": "CI and packaging pipeline",
-     "data": "uv build, Hatch test matrix, Yarn build/test, and Docker buildx jobs",
+     "data": "uv build of the wheel and sdist, then the test jobs and the image and package jobs",
      "kind": "attiva",
      "cite": ".github/workflows/tests.yml:77",
      "has": "run: uv build"
@@ -3154,7 +4619,7 @@
     {
      "from": "CI and packaging pipeline",
      "to": "Docker Hub",
-     "data": "multi-arch locustio/locust and locustio/locust-otel container images",
+     "data": "locustio/locust image for amd64 and arm64",
      "kind": "trasferisce",
      "cite": ".github/workflows/tests.yml:442",
      "has": "uses: docker/build-push-action@v7"
@@ -3162,26 +4627,42 @@
     {
      "from": "CI and packaging pipeline",
      "to": "PyPI",
-     "data": "locust wheel and sdist packages",
+     "data": "wheel and sdist tested in the same run",
      "kind": "trasferisce",
      "cite": ".github/workflows/tests.yml:519",
      "has": "uses: pypa/gh-action-pypi-publish@release/v1"
     },
     {
+     "from": "Docker Hub",
+     "to": "CI and packaging pipeline",
+     "data": "published base image taken by the OpenTelemetry image",
+     "kind": "legge",
+     "cite": ".github/workflows/tests.yml:493",
+     "has": "BASE_IMAGE=locustio/locust:"
+    },
+    {
      "from": "CI and packaging pipeline",
-     "to": "npm registry",
-     "data": "Yarn npm registry authentication config for locust-ui (npm publish steps commented out)",
-     "kind": "chiama",
-     "cite": ".github/workflows/tests.yml:547",
-     "has": "- name: yarn config"
+     "to": "Docker Hub",
+     "data": "locustio/locust-otel image for amd64 and arm64",
+     "kind": "trasferisce",
+     "cite": ".github/workflows/tests.yml:485",
+     "has": "uses: docker/build-push-action@v7"
     },
     {
      "from": "Maintainer",
-     "to": "Read The Docs",
-     "data": "Sphinx documentation source triggered on Git push",
+     "to": "CI and packaging pipeline",
+     "data": "manual make release",
      "kind": "attiva",
-     "cite": ".readthedocs.yaml:16",
-     "has": "configuration: docs/conf.py"
+     "cite": "Makefile:24",
+     "has": "release: build"
+    },
+    {
+     "from": "CI and packaging pipeline",
+     "to": "PyPI",
+     "data": "manual upload of dist/ with twine",
+     "kind": "trasferisce",
+     "cite": "Makefile:25",
+     "has": "twine upload dist/*"
     }
    ],
    "entries": [
@@ -3189,6 +4670,11 @@
      "node": "GitHub Actions",
      "kind": "evento del repository",
      "what": "Push to master, PR, or version tag triggering .github/workflows/tests.yml"
+    },
+    {
+     "node": "CI and packaging pipeline",
+     "kind": "comando",
+     "what": "make release on the computer of a maintainer"
     }
    ],
    "effects": [
@@ -3206,16 +4692,491 @@
      "node": "PyPI",
      "kind": "external message",
      "what": "Published locust Python package"
+    }
+   ]
+  },
+  {
+   "name": "Building a Docker image from the sources",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Maintainer",
+    "CI and packaging pipeline",
+    "Web UI",
+    "Astral uv installer host"
+   ],
+   "arrows": [
+    {
+     "from": "Maintainer",
+     "to": "CI and packaging pipeline",
+     "data": "docker build with the local-use Dockerfile",
+     "kind": "attiva",
+     "cite": "Dockerfile:1",
+     "has": "This is a local-use Docker image"
     },
     {
-     "node": "npm registry",
-     "kind": "external message",
-     "what": "Prepared locust-ui npm library release"
+     "from": "CI and packaging pipeline",
+     "to": "Web UI",
+     "data": "Yarn install and build of the Web UI in the first stage",
+     "kind": "chiama",
+     "cite": "Dockerfile:11",
+     "has": "RUN yarn webui:build"
     },
+    {
+     "from": "Astral uv installer host",
+     "to": "CI and packaging pipeline",
+     "data": "uv install script",
+     "kind": "legge",
+     "cite": "Dockerfile:32",
+     "has": "ADD https://astral.sh/uv/0.13.7/install.sh /uv-installer.sh"
+    },
+    {
+     "from": "CI and packaging pipeline",
+     "to": "CI and packaging pipeline",
+     "data": "sources and Web UI bundle to a wheel installed in the image",
+     "kind": "trasforma",
+     "cite": "Dockerfile:35",
+     "has": "RUN uv build"
+    }
+   ],
+   "entries": [
+    {
+     "node": "CI and packaging pipeline",
+     "kind": "comando",
+     "what": "docker build in the root of the repository"
+    }
+   ],
+   "effects": [
+    {
+     "node": "CI and packaging pipeline",
+     "kind": "state change",
+     "what": "Local image with the locust command built from the working copy"
+    }
+   ]
+  },
+  {
+   "name": "Building and publishing the documentation",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Read The Docs",
+    "Documentation build",
+    "Maintainer",
+    "CI and packaging pipeline",
+    "CLI and configuration loader",
+    "Google Analytics"
+   ],
+   "arrows": [
+    {
+     "from": "Read The Docs",
+     "to": "Documentation build",
+     "data": "hosted Sphinx build with the project configuration",
+     "kind": "attiva",
+     "cite": ".readthedocs.yaml:16",
+     "has": "configuration: docs/conf.py"
+    },
+    {
+     "from": "Maintainer",
+     "to": "CI and packaging pipeline",
+     "data": "local make build_docs",
+     "kind": "attiva",
+     "cite": "Makefile:30",
+     "has": "build_docs: setup_docs_dependencies"
+    },
+    {
+     "from": "CI and packaging pipeline",
+     "to": "Documentation build",
+     "data": "local Sphinx HTML build",
+     "kind": "attiva",
+     "cite": "Makefile:31",
+     "has": "uv run sphinx-build -b html docs/ docs/_build/"
+    },
+    {
+     "from": "Documentation build",
+     "to": "CLI and configuration loader",
+     "data": "locust --help, whose output goes into the pages",
+     "kind": "chiama",
+     "cite": "docs/conf.py:36",
+     "has": "help_output = subprocess.check_output([\"locust\", \"--help\"], text=True)"
+    },
+    {
+     "from": "Read The Docs",
+     "to": "Documentation build",
+     "data": "reference inventories of requests, python-socketio and dnspython",
+     "kind": "legge",
+     "cite": "docs/conf.py:132",
+     "has": "\"requests\": (\"https://requests.readthedocs.io/en/latest/\", None),"
+    },
+    {
+     "from": "Documentation build",
+     "to": "Documentation build",
+     "data": "pages to the llms.txt and llms-full.txt files",
+     "kind": "trasforma",
+     "cite": "docs/_ext/llms_txt.py:221",
+     "has": "f.write(llms_txt)"
+    },
+    {
+     "from": "Documentation build",
+     "to": "Google Analytics",
+     "data": "visits of the pages, through the measurement id written in them",
+     "kind": "trasferisce",
+     "cite": "docs/conf.py:178",
+     "has": "googleanalytics_id"
+    }
+   ],
+   "entries": [
     {
      "node": "Read The Docs",
+     "kind": "evento del repository",
+     "what": "Build that Read the Docs starts for the repository"
+    },
+    {
+     "node": "CI and packaging pipeline",
+     "kind": "comando",
+     "what": "make build_docs"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Documentation build",
+     "kind": "state change",
+     "what": "HTML pages, llms.txt and llms-full.txt written"
+    },
+    {
+     "node": "Google Analytics",
      "kind": "external message",
-     "what": "Hosted Sphinx HTML documentation built and published"
+     "what": "Visits of the published pages counted"
+    }
+   ]
+  },
+  {
+   "name": "Closing stale issues and pull requests",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "GitHub Actions",
+    "Stale issue sweep",
+    "GitHub"
+   ],
+   "arrows": [
+    {
+     "from": "GitHub Actions",
+     "to": "Stale issue sweep",
+     "data": "daily schedule or manual start",
+     "kind": "attiva",
+     "cite": ".github/workflows/stale.yml:5",
+     "has": "- cron: \"30 1 * * *\""
+    },
+    {
+     "from": "Stale issue sweep",
+     "to": "GitHub",
+     "data": "stale label, comment and closing of inactive issues and pull requests",
+     "kind": "chiama",
+     "cite": ".github/workflows/stale.yml:19",
+     "has": "- uses: actions/stale@v10"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Stale issue sweep",
+     "kind": "orario",
+     "what": "Every day at 01:30 UTC"
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "kind": "external request",
+     "what": "Issues and pull requests marked stale, and closed after 20 more days without activity"
+    }
+   ]
+  },
+  {
+   "name": "Proposing dependency updates",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Dependabot",
+    "GitHub"
+   ],
+   "arrows": [
+    {
+     "from": "Dependabot",
+     "to": "GitHub",
+     "data": "pull requests with new versions of the GitHub Actions",
+     "kind": "chiama",
+     "cite": ".github/dependabot.yaml:4",
+     "has": "package-ecosystem: github-actions"
+    },
+    {
+     "from": "Dependabot",
+     "to": "GitHub",
+     "data": "pull requests with new versions of the Python packages",
+     "kind": "chiama",
+     "cite": ".github/dependabot.yaml:13",
+     "has": "package-ecosystem: uv"
+    },
+    {
+     "from": "Dependabot",
+     "to": "GitHub",
+     "data": "pull requests with new versions of the npm packages of the web UI, in groups",
+     "kind": "chiama",
+     "cite": ".github/dependabot.yaml:18",
+     "has": "package-ecosystem: npm"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Dependabot",
+     "kind": "orario",
+     "what": "Twice a year for each of the three groups of dependencies"
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "kind": "external request",
+     "what": "Update pull requests opened in the repository"
+    }
+   ]
+  },
+  {
+   "name": "Generating the changelog from GitHub",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Maintainer",
+    "Changelog generator",
+    "GitHub"
+   ],
+   "arrows": [
+    {
+     "from": "Maintainer",
+     "to": "Changelog generator",
+     "data": "version number of the release",
+     "kind": "attiva",
+     "cite": "generate_changelog.py:12",
+     "has": "version = sys.argv[1]"
+    },
+    {
+     "from": "Changelog generator",
+     "to": "GitHub",
+     "data": "request for the changes since tag 2.35.0 through github_changelog_generator",
+     "kind": "chiama",
+     "cite": "generate_changelog.py:35",
+     "has": "subprocess.run(cmd)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Changelog generator",
+     "kind": "comando",
+     "what": "./generate_changelog.py <version_number>"
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "kind": "external request",
+     "what": "Issues and pull requests of the project read to write the changelog"
+    }
+   ]
+  },
+  {
+   "name": "Running a master and workers with Docker Compose",
+   "area": "esercizio",
+   "types": [
+    "operativo",
+    "devops"
+   ],
+   "nodes": [
+    "Load test engineer",
+    "Docker Compose example",
+    "Docker Hub",
+    "CLI and configuration loader"
+   ],
+   "arrows": [
+    {
+     "from": "Load test engineer",
+     "to": "Docker Compose example",
+     "data": "docker-compose up, with a number of workers",
+     "kind": "attiva",
+     "cite": "examples/docker-compose/docker-compose.yml:3",
+     "has": "services:"
+    },
+    {
+     "from": "Docker Hub",
+     "to": "Docker Compose example",
+     "data": "locustio/locust image",
+     "kind": "legge",
+     "cite": "examples/docker-compose/docker-compose.yml:5",
+     "has": "image: locustio/locust"
+    },
+    {
+     "from": "Docker Compose example",
+     "to": "CLI and configuration loader",
+     "data": "locust --master with the mounted locustfile",
+     "kind": "attiva",
+     "cite": "examples/docker-compose/docker-compose.yml:10",
+     "has": "--master -H http://master:8089"
+    },
+    {
+     "from": "Docker Compose example",
+     "to": "CLI and configuration loader",
+     "data": "locust --worker that reaches the master by its service name",
+     "kind": "attiva",
+     "cite": "examples/docker-compose/docker-compose.yml:16",
+     "has": "--worker --master-host master"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Docker Compose example",
+     "kind": "comando",
+     "what": "docker-compose up --scale worker=4"
+    }
+   ],
+   "effects": [
+    {
+     "node": "CLI and configuration loader",
+     "kind": "state change",
+     "what": "Master with the Web UI on port 8089 and its workers running in containers"
+    }
+   ]
+  },
+  {
+   "name": "Provisioning a distributed Locust on AWS with Terraform",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Load test engineer",
+    "AWS Terraform example",
+    "AWS",
+    "CLI and configuration loader"
+   ],
+   "arrows": [
+    {
+     "from": "Load test engineer",
+     "to": "AWS Terraform example",
+     "data": "terraform apply",
+     "kind": "attiva",
+     "cite": "examples/terraform/aws/README.md:48",
+     "has": "terraform apply --auto-approve"
+    },
+    {
+     "from": "AWS",
+     "to": "AWS Terraform example",
+     "data": "subnet found by its name",
+     "kind": "legge",
+     "cite": "examples/terraform/aws/data_subnet.tf:1",
+     "has": "data \"aws_subnet\" \"current\" {"
+    },
+    {
+     "from": "AWS Terraform example",
+     "to": "AWS",
+     "data": "leader and node machines created by the module",
+     "kind": "chiama",
+     "cite": "examples/terraform/aws/main.tf:4",
+     "has": "source  = \"marcosborges/loadtest-distribuited/aws\""
+    },
+    {
+     "from": "AWS Terraform example",
+     "to": "CLI and configuration loader",
+     "data": "locust master and worker commands run on the machines",
+     "kind": "attiva",
+     "cite": "examples/terraform/aws/main.tf:13",
+     "has": "nohup locust"
+    },
+    {
+     "from": "AWS Terraform example",
+     "to": "Load test engineer",
+     "data": "address of the Web UI",
+     "kind": "trasferisce",
+     "cite": "examples/terraform/aws/output.tf:21",
+     "has": "output \"dashboard_url\" {"
+    }
+   ],
+   "entries": [
+    {
+     "node": "AWS Terraform example",
+     "kind": "comando",
+     "what": "terraform apply in examples/terraform/aws"
+    }
+   ],
+   "effects": [
+    {
+     "node": "AWS",
+     "kind": "external request",
+     "what": "Leader and node machines created"
+    },
+    {
+     "node": "Load test engineer",
+     "kind": "shown value",
+     "what": "Addresses of the machines and of the Web UI"
+    }
+   ]
+  },
+  {
+   "name": "Running an example test on Azure Load Testing",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Load test engineer",
+    "Azure Load Testing example",
+    "Azure Load Testing"
+   ],
+   "arrows": [
+    {
+     "from": "Load test engineer",
+     "to": "Azure Load Testing example",
+     "data": "choice of the test configuration",
+     "kind": "attiva",
+     "cite": "examples/azure/README.md:5",
+     "has": "--load-test-config-file grpc.yaml"
+    },
+    {
+     "from": "Azure Load Testing example",
+     "to": "Azure Load Testing",
+     "data": "test configuration, locustfile and requirements",
+     "kind": "trasferisce",
+     "cite": "examples/azure/grpc.yaml:6",
+     "has": "testType: Locust"
+    },
+    {
+     "from": "Load test engineer",
+     "to": "Azure Load Testing",
+     "data": "start of a run of the test",
+     "kind": "attiva",
+     "cite": "examples/azure/README.md:7",
+     "has": "az load test-run create"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Azure Load Testing example",
+     "kind": "comando",
+     "what": "az load test create, then az load test-run create"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Azure Load Testing",
+     "kind": "external request",
+     "what": "Locustfile run by the Azure engines with the users, spawn rate and run time of the configuration"
     }
    ]
   }
@@ -3283,8 +5244,8 @@
  ],
  "gaps": [
   {
-   "what": "Top-level docs/, examples/, benchmarks/, and generate_changelog.py are not members of runtime system nodes",
-   "why": "docs/ holds Sphinx documentation, examples/ holds sample locustfiles and deployment demos (including Azure requirements, Terraform AWS demo, Docker Compose demo, and protoc-generated gRPC stubs), benchmarks/ holds a microbenchmark script, and generate_changelog.py is a release helper."
+   "what": "The other files of examples/, benchmarks/dispatch.py and the Vagrantfile are not members of nodes",
+   "why": "The other files of examples/ are sample locustfiles that use the functions already modelled, and their helper servers. benchmarks/dispatch.py measures the user dispatcher by hand. The Vagrantfile cannot provision its machine: line 4 names examples/vagrant/vagrant.sh, which is not in the repository (git ls-files examples/vagrant gives only README.md and supervisord.conf)."
   },
   {
    "what": "locust/test/ and locust/webui/src/**/tests/ unit test suites and vendored Yarn binary (locust/webui/.yarn/releases/yarn-4.12.0.cjs) are not modeled as runtime nodes",
@@ -3293,6 +5254,10 @@
   {
    "what": "Optional external locust-plugins package dynamically imported in locust/main.py:37 is outside this repository",
    "why": "locust_plugins is an optional third-party plugin package not contained in the checkout."
+  },
+  {
+   "what": "The steps between a push and the hosted documentation are not in the repository",
+   "why": ".readthedocs.yaml says how Read the Docs builds the pages. Which branches and tags start a build, and where the result is published, is in the settings of the Read the Docs project."
   }
  ]
 }

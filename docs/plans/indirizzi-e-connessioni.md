@@ -5,7 +5,6 @@
 l'URL, nel log resta `[.env:DATABASE_URL]`. Il prossimo lavoro è la misura I0.
 L'[ADR](../adr/2026-12-13-find-addresses-and-connections-in-daodan-not-in-the-stack-recognizer.md)
 resta *Proposed*. Le misure sugli indirizzi stanno in [`benchmarks/service-hosts/`](../../benchmarks/service-hosts/README.md).
-Il [piano attivo di refactoring](refactoring.md) resta invariato.
 
 **Cosa si può usare oggi.** Gli host scritti per intero e gli indizi del riconoscitore
 (`stack-analyzer/src/rules/spec/hosts/`), letti da `stack_recognition._signs`. Un indirizzo configurato o calcolato

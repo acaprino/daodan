@@ -26,6 +26,11 @@
           "tool": "rust",
           "version": "clux/muslrust:stable",
           "declared_in": "Dockerfile:5"
+        },
+        {
+          "tool": "kubectl",
+          "version": "v1.29.0",
+          "declared_in": "Dockerfile:32"
         }
       ],
       "technologies": [
@@ -40,7 +45,14 @@
         "rust",
         "serde",
         "syntect",
-        "tokio"
+        "tokio",
+        "serde-json",
+        "serde-saphyr",
+        "copypasta",
+        "simplelog",
+        "human-panic",
+        "cargo-husky",
+        "docker"
       ],
       "start": {
         "command": "cargo run",
@@ -75,7 +87,17 @@
         "src/network/mod.rs::get_client",
         "src/network/mod.rs::handle_network_event",
         "src/network/stream.rs::stream_container_logs",
-        "src/app/metrics.rs::get_resource"
+        "src/app/metrics.rs::get_resource",
+        "src/network/mod.rs::get_namespaced_resources",
+        "src/network/mod.rs::get_resources",
+        "src/network/mod.rs::delete_resource",
+        "src/network/mod.rs::patch_resource",
+        "src/network/mod.rs::trigger_cronjob",
+        "src/network/mod.rs::discover_dynamic_resources",
+        "src/network/stream.rs::fetch_previous_logs",
+        "src/network/stream.rs::stream_aggregate_logs",
+        "src/app/nodes.rs::get_node_metrics",
+        "src/app/ns.rs"
       ]
     },
     {
@@ -95,11 +117,12 @@
         "src/cmd/shell.rs::run_shell_exec",
         "src/cmd/edit.rs::run_edit",
         "src/network/stream.rs::start_port_forward",
-        "src/network/mod.rs::run_kubectl_cluster_info"
+        "src/network/mod.rs::run_kubectl_cluster_info",
+        "src/cmd/shell.rs::probe_shell_support"
       ]
     },
     {
-      "name": "docker, docker-compose, podman, containerd, helm, kind",
+      "name": "Local container and cluster CLIs",
       "type": "servizio o API",
       "declared_in": [
         "src/cmd/mod.rs:72"
@@ -114,12 +137,24 @@
       "declared_in": [
         "scripts/install.sh:54",
         "scripts/install.sh:55",
-        "scripts/install.ps1:39",
-        ".github/workflows/cd.yml:155"
+        "scripts/install.ps1:43",
+        "scripts/install.ps1:44",
+        "deployment/getLatest.sh:35",
+        ".github/workflows/cd.yml:155",
+        ".github/workflows/cd.yml:372"
       ],
       "used_by": [
         "scripts/install.sh::resolve_version",
-        "scripts/install.sh::download"
+        "scripts/install.sh::download",
+        "scripts/install.ps1:93",
+        "scripts/install.ps1:142",
+        "deployment/getLatest.sh::find_download_url",
+        ".github/workflows/cd.yml:155",
+        ".github/workflows/cd.yml:372",
+        ".github/workflows/publish-install-scripts-manual.yml:53",
+        ".github/workflows/publish-homebrew-manual.yml:48",
+        ".github/workflows/publish-windows-packages-manual.yml:48",
+        ".github/workflows/publish-aur-manual.yml:154"
       ]
     },
     {
@@ -132,7 +167,12 @@
       "used_by": [
         ".github/workflows/ci.yml",
         ".github/workflows/cd.yml",
-        ".github/workflows/cicd-test.yml"
+        ".github/workflows/cicd-test.yml",
+        ".github/workflows/publish-aur-manual.yml",
+        ".github/workflows/publish-homebrew-manual.yml",
+        ".github/workflows/publish-install-scripts-manual.yml",
+        ".github/workflows/publish-site-manual.yml",
+        ".github/workflows/publish-windows-packages-manual.yml"
       ]
     },
     {
@@ -159,74 +199,82 @@
       "registry": "crates-io",
       "type": "servizio o API",
       "declared_in": [
-        ".github/workflows/cd.yml:339"
+        ".github/workflows/cd.yml:354"
       ],
       "used_by": [
-        ".github/workflows/cd.yml:339"
+        ".github/workflows/cd.yml:354"
       ]
     },
     {
       "registry": "docker-hub",
       "type": "servizio o API",
       "declared_in": [
+        ".github/workflows/cd.yml:328",
         ".github/workflows/cd.yml:335",
         "Makefile:2"
       ],
       "used_by": [
-        ".github/workflows/cd.yml:333",
-        "Makefile:42"
+        ".github/workflows/cd.yml:333"
       ]
     },
     {
       "name": "Homebrew tap repository",
       "type": "servizio o API",
       "declared_in": [
-        ".github/workflows/cd.yml:175"
+        ".github/workflows/cd.yml:229"
       ],
       "used_by": [
-        ".github/workflows/cd.yml:224"
+        ".github/workflows/cd.yml:235",
+        ".github/workflows/publish-homebrew-manual.yml:73"
       ]
     },
     {
       "name": "Chocolatey package repository",
       "type": "servizio o API",
       "declared_in": [
-        ".github/workflows/cd.yml:239"
+        ".github/workflows/cd.yml:281"
       ],
       "used_by": [
-        ".github/workflows/cd.yml:275"
+        ".github/workflows/cd.yml:289",
+        ".github/workflows/publish-windows-packages-manual.yml:71"
       ]
     },
     {
       "name": "Scoop bucket repository",
       "type": "servizio o API",
       "declared_in": [
-        ".github/workflows/cd.yml:239"
+        ".github/workflows/cd.yml:299"
       ],
       "used_by": [
-        ".github/workflows/cd.yml:294"
+        ".github/workflows/cd.yml:305",
+        ".github/workflows/publish-windows-packages-manual.yml:85"
       ]
     },
     {
       "name": "Arch User Repository",
       "type": "servizio o API",
       "declared_in": [
-        ".github/workflows/cd.yml:407",
-        ".github/workflows/cd.yml:579"
+        ".github/workflows/cd.yml:462",
+        ".github/workflows/cd.yml:621",
+        ".github/workflows/publish-aur-manual.yml:212"
       ],
       "used_by": [
-        ".github/workflows/cd.yml:407",
-        ".github/workflows/publish-aur-manual.yml:174"
+        ".github/workflows/cd.yml:472",
+        ".github/workflows/cd.yml:631",
+        ".github/workflows/publish-aur-manual.yml:121",
+        ".github/workflows/publish-aur-manual.yml:222",
+        ".github/workflows/publish-aur-manual.yml:284"
       ]
     },
     {
       "name": "Project website repository",
       "type": "servizio o API",
       "declared_in": [
-        ".github/workflows/cd.yml:641"
+        ".github/workflows/cd.yml:661"
       ],
       "used_by": [
-        ".github/workflows/cd.yml:641"
+        ".github/workflows/cd.yml:700",
+        ".github/workflows/publish-site-manual.yml:89"
       ]
     },
     {
@@ -237,6 +285,17 @@
       ],
       "used_by": [
         "Dockerfile:40"
+      ]
+    },
+    {
+      "name": "agg and ffmpeg",
+      "type": "servizio o API",
+      "declared_in": [
+        "scripts/uat/cast_frame.py:51",
+        "scripts/uat/cast_frame.py:58"
+      ],
+      "used_by": [
+        "scripts/uat/cast_frame.py::main"
       ]
     }
   ],
@@ -296,6 +355,27 @@
         "binary": "packager.py",
         "symbol": "deployment/scoop/packager.py",
         "at": "deployment/scoop/packager.py:5",
+        "kind": "cli"
+      },
+      {
+        "module": null,
+        "binary": "getLatest.sh",
+        "symbol": "deployment/getLatest.sh::main",
+        "at": "deployment/getLatest.sh:120",
+        "kind": "cli"
+      },
+      {
+        "module": null,
+        "binary": "speed_cast.py",
+        "symbol": "scripts/uat/speed_cast.py::main",
+        "at": "scripts/uat/speed_cast.py:27",
+        "kind": "cli"
+      },
+      {
+        "module": null,
+        "binary": "cast_frame.py",
+        "symbol": "scripts/uat/cast_frame.py::main",
+        "at": "scripts/uat/cast_frame.py:18",
         "kind": "cli"
       }
     ],
@@ -401,6 +481,21 @@
         "module": "kdash",
         "name": "kubectl IoCmdEvent handler",
         "at": "src/cmd/mod.rs:101"
+      },
+      {
+        "module": "kdash",
+        "name": "Terminal input and tick thread",
+        "at": "src/event/events.rs:63"
+      },
+      {
+        "module": "kdash",
+        "name": "Port-forward output watcher",
+        "at": "src/network/stream.rs:752"
+      },
+      {
+        "module": "kdash",
+        "name": "Panic hook",
+        "at": "src/main.rs:92"
       }
     ],
     "test": [
@@ -462,7 +557,7 @@
         "module": null,
         "at": "scripts/install.test.bats:147",
         "runner": "bats",
-        "kind": "unit"
+        "kind": "integration"
       },
       {
         "module": null,
@@ -475,6 +570,742 @@
         "at": "scripts/uat/harness.py:120",
         "runner": "harness.py (pexpect, pyte)",
         "kind": "ui"
+      },
+      {
+        "module": "kdash",
+        "at": "src/app/actions.rs:286",
+        "runner": "cargo test",
+        "kind": "unit"
+      },
+      {
+        "module": "kdash",
+        "at": "src/app/configmaps.rs:130",
+        "runner": "cargo test",
+        "kind": "unit"
+      },
+      {
+        "module": "kdash",
+        "at": "src/app/contexts.rs:200",
+        "runner": "cargo test",
+        "kind": "unit"
+      },
+      {
+        "module": "kdash",
+        "at": "src/app/cronjobs.rs:183",
+        "runner": "cargo test",
+        "kind": "unit"
+      },
+      {
+        "module": "kdash",
+        "at": "src/app/daemonsets.rs:209",
+        "runner": "cargo test",
+        "kind": "unit"
+      },
+      {
+        "module": "kdash",
+        "at": "src/app/deployments.rs:216",
+        "runner": "cargo test",
+        "kind": "unit"
+      },
+      {
+        "module": "kdash",
+        "at": "src/app/dynamic.rs:348",
+        "runner": "cargo test",
+        "kind": "unit"
+      },
+      {
+        "module": "kdash",
+        "at": "src/app/events.rs:167",
+        "runner": "cargo test",
+        "kind": "unit"
+      },
+      {
+        "module": "kdash",
+        "at": "src/app/ingress.rs:269",
+        "runner": "cargo test",
+        "kind": "unit"
+      },
+      {
+        "module": "kdash",
+        "at": "src/app/jobs.rs:208",
+        "runner": "cargo test",
+        "kind": "unit"
+      },
+      {
+        "module": "kdash",
+        "at": "src/app/key_binding.rs:559",
+        "runner": "cargo test",
+        "kind": "unit"
+      },
+      {
+        "module": "kdash",
+        "at": "src/app/metrics.rs:440",
+        "runner": "cargo test",
+        "kind": "unit"
+      },
+      {
+        "module": "kdash",
+        "at": "src/app/models.rs:538",
+        "runner": "cargo test",
+        "kind": "unit"
+      },
+      {
+        "module": "kdash",
+        "at": "src/app/network_policies.rs:157",
+        "runner": "cargo test",
+        "kind": "unit"
+      },
+      {
+        "module": "kdash",
+        "at": "src/app/nodes.rs:366",
+        "runner": "cargo test",
+        "kind": "unit"
+      },
+      {
+        "module": "kdash",
+        "at": "src/app/ns.rs:262",
+        "runner": "cargo test",
+        "kind": "unit"
+      },
+      {
+        "module": "kdash",
+        "at": "src/app/pods.rs:764",
+        "runner": "cargo test",
+        "kind": "unit"
+      },
+      {
+        "module": "kdash",
+        "at": "src/app/pvcs.rs:189",
+        "runner": "cargo test",
+        "kind": "unit"
+      },
+      {
+        "module": "kdash",
+        "at": "src/app/pvs.rs:201",
+        "runner": "cargo test",
+        "kind": "unit"
+      },
+      {
+        "module": "kdash",
+        "at": "src/app/replicasets.rs:168",
+        "runner": "cargo test",
+        "kind": "unit"
+      },
+      {
+        "module": "kdash",
+        "at": "src/app/replication_controllers.rs:217",
+        "runner": "cargo test",
+        "kind": "unit"
+      },
+      {
+        "module": "kdash",
+        "at": "src/app/roles.rs:427",
+        "runner": "cargo test",
+        "kind": "unit"
+      },
+      {
+        "module": "kdash",
+        "at": "src/app/secrets.rs:152",
+        "runner": "cargo test",
+        "kind": "unit"
+      },
+      {
+        "module": "kdash",
+        "at": "src/app/serviceaccounts.rs:138",
+        "runner": "cargo test",
+        "kind": "unit"
+      },
+      {
+        "module": "kdash",
+        "at": "src/app/statefulsets.rs:184",
+        "runner": "cargo test",
+        "kind": "unit"
+      },
+      {
+        "module": "kdash",
+        "at": "src/app/storageclass.rs:150",
+        "runner": "cargo test",
+        "kind": "unit"
+      },
+      {
+        "module": "kdash",
+        "at": "src/app/svcs.rs:255",
+        "runner": "cargo test",
+        "kind": "unit"
+      },
+      {
+        "module": "kdash",
+        "at": "src/app/tree.rs:98",
+        "runner": "cargo test",
+        "kind": "unit"
+      },
+      {
+        "module": "kdash",
+        "at": "src/app/troubleshoot/mod.rs:234",
+        "runner": "cargo test",
+        "kind": "unit"
+      },
+      {
+        "module": "kdash",
+        "at": "src/app/troubleshoot/pod.rs:117",
+        "runner": "cargo test",
+        "kind": "unit"
+      },
+      {
+        "module": "kdash",
+        "at": "src/app/troubleshoot/pvc.rs:89",
+        "runner": "cargo test",
+        "kind": "unit"
+      },
+      {
+        "module": "kdash",
+        "at": "src/app/troubleshoot/rs.rs:119",
+        "runner": "cargo test",
+        "kind": "unit"
+      },
+      {
+        "module": "kdash",
+        "at": "src/app/utils.rs:239",
+        "runner": "cargo test",
+        "kind": "unit"
+      },
+      {
+        "module": "kdash",
+        "at": "src/cmd/edit.rs:133",
+        "runner": "cargo test",
+        "kind": "unit"
+      },
+      {
+        "module": "kdash",
+        "at": "src/cmd/port_forward.rs:100",
+        "runner": "cargo test",
+        "kind": "unit"
+      },
+      {
+        "module": "kdash",
+        "at": "src/cmd/shell.rs:234",
+        "runner": "cargo test",
+        "kind": "unit"
+      },
+      {
+        "module": "kdash",
+        "at": "src/event/key.rs:332",
+        "runner": "cargo test",
+        "kind": "unit"
+      },
+      {
+        "module": "kdash",
+        "at": "src/ui/help.rs:148",
+        "runner": "cargo test",
+        "kind": "ui"
+      },
+      {
+        "module": "kdash",
+        "at": "src/ui/overview.rs:311",
+        "runner": "cargo test",
+        "kind": "ui"
+      },
+      {
+        "module": "kdash",
+        "at": "src/ui/resource_tabs.rs:570",
+        "runner": "cargo test",
+        "kind": "ui"
+      },
+      {
+        "module": "kdash",
+        "at": "src/ui/theme.rs:533",
+        "runner": "cargo test",
+        "kind": "ui"
+      },
+      {
+        "module": "kdash",
+        "at": "src/ui/utils.rs:1159",
+        "runner": "cargo test",
+        "kind": "ui"
+      }
+    ],
+    "scheduled": [
+      {
+        "at": "src/app/mod.rs:1610",
+        "module": "kdash",
+        "every": "--poll-rate, 5000 ms by default",
+        "what": "polls the data of the active view: namespaces, nodes and the active resource, metrics or findings"
+      },
+      {
+        "at": "src/app/mod.rs:1614",
+        "module": "kdash",
+        "every": "12 poll intervals, about 60 s by default",
+        "what": "reloads the kubeconfig in case the file watcher missed a change"
+      },
+      {
+        "at": ".github/dependabot.yml:11",
+        "module": null,
+        "every": "day",
+        "what": "Dependabot check of the Cargo dependencies"
+      }
+    ],
+    "action": [
+      {
+        "module": "kdash",
+        "name": "quit",
+        "at": "src/app/key_binding.rs:147",
+        "handler": "src/handlers/mod.rs:168",
+        "what": "Quit"
+      },
+      {
+        "module": "kdash",
+        "name": "esc",
+        "at": "src/app/key_binding.rs:153",
+        "handler": "src/handlers/mod.rs:165",
+        "what": "Close child page/Go back"
+      },
+      {
+        "module": "kdash",
+        "name": "help",
+        "at": "src/app/key_binding.rs:159",
+        "handler": "src/handlers/mod.rs:227",
+        "what": "Help page"
+      },
+      {
+        "module": "kdash",
+        "name": "submit",
+        "at": "src/app/key_binding.rs:165",
+        "handler": "src/handlers/mod.rs:1562",
+        "what": "Select table row"
+      },
+      {
+        "module": "kdash",
+        "name": "filter",
+        "at": "src/app/key_binding.rs:171",
+        "handler": "src/handlers/mod.rs:928",
+        "what": "Filter current view"
+      },
+      {
+        "module": "kdash",
+        "name": "refresh",
+        "at": "src/app/key_binding.rs:177",
+        "handler": "src/handlers/mod.rs:221",
+        "what": "Refresh data"
+      },
+      {
+        "module": "kdash",
+        "name": "toggle_theme",
+        "at": "src/app/key_binding.rs:183",
+        "handler": "src/handlers/mod.rs:210",
+        "what": "Cycle theme (next)"
+      },
+      {
+        "module": "kdash",
+        "name": "cycle_theme_prev",
+        "at": "src/app/key_binding.rs:189",
+        "handler": "src/handlers/mod.rs:214",
+        "what": "Cycle theme (previous)"
+      },
+      {
+        "module": "kdash",
+        "name": "jump_to_current_context",
+        "at": "src/app/key_binding.rs:195",
+        "handler": "src/handlers/mod.rs:236",
+        "what": "Switch to active context view"
+      },
+      {
+        "module": "kdash",
+        "name": "jump_to_all_context",
+        "at": "src/app/key_binding.rs:201",
+        "handler": "src/handlers/mod.rs:233",
+        "what": "Switch to all contexts view"
+      },
+      {
+        "module": "kdash",
+        "name": "jump_to_utilization",
+        "at": "src/app/key_binding.rs:207",
+        "handler": "src/handlers/mod.rs:239",
+        "what": "Switch to resource utilization view"
+      },
+      {
+        "module": "kdash",
+        "name": "jump_to_troubleshoot",
+        "at": "src/app/key_binding.rs:213",
+        "handler": "src/handlers/mod.rs:242",
+        "what": "Switch to troubleshoot view"
+      },
+      {
+        "module": "kdash",
+        "name": "cycle_main_views",
+        "at": "src/app/key_binding.rs:219",
+        "handler": "src/handlers/mod.rs:245",
+        "what": "Cycle through main views"
+      },
+      {
+        "module": "kdash",
+        "name": "cycle_main_views_prev",
+        "at": "src/app/key_binding.rs:225",
+        "handler": "src/handlers/mod.rs:248",
+        "what": "Cycle through main views (previous)"
+      },
+      {
+        "module": "kdash",
+        "name": "reset_navigation",
+        "at": "src/app/key_binding.rs:231",
+        "handler": "src/handlers/mod.rs:251",
+        "what": "Reset navigation to root view"
+      },
+      {
+        "module": "kdash",
+        "name": "copy_to_clipboard",
+        "at": "src/app/key_binding.rs:237",
+        "handler": "src/handlers/mod.rs:1132",
+        "what": "Copy log/output to clipboard"
+      },
+      {
+        "module": "kdash",
+        "name": "dump_error_log",
+        "at": "src/app/key_binding.rs:243",
+        "handler": "src/handlers/mod.rs:224",
+        "what": "Dump recent errors to file"
+      },
+      {
+        "module": "kdash",
+        "name": "down",
+        "at": "src/app/key_binding.rs:249",
+        "handler": "src/handlers/mod.rs:180",
+        "what": "Next row/Scroll down"
+      },
+      {
+        "module": "kdash",
+        "name": "up",
+        "at": "src/app/key_binding.rs:255",
+        "handler": "src/handlers/mod.rs:174",
+        "what": "Previous row/Scroll up"
+      },
+      {
+        "module": "kdash",
+        "name": "pg_up",
+        "at": "src/app/key_binding.rs:261",
+        "handler": "src/handlers/mod.rs:186",
+        "what": "Scroll page up"
+      },
+      {
+        "module": "kdash",
+        "name": "pg_down",
+        "at": "src/app/key_binding.rs:267",
+        "handler": "src/handlers/mod.rs:189",
+        "what": "Scroll page down"
+      },
+      {
+        "module": "kdash",
+        "name": "home",
+        "at": "src/app/key_binding.rs:273",
+        "handler": "src/handlers/mod.rs:192",
+        "what": "Scroll to top"
+      },
+      {
+        "module": "kdash",
+        "name": "end",
+        "at": "src/app/key_binding.rs:279",
+        "handler": "src/handlers/mod.rs:195",
+        "what": "Scroll to bottom"
+      },
+      {
+        "module": "kdash",
+        "name": "left",
+        "at": "src/app/key_binding.rs:285",
+        "handler": "src/handlers/mod.rs:920",
+        "what": "Previous resource tab (the description at src/app/key_binding.rs:288 says next)"
+      },
+      {
+        "module": "kdash",
+        "name": "right",
+        "at": "src/app/key_binding.rs:291",
+        "handler": "src/handlers/mod.rs:912",
+        "what": "Next resource tab (the description at src/app/key_binding.rs:294 says previous)"
+      },
+      {
+        "module": "kdash",
+        "name": "toggle_info",
+        "at": "src/app/key_binding.rs:297",
+        "handler": "src/handlers/mod.rs:935",
+        "what": "Show/Hide info bar"
+      },
+      {
+        "module": "kdash",
+        "name": "shell_exec",
+        "at": "src/app/key_binding.rs:303",
+        "handler": "src/handlers/mod.rs:1117",
+        "what": "Open shell in selected container"
+      },
+      {
+        "module": "kdash",
+        "name": "log_auto_scroll",
+        "at": "src/app/key_binding.rs:309",
+        "handler": "src/handlers/mod.rs:1127",
+        "what": "Toggle log auto scroll"
+      },
+      {
+        "module": "kdash",
+        "name": "jump_to_namespace",
+        "at": "src/app/key_binding.rs:315",
+        "handler": "src/handlers/mod.rs:951",
+        "what": "Select namespace block"
+      },
+      {
+        "module": "kdash",
+        "name": "select_all_namespace",
+        "at": "src/app/key_binding.rs:321",
+        "handler": "src/handlers/mod.rs:938",
+        "what": "Select all namespaces"
+      },
+      {
+        "module": "kdash",
+        "name": "open_action_menu",
+        "at": "src/app/key_binding.rs:327",
+        "handler": "src/handlers/mod.rs:254",
+        "what": "Show actions menu for selected resource"
+      },
+      {
+        "module": "kdash",
+        "name": "delete_resource",
+        "at": "src/app/key_binding.rs:333",
+        "handler": "src/handlers/mod.rs:939",
+        "what": "Delete selected resource"
+      },
+      {
+        "module": "kdash",
+        "name": "restart_resource",
+        "at": "src/app/key_binding.rs:339",
+        "handler": "src/handlers/mod.rs:942",
+        "what": "Rollout restart workload (deploy/sts/ds)"
+      },
+      {
+        "module": "kdash",
+        "name": "previous_logs",
+        "at": "src/app/key_binding.rs:345",
+        "handler": "src/handlers/mod.rs:1095",
+        "what": "Show previous (restarted) container logs"
+      },
+      {
+        "module": "kdash",
+        "name": "describe_resource",
+        "at": "src/app/key_binding.rs:351",
+        "handler": "src/handlers/mod.rs:846",
+        "what": "Describe resource"
+      },
+      {
+        "module": "kdash",
+        "name": "resource_yaml",
+        "at": "src/app/key_binding.rs:357",
+        "handler": "src/handlers/mod.rs:851",
+        "what": "Get resource YAML"
+      },
+      {
+        "module": "kdash",
+        "name": "edit_resource",
+        "at": "src/app/key_binding.rs:363",
+        "handler": "src/handlers/mod.rs:945",
+        "what": "Edit resource in $EDITOR"
+      },
+      {
+        "module": "kdash",
+        "name": "decode_secret",
+        "at": "src/app/key_binding.rs:369",
+        "handler": "src/handlers/mod.rs:856",
+        "what": "Decode secret"
+      },
+      {
+        "module": "kdash",
+        "name": "jump_to_pods",
+        "at": "src/app/key_binding.rs:375",
+        "handler": "src/handlers/mod.rs:957",
+        "what": "Select pods tab"
+      },
+      {
+        "module": "kdash",
+        "name": "jump_to_services",
+        "at": "src/app/key_binding.rs:381",
+        "handler": "src/handlers/mod.rs:966",
+        "what": "Select services tab"
+      },
+      {
+        "module": "kdash",
+        "name": "jump_to_nodes",
+        "at": "src/app/key_binding.rs:387",
+        "handler": "src/handlers/mod.rs:971",
+        "what": "Select nodes tab"
+      },
+      {
+        "module": "kdash",
+        "name": "jump_to_configmaps",
+        "at": "src/app/key_binding.rs:393",
+        "handler": "src/handlers/mod.rs:976",
+        "what": "Select configmaps tab"
+      },
+      {
+        "module": "kdash",
+        "name": "jump_to_statefulsets",
+        "at": "src/app/key_binding.rs:399",
+        "handler": "src/handlers/mod.rs:981",
+        "what": "Select statefulsets tab (the description at src/app/key_binding.rs:402 says replicasets)"
+      },
+      {
+        "module": "kdash",
+        "name": "jump_to_replicasets",
+        "at": "src/app/key_binding.rs:405",
+        "handler": "src/handlers/mod.rs:986",
+        "what": "Select replicasets tab (the description at src/app/key_binding.rs:408 says statefulsets)"
+      },
+      {
+        "module": "kdash",
+        "name": "jump_to_deployments",
+        "at": "src/app/key_binding.rs:411",
+        "handler": "src/handlers/mod.rs:991",
+        "what": "Select deployments tab"
+      },
+      {
+        "module": "kdash",
+        "name": "jump_to_jobs",
+        "at": "src/app/key_binding.rs:417",
+        "handler": "src/handlers/mod.rs:996",
+        "what": "Select jobs tab"
+      },
+      {
+        "module": "kdash",
+        "name": "jump_to_daemonsets",
+        "at": "src/app/key_binding.rs:423",
+        "handler": "src/handlers/mod.rs:1001",
+        "what": "Select daemon sets tab"
+      },
+      {
+        "module": "kdash",
+        "name": "jump_to_more_resources",
+        "at": "src/app/key_binding.rs:429",
+        "handler": "src/handlers/mod.rs:1006",
+        "what": "Select more resources"
+      },
+      {
+        "module": "kdash",
+        "name": "jump_to_dynamic_resources",
+        "at": "src/app/key_binding.rs:435",
+        "handler": "src/handlers/mod.rs:1011",
+        "what": "Select dynamic resources"
+      },
+      {
+        "module": "kdash",
+        "name": "aggregate_logs",
+        "at": "src/app/key_binding.rs:441",
+        "handler": "src/handlers/mod.rs:29",
+        "what": "Aggregate logs for resource"
+      },
+      {
+        "module": "kdash",
+        "name": "port_forward",
+        "at": "src/app/key_binding.rs:447",
+        "handler": "src/handlers/mod.rs:948",
+        "what": "Port-forward selected pod/service"
+      },
+      {
+        "module": "kdash",
+        "name": "port_forwards_list",
+        "at": "src/app/key_binding.rs:453",
+        "handler": "src/handlers/mod.rs:258",
+        "what": "List/stop active port-forwards"
+      },
+      {
+        "module": "kdash",
+        "name": "cycle_group_by",
+        "at": "src/app/key_binding.rs:459",
+        "handler": "src/handlers/mod.rs:1224",
+        "what": "Cycle through grouping"
+      },
+      {
+        "module": "kdash",
+        "name": "toggle_wide_columns",
+        "at": "src/app/key_binding.rs:465",
+        "handler": "src/handlers/mod.rs:218",
+        "what": "Toggle wide view (show all columns)"
+      },
+      {
+        "module": "kdash",
+        "name": "toggle_log_timestamps",
+        "at": "src/app/key_binding.rs:471",
+        "handler": "src/handlers/mod.rs:199",
+        "what": "Toggle log timestamps"
+      },
+      {
+        "module": "kdash",
+        "name": "toggle_log_wrap",
+        "at": "src/app/key_binding.rs:477",
+        "handler": "src/handlers/mod.rs:205",
+        "what": "Toggle log line wrap"
+      },
+      {
+        "module": "kdash",
+        "name": "Scale",
+        "at": "src/app/actions.rs:23",
+        "handler": "src/handlers/mod.rs:516",
+        "what": "menu-only action: scale a workload"
+      },
+      {
+        "module": "kdash",
+        "name": "Cordon",
+        "at": "src/app/actions.rs:24",
+        "handler": "src/handlers/mod.rs:638",
+        "what": "menu-only action: cordon or uncordon a node"
+      },
+      {
+        "module": "kdash",
+        "name": "Suspend",
+        "at": "src/app/actions.rs:25",
+        "handler": "src/handlers/mod.rs:597",
+        "what": "menu-only action: suspend or resume a cronjob"
+      },
+      {
+        "module": "kdash",
+        "name": "Trigger",
+        "at": "src/app/actions.rs:26",
+        "handler": "src/handlers/mod.rs:619",
+        "what": "menu-only action: run a cronjob now"
+      }
+    ],
+    "workflow": [
+      {
+        "at": ".github/workflows/ci.yml:2",
+        "module": null,
+        "what": "checks, tests, coverage, format, clippy and packaging scripts on a pull request or a push to main"
+      },
+      {
+        "at": ".github/workflows/cd.yml:6",
+        "module": null,
+        "what": "release build and publication on a version tag"
+      },
+      {
+        "at": ".github/workflows/cicd-test.yml:3",
+        "module": null,
+        "what": "release build matrix and cargo publish dry run on a push to the cdtest branch"
+      },
+      {
+        "at": ".github/workflows/publish-aur-manual.yml:17",
+        "module": null,
+        "what": "manual publication of the kdash, kdash-bin and kdash-git AUR packages"
+      },
+      {
+        "at": ".github/workflows/publish-homebrew-manual.yml:10",
+        "module": null,
+        "what": "manual publication of the Homebrew formula"
+      },
+      {
+        "at": ".github/workflows/publish-install-scripts-manual.yml:9",
+        "module": null,
+        "what": "manual upload of the install scripts to an existing release"
+      },
+      {
+        "at": ".github/workflows/publish-site-manual.yml:9",
+        "module": null,
+        "what": "manual mirror of the install scripts to the website"
+      },
+      {
+        "at": ".github/workflows/publish-windows-packages-manual.yml:10",
+        "module": null,
+        "what": "manual publication of the Chocolatey and Scoop packages"
       }
     ]
   },
@@ -494,7 +1325,24 @@
       "to": "kubernetes",
       "what": "lists namespaced resources of each kind for the tables",
       "used_by": [
-        "src/app/pods.rs:254"
+        "src/app/configmaps.rs:79",
+        "src/app/cronjobs.rs:115",
+        "src/app/daemonsets.rs:135",
+        "src/app/deployments.rs:143",
+        "src/app/events.rs:106",
+        "src/app/ingress.rs:201",
+        "src/app/jobs.rs:140",
+        "src/app/network_policies.rs:101",
+        "src/app/pods.rs:254",
+        "src/app/pvcs.rs:119",
+        "src/app/replicasets.rs:103",
+        "src/app/replication_controllers.rs:144",
+        "src/app/roles.rs:100",
+        "src/app/roles.rs:278",
+        "src/app/secrets.rs:99",
+        "src/app/serviceaccounts.rs:79",
+        "src/app/statefulsets.rs:116",
+        "src/app/svcs.rs:129"
       ]
     },
     {
@@ -534,7 +1382,8 @@
       "to": "kubernetes",
       "what": "follows container logs",
       "used_by": [
-        "src/app/mod.rs:1310"
+        "src/app/mod.rs:1310",
+        "src/app/mod.rs:1581"
       ]
     },
     {
@@ -594,25 +1443,22 @@
       ]
     },
     {
-      "caller": "scripts/install.sh:55",
+      "caller": "scripts/install.sh:232",
       "to": "github",
       "what": "reads the latest release metadata",
       "used_by": [
-        "scripts/install.sh:221"
+        "scripts/install.sh:276"
       ]
     },
     {
-      "caller": "scripts/install.sh:54",
+      "caller": "scripts/install.sh:323",
       "to": "github",
-      "what": "downloads the release archive and its checksum",
-      "used_by": [
-        "scripts/install.sh:206"
-      ]
+      "what": "downloads the release archive, after its checksum (scripts/install.sh:306)"
     },
     {
       "caller": ".github/workflows/ci.yml:88",
       "to": "coveralls",
-      "what": "uploads the grcov lcov report"
+      "what": "uploads the grcov report, written in the coveralls format (.github/workflows/ci.yml:85)"
     },
     {
       "caller": ".github/workflows/cd.yml:333",
@@ -628,6 +1474,266 @@
       "caller": "Dockerfile:40",
       "to": "Kubernetes release downloads",
       "what": "downloads kubectl into the image"
+    },
+    {
+      "caller": "src/network/mod.rs:662",
+      "to": "kubernetes",
+      "what": "lists cluster-scoped resources of each kind for the tables",
+      "used_by": [
+        "src/app/pvs.rs:135",
+        "src/app/roles.rs:187",
+        "src/app/roles.rs:370",
+        "src/app/storageclass.rs:88"
+      ]
+    },
+    {
+      "caller": "src/app/ns.rs:226",
+      "to": "kubernetes",
+      "what": "lists the namespaces",
+      "used_by": [
+        "src/network/mod.rs:464"
+      ]
+    },
+    {
+      "caller": "src/app/nodes.rs:236",
+      "to": "kubernetes",
+      "what": "lists the nodes, then all pods to count them per node",
+      "used_by": [
+        "src/network/mod.rs:461"
+      ]
+    },
+    {
+      "caller": "src/app/nodes.rs:268",
+      "to": "kubernetes",
+      "what": "reads node usage from metrics.k8s.io for the overview gauges and the node table",
+      "used_by": [
+        "src/app/nodes.rs:238"
+      ]
+    },
+    {
+      "caller": "src/network/mod.rs:694",
+      "to": "kubernetes",
+      "what": "lists the pods of a workload by label selector",
+      "used_by": [
+        "src/network/mod.rs:548"
+      ]
+    },
+    {
+      "caller": "src/network/mod.rs:715",
+      "to": "kubernetes",
+      "what": "lists the pods of a node by field selector",
+      "used_by": [
+        "src/network/mod.rs:551"
+      ]
+    },
+    {
+      "caller": "src/network/mod.rs:747",
+      "to": "kubernetes",
+      "what": "lists the objects of the selected custom resource kind",
+      "used_by": [
+        "src/app/dynamic.rs:265"
+      ]
+    },
+    {
+      "caller": "src/network/mod.rs:849",
+      "to": "kubernetes",
+      "what": "reads the cronjob to run now",
+      "used_by": [
+        "src/network/mod.rs:573"
+      ]
+    },
+    {
+      "caller": "src/network/mod.rs:963",
+      "to": "kubernetes",
+      "what": "reads the resources of each API group version",
+      "used_by": [
+        "src/network/mod.rs:539"
+      ]
+    },
+    {
+      "caller": "src/network/stream.rs:347",
+      "to": "kubernetes",
+      "what": "fetches the logs of the previous container instance",
+      "used_by": [
+        "src/network/stream.rs:89"
+      ]
+    },
+    {
+      "caller": "src/network/stream.rs:515",
+      "to": "kubernetes",
+      "what": "lists the pods whose logs are aggregated",
+      "used_by": [
+        "src/network/stream.rs:95"
+      ]
+    },
+    {
+      "caller": "src/network/stream.rs:877",
+      "to": "kubernetes",
+      "what": "follows the logs of each container of an aggregate",
+      "used_by": [
+        "src/network/stream.rs:575",
+        "src/network/stream.rs:423"
+      ]
+    },
+    {
+      "caller": "src/app/metrics.rs:251",
+      "to": "kubernetes",
+      "what": "reads node allocatable resources for the utilization view",
+      "used_by": [
+        "src/network/mod.rs:500"
+      ]
+    },
+    {
+      "caller": "src/app/metrics.rs:272",
+      "to": "kubernetes",
+      "what": "reads pod requests and limits for the utilization view",
+      "used_by": [
+        "src/network/mod.rs:500"
+      ]
+    },
+    {
+      "caller": "src/cmd/shell.rs:177",
+      "to": "kubectl",
+      "what": "non-interactive kubectl exec that finds out whether /bin/bash or /bin/sh exists",
+      "used_by": [
+        "src/main.rs:474"
+      ]
+    },
+    {
+      "caller": "src/cmd/mod.rs:186",
+      "to": "Local container and cluster CLIs",
+      "what": "runs the version command of docker, docker-compose, podman, containerd, helm and kind",
+      "used_by": [
+        "src/app/mod.rs:1622"
+      ]
+    },
+    {
+      "caller": "scripts/install.ps1:93",
+      "to": "github",
+      "what": "reads the latest release metadata"
+    },
+    {
+      "caller": "scripts/install.ps1:142",
+      "to": "github",
+      "what": "downloads the Windows release archive, then its checksum (scripts/install.ps1:149)"
+    },
+    {
+      "caller": "deployment/getLatest.sh:36",
+      "to": "github",
+      "what": "reads the download address of the latest release",
+      "used_by": [
+        "deployment/getLatest.sh:126"
+      ]
+    },
+    {
+      "caller": "deployment/getLatest.sh:95",
+      "to": "github",
+      "what": "downloads the release archive, without checking a checksum"
+    },
+    {
+      "caller": ".github/workflows/cd.yml:372",
+      "to": "github",
+      "what": "uploads the install scripts and their checksums to the release"
+    },
+    {
+      "caller": ".github/workflows/publish-install-scripts-manual.yml:53",
+      "to": "github",
+      "what": "uploads the install scripts to an existing release"
+    },
+    {
+      "caller": ".github/workflows/publish-homebrew-manual.yml:48",
+      "to": "github",
+      "what": "downloads the published checksums for the formula"
+    },
+    {
+      "caller": ".github/workflows/publish-windows-packages-manual.yml:48",
+      "to": "github",
+      "what": "downloads the published checksum for the Windows packages"
+    },
+    {
+      "caller": ".github/workflows/publish-aur-manual.yml:154",
+      "to": "github",
+      "what": "downloads the published checksums for kdash-bin"
+    },
+    {
+      "caller": ".github/workflows/cd.yml:354",
+      "to": "crates-io",
+      "what": "publishes the crate"
+    },
+    {
+      "caller": ".github/workflows/cd.yml:235",
+      "to": "Homebrew tap repository",
+      "what": "pushes the rendered formula"
+    },
+    {
+      "caller": ".github/workflows/cd.yml:289",
+      "to": "Chocolatey package repository",
+      "what": "pushes the rendered nuspec and install script"
+    },
+    {
+      "caller": ".github/workflows/cd.yml:305",
+      "to": "Scoop bucket repository",
+      "what": "pushes the rendered manifest"
+    },
+    {
+      "caller": ".github/workflows/cd.yml:472",
+      "to": "Arch User Repository",
+      "what": "pushes the kdash package"
+    },
+    {
+      "caller": ".github/workflows/cd.yml:631",
+      "to": "Arch User Repository",
+      "what": "pushes the kdash-git package"
+    },
+    {
+      "caller": ".github/workflows/publish-aur-manual.yml:222",
+      "to": "Arch User Repository",
+      "what": "pushes the kdash-bin package, only from the manual workflow"
+    },
+    {
+      "caller": ".github/workflows/cd.yml:700",
+      "to": "Project website repository",
+      "what": "pushes the install scripts and the version file"
+    },
+    {
+      "caller": "scripts/uat/cast_frame.py:50",
+      "to": "agg and ffmpeg",
+      "what": "renders one frame of a terminal recording to a PNG"
+    },
+    {
+      "caller": ".github/workflows/publish-homebrew-manual.yml:73",
+      "to": "Homebrew tap repository",
+      "what": "pushes the rendered formula, from the manual workflow"
+    },
+    {
+      "caller": ".github/workflows/publish-windows-packages-manual.yml:71",
+      "to": "Chocolatey package repository",
+      "what": "pushes the rendered nuspec and install script, from the manual workflow"
+    },
+    {
+      "caller": ".github/workflows/publish-windows-packages-manual.yml:85",
+      "to": "Scoop bucket repository",
+      "what": "pushes the rendered manifest, from the manual workflow"
+    },
+    {
+      "caller": ".github/workflows/publish-aur-manual.yml:121",
+      "to": "Arch User Repository",
+      "what": "pushes the kdash package, from the manual workflow"
+    },
+    {
+      "caller": ".github/workflows/publish-aur-manual.yml:284",
+      "to": "Arch User Repository",
+      "what": "pushes the kdash-git package, from the manual workflow"
+    },
+    {
+      "caller": ".github/workflows/publish-site-manual.yml:89",
+      "to": "Project website repository",
+      "what": "pushes the install scripts and the version file, from the manual workflow"
+    },
+    {
+      "caller": ".github/workflows/publish-install-scripts-manual.yml:41",
+      "to": "github",
+      "what": "checks that the release exists before the upload"
     }
   ],
   "stores": {
@@ -640,9 +1746,7 @@
       ],
       "reads": [
         "src/network/mod.rs::load_local_kubeconfig",
-        "src/network/mod.rs::load_kubeconfig_path",
-        "src/network/mod.rs::get_client",
-        "src/event/events.rs::kubeconfig_watch_paths"
+        "src/network/mod.rs::load_kubeconfig_path"
       ],
       "writes": []
     },
@@ -678,7 +1782,32 @@
       ],
       "reads": [],
       "writes": [
-        "src/handlers/mod.rs::dump_error_history"
+        "src/handlers/mod.rs::write_error_history_file"
+      ]
+    },
+    "human-panic crash report": {
+      "node_type": "filesystem",
+      "kind": "crash report written by the human-panic crate when a release build panics; the crate chooses the folder and the name",
+      "declared_in": [
+        "src/main.rs:644"
+      ],
+      "reads": [],
+      "writes": [
+        "src/main.rs::panic_hook"
+      ]
+    },
+    "test_data/ui-overview-test.txt": {
+      "node_type": "filesystem",
+      "kind": "golden fixture of the overview screen, rewritten by the test when KDASH_GOLDEN is set",
+      "declared_in": [
+        "src/ui/mod.rs:494",
+        "src/ui/mod.rs:518"
+      ],
+      "reads": [
+        "src/ui/mod.rs::OVERVIEW_FIXTURE"
+      ],
+      "writes": [
+        "src/ui/mod.rs::test_draw_overview_full_screen_fixture"
       ]
     }
   },
@@ -729,7 +1858,8 @@
         "src/event/events.rs:128"
       ],
       "reads": [
-        "src/event/events.rs:128"
+        "src/event/events.rs:128",
+        "scripts/install.sh:60"
       ]
     },
     {
@@ -756,7 +1886,8 @@
         "scripts/install.sh:59"
       ],
       "reads": [
-        "scripts/install.sh:59"
+        "scripts/install.sh:59",
+        "scripts/install.ps1:30"
       ]
     },
     {
@@ -775,7 +1906,8 @@
         "scripts/install.sh:60"
       ],
       "reads": [
-        "scripts/install.sh:60"
+        "scripts/install.sh:60",
+        "deployment/getLatest.sh:18"
       ]
     },
     {
@@ -794,7 +1926,8 @@
         "scripts/install.sh:54"
       ],
       "reads": [
-        "scripts/install.sh:54"
+        "scripts/install.sh:54",
+        "scripts/install.ps1:43"
       ]
     },
     {
@@ -803,7 +1936,393 @@
         "scripts/install.sh:55"
       ],
       "reads": [
-        "scripts/install.sh:55"
+        "scripts/install.sh:55",
+        "scripts/install.ps1:44"
+      ]
+    },
+    {
+      "key": "KUBECTL_VERSION",
+      "declared_in": [
+        "Dockerfile:32"
+      ],
+      "reads": [
+        "Dockerfile:40"
+      ]
+    },
+    {
+      "key": "LOCALAPPDATA",
+      "declared_in": [
+        "scripts/install.ps1:47"
+      ],
+      "reads": [
+        "scripts/install.ps1:47"
+      ]
+    },
+    {
+      "key": "TEMP",
+      "declared_in": [
+        "scripts/install.ps1:134"
+      ],
+      "reads": [
+        "scripts/install.ps1:134"
+      ]
+    },
+    {
+      "key": "PATH",
+      "declared_in": [
+        "scripts/install.sh:364"
+      ],
+      "reads": [
+        "scripts/install.sh:364",
+        "scripts/install.ps1:193"
+      ]
+    },
+    {
+      "key": "ChocolateyInstall",
+      "declared_in": [
+        "deployment/chocolatey/chocolateyinstall.ps1.template:19"
+      ],
+      "reads": [
+        "deployment/chocolatey/chocolateyinstall.ps1.template:19"
+      ]
+    },
+    {
+      "key": "PROCESSOR_ARCHITECTURE",
+      "declared_in": [
+        "scripts/install.ps1:70"
+      ],
+      "reads": [
+        "scripts/install.ps1:70"
+      ]
+    },
+    {
+      "key": "PROCESSOR_ARCHITEW6432",
+      "declared_in": [
+        "scripts/install.ps1:71"
+      ],
+      "reads": [
+        "scripts/install.ps1:71"
+      ]
+    },
+    {
+      "key": "SHELL",
+      "declared_in": [
+        "scripts/uat/harness.py:82"
+      ],
+      "reads": [
+        "scripts/uat/harness.py:82"
+      ]
+    },
+    {
+      "key": "VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/cd.yml:20",
+        ".github/workflows/cd.yml:22"
+      ],
+      "reads": [
+        ".github/workflows/cd.yml:16",
+        ".github/workflows/cd.yml:25",
+        ".github/workflows/cd.yml:27"
+      ]
+    },
+    {
+      "key": "RELEASE_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/cd.yml:83",
+        ".github/workflows/cd.yml:212",
+        ".github/workflows/cd.yml:265",
+        ".github/workflows/cd.yml:322",
+        ".github/workflows/cd.yml:411",
+        ".github/workflows/publish-homebrew-manual.yml:34",
+        ".github/workflows/publish-windows-packages-manual.yml:34",
+        ".github/workflows/publish-aur-manual.yml:52",
+        ".github/workflows/publish-aur-manual.yml:134"
+      ],
+      "reads": [
+        ".github/workflows/cd.yml:86",
+        ".github/workflows/cd.yml:224",
+        ".github/workflows/cd.yml:234",
+        ".github/workflows/cd.yml:275",
+        ".github/workflows/cd.yml:276",
+        ".github/workflows/cd.yml:294",
+        ".github/workflows/cd.yml:304",
+        ".github/workflows/cd.yml:335",
+        ".github/workflows/publish-homebrew-manual.yml:63",
+        ".github/workflows/publish-homebrew-manual.yml:72",
+        ".github/workflows/publish-windows-packages-manual.yml:58",
+        ".github/workflows/publish-windows-packages-manual.yml:59",
+        ".github/workflows/publish-windows-packages-manual.yml:70",
+        ".github/workflows/publish-windows-packages-manual.yml:75",
+        ".github/workflows/publish-windows-packages-manual.yml:84",
+        ".github/workflows/publish-aur-manual.yml:154",
+        ".github/workflows/publish-aur-manual.yml:175",
+        ".github/workflows/cd.yml:288",
+        ".github/workflows/cd.yml:426",
+        ".github/workflows/publish-aur-manual.yml:75",
+        ".github/workflows/publish-homebrew-manual.yml:48",
+        ".github/workflows/publish-windows-packages-manual.yml:48"
+      ]
+    },
+    {
+      "key": "RELEASE_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/cd.yml:132",
+        ".github/workflows/cd.yml:152",
+        ".github/workflows/cicd-test.yml:94",
+        ".github/workflows/cicd-test.yml:114"
+      ],
+      "reads": [
+        ".github/workflows/cd.yml:158",
+        ".github/workflows/cd.yml:159",
+        ".github/workflows/cd.yml:165",
+        ".github/workflows/cd.yml:129",
+        ".github/workflows/cd.yml:149",
+        ".github/workflows/cicd-test.yml:91",
+        ".github/workflows/cicd-test.yml:111"
+      ]
+    },
+    {
+      "key": "MACOS_SHA",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/cd.yml:206",
+        ".github/workflows/publish-homebrew-manual.yml:57"
+      ],
+      "reads": [
+        ".github/workflows/cd.yml:216",
+        ".github/workflows/cd.yml:224",
+        ".github/workflows/publish-homebrew-manual.yml:63"
+      ]
+    },
+    {
+      "key": "MACOS_SHA_ARM",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/cd.yml:208",
+        ".github/workflows/publish-homebrew-manual.yml:58"
+      ],
+      "reads": [
+        ".github/workflows/cd.yml:217",
+        ".github/workflows/cd.yml:224",
+        ".github/workflows/publish-homebrew-manual.yml:63"
+      ]
+    },
+    {
+      "key": "LINUX_SHA",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/cd.yml:210",
+        ".github/workflows/publish-homebrew-manual.yml:59"
+      ],
+      "reads": [
+        ".github/workflows/cd.yml:218",
+        ".github/workflows/cd.yml:224",
+        ".github/workflows/publish-homebrew-manual.yml:63"
+      ]
+    },
+    {
+      "key": "WINDOWS_SHA",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/cd.yml:263",
+        ".github/workflows/publish-windows-packages-manual.yml:54"
+      ],
+      "reads": [
+        ".github/workflows/cd.yml:269",
+        ".github/workflows/cd.yml:275",
+        ".github/workflows/cd.yml:294",
+        ".github/workflows/cd.yml:276",
+        ".github/workflows/publish-windows-packages-manual.yml:58",
+        ".github/workflows/publish-windows-packages-manual.yml:59",
+        ".github/workflows/publish-windows-packages-manual.yml:75"
+      ]
+    },
+    {
+      "key": "SHA_X86",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/publish-aur-manual.yml:168"
+      ],
+      "reads": [
+        ".github/workflows/publish-aur-manual.yml:178"
+      ]
+    },
+    {
+      "key": "SHA_ARM",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/publish-aur-manual.yml:169"
+      ],
+      "reads": [
+        ".github/workflows/publish-aur-manual.yml:179"
+      ]
+    },
+    {
+      "key": "RELEASE_TAG",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/cd.yml:645",
+        ".github/workflows/publish-site-manual.yml:33"
+      ],
+      "reads": [
+        ".github/workflows/cd.yml:657",
+        ".github/workflows/cd.yml:669",
+        ".github/workflows/cd.yml:695",
+        ".github/workflows/publish-site-manual.yml:46",
+        ".github/workflows/publish-site-manual.yml:77"
+      ]
+    },
+    {
+      "key": "SCRIPT_REF",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/publish-site-manual.yml:34"
+      ],
+      "reads": [
+        ".github/workflows/publish-site-manual.yml:58"
+      ]
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yml:92",
+        ".github/workflows/cd.yml:161",
+        ".github/workflows/cd.yml:380",
+        ".github/workflows/publish-install-scripts-manual.yml:50"
+      ],
+      "reads": [
+        ".github/workflows/ci.yml:92",
+        ".github/workflows/cd.yml:161",
+        ".github/workflows/cd.yml:380",
+        ".github/workflows/publish-aur-manual.yml:150",
+        ".github/workflows/publish-homebrew-manual.yml:44",
+        ".github/workflows/publish-install-scripts-manual.yml:40",
+        ".github/workflows/publish-install-scripts-manual.yml:50",
+        ".github/workflows/publish-windows-packages-manual.yml:44"
+      ]
+    },
+    {
+      "key": "KDASH_RS_GITHUB_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/cd.yml:229",
+        ".github/workflows/cd.yml:281",
+        ".github/workflows/cd.yml:299",
+        ".github/workflows/cd.yml:661",
+        ".github/workflows/publish-homebrew-manual.yml:67",
+        ".github/workflows/publish-site-manual.yml:50",
+        ".github/workflows/publish-windows-packages-manual.yml:63",
+        ".github/workflows/publish-windows-packages-manual.yml:79"
+      ],
+      "reads": [
+        ".github/workflows/cd.yml:229",
+        ".github/workflows/cd.yml:281",
+        ".github/workflows/cd.yml:299",
+        ".github/workflows/cd.yml:661",
+        ".github/workflows/publish-homebrew-manual.yml:67",
+        ".github/workflows/publish-site-manual.yml:50",
+        ".github/workflows/publish-windows-packages-manual.yml:63",
+        ".github/workflows/publish-windows-packages-manual.yml:79"
+      ]
+    },
+    {
+      "key": "DOCKER_USERNAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/cd.yml:330"
+      ],
+      "reads": [
+        ".github/workflows/cd.yml:330"
+      ]
+    },
+    {
+      "key": "DOCKER_PASSWORD",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/cd.yml:331"
+      ],
+      "reads": [
+        ".github/workflows/cd.yml:331"
+      ]
+    },
+    {
+      "key": "CARGO_API_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/cd.yml:354",
+        ".github/workflows/cicd-test.yml:131"
+      ],
+      "reads": [
+        ".github/workflows/cd.yml:354",
+        ".github/workflows/cicd-test.yml:131"
+      ]
+    },
+    {
+      "key": "AUR_SSH_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/cd.yml:443",
+        ".github/workflows/cd.yml:602",
+        ".github/workflows/publish-aur-manual.yml:92",
+        ".github/workflows/publish-aur-manual.yml:193",
+        ".github/workflows/publish-aur-manual.yml:255"
+      ],
+      "reads": [
+        ".github/workflows/cd.yml:443",
+        ".github/workflows/cd.yml:602",
+        ".github/workflows/publish-aur-manual.yml:92",
+        ".github/workflows/publish-aur-manual.yml:193",
+        ".github/workflows/publish-aur-manual.yml:255"
+      ]
+    },
+    {
+      "key": "GITHUB_ENV",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/cd.yml:20"
+      ],
+      "reads": [
+        ".github/workflows/cd.yml:20",
+        ".github/workflows/cd.yml:22",
+        ".github/workflows/cd.yml:83",
+        ".github/workflows/cd.yml:132",
+        ".github/workflows/cd.yml:206",
+        ".github/workflows/cd.yml:208",
+        ".github/workflows/cd.yml:210",
+        ".github/workflows/cd.yml:212",
+        ".github/workflows/cd.yml:263",
+        ".github/workflows/cd.yml:265",
+        ".github/workflows/cd.yml:322",
+        ".github/workflows/cicd-test.yml:94",
+        ".github/workflows/publish-homebrew-manual.yml:57",
+        ".github/workflows/publish-homebrew-manual.yml:58",
+        ".github/workflows/publish-homebrew-manual.yml:59",
+        ".github/workflows/publish-windows-packages-manual.yml:54"
+      ]
+    },
+    {
+      "key": "GITHUB_REF",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/cd.yml:22"
+      ],
+      "reads": [
+        ".github/workflows/cd.yml:22"
+      ]
+    },
+    {
+      "key": "GITHUB_OUTPUT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/publish-aur-manual.yml:162"
+      ],
+      "reads": [
+        ".github/workflows/publish-aur-manual.yml:162",
+        ".github/workflows/publish-aur-manual.yml:163"
       ]
     }
   ],
@@ -813,12 +2332,14 @@
       "what": "routes is empty: kdash is a ratatui terminal dashboard that is an HTTP client of the Kubernetes API, with no server"
     },
     {
-      "class": "large_action_catalog",
-      "what": "About sixty keybinding handlers in src/handlers/mod.rs (per active block and route) and the action menu of src/app/actions.rs are not enumerated one by one as entry points"
+      "class": "dynamic_dispatch",
+      "what": "Custom resource kinds of the Dynamic menu are discovered at runtime from the cluster's API groups (src/network/mod.rs:912) and listed through the dynamic API",
+      "why": "The list depends on what is installed on the cluster kdash connects to: only a run against a cluster gives it."
     },
     {
-      "class": "dynamic_dispatch",
-      "what": "Custom resource kinds of the Dynamic menu are discovered at runtime from the cluster's API groups (src/network/mod.rs:912) and listed through the dynamic API"
+      "class": "unknown_external",
+      "what": "The identity provider and the credential plugins kdash may reach are not externals: kube is built with the oidc and oauth features (Cargo.toml:71) and runs the exec plugin a kubeconfig names",
+      "why": "Their hosts and commands are only in the kubeconfig of whoever runs kdash; no file of the repository names one."
     }
   ]
 }

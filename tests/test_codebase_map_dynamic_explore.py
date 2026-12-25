@@ -21,6 +21,7 @@ from urllib.parse import urlsplit
 SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from daodan.core import container  # noqa: E402
 from test_codebase_map_dynamic_app import closed, free_port  # noqa: E402
 from test_codebase_map_dynamic_javascript import write  # noqa: E402
 
@@ -86,6 +87,12 @@ def beside(driver: str) -> str:
     return driver
 
 
+def _keys(item) -> set:
+    """Every key of a record, at any depth."""
+    parts = item.values() if isinstance(item, dict) else item if isinstance(item, list) else ()
+    return set(item if isinstance(item, dict) else ()).union(*map(_keys, parts))
+
+
 def explore(tmp_path, browser: Path, files: dict, seeds=(), port: int | None = None, spoil: dict | None = None,
             env: dict | None = None) -> dict:
     """The driver on `files`; `spoil` replaces text of the driver (a limit) in a copy of it, for a test of that limit."""
@@ -106,7 +113,12 @@ def explore(tmp_path, browser: Path, files: dict, seeds=(), port: int | None = N
                           env={**os.environ, "DAODAN_PLAYWRIGHT": str(browser), **(env or {})})
     assert done.returncode == 0, done.stderr[-1500:]
     assert closed(port)
-    return json.loads((out / "explore-0.json").read_text(encoding="utf-8"))
+    found = json.loads((out / "explore-0.json").read_text(encoding="utf-8"))
+    # the host's mask keeps whole only the keys it knows as the driver's: a short private value ruins any other
+    # (a failed request is counted under Chromium's name of its error)
+    unknown = {key for key in _keys(found) - container._driver_names("explore-0.json") if not key.startswith("net::")}
+    assert not unknown
+    return found
 
 
 def controls(found: dict, url_path: str) -> dict:
@@ -366,6 +378,15 @@ def test_a_vite_apps_functions_are_named_by_the_file_and_line_its_source_map_say
     assert ("reset", "actions.ts", 9) in {(c["name"], c["source"].rpartition("/")[2], c["line"]) for c in reset["calls"]}
     assert "save" not in {call["name"] for call in reset["calls"]}
     assert "calls_unmapped" not in {gap["kind"] for gap in found["gaps"]}
+
+
+def test_navigation_keeps_the_response_status_on_the_page_that_failed(tmp_path, browser):
+    broken = SERVER.replace("if (req.url === '/api/save')",
+                            "if (req.url === '/details') res.statusCode = 500; if (req.url === '/api/save')")
+    found = explore(tmp_path, browser, {**APP_FILES, "server.js": broken}, seeds=["/details"])
+    statuses = {p["url"].rsplit("/", 1)[-1]: p.get("status") for p in found["pages"]}
+    assert statuses[""] == 200 and statuses["details"] == 500
+    assert any(g["kind"] == "explore_page_failed" and "HTTP 500" in g["detail"] for g in found["gaps"])
 
 
 def test_a_page_with_no_control_is_a_gap_with_its_error_and_what_it_shows(tmp_path, browser):
@@ -724,6 +745,54 @@ def test_private_addresses_still_drive_distinct_visits_and_requests(tmp_path, br
     assert [(r["method"], urlsplit(r["url"]).path) for r in requests] == [("POST", "/saved")] * 2
     assert "PRIVATE-" not in json.dumps(result)
     assert all(r["path"] == "/saved" for r in requests)
+
+
+def test_each_press_limits_requests_and_counts_what_was_omitted(tmp_path, browser):
+    server = """const http = require('http');
+    http.createServer((req, res) => {
+      if (req.url !== '/') return res.writeHead(204).end();
+      res.setHeader('content-type', 'text/html');
+      res.end(`<!doctype html><button onclick="for(let i=0;i<13;i++)fetch('/item/'+i)">Burst</button>`);
+    }).listen(PORT, '127.0.0.1');"""
+    result = explore(tmp_path, browser, {"server.js": server})
+    press = controls(result, "/")[("button", "Burst")]
+    assert len(press["requests"]) == 10 and press["requests_omitted"] == 3
+    assert [r["path"] for r in press["requests"]] == [f"/item/{i}" for i in range(10)]
+
+
+def test_a_form_navigation_keeps_the_response_without_the_form_data(tmp_path, browser):
+    server = """const http = require('http');
+    http.createServer((req, res) => {
+      res.setHeader('content-type', 'text/html');
+      if (req.method === 'POST') return res.writeHead(422).end('<p>Rejected</p>');
+      res.end(`<!doctype html><form action="/save?token=PRIVATE-A" method="POST">
+        <input type="hidden" name="nonce" value="PRIVATE-B"><button>Submit</button></form>`);
+    }).listen(PORT, '127.0.0.1');"""
+    result = explore(tmp_path, browser, {"server.js": server})
+    press = controls(result, "/")[("button", "Submit")]
+    [sent] = press["requests"]
+    assert (sent["method"], sent["path"], sent["status"]) == ("POST", "/save", 422)
+    assert press["effect"] == "navigated" and "PRIVATE-" not in json.dumps(result)
+
+
+def test_response_order_does_not_change_which_request_was_answered(tmp_path, browser):
+    server = """const http = require('http');
+    http.createServer((req, res) => {
+      if (req.url === '/') {
+        res.setHeader('content-type', 'text/html');
+        return res.end(`<!doctype html><button onclick="fetch('/reply?PRIVATE-A');fetch('/reply?PRIVATE-B');
+          fetch('/closed').catch(() => {})">Send</button>`);
+      }
+      if (req.url === '/closed') return req.socket.destroy();
+      if (req.url.endsWith('PRIVATE-A')) return setTimeout(() => res.writeHead(409).end(), 120);
+      res.writeHead(201).end('PRIVATE-C');
+    }).listen(PORT, '127.0.0.1');"""
+    result = explore(tmp_path, browser, {"server.js": server})
+    press = controls(result, "/")[("button", "Send")]
+    assert press["effect"] == "same_page" and press["run_id"] and press["press_id"] > 0
+    assert [(r["path"], r["status"]) for r in press["requests"]] == [
+        ("/reply", 409), ("/reply", 201), ("/closed", "unanswered")]
+    assert press["requests"][-1]["failed"] and "PRIVATE-" not in json.dumps(result)
 
 
 def test_query_values_stay_out_of_errors_and_the_app_log(tmp_path, browser):
@@ -1177,3 +1246,31 @@ def test_an_unresponsive_recorder_leaves_the_call_tree_not_recorded_gap(tmp_path
     found = json.loads((out / "explore-0.json").read_text(encoding="utf-8"))
     [gap] = [item for item in found["gaps"] if item["kind"] == "call_tree_not_recorded"]
     assert gap["missed"] > 0 and gap["answered"] == 0
+
+
+def test_late_answer_to_the_same_path_stays_out_of_the_next_press(browser):
+    """The first dispatch closes before its answer. The next one must not borrow it."""
+    script = """
+    const { EventEmitter } = require('node:events');
+    const { pressJournal } = require('./explore.cjs');
+    const page = new EventEmitter();
+    const press = pressJournal('http://localhost')(page);
+    const request = () => ({ resourceType: () => 'xhr', url: () => 'http://localhost/add', method: () => 'GET' });
+    const first = request(), second = request();
+    (async () => {
+      const a = {}, b = {};
+      await press(null, a, () => page.emit('request', first));
+      await press(null, b, () => {
+        page.emit('request', second);
+        page.emit('response', { request: () => second, status: () => 201, url: () => 'http://localhost/add' });
+        page.emit('response', { request: () => first, status: () => 409, url: () => 'http://localhost/add' });
+        return true;
+      });
+      console.log(JSON.stringify([a, b]));
+    })();
+    """
+    result = subprocess.check_output(["node", "-e", script], cwd=SCRIPTS / "dynamic", timeout=15,
+                                     env={**os.environ, "DAODAN_PLAYWRIGHT": str(browser)})
+    a, b = json.loads(result)
+    assert a["run_id"] == b["run_id"] and [a["press_id"], b["press_id"]] == [1, 2]
+    assert [[r["status"] for r in p["requests"]] for p in (a, b)] == [["unanswered"], [201]]

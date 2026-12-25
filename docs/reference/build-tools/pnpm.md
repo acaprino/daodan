@@ -9,9 +9,9 @@ Family: [Node.js](families/node.md).
 | Field | Value |
 | --- | --- |
 | Support level | [5/5](README.md#support-scale) |
-| Capabilities | static read of `pnpm-workspace.yaml`; model through `npm query` (pnpm has no model command of its own in Daodan); command nodes `pnpm run <script>`; restore and `pnpm rebuild` through Corepack; step 5 index; step 7 recorded tests, builds and starts |
+| Capabilities | static read of `pnpm-workspace.yaml`; model through pnpm's own project list; command nodes `pnpm run <script>`; restore and `pnpm rebuild` through Corepack; step 5 index; step 7 recorded tests, builds and starts |
 | Official site | [pnpm.io](https://pnpm.io/) |
-| Pinned version | none of Daodan's: the project's, through Corepack `corepack@>=0.31.0 <=0.36.0` (`COREPACK_INSTALL` in `daodan/core/preparation/node.py`); fallback table `PNPM_LOCKS` |
+| Pinned version | none of Daodan's: the project's, through Corepack `corepack@>=0.31.0 <=0.36.0` (`COREPACK_INSTALL` in `daodan/core/preparation/node.py`), or the latest stable pnpm if there is no version request |
 | Trigger files | `pnpm-lock.yaml`, `pnpm-workspace.yaml`, a `packageManager` field that names `pnpm` |
 | `build-tools.json` gate | `pnpm` enables `npm`, `npm-files`, `npm-tests`, `npm-start` |
 
@@ -19,19 +19,18 @@ Family: [Node.js](families/node.md).
 
 | Step | Where it runs | What Daodan uses it for | What it produces |
 | --- | --- | --- | --- |
-| 4 `find_modules` | host | `build_units._pnpm_workspace` reads the `packages` list; `npm-files` reads the origins in `pnpm-lock.yaml`; `npm-start` names the runner | a unit `pnpm-workspace` with its `members`; `registries`; `starts` and `builds` with `runner: "pnpm"` |
-| 4 `find_modules` | container | as [npm](npm.md): `npm query`, whose lockfile answer needs npm's own lockfile | units from the manifests, with no workspace fact and no edge between units |
+| 4 `find_modules` | host | `build_units._pnpm_workspace` reads the `packages` list; `npm-files` reads the origins in `pnpm-lock.yaml`, and the range or the origin that a catalog gives to a `catalog:` request; `npm-start` names the runner | a unit `pnpm-workspace` with its `members`; `registries`; `starts` and `builds` with `runner: "pnpm"` |
+| 4 `find_modules` | container | Corepack runs `pnpm --recursive list --depth -1 --json`. The workspace's lockfile importers supply the resolved local links | [Package units, membership and local links](families/node.md#model-step-4) |
 | 5, 6 | container | as the [family](families/node.md#restore-then-lifecycle-scripts) | |
-| 7 `run_and_observe` | container | builds and starts run with `pnpm`; recorded test scripts start with `npm run` as the [family](families/node.md#tests-and-apps-step-7) | observed call sites, run logs |
+| 7 `run_and_observe` | container | builds, starts and [recorded test scripts](families/node.md#tests-and-apps-step-7) run with `pnpm` | observed call sites, run logs |
 
 **Which pnpm runs in a folder** (`node.pnpm`,
-[ADR](../../adr/2026-12-10-choose-the-pnpm-version-from-corepack-then-engines-then-the-lockfile.md)):
+[ADR](../../adr/2026-12-23-use-pnpm-declarations-and-keep-lockfile-formats-separate.md)):
 
 1. Where a manifest of the folder or above declares `packageManager` (or `devEngines.packageManager`), Corepack
    reads it and Daodan chooses nothing.
 2. Else the nearest `engines.pnpm`, when it is an exact version.
-3. Else the lockfile's format, through `PNPM_LOCKS`. Its one row: `lockfileVersion` major `6` gives pnpm `8`.
-   `pnpm_lock_version` reads the field from the YAML parser's events, without building the package tree.
+3. Without a declaration, use `pnpm@latest`. The lockfile format alone does not declare a version.
 
 A version chosen by rule 2 or 3 is installed with `corepack install -g pnpm@<version>`. In step 7 each folder's
 commands run with its own `COREPACK_HOME` (`/daodan/state/home/corepack/pnpm-<version>`) and
@@ -43,10 +42,15 @@ the version is installed only when every locked pnpm folder without a Corepack d
 Restore and lifecycle scripts (`RESTORES["pnpm"]`), after the family's Corepack setup:
 
 ```sh
-corepack pnpm install --frozen-lockfile --ignore-scripts --config.strict-dep-builds=false
-corepack pnpm install --no-frozen-lockfile --ignore-scripts --config.strict-dep-builds=false   # no lockfile
+CI=true corepack pnpm install --frozen-lockfile --ignore-scripts --config.strict-dep-builds=false
+CI=true corepack pnpm install --no-frozen-lockfile --ignore-scripts --config.strict-dep-builds=false   # no lockfile
 timeout 600 sh -c 'corepack pnpm rebuild --config.strict-dep-builds=false'
 ```
+
+The restore carries the `CI=true` of the runs that follow. Before `pnpm run` and `pnpm exec`, pnpm 11 compares the
+settings recorded in `node_modules/.pnpm-workspace-state-v1.json` with its own and installs again when they differ
+([`verifyDepsBeforeRun`](https://pnpm.io/settings/build#verifydepsbeforerun)). From 11.5.3 to 11.28.0 a restore without
+`CI` differs from a run with it, a regression in the [register](../../upstream-gaps.md#register-of-forks-and-gaps).
 
 Step 7, after the family's [Corepack](families/node.md#corepack) lines:
 
@@ -61,7 +65,7 @@ pnpm run tauri dev --no-watch
 ## Code
 
 - `daodan/core/build_units.py`: `_pnpm_workspace`.
-- `daodan/core/preparation/node.py`: `RESTORES["pnpm"]`, `PNPM_LOCKS`, `pnpm`, `pnpm_lock_version`,
+- `daodan/core/preparation/node.py`: `RESTORES["pnpm"]`, `pnpm`, `pnpm_lock_version`,
   `corepack_names`, `prefix`, `restore_scoped`, `_workspaces`, `local_entries`.
 - `daodan/core/premap/npm_lock.py`, `npm_start.py`: registries and the runner.
 - `daodan/core/premap/renovate.py`: catalogs (`pnpm.catalog.<name>`) as shared version tables.
@@ -72,7 +76,7 @@ pnpm run tauri dev --no-watch
 - `local_dependency_refused`: a `link:` or `file:` importer entry, or a package with a `directory` resolution, that
   leaves the copy (`pnpm-lock.yaml`).
 - `toolchain_unavailable`: Corepack, or the chosen `pnpm@<version>`, could not be installed.
-- A lockfile format with no row in `PNPM_LOCKS` chooses no version: `corepack pnpm` runs as Corepack resolves it.
+- An incompatible lockfile produces a restore error. Daodan leaves the file intact.
 - pnpm's strict `node_modules` hoists no dependency of a dependency. The Angular workspace script resolves
   `@angular-devkit/core` through `@angular/cli` for that layout ([Angular CLI](angular-cli.md)).
 

@@ -1730,6 +1730,11 @@
    "type": "schermata"
   },
   {
+   "id": "crossterm",
+   "site": "https://github.com/crossterm-rs/crossterm",
+   "by": "catalog"
+  },
+  {
    "id": "customtkinter",
    "surface": "desktop",
    "site": "https://customtkinter.tomschimansky.com",
@@ -3300,6 +3305,11 @@
    "by": "catalog"
   },
   {
+   "id": "handlebars",
+   "site": "https://handlebarsjs.com",
+   "by": "catalog"
+  },
+  {
    "id": "hashicorp_vault",
    "type": "servizio o API",
    "by": "model"
@@ -3521,6 +3531,12 @@
    "category": "service"
   },
   {
+   "id": "husky",
+   "site": "https://typicode.github.io/husky",
+   "by": "catalog",
+   "category": "tool"
+  },
+  {
    "id": "hyper-rust",
    "by": "catalog",
    "name": "Hyper",
@@ -3542,6 +3558,11 @@
    "id": "hyperscript",
    "by": "model",
    "type": "schermata"
+  },
+  {
+   "id": "i18next",
+   "site": "https://www.i18next.com",
+   "by": "catalog"
   },
   {
    "id": "imago",
@@ -3633,6 +3654,12 @@
    "type": "servizio o API",
    "site": "https://www.ionos.com",
    "by": "model"
+  },
+  {
+   "id": "ios",
+   "site": "https://developer.apple.com/ios",
+   "by": "catalog",
+   "category": "tool"
   },
   {
    "id": "iota",
@@ -3827,6 +3854,11 @@
    "id": "jooq",
    "by": "model",
    "type": "database"
+  },
+  {
+   "id": "jsdelivr",
+   "site": "https://www.jsdelivr.com",
+   "by": "catalog"
   },
   {
    "id": "jsdom",
@@ -4172,6 +4204,12 @@
    "by": "model"
   },
   {
+   "id": "lint-staged",
+   "site": "https://github.com/lint-staged/lint-staged",
+   "by": "catalog",
+   "category": "tool"
+  },
+  {
    "id": "liquibase",
    "name": "Liquibase",
    "kind": "project",
@@ -4486,6 +4524,11 @@
    "category": "tool",
    "by": "catalog",
    "simple_icon": "apachemaven"
+  },
+  {
+   "id": "maven-central",
+   "site": "https://central.sonatype.org",
+   "by": "catalog"
   },
   {
    "id": "maxmind",
@@ -4892,6 +4935,11 @@
   {
    "id": "nix",
    "site": "https://nixos.org/nix/",
+   "by": "catalog"
+  },
+  {
+   "id": "node-test",
+   "site": "https://nodejs.org/api/test.html",
    "by": "catalog"
   },
   {
@@ -5743,6 +5791,11 @@
    "by": "model"
   },
   {
+   "id": "pytest-cov",
+   "site": "https://github.com/pytest-dev/pytest-cov",
+   "by": "catalog"
+  },
+  {
    "id": "python",
    "category": "tool",
    "by": "catalog"
@@ -6373,6 +6426,11 @@
   {
    "id": "rust",
    "category": "tool",
+   "by": "catalog"
+  },
+  {
+   "id": "rustls",
+   "site": "https://github.com/rustls/rustls",
    "by": "catalog"
   },
   {
@@ -7270,6 +7328,11 @@
    "type": "schermata"
   },
   {
+   "id": "tanstackquery",
+   "site": "https://tanstack.com/query",
+   "by": "catalog"
+  },
+  {
    "id": "tanstackrouter",
    "category": "library",
    "by": "catalog"
@@ -7505,6 +7568,11 @@
    "id": "tox",
    "by": "catalog",
    "site": "https://tox.wiki"
+  },
+  {
+   "id": "tracing",
+   "site": "https://github.com/tokio-rs/tracing",
+   "by": "catalog"
   },
   {
    "id": "traitsui",
@@ -8177,6 +8245,11 @@
   {
    "id": "zod",
    "category": "library",
+   "by": "catalog"
+  },
+  {
+   "id": "zustand",
+   "site": "https://github.com/pmndrs/zustand",
    "by": "catalog"
   }
  ]

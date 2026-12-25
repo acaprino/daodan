@@ -261,6 +261,17 @@
       "used_by": []
     },
     {
+      "registry": "github",
+      "type": "servizio o API",
+      "declared_in": [
+        "package.json:166",
+        "package.json:167"
+      ],
+      "used_by": [
+        "package.json:56"
+      ]
+    },
+    {
       "registry": "heroku",
       "type": "servizio o API",
       "declared_in": [

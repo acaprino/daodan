@@ -1,0 +1,108 @@
+{
+  "daodan": "61bd6f20d7e29060842e8898608a8e54bcb2f7a9",
+  "verify": true,
+  "explore": false,
+  "planner": false,
+  "automatic_approvals": true,
+  "run": "ap-vipVEpaKXxs4w64DlLROCO",
+  "projects": {
+    "flower": {
+      "repo": "https://github.com/mher/flower",
+      "commit": "15d22672a3a71415fffc868d0f1befb936baed6d",
+      "state": "ran",
+      "seconds": 219.1,
+      "declared_tests": [],
+      "test_only": [],
+      "apps": [
+        {
+          "address": "http://localhost:5555/",
+          "declared_in": "docker-compose.yml#services.flower",
+          "mode": "image",
+          "port": 5555,
+          "probe": {
+            "path": "/",
+            "status": 200
+          },
+          "root": ".",
+          "seconds": 1,
+          "state": "ready",
+          "stopped": "external",
+          "tests": [],
+          "voices": [
+            {
+              "state": "not_run",
+              "voice": "environment"
+            },
+            {
+              "state": "passed",
+              "voice": "start"
+            }
+          ]
+        }
+      ],
+      "gaps": [
+        {
+          "detail": "worker (build:.), docker-compose.yml.services.worker: its Compose keys apply to no engine here: user",
+          "image": "build:.",
+          "kind": "service_incomplete",
+          "name": "worker",
+          "path": "docker-compose.yml.services.worker"
+        }
+      ],
+      "network_decisions": [
+        {
+          "by": "flag",
+          "decision": "once",
+          "host": "registry-1.docker.io",
+          "phase": "run",
+          "port": "443",
+          "tool": "app"
+        },
+        {
+          "by": "flag",
+          "decision": "once",
+          "host": "auth.docker.io",
+          "phase": "run",
+          "port": "443",
+          "tool": "app"
+        },
+        {
+          "by": "flag",
+          "decision": "once",
+          "host": "docker-images-prod.s3.dualstack.us-east-1.amazonaws.com",
+          "phase": "run",
+          "port": "443",
+          "tool": "app"
+        },
+        {
+          "by": "flag",
+          "decision": "once",
+          "host": "cdn.alpinelinux.org",
+          "phase": "run",
+          "port": "443",
+          "tool": "app"
+        }
+      ],
+      "starts": [
+        {
+          "mode": "image",
+          "declared_in": "docker-compose.yml#services.flower",
+          "root": ".",
+          "port": 5555
+        },
+        {
+          "mode": "image",
+          "declared_in": "docker-compose.yml#services.worker",
+          "root": ".",
+          "port": null
+        },
+        {
+          "mode": "image",
+          "declared_in": ".github/workflows/docker.yml#jobs.docker.steps.5",
+          "root": ".",
+          "port": 5555
+        }
+      ]
+    }
+  }
+}

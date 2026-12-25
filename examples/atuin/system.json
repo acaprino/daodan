@@ -3,7 +3,7 @@
   "root": "stack-atuin-fd95859e",
   "scope": "sistema",
   "commit": "fd95859eb5caf78850914493641c56f1f7481312",
-  "made": "2026-11-29",
+  "made": "2026-12-23",
   "nodes": [
     {
       "name": "Atuin",
@@ -1071,7 +1071,7 @@
       "members": [
         "crates/atuin-ai/src/commands/session.rs"
       ],
-      "what": "atuin threads: list, search, read, import and share the captured threads from the command line.",
+      "what": "atuin threads: list, show, search, follow, import and push of the captured threads, and the switch that turns their capture on.",
       "proof": [
         {
           "at": "crates/atuin/src/command/client.rs:146",
@@ -1979,17 +1979,55 @@
       "registry": "github",
       "evidence": [
         ".github/workflows/release.yml:310",
-        ".github/workflows/docker.yaml:55",
+        "scripts/release.sh:445",
         "install.sh:39"
       ],
       "family": "provider",
-      "role": "host of the releases and of the server's container image",
-      "mode": "gh release create, pushes to ghcr.io and downloads by the installer",
-      "what": "GitHub Releases and the ghcr.io registry of the repository.",
+      "role": "host of the repository and of its releases",
+      "mode": "gh release create, pushed tags and pull requests, downloads by the installer and by atuin update",
+      "what": "The repository with its pull requests and tags, and its GitHub Releases.",
       "proof": [
         {
           "at": ".github/workflows/release.yml:310",
           "has": "gh release create"
+        }
+      ]
+    },
+    {
+      "name": "GitHub Container Registry",
+      "type": "servizio o API",
+      "position": "external",
+      "evidence": [
+        ".github/workflows/docker.yaml:55",
+        ".github/workflows/devcontainer.yaml:48",
+        "k8s/atuin.yaml:32"
+      ],
+      "family": "provider",
+      "role": "registry of the server image and of the development image",
+      "mode": "image push from the workflows, image pull by a deployment",
+      "what": "ghcr.io: the images atuin and atuin-devcontainer of the owner of the repository.",
+      "proof": [
+        {
+          "at": ".github/workflows/docker.yaml:55",
+          "has": "images: ghcr.io/${{ env.REPO_OWNER }}/atuin"
+        }
+      ]
+    },
+    {
+      "name": "WinGet",
+      "type": "servizio o API",
+      "position": "external",
+      "evidence": [
+        ".github/workflows/publish-winget.yml:61"
+      ],
+      "family": "provider",
+      "role": "package index atuin is published to for Windows",
+      "mode": "manifest submitted by komac for each stable release",
+      "what": "The Windows Package Manager's community index, with the package Atuinsh.Atuin.",
+      "proof": [
+        {
+          "at": ".github/workflows/publish-winget.yml:61",
+          "has": "./komac update Atuinsh.Atuin"
         }
       ]
     },
@@ -2222,7 +2260,8 @@
         "History database",
         "Record store",
         "History service",
-        "Search service"
+        "Search service",
+        "Secret redaction"
       ],
       "entries": [
         {
@@ -2259,6 +2298,14 @@
           "kind": "chiama",
           "cite": "crates/atuin/src/shell/atuin.zsh:84",
           "has": "atuin history start --hook"
+        },
+        {
+          "from": "History commands",
+          "to": "Secret redaction",
+          "data": "the command line, to leave out one that holds a credential",
+          "kind": "usa",
+          "cite": "crates/atuin-client/src/history.rs:791",
+          "has": "contains_secret(&self.command)"
         },
         {
           "from": "History commands",
@@ -2345,7 +2392,8 @@
         "Shell integration",
         "Search",
         "History database",
-        "Search service"
+        "Search service",
+        "Terminal"
       ],
       "entries": [
         {
@@ -2398,6 +2446,14 @@
           "kind": "chiama",
           "cite": "crates/atuin/src/command/client/search/engines/daemon.rs:173",
           "has": "client.search(search_params)"
+        },
+        {
+          "from": "Search",
+          "to": "Terminal",
+          "data": "the interface: input box and list of commands",
+          "kind": "invia",
+          "cite": "crates/atuin/src/command/client/search/interactive.rs:2052",
+          "has": "terminal.draw(|f| {"
         },
         {
           "from": "Search",
@@ -2487,7 +2543,8 @@
         "Record store",
         "History database",
         "Atuin for Teams client",
-        "Upload queue"
+        "Upload queue",
+        "Atuin Sync"
       ],
       "entries": [
         {
@@ -2499,6 +2556,11 @@
           "node": "Search",
           "kind": "comando",
           "what": "atuin search --delete or --delete-it-all"
+        },
+        {
+          "node": "History commands",
+          "kind": "comando",
+          "what": "atuin history prune, for the entries the filters exclude, or atuin history dedup, for the repeated ones"
         }
       ],
       "effects": [
@@ -2601,6 +2663,22 @@
           "kind": "scrive",
           "cite": "crates/atuin/src/command/client/history.rs:651",
           "has": "queue_octavo_deletions"
+        },
+        {
+          "from": "Shell user",
+          "to": "History commands",
+          "data": "request to prune the entries the current filters exclude",
+          "kind": "attiva",
+          "cite": "crates/atuin/src/command/client/history.rs:158",
+          "has": "Prune {"
+        },
+        {
+          "from": "Atuin for Teams client",
+          "to": "Atuin Sync",
+          "data": "history id to delete, gRPC HubService.DeleteHistory",
+          "kind": "chiama",
+          "cite": "crates/atuin-octavo/src/hub.rs:328",
+          "has": "delete_history(request)"
         }
       ]
     },
@@ -2766,6 +2844,11 @@
           "node": "Shell integration",
           "kind": "avvio di un processo",
           "what": "a shell starts and evaluates the init script"
+        },
+        {
+          "node": "Search service",
+          "kind": "orario",
+          "what": "every 60 seconds the ranking by frecency is computed again"
         }
       ],
       "effects": [
@@ -2799,6 +2882,14 @@
           "kind": "legge",
           "cite": "crates/atuin-daemon/src/components/search.rs:128",
           "has": ".fill(handle.history_db())"
+        },
+        {
+          "from": "Search service",
+          "to": "Search service",
+          "data": "new ranking of the index by frecency",
+          "kind": "trasforma",
+          "cite": "crates/atuin-daemon/src/components/search.rs:197",
+          "has": "Self::rebuild_frecency("
         }
       ]
     },
@@ -3215,6 +3306,30 @@
           "kind": "scrive",
           "cite": "crates/atuin/src/command/client/sync.rs:141",
           "has": "settings.save_sync_time()"
+        },
+        {
+          "from": "Server database",
+          "to": "Record routes",
+          "data": "index of the records the server holds",
+          "kind": "legge",
+          "cite": "crates/atuin-server/src/handlers/v0/record.rs:58",
+          "has": "database.status(&user)"
+        },
+        {
+          "from": "Sync API client",
+          "to": "Atuin Sync",
+          "data": "ids and size of a packfile, for an address to upload it to, when the server offers packfiles",
+          "kind": "chiama",
+          "cite": "crates/atuin-client/src/api_client.rs:577",
+          "has": "self.client.post(url).json(&body)"
+        },
+        {
+          "from": "Sync API client",
+          "to": "Atuin Sync",
+          "data": "request for the address to download a packfile from",
+          "kind": "chiama",
+          "cite": "crates/atuin-client/src/api_client.rs:624",
+          "has": "self.client.get(url).send()"
         }
       ]
     },
@@ -3233,7 +3348,10 @@
         "History database",
         "Key-value database",
         "Scripts database",
-        "Threads database"
+        "Threads database",
+        "Record store",
+        "Search service",
+        "Meta database"
       ],
       "entries": [
         {
@@ -3310,6 +3428,46 @@
           "kind": "scrive",
           "cite": "crates/atuin-daemon/src/sync/engine/worker.rs:117",
           "has": "recovery.project_synced(&store, &db)"
+        },
+        {
+          "from": "Record store",
+          "to": "Sync API client",
+          "data": "index of the local records",
+          "kind": "legge",
+          "cite": "crates/atuin-client/src/record/sync/mod.rs:241",
+          "has": "self.store.status()"
+        },
+        {
+          "from": "Sync API client",
+          "to": "Record routes",
+          "data": "request for a page of remote records",
+          "kind": "chiama",
+          "cite": "crates/atuin-client/src/api_client.rs:435",
+          "has": "append_path(\"api/v0/record/next\")"
+        },
+        {
+          "from": "Sync API client",
+          "to": "Record store",
+          "data": "downloaded encrypted records",
+          "kind": "scrive",
+          "cite": "crates/atuin-client/src/record/sync/mod.rs:608",
+          "has": "self.session.store.push_batch(page.iter())"
+        },
+        {
+          "from": "Background sync",
+          "to": "Search service",
+          "data": "the downloaded entries, for the search index in memory",
+          "kind": "scrive",
+          "cite": "crates/atuin-daemon/src/sync/engine/worker.rs:318",
+          "has": "permit.add_history(chunk.histories())"
+        },
+        {
+          "from": "Background sync",
+          "to": "Meta database",
+          "data": "last sync timestamp",
+          "kind": "scrive",
+          "cite": "crates/atuin-daemon/src/sync/engine/worker.rs:265",
+          "has": "settings.save_sync_time()"
         }
       ]
     },
@@ -3441,6 +3599,59 @@
       ]
     },
     {
+      "name": "Session token copies",
+      "area": "accesso e identità",
+      "types": [
+        "dati"
+      ],
+      "nodes": [
+        "Account routes",
+        "User",
+        "Session",
+        "Meta database"
+      ],
+      "entries": [
+        {
+          "node": "Account routes",
+          "kind": "rotta",
+          "what": "POST /register"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Meta database",
+          "kind": "cambio di stato",
+          "what": "the token the client presents with every request"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Account routes",
+          "to": "User",
+          "data": "username, e-mail and password hash",
+          "kind": "scrive",
+          "cite": "crates/atuin-server/src/db/mod.rs:365",
+          "has": "Self::Dialect::ADD_USER"
+        },
+        {
+          "from": "Account routes",
+          "to": "Session",
+          "data": "new token of the user",
+          "kind": "scrive",
+          "cite": "crates/atuin-server/src/db/mod.rs:372",
+          "has": "Self::Dialect::ADD_SESSION"
+        },
+        {
+          "from": "Session",
+          "to": "Meta database",
+          "data": "the token returned to the client",
+          "kind": "stessa informazione",
+          "cite": "crates/atuin/src/command/client/account/register.rs:138",
+          "has": "meta.save_session(&session.session)"
+        }
+      ]
+    },
+    {
       "name": "Sign-in",
       "area": "accesso e identità",
       "types": [
@@ -3457,7 +3668,8 @@
         "Browser",
         "Meta database",
         "Encryption key",
-        "History service"
+        "History service",
+        "Record store"
       ],
       "entries": [
         {
@@ -3527,8 +3739,8 @@
           "to": "Encryption key",
           "data": "the key the user typed",
           "kind": "scrive",
-          "cite": "crates/atuin/src/command/client/account/login.rs:265",
-          "has": "store_key(settings, store, &key)"
+          "cite": "crates/atuin/src/command/client/account/login.rs:309",
+          "has": "key.overwrite_path(key_path)"
         },
         {
           "from": "Account commands",
@@ -3593,6 +3805,22 @@
           "kind": "chiama",
           "cite": "crates/atuin/src/command/client/account/login.rs:79",
           "has": "tell_daemon_logged_in(settings)"
+        },
+        {
+          "from": "Account commands",
+          "to": "Sync API client",
+          "data": "the key, to check that it reads the records the server holds",
+          "kind": "chiama",
+          "cite": "crates/atuin/src/command/client/account/login.rs:374",
+          "has": "session.keyed(&key).key_valid()"
+        },
+        {
+          "from": "Account commands",
+          "to": "Record store",
+          "data": "every local record, encrypted again with the typed key",
+          "kind": "scrive",
+          "cite": "crates/atuin/src/command/client/account/login.rs:305",
+          "has": "store.re_encrypt(&current_key, key)"
         }
       ]
     },
@@ -3785,7 +4013,8 @@
         "Authentication client",
         "Account routes",
         "Server database",
-        "Atuin Hub"
+        "Atuin Hub",
+        "Token authentication"
       ],
       "entries": [
         {
@@ -3841,6 +4070,14 @@
           "kind": "chiama",
           "cite": "crates/atuin-client/src/auth.rs:403",
           "has": "append_path(\"api/v0/account/password\")"
+        },
+        {
+          "from": "Account routes",
+          "to": "Token authentication",
+          "data": "the Authorization header",
+          "kind": "usa",
+          "cite": "crates/atuin-server/src/handlers/user.rs:161",
+          "has": "UserAuth(mut user): UserAuth"
         }
       ]
     },
@@ -3857,7 +4094,8 @@
         "Account routes",
         "Server database",
         "Meta database",
-        "Atuin Hub"
+        "Atuin Hub",
+        "Token authentication"
       ],
       "entries": [
         {
@@ -3921,6 +4159,14 @@
           "kind": "scrive",
           "cite": "crates/atuin/src/command/client/account/delete.rs:50",
           "has": "meta.delete_session()"
+        },
+        {
+          "from": "Account routes",
+          "to": "Token authentication",
+          "data": "the Authorization header",
+          "kind": "usa",
+          "cite": "crates/atuin-server/src/handlers/user.rs:132",
+          "has": "UserAuth(user): UserAuth"
         }
       ]
     },
@@ -3969,7 +4215,8 @@
         "Shell integration",
         "PTY proxy",
         "History service",
-        "Command output store"
+        "Command output store",
+        "Secret redaction"
       ],
       "entries": [
         {
@@ -3993,6 +4240,14 @@
           "kind": "trasferisce",
           "cite": "crates/atuin/src/shell/atuin.zsh:67",
           "has": "18188735;C;"
+        },
+        {
+          "from": "PTY proxy",
+          "to": "Secret redaction",
+          "data": "the output, to take credentials out of it",
+          "kind": "usa",
+          "cite": "crates/atuin/src/command/mod.rs:148",
+          "has": ".redact_within(output, atuin_common::secrets::REDACT_BUDGET)"
         },
         {
           "from": "PTY proxy",
@@ -4090,6 +4345,11 @@
           "node": "Output cleanup",
           "kind": "orario",
           "what": "every minute, when the store is at 95% of output.max_disk_usage"
+        },
+        {
+          "node": "Output cleanup",
+          "kind": "orario",
+          "what": "every fifteen minutes the search index of the outputs is compared with the stored blobs"
         }
       ],
       "effects": [
@@ -4107,6 +4367,14 @@
           "kind": "scrive",
           "cite": "crates/atuin-daemon/src/output_capture/engine/gc.rs:54",
           "has": "backend.remove(&victims)"
+        },
+        {
+          "from": "Output cleanup",
+          "to": "Command output store",
+          "data": "index of the outputs brought in line with the stored blobs",
+          "kind": "scrive",
+          "cite": "crates/atuin-daemon/src/output_capture/engine/reconciler.rs:27",
+          "has": "store.reconcile()"
         }
       ]
     },
@@ -4122,7 +4390,9 @@
         "Atuin Hub",
         "AI assistant database",
         "Meta database",
-        "History database"
+        "History database",
+        "Authentication client",
+        "Shell"
       ],
       "entries": [
         {
@@ -4194,6 +4464,30 @@
           "kind": "scrive",
           "cite": "crates/atuin-ai/src/tui/persist.rs:52",
           "has": "session_mgr.persist_events(&events)"
+        },
+        {
+          "from": "Inline assistant",
+          "to": "Authentication client",
+          "data": "start of the hub's sign-in, when no token is saved",
+          "kind": "chiama",
+          "cite": "crates/atuin-ai/src/commands/inline.rs:135",
+          "has": "HubAuthSession::start(&hub_address)"
+        },
+        {
+          "from": "Atuin Hub",
+          "to": "Inline assistant",
+          "data": "server-sent events: text of the answer, tool calls and errors",
+          "kind": "trasferisce",
+          "cite": "crates/atuin-ai/src/stream.rs:195",
+          "has": "stream.next().await"
+        },
+        {
+          "from": "Inline assistant",
+          "to": "Shell",
+          "data": "a shell command the model asks for, once the permissions allow it",
+          "kind": "attiva",
+          "cite": "crates/atuin-ai/src/tools/mod.rs:866",
+          "has": "tokio::process::Command::new(&shell_call.shell)"
         }
       ]
     },
@@ -4208,7 +4502,8 @@
         "Agent session readers",
         "Thread capture",
         "Record store",
-        "Threads database"
+        "Threads database",
+        "Secret redaction"
       ],
       "entries": [
         {
@@ -4245,6 +4540,14 @@
           "kind": "legge",
           "cite": "crates/atuin-common/src/harnesstools/ccode/session.rs:46",
           "has": "config_dir().joined(\"projects\")"
+        },
+        {
+          "from": "Thread capture",
+          "to": "Secret redaction",
+          "data": "text of the messages, to take credentials out of it",
+          "kind": "usa",
+          "cite": "crates/atuin-daemon/src/session_capture/policy.rs:144",
+          "has": "self.redactor.redact_within(text, REDACT_BUDGET)"
         },
         {
           "from": "Thread capture",
@@ -4322,6 +4625,58 @@
           "kind": "legge",
           "cite": "crates/atuin-daemon/src/session_capture/mod.rs:1283",
           "has": "self.sink.sidecar.search(terms, filter, limit)"
+        },
+        {
+          "from": "Threads commands",
+          "to": "Threads service",
+          "data": "request for the messages of one thread",
+          "kind": "chiama",
+          "cite": "crates/atuin-ai/src/tools/session/read.rs:692",
+          "has": "client.get_session(handle)"
+        }
+      ]
+    },
+    {
+      "name": "Live threads",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Shell user",
+        "Threads commands",
+        "Threads service"
+      ],
+      "entries": [
+        {
+          "node": "Threads commands",
+          "kind": "comando",
+          "what": "atuin threads tail"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Threads commands",
+          "kind": "valore mostrato",
+          "what": "threads and messages as they are recorded"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Shell user",
+          "to": "Threads commands",
+          "data": "request to follow the threads",
+          "kind": "attiva",
+          "cite": "crates/atuin-ai/src/commands/session.rs:88",
+          "has": "Tail {"
+        },
+        {
+          "from": "Threads commands",
+          "to": "Threads service",
+          "data": "subscription to the threads and messages being recorded",
+          "kind": "chiama",
+          "cite": "crates/atuin-ai/src/commands/session.rs:434",
+          "has": "client.tail_sessions(None)"
         }
       ]
     },
@@ -4636,7 +4991,9 @@
         "Shell integration",
         "Thread picker",
         "Threads database",
-        "Coding agents"
+        "Coding agents",
+        "Agent session readers",
+        "Agent session files"
       ],
       "entries": [
         {
@@ -4655,6 +5012,11 @@
           "node": "Coding agents",
           "kind": "comando a un dispositivo",
           "what": "the agent starts again on the chosen thread"
+        },
+        {
+          "node": "Agent session files",
+          "kind": "cambio di stato",
+          "what": "the transcript of a thread recorded on another machine, or deleted here, is written again"
         }
       ],
       "arrows": [
@@ -4681,6 +5043,22 @@
           "kind": "legge",
           "cite": "crates/atuin-ai/src/resume_tui/sidecar.rs:39",
           "has": "AiSessionDatabase::open_read_only(path)"
+        },
+        {
+          "from": "Thread picker",
+          "to": "Agent session readers",
+          "data": "messages of a thread whose transcript is not on this machine",
+          "kind": "chiama",
+          "cite": "crates/atuin-ai/src/resume_tui/resumer.rs:435",
+          "has": "harness.rehydrate(session)"
+        },
+        {
+          "from": "Agent session readers",
+          "to": "Agent session files",
+          "data": "the transcript, in the format of the agent",
+          "kind": "scrive",
+          "cite": "crates/atuin-common/src/harnesstools/ccode/rehydrate.rs:96",
+          "has": "crate::fs::write_new(&path"
         },
         {
           "from": "Thread picker",
@@ -4798,7 +5176,8 @@
       "nodes": [
         "MCP server",
         "Octavo MCP server",
-        "Data directory"
+        "Data directory",
+        "Daemon"
       ],
       "entries": [
         {
@@ -4815,6 +5194,14 @@
         }
       ],
       "arrows": [
+        {
+          "from": "Daemon",
+          "to": "MCP server",
+          "data": "start of the task that keeps the list",
+          "kind": "attiva",
+          "cite": "crates/atuin/src/command/client/daemon.rs:399",
+          "has": "keep_octavo_tools_cached("
+        },
         {
           "from": "MCP server",
           "to": "Octavo MCP server",
@@ -4904,6 +5291,14 @@
           "kind": "chiama",
           "cite": "crates/atuin-octavo/src/hub.rs:312",
           "has": "insert_history_output(request)"
+        },
+        {
+          "from": "Upload queue",
+          "to": "Atuin for Teams client",
+          "data": "history ids still to upload",
+          "kind": "legge",
+          "cite": "crates/atuin-daemon/src/octavo/client/active/engine.rs:446",
+          "has": "self.queue.pending_history("
         }
       ]
     },
@@ -4973,6 +5368,22 @@
           "kind": "chiama",
           "cite": "crates/atuin-octavo/src/hub.rs:359",
           "has": "share_thread_with_orgs(request)"
+        },
+        {
+          "from": "Upload queue",
+          "to": "Atuin for Teams client",
+          "data": "record ids of the messages still to upload",
+          "kind": "legge",
+          "cite": "crates/atuin-daemon/src/octavo/client/active/engine.rs:578",
+          "has": "self.queue.pending_thread_messages("
+        },
+        {
+          "from": "Atuin for Teams client",
+          "to": "Atuin Sync",
+          "data": "thread and organisations it must no longer be open to, gRPC HubService.CloseThreadToOrgs",
+          "kind": "chiama",
+          "cite": "crates/atuin-octavo/src/hub.rs:382",
+          "has": "close_thread_to_orgs(request)"
         }
       ]
     },
@@ -5043,6 +5454,89 @@
           "kind": "scrive",
           "cite": "crates/atuin-daemon/src/service/address/unix/mod.rs:45",
           "has": "UnixListener::bind(&self.0)"
+        }
+      ]
+    },
+    {
+      "name": "Daemon stop and restart",
+      "area": "esercizio",
+      "types": [
+        "operativo"
+      ],
+      "nodes": [
+        "Shell user",
+        "CLI",
+        "Service management",
+        "History service",
+        "Daemon"
+      ],
+      "entries": [
+        {
+          "node": "CLI",
+          "kind": "comando",
+          "what": "atuin daemon stop, restart or status"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Daemon",
+          "kind": "cambio di stato",
+          "what": "the process ends, or a new one of this build takes its place"
+        },
+        {
+          "node": "CLI",
+          "kind": "valore mostrato",
+          "what": "process id, version, health and address of the daemon"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Shell user",
+          "to": "CLI",
+          "data": "request to stop, restart or describe the daemon",
+          "kind": "attiva",
+          "cite": "crates/atuin/src/command/client/daemon.rs:97",
+          "has": "stop_cmd(&settings)"
+        },
+        {
+          "from": "CLI",
+          "to": "Service management",
+          "data": "request to stop",
+          "kind": "chiama",
+          "cite": "crates/atuin/src/command/client/daemon.rs:348",
+          "has": "service.stop()"
+        },
+        {
+          "from": "CLI",
+          "to": "Service management",
+          "data": "request to restart",
+          "kind": "chiama",
+          "cite": "crates/atuin/src/command/client/daemon.rs:363",
+          "has": "service.restart()"
+        },
+        {
+          "from": "Service management",
+          "to": "History service",
+          "data": "shutdown request, gRPC History.Shutdown",
+          "kind": "chiama",
+          "cite": "crates/atuin-daemon/src/service/connection.rs:119",
+          "has": "self.history_client().shutdown()"
+        },
+        {
+          "from": "History service",
+          "to": "Daemon",
+          "data": "shutdown of the process",
+          "kind": "attiva",
+          "cite": "crates/atuin-daemon/src/grpc/history/mod.rs:308",
+          "has": "self.daemon_handle.shutdown()"
+        },
+        {
+          "from": "CLI",
+          "to": "History service",
+          "data": "request for the status",
+          "kind": "chiama",
+          "cite": "crates/atuin/src/command/client/daemon.rs:286",
+          "has": "service.history_client().status()"
         }
       ]
     },
@@ -5167,7 +5661,13 @@
         "Authentication client",
         "History service",
         "Threads service",
-        "Atuin for Teams client"
+        "Atuin for Teams client",
+        "MCP server",
+        "History import",
+        "History database",
+        "Upload queue",
+        "Atuin Sync",
+        "Coding agents"
       ],
       "entries": [
         {
@@ -5186,6 +5686,11 @@
           "node": "Shell",
           "kind": "cambio di stato",
           "what": "the next shell records its commands"
+        },
+        {
+          "node": "Coding agents",
+          "kind": "cambio di stato",
+          "what": "the agents' hooks and the MCP server are in their configuration"
         }
       ],
       "arrows": [
@@ -5231,6 +5736,22 @@
         },
         {
           "from": "Setup",
+          "to": "MCP server",
+          "data": "agents to register the MCP server with, through atuin mcp install",
+          "kind": "chiama",
+          "cite": "crates/atuin/src/command/client/setup.rs:773",
+          "has": "quietly(&[\"mcp\", \"install\", agent.name()])"
+        },
+        {
+          "from": "Agent session readers",
+          "to": "Coding agents",
+          "data": "the hook command, in the agent's configuration file",
+          "kind": "scrive",
+          "cite": "crates/atuin-common/src/harnesstools/json_hooks.rs:71",
+          "has": "tokio::fs::write(config_path"
+        },
+        {
+          "from": "Setup",
           "to": "Authentication client",
           "data": "start of the hub's sign-in",
           "kind": "chiama",
@@ -5260,6 +5781,38 @@
           "kind": "chiama",
           "cite": "crates/atuin/src/command/client/setup.rs:408",
           "has": "teams::enable("
+        },
+        {
+          "from": "History service",
+          "to": "History import",
+          "data": "atuin import, run as a process on the shell's history file",
+          "kind": "attiva",
+          "cite": "crates/atuin-daemon/src/grpc/history/mod.rs:77",
+          "has": "tokio::process::Command::new(exe)"
+        },
+        {
+          "from": "History import",
+          "to": "History database",
+          "data": "imported history entries",
+          "kind": "scrive",
+          "cite": "crates/atuin/src/command/client/import.rs:157",
+          "has": "self.db.save_bulk(&self.buf)"
+        },
+        {
+          "from": "Setup",
+          "to": "Upload queue",
+          "data": "history already recorded here, to upload to Atuin for Teams",
+          "kind": "scrive",
+          "cite": "crates/atuin/src/command/client/setup/teams.rs:154",
+          "has": ".push_many_history(user, self.history)"
+        },
+        {
+          "from": "Atuin for Teams client",
+          "to": "Atuin Sync",
+          "data": "who the hub token belongs to, gRPC HubService.WhoAmI",
+          "kind": "chiama",
+          "cite": "crates/atuin-octavo/src/hub.rs:426",
+          "has": "who_am_i(request)"
         }
       ]
     },
@@ -5273,7 +5826,8 @@
         "Shell user",
         "Installer",
         "GitHub",
-        "Setup"
+        "Setup",
+        "Shell"
       ],
       "entries": [
         {
@@ -5313,6 +5867,14 @@
           "kind": "attiva",
           "cite": "install.sh:61",
           "has": "\"$ATUIN_BIN\" setup \"$@\""
+        },
+        {
+          "from": "Installer",
+          "to": "Shell",
+          "data": "the atuin init line in the startup files, when the installed release has no setup with flags",
+          "kind": "scrive",
+          "cite": "install.sh:77",
+          "has": "eval \"$(atuin init zsh)\""
         }
       ]
     },
@@ -5432,7 +5994,8 @@
         "Store commands",
         "Sync API client",
         "Record routes",
-        "Server database"
+        "Server database",
+        "Token authentication"
       ],
       "entries": [
         {
@@ -5488,6 +6051,14 @@
           "kind": "chiama",
           "cite": "crates/atuin/src/command/client/store/push.rs:127",
           "has": "keyed.sync_remote(operations)"
+        },
+        {
+          "from": "Record routes",
+          "to": "Token authentication",
+          "data": "the Authorization header",
+          "kind": "usa",
+          "cite": "crates/atuin-server/src/handlers/v0/store.rs:16",
+          "has": "UserAuth(user): UserAuth"
         }
       ]
     },
@@ -5502,7 +6073,8 @@
         "Store commands",
         "Sync API client",
         "Record routes",
-        "History database"
+        "History database",
+        "Record store"
       ],
       "entries": [
         {
@@ -5529,6 +6101,14 @@
         },
         {
           "from": "Store commands",
+          "to": "Record store",
+          "data": "removal of every local record, with --force",
+          "kind": "scrive",
+          "cite": "crates/atuin/src/command/client/store/pull.rs:51",
+          "has": "store.delete_all()"
+        },
+        {
+          "from": "Store commands",
           "to": "Sync API client",
           "data": "records to download",
           "kind": "chiama",
@@ -5544,12 +6124,144 @@
           "has": "append_path(\"api/v0/record/next\")"
         },
         {
+          "from": "Sync API client",
+          "to": "Record store",
+          "data": "downloaded encrypted records",
+          "kind": "scrive",
+          "cite": "crates/atuin-client/src/record/sync/mod.rs:608",
+          "has": "self.session.store.push_batch(page.iter())"
+        },
+        {
           "from": "Store commands",
           "to": "History database",
           "data": "history rows built from the records",
           "kind": "scrive",
           "cite": "crates/atuin/src/sync.rs:43",
           "has": "history_store.build_all(db, downloaded)"
+        }
+      ]
+    },
+    {
+      "name": "Local databases rebuild",
+      "area": "dati dell'utente",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Shell user",
+        "Store commands",
+        "History service",
+        "History database",
+        "Scripts database",
+        "Threads service"
+      ],
+      "entries": [
+        {
+          "node": "Store commands",
+          "kind": "comando",
+          "what": "atuin store rebuild history, scripts or threads"
+        }
+      ],
+      "effects": [
+        {
+          "node": "History database",
+          "kind": "cambio di stato",
+          "what": "the rows are built again from the record store"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Shell user",
+          "to": "Store commands",
+          "data": "the database to rebuild",
+          "kind": "attiva",
+          "cite": "crates/atuin/src/command/client/store.rs:37",
+          "has": "Rebuild(rebuild::Rebuild)"
+        },
+        {
+          "from": "Store commands",
+          "to": "History service",
+          "data": "request to rebuild the history, when daemon.enabled is set",
+          "kind": "chiama",
+          "cite": "crates/atuin/src/command/client/store/rebuild.rs:62",
+          "has": "daemon::rebuild_history(settings)"
+        },
+        {
+          "from": "Store commands",
+          "to": "History database",
+          "data": "history rows built from the records, when the daemon is off",
+          "kind": "scrive",
+          "cite": "crates/atuin/src/command/client/store/rebuild.rs:72",
+          "has": "history_store.build(database)"
+        },
+        {
+          "from": "Store commands",
+          "to": "Scripts database",
+          "data": "scripts built from the records",
+          "kind": "scrive",
+          "cite": "crates/atuin/src/command/client/store/rebuild.rs:88",
+          "has": "script_store.build(&database)"
+        },
+        {
+          "from": "Store commands",
+          "to": "Threads service",
+          "data": "request to rebuild the threads index",
+          "kind": "chiama",
+          "cite": "crates/atuin/src/command/client/store.rs:92",
+          "has": "daemon::rebuild_ai_sessions(settings)"
+        }
+      ]
+    },
+    {
+      "name": "Unreadable records purge",
+      "area": "dati dell'utente",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Shell user",
+        "Store commands",
+        "Record store",
+        "Threads service"
+      ],
+      "entries": [
+        {
+          "node": "Store commands",
+          "kind": "comando",
+          "what": "atuin store purge"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Record store",
+          "kind": "cambio di stato",
+          "what": "the records the current key cannot decrypt are gone"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Shell user",
+          "to": "Store commands",
+          "data": "request to purge",
+          "kind": "attiva",
+          "cite": "crates/atuin/src/command/client/store.rs:46",
+          "has": "Purge(purge::Purge)"
+        },
+        {
+          "from": "Store commands",
+          "to": "Record store",
+          "data": "removal of the records that do not decrypt",
+          "kind": "scrive",
+          "cite": "crates/atuin/src/command/client/store/purge.rs:18",
+          "has": "store.purge(&key)"
+        },
+        {
+          "from": "Store commands",
+          "to": "Threads service",
+          "data": "request to rebuild the threads index, when there is one",
+          "kind": "chiama",
+          "cite": "crates/atuin/src/command/client/store.rs:92",
+          "has": "daemon::rebuild_ai_sessions(settings)"
         }
       ]
     },
@@ -5998,6 +6710,50 @@
       ]
     },
     {
+      "name": "Script copies",
+      "area": "dati dell'utente",
+      "types": [
+        "dati"
+      ],
+      "nodes": [
+        "Scripts",
+        "Record",
+        "Script"
+      ],
+      "entries": [
+        {
+          "node": "Scripts",
+          "kind": "comando",
+          "what": "atuin scripts new"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Record",
+          "kind": "cambio di stato",
+          "what": "one encrypted copy per change, readable only with the user's key"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Scripts",
+          "to": "Record",
+          "data": "the script, encrypted with the user's key",
+          "kind": "scrive",
+          "cite": "crates/atuin-scripts/src/store.rs:51",
+          "has": "self.store.push(&record.encrypt(&self.encryption_key))"
+        },
+        {
+          "from": "Record",
+          "to": "Script",
+          "data": "the script built from its records, here and on the other machines",
+          "kind": "stessa informazione",
+          "cite": "crates/atuin-scripts/src/store.rs:110",
+          "has": "database.replay(&scripts)"
+        }
+      ]
+    },
+    {
       "name": "Server user administration",
       "area": "amministrazione",
       "types": [
@@ -6126,7 +6882,9 @@
         "Server operator",
         "Sync server",
         "Server config directory",
-        "Server database"
+        "Server database",
+        "Postgres",
+        "Mysql"
       ],
       "entries": [
         {
@@ -6166,6 +6924,93 @@
           "kind": "usa",
           "cite": "crates/atuin-server/src/lib.rs:82",
           "has": "connect(settings.db_settings.connect_url()?)"
+        },
+        {
+          "from": "Server database",
+          "to": "Postgres",
+          "data": "connection pool, when db_uri names PostgreSQL",
+          "kind": "usa",
+          "cite": "crates/atuin-server/src/db/postgres/mod.rs:26",
+          "has": "PgPoolOptions::new()"
+        },
+        {
+          "from": "Server database",
+          "to": "Mysql",
+          "data": "connection pool, when db_uri names MySQL",
+          "kind": "usa",
+          "cite": "crates/atuin-server/src/db/mysql/mod.rs:28",
+          "has": "MySqlPoolOptions::new()"
+        }
+      ]
+    },
+    {
+      "name": "Kubernetes server deployment",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Server operator",
+        "Kubernetes",
+        "Server deployment",
+        "GitHub Container Registry",
+        "Sync server",
+        "Postgres"
+      ],
+      "entries": [
+        {
+          "node": "Kubernetes",
+          "kind": "comando",
+          "what": "kubectl apply of the manifests in k8s, run by the operator"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Sync server",
+          "kind": "cambio di stato",
+          "what": "the server runs in the cluster, beside its database"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Server operator",
+          "to": "Kubernetes",
+          "data": "the manifests of the namespace, the server and its secrets",
+          "kind": "chiama",
+          "cite": "docs/docs/self-hosting/kubernetes.md:263",
+          "has": "-f ./atuin.yaml"
+        },
+        {
+          "from": "Kubernetes",
+          "to": "Server deployment",
+          "data": "the Deployment, the Service and the volumes",
+          "kind": "usa",
+          "cite": "k8s/atuin.yaml:3",
+          "has": "kind: Deployment"
+        },
+        {
+          "from": "GitHub Container Registry",
+          "to": "Kubernetes",
+          "data": "the image of the server from ghcr.io",
+          "kind": "trasferisce",
+          "cite": "k8s/atuin.yaml:32",
+          "has": "image: ghcr.io/atuinsh/atuin"
+        },
+        {
+          "from": "Kubernetes",
+          "to": "Sync server",
+          "data": "atuin-server start, with host, port and database address",
+          "kind": "attiva",
+          "cite": "k8s/atuin.yaml:18",
+          "has": "- start"
+        },
+        {
+          "from": "Kubernetes",
+          "to": "Postgres",
+          "data": "the PostgreSQL container of the same pod",
+          "kind": "attiva",
+          "cite": "k8s/atuin.yaml:64",
+          "has": "image: postgres:14"
         }
       ]
     },
@@ -6177,7 +7022,8 @@
       ],
       "nodes": [
         "Kubernetes",
-        "Status routes"
+        "Status routes",
+        "Server deployment"
       ],
       "entries": [
         {
@@ -6201,6 +7047,14 @@
           "kind": "chiama",
           "cite": "k8s/atuin.yaml:45",
           "has": "path: /healthz"
+        },
+        {
+          "from": "Server deployment",
+          "to": "Status routes",
+          "data": "health check of the container image",
+          "kind": "chiama",
+          "cite": "Dockerfile:46",
+          "has": "/healthz"
         }
       ]
     },
@@ -6214,7 +7068,7 @@
         "Github Actions",
         "Devcontainer image build",
         "Development environment",
-        "GitHub"
+        "GitHub Container Registry"
       ],
       "entries": [
         {
@@ -6225,7 +7079,7 @@
       ],
       "effects": [
         {
-          "node": "GitHub",
+          "node": "GitHub Container Registry",
           "kind": "cambio di stato",
           "what": "ghcr.io holds the development image"
         }
@@ -6249,7 +7103,7 @@
         },
         {
           "from": "Devcontainer image build",
-          "to": "GitHub",
+          "to": "GitHub Container Registry",
           "data": "the image, tagged latest and with the commit",
           "kind": "trasferisce",
           "cite": ".github/workflows/devcontainer.yaml:48",
@@ -6421,7 +7275,8 @@
       "nodes": [
         "Github Actions",
         "Release workflow",
-        "GitHub"
+        "GitHub",
+        "WinGet"
       ],
       "entries": [
         {
@@ -6435,6 +7290,11 @@
           "node": "GitHub",
           "kind": "cambio di stato",
           "what": "a GitHub release that the installer and atuin update download"
+        },
+        {
+          "node": "WinGet",
+          "kind": "cambio di stato",
+          "what": "a pull request with the new version of the package"
         }
       ],
       "arrows": [
@@ -6456,8 +7316,8 @@
         },
         {
           "from": "Release workflow",
-          "to": "GitHub",
-          "data": "a pull request to microsoft/winget-pkgs, for a stable version",
+          "to": "WinGet",
+          "data": "the manifest of a stable version, as a pull request to microsoft/winget-pkgs",
           "kind": "scrive",
           "cite": ".github/workflows/publish-winget.yml:61",
           "has": "./komac update Atuinsh.Atuin"
@@ -6520,7 +7380,7 @@
         "Server image build",
         "Server deployment",
         "Depot",
-        "GitHub"
+        "GitHub Container Registry"
       ],
       "entries": [
         {
@@ -6531,7 +7391,7 @@
       ],
       "effects": [
         {
-          "node": "GitHub",
+          "node": "GitHub Container Registry",
           "kind": "cambio di stato",
           "what": "ghcr.io holds the image the Kubernetes manifest names"
         }
@@ -6563,7 +7423,7 @@
         },
         {
           "from": "Server image build",
-          "to": "GitHub",
+          "to": "GitHub Container Registry",
           "data": "the image, tagged with branch, commit or version",
           "kind": "trasferisce",
           "cite": ".github/workflows/docker.yaml:55",
@@ -6621,6 +7481,14 @@
           "kind": "trasferisce",
           "cite": ".github/actions/docs-deploy-main/action.yml:10",
           "has": "uv run mike deploy --push"
+        },
+        {
+          "from": "Docs deployment",
+          "to": "Github Pages",
+          "data": "the root files of the site, such as the redirects, once a version is deployed",
+          "kind": "scrive",
+          "cite": ".github/actions/docs-root-files/action.yml:40",
+          "has": "push origin gh-pages"
         }
       ]
     },
@@ -6791,8 +7659,8 @@
       "why": "The hosted service's code is not in the repository; the join is by method and path."
     },
     {
-      "what": "POST /api/v0/packfiles, POST /api/v0/packfiles/{id}/confirm and GET /api/v0/packfiles/{id}, with the presigned upload and download they return, are called by the Sync API client and offered by no route of the Sync server in this repository.",
-      "why": "The server advertises no packfile capability (router.rs registers CapabilitiesCap and PageSizeCap only); the blob storage behind the presigned addresses is outside the repository, and a code comment names S3 without any configuration of it."
+      "what": "POST /api/v0/packfiles, POST /api/v0/packfiles/{id}/confirm and GET /api/v0/packfiles/{id} are offered by no route of the Sync server in this repository: they are drawn to Atuin Sync, the default address. The storage behind the presigned addresses they return, which receives and serves the packfiles, is not a node.",
+      "why": "router.rs registers CapabilitiesCap and PageSizeCap only, so a self-hosted server never offers packfiles. The storage address comes from the reply at run time (crates/atuin-client/src/api_client.rs:610); a code comment names S3 without any configuration of it."
     },
     {
       "what": "The Atuin for Teams uploads go to DEFAULT_SYNC_URL (api.atuin.sh), which the code calls the hosted hub: they are drawn to Atuin Sync by host name.",
@@ -6804,7 +7672,7 @@
     },
     {
       "what": "How a coding agent writes its session files is not drawn: the agents are programs of others, and the map starts where atuin reads their files.",
-      "why": "No line of the repository writes them, except the restore of a synced thread (the rehydrate modules of the session readers), which Thread resume does not detail."
+      "why": "No line of the repository does it. Atuin writes such a file only to restore a synced thread, which Thread resume draws."
     },
     {
       "what": "The two ends of the release that are not in the repository: what reacts to the /merge comment of the beta release (atuin-bot on the private monorepo called mono), and the service that serves install.sh at setup.atuin.sh.",
@@ -6815,8 +7683,8 @@
       "why": "The agents call them, not a line of this repository."
     },
     {
-      "what": "The refresh of the search index's frecency every 60 seconds (crates/atuin-daemon/src/components/search.rs:34), atuin daemon status, stop and restart, atuin store status, verify, compact, purge and rebuild, atuin history prune and dedup, atuin scripts list, get, edit and delete, atuin kv list, delete and rebuild, atuin workspace, atuin gen-completions, atuin contributors, external subcommands, and the hidden seasonal commands have no flow of their own.",
-      "why": "Each is one read or one local call of a part that is already a node."
+      "what": "atuin store status, verify and compact, atuin scripts list, get, edit and delete, atuin kv list, delete and rebuild, atuin workspace, atuin doctor, atuin info, atuin gen-completions, atuin contributors, external subcommands, and the hidden seasonal commands have no flow of their own.",
+      "why": "The changes of scripts and keys take the same steps as Script creation and Key-value write; the others are one read or one local write of a part that is already a node."
     },
     {
       "what": "The routes /api/v0/login, /api/v0/register, /api/v0/account, /api/v0/account/password and /api/v0/account/link, /auth/cli, /auth/cli/code, /auth/cli/verify and /api/cli/chat, models and usage belong to Atuin Hub and have no handler here.",
@@ -6831,8 +7699,8 @@
       "why": "The pipeline's comment says they are set in the pipeline settings of Buildkite."
     },
     {
-      "what": "k8s/secrets.yaml was not opened and belongs to no node.",
-      "why": "It is a file of secrets."
+      "what": "Credentials provisioned in the cluster",
+      "why": "The deployment refers to a Kubernetes Secret. The tracked template identifies the keys but cannot establish which credentials the operator provisions in the cluster."
     },
     {
       "what": "vendor/axoasset is a vendored copy of a third-party crate, patched in through [patch.crates-io] and outside the workspace; it is in packages and in no node.",
@@ -6853,6 +7721,10 @@
     {
       "what": "SQLite is the engine of every local database and one of the three the server accepts; it is a library linked into the binaries, so it has no node of its own.",
       "why": "A dependency is not a node; the files it writes are in the Data directory."
+    },
+    {
+      "what": "The files the inline assistant reads, edits and writes for the model are not a node.",
+      "why": "They are any file of the user's machine the permissions allow (crates/atuin-ai/src/tools/mod.rs:332, 474 and 660): no path is declared."
     }
   ]
 }

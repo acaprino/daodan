@@ -4,7 +4,7 @@ A delegated task is a question Daodan gives to a tool the person chose, an engin
 agent, always called through Mukade). Daodan builds the input from the analysis records, fixes the JSON schema of the
 answer, checks the answer against the project and keeps the result as a record beside the snapshot. The code gathers
 facts, the model judges, and only a person confirms
-([ADR](../../../docs/adr/2026-12-05-let-code-gather-facts-the-model-judge-and-only-a-person-confirm.md)). `TASKS` lists `commands`, `runnable`, `hosts` and `stack_review`.
+([ADR](../../../docs/adr/2026-12-22-separate-a-model-proposal-from-permission-to-run-it.md)). `TASKS` lists `commands`, `runnable`, `hosts` and `stack_review`.
 
 ## The record
 
@@ -37,9 +37,11 @@ A task module exposes `TASK` (a `Task`: `name`, `version`, `schema`, `asked`, `c
 ## Engines and settings
 
 A task's engine is a JSON object with an `engine` field, read from `DAODAN_TASK_<NAME>` (for example
-`DAODAN_TASK_COMMANDS`), else from `DAODAN_TASK`, which holds for every task. `DAODAN_BOX_<NAME>` and `DAODAN_BOX` are
-accepted as alternative names, in the order `DAODAN_TASK_<NAME>`, `DAODAN_BOX_<NAME>`, `DAODAN_TASK`, `DAODAN_BOX`.
-The setting never holds a key: `api_key_env` names the variable that does.
+`DAODAN_TASK_COMMANDS`), else from `DAODAN_TASK`, else from a named AI profile (`DAODAN_PROFILE` or `--profile`,
+resolved through `engines.profile_task_setting` against `settings.sqlite`, Mukade `endpoints.json` and Vago local
+harnesses), else from `DAODAN_ENGINE`.
+The setting never holds a key: `api_key_env` names the variable that does, or `profile_id` selects the isolated keyring
+slot (`openai-api-key:<profile_id>`).
 
 ```sh
 # a remote or local API through Mukade
@@ -119,7 +121,7 @@ setting) it writes a stub and calls nothing; with no question it makes no call. 
   the technologies record's gaps on the module's files (a fragment aside), on its folders or a folder above them (the
   root `.` above every module, so a folder above two modules reaches both), and those of no place, which bear on every
   module and count one by one: no site there reads as no evidence. A service's image line is the pre-map's.
-- **Budget**: one call per module, `CALLS` (4) a snapshot, `CHARS` (12,000) characters a call with the longest
+- **Budget**: one call per module, `CALLS` (64) a snapshot, `CHARS` (12,000) characters a call with the longest
   instructions counted. Whole questions only, in rank order; a later question is still taken when an earlier one does
   not fit. What is left out is `box_stack_review_questions_skipped` and `box_stack_review_modules_skipped`. These
   budget gaps and `box_stack_review_stale` are the task's `settled` kinds: no new run removes them, so they do not make
@@ -141,9 +143,9 @@ setting) it writes a stub and calls nothing; with no question it makes no call. 
 ## The `commands` task
 
 For each module, how the dynamic step prepares, starts and tests it
-([ADR](../../../docs/adr/2026-12-18-let-the-model-plan-each-modules-environment-and-start-and-correct-it-from-kiris-report.md)). The
+([ADR](../../../docs/adr/2026-12-23-plan-module-commands-with-the-model-and-resolve-tool-versions-in-preparation.md)). The
 pre-map reports commands and prerequisites from build tools and CI. The model validates or corrects them and
-can construct a missing installation from project evidence. `VERSION` is 10 and the record is `commands-box.json`.
+can construct a missing installation from project evidence. `VERSION` is 11 and the record is `commands-box.json`.
 
 - **Input** (`daodan/box/commands-input/v3`): `modules`, the modules a file can belong to, each named by its
   `unit_key` (see [Modules](../../../docs/concepts/modules.md)) with folder, manifest and tools; `entries`, the
@@ -168,6 +170,9 @@ can construct a missing installation from project evidence. `VERSION` is 10 and 
   `has`, or a proposal rests on a place the project lacks, or the command repeats the first word of a `partial`
   finding at its place, in any spelling of its folder; any other command at that place quotes `has`. A confirmed
   installation must match a complete finding by module root, arguments and source.
+  For a README script the validator also checks the exact command quotation and requires a reason.
+  It attaches the pre-map's `script_offer` identity to the checked answer. Only the matching,
+  still optional step can receive this recommendation. Changing the script invalidates the identity.
   A correction or addition cites the command and explains it. An inferred installation uses `proposal` with its
   evidence in `rests_on`. Each unit's copy of a command is checked, and the first that holds is kept. Other gaps:
   `box_evidence_partial`, `box_modules_unanswered` for the units asked and never answered (each name whole, in as
@@ -177,7 +182,8 @@ can construct a missing installation from project evidence. `VERSION` is 10 and 
   read. `commands.merged` then offers the record's commands to the plan as `proposto`, by `assistant`, `proposed_by`
   `daodan.box.commands`, never preselected: none runs until the person confirms it. A new installation appears under
   the module's CI steps and needs a fresh choice if its arguments change. A folder whose command the person set is
-  left as it is. See
+  left as it is. The identity of an offered start or test is a digest of its kind, folder, arguments, runner,
+  port, surface and cited location. It survives a change to the explanation or the order of the answer. See
   [07 · `run_and_observe`](../../../docs/architecture/steps/07-run-and-observe.md).
 - **Corpus label**: `commands.label(reference)` turns a reference `examples/<case>/commands.json` into the answer the
   task should give.
@@ -224,15 +230,16 @@ input alone. `VERSION` is 10 and the record is `runnable-box.json`.
   names take).
 - **Where there is no judgement the module stays in** (`runnable.units`): every module when the record did not run,
   and each module without an answer. `runnable.registry` joins each row with the model's words by id.
-- **Who runs it**: a request, `daodan delegate runnable`, and `run_and_observe` through `module_commands.ensure` when
-  the `commands` setting selects the per-module planner, which plans only the units `runnable.units` keeps. When the
-  record exists and its state is `ran`, the envelope builder (`daodan/core/visual.py`) reads its classifications; an
-  unreadable record there is a gap.
+- **Who runs it**: `find_modules` (`FindModules.run`), `daodan delegate runnable`, and `run_and_observe` through
+  `module_commands.ensure` (which reuses the fresh Step 4 record without a second call), planning only the units
+  `runnable.units` keeps. When the record exists and its state is `ran`, `technologies.runtime_stack`,
+  `MapService.modules`, `app_view.premap` and the envelope builder (`daodan/core/visual.py`) overlay its
+  classifications and description (`provenance: "model"`); an unreadable record in `visual.py` is a gap.
 
 ## Commands
 
 ```sh
-daodan delegate <commands|runnable> SOURCE [--root DIR] [--engine JSON] [--input | --prompt]
+daodan delegate <commands|runnable|hosts|stack_review> SOURCE [--root DIR] [--engine JSON | --profile ID] [--input | --prompt]
 
 daodan delegate commands <manifest.sqlite>            # the record, asked of the set engine and written beside it
 daodan delegate commands <manifest.sqlite> --input    # the input, nothing asked
@@ -245,13 +252,14 @@ daodan delegate stack_review <manifest.sqlite> --prompt
 
 For commands and runnable, `SOURCE` is a manifest (a path ending in `.sqlite`) or an input JSON file (`-` for standard input); an input file's
 record is printed and not written. `--engine` takes the place of the environment's setting. The exit code is 0 with the
-JSON on standard output, and 2 with the cause on standard error for an unreadable source or setting. `daodan box` is
-accepted as another name of the command, and `daodan.core.boxes` as another import name of the package.
+JSON on standard output, and 2 with the cause on standard error for an unreadable source or setting.
 
 ## Other modules, tests and limits
 
-- The opt-in `commands` variant `module_commands` plans each unit selected by `runnable` and the system unit.
-  Version 11 distinguishes prerequisites, invocations and textual mentions. It links tests to matching CI steps,
+- The default `commands` planner `module_commands` (active whenever an engine is configured, unless `variant: "commands"` is set) plans each unit selected by `runnable` and the system unit, and revises failed modules once from Kiri's masked failure report (`module_commands.revise`), keeping every item `proposto` for human confirmation.
+  Runtime versions are inputs for diagnosis. Preparation resolves them. The planner cannot submit a
+  `toolchain` action in either a plan or a correction. The same rule applies after a file read.
+  The planner distinguishes prerequisites, invocations and textual mentions. It links tests to matching CI steps,
   services and candidate runner configuration files. Optional guidance uses the remaining input budget: the method and the
   [planner cards](../../../docs/reference/planner-cards.md) of the unit's technologies, at most 2,000 characters.
   A card that does not fit is named under `left`.

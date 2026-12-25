@@ -427,6 +427,48 @@
       "kind": "dependency",
       "declared_in": "clap_bench/Cargo.toml:16",
       "via": "dev_path_dependency"
+    },
+    {
+      "from": "clap",
+      "to": "clap_bench",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:4"
+    },
+    {
+      "from": "clap",
+      "to": "clap_builder",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:5"
+    },
+    {
+      "from": "clap",
+      "to": "clap_derive",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:6"
+    },
+    {
+      "from": "clap",
+      "to": "clap_lex",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:7"
+    },
+    {
+      "from": "clap",
+      "to": "clap_complete",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:8"
+    },
+    {
+      "from": "clap",
+      "to": "clap_complete_nushell",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:9"
+    },
+    {
+      "from": "clap",
+      "to": "clap_mangen",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:10"
     }
   ],
   "externals": [
@@ -439,7 +481,8 @@
       ],
       "used_by": [
         ".github/workflows/post-release.yml:38",
-        ".github/workflows/template.yml:53"
+        ".github/workflows/template.yml:53",
+        ".github/workflows/ci.yml:72"
       ]
     },
     {
@@ -517,6 +560,36 @@
         "clap_complete_nushell/tests/common.rs:394"
       ],
       "note": "bash, zsh, fish, elvish and PowerShell (clap_complete) and Nushell (clap_complete_nushell); CI installs elvish, fish and zsh (.github/workflows/ci.yml:104)"
+    },
+    {
+      "name": "Rust toolchain distribution",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/ci.yml:76"
+      ],
+      "used_by": [
+        ".github/workflows/ci.yml"
+      ]
+    },
+    {
+      "name": "Ubuntu package archive",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/ci.yml:104"
+      ],
+      "used_by": [
+        ".github/workflows/ci.yml"
+      ]
+    },
+    {
+      "name": "RustSec advisory database",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/audit.yml:50"
+      ],
+      "used_by": [
+        ".github/workflows/audit.yml"
+      ]
     }
   ],
   "entry_points": {
@@ -1881,7 +1954,8 @@
         "clap_builder/src/output/help_template.rs:1126"
       ],
       "reads": [
-        "clap_builder/src/output/help_template.rs:1131"
+        "clap_builder/src/output/help_template.rs:1131",
+        "clap_builder/src/output/help_template.rs:1126"
       ]
     },
     {
@@ -1951,7 +2025,8 @@
       ],
       "reads": [
         "Makefile:10",
-        ".github/workflows/ci.yml:161"
+        ".github/workflows/ci.yml:161",
+        "Makefile:9"
       ]
     },
     {
@@ -2032,6 +2107,360 @@
       "reads": [
         ".github/workflows/post-release.yml:38",
         ".github/workflows/template.yml:53"
+      ]
+    },
+    {
+      "key": "RUST_BACKTRACE",
+      "declared_in": [
+        ".github/workflows/ci.yml:13",
+        ".github/workflows/rust-next.yml:11"
+      ],
+      "reads": [
+        ".github/workflows/ci.yml:13"
+      ]
+    },
+    {
+      "key": "CARGO_TERM_COLOR",
+      "declared_in": [
+        ".github/workflows/ci.yml:14"
+      ],
+      "reads": [
+        ".github/workflows/ci.yml:14"
+      ]
+    },
+    {
+      "key": "CLICOLOR",
+      "declared_in": [
+        ".github/workflows/ci.yml:15"
+      ],
+      "reads": [
+        ".github/workflows/ci.yml:15"
+      ]
+    },
+    {
+      "key": "CARGO_INCREMENTAL",
+      "declared_in": [
+        ".github/workflows/ci.yml:16"
+      ],
+      "reads": [
+        ".github/workflows/ci.yml:16"
+      ]
+    },
+    {
+      "key": "CARGO_PROFILE_DEV_DEBUG",
+      "declared_in": [
+        ".github/workflows/ci.yml:69",
+        ".github/workflows/rust-next.yml:63"
+      ],
+      "reads": [
+        ".github/workflows/ci.yml:69"
+      ]
+    },
+    {
+      "key": "CI",
+      "declared_in": [],
+      "reads": [
+        "clap_complete/tests/testsuite/common.rs:518",
+        "clap_complete_nushell/tests/common.rs:503"
+      ]
+    },
+    {
+      "key": "TF_BUILD",
+      "declared_in": [],
+      "reads": [
+        "clap_complete/tests/testsuite/common.rs:518",
+        "clap_complete_nushell/tests/common.rs:503"
+      ]
+    },
+    {
+      "key": "SNAPSHOTS",
+      "declared_in": [],
+      "reads": [
+        "examples/pacman.md:94"
+      ]
+    },
+    {
+      "key": "ENV_ARG",
+      "declared_in": [],
+      "reads": [
+        "src/bin/stdio-fixture.rs:89"
+      ]
+    },
+    {
+      "key": "_CLAP_COMPLETE_COMP_TYPE",
+      "declared_in": [],
+      "reads": [
+        "clap_complete/src/env/shells.rs:83"
+      ]
+    },
+    {
+      "key": "_CLAP_COMPLETE_SPACE",
+      "declared_in": [],
+      "reads": [
+        "clap_complete/src/env/shells.rs:87"
+      ]
+    },
+    {
+      "key": "CONFIG_FILE",
+      "declared_in": [],
+      "reads": [
+        "clap_mangen/examples/man.rs:23"
+      ]
+    },
+    {
+      "key": "DEBUG_ON",
+      "declared_in": [],
+      "reads": [
+        "clap_mangen/examples/man.rs:28"
+      ]
+    },
+    {
+      "key": "LINES",
+      "declared_in": [],
+      "reads": [
+        "clap_builder/src/output/help_template.rs:1126"
+      ]
+    },
+    {
+      "key": "TAG",
+      "declared_in": [
+        ".github/workflows/post-release.yml:27"
+      ],
+      "reads": [
+        ".github/workflows/post-release.yml:33",
+        ".github/workflows/post-release.yml:38"
+      ]
+    },
+    {
+      "key": "NEEDS_CREATE_RELEASE_OUTPUTS_TAG",
+      "declared_in": [
+        ".github/workflows/post-release.yml:54"
+      ],
+      "reads": [
+        ".github/workflows/post-release.yml:55"
+      ]
+    },
+    {
+      "key": "GITHUB_ENV",
+      "declared_in": [],
+      "reads": [
+        ".github/workflows/post-release.yml:27"
+      ]
+    },
+    {
+      "key": "GITHUB_ACTOR",
+      "declared_in": [],
+      "reads": [
+        ".github/workflows/template.yml:37"
+      ]
+    },
+    {
+      "key": "GITHUB_REF_NAME",
+      "declared_in": [],
+      "reads": [
+        ".github/workflows/post-release.yml:27"
+      ]
+    },
+    {
+      "key": "CARGO_CRATE_NAME",
+      "declared_in": [],
+      "reads": [
+        "examples/multicall-busybox.rs:14",
+        "examples/multicall-hostname.rs:4"
+      ]
+    },
+    {
+      "key": "CARGO_MANIFEST_DIR",
+      "declared_in": [],
+      "reads": [
+        "clap_complete/tests/testsuite/common.rs:354",
+        "clap_complete/tests/testsuite/common.rs:360",
+        "clap_complete/tests/testsuite/common.rs:409",
+        "clap_complete/tests/testsuite/common.rs:420",
+        "clap_complete_nushell/tests/common.rs:352",
+        "clap_complete_nushell/tests/common.rs:358",
+        "clap_complete_nushell/tests/common.rs:402",
+        "clap_complete_nushell/tests/common.rs:413"
+      ]
+    },
+    {
+      "key": "CARGO_PKG_AUTHORS",
+      "declared_in": [],
+      "reads": [
+        "clap_builder/src/macros.rs:45",
+        "clap_builder/src/macros.rs:56"
+      ]
+    },
+    {
+      "key": "CARGO_PKG_DESCRIPTION",
+      "declared_in": [],
+      "reads": [
+        "clap_builder/src/macros.rs:76"
+      ]
+    },
+    {
+      "key": "CARGO_PKG_NAME",
+      "declared_in": [],
+      "reads": [
+        "clap_builder/src/macros.rs:105",
+        "clap_derive/src/derives/parser.rs:31",
+        "clap_derive/src/derives/parser.rs:37"
+      ]
+    },
+    {
+      "key": "OUT_DIR",
+      "declared_in": [],
+      "reads": [
+        "clap_mangen/README.md:36"
+      ]
+    },
+    {
+      "key": "CLP_TEST_ENV",
+      "declared_in": [],
+      "reads": [
+        "tests/builder/env.rs:18"
+      ]
+    },
+    {
+      "key": "CLP_TEST_FLAG_TRUE",
+      "declared_in": [],
+      "reads": [
+        "tests/builder/env.rs:48"
+      ]
+    },
+    {
+      "key": "CLP_TEST_FLAG_FALSE",
+      "declared_in": [],
+      "reads": [
+        "tests/builder/env.rs:55"
+      ]
+    },
+    {
+      "key": "CLP_TEST_FLAG_ABSENT",
+      "declared_in": [],
+      "reads": [
+        "tests/builder/env.rs:62"
+      ]
+    },
+    {
+      "key": "CLP_TEST_ENV_NONE",
+      "declared_in": [],
+      "reads": [
+        "tests/builder/env.rs:111",
+        "tests/builder/env.rs:133"
+      ]
+    },
+    {
+      "key": "CLP_TEST_ENV_WD",
+      "declared_in": [],
+      "reads": [
+        "tests/builder/env.rs:153"
+      ]
+    },
+    {
+      "key": "CLP_TEST_ENV_OR",
+      "declared_in": [],
+      "reads": [
+        "tests/builder/env.rs:182"
+      ]
+    },
+    {
+      "key": "CLP_TEST_ENV_P",
+      "declared_in": [],
+      "reads": [
+        "tests/builder/env.rs:218"
+      ]
+    },
+    {
+      "key": "CLP_TEST_ENV_POR",
+      "declared_in": [],
+      "reads": [
+        "tests/builder/env.rs:246"
+      ]
+    },
+    {
+      "key": "CLP_TEST_ENV_MO",
+      "declared_in": [],
+      "reads": [
+        "tests/builder/env.rs:282"
+      ]
+    },
+    {
+      "key": "CLP_TEST_ENV_MULTI1",
+      "declared_in": [],
+      "reads": [
+        "tests/builder/env.rs:311"
+      ]
+    },
+    {
+      "key": "CLP_TEST_ENV_MULTI2",
+      "declared_in": [],
+      "reads": [
+        "tests/builder/env.rs:340"
+      ]
+    },
+    {
+      "key": "CLP_TEST_ENV_PV",
+      "declared_in": [],
+      "reads": [
+        "tests/builder/env.rs:368"
+      ]
+    },
+    {
+      "key": "CLP_TEST_ENV_NPV",
+      "declared_in": [],
+      "reads": [
+        "tests/builder/env.rs:393"
+      ]
+    },
+    {
+      "key": "CLP_TEST_ENV_VDOR",
+      "declared_in": [],
+      "reads": [
+        "tests/builder/env.rs:412"
+      ]
+    },
+    {
+      "key": "CLP_TEST_ENV_VO",
+      "declared_in": [],
+      "reads": [
+        "tests/builder/env.rs:443"
+      ]
+    },
+    {
+      "key": "CLP_TEST_ENV_IV",
+      "declared_in": [],
+      "reads": [
+        "tests/builder/env.rs:463"
+      ]
+    },
+    {
+      "key": "GLOBAL_OVERRIDES_ENV",
+      "declared_in": [],
+      "reads": [
+        "tests/builder/global_args.rs:186"
+      ]
+    },
+    {
+      "key": "ENVVAR",
+      "declared_in": [],
+      "reads": [
+        "tests/builder/help_env.rs:94",
+        "tests/builder/help_env.rs:114",
+        "tests/builder/help_env.rs:135",
+        "tests/builder/help_env.rs:155",
+        "tests/builder/help_env.rs:176",
+        "tests/builder/help_env.rs:195",
+        "tests/builder/help_env.rs:215",
+        "tests/builder/help_env.rs:234"
+      ]
+    },
+    {
+      "key": "VERBOSE",
+      "declared_in": [],
+      "reads": [
+        "tests/builder/multiple_occurrences.rs:90",
+        "tests/builder/multiple_occurrences.rs:125"
       ]
     }
   ],

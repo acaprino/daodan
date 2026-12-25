@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "lively",
   "commit": "25a0a5f4ed1988ff42117d3a17feb321062237fe",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -15,17 +15,11 @@
         "/p:Configuration=Debug",
         "/p:Platform=x64"
       ],
-      "source": "proposal",
-      "grade": "proposto",
-      "what": "Restore NuGet references for the x64 Windows solution.",
+      "source": "convention",
+      "grade": "dichiarato",
+      "what": "Restores the NuGet references of the 17 C# projects of the solution.",
       "in_daodan": "not measured",
       "whole_system": true,
-      "rests_on": [
-        "src/Lively/Lively.sln:46",
-        "src/Lively/Lively/Lively.csproj:59",
-        "CONTRIBUTING.md:1"
-      ],
-      "why": "The checkout declares a Visual Studio solution with project-level NuGet references. The maintainer build guide uses Windows development tooling, and this invocation proposes its explicit restore step.",
       "needs": {
         "tools": [
           {
@@ -45,7 +39,9 @@
             "at": "src/Lively/Lively.Player.WebView2/Lively.Player.WebView2.csproj:12"
           }
         ]
-      }
+      },
+      "declared_in": "src/Lively/Lively.sln:2",
+      "has": "Microsoft Visual Studio Solution File"
     },
     {
       "kind": "builds",
@@ -58,18 +54,11 @@
         "/p:Configuration=Debug",
         "/p:Platform=x64"
       ],
-      "source": "proposal",
-      "grade": "proposto",
-      "what": "Restore and compile the Windows solution using the supported x64 configuration.",
+      "source": "convention",
+      "grade": "dichiarato",
+      "what": "Restores and builds the 17 C# projects of the solution in Debug for x64.",
       "in_daodan": "not measured",
       "whole_system": true,
-      "rests_on": [
-        "src/Lively/Lively.sln:46",
-        "src/Lively/Lively/Lively.csproj:5",
-        "src/Lively/Lively.UI.WinUI/Lively.UI.WinUI.csproj:11",
-        "CONTRIBUTING.md:1"
-      ],
-      "why": "The pinned solution defines Debug x64. This is the command-line equivalent of the documented Visual Studio build configuration.",
       "needs": {
         "tools": [
           {
@@ -89,7 +78,10 @@
             "at": "src/Lively/Lively.Player.WebView2/Lively.Player.WebView2.csproj:12"
           }
         ]
-      }
+      },
+      "declared_in": "src/Lively/Lively.sln:46",
+      "has": "Debug|x64 = Debug|x64",
+      "note": "In a Debug build the CefSharp, WebView2 and VLC players ignore their command line and open with fixed test values (for example src/Lively/Lively.Player.WebView2/Form1.cs:44), so the core cannot show a wallpaper with them. Its output does not stage the players and the front end beside the core."
     },
     {
       "kind": "builds",
@@ -109,7 +101,7 @@
       ],
       "source": "proposal",
       "grade": "proposto",
-      "what": "Propose an unpackaged x64 WinUI publish suitable for staging beneath the core plugin directory.",
+      "what": "Publishes the unpackaged x64 WinUI front end, to be placed in plugins\\UI beside the core.",
       "in_daodan": "not measured",
       "rests_on": [
         "src/Lively/Lively.UI.WinUI/Lively.UI.WinUI.csproj:10",
@@ -117,13 +109,9 @@
         "src/Lively/Lively.UI.WinUI/Directory.Build.props:3",
         "src/Lively/Lively/Services/RunnerService.cs:42"
       ],
-      "why": "The default build properties select unpackaged WinUI output. The installer workflow stages the published UI as a sibling process of the core.",
+      "why": "The project lists win-x64 among its runtime identifiers, is unpackaged unless IsMsixRelease is true, and the core looks for its executable in plugins\\UI. No file says how the front end put in the installer is built.",
       "needs": {
         "tools": [
-          {
-            "name": "Visual Studio 2022 with MSBuild and Windows desktop and WinUI components",
-            "at": "src/Lively/Lively.sln:2"
-          },
           {
             "name": ".NET 9 SDK for the Windows desktop projects",
             "at": "src/Lively/Lively/Lively.csproj:5"
@@ -131,10 +119,6 @@
           {
             "name": "Windows SDK with target platform 10.0.22621.0",
             "at": "src/Lively/Lively.UI.WinUI/Lively.UI.WinUI.csproj:4"
-          },
-          {
-            "name": ".NET Framework 4.7.2 targeting support for legacy players and helpers",
-            "at": "src/Lively/Lively.Player.WebView2/Lively.Player.WebView2.csproj:12"
           }
         ]
       }
@@ -157,32 +141,21 @@
       ],
       "source": "proposal",
       "grade": "proposto",
-      "what": "Propose an x64 framework-dependent core publish after staging its player and front-end binaries.",
+      "what": "Publishes the x64 core without the .NET runtime, with whatever is staged in Plugins and Bundle.",
       "in_daodan": "not measured",
       "rests_on": [
         "src/Lively/Lively/Lively.csproj:5",
         "src/Lively/Lively/Lively.csproj:11",
         "src/Lively/Lively/Lively.csproj:29",
-        "CONTRIBUTING.md:1"
+        "src/installer/Script_x64.iss:100",
+        "src/installer/Script_x64.iss:113"
       ],
-      "why": "The core build manifest copies Plugins and Bundle contents to output. Publishing is a separate step from preparing those contents.",
+      "why": "The x64 installer packs the folder Release\\ and installs the .NET 9 desktop runtime apart, so the core in it does not carry the runtime. No file says whether that folder is a publish or a build output.",
       "needs": {
         "tools": [
           {
-            "name": "Visual Studio 2022 with MSBuild and Windows desktop and WinUI components",
-            "at": "src/Lively/Lively.sln:2"
-          },
-          {
             "name": ".NET 9 SDK for the Windows desktop projects",
             "at": "src/Lively/Lively/Lively.csproj:5"
-          },
-          {
-            "name": "Windows SDK with target platform 10.0.22621.0",
-            "at": "src/Lively/Lively.UI.WinUI/Lively.UI.WinUI.csproj:4"
-          },
-          {
-            "name": ".NET Framework 4.7.2 targeting support for legacy players and helpers",
-            "at": "src/Lively/Lively.Player.WebView2/Lively.Player.WebView2.csproj:12"
           }
         ],
         "files": [
@@ -205,19 +178,11 @@
         "ISCC.exe",
         "src/installer/Script_x64.iss"
       ],
-      "source": "proposal",
-      "grade": "proposto",
-      "what": "Compile the checked-in x64 Windows installer script after preparing the input binaries, wallpapers and themes.",
+      "source": "convention",
+      "grade": "dichiarato",
+      "what": "Compiles the x64 installer lively_installer.exe from the prepared program folder and redistributables.",
       "in_daodan": "not measured",
       "whole_system": true,
-      "rests_on": [
-        "src/installer/Script_x64.iss:1",
-        "src/installer/Script_x64.iss:8",
-        "src/Lively/Lively/Lively.csproj:29",
-        "src/Lively/Lively/Lively.csproj:32",
-        "CONTRIBUTING.md:1"
-      ],
-      "why": "The build guide uses the Inno Setup script after publishing and staging the Windows distribution. The assembler invocation is derived from the tracked setup script.",
       "needs": {
         "tools": [
           {
@@ -227,15 +192,26 @@
         ],
         "files": [
           {
-            "name": "Staged WinUI executable in the core plugins UI directory",
-            "at": "src/Lively/Lively/Services/RunnerService.cs:42"
+            "name": "Release folder beside the script, with Lively.exe and its plugins; not tracked",
+            "at": "src/installer/Script_x64.iss:100"
           },
           {
-            "name": "Staged compatible wallpaper player binaries and any required runtime",
-            "at": "src/Lively/Lively/Lively.csproj:29"
+            "name": "VC\\VC_redist.x64.exe beside the script; not tracked",
+            "at": "src/installer/Script_x64.iss:95"
+          },
+          {
+            "name": "dotnetcore\\windowsdesktop-runtime-9.0.11-win-x64.exe beside the script; not tracked",
+            "at": "src/installer/Script_x64.iss:101"
+          },
+          {
+            "name": "dotnetcore\\netcorecheck.exe beside the script; not tracked",
+            "at": "src/installer/Script_x64.iss:102"
           }
         ]
-      }
+      },
+      "declared_in": "src/installer/Script_x64.iss:36",
+      "has": "OutputBaseFilename=lively_installer",
+      "note": "The script says version 2.2.1.4 (line 5) while the core says 2.2.1.5 (src/Lively/Lively/Lively.csproj:10). It installs per user by default and asks for Windows 10 1903 or later."
     },
     {
       "kind": "starts",
@@ -264,8 +240,8 @@
         ],
         "tools": [
           {
-            "name": "Windows desktop .NET runtime for a framework-dependent core build",
-            "at": "src/Lively/Lively/Lively.csproj:5"
+            "name": ".NET 9 desktop runtime",
+            "at": "src/installer/Script_x64.iss:113"
           }
         ],
         "files": [
@@ -280,7 +256,8 @@
         ]
       },
       "surface": "windows",
-      "interface": "WinUI desktop app"
+      "interface": "WinUI desktop app",
+      "note": "Lively.exe is in the installation folder or in the build output of the core, not in the checkout. When a core is already running, the second process forwards its arguments over the named pipe and exits (src/Lively/Lively/App.xaml.cs:67-83); without arguments it sends these same two. The other verbs are setwp, closewp, seekwp, setprop, screensaver and screenshot (src/Lively/Lively.Common/CommandlineArgs.cs:61-144)."
     },
     {
       "kind": "builds",
@@ -393,7 +370,8 @@
       "root": "src/Lively/Lively.UI.WinUI",
       "argv": [
         "dotnet",
-        "run"
+        "run",
+        "--property:Platform=x64"
       ],
       "surface": "windows",
       "source": "convention",
@@ -401,7 +379,33 @@
       "has": "<OutputType>WinExe</OutputType>",
       "what": "Runs the WinUI front end from source; it connects to a running Lively core.",
       "grade": "dichiarato",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "interface": "WinUI desktop app",
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 9 SDK for the Windows desktop projects",
+            "at": "src/Lively/Lively/Lively.csproj:5"
+          },
+          {
+            "name": "Windows SDK with target platform 10.0.22621.0",
+            "at": "src/Lively/Lively.UI.WinUI/Lively.UI.WinUI.csproj:4"
+          }
+        ],
+        "services": [
+          {
+            "name": "A running Lively core",
+            "at": "src/Lively/Lively.UI.WinUI/App.xaml.cs:58"
+          }
+        ],
+        "devices": [
+          {
+            "name": "Interactive Windows desktop session",
+            "at": "src/Lively/Lively/Core/WinDesktopCore.cs:536"
+          }
+        ]
+      },
+      "note": "The project has no AnyCPU platform (line 9) and carries the Windows App SDK with it (line 20), so the platform must be named. Without a running core the program shows an error and ends."
     },
     {
       "kind": "starts",
@@ -416,7 +420,17 @@
       "has": "<OutputType>Exe</OutputType>",
       "what": "Runs the command-line utility from source; it sends its command to a running Lively core.",
       "grade": "dichiarato",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "interface": "Command-line helper",
+      "needs": {
+        "services": [
+          {
+            "name": "A running Lively core",
+            "at": "src/Lively/Lively.Utility.Commandline/Program.cs:27"
+          }
+        ]
+      },
+      "note": "The words after -- are the verbs of src/Lively/Lively.Common/CommandlineArgs.cs (app, setwp, closewp, seekwp, setprop, screensaver, screenshot), for example -- setwp --file random. Without a core it only checks them and prints a warning (Program.cs:29)."
     },
     {
       "kind": "starts",
@@ -432,7 +446,1017 @@
       "surface": "windows",
       "what": "Runs the Lively desktop core from source.",
       "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "interface": "WPF desktop core",
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 9 SDK for the Windows desktop projects",
+            "at": "src/Lively/Lively/Lively.csproj:5"
+          }
+        ],
+        "files": [
+          {
+            "name": "Staged WinUI executable in the core plugins UI directory",
+            "at": "src/Lively/Lively/Services/RunnerService.cs:42"
+          },
+          {
+            "name": "Staged compatible wallpaper player binaries and any required runtime",
+            "at": "src/Lively/Lively/Lively.csproj:29"
+          }
+        ],
+        "devices": [
+          {
+            "name": "Interactive Windows desktop session",
+            "at": "src/Lively/Lively/Core/WinDesktopCore.cs:536"
+          }
+        ]
+      },
+      "note": "The folders Plugins and Bundle of the project are ignored by git (.gitignore:333-334): from a clean checkout the core starts, but the window of the first run and every wallpaper that needs a player process fail until they are filled. A Debug build does not look for updates."
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "MSBuild.exe",
+        "src/Lively/Lively.sln",
+        "/restore",
+        "/p:Configuration=Release",
+        "/p:Platform=x64"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "src/Lively/Lively.sln:50",
+      "has": "Release|x64 = Release|x64",
+      "what": "Restores and builds the 17 C# projects of the solution in Release for x64, the configuration whose players read their command line.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Visual Studio 2022 with MSBuild and Windows desktop and WinUI components",
+            "at": "src/Lively/Lively.sln:2"
+          },
+          {
+            "name": ".NET 9 SDK for the Windows desktop projects",
+            "at": "src/Lively/Lively/Lively.csproj:5"
+          },
+          {
+            "name": "Windows SDK with target platform 10.0.22621.0",
+            "at": "src/Lively/Lively.UI.WinUI/Lively.UI.WinUI.csproj:4"
+          },
+          {
+            "name": ".NET Framework 4.7.2 targeting support for legacy players and helpers",
+            "at": "src/Lively/Lively.Player.WebView2/Lively.Player.WebView2.csproj:12"
+          }
+        ]
+      },
+      "note": "Release|Any CPU, the platform a plain build takes, leaves the WinUI project out: the solution gives it no Build.0 line (src/Lively/Lively.sln:194). The VLC player is built as AnyCPU also here (line 328)."
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "ISCC.exe",
+        "src/installer/Script.iss"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "src/installer/Script.iss:35",
+      "has": "OutputBaseFilename=lively_installer",
+      "what": "Compiles the older x86 installer from the prepared program folder and redistributables.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Inno Setup compiler",
+            "at": "src/installer/Script.iss:1"
+          }
+        ],
+        "files": [
+          {
+            "name": "Release folder beside the script, with Lively.exe and its plugins; not tracked",
+            "at": "src/installer/Script.iss:102"
+          },
+          {
+            "name": "VC\\VC_redist.x86.exe beside the script; not tracked",
+            "at": "src/installer/Script.iss:97"
+          },
+          {
+            "name": "dotnetcore\\windowsdesktop-runtime-8.0.2-win-x86.exe beside the script; not tracked",
+            "at": "src/installer/Script.iss:103"
+          },
+          {
+            "name": "dotnetcore\\netcorecheck.exe beside the script; not tracked",
+            "at": "src/installer/Script.iss:104"
+          }
+        ]
+      },
+      "note": "The script is behind the source: version 2.0.7.2 (line 5) and the .NET 8.0.2 runtime (line 115), while the core targets .NET 9 (src/Lively/Lively/Lively.csproj:5). A comment of the updater says only x64 is available from v2.1 on (src/Lively/Lively.Common.Services/GithubUpdaterService.cs:126)."
+    },
+    {
+      "kind": "builds",
+      "unit": "Lively.UI.WinUI",
+      "root": "src/Lively/Lively.UI.WinUI",
+      "argv": [
+        "MSBuild.exe",
+        "Lively.UI.WinUI.csproj",
+        "/restore",
+        "/p:IsMsixRelease=true",
+        "/p:Configuration=Release",
+        "/p:Platform=x64"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "src/Lively/Lively.UI.WinUI/Lively.UI.WinUI.csproj:23",
+      "has": "'$(IsMsixRelease)' == 'true'",
+      "what": "Builds the WinUI front end in its MSIX mode: packaged identity, an x64 bundle for the Store and the core copied from Build\\.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "Visual Studio 2022 with MSBuild and Windows desktop and WinUI components",
+            "at": "src/Lively/Lively.sln:2"
+          },
+          {
+            "name": ".NET 9 SDK for the Windows desktop projects",
+            "at": "src/Lively/Lively/Lively.csproj:5"
+          },
+          {
+            "name": "Windows SDK with target platform 10.0.22621.0",
+            "at": "src/Lively/Lively.UI.WinUI/Lively.UI.WinUI.csproj:4"
+          }
+        ],
+        "files": [
+          {
+            "name": "Core build in the project folder Build\\; not tracked",
+            "at": "src/Lively/Lively.UI.WinUI/Lively.UI.WinUI.csproj:44"
+          },
+          {
+            "name": "Properties\\PublishProfiles\\win-x64.pubxml, when it publishes; not tracked",
+            "at": "src/Lively/Lively.UI.WinUI/Lively.UI.WinUI.csproj:33"
+          }
+        ]
+      },
+      "configured_in": [
+        "src/Lively/Lively.UI.WinUI/Directory.Build.props:3",
+        "src/Lively/Lively.UI.WinUI/Package.appxmanifest:36"
+      ],
+      "note": "Directory.Build.props sets the switch to false: the value on the command line wins over it. The package starts Build\\Lively.exe, not the front end."
+    },
+    {
+      "kind": "builds",
+      "unit": "Lively.Utility.Commandline",
+      "root": "src/Lively/Lively.Utility.Commandline",
+      "argv": [
+        "dotnet",
+        "publish"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "src/Lively/Lively.Utility.Commandline/Lively.Utility.Commandline.csproj:6",
+      "has": "<PublishTrimmed>true</PublishTrimmed>",
+      "what": "Publishes the command-line utility with its unused code removed.",
+      "in_daodan": "not measured",
+      "note": "The project names no runtime identifier, which trimming needs: the SDK takes that of the machine, or -r must be given."
+    },
+    {
+      "kind": "builds",
+      "unit": "Lively",
+      "root": "src/Lively/Lively",
+      "argv": [
+        "dotnet",
+        "build"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "src/Lively/Lively/Lively.csproj:1",
+      "has": "<Project Sdk=\"Microsoft.NET.Sdk.WindowsDesktop\">",
+      "what": "Compiles the desktop core.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "Lively.UI.WinUI",
+      "root": "src/Lively/Lively.UI.WinUI",
+      "argv": [
+        "dotnet",
+        "build",
+        "--property:Platform=x64"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "src/Lively/Lively.UI.WinUI/Lively.UI.WinUI.csproj:1",
+      "has": "<Project Sdk=\"Microsoft.NET.Sdk\">",
+      "what": "Compiles the unpackaged WinUI front end for x64; the project has no AnyCPU platform.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "Lively.Utility.Commandline",
+      "root": "src/Lively/Lively.Utility.Commandline",
+      "argv": [
+        "dotnet",
+        "build"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "src/Lively/Lively.Utility.Commandline/Lively.Utility.Commandline.csproj:1",
+      "has": "<Project Sdk=\"Microsoft.NET.Sdk\">",
+      "what": "Compiles the command-line utility.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "Lively.Utility.ConsoleDemo",
+      "root": "src/Lively/Lively.Utility.ConsoleDemo",
+      "argv": [
+        "dotnet",
+        "build"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "src/Lively/Lively.Utility.ConsoleDemo/Lively.Utility.ConsoleDemo.csproj:1",
+      "has": "<Project Sdk=\"Microsoft.NET.Sdk\">",
+      "what": "Compiles the interactive console demo.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "Lively.Player.CefSharp",
+      "root": "src/Lively/Lively.Player.CefSharp",
+      "argv": [
+        "MSBuild.exe",
+        "Lively.Player.CefSharp.csproj",
+        "/restore",
+        "/p:Configuration=Release",
+        "/p:Platform=x64"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "src/Lively/Lively.Player.CefSharp/Lively.Player.CefSharp.csproj:2",
+      "has": "<Project ToolsVersion=\"15.0\"",
+      "what": "Compiles the CefSharp web player, a project of the old MSBuild format for .NET Framework 4.7.2.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "MSBuild of Visual Studio 2022",
+            "at": "src/Lively/Lively.sln:3"
+          },
+          {
+            "name": ".NET Framework 4.7.2 targeting pack",
+            "at": "src/Lively/Lively.Player.CefSharp/Lively.Player.CefSharp.csproj:12"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "Lively.Player.WebView2",
+      "root": "src/Lively/Lively.Player.WebView2",
+      "argv": [
+        "MSBuild.exe",
+        "Lively.Player.WebView2.csproj",
+        "/restore",
+        "/p:Configuration=Release",
+        "/p:Platform=x64"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "src/Lively/Lively.Player.WebView2/Lively.Player.WebView2.csproj:2",
+      "has": "<Project ToolsVersion=\"15.0\"",
+      "what": "Compiles the WebView2 web player, a project of the old MSBuild format for .NET Framework 4.7.2.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "MSBuild of Visual Studio 2022",
+            "at": "src/Lively/Lively.sln:3"
+          },
+          {
+            "name": ".NET Framework 4.7.2 targeting pack",
+            "at": "src/Lively/Lively.Player.WebView2/Lively.Player.WebView2.csproj:12"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "Lively.Player.Vlc",
+      "root": "src/Lively/Lively.Player.Vlc",
+      "argv": [
+        "MSBuild.exe",
+        "Lively.Player.Vlc.csproj",
+        "/restore",
+        "/p:Configuration=Release"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "src/Lively/Lively.Player.Vlc/Lively.Player.Vlc.csproj:2",
+      "has": "<Project ToolsVersion=\"15.0\"",
+      "what": "Compiles the VLC video player, a project of the old MSBuild format for .NET Framework 4.7.2. It has no x64 configuration.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "MSBuild of Visual Studio 2022",
+            "at": "src/Lively/Lively.sln:3"
+          },
+          {
+            "name": ".NET Framework 4.7.2 targeting pack",
+            "at": "src/Lively/Lively.Player.Vlc/Lively.Player.Vlc.csproj:12"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "Lively.Player.Wmf",
+      "root": "src/Lively/Lively.Player.Wmf",
+      "argv": [
+        "MSBuild.exe",
+        "Lively.Player.Wmf.csproj",
+        "/restore",
+        "/p:Configuration=Release",
+        "/p:Platform=x64"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "src/Lively/Lively.Player.Wmf/Lively.Player.Wmf.csproj:2",
+      "has": "<Project ToolsVersion=\"15.0\"",
+      "what": "Compiles the Windows Media Foundation video player, a project of the old MSBuild format for .NET Framework 4.7.2.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "MSBuild of Visual Studio 2022",
+            "at": "src/Lively/Lively.sln:3"
+          },
+          {
+            "name": ".NET Framework 4.7.2 targeting pack",
+            "at": "src/Lively/Lively.Player.Wmf/Lively.Player.Wmf.csproj:11"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "Lively.Utility.Screensaver",
+      "root": "src/Lively/Lively.Utility.Screensaver",
+      "argv": [
+        "MSBuild.exe",
+        "Lively.Utility.Screensaver.csproj",
+        "/p:Configuration=Release",
+        "/p:Platform=x64"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "src/Lively/Lively.Utility.Screensaver/Lively.Utility.Screensaver.csproj:2",
+      "has": "<Project ToolsVersion=\"15.0\"",
+      "what": "Compiles the screensaver launcher, a project of the old MSBuild format for .NET Framework 4.7.2.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "MSBuild of Visual Studio 2022",
+            "at": "src/Lively/Lively.sln:3"
+          },
+          {
+            "name": ".NET Framework 4.7.2 targeting pack",
+            "at": "src/Lively/Lively.Utility.Screensaver/Lively.Utility.Screensaver.csproj:12"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "Lively.Utility.Watchdog",
+      "root": "src/Lively/Lively.Utility.Watchdog",
+      "argv": [
+        "MSBuild.exe",
+        "Lively.Utility.Watchdog.csproj",
+        "/p:Configuration=Release",
+        "/p:Platform=x64"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "src/Lively/Lively.Utility.Watchdog/Lively.Utility.Watchdog.csproj:2",
+      "has": "<Project ToolsVersion=\"15.0\"",
+      "what": "Compiles the watchdog, a project of the old MSBuild format for .NET Framework 4.7.2.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "MSBuild of Visual Studio 2022",
+            "at": "src/Lively/Lively.sln:3"
+          },
+          {
+            "name": ".NET Framework 4.7.2 targeting pack",
+            "at": "src/Lively/Lively.Utility.Watchdog/Lively.Utility.Watchdog.csproj:11"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "unit": "Lively",
+      "root": ".",
+      "argv": [
+        "Lively.exe"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/installer/Script_x64.iss:109",
+      "has": "{app}\\{#MyAppExeName}",
+      "what": "The installer starts the installed core at its end; it restores the last wallpapers and shows the front end at the first run.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "src/installer/Script.iss:111",
+        "src/installer/Script_x64.iss:90",
+        "src/Lively/Lively.UI.WinUI/Package.appxmanifest:54"
+      ],
+      "surface": "windows",
+      "interface": "WPF desktop core",
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 9 desktop runtime",
+            "at": "src/installer/Script_x64.iss:113"
+          }
+        ],
+        "devices": [
+          {
+            "name": "Interactive Windows desktop session",
+            "at": "src/Lively/Lively/Core/WinDesktopCore.cs:536"
+          }
+        ]
+      },
+      "note": "The Run key of the registry, or the startup task of the MSIX package, starts it at the Windows login. /NOAUTOLAUNCH on the installer skips this start (Script_x64.iss, AutoLaunch)."
+    },
+    {
+      "kind": "starts",
+      "unit": "Lively",
+      "root": ".",
+      "argv": [
+        "Lively.exe",
+        "screensaver",
+        "--showExclusive",
+        "true"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/Lively/Lively.Utility.Screensaver/Program.cs:32",
+      "has": "screensaver --showExclusive true",
+      "what": "Starts the core only as a screensaver: it does not restore the wallpapers and ends when the screensaver stops.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "src/Lively/Lively.Common/CommandlineArgs.cs:133",
+        "src/Lively/Lively/App.xaml.cs:104"
+      ],
+      "surface": "windows",
+      "interface": "WPF desktop core",
+      "needs": {
+        "devices": [
+          {
+            "name": "Interactive Windows desktop session",
+            "at": "src/Lively/Lively/Core/WinDesktopCore.cs:536"
+          }
+        ]
+      },
+      "note": "The screensaver launcher runs it from the installation folder when no core is running. The MSIX version ignores the exclusive mode."
+    },
+    {
+      "kind": "starts",
+      "unit": "Lively.UI.WinUI",
+      "root": ".",
+      "argv": [
+        "plugins\\UI\\Lively.UI.WinUI.exe"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/Lively/Lively/Services/RunnerService.cs:42",
+      "has": "\"plugins\", \"UI\", \"Lively.UI.WinUI.exe\"",
+      "what": "The core starts the front end from its own folder.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "src/Lively/Lively/Services/RunnerService.cs:37"
+      ],
+      "evidence": [
+        "src/Lively/Lively/Services/RunnerService.cs:182"
+      ],
+      "surface": "windows",
+      "interface": "WinUI desktop app",
+      "needs": {
+        "services": [
+          {
+            "name": "A running Lively core",
+            "at": "src/Lively/Lively.UI.WinUI/App.xaml.cs:58"
+          }
+        ],
+        "devices": [
+          {
+            "name": "Interactive Windows desktop session",
+            "at": "src/Lively/Lively/Core/WinDesktopCore.cs:536"
+          }
+        ]
+      },
+      "note": "--appUpdate true opens the update page (RunnerService.cs:54) and --trayWidget true only the panel of the wallpaper settings (RunnerService.cs:70). In the MSIX package the executable is one folder above the core."
+    },
+    {
+      "kind": "starts",
+      "unit": "Lively.Player.WebView2",
+      "root": ".",
+      "argv": [
+        "plugins\\webview2\\Lively.Player.WebView2.exe",
+        "--wallpaper-url",
+        "<file or address>",
+        "--wallpaper-type",
+        "<online or local>",
+        "--wallpaper-display",
+        "<display id>",
+        "--wallpaper-geometry",
+        "<width>x<height>",
+        "--wallpaper-volume",
+        "<0-100>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/Lively/Lively/Core/Wallpapers/WebWebView2.cs:93",
+      "has": "Constants.PlayerPartialPaths.WebView2Path",
+      "what": "The core starts one process of this player for a web wallpaper shown with WebView2.",
+      "in_daodan": "not measured",
+      "configured_in": [
+        "src/Lively/Lively.Common/Constants.cs:52",
+        "src/Lively/Lively.Player.WebView2/StartArgs.cs:8"
+      ],
+      "evidence": [
+        "src/Lively/Lively/Core/Wallpapers/WebWebView2.cs:73",
+        "src/Lively/Lively/Core/Wallpapers/WebWebView2.cs:186"
+      ],
+      "surface": "windows",
+      "interface": "WebView2 player",
+      "needs": {
+        "tools": [
+          {
+            "name": "WebView2 runtime",
+            "at": "src/Lively/Lively.UI.Shared/Helpers/WebViewUtil.cs:22"
+          }
+        ],
+        "devices": [
+          {
+            "name": "Interactive Windows desktop session",
+            "at": "src/Lively/Lively/Core/WinDesktopCore.cs:536"
+          }
+        ]
+      },
+      "note": "It takes playback commands on standard input and answers on standard output. Only the address and its type are required; a Debug build ignores all of them (Form1.cs:44)."
+    },
+    {
+      "kind": "starts",
+      "unit": "Lively.Player.CefSharp",
+      "root": ".",
+      "argv": [
+        "plugins\\cef\\Lively.Player.CefSharp.exe",
+        "--wallpaper-url",
+        "<file or address>",
+        "--wallpaper-type",
+        "<online or local>",
+        "--wallpaper-display",
+        "<display id>",
+        "--wallpaper-geometry",
+        "<width>x<height>",
+        "--wallpaper-volume",
+        "<0-100>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/Lively/Lively/Core/Wallpapers/WebCefSharpProcess.cs:87",
+      "has": "Constants.PlayerPartialPaths.CefSharpPath",
+      "what": "The core starts one process of this player for a web wallpaper shown with CefSharp.",
+      "in_daodan": "not measured",
+      "configured_in": [
+        "src/Lively/Lively.Common/Constants.cs:50",
+        "src/Lively/Lively.Player.CefSharp/StartArgs.cs:8"
+      ],
+      "evidence": [
+        "src/Lively/Lively/Core/Wallpapers/WebCefSharpProcess.cs:66",
+        "src/Lively/Lively/Core/Wallpapers/WebCefSharpProcess.cs:129"
+      ],
+      "surface": "windows",
+      "needs": {
+        "devices": [
+          {
+            "name": "Interactive Windows desktop session",
+            "at": "src/Lively/Lively/Core/WinDesktopCore.cs:536"
+          }
+        ]
+      },
+      "note": "It takes playback commands on standard input and answers on standard output. Address, type and display are required; a Debug build ignores all of them (Form1.cs:44)."
+    },
+    {
+      "kind": "starts",
+      "unit": "Lively.Player.Vlc",
+      "root": ".",
+      "argv": [
+        "plugins\\libvlc\\Lively.Player.Vlc.exe",
+        "--wallpaper-path",
+        "<media file>",
+        "--wallpaper-property",
+        "<properties file>",
+        "--wallpaper-geometry",
+        "<width>x<height>",
+        "--wallpaper-volume",
+        "0"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/Lively/Lively/Core/Wallpapers/VideoLibVlcPlayer.cs:79",
+      "has": "Constants.PlayerPartialPaths.LibVlcPath",
+      "what": "The core starts one process of this player for a video shown with libVLC.",
+      "in_daodan": "not measured",
+      "configured_in": [
+        "src/Lively/Lively.Common/Constants.cs:58",
+        "src/Lively/Lively.Player.Vlc/StartArgs.cs:8"
+      ],
+      "evidence": [
+        "src/Lively/Lively/Core/Wallpapers/VideoLibVlcPlayer.cs:66",
+        "src/Lively/Lively/Core/Wallpapers/VideoLibVlcPlayer.cs:135"
+      ],
+      "surface": "windows",
+      "interface": "Video renderers",
+      "needs": {
+        "devices": [
+          {
+            "name": "Interactive Windows desktop session",
+            "at": "src/Lively/Lively/Core/WinDesktopCore.cs:536"
+          }
+        ]
+      },
+      "note": "It takes playback commands on standard input and answers on standard output. Only the path is required; a Debug build ignores all of them (Form1.cs:34)."
+    },
+    {
+      "kind": "starts",
+      "unit": "Lively.Player.Wmf",
+      "root": ".",
+      "argv": [
+        "plugins\\wmf\\Lively.PlayerWmf.exe",
+        "--path",
+        "<media file>",
+        "--volume",
+        "<0-100>",
+        "--stretch",
+        "<scaling mode 0-4>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/Lively/Lively/Core/Wallpapers/VideoWmfProcess.cs:64",
+      "has": "Constants.PlayerPartialPaths.WmfPath",
+      "what": "The core starts one process of this player for a video shown with Windows Media Foundation.",
+      "in_daodan": "not measured",
+      "configured_in": [
+        "src/Lively/Lively.Common/Constants.cs:54",
+        "src/Lively/Lively.Player.Wmf/StartArgs.cs:7"
+      ],
+      "evidence": [
+        "src/Lively/Lively/Core/Wallpapers/VideoWmfProcess.cs:54",
+        "src/Lively/Lively/Core/Wallpapers/VideoWmfProcess.cs:98"
+      ],
+      "surface": "windows",
+      "interface": "Video renderers",
+      "needs": {
+        "devices": [
+          {
+            "name": "Interactive Windows desktop session",
+            "at": "src/Lively/Lively/Core/WinDesktopCore.cs:536"
+          }
+        ]
+      },
+      "note": "The project builds Lively.Player.Wmf.exe (its csproj, line 10), not the name the core asks for: the file must be renamed when it is staged."
+    },
+    {
+      "kind": "starts",
+      "unit": "Lively.Utility.Watchdog",
+      "root": ".",
+      "argv": [
+        "Plugins\\Watchdog\\Lively.Watchdog",
+        "<process id of the core>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/Lively/Lively/Core/Watchdog/WatchdogProcess.cs:30",
+      "has": "\"Plugins\", \"Watchdog\", \"Lively.Watchdog\"",
+      "what": "The core starts the watchdog before the first wallpaper; it waits for the core to end, then stops the wallpaper programs and the front end left running.",
+      "in_daodan": "not measured",
+      "evidence": [
+        "src/Lively/Lively/Core/Watchdog/WatchdogProcess.cs:29",
+        "src/Lively/Lively/Core/Watchdog/WatchdogProcess.cs:42",
+        "src/Lively/Lively.Utility.Watchdog/Program.cs:26"
+      ],
+      "note": "ADD, RMV and CLR on standard input change the list of the programs to stop. The project builds Lively.Utility.Watchdog.exe (its csproj, line 10), not the name the core asks for: the file must be renamed when it is staged. A core that cannot start it logs the error and goes on."
+    },
+    {
+      "kind": "starts",
+      "unit": "Lively.Utility.Screensaver",
+      "root": ".",
+      "argv": [
+        "Lively.Utility.Screensaver.exe",
+        "/s"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/Lively/Lively.Utility.Screensaver/Program.cs:90",
+      "has": "firstArgument == \"/s\"",
+      "what": "Shows the screensaver: it passes the request to the installed Lively.exe, or activates the MSIX package.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "src/Lively/Lively.Utility.Screensaver/Program.cs:82",
+        "src/Lively/Lively.Utility.Screensaver/Program.cs:86"
+      ],
+      "configured_in": [
+        "src/Lively/Lively.Utility.Screensaver/Lively.Utility.Screensaver.csproj:11"
+      ],
+      "needs": {
+        "files": [
+          {
+            "name": "Lively installed by its installer, or the MSIX package with a running core",
+            "at": "src/Lively/Lively.Utility.Screensaver/Program.cs:44"
+          }
+        ]
+      },
+      "note": "Windows runs a screensaver with /s, /p <window> or /c; /c and /p do nothing without a running core. No file gives it the .scr name or installs it: README.md:44 sends to the wiki."
+    },
+    {
+      "kind": "starts",
+      "unit": "Lively.Utility.ConsoleDemo",
+      "root": "src/Lively/Lively.Utility.ConsoleDemo",
+      "argv": [
+        "dotnet",
+        "run"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "src/Lively/Lively.Utility.ConsoleDemo/Lively.Utility.ConsoleDemo.csproj:4",
+      "has": "<OutputType>Exe</OutputType>",
+      "what": "Runs the demo of the gRPC clients: a text menu that sets and closes wallpapers, reads screens and settings, and stops the core.",
+      "in_daodan": "not measured",
+      "interactive": true,
+      "needs": {
+        "services": [
+          {
+            "name": "A running Lively core",
+            "at": "src/Lively/Lively.Grpc.Client/WinDesktopCoreClient.cs:39"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "VC_redist.x64.exe",
+        "/install",
+        "/quiet",
+        "/norestart"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/installer/Script_x64.iss:111",
+      "has": "VC_redist.x64.exe",
+      "what": "The installer installs the Visual C++ runtime when Windows does not have it.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "also_in": [
+        "src/installer/Script.iss:113"
+      ],
+      "platform": "windows",
+      "note": "It runs from the temporary folder of the installer. The x86 script does the same with VC_redist.x86.exe."
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "windowsdesktop-runtime-9.0.11-win-x64.exe",
+        "/install",
+        "/quiet",
+        "/norestart"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/installer/Script_x64.iss:113",
+      "has": "windowsdesktop-runtime-9.0.11-win-x64.exe",
+      "what": "The installer installs the .NET 9.0.11 desktop runtime when netcorecheck.exe does not find it.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "also_in": [
+        "src/installer/Script.iss:115"
+      ],
+      "platform": "windows",
+      "note": "It runs from the temporary folder of the installer. The x86 script does the same with the .NET 8.0.2 runtime, which cannot run a core built for .NET 9."
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "<downloaded installer>",
+        "/SILENT",
+        "/CLOSEAPPLICATIONS",
+        "/RESTARTAPPLICATIONS"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/Lively/Lively/RPC/AppUpdateServer.cs:71",
+      "has": "/SILENT /CLOSEAPPLICATIONS /RESTARTAPPLICATIONS",
+      "what": "The core installs an update: it runs the installer downloaded from GitHub Releases and quits.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "also_in": [
+        "src/Lively/Lively/RPC/AppUpdateServer.cs:108"
+      ],
+      "platform": "windows",
+      "note": "The second place changes between the stable and the beta channel. The MSIX version and Debug builds do not look for updates (src/Lively/Lively.Common.Services/GithubUpdaterService.cs:68)."
+    },
+    {
+      "kind": "prepares",
+      "unit": "Lively.UI.WinUI",
+      "root": ".",
+      "argv": [
+        "MicrosoftEdgeWebview2Setup.exe",
+        "/silent",
+        "/install"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/Lively/Lively.UI.Shared/Helpers/WebViewUtil.cs:39",
+      "has": "/silent /install",
+      "what": "The front end installs the WebView2 runtime after downloading its setup from Microsoft, when it is missing.",
+      "in_daodan": "not measured",
+      "configured_in": [
+        "src/Lively/Lively.UI.Shared/Helpers/WebViewUtil.cs:37"
+      ],
+      "platform": "windows",
+      "note": "It runs from the temp folder of the Lively data. The MSIX version does not do it."
+    },
+    {
+      "kind": "debug",
+      "unit": "Lively.Player.CefSharp",
+      "root": ".",
+      "argv": [
+        "plugins\\cef\\Lively.Player.CefSharp.exe",
+        "--wallpaper-url",
+        "<file or address>",
+        "--wallpaper-type",
+        "<online or local>",
+        "--wallpaper-display",
+        "<display id>",
+        "--wallpaper-debug",
+        "<port>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/Lively/Lively/Core/Wallpapers/WebCefSharpProcess.cs:75",
+      "has": "--wallpaper-debug",
+      "what": "Opens the remote debugging port of Chromium on a wallpaper shown with CefSharp.",
+      "in_daodan": "not measured",
+      "configured_in": [
+        "src/Lively/Lively.Player.CefSharp/StartArgs.cs:44",
+        "src/Lively/Lively.Player.CefSharp/Form1.cs:366"
+      ],
+      "also_in": [
+        "src/Lively/Lively.UI.WinUI/Views/Pages/Settings/SettingsWallpaperView.xaml:179"
+      ],
+      "surface": "windows",
+      "port": null,
+      "note": "The port is the debugging port written in the wallpaper settings of the app; it is empty by default (src/Lively/Lively.Models/SettingsModel.cs:198) and then nothing is opened."
+    },
+    {
+      "kind": "debug",
+      "unit": "Lively.Player.WebView2",
+      "root": ".",
+      "argv": [
+        "plugins\\webview2\\Lively.Player.WebView2.exe",
+        "--wallpaper-url",
+        "<file or address>",
+        "--wallpaper-type",
+        "<online or local>",
+        "--wallpaper-debug",
+        "<port>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/Lively/Lively/Core/Wallpapers/WebWebView2.cs:82",
+      "has": "--wallpaper-debug",
+      "what": "Opens the developer tools window on a wallpaper shown with WebView2.",
+      "in_daodan": "not measured",
+      "configured_in": [
+        "src/Lively/Lively.Player.WebView2/StartArgs.cs:49",
+        "src/Lively/Lively.Player.WebView2/Form1.cs:193"
+      ],
+      "surface": "windows",
+      "interface": "WebView2 player",
+      "port": null,
+      "note": "Any number works: the player ignores the port and opens the tools (Form1.cs:192). The value is the same debugging port of the settings."
+    },
+    {
+      "kind": "debug",
+      "unit": "Lively.Player.CefSharp",
+      "root": "src/Lively/Lively.Player.CefSharp",
+      "argv": [
+        "bin\\x64\\Debug\\Lively.Player.CefSharp.exe"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "src/Lively/Lively.Player.CefSharp/Form1.cs:44",
+      "has": "if (IsDebugging)",
+      "what": "Runs the Debug build of the player alone, without the core: it opens a test page in a normal window.",
+      "in_daodan": "not measured",
+      "configured_in": [
+        "src/Lively/Lively.Player.CefSharp/Lively.Player.CefSharp.csproj:59"
+      ],
+      "surface": "windows",
+      "before": [
+        {
+          "root": "src/Lively/Lively.Player.CefSharp",
+          "argv": [
+            "MSBuild.exe",
+            "Lively.Player.CefSharp.csproj",
+            "/restore",
+            "/p:Configuration=Debug",
+            "/p:Platform=x64"
+          ],
+          "declared_in": "src/Lively/Lively.Player.CefSharp/Lively.Player.CefSharp.csproj:2"
+        }
+      ],
+      "note": "The command line is ignored: the address or file is changed in the source."
+    },
+    {
+      "kind": "debug",
+      "unit": "Lively.Player.WebView2",
+      "root": "src/Lively/Lively.Player.WebView2",
+      "argv": [
+        "bin\\x64\\Debug\\Lively.Player.WebView2.exe"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "src/Lively/Lively.Player.WebView2/Form1.cs:44",
+      "has": "if (IsDebugging)",
+      "what": "Runs the Debug build of the player alone, without the core: it opens a test page in a normal window with the developer tools allowed.",
+      "in_daodan": "not measured",
+      "configured_in": [
+        "src/Lively/Lively.Player.WebView2/Lively.Player.WebView2.csproj:38"
+      ],
+      "surface": "windows",
+      "before": [
+        {
+          "root": "src/Lively/Lively.Player.WebView2",
+          "argv": [
+            "MSBuild.exe",
+            "Lively.Player.WebView2.csproj",
+            "/restore",
+            "/p:Configuration=Debug",
+            "/p:Platform=x64"
+          ],
+          "declared_in": "src/Lively/Lively.Player.WebView2/Lively.Player.WebView2.csproj:2"
+        }
+      ],
+      "note": "The command line is ignored: the address or file is changed in the source."
+    },
+    {
+      "kind": "debug",
+      "unit": "Lively.Player.Vlc",
+      "root": "src/Lively/Lively.Player.Vlc",
+      "argv": [
+        "bin\\Debug\\Lively.Player.Vlc.exe"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "src/Lively/Lively.Player.Vlc/Form1.cs:34",
+      "has": "if (IsDebugging)",
+      "what": "Runs the Debug build of the player alone, without the core: it opens an empty media path in a normal window.",
+      "in_daodan": "not measured",
+      "configured_in": [
+        "src/Lively/Lively.Player.Vlc/Lively.Player.Vlc.csproj:22"
+      ],
+      "surface": "windows",
+      "before": [
+        {
+          "root": "src/Lively/Lively.Player.Vlc",
+          "argv": [
+            "MSBuild.exe",
+            "Lively.Player.Vlc.csproj",
+            "/restore",
+            "/p:Configuration=Debug"
+          ],
+          "declared_in": "src/Lively/Lively.Player.Vlc/Lively.Player.Vlc.csproj:2"
+        }
+      ],
+      "note": "The command line is ignored: the file to play is written in the source (Form1.cs:38), and what the empty path shows is not known without a run."
     }
   ],
   "environment": [],
@@ -442,124 +1466,151 @@
       "unit": "Lively.UI.WinUI",
       "interface": "Wallpaper gallery",
       "account": {
-        "from": "external"
+        "from": "external",
+        "env": [],
+        "at": "src/Lively/Lively.UI.WinUI/App.xaml.cs:149"
       },
       "at": "src/Lively/Lively.UI.Shared/ViewModels/Gallery/GalleryLoginViewModel.cs:42",
       "has": "Authenticate(\"GOOGLE\")",
-      "what": "Google sign-in for optional gallery account functionality."
+      "what": "Google sign-in of the wallpaper gallery. The browser opens the Google page and comes back to 127.0.0.1:43821, where the front end listens only for this; it sends the code to the gallery API, which answers with an access and a refresh token, kept encrypted for the Windows user.",
+      "checked_at": "src/Lively/Lively.Gallery.Client/GalleryClient.cs:126",
+      "needed_for": [
+        "Sign in to the wallpaper gallery",
+        "Resume the gallery session",
+        "Browse the wallpaper gallery",
+        "Download a wallpaper from the gallery",
+        "Restore the wallpapers kept in the gallery account",
+        "Remove a wallpaper from the gallery account",
+        "Upload a wallpaper to the gallery",
+        "Sign out of the gallery",
+        "Delete the gallery account"
+      ],
+      "note": "The two buttons are shown only in a Debug build: in a Release build the page says the gallery is coming soon (src/Lively/Lively.UI.Shared/ViewModels/Gallery/GalleryLoginViewModel.cs:29-38, src/Lively/Lively.UI.WinUI/Views/Pages/Gallery/GalleryLoginView.xaml:53-74)."
     },
     {
       "method": "external provider",
       "unit": "Lively.UI.WinUI",
       "interface": "Wallpaper gallery",
       "account": {
-        "from": "external"
+        "from": "external",
+        "env": [],
+        "at": "src/Lively/Lively.UI.WinUI/App.xaml.cs:150"
       },
       "at": "src/Lively/Lively.UI.Shared/ViewModels/Gallery/GalleryLoginViewModel.cs:46",
       "has": "Authenticate(\"GITHUB\")",
-      "what": "GitHub sign-in for optional gallery account functionality."
+      "what": "GitHub sign-in of the wallpaper gallery. The browser opens the GitHub page and comes back to 127.0.0.1:43821, where the front end listens only for this; it sends the code to the gallery API, which answers with an access and a refresh token, kept encrypted for the Windows user.",
+      "checked_at": "src/Lively/Lively.Gallery.Client/GalleryClient.cs:140",
+      "needed_for": [
+        "Sign in to the wallpaper gallery",
+        "Resume the gallery session",
+        "Browse the wallpaper gallery",
+        "Download a wallpaper from the gallery",
+        "Restore the wallpapers kept in the gallery account",
+        "Remove a wallpaper from the gallery account",
+        "Upload a wallpaper to the gallery",
+        "Sign out of the gallery",
+        "Delete the gallery account"
+      ],
+      "note": "The two buttons are shown only in a Debug build: in a Release build the page says the gallery is coming soon (src/Lively/Lively.UI.Shared/ViewModels/Gallery/GalleryLoginViewModel.cs:29-38, src/Lively/Lively.UI.WinUI/Views/Pages/Gallery/GalleryLoginView.xaml:53-74)."
     }
   ],
   "gaps": [
     {
       "class": "no_debug",
-      "what": "Standalone debugger CLI command",
-      "why": "The core exposes a debug window through its local commands service. The pinned checkout does not declare a separate debug launcher for the solution."
+      "what": "No debug profile starts the core or the WinUI front end.",
+      "why": "No launchSettings.json, .csproj.user, .vscode or .run file is tracked. The Debug configurations of src/Lively/Lively.sln:44-47 are for Visual Studio, which takes the startup project from the settings of each person; the front end also needs a core already running (src/Lively/Lively.UI.WinUI/App.xaml.cs:58)."
+    },
+    {
+      "class": "outside_repository",
+      "what": "How the program folder that the installer packs is put together.",
+      "why": "Script_x64.iss:100 packs Release\\ and the project of the core copies Plugins\\ and Bundle\\ (Lively.csproj:29,32), but .gitignore:333-336 leaves these folders out and no script fills them. The names come from Constants.cs:47-58, RunnerService.cs:42 and WatchdogProcess.cs:30; the versions of mpv and vlc, the sample wallpapers and themes, and the step that renames the watchdog and the WMF player are written nowhere."
     },
     {
       "class": "not_established",
-      "what": "Direct MSIX build from an unstaged checkout",
-      "why": "MSIX mode needs the prepared core output and a release-specific profile in addition to the SDK and package tooling."
+      "unit": "Lively.UI.WinUI",
+      "what": "How the MSIX package for the Microsoft Store is made from the build in MSIX mode.",
+      "why": "The project declares the mode, an x64 bundle and the packaging tools of Visual Studio (Lively.UI.WinUI.csproj:23-31, 148-153), but the publish profile it names is not tracked (:32-33), the signing properties are commented out (:35-39) and no command creates the package."
+    },
+    {
+      "class": "outside_repository",
+      "what": "How a release is published on GitHub Releases and on the Microsoft Store.",
+      "why": "README.md:80 and :82 link the two places, and there is no CI workflow or publishing script. The updater looks for a file named lively_setup_x64_full, or lively_setup_x86_full, in the lively and lively-beta repositories (GithubUpdaterService.cs:114-127), while both installer scripts write lively_installer: the renaming and the upload are done elsewhere."
+    },
+    {
+      "class": "outside_repository",
+      "what": "The build guide of the maintainers.",
+      "why": "CONTRIBUTING.md:1 is only a link to the wiki of the project, as are README.md:90 and :93. The build commands listed here come from the solution, the projects and the installer scripts, not from the guide."
+    },
+    {
+      "class": "not_established",
+      "what": "Which Windows variables the paths of the device icons hold.",
+      "why": "src/Lively/Lively.UI.Shared/Factories/AudioDeviceFactory.cs:72 and :105 expand the variables that Windows writes in the path of a device icon: their names are only in the registry of the computer. No other variable is read: a search for GetEnvironmentVariable, SetEnvironmentVariable and ExpandEnvironmentVariables in src/ finds only these two lines, so the environment list is empty. Path.GetTempPath (Lively.Common/Constants.cs:26-27) follows the temporary folder of Windows."
+    },
+    {
+      "class": "external_account_required",
+      "unit": "Lively.UI.WinUI",
+      "what": "The gallery needs a real Google or GitHub account.",
+      "why": "The accounts and the gallery API are services outside the repository; no test account, mock or local server of the API is tracked."
+    },
+    {
+      "class": "no_login",
+      "unit": "Lively",
+      "what": "The named pipe between the core and its clients has no authentication.",
+      "why": "App.xaml.cs:275 of the core opens the pipe with no credentials or access rule and the clients connect with its name only (for example CommandsClient.cs:19). The desktop program itself has no login; only the gallery has one."
     },
     {
       "class": "no_tests",
       "unit": "Lively",
       "what": "No tests for Lively.",
-      "why": "The solution has no test project and no test file or test script exists in the repository."
+      "why": "The solution has no test project, no project references a test framework, and no test file or script exists in the repository."
     },
     {
       "class": "no_tests",
       "unit": "Lively.UI.WinUI",
       "what": "No tests for Lively.UI.WinUI.",
-      "why": "The solution has no test project and no test file or test script exists in the repository."
+      "why": "The solution has no test project, no project references a test framework, and no test file or script exists in the repository."
     },
     {
       "class": "no_tests",
       "unit": "Lively.Utility.Commandline",
       "what": "No tests for Lively.Utility.Commandline.",
-      "why": "The solution has no test project and no test file or test script exists in the repository."
+      "why": "The solution has no test project, no project references a test framework, and no test file or script exists in the repository."
     },
     {
       "class": "no_tests",
       "unit": "Lively.Utility.Screensaver",
       "what": "No tests for Lively.Utility.Screensaver.",
-      "why": "The solution has no test project and no test file or test script exists in the repository."
+      "why": "The solution has no test project, no project references a test framework, and no test file or script exists in the repository."
     },
     {
       "class": "no_tests",
       "unit": "Lively.Utility.Watchdog",
       "what": "No tests for Lively.Utility.Watchdog.",
-      "why": "The solution has no test project and no test file or test script exists in the repository."
+      "why": "The solution has no test project, no project references a test framework, and no test file or script exists in the repository."
     },
     {
       "class": "no_tests",
       "unit": "Lively.Player.CefSharp",
       "what": "No tests for Lively.Player.CefSharp.",
-      "why": "The solution has no test project and no test file or test script exists in the repository."
+      "why": "The solution has no test project, no project references a test framework, and no test file or script exists in the repository."
     },
     {
       "class": "no_tests",
       "unit": "Lively.Player.Vlc",
       "what": "No tests for Lively.Player.Vlc.",
-      "why": "The solution has no test project and no test file or test script exists in the repository."
+      "why": "The solution has no test project, no project references a test framework, and no test file or script exists in the repository."
     },
     {
       "class": "no_tests",
       "unit": "Lively.Player.WebView2",
       "what": "No tests for Lively.Player.WebView2.",
-      "why": "The solution has no test project and no test file or test script exists in the repository."
+      "why": "The solution has no test project, no project references a test framework, and no test file or script exists in the repository."
     },
     {
       "class": "no_tests",
       "unit": "Lively.Player.Wmf",
       "what": "No tests for Lively.Player.Wmf.",
-      "why": "The solution has no test project and no test file or test script exists in the repository."
-    },
-    {
-      "class": "not_started",
-      "unit": "Lively.Player.CefSharp",
-      "what": "No standalone start for Lively.Player.CefSharp.",
-      "why": "The core launches it with wallpaper arguments (paths in src/Lively/Lively.Common/Constants.cs); its legacy .NET Framework project has no dotnet run and no file declares a start of its own."
-    },
-    {
-      "class": "not_started",
-      "unit": "Lively.Player.Vlc",
-      "what": "No standalone start for Lively.Player.Vlc.",
-      "why": "The core launches it with wallpaper arguments (paths in src/Lively/Lively.Common/Constants.cs); its legacy .NET Framework project has no dotnet run and no file declares a start of its own."
-    },
-    {
-      "class": "not_started",
-      "unit": "Lively.Player.WebView2",
-      "what": "No standalone start for Lively.Player.WebView2.",
-      "why": "The core launches it with wallpaper arguments (paths in src/Lively/Lively.Common/Constants.cs); its legacy .NET Framework project has no dotnet run and no file declares a start of its own."
-    },
-    {
-      "class": "not_started",
-      "unit": "Lively.Player.Wmf",
-      "what": "No standalone start for Lively.Player.Wmf.",
-      "why": "The core launches it with wallpaper arguments (paths in src/Lively/Lively.Common/Constants.cs); its legacy .NET Framework project has no dotnet run and no file declares a start of its own."
-    },
-    {
-      "class": "not_started",
-      "unit": "Lively.Utility.Watchdog",
-      "what": "No standalone start for the watchdog.",
-      "why": "The core starts it with its own process id as the only argument (Program.cs:26); its legacy .NET Framework project has no dotnet run and no file declares a start."
-    },
-    {
-      "class": "not_started",
-      "unit": "Lively.Utility.Screensaver",
-      "what": "No standalone start for the screensaver launcher.",
-      "why": "Windows starts it as a screensaver with /s, /p or /c and it forwards the request to an installed Lively (Program.cs:29-46); no file declares a development start."
+      "why": "The solution has no test project, no project references a test framework, and no test file or script exists in the repository."
     }
   ]
 }

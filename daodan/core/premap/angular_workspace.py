@@ -59,13 +59,19 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
         except (ValueError, KeyError, TypeError):
             projects = None
         if not isinstance(projects, list):
-            said = quoted(result["stderr"] or result["stdout"])[-400:]
+            said = quoted(result["stderr"] or result["stdout"])[:300]
             gaps.append({"kind": "model_failed", "path": file,
                          "detail": f"{SCRIPT} exited with {result['returncode']}: {said}. "
                                    "Check the Angular workspace and restore its CLI in the container."})
             continue
         members = set()
-        lines, nodes, tested = command_nodes.json_lines(context.inventory.text(file) or "{}"), [], None
+        try:
+            lines, partial = command_nodes.json_lines(context.inventory.text(file) or "{}"), False
+        except (ValueError, LookupError):
+            lines, partial = {}, True
+            gaps.append({"kind": "model_partial", "path": file,
+                         "detail": "JSON declaration lines unavailable for Angular targets."})
+        nodes, tested = [], None
         for project in projects:
             name, targets = project["name"], project.get("targets") or {}
             location = project.get("root") or "."
@@ -97,7 +103,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
         if tested:  # `ng test` with no project runs the target in each project that has it (the CLI's multiTarget)
             tests.append({"root": folder, "runner": "ng", "argv": [*CLI, "test", "--watch=false"], "declared_in": tested})
         if nodes:
-            listed.append({"path": file, "nodes": nodes, "partial": False})
+            listed.append({"path": file, "nodes": nodes, "partial": partial})
     facts = {key: value for key, value in (("units", units), ("workspace", workspaces),
                                            ("starts", starts), ("builds", builds), ("tests", tests),
                                            ("command_files", listed)) if value}

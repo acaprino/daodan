@@ -12,12 +12,32 @@
         "python"
       ],
       "technologies": [
-        "PySide6",
-        "Tesseract",
-        "ZXing-C++",
+        "python",
+        "pyside",
+        "shiboken6",
+        "jeepney",
+        "zxing-cpp",
+        "tesseract",
         "uv",
-        "Poethepoet",
-        "Briefcase"
+        "hatchling",
+        "poethepoet",
+        "briefcase",
+        "babel-python",
+        "gettext",
+        "dbus",
+        "zensical",
+        "pytest",
+        "pytest-qt",
+        "pytest-cov",
+        "ruff",
+        "ty",
+        "zizmor",
+        "prek",
+        "pydeps",
+        "tbump",
+        "flatpak",
+        "appimage",
+        "github.actions"
       ],
       "runnable": true,
       "description": "Qt for Python (PySide6) OCR tool that captures a screen region, recognizes its text or codes locally and copies the result.",
@@ -25,7 +45,59 @@
       "kind": "app",
       "surfaces": [
         "desktop"
-      ]
+      ],
+      "toolchains": [
+        {
+          "tool": "python",
+          "version": ">=3.11",
+          "declared_in": "pyproject.toml:11"
+        },
+        {
+          "tool": "python",
+          "version": "3.13",
+          "declared_in": ".github/actions/setup-python-uv/action.yaml:16"
+        },
+        {
+          "tool": "uv",
+          "version": "0.11.27",
+          "declared_in": ".github/actions/setup-python-uv/action.yaml:11"
+        },
+        {
+          "tool": "PySide6-Essentials",
+          "version": "6.12.0",
+          "declared_in": "pyproject.toml:34"
+        },
+        {
+          "tool": "briefcase",
+          "version": "0.4.4",
+          "declared_in": "pyproject.toml:60"
+        },
+        {
+          "tool": "zensical",
+          "version": "0.0.71",
+          "declared_in": "pyproject.toml:67"
+        },
+        {
+          "tool": "macOS",
+          "version": "14.0",
+          "declared_in": "pyproject.toml:300"
+        },
+        {
+          "tool": "manylinux",
+          "version": "manylinux_2_34",
+          "declared_in": "pyproject.toml:313"
+        }
+      ],
+      "start": {
+        "command": "uv run python -m normcap",
+        "declared_in": "README.md:176"
+      },
+      "test": {
+        "command": "uv run poe test",
+        "declared_in": "pyproject.toml:108",
+        "runner": "pytest",
+        "source": "project"
+      }
     }
   ],
   "module_edges": [],
@@ -34,14 +106,264 @@
       "name": "Tesseract OCR",
       "type": "servizio o API",
       "used_by": [
-        "normcap/detection/ocr/tesseract.py:66"
+        "normcap/detection/ocr/tesseract.py:66",
+        "normcap/detection/ocr/tesseract.py:86"
+      ],
+      "declared_in": [
+        "normcap/system/info.py:185"
       ]
     },
     {
       "name": "System clipboard",
       "type": "servizio o API",
       "used_by": [
-        "normcap/clipboard/handlers/qtclipboard.py:25"
+        "normcap/clipboard/handlers/windll.py:183",
+        "normcap/clipboard/handlers/pbcopy.py:11",
+        "normcap/clipboard/handlers/qtclipboard.py:25",
+        "normcap/clipboard/handlers/xsel.py:23",
+        "normcap/clipboard/handlers/qtclipboard_wayland.py:40",
+        "normcap/clipboard/handlers/xclip.py:23",
+        "normcap/clipboard/handlers/wlclipboard.py:32"
+      ],
+      "declared_in": [
+        "normcap/clipboard/models.py:44"
+      ]
+    },
+    {
+      "name": "XDG desktop portal",
+      "type": "servizio o API",
+      "declared_in": [
+        "normcap/screenshot/handlers/dbus_portal.py:90",
+        "normcap/notification/handlers/dbus_portal.py:112"
+      ],
+      "used_by": [
+        "normcap/screenshot/handlers/dbus_portal.py:97",
+        "normcap/notification/handlers/dbus_portal.py:75",
+        "normcap/notification/handlers/dbus_portal.py:127"
+      ]
+    },
+    {
+      "name": "Linux screenshot programs",
+      "type": "applicazione",
+      "declared_in": [
+        "normcap/screenshot/handlers/grim.py:38"
+      ],
+      "used_by": [
+        "normcap/screenshot/handlers/gnome_screenshot.py:50",
+        "normcap/screenshot/handlers/grim.py:37",
+        "normcap/screenshot/handlers/spectacle.py:38"
+      ]
+    },
+    {
+      "name": "Desktop notification area",
+      "type": "servizio o API",
+      "declared_in": [
+        "normcap/notification/handlers/notify_send.py:55"
+      ],
+      "used_by": [
+        "normcap/notification/handlers/notify_send.py:64",
+        "normcap/notification/handlers/qt.py:69"
+      ]
+    },
+    {
+      "name": "Wayland window managers",
+      "type": "servizio o API",
+      "declared_in": [
+        "normcap/positioning/handlers/window_calls.py:107",
+        "normcap/positioning/handlers/kscript.py:146"
+      ],
+      "used_by": [
+        "normcap/positioning/handlers/window_calls.py:78",
+        "normcap/positioning/handlers/window_calls.py:109",
+        "normcap/positioning/handlers/window_calls.py:118",
+        "normcap/positioning/handlers/window_calls.py:126",
+        "normcap/positioning/handlers/kscript.py:147",
+        "normcap/positioning/handlers/kscript.py:152"
+      ]
+    },
+    {
+      "name": "macOS privacy control",
+      "type": "servizio o API",
+      "declared_in": [
+        "normcap/screenshot/permissions.py:99"
+      ],
+      "used_by": [
+        "normcap/screenshot/permissions.py:41",
+        "normcap/screenshot/permissions.py:72",
+        "normcap/screenshot/permissions.py:101"
+      ]
+    },
+    {
+      "name": "Default desktop programs",
+      "type": "applicazione",
+      "declared_in": [
+        "normcap/gui/notification_utils.py:42"
+      ],
+      "used_by": [
+        "normcap/gui/notification_utils.py:42",
+        "normcap/gui/application.py:305",
+        "bundle/deps.py:85"
+      ]
+    },
+    {
+      "name": "GitHub",
+      "registry": "github",
+      "type": "servizio o API",
+      "declared_in": [
+        "normcap/gui/constants.py:27",
+        "normcap/gui/update_check.py:39",
+        ".github/workflows/cicd.yaml:165"
+      ],
+      "used_by": [
+        "normcap/gui/downloader.py:47",
+        "bundle/platforms/utils.py:140",
+        ".github/workflows/cicd.yaml:95",
+        ".github/workflows/cicd.yaml:165",
+        ".github/actions/draft-release/action.yaml:54",
+        ".github/actions/draft-release/action.yaml:66",
+        "pyproject.toml:348",
+        "pyproject.toml:311",
+        ".github/workflows/cicd.yaml:97",
+        ".github/actions/draft-release/action.yaml:48",
+        ".github/workflows/action-updater.yaml:24"
+      ]
+    },
+    {
+      "name": "PyPI",
+      "registry": "pypi",
+      "type": "servizio o API",
+      "declared_in": [
+        "normcap/gui/update_check.py:39",
+        "uv.lock:43"
+      ],
+      "used_by": [
+        "normcap/gui/downloader.py:47",
+        ".github/actions/setup-python-uv/action.yaml:19",
+        ".github/workflows/cicd.yaml:366"
+      ]
+    },
+    {
+      "name": "Github Actions",
+      "registry": "github.actions",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/cicd.yaml:4",
+        ".github/workflows/action-updater.yaml:1"
+      ],
+      "used_by": [
+        ".github/workflows/cicd.yaml:24",
+        ".github/workflows/action-updater.yaml:10"
+      ]
+    },
+    {
+      "name": "GitHub CodeQL",
+      "registry": "github.codeql",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/cicd.yaml:282"
+      ],
+      "used_by": [
+        ".github/workflows/cicd.yaml:289"
+      ]
+    },
+    {
+      "name": "Github Pages",
+      "registry": "github.pages",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/cicd.yaml:393"
+      ],
+      "used_by": [
+        ".github/workflows/cicd.yaml:393"
+      ]
+    },
+    {
+      "name": "Coveralls",
+      "registry": "coveralls",
+      "type": "servizio o API",
+      "declared_in": [
+        "pyproject.toml:62",
+        ".github/workflows/cicd.yaml:117"
+      ],
+      "used_by": [
+        ".github/workflows/cicd.yaml:117",
+        ".github/workflows/cicd.yaml:260"
+      ]
+    },
+    {
+      "name": "Flathub",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/cicd.yaml:161"
+      ],
+      "used_by": [
+        ".github/workflows/cicd.yaml:161",
+        ".github/workflows/cicd.yaml:175"
+      ]
+    },
+    {
+      "name": "NormCap FTPS server",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/cicd.yaml:331"
+      ],
+      "used_by": [
+        ".github/workflows/cicd.yaml:331"
+      ]
+    },
+    {
+      "name": "picnico.de build mirror",
+      "type": "servizio o API",
+      "declared_in": [
+        "bundle/platforms/utils.py:219",
+        "pyproject.toml:332"
+      ],
+      "used_by": [
+        "bundle/platforms/utils.py:222",
+        "pyproject.toml:334",
+        "pyproject.toml:332",
+        "pyproject.toml:333"
+      ]
+    },
+    {
+      "name": "Overbyte OpenSSL downloads",
+      "type": "servizio o API",
+      "declared_in": [
+        "bundle/platforms/windows_briefcase.py:24"
+      ],
+      "used_by": [
+        "bundle/platforms/windows_briefcase.py:28"
+      ]
+    },
+    {
+      "name": "Homebrew",
+      "type": "altro",
+      "declared_in": [
+        "bundle/platforms/macos_briefcase.py:92"
+      ],
+      "used_by": [
+        "bundle/platforms/macos_briefcase.py:92",
+        ".github/workflows/cicd.yaml:84"
+      ]
+    },
+    {
+      "name": "UB Mannheim Tesseract downloads",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/cicd.yaml:90"
+      ],
+      "used_by": [
+        ".github/workflows/cicd.yaml:91"
+      ]
+    },
+    {
+      "name": "Weblate",
+      "type": "servizio o API",
+      "declared_in": [
+        "README.md:181"
+      ],
+      "used_by": [
+        "normcap/resources/locales/it_IT/LC_MESSAGES/messages.po:19"
       ]
     }
   ],
@@ -51,19 +373,226 @@
         "module": "normcap",
         "at": "normcap/__main__.py:6",
         "name": "Python module",
-        "symbol": "normcap/app.py::run"
+        "symbol": "normcap/app.py::run",
+        "how": "uv run python -m normcap (README.md:176)"
       },
       {
         "module": "normcap",
         "at": "pyproject.toml:51",
-        "name": "Installed normcap console script"
+        "name": "Installed normcap console script",
+        "symbol": "normcap/app.py::run",
+        "how": "normcap, in an installed Python package, a Briefcase package or the Flatpak"
+      },
+      {
+        "module": "normcap",
+        "at": "bundle/flatpak/com.github.dynobo.normcap.service:3",
+        "name": "D-Bus activation",
+        "symbol": "normcap/app.py::run",
+        "how": "The session bus starts normcap --dbus-activation in the Flatpak; the app handles one action and leaves"
+      },
+      {
+        "module": "normcap",
+        "at": "bundle/flatpak/com.github.dynobo.normcap.desktop:8",
+        "name": "Desktop launcher",
+        "symbol": "normcap/app.py::run",
+        "how": "The application menu runs normcap"
+      },
+      {
+        "module": "normcap",
+        "at": "bundle/build.py:9",
+        "name": "Package builder",
+        "how": "poe bundle and poe bundle-dev (pyproject.toml:130)"
+      },
+      {
+        "module": "normcap",
+        "at": "bundle/l10n.py:162",
+        "name": "Translation tool",
+        "how": "poe locales-compile, locales-update and locales-create (pyproject.toml:89)"
+      },
+      {
+        "module": "normcap",
+        "at": "bundle/deps.py:88",
+        "name": "Test machine dependency installer",
+        "how": "python deps.py on a fresh machine (bundle/deps.py:4)"
       }
     ],
     "test": [
       {
         "module": "normcap",
+        "at": "tests/integration/test_normcap.py:14",
+        "name": "Whole recognition workflow on test images"
+      },
+      {
+        "module": "normcap",
         "at": "tests/test_app.py:10",
         "name": "Version smoke test"
+      }
+    ],
+    "command": [
+      {
+        "module": "normcap",
+        "what": "normcap options of the saved settings: --color, --language, --parse-text, --detect-codes, --detect-text, --notification, --tray, --update, --show-introduction",
+        "handler": "normcap/gui/settings.py",
+        "at": "normcap/argparser.py:63"
+      },
+      {
+        "module": "normcap",
+        "what": "normcap --reset: restore the default settings",
+        "handler": "normcap/gui/application.py",
+        "at": "normcap/argparser.py:71"
+      },
+      {
+        "module": "normcap",
+        "what": "normcap --verbosity (-v): level of the log",
+        "handler": "normcap/logger_config.py",
+        "at": "normcap/argparser.py:78"
+      },
+      {
+        "module": "normcap",
+        "what": "normcap --log-file: save the log to a file",
+        "handler": "normcap/logger_config.py",
+        "at": "normcap/argparser.py:85"
+      },
+      {
+        "module": "normcap",
+        "what": "normcap --version: print the version and leave",
+        "handler": "normcap/argparser.py",
+        "at": "normcap/argparser.py:91"
+      },
+      {
+        "module": "normcap",
+        "what": "normcap --cli-mode: print the result instead of copying it",
+        "handler": "normcap/gui/application.py",
+        "at": "normcap/argparser.py:96"
+      },
+      {
+        "module": "normcap",
+        "what": "normcap --background-mode: start in the tray without a capture",
+        "handler": "normcap/gui/application.py",
+        "at": "normcap/argparser.py:101"
+      },
+      {
+        "module": "normcap",
+        "what": "normcap --screenshot-handler: force one capture method",
+        "handler": "normcap/gui/application.py",
+        "at": "normcap/argparser.py:106"
+      },
+      {
+        "module": "normcap",
+        "what": "normcap --clipboard-handler: force one clipboard method",
+        "handler": "normcap/gui/application.py",
+        "at": "normcap/argparser.py:115"
+      },
+      {
+        "module": "normcap",
+        "what": "normcap --notification-handler: force one notification method",
+        "handler": "normcap/gui/application.py",
+        "at": "normcap/argparser.py:121"
+      },
+      {
+        "module": "normcap",
+        "what": "normcap --dbus-activation: hidden, used by the D-Bus service file",
+        "handler": "normcap/gui/application.py",
+        "at": "normcap/argparser.py:130"
+      }
+    ],
+    "screen": [
+      {
+        "module": "normcap",
+        "title": "Screen selection overlay",
+        "template": "normcap/gui/window.py",
+        "at": "normcap/gui/window.py:144"
+      },
+      {
+        "module": "normcap",
+        "title": "Settings menu",
+        "template": "normcap/gui/menu_button.py",
+        "at": "normcap/gui/menu_button.py:79"
+      },
+      {
+        "module": "normcap",
+        "title": "Introduction",
+        "template": "normcap/gui/introduction.py",
+        "at": "normcap/gui/introduction.py:41"
+      },
+      {
+        "module": "normcap",
+        "title": "Language manager",
+        "template": "normcap/gui/language_manager.py",
+        "at": "normcap/gui/language_manager.py:24"
+      },
+      {
+        "module": "normcap",
+        "title": "Missing permission",
+        "template": "normcap/gui/permissions_dialog.py",
+        "at": "normcap/gui/permissions_dialog.py:18"
+      },
+      {
+        "module": "normcap",
+        "title": "Screenshot permission request",
+        "template": "normcap/gui/permissions_dialog.py",
+        "at": "normcap/gui/permissions_dialog.py:67"
+      },
+      {
+        "module": "normcap",
+        "title": "New version message",
+        "template": "normcap/gui/update_check.py",
+        "at": "normcap/gui/update_check.py:107"
+      }
+    ],
+    "tray": [
+      {
+        "module": "normcap",
+        "name": "Click on the tray icon",
+        "at": "normcap/gui/tray.py:73"
+      },
+      {
+        "module": "normcap",
+        "name": "Capture",
+        "at": "normcap/gui/tray.py:86"
+      },
+      {
+        "module": "normcap",
+        "name": "Exit",
+        "at": "normcap/gui/tray.py:93"
+      }
+    ],
+    "ipc": [
+      {
+        "module": "normcap",
+        "name": "org.freedesktop.Application.ActivateAction",
+        "at": "normcap/gui/dbus_application_service.py:164"
+      },
+      {
+        "module": "normcap",
+        "name": "org.freedesktop.Application.Activate",
+        "at": "normcap/gui/dbus_application_service.py:99"
+      },
+      {
+        "module": "normcap",
+        "name": "org.freedesktop.Application.Open",
+        "at": "normcap/gui/dbus_application_service.py:129"
+      },
+      {
+        "module": "normcap",
+        "name": "capture message on the local socket of the first instance",
+        "at": "normcap/gui/socket_server.py:80"
+      }
+    ],
+    "workflow": [
+      {
+        "module": "normcap",
+        "name": "CI/CD: checks, test packages, releases and documentation",
+        "trigger": "pull request, push to main, v* tag, manual start",
+        "at": ".github/workflows/cicd.yaml:4"
+      }
+    ],
+    "scheduled": [
+      {
+        "module": "normcap",
+        "name": "GitHub Actions Version Updater",
+        "schedule": "0 0 * * 0",
+        "at": ".github/workflows/action-updater.yaml:6"
       }
     ]
   },
@@ -73,7 +602,7 @@
       "caller": "normcap/detection/ocr/tesseract.py:66",
       "to": "Tesseract OCR",
       "kind": "subprocess",
-      "what": "Perform local OCR with the selected language models.",
+      "what": "Recognize the text of the prepared image with the selected language models; the answer is a TSV file.",
       "at": "normcap/detection/ocr/tesseract.py:66"
     },
     {
@@ -82,27 +611,1166 @@
       "kind": "desktop clipboard",
       "what": "Publish recognized text through the Qt clipboard handler.",
       "at": "normcap/clipboard/handlers/qtclipboard.py:25"
+    },
+    {
+      "caller": "normcap/detection/ocr/tesseract.py:86",
+      "to": "Tesseract OCR",
+      "kind": "subprocess",
+      "what": "List the installed languages with --list-langs.",
+      "at": "normcap/detection/ocr/tesseract.py:86"
+    },
+    {
+      "caller": "normcap/clipboard/handlers/windll.py:183",
+      "to": "System clipboard",
+      "kind": "desktop clipboard",
+      "what": "Publish the text through the Win32 clipboard API.",
+      "at": "normcap/clipboard/handlers/windll.py:183"
+    },
+    {
+      "caller": "normcap/clipboard/handlers/pbcopy.py:11",
+      "to": "System clipboard",
+      "kind": "desktop clipboard",
+      "what": "Publish the text with pbcopy on macOS.",
+      "at": "normcap/clipboard/handlers/pbcopy.py:11"
+    },
+    {
+      "caller": "normcap/clipboard/handlers/xsel.py:23",
+      "to": "System clipboard",
+      "kind": "desktop clipboard",
+      "what": "Publish the text with xsel.",
+      "at": "normcap/clipboard/handlers/xsel.py:23"
+    },
+    {
+      "caller": "normcap/clipboard/handlers/qtclipboard_wayland.py:40",
+      "to": "System clipboard",
+      "kind": "desktop clipboard",
+      "what": "Publish the text from a small Qt window on Wayland.",
+      "at": "normcap/clipboard/handlers/qtclipboard_wayland.py:40"
+    },
+    {
+      "caller": "normcap/clipboard/handlers/xclip.py:23",
+      "to": "System clipboard",
+      "kind": "desktop clipboard",
+      "what": "Publish the text with xclip.",
+      "at": "normcap/clipboard/handlers/xclip.py:23"
+    },
+    {
+      "caller": "normcap/clipboard/handlers/wlclipboard.py:32",
+      "to": "System clipboard",
+      "kind": "desktop clipboard",
+      "what": "Publish the text with wl-copy.",
+      "at": "normcap/clipboard/handlers/wlclipboard.py:32"
+    },
+    {
+      "caller": "normcap/screenshot/handlers/dbus_portal.py:97",
+      "to": "XDG desktop portal",
+      "kind": "D-Bus",
+      "method": "Screenshot",
+      "path": "org.freedesktop.portal.Screenshot",
+      "what": "Ask for a screenshot of the whole desktop.",
+      "at": "normcap/screenshot/handlers/dbus_portal.py:97"
+    },
+    {
+      "caller": "normcap/notification/handlers/dbus_portal.py:127",
+      "to": "XDG desktop portal",
+      "kind": "D-Bus",
+      "method": "AddNotification",
+      "path": "org.freedesktop.portal.Notification",
+      "what": "Show the result with its action buttons.",
+      "at": "normcap/notification/handlers/dbus_portal.py:127"
+    },
+    {
+      "caller": "normcap/screenshot/handlers/gnome_screenshot.py:50",
+      "to": "Linux screenshot programs",
+      "kind": "subprocess",
+      "what": "Take the picture with gnome-screenshot.",
+      "at": "normcap/screenshot/handlers/gnome_screenshot.py:50"
+    },
+    {
+      "caller": "normcap/screenshot/handlers/grim.py:37",
+      "to": "Linux screenshot programs",
+      "kind": "subprocess",
+      "what": "Take the picture with grim.",
+      "at": "normcap/screenshot/handlers/grim.py:37"
+    },
+    {
+      "caller": "normcap/screenshot/handlers/spectacle.py:38",
+      "to": "Linux screenshot programs",
+      "kind": "subprocess",
+      "what": "Take the picture with spectacle.",
+      "at": "normcap/screenshot/handlers/spectacle.py:38"
+    },
+    {
+      "caller": "normcap/notification/handlers/notify_send.py:64",
+      "to": "Desktop notification area",
+      "kind": "subprocess",
+      "what": "Show the result with notify-send.",
+      "at": "normcap/notification/handlers/notify_send.py:64"
+    },
+    {
+      "caller": "normcap/notification/handlers/qt.py:69",
+      "to": "Desktop notification area",
+      "kind": "desktop API",
+      "what": "Show the result from the Qt tray icon.",
+      "at": "normcap/notification/handlers/qt.py:69"
+    },
+    {
+      "caller": "normcap/positioning/handlers/window_calls.py:118",
+      "to": "Wayland window managers",
+      "kind": "D-Bus",
+      "method": "MoveResize",
+      "path": "org.gnome.Shell.Extensions.Windows",
+      "what": "Move the overlay to its screen through the Window Calls extension of GNOME.",
+      "at": "normcap/positioning/handlers/window_calls.py:118"
+    },
+    {
+      "caller": "normcap/positioning/handlers/window_calls.py:126",
+      "to": "Wayland window managers",
+      "kind": "D-Bus",
+      "method": "Activate",
+      "path": "org.gnome.Shell.Extensions.Windows",
+      "what": "Give the overlay the focus.",
+      "at": "normcap/positioning/handlers/window_calls.py:126"
+    },
+    {
+      "caller": "normcap/positioning/handlers/kscript.py:147",
+      "to": "Wayland window managers",
+      "kind": "D-Bus",
+      "method": "loadScript",
+      "path": "org.kde.kwin.Scripting",
+      "what": "Load a KWin script that moves the overlay.",
+      "at": "normcap/positioning/handlers/kscript.py:147"
+    },
+    {
+      "caller": "normcap/screenshot/permissions.py:41",
+      "to": "macOS privacy control",
+      "kind": "native library",
+      "what": "Ask whether the app may record the screen.",
+      "at": "normcap/screenshot/permissions.py:41"
+    },
+    {
+      "caller": "normcap/screenshot/permissions.py:72",
+      "to": "macOS privacy control",
+      "kind": "native library",
+      "what": "Request the permission to record the screen.",
+      "at": "normcap/screenshot/permissions.py:72"
+    },
+    {
+      "caller": "normcap/screenshot/permissions.py:101",
+      "to": "macOS privacy control",
+      "kind": "subprocess",
+      "what": "Reset the permission with tccutil.",
+      "at": "normcap/screenshot/permissions.py:101"
+    },
+    {
+      "caller": "normcap/gui/notification_utils.py:42",
+      "to": "Default desktop programs",
+      "kind": "desktop API",
+      "what": "Open the result: a web, mail or phone link, or a contact, calendar or text file.",
+      "at": "normcap/gui/notification_utils.py:42"
+    },
+    {
+      "caller": "normcap/gui/application.py:305",
+      "to": "Default desktop programs",
+      "kind": "desktop API",
+      "what": "Open a page of the project in the browser.",
+      "at": "normcap/gui/application.py:305"
+    },
+    {
+      "caller": "normcap/gui/downloader.py:47",
+      "to": "GitHub",
+      "kind": "HTTPS",
+      "method": "GET",
+      "path": "/dynobo/normcap/releases.atom",
+      "what": "Read the release feed in a packaged app.",
+      "at": "normcap/gui/downloader.py:47"
+    },
+    {
+      "caller": "normcap/gui/downloader.py:47",
+      "to": "GitHub",
+      "kind": "HTTPS",
+      "method": "GET",
+      "path": "/tesseract-ocr/tessdata_fast/raw/4.1.0/{language}.traineddata",
+      "what": "Download a language file from tessdata_fast, then tessdata, then tessdata_best.",
+      "at": "normcap/gui/downloader.py:47"
+    },
+    {
+      "caller": "normcap/gui/downloader.py:47",
+      "to": "PyPI",
+      "kind": "HTTPS",
+      "method": "GET",
+      "path": "/pypi/normcap/json",
+      "what": "Read the published version in a Python installation.",
+      "at": "normcap/gui/downloader.py:47"
+    },
+    {
+      "caller": "bundle/platforms/utils.py:140",
+      "to": "GitHub",
+      "kind": "HTTPS",
+      "method": "GET",
+      "path": "/tesseract-ocr/tessdata_fast/4.1.0/eng.traineddata",
+      "what": "Download the English language file of the packages.",
+      "at": "bundle/platforms/utils.py:140"
+    },
+    {
+      "caller": "bundle/platforms/utils.py:222",
+      "to": "picnico.de build mirror",
+      "kind": "HTTPS",
+      "method": "GET",
+      "path": "/tesseract-ocr-w64-setup-5.4.0.20240606.exe",
+      "what": "Download the Tesseract installer of the Windows package.",
+      "at": "bundle/platforms/utils.py:222"
+    },
+    {
+      "caller": "bundle/platforms/windows_briefcase.py:28",
+      "to": "Overbyte OpenSSL downloads",
+      "kind": "HTTPS",
+      "method": "GET",
+      "path": "/arch/openssl-4.0.1-win64.zip",
+      "what": "Download OpenSSL for the Windows package.",
+      "at": "bundle/platforms/windows_briefcase.py:28"
+    },
+    {
+      "caller": "bundle/platforms/macos_briefcase.py:92",
+      "to": "Homebrew",
+      "kind": "subprocess",
+      "what": "Install Tesseract for the macOS package.",
+      "at": "bundle/platforms/macos_briefcase.py:92"
+    },
+    {
+      "caller": ".github/workflows/cicd.yaml:91",
+      "to": "UB Mannheim Tesseract downloads",
+      "kind": "HTTPS",
+      "method": "GET",
+      "path": "/tesseract/tesseract-ocr-w64-setup-5.4.0.20240606.exe",
+      "what": "Install Tesseract on the Windows test machine.",
+      "at": ".github/workflows/cicd.yaml:91"
+    },
+    {
+      "caller": ".github/workflows/cicd.yaml:117",
+      "to": "Coveralls",
+      "kind": "action",
+      "what": "Send the coverage of one system.",
+      "at": ".github/workflows/cicd.yaml:117"
+    },
+    {
+      "caller": ".github/workflows/cicd.yaml:165",
+      "to": "GitHub",
+      "kind": "git",
+      "what": "Clone the Flatpak recipe of Flathub.",
+      "at": ".github/workflows/cicd.yaml:165"
+    },
+    {
+      "caller": ".github/workflows/cicd.yaml:161",
+      "to": "Flathub",
+      "kind": "subprocess",
+      "what": "Register the Flathub remote for the runtimes.",
+      "at": ".github/workflows/cicd.yaml:161"
+    },
+    {
+      "caller": ".github/workflows/cicd.yaml:289",
+      "to": "GitHub CodeQL",
+      "kind": "action",
+      "what": "Send the results of the Python analysis.",
+      "at": ".github/workflows/cicd.yaml:289"
+    },
+    {
+      "caller": ".github/actions/draft-release/action.yaml:54",
+      "to": "GitHub",
+      "kind": "subprocess",
+      "what": "Create the draft release.",
+      "at": ".github/actions/draft-release/action.yaml:54"
+    },
+    {
+      "caller": ".github/actions/draft-release/action.yaml:66",
+      "to": "GitHub",
+      "kind": "subprocess",
+      "what": "Upload the packages to the draft release.",
+      "at": ".github/actions/draft-release/action.yaml:66"
+    },
+    {
+      "caller": ".github/workflows/cicd.yaml:331",
+      "to": "NormCap FTPS server",
+      "kind": "action",
+      "what": "Upload the Windows packages.",
+      "at": ".github/workflows/cicd.yaml:331"
+    },
+    {
+      "caller": ".github/workflows/cicd.yaml:366",
+      "to": "PyPI",
+      "kind": "action",
+      "what": "Publish the wheel and the source archive.",
+      "at": ".github/workflows/cicd.yaml:366"
+    },
+    {
+      "caller": ".github/workflows/cicd.yaml:393",
+      "to": "Github Pages",
+      "kind": "action",
+      "what": "Publish the built documentation.",
+      "at": ".github/workflows/cicd.yaml:393"
+    },
+    {
+      "caller": "pyproject.toml:348",
+      "to": "GitHub",
+      "kind": "git",
+      "what": "Clone wl-clipboard to compile it for the AppImage.",
+      "at": "pyproject.toml:348"
+    },
+    {
+      "caller": "pyproject.toml:311",
+      "to": "GitHub",
+      "kind": "git",
+      "what": "Take the Briefcase template of the AppImage.",
+      "at": "pyproject.toml:311"
+    },
+    {
+      "caller": "pyproject.toml:332",
+      "to": "picnico.de build mirror",
+      "kind": "HTTPS",
+      "method": "GET",
+      "path": "/tesseract-langpack-osd-5.0.0.rpm",
+      "what": "Download the script detection data for the AppImage.",
+      "at": "pyproject.toml:332"
+    },
+    {
+      "caller": "pyproject.toml:333",
+      "to": "picnico.de build mirror",
+      "kind": "HTTPS",
+      "method": "GET",
+      "path": "/tesseract-langpack-eng-5.0.0.rpm",
+      "what": "Download the English data for the AppImage.",
+      "at": "pyproject.toml:333"
+    },
+    {
+      "caller": "pyproject.toml:334",
+      "to": "picnico.de build mirror",
+      "kind": "HTTPS",
+      "method": "GET",
+      "path": "/tesseract-5.3.0-5.1.x86_64.rpm",
+      "what": "Download Tesseract for the AppImage.",
+      "at": "pyproject.toml:334"
+    },
+    {
+      "caller": ".github/workflows/cicd.yaml:95",
+      "to": "GitHub",
+      "kind": "HTTPS",
+      "method": "GET",
+      "path": "/tesseract-ocr/tessdata_fast/raw/main/chi_sim.traineddata",
+      "what": "Download the Chinese data for the Windows tests.",
+      "at": ".github/workflows/cicd.yaml:95"
+    },
+    {
+      "caller": ".github/workflows/cicd.yaml:97",
+      "to": "GitHub",
+      "kind": "HTTPS",
+      "method": "GET",
+      "path": "/tesseract-ocr/tessdata_fast/raw/main/jpn.traineddata",
+      "what": "Download the Japanese data for the Windows tests.",
+      "at": ".github/workflows/cicd.yaml:97"
+    },
+    {
+      "caller": ".github/workflows/cicd.yaml:84",
+      "to": "Homebrew",
+      "kind": "subprocess",
+      "what": "Install Tesseract on the macOS test machine.",
+      "at": ".github/workflows/cicd.yaml:84"
+    },
+    {
+      "caller": ".github/workflows/cicd.yaml:260",
+      "to": "Coveralls",
+      "kind": "action",
+      "what": "Close the parallel uploads of the coverage.",
+      "at": ".github/workflows/cicd.yaml:260"
+    },
+    {
+      "caller": ".github/actions/draft-release/action.yaml:48",
+      "to": "GitHub",
+      "kind": "subprocess",
+      "what": "Update the notes of a draft that exists.",
+      "at": ".github/actions/draft-release/action.yaml:48"
+    },
+    {
+      "caller": ".github/workflows/action-updater.yaml:24",
+      "to": "GitHub",
+      "kind": "action",
+      "what": "Compare the pinned actions with their releases and push the new versions.",
+      "at": ".github/workflows/action-updater.yaml:24"
+    },
+    {
+      "caller": ".github/actions/setup-python-uv/action.yaml:19",
+      "to": "PyPI",
+      "kind": "subprocess",
+      "what": "Install the locked packages.",
+      "at": ".github/actions/setup-python-uv/action.yaml:19"
+    },
+    {
+      "caller": "bundle/deps.py:85",
+      "to": "Default desktop programs",
+      "kind": "subprocess",
+      "what": "Open the page of the releases on the test machine.",
+      "at": "bundle/deps.py:85"
+    },
+    {
+      "caller": "normcap/positioning/handlers/window_calls.py:78",
+      "to": "Wayland window managers",
+      "kind": "D-Bus",
+      "what": "Look for the Window Calls extension.",
+      "at": "normcap/positioning/handlers/window_calls.py:78"
+    },
+    {
+      "caller": "normcap/positioning/handlers/window_calls.py:109",
+      "to": "Wayland window managers",
+      "kind": "D-Bus",
+      "method": "List",
+      "path": "org.gnome.Shell.Extensions.Windows",
+      "what": "List the open windows to find the overlay.",
+      "at": "normcap/positioning/handlers/window_calls.py:109"
+    },
+    {
+      "caller": "normcap/positioning/handlers/kscript.py:152",
+      "to": "Wayland window managers",
+      "kind": "D-Bus",
+      "method": "start",
+      "path": "org.kde.kwin.Scripting",
+      "what": "Start the loaded KWin script.",
+      "at": "normcap/positioning/handlers/kscript.py:152"
     }
   ],
-  "stores": {},
+  "stores": {
+    "Settings": {
+      "kind": "QSettings: registry, plist or INI file; settings.ini beside the portable Windows app",
+      "declared_in": "normcap/gui/settings.py:181",
+      "reads": [
+        "normcap/gui/application.py:122",
+        "normcap/gui/application.py:202",
+        "normcap/gui/application.py:342",
+        "normcap/gui/application.py:351",
+        "normcap/gui/application.py:365",
+        "normcap/gui/application.py:515",
+        "normcap/gui/window.py:166",
+        "normcap/gui/application.py:135",
+        "normcap/gui/application.py:154",
+        "normcap/gui/application.py:279",
+        "normcap/gui/application.py:284",
+        "normcap/gui/application.py:344",
+        "normcap/gui/application.py:353",
+        "normcap/gui/application.py:479",
+        "normcap/gui/window.py:207",
+        "normcap/gui/menu_button.py:116",
+        "normcap/gui/menu_button.py:232",
+        "normcap/gui/menu_button.py:249",
+        "normcap/gui/menu_button.py:263",
+        "normcap/gui/menu_button.py:282",
+        "normcap/gui/menu_button.py:303",
+        "normcap/gui/menu_button.py:312",
+        "normcap/gui/menu_button.py:338",
+        "normcap/gui/settings.py:198",
+        "normcap/gui/settings.py:204",
+        "normcap/gui/settings.py:246"
+      ],
+      "writes": [
+        "normcap/gui/settings.py:217",
+        "normcap/gui/settings.py:237",
+        "normcap/gui/settings.py:268",
+        "normcap/gui/application.py:161",
+        "normcap/gui/application.py:208",
+        "normcap/gui/application.py:299",
+        "normcap/gui/application.py:428",
+        "normcap/gui/application.py:487",
+        "normcap/gui/menu_button.py:167",
+        "normcap/gui/menu_button.py:174",
+        "normcap/gui/menu_button.py:183",
+        "normcap/gui/application.py:163",
+        "normcap/gui/settings.py:206",
+        "normcap/gui/settings.py:250",
+        "normcap/gui/settings.py:253",
+        "normcap/gui/settings.py:199",
+        "normcap/gui/settings.py:207"
+      ]
+    },
+    "Tesseract language files": {
+      "kind": "*.traineddata files in the tessdata folder of the user configuration (packaged apps)",
+      "declared_in": "normcap/system/info.py:200",
+      "reads": [
+        "normcap/gui/language_manager.py:181",
+        "normcap/environment.py:64",
+        "normcap/detection/ocr/models.py:70"
+      ],
+      "writes": [
+        "normcap/environment.py:76",
+        "normcap/gui/language_manager.py:126",
+        "normcap/gui/language_manager.py:163"
+      ]
+    },
+    "Application log": {
+      "kind": "text file chosen with --log-file; normcap.log on the Windows desktop at a detailed level",
+      "declared_in": "normcap/logger_config.py:53",
+      "reads": [],
+      "writes": [
+        "normcap/logger_config.py:57"
+      ]
+    },
+    "Debug images": {
+      "kind": "PNG, TIF and PDF files in the normcap folder of the temporary directory, only at debug level",
+      "declared_in": "normcap/gui/utils.py:28",
+      "reads": [],
+      "writes": [
+        "normcap/gui/utils.py:35",
+        "normcap/detection/ocr/recognize.py:32",
+        "normcap/detection/ocr/tesseract.py:118"
+      ]
+    },
+    "Notification result files": {
+      "kind": "normcap_result.vcf, .ics and .txt in a temporary directory",
+      "declared_in": "normcap/gui/notification_utils.py:32",
+      "reads": [],
+      "writes": [
+        "normcap/gui/notification_utils.py:80",
+        "normcap/gui/notification_utils.py:86",
+        "normcap/gui/notification_utils.py:90"
+      ]
+    },
+    "Interface translations": {
+      "kind": "gettext catalogues: .po in the repository, .mo compiled before packaging",
+      "declared_in": "normcap/gui/localization.py:8",
+      "reads": [
+        "normcap/gui/localization.py:6"
+      ],
+      "writes": [
+        "bundle/l10n.py:86",
+        "bundle/l10n.py:117",
+        "bundle/l10n.py:131"
+      ]
+    },
+    "Native packages": {
+      "kind": "NormCap-<version> msi, zip, dmg and AppImage files in the bundle folder",
+      "declared_in": "bundle/platforms/utils.py:56",
+      "reads": [
+        ".github/actions/draft-release/action.yaml:64",
+        ".github/workflows/cicd.yaml:337"
+      ],
+      "writes": [
+        "bundle/platforms/utils.py:60"
+      ]
+    }
+  },
   "config": [
     {
-      "name": "Tessdata path override",
-      "at": "normcap/system/info.py:203"
+      "key": "TESSDATA_PREFIX",
+      "declared_in": [
+        ".github/workflows/cicd.yaml:101"
+      ],
+      "reads": [
+        "normcap/system/info.py:203",
+        "normcap/system/info.py:364"
+      ],
+      "note": "Parent folder of tessdata, used only outside packaged builds and only when it holds *.traineddata files."
     },
     {
-      "name": "Recognition toggles",
-      "at": "normcap/gui/application.py:341"
+      "key": "detect-codes, detect-text",
+      "declared_in": [
+        "normcap/gui/settings.py:57",
+        "normcap/gui/settings.py:67"
+      ],
+      "reads": [
+        "normcap/gui/application.py:342",
+        "normcap/gui/application.py:344"
+      ],
+      "note": "Turn code detection and OCR on or off."
     },
     {
-      "name": "Input and output options",
-      "at": "normcap/argparser.py:96"
+      "key": "language",
+      "declared_in": [
+        "normcap/gui/settings.py:34"
+      ],
+      "reads": [
+        "normcap/gui/application.py:351",
+        "normcap/gui/application.py:479"
+      ],
+      "note": "Languages for OCR; a language that is not installed is dropped."
+    },
+    {
+      "key": "parse-text",
+      "declared_in": [
+        "normcap/gui/settings.py:44"
+      ],
+      "reads": [
+        "normcap/gui/application.py:353",
+        "normcap/gui/window.py:207"
+      ],
+      "note": "Format the text by its type or return it as read."
+    },
+    {
+      "key": "notification",
+      "declared_in": [
+        "normcap/gui/settings.py:77"
+      ],
+      "reads": [
+        "normcap/gui/application.py:365"
+      ],
+      "note": "Show a notification after the recognition."
+    },
+    {
+      "key": "tray",
+      "declared_in": [
+        "normcap/gui/settings.py:87"
+      ],
+      "reads": [
+        "normcap/gui/application.py:135",
+        "normcap/gui/application.py:515"
+      ],
+      "note": "Stay in the system tray after a capture."
+    },
+    {
+      "key": "update",
+      "declared_in": [
+        "normcap/gui/settings.py:97"
+      ],
+      "reads": [
+        "normcap/gui/application.py:284"
+      ],
+      "note": "Look for a new version; off by default."
+    },
+    {
+      "key": "show-introduction",
+      "declared_in": [
+        "normcap/gui/settings.py:127"
+      ],
+      "reads": [
+        "normcap/gui/application.py:122"
+      ],
+      "note": "Open the introduction at the start."
+    },
+    {
+      "key": "color",
+      "declared_in": [
+        "normcap/gui/settings.py:24"
+      ],
+      "reads": [
+        "normcap/gui/window.py:166"
+      ],
+      "note": "Accent of the overlay."
+    },
+    {
+      "key": "current-version, has-screenshot-permission, last-update-check",
+      "declared_in": [
+        "normcap/gui/settings.py:107",
+        "normcap/gui/settings.py:117",
+        "normcap/gui/settings.py:137"
+      ],
+      "reads": [
+        "normcap/gui/settings.py:246",
+        "normcap/gui/application.py:202",
+        "normcap/gui/application.py:279"
+      ],
+      "note": "State the app keeps for itself in the same store: they have no command line option."
+    },
+    {
+      "key": "Input and output options",
+      "declared_in": [
+        "normcap/argparser.py:96",
+        "normcap/argparser.py:101",
+        "normcap/argparser.py:106",
+        "normcap/argparser.py:115",
+        "normcap/argparser.py:121"
+      ],
+      "reads": [
+        "normcap/gui/application.py:110",
+        "normcap/gui/application.py:112",
+        "normcap/gui/application.py:113",
+        "normcap/gui/application.py:114",
+        "normcap/gui/application.py:130"
+      ],
+      "note": "Command line only: they are not saved."
+    },
+    {
+      "key": "XDG_SESSION_TYPE, WAYLAND_DISPLAY",
+      "declared_in": [
+        ".github/workflows/cicd.yaml:76"
+      ],
+      "reads": [
+        "normcap/system/info.py:110",
+        "normcap/system/info.py:111",
+        "normcap/logger_config.py:29"
+      ],
+      "note": "Tell Wayland from X11, which decides the capture and clipboard methods."
+    },
+    {
+      "key": "XDG_CURRENT_DESKTOP, KDE_FULL_SESSION, DESKTOP_SESSION, GNOME_DESKTOP_SESSION_ID, HYPRLAND_INSTANCE_SIGNATURE",
+      "declared_in": [
+        "normcap/system/info.py:116"
+      ],
+      "reads": [
+        "normcap/system/info.py:118",
+        "normcap/system/info.py:119",
+        "normcap/system/info.py:120",
+        "normcap/system/info.py:121",
+        "normcap/system/info.py:122"
+      ],
+      "note": "Name the desktop environment."
+    },
+    {
+      "key": "APPIMAGE, FLATPAK_ID",
+      "declared_in": [
+        "normcap/system/info.py:99"
+      ],
+      "reads": [
+        "normcap/system/info.py:100",
+        "normcap/system/info.py:243"
+      ],
+      "note": "Set by the package format; they decide the paths and the source of the language files."
+    },
+    {
+      "key": "XDG_CONFIG_HOME, LOCALAPPDATA, APPDATA",
+      "declared_in": [
+        "normcap/system/info.py:23"
+      ],
+      "reads": [
+        "normcap/system/info.py:33",
+        "normcap/system/info.py:35",
+        "normcap/system/info.py:40"
+      ],
+      "note": "Folder of the user configuration."
+    },
+    {
+      "key": "XDG_RUNTIME_DIR",
+      "declared_in": [
+        "normcap/gui/notification_utils.py:24"
+      ],
+      "reads": [
+        "normcap/gui/notification_utils.py:27"
+      ],
+      "note": "Folder of the result files in the Flatpak."
+    },
+    {
+      "key": "NORMCAP_DEV",
+      "declared_in": [
+        "normcap/__init__.py:14"
+      ],
+      "reads": [
+        "normcap/__init__.py:14"
+      ],
+      "note": "Gives a development copy its own application id."
+    },
+    {
+      "key": "QT_QPA_PLATFORM, XCURSOR_SIZE, LD_PRELOAD, PATH",
+      "declared_in": [
+        "normcap/environment.py:12"
+      ],
+      "reads": [
+        "normcap/environment.py:14",
+        "normcap/environment.py:19",
+        "normcap/environment.py:29",
+        "normcap/environment.py:44"
+      ],
+      "note": "Adjusted at the start for Wayland, the Flatpak and the AppImage."
+    },
+    {
+      "key": "NormCap FTPS server and its account",
+      "declared_in": [
+        ".github/workflows/cicd.yaml:333"
+      ],
+      "reads": [
+        ".github/workflows/cicd.yaml:333"
+      ],
+      "note": "Repository secrets for the upload of the Windows packages."
+    },
+    {
+      "key": "WEBGO_FTP_HOST",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/cicd.yaml:333"
+      ],
+      "reads": [
+        ".github/workflows/cicd.yaml:333"
+      ]
+    },
+    {
+      "key": "WEBGO_FTP_USER",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/cicd.yaml:334"
+      ],
+      "reads": [
+        ".github/workflows/cicd.yaml:334"
+      ]
+    },
+    {
+      "key": "WEBGO_FTP_PASS",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/cicd.yaml:335"
+      ],
+      "reads": [
+        ".github/workflows/cicd.yaml:335"
+      ]
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/cicd.yaml:119",
+        ".github/workflows/cicd.yaml:184",
+        ".github/workflows/cicd.yaml:225",
+        ".github/workflows/cicd.yaml:262",
+        ".github/workflows/cicd.yaml:323",
+        ".github/workflows/cicd.yaml:395"
+      ],
+      "reads": [
+        ".github/workflows/cicd.yaml:119",
+        ".github/workflows/cicd.yaml:184",
+        ".github/workflows/cicd.yaml:225",
+        ".github/workflows/cicd.yaml:262",
+        ".github/workflows/cicd.yaml:323",
+        ".github/workflows/cicd.yaml:395"
+      ]
+    },
+    {
+      "key": "XDG_SESSION_TYPE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/cicd.yaml:76"
+      ],
+      "reads": [
+        "normcap/system/info.py:110",
+        "normcap/system/info.py:286",
+        "normcap/logger_config.py:29",
+        "bundle/deps.py:44"
+      ]
+    },
+    {
+      "key": "WAYLAND_DISPLAY",
+      "kind": "environment variable",
+      "declared_in": [
+        "normcap/system/info.py:111"
+      ],
+      "reads": [
+        "normcap/system/info.py:111",
+        "normcap/system/info.py:287",
+        "normcap/logger_config.py:30",
+        "bundle/deps.py:45"
+      ]
+    },
+    {
+      "key": "XDG_CURRENT_DESKTOP",
+      "kind": "environment variable",
+      "declared_in": [
+        "normcap/system/info.py:119"
+      ],
+      "reads": [
+        "normcap/system/info.py:119",
+        "normcap/system/info.py:219",
+        "normcap/system/info.py:251",
+        "normcap/system/info.py:265",
+        "normcap/system/info.py:316"
+      ]
+    },
+    {
+      "key": "DESKTOP_SESSION",
+      "kind": "environment variable",
+      "declared_in": [
+        "normcap/system/info.py:120"
+      ],
+      "reads": [
+        "normcap/system/info.py:120",
+        "normcap/system/info.py:233",
+        "normcap/system/info.py:266"
+      ]
+    },
+    {
+      "key": "KDE_FULL_SESSION",
+      "kind": "environment variable",
+      "declared_in": [
+        "normcap/system/info.py:118"
+      ],
+      "reads": [
+        "normcap/system/info.py:118",
+        "normcap/system/info.py:234",
+        "normcap/system/info.py:264"
+      ]
+    },
+    {
+      "key": "GNOME_DESKTOP_SESSION_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        "normcap/system/info.py:121"
+      ],
+      "reads": [
+        "normcap/system/info.py:121",
+        "normcap/system/info.py:220",
+        "normcap/system/info.py:267",
+        "normcap/system/info.py:315"
+      ]
+    },
+    {
+      "key": "HYPRLAND_INSTANCE_SIGNATURE",
+      "kind": "environment variable",
+      "declared_in": [
+        "normcap/system/info.py:122"
+      ],
+      "reads": [
+        "normcap/system/info.py:122"
+      ]
+    },
+    {
+      "key": "XDG_CONFIG_HOME",
+      "kind": "environment variable",
+      "declared_in": [
+        "normcap/system/info.py:40"
+      ],
+      "reads": [
+        "normcap/system/info.py:40"
+      ]
+    },
+    {
+      "key": "LOCALAPPDATA",
+      "kind": "environment variable",
+      "declared_in": [
+        "normcap/system/info.py:33"
+      ],
+      "reads": [
+        "normcap/system/info.py:33"
+      ]
+    },
+    {
+      "key": "APPDATA",
+      "kind": "environment variable",
+      "declared_in": [
+        "normcap/system/info.py:35"
+      ],
+      "reads": [
+        "normcap/system/info.py:35"
+      ]
+    },
+    {
+      "key": "APPIMAGE",
+      "kind": "environment variable",
+      "declared_in": [
+        "normcap/system/info.py:100"
+      ],
+      "reads": [
+        "normcap/system/info.py:100"
+      ]
+    },
+    {
+      "key": "FLATPAK_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        "normcap/system/info.py:243"
+      ],
+      "reads": [
+        "normcap/system/info.py:243"
+      ]
+    },
+    {
+      "key": "PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        "README.md:135"
+      ],
+      "reads": [
+        "normcap/environment.py:29"
+      ]
+    },
+    {
+      "key": "LD_PRELOAD",
+      "kind": "environment variable",
+      "declared_in": [
+        "normcap/environment.py:44"
+      ],
+      "reads": [
+        "normcap/environment.py:44"
+      ]
+    },
+    {
+      "key": "XCURSOR_SIZE",
+      "kind": "environment variable",
+      "declared_in": [
+        "normcap/environment.py:14"
+      ],
+      "reads": [
+        "normcap/environment.py:14"
+      ]
+    },
+    {
+      "key": "QT_QPA_PLATFORM",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/cicd.yaml:78",
+        ".env.test:5"
+      ],
+      "reads": [
+        "normcap/environment.py:19"
+      ]
+    },
+    {
+      "key": "LD_LIBRARY_PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        "pyproject.toml:356"
+      ],
+      "reads": [
+        "normcap/system/info.py:365"
+      ]
+    },
+    {
+      "key": "APP_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        "normcap/system/info.py:366"
+      ],
+      "reads": [
+        "normcap/system/info.py:366"
+      ]
+    },
+    {
+      "key": "DESKTOP_STARTUP_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        "normcap/system/info.py:367"
+      ],
+      "reads": [
+        "normcap/system/info.py:367"
+      ]
+    },
+    {
+      "key": "GITHUB_ACTIONS",
+      "kind": "environment variable",
+      "declared_in": [
+        "tests/tests_gui/test_downloader.py:11"
+      ],
+      "reads": [
+        "tests/tests_gui/test_downloader.py:11",
+        "tests/tests_gui/test_update_check.py:13",
+        "tests/tests_gui/test_update_check.py:39",
+        "tests/tests_gui/test_update_check.py:72",
+        "tests/tests_screenshot/test_handlers/test_dbus_portal.py:13",
+        "tests/tests_screenshot/test_handlers/test_dbus_portal.py:40"
+      ]
+    },
+    {
+      "key": "GITHUB_ENV",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/cicd.yaml:76"
+      ],
+      "reads": [
+        ".github/workflows/cicd.yaml:76",
+        ".github/workflows/cicd.yaml:77",
+        ".github/workflows/cicd.yaml:78"
+      ]
+    },
+    {
+      "key": "SOURCE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/cicd.yaml:169"
+      ],
+      "reads": [
+        ".github/workflows/cicd.yaml:175"
+      ]
+    },
+    {
+      "key": "TAG",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/actions/draft-release/action.yaml:36"
+      ],
+      "reads": [
+        ".github/actions/draft-release/action.yaml:47",
+        ".github/actions/draft-release/action.yaml:48",
+        ".github/actions/draft-release/action.yaml:54",
+        ".github/actions/draft-release/action.yaml:66"
+      ]
+    },
+    {
+      "key": "TITLE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/actions/draft-release/action.yaml:37"
+      ],
+      "reads": [
+        ".github/actions/draft-release/action.yaml:55"
+      ]
+    },
+    {
+      "key": "BODY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/actions/draft-release/action.yaml:38"
+      ],
+      "reads": [
+        ".github/actions/draft-release/action.yaml:43"
+      ]
+    },
+    {
+      "key": "PRERELEASE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/actions/draft-release/action.yaml:39"
+      ],
+      "reads": [
+        ".github/actions/draft-release/action.yaml:51"
+      ]
+    },
+    {
+      "key": "ARTIFACTS",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/actions/draft-release/action.yaml:40"
+      ],
+      "reads": [
+        ".github/actions/draft-release/action.yaml:64"
+      ]
+    },
+    {
+      "key": "WORKFLOW_SECRET",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/action-updater.yaml:21",
+        ".github/workflows/action-updater.yaml:26"
+      ],
+      "reads": [
+        ".github/workflows/action-updater.yaml:21",
+        ".github/workflows/action-updater.yaml:26"
+      ]
     }
   ],
   "gaps": [
     {
-      "what": "Capture and clipboard behavior depend on the desktop session.",
-      "why": "Screen-capture and clipboard handlers are chosen per platform. Screen-recording permissions and language data are external prerequisites."
+      "what": "Which capture, clipboard, notification and positioning method is used on a given desktop.",
+      "why": "Each family tries its handlers in a fixed order (normcap/screenshot/main.py:115, normcap/clipboard/main.py:74, normcap/notification/main.py:100, normcap/positioning/main.py:102) and keeps the first that fits the session, its programs and its permissions. All handlers are listed here; only a run on that desktop shows the chosen one.",
+      "class": "runtime_choice"
+    },
+    {
+      "what": "The calls org.freedesktop.Application.Activate and Open have no effect in the program.",
+      "why": "Both emit the signal activated (normcap/gui/dbus_application_service.py:124 and :159). The application connects only action_activated (normcap/gui/application.py:79), and no other file of normcap/ connects activated.",
+      "class": "dead_code"
+    },
+    {
+      "what": "The build hook of hatch_build.py is not registered.",
+      "why": "pyproject.toml has only [tool.hatch.build] (line 53) and no hooks table, so uv build does not run it and does not compile the translations. The contents of a wheel built by the release job (.github/workflows/cicd.yaml:364) can be checked only with a build.",
+      "class": "dead_code"
+    },
+    {
+      "what": "The recipe of the Flatpak and its update.py are not in the checkout.",
+      "why": "The test job clones them from the flathub/com.github.dynobo.normcap repository (.github/workflows/cicd.yaml:165) and no workflow here publishes to Flathub.",
+      "class": "outside_repository"
+    },
+    {
+      "what": "No HTTP route is served.",
+      "why": "The program listens only on a local socket and on the D-Bus session bus, listed under entry_points.ipc.",
+      "class": "no_http_routes"
+    },
+    {
+      "what": "entry_points.test names two of the test files.",
+      "why": "The suite in tests/ holds unit, interface and integration tests of every package, all started by the same pytest command.",
+      "class": "grouped_test_entries"
+    },
+    {
+      "what": "Three files or functions have no use in the program.",
+      "why": "normcap/gui/wayland_dialog.py holds only a comment about a dialog still to write (line 1). _macos_open_privacy_settings (normcap/screenshot/permissions.py:77) is called only by its tests. tests/tests_detection/detector.py is empty.",
+      "class": "dead_code"
     }
   ]
 }

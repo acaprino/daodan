@@ -1,0 +1,644 @@
+{
+  "languages": [
+    {
+      "path": "server.js",
+      "language": "JavaScript"
+    },
+    {
+      "path": "client/src/App.tsx",
+      "language": "TSX"
+    },
+    {
+      "path": "client/src/utility/searchParser.ts",
+      "language": "TypeScript"
+    },
+    {
+      "path": "client/public/index.html",
+      "language": "HTML"
+    },
+    {
+      "path": "client/src/index.css",
+      "language": "CSS"
+    },
+    {
+      "path": "package.json",
+      "language": "JSON"
+    },
+    {
+      "path": "skaffold.yaml",
+      "language": "YAML"
+    },
+    {
+      "path": ".docker/Dockerfile",
+      "language": "Dockerfile"
+    },
+    {
+      "path": ".dev/build_dev.sh",
+      "language": "Shell"
+    },
+    {
+      "path": ".dev/bookmarks_importer.py",
+      "language": "Python"
+    }
+  ],
+  "excluded": [
+    {
+      "path": "README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "why": "documentation"
+    },
+    {
+      "path": "LICENSE.md",
+      "why": "documentation"
+    },
+    {
+      "path": ".dev/DEV_GUIDELINES.md",
+      "why": "documentation"
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/bug_report.md",
+      "why": "documentation"
+    },
+    {
+      "path": ".github/apps.png",
+      "why": "binary"
+    },
+    {
+      "path": ".github/bookmarks.png",
+      "why": "binary"
+    },
+    {
+      "path": ".github/home.png",
+      "why": "binary"
+    },
+    {
+      "path": ".github/settings.png",
+      "why": "binary"
+    },
+    {
+      "path": ".github/themes.png",
+      "why": "binary"
+    },
+    {
+      "path": "client/public/icons/",
+      "why": "binary"
+    },
+    {
+      "path": "client/src/assets/fonts/Roboto/",
+      "why": "binary"
+    }
+  ],
+  "units": [
+    {
+      "name": "flame",
+      "kind": "npm-package",
+      "root": ".",
+      "manifest": "package.json",
+      "source_roots": [
+        "controllers",
+        "db",
+        "middleware",
+        "models",
+        "routes",
+        "utils",
+        ".dev"
+      ],
+      "depends_on": [],
+      "config": {
+        "entry_files": [
+          "server.js",
+          "api.js",
+          ".dev/bookmarks_importer.py"
+        ]
+      }
+    },
+    {
+      "name": "client",
+      "kind": "npm-package",
+      "root": "client",
+      "manifest": "client/package.json",
+      "source_roots": [
+        "client/src",
+        "client/public"
+      ],
+      "depends_on": [],
+      "config": {
+        "tsconfig": [
+          "client/tsconfig.json"
+        ],
+        "entry_files": [
+          "client/src/index.tsx",
+          "client/public/index.html"
+        ]
+      }
+    }
+  ],
+  "workspace": null,
+  "toolchains": [
+    {
+      "tool": "node",
+      "version": "20-alpine",
+      "declared_in": ".docker/Dockerfile"
+    },
+    {
+      "tool": "node",
+      "version": "20-alpine",
+      "declared_in": ".docker/Dockerfile.multiarch"
+    },
+    {
+      "tool": "node",
+      "version": "lts-alpine",
+      "declared_in": ".docker/Dockerfile.dev"
+    },
+    {
+      "tool": "python3",
+      "version": "3",
+      "declared_in": ".docker/Dockerfile"
+    }
+  ],
+  "dependencies": [
+    {
+      "unit": "flame",
+      "name": "@kubernetes/client-node",
+      "declared": "^0.15.1",
+      "resolved": "0.15.1",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "flame",
+      "name": "@types/express",
+      "declared": "^4.17.13",
+      "resolved": "4.17.13",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "flame",
+      "name": "axios",
+      "declared": "^0.24.0",
+      "resolved": "0.24.0",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "flame",
+      "name": "concurrently",
+      "declared": "^6.3.0",
+      "resolved": "6.3.0",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "flame",
+      "name": "docker-secret",
+      "declared": "^1.2.4",
+      "resolved": "1.2.4",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "flame",
+      "name": "dotenv",
+      "declared": "^10.0.0",
+      "resolved": "10.0.0",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "flame",
+      "name": "express",
+      "declared": "^4.17.1",
+      "resolved": "4.18.2",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "flame",
+      "name": "jsonwebtoken",
+      "declared": "^8.5.1",
+      "resolved": "8.5.1",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "flame",
+      "name": "multer",
+      "declared": "^1.4.3",
+      "resolved": "1.4.3",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "flame",
+      "name": "node-schedule",
+      "declared": "^2.0.0",
+      "resolved": "2.0.0",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "flame",
+      "name": "sequelize",
+      "declared": "^6.9.0",
+      "resolved": "6.9.0",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "flame",
+      "name": "sqlite3",
+      "declared": "^6.0.1",
+      "resolved": "6.0.1",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "flame",
+      "name": "umzug",
+      "declared": "^2.3.0",
+      "resolved": "2.3.0",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "flame",
+      "name": "ws",
+      "declared": "^8.2.3",
+      "resolved": "8.13.0",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "flame",
+      "name": "nodemon",
+      "declared": "^2.0.14",
+      "resolved": "2.0.14",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "client",
+      "name": "@mdi/js",
+      "declared": "^6.4.95",
+      "resolved": "6.4.95",
+      "scope": "runtime",
+      "declared_in": "client/package.json"
+    },
+    {
+      "unit": "client",
+      "name": "@mdi/react",
+      "declared": "^1.5.0",
+      "resolved": "1.5.0",
+      "scope": "runtime",
+      "declared_in": "client/package.json"
+    },
+    {
+      "unit": "client",
+      "name": "@testing-library/jest-dom",
+      "declared": "^5.15.0",
+      "resolved": "5.15.0",
+      "scope": "runtime",
+      "declared_in": "client/package.json"
+    },
+    {
+      "unit": "client",
+      "name": "@testing-library/react",
+      "declared": "^12.1.2",
+      "resolved": "12.1.2",
+      "scope": "runtime",
+      "declared_in": "client/package.json"
+    },
+    {
+      "unit": "client",
+      "name": "@testing-library/user-event",
+      "declared": "^13.5.0",
+      "resolved": "13.5.0",
+      "scope": "runtime",
+      "declared_in": "client/package.json"
+    },
+    {
+      "unit": "client",
+      "name": "@types/jest",
+      "declared": "^27.0.2",
+      "resolved": "27.0.2",
+      "scope": "runtime",
+      "declared_in": "client/package.json"
+    },
+    {
+      "unit": "client",
+      "name": "@types/node",
+      "declared": "^16.11.6",
+      "resolved": "16.11.6",
+      "scope": "runtime",
+      "declared_in": "client/package.json"
+    },
+    {
+      "unit": "client",
+      "name": "@types/react",
+      "declared": "^17.0.34",
+      "resolved": "17.0.34",
+      "scope": "runtime",
+      "declared_in": "client/package.json"
+    },
+    {
+      "unit": "client",
+      "name": "@types/react-beautiful-dnd",
+      "declared": "^13.1.2",
+      "resolved": "13.1.2",
+      "scope": "runtime",
+      "declared_in": "client/package.json"
+    },
+    {
+      "unit": "client",
+      "name": "@types/react-dom",
+      "declared": "^17.0.11",
+      "resolved": "17.0.11",
+      "scope": "runtime",
+      "declared_in": "client/package.json"
+    },
+    {
+      "unit": "client",
+      "name": "@types/react-redux",
+      "declared": "^7.1.20",
+      "resolved": "7.1.20",
+      "scope": "runtime",
+      "declared_in": "client/package.json"
+    },
+    {
+      "unit": "client",
+      "name": "@types/react-router-dom",
+      "declared": "^5.1.7",
+      "resolved": "5.1.7",
+      "scope": "runtime",
+      "declared_in": "client/package.json"
+    },
+    {
+      "unit": "client",
+      "name": "axios",
+      "declared": "^0.24.0",
+      "resolved": "0.24.0",
+      "scope": "runtime",
+      "declared_in": "client/package.json"
+    },
+    {
+      "unit": "client",
+      "name": "external-svg-loader",
+      "declared": "^1.3.4",
+      "resolved": "1.3.4",
+      "scope": "runtime",
+      "declared_in": "client/package.json"
+    },
+    {
+      "unit": "client",
+      "name": "http-proxy-middleware",
+      "declared": "^2.0.1",
+      "resolved": "2.0.6",
+      "scope": "runtime",
+      "declared_in": "client/package.json"
+    },
+    {
+      "unit": "client",
+      "name": "jwt-decode",
+      "declared": "^3.1.2",
+      "resolved": "3.1.2",
+      "scope": "runtime",
+      "declared_in": "client/package.json"
+    },
+    {
+      "unit": "client",
+      "name": "react",
+      "declared": "^17.0.2",
+      "resolved": "17.0.2",
+      "scope": "runtime",
+      "declared_in": "client/package.json"
+    },
+    {
+      "unit": "client",
+      "name": "react-beautiful-dnd",
+      "declared": "^13.1.0",
+      "resolved": "13.1.0",
+      "scope": "runtime",
+      "declared_in": "client/package.json"
+    },
+    {
+      "unit": "client",
+      "name": "react-dom",
+      "declared": "^17.0.2",
+      "resolved": "17.0.2",
+      "scope": "runtime",
+      "declared_in": "client/package.json"
+    },
+    {
+      "unit": "client",
+      "name": "react-redux",
+      "declared": "^7.2.6",
+      "resolved": "7.2.6",
+      "scope": "runtime",
+      "declared_in": "client/package.json"
+    },
+    {
+      "unit": "client",
+      "name": "react-router-dom",
+      "declared": "^5.2.0",
+      "resolved": "5.2.0",
+      "scope": "runtime",
+      "declared_in": "client/package.json"
+    },
+    {
+      "unit": "client",
+      "name": "react-scripts",
+      "declared": "^5.0.1",
+      "resolved": "5.0.1",
+      "scope": "runtime",
+      "declared_in": "client/package.json"
+    },
+    {
+      "unit": "client",
+      "name": "redux",
+      "declared": "^4.1.2",
+      "resolved": "4.1.2",
+      "scope": "runtime",
+      "declared_in": "client/package.json"
+    },
+    {
+      "unit": "client",
+      "name": "redux-devtools-extension",
+      "declared": "^2.13.9",
+      "resolved": "2.13.9",
+      "scope": "runtime",
+      "declared_in": "client/package.json"
+    },
+    {
+      "unit": "client",
+      "name": "redux-thunk",
+      "declared": "^2.4.0",
+      "resolved": "2.4.0",
+      "scope": "runtime",
+      "declared_in": "client/package.json"
+    },
+    {
+      "unit": "client",
+      "name": "skycons-ts",
+      "declared": "^0.2.0",
+      "resolved": "0.2.0",
+      "scope": "runtime",
+      "declared_in": "client/package.json"
+    },
+    {
+      "unit": "client",
+      "name": "typescript",
+      "declared": "^4.4.4",
+      "resolved": "4.4.4",
+      "scope": "runtime",
+      "declared_in": "client/package.json"
+    },
+    {
+      "unit": "client",
+      "name": "web-vitals",
+      "declared": "^2.1.2",
+      "resolved": "2.1.2",
+      "scope": "runtime",
+      "declared_in": "client/package.json"
+    },
+    {
+      "unit": "client",
+      "name": "prettier",
+      "declared": "^2.4.1",
+      "resolved": "2.4.1",
+      "scope": "dev",
+      "declared_in": "client/package.json"
+    }
+  ],
+  "frameworks": [
+    {
+      "name": "Express",
+      "unit": "flame",
+      "evidence": "api.js#L2"
+    },
+    {
+      "name": "Sequelize",
+      "unit": "flame",
+      "evidence": "db/index.js#L1"
+    },
+    {
+      "name": "React",
+      "unit": "client",
+      "evidence": "client/src/index.tsx#L1"
+    },
+    {
+      "name": "Create React App",
+      "unit": "client",
+      "evidence": "client/package.json#L26"
+    },
+    {
+      "name": "Redux",
+      "unit": "client",
+      "evidence": "client/src/store/store.ts#L1"
+    },
+    {
+      "name": "React Router",
+      "unit": "client",
+      "evidence": "client/src/App.tsx#L2"
+    },
+    {
+      "name": "Jest",
+      "unit": "client",
+      "evidence": "client/package.json#L35"
+    }
+  ],
+  "services": [
+    {
+      "name": "SQLite",
+      "kind": "database",
+      "evidence": "db/index.js#L11"
+    },
+    {
+      "name": "Docker Engine",
+      "kind": "container",
+      "evidence": "controllers/apps/docker/useDocker.js#L23"
+    },
+    {
+      "name": "Kubernetes API",
+      "kind": "container",
+      "evidence": "controllers/apps/docker/useKubernetes.js#L14"
+    },
+    {
+      "name": "WeatherAPI",
+      "kind": "http",
+      "evidence": "utils/getExternalWeather.js#L11"
+    },
+    {
+      "name": "GitHub",
+      "kind": "http",
+      "evidence": "client/src/utility/checkVersion.ts#L8"
+    },
+    {
+      "name": "Docker Hub",
+      "kind": "registry",
+      "evidence": ".dev/build_latest.sh#L2"
+    },
+    {
+      "name": "Search providers",
+      "kind": "http",
+      "evidence": "client/src/utility/searchQueries.json#L4"
+    }
+  ],
+  "connections": [
+    {
+      "kind": "http-route",
+      "key": "HTTP /api/*, /uploads/*, and WS /socket",
+      "provided_by": [
+        "flame"
+      ],
+      "used_by": [
+        "client"
+      ],
+      "evidence": [
+        "api.js#L9",
+        "api.js#L18",
+        "Socket.js#L7",
+        "client/src/setupProxy.js#L4",
+        "client/src/setupProxy.js#L8",
+        "client/src/setupProxy.js#L12"
+      ]
+    }
+  ],
+  "needs": {
+    "container": false,
+    "reason": ""
+  },
+  "traps": [
+    "Two independent npm packages (root package.json and client/package.json) each carry their own package-lock.json with no npm workspaces declaration; root scripts orchestrate client via cd client and npm start --prefix client.",
+    "Root package.json declares \"main\": \"index.js\" which does not exist; the actual server entrypoint is server.js (package.json#L7).",
+    "Root package.json declares \"license\": \"ISC\" while LICENSE.md contains the MIT License.",
+    "Both .env (at repository root, containing PORT, NODE_ENV, VERSION, and a literal PASSWORD) and client/.env (containing REACT_APP_VERSION) are tracked in Git; client/src/utility/checkVersion.ts fetches master/client/.env from GitHub raw content to detect updates.",
+    "skaffold.yaml references dockerfile: Dockerfile.dev and dockerfile: Dockerfile relative to the repository root, whereas the Dockerfiles actually reside in .docker/Dockerfile.dev and .docker/Dockerfile.",
+    "client/package.json declares \"test\": \"react-scripts test\" and lists @testing-library/* and @types/jest under runtime dependencies (standard Create React App layout, alongside typescript and @types/*), yet the repository contains zero test files; root package.json also places @types/express and concurrently under runtime dependencies.",
+    ".docker/Dockerfile, .docker/Dockerfile.multiarch, and .docker/docker-compose.yml hardcode a literal default PASSWORD for the container environment.",
+    "db/utils/slugify.js calls process.env.VERSION.replace(...) with no fallback during server boot (connectDB -> backupDB), so starting server.js without VERSION defined fails immediately.",
+    "utils/init/initSecret.js generates and writes a random 32-byte hex JWT signing secret to data/.secret when process.env.SECRET is unset, while utils/init/initDockerSecrets.js overlays Docker secrets from /run/secrets/ onto process.env.",
+    "controllers/weather/getWather.js has a misspelled filename, and models/Config.js is a legacy model used solely by db/migrations/01_new-config.js to migrate the old SQLite config table into data/config.json before dropping it.",
+    ".dev/bookmarks_importer.py is a standalone experimental Python 3 script with no manifest that writes directly into data/db.sqlite and data/uploads/ and parses HTML with BeautifulSoup(..., 'lxml'), although README.md lists only Pillow and beautifulsoup4.",
+    "k8s/overlays/shokohsc/ is a standalone copy of all Kubernetes manifests rather than a Kustomize overlay referencing ../../base.",
+    ".docker/Dockerfile pins node:20-alpine and installs python3, make, and g++ in the builder stage to compile native sqlite3 bindings, whereas .docker/Dockerfile.dev uses floating node:lts-alpine."
+  ],
+  "cases": [
+    "nested-module",
+    "independent-units",
+    "no-workspace",
+    "locked-versions",
+    "version-in-image",
+    "version-disagree",
+    "dot-folder-facts",
+    "documentation-tree",
+    "binary-file",
+    "test-only-framework",
+    "undeclared-connections",
+    "skaffold-kustomize",
+    "tracked-env"
+  ]
+}

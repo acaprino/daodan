@@ -69,7 +69,7 @@ def declared() -> dict:
     for strategy in analyzer_strategy.strategies():
         d = strategy.descriptor
         analyzers.append({"module": d.indexer, "name": d.name, "languages": list(d.emits_languages),
-                          "container": d.policy.required})
+                          "container": d.needs_container})
         version = d.release or strategy.version()
         if version:
             versions[d.name] = str(version)
@@ -192,6 +192,7 @@ def tree(decl: dict) -> dict:
     for name, file, kind, where, tool, does, fam in B:
         row("s4", "p4", name, "premap/" + file, kind, where, tool, does, fam=fam, declared=name)
     row("s4", "p4", "gitmodules", "premap/gitmodules.py", "lettore", "host", ".gitmodules", "I submodule Git dichiarati.", all=True, declared="gitmodules")
+    row("s4", "p4", "documented-setup", "premap/documented_setup.py", "lettore", "host", "README in Markdown, con la grammatica di Bash", "Propone gli script locali che un README fa lanciare. Li sceglie la persona.", all=True, declared="documented-setup")
     row("s4", "p4", "renovate", "premap/renovate.py", "comando", "container", "Renovate, estrazione locale", "Integra le dichiarazioni dei gestori di pacchetti e i requisiti dei workflow.", all=True, declared="renovate")
     row("s4", "p4", "tecnologie per modulo", "technologies.py", "regola", "host", "Codice nostro", "Assegna a ogni modulo le tecnologie dichiarate nei suoi file, dopo i moduli.", all=True)
     row("s4", "p4", "valutazione degli host", "delegated_tasks/hosts.py", "strumento", "host", "Modello scelto tramite Mukade", "Valuta menzioni e ipotesi dinamiche del catalogo. Riceve solo host, servizio, tipo di indizio, file e riga. Le proposte restano separate dai servizi configurati.", all=True)
@@ -308,6 +309,7 @@ def tree(decl: dict) -> dict:
             "profiles": "se ci sono skaffold.yaml, kustomization.yaml o Chart.yaml",
             "profiles-files": "se ci sono manifest Kubernetes multi-cartella o altri file di profilo dichiarati",
             "buildkit": "se c'è un Dockerfile o Compose con build", "gitmodules": "se c'è .gitmodules",
+            "documented-setup": "se l'inventario contiene uno script .sh o .bash",
             "renovate": "sempre, se c'è il container", "next": "se un package.json dichiara next",
             "react-router": "se un package.json dichiara @react-router/dev o @remix-run/dev", "nuxt": "se un package.json dichiara nuxt",
             "sveltekit": "se un package.json dichiara @sveltejs/kit", "angular": "se un package.json dichiara @angular/core",

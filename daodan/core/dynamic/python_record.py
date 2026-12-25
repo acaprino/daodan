@@ -47,11 +47,279 @@ from __future__ import annotations
 import os
 import sys
 
-VERSION = "1"  # of the sites this file writes: part of the observed edges' resolver
+VERSION = "4"  # of the sites and protocol events this file writes: part of the observed edges' resolver
 TOOL_IDS = (4, 3, 5)
 CALLS = {"CALL", "CALL_KW", "CALL_FUNCTION_EX", "LOAD_SUPER_ATTR"}  # CALL reports their callee
 NOT_CALLS = {"IMPORT_NAME", "IMPORT_FROM", "CALL_INTRINSIC_1", "CALL_INTRINSIC_2"}
 STEPS = 0x20 | 0x80 | 0x200  # CO_GENERATOR, CO_COROUTINE, CO_ASYNC_GENERATOR: a start is a first step
+SQL_METHODS = ("execute", "executemany", "executescript")  # PEP 249 DB-API 2.0 execution methods
+MAX_PROTOCOL = 4096
+_VALUE_WORDS = frozenset({"LIKE", "ILIKE", "GLOB", "REGEXP", "IS"})
+_LIST_WORDS = frozenset({"VALUES", "IN"})
+_TABLE_WORDS = frozenset({"FROM", "JOIN", "INTO", "UPDATE", "TABLE", "VIEW", "WITH", "SELECT", "AS", "ON", "SET"})
+_SKIP_SQL_WORDS = frozenset({
+    "BEGIN", "COMMIT", "END", "ROLLBACK", "SAVEPOINT", "RELEASE", "PRAGMA",
+    "SET", "SHOW", "DEALLOCATE", "DISCARD", "LISTEN", "UNLISTEN", "NOTIFY", "CHECKPOINT",
+})
+_TEST_DIRS = frozenset({"test", "tests", "testing"})
+_TEST_SUFFIXES = ("_test.py", "_test.go", "_test.rs", "test.java", "tests.java")
+_SKIP_PARTS = frozenset({"__pycache__", "node_modules", "target", "build", "dist"})
+_COMPILED_SUFFIXES = (".pyc", ".pyo", ".pyd", ".so", ".dll", ".dylib", ".class")
+_SYSTEM_PREFIXES = ("/proc/", "/sys/", "/dev/", "/etc/", "/usr/", "/lib/", "/var/tmp/", "/tmp/")
+
+
+def is_test_path(rel: str) -> bool:
+    parts = rel.replace("\\", "/").split("/")
+    name = parts[-1].lower()
+    return (
+        any(part.lower() in _TEST_DIRS for part in parts[:-1])
+        or name.startswith("test_")
+        or name.endswith(_TEST_SUFFIXES)
+        or ".test." in name
+        or ".spec." in name
+    )
+
+
+def _dollar_tag(text: str, start: int) -> str | None:
+    """Return the PostgreSQL `$tag$` delimiter starting at `start`, or None when not a dollar-quote."""
+    if text[start] != "$":
+        return None
+    end = start + 1
+    size = len(text)
+    if end < size and text[end] == "$":
+        return "$$"
+    if end >= size or not (text[end].isalpha() or text[end] == "_"):
+        return None
+    while end < size and (text[end].isalnum() or text[end] == "_"):
+        end += 1
+    return text[start:end + 1] if end < size and text[end] == "$" else None
+
+
+def mask_sql(raw: str) -> str:
+    """Strip comments and literal values from a runtime SQL string without regular expressions."""
+    if not raw:
+        return ""
+    text = raw[:8192]
+    size = len(text)
+    out: list[str] = []
+    idx = 0
+    first_word = ""
+    prev_word = ""
+    after_op = False
+    list_depth = 0
+    has_alpha = False
+    while idx < size:
+        ch = text[idx]
+        nxt = text[idx + 1] if idx + 1 < size else ""
+        if ch.isspace():
+            if out and out[-1] != " ":
+                out.append(" ")
+            idx += 1
+            continue
+        if ch == "-" and nxt == "-":
+            nl = text.find("\n", idx + 2)
+            idx = size if nl < 0 else nl + 1
+            if out and out[-1] != " ":
+                out.append(" ")
+            continue
+        if ch == "/" and nxt == "*":
+            end = text.find("*/", idx + 2)
+            idx = size if end < 0 else end + 2
+            if out and out[-1] != " ":
+                out.append(" ")
+            continue
+        if ch == "'":
+            is_e_string = False
+            if out and out[-1] in ("E", "e", "N", "n", "X", "x", "B", "b"):
+                if len(out) == 1 or not (out[-2].isalnum() or out[-2] == "_"):
+                    is_e_string = out[-1] in ("E", "e")
+                    out.pop()
+            idx += 1
+            while idx < size:
+                if text[idx] == "\\":
+                    if idx + 1 < size and text[idx + 1] == "'":
+                        if not is_e_string and prev_word == "ESCAPE" and not (idx + 2 < size and text[idx + 2] == "'"):
+                            idx += 1
+                            continue
+                    idx += 2
+                    continue
+                if text[idx] == "'":
+                    if idx + 1 < size and text[idx + 1] == "'":
+                        idx += 2
+                        continue
+                    idx += 1
+                    break
+                idx += 1
+            out.append("''")
+            after_op = False
+            prev_word = ""
+            continue
+        if ch == "$":
+            tag = _dollar_tag(text, idx)
+            if tag is not None:
+                close = text.find(tag, idx + len(tag))
+                idx = size if close < 0 else close + len(tag)
+                out.append("''")
+                after_op = False
+                prev_word = ""
+                continue
+        if ch == '"':
+            end = idx + 1
+            while end < size:
+                if text[end] == "\\":
+                    end += 2
+                    continue
+                if text[end] == '"':
+                    if end + 1 < size and text[end + 1] == '"':
+                        end += 2
+                        continue
+                    break
+                end += 1
+            look = end + 1
+            while look < size and text[look].isspace():
+                look += 1
+            followed_by_dot = look < size and text[look] == "."
+            preceded_by_dot = bool(out and (out[-1] == "." or (len(out) >= 2 and out[-1] == " " and out[-2] == ".")))
+            as_value = (not preceded_by_dot) and (not followed_by_dot) and (
+                after_op or (list_depth > 0 and prev_word not in _TABLE_WORDS)
+            )
+            if as_value:
+                out.append("''")
+            else:
+                out.append(text[idx:min(end + 1, size)])
+                if any(c.isalpha() for c in text[idx + 1:min(end, size)]):
+                    has_alpha = True
+            idx = min(end + 1, size)
+            after_op = False
+            prev_word = ""
+            continue
+        if ch in ("`", "["):
+            closing = "`" if ch == "`" else "]"
+            end = text.find(closing, idx + 1)
+            end = size - 1 if end < 0 else end
+            out.append(text[idx:end + 1])
+            if any(c.isalpha() for c in text[idx + 1:end]):
+                has_alpha = True
+            idx = end + 1
+            after_op = False
+            prev_word = ""
+            continue
+        if ch.isdigit():
+            end = idx + 1
+            if ch == "0" and end < size and text[end] in ("x", "X"):
+                end += 1
+                while end < size and (text[end].isdigit() or text[end].lower() in "abcdef"):
+                    end += 1
+            else:
+                while end < size and (text[end].isdigit() or text[end] == "."):
+                    end += 1
+            out.append("0")
+            idx = end
+            after_op = False
+            prev_word = ""
+            continue
+        if ch.isalpha() or ch == "_":
+            end = idx + 1
+            while end < size and (text[end].isalnum() or text[end] in ("_", "$")):
+                end += 1
+            word = text[idx:end]
+            upper = word.upper()
+            if not first_word:
+                first_word = upper
+                if first_word in _SKIP_SQL_WORDS:
+                    return ""
+            out.append(word)
+            has_alpha = True
+            prev_word = upper
+            after_op = upper in _VALUE_WORDS
+            idx = end
+            continue
+        if ch == "%" and idx + 1 < size:
+            if nxt == "%":
+                out.append("%")
+                idx += 2
+                after_op = False
+                prev_word = ""
+                continue
+            if nxt == "s" and (idx + 2 >= size or not (text[idx + 2].isalnum() or text[idx + 2] in ("_", "$"))):
+                if idx == 0 or not (text[idx - 1].isalnum() or text[idx - 1] in ("_", "$", ")", '"', "'", "`", "]")):
+                    out.append("?")
+                    idx += 2
+                    after_op = False
+                    prev_word = ""
+                    continue
+            if nxt == "(":
+                end = text.find(")s", idx + 2)
+                if end > idx + 2 and "\n" not in text[idx + 2:end] and (
+                    end + 2 >= size or not (text[end + 2].isalnum() or text[end + 2] in ("_", "$"))
+                ):
+                    out.append("?")
+                    idx = end + 2
+                    after_op = False
+                    prev_word = ""
+                    continue
+        if ch == "(":
+            if prev_word in _LIST_WORDS or list_depth > 0:
+                list_depth += 1
+            out.append(ch)
+            if prev_word not in _LIST_WORDS:
+                after_op = False
+            idx += 1
+            continue
+        if ch == ")":
+            if list_depth > 0:
+                list_depth -= 1
+            out.append(ch)
+            after_op = False
+            prev_word = ""
+            idx += 1
+            continue
+        if ch in ("=", "<", ">", "!"):
+            end = idx + 1
+            while end < size and text[end] in ("=", "<", ">"):
+                end += 1
+            op = text[idx:end]
+            out.append(op)
+            after_op = op in ("=", "==", "!=", "<>", "<", ">", "<=", ">=")
+            prev_word = ""
+            idx = end
+            continue
+        out.append(ch)
+        if ch != ",":
+            after_op = False
+        prev_word = ""
+        idx += 1
+    masked = "".join(out).strip()
+    return masked if has_alpha and len(masked) <= 4096 else ""
+
+
+def _raw_attr(obj, name: str):
+    try:
+        return object.__getattribute__(obj, name)
+    except Exception:
+        return None
+
+
+def is_db_target(obj) -> bool:
+    """Whether `obj` structurally implements PEP 249 DB-API 2.0 Cursor or Connection execution."""
+    if obj is None or isinstance(obj, type):
+        return False
+    mod_name = type(obj).__module__ or ""
+    if mod_name.startswith(("unittest.mock", "pytest_mock")):
+        return False
+    for candidate in (obj, _raw_attr(obj, "cursor")):
+        if candidate is None or isinstance(candidate, type):
+            continue
+        cand_mod = type(candidate).__module__ or ""
+        if cand_mod.startswith(("unittest.mock", "pytest_mock")):
+            continue
+        cls = type(candidate)
+        if callable(getattr(cls, "execute", None)) and (
+            (callable(getattr(cls, "fetchall", None)) and callable(getattr(cls, "fetchone", None)))
+            or (callable(getattr(cls, "commit", None)) and callable(getattr(cls, "rollback", None)))
+        ):
+            return True
+    return False
 # The installed files and their distribution, read once per process: an interval's write (SIGUSR2) answers within the
 # driver's wait (`app.cjs`, 2 s a press), and walking a Qt binding's thousands of files took longer (measured).
 # shortcut: a distribution installed while the process runs is not seen; read again if one ever has to be.
@@ -79,6 +347,8 @@ if _shadowed is not None:
 def install(root: str, out: str) -> None:
     import atexit
     import functools
+    import tempfile
+    import threading
     import types
 
     monitoring = sys.monitoring
@@ -91,20 +361,35 @@ def install(root: str, out: str) -> None:
     prefix = os.path.normcase(os.path.abspath(root)) + os.sep
     skip = [os.path.normcase(os.path.abspath(p)) + os.sep for p in {sys.prefix, sys.base_prefix}]
     skip.append(os.path.normcase(os.path.abspath(__file__)))
+    # A checkout under /tmp still owns its data. Exclude scratch directories *inside* the checkout.
+    temp_prefix = os.path.normcase(os.path.abspath(tempfile.gettempdir())) + os.sep
+    excluded_dirs = tuple(d for d in (*_SYSTEM_PREFIXES, temp_prefix) if d.startswith(prefix) and d != prefix)
+    write_flags = (
+        getattr(os, "O_WRONLY", 1)
+        | getattr(os, "O_RDWR", 2)
+        | getattr(os, "O_CREAT", 64)
+        | getattr(os, "O_TRUNC", 512)
+        | getattr(os, "O_APPEND", 1024)
+    )
     owned: dict = {}            # code -> path from the root, or None
     keys: dict = {}             # callee key -> index
     callees: list = []          # index -> (key, module of a Python function)
     calls: dict = {}            # (code, offset) -> set of callee indexes
     implicit: dict = {}         # (code, offset) -> set of callee indexes
+    protocol: set = set()       # ("sql", rel, line, masked) | ("file", rel, line, link, target)
     interval_dir = os.environ.get("DYN_INTERVAL_DIR") or None
     interval_calls: dict = {}
     interval_implicit: dict = {}
+    interval_protocol: set = set()
+    writing = [False]
+    hook_local = threading.local()
     places = Places(os.path.abspath(root))
     counts = {"calls": 0, "starts": 0, "errors": 0}
     getframe = sys._getframe
     Function, Method, Builtin = types.FunctionType, types.MethodType, types.BuiltinFunctionType
     descriptors = (types.MethodDescriptorType, types.WrapperDescriptorType, types.ClassMethodDescriptorType)
     opnames: dict = {}          # code -> {offset: opname}
+    instructions_cache: dict = {}
 
     def inside(name):
         """The path of a file from the root, None outside the project."""
@@ -123,11 +408,65 @@ def install(root: str, out: str) -> None:
             rel = owned[code] = inside(code.co_filename)
         return rel
 
+    def reaches_project(key) -> bool:
+        while key is not None:
+            tag = key[0]
+            if tag == "code":
+                if relative(key[1]) is not None:
+                    return True
+                key = key[2]
+            elif tag == "partial":
+                key = key[1]
+            elif tag == "instance":
+                key = key[3] if len(key) > 3 else None
+            else:
+                return False
+        return False
+
+    def single_project_target(values, owner, depth):
+        found = []
+        seen = set()
+        for val in values:
+            if callable(val) and val is not owner and not isinstance(val, type):
+                sub = key_of(val, depth + 1)
+                if reaches_project(sub) and sub not in seen:
+                    seen.add(sub)
+                    found.append(sub)
+                    if len(found) > 1:
+                        return None
+        return found[0] if len(found) == 1 else None
+
+    def closure_cells(cells):
+        for cell in cells or ():
+            try:
+                yield cell.cell_contents
+            except ValueError:
+                continue
+
+    def instance_values(obj, cls):
+        try:
+            mapping = object.__getattribute__(obj, "__dict__")
+        except AttributeError:
+            mapping = None
+        if isinstance(mapping, dict):
+            yield from mapping.values()
+        for base in getattr(cls, "__mro__", ()):
+            slots = base.__dict__.get("__slots__", ())
+            for slot in (slots,) if isinstance(slots, str) else slots:
+                if slot not in ("__dict__", "__weakref__"):
+                    try:
+                        yield object.__getattribute__(obj, slot)
+                    except AttributeError:
+                        continue
+
     def key_of(fn, depth=0):
         kind = type(fn)
         if kind is Function:
             wrapped = fn.__dict__.get("__wrapped__")
-            return ("code", fn.__code__, key_of(wrapped, depth + 1) if wrapped is not None and depth < 8 else None)
+            inner = key_of(wrapped, depth + 1) if wrapped is not None and wrapped is not fn and depth < 8 else None
+            if inner is None and depth < 8 and relative(fn.__code__) is None and fn.__closure__:
+                inner = single_project_target(closure_cells(fn.__closure__), fn, depth)
+            return ("code", fn.__code__, inner)
         if kind is Method:
             return key_of(fn.__func__, depth)
         if kind is Builtin:
@@ -144,24 +483,206 @@ def install(root: str, out: str) -> None:
             return ("c", fn.__objclass__.__module__, fn.__qualname__)
         if kind is types.MethodWrapperType:
             return ("c", type(fn.__self__).__module__, fn.__qualname__)
-        return ("instance", kind.__module__, kind.__qualname__)
+        mod_name = kind.__module__ or ""
+        if mod_name.startswith(("unittest.mock", "pytest_mock")):
+            return ("instance", kind.__module__, kind.__qualname__, None)
+        inner = None
+        if depth < 8:
+            was_busy = getattr(hook_local, "busy", False)
+            hook_local.busy = True
+            try:
+                wrapped = getattr(fn, "__wrapped__", None)
+            except Exception:
+                wrapped = None
+            finally:
+                hook_local.busy = was_busy
+            if callable(wrapped) and wrapped is not fn and not isinstance(wrapped, type):
+                inner = key_of(wrapped, depth + 1)
+            elif inside(getattr(sys.modules.get(mod_name), "__file__", None)) is None:
+                inner = single_project_target(instance_values(fn, kind), fn, depth)
+        return ("instance", kind.__module__, kind.__qualname__, inner)
+
+    interval_lock = None
+    if interval_dir:
+        import threading as _threading
+        interval_lock = _threading.Lock()
 
     def add(table, site, key, fn, mirror=None):
         index = keys.get(key)
         if index is None:
             index = keys[key] = len(callees)
             callees.append((key, getattr(fn, "__module__", None) if type(fn) in (Function, Method) else None))
-        for dest in (table, mirror) if mirror is not None else (table,):
-            seen = dest.get(site)
-            if seen is None:
-                dest[site] = {index}
+        seen = table.get(site)
+        if seen is None:
+            table[site] = {index}
+        else:
+            seen.add(index)
+        if mirror is not None:
+            if interval_lock is not None:
+                with interval_lock:
+                    mseen = mirror.get(site)
+                    if mseen is None:
+                        mirror[site] = {index}
+                    else:
+                        mseen.add(index)
             else:
-                seen.add(index)
+                mseen = mirror.get(site)
+                if mseen is None:
+                    mirror[site] = {index}
+                else:
+                    mseen.add(index)
+
+    def project_caller(frame):
+        depth = 0
+        while frame is not None and depth < 64:
+            rel = relative(frame.f_code)
+            if rel is not None and not is_test_path(rel):
+                return rel, frame.f_lineno
+            frame = frame.f_back
+            depth += 1
+        return None
+
+    def add_protocol(event: tuple) -> None:
+        if len(protocol) < MAX_PROTOCOL:
+            protocol.add(event)
+        if interval_dir:
+            if interval_lock is not None:
+                with interval_lock:
+                    if len(interval_protocol) < MAX_PROTOCOL:
+                        interval_protocol.add(event)
+            elif len(interval_protocol) < MAX_PROTOCOL:
+                interval_protocol.add(event)
+
+    def record_sql(place, raw_sql) -> None:
+        if place is None or not isinstance(raw_sql, (str, bytes)):
+            return
+        text = raw_sql.decode("utf-8", "ignore") if isinstance(raw_sql, bytes) else raw_sql
+        masked = mask_sql(text)
+        if masked:
+            add_protocol(("sql", place[0], place[1], masked))
+
+    def first_arg_value(caller_frame, call_offset: int):
+        code_obj = caller_frame.f_code
+        seq = instructions_cache.get(code_obj)
+        if seq is None:
+            import dis
+            seq = instructions_cache[code_obj] = [
+                ins for ins in dis.get_instructions(code_obj)
+                if ins.opname not in ("CACHE", "NOP", "EXTENDED_ARG", "PRECALL")
+            ]
+        at = -1
+        for idx, ins in enumerate(seq):
+            if ins.offset == call_offset:
+                at = idx
+                break
+        if at <= 0:
+            return None
+        load_attr_idx = -1
+        for back in range(at - 1, max(-1, at - 12), -1):
+            ins = seq[back]
+            if ins.opname in ("LOAD_ATTR", "LOAD_METHOD") and ins.argval in SQL_METHODS:
+                load_attr_idx = back
+                break
+        if load_attr_idx < 0 or load_attr_idx + 1 >= at:
+            return None
+        first_idx = load_attr_idx + 1
+        if seq[first_idx].opname == "PUSH_NULL" and load_attr_idx + 2 < at:
+            first_idx = load_attr_idx + 2
+        first_ins = seq[first_idx]
+        next_idx = first_idx + 1
+        if next_idx < at and seq[next_idx].opname in (
+            "BINARY_OP", "FORMAT_VALUE", "BUILD_STRING", "CALL", "CALL_KW", "LOAD_ATTR", "BINARY_SUBSCR",
+        ):
+            return None
+        op = first_ins.opname
+        if op in ("LOAD_FAST", "LOAD_FAST_CHECK", "LOAD_DEREF", "LOAD_FAST_BORROW"):
+            return caller_frame.f_locals.get(first_ins.argval)
+        if op == "LOAD_FAST_LOAD_FAST" and isinstance(first_ins.argval, tuple) and first_ins.argval:
+            return caller_frame.f_locals.get(first_ins.argval[0])
+        if op == "LOAD_CONST":
+            return first_ins.argval
+        if op == "LOAD_GLOBAL":
+            return caller_frame.f_globals.get(first_ins.argval)
+        return None
+
+    def on_audit(event: str, args: tuple) -> None:
+        if event != "open" or writing[0] or getattr(hook_local, "busy", False):
+            return
+        hook_local.busy = True
+        try:
+            path_arg = args[0] if args else None
+            if not isinstance(path_arg, (str, bytes, os.PathLike)):
+                return
+            raw_path = os.fsdecode(path_arg)
+            if not raw_path or raw_path.startswith("<"):
+                return
+            abs_target = os.path.abspath(raw_path)
+            if os.path.normcase(abs_target).startswith(excluded_dirs):
+                return
+            rel_target = inside(abs_target)
+            if rel_target is None or rel_target.endswith(_COMPILED_SUFFIXES) or is_test_path(rel_target):
+                return
+            parts = rel_target.split("/")
+            if any(part.startswith(".") or part in _SKIP_PARTS for part in parts):
+                return
+            frame = getframe(1)
+            caller_place = None
+            depth = 0
+            while frame is not None and depth < 64:
+                fname = frame.f_code.co_filename or ""
+                if fname == __file__ or "importlib" in fname:
+                    return
+                rel_caller = relative(frame.f_code)
+                if rel_caller is not None and not is_test_path(rel_caller):
+                    caller_place = (rel_caller, frame.f_lineno)
+                    break
+                frame = frame.f_back
+                depth += 1
+            if caller_place is None:
+                return
+            mode_arg = args[1] if len(args) > 1 else None
+            flags_arg = args[2] if len(args) > 2 else 0
+            is_write = (
+                (isinstance(mode_arg, str) and any(ch in mode_arg for ch in ("w", "a", "x", "+")))
+                or (isinstance(flags_arg, int) and bool(flags_arg & write_flags))
+            )
+            add_protocol(("file", caller_place[0], caller_place[1], "scrive" if is_write else "legge", rel_target))
+        except Exception:
+            counts["errors"] += 1
+        finally:
+            hook_local.busy = False
 
     def on_call(code, offset, fn, arg0):
+        if getattr(hook_local, "busy", False):
+            return None
         try:
-            if relative(code) is None:
+            rel_code = relative(code)
+            if type(fn) not in (Function, Method):
+                fn_name = getattr(fn, "__name__", None)
+                if fn_name in SQL_METHODS:
+                    if type(fn) is Builtin and isinstance(arg0, (str, bytes)) and is_db_target(getattr(fn, "__self__", None)):
+                        caller = getframe(1)
+                        place = (
+                            (rel_code, caller.f_lineno)
+                            if (rel_code is not None and not is_test_path(rel_code))
+                            else project_caller(caller.f_back)
+                        )
+                        record_sql(place, arg0)
+                    elif type(fn) in descriptors and is_db_target(arg0):
+                        caller = getframe(1)
+                        raw_sql = first_arg_value(caller, offset)
+                        place = (
+                            (rel_code, caller.f_lineno)
+                            if (rel_code is not None and not is_test_path(rel_code))
+                            else project_caller(caller.f_back)
+                        )
+                        record_sql(place, raw_sql)
+                elif rel_code is None:
+                    return DISABLE
+            elif rel_code is None:
                 return DISABLE
+            if rel_code is None:
+                return None
             counts["calls"] += 1
             add(calls, (code, offset), key_of(fn), fn, interval_calls if interval_dir else None)
         except Exception:
@@ -170,6 +691,16 @@ def install(root: str, out: str) -> None:
 
     def on_start(code, offset):
         try:
+            if offset == 0 and code.co_name in SQL_METHODS and code.co_argcount >= 2:
+                frame = getframe(1)
+                varnames = code.co_varnames
+                if is_db_target(frame.f_locals.get(varnames[0])):
+                    raw_sql = frame.f_locals.get(varnames[1])
+                    place = project_caller(frame.f_back)
+                    rel_self = relative(code)
+                    if place is None and rel_self is not None and not is_test_path(rel_self):
+                        place = (rel_self, frame.f_lineno)
+                    record_sql(place, raw_sql)
             if code.co_flags & STEPS:
                 return None
             caller = getframe(1).f_back
@@ -189,13 +720,36 @@ def install(root: str, out: str) -> None:
             counts["errors"] += 1
         return None
 
+    pipe_fds = [None, None]
+
+    def close_wakeup():
+        if pipe_fds[1] is not None:
+            try:
+                import signal as _sig
+                prev = _sig.set_wakeup_fd(-1)
+                if prev != pipe_fds[1] and prev >= 0:
+                    _sig.set_wakeup_fd(prev, warn_on_full_buffer=False)
+            except (OSError, ValueError):
+                pass
+        for idx in (0, 1):
+            fd = pipe_fds[idx]
+            pipe_fds[idx] = None
+            if fd is not None:
+                try:
+                    os.close(fd)
+                except OSError:
+                    pass
+
     def flush():
         monitoring.set_events(tool, 0)
+        writing[0] = True
         try:
             if out:
                 write(out.replace("%p", str(os.getpid())), root, inside, relative, callees, calls, implicit, counts,
-                      places=places)
+                      places=places, protocol=protocol)
         finally:
+            close_wakeup()
+            writing[0] = False
             monitoring.free_tool_id(tool)
 
     if interval_dir:
@@ -203,13 +757,6 @@ def install(root: str, out: str) -> None:
         import threading
         if hasattr(signal, "SIGUSR2") and threading.current_thread() is threading.main_thread():
             local_seq = [0]
-            try:
-                os.makedirs(interval_dir, exist_ok=True)
-                with open(os.path.join(interval_dir, f"ready-{os.getpid()}"), "w", encoding="utf-8") as stream:
-                    stream.write(str(os.getpid()))
-            except OSError:
-                pass
-
             answering = threading.Lock()  # the wakeup thread and the handler: one interval at a time
             written = [None]  # the last `seq` answered: the other of the two finds it written
             pending = [False]  # a signal came while the other held the lock: its holder answers once more
@@ -232,6 +779,7 @@ def install(root: str, out: str) -> None:
 
             def answer():
                 monitoring.set_events(tool, 0)
+                writing[0] = True
                 try:
                     try:
                         with open(os.path.join(interval_dir, "seq"), encoding="utf-8") as stream:
@@ -243,44 +791,72 @@ def install(root: str, out: str) -> None:
                     if not seq:
                         seq = str(local_seq[0])
                         local_seq[0] += 1
-                    # dict() and set() copy in one step each, while the other thread may still add to the tables
-                    snap_calls = {key: set(value) for key, value in dict(interval_calls).items()}
-                    snap_implicit = {key: set(value) for key, value in dict(interval_implicit).items()}
-                    interval_calls.clear()
-                    interval_implicit.clear()
+                    with interval_lock:
+                        snap_calls = {key: set(value) for key, value in interval_calls.items()}
+                        snap_implicit = {key: set(value) for key, value in interval_implicit.items()}
+                        snap_protocol = set(interval_protocol)
+                        interval_calls.clear()
+                        interval_implicit.clear()
+                        interval_protocol.clear()
                     dest = os.path.join(interval_dir, f"interval-{seq}-{os.getpid()}.json")
                     tmp = f"{dest}.tmp"
                     write(tmp, root, inside, relative, callees, snap_calls, snap_implicit, counts,
-                          places=places, extra={"interval": seq, "pid": os.getpid()})
+                          places=places, extra={"interval": seq, "pid": os.getpid()}, protocol=snap_protocol)
                     os.replace(tmp, dest)
                     written[0] = seq
                 except Exception:
                     counts["errors"] += 1
                 finally:
+                    writing[0] = False
                     monitoring.set_events(tool, events.CALL | events.PY_START)
 
-            signal.signal(signal.SIGUSR2, on_signal)
-            try:
-                wake, wakes = os.pipe()
-                os.set_blocking(wakes, False)
-                signal.set_wakeup_fd(wakes, warn_on_full_buffer=False)
-            except (OSError, ValueError):
-                wake = None
+            def start_interval_channel():
+                signal.signal(signal.SIGUSR2, on_signal)
+                try:
+                    os.makedirs(interval_dir, exist_ok=True)
+                    with open(os.path.join(interval_dir, f"ready-{os.getpid()}"), "w", encoding="utf-8") as stream:
+                        stream.write(str(os.getpid()))
+                except OSError:
+                    pass
+                try:
+                    wake, wakes = os.pipe()
+                    os.set_blocking(wakes, False)
+                    signal.set_wakeup_fd(wakes, warn_on_full_buffer=False)
+                    pipe_fds[0], pipe_fds[1] = wake, wakes
+                except (OSError, ValueError):
+                    wake = None
 
-            def woken():
-                while True:
-                    try:
-                        said = os.read(wake, 512)
-                    except OSError:
-                        return
-                    if not said:
-                        return
-                    if signal.SIGUSR2 in said:  # the pipe holds the numbers of the signals received
-                        answer_all(True)
+                def woken(read_fd):
+                    while True:
+                        try:
+                            said = os.read(read_fd, 512)
+                        except OSError:
+                            return
+                        if not said:
+                            return
+                        if signal.SIGUSR2 in said:  # the pipe holds the numbers of the signals received
+                            answer_all(True)
 
-            if wake is not None:
-                threading.Thread(target=woken, name="daodan-record-interval", daemon=True).start()
+                if wake is not None:
+                    threading.Thread(target=woken, args=(wake,), name="daodan-record-interval", daemon=True).start()
 
+            def after_fork():
+                nonlocal answering, interval_lock
+                close_wakeup()
+                answering = threading.Lock()
+                interval_lock = threading.Lock()
+                written[0] = None
+                pending[0] = False
+                interval_calls.clear()
+                interval_implicit.clear()
+                interval_protocol.clear()
+                start_interval_channel()
+
+            start_interval_channel()
+            if hasattr(os, "register_at_fork"):
+                os.register_at_fork(after_in_child=after_fork)
+
+    sys.addaudithook(on_audit)
     monitoring.register_callback(tool, events.CALL, on_call)
     monitoring.register_callback(tool, events.PY_START, on_start)
     monitoring.set_events(tool, events.CALL | events.PY_START)
@@ -348,7 +924,17 @@ def token(node) -> tuple:
     return node.lineno, node.col_offset, ""
 
 
-def write(path, root, inside, relative, callees, calls, implicit, counts, *, places=None, extra=None) -> None:
+def _serialize_protocol(protocol) -> list[dict]:
+    items: list[dict] = []
+    for entry in sorted(protocol or ()):
+        if entry[0] == "sql":
+            items.append({"kind": "sql", "file": entry[1], "line": entry[2], "sql": entry[3]})
+        elif entry[0] == "file":
+            items.append({"kind": "file", "file": entry[1], "line": entry[2], "link": entry[3], "target": entry[4]})
+    return items
+
+
+def write(path, root, inside, relative, callees, calls, implicit, counts, *, places=None, extra=None, protocol=None) -> None:
     import ast
     import dis
     import importlib.metadata
@@ -444,6 +1030,8 @@ def write(path, root, inside, relative, callees, calls, implicit, counts, *, pla
         out = {**where(key[1]), "name": key[2], "type": "instance", "native": False}
         if (key[1] or "").startswith(("unittest.mock", "pytest_mock")):
             out["mock"] = True
+        elif len(key) > 3 and key[3] is not None:
+            out["wraps"] = describe(key[3])
         return out
 
     described = [describe(key, module) for key, module in callees]
@@ -506,9 +1094,15 @@ def write(path, root, inside, relative, callees, calls, implicit, counts, *, pla
     sites = [{"file": rel, "line": line, "column": column, "name": name, "role": role, "end": entry["end"],
               "callees": [described[i] for i in sorted(entry["callees"])]}
              for (rel, line, column, name, role), entry in sorted(merged.items(), key=lambda item: str(item[0]))]
+    protocol_items = _serialize_protocol(protocol)
     stats = {"sites": len(sites), "callees": len(described), **counts, **unplaced}
+    payload = {
+        "exact": True, "python": version, "stats": stats, "sites": sites,
+        **({"protocol_events": protocol_items} if protocol_items else {}),
+        **(extra or {}),
+    }
     with open(path, "w", encoding="utf-8") as stream:
-        json.dump({"exact": True, "python": version, "stats": stats, "sites": sites, **(extra or {})}, stream)
+        json.dump(payload, stream)
 
 
 def write_site(folder: str) -> None:

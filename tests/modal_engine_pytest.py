@@ -78,6 +78,8 @@ def main(args: str = "", smoke: str = "", report: str = "", command: str = "", f
             "env", "-u", "DAODAN_SHARED_DIR", "-u", "XDG_CACHE_HOME", "HOME=/root",
             f"PYTHONPATH={REMOTE}", *flags, *argv, workdir=REMOTE, timeout=3300,
         )
+        if command and fetch:
+            print("KIRI_EXEC", box.object_id, process.object_id, flush=True)
         pending = ""
         for chunk in process.stdout:
             print(chunk, end="", flush=True)

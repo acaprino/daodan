@@ -1,0 +1,14 @@
+case	module	request_in_module	sent_chars	attempts	seconds	answered
+alacritty	alacritty	1	21716	1	121.36	yes
+alacritty	alacritty	2	37707	1	143.75	no
+healthchecks	db	1	43361	1	144.12	no
+healthchecks	project	1	48568	1	143.89	no
+healthchecks	web	1	43349	1	143.56	no
+lldap	lldap	1	27989	1	143.76	no
+lldap	lldap_app	1	26985	1	143.82	no
+lldap	lldap_migration_tool	1	26363	1	143.55	no
+lldap	lldap_set_password	1	26112	1	136.86	yes
+lldap	lldap_set_password	2	59590	1	90.66	yes
+normcap	normcap	1	41173	1	144.33	no
+paperless-ngx	paperless-ngx	1	57455	1	144.05	no
+paperless-ngx	paperless-ui	1	46000	1	143.81	no

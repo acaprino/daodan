@@ -7,8 +7,8 @@ import { plural, PROVENANCE_LABEL } from '../src/words.ts';
 import type { Command, PlanStep } from './server.ts';
 
 // A field's value as the file keeps it: absent is not the same as empty.
-export type Value = { present: boolean; value?: unknown };
-export type Edit = {
+type Value = { present: boolean; value?: unknown };
+type Edit = {
   object_id: string; key: string | null; field_path: string; action: 'set' | 'confirm' | 'release'; base_rev: number;
   base?: Value; value: Value;
 };
@@ -32,7 +32,7 @@ export type ProjectLogs = { commands: LoggedCommand[]; answers: LoggedAnswer[] }
 export type Project = { head: number; revisions: Revision[]; conflicts: Conflict[]; answers: NetworkAnswer[] };
 export type Field = 'name' | 'description';
 // Who wrote a value: a person (`manual`, with the author) or the analysis's producer, with its version and model when it names them.
-export type Producer = { origin: string; author?: string; producer?: string | null; version?: string; model?: string };
+type Producer = { origin: string; author?: string; producer?: string | null; version?: string; model?: string };
 // One step of a field's history (`/api/app/project/field`): the revision, the field after it, who wrote the value and who confirmed
 // it, the edit recorded in it and the conflicts it opened or settled.
 export type FieldEntry = {
@@ -159,12 +159,13 @@ export type Records = {
   head: number; kind: RecordKind; editable: readonly string[]; records: readonly ProjectRecord[];
   choices: Readonly<Record<string, readonly string[]>>;  // the closed lists a field is chosen from (`project_records.choices`)
 };
-export type RecordKind = 'card' | 'flow_card' | 'map_node' | 'map_flow' | 'map_area' | 'entry_review';
+export type RecordKind = 'card' | 'flow_card' | 'map_node' | 'map_flow' | 'map_area' | 'entry_review' | 'reference';
 // The kinds (`project_records.KINDS`) in the order they are offered, the symbols' cards first.
 export const RECORD_KINDS: readonly { value: RecordKind; label: string }[] = [
   { value: 'card', label: 'Schede dei simboli' }, { value: 'flow_card', label: 'Schede dei flussi' },
   { value: 'map_node', label: 'Mappa di sistema: nodi' }, { value: 'map_flow', label: 'Mappa di sistema: flussi' },
   { value: 'map_area', label: 'Mappa di sistema: aree' }, { value: 'entry_review', label: 'Decisioni sugli ingressi' },
+  { value: 'reference', label: 'Registri degli esempi' },
 ];
 export const recordsQuery = (kind: RecordKind) => `/api/app/project/records?${new URLSearchParams({ kind })}`;
 export const recordPointer = (name: string) => `/payload/${name}`;
@@ -183,6 +184,37 @@ const IDENTITY = new Set(['symbol_id', 'symbol', 'file', 'start', 'entry', 'id',
 // A card's lists (`card_store.CARD_LIST_KEYS`): written by hand one per line, also when the card does not have them yet.
 const LISTS = new Set(['preconditions', 'postconditions', 'invariants', 'side_effects', 'failure_modes']);
 const fieldName = (name: string) => FIELD_LABEL[name] ?? name;
+
+// Each example keeps one read-only record per section. The entry points are grouped by their kind.
+const REGISTERS = new Map(Object.entries({
+  commands: 'Comandi', technologies: 'Tecnologie e librerie', externals: 'Servizi esterni', entry_points: 'Punti di ingresso',
+  environment: 'Variabili d’ambiente', config: 'Configurazione', logins: 'Accessi', areas: 'Aree', packages: 'Pacchetti', gaps: 'Lacune',
+}));
+const REFERENCE_FIELDS = new Map(Object.entries({
+  ...FIELD_LABEL, unit: 'Modulo', root: 'Cartella', argv: 'Argomenti', kind: 'Tipo', source: 'Fonte', grade: 'Stato',
+  declared_in: 'Dichiarato in', at: 'Posizione', used_by: 'Usato da', what: 'Descrizione', why: 'Motivo',
+  languages: 'Linguaggi', tool: 'Strumento', technologies: 'Tecnologie', libraries: 'Librerie', port: 'Porta',
+  env: 'Variabili', launcher: 'Profilo', manifest: 'Manifesto', needs: 'Requisiti', group: 'Gruppo',
+}));
+
+export function referenceSection(record: ProjectRecord, search: string) {
+  const { section, items } = record.payload;
+  const label = REGISTERS.get(String(section)) ?? record.key;
+  const wanted = search.trim().toLocaleLowerCase('it');
+  const whole = !wanted || [label, record.key].some(text => text.toLocaleLowerCase('it').includes(wanted));
+  const groups = Array.isArray(items) ? [['', items] as const] : Object.entries(items ?? {});
+  const rows = groups.flatMap(([group, entries]) => (Array.isArray(entries) ? entries : [entries]).map((entry: unknown) => ({
+    ...(group && { group }), ...(entry && typeof entry === 'object' ? entry : { value: entry }),
+  })));
+  return { label, key: record.key, total: rows.length, rows: whole ? rows : rows.filter(row =>
+    JSON.stringify(row).toLocaleLowerCase('it').includes(wanted)) };
+}
+
+export const referenceFacts = (row: Record<string, unknown>) => Object.entries(row).map(([field, value]) => ({
+  name: REFERENCE_FIELDS.get(field) ?? field,
+  value: Array.isArray(value) && value.every(item => typeof item === 'string') ? value.join(field === 'argv' ? ' ' : ' · ') || '(nessuno)'
+    : value && typeof value === 'object' ? JSON.stringify(value) : recordValue(value),
+}));
 
 export const recordName = (record: ProjectRecord) => {
   const { name, symbol, file, start, entry } = record.payload;
@@ -306,7 +338,7 @@ export const commandLogRow = (item: LoggedCommand) => ({
     (item.by === 'assistant' || item.proposed_by) && 'proposto dall’assistente', lineOf(item)].filter(Boolean).join(' · '),
 });
 export const answerLogRow = (item: LoggedAnswer) => ({
-  name: item.host, about: [item.answer === 'forget' ? 'Risposta rimossa' : REPLIES.find(({ reply }) => reply === item.answer)!.label,
+  name: item.host, about: [item.answer === 'forget' ? 'Risposta rimossa' : REPLIES.find(({ reply }) => reply === item.answer)?.label ?? item.answer,
     item.author, dateText(item.answered_at)].join(' · '),
 });
 

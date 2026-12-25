@@ -3,7 +3,7 @@
  "root": "codex-monitor-dd61b9ab-git",
  "commit": "dd61b9abd37de5ded86e82b9fe8a83fd49d46fa5",
  "scope": "sistema",
- "made": "2026-12-01",
+ "made": "2026-12-23",
  "nodes": [
   {
    "name": "Codex Monitor",
@@ -636,7 +636,9 @@
     "src/features/composer/hooks/usePromptHistory.ts",
     "src/features/update/utils/postUpdateRelease.ts",
     "store:localStorage/codexmonitor.pendingPostUpdateVersion",
-    "store:localStorage/open-workspace-app"
+    "store:localStorage/open-workspace-app",
+    "store:localStorage/threadState",
+    "store:localStorage/layoutAndPreferences"
    ],
    "what": "Webview localStorage keys holding UI layout sizes, collapsed workspace groups, thread sort order, custom thread names/pins/activity, prompt history, preferred open-in app, and pending post-update version.",
    "proof": [
@@ -666,7 +668,7 @@
     "src-tauri/src/shared/config_toml_core.rs",
     "src-tauri/src/shared/account.rs"
    ],
-   "what": "Spawns per-workspace codex app-server child processes over JSON-RPC stdio, manages threads, turns, reviews, approvals, OpenAI/ChatGPT login, multi-agent TOML configs, approval prefix rules, and Codex CLI doctor/update.",
+   "what": "Spawns the codex app-server child process that all connected workspaces share over JSON-RPC stdio, manages threads, turns, reviews, approvals, OpenAI/ChatGPT login, multi-agent TOML configs, approval prefix rules, and Codex CLI doctor/update.",
    "proof": [
     {
      "at": "src-tauri/src/backend/app_server.rs:763",
@@ -902,10 +904,11 @@
     "store:app_data/workspaces.json",
     "store:app_data/settings.json",
     "store:app_data/worktrees",
-    "store:app_data/dictation",
+    "store:app_data/worktree-setup",
+    "store:app_data/models/whisper",
     "store:app_data/workspaces/prompts"
    ],
-   "what": "The platform application data directory storing workspaces.json, settings.json, managed Git worktrees, downloaded Whisper GGML models, and workspace-scoped prompt files.",
+   "what": "The platform application data directory storing workspaces.json, settings.json, managed Git worktrees, worktree setup markers, downloaded Whisper GGML models, and workspace-scoped prompt files.",
    "proof": [
     {
      "at": "src-tauri/src/state.rs:52",
@@ -934,6 +937,7 @@
     "src-tauri/src/shared/local_usage_core.rs",
     "src-tauri/src/rules.rs",
     "store:codex_home/config.toml",
+    "store:codex_home/AGENTS.md",
     "store:codex_home/auth.json",
     "store:codex_home/agents",
     "store:codex_home/prompts",
@@ -969,7 +973,8 @@
     "src-tauri/src/workspaces/files.rs",
     "src-tauri/src/files/ops.rs",
     "src-tauri/src/shared/git_core.rs",
-    "src-tauri/src/shared/git_ui_core/diff.rs"
+    "src-tauri/src/shared/git_ui_core/diff.rs",
+    "store:workspace/AGENTS.md"
    ],
    "what": "The developer's local project directories, Git repositories, worktrees, and workspace AGENTS.md files read and modified by the app and Codex agents.",
    "proof": [
@@ -1255,18 +1260,18 @@
    "mode": "local codex app-server subprocess over JSON-RPC stdio and browser OAuth",
    "evidence": [
     "src-tauri/src/backend/app_server.rs:763",
-    "src-tauri/src/shared/account.rs:76",
+    "src-tauri/src/backend/app_server.rs:703",
     "src-tauri/src/shared/codex_core.rs:681"
    ],
-   "what": "The external OpenAI Codex CLI (codex app-server) spawned per workspace to run agent threads, stream reasoning/tool events, check account rate limits, and perform OpenAI login.",
+   "what": "The external OpenAI Codex CLI (codex app-server) spawned as one process shared by the connected workspaces to run agent threads, stream reasoning/tool events, check account rate limits, and perform OpenAI login.",
    "proof": [
     {
      "at": "src-tauri/src/backend/app_server.rs:763",
      "has": "\"app-server\""
     },
     {
-     "at": "src-tauri/src/shared/account.rs:76",
-     "has": "https://api.openai.com/auth"
+     "at": "src-tauri/src/shared/codex_core.rs:681",
+     "has": "\"account/login/start\""
     }
    ]
   },
@@ -1293,6 +1298,29 @@
     {
      "at": "src/features/update/utils/postUpdateRelease.ts:4",
      "has": "https://api.github.com/repos/Dimillian/CodexMonitor/releases"
+    }
+   ]
+  },
+  {
+   "name": "Git remote hosts",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "piattaforma di integrazione",
+   "role": "hosts of the remotes of the Git repositories opened in the app",
+   "mode": "git clone, push, pull and fetch subprocesses over the protocol of the remote URL",
+   "evidence": [
+    "src-tauri/src/shared/workspaces_core/crud_persistence.rs:351",
+    "src-tauri/src/shared/git_ui_core/commands.rs:346"
+   ],
+   "what": "The Git servers, GitHub or any other, that hold the remotes of the workspaces: the app clones from the URL typed by the user and pushes, pulls and fetches through the git command line.",
+   "proof": [
+    {
+     "at": "src-tauri/src/shared/workspaces_core/crud_persistence.rs:351",
+     "has": "\"clone\", &url"
+    },
+    {
+     "at": "src-tauri/src/shared/git_ui_core/commands.rs:346",
+     "has": "run_git_command(repo_root, &[\"push\"])"
     }
    ]
   },
@@ -1528,8 +1556,8 @@
      "to": "Workspace sidebar",
      "data": "account switch action",
      "kind": "attiva",
-     "cite": "src/features/app/hooks/useAccountSwitching.ts:145",
-     "has": "handleSwitchAccount"
+     "cite": "src/features/app/components/SidebarBottomRail.tsx:138",
+     "has": "onClick={onSwitchAccount}"
     },
     {
      "from": "Workspace sidebar",
@@ -1568,16 +1596,16 @@
      "to": "Codex IPC and session manager",
      "data": "account/updated notification",
      "kind": "trasferisce",
-     "cite": "src-tauri/src/backend/app_server.rs:1069",
-     "has": "emit_app_server_event"
+     "cite": "src-tauri/src/backend/app_server.rs:801",
+     "has": "lines.next_line().await"
     },
     {
      "from": "Codex home folder",
      "to": "Codex IPC and session manager",
      "data": "auth.json JWT email and plan fallback",
      "kind": "legge",
-     "cite": "src-tauri/src/shared/account.rs:65",
-     "has": "codex_home.join(\"auth.json\")"
+     "cite": "src-tauri/src/shared/account.rs:66",
+     "has": "fs::read(auth_path)"
     },
     {
      "from": "Codex IPC and session manager",
@@ -1596,12 +1624,12 @@
      "has": "method === \"account/updated\""
     },
     {
-     "from": "OpenAI Codex CLI",
-     "to": "Codex home folder",
-     "data": "OAuth tokens persisted to ~/.codex/auth.json",
-     "kind": "scrive",
-     "cite": "src-tauri/src/shared/account.rs:65",
-     "has": "codex_home.join(\"auth.json\")"
+     "from": "Tauri bridge",
+     "to": "Workspace sidebar",
+     "data": "end of the sign-in, or its error",
+     "kind": "trasferisce",
+     "cite": "src/features/app/hooks/useAccountSwitching.ts:106",
+     "has": "method === \"account/login/completed\""
     }
    ]
   },
@@ -1662,8 +1690,8 @@
      "to": "Settings and usage IPC",
      "data": "update_app_settings IPC call",
      "kind": "chiama",
-     "cite": "src/services/tauri.ts:872",
-     "has": "export async function updateAppSettings"
+     "cite": "src/services/tauri.ts:873",
+     "has": "invoke<AppSettings>(\"update_app_settings\""
     },
     {
      "from": "Settings and usage IPC",
@@ -1686,16 +1714,16 @@
      "to": "Workspace IPC",
      "data": "list_workspaces IPC call",
      "kind": "chiama",
-     "cite": "src-tauri/src/lib.rs:196",
-     "has": "workspaces::list_workspaces"
+     "cite": "src/services/tauri.ts:106",
+     "has": "(\"list_workspaces\")"
     },
     {
      "from": "Workspace IPC",
      "to": "Remote backend client",
      "data": "remote call forwarding in Remote mode",
      "kind": "chiama",
-     "cite": "src-tauri/src/remote_backend/mod.rs:115",
-     "has": "pub(crate) async fn call_remote("
+     "cite": "src-tauri/src/workspaces/commands.rs:79",
+     "has": "remote_backend::call_remote("
     },
     {
      "from": "Remote backend client",
@@ -1712,6 +1740,30 @@
      "kind": "trasferisce",
      "cite": "src-tauri/src/remote_backend/mod.rs:219",
      "has": ".call(\"auth\", json!({ \"token\": token }))"
+    },
+    {
+     "from": "Daemon TCP RPC server",
+     "to": "Remote backend client",
+     "data": "auth accepted, the connection may now call other methods",
+     "kind": "trasferisce",
+     "cite": "src-tauri/src/bin/codex_monitor_daemon/transport.rs:76",
+     "has": "build_result_response(id, json!({ \"ok\": true }))"
+    },
+    {
+     "from": "Daemon TCP RPC server",
+     "to": "Remote backend client",
+     "data": "invalid token error, the connection stays unauthenticated",
+     "kind": "trasferisce",
+     "cite": "src-tauri/src/bin/codex_monitor_daemon/transport.rs:69",
+     "has": "build_error_response(id, \"invalid token\")"
+    },
+    {
+     "from": "Remote backend client",
+     "to": "Workspace IPC",
+     "data": "workspace list returned by the remote daemon",
+     "kind": "trasferisce",
+     "cite": "src-tauri/src/workspaces/commands.rs:86",
+     "has": "serde_json::from_value(response)"
     }
    ]
   },
@@ -1728,7 +1780,8 @@
     "Workspace IPC",
     "App data folder",
     "Codex IPC and session manager",
-    "OpenAI Codex CLI"
+    "OpenAI Codex CLI",
+    "Git remote hosts"
    ],
    "entries": [
     {
@@ -1744,7 +1797,7 @@
     },
     {
      "node": "OpenAI Codex CLI",
-     "what": "Runs a per-workspace codex app-server child process"
+     "what": "Runs the codex app-server child process, started for the first connected workspace and reused by the others"
     }
    ],
    "arrows": [
@@ -1783,7 +1836,7 @@
     {
      "from": "Workspace IPC",
      "to": "Codex IPC and session manager",
-     "data": "spawn workspace Codex session",
+     "data": "start of a Codex session, or reuse of the running one",
      "kind": "chiama",
      "cite": "src-tauri/src/shared/workspaces_core/connect.rs:94",
      "has": "spawn_session(entry.clone()"
@@ -1795,6 +1848,141 @@
      "kind": "attiva",
      "cite": "src-tauri/src/backend/app_server.rs:773",
      "has": "command.spawn()"
+    },
+    {
+     "from": "Workspace IPC",
+     "to": "Git remote hosts",
+     "data": "git clone of the URL typed by the user",
+     "kind": "chiama",
+     "cite": "src-tauri/src/shared/workspaces_core/crud_persistence.rs:351",
+     "has": "\"clone\", &url"
+    }
+   ]
+  },
+  {
+   "name": "Workspace reconnection and thread list restore",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Workspace sidebar",
+    "Tauri bridge",
+    "Workspace IPC",
+    "App data folder",
+    "Codex IPC and session manager",
+    "OpenAI Codex CLI"
+   ],
+   "entries": [
+    {
+     "node": "Workspace sidebar",
+     "kind": "avvio di un processo",
+     "what": "The app starts and finds the saved workspaces"
+    },
+    {
+     "node": "Workspace sidebar",
+     "kind": "evento del sistema operativo",
+     "what": "The window gets the focus again, or the polling interval of remote mode passes"
+    }
+   ],
+   "effects": [
+    {
+     "node": "OpenAI Codex CLI",
+     "what": "Serves again every workspace that was saved"
+    },
+    {
+     "node": "Workspace sidebar",
+     "what": "Shows the threads of the connected workspaces"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Workspace sidebar",
+     "to": "Tauri bridge",
+     "data": "saved workspaces to connect at start",
+     "kind": "chiama",
+     "cite": "src/features/workspaces/hooks/useWorkspaceRestore.ts:43",
+     "has": "connectWorkspace(workspace)"
+    },
+    {
+     "from": "Workspace sidebar",
+     "to": "Tauri bridge",
+     "data": "new reading of the workspace list, on focus or on the remote polling interval",
+     "kind": "chiama",
+     "cite": "src/features/workspaces/hooks/useWorkspaceRefreshOnFocus.ts:59",
+     "has": "await refresh()"
+    },
+    {
+     "from": "Tauri bridge",
+     "to": "Workspace IPC",
+     "data": "list_workspaces IPC",
+     "kind": "chiama",
+     "cite": "src/services/tauri.ts:106",
+     "has": "(\"list_workspaces\""
+    },
+    {
+     "from": "Tauri bridge",
+     "to": "Workspace IPC",
+     "data": "connect_workspace IPC",
+     "kind": "chiama",
+     "cite": "src/services/tauri.ts:377",
+     "has": "invoke(\"connect_workspace\""
+    },
+    {
+     "from": "App data folder",
+     "to": "Workspace IPC",
+     "data": "workspaces.json, read when the app state is built",
+     "kind": "legge",
+     "cite": "src-tauri/src/state.rs:54",
+     "has": "read_workspaces(&storage_path)"
+    },
+    {
+     "from": "Workspace IPC",
+     "to": "Codex IPC and session manager",
+     "data": "start of a Codex session, or reuse of the running one",
+     "kind": "chiama",
+     "cite": "src-tauri/src/shared/workspaces_core/connect.rs:94",
+     "has": "spawn_session(entry.clone()"
+    },
+    {
+     "from": "Codex IPC and session manager",
+     "to": "OpenAI Codex CLI",
+     "data": "codex app-server process",
+     "kind": "attiva",
+     "cite": "src-tauri/src/backend/app_server.rs:773",
+     "has": "command.spawn()"
+    },
+    {
+     "from": "Workspace sidebar",
+     "to": "Tauri bridge",
+     "data": "threads of the connected workspaces",
+     "kind": "chiama",
+     "cite": "src/features/threads/hooks/useThreadActions.ts:527",
+     "has": "listThreadsService("
+    },
+    {
+     "from": "Tauri bridge",
+     "to": "Codex IPC and session manager",
+     "data": "list_threads IPC",
+     "kind": "chiama",
+     "cite": "src/services/tauri.ts:1052",
+     "has": "(\"list_threads\""
+    },
+    {
+     "from": "Codex IPC and session manager",
+     "to": "OpenAI Codex CLI",
+     "data": "thread/list JSON-RPC request",
+     "kind": "chiama",
+     "cite": "src-tauri/src/shared/codex_core.rs:346",
+     "has": "\"thread/list\""
+    },
+    {
+     "from": "OpenAI Codex CLI",
+     "to": "Codex IPC and session manager",
+     "data": "page of threads",
+     "kind": "trasferisce",
+     "cite": "src-tauri/src/backend/app_server.rs:959",
+     "has": "tx.send(value)"
     }
    ]
   },
@@ -1843,21 +2031,21 @@
      "to": "Tauri bridge",
      "data": "worktree creation parameters",
      "kind": "chiama",
-     "cite": "src/services/tauri.ts:300",
-     "has": "invoke<WorkspaceInfo>(\"add_worktree\""
+     "cite": "src/features/workspaces/hooks/useWorktreeOps.ts:57",
+     "has": "addWorktreeService("
     },
     {
      "from": "Tauri bridge",
      "to": "Workspace IPC",
      "data": "add_worktree IPC command",
      "kind": "chiama",
-     "cite": "src-tauri/src/workspaces/commands.rs:241",
-     "has": "pub(crate) async fn add_worktree("
+     "cite": "src/services/tauri.ts:300",
+     "has": "invoke<WorkspaceInfo>(\"add_worktree\""
     },
     {
      "from": "Workspace IPC",
      "to": "Local git repositories",
-     "data": "git worktree add / clone operation",
+     "data": "git worktree add of the branch",
      "kind": "scrive",
      "cite": "src-tauri/src/shared/workspaces_core/worktree.rs:165",
      "has": "\"worktree\", \"add\""
@@ -1869,6 +2057,463 @@
      "kind": "scrive",
      "cite": "src-tauri/src/shared/workspaces_core/worktree.rs:243",
      "has": "write_workspaces(storage_path"
+    },
+    {
+     "from": "Workspace IPC",
+     "to": "Local git repositories",
+     "data": "git clone of the source workspace into the copies folder",
+     "kind": "scrive",
+     "cite": "src-tauri/src/shared/workspaces_core/crud_persistence.rs:164",
+     "has": "\"clone\", &source_entry.path"
+    }
+   ]
+  },
+  {
+   "name": "Worktree setup script run",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Tauri bridge",
+    "Workspace IPC",
+    "App data folder",
+    "PTY terminal service"
+   ],
+   "entries": [
+    {
+     "node": "Tauri bridge",
+     "kind": "cambio di un dato",
+     "what": "A new worktree of a project that has a setup script is created"
+    }
+   ],
+   "effects": [
+    {
+     "node": "PTY terminal service",
+     "what": "Runs the setup script once in a terminal of the worktree"
+    },
+    {
+     "node": "App data folder",
+     "what": "Holds the marker that prevents a second run"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Tauri bridge",
+     "to": "Workspace IPC",
+     "data": "worktree_setup_status IPC",
+     "kind": "chiama",
+     "cite": "src/services/tauri.ts:311",
+     "has": "(\"worktree_setup_status\""
+    },
+    {
+     "from": "App data folder",
+     "to": "Workspace IPC",
+     "data": "presence of the marker file of the worktree",
+     "kind": "legge",
+     "cite": "src-tauri/src/shared/workspaces_core/worktree.rs:39",
+     "has": "worktree_setup_marker_path(data_dir, &entry.id).exists()"
+    },
+    {
+     "from": "Workspace IPC",
+     "to": "Tauri bridge",
+     "data": "setup script and whether it must run",
+     "kind": "trasferisce",
+     "cite": "src/features/app/hooks/useWorktreeSetupScript.ts:45",
+     "has": "getWorktreeSetupStatus(worktree.id)"
+    },
+    {
+     "from": "Tauri bridge",
+     "to": "PTY terminal service",
+     "data": "text of the setup script typed in the terminal",
+     "kind": "invia",
+     "cite": "src/features/app/hooks/useWorktreeSetupScript.ts:70",
+     "has": "writeTerminalSession(worktree.id, terminalId"
+    },
+    {
+     "from": "Tauri bridge",
+     "to": "Workspace IPC",
+     "data": "worktree_setup_mark_ran IPC",
+     "kind": "chiama",
+     "cite": "src/services/tauri.ts:315",
+     "has": "invoke(\"worktree_setup_mark_ran\""
+    },
+    {
+     "from": "Workspace IPC",
+     "to": "App data folder",
+     "data": "marker file with the time of the run",
+     "kind": "scrive",
+     "cite": "src-tauri/src/shared/workspaces_core/worktree.rs:72",
+     "has": "std::fs::write(&marker_path"
+    }
+   ]
+  },
+  {
+   "name": "Worktree changes applied to the parent workspace",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Developer",
+    "Git and GitHub panel",
+    "Tauri bridge",
+    "Workspace IPC",
+    "Local git repositories"
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Clicks Apply worktree changes in the diff panel of a worktree"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Local git repositories",
+     "what": "The parent repository holds the uncommitted changes of the worktree. A parent with its own uncommitted changes is refused"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Git and GitHub panel",
+     "data": "apply command",
+     "kind": "attiva",
+     "cite": "src/features/git/components/GitDiffPanelShared.tsx:339",
+     "has": "onApplyWorktreeChanges?.()"
+    },
+    {
+     "from": "Git and GitHub panel",
+     "to": "Tauri bridge",
+     "data": "worktree to apply",
+     "kind": "chiama",
+     "cite": "src/features/git/hooks/useGitActions.ts:164",
+     "has": "applyWorktreeChangesService(applyWorkspaceId)"
+    },
+    {
+     "from": "Tauri bridge",
+     "to": "Workspace IPC",
+     "data": "apply_worktree_changes IPC",
+     "kind": "chiama",
+     "cite": "src/services/tauri.ts:349",
+     "has": "invoke(\"apply_worktree_changes\""
+    },
+    {
+     "from": "Local git repositories",
+     "to": "Workspace IPC",
+     "data": "state of the parent, which must be clean",
+     "kind": "legge",
+     "cite": "src-tauri/src/shared/workspaces_core/git_orchestration.rs:70",
+     "has": "\"status\", \"--porcelain\""
+    },
+    {
+     "from": "Local git repositories",
+     "to": "Workspace IPC",
+     "data": "binary diff of the worktree",
+     "kind": "legge",
+     "cite": "src-tauri/src/shared/workspaces_core/git_orchestration.rs:86",
+     "has": "git_core::run_git_diff(&worktree_root"
+    },
+    {
+     "from": "Workspace IPC",
+     "to": "Local git repositories",
+     "data": "patch applied to the parent with git apply --3way",
+     "kind": "scrive",
+     "cite": "src-tauri/src/shared/workspaces_core/git_orchestration.rs:122",
+     "has": "\"apply\", \"--3way\""
+    }
+   ]
+  },
+  {
+   "name": "Worktree branch rename and upstream update",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Developer",
+    "Workspace sidebar",
+    "Tauri bridge",
+    "Workspace IPC",
+    "Local git repositories",
+    "App data folder",
+    "Git remote hosts"
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Edits the name of the worktree in the header, then confirms the update of the upstream branch"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Local git repositories",
+     "what": "The branch has the new name and the worktree folder is moved"
+    },
+    {
+     "node": "App data folder",
+     "what": "workspaces.json holds the new branch and path"
+    },
+    {
+     "node": "Git remote hosts",
+     "what": "The branch is pushed with the new name and the old one is deleted"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Workspace sidebar",
+     "data": "new branch name",
+     "kind": "attiva",
+     "cite": "src/features/app/components/MainHeader.tsx:256",
+     "has": "worktreeRename.onCommit()"
+    },
+    {
+     "from": "Developer",
+     "to": "Workspace sidebar",
+     "data": "confirmation of the upstream update",
+     "kind": "attiva",
+     "cite": "src/features/app/components/MainHeader.tsx:283",
+     "has": "worktreeRename.upstream.onConfirm"
+    },
+    {
+     "from": "Workspace sidebar",
+     "to": "Tauri bridge",
+     "data": "worktree and new branch name",
+     "kind": "chiama",
+     "cite": "src/features/workspaces/hooks/useWorktreeOps.ts:202",
+     "has": "renameWorktreeService(workspaceId, trimmed)"
+    },
+    {
+     "from": "Workspace sidebar",
+     "to": "Tauri bridge",
+     "data": "old and new branch of the upstream",
+     "kind": "chiama",
+     "cite": "src/features/workspaces/hooks/useWorktreeOps.ts:237",
+     "has": "renameWorktreeUpstreamService(workspaceId, oldBranch, newBranch)"
+    },
+    {
+     "from": "Tauri bridge",
+     "to": "Workspace IPC",
+     "data": "rename_worktree IPC",
+     "kind": "chiama",
+     "cite": "src/services/tauri.ts:337",
+     "has": "(\"rename_worktree\""
+    },
+    {
+     "from": "Tauri bridge",
+     "to": "Workspace IPC",
+     "data": "rename_worktree_upstream IPC",
+     "kind": "chiama",
+     "cite": "src/services/tauri.ts:345",
+     "has": "invoke(\"rename_worktree_upstream\""
+    },
+    {
+     "from": "Workspace IPC",
+     "to": "Local git repositories",
+     "data": "git branch -m",
+     "kind": "scrive",
+     "cite": "src-tauri/src/shared/workspaces_core/worktree.rs:436",
+     "has": "\"branch\", \"-m\", &old_branch"
+    },
+    {
+     "from": "Workspace IPC",
+     "to": "Local git repositories",
+     "data": "git worktree move to the folder of the new name",
+     "kind": "scrive",
+     "cite": "src-tauri/src/shared/workspaces_core/worktree.rs:442",
+     "has": "\"worktree\", \"move\""
+    },
+    {
+     "from": "Workspace IPC",
+     "to": "App data folder",
+     "data": "workspaces.json with the new branch and path",
+     "kind": "scrive",
+     "cite": "src-tauri/src/shared/workspaces_core/worktree.rs:493",
+     "has": "write_workspaces(storage_path, &list)"
+    },
+    {
+     "from": "Workspace IPC",
+     "to": "Git remote hosts",
+     "data": "git ls-remote, to refuse a branch that already exists there",
+     "kind": "chiama",
+     "cite": "src-tauri/src/shared/git_core.rs:116",
+     "has": "\"ls-remote\""
+    },
+    {
+     "from": "Workspace IPC",
+     "to": "Git remote hosts",
+     "data": "git push of the branch with the new name",
+     "kind": "invia",
+     "cite": "src-tauri/src/shared/workspaces_core/worktree.rs:618",
+     "has": "\"push\", &remote_name"
+    },
+    {
+     "from": "Workspace IPC",
+     "to": "Git remote hosts",
+     "data": "git push that deletes the branch with the old name",
+     "kind": "invia",
+     "cite": "src-tauri/src/shared/workspaces_core/worktree.rs:623",
+     "has": "format!(\":{old_branch}\")"
+    }
+   ]
+  },
+  {
+   "name": "Worktree removal",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Developer",
+    "Workspace sidebar",
+    "Tauri bridge",
+    "Workspace IPC",
+    "Local git repositories",
+    "App data folder"
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Picks Delete worktree in the sidebar menu and confirms"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Local git repositories",
+     "what": "The worktree folder is removed with its uncommitted changes"
+    },
+    {
+     "node": "App data folder",
+     "what": "workspaces.json no longer lists the worktree"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Workspace sidebar",
+     "data": "delete command of the worktree menu",
+     "kind": "attiva",
+     "cite": "src/features/app/hooks/useSidebarMenus.ts:152",
+     "has": "onDeleteWorktree(worktree.id)"
+    },
+    {
+     "from": "Workspace sidebar",
+     "to": "Tauri bridge",
+     "data": "worktree to remove, after confirmation",
+     "kind": "chiama",
+     "cite": "src/features/workspaces/hooks/useWorktreeOps.ts:149",
+     "has": "removeWorktreeService(workspaceId)"
+    },
+    {
+     "from": "Tauri bridge",
+     "to": "Workspace IPC",
+     "data": "remove_worktree IPC",
+     "kind": "chiama",
+     "cite": "src/services/tauri.ts:330",
+     "has": "invoke(\"remove_worktree\""
+    },
+    {
+     "from": "Workspace IPC",
+     "to": "Local git repositories",
+     "data": "git worktree remove --force",
+     "kind": "scrive",
+     "cite": "src-tauri/src/shared/workspaces_core/worktree.rs:308",
+     "has": "\"worktree\", \"remove\", \"--force\""
+    },
+    {
+     "from": "Workspace IPC",
+     "to": "App data folder",
+     "data": "workspaces.json without the worktree",
+     "kind": "scrive",
+     "cite": "src-tauri/src/shared/workspaces_core/worktree.rs:329",
+     "has": "write_workspaces(storage_path, &list)"
+    }
+   ]
+  },
+  {
+   "name": "Workspace removal",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Developer",
+    "Workspace sidebar",
+    "Tauri bridge",
+    "Workspace IPC",
+    "Codex IPC and session manager",
+    "Local git repositories",
+    "App data folder"
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Picks Delete in the workspace menu of the sidebar and confirms"
+    }
+   ],
+   "effects": [
+    {
+     "node": "App data folder",
+     "what": "workspaces.json lists neither the workspace nor its worktrees"
+    },
+    {
+     "node": "Local git repositories",
+     "what": "The worktrees of the workspace are removed; its own folder stays"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Workspace sidebar",
+     "data": "delete command of the workspace menu",
+     "kind": "attiva",
+     "cite": "src/features/app/hooks/useSidebarMenus.ts:106",
+     "has": "onDeleteWorkspace(workspaceId)"
+    },
+    {
+     "from": "Workspace sidebar",
+     "to": "Tauri bridge",
+     "data": "workspace to remove, after confirmation",
+     "kind": "chiama",
+     "cite": "src/features/workspaces/hooks/useWorkspaceCrud.ts:434",
+     "has": "removeWorkspaceService(workspaceId)"
+    },
+    {
+     "from": "Tauri bridge",
+     "to": "Workspace IPC",
+     "data": "remove_workspace IPC",
+     "kind": "chiama",
+     "cite": "src/services/tauri.ts:326",
+     "has": "invoke(\"remove_workspace\""
+    },
+    {
+     "from": "Workspace IPC",
+     "to": "Codex IPC and session manager",
+     "data": "end of the Codex session of the workspace",
+     "kind": "chiama",
+     "cite": "src-tauri/src/shared/workspaces_core/crud_persistence.rs:512",
+     "has": "kill_session_by_id(sessions, &id)"
+    },
+    {
+     "from": "Workspace IPC",
+     "to": "Local git repositories",
+     "data": "git worktree remove --force of each worktree of the workspace",
+     "kind": "scrive",
+     "cite": "src-tauri/src/shared/workspaces_core/crud_persistence.rs:482",
+     "has": "\"worktree\", \"remove\", \"--force\""
+    },
+    {
+     "from": "Workspace IPC",
+     "to": "App data folder",
+     "data": "workspaces.json without the workspace",
+     "kind": "scrive",
+     "cite": "src-tauri/src/shared/workspaces_core/crud_persistence.rs:522",
+     "has": "write_workspaces(storage_path, &list)"
     }
    ]
   },
@@ -1958,6 +2603,605 @@
    ]
   },
   {
+   "name": "Running turn interruption and steering",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Developer",
+    "Agent conversation",
+    "Tauri bridge",
+    "Codex IPC and session manager",
+    "OpenAI Codex CLI"
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Presses Stop, or sends another message while the agent is working"
+    }
+   ],
+   "effects": [
+    {
+     "node": "OpenAI Codex CLI",
+     "what": "Stops the running turn, or takes the new input into it"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Agent conversation",
+     "data": "stop of the running turn",
+     "kind": "attiva",
+     "cite": "src/features/composer/components/ComposerInput.tsx:162",
+     "has": "onStop()"
+    },
+    {
+     "from": "Developer",
+     "to": "Agent conversation",
+     "data": "new message during a running turn",
+     "kind": "attiva",
+     "cite": "src/features/composer/components/Composer.tsx:405",
+     "has": "onSend(trimmed, attachedImages"
+    },
+    {
+     "from": "Agent conversation",
+     "to": "Tauri bridge",
+     "data": "thread and turn to interrupt",
+     "kind": "chiama",
+     "cite": "src/features/threads/hooks/useThreadMessaging.ts:460",
+     "has": "interruptTurnService("
+    },
+    {
+     "from": "Agent conversation",
+     "to": "Tauri bridge",
+     "data": "message for the active turn",
+     "kind": "chiama",
+     "cite": "src/features/threads/hooks/useThreadMessaging.ts:236",
+     "has": "steerTurnService("
+    },
+    {
+     "from": "Tauri bridge",
+     "to": "Codex IPC and session manager",
+     "data": "turn_interrupt IPC",
+     "kind": "chiama",
+     "cite": "src/services/tauri.ts:489",
+     "has": "invoke(\"turn_interrupt\""
+    },
+    {
+     "from": "Tauri bridge",
+     "to": "Codex IPC and session manager",
+     "data": "turn_steer IPC",
+     "kind": "chiama",
+     "cite": "src/services/tauri.ts:511",
+     "has": "invoke(\"turn_steer\""
+    },
+    {
+     "from": "Codex IPC and session manager",
+     "to": "OpenAI Codex CLI",
+     "data": "turn/interrupt JSON-RPC request",
+     "kind": "chiama",
+     "cite": "src-tauri/src/shared/codex_core.rs:571",
+     "has": "\"turn/interrupt\""
+    },
+    {
+     "from": "Codex IPC and session manager",
+     "to": "OpenAI Codex CLI",
+     "data": "turn/steer JSON-RPC request",
+     "kind": "chiama",
+     "cite": "src-tauri/src/shared/codex_core.rs:548",
+     "has": "\"turn/steer\""
+    }
+   ]
+  },
+  {
+   "name": "Codex session restart with other launch arguments",
+   "area": "funzioni principali",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Agent conversation",
+    "Tauri bridge",
+    "Workspace IPC",
+    "Codex IPC and session manager",
+    "OpenAI Codex CLI"
+   ],
+   "entries": [
+    {
+     "node": "Agent conversation",
+     "kind": "cambio di un dato",
+     "what": "A message is sent in a thread whose Codex arguments differ from those of the running session"
+    }
+   ],
+   "effects": [
+    {
+     "node": "OpenAI Codex CLI",
+     "what": "One new codex app-server replaces the old one for every connected workspace"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Agent conversation",
+     "to": "Tauri bridge",
+     "data": "Codex arguments chosen for the thread",
+     "kind": "chiama",
+     "cite": "src/features/app/hooks/useMainAppThreadCodexState.ts:97",
+     "has": "setWorkspaceRuntimeCodexArgs(workspaceId"
+    },
+    {
+     "from": "Tauri bridge",
+     "to": "Workspace IPC",
+     "data": "set_workspace_runtime_codex_args IPC",
+     "kind": "chiama",
+     "cite": "src/services/tauri.ts:384",
+     "has": "invoke(\"set_workspace_runtime_codex_args\""
+    },
+    {
+     "from": "Workspace IPC",
+     "to": "Codex IPC and session manager",
+     "data": "start of a session with the new arguments",
+     "kind": "chiama",
+     "cite": "src-tauri/src/shared/workspaces_core/runtime_codex_args.rs:87",
+     "has": "spawn_session(entry.clone()"
+    },
+    {
+     "from": "Codex IPC and session manager",
+     "to": "OpenAI Codex CLI",
+     "data": "new codex app-server process",
+     "kind": "attiva",
+     "cite": "src-tauri/src/backend/app_server.rs:773",
+     "has": "command.spawn()"
+    },
+    {
+     "from": "Workspace IPC",
+     "to": "OpenAI Codex CLI",
+     "data": "end of the old process",
+     "kind": "attiva",
+     "cite": "src-tauri/src/shared/workspaces_core/runtime_codex_args.rs:120",
+     "has": "kill_child_process_tree(&mut child)"
+    }
+   ]
+  },
+  {
+   "name": "Thread history browsing, fork, and archive",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Developer",
+    "Workspace sidebar",
+    "Tauri bridge",
+    "Agent conversation",
+    "Codex IPC and session manager",
+    "OpenAI Codex CLI"
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Opens a past thread of a workspace, forks it with /fork, or archives it from its menu"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Workspace sidebar",
+     "what": "Lists the threads of each workspace without the archived ones"
+    },
+    {
+     "node": "Agent conversation",
+     "what": "Shows the resumed or forked thread"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Workspace sidebar",
+     "data": "thread selected in the list",
+     "kind": "attiva",
+     "cite": "src/features/app/components/ThreadRow.tsx:155",
+     "has": "onSelectThread(workspaceId, thread.id)"
+    },
+    {
+     "from": "Developer",
+     "to": "Workspace sidebar",
+     "data": "archive command of the thread menu",
+     "kind": "attiva",
+     "cite": "src/features/app/hooks/useSidebarMenus.ts:52",
+     "has": "onDeleteThread(workspaceId, threadId)"
+    },
+    {
+     "from": "Workspace sidebar",
+     "to": "Tauri bridge",
+     "data": "page of threads of a workspace",
+     "kind": "chiama",
+     "cite": "src/features/threads/hooks/useThreadActions.ts:527",
+     "has": "listThreadsService("
+    },
+    {
+     "from": "Workspace sidebar",
+     "to": "Tauri bridge",
+     "data": "thread to archive",
+     "kind": "chiama",
+     "cite": "src/features/threads/hooks/useThreadActions.ts:849",
+     "has": "archiveThreadService(workspaceId, threadId)"
+    },
+    {
+     "from": "Agent conversation",
+     "to": "Tauri bridge",
+     "data": "thread to resume",
+     "kind": "chiama",
+     "cite": "src/features/threads/hooks/useThreadActions.ts:229",
+     "has": "resumeThreadService(workspaceId, threadId)"
+    },
+    {
+     "from": "Agent conversation",
+     "to": "Tauri bridge",
+     "data": "thread to fork",
+     "kind": "chiama",
+     "cite": "src/features/threads/hooks/useThreadActions.ts:372",
+     "has": "forkThreadService(workspaceId, threadId)"
+    },
+    {
+     "from": "Tauri bridge",
+     "to": "Codex IPC and session manager",
+     "data": "list_threads IPC",
+     "kind": "chiama",
+     "cite": "src/services/tauri.ts:1052",
+     "has": "(\"list_threads\""
+    },
+    {
+     "from": "Tauri bridge",
+     "to": "Codex IPC and session manager",
+     "data": "resume_thread IPC",
+     "kind": "chiama",
+     "cite": "src/services/tauri.ts:1064",
+     "has": "(\"resume_thread\""
+    },
+    {
+     "from": "Tauri bridge",
+     "to": "Codex IPC and session manager",
+     "data": "fork_thread IPC",
+     "kind": "chiama",
+     "cite": "src/services/tauri.ts:395",
+     "has": "(\"fork_thread\""
+    },
+    {
+     "from": "Tauri bridge",
+     "to": "Codex IPC and session manager",
+     "data": "archive_thread IPC",
+     "kind": "chiama",
+     "cite": "src/services/tauri.ts:1080",
+     "has": "(\"archive_thread\""
+    },
+    {
+     "from": "Codex IPC and session manager",
+     "to": "OpenAI Codex CLI",
+     "data": "thread/list JSON-RPC request",
+     "kind": "chiama",
+     "cite": "src-tauri/src/shared/codex_core.rs:346",
+     "has": "\"thread/list\""
+    },
+    {
+     "from": "Codex IPC and session manager",
+     "to": "OpenAI Codex CLI",
+     "data": "thread/resume JSON-RPC request",
+     "kind": "chiama",
+     "cite": "src-tauri/src/shared/codex_core.rs:275",
+     "has": "\"thread/resume\""
+    },
+    {
+     "from": "Codex IPC and session manager",
+     "to": "OpenAI Codex CLI",
+     "data": "thread/fork JSON-RPC request",
+     "kind": "chiama",
+     "cite": "src-tauri/src/shared/codex_core.rs:323",
+     "has": "\"thread/fork\""
+    },
+    {
+     "from": "Codex IPC and session manager",
+     "to": "OpenAI Codex CLI",
+     "data": "thread/archive JSON-RPC request",
+     "kind": "chiama",
+     "cite": "src-tauri/src/shared/codex_core.rs:371",
+     "has": "\"thread/archive\""
+    },
+    {
+     "from": "OpenAI Codex CLI",
+     "to": "Codex IPC and session manager",
+     "data": "threads, or the turns of the resumed thread",
+     "kind": "trasferisce",
+     "cite": "src-tauri/src/backend/app_server.rs:959",
+     "has": "tx.send(value)"
+    }
+   ]
+  },
+  {
+   "name": "Automatic thread title",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "OpenAI Codex CLI",
+    "Codex IPC and session manager",
+    "Tauri bridge",
+    "Agent conversation",
+    "Browser local storage"
+   ],
+   "entries": [
+    {
+     "node": "OpenAI Codex CLI",
+     "kind": "messaggio",
+     "what": "Reports the first user message of a thread that still has an automatic name, with the option on in Settings"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Agent conversation",
+     "what": "The thread has the generated title"
+    },
+    {
+     "node": "Browser local storage",
+     "what": "Keeps the title among the custom thread names"
+    },
+    {
+     "node": "OpenAI Codex CLI",
+     "what": "Writes the title in a hidden read-only thread and stores the new name"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "OpenAI Codex CLI",
+     "to": "Codex IPC and session manager",
+     "data": "item of the user message",
+     "kind": "trasferisce",
+     "cite": "src-tauri/src/backend/app_server.rs:801",
+     "has": "lines.next_line().await"
+    },
+    {
+     "from": "Codex IPC and session manager",
+     "to": "Tauri bridge",
+     "data": "app-server-event with the item",
+     "kind": "trasferisce",
+     "cite": "src-tauri/src/event_sink.rs:18",
+     "has": "self.app.emit(\"app-server-event\""
+    },
+    {
+     "from": "Tauri bridge",
+     "to": "Agent conversation",
+     "data": "text of the user message",
+     "kind": "trasferisce",
+     "cite": "src/features/threads/hooks/threadItemEventHelpers.ts:59",
+     "has": "onUserMessageCreated?.(workspaceId, threadId"
+    },
+    {
+     "from": "Agent conversation",
+     "to": "Tauri bridge",
+     "data": "text to summarise in a title",
+     "kind": "chiama",
+     "cite": "src/features/threads/hooks/useThreadTitleAutogeneration.ts:77",
+     "has": "generateRunMetadata(workspaceId, cleaned)"
+    },
+    {
+     "from": "Tauri bridge",
+     "to": "Codex IPC and session manager",
+     "data": "generate_run_metadata IPC",
+     "kind": "chiama",
+     "cite": "src/services/tauri.ts:753",
+     "has": "(\"generate_run_metadata\""
+    },
+    {
+     "from": "Codex IPC and session manager",
+     "to": "OpenAI Codex CLI",
+     "data": "turn/start of the hidden thread with a read-only sandbox",
+     "kind": "chiama",
+     "cite": "src-tauri/src/shared/codex_aux_core.rs:476",
+     "has": "\"turn/start\""
+    },
+    {
+     "from": "OpenAI Codex CLI",
+     "to": "Codex IPC and session manager",
+     "data": "title and worktree name, waited for at most 60 seconds",
+     "kind": "trasferisce",
+     "cite": "src-tauri/src/shared/codex_aux_core.rs:520",
+     "has": "response_text.push_str(delta)"
+    },
+    {
+     "from": "Tauri bridge",
+     "to": "Agent conversation",
+     "data": "generated title",
+     "kind": "trasferisce",
+     "cite": "src/features/threads/hooks/useThreadTitleAutogeneration.ts:85",
+     "has": "renameThread(workspaceId, threadId, title)"
+    },
+    {
+     "from": "Agent conversation",
+     "to": "Browser local storage",
+     "data": "custom name of the thread",
+     "kind": "scrive",
+     "cite": "src/features/threads/hooks/useThreads.ts:205",
+     "has": "saveCustomName(workspaceId, threadId, newName)"
+    },
+    {
+     "from": "Agent conversation",
+     "to": "Tauri bridge",
+     "data": "new name of the thread",
+     "kind": "chiama",
+     "cite": "src/features/threads/hooks/useThreads.ts:210",
+     "has": "setThreadNameService(workspaceId, threadId, newName)"
+    },
+    {
+     "from": "Tauri bridge",
+     "to": "Codex IPC and session manager",
+     "data": "set_thread_name IPC",
+     "kind": "chiama",
+     "cite": "src/services/tauri.ts:1088",
+     "has": "(\"set_thread_name\""
+    },
+    {
+     "from": "Codex IPC and session manager",
+     "to": "OpenAI Codex CLI",
+     "data": "thread/name/set JSON-RPC request",
+     "kind": "chiama",
+     "cite": "src-tauri/src/shared/codex_core.rs:396",
+     "has": "\"thread/name/set\""
+    }
+   ]
+  },
+  {
+   "name": "Conversation context compaction",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Developer",
+    "Agent conversation",
+    "Tauri bridge",
+    "Codex IPC and session manager",
+    "OpenAI Codex CLI"
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Sends /compact in the composer"
+    }
+   ],
+   "effects": [
+    {
+     "node": "OpenAI Codex CLI",
+     "what": "Compacts the context of the thread"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Agent conversation",
+     "data": "/compact command",
+     "kind": "attiva",
+     "cite": "src/features/threads/hooks/useQueuedSend.ts:199",
+     "has": "startCompact(trimmed)"
+    },
+    {
+     "from": "Agent conversation",
+     "to": "Tauri bridge",
+     "data": "thread to compact",
+     "kind": "chiama",
+     "cite": "src/features/threads/hooks/useThreadMessaging.ts:914",
+     "has": "compactThreadService(activeWorkspace.id, threadId)"
+    },
+    {
+     "from": "Tauri bridge",
+     "to": "Codex IPC and session manager",
+     "data": "compact_thread IPC",
+     "kind": "chiama",
+     "cite": "src/services/tauri.ts:399",
+     "has": "(\"compact_thread\""
+    },
+    {
+     "from": "Codex IPC and session manager",
+     "to": "OpenAI Codex CLI",
+     "data": "thread/compact/start JSON-RPC request",
+     "kind": "chiama",
+     "cite": "src-tauri/src/shared/codex_core.rs:383",
+     "has": "\"thread/compact/start\""
+    }
+   ]
+  },
+  {
+   "name": "Code review start from the composer",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Developer",
+    "Agent conversation",
+    "Tauri bridge",
+    "Codex IPC and session manager",
+    "OpenAI Codex CLI"
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Sends /review in the composer and picks uncommitted changes, a base branch, a commit, or custom instructions"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Agent conversation",
+     "what": "Shows the review as it is written by Codex"
+    },
+    {
+     "node": "OpenAI Codex CLI",
+     "what": "Runs the review on the chosen target"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Agent conversation",
+     "data": "/review command",
+     "kind": "attiva",
+     "cite": "src/features/threads/hooks/useQueuedSend.ts:191",
+     "has": "startReview(trimmed)"
+    },
+    {
+     "from": "Agent conversation",
+     "to": "Tauri bridge",
+     "data": "thread, review target and delivery mode",
+     "kind": "chiama",
+     "cite": "src/features/threads/hooks/useThreadMessaging.ts:523",
+     "has": "startReviewService("
+    },
+    {
+     "from": "Tauri bridge",
+     "to": "Codex IPC and session manager",
+     "data": "start_review IPC",
+     "kind": "chiama",
+     "cite": "src/services/tauri.ts:524",
+     "has": "invoke(\"start_review\""
+    },
+    {
+     "from": "Codex IPC and session manager",
+     "to": "OpenAI Codex CLI",
+     "data": "review/start JSON-RPC request",
+     "kind": "chiama",
+     "cite": "src-tauri/src/shared/codex_core.rs:590",
+     "has": "\"review/start\""
+    },
+    {
+     "from": "OpenAI Codex CLI",
+     "to": "Codex IPC and session manager",
+     "data": "events of the review thread",
+     "kind": "trasferisce",
+     "cite": "src-tauri/src/backend/app_server.rs:801",
+     "has": "lines.next_line().await"
+    },
+    {
+     "from": "Codex IPC and session manager",
+     "to": "Tauri bridge",
+     "data": "app-server-event of the review",
+     "kind": "trasferisce",
+     "cite": "src-tauri/src/event_sink.rs:18",
+     "has": "self.app.emit(\"app-server-event\""
+    },
+    {
+     "from": "Tauri bridge",
+     "to": "Agent conversation",
+     "data": "review items added to the thread",
+     "kind": "trasferisce",
+     "cite": "src/features/app/hooks/useAppServerEvents.ts:178",
+     "has": "subscribeAppServerEvents("
+    }
+   ]
+  },
+  {
    "name": "Tool approval response and prefix rule persistence",
    "area": "funzioni principali",
    "types": [
@@ -1997,10 +3241,10 @@
     {
      "from": "OpenAI Codex CLI",
      "to": "Codex IPC and session manager",
-     "data": "server approval request event",
+     "data": "server request that asks for approval",
      "kind": "trasferisce",
-     "cite": "src-tauri/src/backend/app_server.rs:922",
-     "has": "emit_app_server_event"
+     "cite": "src-tauri/src/backend/app_server.rs:801",
+     "has": "lines.next_line().await"
     },
     {
      "from": "Codex IPC and session manager",
@@ -2023,21 +3267,21 @@
      "to": "Agent conversation",
      "data": "approval decision and optional remember command",
      "kind": "attiva",
-     "cite": "src/features/threads/hooks/useThreadApprovals.ts:38",
-     "has": "const handleApprovalDecision = useCallback("
+     "cite": "src/features/app/components/ApprovalToasts.tsx:157",
+     "has": "onDecision(request, \"accept\")"
     },
     {
      "from": "Agent conversation",
      "to": "Tauri bridge",
-     "data": "server request response and prefix pattern",
+     "data": "approval decision for the server request",
      "kind": "chiama",
-     "cite": "src/features/threads/hooks/useThreadApprovals.ts:57",
-     "has": "rememberApprovalRule("
+     "cite": "src/features/threads/hooks/useThreadApprovals.ts:40",
+     "has": "respondToServerRequest("
     },
     {
      "from": "Tauri bridge",
      "to": "Codex IPC and session manager",
-     "data": "respond_to_server_request and remember_approval_rule IPC",
+     "data": "respond_to_server_request IPC",
      "kind": "chiama",
      "cite": "src/services/tauri.ts:532",
      "has": "invoke(\"respond_to_server_request\""
@@ -2047,8 +3291,8 @@
      "to": "OpenAI Codex CLI",
      "data": "JSON-RPC approval reply",
      "kind": "trasferisce",
-     "cite": "src-tauri/src/codex/mod.rs:839",
-     "has": "pub(crate) async fn respond_to_server_request("
+     "cite": "src-tauri/src/shared/codex_core.rs:855",
+     "has": "session.send_response(request_id, result)"
     },
     {
      "from": "Codex IPC and session manager",
@@ -2057,6 +3301,116 @@
      "kind": "scrive",
      "cite": "src-tauri/src/shared/codex_core.rs:874",
      "has": "rules::append_prefix_rule(&rules_path"
+    },
+    {
+     "from": "Agent conversation",
+     "to": "Tauri bridge",
+     "data": "command prefix to remember as allowed",
+     "kind": "chiama",
+     "cite": "src/features/threads/hooks/useThreadApprovals.ts:57",
+     "has": "rememberApprovalRule("
+    },
+    {
+     "from": "Tauri bridge",
+     "to": "Codex IPC and session manager",
+     "data": "remember_approval_rule IPC, always handled by the local host even in remote mode",
+     "kind": "chiama",
+     "cite": "src/services/tauri.ts:555",
+     "has": "invoke(\"remember_approval_rule\""
+    }
+   ]
+  },
+  {
+   "name": "Answer to a question of the agent",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "OpenAI Codex CLI",
+    "Codex IPC and session manager",
+    "Tauri bridge",
+    "Agent conversation",
+    "Developer"
+   ],
+   "entries": [
+    {
+     "node": "OpenAI Codex CLI",
+     "kind": "messaggio",
+     "what": "Asks the user one or more questions during a turn"
+    },
+    {
+     "node": "Developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Picks the options or writes notes and submits the card in the conversation"
+    }
+   ],
+   "effects": [
+    {
+     "node": "OpenAI Codex CLI",
+     "what": "Receives the answers and goes on with the turn"
+    },
+    {
+     "node": "Agent conversation",
+     "what": "Keeps the answered questions in the thread"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "OpenAI Codex CLI",
+     "to": "Codex IPC and session manager",
+     "data": "item/tool/requestUserInput server request",
+     "kind": "trasferisce",
+     "cite": "src-tauri/src/backend/app_server.rs:801",
+     "has": "lines.next_line().await"
+    },
+    {
+     "from": "Codex IPC and session manager",
+     "to": "Tauri bridge",
+     "data": "app-server-event with the questions",
+     "kind": "trasferisce",
+     "cite": "src-tauri/src/event_sink.rs:18",
+     "has": "self.app.emit(\"app-server-event\""
+    },
+    {
+     "from": "Tauri bridge",
+     "to": "Agent conversation",
+     "data": "questions with their options",
+     "kind": "trasferisce",
+     "cite": "src/features/app/hooks/useAppServerEvents.ts:237",
+     "has": "onRequestUserInput?.({"
+    },
+    {
+     "from": "Developer",
+     "to": "Agent conversation",
+     "data": "answers of the card",
+     "kind": "attiva",
+     "cite": "src/features/app/components/RequestUserInputMessage.tsx:111",
+     "has": "onSubmit(activeRequest"
+    },
+    {
+     "from": "Agent conversation",
+     "to": "Tauri bridge",
+     "data": "answers for the server request",
+     "kind": "chiama",
+     "cite": "src/features/threads/hooks/useThreadUserInput.ts:90",
+     "has": "respondToUserInputRequest("
+    },
+    {
+     "from": "Tauri bridge",
+     "to": "Codex IPC and session manager",
+     "data": "respond_to_server_request IPC",
+     "kind": "chiama",
+     "cite": "src/services/tauri.ts:544",
+     "has": "invoke(\"respond_to_server_request\""
+    },
+    {
+     "from": "Codex IPC and session manager",
+     "to": "OpenAI Codex CLI",
+     "data": "JSON-RPC reply with the answers",
+     "kind": "trasferisce",
+     "cite": "src-tauri/src/shared/codex_core.rs:855",
+     "has": "session.send_response(request_id, result)"
     }
    ]
   },
@@ -2090,6 +3444,10 @@
     {
      "node": "OpenAI Codex CLI",
      "what": "Starts new Codex thread(s) with the submitted prompt"
+    },
+    {
+     "node": "Local git repositories",
+     "what": "Has one new worktree for each instance of a run in worktree mode"
     }
    ],
    "arrows": [
@@ -2114,24 +3472,24 @@
      "to": "Workspace IPC",
      "data": "file_read and file_write IPC for AGENTS.md",
      "kind": "chiama",
-     "cite": "src/services/tauri.ts:939",
-     "has": "export async function writeAgentMd"
+     "cite": "src/services/tauri.ts:194",
+     "has": "invoke(\"file_write\""
     },
     {
      "from": "Local git repositories",
      "to": "Workspace IPC",
      "data": "workspace AGENTS.md content",
      "kind": "legge",
-     "cite": "src-tauri/src/files/ops.rs:6",
-     "has": "pub(crate) fn read_with_policy("
+     "cite": "src-tauri/src/files/io.rs:81",
+     "has": "File::open(&canonical_path)"
     },
     {
      "from": "Workspace IPC",
      "to": "Local git repositories",
      "data": "updated AGENTS.md text",
      "kind": "scrive",
-     "cite": "src-tauri/src/files/ops.rs:20",
-     "has": "pub(crate) fn write_with_policy("
+     "cite": "src-tauri/src/files/io.rs:135",
+     "has": "std::fs::write(&target_path, content)"
     },
     {
      "from": "Tauri bridge",
@@ -2148,11 +3506,75 @@
      "kind": "chiama",
      "cite": "src-tauri/src/shared/codex_core.rs:263",
      "has": "\"thread/start\""
+    },
+    {
+     "from": "Workspace home",
+     "to": "Tauri bridge",
+     "data": "prompt from which the title and the worktree name of the run are made",
+     "kind": "chiama",
+     "cite": "src/features/workspaces/hooks/useWorkspaceHome.ts:462",
+     "has": "generateRunMetadata(activeWorkspace.id, prompt)"
+    },
+    {
+     "from": "Workspace home",
+     "to": "Tauri bridge",
+     "data": "one worktree for each instance of each chosen model",
+     "kind": "chiama",
+     "cite": "src/features/workspaces/hooks/useWorkspaceHome.ts:538",
+     "has": "addWorktreeAgent("
+    },
+    {
+     "from": "Workspace home",
+     "to": "Tauri bridge",
+     "data": "prompt and model of the instance",
+     "kind": "chiama",
+     "cite": "src/features/workspaces/hooks/useWorkspaceHome.ts:565",
+     "has": "sendUserMessageToThread("
+    },
+    {
+     "from": "Tauri bridge",
+     "to": "Codex IPC and session manager",
+     "data": "generate_run_metadata IPC",
+     "kind": "chiama",
+     "cite": "src/services/tauri.ts:753",
+     "has": "(\"generate_run_metadata\""
+    },
+    {
+     "from": "Tauri bridge",
+     "to": "Workspace IPC",
+     "data": "add_worktree IPC",
+     "kind": "chiama",
+     "cite": "src/services/tauri.ts:300",
+     "has": "(\"add_worktree\""
+    },
+    {
+     "from": "Tauri bridge",
+     "to": "Codex IPC and session manager",
+     "data": "send_user_message IPC",
+     "kind": "chiama",
+     "cite": "src/services/tauri.ts:481",
+     "has": "invoke(\"send_user_message\""
+    },
+    {
+     "from": "Workspace IPC",
+     "to": "Local git repositories",
+     "data": "git worktree add of the branch of the instance",
+     "kind": "scrive",
+     "cite": "src-tauri/src/shared/workspaces_core/worktree.rs:165",
+     "has": "\"worktree\", \"add\""
+    },
+    {
+     "from": "Codex IPC and session manager",
+     "to": "OpenAI Codex CLI",
+     "data": "turn/start JSON-RPC request with the prompt",
+     "kind": "chiama",
+     "cite": "src-tauri/src/shared/codex_core.rs:524",
+     "has": "\"turn/start\""
     }
    ]
   },
   {
-   "name": "Git diff inspection, commit, and push",
+   "name": "Git file staging, unstaging, and discard",
    "area": "funzioni principali",
    "types": [
     "funzionale"
@@ -2168,6 +3590,144 @@
     {
      "node": "Developer",
      "kind": "controllo dell'interfaccia",
+     "what": "Stages, unstages or discards one file, a section or the whole repository in the diff panel"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Local git repositories",
+     "what": "The index or the working tree changes; discarded changes and untracked files are lost"
+    },
+    {
+     "node": "Git and GitHub panel",
+     "what": "Reads the status and the diffs again"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Git and GitHub panel",
+     "data": "stage command of a file",
+     "kind": "attiva",
+     "cite": "src/features/git/components/GitDiffPanelShared.tsx:213",
+     "has": "onStageFile?.(file.path)"
+    },
+    {
+     "from": "Developer",
+     "to": "Git and GitHub panel",
+     "data": "unstage command of a file",
+     "kind": "attiva",
+     "cite": "src/features/git/components/GitDiffPanelShared.tsx:228",
+     "has": "onUnstageFile?.(file.path)"
+    },
+    {
+     "from": "Developer",
+     "to": "Git and GitHub panel",
+     "data": "discard command of a file, confirmed in a dialog",
+     "kind": "attiva",
+     "cite": "src/features/git/components/GitDiffPanelShared.tsx:243",
+     "has": "onDiscardFile?.(file.path)"
+    },
+    {
+     "from": "Git and GitHub panel",
+     "to": "Tauri bridge",
+     "data": "file to stage",
+     "kind": "chiama",
+     "cite": "src/features/git/hooks/useGitActions.ts:70",
+     "has": "stageGitFileService(actionWorkspaceId, path)"
+    },
+    {
+     "from": "Git and GitHub panel",
+     "to": "Tauri bridge",
+     "data": "file to unstage",
+     "kind": "chiama",
+     "cite": "src/features/git/hooks/useGitActions.ts:105",
+     "has": "unstageGitFileService(actionWorkspaceId, path)"
+    },
+    {
+     "from": "Git and GitHub panel",
+     "to": "Tauri bridge",
+     "data": "file to discard",
+     "kind": "chiama",
+     "cite": "src/features/git/hooks/useGitActions.ts:124",
+     "has": "revertGitFileService(actionWorkspaceId, path)"
+    },
+    {
+     "from": "Tauri bridge",
+     "to": "Git and GitHub IPC",
+     "data": "stage_git_file IPC",
+     "kind": "chiama",
+     "cite": "src/services/tauri.ts:638",
+     "has": "invoke(\"stage_git_file\""
+    },
+    {
+     "from": "Tauri bridge",
+     "to": "Git and GitHub IPC",
+     "data": "unstage_git_file IPC",
+     "kind": "chiama",
+     "cite": "src/services/tauri.ts:646",
+     "has": "invoke(\"unstage_git_file\""
+    },
+    {
+     "from": "Tauri bridge",
+     "to": "Git and GitHub IPC",
+     "data": "revert_git_file IPC",
+     "kind": "chiama",
+     "cite": "src/services/tauri.ts:650",
+     "has": "invoke(\"revert_git_file\""
+    },
+    {
+     "from": "Git and GitHub IPC",
+     "to": "Local git repositories",
+     "data": "git add -A of the file",
+     "kind": "scrive",
+     "cite": "src-tauri/src/shared/git_ui_core/commands.rs:408",
+     "has": "\"add\", \"-A\""
+    },
+    {
+     "from": "Git and GitHub IPC",
+     "to": "Local git repositories",
+     "data": "git restore --staged of the file",
+     "kind": "scrive",
+     "cite": "src-tauri/src/shared/git_ui_core/commands.rs:430",
+     "has": "\"restore\", \"--staged\""
+    },
+    {
+     "from": "Git and GitHub IPC",
+     "to": "Local git repositories",
+     "data": "git restore of the index and of the working tree",
+     "kind": "scrive",
+     "cite": "src-tauri/src/shared/git_ui_core/commands.rs:445",
+     "has": "\"restore\", \"--staged\", \"--worktree\""
+    },
+    {
+     "from": "Git and GitHub IPC",
+     "to": "Local git repositories",
+     "data": "git clean -f of a file git does not track",
+     "kind": "scrive",
+     "cite": "src-tauri/src/shared/git_ui_core/commands.rs:452",
+     "has": "\"clean\", \"-f\""
+    }
+   ]
+  },
+  {
+   "name": "Git diff inspection, commit, and push",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Developer",
+    "Git and GitHub panel",
+    "Tauri bridge",
+    "Git and GitHub IPC",
+    "Local git repositories",
+    "Git remote hosts"
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "controllo dell'interfaccia",
      "what": "Views workspace diffs, enters a commit message, and commits or pushes"
     }
    ],
@@ -2178,7 +3738,11 @@
     },
     {
      "node": "Local git repositories",
-     "what": "Stages, commits, and pushes changes in the Git repository"
+     "what": "Holds the staged files and the new commit"
+    },
+    {
+     "node": "Git remote hosts",
+     "what": "Receives the pushed branch"
     }
    ],
    "arrows": [
@@ -2187,8 +3751,8 @@
      "to": "Git and GitHub panel",
      "data": "diff inspection and commit/push trigger",
      "kind": "attiva",
-     "cite": "src/features/git/components/GitDiffPanel.tsx:128",
-     "has": "onCommit?:"
+     "cite": "src/features/git/components/GitDiffPanelShared.tsx:53",
+     "has": "void onCommit?.()"
     },
     {
      "from": "Git and GitHub panel",
@@ -2211,8 +3775,8 @@
      "to": "Git and GitHub IPC",
      "data": "working tree and staged diffs",
      "kind": "legge",
-     "cite": "src-tauri/src/shared/git_ui_core/diff.rs:465",
-     "has": "pub(super) async fn get_git_diffs_inner("
+     "cite": "src-tauri/src/shared/git_ui_core/diff.rs:490",
+     "has": "diff_tree_to_workdir_with_index(Some(tree)"
     },
     {
      "from": "Git and GitHub IPC",
@@ -2233,10 +3797,387 @@
     {
      "from": "Git and GitHub IPC",
      "to": "Local git repositories",
-     "data": "git commit and push mutations",
+     "data": "git commit of the staged changes",
      "kind": "scrive",
-     "cite": "src-tauri/src/shared/git_ui_core/commands.rs:471",
-     "has": "pub(super) async fn commit_git_inner("
+     "cite": "src-tauri/src/shared/git_ui_core/commands.rs:478",
+     "has": "\"commit\", \"-m\", &message"
+    },
+    {
+     "from": "Git and GitHub IPC",
+     "to": "Git remote hosts",
+     "data": "git push of the current branch",
+     "kind": "invia",
+     "cite": "src-tauri/src/shared/git_ui_core/commands.rs:346",
+     "has": "&[\"push\"]"
+    }
+   ]
+  },
+  {
+   "name": "Git pull from the remote",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Developer",
+    "Git and GitHub panel",
+    "Tauri bridge",
+    "Git and GitHub IPC",
+    "Git remote hosts",
+    "Local git repositories"
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Clicks Pull, Fetch or Sync in the diff panel"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Local git repositories",
+     "what": "Working tree with the remote commits, local changes stashed and restored by git"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Git and GitHub panel",
+     "data": "pull command",
+     "kind": "attiva",
+     "cite": "src/features/git/components/GitDiffPanelDiffMode.tsx:297",
+     "has": "onPull?.()"
+    },
+    {
+     "from": "Git and GitHub panel",
+     "to": "Tauri bridge",
+     "data": "workspace to pull",
+     "kind": "chiama",
+     "cite": "src/features/app/hooks/useGitCommitController.ts:261",
+     "has": "pullGit(activeWorkspace.id)"
+    },
+    {
+     "from": "Tauri bridge",
+     "to": "Git and GitHub IPC",
+     "data": "pull_git IPC",
+     "kind": "chiama",
+     "cite": "src/services/tauri.ts:669",
+     "has": "invoke(\"pull_git\""
+    },
+    {
+     "from": "Git and GitHub IPC",
+     "to": "Git remote hosts",
+     "data": "git pull --autostash",
+     "kind": "chiama",
+     "cite": "src-tauri/src/shared/git_ui_core/commands.rs:367",
+     "has": "\"pull\", \"--autostash\""
+    },
+    {
+     "from": "Git and GitHub IPC",
+     "to": "Local git repositories",
+     "data": "retry with a merge when the branches diverge",
+     "kind": "scrive",
+     "cite": "src-tauri/src/shared/git_ui_core/commands.rs:377",
+     "has": "\"pull\", \"--no-rebase\""
+    },
+    {
+     "from": "Developer",
+     "to": "Git and GitHub panel",
+     "data": "fetch command",
+     "kind": "attiva",
+     "cite": "src/features/git/components/GitDiffPanelOverview.tsx:105",
+     "has": "void onFetch?.()"
+    },
+    {
+     "from": "Developer",
+     "to": "Git and GitHub panel",
+     "data": "sync command, a pull and then a push",
+     "kind": "attiva",
+     "cite": "src/features/git/components/GitDiffPanelDiffMode.tsx:336",
+     "has": "void onSync?.()"
+    },
+    {
+     "from": "Git and GitHub panel",
+     "to": "Tauri bridge",
+     "data": "workspace to fetch",
+     "kind": "chiama",
+     "cite": "src/features/app/hooks/useGitCommitController.ts:297",
+     "has": "fetchGit(activeWorkspace.id)"
+    },
+    {
+     "from": "Git and GitHub panel",
+     "to": "Tauri bridge",
+     "data": "workspace to sync",
+     "kind": "chiama",
+     "cite": "src/features/app/hooks/useGitCommitController.ts:314",
+     "has": "syncGit(activeWorkspace.id)"
+    },
+    {
+     "from": "Tauri bridge",
+     "to": "Git and GitHub IPC",
+     "data": "fetch_git IPC",
+     "kind": "chiama",
+     "cite": "src/services/tauri.ts:673",
+     "has": "invoke(\"fetch_git\""
+    },
+    {
+     "from": "Tauri bridge",
+     "to": "Git and GitHub IPC",
+     "data": "sync_git IPC",
+     "kind": "chiama",
+     "cite": "src/services/tauri.ts:677",
+     "has": "invoke(\"sync_git\""
+    },
+    {
+     "from": "Git and GitHub IPC",
+     "to": "Git remote hosts",
+     "data": "git fetch --prune",
+     "kind": "chiama",
+     "cite": "src-tauri/src/shared/git_ui_core/commands.rs:354",
+     "has": "\"fetch\", \"--prune\""
+    },
+    {
+     "from": "Git and GitHub IPC",
+     "to": "Git remote hosts",
+     "data": "git push of the sync, after the pull",
+     "kind": "invia",
+     "cite": "src-tauri/src/shared/git_ui_core/commands.rs:515",
+     "has": "push_with_upstream(&repo_root)"
+    }
+   ]
+  },
+  {
+   "name": "Git branch checkout and creation",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Developer",
+    "Git and GitHub panel",
+    "Tauri bridge",
+    "Git and GitHub IPC",
+    "Local git repositories"
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Opens the branch menu of the header, picks a branch or creates the one typed"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Local git repositories",
+     "what": "The chosen or new branch is checked out"
+    },
+    {
+     "node": "Git and GitHub panel",
+     "what": "Lists the local branches, the most recent first"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Git and GitHub panel",
+     "data": "branch to check out",
+     "kind": "attiva",
+     "cite": "src/features/app/components/MainHeader.tsx:463",
+     "has": "onCheckoutBranch(branch.name)"
+    },
+    {
+     "from": "Developer",
+     "to": "Git and GitHub panel",
+     "data": "name of the branch to create",
+     "kind": "attiva",
+     "cite": "src/features/app/components/MainHeader.tsx:423",
+     "has": "onCreateBranch(trimmedQuery)"
+    },
+    {
+     "from": "Git and GitHub panel",
+     "to": "Tauri bridge",
+     "data": "workspace whose branches are listed",
+     "kind": "chiama",
+     "cite": "src/features/git/hooks/useGitBranches.ts:41",
+     "has": "listGitBranches(workspaceId)"
+    },
+    {
+     "from": "Git and GitHub panel",
+     "to": "Tauri bridge",
+     "data": "branch to check out",
+     "kind": "chiama",
+     "cite": "src/features/git/hooks/useGitBranches.ts:100",
+     "has": "checkoutGitBranch(workspaceId, name)"
+    },
+    {
+     "from": "Git and GitHub panel",
+     "to": "Tauri bridge",
+     "data": "branch to create",
+     "kind": "chiama",
+     "cite": "src/features/git/hooks/useGitBranches.ts:136",
+     "has": "createGitBranch(workspaceId, name)"
+    },
+    {
+     "from": "Tauri bridge",
+     "to": "Git and GitHub IPC",
+     "data": "list_git_branches IPC",
+     "kind": "chiama",
+     "cite": "src/services/tauri.ts:944",
+     "has": "(\"list_git_branches\""
+    },
+    {
+     "from": "Tauri bridge",
+     "to": "Git and GitHub IPC",
+     "data": "checkout_git_branch IPC",
+     "kind": "chiama",
+     "cite": "src/services/tauri.ts:948",
+     "has": "invoke(\"checkout_git_branch\""
+    },
+    {
+     "from": "Tauri bridge",
+     "to": "Git and GitHub IPC",
+     "data": "create_git_branch IPC",
+     "kind": "chiama",
+     "cite": "src/services/tauri.ts:952",
+     "has": "invoke(\"create_git_branch\""
+    },
+    {
+     "from": "Local git repositories",
+     "to": "Git and GitHub IPC",
+     "data": "local branches and the date of their last commit",
+     "kind": "legge",
+     "cite": "src-tauri/src/shared/git_ui_core/commands.rs:734",
+     "has": ".branches(Some(BranchType::Local))"
+    },
+    {
+     "from": "Git and GitHub IPC",
+     "to": "Local git repositories",
+     "data": "new branch at the current commit",
+     "kind": "scrive",
+     "cite": "src-tauri/src/shared/git_ui_core/commands.rs:775",
+     "has": "repo.branch(&name, &target"
+    },
+    {
+     "from": "Git and GitHub IPC",
+     "to": "Local git repositories",
+     "data": "files of the branch checked out through libgit2",
+     "kind": "scrive",
+     "cite": "src-tauri/src/git_utils.rs:45",
+     "has": "repo.checkout_tree(&target"
+    },
+    {
+     "from": "Tauri bridge",
+     "to": "Git and GitHub panel",
+     "data": "branches of the menu",
+     "kind": "trasferisce",
+     "cite": "src/features/git/hooks/useGitBranches.ts:56",
+     "has": "setBranches(normalized.filter("
+    }
+   ]
+  },
+  {
+   "name": "AI commit message generation",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Developer",
+    "Git and GitHub panel",
+    "Tauri bridge",
+    "Codex IPC and session manager",
+    "Git and GitHub IPC",
+    "OpenAI Codex CLI"
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Clicks the generate button beside the commit message"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Git and GitHub panel",
+     "what": "Fills the commit message field with the generated text"
+    },
+    {
+     "node": "OpenAI Codex CLI",
+     "what": "Writes the message in a hidden read-only thread that is archived afterwards"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Git and GitHub panel",
+     "data": "generate command",
+     "kind": "attiva",
+     "cite": "src/features/git/components/GitDiffPanelDiffMode.tsx:265",
+     "has": "onGenerateCommitMessage?.()"
+    },
+    {
+     "from": "Git and GitHub panel",
+     "to": "Tauri bridge",
+     "data": "workspace and chosen model",
+     "kind": "chiama",
+     "cite": "src/features/app/hooks/useGitCommitController.ts:105",
+     "has": "generateCommitMessage(workspaceId, commitMessageModelId)"
+    },
+    {
+     "from": "Tauri bridge",
+     "to": "Codex IPC and session manager",
+     "data": "generate_commit_message IPC",
+     "kind": "chiama",
+     "cite": "src/services/tauri.ts:1103",
+     "has": "invoke(\"generate_commit_message\""
+    },
+    {
+     "from": "Codex IPC and session manager",
+     "to": "Git and GitHub IPC",
+     "data": "diff of the workspace",
+     "kind": "chiama",
+     "cite": "src-tauri/src/codex/mod.rs:911",
+     "has": "crate::git::get_workspace_diff(&workspace_id"
+    },
+    {
+     "from": "Codex IPC and session manager",
+     "to": "OpenAI Codex CLI",
+     "data": "thread/start of the hidden thread",
+     "kind": "chiama",
+     "cite": "src-tauri/src/shared/codex_aux_core.rs:426",
+     "has": "\"thread/start\""
+    },
+    {
+     "from": "Codex IPC and session manager",
+     "to": "OpenAI Codex CLI",
+     "data": "turn/start with the diff in the prompt and a read-only sandbox",
+     "kind": "chiama",
+     "cite": "src-tauri/src/shared/codex_aux_core.rs:476",
+     "has": "\"turn/start\""
+    },
+    {
+     "from": "OpenAI Codex CLI",
+     "to": "Codex IPC and session manager",
+     "data": "text of the message, waited for at most 60 seconds",
+     "kind": "trasferisce",
+     "cite": "src-tauri/src/shared/codex_aux_core.rs:520",
+     "has": "response_text.push_str(delta)"
+    },
+    {
+     "from": "Codex IPC and session manager",
+     "to": "OpenAI Codex CLI",
+     "data": "thread/archive of the hidden thread",
+     "kind": "chiama",
+     "cite": "src-tauri/src/shared/codex_aux_core.rs:547",
+     "has": "\"thread/archive\""
+    },
+    {
+     "from": "Tauri bridge",
+     "to": "Git and GitHub panel",
+     "data": "generated commit message",
+     "kind": "trasferisce",
+     "cite": "src/features/app/hooks/useGitCommitController.ts:109",
+     "has": "setCommitMessage(message)"
     }
    ]
   },
@@ -2272,8 +4213,8 @@
      "to": "File explorer panel",
      "data": "file selection in tree",
      "kind": "attiva",
-     "cite": "src/features/files/components/FileTreePanel.tsx:163",
-     "has": "export function FileTreePanel"
+     "cite": "src/features/files/components/FileTreePanel.tsx:597",
+     "has": "openPreview(node.path"
     },
     {
      "from": "File explorer panel",
@@ -2296,16 +4237,16 @@
      "to": "Workspace IPC",
      "data": "directory walk and bounded UTF-8 file contents",
      "kind": "legge",
-     "cite": "src-tauri/src/workspaces/files.rs:69",
-     "has": "pub(crate) fn read_workspace_file_inner("
+     "cite": "src-tauri/src/workspaces/files.rs:89",
+     "has": "File::open(&canonical_path)"
     },
     {
      "from": "Workspace IPC",
      "to": "Local git repositories",
      "data": "workspace file path open request",
      "kind": "usa",
-     "cite": "src-tauri/src/workspaces/files.rs:69",
-     "has": "pub(crate) fn read_workspace_file_inner("
+     "cite": "src-tauri/src/workspaces/files.rs:89",
+     "has": "File::open(&canonical_path)"
     },
     {
      "from": "Workspace IPC",
@@ -2394,8 +4335,24 @@
      "to": "Codex home folder",
      "data": "global prompt Markdown file in CODEX_HOME/prompts",
      "kind": "scrive",
-     "cite": "src-tauri/src/shared/prompts_core.rs:38",
-     "has": "home.join(\"prompts\")"
+     "cite": "src-tauri/src/shared/prompts_core.rs:366",
+     "has": "fs::write(&path, body)"
+    },
+    {
+     "from": "App data folder",
+     "to": "Settings and usage IPC",
+     "data": "workspace prompt files of the list",
+     "kind": "legge",
+     "cite": "src-tauri/src/shared/prompts_core.rs:253",
+     "has": "fs::read_to_string(&path)"
+    },
+    {
+     "from": "Codex home folder",
+     "to": "Settings and usage IPC",
+     "data": "global prompt files of the list",
+     "kind": "legge",
+     "cite": "src-tauri/src/shared/prompts_core.rs:253",
+     "has": "fs::read_to_string(&path)"
     }
    ]
   },
@@ -2411,7 +4368,9 @@
     "Terminal dock",
     "Tauri bridge",
     "PTY terminal service",
-    "Mac"
+    "Mac",
+    "Windows PC",
+    "Linux PC"
    ],
    "entries": [
     {
@@ -2423,7 +4382,7 @@
    "effects": [
     {
      "node": "Mac",
-     "what": "Executes interactive shell commands inside a native PTY"
+     "what": "Executes interactive shell commands inside a native PTY, as Windows PC and Linux PC do"
     },
     {
      "node": "Terminal dock",
@@ -2452,16 +4411,16 @@
      "to": "PTY terminal service",
      "data": "terminal_open and terminal_write IPC",
      "kind": "chiama",
-     "cite": "src/services/tauri.ts:1013",
-     "has": "export async function openTerminalSession("
+     "cite": "src/services/tauri.ts:1019",
+     "has": "invoke(\"terminal_open\""
     },
     {
      "from": "PTY terminal service",
      "to": "Mac",
-     "data": "native PTY spawn and stdin bytes",
+     "data": "shell process in a native PTY and its input bytes",
      "kind": "usa",
-     "cite": "src-tauri/src/terminal.rs:221",
-     "has": "native_pty_system()"
+     "cite": "src-tauri/src/terminal.rs:243",
+     "has": ".spawn_command(cmd)"
     },
     {
      "from": "PTY terminal service",
@@ -2478,6 +4437,22 @@
      "kind": "trasferisce",
      "cite": "src/features/terminal/hooks/useTerminalSession.ts:206",
      "has": "subscribeTerminalOutput("
+    },
+    {
+     "from": "PTY terminal service",
+     "to": "Windows PC",
+     "data": "shell named by COMSPEC, PowerShell when it is unset",
+     "kind": "usa",
+     "cite": "src-tauri/src/terminal.rs:54",
+     "has": "std::env::var(\"COMSPEC\")"
+    },
+    {
+     "from": "PTY terminal service",
+     "to": "Linux PC",
+     "data": "shell named by SHELL",
+     "kind": "usa",
+     "cite": "src-tauri/src/terminal.rs:59",
+     "has": "std::env::var(\"SHELL\")"
     }
    ]
   },
@@ -2531,16 +4506,16 @@
      "to": "Voice dictation service",
      "data": "dictation_start and dictation_stop IPC",
      "kind": "chiama",
-     "cite": "src/services/tauri.ts:995",
-     "has": "export async function startDictation("
+     "cite": "src/services/tauri.ts:998",
+     "has": "invoke(\"dictation_start\""
     },
     {
      "from": "Mac",
      "to": "Voice dictation service",
      "data": "microphone PCM audio stream via cpal",
      "kind": "trasferisce",
-     "cite": "src-tauri/src/dictation/real.rs:740",
-     "has": "pub(crate) async fn dictation_start("
+     "cite": "src-tauri/src/dictation/real.rs:1280",
+     "has": ".build_input_stream("
     },
     {
      "from": "App data folder",
@@ -2571,8 +4546,8 @@
      "to": "Mac",
      "data": "cpal audio input stream request",
      "kind": "usa",
-     "cite": "src-tauri/src/dictation/real.rs:740",
-     "has": "pub(crate) async fn dictation_start("
+     "cite": "src-tauri/src/dictation/real.rs:1126",
+     "has": ".default_input_device()"
     },
     {
      "from": "Voice dictation service",
@@ -2646,10 +4621,270 @@
     {
      "from": "Codex IPC and session manager",
      "to": "Codex home folder",
-     "data": "updated config.toml and agent TOML file",
+     "data": "new agents/<name>.toml file",
      "kind": "scrive",
      "cite": "src-tauri/src/shared/agents_config_core.rs:157",
      "has": "std::fs::write(&target_path, template_content)"
+    },
+    {
+     "from": "Codex IPC and session manager",
+     "to": "Codex home folder",
+     "data": "config.toml with the entry of the agent",
+     "kind": "scrive",
+     "cite": "src-tauri/src/shared/agents_config_core.rs:170",
+     "has": "persist_global_config_document(&codex_home, &document)"
+    }
+   ]
+  },
+  {
+   "name": "Agent description generation in settings",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Developer",
+    "Settings",
+    "Tauri bridge",
+    "Codex IPC and session manager",
+    "OpenAI Codex CLI"
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Clicks the generate button beside the description of a new or existing agent"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Settings",
+     "what": "Fills the description and the developer instructions of the agent"
+    },
+    {
+     "node": "OpenAI Codex CLI",
+     "what": "Writes them in a hidden read-only thread that is archived afterwards"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Settings",
+     "data": "name, description and instructions already typed",
+     "kind": "attiva",
+     "cite": "src/features/settings/components/sections/SettingsAgentsSection.tsx:491",
+     "has": "onGenerateCreateDescription({"
+    },
+    {
+     "from": "Settings",
+     "to": "Tauri bridge",
+     "data": "connected workspace and seed of the prompt",
+     "kind": "chiama",
+     "cite": "src/features/settings/hooks/useSettingsAgentsSection.ts:321",
+     "has": "generateAgentDescription(sourceWorkspaceId"
+    },
+    {
+     "from": "Tauri bridge",
+     "to": "Codex IPC and session manager",
+     "data": "generate_agent_description IPC",
+     "kind": "chiama",
+     "cite": "src/services/tauri.ts:1115",
+     "has": "invoke(\"generate_agent_description\""
+    },
+    {
+     "from": "Codex IPC and session manager",
+     "to": "OpenAI Codex CLI",
+     "data": "turn/start of the hidden thread with a read-only sandbox",
+     "kind": "chiama",
+     "cite": "src-tauri/src/shared/codex_aux_core.rs:476",
+     "has": "\"turn/start\""
+    },
+    {
+     "from": "OpenAI Codex CLI",
+     "to": "Codex IPC and session manager",
+     "data": "text of the configuration, waited for at most 60 seconds",
+     "kind": "trasferisce",
+     "cite": "src-tauri/src/shared/codex_aux_core.rs:520",
+     "has": "response_text.push_str(delta)"
+    },
+    {
+     "from": "Tauri bridge",
+     "to": "Settings",
+     "data": "generated description and instructions",
+     "kind": "trasferisce",
+     "cite": "src/features/settings/hooks/useSettingsAgentsSection.ts:322",
+     "has": "generated.description.trim()"
+    }
+   ]
+  },
+  {
+   "name": "Global AGENTS.md and config.toml editing",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Developer",
+    "Settings",
+    "Tauri bridge",
+    "Workspace IPC",
+    "Codex home folder"
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Edits and saves the global AGENTS.md or config.toml in Settings > Codex"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Codex home folder",
+     "what": "Holds the edited AGENTS.md or config.toml that Codex reads"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Settings",
+     "data": "save of the edited file",
+     "kind": "attiva",
+     "cite": "src/features/shared/components/FileEditorCard.tsx:69",
+     "has": "onClick={onSave}"
+    },
+    {
+     "from": "Settings",
+     "to": "Tauri bridge",
+     "data": "content of the file",
+     "kind": "chiama",
+     "cite": "src/features/shared/hooks/useFileEditor.ts:104",
+     "has": "await write(content)"
+    },
+    {
+     "from": "Tauri bridge",
+     "to": "Workspace IPC",
+     "data": "file_read IPC with global scope",
+     "kind": "chiama",
+     "cite": "src/services/tauri.ts:185",
+     "has": "(\"file_read\""
+    },
+    {
+     "from": "Tauri bridge",
+     "to": "Workspace IPC",
+     "data": "file_write IPC with global scope",
+     "kind": "chiama",
+     "cite": "src/services/tauri.ts:194",
+     "has": "invoke(\"file_write\""
+    },
+    {
+     "from": "Codex home folder",
+     "to": "Workspace IPC",
+     "data": "current content of the file",
+     "kind": "legge",
+     "cite": "src-tauri/src/files/io.rs:81",
+     "has": "File::open(&canonical_path)"
+    },
+    {
+     "from": "Workspace IPC",
+     "to": "Codex home folder",
+     "data": "new content of the file",
+     "kind": "scrive",
+     "cite": "src-tauri/src/files/io.rs:135",
+     "has": "std::fs::write(&target_path, content)"
+    }
+   ]
+  },
+  {
+   "name": "Codex feature flag switch",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Settings",
+    "Tauri bridge",
+    "Codex IPC and session manager",
+    "OpenAI Codex CLI",
+    "Developer",
+    "Codex home folder"
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Switches an experimental Codex feature in Settings > Features"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Codex home folder",
+     "what": "config.toml holds the new value of the feature"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Settings",
+     "to": "Tauri bridge",
+     "data": "page of experimental features",
+     "kind": "chiama",
+     "cite": "src/features/settings/hooks/useSettingsFeaturesSection.ts:182",
+     "has": "getExperimentalFeatureList("
+    },
+    {
+     "from": "Tauri bridge",
+     "to": "Codex IPC and session manager",
+     "data": "experimental_feature_list IPC",
+     "kind": "chiama",
+     "cite": "src/services/tauri.ts:742",
+     "has": "(\"experimental_feature_list\""
+    },
+    {
+     "from": "Codex IPC and session manager",
+     "to": "OpenAI Codex CLI",
+     "data": "experimentalFeature/list JSON-RPC request",
+     "kind": "chiama",
+     "cite": "src-tauri/src/shared/codex_core.rs:613",
+     "has": "\"experimentalFeature/list\""
+    },
+    {
+     "from": "OpenAI Codex CLI",
+     "to": "Codex IPC and session manager",
+     "data": "experimental features and their state",
+     "kind": "trasferisce",
+     "cite": "src-tauri/src/backend/app_server.rs:959",
+     "has": "tx.send(value)"
+    },
+    {
+     "from": "Developer",
+     "to": "Settings",
+     "data": "switch of a feature",
+     "kind": "attiva",
+     "cite": "src/features/settings/components/sections/SettingsFeaturesSection.tsx:162",
+     "has": "onToggleCodexFeature(feature)"
+    },
+    {
+     "from": "Settings",
+     "to": "Tauri bridge",
+     "data": "feature and its new value",
+     "kind": "chiama",
+     "cite": "src/features/settings/hooks/useSettingsFeaturesSection.ts:262",
+     "has": "setCodexFeatureFlag(feature.name, nextEnabled)"
+    },
+    {
+     "from": "Tauri bridge",
+     "to": "Codex IPC and session manager",
+     "data": "set_codex_feature_flag IPC",
+     "kind": "chiama",
+     "cite": "src/services/tauri.ts:749",
+     "has": "invoke(\"set_codex_feature_flag\""
+    },
+    {
+     "from": "Codex IPC and session manager",
+     "to": "Codex home folder",
+     "data": "feature value in config.toml",
+     "kind": "scrive",
+     "cite": "src-tauri/src/codex/config.rs:63",
+     "has": "persist_global_config_document(&root, &document)"
     }
    ]
   },
@@ -2685,24 +4920,24 @@
      "to": "Workspace sidebar",
      "data": "chosen open-in target",
      "kind": "attiva",
-     "cite": "src/features/app/components/OpenAppMenu.tsx:142",
-     "has": "openWorkspaceIn(path"
+     "cite": "src/features/app/components/OpenAppMenu.tsx:194",
+     "has": "onClick={handleOpen}"
     },
     {
      "from": "Workspace sidebar",
      "to": "Tauri bridge",
      "data": "workspace path and app target",
      "kind": "chiama",
-     "cite": "src/services/tauri.ts:352",
-     "has": "export async function openWorkspaceIn("
+     "cite": "src/features/app/components/OpenAppMenu.tsx:142",
+     "has": "openWorkspaceIn(path"
     },
     {
      "from": "Tauri bridge",
      "to": "Workspace IPC",
      "data": "open_workspace_in IPC command",
      "kind": "chiama",
-     "cite": "src-tauri/src/workspaces/commands.rs:643",
-     "has": "pub(crate) async fn open_workspace_in("
+     "cite": "src/services/tauri.ts:362",
+     "has": "invoke(\"open_workspace_in\""
     },
     {
      "from": "Workspace IPC",
@@ -2757,8 +4992,8 @@
      "to": "Settings",
      "data": "preference updates",
      "kind": "attiva",
-     "cite": "src/features/settings/components/SettingsView.tsx:118",
-     "has": "onUpdateAppSettings,"
+     "cite": "src/features/settings/components/sections/SettingsDisplaySection.tsx:115",
+     "has": "void onUpdateAppSettings({"
     },
     {
      "from": "Settings",
@@ -2773,8 +5008,8 @@
      "to": "Settings and usage IPC",
      "data": "update_app_settings IPC call",
      "kind": "chiama",
-     "cite": "src-tauri/src/settings/mod.rs:21",
-     "has": "pub(crate) async fn update_app_settings("
+     "cite": "src/services/tauri.ts:873",
+     "has": "invoke<AppSettings>(\"update_app_settings\""
     },
     {
      "from": "Settings and usage IPC",
@@ -2789,8 +5024,8 @@
      "to": "App data folder",
      "data": "serialized settings.json",
      "kind": "scrive",
-     "cite": "src-tauri/src/storage.rs:173",
-     "has": "pub(crate) fn write_settings("
+     "cite": "src-tauri/src/shared/settings_core.rs:56",
+     "has": "write_settings(settings_path"
     },
     {
      "from": "Settings",
@@ -2877,8 +5112,8 @@
      "to": "Codex IPC and session manager",
      "data": "account rate-limit snapshot",
      "kind": "trasferisce",
-     "cite": "src-tauri/src/shared/codex_core.rs:617",
-     "has": "pub(crate) async fn account_rate_limits_core("
+     "cite": "src-tauri/src/backend/app_server.rs:959",
+     "has": "tx.send(value)"
     },
     {
      "from": "Settings and usage IPC",
@@ -2901,8 +5136,8 @@
      "to": "OpenAI Codex CLI",
      "data": "account/rateLimits/read JSON-RPC request",
      "kind": "chiama",
-     "cite": "src-tauri/src/shared/codex_core.rs:617",
-     "has": "pub(crate) async fn account_rate_limits_core("
+     "cite": "src-tauri/src/shared/codex_core.rs:623",
+     "has": "\"account/rateLimits/read\""
     },
     {
      "from": "Codex IPC and session manager",
@@ -2917,8 +5152,8 @@
      "to": "Home dashboard",
      "data": "usage charts and rate limits data",
      "kind": "trasferisce",
-     "cite": "src/features/home/hooks/useLocalUsage.ts:43",
-     "has": "localUsageSnapshot(30"
+     "cite": "src/features/home/hooks/useLocalUsage.ts:48",
+     "has": "setState({ snapshot"
     }
    ]
   },
@@ -2984,10 +5219,10 @@
     {
      "from": "Settings and usage IPC",
      "to": "Daemon TCP RPC server",
-     "data": "shared workspaces.json and settings.json schema",
+     "data": "the same settings.json and workspaces.json records, read by both processes",
      "kind": "stessa informazione",
-     "cite": "src-tauri/src/bin/codex_monitor_daemon.rs:87",
-     "has": "use storage::{read_settings, read_workspaces}"
+     "cite": "src-tauri/src/bin/codex_monitor_daemon.rs:174",
+     "has": "read_settings(&settings_path)"
     }
    ]
   },
@@ -3008,7 +5243,7 @@
     {
      "node": "Developer",
      "kind": "controllo dell'interfaccia",
-     "what": "Switches the right panel to GitHub Issues or Pull Requests or checks out a PR"
+     "what": "Switches the right panel to GitHub Issues or Pull Requests"
     }
    ],
    "effects": [
@@ -3023,8 +5258,8 @@
      "to": "Git and GitHub panel",
      "data": "GitHub issues/PRs tab selection",
      "kind": "attiva",
-     "cite": "src/features/git/hooks/useGitHubPullRequests.ts:37",
-     "has": "getGitHubPullRequests(workspaceId)"
+     "cite": "src/features/git/components/GitDiffPanel.tsx:654",
+     "has": "onModeChange(event.target.value"
     },
     {
      "from": "Git and GitHub panel",
@@ -3045,7 +5280,7 @@
     {
      "from": "Git and GitHub IPC",
      "to": "GitHub",
-     "data": "gh issue/pr list, diff, view, and checkout commands",
+     "data": "gh issue list, pr list, pr diff and api calls",
      "kind": "chiama",
      "cite": "src-tauri/src/shared/git_ui_core/github.rs:178",
      "has": "tokio_command(\"gh\")"
@@ -3077,6 +5312,293 @@
    ]
   },
   {
+   "name": "GitHub pull request checkout",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Developer",
+    "Git and GitHub panel",
+    "Tauri bridge",
+    "Git and GitHub IPC",
+    "GitHub",
+    "Local git repositories"
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Clicks Checkout Branch in the summary of a pull request"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Local git repositories",
+     "what": "The branch of the pull request is checked out in the workspace"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Git and GitHub panel",
+     "data": "checkout command",
+     "kind": "attiva",
+     "cite": "src/features/git/components/GitDiffViewerPullRequestSummary.tsx:96",
+     "has": "onCheckoutPullRequest(pullRequest)"
+    },
+    {
+     "from": "Git and GitHub panel",
+     "to": "Tauri bridge",
+     "data": "pull request number",
+     "kind": "chiama",
+     "cite": "src/features/git/hooks/useGitBranches.ts:118",
+     "has": "checkoutGitHubPullRequest(workspaceId, prNumber)"
+    },
+    {
+     "from": "Tauri bridge",
+     "to": "Git and GitHub IPC",
+     "data": "checkout_github_pull_request IPC",
+     "kind": "chiama",
+     "cite": "src/services/tauri.ts:716",
+     "has": "invoke(\"checkout_github_pull_request\""
+    },
+    {
+     "from": "Git and GitHub IPC",
+     "to": "GitHub",
+     "data": "branch of the pull request, through gh",
+     "kind": "chiama",
+     "cite": "src-tauri/src/shared/git_ui_core/github.rs:152",
+     "has": "tokio_command(\"gh\")"
+    },
+    {
+     "from": "Git and GitHub IPC",
+     "to": "Local git repositories",
+     "data": "gh pr checkout in the repository folder",
+     "kind": "scrive",
+     "cite": "src-tauri/src/shared/git_ui_core/github.rs:153",
+     "has": "\"pr\", \"checkout\""
+    }
+   ]
+  },
+  {
+   "name": "Pull request question or review sent to an agent",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Developer",
+    "Git and GitHub panel",
+    "Tauri bridge",
+    "Codex IPC and session manager",
+    "OpenAI Codex CLI",
+    "Agent conversation"
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Writes a question in the composer while a pull request is open, or picks one of its review actions"
+    }
+   ],
+   "effects": [
+    {
+     "node": "OpenAI Codex CLI",
+     "what": "Answers in a thread that has the pull request, its diffs and its comments in the prompt"
+    },
+    {
+     "node": "Agent conversation",
+     "what": "Shows the answer in the thread"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Git and GitHub panel",
+     "data": "question about the open pull request",
+     "kind": "attiva",
+     "cite": "src/features/git/hooks/usePullRequestComposer.ts:169",
+     "has": "runPullRequestReview({"
+    },
+    {
+     "from": "Git and GitHub panel",
+     "to": "Tauri bridge",
+     "data": "new thread, unless the review runs in the active one",
+     "kind": "chiama",
+     "cite": "src/features/git/hooks/usePullRequestReviewActions.ts:91",
+     "has": "startThreadForWorkspace(activeWorkspace.id"
+    },
+    {
+     "from": "Git and GitHub panel",
+     "to": "Tauri bridge",
+     "data": "prompt with the pull request, its diffs and its comments",
+     "kind": "chiama",
+     "cite": "src/features/git/hooks/usePullRequestReviewActions.ts:107",
+     "has": "sendUserMessageToThread(activeWorkspace, reviewThreadId"
+    },
+    {
+     "from": "Tauri bridge",
+     "to": "Codex IPC and session manager",
+     "data": "start_thread IPC",
+     "kind": "chiama",
+     "cite": "src/services/tauri.ts:391",
+     "has": "(\"start_thread\""
+    },
+    {
+     "from": "Tauri bridge",
+     "to": "Codex IPC and session manager",
+     "data": "send_user_message IPC",
+     "kind": "chiama",
+     "cite": "src/services/tauri.ts:481",
+     "has": "invoke(\"send_user_message\""
+    },
+    {
+     "from": "Codex IPC and session manager",
+     "to": "OpenAI Codex CLI",
+     "data": "thread/start JSON-RPC request",
+     "kind": "chiama",
+     "cite": "src-tauri/src/shared/codex_core.rs:263",
+     "has": "\"thread/start\""
+    },
+    {
+     "from": "Codex IPC and session manager",
+     "to": "OpenAI Codex CLI",
+     "data": "turn/start JSON-RPC request",
+     "kind": "chiama",
+     "cite": "src-tauri/src/shared/codex_core.rs:524",
+     "has": "\"turn/start\""
+    },
+    {
+     "from": "OpenAI Codex CLI",
+     "to": "Codex IPC and session manager",
+     "data": "events of the answer",
+     "kind": "trasferisce",
+     "cite": "src-tauri/src/backend/app_server.rs:801",
+     "has": "lines.next_line().await"
+    },
+    {
+     "from": "Codex IPC and session manager",
+     "to": "Tauri bridge",
+     "data": "app-server-event of the answer",
+     "kind": "trasferisce",
+     "cite": "src-tauri/src/event_sink.rs:18",
+     "has": "self.app.emit(\"app-server-event\""
+    },
+    {
+     "from": "Tauri bridge",
+     "to": "Agent conversation",
+     "data": "answer added to the thread",
+     "kind": "trasferisce",
+     "cite": "src/features/app/hooks/useAppServerEvents.ts:178",
+     "has": "subscribeAppServerEvents("
+    }
+   ]
+  },
+  {
+   "name": "Git initialization and GitHub repository creation",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Developer",
+    "Git and GitHub panel",
+    "Tauri bridge",
+    "Git and GitHub IPC",
+    "GitHub",
+    "Local git repositories",
+    "Git remote hosts"
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Confirms the Initialize Git dialog with a repository name and its visibility"
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "what": "Holds the new repository with its default branch"
+    },
+    {
+     "node": "Git remote hosts",
+     "what": "Receives the first push"
+    },
+    {
+     "node": "Local git repositories",
+     "what": "Has the remote origin"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Git and GitHub panel",
+     "data": "branch, repository name and visibility",
+     "kind": "attiva",
+     "cite": "src/features/git/components/InitGitRepoPrompt.tsx:184",
+     "has": "onClick={onConfirm}"
+    },
+    {
+     "from": "Git and GitHub panel",
+     "to": "Tauri bridge",
+     "data": "repository to create",
+     "kind": "chiama",
+     "cite": "src/features/git/hooks/useGitActions.ts:277",
+     "has": "createGitHubRepoService("
+    },
+    {
+     "from": "Tauri bridge",
+     "to": "Git and GitHub IPC",
+     "data": "init_git_repo IPC",
+     "kind": "chiama",
+     "cite": "src/services/tauri.ts:579",
+     "has": "(\"init_git_repo\""
+    },
+    {
+     "from": "Tauri bridge",
+     "to": "Git and GitHub IPC",
+     "data": "create_github_repo IPC",
+     "kind": "chiama",
+     "cite": "src/services/tauri.ts:598",
+     "has": "(\"create_github_repo\""
+    },
+    {
+     "from": "Git and GitHub IPC",
+     "to": "GitHub",
+     "data": "gh repo create",
+     "kind": "chiama",
+     "cite": "src-tauri/src/shared/git_ui_core/commands.rs:232",
+     "has": "run_gh_command(repo_root, &create_args)"
+    },
+    {
+     "from": "Git and GitHub IPC",
+     "to": "Local git repositories",
+     "data": "git remote add origin",
+     "kind": "scrive",
+     "cite": "src-tauri/src/shared/git_ui_core/commands.rs:668",
+     "has": "\"remote\", \"add\", \"origin\""
+    },
+    {
+     "from": "Git and GitHub IPC",
+     "to": "Git remote hosts",
+     "data": "first push of the branch",
+     "kind": "invia",
+     "cite": "src-tauri/src/shared/git_ui_core/commands.rs:672",
+     "has": "\"push\", \"-u\", \"origin\", \"HEAD\""
+    },
+    {
+     "from": "Git and GitHub IPC",
+     "to": "GitHub",
+     "data": "default branch of the repository",
+     "kind": "chiama",
+     "cite": "src-tauri/src/shared/git_ui_core/commands.rs:696",
+     "has": "default_branch={branch}"
+    }
+   ]
+  },
+  {
    "name": "Whisper dictation model download",
    "area": "integrazioni esterne",
    "types": [
@@ -3100,7 +5622,7 @@
    "effects": [
     {
      "node": "App data folder",
-     "what": "Saves the SHA-256 verified Whisper GGML binary under dictation/"
+     "what": "Saves the SHA-256 verified Whisper GGML binary under models/whisper/"
     },
     {
      "node": "Settings",
@@ -3113,24 +5635,24 @@
      "to": "Settings",
      "data": "selected Whisper model id",
      "kind": "attiva",
-     "cite": "src/features/dictation/hooks/useDictationModel.ts:57",
-     "has": "downloadDictationModel(modelId)"
+     "cite": "src/features/settings/components/sections/SettingsDictationSection.tsx:203",
+     "has": "onClick={onDownloadDictationModel}"
     },
     {
      "from": "Settings",
      "to": "Tauri bridge",
      "data": "downloadDictationModel call",
      "kind": "chiama",
-     "cite": "src/services/tauri.ts:968",
-     "has": "export async function downloadDictationModel("
+     "cite": "src/features/dictation/hooks/useDictationModel.ts:57",
+     "has": "downloadDictationModel(modelId)"
     },
     {
      "from": "Tauri bridge",
      "to": "Voice dictation service",
      "data": "dictation_download_model IPC call",
      "kind": "chiama",
-     "cite": "src-tauri/src/dictation/real.rs:380",
-     "has": "pub(crate) async fn dictation_download_model("
+     "cite": "src/services/tauri.ts:972",
+     "has": "\"dictation_download_model\""
     },
     {
      "from": "Voice dictation service",
@@ -3211,32 +5733,32 @@
      "to": "Agent conversation",
      "data": "prompt submitted on iOS or remote client",
      "kind": "attiva",
-     "cite": "src/features/threads/hooks/useThreadMessaging.ts:251",
-     "has": "sendUserMessageService("
+     "cite": "src/features/composer/components/Composer.tsx:405",
+     "has": "onSend(trimmed, attachedImages"
     },
     {
      "from": "Agent conversation",
      "to": "Tauri bridge",
      "data": "send_user_message invocation",
      "kind": "chiama",
-     "cite": "src/services/tauri.ts:481",
-     "has": "invoke(\"send_user_message\""
+     "cite": "src/features/threads/hooks/useThreadMessaging.ts:251",
+     "has": "sendUserMessageService("
     },
     {
      "from": "Tauri bridge",
      "to": "Codex IPC and session manager",
      "data": "send_user_message IPC command",
      "kind": "chiama",
-     "cite": "src-tauri/src/codex/mod.rs:339",
-     "has": "pub(crate) async fn send_user_message("
+     "cite": "src/services/tauri.ts:481",
+     "has": "invoke(\"send_user_message\""
     },
     {
      "from": "Codex IPC and session manager",
      "to": "Remote backend client",
      "data": "remote JSON-RPC dispatch when backend_mode is Remote",
      "kind": "chiama",
-     "cite": "src-tauri/src/remote_backend/mod.rs:115",
-     "has": "pub(crate) async fn call_remote("
+     "cite": "src-tauri/src/codex/mod.rs:375",
+     "has": "remote_backend::call_remote("
     },
     {
      "from": "Remote backend client",
@@ -3267,8 +5789,8 @@
      "to": "Remote backend client",
      "data": "broadcast app-server-event notifications over TCP",
      "kind": "trasferisce",
-     "cite": "src-tauri/src/bin/codex_monitor_daemon/rpc.rs:158",
-     "has": "pub(super) async fn forward_events("
+     "cite": "src-tauri/src/bin/codex_monitor_daemon/rpc.rs:173",
+     "has": "out_tx_events.send(payload)"
     },
     {
      "from": "Remote backend client",
@@ -3291,8 +5813,107 @@
      "to": "Daemon TCP RPC server",
      "data": "streaming JSON-RPC events via DaemonEventSink",
      "kind": "trasferisce",
-     "cite": "src-tauri/src/bin/codex_monitor_daemon.rs:132",
-     "has": "fn emit_app_server_event(&self, event: AppServerEvent)"
+     "cite": "src-tauri/src/bin/codex_monitor_daemon.rs:133",
+     "has": "DaemonEvent::AppServer(event)"
+    }
+   ]
+  },
+  {
+   "name": "Live subscription to a thread of the remote daemon",
+   "area": "integrazioni esterne",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Developer",
+    "Agent conversation",
+    "Tauri bridge",
+    "Codex IPC and session manager",
+    "Remote backend client",
+    "Daemon TCP RPC server"
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Opens a thread while the app works in remote mode"
+    },
+    {
+     "node": "Agent conversation",
+     "kind": "evento del sistema operativo",
+     "what": "The window gets the focus and the thread is read and subscribed again; it is left when the window loses the focus"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Agent conversation",
+     "what": "Shows whether the thread is live, polled or disconnected, and subscribes again after a detach"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Agent conversation",
+     "data": "thread selected in remote mode",
+     "kind": "attiva",
+     "cite": "src/features/app/hooks/useRemoteThreadLiveConnection.ts:320",
+     "has": "reconnectLive(parsed.workspaceId, parsed.threadId"
+    },
+    {
+     "from": "Agent conversation",
+     "to": "Tauri bridge",
+     "data": "thread to follow",
+     "kind": "chiama",
+     "cite": "src/features/app/hooks/useRemoteThreadLiveConnection.ts:246",
+     "has": "threadLiveSubscribe(workspaceId, threadId)"
+    },
+    {
+     "from": "Tauri bridge",
+     "to": "Codex IPC and session manager",
+     "data": "thread_live_subscribe IPC",
+     "kind": "chiama",
+     "cite": "src/services/tauri.ts:1072",
+     "has": "(\"thread_live_subscribe\""
+    },
+    {
+     "from": "Codex IPC and session manager",
+     "to": "Remote backend client",
+     "data": "call passed to the daemon in remote mode",
+     "kind": "chiama",
+     "cite": "src-tauri/src/codex/mod.rs:141",
+     "has": "remote_backend::call_remote("
+    },
+    {
+     "from": "Remote backend client",
+     "to": "Daemon TCP RPC server",
+     "data": "thread_live_subscribe JSON-RPC request over TCP",
+     "kind": "chiama",
+     "cite": "src-tauri/src/bin/codex_monitor_daemon/rpc/codex.rs:62",
+     "has": "\"thread_live_subscribe\" =>"
+    },
+    {
+     "from": "Daemon TCP RPC server",
+     "to": "Remote backend client",
+     "data": "thread/live_attached notification",
+     "kind": "trasferisce",
+     "cite": "src-tauri/src/bin/codex_monitor_daemon.rs:718",
+     "has": "\"thread/live_attached\""
+    },
+    {
+     "from": "Remote backend client",
+     "to": "Tauri bridge",
+     "data": "app-server-event emitted again in the webview",
+     "kind": "trasferisce",
+     "cite": "src-tauri/src/remote_backend/transport.rs:136",
+     "has": "app.emit(\"app-server-event\""
+    },
+    {
+     "from": "Tauri bridge",
+     "to": "Agent conversation",
+     "data": "attach, detach and activity of the thread",
+     "kind": "trasferisce",
+     "cite": "src/features/app/hooks/useRemoteThreadLiveConnection.ts:335",
+     "has": "subscribeAppServerEvents("
     }
    ]
   },
@@ -3363,8 +5984,8 @@
      "to": "Settings",
      "data": "Codex update trigger",
      "kind": "attiva",
-     "cite": "src/features/settings/hooks/useSettingsViewOrchestration.ts:200",
-     "has": "onRunCodexUpdate,"
+     "cite": "src/features/settings/components/sections/SettingsCodexSection.tsx:325",
+     "has": "void onRunCodexUpdate()"
     },
     {
      "from": "Settings",
@@ -3379,16 +6000,102 @@
      "to": "Codex IPC and session manager",
      "data": "codex_update IPC command",
      "kind": "chiama",
-     "cite": "src/services/tauri.ts:914",
-     "has": "export async function runCodexUpdate("
+     "cite": "src/services/tauri.ts:918",
+     "has": "invoke<CodexUpdateResult>(\"codex_update\""
     },
     {
      "from": "Codex IPC and session manager",
      "to": "npm and Homebrew",
-     "data": "brew upgrade or npm install -g @openai/codex@latest",
+     "data": "npm install -g @openai/codex@latest, when the CLI is not installed with Homebrew",
      "kind": "chiama",
-     "cite": "src-tauri/src/shared/codex_update_core.rs:191",
-     "has": "run_npm_install_latest(\"@openai/codex\")"
+     "cite": "src-tauri/src/shared/codex_update_core.rs:128",
+     "has": "tokio_command(\"npm\")"
+    },
+    {
+     "from": "Codex IPC and session manager",
+     "to": "npm and Homebrew",
+     "data": "brew upgrade, when the CLI is a Homebrew cask or formula",
+     "kind": "chiama",
+     "cite": "src-tauri/src/shared/codex_update_core.rs:68",
+     "has": "tokio_command(\"brew\")"
+    }
+   ]
+  },
+  {
+   "name": "Codex installation check from settings",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale",
+    "tecnico"
+   ],
+   "nodes": [
+    "Developer",
+    "Settings",
+    "Tauri bridge",
+    "Codex IPC and session manager",
+    "OpenAI Codex CLI"
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Clicks Run doctor in Settings > Codex"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Settings",
+     "what": "Shows the version of the CLI, its app-server support and the Node.js check"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Settings",
+     "data": "doctor command",
+     "kind": "attiva",
+     "cite": "src/features/settings/components/sections/SettingsCodexSection.tsx:314",
+     "has": "void onRunDoctor()"
+    },
+    {
+     "from": "Settings",
+     "to": "Tauri bridge",
+     "data": "path and arguments of the CLI to check",
+     "kind": "chiama",
+     "cite": "src/features/settings/hooks/useAppSettings.ts:327",
+     "has": "runCodexDoctor(codexBin, codexArgs)"
+    },
+    {
+     "from": "Tauri bridge",
+     "to": "Codex IPC and session manager",
+     "data": "codex_doctor IPC",
+     "kind": "chiama",
+     "cite": "src/services/tauri.ts:911",
+     "has": "(\"codex_doctor\""
+    },
+    {
+     "from": "Codex IPC and session manager",
+     "to": "OpenAI Codex CLI",
+     "data": "codex --version",
+     "kind": "chiama",
+     "cite": "src-tauri/src/backend/app_server.rs:703",
+     "has": "\"--version\""
+    },
+    {
+     "from": "Codex IPC and session manager",
+     "to": "OpenAI Codex CLI",
+     "data": "codex app-server --help, waited for at most 5 seconds",
+     "kind": "chiama",
+     "cite": "src-tauri/src/shared/codex_aux_core.rs:311",
+     "has": "\"--help\""
+    },
+    {
+     "from": "Tauri bridge",
+     "to": "Settings",
+     "data": "result of the checks",
+     "kind": "trasferisce",
+     "cite": "src/features/settings/hooks/useSettingsCodexSection.ts:185",
+     "has": "await onRunDoctor(nextCodexBin, nextCodexArgs)"
     }
    ]
   },
@@ -3417,7 +6124,7 @@
    "effects": [
     {
      "node": "Mac",
-     "what": "Displays a native OS notification (or macOS osascript fallback) and plays an audio chime"
+     "what": "Displays a native OS notification (osascript in macOS debug builds) and plays an audio chime"
     }
    ],
    "arrows": [
@@ -3448,18 +6155,26 @@
     {
      "from": "Notifications and audio",
      "to": "Native desktop shell",
-     "data": "Tauri notification plugin or send_notification_fallback IPC",
+     "data": "OS notification through the Tauri notification plugin",
      "kind": "chiama",
-     "cite": "src/services/tauri.ts:1141",
-     "has": "invoke(\"send_notification_fallback\""
+     "cite": "src/services/tauri.ts:1188",
+     "has": "notification.sendNotification(payload)"
     },
     {
      "from": "Native desktop shell",
      "to": "Mac",
-     "data": "OS notification banner via notification plugin or osascript",
+     "data": "notification shown by osascript, in macOS debug builds only",
      "kind": "trasferisce",
      "cite": "src-tauri/src/notifications.rs:38",
      "has": "Command::new(\"/usr/bin/osascript\")"
+    },
+    {
+     "from": "Notifications and audio",
+     "to": "Native desktop shell",
+     "data": "send_notification_fallback IPC when the plugin is refused or the app is a macOS debug build",
+     "kind": "chiama",
+     "cite": "src/services/tauri.ts:1141",
+     "has": "invoke(\"send_notification_fallback\""
     }
    ]
   },
@@ -3518,8 +6233,8 @@
      "to": "Mac",
      "data": "rebuilt macOS tray menu items",
      "kind": "scrive",
-     "cite": "src-tauri/src/tray.rs:67",
-     "has": "pub(crate) fn set_tray_recent_threads"
+     "cite": "src-tauri/src/tray.rs:321",
+     "has": "tray.set_menu(Some(menu))"
     },
     {
      "from": "Developer",
@@ -3607,7 +6322,7 @@
      "to": "Browser local storage",
      "data": "pending post-update version string",
      "kind": "scrive",
-     "cite": "src/features/update/utils/postUpdateRelease.ts:47",
+     "cite": "src/features/update/utils/postUpdateRelease.ts:48",
      "has": "STORAGE_KEY_PENDING_POST_UPDATE_VERSION"
     },
     {
@@ -3637,10 +6352,18 @@
     {
      "from": "GitHub",
      "to": "Update manager",
-     "data": "updater manifest, signed installer, and release notes JSON",
+     "data": "release notes JSON",
      "kind": "trasferisce",
      "cite": "src/features/update/utils/postUpdateRelease.ts:111",
      "has": "await response.json()"
+    },
+    {
+     "from": "GitHub",
+     "to": "Update manager",
+     "data": "signed update bundle, downloaded and installed",
+     "kind": "trasferisce",
+     "cite": "src/features/update/hooks/useUpdater.ts:157",
+     "has": "update.downloadAndInstall("
     }
    ]
   },
@@ -3708,8 +6431,8 @@
      "to": "Tailscale",
      "data": "local tailscale status --json CLI check",
      "kind": "chiama",
-     "cite": "src-tauri/src/tailscale/mod.rs:419",
-     "has": "pub(crate) async fn tailscale_status()"
+     "cite": "src-tauri/src/tailscale/mod.rs:445",
+     "has": "\"status\", \"--json\""
     },
     {
      "from": "Remote backend client",
@@ -3740,8 +6463,67 @@
      "to": "Remote backend client",
      "data": "tailnet DNS name and status JSON",
      "kind": "trasferisce",
-     "cite": "src-tauri/src/tailscale/mod.rs:419",
-     "has": "pub(crate) async fn tailscale_status()"
+     "cite": "src-tauri/src/tailscale/mod.rs:445",
+     "has": "\"status\", \"--json\""
+    }
+   ]
+  },
+  {
+   "name": "Daemon start and stop with the desktop app",
+   "area": "esercizio",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Tauri shell",
+    "Remote backend client",
+    "Daemon TCP RPC server"
+   ],
+   "entries": [
+    {
+     "node": "Tauri shell",
+     "kind": "avvio di un processo",
+     "what": "The desktop app starts or is about to exit"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Daemon TCP RPC server",
+     "what": "Runs at the current version after a start in remote mode, and is stopped at exit unless the setting keeps it running"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Tauri shell",
+     "to": "Remote backend client",
+     "data": "start of the managed daemon in remote backend mode",
+     "kind": "attiva",
+     "cite": "src-tauri/src/lib.rs:145",
+     "has": "tailscale::tailscale_daemon_start(state)"
+    },
+    {
+     "from": "Tauri shell",
+     "to": "Remote backend client",
+     "data": "stop of the managed daemon before exit",
+     "kind": "attiva",
+     "cite": "src-tauri/src/lib.rs:61",
+     "has": "tailscale::tailscale_daemon_stop(state)"
+    },
+    {
+     "from": "Remote backend client",
+     "to": "Daemon TCP RPC server",
+     "data": "daemon process on the configured address",
+     "kind": "attiva",
+     "cite": "src-tauri/src/tailscale/daemon_commands.rs:215",
+     "has": "tokio_command(&daemon_binary)"
+    },
+    {
+     "from": "Remote backend client",
+     "to": "Daemon TCP RPC server",
+     "data": "daemon_shutdown RPC, or end of the child process",
+     "kind": "chiama",
+     "cite": "src-tauri/src/tailscale/rpc_client.rs:274",
+     "has": "\"daemon_shutdown\""
     }
    ]
   },
@@ -3792,8 +6574,8 @@
      "to": "Debug log panel",
      "data": "structured DebugEntry records",
      "kind": "scrive",
-     "cite": "src/features/debug/hooks/useDebugLog.ts:48",
-     "has": "addDebugEntry = useCallback"
+     "cite": "src/features/debug/hooks/useDebugLog.ts:58",
+     "has": "setDebugEntries((prev) =>"
     }
    ]
   },
@@ -3808,7 +6590,8 @@
     "Landing page",
     "Changelog page",
     "Google Fonts",
-    "GitHub"
+    "GitHub",
+    "GitHub Pages"
    ],
    "entries": [
     {
@@ -3875,6 +6658,14 @@
      "kind": "trasferisce",
      "cite": "docs/changelog.html:262",
      "has": ".then((releases) => {"
+    },
+    {
+     "from": "GitHub Pages",
+     "to": "Landing page",
+     "data": "static files of docs/ served at the custom domain",
+     "kind": "trasferisce",
+     "cite": "docs/CNAME:1",
+     "has": "www.codexmonitor.app"
     }
    ]
   },
@@ -3888,7 +6679,8 @@
     "Maintainer",
     "CI pipeline",
     "Web UI",
-    "Tauri shell"
+    "Tauri shell",
+    "GitHub Actions"
    ],
    "entries": [
     {
@@ -3931,6 +6723,14 @@
      "kind": "usa",
      "cite": ".github/workflows/ci.yml:97",
      "has": "run: cargo test"
+    },
+    {
+     "from": "CI pipeline",
+     "to": "GitHub Actions",
+     "data": "hosted runners that execute the jobs",
+     "kind": "usa",
+     "cite": ".github/workflows/ci.yml:11",
+     "has": "runs-on: ubuntu-latest"
     }
    ]
   },
@@ -3947,7 +6747,8 @@
     "Remote daemon",
     "Daemon CLI",
     "App Store Connect",
-    "GitHub"
+    "GitHub",
+    "GitHub Actions"
    ],
    "entries": [
     {
@@ -3963,7 +6764,7 @@
     },
     {
      "node": "GitHub",
-     "what": "Publishes signed macOS/Linux/Windows installers, updater signatures, and latest.json"
+     "what": "Publishes signed macOS/Linux/Windows installers, updater signatures, and latest.json, then receives the version bump pull request"
     },
     {
      "node": "Tauri shell",
@@ -4026,6 +6827,22 @@
      "kind": "scrive",
      "cite": ".github/workflows/release.yml:587",
      "has": "gh release create"
+    },
+    {
+     "from": "Desktop release pipeline",
+     "to": "GitHub Actions",
+     "data": "hosted macOS, Linux and Windows runners that execute the jobs",
+     "kind": "usa",
+     "cite": ".github/workflows/release.yml:12",
+     "has": "runs-on: macos-latest"
+    },
+    {
+     "from": "Desktop release pipeline",
+     "to": "GitHub",
+     "data": "pull request with the next patch version after the release",
+     "kind": "invia",
+     "cite": ".github/workflows/release.yml:697",
+     "has": "gh pr create"
     }
    ]
   },
@@ -4084,6 +6901,88 @@
      "has": "asc builds upload"
     }
    ]
+  },
+  {
+   "name": "iOS app build and launch on a simulator or a device",
+   "area": "esercizio",
+   "types": [
+    "devops",
+    "hardware"
+   ],
+   "nodes": [
+    "Maintainer",
+    "iOS build and TestFlight scripts",
+    "Tauri shell",
+    "iPhone and iPad",
+    "Mac"
+   ],
+   "entries": [
+    {
+     "node": "Maintainer",
+     "kind": "comando",
+     "what": "Runs scripts/build_run_ios.sh or scripts/build_run_ios_device.sh on macOS"
+    }
+   ],
+   "effects": [
+    {
+     "node": "iPhone and iPad",
+     "what": "Runs the installed debug app"
+    },
+    {
+     "node": "Mac",
+     "what": "Runs the app in the iOS Simulator"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Maintainer",
+     "to": "iOS build and TestFlight scripts",
+     "data": "device chosen on the command line",
+     "kind": "attiva",
+     "cite": "scripts/build_run_ios_device.sh:231",
+     "has": "--device \"$DEVICE\""
+    },
+    {
+     "from": "iOS build and TestFlight scripts",
+     "to": "Tauri shell",
+     "data": "debug build for a device",
+     "kind": "usa",
+     "cite": "scripts/build_run_ios_device.sh:208",
+     "has": "run tauri -- ios build -d"
+    },
+    {
+     "from": "iOS build and TestFlight scripts",
+     "to": "Tauri shell",
+     "data": "debug build for the simulator",
+     "kind": "usa",
+     "cite": "scripts/build_run_ios.sh:160",
+     "has": "run tauri -- ios build -d"
+    },
+    {
+     "from": "iOS build and TestFlight scripts",
+     "to": "iPhone and iPad",
+     "data": "app installed with devicectl",
+     "kind": "invia",
+     "cite": "scripts/build_run_ios_device.sh:231",
+     "has": "devicectl device install app"
+    },
+    {
+     "from": "iOS build and TestFlight scripts",
+     "to": "iPhone and iPad",
+     "data": "start of the installed app",
+     "kind": "attiva",
+     "cite": "scripts/build_run_ios_device.sh:232",
+     "has": "devicectl device process launch"
+    },
+    {
+     "from": "iOS build and TestFlight scripts",
+     "to": "Mac",
+     "data": "app installed and launched in the booted simulator",
+     "kind": "attiva",
+     "cite": "scripts/build_run_ios.sh:181",
+     "has": "simctl launch booted"
+    }
+   ]
   }
  ],
  "areas": [
@@ -4140,7 +7039,7 @@
  "gaps": [
   {
    "what": ".codex/ directory",
-   "why": "generated and documentation: contains autogenerated Codex environment manifest (.codex/environments/environment.toml) and agent skill markdown documentation (.codex/skills/)"
+   "why": "developer tooling outside the product: a generated Codex environment manifest (.codex/environments/environment.toml) and agent skill documentation (.codex/skills/)"
   },
   {
    "what": ".vscode/extensions.json",
@@ -4151,12 +7050,32 @@
    "why": "documentation and repository metadata rather than runtime code"
   },
   {
-   "what": "tokio-tungstenite dependency in src-tauri/Cargo.toml:34",
-   "why": "declared in Cargo.toml with no WebSocket transport call sites in src-tauri/src; remote backend uses raw newline-delimited TCP JSON-RPC"
+   "what": "tokio-tungstenite (src-tauri/Cargo.toml:34) and futures-util (src-tauri/Cargo.toml:33) dependencies",
+   "why": "declared with no use in the crate source, so no WebSocket channel is drawn; the remote backend uses raw newline-delimited TCP JSON-RPC"
   },
   {
    "what": "Android mobile target declared in src-tauri/capabilities/default.json:31 and Android launcher icons under src-tauri/icons/android/",
    "why": "no src-tauri/gen/android project or Android build scripts exist in the repository; only iOS is scaffolded"
+  },
+  {
+   "what": "publication of the website on GitHub Pages",
+   "why": "docs/CNAME and the canonical address in docs/index.html:17 name the host, but no workflow in .github/workflows and no script publishes docs/: the source branch and folder are settings of the repository on GitHub"
+  },
+  {
+   "what": "hosts behind Git remote hosts",
+   "why": "the address is the URL typed by the user or the remote of the opened repository; only GitHub has code of its own, through the gh command line"
+  },
+  {
+   "what": "where the Codex CLI stores the credentials after a sign-in",
+   "why": "the app only reads auth.json as a fallback (src-tauri/src/shared/account.rs:66); the file is written by the external CLI, whose source is not in the repository, so no write arrow is drawn"
+  },
+  {
+   "what": "nodes in no flow: Codex Monitor, Website, CI and release automation",
+   "why": "they only group other nodes, and the flows go through those"
+  },
+  {
+   "what": "calls in no flow: lists of models, skills and apps for the composer (useModels.ts:164, useSkills.ts:36, useApps.ts:102), MCP server status (useThreadMessaging.ts:760), and the export of a plan to a Markdown file (MessageRows.tsx:768)",
+   "why": "the first four are single reads from Codex along the path of the conversation flows, and the export writes to a path the person picks, which is no store of the product; graph.json holds the IPC route of each"
   }
  ]
 }

@@ -32,7 +32,7 @@ its utilities. `run` wires them; `graph` resolves and assembles; `rows` gives th
 
 An analyzer of the engine pass (`indexers.analyzers`) with a graph of its own, no SCIP index: `index` runs it over
 the snapshot's files the stage hands it (`READS`) exclusively inside Daodan's container (`NEEDS_CONTAINER = True`,
-`SandboxSession`, `egress.preflight`), never on the host. Pinned stylesheet/component parsers (`node_runner`,
+`container.lease`, `egress.preflight`), never on the host. Pinned stylesheet/component parsers (`node_runner`,
 batched into one container run) and the project's own Tailwind, TypeScript and restored package sheets
 (`tailwind_runner`) share the session's container lease; without a container engine the stage is `unavailable`.
 Its entry is in the pass when the snapshot holds a file of `SNAPSHOT_LANGUAGES`.
@@ -41,10 +41,17 @@ What the code loads together is an input, never discovered here: `units`, the un
 (the files and sheets each one loads together), beside the pages and bundles the graph's own imports state; and
 `remote`, the text of the sheets the markup links from a CDN, which the caller takes from the package registry.
 Nothing here reads the network, and nothing of the project runs on the host.
+
+Container runs receive the memory and CPU budget `preparation.resources(preparation.node, ...)` grants (`_resources`,
+at least 3 GiB, with `DAODAN_CPUS` and taskset affinity); Node's V8 heap is capped at
+`min(HEAP_MB, preparation.node.heap_mb(memory))` via `NODE_OPTIONS` so Node stays inside the container's limit.
+Past its heap Node aborts (reported in the run's failure); past the container's cgroup limit the kernel kills it
+(`memory_limit_reached`).
 """
 from __future__ import annotations
 
 import collections
+import contextlib
 import hashlib
 import html.parser
 import json
@@ -82,7 +89,6 @@ UNREAD = {**dict.fromkeys((".erb", ".hbs", ".handlebars", ".mustache", ".njk", "
                            ".jinja", ".j2", ".cshtml", ".razor", ".jsp", ".jspx", ".ftl", ".vm"),
                           "template language: no reader"),
           ".xhtml": "XHTML: no reader"}
-PARTLY: dict[str, str] = {}  # suffix -> what a file of it leaves out of the graph
 NAMED_GROUP_RE = re.compile(r"^(?:group|peer)/[\w-]+$")  # Tailwind 3.2+: a variant anchor, never a utility
 # A leading comment naming a package and its version: "/*! Font Awesome Free 6.4.0 by ...", "Bootstrap v5.3.0".
 BANNER_RE = re.compile(r"^(?:@charset[^;]*;)?\s*/\*!?[\s*]*([A-Za-z@][^\n]*?)\s+v?(\d+\.\d+(?:\.\d+)?(?:-[\w.]+)?)\b")
@@ -177,8 +183,11 @@ class StylesheetStrategy(ModuleIndexerAdapter):
             for path in options["files"]:
                 rel = snapshot.rel[path]
                 if _is_excluded(rel, copied):
-                    with snapshot.paths[rel].open(encoding="utf-8", errors="replace") as source:
-                        bundled[path] = sheet_package(source.read(600), path)
+                    try:
+                        with snapshot.paths[rel].open(encoding="utf-8", errors="replace") as source:
+                            bundled[path] = sheet_package(source.read(600), path)
+                    except OSError:
+                        bundled[path] = sheet_package("", path)
             if bundled:
                 options["bundled"] = bundled
         return options
@@ -217,8 +226,9 @@ def index(project_dir: Path, work_dir: Path, *, files: list[str], tsconfig: str 
           paths: dict | None = None, refused=(), declared: dict | None = None, engine=None,
           bundled: dict | None = None) -> IndexResult:
     """The graph over the full input set, all Node parsers and project tools exclusively inside Daodan's container
-    (`SandboxSession`, `egress.preflight`), never on the host."""
-    from daodan.core import sandbox_factory
+    (`container.lease`, `egress.preflight`), never on the host."""
+    from daodan.core import container
+    from daodan.core import egress
     from . import runtime
     project_dir = Path(project_dir).resolve()
     declared_hosts = tuple(dict.fromkeys((declared or {}).get("hosts") or ()))
@@ -226,15 +236,23 @@ def index(project_dir: Path, work_dir: Path, *, files: list[str], tsconfig: str 
         runtime.memory(NAME, MIN_FREE)
     except runtime.Unavailable as error:
         return runtime.refused(NAME, None, error)
-    with sandbox_factory.SandboxSession(project_dir, tool=NAME, engine=engine) as session:
-        asked, said = session.preflight(declared_hosts)
-        if asked:
-            return {"state": "unavailable", "indexer": {"name": NAME, "version": None},
-                    "reason": said[0]["detail"], "gaps": said}
+    with egress.asking(NAME), contextlib.ExitStack() as stack:
+        if declared_hosts:
+            asked, said = egress.preflight(egress.name(project_dir), declared_hosts)
+            if asked:
+                return {"state": "unavailable", "indexer": {"name": NAME, "version": None},
+                        "reason": said[0]["detail"], "gaps": said}
+        leased: list = []
+
+        def acquire():
+            if not leased:
+                leased.append(stack.enter_context(container.lease(engine)))
+            return leased[0]
+
         try:
             tailwind = tailwind_runner(project_dir, Path(work_dir), refused, declared=declared,
-                                       engine=engine, session=session)
-            runner = node_runner(project_dir, Path(work_dir), engine=engine, session=session, declared=declared)
+                                       engine=engine, acquire=acquire)
+            runner = node_runner(project_dir, Path(work_dir), engine=engine, acquire=acquire, declared=declared)
             built = run(project_dir, runner, files, tailwind=tailwind, bundled=bundled,
                         program={"tsconfig": tsconfig, "paths": paths})
         except runtime.Unavailable as error:
@@ -246,14 +264,13 @@ def index(project_dir: Path, work_dir: Path, *, files: list[str], tsconfig: str 
             **({"gaps": gaps} if gaps else {})}
 
 
-def node_runner(project_dir: Path, work_dir: Path, *, engine=None, session=None, declared=None) -> BatchParserRunner:
+def node_runner(project_dir: Path, work_dir: Path, *, engine=None, acquire=None, declared=None) -> BatchParserRunner:
     """The pinned parsers' runner (`css_csstree`, `css_sass`, `css_less`, `css_stylus`, `css_vue`, `css_svelte`,
-    `css_astro`): runs exclusively inside Daodan's container behind the egress proxy (`SandboxSession` /
-    `container.run_in_container`), installing `css_engines/` with `npm ci --ignore-scripts`. Exposes `.ask(calls)`
-    so `run()` batches independent parsers into one container run."""
+    `css_astro`): runs exclusively inside Daodan's container behind the egress proxy (`container.run_in_container`),
+    installing `css_engines/` with `npm ci --ignore-scripts`. Exposes `.ask(calls)` so `run()` batches independent
+    parsers into one container run."""
     from daodan.core import container
     from daodan.core import preparation
-    from daodan.core import sandbox_factory
     from .typescript import IMAGE
     project_dir, work_dir = Path(project_dir), Path(work_dir)
     counter = [0]
@@ -264,7 +281,7 @@ def node_runner(project_dir: Path, work_dir: Path, *, engine=None, session=None,
             return []
         work_dir.mkdir(parents=True, exist_ok=True)
         declared_hosts = tuple(dict.fromkeys((declared or {}).get("hosts") or ()))
-        if session is None and declared_hosts:
+        if acquire is None and declared_hosts:
             from daodan.core import egress
             asked, said = egress.preflight(egress.name(project_dir), declared_hosts)
             if asked:
@@ -315,16 +332,12 @@ def node_runner(project_dir: Path, work_dir: Path, *, engine=None, session=None,
 
         started = time.monotonic()
         budget = _resources(project_dir)
-        if session is not None:
-            config = sandbox_factory.SandboxConfig(
-                image=IMAGE, memory=budget.pop("memory"), timeout=TIMEOUT, prepare_timeout=1800, registries=registries,
-            )
-            result = session.run(
-                ["sh", "-c", execute], config=config, out_dir=box, prepare=["sh", "-c", prepare],
-                outputs=[OUT], **budget, inputs=_inputs,
-            )
+        try:
+            active_engine = acquire() if acquire is not None else engine
+        except container.Gap as gap:
+            result = {"state": "gap", "cause": gap.cause, "remedy": gap.remedy, "outputs": []}
         else:
-            extra = {"engine": engine, "keep_engine": True} if engine is not None else {}
+            extra = {"engine": active_engine, "keep_engine": True} if (acquire is not None or active_engine is not None) else {}
             result = container.run_in_container(
                 project_dir, ["sh", "-c", execute], image=IMAGE, out_dir=box, prepare=["sh", "-c", prepare],
                 outputs=[OUT], **budget, timeout=TIMEOUT, prepare_timeout=1800,
@@ -332,6 +345,8 @@ def node_runner(project_dir: Path, work_dir: Path, *, engine=None, session=None,
             )
         measured = {"seconds": round(time.monotonic() - started, 1), "peak_mb": None,
                     "returncode": result.get("exit_code"), "stderr_tail": ""}
+        if result.get("gaps"):
+            runner.gaps[:] = [*runner.gaps, *(g for g in result["gaps"] if g not in runner.gaps)]
         if result["state"] == "gap":
             return [(None, {**measured, "state": "unavailable",
                             "reason": f"stylesheet engines run only in a container: {result['cause']}",
@@ -370,12 +385,11 @@ PACKAGES = Path(__file__).with_name("css_packages.js")  # the restore's package 
 
 
 def tailwind_runner(project_dir: Path, work_dir: Path, refused=(), *, declared: dict | None = None,
-                    engine=None, session=None) -> BatchParserRunner:
+                    engine=None, acquire=None) -> BatchParserRunner:
     """The runner of the project's Tailwind (`css_tailwind`): its package, its config and its plugins are the
-    project's code, so the script runs only in Daodan's container (`SandboxSession` / `container.run_in_container`)."""
+    project's code, so the script runs only in Daodan's container (`container.run_in_container`)."""
     from daodan.core import container
     from daodan.core import preparation
-    from daodan.core import sandbox_factory
     from .typescript import IMAGE, INDEXER, INSTALL, node_modules
     project_dir, work_dir = Path(project_dir), Path(work_dir)
 
@@ -391,19 +405,22 @@ def tailwind_runner(project_dir: Path, work_dir: Path, refused=(), *, declared: 
         files = sorted(path.relative_to(project_dir).as_posix() for path in project_dir.rglob("*")
                        if path.name in LOCKS and not any(part in DEPENDENCY_DIRS or part.startswith(".")
                                                          for part in path.relative_to(project_dir).parent.parts))
+        def _record_gaps(items) -> None:
+            for gap in items or ():
+                if gap not in runner.gaps:
+                    runner.gaps.append(gap)
+
         restored = node_modules(project_dir, preparation.node_prepare(
             files, lambda rel: (project_dir / rel).read_text(encoding="utf-8", errors="replace"), refused),
             "Daodan's Tailwind script finds the project's tailwindcss only in node_modules")
-        runner.gaps[:] = [gap for gap in restored["gaps"] if gap["kind"] == "build_edited"]
+        _record_gaps(restored["gaps"])
         preflight_hosts = tuple(dict.fromkeys([*restored["hosts"], *((declared or {}).get("hosts") or ())]))
         if preflight_hosts:
-            if session is not None:
-                asked, said = session.preflight(preflight_hosts)
-            else:
-                from daodan.core import egress
+            from daodan.core import egress
+            with egress.asking(NAME) if acquire is not None else contextlib.nullcontext():
                 asked, said = egress.preflight(egress.name(project_dir), preflight_hosts)
             if asked:
-                runner.gaps[:] = [*runner.gaps, *said]
+                _record_gaps(said)
                 return [(None, {"seconds": 0, "peak_mb": None, "returncode": None, "stderr_tail": "",
                                 "state": "failed", "reason": said[0]["detail"]})
                         for _ in calls]
@@ -427,16 +444,12 @@ def tailwind_runner(project_dir: Path, work_dir: Path, refused=(), *, declared: 
                for url, digest, name in node["files"]},
         }
         started = time.monotonic()
-        if session is not None:
-            config = sandbox_factory.SandboxConfig(
-                image=IMAGE, memory=budget.pop("memory"), timeout=TIMEOUT, prepare_timeout=3600, registries=registries,
-            )
-            result = session.run(
-                ["sh", "-c", execute], config=config, out_dir=box, prepare=["sh", "-c", prepare],
-                outputs=[OUT], **budget, generate="\n".join(restored["generate"]) or None, inputs=inputs_fn,
-            )
+        try:
+            active_engine = acquire() if acquire is not None else engine
+        except container.Gap as gap:
+            result = {"state": "gap", "cause": gap.cause, "remedy": gap.remedy, "outputs": []}
         else:
-            extra = {"engine": engine, "keep_engine": True} if engine is not None else {}
+            extra = {"engine": active_engine, "keep_engine": True} if (acquire is not None or active_engine is not None) else {}
             result = container.run_in_container(
                 project_dir, ["sh", "-c", execute], image=IMAGE, out_dir=box, prepare=["sh", "-c", prepare],
                 outputs=[OUT], **budget, timeout=TIMEOUT, prepare_timeout=3600,
@@ -444,28 +457,33 @@ def tailwind_runner(project_dir: Path, work_dir: Path, refused=(), *, declared: 
             )
         measured = {"seconds": round(time.monotonic() - started, 1), "peak_mb": None,
                     "returncode": result.get("exit_code"), "stderr_tail": ""}
+        _record_gaps(result.get("gaps"))
         if result["state"] == "gap":
-            return [(None, {**measured, "state": "failed",
-                            "reason": f"{script.name} runs only in a container: {result['cause']}"})
+            return [(None, {**measured, "state": "unavailable",
+                            "reason": f"{script.name} runs only in a container: {result['cause']}",
+                            "install": result["remedy"]})
                     for script, _ in calls]
-        answers, logs = [], None
+        prep_log = (box / "prepare.log").read_text(encoding="utf-8", errors="replace") if (box / "prepare.log").is_file() else ""
+        prep_gaps = preparation.restore_gaps(prep_log)
+        _record_gaps(prep_gaps)
+        answers, exec_log = [], None
         for script, _ in calls:
             output = box / Path(OUT).name / f"{script.stem}-out.json"
             if output.is_file():
                 answers.append((json.loads(output.read_text(encoding="utf-8")), measured))
                 continue
-            logs = logs or {phase: (box / f"{phase}.log").read_text(encoding="utf-8", errors="replace")
-                            if (box / f"{phase}.log").is_file() else "" for phase in ("prepare", "execute")}
-            said = "; ".join(gap["detail"] for gap in preparation.restore_gaps(logs["prepare"]))
-            answers.append((None, {**measured, "state": "failed", "stderr_tail": logs["execute"][-2500:],
+            if exec_log is None:
+                exec_log = (box / "execute.log").read_text(encoding="utf-8", errors="replace") if (box / "execute.log").is_file() else ""
+            said = "; ".join(gap["detail"] for gap in prep_gaps)
+            answers.append((None, {**measured, "state": "failed", "stderr_tail": exec_log[-2500:],
                                    "reason": f"the container run ended {result['state']}"
-                                             f"{f' ({said})' if said else ''}: {logs['execute'].strip()[-300:]}"}))
+                                             f"{f' ({said})' if said else ''}: {exec_log.strip()[-300:]}"}))
         return answers
 
     def runner(script: Path, payload: dict) -> ParserReply:
         return ask([(script, payload)])[0]
     runner.ask = ask  # several scripts after one restore (`run`: Tailwind's and the packages' sheets)
-    runner.gaps = []  # what the restore of its last run changed from the project's own (`build_edited`)
+    runner.gaps = []  # restore and container gaps collected across runs
     return runner
 
 
@@ -575,6 +593,7 @@ def run(project_dir: Path, runner: ParserRunner, files: list[str] | None = None,
         if found["indexer"] and found["indexer"]["name"] not in {engine["name"] for engine in engines}:
             engines.append(found["indexer"])
         return found
+    reader.single_item = not isinstance(runner, BatchParserRunner)
     try:
         return graph(project_dir, records, tailwind, files, engines, missing, units, remote, reader=reader,
                      bundled=bundled)
@@ -802,8 +821,6 @@ def parse(project_dir: Path, files: list[str] | None = None) -> dict:
             continue
         if not lower.endswith(MARKUP):
             continue  # every stylesheet is read by its own parser (`css_csstree`, `css_sass`, `css_less`, `css_stylus`)
-        if suffix in PARTLY:
-            missing[rel] = PARTLY[suffix]
         try:
             text = (project_dir / rel).read_text(encoding="utf-8")
         except (OSError, UnicodeError) as error:
@@ -2026,43 +2043,53 @@ def resolve(project_dir: Path, rel: str, spec: str, script: bool = False, base: 
         if found:
             return "ambiguous", found, "url-suffix"
         return "hole", "url-path", "a URL path no checkout file ends with"
+    project_root = Path(project_dir).resolve()
+    restored_root = _RESTORED.get(project_root) or _RESTORED.get(project_dir)
+    if restored_root is not None:
+        restored_root = Path(restored_root).resolve()
     if sass is None:
         sass = rel.lower().endswith((".scss", ".sass", ".less", ".styl", ".stylus"))
-    for candidate in _aliased(project_dir, clean.lstrip("~")):  # a bundler alias the tsconfig declares too
+    for candidate in _aliased(project_root, clean.lstrip("~")):  # a bundler alias the tsconfig declares too
         found = _file(candidate.resolve(), sass)
         if found is not None:
-            try:
-                return "project", found.relative_to(project_dir).as_posix(), "paths"
-            except ValueError:
-                break
-    base = base or (project_dir / rel).parent
+            resolved = found.resolve()
+            if resolved.is_relative_to(project_root):
+                return "project", resolved.relative_to(project_root).as_posix(), "paths"
+            break
+    base = base or (project_root / rel).parent
+    in_restored = restored_root is not None and base.resolve().is_relative_to(restored_root)
     tilde = clean.startswith("~")
     clean = clean.lstrip("~")
     if not tilde and (clean.startswith(".") or not script):
         found = _file((base / clean).resolve(), sass)
         if found is not None:
-            try:
-                inside = found.relative_to(project_dir).as_posix()
-            except ValueError:
-                inside = None
-            if inside and "node_modules" not in inside.split("/"):
-                return "project", inside, None
-            parts_ = found.resolve().as_posix().split("/")
-            if "node_modules" in parts_:
-                at = len(parts_) - 1 - parts_[::-1].index("node_modules")
-                name = "/".join(parts_[at + 1:at + 3]) if parts_[at + 1].startswith("@") else parts_[at + 1]
-                folder = Path("/".join(parts_[:at + 1])) / name
-                meta = _read_json(folder / "package.json")
-                return "external", f"{name}/{found.resolve().relative_to(folder.resolve()).as_posix()}", \
-                    {"manager": "npm", "package": name, "version": meta.get("version")}, found
+            resolved = found.resolve()
+            if resolved.is_relative_to(project_root):
+                inside = resolved.relative_to(project_root).as_posix()
+                if "node_modules" not in inside.split("/"):
+                    return "project", inside, None
+            elif not (in_restored and resolved.is_relative_to(restored_root)):
+                found = None
+            if found is not None:
+                parts_ = resolved.as_posix().split("/")
+                if "node_modules" in parts_:
+                    at = len(parts_) - 1 - parts_[::-1].index("node_modules")
+                    if at + 1 < len(parts_):
+                        name = "/".join(parts_[at + 1:at + 3]) if parts_[at + 1].startswith("@") else parts_[at + 1]
+                        folder = Path("/".join(parts_[:at + 1])) / name
+                        if resolved.is_relative_to(folder.resolve()):
+                            meta = _read_json(folder / "package.json")
+                            return "external", f"{name}/{resolved.relative_to(folder.resolve()).as_posix()}", \
+                                {"manager": "npm", "package": name, "version": meta.get("version")}, found
     if clean.startswith(".") and not tilde:
         return "hole", "unresolved-import", spec
     parts = clean.split("/")
     name = "/".join(parts[:2]) if clean.startswith("@") else parts[0]
     sub = "/".join(parts[2:] if clean.startswith("@") else parts[1:])
-    folder = _package(project_dir, base, name)
+    folder = _package(project_root, base, name)
     if folder is None:
         return "hole", "unresolved-import", spec
+    folder_root = folder.resolve()
     meta = _read_json(folder / "package.json")
     # Through the package's `exports` first, with the conditions Sass's package importer and Tailwind's loader ask.
     target = _exported(meta.get("exports"), f"./{sub}" if sub else ".",
@@ -2071,9 +2098,9 @@ def resolve(project_dir: Path, rel: str, spec: str, script: bool = False, base: 
     found = found or (_file(folder / sub, sass) if sub else next(
         (folder / meta[key] for key in ("sass", "style", "main") if isinstance(meta.get(key), str)
          and (folder / meta[key]).is_file()), None))
-    if found is None:
+    if found is None or not found.resolve().is_relative_to(folder_root):
         return "hole", "unresolved-import", spec
-    return "external", f"{name}/{found.resolve().relative_to(folder.resolve()).as_posix()}", \
+    return "external", f"{name}/{found.resolve().relative_to(folder_root).as_posix()}", \
         {"manager": "npm", "package": name, "version": meta.get("version")}, found
 
 
@@ -2083,14 +2110,15 @@ _ALIASES: dict = {}
 def aliases(project_dir: Path) -> list[tuple[str, list[Path]]]:
     """The path aliases the project's tsconfig or jsconfig declares (`compilerOptions.paths`, against `baseUrl`), in
     the root config, the configs it extends and the ones it references: [(prefix, [target folders])], longest first."""
-    project_dir = Path(project_dir)
-    if project_dir in _ALIASES:
-        return _ALIASES[project_dir]
+    project_root = Path(project_dir).resolve()
+    if project_root in _ALIASES:
+        return _ALIASES[project_root]
     from daodan.core import snapshot  # the product's JSONC reader
     found, seen = {}, set()
 
     def read(path: Path, depth: int = 0) -> None:
-        if depth > 4 or path in seen or not path.is_file():
+        path = path.resolve()
+        if depth > 4 or path in seen or not path.is_relative_to(project_root) or not path.is_file():
             return
         seen.add(path)
         try:
@@ -2102,8 +2130,10 @@ def aliases(project_dir: Path) -> list[tuple[str, list[Path]]]:
         for pattern, targets in (options.get("paths") or {}).items():
             prefix = pattern.rstrip("*")
             if isinstance(targets, list) and prefix not in found:
-                found[prefix] = [(base / target.rstrip("*")).resolve() for target in targets
-                                 if isinstance(target, str)]
+                safe = [resolved_target for target in targets if isinstance(target, str)
+                        and (resolved_target := (base / target.rstrip("*")).resolve()).is_relative_to(project_root)]
+                if safe:
+                    found[prefix] = safe
         extends = data.get("extends")
         for parent in ([extends] if isinstance(extends, str) else extends or []):
             if isinstance(parent, str) and parent.startswith("."):
@@ -2116,9 +2146,9 @@ def aliases(project_dir: Path) -> list[tuple[str, list[Path]]]:
                 target = (path.parent / reference["path"]).resolve()
                 read(target / "tsconfig.json" if target.is_dir() else target, depth + 1)
     for name in ("tsconfig.json", "jsconfig.json"):
-        read((project_dir / name).resolve())
-    _ALIASES[project_dir] = sorted(found.items(), key=lambda item: -len(item[0]))
-    return _ALIASES[project_dir]
+        read(project_root / name)
+    _ALIASES[project_root] = sorted(found.items(), key=lambda item: -len(item[0]))
+    return _ALIASES[project_root]
 
 
 def _aliased(project_dir: Path, spec: str) -> list[Path]:
@@ -2163,15 +2193,16 @@ def _component_file(project_dir: Path, importer: str, spec: str, name: str, in_s
     except OSError:
         return None
     from daodan.core.languages._treesitter import get_parser, nodes_of_types
-    loaded = get_parser("tsx" if target.endswith((".tsx", ".jsx")) else "typescript")
+    language = "tsx" if target.endswith((".tsx", ".jsx")) else "typescript"
+    loaded = get_parser(language)
     if loaded is None:
         return None
     root = loaded[0].parse(raw).root_node
-    for stmt in nodes_of_types(root, ("export_statement",)):
+    for stmt in nodes_of_types(language, root, ("export_statement",)):
         source_node = stmt.child_by_field_name("source")
         if source_node is None:
             continue
-        for spec_node in nodes_of_types(stmt, ("export_specifier",)):
+        for spec_node in nodes_of_types(language, stmt, ("export_specifier",)):
             exported_name = spec_node.child_by_field_name("name")
             alias_node = spec_node.child_by_field_name("alias")
             if (exported_name is not None and alias_node is not None
@@ -2418,46 +2449,67 @@ def graph(project_dir: Path, records: list, tailwind: dict | None, files: list[s
     for rel in sorted(read):
         node(rel, "module", rel, 1)
 
+    wave: list[tuple] = []
+
     def external_sheet(identity, external, text, rel, path, dialect):
-        """The names a sheet from outside the snapshot declares, as external nodes made when a reference reaches
-        them (`<sheet> .class`, `<sheet> --x`...); its own imports followed."""
+        """Queue an external sheet for wave parsing; `drain_external_sheets` parses each BFS wave together."""
         if identity in sheets:
             return
         sheets.add(identity)
         node(identity, "module", rel, 1 if rel else None, external)
-        found = _sheet(identity, text, dialect) if dialect != "css" or reader is None else None
-        if found is None:
-            parsed = reader([{"key": identity, "text": text}])["sheets"][identity]
-            if "error" in parsed:
-                hole(f"{identity}:1", "import", "not-read", identity, f"not parsed: {parsed['error']}"[:200])
-                return
-            found = tree_records(identity, parsed["tree"], "css")
-        for record in found:
-            if record["t"] == "hole":
-                hole(f"{identity}:{record['line']}", record["kind"], record["cls"], record["name"])
-            if record["t"] == "ref" and record["kind"] == "import" and "package" not in record:
-                if re.match(r"^https?:", identity):  # a CDN sheet names its imports relative to its URL
-                    url = urllib.parse.urljoin(identity, record["name"])
-                    found = ("remote", url, remote_package(url))
+        wave.append((identity, external, text, rel, path, dialect))
+
+    def drain_external_sheets():
+        """Parse queued external CSS sheets one BFS wave per `reader` call and enqueue any nested imports."""
+        while wave:
+            batch = list(wave)
+            wave.clear()
+            css_items = [{"key": identity, "text": text}
+                         for identity, _external, text, _rel, _path, dialect in batch
+                         if dialect == "css" and reader is not None]
+            parsed_css = {}
+            if css_items:
+                if getattr(reader, "single_item", False):
+                    for item in css_items:
+                        parsed_css.update(reader([item])["sheets"])
                 else:
-                    found = resolve(project_dir, rel or identity, record["name"], base=Path(path).parent)
-                if found[0] == "hole":
-                    hole(record["site"], "import", found[1], record["symbol"], found[2])
-                load(found, record)
-            if record["t"] != "node":
-                continue
-            for key in map(tuple, record["names"]):
-                if key[0] not in ("class", "id", "custom-property", "keyframes", "font-face", "container"):
-                    continue  # a package's Sass variables and mixins: not read
-                label = ({"class": ".", "id": "#"}.get(key[0], "") + key[1]
-                         if key[0] in ("class", "id", "custom-property") else
-                         f"container {key[1]}" if key[0] == "container" else f"@{key[0]} {key[1]}")
-                target = f"{identity} {label}"
-                pending.setdefault(target, {"id": target, "kind": key[0], "file": rel,
-                                            "line": record["line"] if rel else None, "external": external})
-                sheet_of[target] = identity
-                if target not in names[key]:
-                    names[key].append(target)
+                    parsed_css = reader(css_items)["sheets"]
+            for identity, external, text, rel, path, dialect in batch:
+                if dialect != "css" or reader is None:
+                    found_records = _sheet(identity, text, dialect)
+                else:
+                    parsed = parsed_css.get(identity) or {"error": "not parsed"}
+                    if "error" in parsed:
+                        hole(f"{identity}:1", "import", "not-read", identity,
+                             f"not parsed: {parsed['error']}"[:200])
+                        continue
+                    found_records = tree_records(identity, parsed["tree"], "css")
+                for record in found_records:
+                    if record["t"] == "hole":
+                        hole(f"{identity}:{record['line']}", record["kind"], record["cls"], record["name"])
+                    if record["t"] == "ref" and record["kind"] == "import" and "package" not in record:
+                        if re.match(r"^https?:", identity):  # a CDN sheet names its imports relative to its URL
+                            url = urllib.parse.urljoin(identity, record["name"])
+                            nested = ("remote", url, remote_package(url))
+                        else:
+                            nested = resolve(project_dir, rel or identity, record["name"], base=Path(path).parent)
+                        if nested[0] == "hole":
+                            hole(record["site"], "import", nested[1], record["symbol"], nested[2])
+                        load(nested, record)
+                    if record["t"] != "node":
+                        continue
+                    for key in map(tuple, record["names"]):
+                        if key[0] not in ("class", "id", "custom-property", "keyframes", "font-face", "container"):
+                            continue  # a package's Sass variables and mixins: not read
+                        label = ({"class": ".", "id": "#"}.get(key[0], "") + key[1]
+                                 if key[0] in ("class", "id", "custom-property") else
+                                 f"container {key[1]}" if key[0] == "container" else f"@{key[0]} {key[1]}")
+                        target = f"{identity} {label}"
+                        pending.setdefault(target, {"id": target, "kind": key[0], "file": rel,
+                                                    "line": record["line"] if rel else None, "external": external})
+                        sheet_of[target] = identity
+                        if target not in names[key]:
+                            names[key].append(target)
 
     def load(found, ref):
         """Read the sheet an import reaches when it is outside the files handed: a checkout file, a package, a URL."""
@@ -2507,6 +2559,7 @@ def graph(project_dir: Path, records: list, tailwind: dict | None, files: list[s
                                                          ref.get("hide")))
                 else:
                     sass[ref["file"]]["import"].append(found[1])
+    drain_external_sheets()
     def composes_scope(ref):
         """Where a `composes` names its classes: the module itself, global (None) or another file."""
         if ref["origin"] is None:
@@ -2622,13 +2675,13 @@ def graph(project_dir: Path, records: list, tailwind: dict | None, files: list[s
                 values[(ref["module"], ref["local"])] = (found[1], ref["name"])
 
     def member(module, name):
-        out, seen, queue = [], set(), [(module, name, ())]
+        out, seen, queue = [], set(), collections.deque([(module, name, ())])
         out += [(target, ()) for target in names[("export", name, module)] + names[("css-value", name, module)]]
         if (module, name) in values:
             origin = values[(module, name)]
             out += [(target, ("from",)) for target in names[("css-value", origin[1], origin[0])]]
         while queue:  # breadth-first search; each class carries the chain of `composes` it was reached through
-            scope, current, chain = queue.pop(0)
+            scope, current, chain = queue.popleft()
             if (scope, current) in seen:
                 continue
             seen.add((scope, current))
@@ -2835,7 +2888,7 @@ def graph(project_dir: Path, records: list, tailwind: dict | None, files: list[s
                 # has none to pick: its arc stands alone (listing every rule of a class on every arc is quadratic).
                 edge["uncertain"] = {"reason": reason, **({"candidates": candidates} if uncertain else {})}
             edges.append(edge)
-    # Read completely: a file read in part (`PARTLY`) is listed as missing with what is left out.
+    # Read completely: a file with a missing reason is listed as missing.
     names_read = (read | {rel for rel in files if rel.lower().endswith(css_typescript.SUFFIXES)}) - set(missing)
     indexed = [rel for rel in files if rel in names_read]
     lost = [{"path": rel, "reason": missing.get(rel) or "not read"} for rel in files if rel not in names_read]
@@ -2843,7 +2896,8 @@ def graph(project_dir: Path, records: list, tailwind: dict | None, files: list[s
             "indexer": {"name": " + ".join(engine["name"] for engine in engines),
                         "version": " + ".join(str(engine.get("version")) for engine in engines),
                         "seconds": round(sum(engine.get("seconds") or 0 for engine in engines), 1),
-                        "peak_mb": max((engine.get("peak_mb") or 0 for engine in engines), default=None)},
+                        "peak_mb": max((peak for engine in engines if (peak := engine.get("peak_mb")) is not None),
+                                       default=None)},
             "engines": engines,
             "files": {"snapshot": len(files), "indexed": len(indexed), "missing": lost},
             "nodes": list(nodes.values()), "edges": edges, "holes": holes, "removed": [],

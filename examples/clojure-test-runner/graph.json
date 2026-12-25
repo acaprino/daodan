@@ -1,0 +1,218 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "clojure-test-runner",
+  "modules": [
+    {
+      "name": null,
+      "root": ".",
+      "tool": "clojure-deps",
+      "manifest": "deps.edn",
+      "lockfile": null,
+      "languages": [
+        "clojure"
+      ],
+      "toolchains": [
+        {
+          "tool": "clojure",
+          "version": "1.9.0",
+          "declared_in": "deps.edn:4"
+        }
+      ],
+      "technologies": [
+        "clojure",
+        "tools.deps",
+        "tools.namespace",
+        "tools.cli",
+        "clojure.test",
+        "test.check"
+      ],
+      "start": {
+        "command": "clj -M:test",
+        "declared_in": "deps.edn:7",
+        "port": null
+      },
+      "test": {
+        "command": "clj -X:test",
+        "declared_in": "deps.edn:8",
+        "runner": "cognitect.test-runner",
+        "source": "project"
+      },
+      "runnable": true,
+      "description": "Cognitect Labs' Clojure deps.edn test runner exposing a clojure.main CLI (-M:test) and a clojure -X exec API (-X:test) to discover, filter, and execute clojure.test and test.check suites.",
+      "category": "module",
+      "kind": "cli",
+      "surfaces": []
+    }
+  ],
+  "module_edges": [],
+  "externals": [
+    {
+      "name": "Maven Central",
+      "registry": "maven-central",
+      "type": "servizio o API",
+      "declared_in": [
+        "deps.edn:2",
+        "deps.edn:3",
+        "deps.edn:4",
+        "deps.edn:6"
+      ],
+      "used_by": [
+        "deps.edn:2",
+        "deps.edn:3",
+        "deps.edn:4",
+        "deps.edn:6"
+      ]
+    }
+  ],
+  "entry_points": {
+    "cli": [
+      {
+        "module": ".",
+        "name": "cognitect.test-runner (-M:test)",
+        "symbol": "src/cognitect/test_runner.clj::-main",
+        "at": "src/cognitect/test_runner.clj:115",
+        "declared_in": "deps.edn:7",
+        "what": "clojure.main CLI entry point parsing flags with clojure.tools.cli, running tests, and exiting with code 0 or 1."
+      },
+      {
+        "module": ".",
+        "name": "cognitect.test-runner.api/test (-X:test)",
+        "symbol": "src/cognitect/test_runner/api.clj::test",
+        "at": "src/cognitect/test_runner/api.clj:16",
+        "declared_in": "deps.edn:8",
+        "what": "clojure -X exec entry point taking an EDN options map and throwing ExceptionInfo on any test failure or error."
+      }
+    ],
+    "public_api": [
+      {
+        "module": ".",
+        "symbol": "src/cognitect/test_runner.clj::test",
+        "at": "src/cognitect/test_runner.clj:62",
+        "what": "Core programmatic runner discovering namespaces in :dir, filtering namespaces and vars, invoking clojure.test/run-tests, and returning the clojure.test summary map."
+      },
+      {
+        "module": ".",
+        "symbol": "src/cognitect/test_runner.clj::cli-options",
+        "at": "src/cognitect/test_runner.clj:86",
+        "what": "clojure.tools.cli option specification vector (-d, -n, -r, -v, -i, -e, -H)."
+      },
+      {
+        "module": ".",
+        "symbol": "src/cognitect/test_runner/api.clj::test",
+        "at": "src/cognitect/test_runner/api.clj:16",
+        "what": "Public exec/API wrapper accepting :dirs, :nses, :patterns, :vars, :includes, and :excludes."
+      }
+    ],
+    "test": [
+      {
+        "module": ".",
+        "name": "cognitect.test-runner-test/ns-filters",
+        "symbol": "test/cognitect/test_runner_test.clj::ns-filters",
+        "at": "test/cognitect/test_runner_test.clj:6",
+        "count": 1,
+        "what": "Unit test covering default, explicit, regex, and combined namespace filtering via #'tr/ns-filter."
+      },
+      {
+        "module": ".",
+        "name": "cognitect.test-runner.samples-test",
+        "symbol": "test/cognitect/test_runner/samples_test.clj::math-works",
+        "at": "test/cognitect/test_runner/samples_test.clj:4",
+        "count": 2,
+        "what": "Sample clojure.test namespace with math-works (line 4) and ^:integration-tagged test-i (line 9)."
+      },
+      {
+        "module": ".",
+        "name": "cognitect.test-runner.sample-property-test/first-element-is-min-after-sorting",
+        "symbol": "test/cognitect/test_runner/sample_property_test.clj::first-element-is-min-after-sorting",
+        "at": "test/cognitect/test_runner/sample_property_test.clj:7",
+        "count": 1,
+        "what": "Sample clojure.test.check defspec property test running 100 trials."
+      }
+    ]
+  },
+  "routes": [],
+  "external_calls": [],
+  "stores": {
+    "memory/var-test-metadata": {
+      "node_type": "entità",
+      "kind": "in-memory Clojure var metadata maps (:test temporarily moved to ::test during filtered runs)",
+      "declared_in": [
+        "src/cognitect/test_runner.clj:43"
+      ],
+      "writes": [
+        "src/cognitect/test_runner.clj::filter-vars!",
+        "src/cognitect/test_runner.clj::restore-vars!"
+      ],
+      "reads": [
+        "src/cognitect/test_runner.clj::filter-vars!",
+        "src/cognitect/test_runner.clj::restore-vars!",
+        "src/cognitect/test_runner.clj::contains-tests?"
+      ]
+    }
+  },
+  "config": [
+    {
+      "key": ":dir / :dirs",
+      "kind": "CLI and exec option default",
+      "value": [
+        "test"
+      ],
+      "declared_in": [
+        "src/cognitect/test_runner.clj:64",
+        "src/cognitect/test_runner.clj:87",
+        "src/cognitect/test_runner/api.clj:19"
+      ],
+      "reads": [
+        "src/cognitect/test_runner.clj:64",
+        "src/cognitect/test_runner/api.clj:8"
+      ]
+    },
+    {
+      "key": ":namespace-regex / :patterns",
+      "kind": "CLI and exec option default",
+      "value": ".*-test$",
+      "declared_in": [
+        "src/cognitect/test_runner.clj:13",
+        "src/cognitect/test_runner.clj:93",
+        "src/cognitect/test_runner/api.clj:26"
+      ],
+      "reads": [
+        "src/cognitect/test_runner.clj:11",
+        "src/cognitect/test_runner/api.clj:10"
+      ]
+    },
+    {
+      "key": ":aliases :test",
+      "kind": "Clojure deps.edn alias configuration",
+      "declared_in": [
+        "deps.edn:5"
+      ],
+      "reads": [
+        "readme.md:48",
+        "readme.md:82"
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "what": "No lockfile exists for Clojure deps.edn, so transitive Maven dependency versions are not fixed in the checkout.",
+      "class": "no_lockfile",
+      "why": "Clojure CLI resolves :mvn/version coordinates dynamically against Maven Central and Clojars without a committed lockfile."
+    },
+    {
+      "what": "Target test namespaces and vars are loaded dynamically at runtime via (dorun (map require nses)) (src/cognitect/test_runner.clj:71) and (resolve %) (src/cognitect/test_runner.clj:22).",
+      "class": "dynamic_dispatch",
+      "why": "The runner discovers Clojure namespaces by scanning directories on disk and invokes clojure.test/run-tests dynamically rather than importing target test namespaces statically."
+    },
+    {
+      "what": "No HTTP routes, network clients, databases, environment variables, or CI workflows exist in this repository.",
+      "class": "note",
+      "why": "All 11 tracked files were read completely: the codebase is a pure in-process Clojure CLI/library with local filesystem namespace scanning and stdout reporting only."
+    },
+    {
+      "what": "Java/JDK and Clojure CLI tool versions are not declared anywhere in the repository.",
+      "class": "version_absent",
+      "why": "deps.edn:4 declares only the Clojure library version org.clojure/clojure 1.9.0; no CI workflow, .java-version, or build script pins a JDK or Clojure CLI release."
+    }
+  ]
+}

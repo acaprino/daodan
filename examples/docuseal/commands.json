@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "docuseal",
   "commit": "0dac1abe842798633aac85ff975ec719c39e85dd",
-  "made": "2026-11-29",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "tests",
@@ -124,6 +124,9 @@
         "NODE_ENV": "test",
         "COVERAGE": "true"
       },
+      "targets": [
+        "docuseal"
+      ],
       "runner": "rspec",
       "scope": "ui",
       "port": null,
@@ -183,6 +186,9 @@
         "NODE_ENV": "test",
         "COVERAGE": "true"
       },
+      "targets": [
+        "docuseal"
+      ],
       "runner": "rspec",
       "scope": "ui",
       "port": null,
@@ -279,6 +285,7 @@
         ]
       },
       "what": "Starts the Rails server for development; the Puma plugins fork a local Redis and embed Sidekiq.",
+      "note": "Without the webpack dev server Shakapacker compiles the packs on request (compile: true, config/shakapacker.yml:18).",
       "in_daodan": "not measured"
     },
     {
@@ -484,6 +491,18 @@
       },
       "what": "Starts the published image, a Postgres and a Caddy reverse proxy on a domain.",
       "note": "It starts the image of Docker Hub, not this checkout. The caddy service has its own command, caddy reverse-proxy --from $HOST --to app:3000 (docker-compose.yml:31).",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "curl",
+            "https://raw.githubusercontent.com/docusealco/docuseal/master/docker-compose.yml",
+            ">",
+            "docker-compose.yml"
+          ],
+          "declared_in": "README.md:84"
+        }
+      ],
       "in_daodan": "not measured"
     },
     {
@@ -615,6 +634,9 @@
         "RAILS_ENV": "test",
         "NODE_ENV": "test"
       },
+      "targets": [
+        "docuseal"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/ci.yml:168",
@@ -646,7 +668,7 @@
     },
     {
       "kind": "prepares",
-      "unit": "docuseal",
+      "unit": ".@bundler",
       "root": ".",
       "argv": [
         "apk",
@@ -674,7 +696,36 @@
       "targets": [
         "docuseal"
       ],
-      "what": "Installs the system packages of the specs on Alpine.",
+      "what": "Installs the system packages of the RSpec job on Alpine: build tools, Node.js and Yarn, vips, leptonica and the Chromium of the system specs.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".@bundler",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "apt-get",
+        "install",
+        "libvips",
+        "libleptonica6"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:107",
+      "has": "sudo apt-get install libvips libleptonica6",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "apt-get",
+            "update"
+          ],
+          "declared_in": ".github/workflows/ci.yml:106"
+        }
+      ],
+      "what": "Installs libvips and leptonica on Ubuntu, in the Brakeman job.",
       "in_daodan": "not measured"
     },
     {
@@ -892,9 +943,17 @@
       ],
       "source": "project",
       "grade": "dichiarato",
-      "declared_in": "bin/setup:1",
-      "has": "#!/usr/bin/env ruby",
+      "declared_in": "bin/setup:12",
+      "has": "set up or update your development environment",
       "what": "The setup script of the development environment: gems, database, logs, restart.",
+      "needs": {
+        "services": [
+          {
+            "name": "PostgreSQL",
+            "at": "config/database.yml:2"
+          }
+        ]
+      },
       "in_daodan": "not measured"
     },
     {
@@ -930,6 +989,7 @@
         "Dockerfile:75"
       ],
       "what": "Installs the gems.",
+      "note": "In the image (Dockerfile:75) the same RUN first adds build-base, git, libpq-dev and yaml-dev with apk and removes them after, and BUNDLE_WITHOUT leaves the development and test gems out.",
       "in_daodan": "not measured"
     },
     {
@@ -953,11 +1013,11 @@
           }
         ]
       },
-      "what": "Creates the development database and loads its schema.",
+      "what": "Creates the development database and loads its schema, or runs the pending migrations when it exists.",
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": ".@bundler",
       "root": ".",
       "argv": [
@@ -974,7 +1034,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": ".@bundler",
       "root": ".",
       "argv": [
@@ -1023,8 +1083,43 @@
       "grade": "dichiarato",
       "declared_in": "Dockerfile:5",
       "has": "apk --no-cache add wget unzip",
-      "what": "First command of the download stage of the image; the same RUN then fetches the fonts, the field detection model and PDFium with wget.",
-      "note": "The wget lines are Dockerfile:6 to :12; :11 is the ONNX model and :12 PDFium, checked by SHA-256.",
+      "what": "First command of the download stage of the image; the same RUN then fetches the fonts, the field detection model and PDFium.",
+      "note": "The fonts and their licences come with the wget lines Dockerfile:6 to :10; the model (:11) and PDFium (:12) have their own entries.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".@bundler",
+      "root": ".",
+      "argv": [
+        "wget",
+        "-O",
+        "/model.onnx",
+        "https://github.com/docusealco/fields-detection/releases/download/2.0.0/model_704_int8.onnx"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:11",
+      "has": "wget -O /model.onnx",
+      "what": "Downloads the ONNX model of the field detection in the image; Dockerfile:91 copies it to /app/tmp/model.onnx.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".@bundler",
+      "root": ".",
+      "argv": [
+        "wget",
+        "-O",
+        "pdfium-linux.zip",
+        "https://github.com/docusealco/pdfium-binaries/releases/download/20260920/pdfium-musl-$(uname -m).zip"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:12",
+      "has": "wget -O pdfium-linux.zip",
+      "what": "Downloads PDFium in the image, at a fixed release and with a SHA-256 check per architecture (Dockerfile:13 to :16); Dockerfile:18 unpacks it and Dockerfile:89 copies libpdfium.so to /usr/lib.",
       "in_daodan": "not measured"
     },
     {
@@ -1087,6 +1182,196 @@
       "has": "yarn install --network-timeout 1000000",
       "what": "Installs the JavaScript packages in the webpack stage of the image.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "curl",
+        "https://raw.githubusercontent.com/docusealco/docuseal/master/docker-compose.yml",
+        ">",
+        "docker-compose.yml"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:84",
+      "has": "curl https://raw.githubusercontent.com/docusealco/docuseal/master/docker-compose.yml",
+      "from_docs": true,
+      "what": "Downloads the compose file to a server; it takes the file of the master branch, not of this checkout.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@v6",
+        "job": "build",
+        "step": 7,
+        "context": ".",
+        "platform": "linux/amd64, linux/arm64"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docker.yml:44",
+      "has": "docker/build-push-action@v6",
+      "what": "On the push of a tag *.*.*, writes the tag into .version, builds the image of the Dockerfile for the two platforms and pushes docuseal/docuseal:<version> to Docker Hub.",
+      "configured_in": "Dockerfile:47",
+      "needs": {
+        "tools": [
+          {
+            "name": "QEMU",
+            "at": ".github/workflows/docker.yml:27"
+          },
+          {
+            "name": "Docker Buildx",
+            "at": ".github/workflows/docker.yml:30"
+          }
+        ],
+        "services": [
+          {
+            "name": "Docker Hub",
+            "at": ".github/workflows/docker.yml:38"
+          }
+        ],
+        "env": [
+          {
+            "name": "REF_NAME",
+            "at": ".github/workflows/docker.yml:35"
+          },
+          {
+            "name": "DOCKERHUB_USERNAME",
+            "at": ".github/workflows/docker.yml:40"
+          },
+          {
+            "name": "DOCKERHUB_TOKEN",
+            "at": ".github/workflows/docker.yml:41"
+          }
+        ]
+      },
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": ".@bundler",
+      "root": ".",
+      "argv": [
+        "bundle",
+        "exec",
+        "rubocop"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:29",
+      "has": "bundle exec rubocop",
+      "what": "Lints the Ruby code with RuboCop.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": ".@bundler",
+      "root": ".",
+      "argv": [
+        "bundle",
+        "exec",
+        "erb_lint",
+        "./app"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:54",
+      "has": "bundle exec erb_lint ./app",
+      "what": "Lints the ERB templates.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": ".@bundler",
+      "root": ".",
+      "argv": [
+        "bundle",
+        "exec",
+        "brakeman",
+        "-q",
+        "--exit-on-warn"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:109",
+      "has": "bundle exec brakeman -q --exit-on-warn",
+      "what": "Scans the Rails code for security defects with Brakeman and fails on any warning.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": ".@bundler",
+      "root": ".",
+      "argv": [
+        "rm",
+        "-rf",
+        "pdfium-linux.zip",
+        "/tmp/pdfium-linux"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:158",
+      "has": "rm -rf pdfium-linux.zip /tmp/pdfium-linux",
+      "what": "Deletes the PDFium download once the library is installed.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": ".@bundler",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "annotate_rb",
+        "type": "AnnotateRb::Core.load_rake_tasks"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "lib/tasks/annotate_rb.rake:9",
+      "has": "AnnotateRb::Core.load_rake_tasks",
+      "what": "Writes the columns of the tables as comments in the models after each database task in development.",
+      "in_daodan": "not measured",
+      "note": "ANNOTATERB_SKIP_ON_DB_TASKS turns it off."
+    },
+    {
+      "kind": "checks",
+      "unit": "docuseal",
+      "root": ".",
+      "argv": [
+        "./node_modules/eslint/bin/eslint.js",
+        "app/javascript/**/*.{js,vue}",
+        "--fix"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:73",
+      "has": "./node_modules/eslint/bin/eslint.js \\\"app/javascript/**/*.{js,vue}\\\" --fix",
+      "what": "Lints the scripts and the Vue components with ESLint and corrects what it can.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "docuseal",
+      "root": ".",
+      "argv": [
+        "./node_modules/eslint/bin/eslint.js",
+        "app/javascript/**/*.js"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:81",
+      "has": "./node_modules/eslint/bin/eslint.js \"app/javascript/**/*.js\"",
+      "what": "Lints the scripts with ESLint in CI, without the Vue components.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -1112,13 +1397,23 @@
           "how": "literal"
         },
         {
+          "where": "dockerfile",
+          "at": "Dockerfile:22",
+          "how": "literal"
+        },
+        {
           "where": "ci",
           "at": ".github/workflows/ci.yml:161",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "spec/rails_helper.rb:4",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "bin/shakapacker:3",
           "how": "literal"
         }
       ],
@@ -1134,7 +1429,7 @@
         "builds",
         "tests"
       ],
-      "read_in": "Dockerfile:23",
+      "read_in": "config/webpack/webpack.config.js:5",
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1178,12 +1473,17 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "code",
           "at": "config/dotenv.rb:40",
           "how": "empty"
+        },
+        {
+          "at": "config/dotenv.rb:60",
+          "where": "code",
+          "how": "variable"
         }
       ],
-      "what": "The address of the database, with its password; empty in production means SQLite."
+      "what": "The address of the database, with its password; empty in production means SQLite. When its host holds an underscore the code splits it into the DATABASE_* variables and deletes it (config/dotenv.rb:89)."
     },
     {
       "name": "DATABASE_HOST",
@@ -1200,7 +1500,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "config/dotenv.rb:94",
           "how": "reference"
         }
@@ -1222,7 +1522,7 @@
       "default_in": "config/dotenv.rb:95",
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "config/dotenv.rb:95",
           "how": "reference"
         }
@@ -1244,7 +1544,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "config/dotenv.rb:96",
           "how": "reference"
         }
@@ -1266,7 +1566,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "config/dotenv.rb:97",
           "how": "reference"
         }
@@ -1288,7 +1588,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "config/dotenv.rb:98",
           "how": "reference"
         }
@@ -1325,7 +1625,7 @@
       "default_in": "config/dotenv.rb:41",
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "config/dotenv.rb:41",
           "how": "reference"
         }
@@ -1361,7 +1661,7 @@
       "feature": "environment variables read from AWS Secrets Manager",
       "default_in": null,
       "set_in": [],
-      "what": "The id of the AWS secret that holds the environment variables."
+      "what": "The id of the AWS secret that holds the environment variables, one NAME=value per line; the client is built with no argument (config/dotenv.rb:21), so its region and credentials come from the environment of the AWS SDK."
     },
     {
       "name": "RUBY_YJIT_ENABLE",
@@ -1414,7 +1714,7 @@
       "default_in": "config/dotenv.rb:108",
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "config/dotenv.rb:108",
           "how": "reference"
         }
@@ -1435,7 +1735,7 @@
       "default_in": "config/dotenv.rb:109",
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "config/dotenv.rb:109",
           "how": "reference"
         }
@@ -1562,14 +1862,15 @@
         ".@bundler"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "prepares"
       ],
       "read_in": "lib/docuseal.rb:61",
       "required": false,
       "feature": "the multitenant (cloud) mode",
       "default_in": null,
       "set_in": [],
-      "what": "Turns on the cloud mode, whose code is outside the repository."
+      "what": "Turns on the cloud mode, whose code is outside the repository: Puma then embeds no Sidekiq and forks no Redis unless DEMO is on (config/puma.rb:52), and two migrations change what they do (db/migrate/20261025120001_populate_submitter_template_id.rb:15)."
     },
     {
       "name": "DEMO",
@@ -2255,7 +2556,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "Dockerfile:103",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2289,7 +2590,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "Dockerfile:51",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2308,7 +2609,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "Dockerfile:105",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2318,7 +2619,7 @@
           "how": "literal"
         }
       ],
-      "what": "Read by jemalloc."
+      "what": "Settings of the jemalloc memory allocator, read by jemalloc and by no line of the project."
     },
     {
       "name": "HOME",
@@ -2327,7 +2628,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "Dockerfile:100",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2337,16 +2638,17 @@
           "how": "literal"
         }
       ],
-      "what": "The home folder in the image."
+      "what": "The home folder in the image. The shell, Ruby and the other programs of the image read it, no line of the project does."
     },
     {
       "name": "BUNDLE_WITHOUT",
       "secret": false,
       "units": [],
       "used_for": [
-        "builds"
+        "builds",
+        "prepares"
       ],
-      "read_in": "Dockerfile:50",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2389,6 +2691,21 @@
       "default_in": null,
       "set_in": [],
       "what": "The Bundler version the binstub runs."
+    },
+    {
+      "name": "PATH",
+      "secret": false,
+      "units": [
+        "docuseal"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "bin/yarn:5",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The folders where the bin/yarn launcher looks for the Yarn executable."
     },
     {
       "name": "BUNDLE_ANALYZE",
@@ -2481,7 +2798,7 @@
         "starts",
         "tests"
       ],
-      "read_in": "docker-compose.yml:20",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2506,7 +2823,7 @@
         "starts",
         "tests"
       ],
-      "read_in": "docker-compose.yml:21",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -2531,7 +2848,7 @@
         "starts",
         "tests"
       ],
-      "read_in": "docker-compose.yml:22",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2620,13 +2937,59 @@
         "at": "app/controllers/setup_controller.rb:31"
       },
       "needed_for": [
-        "starts of .",
         "Template creation from an uploaded document",
         "Signature request to recipients",
         "Storage service choice",
-        "API key rotation"
+        "API key rotation",
+        "Sign-in with password and one-time code",
+        "Newsletter subscription",
+        "User invitation",
+        "Two-factor authentication setup",
+        "Template editing in the builder",
+        "Field detection in a template document",
+        "Signed documents download",
+        "Submissions export",
+        "SMTP server setup",
+        "Webhook setup and test",
+        "Verification of a signed PDF",
+        "Timestamp server setup",
+        "Console sign-on",
+        "Search index update",
+        "Template signed by its own user",
+        "Invitation resend to a recipient",
+        "Recipient change by the sender",
+        "Submission archive",
+        "Submission restore",
+        "Template clone",
+        "Template archive",
+        "Template restore",
+        "Template preferences and share link",
+        "Template move to a folder",
+        "Records search",
+        "MCP token issue",
+        "API key reveal",
+        "Test mode switch",
+        "Account preference change",
+        "E-mail and form personalization",
+        "Notification preferences",
+        "Saved signature of a user",
+        "Signing certificate upload",
+        "Password reset sent by an administrator",
+        "Webhook event resend",
+        "User change, removal and return",
+        "Prefillable fields and recipients of a template",
+        "Template folder rename",
+        "Submissions list, search and filters",
+        "Account settings change",
+        "Template sharing with the test mode",
+        "Profile and sign-in data change",
+        "Template clone with replaced documents",
+        "Form resubmission by a signed-in recipient",
+        "Templates list and search",
+        "Submission status and event log"
       ],
-      "what": "E-mail and password, then a one-time code when two-factor authentication is on; the first account is made by a person in the setup form shown while no user exists, the others by an invitation. With DEMO an account is created and signed in without a form (app/controllers/application_controller.rb:130)."
+      "what": "E-mail and password, then a one-time code when two-factor authentication is on; the first account is made by a person in the setup form shown while no user exists, the others by an administrator in the user form, who can choose the password, and an invitation e-mail is sent (app/controllers/users_controller.rb:62). With DEMO an account is created and signed in without a form (app/controllers/application_controller.rb:130).",
+      "note": "Command context · starts of .."
     },
     {
       "interface": "Web app",
@@ -2641,9 +3004,10 @@
         "at": "spec/factories/users.rb:4"
       },
       "needed_for": [
-        "tests of ."
+        "Sign-in with password and one-time code"
       ],
-      "what": "The specs create a user with a factory and sign in with Devise's test helper, or through the form in sign_in_spec.rb."
+      "what": "The specs create a user with a factory and sign in with Devise's test helper, or through the form in sign_in_spec.rb.",
+      "note": "Command context · tests of .."
     },
     {
       "interface": "Public signing pages",
@@ -2663,6 +3027,24 @@
       "what": "A one-time code sent by e-mail, asked only when the form requires it; otherwise the secret link is enough."
     },
     {
+      "interface": "Public signing pages",
+      "unit": ".@bundler",
+      "method": "form",
+      "at": "app/views/start_form/email_verification.html.erb:32",
+      "has": ":one_time_code",
+      "checked_at": "lib/submitters.rb:293",
+      "account": {
+        "from": "none",
+        "env": [],
+        "at": "app/mailers/template_mailer.rb:8"
+      },
+      "needed_for": [
+        "Self-service start from a shared link",
+        "E-mail code check of a shared link"
+      ],
+      "what": "A one-time code sent by e-mail to who starts a form from a shared link, when the template asks for it or the e-mail already belongs to a signer of the template (app/controllers/start_form_controller.rb:119)."
+    },
+    {
       "interface": null,
       "unit": ".@bundler",
       "method": "api key",
@@ -2678,9 +3060,15 @@
         "Signature request through the API",
         "Form completion through the API",
         "Template change through the API",
-        "Template clone through the API"
+        "Template clone through the API",
+        "PDF check through the API",
+        "Completed events polling",
+        "Documents of a submission through the API",
+        "Submission change and archive through the API",
+        "PDF merge through the API",
+        "Check of the owner of an API key"
       ],
-      "what": "The API key of a user in the X-Auth-Token header; the key is shown in the API settings."
+      "what": "The API key of a user in the X-Auth-Token header, compared by its SHA-256; the key is shown in the API settings. The session of a signed-in user is accepted too (app/controllers/api/api_base_controller.rb:89)."
     },
     {
       "interface": null,
@@ -2717,6 +3105,45 @@
       },
       "needed_for": [],
       "what": "The Sidekiq dashboard at /jobs asks a password when the variable is set, besides the session of an administrator (config/routes.rb:7)."
+    },
+    {
+      "interface": null,
+      "unit": ".@bundler",
+      "external": "DocuSeal console",
+      "method": "token",
+      "at": "app/controllers/console_redirect_controller.rb:16",
+      "has": "JsonWebToken.encode",
+      "account": {
+        "from": "external",
+        "env": [
+          "SECRET_KEY_BASE"
+        ],
+        "at": "lib/json_web_token.rb:7"
+      },
+      "needed_for": [
+        "Console sign-on"
+      ],
+      "what": "A signed-in user reaches the DocuSeal console with a JSON Web Token valid for one minute, signed with the Rails secret and added to the address; who checks it is outside the repository."
+    },
+    {
+      "interface": null,
+      "unit": null,
+      "external": "Docker Hub",
+      "method": "token",
+      "at": ".github/workflows/docker.yml:38",
+      "has": "docker/login-action@v3",
+      "account": {
+        "from": "external",
+        "env": [
+          "DOCKERHUB_USERNAME",
+          "DOCKERHUB_TOKEN"
+        ],
+        "at": ".github/workflows/docker.yml:40"
+      },
+      "needed_for": [
+        "Docker image release on a version tag"
+      ],
+      "what": "The release workflow signs in to Docker Hub with a user and a token kept in the secrets of the repository."
     }
   ],
   "gaps": [
@@ -2730,25 +3157,13 @@
       "class": "no_debug",
       "unit": ".@bundler",
       "what": "no debug command",
-      "why": "the gems debug and pry-rails are in the development group (Gemfile:54, Gemfile:58) and no file declares a debug start"
+      "why": "the gems debug and pry-rails are in the development and test group (Gemfile:54, Gemfile:58) and no file declares a debug start: there is no .vscode, .idea or .run folder, and the Procfiles, bin and the README pass no debug option"
     },
     {
       "class": "no_debug",
       "unit": "docuseal",
       "what": "no debug command",
       "why": "nothing declares one and its code runs in the browser"
-    },
-    {
-      "class": "other_kind",
-      "unit": ".@bundler",
-      "what": "bundle exec rubocop, bundle exec erb_lint ./app, bundle exec brakeman -q --exit-on-warn (.github/workflows/ci.yml:29, :54, :109); the build and push of the image (.github/workflows/docker.yml:44); the cleanup rm -rf of the CI (:158)",
-      "why": "lint, security scan, release and cleanup"
-    },
-    {
-      "class": "other_kind",
-      "unit": "docuseal",
-      "what": "the eslint script (package.json:73) and the ESLint step of the CI (.github/workflows/ci.yml:81)",
-      "why": "lint"
     },
     {
       "class": "port_not_declared",
@@ -2765,7 +3180,7 @@
     {
       "class": "secret_in_source",
       "unit": ".@bundler",
-      "what": "the Active Record encryption keys of development and test: config/environments/development.rb:81, config/environments/test.rb:65",
+      "what": "the Active Record encryption keys of development and test: config/environments/development.rb:81 to :83, config/environments/test.rb:65 to :67",
       "why": "literals of the two environments; production derives them from ENCRYPTION_SECRET"
     },
     {
@@ -2793,10 +3208,16 @@
       "why": "only the Dockerfile (:5 to :12) and, for PDFium, the CI (:155) download them; no file of the project says it for development"
     },
     {
+      "class": "outside_repository",
+      "unit": ".@bundler",
+      "what": "the one-click deployments of the README on Heroku, Railway, DigitalOcean and Render (README.md:68, README.md:70)",
+      "why": "the buttons open templates kept elsewhere: the repositories docuseal-heroku, docuseal-digitalocean and docuseal-render and a Railway template; this checkout has no app.json, render.yaml or other platform file, only the Procfile"
+    },
+    {
       "class": "not_established",
       "unit": ".@bundler",
-      "what": "a start and a ui test per screen",
-      "why": "the 29 screens of system.json are pages of the two applications Web app and Public signing pages, which have their entries; the screens have no command of their own"
+      "what": "the command that runs the Sidekiq worker when MULTITENANT is true and DEMO is not",
+      "why": "config/puma.rb:52 then loads neither the embedded Sidekiq nor the local Redis; Procfile, Procfile.dev, docker-compose.yml, Dockerfile and bin declare no worker process, and config/sidekiq.yml is read here only by lib/puma/plugin/sidekiq_embed.rb:42"
     }
   ]
 }

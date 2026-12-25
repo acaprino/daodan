@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "zustand",
   "commit": "5d66d53be80363b94491868b41325ea058fd16bb",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "unit": "zustand",
@@ -19,7 +19,11 @@
       "root": ".",
       "grade": "dichiarato",
       "in_daodan": "not measured",
-      "from_docs": true
+      "from_docs": true,
+      "also_in": [
+        "docs/learn/getting-started/introduction.md:35"
+      ],
+      "note": "It runs in the folder of the app that uses zustand, not in this repository."
     },
     {
       "unit": "zustand",
@@ -30,11 +34,34 @@
       ],
       "declared_in": ".github/workflows/test.yml:24",
       "has": "pnpm install",
-      "what": "Installs the root development dependencies.",
+      "what": "Installs the root development dependencies; the examples are not included.",
       "source": "ci",
       "root": ".",
       "grade": "dichiarato",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        ".github/workflows/test-multiple-builds.yml:29",
+        ".github/workflows/test-multiple-versions.yml:37",
+        ".github/workflows/test-old-typescript.yml:43",
+        ".github/workflows/preview-release.yml:27",
+        ".github/workflows/publish.yml:26",
+        "CONTRIBUTING.md:58",
+        "CONTRIBUTING.md:87",
+        "examples/starter/README.md:9"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js lts/*",
+            "at": ".github/workflows/test.yml:22"
+          },
+          {
+            "name": "pnpm 11.3.0",
+            "at": "package.json:179"
+          }
+        ]
+      },
+      "configured_in": "pnpm-workspace.yaml"
     },
     {
       "unit": "zustand",
@@ -46,7 +73,7 @@
       ],
       "declared_in": ".github/workflows/test.yml:29",
       "has": "pnpm run build",
-      "what": "Builds root package entry points and emits the distributions.",
+      "what": "Empties dist, builds the nine entry points with Rollup in CommonJS and ES modules with their types, then patches the declarations and writes the published package.json in dist.",
       "source": "ci",
       "root": ".",
       "grade": "dichiarato",
@@ -60,7 +87,28 @@
           ],
           "declared_in": ".github/workflows/test.yml:24"
         }
-      ]
+      ],
+      "also_in": [
+        ".github/workflows/test-multiple-builds.yml:30",
+        ".github/workflows/test-old-typescript.yml:44",
+        ".github/workflows/preview-release.yml:28",
+        ".github/workflows/publish.yml:27",
+        "CONTRIBUTING.md:61"
+      ],
+      "configured_in": "rollup.config.mjs",
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js lts/*",
+            "at": ".github/workflows/test.yml:22"
+          },
+          {
+            "name": "pnpm 11.3.0",
+            "at": "package.json:179"
+          }
+        ]
+      },
+      "note": "The script is at package.json:64."
     },
     {
       "unit": "zustand",
@@ -72,7 +120,7 @@
       ],
       "declared_in": "CONTRIBUTING.md:61",
       "has": "pnpm run build-watch",
-      "what": "Watches changes and rebuilds the library Rollup targets.",
+      "what": "Rebuilds the nine Rollup targets of the library at every change.",
       "source": "project",
       "root": ".",
       "grade": "dichiarato",
@@ -87,7 +135,9 @@
           ],
           "declared_in": ".github/workflows/test.yml:24"
         }
-      ]
+      ],
+      "configured_in": "rollup.config.mjs",
+      "note": "The script is at package.json:65; it does not run the postbuild steps."
     },
     {
       "unit": "zustand",
@@ -99,7 +149,7 @@
       ],
       "declared_in": "CONTRIBUTING.md:62",
       "has": "pnpm run test",
-      "what": "Runs the contributor's combined checks and Vitest suite.",
+      "what": "Runs every test script: the Prettier check, the type check, ESLint and the Vitest suite.",
       "source": "project",
       "root": ".",
       "grade": "dichiarato",
@@ -116,7 +166,9 @@
           "declared_in": ".github/workflows/test.yml:24"
         }
       ],
-      "scope": "unit"
+      "scope": "unit",
+      "note": "The script at package.json:79 runs all the scripts that begin with test:.",
+      "configured_in": "vitest.config.mts"
     },
     {
       "unit": "zustand",
@@ -128,7 +180,7 @@
       ],
       "declared_in": ".github/workflows/test.yml:28",
       "has": "pnpm run test:spec",
-      "what": "Runs the isolated Vitest suite.",
+      "what": "Runs the Vitest suite of the tests folder once in jsdom, against the source files.",
       "source": "ci",
       "root": ".",
       "grade": "dichiarato",
@@ -144,10 +196,24 @@
           "declared_in": ".github/workflows/test.yml:24"
         }
       ],
-      "scope": "unit"
+      "scope": "unit",
+      "configured_in": "vitest.config.mts",
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js lts/*",
+            "at": ".github/workflows/test.yml:22"
+          },
+          {
+            "name": "pnpm 11.3.0",
+            "at": "package.json:179"
+          }
+        ]
+      },
+      "note": "The script is at package.json:83."
     },
     {
-      "unit": "zustand-starter",
+      "unit": "starter",
       "kind": "prepares",
       "argv": [
         "pnpm",
@@ -160,10 +226,11 @@
       "root": "examples/starter",
       "grade": "dichiarato",
       "in_daodan": "not measured",
-      "from_docs": true
+      "from_docs": true,
+      "note": "The starter has no lockfile (.gitignore:15) and is no member of the pnpm-workspace.yaml of the root."
     },
     {
-      "unit": "zustand-starter",
+      "unit": "starter",
       "kind": "starts",
       "argv": [
         "pnpm",
@@ -188,10 +255,11 @@
           ],
           "declared_in": "examples/starter/README.md:12"
         }
-      ]
+      ],
+      "note": "The script dev is at examples/starter/package.json:7. The page loads Tailwind from its CDN (examples/starter/index.html:9)."
     },
     {
-      "unit": "zustand-starter",
+      "unit": "starter",
       "kind": "builds",
       "argv": [
         "pnpm",
@@ -204,10 +272,36 @@
       "source": "project",
       "root": "examples/starter",
       "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": "examples/starter",
+          "argv": [
+            "pnpm",
+            "install"
+          ],
+          "declared_in": "examples/starter/README.md:12"
+        }
+      ]
+    },
+    {
+      "unit": "demo",
+      "kind": "prepares",
+      "argv": [
+        "pnpm",
+        "install"
+      ],
+      "declared_in": "examples/demo/package.json:16",
+      "has": "\"dependencies\": {",
+      "what": "Installs the demo's own dependencies; its Zustand comes from the registry.",
+      "source": "convention",
+      "root": "examples/demo",
+      "note": "No document gives the command for the demo; the starter beside it uses pnpm (examples/starter/README.md:12).",
+      "grade": "dichiarato",
       "in_daodan": "not measured"
     },
     {
-      "unit": "zustand-demo",
+      "unit": "demo",
       "kind": "starts",
       "argv": [
         "pnpm",
@@ -223,10 +317,19 @@
       "in_daodan": "not measured",
       "surface": "web",
       "interface": "Vite demo",
-      "note": "Install the example's own dependencies first."
+      "before": [
+        {
+          "root": "examples/demo",
+          "argv": [
+            "pnpm",
+            "install"
+          ],
+          "declared_in": "examples/demo/package.json:16"
+        }
+      ]
     },
     {
-      "unit": "zustand-demo",
+      "unit": "demo",
       "kind": "builds",
       "argv": [
         "pnpm",
@@ -239,16 +342,1485 @@
       "source": "project",
       "root": "examples/demo",
       "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": "examples/demo",
+          "argv": [
+            "pnpm",
+            "install"
+          ],
+          "declared_in": "examples/demo/package.json:16"
+        }
+      ]
+    },
+    {
+      "unit": "starter",
+      "root": "examples/starter",
+      "surface": "web",
+      "interface": "Vite starter",
+      "kind": "starts",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "argv": [
+        "pnpm",
+        "run",
+        "preview"
+      ],
+      "declared_in": "examples/starter/package.json:9",
+      "has": "vite preview",
+      "what": "Serve the built example with Vite preview.",
+      "before": [
+        {
+          "root": "examples/starter",
+          "argv": [
+            "pnpm",
+            "run",
+            "build"
+          ],
+          "declared_in": "examples/starter/package.json:8"
+        }
+      ]
+    },
+    {
+      "unit": "demo",
+      "root": "examples/demo",
+      "surface": "web",
+      "interface": "Vite demo",
+      "kind": "starts",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "argv": [
+        "pnpm",
+        "run",
+        "preview"
+      ],
+      "declared_in": "examples/demo/package.json:10",
+      "has": "vite preview",
+      "what": "Serve the built example with Vite preview.",
+      "before": [
+        {
+          "root": "examples/demo",
+          "argv": [
+            "pnpm",
+            "run",
+            "build"
+          ],
+          "declared_in": "examples/demo/package.json:8"
+        }
+      ]
+    },
+    {
+      "unit": "zustand",
+      "root": "dist",
+      "kind": "deploys",
+      "source": "ci",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "argv": [
+        "pnpm",
+        "publish",
+        "--no-git-checks"
+      ],
+      "declared_in": ".github/workflows/publish.yml:28",
+      "has": "pnpm publish --no-git-checks",
+      "what": "Publish the built distribution to npm when a release is published.",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install"
+          ],
+          "declared_in": ".github/workflows/publish.yml:26"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "run",
+            "build"
+          ],
+          "declared_in": ".github/workflows/publish.yml:27"
+        }
+      ],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "pnpm publish --no-git-checks",
+        "job": "publish",
+        "step": 6
+      },
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js lts/*",
+            "at": ".github/workflows/publish.yml:23"
+          },
+          {
+            "name": "pnpm 11.3.0",
+            "at": "package.json:179"
+          }
+        ]
+      },
+      "configured_in": "package.json:85",
+      "note": "The working directory is set at publish.yml:29. The workflow passes no npm token: the job only has the permission id-token: write (publish.yml:15) and the registry address (publish.yml:24)."
+    },
+    {
+      "kind": "builds",
+      "unit": "zustand",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "build:base"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:66",
+      "has": "\"build:base\":",
+      "what": "Builds the main entry in CommonJS and ES modules, and the type declarations of the whole library.",
+      "in_daodan": "not measured",
+      "configured_in": "rollup.config.mjs",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install"
+          ],
+          "declared_in": ".github/workflows/test.yml:24"
+        }
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "zustand",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "build:vanilla"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:67",
+      "has": "\"build:vanilla\":",
+      "what": "Builds the vanilla bundle with Rollup.",
+      "in_daodan": "not measured",
+      "configured_in": "rollup.config.mjs",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install"
+          ],
+          "declared_in": ".github/workflows/test.yml:24"
+        }
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "zustand",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "build:react"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:68",
+      "has": "\"build:react\":",
+      "what": "Builds the react bundle with Rollup.",
+      "in_daodan": "not measured",
+      "configured_in": "rollup.config.mjs",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install"
+          ],
+          "declared_in": ".github/workflows/test.yml:24"
+        }
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "zustand",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "build:middleware"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:69",
+      "has": "\"build:middleware\":",
+      "what": "Builds the middleware bundle with Rollup.",
+      "in_daodan": "not measured",
+      "configured_in": "rollup.config.mjs",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install"
+          ],
+          "declared_in": ".github/workflows/test.yml:24"
+        }
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "zustand",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "build:middleware:immer"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:70",
+      "has": "\"build:middleware:immer\":",
+      "what": "Builds the middleware/immer bundle with Rollup.",
+      "in_daodan": "not measured",
+      "configured_in": "rollup.config.mjs",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install"
+          ],
+          "declared_in": ".github/workflows/test.yml:24"
+        }
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "zustand",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "build:shallow"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:71",
+      "has": "\"build:shallow\":",
+      "what": "Builds the shallow bundle with Rollup.",
+      "in_daodan": "not measured",
+      "configured_in": "rollup.config.mjs",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install"
+          ],
+          "declared_in": ".github/workflows/test.yml:24"
+        }
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "zustand",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "build:vanilla:shallow"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:72",
+      "has": "\"build:vanilla:shallow\":",
+      "what": "Builds the vanilla/shallow bundle with Rollup.",
+      "in_daodan": "not measured",
+      "configured_in": "rollup.config.mjs",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install"
+          ],
+          "declared_in": ".github/workflows/test.yml:24"
+        }
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "zustand",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "build:react:shallow"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:73",
+      "has": "\"build:react:shallow\":",
+      "what": "Builds the react/shallow bundle with Rollup.",
+      "in_daodan": "not measured",
+      "configured_in": "rollup.config.mjs",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install"
+          ],
+          "declared_in": ".github/workflows/test.yml:24"
+        }
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "zustand",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "build:traditional"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:74",
+      "has": "\"build:traditional\":",
+      "what": "Builds the traditional bundle with Rollup.",
+      "in_daodan": "not measured",
+      "configured_in": "rollup.config.mjs",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install"
+          ],
+          "declared_in": ".github/workflows/test.yml:24"
+        }
+      ]
+    },
+    {
+      "kind": "deploys",
+      "unit": "zustand",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/deploy-pages@cd2ce8fcbc39b97be8ca5fce6e763baed58fa128",
+        "job": "deploy",
+        "step": 1
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docs.yml:43",
+      "has": "actions/deploy-pages@cd2ce8fcbc39b97be8ca5fce6e763baed58fa128",
+      "what": "Deploys to Github Pages the documentation site the build job left as an artifact, at every push to main or by hand.",
+      "in_daodan": "not measured",
+      "note": "The site is built first by the job at docs.yml:18.",
+      "needs": {
+        "services": [
+          {
+            "name": "Github Pages",
+            "at": ".github/workflows/docs.yml:38"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": "zustand",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "dlx",
+        "pkg-pr-new",
+        "publish",
+        "./dist",
+        "--compact",
+        "--template",
+        "./examples/*"
+      ],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "pnpm dlx pkg-pr-new publish './dist' --compact --template './examples/*'",
+        "job": "preview_release",
+        "step": 6
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/preview-release.yml:29",
+      "has": "pnpm dlx pkg-pr-new publish './dist' --compact --template './examples/*'",
+      "what": "Publishes the built package to pkg.pr.new as a preview of the commit, with the two examples as templates, at every push to main and on pull requests.",
+      "in_daodan": "not measured",
+      "targets": [
+        "demo",
+        "starter"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install"
+          ],
+          "declared_in": ".github/workflows/preview-release.yml:27"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "run",
+            "build"
+          ],
+          "declared_in": ".github/workflows/preview-release.yml:28"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js lts/*",
+            "at": ".github/workflows/preview-release.yml:25"
+          },
+          {
+            "name": "pnpm 11.3.0",
+            "at": "package.json:179"
+          }
+        ]
+      },
+      "note": "No token is passed: the pkg.pr.new GitHub App must be installed on the repository, which no tracked file shows. The published version on npm does not change."
+    },
+    {
+      "kind": "tests",
+      "unit": "zustand",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "test:types"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:26",
+      "has": "pnpm run test:types",
+      "what": "Type-checks the source and the tests with tsc; it is the only run that proves the type tests (tests/types.test.tsx, tests/middlewareTypes.test.tsx).",
+      "in_daodan": "not measured",
+      "runner": "tsc",
+      "scope": "unit",
+      "configured_in": "tsconfig.json",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install"
+          ],
+          "declared_in": ".github/workflows/test.yml:24"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js lts/*",
+            "at": ".github/workflows/test.yml:22"
+          },
+          {
+            "name": "pnpm 11.3.0",
+            "at": "package.json:179"
+          }
+        ]
+      },
+      "note": "The script, tsc --noEmit, is at package.json:81."
+    },
+    {
+      "kind": "tests",
+      "unit": "zustand",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "test:spec"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test-multiple-builds.yml:54",
+      "has": "pnpm run test:spec",
+      "what": "Runs the Vitest suite against the built files instead of the sources, once for the CommonJS files and once for the ES modules.",
+      "in_daodan": "not measured",
+      "runner": "vitest",
+      "scope": "integration",
+      "configured_in": "vitest.config.mts",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install"
+          ],
+          "declared_in": ".github/workflows/test-multiple-builds.yml:29"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "run",
+            "build"
+          ],
+          "declared_in": ".github/workflows/test-multiple-builds.yml:30"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js lts/*",
+            "at": ".github/workflows/test-multiple-builds.yml:27"
+          },
+          {
+            "name": "pnpm 11.3.0",
+            "at": "package.json:179"
+          }
+        ],
+        "env": [
+          {
+            "name": "NODE_ENV",
+            "at": ".github/workflows/test-multiple-builds.yml:56"
+          }
+        ]
+      },
+      "note": "Before it, sed enables the [DEV-ONLY] tests and skips the [PRD-ONLY] ones (test-multiple-builds.yml:34 and :35) and points the aliases of vitest.config.mts to dist (:44 for CommonJS, :48 for ES modules). The matrix has only the development environment."
+    },
+    {
+      "kind": "prepares",
+      "unit": "zustand",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "add",
+        "-D",
+        "react@$REACT_VER",
+        "react-dom@$REACT_VER"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test-multiple-versions.yml:40",
+      "has": "pnpm add -D react@$REACT_VER react-dom@$REACT_VER",
+      "what": "Installs the React version of the matrix over the one of the lockfile: nine versions, from 18.0.0 to a canary and an experimental build.",
+      "in_daodan": "not measured",
+      "shell": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install"
+          ],
+          "declared_in": ".github/workflows/test-multiple-versions.yml:37"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js lts/*",
+            "at": ".github/workflows/test-multiple-versions.yml:35"
+          },
+          {
+            "name": "pnpm 11.3.0",
+            "at": "package.json:179"
+          }
+        ],
+        "env": [
+          {
+            "name": "REACT_VER",
+            "at": ".github/workflows/test-multiple-versions.yml:43"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "tests",
+      "unit": "zustand",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "test:spec"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test-multiple-versions.yml:41",
+      "has": "pnpm run test:spec",
+      "what": "Runs the Vitest suite with the React version of the matrix.",
+      "in_daodan": "not measured",
+      "runner": "vitest",
+      "scope": "unit",
+      "configured_in": "vitest.config.mts",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install"
+          ],
+          "declared_in": ".github/workflows/test-multiple-versions.yml:37"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "add",
+            "-D",
+            "react@$REACT_VER",
+            "react-dom@$REACT_VER"
+          ],
+          "declared_in": ".github/workflows/test-multiple-versions.yml:40"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js lts/*",
+            "at": ".github/workflows/test-multiple-versions.yml:35"
+          },
+          {
+            "name": "pnpm 11.3.0",
+            "at": "package.json:179"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "zustand",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "add",
+        "-D",
+        "@types/node@18.13.0"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test-old-typescript.yml:63",
+      "has": "pnpm add -D @types/node@18.13.0",
+      "what": "Installs older Node.js types for TypeScript 4.5.5, 4.6.4 and 4.7.4.",
+      "in_daodan": "not measured",
+      "note": "The condition is at test-old-typescript.yml:61.",
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js lts/*",
+            "at": ".github/workflows/test-old-typescript.yml:41"
+          },
+          {
+            "name": "pnpm 11.3.0",
+            "at": "package.json:179"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install"
+          ],
+          "declared_in": ".github/workflows/test-old-typescript.yml:43"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "run",
+            "build"
+          ],
+          "declared_in": ".github/workflows/test-old-typescript.yml:44"
+        }
+      ]
+    },
+    {
+      "kind": "prepares",
+      "unit": "zustand",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "add",
+        "-D",
+        "vitest@3.2.4",
+        "@vitest/coverage-v8@3.2.4",
+        "@vitest/ui@3.2.4"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test-old-typescript.yml:64",
+      "has": "pnpm add -D vitest@3.2.4 @vitest/coverage-v8@3.2.4 @vitest/ui@3.2.4",
+      "what": "Installs an older Vitest, whose types TypeScript 4.5.5, 4.6.4 and 4.7.4 can read.",
+      "in_daodan": "not measured",
+      "note": "The condition is at test-old-typescript.yml:61.",
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js lts/*",
+            "at": ".github/workflows/test-old-typescript.yml:41"
+          },
+          {
+            "name": "pnpm 11.3.0",
+            "at": "package.json:179"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install"
+          ],
+          "declared_in": ".github/workflows/test-old-typescript.yml:43"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "run",
+            "build"
+          ],
+          "declared_in": ".github/workflows/test-old-typescript.yml:44"
+        }
+      ]
+    },
+    {
+      "kind": "prepares",
+      "unit": "zustand",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "add",
+        "-D",
+        "typescript@$TS_VER"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test-old-typescript.yml:66",
+      "has": "pnpm add -D typescript@$TS_VER",
+      "what": "Installs the TypeScript version of the matrix: fifteen versions, from 4.5.5 to 5.9.3.",
+      "in_daodan": "not measured",
+      "shell": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install"
+          ],
+          "declared_in": ".github/workflows/test-old-typescript.yml:43"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "run",
+            "build"
+          ],
+          "declared_in": ".github/workflows/test-old-typescript.yml:44"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js lts/*",
+            "at": ".github/workflows/test-old-typescript.yml:41"
+          },
+          {
+            "name": "pnpm 11.3.0",
+            "at": "package.json:179"
+          }
+        ],
+        "env": [
+          {
+            "name": "TS_VER",
+            "at": ".github/workflows/test-old-typescript.yml:68"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "tests",
+      "unit": "zustand",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "test:types"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test-old-typescript.yml:70",
+      "has": "pnpm run test:types",
+      "what": "Type-checks the library and its tests with the TypeScript version of the matrix; up to 5.3.3 it reads the built declarations of dist.",
+      "in_daodan": "not measured",
+      "runner": "tsc",
+      "scope": "integration",
+      "configured_in": "tsconfig.json",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install"
+          ],
+          "declared_in": ".github/workflows/test-old-typescript.yml:43"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "run",
+            "build"
+          ],
+          "declared_in": ".github/workflows/test-old-typescript.yml:44"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "add",
+            "-D",
+            "typescript@$TS_VER"
+          ],
+          "declared_in": ".github/workflows/test-old-typescript.yml:66"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js lts/*",
+            "at": ".github/workflows/test-old-typescript.yml:41"
+          },
+          {
+            "name": "pnpm 11.3.0",
+            "at": "package.json:179"
+          }
+        ]
+      },
+      "note": "Before it, sed removes from tsconfig.json the options the version does not know and points the paths to dist (test-old-typescript.yml:47 to :59)."
+    },
+    {
+      "kind": "builds",
+      "unit": "zustand",
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docs.yml:18",
+      "has": "pmndrs/docs/.github/workflows/build.yml@v4",
+      "what": "Builds the documentation site from the docs folder with the reusable workflow of pmndrs/docs.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "pmndrs/docs/.github/workflows/build.yml@v4",
+        "job": "build"
+      },
+      "configured_in": "docs",
+      "note": "The inputs, at docs.yml:20 to :25, are the folder, the name, the first page, the icon, the logo and the repository address. The steps are in the other repository."
+    },
+    {
+      "kind": "builds",
+      "unit": "zustand",
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/compressed-size.yml:25",
+      "has": "preactjs/compressed-size-action@66325aad6443cb7cf89c4bfcd414aea2367cda94",
+      "what": "Measures the compressed size of the built .js and .mjs files on a pull request and reports the change as a comment.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "preactjs/compressed-size-action@66325aad6443cb7cf89c4bfcd414aea2367cda94",
+        "job": "compressed_size",
+        "step": 4
+      },
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js lts/*",
+            "at": ".github/workflows/compressed-size.yml:23"
+          },
+          {
+            "name": "pnpm 11.3.0",
+            "at": "package.json:179"
+          }
+        ]
+      },
+      "note": "The workflow has no install or build step of its own: the action runs them. Only the file pattern is set (compressed-size.yml:27). It publishes no package."
+    },
+    {
+      "kind": "builds",
+      "unit": "zustand",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "postbuild"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:75",
+      "has": "\"postbuild\":",
+      "what": "Last part of the build: patches the declarations and copies the published files into dist.",
+      "in_daodan": "not measured",
+      "note": "It runs patch-d-ts, copy, patch-old-ts and patch-esm-ts, after the Rollup targets.",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install"
+          ],
+          "declared_in": ".github/workflows/test.yml:24"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "run",
+            "/^build:.*/"
+          ],
+          "declared_in": "package.json:64"
+        }
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "zustand",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "patch-d-ts"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:84",
+      "has": "\"patch-d-ts\":",
+      "what": "Rewrites the imports of the generated declarations to the zustand entry points and drops their .ts extension.",
+      "in_daodan": "not measured",
+      "configured_in": "rollup.config.mjs",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install"
+          ],
+          "declared_in": ".github/workflows/test.yml:24"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "run",
+            "build:base"
+          ],
+          "declared_in": "package.json:66"
+        }
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "zustand",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "copy"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:85",
+      "has": "\"copy\":",
+      "what": "Copies the declarations, README, licence and package.json into dist, and makes the package.json of dist public, with no scripts or development dependencies.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install"
+          ],
+          "declared_in": ".github/workflows/test.yml:24"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "run",
+            "build:base"
+          ],
+          "declared_in": "package.json:66"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "run",
+            "patch-d-ts"
+          ],
+          "declared_in": "package.json:75"
+        }
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "zustand",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "patch-old-ts"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:86",
+      "has": "\"patch-old-ts\":",
+      "what": "Creates in dist the empty declaration file that tells the users of TypeScript below 4.5 to upgrade.",
+      "in_daodan": "not measured",
+      "note": "typesVersions points to it at package.json:18.",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install"
+          ],
+          "declared_in": ".github/workflows/test.yml:24"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "run",
+            "build:base"
+          ],
+          "declared_in": "package.json:66"
+        }
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "zustand",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "patch-esm-ts"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:87",
+      "has": "\"patch-esm-ts\":",
+      "what": "Renames the declarations of dist/esm to .d.mts and adds .mjs to their relative imports.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install"
+          ],
+          "declared_in": ".github/workflows/test.yml:24"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "run",
+            "build:base"
+          ],
+          "declared_in": "package.json:66"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "run",
+            "patch-d-ts"
+          ],
+          "declared_in": "package.json:75"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "run",
+            "copy"
+          ],
+          "declared_in": "package.json:75"
+        }
+      ]
+    },
+    {
+      "kind": "prepares",
+      "unit": "zustand",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "link"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CONTRIBUTING.md:63",
+      "has": "pnpm link",
+      "what": "Links the local package to try it in another project of the contributor.",
+      "in_daodan": "not measured",
+      "from_docs": true
+    },
+    {
+      "kind": "prepares",
+      "unit": "zustand",
+      "root": ".",
+      "argv": [
+        "npm",
+        "install",
+        "immer"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/reference/integrations/immer-middleware.md:17",
+      "has": "npm install immer",
+      "what": "Installs, in the app that uses zustand, the optional peer the Immer middleware needs.",
+      "in_daodan": "not measured",
+      "from_docs": true
+    },
+    {
+      "kind": "prepares",
+      "unit": "zustand",
+      "root": ".",
+      "argv": [
+        "npm",
+        "install",
+        "use-sync-external-store"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/reference/migrations/migrating-to-v5.md:59",
+      "has": "npm install use-sync-external-store",
+      "what": "Installs, in the app that uses zustand, the optional peer the entry zustand/traditional needs.",
+      "in_daodan": "not measured",
+      "from_docs": true
+    },
+    {
+      "kind": "maintains",
+      "unit": "zustand",
+      "root": ".",
+      "argv": [
+        "shx",
+        "rm",
+        "-rf",
+        "dist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:63",
+      "has": "shx rm -rf dist",
+      "what": "Deletes the output of the previous build; the build runs it first.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "zustand",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "fix:lint",
+        "&&",
+        "pnpm",
+        "run",
+        "fix:format"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:76",
+      "has": "pnpm run fix:lint && pnpm run fix:format",
+      "what": "Fixes what ESLint can fix, then formats the files.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "zustand",
+      "root": ".",
+      "argv": [
+        "prettier",
+        ".",
+        "--write"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:77",
+      "has": "prettier . --write",
+      "what": "Formats the files with Prettier.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "zustand",
+      "root": ".",
+      "argv": [
+        "eslint",
+        ".",
+        "--fix"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:78",
+      "has": "eslint . --fix",
+      "what": "Lints the code with ESLint and fixes what it can.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "zustand",
+      "root": ".",
+      "argv": [
+        "prettier",
+        ".",
+        "--list-different"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:80",
+      "has": "prettier . --list-different",
+      "also_in": [
+        ".github/workflows/test.yml:25"
+      ],
+      "what": "Checks that the files are formatted.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "zustand",
+      "root": ".",
+      "argv": [
+        "eslint",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:82",
+      "has": "eslint .",
+      "also_in": [
+        ".github/workflows/test.yml:27"
+      ],
+      "what": "Lints the code with ESLint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "demo",
+      "root": "examples/demo",
+      "argv": [
+        "eslint",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/demo/package.json:9",
+      "has": "eslint .",
+      "what": "Lints the demo with ESLint.",
       "in_daodan": "not measured"
     }
   ],
-  "environment": [],
+  "environment": [
+    {
+      "name": "NODE_ENV",
+      "units": [
+        "zustand"
+      ],
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "rollup.config.mjs:84",
+        ".github/workflows/test-multiple-builds.yml:49"
+      ],
+      "default_in": null,
+      "used_for": [
+        "builds",
+        "tests"
+      ],
+      "what": "Rollup writes process.env.NODE_ENV in the CommonJS files in place of import.meta.env.MODE, so the app that uses zustand reads it: with production, the Redux DevTools connection is off by default (src/middleware/devtools.ts:252) and one warning is silent (src/middleware/devtools.ts:365).",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/test-multiple-builds.yml:51",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/test-multiple-builds.yml:56",
+          "how": "reference"
+        }
+      ]
+    },
+    {
+      "name": "MODE",
+      "units": [
+        "zustand"
+      ],
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/middleware/devtools.ts:252",
+        "src/middleware/devtools.ts:365",
+        "rollup.config.mjs:62"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/test-multiple-builds.yml:49",
+          "how": "reference"
+        }
+      ],
+      "used_for": [
+        "builds",
+        "tests"
+      ],
+      "what": "import.meta.env.MODE, which the bundler of the app gives to the ES module files, not a variable of the process: with production, the Redux DevTools connection is off by default. The ES module tests of CI write it in the test files."
+    },
+    {
+      "name": "GITHUB_ACTIONS",
+      "units": [
+        "zustand"
+      ],
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "vitest.config.mts:18"
+      ],
+      "default_in": null,
+      "set_in": [],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Set by the GitHub runner: Vitest then adds the reporter that annotates the workflow run."
+    },
+    {
+      "name": "REACT_VER",
+      "units": [
+        "zustand"
+      ],
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".github/workflows/test-multiple-versions.yml:40"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/test-multiple-versions.yml:43",
+          "how": "reference"
+        }
+      ],
+      "used_for": [
+        "prepares",
+        "tests"
+      ],
+      "what": "React version of the matrix, only in the workflow that tests several versions."
+    },
+    {
+      "name": "TS_VER",
+      "units": [
+        "zustand"
+      ],
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".github/workflows/test-old-typescript.yml:66"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/test-old-typescript.yml:68",
+          "how": "reference"
+        }
+      ],
+      "used_for": [
+        "prepares",
+        "tests"
+      ],
+      "what": "TypeScript version of the matrix, only in the workflow that checks old versions."
+    }
+  ],
   "logins": [],
   "gaps": [
     {
       "class": "outside_repository",
       "what": "Local documentation server",
-      "why": "CONTRIBUTING.md:81 delegates docs hosting to the separate pmndrs/docs repository."
+      "why": "CONTRIBUTING.md:80 to :89 asks to clone pmndrs/docs and to run npm install and npm run dev there, with the variables MDX and HOME_REDIRECT, on http://localhost:3000. Those scripts and variables belong to that repository."
+    },
+    {
+      "class": "outside_repository",
+      "what": "Commands and variables of the sample server in the guide on server rendering",
+      "why": "docs/learn/guides/ssr-and-hydration.md:84 and :88, repeated at :181 and :185, run tsc --build and node server.js, and :66 and :162 read PORT with 3000 as default. They belong to a project the reader writes by following the guide: no file of it is tracked."
+    },
+    {
+      "unit": "starter",
+      "class": "port_not_declared",
+      "at": "examples/starter/package.json:7",
+      "what": "Vite dev and preview ports",
+      "why": "No port is set by the scripts, the Vite config or the README: the server takes the default of its Vite version."
+    },
+    {
+      "unit": "demo",
+      "class": "port_not_declared",
+      "at": "examples/demo/package.json:7",
+      "what": "Vite dev and preview ports",
+      "why": "No port is set by the scripts, the Vite config or the README: the server takes the default of its Vite version."
+    },
+    {
+      "class": "no_debug",
+      "unit": "zustand",
+      "what": "Debugger launch command",
+      "why": "The tracked files hold no launch configuration (.gitignore:8 and :12 ignore .vscode and .idea), no --inspect flag and no debugging instructions; package.json:62 defines only build, fix and test scripts. src/middleware/devtools.ts:253 connects to a browser extension without a debug command."
+    },
+    {
+      "class": "no_tests",
+      "unit": "demo",
+      "what": "Tests of the demo",
+      "why": "examples/demo/package.json:6 has only dev, build, lint and preview, and the folder has no test file."
+    },
+    {
+      "class": "no_tests",
+      "unit": "starter",
+      "what": "Tests of the starter",
+      "why": "examples/starter/package.json:6 has only dev, build and preview, and the folder has no test file."
+    },
+    {
+      "class": "external_account_required",
+      "unit": "zustand",
+      "what": "Who may publish on npm, on pkg.pr.new and on Github Pages",
+      "why": "They are settings of npmjs.com, of the pkg.pr.new GitHub App and of the GitHub repository. The workflows show only the permissions of the jobs (.github/workflows/publish.yml:15, .github/workflows/preview-release.yml:17, .github/workflows/docs.yml:33) and name no secret."
+    },
+    {
+      "class": "not_established",
+      "unit": "starter",
+      "what": "Whether pnpm install inside an example installs the example",
+      "why": "The root has a pnpm-workspace.yaml with no packages (pnpm-workspace.yaml:1), so pnpm finds a workspace root above the examples, which are not its members; examples/starter/README.md:12 passes no --ignore-workspace. Only a run with pnpm 11.3.0 tells what it installs."
     }
   ]
 }

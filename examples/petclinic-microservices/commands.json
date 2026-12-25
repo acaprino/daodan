@@ -2,11 +2,23 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "petclinic-microservices",
   "commit": "e8b747ab522721076cacb5cf688eb8a54ba8c5c9",
-  "made": "2026-11-29",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "starts",
       "unit": null,
+      "targets": [
+        "org.springframework.samples.petclinic.config:spring-petclinic-config-server",
+        "org.springframework.samples.petclinic.discovery:spring-petclinic-discovery-server",
+        "org.springframework.samples.petclinic.client:spring-petclinic-customers-service",
+        "org.springframework.samples.petclinic.visits:spring-petclinic-visits-service",
+        "org.springframework.samples.petclinic.vets:spring-petclinic-vets-service",
+        "org.springframework.samples.petclinic.genai:spring-petclinic-genai-service",
+        "org.springframework.samples.petclinic.api:spring-petclinic-api-gateway",
+        "org.springframework.samples.petclinic.admin:spring-petclinic-admin-server",
+        "docker/grafana",
+        "docker/prometheus"
+      ],
       "whole_system": true,
       "root": ".",
       "argv": [
@@ -106,12 +118,24 @@
         ]
       },
       "what": "Starts the eight services, Zipkin, Grafana and Prometheus in containers, in the order the health checks give.",
-      "note": "The file names the images springcommunity/* without a tag and builds only Grafana and Prometheus: without the local image build Docker pulls them from the registry. Only the documentation writes the command.",
+      "note": "The file names the images springcommunity/* without a tag and builds only Grafana and Prometheus: without the local image build Docker pulls them from the registry. Only the documentation writes the command. A key that is not exported reaches the container as an empty value, so the fallback of the GenAI Service does not apply there.",
       "in_daodan": "not measured"
     },
     {
       "kind": "starts",
       "unit": null,
+      "targets": [
+        "org.springframework.samples.petclinic.config:spring-petclinic-config-server",
+        "org.springframework.samples.petclinic.discovery:spring-petclinic-discovery-server",
+        "org.springframework.samples.petclinic.client:spring-petclinic-customers-service",
+        "org.springframework.samples.petclinic.visits:spring-petclinic-visits-service",
+        "org.springframework.samples.petclinic.vets:spring-petclinic-vets-service",
+        "org.springframework.samples.petclinic.genai:spring-petclinic-genai-service",
+        "org.springframework.samples.petclinic.api:spring-petclinic-api-gateway",
+        "org.springframework.samples.petclinic.admin:spring-petclinic-admin-server",
+        "docker/grafana",
+        "docker/prometheus"
+      ],
       "whole_system": true,
       "root": ".",
       "argv": [
@@ -210,12 +234,24 @@
         ]
       },
       "what": "Starts the eight services, Zipkin, Grafana and Prometheus with Podman Compose in place of Docker Compose.",
-      "note": "Only the documentation writes the command; it uses the same docker-compose.yml.",
+      "note": "Only the documentation writes the command; it uses the same docker-compose.yml. A key that is not exported reaches the container as an empty value, so the fallback of the GenAI Service does not apply there.",
       "in_daodan": "not measured"
     },
     {
       "kind": "starts",
       "unit": null,
+      "targets": [
+        "org.springframework.samples.petclinic.config:spring-petclinic-config-server",
+        "org.springframework.samples.petclinic.discovery:spring-petclinic-discovery-server",
+        "org.springframework.samples.petclinic.client:spring-petclinic-customers-service",
+        "org.springframework.samples.petclinic.visits:spring-petclinic-visits-service",
+        "org.springframework.samples.petclinic.vets:spring-petclinic-vets-service",
+        "org.springframework.samples.petclinic.genai:spring-petclinic-genai-service",
+        "org.springframework.samples.petclinic.api:spring-petclinic-api-gateway",
+        "org.springframework.samples.petclinic.admin:spring-petclinic-admin-server",
+        "docker/grafana",
+        "docker/prometheus"
+      ],
       "whole_system": true,
       "root": ".",
       "argv": [
@@ -311,12 +347,27 @@
         ]
       },
       "what": "Starts Grafana, Prometheus and Zipkin in containers and then the jars of the eight services, waiting for the health of the Config Server and of the Discovery Server before the others.",
-      "note": "The README (line 67) writes the invocation ./scripts/run_all.sh. It first kills the running spring-petclinic processes and containers; logs and pids go to target/.",
-      "in_daodan": "not measured"
+      "note": "It first kills the running spring-petclinic processes and containers; logs and pids go to target/.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "README.md:67"
+      ]
     },
     {
       "kind": "starts",
       "unit": null,
+      "targets": [
+        "org.springframework.samples.petclinic.config:spring-petclinic-config-server",
+        "org.springframework.samples.petclinic.discovery:spring-petclinic-discovery-server",
+        "org.springframework.samples.petclinic.client:spring-petclinic-customers-service",
+        "org.springframework.samples.petclinic.visits:spring-petclinic-visits-service",
+        "org.springframework.samples.petclinic.vets:spring-petclinic-vets-service",
+        "org.springframework.samples.petclinic.genai:spring-petclinic-genai-service",
+        "org.springframework.samples.petclinic.api:spring-petclinic-api-gateway",
+        "org.springframework.samples.petclinic.admin:spring-petclinic-admin-server",
+        "docker/grafana",
+        "docker/prometheus"
+      ],
       "whole_system": true,
       "root": ".",
       "argv": [
@@ -422,6 +473,16 @@
     {
       "kind": "builds",
       "unit": "org.springframework.samples:spring-petclinic-microservices",
+      "targets": [
+        "org.springframework.samples.petclinic.config:spring-petclinic-config-server",
+        "org.springframework.samples.petclinic.discovery:spring-petclinic-discovery-server",
+        "org.springframework.samples.petclinic.client:spring-petclinic-customers-service",
+        "org.springframework.samples.petclinic.visits:spring-petclinic-visits-service",
+        "org.springframework.samples.petclinic.vets:spring-petclinic-vets-service",
+        "org.springframework.samples.petclinic.genai:spring-petclinic-genai-service",
+        "org.springframework.samples.petclinic.api:spring-petclinic-api-gateway",
+        "org.springframework.samples.petclinic.admin:spring-petclinic-admin-server"
+      ],
       "root": ".",
       "argv": [
         "mvn",
@@ -449,6 +510,14 @@
     {
       "kind": "tests",
       "unit": "org.springframework.samples:spring-petclinic-microservices",
+      "targets": [
+        "org.springframework.samples.petclinic.config:spring-petclinic-config-server",
+        "org.springframework.samples.petclinic.discovery:spring-petclinic-discovery-server",
+        "org.springframework.samples.petclinic.client:spring-petclinic-customers-service",
+        "org.springframework.samples.petclinic.visits:spring-petclinic-visits-service",
+        "org.springframework.samples.petclinic.vets:spring-petclinic-vets-service",
+        "org.springframework.samples.petclinic.api:spring-petclinic-api-gateway"
+      ],
       "root": ".",
       "argv": [
         "mvn",
@@ -478,6 +547,14 @@
     {
       "kind": "tests",
       "unit": "org.springframework.samples:spring-petclinic-microservices",
+      "targets": [
+        "org.springframework.samples.petclinic.config:spring-petclinic-config-server",
+        "org.springframework.samples.petclinic.discovery:spring-petclinic-discovery-server",
+        "org.springframework.samples.petclinic.client:spring-petclinic-customers-service",
+        "org.springframework.samples.petclinic.visits:spring-petclinic-visits-service",
+        "org.springframework.samples.petclinic.vets:spring-petclinic-vets-service",
+        "org.springframework.samples.petclinic.api:spring-petclinic-api-gateway"
+      ],
       "root": ".",
       "argv": [
         "./mvnw",
@@ -497,6 +574,16 @@
     {
       "kind": "builds",
       "unit": "org.springframework.samples:spring-petclinic-microservices",
+      "targets": [
+        "org.springframework.samples.petclinic.config:spring-petclinic-config-server",
+        "org.springframework.samples.petclinic.discovery:spring-petclinic-discovery-server",
+        "org.springframework.samples.petclinic.client:spring-petclinic-customers-service",
+        "org.springframework.samples.petclinic.visits:spring-petclinic-visits-service",
+        "org.springframework.samples.petclinic.vets:spring-petclinic-vets-service",
+        "org.springframework.samples.petclinic.genai:spring-petclinic-genai-service",
+        "org.springframework.samples.petclinic.api:spring-petclinic-api-gateway",
+        "org.springframework.samples.petclinic.admin:spring-petclinic-admin-server"
+      ],
       "root": ".",
       "argv": [
         "./mvnw",
@@ -525,6 +612,16 @@
     {
       "kind": "builds",
       "unit": "org.springframework.samples:spring-petclinic-microservices",
+      "targets": [
+        "org.springframework.samples.petclinic.config:spring-petclinic-config-server",
+        "org.springframework.samples.petclinic.discovery:spring-petclinic-discovery-server",
+        "org.springframework.samples.petclinic.client:spring-petclinic-customers-service",
+        "org.springframework.samples.petclinic.visits:spring-petclinic-visits-service",
+        "org.springframework.samples.petclinic.vets:spring-petclinic-vets-service",
+        "org.springframework.samples.petclinic.genai:spring-petclinic-genai-service",
+        "org.springframework.samples.petclinic.api:spring-petclinic-api-gateway",
+        "org.springframework.samples.petclinic.admin:spring-petclinic-admin-server"
+      ],
       "root": ".",
       "argv": [
         "./mvnw",
@@ -553,6 +650,16 @@
     {
       "kind": "builds",
       "unit": "org.springframework.samples:spring-petclinic-microservices",
+      "targets": [
+        "org.springframework.samples.petclinic.config:spring-petclinic-config-server",
+        "org.springframework.samples.petclinic.discovery:spring-petclinic-discovery-server",
+        "org.springframework.samples.petclinic.client:spring-petclinic-customers-service",
+        "org.springframework.samples.petclinic.visits:spring-petclinic-visits-service",
+        "org.springframework.samples.petclinic.vets:spring-petclinic-vets-service",
+        "org.springframework.samples.petclinic.genai:spring-petclinic-genai-service",
+        "org.springframework.samples.petclinic.api:spring-petclinic-api-gateway",
+        "org.springframework.samples.petclinic.admin:spring-petclinic-admin-server"
+      ],
       "root": ".",
       "argv": [
         "./mvnw",
@@ -560,7 +667,7 @@
         "install",
         "-P",
         "buildDocker",
-        "-Dcontainer.platform=\"linux/arm64\""
+        "-Dcontainer.platform=linux/arm64"
       ],
       "source": "project",
       "grade": "dichiarato",
@@ -582,6 +689,16 @@
     {
       "kind": "builds",
       "unit": "org.springframework.samples:spring-petclinic-microservices",
+      "targets": [
+        "org.springframework.samples.petclinic.config:spring-petclinic-config-server",
+        "org.springframework.samples.petclinic.discovery:spring-petclinic-discovery-server",
+        "org.springframework.samples.petclinic.client:spring-petclinic-customers-service",
+        "org.springframework.samples.petclinic.visits:spring-petclinic-visits-service",
+        "org.springframework.samples.petclinic.vets:spring-petclinic-vets-service",
+        "org.springframework.samples.petclinic.genai:spring-petclinic-genai-service",
+        "org.springframework.samples.petclinic.api:spring-petclinic-api-gateway",
+        "org.springframework.samples.petclinic.admin:spring-petclinic-admin-server"
+      ],
       "root": ".",
       "argv": [
         "./mvnw",
@@ -600,6 +717,16 @@
     {
       "kind": "builds",
       "unit": "org.springframework.samples:spring-petclinic-microservices",
+      "targets": [
+        "org.springframework.samples.petclinic.config:spring-petclinic-config-server",
+        "org.springframework.samples.petclinic.discovery:spring-petclinic-discovery-server",
+        "org.springframework.samples.petclinic.client:spring-petclinic-customers-service",
+        "org.springframework.samples.petclinic.visits:spring-petclinic-visits-service",
+        "org.springframework.samples.petclinic.vets:spring-petclinic-vets-service",
+        "org.springframework.samples.petclinic.genai:spring-petclinic-genai-service",
+        "org.springframework.samples.petclinic.api:spring-petclinic-api-gateway",
+        "org.springframework.samples.petclinic.admin:spring-petclinic-admin-server"
+      ],
       "root": "docker",
       "argv": [
         "${container.executable}",
@@ -623,12 +750,22 @@
       "has": "<executable>${container.executable}</executable>",
       "configured_in": "docker/Dockerfile:1",
       "what": "Builds the Docker image of one module from the shared Dockerfile.",
-      "note": "exec-maven-plugin runs it in the install phase of every module, only with the profile buildDocker; the working directory is docker.image.dockerfile.dir, that is ../docker for every module.",
+      "note": "exec-maven-plugin runs it in the install phase of every module, only with the profile buildDocker; the working directory is docker.image.dockerfile.dir, that is ../docker for every module. It runs for each module: the image is named springcommunity/<module> unless -Ddocker.image.prefix changes it.",
       "in_daodan": "not measured"
     },
     {
       "kind": "builds",
       "unit": "org.springframework.samples:spring-petclinic-microservices",
+      "targets": [
+        "org.springframework.samples.petclinic.config:spring-petclinic-config-server",
+        "org.springframework.samples.petclinic.discovery:spring-petclinic-discovery-server",
+        "org.springframework.samples.petclinic.client:spring-petclinic-customers-service",
+        "org.springframework.samples.petclinic.visits:spring-petclinic-visits-service",
+        "org.springframework.samples.petclinic.vets:spring-petclinic-vets-service",
+        "org.springframework.samples.petclinic.genai:spring-petclinic-genai-service",
+        "org.springframework.samples.petclinic.api:spring-petclinic-api-gateway",
+        "org.springframework.samples.petclinic.admin:spring-petclinic-admin-server"
+      ],
       "root": "docker",
       "argv": [
         "java",
@@ -648,7 +785,10 @@
     },
     {
       "kind": "starts",
-      "unit": null,
+      "unit": "docker/grafana",
+      "targets": [
+        "docker/prometheus"
+      ],
       "interface": "Spring Petclinic Metrics",
       "root": ".",
       "argv": [
@@ -695,8 +835,7 @@
       },
       "what": "Starts Grafana with the dashboard, Prometheus and Zipkin in containers.",
       "note": "INFRA_SERVICES is grafana-server, prometheus-server and tracing-server (line 26). The dashboard shows data only while the services run.",
-      "in_daodan": "not measured",
-      "whole_system": true
+      "in_daodan": "not measured"
     },
     {
       "kind": "starts",
@@ -1854,6 +1993,755 @@
       "why": "The project declares no debug configuration; JDWP is the documented way to attach a debugger to a JVM, added to the java -jar the script starts the module with.",
       "what": "Starts the jar of the Admin Server listening for a debugger on port 5005.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "org.springframework.samples:spring-petclinic-microservices",
+      "targets": [
+        "org.springframework.samples.petclinic.config:spring-petclinic-config-server",
+        "org.springframework.samples.petclinic.discovery:spring-petclinic-discovery-server",
+        "org.springframework.samples.petclinic.client:spring-petclinic-customers-service",
+        "org.springframework.samples.petclinic.visits:spring-petclinic-visits-service",
+        "org.springframework.samples.petclinic.vets:spring-petclinic-vets-service",
+        "org.springframework.samples.petclinic.genai:spring-petclinic-genai-service",
+        "org.springframework.samples.petclinic.api:spring-petclinic-api-gateway",
+        "org.springframework.samples.petclinic.admin:spring-petclinic-admin-server"
+      ],
+      "root": ".",
+      "argv": [
+        "mvn",
+        "clean",
+        "install",
+        "-Dmaven.test.skip",
+        "-P",
+        "buildDocker",
+        "-Ddocker.image.prefix=${REPOSITORY_PREFIX}",
+        "-Dcontainer.build.extraarg=--push",
+        "-Dcontainer.platform=linux/amd64,linux/arm64"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:257",
+      "has": "mvn clean install -Dmaven.test.skip -P buildDocker -Ddocker.image.prefix=${REPOSITORY_PREFIX}",
+      "from_docs": true,
+      "configured_in": "pom.xml:47",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "docker",
+            "login"
+          ],
+          "declared_in": "README.md:242"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "README.md:242"
+          }
+        ],
+        "env": [
+          {
+            "name": "REPOSITORY_PREFIX",
+            "at": "README.md:257"
+          }
+        ]
+      },
+      "what": "Builds the images of the eight modules for linux/amd64 and linux/arm64 and pushes them to the chosen registry, without running the tests.",
+      "note": "--push takes the place of --load in the image build of pom.xml:193. No version tag is given: the images are pushed as latest.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "org.springframework.samples:spring-petclinic-microservices",
+      "targets": [
+        "org.springframework.samples.petclinic.config:spring-petclinic-config-server",
+        "org.springframework.samples.petclinic.discovery:spring-petclinic-discovery-server",
+        "org.springframework.samples.petclinic.client:spring-petclinic-customers-service",
+        "org.springframework.samples.petclinic.visits:spring-petclinic-visits-service",
+        "org.springframework.samples.petclinic.vets:spring-petclinic-vets-service",
+        "org.springframework.samples.petclinic.genai:spring-petclinic-genai-service",
+        "org.springframework.samples.petclinic.api:spring-petclinic-api-gateway",
+        "org.springframework.samples.petclinic.admin:spring-petclinic-admin-server"
+      ],
+      "root": ".",
+      "argv": [
+        "./scripts/pushImages.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:260",
+      "has": "scripts/pushImages.sh",
+      "from_docs": true,
+      "configured_in": "scripts/pushImages.sh:2",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "docker",
+            "login"
+          ],
+          "declared_in": "README.md:242"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "./scripts/tagImages.sh"
+          ],
+          "declared_in": "README.md:260"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "scripts/pushImages.sh:2"
+          }
+        ],
+        "commands": [
+          {
+            "name": "./mvnw clean install -P buildDocker",
+            "at": "README.md:260"
+          }
+        ],
+        "env": [
+          {
+            "name": "REPOSITORY_PREFIX",
+            "at": "scripts/pushImages.sh:2"
+          },
+          {
+            "name": "VERSION",
+            "at": "scripts/pushImages.sh:2"
+          }
+        ]
+      },
+      "what": "Pushes the images of the eight services, with their version tag, to the chosen registry.",
+      "note": "scripts/tagImages.sh gives each image the tag first. Both scripts look for the images under REPOSITORY_PREFIX: the build names them springcommunity/<module> (pom.xml:37) unless -Ddocker.image.prefix changes it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "org.springframework.samples.petclinic.config:spring-petclinic-config-server",
+      "root": ".",
+      "argv": [
+        "docker",
+        "push",
+        "${REPOSITORY_PREFIX}/spring-petclinic-config-server:${VERSION}"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/pushImages.sh:2",
+      "has": "docker push ${REPOSITORY_PREFIX}/spring-petclinic-config-server:${VERSION}",
+      "inside": "scripts/pushImages.sh",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "docker",
+            "tag",
+            "${REPOSITORY_PREFIX}/spring-petclinic-config-server",
+            "${REPOSITORY_PREFIX}/spring-petclinic-config-server:${VERSION}"
+          ],
+          "declared_in": "scripts/tagImages.sh:2"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "scripts/pushImages.sh:2"
+          }
+        ],
+        "env": [
+          {
+            "name": "REPOSITORY_PREFIX",
+            "at": "scripts/pushImages.sh:2"
+          },
+          {
+            "name": "VERSION",
+            "at": "scripts/pushImages.sh:2"
+          }
+        ]
+      },
+      "what": "Pushes the image of config-server with its version tag to the chosen registry.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "org.springframework.samples.petclinic.discovery:spring-petclinic-discovery-server",
+      "root": ".",
+      "argv": [
+        "docker",
+        "push",
+        "${REPOSITORY_PREFIX}/spring-petclinic-discovery-server:${VERSION}"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/pushImages.sh:3",
+      "has": "docker push ${REPOSITORY_PREFIX}/spring-petclinic-discovery-server:${VERSION}",
+      "inside": "scripts/pushImages.sh",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "docker",
+            "tag",
+            "${REPOSITORY_PREFIX}/spring-petclinic-discovery-server",
+            "${REPOSITORY_PREFIX}/spring-petclinic-discovery-server:${VERSION}"
+          ],
+          "declared_in": "scripts/tagImages.sh:3"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "scripts/pushImages.sh:3"
+          }
+        ],
+        "env": [
+          {
+            "name": "REPOSITORY_PREFIX",
+            "at": "scripts/pushImages.sh:3"
+          },
+          {
+            "name": "VERSION",
+            "at": "scripts/pushImages.sh:3"
+          }
+        ]
+      },
+      "what": "Pushes the image of discovery-server with its version tag to the chosen registry.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "org.springframework.samples.petclinic.api:spring-petclinic-api-gateway",
+      "root": ".",
+      "argv": [
+        "docker",
+        "push",
+        "${REPOSITORY_PREFIX}/spring-petclinic-api-gateway:${VERSION}"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/pushImages.sh:4",
+      "has": "docker push ${REPOSITORY_PREFIX}/spring-petclinic-api-gateway:${VERSION}",
+      "inside": "scripts/pushImages.sh",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "docker",
+            "tag",
+            "${REPOSITORY_PREFIX}/spring-petclinic-api-gateway",
+            "${REPOSITORY_PREFIX}/spring-petclinic-api-gateway:${VERSION}"
+          ],
+          "declared_in": "scripts/tagImages.sh:4"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "scripts/pushImages.sh:4"
+          }
+        ],
+        "env": [
+          {
+            "name": "REPOSITORY_PREFIX",
+            "at": "scripts/pushImages.sh:4"
+          },
+          {
+            "name": "VERSION",
+            "at": "scripts/pushImages.sh:4"
+          }
+        ]
+      },
+      "what": "Pushes the image of api-gateway with its version tag to the chosen registry.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "org.springframework.samples.petclinic.visits:spring-petclinic-visits-service",
+      "root": ".",
+      "argv": [
+        "docker",
+        "push",
+        "${REPOSITORY_PREFIX}/spring-petclinic-visits-service:${VERSION}"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/pushImages.sh:5",
+      "has": "docker push ${REPOSITORY_PREFIX}/spring-petclinic-visits-service:${VERSION}",
+      "inside": "scripts/pushImages.sh",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "docker",
+            "tag",
+            "${REPOSITORY_PREFIX}/spring-petclinic-visits-service",
+            "${REPOSITORY_PREFIX}/spring-petclinic-visits-service:${VERSION}"
+          ],
+          "declared_in": "scripts/tagImages.sh:5"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "scripts/pushImages.sh:5"
+          }
+        ],
+        "env": [
+          {
+            "name": "REPOSITORY_PREFIX",
+            "at": "scripts/pushImages.sh:5"
+          },
+          {
+            "name": "VERSION",
+            "at": "scripts/pushImages.sh:5"
+          }
+        ]
+      },
+      "what": "Pushes the image of visits-service with its version tag to the chosen registry.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "org.springframework.samples.petclinic.vets:spring-petclinic-vets-service",
+      "root": ".",
+      "argv": [
+        "docker",
+        "push",
+        "${REPOSITORY_PREFIX}/spring-petclinic-vets-service:${VERSION}"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/pushImages.sh:6",
+      "has": "docker push ${REPOSITORY_PREFIX}/spring-petclinic-vets-service:${VERSION}",
+      "inside": "scripts/pushImages.sh",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "docker",
+            "tag",
+            "${REPOSITORY_PREFIX}/spring-petclinic-vets-service",
+            "${REPOSITORY_PREFIX}/spring-petclinic-vets-service:${VERSION}"
+          ],
+          "declared_in": "scripts/tagImages.sh:6"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "scripts/pushImages.sh:6"
+          }
+        ],
+        "env": [
+          {
+            "name": "REPOSITORY_PREFIX",
+            "at": "scripts/pushImages.sh:6"
+          },
+          {
+            "name": "VERSION",
+            "at": "scripts/pushImages.sh:6"
+          }
+        ]
+      },
+      "what": "Pushes the image of vets-service with its version tag to the chosen registry.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "org.springframework.samples.petclinic.client:spring-petclinic-customers-service",
+      "root": ".",
+      "argv": [
+        "docker",
+        "push",
+        "${REPOSITORY_PREFIX}/spring-petclinic-customers-service:${VERSION}"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/pushImages.sh:7",
+      "has": "docker push ${REPOSITORY_PREFIX}/spring-petclinic-customers-service:${VERSION}",
+      "inside": "scripts/pushImages.sh",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "docker",
+            "tag",
+            "${REPOSITORY_PREFIX}/spring-petclinic-customers-service",
+            "${REPOSITORY_PREFIX}/spring-petclinic-customers-service:${VERSION}"
+          ],
+          "declared_in": "scripts/tagImages.sh:7"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "scripts/pushImages.sh:7"
+          }
+        ],
+        "env": [
+          {
+            "name": "REPOSITORY_PREFIX",
+            "at": "scripts/pushImages.sh:7"
+          },
+          {
+            "name": "VERSION",
+            "at": "scripts/pushImages.sh:7"
+          }
+        ]
+      },
+      "what": "Pushes the image of customers-service with its version tag to the chosen registry.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "org.springframework.samples.petclinic.admin:spring-petclinic-admin-server",
+      "root": ".",
+      "argv": [
+        "docker",
+        "push",
+        "${REPOSITORY_PREFIX}/spring-petclinic-admin-server:${VERSION}"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/pushImages.sh:8",
+      "has": "docker push ${REPOSITORY_PREFIX}/spring-petclinic-admin-server:${VERSION}",
+      "inside": "scripts/pushImages.sh",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "docker",
+            "tag",
+            "${REPOSITORY_PREFIX}/spring-petclinic-admin-server",
+            "${REPOSITORY_PREFIX}/spring-petclinic-admin-server:${VERSION}"
+          ],
+          "declared_in": "scripts/tagImages.sh:8"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "scripts/pushImages.sh:8"
+          }
+        ],
+        "env": [
+          {
+            "name": "REPOSITORY_PREFIX",
+            "at": "scripts/pushImages.sh:8"
+          },
+          {
+            "name": "VERSION",
+            "at": "scripts/pushImages.sh:8"
+          }
+        ]
+      },
+      "what": "Pushes the image of admin-server with its version tag to the chosen registry.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "org.springframework.samples.petclinic.genai:spring-petclinic-genai-service",
+      "root": ".",
+      "argv": [
+        "docker",
+        "push",
+        "${REPOSITORY_PREFIX}/spring-petclinic-genai-service:${VERSION}"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/pushImages.sh:9",
+      "has": "docker push ${REPOSITORY_PREFIX}/spring-petclinic-genai-service:${VERSION}",
+      "inside": "scripts/pushImages.sh",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "docker",
+            "tag",
+            "${REPOSITORY_PREFIX}/spring-petclinic-genai-service",
+            "${REPOSITORY_PREFIX}/spring-petclinic-genai-service:${VERSION}"
+          ],
+          "declared_in": "scripts/tagImages.sh:9"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "scripts/pushImages.sh:9"
+          }
+        ],
+        "env": [
+          {
+            "name": "REPOSITORY_PREFIX",
+            "at": "scripts/pushImages.sh:9"
+          },
+          {
+            "name": "VERSION",
+            "at": "scripts/pushImages.sh:9"
+          }
+        ]
+      },
+      "what": "Pushes the image of genai-service with its version tag to the chosen registry.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "docker/grafana",
+      "root": ".",
+      "argv": [
+        "docker",
+        "compose",
+        "build",
+        "grafana-server"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "docker-compose.yml:144",
+      "has": "build: ./docker/grafana",
+      "configured_in": "docker/grafana/Dockerfile:1",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "README.md:38"
+          }
+        ]
+      },
+      "what": "Builds the Grafana image with the data source, the anonymous access and the petclinic dashboard.",
+      "note": "docker compose up builds it too, the first time. The Maven build does not make this image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "docker/prometheus",
+      "root": ".",
+      "argv": [
+        "docker",
+        "compose",
+        "build",
+        "prometheus-server"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "docker-compose.yml:154",
+      "has": "build: ./docker/prometheus",
+      "configured_in": "docker/prometheus/Dockerfile:1",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "README.md:38"
+          }
+        ]
+      },
+      "what": "Builds the Prometheus image with the scrape configuration of the services.",
+      "note": "docker compose up builds it too, the first time. The Maven build does not make this image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "org.springframework.samples:spring-petclinic-microservices",
+      "targets": [
+        "org.springframework.samples.petclinic.client:spring-petclinic-customers-service",
+        "org.springframework.samples.petclinic.vets:spring-petclinic-vets-service",
+        "org.springframework.samples.petclinic.visits:spring-petclinic-visits-service"
+      ],
+      "root": ".",
+      "argv": [
+        "docker",
+        "run",
+        "-e",
+        "MYSQL_ROOT_PASSWORD=$MYSQL_ROOT_PASSWORD",
+        "-e",
+        "MYSQL_DATABASE=petclinic",
+        "-p",
+        "3306:3306",
+        "mysql:8.4.5"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:159",
+      "has": "docker run -e MYSQL_ROOT_PASSWORD",
+      "from_docs": true,
+      "ports": [
+        {
+          "service": "mysql",
+          "port": 3306,
+          "port_in": "README.md:159"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "README.md:156"
+          }
+        ],
+        "env": [
+          {
+            "name": "MYSQL_ROOT_PASSWORD",
+            "at": "README.md:159"
+          },
+          {
+            "name": "MYSQL_DATABASE",
+            "at": "README.md:159"
+          }
+        ]
+      },
+      "what": "Starts the MySQL database the Customers, Vets and Visits services use with the profile mysql.",
+      "note": "The README writes the password in the command; it is replaced here by its variable. The services then start with --spring.profiles.active=mysql (README.md:166) and create and fill the schema themselves; the scripts db/mysql/schema.sql and data.sql of each can also be run by hand (README.md:169), with no command written for it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "org.springframework.samples.petclinic.config:spring-petclinic-config-server",
+      "root": ".",
+      "argv": [
+        "docker",
+        "pull",
+        "springcommunity/spring-petclinic-config-server"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:235",
+      "has": "docker pull springcommunity/spring-petclinic-config-server",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "README.md:235"
+          }
+        ]
+      },
+      "what": "Downloads the published image of the Config Server from Docker Hub.",
+      "note": "The README gives it as the example for the images of the organization springcommunity.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "org.springframework.samples.petclinic.api:spring-petclinic-api-gateway",
+      "root": ".",
+      "argv": [
+        "jmeter",
+        "-n",
+        "-t",
+        "spring-petclinic-api-gateway/src/test/jmeter/petclinic_test_plan.jmx"
+      ],
+      "runner": "jmeter",
+      "scope": "integration",
+      "port": 8080,
+      "port_in": "spring-petclinic-api-gateway/src/test/jmeter/petclinic_test_plan.jmx:18",
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": [
+        "README.md:184",
+        "spring-petclinic-api-gateway/src/test/jmeter/petclinic_test_plan.jmx:4",
+        "spring-petclinic-api-gateway/src/test/jmeter/petclinic_test_plan.jmx:13",
+        "spring-petclinic-api-gateway/src/test/jmeter/petclinic_test_plan.jmx:18"
+      ],
+      "why": "The README says the plan stresses the application and no file writes the command that runs it; -n -t is JMeter's own way to run a plan without its window.",
+      "needs": {
+        "tools": [
+          {
+            "name": "jmeter with the plugin Ultimate Thread Group",
+            "at": "spring-petclinic-api-gateway/src/test/jmeter/petclinic_test_plan.jmx:57"
+          }
+        ],
+        "commands": [
+          {
+            "name": "docker compose up",
+            "at": "README.md:52"
+          }
+        ]
+      },
+      "what": "Benchmark: load test of the owners, pets, visits and vets routes through a started API Gateway.",
+      "note": "The plan holds the host and the port in its own variables PETCLINC_HOST and PETCLINIC_PORT, which are not environment variables. The Maven build does not start it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "org.springframework.samples:spring-petclinic-microservices",
+      "root": ".",
+      "argv": [
+        "./scripts/stop_all.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:77",
+      "has": "./scripts/stop_all.sh",
+      "from_docs": true,
+      "what": "Stops the Java processes of the services and removes the containers of the infrastructure.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "org.springframework.samples:spring-petclinic-microservices",
+      "root": ".",
+      "argv": [
+        "./scripts/chaos/call_chaos.sh",
+        "visits",
+        "attacks_enable_exception",
+        "watcher_enable_restcontroller"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/chaos/README.md:15",
+      "has": "./scripts/chaos/call_chaos.sh visits attacks_enable_exception watcher_enable_restcontroller",
+      "from_docs": true,
+      "also_in": [
+        "scripts/chaos/README.md:21",
+        "README.md:75"
+      ],
+      "targets": [
+        "org.springframework.samples.petclinic.client:spring-petclinic-customers-service",
+        "org.springframework.samples.petclinic.visits:spring-petclinic-visits-service",
+        "org.springframework.samples.petclinic.vets:spring-petclinic-vets-service"
+      ],
+      "what": "Turns the assaults and the watchers of Chaos Monkey on or off in a running service, to see how the others bear its failures.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/github-script@v7"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/check-pr-template.yml:40",
+      "has": "actions/github-script@v7",
+      "also_in": [
+        ".github/workflows/check-pr-template.yml:24",
+        ".github/workflows/check-pr-template.yml:233"
+      ],
+      "what": "Labels, comments on and closes pull requests that do not belong to the project or do not fill in the template.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -1870,7 +2758,8 @@
         "org.springframework.samples.petclinic.visits:spring-petclinic-visits-service"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": [
         "spring-petclinic-admin-server/src/main/resources/application.yml:5",
@@ -1882,9 +2771,17 @@
         "spring-petclinic-visits-service/src/main/resources/application.yml:5"
       ],
       "required": false,
-      "default_in": "spring-petclinic-customers-service/src/main/resources/application.yml:5",
+      "default_in": [
+        "spring-petclinic-admin-server/src/main/resources/application.yml:5",
+        "spring-petclinic-api-gateway/src/main/resources/application.yml:5",
+        "spring-petclinic-customers-service/src/main/resources/application.yml:5",
+        "spring-petclinic-discovery-server/src/main/resources/application.yml:5",
+        "spring-petclinic-genai-service/src/main/resources/application.yml:9",
+        "spring-petclinic-vets-service/src/main/resources/application.yml:5",
+        "spring-petclinic-visits-service/src/main/resources/application.yml:5"
+      ],
       "set_in": [],
-      "what": "The address of the Config Server every service imports its configuration from; without it, http://localhost:8888/."
+      "what": "The address of the Config Server seven services import their configuration from; without it, http://localhost:8888/. With the profile docker they also import from the fixed address http://config-server:8888."
     },
     {
       "name": "SPRING_PROFILES_ACTIVE",
@@ -1914,7 +2811,10 @@
         "spring-petclinic-visits-service/src/main/resources/application.yml:12"
       ],
       "required": false,
-      "default_in": null,
+      "default_in": [
+        "spring-petclinic-genai-service/src/main/resources/application.yml:7",
+        "spring-petclinic-vets-service/src/main/resources/application.yml:9"
+      ],
       "set_in": [
         {
           "where": "dockerfile",
@@ -1927,7 +2827,7 @@
           "how": "literal"
         }
       ],
-      "what": "The active Spring profiles: docker in the images makes seven services import from http://config-server:8888, native switches Config Server to the local folder, mysql selects MySQL, and chaos-monkey enables Chaos Monkey."
+      "what": "The active Spring profiles: docker in the images makes seven services import from http://config-server:8888, native switches Config Server to the local folder, mysql selects MySQL, and chaos-monkey enables Chaos Monkey. Without it the GenAI and Vets services use production, which turns on the Vets cache."
     },
     {
       "name": "GIT_REPO",
@@ -1979,7 +2879,7 @@
           "how": "literal"
         }
       ],
-      "what": "The OpenAI key the GenAI Service calls the model with."
+      "what": "The OpenAI key the GenAI Service calls the model with. Docker Compose passes an empty value when it is not exported, so the fallback of application.yml serves only outside Compose."
     },
     {
       "name": "AZURE_OPENAI_KEY",
@@ -2064,7 +2964,7 @@
           "how": "literal"
         }
       ],
-      "what": "The Docker registry or user the images are tagged and pushed under."
+      "what": "The Docker registry or user the images are tagged and pushed under; the push with Maven takes it as docker.image.prefix."
     },
     {
       "name": "VERSION",
@@ -2083,9 +2983,469 @@
       "default_in": null,
       "set_in": [],
       "what": "The version the images are tagged and pushed with."
+    },
+    {
+      "name": "MYSQL_ROOT_PASSWORD",
+      "secret": true,
+      "units": [
+        "org.springframework.samples.petclinic.client:spring-petclinic-customers-service",
+        "org.springframework.samples.petclinic.vets:spring-petclinic-vets-service",
+        "org.springframework.samples.petclinic.visits:spring-petclinic-visits-service"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": null,
+      "required": true,
+      "feature": "persistent database, with the profile mysql",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "README.md:159",
+          "how": "literal"
+        }
+      ],
+      "what": "The password of the root account of the MySQL container of the README. What the services connect with is in the external configuration repository. The entrypoint of the mysql image reads it."
+    },
+    {
+      "name": "MYSQL_DATABASE",
+      "secret": false,
+      "units": [
+        "org.springframework.samples.petclinic.client:spring-petclinic-customers-service",
+        "org.springframework.samples.petclinic.vets:spring-petclinic-vets-service",
+        "org.springframework.samples.petclinic.visits:spring-petclinic-visits-service"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": null,
+      "required": false,
+      "feature": "persistent database, with the profile mysql",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "README.md:159",
+          "how": "literal"
+        }
+      ],
+      "what": "The database the MySQL container of the README creates at its first start. The entrypoint of the mysql image reads it."
+    },
+    {
+      "name": "ARTIFACT_NAME",
+      "secret": false,
+      "units": [
+        "org.springframework.samples:spring-petclinic-microservices"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "docker/Dockerfile:4",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "config",
+          "at": "pom.xml:188",
+          "how": "variable"
+        }
+      ],
+      "what": "Build argument of the shared Dockerfile: the name of the jar to copy, given by the Maven build."
+    },
+    {
+      "name": "EXPOSED_PORT",
+      "secret": false,
+      "units": [
+        "org.springframework.samples:spring-petclinic-microservices"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "docker/Dockerfile:12",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "config",
+          "at": "pom.xml:190",
+          "how": "variable"
+        }
+      ],
+      "what": "Build argument of the shared Dockerfile: the port the image says it exposes. It does not always match the port the service listens on: visits sets docker.exposed.port, which nothing reads, and keeps the 9090 of the root pom, and the gateway, vets and genai declare 8081."
+    },
+    {
+      "name": "ORG_READ_PAT",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "checks",
+        "maintains"
+      ],
+      "read_in": ".github/workflows/check-pr-template.yml:71",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/check-pr-template.yml:45",
+          "how": "secret"
+        }
+      ],
+      "what": "A personal token with read:org scope, used by the triage of pull requests to recognize the private members of the organization; without it only public members are recognized."
+    },
+    {
+      "name": "PORT",
+      "secret": false,
+      "units": [
+        "org.springframework.samples.petclinic.client:spring-petclinic-customers-service",
+        "org.springframework.samples.petclinic.vets:spring-petclinic-vets-service",
+        "org.springframework.samples.petclinic.visits:spring-petclinic-visits-service"
+      ],
+      "used_for": [
+        "debug"
+      ],
+      "read_in": "scripts/chaos/call_chaos.sh:23",
+      "required": false,
+      "default_in": "scripts/chaos/call_chaos.sh:23",
+      "set_in": [
+        {
+          "where": "script",
+          "at": "scripts/chaos/call_chaos.sh:30",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "scripts/chaos/call_chaos.sh:33",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "scripts/chaos/call_chaos.sh:36",
+          "how": "literal"
+        }
+      ],
+      "what": "The port call_chaos.sh sends the Chaos Monkey settings to. The names customers, visits and vets set it (8081, 8082, 8083): the value of the environment counts only when no name comes first."
+    },
+    {
+      "name": "JAVA_HOME",
+      "secret": false,
+      "units": [
+        "org.springframework.samples:spring-petclinic-microservices"
+      ],
+      "used_for": [
+        "tests",
+        "starts",
+        "builds"
+      ],
+      "read_in": [
+        "mvnw:122",
+        "mvnw.cmd:60"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The JDK the Maven wrapper runs with. mvnw falls back to the java of the PATH; mvnw.cmd stops without it."
+    },
+    {
+      "name": "JAVACMD",
+      "secret": false,
+      "units": [
+        "org.springframework.samples:spring-petclinic-microservices"
+      ],
+      "used_for": [
+        "tests",
+        "starts",
+        "builds"
+      ],
+      "read_in": "mvnw:121",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The java program the Maven wrapper runs; when it is empty mvnw takes the one of JAVA_HOME, then the java of the PATH. mvnw.cmd does not read it."
+    },
+    {
+      "name": "MAVEN_OPTS",
+      "secret": false,
+      "units": [
+        "org.springframework.samples:spring-petclinic-microservices"
+      ],
+      "used_for": [
+        "tests",
+        "starts",
+        "builds",
+        "debug"
+      ],
+      "read_in": [
+        "mvnw:328",
+        "mvnw.cmd:181"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Options of the JVM Maven runs in. A comment of the wrapper gives the options that debug Maven itself on port 8000 (mvnw:32, mvnw.cmd:31)."
+    },
+    {
+      "name": "MAVEN_DEBUG_OPTS",
+      "secret": false,
+      "units": [
+        "org.springframework.samples:spring-petclinic-microservices"
+      ],
+      "used_for": [
+        "debug"
+      ],
+      "read_in": [
+        "mvnw:329",
+        "mvnw.cmd:182"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Further options of the same JVM, meant for debugging Maven itself."
+    },
+    {
+      "name": "MAVEN_CONFIG",
+      "secret": false,
+      "units": [
+        "org.springframework.samples:spring-petclinic-microservices"
+      ],
+      "used_for": [
+        "tests",
+        "starts",
+        "builds"
+      ],
+      "read_in": [
+        "mvnw:332",
+        "mvnw.cmd:185"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Arguments the wrapper puts before those of the command line."
+    },
+    {
+      "name": "MAVEN_SKIP_RC",
+      "secret": false,
+      "units": [
+        "org.springframework.samples:spring-petclinic-microservices"
+      ],
+      "used_for": [
+        "tests",
+        "starts",
+        "builds"
+      ],
+      "read_in": [
+        "mvnw:36",
+        "mvnw.cmd:46"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Makes the wrapper skip the mavenrc files of the computer."
+    },
+    {
+      "name": "MAVEN_BASEDIR",
+      "secret": false,
+      "units": [
+        "org.springframework.samples:spring-petclinic-microservices"
+      ],
+      "used_for": [
+        "tests",
+        "starts",
+        "builds"
+      ],
+      "read_in": [
+        "mvnw:200",
+        "mvnw.cmd:87"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The project folder, in place of the one the wrapper finds by looking for .mvn."
+    },
+    {
+      "name": "MVNW_VERBOSE",
+      "secret": false,
+      "units": [
+        "org.springframework.samples:spring-petclinic-microservices"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": [
+        "mvnw:190",
+        "mvnw.cmd:131"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Makes the wrapper say what it does."
+    },
+    {
+      "name": "MVNW_REPOURL",
+      "secret": false,
+      "units": [
+        "org.springframework.samples:spring-petclinic-microservices"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": [
+        "mvnw:214",
+        "mvnw.cmd:135"
+      ],
+      "required": false,
+      "default_in": ".mvn/wrapper/maven-wrapper.properties:18",
+      "set_in": [],
+      "what": "A repository the script downloads the wrapper jar from when it is missing; the jar is in the repository."
+    },
+    {
+      "name": "MVNW_USERNAME",
+      "secret": false,
+      "units": [
+        "org.springframework.samples:spring-petclinic-microservices"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": [
+        "mvnw:237",
+        "mvnw.cmd:145"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The user for that download, when the repository asks for one."
+    },
+    {
+      "name": "MVNW_PASSWORD",
+      "secret": true,
+      "units": [
+        "org.springframework.samples:spring-petclinic-microservices"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": [
+        "mvnw:237",
+        "mvnw.cmd:145"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The password for that download, when the repository asks for one."
+    },
+    {
+      "name": "MAVEN_BATCH_ECHO",
+      "secret": false,
+      "units": [
+        "org.springframework.samples:spring-petclinic-microservices"
+      ],
+      "used_for": [
+        "tests",
+        "starts",
+        "builds"
+      ],
+      "read_in": "mvnw.cmd:40",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "On Windows, makes the wrapper print its commands when it is on."
+    },
+    {
+      "name": "MAVEN_BATCH_PAUSE",
+      "secret": false,
+      "units": [
+        "org.springframework.samples:spring-petclinic-microservices"
+      ],
+      "used_for": [
+        "tests",
+        "starts",
+        "builds"
+      ],
+      "read_in": "mvnw.cmd:202",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "On Windows, makes the wrapper wait for a key at the end when it is on."
+    },
+    {
+      "name": "MAVEN_TERMINATE_CMD",
+      "secret": false,
+      "units": [
+        "org.springframework.samples:spring-petclinic-microservices"
+      ],
+      "used_for": [
+        "tests",
+        "starts",
+        "builds"
+      ],
+      "read_in": "mvnw.cmd:204",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "On Windows, makes the wrapper close the command window with the exit code when it is on."
     }
   ],
-  "logins": [],
+  "logins": [
+    {
+      "interface": null,
+      "unit": "org.springframework.samples.petclinic.genai:spring-petclinic-genai-service",
+      "external": "OpenAI",
+      "method": "api key",
+      "at": "spring-petclinic-genai-service/src/main/resources/application.yml:25",
+      "has": "api-key:",
+      "account": {
+        "from": "external",
+        "env": [
+          "OPENAI_API_KEY"
+        ],
+        "at": "spring-petclinic-genai-service/src/main/resources/application.yml:25",
+        "documented_in": "README.md:126"
+      },
+      "needed_for": [
+        "Conversation with the assistant"
+      ],
+      "what": "The GenAI Service sends the key of an OpenAI account with every call to the model; without one it uses the fallback key of application.yml. The Azure key of the same file is read only if the pom changes its starter."
+    },
+    {
+      "interface": null,
+      "unit": null,
+      "external": "Docker Hub",
+      "method": "basic",
+      "at": "README.md:242",
+      "has": "docker login",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": null,
+        "documented_in": "README.md:242"
+      },
+      "needed_for": [
+        "Docker image publishing"
+      ],
+      "what": "A person signs in to Docker Hub, or to the registry given as an argument, before pushing the images."
+    },
+    {
+      "interface": null,
+      "unit": null,
+      "external": "GitHub",
+      "method": "token",
+      "at": ".github/workflows/check-pr-template.yml:77",
+      "has": "authorization:",
+      "account": {
+        "from": "external",
+        "env": [
+          "ORG_READ_PAT"
+        ],
+        "at": ".github/workflows/check-pr-template.yml:45"
+      },
+      "needed_for": [
+        "Pull request triage"
+      ],
+      "what": "The triage asks GitHub whether the author is a member of the organization with this token; labels, comments and closing use the token GitHub gives to the workflow run."
+    }
+  ],
   "gaps": [
     {
       "class": "no_tests",
@@ -2121,7 +3481,7 @@
       "class": "no_debug",
       "unit": "org.springframework.samples.petclinic.api:spring-petclinic-api-gateway",
       "what": "No debug configuration for the front end.",
-      "why": "The ES modules run in the browser with no build: there is no command, only the browser's own tools. For the Java modules there is no .vscode/launch.json and no script with JDWP: the debug entries are proposals."
+      "why": "The ES modules run in the browser with no build: there is no command, only the browser's own tools. For the Java modules there is no .vscode/launch.json, no .run or .idea folder and no script with JDWP: the debug entries are proposals. The only JDWP options written are a comment of the Maven wrapper (mvnw:32, mvnw.cmd:31) and debug Maven itself."
     },
     {
       "class": "port_not_declared",
@@ -2150,7 +3510,7 @@
     {
       "class": "outside_repository",
       "unit": null,
-      "what": "The ports the services start on from spring-boot:run (8761 Discovery Server, 8080 API Gateway, 9090 Admin Server, random for the other four), the data source, the Eureka address and the Zipkin address.",
+      "what": "The ports the services start on from spring-boot:run (8761 Discovery Server, 8080 API Gateway, 9090 Admin Server, random for the other four), the data source with the user and password of MySQL, the Eureka address and the Zipkin address.",
       "why": "They are in the repository spring-petclinic-microservices-config, which the Config Server reads from GitHub: in the project only the README, the start script and Docker Compose write the ports."
     },
     {
@@ -2158,18 +3518,6 @@
       "unit": "org.springframework.samples.petclinic.config:spring-petclinic-config-server",
       "what": "The Config Server reads the configuration from a repository on GitHub, and the configuration of its test names the same repository.",
       "why": "Without the network it needs the profile native with GIT_REPO on a local copy of the configuration repository, which is not in the checkout."
-    },
-    {
-      "class": "other_kind",
-      "unit": "org.springframework.samples:spring-petclinic-microservices",
-      "what": "./scripts/stop_all.sh (stops the Java processes and the containers); scripts/tagImages.sh and scripts/pushImages.sh, and mvn clean install -Dmaven.test.skip -P buildDocker with --push on two platforms at README line 257 (release of the images); ./scripts/chaos/call_chaos.sh (turns Chaos Monkey on in a started service); docker run of a MySQL at README line 159 and docker pull of an image at line 235.",
-      "why": "Declared commands that neither test, start, build, prepare nor debug a module. The README line that starts MySQL carries a sample password, which is not copied here."
-    },
-    {
-      "class": "not_established",
-      "unit": "org.springframework.samples.petclinic.api:spring-petclinic-api-gateway",
-      "what": "The command that runs the JMeter plan spring-petclinic-api-gateway/src/test/jmeter/petclinic_test_plan.jmx.",
-      "why": "The README only says the plan exists (line 184): no file writes a command that runs it and the Maven build does not start it."
     },
     {
       "class": "secret_in_source",
@@ -2180,14 +3528,20 @@
     {
       "class": "not_established",
       "unit": "org.springframework.samples.petclinic.genai:spring-petclinic-genai-service",
-      "what": "Whether the assistant answers without an OpenAI key of one's own.",
-      "why": "It depends on the fallback demonstration key and on its quota, which only a run with the network can tell; the service starts anyway."
+      "what": "Whether the assistant answers without an OpenAI key of one's own, and whether the GenAI Service starts under Docker Compose when no key is exported.",
+      "why": "The first depends on the fallback key and on its quota, the second on what the Spring AI starter does with the empty value docker-compose.yml:85 passes: only a run tells. When a call fails the chat answers that it is unavailable (PetclinicChatClient.java:69)."
     },
     {
       "class": "no_login",
       "unit": null,
-      "what": "The system has no login at all.",
-      "why": "Neither the front end nor the services' routes ask for an identity; Eureka, Spring Boot Admin and the Config Server are open and Grafana has anonymous access as administrator (docker/grafana/grafana.ini)."
+      "what": "No person signs in to the system.",
+      "why": "No pom declares Spring Security and no controller, route or page asks for an identity; Eureka, Spring Boot Admin and the Config Server are open and Grafana has anonymous access as administrator (docker/grafana/grafana.ini:19-27). The logins listed are those of the assistant, of the image push and of a workflow."
+    },
+    {
+      "class": "environment_file",
+      "unit": "org.springframework.samples.petclinic.genai:spring-petclinic-genai-service",
+      "what": "The content of creds.yaml, which spring-petclinic-genai-service/src/main/resources/application.yml line 9 imports from the classpath when it exists.",
+      "why": "The file is not in the repository, no other file names it and .gitignore does not list it: from its name and place it may hold the keys of the model, which cannot be known from the source."
     }
   ]
 }

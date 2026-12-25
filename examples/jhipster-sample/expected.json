@@ -1375,7 +1375,7 @@
   "the Angular build uses @angular-builders/custom-esbuild with two esbuild plugins in build-plugins/, and defines SERVER_API_URL as an empty string: every client call is relative to the page origin",
   "the dev server on port 9060 proxies /api, /management, /v3/api-docs and /h2-console to the back end on 127.0.0.1:8080 (proxy.config.mjs)",
   "src/test/java holds two source trees with different roots: io.github.jhipster.sample tests and the Gatling simulations in package gatling.simulations",
-  "Spring Boot's docker compose support starts src/main/docker/services.yml (PostgreSQL) when the app starts; Prometheus, Grafana, JHipster Control Center and SonarQube are in separate compose files that nothing starts automatically",
+  "Spring Boot's docker compose support names src/main/docker/services.yml (PostgreSQL), but nothing starts with the default build: the Maven profile docker-compose comes with dev, whose Spring profile sets spring.docker.compose.enabled to false (application-dev.yml:32), and -Pprod switches the Maven profile off unless it is named too; Prometheus, Grafana, JHipster Control Center and SonarQube are in separate compose files that nothing starts automatically",
   "Ehcache is the Hibernate second-level cache inside the JVM, not an external service",
   "the cypress fixture integration-test.png and the TLS keystore keystore.p12 are binary files inside source folders",
   "languages lists programming and markup languages only; JSON, YAML, XML, CSV and properties files are present and not listed",

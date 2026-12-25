@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # /// script
 # requires-python = ">=3.12"
-# dependencies = ["mcp>=2.0.0,<3", "networkx>=3.4,<4", "tree-sitter==0.26.0", "tree-sitter-language-pack==1.13.5", "sqlglot>=30", "keyring>=25", "PyYAML>=6", "protobuf==7.36.2", "pip-requirements-parser==32.0.1", "jsonpointer==3.0.0", "packaging>=26.4", "semver==3.0.4", "node-semver==0.9.2", "poetry-core==2.5.0", "google-re2==1.1.20261208", "pyahocorasick==2.3.1"]
+# dependencies = ["mcp>=2.0.0,<3", "networkx>=3.4,<4", "tree-sitter==0.26.0", "tree-sitter-language-pack==1.13.5", "sqlglot>=30", "keyring>=25", "PyYAML>=6", "protobuf==7.36.2", "pip-requirements-parser==32.0.1", "jsonpointer==3.0.0", "jsonschema>=4.20", "packaging>=26.4", "semver==3.0.4", "node-semver==0.9.2", "poetry-core==2.5.0", "cryptography>=43", "google-re2==1.1.20261208", "pyahocorasick==2.3.1"]
 # ///
 """The standalone app: one local server, from the address of a public repository to its graph.
 
@@ -33,47 +33,56 @@ answers «always» and «block» (`egress`); those of a file received from someo
 (`/api/app/project/network`). It keeps the project's commands and the choice of what runs too (`commands`): one of a
 file received from someone is `proposto` until the person confirms it (`/api/app/command`). MCP reads the analysis as
 before.
+A copy saved elsewhere can be protected with a password (`project_file.copy`). One received is shown once the person
+gives its password (`/api/app/project/unlock`), and stays sealed on the disk.
 The UI exploration talks to the person through its conversation (`ui_dialogue`): the page reads it and answers what it
-asks at `/api/app/dialogue`.
+asks at `/api/app/dialogue`. A request of an analysis that is over no longer waits (`_end_unread`).
 An analysis always runs the project's tests and starts its apps in Daodan's container (what the person chose, else
 each slot's preselection); only the person turns that off, before it starts (`_off`).
 """
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
 import math
 import os
 import re
 import secrets
+import shutil
 import sqlite3
 import subprocess
 import sys
 import tempfile
 import threading
 import time
-from contextlib import closing
+from contextlib import closing, contextmanager
 from pathlib import Path
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 
 from daodan.core import app_view  # noqa: E402
 from daodan.core import commands  # noqa: E402
+from daodan.core import commit_changes  # noqa: E402
 from daodan.core import confinement  # noqa: E402
 from daodan.core import egress  # noqa: E402
+from daodan.core import engine_pass  # noqa: E402
 from daodan.core.dynamic import ui_dialogue  # noqa: E402
 from daodan.core import engines  # noqa: E402
 from daodan.core import llm_orchestrator  # noqa: E402
 from daodan.core import project_file  # noqa: E402
 from daodan.core import project_recording  # noqa: E402
 from daodan.core import repository  # noqa: E402
+from daodan.core import sealing  # noqa: E402
 from daodan.core import service_registry  # noqa: E402
 from daodan.core import snapshot  # noqa: E402
+from daodan.core import vault  # noqa: E402
 from daodan.core import view_cache  # noqa: E402
 from daodan.core import visual  # noqa: E402
 from daodan.core.llm_orchestrator import LINKS, MAP, ROUNDS, SYSTEM  # noqa: E402
 from daodan.core.mcp_service import EVENT_FILE, MapService  # noqa: E402
 from daodan.core.pipeline import events as pipeline_events  # noqa: E402
+from daodan.core.snapshot_store import resolve_run_snapshot  # noqa: E402
 
 PACKAGE = SCRIPT_DIR.parent
 VIEWER, PAGE = PACKAGE / "assets" / "viewer", PACKAGE / "assets" / "app"
@@ -81,9 +90,11 @@ UNLINKED = 500  # how many calls joined to nothing the page is given, beside how
 LINKED = {"routes": "routes", "stores": "store_count", "gaps": "gap_count"}  # what the state says of the links
 DRAWN = {"nodes": "nodes", "flows": "flows", "left": "coverage"}  # what the state says of the system map
 WRITING = "the engine is writing the link rules or the system map: wait for it"  # `link` and `map`: one at a time
-FINAL = ("fresh", "unavailable", "failed", "off")  # the pass's states that change no more by themselves
+STALE_MAP = "the recorded map still has stale or incomplete records"  # `viewer/app/notices.ts` words this one
+FINAL = ("fresh", "partial", "unavailable", "failed", "off")  # the pass's states that change no more by themselves
 LEVELS = view_cache.LEVELS
 TURN, RECHECK = 0.5, 1.5  # seconds between two reads of the stream, and between two reads of a running pass's state
+APP_API_KEY_ENV = "DAODAN_APP_API_KEY"  # child-process memory variable carrying the App's configured remote key
 
 
 def _cause(error: Exception) -> str:
@@ -125,6 +136,29 @@ def _off(body: dict) -> dict:
     return {"run_commands": asked} if asked else {}
 
 
+def _stat_stamp(path: Path | None) -> tuple[int, int] | None:
+    if path is None:
+        return None
+    try:
+        status = path.stat()
+        return (status.st_mtime_ns, status.st_size)
+    except OSError:
+        return None
+
+
+def _env_stamp(environment) -> tuple[tuple[str, str], ...]:
+    if not environment:
+        return ()
+    return tuple(sorted(
+        (key, str(value))
+        for key, value in environment.items()
+        if key in ("PATH", "DAODAN_VAGO", "DAODAN_MUKADE", "DAODAN_TOOLS_DIR", "MUKADE_DATA_DIR")
+        or key.endswith("_API_KEY")
+    ))
+
+NO_VAULT = "Apri prima la cassaforte: i valori e i file che dai a Daodan stanno solo lì."
+
+
 class App:
     """The active repository, the work that prepares it and the question asked of the engine."""
 
@@ -145,14 +179,53 @@ class App:
         self.mapped = {"state": "idle", "cause": None}  # the system map: see `map`
         self.recorded = {"state": "idle", "rev": None, "cause": None}  # the project file: see `_record`
         self._following = self._followed = None  # the selection whose pass's end is followed, and followed: `_follow`
+        self._key: sealing.Key | None = None  # what opens the file shown, where a password protects it: kept only here
+        # The opened copy that waits for its password, its name, and whether it is the one a server before this one
+        # showed: that one holds what the person changed in it.
+        self._awaiting: tuple[Path, str, bool] | None = None
+        self._finalizing = False  # True while `_follow` runs card consolidation or records `project.daodan`
         self.offered = {"state": "idle", "cause": None}  # the commands planned again: see `_replan`
         self.marks = service_registry.Marks()  # the logos the two pages ask for
         self._lock, self._stop = threading.Lock(), threading.Event()
+        self._wake, self._version = threading.Condition(), 0  # wakes SSE listeners on state changes or shutdown
+        self._catalog_rev = self._commands_rev = 0
+        self._new_password: str | None = None  # a new password of the vault, until the answer after it repeats it: `_opened_with`
+        self._engine_cache: tuple | None = None
+        self._commands_cache: tuple | None = None
         self._views = view_cache.ViewCache(LEVELS)  # shared graph/flow/symbols cache for the active run or file
 
         self._session = desktop_session
         if desktop_session:
             self._restore_selection()
+
+    def _notify(self) -> None:
+        with self._wake:
+            self._version += 1
+            self._wake.notify_all()
+
+    def _prune_opened(self) -> None:
+        """Remove stale `.daodan` copies in `work/opened/`, keeping the one shown, the one that waits for its password
+        and any file referenced by the desktop marker."""
+        opened_dir = self.work / "opened"
+        if not opened_dir.is_dir():
+            return
+        with self._lock:
+            in_use = (self.context or {}).get("project"), self._awaiting and self._awaiting[0]
+        preserved = {Path(path).resolve() for path in in_use if path}
+        marker = self.work / ".desktop-selection.json"
+        try:
+            saved = json.loads(marker.read_text(encoding="utf-8"))
+            if isinstance(saved, dict) and isinstance(saved.get("file"), str) \
+                    and re.fullmatch(r"file-[0-9a-f]{32}", saved["file"]):
+                preserved.add((opened_dir / (saved["file"][5:] + ".daodan")).resolve())
+        except (OSError, ValueError):
+            pass
+        for candidate in opened_dir.glob("*.daodan"):
+            try:
+                if candidate.is_file() and not candidate.is_symlink() and candidate.resolve() not in preserved:
+                    candidate.unlink(missing_ok=True)
+            except OSError:
+                pass
 
     def _remember_selection(self) -> None:
         """Only the current window may recover this selection. Never save a token or a command."""
@@ -190,7 +263,11 @@ class App:
                 confinement.reject_link_chain(target)
                 if not target.is_file():
                     return
-                context, head_rev, _ = self._file_context(target, run, saved["display"])
+                try:
+                    context, head_rev, _ = self._file_context(target, run, saved["display"])
+                except project_file.Protected:
+                    self._awaiting = target, saved["display"], True
+                    return
                 self.recorded = {"state": "done", "rev": head_rev, "cause": None}
                 self.context = context
             else:
@@ -202,7 +279,7 @@ class App:
                 confinement.reject_link_chain(checkout)
                 if not checkout.is_dir():
                     return
-                service = MapService(checkout.parent)
+                service = MapService(checkout.parent, task_environment=self._task_environment)
                 run = f"app-{commit[:12]}"
                 if not any(item.get("readable") and item["run_id"] == run for item in service.runs()["runs"]):
                     return
@@ -211,9 +288,29 @@ class App:
                                 "run_id": run, "initiated_by": egress.person(),
                                 "project": str(repository.project_path(checkout))}
                 self.service = service
+                project_path = Path(self.context["project"])
+                if project_path.exists():
+                    try:
+                        with self._opened(project_path) as db:
+                            if db.execute("SELECT 1 FROM project").fetchone() is not None:
+                                self.recorded = {"state": "done", "rev": project_file.head(db), "cause": None}
+                    except (ValueError, OSError, sqlite3.Error):
+                        pass
+                self.job = {"state": "ready", "step": None, "detail": ""}
+                try:
+                    status = service.status(run, delivery=False)
+                except (confinement.ProjectBusy, OSError, ValueError):
+                    status = None
+                if isinstance(status, dict):
+                    threading.Thread(target=self._warm, daemon=True).start()
+                    if (status.get("engine") or {}).get("state") == "running":
+                        threading.Thread(target=self._follow, daemon=True).start()
+                return
             self.job = {"state": "ready", "step": None, "detail": ""}
-        except (ValueError, KeyError, TypeError, OSError, sqlite3.Error):
+        except (ValueError, KeyError, TypeError, OSError, sqlite3.Error) as error:
             # Missing or superseded data leaves the normal selection screen available.
+            if not isinstance(error, FileNotFoundError):
+                print(f"daodan: restore_selection skipped: {type(error).__name__}: {error}", file=sys.stderr)
             return
 
     # -- the repository -------------------------------------------------------------------------------------------
@@ -223,21 +320,33 @@ class App:
 
     def select(self, body: dict) -> dict:
         """Start preparing `branch` of the repository at `url`; the state says how it goes. Its analysis runs the
-        project's commands unless the person turned that off (`_off`)."""
+        project's commands unless the person turned that off (`_off`), and activates `profile` when named."""
         found, branch, off = repository.parse(body["url"]), body["branch"], _off(body)
         if not isinstance(branch, str):
             raise ValueError("the branch is a name")
+        asked_profile = body.get("profile")
+        if asked_profile is not None:
+            if not isinstance(asked_profile, str) or not asked_profile.strip():
+                raise ValueError("profile must be a non-empty profile id")
         with self._lock:
             if "running" in (self.asked["state"], self.linked["state"], self.mapped["state"]) \
-                    or self.job["state"] == "preparing":
+                    or self.job["state"] == "preparing" or self._finalizing:
+                raise ValueError("work is in progress: wait for it, or stop the app")
+        if asked_profile:
+            self.configure({"select_profile": asked_profile.strip()})
+        with self._lock:
+            if "running" in (self.asked["state"], self.linked["state"], self.mapped["state"]) \
+                    or self.job["state"] == "preparing" or self._finalizing:
                 raise ValueError("work is in progress: wait for it, or stop the app")
             self.job = {"state": "preparing", "step": "checkout", "detail": f"{found['url']} at {branch}"}
-            self.service = self.context = None
+            self.service = self.context = self._key = self._awaiting = None
             self._remember_selection()
             self.linked = {"state": "idle", "cause": None}
             self.mapped = {"state": "idle", "cause": None}
             self.recorded = {"state": "idle", "rev": None, "cause": None}
             self.mcp_ready = "not prepared"
+        self._prune_opened()
+        self._notify()
         threading.Thread(target=self._prepare, args=(found["url"], branch, off), daemon=True).start()
         return self.state({})
 
@@ -247,7 +356,7 @@ class App:
             with self._lock:
                 self.job = {"state": "preparing", "step": "snapshot", "detail": f"commit {checked['commit'][:12]}"}
             checkout = Path(checked["path"])
-            service = MapService(checkout.parent)  # the analysis beside the checkout, never inside the project
+            service = MapService(checkout.parent, task_environment=self._task_environment)  # the analysis beside the checkout, never inside the project
             run_id = f"app-{checked['commit'][:12]}"
             if run_id not in [run["run_id"] for run in service.runs()["runs"]]:
                 service.create_run(checkout.name, run_id, **(off or {}))
@@ -273,7 +382,13 @@ class App:
         runs."""
         service, run_id = self._active()
         how = _off(body) or {"run_commands": "chosen"}
+        asked_profile = body.get("profile")
+        if asked_profile is not None:
+            if not isinstance(asked_profile, str) or not asked_profile.strip():
+                raise ValueError("profile must be a non-empty profile id")
         self._idle("start it again when it ends")
+        if asked_profile:
+            self.configure({"select_profile": asked_profile.strip()})
         self._start(service.index(run_id, **how, again=True)["engine"])
         return self.state({})
 
@@ -318,6 +433,30 @@ class App:
             if linked["state"] == "done":
                 self.map({})
                 self._settled("mapped")
+                if service is not None and (service.root / "runs" / context["run_id"] / "state.json").is_file():
+                    from daodan.core import graph_consolidation
+                    run_dir = service.root / "runs" / context["run_id"]
+                    try:
+                        built_engine = engines.configured(self.engine, self.environment)
+                    except ValueError:
+                        built_engine = None
+                    if built_engine is not None:
+                        with self._lock:
+                            still_selected = self.context is context and not self._stop.is_set()
+                            if still_selected:
+                                self._finalizing = True
+                        if still_selected:
+                            try:
+                                manifest_path = resolve_run_snapshot(
+                                    run_dir, json.loads((run_dir / "state.json").read_text(encoding="utf-8"))
+                                )
+                                graph_consolidation.consolidate_cards(manifest_path, engine=built_engine)
+                            except Exception as error:  # noqa: BLE001 - cards never block recording the project file
+                                print(f"daodan: consolidate_cards skipped: {type(error).__name__}: {error}",
+                                      file=sys.stderr)
+                            finally:
+                                with self._lock:
+                                    self._finalizing = False
             else:
                 ended = {"state": linked["state"], "cause": f"the links are not found: {linked['cause']}"}
         except Exception as error:  # noqa: BLE001 - the page reads why the chain stopped
@@ -325,11 +464,18 @@ class App:
         with self._lock:
             if ended and self.context is context and self.mapped["state"] != "running" and not self._stop.is_set():
                 self.mapped = ended
-        if self.context is context and not self._stop.is_set():
-            self._record(context)  # the graph the pass left, mapped or not: the person sees and edits it
-        with self._lock:
-            if self._following is context:
-                self._following, self._followed = None, context
+            should_record = self.context is context and not self._stop.is_set()
+            if should_record:
+                self._finalizing = True
+        try:
+            if should_record:
+                self._record(context)  # the graph the pass left, mapped or not: the person sees and edits it
+        finally:
+            with self._lock:
+                self._finalizing = False
+                if self._following is context:
+                    self._following, self._followed = None, context
+            self._notify()
 
     def _pass_end(self, service: MapService, context: dict) -> str | None:
         """How the selected run's pass ends, read every RECHECK seconds while it runs; None when another selection or
@@ -363,6 +509,7 @@ class App:
             ready = f"not ready: {type(error).__name__}: {error}"
         with self._lock:
             self.mcp_ready = ready
+        self._notify()
 
     def mcp(self) -> dict | None:
         """How a command-line engine, or a session of the person's, starts Daodan's MCP server on the checkout."""
@@ -376,25 +523,76 @@ class App:
             job = dict(self.job)
             context = dict(self.context) if self.context is not None else None
             mcp_ready = self.mcp_ready
+            awaiting = self._awaiting
             asked = {key: self.asked[key] for key in ("state", "question", "cause")}
             linked = dict(self.linked)
             mapped = dict(self.mapped)
             recorded = dict(self.recorded)
             offered = dict(self.offered)
             engine = self.engine
+            harnesses = self._harnesses
+            catalog_rev = self._catalog_rev
+            commands_rev = self._commands_rev
+            engine_cache = self._engine_cache
+            commands_cache = self._commands_cache
         has_checkout = context is not None and bool(context.get("path"))
         mcp = _mcp_launch(context)
         project = str(Path(context["path"]).resolve()) if has_checkout else None
+        approvals_stamp = _stat_stamp(egress.shared_cache_dir() / egress.APPROVALS_FILE)
+        person = egress.person()
         if context and "opened_file" in context:
-            with self._opened(Path(context["project"])) as db:
-                kept = commands.listed(db)
+            db_path = Path(context["project"])
+            cmd_key = (commands.listed, "file", str(db_path), commands_rev, _stat_stamp(db_path),
+                       _stat_stamp(Path(f"{db_path}-wal")), approvals_stamp, person)
+            if commands_cache is not None and commands_cache[0] == cmd_key:
+                kept = commands_cache[1]
+            else:
+                with self._opened(db_path) as db:
+                    kept = commands.listed(db)
+                with self._lock:
+                    self._commands_cache = (cmd_key, kept)
+        elif project is not None:
+            project_db = Path(context["project"]) if context and context.get("project") else None
+            db_stamp = _stat_stamp(project_db)
+            if db_stamp is None:
+                kept = commands.listed(project)
+            else:
+                cmd_key = (commands.listed, "project", project, commands_rev, db_stamp,
+                           _stat_stamp(Path(f"{project_db}-wal")), approvals_stamp, person)
+                if commands_cache is not None and commands_cache[0] == cmd_key:
+                    kept = commands_cache[1]
+                else:
+                    kept = commands.listed(project)
+                    with self._lock:
+                        self._commands_cache = (cmd_key, kept)
         else:
-            kept = commands.listed(project) if project is not None else []
-        return {"job": job, "context": context, "engine": engines.described(engine, self.environment), "mcp": mcp,
+            kept = []
+        data_dir = (self.environment or {}).get("MUKADE_DATA_DIR") or ""
+        endpoints_path = Path(data_dir) / "endpoints.json" if data_dir and Path(data_dir).is_absolute() else None
+        store_path = self.work / engines.STORE
+        engine_key = (engines.catalog_profiles, engines.described, catalog_rev,
+                      json.dumps(engine, sort_keys=True, default=str), id(harnesses),
+                      _stat_stamp(store_path), _stat_stamp(Path(f"{store_path}-wal")),
+                      _stat_stamp(endpoints_path), _env_stamp(self.environment))
+        if engine_cache is not None and engine_cache[0] == engine_key:
+            described_engine = engine_cache[1]
+        else:
+            profiles, active_profile = engines.catalog_profiles(
+                self.work, engine, self.environment, harnesses=harnesses,
+            )
+            described_engine = engines.described(
+                engine, self.environment, profiles=profiles, active_profile=active_profile,
+            )
+            with self._lock:
+                self._engine_cache = (engine_key, described_engine)
+        return {"job": job, "context": context, "locked_file": awaiting and awaiting[1],
+                "locked_file_edited": bool(awaiting and awaiting[2]),
+                "engine": described_engine, "mcp": mcp,
                 "mcp_ready": mcp_ready, "asked": asked, "links": linked, "mapped": mapped, "project": recorded,
                 "offer": offered,
                 "egress": egress.groups([project]) if project is not None else [],
                 "dialogue": ui_dialogue.summary(project) if project is not None else None,
+                "vault": self._vault_state(),
                 "commands": kept}
 
     def _project(self, context: dict | None = None) -> str:
@@ -409,7 +607,7 @@ class App:
     def hosts(self, body: dict) -> dict:
         """The person's answer to a group of the host requests the state shows: `{"hosts": [...], "reply": "always"
         | "once" | "no" | "block"}` (`egress.reply`). Only this action answers: MCP and the command line only read."""
-        egress.reply(self._project(), body.get("hosts"), body.get("reply"))
+        egress.reply(self._project(), body.get("hosts"), body.get("reply"), analysis=body.get("analysis"))
         return self.state({})
 
     def dialogue(self, query: dict) -> dict:
@@ -419,12 +617,67 @@ class App:
     def dialogue_reply(self, body: dict) -> dict:
         """What the person says in that conversation: `{"ask": id, "value": text | null}` answers or declines a
         request (`ui_dialogue.reply`), `{"say": text}` writes to the exploration (`ui_dialogue.tell`). Only this
-        action answers: MCP and the command line only read."""
+        action answers: MCP and the command line only read. While a secret is asked `say` is refused: the conversation
+        keeps what is written there, and a value typed in the wrong field would stay in the clear."""
         if "ask" in body:
             ui_dialogue.reply(self._project(), body.get("ask"), body.get("value"))
+            self._opened_with(body["ask"], body.get("value"))
         else:
-            ui_dialogue.tell(self._project(), body.get("say"))
+            with egress.locked():
+                if ui_dialogue.asks_secret(self._project()):
+                    raise ValueError("Scrivi il valore nel campo che lo nasconde: qui resterebbe leggibile.")
+                ui_dialogue.tell(self._project(), body.get("say"))
         return self.state({})
+
+    def _opened_with(self, ask: str, value) -> None:
+        """The password an analysis asked opens the vault of the app too, or makes it once written twice, so that it is
+        asked once. The analysis finds the vault made with the same password."""
+        new, self._new_password = self._new_password, None
+        part = ui_dialogue.password_of(self._project(), ask) if value is not None else None
+        if part == "new":
+            self._new_password = value
+        elif (part == "open" and vault.state() == "locked"
+              or part == "again" and value == new and vault.state() == "none"):
+            with contextlib.suppress(ValueError):  # a wrong one: the analysis says so and asks again
+                vault.unlock(value)
+                commands.into_vault()
+
+    @staticmethod
+    def _vault_state() -> dict:
+        """Whether the vault is open, and where its file is, for a person who takes it to another computer. `plain`:
+        whether values kept before the vault still wait for its password."""
+        try:
+            now = {"state": vault.state(), "cause": None}
+        except (OSError, ValueError) as error:
+            now = {"state": "unreadable", "cause": _cause(error)}
+        return {**now, "path": str(vault.path()), "plain": commands.outside_vault()}
+
+    def open_vault(self, body: dict) -> dict:
+        """`{"password": text}` opens the vault for this run of the app, or makes it with that password where there is
+        none. `{"restart": true}` sets aside one whose password is lost. The password is not kept."""
+        if body.get("restart") is True:
+            vault.restart()
+            return self.state({})
+        try:
+            vault.unlock(body.get("password"))
+        except vault.WrongPassword:
+            raise ValueError("La password non apre la cassaforte.") from None
+        commands.into_vault()
+        self._answer_with(body["password"])
+        self._notify()
+        return self.state({})
+
+    def _answer_with(self, password: str) -> None:
+        """`_opened_with` the other way round: the password that opened the vault in its window answers the analysis
+        that asks for it in the conversation, so that it is asked once."""
+        try:
+            project = self._project()
+        except ValueError:
+            return  # no repository is selected: no analysis asks
+        for ask in ui_dialogue.summary(project)["waiting"]:
+            if ui_dialogue.password_of(project, ask) == "open":
+                with contextlib.suppress(ValueError):  # answered or expired meanwhile
+                    ui_dialogue.reply(project, ask, password)
 
     def command(self, body: dict) -> dict:
         """The person's command of a folder of the selected checkout, kept as the user's (`confermato`, `commands`):
@@ -445,6 +698,9 @@ class App:
                 raise ValueError("Nel file aperto puoi solo confermare i comandi.")
             with self._opened(Path(context["project"]), write=True) as db:
                 commands.confirm(db, body.get("kind"), body.get("root"), body.get("runner"))
+            with self._lock:
+                self._commands_rev += 1
+            self._notify()
             return self.state({})
         project = self._project(context)
         if action == "set":
@@ -453,6 +709,9 @@ class App:
             getattr(commands, action)(project, body.get("kind"), body.get("root"), body.get("runner"))
         else:
             raise ValueError(f"action must be set, confirm or remove: {action!r}")
+        with self._lock:
+            self._commands_rev += 1
+        self._notify()
         if self.service is not None:
             threading.Thread(target=self._replan, daemon=True).start()
         return self.state({})
@@ -474,7 +733,7 @@ class App:
 
     def run(self, body: dict) -> dict:
         """One decision for all observation. Overrides select alternatives and variable sources.
-        The local approval still names concrete commands. Typed values stay on this computer."""
+        The local approval still names concrete commands. Typed values go in the vault."""
         from daodan.core import dynamic
         service, run_id = self._active()
         project, enabled = self._project(), body.get("enabled")
@@ -493,6 +752,8 @@ class App:
             if "choices" in body or "env_values" in body:
                 raise ValueError("a disabled run takes no commands or variables")
             choices = None
+        if body.get("env_values") and vault.state() not in ("open", "memory"):  # before anything of the body is kept
+            raise ValueError(NO_VAULT)
         if "memory_gb" in body:
             commands.set_memory_gb(project, body["memory_gb"])
         if body.get("env_values") is not None:
@@ -501,10 +762,39 @@ class App:
         self._start(service.index(run_id, run_commands="chosen" if enabled else "none", again=True)["engine"])
         return self.state({})
 
+    def foresee(self, body: dict) -> dict:
+        """What each start lacks with the choices in view and not sent (`plan.foresee`): `choices` as `run` takes them,
+        `typed` the names of the values written and not sent. Nothing is kept and nothing runs."""
+        service, run_id = self._active()
+        project, given, typed = self._project(), body.get("choices"), body.get("typed", [])
+        if not isinstance(given, list) or not isinstance(typed, list) or not all(
+                isinstance(one, dict) and isinstance(one.get("root"), str) and isinstance(one.get("names"), list)
+                and all(isinstance(name, str) for name in one["names"]) for one in typed):
+            raise ValueError("the body needs the choices, and the names of the typed values by folder")
+        return {"starts": service.foresee(run_id, project, [commands._choice(project, one) for one in given], typed)}
+
+    def start_file(self, data: bytes | None, query: dict) -> dict:
+        """Keep the file the person chose for `path`, a file the manifests of a start of `root` mount (`commands.start_files`):
+        in the vault alone. Without `data`, forget it."""
+        service, run_id = self._active()
+        self._idle("change the files when it ends")
+        project, root, path = self._project(), query.get("root"), query.get("path")
+        plan = service.status(run_id, delivery=False).get("plan") or {}
+        if data is not None and not any(one["root"] == root and file["path"] == path for action in plan.get("actions") or ()
+                                        for one in action.get("alternatives") or () for file in one.get("files") or ()):
+            raise ValueError(f"no start of {root} has the file {path}")
+        try:
+            commands.set_start_file(project, root, path, data)
+        except vault.Locked:
+            raise ValueError(NO_VAULT) from None
+        return self.state({})
+
     def state(self, query: dict) -> dict:
         with self._lock:
             service, context = self.service, self.context
         status = service.status(context["run_id"], delivery=False) if service is not None and context is not None else {}
+        if status and context.get("path"):
+            self._end_unread(service, context, status.get("state") or {})  # before `_held` reads the conversation
         engine = status.get("engine") or {}
         pass_state = {key: engine.get(key) for key in ("state", "reason", "memory")}
         if assembly := engine.get("assembly"):
@@ -515,6 +805,22 @@ class App:
         return {**self._held(),
                 "run": {"plan": status.get("plan"), "progress": status.get("progress"),
                          "pass": pass_state} if status else None}
+
+    def _end_unread(self, service: MapService, context: dict, run_state: dict) -> None:
+        """End the requests of the conversation that nobody will read the answer of: the ones that still wait once the
+        pass of the selected run is known to be over. Its record says so: a final state, or a process that is gone
+        (`engine_pass.pass_state`). No record is not that: a pass that starts has none for an instant, and a request
+        ended by mistake silences the rest of its analysis. Every request that waits at that instant is ended: a pass
+        that has just started has not asked yet, as it needs seconds before its first question."""
+        project = self._project(context)
+        if not ui_dialogue.summary(project)["waiting"]:
+            return
+        try:
+            last = engine_pass.pass_state(resolve_run_snapshot(service.root / "runs" / context["run_id"], run_state))
+        except (ValueError, OSError):
+            return  # no snapshot to read the pass of: nothing is known
+        if last is not None and last["state"] != "running":
+            ui_dialogue.end(project)
 
     @staticmethod
     def _journals(root: Path, run: str) -> list:
@@ -547,7 +853,9 @@ class App:
             cursors = {key: int(query.get(key, 0)) for key in ("after", "pipeline_after", "pulse_after")}
             held = shown = seen = None
             checked, news = 0.0, False
-            while not should_stop():
+            while not should_stop() and not self._stop.is_set():
+                with self._wake:
+                    version = self._version
                 try:
                     with self._lock:
                         service, context = self.service, self.context
@@ -580,9 +888,12 @@ class App:
                 except (ValueError, KeyError, TypeError, OSError) as error:
                     yield "failure", {"error": str(error)}
                     return
-                if time.monotonic() >= deadline:
+                remaining = deadline - time.monotonic()
+                if remaining <= 0 or should_stop() or self._stop.is_set():
                     return
-                time.sleep(TURN)
+                with self._wake:
+                    if self._version == version and not self._stop.is_set():
+                        self._wake.wait(min(TURN, remaining))
 
         return frames
 
@@ -670,6 +981,17 @@ class App:
         lines = [line.partition(": ")[2] for line in numbered]
         return {"file": file, "text": "\n".join(lines), "lines": len(lines)}
 
+    def changes(self, query: dict) -> dict:
+        """What changed between the commit `base` (the parent when none is asked) and the analysed one
+        (`commit_changes.changes`); a project file opened without its checkout has no commits to compare."""
+        with self._lock:
+            service, context = self.service, self.context
+        if context is None:
+            raise ValueError("no repository is selected")
+        if service is None:
+            raise ValueError("the changes are read from a checkout: an opened project file has none")
+        return commit_changes.changes(context["path"], self.work, query.get("base"))
+
     def _overlay(self, envelope: dict, state: dict) -> tuple:
         """Apply manual edits from the selected project file's head onto `envelope`, cached by `(project_uuid, head)`."""
         path = self._project_path(required=False)
@@ -729,16 +1051,19 @@ class App:
             with self._lock:
                 self.recorded = {"state": "failed", "rev": None, "cause": _cause(error)}
 
-    @staticmethod
-    def _opened(path: Path, write: bool = False):
+    def _opened(self, path: Path, write: bool = False):
         """The project file at `path` (`project_file.open_project`), closed when the block ends."""
-        return closing(project_file.open_project(path, write=write))
+        return closing(project_file.open_project(path, write=write, key=self._key))
 
+    @contextmanager
     def _reading(self, write: bool = False):
         path = self._project_path()
-        if not project_file.started(path):  # absent, or the network's answers alone (`egress.keep`)
+        if not path.exists():
             raise ValueError("the project has no file yet: it is written when the analysis ends")
-        return self._opened(path, write)
+        with self._opened(path, write) as db:
+            if db.execute("SELECT 1 FROM project").fetchone() is None:
+                raise ValueError("the project has no file yet: it is written when the analysis ends")
+            yield db
 
     def project_history(self, query: dict) -> dict:
         """The project file's revisions with author, kind, summary and the fields changed (`project_file.history`)."""
@@ -944,10 +1269,12 @@ class App:
             "running" in (self.asked["state"], self.linked["state"], self.mapped["state"])
             or self.job["state"] == "preparing"
             or self._following is not None
+            or self._finalizing
         )
 
-    def _file_context(self, path: Path, run: str, display: str) -> tuple[dict, int, dict]:
-        with self._opened(path) as db:
+    @staticmethod
+    def _file_context(path: Path, run: str, display: str, key: sealing.Key | None = None) -> tuple[dict, int, dict]:
+        with closing(project_file.open_project(path, key=key)) as db:
             head_rev = project_file.head(db)
             project_name = db.execute("SELECT name FROM project").fetchone()[0]
             source = project_file.source_of(db)
@@ -961,10 +1288,24 @@ class App:
             "branch": "", "commit": source.get("git_commit") or "",
             "committed_at": source.get("git_committed_at"),
             "run_id": run, "project": str(path), "opened_file": display, "name": project_name,
+            "protected": key is not None,
         }, head_rev, found
 
+    def _show_locked(self, context: dict, head_rev: int, key: sealing.Key | None = None) -> None:
+        """Make an opened copy the selection (caller holds `self._lock`)."""
+        self.service = self._awaiting = None
+        self.context, self._key = context, key
+        self._remember_selection()
+        self.job = {"state": "ready", "step": None, "detail": ""}
+        self.linked = {"state": "idle", "cause": None}
+        self.mapped = {"state": "idle", "cause": None}
+        self.recorded = {"state": "done", "rev": head_rev, "cause": None}
+        self.mcp_ready = "not prepared"
+        self._following = self._followed = None
+
     def _open_file(self, received: Path, display_name: str) -> dict:
-        """Validate and open an independent copy of a project document, with its approvals pending."""
+        """Validate and open an independent copy of a project document, with its approvals pending. The copy of one that
+        a password protects is as it came, and waits for the password (`project_unlock`)."""
         with self._lock:
             if self._busy_locked():
                 raise ValueError("work is in progress: wait for it, or stop the app")
@@ -976,24 +1317,54 @@ class App:
         target = opened_dir / f"{safe_id}.daodan"
         with tempfile.TemporaryDirectory(prefix=".import-", dir=opened_dir) as temporary:
             staged = Path(temporary) / "project.daodan"
-            project_file.copy(received, staged)
+            try:
+                project_file.copy(received, staged)
+            except project_file.Protected:
+                shutil.copyfile(received, staged)
+                with self._lock:
+                    os.replace(staged, target)
+                    self._awaiting = target, display_name, False
+                self._prune_opened()
+                self._notify()
+                return {"project": None, "repository": None, "state": self.state({})}
             context, head_rev, found = self._file_context(staged, f"file-{safe_id}", display_name)
             context["project"] = str(target)
             with self._lock:
                 if self._busy_locked() or self.context is not previous:
                     raise ValueError("the selection changed while opening the file; open it again")
                 os.replace(staged, target)
-                self.service = None
-                self.context = context
-                self._remember_selection()
-                self.job = {"state": "ready", "step": None, "detail": ""}
-                self.linked = {"state": "idle", "cause": None}
-                self.mapped = {"state": "idle", "cause": None}
-                self.recorded = {"state": "done", "rev": head_rev, "cause": None}
-                self.mcp_ready = "not prepared"
-                self._following = self._followed = None
+                self._show_locked(context, head_rev)
         self._views.clear()
+        self._prune_opened()
+        self._notify()
         return {"project": str(target), "repository": found, "state": self.state({})}
+
+    def project_unlock(self, body: dict) -> dict:
+        """`{"password": text}` shows the copy that waits for its password, which is not kept, and `{"forget": true}`
+        leaves it closed: asked twice, as a double click does, it is so already."""
+        with self._lock:
+            waiting = self._awaiting
+        if body.get("forget") is True:
+            with self._lock:
+                self._awaiting = None
+                self._remember_selection()
+        elif waiting is None:
+            raise ValueError("Nessun file aspetta la password.")
+        else:
+            target, display_name, _ = waiting
+            try:
+                key = project_file.unlock(target, body.get("password"))
+            except sealing.WrongPassword:
+                raise ValueError("La password non apre questo file.") from None
+            context, head_rev, _ = self._file_context(target, f"file-{target.stem}", display_name, key)
+            with self._lock:
+                if self._busy_locked() or self._awaiting is not waiting:
+                    raise ValueError("the selection changed while opening the file; open it again")
+                self._show_locked(context, head_rev, key)
+            self._views.clear()
+        self._prune_opened()
+        self._notify()
+        return self.state({})
 
     def project_open(self, body: dict) -> dict:
         """Open a `.daodan` project file from a local path (`{"path": ...}`): recognised, copied into `self.work`,
@@ -1021,7 +1392,9 @@ class App:
 
     def project_save(self, body: dict) -> dict:
         """A copy of the selected repository's project file where the person chooses (`{"path": ...}`), with
-        `backup`. Confined to `.daodan` files, refusing links and refusing to overwrite non-Daodan files."""
+        `backup`. Confined to `.daodan` files, refusing links and refusing to overwrite non-Daodan files. With
+        `"protect": true` only `password` opens the copy, or the password of the file shown where none is given; without
+        `protect`, a copy is protected where the file shown is."""
         raw = body.get("path")
         if not isinstance(raw, str) or not raw.strip():
             raise ValueError("the copy needs a path")
@@ -1036,15 +1409,46 @@ class App:
             if not target.is_file():
                 raise ValueError("the target path is not a regular file")
             try:
-                with closing(project_file.open_project(target)):
-                    pass
+                project_file.open_project(target).close()
+            except project_file.Protected:
+                pass  # a copy of Daodan's too
             except (OSError, ValueError) as error:
                 raise ValueError(f"refusing to overwrite an existing non-Daodan file: {error}") from error
         source = self._project_path()
-        if not project_file.started(source):
+        with self._lock:
+            key = self._key
+        protect = body.get("protect", key is not None)
+        if type(protect) is not bool:
+            raise ValueError("protect is true or false")
+        seal = sealing.key_of(body["password"]) if protect and body.get("password") else key if protect else None
+        if protect and seal is None:
+            raise ValueError("Scrivi la password che protegge la copia.")
+        if not project_file.started(source, key):
             raise ValueError("the project has no file yet: it is written when the analysis ends")
-        project_file.copy(source, target)
+        project_file.copy(source, target, key=key, sealed_with=seal)
         return {"path": str(target.resolve())}
+
+    def _task_environment(self) -> dict[str, str]:
+        """Environment overrides for detached passes so delegated tasks and UI detection use the App's chosen engine."""
+        with self._lock:
+            chosen = dict(self.engine)
+        env: dict[str, str] = {}
+        for name in ("DAODAN_TOOLS_DIR", "MUKADE_DATA_DIR", "MUKADE_INTENT_DIR", "DAODAN_VAGO", "DAODAN_MUKADE"):
+            if self.environment.get(name):
+                env[name] = str(self.environment[name])
+        env |= vault.handed()
+        has_key = bool(chosen.get("api_key")) and not chosen.get("endpoint")
+        payload = engines.task_setting(chosen, api_key_env=APP_API_KEY_ENV if has_key else None)
+        if payload is None:
+            return env
+        raw = json.dumps(payload, sort_keys=True, separators=(",", ":"))
+        if not self.environment.get("DAODAN_TASK"):
+            env["DAODAN_TASK"] = raw
+        if not self.environment.get("DAODAN_UI_ENGINE"):
+            env["DAODAN_UI_ENGINE"] = raw
+        if has_key:
+            env[APP_API_KEY_ENV] = str(chosen["api_key"])
+        return env
 
     # -- the engine -----------------------------------------------------------------------------------------------
 
@@ -1106,25 +1510,157 @@ class App:
         return chosen
 
     def configure(self, body: dict) -> dict:
-        """Use the setting `body` asks for and keep it for the next start: the choice in the work folder, a key
-        given here in the system's deposit, an empty one forgotten there (also forgotten on base_url origin change)."""
+        """Use the setting `body` asks for and keep it for the next start: supports named profiles (`profile_id`,
+        `profile_label`, `select_profile`, `delete_profile`) alongside direct engine updates."""
         from daodan.core import network_guard
+        if "select_profile" in body and body["select_profile"] is not None:
+            wanted = body["select_profile"]
+            if not isinstance(wanted, str) or not wanted.strip():
+                raise ValueError("select_profile must be a non-empty profile id")
+            wanted = wanted.strip()
+            with self._lock:
+                harnesses = self._harnesses
+            if harnesses is None and wanted.startswith("vago-"):
+                harnesses = self.engine_harnesses({})
+            with self._saving:
+                resolved = engines.resolve_profile(wanted, self.work, self.environment, harnesses=harnesses)
+                if resolved is None:
+                    raise ValueError(f"unknown AI profile: {wanted!r}")
+                cause = engines.kept(
+                    resolved,
+                    self.work,
+                    None,
+                    profile_id=resolved["profile_id"],
+                    profile_label=resolved.get("profile_label"),
+                )
+                resolved["unread"] = None
+                if cause:
+                    resolved["unkept"] = cause
+                with self._lock:
+                    self.engine = resolved
+                    self._catalog_rev += 1
+                    harnesses = self._harnesses
+                self._notify()
+                profiles, active_profile = engines.catalog_profiles(
+                    self.work, resolved, self.environment, harnesses=harnesses,
+                )
+                return engines.described(resolved, self.environment, profiles=profiles, active_profile=active_profile)
+
+        if "delete_profile" in body and body["delete_profile"] is not None:
+            del_id = engines.check_profile_id(body["delete_profile"])
+            with self._saving:
+                _, _, _, saved_list, _ = engines.read_saved_profiles(self.work)
+                remaining = [item for item in saved_list if item["id"] != del_id]
+                if remaining:
+                    nxt = remaining[0]
+                    key, unkept = (engines.deposit_key(nxt["id"])
+                                   if nxt["engine"] == "remote" and not nxt.get("endpoint") else (None, None))
+                    chosen = {
+                        **engines.setting(self.environment, {**nxt, **({"api_key": key} if key else {})}),
+                        "profile_id": nxt["id"],
+                        "profile_label": nxt["label"],
+                        "unread": None,
+                        "unkept": unkept,
+                    }
+                    cause = engines.kept(
+                        chosen, self.work, None,
+                        profile_id=nxt["id"], profile_label=nxt["label"], delete_profile=del_id,
+                    )
+                else:
+                    chosen = {**engines.setting(self.environment, {"engine": None}),
+                              "profile_id": None, "profile_label": "", "unread": None, "unkept": None}
+                    cause = engines.kept(chosen, self.work, None, delete_profile=del_id)
+                if cause:
+                    chosen["unkept"] = cause
+                with self._lock:
+                    self.engine = chosen
+                    self._catalog_rev += 1
+                    harnesses = self._harnesses
+                self._notify()
+                profiles, active_profile = engines.catalog_profiles(
+                    self.work, chosen, self.environment, harnesses=harnesses,
+                )
+                return engines.described(chosen, self.environment, profiles=profiles, active_profile=active_profile)
+
         with self._saving:
-            origin_changed = (
-                "api_key" not in body
-                and "base_url" in body
-                and isinstance(body["base_url"], str)
-                and isinstance(self.engine.get("base_url"), str)
-                and network_guard.url_origin(body["base_url"]) != network_guard.url_origin(self.engine["base_url"])
-            )
-            chosen = self._chosen(body)
+            raw_pid = body.get("profile_id")
+            raw_label = body.get("profile_label")
+            if raw_label is not None and (not isinstance(raw_label, str) or "\x00" in raw_label):
+                raise ValueError("profile_label must be a string")
+            is_new_profile = raw_pid in ("new", "__new__")
+            current_pid = self.engine.get("profile_id") or engines.DEFAULT_PROFILE_ID
+            target_pid: str | None
+            if is_new_profile:
+                _, _, _, saved_list, _ = engines.read_saved_profiles(self.work)
+                existing_ids = {item["id"] for item in saved_list}
+                base_for_new = {**self.engine, "engine": None, "api_key": "", "profile_id": None, "profile_label": ""}
+                prev_engine = self.engine
+                self.engine = base_for_new
+                try:
+                    chosen = self._chosen(body)
+                finally:
+                    self.engine = prev_engine
+                seed = (raw_label or "").strip() or engines.default_profile_label(chosen)
+                target_pid = engines.slugify_profile_id(seed, existing_ids)
+                origin_changed = False
+            elif raw_pid is not None:
+                target_pid = engines.check_profile_id(raw_pid)
+                switching_saved = target_pid != current_pid
+                if switching_saved:
+                    existing = engines.resolve_profile(target_pid, self.work, self.environment, harnesses=self._harnesses)
+                    prev_engine = self.engine
+                    if existing is not None:
+                        self.engine = existing
+                    try:
+                        chosen = self._chosen(body)
+                    finally:
+                        self.engine = prev_engine
+                    origin_changed = False
+                else:
+                    origin_changed = (
+                        "api_key" not in body
+                        and "base_url" in body
+                        and isinstance(body["base_url"], str)
+                        and isinstance(self.engine.get("base_url"), str)
+                        and network_guard.url_origin(body["base_url"]) != network_guard.url_origin(self.engine["base_url"])
+                    )
+                    chosen = self._chosen(body)
+            else:
+                target_pid = current_pid
+                origin_changed = (
+                    "api_key" not in body
+                    and "base_url" in body
+                    and isinstance(body["base_url"], str)
+                    and isinstance(self.engine.get("base_url"), str)
+                    and network_guard.url_origin(body["base_url"]) != network_guard.url_origin(self.engine["base_url"])
+                )
+                chosen = self._chosen(body)
+
+            label_text = (raw_label.strip() if isinstance(raw_label, str)
+                          else (chosen.get("profile_label") or "") if target_pid == current_pid and not is_new_profile
+                          else "")
+            chosen["profile_id"] = target_pid if chosen.get("engine") else None
+            chosen["profile_label"] = (label_text or engines.default_profile_label(chosen)) if chosen.get("engine") else ""
             key_arg = (body["api_key"] or "") if "api_key" in body else ("" if origin_changed else None)
-            cause = engines.kept(chosen, self.work, key_arg)
+            cause = engines.kept(
+                chosen,
+                self.work,
+                key_arg,
+                profile_id=target_pid,
+                profile_label=chosen["profile_label"],
+            )
             chosen["unread"] = None  # the folder holds this setting now
             if "api_key" in body or origin_changed:
                 chosen["unkept"] = cause
-            self.engine = chosen
-        return engines.described(chosen, self.environment)
+            with self._lock:
+                self.engine = chosen
+                self._catalog_rev += 1
+                harnesses = self._harnesses
+            self._notify()
+            profiles, active_profile = engines.catalog_profiles(
+                self.work, chosen, self.environment, harnesses=harnesses,
+            )
+        return engines.described(chosen, self.environment, profiles=profiles, active_profile=active_profile)
 
     def probe(self, body: dict) -> dict:
         """Whether the engine of the setting `body` asks for answers; nothing of it is used or kept."""
@@ -1143,6 +1679,17 @@ class App:
         if found.get("error") is None:
             with self._lock:
                 self._harnesses = found
+                self._catalog_rev += 1
+                first_unconfigured = self.engine.get("engine") is None and not (self.work / engines.STORE).is_file()
+            self._notify()
+            if first_unconfigured:
+                profiles, _ = engines.catalog_profiles(self.work, self.engine, self.environment, harnesses=found)
+                if len(profiles) == 1:
+                    resolved = engines.resolve_profile(profiles[0]["id"], self.work, self.environment, harnesses=found)
+                    if resolved is not None:
+                        with self._lock:
+                            if self.engine.get("engine") is None:
+                                self.engine = resolved
         return found
 
     def engine_models(self, body: dict) -> dict:
@@ -1194,7 +1741,8 @@ class App:
                  {"requests": {"type": "array", "items": {"type": "object"}}}, ["requests"],
                  lambda a: service.read(run, a["requests"])),
             tool("codebase_map_flows", "The project's link rules and its system map. `rules` records the rules, and the "
-                                       "answer is what they link (routes, stores, gaps) or why a rule is refused; with "
+                                       "answer is what they link (routes, stores, gaps), the rules that match nothing "
+                                       "(unmet_rules) or why a rule is refused; with "
                                        "nothing, what the recorded rules link or the rule format. `brief` gives the "
                                        "system brief and the map format; `map` records a proposal and reports it; "
                                        "`about` answers for an area, a flow or a node. shape_offset pages unknown "
@@ -1329,11 +1877,15 @@ class App:
         Rules recorded before are the service's already: no engine is asked again."""
         service, run = self._active()
         refused = []
+        unfinished = self.linked["cause"] if self.linked["state"] == "done" else None
 
         def start():
             needs = service.flows(run)
             if needs.get("status") != "needs_rules":
-                return self._counted(needs)
+                recorded = self._counted(needs)  # the rules an unfinished session left keep its cause
+                return {**recorded, "cause": recorded["cause"] or unfinished}
+            if blocked := needs.get("blocked"):  # the engine would write rules that nothing can apply
+                return {"state": "failed", "cause": blocked}
             technologies = needs.get("technologies") or needs.get("technologies_unavailable")
             if "technologies_remaining" in needs:
                 technologies = {"units": needs["technologies"], "remaining": needs["technologies_remaining"],
@@ -1341,8 +1893,14 @@ class App:
             task = {"prompt": LINKS.format(run=run, rounds=ROUNDS, format=needs["format"],
                                            technologies=json.dumps(technologies, ensure_ascii=False),
                                            shapes=json.dumps(needs.get("shapes", {}), ensure_ascii=False))}
-            return task, _refusals(refused), lambda outcome: self._counted(
-                service.flows(run), _why(outcome, refused, "rules"))
+            return task, _refusals(refused), ended
+
+        def ended(outcome):
+            why = _why(outcome, refused, "rules")
+            result = self._counted(service.flows(run), why)
+            # rules recorded before the engine failed still link: the cause says the session did not finish
+            return result if outcome["state"] == "done" or result["state"] != "done" else {
+                **result, "cause": outcome["cause"] or why}
 
         self._engage("linked", WRITING, {"state": "running", "cause": None}, start, beside=("mapped",))
         return self.state({})
@@ -1362,10 +1920,10 @@ class App:
             raise ValueError("question_budget must be a nonnegative number of model questions per run")
 
         def needs_structure(recorded):
-            if recorded.get("needs_structure"):
-                return True
-            return (recorded.get("status") == "no_map" and review.counts.get("count", 0) > 0
-                    and not review.counts["remaining"] and not review.counts["reviewed"]["unresolved"])
+            """The parts of the system are asked whatever the entries proved: a system whose writes the links miss
+            has them all the same."""
+            return recorded.get("needs_structure") or (
+                recorded.get("status") == "no_map" and review.counts.get("count", 0) > 0)
 
         def start():
             recorded = service.system_map(run)
@@ -1410,6 +1968,7 @@ class App:
         def finish(outcome, recorded=None):
             if recorded is None:
                 recorded = service.system_map(run)
+            review.recount()
             result = self._counted(recorded, _why(outcome, refused, "map"), DRAWN)
             if outcome["state"] != "done" and result["state"] == "done":
                 result.update(state="incomplete", cause=outcome.get("cause") or "mapping interrupted")
@@ -1423,16 +1982,41 @@ class App:
                 if orphans:
                     result.update(state="incomplete", cause=outcome.get("cause") or
                                   f"{orphans} writes without an evidenced entry")
-                if counts["remaining"] or counts["reviewed"].get("unresolved"):
-                    result.update(state="incomplete", cause=outcome.get("cause") or
-                                  f'{counts["remaining"]} entries pending; {counts["reviewed"]["unresolved"]} unresolved')
+                left, reviewed = counts["remaining"], counts["reviewed"]
+                if left or reviewed.get("unresolved"):
+                    forms = "entry forms still pending; " if counts.get("remaining_shapes") else ""
+                    result.update(state="incomplete", cause=outcome.get("cause") or (
+                        f'{forms}{left} entries pending; {reviewed["unresolved"]} unresolved'
+                        if left or forms or orphans or proved(recorded) else
+                        f'every entry is answered and no flow is proved: {reviewed["unresolved"]} unresolved, '
+                        f'{reviewed["excluded"]} excluded'))
             if pending := recorded.get("needs_review"):
                 result.update(state="incomplete", needs_review=pending,
-                              cause=outcome.get("cause") or "the recorded map still has stale or incomplete records")
+                              cause=outcome.get("cause") or STALE_MAP)
             if needs_structure(recorded):
-                result.update(state="incomplete", needs_structure=True,
-                              cause=outcome.get("cause") or "the product node still needs to be recorded")
-            return result
+                result.update(state="incomplete", needs_structure=True)
+            return explained(result, recorded)
+
+        def proved(recorded):
+            """A flow proved from an entry, or recorded with the whole map."""
+            return review.counts["reviewed"].get("accepted") or recorded.get("reachability", {}).get("verified")
+
+        def explained(result, recorded):
+            """What the map says beside its cause: the questions left open, and links that lead no entry to a store.
+            The page words the cause of stale records itself and knows it by its whole text: nothing joins that one."""
+            causes, counts = [result["cause"]], review.counts
+            if unanswered := counts.get("unanswered"):
+                many = unanswered["count"]
+                causes.append(f"{many} question{'s' if many > 1 else ''} left without an answer that could be taken")
+            if result.get("needs_structure"):
+                causes.append("the product node still needs to be recorded")
+            if counts.get("count") and counts.get("effect_coverage", {}).get("writes") == 0 and not proved(recorded):
+                why = self.linked["cause"]
+                causes.append("no entry can be followed to a store: the links prove no write to one"
+                              + (f" (the link session did not finish: {why})" if why else ""))
+            if result["state"] not in ("done", "incomplete") or result["cause"] == STALE_MAP:
+                return result
+            return {**result, "cause": "; ".join(filter(None, causes)) or None}
 
         def reserve():
             if review.current is not None:
@@ -1516,7 +2100,7 @@ class App:
                   "/data/visual.json": visual_route, "/api/app/state": self.state, "/api/app/answer": self.answer,
                   "/api/app/security": self.security,
                   "/api/app/paths": self.paths, "/api/app/premap": self.premap, "/api/app/graph": self.graph, "/api/app/symbols": self.symbols,
-                  "/api/app/source": self.source,
+                  "/api/app/source": self.source, "/api/app/changes": self.changes,
                   "/api/app/entries": self.entries, "/api/app/unlinked": self.unlinked,
                   "/api/app/flow": self.flow, "/api/app/project/history": self.project_history,
                   "/api/app/project/logs": self.project_logs,
@@ -1528,16 +2112,18 @@ class App:
                   "/api/app/dialogue": self.dialogue}
         actions = {**visual.live_actions(active), "/api/app/check": self.check, "/api/app/select": self.select,
                    "/api/app/retry": self.retry, "/api/app/egress": self.hosts, "/api/app/command": self.command,
-                   "/api/app/dialogue": self.dialogue_reply,
-                   "/api/app/run": self.run,
+                   "/api/app/dialogue": self.dialogue_reply, "/api/app/vault": self.open_vault,
+                   "/api/app/run": self.run, "/api/app/foresee": self.foresee,
+                   "/api/app/start-file/remove": lambda body: self.start_file(None, body),
                    "/api/app/engine": self.configure, "/api/app/engine/models": self.engine_models,
                    "/api/app/probe": self.probe, "/api/app/ask": self.ask, "/api/app/ask/stop": self.stop_ask,
                    "/api/app/link": self.link, "/api/app/map": self.map, "/api/app/project/edit": self.project_edit,
                    "/api/app/project/release": self.project_release,
                    "/api/app/project/resolve": self.project_resolve, "/api/app/project/confirm": self.project_confirm,
                    "/api/app/project/open": self.project_open, "/api/app/project/save": self.project_save,
+                   "/api/app/project/unlock": self.project_unlock,
                    "/api/app/project/network": self.network_confirm}
-        uploads = {"/api/app/project/upload": self.project_upload}
+        uploads = {"/api/app/project/upload": self.project_upload, "/api/app/start-file": self.start_file}
         stream = {"/api/stream": self.stream(visual.live_stream(active)["/api/stream"])}
         return visual.make_server(None, VIEWER, port, routes=routes, actions=actions, token=token, stream=stream,
                                   mounts={"app": PAGE},
@@ -1546,6 +2132,7 @@ class App:
 
     def close(self) -> None:
         self._stop.set()
+        self._notify()
         self.marks.close()
 
 
@@ -1585,14 +2172,15 @@ def main(argv=None) -> int:
     app, token = App(args.work, desktop_session=session), secrets.token_urlsafe(24)
     try:
         server = app.serve(args.port, token)
-    except OSError:
+    except OSError as error:
         if not args.desktop or not args.port:
             raise
+        print(f"daodan: port {args.port} unavailable ({error}); using ephemeral port", file=sys.stderr)
         server = app.serve(0, token)
     print(f"http://127.0.0.1:{server.server_address[1]}/app/?token={token}", flush=True)
     if held is not None:
         os.dup2(2, 1)  # what this process or one it starts prints from now on goes where the errors go
-        threading.Thread(target=_when_ended, args=(held, server.shutdown), daemon=True).start()
+        threading.Thread(target=_when_ended, args=(held, lambda: (app.close(), server.shutdown())), daemon=True).start()
     try:
         server.serve_forever()
     except KeyboardInterrupt:

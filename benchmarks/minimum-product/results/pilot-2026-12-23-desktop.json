@@ -1,0 +1,302 @@
+{
+ "explore": true,
+ "planner": false,
+ "before": {
+  "run": "ap-NbC3eULkhFpTj58NGdAZ6V",
+  "base_commit": "0363a98e63dd8f5b19dc5a1c28a53079350be788",
+  "projects": {
+   "alacritty": {
+    "commit": "791efff6d74c66bee390c259e322626ca93aadb6",
+    "kiri_seconds": 226.0,
+    "state": "ran",
+    "apps": [
+     {
+      "root": "alacritty",
+      "state": "ready",
+      "seconds": 10,
+      "read": 0,
+      "controls": 0,
+      "window": true
+     }
+    ],
+    "gaps": [
+     "window_not_explored"
+    ]
+   },
+   "ctk-theme-builder": {
+    "commit": "c33cbaaf18b0d37b244c278d5f3583d79ad9cc5b",
+    "kiri_seconds": 131.1,
+    "state": "ran",
+    "apps": [
+     {
+      "root": ".",
+      "state": "ready",
+      "seconds": 11,
+      "read": 156,
+      "controls": 50,
+      "window": true,
+      "explored": {
+       "controls": 50,
+       "pressed": 6,
+       "recorded": 6,
+       "skipped": 44,
+       "failed": 0
+      }
+     }
+    ],
+    "gaps": [
+     "window_not_explored"
+    ],
+    "multiple_windows": 44,
+    "presses_with_links": 6
+   },
+   "fluent-m3u8": {
+    "commit": "b78f52cc7b63fea803b112a113511697b13a3336",
+    "kiri_seconds": 85.8,
+    "state": "ran",
+    "apps": [],
+    "gaps": [
+     "no_start_command"
+    ]
+   },
+   "neovide": {
+    "commit": "89ef6d59254cd546e7f12ddf7ef75fe74575d095",
+    "kiri_seconds": 368.9,
+    "state": "ran",
+    "apps": [
+     {
+      "root": ".",
+      "state": "not_verified",
+      "seconds": 11,
+      "read": 0,
+      "controls": 0,
+      "window": true
+     },
+     {
+      "root": "ubuntu-builder",
+      "state": "not_started",
+      "window": false
+     }
+    ],
+    "gaps": [
+     "image_port_missing",
+     "module_test_failed",
+     "system_package_unavailable",
+     "window_not_explored"
+    ]
+   },
+   "normcap": {
+    "commit": "acaccb7604d548a56d80a91209647026ec1a9165",
+    "kiri_seconds": 285.7,
+    "state": "ran",
+    "apps": [
+     {
+      "root": ".",
+      "state": "not_verified",
+      "seconds": 3,
+      "read": 5,
+      "controls": 2,
+      "window": true,
+      "explored": {
+       "controls": 1,
+       "pressed": 1,
+       "recorded": 1,
+       "skipped": 0,
+       "failed": 0
+      }
+     }
+    ],
+    "gaps": [
+     "module_test_failed"
+    ],
+    "presses_with_links": 1
+   }
+  }
+ },
+ "selected": [
+  {
+   "run": "ap-WA859fEeicDQmZk7504kv7",
+   "base_commit": "0363a98e63dd8f5b19dc5a1c28a53079350be788",
+   "case": "normcap",
+   "commit": "acaccb7604d548a56d80a91209647026ec1a9165",
+   "selected": 2,
+   "seconds": 180.9,
+   "state": "ran",
+   "apps": [
+    {
+     "root": ".",
+     "state": "ready",
+     "seconds": 5,
+     "read": 20,
+     "controls": 3,
+     "window": true,
+     "explored": {
+      "controls": 2,
+      "pressed": 2,
+      "recorded": 2,
+      "skipped": 0,
+      "failed": 0
+     }
+    }
+   ],
+   "gaps": []
+  },
+  {
+   "run": "ap-SfCUyu66ZoOuiM9mf4uSx2",
+   "base_commit": "0363a98e63dd8f5b19dc5a1c28a53079350be788",
+   "case": "fluent-m3u8",
+   "commit": "b78f52cc7b63fea803b112a113511697b13a3336",
+   "selected": 5,
+   "seconds": 137.0,
+   "state": "ran",
+   "apps": [
+    {
+     "root": ".",
+     "state": "ready",
+     "seconds": 8,
+     "read": 473,
+     "controls": 104,
+     "window": true,
+     "explored": {
+      "controls": 80,
+      "pressed": 8,
+      "recorded": 2,
+      "skipped": 72,
+      "failed": 0
+     }
+    }
+   ],
+   "gaps": [
+    "window_not_explored"
+   ],
+   "multiple_windows": 72
+  },
+  {
+   "run": "ap-LHOZGalnhSOoPOK8vI2Pfl",
+   "base_commit": "0363a98e63dd8f5b19dc5a1c28a53079350be788",
+   "case": "pyfa",
+   "commit": "dd627f7988f7469086be9d2c3f8c841a1e6f61b3",
+   "selected": 5,
+   "seconds": 159.3,
+   "state": "ran",
+   "apps": [
+    {
+     "root": ".",
+     "state": "not_started",
+     "window": false
+    }
+   ],
+   "gaps": [
+    "module_environment_failed",
+    "restore_failed"
+   ]
+  }
+ ],
+ "after": {
+  "run": "ap-MVeUO8C591AyBb4oFBx8Hd",
+  "base_commit": "0363a98e63dd8f5b19dc5a1c28a53079350be788",
+  "projects": {
+   "alacritty": {
+    "commit": "791efff6d74c66bee390c259e322626ca93aadb6",
+    "kiri_seconds": 221.9,
+    "state": "ran",
+    "apps": [
+     {
+      "root": "alacritty",
+      "state": "ready",
+      "seconds": 10,
+      "read": 0,
+      "controls": 0,
+      "window": true
+     }
+    ],
+    "gaps": [
+     "window_not_explored"
+    ]
+   },
+   "ctk-theme-builder": {
+    "commit": "c33cbaaf18b0d37b244c278d5f3583d79ad9cc5b",
+    "kiri_seconds": 159.3,
+    "state": "ran",
+    "apps": [
+     {
+      "root": ".",
+      "state": "ready",
+      "seconds": 6,
+      "read": 156,
+      "controls": 50,
+      "window": true,
+      "explored": {
+       "controls": 50,
+       "pressed": 2,
+       "recorded": 2,
+       "skipped": 48,
+       "failed": 0
+      }
+     }
+    ],
+    "gaps": [
+     "window_not_explored"
+    ],
+    "multiple_windows": 48,
+    "presses_with_links": 2
+   },
+   "neovide": {
+    "commit": "89ef6d59254cd546e7f12ddf7ef75fe74575d095",
+    "kiri_seconds": 363.7,
+    "state": "ran",
+    "apps": [
+     {
+      "root": ".",
+      "state": "not_verified",
+      "seconds": 11,
+      "read": 0,
+      "controls": 0,
+      "window": true
+     },
+     {
+      "root": "ubuntu-builder",
+      "state": "not_started",
+      "window": false
+     }
+    ],
+    "gaps": [
+     "image_port_missing",
+     "module_test_failed",
+     "system_package_unavailable",
+     "window_not_explored"
+    ]
+   }
+  }
+ },
+ "selected_after": {
+  "run": "ap-h5xfgoTGQWd1R7Qckpo09P",
+  "base_commit": "0363a98e63dd8f5b19dc5a1c28a53079350be788",
+  "case": "fluent-m3u8",
+  "commit": "b78f52cc7b63fea803b112a113511697b13a3336",
+  "selected": 5,
+  "seconds": 151.9,
+  "state": "ran",
+  "apps": [
+   {
+    "root": ".",
+    "state": "ready",
+    "seconds": 9,
+    "read": 473,
+    "controls": 104,
+    "window": true,
+    "explored": {
+     "controls": 80,
+     "pressed": 8,
+     "recorded": 2,
+     "skipped": 72,
+     "failed": 0
+    }
+   }
+  ],
+  "gaps": [
+   "window_not_explored"
+  ],
+  "multiple_windows": 72
+ }
+}

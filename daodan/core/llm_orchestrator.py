@@ -10,6 +10,8 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import Any
 
+from daodan.core.secret_mask import mask_prompt
+
 SYSTEM = ("You answer questions about one codebase that Daodan has mapped. Read it only with the tools given: "
           "search first, then read what you need. Say what you could not establish instead of guessing.")
 ROUNDS = 3  # the times the engine corrects its link rules on what the machine left unlinked
@@ -18,8 +20,9 @@ LINKS = ("Write the link rules of the project of run `{run}`: the machine applie
          "how the project reads and writes its state, calls and declares its routes, reaches its stores and binds "
          "user actions, then pass rules to `codebase_map_flows` to record them. Its answer is what they link: "
          "`routes` counts the calls of a route, the routes offered and the calls linked to one; `stores`; `gaps`, "
-         "each call or value no rule links, with its reason. A rule it refuses comes back with why. Correct your "
-         "rules on those leftovers and record them again, at most {rounds} times, then stop.\n\n"
+         "each call or value no rule links, with its reason; `unmet_rules`, each rule that matches nothing in the code "
+         "and so links nothing: correct it or drop it. A route the links already offer needs no rule. A rule it refuses "
+         "comes back with why. Correct your rules on those leftovers and record them again, at most {rounds} times, then stop.\n\n"
          "Known entry forms are already classified. Classify remaining forms with shape_offset and shape_answers; "
          "keep project route and store rules with rules. First numbered shapes: {shapes}\n\n"
          "The technologies of each build unit:\n{technologies}\n\nThe rule format:\n{format}")
@@ -44,21 +47,6 @@ def failure_reason(outcome: dict, refused: list[str], recorded: str) -> str:
     return (f"the service refused the last call: {refused[-1]}" if refused else outcome["cause"]
             or ("the engine was stopped" if outcome["state"] == "cancelled"
                 else f"the engine ended and recorded no {recorded}"))
-
-
-def mask_prompt(prompt: str, name: str | None = None) -> str:
-    """Mask secrets in `prompt` via `secret_mask`; raises `ValueError` if secret masking is unavailable. With `name`,
-    `prompt` is the text of that project file, checked under it: a rule scoped to a path reads a text only so."""
-    from daodan.core import secret_mask
-    if name is not None:
-        try:
-            return secret_mask.masked(prompt, name)["text"]
-        except Exception:  # noqa: BLE001 - a diagnostic can quote its input
-            raise ValueError(secret_mask.UNAVAILABLE) from None
-    scanned = secret_mask.tool_result({"prompt": prompt})
-    if "prompt" not in scanned:
-        raise ValueError(secret_mask.UNAVAILABLE)
-    return scanned["prompt"]
 
 
 def run_task(

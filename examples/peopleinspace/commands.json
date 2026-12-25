@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "peopleinspace",
   "commit": "2db46a039837989b3a9337a56bab832318c05fa4",
-  "made": "2026-11-29",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "tests",
@@ -350,7 +350,7 @@
         ]
       },
       "what": "Runs the tests of the backend's people repository, with a mock HTTP engine.",
-      "note": "jvmTest is the task the Kotlin Multiplatform plugin gives the jvm target; no CI workflow runs it.",
+      "note": "jvmTest is the task the Kotlin Multiplatform plugin gives the jvm target; no CI workflow runs it. The classes are compiled for JVM 21, so the JDK 17 of the README (line 116) cannot run them.",
       "in_daodan": "not measured"
     },
     {
@@ -445,6 +445,10 @@
           {
             "name": "Maestro 2.11.0",
             "at": ".github/workflows/ios.yml:60"
+          },
+          {
+            "name": "jq",
+            "at": ".github/workflows/ios.yml:74"
           }
         ],
         "services": [
@@ -465,7 +469,7 @@
         ]
       },
       "what": "Drives the iOS app on a simulator with the Maestro flow shared with Android.",
-      "note": "UDID is a variable of the step, the last available iPhone simulator (ios.yml:74). No surface: Daodan's list has none for iOS.",
+      "note": "UDID is a variable of the step, the last available iPhone simulator (ios.yml:74).",
       "in_daodan": "not measured",
       "surface": "ios"
     },
@@ -549,7 +553,7 @@
         ]
       },
       "what": "Builds and installs the watch app on the connected watch.",
-      "note": "It installs and does not launch. No surface: Daodan's list has none for Wear OS.",
+      "note": "It installs and does not launch; the launcher activity is MainActivity (wearApp/src/main/AndroidManifest.xml:26). The surface android stands for Wear OS, which has none of its own.",
       "in_daodan": "not measured",
       "surface": "android"
     },
@@ -636,7 +640,6 @@
         ]
       },
       "what": "Starts the iOS app on the booted simulator.",
-      "note": "No surface: Daodan's list has none for iOS.",
       "in_daodan": "not measured",
       "surface": "ios"
     },
@@ -829,7 +832,7 @@
         ]
       },
       "what": "Starts the Ktor backend, with its Swagger UI at /docs.",
-      "note": "The README opens port 9090; the code listens on PORT or 8080.",
+      "note": "The README opens port 9090; the code listens on PORT or 8080. The classes are compiled for JVM 21, so the JDK 17 of the README (line 116) cannot run them.",
       "in_daodan": "not measured"
     },
     {
@@ -1053,6 +1056,30 @@
     },
     {
       "kind": "builds",
+      "unit": ":app",
+      "root": ".",
+      "argv": [
+        "./gradlew",
+        ":app:assembleRelease"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "app/build.gradle.kts:30",
+      "has": "getByName(\"release\")",
+      "needs": {
+        "tools": [
+          {
+            "name": "JDK 17",
+            "at": "app/build.gradle.kts:9"
+          }
+        ]
+      },
+      "what": "Builds the release APK of the Android app, minified and shrunk.",
+      "note": "The build type has no signing configuration, so the APK is not signed; assembleRelease is the task the Android plugin gives the build type, and no CI workflow runs it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
       "unit": ":wearApp",
       "root": ".",
       "argv": [
@@ -1076,6 +1103,54 @@
         ]
       },
       "what": "Builds the debug APK of the watch app.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": ":wearApp",
+      "root": ".",
+      "argv": [
+        "./gradlew",
+        ":wearApp:assembleRelease"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "wearApp/build.gradle.kts:37",
+      "has": "release {",
+      "needs": {
+        "tools": [
+          {
+            "name": "JDK 17",
+            "at": "wearApp/build.gradle.kts:7"
+          }
+        ]
+      },
+      "what": "Builds the release APK of the watch app, minified and shrunk.",
+      "note": "Signed with the debug key, for local tests of the release build (wearApp/build.gradle.kts:44); no CI workflow runs it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": ":wearApp",
+      "root": ".",
+      "argv": [
+        "./gradlew",
+        ":wearApp:assembleBenchmark"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "wearApp/build.gradle.kts:47",
+      "has": "create(\"benchmark\")",
+      "needs": {
+        "tools": [
+          {
+            "name": "JDK 17",
+            "at": "wearApp/build.gradle.kts:7"
+          }
+        ]
+      },
+      "what": "Builds the benchmark APK of the watch app: like the release one, not obfuscated.",
+      "note": "assembleBenchmark is the task the Android plugin gives the build type; the repository has no benchmark module that uses it. Signed with the debug key (wearApp/build.gradle.kts:56).",
       "in_daodan": "not measured"
     },
     {
@@ -1140,6 +1215,30 @@
         ]
       },
       "what": "Builds the production distribution of the web app, in compose-web/build/dist/wasmJs/productionExecutable.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": ":compose-desktop",
+      "root": ".",
+      "argv": [
+        "./gradlew",
+        ":compose-desktop:distZip"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "compose-desktop/build.gradle.kts:26",
+      "has": "distributions {",
+      "needs": {
+        "tools": [
+          {
+            "name": "JDK 17",
+            "at": "README.md:116"
+          }
+        ]
+      },
+      "what": "Packs the desktop app with its libraries and start scripts in a zip.",
+      "note": "distZip is a task of the application plugin; the build file leaves duplicate jars out so that it and distTar work. No CI workflow runs it.",
       "in_daodan": "not measured"
     },
     {
@@ -1254,7 +1353,7 @@
           }
         ]
       },
-      "what": "Builds the Windows native library and packs it with its C# bindings as the NuGet package PeopleInSpace.Kotlin, which the WinUI app needs.",
+      "what": "Builds the Windows native library and packs it with its C# bindings as the NuGet package PeopleInSpace.Kotlin, which the WinUI app needs. CI only uploads the package as the artifact peopleinspace-nuget (windows.yml:76) and publishes it to no registry.",
       "in_daodan": "not measured"
     },
     {
@@ -1315,6 +1414,9 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/windows.yml:72",
       "has": "dotnet build windows\\PeopleInSpace.Windows.sln",
+      "also_in": [
+        "windows/README.md:43"
+      ],
       "before": [
         {
           "root": ".",
@@ -1354,7 +1456,7 @@
           }
         ]
       },
-      "what": "Builds the WinUI solution in release for x64.",
+      "what": "Builds the WinUI solution in release for x64. The output is only uploaded as the CI artifact winui-build-output (windows.yml:83).",
       "in_daodan": "not measured"
     },
     {
@@ -1371,7 +1473,16 @@
       "configured_in": "backend/build.gradle.kts:53",
       "declared_in": "README.md:136",
       "has": "./gradlew :backend:shadowJar",
+      "needs": {
+        "tools": [
+          {
+            "name": "JDK 17",
+            "at": "README.md:116"
+          }
+        ]
+      },
       "what": "Builds the backend's fat jar, backend/build/libs/backend-all.jar.",
+      "note": "The jar holds classes for JVM 21 (backend/build.gradle.kts:14): it needs Java 21 to run.",
       "in_daodan": "not measured"
     },
     {
@@ -1388,8 +1499,40 @@
       "configured_in": "mcp-server/build.gradle.kts:27",
       "declared_in": "README.md:183",
       "has": "run gradle `shadowJar` task",
+      "needs": {
+        "tools": [
+          {
+            "name": "JDK 17",
+            "at": "mcp-server/build.gradle.kts:19"
+          }
+        ]
+      },
       "what": "Builds the MCP server's fat jar, mcp-server/build/libs/serverAll.jar.",
       "note": "The README writes the task in a sentence; from the root the same name also builds the backend's jar.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": ":mcp-server",
+      "root": ".",
+      "argv": [
+        "./gradlew",
+        ":mcp-server:distZip"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "mcp-server/build.gradle.kts:39",
+      "has": "distributions {",
+      "needs": {
+        "tools": [
+          {
+            "name": "JDK 17",
+            "at": "mcp-server/build.gradle.kts:19"
+          }
+        ]
+      },
+      "what": "Packs the MCP server with its libraries and start scripts in a zip.",
+      "note": "distZip is a task of the application plugin; the build file leaves duplicate jars out so that it and distTar work. No CI workflow runs it.",
       "in_daodan": "not measured"
     },
     {
@@ -1465,6 +1608,215 @@
     },
     {
       "kind": "prepares",
+      "unit": ":app",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "udevadm",
+        "trigger",
+        "--name-match=kvm"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/android.yml:57",
+      "has": "sudo udevadm trigger --name-match=kvm",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "echo",
+            "KERNEL==\"kvm\", GROUP=\"kvm\", MODE=\"0666\", OPTIONS+=\"static_node=kvm\"",
+            "|",
+            "sudo",
+            "tee",
+            "/etc/udev/rules.d/99-kvm4all.rules"
+          ],
+          "declared_in": ".github/workflows/android.yml:55"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "udevadm",
+            "control",
+            "--reload-rules"
+          ],
+          "declared_in": ".github/workflows/android.yml:56"
+        }
+      ],
+      "what": "Lets the CI user open /dev/kvm, so that the Android emulator is accelerated.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ":app",
+      "root": ".",
+      "argv": [
+        "curl",
+        "--fail",
+        "--location",
+        "--silent",
+        "--show-error",
+        "--retry",
+        "6",
+        "--retry-delay",
+        "30",
+        "--retry-all-errors",
+        "-o",
+        "$RUNNER_TEMP/maestro.zip",
+        "https://github.com/mobile-dev-inc/maestro/releases/download/cli-$MAESTRO_VERSION/maestro.zip"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/android.yml:67",
+      "has": "curl --fail --location --silent --show-error",
+      "needs": {
+        "env": [
+          {
+            "name": "MAESTRO_VERSION",
+            "at": ".github/workflows/android.yml:70"
+          }
+        ],
+        "tools": [
+          {
+            "name": "unzip",
+            "at": ".github/workflows/android.yml:71"
+          }
+        ]
+      },
+      "what": "Downloads the release of Maestro the interface test uses.",
+      "note": "The command goes on to line 70; the next lines of the step unpack the zip, copy it to $HOME/.maestro and put its bin folder on the path (lines 71 to 75).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ":app",
+      "root": ".",
+      "argv": [
+        "adb",
+        "install",
+        "app/build/outputs/apk/debug/app-debug.apk"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/android.yml:88",
+      "has": "adb install app/build/outputs/apk/debug/app-debug.apk",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "./gradlew",
+            ":app:assembleDebug"
+          ],
+          "declared_in": ".github/workflows/android.yml:60"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Android emulator, API 32 x86_64",
+            "at": ".github/workflows/android.yml:80"
+          }
+        ]
+      },
+      "what": "Installs the debug APK on the emulator before the Maestro flow.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "PeopleInSpaceSwiftUI",
+      "root": ".",
+      "argv": [
+        "curl",
+        "--fail",
+        "--location",
+        "--silent",
+        "--show-error",
+        "--retry",
+        "6",
+        "--retry-delay",
+        "30",
+        "--retry-all-errors",
+        "-o",
+        "$RUNNER_TEMP/maestro.zip",
+        "https://github.com/mobile-dev-inc/maestro/releases/download/cli-$MAESTRO_VERSION/maestro.zip"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ios.yml:57",
+      "has": "curl --fail --location --silent --show-error",
+      "needs": {
+        "env": [
+          {
+            "name": "MAESTRO_VERSION",
+            "at": ".github/workflows/ios.yml:60"
+          }
+        ],
+        "tools": [
+          {
+            "name": "unzip",
+            "at": ".github/workflows/ios.yml:61"
+          }
+        ]
+      },
+      "what": "Downloads the release of Maestro the interface test uses.",
+      "note": "The command goes on to line 60; the next lines of the step unpack the zip, copy it to $HOME/.maestro and put its bin folder on the path (lines 61 to 65).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "PeopleInSpaceSwiftUI",
+      "root": ".",
+      "argv": [
+        "xcrun",
+        "simctl",
+        "install",
+        "$UDID",
+        "build/dd/Build/Products/Debug-iphonesimulator/PeopleInSpaceSwiftUI.app"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ios.yml:77",
+      "has": "xcrun simctl install \"$UDID\"",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "xcrun",
+            "simctl",
+            "boot",
+            "$UDID"
+          ],
+          "declared_in": ".github/workflows/ios.yml:75"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "xcrun",
+            "simctl",
+            "bootstatus",
+            "$UDID"
+          ],
+          "declared_in": ".github/workflows/ios.yml:76"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "macOS 26",
+            "at": ".github/workflows/ios.yml:19"
+          }
+        ]
+      },
+      "what": "Installs the built iOS app on the booted simulator before the Maestro flow.",
+      "note": "UDID is a variable of the step (ios.yml:74).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
       "unit": "PeopleInSpace.Windows.WinUiApp",
       "root": ".",
       "argv": [
@@ -1476,6 +1828,9 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/windows.yml:69",
       "has": "dotnet restore windows\\PeopleInSpace.Windows.sln",
+      "also_in": [
+        "windows/README.md:42"
+      ],
       "before": [
         {
           "root": ".",
@@ -1776,6 +2131,171 @@
       "why": "The fat jar is started by java in app.yaml and JDWP is the JVM's documented way to attach a debugger.",
       "what": "Starts the backend's fat jar with a JDWP port.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": ":compose-web",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "JamesIves/github-pages-deploy-action@v4.9.0"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "configured_in": ".github/workflows/build-and-publish-web.yml:42",
+      "declared_in": ".github/workflows/build-and-publish-web.yml:38",
+      "has": "JamesIves/github-pages-deploy-action@v4.9.0",
+      "evidence": [
+        ".github/workflows/build-and-publish-web.yml:4",
+        ".github/workflows/build-and-publish-web.yml:7",
+        ".github/workflows/build-and-publish-web.yml:41",
+        ".github/workflows/build-and-publish-web.yml:42"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "./gradlew",
+            ":compose-web:wasmJsBrowserDistribution"
+          ],
+          "declared_in": ".github/workflows/build-and-publish-web.yml:29"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "sed",
+            "-i",
+            "s#\"/sql-wasm.wasm\"#\"sql-wasm.wasm\"#g",
+            "compose-web/build/dist/wasmJs/productionExecutable/*.js"
+          ],
+          "declared_in": ".github/workflows/build-and-publish-web.yml:35"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/build-and-publish-web.yml:40"
+          }
+        ]
+      },
+      "what": "Commits the production distribution of the Wasm web app to the gh-pages branch for GitHub Pages.",
+      "note": "Only by hand: the workflow starts with workflow_dispatch and never on a push.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": ":backend",
+      "root": ".",
+      "argv": [
+        "gcloud",
+        "app",
+        "deploy",
+        "backend/build/libs/backend-all.jar",
+        "--appyaml=backend/src/jvmMain/appengine/app.yaml"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "configured_in": "backend/src/jvmMain/appengine/app.yaml",
+      "declared_in": "README.md:137",
+      "has": "gcloud app deploy backend/build/libs/backend-all.jar --appyaml=backend/src/jvmMain/appengine/app.yaml",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "./gradlew",
+            ":backend:shadowJar"
+          ],
+          "declared_in": "README.md:136"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "gcloud",
+            "at": "README.md:137"
+          }
+        ],
+        "files": [
+          {
+            "name": "backend/build/libs/backend-all.jar, written by shadowJar",
+            "at": "README.md:137"
+          }
+        ]
+      },
+      "what": "Deploys the backend's fat jar to Google App Engine, as the service default on Java 21.",
+      "note": "No CI workflow deploys the backend.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ":compose-web",
+      "root": ".",
+      "argv": [
+        "sed",
+        "-i",
+        "s#\"/sql-wasm.wasm\"#\"sql-wasm.wasm\"#g",
+        "compose-web/build/dist/wasmJs/productionExecutable/*.js"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-and-publish-web.yml:35",
+      "has": "sed -i 's#\"/sql-wasm.wasm\"#\"sql-wasm.wasm\"#g' compose-web/build/dist/wasmJs/productionExecutable/*.js",
+      "what": "Makes the address of the SQLite wasm file relative in the built web files, so that the published site finds it.",
+      "in_daodan": "not measured",
+      "note": "The publication of the site is the next step of the workflow."
+    },
+    {
+      "kind": "checks",
+      "unit": ":common",
+      "root": ".",
+      "argv": [
+        "if",
+        "($entries",
+        "-notcontains",
+        "runtimes/win-x64/native/kn_peopleinspace_kotlin.dll)"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/windows.yml:64",
+      "has": "if ($entries -notcontains 'runtimes/win-x64/native/kn_peopleinspace_kotlin.dll')",
+      "what": "Fails when the NuGet package just built does not hold the native Windows library.",
+      "in_daodan": "not measured",
+      "note": "The PowerShell of the step finds the package and lists its files with tar first (lines 61 to 66)."
+    },
+    {
+      "kind": "maintains",
+      "unit": ":common",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "mikepenz/action-junit-report@v6"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/compose-ui-tests.yml:60",
+      "has": "mikepenz/action-junit-report@v6",
+      "what": "Publishes the results of the shared interface tests as a check of the commit.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": ":app",
+      "root": ".",
+      "argv": [
+        "./gradlew",
+        ":app:dependencyUpdates"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "app/build.gradle.kts:4",
+      "has": "com.github.ben-manes.versions",
+      "what": "Lists the dependencies that have a newer version.",
+      "in_daodan": "not measured",
+      "note": "The task comes from the Gradle versions plugin; no file of the project runs it."
     }
   ],
   "environment": [
@@ -1826,7 +2346,11 @@
         "builds",
         "prepares"
       ],
-      "read_in": "PeopleInSpaceSwiftUI/PeopleInSpaceSwiftUI.xcodeproj/project.pbxproj:276",
+      "read_in": [
+        "PeopleInSpaceSwiftUI/PeopleInSpaceSwiftUI.xcodeproj/project.pbxproj:259",
+        "PeopleInSpaceSwiftUI/PeopleInSpaceSwiftUI.xcodeproj/project.pbxproj:276",
+        "common/common.podspec:25"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [],
@@ -1842,7 +2366,7 @@
         "builds",
         "prepares"
       ],
-      "read_in": ".github/workflows/windows.yml:23",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1862,7 +2386,8 @@
         "PeopleInSpaceSwiftUI"
       ],
       "used_for": [
-        "tests"
+        "tests",
+        "prepares"
       ],
       "read_in": [
         ".github/workflows/android.yml:70",
@@ -1893,7 +2418,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/ios.yml:72",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1971,7 +2496,10 @@
         "prepares",
         "debug"
       ],
-      "read_in": "gradlew:120",
+      "read_in": [
+        "gradlew:120",
+        "gradlew.bat:42"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [],
@@ -1990,7 +2518,10 @@
         "prepares",
         "debug"
       ],
-      "read_in": "gradlew:242",
+      "read_in": [
+        "gradlew:242",
+        "gradlew.bat:78"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [],
@@ -2009,11 +2540,143 @@
         "prepares",
         "debug"
       ],
-      "read_in": "gradlew:242",
+      "read_in": [
+        "gradlew:242",
+        "gradlew.bat:78"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [],
       "what": "Options of the JVM for the Gradle wrapper."
+    },
+    {
+      "name": "GRADLE_USER_HOME",
+      "secret": false,
+      "units": [
+        "PeopleInSpace"
+      ],
+      "used_for": [
+        "tests",
+        "starts",
+        "builds",
+        "prepares",
+        "debug"
+      ],
+      "read_in": [
+        "gradle/wrapper/gradle-wrapper.properties:1",
+        "gradle/wrapper/gradle-wrapper.properties:8"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The folder where the Gradle wrapper keeps the downloaded Gradle distribution; the wrapper uses .gradle in the home folder without it."
+    },
+    {
+      "name": "DEBUG",
+      "secret": false,
+      "units": [
+        "PeopleInSpace"
+      ],
+      "used_for": [
+        "tests",
+        "starts",
+        "builds",
+        "prepares",
+        "debug"
+      ],
+      "read_in": "gradlew.bat:19",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "With any value the Windows wrapper echoes its commands."
+    },
+    {
+      "name": "SRCROOT",
+      "secret": false,
+      "units": [
+        "PeopleInSpaceSwiftUI"
+      ],
+      "used_for": [
+        "builds",
+        "prepares"
+      ],
+      "read_in": [
+        "PeopleInSpaceSwiftUI/PeopleInSpaceSwiftUI.xcodeproj/project.pbxproj:259",
+        "PeopleInSpaceSwiftUI/PeopleInSpaceSwiftUI.xcodeproj/project.pbxproj:276"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "The folder of the Xcode project, from which the build phase reaches the Gradle wrapper; Xcode sets it."
+    },
+    {
+      "name": "RUNNER_TEMP",
+      "secret": false,
+      "units": [
+        ":app",
+        "PeopleInSpaceSwiftUI"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": [
+        ".github/workflows/android.yml:69",
+        ".github/workflows/android.yml:71",
+        ".github/workflows/android.yml:73",
+        ".github/workflows/ios.yml:59",
+        ".github/workflows/ios.yml:61",
+        ".github/workflows/ios.yml:63"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "The temporary folder of the GitHub runner, where the Maestro archive is downloaded and unpacked."
+    },
+    {
+      "name": "HOME",
+      "secret": false,
+      "units": [
+        ":app",
+        "PeopleInSpaceSwiftUI"
+      ],
+      "used_for": [
+        "tests",
+        "prepares"
+      ],
+      "read_in": [
+        ".github/workflows/android.yml:72",
+        ".github/workflows/android.yml:73",
+        ".github/workflows/android.yml:74",
+        ".github/workflows/android.yml:75",
+        ".github/workflows/ios.yml:62",
+        ".github/workflows/ios.yml:63",
+        ".github/workflows/ios.yml:64",
+        ".github/workflows/ios.yml:65",
+        ".github/workflows/ios.yml:92"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "The home folder of the runner's user: Maestro is installed in its .maestro folder, and on iOS the crash reports are copied from it; the system sets it."
+    },
+    {
+      "name": "GITHUB_PATH",
+      "secret": false,
+      "units": [
+        ":app",
+        "PeopleInSpaceSwiftUI"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": [
+        ".github/workflows/android.yml:75",
+        ".github/workflows/ios.yml:65"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "The file of the GitHub runner that puts Maestro on the path of the next steps."
     }
   ],
   "logins": [],
@@ -2034,13 +2697,7 @@
       "class": "not_established",
       "unit": ":backend",
       "what": "Whether ./gradlew :backend:run names a task.",
-      "why": "The README writes it, but the module applies no application plugin and declares a JVM executable of the multiplatform plugin (backend/build.gradle.kts:16), whose run task has a name of its own: only a Gradle run can say what run resolves to."
-    },
-    {
-      "class": "not_established",
-      "unit": ":backend",
-      "what": "The JDK the backend needs.",
-      "why": "The README asks for JDK 17 (line 116), the module compiles for JVM 21 (backend/build.gradle.kts:14) with no toolchain, App Engine runs Java 21 (app.yaml:2), and no CI workflow builds or tests it."
+      "why": "The README writes it, but the module applies no application plugin and declares a JVM executable of the multiplatform plugin (backend/build.gradle.kts:16), whose run task has a name of its own. Gradle completes a shortened task name when only one task matches: only a Gradle run can say whether run resolves."
     },
     {
       "class": "not_established",
@@ -2052,7 +2709,19 @@
       "class": "not_established",
       "unit": ":common",
       "what": "The task syncFramework that common/common.podspec runs.",
-      "why": "The build file does not apply the CocoaPods plugin that gives the task: the podspec is a leftover."
+      "why": "The build file does not apply the CocoaPods plugin that gives the task: the podspec is a leftover. The variables only its script reads (PODS_TARGET_SRCROOT, KOTLIN_PROJECT_PATH, PLATFORM_NAME, ARCHS, CONFIGURATION, common.podspec:30 to 34) are for that reason not in environment."
+    },
+    {
+      "class": "not_established",
+      "unit": "PeopleInSpace",
+      "what": "Whether kotlinUpgradeYarnLock updates the lock file the repository tracks.",
+      "why": "The only tracked lock is kotlin-js-store/wasm/yarn.lock, kept by the separate Wasm yarn plugin the root build configures (build.gradle.kts:20), and no module has a JavaScript target. The task's name does not say Wasm and no file documents it: only a Gradle run can tell which lock it writes."
+    },
+    {
+      "class": "not_started",
+      "unit": ":common",
+      "what": "The console program common/src/jvmMain/kotlin/dev/johnoreilly/commom/Main.kt has no start command.",
+      "why": "The README names it among the targets (line 13), but the jvm target of common/build.gradle.kts (line 56) declares no executable and no script, CI job or document gives a command."
     },
     {
       "class": "not_established",
@@ -2071,30 +2740,6 @@
       "unit": ":compose-web",
       "what": "The settings of GitHub Pages.",
       "why": "The workflow pushes the branch gh-pages; whether and where it is served is in the settings of the repository on GitHub."
-    },
-    {
-      "class": "other_kind",
-      "unit": ":backend",
-      "what": "gcloud app deploy backend/build/libs/backend-all.jar --appyaml=backend/src/jvmMain/appengine/app.yaml (README.md:137).",
-      "why": "A release."
-    },
-    {
-      "class": "other_kind",
-      "unit": ":compose-web",
-      "what": "The sed that rewrites /sql-wasm.wasm in the built files (build-and-publish-web.yml:35) and the deploy to GitHub Pages (line 38).",
-      "why": "Steps of a release."
-    },
-    {
-      "class": "other_kind",
-      "unit": ":common",
-      "what": "The PowerShell check that the NuGet package holds runtimes/win-x64/native/kn_peopleinspace_kotlin.dll (windows.yml:61).",
-      "why": "A check of a build output in CI."
-    },
-    {
-      "class": "other_kind",
-      "unit": ":app",
-      "what": "The tasks of the Gradle versions plugin (app/build.gradle.kts:4).",
-      "why": "A report of dependency updates; no file runs it."
     },
     {
       "class": "no_tests",

@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "koel",
   "commit": "9ec40db3ca9b01a0822d11ad24591b70cc6aca63",
-  "made": "2026-11-29",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "tests",
@@ -238,6 +238,9 @@
       "grade": "dichiarato",
       "declared_in": "composer.json:123",
       "has": "@php artisan test --parallel",
+      "also_in": [
+        "docs/development.md:46"
+      ],
       "configured_in": "phpunit.xml.dist:4",
       "what": "The composer script test: the three PHPUnit suites, in parallel with ParaTest.",
       "note": "The script writes @php, Composer's word for the running PHP binary.",
@@ -328,7 +331,8 @@
       "declared_in": "package.json:21",
       "has": "\"test\": \"vp test\"",
       "also_in": [
-        "package.json:22"
+        "package.json:22",
+        "docs/development.md:53"
       ],
       "configured_in": "vite.config.ts:104",
       "what": "The scripts test and test:unit: Vitest through Vite+, watching.",
@@ -439,6 +443,10 @@
         ],
         "env": [
           {
+            "name": "DB_CONNECTION",
+            "at": ".github/workflows/test-proxy-auth-e2e.yml:75"
+          },
+          {
             "name": "KOEL_PLUS_LICENSE_KEY",
             "at": ".github/workflows/test-proxy-auth-e2e.yml:101"
           },
@@ -451,13 +459,47 @@
             "at": ".github/workflows/test-proxy-auth-e2e.yml:78"
           },
           {
+            "name": "PROXY_AUTH_PREFERRED_NAME_HEADER",
+            "at": ".github/workflows/test-proxy-auth-e2e.yml:79"
+          },
+          {
             "name": "PROXY_AUTH_ALLOW_LIST",
             "at": ".github/workflows/test-proxy-auth-e2e.yml:80"
+          },
+          {
+            "name": "CADDY_VERSION",
+            "at": ".github/workflows/test-proxy-auth-e2e.yml:116"
           }
         ]
       },
       "what": "End-to-end check of the reverse-proxy sign-in through Caddy, with the provisioned user read from SQLite.",
       "note": "The step is a shell script of several checks; this is its main request. The credentials written in the line are replaced by $PROXY_TEST_CREDENTIALS.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "koel/koel",
+      "root": ".",
+      "argv": [
+        "php",
+        "artisan",
+        "test",
+        "--compact"
+      ],
+      "runner": "phpunit",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "AGENTS.md:186",
+      "has": "php artisan test --compact",
+      "also_in": [
+        "AGENTS.md:104",
+        ".github/copilot-instructions.md:118",
+        ".github/copilot-instructions.md:200"
+      ],
+      "from_docs": true,
+      "configured_in": "phpunit.xml.dist:4",
+      "what": "Runs every PHPUnit suite with short output; a file or --filter=<test name> after it narrows the run.",
       "in_daodan": "not measured"
     },
     {
@@ -527,6 +569,9 @@
       "grade": "dichiarato",
       "declared_in": "composer.json:128",
       "has": "\"dev\": [",
+      "also_in": [
+        "docs/development.md:34"
+      ],
       "port": 8000,
       "port_in": ".env.example:4",
       "needs": {
@@ -641,6 +686,9 @@
       "grade": "dichiarato",
       "declared_in": "package.json:26",
       "has": "vitepress dev docs",
+      "also_in": [
+        "docs/development.md:64"
+      ],
       "port": 5173,
       "port_in": "docs/development.md:67",
       "what": "Development server of the documentation.",
@@ -753,6 +801,114 @@
       "in_daodan": "not measured"
     },
     {
+      "kind": "starts",
+      "unit": "koel/koel",
+      "interface": "Web player",
+      "surface": "web",
+      "root": ".",
+      "argv": [
+        "frankenphp",
+        "run"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/guide/running-with-frankenphp.md:45",
+      "has": "frankenphp run",
+      "from_docs": true,
+      "configured_in": "Caddyfile.example:21",
+      "port": 443,
+      "port_in": "docs/guide/running-with-frankenphp.md:48",
+      "needs": {
+        "tools": [
+          {
+            "name": "frankenphp",
+            "at": "docs/guide/running-with-frankenphp.md:27"
+          }
+        ],
+        "files": [
+          {
+            "name": "Caddyfile",
+            "at": "docs/guide/running-with-frankenphp.md:36"
+          }
+        ],
+        "commands": [
+          {
+            "name": "php artisan koel:init",
+            "at": "docs/cli-commands.md:208"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cp",
+            "Caddyfile.example",
+            "Caddyfile"
+          ],
+          "declared_in": "docs/guide/running-with-frankenphp.md:36"
+        }
+      ],
+      "what": "Serves the installed application with FrankenPHP, a web server with PHP inside, over HTTPS.",
+      "note": "Port 80 answers too and sends to HTTPS. Behind another proxy the page says to listen on 127.0.0.1:8001 without TLS.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "koel/koel",
+      "interface": "Web player",
+      "surface": "web",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "systemctl",
+        "enable",
+        "--now",
+        "koel"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/guide/running-with-frankenphp.md:104",
+      "has": "sudo systemctl enable --now koel",
+      "from_docs": true,
+      "configured_in": "docs/guide/running-with-frankenphp.md:91",
+      "port": 443,
+      "port_in": "docs/guide/running-with-frankenphp.md:48",
+      "platform": "linux",
+      "needs": {
+        "tools": [
+          {
+            "name": "frankenphp",
+            "at": "docs/guide/running-with-frankenphp.md:27"
+          }
+        ],
+        "files": [
+          {
+            "name": "/etc/systemd/system/koel.service, written by hand from the page",
+            "at": "docs/guide/running-with-frankenphp.md:80"
+          },
+          {
+            "name": "Caddyfile",
+            "at": "docs/guide/running-with-frankenphp.md:36"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "systemctl",
+            "daemon-reload"
+          ],
+          "declared_in": "docs/guide/running-with-frankenphp.md:103"
+        }
+      ],
+      "what": "Starts the same FrankenPHP server as a systemd service, now and at each boot.",
+      "note": "The unit file is only in the documentation page; the repository has no copy of it.",
+      "in_daodan": "not measured"
+    },
+    {
       "kind": "builds",
       "unit": "koel",
       "root": ".",
@@ -765,6 +921,10 @@
       "grade": "dichiarato",
       "declared_in": "package.json:24",
       "has": "vp build && pnpm run build:sw",
+      "also_in": [
+        "docs/development.md:52",
+        "docs/troubleshooting.md:32"
+      ],
       "configured_in": "vite.config.ts:93",
       "what": "Builds the player and the remote control, then the service worker.",
       "in_daodan": "not measured"
@@ -892,6 +1052,68 @@
       "in_daodan": "not measured"
     },
     {
+      "kind": "builds",
+      "whole_system": true,
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "zip",
+        "-r",
+        "/tmp/koel-${{ steps.get_version.outputs.VERSION }}.zip",
+        "koel/"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:51",
+      "has": "zip -r /tmp/koel-",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "php",
+            "artisan",
+            "koel:init",
+            "--no-interaction"
+          ],
+          "declared_in": ".github/workflows/release.yml:44"
+        }
+      ],
+      "what": "Packs the built application in the zip of the release.",
+      "note": "Runs in the parent folder of the checkout, after the step removed .git, node_modules, .env and the throw-away database.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "whole_system": true,
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "tar",
+        "-zcf",
+        "/tmp/koel-${{ steps.get_version.outputs.VERSION }}.tar.gz",
+        "koel/"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:52",
+      "has": "tar -zcf /tmp/koel-",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "php",
+            "artisan",
+            "koel:init",
+            "--no-interaction"
+          ],
+          "declared_in": ".github/workflows/release.yml:44"
+        }
+      ],
+      "what": "Packs the same folder in the tar.gz of the release.",
+      "note": "Runs in the parent folder of the checkout, like the zip.",
+      "in_daodan": "not measured"
+    },
+    {
       "kind": "prepares",
       "unit": "koel/koel",
       "targets": [
@@ -907,6 +1129,10 @@
       "grade": "dichiarato",
       "declared_in": "composer.json:122",
       "has": "@php scripts/koel-init.php",
+      "also_in": [
+        "docs/guide/getting-started.md:72",
+        "docs/guide/getting-started.md:148"
+      ],
       "interactive": true,
       "what": "composer koel:init, the install command: dependencies, then the installation wizard.",
       "in_daodan": "not measured"
@@ -1051,7 +1277,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "koel/koel",
       "root": ".",
       "argv": [
@@ -1070,7 +1296,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "koel/koel",
       "root": ".",
       "argv": [
@@ -1105,7 +1331,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "koel/koel",
       "root": ".",
       "argv": [
@@ -1209,21 +1435,25 @@
       "grade": "dichiarato",
       "declared_in": "docs/cli-commands.md:287",
       "has": "php artisan koel:scan",
+      "also_in": [
+        "docs/usage/music-discovery.md:90"
+      ],
       "from_docs": true,
       "configured_in": "app/Console/Commands/ScanCommand.php:24",
       "needs": {
-        "env": [
+        "commands": [
           {
-            "name": "MEDIA_PATH",
-            "at": "config/koel.php:8"
+            "name": "php artisan koel:storage:local",
+            "at": "docs/plus/cloud-storage-support.md:25"
           }
         ]
       },
       "what": "Fills the library from the media folder; only with local storage.",
+      "note": "The folder is the stored setting media_path, set in the web player or by koel:storage:local; without it the command asks for one (app/Console/Commands/ScanCommand.php:171). MEDIA_PATH is read by the installer only.",
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "koel/koel",
       "root": ".",
       "argv": [
@@ -1238,6 +1468,1150 @@
       "from_docs": true,
       "configured_in": "app/Console/Commands/ImportSearchableEntitiesCommand.php:22",
       "what": "Rebuilds the search index.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "koel/koel",
+      "root": ".",
+      "argv": [
+        "composer",
+        "install",
+        "--prefer-dist"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test-backend-sqlite.yml:46",
+      "has": "composer-options: --prefer-dist",
+      "also_in": [
+        ".github/workflows/test-backend-mariadb.yml:68",
+        ".github/workflows/test-backend-pgsql.yml:67",
+        ".github/workflows/test-proxy-auth-e2e.yml:56",
+        ".github/workflows/lint-backend.yml:43"
+      ],
+      "what": "Installs the PHP dependencies in the test and lint workflows.",
+      "note": "The action ramsey/composer-install runs it with these options.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "koel/koel",
+      "root": ".",
+      "argv": [
+        "composer",
+        "install",
+        "--prefer-dist",
+        "--no-dev",
+        "--optimize-autoloader"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:33",
+      "has": "--prefer-dist --no-dev --optimize-autoloader",
+      "what": "Installs the PHP dependencies that the release carries.",
+      "note": "The action ramsey/composer-install runs it with these options.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "koel/koel",
+      "root": ".",
+      "argv": [
+        "composer",
+        "install"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/development.md:27",
+      "has": "composer install",
+      "from_docs": true,
+      "also_in": [
+        "docs/troubleshooting.md:29"
+      ],
+      "what": "Installs the PHP dependencies; its hooks write .env and public/.htaccess when they are missing.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "koel",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "install"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/development.md:28",
+      "has": "pnpm install",
+      "from_docs": true,
+      "also_in": [
+        "docs/troubleshooting.md:32"
+      ],
+      "what": "Installs the front-end dependencies.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "koel/koel",
+      "root": ".",
+      "argv": [
+        "php",
+        "-r",
+        "if (!file_exists('.env')) copy('.env.example', '.env');"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "composer.json:106",
+      "has": "copy('.env.example', '.env')",
+      "what": "Composer hook after an install: makes the environment file from the template when there is none.",
+      "note": "The script writes @php, Composer's word for the running PHP binary.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "koel/koel",
+      "root": ".",
+      "argv": [
+        "php",
+        "-r",
+        "if (!file_exists('./public/.htaccess')) copy('.htaccess.example', './public/.htaccess');"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "composer.json:107",
+      "has": "copy('.htaccess.example', './public/.htaccess')",
+      "what": "Composer hook after an install: puts the Apache rules in public when there are none.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "koel/koel",
+      "root": ".",
+      "argv": [
+        "php",
+        "-r",
+        "copy('.env.example', '.env');"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "composer.json:117",
+      "has": "copy('.env.example', '.env')",
+      "what": "Composer hook of create-project: makes the environment file from the template.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "koel/koel",
+      "root": ".",
+      "argv": [
+        "php",
+        "artisan",
+        "config:clear"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/troubleshooting.md:38",
+      "has": "php artisan config:clear",
+      "from_docs": true,
+      "what": "Clears the cached configuration, so that a changed .env is read.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "koel/koel",
+      "root": ".",
+      "argv": [
+        "php",
+        "artisan",
+        "storage:link"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/environment-variables.md:38",
+      "has": "php artisan storage:link",
+      "from_docs": true,
+      "what": "Links public/storage to the storage folder; koel:init does it too.",
+      "note": "Needed by hand after moving LARAVEL_STORAGE_PATH or the old images.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "koel/koel",
+      "root": ".",
+      "argv": [
+        "php",
+        "artisan",
+        "koel:storage"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/cli-commands.md:322",
+      "has": "php artisan koel:storage",
+      "from_docs": true,
+      "interactive": true,
+      "configured_in": "app/Console/Commands/Storage/StorageCommand.php:11",
+      "what": "Asks which storage holds the songs, then runs the setup of that storage.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "koel/koel",
+      "root": ".",
+      "argv": [
+        "php",
+        "artisan",
+        "koel:storage:local"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/cli-commands.md:342",
+      "has": "php artisan koel:storage:local",
+      "from_docs": true,
+      "also_in": [
+        "docs/plus/cloud-storage-support.md:25"
+      ],
+      "interactive": true,
+      "configured_in": "app/Console/Commands/Storage/SetupLocalStorageCommand.php:16",
+      "what": "Asks for the media folder, stores it as a setting and selects the local storage in .env.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "koel/koel",
+      "root": ".",
+      "argv": [
+        "php",
+        "artisan",
+        "koel:storage:s3"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/cli-commands.md:352",
+      "has": "php artisan koel:storage:s3",
+      "from_docs": true,
+      "also_in": [
+        "docs/plus/cloud-storage-support.md:66"
+      ],
+      "interactive": true,
+      "configured_in": "app/Console/Commands/Storage/SetupS3StorageCommand.php:11",
+      "what": "Asks for the account of an S3 bucket, writes it in .env and tests an upload; Koel Plus only.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "koel/koel",
+      "root": ".",
+      "argv": [
+        "php",
+        "artisan",
+        "koel:storage:dropbox"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/cli-commands.md:332",
+      "has": "php artisan koel:storage:dropbox",
+      "from_docs": true,
+      "also_in": [
+        "docs/plus/cloud-storage-support.md:185"
+      ],
+      "interactive": true,
+      "configured_in": "app/Console/Commands/Storage/SetupDropboxStorageCommand.php:14",
+      "what": "Asks for a Dropbox app and its access code, writes them in .env and tests an upload; Koel Plus only.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "koel/koel",
+      "root": ".",
+      "argv": [
+        "php",
+        "artisan",
+        "koel:storage:webdav"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/cli-commands.md:362",
+      "has": "php artisan koel:storage:webdav",
+      "from_docs": true,
+      "also_in": [
+        "docs/plus/cloud-storage-support.md:206"
+      ],
+      "interactive": true,
+      "configured_in": "app/Console/Commands/Storage/SetupWebDAVStorageCommand.php:12",
+      "what": "Asks for the account of a WebDAV server, writes it in .env and tests an upload; Koel Plus only.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "koel/koel",
+      "root": ".",
+      "argv": [
+        "php",
+        "artisan",
+        "koel:license:activate",
+        "<key>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/cli-commands.md:231",
+      "has": "php artisan koel:license:activate <key>",
+      "from_docs": true,
+      "also_in": [
+        "docs/plus/purchase-activation.md:46",
+        ".github/workflows/test-proxy-auth-e2e.yml:109"
+      ],
+      "configured_in": "app/Console/Commands/ActivateLicenseCommand.php:11",
+      "what": "Activates a Koel Plus license, which opens the Plus features.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "koel/koel",
+      "root": ".",
+      "argv": [
+        "php",
+        "artisan",
+        "koel:scheduler:install"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/cli-commands.md:389",
+      "has": "php artisan koel:scheduler:install",
+      "from_docs": true,
+      "configured_in": "app/Console/Commands/InstallSchedulerCommand.php:12",
+      "what": "Adds the cron entry that runs schedule:run every minute; koel:init does it too.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "koel/koel",
+      "root": ".",
+      "argv": [
+        "php",
+        "artisan",
+        "koel:extract-folders"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/cli-commands.md:134",
+      "has": "php artisan koel:extract-folders",
+      "from_docs": true,
+      "configured_in": "app/Console/Commands/ExtractFoldersCommand.php:13",
+      "what": "Builds the folder tree of songs that are already in the library, once, for the media browser.",
+      "note": "Local storage only; later scans keep the folders up to date.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "koel/koel",
+      "root": ".",
+      "argv": [
+        "php",
+        "artisan",
+        "koel:generate-small-covers"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/cli-commands.md:198",
+      "has": "php artisan koel:generate-small-covers",
+      "from_docs": true,
+      "configured_in": "app/Console/Commands/GenerateSmallCoversCommand.php:11",
+      "what": "Makes the small covers of albums that had one before an upgrade, once.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "koel/koel",
+      "root": ".",
+      "argv": [
+        "php",
+        "artisan",
+        "koel:fill-file-sizes"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/cli-commands.md:186",
+      "has": "php artisan koel:fill-file-sizes",
+      "from_docs": true,
+      "configured_in": "app/Console/Commands/FillFileSizesCommand.php:12",
+      "what": "Fills the missing file sizes that the statistics add up.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "koel/koel",
+      "root": ".",
+      "argv": [
+        "php",
+        "artisan",
+        "koel:create-song-previews"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/cli-commands.md:113",
+      "has": "php artisan koel:create-song-previews",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "ffmpeg",
+            "at": "docs/usage/ffmpeg.md:25"
+          }
+        ]
+      },
+      "configured_in": "app/Console/Commands/CreateSongPreviewsCommand.php:13",
+      "what": "Makes the 30-second previews that embeds in preview mode play.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "koel/koel",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "apt",
+        "install",
+        "ffmpeg"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/usage/ffmpeg.md:25",
+      "has": "sudo apt install ffmpeg",
+      "from_docs": true,
+      "platform": "linux",
+      "what": "Installs FFmpeg, which transcoding, audio analysis and previews need.",
+      "note": "Optional. On macOS the page gives brew install ffmpeg (line 31).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "whole_system": true,
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "php",
+        "artisan",
+        "koel:release"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "AGENTS.md:316",
+      "has": "php artisan koel:release",
+      "also_in": [
+        "AGENTS.md:317"
+      ],
+      "from_docs": true,
+      "configured_in": "app/Console/Commands/ReleaseCommand.php:20",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "git, with push rights on the repository",
+            "at": "app/Console/Commands/ReleaseCommand.php:65"
+          }
+        ]
+      },
+      "what": "Releases a new version: writes .version, commits, pushes, tags, moves the latest tag and merges into the release branch.",
+      "note": "Runs from a clean master branch. A version or patch, minor or major as argument skips the question. The pushed tag starts release.yml.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65",
+        "job": "build",
+        "step": 9
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:55",
+      "has": "softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65",
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_REF",
+            "at": ".github/workflows/release.yml:20"
+          },
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/release.yml:57"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "php",
+            "artisan",
+            "koel:init",
+            "--no-interaction"
+          ],
+          "declared_in": ".github/workflows/release.yml:44"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "zip",
+            "-r",
+            "/tmp/koel-${{ steps.get_version.outputs.VERSION }}.zip",
+            "koel/"
+          ],
+          "declared_in": ".github/workflows/release.yml:51"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "tar",
+            "-zcf",
+            "/tmp/koel-${{ steps.get_version.outputs.VERSION }}.tar.gz",
+            "koel/"
+          ],
+          "declared_in": ".github/workflows/release.yml:52"
+        }
+      ],
+      "what": "Creates the GitHub release of a v* tag as a draft, with the zip and the tar.gz of the built application.",
+      "note": "The maintainers publish the draft by hand; the tag comes from php artisan koel:release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "koel/koel",
+      "root": ".",
+      "argv": [
+        "composer",
+        "run-script",
+        "post-autoload-dump"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "composer.json:99",
+      "has": "\"post-autoload-dump\"",
+      "what": "Run Laravel autoload and discovery hooks.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "php",
+            "at": "composer.json:99"
+          },
+          {
+            "name": "composer",
+            "at": "composer.json:99"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "koel/koel",
+      "root": ".",
+      "argv": [
+        "composer",
+        "run-script",
+        "post-install-cmd"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "composer.json:103",
+      "has": "\"post-install-cmd\"",
+      "what": "Clear compiled caches and run the post-install setup.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "php",
+            "at": "composer.json:103"
+          },
+          {
+            "name": "composer",
+            "at": "composer.json:103"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "maintains",
+      "unit": "koel/koel",
+      "root": ".",
+      "argv": [
+        "composer",
+        "run-script",
+        "pre-update-cmd"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "composer.json:109",
+      "has": "\"pre-update-cmd\"",
+      "what": "Clear compiled files before an update.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "php",
+            "at": "composer.json:109"
+          },
+          {
+            "name": "composer",
+            "at": "composer.json:109"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "maintains",
+      "unit": "koel/koel",
+      "root": ".",
+      "argv": [
+        "composer",
+        "run-script",
+        "post-update-cmd"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "composer.json:112",
+      "has": "\"post-update-cmd\"",
+      "what": "Clears the application cache and updates the agent guidelines of Laravel Boost, as Composer does after an update.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "php",
+            "at": "composer.json:112"
+          },
+          {
+            "name": "composer",
+            "at": "composer.json:112"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "koel/koel",
+      "root": ".",
+      "argv": [
+        "composer",
+        "run-script",
+        "post-root-package-install"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "composer.json:116",
+      "has": "\"post-root-package-install\"",
+      "what": "Copy the environment template when installing the root package.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "php",
+            "at": "composer.json:116"
+          },
+          {
+            "name": "composer",
+            "at": "composer.json:116"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "koel/koel",
+      "root": ".",
+      "argv": [
+        "composer",
+        "run-script",
+        "post-create-project-cmd"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "composer.json:119",
+      "has": "\"post-create-project-cmd\"",
+      "what": "Generate the Laravel application key after creating the project.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "php",
+            "at": "composer.json:119"
+          },
+          {
+            "name": "composer",
+            "at": "composer.json:119"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "checks",
+      "unit": "koel/koel",
+      "root": ".",
+      "argv": [
+        "mago",
+        "format",
+        "--check"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "composer.json:124",
+      "has": "mago format --check",
+      "also_in": [
+        ".github/workflows/lint-backend.yml:45"
+      ],
+      "what": "Checks the format of the PHP sources with Mago.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "koel/koel",
+      "root": ".",
+      "argv": [
+        "mago",
+        "format"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "composer.json:125",
+      "has": "mago format",
+      "what": "Formats the PHP sources with Mago.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "koel/koel",
+      "root": ".",
+      "argv": [
+        "mago",
+        "lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "composer.json:126",
+      "has": "mago lint",
+      "also_in": [
+        ".github/workflows/lint-backend.yml:47"
+      ],
+      "what": "Lints the PHP sources with Mago.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "koel/koel",
+      "root": ".",
+      "argv": [
+        "phpstan",
+        "analyse",
+        "--memory-limit",
+        "1G",
+        "--configuration",
+        "phpstan.neon.dist",
+        "--ansi"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "composer.json:127",
+      "has": "phpstan analyse --memory-limit 1G --configuration phpstan.neon.dist --ansi",
+      "also_in": [
+        ".github/workflows/lint-backend.yml:49"
+      ],
+      "what": "Analyses the types of the PHP sources with PHPStan.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "koel/koel",
+      "root": ".",
+      "argv": [
+        "php",
+        "artisan",
+        "boost:mcp"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".vscode/mcp.json:7",
+      "has": "\"boost:mcp\"",
+      "also_in": [
+        ".mcp.json:7",
+        ".cursor/mcp.json:7",
+        ".junie/mcp/mcp.json:7"
+      ],
+      "what": "Starts the Laravel Boost server through which a coding agent asks the application for its data, logs and documentation.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "koel/koel",
+      "root": ".",
+      "argv": [
+        "php",
+        "artisan",
+        "koel:doctor"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/cli-commands.md:123",
+      "has": "php artisan koel:doctor",
+      "from_docs": true,
+      "also_in": [
+        "docs/troubleshooting.md:47",
+        "docs/usage/ffmpeg.md:56"
+      ],
+      "what": "Checks the setup of an installation and says what does not work.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "koel/koel",
+      "root": ".",
+      "argv": [
+        "php",
+        "artisan",
+        "koel:prune"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/cli-commands.md:277",
+      "has": "php artisan koel:prune",
+      "from_docs": true,
+      "also_in": [
+        "routes/console.php:9"
+      ],
+      "what": "Deletes the artists and albums without songs.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "koel/koel",
+      "root": ".",
+      "argv": [
+        "php",
+        "artisan",
+        "koel:clean-up-temp-files"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/cli-commands.md:97",
+      "has": "php artisan koel:clean-up-temp-files",
+      "from_docs": true,
+      "also_in": [
+        "routes/console.php:13"
+      ],
+      "what": "Deletes the temporary files older than a day, or than the age given.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "koel/koel",
+      "root": ".",
+      "argv": [
+        "php",
+        "artisan",
+        "koel:clean-up-duplicate-uploads"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "routes/console.php:14",
+      "has": "koel:clean-up-duplicate-uploads",
+      "what": "Deletes the old entries of duplicate uploads and their files, every day.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "koel/koel",
+      "root": ".",
+      "argv": [
+        "php",
+        "artisan",
+        "koel:podcasts:sync"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/cli-commands.md:267",
+      "has": "php artisan koel:podcasts:sync",
+      "from_docs": true,
+      "what": "Takes the new episodes of the podcasts in the library.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "koel/koel",
+      "root": ".",
+      "argv": [
+        "php",
+        "artisan",
+        "koel:fetch-artwork"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/cli-commands.md:153",
+      "has": "php artisan koel:fetch-artwork",
+      "from_docs": true,
+      "also_in": [
+        "docs/cli-commands.md:155"
+      ],
+      "what": "Looks for the missing pictures of the artists and albums in the library.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "koel/koel",
+      "root": ".",
+      "argv": [
+        "php",
+        "artisan",
+        "koel:fetch-mbids"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/cli-commands.md:176",
+      "has": "php artisan koel:fetch-mbids",
+      "from_docs": true,
+      "what": "Looks for the missing MusicBrainz identifiers of the albums, artists and songs.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "koel/koel",
+      "root": ".",
+      "argv": [
+        "php",
+        "artisan",
+        "koel:tags:collect"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/cli-commands.md:376",
+      "has": "php artisan koel:tags:collect",
+      "from_docs": true,
+      "what": "Reads more tags from the files of the songs already in the library.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "koel/koel",
+      "root": ".",
+      "argv": [
+        "php",
+        "artisan",
+        "koel:admin:change-password",
+        "[<email>]"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/cli-commands.md:56",
+      "has": "php artisan koel:admin:change-password [<email>]",
+      "from_docs": true,
+      "also_in": [
+        "docs/usage/user-management.md:37"
+      ],
+      "what": "Changes the password of a user, the default administrator when no address is given.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "koel/koel",
+      "root": ".",
+      "argv": [
+        "php",
+        "artisan",
+        "koel:admin:set-user-role",
+        "<email>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/cli-commands.md:71",
+      "has": "php artisan koel:admin:set-user-role <email>",
+      "from_docs": true,
+      "what": "Changes the role of a user.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "koel/koel",
+      "root": ".",
+      "argv": [
+        "php",
+        "artisan",
+        "koel:license:status"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/cli-commands.md:257",
+      "has": "php artisan koel:license:status",
+      "from_docs": true,
+      "what": "Shows the state of the Koel Plus license.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "koel/koel",
+      "root": ".",
+      "argv": [
+        "php",
+        "artisan",
+        "koel:license:deactivate"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/cli-commands.md:247",
+      "has": "php artisan koel:license:deactivate",
+      "from_docs": true,
+      "also_in": [
+        "docs/plus/purchase-activation.md:67",
+        ".github/workflows/test-proxy-auth-e2e.yml:208"
+      ],
+      "what": "Deactivates the Koel Plus license of the installation.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "koel/koel",
+      "root": ".",
+      "argv": [
+        "php",
+        "artisan",
+        "koel:subsonic:apikey",
+        "{email}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "app/Console/Commands/Subsonic/ShowApiKeyCommand.php:10",
+      "has": "koel:subsonic:apikey {email}",
+      "what": "Shows the Subsonic API key of a user.",
+      "in_daodan": "not measured",
+      "note": "It prints a credential."
+    },
+    {
+      "kind": "maintains",
+      "unit": "koel/koel",
+      "root": ".",
+      "argv": [
+        "php",
+        "artisan",
+        "koel:announce-update"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/cli-commands.md:86",
+      "has": "php artisan koel:announce-update",
+      "from_docs": true,
+      "what": "Tells the open tabs of Koel that a new version has been deployed.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "koel",
+      "root": ".",
+      "argv": [
+        "vp",
+        "check",
+        "resources/assets"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:18",
+      "has": "vp check resources/assets",
+      "also_in": [
+        ".github/workflows/lint-frontend.yml:48",
+        "AGENTS.md:377"
+      ],
+      "what": "Checks the format and the lint of the front end with Vite+; the type check of Vite+ is not enabled in vite.config.ts.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "koel",
+      "root": ".",
+      "argv": [
+        "vp",
+        "check",
+        "--fix",
+        "resources/assets"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:19",
+      "has": "vp check --fix resources/assets",
+      "what": "Checks the front end with Vite+ and rewrites what it can correct.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "koel",
+      "root": ".",
+      "argv": [
+        "vue-tsc",
+        "--noEmit",
+        "-p",
+        "resources/assets/tsconfig.typecheck.json"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:20",
+      "has": "vue-tsc --noEmit -p resources/assets/tsconfig.typecheck.json",
+      "also_in": [
+        ".github/workflows/lint-frontend.yml:50"
+      ],
+      "what": "Checks the types of the front end with vue-tsc.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "koel",
+      "root": ".",
+      "argv": [
+        "vp",
+        "staged"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".vite-hooks/pre-commit:1",
+      "has": "vp staged",
+      "what": "Before each commit, checks the format of the staged PHP files with Mago, and checks the staged front-end files with Vite+ and writes the fixes.",
+      "in_daodan": "not measured",
+      "note": "It runs as a Git hook and rewrites the staged front-end files."
+    },
+    {
+      "kind": "checks",
+      "unit": "koel",
+      "root": ".",
+      "argv": [
+        "npx",
+        "--no",
+        "--",
+        "commitlint",
+        "--edit",
+        "$1"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".vite-hooks/commit-msg:1",
+      "has": "npx --no -- commitlint --edit $1",
+      "what": "Checks that the message of a commit follows the rules of the project.",
+      "in_daodan": "not measured",
+      "note": "It runs as a Git hook."
+    },
+    {
+      "kind": "checks",
+      "unit": "koel",
+      "root": ".",
+      "argv": [
+        "bash",
+        "docs/.vitepress/check-frontmatter.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/.vitepress/check-frontmatter.sh:3",
+      "has": "bash docs/.vitepress/check-frontmatter.sh",
+      "also_in": [
+        "docs/AGENTS.md:4"
+      ],
+      "what": "Checks that each page of the documentation has a description.",
       "in_daodan": "not measured"
     }
   ],
@@ -1283,7 +2657,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml.dist:16",
           "how": "literal"
         }
@@ -1331,7 +2705,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml.dist:18",
           "how": "literal"
         }
@@ -1400,12 +2774,12 @@
           "how": "empty"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml.dist:19",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "code",
           "at": "app/Console/Commands/InitCommand.php:152",
           "how": "variable"
         }
@@ -1496,7 +2870,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/unit-frontend.yml:25",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1511,7 +2885,7 @@
           "how": "literal"
         }
       ],
-      "what": "Lets the Laravel Vite plugin run in CI."
+      "what": "Lets the Laravel Vite plugin run in CI. The plugin, in Vite, reads it."
     },
     {
       "name": "COMPOSER_PROCESS_TIMEOUT",
@@ -1522,7 +2896,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/test-backend-sqlite.yml:52",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1542,7 +2916,7 @@
           "how": "literal"
         }
       ],
-      "what": "Timeout of the composer script."
+      "what": "Timeout of the composer script. Composer reads it."
     },
     {
       "name": "CADDY_VERSION",
@@ -1621,7 +2995,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/test-backend-mariadb.yml:37",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -1631,7 +3005,7 @@
           "how": "literal"
         }
       ],
-      "what": "Database of the MariaDB test container."
+      "what": "Database of the MariaDB test container. The mariadb image reads it."
     },
     {
       "name": "MYSQL_USER",
@@ -1640,7 +3014,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/test-backend-mariadb.yml:38",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -1650,7 +3024,7 @@
           "how": "literal"
         }
       ],
-      "what": "User of the MariaDB test container."
+      "what": "User of the MariaDB test container. The mariadb image reads it."
     },
     {
       "name": "MYSQL_PASSWORD",
@@ -1659,7 +3033,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/test-backend-mariadb.yml:39",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -1669,7 +3043,7 @@
           "how": "literal"
         }
       ],
-      "what": "Password of the MariaDB test container."
+      "what": "Password of the MariaDB test container. The mariadb image reads it."
     },
     {
       "name": "MYSQL_ROOT_PASSWORD",
@@ -1678,7 +3052,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/test-backend-mariadb.yml:40",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -1688,7 +3062,7 @@
           "how": "literal"
         }
       ],
-      "what": "Root password of the MariaDB test container."
+      "what": "Root password of the MariaDB test container. The mariadb image reads it."
     },
     {
       "name": "POSTGRES_DB",
@@ -1697,7 +3071,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/test-backend-pgsql.yml:37",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -1707,7 +3081,7 @@
           "how": "literal"
         }
       ],
-      "what": "Database of the PostgreSQL test container."
+      "what": "Database of the PostgreSQL test container. The postgres image reads it."
     },
     {
       "name": "POSTGRES_USER",
@@ -1716,7 +3090,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/test-backend-pgsql.yml:38",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -1726,7 +3100,7 @@
           "how": "literal"
         }
       ],
-      "what": "User of the PostgreSQL test container."
+      "what": "User of the PostgreSQL test container. The postgres image reads it."
     },
     {
       "name": "POSTGRES_PASSWORD",
@@ -1735,7 +3109,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/test-backend-pgsql.yml:39",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -1745,7 +3119,7 @@
           "how": "literal"
         }
       ],
-      "what": "Password of the PostgreSQL test container."
+      "what": "Password of the PostgreSQL test container. The postgres image reads it."
     },
     {
       "name": "DB_CONNECTION",
@@ -1756,7 +3130,8 @@
       "used_for": [
         "starts",
         "tests",
-        "prepares"
+        "prepares",
+        "builds"
       ],
       "read_in": [
         "config/database.php:17",
@@ -1787,9 +3162,24 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml.dist:27",
           "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:42",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:47",
+          "how": "literal"
+        },
+        {
+          "where": "code",
+          "at": "app/Console/Commands/InitCommand.php:172",
+          "how": "variable"
         }
       ],
       "what": "Database connection."
@@ -1809,6 +3199,8 @@
         "config/database.php:65",
         "config/database.php:86",
         "config/database.php:107",
+        "config/database.php:121",
+        "config/database.php:136",
         "config/database.php:149"
       ],
       "required": false,
@@ -1828,6 +3220,11 @@
           "where": "ci",
           "at": ".github/workflows/test-backend-pgsql.yml:49",
           "how": "literal"
+        },
+        {
+          "where": "code",
+          "at": "app/Console/Commands/InitCommand.php:186",
+          "how": "variable"
         }
       ],
       "what": "Database host."
@@ -1845,7 +3242,11 @@
       ],
       "read_in": [
         "config/database.php:66",
-        "config/database.php:108"
+        "config/database.php:87",
+        "config/database.php:108",
+        "config/database.php:122",
+        "config/database.php:137",
+        "config/database.php:150"
       ],
       "required": false,
       "default_in": "config/database.php:66",
@@ -1864,6 +3265,11 @@
           "where": "ci",
           "at": ".github/workflows/test-backend-pgsql.yml:50",
           "how": "literal"
+        },
+        {
+          "where": "code",
+          "at": "app/Console/Commands/InitCommand.php:187",
+          "how": "variable"
         }
       ],
       "what": "Database port."
@@ -1877,13 +3283,19 @@
       "used_for": [
         "starts",
         "tests",
-        "prepares"
+        "prepares",
+        "builds"
       ],
       "read_in": [
         "config/database.php:39",
+        "config/database.php:52",
         "config/database.php:58",
         "config/database.php:67",
-        "config/database.php:109"
+        "config/database.php:88",
+        "config/database.php:109",
+        "config/database.php:123",
+        "config/database.php:138",
+        "config/database.php:151"
       ],
       "required": false,
       "default_in": "config/database.php:67",
@@ -1904,9 +3316,29 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml.dist:28",
           "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:43",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:48",
+          "how": "literal"
+        },
+        {
+          "where": "code",
+          "at": "app/Console/Commands/InitCommand.php:184",
+          "how": "variable"
+        },
+        {
+          "where": "code",
+          "at": "app/Console/Commands/InitCommand.php:188",
+          "how": "variable"
         }
       ],
       "what": "Database name, or the SQLite file."
@@ -1924,7 +3356,11 @@
       ],
       "read_in": [
         "config/database.php:68",
-        "config/database.php:110"
+        "config/database.php:89",
+        "config/database.php:110",
+        "config/database.php:124",
+        "config/database.php:139",
+        "config/database.php:152"
       ],
       "required": false,
       "default_in": "config/database.php:68",
@@ -1943,6 +3379,11 @@
           "where": "ci",
           "at": ".github/workflows/test-backend-pgsql.yml:52",
           "how": "literal"
+        },
+        {
+          "where": "code",
+          "at": "app/Console/Commands/InitCommand.php:189",
+          "how": "variable"
         }
       ],
       "what": "Database user."
@@ -1962,6 +3403,8 @@
         "config/database.php:69",
         "config/database.php:90",
         "config/database.php:111",
+        "config/database.php:125",
+        "config/database.php:140",
         "config/database.php:153"
       ],
       "required": false,
@@ -1981,6 +3424,11 @@
           "where": "ci",
           "at": ".github/workflows/test-backend-pgsql.yml:53",
           "how": "literal"
+        },
+        {
+          "where": "code",
+          "at": "app/Console/Commands/InitCommand.php:190",
+          "how": "variable"
         }
       ],
       "what": "Database password."
@@ -2210,6 +3658,7 @@
       ],
       "read_in": [
         "config/database.php:195",
+        "config/database.php:204",
         "config/reverb.php:45"
       ],
       "required": false,
@@ -2311,7 +3760,8 @@
       ],
       "used_for": [
         "starts",
-        "tests"
+        "tests",
+        "prepares"
       ],
       "read_in": "config/koel.php:6",
       "required": false,
@@ -2323,8 +3773,53 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml.dist:20",
+          "how": "literal"
+        },
+        {
+          "where": "code",
+          "at": "app/Console/Commands/Storage/SetupLocalStorageCommand.php:32",
+          "how": "literal"
+        },
+        {
+          "where": "code",
+          "at": "app/Console/Commands/Storage/SetupS3StorageCommand.php:22",
+          "how": "literal"
+        },
+        {
+          "where": "code",
+          "at": "app/Console/Commands/Storage/SetupDropboxStorageCommand.php:27",
+          "how": "literal"
+        },
+        {
+          "where": "code",
+          "at": "app/Console/Commands/Storage/SetupWebDAVStorageCommand.php:23",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/plus/cloud-storage-support.md:36",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/plus/cloud-storage-support.md:78",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/plus/cloud-storage-support.md:146",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/plus/cloud-storage-support.md:167",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/plus/cloud-storage-support.md:218",
           "how": "literal"
         }
       ],
@@ -2382,7 +3877,10 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "docs/environment-variables.md:24",
+      "read_in": [
+        "config/filesystems.php:64",
+        "config/logging.php:39"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2401,7 +3899,8 @@
         "koel/koel"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "prepares"
       ],
       "read_in": [
         "config/filesystems.php:51",
@@ -2416,6 +3915,26 @@
           "where": "template",
           "at": ".env.example:68",
           "how": "empty"
+        },
+        {
+          "where": "code",
+          "at": "app/Console/Commands/Storage/SetupS3StorageCommand.php:23",
+          "how": "variable"
+        },
+        {
+          "where": "docs",
+          "at": "docs/plus/cloud-storage-support.md:80",
+          "how": "empty"
+        },
+        {
+          "where": "docs",
+          "at": "docs/plus/cloud-storage-support.md:148",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/plus/cloud-storage-support.md:169",
+          "how": "literal"
         }
       ],
       "what": "S3 access key."
@@ -2427,7 +3946,8 @@
         "koel/koel"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "prepares"
       ],
       "read_in": [
         "config/filesystems.php:52",
@@ -2442,6 +3962,26 @@
           "where": "template",
           "at": ".env.example:69",
           "how": "empty"
+        },
+        {
+          "where": "code",
+          "at": "app/Console/Commands/Storage/SetupS3StorageCommand.php:24",
+          "how": "variable"
+        },
+        {
+          "where": "docs",
+          "at": "docs/plus/cloud-storage-support.md:81",
+          "how": "empty"
+        },
+        {
+          "where": "docs",
+          "at": "docs/plus/cloud-storage-support.md:149",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/plus/cloud-storage-support.md:170",
+          "how": "literal"
         }
       ],
       "what": "S3 secret key."
@@ -2454,7 +3994,8 @@
       ],
       "used_for": [
         "starts",
-        "tests"
+        "tests",
+        "prepares"
       ],
       "read_in": [
         "config/filesystems.php:53",
@@ -2469,8 +4010,28 @@
           "how": "empty"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml.dist:39",
+          "how": "literal"
+        },
+        {
+          "where": "code",
+          "at": "app/Console/Commands/Storage/SetupS3StorageCommand.php:29",
+          "how": "variable"
+        },
+        {
+          "where": "docs",
+          "at": "docs/plus/cloud-storage-support.md:82",
+          "how": "empty"
+        },
+        {
+          "where": "docs",
+          "at": "docs/plus/cloud-storage-support.md:150",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/plus/cloud-storage-support.md:171",
           "how": "literal"
         }
       ],
@@ -2483,7 +4044,8 @@
         "koel/koel"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "prepares"
       ],
       "read_in": [
         "config/filesystems.php:55",
@@ -2496,6 +4058,26 @@
           "where": "template",
           "at": ".env.example:72",
           "how": "empty"
+        },
+        {
+          "where": "code",
+          "at": "app/Console/Commands/Storage/SetupS3StorageCommand.php:30",
+          "how": "variable"
+        },
+        {
+          "where": "docs",
+          "at": "docs/plus/cloud-storage-support.md:83",
+          "how": "empty"
+        },
+        {
+          "where": "docs",
+          "at": "docs/plus/cloud-storage-support.md:151",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/plus/cloud-storage-support.md:172",
+          "how": "literal"
         }
       ],
       "what": "Endpoint of an S3-compatible service."
@@ -2508,7 +4090,8 @@
       ],
       "used_for": [
         "starts",
-        "tests"
+        "tests",
+        "prepares"
       ],
       "read_in": [
         "config/filesystems.php:54",
@@ -2524,8 +4107,28 @@
           "how": "empty"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml.dist:40",
+          "how": "literal"
+        },
+        {
+          "where": "code",
+          "at": "app/Console/Commands/Storage/SetupS3StorageCommand.php:31",
+          "how": "variable"
+        },
+        {
+          "where": "docs",
+          "at": "docs/plus/cloud-storage-support.md:84",
+          "how": "empty"
+        },
+        {
+          "where": "docs",
+          "at": "docs/plus/cloud-storage-support.md:152",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/plus/cloud-storage-support.md:173",
           "how": "literal"
         }
       ],
@@ -2607,7 +4210,8 @@
         "koel/koel"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "prepares"
       ],
       "read_in": "config/filesystems.php:97",
       "required": false,
@@ -2618,6 +4222,11 @@
           "where": "template",
           "at": ".env.example:83",
           "how": "empty"
+        },
+        {
+          "where": "code",
+          "at": "app/Console/Commands/Storage/SetupDropboxStorageCommand.php:29",
+          "how": "variable"
         }
       ],
       "what": "Dropbox app key."
@@ -2629,7 +4238,8 @@
         "koel/koel"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "prepares"
       ],
       "read_in": "config/filesystems.php:98",
       "required": false,
@@ -2640,6 +4250,11 @@
           "where": "template",
           "at": ".env.example:84",
           "how": "empty"
+        },
+        {
+          "where": "code",
+          "at": "app/Console/Commands/Storage/SetupDropboxStorageCommand.php:34",
+          "how": "variable"
         }
       ],
       "what": "Dropbox app secret."
@@ -2651,7 +4266,8 @@
         "koel/koel"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "prepares"
       ],
       "read_in": "config/filesystems.php:99",
       "required": false,
@@ -2662,6 +4278,11 @@
           "where": "template",
           "at": ".env.example:85",
           "how": "empty"
+        },
+        {
+          "where": "code",
+          "at": "app/Console/Commands/Storage/SetupDropboxStorageCommand.php:63",
+          "how": "variable"
         }
       ],
       "what": "Dropbox refresh token, written by koel:storage:dropbox."
@@ -2683,6 +4304,11 @@
         {
           "where": "template",
           "at": ".env.example:89",
+          "how": "empty"
+        },
+        {
+          "where": "docs",
+          "at": "docs/plus/cloud-storage-support.md:38",
           "how": "empty"
         }
       ],
@@ -2706,6 +4332,11 @@
           "where": "template",
           "at": ".env.example:94",
           "how": "empty"
+        },
+        {
+          "where": "docs",
+          "at": "docs/plus/cloud-storage-support.md:43",
+          "how": "empty"
         }
       ],
       "what": "SFTP folder."
@@ -2727,6 +4358,11 @@
         {
           "where": "template",
           "at": ".env.example:97",
+          "how": "empty"
+        },
+        {
+          "where": "docs",
+          "at": "docs/plus/cloud-storage-support.md:46",
           "how": "empty"
         }
       ],
@@ -2750,6 +4386,11 @@
           "where": "template",
           "at": ".env.example:98",
           "how": "empty"
+        },
+        {
+          "where": "docs",
+          "at": "docs/plus/cloud-storage-support.md:47",
+          "how": "empty"
         }
       ],
       "what": "SFTP password."
@@ -2771,6 +4412,11 @@
         {
           "where": "template",
           "at": ".env.example:101",
+          "how": "empty"
+        },
+        {
+          "where": "docs",
+          "at": "docs/plus/cloud-storage-support.md:50",
           "how": "empty"
         }
       ],
@@ -2794,6 +4440,11 @@
           "where": "template",
           "at": ".env.example:102",
           "how": "empty"
+        },
+        {
+          "where": "docs",
+          "at": "docs/plus/cloud-storage-support.md:51",
+          "how": "empty"
         }
       ],
       "what": "Passphrase of the private key."
@@ -2805,7 +4456,8 @@
         "koel/koel"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "prepares"
       ],
       "read_in": "config/filesystems.php:117",
       "required": false,
@@ -2815,6 +4467,16 @@
         {
           "where": "template",
           "at": ".env.example:108",
+          "how": "empty"
+        },
+        {
+          "where": "code",
+          "at": "app/Console/Commands/Storage/SetupWebDAVStorageCommand.php:25",
+          "how": "variable"
+        },
+        {
+          "where": "docs",
+          "at": "docs/plus/cloud-storage-support.md:222",
           "how": "empty"
         }
       ],
@@ -2827,7 +4489,8 @@
         "koel/koel"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "prepares"
       ],
       "read_in": "config/filesystems.php:118",
       "required": false,
@@ -2837,6 +4500,16 @@
         {
           "where": "template",
           "at": ".env.example:109",
+          "how": "empty"
+        },
+        {
+          "where": "code",
+          "at": "app/Console/Commands/Storage/SetupWebDAVStorageCommand.php:34",
+          "how": "variable"
+        },
+        {
+          "where": "docs",
+          "at": "docs/plus/cloud-storage-support.md:223",
           "how": "empty"
         }
       ],
@@ -2849,7 +4522,8 @@
         "koel/koel"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "prepares"
       ],
       "read_in": "config/filesystems.php:119",
       "required": false,
@@ -2859,6 +4533,16 @@
         {
           "where": "template",
           "at": ".env.example:110",
+          "how": "empty"
+        },
+        {
+          "where": "code",
+          "at": "app/Console/Commands/Storage/SetupWebDAVStorageCommand.php:39",
+          "how": "variable"
+        },
+        {
+          "where": "docs",
+          "at": "docs/plus/cloud-storage-support.md:224",
           "how": "empty"
         }
       ],
@@ -2871,7 +4555,8 @@
         "koel/koel"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "prepares"
       ],
       "read_in": "config/filesystems.php:120",
       "required": false,
@@ -2880,6 +4565,16 @@
         {
           "where": "template",
           "at": ".env.example:114",
+          "how": "empty"
+        },
+        {
+          "where": "code",
+          "at": "app/Console/Commands/Storage/SetupWebDAVStorageCommand.php:44",
+          "how": "variable"
+        },
+        {
+          "where": "docs",
+          "at": "docs/plus/cloud-storage-support.md:228",
           "how": "empty"
         }
       ],
@@ -3015,6 +4710,11 @@
           "where": "template",
           "at": ".env.example:119",
           "how": "empty"
+        },
+        {
+          "where": "docs",
+          "at": "docs/plus/ticketmaster.md:26",
+          "how": "literal"
         }
       ],
       "what": "Ticketmaster key."
@@ -3058,6 +4758,11 @@
           "where": "template",
           "at": ".env.example:127",
           "how": "empty"
+        },
+        {
+          "where": "docs",
+          "at": "docs/plus/ticketmaster.md:47",
+          "how": "literal"
         }
       ],
       "what": "IPinfo token."
@@ -3164,6 +4869,11 @@
           "where": "template",
           "at": ".env.example:152",
           "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/plus/volume-normalization.md:20",
+          "how": "literal"
         }
       ],
       "what": "Analyses audio on scan."
@@ -3185,6 +4895,11 @@
           "where": "template",
           "at": ".env.example:157",
           "how": "empty"
+        },
+        {
+          "where": "docs",
+          "at": "docs/plus/volume-normalization.md:31",
+          "how": "literal"
         }
       ],
       "what": "Queue of the analysis jobs."
@@ -3230,8 +4945,18 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml.dist:23",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/usage/search.md:22",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/usage/search.md:30",
           "how": "literal"
         }
       ],
@@ -3300,6 +5025,11 @@
           "where": "template",
           "at": ".env.example:175",
           "how": "empty"
+        },
+        {
+          "where": "docs",
+          "at": "docs/usage/search.md:23",
+          "how": "literal"
         }
       ],
       "what": "Algolia application."
@@ -3322,6 +5052,11 @@
           "where": "template",
           "at": ".env.example:176",
           "how": "empty"
+        },
+        {
+          "where": "docs",
+          "at": "docs/usage/search.md:24",
+          "how": "literal"
         }
       ],
       "what": "Algolia key."
@@ -3335,7 +5070,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "composer.json:30",
+      "read_in": "bootstrap/providers.php:23",
       "required": false,
       "feature": "Meilisearch search",
       "default_in": null,
@@ -3344,6 +5079,11 @@
           "where": "template",
           "at": ".env.example:177",
           "how": "empty"
+        },
+        {
+          "where": "docs",
+          "at": "docs/usage/search.md:31",
+          "how": "literal"
         }
       ],
       "what": "Meilisearch host, read by the Scout package's own configuration."
@@ -3357,7 +5097,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "composer.json:30",
+      "read_in": "bootstrap/providers.php:23",
       "required": false,
       "feature": "Meilisearch search",
       "default_in": null,
@@ -3366,6 +5106,11 @@
           "where": "template",
           "at": ".env.example:178",
           "how": "empty"
+        },
+        {
+          "where": "docs",
+          "at": "docs/usage/search.md:32",
+          "how": "literal"
         }
       ],
       "what": "Meilisearch key, read by the Scout package's own configuration."
@@ -3464,7 +5209,7 @@
           "how": "empty"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml.dist:33",
           "how": "literal"
         }
@@ -3492,7 +5237,7 @@
           "how": "empty"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml.dist:34",
           "how": "literal"
         }
@@ -3541,7 +5286,7 @@
           "how": "empty"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml.dist:36",
           "how": "empty"
         }
@@ -3569,7 +5314,7 @@
           "how": "empty"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml.dist:37",
           "how": "empty"
         }
@@ -3597,7 +5342,7 @@
           "how": "empty"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml.dist:38",
           "how": "literal"
         }
@@ -3720,6 +5465,11 @@
           "where": "template",
           "at": ".env.example:254",
           "how": "empty"
+        },
+        {
+          "where": "docs",
+          "at": "docs/usage/ffmpeg.md:48",
+          "how": "literal"
         }
       ],
       "what": "FFmpeg program."
@@ -3862,6 +5612,11 @@
           "where": "template",
           "at": ".env.example:283",
           "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/plus/media-browser.md:18",
+          "how": "literal"
         }
       ],
       "what": "Media browser."
@@ -3968,6 +5723,11 @@
           "where": "template",
           "at": ".env.example:305",
           "how": "empty"
+        },
+        {
+          "where": "docs",
+          "at": "docs/plus/sso.md:20",
+          "how": "literal"
         }
       ],
       "what": "Google client."
@@ -3990,6 +5750,11 @@
           "where": "template",
           "at": ".env.example:306",
           "how": "empty"
+        },
+        {
+          "where": "docs",
+          "at": "docs/plus/sso.md:21",
+          "how": "literal"
         }
       ],
       "what": "Google secret."
@@ -4011,6 +5776,11 @@
         {
           "where": "template",
           "at": ".env.example:308",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/plus/sso.md:27",
           "how": "literal"
         }
       ],
@@ -4034,6 +5804,11 @@
           "where": "template",
           "at": ".env.example:312",
           "how": "empty"
+        },
+        {
+          "where": "docs",
+          "at": "docs/plus/sso.md:41",
+          "how": "literal"
         }
       ],
       "what": "OpenID Connect issuer."
@@ -4056,6 +5831,11 @@
           "where": "template",
           "at": ".env.example:313",
           "how": "empty"
+        },
+        {
+          "where": "docs",
+          "at": "docs/plus/sso.md:42",
+          "how": "literal"
         }
       ],
       "what": "OpenID Connect client."
@@ -4078,6 +5858,11 @@
           "where": "template",
           "at": ".env.example:314",
           "how": "empty"
+        },
+        {
+          "where": "docs",
+          "at": "docs/plus/sso.md:43",
+          "how": "literal"
         }
       ],
       "what": "OpenID Connect secret."
@@ -4099,6 +5884,11 @@
           "where": "template",
           "at": ".env.example:316",
           "how": "empty"
+        },
+        {
+          "where": "docs",
+          "at": "docs/plus/sso.md:51",
+          "how": "literal"
         }
       ],
       "what": "Label of the OpenID button."
@@ -4312,7 +6102,7 @@
       "default_in": "config/koel.php:246",
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml.dist:29",
           "how": "literal"
         }
@@ -4387,13 +6177,23 @@
       "default_in": "config/broadcasting.php:18",
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml.dist:26",
           "how": "literal"
         },
         {
           "where": "docs",
           "at": "docs/usage/remote-controller.md:29",
+          "how": "literal"
+        },
+        {
+          "where": "test",
+          "at": "phpunit.xml.dist:41",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/guide/standalone-binary.md:148",
           "how": "literal"
         }
       ],
@@ -4416,6 +6216,11 @@
         {
           "where": "template",
           "at": ".env.example:356",
+          "how": "empty"
+        },
+        {
+          "where": "docs",
+          "at": "docs/usage/remote-controller.md:16",
           "how": "empty"
         }
       ],
@@ -4442,6 +6247,11 @@
           "where": "template",
           "at": ".env.example:357",
           "how": "empty"
+        },
+        {
+          "where": "docs",
+          "at": "docs/usage/remote-controller.md:17",
+          "how": "empty"
         }
       ],
       "what": "Pusher key."
@@ -4463,6 +6273,11 @@
         {
           "where": "template",
           "at": ".env.example:358",
+          "how": "empty"
+        },
+        {
+          "where": "docs",
+          "at": "docs/usage/remote-controller.md:18",
           "how": "empty"
         }
       ],
@@ -4487,6 +6302,11 @@
         {
           "where": "template",
           "at": ".env.example:359",
+          "how": "empty"
+        },
+        {
+          "where": "docs",
+          "at": "docs/usage/remote-controller.md:19",
           "how": "empty"
         }
       ],
@@ -4577,6 +6397,16 @@
           "where": "template",
           "at": ".env.example:364",
           "how": "empty"
+        },
+        {
+          "where": "docs",
+          "at": "docs/guide/standalone-binary.md:149",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/usage/remote-controller.md:30",
+          "how": "literal"
         }
       ],
       "what": "Reverb application."
@@ -4602,6 +6432,16 @@
           "where": "template",
           "at": ".env.example:365",
           "how": "empty"
+        },
+        {
+          "where": "docs",
+          "at": "docs/guide/standalone-binary.md:150",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/usage/remote-controller.md:31",
+          "how": "literal"
         }
       ],
       "what": "Reverb key."
@@ -4627,6 +6467,16 @@
           "where": "template",
           "at": ".env.example:366",
           "how": "empty"
+        },
+        {
+          "where": "docs",
+          "at": "docs/guide/standalone-binary.md:151",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/usage/remote-controller.md:32",
+          "how": "literal"
         }
       ],
       "what": "Reverb secret."
@@ -4653,6 +6503,16 @@
           "where": "template",
           "at": ".env.example:367",
           "how": "empty"
+        },
+        {
+          "where": "docs",
+          "at": "docs/guide/standalone-binary.md:152",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/usage/remote-controller.md:33",
+          "how": "literal"
         }
       ],
       "what": "Public host of Reverb."
@@ -4677,6 +6537,16 @@
           "where": "template",
           "at": ".env.example:368",
           "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/guide/standalone-binary.md:153",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/usage/remote-controller.md:34",
+          "how": "literal"
         }
       ],
       "what": "Public port of Reverb."
@@ -4692,7 +6562,9 @@
       ],
       "read_in": [
         "config/broadcasting.php:40",
-        "config/reverb.php:78"
+        "config/reverb.php:78",
+        "config/broadcasting.php:41",
+        "config/reverb.php:79"
       ],
       "required": false,
       "default_in": "config/broadcasting.php:40",
@@ -4700,6 +6572,16 @@
         {
           "where": "template",
           "at": ".env.example:369",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/guide/standalone-binary.md:154",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/usage/remote-controller.md:35",
           "how": "literal"
         }
       ],
@@ -5037,7 +6919,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml.dist:43",
           "how": "literal"
         }
@@ -5356,7 +7238,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml.dist:21",
           "how": "literal"
         }
@@ -5398,7 +7280,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml.dist:24",
           "how": "literal"
         }
@@ -5683,7 +7565,7 @@
       "default_in": "config/hashing.php:29",
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml.dist:17",
           "how": "literal"
         }
@@ -5840,7 +7722,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml.dist:31",
           "how": "empty"
         }
@@ -5982,7 +7864,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml.dist:32",
           "how": "empty"
         }
@@ -6079,7 +7961,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml.dist:30",
           "how": "empty"
         }
@@ -6130,6 +8012,245 @@
       "default_in": null,
       "set_in": [],
       "what": "xAI key; the key of the settings replaces it."
+    },
+    {
+      "name": "DEV",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "resources/assets/js/utils/logger.ts:5"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Environment input used by logger.ts for runtime configuration."
+    },
+    {
+      "name": "SFTP_PORT",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".env.example:90",
+          "where": "template",
+          "how": "empty"
+        },
+        {
+          "at": "docs/plus/cloud-storage-support.md:39",
+          "where": "docs",
+          "how": "empty"
+        }
+      ],
+      "what": "SFTP port, as the template and the documentation present it. Nothing reads it: the sftp disk of config/filesystems.php:102 names no port.",
+      "documented_in": "docs/environment-variables.md:74",
+      "feature": "SFTP storage"
+    },
+    {
+      "name": "SQS_PUBLIC_KEY",
+      "secret": true,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".env.example:383",
+          "where": "template",
+          "how": "empty"
+        }
+      ],
+      "what": "Key id of the SQS queue in the template. Nothing reads it: config/queue.php:55 reads AWS_ACCESS_KEY_ID.",
+      "feature": "SQS queue"
+    },
+    {
+      "name": "SQS_SECRET_KEY",
+      "secret": true,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".env.example:384",
+          "where": "template",
+          "how": "empty"
+        }
+      ],
+      "what": "Secret key of the SQS queue in the template. Nothing reads it: config/queue.php:56 reads AWS_SECRET_ACCESS_KEY.",
+      "feature": "SQS queue"
+    },
+    {
+      "name": "SQS_QUEUE_PREFIX",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".env.example:385",
+          "where": "template",
+          "how": "empty"
+        }
+      ],
+      "what": "Prefix of the SQS queue in the template. Nothing reads it: config/queue.php:57 reads SQS_PREFIX.",
+      "feature": "SQS queue"
+    },
+    {
+      "name": "SQS_QUEUE_NAME",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".env.example:386",
+          "where": "template",
+          "how": "empty"
+        }
+      ],
+      "what": "Name of the SQS queue in the template. Nothing reads it: config/queue.php:58 reads SQS_QUEUE.",
+      "feature": "SQS queue"
+    },
+    {
+      "name": "SQS_QUEUE_REGION",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".env.example:387",
+          "where": "template",
+          "how": "empty"
+        }
+      ],
+      "what": "Region of the SQS queue in the template. Nothing reads it: config/queue.php:60 reads AWS_DEFAULT_REGION.",
+      "feature": "SQS queue"
+    },
+    {
+      "name": "FILESYSTEM_DISK",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".env.example:394",
+          "where": "template",
+          "how": "literal"
+        }
+      ],
+      "what": "Default disk of Laravel in the template. No line of the project reads it: config/filesystems.php:19 writes the default disk itself."
+    },
+    {
+      "name": "SESSION_LIFETIME",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".env.example:397",
+          "where": "template",
+          "how": "literal"
+        }
+      ],
+      "what": "Life of a session in the template. No line of the project reads it: config/session.php:31 writes the time itself."
+    },
+    {
+      "name": "QUEUE_DRIVER",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "phpunit.xml.dist:25",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
+      "what": "Queue driver the test configuration asks for. Nothing reads it: config/queue.php:15 reads QUEUE_CONNECTION."
+    },
+    {
+      "name": "CACHE_MEDIA",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "phpunit.xml.dist:42",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
+      "what": "A switch of the test configuration. Nothing reads it."
     }
   ],
   "logins": [
@@ -6148,7 +8269,7 @@
         "documented_in": "docs/usage/user-management.md:25"
       },
       "needed_for": [
-        "Web player",
+        "Sign-in with a password",
         "Library browsing",
         "Song playback",
         "Song upload",
@@ -6360,7 +8481,7 @@
         "at": "tests/Helpers.php:11"
       },
       "needed_for": [
-        "tests of koel/koel"
+        "Backend tests"
       ],
       "what": "The bearer token of the API; the tests create their users with a factory."
     },
@@ -6455,7 +8576,7 @@
       "class": "no_debug",
       "unit": "koel/koel",
       "what": "no debug configuration",
-      "why": "no Xdebug setting or launch configuration is in the repository, and attaching to PHP needs an extension that the project does not name"
+      "why": "no file names Xdebug, phpdbg or a launch configuration; .vscode holds only settings.json and mcp.json"
     },
     {
       "class": "no_debug",
@@ -6472,20 +8593,14 @@
     {
       "class": "other_kind",
       "unit": "koel/koel",
-      "what": "composer cs, cs:fix, lint, analyze; the MCP server php artisan boost:mcp; php artisan koel:release and the other koel commands of maintenance",
-      "why": "format, lint, static analysis, agent tooling, release and administration are none of the five kinds"
+      "what": "The hidden command koel:tidy",
+      "why": "It only prints that it has been renamed koel:prune."
     },
     {
       "class": "other_kind",
       "unit": "koel",
-      "what": "check, check:fix, typecheck, the commit hooks (vp staged, commitlint), docs/.vitepress/check-frontmatter.sh, and dev, which only prints that it was removed",
-      "why": "format, lint, types and commit checks are none of the five kinds"
-    },
-    {
-      "class": "other_kind",
-      "unit": "koel/koel",
-      "what": "the archive and draft-release steps of release.yml, and the license deactivation of the proxy test",
-      "why": "release and cleanup"
+      "what": "The script dev of package.json",
+      "why": "It only prints that it was removed and that composer dev replaces it."
     },
     {
       "class": "secret_in_source",
@@ -6508,7 +8623,7 @@
     {
       "class": "secret_in_source",
       "unit": "koel/koel",
-      "what": "basic-auth password of the proxy test, .github/workflows/test-proxy-auth-e2e.yml:182",
+      "what": "basic-auth password of the proxy test, .github/workflows/test-proxy-auth-e2e.yml:130 and :182",
       "why": "written in the workflow"
     },
     {
@@ -6544,14 +8659,8 @@
     {
       "class": "outside_repository",
       "unit": "koel/koel",
-      "what": "the standalone binary (./koel php-server) and the FrankenPHP run",
-      "why": "programs built or installed elsewhere; only documentation starts them"
-    },
-    {
-      "class": "not_established",
-      "unit": "koel/koel",
-      "what": "SFTP_PORT, SQS_PUBLIC_KEY, SQS_SECRET_KEY, SQS_QUEUE_PREFIX, SQS_QUEUE_NAME, SQS_QUEUE_REGION, SESSION_LIFETIME and FILESYSTEM_DISK in .env.example; QUEUE_DRIVER and CACHE_MEDIA in phpunit.xml.dist",
-      "why": "they are set, but no configuration file of the repository reads them"
+      "what": "the standalone binary (./koel php-server) and the Railway template",
+      "why": "they are built in other repositories; the documentation only shows how to use them. The FrankenPHP run of this repository, with Caddyfile.example, is a command here"
     },
     {
       "class": "not_established",
@@ -6564,6 +8673,18 @@
       "unit": "koel/koel",
       "what": "whether php artisan dev also starts a log viewer or other processes",
       "why": "the command is the framework's; the project registers only vp dev, and the documentation says web server, queue worker and Vite"
+    },
+    {
+      "class": "outside_repository",
+      "unit": "koel/koel",
+      "what": "the watcher of the media folder with inotifywait, docs/usage/music-discovery.md:160",
+      "why": "the page gives a sample script that each person writes; the repository does not hold it"
+    },
+    {
+      "what": "The legacy dev script in package.json only prints a warning.",
+      "why": "The script directs contributors to composer dev. It does not launch a server.",
+      "class": "other_kind",
+      "unit": "koel"
     }
   ]
 }

@@ -28,7 +28,10 @@
         "winit",
         "Skia",
         "Tokio",
-        "nvim-rs"
+        "nvim-rs",
+        "clap",
+        "serde",
+        "serde-json"
       ],
       "runnable": true,
       "description": "Neovide, a graphical user interface for Neovim rendered with Skia in a winit window.",
@@ -66,19 +69,39 @@
       "kind": "dependency",
       "at": "Cargo.toml:69",
       "via": "depends_on"
+    },
+    {
+      "from": "neovide",
+      "to": "neovide-derive",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:45"
     }
   ],
   "externals": [
     {
       "name": "Embedded Neovim",
       "type": "servizio o API",
-      "declared_in": "src/bridge/session.rs:389"
+      "declared_in": "src/bridge/session.rs:389",
+      "used_by": [
+        "src/bridge/session.rs:366",
+        "src/bridge/mod.rs:336"
+      ]
     },
     {
       "name": "Github Actions",
       "type": "servizio o API",
       "declared_in": ".github/workflows/build.yml:88",
       "registry": "github.actions"
+    },
+    {
+      "name": "Existing Neovim server",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/bridge/session.rs:427"
+      ],
+      "used_by": [
+        "src/bridge/session.rs:427"
+      ]
     }
   ],
   "entry_points": {
@@ -119,9 +142,54 @@
       "to": "Embedded Neovim",
       "kind": "messagepack RPC",
       "what": "Attaches the graphical UI to the Neovim session."
+    },
+    {
+      "caller": "src/bridge/session.rs:427",
+      "at": "src/bridge/session.rs:427",
+      "to": "Existing Neovim server",
+      "what": "Connect to an existing editor instance over TCP or local IPC."
+    },
+    {
+      "caller": "src/bridge/session.rs:430",
+      "at": "src/bridge/session.rs:430",
+      "to": "Existing Neovim server",
+      "what": "Connect via Unix domain socket."
+    },
+    {
+      "caller": "src/bridge/session.rs:436",
+      "at": "src/bridge/session.rs:436",
+      "to": "Existing Neovim server",
+      "what": "Connect via Windows named pipe."
     }
   ],
-  "stores": {},
+  "stores": {
+    "files/neovide-config": {
+      "kind": "User configuration file supplied outside the process",
+      "declared_in": [
+        "src/settings/config.rs:43"
+      ],
+      "reads": [
+        "src/settings/config.rs:291",
+        "src/settings/config.rs:158",
+        "src/settings/config.rs:347"
+      ],
+      "writes": []
+    },
+    "clipboard/host": {
+      "node_type": "entità",
+      "kind": "Clipboard register selected by Neovim RPC calls.",
+      "declared_in": [
+        "src/bridge/handler.rs:295",
+        "src/bridge/handler.rs:300"
+      ],
+      "writes": [
+        "src/bridge/clipboard.rs:48"
+      ],
+      "reads": [
+        "src/bridge/clipboard.rs:11"
+      ]
+    }
+  },
   "config": [
     {
       "at": "src/settings/config.rs:28",
@@ -142,12 +210,449 @@
     {
       "at": "neovide-derive/Cargo.toml:11",
       "what": "The workspace member is a procedural macro crate."
+    },
+    {
+      "at": "ubuntu-builder/Dockerfile:3",
+      "what": "Ubuntu toolchain for application packaging."
+    },
+    {
+      "at": "snap/snapcraft.yaml:113",
+      "what": "Snap executable."
+    },
+    {
+      "at": "wix/main.wxs:1",
+      "what": "Windows installer definition."
+    },
+    {
+      "key": "RUST_BACKTRACE",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/build.yml:86"
+      ],
+      "reads": [
+        ".github/workflows/build.yml:86"
+      ]
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/nightly.yml:350",
+        ".github/workflows/nightly.yml:361",
+        ".github/workflows/nightly.yml:372",
+        ".github/workflows/nightly.yml:383",
+        ".github/workflows/nightly.yml:394",
+        ".github/workflows/nightly.yml:405",
+        ".github/workflows/nightly.yml:416",
+        ".github/workflows/nightly.yml:82",
+        ".github/workflows/website.yml:130"
+      ],
+      "reads": [
+        ".github/workflows/nightly.yml:350"
+      ]
+    },
+    {
+      "key": "GITHUB_ENV",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/build.yml:337"
+      ],
+      "reads": [
+        ".github/workflows/build.yml:337",
+        ".github/workflows/build.yml:338",
+        ".github/workflows/build.yml:350",
+        ".github/workflows/build.yml:351",
+        ".github/workflows/build.yml:375",
+        ".github/workflows/build.yml:376",
+        ".github/workflows/build.yml:377",
+        ".github/workflows/nightly.yml:294",
+        ".github/workflows/nightly.yml:295",
+        ".github/workflows/nightly.yml:296",
+        ".github/workflows/nightly.yml:297",
+        ".github/workflows/nightly.yml:313",
+        ".github/workflows/nightly.yml:314",
+        ".github/workflows/nightly.yml:315",
+        ".github/workflows/nightly.yml:316",
+        ".github/workflows/nightly.yml:317",
+        ".github/workflows/nightly.yml:318",
+        ".github/workflows/nightly.yml:319",
+        ".github/workflows/nightly.yml:320",
+        ".github/workflows/nightly.yml:340",
+        ".github/workflows/nightly.yml:341",
+        ".github/workflows/nightly.yml:342",
+        ".github/workflows/nightly.yml:343",
+        ".github/workflows/nightly.yml:344",
+        ".github/workflows/nightly.yml:345"
+      ]
+    },
+    {
+      "key": "GITHUB_WORKSPACE",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/build.yml:343"
+      ],
+      "reads": [
+        ".github/workflows/build.yml:343",
+        ".github/workflows/nightly.yml:302",
+        ".github/workflows/release-draft.yml:308"
+      ]
+    },
+    {
+      "key": "GITHUB_OUTPUT",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/nightly.yml:36"
+      ],
+      "reads": [
+        ".github/workflows/nightly.yml:36",
+        ".github/workflows/nightly.yml:52",
+        ".github/workflows/nightly.yml:57"
+      ]
+    },
+    {
+      "key": "GITHUB_PATH",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/website.yml:67"
+      ],
+      "reads": [
+        ".github/workflows/website.yml:67",
+        ".github/workflows/website.yml:68",
+        ".github/workflows/website.yml:69"
+      ]
+    },
+    {
+      "key": "CARGO_PKG_VERSION",
+      "kind": "environment",
+      "declared_in": [
+        "build.rs:37"
+      ],
+      "reads": [
+        "build.rs:37"
+      ]
+    },
+    {
+      "key": "CARGO_PKG_VERSION_MAJOR",
+      "kind": "environment",
+      "declared_in": [
+        "src/bridge/setup.rs:49"
+      ],
+      "reads": [
+        "src/bridge/setup.rs:49"
+      ]
+    },
+    {
+      "key": "CARGO_PKG_VERSION_MINOR",
+      "kind": "environment",
+      "declared_in": [
+        "src/bridge/setup.rs:50"
+      ],
+      "reads": [
+        "src/bridge/setup.rs:50"
+      ]
+    },
+    {
+      "key": "CARGO_PKG_VERSION_PATCH",
+      "kind": "environment",
+      "declared_in": [
+        "src/bridge/setup.rs:51"
+      ],
+      "reads": [
+        "src/bridge/setup.rs:51"
+      ]
+    },
+    {
+      "key": "NEOVIDE_BUILD_VERSION",
+      "kind": "environment",
+      "declared_in": [
+        "src/version.rs:1"
+      ],
+      "reads": [
+        "src/version.rs:1"
+      ]
+    },
+    {
+      "key": "NEOVIDE_CONFIG",
+      "kind": "environment",
+      "declared_in": [
+        "src/settings/config.rs:44"
+      ],
+      "reads": [
+        "src/settings/config.rs:44"
+      ]
+    },
+    {
+      "key": "NEOVIDE_SYSTEM_SWITCHER_GLASS_DIMMING",
+      "kind": "environment",
+      "declared_in": [
+        "src/settings/config.rs:472"
+      ],
+      "reads": [
+        "src/settings/config.rs:472"
+      ]
+    },
+    {
+      "key": "NEOVIDE_SYSTEM_SWITCHER_GLASS_STYLE",
+      "kind": "environment",
+      "declared_in": [
+        "src/settings/config.rs:471"
+      ],
+      "reads": [
+        "src/settings/config.rs:471"
+      ]
+    },
+    {
+      "key": "NEOVIM_BIN",
+      "kind": "environment",
+      "declared_in": [
+        "src/bridge/handler.rs:617"
+      ],
+      "reads": [
+        "src/bridge/handler.rs:617"
+      ]
+    },
+    {
+      "key": "WAYLAND_DISPLAY",
+      "kind": "environment",
+      "declared_in": [
+        "src/renderer/opengl.rs:120"
+      ],
+      "reads": [
+        "src/renderer/opengl.rs:120"
+      ]
+    },
+    {
+      "key": "ARTIFACT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build.yml:337",
+        ".github/workflows/build.yml:375"
+      ],
+      "reads": [
+        ".github/workflows/build.yml:421",
+        ".github/workflows/build.yml:424",
+        ".github/workflows/build.yml:425"
+      ]
+    },
+    {
+      "key": "ARTIFACT2",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build.yml:338",
+        ".github/workflows/build.yml:376"
+      ],
+      "reads": [
+        ".github/workflows/build.yml:427",
+        ".github/workflows/build.yml:430",
+        ".github/workflows/build.yml:431"
+      ]
+    },
+    {
+      "key": "ARTIFACT3",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build.yml:377"
+      ],
+      "reads": [
+        ".github/workflows/build.yml:433",
+        ".github/workflows/build.yml:436",
+        ".github/workflows/build.yml:437"
+      ]
+    },
+    {
+      "key": "ARTIFACT4",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build.yml:350"
+      ],
+      "reads": [
+        ".github/workflows/build.yml:439",
+        ".github/workflows/build.yml:442",
+        ".github/workflows/build.yml:443"
+      ]
+    },
+    {
+      "key": "ARTIFACT5",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build.yml:351"
+      ],
+      "reads": [
+        ".github/workflows/build.yml:445",
+        ".github/workflows/build.yml:448",
+        ".github/workflows/build.yml:449"
+      ]
+    },
+    {
+      "key": "ARTIFACT_PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/nightly.yml:295",
+        ".github/workflows/nightly.yml:314",
+        ".github/workflows/nightly.yml:341"
+      ],
+      "reads": [
+        ".github/workflows/nightly.yml:353"
+      ]
+    },
+    {
+      "key": "ARTIFACT_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/nightly.yml:294",
+        ".github/workflows/nightly.yml:313",
+        ".github/workflows/nightly.yml:340"
+      ],
+      "reads": [
+        ".github/workflows/nightly.yml:354"
+      ]
+    },
+    {
+      "key": "ARTIFACT_NAME_ARM",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/nightly.yml:315"
+      ],
+      "reads": [
+        ".github/workflows/nightly.yml:357",
+        ".github/workflows/nightly.yml:365"
+      ]
+    },
+    {
+      "key": "ARTIFACT_PATH_ARM",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/nightly.yml:316"
+      ],
+      "reads": [
+        ".github/workflows/nightly.yml:364"
+      ]
+    },
+    {
+      "key": "ARTIFACT_NAME_MACOS_TAR_X86",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/nightly.yml:317"
+      ],
+      "reads": [
+        ".github/workflows/nightly.yml:368",
+        ".github/workflows/nightly.yml:376"
+      ]
+    },
+    {
+      "key": "ARTIFACT_PATH_MACOS_TAR_X86",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/nightly.yml:318"
+      ],
+      "reads": [
+        ".github/workflows/nightly.yml:375"
+      ]
+    },
+    {
+      "key": "ARTIFACT_NAME_MACOS_TAR_ARM",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/nightly.yml:319"
+      ],
+      "reads": [
+        ".github/workflows/nightly.yml:379",
+        ".github/workflows/nightly.yml:387"
+      ]
+    },
+    {
+      "key": "ARTIFACT_PATH_MACOS_TAR_ARM",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/nightly.yml:320"
+      ],
+      "reads": [
+        ".github/workflows/nightly.yml:386"
+      ]
+    },
+    {
+      "key": "ARTIFACT_NAME_APPIMAGE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/nightly.yml:342"
+      ],
+      "reads": [
+        ".github/workflows/nightly.yml:390",
+        ".github/workflows/nightly.yml:398"
+      ]
+    },
+    {
+      "key": "ARTIFACT_PATH_APPIMAGE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/nightly.yml:343"
+      ],
+      "reads": [
+        ".github/workflows/nightly.yml:397"
+      ]
+    },
+    {
+      "key": "ARTIFACT_NAME_APPIMAGE_ZSYNC",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/nightly.yml:344"
+      ],
+      "reads": [
+        ".github/workflows/nightly.yml:401",
+        ".github/workflows/nightly.yml:409"
+      ]
+    },
+    {
+      "key": "ARTIFACT_PATH_APPIMAGE_ZSYNC",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/nightly.yml:345"
+      ],
+      "reads": [
+        ".github/workflows/nightly.yml:408"
+      ]
+    },
+    {
+      "key": "ARTIFACT_NAME_WINDOWS_ZIP",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/nightly.yml:296"
+      ],
+      "reads": [
+        ".github/workflows/nightly.yml:412",
+        ".github/workflows/nightly.yml:420"
+      ]
+    },
+    {
+      "key": "ARTIFACT_PATH_WINDOWS_ZIP",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/nightly.yml:297"
+      ],
+      "reads": [
+        ".github/workflows/nightly.yml:419"
+      ]
+    },
+    {
+      "key": "LLVM_PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build.yml:225"
+      ],
+      "reads": [
+        ".github/workflows/build.yml:225",
+        ".github/workflows/build.yml:226",
+        ".github/workflows/nightly.yml:181",
+        ".github/workflows/nightly.yml:182",
+        ".github/workflows/release-draft.yml:206",
+        ".github/workflows/release-draft.yml:207"
+      ]
     }
   ],
   "gaps": [
     {
-      "what": "Representative embedded session",
-      "why": "Neovide can also attach to a separately launched Neovim via --server. Separate packaging paths and advanced session transitions are outside the map."
+      "what": "Server reachability and transport availability.",
+      "why": "The server address and platform select one of the connection branches in src/bridge/session.rs:426-436. The remote instance and local permissions are outside the checkout."
     }
   ]
 }

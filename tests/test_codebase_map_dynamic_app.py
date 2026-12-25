@@ -27,7 +27,7 @@ from daodan.core import container  # noqa: E402
 from daodan.core import dynamic  # noqa: E402
 from daodan.core import preparation  # noqa: E402
 from daodan.core.premap import make as premap_make  # noqa: E402
-from daodan.core.dynamic import app, rust  # noqa: E402
+from daodan.core.dynamic import app, recipe  # noqa: E402
 from daodan.core.dynamic import runner as runner_module  # noqa: E402
 from test_codebase_map_dynamic_javascript import Played, write  # noqa: E402
 
@@ -73,7 +73,7 @@ def test_selected_modules_prepare_distinct_node_and_pnpm_and_verify_before_start
     runtime = restored["runtime"]
     docs, web = (runtime["scopes"][root] for root in ("docs", "web"))
     assert docs["bin"] != web["bin"]
-    assert docs["pnpm"] == {"version": "8", "declared_in": "docs/pnpm-lock.yaml"}
+    assert docs["pnpm"] == {"version": "latest"}
     assert web["pnpm"] == {"version": "9.15.9", "declared_in": "web/package.json#engines.pnpm"}
     assert all(any(node_runtime.prefix(scope) in line for line in restored[key])
                for scope in (docs, web) for key in ("lines", "generate"))
@@ -120,8 +120,8 @@ def test_a_failed_module_check_stops_no_start_and_the_module_is_not_verified(tmp
     [one] = seen["apps"]
     assert one["state"] == "not_verified" and one["address"] == "http://localhost:5173/"  # it started all the same
     assert [test["state"] for test in one["tests"]] == ["failed", "passed"]
-    assert seen["gaps"] == [{"kind": "module_test_failed", "path": "package.json#scripts.test",
-                             "detail": ".: the test exited with code 1; see verify-0-0.log"}]
+    assert seen["gaps"] == [{"kind": "module_test_failed", "path": "package.json#scripts.test", "root": ".",
+                             "detail": ".: the test exited with code 1; see verify-0-0.log"}]  # `root`: the start's folder
     execute = played.given["command"][2]  # a test's exit code is printed, and is no condition of the start
     assert 'echo "DAODAN-MODULE 0 test 0 $t"' in execute and "c=$t" not in execute
     # a start that fails after a failed test has its own gap after the test's
@@ -311,6 +311,19 @@ def test_an_image_tag_installs_nothing_in_its_node_scope_and_the_same_name_in_a_
     assert any(" install node@lts " in line for line in runtime["lines"])
 
 
+def test_ci_steps_use_only_their_folders_prepared_tools_without_overwriting_explicit_settings():
+    scope = {"bin": "/tools/version/bin", "pnpm": {"version": "9.15.9"}}
+    scopes = {"web": scope, "admin": {**scope, "conflict": True}}
+    step = {"cwd": "./web", "run": "bun install\npnpm run build", "shell": "bash"}
+    untouched = [{"cwd": "web", "packages": ["libfoo"]}, {"run": "node tool.js"},
+                 {**step, "cwd": "admin"}, {**step, "cwd": "web/other"},
+                 *({**step, "env": {key: "explicit"}} for key in ("PATH", "COREPACK_HOME", "COREPACK_DEFAULT_TO_LATEST"))]
+    bound, *others = preparation.node.scoped_steps([step, *untouched], scopes)
+    assert bound == {**step, "run": "export " + preparation.node.prefix(scope).rstrip() + "\n" + step["run"]}
+    assert others == untouched
+    assert step["run"] == "bun install\npnpm run build"
+
+
 @pytest.mark.skipif(os.environ.get("DAODAN_MODULE_RUNTIME_SMOKE") != "1", reason="requires Kiri in a Modal VM")
 def test_real_kiri_runs_the_selected_node_modules_with_their_own_tools_and_passed_tests(tmp_path):
     files, record = {}, {"starts": [], "tests": [], "toolchains": [], "units": []}
@@ -326,6 +339,7 @@ def test_real_kiri_runs_the_selected_node_modules_with_their_own_tools_and_passe
             f"{root}/.node-version": f"{node}\n",
             f"{root}/verify.cjs": (
                 f"const assert = require('node:assert/strict'); assert.equal(process.version, 'v{node}');\n"
+                f"assert.equal(require('node:fs').readFileSync('ci-tools', 'utf8').trim(), 'v{node}\\n{pnpm}');\n"
                 f"assert.ok(process.env.npm_config_user_agent.startsWith('pnpm/{pnpm} '));\n"
                 "require('node:child_process').execFileSync('mise', ['--version']);\n"
                 "require('node:fs').writeFileSync('verified', 'yes');\n"
@@ -337,6 +351,10 @@ def test_real_kiri_runs_the_selected_node_modules_with_their_own_tools_and_passe
         })
         record["starts"].append(start(root, "start", runner="pnpm", port=port))
         record["tests"].append({"root": root, "runner": "node:test", "declared_in": f"{root}/package.json#scripts.test"})
+        record.setdefault("ci_steps", []).append({
+            "declared_in": f"ci.yml#jobs.{root}.steps.1", "tests": f"{root}/package.json#scripts.test",
+            "cwd": root, "run": "node --version > ci-tools\npnpm --version >> ci-tools",
+        })
         lts = "lts/iron" if root == "legacy" else "lts/*"
         files[f"{root}/.nvmrc"] = lts
         files[f"{root}/Dockerfile"] = "FROM node:lts-alpine\n"
@@ -376,8 +394,11 @@ def test_real_kiri_reports_the_run_of_a_catalog_module(tmp_path, name):
     if name == "spring-petclinic":
         sources = (premap.jvm_files, premap.renovate, premap.maven)
     record = premap.write(manifest, sources=sources, runner=container_runner.runner(manifest))
-    planned = app.plan(record, project=project, verify=True)
+    # The smoke test expects a web service. Its limited source list has no UI discovery.
+    ui = {"state": "ran", "targets": [{"root": ".", "surface": "web"}]}
+    planned = app.plan(record, project=project, verify=True, ui_record=ui)
     assert planned["apps"], planned["gaps"]
+    assert all(one.get("requires_http") for one in planned["apps"])
     if name == "solid-hackernews":
         assert planned["roots"] == [""], record["gaps"]
     seen = app.observe(project, planned, tmp_path / "runs")
@@ -397,6 +418,34 @@ def test_real_kiri_reports_the_run_of_a_catalog_module(tmp_path, name):
 
 
 # --- the plan --------------------------------------------------------------------------------------------------
+
+@pytest.mark.skipif(os.environ.get("DAODAN_MODULE_RUNTIME_SMOKE") != "1", reason="requires Kiri in a Modal VM")
+def test_real_kiri_web_presses_keep_separate_responses_without_query_or_body(tmp_path):
+    from daodan.core import egress, observed_entries
+    project = write(tmp_path / "site", {
+        ".python-version": "3.12", "requirements.txt": "",
+        "index.html": """<!doctype html>
+          <button onclick="fetch('/ok?value=PRIVATE-A')">Read</button>
+          <button onclick="fetch('/missing?value=PRIVATE-B')">Missing</button>""",
+        "ok": "PRIVATE-BODY",
+    })
+    entry = {**start(".", "start", runner="python"), "declared_in": "requirements.txt",
+             "surface": "web", "argv": ["python", "-m", "http.server", "0", "--bind", "127.0.0.1"]}
+    selected = {**entry, "kind": "starts", "source": "project"}
+    record = {"starts": [entry], "units": [{"root": ".", "kind": "python-project", "name": "site"}]}
+    manifest = tmp_path / "manifest.sqlite"
+    with egress.analysis(str(project), allow_all_hosts=True):
+        seen = app.explore(manifest, project, record, "site", tmp_path / "runs", picked=[selected], choices=[selected])
+        print("WEB_PRESS_ANSWERS", json.dumps(egress.answered(str(project))), flush=True)
+    assert seen["state"] == "ran" and seen["kept"] == 1, seen["state"]
+    saved, = observed_entries.apps(manifest, "site")
+    assert "PRIVATE-" not in json.dumps((saved, seen))
+    controls = saved["pages"][0]["controls"]
+    assert len({c["run_id"] for c in controls}) == 1 and len({c["press_id"] for c in controls}) == 2
+    assert all(c["state"] == "pressed" and c["effect"] == "same_page" for c in controls)
+    assert {(c["name"], r["path"], r["status"]) for c in controls for r in c["requests"]} == {
+        ("Read", "/ok", 200), ("Missing", "/missing", 404)}
+
 
 @pytest.mark.skipif(os.environ.get("DAODAN_MODULE_RUNTIME_SMOKE") != "1", reason="requires Kiri in a Modal VM")
 def test_real_kiri_visits_a_process_app_behind_zap_with_no_service_in_a_pod_of_its_own(tmp_path):
@@ -686,7 +735,7 @@ def test_pnpm_yarn_and_node_s_own_programs_run_and_a_runner_with_no_preparation_
     assert "no preparation" in planned["gaps"][0]["detail"]
 
 
-def test_bun_runs_at_the_version_the_pre_map_states_and_without_one_is_a_gap():
+def test_bun_honors_declarations_and_is_runnable_without_one():
     """mise installs Bun at the version the project states (`preparation.toolchains`; a range as its newest
     release), never one it would pick."""
     record = {"starts": [start(".", "start", runner="bun")]}
@@ -695,9 +744,8 @@ def test_bun_runs_at_the_version_the_pre_map_states_and_without_one_is_a_gap():
         assert [one["argv"] for one in stated["apps"]] == [["bun", "run", "start"]] and stated["gaps"] == []
         assert stated["toolchains"] == [{"tool": "bun", "version": version, "declared_in": at}]
     planned = app.plan({**record, "toolchains": []})
-    assert planned["apps"] == [] and [(gap["kind"], gap["runner"]) for gap in planned["gaps"]] == [
-        ("start_runner_not_supported", "bun")]
-    assert "no bun version" in planned["gaps"][0]["detail"]
+    assert [one["runner"] for one in planned["apps"]] == ["bun"]
+    assert planned["toolchains"] == [] and not planned["gaps"]
 
 
 def test_a_build_whose_runner_has_no_preparation_keeps_its_start_from_running():
@@ -735,7 +783,7 @@ def test_each_family_of_the_restores_is_prepared_and_a_runner_of_none_is_a_gap_w
     assert planned["roots"] == []  # no Node start: the project's Node restore does not run, Node is only the driver's
 
 
-def test_a_family_runs_on_the_toolchain_the_pre_map_states_for_its_folder_else_on_daodan_s():
+def test_a_family_runs_on_the_toolchain_the_pre_map_states_for_its_folder():
     """As the observers: the rustup file of the crate's folder (a `rust-version` is a minimum, never installed), Go's go.mod, the
     .NET SDK of global.json."""
     stated = [{"tool": "rust", "version": "1.80", "declared_in": "cli/Cargo.toml"},
@@ -758,8 +806,8 @@ def test_each_family_s_toolchain_and_restore_run_in_the_preparation_and_the_decl
     planned = app.plan({"starts": [CARGO, GO, DOTNET], "builds": [CARGO_BUILD]})
     own = app._restored(Path("/nowhere"), planned)
     prepare, execute = app.scripts(planned, [], own)
-    assert all(line in prepare for line in preparation.setup(["rust", "go", "dotnet"])["lines"])
-    assert rust.STD_SETUP in prepare and rust.RUST_STD in own["files"]  # `cargo build` needs `core` (T3.B.13 on Docker)
+    assert all(f" latest {name}" in prepare for name in ("rust", "go", "dotnet"))
+    assert preparation.rust.STD_SETUP not in prepare and preparation.rust.RUST_STD not in own["files"]
     assert preparation.restore("cargo", ["cli"]) in prepare and preparation.restore("go", ["."]) in prepare
     assert preparation.restore("dotnet", ["src/Api"]) in prepare
     assert prepare.index(preparation.setup(["node"])["lines"][0]) < prepare.index("cd /work")  # Node: the driver's
@@ -838,8 +886,8 @@ def test_a_just_recipe_or_a_task_is_a_start_and_a_build_of_its_runner_s_family(r
     assert [one["family"] for one in planned["apps"]] == [runner] and planned["gaps"] == []
     own = app._restored(Path("/nowhere"), planned)
     prepare, execute = app.scripts(planned, [], own)
-    assert all(line in prepare for line in preparation.setup([runner])["lines"])
-    assert preparation.NEEDS[runner]["files"][0] in own["files"]
+    assert f" latest {runner}" in prepare
+    assert preparation.NEEDS[runner]["files"][0] not in own["files"]
     assert f"( cd /work/web && timeout -k 30 900 {runner} build )" in execute and f"'{runner} serve'" in execute
 
 
@@ -857,7 +905,7 @@ def test_a_cmake_executable_is_configured_in_the_preparation_then_built_and_star
     assert one["family"] == "cmake" and planned["gaps"] == []
     own = app._restored(Path("/nowhere"), planned)
     prepare, execute = app.scripts(planned, [], own)
-    assert all(line in prepare for line in preparation.setup(["cmake"])["lines"])
+    assert " latest cmake" in prepare
     assert f"( cd /work && cmake -S . -B {built} -DCMAKE_BUILD_TYPE=Debug )" in prepare
     assert f"( cd /work/app && timeout -k 30 900 cmake --build {built} )" in execute
     assert f" {built}/app/calc > " in execute  # the artifact, as the driver's command
@@ -878,7 +926,7 @@ def test_a_cmake_app_whose_top_folder_declares_conan_is_restored_as_the_analyzer
     own = app._restored(tmp_path, planned)
     prepare, _execute = app.scripts(planned, [], own)
     [restore] = clang_index.restores(tmp_path, ["."], "Debug").values()
-    assert all(line in prepare for line in preparation.setup(["cmake", "conan"])["lines"])
+    assert " latest cmake" in prepare and prepare.index(" latest conan") < prepare.index(restore["line"])
     after_restore = prepare.partition(restore["line"])[2]
     assert after_restore.index(restore["init"]) < after_restore.index(f'cmake "$@" -S . -B {built}')
     assert '-s "&:build_type=Debug"' in restore["line"]
@@ -918,8 +966,10 @@ def test_a_python_app_runs_in_the_environment_of_its_folder_with_the_project_ins
     prepare, execute = played.given["prepare"][2], played.given["command"][2]
     venv = f"{preparation.python.venv('py')}/bin/python"
     assert preparation.restore("uv", ["py"]) in prepare and f"uv pip install -q --python {venv} --no-deps -e /work/py" in prepare
-    assert f'PATH="$(dirname {venv})":"$PATH" timeout' in execute and " serve > " in execute
-    assert f"{app.IN}/uv.tar.gz" in inputs and f"{app.IN}/node.tar.gz" in inputs  # uv for the restore, Node for the driver
+    assert f'_daodan_py={venv}' in execute and 'export PATH="$VIRTUAL_ENV/bin:$PATH"' in execute
+    assert 'export UV_PROJECT_ENVIRONMENT="$VIRTUAL_ENV"' in execute and " serve > " in execute
+    assert f"{app.IN}/mise" in inputs and f"{app.IN}/node.tar.gz" in inputs  # Node for the driver
+    assert f"{app.IN}/uv.tar.gz" not in inputs and prepare.index(" latest uv") < prepare.index("uv sync")
     assert set(container.REGISTRIES) <= set(played.given["registries"])
     assert "npm ci" not in prepare and "npm install --ignore-scripts" not in prepare  # no Node restore of the project
 
@@ -978,7 +1028,7 @@ def test_a_gradle_or_maven_start_is_an_app_of_its_build_with_the_jdk_the_build_s
 def test_a_jvm_start_runs_under_the_head_of_its_tests_with_its_own_words(tmp_path):
     """The preparation is a script of its own (`jvm.script`): the build tool, the JDK, the tool's restore in the build's
     folder, the compile. The execution runs the declared words, not offline, under the same head: the build tool on the
-    path, Java's proxy, Gradle's daemon off. The other families' lines are not under it."""
+    path, the JVM's home at HOME, Gradle's daemon off. The other families' lines are not under it."""
     import shlex
     from daodan.core.indexers import jvm
     planned = app.plan({"starts": [GRADLE, MAVEN, GO], **JVM})
@@ -993,7 +1043,8 @@ def test_a_jvm_start_runs_under_the_head_of_its_tests_with_its_own_words(tmp_pat
     started = [line for line in execute.splitlines() if "node " in line]
     assert "gradle :api:bootRun" in execute and "mvn -pl com.acme:billing spring-boot:run" in execute
     assert "--offline" not in execute and execute.count("-Dorg.gradle.daemon=false") == 2  # the JVM apps', not Go's
-    assert jvm.ON_PATH.splitlines()[0] in execute and preparation.JAVA_PROXY.split(";")[0] in execute
+    assert jvm.ON_PATH.splitlines()[0] in execute and "-Duser.home=$HOME" in execute
+    assert "proxyHost" not in prepare + execute  # no program is told a proxy: the run's network leads to the gateway
     assert f"DAODAN_OUT={app.OUT} bash -c " in execute and any("go run ./cmd/api" in line for line in started)
 
 
@@ -1010,7 +1061,8 @@ def test_a_jvm_app_carries_the_jdk_and_its_own_build_tool_alone_and_gets_the_jvm
             mock.patch.object(preparation, "fetched", lambda url, digest, name: Path(name)):
         app.observe(project, app.plan(record), tmp_path / "runs")
         inputs = played.given["inputs"]()
-    assert preparation.JDK_IN in inputs and f"{jvm.TOOLS}/apache-maven-{jvm.MAVEN[0]}-bin.zip" in inputs
+    assert f"{preparation.IN}/mise" in inputs and not any("apache-maven-" in path for path in inputs)
+    assert "latest maven" in played.given["prepare"][2] and "latest java" in played.given["prepare"][2]
     assert not any("gradle" in path or path.startswith(jvm.LIB) for path in inputs)  # its tool alone, no scip-java
     assert played.given["pids"] == jvm.PIDS
     assert set(jvm.READ_ONLY) <= set(played.given["registries"])
@@ -1050,6 +1102,35 @@ def test_a_window_with_no_exploration_still_installs_its_x_server_from_the_archi
     assert played.given["keep_root"] is False and not set(app.javascript.ARCHIVES) & set(played.given["registries"])
 
 
+def test_an_electron_start_without_exploration_disables_sandbox_and_waits_for_its_window(tmp_path):
+    """Without browser exploration, an Electron start still runs in Kiri's root container: it exports
+    ELECTRON_DISABLE_SANDBOX=1 (read before Electron's uid==0 fatal check), installs python3-xlib,
+    and waits for its window on DISPLAY=:99 via app.cjs instead of timing out looking for a TCP port."""
+    planned = app.plan({"starts": [ELECTRON, start("web", "start", port=3000)]}, explore=False)
+    prepare, execute = app.scripts(planned, ["RESTORE"])
+    assert "python3-xlib" in prepare and "xvfb" in prepare and "electron/install.js" in prepare
+    assert "export ELECTRON_DISABLE_SANDBOX=1" in execute
+    [desk, web] = [line for line in execute.splitlines() if "app.cjs" in line]
+    assert "DAODAN_READY_WINDOW=1 " in desk and "DAODAN_READY_WINDOW=1 " not in web
+    assert "explore.cjs" not in execute
+
+    tauri_execute = app.scripts(app.plan({"starts": [TAURI]}, explore=False), [])[1]
+    assert "ELECTRON_DISABLE_SANDBOX" not in tauri_execute and "DAODAN_READY_WINDOW=1 " in tauri_execute
+
+    explored_plan = app.plan({"starts": [ELECTRON]}, explore=True)
+    [explored_line] = [line for line in app.scripts(explored_plan, [])[1].splitlines() if "explore.cjs" in line]
+    assert "DAODAN_READY_WINDOW=1 " not in explored_line
+    assert "window-0.json" not in app._ordinary_outputs(explored_plan)
+    assert "window-0.json" in app._ordinary_outputs(app.plan({"starts": [ELECTRON]}, explore=False))
+
+    played = Played({"app-0.json": result(address=None, port=None, window={"id": "0x1", "title": "Caprine"})},
+                    {"execute.log": "DAODAN-APP 0 exit 0 4\n"})
+    seen = observe(tmp_path, played, apps=[{**ELECTRON, "family": "node"}], explore=False)
+    assert f"{app.IN}/{app.runner.WINDOW_PROBE.name}" in played.inputs
+    assert seen["apps"][0]["state"] == "ready" and seen["apps"][0]["window"] == {"id": "0x1", "title": "Caprine"}
+    assert seen["gaps"] == []
+
+
 TAURI = {"root": "desk", "mode": "dev", "runner": "npm", "argv": ["npm", "run", "tauri", "--", "dev", "--no-watch"], "port": None,
          "needs_build": False, "declared_in": "desk/package.json#scripts.tauri", "surface": "webview", "pilot": "tauri"}
 
@@ -1070,7 +1151,8 @@ def test_a_tauri_app_gets_webkitgtk_its_crates_and_the_time_to_compile(tmp_path)
     assert f" {app.T}/node/bin/node " in desk  # Daodan's Node, whatever the project states
     assert f" {app.READY + app.BUILD} " in desk and desk.split(" > ")[0].endswith(" tauri") and f" {app.READY} " in web
     planned = app.plan({"starts": [TAURI]}, explore=True)
-    assert app._restored(project, planned)["setup"] and not planned["toolchains"]  # Daodan's Rust
+    assert "latest rust" in app.scripts(planned, [], app._restored(project, planned))[0]
+    assert not planned["toolchains"]
 
 
 def test_the_drivers_of_the_exploration_are_all_carried_into_the_container_and_key_its_reuse(tmp_path):
@@ -1089,7 +1171,7 @@ def test_an_electron_app_that_opens_no_window_is_not_started_with_what_it_said(t
         seen = app.observe(project, app.plan({"starts": [ELECTRON]}, explore=True), tmp_path / "runs")
     [gap] = [gap for gap in seen["gaps"] if gap["kind"] == "app_not_started"]
     assert gap["detail"] == "npm exec electron . in desk opened no window: Error: no window"
-    assert played.given["env"]["ELECTRON_GET_USE_PROXY"] == "1"
+    assert not [name for name in played.given["env"] if "PROXY" in name.upper()]  # Electron's download is told none
 
 
 def test_the_chosen_start_of_a_folder_is_the_user_s_then_the_assistant_s_then_the_project_s_start_before_dev():
@@ -1151,36 +1233,37 @@ def test_a_window_that_opened_where_the_exploration_was_asked_is_the_gap_that_no
         encoding="utf-8")
     entry, [gap] = app._outcome(one, 0, None, "0", tmp_path, explore=True)
     assert entry["state"] == "ready" and entry["window"]["title"] == "Shop"
-    assert gap["kind"] == app.WINDOW_GAP and "the window reader gave no reading of it" in gap["detail"]
+    assert gap["kind"] == app.WINDOW_GAP and "The window reader returned no result" in gap["detail"]
     assert app._outcome(one, 0, None, "0", tmp_path) == (entry, [])  # not asked: no gap
     # what the accessibility bus gave of the window (`window-<n>.json`, the window reader): its controls are counted
-    # on the app and the gap says none is pressed; a toolkit that put nothing there is named as the cause
+    # on the app. An empty reading says nothing about which toolkit drew the window.
     save = {"role": "push button", "name": "Save", "actions": ["Press"], "path": [0, 0, 1]}
     redacted = {**save, "name": "a" * 115 + "[redacted]"}
     for reading, counted, said in [
         ({"apps": 1, "nodes": 7, "cut": False, "roles": {"push button": 1}, "controls": [save]},
-         {"read": 7, "controls": 1}, "1 with an action, and none is pressed: a press runs only under the call recorder"),
+         {"read": 7, "controls": 1}, "1 with an action. Presses require a Python app under the call recorder."),
         ({"apps": 2, "nodes": 2, "controls": [save]},
-         {"read": 2, "controls": 1}, "2 elements of it, 1 with an action, and none is pressed"),
+         {"read": 2, "controls": 1}, "AT-SPI returned 2 elements, 1 with an action. Presses require"),
         ({"apps": 1, "nodes": 2, "controls": [redacted]},
-         {"read": 2, "controls": 1}, "2 elements of it, 1 with an action, and none is pressed"),
+         {"read": 2, "controls": 1}, "AT-SPI returned 2 elements, 1 with an action. Presses require"),
         # Tk's own reading (`window_tk.py`): a control's path is the application, the widget and a menu's index
         ({"by": "tk", "apps": 1, "nodes": 4, "controls": [{**save, "actions": ["invoke"], "path": ["tk", ".m", 2]}]},
-         {"read": 4, "controls": 1}, "Tk gave 4 elements of it, 1 with an action, and none is pressed"),
+         {"read": 4, "controls": 1}, "Tk returned 4 elements, 1 with an action. Presses require"),
         # a Tk window with nothing in it answered all the same: it is Tk that gave it, not a toolkit that gave none
         ({"by": "tk", "apps": 1, "nodes": 1, "controls": []},
-         {"read": 1, "controls": 0}, "Tk gave 1 elements of it, 0 with an action, and none is pressed"),
+         {"read": 1, "controls": 0}, "Tk returned 1 element, 0 with an action."),
         ({"apps": 0, "nodes": 0, "controls": []}, {"read": 0, "controls": 0},
-         "no Tk application answered for it and its toolkit put no element of it"),
-        ({"apps": 1, "nodes": 1, "controls": []}, {"read": 1, "controls": 0}, "put no element of it"),
+         "AT-SPI returned 0 elements, 0 with an action. No Tk application answered."),
+        ({"apps": 1, "nodes": 1, "controls": []}, {"read": 1, "controls": 0}, "AT-SPI returned 1 element, 0 with an action."),
         ({"apps": 0, "nodes": 0, "controls": [], "tk_failed": "Killed"}, {"read": 0, "controls": 0},
-         "the Tk reader gave no reading (Killed) and its toolkit put no element of it"),
-        ({"failed": "no display"}, {}, "gave no reading of it (no display)"),
-        ({"apps": 1, "nodes": 2, "controls": [{"role": "push button"}]}, {}, "gave no reading"),  # not the reader's
+         "AT-SPI returned 0 elements, 0 with an action. The Tk reader failed (Killed)."),
+        ({"failed": "no display"}, {}, "returned no result (no display)"),
+        ({"apps": 1, "nodes": 2, "controls": [{"role": "push button"}]}, {}, "returned no result"),  # not the reader's
     ]:
         (tmp_path / "window-0.json").write_text(json.dumps(reading), encoding="utf-8")
         read, [gap] = app._outcome(one, 0, None, "0", tmp_path, explore=True)
         assert read == {**entry, **counted} and gap["kind"] == app.WINDOW_GAP and said in gap["detail"], gap
+        assert "toolkit" not in gap["detail"] and "Kivy" not in gap["detail"]
 
 
 PY_WINDOW = {"root": ".", "mode": "run", "runner": "python", "argv": ["python", "main.py"], "declared_in": "main.py#L2",
@@ -1222,10 +1305,10 @@ def test_a_python_window_starts_under_the_recorder_and_gives_the_calls_made_unti
              "window-0.json": json.dumps({"apps": 1, "nodes": 7, "controls": [save]})}
     for explored, fields, gaps in [
         ({"pages": [{"url": "window:/", "title": "Shop", "controls": [pressed]}], "totals": totals, "gaps": [closed]},
-         {"explored": totals}, [{"path": "main.py#L2", **closed}]),
+         {"explored": totals}, [{"path": "main.py#L2", "root": ".", **closed}]),
         ({"pages": [{"url": "window:/", "controls": []}], "totals": {**totals, "controls": 0, "pressed": 0}, "gaps": []},
-         {"explored": {**totals, "controls": 0, "pressed": 0}}, "none of the 0 a press is the use of was pressed"),
-        (None, {}, "none was pressed: the driver gave no result of the presses"),
+         {"explored": {**totals, "controls": 0, "pressed": 0}}, "No control qualified for a press."),
+        (None, {}, "The driver returned no result for the presses."),
     ]:
         played = Played({**files, **({"explore-0.json": json.dumps(explored)} if explored else {})},
                         {"execute.log": "DAODAN-APP 0 exit 0 4\n"})
@@ -1676,24 +1759,27 @@ MARK = """const [driver, dir] = process.argv.slice(-2);
 const { makeRecorder } = require(driver);
 const { spawn } = require('child_process');
 const child = spawn('sleep', ['60'], { detached: true });
+if (process.env.STALE_RECORD) require('node:fs').writeFileSync(dir + '/ready-' + child.pid, '');
 const app = { child, text: '', ended: null };
 child.on('exit', (code, signal) => { app.ended = { code, signal }; });
 setTimeout(async () => {
   const started = Date.now();
   const marked = await makeRecorder(app, dir).mark(20000);
+  await new Promise(resolve => setTimeout(resolve, 100));
   console.log(JSON.stringify({ ok: marked.ok, ms: Date.now() - started, ended: app.ended }));
+  child.kill();
 }, 300);
 """
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="needs node")
-def test_a_long_mark_gives_up_at_once_where_no_recorder_said_it_was_ready(tmp_path):
-    """The start's mark may wait as long as the window (`app.cjs`), only for a recorder that said it was ready: a
-    process with none is ended by the signal, and the mark does not wait for an interval that cannot come."""
+@pytest.mark.parametrize("stale", ["", "1"], ids=["missing", "stale"])
+def test_a_long_mark_gives_up_at_once_where_no_recorder_said_it_was_ready(tmp_path, stale):
+    """A ready file can outlive the signal handler, for instance after exec."""
     done = subprocess.run(["node", "-e", MARK, "--", str(app.DRIVER), str(tmp_path)], capture_output=True, text=True,
-                          timeout=30, check=True)
+                          timeout=30, check=True, env={**os.environ, "STALE_RECORD": stale})
     said = json.loads(done.stdout.strip().splitlines()[-1])
-    assert not said["ok"] and said["ms"] < 2000 and said["ended"]["signal"] == "SIGUSR2"
+    assert not said["ok"] and said["ms"] < 2000 and said["ended"] is None
 
 
 PRESSES = """const { pressWindow, readWindow } = require(process.argv.at(-1));
@@ -1706,6 +1792,7 @@ const recorder = { mark: async () => { marks.push(marks.length); return app.ende
   : { ok: true, python: '3.13', sites: marks.length === 2 ? [{ file: 'main.py', line: 1 }] : [] }; } };
 const readers = [];
 const ask = async ([, asked], _limit, reader) => {
+  if (reader === 'window_probe.py') return { id: '0x1' };
   readers.push(reader);
   const { name, path } = JSON.parse(asked);
   if (name === 'Gone') return { pressed: false, reason: 'not_found_again' };
@@ -1718,7 +1805,7 @@ const answers = (tk, bus = []) => async (args, _limit, reader) => { asked.push([
   return reader === 'window_tk.py' ? tk : { apps: 1, nodes: 3, controls: bus }; };
 const save = control('push button', 'Save', ['tk', '.save']);
 (async () => {
-  const found = await pressWindow(reading, recorder, app, 'Shop', ask);
+  const found = await pressWindow(reading, recorder, app, 'Shop', ask, undefined, '0x1');
   const byTk = await readWindow(7, answers({ by: 'tk', apps: 1, nodes: 2, controls: [save] }));
   const bare = await readWindow(7, answers({ by: 'tk', apps: 1, nodes: 1, controls: [] }));
   const hybrid = await readWindow(7, answers({ by: 'tk', apps: 1, nodes: 1, controls: [] }, [save]));
@@ -1907,10 +1994,14 @@ def test_python_gui_from_import_to_selected_command_and_visible_window(tmp_path,
                    check=True, timeout=90)
     result, gaps = app._outcome(one, 0, None, "0", out, explore=True)
     by_tk, kinds = title == "Daodan Tk test", [gap["kind"] for gap in gaps]
-    # Tk answers for its own window and its controls are pressed under the recorder: nothing is left to say of it.
+    # Tk opens a dialog with one pending action from the original window.
     # PyQt5's wheel puts no control on the accessibility bus: its window stays unexplored
     if recorded:
-        assert kinds == ([] if by_tk else [app.WINDOW_GAP]), gaps
+        assert kinds == [app.WINDOW_GAP], gaps
+        if by_tk:
+            assert gaps[0]["controls"] == 1 and "more than one window" in gaps[0]["detail"]
+        else:
+            assert not result.get("explored", {}).get("pressed")
     else:
         assert app.UNRECORDED in kinds, gaps
     assert result["state"] == "ready" and result["port"] is None, result
@@ -1932,14 +2023,18 @@ def test_python_gui_from_import_to_selected_command_and_visible_window(tmp_path,
     assert first in {one["name"] for one in app._startup(out, 0)}, result
     if by_tk:
         # each press ran the project's handler, which calls `note`: a button's `invoke`, a menu's, and one that
-        # opens a modal dialog and does not return. The dialog then holds the grab: the button after it is not pressed
-        *pressed, after = json.loads((out / "explore-0.json").read_text(encoding="utf-8"))["pages"][0]["controls"]
+        # opens a modal dialog and does not return. The batch stops before dispatching the button after it.
+        visit = json.loads((out / "explore-0.json").read_text(encoding="utf-8"))
+        *pressed, after = visit["pages"][0]["controls"]
+        assert any(gap["kind"] == app.WINDOW_GAP and gap["controls"] == 1 and
+                   gap["detail"] == "Pressed 3 of 4 eligible controls. Skipped 1 because more than one window is visible."
+                   for gap in visit["gaps"])
         assert [(one["name"], one["state"], one["action"]) for one in pressed] == [
             ("Save", "pressed", "invoke"), ("About", "pressed", "invoke"), ("Ask", "pressed", "invoke")], pressed
         assert all("note" in {site["name"] for site in one["server_sites"]} for one in pressed), pressed
-        assert after["state"] == "failed" and after["reason"].startswith("grabbed by "), after
-        assert {key: result["explored"][key] for key in ("pressed", "recorded", "failed")} == {
-            "pressed": 3, "recorded": 3, "failed": 1}, result
+        assert (after["state"], after["reason"], after["delivery"]) == ("skipped", "multiple_windows", "not_delivered")
+        assert {key: result["explored"][key] for key in ("pressed", "recorded", "failed", "skipped")} == {
+            "pressed": 3, "recorded": 3, "failed": 0, "skipped": 1}, result
 
 
 @pytest.mark.skipif(not os.environ.get("DAODAN_STACK_ANALYSER"), reason="requires the X11 tools in Modal")
@@ -2190,6 +2285,18 @@ def test_an_app_that_answered_and_stopped_is_ready_with_its_address(tmp_path):
     assert "blind" not in played.given and "block_network" not in played.given  # the default: no network
 
 
+def test_each_gap_of_a_start_carries_its_folder_which_two_starts_of_one_file_do_not_share(tmp_path):
+    typed = [{**start(root, "start"), "declared_in": "project.daodan"} for root in ("api", "api-gateway")]
+    played = Played({f"app-{number}.json": result(state="exited", address=None, port=None, exit=1, tail="boom")
+                     for number in (0, 1)}, {"execute.log": "DAODAN-APP 0 exit 0 2\nDAODAN-APP 1 exit 0 2\n"})
+    seen = observe(tmp_path, played, typed)
+    assert [(gap["kind"], gap["path"], gap["root"]) for gap in seen["gaps"]] == [
+        ("app_not_started", "project.daodan", "api"), ("app_not_started", "project.daodan", "api-gateway")]
+    apart = observe(tmp_path, played, typed, beside={"per_app": [{"unavailable": "no settings"}] * 2})  # each run stops whole
+    assert [(gap["kind"], gap["root"], gap["detail"]) for gap in apart["gaps"]] == [
+        ("app_not_started", "api", "api: no settings"), ("app_not_started", "api-gateway", "api-gateway: no settings")]
+
+
 def test_an_app_that_exits_before_its_port_answers_is_a_gap_with_the_log(tmp_path):
     played = Played({"app-0.json": result(state="exited", address=None, port=None, exit=1,
                                           tail="Error: Cannot find module 'vite'")},
@@ -2205,7 +2312,8 @@ def test_a_port_that_never_answers_is_not_ready_and_one_never_told_is_not_declar
     played = Played({"app-0.json": result(state="not_ready", address=None, tail="compiling..."),
                      "app-1.json": result(state="no_address", address=None, port=None, tail="listening")},
                     {"execute.log": "DAODAN-APP 0 exit 0 90\nDAODAN-APP 1 exit 0 90\n"})
-    seen = observe(tmp_path, played, [start(".", "dev", port=5173), start("b", "start")])
+    planned = app.plan({"starts": [start(".", "dev", port=5173), {**start("b", "start"), "surface": "web"}]})
+    seen = observe(tmp_path, played, planned["apps"])
     assert [gap["kind"] for gap in seen["gaps"]] == ["not_ready", "port_not_declared"]
     assert "compiling..." in seen["gaps"][0]["detail"] and "5173" in seen["gaps"][0]["detail"]
 
@@ -2234,7 +2342,7 @@ def test_a_test_killed_at_the_memory_limit_is_said_as_such_with_the_remedy_and_a
                {"path": "package.json#scripts.check", "argv": ["npm", "run", "check"]}]
     seen = observe(tmp_path, played, apps=[{**start(".", "start"), "verify": checked}])
     memory, failed, _start = seen["gaps"]  # each test's gap, then the start's own
-    assert memory == {"kind": "memory_limit_reached", "path": "package.json#scripts.test",
+    assert memory == {"kind": "memory_limit_reached", "path": "package.json#scripts.test", "root": ".",
                       "detail": ".: the kernel killed a process of the test at the container's memory limit (16 GB); "
                                 "see verify-0-0.log",
                       "remedy": "give the project's containers more memory, or free some on this machine, then run the "
@@ -2333,14 +2441,12 @@ CI_STEPS = [{"declared_in": "ci.yml#jobs.test.steps.2", "tests": "package.json#s
              "run": "npm run fixtures"}]
 
 
-def test_the_app_gets_the_ci_s_services_and_what_it_gives_the_tests_of_its_folder_and_nothing_more():
-    """The services the CI starts, the variables of their job and of the test step of the tests of the app's folder
-    that a job runs, and the steps before them (as `dynamic.services` and `dynamic.ci_steps` give them to an observer);
-    not those of another folder's tests, nor a value the CI computes, which is a gap. Without an app, none."""
+def test_the_app_keeps_the_service_and_setup_without_the_test_steps_environment():
+    """The job supplies the service URL. The test step's NODE_ENV is private to the test."""
     record = {"starts": [start(".", "start")], "services": [POSTGRES], "tests": CI_TESTS, "ci_steps": CI_STEPS}
     planned = app.plan(record)
     assert planned["beside"] == {"services": dynamic.services(record)["services"],
-                                 "env": {"DATABASE_URL": "postgres://localhost:5432/shelf", "NODE_ENV": "test"},
+                                 "env": {"DATABASE_URL": "postgres://localhost:5432/shelf"},
                                  "steps": [{"declared_in": "ci.yml#jobs.test.steps.2", "name": "Seed", "cwd": ".",
                                             "run": "node db/seed.js"}],
                                  "paths": {"postgres": "ci.yml#jobs.test.services.postgres"}}
@@ -2384,6 +2490,8 @@ def test_the_app_s_run_starts_within_what_the_ci_gives_and_says_a_service_and_a_
 def test_a_driver_that_wrote_nothing_is_a_gap_not_a_silence(tmp_path):
     seen = observe(tmp_path, Played({}, {"execute.log": ""}))
     assert [gap["kind"] for gap in seen["gaps"]] == ["app_not_started"]
+    timed = observe(tmp_path / "timeout", Played({}, {"execute.log": "DAODAN-APP 0 exit 124 1050\n"}))
+    assert "driver timeout, exit 124" in timed["gaps"][0]["detail"]
 
 
 # --- the exploration: the browser in the preparation, the exploring driver in the execution ---------------------
@@ -2428,6 +2536,51 @@ def test_an_exploration_that_wrote_nothing_is_a_gap_with_the_drivers_reason(tmp_
     seen = observe(tmp_path, played, explore=True)
     assert [gap["kind"] for gap in seen["gaps"]] == ["explore_failed"] and "missing" in seen["gaps"][0]["detail"]
     assert "explored" not in seen["apps"][0]
+
+
+@pytest.mark.parametrize("given", ["false", "2", "en", "es", "us", "it", "de"])
+def test_a_short_private_value_leaves_the_driver_s_counters_and_words_in_its_record(tmp_path, given):
+    """The mask of what a run brings back (`container.scrubbed`) leaves the numbers, the booleans and the driver's own
+    keys (the schema's and `app.EXPLORATION_WORDS`) in its records: every text, and a key that came from elsewhere, is
+    still replaced."""
+    def explored(word: str) -> dict:
+        seen = {"role": "link", "name": f"Home {word}", "occurrence": 0}
+        control = {"role": "button", "name": f"Paga {word}", "state": "skipped", "occurrence": 2, "press_id": 2,
+                   "arrival": {"url": f"http://localhost:3000/{word}/paid", "login": False, "controls": [seen]},
+                   "requests": [{"method": "GET", "url": "http://localhost:3000/api", "status": 200, "failed": False}]}
+        return {"pages": [{"url": f"http://localhost:3000/{word}/cart", "title": f"Carrello {word}", "controls": [control]}],
+                "totals": {"pages": 1, "controls": 1, "pressed": 0}, f"said {word}": 2, "limits": {"depth": 2},
+                "gaps": [{"kind": "explore_cap", "caps": [], "detail": f"stopped at {word}"}]}
+
+    def window(word: str) -> dict:
+        return {"apps": 1, "nodes": 2, "cut": False, "complete": True, f"said {word}": 2,
+                "controls": [{"role": "button", "name": f"Paga {word}", "actions": ["click"], "path": [0, 2]}]}
+
+    values = {"user": {"SHOP_SETTING": given}}
+    written = {"explore-0.json": explored(given), "window-0.json": window(given), "report.json": explored(given)}
+    for name, record in written.items():
+        (tmp_path / name).write_text(json.dumps(record), encoding="utf-8")
+    # in a folder brought back whole a file of the driver's name is whatever a program wrote: the rule of every output
+    whole = tmp_path / "whole"
+    whole.mkdir()
+    (whole / "explore-0.json").write_text(json.dumps({"count": 2, "on": False, given: 1}), encoding="utf-8")
+    container.scrubbed([str(whole / "explore-0.json")], container.masker(values), values, tmp_path)
+    assert json.loads((whole / "explore-0.json").read_text(encoding="utf-8")) != {"count": 2, "on": False, given: 1}
+    _, gaps = container.scrubbed([str(tmp_path / name) for name in written], container.masker(values), values, tmp_path,
+                                 asked=True)
+    label = "[user:SHOP_SETTING]"
+    assert gaps == []
+    assert app._exploration(tmp_path, 0) == explored(label)
+    assert runner_module.checked_json(tmp_path / "window-0.json", app.WINDOW_READING) == window(label)
+    # an output that is no record of the driver's keeps the rule of every output
+    assert json.loads((tmp_path / "report.json").read_text(encoding="utf-8")) != explored(label)
+
+
+@pytest.mark.parametrize("written, why", [("[]", "explore-0.json is not"), (None, "no explore-0.json came back")])
+def test_an_exploration_dropped_with_no_word_of_the_driver_says_what_became_of_its_record(tmp_path, written, why):
+    files = {"app-0.json": result(), **({"explore-0.json": written} if written else {})}
+    seen = observe(tmp_path, Played(files, {"execute.log": "DAODAN-APP 0 exit 0 40\n"}), explore=True)
+    assert [gap["kind"] for gap in seen["gaps"]] == ["explore_failed"] and why in seen["gaps"][0]["detail"], seen["gaps"]
 
 
 def test_an_app_not_explored_carries_no_browser(tmp_path):
@@ -2514,16 +2667,18 @@ def test_on_modal_the_address_the_app_prints_is_used_verbatim_when_no_port_is_de
 
 
 @MODAL
-def test_on_modal_an_app_that_prints_no_address_and_declares_no_port_is_never_scanned(tmp_path):
-    port = free_port()  # listening, but nobody says where: the driver does not look
+def test_on_modal_an_unannounced_socket_is_checked_by_owner_without_scanning_ports(tmp_path):
+    port = free_port()
     found = drive(tmp_path, {"server.js": LISTEN.format(port=port, announce="{}")}, limit=6)
-    assert found["state"] == "no_address" and found["address"] is None
+    assert found["state"] == "ready" and found["port"] == port and found["port_source"] == "process"
+    assert "probe" not in found
     assert closed(port)
 
 
 @MODAL
 @pytest.mark.parametrize("command", ["node app.js", "python3 app.py"])
-def test_verified_web_module_cannot_select_another_service_by_printing_its_address(tmp_path, command):
+@pytest.mark.parametrize("verify_http", [False, True])
+def test_verified_web_module_cannot_select_another_service_by_printing_its_address(tmp_path, command, verify_http):
     from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
     from threading import Thread
 
@@ -2542,7 +2697,7 @@ def test_verified_web_module_cannot_select_another_service_by_printing_its_addre
             address = f"http://127.0.0.1:{sidecar.server_port}/"
             files = {"app.js": f"console.log('{address}'); setInterval(() => {{}}, 1000)",
                      "app.py": f"import time\nprint('{address}', flush=True)\ntime.sleep(30)"}
-            found = drive(tmp_path, files, command=command, limit=3, verify_http=True)
+            found = drive(tmp_path, files, command=command, limit=3, verify_http=verify_http)
             assert requests == []
             assert found["state"] == "not_ready" and found["port"] == sidecar.server_port
             assert found["stopped"] == "term" and not found["left"]
@@ -2594,9 +2749,70 @@ def test_verified_web_module_with_two_listeners_needs_an_explicit_address(tmp_pa
 
 
 @MODAL
+def test_verified_web_module_ignores_outbound_url_when_it_owns_its_own_listener(tmp_path):
+    """A service that binds its own port while logging an outbound peer URL (e.g. Eureka or qBittorrent) must use its
+    own listener instead of failing with `unverified_listener` on the unowned URL."""
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+    from threading import Thread
+
+    other_hits = []
+
+    class Other(BaseHTTPRequestHandler):
+        def do_GET(self):
+            other_hits.append(self.path)
+            self.send_response(200)
+            self.end_headers()
+
+    with ThreadingHTTPServer(("127.0.0.1", 0), Other) as sidecar:
+        thread = Thread(target=sidecar.serve_forever, daemon=True)
+        thread.start()
+        try:
+            port = free_port()
+            server = LISTEN.format(
+                port=port,
+                announce=f"console.log('listening on :{port} (upstream: http://127.0.0.1:{sidecar.server_port}/)')",
+            )
+            found = drive(tmp_path, {"server.js": server}, limit=6, verify_http=True)
+            assert other_hits == []
+            assert found["state"] == "ready" and found["port"] == port and found["port_source"] == "process", found
+            assert found["stopped"] == "term" and found["left"] == [] and closed(port)
+        finally:
+            sidecar.shutdown()
+            thread.join(timeout=5)
+
+
+@MODAL
+def test_verified_web_module_follows_detached_setsid_child_listener(tmp_path):
+    """A launcher that spawns the server in a new session (`setsid` / Node `detached: true`) keeps the listening child
+    in its process tree: the listener is verified as owned and stopped without orphans."""
+    port = free_port()
+    launcher = (
+        "const { spawn } = require('node:child_process');\n"
+        "const child = spawn(process.execPath, ['server.js'], { detached: true, stdio: 'inherit' });\n"
+        "child.on('exit', code => process.exit(code ?? 0));\n"
+        "process.on('SIGTERM', () => {});\n"
+    )
+    server = LISTEN.format(port=port, announce=f"console.log('Local: http://localhost:{port}/')")
+    found = drive(
+        tmp_path, {"launcher.js": launcher, "server.js": server},
+        port=port, command="node launcher.js", limit=6, verify_http=True,
+    )
+    assert found["state"] == "ready" and found["port"] == port, found
+    assert found["left"] == [] and closed(port)
+
+
+@MODAL
 def test_on_modal_an_app_that_exits_at_once_is_exited_with_its_code_and_its_last_lines(tmp_path):
     found = drive(tmp_path, {"server.js": "console.error('Error: no config'); process.exit(3);\n"}, port=free_port())
     assert found["state"] == "exited" and found["exit"] == 3 and "Error: no config" in found["tail"]
+
+
+@MODAL
+def test_on_modal_an_app_that_throws_names_its_variable_above_the_stack_frames(tmp_path):
+    thrown = "const name = 'SHOP_JWT_SECRET';\nfunction read() { throw new Error(`${name} is not set`); }\nread();\n"
+    found = drive(tmp_path, {"server.js": thrown}, port=free_port())
+    assert found["state"] == "exited" and "names" not in found  # the host reads them, after its mask (`runner.outcome`)
+    assert "SHOP_JWT_SECRET" in container.names_in((tmp_path / "out/app-0.log").read_text(encoding="utf-8").splitlines())
 
 
 @MODAL
@@ -2673,6 +2889,22 @@ def test_the_pages_the_exploration_saw_are_kept_beside_the_manifest_for_the_entr
     assert json.loads((tmp_path / observed_entries.FILE).read_text(encoding="utf-8"))["apps"] == [
         {"root": ".", "digest": "d", "declared_in": "package.json#scripts.dev", "pages": pages}]
     assert app.record(tmp_path / "none" / "manifest.sqlite", planned, tmp_path / "nowhere", "d") == 0
+
+
+def test_a_run_after_an_answer_keeps_the_pages_of_a_start_it_did_not_explore(tmp_path):
+    from daodan.core import observed_entries
+    manifest, planned = tmp_path / "manifest.sqlite", {"apps": [start(".", "dev")]}
+    seen = [{"root": ".", "digest": "d", "declared_in": "package.json#scripts.dev", "pages": [{"url": "/", "controls": []}]}]
+    observed_entries.write(manifest, seen)  # what the run as a visitor explored
+    nowhere = tmp_path / "nowhere"  # the run with the person's values left no exploration: it did not start
+    assert app.record(manifest, planned, nowhere, "d", again=True) == 0
+    assert app.record(manifest, planned, nowhere, "d", read=False, again=True) == 0
+    assert observed_entries.stored(manifest) == seen
+    assert app.record(manifest, planned, nowhere, "other", again=True) == 0  # another snapshot's pages are not this one's
+    assert observed_entries.stored(manifest) == []
+    observed_entries.write(manifest, seen)
+    assert app.record(manifest, planned, nowhere, "d") == 0  # a first run that explores nothing keeps none
+    assert observed_entries.stored(manifest) == []
 
 
 @pytest.mark.parametrize("surface,reason", [("web", "passive_scan_not_started"),
@@ -3021,7 +3253,7 @@ def test_the_app_gets_the_values_of_the_example_env_files_git_tracks_in_its_own_
         "package.json": "{}", ".env.example": "ROOT=1\n", "web/package.json": "{}", "web/.env.example": "VITE_KEY=test\n",
         "web/.env.development": "SECRET=real\n", "web/.env.local.sample": "SAMPLE=1\n", "api/.env.example": "API=1\n"})
     played = Played({"app-0.json": result()}, {"execute.log": "DAODAN-APP 0 exit 0 4\n"})
-    planned = {"apps": [start("web", "dev")], "gaps": [], "roots": [""], "toolchains": []}
+    planned = app.plan({"starts": [start("web", "dev")]}, project=project)
     compose = container.dotenv_program(container._platform())  # only the application's tool downloads are mocked
     with mock.patch.object(container, "run_in_container", played), \
             mock.patch.object(container, "free_memory", return_value=64 * 2**30), \
@@ -3032,9 +3264,8 @@ def test_the_app_gets_the_values_of_the_example_env_files_git_tracks_in_its_own_
 
 
 def test_a_project_outside_git_gets_none(tmp_path):
-    played = Played({"app-0.json": result()}, {"execute.log": "DAODAN-APP 0 exit 0 4\n"})
-    observe(tmp_path, played)
-    assert played.given["dotenv_env"] == []
+    write(tmp_path, {".env.example": "PORT=1\n"})
+    assert app.plan({"starts": [start(".", "dev")]}, project=tmp_path)["beside"]["dotenv_env"] == []
 
 
 def test_selected_file_and_user_values_are_separate_for_each_start_and_never_given_to_builds(tmp_path, monkeypatch):
@@ -3102,8 +3333,8 @@ def test_private_choice_for_a_suite_blocks_a_shared_pre_start_verification(tmp_p
         seen = app.observe(tmp_path, planned, tmp_path / "out")
     assert seen["state"] == "gap" and "verification" in seen["cause"]
     run.assert_not_called()
-    blocked, other = runner_module.beside(record, [*planned["apps"], start("web", "start")],
-                                          tmp_path, [choice])["per_app"]
+    blocked, other = recipe.Needs(record, tmp_path, [choice]).together(
+        [*planned["apps"], start("web", "start")])["per_app"]
     assert "verification" in blocked["unavailable"] and "unavailable" not in other
 
 
@@ -3322,6 +3553,40 @@ def test_image_app_builds_starts_in_pod_with_siblings_and_cleans_up(tmp_path):
     assert removed == [("daodan-app-0123456789ab", str(tmp_path / "reg.json"))]
 
 
+def test_an_image_start_that_does_not_answer_says_what_its_program_printed(tmp_path):
+    project = write(tmp_path / "proj", {"Dockerfile": "FROM python:3.12-slim\n"})
+    planned = app.plan({"starts": [image_start(".", service="web", port=8080)]}, explore=True)
+    given = {}
+
+    def fake_run(proj, cmd, **kwargs):
+        beside_ctx = container.BESIDE.get()
+        beside_ctx[3].services.extend([{"name": s["name"], "image": s["image"], "outcome": "ready"} for s in beside_ctx[0]])
+        out_dir = Path(kwargs["out_dir"])
+        (out_dir / "out").mkdir(parents=True, exist_ok=True)
+        if given["state"]:
+            (out_dir / "out" / "app-0.json").write_text(result(state=given["state"], port=8080, tail=""), encoding="utf-8")
+        (out_dir / "execute.log").write_text("DAODAN-APP 0 exit 0 3\n", encoding="utf-8")
+        given.update(ports=kwargs["shown_ports"], silent=kwargs["unanswered"]())
+        return {"state": "done", "exit_code": 0, "outputs": [], "gaps": [],
+                "service_logs": {name: "no credentials | Worker failed to boot." for name in given["silent"]}}
+
+    def played(state):
+        given["state"] = state
+        with mock.patch.object(container, "build_image", return_value={
+                "state": "built", "image": "daodan-app-0123456789ab", "exposed_ports": [], "registry_entry": "x", "gaps": []}), \
+                mock.patch.object(container, "remove_image"), \
+                mock.patch.object(container, "run_in_container", side_effect=fake_run), \
+                mock.patch.object(preparation, "fetched", lambda url, digest, name: Path(name)):
+            return app.observe(project, planned, tmp_path / "runs", engine=container.Engine("fake", ("fake",)))
+
+    [gap] = [gap for gap in played("not_ready")["gaps"] if gap["kind"] == "not_ready"]
+    assert given["silent"] == ["daodan-app-0"] and given["ports"] == (8080,)
+    assert gap["detail"].endswith("readiness check failed on port 8080 after 90 s: no credentials | Worker failed to boot.")
+    assert played("ready")["apps"][0]["state"] == "ready" and given["silent"] == []
+    played(None)  # its driver wrote nothing: whether it answered is not known
+    assert given["silent"] == []
+
+
 def test_image_app_emits_image_build_failed_image_port_missing_and_approval_required(tmp_path):
     """`T3.B.25` gaps: failing Dockerfile emits `image_build_failed` with file and line; missing port emits
     `image_port_missing` and removes the built image; pending registry host emits `approval_required` without
@@ -3337,7 +3602,7 @@ def test_image_app_emits_image_build_failed_image_port_missing_and_approval_requ
         out = app.observe(project, planned, tmp_path / "runs1", engine=fake_eng)
     assert out["state"] == "ran" and out["apps"][0]["state"] == "not_started"
     assert run_mock.call_count == 0
-    assert out["gaps"] == [{"kind": "image_build_failed", "path": "Dockerfile", "line": 4,
+    assert out["gaps"] == [{"kind": "image_build_failed", "path": "Dockerfile", "line": 4, "root": ".",
                             "detail": 'Dockerfile:4: image build failed: "/package-lock.json": not found'}]
 
     # 2. Built image with no Compose port and no EXPOSE -> `image_port_missing`, built image cleaned up
@@ -3398,3 +3663,196 @@ def test_an_image_whose_module_has_tests_starts_without_them_and_is_not_verified
     assert gap["path"] == "docker-compose.yml#services.web" and gap["detail"].endswith("it is started without them")
     assert [(voice["voice"], voice["state"]) for voice in one["voices"]] == [
         ("environment", "not_run"), ("test:0", "not_run"), ("start", "passed")]
+
+def test_a_masked_reply_stays_unavailable_in_the_revealed_control(tmp_path):
+    request = {"method": "GET", "url": "https://example.test/", "status": "[private: masked]"}
+    menu = {"role": "button", "name": "Menu"}
+    child = {"role": "button", "name": "Read", "requests": [request, {**request, "status": 200}]}
+    page = {"url": "/", "controls": [{**menu, "revealed": [child]}]}
+    (tmp_path / "explore-0.json").write_text(json.dumps({"pages": [page]}), encoding="utf-8")
+    saved = app._exploration(tmp_path, 0)
+    replies = saved["pages"][0]["controls"][0]["revealed"][0]["requests"]
+    assert [r["status"] for r in replies] == ["withheld", 200]
+    assert [gap["kind"] for gap in saved["gaps"]] == ["output_withheld"]
+
+
+def test_playwright_verify_suite_prepares_browsers_and_activates_unambiguous_python_without_gating_node(tmp_path):
+    from daodan.core.dynamic import javascript
+
+    project = write(tmp_path / "paperless", {
+        "pyproject.toml": '[build-system]\nrequires = ["setuptools"]\n[project]\nname = "paperless"\nversion = "1.0"\n',
+        "uv.lock": "version = 1\n",
+        "src-ui/package.json": json.dumps({
+            "name": "paperless-ui",
+            "scripts": {"start": "ng serve", "e2e": "playwright test --project=chromium"},
+        }),
+        "src-ui/pnpm-lock.yaml": "lockfileVersion: '9.0'\n",
+    })
+    record = {
+        "units": [
+            {"root": ".", "kind": "python-project", "name": "paperless"},
+            {"root": "src-ui", "kind": "npm-package", "name": "paperless-ui"},
+        ],
+        "starts": [start("src-ui", "start", runner="pnpm", port=4200)],
+        "tests": [{"root": "src-ui", "runner": "playwright", "declared_in": "src-ui/package.json#scripts.e2e"}],
+    }
+    planned = app.plan(record, project=project, verify=True, explore=False)
+    [ui_app] = planned["apps"]
+    assert ui_app["verify"][0]["browser_args"] == ["--project", "chromium"]
+
+    captured = {}
+
+    def fake_run(_proj, cmd, **kwargs):
+        captured["execute"] = cmd[2]
+        captured["prepare"] = kwargs["prepare"][2]
+        captured["keep_root"] = kwargs["keep_root"]
+        captured["registries"] = kwargs["registries"]
+        captured["inputs"] = kwargs["inputs"]()
+        out_dir = Path(kwargs["out_dir"])
+        (out_dir / "out").mkdir(parents=True, exist_ok=True)
+        (out_dir / "out" / "app-0.json").write_text(result(port=4200), encoding="utf-8")
+        (out_dir / "execute.log").write_text(
+            "DAODAN-ENVIRONMENT 0 passed\nDAODAN-MODULE 0 test 0\nDAODAN-MODULE 0 test 0 0\n"
+            "DAODAN-MODULE 0 start -\nDAODAN-APP 0 exit 0 3\n",
+            encoding="utf-8",
+        )
+        return {"state": "done", "exit_code": 0, "outputs": [], "gaps": []}
+
+    with mock.patch.object(container, "run_in_container", side_effect=fake_run), \
+            mock.patch.object(preparation, "fetched", lambda url, digest, name: Path(name)):
+        seen = app.observe(project, planned, tmp_path / "runs", engine=container.Engine("fake", ("fake",)))
+
+    assert seen["apps"][0]["state"] == "ready"
+    assert seen["apps"][0]["tests"] == [{"path": "src-ui/package.json#scripts.e2e", "state": "passed", "exit": 0}]
+    assert captured["keep_root"] is True
+    assert set(javascript.BROWSER_HOSTS) <= set(captured["registries"])
+    assert f"{app.IN}/{javascript.PLAYWRIGHT_PREPARE.name}" in captured["inputs"]
+    assert f"{app.IN}/{javascript.PLAYWRIGHT_PREPARE.name}" in captured["prepare"]
+    assert "uv sync --locked" in captured["prepare"]
+    assert captured["prepare"].index("uv sync --locked") < captured["prepare"].index(javascript.PLAYWRIGHT_PREPARE.name)
+    assert "export UV_PROJECT_ENVIRONMENT=" in captured["execute"]
+    assert "if [ -f /work/uv.lock ]; then export UV_FROZEN=1; fi" in captured["execute"]
+    assert "DAODAN-VERSION 0 python" not in captured["execute"]
+    # Python failure markers never gate a Node module's own DAODAN-ENVIRONMENT check.
+    assert preparation.python.plan(project, planned)["checks"] == {}
+
+    # Sibling single unambiguous Python (`frontend` + `backend`) activates `backend`'s venv, whereas ambiguous
+    # multi-Python (`svc-a` + `svc-b`) or pure-Node projects leave Python out.
+    sibling = write(tmp_path / "fullstack", {
+        "backend/pyproject.toml": '[project]\nname = "api"\nversion = "1.0"\n',
+        "backend/uv.lock": "version = 1\n",
+        "frontend/package.json": json.dumps({"name": "web", "scripts": {"dev": "vite", "e2e": "playwright test"}}),
+    })
+    sib_plan = app.plan({
+        "units": [{"root": "frontend", "kind": "npm-package", "name": "web"}],
+        "starts": [start("frontend", "dev", port=5173)],
+        "tests": [{"root": "frontend", "runner": "playwright", "declared_in": "frontend/package.json#scripts.e2e"}],
+    }, project=sibling, verify=True, explore=False)
+    sib_py = preparation.python.plan(sibling, sib_plan)
+    assert "if [ -f /work/backend/uv.lock ]; then export UV_FROZEN=1; fi" in sib_py["module_setup"]["frontend"]
+    assert sib_py["checks"] == {}
+
+    pure_node = write(tmp_path / "pure", {
+        "package.json": json.dumps({"name": "web", "scripts": {"dev": "vite", "e2e": "playwright test"}}),
+    })
+    pure_plan = app.plan({
+        "units": [{"root": ".", "kind": "npm-package", "name": "web"}],
+        "starts": [start(".", "dev", port=5173)],
+        "tests": [{"root": ".", "runner": "playwright", "declared_in": "package.json#scripts.e2e"}],
+    }, project=pure_node, verify=True, explore=False)
+    assert preparation.python.plan(pure_node, pure_plan) == {}
+
+    ambiguous = write(tmp_path / "multi", {
+        "svc-a/pyproject.toml": '[project]\nname = "a"\nversion = "1.0"\n',
+        "svc-b/pyproject.toml": '[project]\nname = "b"\nversion = "1.0"\n',
+        "frontend/package.json": json.dumps({"name": "web", "scripts": {"dev": "vite", "e2e": "playwright test"}}),
+    })
+    assert preparation.python.plan(ambiguous, sib_plan) == {}
+
+
+def test_join_control_calls_filters_uncertain_and_unexecuted_externals_and_paths_walks_revealed(tmp_path):
+    """Regression for A1 and A6:
+    - `_join_control_calls` must not inject uncertain/dead-end edges or unexecuted static `external` edges into
+      `control['joined']`, and must preserve `confidence` on kept edges;
+    - `passive_run.Visits.paths` must include requests from nested `revealed` controls so ZAP keeps their alerts.
+    """
+    from daodan.core import code_graph, edge_store, snapshot
+    from daodan.core.dynamic import passive_run
+
+    project = write(tmp_path / "proj", {
+        "app.py": (
+            "def on_click(flag, ext):\n"
+            "    helper()\n"
+            "    if flag:\n"
+            "        ext.send()\n\n"
+            "def helper():\n"
+            "    return 1\n"
+        ),
+    })
+    manifest = tmp_path / "run" / "manifest.sqlite"
+    snapshot.read_project(project, manifest)
+    out = edge_store.default_edge_store(manifest)
+    with code_graph.Snapshot(manifest) as snap:
+        decls = dict(snap.connection.execute("SELECT name, id FROM sem_declarations WHERE file='app.py'"))
+        refs = {
+            last_name: (ref_id, caller, l0, c0)
+            for ref_id, caller, l0, c0, last_name in snap.connection.execute(
+                "SELECT id, caller, l0, c0, last_name FROM sem_references WHERE kind='call' AND file='app.py'"
+            )
+        }
+        helper_ref, helper_caller, h_l0, h_c0 = refs["helper"]
+        ext_ref, ext_caller, e_l0, e_c0 = refs["send"]
+        rows = [
+            {"reference_id": helper_ref, "file": "app.py", "language": "python", "kind": "call",
+             "caller": helper_caller, "l0": h_l0, "c0": h_c0, "verdict": "project-callable",
+             "target_id": decls["helper"], "symbol": decls["helper"], "resolver": "stub@1",
+             "confidence": "confirmed", "payload": {}},
+            {"reference_id": helper_ref, "file": "app.py", "language": "python", "kind": "call",
+             "caller": helper_caller, "l0": h_l0, "c0": h_c0, "verdict": "project-callable",
+             "target_id": decls["on_click"], "symbol": decls["on_click"], "resolver": "stub@1",
+             "confidence": "uncertain", "payload": {}},
+            {"reference_id": ext_ref, "file": "app.py", "language": "python", "kind": "call",
+             "caller": ext_caller, "l0": e_l0, "c0": e_c0, "verdict": "external",
+             "target_id": None, "symbol": "scip-python python ext 1 ext/Client#send().", "resolver": "stub@1",
+             "confidence": "confirmed", "payload": {}},
+        ]
+        cov = edge_store.language_coverage(code_graph._sites(snap, "python"), rows, [],
+                                           {"snapshot": 1, "indexed": 1, "missing": [], "unread": []})
+        binding = edge_store.store_binding(
+            snap.store, manifest, snap.store.metadata["parser_fingerprint"],
+            {"python": {"engine": "stub@1", "state": "fresh", "coverage": cov}}, {},
+        )
+        edge_store.write_edge_store(out, rows, binding, [])
+
+    pages = [{
+        "url": "http://127.0.0.1:8000/",
+        "controls": [{
+            "role": "button", "name": "Run", "state": "pressed",
+            "handler": {"name": "on_click", "source": "/app.py", "line": 1},
+            "calls": [
+                {"source": "app.py", "line": 2, "name": "on_click", "count": 1},
+                {"source": "app.py", "line": 6, "name": "helper", "count": 1},
+            ],
+        }],
+    }]
+    joined_pages = app._join_control_calls(manifest, pages, "pyproject.toml", "python")
+    joined = joined_pages[0]["controls"][0].get("joined") or []
+    assert [(item["callee"], item.get("confidence")) for item in joined] == [(decls["helper"], "confirmed")]
+
+    # A6: passive_run.Visits.paths walks nested `revealed` controls.
+    out_dir = tmp_path / "out"
+    (out_dir / Path(passive_run.OUT).name).mkdir(parents=True)
+    (out_dir / Path(passive_run.OUT).name / "explore-0.json").write_text(json.dumps({
+        "pages": [{
+            "url": "http://127.0.0.1:8000/home",
+            "controls": [{
+                "role": "button", "name": "Menu", "state": "pressed",
+                "requests": [{"url": "http://127.0.0.1:8000/api/menu"}],
+                "revealed": [{
+                    "role": "button", "name": "Checkout", "state": "pressed",
+                    "requests": [{"url": "http://127.0.0.1:8000/api/checkout"}],
+                }],
+            }],
+        }],
+    }), encoding="utf-8")
+    assert passive_run.Visits({}, 5).paths({"out_dir": str(out_dir)}, 0) == ["/api/checkout", "/api/menu", "/home"]

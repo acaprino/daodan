@@ -1,8 +1,9 @@
 """The working run: refresh, the pre-query gate and the PostToolUse hook filters."""
 
 import hashlib
+import io
 from concurrent.futures import ThreadPoolExecutor
-from contextlib import contextmanager
+from contextlib import contextmanager, redirect_stdout
 import json
 import shutil
 import subprocess
@@ -74,6 +75,54 @@ class WorkingRunTests(unittest.TestCase):
 
     def gate(self):
         return snapshot.query_gate(self.working / "snapshot/manifest.sqlite")
+
+    def test_a_shared_revision_gives_the_same_search_symbols_changes_and_impact(self):
+        from daodan.core.app import App
+
+        self.edit("app.py", "def greet(name):\n    return 'hi ' + name\n")
+        self.assertEqual(self.refresh()["status"], "fresh")
+        working = str(self.working / "snapshot/manifest.sqlite")
+        base = str(self.published / "snapshot/manifest.sqlite")
+        app = App(self.project / "app-data", environment={})
+        app.service, app.context = self.service, {"run_id": "working"}
+        search = next(tool["call"] for tool in app._tools() if tool["name"] == "codebase_map_search")
+
+        def cli(*argv, status=0):
+            with redirect_stdout(io.StringIO()) as output:
+                self.assertEqual(snapshot.main(list(argv)), status)
+            return json.loads(output.getvalue())
+
+        changes = self.project / "changes"
+        with redirect_stdout(io.StringIO()):
+            self.assertEqual(snapshot.main(["diff", str(self.published), "--out", str(changes), "--verify"]), 0)
+        document = json.loads((changes / "changes.json").read_bytes())
+        diff = self.service.diff("base")
+        for field in ("files", "symbols"):
+            self.assertEqual(document[field], diff[field])
+        self.assertEqual(diff["files"]["modified"], ["src/app.py"])
+
+        found = self.service.search("working", "greet", limit=12)
+        self.assertEqual(search({"query": "greet"}), found)
+        self.assertEqual(dict(cli("search", working, "--query", "greet", "--limit", "12"), run_id="working"), found)
+        requests = [{"path": "src/app.py", "ranges": [{"start": 1, "end": 2}]}]
+        self.assertEqual(dict(cli("symbols-at", working, "--request", "src/app.py:1:2"), run_id="working"),
+                         self.service.symbols_at("working", requests))
+        target = "src/app.py::greet"
+        self.assertEqual(dict(cli("edit-impact", working, "--target", target), run_id="working"),
+                         self.service.edit_impact("working", [target]))
+        self.assertEqual(dict(cli("stale-callers", working, "--base", base), run_id="working", base_run_id="base"),
+                         self.service.stale_callers("working", "base"))
+
+        self.edit("app.py", "def hello():\n    return 1\n")
+        gate = self.gate()
+        self.assertEqual(gate["state"], "needs_refresh")
+        self.assertEqual(search({"query": "greet"}), gate)
+        self.assertEqual(self.service.search("working", "greet"), gate)
+        self.assertEqual(cli("search", working, "--query", "greet", status=1), gate)
+        self.assertEqual(self.service.symbols_at("working", requests), gate)
+        self.assertEqual(self.service.edit_impact("working", [target]), gate)
+        self.assertEqual(self.service.stale_callers("working", "base"), gate)
+        self.assertEqual(cli("stale-callers", working, "--base", base, status=1), gate)
 
     def test_1_stale_search_warns_and_refresh_serves_the_new_symbol(self):
         self.edit("app.py", "def greet():\n    return 'hi'\n\ndef farewell_wave():\n    return 'bye'\n")

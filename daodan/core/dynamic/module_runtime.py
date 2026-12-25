@@ -6,7 +6,7 @@ import shlex
 import string
 from pathlib import Path
 
-from daodan.core import confinement, preparation
+from daodan.core import confinement, preparation, test_runners
 from daodan.core.commands import GRADES
 from daodan.core.paths import inside
 from daodan.core.preparation.base import folder
@@ -18,9 +18,9 @@ TIMED_OUT = 124  # the status `timeout` (coreutils) gives when the command did n
 # a log has no grammar to parse, and each word is bounded before it is believed.
 MARK, VERSION_MARK, ENVIRONMENT_MARK = "DAODAN-MODULE", "DAODAN-VERSION", "DAODAN-ENVIRONMENT"
 STEPS = ("build", "test", "start")
-# the states of an app that started; `not_verified`: it answered, and a test of its module did not pass or did not run
-STARTED = ("ready", "not_verified")
-VERSION_TOOLS = ("node", "npm", "bun", "pnpm", "yarn", "java", "python", "pip")
+# A command may finish or stay alive without serving HTTP. A required check can leave any start unverified.
+STARTED = ("ready", "completed", "running", "not_verified")
+VERSION_TOOLS = ("node", "npm", "bun", "pnpm", "yarn", "java", "python", "pip", "uv", "rustc", "cargo")
 VERSION_LETTERS = frozenset(string.ascii_letters + string.digits + "._+-")
 PREPARATION = {b"DAODAN-PREPARE toolchains": "toolchains", b"DAODAN-PREPARE dependencies": "dependencies",
                b"DAODAN-PREPARE jvm": "jvm"}  # a marker of the preparation -> the phase it opens
@@ -54,26 +54,70 @@ def cpus_seen(log: str) -> tuple[int, int] | None:
     return None
 
 
-def tests(record: dict, one: dict, project: Path | str | None = None, choices=None) -> list[dict]:
-    """The selected folder's declared suites. Keep the original cwd and argv where the pre-map has them."""
+def _site(test):
     from daodan.core import dynamic
-    from daodan.core.dynamic import jvm
+
+    return dynamic.slot(test), dynamic.source(test), test.get("declared_in")
+
+
+def _declarations(tests, selected):
+    """Match the arguments too. Two Python wrappers can have the same interpreter invocation."""
+    from daodan.core.dynamic import python
+
+    matched, unresolved = {}, []
+    for test in tests:
+        site = _site(test)
+        allowed = selected.get(site)
+        if not allowed:
+            continue
+        argv = tuple(test.get("argv") or ())
+        if argv and argv not in allowed and test.get("runner") in ("pytest", "unittest", test_runners.DJANGO_RUNNER):
+            argv = tuple(python.invocation(test)["argv"])
+        if argv and argv not in allowed:
+            continue
+        key = site, argv
+        prior = matched.setdefault(key, test)
+        if prior is not None and prior.get("argv") != test.get("argv"):
+            matched[key] = None  # The observed arguments cannot say which wrapper the person approved.
+            slot, _, path = site
+            unresolved.append({"root": slot[0], "runner": slot[1], "path": path, "argv": None})
+    return [test for test in matched.values() if test is not None], unresolved
+
+
+def tests(record: dict, one: dict, project: Path | str | None = None, choices=None) -> list[dict]:
+    """Verify only selected suites. Standalone pilots can explicitly request all checks with choices=None."""
+    from daodan.core import dynamic
+    from daodan.core.dynamic import javascript, jvm, python
 
     root = posixpath.normpath(one["root"] or ".")
     jvm_tools = {program: tool for tool, programs in jvm.PROGRAMS.items() for program in programs}
-    # A convention discovered again by the launcher must not replace the reviewed command.
+    resolved_project = Path(project).resolve() if project is not None else None
+
+    def read_project(rel: str) -> str | None:
+        if resolved_project is None:
+            return None
+        try:
+            result = confinement.read_source(resolved_project, resolved_project / rel, 2**20)
+        except (OSError, ValueError):
+            return None
+        return result[1].decode("utf-8", errors="replace") if result else None
+
     selected = {}
     for choice in choices or ():
-        if choice.get("kind") == "tests":
-            selected.setdefault(dynamic.slot(choice), set()).add(choice.get("declared_in"))
+        if choice.get("kind") == "tests" and choice.get("source"):
+            # A choice names the selected source. Its 'by' records who made the choice, not the declaration.
+            site = dynamic.slot(choice), choice["source"], choice.get("declared_in")
+            selected.setdefault(site, set()).add(tuple(choice.get("argv") or ()))
+    if choices is not None and not selected:
+        return []
 
-    def omitted(test):
-        paths = selected.get(dynamic.slot(test))
-        return paths is not None and test.get("declared_in") not in paths
+    declarations, unresolved = record.get("tests") or [], []
+    if choices is not None:
+        declarations, unresolved = _declarations(declarations, selected)
 
     found = {}
-    for test in record.get("tests") or ():
-        if posixpath.normpath(test.get("root") or ".") != root or omitted(test):
+    for test in declarations:
+        if posixpath.normpath(test.get("root") or ".") != root:
             continue
         alternative = {**test, "kind": "tests", "root": root, "source": dynamic.source(test)}
         if test.get("grade") == GRADES["assistant"] and not any(
@@ -83,6 +127,10 @@ def tests(record: dict, one: dict, project: Path | str | None = None, choices=No
         if test.get("image"):
             continue  # Dockerfile test stages have their own runner before native apps
         argv = test.get("argv")
+        if argv and test.get("runner") == test_runners.DJANGO_RUNNER:
+            inv = python.invocation(test)
+            if not inv.get("script"):
+                argv = ["python3", *inv["argv"]]
         # A project can publish the same test suite for two alternative JVM builds.
         program = posixpath.basename((argv or [test.get("runner") or ""])[0])
         if one.get("jvm") and program in jvm_tools and one["family"] != jvm_tools[program]:
@@ -90,12 +138,19 @@ def tests(record: dict, one: dict, project: Path | str | None = None, choices=No
         script = path.partition("package.json#scripts.")[2]
         if not argv and script:
             argv = ["npm", "run", script]
+        browser_args = (
+            javascript._browser_args({"root": root, "declared_in": path, "argv": test.get("argv")}, read_project)
+            if test.get("runner") == "playwright" else []
+        )
         row = {"root": root, "path": path, "runner": test.get("runner"), "argv": argv,
-               **({"script": script} if script and not test.get("argv") else {})}
+               **({"deps": test["deps"]} if test.get("deps") else {}),
+               **({"script": script} if script and not test.get("argv") else {}),
+               **({"browser_args": browser_args} if browser_args else {})}
         found.setdefault(tuple(argv) if argv else (None, path), row)
-    if project is not None:
-        for run in _conventional_tests(record, one, Path(project)):
-            if omitted(run):
+    roots = {root, posixpath.normpath((one.get("jvm") or {}).get("root") or root)}  # of `_conventional_tests`
+    if project is not None and (choices is None or any(folder in roots for (folder, _), *_ in selected)):
+        for run in _conventional_tests({**record, "tests": declarations}, one, Path(project)):
+            if choices is not None and _site(run) not in selected:
                 continue
             path = run.get("declared_in") or run["root"] or "."
             for key, entry in tuple(found.items()):
@@ -105,8 +160,9 @@ def tests(record: dict, one: dict, project: Path | str | None = None, choices=No
                     path = entry["path"]
                     del found[key]
             found.setdefault(tuple(run["argv"]), {"root": run["root"], "path": path, "argv": run["argv"],
+                                                  **({"deps": run["deps"]} if run.get("deps") else {}),
                                                   **({"runner": run["runner"]} if run.get("runner") else {})})
-    return list(found.values())
+    return [*found.values(), *(test for test in unresolved if test["root"] == root)]
 
 
 def _conventional_tests(record: dict, one: dict, project: Path) -> list[dict]:
@@ -139,7 +195,7 @@ def _conventional_tests(record: dict, one: dict, project: Path) -> list[dict]:
             and (not jvm_build or run.get("tool") == one["family"])]
     for run in runs:
         # The Python observer supplies its interpreter separately. Here argv must be a complete command.
-        if observer is python and not run.get("script") and run["argv"][:1] == ["-m"]:
+        if observer is python and not run.get("script"):
             run["argv"] = ["python3", *run["argv"]]
         if run.get("declared_in"):
             continue
@@ -183,14 +239,20 @@ def memory_kills(log: str) -> set[tuple[int, str, int | None]]:
     return killed
 
 
-def test_lines(one: dict, number: int, scope: dict, out: str, *, wrap=None, path_prefix: str = "") -> list[str]:
+def package_manager(scope: dict) -> str:
+    """Run a package script with the manager of the restore that owns the folder."""
+    manager = scope.get("manager")
+    return manager if manager in ("pnpm", "yarn", "bun") else "npm"
+
+
+def test_lines(one: dict, number: int, scope: dict, out: str, *, wrap=None) -> list[str]:
     """Run each declared suite at the app's cwd. A suite prints its own exit code and stops nothing: the start is
     tried after a failed one too, and the module is then `not_verified` (`runner.run_processes`)."""
     lines = []
     for index, test in enumerate(one.get("verify") or ()):
         argv = test.get("argv")
-        if test.get("script") and scope.get("manager") in ("pnpm", "yarn", "bun"):
-            argv = [scope["manager"], "run", test["script"]]
+        if test.get("script"):
+            argv = [package_manager(scope), "run", test["script"]]
         elif argv and (rewritten := preparation.base.rewrite_argv(
             preparation.TECHNOLOGIES.values(), {**test, "argv": argv}
         )) is not None:
@@ -203,7 +265,7 @@ def test_lines(one: dict, number: int, scope: dict, out: str, *, wrap=None, path
             line = wrap(f"cd {cwd} && {line}")
         lines += [
             f"echo 'DAODAN-MODULE {number} test {index}'",
-            f"( cd {cwd} && {path_prefix}{node_runtime.prefix(scope)}{line} )"
+            f"( cd {cwd} && {node_runtime.prefix(scope)}{line} )"
             f" > {out}/verify-{number}-{index}.log 2>&1; t=$?",
             memory_line(number, "test", index),
             f'echo "DAODAN-MODULE {number} test {index} $t"',

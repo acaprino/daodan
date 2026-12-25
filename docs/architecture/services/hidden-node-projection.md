@@ -52,6 +52,11 @@ in that group contribute their weakest status and only a condition they all shar
   `uncertain` arrow with `conflict: true`. The [map model](../../concepts/map-model.md) gives the order
   of statuses. The graph combines `confirmed` and `inferred` paths into one `inferred` arrow unless
   they are in conflict. On the system map a `declared` step makes the path `declared` even if all others are `proved`.
+
+  **Example.** Take only the way through API. The step from Checkout to API is `confirmed`, and the step from API to
+  Payments is `uncertain`. With API hidden, the arrow from Checkout to Payments is `uncertain`. A chain is as sure as
+  its least sure step, so hiding the middle never makes a link look stronger than it is.
+
 - **Profiles.** A common step can join any profile. If the step into API belongs to `dev` and the step
   out belongs to `prod`, only the Web route remains. If the API route belongs to `dev` and the Web route
   to `prod`, the view shows two arrows when no profile is selected.
@@ -60,6 +65,10 @@ in that group contribute their weakest status and only a condition they all shar
   when every contributing path carries the same one. One unconditional path makes the arrow unconditional.
   A path through `BACKEND=stripe` then `BACKEND=adyen` keeps `BACKEND=adyen && BACKEND=stripe`, never
   an empty condition. Conditions are opaque strings: whether two of them can hold together is not decided.
+
+  **Example.** Checkout reaches Payments through API only when `CARD=on`, and through Web always. The arrow has no
+  condition, because the link is there even without the card. If both ways needed `CARD=on`, the arrow would say
+  `CARD=on`.
 
 ## Mechanics
 

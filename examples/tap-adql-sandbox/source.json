@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/retifrav/tap-adql-sandbox",
+  "commit": "f5e16ddc4a1908ae5d303fac7a822fab1e73315a",
+  "licence": "GPL-3.0-or-later",
+  "why": "Setuptools-packaged Dear PyGui desktop application (src-layout with setup.cfg console_scripts) that runs ADQL queries against IVOA TAP astronomical databases via PyVO with mirror fallback and connect timeouts, looks up object identifiers in SIMBAD via astroquery, saves query results to pickle files, and persists Dear PyGui window layout to settings.ini; gives Daodan a real Dear PyGui desktop case with no tests and no CI."
+}

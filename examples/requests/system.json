@@ -3,7 +3,7 @@
  "root": "requests",
  "scope": "sistema",
  "commit": "3c7baaa05ab4aa49cc819ce3a819d260de19c157",
- "made": "2026-12-02",
+ "made": "2026-12-23",
  "nodes": [
   {
    "name": "Requests",
@@ -55,11 +55,20 @@
     {
      "at": "src/requests/sessions.py:635",
      "has": "self.prepare_request(req)"
+    },
+    {
+     "at": "src/requests/sessions.py:303",
+     "has": "extract_cookies_to_jar(self.cookies"
+    },
+    {
+     "at": "src/requests/sessions.py:815",
+     "has": "r.history = history"
     }
    ],
    "members": [
     "src/requests/sessions.py",
-    "src/requests/models.py"
+    "src/requests/models.py",
+    "src/requests/hooks.py"
    ],
    "inside": "Requests"
   },
@@ -111,7 +120,7 @@
   {
    "name": "Github Actions",
    "type": "servizio o API",
-   "what": "Runs the test workflow on repository events.",
+   "what": "Runs Python tests and builds distributions for publication.",
    "proof": [
     {
      "at": ".github/workflows/run-tests.yml:39",
@@ -132,6 +141,10 @@
     {
      "at": ".github/workflows/run-tests.yml:39",
      "has": "make ci"
+    },
+    {
+     "at": ".github/workflows/run-tests.yml:3",
+     "has": "on:"
     }
    ],
    "members": [
@@ -140,6 +153,36 @@
     "tests"
    ],
    "inside": "Requests"
+  },
+  {
+   "name": "PyPI",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Upload the distribution to PyPI.",
+   "proof": [
+    {
+     "at": ".github/workflows/publish.yml:70",
+     "has": "pypa/gh-action-pypi-publish"
+    }
+   ],
+   "family": "provider",
+   "role": "distribution",
+   "mode": "package upload"
+  },
+  {
+   "name": "TestPyPI",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Upload the distribution to TestPyPI.",
+   "proof": [
+    {
+     "at": ".github/workflows/publish.yml:92",
+     "has": "pypa/gh-action-pypi-publish"
+    }
+   ],
+   "family": "provider",
+   "role": "distribution",
+   "mode": "package upload"
   }
  ],
  "flows": [
@@ -225,7 +268,7 @@
    "name": "Run the Python test matrix",
    "area": "esercizio",
    "types": [
-    "operativo"
+    "devops"
    ],
    "nodes": [
     "Github Actions",
@@ -234,8 +277,8 @@
    "entries": [
     {
      "node": "Github Actions",
-     "kind": "comando",
-     "what": "The test workflow starts on a repository event."
+     "kind": "evento del repository",
+     "what": "A push or pull request starts the test matrix."
     }
    ],
    "arrows": [
@@ -252,6 +295,338 @@
     {
      "node": "Test workflow",
      "what": "Pytest writes a JUnit report."
+    }
+   ]
+  },
+  {
+   "name": "Follow redirects and preserve session cookies",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Python application",
+    "Requests session",
+    "HTTP adapter",
+    "Requests API"
+   ],
+   "entries": [
+    {
+     "node": "Python application",
+     "kind": "comando",
+     "what": "Send a request with redirects enabled and receive a redirect response."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Python application",
+     "what": "Receives the final response with the preceding responses in its history."
+    },
+    {
+     "node": "Requests session",
+     "what": "Keeps cookies collected during the redirect chain."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Python application",
+     "to": "Requests API",
+     "data": "Request using the public helper with redirect handling enabled.",
+     "kind": "chiama",
+     "cite": "src/requests/api.py:71",
+     "has": "return session.request"
+    },
+    {
+     "from": "Requests API",
+     "to": "Requests session",
+     "data": "Pass the HTTP method, URL and caller options to the session.",
+     "kind": "chiama",
+     "cite": "src/requests/api.py:71",
+     "has": "return session.request"
+    },
+    {
+     "from": "Requests session",
+     "to": "Requests session",
+     "data": "Send the prepared request with merged settings.",
+     "kind": "chiama",
+     "cite": "src/requests/sessions.py:651",
+     "has": "self.send(prep"
+    },
+    {
+     "from": "Requests session",
+     "to": "HTTP adapter",
+     "kind": "chiama",
+     "data": "Dispatch the initial request",
+     "cite": "src/requests/sessions.py:784",
+     "has": "adapter.send(request"
+    },
+    {
+     "from": "HTTP adapter",
+     "to": "Requests session",
+     "kind": "trasferisce",
+     "data": "Response and headers for cookie extraction",
+     "cite": "src/requests/sessions.py:799",
+     "has": "extract_cookies_to_jar(self.cookies"
+    },
+    {
+     "from": "Requests session",
+     "to": "Requests session",
+     "data": "When enabled, consume the redirect generator. Otherwise prepare a possible next request without sending it.",
+     "kind": "chiama",
+     "cite": "src/requests/sessions.py:804",
+     "has": "self.resolve_redirects"
+    },
+    {
+     "from": "Requests session",
+     "to": "Requests session",
+     "data": "Send the next prepared request with automatic redirects disabled for this hop.",
+     "kind": "chiama",
+     "cite": "src/requests/sessions.py:292",
+     "has": "resp = self.send("
+    },
+    {
+     "from": "Requests session",
+     "to": "Python application",
+     "kind": "trasferisce",
+     "data": "Return the final response",
+     "cite": "src/requests/sessions.py:829",
+     "has": "return r"
+    }
+   ]
+  },
+  {
+   "name": "Publish distributions to PyPI",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Github Actions",
+    "PyPI"
+   ],
+   "entries": [
+    {
+     "node": "Github Actions",
+     "kind": "evento del repository",
+     "what": "Build triggered by a release tag."
+    }
+   ],
+   "effects": [
+    {
+     "node": "PyPI",
+     "what": "The publishing action uploads the distributions with attestations."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Github Actions",
+     "to": "Github Actions",
+     "kind": "trasforma",
+     "data": "Build the Python distributions.",
+     "cite": ".github/workflows/publish.yml:41",
+     "has": "python -m build"
+    },
+    {
+     "from": "Github Actions",
+     "to": "PyPI",
+     "kind": "trasferisce",
+     "data": "Upload the distribution artifacts.",
+     "cite": ".github/workflows/publish.yml:70",
+     "has": "pypa/gh-action-pypi-publish"
+    }
+   ]
+  },
+  {
+   "name": "Publish distributions to TestPyPI",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Github Actions",
+    "TestPyPI"
+   ],
+   "entries": [
+    {
+     "node": "Github Actions",
+     "kind": "evento del repository",
+     "what": "Build triggered by a manual dispatch."
+    }
+   ],
+   "effects": [
+    {
+     "node": "TestPyPI",
+     "what": "The publishing action uploads the distributions with attestations."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Github Actions",
+     "to": "Github Actions",
+     "kind": "trasforma",
+     "data": "Build the Python distributions.",
+     "cite": ".github/workflows/publish.yml:41",
+     "has": "python -m build"
+    },
+    {
+     "from": "Github Actions",
+     "to": "TestPyPI",
+     "kind": "trasferisce",
+     "data": "Upload the distribution artifacts.",
+     "cite": ".github/workflows/publish.yml:92",
+     "has": "pypa/gh-action-pypi-publish"
+    }
+   ]
+  },
+  {
+   "name": "Report a read timeout to the caller",
+   "area": "funzioni principali",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Requests session",
+    "HTTP adapter",
+    "Python application"
+   ],
+   "entries": [
+    {
+     "node": "Requests session",
+     "kind": "comando",
+     "what": "Send a prepared request with a timeout."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Requests session",
+     "what": "An underlying read timeout becomes a Requests ReadTimeout."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Requests session",
+     "to": "HTTP adapter",
+     "kind": "chiama",
+     "data": "Send the prepared request.",
+     "cite": "src/requests/sessions.py:784",
+     "has": "adapter.send(request"
+    },
+    {
+     "from": "HTTP adapter",
+     "to": "Requests session",
+     "kind": "trasferisce",
+     "data": "Raise ReadTimeout on a transport read timeout.",
+     "cite": "src/requests/adapters.py:742",
+     "has": "raise ReadTimeout"
+    },
+    {
+     "from": "Requests session",
+     "to": "Python application",
+     "kind": "trasferisce",
+     "data": "Report the transport timeout through the caller’s session request.",
+     "cite": "src/requests/sessions.py:784",
+     "has": "adapter.send("
+    }
+   ]
+  },
+  {
+   "name": "Handle responses with application hooks",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Requests session",
+    "Python application"
+   ],
+   "entries": [
+    {
+     "node": "Requests session",
+     "kind": "comando",
+     "what": "Supply one or more response hooks for a request."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Requests session",
+     "to": "Requests session",
+     "kind": "trasforma",
+     "data": "After the adapter returns a response, dispatch the registered hooks.",
+     "cite": "src/requests/sessions.py:791",
+     "has": "dispatch_hook(\"response\""
+    },
+    {
+     "from": "Requests session",
+     "to": "Python application",
+     "kind": "chiama",
+     "data": "Call each handler with the current response and keyword arguments.",
+     "cite": "src/requests/hooks.py:45",
+     "has": "hook(hook_data, **kwargs)"
+    },
+    {
+     "from": "Python application",
+     "to": "Requests session",
+     "kind": "trasferisce",
+     "data": "A non-null return replaces the response used by subsequent handlers.",
+     "cite": "src/requests/hooks.py:47",
+     "has": "hook_data = _hook_data"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Requests session",
+     "what": "Return the resulting response. A handler returning None leaves the current response in place."
+    }
+   ]
+  },
+  {
+   "name": "Reject a URL with no suitable adapter",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Requests session",
+    "Python application"
+   ],
+   "entries": [
+    {
+     "node": "Requests session",
+     "kind": "comando",
+     "what": "Send a prepared request to a URL without a mounted transport."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Requests session",
+     "to": "Requests session",
+     "kind": "trasforma",
+     "data": "Select a transport for the requested URL.",
+     "cite": "src/requests/sessions.py:778",
+     "has": "self.get_adapter(url=request.url)"
+    },
+    {
+     "from": "Requests session",
+     "to": "Requests session",
+     "kind": "trasforma",
+     "data": "Compare each mounted prefix case-insensitively.",
+     "cite": "src/requests/sessions.py:877",
+     "has": "url.lower().startswith(prefix.lower())"
+    },
+    {
+     "from": "Requests session",
+     "to": "Python application",
+     "kind": "trasferisce",
+     "data": "If no prefix matches, raise InvalidSchema before network I/O.",
+     "cite": "src/requests/sessions.py:881",
+     "has": "raise InvalidSchema"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Python application",
+     "what": "The caller receives an InvalidSchema exception without a transport request."
     }
    ]
   }
@@ -297,10 +672,5 @@
    "manifest": "pyproject.toml"
   }
  ],
- "gaps": [
-  {
-   "what": "Representative ordinary HTTP GET",
-   "why": "Requests also supports other methods and session options. The library does not own the server to which the caller sends requests."
-  }
- ]
+ "gaps": []
 }

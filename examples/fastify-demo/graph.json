@@ -23,6 +23,16 @@
           "tool": "node",
           "version": "24",
           "declared_in": ".github/workflows/ci.yml:33"
+        },
+        {
+          "tool": "node",
+          "version": ">=22",
+          "declared_in": "README.md:7"
+        },
+        {
+          "tool": "typescript",
+          "version": "~6.0.3",
+          "declared_in": "package.json:73"
         }
       ],
       "technologies": [
@@ -43,6 +53,7 @@
         "fastify-static",
         "fastify-swagger",
         "fastify-swagger-ui",
+        "openapi",
         "fastify-type-provider-typebox",
         "fastify-under-pressure",
         "fastify-plugin",
@@ -60,6 +71,7 @@
         "node-test",
         "tsx",
         "c8",
+        "glob",
         "eslint",
         "neostandard",
         "docker-compose",
@@ -118,8 +130,21 @@
         ".github/workflows/ci.yml:37"
       ],
       "used_by": [
-        "docker-compose.yml",
-        ".github/workflows/ci.yml"
+        "docker-compose.yml:3",
+        ".github/workflows/ci.yml:37"
+      ]
+    },
+    {
+      "registry": "npm",
+      "name": "npm registry",
+      "type": "altro",
+      "declared_in": [
+        "package.json:38",
+        "package.json:63"
+      ],
+      "used_by": [
+        ".github/workflows/ci.yml:62",
+        "README.md:18"
       ]
     },
     {
@@ -130,8 +155,8 @@
         ".github/workflows/lock-threads.yml:19"
       ],
       "used_by": [
-        ".github/workflows/ci.yml",
-        ".github/workflows/lock-threads.yml"
+        ".github/workflows/ci.yml:27",
+        ".github/workflows/lock-threads.yml:15"
       ]
     },
     {
@@ -141,7 +166,8 @@
         ".github/dependabot.yml:2"
       ],
       "used_by": [
-        ".github/dependabot.yml"
+        ".github/dependabot.yml:3",
+        ".github/dependabot.yml:18"
       ]
     },
     {
@@ -151,7 +177,7 @@
         ".sonarcloud.properties:1"
       ],
       "used_by": [
-        ".sonarcloud.properties"
+        ".sonarcloud.properties:1"
       ]
     },
     {
@@ -161,7 +187,7 @@
         ".github/workflows/lock-threads.yml:19"
       ],
       "used_by": [
-        ".github/workflows/lock-threads.yml"
+        ".github/workflows/lock-threads.yml:19"
       ]
     }
   ],
@@ -173,7 +199,8 @@
         "path": "/",
         "literal": "'/'",
         "handler": "src/routes/home.ts:18",
-        "at": "src/routes/home.ts:8"
+        "at": "src/routes/home.ts:8",
+        "auth": "public"
       },
       {
         "module": "fastify-demo",
@@ -311,7 +338,8 @@
         "path": "/api/docs",
         "literal": "'/api/docs'",
         "kind": "Swagger UI and OpenAPI JSON/YAML routes registered by @fastify/swagger-ui on the root instance",
-        "at": "src/plugins/external/swagger.ts:28"
+        "at": "src/plugins/external/swagger.ts:28",
+        "auth": "public (registered outside src/routes/api, where the session hook does not run)"
       },
       {
         "module": "fastify-demo",
@@ -319,7 +347,8 @@
         "path": "/uploads/*",
         "literal": "UPLOAD_DIRNAME",
         "kind": "Static files served by @fastify/static under prefix /${UPLOAD_DIRNAME} (default /uploads)",
-        "at": "src/plugins/external/static.ts:14"
+        "at": "src/plugins/external/static.ts:14",
+        "auth": "public (registered outside src/routes/api, where the session hook does not run)"
       }
     ],
     "page": [
@@ -390,6 +419,12 @@
       },
       {
         "module": "fastify-demo",
+        "symbol": "src/plugins/external/rate-limit.ts:4",
+        "at": "src/plugins/external/rate-limit.ts:6",
+        "runs": "global limit of RATE_LIMIT_MAX requests per minute on every route"
+      },
+      {
+        "module": "fastify-demo",
         "symbol": "src/app.ts:34",
         "at": "src/app.ts:34",
         "runs": "global Fastify error handler formatting 4xx and 500 JSON responses"
@@ -426,6 +461,18 @@
         "what": "Monthly GitHub Actions schedule locking inactive issues and pull requests",
         "at": ".github/workflows/lock-threads.yml:5",
         "every": "0 0 1 * *"
+      },
+      {
+        "module": null,
+        "what": "Weekly Dependabot check for major updates of GitHub Actions",
+        "at": ".github/dependabot.yml:9",
+        "every": "weekly"
+      },
+      {
+        "module": null,
+        "what": "Weekly Dependabot check for major updates of npm packages",
+        "at": ".github/dependabot.yml:24",
+        "every": "weekly"
       }
     ],
     "test": [
@@ -462,7 +509,7 @@
       {
         "module": "fastify-demo",
         "at": "test/app/not-found-handler.test.ts:17",
-        "what": "should be rate limited (404)",
+        "what": "should be rate limited",
         "runner": "node:test"
       },
       {
@@ -726,7 +773,7 @@
       {
         "module": "fastify-demo",
         "at": "test/routes/api/users/users.test.ts:36",
-        "what": "Should enforce rate limiting on password updates",
+        "what": "Should enforce rate limiting by returning a 429 status after exceeding 3 password update attempts within 1 minute",
         "runner": "node:test"
       },
       {
@@ -744,13 +791,13 @@
       {
         "module": "fastify-demo",
         "at": "test/routes/api/users/users.test.ts:111",
-        "what": "Should return 400 if newPassword does not match required pattern",
+        "what": "Should return 400 if the newPassword password not match the required pattern",
         "runner": "node:test"
       },
       {
         "module": "fastify-demo",
         "at": "test/routes/api/users/users.test.ts:124",
-        "what": "Should return 401 if current password is incorrect",
+        "what": "Should return 401 the current password is incorrect",
         "runner": "node:test"
       },
       {
@@ -762,7 +809,7 @@
       {
         "module": "fastify-demo",
         "at": "test/routes/api/users/users.test.ts:174",
-        "what": "Should handle errors gracefully and return 500",
+        "what": "Should handle errors gracefully and return 500 Internal Server Error when an unexpected error occurs",
         "runner": "node:test"
       }
     ]
@@ -1211,6 +1258,16 @@
       "what": "pulls mysql:8.4 image for CI service container"
     },
     {
+      "caller": ".github/workflows/ci.yml:62",
+      "to": "npm",
+      "what": "downloads the packages of package.json in CI, with no lockfile and no lifecycle script"
+    },
+    {
+      "caller": "README.md:18",
+      "to": "npm",
+      "what": "downloads the packages of package.json in a local installation"
+    },
+    {
       "caller": ".github/workflows/lock-threads.yml:19",
       "to": "Fastify reusable lock-threads workflow",
       "what": "invokes fastify/workflows/.github/workflows/lock-threads.yml on monthly schedule"
@@ -1259,7 +1316,11 @@
         "src/plugins/app/tasks/tasks-repository.ts::delete",
         "scripts/seed-database.ts::truncateTables",
         "test/routes/api/tasks/tasks.test.ts::createTask",
-        "test/routes/api/tasks/tasks.test.ts::uploadImageForTask"
+        "test/routes/api/tasks/tasks.test.ts::uploadImageForTask",
+        "test/routes/api/tasks/tasks.test.ts:209",
+        "test/routes/api/tasks/tasks.test.ts:725",
+        "test/routes/api/tasks/tasks.test.ts:837",
+        "test/routes/api/tasks/tasks.test.ts:855"
       ],
       "reads": [
         "src/plugins/app/tasks/tasks-repository.ts::paginate",
@@ -1357,7 +1418,8 @@
         "src/plugins/external/session.ts:19"
       ],
       "writes": [
-        "src/routes/api/auth/index.ts:40"
+        "src/routes/api/auth/index.ts:40",
+        "src/routes/api/auth/index.ts:47"
       ],
       "reads": [
         "src/routes/api/autohooks.ts:9",
@@ -1382,7 +1444,12 @@
         "src/plugins/app/file-manager.ts::upload",
         "src/plugins/app/file-manager.ts::move",
         "src/plugins/app/file-manager.ts::unlink",
-        "src/plugins/app/file-manager.ts::ensureDir"
+        "src/plugins/app/file-manager.ts::ensureDir",
+        "test/routes/api/tasks/tasks.test.ts::uploadImageForTask",
+        "test/routes/api/tasks/tasks.test.ts:536",
+        "test/routes/api/tasks/tasks.test.ts:544",
+        "test/routes/api/tasks/tasks.test.ts:730",
+        "test/routes/api/tasks/tasks.test.ts:746"
       ],
       "reads": [
         "src/routes/api/tasks/index.ts:263",
@@ -1419,7 +1486,8 @@
         "package.json:19",
         "package.json:20",
         "package.json:21",
-        "package.json:22"
+        "package.json:22",
+        "docker-compose.yml:6"
       ]
     }
   },
@@ -1466,7 +1534,8 @@
         "scripts/create-database.ts:26",
         "scripts/drop-database.ts:26",
         "scripts/migrate.ts:16",
-        "scripts/seed-database.ts:13"
+        "scripts/seed-database.ts:13",
+        "docker-compose.yml:6"
       ]
     },
     {
@@ -1481,7 +1550,10 @@
         "scripts/create-database.ts:11",
         "scripts/drop-database.ts:11",
         "scripts/migrate.ts:17",
-        "scripts/seed-database.ts:14"
+        "scripts/seed-database.ts:14",
+        "docker-compose.yml:7",
+        "docker-compose.yml:12",
+        ".github/workflows/ci.yml:46"
       ]
     },
     {
@@ -1496,7 +1568,10 @@
         "scripts/create-database.ts:12",
         "scripts/drop-database.ts:12",
         "scripts/migrate.ts:18",
-        "scripts/seed-database.ts:15"
+        "scripts/seed-database.ts:15",
+        "docker-compose.yml:8",
+        "docker-compose.yml:12",
+        ".github/workflows/ci.yml:46"
       ]
     },
     {
@@ -1644,6 +1719,16 @@
       "reads": [],
       "value": "production",
       "note": "set in .env.example; src/server.ts:11 explicitly comments against branching on NODE_ENV"
+    },
+    {
+      "key": "GITHUB_ENV",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yml:73"
+      ],
+      "reads": [
+        ".github/workflows/ci.yml:73"
+      ]
     }
   ],
   "gaps": [
@@ -1652,7 +1737,7 @@
       "class": "prefix_elsewhere"
     },
     {
-      "what": "No browser or external HTTP client exists in the repository; all joined callers in routes[] are in-process fastify.inject calls from the test suite (test/helper.ts and test/**/*.test.ts)",
+      "what": "No browser or external HTTP client exists in the repository: every caller in routes[] is an in-process fastify.inject call of the test suite. Four injections name no route of the application and are left out: three unknown paths (test/app/not-found-handler.test.ts:8, 21, 29) and /error, which the test adds itself (test/app/error-handler.test.ts:11, 19); test/helper.ts:61 forwards the request of its own caller, already listed",
       "class": "no_caller_in_repository"
     },
     {
@@ -1664,7 +1749,7 @@
       "class": "note"
     },
     {
-      "what": "migrations/003.do.user_tasks.sql defines a user_tasks table that is never read or written by src/ or scripts/ (except truncation in scripts/seed-database.ts:41)",
+      "what": "migrations/003.do.user_tasks.sql defines a user_tasks table that src/ and scripts/ never name; the only write is the truncation of every table in scripts/seed-database.ts:41",
       "class": "note"
     },
     {
@@ -1680,11 +1765,15 @@
       "class": "framework_callback"
     },
     {
-      "what": "Running the application or tests requires a live MySQL 8.4 instance (docker-compose.yml:3) plus a local .env file containing MYSQL_* and COOKIE_SECRET (at least 32 characters)",
+      "what": "Running the application or its tests requires a live MySQL server (8.4 in docker-compose.yml:3 and .github/workflows/ci.yml:37) and the variables src/plugins/external/env.ts:24-33 requires, from .env or from the process; README.md:25 asks at least 32 characters for COOKIE_SECRET",
       "class": "needs_live_service"
     },
     {
       "what": "package.json declares no lockfile in git (.gitignore:136-139 ignores all lockfiles), and package.json:5 declares main as app.js which does not exist",
+      "class": "note"
+    },
+    {
+      "what": "Routes the framework adds by itself are not listed one by one: the HEAD twins of the GET routes and the asset, JSON and YAML routes under /api/docs. src/server.ts:32-47 and src/plugins/external/swagger.ts:27-29 set no option about them, so the exact list needs the installed packages or a run",
       "class": "note"
     }
   ]

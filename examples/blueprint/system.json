@@ -3,482 +3,5028 @@
  "root": "blueprint",
  "scope": "sistema",
  "commit": "1cb05f067987edbb730617f2400fa0f1b721a782",
- "made": "2026-12-02",
+ "made": "2026-12-23",
  "nodes": [
-  {"name": "Blueprint", "type": "altro", "members": ["."],
+  {
+   "name": "Blueprint",
+   "type": "altro",
+   "members": [
+    "."
+   ],
    "what": "The Blueprint monorepo: the React UI toolkit (core, icons, colors, datetime, select, table and labs libraries), its documentation site and data compiler, a landing page, a demo app, a table dev app, a Storybook, the build, lint and test tooling, and the CircleCI build and release automation.",
-   "proof": [{"at": "package.json:2", "has": "\"name\": \"@blueprintjs/root\""}, {"at": "package.json:5", "has": "A React UI toolkit for the web."}, {"at": "pnpm-workspace.yaml:2", "has": "packages/*"}]},
-
-  {"name": "Component libraries", "type": "altro", "inside": "Blueprint",
-   "members": ["packages/core", "packages/icons", "packages/colors", "packages/datetime", "packages/datetime2", "packages/select", "packages/table", "packages/labs"],
+   "proof": [
+    {
+     "at": "package.json:2",
+     "has": "\"name\": \"@blueprintjs/root\""
+    },
+    {
+     "at": "package.json:5",
+     "has": "A React UI toolkit for the web."
+    },
+    {
+     "at": "pnpm-workspace.yaml:2",
+     "has": "packages/*"
+    }
+   ]
+  },
+  {
+   "name": "Component libraries",
+   "type": "altro",
+   "inside": "Blueprint",
+   "members": [
+    "packages/core",
+    "packages/icons",
+    "packages/colors",
+    "packages/datetime",
+    "packages/datetime2",
+    "packages/select",
+    "packages/table",
+    "packages/labs"
+   ],
    "what": "The published npm libraries that a React application installs: core components and styles, icons, colors, date and time pickers, select controls, the data table and the labs incubator.",
-   "proof": [{"at": "scripts/pack-npm:6", "has": "packages=(\"colors\" \"core\" \"datetime\" \"datetime2\" \"icons\" \"select\" \"table\" \"labs\")"}]},
-  {"name": "Core", "type": "altro", "inside": "Component libraries", "members": ["packages/core"],
+   "proof": [
+    {
+     "at": "scripts/pack-npm:6",
+     "has": "packages=(\"colors\" \"core\" \"datetime\" \"datetime2\" \"icons\" \"select\" \"table\" \"labs\")"
+    }
+   ]
+  },
+  {
+   "name": "Core",
+   "type": "altro",
+   "inside": "Component libraries",
+   "members": [
+    "packages/core"
+   ],
    "what": "@blueprintjs/core: the core React components, their Sass styles, hooks and context, the design tokens and two class rename upgrade scripts.",
-   "proof": [{"at": "packages/core/package.json:2", "has": "\"name\": \"@blueprintjs/core\""}, {"at": "packages/core/package.json:4", "has": "Core styles & components"}]},
-  {"name": "Components", "type": "funzionalità", "inside": "Core", "members": ["packages/core/src/components", "packages/core/src/index.ts"],
-   "what": "About 50 component folders (button, popover, dialog, menu, tree, toast, forms, ...) exported from the package entry.",
-   "proof": [{"at": "packages/core/src/components/button/buttons.tsx:37", "has": "export const Button"}, {"at": "packages/core/src/index.ts:19", "has": "export * from \"./components\""}]},
-  {"name": "Core styles", "type": "funzionalità", "inside": "Core", "members": ["packages/core/src/blueprint.scss", "packages/core/src/_reset.scss", "packages/core/src/_typography.scss", "packages/core/src/_dark-theme.scss"],
+   "proof": [
+    {
+     "at": "packages/core/package.json:2",
+     "has": "\"name\": \"@blueprintjs/core\""
+    },
+    {
+     "at": "packages/core/package.json:4",
+     "has": "Core styles & components"
+    }
+   ]
+  },
+  {
+   "name": "Components",
+   "type": "funzionalità",
+   "inside": "Core",
+   "members": [
+    "packages/core/src/components",
+    "packages/core/src/index.ts"
+   ],
+   "what": "46 component folders (button, popover, dialog, menu, tree, toast, forms, ...) exported from the package entry.",
+   "proof": [
+    {
+     "at": "packages/core/src/components/button/buttons.tsx:37",
+     "has": "export const Button"
+    },
+    {
+     "at": "packages/core/src/index.ts:19",
+     "has": "export * from \"./components\""
+    }
+   ]
+  },
+  {
+   "name": "Toaster",
+   "type": "funzionalità",
+   "inside": "Components",
+   "members": [
+    "packages/core/src/components/toast"
+   ],
+   "what": "The toast components and OverlayToaster, which queues, shows, updates and dismisses toasts in an overlay.",
+   "proof": [
+    {
+     "at": "packages/core/src/components/toast/overlayToaster.tsx:163",
+     "has": "public show(props: ToastProps, key?: string)"
+    }
+   ]
+  },
+  {
+   "name": "Overlays",
+   "type": "funzionalità",
+   "inside": "Core",
+   "members": [
+    "packages/core/src/components/overlay2",
+    "packages/core/src/components/portal",
+    "packages/core/src/hooks/overlays",
+    "packages/core/src/context/overlays",
+    "packages/core/src/context/portal"
+   ],
+   "what": "Overlay2, the portal and the stack of open overlays: what dialogs, drawers, popovers and toasts are drawn on, with focus, Escape and outside click handling.",
+   "proof": [
+    {
+     "at": "packages/core/src/components/overlay2/overlay2.tsx:714",
+     "has": "<Portal className={portalClassName}"
+    },
+    {
+     "at": "packages/core/src/hooks/overlays/useOverlayStack.ts:93",
+     "has": "stack.current.push(overlay)"
+    }
+   ]
+  },
+  {
+   "name": "Hotkeys",
+   "type": "funzionalità",
+   "inside": "Core",
+   "members": [
+    "packages/core/src/hooks/hotkeys",
+    "packages/core/src/context/hotkeys",
+    "packages/core/src/components/hotkeys"
+   ],
+   "what": "The useHotkeys hook, HotkeysTarget and HotkeysProvider: global and local keyboard shortcuts and the dialog that lists them.",
+   "proof": [
+    {
+     "at": "packages/core/src/hooks/hotkeys/useHotkeys.ts:92",
+     "has": "type: \"ADD_HOTKEYS\""
+    }
+   ]
+  },
+  {
+   "name": "Theme provider",
+   "type": "funzionalità",
+   "inside": "Core",
+   "members": [
+    "packages/core/src/context/theme",
+    "packages/core/src/theme"
+   ],
+   "what": "ThemeProvider and the versioned ThemeAPI: border radius and font family overrides turned into --bp-* custom properties.",
+   "proof": [
+    {
+     "at": "packages/core/src/context/theme/themeProvider.tsx:46",
+     "has": "export function ThemeProvider"
+    }
+   ]
+  },
+  {
+   "name": "Core styles",
+   "type": "funzionalità",
+   "inside": "Core",
+   "members": [
+    "packages/core/src/blueprint.scss",
+    "packages/core/src/_reset.scss",
+    "packages/core/src/_typography.scss",
+    "packages/core/src/_dark-theme.scss"
+   ],
    "what": "The Sass entry that compiles to lib/css/blueprint.css, importing the color variables and every component style sheet.",
-   "proof": [{"at": "packages/core/src/blueprint.scss:11", "has": "@import \"@blueprintjs/colors/lib/scss/colors\""}, {"at": "packages/core/package.json:9", "has": "\"style\": \"lib/css/blueprint.css\""}]},
-  {"name": "Design tokens", "type": "funzionalità", "inside": "Core", "members": ["packages/core/src/design-tokens"],
+   "proof": [
+    {
+     "at": "packages/core/src/blueprint.scss:11",
+     "has": "@import \"@blueprintjs/colors/lib/scss/colors\""
+    },
+    {
+     "at": "packages/core/package.json:9",
+     "has": "\"style\": \"lib/css/blueprint.css\""
+    }
+   ]
+  },
+  {
+   "name": "Design tokens",
+   "type": "funzionalità",
+   "inside": "Core",
+   "members": [
+    "packages/core/src/design-tokens"
+   ],
    "what": "Token JSON files and the Style Dictionary configuration that build the design token style sheets before the core CSS compiles.",
-   "proof": [{"at": "packages/core/src/design-tokens/sd.config.ts:1015", "has": "await sd.buildAllPlatforms()"}, {"at": "packages/core/package.json:26", "has": "\"build:tokens\": \"tsx src/design-tokens/build.ts\""}]},
-  {"name": "Upgrade scripts", "type": "funzionalità", "inside": "Core", "members": ["packages/core/scripts"],
+   "proof": [
+    {
+     "at": "packages/core/src/design-tokens/sd.config.ts:1015",
+     "has": "await sd.buildAllPlatforms()"
+    },
+    {
+     "at": "packages/core/package.json:26",
+     "has": "\"build:tokens\": \"tsx src/design-tokens/build.ts\""
+    }
+   ]
+  },
+  {
+   "name": "Generated token styles",
+   "type": "filesystem",
+   "inside": "Core",
+   "members": [
+    "store:fs/packages/core/src/design-tokens/build"
+   ],
+   "what": "The git-ignored packages/core/src/design-tokens/build folder of Sass token files that Style Dictionary writes and the core style sheet imports.",
+   "proof": [
+    {
+     "at": "packages/core/src/design-tokens/sd.config.ts:986",
+     "has": "buildPath: \"src/design-tokens/build/\""
+    }
+   ]
+  },
+  {
+   "name": "Upgrade scripts",
+   "type": "funzionalità",
+   "inside": "Core",
+   "members": [
+    "packages/core/scripts"
+   ],
    "what": "The upgrade-blueprint-2.0.0-rename and upgrade-blueprint-3.0.0-rename bin scripts that rename props, classes and constants in a user's source tree.",
-   "proof": [{"at": "packages/core/package.json:23", "has": "\"upgrade-blueprint-3.0.0-rename\": \"scripts/upgrade-blueprint-3.0.0-rename.sh\""}]},
-  {"name": "Icons", "type": "altro", "inside": "Component libraries", "members": ["packages/icons"],
+   "proof": [
+    {
+     "at": "packages/core/package.json:23",
+     "has": "\"upgrade-blueprint-3.0.0-rename\": \"scripts/upgrade-blueprint-3.0.0-rename.sh\""
+    }
+   ]
+  },
+  {
+   "name": "Icons",
+   "type": "altro",
+   "inside": "Component libraries",
+   "members": [
+    "packages/icons"
+   ],
    "what": "@blueprintjs/icons: icon components, SVG path loaders, icon fonts and CSS, generated from the SVG sources.",
-   "proof": [{"at": "packages/icons/package.json:2", "has": "\"name\": \"@blueprintjs/icons\""}]},
-  {"name": "Icon loader", "type": "funzionalità", "inside": "Icons", "members": ["packages/icons/src/iconLoader.ts", "packages/icons/src/paths-loaders", "packages/icons/src/svgIconContainer.tsx"],
+   "proof": [
+    {
+     "at": "packages/icons/package.json:2",
+     "has": "\"name\": \"@blueprintjs/icons\""
+    }
+   ]
+  },
+  {
+   "name": "Icon loader",
+   "type": "funzionalità",
+   "inside": "Icons",
+   "members": [
+    "packages/icons/src/iconLoader.ts",
+    "packages/icons/src/paths-loaders",
+    "packages/icons/src/svgIconContainer.tsx"
+   ],
    "what": "The Icons singleton that loads the SVG paths of an icon on demand (split by size or all at once) and the container that renders them as an svg element.",
-   "proof": [{"at": "packages/icons/src/iconLoader.ts:138", "has": "const paths = await loaderFn(icon, supportedSize)"}]},
-  {"name": "Icon generator scripts", "type": "funzionalità", "inside": "Icons", "members": ["packages/icons/scripts"],
+   "proof": [
+    {
+     "at": "packages/icons/src/iconLoader.ts:138",
+     "has": "const paths = await loaderFn(icon, supportedSize)"
+    }
+   ]
+  },
+  {
+   "name": "Icon generator scripts",
+   "type": "funzionalità",
+   "inside": "Icons",
+   "members": [
+    "packages/icons/scripts"
+   ],
    "what": "Node scripts that verify the icon SVGs and generate the icon fonts, path modules, React components and the name map into src/generated.",
-   "proof": [{"at": "packages/icons/scripts/common.mjs:25", "has": "export const iconResourcesDir"}, {"at": "packages/icons/package.json:37", "has": "\"generate-icon-src\""}]},
-  {"name": "Icon SVG sources", "type": "filesystem", "inside": "Icons", "members": ["resources/icons"],
+   "proof": [
+    {
+     "at": "packages/icons/scripts/common.mjs:25",
+     "has": "export const iconResourcesDir"
+    },
+    {
+     "at": "packages/icons/package.json:37",
+     "has": "\"generate-icon-src\""
+    }
+   ]
+  },
+  {
+   "name": "Icon SVG sources",
+   "type": "filesystem",
+   "inside": "Icons",
+   "members": [
+    "resources/icons"
+   ],
    "what": "The 16px, 20px and next SVG files of every icon, read by the generator scripts.",
-   "proof": [{"at": "packages/icons/scripts/common.mjs:25", "has": "../../../resources/icons"}]},
-  {"name": "Colors", "type": "altro", "inside": "Component libraries", "members": ["packages/colors"],
+   "proof": [
+    {
+     "at": "packages/icons/scripts/common.mjs:25",
+     "has": "../../../resources/icons"
+    }
+   ]
+  },
+  {
+   "name": "Icon manifests",
+   "type": "filesystem",
+   "inside": "Icons",
+   "members": [
+    "packages/icons/icons.json",
+    "packages/icons/icons-next.json",
+    "packages/icons/icons-name-map.json"
+   ],
+   "what": "The JSON lists of the icons with their names, tags and font code points, the list of the next icon set and the map from old to next names.",
+   "proof": [
+    {
+     "at": "packages/icons/scripts/verify-icons.mjs:57",
+     "has": "readIconsManifestFile(ICONS_JSON_PATH)"
+    }
+   ]
+  },
+  {
+   "name": "Colors",
+   "type": "altro",
+   "inside": "Component libraries",
+   "members": [
+    "packages/colors"
+   ],
    "what": "@blueprintjs/colors: the color palette as TypeScript constants and Sass variables.",
-   "proof": [{"at": "packages/colors/src/index.ts:17", "has": "export { Colors }"}]},
-  {"name": "Datetime", "type": "altro", "inside": "Component libraries", "members": ["packages/datetime"],
+   "proof": [
+    {
+     "at": "packages/colors/src/index.ts:17",
+     "has": "export { Colors }"
+    }
+   ]
+  },
+  {
+   "name": "Datetime",
+   "type": "altro",
+   "inside": "Component libraries",
+   "members": [
+    "packages/datetime"
+   ],
    "what": "@blueprintjs/datetime: date input, date and range pickers, time picker and timezone select.",
-   "proof": [{"at": "packages/datetime/src/index.ts:41", "has": "export { DateInput"}]},
-  {"name": "Datetime2", "type": "altro", "inside": "Component libraries", "members": ["packages/datetime2"],
+   "proof": [
+    {
+     "at": "packages/datetime/src/index.ts:41",
+     "has": "export { DateInput"
+    }
+   ]
+  },
+  {
+   "name": "Datetime2",
+   "type": "altro",
+   "inside": "Component libraries",
+   "members": [
+    "packages/datetime2"
+   ],
    "what": "@blueprintjs/datetime2: re-exports of the @blueprintjs/datetime APIs under their former names.",
-   "proof": [{"at": "packages/datetime2/package.json:4", "has": "Re-exports of @blueprintjs/datetime APIs"}, {"at": "packages/datetime2/src/index.ts:82", "has": "from \"@blueprintjs/datetime\""}]},
-  {"name": "Select", "type": "altro", "inside": "Component libraries", "members": ["packages/select"],
+   "proof": [
+    {
+     "at": "packages/datetime2/package.json:4",
+     "has": "Re-exports of @blueprintjs/datetime APIs"
+    },
+    {
+     "at": "packages/datetime2/src/index.ts:82",
+     "has": "from \"@blueprintjs/datetime\""
+    }
+   ]
+  },
+  {
+   "name": "Select",
+   "type": "altro",
+   "inside": "Component libraries",
+   "members": [
+    "packages/select"
+   ],
    "what": "@blueprintjs/select: Select, MultiSelect, Suggest and Omnibar built on the core popover and menu.",
-   "proof": [{"at": "packages/select/src/components/index.ts:20", "has": "export { Select"}]},
-  {"name": "Table", "type": "altro", "inside": "Component libraries", "members": ["packages/table"],
+   "proof": [
+    {
+     "at": "packages/select/src/components/index.ts:20",
+     "has": "export { Select"
+    }
+   ]
+  },
+  {
+   "name": "Table",
+   "type": "altro",
+   "inside": "Component libraries",
+   "members": [
+    "packages/table"
+   ],
    "what": "@blueprintjs/table: the scalable interactive data table with cells, headers, regions and quadrants.",
-   "proof": [{"at": "packages/table/src/table.tsx:82", "has": "export class Table"}]},
-  {"name": "Labs", "type": "altro", "inside": "Component libraries", "members": ["packages/labs"],
-   "what": "@blueprintjs/labs: incubator for unstable components (Box, Flex).",
-   "proof": [{"at": "packages/labs/package.json:4", "has": "Incubator for unstable and in-development Blueprint components"}]},
-
-  {"name": "Documentation site", "type": "applicazione", "inside": "Blueprint", "members": ["packages/docs-app"], "on": ["Browser"],
+   "proof": [
+    {
+     "at": "packages/table/src/table.tsx:82",
+     "has": "export class Table"
+    }
+   ]
+  },
+  {
+   "name": "Labs",
+   "type": "altro",
+   "inside": "Component libraries",
+   "members": [
+    "packages/labs"
+   ],
+   "what": "@blueprintjs/labs: incubator for unstable components (Box and Flex, with an internal Slot), using the class names, props and style variables of Core.",
+   "proof": [
+    {
+     "at": "packages/labs/package.json:4",
+     "has": "Incubator for unstable and in-development Blueprint components"
+    }
+   ]
+  },
+  {
+   "name": "Documentation site",
+   "type": "applicazione",
+   "inside": "Blueprint",
+   "members": [
+    "packages/docs-app"
+   ],
+   "on": [
+    "Browser"
+   ],
    "what": "The webpack single-page documentation app published at blueprintjs.com/docs, rendering the compiled docs data with the docs theme and live examples.",
-   "proof": [{"at": "packages/docs-app/package.json:4", "has": "Blueprint Documentation Site"}, {"at": "packages/docs-app/src/index.html:9", "has": "<title>Blueprint – Documentation</title>"}]},
-  {"name": "Documentation pages", "type": "schermata", "inside": "Documentation site", "on": ["Browser"],
-   "members": ["packages/docs-app/src/index.tsx", "packages/docs-app/src/components/blueprintDocs.tsx", "packages/docs-app/src/components/navHeader.tsx", "packages/docs-app/src/blueprint.mdx", "packages/docs-app/src/getting-started.mdx"],
+   "proof": [
+    {
+     "at": "packages/docs-app/package.json:4",
+     "has": "Blueprint Documentation Site"
+    },
+    {
+     "at": "packages/docs-app/src/index.html:9",
+     "has": "<title>Blueprint – Documentation</title>"
+    }
+   ]
+  },
+  {
+   "name": "Documentation pages",
+   "type": "schermata",
+   "inside": "Documentation site",
+   "on": [
+    "Browser"
+   ],
+   "members": [
+    "packages/docs-app/src/index.tsx",
+    "packages/docs-app/src/components/blueprintDocs.tsx",
+    "packages/docs-app/src/components/navHeader.tsx",
+    "packages/docs-app/src/blueprint.mdx",
+    "packages/docs-app/src/getting-started.mdx"
+   ],
    "what": "The documentation pages, navigated by the URL hash, with the header, version menu and dark theme switch.",
-   "proof": [{"at": "packages/docs-app/src/index.tsx:50", "has": "<BlueprintDocs defaultPageId=\"blueprint\" docs={docsData}"}]},
-  {"name": "Icons page", "type": "schermata", "inside": "Documentation site", "on": ["Browser"],
-   "members": ["packages/docs-app/src/components/icons.tsx", "packages/docs-app/src/components/iconsNext.tsx", "packages/docs-app/src/components/docsIcon.tsx"],
+   "proof": [
+    {
+     "at": "packages/docs-app/src/index.tsx:50",
+     "has": "<BlueprintDocs defaultPageId=\"blueprint\" docs={docsData}"
+    }
+   ]
+  },
+  {
+   "name": "Icons page",
+   "type": "schermata",
+   "inside": "Documentation site",
+   "on": [
+    "Browser"
+   ],
+   "members": [
+    "packages/docs-app/src/components/icons.tsx",
+    "packages/docs-app/src/components/iconsNext.tsx",
+    "packages/docs-app/src/components/docsIcon.tsx",
+    "packages/docs-app/src/components/clickToCopy.tsx"
+   ],
    "what": "The searchable icon list, where an icon's name is copied on click and its SVG downloaded from the context menu.",
-   "proof": [{"at": "packages/docs-app/src/components/icons.tsx:111", "has": "<DocsIcon"}]},
-  {"name": "Examples", "type": "funzionalità", "inside": "Documentation site", "members": ["packages/docs-app/src/examples", "packages/docs-app/src/tags"],
-   "what": "About 300 live example components of core, datetime, labs, select and table, mapped by name for the @reactExample tags of the docs.",
-   "proof": [{"at": "packages/docs-app/src/tags/reactExamples.ts:48", "has": "export const reactExamples: ExampleMap"}]},
-  {"name": "Docs theme", "type": "funzionalità", "inside": "Documentation site", "members": ["packages/docs-theme"],
+   "proof": [
+    {
+     "at": "packages/docs-app/src/components/icons.tsx:111",
+     "has": "<DocsIcon"
+    }
+   ]
+  },
+  {
+   "name": "Examples",
+   "type": "funzionalità",
+   "inside": "Documentation site",
+   "members": [
+    "packages/docs-app/src/examples",
+    "packages/docs-app/src/tags"
+   ],
+   "what": "The live example components, in 211 files, of core, datetime, labs, select and table, mapped by name for the @reactExample tags of the docs.",
+   "proof": [
+    {
+     "at": "packages/docs-app/src/tags/reactExamples.ts:48",
+     "has": "export const reactExamples: ExampleMap"
+    }
+   ]
+  },
+  {
+   "name": "Docs theme",
+   "type": "funzionalità",
+   "inside": "Documentation site",
+   "members": [
+    "packages/docs-theme"
+   ],
    "what": "@blueprintjs/docs-theme: the published React theme that renders documentalist data: layout, navigator, pages, API tables, examples and the CodeSandbox button.",
-   "proof": [{"at": "packages/docs-theme/package.json:4", "has": "Blueprint theme for documentalist"}, {"at": "packages/docs-theme/src/components/documentation.tsx:133", "has": "export class Documentation"}]},
-  {"name": "Docs data compiler", "type": "funzionalità", "inside": "Documentation site", "members": ["packages/docs-data"],
+   "proof": [
+    {
+     "at": "packages/docs-theme/package.json:4",
+     "has": "Blueprint theme for documentalist"
+    },
+    {
+     "at": "packages/docs-theme/src/components/documentation.tsx:133",
+     "has": "export class Documentation"
+    }
+   ]
+  },
+  {
+   "name": "Docs data compiler",
+   "type": "funzionalità",
+   "inside": "Documentation site",
+   "members": [
+    "packages/docs-data"
+   ],
    "what": "@blueprintjs/docs-data: a tsx script that runs documentalist over the libraries' MDX, Sass, TypeScript and package.json files, applies nav.json and fetches npm version data, and the module that exports the result.",
-   "proof": [{"at": "packages/docs-data/compile-docs-data.mts:51", "has": "export async function compileDocsData"}, {"at": "packages/docs-data/src/index.js:10", "has": "docsData: require(\"./generated/docs.json\")"}]},
-  {"name": "Theme preference", "type": "entità", "inside": "Documentation site", "members": ["store:localStorage/blueprint-docs-theme"], "on": ["Browser"],
+   "proof": [
+    {
+     "at": "packages/docs-data/compile-docs-data.mts:51",
+     "has": "export async function compileDocsData"
+    },
+    {
+     "at": "packages/docs-data/src/index.js:10",
+     "has": "docsData: require(\"./generated/docs.json\")"
+    }
+   ]
+  },
+  {
+   "name": "Theme preference",
+   "type": "entità",
+   "inside": "Documentation site",
+   "members": [
+    "store:localStorage/blueprint-docs-theme"
+   ],
+   "on": [
+    "Browser"
+   ],
    "what": "The light or dark theme a reader chose on the documentation site, kept in local storage.",
-   "proof": [{"at": "packages/docs-app/src/components/blueprintDocs.tsx:43", "has": "THEME_LOCAL_STORAGE_KEY = \"blueprint-docs-theme\""}]},
-  {"name": "Generated docs data", "type": "filesystem", "position": "external", "evidence": ["packages/docs-data/compile-docs-data.mts:40", ".gitignore:31"],
+   "proof": [
+    {
+     "at": "packages/docs-app/src/components/blueprintDocs.tsx:43",
+     "has": "THEME_LOCAL_STORAGE_KEY = \"blueprint-docs-theme\""
+    }
+   ]
+  },
+  {
+   "name": "Generated docs data",
+   "type": "filesystem",
+   "inside": "Documentation site",
+   "members": [
+    "store:fs/packages/docs-data/src/generated"
+   ],
    "what": "The git-ignored packages/docs-data/src/generated folder: docs.json, nav-constants.js and npm-data.json.",
-   "proof": [{"at": "packages/docs-data/compile-docs-data.mts:40", "has": "const generatedSrcDir = resolve(cwd(), \"./src/generated\")"}]},
-
-  {"name": "Landing page", "type": "applicazione", "inside": "Blueprint", "members": ["packages/landing-app"], "on": ["Browser"],
+   "proof": [
+    {
+     "at": "packages/docs-data/compile-docs-data.mts:40",
+     "has": "const generatedSrcDir = resolve(cwd(), \"./src/generated\")"
+    }
+   ]
+  },
+  {
+   "name": "Landing page",
+   "type": "applicazione",
+   "inside": "Blueprint",
+   "members": [
+    "packages/landing-app"
+   ],
+   "on": [
+    "Browser"
+   ],
    "what": "The blueprintjs.com landing page with the animated logo and component wireframes.",
-   "proof": [{"at": "packages/landing-app/package.json:4", "has": "Blueprint landing page"}, {"at": "packages/landing-app/src/index.html:9", "has": "<title>Blueprint – A React-based UI toolkit for the web</title>"}]},
-  {"name": "Demo app", "type": "applicazione", "inside": "Blueprint", "members": ["packages/demo-app"], "on": ["Browser"],
+   "proof": [
+    {
+     "at": "packages/landing-app/package.json:4",
+     "has": "Blueprint landing page"
+    },
+    {
+     "at": "packages/landing-app/src/index.html:9",
+     "has": "<title>Blueprint – A React-based UI toolkit for the web</title>"
+    }
+   ]
+  },
+  {
+   "name": "Demo app",
+   "type": "applicazione",
+   "inside": "Blueprint",
+   "members": [
+    "packages/demo-app"
+   ],
+   "on": [
+    "Browser"
+   ],
    "what": "A single page showing one card per component, used to check a development setup.",
-   "proof": [{"at": "packages/demo-app/package.json:4", "has": "Blueprint Demo App"}]},
-  {"name": "Table dev app", "type": "applicazione", "inside": "Blueprint", "members": ["packages/table-dev-app"], "on": ["Browser"],
+   "proof": [
+    {
+     "at": "packages/demo-app/package.json:4",
+     "has": "Blueprint Demo App"
+    }
+   ]
+  },
+  {
+   "name": "Table dev app",
+   "type": "applicazione",
+   "inside": "Blueprint",
+   "members": [
+    "packages/table-dev-app"
+   ],
+   "on": [
+    "Browser"
+   ],
    "what": "Two development pages for @blueprintjs/table: a configurable mutable table and a features page.",
-   "proof": [{"at": "packages/table-dev-app/package.json:4", "has": "Dev application for @blueprintjs/table"}, {"at": "packages/table-dev-app/src/index.html:5", "has": "<title>Blueprint Table - Home</title>"}]},
-  {"name": "Mutable table state", "type": "entità", "inside": "Table dev app", "members": ["store:sessionStorage/BP_TABLE_MUTABLE_TABLE_DEV_PREVIEW"], "on": ["Browser"],
+   "proof": [
+    {
+     "at": "packages/table-dev-app/package.json:4",
+     "has": "Dev application for @blueprintjs/table"
+    },
+    {
+     "at": "packages/table-dev-app/src/index.html:5",
+     "has": "<title>Blueprint Table - Home</title>"
+    }
+   ]
+  },
+  {
+   "name": "Mutable table state",
+   "type": "entità",
+   "inside": "Table dev app",
+   "members": [
+    "store:sessionStorage/BP_TABLE_MUTABLE_TABLE_DEV_PREVIEW"
+   ],
+   "on": [
+    "Browser"
+   ],
    "what": "The options of the mutable table page, kept in session storage between reloads.",
-   "proof": [{"at": "packages/table-dev-app/src/mutableTable.tsx:346", "has": "BP_TABLE_MUTABLE_TABLE_DEV_PREVIEW"}]},
-  {"name": "Storybook", "type": "applicazione", "inside": "Blueprint", "members": [".storybook"], "on": ["Browser"],
-   "what": "The Storybook of the libraries' stories and a design token playground, on Vite.",
-   "proof": [{"at": ".storybook/main.ts:25", "has": "../packages/{core,datetime,labs,select,table}/src/**/*.stories.@(ts|tsx)"}]},
-
-  {"name": "Build tooling", "type": "altro", "inside": "Blueprint", "members": ["packages/node-build-scripts", "packages/webpack-build-scripts"],
+   "proof": [
+    {
+     "at": "packages/table-dev-app/src/mutableTable.tsx:346",
+     "has": "BP_TABLE_MUTABLE_TABLE_DEV_PREVIEW"
+    }
+   ]
+  },
+  {
+   "name": "Storybook",
+   "type": "applicazione",
+   "inside": "Blueprint",
+   "members": [
+    ".storybook"
+   ],
+   "on": [
+    "Browser"
+   ],
+   "what": "The Storybook of the core component stories, on Vite, with a panel to edit design tokens; its glob also covers datetime, labs, select and table, which have no story yet.",
+   "proof": [
+    {
+     "at": ".storybook/main.ts:25",
+     "has": "../packages/{core,datetime,labs,select,table}/src/**/*.stories.@(ts|tsx)"
+    }
+   ]
+  },
+  {
+   "name": "Storybook static build",
+   "type": "filesystem",
+   "inside": "Storybook",
+   "members": [
+    "store:fs/storybook-static"
+   ],
+   "what": "The git-ignored storybook-static folder that storybook build writes: compared by Chromatic, stored as a CI artifact and copied into site/storybook.",
+   "proof": [
+    {
+     "at": "package.json:38",
+     "has": "\"build-storybook\": \"storybook build --stats-json\""
+    },
+    {
+     "at": ".gitignore:37",
+     "has": "storybook-static"
+    }
+   ]
+  },
+  {
+   "name": "Token panel",
+   "type": "funzionalità",
+   "inside": "Storybook",
+   "members": [
+    ".storybook/tokens"
+   ],
+   "on": [
+    "Browser"
+   ],
+   "what": "Storybook panel for editing surface, palette, intent and typography tokens.",
+   "proof": [
+    {
+     "at": ".storybook/manager.tsx:19",
+     "has": "addons.add(PANEL_ID"
+    },
+    {
+     "at": ".storybook/tokens/preview.tsx:105",
+     "has": "style.setProperty(name, override)"
+    }
+   ]
+  },
+  {
+   "name": "Build tooling",
+   "type": "altro",
+   "inside": "Blueprint",
+   "members": [
+    "packages/node-build-scripts",
+    "packages/webpack-build-scripts"
+   ],
    "what": "The Node and webpack build scripts every package uses.",
-   "proof": [{"at": "packages/node-build-scripts/package.json:4", "has": "Node.js build scripts for @blueprintjs packages"}]},
-  {"name": "Node build scripts", "type": "funzionalità", "inside": "Build tooling", "members": ["packages/node-build-scripts"],
+   "proof": [
+    {
+     "at": "packages/node-build-scripts/package.json:4",
+     "has": "Node.js build scripts for @blueprintjs packages"
+    }
+   ]
+  },
+  {
+   "name": "Node build scripts",
+   "type": "funzionalità",
+   "inside": "Build tooling",
+   "members": [
+    "packages/node-build-scripts"
+   ],
    "what": "@blueprintjs/node-build-scripts: the sass-compile, css-dist, generate-css-variables, assert-package-layout, es-lint and sass-lint bins.",
-   "proof": [{"at": "packages/node-build-scripts/package.json:17", "has": "\"sass-compile\": \"./sass-compile.mjs\""}]},
-  {"name": "Webpack build scripts", "type": "funzionalità", "inside": "Build tooling", "members": ["packages/webpack-build-scripts"],
+   "proof": [
+    {
+     "at": "packages/node-build-scripts/package.json:17",
+     "has": "\"sass-compile\": \"./sass-compile.mjs\""
+    }
+   ]
+  },
+  {
+   "name": "Webpack build scripts",
+   "type": "funzionalità",
+   "inside": "Build tooling",
+   "members": [
+    "packages/webpack-build-scripts"
+   ],
    "what": "@blueprintjs/webpack-build-scripts: the base webpack configuration and dev server shared by the four apps.",
-   "proof": [{"at": "packages/webpack-build-scripts/webpack.config.base.mjs:37", "has": "const DEV_PORT = env.PORT || 9001"}]},
-  {"name": "Lint rules", "type": "altro", "inside": "Blueprint", "members": ["packages/eslint-config", "packages/eslint-plugin", "packages/stylelint-plugin", "packages/tslint-config"],
+   "proof": [
+    {
+     "at": "packages/webpack-build-scripts/webpack.config.base.mjs:37",
+     "has": "const DEV_PORT = env.PORT || 9001"
+    }
+   ]
+  },
+  {
+   "name": "Lint rules",
+   "type": "altro",
+   "inside": "Blueprint",
+   "members": [
+    "packages/eslint-config",
+    "packages/eslint-plugin",
+    "packages/stylelint-plugin",
+    "packages/tslint-config"
+   ],
    "what": "The lint configuration and custom rules of the Blueprint packages and of their users.",
-   "proof": [{"at": "packages/eslint-config/package.json:4", "has": "ESLint configuration for @blueprintjs packages"}]},
-  {"name": "ESLint rules", "type": "funzionalità", "inside": "Lint rules", "members": ["packages/eslint-config", "packages/eslint-plugin"],
+   "proof": [
+    {
+     "at": "packages/eslint-config/package.json:4",
+     "has": "ESLint configuration for @blueprintjs packages"
+    }
+   ]
+  },
+  {
+   "name": "ESLint rules",
+   "type": "funzionalità",
+   "inside": "Lint rules",
+   "members": [
+    "packages/eslint-config",
+    "packages/eslint-plugin"
+   ],
    "what": "@blueprintjs/eslint-config and @blueprintjs/eslint-plugin, used by the root eslint.config.js.",
-   "proof": [{"at": "packages/eslint-config/index.js:25", "has": "require(\"@blueprintjs/eslint-plugin\")"}, {"at": "eslint.config.js:19", "has": "require(\"./packages/eslint-config/index.js\")"}]},
-  {"name": "Stylelint rules", "type": "funzionalità", "inside": "Lint rules", "members": ["packages/stylelint-plugin"],
+   "proof": [
+    {
+     "at": "packages/eslint-config/index.js:25",
+     "has": "require(\"@blueprintjs/eslint-plugin\")"
+    },
+    {
+     "at": "eslint.config.js:19",
+     "has": "require(\"./packages/eslint-config/index.js\")"
+    }
+   ]
+  },
+  {
+   "name": "Stylelint rules",
+   "type": "funzionalità",
+   "inside": "Lint rules",
+   "members": [
+    "packages/stylelint-plugin"
+   ],
    "what": "@blueprintjs/stylelint-plugin: rules against prefix and color literals, used by the root .stylelintrc.",
-   "proof": [{"at": ".stylelintrc:7", "has": "@blueprintjs/stylelint-plugin"}]},
-  {"name": "TSLint rules", "type": "funzionalità", "inside": "Lint rules", "members": ["packages/tslint-config"],
+   "proof": [
+    {
+     "at": ".stylelintrc:7",
+     "has": "@blueprintjs/stylelint-plugin"
+    }
+   ]
+  },
+  {
+   "name": "TSLint rules",
+   "type": "funzionalità",
+   "inside": "Lint rules",
+   "members": [
+    "packages/tslint-config"
+   ],
    "what": "@blueprintjs/tslint-config: the deprecated private TSLint configuration and rules, still tested.",
-   "proof": [{"at": "packages/tslint-config/package.json:9", "has": "tslint --rules-dir ./lib/rules --test"}]},
-  {"name": "Test helpers", "type": "altro", "inside": "Blueprint", "members": ["packages/test-commons"],
+   "proof": [
+    {
+     "at": "packages/tslint-config/package.json:9",
+     "has": "tslint --rules-dir ./lib/rules --test"
+    }
+   ]
+  },
+  {
+   "name": "Test helpers",
+   "type": "altro",
+   "inside": "Blueprint",
+   "members": [
+    "packages/test-commons"
+   ],
    "what": "@blueprintjs/test-commons: the Vitest setup files and test utilities of the library packages.",
-   "proof": [{"at": "packages/test-commons/package.json:5", "has": "Common utilities for tests in @blueprintjs packages"}, {"at": "packages/core/vitest.config.mts:16", "has": "setupFiles: \"@blueprintjs/test-commons/vitest.setup\""}]},
-  {"name": "Release scripts", "type": "altro", "inside": "Blueprint", "members": ["scripts"],
+   "proof": [
+    {
+     "at": "packages/test-commons/package.json:5",
+     "has": "Common utilities for tests in @blueprintjs packages"
+    },
+    {
+     "at": "packages/core/vitest.config.mts:16",
+     "has": "setupFiles: \"@blueprintjs/test-commons/vitest.setup\""
+    }
+   ]
+  },
+  {
+   "name": "Release scripts",
+   "type": "altro",
+   "inside": "Blueprint",
+   "members": [
+    "scripts"
+   ],
    "what": "Bash and Node scripts that pack the libraries and publish the packages tagged at HEAD to npm.",
-   "proof": [{"at": "scripts/publish-npm-semver-tagged:10", "has": "get-publishable-paths-from-semver-tags.mjs"}]},
-  {"name": "Site staging folder", "type": "filesystem", "inside": "Blueprint", "members": ["site"],
+   "proof": [
+    {
+     "at": "scripts/publish-npm-semver-tagged:10",
+     "has": "get-publishable-paths-from-semver-tags.mjs"
+    }
+   ]
+  },
+  {
+   "name": "Site staging folder",
+   "type": "filesystem",
+   "inside": "Blueprint",
+   "members": [
+    "site",
+    "store:fs/site"
+   ],
    "what": "The site/ folder where the landing page, documentation and Storybook builds are copied, previewed and pushed to the gh-pages branch; holds the old v1 and v2 docs builds.",
-   "proof": [{"at": "package.json:15", "has": "\"copy:docs-app\": \"cp -rf packages/docs-app/dist/ site/docs\""}]},
-  {"name": "Package build output", "type": "filesystem", "position": "external", "evidence": ["nx.json:5", "nx.json:76", ".gitignore:29"],
+   "proof": [
+    {
+     "at": "package.json:15",
+     "has": "\"copy:docs-app\": \"cp -rf packages/docs-app/dist/ site/docs\""
+    }
+   ]
+  },
+  {
+   "name": "Package build output",
+   "type": "filesystem",
+   "inside": "Blueprint",
+   "members": [
+    "store:fs/packages/*/lib",
+    "store:fs/packages/*/dist"
+   ],
    "what": "The git-ignored lib folders of the libraries and dist folders of the apps that the compile, dist and bundle targets write.",
-   "proof": [{"at": "packages/node-build-scripts/src/sass/sassCompileFile.mjs:32", "has": "fs.outputFileSync(outputFilepath, result.css"}]},
-  {"name": "Generated icon sources", "type": "filesystem", "position": "external", "evidence": ["packages/icons/scripts/common.mjs:62", ".gitignore:31"],
-   "what": "The git-ignored packages/icons/src/generated folder of icon paths, components, fonts and Sass variables.",
-   "proof": [{"at": "packages/icons/scripts/common.mjs:62", "has": "export const generatedSrcDir"}]},
-
-  {"name": "Developer", "type": "attore", "position": "external", "evidence": ["README.md:112", "package.json:19"],
+   "proof": [
+    {
+     "at": "packages/node-build-scripts/src/sass/sassCompileFile.mjs:32",
+     "has": "fs.outputFileSync(outputFilepath, result.css"
+    }
+   ]
+  },
+  {
+   "name": "Generated icon sources",
+   "type": "filesystem",
+   "inside": "Icons",
+   "members": [
+    "store:fs/packages/icons/src/generated",
+    "store:fs/packages/icons/src/next/generated"
+   ],
+   "what": "The git-ignored packages/icons/src/generated folder of icon paths, components, fonts and Sass variables, and src/next/generated for the next icon set.",
+   "proof": [
+    {
+     "at": "packages/icons/scripts/common.mjs:62",
+     "has": "export const generatedSrcDir"
+    }
+   ]
+  },
+  {
+   "name": "Developer",
+   "type": "attore",
+   "position": "external",
+   "evidence": [
+    "README.md:112",
+    "package.json:19"
+   ],
    "what": "A contributor who installs, compiles and runs the dev servers and Storybook, or a user who runs the upgrade scripts on an application.",
-   "proof": [{"at": "README.md:112", "has": "Run `pnpm dev` from the root directory"}]},
-  {"name": "Site visitor", "type": "attore", "position": "external", "evidence": ["site/CNAME:1", "packages/docs-app/src/index.html:9"],
+   "proof": [
+    {
+     "at": "README.md:112",
+     "has": "Run `pnpm dev` from the root directory"
+    }
+   ]
+  },
+  {
+   "name": "Site visitor",
+   "type": "attore",
+   "position": "external",
+   "evidence": [
+    "site/CNAME:1",
+    "packages/docs-app/src/index.html:9"
+   ],
    "what": "A person reading blueprintjs.com and its documentation.",
-   "proof": [{"at": "site/CNAME:1", "has": "blueprintjs.com"}]},
-  {"name": "Browser", "type": "dispositivo", "position": "external", "evidence": [".browserslistrc", "packages/webpack-build-scripts/webpack.config.base.mjs:140"],
+   "proof": [
+    {
+     "at": "site/CNAME:1",
+     "has": "blueprintjs.com"
+    }
+   ]
+  },
+  {
+   "name": "Browser",
+   "type": "dispositivo",
+   "position": "external",
+   "evidence": [
+    ".browserslistrc",
+    "packages/webpack-build-scripts/webpack.config.base.mjs:140"
+   ],
    "what": "The web browser that runs the documentation site, the landing page, the dev apps, Storybook and every application built with the libraries.",
-   "proof": [{"at": "packages/webpack-build-scripts/webpack.config.base.mjs:143", "has": "port: DEV_PORT"}]},
-  {"name": "Caller application", "type": "applicazione", "position": "external", "family": "piattaforma di integrazione",
-   "role": "React application that renders Blueprint components", "mode": "in-process imports of the published packages and their CSS",
-   "evidence": ["packages/core/package.json:62", "packages/core/package.json:9"],
+   "proof": [
+    {
+     "at": "packages/webpack-build-scripts/webpack.config.base.mjs:143",
+     "has": "port: DEV_PORT"
+    }
+   ]
+  },
+  {
+   "name": "Caller application",
+   "type": "applicazione",
+   "position": "external",
+   "family": "piattaforma di integrazione",
+   "role": "React application that renders Blueprint components",
+   "mode": "in-process imports of the published packages and their CSS",
+   "evidence": [
+    "packages/core/package.json:62",
+    "packages/core/package.json:9"
+   ],
    "what": "Any React 18 or 19 application that installs the libraries, imports their components and loads their style sheets.",
-   "proof": [{"at": "packages/core/package.json:64", "has": "\"react\": \"18 || 19\""}]},
-  {"name": "Project files", "type": "filesystem", "position": "external", "evidence": ["packages/core/scripts/upgrade-blueprint-3.0.0-rename.sh:124"],
-   "what": "The TypeScript, Sass and Less files of a user's project, rewritten in place by the upgrade scripts.",
-   "proof": [{"at": "packages/core/scripts/upgrade-blueprint-3.0.0-rename.sh:3", "has": "DEFAULT_INCLUDE='*.{ts,tsx,scss,less}'"}]},
-  {"name": "npm", "type": "servizio o API", "position": "external", "registry": "npm", "family": "provider",
-   "role": "package registry and source of published version data", "mode": "pnpm publish from CI, and registry metadata through the package-json library",
-   "evidence": ["scripts/circle-publish-npm:28", "packages/docs-data/compile-docs-data.mts:148"],
+   "proof": [
+    {
+     "at": "packages/core/package.json:64",
+     "has": "\"react\": \"18 || 19\""
+    }
+   ]
+  },
+  {
+   "name": "Project files",
+   "type": "filesystem",
+   "position": "external",
+   "evidence": [
+    "packages/core/scripts/upgrade-blueprint-3.0.0-rename.sh:124"
+   ],
+   "what": "The TypeScript, Sass and Less files of a user's project, rewritten in place by the upgrade scripts and checked or fixed by the Blueprint lint rules.",
+   "proof": [
+    {
+     "at": "packages/core/scripts/upgrade-blueprint-3.0.0-rename.sh:3",
+     "has": "DEFAULT_INCLUDE='*.{ts,tsx,scss,less}'"
+    }
+   ]
+  },
+  {
+   "name": "npm",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "npm",
+   "family": "provider",
+   "role": "package registry and source of published version data",
+   "mode": "pnpm publish from CI, and registry metadata through the package-json library",
+   "evidence": [
+    "scripts/circle-publish-npm:28",
+    "packages/docs-data/compile-docs-data.mts:148"
+   ],
    "what": "registry.npmjs.org: receives the published @blueprintjs packages and returns their versions and dist-tags to the docs data compiler.",
-   "proof": [{"at": "packages/docs-data/compile-docs-data.mts:148", "has": "await packageJson(packageName, { allVersions: true })"}]},
-  {"name": "CodeSandbox", "type": "servizio o API", "position": "external", "registry": "codesandbox", "family": "piattaforma di integrazione",
-   "role": "online editor for documentation examples", "mode": "HTML form POST to the sandbox define API",
-   "evidence": ["packages/docs-theme/src/components/codeExample.tsx:96"],
+   "proof": [
+    {
+     "at": "packages/docs-data/compile-docs-data.mts:148",
+     "has": "await packageJson(packageName, { allVersions: true })"
+    }
+   ]
+  },
+  {
+   "name": "CodeSandbox",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "codesandbox",
+   "family": "piattaforma di integrazione",
+   "role": "online editor for documentation examples",
+   "mode": "HTML form POST to the sandbox define API",
+   "evidence": [
+    "packages/docs-theme/src/components/codeExample.tsx:96"
+   ],
    "what": "Opens a documentation example as an editable sandbox in a new tab.",
-   "proof": [{"at": "packages/docs-theme/src/components/codeExample.tsx:96", "has": "https://codesandbox.io/api/v1/sandboxes/define"}]},
-  {"name": "GitHub", "type": "servizio o API", "position": "external", "registry": "github", "family": "provider",
-   "role": "source repository, raw icon files and pull request comments", "mode": "raw file downloads, git tags and REST API calls through gh",
-   "evidence": ["packages/docs-app/src/components/docsIcon.tsx:34", ".github/workflows/preview-comment.yml:110"],
+   "proof": [
+    {
+     "at": "packages/docs-theme/src/components/codeExample.tsx:96",
+     "has": "https://codesandbox.io/api/v1/sandboxes/define"
+    }
+   ]
+  },
+  {
+   "name": "Google Analytics",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "google.analytics",
+   "family": "provider",
+   "role": "page view analytics of blueprintjs.com",
+   "mode": "analytics.js script loaded by the pages only when the host is blueprintjs.com",
+   "evidence": [
+    "packages/docs-app/src/index.html:21",
+    "packages/landing-app/src/index.html:30",
+    "packages/docs-theme/src/components/documentation.tsx:321"
+   ],
+   "what": "Receives a page view for each landing page or documentation load and for each documentation hash change.",
+   "proof": [
+    {
+     "at": "packages/docs-app/src/index.html:21",
+     "has": "https://www.google-analytics.com/analytics.js"
+    }
+   ]
+  },
+  {
+   "name": "GitHub",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "github",
+   "family": "provider",
+   "role": "source repository, raw icon files, pull requests and their comments",
+   "mode": "raw file downloads, pushes and git tags, commit statuses and REST API calls through gh",
+   "evidence": [
+    "packages/docs-app/src/components/docsIcon.tsx:34",
+    ".github/workflows/preview-comment.yml:110"
+   ],
    "what": "Hosts palantir/blueprint: the icon page downloads raw SVGs from it, the release reads its tags and the preview workflow comments on its pull requests.",
-   "proof": [{"at": "packages/docs-app/src/components/docsIcon.tsx:34", "has": "https://raw.githubusercontent.com/palantir/blueprint/develop/resources/icons"}]},
-  {"name": "Github Pages", "type": "servizio o API", "position": "external", "registry": "github.pages", "family": "provider",
-   "role": "hosting of blueprintjs.com", "mode": "the gh-pages tool pushes the site folder to the gh-pages branch",
-   "evidence": ["package.json:18", "site/CNAME:1"],
+   "proof": [
+    {
+     "at": "packages/docs-app/src/components/docsIcon.tsx:34",
+     "has": "https://raw.githubusercontent.com/palantir/blueprint/develop/resources/icons"
+    }
+   ]
+  },
+  {
+   "name": "Github Pages",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "github.pages",
+   "family": "provider",
+   "role": "hosting of blueprintjs.com",
+   "mode": "the gh-pages tool pushes the site folder to the gh-pages branch",
+   "evidence": [
+    "package.json:18",
+    "site/CNAME:1"
+   ],
    "what": "Serves the landing page, the documentation and Storybook at blueprintjs.com.",
-   "proof": [{"at": "package.json:18", "has": "\"deploy:site\": \"gh-pages -d site -b gh-pages\""}]},
-  {"name": "CircleCI", "type": "servizio o API", "position": "external", "registry": "circleci", "family": "provider",
-   "role": "CI and release runner", "mode": "pipelines on every push with persisted workspaces, artifacts and an npm OIDC token",
-   "evidence": [".circleci/config.yml:271", ".github/workflows/preview-comment.yml:41"],
+   "proof": [
+    {
+     "at": "package.json:18",
+     "has": "\"deploy:site\": \"gh-pages -d site -b gh-pages\""
+    }
+   ]
+  },
+  {
+   "name": "CircleCI",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "circleci",
+   "family": "provider",
+   "role": "CI and release runner",
+   "mode": "pipelines on every push with persisted workspaces, artifacts and an npm OIDC token",
+   "evidence": [
+    ".circleci/config.yml:271",
+    ".github/workflows/preview-comment.yml:41"
+   ],
    "what": "Runs the compile, lint, test, dist, Chromatic, preview, pack and npm publish jobs.",
-   "proof": [{"at": ".circleci/config.yml:272", "has": "compile_lint_test_dist_deploy:"}]},
-  {"name": "Github Actions", "type": "servizio o API", "position": "external", "registry": "github.actions", "family": "provider",
-   "role": "runner of the preview comment workflow", "mode": "workflow on commit status events",
-   "evidence": [".github/workflows/preview-comment.yml:7"],
+   "proof": [
+    {
+     "at": ".circleci/config.yml:272",
+     "has": "compile_lint_test_dist_deploy:"
+    }
+   ]
+  },
+  {
+   "name": "Github Actions",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "github.actions",
+   "family": "provider",
+   "role": "runner of the preview comment workflow",
+   "mode": "workflow on commit status events",
+   "evidence": [
+    ".github/workflows/preview-comment.yml:7"
+   ],
    "what": "Runs the workflow that turns a successful CircleCI deploy-preview status into a pull request comment.",
-   "proof": [{"at": ".github/workflows/preview-comment.yml:16", "has": "runs-on: ubuntu-latest"}]},
-  {"name": "Chromatic", "type": "servizio o API", "position": "external", "registry": "chromatic", "family": "provider",
-   "role": "visual regression testing of the Storybook", "mode": "chromatic CLI uploading the built storybook-static from CI",
-   "evidence": ["chromatic.config.json", ".circleci/config.yml:236"],
-   "what": "Compares the stories of each develop build with the accepted baselines.",
-   "proof": [{"at": ".circleci/config.yml:236", "has": "pnpm exec chromatic --storybook-build-dir storybook-static"}]},
-  {"name": "Policy bot", "type": "servizio o API", "position": "external", "family": "provider",
-   "role": "pull request approval policy", "mode": "policy file validated over HTTPS in CI and read by the bot",
-   "evidence": [".circleci/config.yml:31", ".policy.yml"],
+   "proof": [
+    {
+     "at": ".github/workflows/preview-comment.yml:16",
+     "has": "runs-on: ubuntu-latest"
+    }
+   ]
+  },
+  {
+   "name": "Chromatic",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "chromatic",
+   "family": "provider",
+   "role": "visual regression testing of the Storybook",
+   "mode": "chromatic CLI uploading the built storybook-static from CI",
+   "evidence": [
+    "chromatic.config.json",
+    ".circleci/config.yml:236"
+   ],
+   "what": "Compares the stories of each develop build, or of a pipeline started with run-chromatic, with the accepted baselines.",
+   "proof": [
+    {
+     "at": ".circleci/config.yml:236",
+     "has": "pnpm exec chromatic --storybook-build-dir storybook-static"
+    }
+   ]
+  },
+  {
+   "name": "Policy bot",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "pull request approval policy",
+   "mode": "policy file validated over HTTPS in CI and read by the bot",
+   "evidence": [
+    ".circleci/config.yml:31",
+    ".policy.yml"
+   ],
    "what": "Palantir's policy-bot, which decides which approvals a pull request needs from .policy.yml.",
-   "proof": [{"at": ".circleci/config.yml:31", "has": "https://policy-bot.general.dmz.palantir.tech/api/validate"}]},
-  {"name": "Autorelease", "type": "servizio o API", "position": "external", "family": "provider",
-   "role": "release versioning and tagging", "mode": "repository configuration read by the bot, which bumps versions and pushes package tags",
-   "evidence": [".palantir/autorelease.yml:1", ".palantir/changelog.yml:1"],
+   "proof": [
+    {
+     "at": ".circleci/config.yml:31",
+     "has": "https://policy-bot.general.dmz.palantir.tech/api/validate"
+    }
+   ]
+  },
+  {
+   "name": "Autorelease",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "release versioning and tagging",
+   "mode": "repository configuration read by the bot, which bumps versions and pushes package tags",
+   "evidence": [
+    ".palantir/autorelease.yml:1",
+    ".palantir/autorelease.yml:12"
+   ],
    "what": "Palantir's autorelease bot, which releases changed package groups from changelog entries and tags them.",
-   "proof": [{"at": ".palantir/autorelease.yml:12", "has": "release_recommended_groups: true"}]},
-  {"name": "Dependabot", "type": "servizio o API", "position": "external", "registry": "dependabot", "family": "provider",
-   "role": "dependency update bot", "mode": "repository configuration read by the bot",
-   "evidence": [".github/dependabot.yml"],
+   "proof": [
+    {
+     "at": ".palantir/autorelease.yml:12",
+     "has": "release_recommended_groups: true"
+    }
+   ]
+  },
+  {
+   "name": "Dependabot",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "dependabot",
+   "family": "provider",
+   "role": "dependency update bot",
+   "mode": "repository configuration read by the bot",
+   "evidence": [
+    ".github/dependabot.yml"
+   ],
    "what": "Opens weekly grouped npm dependency update pull requests.",
-   "proof": [{"at": ".github/dependabot.yml:7", "has": "package-ecosystem: \"npm\""}]}
+   "proof": [
+    {
+     "at": ".github/dependabot.yml:7",
+     "has": "package-ecosystem: \"npm\""
+    }
+   ]
+  }
  ],
  "flows": [
-  {"name": "Component rendering", "area": "funzioni principali", "types": ["funzionale"],
-   "nodes": ["Caller application", "Components", "Datetime", "Select", "Table", "Icon loader", "Browser"],
-   "arrows": [
-    {"from": "Caller application", "to": "Components", "data": "component props", "kind": "chiama", "cite": "packages/core/src/index.ts:19", "has": "export * from \"./components\""},
-    {"from": "Caller application", "to": "Datetime", "data": "date input and picker props", "kind": "chiama", "cite": "packages/datetime/src/index.ts:41", "has": "export { DateInput"},
-    {"from": "Caller application", "to": "Select", "data": "items, renderer and selection handlers", "kind": "chiama", "cite": "packages/select/src/components/index.ts:20", "has": "export { Select"},
-    {"from": "Caller application", "to": "Table", "data": "row count, columns and cell renderers", "kind": "chiama", "cite": "packages/table/src/table.tsx:82", "has": "export class Table"},
-    {"from": "Datetime", "to": "Components", "data": "popover and input group props", "kind": "chiama", "cite": "packages/datetime/src/components/date-input/dateInput.tsx:27", "has": "PopoverNext"},
-    {"from": "Select", "to": "Components", "data": "popover, menu and input props", "kind": "chiama", "cite": "packages/select/src/components/select/select.tsx:35", "has": "from \"@blueprintjs/core\""},
-    {"from": "Table", "to": "Components", "data": "context menu, hotkeys and overlay props", "kind": "chiama", "cite": "packages/table/src/table.tsx:27", "has": "from \"@blueprintjs/core\""},
-    {"from": "Components", "to": "Icon loader", "data": "icon name and size", "kind": "chiama", "cite": "packages/core/src/components/icon/icon.tsx:141", "has": "Icons.load(icon, size)"},
-    {"from": "Components", "to": "Browser", "data": "DOM elements with Blueprint class names", "kind": "scrive", "cite": "packages/core/src/components/button/buttons.tsx:104", "has": "Classes.BUTTON"},
-    {"from": "Icon loader", "to": "Browser", "data": "svg element with the icon paths", "kind": "scrive", "cite": "packages/icons/src/svgIconContainer.tsx:101", "has": "<svg data-icon={iconName}"}
+  {
+   "name": "Component rendering",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
    ],
-   "entries": [{"node": "Caller application", "kind": "comando", "what": "a React tree renders a Blueprint component"}],
-   "effects": [{"node": "Browser", "kind": "state change", "what": "elements with Blueprint classes and icons in the document"}]},
-
-  {"name": "Documentation reading", "area": "funzioni principali", "types": ["funzionale"],
-   "nodes": ["Site visitor", "Generated docs data", "Documentation pages", "Docs theme", "Examples", "Components", "Browser"],
-   "arrows": [
-    {"from": "Site visitor", "to": "Documentation pages", "data": "opening the documentation", "kind": "attiva", "cite": "packages/docs-app/src/index.tsx:50", "has": "<BlueprintDocs"},
-    {"from": "Generated docs data", "to": "Documentation pages", "data": "pages, navigation and package versions", "kind": "legge", "cite": "packages/docs-app/src/index.tsx:19", "has": "import { docsData } from \"@blueprintjs/docs-data\""},
-    {"from": "Documentation pages", "to": "Docs theme", "data": "docs data, header and tag renderers", "kind": "chiama", "cite": "packages/docs-app/src/components/blueprintDocs.tsx:104", "has": "<Documentation"},
-    {"from": "Site visitor", "to": "Docs theme", "data": "navigation through the URL hash", "kind": "attiva", "cite": "packages/docs-theme/src/components/documentation.tsx:275", "has": "window.addEventListener(\"hashchange\", this.handleHashChange)"},
-    {"from": "Docs theme", "to": "Examples", "data": "name of an @reactExample tag", "kind": "chiama", "cite": "packages/docs-theme/src/tags/reactExample.tsx:48", "has": "this.examples[exampleName]"},
-    {"from": "Examples", "to": "Components", "data": "live example props", "kind": "chiama", "cite": "packages/docs-app/src/examples/core-examples/alertExample.tsx:19", "has": "from \"@blueprintjs/core\""},
-    {"from": "Docs theme", "to": "Browser", "data": "the rendered page", "kind": "scrive", "cite": "packages/docs-theme/src/components/documentation.tsx:241", "has": "<Page"}
+   "nodes": [
+    "Caller application",
+    "Components",
+    "Datetime",
+    "Select",
+    "Table",
+    "Icon loader",
+    "Browser",
+    "Datetime2",
+    "Labs"
    ],
-   "entries": [{"node": "Site visitor", "kind": "controllo dell'interfaccia", "what": "opens blueprintjs.com/docs or follows a navigation link"}],
-   "effects": [{"node": "Browser", "kind": "shown value", "what": "the documentation page with its live examples"}]},
-
-  {"name": "Example opening in CodeSandbox", "area": "integrazioni esterne", "types": ["funzionale"],
-   "nodes": ["Site visitor", "Examples", "Docs theme", "CodeSandbox"],
    "arrows": [
-    {"from": "Examples", "to": "Docs theme", "data": "example source and preview code", "kind": "chiama", "cite": "packages/docs-app/src/examples/labs-examples/boxExamples.tsx:16", "has": "<CodeExample previewCode={BoxBasicPreview} sourceCode={BoxBasicCode}"},
-    {"from": "Site visitor", "to": "Docs theme", "data": "click on Open in CodeSandbox", "kind": "attiva", "cite": "packages/docs-theme/src/components/codeExample.tsx:101", "has": "aria-label=\"Open in CodeSandbox\""},
-    {"from": "Docs theme", "to": "CodeSandbox", "data": "sandbox files as compressed form parameters", "kind": "chiama", "cite": "packages/docs-theme/src/components/codeExample.tsx:96", "has": "https://codesandbox.io/api/v1/sandboxes/define"}
+    {
+     "from": "Caller application",
+     "to": "Components",
+     "data": "component props",
+     "kind": "chiama",
+     "cite": "packages/core/src/index.ts:19",
+     "has": "export * from \"./components\""
+    },
+    {
+     "from": "Caller application",
+     "to": "Datetime",
+     "data": "date input and picker props",
+     "kind": "chiama",
+     "cite": "packages/datetime/src/index.ts:41",
+     "has": "export { DateInput"
+    },
+    {
+     "from": "Caller application",
+     "to": "Select",
+     "data": "items, renderer and selection handlers",
+     "kind": "chiama",
+     "cite": "packages/select/src/components/index.ts:20",
+     "has": "export { Select"
+    },
+    {
+     "from": "Caller application",
+     "to": "Table",
+     "data": "row count, columns and cell renderers",
+     "kind": "chiama",
+     "cite": "packages/table/src/table.tsx:82",
+     "has": "export class Table"
+    },
+    {
+     "from": "Datetime",
+     "to": "Components",
+     "data": "popover and input group props",
+     "kind": "chiama",
+     "cite": "packages/datetime/src/components/date-input/dateInput.tsx:546",
+     "has": "<PopoverNext"
+    },
+    {
+     "from": "Select",
+     "to": "Components",
+     "data": "popover, menu and input props",
+     "kind": "chiama",
+     "cite": "packages/select/src/components/select/select.tsx:199",
+     "has": "<PopoverNext"
+    },
+    {
+     "from": "Table",
+     "to": "Components",
+     "data": "context menu props of the cells",
+     "kind": "chiama",
+     "cite": "packages/table/src/tableBody.tsx:109",
+     "has": "<ContextMenu"
+    },
+    {
+     "from": "Components",
+     "to": "Icon loader",
+     "data": "icon name and size",
+     "kind": "chiama",
+     "cite": "packages/core/src/components/icon/icon.tsx:141",
+     "has": "Icons.load(icon, size)"
+    },
+    {
+     "from": "Components",
+     "to": "Browser",
+     "data": "DOM elements with Blueprint class names",
+     "kind": "scrive",
+     "cite": "packages/core/src/components/button/buttons.tsx:104",
+     "has": "Classes.BUTTON"
+    },
+    {
+     "from": "Icon loader",
+     "to": "Browser",
+     "data": "svg element with the icon paths",
+     "kind": "scrive",
+     "cite": "packages/icons/src/svgIconContainer.tsx:101",
+     "has": "<svg data-icon={iconName}"
+    },
+    {
+     "from": "Caller application",
+     "to": "Datetime2",
+     "data": "props of a component under its former name",
+     "kind": "chiama",
+     "cite": "packages/datetime2/src/index.ts:82",
+     "has": "from \"@blueprintjs/datetime\""
+    },
+    {
+     "from": "Datetime2",
+     "to": "Datetime",
+     "data": "the same props, by re-export",
+     "kind": "chiama",
+     "cite": "packages/datetime2/src/index.ts:82",
+     "has": "from \"@blueprintjs/datetime\""
+    },
+    {
+     "from": "Caller application",
+     "to": "Labs",
+     "data": "box and flex layout props",
+     "kind": "chiama",
+     "cite": "packages/labs/src/components/box/box.tsx:19",
+     "has": "export const Box = forwardRef"
+    },
+    {
+     "from": "Labs",
+     "to": "Browser",
+     "data": "element with the generated layout classes",
+     "kind": "scrive",
+     "cite": "packages/labs/src/components/box/box.tsx:26",
+     "has": "Classes.BOX, generatedClassNames"
+    }
    ],
-   "entries": [{"node": "Site visitor", "kind": "controllo dell'interfaccia", "what": "Open in CodeSandbox button of a code example"}],
-   "effects": [{"node": "CodeSandbox", "kind": "state change", "what": "a new sandbox with the example opened in a new tab"}]},
-
-  {"name": "Icon download", "area": "funzioni principali", "types": ["funzionale"],
-   "nodes": ["Site visitor", "Icons page", "GitHub", "Browser"],
+   "entries": [
+    {
+     "node": "Caller application",
+     "kind": "comando",
+     "what": "a React tree renders a Blueprint component"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Browser",
+     "kind": "state change",
+     "what": "elements with Blueprint classes and icons in the document"
+    }
+   ]
+  },
+  {
+   "name": "On-demand icon loading",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Components",
+    "Icon loader",
+    "Generated icon sources",
+    "Browser"
+   ],
    "arrows": [
-    {"from": "Site visitor", "to": "Icons page", "data": "context menu download of an icon", "kind": "attiva", "cite": "packages/docs-app/src/components/docsIcon.tsx:43", "has": "<ContextMenu className=\"docs-icon-container\""},
-    {"from": "Icons page", "to": "GitHub", "data": "request for the raw 16px or 20px SVG", "kind": "chiama", "cite": "packages/docs-app/src/components/docsIcon.tsx:36", "has": "download(`${GITHUB_RAW_PATH}/${iconSize}px/${iconName}.svg`)"},
-    {"from": "GitHub", "to": "Browser", "data": "the SVG file", "kind": "trasferisce", "cite": "packages/docs-app/src/components/docsIcon.tsx:34", "has": "raw.githubusercontent.com"}
+    {
+     "from": "Components",
+     "to": "Icon loader",
+     "data": "icon name and size not loaded yet",
+     "kind": "chiama",
+     "cite": "packages/core/src/components/icon/icon.tsx:141",
+     "has": "Icons.load(icon, size)"
+    },
+    {
+     "from": "Generated icon sources",
+     "to": "Icon loader",
+     "data": "path module of the 16px or 20px icons, imported as a separate chunk",
+     "kind": "legge",
+     "cite": "packages/icons/src/paths-loaders/splitPathsBySizeLoader.ts:34",
+     "has": "\"../generated/16px/paths\""
+    },
+    {
+     "from": "Icon loader",
+     "to": "Icon loader",
+     "data": "paths kept in memory for the next use",
+     "kind": "trasforma",
+     "cite": "packages/icons/src/iconLoader.ts:139",
+     "has": "loadedIcons.set(icon, paths)"
+    },
+    {
+     "from": "Icon loader",
+     "to": "Components",
+     "data": "the loaded paths, which render the icon again",
+     "kind": "legge",
+     "cite": "packages/core/src/components/icon/icon.tsx:145",
+     "has": "setIconPaths(Icons.getPaths(icon, size))"
+    },
+    {
+     "from": "Components",
+     "to": "Browser",
+     "data": "empty element with the icon font class while the paths are missing",
+     "kind": "scrive",
+     "cite": "packages/core/src/components/icon/icon.tsx:202",
+     "has": "createElement(tagName || \"span\""
+    },
+    {
+     "from": "Icon loader",
+     "to": "Icon loader",
+     "kind": "trasforma",
+     "data": "When an uncached Next icon is requested, load its paths with the resolved variant.",
+     "cite": "packages/icons/src/next/iconLoaderNext.ts:123",
+     "has": "await this.loader"
+    }
    ],
-   "entries": [{"node": "Site visitor", "kind": "controllo dell'interfaccia", "what": "Download 16px or 20px SVG in an icon's context menu"}],
-   "effects": [{"node": "Browser", "kind": "state change", "what": "the icon's SVG file downloaded"}]},
-
-  {"name": "Documentation theme switch", "area": "funzioni principali", "types": ["funzionale"],
-   "nodes": ["Site visitor", "Documentation pages", "Theme preference"],
+   "entries": [
+    {
+     "node": "Components",
+     "kind": "cambio di un dato",
+     "what": "an Icon renders with a name whose paths are not in memory"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Browser",
+     "kind": "shown value",
+     "what": "the icon drawn once its paths arrive; an unknown icon or a failed load is reported in the console"
+    }
+   ]
+  },
+  {
+   "name": "Toast notification",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Caller application",
+    "Toaster",
+    "Overlays",
+    "Browser"
+   ],
    "arrows": [
-    {"from": "Site visitor", "to": "Documentation pages", "data": "dark theme toggle", "kind": "attiva", "cite": "packages/docs-app/src/components/blueprintDocs.tsx:90", "has": "onToggleDark={this.handleToggleDark}"},
-    {"from": "Documentation pages", "to": "Theme preference", "data": "the theme class name", "kind": "scrive", "cite": "packages/docs-app/src/components/blueprintDocs.tsx:58", "has": "localStorage.setItem(THEME_LOCAL_STORAGE_KEY, themeName)"},
-    {"from": "Theme preference", "to": "Documentation pages", "data": "the saved theme at the next visit", "kind": "legge", "cite": "packages/docs-app/src/components/blueprintDocs.tsx:53", "has": "localStorage.getItem(THEME_LOCAL_STORAGE_KEY)"}
+    {
+     "from": "Caller application",
+     "to": "Toaster",
+     "data": "message, intent, action and timeout",
+     "kind": "chiama",
+     "cite": "packages/core/src/components/toast/overlayToaster.tsx:163",
+     "has": "public show(props: ToastProps, key?: string)"
+    },
+    {
+     "from": "Toaster",
+     "to": "Toaster",
+     "data": "toast queued when another was shown a moment before",
+     "kind": "trasforma",
+     "cite": "packages/core/src/components/toast/overlayToaster.tsx:173",
+     "has": "this.queue.toasts.push(options)"
+    },
+    {
+     "from": "Toaster",
+     "to": "Toaster",
+     "data": "oldest toast dismissed at the maximum number",
+     "kind": "trasforma",
+     "cite": "packages/core/src/components/toast/overlayToaster.tsx:294",
+     "has": "this.dismiss("
+    },
+    {
+     "from": "Toaster",
+     "to": "Overlays",
+     "data": "the visible toasts",
+     "kind": "chiama",
+     "cite": "packages/core/src/components/toast/overlayToaster.tsx:261",
+     "has": "<Overlay2"
+    },
+    {
+     "from": "Overlays",
+     "to": "Browser",
+     "data": "the toast container in the page",
+     "kind": "scrive",
+     "cite": "packages/core/src/components/overlay2/overlay2.tsx:714",
+     "has": "<Portal className={portalClassName}"
+    },
+    {
+     "from": "Browser",
+     "to": "Toaster",
+     "data": "click on the close button, or the timeout",
+     "kind": "attiva",
+     "cite": "packages/core/src/components/toast/toast.tsx:72",
+     "has": "triggerDismiss(false)"
+    },
+    {
+     "from": "Toaster",
+     "to": "Caller application",
+     "data": "dismissal, with whether the timeout expired",
+     "kind": "invia",
+     "cite": "packages/core/src/components/toast/overlayToaster.tsx:239",
+     "has": "t.onDismiss?.(timeoutExpired)"
+    }
    ],
-   "entries": [{"node": "Site visitor", "kind": "controllo dell'interfaccia", "what": "dark theme switch in the header"}],
-   "effects": [{"node": "Theme preference", "kind": "state change", "what": "blueprint-docs-theme saved in local storage and applied"}]},
-
-  {"name": "Class name upgrade", "area": "funzioni principali", "types": ["funzionale"],
-   "nodes": ["Developer", "Upgrade scripts", "Project files"],
+   "entries": [
+    {
+     "node": "Caller application",
+     "kind": "comando",
+     "what": "calls show on a toaster"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Browser",
+     "kind": "shown value",
+     "what": "a toast that stays until its timeout or its dismissal"
+    }
+   ]
+  },
+  {
+   "name": "Popover opening",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "ui_ux"
+   ],
+   "nodes": [
+    "Caller application",
+    "Components",
+    "Browser",
+    "Overlays"
+   ],
    "arrows": [
-    {"from": "Developer", "to": "Upgrade scripts", "data": "upgrade-blueprint-3.0.0-rename with path and globs", "kind": "attiva", "cite": "packages/core/package.json:23", "has": "upgrade-blueprint-3.0.0-rename"},
-    {"from": "Upgrade scripts", "to": "Project files", "data": "renamed props, classes and enum constants", "kind": "scrive", "cite": "packages/core/scripts/upgrade-blueprint-3.0.0-rename.sh:124", "has": "perl -p -i -e"}
+    {
+     "from": "Caller application",
+     "to": "Components",
+     "data": "target, content, placement and kind of interaction",
+     "kind": "chiama",
+     "cite": "packages/core/src/components/index.ts:103",
+     "has": "export { PopoverNext"
+    },
+    {
+     "from": "Browser",
+     "to": "Components",
+     "data": "click on the target",
+     "kind": "attiva",
+     "cite": "packages/core/src/components/popover-next/usePopover.ts:98",
+     "has": "useClick(context, {"
+    },
+    {
+     "from": "Browser",
+     "to": "Components",
+     "data": "pointer over the target of a hover popover or tooltip",
+     "kind": "attiva",
+     "cite": "packages/core/src/components/popover-next/popoverTarget.tsx:84",
+     "has": "onMouseEnter: handleMouseEnter"
+    },
+    {
+     "from": "Components",
+     "to": "Components",
+     "data": "position next to the target, computed by Floating UI",
+     "kind": "trasforma",
+     "cite": "packages/core/src/components/popover-next/usePopover.ts:87",
+     "has": "useFloating({"
+    },
+    {
+     "from": "Components",
+     "to": "Overlays",
+     "data": "the content to show while the popover is open",
+     "kind": "chiama",
+     "cite": "packages/core/src/components/popover-next/popoverPopup.tsx:116",
+     "has": "<Overlay2"
+    },
+    {
+     "from": "Overlays",
+     "to": "Browser",
+     "data": "the popover in a portal of the page",
+     "kind": "scrive",
+     "cite": "packages/core/src/components/overlay2/overlay2.tsx:714",
+     "has": "<Portal className={portalClassName}"
+    },
+    {
+     "from": "Components",
+     "to": "Caller application",
+     "data": "the requested open state, when the application controls it",
+     "kind": "invia",
+     "cite": "packages/core/src/components/popover-next/popoverNext.tsx:204",
+     "has": "onInteraction?.(isOpenState, event)"
+    }
    ],
-   "entries": [{"node": "Developer", "kind": "comando", "what": "runs an upgrade-blueprint rename bin in an application"}],
-   "effects": [{"node": "Project files", "kind": "state change", "what": "source files rewritten in place"}]},
-
-  {"name": "Component story browsing", "area": "funzioni principali", "types": ["funzionale"],
-   "nodes": ["Developer", "Storybook", "Components", "Icon loader"],
+   "entries": [
+    {
+     "node": "Browser",
+     "kind": "controllo dell'interfaccia",
+     "what": "click, pointer over or focus on the target of a popover or tooltip"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Browser",
+     "kind": "shown value",
+     "what": "the popover next to its target"
+    },
+    {
+     "node": "Caller application",
+     "kind": "emitted event",
+     "what": "onInteraction called on a controlled popover"
+    }
+   ]
+  },
+  {
+   "name": "Overlay dismissal",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "ui_ux"
+   ],
+   "nodes": [
+    "Caller application",
+    "Overlays",
+    "Browser"
+   ],
    "arrows": [
-    {"from": "Developer", "to": "Storybook", "data": "pnpm storybook", "kind": "attiva", "cite": "package.json:37", "has": "\"storybook\": \"storybook dev -p 6006\""},
-    {"from": "Components", "to": "Storybook", "data": "the stories of the library sources", "kind": "legge", "cite": ".storybook/main.ts:25", "has": "../packages/{core,datetime,labs,select,table}/src/**/*.stories"},
-    {"from": "Storybook", "to": "Icon loader", "data": "load of every icon before the stories render", "kind": "chiama", "cite": ".storybook/preview.tsx:10", "has": "import { Icons } from \"../packages/icons/src/iconLoader\""}
+    {
+     "from": "Caller application",
+     "to": "Overlays",
+     "data": "isOpen and onClose, put on the stack of open overlays",
+     "kind": "chiama",
+     "cite": "packages/core/src/components/overlay2/overlay2.tsx:297",
+     "has": "openOverlay(instance.current)"
+    },
+    {
+     "from": "Overlays",
+     "to": "Browser",
+     "data": "the overlay in a portal of the page",
+     "kind": "scrive",
+     "cite": "packages/core/src/components/overlay2/overlay2.tsx:714",
+     "has": "<Portal className={portalClassName}"
+    },
+    {
+     "from": "Browser",
+     "to": "Overlays",
+     "data": "mouse press outside the overlay",
+     "kind": "attiva",
+     "cite": "packages/core/src/components/overlay2/overlay2.tsx:359",
+     "has": "document.addEventListener(\"mousedown\", handleDocumentMousedown)"
+    },
+    {
+     "from": "Browser",
+     "to": "Overlays",
+     "data": "Escape key",
+     "kind": "attiva",
+     "cite": "packages/core/src/components/overlay2/overlay2.tsx:277",
+     "has": "e.key === \"Escape\" && canEscapeKeyClose"
+    },
+    {
+     "from": "Overlays",
+     "to": "Caller application",
+     "data": "request to close",
+     "kind": "invia",
+     "cite": "packages/core/src/components/overlay2/overlay2.tsx:223",
+     "has": "onClose?.(e as any)"
+    },
+    {
+     "from": "Overlays",
+     "to": "Browser",
+     "data": "focus given back to the overlay below",
+     "kind": "scrive",
+     "cite": "packages/core/src/components/overlay2/overlay2.tsx:325",
+     "has": "lastOpenedOverlay.bringFocusInsideOverlay?.()"
+    }
    ],
-   "entries": [{"node": "Developer", "kind": "comando", "what": "pnpm storybook"}],
-   "effects": [{"node": "Storybook", "kind": "shown value", "what": "stories of core components in the browser on port 6006"}]},
-
-  {"name": "Demo app browsing", "area": "funzioni principali", "types": ["funzionale"],
-   "nodes": ["Developer", "Demo app", "Components", "Browser"],
+   "entries": [
+    {
+     "node": "Browser",
+     "kind": "controllo dell'interfaccia",
+     "what": "Escape or a click outside an open dialog, drawer or popover"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Caller application",
+     "kind": "emitted event",
+     "what": "onClose called, after which the application closes the overlay"
+    }
+   ]
+  },
+  {
+   "name": "Keyboard shortcut handling",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Caller application",
+    "Hotkeys",
+    "Browser"
+   ],
    "arrows": [
-    {"from": "Developer", "to": "Demo app", "data": "pnpm dev:demo", "kind": "attiva", "cite": "package.json:25", "has": "\"dev:demo\": \"nx run @blueprintjs/demo-app:dev\""},
-    {"from": "Demo app", "to": "Components", "data": "example props of each card", "kind": "chiama", "cite": "packages/demo-app/src/examples/ButtonExample.tsx:19", "has": "import { Button, Intent } from \"@blueprintjs/core\""},
-    {"from": "Demo app", "to": "Browser", "data": "the page of example cards", "kind": "scrive", "cite": "packages/demo-app/src/index.tsx:32", "has": "root.render("}
+    {
+     "from": "Caller application",
+     "to": "Hotkeys",
+     "data": "key combinations, labels and callbacks",
+     "kind": "chiama",
+     "cite": "packages/core/src/hooks/hotkeys/useHotkeys.ts:92",
+     "has": "type: \"ADD_HOTKEYS\""
+    },
+    {
+     "from": "Browser",
+     "to": "Hotkeys",
+     "data": "key press in the document",
+     "kind": "attiva",
+     "cite": "packages/core/src/hooks/hotkeys/useHotkeys.ts:156",
+     "has": "document!.addEventListener(\"keydown\", handleGlobalKeyDown)"
+    },
+    {
+     "from": "Hotkeys",
+     "to": "Caller application",
+     "data": "the callback of the matching combination, not while typing in a field",
+     "kind": "invia",
+     "cite": "packages/core/src/hooks/hotkeys/useHotkeys.ts:116",
+     "has": "key.config[callbackName]?.(e)"
+    },
+    {
+     "from": "Hotkeys",
+     "to": "Browser",
+     "data": "dialog that lists the registered shortcuts, on the ? key",
+     "kind": "scrive",
+     "cite": "packages/core/src/context/hotkeys/hotkeysProvider.tsx:121",
+     "has": "<HotkeysDialog"
+    }
    ],
-   "entries": [{"node": "Developer", "kind": "comando", "what": "pnpm dev:demo"}],
-   "effects": [{"node": "Browser", "kind": "shown value", "what": "every component rendered on port 9002"}]},
-
-  {"name": "Table feature preview", "area": "funzioni principali", "types": ["funzionale"],
-   "nodes": ["Developer", "Table dev app", "Table", "Mutable table state"],
+   "entries": [
+    {
+     "node": "Browser",
+     "kind": "controllo dell'interfaccia",
+     "what": "a key combination"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Caller application",
+     "kind": "emitted event",
+     "what": "the callback of the shortcut runs"
+    },
+    {
+     "node": "Browser",
+     "kind": "shown value",
+     "what": "the shortcut dialog, when its key is pressed"
+    }
+   ]
+  },
+  {
+   "name": "Application theming",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "ui_ux"
+   ],
+   "nodes": [
+    "Caller application",
+    "Theme provider",
+    "Overlays",
+    "Browser"
+   ],
    "arrows": [
-    {"from": "Developer", "to": "Table dev app", "data": "pnpm dev:table", "kind": "attiva", "cite": "package.json:24", "has": "\"dev:table\""},
-    {"from": "Table dev app", "to": "Table", "data": "table, column and cell props", "kind": "chiama", "cite": "packages/table-dev-app/src/features.tsx:40", "has": "from \"@blueprintjs/table\""},
-    {"from": "Table dev app", "to": "Mutable table state", "data": "the chosen table options", "kind": "scrive", "cite": "packages/table-dev-app/src/mutableTable.tsx:396", "has": "this.stateStore.set(this.state)"},
-    {"from": "Mutable table state", "to": "Table dev app", "data": "options restored on reload", "kind": "legge", "cite": "packages/table-dev-app/src/mutableTable.tsx:347", "has": "this.stateStore.getWithDefaults(DEFAULT_STATE)"}
+    {
+     "from": "Caller application",
+     "to": "Theme provider",
+     "data": "theme, or one theme for each API version",
+     "kind": "chiama",
+     "cite": "packages/core/src/context/theme/themeProvider.tsx:46",
+     "has": "export function ThemeProvider"
+    },
+    {
+     "from": "Theme provider",
+     "to": "Theme provider",
+     "data": "an unsupported version or an invalid value clears the overrides",
+     "kind": "trasforma",
+     "cite": "packages/core/src/context/theme/themeProvider.tsx:49",
+     "has": "isThemeValid(selectedTheme) ? selectedTheme : undefined"
+    },
+    {
+     "from": "Theme provider",
+     "to": "Overlays",
+     "data": "the tokens for content drawn in a portal",
+     "kind": "legge",
+     "cite": "packages/core/src/components/portal/portal.tsx:75",
+     "has": "Object.entries(context.portalTheme ?? {})"
+    },
+    {
+     "from": "Overlays",
+     "to": "Browser",
+     "data": "--bp-* custom properties on the portal element",
+     "kind": "scrive",
+     "cite": "packages/core/src/components/portal/portal.tsx:78",
+     "has": "portalElement.style.setProperty(name, value)"
+    },
+    {
+     "from": "Theme provider",
+     "to": "Caller application",
+     "data": "the tokens, for the application to put on its own content root",
+     "kind": "legge",
+     "cite": "packages/core/src/context/theme/useBlueprintTheme.ts:13",
+     "has": "useContext(BlueprintThemeContext).tokens"
+    }
    ],
-   "entries": [{"node": "Developer", "kind": "comando", "what": "pnpm dev:table"}],
-   "effects": [{"node": "Mutable table state", "kind": "state change", "what": "options kept in session storage"}]},
-
-  {"name": "Landing page viewing", "area": "funzioni principali", "types": ["funzionale"],
-   "nodes": ["Site visitor", "Landing page", "Browser"],
+   "entries": [
+    {
+     "node": "Caller application",
+     "kind": "comando",
+     "what": "renders a ThemeProvider or BlueprintProvider with a theme"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Browser",
+     "kind": "state change",
+     "what": "portals with the overridden border radius and font family"
+    }
+   ]
+  },
+  {
+   "name": "Select list filtering",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Caller application",
+    "Select",
+    "Components",
+    "Browser"
+   ],
    "arrows": [
-    {"from": "Site visitor", "to": "Landing page", "data": "opening blueprintjs.com", "kind": "attiva", "cite": "packages/landing-app/src/index.html:40", "has": "<canvas id=\"pt-logo\"></canvas>"},
-    {"from": "Landing page", "to": "Browser", "data": "the animated logo drawn on two canvases", "kind": "scrive", "cite": "packages/landing-app/src/index.tsx:24", "has": "initializeLogo("}
+    {
+     "from": "Caller application",
+     "to": "Select",
+     "data": "items, predicate and renderer",
+     "kind": "chiama",
+     "cite": "packages/select/src/components/select/select.tsx:144",
+     "has": "<QueryList<T>"
+    },
+    {
+     "from": "Select",
+     "to": "Components",
+     "data": "popover with the filter field and the list",
+     "kind": "chiama",
+     "cite": "packages/select/src/components/select/select.tsx:199",
+     "has": "<PopoverNext"
+    },
+    {
+     "from": "Browser",
+     "to": "Select",
+     "data": "text typed in the filter field",
+     "kind": "attiva",
+     "cite": "packages/select/src/components/query-list/queryList.tsx:253",
+     "has": "handleQueryChange: this.handleInputQueryChange"
+    },
+    {
+     "from": "Select",
+     "to": "Select",
+     "data": "items that match the query, and the item to create from it",
+     "kind": "trasforma",
+     "cite": "packages/select/src/components/query-list/queryList.tsx:347",
+     "has": "getFilteredItems(trimmedQuery, props)"
+    },
+    {
+     "from": "Select",
+     "to": "Browser",
+     "data": "the menu of the matching items",
+     "kind": "scrive",
+     "cite": "packages/select/src/components/query-list/queryList.tsx:397",
+     "has": "<Menu role=\"listbox\""
+    },
+    {
+     "from": "Select",
+     "to": "Caller application",
+     "data": "the chosen or created item",
+     "kind": "invia",
+     "cite": "packages/select/src/components/query-list/queryList.tsx:508",
+     "has": "this.props.onItemSelect?.(item, event)"
+    }
    ],
-   "entries": [{"node": "Site visitor", "kind": "controllo dell'interfaccia", "what": "opens the landing page"}],
-   "effects": [{"node": "Browser", "kind": "shown value", "what": "the landing page with the animated logo"}]},
-
-  {"name": "Docs data compilation", "area": "esercizio", "types": ["devops"],
-   "nodes": ["Developer", "Docs data compiler", "Component libraries", "npm", "Generated docs data"],
+   "entries": [
+    {
+     "node": "Browser",
+     "kind": "controllo dell'interfaccia",
+     "what": "typing in a Select, Suggest, MultiSelect or Omnibar and choosing an item"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Caller application",
+     "kind": "emitted event",
+     "what": "onItemSelect called with the item"
+    }
+   ]
+  },
+  {
+   "name": "Table scrolling",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "tecnico"
+   ],
+   "nodes": [
+    "Browser",
+    "Table",
+    "Caller application"
+   ],
    "arrows": [
-    {"from": "Developer", "to": "Docs data compiler", "data": "pnpm docs-data", "kind": "attiva", "cite": "package.json:27", "has": "\"docs-data\": \"nx compile @blueprintjs/docs-data\""},
-    {"from": "Component libraries", "to": "Docs data compiler", "data": "MDX pages, KSS comments in Sass, TypeScript APIs and package.json files", "kind": "legge", "cite": "packages/docs-data/compile-docs-data.mts:95", "has": "documentalist.documentGlobs("},
-    {"from": "Docs data compiler", "to": "npm", "data": "request for all versions and dist-tags of each library", "kind": "chiama", "cite": "packages/docs-data/compile-docs-data.mts:148", "has": "packageJson(packageName, { allVersions: true })"},
-    {"from": "Docs data compiler", "to": "Generated docs data", "data": "docs.json, nav-constants.js and npm-data.json", "kind": "scrive", "cite": "packages/docs-data/compile-docs-data.mts:110", "has": "writeFileSync(docsDataFilePath, content)"}
+    {
+     "from": "Browser",
+     "to": "Table",
+     "data": "scroll of the table body",
+     "kind": "attiva",
+     "cite": "packages/table/src/table.tsx:554",
+     "has": "onScroll={this.handleBodyScroll}"
+    },
+    {
+     "from": "Table",
+     "to": "Table",
+     "data": "rows and columns that fall in the visible rectangle",
+     "kind": "trasforma",
+     "cite": "packages/table/src/table.tsx:1073",
+     "has": "this.grid.getRowIndicesInRect({"
+    },
+    {
+     "from": "Table",
+     "to": "Caller application",
+     "data": "request for the content of a visible cell",
+     "kind": "chiama",
+     "cite": "packages/table/src/tableBodyCells.tsx:206",
+     "has": "cellRenderer(rowIndex, columnIndex)"
+    },
+    {
+     "from": "Table",
+     "to": "Browser",
+     "data": "only the visible cells",
+     "kind": "scrive",
+     "cite": "packages/table/src/tableBodyCells.tsx:149",
+     "has": "<div className={Classes.TABLE_BODY_CELLS}>{cells}</div>"
+    },
+    {
+     "from": "Table",
+     "to": "Caller application",
+     "data": "indices of the rows and columns now visible",
+     "kind": "invia",
+     "cite": "packages/table/src/table.tsx:1586",
+     "has": "this.props.onVisibleCellsChange?.(rowIndices, columnIndices)"
+    }
    ],
-   "entries": [{"node": "Developer", "kind": "comando", "what": "pnpm docs-data, or the compile-docs CI job"}],
-   "effects": [{"node": "Generated docs data", "kind": "state change", "what": "src/generated rewritten"}]},
-
-  {"name": "Icon source generation", "area": "esercizio", "types": ["devops"],
-   "nodes": ["Developer", "Icon generator scripts", "Icon SVG sources", "Generated icon sources"],
+   "entries": [
+    {
+     "node": "Browser",
+     "kind": "controllo dell'interfaccia",
+     "what": "scrolling a table"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Browser",
+     "kind": "shown value",
+     "what": "the cells of the new position"
+    },
+    {
+     "node": "Caller application",
+     "kind": "emitted event",
+     "what": "onVisibleCellsChange called"
+    }
+   ]
+  },
+  {
+   "name": "Table region selection",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Browser",
+    "Table",
+    "Caller application"
+   ],
    "arrows": [
-    {"from": "Developer", "to": "Icon generator scripts", "data": "pnpm compile in packages/icons", "kind": "attiva", "cite": "packages/icons/package.json:23", "has": "icons:verify"},
-    {"from": "Icon SVG sources", "to": "Icon generator scripts", "data": "16px, 20px and next SVG files", "kind": "legge", "cite": "packages/icons/scripts/extractPathsFromResourceSvg.mjs:35", "has": "readFileSync(svgPath, \"utf-8\")"},
-    {"from": "Icon generator scripts", "to": "Generated icon sources", "data": "path modules, icon components, fonts and Sass variables", "kind": "scrive", "cite": "packages/icons/scripts/common.mjs:130", "has": "writeFileSync(outputPath, contents)"}
+    {
+     "from": "Browser",
+     "to": "Table",
+     "data": "mouse press on a cell or a header",
+     "kind": "attiva",
+     "cite": "packages/table/src/interactions/dragEvents.ts:54",
+     "has": "addEventListener(\"mousedown\", this.handleMouseDown)"
+    },
+    {
+     "from": "Browser",
+     "to": "Table",
+     "data": "drag to more cells",
+     "kind": "attiva",
+     "cite": "packages/table/src/interactions/dragEvents.ts:78",
+     "has": "addEventListener(\"mousemove\", this.handleMouseMove)"
+    },
+    {
+     "from": "Table",
+     "to": "Table",
+     "data": "the region under the pointer replaces the selection, extends it or is added to it",
+     "kind": "trasforma",
+     "cite": "packages/table/src/interactions/selectable.tsx:218",
+     "has": "this.shouldExpandSelection(event)"
+    },
+    {
+     "from": "Table",
+     "to": "Browser",
+     "data": "the selected and focused regions over the cells",
+     "kind": "scrive",
+     "cite": "packages/table/src/table.tsx:1121",
+     "has": "this.maybeRenderRegions(this.styleBodyRegion, quadrantType)"
+    },
+    {
+     "from": "Table",
+     "to": "Caller application",
+     "data": "the selected regions",
+     "kind": "invia",
+     "cite": "packages/table/src/table.tsx:1526",
+     "has": "onSelection(selectedRegions)"
+    },
+    {
+     "from": "Table",
+     "to": "Caller application",
+     "data": "the focused cell or row",
+     "kind": "invia",
+     "cite": "packages/table/src/table.tsx:1515",
+     "has": "this.props.onFocusedRegion?.(focusedRegion)"
+    }
    ],
-   "entries": [{"node": "Developer", "kind": "comando", "what": "pnpm compile, or the type-check-icons CI job"}],
-   "effects": [{"node": "Generated icon sources", "kind": "state change", "what": "src/generated rewritten"}]},
-
-  {"name": "Package build", "area": "esercizio", "types": ["devops"],
-   "nodes": ["Developer", "Node build scripts", "Component libraries", "Package build output"],
+   "entries": [
+    {
+     "node": "Browser",
+     "kind": "controllo dell'interfaccia",
+     "what": "click or drag on cells, column headers or row headers"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Caller application",
+     "kind": "emitted event",
+     "what": "onSelection and onFocusedRegion called"
+    },
+    {
+     "node": "Browser",
+     "kind": "shown value",
+     "what": "the selected regions highlighted"
+    }
+   ]
+  },
+  {
+   "name": "Date entry",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Browser",
+    "Datetime",
+    "Components",
+    "Caller application"
+   ],
    "arrows": [
-    {"from": "Developer", "to": "Node build scripts", "data": "pnpm compile and pnpm dist through Nx", "kind": "attiva", "cite": "package.json:12", "has": "\"compile\": \"nx run-many -t compile\""},
-    {"from": "Component libraries", "to": "Node build scripts", "data": "Sass entry files", "kind": "legge", "cite": "packages/node-build-scripts/sass-compile.mjs:72", "has": "fs.readdirSync(inputFolder)"},
-    {"from": "Node build scripts", "to": "Package build output", "data": "compiled CSS and source maps in lib/css", "kind": "scrive", "cite": "packages/node-build-scripts/src/sass/sassCompileFile.mjs:32", "has": "fs.outputFileSync(outputFilepath, result.css"}
+    {
+     "from": "Browser",
+     "to": "Datetime",
+     "data": "text typed in the date field",
+     "kind": "attiva",
+     "cite": "packages/datetime/src/components/date-input/dateInput.tsx:417",
+     "has": "const valueString = e.target.value"
+    },
+    {
+     "from": "Datetime",
+     "to": "Datetime",
+     "data": "text parsed and checked against the allowed range",
+     "kind": "trasforma",
+     "cite": "packages/datetime/src/components/date-input/dateInput.tsx:418",
+     "has": "parseDateString(valueString)"
+    },
+    {
+     "from": "Datetime",
+     "to": "Components",
+     "data": "popover with the calendar and the time picker",
+     "kind": "chiama",
+     "cite": "packages/datetime/src/components/date-input/dateInput.tsx:546",
+     "has": "<PopoverNext"
+    },
+    {
+     "from": "Datetime",
+     "to": "Caller application",
+     "data": "ISO date in the chosen timezone, from the text",
+     "kind": "invia",
+     "cite": "packages/datetime/src/components/date-input/dateInput.tsx:435",
+     "has": "onChange?.(newIsoDateString, true)"
+    },
+    {
+     "from": "Datetime",
+     "to": "Caller application",
+     "data": "ISO date in the chosen timezone, from the calendar",
+     "kind": "invia",
+     "cite": "packages/datetime/src/components/date-input/dateInput.tsx:222",
+     "has": "onChange?.(newIsoDateString, isUserChange)"
+    },
+    {
+     "from": "Datetime",
+     "to": "Caller application",
+     "data": "invalid or out of range date, when the field loses focus",
+     "kind": "invia",
+     "cite": "packages/datetime/src/components/date-input/dateInput.tsx:388",
+     "has": "onError?.(date)"
+    },
+    {
+     "from": "Datetime",
+     "to": "Datetime",
+     "kind": "trasforma",
+     "data": "Dynamically import the requested date-fns locale.",
+     "cite": "packages/datetime/src/common/dateFnsLocaleUtils.ts:29",
+     "has": "await import"
+    }
    ],
-   "entries": [{"node": "Developer", "kind": "comando", "what": "pnpm compile, or the compile CI job"}],
-   "effects": [{"node": "Package build output", "kind": "state change", "what": "lib folders of every library"}]},
-
-  {"name": "Application bundling", "area": "esercizio", "types": ["devops"],
-   "nodes": ["Developer", "Webpack build scripts", "Documentation site", "Landing page", "Demo app", "Table dev app", "Package build output"],
+   "entries": [
+    {
+     "node": "Browser",
+     "kind": "controllo dell'interfaccia",
+     "what": "typing a date or choosing a day in a DateInput"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Caller application",
+     "kind": "emitted event",
+     "what": "onChange called with the ISO date, or onError"
+    }
+   ]
+  },
+  {
+   "name": "Table cell copying",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Table",
+    "Hotkeys",
+    "Browser",
+    "Caller application"
+   ],
    "arrows": [
-    {"from": "Developer", "to": "Documentation site", "data": "pnpm bundle through Nx", "kind": "attiva", "cite": "package.json:11", "has": "\"bundle\": \"nx run-many -t bundle\""},
-    {"from": "Developer", "to": "Landing page", "data": "pnpm bundle through Nx", "kind": "attiva", "cite": "packages/landing-app/package.json:7", "has": "\"bundle\": \"webpack\""},
-    {"from": "Developer", "to": "Demo app", "data": "pnpm bundle through Nx", "kind": "attiva", "cite": "packages/demo-app/package.json:7", "has": "\"bundle\": \"webpack\""},
-    {"from": "Developer", "to": "Table dev app", "data": "pnpm bundle through Nx", "kind": "attiva", "cite": "packages/table-dev-app/package.json:7", "has": "\"bundle\": \"webpack\""},
-    {"from": "Webpack build scripts", "to": "Documentation site", "data": "base webpack configuration", "kind": "legge", "cite": "packages/docs-app/webpack.config.mjs:23", "has": "import { baseConfig } from \"@blueprintjs/webpack-build-scripts\""},
-    {"from": "Webpack build scripts", "to": "Landing page", "data": "base webpack configuration", "kind": "legge", "cite": "packages/landing-app/webpack.config.mjs:22", "has": "import { baseConfig } from \"@blueprintjs/webpack-build-scripts\""},
-    {"from": "Webpack build scripts", "to": "Demo app", "data": "base webpack configuration", "kind": "legge", "cite": "packages/demo-app/webpack.config.mjs:22", "has": "import { baseConfig } from \"@blueprintjs/webpack-build-scripts\""},
-    {"from": "Webpack build scripts", "to": "Table dev app", "data": "base webpack configuration", "kind": "legge", "cite": "packages/table-dev-app/webpack.config.mjs:22", "has": "import { baseConfig } from \"@blueprintjs/webpack-build-scripts\""},
-    {"from": "Documentation site", "to": "Package build output", "data": "docs-app bundle in dist", "kind": "scrive", "cite": "packages/docs-app/webpack.config.mjs:60", "has": "path: resolve(cwd(), \"./dist\")"},
-    {"from": "Landing page", "to": "Package build output", "data": "landing bundle in dist", "kind": "scrive", "cite": "packages/landing-app/webpack.config.mjs:48", "has": "path: resolve(cwd(), \"./dist\")"},
-    {"from": "Demo app", "to": "Package build output", "data": "demo bundle in dist", "kind": "scrive", "cite": "packages/demo-app/webpack.config.mjs:34", "has": "path: resolve(cwd(), \"./dist\")"},
-    {"from": "Table dev app", "to": "Package build output", "data": "table dev bundles in dist", "kind": "scrive", "cite": "packages/table-dev-app/webpack.config.mjs:35", "has": "path: resolve(cwd(), \"./dist\")"}
+    {
+     "from": "Table",
+     "to": "Hotkeys",
+     "data": "the mod+c shortcut and the others of the table",
+     "kind": "chiama",
+     "cite": "packages/table/src/table.tsx:487",
+     "has": "<HotkeysTarget hotkeys={this.hotkeys}>"
+    },
+    {
+     "from": "Browser",
+     "to": "Hotkeys",
+     "data": "mod+c with cells selected",
+     "kind": "attiva",
+     "cite": "packages/core/src/hooks/hotkeys/useHotkeys.ts:156",
+     "has": "document!.addEventListener(\"keydown\", handleGlobalKeyDown)"
+    },
+    {
+     "from": "Table",
+     "to": "Caller application",
+     "data": "request for the text of each selected cell, by default taken from the cell it renders",
+     "kind": "chiama",
+     "cite": "packages/table/src/tableHotkeys.ts:466",
+     "has": "getCellClipboardData(row, col"
+    },
+    {
+     "from": "Table",
+     "to": "Browser",
+     "data": "tab separated text in the clipboard",
+     "kind": "scrive",
+     "cite": "packages/table/src/common/clipboard.ts:32",
+     "has": "navigator.clipboard.writeText(tsv)"
+    },
+    {
+     "from": "Table",
+     "to": "Caller application",
+     "data": "outcome of the copy",
+     "kind": "invia",
+     "cite": "packages/table/src/tableHotkeys.ts:471",
+     "has": "onCopy?.(true)"
+    },
+    {
+     "from": "Hotkeys",
+     "to": "Table",
+     "data": "the copy handler of the table",
+     "kind": "chiama",
+     "cite": "packages/core/src/hooks/hotkeys/useHotkeys.ts:116",
+     "has": "key.config[callbackName]?.(e)"
+    }
    ],
-   "entries": [{"node": "Developer", "kind": "comando", "what": "pnpm bundle, or pnpm dist in the dist CI job"}],
-   "effects": [{"node": "Package build output", "kind": "state change", "what": "dist folders of the four apps"}]},
-
-  {"name": "Website publishing", "area": "esercizio", "types": ["devops"],
-   "nodes": ["Developer", "Package build output", "Site staging folder", "Github Pages"],
+   "entries": [
+    {
+     "node": "Browser",
+     "kind": "controllo dell'interfaccia",
+     "what": "mod+c with cells of a table selected"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Browser",
+     "kind": "state change",
+     "what": "the selected cells in the clipboard"
+    }
+   ]
+  },
+  {
+   "name": "Table cell editing",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Browser",
+    "Table",
+    "Components",
+    "Caller application"
+   ],
    "arrows": [
-    {"from": "Developer", "to": "Site staging folder", "data": "pnpm site", "kind": "attiva", "cite": "package.json:33", "has": "\"site\": \"npm-run-all site:clean -p 'copy:*' -s serve\""},
-    {"from": "Package build output", "to": "Site staging folder", "data": "docs, landing and Storybook builds", "kind": "trasferisce", "cite": "package.json:15", "has": "cp -rf packages/docs-app/dist/ site/docs"},
-    {"from": "Site staging folder", "to": "Github Pages", "data": "the site folder pushed to the gh-pages branch", "kind": "trasferisce", "cite": "package.json:18", "has": "gh-pages -d site -b gh-pages"}
+    {
+     "from": "Browser",
+     "to": "Table",
+     "data": "double click on a cell, or F2 on the focused one",
+     "kind": "attiva",
+     "cite": "packages/table/src/cell/editableCell.tsx:256",
+     "has": "this.handleEdit()"
+    },
+    {
+     "from": "Table",
+     "to": "Components",
+     "data": "editable text with the current value",
+     "kind": "chiama",
+     "cite": "packages/table/src/cell/editableCell.tsx:153",
+     "has": "<EditableText"
+    },
+    {
+     "from": "Table",
+     "to": "Caller application",
+     "data": "the confirmed value with its row and column",
+     "kind": "invia",
+     "cite": "packages/table/src/cell/editableCell.tsx:239",
+     "has": "this.props.onConfirm, value"
+    },
+    {
+     "from": "Table",
+     "to": "Caller application",
+     "data": "the cancelled edit",
+     "kind": "invia",
+     "cite": "packages/table/src/cell/editableCell.tsx:229",
+     "has": "this.props.onCancel, value"
+    },
+    {
+     "from": "Components",
+     "to": "Table",
+     "data": "the text confirmed in the field",
+     "kind": "invia",
+     "cite": "packages/core/src/components/editable-text/editableText.tsx:345",
+     "has": "this.props.onConfirm?.(value!)"
+    }
    ],
-   "entries": [{"node": "Developer", "kind": "comando", "what": "pnpm site, then pnpm deploy:site"}],
-   "effects": [{"node": "Github Pages", "kind": "state change", "what": "blueprintjs.com updated"}]},
-
-  {"name": "Continuous integration checks", "area": "esercizio", "types": ["devops"],
-   "nodes": ["GitHub", "CircleCI", "Policy bot", "Component libraries", "Docs data compiler", "Lint rules"],
+   "entries": [
+    {
+     "node": "Browser",
+     "kind": "controllo dell'interfaccia",
+     "what": "double click, F2 or typing on an EditableCell"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Caller application",
+     "kind": "emitted event",
+     "what": "onConfirm or onCancel called"
+    }
+   ]
+  },
+  {
+   "name": "Table column and row reordering",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Browser",
+    "Table",
+    "Caller application"
+   ],
    "arrows": [
-    {"from": "GitHub", "to": "CircleCI", "data": "push of a branch", "kind": "attiva", "cite": ".circleci/config.yml:272", "has": "compile_lint_test_dist_deploy:"},
-    {"from": "CircleCI", "to": "Policy bot", "data": ".policy.yml to validate", "kind": "chiama", "cite": ".circleci/config.yml:31", "has": "policy-bot.general.dmz.palantir.tech/api/validate"},
-    {"from": "CircleCI", "to": "Component libraries", "data": "compile and the sharded test runs", "kind": "chiama", "cite": ".circleci/config.yml:66", "has": "pnpm compile --parallel=7 --exclude @blueprintjs/docs-data"},
-    {"from": "CircleCI", "to": "Docs data compiler", "data": "uncached docs data compilation and its tests", "kind": "chiama", "cite": ".circleci/config.yml:83", "has": "pnpm nx compile @blueprintjs/docs-data --excludeTaskDependencies"},
-    {"from": "CircleCI", "to": "Lint rules", "data": "pnpm lint over every package", "kind": "chiama", "cite": ".circleci/config.yml:118", "has": "command: pnpm lint"}
+    {
+     "from": "Browser",
+     "to": "Table",
+     "data": "end of the drag of a selected header",
+     "kind": "attiva",
+     "cite": "packages/table/src/interactions/reorderable.tsx:190",
+     "has": "private handleDragEnd"
+    },
+    {
+     "from": "Table",
+     "to": "Table",
+     "data": "drop position turned into the new index",
+     "kind": "trasforma",
+     "cite": "packages/table/src/interactions/reorderable.tsx:197",
+     "has": "Utils.guideIndexToReorderedIndex(oldIndex, guideIndex, length)"
+    },
+    {
+     "from": "Table",
+     "to": "Caller application",
+     "data": "old index, new index and number of columns",
+     "kind": "invia",
+     "cite": "packages/table/src/table.tsx:1536",
+     "has": "this.props.onColumnsReordered?.(oldIndex, newIndex, length)"
+    },
+    {
+     "from": "Table",
+     "to": "Caller application",
+     "data": "old index, new index and number of rows",
+     "kind": "invia",
+     "cite": "packages/table/src/table.tsx:1545",
+     "has": "this.props.onRowsReordered?.(oldIndex, newIndex, length)"
+    }
    ],
-   "entries": [{"node": "GitHub", "kind": "evento del repository", "what": "push to any branch or pull request"}],
-   "effects": [{"node": "CircleCI", "kind": "state change", "what": "job results, JUnit reports and artifacts"}]},
-
-  {"name": "Package release", "area": "esercizio", "types": ["devops"],
-   "nodes": ["Autorelease", "GitHub", "CircleCI", "Release scripts", "npm"],
+   "entries": [
+    {
+     "node": "Browser",
+     "kind": "controllo dell'interfaccia",
+     "what": "dragging a column or row header"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Caller application",
+     "kind": "emitted event",
+     "what": "the callback with the new order, which the application applies"
+    }
+   ]
+  },
+  {
+   "name": "Table column and row resizing",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Browser",
+    "Table",
+    "Caller application"
+   ],
    "arrows": [
-    {"from": "Autorelease", "to": "GitHub", "data": "version bump commit and package tags", "kind": "scrive", "cite": ".palantir/autorelease.yml:12", "has": "release_recommended_groups: true"},
-    {"from": "CircleCI", "to": "Release scripts", "data": "deploy-npm job on develop, next or release branches", "kind": "attiva", "cite": ".circleci/config.yml:269", "has": "./scripts/publish-npm-semver-tagged"},
-    {"from": "GitHub", "to": "Release scripts", "data": "tags that point at HEAD", "kind": "legge", "cite": "scripts/get-publishable-paths-from-semver-tags.mjs:19", "has": "execFile(\"git\", [\"tag\", \"--points-at\""},
-    {"from": "Release scripts", "to": "npm", "data": "each tagged public package", "kind": "chiama", "cite": "scripts/circle-publish-npm:28", "has": "pnpm publish --access public"}
+    {
+     "from": "Browser",
+     "to": "Table",
+     "data": "drag of the resize handle of a header",
+     "kind": "attiva",
+     "cite": "packages/table/src/interactions/resizeHandle.tsx:103",
+     "has": "onDragMove={this.handleDragMove}"
+    },
+    {
+     "from": "Browser",
+     "to": "Table",
+     "data": "double click on the resize handle",
+     "kind": "attiva",
+     "cite": "packages/table/src/interactions/resizeHandle.tsx:101",
+     "has": "onDoubleClick={this.handleDoubleClick}"
+    },
+    {
+     "from": "Table",
+     "to": "Table",
+     "data": "size kept between the minimum and the maximum",
+     "kind": "trasforma",
+     "cite": "packages/table/src/interactions/resizable.tsx:178",
+     "has": "Utils.clamp(unclampedSize, this.props.minSize, this.props.maxSize)"
+    },
+    {
+     "from": "Table",
+     "to": "Table",
+     "data": "on a double click, width of the widest visible cell",
+     "kind": "trasforma",
+     "cite": "packages/table/src/headers/columnHeader.tsx:182",
+     "has": "getWidestVisibleCellInColumn(index)"
+    },
+    {
+     "from": "Table",
+     "to": "Browser",
+     "data": "the header with its new size",
+     "kind": "scrive",
+     "cite": "packages/table/src/interactions/resizable.tsx:126",
+     "has": "cloneElement(child, { resizeHandle, style })"
+    },
+    {
+     "from": "Table",
+     "to": "Caller application",
+     "data": "column index and new width",
+     "kind": "invia",
+     "cite": "packages/table/src/table.tsx:1419",
+     "has": "this.props.onColumnWidthChanged?.(columnIndex, width)"
+    },
+    {
+     "from": "Table",
+     "to": "Caller application",
+     "data": "row index and new height",
+     "kind": "invia",
+     "cite": "packages/table/src/table.tsx:1441",
+     "has": "this.props.onRowHeightChanged?.(rowIndex, height)"
+    }
    ],
-   "entries": [{"node": "Autorelease", "kind": "evento del repository", "what": "a release of changed package groups tags the release commit"}],
-   "effects": [{"node": "npm", "kind": "state change", "what": "new versions of the tagged packages published"}]},
-
-  {"name": "Visual regression testing", "area": "esercizio", "types": ["devops"],
-   "nodes": ["CircleCI", "Storybook", "Chromatic"],
+   "entries": [
+    {
+     "node": "Browser",
+     "kind": "controllo dell'interfaccia",
+     "what": "drag or double click on the resize handle of a column or row header"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Browser",
+     "kind": "state change",
+     "what": "the column or row drawn with its new size"
+    },
+    {
+     "node": "Caller application",
+     "kind": "emitted event",
+     "what": "onColumnWidthChanged or onRowHeightChanged called"
+    }
+   ]
+  },
+  {
+   "name": "Documentation reading",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Site visitor",
+    "Generated docs data",
+    "Documentation pages",
+    "Docs theme",
+    "Examples",
+    "Components",
+    "Browser"
+   ],
    "arrows": [
-    {"from": "CircleCI", "to": "Storybook", "data": "Storybook build in the dist job", "kind": "attiva", "cite": ".circleci/config.yml:136", "has": "pnpm build-storybook"},
-    {"from": "Storybook", "to": "Chromatic", "data": "the built storybook-static", "kind": "trasferisce", "cite": ".circleci/config.yml:236", "has": "--storybook-build-dir storybook-static"}
+    {
+     "from": "Site visitor",
+     "to": "Documentation pages",
+     "data": "opening the documentation",
+     "kind": "attiva",
+     "cite": "packages/docs-app/src/index.tsx:50",
+     "has": "<BlueprintDocs"
+    },
+    {
+     "from": "Generated docs data",
+     "to": "Documentation pages",
+     "data": "pages and navigation",
+     "kind": "legge",
+     "cite": "packages/docs-app/src/index.tsx:50",
+     "has": "docs={docsData}"
+    },
+    {
+     "from": "Documentation pages",
+     "to": "Docs theme",
+     "data": "docs data, header and tag renderers",
+     "kind": "chiama",
+     "cite": "packages/docs-app/src/components/blueprintDocs.tsx:104",
+     "has": "<Documentation"
+    },
+    {
+     "from": "Site visitor",
+     "to": "Docs theme",
+     "data": "navigation through the URL hash",
+     "kind": "attiva",
+     "cite": "packages/docs-theme/src/components/documentation.tsx:275",
+     "has": "window.addEventListener(\"hashchange\", this.handleHashChange)"
+    },
+    {
+     "from": "Docs theme",
+     "to": "Examples",
+     "data": "name of an @reactExample tag",
+     "kind": "chiama",
+     "cite": "packages/docs-theme/src/tags/reactExample.tsx:48",
+     "has": "this.examples[exampleName]"
+    },
+    {
+     "from": "Examples",
+     "to": "Components",
+     "data": "live example props",
+     "kind": "chiama",
+     "cite": "packages/docs-app/src/examples/core-examples/alertExample.tsx:103",
+     "has": "<Alert"
+    },
+    {
+     "from": "Docs theme",
+     "to": "Browser",
+     "data": "the rendered page",
+     "kind": "scrive",
+     "cite": "packages/docs-theme/src/components/documentation.tsx:241",
+     "has": "<Page"
+    },
+    {
+     "from": "Generated docs data",
+     "to": "Documentation pages",
+     "data": "published package versions for the version menu",
+     "kind": "legge",
+     "cite": "packages/docs-app/src/components/blueprintDocs.tsx:202",
+     "has": "npmData[packageName]"
+    },
+    {
+     "from": "Documentation pages",
+     "to": "Browser",
+     "data": "code blocks colored with the Monaco editor",
+     "kind": "scrive",
+     "cite": "packages/docs-app/src/styles/syntaxHighlighting.ts:54",
+     "has": "monacoEditor.colorizeElement(block"
+    },
+    {
+     "from": "Site visitor",
+     "to": "Docs theme",
+     "kind": "attiva",
+     "data": "Previous documentation section via keyboard",
+     "cite": "packages/docs-theme/src/components/documentation.tsx:200",
+     "has": "this.handlePreviousSection"
+    },
+    {
+     "from": "Site visitor",
+     "to": "Docs theme",
+     "kind": "attiva",
+     "data": "Next documentation section via keyboard",
+     "cite": "packages/docs-theme/src/components/documentation.tsx:207",
+     "has": "this.handleNextSection"
+    }
    ],
-   "entries": [{"node": "CircleCI", "kind": "evento del repository", "what": "push to develop, or a pipeline with run-chromatic"}],
-   "effects": [{"node": "Chromatic", "kind": "state change", "what": "changed stories compared with the baselines"}]},
-
-  {"name": "Preview links comment", "area": "esercizio", "types": ["devops"],
-   "nodes": ["CircleCI", "Github Actions", "GitHub"],
+   "entries": [
+    {
+     "node": "Site visitor",
+     "kind": "controllo dell'interfaccia",
+     "what": "opens blueprintjs.com/docs or follows a navigation link"
+    },
+    {
+     "node": "Site visitor",
+     "kind": "controllo dell'interfaccia",
+     "what": "Press the opening or closing bracket key to navigate sections."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Browser",
+     "kind": "shown value",
+     "what": "the documentation page with its live examples"
+    }
+   ]
+  },
+  {
+   "name": "Documentation search",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Site visitor",
+    "Docs theme",
+    "Select",
+    "Browser"
+   ],
    "arrows": [
-    {"from": "CircleCI", "to": "Github Actions", "data": "successful deploy-preview commit status", "kind": "attiva", "cite": ".github/workflows/preview-comment.yml:7", "has": "on: status"},
-    {"from": "Github Actions", "to": "CircleCI", "data": "workflow, job and pipeline lookups", "kind": "chiama", "cite": ".github/workflows/preview-comment.yml:41", "has": "https://circleci.com/api/v2/workflow/$workflow_id"},
-    {"from": "Github Actions", "to": "GitHub", "data": "pull request comment with the artifact links", "kind": "chiama", "cite": ".github/workflows/preview-comment.yml:110", "has": "gh api \"repos/$repo/issues/$pr/comments\""}
+    {
+     "from": "Site visitor",
+     "to": "Docs theme",
+     "data": "shift+s or the search button",
+     "kind": "attiva",
+     "cite": "packages/docs-theme/src/components/documentation.tsx:188",
+     "has": "combo: \"shift+s\""
+    },
+    {
+     "from": "Docs theme",
+     "to": "Select",
+     "data": "page and section titles for the Omnibar",
+     "kind": "chiama",
+     "cite": "packages/docs-theme/src/components/navigator.tsx:78",
+     "has": "<Omnibar<NavigationSection>"
+    },
+    {
+     "from": "Docs theme",
+     "to": "Docs theme",
+     "data": "ten best matches of the query on the routes",
+     "kind": "trasforma",
+     "cite": "packages/docs-theme/src/components/navigator.tsx:93",
+     "has": "filter(items, query, {"
+    },
+    {
+     "from": "Docs theme",
+     "to": "Browser",
+     "data": "the URL hash of the chosen section",
+     "kind": "scrive",
+     "cite": "packages/docs-theme/src/components/navigator.tsx:134",
+     "has": "location.hash = item.route"
+    }
    ],
-   "entries": [{"node": "CircleCI", "kind": "evento del repository", "what": "deploy-preview job succeeds and posts a status"}],
-   "effects": [{"node": "GitHub", "kind": "state change", "what": "preview links comment created or updated"}]},
-
-  {"name": "Dependency update pull requests", "area": "esercizio", "types": ["devops"],
-   "nodes": ["Dependabot", "GitHub"],
+   "entries": [
+    {
+     "node": "Site visitor",
+     "kind": "controllo dell'interfaccia",
+     "what": "search button of the documentation, or shift+s"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Browser",
+     "kind": "shown value",
+     "what": "the page and section chosen in the results"
+    }
+   ]
+  },
+  {
+   "name": "Documentation code copy",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Site visitor",
+    "Docs theme",
+    "Documentation pages",
+    "Browser"
+   ],
    "arrows": [
-    {"from": "Dependabot", "to": "GitHub", "data": "grouped npm update pull requests", "kind": "scrive", "cite": ".github/dependabot.yml:7", "has": "package-ecosystem: \"npm\""}
+    {
+     "from": "Site visitor",
+     "to": "Docs theme",
+     "data": "click on the copy button of a code example",
+     "kind": "attiva",
+     "cite": "packages/docs-theme/src/components/codeExample.tsx:156",
+     "has": "onClick={handleClick}"
+    },
+    {
+     "from": "Documentation pages",
+     "to": "Docs theme",
+     "data": "import statement to copy",
+     "kind": "chiama",
+     "cite": "packages/docs-app/src/components/copyableImportButton.tsx:48",
+     "has": "<CopyToClipboardButton text={text}"
+    },
+    {
+     "from": "Docs theme",
+     "to": "Browser",
+     "data": "the code in the clipboard",
+     "kind": "scrive",
+     "cite": "packages/docs-theme/src/components/codeExample.tsx:145",
+     "has": "navigator.clipboard.writeText(text)"
+    }
    ],
-   "entries": [{"node": "Dependabot", "kind": "orario", "what": "weekly schedule"}],
-   "effects": [{"node": "GitHub", "kind": "state change", "what": "update pull requests opened"}]},
-
-  {"name": "Commit checks", "area": "esercizio", "types": ["devops"],
-   "nodes": ["Developer", "ESLint rules", "Stylelint rules"],
+   "entries": [
+    {
+     "node": "Site visitor",
+     "kind": "controllo dell'interfaccia",
+     "what": "copy button of a code example or of an import statement"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Browser",
+     "kind": "state change",
+     "what": "the code in the clipboard, and a Copied! tooltip"
+    }
+   ]
+  },
+  {
+   "name": "Example opening in CodeSandbox",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Site visitor",
+    "Examples",
+    "Docs theme",
+    "CodeSandbox"
+   ],
    "arrows": [
-    {"from": "Developer", "to": "ESLint rules", "data": "staged TypeScript files on git commit", "kind": "attiva", "cite": "package.json:82", "has": "\"*.{ts,tsx}\": \"eslint --fix --max-warnings 0\""},
-    {"from": "Developer", "to": "Stylelint rules", "data": "staged Sass files on git commit", "kind": "attiva", "cite": "package.json:83", "has": "\"*.scss\": \"stylelint --fix --custom-syntax postcss-scss\""}
+    {
+     "from": "Examples",
+     "to": "Docs theme",
+     "data": "example source and preview code",
+     "kind": "chiama",
+     "cite": "packages/docs-app/src/examples/labs-examples/boxExamples.tsx:16",
+     "has": "<CodeExample previewCode={BoxBasicPreview} sourceCode={BoxBasicCode}"
+    },
+    {
+     "from": "Site visitor",
+     "to": "Docs theme",
+     "data": "click on Open in CodeSandbox",
+     "kind": "attiva",
+     "cite": "packages/docs-theme/src/components/codeExample.tsx:101",
+     "has": "aria-label=\"Open in CodeSandbox\""
+    },
+    {
+     "from": "Docs theme",
+     "to": "CodeSandbox",
+     "data": "sandbox files as compressed form parameters",
+     "kind": "chiama",
+     "cite": "packages/docs-theme/src/components/codeExample.tsx:96",
+     "has": "https://codesandbox.io/api/v1/sandboxes/define"
+    }
    ],
-   "entries": [{"node": "Developer", "kind": "comando", "what": "git commit runs pnpm exec lint-staged from the husky hook"}],
-   "effects": [{"node": "ESLint rules", "kind": "state change", "what": "fixed or rejected staged files"}, {"node": "Stylelint rules", "kind": "state change", "what": "fixed or rejected staged files"}]}
+   "entries": [
+    {
+     "node": "Site visitor",
+     "kind": "controllo dell'interfaccia",
+     "what": "Open in CodeSandbox button of a code example"
+    }
+   ],
+   "effects": [
+    {
+     "node": "CodeSandbox",
+     "kind": "state change",
+     "what": "a new sandbox with the example opened in a new tab"
+    }
+   ]
+  },
+  {
+   "name": "Icon download",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Site visitor",
+    "Icons page",
+    "GitHub",
+    "Browser"
+   ],
+   "arrows": [
+    {
+     "from": "Site visitor",
+     "to": "Icons page",
+     "data": "context menu download of an icon",
+     "kind": "attiva",
+     "cite": "packages/docs-app/src/components/docsIcon.tsx:43",
+     "has": "<ContextMenu className=\"docs-icon-container\""
+    },
+    {
+     "from": "Icons page",
+     "to": "GitHub",
+     "data": "request for the raw 16px or 20px SVG",
+     "kind": "chiama",
+     "cite": "packages/docs-app/src/components/docsIcon.tsx:36",
+     "has": "download(`${GITHUB_RAW_PATH}/${iconSize}px/${iconName}.svg`)"
+    },
+    {
+     "from": "GitHub",
+     "to": "Browser",
+     "data": "the SVG file",
+     "kind": "trasferisce",
+     "cite": "packages/docs-app/src/components/docsIcon.tsx:34",
+     "has": "raw.githubusercontent.com"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Site visitor",
+     "kind": "controllo dell'interfaccia",
+     "what": "Download 16px or 20px SVG in an icon's context menu"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Browser",
+     "kind": "state change",
+     "what": "the icon's SVG file downloaded"
+    }
+   ]
+  },
+  {
+   "name": "Icon search and name copy",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Site visitor",
+    "Icons page",
+    "Browser"
+   ],
+   "arrows": [
+    {
+     "from": "Site visitor",
+     "to": "Icons page",
+     "data": "text of the filter field",
+     "kind": "attiva",
+     "cite": "packages/docs-app/src/components/icons.tsx:60",
+     "has": "onValueChange={this.handleFilterChange}"
+    },
+    {
+     "from": "Icons page",
+     "to": "Icons page",
+     "data": "icons that match the text",
+     "kind": "trasforma",
+     "cite": "packages/docs-app/src/components/icons.tsx:100",
+     "has": "icons.filter(icon => iconFilter(this.state.filter, icon))"
+    },
+    {
+     "from": "Site visitor",
+     "to": "Icons page",
+     "data": "click on an icon",
+     "kind": "attiva",
+     "cite": "packages/docs-app/src/components/docsIcon.tsx:44",
+     "has": "<ClickToCopy className=\"docs-icon\""
+    },
+    {
+     "from": "Icons page",
+     "to": "Browser",
+     "data": "the icon name in the clipboard",
+     "kind": "scrive",
+     "cite": "packages/docs-app/src/components/clickToCopy.tsx:62",
+     "has": "navigator.clipboard.writeText(inputRef.current.value)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Site visitor",
+     "kind": "controllo dell'interfaccia",
+     "what": "filter field of the icons page, then a click on an icon"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Browser",
+     "kind": "state change",
+     "what": "the icon name in the clipboard"
+    }
+   ]
+  },
+  {
+   "name": "Documentation theme switch",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Site visitor",
+    "Documentation pages",
+    "Theme preference"
+   ],
+   "arrows": [
+    {
+     "from": "Site visitor",
+     "to": "Documentation pages",
+     "data": "dark theme toggle",
+     "kind": "attiva",
+     "cite": "packages/docs-app/src/components/navHeader.tsx:78",
+     "has": "onClick={this.handleDarkSwitchChange}"
+    },
+    {
+     "from": "Documentation pages",
+     "to": "Theme preference",
+     "data": "the theme class name",
+     "kind": "scrive",
+     "cite": "packages/docs-app/src/components/blueprintDocs.tsx:58",
+     "has": "localStorage.setItem(THEME_LOCAL_STORAGE_KEY, themeName)"
+    },
+    {
+     "from": "Theme preference",
+     "to": "Documentation pages",
+     "data": "the saved theme at the next visit",
+     "kind": "legge",
+     "cite": "packages/docs-app/src/components/blueprintDocs.tsx:53",
+     "has": "localStorage.getItem(THEME_LOCAL_STORAGE_KEY)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Site visitor",
+     "kind": "controllo dell'interfaccia",
+     "what": "dark theme switch in the header"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Theme preference",
+     "kind": "state change",
+     "what": "blueprint-docs-theme saved in local storage and applied"
+    }
+   ]
+  },
+  {
+   "name": "Documentation version switch",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Site visitor",
+    "Documentation pages",
+    "Generated docs data",
+    "Github Pages"
+   ],
+   "arrows": [
+    {
+     "from": "Site visitor",
+     "to": "Documentation pages",
+     "data": "a version of the menu in the header",
+     "kind": "attiva",
+     "cite": "packages/docs-app/src/components/navHeader.tsx:115",
+     "has": "<MenuItem href={href}"
+    },
+    {
+     "from": "Generated docs data",
+     "to": "Documentation pages",
+     "data": "published versions of @blueprintjs/core",
+     "kind": "legge",
+     "cite": "packages/docs-app/src/components/blueprintDocs.tsx:93",
+     "has": "packageInfo={this.getNpmPackage(\"@blueprintjs/core\")}"
+    },
+    {
+     "from": "Documentation pages",
+     "to": "Github Pages",
+     "data": "address of the documentation of that major version",
+     "kind": "chiama",
+     "cite": "packages/docs-app/src/components/navHeader.tsx:113",
+     "has": "href = v === currentVersion ? \"/docs\" : `/docs/versions/${major(v)}`"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Site visitor",
+     "kind": "controllo dell'interfaccia",
+     "what": "version menu in the header of the documentation"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Github Pages",
+     "kind": "returned value",
+     "what": "the documentation build of the chosen major version"
+    }
+   ]
+  },
+  {
+   "name": "Class name upgrade",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Developer",
+    "Upgrade scripts",
+    "Project files"
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Upgrade scripts",
+     "data": "upgrade-blueprint-3.0.0-rename with path and globs",
+     "kind": "attiva",
+     "cite": "packages/core/package.json:23",
+     "has": "upgrade-blueprint-3.0.0-rename"
+    },
+    {
+     "from": "Upgrade scripts",
+     "to": "Project files",
+     "data": "renamed props, classes and enum constants",
+     "kind": "scrive",
+     "cite": "packages/core/scripts/upgrade-blueprint-3.0.0-rename.sh:124",
+     "has": "perl -p -i -e"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "comando",
+     "what": "runs an upgrade-blueprint rename bin in an application"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Project files",
+     "kind": "state change",
+     "what": "source files rewritten in place"
+    }
+   ]
+  },
+  {
+   "name": "Blueprint usage linting",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Project files",
+    "ESLint rules",
+    "Stylelint rules",
+    "Developer"
+   ],
+   "arrows": [
+    {
+     "from": "Project files",
+     "to": "ESLint rules",
+     "data": "string literals and JSX of the application",
+     "kind": "legge",
+     "cite": "packages/eslint-plugin/src/rules/classes-constants.ts:48",
+     "has": "\"Literal, TemplateElement\": node => create(context, node)"
+    },
+    {
+     "from": "ESLint rules",
+     "to": "Project files",
+     "data": "Classes constant in place of a class literal, with its import, on --fix",
+     "kind": "scrive",
+     "cite": "packages/eslint-plugin/src/rules/classes-constants.ts:78",
+     "has": "fixer.replaceText(node, replacementText)"
+    },
+    {
+     "from": "Project files",
+     "to": "Stylelint rules",
+     "data": "selectors of the style sheets",
+     "kind": "legge",
+     "cite": "packages/stylelint-plugin/src/rules/no-prefix-literal.ts:92",
+     "has": "root.walkRules(rule => {"
+    },
+    {
+     "from": "Stylelint rules",
+     "to": "Project files",
+     "data": "Sass prefix variable in place of a prefix literal, on --fix",
+     "kind": "scrive",
+     "cite": "packages/stylelint-plugin/src/rules/no-prefix-literal.ts:105",
+     "has": "selector.toString = () =>"
+    },
+    {
+     "from": "Developer",
+     "to": "ESLint rules",
+     "data": "the plugin enabled in the ESLint configuration of the application",
+     "kind": "attiva",
+     "cite": "packages/eslint-plugin/README.md:25",
+     "has": "\"plugins\": [\"@blueprintjs\"]"
+    },
+    {
+     "from": "Developer",
+     "to": "Stylelint rules",
+     "data": "the plugin enabled in the Stylelint configuration of the application",
+     "kind": "attiva",
+     "cite": "packages/stylelint-plugin/README.md:27",
+     "has": "\"plugins\": [\"@blueprintjs/stylelint-plugin\"]"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "comando",
+     "what": "ESLint or Stylelint runs in an application that enables the Blueprint plugins"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Project files",
+     "kind": "state change",
+     "what": "misuses reported, and rewritten when the run fixes"
+    }
+   ]
+  },
+  {
+   "name": "Component story browsing",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Developer",
+    "Storybook",
+    "Components",
+    "Icon loader",
+    "Labs",
+    "Package build output"
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Storybook",
+     "data": "pnpm storybook",
+     "kind": "attiva",
+     "cite": "package.json:37",
+     "has": "\"storybook\": \"storybook dev -p 6006\""
+    },
+    {
+     "from": "Components",
+     "to": "Storybook",
+     "data": "the 56 story files, all of core",
+     "kind": "legge",
+     "cite": ".storybook/main.ts:25",
+     "has": "../packages/{core,datetime,labs,select,table}/src/**/*.stories"
+    },
+    {
+     "from": "Storybook",
+     "to": "Icon loader",
+     "data": "load of every icon before the stories render",
+     "kind": "chiama",
+     "cite": ".storybook/preview.tsx:20",
+     "has": "await Icons.loadAll()"
+    },
+    {
+     "from": "Components",
+     "to": "Labs",
+     "data": "layout of the stories",
+     "kind": "chiama",
+     "cite": "packages/core/src/components/breadcrumbs/Breadcrumbs.stories.tsx:72",
+     "has": "<Flex"
+    },
+    {
+     "from": "Package build output",
+     "to": "Storybook",
+     "data": "the compiled style sheets of core, datetime, labs, select and table",
+     "kind": "legge",
+     "cite": ".storybook/preview.tsx:23",
+     "has": "@blueprintjs/core/lib/css/blueprint.css"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "comando",
+     "what": "pnpm storybook"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Storybook",
+     "kind": "shown value",
+     "what": "stories of core components in the browser on port 6006"
+    }
+   ]
+  },
+  {
+   "name": "Design token editing in Storybook",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "ui_ux"
+   ],
+   "nodes": [
+    "Storybook",
+    "Token panel",
+    "Design tokens",
+    "Developer",
+    "Browser"
+   ],
+   "arrows": [
+    {
+     "from": "Storybook",
+     "to": "Token panel",
+     "data": "registration of the addon panel",
+     "kind": "chiama",
+     "cite": ".storybook/manager.tsx:19",
+     "has": "addons.add(PANEL_ID"
+    },
+    {
+     "from": "Design tokens",
+     "to": "Token panel",
+     "data": "the palette, intent and typography token values",
+     "kind": "legge",
+     "cite": ".storybook/tokens/tokens.ts:15",
+     "has": "PALETTE_TOKENS.black.$value"
+    },
+    {
+     "from": "Developer",
+     "to": "Token panel",
+     "data": "new value of a token for the active theme",
+     "kind": "attiva",
+     "cite": ".storybook/tokens/TokensPanel.tsx:263",
+     "has": "(name: TokenName, value: string | undefined) =>"
+    },
+    {
+     "from": "Token panel",
+     "to": "Storybook",
+     "data": "token overrides in the Storybook globals",
+     "kind": "scrive",
+     "cite": ".storybook/tokens/TokensPanel.tsx:270",
+     "has": "updateGlobals({"
+    },
+    {
+     "from": "Token panel",
+     "to": "Browser",
+     "data": "overrides as custom properties on the story body",
+     "kind": "scrive",
+     "cite": ".storybook/tokens/preview.tsx:105",
+     "has": "style.setProperty(name, override)"
+    },
+    {
+     "from": "Browser",
+     "to": "Token panel",
+     "data": "resolved token values, shown back in the panel",
+     "kind": "legge",
+     "cite": ".storybook/tokens/preview.tsx:121",
+     "has": "window.getComputedStyle(document.body)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "a field of the tokens panel of Storybook"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Browser",
+     "kind": "shown value",
+     "what": "the open story redrawn with the edited tokens"
+    }
+   ]
+  },
+  {
+   "name": "Demo app browsing",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Developer",
+    "Demo app",
+    "Components",
+    "Browser"
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Demo app",
+     "data": "pnpm dev:demo",
+     "kind": "attiva",
+     "cite": "package.json:25",
+     "has": "\"dev:demo\": \"nx run @blueprintjs/demo-app:dev\""
+    },
+    {
+     "from": "Demo app",
+     "to": "Components",
+     "data": "example props of each card",
+     "kind": "chiama",
+     "cite": "packages/demo-app/src/examples/ButtonExample.tsx:30",
+     "has": "<Button key="
+    },
+    {
+     "from": "Demo app",
+     "to": "Browser",
+     "data": "the page of example cards",
+     "kind": "scrive",
+     "cite": "packages/demo-app/src/index.tsx:32",
+     "has": "root.render("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "comando",
+     "what": "pnpm dev:demo"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Browser",
+     "kind": "shown value",
+     "what": "a page of example cards on port 9002"
+    }
+   ]
+  },
+  {
+   "name": "Table feature preview",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Developer",
+    "Table dev app",
+    "Table",
+    "Mutable table state"
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Table dev app",
+     "data": "pnpm dev:table",
+     "kind": "attiva",
+     "cite": "package.json:24",
+     "has": "\"dev:table\""
+    },
+    {
+     "from": "Table dev app",
+     "to": "Table",
+     "data": "table, column and cell props",
+     "kind": "chiama",
+     "cite": "packages/table-dev-app/src/features.tsx:70",
+     "has": "<Table {...tablePropsWithDefaults}>"
+    },
+    {
+     "from": "Table dev app",
+     "to": "Mutable table state",
+     "data": "the chosen table options",
+     "kind": "scrive",
+     "cite": "packages/table-dev-app/src/mutableTable.tsx:396",
+     "has": "this.stateStore.set(this.state)"
+    },
+    {
+     "from": "Mutable table state",
+     "to": "Table dev app",
+     "data": "options restored on reload",
+     "kind": "legge",
+     "cite": "packages/table-dev-app/src/mutableTable.tsx:347",
+     "has": "this.stateStore.getWithDefaults(DEFAULT_STATE)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "comando",
+     "what": "pnpm dev:table"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Mutable table state",
+     "kind": "state change",
+     "what": "options kept in session storage"
+    }
+   ]
+  },
+  {
+   "name": "Landing page viewing",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Site visitor",
+    "Landing page",
+    "Browser"
+   ],
+   "arrows": [
+    {
+     "from": "Site visitor",
+     "to": "Landing page",
+     "data": "opening blueprintjs.com",
+     "kind": "attiva",
+     "cite": "packages/landing-app/src/index.html:40",
+     "has": "<canvas id=\"pt-logo\"></canvas>"
+    },
+    {
+     "from": "Landing page",
+     "to": "Browser",
+     "data": "the animated logo drawn on two canvases",
+     "kind": "scrive",
+     "cite": "packages/landing-app/src/index.tsx:24",
+     "has": "initializeLogo("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Site visitor",
+     "kind": "controllo dell'interfaccia",
+     "what": "opens the landing page"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Browser",
+     "kind": "shown value",
+     "what": "the landing page with the animated logo"
+    }
+   ]
+  },
+  {
+   "name": "Site visit analytics",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Site visitor",
+    "Docs theme",
+    "Google Analytics",
+    "Documentation site",
+    "Landing page"
+   ],
+   "arrows": [
+    {
+     "from": "Site visitor",
+     "to": "Docs theme",
+     "data": "navigation to another section",
+     "kind": "attiva",
+     "cite": "packages/docs-theme/src/components/documentation.tsx:275",
+     "has": "window.addEventListener(\"hashchange\", this.handleHashChange)"
+    },
+    {
+     "from": "Docs theme",
+     "to": "Google Analytics",
+     "data": "page view of the new hash",
+     "kind": "invia",
+     "cite": "packages/docs-theme/src/components/documentation.tsx:321",
+     "has": "(window as any).ga(\"send\", \"pageview\""
+    },
+    {
+     "from": "Documentation site",
+     "to": "Google Analytics",
+     "data": "page view of the documentation load",
+     "kind": "invia",
+     "cite": "packages/docs-app/src/index.html:23",
+     "has": "ga(\"send\", \"pageview\""
+    },
+    {
+     "from": "Landing page",
+     "to": "Google Analytics",
+     "data": "page view of the landing page load",
+     "kind": "invia",
+     "cite": "packages/landing-app/src/index.html:32",
+     "has": "ga(\"send\", \"pageview\""
+    }
+   ],
+   "entries": [
+    {
+     "node": "Site visitor",
+     "kind": "controllo dell'interfaccia",
+     "what": "opens blueprintjs.com or moves in its documentation"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Google Analytics",
+     "kind": "state change",
+     "what": "a page view recorded, only on blueprintjs.com"
+    }
+   ]
+  },
+  {
+   "name": "Docs data compilation",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Developer",
+    "Docs data compiler",
+    "Component libraries",
+    "npm",
+    "Generated docs data"
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Docs data compiler",
+     "data": "pnpm docs-data",
+     "kind": "attiva",
+     "cite": "package.json:27",
+     "has": "\"docs-data\": \"nx compile @blueprintjs/docs-data\""
+    },
+    {
+     "from": "Component libraries",
+     "to": "Docs data compiler",
+     "data": "MDX pages, KSS comments in Sass, TypeScript APIs and package.json files",
+     "kind": "legge",
+     "cite": "packages/docs-data/compile-docs-data.mts:95",
+     "has": "documentalist.documentGlobs("
+    },
+    {
+     "from": "Docs data compiler",
+     "to": "npm",
+     "data": "request for all versions and dist-tags of each library",
+     "kind": "chiama",
+     "cite": "packages/docs-data/compile-docs-data.mts:148",
+     "has": "packageJson(packageName, { allVersions: true })"
+    },
+    {
+     "from": "Docs data compiler",
+     "to": "Generated docs data",
+     "data": "docs.json, nav-constants.js and npm-data.json",
+     "kind": "scrive",
+     "cite": "packages/docs-data/compile-docs-data.mts:110",
+     "has": "writeFileSync(docsDataFilePath, content)"
+    },
+    {
+     "from": "Component libraries",
+     "to": "Docs data compiler",
+     "data": "local package.json versions, kept when the npm request fails",
+     "kind": "legge",
+     "cite": "packages/docs-data/compile-docs-data.mts:190",
+     "has": "npmData[name] = { name, version: localVersion"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "comando",
+     "what": "pnpm docs-data, or the compile-docs CI job"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Generated docs data",
+     "kind": "state change",
+     "what": "src/generated rewritten"
+    }
+   ]
+  },
+  {
+   "name": "Icon source generation",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Developer",
+    "Icon generator scripts",
+    "Icon SVG sources",
+    "Generated icon sources",
+    "Icon manifests",
+    "Package build output"
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Icon generator scripts",
+     "data": "pnpm compile in packages/icons",
+     "kind": "attiva",
+     "cite": "packages/icons/package.json:23",
+     "has": "icons:verify"
+    },
+    {
+     "from": "Icon SVG sources",
+     "to": "Icon generator scripts",
+     "data": "16px, 20px and next SVG files",
+     "kind": "legge",
+     "cite": "packages/icons/scripts/extractPathsFromResourceSvg.mjs:35",
+     "has": "readFileSync(svgPath, \"utf-8\")"
+    },
+    {
+     "from": "Icon generator scripts",
+     "to": "Generated icon sources",
+     "data": "path modules, icon components, fonts and Sass variables",
+     "kind": "scrive",
+     "cite": "packages/icons/scripts/common.mjs:130",
+     "has": "writeFileSync(outputPath, contents)"
+    },
+    {
+     "from": "Icon manifests",
+     "to": "Icon generator scripts",
+     "data": "icon names to verify against the SVG files",
+     "kind": "legge",
+     "cite": "packages/icons/scripts/verify-icons.mjs:57",
+     "has": "readIconsManifestFile(ICONS_JSON_PATH)"
+    },
+    {
+     "from": "Icon generator scripts",
+     "to": "Generated icon sources",
+     "data": "components of the next icon set",
+     "kind": "scrive",
+     "cite": "packages/icons/scripts/generate-next-icon-components.mjs:112",
+     "has": "writeFileSync("
+    },
+    {
+     "from": "Icon generator scripts",
+     "to": "Package build output",
+     "data": "the icon fonts, copied into lib/css",
+     "kind": "scrive",
+     "cite": "packages/icons/scripts/copy-fonts.sh:16",
+     "has": "cp \"$font\" \"$OUTPUT/\""
+    },
+    {
+     "from": "Icon generator scripts",
+     "to": "Package build output",
+     "data": "the icon Sass variables, copied into lib/scss",
+     "kind": "scrive",
+     "cite": "packages/icons/scripts/copy-scss.sh:11",
+     "has": "blueprint-icons-16.scss"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "comando",
+     "what": "pnpm compile, or the type-check-icons CI job"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Generated icon sources",
+     "kind": "state change",
+     "what": "src/generated and src/next/generated rewritten"
+    },
+    {
+     "node": "Package build output",
+     "kind": "state change",
+     "what": "icon fonts in lib/css and Sass variables in lib/scss, on pnpm compile"
+    }
+   ]
+  },
+  {
+   "name": "Icon addition",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Developer",
+    "Icon generator scripts",
+    "Icon manifests",
+    "Icon SVG sources"
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Icon generator scripts",
+     "data": "pnpm icons:add after dropping the new SVG files",
+     "kind": "attiva",
+     "cite": "packages/icons/package.json:34",
+     "has": "\"icons:add\": \"node scripts/add-icons.mjs\""
+    },
+    {
+     "from": "Icon manifests",
+     "to": "Icon generator scripts",
+     "data": "the icons already listed",
+     "kind": "legge",
+     "cite": "packages/icons/scripts/add-icons.mjs:63",
+     "has": "readIconsManifestFile(ICONS_JSON_PATH)"
+    },
+    {
+     "from": "Icon SVG sources",
+     "to": "Icon generator scripts",
+     "data": "every paired 16px and 20px SVG",
+     "kind": "legge",
+     "cite": "packages/icons/scripts/add-icons.mjs:80",
+     "has": "readFileSync(path, \"utf8\")"
+    },
+    {
+     "from": "Icon generator scripts",
+     "to": "Icon SVG sources",
+     "data": "SVG files normalized by SVGO",
+     "kind": "scrive",
+     "cite": "packages/icons/scripts/add-icons.mjs:83",
+     "has": "writeFileSync(path, optimized)"
+    },
+    {
+     "from": "Icon generator scripts",
+     "to": "Icon manifests",
+     "data": "entries of the new icons",
+     "kind": "scrive",
+     "cite": "packages/icons/scripts/add-icons.mjs:128",
+     "has": "writeIconsManifest(ICONS_JSON_PATH, updatedManifest)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "comando",
+     "what": "pnpm icons:add in packages/icons"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Icon manifests",
+     "kind": "state change",
+     "what": "new icons listed; the script stops when a size is missing"
+    }
+   ]
+  },
+  {
+   "name": "Core stylesheet build",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Developer",
+    "Design tokens",
+    "Generated token styles",
+    "Core styles",
+    "Colors",
+    "Node build scripts",
+    "Package build output"
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Design tokens",
+     "data": "compile:css of core, which builds the tokens first",
+     "kind": "attiva",
+     "cite": "packages/core/package.json:33",
+     "has": "run-s build:tokens && sass-compile ./src"
+    },
+    {
+     "from": "Design tokens",
+     "to": "Generated token styles",
+     "data": "light and dark token files built by Style Dictionary",
+     "kind": "scrive",
+     "cite": "packages/core/src/design-tokens/sd.config.ts:1015",
+     "has": "await sd.buildAllPlatforms()"
+    },
+    {
+     "from": "Generated token styles",
+     "to": "Core styles",
+     "data": "the token custom properties",
+     "kind": "legge",
+     "cite": "packages/core/src/blueprint.scss:9",
+     "has": "@import \"design-tokens/build/tokens\""
+    },
+    {
+     "from": "Colors",
+     "to": "Node build scripts",
+     "data": "the palette to publish as Sass and Less variables",
+     "kind": "chiama",
+     "cite": "packages/colors/package.json:20",
+     "has": "generate-css-variables --retainDefault true --outputFileName colors"
+    },
+    {
+     "from": "Node build scripts",
+     "to": "Package build output",
+     "data": "the color variables in lib/scss and lib/less",
+     "kind": "scrive",
+     "cite": "packages/node-build-scripts/generate-css-variables.mjs:39",
+     "has": "fs.outputFileSync(`${outputScssDir}/${outputFilename}.scss`, scssVariables)"
+    },
+    {
+     "from": "Package build output",
+     "to": "Core styles",
+     "data": "the color variables of the colors package",
+     "kind": "legge",
+     "cite": "packages/core/src/blueprint.scss:11",
+     "has": "@import \"@blueprintjs/colors/lib/scss/colors\""
+    },
+    {
+     "from": "Core styles",
+     "to": "Node build scripts",
+     "data": "the Sass entry file",
+     "kind": "legge",
+     "cite": "packages/node-build-scripts/sass-compile.mjs:72",
+     "has": "fs.readdirSync(inputFolder)"
+    },
+    {
+     "from": "Node build scripts",
+     "to": "Package build output",
+     "data": "lib/css/blueprint.css",
+     "kind": "scrive",
+     "cite": "packages/node-build-scripts/src/sass/sassCompileFile.mjs:32",
+     "has": "fs.outputFileSync(outputFilepath, result.css"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "comando",
+     "what": "pnpm compile in packages/core, or the compile CI job"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Package build output",
+     "kind": "state change",
+     "what": "blueprint.css with the token and color values"
+    }
+   ]
+  },
+  {
+   "name": "Package build",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Developer",
+    "Node build scripts",
+    "Component libraries",
+    "Package build output"
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Node build scripts",
+     "data": "pnpm compile and pnpm dist through Nx",
+     "kind": "attiva",
+     "cite": "package.json:12",
+     "has": "\"compile\": \"nx run-many -t compile\""
+    },
+    {
+     "from": "Component libraries",
+     "to": "Node build scripts",
+     "data": "Sass entry files",
+     "kind": "legge",
+     "cite": "packages/node-build-scripts/sass-compile.mjs:72",
+     "has": "fs.readdirSync(inputFolder)"
+    },
+    {
+     "from": "Node build scripts",
+     "to": "Package build output",
+     "data": "compiled CSS and source maps in lib/css",
+     "kind": "scrive",
+     "cite": "packages/node-build-scripts/src/sass/sassCompileFile.mjs:32",
+     "has": "fs.outputFileSync(outputFilepath, result.css"
+    },
+    {
+     "from": "Package build output",
+     "to": "Node build scripts",
+     "data": "compiled CSS to prefix and strip in pnpm dist",
+     "kind": "legge",
+     "cite": "packages/node-build-scripts/css-dist.mjs:59",
+     "has": "fs.readFileSync(inputFilePath, \"utf8\")"
+    },
+    {
+     "from": "Node build scripts",
+     "to": "Package build output",
+     "data": "the distributed CSS and its source map",
+     "kind": "scrive",
+     "cite": "packages/node-build-scripts/css-dist.mjs:71",
+     "has": "fs.outputFileSync(outputFilePath, result.toString())"
+    },
+    {
+     "from": "Package build output",
+     "to": "Node build scripts",
+     "data": "files the package.json fields point to, checked to exist",
+     "kind": "legge",
+     "cite": "packages/node-build-scripts/assert-package-layout.mjs:22",
+     "has": "existsSync(resolve(cwd(), manifest[field]))"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "comando",
+     "what": "pnpm compile, or the compile CI job"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Package build output",
+     "kind": "state change",
+     "what": "lib folders of every library"
+    }
+   ]
+  },
+  {
+   "name": "Application bundling",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Developer",
+    "Webpack build scripts",
+    "Documentation site",
+    "Landing page",
+    "Demo app",
+    "Table dev app",
+    "Package build output"
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Documentation site",
+     "data": "pnpm bundle through Nx",
+     "kind": "attiva",
+     "cite": "package.json:11",
+     "has": "\"bundle\": \"nx run-many -t bundle\""
+    },
+    {
+     "from": "Developer",
+     "to": "Landing page",
+     "data": "pnpm bundle through Nx",
+     "kind": "attiva",
+     "cite": "packages/landing-app/package.json:7",
+     "has": "\"bundle\": \"webpack\""
+    },
+    {
+     "from": "Developer",
+     "to": "Demo app",
+     "data": "pnpm bundle through Nx",
+     "kind": "attiva",
+     "cite": "packages/demo-app/package.json:7",
+     "has": "\"bundle\": \"webpack\""
+    },
+    {
+     "from": "Developer",
+     "to": "Table dev app",
+     "data": "pnpm bundle through Nx",
+     "kind": "attiva",
+     "cite": "packages/table-dev-app/package.json:7",
+     "has": "\"bundle\": \"webpack\""
+    },
+    {
+     "from": "Webpack build scripts",
+     "to": "Documentation site",
+     "data": "base webpack configuration",
+     "kind": "legge",
+     "cite": "packages/docs-app/webpack.config.mjs:26",
+     "has": "...baseConfig,"
+    },
+    {
+     "from": "Webpack build scripts",
+     "to": "Landing page",
+     "data": "base webpack configuration",
+     "kind": "legge",
+     "cite": "packages/landing-app/webpack.config.mjs:25",
+     "has": "...baseConfig,"
+    },
+    {
+     "from": "Webpack build scripts",
+     "to": "Demo app",
+     "data": "base webpack configuration",
+     "kind": "legge",
+     "cite": "packages/demo-app/webpack.config.mjs:25",
+     "has": "...baseConfig,"
+    },
+    {
+     "from": "Webpack build scripts",
+     "to": "Table dev app",
+     "data": "base webpack configuration",
+     "kind": "legge",
+     "cite": "packages/table-dev-app/webpack.config.mjs:25",
+     "has": "...baseConfig,"
+    },
+    {
+     "from": "Documentation site",
+     "to": "Package build output",
+     "data": "docs-app bundle in dist",
+     "kind": "scrive",
+     "cite": "packages/docs-app/webpack.config.mjs:60",
+     "has": "path: resolve(cwd(), \"./dist\")"
+    },
+    {
+     "from": "Landing page",
+     "to": "Package build output",
+     "data": "landing bundle in dist",
+     "kind": "scrive",
+     "cite": "packages/landing-app/webpack.config.mjs:48",
+     "has": "path: resolve(cwd(), \"./dist\")"
+    },
+    {
+     "from": "Demo app",
+     "to": "Package build output",
+     "data": "demo bundle in dist",
+     "kind": "scrive",
+     "cite": "packages/demo-app/webpack.config.mjs:34",
+     "has": "path: resolve(cwd(), \"./dist\")"
+    },
+    {
+     "from": "Table dev app",
+     "to": "Package build output",
+     "data": "table dev bundles in dist",
+     "kind": "scrive",
+     "cite": "packages/table-dev-app/webpack.config.mjs:35",
+     "has": "path: resolve(cwd(), \"./dist\")"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "comando",
+     "what": "pnpm bundle, or pnpm dist in the dist CI job"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Package build output",
+     "kind": "state change",
+     "what": "dist folders of the four apps"
+    }
+   ]
+  },
+  {
+   "name": "Live development",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Developer",
+    "Component libraries",
+    "Node build scripts",
+    "Package build output",
+    "Documentation site",
+    "Webpack build scripts",
+    "Browser"
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Component libraries",
+     "data": "pnpm dev, which starts the watchers of every library",
+     "kind": "attiva",
+     "cite": "package.json:19",
+     "has": "\"dev\": \"nx run-many -t dev"
+    },
+    {
+     "from": "Component libraries",
+     "to": "Node build scripts",
+     "data": "each saved Sass file",
+     "kind": "attiva",
+     "cite": "packages/node-build-scripts/sass-compile.mjs:58",
+     "has": "watcher.on(\"change\""
+    },
+    {
+     "from": "Node build scripts",
+     "to": "Package build output",
+     "data": "the recompiled style sheet",
+     "kind": "scrive",
+     "cite": "packages/node-build-scripts/src/sass/sassCompileFile.mjs:32",
+     "has": "fs.outputFileSync(outputFilepath, result.css"
+    },
+    {
+     "from": "Package build output",
+     "to": "Documentation site",
+     "data": "the compiled style sheets of the libraries",
+     "kind": "legge",
+     "cite": "packages/docs-app/src/index.scss:11",
+     "has": "@import \"@blueprintjs/core/lib/css/blueprint.css\""
+    },
+    {
+     "from": "Developer",
+     "to": "Documentation site",
+     "data": "webpack dev server of the documentation",
+     "kind": "attiva",
+     "cite": "packages/docs-app/package.json:10",
+     "has": "\"dev\": \"webpack-dev-server\""
+    },
+    {
+     "from": "Webpack build scripts",
+     "to": "Documentation site",
+     "data": "dev server on port 9001 with hot reload",
+     "kind": "legge",
+     "cite": "packages/docs-app/webpack.config.mjs:26",
+     "has": "...baseConfig,"
+    },
+    {
+     "from": "Documentation site",
+     "to": "Browser",
+     "data": "the changed modules",
+     "kind": "invia",
+     "cite": "packages/webpack-build-scripts/webpack.config.base.mjs:141",
+     "has": "hot: true"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "comando",
+     "what": "pnpm dev, or a dev:* script for one library"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Browser",
+     "kind": "shown value",
+     "what": "the documentation site updated after each saved file"
+    }
+   ]
+  },
+  {
+   "name": "Local test run",
+   "area": "esercizio",
+   "types": [
+    "devops",
+    "tecnico"
+   ],
+   "nodes": [
+    "Developer",
+    "Component libraries",
+    "Test helpers",
+    "Docs data compiler",
+    "ESLint rules",
+    "Stylelint rules",
+    "TSLint rules",
+    "Node build scripts"
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Component libraries",
+     "data": "pnpm test, which runs the tests of every package through Nx",
+     "kind": "attiva",
+     "cite": "package.json:35",
+     "has": "\"test\": \"nx run-many -t test\""
+    },
+    {
+     "from": "Test helpers",
+     "to": "Component libraries",
+     "data": "the shared Vitest setup file",
+     "kind": "legge",
+     "cite": "packages/core/vitest.config.mts:16",
+     "has": "setupFiles: \"@blueprintjs/test-commons/vitest.setup\""
+    },
+    {
+     "from": "Developer",
+     "to": "Docs data compiler",
+     "data": "its Vitest tests",
+     "kind": "attiva",
+     "cite": "packages/docs-data/package.json:12",
+     "has": "\"test\": \"vitest run\""
+    },
+    {
+     "from": "Developer",
+     "to": "ESLint rules",
+     "data": "the rule tests",
+     "kind": "attiva",
+     "cite": "packages/eslint-plugin/package.json:11",
+     "has": "\"test\": \"vitest run\""
+    },
+    {
+     "from": "Developer",
+     "to": "Stylelint rules",
+     "data": "the rule tests",
+     "kind": "attiva",
+     "cite": "packages/stylelint-plugin/package.json:11",
+     "has": "\"test\": \"vitest run\""
+    },
+    {
+     "from": "Developer",
+     "to": "TSLint rules",
+     "data": "the rule tests of the deprecated configuration",
+     "kind": "attiva",
+     "cite": "packages/tslint-config/package.json:9",
+     "has": "tslint --rules-dir ./lib/rules --test"
+    },
+    {
+     "from": "Developer",
+     "to": "Node build scripts",
+     "data": "its Vitest tests",
+     "kind": "attiva",
+     "cite": "packages/node-build-scripts/package.json:10",
+     "has": "\"test\": \"vitest run\""
+    }
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "comando",
+     "what": "pnpm test"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Developer",
+     "kind": "returned value",
+     "what": "test results in the terminal"
+    }
+   ]
+  },
+  {
+   "name": "Website publishing",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Developer",
+    "Package build output",
+    "Site staging folder",
+    "Github Pages",
+    "Storybook",
+    "Storybook static build"
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Site staging folder",
+     "data": "pnpm site",
+     "kind": "attiva",
+     "cite": "package.json:33",
+     "has": "\"site\": \"npm-run-all site:clean -p 'copy:*' -s serve\""
+    },
+    {
+     "from": "Package build output",
+     "to": "Site staging folder",
+     "data": "the documentation build, into site/docs",
+     "kind": "trasferisce",
+     "cite": "package.json:15",
+     "has": "cp -rf packages/docs-app/dist/ site/docs"
+    },
+    {
+     "from": "Site staging folder",
+     "to": "Github Pages",
+     "data": "the site folder pushed to the gh-pages branch",
+     "kind": "trasferisce",
+     "cite": "package.json:18",
+     "has": "gh-pages -d site -b gh-pages"
+    },
+    {
+     "from": "Storybook static build",
+     "to": "Site staging folder",
+     "data": "the Storybook build",
+     "kind": "trasferisce",
+     "cite": "package.json:17",
+     "has": "cp -rf storybook-static/. site/storybook/"
+    },
+    {
+     "from": "Package build output",
+     "to": "Site staging folder",
+     "data": "the landing page build, at the root of the site",
+     "kind": "trasferisce",
+     "cite": "package.json:16",
+     "has": "packages/landing-app/dist"
+    },
+    {
+     "from": "Developer",
+     "to": "Storybook",
+     "data": "pnpm build-storybook, before pnpm site",
+     "kind": "attiva",
+     "cite": "README.md:135",
+     "has": "pnpm build-storybook"
+    },
+    {
+     "from": "Storybook",
+     "to": "Storybook static build",
+     "data": "the static build of the stories",
+     "kind": "scrive",
+     "cite": "package.json:38",
+     "has": "\"build-storybook\": \"storybook build --stats-json\""
+    }
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "comando",
+     "what": "pnpm site, then pnpm deploy:site"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Github Pages",
+     "kind": "state change",
+     "what": "blueprintjs.com updated"
+    }
+   ]
+  },
+  {
+   "name": "Continuous integration checks",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "GitHub",
+    "CircleCI",
+    "Policy bot",
+    "Component libraries",
+    "Docs data compiler",
+    "Lint rules",
+    "Test helpers",
+    "Icon generator scripts",
+    "Node build scripts",
+    "Blueprint"
+   ],
+   "arrows": [
+    {
+     "from": "GitHub",
+     "to": "CircleCI",
+     "data": "push of a branch",
+     "kind": "attiva",
+     "cite": ".circleci/config.yml:272",
+     "has": "compile_lint_test_dist_deploy:"
+    },
+    {
+     "from": "CircleCI",
+     "to": "Policy bot",
+     "data": ".policy.yml to validate",
+     "kind": "chiama",
+     "cite": ".circleci/config.yml:31",
+     "has": "policy-bot.general.dmz.palantir.tech/api/validate"
+    },
+    {
+     "from": "CircleCI",
+     "to": "Component libraries",
+     "data": "compile and the sharded test runs",
+     "kind": "chiama",
+     "cite": ".circleci/config.yml:66",
+     "has": "pnpm compile --parallel=7 --exclude @blueprintjs/docs-data"
+    },
+    {
+     "from": "CircleCI",
+     "to": "Docs data compiler",
+     "data": "uncached docs data compilation and its tests",
+     "kind": "chiama",
+     "cite": ".circleci/config.yml:83",
+     "has": "pnpm nx compile @blueprintjs/docs-data --excludeTaskDependencies"
+    },
+    {
+     "from": "CircleCI",
+     "to": "Lint rules",
+     "data": "pnpm lint over every package",
+     "kind": "chiama",
+     "cite": ".circleci/config.yml:118",
+     "has": "command: pnpm lint"
+    },
+    {
+     "from": "CircleCI",
+     "to": "Test helpers",
+     "data": "compile of the test helpers, needed to type check the icons",
+     "kind": "chiama",
+     "cite": ".circleci/config.yml:169",
+     "has": "pnpm nx compile @blueprintjs/test-commons"
+    },
+    {
+     "from": "CircleCI",
+     "to": "Icon generator scripts",
+     "data": "check of the icon SVGs and generation of the icon sources",
+     "kind": "chiama",
+     "cite": ".circleci/config.yml:170",
+     "has": "icons:verify"
+    },
+    {
+     "from": "CircleCI",
+     "to": "Component libraries",
+     "data": "server-side rendering tests of the libraries",
+     "kind": "chiama",
+     "cite": ".circleci/config.yml:219",
+     "has": "pnpm nx run-many -t test:iso"
+    },
+    {
+     "from": "CircleCI",
+     "to": "Node build scripts",
+     "data": "pnpm dist of every package and app",
+     "kind": "chiama",
+     "cite": ".circleci/config.yml:132",
+     "has": "pnpm dist --parallel=7"
+    },
+    {
+     "from": "CircleCI",
+     "to": "Blueprint",
+     "data": "check that the lockfile holds no duplicate versions",
+     "kind": "chiama",
+     "cite": ".circleci/config.yml:57",
+     "has": "pnpm dedupe --check"
+    },
+    {
+     "from": "CircleCI",
+     "to": "Blueprint",
+     "data": "check of the format of every file with Prettier",
+     "kind": "chiama",
+     "cite": ".circleci/config.yml:103",
+     "has": "pnpm format-check"
+    },
+    {
+     "from": "CircleCI",
+     "to": "Lint rules",
+     "data": "tests of the ESLint and Stylelint rules",
+     "kind": "chiama",
+     "cite": ".circleci/config.yml:154",
+     "has": "pnpm nx test @blueprintjs/eslint-plugin"
+    }
+   ],
+   "entries": [
+    {
+     "node": "GitHub",
+     "kind": "evento del repository",
+     "what": "push to any branch or pull request"
+    }
+   ],
+   "effects": [
+    {
+     "node": "CircleCI",
+     "kind": "state change",
+     "what": "job results, JUnit reports and artifacts"
+    }
+   ]
+  },
+  {
+   "name": "Package release",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Autorelease",
+    "GitHub",
+    "CircleCI",
+    "Release scripts",
+    "npm"
+   ],
+   "arrows": [
+    {
+     "from": "Autorelease",
+     "to": "GitHub",
+     "data": "version bump commit and package tags",
+     "kind": "scrive",
+     "cite": ".palantir/autorelease.yml:12",
+     "has": "release_recommended_groups: true"
+    },
+    {
+     "from": "CircleCI",
+     "to": "Release scripts",
+     "data": "deploy-npm job, with an npm identity token requested from CircleCI",
+     "kind": "attiva",
+     "cite": ".circleci/config.yml:269",
+     "has": "./scripts/publish-npm-semver-tagged"
+    },
+    {
+     "from": "GitHub",
+     "to": "Release scripts",
+     "data": "tags that point at HEAD",
+     "kind": "legge",
+     "cite": "scripts/get-publishable-paths-from-semver-tags.mjs:19",
+     "has": "execFile(\"git\", [\"tag\", \"--points-at\""
+    },
+    {
+     "from": "Release scripts",
+     "to": "npm",
+     "data": "each tagged public package",
+     "kind": "chiama",
+     "cite": "scripts/circle-publish-npm:28",
+     "has": "pnpm publish --access public"
+    },
+    {
+     "from": "GitHub",
+     "to": "CircleCI",
+     "data": "push to develop, next or a release branch",
+     "kind": "attiva",
+     "cite": ".circleci/config.yml:307",
+     "has": "- deploy-npm:"
+    },
+    {
+     "from": "GitHub",
+     "to": "Release scripts",
+     "data": "the tags of the repository",
+     "kind": "legge",
+     "cite": "scripts/publish-npm-semver-tagged:6",
+     "has": "git fetch --tags"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Autorelease",
+     "kind": "evento del repository",
+     "what": "a release of changed package groups tags the release commit"
+    }
+   ],
+   "effects": [
+    {
+     "node": "npm",
+     "kind": "state change",
+     "what": "new versions of the tagged packages published"
+    }
+   ]
+  },
+  {
+   "name": "Package tarball archiving",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "GitHub",
+    "CircleCI",
+    "Release scripts",
+    "Component libraries"
+   ],
+   "arrows": [
+    {
+     "from": "GitHub",
+     "to": "CircleCI",
+     "data": "push of a branch, after the dist job",
+     "kind": "attiva",
+     "cite": ".circleci/config.yml:305",
+     "has": "- store-packages:"
+    },
+    {
+     "from": "CircleCI",
+     "to": "Release scripts",
+     "data": "pack-npm script",
+     "kind": "chiama",
+     "cite": ".circleci/config.yml:256",
+     "has": "./scripts/pack-npm"
+    },
+    {
+     "from": "Component libraries",
+     "to": "Release scripts",
+     "data": "the eight built libraries and their versions",
+     "kind": "legge",
+     "cite": "scripts/pack-npm:18",
+     "has": "pnpm pack --out $filename"
+    },
+    {
+     "from": "Release scripts",
+     "to": "CircleCI",
+     "data": "one .tgz for each library",
+     "kind": "trasferisce",
+     "cite": ".circleci/config.yml:257",
+     "has": "store_artifacts: { path: ./artifacts }"
+    }
+   ],
+   "entries": [
+    {
+     "node": "GitHub",
+     "kind": "evento del repository",
+     "what": "push of a branch"
+    }
+   ],
+   "effects": [
+    {
+     "node": "CircleCI",
+     "kind": "state change",
+     "what": "installable tarballs kept as artifacts of the job"
+    }
+   ]
+  },
+  {
+   "name": "Release revert",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Developer",
+    "Release scripts",
+    "Blueprint"
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Release scripts",
+     "data": "confirmation of the revert",
+     "kind": "attiva",
+     "cite": "scripts/revert-lerna-publish:6",
+     "has": "read -p"
+    },
+    {
+     "from": "Release scripts",
+     "to": "Blueprint",
+     "data": "deletion of the local tags at HEAD",
+     "kind": "scrive",
+     "cite": "scripts/revert-lerna-publish:13",
+     "has": "git tag -d $tag"
+    },
+    {
+     "from": "Release scripts",
+     "to": "Blueprint",
+     "data": "removal of the publish commit",
+     "kind": "scrive",
+     "cite": "scripts/revert-lerna-publish:17",
+     "has": "git reset --hard HEAD^"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "comando",
+     "what": "scripts/revert-lerna-publish after a failed lerna version"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Blueprint",
+     "kind": "state change",
+     "what": "the local clone back to the commit before the release"
+    }
+   ]
+  },
+  {
+   "name": "Visual regression testing",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "CircleCI",
+    "Storybook",
+    "Chromatic",
+    "GitHub",
+    "Storybook static build"
+   ],
+   "arrows": [
+    {
+     "from": "CircleCI",
+     "to": "Storybook",
+     "data": "Storybook build in the dist job",
+     "kind": "attiva",
+     "cite": ".circleci/config.yml:136",
+     "has": "pnpm build-storybook"
+    },
+    {
+     "from": "Storybook static build",
+     "to": "Chromatic",
+     "data": "the built storybook-static",
+     "kind": "trasferisce",
+     "cite": ".circleci/config.yml:236",
+     "has": "--storybook-build-dir storybook-static"
+    },
+    {
+     "from": "GitHub",
+     "to": "CircleCI",
+     "data": "push to develop",
+     "kind": "attiva",
+     "cite": ".circleci/config.yml:298",
+     "has": "- chromatic:"
+    },
+    {
+     "from": "Storybook",
+     "to": "Storybook static build",
+     "data": "the static build of the stories",
+     "kind": "scrive",
+     "cite": "package.json:38",
+     "has": "\"build-storybook\": \"storybook build --stats-json\""
+    }
+   ],
+   "entries": [
+    {
+     "node": "GitHub",
+     "kind": "evento del repository",
+     "what": "push to develop"
+    },
+    {
+     "node": "CircleCI",
+     "kind": "comando",
+     "what": "a pipeline started with the run-chromatic parameter"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Chromatic",
+     "kind": "state change",
+     "what": "changed stories compared with the baselines; the job stops without the project token, as on forks"
+    }
+   ]
+  },
+  {
+   "name": "Preview links comment",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "CircleCI",
+    "Github Actions",
+    "GitHub",
+    "Documentation site",
+    "Landing page",
+    "Table dev app",
+    "Demo app",
+    "Storybook static build"
+   ],
+   "arrows": [
+    {
+     "from": "CircleCI",
+     "to": "GitHub",
+     "data": "commit status of the deploy-preview job",
+     "kind": "scrive",
+     "cite": ".github/workflows/preview-comment.yml:14",
+     "has": "github.event.context == 'ci/circleci: deploy-preview'"
+    },
+    {
+     "from": "GitHub",
+     "to": "Github Actions",
+     "data": "commit status event",
+     "kind": "attiva",
+     "cite": ".github/workflows/preview-comment.yml:7",
+     "has": "on: status"
+    },
+    {
+     "from": "Github Actions",
+     "to": "CircleCI",
+     "data": "workflow, job and pipeline lookups",
+     "kind": "chiama",
+     "cite": ".github/workflows/preview-comment.yml:41",
+     "has": "https://circleci.com/api/v2/workflow/$workflow_id"
+    },
+    {
+     "from": "Github Actions",
+     "to": "GitHub",
+     "data": "pull request comment with the artifact links",
+     "kind": "chiama",
+     "cite": ".github/workflows/preview-comment.yml:110",
+     "has": "gh api \"repos/$repo/issues/$pr/comments\""
+    },
+    {
+     "from": "GitHub",
+     "to": "CircleCI",
+     "data": "push of a branch, after the dist job",
+     "kind": "attiva",
+     "cite": ".circleci/config.yml:303",
+     "has": "- deploy-preview:"
+    },
+    {
+     "from": "Documentation site",
+     "to": "CircleCI",
+     "data": "docs-app build stored as artifact",
+     "kind": "trasferisce",
+     "cite": ".circleci/config.yml:243",
+     "has": "store_artifacts: { path: packages/docs-app/dist }"
+    },
+    {
+     "from": "Landing page",
+     "to": "CircleCI",
+     "data": "landing page build stored as artifact",
+     "kind": "trasferisce",
+     "cite": ".circleci/config.yml:244",
+     "has": "store_artifacts: { path: packages/landing-app/dist }"
+    },
+    {
+     "from": "Table dev app",
+     "to": "CircleCI",
+     "data": "table dev app build stored as artifact",
+     "kind": "trasferisce",
+     "cite": ".circleci/config.yml:245",
+     "has": "store_artifacts: { path: packages/table-dev-app/dist }"
+    },
+    {
+     "from": "Demo app",
+     "to": "CircleCI",
+     "data": "demo app build stored as artifact",
+     "kind": "trasferisce",
+     "cite": ".circleci/config.yml:246",
+     "has": "store_artifacts: { path: packages/demo-app/dist }"
+    },
+    {
+     "from": "Storybook static build",
+     "to": "CircleCI",
+     "data": "storybook-static stored as artifact",
+     "kind": "trasferisce",
+     "cite": ".circleci/config.yml:247",
+     "has": "store_artifacts: { path: storybook-static }"
+    },
+    {
+     "from": "Github Actions",
+     "to": "Github Actions",
+     "data": "job name, state and project checked before trusting the status",
+     "kind": "trasforma",
+     "cite": ".github/workflows/preview-comment.yml:52",
+     "has": "\"$name\" != deploy-preview"
+    },
+    {
+     "from": "Github Actions",
+     "to": "CircleCI",
+     "data": "request for each stored artifact, skipping the missing ones",
+     "kind": "chiama",
+     "cite": ".github/workflows/preview-comment.yml:79",
+     "has": "curl -fsS -o /dev/null \"$url\""
+    },
+    {
+     "from": "Github Actions",
+     "to": "GitHub",
+     "data": "search for the open pull request of the commit",
+     "kind": "chiama",
+     "cite": ".github/workflows/preview-comment.yml:90",
+     "has": "commits/$SHA/pulls"
+    },
+    {
+     "from": "Github Actions",
+     "to": "GitHub",
+     "data": "update of the comment a former run left",
+     "kind": "chiama",
+     "cite": ".github/workflows/preview-comment.yml:108",
+     "has": "gh api -X PATCH"
+    },
+    {
+     "from": "Github Actions",
+     "to": "GitHub",
+     "data": "comment that the links failed, when a step fails",
+     "kind": "chiama",
+     "cite": ".github/workflows/preview-comment.yml:145",
+     "has": "gh api \"repos/$repo/issues/$pr/comments\""
+    }
+   ],
+   "entries": [
+    {
+     "node": "GitHub",
+     "kind": "evento del repository",
+     "what": "push of a branch, then the successful deploy-preview status"
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "kind": "state change",
+     "what": "preview links comment created or updated"
+    }
+   ]
+  },
+  {
+   "name": "Dependency update pull requests",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Dependabot",
+    "GitHub"
+   ],
+   "arrows": [
+    {
+     "from": "Dependabot",
+     "to": "GitHub",
+     "data": "grouped npm update pull requests",
+     "kind": "scrive",
+     "cite": ".github/dependabot.yml:7",
+     "has": "package-ecosystem: \"npm\""
+    }
+   ],
+   "entries": [
+    {
+     "node": "Dependabot",
+     "kind": "orario",
+     "what": "weekly schedule of .github/dependabot.yml"
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "kind": "state change",
+     "what": "update pull requests opened"
+    }
+   ]
+  },
+  {
+   "name": "Commit checks",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Developer",
+    "Blueprint",
+    "ESLint rules",
+    "Stylelint rules"
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Blueprint",
+     "data": "git commit, which runs lint-staged from the husky hook",
+     "kind": "attiva",
+     "cite": ".husky/pre-commit:1",
+     "has": "pnpm exec lint-staged"
+    },
+    {
+     "from": "Blueprint",
+     "to": "Blueprint",
+     "data": "staged files formatted by Prettier",
+     "kind": "trasforma",
+     "cite": "package.json:81",
+     "has": "prettier --write --ignore-unknown"
+    },
+    {
+     "from": "Blueprint",
+     "to": "ESLint rules",
+     "data": "staged TypeScript files to fix or reject",
+     "kind": "chiama",
+     "cite": "package.json:82",
+     "has": "\"*.{ts,tsx}\": \"eslint --fix --max-warnings 0\""
+    },
+    {
+     "from": "Blueprint",
+     "to": "Stylelint rules",
+     "data": "staged Sass files to fix or reject",
+     "kind": "chiama",
+     "cite": "package.json:83",
+     "has": "\"*.scss\": \"stylelint --fix --custom-syntax postcss-scss\""
+    }
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "comando",
+     "what": "git commit runs pnpm exec lint-staged from the husky hook"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Blueprint",
+     "kind": "state change",
+     "what": "staged files formatted and fixed in the commit, or the commit refused"
+    }
+   ]
+  }
  ],
  "areas": [
-  {"name": "accesso e identità", "present": false},
-  {"name": "funzioni principali", "present": true},
-  {"name": "pagamenti e abbonamenti", "present": false},
-  {"name": "dati dell'utente", "present": false},
-  {"name": "integrazioni esterne", "present": true},
-  {"name": "comunicazioni", "present": false},
-  {"name": "amministrazione", "present": false},
-  {"name": "esercizio", "present": true}
+  {
+   "name": "accesso e identità",
+   "present": false
+  },
+  {
+   "name": "funzioni principali",
+   "present": true
+  },
+  {
+   "name": "pagamenti e abbonamenti",
+   "present": false
+  },
+  {
+   "name": "dati dell'utente",
+   "present": false
+  },
+  {
+   "name": "integrazioni esterne",
+   "present": true
+  },
+  {
+   "name": "comunicazioni",
+   "present": false
+  },
+  {
+   "name": "amministrazione",
+   "present": false
+  },
+  {
+   "name": "esercizio",
+   "present": true
+  }
  ],
  "packages": [
-  {"path": ".", "manifest": "package.json", "kind": "npm-package"},
-  {"path": "packages/colors", "manifest": "packages/colors/package.json", "kind": "npm-package"},
-  {"path": "packages/core", "manifest": "packages/core/package.json", "kind": "npm-package"},
-  {"path": "packages/datetime", "manifest": "packages/datetime/package.json", "kind": "npm-package"},
-  {"path": "packages/datetime2", "manifest": "packages/datetime2/package.json", "kind": "npm-package"},
-  {"path": "packages/demo-app", "manifest": "packages/demo-app/package.json", "kind": "npm-package"},
-  {"path": "packages/docs-app", "manifest": "packages/docs-app/package.json", "kind": "npm-package"},
-  {"path": "packages/docs-data", "manifest": "packages/docs-data/package.json", "kind": "npm-package"},
-  {"path": "packages/docs-theme", "manifest": "packages/docs-theme/package.json", "kind": "npm-package"},
-  {"path": "packages/eslint-config", "manifest": "packages/eslint-config/package.json", "kind": "npm-package"},
-  {"path": "packages/eslint-plugin", "manifest": "packages/eslint-plugin/package.json", "kind": "npm-package"},
-  {"path": "packages/icons", "manifest": "packages/icons/package.json", "kind": "npm-package"},
-  {"path": "packages/labs", "manifest": "packages/labs/package.json", "kind": "npm-package"},
-  {"path": "packages/landing-app", "manifest": "packages/landing-app/package.json", "kind": "npm-package"},
-  {"path": "packages/node-build-scripts", "manifest": "packages/node-build-scripts/package.json", "kind": "npm-package"},
-  {"path": "packages/select", "manifest": "packages/select/package.json", "kind": "npm-package"},
-  {"path": "packages/stylelint-plugin", "manifest": "packages/stylelint-plugin/package.json", "kind": "npm-package"},
-  {"path": "packages/table", "manifest": "packages/table/package.json", "kind": "npm-package"},
-  {"path": "packages/table-dev-app", "manifest": "packages/table-dev-app/package.json", "kind": "npm-package"},
-  {"path": "packages/test-commons", "manifest": "packages/test-commons/package.json", "kind": "npm-package"},
-  {"path": "packages/tslint-config", "manifest": "packages/tslint-config/package.json", "kind": "npm-package"},
-  {"path": "packages/webpack-build-scripts", "manifest": "packages/webpack-build-scripts/package.json", "kind": "npm-package"}
+  {
+   "path": ".",
+   "manifest": "package.json",
+   "kind": "npm-package"
+  },
+  {
+   "path": "packages/colors",
+   "manifest": "packages/colors/package.json",
+   "kind": "npm-package"
+  },
+  {
+   "path": "packages/core",
+   "manifest": "packages/core/package.json",
+   "kind": "npm-package"
+  },
+  {
+   "path": "packages/datetime",
+   "manifest": "packages/datetime/package.json",
+   "kind": "npm-package"
+  },
+  {
+   "path": "packages/datetime2",
+   "manifest": "packages/datetime2/package.json",
+   "kind": "npm-package"
+  },
+  {
+   "path": "packages/demo-app",
+   "manifest": "packages/demo-app/package.json",
+   "kind": "npm-package"
+  },
+  {
+   "path": "packages/docs-app",
+   "manifest": "packages/docs-app/package.json",
+   "kind": "npm-package"
+  },
+  {
+   "path": "packages/docs-data",
+   "manifest": "packages/docs-data/package.json",
+   "kind": "npm-package"
+  },
+  {
+   "path": "packages/docs-theme",
+   "manifest": "packages/docs-theme/package.json",
+   "kind": "npm-package"
+  },
+  {
+   "path": "packages/eslint-config",
+   "manifest": "packages/eslint-config/package.json",
+   "kind": "npm-package"
+  },
+  {
+   "path": "packages/eslint-plugin",
+   "manifest": "packages/eslint-plugin/package.json",
+   "kind": "npm-package"
+  },
+  {
+   "path": "packages/icons",
+   "manifest": "packages/icons/package.json",
+   "kind": "npm-package"
+  },
+  {
+   "path": "packages/labs",
+   "manifest": "packages/labs/package.json",
+   "kind": "npm-package"
+  },
+  {
+   "path": "packages/landing-app",
+   "manifest": "packages/landing-app/package.json",
+   "kind": "npm-package"
+  },
+  {
+   "path": "packages/node-build-scripts",
+   "manifest": "packages/node-build-scripts/package.json",
+   "kind": "npm-package"
+  },
+  {
+   "path": "packages/select",
+   "manifest": "packages/select/package.json",
+   "kind": "npm-package"
+  },
+  {
+   "path": "packages/stylelint-plugin",
+   "manifest": "packages/stylelint-plugin/package.json",
+   "kind": "npm-package"
+  },
+  {
+   "path": "packages/table",
+   "manifest": "packages/table/package.json",
+   "kind": "npm-package"
+  },
+  {
+   "path": "packages/table-dev-app",
+   "manifest": "packages/table-dev-app/package.json",
+   "kind": "npm-package"
+  },
+  {
+   "path": "packages/test-commons",
+   "manifest": "packages/test-commons/package.json",
+   "kind": "npm-package"
+  },
+  {
+   "path": "packages/tslint-config",
+   "manifest": "packages/tslint-config/package.json",
+   "kind": "npm-package"
+  },
+  {
+   "path": "packages/webpack-build-scripts",
+   "manifest": "packages/webpack-build-scripts/package.json",
+   "kind": "npm-package"
+  }
  ],
  "gaps": [
-  {"what": "README.md, CHANGELOG.md, CONTRIBUTING.md, AGENTS.md, llms.txt, .github/ISSUE_TEMPLATE, .github/PULL_REQUEST_TEMPLATE.md and the package READMEs", "why": "documentation, owned only by the root node"},
-  {"what": "config/ (shared tsconfig files), nx.json, lerna.json, eslint.config.js, .stylelintrc, .prettierrc.json, .browserslistrc, .editorconfig, .vscode/, .nvmrc, vitest.config.mts", "why": "workspace configuration of the root unit, owned by the root node; the flows that use it cite it"},
-  {"what": ".palantir/bulldozer.yml (merge bot), .policy.yml beyond its validation in CI, and .circleci/stale.yml (stale issue bot)", "why": "configuration read by bots of others outside the repository; no line of the repository shows what they do with it, so no flow is drawn for merging or stale issues"},
-  {"what": "packages/*/changelog/@unreleased and .palantir/changelog.yml", "why": "the changelog entries Autorelease reads are written by people or bots outside the repository; only empty .gitkeep files are tracked"},
-  {"what": "the design token build of Core (build:tokens before compile:css)", "why": "it writes the git-ignored src/design-tokens/build folder that the core Sass imports; left inside Core without its own flow"},
-  {"what": "the about 300 docs examples, 50 core component folders and 56 core stories", "why": "not enumerated as nodes: they are leaves of Examples, Components and Storybook"},
-  {"what": "Datetime2 and Labs in a flow", "why": "Datetime2 only re-exports Datetime and Labs components import nothing from Core outside tests; both stay nodes without a flow"},
-  {"what": "the Storybook build deployed to Chromatic and to blueprintjs.com/storybook", "why": "where Chromatic publishes it and which version is on the site is outside the repository"}
+  {
+   "what": "README.md, CHANGELOG.md, CONTRIBUTING.md, AGENTS.md, llms.txt, .github/ISSUE_TEMPLATE, .github/PULL_REQUEST_TEMPLATE.md and the package READMEs",
+   "why": "documentation, owned only by the root node"
+  },
+  {
+   "what": "config/ (shared tsconfig files), nx.json, lerna.json, eslint.config.js, .stylelintrc, .prettierrc.json, .browserslistrc, .editorconfig, .vscode/, .nvmrc, vitest.config.mts",
+   "why": "workspace configuration of the root unit, owned by the root node; the flows that use it cite it"
+  },
+  {
+   "what": ".palantir/bulldozer.yml (merge bot), the status Policy bot gives back on a pull request and .circleci/stale.yml (stale issue bot)",
+   "why": "bulldozer.yml:4-7 asks for a squash merge of the pull requests labelled merge when ready, but it is only a setting: nothing in the repository calls the bot or shows it at work, so it is not a node; .policy.yml states the approval rules but the status the bot posts is outside the repository; stale.yml sits in the CircleCI folder and is named by no workflow"
+  },
+  {
+   "what": "packages/*/changelog/@unreleased and .palantir/changelog.yml",
+   "why": "the changelog entries Autorelease reads are written by people or bots outside the repository; only empty .gitkeep files are tracked"
+  },
+  {
+   "what": "the 211 docs example files, 46 core component folders and 58 story files (56 of core, 2 of .storybook/tokens)",
+   "why": "not enumerated as nodes: they are leaves of Examples, Components and Storybook; Toaster, Overlays, Hotkeys and Theme provider are split out because an application gets a behaviour of their own from them"
+  },
+  {
+   "what": "which Storybook and documentation version is on blueprintjs.com",
+   "why": "no CI job of .circleci/config.yml or .github/workflows runs deploy:site; a maintainer starts it by hand (README.md:142), and the published branch is not in this checkout"
+  }
  ]
 }

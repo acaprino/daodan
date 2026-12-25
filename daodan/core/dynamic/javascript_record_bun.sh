@@ -7,7 +7,7 @@ if [ "${0##*/}" != bun ]; then
         printf '%s\n' 'DAODAN-BUN-UNOBSERVED socket' >&2
         exec "$@"
     fi
-    trap 'rm -f -- "$shim/bun"; rmdir -- "$shim"' EXIT
+    trap 'rm -f -- "$shim/bun"; rmdir -- "$shim"' EXIT INT TERM
     cp -- "$0" "$shim/bun" && chmod +x "$shim/bun" || exit 70
     PATH="$shim:$PATH" "$@"
     exit "$?"
@@ -42,7 +42,7 @@ done
 private=$(mktemp -d /tmp/daodan-bun.XXXXXX) || without_recording socket "$@"
 DYN_BUN_SOCKET="$private/inspector.sock"
 export DYN_BUN_SOCKET
-trap 'rm -f -- "$DYN_BUN_SOCKET"; rmdir -- "$private"' EXIT
+trap 'rm -f -- "$DYN_BUN_SOCKET"; rmdir -- "$private"' EXIT INT TERM
 shift
 preload=/daodan/state/in/javascript_record_bun.cjs
 for arg do

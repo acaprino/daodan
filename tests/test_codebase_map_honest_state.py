@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import contextlib
 import io
+import os
 import shutil
 import sqlite3
 import subprocess
@@ -16,6 +17,7 @@ from unittest import mock
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
 
+from daodan.core import container  # noqa: E402
 from daodan.core import pipeline  # noqa: E402
 from daodan.core import premap  # noqa: E402
 from daodan.core import resolve_edges  # noqa: E402
@@ -60,7 +62,9 @@ def _go_pass(index, languages=("go",), **fields):
         if command[1:2] != ["--engine"]:
             return real(command, **options)
         # Its build runs only in a container: the stage is handed the engine the pass found.
-        with contextlib.redirect_stdout(io.StringIO()), mock.patch("daodan.core.container.find_engine", return_value="the engine"):
+        with contextlib.redirect_stdout(io.StringIO()), \
+                mock.patch.dict(os.environ, options.get("env") or {}), \
+                mock.patch("daodan.core.container.find_engine", return_value=container.Engine("the engine", ())):
             resolve_edges.main(command)
         return subprocess.CompletedProcess(command, 0)
 
@@ -175,13 +179,13 @@ def test_the_files_the_index_does_not_hold_are_a_gap_of_the_union(tmp_path):
 
 
 def test_a_build_that_gave_no_index_is_a_gap_of_the_stage_beside_the_one_that_did(tmp_path):
-    """Two builds, one failed and one indexed: the language is fresh from the one, and the other's cause is a gap
-    of the stage's report, said on the bus."""
+    """Two builds, one failed and one indexed: the language is partial because one build gave no index, and the
+    other's cause is a gap of the stage's report, said on the bus."""
     _project_dir, manifest = _project(tmp_path)
     builds = [{"root": "", "state": "done"},
               {"root": "legacy", "state": "failed", "reason": "scip-java wrote no index (exit code 1): boom"}]
     result, seen = _run(manifest, lambda project_dir, work_dir, files=None, **given: _contract(builds=builds))
-    assert result["link_calls"]["languages"]["go"]["state"] == "fresh"
+    assert result["link_calls"]["languages"]["go"]["state"] == "partial"
     [gap] = _gaps(seen, "link_calls", "build_not_indexed")
     assert gap["path"] == "legacy" and gap["state"] == "failed" and "boom" in gap["detail"]
     assert result["link_calls"]["engines"]["scip-go"]["gaps"] == [gap]
@@ -225,18 +229,21 @@ def test_an_indexer_reaches_the_hosts_the_project_declares_and_one_it_could_not_
                         "proxy.corp.example: no such host"}
     for builds in (True, False):
         _project_dir, manifest = _project(tmp_path / str(builds))  # a fresh store: the pass runs the stage again
-        given = {}
+        key = str(Path(_project_dir).resolve())
+        given, seen_where = {}, {}
+        from daodan.core import egress
 
         def index(project_dir, work_dir, files=None, **options):
             given.update(options)
+            seen_where.update(egress.WHERE)
             return _contract(gaps=[failed])
-        from daodan.core import egress
-        egress.respond("proxy.corp.example", str(Path(_project_dir).resolve()), "once")  # approved for the pass
+        egress.respond("proxy.corp.example", key, "once")  # approved for the pass
         with mock.patch("daodan.core.preparation.declared", return_value=declared), \
-                mock.patch("daodan.core.container.find_engine", return_value="the engine"):
+                mock.patch("daodan.core.container.find_engine", return_value=container.Engine("the engine", ())):
             result, seen = _run(manifest, index, fields={"needs_container": builds})
         assert given.get("declared") == (declared if builds else None)
-        assert egress.WHERE[str(Path(_project_dir).resolve())] == declared["where"]  # its runs' requests name the files
+        assert [v for k, v in seen_where.items() if k.startswith(key)] == [declared["where"]]
+        assert not any(k.startswith(key) for k in egress.WHERE)
         [gap] = _gaps(seen, "link_calls", "host_unreachable")
         assert gap["host"] == "proxy.corp.example" and gap["declared_in"] == ["go.mod"]
         assert result["link_calls"]["languages"]["go"]["state"] == "partial"
@@ -260,7 +267,7 @@ def test_a_declared_host_nobody_decided_stops_the_stage_before_its_build_and_aft
         built.append(options)
         return _contract()
     with mock.patch("daodan.core.preparation.declared", return_value=declared), \
-            mock.patch("daodan.core.container.find_engine", return_value="the engine"), \
+            mock.patch("daodan.core.container.find_engine", return_value=container.Engine("the engine", ())), \
             answered(premap.go, [go_module(".", "example.com/fx")]):  # a module to build: the request comes first
         project_dir, manifest = _project(tmp_path)
         key = str(project_dir.resolve())
@@ -298,7 +305,7 @@ def test_a_snapshot_of_a_folder_below_the_root_asks_and_is_answered_under_the_ro
         built.append(project_dir)
         return _contract()
     with mock.patch("daodan.core.preparation.declared", return_value=declared), \
-            mock.patch("daodan.core.container.find_engine", return_value="the engine"), \
+            mock.patch("daodan.core.container.find_engine", return_value=container.Engine("the engine", ())), \
             answered(premap.go, [go_module("sub", "example.com/fx")]):  # the store's paths start at the root
         pipeline.run(manifest, stop="find_modules", fast_scan=True)
         _run(manifest, index, fields={"needs_container": True})

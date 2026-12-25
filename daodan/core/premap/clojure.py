@@ -40,7 +40,7 @@ LIST = ["java", "-cp", f"{DIST}/libexec/clojure-tools-{VERSION}.jar", "clojure.m
 
 def commands(context: FactContext) -> list[NativeCommand] | None:
     return [{"tool": NAME, "cwd": posixpath.dirname(file) or ".", "argv": LIST, "phase": "execute"}
-            for file in sorted(context.inventory.files) if posixpath.basename(file) == MANIFEST]
+            for file in sorted(context.inventory.files) if posixpath.basename(file) == MANIFEST] or None
 
 
 def read(context: FactContext, commands: list[NativeCommand], results: list[CommandResult]) -> FactResult | None:

@@ -15,7 +15,115 @@
  ],
  "excluded": [
   {
-   "path": "docs/",
+   "path": "docs/images/",
+   "why": "documentation"
+  },
+  {
+   "path": "docs/source/appendix/",
+   "why": "documentation"
+  },
+  {
+   "path": "docs/source/reference/",
+   "why": "documentation"
+  },
+  {
+   "path": "docs/source/appendix.rst",
+   "why": "documentation"
+  },
+  {
+   "path": "docs/source/columns.rst",
+   "why": "documentation"
+  },
+  {
+   "path": "docs/source/console.rst",
+   "why": "documentation"
+  },
+  {
+   "path": "docs/source/group.rst",
+   "why": "documentation"
+  },
+  {
+   "path": "docs/source/highlighting.rst",
+   "why": "documentation"
+  },
+  {
+   "path": "docs/source/index.rst",
+   "why": "documentation"
+  },
+  {
+   "path": "docs/source/introduction.rst",
+   "why": "documentation"
+  },
+  {
+   "path": "docs/source/layout.rst",
+   "why": "documentation"
+  },
+  {
+   "path": "docs/source/live.rst",
+   "why": "documentation"
+  },
+  {
+   "path": "docs/source/logging.rst",
+   "why": "documentation"
+  },
+  {
+   "path": "docs/source/markdown.rst",
+   "why": "documentation"
+  },
+  {
+   "path": "docs/source/markup.rst",
+   "why": "documentation"
+  },
+  {
+   "path": "docs/source/padding.rst",
+   "why": "documentation"
+  },
+  {
+   "path": "docs/source/panel.rst",
+   "why": "documentation"
+  },
+  {
+   "path": "docs/source/pretty.rst",
+   "why": "documentation"
+  },
+  {
+   "path": "docs/source/progress.rst",
+   "why": "documentation"
+  },
+  {
+   "path": "docs/source/prompt.rst",
+   "why": "documentation"
+  },
+  {
+   "path": "docs/source/protocol.rst",
+   "why": "documentation"
+  },
+  {
+   "path": "docs/source/reference.rst",
+   "why": "documentation"
+  },
+  {
+   "path": "docs/source/style.rst",
+   "why": "documentation"
+  },
+  {
+   "path": "docs/source/syntax.rst",
+   "why": "documentation"
+  },
+  {
+   "path": "docs/source/tables.rst",
+   "why": "documentation"
+  },
+  {
+   "path": "docs/source/text.rst",
+   "why": "documentation"
+  },
+  {
+   "path": "docs/source/traceback.rst",
+   "why": "documentation"
+  },
+  {
+   "path": "docs/source/tree.rst",
    "why": "documentation"
   },
   {
@@ -151,6 +259,23 @@
     ],
     "entry_files": [
      "rich/__main__.py"
+    ]
+   }
+  },
+  {
+   "name": null,
+   "kind": "python-project",
+   "root": "docs",
+   "manifest": "docs/requirements.txt",
+   "source_roots": [
+    "docs/source"
+   ],
+   "depends_on": [
+    "rich"
+   ],
+   "config": {
+    "entry_files": [
+     "docs/source/conf.py"
     ]
    }
   }
@@ -336,6 +461,38 @@
    "resolved": null,
    "scope": "build",
    "declared_in": "pyproject.toml#build-system.requires"
+  },
+  {
+   "unit": "docs",
+   "name": "alabaster",
+   "declared": "==1.0.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "docs/requirements.txt"
+  },
+  {
+   "unit": "docs",
+   "name": "Sphinx",
+   "declared": "==8.2.3",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "docs/requirements.txt"
+  },
+  {
+   "unit": "docs",
+   "name": "sphinx-rtd-theme",
+   "declared": "==3.0.2",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "docs/requirements.txt"
+  },
+  {
+   "unit": "docs",
+   "name": "sphinx-copybutton",
+   "declared": "==0.5.2",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "docs/requirements.txt"
   }
  ],
  "frameworks": [
@@ -346,7 +503,7 @@
   },
   {
    "name": "Sphinx",
-   "unit": "rich",
+   "unit": "docs",
    "evidence": "docs/source/conf.py"
   },
   {
@@ -367,14 +524,14 @@
   "uv.lock pins two versions of pre-commit by marker: 4.6.2 for python_full_version < '3.11' and 4.7.0 for >= '3.11'; resolved gives 4.7.0, the one for .python-version 3.15",
   "the Python asked disagrees across files: requires-python >=3.10, .python-version 3.15, CI matrix 3.10 to 3.15 (3.13 excluded on Windows), tox py310 to py315, Read the Docs 3.12, asv 3.10, the isort pre-commit hook 3.11",
   "tests/pytest.ini (junit_family=legacy) sits beside pyproject.toml [tool.pytest.ini_options] testpaths = [\"tests\"]: run as pytest tests, pytest finds tests/pytest.ini first and takes tests/ as rootdir, so the pyproject section is not the configuration in force",
-  "docs/requirements.txt pins alabaster, Sphinx 8.2.3, sphinx-rtd-theme and sphinx-copybutton for Read the Docs and the tox docs env; it is inside the excluded docs/ tree and is not a dependency of the unit",
+  "docs/ is a unit of its own: docs/requirements.txt pins alabaster, Sphinx 8.2.3, sphinx-rtd-theme and sphinx-copybutton for Read the Docs, the tox docs env and the manual build; no lockfile holds them (resolved is null) and they are not dependencies of the unit rich",
   "tox.ini installs its own deps per env (pytest, pytest-cov, attrs, typing-extensions; uv for lint; -r docs/requirements.txt for docs): tool environments, not declared dependencies",
   "the root make.bat is a Sphinx batch file with SOURCEDIR=source, but there is no source/ folder at the root: only docs/make.bat matches docs/source",
   "asv.conf.json build_command runs pip install poetry and python setup.py build, but there is no setup.py and the project is built with uv_build",
-  "tools/make_width_tables.py imports wcwidth and tools/make_emoji.py imports emoji, declared by no manifest; wcwidth is in uv.lock only as a transitive package",
+  "tools/make_width_tables.py imports wcwidth, tools/make_emoji.py imports emoji and examples/suppress.py imports click, declared by no manifest; wcwidth and click are in uv.lock only as transitive packages, emoji is not there",
   "rich/_unicode_data/unicode*.py and _versions.py are generated by tools/make_width_tables.py and imported at run time by name through import_module; rich/_emoji_codes.py is generated by tools/make_emoji.py",
   "FAQ.md is generated by FAQtory from questions/ with the templates of .faq/ (faq.yml)",
-  "46 modules of rich/ end with an if __name__ == \"__main__\" demo, and python -m rich runs rich/__main__.py: a library with runnable demos, not an application"
+  "46 modules of rich/ end with an if __name__ == \"__main__\" block, and python -m rich runs rich/__main__.py: a library with runnable demos, not an application; only rich.json, rich.markdown and rich.syntax read a file given on the command line"
  ],
  "cases": [
   "custom-source-roots",

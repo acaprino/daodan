@@ -116,20 +116,31 @@ def baseline(case: dict, labels: list[dict]) -> dict:
     return {"rows": rows, "unscored_labels": unscored, "credit": credit}
 
 
-def asked(case: dict, labels: list[dict], rows: list[dict], questions=None) -> int:
-    """The labelled errors a question of the review answers (`_row`) with a decision it allows: an omission only a
-    `suggest` corrects, a wrong assignment only a `challenge` of an assigned candidate. What any arm can at most
-    correct. `questions`, (module, candidate, issue), default the ones sent (`given`)."""
+def answered(case: dict, labels: list[dict], rows: list[dict], questions=None) -> list[tuple[str, dict]]:
+    """Each question of the review with the labelled row it answers (`_row`): (issue, row). `questions`, (module,
+    candidate, issue), default the ones sent (`given`)."""
     if questions is None:
         questions = [(call["module"], q["candidate"], q["issue"]) for call in case["given"]["calls"]
                      for q in call["questions"]]
     by_module, aliases = {}, _aliases(case)
     for row in rows:
         by_module.setdefault(row["module"], []).append(row)
-    answered = ((issue, _row(by_module.get(module, ()), labels, case["modules"][module], candidate, aliases))
-                for module, candidate, issue in set(questions) if module in case["modules"])
-    return len({(row["module"], row["label"]) for issue, row in answered
-                if row and row["error"] and (issue == "omission") == (row["error"] == "omission")})
+    found = ((issue, _row(by_module.get(module, ()), labels, case["modules"][module], candidate, aliases))
+             for module, candidate, issue in set(questions) if module in case["modules"])
+    return [(issue, row) for issue, row in found if row]
+
+
+def corrects(issue: str, row: dict) -> bool:
+    """Whether a question's decisions can correct the error it answers: an omission only a `suggest` corrects, a wrong
+    assignment only a `challenge` of an assigned candidate."""
+    return bool(row["error"]) and (issue == "omission") == (row["error"] == "omission")
+
+
+def asked(case: dict, labels: list[dict], rows: list[dict], questions=None) -> int:
+    """The labelled errors a question of the review answers with a decision it allows: what any arm can at most
+    correct. `questions` as `answered` takes them."""
+    return len({(row["module"], row["label"]) for issue, row in answered(case, labels, rows, questions)
+                if corrects(issue, row)})
 
 
 def run_score(case: dict, labels: list[dict], base: dict, run: dict) -> dict:

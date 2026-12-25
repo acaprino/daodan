@@ -1,11 +1,15 @@
 // What the page draws from: one object, a new one at each change. `repository.ts`, `plan.ts`, `path.ts`, `notices.ts` and `graph.ts` read it.
 import type { FlowDetail, FlowSummary, ViewGap } from '../src/projection.ts';
-import type { CommandDraft, EnvDrafts, Picks } from './commands.ts';
+import type { Changes } from './changes.ts';
+import type { CommandDraft, EnvDrafts, Picks, Unsent } from './commands.ts';
 import type { Reply } from './egress.ts';
 import type { Graph } from './graph.ts';
+import type { Findings } from './problems.ts';
 import type { FieldEntry, ObjectHistory, Project, RecordKind, Records } from './project.ts';
+import type { SecurityReport } from './security.ts';
 import type { AppState, Checked, Context, Engine, HarnessCatalog, ModelCatalog, Pass, RunEvent } from './server.ts';
 import type { Kept } from './storage.ts';
+import type { VaultView } from './vault.ts';
 
 export type Dependency = {
   name: string; scope: string; state: string; source: string; version?: string; resolved_version?: string; resolution_source?: string; direct?: boolean;
@@ -59,7 +63,7 @@ export type Symbols = {
 export type Source = { file: string; loading?: boolean; error?: string; text?: string; lines?: number };
 
 export type EngineDraft = Partial<Engine> & { api_key: string };
-export type EngineWork = 'save' | 'probe' | 'forget' | 'harnesses' | 'models';
+export type EngineWork = 'save' | 'probe' | 'forget' | 'harnesses' | 'models' | 'profile';
 export type Asked = { run: string; agent?: { id: string; name: string }; question: string; state: string; text: string; tools: string[]; cause: string | null; ms?: number };
 
 export type Snapshot = Readonly<{
@@ -79,9 +83,16 @@ export type Snapshot = Readonly<{
   pathPage: PathPage | null;
   symbols: Symbols | null;
   source: Source | null;
+  findings: Findings | null; findingsError: string;  // what the reviews of this run kept
+  security: SecurityReport | null; securityError: string;  // the dependency check on the local catalog, asked by the list of the problems
+  problem: string;  // the problem chosen in that list, by its key
+  changes: Changes | null; changesError: string; changesLoading: boolean;
+  changeBase: string;  // the commit the person compares with; empty, the one before
+  changeFile: string; changeReviewed: readonly string[];  // the changed file in view, and those ticked as read
   codeAsked: number;  // counts the times a place in the code was asked: the same line asked again is brought back in sight
   events: readonly RunEvent[];
-  engineDraft: EngineDraft | null; engineSaid: string; engineTone: '' | 'good' | 'bad'; engineBusy: readonly EngineWork[];
+  engineDraft: EngineDraft | null; engineSaid: string; engineSaidAt: number; engineTone: '' | 'good' | 'bad'; engineBusy: readonly EngineWork[];
+  analysisProfile: string;
   harnesses: HarnessCatalog | null; models: ModelCatalog | null;
   question: string; asked: readonly Asked[];  // the questions on the run in view, oldest first
   dialogue: import('./dialogue.ts').Dialogue;  // the conversation of the UI exploration, as read so far
@@ -98,11 +109,14 @@ export type Snapshot = Readonly<{
   commandBusy: string;  // what is being sent about a command: `set`, the `workOf` a kept one, or the start of the list (`run`, `skip`)
   commandPicks: Picks;  // what the person picked in the list of the commands to run, by slot, until it is started
   envDrafts: EnvDrafts;  // variable profile, per-variable source, CI steps and unsent custom values by slot (`T3.B.35`)
+  unsentStarts: Unsent;  // what the server said of the starts with those two, not sent yet
   memoryDraft: string | null;  // what the person typed as the memory of the project's containers, null while nothing (`memoryField`)
+  vaultView: VaultView | null;  // what the window of the vault shows, null while it is closed
+  vaultBusy: boolean; vaultError: string;  // whether the server is being asked from it, and why it refused
 }>;
 
 type Run = Pick<Snapshot, 'server'>;
-const FINAL: readonly unknown[] = ['fresh', 'unavailable', 'failed', 'off'];
+const FINAL: readonly unknown[] = ['fresh', 'partial', 'unavailable', 'failed', 'off'];  // the same as `FINAL` of daodan/core/app.py
 export const ctx = (s: Run): Context | null => s.server?.context ?? null;
 export const isOpenedFile = (s: Run) => Boolean(ctx(s)?.opened_file);
 // The server remembers the head at opening. The working copy's project.head advances with local edits.

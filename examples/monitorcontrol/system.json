@@ -3,7 +3,7 @@
  "root": "monitorcontrol",
  "scope": "sistema",
  "commit": "7cfe64500d19cbbcbf82121a91c826f658a403bd",
- "made": "2026-12-02",
+ "made": "2026-12-23",
  "nodes": [
   {
    "name": "MonitorControl",
@@ -44,8 +44,8 @@
      "has": "PRODUCT_BUNDLE_IDENTIFIER = app.monitorcontrol.MonitorControl;"
     },
     {
-     "at": "MonitorControl/Info.plist:28",
-     "has": "<true/>"
+     "at": "MonitorControl/Info.plist:27",
+     "has": "LSUIElement"
     }
    ]
   },
@@ -105,7 +105,7 @@
    "members": [
     ".github"
    ],
-   "what": "Dependabot configuration for GitHub Actions versions, the stale-issue bot settings, funding metadata and issue templates; no workflow builds or tests the app.",
+   "what": "Dependabot settings for GitHub Actions versions, in a file whose name has a leading dot, the stale-issue bot settings, funding metadata and issue templates; no workflow builds or tests the app.",
    "proof": [
     {
      "at": ".github/.dependabot.yml:3",
@@ -173,7 +173,7 @@
    "members": [
     "MonitorControl/View Controllers/Preferences/MainPrefsViewController.swift"
    ],
-   "what": "General options: start at login, automatic update checks, combined hardware and software brightness, smooth brightness, brightness sync, startup action, advanced options and the reset of all settings.",
+   "what": "General options: start at login, automatic update checks, combined hardware and software brightness, zero software brightness, smooth brightness, brightness sync, startup action and the reset of all settings.",
    "proof": [
     {
      "at": "MonitorControl/main.swift:24",
@@ -240,7 +240,7 @@
     "MonitorControl/View Controllers/Preferences/DisplaysPrefsViewController.swift",
     "MonitorControl/View Controllers/Preferences/DisplaysPrefsCellView.swift"
    ],
-   "what": "Table of detected displays with per-display options: friendly name, disable, force software dimming, avoid gamma, DDC polling, delays, min/max/curve/invert/remap overrides per DDC control and a per-display reset.",
+   "what": "Table of detected displays with a Show advanced settings switch and per-display options: friendly name, disable, force software dimming, avoid gamma, DDC polling, delays, min/max/curve/invert/remap overrides per DDC control and a per-display reset.",
    "proof": [
     {
      "at": "MonitorControl/main.swift:25",
@@ -444,7 +444,7 @@
    "members": [
     "MonitorControl/Support/UpdaterDelegate.swift"
    ],
-   "what": "Sparkle SPUStandardUpdaterController started at launch; it reads the feed URL and public EdDSA key from Info.plist and adds the beta channel when the user chose it.",
+   "what": "Sparkle SPUStandardUpdaterController started at launch; it reads the feed URL and public EdDSA key from Info.plist and adds the beta channel when the isBetaChannel preference is set, which no screen of the app writes.",
    "proof": [
     {
      "at": "MonitorControl/Support/AppDelegate.swift:32",
@@ -738,7 +738,8 @@
     "External display",
     "OSD presenter",
     "Mac",
-    "Per-display settings"
+    "Per-display settings",
+    "App-wide settings"
    ],
    "entries": [
     {
@@ -819,8 +820,16 @@
      "to": "Per-display settings",
      "data": "new value of the display and command",
      "kind": "scrive",
-     "cite": "MonitorControl/Model/OtherDisplay.swift:355",
+     "cite": "MonitorControl/Model/Display.swift:134",
      "has": "self.savePref(value, for: .brightness)"
+    },
+    {
+     "from": "App-wide settings",
+     "to": "Display manager",
+     "data": "which displays the keys control: the one under the pointer, the focused one or all",
+     "kind": "legge",
+     "cite": "MonitorControl/Support/DisplayManager.swift:405",
+     "has": "PrefKey.multiKeyboardBrightness.rawValue"
     }
    ]
   },
@@ -905,6 +914,22 @@
      "kind": "scrive",
      "cite": "MonitorControl/Support/SliderHandler.swift:303",
      "has": "otherDisplay.savePref(value, for: self.command)"
+    },
+    {
+     "from": "Menu bar menu",
+     "to": "Display manager",
+     "data": "contrast or volume value for an external display",
+     "kind": "chiama",
+     "cite": "MonitorControl/Support/SliderHandler.swift:301",
+     "has": "otherDisplay.writeDDCValues(command: self.command"
+    },
+    {
+     "from": "Menu bar menu",
+     "to": "Display manager",
+     "data": "brightness value for an Apple display",
+     "kind": "chiama",
+     "cite": "MonitorControl/Support/SliderHandler.swift:329",
+     "has": "appleDisplay.setBrightness(value)"
     }
    ]
   },
@@ -916,13 +941,16 @@
     "hardware"
    ],
    "nodes": [
+    "User",
     "Keyboard",
     "Media key tap",
     "Mac",
     "Display manager",
     "DDC/CI engine",
     "External display",
-    "OSD presenter"
+    "OSD presenter",
+    "Per-display settings",
+    "App lifecycle"
    ],
    "entries": [
     {
@@ -935,9 +963,21 @@
     {
      "node": "External display",
      "what": "the monitor speakers change volume or mute"
+    },
+    {
+     "node": "Mac",
+     "what": "the native volume OSD appears and the feedback sound plays"
     }
    ],
    "arrows": [
+    {
+     "from": "User",
+     "to": "Keyboard",
+     "data": "volume or mute key press",
+     "kind": "attiva",
+     "cite": "README.md:44",
+     "has": "standard brightness and media keys on Apple keyboards"
+    },
     {
      "from": "Keyboard",
      "to": "Media key tap",
@@ -985,6 +1025,46 @@
      "kind": "chiama",
      "cite": "MonitorControl/Model/OtherDisplay.swift:192",
      "has": "OSDUtils.showOsd(displayID: self.identifier, command: .audioSpeakerVolume"
+    },
+    {
+     "from": "OSD presenter",
+     "to": "Mac",
+     "data": "OSD image and filled chiclets",
+     "kind": "chiama",
+     "cite": "MonitorControl/Support/OSDUtils.swift:38",
+     "has": "manager.showImage(osdImage.rawValue"
+    },
+    {
+     "from": "Display manager",
+     "to": "Per-display settings",
+     "data": "new volume of the display",
+     "kind": "scrive",
+     "cite": "MonitorControl/Model/OtherDisplay.swift:195",
+     "has": "self.savePref(volumeOSDValue, for: .audioSpeakerVolume)"
+    },
+    {
+     "from": "Media key tap",
+     "to": "App lifecycle",
+     "data": "volume change sound when the key is released",
+     "kind": "chiama",
+     "cite": "MonitorControl/Support/MediaKeyTapManager.swift:97",
+     "has": "app.playVolumeChangedSound()"
+    },
+    {
+     "from": "App lifecycle",
+     "to": "Mac",
+     "data": "system volume sound, when the macOS feedback option is on",
+     "kind": "chiama",
+     "cite": "MonitorControl/Support/AppDelegate.swift:354",
+     "has": "self.audioPlayer?.play()"
+    },
+    {
+     "from": "Mac",
+     "to": "App lifecycle",
+     "data": "macOS option that plays feedback when the volume changes, from the global preferences file",
+     "kind": "legge",
+     "cite": "MonitorControl/Support/AppDelegate.swift:348",
+     "has": "settings[\"com.apple.sound.beep.feedback\"]"
     }
    ]
   },
@@ -1003,7 +1083,11 @@
     "Shortcut bindings",
     "Mac",
     "Keyboard",
-    "Display manager"
+    "Display manager",
+    "DDC/CI engine",
+    "External display",
+    "OSD presenter",
+    "Per-display settings"
    ],
    "entries": [
     {
@@ -1025,6 +1109,10 @@
     {
      "node": "Display manager",
      "what": "the matching display value is stepped"
+    },
+    {
+     "node": "External display",
+     "what": "the monitor applies the new brightness, contrast or volume"
     }
    ],
    "arrows": [
@@ -1033,13 +1121,13 @@
      "to": "Keyboard settings pane",
      "data": "key combination typed in a recorder",
      "kind": "attiva",
-     "cite": "MonitorControl/View Controllers/Preferences/KeyboardPrefsViewController.swift:119",
-     "has": "let customBrightnessUpRecorder"
+     "cite": "MonitorControl/Support/KeyboardShortcuts.swift:585",
+     "has": "KeyboardShortcuts.Shortcut(event: event)"
     },
     {
      "from": "Keyboard settings pane",
      "to": "Custom keyboard shortcuts",
-     "data": "recorded shortcut",
+     "data": "one shortcut recorder for each of the seven actions, which saves the recorded shortcut",
      "kind": "chiama",
      "cite": "MonitorControl/View Controllers/Preferences/KeyboardPrefsViewController.swift:119",
      "has": "KeyboardShortcuts.RecorderCocoa(for: .brightnessUp)"
@@ -1057,7 +1145,7 @@
      "to": "Custom keyboard shortcuts",
      "data": "stored shortcut",
      "kind": "legge",
-     "cite": "MonitorControl/Support/KeyboardShortcuts.swift:183",
+     "cite": "MonitorControl/Support/KeyboardShortcuts.swift:184",
      "has": "UserDefaults.standard.string(forKey: userDefaultsKey(for: name))"
     },
     {
@@ -1083,6 +1171,54 @@
      "kind": "chiama",
      "cite": "MonitorControl/Support/KeyboardShortcutsManager.swift:152",
      "has": "display.stepBrightness(isUp: isUp"
+    },
+    {
+     "from": "Mac",
+     "to": "Custom keyboard shortcuts",
+     "data": "key repeat delay and speed chosen in macOS",
+     "kind": "legge",
+     "cite": "MonitorControl/Support/KeyboardShortcutsManager.swift:81",
+     "has": "forKey: \"InitialKeyRepeat\""
+    },
+    {
+     "from": "Display manager",
+     "to": "DDC/CI engine",
+     "data": "contrast VCP code and converted value",
+     "kind": "chiama",
+     "cite": "MonitorControl/Model/OtherDisplay.swift:210",
+     "has": "self.writeDDCValues(command: .contrast"
+    },
+    {
+     "from": "DDC/CI engine",
+     "to": "External display",
+     "data": "DDC/CI set-VCP packet over I2C",
+     "kind": "scrive",
+     "cite": "MonitorControl/Support/Arm64DDC.swift:103",
+     "has": "IOAVServiceWriteI2C(service"
+    },
+    {
+     "from": "Display manager",
+     "to": "OSD presenter",
+     "data": "contrast level to show",
+     "kind": "chiama",
+     "cite": "MonitorControl/Model/OtherDisplay.swift:212",
+     "has": "OSDUtils.showOsd(displayID: self.identifier, command: .contrast"
+    },
+    {
+     "from": "OSD presenter",
+     "to": "Mac",
+     "data": "OSD image and filled chiclets",
+     "kind": "chiama",
+     "cite": "MonitorControl/Support/OSDUtils.swift:38",
+     "has": "manager.showImage(osdImage.rawValue"
+    },
+    {
+     "from": "Display manager",
+     "to": "Per-display settings",
+     "data": "new contrast of the display",
+     "kind": "scrive",
+     "cite": "MonitorControl/Model/OtherDisplay.swift:214",
+     "has": "self.savePref(contrastOSDValue, for: .contrast)"
     }
    ]
   },
@@ -1100,7 +1236,8 @@
     "DDC/CI engine",
     "External display",
     "App-wide settings",
-    "Per-display settings"
+    "Per-display settings",
+    "Menu bar menu"
    ],
    "entries": [
     {
@@ -1118,6 +1255,10 @@
     {
      "node": "Display manager",
      "what": "displays are classified and their current values are known or restored"
+    },
+    {
+     "node": "Menu bar menu",
+     "what": "the menu shows the sliders of the connected displays"
     }
    ],
    "arrows": [
@@ -1184,6 +1325,38 @@
      "kind": "legge",
      "cite": "MonitorControl/Model/Display.swift:47",
      "has": "prefs.float(forKey: self.getKey(key: key, for: command))"
+    },
+    {
+     "from": "Display manager",
+     "to": "DDC/CI engine",
+     "data": "saved value of each touched command, when the startup action is write",
+     "kind": "chiama",
+     "cite": "MonitorControl/Model/OtherDisplay.swift:82",
+     "has": "self.writeDDCValues(command: command, value: restoreValue)"
+    },
+    {
+     "from": "DDC/CI engine",
+     "to": "External display",
+     "data": "DDC/CI set-VCP packet",
+     "kind": "scrive",
+     "cite": "MonitorControl/Support/Arm64DDC.swift:103",
+     "has": "IOAVServiceWriteI2C(service"
+    },
+    {
+     "from": "Display manager",
+     "to": "Per-display settings",
+     "data": "value read from the display",
+     "kind": "scrive",
+     "cite": "MonitorControl/Model/OtherDisplay.swift:51",
+     "has": "self.savePref(currentValue, for: command)"
+    },
+    {
+     "from": "App lifecycle",
+     "to": "Menu bar menu",
+     "data": "menu rebuilt with the sliders of the detected displays",
+     "kind": "chiama",
+     "cite": "MonitorControl/Support/AppDelegate.swift:178",
+     "has": "menu.updateMenus()"
     }
    ]
   },
@@ -1200,19 +1373,30 @@
     "Display manager",
     "Per-display settings",
     "DDC/CI engine",
-    "External display"
+    "External display",
+    "App-wide settings",
+    "Media key tap"
    ],
    "entries": [
     {
      "node": "Mac",
      "kind": "evento del sistema operativo",
      "what": "screens did wake or system did wake notification"
+    },
+    {
+     "node": "Mac",
+     "kind": "evento del sistema operativo",
+     "what": "screens did sleep or system will sleep notification"
     }
    ],
    "effects": [
     {
      "node": "External display",
      "what": "the saved values are written back"
+    },
+    {
+     "node": "Media key tap",
+     "what": "the keys go back to macOS during sleep and to the app after the wake"
     }
    ],
    "arrows": [
@@ -1227,7 +1411,7 @@
     {
      "from": "App lifecycle",
      "to": "Display manager",
-     "data": "restore other displays when the startup action is write",
+     "data": "restore contrast and brightness of the DDC displays, up to 10 times one second apart, when the startup action is write",
      "kind": "chiama",
      "cite": "MonitorControl/Support/AppDelegate.swift:242",
      "has": "DisplayManager.shared.restoreOtherDisplays()"
@@ -1237,8 +1421,8 @@
      "to": "Display manager",
      "data": "saved DDC value",
      "kind": "legge",
-     "cite": "MonitorControl/Model/OtherDisplay.swift:74",
-     "has": "func getDDCValueFromPrefs(_ command: Command) -> UInt16 {"
+     "cite": "MonitorControl/Model/OtherDisplay.swift:75",
+     "has": "self.readPrefAsFloat(for: command)"
     },
     {
      "from": "Display manager",
@@ -1255,6 +1439,38 @@
      "kind": "scrive",
      "cite": "MonitorControl/Support/IntelDDC.swift:172",
      "has": "IOI2CSendRequest("
+    },
+    {
+     "from": "App-wide settings",
+     "to": "App lifecycle",
+     "data": "startupAction, checked before each repetition",
+     "kind": "legge",
+     "cite": "MonitorControl/Support/AppDelegate.swift:238",
+     "has": "prefs.integer(forKey: PrefKey.startupAction.rawValue)"
+    },
+    {
+     "from": "App lifecycle",
+     "to": "Media key tap",
+     "data": "brightness and volume keys released at sleep",
+     "kind": "chiama",
+     "cite": "MonitorControl/Support/AppDelegate.swift:204",
+     "has": "self.updateMediaKeyTap()"
+    },
+    {
+     "from": "App lifecycle",
+     "to": "Display manager",
+     "data": "new match of the I2C services with the displays on Apple silicon",
+     "kind": "chiama",
+     "cite": "MonitorControl/Support/AppDelegate.swift:227",
+     "has": "DisplayManager.shared.updateArm64AVServices()"
+    },
+    {
+     "from": "App lifecycle",
+     "to": "Media key tap",
+     "data": "key tap started again after the wake",
+     "kind": "chiama",
+     "cite": "MonitorControl/Support/AppDelegate.swift:231",
+     "has": "self.updateMediaKeyTap()"
     }
    ]
   },
@@ -1313,6 +1529,14 @@
      "has": "PrefKey.enableBrightnessSync.rawValue"
     },
     {
+     "from": "App lifecycle",
+     "to": "Display manager",
+     "data": "brightness of every other display moved by the same delta",
+     "kind": "chiama",
+     "cite": "MonitorControl/Support/AppDelegate.swift:269",
+     "has": "targetDisplay.setBrightness(newValue)"
+    },
+    {
      "from": "Display manager",
      "to": "DDC/CI engine",
      "data": "target display brightness plus the delta",
@@ -1332,7 +1556,7 @@
      "from": "App lifecycle",
      "to": "Menu bar menu",
      "data": "new slider value of the target display",
-     "kind": "scrive",
+     "kind": "chiama",
      "cite": "MonitorControl/Support/AppDelegate.swift:271",
      "has": "slider.setValue(newValue, displayID: targetDisplay.identifier)"
     }
@@ -1349,7 +1573,8 @@
     "Display manager",
     "Software dimming",
     "Mac",
-    "Per-display settings"
+    "Per-display settings",
+    "App-wide settings"
    ],
    "entries": [
     {
@@ -1386,7 +1611,7 @@
      "to": "Software dimming",
      "data": "avoidGamma choice",
      "kind": "legge",
-     "cite": "MonitorControl/Model/Display.swift:231",
+     "cite": "MonitorControl/Model/Display.swift:243",
      "has": "self.readPrefAsBool(key: .avoidGamma)"
     },
     {
@@ -1394,7 +1619,7 @@
      "to": "Mac",
      "data": "scaled gamma table",
      "kind": "scrive",
-     "cite": "MonitorControl/Model/Display.swift:237",
+     "cite": "MonitorControl/Model/Display.swift:251",
      "has": "CGSetDisplayTransferByTable(self.identifier"
     },
     {
@@ -1404,6 +1629,38 @@
      "kind": "scrive",
      "cite": "MonitorControl/Model/Display.swift:215",
      "has": "self.savePref(brightnessValue, key: .SwBrightness)"
+    },
+    {
+     "from": "App-wide settings",
+     "to": "Display manager",
+     "data": "whether hardware and software dimming are combined",
+     "kind": "legge",
+     "cite": "MonitorControl/Model/OtherDisplay.swift:337",
+     "has": "PrefKey.disableCombinedBrightness.rawValue"
+    },
+    {
+     "from": "App-wide settings",
+     "to": "Software dimming",
+     "data": "allowZeroSwBrightness: the darkest level is 0 or 15 percent",
+     "kind": "legge",
+     "cite": "MonitorControl/Model/Display.swift:202",
+     "has": "PrefKey.allowZeroSwBrightness.rawValue"
+    },
+    {
+     "from": "Software dimming",
+     "to": "Display manager",
+     "data": "opacity of the shade, for a virtual display or when gamma tables are avoided",
+     "kind": "chiama",
+     "cite": "MonitorControl/Model/Display.swift:245",
+     "has": "DisplayManager.shared.setShadeAlpha(value: 1 - newValue"
+    },
+    {
+     "from": "Display manager",
+     "to": "Mac",
+     "data": "opacity of the black shade window over the display",
+     "kind": "scrive",
+     "cite": "MonitorControl/Support/DisplayManager.swift:157",
+     "has": "shade.contentView?.alphaValue = CGFloat(value)"
     }
    ]
   },
@@ -1492,7 +1749,7 @@
     {
      "from": "App-wide settings",
      "to": "Updater",
-     "data": "beta channel choice",
+     "data": "isBetaChannel preference, false unless it is set outside the app",
      "kind": "legge",
      "cite": "MonitorControl/Support/UpdaterDelegate.swift:8",
      "has": "prefs.bool(forKey: PrefKey.isBetaChannel.rawValue)"
@@ -1528,7 +1785,8 @@
     "App lifecycle",
     "Mac",
     "Login helper",
-    "MonitorControl app"
+    "MonitorControl app",
+    "Displays settings pane"
    ],
    "entries": [
     {
@@ -1545,6 +1803,11 @@
      "node": "Mac",
      "kind": "evento del sistema operativo",
      "what": "the user logs in"
+    },
+    {
+     "node": "Displays settings pane",
+     "kind": "controllo dell'interfaccia",
+     "what": "longer delay checkbox, confirmed in the alert"
     }
    ],
    "effects": [
@@ -1601,6 +1864,30 @@
      "kind": "attiva",
      "cite": "MonitorControlHelper/main.swift:16",
      "has": "NSWorkspace.shared.launchApplication(path)"
+    },
+    {
+     "from": "User",
+     "to": "Main settings pane",
+     "data": "start at login toggle",
+     "kind": "attiva",
+     "cite": "MonitorControl/View Controllers/Preferences/MainPrefsViewController.swift:72",
+     "has": "@IBAction func startAtLoginClicked(_ sender: NSButton) {"
+    },
+    {
+     "from": "Mac",
+     "to": "Main settings pane",
+     "data": "whether the helper is registered as a login item",
+     "kind": "legge",
+     "cite": "MonitorControl/View Controllers/Preferences/MainPrefsViewController.swift:56",
+     "has": "SMCopyAllJobDictionaries(kSMDomainUserLaunchd)"
+    },
+    {
+     "from": "Displays settings pane",
+     "to": "App lifecycle",
+     "data": "start at login turned off when the person accepts the longer DDC delay",
+     "kind": "chiama",
+     "cite": "MonitorControl/View Controllers/Preferences/DisplaysPrefsCellView.swift:121",
+     "has": "app.setStartAtLogin(enabled: false)"
     }
    ]
   },
@@ -1634,6 +1921,10 @@
     {
      "node": "Mac",
      "what": "the system Accessibility prompt is shown"
+    },
+    {
+     "node": "Media key tap",
+     "what": "the media keys are intercepted once the permission is given"
     }
    ],
    "arrows": [
@@ -1684,6 +1975,22 @@
      "kind": "chiama",
      "cite": "MonitorControl/Support/MediaKeyTapManager.swift:218",
      "has": "AXIsProcessTrustedWithOptions(options)"
+    },
+    {
+     "from": "Mac",
+     "to": "App lifecycle",
+     "data": "accessibility settings changed",
+     "kind": "attiva",
+     "cite": "MonitorControl/Support/AppDelegate.swift:197",
+     "has": "NSNotification.Name.accessibilityApi.rawValue"
+    },
+    {
+     "from": "App lifecycle",
+     "to": "Media key tap",
+     "data": "event tap started again with the new permission",
+     "kind": "chiama",
+     "cite": "MonitorControl/Support/AppDelegate.swift:317",
+     "has": "self.mediaKeyTap.updateMediaKeyTap()"
     }
    ]
   },
@@ -1760,7 +2067,8 @@
     "User",
     "Displays settings pane",
     "Per-display settings",
-    "Display manager"
+    "Display manager",
+    "App lifecycle"
    ],
    "entries": [
     {
@@ -1807,6 +2115,22 @@
      "kind": "legge",
      "cite": "MonitorControl/Model/OtherDisplay.swift:262",
      "has": "PrefKey.forceSw.rawValue + self.prefsId"
+    },
+    {
+     "from": "Displays settings pane",
+     "to": "App lifecycle",
+     "data": "displays configured again after a control method change",
+     "kind": "chiama",
+     "cite": "MonitorControl/View Controllers/Preferences/DisplaysPrefsCellView.swift:158",
+     "has": "app.configure()"
+    },
+    {
+     "from": "App lifecycle",
+     "to": "Display manager",
+     "data": "configure displays",
+     "kind": "chiama",
+     "cite": "MonitorControl/Support/AppDelegate.swift:160",
+     "has": "DisplayManager.shared.configureDisplays()"
     }
    ]
   },
@@ -1923,6 +2247,14 @@
      "kind": "stessa informazione",
      "cite": "MonitorControl.xcodeproj/project.pbxproj:581",
      "has": "Print CFBundleShortVersionString"
+    },
+    {
+     "from": "Xcode project and build scripts",
+     "to": "MonitorControl app",
+     "data": "MonitorControlHelper.app copied into Contents/Library/LoginItems of the app bundle",
+     "kind": "scrive",
+     "cite": "MonitorControl.xcodeproj/project.pbxproj:70",
+     "has": "MonitorControlHelper.app in [Login] Copy Helper to start at Login"
     }
    ]
   },
@@ -1986,6 +2318,875 @@
      "has": "graphs/contributors"
     }
    ]
+  },
+  {
+   "name": "Choose media keys or custom shortcuts for brightness and volume",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "User",
+    "Keyboard settings pane",
+    "App-wide settings",
+    "App lifecycle",
+    "Custom keyboard shortcuts",
+    "Media key tap"
+   ],
+   "entries": [
+    {
+     "node": "Keyboard settings pane",
+     "kind": "controllo dell'interfaccia",
+     "what": "keyboard brightness or keyboard volume popup"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Media key tap",
+     "what": "only the chosen Apple keys are intercepted"
+    },
+    {
+     "node": "Custom keyboard shortcuts",
+     "what": "the hot keys of brightness or volume are enabled or disabled"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Keyboard settings pane",
+     "data": "media keys, custom shortcuts, both or none",
+     "kind": "attiva",
+     "cite": "MonitorControl/View Controllers/Preferences/KeyboardPrefsViewController.swift:225",
+     "has": "@IBAction func keyboardBrightness(_ sender: NSPopUpButton) {"
+    },
+    {
+     "from": "Keyboard settings pane",
+     "to": "App-wide settings",
+     "data": "keyboardBrightness choice",
+     "kind": "scrive",
+     "cite": "MonitorControl/View Controllers/Preferences/KeyboardPrefsViewController.swift:226",
+     "has": "forKey: PrefKey.keyboardBrightness.rawValue"
+    },
+    {
+     "from": "Keyboard settings pane",
+     "to": "App lifecycle",
+     "data": "menus and keys update",
+     "kind": "chiama",
+     "cite": "MonitorControl/View Controllers/Preferences/KeyboardPrefsViewController.swift:227",
+     "has": "app.updateMenusAndKeys()"
+    },
+    {
+     "from": "App lifecycle",
+     "to": "Custom keyboard shortcuts",
+     "data": "hot key registrations update",
+     "kind": "chiama",
+     "cite": "MonitorControl/Support/AppDelegate.swift:179",
+     "has": "self.keyboardShortcuts.updateRegistrations()"
+    },
+    {
+     "from": "App-wide settings",
+     "to": "Custom keyboard shortcuts",
+     "data": "keyboardBrightness choice",
+     "kind": "legge",
+     "cite": "MonitorControl/Support/KeyboardShortcutsManager.swift:63",
+     "has": "PrefKey.keyboardBrightness.rawValue"
+    },
+    {
+     "from": "App lifecycle",
+     "to": "Media key tap",
+     "data": "event tap update",
+     "kind": "chiama",
+     "cite": "MonitorControl/Support/AppDelegate.swift:317",
+     "has": "self.mediaKeyTap.updateMediaKeyTap()"
+    },
+    {
+     "from": "App-wide settings",
+     "to": "Media key tap",
+     "data": "keyboardBrightness choice",
+     "kind": "legge",
+     "cite": "MonitorControl/Support/MediaKeyTapManager.swift:150",
+     "has": "PrefKey.keyboardBrightness.rawValue"
+    }
+   ]
+  },
+  {
+   "name": "Customize the menu bar icon and menu",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "User",
+    "Menu & Sliders settings pane",
+    "App-wide settings",
+    "App lifecycle",
+    "Menu bar menu"
+   ],
+   "entries": [
+    {
+     "node": "Menu & Sliders settings pane",
+     "kind": "controllo dell'interfaccia",
+     "what": "menu icon popup, or one of the other menu and slider options"
+    },
+    {
+     "node": "App lifecycle",
+     "kind": "evento del sistema operativo",
+     "what": "the status item becomes hidden because the person removed it"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Menu bar menu",
+     "what": "the menu is rebuilt and its icon is shown or hidden"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Menu & Sliders settings pane",
+     "data": "menu icon choice",
+     "kind": "attiva",
+     "cite": "MonitorControl/View Controllers/Preferences/MenuslidersPrefsViewController.swift:108",
+     "has": "@IBAction func icon(_ sender: NSPopUpButton) {"
+    },
+    {
+     "from": "Menu & Sliders settings pane",
+     "to": "App-wide settings",
+     "data": "menuIcon choice",
+     "kind": "scrive",
+     "cite": "MonitorControl/View Controllers/Preferences/MenuslidersPrefsViewController.swift:109",
+     "has": "forKey: PrefKey.menuIcon.rawValue"
+    },
+    {
+     "from": "Menu & Sliders settings pane",
+     "to": "App lifecycle",
+     "data": "menus and keys update",
+     "kind": "chiama",
+     "cite": "MonitorControl/View Controllers/Preferences/MenuslidersPrefsViewController.swift:110",
+     "has": "app.updateMenusAndKeys()"
+    },
+    {
+     "from": "App lifecycle",
+     "to": "Menu bar menu",
+     "data": "menu rebuild",
+     "kind": "chiama",
+     "cite": "MonitorControl/Support/AppDelegate.swift:178",
+     "has": "menu.updateMenus()"
+    },
+    {
+     "from": "App-wide settings",
+     "to": "Menu bar menu",
+     "data": "menuIcon choice: always, only with an external display, only with a slider, or never",
+     "kind": "legge",
+     "cite": "MonitorControl/Support/MenuHandler.swift:36",
+     "has": "PrefKey.menuIcon.rawValue"
+    },
+    {
+     "from": "Menu bar menu",
+     "to": "App lifecycle",
+     "data": "status item shown or hidden",
+     "kind": "chiama",
+     "cite": "MonitorControl/Support/MenuHandler.swift:48",
+     "has": "app.updateStatusItemVisibility(showIcon)"
+    },
+    {
+     "from": "User",
+     "to": "App lifecycle",
+     "data": "menu bar icon dragged out of the menu bar",
+     "kind": "attiva",
+     "cite": "MonitorControl/Support/AppDelegate.swift:198",
+     "has": "self.statusItem.observe("
+    },
+    {
+     "from": "App lifecycle",
+     "to": "App-wide settings",
+     "data": "menuIcon set to never when the person removed the icon",
+     "kind": "scrive",
+     "cite": "MonitorControl/Support/AppDelegate.swift:385",
+     "has": "prefs.set(MenuIcon.hide.rawValue"
+    },
+    {
+     "from": "App-wide settings",
+     "to": "Menu & Sliders settings pane",
+     "data": "changed menuIcon choice, shown again in the popup",
+     "kind": "legge",
+     "cite": "MonitorControl/View Controllers/Preferences/MenuslidersPrefsViewController.swift:217",
+     "has": "keyPath == PrefKey.menuIcon.rawValue"
+    }
+   ]
+  },
+  {
+   "name": "Open the Settings window from the menu or by opening the app again",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "User",
+    "Menu bar menu",
+    "App lifecycle",
+    "Mac",
+    "Settings window"
+   ],
+   "entries": [
+    {
+     "node": "Menu bar menu",
+     "kind": "controllo dell'interfaccia",
+     "what": "Settings menu item or icon"
+    },
+    {
+     "node": "Mac",
+     "kind": "evento del sistema operativo",
+     "what": "the app is opened again while it runs"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Settings window",
+     "what": "the window with the five panes is shown"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Menu bar menu",
+     "data": "Settings item",
+     "kind": "attiva",
+     "cite": "MonitorControl/Support/MenuHandler.swift:286",
+     "has": "#selector(app.prefsClicked)"
+    },
+    {
+     "from": "Menu bar menu",
+     "to": "App lifecycle",
+     "data": "open Settings",
+     "kind": "chiama",
+     "cite": "MonitorControl/Support/MenuHandler.swift:286",
+     "has": "#selector(app.prefsClicked)"
+    },
+    {
+     "from": "Mac",
+     "to": "App lifecycle",
+     "data": "reopen event, ignored when a workflow or shortcut app sends it",
+     "kind": "attiva",
+     "cite": "MonitorControl/Support/AppDelegate.swift:100",
+     "has": "func applicationShouldHandleReopen("
+    },
+    {
+     "from": "App lifecycle",
+     "to": "Settings window",
+     "data": "window shown",
+     "kind": "attiva",
+     "cite": "MonitorControl/Support/AppDelegate.swift:82",
+     "has": "self.settingsWindowController.show()"
+    }
+   ]
+  },
+  {
+   "name": "Quit the app and remove software dimming",
+   "area": "esercizio",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "User",
+    "Menu bar menu",
+    "App lifecycle",
+    "Menu & Sliders settings pane",
+    "Display manager",
+    "Software dimming",
+    "Mac"
+   ],
+   "entries": [
+    {
+     "node": "Menu bar menu",
+     "kind": "controllo dell'interfaccia",
+     "what": "Quit menu item or icon"
+    },
+    {
+     "node": "Menu & Sliders settings pane",
+     "kind": "controllo dell'interfaccia",
+     "what": "Quit application button"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Mac",
+     "what": "the displays go back to full software brightness, the saved value stays as it was and the app ends"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Menu bar menu",
+     "data": "Quit item",
+     "kind": "attiva",
+     "cite": "MonitorControl/Support/MenuHandler.swift:290",
+     "has": "#selector(app.quitClicked)"
+    },
+    {
+     "from": "Menu bar menu",
+     "to": "App lifecycle",
+     "data": "quit",
+     "kind": "chiama",
+     "cite": "MonitorControl/Support/MenuHandler.swift:290",
+     "has": "#selector(app.quitClicked)"
+    },
+    {
+     "from": "Menu & Sliders settings pane",
+     "to": "App lifecycle",
+     "data": "quit",
+     "kind": "chiama",
+     "cite": "MonitorControl/View Controllers/Preferences/MenuslidersPrefsViewController.swift:121",
+     "has": "NSApplication.shared.terminate(self)"
+    },
+    {
+     "from": "App lifecycle",
+     "to": "Display manager",
+     "data": "reset of software brightness on all displays without saving it",
+     "kind": "chiama",
+     "cite": "MonitorControl/Support/AppDelegate.swift:110",
+     "has": "resetSwBrightnessForAllDisplays(noPrefSave: true)"
+    },
+    {
+     "from": "Display manager",
+     "to": "Software dimming",
+     "data": "software brightness 1",
+     "kind": "chiama",
+     "cite": "MonitorControl/Support/DisplayManager.swift:366",
+     "has": "otherDisplay.setSwBrightness(1, smooth: async, noPrefSave: noPrefSave)"
+    },
+    {
+     "from": "Software dimming",
+     "to": "Mac",
+     "data": "default gamma table",
+     "kind": "scrive",
+     "cite": "MonitorControl/Model/Display.swift:251",
+     "has": "CGSetDisplayTransferByTable(self.identifier"
+    }
+   ]
+  },
+  {
+   "name": "Discard saved settings at launch in safe mode or after an incompatible version",
+   "area": "esercizio",
+   "types": [
+    "operativo",
+    "dati"
+   ],
+   "nodes": [
+    "Keyboard",
+    "App lifecycle",
+    "App-wide settings",
+    "User",
+    "App preferences",
+    "Display manager"
+   ],
+   "entries": [
+    {
+     "node": "App lifecycle",
+     "kind": "avvio di un processo",
+     "what": "launch with Shift held down, or with settings of an incompatible build"
+    }
+   ],
+   "effects": [
+    {
+     "node": "App preferences",
+     "what": "the defaults domain of the app is removed and starts again from the defaults"
+    },
+    {
+     "node": "Display manager",
+     "what": "in safe mode no DDC value is read or restored"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Keyboard",
+     "to": "App lifecycle",
+     "data": "Shift key held at launch",
+     "kind": "legge",
+     "cite": "MonitorControl/Support/AppDelegate.swift:368",
+     "has": "NSEvent.ModifierFlags.shift"
+    },
+    {
+     "from": "App-wide settings",
+     "to": "App lifecycle",
+     "data": "build number of the last run",
+     "kind": "legge",
+     "cite": "MonitorControl/Support/AppDelegate.swift:116",
+     "has": "PrefKey.buildNumber.rawValue"
+    },
+    {
+     "from": "App lifecycle",
+     "to": "User",
+     "data": "alert saying that the default settings are loaded again",
+     "kind": "trasferisce",
+     "cite": "MonitorControl/Support/AppDelegate.swift:122",
+     "has": "alert.runModal()"
+    },
+    {
+     "from": "App lifecycle",
+     "to": "App preferences",
+     "data": "removal of the app defaults domain",
+     "kind": "scrive",
+     "cite": "MonitorControl/Support/AppDelegate.swift:124",
+     "has": "prefs.removePersistentDomain(forName: bundleID)"
+    },
+    {
+     "from": "App lifecycle",
+     "to": "App-wide settings",
+     "data": "current build number and first-run defaults",
+     "kind": "scrive",
+     "cite": "MonitorControl/Support/AppDelegate.swift:126",
+     "has": "prefs.set(currentBuildNumber, forKey: PrefKey.buildNumber.rawValue)"
+    },
+    {
+     "from": "App lifecycle",
+     "to": "Display manager",
+     "data": "safe mode flag that blocks the DDC reads",
+     "kind": "trasferisce",
+     "cite": "MonitorControl/Model/OtherDisplay.swift:105",
+     "has": "!app.safeMode"
+    }
+   ]
+  },
+  {
+   "name": "Detect another app that changes the gamma table",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "tecnico"
+   ],
+   "nodes": [
+    "Display manager",
+    "Software dimming",
+    "Mac",
+    "Per-display settings",
+    "User"
+   ],
+   "entries": [
+    {
+     "node": "Display manager",
+     "kind": "cambio di un dato",
+     "what": "brightness set on a non-Apple display"
+    }
+   ],
+   "effects": [
+    {
+     "node": "User",
+     "what": "after three detections an alert asks to quit the other app or to stop using gamma"
+    },
+    {
+     "node": "Per-display settings",
+     "what": "avoidGamma is set on every non-Apple display when the user chooses it"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Display manager",
+     "to": "Software dimming",
+     "data": "gamma interference check before each brightness change",
+     "kind": "chiama",
+     "cite": "MonitorControl/Model/OtherDisplay.swift:330",
+     "has": "self.checkGammaInterference()"
+    },
+    {
+     "from": "Mac",
+     "to": "Software dimming",
+     "data": "current gamma transfer table",
+     "kind": "legge",
+     "cite": "MonitorControl/Model/Display.swift:278",
+     "has": "CGGetDisplayTransferByTable(self.identifier, 256"
+    },
+    {
+     "from": "Per-display settings",
+     "to": "Software dimming",
+     "data": "SwBrightness last set by the app",
+     "kind": "legge",
+     "cite": "MonitorControl/Model/Display.swift:292",
+     "has": "self.readPrefAsFloat(key: .SwBrightness)"
+    },
+    {
+     "from": "Software dimming",
+     "to": "Mac",
+     "data": "gamma table at full software brightness",
+     "kind": "scrive",
+     "cite": "MonitorControl/Model/Display.swift:251",
+     "has": "CGSetDisplayTransferByTable(self.identifier"
+    },
+    {
+     "from": "Software dimming",
+     "to": "User",
+     "data": "alert that another app seems to change brightness or colors",
+     "kind": "trasferisce",
+     "cite": "MonitorControl/Model/Display.swift:306",
+     "has": "alert.runModal()"
+    },
+    {
+     "from": "Software dimming",
+     "to": "Per-display settings",
+     "data": "avoidGamma, so that a shade window replaces the gamma table",
+     "kind": "scrive",
+     "cite": "MonitorControl/Model/Display.swift:310",
+     "has": "otherDisplay.savePref(true, key: .avoidGamma)"
+    }
+   ]
+  },
+  {
+   "name": "Follow the default audio output device",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "operativo"
+   ],
+   "nodes": [
+    "Mac",
+    "App lifecycle",
+    "Media key tap",
+    "Display manager",
+    "Per-display settings"
+   ],
+   "entries": [
+    {
+     "node": "Mac",
+     "kind": "evento del sistema operativo",
+     "what": "the default audio output device changed"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Media key tap",
+     "what": "the volume keys are intercepted only when macOS cannot set the volume of the device or, with the audio device name matching option, when a DDC display matches its name"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Mac",
+     "to": "App lifecycle",
+     "data": "default output device change",
+     "kind": "attiva",
+     "cite": "MonitorControl/Support/AppDelegate.swift:191",
+     "has": "Notification.Name.defaultOutputDeviceChanged"
+    },
+    {
+     "from": "App lifecycle",
+     "to": "Media key tap",
+     "data": "event tap update",
+     "kind": "chiama",
+     "cite": "MonitorControl/Support/AppDelegate.swift:317",
+     "has": "self.mediaKeyTap.updateMediaKeyTap()"
+    },
+    {
+     "from": "Mac",
+     "to": "Media key tap",
+     "data": "default output device and whether it has its own volume",
+     "kind": "legge",
+     "cite": "MonitorControl/Support/MediaKeyTapManager.swift:176",
+     "has": "defaultAudioDevice.canSetVirtualMainVolume(scope: .output)"
+    },
+    {
+     "from": "Media key tap",
+     "to": "Display manager",
+     "data": "device name to match with the displays",
+     "kind": "chiama",
+     "cite": "MonitorControl/Support/MediaKeyTapManager.swift:173",
+     "has": "DisplayManager.shared.updateAudioControlTargetDisplays(deviceName: defaultAudioDevice.name)"
+    },
+    {
+     "from": "Per-display settings",
+     "to": "Display manager",
+     "data": "audio device name override",
+     "kind": "legge",
+     "cite": "MonitorControl/Support/DisplayManager.swift:227",
+     "has": "readPrefAsString(key: .audioDeviceNameOverride)"
+    }
+   ]
+  },
+  {
+   "name": "Step only the built-in or only the external displays with Control and a brightness key",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "hardware"
+   ],
+   "nodes": [
+    "Keyboard",
+    "Media key tap",
+    "Display manager",
+    "Apple display",
+    "DDC/CI engine",
+    "External display",
+    "OSD presenter",
+    "Mac"
+   ],
+   "entries": [
+    {
+     "node": "Keyboard",
+     "kind": "evento hardware",
+     "what": "Control + brightness key, or Control + Command + brightness key"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Apple display",
+     "what": "with Control only the built-in display changes"
+    },
+    {
+     "node": "External display",
+     "what": "with Control and Command every external display changes"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Keyboard",
+     "to": "Media key tap",
+     "data": "Control + brightness key",
+     "kind": "attiva",
+     "cite": "MonitorControl/Support/MediaKeyTapManager.swift:37",
+     "has": "isPressed, isControl, !isOption"
+    },
+    {
+     "from": "Media key tap",
+     "to": "Display manager",
+     "data": "step of the built-in display",
+     "kind": "chiama",
+     "cite": "MonitorControl/Support/MediaKeyTapManager.swift:65",
+     "has": "internalDisplay.stepBrightness(isUp: isUp"
+    },
+    {
+     "from": "Media key tap",
+     "to": "Display manager",
+     "data": "step of every external display, Apple ones included",
+     "kind": "chiama",
+     "cite": "MonitorControl/Support/MediaKeyTapManager.swift:58",
+     "has": "otherDisplay.stepBrightness(isUp: isUp"
+    },
+    {
+     "from": "Display manager",
+     "to": "Apple display",
+     "data": "brightness 0 to 1",
+     "kind": "scrive",
+     "cite": "MonitorControl/Model/AppleDisplay.swift:28",
+     "has": "DisplayServicesSetBrightness(self.identifier, value)"
+    },
+    {
+     "from": "Display manager",
+     "to": "DDC/CI engine",
+     "data": "VCP brightness code and value",
+     "kind": "chiama",
+     "cite": "MonitorControl/Model/OtherDisplay.swift:413",
+     "has": "Arm64DDC.write(service: self.arm64avService, command: controlCode"
+    },
+    {
+     "from": "DDC/CI engine",
+     "to": "External display",
+     "data": "DDC/CI set-VCP packet over I2C",
+     "kind": "scrive",
+     "cite": "MonitorControl/Support/Arm64DDC.swift:103",
+     "has": "IOAVServiceWriteI2C(service"
+    },
+    {
+     "from": "Display manager",
+     "to": "OSD presenter",
+     "data": "brightness level to show",
+     "kind": "chiama",
+     "cite": "MonitorControl/Model/Display.swift:100",
+     "has": "OSDUtils.showOsd(displayID: self.identifier, command: .brightness"
+    },
+    {
+     "from": "OSD presenter",
+     "to": "Mac",
+     "data": "OSD image and filled chiclets",
+     "kind": "chiama",
+     "cite": "MonitorControl/Support/OSDUtils.swift:38",
+     "has": "manager.showImage(osdImage.rawValue"
+    }
+   ]
+  },
+  {
+   "name": "Step external display contrast with Control, Option, Command and a brightness key",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "hardware"
+   ],
+   "nodes": [
+    "Keyboard",
+    "Media key tap",
+    "Display manager",
+    "DDC/CI engine",
+    "External display",
+    "OSD presenter",
+    "Mac",
+    "Per-display settings"
+   ],
+   "entries": [
+    {
+     "node": "Keyboard",
+     "kind": "evento hardware",
+     "what": "brightness key pressed with Control, Option and Command"
+    }
+   ],
+   "effects": [
+    {
+     "node": "External display",
+     "what": "the monitor contrast changes"
+    },
+    {
+     "node": "Mac",
+     "what": "the contrast OSD appears"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Keyboard",
+     "to": "Media key tap",
+     "data": "brightness key event with the three modifiers",
+     "kind": "attiva",
+     "cite": "MonitorControl/Support/MediaKeyTapManager.swift:30",
+     "has": "isControl && isOption && isCommand"
+    },
+    {
+     "from": "Media key tap",
+     "to": "Display manager",
+     "data": "step contrast up or down on each affected external display",
+     "kind": "chiama",
+     "cite": "MonitorControl/Support/MediaKeyTapManager.swift:114",
+     "has": "otherDisplay.stepContrast(isUp: mediaKey == .brightnessUp"
+    },
+    {
+     "from": "Display manager",
+     "to": "DDC/CI engine",
+     "data": "contrast VCP code and converted value",
+     "kind": "chiama",
+     "cite": "MonitorControl/Model/OtherDisplay.swift:210",
+     "has": "self.writeDDCValues(command: .contrast"
+    },
+    {
+     "from": "DDC/CI engine",
+     "to": "External display",
+     "data": "DDC/CI set-VCP packet over I2C",
+     "kind": "scrive",
+     "cite": "MonitorControl/Support/Arm64DDC.swift:103",
+     "has": "IOAVServiceWriteI2C(service"
+    },
+    {
+     "from": "Display manager",
+     "to": "OSD presenter",
+     "data": "contrast level to show",
+     "kind": "chiama",
+     "cite": "MonitorControl/Model/OtherDisplay.swift:212",
+     "has": "OSDUtils.showOsd(displayID: self.identifier, command: .contrast"
+    },
+    {
+     "from": "OSD presenter",
+     "to": "Mac",
+     "data": "OSD image and filled chiclets",
+     "kind": "chiama",
+     "cite": "MonitorControl/Support/OSDUtils.swift:38",
+     "has": "manager.showImage(osdImage.rawValue"
+    },
+    {
+     "from": "Display manager",
+     "to": "Per-display settings",
+     "data": "new contrast of the display",
+     "kind": "scrive",
+     "cite": "MonitorControl/Model/OtherDisplay.swift:214",
+     "has": "self.savePref(contrastOSDValue, for: .contrast)"
+    }
+   ]
+  },
+  {
+   "name": "Open the macOS Displays or Sound settings with Option and a media key",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Keyboard",
+    "Media key tap",
+    "Mac"
+   ],
+   "entries": [
+    {
+     "node": "Keyboard",
+     "kind": "evento hardware",
+     "what": "Option + brightness, volume or mute key"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Mac",
+     "what": "the Displays or Sound pane of the system settings opens"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Keyboard",
+     "to": "Media key tap",
+     "data": "Option + media key",
+     "kind": "attiva",
+     "cite": "MonitorControl/Support/MediaKeyTapManager.swift:26",
+     "has": "self.handleOpenPrefPane(mediaKey: mediaKey"
+    },
+    {
+     "from": "Media key tap",
+     "to": "Mac",
+     "data": "Displays preference pane; the volume keys open the Sound one",
+     "kind": "chiama",
+     "cite": "MonitorControl/Support/MediaKeyTapManager.swift:198",
+     "has": "NSWorkspace.shared.open(URL(fileURLWithPath: \"/System/Library/PreferencePanes/Displays.prefPane\"))"
+    }
+   ]
+  },
+  {
+   "name": "Fetch the pinned Swift packages from GitHub",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Developer",
+    "Xcode project and build scripts",
+    "GitHub"
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "comando",
+     "what": "the project is opened in Xcode, or xcodebuild resolves its packages"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Xcode project and build scripts",
+     "what": "the package sources are ready to be built into the app"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Xcode project and build scripts",
+     "data": "project opened in Xcode",
+     "kind": "attiva",
+     "cite": "README.md:120",
+     "has": "open the `MonitorControl.xcodeproj` with Xcode"
+    },
+    {
+     "from": "Xcode project and build scripts",
+     "to": "GitHub",
+     "data": "clone of the package repositories",
+     "kind": "chiama",
+     "cite": "MonitorControl.xcodeproj/project.pbxproj:1047",
+     "has": "https://github.com/MonitorControl/MediaKeyTap"
+    },
+    {
+     "from": "GitHub",
+     "to": "Xcode project and build scripts",
+     "data": "package sources at the revisions of Package.resolved",
+     "kind": "trasferisce",
+     "cite": "MonitorControl.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved:7",
+     "has": "https://github.com/MonitorControl/MediaKeyTap"
+    }
+   ]
   }
  ],
  "areas": [
@@ -2045,6 +3246,10 @@
   {
    "what": "Release packaging and the publication of appcast2.xml",
    "why": "no release script or workflow is committed; the feed is served from monitorcontrol.app"
+  },
+  {
+   "what": "Whether Dependabot and the stale-issue bot act on the repository, so the Repository automation node is in no flow",
+   "why": "GitHub reads .github/dependabot.yml, while the file here is .github/.dependabot.yml and no workflow exists for its github-actions ecosystem; .github/stale.yml takes effect only if the Probot Stale app is installed on the repository, which no file records"
   }
  ]
 }

@@ -3,7 +3,7 @@
  "root": "lipgloss-lib",
  "scope": "sistema",
  "commit": "22b09d7f356617c2ed6f9fa8a4bdd697c04effef",
- "made": "2026-12-02",
+ "made": "2026-12-23",
  "nodes": [
   {
    "name": "Lip Gloss",
@@ -35,14 +35,37 @@
     "table",
     "list",
     "tree",
-    "writer.go"
+    "writer.go",
+    "compat",
+    "layer.go",
+    "canvas.go",
+    "color.go",
+    "blending.go",
+    "query.go",
+    "terminal.go",
+    "wrap.go",
+    "set.go",
+    "get.go",
+    "unset.go",
+    "borders.go",
+    "align.go",
+    "size.go",
+    "position.go",
+    "whitespace.go",
+    "terminal_unix.go",
+    "terminal_windows.go",
+    "ranges.go",
+    "runes.go",
+    "ansi_windows.go",
+    "ansi_unix.go",
+    "lipgloss.go"
    ],
    "inside": "Lip Gloss"
   },
   {
    "name": "Style rendering",
    "type": "funzionalità",
-   "what": "Applies a style to one or more strings.",
+   "what": "Applies a style to one or more strings: wrapping, text attributes, padding, size, alignment, borders and margins.",
    "proof": [
     {
      "at": "style.go:268",
@@ -53,13 +76,15 @@
    "members": [
     "style.go",
     "set.go",
-    "color.go"
+    "get.go",
+    "unset.go",
+    "borders.go"
    ]
   },
   {
    "name": "Block layout",
    "type": "funzionalità",
-   "what": "Aligns and joins rendered text blocks in two dimensions.",
+   "what": "Aligns, joins, places and measures rendered text blocks in two dimensions.",
    "proof": [
     {
      "at": "join.go:28",
@@ -70,13 +95,15 @@
    "members": [
     "join.go",
     "align.go",
-    "size.go"
+    "size.go",
+    "position.go",
+    "whitespace.go"
    ]
   },
   {
    "name": "Table rendering",
    "type": "funzionalità",
-   "what": "Builds and renders styled tables from structured entries.",
+   "what": "Builds and renders styled tables: column widths, wrapping, borders and the rows that fit the height.",
    "proof": [
     {
      "at": "table/table.go:402",
@@ -91,7 +118,7 @@
   {
    "name": "Color-adapting writer",
    "type": "funzionalità",
-   "what": "Writes output through a color-profile-aware stdout writer.",
+   "what": "Prints to stdout or to a given writer with the colors that the output supports, or returns such a text.",
    "proof": [
     {
      "at": "writer.go:14",
@@ -106,7 +133,7 @@
   {
    "name": "Test and coverage automation",
    "type": "altro",
-   "what": "Runs Go tests and coverage jobs.",
+   "what": "Runs the Go tests, the coverage upload, the shared build and the lint.",
    "proof": [
     {
      "at": "Taskfile.yaml:14",
@@ -115,29 +142,32 @@
    ],
    "members": [
     "Taskfile.yaml",
-    ".github/workflows"
+    ".golangci.yml",
+    ".github/workflows/coverage.yml",
+    ".github/workflows/build.yml",
+    ".github/workflows/lint.yml"
    ],
    "inside": "Lip Gloss"
   },
   {
    "name": "Calling Go application",
    "type": "attore",
-   "what": "Embeds Lip Gloss or runs an example in a terminal.",
+   "what": "Program that imports Lip Gloss and calls its functions.",
    "proof": [
     {
-     "at": "examples/layout/main.go:36",
-     "has": "func main()"
+     "at": "README.md:18",
+     "has": "import \"charm.land/lipgloss/v2\""
     }
    ],
    "position": "external"
   },
   {
-   "name": "Terminal output",
+   "name": "Terminal",
    "type": "dispositivo",
-   "what": "Receives formatted output strings.",
+   "what": "Shows the styled text, answers the background color query and sends the keys and the mouse to the interactive examples.",
    "proof": [
     {
-     "at": "writer.go:25",
+     "at": "writer.go:27",
      "has": "fmt.Fprintln(Writer"
     }
    ],
@@ -146,7 +176,7 @@
   {
    "name": "Github Actions",
    "type": "servizio o API",
-   "what": "Runs repository coverage workflow.",
+   "what": "Runs the coverage, build, lint, release and weekly sync workflows.",
    "proof": [
     {
      "at": ".github/workflows/coverage.yml:1",
@@ -156,8 +186,8 @@
    "position": "external",
    "registry": "github.actions",
    "family": "provider",
-   "role": "continuous integration",
-   "mode": "repository workflow"
+   "role": "continuous integration and release",
+   "mode": "repository workflows"
   },
   {
    "name": "Coveralls",
@@ -172,7 +202,388 @@
    "position": "external",
    "family": "provider",
    "role": "coverage reporting",
-   "mode": "CI upload"
+   "mode": "CI upload",
+   "registry": "coveralls"
+  },
+  {
+   "name": "Tree rendering",
+   "type": "funzionalità",
+   "what": "Renders nested nodes as a tree with branches, indentation and styles for each item.",
+   "proof": [
+    {
+     "at": "tree/tree.go:160",
+     "has": "func (t *Tree) String()"
+    }
+   ],
+   "members": [
+    "tree"
+   ],
+   "inside": "Lip Gloss library"
+  },
+  {
+   "name": "List rendering",
+   "type": "funzionalità",
+   "what": "Builds bulleted, numbered or custom lists on top of the tree package.",
+   "proof": [
+    {
+     "at": "list/list.go:50",
+     "has": "func New(items ...any) *List"
+    }
+   ],
+   "members": [
+    "list"
+   ],
+   "inside": "Lip Gloss library"
+  },
+  {
+   "name": "Layer compositor",
+   "type": "funzionalità",
+   "what": "Draws overlapping text layers on a cell canvas in z order and tells which layer is at a point.",
+   "proof": [
+    {
+     "at": "layer.go:206",
+     "has": "func NewCompositor"
+    }
+   ],
+   "members": [
+    "layer.go",
+    "canvas.go"
+   ],
+   "inside": "Lip Gloss library"
+  },
+  {
+   "name": "Colors and gradients",
+   "type": "funzionalità",
+   "what": "Reads hex and ANSI colors, chooses between light and dark, and lightens, darkens or blends colors.",
+   "proof": [
+    {
+     "at": "color.go:68",
+     "has": "func Color(s string) color.Color"
+    }
+   ],
+   "members": [
+    "color.go",
+    "blending.go"
+   ],
+   "inside": "Lip Gloss library"
+  },
+  {
+   "name": "Terminal background query",
+   "type": "funzionalità",
+   "what": "Asks the terminal for its background color and says whether it is dark.",
+   "proof": [
+    {
+     "at": "query.go:46",
+     "has": "func BackgroundColor"
+    }
+   ],
+   "members": [
+    "query.go",
+    "terminal.go",
+    "terminal_unix.go",
+    "terminal_windows.go"
+   ],
+   "inside": "Lip Gloss library"
+  },
+  {
+   "name": "Text wrapping and ranges",
+   "type": "funzionalità",
+   "what": "Wraps styled text without breaking styles and links, and restyles chosen parts of a string.",
+   "proof": [
+    {
+     "at": "wrap.go:12",
+     "has": "func Wrap"
+    }
+   ],
+   "members": [
+    "wrap.go",
+    "ranges.go",
+    "runes.go"
+   ],
+   "inside": "Lip Gloss library"
+  },
+  {
+   "name": "Adaptive colors of version 1",
+   "type": "funzionalità",
+   "what": "Compatibility package: colors that follow the background and the color profile found once, when the package is imported.",
+   "proof": [
+    {
+     "at": "compat/color.go:26",
+     "has": "func init()"
+    }
+   ],
+   "members": [
+    "compat"
+   ],
+   "inside": "Lip Gloss library"
+  },
+  {
+   "name": "Windows console colors",
+   "type": "funzionalità",
+   "what": "Turns on ANSI sequences in the legacy Windows console. On other systems the function does nothing.",
+   "proof": [
+    {
+     "at": "ansi_windows.go:15",
+     "has": "func EnableLegacyWindowsANSI"
+    }
+   ],
+   "members": [
+    "ansi_windows.go",
+    "ansi_unix.go"
+   ],
+   "inside": "Lip Gloss library"
+  },
+  {
+   "name": "Example programs",
+   "type": "applicazione",
+   "what": "Go programs of the examples module that print a layout, a list, a table, a tree or a gradient and exit.",
+   "proof": [
+    {
+     "at": "examples/go.mod:1",
+     "has": "module examples"
+    }
+   ],
+   "members": [
+    "examples"
+   ],
+   "inside": "Lip Gloss"
+  },
+  {
+   "name": "Interactive examples",
+   "type": "applicazione",
+   "what": "Five Bubble Tea programs that show gradients or a question until the person quits or answers.",
+   "proof": [
+    {
+     "at": "examples/color/bubbletea/main.go:153",
+     "has": "tea.NewProgram"
+    }
+   ],
+   "members": [
+    "examples/blending/border-blend-rotation",
+    "examples/blending/linear-1d/bubbletea",
+    "examples/blending/linear-2d/bubbletea",
+    "examples/color/bubbletea",
+    "examples/compat/bubbletea"
+   ],
+   "inside": "Example programs"
+  },
+  {
+   "name": "SSH example server",
+   "type": "applicazione",
+   "what": "Server on port 3456 that draws a styled block in the terminal of each SSH client.",
+   "proof": [
+    {
+     "at": "examples/ssh/main.go:134",
+     "has": "wish.NewServer"
+    }
+   ],
+   "members": [
+    "examples/ssh"
+   ],
+   "inside": "Example programs"
+  },
+  {
+   "name": "Release automation",
+   "type": "altro",
+   "what": "Hands the release of a version tag to the shared GoReleaser workflow.",
+   "proof": [
+    {
+     "at": ".github/workflows/release.yml:13",
+     "has": "goreleaser:"
+    }
+   ],
+   "members": [
+    ".github/workflows/release.yml",
+    ".goreleaser.yml"
+   ],
+   "inside": "Lip Gloss"
+  },
+  {
+   "name": "Weekly settings sync",
+   "type": "lavoro a orario",
+   "what": "Refreshes the Dependabot and lint settings from the shared repository every Sunday.",
+   "proof": [
+    {
+     "at": ".github/workflows/dependabot-sync.yml:4",
+     "has": "cron:"
+    }
+   ],
+   "members": [
+    ".github/workflows/dependabot-sync.yml",
+    ".github/workflows/lint-sync.yml",
+    ".github/dependabot.yml"
+   ],
+   "inside": "Lip Gloss"
+  },
+  {
+   "name": "Terminal user",
+   "type": "attore",
+   "what": "Runs the examples in a terminal and uses the keys and the mouse.",
+   "proof": [
+    {
+     "at": "examples/blending/linear-2d/bubbletea/main.go:103",
+     "has": "switch msg.String()"
+    }
+   ],
+   "position": "external"
+  },
+  {
+   "name": "SSH client",
+   "type": "attore",
+   "what": "Person who connects to the SSH example with a terminal.",
+   "proof": [
+    {
+     "at": "examples/ssh/main.go:144",
+     "has": "ssh localhost -p"
+    }
+   ],
+   "position": "external"
+  },
+  {
+   "name": "Maintainer",
+   "type": "attore",
+   "what": "Pushes to the repository and creates the version tags.",
+   "proof": [
+    {
+     "at": ".github/workflows/release.yml:6",
+     "has": "v*.*.*"
+    }
+   ],
+   "position": "external"
+  },
+  {
+   "name": "Working folder",
+   "type": "filesystem",
+   "what": "Folder from which the tree/files example starts. Its names become the branches of the tree.",
+   "proof": [
+    {
+     "at": "examples/tree/files/main.go:14",
+     "has": "os.ReadDir(path)"
+    }
+   ],
+   "position": "external"
+  },
+  {
+   "name": "SSH host key file",
+   "type": "filesystem",
+   "what": "Private key of the SSH example, in files whose name begins with ssh_example. Git ignores them.",
+   "proof": [
+    {
+     "at": "examples/ssh/main.go:137",
+     "has": "WithHostKeyPath"
+    }
+   ],
+   "position": "external"
+  },
+  {
+   "name": "GitHub",
+   "type": "servizio o API",
+   "what": "Hosts the repository, the releases and the pull requests.",
+   "proof": [
+    {
+     "at": ".github/workflows/dependabot-sync.yml:9",
+     "has": "pull-requests: write"
+    }
+   ],
+   "position": "external",
+   "registry": "github",
+   "family": "provider",
+   "role": "repository host and releases",
+   "mode": "workflows with a token"
+  },
+  {
+   "name": "Dependabot",
+   "type": "servizio o API",
+   "what": "Opens the monthly pull requests for Go modules and workflow actions.",
+   "proof": [
+    {
+     "at": ".github/dependabot.yml:4",
+     "has": "package-ecosystem: \"gomod\""
+    }
+   ],
+   "position": "external",
+   "registry": "dependabot",
+   "family": "provider",
+   "role": "dependency updates",
+   "mode": "rules of .github/dependabot.yml"
+  },
+  {
+   "name": "Charm shared workflows",
+   "type": "servizio o API",
+   "what": "Repository charmbracelet/meta, which holds the reusable workflows and the GoReleaser settings that this project uses.",
+   "proof": [
+    {
+     "at": ".github/workflows/release.yml:14",
+     "has": "charmbracelet/meta/.github/workflows/goreleaser.yml@main"
+    }
+   ],
+   "position": "external",
+   "family": "provider",
+   "role": "steps of build, lint, release and synchronization",
+   "mode": "reusable workflows and an included configuration, both from the branch main"
+  },
+  {
+   "name": "Docker Hub",
+   "type": "servizio o API",
+   "what": "Image registry. The release hands its credentials to the shared workflow.",
+   "proof": [
+    {
+     "at": ".github/workflows/release.yml:17",
+     "has": "docker_token"
+    }
+   ],
+   "position": "external",
+   "family": "provider",
+   "role": "image registry of the shared release",
+   "mode": "user name and token",
+   "registry": "docker-hub"
+  },
+  {
+   "name": "X",
+   "type": "servizio o API",
+   "what": "Social network. The release hands its credentials to the shared workflow.",
+   "proof": [
+    {
+     "at": ".github/workflows/release.yml:22",
+     "has": "twitter_access_token"
+    }
+   ],
+   "position": "external",
+   "family": "provider",
+   "role": "social channel of the shared release",
+   "mode": "keys and tokens",
+   "registry": "twitter"
+  },
+  {
+   "name": "Mastodon",
+   "type": "servizio o API",
+   "what": "Social network. The release hands its credentials to the shared workflow.",
+   "proof": [
+    {
+     "at": ".github/workflows/release.yml:26",
+     "has": "mastodon_access_token"
+    }
+   ],
+   "position": "external",
+   "family": "provider",
+   "role": "social channel of the shared release",
+   "mode": "client credentials and access token"
+  },
+  {
+   "name": "Discord",
+   "type": "servizio o API",
+   "what": "Chat service. The release hands its credentials to the shared workflow.",
+   "proof": [
+    {
+     "at": ".github/workflows/release.yml:27",
+     "has": "discord_webhook_id"
+    }
+   ],
+   "position": "external",
+   "family": "provider",
+   "role": "chat channel of the shared release",
+   "mode": "webhook",
+   "registry": "discord"
   }
  ],
  "flows": [
@@ -183,57 +594,100 @@
     "funzionale"
    ],
    "nodes": [
-    "Calling Go application",
+    "Terminal user",
+    "Example programs",
+    "Terminal",
     "Style rendering",
     "Block layout",
+    "Layer compositor",
     "Color-adapting writer",
-    "Terminal output"
+    "Terminal background query"
    ],
    "entries": [
     {
-     "node": "Calling Go application",
+     "node": "Terminal user",
      "kind": "comando",
-     "what": "Uses the layout example or integrates the styling API."
+     "what": "Runs the layout example."
     }
    ],
    "arrows": [
     {
-     "from": "Calling Go application",
+     "from": "Terminal user",
+     "to": "Example programs",
+     "kind": "attiva",
+     "data": "Start of the layout example",
+     "cite": "examples/layout/main.go:36",
+     "has": "func main()"
+    },
+    {
+     "from": "Example programs",
+     "to": "Terminal background query",
+     "kind": "chiama",
+     "data": "Question whether the background is dark, to choose the colors",
+     "cite": "examples/layout/main.go:38",
+     "has": "lipgloss.HasDarkBackground(os.Stdin, os.Stdout)"
+    },
+    {
+     "from": "Terminal",
+     "to": "Example programs",
+     "kind": "legge",
+     "data": "Width of the terminal, which limits the page",
+     "cite": "examples/layout/main.go:217",
+     "has": "term.GetSize"
+    },
+    {
+     "from": "Example programs",
      "to": "Style rendering",
      "kind": "chiama",
-     "data": "Rendered block",
+     "data": "Text and style rules of each block",
      "cite": "examples/layout/main.go:328",
      "has": "NewStyle().MarginLeft(1).Render(colors)"
     },
     {
      "from": "Style rendering",
+     "to": "Style rendering",
+     "kind": "trasforma",
+     "data": "Text wrapped, colored, padded, aligned and framed with a border",
+     "cite": "style.go:518",
+     "has": "s.applyBorder(str)"
+    },
+    {
+     "from": "Style rendering",
      "to": "Block layout",
      "kind": "trasferisce",
-     "data": "Styled blocks for horizontal composition",
+     "data": "Styled blocks to put side by side",
      "cite": "examples/layout/main.go:328",
      "has": "JoinHorizontal"
     },
     {
      "from": "Block layout",
+     "to": "Layer compositor",
+     "kind": "trasferisce",
+     "data": "Whole page as the lowest layer, with a box above it",
+     "cite": "examples/layout/main.go:384",
+     "has": "lipgloss.NewLayer(document)"
+    },
+    {
+     "from": "Layer compositor",
      "to": "Color-adapting writer",
      "kind": "trasferisce",
-     "data": "Composed terminal output",
-     "cite": "examples/layout/main.go:328",
-     "has": "doc.WriteString"
+     "data": "Page and box drawn into one text",
+     "cite": "examples/layout/main.go:393",
+     "has": "lipgloss.Println(comp.Render())"
     },
     {
      "from": "Color-adapting writer",
-     "to": "Terminal output",
+     "to": "Terminal",
      "kind": "scrive",
-     "data": "Color-adapted standard output",
-     "cite": "writer.go:25",
+     "data": "Text with the colors that stdout supports",
+     "cite": "writer.go:27",
      "has": "fmt.Fprintln(Writer"
     }
    ],
    "effects": [
     {
-     "node": "Terminal output",
-     "what": "Receives the resulting ANSI-styled text."
+     "node": "Terminal",
+     "what": "Shows the resulting ANSI-styled page."
     }
    ]
   },
@@ -244,15 +698,107 @@
     "funzionale"
    ],
    "nodes": [
-    "Calling Go application",
+    "Terminal user",
+    "Example programs",
     "Table rendering",
-    "Style rendering"
+    "Style rendering",
+    "Block layout",
+    "Color-adapting writer",
+    "Terminal"
+   ],
+   "entries": [
+    {
+     "node": "Terminal user",
+     "kind": "comando",
+     "what": "Runs the languages example of the tables."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Terminal user",
+     "to": "Example programs",
+     "kind": "attiva",
+     "data": "Start of the table example",
+     "cite": "examples/table/languages/main.go:14",
+     "has": "func main()"
+    },
+    {
+     "from": "Example programs",
+     "to": "Table rendering",
+     "kind": "chiama",
+     "data": "Rows, headers, border and one style rule for each cell",
+     "cite": "examples/table/languages/main.go:36",
+     "has": "table.New()"
+    },
+    {
+     "from": "Table rendering",
+     "to": "Table rendering",
+     "kind": "trasforma",
+     "data": "Column widths, row heights and visible rows",
+     "cite": "table/table.go:352",
+     "has": "t.resize()"
+    },
+    {
+     "from": "Table rendering",
+     "to": "Style rendering",
+     "kind": "usa",
+     "data": "Style selected for the row and the column",
+     "cite": "table/table.go:121",
+     "has": "t.styleFunc(row, col).Inherit"
+    },
+    {
+     "from": "Table rendering",
+     "to": "Block layout",
+     "kind": "chiama",
+     "data": "Cells and borders of one row",
+     "cite": "table/table.go:557",
+     "has": "lipgloss.JoinHorizontal"
+    },
+    {
+     "from": "Table rendering",
+     "to": "Color-adapting writer",
+     "kind": "trasferisce",
+     "data": "Finished table",
+     "cite": "examples/table/languages/main.go:68",
+     "has": "lipgloss.Println(t)"
+    },
+    {
+     "from": "Color-adapting writer",
+     "to": "Terminal",
+     "kind": "scrive",
+     "data": "Text with the colors that stdout supports",
+     "cite": "writer.go:27",
+     "has": "fmt.Fprintln(Writer"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Terminal",
+     "what": "Shows the table with its borders and styled cells."
+    }
+   ]
+  },
+  {
+   "name": "Show the rows of a table that fit a height",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Calling Go application",
+    "Table rendering"
    ],
    "entries": [
     {
      "node": "Calling Go application",
      "kind": "comando",
-     "what": "Builds a table of data and supplies styling rules."
+     "what": "Gives a table a height, and a number of rows to skip."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Calling Go application",
+     "what": "Receives a table with the visible rows only, and can ask for the first and the last of them."
     }
    ],
    "arrows": [
@@ -260,50 +806,1275 @@
      "from": "Calling Go application",
      "to": "Table rendering",
      "kind": "chiama",
-     "data": "Table builder",
-     "cite": "examples/table/languages/main.go:36",
-     "has": "table.New()"
+     "data": "Height of the table",
+     "cite": "table/table.go:276",
+     "has": "func (t *Table) Height("
+    },
+    {
+     "from": "Calling Go application",
+     "to": "Table rendering",
+     "kind": "chiama",
+     "data": "Number of rows to skip",
+     "cite": "table/table.go:288",
+     "has": "func (t *Table) YOffset("
     },
     {
      "from": "Table rendering",
-     "to": "Style rendering",
-     "kind": "usa",
-     "data": "Styles selected per row and column",
-     "cite": "examples/table/languages/main.go:43",
-     "has": "table.HeaderRow"
-    }
-   ],
-   "effects": [
+     "to": "Table rendering",
+     "kind": "trasforma",
+     "data": "First and last row that fit between the borders and the headers",
+     "cite": "table/resizing.go:113",
+     "has": "= r.visibleRowIndexes()"
+    },
     {
-     "node": "Table rendering",
-     "what": "Returns a rendered terminal table string."
+     "from": "Table rendering",
+     "to": "Table rendering",
+     "kind": "trasforma",
+     "data": "One row of ellipses when more rows follow",
+     "cite": "table/table.go:381",
+     "has": "t.constructRow(t.lastVisibleRowIndex+1, true)"
+    },
+    {
+     "from": "Table rendering",
+     "to": "Calling Go application",
+     "kind": "trasferisce",
+     "data": "Table cut to its height",
+     "cite": "table/table.go:388",
+     "has": "MaxHeight(min(t.height, t.computeHeight()))"
     }
    ]
   },
   {
-   "name": "Run the workspace coverage job",
+   "name": "Show the working folder as a tree",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Terminal user",
+    "Example programs",
+    "Working folder",
+    "Tree rendering",
+    "Style rendering",
+    "Block layout",
+    "Color-adapting writer",
+    "Terminal"
+   ],
+   "entries": [
+    {
+     "node": "Terminal user",
+     "kind": "comando",
+     "what": "Runs the tree/files example in a folder."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Terminal user",
+     "to": "Example programs",
+     "kind": "attiva",
+     "data": "Start of the folder example",
+     "cite": "examples/tree/files/main.go:51",
+     "has": "func main()"
+    },
+    {
+     "from": "Working folder",
+     "to": "Example programs",
+     "kind": "legge",
+     "data": "Names of files and subfolders, without the hidden ones",
+     "cite": "examples/tree/files/main.go:14",
+     "has": "os.ReadDir(path)"
+    },
+    {
+     "from": "Example programs",
+     "to": "Tree rendering",
+     "kind": "chiama",
+     "data": "One branch for each folder and one leaf for each file",
+     "cite": "examples/tree/files/main.go:61",
+     "has": "tree.Root(pwd)"
+    },
+    {
+     "from": "Tree rendering",
+     "to": "Style rendering",
+     "kind": "usa",
+     "data": "Styles of the branches and of the items",
+     "cite": "tree/renderer.go:95",
+     "has": "enumStyle.Render(enumerator(children, i))"
+    },
+    {
+     "from": "Tree rendering",
+     "to": "Block layout",
+     "kind": "chiama",
+     "data": "Prefix, branch and item of one line",
+     "cite": "tree/renderer.go:126",
+     "has": "lipgloss.JoinHorizontal"
+    },
+    {
+     "from": "Tree rendering",
+     "to": "Color-adapting writer",
+     "kind": "trasferisce",
+     "data": "Finished tree",
+     "cite": "examples/tree/files/main.go:72",
+     "has": "lipgloss.Println(t)"
+    },
+    {
+     "from": "Color-adapting writer",
+     "to": "Terminal",
+     "kind": "scrive",
+     "data": "Text with the colors that stdout supports",
+     "cite": "writer.go:27",
+     "has": "fmt.Fprintln(Writer"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Terminal",
+     "what": "Shows the folder as a tree. A folder that cannot be read ends the program with an error."
+    }
+   ]
+  },
+  {
+   "name": "Print a list with marks for each item",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Terminal user",
+    "Example programs",
+    "List rendering",
+    "Tree rendering",
+    "Style rendering",
+    "Color-adapting writer",
+    "Terminal"
+   ],
+   "entries": [
+    {
+     "node": "Terminal user",
+     "kind": "comando",
+     "what": "Runs the grocery example of the lists."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Terminal user",
+     "to": "Example programs",
+     "kind": "attiva",
+     "data": "Start of the list example",
+     "cite": "examples/list/grocery/main.go:56",
+     "has": "func main()"
+    },
+    {
+     "from": "Example programs",
+     "to": "List rendering",
+     "kind": "chiama",
+     "data": "Items, with one rule for the mark and one for the style",
+     "cite": "examples/list/grocery/main.go:57",
+     "has": "list.New("
+    },
+    {
+     "from": "List rendering",
+     "to": "Tree rendering",
+     "kind": "chiama",
+     "data": "Items added as leaves or nested lists",
+     "cite": "list/list.go:251",
+     "has": "l.tree.Child(item)"
+    },
+    {
+     "from": "List rendering",
+     "to": "Tree rendering",
+     "kind": "trasferisce",
+     "data": "Mark or number of each item",
+     "cite": "list/list.go:289",
+     "has": "l.tree.Enumerator"
+    },
+    {
+     "from": "Tree rendering",
+     "to": "Style rendering",
+     "kind": "usa",
+     "data": "Style of each item",
+     "cite": "tree/renderer.go:105",
+     "has": "itemStyle.Render(child.Value())"
+    },
+    {
+     "from": "Tree rendering",
+     "to": "Color-adapting writer",
+     "kind": "trasferisce",
+     "data": "Finished list",
+     "cite": "examples/list/grocery/main.go:72",
+     "has": "lipgloss.Println(l)"
+    },
+    {
+     "from": "Color-adapting writer",
+     "to": "Terminal",
+     "kind": "scrive",
+     "data": "Text with the colors that stdout supports",
+     "cite": "writer.go:27",
+     "has": "fmt.Fprintln(Writer"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Terminal",
+     "what": "Shows the list, with a check mark and struck text on the bought items."
+    }
+   ]
+  },
+  {
+   "name": "Draw overlapping layers",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Terminal user",
+    "Example programs",
+    "Style rendering",
+    "Layer compositor",
+    "Color-adapting writer",
+    "Terminal",
+    "Terminal background query"
+   ],
+   "entries": [
+    {
+     "node": "Terminal user",
+     "kind": "comando",
+     "what": "Runs the canvas example."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Terminal user",
+     "to": "Example programs",
+     "kind": "attiva",
+     "data": "Start of the canvas example",
+     "cite": "examples/canvas/main.go:48",
+     "has": "func main()"
+    },
+    {
+     "from": "Example programs",
+     "to": "Terminal background query",
+     "kind": "chiama",
+     "data": "Question whether the background is dark, to choose the colors",
+     "cite": "examples/canvas/main.go:49",
+     "has": "lipgloss.HasDarkBackground(os.Stdin, os.Stdout)"
+    },
+    {
+     "from": "Example programs",
+     "to": "Style rendering",
+     "kind": "chiama",
+     "data": "Text and gradient border of each card",
+     "cite": "examples/canvas/main.go:31",
+     "has": "return lipgloss.NewStyle()"
+    },
+    {
+     "from": "Example programs",
+     "to": "Layer compositor",
+     "kind": "chiama",
+     "data": "Cards and fields, with position and height",
+     "cite": "examples/canvas/main.go:77",
+     "has": "lipgloss.NewCompositor(layers...)"
+    },
+    {
+     "from": "Layer compositor",
+     "to": "Layer compositor",
+     "kind": "trasforma",
+     "data": "Nested layers flattened and sorted from the lowest to the highest",
+     "cite": "layer.go:231",
+     "has": "slices.SortFunc(c.layers"
+    },
+    {
+     "from": "Layer compositor",
+     "to": "Color-adapting writer",
+     "kind": "trasferisce",
+     "data": "Cells of the canvas as one styled text",
+     "cite": "examples/canvas/main.go:79",
+     "has": "comp.Render()"
+    },
+    {
+     "from": "Color-adapting writer",
+     "to": "Terminal",
+     "kind": "scrive",
+     "data": "Text with the colors that stdout supports",
+     "cite": "writer.go:27",
+     "has": "fmt.Fprintln(Writer"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Terminal",
+     "what": "Shows the cards one above the other."
+    }
+   ]
+  },
+  {
+   "name": "Find the layer under a point",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Calling Go application",
+    "Layer compositor"
+   ],
+   "entries": [
+    {
+     "node": "Calling Go application",
+     "kind": "comando",
+     "what": "Asks which layer is at a column and a row, for example those of a click."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Calling Go application",
+     "to": "Layer compositor",
+     "kind": "chiama",
+     "data": "Column and row of the point",
+     "cite": "layer.go:289",
+     "has": "Hit(x, y int) LayerHit"
+    },
+    {
+     "from": "Layer compositor",
+     "to": "Layer compositor",
+     "kind": "trasforma",
+     "data": "Search from the highest layer down, among the layers with an identifier",
+     "cite": "layer.go:295",
+     "has": "pt.In(cl.bounds)"
+    },
+    {
+     "from": "Layer compositor",
+     "to": "Calling Go application",
+     "kind": "trasferisce",
+     "data": "Identifier and limits of the layer, or an empty result",
+     "cite": "layer.go:299",
+     "has": "return hit"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Calling Go application",
+     "what": "Knows which layer the person pointed at."
+    }
+   ]
+  },
+  {
+   "name": "Choose colors for a light or dark background",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Terminal user",
+    "Example programs",
+    "Terminal background query",
+    "Terminal",
+    "Colors and gradients",
+    "Style rendering",
+    "Color-adapting writer"
+   ],
+   "entries": [
+    {
+     "node": "Terminal user",
+     "kind": "comando",
+     "what": "Runs the standalone color example."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Terminal user",
+     "to": "Example programs",
+     "kind": "attiva",
+     "data": "Start of the color example",
+     "cite": "examples/color/standalone/main.go:15",
+     "has": "func main()"
+    },
+    {
+     "from": "Example programs",
+     "to": "Terminal background query",
+     "kind": "chiama",
+     "data": "Input and output of the terminal",
+     "cite": "examples/color/standalone/main.go:20",
+     "has": "lipgloss.HasDarkBackground(os.Stdin, os.Stdout)"
+    },
+    {
+     "from": "Terminal background query",
+     "to": "Terminal",
+     "kind": "usa",
+     "data": "Console opened by name on Windows when the input is redirected, or the output",
+     "cite": "query.go:59",
+     "has": "openConsole(\"CONIN$\")"
+    },
+    {
+     "from": "Terminal background query",
+     "to": "Terminal",
+     "kind": "scrive",
+     "data": "Raw mode, so that the answer can be read",
+     "cite": "query.go:25",
+     "has": "term.MakeRaw"
+    },
+    {
+     "from": "Terminal background query",
+     "to": "Terminal",
+     "kind": "invia",
+     "data": "Question about the background color and the device attributes",
+     "cite": "terminal.go:82",
+     "has": "io.WriteString(out, query)"
+    },
+    {
+     "from": "Terminal",
+     "to": "Terminal background query",
+     "kind": "legge",
+     "data": "Answer with the background color",
+     "cite": "terminal.go:121",
+     "has": "rd.Read(buf[:])"
+    },
+    {
+     "from": "Terminal background query",
+     "to": "Terminal background query",
+     "kind": "trasforma",
+     "data": "Read cancelled when no answer comes in two seconds",
+     "cite": "terminal.go:101",
+     "has": "rd.Cancel()"
+    },
+    {
+     "from": "Terminal background query",
+     "to": "Terminal",
+     "kind": "scrive",
+     "data": "Earlier mode of the terminal put back",
+     "cite": "query.go:30",
+     "has": "term.Restore"
+    },
+    {
+     "from": "Terminal background query",
+     "to": "Colors and gradients",
+     "kind": "usa",
+     "data": "Lightness of the color received",
+     "cite": "query.go:113",
+     "has": "isDarkColor(bg)"
+    },
+    {
+     "from": "Terminal background query",
+     "to": "Example programs",
+     "kind": "trasferisce",
+     "data": "Dark or light, with dark as the answer after an error",
+     "cite": "query.go:111",
+     "has": "return true"
+    },
+    {
+     "from": "Example programs",
+     "to": "Colors and gradients",
+     "kind": "chiama",
+     "data": "Light and dark variant of each color",
+     "cite": "examples/color/standalone/main.go:24",
+     "has": "lipgloss.LightDark(hasDarkBG)"
+    },
+    {
+     "from": "Example programs",
+     "to": "Style rendering",
+     "kind": "chiama",
+     "data": "Frame and text with the chosen colors",
+     "cite": "examples/color/standalone/main.go:58",
+     "has": "frameStyle.Render("
+    },
+    {
+     "from": "Example programs",
+     "to": "Color-adapting writer",
+     "kind": "trasferisce",
+     "data": "Finished block",
+     "cite": "examples/color/standalone/main.go:68",
+     "has": "lipgloss.Println(block)"
+    },
+    {
+     "from": "Color-adapting writer",
+     "to": "Terminal",
+     "kind": "scrive",
+     "data": "Text with the colors that stdout supports",
+     "cite": "writer.go:27",
+     "has": "fmt.Fprintln(Writer"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Terminal",
+     "what": "Shows the block with colors that can be read on its background."
+    }
+   ]
+  },
+  {
+   "name": "Show lighter and darker steps of a color",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Terminal user",
+    "Example programs",
+    "Terminal background query",
+    "Colors and gradients",
+    "Style rendering",
+    "Color-adapting writer",
+    "Terminal"
+   ],
+   "entries": [
+    {
+     "node": "Terminal user",
+     "kind": "comando",
+     "what": "Runs the brightness example."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Terminal",
+     "what": "Shows twenty lighter and twenty darker steps of four colors."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Terminal user",
+     "to": "Example programs",
+     "kind": "attiva",
+     "data": "Start of the brightness example",
+     "cite": "examples/brightness/main.go:13",
+     "has": "func main()"
+    },
+    {
+     "from": "Example programs",
+     "to": "Terminal background query",
+     "kind": "chiama",
+     "data": "Question whether the background is dark, for the color of the names",
+     "cite": "examples/brightness/main.go:14",
+     "has": "lipgloss.HasDarkBackground(os.Stdin, os.Stdout)"
+    },
+    {
+     "from": "Example programs",
+     "to": "Colors and gradients",
+     "kind": "chiama",
+     "data": "Color and share by which to lighten it",
+     "cite": "examples/brightness/main.go:47",
+     "has": "lipgloss.Lighten("
+    },
+    {
+     "from": "Example programs",
+     "to": "Colors and gradients",
+     "kind": "chiama",
+     "data": "Color and share by which to darken it",
+     "cite": "examples/brightness/main.go:60",
+     "has": "lipgloss.Darken("
+    },
+    {
+     "from": "Example programs",
+     "to": "Style rendering",
+     "kind": "chiama",
+     "data": "Two blocks in the color of each step",
+     "cite": "examples/brightness/main.go:48",
+     "has": "Render(\"██\")"
+    },
+    {
+     "from": "Example programs",
+     "to": "Color-adapting writer",
+     "kind": "trasferisce",
+     "data": "Rows of all the colors",
+     "cite": "examples/brightness/main.go:68",
+     "has": "lipgloss.Println(content.String())"
+    },
+    {
+     "from": "Color-adapting writer",
+     "to": "Terminal",
+     "kind": "scrive",
+     "data": "Text with the colors that stdout supports",
+     "cite": "writer.go:27",
+     "has": "fmt.Fprintln(Writer"
+    }
+   ]
+  },
+  {
+   "name": "Pick an exact color for each color level",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Calling Go application",
+    "Colors and gradients"
+   ],
+   "entries": [
+    {
+     "node": "Calling Go application",
+     "kind": "comando",
+     "what": "Gives one color for 16 colors, one for 256 and one for full color."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Calling Go application",
+     "what": "Receives the color of the level, or no color when the level has none."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Calling Go application",
+     "to": "Colors and gradients",
+     "kind": "chiama",
+     "data": "Color level of the output",
+     "cite": "color.go:260",
+     "has": "func Complete("
+    },
+    {
+     "from": "Colors and gradients",
+     "to": "Colors and gradients",
+     "kind": "trasforma",
+     "data": "Choice among the three colors by the level",
+     "cite": "color.go:262",
+     "has": "switch p {"
+    },
+    {
+     "from": "Colors and gradients",
+     "to": "Calling Go application",
+     "kind": "trasferisce",
+     "data": "Chosen color",
+     "cite": "color.go:268",
+     "has": "return truecolor"
+    }
+   ]
+  },
+  {
+   "name": "Set the version 1 colors at import",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Calling Go application",
+    "Adaptive colors of version 1",
+    "Terminal",
+    "Terminal background query"
+   ],
+   "entries": [
+    {
+     "node": "Calling Go application",
+     "kind": "avvio di un processo",
+     "what": "A program that imports the compat package starts."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Calling Go application",
+     "to": "Adaptive colors of version 1",
+     "kind": "attiva",
+     "data": "Start of the package",
+     "cite": "compat/color.go:26",
+     "has": "func init()"
+    },
+    {
+     "from": "Terminal",
+     "to": "Adaptive colors of version 1",
+     "kind": "legge",
+     "data": "Color profile of stdout and of the environment",
+     "cite": "compat/color.go:30",
+     "has": "colorprofile.Detect(os.Stdout, os.Environ())"
+    },
+    {
+     "from": "Adaptive colors of version 1",
+     "to": "Adaptive colors of version 1",
+     "kind": "trasforma",
+     "data": "Background left as light, with no query, when NO_COLOR is set",
+     "cite": "compat/color.go:37",
+     "has": "os.Getenv(\"NO_COLOR\")"
+    },
+    {
+     "from": "Adaptive colors of version 1",
+     "to": "Terminal background query",
+     "kind": "chiama",
+     "data": "Question whether the background is dark",
+     "cite": "compat/color.go:40",
+     "has": "lipgloss.HasDarkBackground(os.Stdin, os.Stdout)"
+    },
+    {
+     "from": "Adaptive colors of version 1",
+     "to": "Calling Go application",
+     "kind": "trasferisce",
+     "data": "Light or dark value each time a color is read",
+     "cite": "compat/color.go:58",
+     "has": "if HasDarkBackground"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Calling Go application",
+     "what": "Its adaptive colors follow the terminal without a query of its own."
+    }
+   ]
+  },
+  {
+   "name": "Print text with the colors the output supports",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Terminal",
+    "Color-adapting writer",
+    "Calling Go application"
+   ],
+   "entries": [
+    {
+     "node": "Calling Go application",
+     "kind": "comando",
+     "what": "Prints a styled text with one of the print functions."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Terminal",
+     "to": "Color-adapting writer",
+     "kind": "legge",
+     "data": "Color support of stdout and of the environment",
+     "cite": "writer.go:14",
+     "has": "colorprofile.NewWriter(os.Stdout, os.Environ())"
+    },
+    {
+     "from": "Calling Go application",
+     "to": "Color-adapting writer",
+     "kind": "trasferisce",
+     "data": "Styled text in full color",
+     "cite": "writer.go:26",
+     "has": "func Println(v ...any)"
+    },
+    {
+     "from": "Color-adapting writer",
+     "to": "Terminal",
+     "kind": "scrive",
+     "data": "Text with the colors that stdout supports",
+     "cite": "writer.go:27",
+     "has": "fmt.Fprintln(Writer"
+    },
+    {
+     "from": "Color-adapting writer",
+     "to": "Calling Go application",
+     "kind": "trasferisce",
+     "data": "The same text as a string, from the functions of the Sprint family",
+     "cite": "writer.go:117",
+     "has": "return buf.String()"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Terminal",
+     "what": "Shows the nearest colors it can draw, or plain text."
+    }
+   ]
+  },
+  {
+   "name": "Wrap a styled text",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Calling Go application",
+    "Text wrapping and ranges"
+   ],
+   "entries": [
+    {
+     "node": "Calling Go application",
+     "kind": "comando",
+     "what": "Asks for a text of at most a given width."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Calling Go application",
+     "to": "Text wrapping and ranges",
+     "kind": "chiama",
+     "data": "Text with styles and links, and the width",
+     "cite": "wrap.go:12",
+     "has": "func Wrap("
+    },
+    {
+     "from": "Text wrapping and ranges",
+     "to": "Text wrapping and ranges",
+     "kind": "trasforma",
+     "data": "Style and link closed before each line end",
+     "cite": "wrap.go:90",
+     "has": "ansi.ResetStyle"
+    },
+    {
+     "from": "Text wrapping and ranges",
+     "to": "Text wrapping and ranges",
+     "kind": "trasforma",
+     "data": "Style and link opened again on the next line",
+     "cite": "wrap.go:103",
+     "has": "w.style.String()"
+    },
+    {
+     "from": "Text wrapping and ranges",
+     "to": "Calling Go application",
+     "kind": "trasferisce",
+     "data": "Wrapped text",
+     "cite": "wrap.go:21",
+     "has": "return buf.String()"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Calling Go application",
+     "what": "Receives lines that keep their style and links."
+    }
+   ]
+  },
+  {
+   "name": "Restyle parts of a string",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Calling Go application",
+    "Text wrapping and ranges",
+    "Style rendering"
+   ],
+   "entries": [
+    {
+     "node": "Calling Go application",
+     "kind": "comando",
+     "what": "Passes a string with the ranges to highlight."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Calling Go application",
+     "to": "Text wrapping and ranges",
+     "kind": "chiama",
+     "data": "String, positions and one style for each range",
+     "cite": "ranges.go:11",
+     "has": "func StyleRanges"
+    },
+    {
+     "from": "Text wrapping and ranges",
+     "to": "Style rendering",
+     "kind": "usa",
+     "data": "Text of one range without its earlier style",
+     "cite": "ranges.go:28",
+     "has": "rng.Style.Render"
+    },
+    {
+     "from": "Text wrapping and ranges",
+     "to": "Calling Go application",
+     "kind": "trasferisce",
+     "data": "String with the new parts and the rest as before",
+     "cite": "ranges.go:35",
+     "has": "return buf.String()"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Calling Go application",
+     "what": "Receives the string with the ranges restyled."
+    }
+   ]
+  },
+  {
+   "name": "Turn on colors in the legacy Windows console",
+   "area": "funzioni principali",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Calling Go application",
+    "Windows console colors",
+    "Terminal"
+   ],
+   "entries": [
+    {
+     "node": "Calling Go application",
+     "kind": "comando",
+     "what": "Calls the function before printing on Windows."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Calling Go application",
+     "to": "Windows console colors",
+     "kind": "chiama",
+     "data": "Output file of the console",
+     "cite": "ansi_windows.go:15",
+     "has": "func EnableLegacyWindowsANSI"
+    },
+    {
+     "from": "Terminal",
+     "to": "Windows console colors",
+     "kind": "legge",
+     "data": "Current mode of the console",
+     "cite": "ansi_windows.go:18",
+     "has": "windows.GetConsoleMode"
+    },
+    {
+     "from": "Windows console colors",
+     "to": "Terminal",
+     "kind": "scrive",
+     "data": "Mode with ANSI sequences enabled",
+     "cite": "ansi_windows.go:26",
+     "has": "windows.SetConsoleMode"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Terminal",
+     "what": "The console draws the ANSI colors."
+    }
+   ]
+  },
+  {
+   "name": "Adjust a color gradient with keys and mouse",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Terminal user",
+    "Interactive examples",
+    "Colors and gradients",
+    "Style rendering",
+    "Terminal"
+   ],
+   "entries": [
+    {
+     "node": "Terminal user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Presses a key or clicks in the 2D gradient example."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Terminal user",
+     "to": "Interactive examples",
+     "kind": "invia",
+     "data": "Key for angle, size or color scheme",
+     "cite": "examples/blending/linear-2d/bubbletea/main.go:103",
+     "has": "switch msg.String()"
+    },
+    {
+     "from": "Terminal user",
+     "to": "Interactive examples",
+     "kind": "invia",
+     "data": "Click that sets the size of the box",
+     "cite": "examples/blending/linear-2d/bubbletea/main.go:128",
+     "has": "tea.MouseClickMsg"
+    },
+    {
+     "from": "Interactive examples",
+     "to": "Colors and gradients",
+     "kind": "chiama",
+     "data": "Size, angle and colors of the gradient",
+     "cite": "examples/blending/linear-2d/bubbletea/main.go:146",
+     "has": "lipgloss.Blend2D"
+    },
+    {
+     "from": "Interactive examples",
+     "to": "Style rendering",
+     "kind": "chiama",
+     "data": "Cells of the gradient inside a border",
+     "cite": "examples/blending/linear-2d/bubbletea/main.go:174",
+     "has": "m.gradientBoxStyle.Render"
+    },
+    {
+     "from": "Interactive examples",
+     "to": "Terminal",
+     "kind": "scrive",
+     "data": "New picture of the screen",
+     "cite": "examples/blending/linear-2d/bubbletea/main.go:201",
+     "has": "v.SetContent(content)"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Terminal",
+     "what": "Shows the gradient with the new angle, size or colors."
+    }
+   ]
+  },
+  {
+   "name": "Rotate the colors of a border",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Terminal user",
+    "Interactive examples",
+    "Style rendering",
+    "Colors and gradients",
+    "Terminal"
+   ],
+   "entries": [
+    {
+     "node": "Terminal user",
+     "kind": "comando",
+     "what": "Runs the border rotation example."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Terminal user",
+     "to": "Interactive examples",
+     "kind": "attiva",
+     "data": "Start of the rotation example",
+     "cite": "examples/blending/border-blend-rotation/bubbletea/main.go:68",
+     "has": "func main()"
+    },
+    {
+     "from": "Interactive examples",
+     "to": "Interactive examples",
+     "kind": "trasforma",
+     "data": "Offset moved by five steps, fifteen times a second",
+     "cite": "examples/blending/border-blend-rotation/bubbletea/main.go:22",
+     "has": "tea.Tick"
+    },
+    {
+     "from": "Interactive examples",
+     "to": "Style rendering",
+     "kind": "chiama",
+     "data": "Border colors and their offset",
+     "cite": "examples/blending/border-blend-rotation/bubbletea/main.go:60",
+     "has": "BorderForegroundBlendOffset(m.borderRotation)"
+    },
+    {
+     "from": "Style rendering",
+     "to": "Colors and gradients",
+     "kind": "chiama",
+     "data": "One color for each cell of the border",
+     "cite": "borders.go:289",
+     "has": "Blend1D("
+    },
+    {
+     "from": "Interactive examples",
+     "to": "Terminal",
+     "kind": "scrive",
+     "data": "Next frame",
+     "cite": "examples/blending/border-blend-rotation/bubbletea/main.go:51",
+     "has": "tea.NewView"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Terminal",
+     "what": "Shows the gradient turning around the box until q, Esc or Ctrl+C."
+    }
+   ]
+  },
+  {
+   "name": "Answer a yes or no question",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Interactive examples",
+    "Terminal",
+    "Terminal user",
+    "Style rendering"
+   ],
+   "entries": [
+    {
+     "node": "Terminal user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Moves between the two buttons and confirms."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Interactive examples",
+     "to": "Terminal",
+     "kind": "invia",
+     "data": "Question about the background color",
+     "cite": "examples/color/bubbletea/main.go:76",
+     "has": "tea.RequestBackgroundColor"
+    },
+    {
+     "from": "Terminal",
+     "to": "Interactive examples",
+     "kind": "invia",
+     "data": "Background color, from which the styles are made",
+     "cite": "examples/color/bubbletea/main.go:84",
+     "has": "tea.BackgroundColorMsg"
+    },
+    {
+     "from": "Terminal user",
+     "to": "Interactive examples",
+     "kind": "invia",
+     "data": "Arrow, y, n, Enter or quit key",
+     "cite": "examples/color/bubbletea/main.go:88",
+     "has": "tea.KeyPressMsg"
+    },
+    {
+     "from": "Interactive examples",
+     "to": "Style rendering",
+     "kind": "chiama",
+     "data": "Active and inactive button",
+     "cite": "examples/color/bubbletea/main.go:131",
+     "has": "s.activeButton.Render(y)"
+    },
+    {
+     "from": "Interactive examples",
+     "to": "Terminal",
+     "kind": "scrive",
+     "data": "Question with the selected button",
+     "cite": "examples/color/bubbletea/main.go:148",
+     "has": "v.SetContent(content)"
+    },
+    {
+     "from": "Interactive examples",
+     "to": "Terminal",
+     "kind": "scrive",
+     "data": "Reply to the choice, after the interface closes",
+     "cite": "examples/color/bubbletea/main.go:161",
+     "has": "fmt.Println"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Terminal",
+     "what": "Shows a reply to the choice. A quit key closes the program with no reply."
+    }
+   ]
+  },
+  {
+   "name": "Draw a styled block for an SSH client",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "tecnico"
+   ],
+   "nodes": [
+    "SSH host key file",
+    "SSH example server",
+    "SSH client",
+    "Terminal background query",
+    "Style rendering",
+    "Block layout"
+   ],
+   "entries": [
+    {
+     "node": "SSH client",
+     "kind": "comando",
+     "what": "Connects to port 3456 with an SSH program."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "SSH host key file",
+     "to": "SSH example server",
+     "kind": "legge",
+     "data": "Host key of the server",
+     "cite": "examples/ssh/main.go:137",
+     "has": "WithHostKeyPath"
+    },
+    {
+     "from": "SSH client",
+     "to": "SSH example server",
+     "kind": "chiama",
+     "data": "SSH connection on port 3456",
+     "cite": "examples/ssh/main.go:145",
+     "has": "s.ListenAndServe()"
+    },
+    {
+     "from": "SSH client",
+     "to": "SSH example server",
+     "kind": "trasferisce",
+     "data": "Terminal type, window size and environment",
+     "cite": "examples/ssh/main.go:57",
+     "has": "sess.Pty()"
+    },
+    {
+     "from": "SSH example server",
+     "to": "Terminal background query",
+     "kind": "chiama",
+     "data": "Terminal of the session, to know its background",
+     "cite": "examples/ssh/main.go:102",
+     "has": "lipgloss.HasDarkBackground(pty.Slave, pty.Slave)"
+    },
+    {
+     "from": "SSH example server",
+     "to": "Style rendering",
+     "kind": "chiama",
+     "data": "Sample text in each style",
+     "cite": "examples/ssh/main.go:106",
+     "has": "Render("
+    },
+    {
+     "from": "SSH example server",
+     "to": "Block layout",
+     "kind": "chiama",
+     "data": "Block centered in the window of the client",
+     "cite": "examples/ssh/main.go:115",
+     "has": "lipgloss.Place(width"
+    },
+    {
+     "from": "SSH example server",
+     "to": "SSH client",
+     "kind": "scrive",
+     "data": "Block with the colors of the client's terminal",
+     "cite": "examples/ssh/main.go:126",
+     "has": "output.WriteString(block)"
+    }
+   ],
+   "effects": [
+    {
+     "node": "SSH client",
+     "what": "Sees its color profile, the styles and whether its background is dark. A session without a terminal gets no block."
+    }
+   ]
+  },
+  {
+   "name": "Test the library and upload its coverage",
    "area": "esercizio",
    "types": [
     "devops"
    ],
    "nodes": [
+    "Maintainer",
     "Github Actions",
     "Test and coverage automation",
-    "Coveralls"
+    "Lip Gloss library",
+    "Coveralls",
+    "GitHub"
    ],
    "entries": [
     {
      "node": "Github Actions",
      "kind": "evento del repository",
-     "what": "Starts the coverage workflow on a repository event."
+     "what": "Starts the coverage workflow on each push and pull request."
     }
    ],
    "arrows": [
     {
+     "from": "Maintainer",
+     "to": "Github Actions",
+     "kind": "attiva",
+     "data": "Push or pull request",
+     "cite": ".github/workflows/coverage.yml:2",
+     "has": "on: [push, pull_request]"
+    },
+    {
      "from": "Github Actions",
      "to": "Test and coverage automation",
      "kind": "attiva",
-     "data": "Go test with race detection",
+     "data": "Coverage job",
+     "cite": ".github/workflows/coverage.yml:5",
+     "has": "coverage:"
+    },
+    {
+     "from": "Test and coverage automation",
+     "to": "GitHub",
+     "kind": "usa",
+     "data": "Token for the git addresses of the charmbracelet and charmcli organizations",
+     "cite": ".github/workflows/coverage.yml:23",
+     "has": "insteadOf \"https://github.com/charmbracelet\""
+    },
+    {
+     "from": "Test and coverage automation",
+     "to": "Lip Gloss library",
+     "kind": "attiva",
+     "data": "Go tests with race detection and a coverage profile",
      "cite": ".github/workflows/coverage.yml:30",
      "has": "go test -race"
     },
@@ -319,7 +2090,274 @@
    "effects": [
     {
      "node": "Coveralls",
-     "what": "Receives the Go test coverage report."
+     "what": "Receives the coverage of the root module. The examples module is not tested."
+    }
+   ]
+  },
+  {
+   "name": "Build and lint the pushed code",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Maintainer",
+    "Github Actions",
+    "Test and coverage automation",
+    "Charm shared workflows"
+   ],
+   "entries": [
+    {
+     "node": "Github Actions",
+     "kind": "evento del repository",
+     "what": "Starts on a push or a pull request. The build of a push runs only on master."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Maintainer",
+     "to": "Github Actions",
+     "kind": "attiva",
+     "data": "Push to master or pull request",
+     "cite": ".github/workflows/build.yml:7",
+     "has": "pull_request:"
+    },
+    {
+     "from": "Github Actions",
+     "to": "Test and coverage automation",
+     "kind": "attiva",
+     "data": "Build job and lint job",
+     "cite": ".github/workflows/build.yml:10",
+     "has": "build:"
+    },
+    {
+     "from": "Test and coverage automation",
+     "to": "Charm shared workflows",
+     "kind": "chiama",
+     "data": "Reusable build workflow",
+     "cite": ".github/workflows/build.yml:11",
+     "has": "workflows/build.yml@main"
+    },
+    {
+     "from": "Test and coverage automation",
+     "to": "Charm shared workflows",
+     "kind": "chiama",
+     "data": "Reusable lint workflow, with the settings of this repository",
+     "cite": ".github/workflows/lint.yml:8",
+     "has": "workflows/lint.yml@main"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Charm shared workflows",
+     "what": "Builds the module and checks its style."
+    }
+   ]
+  },
+  {
+   "name": "Release a version from a tag",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Maintainer",
+    "Github Actions",
+    "Release automation",
+    "Charm shared workflows",
+    "GitHub",
+    "Docker Hub",
+    "X",
+    "Mastodon",
+    "Discord"
+   ],
+   "entries": [
+    {
+     "node": "Maintainer",
+     "kind": "evento del repository",
+     "what": "Pushes a tag such as v2.1.0."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Maintainer",
+     "to": "Github Actions",
+     "kind": "attiva",
+     "data": "Version tag",
+     "cite": ".github/workflows/release.yml:6",
+     "has": "v*.*.*"
+    },
+    {
+     "from": "Github Actions",
+     "to": "Release automation",
+     "kind": "attiva",
+     "data": "Goreleaser job",
+     "cite": ".github/workflows/release.yml:13",
+     "has": "goreleaser:"
+    },
+    {
+     "from": "Release automation",
+     "to": "Charm shared workflows",
+     "kind": "chiama",
+     "data": "Reusable release workflow, with the credentials",
+     "cite": ".github/workflows/release.yml:14",
+     "has": "workflows/goreleaser.yml@main"
+    },
+    {
+     "from": "Charm shared workflows",
+     "to": "Release automation",
+     "kind": "legge",
+     "data": "GoReleaser settings for libraries, included by address",
+     "cite": ".goreleaser.yml:3",
+     "has": "goreleaser-lib.yaml"
+    },
+    {
+     "from": "Charm shared workflows",
+     "to": "GitHub",
+     "kind": "usa",
+     "data": "Personal token of the project",
+     "cite": ".github/workflows/release.yml:18",
+     "has": "gh_pat:"
+    },
+    {
+     "from": "Charm shared workflows",
+     "to": "Docker Hub",
+     "kind": "usa",
+     "data": "User name and token of the account",
+     "cite": ".github/workflows/release.yml:17",
+     "has": "docker_token"
+    },
+    {
+     "from": "Charm shared workflows",
+     "to": "X",
+     "kind": "usa",
+     "data": "Keys and tokens of the account",
+     "cite": ".github/workflows/release.yml:22",
+     "has": "twitter_access_token"
+    },
+    {
+     "from": "Charm shared workflows",
+     "to": "Mastodon",
+     "kind": "usa",
+     "data": "Client credentials and token of the account",
+     "cite": ".github/workflows/release.yml:26",
+     "has": "mastodon_access_token"
+    },
+    {
+     "from": "Charm shared workflows",
+     "to": "Discord",
+     "kind": "usa",
+     "data": "Identifier and token of the webhook",
+     "cite": ".github/workflows/release.yml:27",
+     "has": "discord_webhook_id"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Charm shared workflows",
+     "what": "Runs the shared GoReleaser workflow for the tag. What it publishes is not in the checkout."
+    }
+   ]
+  },
+  {
+   "name": "Synchronize the shared settings every week",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Github Actions",
+    "Weekly settings sync",
+    "Charm shared workflows",
+    "GitHub"
+   ],
+   "entries": [
+    {
+     "node": "Github Actions",
+     "kind": "orario",
+     "what": "Sunday at midnight, or by hand."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Github Actions",
+     "to": "Weekly settings sync",
+     "kind": "attiva",
+     "data": "Weekly schedule",
+     "cite": ".github/workflows/dependabot-sync.yml:4",
+     "has": "cron:"
+    },
+    {
+     "from": "Weekly settings sync",
+     "to": "Charm shared workflows",
+     "kind": "chiama",
+     "data": "Reusable job for the Dependabot settings",
+     "cite": ".github/workflows/dependabot-sync.yml:13",
+     "has": "workflows/dependabot-sync.yml@main"
+    },
+    {
+     "from": "Weekly settings sync",
+     "to": "Charm shared workflows",
+     "kind": "chiama",
+     "data": "Reusable job for the lint settings",
+     "cite": ".github/workflows/lint-sync.yml:14",
+     "has": "workflows/lint-sync.yml@main"
+    },
+    {
+     "from": "Charm shared workflows",
+     "to": "GitHub",
+     "kind": "scrive",
+     "data": "Commits and pull requests that the job is allowed to write",
+     "cite": ".github/workflows/dependabot-sync.yml:9",
+     "has": "pull-requests: write"
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "what": "Receives the refreshed settings."
+    }
+   ]
+  },
+  {
+   "name": "Propose dependency updates every month",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "GitHub",
+    "Dependabot"
+   ],
+   "entries": [
+    {
+     "node": "Dependabot",
+     "kind": "orario",
+     "what": "Monthly check of each ecosystem."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "GitHub",
+     "to": "Dependabot",
+     "kind": "legge",
+     "data": "Go modules and workflow actions to watch",
+     "cite": ".github/dependabot.yml:4",
+     "has": "package-ecosystem: \"gomod\""
+    },
+    {
+     "from": "Dependabot",
+     "to": "GitHub",
+     "kind": "scrive",
+     "data": "One grouped pull request for each ecosystem",
+     "cite": ".github/dependabot.yml:13",
+     "has": "groups:"
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "what": "Shows the pull requests with the label dependencies."
     }
    ]
   }
@@ -372,8 +2410,24 @@
  ],
  "gaps": [
   {
-   "what": "Local rendering and color output depend on the terminal.",
-   "why": "No terminal program is executed to generate this static reference."
+   "what": "Which colors and shapes a real terminal shows.",
+   "why": "The library emits ANSI sequences and the colorprofile library chooses the color level from the output file and the environment (writer.go:14). Whether a terminal answers the background query before the two seconds of terminal.go:53 is known only by running it there."
+  },
+  {
+   "what": "Whether the SSH example accepts any client.",
+   "why": "examples/ssh/main.go:134-139 sets the address, the host key path and the middleware, with no password or public key handler. What the server does without them is decided by charmbracelet/ssh and wish, whose code is not in the checkout."
+  },
+  {
+   "what": "What the shared build, lint, release and sync workflows do step by step.",
+   "why": "build.yml:11, lint.yml:8, release.yml:14, dependabot-sync.yml:13 and lint-sync.yml:14 call charmbracelet/meta at main, and .goreleaser.yml:3 includes goreleaser-lib.yaml from there. The flows stop at the call and at the permissions and credentials it receives."
+  },
+  {
+   "what": "Whether a release posts anything to Docker Hub, X, Mastodon or Discord.",
+   "why": ".github/workflows/release.yml:16-28 only hands over their credentials. No Dockerfile, image name or announcement text is in the checkout, so the arrows to them show only that the shared workflow can use the accounts."
+  },
+  {
+   "what": "Dependabot has no working rule for the examples module.",
+   "why": ".github/dependabot.yml:51 names the folder /example, while the module is in examples/. The docker rule at line 36 has no Dockerfile to read either."
   }
  ]
 }

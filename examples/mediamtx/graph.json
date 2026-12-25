@@ -2308,6 +2308,678 @@
         "internal/externalcmd/cmd.go:61"
       ],
       "what": "a hook command expands variables from the server's environment when the hook does not set them"
+    },
+    {
+      "key": "CODECOV_TOKEN",
+      "declared_in": [
+        ".github/workflows/test.yml:25"
+      ],
+      "reads": [
+        ".github/workflows/test.yml:25"
+      ]
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "declared_in": [
+        ".github/workflows/release.yml:48",
+        ".github/workflows/release.yml:99"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:48"
+      ]
+    },
+    {
+      "key": "DOCKER_USER",
+      "declared_in": [
+        ".github/workflows/release.yml:153"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:153",
+        "scripts/dockerhub.mk:6"
+      ]
+    },
+    {
+      "key": "DOCKER_PASSWORD",
+      "declared_in": [
+        ".github/workflows/release.yml:154"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:154",
+        "scripts/dockerhub.mk:6"
+      ]
+    },
+    {
+      "key": "GOGC",
+      "declared_in": [],
+      "reads": [
+        "docs/2-features/28-decrease-cpu-consumption.md:7"
+      ]
+    },
+    {
+      "key": "GOMEMLIMIT",
+      "declared_in": [],
+      "reads": [
+        "docs/2-features/28-decrease-cpu-consumption.md:8"
+      ]
+    },
+    {
+      "key": "MTX_PATH",
+      "declared_in": [],
+      "reads": [
+        "internal/core/test_on_demand/main.go:39"
+      ]
+    },
+    {
+      "key": "MTX_QUERY",
+      "declared_in": [],
+      "reads": [
+        "internal/core/test_on_demand/main.go:15"
+      ]
+    },
+    {
+      "key": "RTSP_PORT",
+      "declared_in": [],
+      "reads": [
+        "internal/core/test_on_demand/main.go:39"
+      ]
+    },
+    {
+      "key": "G1",
+      "declared_in": [],
+      "reads": [
+        "internal/core/test_on_demand/main.go:18"
+      ]
+    },
+    {
+      "key": "ON_DEMAND",
+      "declared_in": [],
+      "reads": [
+        "internal/core/test_on_demand/main.go:50"
+      ]
+    },
+    {
+      "key": "GOOS",
+      "declared_in": [
+        "scripts/binaries.mk:17",
+        "scripts/binaries.mk:23",
+        "scripts/binaries.mk:27",
+        "scripts/binaries.mk:31",
+        "scripts/binaries.mk:35",
+        "scripts/binaries.mk:39",
+        "scripts/binaries.mk:43"
+      ],
+      "reads": [
+        "scripts/binaries.mk:17",
+        "scripts/binaries.mk:23",
+        "scripts/binaries.mk:27",
+        "scripts/binaries.mk:31",
+        "scripts/binaries.mk:35",
+        "scripts/binaries.mk:39",
+        "scripts/binaries.mk:43"
+      ]
+    },
+    {
+      "key": "GOARCH",
+      "declared_in": [
+        "scripts/binaries.mk:17",
+        "scripts/binaries.mk:23",
+        "scripts/binaries.mk:27",
+        "scripts/binaries.mk:31",
+        "scripts/binaries.mk:35",
+        "scripts/binaries.mk:39",
+        "scripts/binaries.mk:43"
+      ],
+      "reads": [
+        "scripts/binaries.mk:17",
+        "scripts/binaries.mk:23",
+        "scripts/binaries.mk:27",
+        "scripts/binaries.mk:31",
+        "scripts/binaries.mk:35",
+        "scripts/binaries.mk:39",
+        "scripts/binaries.mk:43"
+      ]
+    },
+    {
+      "key": "GOARM",
+      "declared_in": [
+        "scripts/binaries.mk:35",
+        "scripts/binaries.mk:39"
+      ],
+      "reads": [
+        "scripts/binaries.mk:35",
+        "scripts/binaries.mk:39"
+      ]
+    },
+    {
+      "key": "GOMIPS",
+      "declared_in": [],
+      "reads": [
+        "docs/7-misc/1-compile.md:84"
+      ]
+    },
+    {
+      "key": "ARCH",
+      "declared_in": [
+        "scripts/test.mk:26",
+        "scripts/test.mk:33"
+      ],
+      "reads": [
+        "scripts/test.mk:17"
+      ]
+    },
+    {
+      "key": "TARGETPLATFORM",
+      "declared_in": [],
+      "reads": [
+        "docker/standard.Dockerfile:12",
+        "docker/ffmpeg.Dockerfile:14",
+        "docker/rpi.Dockerfile:41",
+        "docker/rpi.Dockerfile:43",
+        "docker/ffmpeg-rpi.Dockerfile:41",
+        "docker/ffmpeg-rpi.Dockerfile:47"
+      ]
+    },
+    {
+      "key": "KEYCLOAK_ADMIN",
+      "declared_in": [],
+      "reads": [
+        "docs/2-features/05-authentication.md:208"
+      ]
+    },
+    {
+      "key": "KEYCLOAK_ADMIN_PASSWORD",
+      "declared_in": [],
+      "reads": [
+        "docs/2-features/05-authentication.md:208"
+      ]
+    },
+    {
+      "key": "RTSP_PROTOCOLS",
+      "declared_in": [
+        "internal/conf/conf_test.go:306"
+      ],
+      "reads": [
+        "internal/conf/conf_test.go:306"
+      ]
+    },
+    {
+      "key": "MTX_PATHS_CAM1_SOURCE",
+      "declared_in": [
+        "internal/conf/conf_test.go:309",
+        "internal/conf/conf_test.go:337"
+      ],
+      "reads": [
+        "internal/conf/conf_test.go:309",
+        "internal/conf/conf_test.go:337"
+      ]
+    },
+    {
+      "key": "MTX_RTMPDISABLE",
+      "declared_in": [
+        "internal/conf/conf_test.go:312"
+      ],
+      "reads": [
+        "internal/conf/conf_test.go:312"
+      ]
+    },
+    {
+      "key": "MTX_PATHS_CAM2_DISABLEPUBLISHEROVERRIDE",
+      "declared_in": [
+        "internal/conf/conf_test.go:315"
+      ],
+      "reads": [
+        "internal/conf/conf_test.go:315"
+      ]
+    },
+    {
+      "key": "MTX_AUTHINTERNALUSERS_0_IPS",
+      "declared_in": [
+        "internal/conf/conf_test.go:349"
+      ],
+      "reads": [
+        "internal/conf/conf_test.go:349"
+      ]
+    },
+    {
+      "key": "MTX_LOGDESTINATIONS",
+      "declared_in": [
+        "internal/conf/conf_test.go:361"
+      ],
+      "reads": [
+        "internal/conf/conf_test.go:361"
+      ]
+    },
+    {
+      "key": "MTX_RTSP",
+      "declared_in": [
+        "internal/conf/conf_test.go:381"
+      ],
+      "reads": [
+        "internal/conf/conf_test.go:381"
+      ]
+    },
+    {
+      "key": "MTX_RTSPAUTHMETHODS",
+      "declared_in": [
+        "internal/conf/conf_test.go:382"
+      ],
+      "reads": [
+        "internal/conf/conf_test.go:382"
+      ]
+    },
+    {
+      "key": "MTX_PATHS_MYPATH_ALWAYSAVAILABLE",
+      "declared_in": [
+        "internal/conf/conf_test.go:396"
+      ],
+      "reads": [
+        "internal/conf/conf_test.go:396"
+      ]
+    },
+    {
+      "key": "MTX_PATHS_MYPATH_ALWAYSAVAILABLETRACKS_0_CODEC",
+      "declared_in": [
+        "internal/conf/conf_test.go:397"
+      ],
+      "reads": [
+        "internal/conf/conf_test.go:397"
+      ]
+    },
+    {
+      "key": "MTX_PATHS_MYPATH_ALWAYSAVAILABLETRACKS_0_CHANNELCOUNT",
+      "declared_in": [
+        "internal/conf/conf_test.go:398"
+      ],
+      "reads": [
+        "internal/conf/conf_test.go:398"
+      ]
+    },
+    {
+      "key": "MTX_PATHS_MYPATH_ALWAYSAVAILABLETRACKS_0_SAMPLERATE",
+      "declared_in": [
+        "internal/conf/conf_test.go:407"
+      ],
+      "reads": [
+        "internal/conf/conf_test.go:407"
+      ]
+    },
+    {
+      "key": "MYPREFIX_MYSTRING",
+      "declared_in": [
+        "internal/conf/env/env_test.go:65"
+      ],
+      "reads": [
+        "internal/conf/env/env_test.go:65"
+      ]
+    },
+    {
+      "key": "MYPREFIX_MYSTRINGOPT",
+      "declared_in": [
+        "internal/conf/env/env_test.go:66"
+      ],
+      "reads": [
+        "internal/conf/env/env_test.go:66"
+      ]
+    },
+    {
+      "key": "MYPREFIX_MYINT",
+      "declared_in": [
+        "internal/conf/env/env_test.go:67"
+      ],
+      "reads": [
+        "internal/conf/env/env_test.go:67"
+      ]
+    },
+    {
+      "key": "MYPREFIX_MYINTOPT",
+      "declared_in": [
+        "internal/conf/env/env_test.go:68"
+      ],
+      "reads": [
+        "internal/conf/env/env_test.go:68"
+      ]
+    },
+    {
+      "key": "MYPREFIX_MYUINT",
+      "declared_in": [
+        "internal/conf/env/env_test.go:69"
+      ],
+      "reads": [
+        "internal/conf/env/env_test.go:69"
+      ]
+    },
+    {
+      "key": "MYPREFIX_MYUINTOPT",
+      "declared_in": [
+        "internal/conf/env/env_test.go:70"
+      ],
+      "reads": [
+        "internal/conf/env/env_test.go:70"
+      ]
+    },
+    {
+      "key": "MYPREFIX_MYFLOAT",
+      "declared_in": [
+        "internal/conf/env/env_test.go:71"
+      ],
+      "reads": [
+        "internal/conf/env/env_test.go:71"
+      ]
+    },
+    {
+      "key": "MYPREFIX_MYFLOATOPT",
+      "declared_in": [
+        "internal/conf/env/env_test.go:72"
+      ],
+      "reads": [
+        "internal/conf/env/env_test.go:72"
+      ]
+    },
+    {
+      "key": "MYPREFIX_MYBOOL",
+      "declared_in": [
+        "internal/conf/env/env_test.go:73"
+      ],
+      "reads": [
+        "internal/conf/env/env_test.go:73"
+      ]
+    },
+    {
+      "key": "MYPREFIX_MYBOOLOPT",
+      "declared_in": [
+        "internal/conf/env/env_test.go:74"
+      ],
+      "reads": [
+        "internal/conf/env/env_test.go:74"
+      ]
+    },
+    {
+      "key": "MYPREFIX_MYDURATION",
+      "declared_in": [
+        "internal/conf/env/env_test.go:75"
+      ],
+      "reads": [
+        "internal/conf/env/env_test.go:75"
+      ]
+    },
+    {
+      "key": "MYPREFIX_MYDURATIONOPT",
+      "declared_in": [
+        "internal/conf/env/env_test.go:76"
+      ],
+      "reads": [
+        "internal/conf/env/env_test.go:76"
+      ]
+    },
+    {
+      "key": "MYPREFIX_MYMAP_MYKEY",
+      "declared_in": [
+        "internal/conf/env/env_test.go:77"
+      ],
+      "reads": [
+        "internal/conf/env/env_test.go:77"
+      ]
+    },
+    {
+      "key": "MYPREFIX_MYMAP_MYKEY2_MYVALUE",
+      "declared_in": [
+        "internal/conf/env/env_test.go:78"
+      ],
+      "reads": [
+        "internal/conf/env/env_test.go:78"
+      ]
+    },
+    {
+      "key": "MYPREFIX_MYMAP_MYKEY2_MYSTRUCT_MYPARAM",
+      "declared_in": [
+        "internal/conf/env/env_test.go:79"
+      ],
+      "reads": [
+        "internal/conf/env/env_test.go:79"
+      ]
+    },
+    {
+      "key": "MYPREFIX_MYSLICEFLOAT",
+      "declared_in": [
+        "internal/conf/env/env_test.go:126"
+      ],
+      "reads": [
+        "internal/conf/env/env_test.go:126"
+      ]
+    },
+    {
+      "key": "MYPREFIX_MYSLICESTRING",
+      "declared_in": [
+        "internal/conf/env/env_test.go:127"
+      ],
+      "reads": [
+        "internal/conf/env/env_test.go:127"
+      ]
+    },
+    {
+      "key": "MYPREFIX_MYSLICESTRINGEMPTY",
+      "declared_in": [
+        "internal/conf/env/env_test.go:128"
+      ],
+      "reads": [
+        "internal/conf/env/env_test.go:128"
+      ]
+    },
+    {
+      "key": "MYPREFIX_MYSLICESTRINGOPT",
+      "declared_in": [
+        "internal/conf/env/env_test.go:129"
+      ],
+      "reads": [
+        "internal/conf/env/env_test.go:129"
+      ]
+    },
+    {
+      "key": "MYPREFIX_MYSLICESTRINGOPTEMPTY",
+      "declared_in": [
+        "internal/conf/env/env_test.go:130"
+      ],
+      "reads": [
+        "internal/conf/env/env_test.go:130"
+      ]
+    },
+    {
+      "key": "MYPREFIX",
+      "declared_in": [
+        "internal/conf/env/env_test.go:150",
+        "internal/conf/env/env_test.go:157"
+      ],
+      "reads": [
+        "internal/conf/env/env_test.go:150",
+        "internal/conf/env/env_test.go:157"
+      ]
+    },
+    {
+      "key": "MYPREFIX_MYSLICESUBSTRUCT_0_URL",
+      "declared_in": [
+        "internal/conf/env/env_test.go:181"
+      ],
+      "reads": [
+        "internal/conf/env/env_test.go:181"
+      ]
+    },
+    {
+      "key": "MYPREFIX_MYSLICESUBSTRUCT_0_USERNAME",
+      "declared_in": [
+        "internal/conf/env/env_test.go:182"
+      ],
+      "reads": [
+        "internal/conf/env/env_test.go:182"
+      ]
+    },
+    {
+      "key": "MYPREFIX_MYSLICESUBSTRUCT_0_PASSWORD",
+      "declared_in": [
+        "internal/conf/env/env_test.go:183"
+      ],
+      "reads": [
+        "internal/conf/env/env_test.go:183"
+      ]
+    },
+    {
+      "key": "MYPREFIX_MYSLICESUBSTRUCT_1_URL",
+      "declared_in": [
+        "internal/conf/env/env_test.go:184"
+      ],
+      "reads": [
+        "internal/conf/env/env_test.go:184"
+      ]
+    },
+    {
+      "key": "MYPREFIX_MYSLICESUBSTRUCT_1_PASSWORD",
+      "declared_in": [
+        "internal/conf/env/env_test.go:185"
+      ],
+      "reads": [
+        "internal/conf/env/env_test.go:185"
+      ]
+    },
+    {
+      "key": "MYPREFIX_MYSLICESUBSTRUCTOPT_0_PASSWORD",
+      "declared_in": [
+        "internal/conf/env/env_test.go:186"
+      ],
+      "reads": [
+        "internal/conf/env/env_test.go:186"
+      ]
+    },
+    {
+      "key": "MYPREFIX_MYSLICESUBSTRUCTEMPTY",
+      "declared_in": [
+        "internal/conf/env/env_test.go:226"
+      ],
+      "reads": [
+        "internal/conf/env/env_test.go:226"
+      ]
+    },
+    {
+      "key": "MYPREFIX_MYSLICESUBSTRUCTPRELOADED_0_URL",
+      "declared_in": [
+        "internal/conf/env/env_test.go:264"
+      ],
+      "reads": [
+        "internal/conf/env/env_test.go:264"
+      ]
+    },
+    {
+      "key": "MYPREFIX_MYSLICESUBSTRUCTPRELOADED2_1_URL",
+      "declared_in": [
+        "internal/conf/env/env_test.go:265"
+      ],
+      "reads": [
+        "internal/conf/env/env_test.go:265"
+      ]
+    },
+    {
+      "key": "MTX_WRITEQUEUESIZE",
+      "declared_in": [
+        "internal/core/core_test.go:295"
+      ],
+      "reads": [
+        "internal/core/core_test.go:295"
+      ]
+    },
+    {
+      "key": "MTX_CONN_TYPE",
+      "declared_in": [
+        "internal/hooks/on_connect.go:31"
+      ],
+      "reads": [
+        "docs/2-features/19-hooks.md:16",
+        "docs/2-features/19-hooks.md:28"
+      ]
+    },
+    {
+      "key": "MTX_CONN_ID",
+      "declared_in": [
+        "internal/hooks/on_connect.go:32"
+      ],
+      "reads": [
+        "docs/2-features/19-hooks.md:16",
+        "docs/2-features/19-hooks.md:28"
+      ]
+    },
+    {
+      "key": "MTX_SOURCE_TYPE",
+      "declared_in": [
+        "internal/hooks/on_available.go:31",
+        "internal/hooks/on_online.go:31"
+      ],
+      "reads": [
+        "docs/2-features/19-hooks.md:99",
+        "docs/2-features/19-hooks.md:112",
+        "docs/2-features/19-hooks.md:132",
+        "docs/2-features/19-hooks.md:145"
+      ]
+    },
+    {
+      "key": "MTX_SOURCE_ID",
+      "declared_in": [
+        "internal/hooks/on_available.go:32",
+        "internal/hooks/on_online.go:32"
+      ],
+      "reads": [
+        "docs/2-features/19-hooks.md:99",
+        "docs/2-features/19-hooks.md:112",
+        "docs/2-features/19-hooks.md:132",
+        "docs/2-features/19-hooks.md:145"
+      ]
+    },
+    {
+      "key": "MTX_READER_TYPE",
+      "declared_in": [
+        "internal/hooks/on_read.go:31"
+      ],
+      "reads": [
+        "docs/2-features/19-hooks.md:164",
+        "docs/2-features/19-hooks.md:177"
+      ]
+    },
+    {
+      "key": "MTX_READER_ID",
+      "declared_in": [
+        "internal/hooks/on_read.go:32"
+      ],
+      "reads": [
+        "docs/2-features/19-hooks.md:164",
+        "docs/2-features/19-hooks.md:177"
+      ]
+    },
+    {
+      "key": "MTX_SEGMENT_PATH",
+      "declared_in": [
+        "internal/core/path.go:1071",
+        "internal/core/path.go:1087"
+      ],
+      "reads": [
+        "docs/2-features/19-hooks.md:193",
+        "docs/2-features/19-hooks.md:210"
+      ]
+    },
+    {
+      "key": "MTX_SEGMENT_DURATION",
+      "declared_in": [
+        "internal/core/path.go:1088"
+      ],
+      "reads": [
+        "internal/core/path.go:1088"
+      ]
+    },
+    {
+      "key": "QUIC_GO_DISABLE_RECEIVE_BUFFER_WARNING",
+      "declared_in": [
+        "internal/protocols/httpp3/server.go:105",
+        "internal/servers/moq/native_listener.go:45"
+      ],
+      "reads": [
+        "internal/protocols/httpp3/server.go:105",
+        "internal/servers/moq/native_listener.go:45"
+      ]
     }
   ],
   "gaps": [

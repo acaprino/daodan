@@ -235,7 +235,9 @@
       "used_by": [
         "src/tools/imgupload/storages/imgur/imguruploader.cpp::ImgurUploader::upload",
         "src/tools/imgupload/storages/imgur/imguruploader.cpp::ImgurUploader::handleReply",
-        "src/tools/imgupload/storages/imgur/imguruploader.cpp::ImgurUploader::deleteImage"
+        "src/tools/imgupload/storages/imgur/imguruploader.cpp::ImgurUploader::deleteImage",
+        "src/tools/imgupload/storages/imguploaderbase.cpp:161",
+        "src/widgets/uploadlineitem.cpp:42"
       ]
     },
     {
@@ -246,11 +248,18 @@
         "CMakeLists.txt:7",
         "CMakeLists.txt:132",
         "CMakeLists.txt:152",
-        "src/CMakeLists.txt:303"
+        "src/CMakeLists.txt:303",
+        ".github/workflows/Linux-pack.yml:29",
+        ".github/workflows/Linux-pack.yml:367",
+        "docs/Releasing.md:16"
       ],
       "used_by": [
         "src/core/flameshotdaemon.cpp::FlameshotDaemon::getLatestAvailableVersion",
-        "src/core/flameshotdaemon.cpp::FlameshotDaemon::handleReplyCheckUpdates"
+        "src/core/flameshotdaemon.cpp::FlameshotDaemon::handleReplyCheckUpdates",
+        "CMakeLists.txt",
+        ".github/workflows/Linux-pack.yml",
+        ".github/workflows/deploy-dev-docs.yml",
+        "docs/Releasing.md"
       ]
     },
     {
@@ -278,7 +287,14 @@
         ".github/workflows/clang-format.yml",
         ".github/workflows/deploy-dev-docs.yml"
       ],
-      "used_by": []
+      "used_by": [
+        ".github/workflows/build_cmake.yml",
+        ".github/workflows/Linux-pack.yml",
+        ".github/workflows/MacOS-pack.yml",
+        ".github/workflows/Windows-pack.yml",
+        ".github/workflows/clang-format.yml",
+        ".github/workflows/deploy-dev-docs.yml"
+      ]
     },
     {
       "registry": "github.pages",
@@ -308,7 +324,8 @@
       "url": "https://app.signpath.io",
       "declared_in": [
         "appveyor.yml:35",
-        "README.md:594"
+        "README.md:594",
+        "docs/Releasing.md:20"
       ],
       "used_by": [
         "appveyor.yml"
@@ -331,10 +348,12 @@
       "type": "servizio o API",
       "url": "https://flathub.org/repo/flathub.flatpakrepo",
       "declared_in": [
-        ".github/workflows/Linux-pack.yml:468"
+        ".github/workflows/Linux-pack.yml:468",
+        "docs/Releasing.md:18"
       ],
       "used_by": [
-        ".github/workflows/Linux-pack.yml"
+        ".github/workflows/Linux-pack.yml",
+        "docs/Releasing.md"
       ]
     },
     {
@@ -357,6 +376,18 @@
       ],
       "used_by": [
         "src/utils/systemnotification.cpp::SystemNotification::sendMessage"
+      ]
+    },
+    {
+      "name": "Snap Store",
+      "type": "servizio o API",
+      "url": "https://snapcraft.io/flameshot",
+      "declared_in": [
+        "docs/Releasing.md:19",
+        "README.md:41"
+      ],
+      "used_by": [
+        "docs/Releasing.md"
       ]
     }
   ],
@@ -503,6 +534,12 @@
         "name": "ConfigErrorDetails",
         "title": "Configuration errors",
         "at": "src/config/configerrordetails.cpp:10"
+      },
+      {
+        "module": "flameshot",
+        "name": "SetShortcutDialog",
+        "title": "Set Shortcut",
+        "at": "src/config/setshortcutwidget.cpp:14"
       },
       {
         "module": "flameshot",
@@ -661,10 +698,10 @@
     },
     {
       "kind": "browser_open",
-      "url": "https://imgur.com/",
       "caller": "src/tools/imgupload/storages/imguploaderbase.cpp::ImgUploaderBase::openURL",
       "at": "src/tools/imgupload/storages/imguploaderbase.cpp:161",
-      "to": "Imgur"
+      "to": "Imgur",
+      "note": "Opens the image link that the Imgur upload reply returned (imguruploader.cpp:40), so the address is known only at run time."
     },
     {
       "kind": "browser_open",
@@ -728,7 +765,9 @@
       "path_note": "~/.config/flameshot/flameshot.ini, %APPDATA%/flameshot/flameshot.ini, or <appDir>/flameshot.ini when USE_PORTABLE_CONFIG is set",
       "declared_in": "src/utils/confighandler.cpp:222",
       "writes": [
+        "src/utils/confighandler.cpp:508",
         "src/utils/confighandler.cpp:283",
+        "src/config/generalconf.cpp:192",
         "src/utils/confighandler.cpp:366",
         "src/config/generalconf.cpp:216",
         "src/config/configresolver.cpp:116",
@@ -791,9 +830,7 @@
         "src/tools/launcher/applauncherwidget.cpp:127",
         "src/tools/launcher/openwithprogram.cpp:27"
       ],
-      "reads": [
-        "src/utils/screengrabber.cpp:96"
-      ]
+      "reads": []
     },
     "OS autostart and Windows Registry": {
       "kind": "os_config",
@@ -806,7 +843,12 @@
         "src/config/shortcutswidget.cpp:307",
         "src/config/shortcutswidget.cpp:389",
         "src/config/shortcutswidget.cpp:398",
-        "src/config/shortcutswidget.cpp:408"
+        "src/config/shortcutswidget.cpp:408",
+        "src/utils/confighandler.cpp:330",
+        "src/utils/confighandler.cpp:352",
+        "src/config/shortcutswidget.cpp:424",
+        "src/config/shortcutswidget.cpp:433",
+        "src/config/shortcutswidget.cpp:442"
       ],
       "reads": [
         "src/utils/confighandler.cpp:34",
@@ -852,6 +894,26 @@
       ]
     },
     {
+      "name": "CMake analysis and build tuning options",
+      "at": "cmake/StaticAnalyzers.cmake:1",
+      "keys": [
+        "ENABLE_CACHE",
+        "WARNINGS_AS_ERRORS",
+        "ENABLE_COVERAGE",
+        "ENABLE_SANITIZER_ADDRESS",
+        "ENABLE_SANITIZER_LEAK",
+        "ENABLE_SANITIZER_UNDEFINED_BEHAVIOR",
+        "ENABLE_SANITIZER_THREAD",
+        "ENABLE_SANITIZER_MEMORY",
+        "ENABLE_IPO",
+        "ENABLE_CPPCHECK",
+        "ENABLE_CLANG_TIDY",
+        "ENABLE_INCLUDE_WHAT_YOU_USE",
+        "ENABLE_QT_DEPRECATION_CHECK"
+      ],
+      "note": "Declared across cmake/Cache.cmake, CompilerWarnings.cmake, Sanitizers.cmake, StandardProjectSettings.cmake and StaticAnalyzers.cmake."
+    },
+    {
       "name": "flameshot.example.ini",
       "at": "flameshot.example.ini:1",
       "note": "Documented template of [General] and [Shortcuts] keys validated by ConfigHandler"
@@ -884,6 +946,276 @@
         "QTDIR",
         "OPENSSL_ROOT_DIR"
       ]
+    },
+    {
+      "key": "FLAMESHOT_PLATFORM",
+      "kind": "environment variable",
+      "declared_in": [
+        "tests/action_options.sh:45"
+      ],
+      "reads": [
+        "tests/action_options.sh:45",
+        "tests/action_options.sh:59"
+      ]
+    },
+    {
+      "key": "BUILD_TYPE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build_cmake.yml:22"
+      ],
+      "reads": [
+        ".github/workflows/build_cmake.yml:73",
+        ".github/workflows/build_cmake.yml:78",
+        ".github/workflows/build_cmake.yml:85"
+      ]
+    },
+    {
+      "key": "BUILD_DIR",
+      "kind": "environment variable",
+      "declared_in": [
+        "README.md:528"
+      ],
+      "reads": [
+        "README.md:538",
+        "README.md:539"
+      ]
+    },
+    {
+      "key": "DIR_BUILD",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/MacOS-pack.yml:42"
+      ],
+      "reads": [
+        ".github/workflows/MacOS-pack.yml:93",
+        ".github/workflows/MacOS-pack.yml:99",
+        ".github/workflows/MacOS-pack.yml:107",
+        ".github/workflows/MacOS-pack.yml:111",
+        ".github/workflows/MacOS-pack.yml:115",
+        ".github/workflows/MacOS-pack.yml:120"
+      ]
+    },
+    {
+      "key": "MACOSX_DEPLOYMENT_TARGET",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/MacOS-pack.yml:23"
+      ],
+      "reads": [
+        ".github/workflows/MacOS-pack.yml:83"
+      ]
+    },
+    {
+      "key": "CMAKE_INSTALL_PREFIX",
+      "kind": "environment variable",
+      "declared_in": [
+        "README.md:535"
+      ],
+      "reads": [
+        "src/CMakeLists.txt:300"
+      ]
+    },
+    {
+      "key": "TOKEN_PUSH_TO_WEBSITE_REPO",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/deploy-dev-docs.yml:46",
+        "docs/dev/src/docs.md:98"
+      ],
+      "reads": [
+        ".github/workflows/deploy-dev-docs.yml:46",
+        ".github/workflows/deploy-dev-docs.yml:47"
+      ]
+    },
+    {
+      "key": "PRODUCT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/Linux-pack.yml:23",
+        ".github/workflows/MacOS-pack.yml:22",
+        ".github/workflows/Windows-pack.yml:24"
+      ],
+      "reads": [
+        ".github/workflows/Linux-pack.yml:158",
+        ".github/workflows/Linux-pack.yml:163",
+        ".github/workflows/Linux-pack.yml:263",
+        ".github/workflows/Linux-pack.yml:272",
+        ".github/workflows/Linux-pack.yml:384",
+        ".github/workflows/Linux-pack.yml:408",
+        ".github/workflows/Linux-pack.yml:543",
+        ".github/workflows/MacOS-pack.yml:126",
+        ".github/workflows/Windows-pack.yml:183"
+      ]
+    },
+    {
+      "key": "VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/Linux-pack.yml:126",
+        ".github/workflows/Linux-pack.yml:227",
+        ".github/workflows/Linux-pack.yml:356",
+        ".github/workflows/Linux-pack.yml:450",
+        ".github/workflows/Linux-pack.yml:531",
+        ".github/workflows/MacOS-pack.yml:74",
+        ".github/workflows/Windows-pack.yml:90"
+      ],
+      "reads": [
+        ".github/workflows/Linux-pack.yml:158",
+        ".github/workflows/Linux-pack.yml:163",
+        ".github/workflows/Linux-pack.yml:272",
+        ".github/workflows/Linux-pack.yml:398",
+        ".github/workflows/Linux-pack.yml:403",
+        ".github/workflows/Linux-pack.yml:472",
+        ".github/workflows/Linux-pack.yml:480",
+        ".github/workflows/Linux-pack.yml:543",
+        ".github/workflows/MacOS-pack.yml:127",
+        ".github/workflows/Windows-pack.yml:157",
+        ".github/workflows/Windows-pack.yml:163"
+      ]
+    },
+    {
+      "key": "RELEASE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/Linux-pack.yml:24"
+      ],
+      "reads": [
+        ".github/workflows/Linux-pack.yml:158",
+        ".github/workflows/Linux-pack.yml:163",
+        ".github/workflows/Linux-pack.yml:272",
+        ".github/workflows/Linux-pack.yml:543",
+        ".github/workflows/Linux-pack.yml:547"
+      ]
+    },
+    {
+      "key": "VER_INFO",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/Linux-pack.yml:127",
+        ".github/workflows/Linux-pack.yml:228",
+        ".github/workflows/Linux-pack.yml:357",
+        ".github/workflows/Linux-pack.yml:451",
+        ".github/workflows/Linux-pack.yml:532",
+        ".github/workflows/MacOS-pack.yml:75",
+        ".github/workflows/Windows-pack.yml:91"
+      ],
+      "reads": [
+        ".github/workflows/Linux-pack.yml:168",
+        ".github/workflows/Linux-pack.yml:285",
+        ".github/workflows/Linux-pack.yml:408",
+        ".github/workflows/Linux-pack.yml:488",
+        ".github/workflows/Linux-pack.yml:551",
+        ".github/workflows/MacOS-pack.yml:126",
+        ".github/workflows/Windows-pack.yml:183"
+      ]
+    },
+    {
+      "key": "DOCKER_ARCH",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/Linux-pack.yml:142"
+      ],
+      "reads": [
+        ".github/workflows/Linux-pack.yml:145",
+        ".github/workflows/Linux-pack.yml:153"
+      ]
+    },
+    {
+      "key": "PACKPACK_REPO",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/Linux-pack.yml:29"
+      ],
+      "reads": [
+        ".github/workflows/Linux-pack.yml:133",
+        ".github/workflows/Linux-pack.yml:234"
+      ]
+    },
+    {
+      "key": "VCPKG_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/Windows-pack.yml:33"
+      ],
+      "reads": [
+        ".github/workflows/Windows-pack.yml:100"
+      ]
+    },
+    {
+      "key": "VCPKG_PACKAGES",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/Windows-pack.yml:34"
+      ],
+      "reads": [
+        ".github/workflows/Windows-pack.yml:97"
+      ]
+    },
+    {
+      "key": "GITHUB_ENV",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/Linux-pack.yml:126"
+      ],
+      "reads": [
+        ".github/workflows/Linux-pack.yml:126",
+        ".github/workflows/Linux-pack.yml:127",
+        ".github/workflows/Linux-pack.yml:128",
+        ".github/workflows/Linux-pack.yml:227",
+        ".github/workflows/Linux-pack.yml:228",
+        ".github/workflows/Linux-pack.yml:229",
+        ".github/workflows/Linux-pack.yml:356",
+        ".github/workflows/Linux-pack.yml:357",
+        ".github/workflows/Linux-pack.yml:358",
+        ".github/workflows/Linux-pack.yml:450",
+        ".github/workflows/Linux-pack.yml:451",
+        ".github/workflows/Linux-pack.yml:452",
+        ".github/workflows/Linux-pack.yml:531",
+        ".github/workflows/Linux-pack.yml:532",
+        ".github/workflows/Linux-pack.yml:533",
+        ".github/workflows/MacOS-pack.yml:74",
+        ".github/workflows/MacOS-pack.yml:75",
+        ".github/workflows/MacOS-pack.yml:76",
+        ".github/workflows/Windows-pack.yml:90",
+        ".github/workflows/Windows-pack.yml:91",
+        ".github/workflows/Windows-pack.yml:92"
+      ]
+    },
+    {
+      "key": "GITHUB_WORKSPACE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/Linux-pack.yml:156"
+      ],
+      "reads": [
+        ".github/workflows/Linux-pack.yml:156",
+        ".github/workflows/Linux-pack.yml:157",
+        ".github/workflows/Linux-pack.yml:158",
+        ".github/workflows/Linux-pack.yml:162",
+        ".github/workflows/Linux-pack.yml:242",
+        ".github/workflows/Linux-pack.yml:243",
+        ".github/workflows/Linux-pack.yml:244",
+        ".github/workflows/Linux-pack.yml:253",
+        ".github/workflows/Linux-pack.yml:254",
+        ".github/workflows/Linux-pack.yml:255",
+        ".github/workflows/Linux-pack.yml:271",
+        ".github/workflows/Linux-pack.yml:277",
+        ".github/workflows/Linux-pack.yml:278",
+        ".github/workflows/Linux-pack.yml:321",
+        ".github/workflows/Linux-pack.yml:384",
+        ".github/workflows/Linux-pack.yml:387",
+        ".github/workflows/Linux-pack.yml:398",
+        ".github/workflows/Linux-pack.yml:402",
+        ".github/workflows/Linux-pack.yml:473",
+        ".github/workflows/Linux-pack.yml:480",
+        ".github/workflows/Linux-pack.yml:483",
+        ".github/workflows/Linux-pack.yml:542",
+        ".github/workflows/Linux-pack.yml:546",
+        ".github/workflows/Windows-pack.yml:169",
+        ".github/workflows/Windows-pack.yml:176",
+        ".github/workflows/build_cmake.yml:73"
+      ]
     }
   ],
   "gaps": [
@@ -913,11 +1245,11 @@
     },
     {
       "what": "flake.lock locks Nix flake inputs rather than CMake C++ dependencies",
-      "why": "flameshot uses CMake FetchContent pinned by Git tags in CMakeLists.txt without a CMake lockfile; flake.lock only pins nixpkgs and flake-compat for flake.nix"
+      "why": "CMakeLists.txt fetches Qt-Color-Widgets at a commit (:45), KDSingleApplication at tag v1.2.1 (:133) and QHotkey at the moving branch master (:153) without a CMake lockfile; flake.lock only locks the inputs of flake.nix:4-9 (nixpkgs, systems, flake-parts, flake-compat, treefmt-nix)"
     },
     {
-      "what": "secret literals omitted from graph",
-      "why": "src/utils/confighandler.cpp:135 embeds a default Imgur uploadClientSecret and appveyor.yml:38 embeds an encrypted SignPath authorization token; values were not read or copied"
+      "what": "flameshot config --showhelp is accepted but has no effect",
+      "why": "src/main.cpp:463 registers the option and README.md:188 documents it, but the config branch (src/main.cpp:632-695) never reads it: the value is validated and dropped"
     }
   ]
 }

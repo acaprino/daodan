@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "got",
   "commit": "c196ad006b5c5c21717bafb93a384e68d2f33998",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "tests",
@@ -235,6 +235,55 @@
       "what": "Starts the HTTPS server with a self-signed localhost certificate that the benchmark requests.",
       "note": "Written only in the comment at the top of benchmark/index.ts; test/benchmark-server.ts:54 starts the same file with process.execPath and --import=tsx/esm.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "got",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "release"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:20",
+      "has": "\"release\"",
+      "what": "Run the package release through np.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "got",
+      "root": ".",
+      "argv": [
+        "node",
+        "--import=tsx/esm",
+        "--experimental-bench",
+        "--bench",
+        "benchmark/index.ts"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "benchmark/index.ts:1",
+      "has": "node --import=tsx/esm --experimental-bench --bench benchmark/index.ts",
+      "what": "Run the Node benchmark suite after starting the local HTTPS benchmark server.",
+      "in_daodan": "not measured",
+      "runner": "node:bench",
+      "needs": {
+        "tools": [
+          {
+            "name": "node",
+            "at": "benchmark/index.ts:1"
+          }
+        ],
+        "services": [
+          {
+            "name": "Benchmark HTTPS server",
+            "at": "benchmark/index.ts:1"
+          }
+        ]
+      }
     }
   ],
   "environment": [
@@ -247,10 +296,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": [
-        "package.json:18",
-        "package.json:19"
-      ],
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -265,7 +311,7 @@
           "how": "literal"
         }
       ],
-      "what": "Loads the tsx ESM loader so that node --test runs the TypeScript test files."
+      "what": "Loads the tsx ESM loader so that node --test runs the TypeScript test files. Node reads it."
     },
     {
       "name": "SECRET",
@@ -283,7 +329,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "test/helpers/run-example.ts:24",
           "how": "literal"
         }
@@ -353,12 +399,31 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "test/retry.ts:2579",
+          "how": "variable"
+        },
+        {
+          "at": "test/retry.ts:2584",
+          "where": "test",
           "how": "variable"
         }
       ],
       "what": "Time zone, set and restored by a retry test that checks Retry-After dates across time zones."
+    },
+    {
+      "name": "API_KEY",
+      "secret": true,
+      "required": false,
+      "read_in": "documentation/2-options.md:232",
+      "default_in": null,
+      "units": [
+        "got"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "what": "Optional key read by the options example in the documentation."
     }
   ],
   "logins": [
@@ -387,22 +452,16 @@
       "why": "No launch configuration or --inspect script exists; the module is a library, and the benchmark and examples are short scripts with no documented way to attach."
     },
     {
-      "class": "other_kind",
-      "unit": "got",
-      "what": "xo lint and tsc --noEmit inside the test scripts (package.json:18-19); the release npm run release = np (package.json:20); the benchmark node --import=tsx/esm --experimental-bench --bench benchmark/index.ts (written only in the comment at benchmark/index.ts:1)",
-      "why": "Linting, type-checking, releasing and benchmarking are none of the five kinds; the first two run as part of npm test."
-    },
-    {
       "class": "secret_in_source",
       "unit": "got",
       "what": "documentation/examples/advanced-creation.js:119 writes a signing secret literally in the request context of the example",
-      "why": "It is a demonstration value of the HMAC signing extension, given instead of the SECRET variable the example otherwise reads at line 93; its value is not copied here."
+      "why": "See the literal locations in secrets.json. The application must supply its own credentials."
     },
     {
       "class": "secret_in_source",
       "unit": "got",
       "what": "test/helpers/run-example.ts:24 writes the SECRET value of the example tests and test/plugin-guide.ts:25 writes the GitHub token of the plugin guide test literally",
-      "why": "Test values given in the code instead of coming from a variable; their values are not copied here."
+      "why": "See the literal locations in secrets.json. The application must supply its own credentials."
     },
     {
       "class": "not_established",

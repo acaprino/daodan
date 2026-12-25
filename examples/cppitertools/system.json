@@ -1,0 +1,1590 @@
+{
+  "case": "cppitertools",
+  "root": "cppitertools-531b3d75-git",
+  "scope": "sistema",
+  "commit": "531b3d753d2bbfe3b0ababe61c2e95e965c54a66",
+  "made": "2026-12-25",
+  "nodes": [
+    {
+      "name": "cppitertools",
+      "type": "altro",
+      "members": [
+        "."
+      ],
+      "what": "Header-only C++17 range-based for-loop iteration library inspired by Python builtins and itertools, packaged with CMake, Bazel, and Conan, alongside standalone Catch2 test and example suites and a legacy TravisCI matrix.",
+      "proof": [
+        {
+          "at": "README.md:1",
+          "has": "CPPItertools"
+        },
+        {
+          "at": "CMakeLists.txt:2",
+          "has": "project(cppitertools VERSION 2.0)"
+        },
+        {
+          "at": "MODULE.bazel:2",
+          "has": "name = \"cppitertools\""
+        }
+      ]
+    },
+    {
+      "name": "Core library",
+      "type": "funzionalità",
+      "inside": "cppitertools",
+      "members": [
+        "cppitertools"
+      ],
+      "what": "Header-only C++17 library in namespace iter providing 29 lazy iteration adaptors and generators plus internal iterator/pipe support headers; only zip_longest.hpp requires boost::optional.",
+      "proof": [
+        {
+          "at": "README.md:7",
+          "has": "Everything is inside the `iter` namespace."
+        },
+        {
+          "at": "CMakeLists.txt:9",
+          "has": "add_library(cppitertools INTERFACE)"
+        }
+      ]
+    },
+    {
+      "name": "Internal iteration machinery",
+      "type": "funzionalità",
+      "inside": "Core library",
+      "members": [
+        "cppitertools/internal/iterbase.hpp",
+        "cppitertools/internal/iter_tuples.hpp",
+        "cppitertools/internal/iterator_wrapper.hpp",
+        "cppitertools/internal/iteratoriterator.hpp"
+      ],
+      "what": "Undocumented internal template machinery under iter::impl providing ADL begin/end lookup, DerefHolder, ArrowProxy, Pipeable operator| binders, variant-backed sentinel IteratorWrapper, tuple iterator helpers, and IteratorIterator/IterIterWrapper proxies.",
+      "proof": [
+        {
+          "at": "cppitertools/internal/iterbase.hpp:345",
+          "has": "struct Pipeable {"
+        },
+        {
+          "at": "cppitertools/internal/iterator_wrapper.hpp:34",
+          "has": "using IteratorWrapper ="
+        },
+        {
+          "at": "cppitertools/internal/iteratoriterator.hpp:149",
+          "has": "class IterIterWrapper {"
+        }
+      ]
+    },
+    {
+      "name": "Umbrella header",
+      "type": "funzionalità",
+      "inside": "Core library",
+      "members": [
+        "cppitertools/itertools.hpp"
+      ],
+      "what": "Convenience include-all header aggregating the 28 standard-library-only tools while deliberately excluding zip_longest.hpp because of its boost::optional dependency.",
+      "proof": [
+        {
+          "at": "cppitertools/itertools.hpp:4",
+          "has": "#include \"accumulate.hpp\""
+        },
+        {
+          "at": "cppitertools/itertools.hpp:34",
+          "has": "zip_longest is the only itertool with a boost depedency"
+        }
+      ]
+    },
+    {
+      "name": "Sequence generators",
+      "type": "funzionalità",
+      "inside": "Core library",
+      "members": [
+        "cppitertools/range.hpp",
+        "cppitertools/count.hpp",
+        "cppitertools/repeat.hpp",
+        "cppitertools/cycle.hpp"
+      ],
+      "what": "Lazy sequence producers: numeric range (integral and floating-point), unbounded count (delegating to range), counted or infinite repeat, and infinite forward-iterable cycle.",
+      "proof": [
+        {
+          "at": "cppitertools/range.hpp:18",
+          "has": "constexpr impl::Range<T> range(T) noexcept;"
+        },
+        {
+          "at": "cppitertools/count.hpp:13",
+          "has": "return range(start, stop, step);"
+        },
+        {
+          "at": "cppitertools/repeat.hpp:15",
+          "has": "constexpr impl::RepeaterWithCount<T> repeat(T&&, int);"
+        },
+        {
+          "at": "cppitertools/cycle.hpp:18",
+          "has": "inline constexpr impl::CycleFn cycle{};"
+        }
+      ]
+    },
+    {
+      "name": "Filtering and slicing adaptors",
+      "type": "funzionalità",
+      "inside": "Core library",
+      "members": [
+        "cppitertools/filter.hpp",
+        "cppitertools/filterfalse.hpp",
+        "cppitertools/takewhile.hpp",
+        "cppitertools/dropwhile.hpp",
+        "cppitertools/compress.hpp",
+        "cppitertools/slice.hpp",
+        "cppitertools/unique_everseen.hpp",
+        "cppitertools/unique_justseen.hpp"
+      ],
+      "what": "Lazy selection, prefix/suffix gating, strided slicing, boolean-mask compression, and deduplication adaptors (filterfalse delegates to Filtered, unique_everseen to filter + unordered_set, unique_justseen to imap + groupby).",
+      "proof": [
+        {
+          "at": "cppitertools/filter.hpp:27",
+          "has": "inline constexpr impl::FilterFn filter{};"
+        },
+        {
+          "at": "cppitertools/slice.hpp:175",
+          "has": "inline constexpr impl::SliceFn slice{};"
+        },
+        {
+          "at": "cppitertools/unique_everseen.hpp:48",
+          "has": "inline constexpr impl::UniqueEverseenFn unique_everseen{};"
+        },
+        {
+          "at": "cppitertools/unique_justseen.hpp:28",
+          "has": "inline constexpr impl::UniqueJustseenFn unique_justseen{};"
+        }
+      ]
+    },
+    {
+      "name": "Transformation and aggregation adaptors",
+      "type": "funzionalità",
+      "inside": "Core library",
+      "members": [
+        "cppitertools/enumerate.hpp",
+        "cppitertools/imap.hpp",
+        "cppitertools/starmap.hpp",
+        "cppitertools/accumulate.hpp",
+        "cppitertools/groupby.hpp",
+        "cppitertools/sorted.hpp",
+        "cppitertools/reversed.hpp"
+      ],
+      "what": "Lazy mapping, indexing, running accumulation, consecutive-key grouping, non-mutating iterator-vector sorting, and reverse iteration adaptors (imap delegates to starmap over zip).",
+      "proof": [
+        {
+          "at": "cppitertools/enumerate.hpp:36",
+          "has": "inline constexpr impl::EnumerateFn enumerate{};"
+        },
+        {
+          "at": "cppitertools/imap.hpp:18",
+          "has": "return starmap("
+        },
+        {
+          "at": "cppitertools/groupby.hpp:23",
+          "has": "inline constexpr impl::GroupByFn groupby{};"
+        },
+        {
+          "at": "cppitertools/sorted.hpp:18",
+          "has": "inline constexpr impl::SortedFn sorted{};"
+        }
+      ]
+    },
+    {
+      "name": "Combining and partitioning adaptors",
+      "type": "funzionalità",
+      "inside": "Core library",
+      "members": [
+        "cppitertools/zip.hpp",
+        "cppitertools/zip_longest.hpp",
+        "cppitertools/chain.hpp",
+        "cppitertools/chunked.hpp",
+        "cppitertools/batched.hpp",
+        "cppitertools/sliding_window.hpp"
+      ],
+      "what": "Parallel sequence zipping (shortest via zip, longest via boost::optional-backed zip_longest), concatenation (chain and chain.from_iterable), and subrange partitioning (chunked, batched, sliding_window).",
+      "proof": [
+        {
+          "at": "cppitertools/zip.hpp:22",
+          "has": "auto zip(Containers&&... containers);"
+        },
+        {
+          "at": "cppitertools/zip_longest.hpp:7",
+          "has": "#include <boost/optional.hpp>"
+        },
+        {
+          "at": "cppitertools/chain.hpp:346",
+          "has": "inline constexpr auto chain = iter::impl::ChainMaker{};"
+        },
+        {
+          "at": "cppitertools/batched.hpp:23",
+          "has": "inline constexpr impl::BatchedFn batched{};"
+        }
+      ]
+    },
+    {
+      "name": "Combinatoric adaptors",
+      "type": "funzionalità",
+      "inside": "Core library",
+      "members": [
+        "cppitertools/product.hpp",
+        "cppitertools/combinations.hpp",
+        "cppitertools/combinations_with_replacement.hpp",
+        "cppitertools/permutations.hpp",
+        "cppitertools/powerset.hpp"
+      ],
+      "what": "Lazy Cartesian product (variadic and template-repeated), k-combinations with and without replacement, lexicographic permutations via std::next_permutation, and powerset (delegating to combinations).",
+      "proof": [
+        {
+          "at": "cppitertools/product.hpp:193",
+          "has": "decltype(auto) product(Containers&&... containers) {"
+        },
+        {
+          "at": "cppitertools/combinations.hpp:18",
+          "has": "inline constexpr impl::CombinationsFn combinations{};"
+        },
+        {
+          "at": "cppitertools/permutations.hpp:20",
+          "has": "inline constexpr impl::PermutationsFn permutations{};"
+        },
+        {
+          "at": "cppitertools/powerset.hpp:21",
+          "has": "inline constexpr impl::PowersetFn powerset{};"
+        }
+      ]
+    },
+    {
+      "name": "Test suite",
+      "type": "altro",
+      "inside": "cppitertools",
+      "members": [
+        "test"
+      ],
+      "what": "Catch2 unit test suite (473 TEST_CASEs across 35 test files plus helpers and main), out-of-tree Catch2 download script, and three parallel build definitions (CMake, Bazel, SCons).",
+      "proof": [
+        {
+          "at": "test/test_main.cpp:1",
+          "has": "#define CATCH_CONFIG_MAIN"
+        },
+        {
+          "at": "test/CMakeLists.txt:9",
+          "has": "project(cppitertools_tests CXX)"
+        }
+      ]
+    },
+    {
+      "name": "Catch2 test cases",
+      "type": "altro",
+      "inside": "Test suite",
+      "members": [
+        "test/test_main.cpp",
+        "test/helpers.hpp",
+        "test/test_accumulate.cpp",
+        "test/test_batched.cpp",
+        "test/test_chain.cpp",
+        "test/test_chunked.cpp",
+        "test/test_combinations.cpp",
+        "test/test_combinations_with_replacement.cpp",
+        "test/test_compress.cpp",
+        "test/test_count.cpp",
+        "test/test_cycle.cpp",
+        "test/test_dropwhile.cpp",
+        "test/test_enumerate.cpp",
+        "test/test_filter.cpp",
+        "test/test_filterfalse.cpp",
+        "test/test_groupby.cpp",
+        "test/test_helpers.cpp",
+        "test/test_imap.cpp",
+        "test/test_iterator_wrapper.cpp",
+        "test/test_iteratoriterator.cpp",
+        "test/test_iterbase.cpp",
+        "test/test_mixed.cpp",
+        "test/test_permutations.cpp",
+        "test/test_powerset.cpp",
+        "test/test_product.cpp",
+        "test/test_range.cpp",
+        "test/test_repeat.cpp",
+        "test/test_reversed.cpp",
+        "test/test_slice.cpp",
+        "test/test_sliding_window.cpp",
+        "test/test_sorted.cpp",
+        "test/test_starmap.cpp",
+        "test/test_takewhile.cpp",
+        "test/test_unique_everseen.cpp",
+        "test/test_unique_justseen.cpp",
+        "test/test_zip.cpp",
+        "test/test_zip_longest.cpp"
+      ],
+      "what": "Catch2 entry point (CATCH_CONFIG_MAIN), minimal-iterator and move-only test helpers, and 35 test suites covering every public header, mixed pipe/nested compositions, and internal utilities.",
+      "proof": [
+        {
+          "at": "test/test_main.cpp:2",
+          "has": "#include \"catch.hpp\""
+        },
+        {
+          "at": "test/helpers.hpp:13",
+          "has": "namespace itertest {"
+        },
+        {
+          "at": "test/test_mixed.cpp:136",
+          "has": "arr | filter("
+        }
+      ]
+    },
+    {
+      "name": "Catch2 header downloader",
+      "type": "altro",
+      "inside": "Test suite",
+      "members": [
+        "test/download_catch.sh"
+      ],
+      "what": "POSIX shell script fetching Catch2 v2.13.10 single-header catch.hpp from GitHub Releases into test/.",
+      "proof": [
+        {
+          "at": "test/download_catch.sh:1",
+          "has": "#!/usr/bin/env sh"
+        },
+        {
+          "at": "test/download_catch.sh:2",
+          "has": "wget -c https://github.com/catchorg/Catch2/releases/download/v2.13.10/catch.hpp"
+        }
+      ]
+    },
+    {
+      "name": "Test build definitions",
+      "type": "altro",
+      "inside": "Test suite",
+      "members": [
+        "test/CMakeLists.txt",
+        "test/BUILD",
+        "test/make_tests.bzl",
+        "test/SConstruct"
+      ],
+      "what": "Three parallel build scripts for tests: standalone CMake requiring Boost 1.60.0 (35 test_* + test_all, no CTest registration), Bazel cc_test macro with ASan/UBSan on test_main (34 tests, omitting zip_longest), and SCons used by TravisCI (34 or 35 tests depending on boost/optional.hpp).",
+      "proof": [
+        {
+          "at": "test/CMakeLists.txt:35",
+          "has": "add_executable(test_all ${test_sources} $<TARGET_OBJECTS:test_main>)"
+        },
+        {
+          "at": "test/BUILD:49",
+          "has": "itertools_tests(progs)"
+        },
+        {
+          "at": "test/SConstruct:82",
+          "has": "env.Program('test_all', ['test_main.cpp'] + test_sources)"
+        }
+      ]
+    },
+    {
+      "name": "Examples suite",
+      "type": "altro",
+      "inside": "cppitertools",
+      "members": [
+        "examples"
+      ],
+      "what": "27 standalone C++17 demonstration programs, an unused helper header (examples/samples.hpp), and two parallel build definitions (CMake and SCons).",
+      "proof": [
+        {
+          "at": "examples/CMakeLists.txt:9",
+          "has": "project(cppitertools_examples CXX)"
+        },
+        {
+          "at": "examples/SConstruct:49",
+          "has": "env.Program('{0}_examples.cpp'.format(p))"
+        }
+      ]
+    },
+    {
+      "name": "Example programs",
+      "type": "altro",
+      "inside": "Examples suite",
+      "members": [
+        "examples/samples.hpp",
+        "examples/accumulate_examples.cpp",
+        "examples/batched_examples.cpp",
+        "examples/chain_examples.cpp",
+        "examples/chunked_examples.cpp",
+        "examples/combinatoric_examples.cpp",
+        "examples/compress_examples.cpp",
+        "examples/count_examples.cpp",
+        "examples/cycle_examples.cpp",
+        "examples/dropwhile_examples.cpp",
+        "examples/enumerate_examples.cpp",
+        "examples/filter_examples.cpp",
+        "examples/filterfalse_examples.cpp",
+        "examples/groupby_examples.cpp",
+        "examples/imap_examples.cpp",
+        "examples/mixed_examples.cpp",
+        "examples/range_examples.cpp",
+        "examples/repeat_examples.cpp",
+        "examples/reversed_examples.cpp",
+        "examples/slice_examples.cpp",
+        "examples/sliding_window_examples.cpp",
+        "examples/sorted_examples.cpp",
+        "examples/starmap_examples.cpp",
+        "examples/takewhile_examples.cpp",
+        "examples/unique_everseen_examples.cpp",
+        "examples/unique_justseen_examples.cpp",
+        "examples/zip_examples.cpp",
+        "examples/zip_longest_examples.cpp"
+      ],
+      "what": "27 standalone C++17 example executables printing iteration outputs to stdout (two requiring boost::optional), plus unused examples/samples.hpp.",
+      "proof": [
+        {
+          "at": "examples/mixed_examples.cpp:19",
+          "has": "int main() {"
+        },
+        {
+          "at": "examples/zip_longest_examples.cpp:20",
+          "has": "int main() {"
+        },
+        {
+          "at": "examples/samples.hpp:9",
+          "has": "class MoveOnly {"
+        }
+      ]
+    },
+    {
+      "name": "Examples build definitions",
+      "type": "altro",
+      "inside": "Examples suite",
+      "members": [
+        "examples/CMakeLists.txt",
+        "examples/SConstruct"
+      ],
+      "what": "Standalone CMake project (globbing all 27 *_examples.cpp without finding Boost) and SCons script (building 25 default examples plus zip_longest and mixed when boost/optional.hpp is found).",
+      "proof": [
+        {
+          "at": "examples/CMakeLists.txt:16",
+          "has": "file(GLOB _examples_files \"*_examples.cpp\")"
+        },
+        {
+          "at": "examples/SConstruct:44",
+          "has": "if Configure(env).CheckCXXHeader('boost/optional.hpp'):"
+        }
+      ]
+    },
+    {
+      "name": "Build and packaging definitions",
+      "type": "altro",
+      "inside": "cppitertools",
+      "members": [
+        "CMakeLists.txt",
+        "cmake",
+        "MODULE.bazel",
+        "BUILD",
+        "WORKSPACE",
+        ".bazelversion",
+        "conanfile.py",
+        ".clang-format"
+      ],
+      "what": "Three parallel root build/packaging definitions (CMake, Bazel Bzlmod, Conan 2) and repository-wide clang-format style configuration.",
+      "proof": [
+        {
+          "at": "CMakeLists.txt:2",
+          "has": "project(cppitertools VERSION 2.0)"
+        },
+        {
+          "at": "MODULE.bazel:1",
+          "has": "module("
+        },
+        {
+          "at": "conanfile.py:5",
+          "has": "class CppIterTools(ConanFile):"
+        }
+      ]
+    },
+    {
+      "name": "CMake package definition",
+      "type": "altro",
+      "inside": "Build and packaging definitions",
+      "members": [
+        "CMakeLists.txt",
+        "cmake/dummy-config.cmake.in"
+      ],
+      "what": "CMake 3.12+ INTERFACE library target cppitertools::cppitertools enforcing cxx_std_17, generating a build-tree dummy redirect config and installing headers plus SameMajorVersion exported CMake package files.",
+      "proof": [
+        {
+          "at": "CMakeLists.txt:17",
+          "has": "target_compile_features(cppitertools INTERFACE cxx_std_17)"
+        },
+        {
+          "at": "cmake/dummy-config.cmake.in:5",
+          "has": "add_subdirectory(@PROJECT_SOURCE_DIR@ @PROJECT_BINARY_DIR@)"
+        }
+      ]
+    },
+    {
+      "name": "Bazel module definition",
+      "type": "altro",
+      "inside": "Build and packaging definitions",
+      "members": [
+        "MODULE.bazel",
+        "BUILD",
+        "WORKSPACE",
+        ".bazelversion"
+      ],
+      "what": "Bazel 8.* Bzlmod module declaring public cc_library //:cppitertools with 31 public headers in hdrs and 4 internal headers in srcs, plus an empty legacy WORKSPACE file.",
+      "proof": [
+        {
+          "at": "MODULE.bazel:2",
+          "has": "name = \"cppitertools\""
+        },
+        {
+          "at": "BUILD:2",
+          "has": "name = \"cppitertools\","
+        },
+        {
+          "at": ".bazelversion:1",
+          "has": "8.*"
+        }
+      ]
+    },
+    {
+      "name": "Conan package recipe",
+      "type": "altro",
+      "inside": "Build and packaging definitions",
+      "members": [
+        "conanfile.py"
+      ],
+      "what": "Conan 2 Python recipe (version 3.0) exporting headers and CMakeLists.txt, delegating configure/build/install to CMake, and declaring a header-only package with empty bindirs and libdirs.",
+      "proof": [
+        {
+          "at": "conanfile.py:1",
+          "has": "from conan import ConanFile"
+        },
+        {
+          "at": "conanfile.py:7",
+          "has": "version = '3.0'"
+        },
+        {
+          "at": "conanfile.py:40",
+          "has": "cmake.install()"
+        }
+      ]
+    },
+    {
+      "name": "Code formatting configuration",
+      "type": "altro",
+      "inside": "Build and packaging definitions",
+      "members": [
+        ".clang-format"
+      ],
+      "what": "Google-based clang-format C++ style rules for the repository; no script or CI step invokes clang-format.",
+      "proof": [
+        {
+          "at": ".clang-format:2",
+          "has": "Language:        Cpp"
+        },
+        {
+          "at": ".clang-format:3",
+          "has": "BasedOnStyle:  Google"
+        }
+      ]
+    },
+    {
+      "name": "CI automation",
+      "type": "altro",
+      "inside": "cppitertools",
+      "members": [
+        ".travis.yml",
+        ".install-libcxx-travis.sh"
+      ],
+      "on": [
+        "TravisCI"
+      ],
+      "what": "Legacy TravisCI Ubuntu Xenial configuration and helper script installing libc++ 6.0-2 .deb archives for Clang matrix builds.",
+      "proof": [
+        {
+          "at": ".travis.yml:1",
+          "has": "language: cpp"
+        },
+        {
+          "at": ".install-libcxx-travis.sh:1",
+          "has": "sudo apt-get install -y dpkg"
+        }
+      ]
+    },
+    {
+      "name": "TravisCI build matrix",
+      "type": "altro",
+      "inside": "CI automation",
+      "members": [
+        ".travis.yml"
+      ],
+      "on": [
+        "TravisCI"
+      ],
+      "what": "8-job Linux matrix (clang++-5.0..9 with libc++ and g++-7..9) installing APT packages, downloading Catch2, building tests via SCons, and running ./test_all and valgrind ./test_all.",
+      "proof": [
+        {
+          "at": ".travis.yml:136",
+          "has": "- CXX=\"${COMPILER}\" scons"
+        },
+        {
+          "at": ".travis.yml:138",
+          "has": "- valgrind ./test_all"
+        }
+      ]
+    },
+    {
+      "name": "libc++ Debian installer script",
+      "type": "altro",
+      "inside": "CI automation",
+      "members": [
+        ".install-libcxx-travis.sh"
+      ],
+      "on": [
+        "TravisCI"
+      ],
+      "what": "Shell script run by TravisCI Clang jobs (USE_LIBCXX=1) to download five hardcoded libc++/libc++abi 6.0-2 .deb packages from Launchpad Librarian and install them via dpkg and apt-get.",
+      "proof": [
+        {
+          "at": ".install-libcxx-travis.sh:2",
+          "has": "wget -c http://launchpadlibrarian.net/360656578/libc++-helpers_6.0-2_all.deb"
+        },
+        {
+          "at": ".install-libcxx-travis.sh:12",
+          "has": "sudo apt-get install -f"
+        }
+      ]
+    },
+    {
+      "name": "Developer",
+      "type": "attore",
+      "position": "external",
+      "evidence": [
+        "README.md:69",
+        "README.md:80",
+        "examples/CMakeLists.txt:5",
+        "conanfile.py:5"
+      ],
+      "what": "C++ developer or library consumer who integrates cppitertools headers, downloads Catch2, builds and runs tests or examples, or packages the library with CMake, Bazel, or Conan.",
+      "proof": [
+        {
+          "at": "README.md:69",
+          "has": "test$ scons"
+        },
+        {
+          "at": "README.md:80",
+          "has": "$ bazel test //test:all # runs all tests"
+        }
+      ]
+    },
+    {
+      "name": "Calling program",
+      "type": "applicazione",
+      "position": "external",
+      "family": "piattaforma di integrazione",
+      "role": "C++17 host program that includes cppitertools headers to lazily iterate, transform, filter, combine, or enumerate sequences",
+      "mode": "header-only compile-time #include of cppitertools/*.hpp via CMake, Bazel, Conan, or include path",
+      "evidence": [
+        "README.md:55",
+        "README.md:158",
+        "README.md:651"
+      ],
+      "what": "Any downstream C++17 application or test binary that includes cppitertools/itertools.hpp or individual headers and instantiates adaptors from namespace iter.",
+      "proof": [
+        {
+          "at": "README.md:55",
+          "has": "`#include <cppitertools/itertools.hpp>`"
+        },
+        {
+          "at": "README.md:158",
+          "has": "seq | filter(pred); // pipe-style"
+        }
+      ]
+    },
+    {
+      "name": "Install prefix",
+      "type": "filesystem",
+      "position": "external",
+      "evidence": [
+        "CMakeLists.txt:5",
+        "CMakeLists.txt:6",
+        "CMakeLists.txt:32",
+        "conanfile.py:40"
+      ],
+      "what": "Target installation directory (or Conan package folder) receiving cppitertools/ headers under include/ and exported CMake config/version files under share/cppitertools/.",
+      "proof": [
+        {
+          "at": "CMakeLists.txt:5",
+          "has": "set(cppitertools_INSTALL_INCLUDE_DIR \"include\""
+        },
+        {
+          "at": "CMakeLists.txt:39",
+          "has": "DESTINATION ${cppitertools_INSTALL_CMAKE_DIR}/cppitertools)"
+        }
+      ]
+    },
+    {
+      "name": "Catch2 header file",
+      "type": "filesystem",
+      "position": "external",
+      "evidence": [
+        "test/.gitignore:8",
+        "test/download_catch.sh:2",
+        "test/test_main.cpp:2",
+        "test/BUILD:44"
+      ],
+      "what": "Uncommitted single-header Catch2 v2.13.10 file (test/catch.hpp, gitignored) written by test/download_catch.sh and required at compile time by CMake, Bazel, and SCons test builds.",
+      "proof": [
+        {
+          "at": "test/.gitignore:8",
+          "has": "catch.hpp"
+        },
+        {
+          "at": "test/test_main.cpp:2",
+          "has": "#include \"catch.hpp\""
+        }
+      ]
+    },
+    {
+      "name": "GitHub",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github",
+      "family": "provider",
+      "role": "hosts the cppitertools repository, issue tracker, security advisories, and Catch2 v2.13.10 release asset",
+      "mode": "HTTPS download via wget in test/download_catch.sh and repository/issue hosting",
+      "evidence": [
+        "conanfile.py:9",
+        "SECURITY.md:11",
+        "test/download_catch.sh:2"
+      ],
+      "what": "Hosts ryanhaining/cppitertools (source, issues, private vulnerability reports) and serves catchorg/Catch2 v2.13.10 catch.hpp downloaded by test/download_catch.sh.",
+      "proof": [
+        {
+          "at": "test/download_catch.sh:2",
+          "has": "https://github.com/catchorg/Catch2/releases/download/v2.13.10/catch.hpp"
+        },
+        {
+          "at": "conanfile.py:9",
+          "has": "homepage = 'https://github.com/ryanhaining/cppitertools'"
+        }
+      ]
+    },
+    {
+      "name": "TravisCI",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "travisci",
+      "family": "provider",
+      "role": "CI service executing the Ubuntu Xenial multi-compiler SCons and Valgrind test matrix",
+      "mode": "YAML pipeline (.travis.yml) triggered on repository pushes and pull requests",
+      "evidence": [
+        ".travis.yml:1",
+        "README.md:14"
+      ],
+      "what": "Runs the 8-job Clang 5.0-9 and GCC 7-9 Linux matrix configured in .travis.yml.",
+      "proof": [
+        {
+          "at": ".travis.yml:1",
+          "has": "language: cpp"
+        },
+        {
+          "at": "README.md:14",
+          "has": "Travis Build Status"
+        }
+      ]
+    },
+    {
+      "name": "Launchpad Librarian",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "HTTP archive serving five hardcoded libc++ and libc++abi 6.0-2 Debian packages for TravisCI Clang jobs",
+      "mode": "HTTP GET downloads via wget -c in .install-libcxx-travis.sh",
+      "evidence": [
+        ".install-libcxx-travis.sh:2",
+        ".install-libcxx-travis.sh:4",
+        ".install-libcxx-travis.sh:6",
+        ".install-libcxx-travis.sh:8",
+        ".install-libcxx-travis.sh:10"
+      ],
+      "what": "Serves the five Ubuntu/Debian .deb archives fetched by .install-libcxx-travis.sh to provide libc++ 6.0-2 for Clang builds on TravisCI.",
+      "proof": [
+        {
+          "at": ".install-libcxx-travis.sh:2",
+          "has": "http://launchpadlibrarian.net/360656578/libc++-helpers_6.0-2_all.deb"
+        },
+        {
+          "at": ".install-libcxx-travis.sh:10",
+          "has": "http://launchpadlibrarian.net/360656581/libc++abi-dev_6.0-2_amd64.deb"
+        }
+      ]
+    },
+    {
+      "name": "LLVM and Ubuntu APT repositories",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "APT package repositories supplying Clang 5.0-9, GCC 7-9, Valgrind, and SCons to TravisCI Xenial jobs",
+      "mode": "TravisCI addons.apt sources (ubuntu-toolchain-r-test, llvm-toolchain-xenial*, apt.llvm.org) and GPG key",
+      "evidence": [
+        ".travis.yml:11",
+        ".travis.yml:12",
+        ".travis.yml:87",
+        ".travis.yml:88"
+      ],
+      "what": "Provides the toolchain, Valgrind, and SCons APT packages declared across all eight matrix jobs in .travis.yml.",
+      "proof": [
+        {
+          "at": ".travis.yml:11",
+          "has": "- ubuntu-toolchain-r-test"
+        },
+        {
+          "at": ".travis.yml:87",
+          "has": "deb https://apt.llvm.org/xenial/ llvm-toolchain-xenial-9 main"
+        }
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "name": "Lazy pipeline composition with pipe syntax",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Calling program",
+        "Filtering and slicing adaptors",
+        "Internal iteration machinery",
+        "Transformation and aggregation adaptors"
+      ],
+      "arrows": [
+        {
+          "from": "Calling program",
+          "to": "Filtering and slicing adaptors",
+          "data": "input sequence and predicate passed to filter via pipe operator|",
+          "kind": "chiama",
+          "cite": "README.md:158",
+          "has": "seq | filter(pred); // pipe-style"
+        },
+        {
+          "from": "Filtering and slicing adaptors",
+          "to": "Internal iteration machinery",
+          "data": "partial callable binding via Pipeable::operator|, IterToolFnOptionalBindFirst, IteratorWrapper, and DerefHolder",
+          "kind": "chiama",
+          "cite": "cppitertools/internal/iterbase.hpp:351",
+          "has": "return static_cast<ItTool&&>(p)(std::forward<T>(x));"
+        },
+        {
+          "from": "Internal iteration machinery",
+          "to": "Transformation and aggregation adaptors",
+          "data": "move-only lazy filtered range piped into enumerate and imap adaptors",
+          "kind": "trasferisce",
+          "cite": "cppitertools/enumerate.hpp:34",
+          "has": "using EnumerateFn = IterToolFnOptionalBindSecond<Enumerable, std::size_t>;"
+        },
+        {
+          "from": "Transformation and aggregation adaptors",
+          "to": "Calling program",
+          "data": "lazily yielded index-element pairs or mapped values on iterator dereference",
+          "kind": "trasferisce",
+          "cite": "cppitertools/enumerate.hpp:89",
+          "has": "return {index_, *sub_iter_};"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Calling program",
+          "kind": "comando",
+          "what": "Pipe-composed expression (such as seq | filter(pred) | enumerate | imap(fn)) iterated in a range-based for loop"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Calling program",
+          "kind": "returned value",
+          "what": "each filtered, indexed, and transformed element computed on demand without intermediate container copies"
+        }
+      ]
+    },
+    {
+      "name": "Parallel sequence zipping and transformation",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Calling program",
+        "Transformation and aggregation adaptors",
+        "Combining and partitioning adaptors",
+        "Internal iteration machinery"
+      ],
+      "arrows": [
+        {
+          "from": "Calling program",
+          "to": "Transformation and aggregation adaptors",
+          "data": "mapping callable and multiple input sequences passed to iter::imap",
+          "kind": "chiama",
+          "cite": "README.md:651",
+          "has": "for (auto&& i : imap([] (int x, int y) { return x + y; }, vec1, vec2)) {"
+        },
+        {
+          "from": "Transformation and aggregation adaptors",
+          "to": "Combining and partitioning adaptors",
+          "data": "forwarded input sequences packed together by iter::zip inside IMapFn",
+          "kind": "chiama",
+          "cite": "cppitertools/imap.hpp:19",
+          "has": "std::move(map_func), zip(std::forward<Containers>(containers)...));"
+        },
+        {
+          "from": "Combining and partitioning adaptors",
+          "to": "Internal iteration machinery",
+          "data": "tuples of wrapped sub-iterators advanced in lockstep via iterator_tuple_type and absorb",
+          "kind": "chiama",
+          "cite": "cppitertools/zip.hpp:126",
+          "has": "return impl::zip_impl("
+        },
+        {
+          "from": "Internal iteration machinery",
+          "to": "Transformation and aggregation adaptors",
+          "data": "dereferenced tuple of parallel elements unpacked by StarMapper via std::apply",
+          "kind": "trasferisce",
+          "cite": "cppitertools/starmap.hpp:88",
+          "has": "return std::apply(*func_, *sub_iter_);"
+        },
+        {
+          "from": "Transformation and aggregation adaptors",
+          "to": "Calling program",
+          "data": "result of applying the mapping callable to each aligned element tuple until the shortest sequence ends",
+          "kind": "trasferisce",
+          "cite": "cppitertools/starmap.hpp:87",
+          "has": "decltype(auto) operator*() {"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Calling program",
+          "kind": "comando",
+          "what": "iter::imap(func, seq1, seq2, ...), iter::zip(...), or iter::zip_longest(...) called over parallel containers"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Calling program",
+          "kind": "returned value",
+          "what": "lazily computed results or element tuples (boost::optional tuples for zip_longest) yielded per iteration step"
+        }
+      ]
+    },
+    {
+      "name": "Sequence generation and counting",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Calling program",
+        "Sequence generators",
+        "Internal iteration machinery"
+      ],
+      "arrows": [
+        {
+          "from": "Calling program",
+          "to": "Sequence generators",
+          "data": "bounds, step, element, or iterable passed to range, count, repeat, or cycle",
+          "kind": "chiama",
+          "cite": "README.md:203",
+          "has": "for (auto i : range(10)) {"
+        },
+        {
+          "from": "Sequence generators",
+          "to": "Sequence generators",
+          "data": "count delegates to range with numeric_limits stop; range advances integral or recomputed floating-point steps",
+          "kind": "trasforma",
+          "cite": "cppitertools/count.hpp:13",
+          "has": "return range(start, stop, step);"
+        },
+        {
+          "from": "Sequence generators",
+          "to": "Internal iteration machinery",
+          "data": "cycle obtains sub-iterators via get_begin/get_end and IteratorWrapper to wrap around on exhaustion",
+          "kind": "chiama",
+          "cite": "cppitertools/cycle.hpp:91",
+          "has": "return {get_begin(container_), get_end(container_)};"
+        },
+        {
+          "from": "Internal iteration machinery",
+          "to": "Calling program",
+          "data": "generated numbers or lazily repeated/cycled element references",
+          "kind": "trasferisce",
+          "cite": "cppitertools/cycle.hpp:56",
+          "has": "return *sub_iter_;"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Calling program",
+          "kind": "comando",
+          "what": "iter::range, iter::count, iter::repeat, or iter::cycle invoked in a host C++17 loop"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Calling program",
+          "kind": "returned value",
+          "what": "generated numeric values or repeated element references with zero heap allocation"
+        }
+      ]
+    },
+    {
+      "name": "Grouped and deduplicated iteration",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Calling program",
+        "Filtering and slicing adaptors",
+        "Transformation and aggregation adaptors",
+        "Internal iteration machinery"
+      ],
+      "arrows": [
+        {
+          "from": "Calling program",
+          "to": "Filtering and slicing adaptors",
+          "data": "input iterable and optional key callable passed to unique_justseen (or unique_everseen)",
+          "kind": "chiama",
+          "cite": "README.md:370",
+          "has": "for (auto&& p : unique_justseen(v, [] (const Person& p) { return p.name; })) {"
+        },
+        {
+          "from": "Filtering and slicing adaptors",
+          "to": "Transformation and aggregation adaptors",
+          "data": "unique_justseen delegates consecutive grouping to groupby and first-element extraction to imap",
+          "kind": "chiama",
+          "cite": "cppitertools/unique_justseen.hpp:24",
+          "has": "groupby(std::forward<Container>(container), std::move(key_fn)));"
+        },
+        {
+          "from": "Transformation and aggregation adaptors",
+          "to": "Internal iteration machinery",
+          "data": "GroupProducer tracks the current item via DerefHolder and IteratorWrapper, exhausting skipped groups on destruction",
+          "kind": "chiama",
+          "cite": "cppitertools/groupby.hpp:163",
+          "has": "return std::invoke(*key_func_, item_.get());"
+        },
+        {
+          "from": "Internal iteration machinery",
+          "to": "Calling program",
+          "data": "first element of each consecutive key group (or each globally unseen element in unique_everseen)",
+          "kind": "trasferisce",
+          "cite": "cppitertools/unique_justseen.hpp:22",
+          "has": "return *get_begin(group.second);"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Calling program",
+          "kind": "comando",
+          "what": "iter::unique_justseen, iter::unique_everseen, or iter::groupby called on an input iterable"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Calling program",
+          "kind": "returned value",
+          "what": "deduplicated items or consecutive key-group subranges yielded lazily in traversal order"
+        }
+      ]
+    },
+    {
+      "name": "Combinatoric subset and permutation generation",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Calling program",
+        "Combinatoric adaptors",
+        "Internal iteration machinery"
+      ],
+      "arrows": [
+        {
+          "from": "Calling program",
+          "to": "Combinatoric adaptors",
+          "data": "forward-iterable container passed to powerset, combinations, combinations_with_replacement, permutations, or product",
+          "kind": "chiama",
+          "cite": "README.md:948",
+          "has": "for (auto&& v : powerset(vec)) {"
+        },
+        {
+          "from": "Combinatoric adaptors",
+          "to": "Combinatoric adaptors",
+          "data": "powerset steps subset cardinality from 0 to N by delegating each level to combinations",
+          "kind": "trasforma",
+          "cite": "cppitertools/powerset.hpp:61",
+          "has": "combinations(container, sz))},"
+        },
+        {
+          "from": "Combinatoric adaptors",
+          "to": "Internal iteration machinery",
+          "data": "stores vectors of element iterators inside IterIterWrapper / IteratorIterator proxies without copying elements",
+          "kind": "chiama",
+          "cite": "cppitertools/combinations.hpp:35",
+          "has": "using CombIteratorDeref = IterIterWrapper<IndexVector<T>>;"
+        },
+        {
+          "from": "Internal iteration machinery",
+          "to": "Calling program",
+          "data": "double-dereferenced references to the underlying container elements in each subset or permutation view",
+          "kind": "trasferisce",
+          "cite": "cppitertools/internal/iteratoriterator.hpp:88",
+          "has": "return **this->sub_iter;"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Calling program",
+          "kind": "comando",
+          "what": "iter::powerset, iter::combinations, iter::combinations_with_replacement, iter::permutations, or iter::product"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Calling program",
+          "kind": "returned value",
+          "what": "lazy sequence of subset/permutation views or Cartesian tuples referencing original container elements"
+        }
+      ]
+    },
+    {
+      "name": "CMake and Conan header-only installation",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Developer",
+        "Conan package recipe",
+        "CMake package definition",
+        "Core library",
+        "Install prefix"
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "Conan package recipe",
+          "data": "Conan package build or direct CMake configure/install invocation",
+          "kind": "attiva",
+          "cite": "conanfile.py:5",
+          "has": "class CppIterTools(ConanFile):"
+        },
+        {
+          "from": "Conan package recipe",
+          "to": "CMake package definition",
+          "data": "generated CMakeToolchain/CMakeDeps files followed by cmake.configure(), cmake.build(), and cmake.install()",
+          "kind": "chiama",
+          "cite": "conanfile.py:40",
+          "has": "cmake.install()"
+        },
+        {
+          "from": "Core library",
+          "to": "CMake package definition",
+          "data": "header tree under cppitertools/ exposed by the INTERFACE target with cxx_std_17",
+          "kind": "legge",
+          "cite": "CMakeLists.txt:32",
+          "has": "DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/cppitertools"
+        },
+        {
+          "from": "CMake package definition",
+          "to": "Install prefix",
+          "data": "installed cppitertools/ headers, cppitertools-config.cmake targets export, and SameMajorVersion config-version file",
+          "kind": "scrive",
+          "cite": "CMakeLists.txt:36",
+          "has": "EXPORT cppitertools-targets"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Developer",
+          "kind": "comando",
+          "what": "conan create . (conanfile.py) or cmake configure and cmake --install (CMakeLists.txt)"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Install prefix",
+          "kind": "state change",
+          "what": "installed header tree and find_package-discoverable cppitertools::cppitertools CMake target"
+        }
+      ]
+    },
+    {
+      "name": "Catch2 header download and local test execution",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Developer",
+        "Catch2 header downloader",
+        "GitHub",
+        "Catch2 header file",
+        "Core library",
+        "Bazel module definition",
+        "Test build definitions",
+        "Catch2 test cases"
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "Catch2 header downloader",
+          "data": "invocation of ./download_catch.sh in test/ before compiling tests",
+          "kind": "attiva",
+          "cite": "test/download_catch.sh:1",
+          "has": "#!/usr/bin/env sh"
+        },
+        {
+          "from": "Catch2 header downloader",
+          "to": "GitHub",
+          "data": "HTTPS GET request via wget for Catch2 v2.13.10 catch.hpp release asset",
+          "kind": "chiama",
+          "cite": "test/download_catch.sh:2",
+          "has": "wget -c https://github.com/catchorg/Catch2/releases/download/v2.13.10/catch.hpp"
+        },
+        {
+          "from": "GitHub",
+          "to": "Catch2 header file",
+          "data": "downloaded single-header Catch2 v2.13.10 saved as gitignored test/catch.hpp",
+          "kind": "scrive",
+          "cite": "test/download_catch.sh:2",
+          "has": "catch.hpp"
+        },
+        {
+          "from": "Developer",
+          "to": "Test build definitions",
+          "data": "local bazel test //test:all, scons, or CMake+Ninja invocation",
+          "kind": "attiva",
+          "cite": "README.md:80",
+          "has": "$ bazel test //test:all # runs all tests"
+        },
+        {
+          "from": "Catch2 header file",
+          "to": "Test build definitions",
+          "data": "test/catch.hpp checked by SCons/CMake and compiled into test_main",
+          "kind": "legge",
+          "cite": "test/SConstruct:66",
+          "has": "if not conf.CheckCXXHeader('catch.hpp'):"
+        },
+        {
+          "from": "Core library",
+          "to": "Bazel module definition",
+          "data": "31 public headers and 4 internal headers packaged in cc_library //:cppitertools",
+          "kind": "legge",
+          "cite": "BUILD:2",
+          "has": "name = \"cppitertools\","
+        },
+        {
+          "from": "Bazel module definition",
+          "to": "Test build definitions",
+          "data": "//:cppitertools library target (or .. include path in CMake and SCons)",
+          "kind": "legge",
+          "cite": "test/make_tests.bzl:7",
+          "has": "\"//:cppitertools\","
+        },
+        {
+          "from": "Test build definitions",
+          "to": "Catch2 test cases",
+          "data": "compiled and executed Catch2 test binaries (34 cc_test targets in Bazel, 34-35 + test_all in SCons/CMake)",
+          "kind": "attiva",
+          "cite": "test/BUILD:49",
+          "has": "itertools_tests(progs)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Developer",
+          "kind": "comando",
+          "what": "test/download_catch.sh followed by bazel test //test:all, scons && ./test_all, or CMake build in test/"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Catch2 test cases",
+          "kind": "returned value",
+          "what": "pass/fail outcomes across up to 473 Catch2 TEST_CASEs (34 test targets in Bazel without zip_longest, 34 or 35 in SCons/CMake)"
+        }
+      ]
+    },
+    {
+      "name": "TravisCI Linux compiler matrix verification",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "TravisCI",
+        "TravisCI build matrix",
+        "LLVM and Ubuntu APT repositories",
+        "libc++ Debian installer script",
+        "Launchpad Librarian",
+        "Catch2 header downloader",
+        "GitHub",
+        "Catch2 header file",
+        "Test build definitions",
+        "Catch2 test cases"
+      ],
+      "arrows": [
+        {
+          "from": "TravisCI",
+          "to": "TravisCI build matrix",
+          "data": "8-compiler Ubuntu Xenial matrix run (clang++-5.0..9 and g++-7..9)",
+          "kind": "attiva",
+          "cite": ".travis.yml:1",
+          "has": "language: cpp"
+        },
+        {
+          "from": "TravisCI build matrix",
+          "to": "LLVM and Ubuntu APT repositories",
+          "data": "addons.apt package installation of Clang 5.0-9, GCC 7-9, Valgrind, and SCons",
+          "kind": "chiama",
+          "cite": ".travis.yml:87",
+          "has": "deb https://apt.llvm.org/xenial/ llvm-toolchain-xenial-9 main"
+        },
+        {
+          "from": "TravisCI build matrix",
+          "to": "libc++ Debian installer script",
+          "data": "conditional before_script call to bash .install-libcxx-travis.sh",
+          "kind": "attiva",
+          "when": "USE_LIBCXX is non-empty (Clang 5.0-9 matrix jobs)",
+          "cite": ".travis.yml:143",
+          "has": "bash .install-libcxx-travis.sh;"
+        },
+        {
+          "from": "libc++ Debian installer script",
+          "to": "Launchpad Librarian",
+          "data": "wget downloads of five libc++ and libc++abi 6.0-2 .deb archives installed via dpkg and apt-get",
+          "kind": "chiama",
+          "cite": ".install-libcxx-travis.sh:2",
+          "has": "wget -c http://launchpadlibrarian.net/360656578/libc++-helpers_6.0-2_all.deb"
+        },
+        {
+          "from": "TravisCI build matrix",
+          "to": "Catch2 header downloader",
+          "data": "before_script execution of cd test && ./download_catch.sh",
+          "kind": "attiva",
+          "cite": ".travis.yml:146",
+          "has": "- ./download_catch.sh"
+        },
+        {
+          "from": "Catch2 header downloader",
+          "to": "GitHub",
+          "data": "HTTPS download of Catch2 v2.13.10 catch.hpp",
+          "kind": "chiama",
+          "cite": "test/download_catch.sh:2",
+          "has": "wget -c https://github.com/catchorg/Catch2/releases/download/v2.13.10/catch.hpp"
+        },
+        {
+          "from": "GitHub",
+          "to": "Catch2 header file",
+          "data": "test/catch.hpp placed in the test working directory",
+          "kind": "scrive",
+          "cite": "test/download_catch.sh:2",
+          "has": "catch.hpp"
+        },
+        {
+          "from": "TravisCI build matrix",
+          "to": "Test build definitions",
+          "data": "CXX=\"${COMPILER}\" scons compilation of test_all (adding -stdlib=libc++ when CXX starts with clang++)",
+          "kind": "attiva",
+          "cite": ".travis.yml:136",
+          "has": "- CXX=\"${COMPILER}\" scons"
+        },
+        {
+          "from": "Catch2 header file",
+          "to": "Test build definitions",
+          "data": "verified catch.hpp header included by SCons test build",
+          "kind": "legge",
+          "cite": "test/SConstruct:66",
+          "has": "if not conf.CheckCXXHeader('catch.hpp'):"
+        },
+        {
+          "from": "Test build definitions",
+          "to": "Catch2 test cases",
+          "data": "execution of ./test_all followed by valgrind ./test_all",
+          "kind": "attiva",
+          "cite": ".travis.yml:137",
+          "has": "- ./test_all"
+        }
+      ],
+      "entries": [
+        {
+          "node": "TravisCI",
+          "kind": "evento del repository",
+          "what": "Git push or pull request running the 8-compiler Ubuntu Xenial matrix in .travis.yml"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Catch2 test cases",
+          "kind": "returned value",
+          "what": "pass/fail test and Valgrind memory-check status across Clang 5.0-9 and GCC 7-9 reported to TravisCI"
+        }
+      ]
+    },
+    {
+      "name": "Example programs compilation and execution",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Developer",
+        "Examples build definitions",
+        "Core library",
+        "Example programs"
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "Examples build definitions",
+          "data": "CMake+Ninja or SCons invocation inside examples/",
+          "kind": "attiva",
+          "cite": "examples/CMakeLists.txt:5",
+          "has": "#   cmake .. -G Ninja"
+        },
+        {
+          "from": "Core library",
+          "to": "Examples build definitions",
+          "data": "cppitertools/*.hpp headers resolved via parent include path ..",
+          "kind": "legge",
+          "cite": "examples/CMakeLists.txt:12",
+          "has": "include_directories("
+        },
+        {
+          "from": "Examples build definitions",
+          "to": "Example programs",
+          "data": "compilation of 27 *_examples binaries in CMake (or 25 default plus 2 Boost-gated binaries in SCons)",
+          "kind": "attiva",
+          "cite": "examples/CMakeLists.txt:21",
+          "has": "add_executable(${_name_without_extension} ${_file_cpp})"
+        },
+        {
+          "from": "Example programs",
+          "to": "Developer",
+          "data": "formatted iteration results printed to std::cout when an example binary is run",
+          "kind": "scrive",
+          "cite": "examples/mixed_examples.cpp:27",
+          "has": "std::cout << std::get<0>(t) << \" \""
+        }
+      ],
+      "entries": [
+        {
+          "node": "Developer",
+          "kind": "comando",
+          "what": "CMake or SCons build and execution of standalone *_examples programs under examples/"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Developer",
+          "kind": "shown value",
+          "what": "demonstration iteration outputs printed to standard output"
+        }
+      ]
+    }
+  ],
+  "areas": [
+    {
+      "name": "accesso e identità",
+      "present": false
+    },
+    {
+      "name": "funzioni principali",
+      "present": true
+    },
+    {
+      "name": "pagamenti e abbonamenti",
+      "present": false
+    },
+    {
+      "name": "dati dell'utente",
+      "present": false
+    },
+    {
+      "name": "integrazioni esterne",
+      "present": false
+    },
+    {
+      "name": "comunicazioni",
+      "present": false
+    },
+    {
+      "name": "amministrazione",
+      "present": false
+    },
+    {
+      "name": "esercizio",
+      "present": true
+    }
+  ],
+  "packages": [
+    {
+      "path": ".",
+      "manifest": "CMakeLists.txt",
+      "kind": "cmake-project"
+    },
+    {
+      "path": ".",
+      "manifest": "MODULE.bazel",
+      "kind": "bazel-module"
+    },
+    {
+      "path": ".",
+      "manifest": "BUILD",
+      "kind": "bazel-package"
+    },
+    {
+      "path": ".",
+      "manifest": "conanfile.py",
+      "kind": "conan-package"
+    },
+    {
+      "path": "test",
+      "manifest": "test/CMakeLists.txt",
+      "kind": "cmake-project"
+    },
+    {
+      "path": "test",
+      "manifest": "test/BUILD",
+      "kind": "bazel-package"
+    },
+    {
+      "path": "test",
+      "manifest": "test/SConstruct",
+      "kind": "scons-project"
+    },
+    {
+      "path": "examples",
+      "manifest": "examples/CMakeLists.txt",
+      "kind": "cmake-project"
+    },
+    {
+      "path": "examples",
+      "manifest": "examples/SConstruct",
+      "kind": "scons-project"
+    }
+  ],
+  "gaps": [
+    {
+      "what": "Downstream consumers of cppitertools are outside this repository: Calling program stands for all of them.",
+      "why": "This checkout contains only the header-only library, its Catch2 test suite, and 27 demonstration examples. Caller-side arrows cite README.md usage samples."
+    },
+    {
+      "what": "AppVeyor is not a node of the map and its MSVC 2017/2019 build configuration is unknown.",
+      "why": "README.md:15 displays an AppVeyor status badge mentioning MSVC 2017 and MSVC 2019, but no appveyor.yml exists anywhere in this checkout; configuration lives outside the repository or was removed."
+    },
+    {
+      "what": "Root manifest versions disagree across build systems and release publishing is not declared.",
+      "why": "CMakeLists.txt:2 declares VERSION 2.0, conanfile.py:7 declares version = '3.0', and MODULE.bazel declares no version; no workflow or script publishes Conan packages, Bazel Central Registry releases, or GitHub tags."
+    },
+    {
+      "what": "Whether CMake, Bazel 8, Conan 2, or SCons builds succeed on current toolchains is not established.",
+      "why": "No project build or test code was executed. .travis.yml targets end-of-life Ubuntu Xenial (16.04) and exercises only test/SConstruct, MODULE.bazel omits bazel_dep(name = 'rules_cc') while .bazelversion pins 8.*, and test/catch.hpp must be downloaded from GitHub first."
+    }
+  ]
+}

@@ -3,7 +3,7 @@
   "root": "uptime-kuma",
   "scope": "sistema",
   "commit": "e24ab8732dc395234c8824c47a57465f86f9ecd1",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "nodes": [
     {
       "name": "Uptime Kuma",
@@ -75,7 +75,10 @@
       "members": [
         "server/database.js::initDataDir",
         "server/database.js::readDBConfig",
-        "server/uptime-kuma-server.ts::errorLog"
+        "server/uptime-kuma-server.ts::errorLog",
+        "store:data_dir/kuma.db",
+        "store:data_dir/docker-tls",
+        "store:data_dir/mariadb"
       ],
       "what": "Runtime data directory (./data/ or DATA_DIR) holding kuma.db, db-config.json, uploaded status-page icons, real-browser screenshots, Docker TLS client certificates, embedded MariaDB data, and error.log.",
       "proof": [
@@ -346,7 +349,7 @@
         "server/notification.js",
         "server/notification-providers"
       ],
-      "what": "Registry and dispatcher delivering monitor UP/DOWN, TLS certificate expiry, domain expiry, and test alerts across 114 notification providers.",
+      "what": "Registry and dispatcher delivering monitor UP/DOWN, TLS certificate expiry, domain expiry, and test alerts across 113 notification providers.",
       "proof": [
         { "at": "server/notification.js:268", "has": "static async send(notification, msg" },
         { "at": "server/notification.js:270", "has": "this.providerList[notification.type].send(" }
@@ -539,7 +542,7 @@
         "store:primary_db/better_auth_user",
         "store:primary_db/better_auth_session",
         "store:primary_db/better_auth_account",
-        "store:primary_db/better_auth_twoFactor",
+        "store:primary_db/better_auth_twofactor",
         "store:primary_db/better_auth_verification",
         "store:primary_db/user",
         "server/model/user.js"
@@ -673,12 +676,11 @@
       "on": ["Primary database"],
       "members": [
         "store:primary_db/maintenance",
-        "store:primary_db/maintenance_timeslot",
         "store:primary_db/monitor_maintenance",
         "store:primary_db/maintenance_status_page",
         "server/model/maintenance.js"
       ],
-      "what": "Scheduled or manual maintenance window definitions, timeslots, and links to monitors and status pages.",
+      "what": "Scheduled or manual maintenance window definitions and links to monitors and status pages.",
       "proof": [
         { "at": "db/knex_init_db.js:164", "has": "createTable(\"maintenance\"" },
         { "at": "db/knex_init_db.js:272", "has": "createTable(\"monitor_maintenance\"" }
@@ -959,12 +961,9 @@
       "family": "piattaforma di integrazione",
       "role": "container runtime inspected for container health monitors",
       "mode": "Docker Engine HTTP API over Unix socket or TCP/TLS",
-      "evidence": [
-        "server/docker.js:69",
-        "server/model/monitor.js:856"
-      ],
+      "evidence": ["server/model/monitor.js:872", "server/docker.js:87"],
       "proof": [
-        { "at": "server/docker.js:69", "has": "\"/containers/json?all=true\"" }
+        { "at": "server/model/monitor.js:872", "has": "await axios.request(options)" }
       ],
       "what": "External or local Docker Engine daemon queried for container running and health status."
     },
@@ -1060,12 +1059,9 @@
       "family": "provider",
       "role": "leaked-password screening during admin setup and password changes",
       "mode": "HTTPS k-anonymity API via Better Auth haveIBeenPwned plugin",
-      "evidence": [
-        "server/better-auth.ts:11",
-        "server/better-auth.ts:85"
-      ],
+      "evidence": ["server/better-auth.ts:193"],
       "proof": [
-        { "at": "server/better-auth.ts:11", "has": "haveIBeenPwned" }
+        { "at": "server/better-auth.ts:193", "has": "haveIBeenPwned(haveIBeenPwnedOptions)," }
       ],
       "what": "External Have I Been Pwned password breach API called fail-open by Better Auth unless disabled."
     },
@@ -1201,7 +1197,7 @@
         { "at": "server/notification-providers/webhook.js:63", "has": "axios.post(notification.webhookURL, data, config)" },
         { "at": "server/notification-providers/Webpush.js:25", "has": "webpush.sendNotification(notification.subscription, data)" }
       ],
-      "what": "Custom webhooks, browser Web Push relays, Apprise targets, and the remaining 108 pluggable notification services supported by server/notification-providers/."
+      "what": "Custom webhooks, browser Web Push relays, Apprise targets, and the remaining pluggable notification services supported by server/notification-providers/."
     },
     {
       "name": "Status page analytics providers",
@@ -1210,12 +1206,10 @@
       "family": "piattaforma di integrazione",
       "role": "optional visitor analytics scripts embedded on public status pages",
       "mode": "client-side script injection rendered into status page HTML",
-      "evidence": [
-        "server/analytics/analytics.js:13",
-        "server/model/status_page.js:6"
-      ],
+      "evidence": ["server/analytics/analytics.js:13", "server/model/status_page.js:181"],
       "proof": [
-        { "at": "server/analytics/analytics.js:13", "has": "function getAnalyticsScript(statusPage)" }
+        { "at": "server/analytics/analytics.js:13", "has": "function getAnalyticsScript(statusPage)" },
+        { "at": "server/model/status_page.js:181", "has": "head.append($(escapedAnalyticsScript));" }
       ],
       "what": "Optional Google Analytics, Umami, Plausible, Matomo, or Rybbit tracking services configured per status page."
     },
@@ -1225,16 +1219,14 @@
       "position": "external",
       "registry": "github",
       "family": "provider",
-      "role": "CI workflows, release artifact hosting, GHCR container registry, and wiki sync",
-      "mode": "GitHub Actions workflows and release scripts",
-      "evidence": [
-        ".github/workflows/auto-test.yml:14",
-        ".github/workflows/release-3.yml:171"
-      ],
+      "role": "CI workflows, pull requests, release artifact hosting, and wiki sync",
+      "mode": "GitHub Actions workflows and gh CLI calls of the release scripts",
+      "evidence": [".github/workflows/auto-test.yml:14", "extra/release/lib.mjs:386"],
       "proof": [
-        { "at": ".github/workflows/auto-test.yml:14", "has": "auto-test:" }
+        { "at": ".github/workflows/auto-test.yml:14", "has": "auto-test:" },
+        { "at": "extra/release/lib.mjs:386", "has": "childProcess.spawnSync(\"gh\", releaseArgs" }
       ],
-      "what": "GitHub platform running automated tests, E2E suites, Docker builds, and releases."
+      "what": "GitHub platform running automated tests, E2E suites, Docker builds, releases, and automated pull request reviews."
     },
     {
       "name": "Docker Hub",
@@ -1244,14 +1236,57 @@
       "family": "provider",
       "role": "public container image registry for Uptime Kuma releases",
       "mode": "docker buildx push in CI release workflows",
-      "evidence": [
-        ".github/workflows/build-docker-base.yml:29",
-        "package.json:39"
-      ],
+      "evidence": ["extra/release/lib.mjs:232", "package.json:39"],
       "proof": [
-        { "at": "package.json:39", "has": "louislam/uptime-kuma:base3" }
+        { "at": "package.json:39", "has": "louislam/uptime-kuma:base3" },
+        { "at": "extra/release/lib.mjs:232", "has": "https://hub.docker.com/v2/repositories/" }
       ],
       "what": "Docker Hub registry hosting louislam/uptime-kuma base, nightly, release, and push images."
+    },
+    {
+      "name": "GitHub Container Registry",
+      "type": "altro",
+      "position": "external",
+      "family": "provider",
+      "role": "second container image registry of the nightly and release images",
+      "mode": "docker buildx push and registry HTTP API in the release scripts",
+      "evidence": ["extra/release/lib.mjs:97", "extra/release/lib.mjs:179"],
+      "proof": [
+        { "at": "extra/release/lib.mjs:179", "has": "https://ghcr.io/v2/" }
+      ],
+      "what": "GitHub Container Registry hosting ghcr.io/louislam/uptime-kuma, checked tag by tag after a release push."
+    },
+    {
+      "name": "Atlas Cloud",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "language model provider of the opencode runs in CI",
+      "mode": "OpenAI-compatible HTTPS API called by the opencode CLI",
+      "evidence": [".github/actions/setup-atlascloud/action.yml:27"],
+      "proof": [
+        { "at": ".github/actions/setup-atlascloud/action.yml:27", "has": "https://api.atlascloud.ai/v1" }
+      ],
+      "what": "Model service used to review pull requests, find duplicate issues, and sort the changelog of a release."
+    },
+    {
+      "name": "Demo SSH host",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "Host the selected demo version",
+      "mode": "SSH via node-ssh",
+      "what": "The remote working directory and host are configured by the operator.",
+      "evidence": [
+        "extra/deploy-demo-server.js:15",
+        "extra/deploy-demo-server.js:22"
+      ],
+      "proof": [
+        {
+          "at": "extra/deploy-demo-server.js:15",
+          "has": "ssh.connect("
+        }
+      ]
     }
   ],
   "flows": [
@@ -1264,7 +1299,9 @@
         "Entry router and setup screens",
         "Database setup bootstrap server",
         "Data directory",
-        "Primary database"
+        "Primary database",
+        "MariaDB",
+        "SQLite"
       ],
       "arrows": [
         {
@@ -1288,16 +1325,56 @@
           "to": "Data directory",
           "data": "db-config.json database configuration file",
           "kind": "scrive",
-          "cite": "server/setup-database.js:110",
+          "cite": "server/setup-database.js:274",
           "has": "Database.writeDBConfig(dbConfig);"
         },
         {
           "from": "Database setup bootstrap server",
+          "to": "MariaDB",
+          "data": "connection test with the submitted host and account",
+          "kind": "chiama",
+          "cite": "server/setup-database.js:248",
+          "has": "await mysql.createConnection({"
+        },
+        {
+          "from": "Database setup bootstrap server",
           "to": "Primary database",
-          "data": "initial database connection and schema migration",
+          "data": "database connection opened after the setup server closes",
           "kind": "chiama",
           "cite": "server/server.js:227",
           "has": "await initDatabase(testMode);"
+        },
+        {
+          "from": "Primary database",
+          "to": "SQLite",
+          "data": "template database copied to kuma.db when SQLite is chosen and no file exists",
+          "kind": "scrive",
+          "cite": "server/database.js:314",
+          "has": "fs.copyFileSync(Database.templatePath, Database.sqlitePath);"
+        },
+        {
+          "from": "Primary database",
+          "to": "MariaDB",
+          "data": "CREATE DATABASE IF NOT EXISTS on the external server",
+          "kind": "chiama",
+          "cite": "server/database.js:368",
+          "has": "\"CREATE DATABASE IF NOT EXISTS \""
+        },
+        {
+          "from": "Primary database",
+          "to": "MariaDB",
+          "data": "start of the embedded mariadbd process when the embedded engine is chosen",
+          "kind": "attiva",
+          "cite": "server/database.js:394",
+          "has": "await embeddedMariaDB.start();"
+        },
+        {
+          "from": "Primary database",
+          "to": "Primary database",
+          "data": "Knex migrations up to the latest schema",
+          "kind": "trasforma",
+          "cite": "server/database.js:512",
+          "has": "await R.knex.migrate.latest({"
         }
       ],
       "entries": [
@@ -1341,8 +1418,8 @@
           "to": "Have I Been Pwned API",
           "data": "password hash prefix breach check",
           "kind": "chiama",
-          "cite": "server/better-auth.ts:11",
-          "has": "import { haveIBeenPwned } from \"better-auth/plugins\";"
+          "cite": "server/better-auth.ts:193",
+          "has": "haveIBeenPwned(haveIBeenPwnedOptions),"
         },
         {
           "from": "Authentication and setup API",
@@ -1358,6 +1435,57 @@
       ],
       "effects": [
         { "node": "User and session", "kind": "state change", "what": "First administrator created in better_auth_user and better_auth_account" }
+      ]
+    },
+    {
+      "name": "Initial admin creation from the environment",
+      "area": "accesso e identità",
+      "types": ["operativo"],
+      "nodes": [
+        "Monitoring server",
+        "Authentication and setup API",
+        "User and session",
+        "Have I Been Pwned API"
+      ],
+      "arrows": [
+        {
+          "from": "Monitoring server",
+          "to": "Authentication and setup API",
+          "data": "initAdminFromEnv call after the database is ready",
+          "kind": "chiama",
+          "cite": "server/server.js:238",
+          "has": "await initAdminFromEnv();"
+        },
+        {
+          "from": "User and session",
+          "to": "Authentication and setup API",
+          "data": "user count, so that the variables are ignored once a user exists",
+          "kind": "legge",
+          "cite": "server/routers/better-auth-router.ts:92",
+          "has": "await R.knex(\"better_auth_user\").count(\"id as count\").first();"
+        },
+        {
+          "from": "Authentication and setup API",
+          "to": "Have I Been Pwned API",
+          "data": "hash prefix checked against known breaches",
+          "kind": "chiama",
+          "cite": "server/better-auth.ts:193",
+          "has": "haveIBeenPwned(haveIBeenPwnedOptions),"
+        },
+        {
+          "from": "Authentication and setup API",
+          "to": "User and session",
+          "data": "first administrator with the name given by the environment",
+          "kind": "scrive",
+          "cite": "server/routers/better-auth-router.ts:156",
+          "has": "user = await auth().api.createUser({ body });"
+        }
+      ],
+      "entries": [
+        { "node": "Monitoring server", "kind": "avvio di un processo", "what": "Server start with both UK_INITIAL_ADMIN_* variables set" }
+      ],
+      "effects": [
+        { "node": "User and session", "kind": "state change", "what": "First administrator created without the setup page; the server stops when only one variable is set" }
       ]
     },
     {
@@ -1402,8 +1530,8 @@
           "to": "User and session",
           "data": "active Better Auth session record",
           "kind": "scrive",
-          "cite": "server/better-auth.ts:135",
-          "has": "return betterAuth({"
+          "cite": "server/better-auth.ts:230",
+          "has": "modelName: \"better_auth_session\""
         },
         {
           "from": "Sign-in screen",
@@ -1448,8 +1576,8 @@
           "to": "Settings screens",
           "data": "API key label and optional expiration date",
           "kind": "attiva",
-          "cite": "src/components/APIKeyDialog.vue:145",
-          "has": "this.$root.addAPIKey(this.key"
+          "cite": "src/components/APIKeyDialog.vue:138",
+          "has": "async submit() {"
         },
         {
           "from": "Settings screens",
@@ -1472,8 +1600,8 @@
           "to": "API key",
           "data": "hashed Better Auth API key row",
           "kind": "scrive",
-          "cite": "db/knex_migrations/2026-06-29-0000-better-auth-api-key.js:6",
-          "has": "createTable(\"better_auth_apikey\""
+          "cite": "server/socket-handlers/api-key-socket-handler.js:31",
+          "has": "await auth().api.createApiKey({"
         },
         {
           "from": "Socket.io real-time gateway",
@@ -1513,7 +1641,15 @@
         {
           "from": "Admin recovery CLI",
           "to": "User and session",
-          "data": "updated password hash or cleared twoFactorEnabled flag",
+          "data": "new hash of the chosen user, with or without questions",
+          "kind": "scrive",
+          "cite": "extra/reset-password.mts:85",
+          "has": "await internalAdapter.updatePassword(userId, hash);"
+        },
+        {
+          "from": "Admin recovery CLI",
+          "to": "User and session",
+          "data": "cleared two-factor records and twoFactorEnabled flag",
           "kind": "scrive",
           "cite": "extra/remove-2fa.mts:40",
           "has": "R.knex(\"better_auth_user\").update"
@@ -1524,6 +1660,220 @@
       ],
       "effects": [
         { "node": "User and session", "kind": "state change", "what": "Admin password hash replaced or 2FA disabled in database" }
+      ]
+    },
+    {
+      "name": "Schema and history migration at server start",
+      "area": "dati dell'utente",
+      "types": ["tecnico", "dati"],
+      "nodes": [
+        "Monitoring server",
+        "Primary database",
+        "Heartbeat",
+        "Uptime and statistics aggregator",
+        "Uptime statistic",
+        "Setting"
+      ],
+      "arrows": [
+        {
+          "from": "Monitoring server",
+          "to": "Primary database",
+          "data": "connection and pending migrations",
+          "kind": "chiama",
+          "cite": "server/server.js:1584",
+          "has": "await Database.patch(port, hostname);"
+        },
+        {
+          "from": "Primary database",
+          "to": "Primary database",
+          "data": "Knex migrations up to the latest schema",
+          "kind": "trasforma",
+          "cite": "server/database.js:512",
+          "has": "await R.knex.migrate.latest({"
+        },
+        {
+          "from": "Heartbeat",
+          "to": "Primary database",
+          "data": "old heartbeats read day by day, only once per installation",
+          "kind": "legge",
+          "cite": "server/database.js:1007",
+          "has": "SELECT status, ping, time"
+        },
+        {
+          "from": "Primary database",
+          "to": "Uptime and statistics aggregator",
+          "data": "each old heartbeat replayed in migration mode",
+          "kind": "chiama",
+          "cite": "server/database.js:1023",
+          "has": "await calculator.update(heartbeat.status"
+        },
+        {
+          "from": "Uptime and statistics aggregator",
+          "to": "Uptime statistic",
+          "data": "minutely, hourly, and daily rollups",
+          "kind": "scrive",
+          "cite": "server/uptime-calculator.js:313",
+          "has": "await this.upsertStat(\"stat_daily\""
+        },
+        {
+          "from": "Primary database",
+          "to": "Heartbeat",
+          "data": "unimportant heartbeats older than 24 hours deleted, except the latest 100 of each monitor",
+          "kind": "scrive",
+          "cite": "server/database.js:1040",
+          "has": "await Database.clearHeartbeatData(true);"
+        },
+        {
+          "from": "Primary database",
+          "to": "Setting",
+          "data": "migration state, which stops a second run",
+          "kind": "scrive",
+          "cite": "server/database.js:983",
+          "has": "await Settings.set(\"migrateAggregateTableState\", \"migrating\");"
+        }
+      ],
+      "entries": [
+        { "node": "Monitoring server", "kind": "avvio di un processo", "what": "Server start after the database is configured" }
+      ],
+      "effects": [
+        { "node": "Primary database", "kind": "state change", "what": "Schema at the latest version" },
+        { "node": "Uptime statistic", "kind": "state change", "what": "Statistics rebuilt from old heartbeats" }
+      ]
+    },
+    {
+      "name": "Two-factor sign-in enrolment",
+      "area": "accesso e identità",
+      "types": ["funzionale"],
+      "nodes": ["Operator", "Settings screens", "Authentication and setup API", "User and session"],
+      "arrows": [
+        {
+          "from": "Operator",
+          "to": "Settings screens",
+          "data": "current password and a code of the authenticator app",
+          "kind": "attiva",
+          "cite": "src/components/TwoFADialog.vue:177",
+          "has": "await authClient.twoFactor.enable({"
+        },
+        {
+          "from": "Settings screens",
+          "to": "Authentication and setup API",
+          "data": "enable request, then verification of the first code",
+          "kind": "chiama",
+          "cite": "src/components/TwoFADialog.vue:200",
+          "has": "await authClient.twoFactor.verifyTotp({"
+        },
+        {
+          "from": "Authentication and setup API",
+          "to": "User and session",
+          "data": "encrypted two-factor record of the user",
+          "kind": "scrive",
+          "cite": "server/better-auth.ts:201",
+          "has": "modelName: \"better_auth_twofactor\","
+        }
+      ],
+      "entries": [
+        { "node": "Settings screens", "kind": "controllo dell'interfaccia", "what": "Two-factor dialog in the security settings" }
+      ],
+      "effects": [
+        { "node": "User and session", "kind": "state change", "what": "Two-factor sign-in active for the user" }
+      ]
+    },
+    {
+      "name": "Admin password change",
+      "area": "accesso e identità",
+      "types": ["funzionale"],
+      "nodes": [
+        "Operator",
+        "Settings screens",
+        "Authentication and setup API",
+        "Have I Been Pwned API",
+        "User and session"
+      ],
+      "arrows": [
+        {
+          "from": "Operator",
+          "to": "Settings screens",
+          "data": "current and new password",
+          "kind": "attiva",
+          "cite": "src/components/settings/Security.vue:191",
+          "has": "async savePassword() {"
+        },
+        {
+          "from": "Settings screens",
+          "to": "Authentication and setup API",
+          "data": "change request to Better Auth",
+          "kind": "chiama",
+          "cite": "src/components/settings/Security.vue:195",
+          "has": "await authClient.changePassword({"
+        },
+        {
+          "from": "Authentication and setup API",
+          "to": "Have I Been Pwned API",
+          "data": "hash prefix of the new password for the leak check",
+          "kind": "chiama",
+          "cite": "server/better-auth.ts:193",
+          "has": "haveIBeenPwned(haveIBeenPwnedOptions),"
+        },
+        {
+          "from": "Authentication and setup API",
+          "to": "User and session",
+          "data": "new credential hash in the account table",
+          "kind": "scrive",
+          "cite": "server/better-auth.ts:227",
+          "has": "modelName: \"better_auth_account\","
+        }
+      ],
+      "entries": [
+        { "node": "Settings screens", "kind": "controllo dell'interfaccia", "what": "Change password form in the security settings" }
+      ],
+      "effects": [
+        { "node": "User and session", "kind": "state change", "what": "Stored credential replaced" }
+      ]
+    },
+    {
+      "name": "Legacy account migration at first sign-in",
+      "area": "accesso e identità",
+      "types": ["funzionale", "dati"],
+      "nodes": ["Sign-in screen", "Authentication and setup API", "User and session"],
+      "arrows": [
+        {
+          "from": "Sign-in screen",
+          "to": "Authentication and setup API",
+          "data": "username and password of an account made before Better Auth",
+          "kind": "chiama",
+          "cite": "src/auth-client.ts:29",
+          "has": "authClient.signIn.username"
+        },
+        {
+          "from": "User and session",
+          "to": "Authentication and setup API",
+          "data": "legacy user row checked against the submitted password",
+          "kind": "legge",
+          "cite": "server/auth.ts:32",
+          "has": "await R.findOne(\"user\", \"TRIM(username) = ? AND active = 1 \""
+        },
+        {
+          "from": "Authentication and setup API",
+          "to": "User and session",
+          "data": "new Better Auth admin user",
+          "kind": "scrive",
+          "cite": "server/better-auth.ts:506",
+          "has": "const newUser = await auth().api.createUser({"
+        },
+        {
+          "from": "Authentication and setup API",
+          "to": "User and session",
+          "data": "two-factor setting carried over",
+          "kind": "scrive",
+          "cite": "server/better-auth.ts:528",
+          "has": "await R.knex(\"better_auth_twofactor\").insert({"
+        }
+      ],
+      "entries": [
+        { "node": "Sign-in screen", "kind": "controllo dell'interfaccia", "what": "Sign-in of a user with no Better Auth account" }
+      ],
+      "effects": [
+        { "node": "User and session", "kind": "state change", "what": "Account available in Better Auth with the same password" }
       ]
     },
     {
@@ -1543,8 +1893,8 @@
           "to": "Monitor editor",
           "data": "monitor type, target URL/host, interval, retries, and alert links",
           "kind": "attiva",
-          "cite": "src/pages/EditMonitor.vue:4421",
-          "has": "this.$root.add(this.monitor"
+          "cite": "src/pages/EditMonitor.vue:4325",
+          "has": "async submit() {"
         },
         {
           "from": "Monitor editor",
@@ -1580,6 +1930,204 @@
       ]
     },
     {
+      "name": "Monitor edit, pause, resume and deletion",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "Operator",
+        "Monitor editor",
+        "Socket.io real-time gateway",
+        "Monitor",
+        "Monitor dashboard and details",
+        "Monitor execution engine"
+      ],
+      "arrows": [
+        {
+          "from": "Operator",
+          "to": "Monitor editor",
+          "data": "changed settings of a saved monitor",
+          "kind": "attiva",
+          "cite": "src/pages/EditMonitor.vue:4325",
+          "has": "async submit() {"
+        },
+        {
+          "from": "Monitor editor",
+          "to": "Socket.io real-time gateway",
+          "data": "editMonitor Socket.io event",
+          "kind": "chiama",
+          "cite": "src/pages/EditMonitor.vue:4440",
+          "has": "emit(\"editMonitor\", this.monitor"
+        },
+        {
+          "from": "Socket.io real-time gateway",
+          "to": "Monitor",
+          "data": "changed monitor row",
+          "kind": "scrive",
+          "cite": "server/server.js:660",
+          "has": "await R.store(bean);"
+        },
+        {
+          "from": "Operator",
+          "to": "Monitor dashboard and details",
+          "data": "pause, resume or delete action, confirmed in a dialog",
+          "kind": "attiva",
+          "cite": "src/pages/Details.vue:705",
+          "has": "pauseMonitor() {"
+        },
+        {
+          "from": "Monitor dashboard and details",
+          "to": "Socket.io real-time gateway",
+          "data": "pauseMonitor Socket.io event",
+          "kind": "chiama",
+          "cite": "src/pages/Details.vue:706",
+          "has": "emit(\"pauseMonitor\""
+        },
+        {
+          "from": "Socket.io real-time gateway",
+          "to": "Monitor",
+          "data": "active flag cleared",
+          "kind": "scrive",
+          "cite": "server/server.js:1627",
+          "has": "\"UPDATE monitor SET active = 0 WHERE id = ? \""
+        },
+        {
+          "from": "Monitor dashboard and details",
+          "to": "Socket.io real-time gateway",
+          "data": "resumeMonitor Socket.io event",
+          "kind": "chiama",
+          "cite": "src/pages/Details.vue:693",
+          "has": "emit(\"resumeMonitor\""
+        },
+        {
+          "from": "Socket.io real-time gateway",
+          "to": "Monitor",
+          "data": "active flag set",
+          "kind": "scrive",
+          "cite": "server/server.js:1596",
+          "has": "\"UPDATE monitor SET active = 1 WHERE id = ? \""
+        },
+        {
+          "from": "Socket.io real-time gateway",
+          "to": "Monitor execution engine",
+          "data": "running loop stopped and started again on edit or resume",
+          "kind": "chiama",
+          "cite": "server/server.js:1605",
+          "has": "await monitor.start(io);"
+        },
+        {
+          "from": "Monitor dashboard and details",
+          "to": "Socket.io real-time gateway",
+          "data": "deleteMonitor Socket.io event, with or without the children of a group",
+          "kind": "chiama",
+          "cite": "src/mixins/socket.js:593",
+          "has": "socket.emit(\"deleteMonitor\""
+        },
+        {
+          "from": "Socket.io real-time gateway",
+          "to": "Monitor",
+          "data": "monitor row deleted after its loop is stopped",
+          "kind": "scrive",
+          "cite": "server/model/monitor.js:2175",
+          "has": "\"DELETE FROM monitor WHERE id = ? \""
+        }
+      ],
+      "entries": [
+        { "node": "Monitor editor", "kind": "controllo dell'interfaccia", "what": "Save button on /edit/:id" },
+        { "node": "Monitor dashboard and details", "kind": "controllo dell'interfaccia", "what": "Pause, Resume and Delete buttons on /dashboard/:id" }
+      ],
+      "effects": [
+        { "node": "Monitor", "kind": "state change", "what": "Monitor row changed, paused, resumed or removed" },
+        { "node": "Monitor execution engine", "kind": "state change", "what": "Polling loop restarted or stopped" }
+      ]
+    },
+    {
+      "name": "Tag management",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "Operator",
+        "Settings screens",
+        "Socket.io real-time gateway",
+        "Tag",
+        "Monitor editor",
+        "Monitor"
+      ],
+      "arrows": [
+        {
+          "from": "Operator",
+          "to": "Settings screens",
+          "data": "name and colour of a tag",
+          "kind": "attiva",
+          "cite": "src/components/TagEditDialog.vue:320",
+          "has": "async submit() {"
+        },
+        {
+          "from": "Settings screens",
+          "to": "Socket.io real-time gateway",
+          "data": "addTag or editTag Socket.io event",
+          "kind": "chiama",
+          "cite": "src/components/TagEditDialog.vue:435",
+          "has": "emit(\"addTag\", newTag, resolve);"
+        },
+        {
+          "from": "Socket.io real-time gateway",
+          "to": "Tag",
+          "data": "new tag row",
+          "kind": "scrive",
+          "cite": "server/server.js:954",
+          "has": "await R.store(bean);"
+        },
+        {
+          "from": "Socket.io real-time gateway",
+          "to": "Tag",
+          "data": "changed tag row",
+          "kind": "scrive",
+          "cite": "server/server.js:983",
+          "has": "await R.store(bean);"
+        },
+        {
+          "from": "Settings screens",
+          "to": "Socket.io real-time gateway",
+          "data": "deleteTag Socket.io event",
+          "kind": "chiama",
+          "cite": "src/components/settings/Tags.vue:143",
+          "has": "emit(\"deleteTag\""
+        },
+        {
+          "from": "Socket.io real-time gateway",
+          "to": "Tag",
+          "data": "tag row deleted",
+          "kind": "scrive",
+          "cite": "server/server.js:1003",
+          "has": "\"DELETE FROM tag WHERE id = ? \""
+        },
+        {
+          "from": "Monitor editor",
+          "to": "Socket.io real-time gateway",
+          "data": "addMonitorTag event when a monitor is saved",
+          "kind": "chiama",
+          "cite": "src/components/TagsManager.vue:464",
+          "has": "emit(\"addMonitorTag\""
+        },
+        {
+          "from": "Socket.io real-time gateway",
+          "to": "Monitor",
+          "data": "tag linked to the monitor with an optional value",
+          "kind": "scrive",
+          "cite": "server/server.js:1022",
+          "has": "\"INSERT INTO monitor_tag"
+        }
+      ],
+      "entries": [
+        { "node": "Settings screens", "kind": "controllo dell'interfaccia", "what": "Tag dialog in /settings/tags" },
+        { "node": "Monitor editor", "kind": "controllo dell'interfaccia", "what": "Tags of the monitor form" }
+      ],
+      "effects": [
+        { "node": "Tag", "kind": "state change", "what": "Tag created, changed or deleted" },
+        { "node": "Monitor", "kind": "state change", "what": "Tag link saved in monitor_tag" }
+      ]
+    },
+    {
       "name": "Scheduled monitor probe and heartbeat recording",
       "area": "funzioni principali",
       "types": ["operativo"],
@@ -1592,7 +2140,8 @@
         "Uptime statistic",
         "Socket.io real-time gateway",
         "Monitor dashboard and details",
-        "Prometheus metrics exporter"
+        "Prometheus metrics exporter",
+        "Mysql"
       ],
       "arrows": [
         {
@@ -1606,10 +2155,34 @@
         {
           "from": "Monitor execution engine",
           "to": "Monitored endpoints and services",
-          "data": "periodic protocol check request (HTTP, TCP, DNS, Ping, gRPC, DB, queue)",
+          "data": "HTTP request of the http, keyword and json-query monitors",
           "kind": "chiama",
-          "cite": "server/model/monitor.js:930",
-          "has": "const monitorType = UptimeKumaServer.monitorTypeList[this.type];"
+          "cite": "server/model/monitor.js:716",
+          "has": "let res = await this.makeAxiosRequest(options);"
+        },
+        {
+          "from": "Monitor execution engine",
+          "to": "Monitored endpoints and services",
+          "data": "typed protocol check (TCP, DNS, Ping, gRPC, database, queue and others)",
+          "kind": "chiama",
+          "cite": "server/model/monitor.js:931",
+          "has": "await monitorType.check(this, bean, UptimeKumaServer.getInstance());"
+        },
+        {
+          "from": "Monitor execution engine",
+          "to": "Mysql",
+          "data": "query of the mysql monitor type",
+          "kind": "chiama",
+          "cite": "server/monitor-types/mysql.js:82",
+          "has": "connection.query(query"
+        },
+        {
+          "from": "Monitor execution engine",
+          "to": "Monitor execution engine",
+          "data": "failed check held as PENDING until the configured retries are used up, then DOWN",
+          "kind": "trasforma",
+          "cite": "server/model/monitor.js:1007",
+          "has": "if (this.maxretries > 0 && retries < this.maxretries) {"
         },
         {
           "from": "Monitor execution engine",
@@ -1671,6 +2244,83 @@
       ]
     },
     {
+      "name": "Monitor history and response-time chart",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "Operator",
+        "Monitor dashboard and details",
+        "Socket.io real-time gateway",
+        "Uptime and statistics aggregator",
+        "Uptime statistic",
+        "Heartbeat"
+      ],
+      "arrows": [
+        {
+          "from": "Operator",
+          "to": "Monitor dashboard and details",
+          "data": "chart period chosen on the monitor page",
+          "kind": "attiva",
+          "cite": "src/components/PingChart.vue:18",
+          "has": "@click=\"chartPeriodHrs = key\""
+        },
+        {
+          "from": "Monitor dashboard and details",
+          "to": "Socket.io real-time gateway",
+          "data": "getMonitorChartData Socket.io event, sent again every five minutes",
+          "kind": "chiama",
+          "cite": "src/mixins/socket.js:703",
+          "has": "socket.emit(\"getMonitorChartData\""
+        },
+        {
+          "from": "Socket.io real-time gateway",
+          "to": "Uptime and statistics aggregator",
+          "data": "calculator of the monitor and its history",
+          "kind": "chiama",
+          "cite": "server/socket-handlers/chart-socket-handler.js:16",
+          "has": "await UptimeCalculator.getUptimeCalculator(monitorID);"
+        },
+        {
+          "from": "Uptime statistic",
+          "to": "Uptime and statistics aggregator",
+          "data": "minutely, hourly and daily rows of the monitor",
+          "kind": "legge",
+          "cite": "server/uptime-calculator.js:175",
+          "has": "const rows = await R.getAll("
+        },
+        {
+          "from": "Monitor dashboard and details",
+          "to": "Socket.io real-time gateway",
+          "data": "getHeartbeatHistory event of a visible monitor row",
+          "kind": "chiama",
+          "cite": "src/components/HeartbeatBar.vue:405",
+          "has": "socket.emit(\"getHeartbeatHistory\""
+        },
+        {
+          "from": "Heartbeat",
+          "to": "Socket.io real-time gateway",
+          "data": "latest 100 heartbeats of the monitor",
+          "kind": "legge",
+          "cite": "server/client.js:108",
+          "has": "FROM heartbeat"
+        },
+        {
+          "from": "Socket.io real-time gateway",
+          "to": "Monitor dashboard and details",
+          "data": "chart points in the answer to the event",
+          "kind": "trasferisce",
+          "cite": "server/socket-handlers/chart-socket-handler.js:28",
+          "has": "callback({"
+        }
+      ],
+      "entries": [
+        { "node": "Monitor dashboard and details", "kind": "controllo dell'interfaccia", "what": "Period menu of the response-time chart, and rows that become visible" }
+      ],
+      "effects": [
+        { "node": "Monitor dashboard and details", "kind": "shown value", "what": "Response-time chart and heartbeat bar drawn" }
+      ]
+    },
+    {
       "name": "Inbound push monitor heartbeat ingestion",
       "area": "funzioni principali",
       "types": ["operativo"],
@@ -1681,16 +2331,18 @@
         "Monitor",
         "Uptime and statistics aggregator",
         "Heartbeat",
-        "Uptime statistic"
+        "Uptime statistic",
+        "Notification dispatcher",
+        "Monitor dashboard and details"
       ],
       "arrows": [
         {
           "from": "API and MCP client",
           "to": "Go push agent",
-          "data": "periodic push agent execution on monitored host",
+          "data": "push URL and interval given when the agent is started on the monitored host",
           "kind": "attiva",
-          "cite": "extra/uptime-kuma-push/uptime-kuma-push.go:34",
-          "has": "_, err := http.Get(pushURL)"
+          "cite": "extra/uptime-kuma-push/uptime-kuma-push.go:16",
+          "has": "pushURL := os.Args[1]"
         },
         {
           "from": "Go push agent",
@@ -1729,8 +2381,24 @@
           "to": "Heartbeat",
           "data": "new push heartbeat bean",
           "kind": "scrive",
-          "cite": "server/routers/api-router.js:401",
-          "has": "let bean = R.dispense(\"heartbeat\");"
+          "cite": "server/routers/api-router.js:487",
+          "has": "await R.store(bean);"
+        },
+        {
+          "from": "Push heartbeat and OpenAPI REST API",
+          "to": "Notification dispatcher",
+          "data": "alert when the pushed status changes, through Monitor.sendNotification",
+          "kind": "chiama",
+          "cite": "server/routers/api-router.js:469",
+          "has": "await Monitor.sendNotification(isFirstBeat, monitor, bean);"
+        },
+        {
+          "from": "Push heartbeat and OpenAPI REST API",
+          "to": "Monitor dashboard and details",
+          "data": "live heartbeat event to the signed-in dashboards",
+          "kind": "trasferisce",
+          "cite": "server/routers/api-router.js:493",
+          "has": "emitHeartbeat(io, beatJSON);"
         }
       ],
       "entries": [
@@ -1738,7 +2406,8 @@
       ],
       "effects": [
         { "node": "Heartbeat", "kind": "state change", "what": "Push heartbeat stored" },
-        { "node": "Uptime statistic", "kind": "state change", "what": "Monitor uptime buckets updated" }
+        { "node": "Uptime statistic", "kind": "state change", "what": "Monitor uptime buckets updated" },
+        { "node": "Monitor dashboard and details", "kind": "shown value", "what": "Pushed heartbeat shown without a page reload" }
       ]
     },
     {
@@ -1800,8 +2469,8 @@
           "to": "Status page analytics providers",
           "data": "optional page view beacon via injected analytics script",
           "kind": "chiama",
-          "cite": "server/analytics/analytics.js:13",
-          "has": "function getAnalyticsScript(statusPage) {"
+          "cite": "server/model/status_page.js:181",
+          "has": "head.append($(escapedAnalyticsScript));"
         }
       ],
       "entries": [
@@ -1822,7 +2491,8 @@
         "Public status page",
         "Socket.io real-time gateway",
         "Status page",
-        "Incident"
+        "Incident",
+        "Data directory"
       ],
       "arrows": [
         {
@@ -1830,24 +2500,24 @@
           "to": "Status page management screens",
           "data": "new status page title and slug",
           "kind": "attiva",
-          "cite": "src/pages/AddStatusPage.vue:90",
-          "has": "emit(\"addStatusPage\", this.title, this.slug"
+          "cite": "src/pages/AddStatusPage.vue:87",
+          "has": "async submit() {"
         },
         {
           "from": "Status page management screens",
           "to": "Socket.io real-time gateway",
           "data": "addStatusPage Socket.io event",
           "kind": "chiama",
-          "cite": "server/socket-handlers/status-page-socket-handler.js:436",
-          "has": "socket.on(\"addStatusPage\""
+          "cite": "src/pages/AddStatusPage.vue:90",
+          "has": "emit(\"addStatusPage\""
         },
         {
           "from": "Operator",
           "to": "Public status page",
           "data": "inline layout edits and incident announcement text",
           "kind": "attiva",
-          "cite": "src/pages/StatusPage.vue:1303",
-          "has": "emit(\"postIncident\", this.slug, this.incident"
+          "cite": "src/pages/StatusPage.vue:1297",
+          "has": "postIncident() {"
         },
         {
           "from": "Public status page",
@@ -1862,8 +2532,16 @@
           "to": "Status page",
           "data": "updated status_page, group, monitor_group, and CNAME rows",
           "kind": "scrive",
-          "cite": "server/socket-handlers/status-page-socket-handler.js:292",
-          "has": "socket.on(\"saveStatusPage\""
+          "cite": "server/socket-handlers/status-page-socket-handler.js:348",
+          "has": "await R.store(statusPage);"
+        },
+        {
+          "from": "Socket.io real-time gateway",
+          "to": "Data directory",
+          "data": "uploaded logo image file",
+          "kind": "scrive",
+          "cite": "server/socket-handlers/status-page-socket-handler.js:318",
+          "has": "ImageDataURI.outputFile("
         },
         {
           "from": "Socket.io real-time gateway",
@@ -1881,6 +2559,112 @@
       "effects": [
         { "node": "Status page", "kind": "state change", "what": "Status page layout and groups saved" },
         { "node": "Incident", "kind": "state change", "what": "Pinned incident created or updated" }
+      ]
+    },
+    {
+      "name": "Status badge request",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["Status page visitor", "Public status page and badge API", "Monitor", "Heartbeat"],
+      "arrows": [
+        {
+          "from": "Status page visitor",
+          "to": "Public status page and badge API",
+          "data": "badge image request for a monitor",
+          "kind": "chiama",
+          "cite": "server/routers/api-router.js:514",
+          "has": "router.get(\"/api/badge/:id/status\""
+        },
+        {
+          "from": "Monitor",
+          "to": "Public status page and badge API",
+          "data": "check that the monitor belongs to a public group",
+          "kind": "legge",
+          "cite": "server/routers/api-router.js:537",
+          "has": "const publicMonitor = await isMonitorPublic(requestedMonitorId);"
+        },
+        {
+          "from": "Heartbeat",
+          "to": "Public status page and badge API",
+          "data": "latest heartbeat of the monitor",
+          "kind": "legge",
+          "cite": "server/routers/api-router.js:546",
+          "has": "const heartbeat = await Monitor.getPreviousHeartbeat(requestedMonitorId);"
+        },
+        {
+          "from": "Public status page and badge API",
+          "to": "Status page visitor",
+          "data": "SVG badge, or N/A for a monitor that is not public",
+          "kind": "trasferisce",
+          "cite": "server/routers/api-router.js:580",
+          "has": "response.type(\"image/svg+xml\");"
+        }
+      ],
+      "entries": [
+        { "node": "Public status page and badge API", "kind": "rotta", "what": "GET /api/badge/:id/status and the other badge routes" }
+      ],
+      "effects": [
+        { "node": "Status page visitor", "kind": "shown value", "what": "Badge with the current status" }
+      ]
+    },
+    {
+      "name": "Status page RSS feed",
+      "area": "comunicazioni",
+      "types": ["funzionale"],
+      "nodes": [
+        "Status page visitor",
+        "Public status page and badge API",
+        "Status page",
+        "Incident",
+        "Heartbeat"
+      ],
+      "arrows": [
+        {
+          "from": "Status page visitor",
+          "to": "Public status page and badge API",
+          "data": "GET /status/:slug/rss from a feed reader",
+          "kind": "chiama",
+          "cite": "server/routers/status-page-router.js:22",
+          "has": "router.get(\"/status/:slug/rss\""
+        },
+        {
+          "from": "Status page",
+          "to": "Public status page and badge API",
+          "data": "status page with its title and public monitors",
+          "kind": "legge",
+          "cite": "server/model/status_page.js:39",
+          "has": "let statusPage = await R.findOne(\"status_page\", \" slug = ? \", [slug]);"
+        },
+        {
+          "from": "Incident",
+          "to": "Public status page and badge API",
+          "data": "pinned incidents of the page",
+          "kind": "legge",
+          "cite": "server/model/status_page.js:318",
+          "has": "let incidents = await R.find("
+        },
+        {
+          "from": "Heartbeat",
+          "to": "Public status page and badge API",
+          "data": "latest heartbeat of each public monitor",
+          "kind": "legge",
+          "cite": "server/model/status_page.js:284",
+          "has": "await R.findOne(\"heartbeat\""
+        },
+        {
+          "from": "Public status page and badge API",
+          "to": "Status page visitor",
+          "data": "RSS 2.0 document with the incidents and the monitors that are down",
+          "kind": "trasferisce",
+          "cite": "server/model/status_page.js:44",
+          "has": "response.send(await StatusPage.renderRSS(statusPage, feedUrl));"
+        }
+      ],
+      "entries": [
+        { "node": "Public status page and badge API", "kind": "rotta", "what": "GET /status/:slug/rss" }
+      ],
+      "effects": [
+        { "node": "Status page visitor", "kind": "shown value", "what": "Feed with incidents and monitors down" }
       ]
     },
     {
@@ -1905,7 +2689,7 @@
           "to": "Monitor execution engine",
           "data": "monitor-bound notification provider configs",
           "kind": "legge",
-          "cite": "server/model/monitor.js:1612",
+          "cite": "server/model/monitor.js:1613",
           "has": "SELECT notification.* FROM notification, monitor_notification"
         },
         {
@@ -1987,6 +2771,154 @@
       ]
     },
     {
+      "name": "TLS certificate expiry alert",
+      "area": "comunicazioni",
+      "types": ["operativo"],
+      "nodes": [
+        "Monitored endpoints and services",
+        "Monitor execution engine",
+        "Monitor",
+        "Notification channel",
+        "Notification dispatcher",
+        "Webhook and notification endpoints"
+      ],
+      "arrows": [
+        {
+          "from": "Monitored endpoints and services",
+          "to": "Monitor execution engine",
+          "data": "certificate chain of the HTTPS or TLS connection",
+          "kind": "legge",
+          "cite": "server/model/monitor.js:707",
+          "has": "tlsInfo = readTlsInfo(tlsSocket, this.getUrl()?.hostname);"
+        },
+        {
+          "from": "Monitor execution engine",
+          "to": "Monitor",
+          "data": "certificate details in monitor_tls_info",
+          "kind": "scrive",
+          "cite": "server/model/monitor.js:1363",
+          "has": "await R.store(tlsInfoBean);"
+        },
+        {
+          "from": "Notification channel",
+          "to": "Monitor execution engine",
+          "data": "days already notified, so that one threshold is sent once",
+          "kind": "legge",
+          "cite": "server/model/monitor.js:1631",
+          "has": "\"SELECT * FROM notification_sent_history WHERE type = ?"
+        },
+        {
+          "from": "Monitor execution engine",
+          "to": "Notification dispatcher",
+          "data": "expiry message with the days left",
+          "kind": "chiama",
+          "cite": "server/model/monitor.js:1647",
+          "has": "await Notification.send("
+        },
+        {
+          "from": "Notification dispatcher",
+          "to": "Webhook and notification endpoints",
+          "data": "alert delivered by each linked provider",
+          "kind": "chiama",
+          "cite": "server/notification.js:270",
+          "has": "return this.providerList[notification.type].send("
+        },
+        {
+          "from": "Monitor execution engine",
+          "to": "Notification channel",
+          "data": "threshold recorded as sent",
+          "kind": "scrive",
+          "cite": "server/model/monitor.js:1659",
+          "has": "INSERT INTO notification_sent_history (type, monitor_id, days)"
+        }
+      ],
+      "entries": [
+        { "node": "Monitor execution engine", "kind": "orario", "what": "Check of an HTTPS or TLS monitor with certificate expiry notification" }
+      ],
+      "effects": [
+        { "node": "Monitor", "kind": "state change", "what": "Certificate details updated" },
+        { "node": "Webhook and notification endpoints", "kind": "external message", "what": "Expiry alert sent at a configured threshold" }
+      ]
+    },
+    {
+      "name": "Browser push subscription and delivery",
+      "area": "comunicazioni",
+      "types": ["funzionale"],
+      "nodes": [
+        "Operator",
+        "Settings screens",
+        "Socket.io real-time gateway",
+        "Setting",
+        "Browser",
+        "Notification dispatcher",
+        "Webhook and notification endpoints"
+      ],
+      "arrows": [
+        {
+          "from": "Operator",
+          "to": "Settings screens",
+          "data": "permission for browser notifications",
+          "kind": "attiva",
+          "cite": "src/components/notifications/Webpush.vue:48",
+          "has": "async registerWebpush() {"
+        },
+        {
+          "from": "Settings screens",
+          "to": "Socket.io real-time gateway",
+          "data": "getWebpushVapidPublicKey Socket.io event",
+          "kind": "chiama",
+          "cite": "src/components/notifications/Webpush.vue:53",
+          "has": "emit(\"getWebpushVapidPublicKey\""
+        },
+        {
+          "from": "Socket.io real-time gateway",
+          "to": "Setting",
+          "data": "VAPID key pair created on first use",
+          "kind": "scrive",
+          "cite": "server/server.js:1330",
+          "has": "await Settings.set(\"webpushPublicVapidKey\""
+        },
+        {
+          "from": "Settings screens",
+          "to": "Browser",
+          "data": "push subscription with the public key",
+          "kind": "chiama",
+          "cite": "src/components/notifications/Webpush.vue:74",
+          "has": "await registration.pushManager.subscribe({"
+        },
+        {
+          "from": "Notification dispatcher",
+          "to": "Webhook and notification endpoints",
+          "data": "encrypted message to the push service of the browser",
+          "kind": "chiama",
+          "cite": "server/notification-providers/Webpush.js:25",
+          "has": "await webpush.sendNotification(notification.subscription, data);"
+        },
+        {
+          "from": "Webhook and notification endpoints",
+          "to": "Browser",
+          "data": "push event shown by the service worker",
+          "kind": "trasferisce",
+          "cite": "public/serviceWorker.js:19",
+          "has": "self.addEventListener(\"push\""
+        },
+        {
+          "from": "Setting",
+          "to": "Notification dispatcher",
+          "data": "VAPID key settings read before sending",
+          "kind": "legge",
+          "cite": "server/notification-providers/Webpush.js:15",
+          "has": "await setting(\"webpushPublicVapidKey\");"
+        }
+      ],
+      "entries": [
+        { "node": "Settings screens", "kind": "controllo dell'interfaccia", "what": "Allow Notifications button of the Web Push provider" }
+      ],
+      "effects": [
+        { "node": "Browser", "kind": "shown value", "what": "System notification with the alert text" }
+      ]
+    },
+    {
       "name": "Notification channel configuration and test delivery",
       "area": "comunicazioni",
       "types": ["funzionale"],
@@ -2004,24 +2936,24 @@
           "to": "Settings screens",
           "data": "notification provider settings and Test/Save action",
           "kind": "attiva",
-          "cite": "src/components/NotificationDialog.vue:468",
-          "has": "emit(\"addNotification\", this.notification"
+          "cite": "src/components/NotificationDialog.vue:466",
+          "has": "submit() {"
         },
         {
           "from": "Settings screens",
           "to": "Socket.io real-time gateway",
-          "data": "addNotification or testNotification Socket.io event",
+          "data": "addNotification Socket.io event with the provider settings",
           "kind": "chiama",
-          "cite": "src/components/NotificationDialog.vue:489",
-          "has": "emit(\"testNotification\", this.notification"
+          "cite": "src/components/NotificationDialog.vue:468",
+          "has": "emit(\"addNotification\", this.notification"
         },
         {
           "from": "Socket.io real-time gateway",
           "to": "Notification dispatcher",
-          "data": "Notification.save and Notification.send test invocation",
+          "data": "Notification.save call for a new or edited channel",
           "kind": "chiama",
           "cite": "server/server.js:1256",
-          "has": "let notificationBean = await Notification.save(notification, notificationID, socket.userID);"
+          "has": "let notificationBean = await Notification.save("
         },
         {
           "from": "Notification dispatcher",
@@ -2032,12 +2964,28 @@
           "has": "await R.store(bean);"
         },
         {
-          "from": "Notification dispatcher",
-          "to": "Webhook and notification endpoints",
-          "data": "test notification message",
+          "from": "Settings screens",
+          "to": "Socket.io real-time gateway",
+          "data": "testNotification Socket.io event from the Test button",
+          "kind": "chiama",
+          "cite": "src/components/NotificationDialog.vue:489",
+          "has": "emit(\"testNotification\", this.notification"
+        },
+        {
+          "from": "Socket.io real-time gateway",
+          "to": "Notification dispatcher",
+          "data": "Notification.send call with a test message",
           "kind": "chiama",
           "cite": "server/server.js:1297",
-          "has": "let msg = await Notification.send(notification, notification.name + \" Testing\");"
+          "has": "let msg = await Notification.send(notification"
+        },
+        {
+          "from": "Notification dispatcher",
+          "to": "Webhook and notification endpoints",
+          "data": "test message delivered by the chosen provider",
+          "kind": "chiama",
+          "cite": "server/notification.js:270",
+          "has": "return this.providerList[notification.type].send("
         }
       ],
       "entries": [
@@ -2090,8 +3038,8 @@
           "to": "Authentication and setup API",
           "data": "Bearer API key verification via requireApiKey middleware",
           "kind": "chiama",
-          "cite": "server/routers/mcp-router.ts:5",
-          "has": "import { requireApiKey } from \"../auth\";"
+          "cite": "server/routers/mcp-router.ts:74",
+          "has": "router.all(\"/mcp\", requireApiKey"
         },
         {
           "from": "API key",
@@ -2187,19 +3135,10 @@
       ]
     },
     {
-      "name": "Docker container, Globalping, and remote browser probing",
+      "name": "Docker container state check",
       "area": "integrazioni esterne",
       "types": ["operativo"],
-      "nodes": [
-        "Docker host",
-        "Remote browser",
-        "Monitor execution engine",
-        "Docker",
-        "Globalping API",
-        "Remote Playwright browser",
-        "Data directory",
-        "Heartbeat"
-      ],
+      "nodes": ["Docker host", "Monitor execution engine", "Data directory", "Docker", "Heartbeat"],
       "arrows": [
         {
           "from": "Docker host",
@@ -2208,14 +3147,6 @@
           "kind": "legge",
           "cite": "server/model/monitor.js:856",
           "has": "const dockerHost = await R.load(\"docker_host\", this.docker_host);"
-        },
-        {
-          "from": "Remote browser",
-          "to": "Monitor execution engine",
-          "data": "remote Playwright WebSocket URL",
-          "kind": "legge",
-          "cite": "server/monitor-types/real-browser-monitor-type.js:100",
-          "has": "let remoteBrowser = await RemoteBrowser.get(remoteBrowserID);"
         },
         {
           "from": "Data directory",
@@ -2228,18 +3159,85 @@
         {
           "from": "Monitor execution engine",
           "to": "Docker",
-          "data": "container inspection API request over socket or HTTPS",
+          "data": "container inspection request over the socket or TCP endpoint",
           "kind": "chiama",
-          "cite": "server/docker.js:87",
+          "cite": "server/model/monitor.js:872",
           "has": "let res = await axios.request(options);"
         },
         {
           "from": "Monitor execution engine",
+          "to": "Heartbeat",
+          "data": "container state and health recorded as heartbeat",
+          "kind": "scrive",
+          "cite": "server/model/monitor.js:1135",
+          "has": "await R.store(bean);"
+        }
+      ],
+      "entries": [
+        { "node": "Monitor execution engine", "kind": "orario", "what": "Interval timer of a docker monitor" }
+      ],
+      "effects": [
+        { "node": "Heartbeat", "kind": "state change", "what": "Container running state persisted" }
+      ]
+    },
+    {
+      "name": "Globalping distributed measurement",
+      "area": "integrazioni esterne",
+      "types": ["operativo"],
+      "nodes": ["Monitor execution engine", "Globalping API", "Heartbeat"],
+      "arrows": [
+        {
+          "from": "Monitor execution engine",
           "to": "Globalping API",
-          "data": "distributed ping, HTTP, or DNS measurement request",
+          "data": "ping, HTTP, or DNS measurement request, sent again once on an HTTP 500",
           "kind": "chiama",
           "cite": "server/monitor-types/globalping.js:92",
           "has": "let res = await client.createMeasurement(opts);"
+        },
+        {
+          "from": "Globalping API",
+          "to": "Monitor execution engine",
+          "data": "finished measurement read by its id",
+          "kind": "trasferisce",
+          "cite": "server/monitor-types/globalping.js:107",
+          "has": "let measurement = await client.awaitMeasurement(res.data.id);"
+        },
+        {
+          "from": "Monitor execution engine",
+          "to": "Heartbeat",
+          "data": "measurement status and latency recorded as heartbeat",
+          "kind": "scrive",
+          "cite": "server/model/monitor.js:1135",
+          "has": "await R.store(bean);"
+        }
+      ],
+      "entries": [
+        { "node": "Monitor execution engine", "kind": "orario", "what": "Interval timer of a globalping monitor" }
+      ],
+      "effects": [
+        { "node": "Heartbeat", "kind": "state change", "what": "Measurement result persisted" }
+      ]
+    },
+    {
+      "name": "Real browser page check with screenshot",
+      "area": "integrazioni esterne",
+      "types": ["operativo"],
+      "nodes": [
+        "Remote browser",
+        "Monitor execution engine",
+        "Remote Playwright browser",
+        "Monitored endpoints and services",
+        "Data directory",
+        "Heartbeat"
+      ],
+      "arrows": [
+        {
+          "from": "Remote browser",
+          "to": "Monitor execution engine",
+          "data": "remote Playwright WebSocket URL",
+          "kind": "legge",
+          "cite": "server/monitor-types/real-browser-monitor-type.js:100",
+          "has": "let remoteBrowser = await RemoteBrowser.get(remoteBrowserID);"
         },
         {
           "from": "Monitor execution engine",
@@ -2251,18 +3249,35 @@
         },
         {
           "from": "Monitor execution engine",
+          "to": "Monitored endpoints and services",
+          "data": "page load in the remote or local Chromium",
+          "kind": "chiama",
+          "cite": "server/monitor-types/real-browser-monitor-type.js:264",
+          "has": "const res = await page.goto(monitor.url, {"
+        },
+        {
+          "from": "Monitor execution engine",
+          "to": "Data directory",
+          "data": "PNG screenshot of the loaded page",
+          "kind": "scrive",
+          "cite": "server/monitor-types/real-browser-monitor-type.js:276",
+          "has": "await page.screenshot({"
+        },
+        {
+          "from": "Monitor execution engine",
           "to": "Heartbeat",
-          "data": "container, Globalping, or browser probe heartbeat result",
+          "data": "page status and response time recorded as heartbeat",
           "kind": "scrive",
           "cite": "server/model/monitor.js:1135",
           "has": "await R.store(bean);"
         }
       ],
       "entries": [
-        { "node": "Monitor execution engine", "kind": "orario", "what": "Monitor probe interval for docker, globalping, and real-browser monitor types" }
+        { "node": "Monitor execution engine", "kind": "orario", "what": "Interval timer of a real-browser monitor" }
       ],
       "effects": [
-        { "node": "Heartbeat", "kind": "state change", "what": "Probe status and latency persisted" }
+        { "node": "Heartbeat", "kind": "state change", "what": "Page result persisted" },
+        { "node": "Data directory", "kind": "state change", "what": "Latest screenshot of the monitor replaced" }
       ]
     },
     {
@@ -2290,7 +3305,7 @@
         {
           "from": "Domain expiry checker",
           "to": "IANA RDAP and TLD servers",
-          "data": "IANA RDAP bootstrap JSON and TLD RDAP domain lookup",
+          "data": "IANA RDAP bootstrap JSON request",
           "kind": "chiama",
           "cite": "server/model/domain_expiry.js:54",
           "has": "const response = await fetch(\"https://data.iana.org/rdap/dns.json\");"
@@ -2305,19 +3320,35 @@
         },
         {
           "from": "Domain expiry checker",
+          "to": "Domain expiry checker",
+          "data": "bundled RDAP server list used when the bootstrap request fails",
+          "kind": "trasforma",
+          "cite": "server/model/domain_expiry.js:100",
+          "has": "data = require(\"../../extra/rdap-dns.json\");"
+        },
+        {
+          "from": "Domain expiry checker",
+          "to": "IANA RDAP and TLD servers",
+          "data": "RDAP lookup of the domain on the server of its TLD",
+          "kind": "chiama",
+          "cite": "server/model/domain_expiry.js:121",
+          "has": "const res = await fetch(url);"
+        },
+        {
+          "from": "Domain expiry checker",
           "to": "Domain expiry record",
           "data": "resolved domain expiration date",
           "kind": "scrive",
-          "cite": "db/knex_migrations/2025-09-02-0000-add-domain-expiry.js:6",
-          "has": "createTable(\"domain_expiry\""
+          "cite": "server/model/domain_expiry.js:294",
+          "has": "await R.store(bean);"
         },
         {
           "from": "Domain expiry checker",
           "to": "Notification dispatcher",
           "data": "domain expiry warning notification",
           "kind": "chiama",
-          "cite": "server/model/monitor.js:1069",
-          "has": "DomainExpiry.sendNotifications("
+          "cite": "server/model/domain_expiry.js:157",
+          "has": "await Notification.send("
         },
         {
           "from": "Notification dispatcher",
@@ -2337,6 +3368,187 @@
       ]
     },
     {
+      "name": "Monitor proxy configuration",
+      "area": "amministrazione",
+      "types": ["funzionale"],
+      "nodes": [
+        "Operator",
+        "Monitor editor",
+        "Socket.io real-time gateway",
+        "Proxy",
+        "Monitor execution engine",
+        "Monitored endpoints and services"
+      ],
+      "arrows": [
+        {
+          "from": "Operator",
+          "to": "Monitor editor",
+          "data": "proxy protocol, address, and optional account",
+          "kind": "attiva",
+          "cite": "src/components/ProxyDialog.vue:266",
+          "has": "submit() {"
+        },
+        {
+          "from": "Monitor editor",
+          "to": "Socket.io real-time gateway",
+          "data": "addProxy Socket.io event",
+          "kind": "chiama",
+          "cite": "src/components/ProxyDialog.vue:268",
+          "has": "emit(\"addProxy\""
+        },
+        {
+          "from": "Socket.io real-time gateway",
+          "to": "Proxy",
+          "data": "saved record",
+          "kind": "scrive",
+          "cite": "server/proxy.js:55",
+          "has": "await R.store(bean);"
+        },
+        {
+          "from": "Proxy",
+          "to": "Monitor execution engine",
+          "data": "active proxy of the monitor",
+          "kind": "legge",
+          "cite": "server/model/monitor.js:663",
+          "has": "const proxy = await R.load(\"proxy\", this.proxy_id);"
+        },
+        {
+          "from": "Monitor execution engine",
+          "to": "Monitored endpoints and services",
+          "data": "HTTP request sent through the proxy agents",
+          "kind": "chiama",
+          "cite": "server/model/monitor.js:716",
+          "has": "let res = await this.makeAxiosRequest(options);"
+        }
+      ],
+      "entries": [
+        { "node": "Monitor editor", "kind": "controllo dell'interfaccia", "what": "Save button of the proxy dialog" }
+      ],
+      "effects": [
+        { "node": "Proxy", "kind": "state change", "what": "Proxy saved and, on request, applied to every monitor" }
+      ]
+    },
+    {
+      "name": "Docker host registration and test",
+      "area": "amministrazione",
+      "types": ["funzionale"],
+      "nodes": [
+        "Operator",
+        "Monitor editor",
+        "Socket.io real-time gateway",
+        "Docker host",
+        "Docker"
+      ],
+      "arrows": [
+        {
+          "from": "Operator",
+          "to": "Monitor editor",
+          "data": "name and socket or TCP address of a Docker daemon",
+          "kind": "attiva",
+          "cite": "src/components/DockerHostDialog.vue:163",
+          "has": "submit() {"
+        },
+        {
+          "from": "Monitor editor",
+          "to": "Socket.io real-time gateway",
+          "data": "addDockerHost Socket.io event",
+          "kind": "chiama",
+          "cite": "src/components/DockerHostDialog.vue:165",
+          "has": "emit(\"addDockerHost\""
+        },
+        {
+          "from": "Socket.io real-time gateway",
+          "to": "Docker host",
+          "data": "saved record",
+          "kind": "scrive",
+          "cite": "server/docker.js:39",
+          "has": "await R.store(bean);"
+        },
+        {
+          "from": "Monitor editor",
+          "to": "Socket.io real-time gateway",
+          "data": "testDockerHost Socket.io event",
+          "kind": "chiama",
+          "cite": "src/components/DockerHostDialog.vue:186",
+          "has": "emit(\"testDockerHost\""
+        },
+        {
+          "from": "Socket.io real-time gateway",
+          "to": "Docker",
+          "data": "container list request that proves the connection",
+          "kind": "chiama",
+          "cite": "server/docker.js:87",
+          "has": "let res = await axios.request(options);"
+        }
+      ],
+      "entries": [
+        { "node": "Monitor editor", "kind": "controllo dell'interfaccia", "what": "Save or Test button of the Docker host dialog" }
+      ],
+      "effects": [
+        { "node": "Docker host", "kind": "state change", "what": "Docker host saved" }
+      ]
+    },
+    {
+      "name": "Remote browser registration and test",
+      "area": "amministrazione",
+      "types": ["funzionale"],
+      "nodes": [
+        "Operator",
+        "Monitor editor",
+        "Socket.io real-time gateway",
+        "Remote browser",
+        "Remote Playwright browser"
+      ],
+      "arrows": [
+        {
+          "from": "Operator",
+          "to": "Monitor editor",
+          "data": "name and WebSocket address of a Playwright browser",
+          "kind": "attiva",
+          "cite": "src/components/RemoteBrowserDialog.vue:153",
+          "has": "submit() {"
+        },
+        {
+          "from": "Monitor editor",
+          "to": "Socket.io real-time gateway",
+          "data": "addRemoteBrowser Socket.io event",
+          "kind": "chiama",
+          "cite": "src/components/RemoteBrowserDialog.vue:155",
+          "has": "emit(\"addRemoteBrowser\""
+        },
+        {
+          "from": "Socket.io real-time gateway",
+          "to": "Remote browser",
+          "data": "saved record",
+          "kind": "scrive",
+          "cite": "server/remote-browser.js:43",
+          "has": "await R.store(bean);"
+        },
+        {
+          "from": "Monitor editor",
+          "to": "Socket.io real-time gateway",
+          "data": "testRemoteBrowser Socket.io event",
+          "kind": "chiama",
+          "cite": "src/components/RemoteBrowserDialog.vue:176",
+          "has": "emit(\"testRemoteBrowser\""
+        },
+        {
+          "from": "Socket.io real-time gateway",
+          "to": "Remote Playwright browser",
+          "data": "connection opened and closed as a test",
+          "kind": "chiama",
+          "cite": "server/monitor-types/real-browser-monitor-type.js:236",
+          "has": "await chromium.connect("
+        }
+      ],
+      "entries": [
+        { "node": "Monitor editor", "kind": "controllo dell'interfaccia", "what": "Save or Test button of the remote browser dialog" }
+      ],
+      "effects": [
+        { "node": "Remote browser", "kind": "state change", "what": "Remote browser saved" }
+      ]
+    },
+    {
       "name": "Maintenance window scheduling and execution",
       "area": "amministrazione",
       "types": ["funzionale", "operativo"],
@@ -2352,18 +3564,26 @@
         {
           "from": "Operator",
           "to": "Maintenance management screens",
-          "data": "maintenance schedule strategy, timeslots, monitors, and status pages",
+          "data": "maintenance strategy, dates, monitors, and status pages",
           "kind": "attiva",
-          "cite": "src/pages/EditMaintenance.vue:847",
-          "has": "emit(\"editMaintenance\", this.maintenance"
+          "cite": "src/pages/EditMaintenance.vue:808",
+          "has": "submit() {"
         },
         {
           "from": "Maintenance management screens",
           "to": "Socket.io real-time gateway",
-          "data": "addMaintenance / editMaintenance / addMonitorMaintenance Socket.io events",
+          "data": "addMaintenance event for a new window",
           "kind": "chiama",
           "cite": "src/mixins/socket.js:540",
           "has": "socket.emit(\"addMaintenance\", maintenance, callback);"
+        },
+        {
+          "from": "Maintenance management screens",
+          "to": "Socket.io real-time gateway",
+          "data": "editMaintenance event for a saved window",
+          "kind": "chiama",
+          "cite": "src/pages/EditMaintenance.vue:847",
+          "has": "emit(\"editMaintenance\", this.maintenance"
         },
         {
           "from": "Socket.io real-time gateway",
@@ -2417,24 +3637,24 @@
           "to": "Settings screens",
           "data": "Cloudflare Tunnel token and Start/Stop command",
           "kind": "attiva",
-          "cite": "src/components/settings/ReverseProxy.vue:196",
-          "has": "emit(prefix + \"start\", this.cloudflareTunnelToken);"
+          "cite": "src/components/settings/ReverseProxy.vue:195",
+          "has": "start() {"
         },
         {
           "from": "Settings screens",
           "to": "Socket.io real-time gateway",
           "data": "cloudflared_start Socket.io event",
           "kind": "chiama",
-          "cite": "server/socket-handlers/cloudflared-socket-handler.js:58",
-          "has": "socket.on(prefix + \"start\", async (token) => {"
+          "cite": "src/components/settings/ReverseProxy.vue:196",
+          "has": "emit(prefix + \"start\""
         },
         {
           "from": "Socket.io real-time gateway",
           "to": "Cloudflared tunnel manager",
           "data": "token update and cloudflared.start() call",
           "kind": "chiama",
-          "cite": "server/socket-handlers/cloudflared-socket-handler.js:67",
-          "has": "cloudflared.start();"
+          "cite": "server/socket-handlers/cloudflared-socket-handler.js:58",
+          "has": "socket.on(prefix + \"start\""
         },
         {
           "from": "Cloudflared tunnel manager",
@@ -2442,12 +3662,20 @@
           "data": "persisted cloudflaredTunnelToken setting",
           "kind": "scrive",
           "cite": "server/socket-handlers/cloudflared-socket-handler.js:62",
-          "has": "await setSetting(\"cloudflaredTunnelToken\", token);"
+          "has": "await setSetting(\"cloudflaredTunnelToken\""
         },
         {
           "from": "Cloudflared tunnel manager",
           "to": "Cloudflare",
           "data": "outbound cloudflared tunnel daemon connection",
+          "kind": "chiama",
+          "cite": "server/socket-handlers/cloudflared-socket-handler.js:67",
+          "has": "cloudflared.start();"
+        },
+        {
+          "from": "Cloudflared tunnel manager",
+          "to": "Cloudflare",
+          "data": "tunnel started again with the saved setting when the server starts",
           "kind": "chiama",
           "cite": "server/socket-handlers/cloudflared-socket-handler.js:116",
           "has": "cloudflared.start();"
@@ -2472,40 +3700,57 @@
         "Socket.io real-time gateway",
         "Settings store service",
         "Setting",
-        "Primary database"
+        "Primary database",
+        "SQLite"
       ],
       "arrows": [
         {
           "from": "Operator",
           "to": "Settings screens",
-          "data": "general/security/retention settings update or shrink database action",
+          "data": "general, security, or retention settings and the Save action",
           "kind": "attiva",
-          "cite": "src/pages/Settings.vue:215",
-          "has": "emit(\"setSettings\", this.settings, currentPassword"
+          "cite": "src/pages/Settings.vue:212",
+          "has": "saveSettings(callback, currentPassword) {"
         },
         {
           "from": "Settings screens",
           "to": "Socket.io real-time gateway",
-          "data": "setSettings or shrinkDatabase Socket.io event",
+          "data": "setSettings Socket.io event",
           "kind": "chiama",
-          "cite": "src/components/settings/MonitorHistory.vue:112",
-          "has": "emit(\"shrinkDatabase\""
+          "cite": "src/pages/Settings.vue:215",
+          "has": "emit(\"setSettings\", this.settings"
         },
         {
           "from": "Socket.io real-time gateway",
           "to": "Settings store service",
           "data": "persisted settings batch via setSettings",
           "kind": "chiama",
-          "cite": "server/server.js:1179",
-          "has": "socket.on(\"setSettings\""
+          "cite": "server/server.js:1203",
+          "has": "await setSettings(\"general\", data);"
         },
         {
           "from": "Settings store service",
           "to": "Setting",
           "data": "updated setting key-value records",
           "kind": "scrive",
-          "cite": "server/settings.js:71",
-          "has": "static async set(key, value"
+          "cite": "server/settings.js:127",
+          "has": "promiseList.push(R.store(bean));"
+        },
+        {
+          "from": "Operator",
+          "to": "Settings screens",
+          "data": "Shrink Database action in the monitor history tab",
+          "kind": "attiva",
+          "cite": "src/components/settings/MonitorHistory.vue:111",
+          "has": "shrinkDatabase() {"
+        },
+        {
+          "from": "Settings screens",
+          "to": "Socket.io real-time gateway",
+          "data": "shrinkDatabase Socket.io event",
+          "kind": "chiama",
+          "cite": "src/components/settings/MonitorHistory.vue:112",
+          "has": "emit(\"shrinkDatabase\""
         },
         {
           "from": "Socket.io real-time gateway",
@@ -2514,6 +3759,14 @@
           "kind": "chiama",
           "cite": "server/socket-handlers/database-socket-handler.js:29",
           "has": "await Database.shrink();"
+        },
+        {
+          "from": "Primary database",
+          "to": "SQLite",
+          "data": "VACUUM of the SQLite file, skipped on MariaDB",
+          "kind": "scrive",
+          "cite": "server/database.js:896",
+          "has": "await R.exec(\"VACUUM\");"
         }
       ],
       "entries": [
@@ -2525,17 +3778,115 @@
       ]
     },
     {
-      "name": "Scheduled old heartbeat cleanup and SQLite incremental vacuum",
+      "name": "Monitor history and statistics clearing",
+      "area": "dati dell'utente",
+      "types": ["funzionale", "dati"],
+      "nodes": [
+        "Operator",
+        "Monitor dashboard and details",
+        "Socket.io real-time gateway",
+        "Heartbeat",
+        "Settings screens",
+        "Uptime and statistics aggregator",
+        "Uptime statistic",
+        "Monitor execution engine"
+      ],
+      "arrows": [
+        {
+          "from": "Operator",
+          "to": "Monitor dashboard and details",
+          "data": "clear events or clear heartbeats action, confirmed in a dialog",
+          "kind": "attiva",
+          "cite": "src/pages/Details.vue:789",
+          "has": "clearHeartbeats() {"
+        },
+        {
+          "from": "Monitor dashboard and details",
+          "to": "Socket.io real-time gateway",
+          "data": "clearEvents Socket.io event",
+          "kind": "chiama",
+          "cite": "src/mixins/socket.js:662",
+          "has": "socket.emit(\"clearEvents\""
+        },
+        {
+          "from": "Socket.io real-time gateway",
+          "to": "Heartbeat",
+          "data": "messages emptied and importance removed",
+          "kind": "scrive",
+          "cite": "server/server.js:1354",
+          "has": "\"UPDATE heartbeat SET msg = ?, important = ? WHERE monitor_id = ? \""
+        },
+        {
+          "from": "Monitor dashboard and details",
+          "to": "Socket.io real-time gateway",
+          "data": "clearHeartbeats Socket.io event",
+          "kind": "chiama",
+          "cite": "src/mixins/socket.js:672",
+          "has": "socket.emit(\"clearHeartbeats\""
+        },
+        {
+          "from": "Operator",
+          "to": "Settings screens",
+          "data": "clear all statistics action",
+          "kind": "attiva",
+          "cite": "src/components/settings/MonitorHistory.vue:134",
+          "has": "clearStatistics() {"
+        },
+        {
+          "from": "Settings screens",
+          "to": "Socket.io real-time gateway",
+          "data": "clearStatistics Socket.io event",
+          "kind": "chiama",
+          "cite": "src/mixins/socket.js:681",
+          "has": "socket.emit(\"clearStatistics\""
+        },
+        {
+          "from": "Socket.io real-time gateway",
+          "to": "Uptime and statistics aggregator",
+          "data": "clearing of one monitor or of all of them",
+          "kind": "chiama",
+          "cite": "server/server.js:1373",
+          "has": "await UptimeCalculator.clearStatistics(monitorID);"
+        },
+        {
+          "from": "Uptime and statistics aggregator",
+          "to": "Heartbeat",
+          "data": "heartbeat rows deleted",
+          "kind": "scrive",
+          "cite": "server/uptime-calculator.js:826",
+          "has": "\"DELETE FROM heartbeat WHERE monitor_id = ?\""
+        },
+        {
+          "from": "Uptime and statistics aggregator",
+          "to": "Uptime statistic",
+          "data": "minutely, hourly and daily rows deleted",
+          "kind": "scrive",
+          "cite": "server/uptime-calculator.js:830",
+          "has": "\"DELETE FROM stat_daily WHERE monitor_id = ?\""
+        },
+        {
+          "from": "Socket.io real-time gateway",
+          "to": "Monitor execution engine",
+          "data": "active monitors restarted with an empty history",
+          "kind": "chiama",
+          "cite": "server/server.js:1378",
+          "has": "await restartMonitor(socket.userID, monitorID);"
+        }
+      ],
+      "entries": [
+        { "node": "Monitor dashboard and details", "kind": "controllo dell'interfaccia", "what": "Clear Data menu on /dashboard/:id" },
+        { "node": "Settings screens", "kind": "controllo dell'interfaccia", "what": "Clear all statistics button in /settings/monitor-history" }
+      ],
+      "effects": [
+        { "node": "Heartbeat", "kind": "state change", "what": "Heartbeats deleted, or events hidden" },
+        { "node": "Uptime statistic", "kind": "state change", "what": "Statistics deleted" }
+      ]
+    },
+    {
+      "name": "Daily old data cleanup",
       "area": "esercizio",
       "types": ["operativo", "tecnico"],
-      "nodes": [
-        "Setting",
-        "Old data cleanup job",
-        "SQLite incremental vacuum job",
-        "Heartbeat",
-        "Uptime statistic",
-        "Primary database"
-      ],
+      "nodes": ["Setting", "Old data cleanup job", "Heartbeat", "Uptime statistic"],
       "arrows": [
         {
           "from": "Setting",
@@ -2560,7 +3911,22 @@
           "kind": "scrive",
           "cite": "server/jobs/clear-old-data.js:49",
           "has": "await R.exec(\"DELETE FROM stat_daily WHERE timestamp < ? \""
-        },
+        }
+      ],
+      "entries": [
+        { "node": "Old data cleanup job", "kind": "orario", "what": "Croner schedule 14 03 * * * (clear-old-data)" }
+      ],
+      "effects": [
+        { "node": "Heartbeat", "kind": "state change", "what": "Expired heartbeats pruned" },
+        { "node": "Uptime statistic", "kind": "state change", "what": "Expired daily stat rows pruned" }
+      ]
+    },
+    {
+      "name": "SQLite incremental vacuum",
+      "area": "esercizio",
+      "types": ["operativo", "tecnico"],
+      "nodes": ["SQLite incremental vacuum job", "Primary database"],
+      "arrows": [
         {
           "from": "SQLite incremental vacuum job",
           "to": "Primary database",
@@ -2571,33 +3937,147 @@
         }
       ],
       "entries": [
-        { "node": "Old data cleanup job", "kind": "orario", "what": "Croner schedule 14 03 * * * (clear-old-data)" },
         { "node": "SQLite incremental vacuum job", "kind": "orario", "what": "Croner schedule */5 * * * * (incremental-vacuum)" }
       ],
       "effects": [
-        { "node": "Heartbeat", "kind": "state change", "what": "Expired heartbeats pruned" },
-        { "node": "Uptime statistic", "kind": "state change", "what": "Expired daily stat rows pruned" },
         { "node": "Primary database", "kind": "state change", "what": "SQLite freelist pages reclaimed and WAL checkpointed" }
       ]
     },
     {
-      "name": "Periodic release version check and container healthcheck",
+      "name": "Periodic new version check",
       "area": "esercizio",
       "types": ["operativo", "tecnico"],
-      "nodes": [
-        "Update version checker",
-        "Uptime Kuma version feed",
-        "Container healthcheck binary",
-        "Monitoring server"
-      ],
+      "nodes": ["Update version checker", "Uptime Kuma version feed"],
       "arrows": [
         {
           "from": "Update version checker",
           "to": "Uptime Kuma version feed",
-          "data": "HTTPS GET https://uptime.kuma.pet/version every 48h",
+          "data": "HTTPS GET of the version feed at start and every 48 hours",
           "kind": "chiama",
           "cite": "server/check-version.js:24",
           "has": "const res = await axios.get(UPDATE_CHECKER_LATEST_VERSION_URL);"
+        },
+        {
+          "from": "Uptime Kuma version feed",
+          "to": "Update version checker",
+          "data": "latest stable or beta version kept in memory for the dashboard",
+          "kind": "trasferisce",
+          "cite": "server/check-version.js:41",
+          "has": "exports.latestVersion = res.data.slow;"
+        }
+      ],
+      "entries": [
+        { "node": "Update version checker", "kind": "orario", "what": "48-hour setInterval in check-version.js, with a first check at start" }
+      ],
+      "effects": [
+        { "node": "Update version checker", "kind": "state change", "what": "Latest known version updated" }
+      ]
+    },
+    {
+      "name": "Dashboard statistics refresh",
+      "area": "esercizio",
+      "types": ["operativo", "tecnico"],
+      "nodes": ["Monitoring server", "Uptime and statistics aggregator", "Uptime statistic"],
+      "arrows": [
+        {
+          "from": "Monitoring server",
+          "to": "Uptime and statistics aggregator",
+          "data": "identifiers of the active monitors, five seconds after start and then every 15 minutes",
+          "kind": "attiva",
+          "cite": "server/server.js:1469",
+          "has": "startStatsRefresh({"
+        },
+        {
+          "from": "Uptime statistic",
+          "to": "Uptime and statistics aggregator",
+          "data": "sums of the statistic rows over 24 hours, 30 days and one year",
+          "kind": "legge",
+          "cite": "server/monitor-stats.ts:104",
+          "has": "const rows = await R.getAll("
+        }
+      ],
+      "entries": [
+        { "node": "Uptime and statistics aggregator", "kind": "orario", "what": "15-minute interval of server/stats-refresh.ts, with a first run after start" }
+      ],
+      "effects": [
+        { "node": "Uptime and statistics aggregator", "kind": "state change", "what": "Cached averages and uptime of each monitor refreshed in memory" }
+      ]
+    },
+    {
+      "name": "Graceful shutdown",
+      "area": "esercizio",
+      "types": ["operativo", "tecnico"],
+      "nodes": [
+        "Monitoring server",
+        "Monitor execution engine",
+        "Primary database",
+        "SQLite",
+        "MariaDB",
+        "Cloudflared tunnel manager"
+      ],
+      "arrows": [
+        {
+          "from": "Monitoring server",
+          "to": "Monitor execution engine",
+          "data": "every monitor loop stopped",
+          "kind": "chiama",
+          "cite": "server/server.js:1672",
+          "has": "await monitor.stop();"
+        },
+        {
+          "from": "Monitoring server",
+          "to": "Primary database",
+          "data": "database closed after two seconds",
+          "kind": "chiama",
+          "cite": "server/server.js:1675",
+          "has": "await Database.close();"
+        },
+        {
+          "from": "Primary database",
+          "to": "SQLite",
+          "data": "write-ahead log flushed into the database file",
+          "kind": "scrive",
+          "cite": "server/database.js:840",
+          "has": "await R.exec(\"PRAGMA wal_checkpoint(TRUNCATE)\");"
+        },
+        {
+          "from": "Monitoring server",
+          "to": "MariaDB",
+          "data": "embedded mariadbd process stopped, when it is in use",
+          "kind": "chiama",
+          "cite": "server/server.js:1678",
+          "has": "EmbeddedMariaDB.getInstance().stop();"
+        },
+        {
+          "from": "Monitoring server",
+          "to": "Cloudflared tunnel manager",
+          "data": "tunnel process stopped",
+          "kind": "chiama",
+          "cite": "server/server.js:1682",
+          "has": "await cloudflaredStop();"
+        }
+      ],
+      "entries": [
+        { "node": "Monitoring server", "kind": "evento del sistema operativo", "what": "SIGINT or SIGTERM received by the process" }
+      ],
+      "effects": [
+        { "node": "SQLite", "kind": "state change", "what": "All data in the main database file" },
+        { "node": "Monitor execution engine", "kind": "state change", "what": "No monitor loop running" }
+      ]
+    },
+    {
+      "name": "Container healthcheck",
+      "area": "esercizio",
+      "types": ["operativo", "tecnico"],
+      "nodes": ["Docker", "Container healthcheck binary", "Monitoring server"],
+      "arrows": [
+        {
+          "from": "Docker",
+          "to": "Container healthcheck binary",
+          "data": "healthcheck command run by the container engine every 60 seconds",
+          "kind": "attiva",
+          "cite": "docker/dockerfile:48",
+          "has": "HEALTHCHECK"
         },
         {
           "from": "Container healthcheck binary",
@@ -2609,18 +4089,228 @@
         }
       ],
       "entries": [
-        { "node": "Update version checker", "kind": "orario", "what": "48-hour setInterval in check-version.js" },
         { "node": "Container healthcheck binary", "kind": "orario", "what": "Docker HEALTHCHECK interval in docker/dockerfile" }
       ],
       "effects": [
-        { "node": "Uptime Kuma version feed", "kind": "external message", "what": "Latest stable and beta version strings fetched" },
-        { "node": "Monitoring server", "kind": "shown value", "what": "HTTP healthcheck response verified" }
+        { "node": "Docker", "kind": "shown value", "what": "Container marked healthy or unhealthy from the exit status" }
       ]
     },
     {
-      "name": "CI automated test, E2E, and Docker image release pipeline",
+      "name": "CI checks on push and pull request",
       "area": "esercizio",
-      "types": ["devops"],
+      "types": [
+        "devops"
+      ],
+      "nodes": ["GitHub", "Uptime Kuma"],
+      "arrows": [
+        {
+          "from": "GitHub",
+          "to": "Uptime Kuma",
+          "data": "backend test run on four operating systems",
+          "kind": "attiva",
+          "cite": ".github/workflows/auto-test.yml:125",
+          "has": "- run: npm run test-backend"
+        },
+        {
+          "from": "GitHub",
+          "to": "Uptime Kuma",
+          "data": "lint run",
+          "kind": "attiva",
+          "cite": ".github/workflows/auto-test.yml:153",
+          "has": "- run: npm run lint:prod"
+        },
+        {
+          "from": "GitHub",
+          "to": "Uptime Kuma",
+          "data": "frontend build and Playwright end-to-end run",
+          "kind": "attiva",
+          "cite": ".github/workflows/auto-test.yml:213",
+          "has": "- run: npm run test-e2e"
+        },
+        {
+          "from": "Uptime Kuma",
+          "to": "GitHub",
+          "data": "Playwright report kept as a workflow artifact",
+          "kind": "trasferisce",
+          "cite": ".github/workflows/auto-test.yml:215",
+          "has": "- name: Upload Playwright Report"
+        }
+      ],
+      "entries": [
+        { "node": "GitHub", "kind": "evento del repository", "what": "Push to master, 1.23.X or 3.0.X, or any pull request" }
+      ],
+      "effects": [
+        { "node": "GitHub", "kind": "shown value", "what": "Check result on the commit or pull request" }
+      ]
+    },
+    {
+      "name": "Version 3 release publication",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Operator",
+        "GitHub",
+        "Uptime Kuma",
+        "Atlas Cloud",
+        "Docker Hub",
+        "GitHub Container Registry"
+      ],
+      "arrows": [
+        {
+          "from": "Operator",
+          "to": "GitHub",
+          "data": "version, previous version, beta and dry-run choices of the manual dispatch",
+          "kind": "attiva",
+          "cite": ".github/workflows/release-3.yml:8",
+          "has": "workflow_dispatch:"
+        },
+        {
+          "from": "GitHub",
+          "to": "Uptime Kuma",
+          "data": "release branch and version update",
+          "kind": "attiva",
+          "cite": ".github/workflows/release-3.yml:78",
+          "has": "run: node extra/release/prepare-release.mjs --setup-branch"
+        },
+        {
+          "from": "Uptime Kuma",
+          "to": "GitHub",
+          "data": "release pull request created with the gh CLI",
+          "kind": "chiama",
+          "cite": "extra/release/lib.mjs:660",
+          "has": "const result = childProcess.spawnSync(\"gh\", args, {"
+        },
+        {
+          "from": "Uptime Kuma",
+          "to": "GitHub",
+          "data": "squash merge of the release pull request",
+          "kind": "chiama",
+          "cite": "extra/release/merge-pr.mjs:74",
+          "has": "childProcess.execSync("
+        },
+        {
+          "from": "Uptime Kuma",
+          "to": "Atlas Cloud",
+          "data": "pull request titles sorted into changelog sections by opencode, next model on failure",
+          "kind": "chiama",
+          "cite": "extra/release/generate-changelog.mjs:241",
+          "has": "childProcess.spawnSync(\"opencode\""
+        },
+        {
+          "from": "Uptime Kuma",
+          "to": "GitHub",
+          "data": "draft release with the changelog",
+          "kind": "chiama",
+          "cite": "extra/release/lib.mjs:386",
+          "has": "childProcess.spawnSync(\"gh\", releaseArgs"
+        },
+        {
+          "from": "Uptime Kuma",
+          "to": "GitHub",
+          "data": "dist.tar.gz uploaded to the draft release",
+          "kind": "chiama",
+          "cite": "extra/release/lib.mjs:418",
+          "has": "const result = childProcess.spawnSync(\"gh\", args, {"
+        },
+        {
+          "from": "Uptime Kuma",
+          "to": "Docker Hub",
+          "data": "check that the version tag does not exist yet",
+          "kind": "chiama",
+          "cite": "extra/release/lib.mjs:232",
+          "has": "https://hub.docker.com/v2/repositories/"
+        },
+        {
+          "from": "Uptime Kuma",
+          "to": "Docker Hub",
+          "data": "multi-arch release images",
+          "kind": "trasferisce",
+          "cite": "extra/release/lib.mjs:149",
+          "has": "childProcess.spawnSync(\"docker\", args"
+        },
+        {
+          "from": "Uptime Kuma",
+          "to": "GitHub Container Registry",
+          "data": "the same images under the ghcr.io name",
+          "kind": "trasferisce",
+          "cite": "extra/release/lib.mjs:97",
+          "has": "\"ghcr.io/louislam/uptime-kuma\""
+        },
+        {
+          "from": "Uptime Kuma",
+          "to": "GitHub Container Registry",
+          "data": "check that every pushed tag is present",
+          "kind": "chiama",
+          "cite": "extra/release/lib.mjs:179",
+          "has": "https://ghcr.io/v2/"
+        },
+        {
+          "from": "Uptime Kuma",
+          "to": "GitHub",
+          "data": "new version pushed to the wiki, not for a beta",
+          "kind": "trasferisce",
+          "cite": "extra/release/update-wiki.mjs:73",
+          "has": "\"push\", \"origin\", \"HEAD:master\""
+        }
+      ],
+      "entries": [
+        { "node": "GitHub", "kind": "comando", "what": "Manual dispatch of the Release 3.X workflow" }
+      ],
+      "effects": [
+        { "node": "GitHub", "kind": "external message", "what": "Draft release with assets, merged version bump, and updated wiki" },
+        { "node": "Docker Hub", "kind": "external message", "what": "Release image tags published" },
+        { "node": "GitHub Container Registry", "kind": "external message", "what": "Release image tags published" }
+      ]
+    },
+    {
+      "name": "Nightly image publication",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": ["GitHub", "Uptime Kuma", "Docker Hub", "GitHub Container Registry"],
+      "arrows": [
+        {
+          "from": "GitHub",
+          "to": "Uptime Kuma",
+          "data": "nightly release script",
+          "kind": "attiva",
+          "cite": ".github/workflows/release-nightly.yml:61",
+          "has": "run: npm run release-nightly"
+        },
+        {
+          "from": "Uptime Kuma",
+          "to": "Docker Hub",
+          "data": "nightly and nightly-rootless images",
+          "kind": "trasferisce",
+          "cite": "extra/release/nightly.mjs:16",
+          "has": "buildImage(repoNames, [\"nightly3\", \"nightly\"], \"nightly\");"
+        },
+        {
+          "from": "Uptime Kuma",
+          "to": "GitHub Container Registry",
+          "data": "the same images under the ghcr.io name",
+          "kind": "trasferisce",
+          "cite": "extra/release/lib.mjs:97",
+          "has": "\"ghcr.io/louislam/uptime-kuma\""
+        }
+      ],
+      "entries": [
+        { "node": "GitHub", "kind": "orario", "what": "Every day at 2:00 UTC, or manual dispatch" }
+      ],
+      "effects": [
+        { "node": "Docker Hub", "kind": "external message", "what": "Nightly tags replaced" },
+        { "node": "GitHub Container Registry", "kind": "external message", "what": "Nightly tags replaced" }
+      ]
+    },
+    {
+      "name": "Base and helper image publication",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
       "nodes": [
         "GitHub",
         "Uptime Kuma",
@@ -2630,25 +4320,305 @@
         {
           "from": "GitHub",
           "to": "Uptime Kuma",
-          "data": "push/PR checkout, Vite build, backend/frontend unit tests, and Playwright E2E run",
+          "data": "base image build, manual dispatch",
           "kind": "attiva",
-          "cite": ".github/workflows/auto-test.yml:125",
-          "has": "- run: npm run test-backend"
+          "cite": ".github/workflows/build-docker-base.yml:48",
+          "has": "run: npm run build-docker-base"
         },
         {
           "from": "Uptime Kuma",
           "to": "Docker Hub",
-          "data": "multi-arch Docker image buildx push for base, nightly, release, and push images",
+          "data": "base3 image",
           "kind": "trasferisce",
-          "cite": ".github/workflows/build-docker-base.yml:48",
-          "has": "run: npm run build-docker-base"
+          "cite": "package.json:39",
+          "has": "louislam/uptime-kuma:base3"
+        },
+        {
+          "from": "GitHub",
+          "to": "Uptime Kuma",
+          "data": "monthly build of the pull request test image",
+          "kind": "attiva",
+          "cite": ".github/workflows/build-docker-pr-test.yml:42",
+          "has": "run: node --run build-docker-pr-test"
+        },
+        {
+          "from": "Uptime Kuma",
+          "to": "Docker Hub",
+          "data": "pr-test3 image",
+          "kind": "trasferisce",
+          "cite": "package.json:43",
+          "has": "louislam/uptime-kuma:pr-test3"
+        },
+        {
+          "from": "GitHub",
+          "to": "Uptime Kuma",
+          "data": "monthly build of the push agent image",
+          "kind": "attiva",
+          "cite": ".github/workflows/build-docker-push.yml:49",
+          "has": "run: npm run build-docker"
+        },
+        {
+          "from": "Uptime Kuma",
+          "to": "Docker Hub",
+          "data": "push agent image",
+          "kind": "trasferisce",
+          "cite": "extra/uptime-kuma-push/package.json:3",
+          "has": "louislam/uptime-kuma:push"
         }
       ],
       "entries": [
-        { "node": "GitHub", "kind": "evento del repository", "what": "GitHub Actions push, pull_request, and workflow_dispatch triggers" }
+        { "node": "GitHub", "kind": "comando", "what": "Manual dispatch of the base image workflow" },
+        { "node": "GitHub", "kind": "orario", "what": "First day of the month at 2:00 UTC for the test and push images" }
       ],
       "effects": [
-        { "node": "Docker Hub", "kind": "external message", "what": "Published multi-arch louislam/uptime-kuma images" }
+        { "node": "Docker Hub", "kind": "external message", "what": "Base, pull request test, and push agent images published" }
+      ]
+    },
+    {
+      "name": "Pull request test container",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Operator",
+        "Push agent and CLI utilities",
+        "Docker",
+        "Docker Hub",
+        "Uptime Kuma",
+        "GitHub"
+      ],
+      "arrows": [
+        {
+          "from": "Operator",
+          "to": "Push agent and CLI utilities",
+          "data": "npx kuma-pr with the user and branch of a pull request",
+          "kind": "attiva",
+          "cite": "extra/kuma-pr/package.json:6",
+          "has": "\"kuma-pr\": \"./index.mjs\""
+        },
+        {
+          "from": "Push agent and CLI utilities",
+          "to": "Docker",
+          "data": "docker run with the pull request name and ports 3000 and 3001",
+          "kind": "chiama",
+          "cite": "extra/kuma-pr/index.mjs:15",
+          "has": "spawn(\"docker\", ["
+        },
+        {
+          "from": "Docker",
+          "to": "Docker Hub",
+          "data": "pr-test3 image pulled at every run",
+          "kind": "chiama",
+          "cite": "extra/kuma-pr/index.mjs:21",
+          "has": "\"--pull\", \"always\","
+        },
+        {
+          "from": "Docker",
+          "to": "Uptime Kuma",
+          "data": "start-pr-test script inside the container",
+          "kind": "attiva",
+          "cite": "docker/dockerfile:98",
+          "has": "CMD [\"npm\", \"run\", \"start-pr-test\"]"
+        },
+        {
+          "from": "Uptime Kuma",
+          "to": "GitHub",
+          "data": "git fetch of the pull request branch, then checked out",
+          "kind": "chiama",
+          "cite": "extra/checkout-pr.mjs:18",
+          "has": "spawnSync(\"git\", [ \"fetch\", name, branch ]"
+        }
+      ],
+      "entries": [
+        { "node": "Push agent and CLI utilities", "kind": "comando", "what": "npx kuma-pr <user>:<branch>" }
+      ],
+      "effects": [
+        { "node": "Uptime Kuma", "kind": "state change", "what": "Development servers of the pull request running on ports 3000 and 3001" }
+      ]
+    },
+    {
+      "name": "Automated pull request review",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": ["GitHub", "Uptime Kuma", "Atlas Cloud"],
+      "arrows": [
+        {
+          "from": "GitHub",
+          "to": "Uptime Kuma",
+          "data": "review workflow with the diff of the pull request, never its code",
+          "kind": "attiva",
+          "cite": ".github/workflows/ai-review.yml:110",
+          "has": "gh pr diff \"$PR_NUMBER\" > .ai-review/pr.diff"
+        },
+        {
+          "from": "Uptime Kuma",
+          "to": "Atlas Cloud",
+          "data": "review prompt and diff read by opencode",
+          "kind": "chiama",
+          "cite": ".github/workflows/ai-review.yml:151",
+          "has": "opencode run --auto"
+        },
+        {
+          "from": "Uptime Kuma",
+          "to": "GitHub",
+          "data": "request for changes when the model posted a review",
+          "kind": "chiama",
+          "cite": ".github/workflows/ai-review.yml:187",
+          "has": "gh api --method POST \"repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/reviews\""
+        }
+      ],
+      "entries": [
+        { "node": "GitHub", "kind": "evento del repository", "what": "Pull request opened, reopened or ready, or a /review comment" }
+      ],
+      "effects": [
+        { "node": "GitHub", "kind": "external message", "what": "Review posted on the pull request" }
+      ]
+    },
+    {
+      "name": "Duplicate issue detection",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": ["GitHub", "Uptime Kuma", "Atlas Cloud"],
+      "arrows": [
+        {
+          "from": "GitHub",
+          "to": "Uptime Kuma",
+          "data": "new issue or duplicate-check comment",
+          "kind": "attiva",
+          "cite": ".github/workflows/duplicate-issues.yml:9",
+          "has": "types: [opened]"
+        },
+        {
+          "from": "Uptime Kuma",
+          "to": "Atlas Cloud",
+          "data": "search prompt run by opencode, next model on failure",
+          "kind": "chiama",
+          "cite": ".github/workflows/duplicate-issues.yml:100",
+          "has": "if opencode run -m \"$model\" \"$PROMPT\"; then"
+        },
+        {
+          "from": "Uptime Kuma",
+          "to": "GitHub",
+          "data": "comment listing the possible duplicates",
+          "kind": "chiama",
+          "cite": ".github/workflows/duplicate-issues.yml:116",
+          "has": "gh issue comment \"$ISSUE_NUMBER\""
+        }
+      ],
+      "entries": [
+        { "node": "GitHub", "kind": "evento del repository", "what": "Issue opened, or a comment asking for the check" }
+      ],
+      "effects": [
+        { "node": "GitHub", "kind": "external message", "what": "Comment posted when a duplicate is found" }
+      ]
+    },
+    {
+      "name": "Daily dependency update pull request",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": ["GitHub", "Uptime Kuma"],
+      "arrows": [
+        {
+          "from": "GitHub",
+          "to": "Uptime Kuma",
+          "data": "package-lock.json rebuilt from scratch for master and 2.5.X",
+          "kind": "attiva",
+          "cite": ".github/workflows/npm-update.yml:47",
+          "has": "npm install --package-lock-only"
+        },
+        {
+          "from": "Uptime Kuma",
+          "to": "GitHub",
+          "data": "changed lockfile pushed to the update branch",
+          "kind": "trasferisce",
+          "cite": ".github/workflows/npm-update.yml:74",
+          "has": "git push -f origin"
+        },
+        {
+          "from": "Uptime Kuma",
+          "to": "GitHub",
+          "data": "pull request opened when none is open",
+          "kind": "chiama",
+          "cite": ".github/workflows/npm-update.yml:94",
+          "has": "gh pr create"
+        }
+      ],
+      "entries": [
+        { "node": "GitHub", "kind": "orario", "what": "Every day at midnight UTC, or manual dispatch" }
+      ],
+      "effects": [
+        { "node": "GitHub", "kind": "external message", "what": "Update branch pushed and pull request opened" }
+      ]
+    },
+    {
+      "name": "Demo server deployment",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Operator",
+        "Uptime Kuma",
+        "Demo SSH host"
+      ],
+      "entries": [
+        {
+          "node": "Operator",
+          "kind": "comando",
+          "what": "Invoke the deploy-demo-server script."
+        }
+      ],
+      "effects": [
+        { "node": "Demo SSH host", "kind": "external message", "what": "Version checked out, distribution downloaded and production dependencies installed. No restart is issued." }
+      ],
+      "arrows": [
+        {
+          "from": "Operator",
+          "to": "Uptime Kuma",
+          "kind": "attiva",
+          "data": "Start the deployment script",
+          "cite": "package.json:63",
+          "has": "deploy-demo-server"
+        },
+        {
+          "from": "Uptime Kuma",
+          "to": "Demo SSH host",
+          "kind": "chiama",
+          "data": "Connect to the configured demo host",
+          "cite": "extra/deploy-demo-server.js:15",
+          "has": "ssh.connect("
+        },
+        {
+          "from": "Uptime Kuma",
+          "to": "Demo SSH host",
+          "kind": "chiama",
+          "data": "Check out the requested version",
+          "cite": "extra/deploy-demo-server.js:34",
+          "has": "git checkout"
+        },
+        {
+          "from": "Uptime Kuma",
+          "to": "Demo SSH host",
+          "kind": "chiama",
+          "data": "Download the distribution",
+          "cite": "extra/deploy-demo-server.js:39",
+          "has": "npm run download-dist"
+        },
+        {
+          "from": "Uptime Kuma",
+          "to": "Demo SSH host",
+          "kind": "chiama",
+          "data": "Install production dependencies",
+          "cite": "extra/deploy-demo-server.js:44",
+          "has": "npm install --production"
+        }
       ]
     }
   ],
@@ -2673,15 +4643,23 @@
   "gaps": [
     {
       "what": "Top-level .github/ and test/ folders are not owned by runtime map nodes",
-      "why": ".github/ holds CI/CD workflows, PR/issue templates, and AI review prompts; test/ holds Node backend/frontend unit tests, Playwright E2E specs, manual test configs, and compressed SQLite migration fixtures."
+      "why": ".github/ holds the CI/CD workflows, which appear in the devops flows as GitHub triggers, plus templates and AI prompts; test/ holds unit tests, Playwright E2E specs, manual test configs, and compressed SQLite migration fixtures."
     },
     {
-      "what": "108 secondary notification providers under server/notification-providers/ are grouped under Webhook and notification endpoints rather than individual external nodes",
-      "why": "Uptime Kuma ships 114 pluggable notification adapters; SMTP, Discord, Slack, Telegram, Pagerduty, and Pushover are modelled explicitly while the remaining adapters (SMS gateways, chat platforms, Pushbullet, Gotify, Ntfy, Apprise, Web Push, Opsgenie, Teams, Brevo, Resend, SendGrid, etc.) are represented by the grouped node."
+      "what": "107 secondary notification providers under server/notification-providers/ are grouped under Webhook and notification endpoints rather than individual external nodes",
+      "why": "Uptime Kuma ships 113 pluggable notification adapters; SMTP, Discord, Slack, Telegram, Pagerduty, and Pushover are modelled explicitly while the remaining adapters (SMS gateways, chat platforms, Pushbullet, Gotify, Ntfy, Apprise, Web Push, Opsgenie, Teams, Brevo, Resend, SendGrid, etc.) are represented by the grouped node."
     },
     {
       "what": "Individual monitor target protocols (PostgreSQL, MongoDB, Redis, MSSQL, Oracle, RabbitMQ, Kafka, MQTT, SNMP, RADIUS, SFTP, gRPC, SIP, Steam, DNS, ICMP, TCP, HTTP) are grouped under Monitored endpoints and services",
       "why": "They are arbitrary user-defined monitoring targets rather than operational dependencies required to run Uptime Kuma itself, except Docker, Globalping API, and Remote Playwright browser which have dedicated integrations or configuration entities."
+    },
+    {
+      "what": "Node.js runtime is a host of nodes and is not touched by any arrow",
+      "why": "It is the runtime that executes the monitoring server and the command line tools, declared at package.json engines, and no flow exchanges data with it."
+    },
+    {
+      "what": "Thirteen repository upkeep workflows and the 2.5.X release workflow are not drawn as flows",
+      "why": "ai-slop, autofix, close-incorrect-issue, codeql-analysis, conflict-labeler, deleted-pr, mark-as-draft-on-requesting-changes, new-contributor-pr, pr-description-check, pr-title, prevent-file-change, stale-bot and validate check, label or close issues and pull requests, or format and update the repository itself; release.yml:8 says it releases the 2.5.X branch, and release.yml:45 checks out that branch, so the extra/release scripts it runs are not those of this checkout."
     }
   ]
 }

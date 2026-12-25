@@ -217,7 +217,8 @@
    ],
    "used_by": [
     "flower/views/monitor.py::Metrics",
-    "flower/events.py::PrometheusMetrics"
+    "flower/events.py::PrometheusMetrics",
+    "grafana/provisioning/datasources/prometheus.yml:8"
    ]
   },
   {
@@ -1365,6 +1366,105 @@
    ],
    "reads": [
     "flower/command.py:87"
+   ]
+  },
+  {
+   "key": "PYTHONUNBUFFERED",
+   "declared_in": [
+    "Dockerfile:16"
+   ],
+   "reads": [
+    "Dockerfile:16"
+   ]
+  },
+  {
+   "key": "PYTHONHASHSEED",
+   "declared_in": [
+    "Dockerfile:16"
+   ],
+   "reads": [
+    "Dockerfile:16"
+   ]
+  },
+  {
+   "key": "PYTHONDONTWRITEBYTECODE",
+   "declared_in": [
+    "Dockerfile:16"
+   ],
+   "reads": [
+    "Dockerfile:16"
+   ]
+  },
+  {
+   "key": "PYTHONPATH",
+   "declared_in": [
+    "Dockerfile:22",
+    "docker-compose.yml:36",
+    "tests/call-tasks.sh:5"
+   ],
+   "reads": [
+    "Dockerfile:22",
+    "docker-compose.yml:36",
+    "tests/call-tasks.sh:5"
+   ]
+  },
+  {
+   "key": "GF_AUTH_ANONYMOUS_ENABLED",
+   "declared_in": [
+    "docker-compose.yml:17"
+   ],
+   "reads": [
+    "docker-compose.yml:17"
+   ]
+  },
+  {
+   "key": "GF_AUTH_ANONYMOUS_ORG_ROLE",
+   "declared_in": [
+    "docker-compose.yml:18"
+   ],
+   "reads": [
+    "docker-compose.yml:18"
+   ]
+  },
+  {
+   "key": "GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH",
+   "declared_in": [
+    "docker-compose.yml:19"
+   ],
+   "reads": [
+    "docker-compose.yml:19"
+   ]
+  },
+  {
+   "key": "DOCKERHUB_USERNAME",
+   "declared_in": [
+    ".github/workflows/docker.yml:48",
+    ".github/workflows/docker.yml:86"
+   ],
+   "reads": [
+    ".github/workflows/docker.yml:48",
+    ".github/workflows/docker.yml:86"
+   ]
+  },
+  {
+   "key": "DOCKERHUB_TOKEN",
+   "declared_in": [
+    ".github/workflows/docker.yml:49",
+    ".github/workflows/docker.yml:87"
+   ],
+   "reads": [
+    ".github/workflows/docker.yml:49",
+    ".github/workflows/docker.yml:87"
+   ]
+  },
+  {
+   "key": "GITHUB_OUTPUT",
+   "declared_in": [],
+   "reads": [
+    ".github/workflows/docker.yml:72",
+    ".github/workflows/docker.yml:73",
+    ".github/workflows/docker.yml:74",
+    ".github/workflows/docker.yml:75"
    ]
   }
  ],

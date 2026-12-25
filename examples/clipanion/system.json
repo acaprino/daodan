@@ -1,0 +1,1282 @@
+{
+  "case": "clipanion",
+  "root": "clipanion-434b5a6e-git",
+  "scope": "sistema",
+  "commit": "434b5a6e0063c58b5e2f0a62498a7de0b308308f",
+  "made": "2026-12-25",
+  "nodes": [
+    {
+      "name": "Clipanion",
+      "type": "altro",
+      "members": [
+        "."
+      ],
+      "what": "Type-safe TypeScript CLI library and state-machine argument parser managed with Yarn 4 Berry Plug'n'Play, bundled with Rollup into dual ESM/CJS outputs for Node.js and browsers, tested with Jest/ts-jest, and accompanied by a demo CLI and GitHub Pages documentation.",
+      "proof": [
+        {
+          "at": "package.json:2",
+          "has": "\"name\": \"clipanion\","
+        },
+        {
+          "at": "package.json:98",
+          "has": "\"packageManager\": \"yarn@4.4.1\""
+        }
+      ]
+    },
+    {
+      "name": "Advanced CLI runtime",
+      "type": "funzionalità",
+      "inside": "Clipanion",
+      "members": [
+        "sources/advanced/index.ts",
+        "sources/advanced/Cli.ts",
+        "sources/advanced/Command.ts",
+        "sources/advanced/HelpCommand.ts",
+        "store:memory/cli-registrations"
+      ],
+      "what": "High-level Clipanion API exposing Cli, Command, HelpCommand, run, and runExit: registers command classes, runs option transformers and optional Typanion command schemas, dispatches command execution, and builds usage/error text.",
+      "proof": [
+        {
+          "at": "sources/advanced/Cli.ts:337",
+          "has": "export class Cli<"
+        },
+        {
+          "at": "sources/advanced/Command.ts:81",
+          "has": "export abstract class Command<"
+        }
+      ]
+    },
+    {
+      "name": "Option declarators and validation",
+      "type": "funzionalità",
+      "inside": "Advanced CLI runtime",
+      "members": [
+        "sources/advanced/options"
+      ],
+      "what": "Declarative Option helpers (String, Boolean, Array, Counter, Rest, Proxy) that register options/positionals onto CommandBuilder, extract values from parsed state or context.env, and coerce/validate with Typanion.",
+      "proof": [
+        {
+          "at": "sources/advanced/options/String.ts:44",
+          "has": "return makeCommandOption({"
+        },
+        {
+          "at": "sources/advanced/options/utils.ts:88",
+          "has": "export function applyValidator"
+        }
+      ]
+    },
+    {
+      "name": "Built-in commands",
+      "type": "funzionalità",
+      "inside": "Advanced CLI runtime",
+      "members": [
+        "sources/advanced/builtins"
+      ],
+      "what": "Opt-in standard CLI commands for help (-h/--help), version (-v/--version), JSON definitions (--clipanion=definitions), and tokenization inspection (--clipanion=tokens).",
+      "proof": [
+        {
+          "at": "sources/advanced/builtins/help.ts:8",
+          "has": "export class HelpCommand extends Command<any>"
+        },
+        {
+          "at": "sources/advanced/builtins/definitions.ts:6",
+          "has": "export class DefinitionsCommand extends Command<any>"
+        }
+      ]
+    },
+    {
+      "name": "Core state-machine parser",
+      "type": "funzionalità",
+      "inside": "Clipanion",
+      "members": [
+        "sources/core.ts",
+        "sources/constants.ts",
+        "sources/errors.ts",
+        "store:memory/builder-commands"
+      ],
+      "what": "Low-level CliBuilder and CommandBuilder compiling command paths, options, positionals, rests, and proxies into a simplified NFA state machine, executing argv matching, and raising UsageError, UnknownSyntaxError, or AmbiguousSyntaxError.",
+      "proof": [
+        {
+          "at": "sources/core.ts:1032",
+          "has": "export class CliBuilder<Context>"
+        },
+        {
+          "at": "sources/core.ts:1065",
+          "has": "compile() {"
+        }
+      ]
+    },
+    {
+      "name": "Output formatter",
+      "type": "funzionalità",
+      "inside": "Clipanion",
+      "members": [
+        "sources/format.ts"
+      ],
+      "what": "ANSI richFormat and plain textFormat helpers plus formatMarkdownish paragraph wrapping and inline bold/code highlighting for CLI help and error output.",
+      "proof": [
+        {
+          "at": "sources/format.ts:13",
+          "has": "export const richFormat: ColorFormat = {"
+        },
+        {
+          "at": "sources/format.ts:45",
+          "has": "export function formatMarkdownish("
+        }
+      ]
+    },
+    {
+      "name": "Platform adapters",
+      "type": "funzionalità",
+      "inside": "Clipanion",
+      "members": [
+        "sources/platform",
+        "store:memory/capture-storage"
+      ],
+      "what": "Environment-specific clipanion/platform implementations: Node.js tty/FORCE_COLOR color-depth detection and AsyncLocalStorage stdout/stderr capture redirection, plus a browser fallback.",
+      "proof": [
+        {
+          "at": "sources/platform/node.ts:6",
+          "has": "export function getDefaultColorDepth()"
+        },
+        {
+          "at": "sources/platform/browser.ts:5",
+          "has": "export function getCaptureActivator()"
+        }
+      ]
+    },
+    {
+      "name": "Rollup build and packaging",
+      "type": "altro",
+      "inside": "Clipanion",
+      "members": [
+        "rollup.config.js",
+        "tsconfig.dist.json",
+        "tsconfig.json",
+        "package.json",
+        ".yarnrc.yml",
+        "yarn.lock"
+      ],
+      "what": "Yarn 4 Berry Plug'n'Play project configuration and Rollup multi-input build compiling sources/**/*.ts via tsconfig.dist.json into dual ESM (.mjs), CJS (.js), and .d.ts files during prepack.",
+      "proof": [
+        {
+          "at": ".yarnrc.yml:1",
+          "has": "yarnPath: .yarn/releases/yarn-4.4.1.cjs"
+        },
+        {
+          "at": "rollup.config.js:11",
+          "has": "input: [`sources/**/*.ts`],"
+        }
+      ]
+    },
+    {
+      "name": "Demo CLI",
+      "type": "altro",
+      "inside": "Clipanion",
+      "members": [
+        "demos/advanced.ts"
+      ],
+      "what": "Interactive Yarn-like sample CLI demonstrating nested subcommands, option proxying, Typanion validation, and Clipanion builtins, invoked via yarn demo.",
+      "proof": [
+        {
+          "at": "package.json:65",
+          "has": "\"demo\": \"node --require ts-node/register demos/advanced.ts\""
+        },
+        {
+          "at": "demos/advanced.ts:140",
+          "has": "const cli = new Cli<Context>({"
+        }
+      ]
+    },
+    {
+      "name": "Test suite",
+      "type": "altro",
+      "inside": "Clipanion",
+      "members": [
+        "jest.config.js",
+        "tests"
+      ],
+      "what": "Jest + ts-jest unit test suite (core, advanced, run), Rollup tree-shaking/browser bundling tests, yarn-pack CJS/ESM/Node16 E2E tests, and compile-time inference tests.",
+      "proof": [
+        {
+          "at": "jest.config.js:3",
+          "has": "preset: `ts-jest`,"
+        },
+        {
+          "at": "tests/specs/bundling.test.ts:9",
+          "has": "execUtils.execvp(`yarn`, [`pack`"
+        }
+      ]
+    },
+    {
+      "name": "Documentation website",
+      "type": "altro",
+      "inside": "Clipanion",
+      "members": [
+        "website"
+      ],
+      "what": "Markdown documentation under website/docs/ and metadata/Algolia DocSearch configuration in website/config.js consumed by the external mael.dev-docs generator.",
+      "proof": [
+        {
+          "at": "website/config.js:3",
+          "has": "module.exports = {"
+        },
+        {
+          "at": "website/docs/getting-started.md:11",
+          "has": "yarn add clipanion"
+        }
+      ]
+    },
+    {
+      "name": "CI and Pages workflows",
+      "type": "altro",
+      "inside": "Clipanion",
+      "members": [
+        ".github/workflows/nodejs.yml",
+        ".github/workflows/pages.yml",
+        ".eslintrc.js",
+        ".eslintignore"
+      ],
+      "what": "GitHub Actions workflows running Node.js 18/20/22 Yarn install, TypeScript check, Jest tests, and ESLint checks, plus documentation build and GitHub Pages deployment.",
+      "proof": [
+        {
+          "at": ".github/workflows/nodejs.yml:1",
+          "has": "name: Node.js CI"
+        },
+        {
+          "at": ".github/workflows/pages.yml:1",
+          "has": "name: Pages"
+        }
+      ]
+    },
+    {
+      "name": "Consuming application",
+      "type": "attore",
+      "position": "external",
+      "evidence": [
+        "README.md:10",
+        "website/docs/getting-started.md:18"
+      ],
+      "what": "TypeScript or JavaScript CLI application importing Clipanion to declare Command subclasses, options, and schemas and invoke Cli, run, or runExit.",
+      "proof": [
+        {
+          "at": "README.md:10",
+          "has": "yarn add clipanion"
+        },
+        {
+          "at": "website/docs/getting-started.md:18",
+          "has": "import {Command, Option} from 'clipanion';"
+        }
+      ]
+    },
+    {
+      "name": "CLI user",
+      "type": "attore",
+      "position": "external",
+      "evidence": [
+        "sources/advanced/Cli.ts:226",
+        "sources/advanced/Cli.ts:483"
+      ],
+      "what": "End user invoking a Clipanion-powered CLI with argv tokens and environment variables and reading help, errors, or command output.",
+      "proof": [
+        {
+          "at": "sources/advanced/Cli.ts:483",
+          "has": "async run(input: Command<Context> | Array<string>, userContext: any)"
+        },
+        {
+          "at": "sources/advanced/Cli.ts:550",
+          "has": "async runExit(input: Command<Context> | Array<string>, context: any)"
+        }
+      ]
+    },
+    {
+      "name": "Developer",
+      "type": "attore",
+      "position": "external",
+      "evidence": [
+        "package.json:61",
+        "package.json:65"
+      ],
+      "what": "Contributor or maintainer running yarn, yarn tsc, yarn test, yarn lint, yarn demo, or yarn prepack locally.",
+      "proof": [
+        {
+          "at": "package.json:61",
+          "has": "\"prepack\": \"rm -rf lib && rollup -c\","
+        },
+        {
+          "at": "package.json:65",
+          "has": "\"demo\": \"node --require ts-node/register demos/advanced.ts\""
+        }
+      ]
+    },
+    {
+      "name": "Standard I/O streams",
+      "type": "dispositivo",
+      "position": "external",
+      "evidence": [
+        "sources/advanced/Cli.ts:345",
+        "sources/advanced/Cli.ts:346",
+        "sources/advanced/Cli.ts:347"
+      ],
+      "what": "Terminal and process stdin/stdout/stderr streams (or caller-provided PassThrough streams) receiving CLI output, help text, and formatted errors.",
+      "proof": [
+        {
+          "at": "sources/advanced/Cli.ts:346",
+          "has": "stdout: process.stdout,"
+        },
+        {
+          "at": "sources/platform/node.ts:33",
+          "has": "process.stdout._write = function (chunk, encoding, cb) {"
+        }
+      ]
+    },
+    {
+      "name": "lib output directory",
+      "type": "filesystem",
+      "position": "external",
+      "evidence": [
+        "rollup.config.js:14",
+        "package.json:95"
+      ],
+      "what": "Gitignored lib/ output directory receiving Rollup ESM (.mjs), CJS (.js), and .d.ts files during prepack and deleted by postpack.",
+      "proof": [
+        {
+          "at": "rollup.config.js:14",
+          "has": "dir: `lib`,"
+        },
+        {
+          "at": ".gitignore:1",
+          "has": "/lib"
+        }
+      ]
+    },
+    {
+      "name": "website build output",
+      "type": "filesystem",
+      "position": "external",
+      "evidence": [
+        ".github/workflows/pages.yml:20",
+        ".eslintignore:1"
+      ],
+      "what": "Generated website/build directory created by mael.dev-docs during the Pages workflow and uploaded as a GitHub Pages artifact.",
+      "proof": [
+        {
+          "at": ".github/workflows/pages.yml:20",
+          "has": "path: ./website/build"
+        },
+        {
+          "at": ".eslintignore:1",
+          "has": "/website/build"
+        }
+      ]
+    },
+    {
+      "name": "Github Actions",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github.actions",
+      "family": "provider",
+      "role": "continuous integration and Pages deployment runner",
+      "mode": "GitHub push, pull_request, page_build, and workflow_dispatch triggers",
+      "evidence": [
+        ".github/workflows/nodejs.yml:1",
+        ".github/workflows/pages.yml:1"
+      ],
+      "what": "GitHub Actions CI platform executing the Node.js 18/20/22 test/lint/typecheck matrix and the documentation website Pages workflow.",
+      "proof": [
+        {
+          "at": ".github/workflows/nodejs.yml:16",
+          "has": "node-version: [18.x, 20.x, 22.x]"
+        },
+        {
+          "at": ".github/workflows/pages.yml:3",
+          "has": "on:"
+        }
+      ]
+    },
+    {
+      "name": "Github Pages",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github.pages",
+      "family": "provider",
+      "role": "static documentation site hosting",
+      "mode": "actions/deploy-pages@v4 with OIDC id-token permission",
+      "evidence": [
+        ".github/workflows/pages.yml:31",
+        ".github/workflows/pages.yml:37"
+      ],
+      "what": "GitHub Pages static hosting environment publishing the generated Clipanion documentation website.",
+      "proof": [
+        {
+          "at": ".github/workflows/pages.yml:31",
+          "has": "name: github-pages"
+        },
+        {
+          "at": ".github/workflows/pages.yml:37",
+          "has": "uses: actions/deploy-pages@v4"
+        }
+      ]
+    },
+    {
+      "name": "Algolia",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "algolia",
+      "family": "provider",
+      "role": "documentation search index (DocSearch)",
+      "mode": "public search-only key configured in website/config.js",
+      "evidence": [
+        "website/config.js:7"
+      ],
+      "what": "Algolia DocSearch service indexed for client-side search on the Clipanion documentation website.",
+      "proof": [
+        {
+          "at": "website/config.js:7",
+          "has": "algolia:"
+        }
+      ]
+    },
+    {
+      "name": "arcanis/mael.dev-docs",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "external documentation website build generator",
+      "mode": "HTTPS curl of raw install.sh piped to bash in GitHub Actions",
+      "evidence": [
+        ".github/workflows/pages.yml:15"
+      ],
+      "what": "External GitHub-hosted documentation generator script fetched at Pages build time to compile website/docs and website/config.js into website/build.",
+      "proof": [
+        {
+          "at": ".github/workflows/pages.yml:15",
+          "has": "https://raw.githubusercontent.com/arcanis/mael.dev-docs/main/install.sh"
+        }
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "name": "Register commands and compile state machine",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Consuming application",
+        "Advanced CLI runtime",
+        "Option declarators and validation",
+        "Core state-machine parser"
+      ],
+      "entries": [
+        {
+          "node": "Consuming application",
+          "kind": "comando",
+          "what": "Application registers one or more Command subclasses via cli.register or Cli.from"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Core state-machine parser",
+          "what": "Command paths, options, positionals, rests, and proxies are compiled into a simplified NFA state machine"
+        }
+      ],
+      "arrows": [
+        {
+          "id": "register-cmd",
+          "from": "Consuming application",
+          "to": "Advanced CLI runtime",
+          "data": "CommandClass registration via cli.register(commandClass)",
+          "kind": "chiama",
+          "cite": "sources/advanced/Cli.ts:399",
+          "has": "register(commandClass: CommandClass<Context>) {",
+          "next": [
+            {
+              "to": "alloc-builder",
+              "cite": "sources/advanced/Cli.ts:413",
+              "has": "const builder = this.builder.command();"
+            }
+          ]
+        },
+        {
+          "id": "alloc-builder",
+          "from": "Advanced CLI runtime",
+          "to": "Core state-machine parser",
+          "data": "CommandBuilder creation and static command paths",
+          "kind": "chiama",
+          "cite": "sources/advanced/Cli.ts:413",
+          "has": "const builder = this.builder.command();",
+          "next": [
+            {
+              "to": "define-options",
+              "cite": "sources/advanced/Cli.ts:424",
+              "has": "definition(builder, key);"
+            }
+          ]
+        },
+        {
+          "id": "define-options",
+          "from": "Advanced CLI runtime",
+          "to": "Option declarators and validation",
+          "data": "Option specification callbacks discovered on command instance",
+          "kind": "chiama",
+          "cite": "sources/advanced/Cli.ts:424",
+          "has": "definition(builder, key);",
+          "next": [
+            {
+              "to": "register-opt",
+              "cite": "sources/advanced/options/String.ts:46",
+              "has": "builder.addOption({"
+            }
+          ]
+        },
+        {
+          "id": "register-opt",
+          "from": "Option declarators and validation",
+          "to": "Core state-machine parser",
+          "data": "Option names, arity, required flags, and positional/rest/proxy definitions",
+          "kind": "chiama",
+          "cite": "sources/advanced/options/String.ts:46",
+          "has": "builder.addOption({",
+          "next": [
+            {
+              "to": "compile-nfa",
+              "cite": "sources/advanced/Cli.ts:439",
+              "has": "const {contexts, process} = this.builder.compile();"
+            }
+          ]
+        },
+        {
+          "id": "compile-nfa",
+          "from": "Advanced CLI runtime",
+          "to": "Core state-machine parser",
+          "data": "Compile all CommandBuilders into unified simplified StateMachine",
+          "kind": "chiama",
+          "cite": "sources/advanced/Cli.ts:439",
+          "has": "const {contexts, process} = this.builder.compile();",
+          "next": []
+        }
+      ]
+    },
+    {
+      "name": "Parse arguments and execute a CLI command",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "CLI user",
+        "Advanced CLI runtime",
+        "Core state-machine parser",
+        "Option declarators and validation",
+        "Platform adapters",
+        "Output formatter",
+        "Standard I/O streams"
+      ],
+      "entries": [
+        {
+          "node": "CLI user",
+          "kind": "comando",
+          "what": "User invokes CLI with argv tokens via cli.run, cli.runExit, run, or runExit"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Standard I/O streams",
+          "what": "Command executes (optionally capturing stdout/stderr) or writes formatted usage/error text and returns exit code"
+        }
+      ],
+      "arrows": [
+        {
+          "id": "invoke-run",
+          "from": "CLI user",
+          "to": "Advanced CLI runtime",
+          "data": "argv token array and optional execution context",
+          "kind": "attiva",
+          "cite": "sources/advanced/Cli.ts:483",
+          "has": "async run(input: Command<Context> | Array<string>, userContext: any) {",
+          "next": [
+            {
+              "to": "run-nfa",
+              "cite": "sources/advanced/Cli.ts:497",
+              "has": "command = this.process(input, context);"
+            }
+          ]
+        },
+        {
+          "id": "run-nfa",
+          "from": "Advanced CLI runtime",
+          "to": "Core state-machine parser",
+          "data": "Input token array evaluated by compiled NFA state machine",
+          "kind": "chiama",
+          "cite": "sources/advanced/Cli.ts:440",
+          "has": "const state = process(input, {partial});",
+          "next": [
+            {
+              "to": "hydrate-options",
+              "when": "state matches a registered command (not HELP_COMMAND_INDEX)",
+              "cite": "sources/advanced/Cli.ts:456",
+              "has": "default: {"
+            },
+            {
+              "to": "format-error",
+              "else": true,
+              "cite": "sources/advanced/Cli.ts:498",
+              "has": "} catch (error) {"
+            }
+          ]
+        },
+        {
+          "id": "hydrate-options",
+          "from": "Advanced CLI runtime",
+          "to": "Option declarators and validation",
+          "data": "Parsed RunState and context.env transformed and validated with Typanion",
+          "kind": "chiama",
+          "cite": "sources/advanced/Cli.ts:470",
+          "has": "(command as any)[key] = transformer(record.builder, key, state, context);",
+          "next": [
+            {
+              "to": "activate-capture",
+              "when": "enableCapture is true on Cli",
+              "cite": "sources/advanced/Cli.ts:525",
+              "has": "const activate = this.enableCapture"
+            },
+            {
+              "to": "format-error",
+              "else": true,
+              "cite": "sources/advanced/Cli.ts:532",
+              "has": "} catch (error) {"
+            }
+          ]
+        },
+        {
+          "id": "activate-capture",
+          "from": "Advanced CLI runtime",
+          "to": "Platform adapters",
+          "data": "Context stdout/stderr bound into AsyncLocalStorage capture activator",
+          "kind": "chiama",
+          "cite": "sources/advanced/Cli.ts:526",
+          "has": "? platform.getCaptureActivator(context) ?? noopCaptureActivator",
+          "next": [
+            {
+              "to": "redirect-stdio",
+              "cite": "sources/platform/node.ts:38",
+              "has": "return context.stdout.write(chunk, encoding, cb);"
+            }
+          ]
+        },
+        {
+          "id": "redirect-stdio",
+          "from": "Platform adapters",
+          "to": "Standard I/O streams",
+          "data": "Captured process.stdout and process.stderr chunks forwarded to context streams",
+          "kind": "scrive",
+          "cite": "sources/platform/node.ts:38",
+          "has": "return context.stdout.write(chunk, encoding, cb);",
+          "next": []
+        },
+        {
+          "id": "format-error",
+          "from": "Advanced CLI runtime",
+          "to": "Output formatter",
+          "data": "Syntax, validation, or execution error formatted with richFormat or textFormat",
+          "kind": "chiama",
+          "cite": "sources/advanced/Cli.ts:775",
+          "has": "result += `${this.format(colored).error(name)}: ${error.message}\\n`;",
+          "next": [
+            {
+              "to": "write-error",
+              "cite": "sources/advanced/Cli.ts:499",
+              "has": "context.stdout.write(this.error(error, {colored}));"
+            }
+          ]
+        },
+        {
+          "id": "write-error",
+          "from": "Advanced CLI runtime",
+          "to": "Standard I/O streams",
+          "data": "Formatted error message (and usage when clipanion.type is usage) written to stdout",
+          "kind": "scrive",
+          "cite": "sources/advanced/Cli.ts:499",
+          "has": "context.stdout.write(this.error(error, {colored}));",
+          "next": []
+        }
+      ]
+    },
+    {
+      "name": "Render command help and built-in inspection output",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "ui_ux"
+      ],
+      "nodes": [
+        "CLI user",
+        "Built-in commands",
+        "Advanced CLI runtime",
+        "Platform adapters",
+        "Output formatter",
+        "Standard I/O streams"
+      ],
+      "entries": [
+        {
+          "node": "CLI user",
+          "kind": "comando",
+          "what": "User passes -h/--help, -v/--version, --clipanion=definitions, or --clipanion=tokens"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Standard I/O streams",
+          "what": "Formatted usage page, version string, JSON definitions, or token list written to stdout"
+        }
+      ],
+      "arrows": [
+        {
+          "id": "builtin-invoke",
+          "from": "CLI user",
+          "to": "Built-in commands",
+          "data": "Built-in command path (-h, --help, -v, --version, --clipanion=definitions, --clipanion=tokens)",
+          "kind": "attiva",
+          "cite": "sources/advanced/builtins/help.ts:9",
+          "has": "static paths = [[`-h`], [`--help`]];",
+          "next": [
+            {
+              "to": "builtin-query",
+              "cite": "sources/advanced/builtins/help.ts:11",
+              "has": "this.context.stdout.write(this.cli.usage());"
+            }
+          ]
+        },
+        {
+          "id": "builtin-query",
+          "from": "Built-in commands",
+          "to": "Advanced CLI runtime",
+          "data": "Request general/command usage, JSON definitions, or tokenized command state",
+          "kind": "chiama",
+          "cite": "sources/advanced/builtins/help.ts:11",
+          "has": "this.context.stdout.write(this.cli.usage());",
+          "next": [
+            {
+              "to": "detect-color",
+              "cite": "sources/advanced/Cli.ts:348",
+              "has": "colorDepth: platform.getDefaultColorDepth(),"
+            },
+            {
+              "to": "format-markdown",
+              "cite": "sources/advanced/Cli.ts:562",
+              "has": "formatMarkdownish(commandClass.usage.category"
+            }
+          ]
+        },
+        {
+          "id": "detect-color",
+          "from": "Advanced CLI runtime",
+          "to": "Platform adapters",
+          "data": "Query default terminal color depth via tty / FORCE_COLOR",
+          "kind": "chiama",
+          "cite": "sources/advanced/Cli.ts:348",
+          "has": "colorDepth: platform.getDefaultColorDepth(),",
+          "next": [
+            {
+              "to": "format-markdown",
+              "cite": "sources/advanced/Cli.ts:794",
+              "has": "return colored ?? this.enableColors ?? Cli.defaultContext.colorDepth > 1 ? richFormat : textFormat;"
+            }
+          ]
+        },
+        {
+          "id": "format-markdown",
+          "from": "Advanced CLI runtime",
+          "to": "Output formatter",
+          "data": "Command description, details, examples, and headers formatted with ANSI or plain text",
+          "kind": "chiama",
+          "cite": "sources/advanced/Cli.ts:562",
+          "has": "formatMarkdownish(commandClass.usage.category",
+          "next": [
+            {
+              "to": "builtin-stdout",
+              "cite": "sources/advanced/builtins/help.ts:11",
+              "has": "this.context.stdout.write(this.cli.usage());"
+            }
+          ]
+        },
+        {
+          "id": "builtin-stdout",
+          "from": "Built-in commands",
+          "to": "Standard I/O streams",
+          "data": "Rendered usage text, version, definitions JSON, or tokens JSON",
+          "kind": "scrive",
+          "cite": "sources/advanced/builtins/help.ts:11",
+          "has": "this.context.stdout.write(this.cli.usage());",
+          "next": []
+        }
+      ]
+    },
+    {
+      "name": "Run the interactive Yarn-like demo CLI",
+      "area": "esercizio",
+      "types": [
+        "operativo"
+      ],
+      "nodes": [
+        "Developer",
+        "Demo CLI",
+        "Built-in commands",
+        "Advanced CLI runtime",
+        "Standard I/O streams"
+      ],
+      "entries": [
+        {
+          "node": "Developer",
+          "kind": "comando",
+          "what": "Developer runs yarn demo (node --require ts-node/register demos/advanced.ts)"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Standard I/O streams",
+          "what": "Simulated Yarn CLI commands print execution output or help to stdout"
+        }
+      ],
+      "arrows": [
+        {
+          "id": "demo-start",
+          "from": "Developer",
+          "to": "Demo CLI",
+          "data": "yarn demo script invocation via ts-node",
+          "kind": "attiva",
+          "cite": "package.json:65",
+          "has": "\"demo\": \"node --require ts-node/register demos/advanced.ts\"",
+          "next": [
+            {
+              "to": "demo-builtins",
+              "cite": "demos/advanced.ts:146",
+              "has": "cli.register(Builtins.DefinitionsCommand);"
+            }
+          ]
+        },
+        {
+          "id": "demo-builtins",
+          "from": "Demo CLI",
+          "to": "Built-in commands",
+          "data": "Register DefinitionsCommand, HelpCommand, TokensCommand, and VersionCommand",
+          "kind": "usa",
+          "cite": "demos/advanced.ts:146",
+          "has": "cli.register(Builtins.DefinitionsCommand);",
+          "next": [
+            {
+              "to": "demo-run",
+              "cite": "demos/advanced.ts:159",
+              "has": "cli.runExit(process.argv.slice(2), {"
+            }
+          ]
+        },
+        {
+          "id": "demo-run",
+          "from": "Demo CLI",
+          "to": "Advanced CLI runtime",
+          "data": "Execute parsed demo command with process.argv and cwd context",
+          "kind": "chiama",
+          "cite": "demos/advanced.ts:159",
+          "has": "cli.runExit(process.argv.slice(2), {",
+          "next": [
+            {
+              "to": "demo-stdout",
+              "cite": "demos/advanced.ts:29",
+              "has": "this.context.stdout.write(`Running an install:"
+            }
+          ]
+        },
+        {
+          "id": "demo-stdout",
+          "from": "Demo CLI",
+          "to": "Standard I/O streams",
+          "data": "Demo command messages written to stdout",
+          "kind": "scrive",
+          "cite": "demos/advanced.ts:29",
+          "has": "this.context.stdout.write(`Running an install:",
+          "next": []
+        }
+      ]
+    },
+    {
+      "name": "Build dual ESM and CommonJS package bundles",
+      "area": "esercizio",
+      "types": [
+        "operativo"
+      ],
+      "nodes": [
+        "Developer",
+        "Rollup build and packaging",
+        "Advanced CLI runtime",
+        "Core state-machine parser",
+        "lib output directory"
+      ],
+      "entries": [
+        {
+          "node": "Developer",
+          "kind": "comando",
+          "what": "Developer or yarn pack runs prepack (rm -rf lib && rollup -c)"
+        }
+      ],
+      "effects": [
+        {
+          "node": "lib output directory",
+          "what": "Preserved-module ESM (.mjs), CJS (.js), and .d.ts files emitted under lib/"
+        }
+      ],
+      "arrows": [
+        {
+          "id": "prepack-start",
+          "from": "Developer",
+          "to": "Rollup build and packaging",
+          "data": "prepack lifecycle script invoking rollup -c",
+          "kind": "attiva",
+          "cite": "package.json:61",
+          "has": "\"prepack\": \"rm -rf lib && rollup -c\",",
+          "next": [
+            {
+              "to": "read-advanced",
+              "cite": "rollup.config.js:11",
+              "has": "input: [`sources/**/*.ts`],"
+            },
+            {
+              "to": "read-core",
+              "cite": "rollup.config.js:11",
+              "has": "input: [`sources/**/*.ts`],"
+            }
+          ]
+        },
+        {
+          "id": "read-advanced",
+          "from": "Advanced CLI runtime",
+          "to": "Rollup build and packaging",
+          "data": "TypeScript sources under sources/advanced/**",
+          "kind": "legge",
+          "cite": "rollup.config.js:11",
+          "has": "input: [`sources/**/*.ts`],",
+          "next": [
+            {
+              "to": "emit-lib",
+              "cite": "rollup.config.js:14",
+              "has": "dir: `lib`,"
+            }
+          ]
+        },
+        {
+          "id": "read-core",
+          "from": "Core state-machine parser",
+          "to": "Rollup build and packaging",
+          "data": "TypeScript core parser, constants, and errors sources",
+          "kind": "legge",
+          "cite": "rollup.config.js:34",
+          "has": "tsconfig: `tsconfig.dist.json`,",
+          "next": [
+            {
+              "to": "emit-lib",
+              "cite": "rollup.config.js:19",
+              "has": "dir: `lib`,"
+            }
+          ]
+        },
+        {
+          "id": "emit-lib",
+          "from": "Rollup build and packaging",
+          "to": "lib output directory",
+          "data": "Compiled ESM (.mjs), CommonJS (.js), and TypeScript .d.ts files",
+          "kind": "scrive",
+          "cite": "rollup.config.js:14",
+          "has": "dir: `lib`,",
+          "next": []
+        }
+      ]
+    },
+    {
+      "name": "Run CI type-check, Jest tests, and ESLint matrix",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Github Actions",
+        "CI and Pages workflows",
+        "Rollup build and packaging",
+        "Test suite",
+        "Advanced CLI runtime",
+        "Core state-machine parser"
+      ],
+      "entries": [
+        {
+          "node": "Github Actions",
+          "kind": "evento del repository",
+          "what": "Push or pull request to master triggers Node.js CI across Node 18.x, 20.x, and 22.x"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Test suite",
+          "what": "TypeScript checks, Jest unit/bundling/E2E tests, and ESLint pass across the Node.js matrix"
+        }
+      ],
+      "arrows": [
+        {
+          "id": "ci-trigger",
+          "from": "Github Actions",
+          "to": "CI and Pages workflows",
+          "data": "Node.js CI workflow run across Node 18.x, 20.x, 22.x",
+          "kind": "attiva",
+          "cite": ".github/workflows/nodejs.yml:10",
+          "has": "build:",
+          "next": [
+            {
+              "to": "ci-yarn-tsc",
+              "cite": ".github/workflows/nodejs.yml:26",
+              "has": "- run: yarn"
+            }
+          ]
+        },
+        {
+          "id": "ci-yarn-tsc",
+          "from": "CI and Pages workflows",
+          "to": "Rollup build and packaging",
+          "data": "Yarn 4 Berry PnP install (yarn) and TypeScript check (yarn tsc)",
+          "kind": "chiama",
+          "cite": ".github/workflows/nodejs.yml:27",
+          "has": "- run: yarn tsc",
+          "next": [
+            {
+              "to": "ci-test",
+              "cite": ".github/workflows/nodejs.yml:28",
+              "has": "- run: yarn test"
+            }
+          ]
+        },
+        {
+          "id": "ci-test",
+          "from": "CI and Pages workflows",
+          "to": "Test suite",
+          "data": "Jest + ts-jest test execution (yarn test)",
+          "kind": "chiama",
+          "cite": ".github/workflows/nodejs.yml:28",
+          "has": "- run: yarn test",
+          "next": [
+            {
+              "to": "test-pack",
+              "cite": "tests/specs/bundling.test.ts:9",
+              "has": "execUtils.execvp(`yarn`, [`pack`"
+            },
+            {
+              "to": "test-advanced",
+              "cite": "tests/specs/advanced.test.ts:44",
+              "has": "const cli = new Cli();"
+            },
+            {
+              "to": "test-core",
+              "cite": "tests/specs/core.test.ts:5",
+              "has": "return CliBuilder.build<{}>("
+            }
+          ]
+        },
+        {
+          "id": "test-pack",
+          "from": "Test suite",
+          "to": "Rollup build and packaging",
+          "data": "yarn pack triggering Rollup prepack for tree-shaking, browser, CJS, ESM, and Node16 checks",
+          "kind": "chiama",
+          "cite": "tests/specs/bundling.test.ts:9",
+          "has": "execUtils.execvp(`yarn`, [`pack`",
+          "next": []
+        },
+        {
+          "id": "test-advanced",
+          "from": "Test suite",
+          "to": "Advanced CLI runtime",
+          "data": "Unit assertions on Cli, Command, Option, Builtins, and run helper",
+          "kind": "chiama",
+          "cite": "tests/specs/advanced.test.ts:44",
+          "has": "const cli = new Cli();",
+          "next": []
+        },
+        {
+          "id": "test-core",
+          "from": "Test suite",
+          "to": "Core state-machine parser",
+          "data": "Unit assertions on CliBuilder NFA compilation and argument matching",
+          "kind": "chiama",
+          "cite": "tests/specs/core.test.ts:5",
+          "has": "return CliBuilder.build<{}>(",
+          "next": []
+        }
+      ]
+    },
+    {
+      "name": "Build and deploy documentation website to GitHub Pages",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Github Actions",
+        "CI and Pages workflows",
+        "Documentation website",
+        "Algolia",
+        "arcanis/mael.dev-docs",
+        "website build output",
+        "Github Pages"
+      ],
+      "entries": [
+        {
+          "node": "Github Actions",
+          "kind": "evento del repository",
+          "what": "workflow_dispatch or page_build triggers .github/workflows/pages.yml"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Github Pages",
+          "what": "Static Clipanion documentation site published from website/build artifact"
+        }
+      ],
+      "arrows": [
+        {
+          "id": "pages-trigger",
+          "from": "Github Actions",
+          "to": "CI and Pages workflows",
+          "data": "Pages build and deploy workflow trigger",
+          "kind": "attiva",
+          "cite": ".github/workflows/pages.yml:8",
+          "has": "build:",
+          "next": [
+            {
+              "to": "fetch-docs-builder",
+              "cite": ".github/workflows/pages.yml:15",
+              "has": "https://raw.githubusercontent.com/arcanis/mael.dev-docs/main/install.sh"
+            }
+          ]
+        },
+        {
+          "id": "fetch-docs-builder",
+          "from": "CI and Pages workflows",
+          "to": "arcanis/mael.dev-docs",
+          "data": "Download and execute mael.dev-docs install.sh inside website/",
+          "kind": "chiama",
+          "cite": ".github/workflows/pages.yml:15",
+          "has": "https://raw.githubusercontent.com/arcanis/mael.dev-docs/main/install.sh",
+          "next": [
+            {
+              "to": "read-docs-sources",
+              "cite": "website/config.js:3",
+              "has": "module.exports = {"
+            },
+            {
+              "to": "config-algolia",
+              "cite": "website/config.js:7",
+              "has": "algolia:"
+            }
+          ]
+        },
+        {
+          "id": "read-docs-sources",
+          "from": "Documentation website",
+          "to": "arcanis/mael.dev-docs",
+          "data": "website/config.js metadata, sidebar, and website/docs/**/*.md pages",
+          "kind": "legge",
+          "cite": "website/config.js:3",
+          "has": "module.exports = {",
+          "next": [
+            {
+              "to": "write-website-build",
+              "cite": ".github/workflows/pages.yml:20",
+              "has": "path: ./website/build"
+            }
+          ]
+        },
+        {
+          "id": "config-algolia",
+          "from": "Documentation website",
+          "to": "Algolia",
+          "data": "Public DocSearch search-only key configured for site search",
+          "kind": "usa",
+          "cite": "website/config.js:7",
+          "has": "algolia:",
+          "next": []
+        },
+        {
+          "id": "write-website-build",
+          "from": "arcanis/mael.dev-docs",
+          "to": "website build output",
+          "data": "Static documentation site files in website/build",
+          "kind": "scrive",
+          "cite": ".github/workflows/pages.yml:20",
+          "has": "path: ./website/build",
+          "next": [
+            {
+              "to": "deploy-pages",
+              "cite": ".github/workflows/pages.yml:37",
+              "has": "uses: actions/deploy-pages@v4"
+            }
+          ]
+        },
+        {
+          "id": "deploy-pages",
+          "from": "CI and Pages workflows",
+          "to": "Github Pages",
+          "data": "Uploaded Pages artifact deployed with OIDC id-token permission",
+          "kind": "scrive",
+          "cite": ".github/workflows/pages.yml:37",
+          "has": "uses: actions/deploy-pages@v4",
+          "next": []
+        }
+      ]
+    }
+  ],
+  "areas": [
+    {
+      "name": "accesso e identità",
+      "present": false
+    },
+    {
+      "name": "funzioni principali",
+      "present": true
+    },
+    {
+      "name": "pagamenti e abbonamenti",
+      "present": false
+    },
+    {
+      "name": "dati dell'utente",
+      "present": false
+    },
+    {
+      "name": "integrazioni esterne",
+      "present": false
+    },
+    {
+      "name": "comunicazioni",
+      "present": false
+    },
+    {
+      "name": "amministrazione",
+      "present": false
+    },
+    {
+      "name": "esercizio",
+      "present": true
+    }
+  ],
+  "packages": [
+    {
+      "path": ".",
+      "manifest": "package.json",
+      "kind": "npm-package"
+    }
+  ],
+  "gaps": [
+    {
+      "what": "Vendored Yarn 4.4.1 release executable, Yarn Editor SDK shims, VS Code recommendations, git/editor attributes, README, and binary help screenshots (.yarn/releases/yarn-4.4.1.cjs, .yarn/sdks/**, .vscode/*, .gitignore, .gitattributes, README.md, logo.svg, assets/*.png)",
+      "why": "Vendored package manager binary, generated IDE PnP wrappers (marked linguist-vendored in .gitattributes), editor settings, and static documentation assets rather than Clipanion runtime components."
+    }
+  ]
+}

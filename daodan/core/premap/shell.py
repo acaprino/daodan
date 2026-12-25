@@ -1,8 +1,9 @@
 """The simple commands of a shell text, read from its syntax tree (tree-sitter bash), never run.
 
 One reader for every shell text the pre-map reads: the scripts of a `package.json`, a GitHub step's `run`, a GitLab
-job's lines, a Makefile's recipe and the shell scripts they run. No official tool gives a shell text's commands
-without running it, and `shlex` splits words, not commands: it knows no `if`, `$(...)`, comment or redirection.
+job's lines, a Makefile's recipe, the shell scripts they run and the command line of a systemd service, whose quotes
+are a shell's. No official tool gives a shell text's commands without running it, and `shlex` splits words, not
+commands: it knows no `if`, `$(...)`, comment or redirection.
 
 `commands(script)` gives each simple command, in the order it is written, as `(assigned, words)`: the variables it
 sets for its program (`NAME=value` before it) and its words from the program on, each as the shell gives it once its
@@ -14,8 +15,19 @@ function's body, which runs only where the script calls it.
 """
 from __future__ import annotations
 
+import functools
+import posixpath
+import re
+
 from daodan.core.languages import _treesitter
 
+# GitHub replaces `${{ … }}` in a step's text before a shell reads it, so no shell grammar has it. A `}}` inside one of
+# its strings ('…') does not close it. Evaluated: `@actions/expressions` (`workflow_linux.mjs`), which parses what the
+# braces hold and not where they stand in a text, and runs in Node. Outside a string it holds no other `${{`, so a
+# text full of open ones is read in one pass.
+EXPRESSION = re.compile(r"\$\{\{(?:[^'$}]|\$(?!\{\{)|'[^']*'|\}(?!\}))*\}\}")
+# Debconf's own variable: how it asks, never what a command installs.
+ASKS = b"DEBIAN_FRONTEND"
 QUOTED = '$`"\\\n'  # what a backslash escapes in double quotes; in a bare word, any character
 
 
@@ -37,9 +49,10 @@ def _word(node, source: bytes) -> str:
     if node.type == "word":
         return _unescape(text)
     if node.type == "raw_string":
-        return text[1:-1]
+        return text[1:-1] if len(text) >= 2 and text[0] == text[-1] else text.removeprefix("'")
     if node.type == "string":
-        return _unescape(text[1:-1], QUOTED)
+        body = text[1:-1] if len(text) >= 2 and text[0] == text[-1] else text.removeprefix('"')
+        return _unescape(body, QUOTED)
     if node.type in ("concatenation", "command_name"):
         return "".join(_word(child, source) for child in node.children)
     return text  # an expansion, a substitution, a number, an ANSI-C string
@@ -54,9 +67,14 @@ def written(script: str, *, strict: bool = False, single: bool = False) -> list[
     """Each simple command of `script` as `(assigned, words, line, whole)`: `line` the lines it is written on, its
     continuations joined (a `\\` and a newline are a space), as a gap names it; `whole` false where the tree has an
     error or a missing node in it. A single argument vector must occupy the entire input."""
+    sites = command_sites(script, strict=strict, single=single)
+    return None if sites is None else [(dict(assigned), list(words), line, whole)
+                                        for _node, (assigned, words, line, whole) in sites]
+
+
+@functools.lru_cache(maxsize=512)
+def _command_sites_cached(script: str, strict: bool, single: bool, _parser_id: int) -> tuple:
     loaded = _treesitter.get_parser("bash")
-    if loaded is None:
-        return None
     source = script.encode("utf-8")
     root = loaded[0].parse(source).root_node
     if strict and (error := _treesitter.check_syntax_errors(root)):
@@ -77,8 +95,16 @@ def written(script: str, *, strict: bool = False, single: bool = False) -> list[
                     "" if value is None else _word(value, source))
         words = _words(node, source)
         line = "\n".join(rows[node.start_point[0]:node.end_point[0] + 1]).replace("\\\n", " ").strip()
-        found.append((assigned, words, line, not node.has_error))
-    return found
+        found.append((node, (assigned, words, line, not node.has_error)))
+    return tuple(found)
+
+
+def command_sites(script: str, *, strict: bool = False, single: bool = False):
+    """The same command vectors, retaining their AST nodes for statement scope and source locations."""
+    loaded = _treesitter.get_parser("bash")
+    if loaded is None:
+        return None
+    return _command_sites_cached(script, strict, single, id(loaded[0]))
 
 
 def run_lines(script: str) -> list[tuple[int, str]] | None:
@@ -129,17 +155,91 @@ def package_script(text: str, path: str, gaps: list[dict]) -> list[tuple[dict, l
     return parsed
 
 
-def direct_commands(script: str):
-    """Top-level commands grouped by &&. Preserve byte ranges for replacing a literal prefix."""
+def masked(script: str) -> str:
+    """`script` with each GitHub expression as one plain word of the same length in bytes, so every offset stands."""
+    return EXPRESSION.sub(lambda found: "_" * len(found[0].encode("utf-8")), script)
+
+
+def exports(script: str, stop=None) -> list[tuple[str, str | None, bool]]:
+    """What the `export` and `unset` statements of `script` change for what runs after them in its shell, in order, as
+    `(name, value, certain)`: `value` as written, None where the variable goes (`unset NAME`, `export -n NAME`);
+    `certain` false where the shell decides the value (an expansion, a `+=`, an array, a `~` that starts it or follows
+    a `:`) or whether the statement runs (it neither is a statement of the script nor begins a list of commands). With
+    `stop`, those before the first command whose words it accepts. A word that names no variable until it runs (`export $(cat .env)`) is its own
+    name, never certain.
+    shortcut: `NAME=value` and a later `export NAME` are not joined; read them when a case has them."""
     loaded = _treesitter.get_parser("bash")
     if loaded is None:
-        return
-    source = script.encode("utf-8")
+        return []
+    source, found = script.encode("utf-8"), []
+    for node in _treesitter.nodes_of_types("bash", loaded[0].parse(source).root_node,
+                                           ("declaration_command", "unset_command", *(("command",) if stop else ()))):
+        if node.type == "command":
+            if node.child_by_field_name("name") is not None and stop(_words(node, source)):
+                break
+            continue
+        if node.children[0].type not in ("export", "unset"):
+            continue
+        parent = node.parent
+        while parent.type == "list" and parent.start_byte == node.start_byte:
+            parent = parent.parent
+        runs = parent.type == "program"
+        options, option_bytes = [], set()
+        for part in node.named_children:
+            if part.type == "comment":
+                continue
+            if part.type == "word":
+                word = _word(part, source)
+                if word == "--":
+                    option_bytes.add(part.start_byte)
+                    break
+                if word.startswith("-"):
+                    options.append(word[1:])
+                    option_bytes.add(part.start_byte)
+                    continue
+            break
+        flags = "".join(options)
+        if "f" in flags:  # a function's name, no variable's
+            continue
+        for part in node.named_children:
+            if part.type == "comment" or part.start_byte in option_bytes:
+                continue
+            written = part.child_by_field_name("value") if part.type == "variable_assignment" else None
+            word = _word(part, source)
+            target, given, text = word.partition("=")
+            name = target.removesuffix("+")
+            if not (name.isascii() and name.isidentifier()):
+                found.append((word, word, False))
+            elif node.children[0].type == "unset" or "n" in flags:
+                found.append((name, None, runs))
+            elif given:
+                text = text if part.type != "variable_assignment" else "" if written is None else _word(written, source)
+                raw = "" if written is None else _treesitter.node_text(written, source)
+                # in quotes the shell leaves a `~` as it is, and there no operator or array is written
+                shaped = written is not None and (written.type == "array" or (
+                    written.type not in ("string", "raw_string") and (raw.startswith("~") or ":~" in raw)))
+                found.append((name, text, runs and name == target and not shaped and "$" not in text and "`" not in text))
+    return found
+
+
+@functools.lru_cache(maxsize=512)
+def _direct_commands_cached(script: str, prefix: bool, _parser_id: int) -> tuple:
+    loaded = _treesitter.get_parser("bash")
+    source = masked(script).encode("utf-8")
     root = loaded[0].parse(source).root_node
     if root.has_error:
-        return
+        return ()
+    expression = EXPRESSION.search(script)
+    certain = len(script[:expression.start()].encode("utf-8")) if expression else len(source)
+    groups = []
     for node in root.named_children:
+        if node.end_byte > certain:
+            return tuple(groups)
+        if node.type == "comment":
+            continue
         if node.type not in ("command", "list") or (node.next_sibling and node.next_sibling.type == "&"):
+            if prefix:
+                return tuple(groups)
             continue
         group = []
         for part in _treesitter.descendants(node, descend=lambda n: n.type == "list"):
@@ -147,9 +247,98 @@ def direct_commands(script: str):
                 continue
             if (part.type != "command"
                     or part.child_by_field_name("name") is None
-                    or any(c.type == "variable_assignment" for c in part.named_children)):
+                    or any(c.type == "variable_assignment" and c.child_by_field_name("name").text != ASKS
+                           for c in part.named_children)):
+                if prefix:
+                    return tuple(groups)
                 break
             group.append((part, _words(part, source)))
         else:
             if group:
-                yield group
+                groups.append(tuple(group))
+    return tuple(groups)
+
+
+def direct_commands(script: str, *, prefix: bool = False) -> tuple:
+    """Top-level commands grouped by &&. A prefix stops at the first unsupported statement. Both stop at one that holds
+    a GitHub expression, whose text can change how the shell reads what follows."""
+    loaded = _treesitter.get_parser("bash")
+    if loaded is None:
+        return ()
+    return _direct_commands_cached(script, prefix, id(loaded[0]))
+
+
+def chdir(words, cwd):
+    if (cwd is None or len(words) != 2 or words[1].startswith(("/", "~", "-"))
+            or any(c in words[1] for c in "$`*?[")):
+        return None
+    target = posixpath.normpath(posixpath.join(cwd, words[1]))
+    return None if target == ".." or target.startswith("../") else target
+
+
+SAFE_LEADING = frozenset({"set", "true", ":"})
+FOLDER_CHANGERS = frozenset({"cd", "pushd", "popd"})
+SKIPPED_LEADING = frozenset({"comment", "declaration_command", "unset_command", "variable_assignment"})
+
+
+def _has_chdir(node, source: bytes) -> bool:
+    for cmd in _treesitter.descendants(node, descend=lambda n: n.type != "function_definition"):
+        if cmd.type == "command" and (name := cmd.child_by_field_name("name")) is not None:
+            if _word(name, source) in FOLDER_CHANGERS:
+                return True
+    return False
+
+
+def _and_commands(node) -> list | None:
+    """Plain commands (and leading env declarations) chained only by `&&`; None on other operators or compounds."""
+    chain = []
+    for part in _treesitter.descendants(node, descend=lambda n: n.type == "list"):
+        if part.type in ("list", "&&") or part.type in SKIPPED_LEADING:
+            continue
+        if part.type != "command" or part.child_by_field_name("name") is None:
+            return None
+        chain.append(part)
+    return chain
+
+
+def folder(script, cwd):
+    """The leading literal directory changes in this shell. A computed target or syntax error cannot bind a suite."""
+    if cwd is None:
+        return None
+    loaded = _treesitter.get_parser("bash")
+    if loaded is None:
+        return None
+    source = masked(script).encode("utf-8")
+    root = loaded[0].parse(source).root_node
+    if root.has_error:
+        return None
+    expression = EXPRESSION.search(script)
+    certain = len(script[:expression.start()].encode("utf-8")) if expression else len(source)
+    children = root.named_children
+    for index, node in enumerate(children):
+        if node.end_byte > certain:
+            return None if any(_has_chdir(later, source) for later in children[index:]) else cwd
+        if node.type in SKIPPED_LEADING:
+            continue
+        if node.type in ("command", "list") and not (node.next_sibling and node.next_sibling.type == "&"):
+            chain = _and_commands(node)
+            if chain is not None:
+                for cmd in chain:
+                    words = _words(cmd, source)
+                    if words[0] == "cd":
+                        if any(c.type == "variable_assignment" for c in cmd.named_children):
+                            return None
+                        cwd = chdir(words, cwd)
+                        if cwd is None:
+                            return None
+                    elif words[0] in ("pushd", "popd"):
+                        return None
+                    elif words[0] in SAFE_LEADING:
+                        continue
+                    else:
+                        return cwd
+                continue
+        if _has_chdir(node, source):
+            return None
+        return cwd
+    return cwd

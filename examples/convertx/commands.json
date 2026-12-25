@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "convertx",
   "commit": "6c4e3eca96b831efae1932bcd77bc9914e514bd4",
-  "made": "2026-12-01",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "tests",
@@ -936,6 +936,306 @@
       "why": "No debug configuration is declared in the repository; bun --inspect is Bun's documented WebKit Inspector flag applied to the server entry point.",
       "what": "Starts the ConvertX server with Bun's built-in inspector attached.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "convertx-frontend",
+      "root": ".",
+      "argv": [
+        "bun",
+        "run",
+        "test:integration:update"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:32",
+      "has": "\"test:integration:update\":",
+      "what": "Runs the converter integration suite inside convertx:test and updates its snapshots.",
+      "in_daodan": "not measured",
+      "note": "Uses the prebuilt test image and bind mounts the source and tests.",
+      "runner": "bun test",
+      "scope": "integration"
+    },
+    {
+      "kind": "deploys",
+      "unit": "convertx-frontend",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@v7",
+        "job": "build",
+        "step": 9
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docker-publish.yml:95",
+      "has": "docker/build-push-action@v7",
+      "what": "Build and push the container image when the workflow enables publishing.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "convertx-frontend",
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docker-publish.yml:180",
+      "has": "docker buildx imagetools create",
+      "what": "Merge per-platform digests into the tagged manifest list and push it, conditional on the merge job event and contributor checks. The command runs in /tmp/digests on the runner.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "docker buildx imagetools create",
+        "job": "merge",
+        "conditional": true
+      },
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": ".github/workflows/docker-publish.yml:180"
+          },
+          {
+            "name": "jq",
+            "at": ".github/workflows/docker-publish.yml:181"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": "convertx-frontend",
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/dockerhub-description.yml:23",
+      "has": "peter-evans/dockerhub-description@v5",
+      "what": "Publish the Docker Hub repository description after a matching push.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "peter-evans/dockerhub-description@v5",
+        "job": "dockerHubDescription",
+        "conditional": true
+      }
+    },
+    {
+      "kind": "checks",
+      "unit": "convertx-frontend",
+      "root": ".",
+      "argv": [
+        "npm-run-all",
+        "format:*"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:13",
+      "has": "npm-run-all 'format:*'",
+      "what": "Runs the two format scripts: ESLint with its corrections and the formatter of Bun (bun fmt).",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "convertx-frontend",
+      "root": ".",
+      "argv": [
+        "eslint",
+        "--fix",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:14",
+      "has": "eslint --fix .",
+      "also_in": [
+        ".github/workflows/autofix.yml:28"
+      ],
+      "what": "Lints the sources with ESLint and corrects what it can.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "convertx-frontend",
+      "root": ".",
+      "argv": [
+        "bun",
+        "fmt"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:15",
+      "has": "bun fmt",
+      "also_in": [
+        ".github/workflows/autofix.yml:29"
+      ],
+      "what": "Formats the repository, under the name format:prettier.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "convertx-frontend",
+      "root": ".",
+      "argv": [
+        "npm-run-all",
+        "lint:*"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:22",
+      "has": "npm-run-all 'lint:*'",
+      "also_in": [
+        ".github/workflows/check-lint.yml:33"
+      ],
+      "what": "Runs all the lint scripts: types, unused code, ESLint, format and cross-site scripting.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "convertx-frontend",
+      "root": ".",
+      "argv": [
+        "bun",
+        "check"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:23",
+      "has": "bun check",
+      "what": "Checks the types of the sources, under the name lint:tsc.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "convertx-frontend",
+      "root": ".",
+      "argv": [
+        "knip"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:24",
+      "has": "knip",
+      "what": "Looks for unused files, exports and dependencies with knip.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "convertx-frontend",
+      "root": ".",
+      "argv": [
+        "eslint",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:25",
+      "has": "eslint .",
+      "what": "Lints the sources with ESLint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "convertx-frontend",
+      "root": ".",
+      "argv": [
+        "bun",
+        "fmt",
+        "--check"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:26",
+      "has": "bun fmt --check",
+      "what": "Checks the format of the repository without changing it, under the name lint:prettier.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "convertx-frontend",
+      "root": ".",
+      "argv": [
+        "xss-scan"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:27",
+      "has": "xss-scan",
+      "what": "Scans the pages for cross-site scripting defects.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "convertx-frontend",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "autofix-ci/action@c5b2d67aa2274e7b5a18224e8171550871fc7e4a"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/autofix.yml:30",
+      "has": "autofix-ci/action@c5b2d67aa2274e7b5a18224e8171550871fc7e4a",
+      "what": "Commits to the pull request the corrections that the two format scripts have just made.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "convertx-frontend",
+      "root": ".",
+      "argv": [
+        "docker",
+        "buildx",
+        "imagetools",
+        "inspect",
+        "ghcr.io/${{ env.REPO }}:${{ steps.meta.outputs.version }}"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docker-publish.yml:190",
+      "has": "docker buildx imagetools inspect 'ghcr.io/${{ env.REPO }}:${{ steps.meta.outputs.version }}'",
+      "what": "Reads back from the registry the image that the job has just published.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "convertx-frontend",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "ArchieAtkinson/remove-dockertag-action@v0.0"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/remove-docker-tag.yml:18",
+      "has": "ArchieAtkinson/remove-dockertag-action@v0.0",
+      "what": "Deletes the tag master of the image from the GitHub container registry.",
+      "in_daodan": "not measured",
+      "note": "It runs only by hand."
+    },
+    {
+      "kind": "maintains",
+      "unit": "convertx-frontend",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "c4illin/autolabel@main"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/conventional-label.yml:13",
+      "has": "c4illin/autolabel@main",
+      "what": "Labels a pull request by the type written in its title.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -955,7 +1255,7 @@
       "default_in": "src/services/user.ts:16",
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": "mise.toml:5",
           "how": "literal"
         },
@@ -965,7 +1265,7 @@
           "how": "literal"
         },
         {
-          "where": "dockerfile",
+          "where": "config",
           "at": ".devcontainer/devcontainer.json:51",
           "how": "literal"
         },
@@ -1030,9 +1330,14 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/integration/printVersions.test.ts:18",
           "how": "literal"
+        },
+        {
+          "at": "tests/integration/printVersions.test.ts:14",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "Switches on-the-fly dev Tailwind CSS route (non-production) and startup CLI tool version logging (production)."
@@ -1053,7 +1358,7 @@
       "default_in": "src/db/db.ts:53",
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/preload.ts:10",
           "how": "reference"
         }
@@ -1263,7 +1568,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/preload.ts:34",
           "how": "literal"
         }
@@ -1284,7 +1589,13 @@
       "required": false,
       "feature": "extra FFmpeg input flags (e.g. hardware acceleration)",
       "default_in": "src/converters/ffmpeg.ts:902",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "tests/converters/ffmpeg.test.ts:167",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Whitespace-split flags prepended before -i when spawning ffmpeg."
     },
     {
@@ -1303,8 +1614,13 @@
       "default_in": "src/converters/ffmpeg.ts:907",
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": "mise.toml:6",
+          "how": "literal"
+        },
+        {
+          "at": "tests/converters/ffmpeg.test.ts:153",
+          "where": "test",
           "how": "literal"
         }
       ],
@@ -1386,10 +1702,10 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "Dockerfile:92",
+      "read_in": null,
       "required": false,
       "feature": "Calibre QtWebEngine conversions inside containers",
-      "default_in": "Dockerfile:92",
+      "default_in": null,
       "set_in": [
         {
           "where": "dockerfile",
@@ -1402,7 +1718,7 @@
           "how": "literal"
         }
       ],
-      "what": "Passes --no-sandbox to Chromium inside Calibre ebook-convert."
+      "what": "Passes --no-sandbox to the Chromium inside Calibre's ebook-convert. Qt WebEngine, which Calibre uses, reads it."
     },
     {
       "name": "CONVERTX_TEST_ROOT",
@@ -1419,10 +1735,10 @@
         "tests/pages/helpers/app.ts:8"
       ],
       "required": true,
-      "default_in": "tests/preload.ts:11",
+      "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/preload.ts:11",
           "how": "reference"
         }
@@ -1441,7 +1757,7 @@
         ".github/workflows/dockerhub-description.yml:25"
       ],
       "required": true,
-      "default_in": ".github/workflows/docker-publish.yml:14",
+      "default_in": null,
       "set_in": [
         {
           "where": "ci",
@@ -1515,6 +1831,71 @@
         }
       ],
       "what": "GitHub Actions token used to push images and delete tags on ghcr.io."
+    },
+    {
+      "name": "GITHUB_ENV",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".github/workflows/docker-publish.yml:146",
+        ".github/workflows/docker-publish.yml:49",
+        ".github/workflows/docker-publish.yml:56"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "release",
+        "tests"
+      ],
+      "what": "GitHub Actions supplies the file used to export variables to later steps to the cited steps."
+    },
+    {
+      "name": "GITHUB_REPOSITORY",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".github/workflows/docker-publish.yml:146",
+        ".github/workflows/docker-publish.yml:56"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "release",
+        "tests"
+      ],
+      "what": "GitHub Actions supplies the repository owner and name to the cited steps."
+    },
+    {
+      "name": "GITHUB_OUTPUT",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".github/workflows/docker-publish.yml:175"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "release",
+        "tests"
+      ],
+      "what": "GitHub Actions supplies the file used to pass step outputs to subsequent steps or jobs to the cited steps."
+    },
+    {
+      "name": "DOCKER_METADATA_OUTPUT_JSON",
+      "secret": false,
+      "units": [
+        "convertx-frontend"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/docker-publish.yml:181"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Docker metadata action output from which the manifest tags are read by jq."
     }
   ],
   "logins": [
@@ -1557,9 +1938,7 @@
         "env": [],
         "at": "tests/pages/helpers/app.ts:121"
       },
-      "needed_for": [
-        "tests of convertx-frontend"
-      ],
+      "needed_for": [],
       "what": "Unit page tests walk through first-run setup and insert isolated test accounts directly into the temporary SQLite database."
     }
   ],
@@ -1569,12 +1948,6 @@
       "unit": "convertx-frontend",
       "what": "Web app has no real-browser end-to-end UI test suite",
       "why": "tests/client/*.test.ts run client scripts in Happy DOM with mocked fetch/XHR and tests/pages/*.test.ts invoke Elysia app.handle in-process"
-    },
-    {
-      "class": "other_kind",
-      "unit": "convertx-frontend",
-      "what": "format, format:eslint, format:prettier, lint, lint:tsc, lint:knip, lint:eslint, lint:prettier, lint:xss, test:integration:update (package.json:13-32) and CI release/maintenance workflows (check-lint.yml, autofix.yml, docker-publish.yml merge/push, dockerhub-description.yml, remove-docker-tag.yml, conventional-label.yml)",
-      "why": "Linting, formatting, snapshot updating, PR labeling and image publishing commands are outside the five command kinds"
     },
     {
       "class": "secret_in_source",
@@ -1605,6 +1978,12 @@
       "unit": "convertx-frontend",
       "what": "Local .env file variables",
       "why": "Bun loads a local .env automatically at startup (noted in tests/preload.ts:13), but no .env or .env.example file is tracked in the repository"
+    },
+    {
+      "what": "No declared debugger invocation for this checkout.",
+      "why": "Checked tracked editor profiles, task definitions, workflows and setup instructions. Debug builds or logging alone do not declare how to attach a debugger.",
+      "class": "no_debug",
+      "unit": "convertx-frontend"
     }
   ]
 }

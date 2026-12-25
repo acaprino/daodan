@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "graphiql",
   "commit": "7a6311da0c617e7d2759b59036442c6ef26ced3d",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -31,7 +31,8 @@
         ".github/workflows/pr.yml:233",
         ".github/workflows/release.yml:50",
         ".github/workflows/release.yml:112",
-        ".github/workflows/pr-graphql-compat-check.yml:48"
+        ".github/workflows/pr-graphql-compat-check.yml:48",
+        "DEVELOPMENT.md:16"
       ],
       "needs": {
         "tools": [
@@ -213,11 +214,12 @@
       "grade": "dichiarato",
       "declared_in": "package.json:48",
       "has": "\"repo:resolve\": \"node scripts/set-resolution.mts\"",
-      "what": "Rewrites a package resolution across the monorepo manifests for compatibility testing.",
-      "in_daodan": "not measured"
+      "what": "Writes the graphql (or any) version given as argument into the overrides of pnpm-workspace.yaml, for the compatibility runs.",
+      "in_daodan": "not measured",
+      "note": "it stops without a package@version argument (scripts/set-resolution.mts:51); pnpm-workspace.yaml is the only file it changes (scripts/set-resolution.mts:3)"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "graphiql-monorepo",
       "targets": [
         "example-graphiql-cdn"
@@ -247,7 +249,11 @@
         ]
       },
       "what": "Regenerates examples/graphiql-cdn/index.html with the latest published package versions and esm.sh integrity hashes.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "examples/graphiql-cdn/README.md:22"
+      ],
+      "note": "--graphiql-tag selects another npm tag than latest for the GraphiQL packages (.github/scripts/update-cdn-versions.mjs:14); the workflow then opens a pull request with the new page (.github/workflows/update-cdn-example.yml:42); the workflow runs every Monday at 10:00 UTC, by hand and when a GitHub release is out (.github/workflows/update-cdn-example.yml:6)"
     },
     {
       "kind": "prepares",
@@ -373,7 +379,10 @@
         }
       ],
       "what": "Builds the default package set against the matrix graphql version.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "DEVELOPMENT.md:26"
+      ]
     },
     {
       "kind": "builds",
@@ -423,8 +432,24 @@
           }
         ]
       },
-      "what": "Packages .vsix archives for any VS Code extensions included in PUBLISHED_PACKAGES.",
-      "in_daodan": "not measured"
+      "what": "Packages the .vsix archive of each VS Code extension that PUBLISHED_PACKAGES names, by running its vsce:package script; nothing is published by this step.",
+      "in_daodan": "not measured",
+      "targets": [
+        "vscode-graphql",
+        "vscode-graphql-syntax",
+        "vscode-graphql-execution"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/release.yml:50"
+        }
+      ]
     },
     {
       "kind": "builds",
@@ -484,7 +509,10 @@
       "declared_in": "package.json:15",
       "has": "\"build:graphiql\": \"turbo run build --filter=graphiql-e2e...\"",
       "what": "Builds graphiql-e2e and all of its workspace dependencies.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "DEVELOPMENT.md:32"
+      ]
     },
     {
       "kind": "builds",
@@ -503,7 +531,10 @@
       "has": "\"build-bundles\": \"turbo run build-bundles",
       "what": "Builds the esbuild extension bundles for vscode-graphql and vscode-graphql-execution.",
       "note": "prebuild-bundles (package.json:38) cleans existing bundles first",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "DEVELOPMENT.md:155"
+      ]
     },
     {
       "kind": "builds",
@@ -521,7 +552,10 @@
       "declared_in": "package.json:14",
       "has": "\"build-storybook\": \"turbo run build-storybook --filter=@graphiql/react\"",
       "what": "Builds the static Storybook site for @graphiql/react (including history and query builder stories).",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "DEVELOPMENT.md:122"
+      ]
     },
     {
       "kind": "builds",
@@ -558,7 +592,11 @@
       "declared_in": "package.json:22",
       "has": "\"build:rebuild\": \"pnpm build:clean && pnpm build\"",
       "what": "Cleans generated artifacts and runs a full default build.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "with -- --force the build tasks run again instead of coming from the Turbo cache (DEVELOPMENT.md:135)",
+      "also_in": [
+        "DEVELOPMENT.md:129"
+      ]
     },
     {
       "kind": "builds",
@@ -577,7 +615,10 @@
       "has": "\"build:watch\": \"turbo watch build",
       "what": "Watches and rebuilds the default package set on file changes; does not exit.",
       "note": "aliased by watch at package.json:25",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "DEVELOPMENT.md:79"
+      ]
     },
     {
       "kind": "builds",
@@ -596,7 +637,10 @@
       "declared_in": "package.json:24",
       "has": "\"build-demo\": \"turbo run build-demo",
       "what": "Builds and stages the GraphiQL demo app and webpack demos into packages/graphiql.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "DEVELOPMENT.md:161"
+      ]
     },
     {
       "kind": "builds",
@@ -616,7 +660,10 @@
       "declared_in": "package.json:26",
       "has": "\"watch-vscode\": \"turbo watch build-bundles --filter=vscode-graphql...",
       "what": "Watches and rebuilds vscode-graphql and its workspace dependencies; also used as the VS Code preLaunchTask watch-vscode (.vscode/tasks.json:7).",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "DEVELOPMENT.md:86"
+      ]
     },
     {
       "kind": "builds",
@@ -636,7 +683,10 @@
       "declared_in": "package.json:27",
       "has": "\"watch-vscode-exec\": \"turbo watch build-bundles --filter=vscode-graphql-execution...",
       "what": "Watches and rebuilds vscode-graphql-execution and its workspace dependencies; also used as the VS Code preLaunchTask watch-vscode-exec (.vscode/tasks.json:28).",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "DEVELOPMENT.md:87"
+      ]
     },
     {
       "kind": "builds",
@@ -655,7 +705,15 @@
       "declared_in": "packages/cm6-graphql/package.json:12",
       "has": "\"build\": \"pnpm types:check && node build.mjs\"",
       "what": "Type-checks cm6-graphql and builds its Lezer grammar and bundles with @marijn/buildtool.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "commands": [
+          {
+            "name": "build of its workspace dependencies (turbo dependsOn ^build)",
+            "at": "turbo.json:12"
+          }
+        ]
+      }
     },
     {
       "kind": "builds",
@@ -682,7 +740,15 @@
       "declared_in": "packages/codemirror-graphql/package.json:38",
       "has": "\"build\": \"tsc -p tsconfig.json && tsc -p tsconfig.esm.json",
       "what": "Compiles codemirror-graphql to CommonJS and ESM and renames ESM outputs to .esm.js.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "commands": [
+          {
+            "name": "build of its workspace dependencies (turbo dependsOn ^build)",
+            "at": "turbo.json:12"
+          }
+        ]
+      }
     },
     {
       "kind": "builds",
@@ -706,7 +772,15 @@
       "declared_in": "packages/graphiql-e2e/package.json:9",
       "has": "\"build\": \"pnpm types:check && vite build --mode built && node scripts/prepare-dist.mjs\"",
       "what": "Type-checks and builds the demo page with Vite into dist/ and arranges assets under dist/e2e/assets.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "commands": [
+          {
+            "name": "build of its workspace dependencies (turbo dependsOn ^build)",
+            "at": "turbo.json:12"
+          }
+        ]
+      }
     },
     {
       "kind": "builds",
@@ -751,7 +825,15 @@
       "declared_in": "packages/graphiql-plugin-code-exporter/package.json:34",
       "has": "\"build\": \"pnpm types:check && vite build && pnpm postbuild\"",
       "what": "Type-checks, builds the library with Vite, and copies graphiql-code-exporter.d.ts into dist/.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "commands": [
+          {
+            "name": "build of its workspace dependencies (turbo dependsOn ^build)",
+            "at": "turbo.json:12"
+          }
+        ]
+      }
     },
     {
       "kind": "builds",
@@ -768,7 +850,15 @@
       "declared_in": "packages/graphiql-plugin-code-exporter/package.json:33",
       "has": "\"dev\": \"vite build --watch --emptyOutDir=false\"",
       "what": "Rebuilds @graphiql/plugin-code-exporter in watch mode; does not exit.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "commands": [
+          {
+            "name": "build of its workspace dependencies (turbo dependsOn ^build)",
+            "at": "turbo.json:34"
+          }
+        ]
+      }
     },
     {
       "kind": "builds",
@@ -787,7 +877,15 @@
       "declared_in": "packages/graphiql-plugin-collections/package.json:37",
       "has": "\"build\": \"pnpm types:check && vite build\"",
       "what": "Type-checks and builds @graphiql/plugin-collections with Vite.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "commands": [
+          {
+            "name": "build of its workspace dependencies (turbo dependsOn ^build)",
+            "at": "turbo.json:12"
+          }
+        ]
+      }
     },
     {
       "kind": "builds",
@@ -804,7 +902,15 @@
       "declared_in": "packages/graphiql-plugin-collections/package.json:36",
       "has": "\"dev\": \"vite build --watch --emptyOutDir=false\"",
       "what": "Rebuilds @graphiql/plugin-collections in watch mode; does not exit.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "commands": [
+          {
+            "name": "build of its workspace dependencies (turbo dependsOn ^build)",
+            "at": "turbo.json:34"
+          }
+        ]
+      }
     },
     {
       "kind": "builds",
@@ -823,7 +929,15 @@
       "declared_in": "packages/graphiql-plugin-doc-explorer/package.json:37",
       "has": "\"build\": \"pnpm types:check && vite build\"",
       "what": "Type-checks and builds @graphiql/plugin-doc-explorer with Vite.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "commands": [
+          {
+            "name": "build of its workspace dependencies (turbo dependsOn ^build)",
+            "at": "turbo.json:12"
+          }
+        ]
+      }
     },
     {
       "kind": "builds",
@@ -840,7 +954,15 @@
       "declared_in": "packages/graphiql-plugin-doc-explorer/package.json:36",
       "has": "\"dev\": \"vite build --watch --emptyOutDir=false\"",
       "what": "Rebuilds @graphiql/plugin-doc-explorer in watch mode; does not exit.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "commands": [
+          {
+            "name": "build of its workspace dependencies (turbo dependsOn ^build)",
+            "at": "turbo.json:34"
+          }
+        ]
+      }
     },
     {
       "kind": "builds",
@@ -856,7 +978,15 @@
       "declared_in": "packages/graphiql-plugin-doc-explorer/package.json:38",
       "has": "\"build-storybook\": \"storybook build\"",
       "what": "Builds the static Storybook for @graphiql/plugin-doc-explorer.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "commands": [
+          {
+            "name": "build of the package and of its workspace dependencies (turbo dependsOn build)",
+            "at": "turbo.json:30"
+          }
+        ]
+      }
     },
     {
       "kind": "builds",
@@ -875,7 +1005,15 @@
       "declared_in": "packages/graphiql-plugin-history/package.json:36",
       "has": "\"build\": \"pnpm types:check && vite build\"",
       "what": "Type-checks and builds @graphiql/plugin-history with Vite.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "commands": [
+          {
+            "name": "build of its workspace dependencies (turbo dependsOn ^build)",
+            "at": "turbo.json:12"
+          }
+        ]
+      }
     },
     {
       "kind": "builds",
@@ -892,7 +1030,15 @@
       "declared_in": "packages/graphiql-plugin-history/package.json:35",
       "has": "\"dev\": \"vite build --watch --emptyOutDir=false\"",
       "what": "Rebuilds @graphiql/plugin-history in watch mode; does not exit.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "commands": [
+          {
+            "name": "build of its workspace dependencies (turbo dependsOn ^build)",
+            "at": "turbo.json:34"
+          }
+        ]
+      }
     },
     {
       "kind": "builds",
@@ -911,7 +1057,15 @@
       "declared_in": "packages/graphiql-plugin-query-builder/package.json:38",
       "has": "\"build\": \"pnpm types:check && vite build\"",
       "what": "Type-checks and builds @graphiql/plugin-query-builder with Vite.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "commands": [
+          {
+            "name": "build of its workspace dependencies (turbo dependsOn ^build)",
+            "at": "turbo.json:12"
+          }
+        ]
+      }
     },
     {
       "kind": "builds",
@@ -928,7 +1082,15 @@
       "declared_in": "packages/graphiql-plugin-query-builder/package.json:37",
       "has": "\"dev\": \"vite build --watch --emptyOutDir=false\"",
       "what": "Rebuilds @graphiql/plugin-query-builder in watch mode; does not exit.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "commands": [
+          {
+            "name": "build of its workspace dependencies (turbo dependsOn ^build)",
+            "at": "turbo.json:34"
+          }
+        ]
+      }
     },
     {
       "kind": "builds",
@@ -944,7 +1106,15 @@
       "declared_in": "packages/graphiql-plugin-query-builder/package.json:41",
       "has": "\"build-storybook\": \"storybook build\"",
       "what": "Builds the static Storybook for @graphiql/plugin-query-builder.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "commands": [
+          {
+            "name": "build of the package and of its workspace dependencies (turbo dependsOn build)",
+            "at": "turbo.json:30"
+          }
+        ]
+      }
     },
     {
       "kind": "builds",
@@ -963,7 +1133,15 @@
       "declared_in": "packages/graphiql-react/package.json:44",
       "has": "\"build\": \"pnpm types:check && vite build\"",
       "what": "Type-checks and builds @graphiql/react with Vite and declaration output.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "commands": [
+          {
+            "name": "build of its workspace dependencies (turbo dependsOn ^build)",
+            "at": "turbo.json:12"
+          }
+        ]
+      }
     },
     {
       "kind": "builds",
@@ -980,7 +1158,18 @@
       "declared_in": "packages/graphiql-react/package.json:43",
       "has": "\"dev\": \"vite build --watch --emptyOutDir=false\"",
       "what": "Rebuilds @graphiql/react in watch mode; does not exit.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "commands": [
+          {
+            "name": "build of its workspace dependencies (turbo dependsOn ^build)",
+            "at": "turbo.json:34"
+          }
+        ]
+      },
+      "also_in": [
+        "packages/graphiql-react/README.md:234"
+      ]
     },
     {
       "kind": "builds",
@@ -996,7 +1185,15 @@
       "declared_in": "packages/graphiql-react/package.json:45",
       "has": "\"build-storybook\": \"storybook build\"",
       "what": "Builds the static Storybook site for @graphiql/react, @graphiql/plugin-history, and @graphiql/plugin-query-builder.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "commands": [
+          {
+            "name": "build of the package and of its workspace dependencies (turbo dependsOn build)",
+            "at": "turbo.json:30"
+          }
+        ]
+      }
     },
     {
       "kind": "builds",
@@ -1048,7 +1245,15 @@
       "declared_in": "packages/graphiql/package.json:42",
       "has": "\"build\": \"pnpm types:check && vite build\"",
       "what": "Type-checks and builds the graphiql package with Vite.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "commands": [
+          {
+            "name": "build of its workspace dependencies (turbo dependsOn ^build)",
+            "at": "turbo.json:12"
+          }
+        ]
+      }
     },
     {
       "kind": "builds",
@@ -1069,7 +1274,15 @@
       "declared_in": "packages/graphql-language-service-cli/package.json:28",
       "has": "\"build\": \"tsc -p tsconfig.json && tsc -p tsconfig.esm.json\"",
       "what": "Compiles graphql-language-service-cli to CommonJS and ESM.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "commands": [
+          {
+            "name": "build of its workspace dependencies (turbo dependsOn ^build)",
+            "at": "turbo.json:12"
+          }
+        ]
+      }
     },
     {
       "kind": "builds",
@@ -1090,7 +1303,15 @@
       "declared_in": "packages/graphql-language-service-server/package.json:34",
       "has": "\"build\": \"tsc -p tsconfig.json && tsc -p tsconfig.esm.json\"",
       "what": "Compiles graphql-language-service-server to CommonJS and ESM.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "commands": [
+          {
+            "name": "build of its workspace dependencies (turbo dependsOn ^build)",
+            "at": "turbo.json:12"
+          }
+        ]
+      }
     },
     {
       "kind": "builds",
@@ -1132,7 +1353,15 @@
       "declared_in": "packages/monaco-graphql/package.json:72",
       "has": "\"build\": \"tsc -p tsconfig.json && tsc -p tsconfig.esm.json\"",
       "what": "Compiles monaco-graphql and its web worker to CommonJS and ESM.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "commands": [
+          {
+            "name": "build of its workspace dependencies (turbo dependsOn ^build)",
+            "at": "turbo.json:12"
+          }
+        ]
+      }
     },
     {
       "kind": "builds",
@@ -1148,7 +1377,15 @@
       "declared_in": "packages/vscode-graphql/package.json:174",
       "has": "\"build\": \"tsc -p tsconfig.json\"",
       "what": "Compiles vscode-graphql TypeScript sources into dist/.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "commands": [
+          {
+            "name": "build of its workspace dependencies (turbo dependsOn ^build)",
+            "at": "turbo.json:12"
+          }
+        ]
+      }
     },
     {
       "kind": "builds",
@@ -1163,7 +1400,6 @@
       "declared_in": "packages/vscode-graphql/package.json:177",
       "has": "\"compile\": \"node esbuild\"",
       "what": "Bundles the VS Code extension and its IPC/stdio language server entrypoints into out/.",
-      "note": "also invoked via build-bundles at packages/vscode-graphql/package.json:178",
       "in_daodan": "not measured"
     },
     {
@@ -1182,8 +1418,8 @@
       "needs": {
         "commands": [
           {
-            "name": "pnpm compile (bundles out/)",
-            "at": "packages/vscode-graphql/package.json:177"
+            "name": "vscode:prepublish, which vsce package runs by itself to bundle out/",
+            "at": "packages/vscode-graphql/package.json:176"
           }
         ]
       },
@@ -1219,7 +1455,6 @@
       "declared_in": "packages/vscode-graphql-execution/package.json:87",
       "has": "\"compile\": \"node esbuild.js\"",
       "what": "Bundles vscode-graphql-execution into out/extension.js.",
-      "note": "also invoked via build-bundles at packages/vscode-graphql-execution/package.json:88",
       "in_daodan": "not measured"
     },
     {
@@ -1256,7 +1491,10 @@
       "declared_in": "packages/vscode-graphql-syntax/package.json:165",
       "has": "\"vsce:package\": \"vsce package --no-dependencies\"",
       "what": "Packages the vscode-graphql-syntax TextMate grammar .vsix archive.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "packages/vscode-graphql-syntax/README.md:36"
+      ]
     },
     {
       "kind": "builds",
@@ -1274,7 +1512,10 @@
       "declared_in": "examples/cm6-graphql-legacy-parcel/package.json:9",
       "has": "\"build\": \"parcel build src/index.html --public-url /\"",
       "what": "Builds the legacy CodeMirror Parcel example into dist/.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "examples/cm6-graphql-legacy-parcel/README.md:21"
+      ]
     },
     {
       "kind": "builds",
@@ -1292,7 +1533,10 @@
       "declared_in": "examples/cm6-graphql-parcel/package.json:9",
       "has": "\"build\": \"parcel build src/index.html --public-url /\"",
       "what": "Builds the CodeMirror 6 Parcel example into dist/.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "examples/cm6-graphql-parcel/README.md:17"
+      ]
     },
     {
       "kind": "builds",
@@ -1312,7 +1556,10 @@
       "declared_in": "examples/cm6-graphql-parcel/package.json:10",
       "has": "\"build-demo\": \"pnpm build && node -e",
       "what": "Builds the CodeMirror 6 Parcel example and copies dist/ into packages/graphiql/cm6/dist.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "examples/cm6-graphql-parcel/README.md:18"
+      ]
     },
     {
       "kind": "builds",
@@ -1344,7 +1591,10 @@
       "declared_in": "examples/graphiql-nextjs/package.json:8",
       "has": "\"build\": \"next build --webpack\"",
       "what": "Builds the standalone GraphiQL Next.js example with Webpack.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "examples/graphiql-nextjs/README.md:20"
+      ]
     },
     {
       "kind": "builds",
@@ -1359,7 +1609,18 @@
       "declared_in": "examples/graphiql-vite-react-router/package.json:9",
       "has": "\"build\": \"react-router build\"",
       "what": "Builds the GraphiQL React Router example into dist/.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "commands": [
+          {
+            "name": "build of its workspace dependencies (turbo dependsOn ^build)",
+            "at": "turbo.json:12"
+          }
+        ]
+      },
+      "also_in": [
+        "examples/graphiql-vite-react-router/README.md:42"
+      ]
     },
     {
       "kind": "builds",
@@ -1374,7 +1635,18 @@
       "declared_in": "examples/graphiql-vite/package.json:18",
       "has": "\"build\": \"vite build\"",
       "what": "Builds the GraphiQL Vite example into dist/.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "commands": [
+          {
+            "name": "build of its workspace dependencies (turbo dependsOn ^build)",
+            "at": "turbo.json:12"
+          }
+        ]
+      },
+      "also_in": [
+        "examples/graphiql-vite/README.md:9"
+      ]
     },
     {
       "kind": "builds",
@@ -1388,7 +1660,15 @@
       "declared_in": "examples/graphiql-webpack/package.json:8",
       "has": "\"build\": \"webpack-cli\"",
       "what": "Builds the GraphiQL webpack example bundle into dist/.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "commands": [
+          {
+            "name": "build of its workspace dependencies (turbo dependsOn ^build)",
+            "at": "turbo.json:12"
+          }
+        ]
+      }
     },
     {
       "kind": "builds",
@@ -1428,7 +1708,15 @@
       "declared_in": "examples/monaco-graphql-nextjs/package.json:12",
       "has": "\"build\": \"next build --webpack\"",
       "what": "Builds the Monaco GraphQL Next.js example with Webpack.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "commands": [
+          {
+            "name": "build of its workspace dependencies (turbo dependsOn ^build)",
+            "at": "turbo.json:12"
+          }
+        ]
+      }
     },
     {
       "kind": "builds",
@@ -1443,7 +1731,15 @@
       "declared_in": "examples/monaco-graphql-react-vite/package.json:21",
       "has": "\"build\": \"vite build\"",
       "what": "Builds the Monaco GraphQL Vite example into dist/.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "commands": [
+          {
+            "name": "build of its workspace dependencies (turbo dependsOn ^build)",
+            "at": "turbo.json:12"
+          }
+        ]
+      }
     },
     {
       "kind": "builds",
@@ -1459,7 +1755,15 @@
       "declared_in": "examples/monaco-graphql-webpack/package.json:8",
       "has": "\"build\": \"cross-env NODE_ENV=production webpack-cli\"",
       "what": "Builds the Monaco GraphQL webpack example in production mode.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "commands": [
+          {
+            "name": "build of its workspace dependencies (turbo dependsOn ^build)",
+            "at": "turbo.json:12"
+          }
+        ]
+      }
     },
     {
       "kind": "builds",
@@ -1585,7 +1889,10 @@
         }
       ],
       "what": "Runs the script tests and all package Vitest suites against each matrix graphql version.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "DEVELOPMENT.md:97"
+      ]
     },
     {
       "kind": "tests",
@@ -1629,8 +1936,16 @@
       "declared_in": "package.json:51",
       "has": "\"test:scripts\": \"node --test scripts/*.spec.mts\"",
       "inside": "package.json:50",
-      "what": "Runs the repository maintenance and workflow tests under scripts/.",
-      "in_daodan": "not measured"
+      "what": "Runs the tests of the repository scripts, workflows and Babel configuration, and those of vscode-graphql-execution: its HTTP fallback, its bundled WebSocket transport and its remote schema loading.",
+      "in_daodan": "not measured",
+      "targets": [
+        "vscode-graphql-execution"
+      ],
+      "evidence": [
+        "scripts/fetch-fallback.spec.mts:8",
+        "scripts/websocket-transport.spec.mts:83",
+        "scripts/execution-config.spec.mts:10"
+      ]
     },
     {
       "kind": "tests",
@@ -1667,7 +1982,21 @@
         }
       ],
       "what": "Packs workspace libraries and verifies they install and resolve cleanly in consumer fixtures across Node 22 and 24.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "graphiql",
+        "@graphiql/toolkit",
+        "codemirror-graphql",
+        "monaco-graphql",
+        "graphql-language-service",
+        "graphql-language-service-server",
+        "graphql-language-service-cli",
+        "@graphiql/react",
+        "@graphiql/plugin-collections",
+        "@graphiql/plugin-doc-explorer",
+        "@graphiql/plugin-history",
+        "@graphiql/plugin-query-builder"
+      ]
     },
     {
       "kind": "tests",
@@ -1689,10 +2018,31 @@
             "name": "pnpm build",
             "at": ".github/workflows/pr.yml:105"
           }
+        ],
+        "services": [
+          {
+            "name": "npm registry",
+            "at": "scripts/check-package-consumers.mts:125"
+          }
         ]
       },
-      "what": "Verifies packed workspace tarballs against ESM, CJS, and TypeScript consumer fixtures.",
-      "in_daodan": "not measured"
+      "what": "Packs with npm pack the seven packages the script lists and the workspace packages they depend on and installs the tarballs in a temporary project for each pair of React 18.3.1 or 19.3.1 and GraphQL 16.14.2 or 17.0.2, then type-checks it, runs it and calls the graphql-lsp CLI.",
+      "in_daodan": "not measured",
+      "targets": [
+        "graphiql",
+        "@graphiql/toolkit",
+        "codemirror-graphql",
+        "monaco-graphql",
+        "graphql-language-service",
+        "graphql-language-service-server",
+        "graphql-language-service-cli",
+        "@graphiql/react",
+        "@graphiql/plugin-collections",
+        "@graphiql/plugin-doc-explorer",
+        "@graphiql/plugin-history",
+        "@graphiql/plugin-query-builder"
+      ],
+      "note": "cm6-graphql and @graphiql/plugin-code-exporter are neither listed nor a dependency of the others, so they are not packed (scripts/check-package-consumers.mts:19)"
     },
     {
       "kind": "tests",
@@ -1751,7 +2101,8 @@
       "targets": [
         "graphiql",
         "@graphiql/react",
-        "@graphiql/toolkit"
+        "@graphiql/toolkit",
+        "test-server"
       ]
     },
     {
@@ -1869,7 +2220,10 @@
       "has": "\"e2e:built\": \"pnpm build:graphiql && pnpm --filter graphiql-e2e e2e:built\"",
       "what": "Builds GraphiQL and runs the Cypress E2E suite against the built demo on port 8080.",
       "note": "aliased by e2e at package.json:29",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "DEVELOPMENT.md:117"
+      ]
     },
     {
       "kind": "tests",
@@ -1896,7 +2250,10 @@
       "declared_in": "package.json:31",
       "has": "\"e2e:source\": \"pnpm build:graphiql && pnpm --filter graphiql-e2e e2e:source\"",
       "what": "Builds GraphiQL and runs the Cypress E2E suite against the Vite dev server on port 5173.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "DEVELOPMENT.md:120"
+      ]
     },
     {
       "kind": "tests",
@@ -1924,7 +2281,10 @@
       "declared_in": "package.json:28",
       "has": "\"cypress-open\": \"pnpm build:graphiql && pnpm --filter graphiql-e2e cypress-open\"",
       "what": "Builds GraphiQL, starts the source dev servers, and opens the interactive Cypress runner.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "DEVELOPMENT.md:120"
+      ]
     },
     {
       "kind": "tests",
@@ -1959,7 +2319,8 @@
       "targets": [
         "graphiql",
         "@graphiql/react",
-        "@graphiql/toolkit"
+        "@graphiql/toolkit",
+        "test-server"
       ]
     },
     {
@@ -1987,8 +2348,17 @@
       "targets": [
         "graphiql",
         "@graphiql/react",
-        "@graphiql/toolkit"
-      ]
+        "@graphiql/toolkit",
+        "test-server"
+      ],
+      "needs": {
+        "commands": [
+          {
+            "name": "pnpm build:graphiql",
+            "at": "package.json:31"
+          }
+        ]
+      }
     },
     {
       "kind": "tests",
@@ -2012,7 +2382,15 @@
       "declared_in": "packages/graphiql-e2e/package.json:20",
       "has": "\"cypress-open\": \"start-server-and-test start:source",
       "what": "Starts the source dev servers and opens the interactive Cypress UI.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "commands": [
+          {
+            "name": "pnpm build:graphiql",
+            "at": "package.json:28"
+          }
+        ]
+      }
     },
     {
       "kind": "tests",
@@ -2160,7 +2538,15 @@
       "declared_in": "packages/cm6-graphql/package.json:14",
       "has": "\"test\": \"vitest run\"",
       "what": "Runs the cm6-graphql Vitest suite.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "commands": [
+          {
+            "name": "build of the package and of its workspace dependencies (turbo dependsOn build)",
+            "at": "turbo.json:44"
+          }
+        ]
+      }
     },
     {
       "kind": "tests",
@@ -2178,7 +2564,15 @@
       "has": "\"test\": \"vitest run\"",
       "configured_in": "packages/codemirror-graphql/vitest.config.mts:1",
       "what": "Runs the codemirror-graphql Vitest suite in jsdom.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "commands": [
+          {
+            "name": "build of the package and of its workspace dependencies (turbo dependsOn build)",
+            "at": "turbo.json:44"
+          }
+        ]
+      }
     },
     {
       "kind": "tests",
@@ -2196,7 +2590,15 @@
       "has": "\"test\": \"vitest run\"",
       "configured_in": "packages/graphiql-plugin-collections/vitest.config.mts:6",
       "what": "Runs the @graphiql/plugin-collections Vitest suite in jsdom.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "commands": [
+          {
+            "name": "build of the package and of its workspace dependencies (turbo dependsOn build)",
+            "at": "turbo.json:44"
+          }
+        ]
+      }
     },
     {
       "kind": "tests",
@@ -2214,7 +2616,15 @@
       "has": "\"test\": \"vitest run\"",
       "configured_in": "packages/graphiql-plugin-doc-explorer/vitest.config.mts:5",
       "what": "Runs the @graphiql/plugin-doc-explorer Vitest suite in jsdom.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "commands": [
+          {
+            "name": "build of the package and of its workspace dependencies (turbo dependsOn build)",
+            "at": "turbo.json:44"
+          }
+        ]
+      }
     },
     {
       "kind": "tests",
@@ -2232,7 +2642,15 @@
       "has": "\"test\": \"vitest run\"",
       "configured_in": "packages/graphiql-plugin-history/vitest.config.mts:5",
       "what": "Runs the @graphiql/plugin-history Vitest suite in jsdom.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "commands": [
+          {
+            "name": "build of the package and of its workspace dependencies (turbo dependsOn build)",
+            "at": "turbo.json:44"
+          }
+        ]
+      }
     },
     {
       "kind": "tests",
@@ -2250,7 +2668,15 @@
       "has": "\"test\": \"vitest run\"",
       "configured_in": "packages/graphiql-plugin-query-builder/vitest.config.mts:5",
       "what": "Runs the @graphiql/plugin-query-builder Vitest suite in jsdom.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "commands": [
+          {
+            "name": "build of the package and of its workspace dependencies (turbo dependsOn build)",
+            "at": "turbo.json:44"
+          }
+        ]
+      }
     },
     {
       "kind": "tests",
@@ -2276,6 +2702,10 @@
           {
             "name": "playwright install --with-deps chromium",
             "at": ".github/workflows/pr.yml:83"
+          },
+          {
+            "name": "build of the package and of its workspace dependencies (turbo dependsOn build)",
+            "at": "turbo.json:44"
           }
         ]
       },
@@ -2299,7 +2729,15 @@
       "has": "\"test\": \"vitest run\"",
       "configured_in": "packages/graphiql-toolkit/vitest.config.mts:1",
       "what": "Runs the @graphiql/toolkit Vitest suite in jsdom.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "commands": [
+          {
+            "name": "build of the package (turbo dependsOn build)",
+            "at": "turbo.json:44"
+          }
+        ]
+      }
     },
     {
       "kind": "tests",
@@ -2317,7 +2755,15 @@
       "has": "\"test\": \"vitest run\"",
       "configured_in": "packages/graphiql/vitest.config.mts:5",
       "what": "Runs the graphiql Vitest suite in jsdom.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "commands": [
+          {
+            "name": "build of the package and of its workspace dependencies (turbo dependsOn build)",
+            "at": "turbo.json:44"
+          }
+        ]
+      }
     },
     {
       "kind": "tests",
@@ -2335,7 +2781,15 @@
       "has": "\"test\": \"vitest run\"",
       "configured_in": "packages/graphql-language-service-cli/vitest.config.mts:1",
       "what": "Runs the graphql-language-service-cli Vitest suite.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "commands": [
+          {
+            "name": "build of the package and of its workspace dependencies (turbo dependsOn build)",
+            "at": "turbo.json:44"
+          }
+        ]
+      }
     },
     {
       "kind": "tests",
@@ -2353,7 +2807,15 @@
       "has": "\"test\": \"vitest run\"",
       "configured_in": "packages/graphql-language-service-server/vitest.config.mts:1",
       "what": "Runs the graphql-language-service-server Vitest suite.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "commands": [
+          {
+            "name": "build of the package and of its workspace dependencies (turbo dependsOn build)",
+            "at": "turbo.json:44"
+          }
+        ]
+      }
     },
     {
       "kind": "tests",
@@ -2371,7 +2833,15 @@
       "has": "\"test\": \"vitest run\"",
       "configured_in": "packages/graphql-language-service/vitest.config.mts:1",
       "what": "Runs the graphql-language-service Vitest suite.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "commands": [
+          {
+            "name": "build of the package (turbo dependsOn build)",
+            "at": "turbo.json:44"
+          }
+        ]
+      }
     },
     {
       "kind": "tests",
@@ -2389,7 +2859,15 @@
       "has": "\"test\": \"vitest run\"",
       "configured_in": "packages/monaco-graphql/vitest.config.mts:1",
       "what": "Runs the monaco-graphql Vitest suite.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "commands": [
+          {
+            "name": "build of the package and of its workspace dependencies (turbo dependsOn build)",
+            "at": "turbo.json:44"
+          }
+        ]
+      }
     },
     {
       "kind": "tests",
@@ -2407,7 +2885,11 @@
       "has": "\"test\": \"vitest run\"",
       "configured_in": "packages/vscode-graphql-syntax/vitest.config.mts:1",
       "what": "Runs the vscode-graphql-syntax TextMate grammar Vitest suite.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "packages/vscode-graphql-syntax/README.md:34"
+      ],
+      "note": "pnpm test -- -u writes the snapshots again (packages/vscode-graphql-syntax/README.md:34)"
     },
     {
       "kind": "starts",
@@ -2442,6 +2924,9 @@
       "in_daodan": "not measured",
       "targets": [
         "graphiql-e2e"
+      ],
+      "also_in": [
+        "DEVELOPMENT.md:54"
       ]
     },
     {
@@ -2466,7 +2951,10 @@
       "targets": [
         "example-graphiql-vite"
       ],
-      "whole_system": true
+      "whole_system": true,
+      "also_in": [
+        "DEVELOPMENT.md:62"
+      ]
     },
     {
       "kind": "starts",
@@ -2517,7 +3005,10 @@
       "targets": [
         "@graphiql/react"
       ],
-      "whole_system": true
+      "whole_system": true,
+      "also_in": [
+        "DEVELOPMENT.md:122"
+      ]
     },
     {
       "kind": "starts",
@@ -2548,7 +3039,15 @@
       "surface": "web",
       "what": "Starts the Express GraphQL test server on port 8080 and the Vite demo dev server on port 5173 together.",
       "note": "also invoked by dev at packages/graphiql-e2e/package.json:11",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "commands": [
+          {
+            "name": "build of its workspace dependencies (turbo dependsOn ^build of dev)",
+            "at": "turbo.json:34"
+          }
+        ]
+      }
     },
     {
       "kind": "starts",
@@ -2649,7 +3148,15 @@
       "port_in": "packages/graphiql-react/package.json:46",
       "surface": "web",
       "what": "Starts the @graphiql/react Storybook dev server (including history and query builder stories) on port 6006.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "commands": [
+          {
+            "name": "build of the package and of its workspace dependencies (turbo dependsOn build)",
+            "at": "turbo.json:24"
+          }
+        ]
+      }
     },
     {
       "kind": "starts",
@@ -2670,7 +3177,15 @@
       "port_in": "packages/graphiql-plugin-doc-explorer/package.json:39",
       "surface": "web",
       "what": "Starts the @graphiql/plugin-doc-explorer Storybook dev server on port 6007.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "commands": [
+          {
+            "name": "build of the package and of its workspace dependencies (turbo dependsOn build)",
+            "at": "turbo.json:24"
+          }
+        ]
+      }
     },
     {
       "kind": "starts",
@@ -2691,7 +3206,15 @@
       "port_in": "packages/graphiql-plugin-query-builder/package.json:40",
       "surface": "web",
       "what": "Starts the @graphiql/plugin-query-builder Storybook dev server on port 6007.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "commands": [
+          {
+            "name": "build of the package and of its workspace dependencies (turbo dependsOn build)",
+            "at": "turbo.json:24"
+          }
+        ]
+      }
     },
     {
       "kind": "starts",
@@ -2715,9 +3238,10 @@
           }
         ]
       },
-      "what": "Runs the graphql-lsp CLI entrypoint (subcommands: server, validate, autocomplete, outline).",
-      "note": "use graphql-lsp server -m stream for stdio LSP mode (packages/graphql-language-service-cli/README.md:83)",
-      "in_daodan": "not measured"
+      "what": "Starts the language server over standard input and output, as the README configures it in an editor.",
+      "note": "without -m the server uses Node IPC, and with -m socket it connects to the port given with -p (packages/graphql-language-service-cli/src/cli.ts:89, packages/graphql-language-service-server/src/startServer.ts:112). README.md:99 also writes graphql-lsp server --schema=localhost:3000, but the CLI parses strictly and its option is --schemaPath (src/cli.ts:33, src/cli.ts:101); the same program also has the commands validate, autocomplete and outline, which answer once and exit (packages/graphql-language-service-cli/src/cli.ts:41)",
+      "in_daodan": "not measured",
+      "from_docs": true
     },
     {
       "kind": "starts",
@@ -2738,7 +3262,10 @@
       "port_in": "examples/cm6-graphql-legacy-parcel/package.json:8",
       "surface": "web",
       "what": "Starts the Parcel dev server for the legacy CodeMirror example on port 8080.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "examples/cm6-graphql-legacy-parcel/README.md:18"
+      ]
     },
     {
       "kind": "starts",
@@ -2759,7 +3286,10 @@
       "port_in": "examples/cm6-graphql-parcel/package.json:8",
       "surface": "web",
       "what": "Starts the Parcel dev server for the CodeMirror 6 example on port 8080.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "examples/cm6-graphql-parcel/README.md:14"
+      ]
     },
     {
       "kind": "starts",
@@ -2803,7 +3333,10 @@
       "port_in": "examples/graphiql-nextjs/README.md:12",
       "surface": "web",
       "what": "Starts the Next.js development server for the standalone GraphiQL example on port 3000.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "examples/graphiql-nextjs/README.md:9"
+      ]
     },
     {
       "kind": "starts",
@@ -2830,7 +3363,10 @@
         ]
       },
       "what": "Starts the production Next.js server for the standalone GraphiQL example on port 3000.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "examples/graphiql-nextjs/README.md:21"
+      ]
     },
     {
       "kind": "starts",
@@ -2851,7 +3387,18 @@
       "port_in": "examples/graphiql-vite-react-router/package.json:10",
       "surface": "web",
       "what": "Starts the React Router Vite development server on port 4000.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "commands": [
+          {
+            "name": "build of its workspace dependencies (turbo dependsOn ^build)",
+            "at": "turbo.json:34"
+          }
+        ]
+      },
+      "also_in": [
+        "examples/graphiql-vite-react-router/README.md:41"
+      ]
     },
     {
       "kind": "starts",
@@ -2894,7 +3441,19 @@
       "port": null,
       "surface": "web",
       "what": "Starts the Vite development server for the GraphiQL Vite example.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "commands": [
+          {
+            "name": "build of its workspace dependencies (turbo dependsOn ^build)",
+            "at": "turbo.json:34"
+          }
+        ]
+      },
+      "also_in": [
+        "examples/graphiql-vite/README.md:7"
+      ],
+      "note": "pnpm dev --force when the dependency cache is stale (examples/graphiql-vite/README.md:12)"
     },
     {
       "kind": "starts",
@@ -2920,7 +3479,10 @@
         ]
       },
       "what": "Previews the built GraphiQL Vite example.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "examples/graphiql-vite/README.md:10"
+      ]
     },
     {
       "kind": "starts",
@@ -2942,7 +3504,10 @@
       "port_in": "examples/graphiql-webpack/webpack.config.js:26",
       "surface": "web",
       "what": "Starts the webpack dev server with HMR for the GraphiQL webpack example on port 8080.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "examples/graphiql-webpack/README.md:16"
+      ]
     },
     {
       "kind": "starts",
@@ -2961,7 +3526,28 @@
       "port": null,
       "surface": "web",
       "what": "Starts the Next.js development server for the Monaco GraphQL example.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install"
+          ],
+          "declared_in": "examples/monaco-graphql-nextjs/README.md:23"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "build"
+          ],
+          "declared_in": "examples/monaco-graphql-nextjs/README.md:23"
+        }
+      ],
+      "also_in": [
+        "examples/monaco-graphql-nextjs/README.md:24"
+      ]
     },
     {
       "kind": "starts",
@@ -3004,7 +3590,28 @@
       "port": null,
       "surface": "web",
       "what": "Starts the Vite development server for the Monaco GraphQL Vite example.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install"
+          ],
+          "declared_in": "examples/monaco-graphql-react-vite/README.md:15"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "build"
+          ],
+          "declared_in": "examples/monaco-graphql-react-vite/README.md:15"
+        }
+      ],
+      "also_in": [
+        "examples/monaco-graphql-react-vite/README.md:16"
+      ]
     },
     {
       "kind": "starts",
@@ -3050,7 +3657,10 @@
       "port": null,
       "surface": "web",
       "what": "Starts the webpack dev server for the Monaco GraphQL webpack example.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "examples/monaco-graphql-webpack/README.md:7"
+      ]
     },
     {
       "kind": "debug",
@@ -3078,8 +3688,13 @@
         "preLaunchTask": "watch-vscode"
       },
       "what": "Launches VS Code Extension Development Host with vscode-graphql after watch-vscode bundles it.",
-      "note": "enabling vscode-graphql.debug also passes --nolazy --inspect=localhost:6009 to the language server child process (packages/vscode-graphql/src/extension.ts:35)",
-      "in_daodan": "not measured"
+      "note": "6009 is the inspector port of the language server child process: with the vscode-graphql.debug setting on, a debug session starts it with --nolazy --inspect=localhost:6009",
+      "in_daodan": "not measured",
+      "port": 6009,
+      "port_in": "packages/vscode-graphql/src/extension.ts:35",
+      "also_in": [
+        "packages/vscode-graphql/README.md:197"
+      ]
     },
     {
       "kind": "debug",
@@ -3265,6 +3880,1302 @@
       "why": "React Router Vite SSR dev server runs on Node.js and attaches the V8 inspector via NODE_OPTIONS=--inspect.",
       "what": "Starts the GraphiQL React Router SSR dev server with the Node.js V8 inspector attached.",
       "in_daodan": "not measured"
+    },
+    {
+      "unit": "graphiql-monorepo",
+      "kind": "deploys",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "build",
+        "&&",
+        "pnpm",
+        "build-bundles",
+        "&&",
+        "pnpm",
+        "changeset",
+        "publish"
+      ],
+      "declared_in": "package.json:45",
+      "has": "\"release\": \"pnpm build && pnpm build-bundles && pnpm changeset publish\"",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "what": "Builds the packages and the extension bundles, then publishes to npm every public workspace package whose version is not there yet; changesets also tags the private VS Code extensions (.changeset/config.json:20).",
+      "shell": true,
+      "also_in": [
+        ".github/workflows/release.yml:61"
+      ],
+      "targets": [
+        "cm6-graphql",
+        "codemirror-graphql",
+        "graphiql",
+        "@graphiql/plugin-code-exporter",
+        "@graphiql/plugin-collections",
+        "@graphiql/plugin-doc-explorer",
+        "@graphiql/plugin-history",
+        "@graphiql/plugin-query-builder",
+        "@graphiql/react",
+        "@graphiql/toolkit",
+        "graphql-language-service",
+        "graphql-language-service-cli",
+        "graphql-language-service-server",
+        "monaco-graphql"
+      ],
+      "note": "a maintenance branch must add --tag latest-<major> to changeset publish by hand (RELEASING.md:12)"
+    },
+    {
+      "unit": "graphiql-monorepo",
+      "kind": "deploys",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "dlx",
+        "pkg-pr-new",
+        "publish",
+        "--comment=off",
+        "./packages/*"
+      ],
+      "declared_in": ".github/workflows/pr.yml:221",
+      "has": "pnpm dlx pkg-pr-new publish",
+      "source": "ci",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "what": "Publishes a preview build of the packages to pkg.pr.new for each commit of a pull request, after the build, lint, Vitest and Cypress jobs; no token is passed.",
+      "targets": [
+        "cm6-graphql",
+        "codemirror-graphql",
+        "graphiql",
+        "@graphiql/plugin-code-exporter",
+        "@graphiql/plugin-collections",
+        "@graphiql/plugin-doc-explorer",
+        "@graphiql/plugin-history",
+        "@graphiql/plugin-query-builder",
+        "@graphiql/react",
+        "@graphiql/toolkit",
+        "graphql-language-service",
+        "graphql-language-service-cli",
+        "graphql-language-service-server",
+        "monaco-graphql"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/pr.yml:215"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "build",
+            "--output-logs=new-only"
+          ],
+          "declared_in": ".github/workflows/pr.yml:220"
+        }
+      ]
+    },
+    {
+      "unit": "graphiql-monorepo",
+      "kind": "deploys",
+      "root": ".",
+      "argv": [
+        "node",
+        "scripts/release-vscode.mts",
+        "attach"
+      ],
+      "declared_in": ".github/workflows/release.yml:79",
+      "has": "node scripts/release-vscode.mts attach",
+      "source": "ci",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "what": "Uploads the .vsix file of each released extension to the GitHub Release of its tag with gh release upload.",
+      "targets": [
+        "vscode-graphql",
+        "vscode-graphql-syntax",
+        "vscode-graphql-execution"
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "GH_TOKEN",
+            "at": ".github/workflows/release.yml:77"
+          },
+          {
+            "name": "PUBLISHED_PACKAGES",
+            "at": ".github/workflows/release.yml:78"
+          }
+        ],
+        "tools": [
+          {
+            "name": "gh",
+            "at": "scripts/release-vscode.mts:92"
+          }
+        ],
+        "commands": [
+          {
+            "name": "node scripts/release-vscode.mts build",
+            "at": ".github/workflows/release.yml:72"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/release.yml:50"
+        }
+      ]
+    },
+    {
+      "kind": "deploys",
+      "unit": "graphiql-monorepo",
+      "root": ".",
+      "argv": [
+        "node",
+        "scripts/release-vscode.mts",
+        "publish-vsce"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:100",
+      "has": "command: publish-vsce",
+      "also_in": [
+        ".github/workflows/release.yml:129"
+      ],
+      "targets": [
+        "vscode-graphql",
+        "vscode-graphql-syntax",
+        "vscode-graphql-execution"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/release.yml:112"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "VSCE_PAT",
+            "at": ".github/workflows/release.yml:126"
+          },
+          {
+            "name": "PUBLISHED_PACKAGES",
+            "at": ".github/workflows/release.yml:128"
+          }
+        ],
+        "commands": [
+          {
+            "name": "node scripts/release-vscode.mts build",
+            "at": ".github/workflows/release.yml:72"
+          }
+        ]
+      },
+      "what": "Publishes the .vsix files built by the release job to the Visual Studio Marketplace, only on main and only when one of the three VS Code extensions was released.",
+      "in_daodan": "not measured",
+      "note": "the job runs when the published packages hold a name that begins with vscode-graphql (.github/workflows/release.yml:65, .github/workflows/release.yml:92) and downloads the .vsix files the release job uploaded (.github/workflows/release.yml:114)"
+    },
+    {
+      "kind": "deploys",
+      "unit": "graphiql-monorepo",
+      "root": ".",
+      "argv": [
+        "node",
+        "scripts/release-vscode.mts",
+        "publish-ovsx"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:102",
+      "has": "command: publish-ovsx",
+      "also_in": [
+        ".github/workflows/release.yml:129"
+      ],
+      "targets": [
+        "vscode-graphql",
+        "vscode-graphql-syntax",
+        "vscode-graphql-execution"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/release.yml:112"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "OVSX_PAT",
+            "at": ".github/workflows/release.yml:127"
+          },
+          {
+            "name": "PUBLISHED_PACKAGES",
+            "at": ".github/workflows/release.yml:128"
+          }
+        ],
+        "commands": [
+          {
+            "name": "node scripts/release-vscode.mts build",
+            "at": ".github/workflows/release.yml:72"
+          }
+        ]
+      },
+      "what": "Publishes the .vsix files built by the release job to the Open VSX Registry, only on main and only when one of the three VS Code extensions was released.",
+      "in_daodan": "not measured",
+      "note": "the job runs when the published packages hold a name that begins with vscode-graphql (.github/workflows/release.yml:65, .github/workflows/release.yml:92) and downloads the .vsix files the release job uploaded (.github/workflows/release.yml:114)"
+    },
+    {
+      "kind": "builds",
+      "unit": "vscode-graphql-execution",
+      "root": "packages/vscode-graphql-execution",
+      "argv": [
+        "pnpm",
+        "compile"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/vscode-graphql-execution/package.json:88",
+      "has": "\"build-bundles\": \"pnpm compile\"",
+      "what": "Runs compile under the task name Turbo calls (package.json:17), to bundle the extension into out/.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "vscode-graphql",
+      "root": "packages/vscode-graphql",
+      "argv": [
+        "pnpm",
+        "compile"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/vscode-graphql/package.json:178",
+      "has": "\"build-bundles\": \"pnpm compile\"",
+      "what": "Runs compile under the task name Turbo calls (package.json:17), to bundle the extension into out/.",
+      "in_daodan": "not measured",
+      "needs": {
+        "commands": [
+          {
+            "name": "build of the extension and of its workspace dependencies (turbo dependsOn build)",
+            "at": "turbo.json:16"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "changesets/action@v2",
+        "job": "release",
+        "step": 6,
+        "version-script": "pnpm ci:version",
+        "publish-script": "pnpm release"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:57",
+      "has": "changesets/action@v2",
+      "what": "On main and the *.x.x branches, opens or updates the version pull request while changesets are pending, otherwise runs pnpm release to publish to npm and creates the GitHub Releases.",
+      "in_daodan": "not measured",
+      "targets": [
+        "cm6-graphql",
+        "codemirror-graphql",
+        "graphiql",
+        "@graphiql/plugin-code-exporter",
+        "@graphiql/plugin-collections",
+        "@graphiql/plugin-doc-explorer",
+        "@graphiql/plugin-history",
+        "@graphiql/plugin-query-builder",
+        "@graphiql/react",
+        "@graphiql/toolkit",
+        "graphql-language-service",
+        "graphql-language-service-cli",
+        "graphql-language-service-server",
+        "monaco-graphql"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/release.yml:50"
+        }
+      ],
+      "note": "no npm token is set: the job asks for id-token: write to use trusted publishing (.github/workflows/release.yml:32) and runs in the deploy environment (.github/workflows/release.yml:18)"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "root": ".",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "netlify.toml:4",
+      "has": "publish = \"packages/graphiql\"",
+      "whole_system": true,
+      "launcher": {
+        "tool": "netlify",
+        "type": "site",
+        "publish": "packages/graphiql"
+      },
+      "needs": {
+        "commands": [
+          {
+            "name": "pnpm build && pnpm build-bundles && pnpm build-docs && pnpm build-demo",
+            "at": "netlify.toml:7"
+          }
+        ]
+      },
+      "note": "packages/graphiql/README.md:43 says that each pull request also gets a preview deployment; the rest of the trigger is in the Netlify site settings; the demo is at graphiql-test.netlify.com and follows the main branch (packages/graphiql/README.md:38, packages/graphiql/README.md:40)",
+      "what": "Netlify publishes the packages/graphiql folder, with the staged demos and the API documentation, as the demo site.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "vscode-graphql",
+      "root": "packages/vscode-graphql",
+      "argv": [
+        "npm",
+        "run",
+        "compile",
+        "--",
+        "--minify"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/vscode-graphql/package.json:176",
+      "has": "\"vscode:prepublish\": \"npm run compile -- --minify\"",
+      "what": "Bundles the extension and its language server entry points minified; vsce package runs this hook before it archives the .vsix.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "cm6-graphql",
+      "root": "packages/cm6-graphql",
+      "argv": [
+        "tsc",
+        "--noEmit",
+        "&&",
+        "node",
+        "build.mjs"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/cm6-graphql/package.json:13",
+      "has": "\"prepack\": \"tsc --noEmit && node build.mjs\"",
+      "what": "Type-checks and builds cm6-graphql when the package is packed or published.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "monaco-graphql",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "exec",
+        "turbo",
+        "run",
+        "build",
+        "--filter=monaco-graphql..."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "DEVELOPMENT.md:38",
+      "has": "turbo run build --filter=monaco-graphql...",
+      "from_docs": true,
+      "what": "Builds one package and its workspace dependencies, shown on monaco-graphql.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "example-monaco-graphql-react-vite",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "exec",
+        "turbo",
+        "run",
+        "build",
+        "--filter=example-monaco-graphql-react-vite..."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "DEVELOPMENT.md:46",
+      "has": "turbo run build --filter=example-monaco-graphql-react-vite...",
+      "from_docs": true,
+      "what": "Builds the Monaco Vite example and its workspace dependencies: the default build leaves the Monaco examples out.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "monaco-graphql",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "build:watch",
+        "--",
+        "--filter=monaco-graphql..."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "DEVELOPMENT.md:76",
+      "has": "pnpm run build:watch -- --filter=monaco-graphql...",
+      "from_docs": true,
+      "what": "Watches and rebuilds monaco-graphql and its workspace dependencies; does not exit.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "exec",
+        "turbo",
+        "watch",
+        "dev",
+        "--filter=example-monaco-graphql-react-vite"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "DEVELOPMENT.md:70",
+      "has": "turbo watch dev --filter=example-monaco-graphql-react-vite",
+      "from_docs": true,
+      "whole_system": true,
+      "interface": "Monaco GraphQL Vite example",
+      "port": null,
+      "surface": "web",
+      "targets": [
+        "example-monaco-graphql-react-vite"
+      ],
+      "what": "Builds the workspace dependencies and starts the Monaco GraphQL Vite example dev server through Turbo.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "cm6-graphql",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "exec",
+        "turbo",
+        "run",
+        "test",
+        "--filter=cm6-graphql"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "DEVELOPMENT.md:103",
+      "has": "turbo run test --filter=cm6-graphql",
+      "from_docs": true,
+      "runner": "vitest",
+      "scope": "unit",
+      "what": "Runs one package's Vitest suite after the builds it needs, shown on cm6-graphql.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "graphql-language-service",
+      "root": "packages/graphql-language-service",
+      "argv": [
+        "ts-node",
+        "benchmark/index.ts"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/graphql-language-service/package.json:54",
+      "has": "\"benchmark\": \"ts-node benchmark/index.ts\"",
+      "runner": "benchmark",
+      "what": "Benchmark of the online parser on two GraphQL fixtures, a kitchen-sink document and the GitHub schema.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "graphiql-monorepo",
+      "root": ".",
+      "argv": [
+        "node",
+        "scripts/check-pnpm-lockfile.mts"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:8",
+      "has": "node scripts/check-pnpm-lockfile.mts",
+      "also_in": [
+        ".github/workflows/pr.yml:50"
+      ],
+      "what": "Checks the pnpm lock file with the project's own script.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "graphiql-monorepo",
+      "root": ".",
+      "argv": [
+        "turbo",
+        "run",
+        "types:check",
+        "&&",
+        "tsc",
+        "--noEmit",
+        "-p",
+        "scripts/tsconfig.json"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:9",
+      "has": "turbo run types:check && tsc --noEmit -p scripts/tsconfig.json",
+      "what": "Checks the types of every package and of the scripts of the repository.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "graphiql-monorepo",
+      "root": ".",
+      "argv": [
+        "node",
+        "scripts/clean.mts",
+        "--bundles"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:18",
+      "has": "node scripts/clean.mts --bundles",
+      "also_in": [
+        "package.json:38"
+      ],
+      "what": "Deletes the out and bundle folders of all the packages and examples, those of the VS Code extensions included, and the old bundle folders of packages/graphiql.",
+      "in_daodan": "not measured",
+      "note": "It also runs by itself before build-bundles."
+    },
+    {
+      "kind": "maintains",
+      "unit": "graphiql-monorepo",
+      "root": ".",
+      "argv": [
+        "node",
+        "scripts/clean.mts"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:21",
+      "has": "node scripts/clean.mts",
+      "also_in": [
+        "package.json:19"
+      ],
+      "what": "Deletes the build output of the packages.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "graphiql-monorepo",
+      "root": ".",
+      "argv": [
+        "oxlint",
+        "--max-warnings=0",
+        "--ignore-path",
+        ".eslintignore"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:32",
+      "has": "oxlint --max-warnings=0 --ignore-path .eslintignore",
+      "also_in": [
+        ".github/workflows/pr.yml:141"
+      ],
+      "what": "Lints the repository with oxlint; a warning is a failure.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "graphiql-monorepo",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "lint-fix",
+        "&&",
+        "pnpm",
+        "format",
+        "&&",
+        "pnpm",
+        "svgo"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:33",
+      "has": "pnpm lint-fix && pnpm format && pnpm svgo",
+      "what": "Fixes the lint findings, formats the files and optimizes the SVG images.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "graphiql-monorepo",
+      "root": ".",
+      "argv": [
+        "jsgl",
+        "--local",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:34",
+      "has": "jsgl --local .",
+      "also_in": [
+        ".github/workflows/pr.yml:235"
+      ],
+      "what": "Checks the licences of the dependencies.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "graphiql-monorepo",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "oxlint",
+        "&&",
+        "pnpm",
+        "format-check",
+        "&&",
+        "pnpm",
+        "lint-cspell"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:35",
+      "has": "pnpm oxlint && pnpm format-check && pnpm lint-cspell",
+      "what": "Lints the repository and checks its format and its spelling.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "graphiql-monorepo",
+      "root": ".",
+      "argv": [
+        "cspell",
+        "--unique",
+        "--no-progress",
+        "--no-must-find-files"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:36",
+      "has": "cspell --unique --no-progress --no-must-find-files",
+      "also_in": [
+        ".github/workflows/pr.yml:37"
+      ],
+      "what": "Checks the spelling with cspell.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "graphiql-monorepo",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "oxlint",
+        "--fix"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:37",
+      "has": "pnpm oxlint --fix",
+      "what": "Lints the repository with oxlint and fixes what it can.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "tests",
+      "unit": "graphiql-monorepo",
+      "root": ".",
+      "argv": [
+        "./scripts/prepublish.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:39",
+      "has": "./scripts/prepublish.sh",
+      "runner": "vitest",
+      "what": "Before a publication refuses to go on outside CI, then lints, builds and runs the tests and the end-to-end tests.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "graphiql-monorepo",
+      "root": ".",
+      "argv": [
+        "oxfmt",
+        "--write",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:40",
+      "has": "oxfmt --write .",
+      "what": "Formats the repository with oxfmt.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "graphiql-monorepo",
+      "root": ".",
+      "argv": [
+        "oxfmt",
+        "--check",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:41",
+      "has": "oxfmt --check .",
+      "also_in": [
+        ".github/workflows/pr.yml:51"
+      ],
+      "what": "Checks the format of the repository with oxfmt.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "graphiql-monorepo",
+      "root": ".",
+      "argv": [
+        "svgo",
+        "--pretty",
+        "--indent",
+        "2",
+        "--eol",
+        "lf",
+        "--final-newline",
+        "-r",
+        "-f",
+        ".",
+        "--exclude",
+        "node_modules"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:42",
+      "has": "svgo --pretty --indent 2 --eol lf --final-newline -r -f . --exclude node_modules",
+      "what": "Optimizes and formats all the SVG images of the repository.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "graphiql-monorepo",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "svgo",
+        "&&",
+        "git",
+        "diff",
+        "--exit-code",
+        "--",
+        "*.svg"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:43",
+      "has": "pnpm svgo && git diff --exit-code -- '*.svg'",
+      "also_in": [
+        ".github/workflows/pr.yml:52"
+      ],
+      "what": "Optimizes the SVG images and fails when one of them changes.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "graphiql-monorepo",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "changeset",
+        "version",
+        "&&",
+        "pnpm",
+        "install",
+        "--no-frozen-lockfile",
+        "&&",
+        "pnpm",
+        "build",
+        "&&",
+        "pnpm",
+        "fix"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:44",
+      "has": "pnpm changeset version && pnpm install --no-frozen-lockfile && pnpm build && pnpm fix",
+      "also_in": [
+        ".github/workflows/release.yml:59"
+      ],
+      "what": "Moves the versions and the changelogs of the packages and refreshes the lock file, then builds and formats the repository.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "graphiql-monorepo",
+      "root": ".",
+      "argv": [
+        "manypkg",
+        "check"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:46",
+      "has": "manypkg check",
+      "what": "Checks that the manifests of the packages agree with each other.",
+      "in_daodan": "not measured",
+      "note": "repo:fix is the form that corrects them."
+    },
+    {
+      "kind": "checks",
+      "unit": "graphiql-monorepo",
+      "root": ".",
+      "argv": [
+        "manypkg",
+        "fix"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:47",
+      "has": "manypkg fix",
+      "what": "Corrects the manifests of the packages that do not agree with each other.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "maintains",
+      "unit": "graphiql-monorepo",
+      "root": ".",
+      "argv": [
+        "wgutils",
+        "agenda",
+        "gen"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:53",
+      "has": "wgutils agenda gen",
+      "what": "Writes the agenda of the working group meetings.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "graphiql-monorepo",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "dedupe",
+        "--check"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/pr.yml:65",
+      "has": "pnpm dedupe --check",
+      "what": "Checks that the lock file has no dependency that could be shared.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "cm6-graphql",
+      "root": "packages/cm6-graphql",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/cm6-graphql/package.json:11",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "codemirror-graphql",
+      "root": "packages/codemirror-graphql",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/codemirror-graphql/package.json:37",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "graphiql-e2e",
+      "root": "packages/graphiql-e2e",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/graphiql-e2e/package.json:8",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the end-to-end test package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@graphiql/plugin-code-exporter",
+      "root": "packages/graphiql-plugin-code-exporter",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/graphiql-plugin-code-exporter/package.json:32",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the plugin.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@graphiql/plugin-code-exporter",
+      "root": "packages/graphiql-plugin-code-exporter",
+      "argv": [
+        "cp",
+        "src/graphiql-code-exporter.d.ts",
+        "dist/graphiql-code-exporter.d.ts"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/graphiql-plugin-code-exporter/package.json:35",
+      "has": "cp src/graphiql-code-exporter.d.ts dist/graphiql-code-exporter.d.ts",
+      "what": "Copies the hand-written type declarations of the plugin into its build output.",
+      "in_daodan": "not measured",
+      "note": "The build script runs it."
+    },
+    {
+      "kind": "checks",
+      "unit": "@graphiql/plugin-collections",
+      "root": "packages/graphiql-plugin-collections",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/graphiql-plugin-collections/package.json:35",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the plugin.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@graphiql/plugin-doc-explorer",
+      "root": "packages/graphiql-plugin-doc-explorer",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/graphiql-plugin-doc-explorer/package.json:35",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the plugin.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@graphiql/plugin-history",
+      "root": "packages/graphiql-plugin-history",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/graphiql-plugin-history/package.json:34",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the plugin.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@graphiql/plugin-query-builder",
+      "root": "packages/graphiql-plugin-query-builder",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/graphiql-plugin-query-builder/package.json:36",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the plugin.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@graphiql/react",
+      "root": "packages/graphiql-react",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/graphiql-react/package.json:42",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@graphiql/toolkit",
+      "root": "packages/graphiql-toolkit",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/graphiql-toolkit/package.json:22",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "graphiql",
+      "root": "packages/graphiql",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/graphiql/package.json:41",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "graphql-language-service-cli",
+      "root": "packages/graphql-language-service-cli",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/graphql-language-service-cli/package.json:29",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "graphql-language-service-server",
+      "root": "packages/graphql-language-service-server",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/graphql-language-service-server/package.json:36",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "graphql-language-service",
+      "root": "packages/graphql-language-service",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/graphql-language-service/package.json:53",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "monaco-graphql",
+      "root": "packages/monaco-graphql",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/monaco-graphql/package.json:73",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "vscode-graphql",
+      "root": "packages/vscode-graphql",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/vscode-graphql/package.json:175",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the extension.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "vscode-graphql",
+      "root": "packages/vscode-graphql",
+      "argv": [
+        "export",
+        "$(cat .envrc | xargs)"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/vscode-graphql/package.json:180",
+      "has": "export $(cat .envrc | xargs)",
+      "what": "Exports the variables of the local file .envrc, but only in the shell that runs this script, which ends at once.",
+      "in_daodan": "not measured",
+      "note": "The shell of the person does not get the variables, and no other script of the package calls it."
+    },
+    {
+      "kind": "checks",
+      "unit": "vscode-graphql-execution",
+      "root": "packages/vscode-graphql-execution",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/vscode-graphql-execution/package.json:86",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the extension.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "vscode-graphql-syntax",
+      "root": "packages/vscode-graphql-syntax",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/vscode-graphql-syntax/package.json:164",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the extension.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "example-cm6-graphql-legacy-parcel",
+      "root": "examples/cm6-graphql-legacy-parcel",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/cm6-graphql-legacy-parcel/package.json:10",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the example.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "example-cm6-graphql-parcel",
+      "root": "examples/cm6-graphql-parcel",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/cm6-graphql-parcel/package.json:11",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the example.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "example-graphiql-nextjs",
+      "root": "examples/graphiql-nextjs",
+      "argv": [
+        "next",
+        "typegen",
+        "&&",
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/graphiql-nextjs/package.json:6",
+      "has": "next typegen && tsc --noEmit",
+      "what": "Checks the types of the example, after Next.js generates its own types.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "example-monaco-graphql-nextjs",
+      "root": "examples/monaco-graphql-nextjs",
+      "argv": [
+        "next",
+        "typegen",
+        "&&",
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/monaco-graphql-nextjs/package.json:10",
+      "has": "next typegen && tsc --noEmit",
+      "what": "Checks the types of the example, after Next.js generates its own types.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -3376,7 +5287,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/pr-graphql-compat-check.yml:70",
+      "read_in": null,
       "required": false,
       "feature": "excluding Cypress specs on GraphQL 16",
       "default_in": null,
@@ -3387,7 +5298,7 @@
           "how": "literal"
         }
       ],
-      "what": "Cypress override used in the GraphQL 16 regression job to skip incremental-delivery.cy.ts."
+      "what": "Cypress override used in the GraphQL 16 regression job to skip incremental-delivery.cy.ts. Cypress reads it."
     },
     {
       "name": "NODE_ENV",
@@ -3467,14 +5378,20 @@
         "graphiql-monorepo"
       ],
       "used_for": [
-        "builds"
+        "tests"
       ],
       "read_in": "babel.config.js:7",
       "required": false,
       "feature": "ESM Babel output",
       "default_in": null,
-      "set_in": [],
-      "what": "Switches babel.config.js from CommonJS to un-transpiled ES modules targeting current Node."
+      "set_in": [
+        {
+          "where": "test",
+          "at": "scripts/babel-config.spec.mts:21",
+          "how": "literal"
+        }
+      ],
+      "what": "Switches babel.config.js from CommonJS to un-transpiled ES modules targeting current Node. No build script of the repository runs Babel with this file: only the test scripts/babel-config.spec.mts sets the variable."
     },
     {
       "name": "CDN",
@@ -3483,14 +5400,20 @@
         "graphiql-monorepo"
       ],
       "used_for": [
-        "builds"
+        "tests"
       ],
       "read_in": "babel.config.js:12",
       "required": false,
       "feature": "UMD Babel output",
       "default_in": null,
-      "set_in": [],
-      "what": "Switches babel.config.js to UMD module output."
+      "set_in": [
+        {
+          "where": "test",
+          "at": "scripts/babel-config.spec.mts:21",
+          "how": "literal"
+        }
+      ],
+      "what": "Switches babel.config.js to UMD module output. No build script of the repository runs Babel with this file: only the test scripts/babel-config.spec.mts sets the variable."
     },
     {
       "name": "USE_IMPORT",
@@ -3499,14 +5422,25 @@
         "@graphiql/toolkit"
       ],
       "used_for": [
-        "tests"
+        "builds"
       ],
       "read_in": "packages/graphiql-toolkit/src/create-fetcher/lib.ts:258",
       "required": false,
       "feature": "CJS require fallback for graphql-ws",
       "default_in": null,
-      "set_in": [],
-      "what": "When set to false, loads graphql-ws with require() instead of dynamic import()."
+      "set_in": [
+        {
+          "where": "config",
+          "at": "packages/graphiql-toolkit/tsup.config.ts:18",
+          "how": "literal"
+        },
+        {
+          "where": "config",
+          "at": "packages/graphiql-toolkit/tsup.config.ts:26",
+          "how": "literal"
+        }
+      ],
+      "what": "Replaced by tsup while it builds: true in the ESM output and false in the CommonJS one, which then loads graphql-ws with require() instead of a dynamic import()."
     },
     {
       "name": "PNPM_FLAGS",
@@ -3516,7 +5450,7 @@
         "prepares",
         "builds"
       ],
-      "read_in": "netlify.toml:8",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3526,7 +5460,7 @@
           "how": "literal"
         }
       ],
-      "what": "Passes --frozen-lockfile to Netlify's build image when installing dependencies."
+      "what": "Passes --frozen-lockfile to Netlify's build image when installing dependencies. Netlify's build reads it."
     },
     {
       "name": "CI",
@@ -3542,6 +5476,22 @@
       "default_in": null,
       "set_in": [],
       "what": "Guard checked by scripts/prepublish.sh so npm publish runs only inside CI."
+    },
+    {
+      "name": "npm_config_argv",
+      "secret": false,
+      "units": [
+        "graphiql-monorepo"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": "scripts/prepublish.sh:4",
+      "required": false,
+      "feature": "leaving the prepublish checks out",
+      "default_in": null,
+      "set_in": [],
+      "what": "The prepublish script expects the original command line of the package manager in it, to leave before its checks; no file of the project sets it."
     },
     {
       "name": "PUBLISHED_PACKAGES",
@@ -3638,12 +5588,98 @@
         }
       ],
       "what": "Personal access token for publishing VS Code extensions to Open VSX Registry."
+    },
+    {
+      "name": "GITHUB_TOKEN",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": [
+        ".github/workflows/release.yml:77",
+        ".github/workflows/update-cdn-example.yml:44"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:77",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/update-cdn-example.yml:44",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "Token GitHub Actions creates for the run: the release workflow passes it as GH_TOKEN, and the CDN example workflow uses it to open its pull request."
+    },
+    {
+      "name": "OPEN_VSX_TOKEN",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/release.yml:127",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:127",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "Name of the repository secret that the release workflow passes to the script as OVSX_PAT."
+    },
+    {
+      "name": "GITHUB_OUTPUT",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release",
+        "prepares"
+      ],
+      "read_in": [
+        ".github/workflows/release.yml:66",
+        ".github/workflows/update-cdn-example.yml:35",
+        ".github/workflows/update-cdn-example.yml:37"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "File GitHub Actions gives a step for its outputs: the release workflow writes there whether an extension was published, and the CDN example workflow whether the page changed."
+    },
+    {
+      "name": "GRAPHQL_NO_NAME_WARNING",
+      "secret": false,
+      "units": [
+        "graphql-language-service-cli"
+      ],
+      "used_for": [
+        "starts",
+        "debug"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "packages/graphql-language-service-cli/bin/graphql.js:11",
+          "where": "code",
+          "how": "literal"
+        }
+      ],
+      "what": "Set by the start file of the command line for its own process, before it loads the CLI; by its name it silences a warning about names. No line of the repository reads it: only a dependency could, and which one is not established."
     }
   ],
   "logins": [
     {
       "interface": "Monaco GraphQL webpack example",
-      "unit": null,
+      "unit": "example-monaco-graphql-webpack",
       "external": "GitHub GraphQL API",
       "method": "external provider",
       "at": "examples/monaco-graphql-webpack/src/index.ts:308",
@@ -3653,9 +5689,99 @@
         "env": []
       },
       "needed_for": [
-        "GitHub token in the Monaco example"
+        "GitHub token in the Monaco example",
+        "Schema and operation work in the Monaco example"
       ],
       "what": "GitHub OAuth login via Netlify's OAuth client that stores a GitHub token in localStorage under ghapi before rendering the Monaco editor."
+    },
+    {
+      "interface": null,
+      "unit": null,
+      "external": "npm registry",
+      "method": "external provider",
+      "at": ".github/workflows/release.yml:32",
+      "has": "id-token: write",
+      "account": {
+        "from": "external",
+        "env": []
+      },
+      "needed_for": [
+        "Package and extension release"
+      ],
+      "what": "Trusted publishing: npm accepts the OIDC identity of the release workflow, and no npm token is stored."
+    },
+    {
+      "interface": null,
+      "unit": "graphiql-monorepo",
+      "external": "Visual Studio Marketplace",
+      "method": "token",
+      "at": "scripts/release-vscode.mts:108",
+      "has": "publishVSIX(path, { pat",
+      "account": {
+        "from": "external",
+        "env": [
+          "VSCE_PAT"
+        ]
+      },
+      "needed_for": [
+        "Package and extension release"
+      ],
+      "what": "Personal access token of the extension publisher, passed to vsce."
+    },
+    {
+      "interface": null,
+      "unit": "graphiql-monorepo",
+      "external": "Open VSX Registry",
+      "method": "token",
+      "at": "scripts/release-vscode.mts:120",
+      "has": "pat,",
+      "account": {
+        "from": "external",
+        "env": [
+          "OVSX_PAT"
+        ]
+      },
+      "needed_for": [
+        "Package and extension release"
+      ],
+      "what": "Personal access token of the extension publisher, passed to ovsx."
+    },
+    {
+      "interface": null,
+      "unit": "graphiql-monorepo",
+      "external": "GitHub Releases",
+      "method": "token",
+      "at": "scripts/release-vscode.mts:93",
+      "has": "'release', 'upload'",
+      "account": {
+        "from": "external",
+        "env": [
+          "GH_TOKEN"
+        ],
+        "at": ".github/workflows/release.yml:77"
+      },
+      "needed_for": [
+        "Package and extension release"
+      ],
+      "what": "Token GitHub Actions gives to the run, which the gh command reads to upload the .vsix files."
+    },
+    {
+      "interface": null,
+      "unit": null,
+      "external": "GitHub pull requests",
+      "method": "token",
+      "at": ".github/workflows/update-cdn-example.yml:44",
+      "has": "token: ${{ secrets.GITHUB_TOKEN }}",
+      "account": {
+        "from": "external",
+        "env": [
+          "GITHUB_TOKEN"
+        ]
+      },
+      "needed_for": [
+        "CDN example refresh"
+      ],
+      "what": "Token GitHub Actions gives to the run, used to push the branch and open the pull request with the new page."
     }
   ],
   "gaps": [
@@ -3681,13 +5807,7 @@
       "class": "no_tests",
       "unit": "vscode-graphql",
       "what": "no test script and no test files",
-      "why": "packages/vscode-graphql contains no automated test suite"
-    },
-    {
-      "class": "no_tests",
-      "unit": "vscode-graphql-execution",
-      "what": "no test script and no test files",
-      "why": "packages/vscode-graphql-execution contains no automated test suite"
+      "why": "packages/vscode-graphql has no spec or test file and no test script, and no test under scripts/ loads it; the language server it starts is tested in its own package"
     },
     {
       "class": "no_ui_tests",
@@ -3757,153 +5877,123 @@
     },
     {
       "class": "other_kind",
-      "unit": "graphiql-monorepo",
-      "what": "check:lockfile, types:check, build-bundles-clean, build-clean, build:clean, prebuild-bundles, oxlint, fix, license-check, lint, lint-cspell, lint-fix, prepublishOnly, format, format-check, svgo, svgo-check, ci:version, release, repo:lint, repo:fix, gen-agenda; CI: pnpm dedupe --check, pnpm dlx pkg-pr-new publish, node scripts/release-vscode.mts attach/publish-vsce/publish-ovsx",
-      "why": "lint, format, type checking, lockfile/licence checks, cleanup, agenda generation, and release/publishing commands"
-    },
-    {
-      "class": "other_kind",
-      "unit": "cm6-graphql",
-      "what": "types:check, prepack",
-      "why": "type checking and npm pack lifecycle hook"
-    },
-    {
-      "class": "other_kind",
       "unit": "codemirror-graphql",
-      "what": "types:check",
-      "why": "type checking"
-    },
-    {
-      "class": "other_kind",
-      "unit": "graphiql-e2e",
-      "what": "types:check",
-      "why": "type checking"
-    },
-    {
-      "class": "other_kind",
-      "unit": "@graphiql/plugin-code-exporter",
-      "what": "types:check, postbuild",
-      "why": "type checking and postbuild copy step"
-    },
-    {
-      "class": "other_kind",
-      "unit": "@graphiql/plugin-collections",
-      "what": "types:check",
-      "why": "type checking"
-    },
-    {
-      "class": "other_kind",
-      "unit": "@graphiql/plugin-doc-explorer",
-      "what": "types:check",
-      "why": "type checking"
-    },
-    {
-      "class": "other_kind",
-      "unit": "@graphiql/plugin-history",
-      "what": "types:check",
-      "why": "type checking"
-    },
-    {
-      "class": "other_kind",
-      "unit": "@graphiql/plugin-query-builder",
-      "what": "types:check",
-      "why": "type checking"
-    },
-    {
-      "class": "other_kind",
-      "unit": "@graphiql/react",
-      "what": "types:check",
-      "why": "type checking"
-    },
-    {
-      "class": "other_kind",
-      "unit": "@graphiql/toolkit",
-      "what": "types:check",
-      "why": "type checking"
-    },
-    {
-      "class": "other_kind",
-      "unit": "graphiql",
-      "what": "types:check",
-      "why": "type checking"
-    },
-    {
-      "class": "other_kind",
-      "unit": "graphql-language-service-cli",
-      "what": "types:check",
-      "why": "type checking"
-    },
-    {
-      "class": "other_kind",
-      "unit": "graphql-language-service-server",
-      "what": "types:check",
-      "why": "type checking"
-    },
-    {
-      "class": "other_kind",
-      "unit": "graphql-language-service",
-      "what": "types:check, benchmark",
-      "why": "type checking and benchmark script"
-    },
-    {
-      "class": "other_kind",
-      "unit": "monaco-graphql",
-      "what": "types:check",
-      "why": "type checking"
-    },
-    {
-      "class": "other_kind",
-      "unit": "vscode-graphql",
-      "what": "types:check, vscode:prepublish, env:source",
-      "why": "type checking, VS Code marketplace prepublish hook, and local .envrc shell helper"
-    },
-    {
-      "class": "other_kind",
-      "unit": "vscode-graphql-execution",
-      "what": "types:check",
-      "why": "type checking"
-    },
-    {
-      "class": "other_kind",
-      "unit": "vscode-graphql-syntax",
-      "what": "types:check",
-      "why": "type checking"
-    },
-    {
-      "class": "other_kind",
-      "unit": "example-cm6-graphql-legacy-parcel",
-      "what": "types:check",
-      "why": "type checking"
-    },
-    {
-      "class": "other_kind",
-      "unit": "example-cm6-graphql-parcel",
-      "what": "types:check",
-      "why": "type checking"
-    },
-    {
-      "class": "other_kind",
-      "unit": "example-graphiql-nextjs",
-      "what": "types:check",
-      "why": "type checking"
-    },
-    {
-      "class": "other_kind",
-      "unit": "example-monaco-graphql-nextjs",
-      "what": "types:check",
-      "why": "type checking"
+      "what": "resources/checkgit.sh",
+      "why": "The script asks before a release outside an up-to-date main, but no script, workflow or page of the project gives a command that runs it."
     },
     {
       "class": "outside_repository",
       "unit": "netlify-function",
       "what": "Netlify site deployment and functions directory configuration",
-      "why": "netlify.toml does not set a functions directory and deploy triggers/secrets live in Netlify's site settings outside the repository"
+      "why": "netlify.toml names no functions directory, and functions/ is not Netlify's default; the build contexts and any site variable or secret are in the Netlify site settings. The repository only says that the demo follows the main branch (packages/graphiql/README.md:38) and that each pull request gets a preview (packages/graphiql/README.md:43)"
     },
     {
       "class": "outside_repository",
       "unit": "example-monaco-graphql-webpack",
-      "what": "Netlify OAuth provider setup for GitHub login",
-      "why": "site_id 46a6b3c8-992f-4623-9a76-f1bd5d40505c and its GitHub OAuth app credentials live in Netlify's dashboard outside the repository"
+      "what": "Netlify site of the live demo and its GitHub OAuth provider",
+      "why": "the site id at examples/monaco-graphql-webpack/src/index.ts:12 names a Netlify site whose GitHub OAuth app and credentials are kept in Netlify's dashboard; the live demo of the example is at monaco-graphql.netlify.com (examples/monaco-graphql-webpack/README.md:3), and no file of the repository says how that site is built"
+    },
+    {
+      "class": "no_tests",
+      "unit": "netlify-function",
+      "what": "no test of the Netlify function",
+      "why": "no spec or test file and no script names functions/graphql.ts; Cypress uses the Express test server, which only shares its schema and execute modules"
+    },
+    {
+      "class": "not_started",
+      "unit": "netlify-function",
+      "what": "the Netlify function is not started locally",
+      "why": "functions/package.json has no scripts and no file names netlify dev; the local GraphQL endpoint is the Express test server"
+    },
+    {
+      "class": "no_tests",
+      "unit": "example-cm6-graphql-legacy-parcel",
+      "what": "no tests of the example",
+      "why": "its folder has no spec or test file and its package.json has no test script; the test script of the root selects ./packages/* only (package.json:50)"
+    },
+    {
+      "class": "no_tests",
+      "unit": "example-cm6-graphql-parcel",
+      "what": "no tests of the example",
+      "why": "its folder has no spec or test file and its package.json has no test script; the test script of the root selects ./packages/* only (package.json:50)"
+    },
+    {
+      "class": "no_tests",
+      "unit": "example-graphiql-cdn",
+      "what": "no tests of the example",
+      "why": "its folder has no spec or test file and its package.json has no test script; the test script of the root selects ./packages/* only (package.json:50)"
+    },
+    {
+      "class": "no_tests",
+      "unit": "example-graphiql-nextjs",
+      "what": "no tests of the example",
+      "why": "its folder has no spec or test file and its package.json has no test script; the test script of the root selects ./packages/* only (package.json:50)"
+    },
+    {
+      "class": "no_tests",
+      "unit": "example-graphiql-vite",
+      "what": "no tests of the example",
+      "why": "its folder has no spec or test file and its package.json has no test script; the test script of the root selects ./packages/* only (package.json:50)"
+    },
+    {
+      "class": "no_tests",
+      "unit": "example-graphiql-vite-react-router",
+      "what": "no tests of the example",
+      "why": "its folder has no spec or test file and its package.json has no test script; the test script of the root selects ./packages/* only (package.json:50)"
+    },
+    {
+      "class": "no_tests",
+      "unit": "example-graphiql-webpack",
+      "what": "no tests of the example",
+      "why": "its folder has no spec or test file and its package.json has no test script; the test script of the root selects ./packages/* only (package.json:50)"
+    },
+    {
+      "class": "no_tests",
+      "unit": "example-monaco-graphql-nextjs",
+      "what": "no tests of the example",
+      "why": "its folder has no spec or test file and its package.json has no test script; the test script of the root selects ./packages/* only (package.json:50)"
+    },
+    {
+      "class": "no_tests",
+      "unit": "example-monaco-graphql-react-vite",
+      "what": "no tests of the example",
+      "why": "its folder has no spec or test file and its package.json has no test script; the test script of the root selects ./packages/* only (package.json:50)"
+    },
+    {
+      "class": "no_tests",
+      "unit": "example-monaco-graphql-webpack",
+      "what": "no tests of the example",
+      "why": "its folder has no spec or test file and its package.json has no test script; the test script of the root selects ./packages/* only (package.json:50)"
+    },
+    {
+      "class": "no_login",
+      "unit": "graphiql",
+      "what": "GraphiQL has no account or sign-in",
+      "why": "a credential of the GraphQL API is a request header, typed in the headers editor or given by the host page in its transport or fetcher, and is only forwarded; no sign-in code was found under packages/"
+    },
+    {
+      "class": "environment_file",
+      "unit": "graphql-language-service-server",
+      "what": "the names in the .env file the language server loads",
+      "why": "the file is the one the user names in the graphql-config.dotEnvPath setting (packages/graphql-language-service-server/src/MessageProcessor.ts:218), so its names belong to the project being edited; the five GRAPHIQL_TEST_DOTENV_* names exist only in src/__tests__/dotenv.test.ts; API_TOKEN is only in the sample configuration of packages/vscode-graphql/README.md:99"
+    },
+    {
+      "class": "environment_file",
+      "unit": "vscode-graphql",
+      "what": "the names in packages/vscode-graphql/.envrc",
+      "why": "env:source exports them (packages/vscode-graphql/package.json:180), but the file is not tracked, there is no template of it and no other file mentions it"
+    },
+    {
+      "class": "no_ui_tests",
+      "unit": "@graphiql/plugin-collections",
+      "what": "stories of the collections panel",
+      "why": "no Storybook loads src/collections.stories.tsx: the package has no .storybook folder and the configuration of @graphiql/react lists only its own stories and those of history and query builder (packages/graphiql-react/.storybook/main.ts:5)"
+    },
+    {
+      "class": "not_established",
+      "unit": "test-server",
+      "what": "npm install and npm run dev in packages/graphiql-e2e/test",
+      "why": "packages/graphiql-e2e/test/README.md:6 gives them, but the package.json of that folder has no scripts: the server is started by the scripts of packages/graphiql-e2e"
     }
   ]
 }

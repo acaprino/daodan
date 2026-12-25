@@ -3,7 +3,7 @@
  "root": "gh-dash",
  "scope": "sistema",
  "commit": "38fca36ba753805ad2df3598e68ea5f0790425b7",
- "made": "2026-12-02",
+ "made": "2026-12-23",
  "nodes": [
   {
    "name": "gh-dash",
@@ -122,7 +122,7 @@
     "gh-dash.go",
     "Taskfile.yaml"
    ],
-   "what": "Optional developer profiling listener scoped to localhost.",
+   "what": "Optional developer profiling listener on localhost:6060, open only when DASH_PROFILE is set.",
    "proof": [
     {
      "at": "gh-dash.go:19",
@@ -183,7 +183,7 @@
    "name": "GitHub",
    "type": "servizio o API",
    "position": "external",
-   "what": "Supplies repository activity and user identity through the GitHub APIs.",
+   "what": "Supplies repository activity and user identity through the GitHub APIs, applies the actions on them and holds the releases.",
    "proof": [
     {
      "at": "internal/data/user.go:18",
@@ -199,7 +199,7 @@
    "name": "Github Actions",
    "type": "servizio o API",
    "position": "external",
-   "what": "Runs the Go build, tests and docs workflows on GitHub Actions.",
+   "what": "Runs the build, test, docs, release and sponsors workflows.",
    "proof": [
     {
      "at": ".github/workflows/test.yaml:19",
@@ -208,13 +208,382 @@
    ],
    "registry": "github.actions",
    "family": "provider",
-   "role": "Continuous integration",
+   "role": "Continuous integration and delivery",
    "mode": "CI workflow"
+  },
+  {
+   "name": "Pull request and issue actions",
+   "type": "funzionalità",
+   "members": [
+    "internal/tui/components/tasks",
+    "internal/tui/components/prview/label.go",
+    "internal/tui/components/prssection/checkout.go",
+    "internal/tui/components/prssection/watchChecks.go",
+    "internal/tui/components/issueview/checkout.go",
+    "internal/tui/common/diff.go"
+   ],
+   "what": "Runs the actions on the selected pull request or issue as gh subprocesses and reports their result to the dashboard.",
+   "proof": [
+    {
+     "at": "internal/tui/components/tasks/pr.go:65",
+     "has": "exec.Command(\"gh\", task.Args...)"
+    }
+   ],
+   "inside": "gh-dash"
+  },
+  {
+   "name": "Repository view",
+   "type": "funzionalità",
+   "members": [
+    "internal/tui/components/reposection",
+    "internal/git"
+   ],
+   "what": "Lists the local branches with their pull requests and pushes, updates, switches, creates and deletes branches. Reachable only with FF_REPO_VIEW.",
+   "proof": [
+    {
+     "at": "internal/tui/components/reposection/commands.go:194",
+     "has": "git.GetRepo("
+    }
+   ],
+   "inside": "gh-dash"
+  },
+  {
+   "name": "Custom command runner",
+   "type": "funzionalità",
+   "members": [
+    "internal/tui/modelUtils.go",
+    "internal/shell"
+   ],
+   "what": "Fills the command template of a user keybinding with the selected item and runs it in the person's shell.",
+   "proof": [
+    {
+     "at": "internal/tui/modelUtils.go:326",
+     "has": "shell.Command(cmd)"
+    }
+   ],
+   "inside": "gh-dash"
+  },
+  {
+   "name": "Suggestions",
+   "type": "funzionalità",
+   "members": [
+    "internal/tui/components/fuzzyselect"
+   ],
+   "what": "Suggests users and labels while a comment, an assignee, a label or a search is written.",
+   "proof": [
+    {
+     "at": "internal/tui/components/fuzzyselect/mentions.go:142",
+     "has": "data.FetchRepoUsers("
+    }
+   ],
+   "inside": "gh-dash"
+  },
+  {
+   "name": "Sponsors command",
+   "type": "funzionalità",
+   "members": [
+    "cmd/sponsors.go"
+   ],
+   "what": "Subcommand that prints the current sponsors of the project.",
+   "proof": [
+    {
+     "at": "cmd/sponsors.go:18",
+     "has": "\"sponsors\""
+    }
+   ],
+   "inside": "gh-dash"
+  },
+  {
+   "name": "Live project data",
+   "type": "funzionalità",
+   "members": [
+    "docs/src/data",
+    "docs/src/components/StargazersCount.astro",
+    "docs/src/components/ReleaseVersionButton.astro",
+    "docs/src/components/Sponsorship.astro",
+    "docs/src/components/SponsorsTiers.astro",
+    "docs/src/components/FeatureSponsorshipGoal.astro"
+   ],
+   "what": "Server islands of the site that read stars, latest release and sponsorship from GitHub, with fixed values, or no sponsors, when GitHub does not answer with 200.",
+   "proof": [
+    {
+     "at": "docs/src/components/Header.astro:52",
+     "has": "server:defer"
+    }
+   ],
+   "inside": "Documentation site"
+  },
+  {
+   "name": "Configuration schema",
+   "type": "funzionalità",
+   "members": [
+    "docs/src/pages/schema.json.ts",
+    "docs/src/pages/schema"
+   ],
+   "what": "JSON Schema of the dashboard configuration, served as endpoints of the site.",
+   "proof": [
+    {
+     "at": "docs/src/pages/schema.json.ts:1",
+     "has": "export function GET()"
+    }
+   ],
+   "inside": "Documentation site"
+  },
+  {
+   "name": "Release publishing",
+   "type": "funzionalità",
+   "members": [
+    ".github/workflows/go-release.yml",
+    ".goreleaser.yaml"
+   ],
+   "what": "Builds the binaries of a tag with GoReleaser, drafts the GitHub release and announces it.",
+   "proof": [
+    {
+     "at": ".github/workflows/go-release.yml:25",
+     "has": "goreleaser/goreleaser-action@v6"
+    }
+   ],
+   "inside": "gh-dash"
+  },
+  {
+   "name": "Docs image publishing",
+   "type": "funzionalità",
+   "members": [
+    ".github/workflows/publish-docs.yaml",
+    "docs/Dockerfile"
+   ],
+   "what": "Builds the container image of the site and pushes it to Docker Hub.",
+   "proof": [
+    {
+     "at": ".github/workflows/publish-docs.yaml:24",
+     "has": "docker/build-push-action@v4"
+    }
+   ],
+   "inside": "gh-dash"
+  },
+  {
+   "name": "Sponsors list update",
+   "type": "lavoro a orario",
+   "members": [
+    ".github/workflows/sponsors.yml"
+   ],
+   "what": "Daily job that rewrites the sponsors list of README.md and commits it to main.",
+   "proof": [
+    {
+     "at": ".github/workflows/sponsors.yml:5",
+     "has": "cron: \"0 8 * * *\""
+    }
+   ],
+   "inside": "gh-dash"
+  },
+  {
+   "name": "Developer",
+   "type": "attore",
+   "position": "external",
+   "what": "Works on the dashboard: starts debug and profiling sessions from the Taskfile.",
+   "proof": [
+    {
+     "at": "CONTRIBUTING.md:93",
+     "has": "task debug"
+    }
+   ]
+  },
+  {
+   "name": "GitHub CLI",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "The gh program of the person's computer. It hosts the extension, holds the GitHub credentials and runs the actions.",
+   "proof": [
+    {
+     "at": "internal/tui/components/tasks/pr.go:65",
+     "has": "exec.Command(\"gh\", task.Args...)"
+    }
+   ],
+   "family": "provider",
+   "role": "local GitHub client and credential holder",
+   "mode": "child process"
+  },
+  {
+   "name": "Git CLI",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "The git program, run through the git-module library.",
+   "proof": [
+    {
+     "at": "internal/git/git.go:185",
+     "has": "repo.Fetch("
+    }
+   ],
+   "family": "provider",
+   "role": "local version control client",
+   "mode": "child process"
+  },
+  {
+   "name": "Command shell",
+   "type": "altro",
+   "position": "external",
+   "what": "The person's shell: SHELL, or COMSPEC on Windows, or sh.",
+   "proof": [
+    {
+     "at": "internal/shell/shell.go:22",
+     "has": "exec.Command(shell, \"-c\", cmd)"
+    }
+   ],
+   "family": "provider",
+   "role": "runs the custom keybinding commands",
+   "mode": "child process"
+  },
+  {
+   "name": "Local git repositories",
+   "type": "filesystem",
+   "position": "external",
+   "what": "Checkouts of the repositories: the current folder and the paths that repoPaths names.",
+   "proof": [
+    {
+     "at": "internal/tui/components/prssection/checkout.go:54",
+     "has": "c.Dir = repoPath"
+    }
+   ]
+  },
+  {
+   "name": "Debug log file",
+   "type": "filesystem",
+   "position": "external",
+   "what": "debug.log in the current folder, written with the --debug flag.",
+   "proof": [
+    {
+     "at": "cmd/root.go:193",
+     "has": "os.OpenFile(\"debug.log\""
+    }
+   ]
+  },
+  {
+   "name": "System clipboard",
+   "type": "dispositivo",
+   "position": "external",
+   "what": "Clipboard of the operating system, which receives the number or the URL of the selected item.",
+   "proof": [
+    {
+     "at": "internal/tui/ui.go:380",
+     "has": "clipboard.WriteAll(url)"
+    }
+   ]
+  },
+  {
+   "name": "Web browser",
+   "type": "dispositivo",
+   "position": "external",
+   "what": "Default browser that opens the page of the selected item.",
+   "proof": [
+    {
+     "at": "internal/tui/tasks.go:39",
+     "has": "b.Browse(currRow.GetUrl())"
+    }
+   ]
+  },
+  {
+   "name": "Desktop notifications",
+   "type": "dispositivo",
+   "position": "external",
+   "what": "Notification service of the operating system.",
+   "proof": [
+    {
+     "at": "internal/tui/components/prssection/watchChecks.go:70",
+     "has": "beeep.Notify("
+    }
+   ]
+  },
+  {
+   "name": "Docker Hub",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Registry that receives the image dlvhdr/gh-dash-docs.",
+   "proof": [
+    {
+     "at": ".github/workflows/publish-docs.yaml:33",
+     "has": "dlvhdr/gh-dash-docs:latest"
+    }
+   ],
+   "registry": "docker-hub",
+   "family": "provider",
+   "role": "registry of the documentation image and of its Node base image",
+   "mode": "image push from CI"
+  },
+  {
+   "name": "Discord",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Channel that is told of a release.",
+   "proof": [
+    {
+     "at": ".goreleaser.yaml:93",
+     "has": "discord:"
+    }
+   ],
+   "registry": "discord",
+   "family": "provider",
+   "role": "release announcements",
+   "mode": "webhook called by GoReleaser"
+  },
+  {
+   "name": "Bluesky",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Account that posts a release.",
+   "proof": [
+    {
+     "at": ".goreleaser.yaml:88",
+     "has": "bluesky:"
+    }
+   ],
+   "registry": "bluesky",
+   "family": "provider",
+   "role": "release announcements",
+   "mode": "post made by GoReleaser with an app password"
+  },
+  {
+   "name": "Go module proxy",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "proxy.golang.org, the source of the modules of a release build.",
+   "proof": [
+    {
+     "at": ".goreleaser.yaml:10",
+     "has": "proxy.golang.org"
+    }
+   ],
+   "family": "provider",
+   "role": "modules of the release build",
+   "mode": "HTTPS downloads of the go command"
+  },
+  {
+   "name": "Docs theme preference",
+   "type": "dispositivo",
+   "position": "external",
+   "what": "Local storage of the browser: light, dark or automatic theme of the documentation site.",
+   "proof": [
+    {
+     "at": "docs/src/components/ThemeSelect.astro:57",
+     "has": "localStorage.setItem("
+    }
+   ]
+  },
+  {
+   "name": "CPU profile file",
+   "type": "filesystem",
+   "position": "external",
+   "what": "File named by the --cpuprofile flag.",
+   "proof": [
+    {
+     "at": "cmd/root.go:252",
+     "has": "os.Create(cpuprofile)"
+    }
+   ]
   }
  ],
  "flows": [
   {
-   "name": "Terminal dashboard startup",
+   "name": "Start the terminal dashboard",
    "area": "funzioni principali",
    "types": [
     "funzionale",
@@ -225,7 +594,8 @@
     "gh-dash",
     "Terminal dashboard",
     "Configuration loader",
-    "Dashboard configuration files"
+    "Dashboard configuration files",
+    "Local git repositories"
    ],
    "entries": [
     {
@@ -288,6 +658,22 @@
      "data": "Combined global and local configuration",
      "cite": "internal/config/parser.go:874",
      "has": "return mergedCfg, nil"
+    },
+    {
+     "from": "Local git repositories",
+     "to": "gh-dash",
+     "kind": "legge",
+     "data": "Git repository of the current folder",
+     "cite": "cmd/root.go:278",
+     "has": "git.GetRepoInPwd()"
+    },
+    {
+     "from": "Local git repositories",
+     "to": "gh-dash",
+     "kind": "legge",
+     "data": "GitHub repository of the folder, unless GH_REPO names one",
+     "cite": "cmd/root.go:285",
+     "has": "repository.Current()"
     }
    ]
   },
@@ -307,6 +693,16 @@
      "node": "Terminal dashboard",
      "kind": "orario",
      "what": "The configured nonzero refresh interval expires."
+    },
+    {
+     "node": "Terminal dashboard",
+     "kind": "controllo dell'interfaccia",
+     "what": "The person refreshes the section or all sections, or the dashboard has just started."
+    },
+    {
+     "node": "Terminal dashboard",
+     "kind": "controllo dell'interfaccia",
+     "what": "The person writes a new search or turns the filter on the current repository on or off."
     }
    ],
    "effects": [
@@ -357,17 +753,33 @@
      "has": "queryResult.Search.IssueCount"
     },
     {
+     "from": "GitHub",
+     "to": "GitHub data client",
+     "kind": "trasferisce",
+     "data": "Pull request search results",
+     "cite": "internal/data/prapi.go:584",
+     "has": "queryResult.Search.IssueCount"
+    },
+    {
      "from": "GitHub data client",
      "to": "Terminal dashboard",
      "kind": "trasferisce",
      "data": "Pull request page",
      "cite": "internal/tui/components/prssection/prssection.go:513",
      "has": "data.FetchPullRequests"
+    },
+    {
+     "from": "GitHub data client",
+     "to": "Terminal dashboard",
+     "kind": "trasferisce",
+     "data": "Issue page",
+     "cite": "internal/tui/components/issuessection/issuessection.go:335",
+     "has": "data.FetchIssues"
     }
    ]
   },
   {
-   "name": "Display authenticated notifications",
+   "name": "Display the account's notifications",
    "area": "comunicazioni",
    "types": [
     "funzionale"
@@ -375,7 +787,9 @@
    "nodes": [
     "Terminal dashboard",
     "GitHub data client",
-    "GitHub"
+    "GitHub",
+    "Notification actions",
+    "Notification state files"
    ],
    "entries": [
     {
@@ -387,7 +801,7 @@
    "effects": [
     {
      "node": "Terminal dashboard",
-     "what": "The notification section consumes the current notification page."
+     "what": "The section shows the page without the done notifications and with the bookmarked ones, then adds state, new comments and author."
     }
    ],
    "arrows": [
@@ -422,6 +836,102 @@
      "data": "Notification page",
      "cite": "internal/tui/components/notificationssection/notificationssection.go:635",
      "has": "data.FetchNotifications"
+    },
+    {
+     "from": "Notification state files",
+     "to": "Notification actions",
+     "kind": "legge",
+     "data": "Identifiers of the done notifications",
+     "cite": "internal/data/donestore.go:52",
+     "has": "os.ReadFile"
+    },
+    {
+     "from": "Notification state files",
+     "to": "Notification actions",
+     "kind": "legge",
+     "data": "Identifiers of the bookmarked notifications",
+     "cite": "internal/data/bookmarks.go:62",
+     "has": "os.ReadFile"
+    },
+    {
+     "from": "Notification actions",
+     "to": "Terminal dashboard",
+     "kind": "trasferisce",
+     "data": "Which notifications to hide or to keep",
+     "cite": "internal/tui/components/notificationssection/notificationssection.go:734",
+     "has": "doneStore.IsDone("
+    },
+    {
+     "from": "GitHub data client",
+     "to": "GitHub",
+     "kind": "chiama",
+     "data": "Bookmarked and just read notifications missing from the page",
+     "cite": "internal/data/notificationapi.go:256",
+     "has": "client.Get(path, &notification)"
+    },
+    {
+     "from": "Terminal dashboard",
+     "to": "GitHub data client",
+     "kind": "chiama",
+     "data": "Pull request of a notification, for its state and new comments",
+     "cite": "internal/tui/components/notificationssection/notificationssection.go:961",
+     "has": "data.FetchPullRequest(url)"
+    },
+    {
+     "from": "Terminal dashboard",
+     "to": "GitHub data client",
+     "kind": "chiama",
+     "data": "Issue of a notification, for its state and new comments",
+     "cite": "internal/tui/components/notificationssection/notificationssection.go:995",
+     "has": "data.FetchIssue(url)"
+    },
+    {
+     "from": "Terminal dashboard",
+     "to": "GitHub data client",
+     "kind": "chiama",
+     "data": "Latest comment, for its author",
+     "cite": "internal/tui/components/notificationssection/notificationssection.go:967",
+     "has": "data.FetchCommentAuthor(commentUrl)"
+    },
+    {
+     "from": "Terminal dashboard",
+     "to": "GitHub data client",
+     "kind": "chiama",
+     "data": "Workflow run of a check suite notification",
+     "cite": "internal/tui/components/notificationssection/notificationssection.go:1032",
+     "has": "data.FetchRecentWorkflowRun("
+    },
+    {
+     "from": "GitHub data client",
+     "to": "GitHub",
+     "kind": "chiama",
+     "data": "Details of the pull request",
+     "cite": "internal/data/prapi.go:620",
+     "has": "client.Query(\"FetchPullRequest\""
+    },
+    {
+     "from": "GitHub data client",
+     "to": "GitHub",
+     "kind": "chiama",
+     "data": "Details of the issue",
+     "cite": "internal/data/issueapi.go:215",
+     "has": "client.Query(\"FetchIssue\""
+    },
+    {
+     "from": "GitHub data client",
+     "to": "GitHub",
+     "kind": "chiama",
+     "data": "Latest comment",
+     "cite": "internal/data/notificationapi.go:381",
+     "has": "client.Get(path, &response)"
+    },
+    {
+     "from": "GitHub data client",
+     "to": "GitHub",
+     "kind": "chiama",
+     "data": "Recent workflow runs of the repository",
+     "cite": "internal/data/notificationapi.go:442",
+     "has": "client.Get(path, &response)"
     }
    ]
   },
@@ -443,7 +953,7 @@
     {
      "node": "Terminal dashboard",
      "kind": "controllo dell'interfaccia",
-     "what": "Chooses the mark-done action on a notification."
+     "what": "Chooses the mark-done action on a notification, or confirms it for all of them."
     }
    ],
    "effects": [
@@ -484,6 +994,22 @@
      "data": "Save local done-notification timestamp",
      "cite": "internal/data/donestore.go:145",
      "has": "os.Rename(tmpPath, s.filePath)"
+    },
+    {
+     "from": "Terminal dashboard",
+     "to": "Notification actions",
+     "kind": "chiama",
+     "data": "Confirmed request for every notification of the section",
+     "cite": "internal/tui/components/notificationssection/notificationssection.go:247",
+     "has": "m.markAllAsDone()"
+    },
+    {
+     "from": "Notification actions",
+     "to": "GitHub data client",
+     "kind": "chiama",
+     "data": "Each notification of the section",
+     "cite": "internal/tui/components/notificationssection/commands.go:94",
+     "has": "data.MarkNotificationDone(e.id)"
     }
    ]
   },
@@ -580,12 +1106,1983 @@
      "has": "uses: withastro/action@v5"
     }
    ]
+  },
+  {
+   "name": "Identify the signed-in GitHub user",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Terminal dashboard",
+    "GitHub data client",
+    "GitHub CLI",
+    "GitHub"
+   ],
+   "entries": [
+    {
+     "node": "Terminal dashboard",
+     "kind": "avvio di un processo",
+     "what": "The dashboard has read its configuration."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Terminal dashboard",
+     "what": "Knows the login that it uses for comments and assignments."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Terminal dashboard",
+     "to": "GitHub data client",
+     "kind": "chiama",
+     "data": "Login of the current user",
+     "cite": "internal/tui/ui.go:1755",
+     "has": "data.CurrentLoginName()"
+    },
+    {
+     "from": "GitHub CLI",
+     "to": "GitHub data client",
+     "kind": "trasferisce",
+     "data": "Credentials of the host, found by go-gh",
+     "cite": "internal/data/user.go:8",
+     "has": "gh.DefaultGraphQLClient()"
+    },
+    {
+     "from": "GitHub data client",
+     "to": "GitHub",
+     "kind": "chiama",
+     "data": "UserCurrent query",
+     "cite": "internal/data/user.go:18",
+     "has": "client.Query(\"UserCurrent\""
+    },
+    {
+     "from": "GitHub data client",
+     "to": "Terminal dashboard",
+     "kind": "trasferisce",
+     "data": "Login name",
+     "cite": "internal/tui/ui.go:1763",
+     "has": "user: user"
+    }
+   ]
+  },
+  {
+   "name": "Check for a newer dashboard release",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Terminal dashboard",
+    "GitHub data client",
+    "GitHub"
+   ],
+   "entries": [
+    {
+     "node": "Terminal dashboard",
+     "kind": "avvio di un processo",
+     "what": "The tabs are initialised."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Terminal dashboard",
+     "what": "The tab bar knows the latest published version."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Terminal dashboard",
+     "to": "GitHub data client",
+     "kind": "chiama",
+     "data": "Latest version",
+     "cite": "internal/tui/components/tabs/tabs.go:107",
+     "has": "data.FetchLatestVersion()"
+    },
+    {
+     "from": "GitHub data client",
+     "to": "GitHub",
+     "kind": "chiama",
+     "data": "LatestVersion query",
+     "cite": "internal/data/commonapi.go:33",
+     "has": "client.Query(\"LatestVersion\""
+    },
+    {
+     "from": "GitHub data client",
+     "to": "Terminal dashboard",
+     "kind": "trasferisce",
+     "data": "Tag of the latest release",
+     "cite": "internal/tui/components/tabs/tabs.go:109",
+     "has": "LatestRelease.TagName"
+    }
+   ]
+  },
+  {
+   "name": "Open the subject of a notification",
+   "area": "comunicazioni",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Terminal dashboard",
+    "GitHub data client",
+    "GitHub",
+    "Web browser"
+   ],
+   "entries": [
+    {
+     "node": "Terminal dashboard",
+     "kind": "controllo dell'interfaccia",
+     "what": "The person opens a notification of a pull request, an issue or another subject."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Terminal dashboard",
+     "what": "Shows the pull request or the issue beside the list."
+    },
+    {
+     "node": "GitHub",
+     "what": "The thread is marked as read."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Terminal dashboard",
+     "to": "GitHub data client",
+     "kind": "chiama",
+     "data": "Thread to mark as read",
+     "cite": "internal/tui/ui.go:1478",
+     "has": "data.MarkNotificationRead(notifId)"
+    },
+    {
+     "from": "GitHub data client",
+     "to": "GitHub",
+     "kind": "chiama",
+     "data": "Mark thread read",
+     "cite": "internal/data/notificationapi.go:293",
+     "has": "client.Patch("
+    },
+    {
+     "from": "Terminal dashboard",
+     "to": "GitHub data client",
+     "kind": "chiama",
+     "data": "URL of the pull request",
+     "cite": "internal/tui/ui.go:1485",
+     "has": "data.FetchPullRequest(subjectUrl)"
+    },
+    {
+     "from": "Terminal dashboard",
+     "to": "GitHub data client",
+     "kind": "chiama",
+     "data": "URL of the issue",
+     "cite": "internal/tui/ui.go:1504",
+     "has": "data.FetchIssue(subjectUrl)"
+    },
+    {
+     "from": "GitHub data client",
+     "to": "GitHub",
+     "kind": "chiama",
+     "data": "Pull request details",
+     "cite": "internal/data/prapi.go:620",
+     "has": "client.Query(\"FetchPullRequest\""
+    },
+    {
+     "from": "GitHub data client",
+     "to": "GitHub",
+     "kind": "chiama",
+     "data": "Issue details",
+     "cite": "internal/data/issueapi.go:215",
+     "has": "client.Query(\"FetchIssue\""
+    },
+    {
+     "from": "GitHub data client",
+     "to": "Terminal dashboard",
+     "kind": "trasferisce",
+     "data": "Pull request to show",
+     "cite": "internal/tui/ui.go:1488",
+     "has": "PR:"
+    },
+    {
+     "from": "Terminal dashboard",
+     "to": "Web browser",
+     "kind": "attiva",
+     "data": "Page of any other kind of subject",
+     "cite": "internal/tui/tasks.go:39",
+     "has": "b.Browse(currRow.GetUrl())"
+    },
+    {
+     "from": "GitHub data client",
+     "to": "Terminal dashboard",
+     "kind": "trasferisce",
+     "data": "Issue to show",
+     "cite": "internal/tui/ui.go:1507",
+     "has": "Issue:"
+    }
+   ]
+  },
+  {
+   "name": "Bookmark a notification",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Terminal dashboard",
+    "Notification actions",
+    "Notification state files"
+   ],
+   "entries": [
+    {
+     "node": "Terminal dashboard",
+     "kind": "controllo dell'interfaccia",
+     "what": "The person toggles the bookmark of a notification."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Notification state files",
+     "what": "bookmarks.json holds or drops the identifier of the notification."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Terminal dashboard",
+     "to": "Notification actions",
+     "kind": "chiama",
+     "data": "Identifier of the notification",
+     "cite": "internal/tui/components/notificationssection/notificationssection.go:291",
+     "has": "ToggleBookmark("
+    },
+    {
+     "from": "Notification actions",
+     "to": "Notification state files",
+     "kind": "scrive",
+     "data": "Bookmarked identifiers",
+     "cite": "internal/data/bookmarks.go:121",
+     "has": "os.Rename(tmpPath, s.filePath)"
+    }
+   ]
+  },
+  {
+   "name": "Mark one or all notifications as read",
+   "area": "comunicazioni",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Terminal dashboard",
+    "Notification actions",
+    "GitHub data client",
+    "GitHub"
+   ],
+   "entries": [
+    {
+     "node": "Terminal dashboard",
+     "kind": "controllo dell'interfaccia",
+     "what": "The person marks the selected notification, or every notification, as read."
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "what": "The thread, or all the notifications of the account, are read."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Terminal dashboard",
+     "to": "Notification actions",
+     "kind": "chiama",
+     "data": "Request for every notification",
+     "cite": "internal/tui/components/notificationssection/commands.go:122",
+     "has": "markAllAsRead()"
+    },
+    {
+     "from": "Notification actions",
+     "to": "GitHub data client",
+     "kind": "chiama",
+     "data": "Mark all as read",
+     "cite": "internal/tui/components/notificationssection/commands.go:133",
+     "has": "data.MarkAllNotificationsRead()"
+    },
+    {
+     "from": "GitHub data client",
+     "to": "GitHub",
+     "kind": "chiama",
+     "data": "Mark all as read",
+     "cite": "internal/data/notificationapi.go:330",
+     "has": "client.Put(\"notifications\""
+    },
+    {
+     "from": "Terminal dashboard",
+     "to": "Notification actions",
+     "kind": "chiama",
+     "data": "Selected notification",
+     "cite": "internal/tui/components/notificationssection/notificationssection.go:268",
+     "has": "m.markAsRead()"
+    },
+    {
+     "from": "Notification actions",
+     "to": "GitHub data client",
+     "kind": "chiama",
+     "data": "Thread to mark as read",
+     "cite": "internal/tui/components/notificationssection/commands.go:182",
+     "has": "data.MarkNotificationRead(notificationId)"
+    },
+    {
+     "from": "GitHub data client",
+     "to": "GitHub",
+     "kind": "chiama",
+     "data": "Mark thread read",
+     "cite": "internal/data/notificationapi.go:293",
+     "has": "client.Patch("
+    }
+   ]
+  },
+  {
+   "name": "Unsubscribe from a notification thread",
+   "area": "comunicazioni",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Terminal dashboard",
+    "Notification actions",
+    "GitHub data client",
+    "GitHub"
+   ],
+   "entries": [
+    {
+     "node": "Terminal dashboard",
+     "kind": "controllo dell'interfaccia",
+     "what": "The person unsubscribes from the selected notification."
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "what": "The thread stops notifying the account until the next comment or mention."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Terminal dashboard",
+     "to": "Notification actions",
+     "kind": "chiama",
+     "data": "Selected notification",
+     "cite": "internal/tui/components/notificationssection/commands.go:196",
+     "has": "unsubscribe()"
+    },
+    {
+     "from": "Notification actions",
+     "to": "GitHub data client",
+     "kind": "chiama",
+     "data": "Thread to leave",
+     "cite": "internal/tui/components/notificationssection/commands.go:213",
+     "has": "data.UnsubscribeFromThread(notificationId)"
+    },
+    {
+     "from": "GitHub data client",
+     "to": "GitHub",
+     "kind": "chiama",
+     "data": "Delete the subscription",
+     "cite": "internal/data/notificationapi.go:312",
+     "has": "client.Delete(path, nil)"
+    }
+   ]
+  },
+  {
+   "name": "Change a pull request or an issue with gh",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Terminal dashboard",
+    "Pull request and issue actions",
+    "GitHub CLI",
+    "GitHub"
+   ],
+   "entries": [
+    {
+     "node": "Terminal dashboard",
+     "kind": "controllo dell'interfaccia",
+     "what": "The person closes, reopens, comments, assigns, labels, approves or updates the selected item. Closing, reopening and the like ask for a confirmation first."
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "what": "The pull request or the issue is changed."
+    },
+    {
+     "node": "Terminal dashboard",
+     "what": "The row shows the new state, or the error of gh."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Terminal dashboard",
+     "to": "Pull request and issue actions",
+     "kind": "chiama",
+     "data": "Confirmed action on a pull request",
+     "cite": "internal/tui/components/prssection/prssection.go:102",
+     "has": "tasks.ClosePR("
+    },
+    {
+     "from": "Terminal dashboard",
+     "to": "Pull request and issue actions",
+     "kind": "chiama",
+     "data": "Confirmed action on an issue",
+     "cite": "internal/tui/components/issuessection/issuessection.go:95",
+     "has": "tasks.CloseIssue("
+    },
+    {
+     "from": "Pull request and issue actions",
+     "to": "GitHub CLI",
+     "kind": "attiva",
+     "data": "Arguments of the gh command",
+     "cite": "internal/tui/components/tasks/pr.go:65",
+     "has": "exec.Command(\"gh\", task.Args...)"
+    },
+    {
+     "from": "GitHub CLI",
+     "to": "GitHub",
+     "kind": "chiama",
+     "data": "Change of the item",
+     "cite": "internal/tui/components/tasks/pr.go:67",
+     "has": "c.Run()"
+    },
+    {
+     "from": "Pull request and issue actions",
+     "to": "Terminal dashboard",
+     "kind": "trasferisce",
+     "data": "Result of the task and the new state",
+     "cite": "internal/tui/components/tasks/pr.go:68",
+     "has": "constants.TaskFinishedMsg{"
+    }
+   ]
+  },
+  {
+   "name": "Merge a pull request",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Terminal dashboard",
+    "Pull request and issue actions",
+    "GitHub CLI",
+    "GitHub"
+   ],
+   "entries": [
+    {
+     "node": "Terminal dashboard",
+     "kind": "controllo dell'interfaccia",
+     "what": "The person confirms the merge of a pull request."
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "what": "The pull request is merged."
+    },
+    {
+     "node": "Terminal dashboard",
+     "what": "The row is marked as merged when gh ends well."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Terminal dashboard",
+     "to": "Pull request and issue actions",
+     "kind": "chiama",
+     "data": "Confirmed merge",
+     "cite": "internal/tui/components/prssection/prssection.go:108",
+     "has": "tasks.MergePR("
+    },
+    {
+     "from": "Pull request and issue actions",
+     "to": "GitHub CLI",
+     "kind": "attiva",
+     "data": "gh pr merge, which takes over the terminal and asks how to merge",
+     "cite": "internal/tui/components/tasks/pr.go:188",
+     "has": "tea.ExecProcess(c"
+    },
+    {
+     "from": "GitHub CLI",
+     "to": "GitHub",
+     "kind": "chiama",
+     "data": "Merge of the pull request",
+     "cite": "internal/tui/components/tasks/pr.go:172",
+     "has": "\"merge\""
+    },
+    {
+     "from": "Pull request and issue actions",
+     "to": "Terminal dashboard",
+     "kind": "trasferisce",
+     "data": "Whether the merge ended well",
+     "cite": "internal/tui/components/tasks/pr.go:198",
+     "has": "IsMerged:"
+    }
+   ]
+  },
+  {
+   "name": "Approve the waiting workflow runs of a pull request",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Terminal dashboard",
+    "Pull request and issue actions",
+    "GitHub CLI",
+    "GitHub"
+   ],
+   "entries": [
+    {
+     "node": "Terminal dashboard",
+     "kind": "controllo dell'interfaccia",
+     "what": "The person confirms the approval of the workflows of a pull request."
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "what": "The runs that waited for an approval can start."
+    },
+    {
+     "node": "Terminal dashboard",
+     "what": "Shows an error when no run waits or one cannot be approved."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Terminal dashboard",
+     "to": "Pull request and issue actions",
+     "kind": "chiama",
+     "data": "Confirmed approval",
+     "cite": "internal/tui/components/prssection/prssection.go:112",
+     "has": "tasks.ApproveWorkflows("
+    },
+    {
+     "from": "Pull request and issue actions",
+     "to": "GitHub CLI",
+     "kind": "attiva",
+     "data": "Head commit of the pull request",
+     "cite": "internal/tui/components/tasks/pr.go:433",
+     "has": "exec.Command(\"gh\", \"pr\", \"view\""
+    },
+    {
+     "from": "Pull request and issue actions",
+     "to": "GitHub CLI",
+     "kind": "attiva",
+     "data": "Runs of that commit that wait for an approval",
+     "cite": "internal/tui/components/tasks/pr.go:448",
+     "has": "exec.Command(\"gh\", \"api\""
+    },
+    {
+     "from": "Pull request and issue actions",
+     "to": "GitHub CLI",
+     "kind": "attiva",
+     "data": "Approval of each run",
+     "cite": "internal/tui/components/tasks/pr.go:478",
+     "has": "exec.Command(\"gh\", \"api\", \"-X\", \"POST\""
+    },
+    {
+     "from": "GitHub CLI",
+     "to": "GitHub",
+     "kind": "chiama",
+     "data": "POST to the approve endpoint of the run",
+     "cite": "internal/tui/components/tasks/pr.go:479",
+     "has": "/approve"
+    },
+    {
+     "from": "Pull request and issue actions",
+     "to": "Terminal dashboard",
+     "kind": "trasferisce",
+     "data": "Result, with the last error",
+     "cite": "internal/tui/components/tasks/pr.go:499",
+     "has": "lastErr"
+    }
+   ]
+  },
+  {
+   "name": "Check out a pull request or an issue branch",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Terminal dashboard",
+    "Pull request and issue actions",
+    "GitHub CLI",
+    "Local git repositories",
+    "GitHub"
+   ],
+   "entries": [
+    {
+     "node": "Terminal dashboard",
+     "kind": "controllo dell'interfaccia",
+     "what": "The person checks out the selected pull request or the branch of an issue."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Local git repositories",
+     "what": "The checkout named by repoPaths is on the branch."
+    },
+    {
+     "node": "Terminal dashboard",
+     "what": "Shows an error when repoPaths has no path for the repository."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Terminal dashboard",
+     "to": "Pull request and issue actions",
+     "kind": "chiama",
+     "data": "Selected pull request",
+     "cite": "internal/tui/components/prssection/prssection.go:154",
+     "has": "m.checkout()"
+    },
+    {
+     "from": "Pull request and issue actions",
+     "to": "GitHub CLI",
+     "kind": "attiva",
+     "data": "gh pr checkout",
+     "cite": "internal/tui/components/prssection/checkout.go:43",
+     "has": "exec.Command("
+    },
+    {
+     "from": "Pull request and issue actions",
+     "to": "GitHub CLI",
+     "kind": "attiva",
+     "data": "gh issue develop --checkout",
+     "cite": "internal/tui/components/issueview/checkout.go:46",
+     "has": "exec.Command("
+    },
+    {
+     "from": "GitHub CLI",
+     "to": "Local git repositories",
+     "kind": "scrive",
+     "data": "Branch checked out in the local path",
+     "cite": "internal/tui/components/prssection/checkout.go:54",
+     "has": "c.Dir = repoPath"
+    },
+    {
+     "from": "GitHub CLI",
+     "to": "GitHub",
+     "kind": "chiama",
+     "data": "Pull request to check out",
+     "cite": "internal/tui/components/prssection/checkout.go:46",
+     "has": "\"checkout\""
+    },
+    {
+     "from": "GitHub CLI",
+     "to": "GitHub",
+     "kind": "chiama",
+     "data": "Branch developed for the issue",
+     "cite": "internal/tui/components/issueview/checkout.go:49",
+     "has": "\"develop\""
+    }
+   ]
+  },
+  {
+   "name": "Watch the checks of a pull request and notify",
+   "area": "comunicazioni",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Terminal dashboard",
+    "Pull request and issue actions",
+    "GitHub CLI",
+    "GitHub",
+    "Desktop notifications"
+   ],
+   "entries": [
+    {
+     "node": "Terminal dashboard",
+     "kind": "controllo dell'interfaccia",
+     "what": "The person asks to watch the checks of the selected pull request."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Desktop notifications",
+     "what": "Shows the title of the pull request and the state of its checks."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Terminal dashboard",
+     "to": "Pull request and issue actions",
+     "kind": "chiama",
+     "data": "Selected pull request",
+     "cite": "internal/tui/components/prssection/prssection.go:160",
+     "has": "m.watchChecks()"
+    },
+    {
+     "from": "Pull request and issue actions",
+     "to": "GitHub CLI",
+     "kind": "attiva",
+     "data": "gh pr checks --watch --fail-fast, waited in the background",
+     "cite": "internal/tui/components/prssection/watchChecks.go:38",
+     "has": "exec.Command("
+    },
+    {
+     "from": "GitHub CLI",
+     "to": "GitHub",
+     "kind": "chiama",
+     "data": "State of the checks",
+     "cite": "internal/tui/components/prssection/watchChecks.go:42",
+     "has": "\"--watch\""
+    },
+    {
+     "from": "Pull request and issue actions",
+     "to": "Desktop notifications",
+     "kind": "invia",
+     "data": "Title and state of the checks held by the dashboard",
+     "cite": "internal/tui/components/prssection/watchChecks.go:70",
+     "has": "beeep.Notify("
+    }
+   ]
+  },
+  {
+   "name": "Read the diff of a pull request in the pager",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Terminal dashboard",
+    "Pull request and issue actions",
+    "GitHub CLI",
+    "GitHub"
+   ],
+   "entries": [
+    {
+     "node": "Terminal dashboard",
+     "kind": "controllo dell'interfaccia",
+     "what": "The person opens the diff of the selected pull request."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Terminal dashboard",
+     "what": "Comes back when the pager is closed."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Terminal dashboard",
+     "to": "Pull request and issue actions",
+     "kind": "chiama",
+     "data": "Pull request and pager of the configuration",
+     "cite": "internal/tui/components/prssection/diff.go:15",
+     "has": "common.DiffPR("
+    },
+    {
+     "from": "Pull request and issue actions",
+     "to": "GitHub CLI",
+     "kind": "attiva",
+     "data": "gh pr diff, with GH_PAGER set",
+     "cite": "internal/tui/common/diff.go:15",
+     "has": "exec.Command("
+    },
+    {
+     "from": "GitHub CLI",
+     "to": "GitHub",
+     "kind": "chiama",
+     "data": "Diff of the pull request",
+     "cite": "internal/tui/common/diff.go:18",
+     "has": "\"diff\""
+    }
+   ]
+  },
+  {
+   "name": "Suggest users and labels while typing",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Terminal dashboard",
+    "Suggestions",
+    "GitHub data client",
+    "GitHub",
+    "GitHub CLI"
+   ],
+   "entries": [
+    {
+     "node": "Terminal dashboard",
+     "kind": "controllo dell'interfaccia",
+     "what": "The person writes a mention, an assignee, a label or a search."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Suggestions",
+     "what": "Offers the matching users and labels, kept in memory for each repository."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Terminal dashboard",
+     "to": "Suggestions",
+     "kind": "attiva",
+     "data": "Text under the cursor",
+     "cite": "internal/tui/components/cmpcontroller/controller.go:398",
+     "has": "LoadSuggestions("
+    },
+    {
+     "from": "Suggestions",
+     "to": "GitHub data client",
+     "kind": "chiama",
+     "data": "Users of the repository",
+     "cite": "internal/tui/components/fuzzyselect/mentions.go:142",
+     "has": "data.FetchRepoUsers("
+    },
+    {
+     "from": "Suggestions",
+     "to": "GitHub data client",
+     "kind": "chiama",
+     "data": "Labels of the repository",
+     "cite": "internal/tui/components/fuzzyselect/labels.go:177",
+     "has": "data.FetchRepoLabels("
+    },
+    {
+     "from": "GitHub data client",
+     "to": "GitHub",
+     "kind": "chiama",
+     "data": "GetMentionableUsers query",
+     "cite": "internal/data/userapi.go:75",
+     "has": "client.Query(\"GetMentionableUsers\""
+    },
+    {
+     "from": "GitHub data client",
+     "to": "GitHub CLI",
+     "kind": "attiva",
+     "data": "gh label list",
+     "cite": "internal/data/labelapi.go:34",
+     "has": "execCommand("
+    },
+    {
+     "from": "GitHub CLI",
+     "to": "GitHub data client",
+     "kind": "trasferisce",
+     "data": "Labels as JSON",
+     "cite": "internal/data/labelapi.go:45",
+     "has": "cmd.Output()"
+    }
+   ]
+  },
+  {
+   "name": "Copy or open the selected item",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Terminal dashboard",
+    "System clipboard",
+    "Web browser",
+    "Repository view",
+    "Pull request and issue actions",
+    "GitHub CLI"
+   ],
+   "entries": [
+    {
+     "node": "Terminal dashboard",
+     "kind": "controllo dell'interfaccia",
+     "what": "The person copies the number or the URL of the item, or opens it in the browser."
+    }
+   ],
+   "effects": [
+    {
+     "node": "System clipboard",
+     "what": "Holds the number or the URL."
+    },
+    {
+     "node": "Web browser",
+     "what": "Shows the page of the item."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Terminal dashboard",
+     "to": "System clipboard",
+     "kind": "scrive",
+     "data": "Number of the item",
+     "cite": "internal/tui/ui.go:365",
+     "has": "clipboard.WriteAll(number)"
+    },
+    {
+     "from": "Terminal dashboard",
+     "to": "System clipboard",
+     "kind": "scrive",
+     "data": "URL of the item",
+     "cite": "internal/tui/ui.go:380",
+     "has": "clipboard.WriteAll(url)"
+    },
+    {
+     "from": "Terminal dashboard",
+     "to": "Web browser",
+     "kind": "attiva",
+     "data": "URL of the item",
+     "cite": "internal/tui/tasks.go:39",
+     "has": "b.Browse(currRow.GetUrl())"
+    },
+    {
+     "from": "Terminal dashboard",
+     "to": "Web browser",
+     "kind": "attiva",
+     "data": "Sponsors page, from the Donate label",
+     "cite": "internal/tui/ui.go:871",
+     "has": "b.Browse(\"https://github.com/sponsors/dlvhdr\")"
+    },
+    {
+     "from": "Repository view",
+     "to": "Pull request and issue actions",
+     "kind": "chiama",
+     "data": "Branch whose pull request is opened",
+     "cite": "internal/tui/components/reposection/commands.go:386",
+     "has": "tasks.OpenBranchPR("
+    },
+    {
+     "from": "Pull request and issue actions",
+     "to": "GitHub CLI",
+     "kind": "attiva",
+     "data": "gh pr view --web",
+     "cite": "internal/tui/components/tasks/pr.go:65",
+     "has": "exec.Command(\"gh\", task.Args...)"
+    },
+    {
+     "from": "GitHub CLI",
+     "to": "Web browser",
+     "kind": "attiva",
+     "data": "Page of the pull request",
+     "cite": "internal/tui/components/tasks/pr.go:84",
+     "has": "\"--web\""
+    }
+   ]
+  },
+  {
+   "name": "Run a custom keybinding command",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Terminal dashboard",
+    "Custom command runner",
+    "Command shell"
+   ],
+   "entries": [
+    {
+     "node": "Terminal dashboard",
+     "kind": "controllo dell'interfaccia",
+     "what": "The person presses a key that the configuration binds to a command."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Command shell",
+     "what": "Runs the command with the terminal."
+    },
+    {
+     "node": "Terminal dashboard",
+     "what": "Shows the error of a failed command."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Terminal dashboard",
+     "to": "Custom command runner",
+     "kind": "chiama",
+     "data": "Pressed key",
+     "cite": "internal/tui/ui.go:246",
+     "has": "m.executeKeybinding("
+    },
+    {
+     "from": "Custom command runner",
+     "to": "Custom command runner",
+     "kind": "trasforma",
+     "data": "Command template filled with the data of the item",
+     "cite": "internal/tui/modelUtils.go:224",
+     "has": "cmd.Execute(&buff, input)"
+    },
+    {
+     "from": "Custom command runner",
+     "to": "Command shell",
+     "kind": "attiva",
+     "data": "Finished command line",
+     "cite": "internal/tui/modelUtils.go:327",
+     "has": "tea.ExecProcess(c"
+    },
+    {
+     "from": "Custom command runner",
+     "to": "Terminal dashboard",
+     "kind": "trasferisce",
+     "data": "End or error of the command",
+     "cite": "internal/tui/modelUtils.go:334",
+     "has": "constants.ErrMsg{"
+    }
+   ]
+  },
+  {
+   "name": "Refresh the local branches and their pull requests",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Terminal dashboard",
+    "Repository view",
+    "Local git repositories",
+    "Git CLI",
+    "GitHub data client",
+    "GitHub"
+   ],
+   "entries": [
+    {
+     "node": "Repository view",
+     "kind": "orario",
+     "what": "The branch interval expires (local branches are read again), the pull request interval expires (git fetch runs), or the view opens (everything, pull requests included)."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Repository view",
+     "what": "Lists the branches with their last commit, their distance from origin and their pull request."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Terminal dashboard",
+     "to": "Repository view",
+     "kind": "attiva",
+     "data": "Repository view chosen, only with FF_REPO_VIEW",
+     "cite": "internal/tui/ui.go:1596",
+     "has": "config.RepoView"
+    },
+    {
+     "from": "Local git repositories",
+     "to": "Repository view",
+     "kind": "legge",
+     "data": "Branches and last commits",
+     "cite": "internal/git/git.go:90",
+     "has": "gitm.Log("
+    },
+    {
+     "from": "Repository view",
+     "to": "Git CLI",
+     "kind": "attiva",
+     "data": "git fetch --all",
+     "cite": "internal/git/git.go:185",
+     "has": "repo.Fetch("
+    },
+    {
+     "from": "Git CLI",
+     "to": "Local git repositories",
+     "kind": "scrive",
+     "data": "Updated remote branches",
+     "cite": "internal/git/git.go:186",
+     "has": "\"--all\""
+    },
+    {
+     "from": "Repository view",
+     "to": "GitHub data client",
+     "kind": "chiama",
+     "data": "Pull requests of the person in the repository",
+     "cite": "internal/tui/components/reposection/commands.go:254",
+     "has": "data.FetchPullRequests("
+    },
+    {
+     "from": "GitHub data client",
+     "to": "GitHub",
+     "kind": "chiama",
+     "data": "Pull request GraphQL search",
+     "cite": "internal/data/prapi.go:580",
+     "has": "client.Query(\"SearchPullRequests\""
+    },
+    {
+     "from": "Git CLI",
+     "to": "GitHub",
+     "kind": "chiama",
+     "data": "Fetch from the remotes of the repository",
+     "cite": "internal/git/git.go:185",
+     "has": "repo.Fetch("
+    },
+    {
+     "from": "Local git repositories",
+     "to": "Terminal dashboard",
+     "kind": "legge",
+     "data": "Changed files of the checkout, for the sidebar",
+     "cite": "internal/tui/components/branchsidebar/branchsidebar.go:88",
+     "has": "git.GetStatus("
+    }
+   ]
+  },
+  {
+   "name": "Update, push, switch, create and delete local branches",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Repository view",
+    "Git CLI",
+    "Local git repositories",
+    "GitHub"
+   ],
+   "entries": [
+    {
+     "node": "Repository view",
+     "kind": "controllo dell'interfaccia",
+     "what": "The person acts on the selected branch of the repository view."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Local git repositories",
+     "what": "The branch is updated, created, checked out or deleted."
+    },
+    {
+     "node": "Repository view",
+     "what": "Reads the repository again."
+    },
+    {
+     "node": "GitHub",
+     "what": "origin holds the commits of a pushed branch."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Repository view",
+     "to": "Git CLI",
+     "kind": "attiva",
+     "data": "git pull --ff-only of the current branch",
+     "cite": "internal/tui/components/reposection/commands.go:49",
+     "has": "repo.Pull("
+    },
+    {
+     "from": "Repository view",
+     "to": "Git CLI",
+     "kind": "attiva",
+     "data": "git push, with --force on request",
+     "cite": "internal/tui/components/reposection/commands.go:117",
+     "has": "gitm.Push("
+    },
+    {
+     "from": "Repository view",
+     "to": "Git CLI",
+     "kind": "attiva",
+     "data": "git checkout",
+     "cite": "internal/tui/components/reposection/commands.go:155",
+     "has": "gitm.Checkout("
+    },
+    {
+     "from": "Repository view",
+     "to": "Git CLI",
+     "kind": "attiva",
+     "data": "Forced deletion of the branch",
+     "cite": "internal/tui/components/reposection/commands.go:402",
+     "has": "gitm.DeleteBranch("
+    },
+    {
+     "from": "Git CLI",
+     "to": "Local git repositories",
+     "kind": "scrive",
+     "data": "Changed branches",
+     "cite": "internal/tui/components/reposection/commands.go:432",
+     "has": "gitm.Checkout("
+    },
+    {
+     "from": "Local git repositories",
+     "to": "Repository view",
+     "kind": "legge",
+     "data": "Branches after the change",
+     "cite": "internal/tui/components/reposection/commands.go:159",
+     "has": "git.GetRepo("
+    },
+    {
+     "from": "Repository view",
+     "to": "Git CLI",
+     "kind": "attiva",
+     "data": "git fetch origin branch:branch, for a branch that is not checked out",
+     "cite": "internal/tui/components/reposection/commands.go:56",
+     "has": "repo.Fetch("
+    },
+    {
+     "from": "Repository view",
+     "to": "Git CLI",
+     "kind": "attiva",
+     "data": "First push of a branch, which sets its upstream",
+     "cite": "internal/tui/components/reposection/commands.go:110",
+     "has": "gitm.Push("
+    },
+    {
+     "from": "Repository view",
+     "to": "Git CLI",
+     "kind": "attiva",
+     "data": "New branch from the head of the repository",
+     "cite": "internal/tui/components/reposection/commands.go:432",
+     "has": "gitm.Checkout("
+    },
+    {
+     "from": "Git CLI",
+     "to": "GitHub",
+     "kind": "invia",
+     "data": "Commits of the pushed branch",
+     "cite": "internal/tui/components/reposection/commands.go:117",
+     "has": "gitm.Push("
+    },
+    {
+     "from": "Git CLI",
+     "to": "GitHub",
+     "kind": "chiama",
+     "data": "Commits of the branch on origin",
+     "cite": "internal/tui/components/reposection/commands.go:49",
+     "has": "repo.Pull("
+    }
+   ]
+  },
+  {
+   "name": "Create a pull request from a local branch",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Repository view",
+    "Pull request and issue actions",
+    "GitHub CLI",
+    "GitHub",
+    "GitHub data client"
+   ],
+   "entries": [
+    {
+     "node": "Repository view",
+     "kind": "controllo dell'interfaccia",
+     "what": "The person gives a title for the pull request of the selected branch."
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "what": "The pull request exists."
+    },
+    {
+     "node": "Repository view",
+     "what": "Knows whether gh created it."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Repository view",
+     "to": "Pull request and issue actions",
+     "kind": "chiama",
+     "data": "Branch and title",
+     "cite": "internal/tui/components/reposection/reposection.go:110",
+     "has": "tasks.CreatePR("
+    },
+    {
+     "from": "Pull request and issue actions",
+     "to": "GitHub CLI",
+     "kind": "attiva",
+     "data": "gh pr create, which takes over the terminal",
+     "cite": "internal/tui/components/tasks/pr.go:230",
+     "has": "tea.ExecProcess(c"
+    },
+    {
+     "from": "GitHub CLI",
+     "to": "GitHub",
+     "kind": "chiama",
+     "data": "New pull request",
+     "cite": "internal/tui/components/tasks/pr.go:213",
+     "has": "\"create\""
+    },
+    {
+     "from": "Pull request and issue actions",
+     "to": "Repository view",
+     "kind": "trasferisce",
+     "data": "Whether it was created",
+     "cite": "internal/tui/components/tasks/pr.go:238",
+     "has": "IsCreated:"
+    },
+    {
+     "from": "Repository view",
+     "to": "GitHub data client",
+     "kind": "chiama",
+     "data": "Pull request of the branch, after its creation",
+     "cite": "internal/tui/components/reposection/commands.go:292",
+     "has": "data.FetchPullRequests("
+    },
+    {
+     "from": "GitHub data client",
+     "to": "GitHub",
+     "kind": "chiama",
+     "data": "Pull request GraphQL search",
+     "cite": "internal/data/prapi.go:580",
+     "has": "client.Query(\"SearchPullRequests\""
+    }
+   ]
+  },
+  {
+   "name": "Print the sponsors of the project",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Terminal user",
+    "Sponsors command",
+    "GitHub data client",
+    "GitHub"
+   ],
+   "entries": [
+    {
+     "node": "Terminal user",
+     "kind": "comando",
+     "what": "Runs gh dash sponsors."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Terminal user",
+     "what": "Reads the names and the links of the sponsors."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Terminal user",
+     "to": "Sponsors command",
+     "kind": "attiva",
+     "data": "Subcommand",
+     "cite": "cmd/sponsors.go:18",
+     "has": "\"sponsors\""
+    },
+    {
+     "from": "Sponsors command",
+     "to": "GitHub data client",
+     "kind": "chiama",
+     "data": "List of the sponsors",
+     "cite": "cmd/sponsors.go:24",
+     "has": "data.FetchSponsors()"
+    },
+    {
+     "from": "GitHub data client",
+     "to": "GitHub",
+     "kind": "chiama",
+     "data": "Sponsors query",
+     "cite": "internal/data/commonapi.go:76",
+     "has": "client.Query(\"Sponsors\""
+    },
+    {
+     "from": "Sponsors command",
+     "to": "Terminal user",
+     "kind": "trasferisce",
+     "data": "Name and link of each sponsor",
+     "cite": "cmd/sponsors.go:45",
+     "has": "fmt.Printf("
+    }
+   ]
+  },
+  {
+   "name": "Show live project numbers on the documentation site",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Documentation visitor",
+    "Documentation site",
+    "Live project data",
+    "GitHub"
+   ],
+   "entries": [
+    {
+     "node": "Documentation visitor",
+     "kind": "rotta",
+     "what": "Opens a page of the site."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Documentation visitor",
+     "what": "Sees stars, latest release and sponsorship, or the fixed values when GitHub does not answer with 200."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Documentation visitor",
+     "to": "Documentation site",
+     "kind": "chiama",
+     "data": "Page",
+     "cite": "docs/src/pages/index.astro:35",
+     "has": "<Hero"
+    },
+    {
+     "from": "Documentation site",
+     "to": "Live project data",
+     "kind": "attiva",
+     "data": "Server island of the release",
+     "cite": "docs/src/components/Hero.astro:20",
+     "has": "server:defer"
+    },
+    {
+     "from": "Live project data",
+     "to": "GitHub",
+     "kind": "chiama",
+     "data": "Stars of the repository",
+     "cite": "docs/src/data/stars.ts:4",
+     "has": "https://api.github.com/repos/dlvhdr/gh-dash"
+    },
+    {
+     "from": "Live project data",
+     "to": "GitHub",
+     "kind": "chiama",
+     "data": "Latest release",
+     "cite": "docs/src/data/latestVersion.ts:12",
+     "has": "/releases/latest"
+    },
+    {
+     "from": "Live project data",
+     "to": "GitHub",
+     "kind": "chiama",
+     "data": "Estimated sponsorship income",
+     "cite": "docs/src/data/sponsorshipGoal.ts:6",
+     "has": "https://api.github.com/graphql"
+    },
+    {
+     "from": "Live project data",
+     "to": "GitHub",
+     "kind": "chiama",
+     "data": "Sponsors of each tier",
+     "cite": "docs/src/data/sponsors.ts:88",
+     "has": "https://api.github.com/graphql"
+    },
+    {
+     "from": "Live project data",
+     "to": "Documentation visitor",
+     "kind": "trasferisce",
+     "data": "Rendered number",
+     "cite": "docs/src/components/StargazersCount.astro:16",
+     "has": "response.stargazers_count"
+    }
+   ]
+  },
+  {
+   "name": "Validate a configuration file against the published schema",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Terminal user",
+    "Configuration schema"
+   ],
+   "entries": [
+    {
+     "node": "Terminal user",
+     "kind": "rotta",
+     "what": "Edits a configuration whose first line names the schema, in an editor with a YAML language server."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Terminal user",
+     "what": "The editor completes and checks the keys."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Terminal user",
+     "to": "Configuration schema",
+     "kind": "chiama",
+     "data": "Address of the schema",
+     "cite": ".gh-dash.yml:1",
+     "has": "https://gh-dash.dev/schema.json"
+    },
+    {
+     "from": "Configuration schema",
+     "to": "Terminal user",
+     "kind": "trasferisce",
+     "data": "JSON Schema",
+     "cite": "docs/src/pages/schema.json.ts:2",
+     "has": "new Response("
+    }
+   ]
+  },
+  {
+   "name": "Publish a tagged release",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Github Actions",
+    "Release publishing",
+    "Go module proxy",
+    "gh-dash",
+    "GitHub",
+    "Bluesky",
+    "Discord"
+   ],
+   "entries": [
+    {
+     "node": "Github Actions",
+     "kind": "evento del repository",
+     "what": "A tag is pushed."
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "what": "Holds a draft release with the binaries and their checksums."
+    },
+    {
+     "node": "Discord",
+     "what": "Receives the announcement that the configuration enables."
+    },
+    {
+     "node": "Bluesky",
+     "what": "Receives the announcement that the configuration enables."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Github Actions",
+     "to": "Release publishing",
+     "kind": "attiva",
+     "data": "Pushed tag",
+     "cite": ".github/workflows/go-release.yml:25",
+     "has": "goreleaser/goreleaser-action@v6"
+    },
+    {
+     "from": "Go module proxy",
+     "to": "Release publishing",
+     "kind": "trasferisce",
+     "data": "Modules of the build",
+     "cite": ".goreleaser.yaml:10",
+     "has": "proxy.golang.org"
+    },
+    {
+     "from": "Release publishing",
+     "to": "gh-dash",
+     "kind": "chiama",
+     "data": "Build for Android, FreeBSD, Linux, Windows and macOS",
+     "cite": ".goreleaser.yaml:20",
+     "has": "goos:"
+    },
+    {
+     "from": "Release publishing",
+     "to": "GitHub",
+     "kind": "invia",
+     "data": "Draft release with binaries and checksums",
+     "cite": ".github/workflows/go-release.yml:29",
+     "has": "release --clean --draft"
+    },
+    {
+     "from": "Release publishing",
+     "to": "Bluesky",
+     "kind": "invia",
+     "data": "Announcement",
+     "cite": ".goreleaser.yaml:88",
+     "has": "bluesky:"
+    },
+    {
+     "from": "Release publishing",
+     "to": "Discord",
+     "kind": "invia",
+     "data": "Announcement",
+     "cite": ".goreleaser.yaml:93",
+     "has": "discord:"
+    }
+   ]
+  },
+  {
+   "name": "Publish the documentation image",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Github Actions",
+    "Docs image publishing",
+    "Documentation site",
+    "Docker Hub"
+   ],
+   "entries": [
+    {
+     "node": "Github Actions",
+     "kind": "evento del repository",
+     "what": "A push to main changes docs/."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Docker Hub",
+     "what": "Holds the new dlvhdr/gh-dash-docs:latest."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Github Actions",
+     "to": "Docs image publishing",
+     "kind": "attiva",
+     "data": "Push that touches docs/",
+     "cite": ".github/workflows/publish-docs.yaml:24",
+     "has": "docker/build-push-action@v4"
+    },
+    {
+     "from": "Docs image publishing",
+     "to": "Documentation site",
+     "kind": "chiama",
+     "data": "Astro build, with the GitHub token as a build secret",
+     "cite": "docs/Dockerfile:14",
+     "has": "pnpm run build"
+    },
+    {
+     "from": "Docs image publishing",
+     "to": "Docker Hub",
+     "kind": "invia",
+     "data": "Image for linux/amd64",
+     "cite": ".github/workflows/publish-docs.yaml:33",
+     "has": "dlvhdr/gh-dash-docs:latest"
+    }
+   ]
+  },
+  {
+   "name": "Update the sponsors list of the README",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Github Actions",
+    "Sponsors list update",
+    "GitHub"
+   ],
+   "entries": [
+    {
+     "node": "Github Actions",
+     "kind": "orario",
+     "what": "Every day at 08:00 UTC, or by hand."
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "what": "main holds the README with the new list."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Github Actions",
+     "to": "Sponsors list update",
+     "kind": "attiva",
+     "data": "Schedule",
+     "cite": ".github/workflows/sponsors.yml:5",
+     "has": "cron:"
+    },
+    {
+     "from": "GitHub",
+     "to": "Sponsors list update",
+     "kind": "trasferisce",
+     "data": "Sponsors and template of the dlvhdr/sponsors repository",
+     "cite": "Taskfile.yaml:177",
+     "has": "sponsors generate"
+    },
+    {
+     "from": "Sponsors list update",
+     "to": "GitHub",
+     "kind": "scrive",
+     "data": "Commit of the generated files on main",
+     "cite": ".github/workflows/sponsors.yml:29",
+     "has": "git-auto-commit-action"
+    }
+   ]
+  },
+  {
+   "name": "Profile the running dashboard",
+   "area": "esercizio",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Developer",
+    "gh-dash",
+    "Local Go profiler",
+    "CPU profile file"
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "comando",
+     "what": "Runs task profile, then one of the profile tasks, or starts the dashboard with --cpuprofile."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Developer",
+     "what": "Reads the CPU, heap or allocation profile at localhost:6061."
+    },
+    {
+     "node": "CPU profile file",
+     "what": "Holds the CPU profile when the flag names a file."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "gh-dash",
+     "kind": "attiva",
+     "data": "Dashboard started with DASH_PROFILE",
+     "cite": "Taskfile.yaml:77",
+     "has": "go run . --debug"
+    },
+    {
+     "from": "gh-dash",
+     "to": "Local Go profiler",
+     "kind": "attiva",
+     "data": "Listener on localhost:6060",
+     "cite": "gh-dash.go:19",
+     "has": "http.ListenAndServe(\"localhost:6060\", nil)"
+    },
+    {
+     "from": "Developer",
+     "to": "Local Go profiler",
+     "kind": "chiama",
+     "data": "Request of a profile",
+     "cite": "Taskfile.yaml:83",
+     "has": "localhost:6060/debug/pprof/profile"
+    },
+    {
+     "from": "gh-dash",
+     "to": "CPU profile file",
+     "kind": "scrive",
+     "data": "CPU profile of the session, only with --cpuprofile",
+     "cite": "cmd/root.go:252",
+     "has": "os.Create(cpuprofile)"
+    }
+   ]
+  },
+  {
+   "name": "Record and follow a debug session",
+   "area": "esercizio",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Developer",
+    "gh-dash",
+    "Debug log file"
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "comando",
+     "what": "Runs task debug and, in another terminal, task logs."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Developer",
+     "what": "Reads the log while the dashboard runs."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "gh-dash",
+     "kind": "attiva",
+     "data": "Debug flag and log level",
+     "cite": "Taskfile.yaml:46",
+     "has": "go run . --debug"
+    },
+    {
+     "from": "gh-dash",
+     "to": "Debug log file",
+     "kind": "scrive",
+     "data": "Log lines",
+     "cite": "cmd/root.go:193",
+     "has": "os.OpenFile(\"debug.log\""
+    },
+    {
+     "from": "Debug log file",
+     "to": "Developer",
+     "kind": "legge",
+     "data": "Log lines",
+     "cite": "Taskfile.yaml:105",
+     "has": "tail -f ./debug.log"
+    }
+   ]
+  },
+  {
+   "name": "Show the details of the selected pull request",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Terminal dashboard",
+    "GitHub data client",
+    "GitHub"
+   ],
+   "arrows": [
+    {
+     "from": "Terminal dashboard",
+     "to": "GitHub data client",
+     "kind": "chiama",
+     "data": "URL of the pull request, when its details are not loaded yet",
+     "cite": "internal/tui/components/prview/prview.go:631",
+     "has": "data.FetchPullRequest(url)"
+    },
+    {
+     "from": "GitHub data client",
+     "to": "GitHub",
+     "kind": "chiama",
+     "data": "FetchPullRequest query",
+     "cite": "internal/data/prapi.go:620",
+     "has": "client.Query(\"FetchPullRequest\""
+    },
+    {
+     "from": "GitHub data client",
+     "to": "Terminal dashboard",
+     "kind": "trasferisce",
+     "data": "Details of the pull request",
+     "cite": "internal/tui/ui.go:768",
+     "has": "m.prView.SetEnrichedPR(msg.Data)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Terminal dashboard",
+     "kind": "controllo dell'interfaccia",
+     "what": "The person moves to another pull request of the list."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Terminal dashboard",
+     "what": "The sidebar shows the comments, the reviews and the checks of the pull request."
+    }
+   ]
+  },
+  {
+   "name": "Install or upgrade the gh extension",
+   "area": "esercizio",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Terminal user",
+    "GitHub CLI",
+    "GitHub"
+   ],
+   "arrows": [
+    {
+     "from": "Terminal user",
+     "to": "GitHub CLI",
+     "kind": "attiva",
+     "data": "Install",
+     "cite": "docs/src/content/docs/getting-started/index.mdx:20",
+     "has": "gh extension install dlvhdr/gh-dash"
+    },
+    {
+     "from": "Terminal user",
+     "to": "GitHub CLI",
+     "kind": "attiva",
+     "data": "Upgrade",
+     "cite": "docs/src/content/docs/getting-started/updating.mdx:13",
+     "has": "gh extension upgrade dlvhdr/gh-dash"
+    },
+    {
+     "from": "GitHub CLI",
+     "to": "GitHub",
+     "kind": "chiama",
+     "data": "Published binaries of the project",
+     "cite": "docs/src/content/docs/getting-started/updating.mdx:28",
+     "has": "https://github.com/dlvhdr/gh-dash/releases"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Terminal user",
+     "kind": "comando",
+     "what": "Runs gh extension install or gh extension upgrade with dlvhdr/gh-dash."
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub CLI",
+     "what": "Has the extension, so gh dash starts the dashboard."
+    }
+   ]
+  },
+  {
+   "name": "Keep the colour theme of the documentation site",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Documentation visitor",
+    "Documentation site",
+    "Docs theme preference"
+   ],
+   "arrows": [
+    {
+     "from": "Documentation visitor",
+     "to": "Documentation site",
+     "kind": "attiva",
+     "data": "Chosen theme",
+     "cite": "docs/src/components/Header.astro:72",
+     "has": "<ThemeSelect />"
+    },
+    {
+     "from": "Documentation site",
+     "to": "Docs theme preference",
+     "kind": "scrive",
+     "data": "Theme",
+     "cite": "docs/src/components/ThemeSelect.astro:57",
+     "has": "localStorage.setItem("
+    },
+    {
+     "from": "Docs theme preference",
+     "to": "Documentation site",
+     "kind": "legge",
+     "data": "Theme chosen before",
+     "cite": "docs/src/components/ThemeSelect.astro:51",
+     "has": "localStorage.getItem(storageKey)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Documentation visitor",
+     "kind": "controllo dell'interfaccia",
+     "what": "Chooses a theme in the header, or opens a page again."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Docs theme preference",
+     "what": "Keeps the choice for the next page."
+    }
+   ]
   }
  ],
  "areas": [
   {
    "name": "accesso e identità",
-   "present": false
+   "present": true
   },
   {
    "name": "funzioni principali",
@@ -601,7 +3098,7 @@
   },
   {
    "name": "integrazioni esterne",
-   "present": false
+   "present": true
   },
   {
    "name": "comunicazioni",
@@ -627,8 +3124,16 @@
    "why": "The optional dashboard startup opens the local listener and Go supplies its pprof implementation."
   },
   {
-   "what": "Documentation routes are represented by one page.",
-   "why": "Starlight generates navigation and routes from checked-in content."
+   "what": "The commands behind the arrows from the GitHub CLI and the Git CLI to GitHub and to the local files are not observed.",
+   "why": "The source shows the arguments given to gh and git. What the two programs then request or write is outside the checkout."
+  },
+  {
+   "what": "Where the documentation image runs is not in the map.",
+   "why": "The delivery declared by the repository ends on Docker Hub. The workflows, docs/ and the documents name the address gh-dash.dev and no host."
+  },
+  {
+   "what": "Which services the sponsors generator asks besides GitHub is not known.",
+   "why": "Taskfile.yaml:174 names OpenCollective too, but the configuration that lists the sources is sponsors.yml of the dlvhdr/sponsors repository (Taskfile.yaml:177), outside this checkout."
   }
  ]
 }

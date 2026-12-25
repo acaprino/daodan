@@ -67,6 +67,28 @@ def test_each_member_has_the_gaps_of_its_root_s_answer():
     assert "package_graphs" not in result["facts"]
 
 
+def test_a_crate_from_another_registry_or_a_repository_is_named_with_its_origin():
+    runs = workspace_answers()
+    given = {"cfg-if": "git+https://user:token@git.example.org/cfg-if?rev=1#0123", "itoa": "registry+file:///vendored"}
+    for run in runs:
+        if run["command"]["cwd"] == "." and run["result"]["stdout"].startswith("{"):
+            data = json.loads(run["result"]["stdout"])
+            for package in data["packages"]:
+                package["source"] = given.get(package["name"], package["source"])
+            run["result"]["stdout"] = json.dumps(data)
+    index = "https://github.com/rust-lang/crates.io-index"
+    members = {"==": index, "ledger-core": "file:", "ledger-macros": "file:"}  # every other crate is crates.io's
+    for answers, others, registries in ((runs, {"cfg-if": "https://git.example.org", "itoa": "file:"}, ["https://git.example.org"]),
+                                        (workspace_answers(), {}, [index])):
+        facts = read(answers)["facts"]
+        said = {row["path"]: row["origins"] for row in facts["package_origins"]}
+        assert said["."] == said["crates/core"] == {**members, **others}  # a virtual workspace has no unit
+        assert {row["ecosystem"] for row in facts["package_origins"]} == {"crates"}
+        [core] = [unit for unit in facts["units"] if unit["root"] == "crates/core"]
+        assert core["registries"] == registries
+        assert "token" not in json.dumps(facts)
+
+
 def test_a_changed_cargo_graph_invalidates_rust_without_invalidating_python(tmp_path, monkeypatch):
     from daodan.core import engine_pass, premap
     from daodan.core.indexers import python, rust

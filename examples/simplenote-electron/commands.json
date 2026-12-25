@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "simplenote-electron",
   "commit": "a9cb2cc812488928adf09e442e49f5f6f0181961",
-  "made": "2026-12-01",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "tests",
@@ -1114,6 +1114,285 @@
       "why": "No debug script is declared for vip/; adding Node's standard --inspect flag to its start script attaches a debugger.",
       "what": "Starts the VIP Express server under the Node inspector.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "simplenote@.",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "deploy"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:20",
+      "has": "./bin/deploy.sh",
+      "what": "Run the declared deploy script.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "simplenote@.",
+      "root": ".",
+      "argv": [
+        "make",
+        "build-app"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:100",
+      "has": "build-app:",
+      "what": "Invoke the webpack application build using the selected NODE_ENV and production flags.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "Makefile:100"
+          },
+          {
+            "name": "npm",
+            "at": "Makefile:174"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "simplenote@.",
+      "root": ".",
+      "argv": [
+        "make",
+        "build-if-not-exists"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:104",
+      "has": "build-if-not-exists:",
+      "what": "Build only if the expected application output is absent.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "Makefile:104"
+          },
+          {
+            "name": "npm",
+            "at": "Makefile:174"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "simplenote@.",
+      "root": ".",
+      "argv": [
+        "make",
+        "build-if-changed"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:114",
+      "has": "build-if-changed:",
+      "what": "Check the existing bundle for changes and build when needed.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "Makefile:114"
+          },
+          {
+            "name": "npm",
+            "at": "Makefile:174"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "simplenote@.",
+      "root": ".",
+      "argv": [
+        "make",
+        "package"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:140",
+      "has": "package:",
+      "what": "Run the build-if-changed prerequisite. The target itself does not invoke a platform installer.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "Makefile:140"
+          },
+          {
+            "name": "npm",
+            "at": "Makefile:174"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "simplenote@.",
+      "root": ".",
+      "argv": [
+        "make",
+        "node_modules"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:172",
+      "has": "node_modules:",
+      "what": "Prune and install npm dependencies with legacy peer dependency resolution.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "Makefile:172"
+          },
+          {
+            "name": "npm",
+            "at": "Makefile:174"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "simplenote@.",
+      "root": ".",
+      "argv": [
+        "make",
+        "config-release"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:187",
+      "has": "config-release:",
+      "what": "Require local configuration and run the release installation prerequisites.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "Makefile:187"
+          },
+          {
+            "name": "npm",
+            "at": "Makefile:174"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "checks",
+      "unit": "simplenote@.",
+      "root": ".",
+      "argv": [
+        "make",
+        "lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:194",
+      "has": "lint: lint-js lint-scss",
+      "also_in": [
+        "package.json:17",
+        ".buildkite/pipeline.yml:17"
+      ],
+      "what": "Lints the JavaScript and TypeScript sources and then the SCSS files.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "simplenote@.",
+      "root": ".",
+      "argv": [
+        "npx",
+        "eslint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:202",
+      "has": "npx eslint",
+      "what": "Lints the JavaScript and TypeScript sources with ESLint (make lint-js).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "simplenote@.",
+      "root": ".",
+      "argv": [
+        "npx",
+        "stylelint",
+        "**/*.scss"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:198",
+      "has": "npx stylelint \"**/*.scss\"",
+      "what": "Lints the SCSS files with stylelint (make lint-scss).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "simplenote@.",
+      "root": ".",
+      "argv": [
+        "npx",
+        "prettier",
+        "--write",
+        "**/*.{js,jsx,json,sass,scss,ts,tsx}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:191",
+      "has": "npx prettier --write \"**/*.{js,jsx,json,sass,scss,ts,tsx}\"",
+      "also_in": [
+        "package.json:18"
+      ],
+      "what": "Formats the sources with Prettier (make format).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "simplenote@.",
+      "root": ".",
+      "argv": [
+        "npx",
+        "pretty-quick",
+        "--staged"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".githooks/pre-commit:1",
+      "has": "npx pretty-quick --staged",
+      "what": "Formats the staged files with Prettier before each commit.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "simplenote@.",
+      "root": ".",
+      "argv": [
+        "make",
+        "encrypt_conf"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:231",
+      "has": "encrypt_conf:",
+      "what": "Encrypts the local configuration into the file kept in the repository, after asking for the password.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -1164,6 +1443,16 @@
         {
           "where": "script",
           "at": "bin/deploy.sh:53",
+          "how": "literal"
+        },
+        {
+          "at": "lib/analytics/test.ts:29",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "lib/utils/is-dev-config/test.ts:14",
+          "where": "test",
           "how": "literal"
         }
       ],
@@ -1716,7 +2005,7 @@
         "builds",
         "release"
       ],
-      "read_in": ".buildkite/pipeline.yml:2",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1726,7 +2015,24 @@
           "how": "literal"
         }
       ],
-      "what": "Buildkite agent setting forcing fresh clones of CI plugins."
+      "what": "Buildkite agent setting forcing fresh clones of CI plugins. The Buildkite agent itself reads it."
+    },
+    {
+      "name": "PWD",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "docker-compose.yml:8",
+        "docker-compose.yml:17"
+      ],
+      "default_in": null,
+      "what": "Compose uses the current host directory to resolve the workspace mount.",
+      "used_for": [
+        "prepares",
+        "builds"
+      ],
+      "units": [],
+      "set_in": []
     }
   ],
   "logins": [
@@ -1825,15 +2131,9 @@
     },
     {
       "class": "other_kind",
-      "unit": "simplenote@.",
-      "what": "Linting (npm run lint, make lint, make lint-js, make lint-scss, Buildkite Lint step), formatting (npm run format, make format, .githooks/pre-commit pretty-quick), web deployment (npm run deploy, ./bin/deploy.sh), and config encryption (make encrypt_conf)",
-      "why": "Lint, format, deploy, and secret-encryption commands are outside the five command kinds."
-    },
-    {
-      "class": "other_kind",
       "unit": ".@bundler",
-      "what": "RuboCop Ruby linting (configured by Gemfile and .rubocop.yml)",
-      "why": "Linting is outside the five command kinds."
+      "what": "RuboCop (Gemfile:11, .rubocop.yml)",
+      "why": "The gem and its rules are configured, but no script, pipeline or page of the repository runs it."
     },
     {
       "class": "no_test_account",

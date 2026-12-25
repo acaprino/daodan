@@ -55,7 +55,7 @@ MUKADE_EPHEMERAL = frozenset({"claude_code", "codex", "opencode", "pi"})
 # (0.1.7), Vago's `vago` comes in the same release (0.1.7), and `--system-file` takes the system prompt to an endpoint's
 # system role or to a harness's own, where `mukade harnesses --json` (`system`) says it goes (0.1.14). The same tag is in
 # `.github/scripts/bundle-tools.mjs`, `tests/llm_gateway.py` and `tests/modal_live_llm.py`.
-MUKADE_VERSION = "0.1.19"
+MUKADE_VERSION = "0.1.22"
 MUKADE_PROTOCOLS = ("openai-chat", "openai-responses", "anthropic")
 API_KEY_ENV = "DAODAN_MUKADE_API_KEY"
 # Matches Mukade's `profile::valid_name` (`^[a-z0-9][a-z0-9_-]{0,31}$`, never `all`).
@@ -68,6 +68,20 @@ SECONDS = 900  # one task
 SERVER = "daodan"  # the name Daodan's MCP server has for a command-line engine
 KEPT = ("engine", "endpoint", "base_url", "model", "protocol", "effort", "harness_exe", "harness_root", "harness_target")
 STORE, DEPOSIT, ENTRY = "settings.sqlite", "daodan", "openai-api-key"  # the folder's file; the key's place in the deposit
+PROFILE_ENV = "DAODAN_PROFILE"
+WORK_ENV = "DAODAN_WORK_DIR"
+DEFAULT_PROFILE_ID = "default"
+_RESERVED_PROFILES = frozenset({"none", "new", "__new__", "__default__"})
+ENGINE_LABELS = {
+    "remote": "Servizio API",
+    "claude_code": "Claude Code",
+    "codex": "Codex",
+    "opencode": "OpenCode",
+    "pi": "Pi",
+    "hermes": "Hermes Agent",
+    "deepseek_harness": "DeepSeek Harness",
+    "antigravity": "Antigravity CLI",
+}
 
 
 def _outcome(state: str, text: str = "", session: str | None = None, cause: str | None = None) -> dict:
@@ -933,6 +947,388 @@ def setting(environment=os.environ, saved: dict | None = None) -> dict:
     return found
 
 
+def task_setting(chosen: dict, *, api_key_env: str | None = None) -> dict[str, str] | None:
+    """A secret-free setting dict for `DAODAN_TASK` / `DAODAN_UI_ENGINE`, or None when no engine is chosen."""
+    engine_name = chosen.get("engine")
+    if not isinstance(engine_name, str) or not engine_name:
+        return None
+    out: dict[str, str] = {"engine": engine_name}
+    if chosen.get("profile_id"):
+        out["profile_id"] = str(chosen["profile_id"])
+    if engine_name == "remote":
+        endpoint = chosen.get("endpoint") or ""
+        if endpoint:
+            out["endpoint"] = str(endpoint)
+        else:
+            if chosen.get("base_url"):
+                out["base_url"] = str(chosen["base_url"])
+            if chosen.get("protocol"):
+                out["protocol"] = str(chosen["protocol"])
+            if api_key_env:
+                out["api_key_env"] = api_key_env
+    for key in ("model", "effort", "harness_exe", "harness_root", "harness_target"):
+        if chosen.get(key):
+            out[key] = str(chosen[key])
+    return out
+
+
+def check_profile_id(value) -> str:
+    """Validate an AI profile identifier (`^[a-z0-9][a-z0-9_-]{0,47}$`, not reserved)."""
+    text = _require_text(value, "profile_id", allow_empty=False).strip()
+    if (
+        text in _RESERVED_PROFILES
+        or len(text) > 48
+        or text[0] not in _ENDPOINT_HEAD
+        or not (set(text) <= _ENDPOINT_CHARS)
+    ):
+        raise ValueError("profile_id must be lowercase letters, digits, '-' or '_' (up to 48 characters)")
+    return text
+
+
+def slugify_profile_id(raw: str, existing: set[str] | frozenset[str] = frozenset()) -> str:
+    """Build a unique valid `profile_id` from a human label or engine/target name without regular expressions."""
+    mapped = "".join(ch if ch in _ENDPOINT_CHARS else "-" for ch in (raw or "").strip().lower())
+    parts = [part for part in mapped.replace("_", "-").split("-") if part]
+    cleaned = "-".join(parts)
+    if not cleaned or cleaned[0] not in _ENDPOINT_HEAD or cleaned in _RESERVED_PROFILES:
+        cleaned = f"profilo-{cleaned}".strip("-") if cleaned else "profilo"
+    base = cleaned[:40].rstrip("-_") or "profilo"
+    candidate = base
+    n = 2
+    while candidate in existing or candidate in _RESERVED_PROFILES:
+        candidate = f"{base}-{n}"
+        n += 1
+    return candidate
+
+
+def default_profile_label(chosen: dict) -> str:
+    """Human-readable label for a profile when the user gave none, never exposing credentials or paths."""
+    engine_name = chosen.get("engine") or ""
+    if engine_name == "remote":
+        if chosen.get("endpoint"):
+            parts = [str(chosen["endpoint"]), str(chosen.get("model") or "Mukade")]
+            return " · ".join(part for part in parts if part)
+        host = ""
+        base_url = chosen.get("base_url") or ""
+        if isinstance(base_url, str) and base_url:
+            from urllib.parse import urlsplit
+            host = urlsplit(base_url).netloc
+        parts = [ENGINE_LABELS["remote"], str(chosen.get("model") or "").strip(), host]
+        return " · ".join(part for part in parts if part)
+    base_label = ENGINE_LABELS.get(engine_name, engine_name or "Profilo IA")
+    extra = str(chosen.get("model") or chosen.get("harness_target") or "").strip()
+    return f"{base_label} · {extra}" if extra else base_label
+
+
+def _deposit_entry(profile_id: str | None) -> str:
+    """Keyring entry name for `profile_id`: `ENTRY` for `default` (backward-compatible), `ENTRY:<id>` otherwise."""
+    pid = (profile_id or "").strip()
+    return ENTRY if pid in ("", DEFAULT_PROFILE_ID) else f"{ENTRY}:{pid}"
+
+
+def deposit_key(profile_id: str | None) -> tuple[str | None, str | None]:
+    """Read `profile_id`'s key from the OS secret deposit, returning `(key, unkept_cause)`."""
+    import keyring
+    try:
+        return keyring.get_password(DEPOSIT, _deposit_entry(profile_id)), None
+    except Exception as error:  # noqa: BLE001 - a deposit raises its system's own errors
+        return None, f"the system's deposit of secrets is not read ({type(error).__name__})"
+
+
+def _work_folder(environment=os.environ, folder: Path | None = None) -> Path | None:
+    if folder is not None:
+        return Path(folder)
+    raw = environment.get(WORK_ENV) if environment is not None else None
+    if raw and Path(raw).is_absolute():
+        return Path(raw)
+    if environment is os.environ:
+        from daodan.core import repository
+        return repository.default_work()
+    return None
+
+
+def read_saved_profiles(folder: Path | None) -> tuple[dict, str | None, str, list[dict], str | None]:
+    """Read `(saved_setting, active_id, active_label, saved_profiles, unread)` from `folder / STORE`."""
+    if folder is None or not (folder / STORE).is_file():
+        return {}, None, "", [], None
+    saved: dict[str, str | None] = {}
+    active_id: str | None = None
+    active_label = ""
+    profiles: list[dict] = []
+    try:
+        with closing(sqlite3.connect(folder / STORE)) as db:
+            rows = dict(db.execute("SELECT name, value FROM setting"))
+            saved = {
+                name: value for name, value in rows.items()
+                if name in KEPT and (name == "engine" or value is not None)
+            }
+            raw_active = rows.get("active_profile")
+            if isinstance(raw_active, str) and raw_active.strip():
+                active_id = raw_active.strip()
+            raw_label = rows.get("profile_label")
+            if isinstance(raw_label, str):
+                active_label = raw_label
+            has_table = db.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='table' AND name='profiles'"
+            ).fetchone() is not None
+            if has_table:
+                for pid, label, raw_cfg in db.execute(
+                    "SELECT id, label, config FROM profiles ORDER BY position ASC, id ASC"
+                ):
+                    if not isinstance(pid, str) or not pid:
+                        continue
+                    try:
+                        parsed = json.loads(raw_cfg) if isinstance(raw_cfg, str) else {}
+                    except ValueError:
+                        continue
+                    if not isinstance(parsed, dict) or parsed.get("engine") not in ENGINES:
+                        continue
+                    clean_cfg = {name: (parsed.get(name) if name == "engine" else str(parsed.get(name) or ""))
+                                 for name in KEPT}
+                    profiles.append({
+                        "id": pid,
+                        "label": (label if isinstance(label, str) and label.strip() else default_profile_label(clean_cfg)),
+                        **clean_cfg,
+                    })
+    except sqlite3.Error as error:
+        return {}, None, "", [], f"the saved engine is not read ({error}): saving one replaces it"
+    if saved.get("engine") not in (None, *ENGINES):
+        saved["engine"] = None
+    if not profiles and saved.get("engine") in ENGINES:
+        pid = active_id or DEFAULT_PROFILE_ID
+        label = active_label.strip() or default_profile_label(saved)
+        profiles.append({
+            "id": pid,
+            "label": label,
+            **{name: (saved.get(name) if name == "engine" else str(saved.get(name) or "")) for name in KEPT},
+        })
+        active_id = pid
+        active_label = label
+    return saved, active_id, active_label, profiles, None
+
+
+def mukade_endpoint_profiles(environment=os.environ) -> list[dict]:
+    """Read portable Mukade endpoint profiles from `<MUKADE_DATA_DIR>/endpoints.json` when present (secret-free)."""
+    env = os.environ if environment is None else environment
+    data_dir = env.get("MUKADE_DATA_DIR") or ""
+    if not data_dir or not Path(data_dir).is_absolute():
+        return []
+    endpoints_path = Path(data_dir) / "endpoints.json"
+    if not endpoints_path.is_file():
+        return []
+    try:
+        raw = json.loads(endpoints_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return []
+    entries = raw.get("endpoints") if isinstance(raw, dict) else None
+    if not isinstance(entries, dict):
+        return []
+    found: list[dict] = []
+    for name, cfg in sorted(entries.items()):
+        if not isinstance(name, str) or not isinstance(cfg, dict):
+            continue
+        try:
+            _check_endpoint(name)
+        except ValueError:
+            continue
+        model = str(cfg.get("model") or "").strip()
+        protocol = str(cfg.get("protocol") or "openai-chat").strip()
+        if protocol not in MUKADE_PROTOCOLS:
+            protocol = "openai-chat"
+        found.append({
+            "id": f"mukade-{name}",
+            "label": f"{name} · {model}" if model else name,
+            "source": "mukade",
+            "engine": "remote",
+            "endpoint": name,
+            "base_url": "",
+            "model": model,
+            "protocol": protocol,
+            "effort": "",
+            "harness_exe": "",
+            "harness_root": "",
+            "harness_target": "",
+            "api_key": "missing",
+        })
+    return found
+
+
+def vago_harness_profiles(harnesses: dict | None) -> list[dict]:
+    """Convert selectable Vago installations into ready-to-pick AI profiles."""
+    if not isinstance(harnesses, dict):
+        return []
+    used: set[str] = set()
+    found: list[dict] = []
+    for item in harnesses.get("installations") or ():
+        if not isinstance(item, dict) or not item.get("selectable"):
+            continue
+        harness = item.get("harness")
+        if harness not in MUKADE_HARNESSES:
+            continue
+        target = str(item.get("target") or "").strip()
+        pid = slugify_profile_id(f"vago-{target or harness}", used)
+        used.add(pid)
+        display = str(item.get("display") or ENGINE_LABELS.get(harness, harness)).strip()
+        inst_name = str(item.get("name") or "").strip()
+        label = f"{display} ({inst_name})" if inst_name and inst_name not in (harness, display) else display
+        found.append({
+            "id": pid,
+            "label": label,
+            "source": "vago",
+            "engine": harness,
+            "endpoint": "",
+            "base_url": "",
+            "model": "",
+            "protocol": "openai-chat",
+            "effort": "",
+            "harness_exe": str(item.get("executable") or ""),
+            "harness_root": str(item.get("home") or ""),
+            "harness_target": target,
+            "api_key": "missing",
+        })
+    return found
+
+
+def catalog_profiles(
+    folder: Path | None,
+    chosen: dict,
+    environment=os.environ,
+    *,
+    harnesses: dict | None = None,
+) -> tuple[list[dict], str | None]:
+    """Return `(profiles, active_profile)` combining saved profiles, Mukade endpoints, and discovered Vago harnesses."""
+    env = os.environ if environment is None else environment
+    _, saved_active, _, saved_list, _ = read_saved_profiles(folder)
+    profiles: list[dict] = []
+    seen_ids: set[str] = set()
+    saved_endpoints: set[str] = set()
+    saved_harnesses: set[tuple[str, str]] = set()
+    chosen_pid = chosen.get("profile_id") if isinstance(chosen.get("profile_id"), str) else None
+
+    for item in saved_list:
+        pid = item["id"]
+        seen_ids.add(pid)
+        if item["engine"] == "remote" and item.get("endpoint"):
+            saved_endpoints.add(item["endpoint"])
+        elif item["engine"] in MUKADE_HARNESSES:
+            saved_harnesses.add((item["engine"], item.get("harness_target") or ""))
+        if item["engine"] == "remote" and not item.get("endpoint"):
+            if chosen_pid == pid and chosen.get("api_key"):
+                has_key = True
+            else:
+                stored_key, _ = deposit_key(pid)
+                has_key = bool(stored_key or env.get("DAODAN_API_KEY") or general_key(env, item.get("base_url")))
+        else:
+            has_key = False
+        profiles.append({
+            "id": pid,
+            "label": item["label"],
+            "source": "saved",
+            **{name: (item.get(name) if name == "engine" else (item.get(name) or "")) for name in KEPT},
+            "protocol": item.get("protocol") or "openai-chat",
+            "api_key": "set" if has_key else "missing",
+        })
+
+    for ep in mukade_endpoint_profiles(env):
+        if ep["endpoint"] in saved_endpoints or ep["id"] in seen_ids:
+            continue
+        seen_ids.add(ep["id"])
+        profiles.append(ep)
+
+    for vh in vago_harness_profiles(harnesses):
+        key = (vh["engine"], vh["harness_target"])
+        if key in saved_harnesses or vh["id"] in seen_ids:
+            continue
+        seen_ids.add(vh["id"])
+        profiles.append(vh)
+
+    active_engine = chosen.get("engine")
+    if not isinstance(active_engine, str) or active_engine not in ENGINES:
+        return profiles, None
+
+    for candidate_id in (chosen_pid, saved_active):
+        if candidate_id:
+            matched = next((p for p in profiles if p["id"] == candidate_id and p["engine"] == active_engine), None)
+            if matched is not None:
+                return profiles, matched["id"]
+
+    for p in profiles:
+        if p["engine"] != active_engine:
+            continue
+        if active_engine == "remote":
+            if (p.get("endpoint") or "") == (chosen.get("endpoint") or "") \
+                    and (p.get("base_url") or "").rstrip("/") == (chosen.get("base_url") or "").rstrip("/") \
+                    and (p.get("model") or "") == (chosen.get("model") or ""):
+                return profiles, p["id"]
+        elif (p.get("harness_target") or "") == (chosen.get("harness_target") or "") \
+                and (p.get("model") or "") == (chosen.get("model") or ""):
+            return profiles, p["id"]
+
+    env_id = slugify_profile_id("env", seen_ids)
+    profiles.insert(0, {
+        "id": env_id,
+        "label": str(chosen.get("profile_label") or "").strip() or default_profile_label(chosen),
+        "source": "env",
+        **{name: (chosen.get(name) if name == "engine" else (chosen.get(name) or "")) for name in KEPT},
+        "protocol": chosen.get("protocol") or "openai-chat",
+        "api_key": "set" if chosen.get("api_key") else "missing",
+    })
+    return profiles, env_id
+
+
+def resolve_profile(
+    profile_id: str,
+    folder: Path | None,
+    environment=os.environ,
+    *,
+    harnesses: dict | None = None,
+) -> dict | None:
+    """Resolve `profile_id` (or raw Mukade endpoint name) to a full engine setting dict including any stored key."""
+    wanted = (profile_id or "").strip()
+    if not wanted:
+        return None
+    env = os.environ if environment is None else environment
+    _, _, _, saved_list, unread = read_saved_profiles(folder)
+    for item in saved_list:
+        if item["id"] == wanted:
+            key, unkept = (deposit_key(wanted) if item["engine"] == "remote" and not item.get("endpoint")
+                           else (None, None))
+            built = setting({}, {**item, **({"api_key": key} if key else {})})
+            if not built["api_key"] and built["engine"] == "remote" and not built["endpoint"]:
+                built["api_key"] = env.get("DAODAN_API_KEY") or general_key(env, built["base_url"])
+            return {**built, "profile_id": item["id"], "profile_label": item["label"],
+                    "unread": unread, "unkept": unkept}
+    for ep in mukade_endpoint_profiles(env):
+        if ep["id"] == wanted or ep["endpoint"] == wanted:
+            built = setting({}, {name: ep[name] for name in KEPT})
+            return {**built, "profile_id": ep["id"], "profile_label": ep["label"], "unread": unread, "unkept": None}
+    for vh in vago_harness_profiles(harnesses):
+        if vh["id"] == wanted or vh["engine"] == wanted or (vh["harness_target"] and vh["harness_target"] == wanted):
+            built = setting({}, {name: vh[name] for name in KEPT})
+            return {**built, "profile_id": vh["id"], "profile_label": vh["label"], "unread": unread, "unkept": None}
+    return None
+
+
+def profile_task_setting(environment=os.environ, *, folder: Path | None = None) -> dict[str, str] | None:
+    """Resolve `DAODAN_PROFILE` in `environment` into a secret-free `task_setting` dict (`profile_id` resolves keys)."""
+    wanted = (environment.get(PROFILE_ENV) or "").strip()
+    if not wanted:
+        return None
+    work = _work_folder(environment, folder)
+    resolved = resolve_profile(wanted, work, environment)
+    if resolved is None and wanted in MUKADE_HARNESSES:
+        resolved = {**setting({}, {"engine": wanted}), "profile_id": wanted}
+    if resolved is None:
+        raise ValueError(f"unknown AI profile in {PROFILE_ENV}: {wanted!r}")
+    key_env = None
+    if resolved.get("engine") == "remote" and not resolved.get("endpoint"):
+        if environment.get("DAODAN_API_KEY"):
+            key_env = "DAODAN_API_KEY"
+        elif general_key(environment, resolved.get("base_url")):
+            key_env = "OPENAI_API_KEY"
+    return task_setting(resolved, api_key_env=key_env)
+
+
 def general_key(environment, base_url) -> str:
     """The general `OPENAI_API_KEY` of the environment where `base_url` is OpenAI's own origin, else none: it is
     the person's key for OpenAI, and an address of anyone else that has no key of its own must not receive it."""
@@ -944,64 +1340,143 @@ def general_key(environment, base_url) -> str:
 def recalled(folder: Path, environment=os.environ) -> dict:
     """The setting of a start: `setting` over what `kept` wrote in `folder` and the key the system's deposit holds.
     `unread` is why the folder's file was not read, `unkept` why the deposit was not, each None when it was."""
-    import keyring  # here, not above: running an engine needs no deposit
-    saved, unread, unkept = {}, None, None
-    if (folder / STORE).is_file():
-        try:
-            with closing(sqlite3.connect(folder / STORE)) as db:
-                saved = {
-                    name: value for name, value in db.execute("SELECT name, value FROM setting")
-                    if name in KEPT and (name == "engine" or value is not None)
-                }
-        except sqlite3.Error as error:
-            unread = f"the saved engine is not read ({error}): saving one replaces it"
-    if saved.get("engine") not in (None, *ENGINES):
-        saved["engine"] = None
-    try:
-        key = keyring.get_password(DEPOSIT, ENTRY)
-    except Exception as error:  # noqa: BLE001 a deposit raises its system's own errors, not only keyring's
-        key, unkept = None, f"the system's deposit of secrets is not read ({type(error).__name__})"
-    return {**setting(environment, {**saved, **({"api_key": key} if key else {})}), "unread": unread, "unkept": unkept}
+    asked_profile = (environment.get(PROFILE_ENV) or "").strip()
+    if asked_profile:
+        resolved = resolve_profile(asked_profile, folder, environment)
+        if resolved is not None:
+            return resolved
+    saved, active_id, active_label, profiles, unread = read_saved_profiles(folder)
+    if active_id:
+        matched = next((p for p in profiles if p["id"] == active_id), None)
+        if matched is not None and saved.get("engine") is not None:
+            saved = {name: matched[name] for name in KEPT}
+            active_label = matched["label"]
+    key, unkept = deposit_key(active_id)
+    built = setting(environment, {**saved, **({"api_key": key} if key else {})})
+    pid = active_id if built.get("engine") else None
+    label = active_label if pid else ""
+    return {**built, "profile_id": pid, "profile_label": label, "unread": unread, "unkept": unkept}
 
 
-def kept(chosen: dict, folder: Path, key: str | None = None) -> str | None:
-    """Keep `chosen` for the next start: engine, address and model in `folder`, written whole beside the file kept
-    and put in its place, so a file that cannot be read is replaced. `key` is the key the person gave, empty to
-    forget the one kept, None to leave it: the system's deposit takes it, and the answer is why it did not, else
-    None. A folder that cannot be written is an OSError, and nothing is kept."""
+def _forget_deposit_key(profile_id: str | None) -> str | None:
     import keyring
     import keyring.errors
+    try:
+        keyring.delete_password(DEPOSIT, _deposit_entry(profile_id))
+    except keyring.errors.PasswordDeleteError:
+        return None
+    except Exception as error:  # noqa: BLE001 - as in `recalled`
+        return f"the system's deposit of secrets did not forget the key ({type(error).__name__})"
+    return None
+
+
+def kept(
+    chosen: dict,
+    folder: Path,
+    key: str | None = None,
+    *,
+    profile_id: str | None = None,
+    profile_label: str | None = None,
+    delete_profile: str | None = None,
+) -> str | None:
+    """Keep `chosen` (and all saved profiles) for the next start in `folder`, and the active profile's key in the OS
+    secret deposit (`ENTRY` for `default`, `ENTRY:<profile_id>` for named profiles). `delete_profile` removes a saved
+    profile and forgets its key."""
+    import keyring
+    import keyring.errors
+
+    _, prev_active, _, existing_profiles, _ = read_saved_profiles(folder)
+    profiles = [dict(item) for item in existing_profiles]
+
+    deleted_cause: str | None = None
+    if delete_profile is not None:
+        del_id = check_profile_id(delete_profile)
+        profiles = [item for item in profiles if item["id"] != del_id]
+        deleted_cause = _forget_deposit_key(del_id)
+
+    engine_name = chosen.get("engine") if chosen.get("engine") in ENGINES else None
+    target_pid: str | None = None
+    target_label = ""
+    if engine_name is not None:
+        raw_pid = profile_id if profile_id is not None else (chosen.get("profile_id") or prev_active or DEFAULT_PROFILE_ID)
+        target_pid = check_profile_id(raw_pid)
+        prev_entry = next((item for item in profiles if item["id"] == target_pid), None)
+        raw_label = profile_label if profile_label is not None else (
+            chosen.get("profile_label") if chosen.get("profile_label") else (prev_entry["label"] if prev_entry else "")
+        )
+        target_label = (str(raw_label or "").strip() or default_profile_label(chosen))
+        cfg = {
+            name: (engine_name if name == "engine" else (chosen.get(name) or ("openai-chat" if name == "protocol" else "")))
+            for name in KEPT
+        }
+        entry_row = {"id": target_pid, "label": target_label, **cfg}
+        replaced = False
+        for idx, item in enumerate(profiles):
+            if item["id"] == target_pid:
+                profiles[idx] = entry_row
+                replaced = True
+                break
+        if not replaced:
+            profiles.append(entry_row)
+
     fresh = folder / f"{STORE}.new"
     try:
         fresh.unlink(missing_ok=True)
         with closing(sqlite3.connect(fresh)) as db, db:
             db.execute("CREATE TABLE setting (name TEXT PRIMARY KEY, value TEXT)")
+            db.execute(
+                "CREATE TABLE profiles ("
+                "id TEXT PRIMARY KEY, label TEXT NOT NULL, position INTEGER NOT NULL, config TEXT NOT NULL)"
+            )
             defaults = {"engine": None, "protocol": "openai-chat"}
+            setting_rows = [
+                (name, engine_name if name == "engine" else (chosen.get(name) or defaults.get(name, "")))
+                for name in KEPT
+            ]
+            setting_rows.append(("active_profile", target_pid))
+            setting_rows.append(("profile_label", target_label))
+            db.executemany("INSERT INTO setting VALUES (?, ?)", setting_rows)
             db.executemany(
-                "INSERT INTO setting VALUES (?, ?)",
-                [(name, chosen.get(name) if name == "engine" else (chosen.get(name) or defaults.get(name, ""))) for name in KEPT],
+                "INSERT INTO profiles (id, label, position, config) VALUES (?, ?, ?, ?)",
+                [
+                    (
+                        item["id"],
+                        item["label"],
+                        idx,
+                        json.dumps({name: item.get(name) for name in KEPT}, ensure_ascii=False, sort_keys=True),
+                    )
+                    for idx, item in enumerate(profiles)
+                ],
             )
         os.replace(fresh, folder / STORE)
     except sqlite3.Error as error:
         raise OSError(f"the engine is not kept in {folder}: {error}") from error
+
     if key is None:
-        return None
+        return deleted_cause
+    key_slot = _deposit_entry(target_pid or profile_id or chosen.get("profile_id") or prev_active or DEFAULT_PROFILE_ID)
     try:
         try:  # first, so a key replaced leaves no copy: the Windows deposit keeps the old one under a second name
-            keyring.delete_password(DEPOSIT, ENTRY)
+            keyring.delete_password(DEPOSIT, key_slot)
         except keyring.errors.PasswordDeleteError:
             pass  # none was kept
         if key:
-            keyring.set_password(DEPOSIT, ENTRY, key)
+            keyring.set_password(DEPOSIT, key_slot, key)
     except Exception as error:  # noqa: BLE001 as in `recalled`
         return f"the system's deposit of secrets did not {'take' if key else 'forget'} the key ({type(error).__name__})"
-    return None
+    return deleted_cause
 
 
-def described(chosen: dict, environment=None) -> dict:
+def described(
+    chosen: dict,
+    environment=None,
+    *,
+    profiles: list[dict] | None = None,
+    active_profile: str | None = None,
+) -> dict:
     """A setting as it may be shown: the key is said `set` or `missing`, never itself; `unkept` is why what the
     person saved is not all kept (a file not read, a key that is in this process only), None when it is."""
-    return {
+    out = {
         "engine": chosen.get("engine"),
         "endpoint": chosen.get("endpoint") or "",
         "base_url": chosen.get("base_url"),
@@ -1012,12 +1487,18 @@ def described(chosen: dict, environment=None) -> dict:
         "harness_root": chosen.get("harness_root") or "",
         "harness_target": chosen.get("harness_target") or "",
         "api_key": "set" if chosen.get("api_key") else "missing",
+        "profile_id": active_profile if active_profile is not None else (chosen.get("profile_id") if chosen.get("engine") else None),
+        "profile_label": (chosen.get("profile_label") or default_profile_label(chosen)) if chosen.get("engine") else "",
         "unkept": "; ".join(filter(None, (chosen.get("unread"), chosen.get("unkept")))) or None,
         "engines": list(ENGINES),
         "protocols": list(MUKADE_PROTOCOLS),
         "vago": vago_executable(environment) is not None,
         "mukade": mukade_executable(environment) is not None,
     }
+    if profiles is not None:
+        out["profiles"] = list(profiles)
+        out["active_profile"] = active_profile
+    return out
 
 
 def configured(chosen: dict, environment=None):

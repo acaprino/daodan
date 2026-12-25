@@ -16,6 +16,10 @@ Derive the modules from that model
 and give each module the technologies its files declare. What a module is, its identity, classification, provenance
 and edges are defined in [Modules](../../concepts/modules.md).
 
+**Example.** `api/` has a `pyproject.toml` with the name `shop-api`, so it is a module with that name. `scripts/`
+holds two Python files and no build file, so it is not a module, however tidy the folder looks. The map still has the
+two files, and the gap `code_outside_units` counts them.
+
 Keep the constraints the project declares in `packages` and each native resolution in `package_graphs`.
 For example, Cargo can describe the workspace with `--no-deps` even if `cargo metadata --locked` fails.
 The map keeps the available declarations and the reason the graph is missing. A complete graph here still
@@ -30,15 +34,23 @@ retried on the next analysis with a runner. Reading the existing map runs no bui
 |---|---|
 | **Step ID** | `find_modules` (`FindModules` in `daodan/core/pipeline/__init__.py`) |
 | **Reads** | `inventory`, `stack` (`stack.json`); the project's `codebase-modules.json` and the proposals ledger `proposals.json` beside the snapshot, when present |
-| **Writes** | `premap.json` (`daodan/premap/v1`), `modules.json` (`daodan/module-graph/v1`, initially `structure_only` without `imports` or `calls` edges) and its view `modules.md`, `technologies.json` (`daodan/technologies/v1`), `hosts-box.json`, `stack-review-box.json` and `ui.json` (`daodan/ui/v1`). Build tool runs leave records in `premap-runs/<tool>/`. |
+| **Writes** | `premap.json` (`daodan/premap/v1`), `modules.json` (`daodan/module-graph/v1`, initially `structure_only` without `imports` or `calls` edges) and its view `modules.md`, `technologies.json` (`daodan/technologies/v1`), `hosts-box.json`, `stack-review-box.json`, `runnable-box.json` and `ui.json` (`daodan/ui/v1`). Build tool runs leave records in `premap-runs/<tool>/`. |
 | **Executes project code** | Only in Daodan's container (`EXECUTES = "container"`, through `container_runner`). Host readers execute nothing ([ADR](../../adr/2026-12-11-run-project-code-only-in-daodans-container.md)) |
-| **Failure policy** | Fatal (`WITHOUT = None`) when the module structure, the pre-map or their sync cannot be built. A failure of `technologies.ensure` is logged with its remedy and the run goes on; a failure of `ui.json` is a warning |
-| **Freshness** | `FindModules.fresh` checks the module graph, the pre-map for the active runner, the matching pre-map digest, the technology record, both review records and the UI record. |
+| **Failure policy** | Fatal (`WITHOUT = None`) when the module structure, the pre-map or their sync cannot be built. A failure of `technologies.ensure` is logged with its remedy and the run goes on; a failure of `runnable` or `ui.json` is a non-blocking gap or warning |
+| **Freshness** | `FindModules.fresh` checks the module graph, the pre-map for the active runner, the matching pre-map digest, the technology record, `stack-review-box.json`, `runnable-box.json` and `ui.json`. |
 
-After host review, [stack review](../../specs/proposed/stack-review.md) records suggested corrections
-in `stack-review-box.json` beside the technology record. The suggestions do not overwrite
-`technologies.json`. Without an engine the task records a stub. See the [data model](../../concepts/data-model.md)
-for the records and their readers.
+After host review, [stack review](../../specs/proposed/stack-review.md) (`CALLS = 64`) records suggested corrections
+in `stack-review-box.json` and `runnable` classifies each module's category, kind, surfaces, `runnable` flag and
+description in `runnable-box.json`. Read-time views (`technologies.runtime_stack`, `MapService.modules`,
+`app_view.premap`, `visual.build_envelope`) consolidate `hosts`, `stack_review`, `runnable` and `ui.json` with
+`provenance: "model"` (`status: "inferred"` for suggested cataloged technologies) without overwriting raw
+`technologies.json` declarations read by Step 9 security. Without an engine each task records a stub.
+
+**Example.** `shop-api` configures Redis in two Python files without declaring a Redis client in `pyproject.toml`.
+`stack_review` suggests `redis` (`decision: "suggest"`), and `runnable` classifies `shop-api` as a runnable `service`.
+The map shows `shop-api` with its role and an `inferred` link to `Redis`, while `technologies.json` and Step 9
+dependency checks keep only the packages `pyproject.toml` and `uv.lock` actually declare. See the
+[data model](../../concepts/data-model.md) for the records and their readers.
 
 ### Pre-map ownership and recovery
 
@@ -76,7 +88,7 @@ The [ownership tests](../../../tests/test_premap_ownership.py) cover recovery, p
 | [`daodan/core/premap/__init__.py`](../../../daodan/core/premap/__init__.py) | Chooses the sources (`_chosen`), runs them (`_run`), joins their facts (`join`), derives the coverage gaps, writes and checks `premap.json` |
 | `daodan/core/premap/*.py` | One thin adapter per build or command file (`NAME`, `VERSION`, `RANK`): a reader (`run`) or a model source (`commands`, `read`) |
 | [`daodan/core/container_runner.py`](../../../daodan/core/container_runner.py) | Runs a source's commands in one container run over a copy of the project, with the tool files of `TOOLS` |
-| `daodan/core/preparation/` | One specialist per build tool: prepares the declared toolchains and restores what a model command needs ([ADR](../../adr/2026-12-12-install-the-most-specific-declared-toolchain-version-with-mise.md)) |
+| `daodan/core/preparation/` | One specialist per build tool: prepares the declared toolchains and restores what a model command needs ([ADR](../../adr/2026-12-23-resolve-project-toolchains-and-use-the-latest-stable-by-default.md)) |
 | [`daodan/core/modules.py`](../../../daodan/core/modules.py), `module_derive.py`, `module_inventory.py`, `build_units.py` | `modules.json`: the manifest readers (`build_units`), the derivation (`module_derive.derive`, `enrich_with_premap`), the snapshot as the derivation reads it (`_Inventory`), the lifecycle (`ensure_structure`, `sync_with_premap`, `ensure_graph`) |
 | [`daodan/core/technologies.py`](../../../daodan/core/technologies.py) | `technologies.json`: merges the signs of Step 3 (`merge`) and attributes them to modules (`derive`, `ensure`) |
 | [`daodan/core/ui_context.py`](../../../daodan/core/ui_context.py), `ui_runtime.py`, [`daodan/ui/`](../../../daodan/ui/README.md) | `ui.json`: the packet for the standalone `daodan.ui` detector and its cached answer |
@@ -128,6 +140,11 @@ The [ownership tests](../../../tests/test_premap_ownership.py) cover recovery, p
    there: their units of that kind become `superseded` gaps and their gaps of that kind go (Gradle's model: the Java
    version of each build it configured); a `model_unit_missing` cover means the module graph asks that source for no
    unit there (Gradle: a TestKit fixture among a configured project's resources).
+
+   **Example.** Daodan's own reader finds the name `shop` in a build file, and the build tool, asked in the
+   container, answers `shop-api`. The module is called `shop-api`, because the tool knows what the build really
+   makes. The record keeps `shop` too, under `conflicts`, with the source that said it.
+
 6. **Per-unit `run`.** `_run_facts` marks each unit whose model or index exists only when the build runs project code
    (`EXECUTES` by unit kind).
 7. **Sync.** `modules.ensure_structure` takes the pre-map just obtained and publishes the enriched graph once.
@@ -151,12 +168,21 @@ The [ownership tests](../../../tests/test_premap_ownership.py) cover recovery, p
 9. **Host review.** The [delegated task](../../../daodan/core/delegated_tasks/README.md#the-hosts-task) can
    classify literal mentions and safe dynamic candidates from this scan. The model sees only the
    catalogue pair, basis, path, line and site number. It can abstain. A proposal remains separate
-   from declarations, configuration and observed use. A failed review leaves the facts intact.
+   from declarations, configuration and observed use. Missing or partial host reviews leave the build
+   model current. A cache hit returns only a review bound to the current technology inputs and settings.
+   An explicit `daodan delegate hosts` can retry the review independently.
 10. **UI detection.** `ui_context.ensure` caches `ui.json` (below).
 
 ### Fast scan
 
-A caller that passes `fast_scan=True` (`MapService.create_run`, `snapshot._refresh_locked`) gets `runner=None`: the
+The inventory includes the version files of nvm, nodenv, uv, asdf, mise, proto, rustup and Pipenv.
+Changing their contents invalidates the build model even when the byte count stays the same. A Node
+installation timestamp schedules a later restore. An identical installation updates the time shown
+on read while retaining the technology input digest. Changed packages still invalidate that digest.
+
+`pipeline.initial_map` uses `fast_scan=True` for the App, MCP, refresh and the default
+`snapshot write`. The CLI's standalone `--no-engine` keeps tool-backed discovery
+because it schedules no follow-up pass. With `fast_scan=True` the step gets `runner=None`. The
 readers run, each model source with commands for the project records `not_run`, and the map opens.
 A `model_not_run` gap with the cause `deferred` explains the deferral and gives its remedy; the plan keeps the source's
 action `pending`, and `premap.state` counts these sources in `pending_sources`.
@@ -166,6 +192,10 @@ A syntax reader uses `manifest_syntax.tree` for strict parsing. Command readers 
 In a full pass (`resolve_edges.py --pass`), Step 4 uses the runner to retry `not_run` sources unless the
 container remains switched off (`DAODAN_CONTAINER=off`) and that is the recorded cause. A run starting
 after Step 4 reads the available facts and keeps the pending work visible.
+
+**Example.** You open the shop for the first time, and `web/` is not a module yet. Daodan lets npm itself say what
+`web/package.json` describes, and npm has not run so far. The gap `model_unit_missing` names the file and tells you to
+complete the scan with the container enabled.
 
 A file outside every build unit can appear under a virtual source tree. When assigning technologies,
 `technologies.owned_files` keeps a nested `pyproject.toml` and its sibling `uv.lock` together and respects
@@ -188,7 +218,7 @@ person sees when opening a map before the container pass. The full scan replaces
 | Maven, Gradle, sbt and Clojure | Literal package and toolchain declarations where supported | Reactor and build projects, sbt project names and edges, tools.deps units |
 | .NET and Visual C++ | XML package references and Visual C++ project declarations | Solution membership for `.sln` and `.slnx`, SDK projects and MSBuild references |
 | CMake, Autotools, Meson, Make and Bazel | Static configuration and commands where available | Configured projects, targets and build relationships |
-| Node and Deno | npm declarations and scripts, pnpm patterns, standalone Nx declarations and Deno units | npm packages and links, Nx, Lerna and Angular workspace models |
+| Node and Deno | npm declarations and scripts, standalone Nx declarations and Deno units | [The project's Node manager](../../adr/2026-12-21-query-node-projects-at-their-declared-workspace-scope.md) supplies package and workspace evidence, alongside Nx, Lerna and Angular models |
 | Python | Units outside frozen uv projects, requirements and literal settings | Frozen uv units and membership, evaluated tox settings |
 | Docker and Compose | Literal Compose service declarations | Resolved Compose configuration and external base images from BuildKit |
 
@@ -209,6 +239,11 @@ A dependency taken from a repository or a URL (an npm Git URL or hosted shorthan
 The graph skips local name matching for remote PEP 508 references in `pyproject.toml`, `setup.cfg` and `setup.py`,
 Poetry `git` and `url` tables, uv repository sources, pub `git` and `hosted` sources, SwiftPM `.package(url:)`,
 Bundler and Mix git sources and Zig URLs.
+
+**Example.** `api/pyproject.toml` takes `widget` from a Git address, and the project also has a package of its own
+called `widget`, in `libs/widget`. The same name does not make them the same code, so that line gives no arrow from
+`api` to `libs/widget`. If the file asked for plain `widget`, the arrow would be there.
+
 The Python reader requires a `setup()` call in the syntax tree before `setup.py` can declare a unit or
 set the working directory for a nested `conftest.py`. A call with no static name still declares a unit
 with a gap. The reader takes literal `install_requires` and `extras_require` from the same tree.
@@ -218,12 +253,22 @@ Computed requirements leave a gap with a remedy. Conditional Python sources can 
 and an external package. Frozen uv projects take their local edges from uv.
 Cargo's model links only path dependencies.
 Zig has no package ecosystem, so its URL dependencies are no package.
-Where a package comes from is the unit's `registries`, when a source states it.
+Where a unit's packages come from is its `registries`. The facet `package_origins` says which package each source gives:
+a row for a folder, or for a requirements file, with the origin of each package that a lockfile, the manager's own model
+or a declared URL names (`file:` for a path). `@scope/` stands for an npm scope, `*` for every package when a
+configuration sets the registry and `==` for every other package of a lockfile that takes them from the public registry.
+A package that an npm lockfile holds without an address has `?` ([origins.py](../../../daodan/core/premap/origins.py)).
+Of two origins of one name, the one that is not public stays.
 Source locations come from the format parser or an unambiguous syntax node.
 A missing or ambiguous location leaves the file as evidence without a line.
 The graph digest includes workspace, package and gap facts so a completed model replaces the pending view.
 
 ### Static manifest declarations
+
+`documented_setup` checks Markdown README code blocks for a single literal
+shell invocation of a local script. A matching snapshot entry supplies its
+digest. The source records a cited, optional preparation for that folder
+without inspecting script output. See the [selection rule](../../adr/2026-12-22-offer-local-setup-scripts-by-citation-and-content.md).
 
 Both scans read the following declarations from syntax trees. A computed value outside the supported literals
 leaves a `manifest_partial` gap with the file, cause and remedy. Reading a manifest never executes it.
@@ -231,8 +276,13 @@ leaves a `manifest_partial` gap with the file, cause and remedy. Reading a manif
 - Ruby uses the arguments to `gem` in a Gemfile and the block parameter of `Gem::Specification.new` in a
   gemspec. The module gets the specification name, literal dependency names and requirements, and local paths.
   A declaration under a condition or a loop, or one dependency declared with different requirements, keeps its
-  name without a version and leaves a gap. A Bundler git source (`git:`, `github:`, `gist:`, `bitbucket:`) marks
-  the dependency as a repository: no unit of the project takes it by its name, and it stays a `rubygems` package.
+  name without a version and leaves a gap. Step 3 can still have read a version for it. A Bundler
+  git source (`git:`, `github:`, `gist:`, `bitbucket:`) marks the dependency as a repository: no unit of the project
+  takes it by its name, and it stays a `rubygems` package.
+
+  **Example.** A Gemfile asks for `widget` 1.2, and for `gadget` 2.0 only when the variable `CI` is set. The module
+  lists both. For `gadget`, `manifest_partial` says that only Ruby can tell whether the line applies: Daodan reads the
+  Gemfile and does not run it.
 
 - SwiftPM uses the `Package` declaration and the `.package` calls in its dependency array. A path links a
   local module. A URL identifies a package, with its version requirement when present (`from`, `exact`, a
@@ -267,7 +317,12 @@ In both scans the manifest path establishes a unit. The folder supplies a displa
 For [Python](../../reference/build-tools/families/python.md#the-model-step-4), a project with a sibling
 `uv.lock` and its selected workspace projects wait for uv to supply their units and local edges. The host can
 still report declared requirements and scripts. Build settings augment the units uv reports. Projects
-outside the scope of a frozen uv model keep their declared units. Test dependencies that require tox
+outside the scope of a frozen uv model keep their declared units. For direct local
+dependencies, `uv tree` supplies the name and the matching `uv export` supplies a
+[resolved directory](../../adr/2026-12-21-keep-the-resolved-directory-on-local-dependencies.md) when unique. The graph matches
+the name in `depends_on` and the optional path in `dependency_roots` together.
+
+Test dependencies that require tox
 evaluation wait for `tox config`.
 
 ### Canonical module taxonomy (`module_taxonomy.py`)
@@ -281,7 +336,7 @@ imported from `registry_build`), of `validate_module_classification`, `unit_key`
 
 Step 4 does not classify: `modules.json` holds no `category`, `kind` of that taxonomy, `surfaces` or `runnable`. The
 meanings, the table of `unit_key` forms and the edge kinds are in [Modules](../../concepts/modules.md); the decisions
-are [Classify build units on four orthogonal axes](../../adr/2026-12-12-make-each-build-unit-a-module-and-classify-modules-on-four-orthogonal-axes-with-a-deterministic-key.md)
+are [Preserve technical module identity across nested builds](../../adr/2026-12-21-preserve-technical-module-identity-across-nested-builds.md)
 and [Classify modules with `runnable` v10](../../adr/2026-12-09-classify-modules-with-runnable-v10-on-the-canonical-taxonomy.md).
 
 ### The `ui.json` record
@@ -321,6 +376,13 @@ The record of a gap is in [Gaps](../../concepts/gaps.md). Each source of the pre
 | `technologies.json` | `signs_kept` | The scanner failed. Retained signs require an existing file in scope. A host mention also requires the same stack input digest and a matching version and catalogue pair |
 | `ui.json` | `ui_model_unavailable`, `ui_runtime_error` | No model is configured (`stub`, no targets); the configured engine could not be built |
 | | `ui_model_error`, `ui_model_malformed`, `ui_command_rejected` | The model call failed; its answer, or one target of it, is not of the expected shape; a target's start command was refused and the target is kept without it |
+
+**Example.** One folder holds a `composer.json` and a `pyproject.toml`, so two modules start in the same place. Daodan
+gives files to modules by folder, so it lists `main.py` under both, and `ownership_ambiguous` gives the two names. A
+file in `lib/`, which has a `pyproject.toml` of its own, belongs to `lib` alone.
+
+[Gap kinds](../../reference/gap-kinds.md#find_modules) has more examples: a build tool that never started and one that
+failed, a listed folder that is not there, a shop with no UI model.
 
 Without a container no model command falls back to the host. `premap.json` holds build facts only: routes, pages and
 UI events belong to Step 6.

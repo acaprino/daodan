@@ -33,17 +33,24 @@ function connect(url) {
   socket.onerror = () => end('the window\'s inspector did not answer');
   socket.onclose = () => end('the window closed');
   const take = message => {
-    if (message.id === undefined) { for (const listener of listeners.get(message.method) || []) listener(message.params); return; }
+    if (message.id === undefined) {
+      for (const listener of listeners.get(message.method) || []) {
+        try { listener(message.params); } catch (error) { process.stderr.write(`webkit listener error (${message.method}): ${error?.message || error}\n`); }
+      }
+      return;
+    }
     const held = pending.get(message.id);
     if (!held) return;
     pending.delete(message.id);
     if (message.error) held.reject(new Error(`${held.method}: ${message.error.message}`)); else held.resolve(message.result || {});
   };
   socket.onmessage = ({ data }) => {
-    const { method, params } = JSON.parse(data);
-    if (method === 'Target.targetCreated' && params.targetInfo.type === 'page' && !params.targetInfo.isProvisional) { target = params.targetInfo.targetId; found(); }
-    else if (method === 'Target.didCommitProvisionalTarget') target = params.newTargetId;
-    else if (method === 'Target.dispatchMessageFromTarget' && params.targetId === target) take(JSON.parse(params.message));
+    try {
+      const { method, params } = JSON.parse(data);
+      if (method === 'Target.targetCreated' && params.targetInfo.type === 'page' && !params.targetInfo.isProvisional) { target = params.targetInfo.targetId; found(); }
+      else if (method === 'Target.didCommitProvisionalTarget') target = params.newTargetId;
+      else if (method === 'Target.dispatchMessageFromTarget' && params.targetId === target) take(JSON.parse(params.message));
+    } catch (error) { process.stderr.write(`webkit message error: ${error?.message || error}\n`); }
   };
   return { ready, close: () => socket.close(),
     on: (method, listener) => listeners.set(method, [...(listeners.get(method) || []), listener]),
@@ -93,7 +100,7 @@ const CHOOSE = (element, wanted) => {
   if (typeof wanted === 'string') element.value = wanted; else element.selectedIndex = wanted.index;
   for (const name of ['input', 'change']) element.dispatchEvent(new Event(name, { bubbles: true }));
 };
-const VISIBLE = element => { const box = element.getBoundingClientRect(); return element.checkVisibility({ visibilityProperty: true }) && box.width > 0 && box.height > 0; };
+const VISIBLE = element => { const box = element.getBoundingClientRect(); return element.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && box.width > 0 && box.height > 0; };
 const ENABLED = element => !element.matches(':disabled') && element.getAttribute('aria-disabled') !== 'true';
 const PRESS = element => {
   element.scrollIntoView({ block: 'center', inline: 'center' });
@@ -123,7 +130,11 @@ async function windowOf(port, seconds) {
 
   const said = new Map(), scripts = new Map(), requests = new Map(), underway = new Set();
   let current = '', main = null, changed = Date.now(), counted = new Map();
-  const emit = (name, value) => { for (const listener of said.get(name) || []) listener(value); };
+  const emit = (name, value) => {
+    for (const listener of said.get(name) || []) {
+      try { listener(value); } catch (error) { process.stderr.write(`webkit event error (${name}): ${error?.message || error}\n`); }
+    }
+  };
   on('Debugger.scriptParsed', script => scripts.set(script.scriptId, script));
   on('Debugger.globalObjectCleared', () => { scripts.clear(); counted = new Map(); }); // a page loaded again: its scripts and counts are new
   on('Console.messageAdded', ({ message }) => { if (message.source === 'javascript' && message.level === 'error') emit('pageerror', { message: message.text }); });
@@ -138,13 +149,17 @@ async function windowOf(port, seconds) {
   const ended = requestId => { underway.delete(requestId); changed = Date.now(); };
   on('Network.responseReceived', ({ requestId, response }) => {
     const headers = Object.fromEntries(Object.entries(response.headers || {}).map(([name, value]) => [name.toLowerCase(), value]));
-    if (requests.has(requestId)) emit('response', { request: () => requests.get(requestId), status: () => response.status, headers: () => headers });
+    const made = requests.get(requestId);
+    if (made) emit('response', { request: () => made, url: () => response.url || made.url(), status: () => response.status, headers: () => headers });
   });
   on('Network.loadingFinished', ({ requestId }) => ended(requestId));
   on('Network.loadingFailed', ({ requestId, errorText, canceled }) => {
     ended(requestId);
     const made = requests.get(requestId);
-    if (made) emit('requestfailed', { ...made, failure: () => ({ errorText: canceled ? 'net::ERR_ABORTED' : errorText }) });
+    if (made) {
+      made.failure = () => ({ errorText: canceled ? 'net::ERR_ABORTED' : errorText });
+      emit('requestfailed', made);
+    }
   });
 
   const value = ({ result, wasThrown }) => {
@@ -196,7 +211,7 @@ async function windowOf(port, seconds) {
         try {
           const { properties: one } = await send('DOM.getAccessibilityPropertiesForNode', { nodeId });
           if (!one.exists || one.ignored || one.hidden) return null;
-          return { role: one.role, name: one.label || '', ref: nodeId, ...(one.role === 'link' ? { url: await byRef(nodeId).evaluate(link => link.href || null) } : {}) };
+          return { role: one.role, name: one.label || '', ref: nodeId, ...(one.role === 'link' ? { url: await byRef(nodeId).evaluate(link => (typeof link.href === 'string' ? link.href : (link.href && typeof link.href.baseVal === 'string' ? link.href.baseVal : null)) || null) } : {}) };
         } catch (error) { return null; } // an element the page took away meanwhile
       }));
       await look();

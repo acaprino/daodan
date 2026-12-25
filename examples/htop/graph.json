@@ -112,10 +112,10 @@
         "luaposix",
         "rote",
         "github.actions",
-        "codeql",
+        "github.codeql",
         "coverity",
         "dependabot",
-        "travis-ci"
+        "travisci"
       ],
       "build": {
         "command": "./autogen.sh && ./configure && make",
@@ -159,7 +159,7 @@
       "name": "systemd",
       "type": "servizio o API",
       "declared_in": [
-        "linux/SystemdMeter.c:102",
+        "linux/SystemdMeter.c:141",
         "linux/SystemdMeter.c:137",
         "linux/SystemdMeter.c:243"
       ],
@@ -209,7 +209,12 @@
         ".github/workflows/codeql-analysis.yml:1",
         ".github/workflows/coverity.yml:1"
       ],
-      "used_by": []
+      "used_by": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/build_release.yml",
+        ".github/workflows/codeql-analysis.yml",
+        ".github/workflows/coverity.yml"
+      ]
     },
     {
       "registry": "github.codeql",
@@ -218,7 +223,9 @@
         ".github/workflows/codeql-analysis.yml:32",
         ".github/workflows/codeql-analysis.yml:51"
       ],
-      "used_by": []
+      "used_by": [
+        ".github/workflows/codeql-analysis.yml"
+      ]
     },
     {
       "name": "Coverity Scan",
@@ -228,15 +235,22 @@
         ".github/workflows/coverity.yml:19",
         ".github/workflows/coverity.yml:43"
       ],
-      "used_by": []
+      "used_by": [
+        ".github/workflows/coverity.yml"
+      ]
     },
     {
       "registry": "github",
       "type": "servizio o API",
       "declared_in": [
-        ".github/workflows/build_release.yml:34"
+        ".github/workflows/build_release.yml:34",
+        ".github/workflows/build_release.yml:44",
+        ".github/workflows/ci.yml:277"
       ],
-      "used_by": []
+      "used_by": [
+        ".github/workflows/build_release.yml",
+        ".github/workflows/ci.yml"
+      ]
     },
     {
       "registry": "dependabot",
@@ -244,7 +258,9 @@
       "declared_in": [
         ".github/dependabot.yml:5"
       ],
-      "used_by": []
+      "used_by": [
+        ".github/dependabot.yml"
+      ]
     },
     {
       "registry": "travisci",
@@ -252,7 +268,23 @@
       "declared_in": [
         ".travis.yml:1"
       ],
-      "used_by": []
+      "used_by": [
+        ".travis.yml"
+      ]
+    },
+    {
+      "name": "LLVM APT repository",
+      "type": "servizio o API",
+      "url": "https://apt.llvm.org",
+      "declared_in": [
+        ".github/workflows/ci.yml:51",
+        ".github/workflows/ci.yml:102",
+        ".github/workflows/ci.yml:189",
+        ".github/workflows/ci.yml:221"
+      ],
+      "used_by": [
+        ".github/workflows/ci.yml"
+      ]
     }
   ],
   "entry_points": {
@@ -543,10 +575,17 @@
       },
       {
         "module": "htop",
-        "key": "Tab / Shift-Tab",
-        "label": "Switch screen tab",
+        "key": "Tab",
+        "label": "Next screen tab",
         "handler": "Action.c::actionNextScreen",
         "at": "Action.c:1028"
+      },
+      {
+        "module": "htop",
+        "key": "Shift-Tab",
+        "label": "Previous screen tab",
+        "handler": "Action.c::actionPrevScreen",
+        "at": "Action.c:1027"
       },
       {
         "module": "htop",
@@ -557,10 +596,241 @@
       },
       {
         "module": "htop",
-        "key": "{ / }",
-        "label": "Adjust Linux autogroup priority",
+        "key": "{ / Shift-F7",
+        "label": "Autogroup nice + (lower priority)",
         "handler": "linux/Platform.c::Platform_actionLowerAutogroupPriority",
         "at": "linux/Platform.c:225"
+      },
+      {
+        "module": "htop",
+        "key": "} / Shift-F8",
+        "label": "Autogroup nice - (higher priority)",
+        "handler": "linux/Platform.c::Platform_actionHigherAutogroupPriority",
+        "at": "linux/Platform.c:226"
+      },
+      {
+        "module": "htop",
+        "key": "Space",
+        "label": "Tag process",
+        "handler": "Action.c::actionTag",
+        "at": "Action.c:963"
+      },
+      {
+        "module": "htop",
+        "key": "c",
+        "label": "Tag process and its children",
+        "handler": "Action.c::actionTagAllChildren",
+        "at": "Action.c:1002"
+      },
+      {
+        "module": "htop",
+        "key": "U",
+        "label": "Untag all processes",
+        "handler": "Action.c::actionUntagAll",
+        "at": "Action.c:989"
+      },
+      {
+        "module": "htop",
+        "key": "#",
+        "label": "Hide or show header meters",
+        "handler": "Action.c::actionToggleHideMeters",
+        "at": "Action.c:964"
+      },
+      {
+        "module": "htop",
+        "key": "*",
+        "label": "Expand or collapse all branches",
+        "handler": "Action.c::actionExpandOrCollapseAllBranches",
+        "at": "Action.c:965"
+      },
+      {
+        "module": "htop",
+        "key": "+ / - / = / second click on a row",
+        "label": "Expand or collapse a branch",
+        "handler": "Action.c::actionExpandOrCollapse",
+        "at": "Action.c:967"
+      },
+      {
+        "module": "htop",
+        "key": "Shift-F6",
+        "label": "Expand or collapse in tree view, choose the sort column otherwise",
+        "handler": "Action.c::actionExpandCollapseOrSortColumn",
+        "at": "Action.c:1025"
+      },
+      {
+        "module": "htop",
+        "key": "F",
+        "label": "Follow process",
+        "handler": "Action.c::Action_follow",
+        "at": "Action.c:979"
+      },
+      {
+        "module": "htop",
+        "key": "H",
+        "label": "Hide or show user threads",
+        "handler": "Action.c::actionToggleUserlandThreads",
+        "at": "Action.c:980"
+      },
+      {
+        "module": "htop",
+        "key": "K",
+        "label": "Hide or show kernel threads",
+        "handler": "Action.c::actionToggleKernelThreads",
+        "at": "Action.c:982"
+      },
+      {
+        "module": "htop",
+        "key": "O",
+        "label": "Hide or show processes in containers",
+        "handler": "Action.c::actionToggleRunningInContainer",
+        "at": "Action.c:985"
+      },
+      {
+        "module": "htop",
+        "key": "I",
+        "label": "Invert sort order",
+        "handler": "Action.c::actionInvertSortOrder",
+        "at": "Action.c:981"
+      },
+      {
+        "module": "htop",
+        "key": "M",
+        "label": "Sort by memory",
+        "handler": "Action.c::actionSortByMemory",
+        "at": "Action.c:983"
+      },
+      {
+        "module": "htop",
+        "key": "N",
+        "label": "Sort by PID",
+        "handler": "Action.c::actionSortByPID",
+        "at": "Action.c:984"
+      },
+      {
+        "module": "htop",
+        "key": "P",
+        "label": "Sort by CPU",
+        "handler": "Action.c::actionSortByCPU",
+        "at": "Action.c:986"
+      },
+      {
+        "module": "htop",
+        "key": "T",
+        "label": "Sort by time",
+        "handler": "Action.c::actionSortByTime",
+        "at": "Action.c:988"
+      },
+      {
+        "module": "htop",
+        "key": "m",
+        "label": "Toggle merged command",
+        "handler": "Action.c::actionToggleMergedCommand",
+        "at": "Action.c:1007"
+      },
+      {
+        "module": "htop",
+        "key": "p",
+        "label": "Toggle program path",
+        "handler": "Action.c::actionToggleProgramPath",
+        "at": "Action.c:1008"
+      },
+      {
+        "module": "htop",
+        "key": "Ctrl-L",
+        "label": "Rescan and redraw",
+        "handler": "Action.c::actionRedraw",
+        "at": "Action.c:995"
+      },
+      {
+        "module": "htop",
+        "key": "0-9",
+        "label": "Incremental PID search",
+        "handler": "MainPanel.c::MainPanel_idSearch",
+        "at": "MainPanel.c:141"
+      },
+      {
+        "module": "htop",
+        "key": "click on a column title",
+        "label": "Sort by that column, or invert the order",
+        "handler": "MainPanel.c::MainPanel_eventHandler",
+        "at": "MainPanel.c:88"
+      },
+      {
+        "module": "htop",
+        "key": "click on a screen tab",
+        "label": "Switch to that screen tab",
+        "handler": "Action.c::Action_setScreenTab",
+        "at": "MainPanel.c:107"
+      },
+      {
+        "module": "htop",
+        "key": "click on a header meter",
+        "label": "Action of the meter, such as hiding threads from the Tasks meter",
+        "handler": "Header.c::Header_click",
+        "at": "ScreenManager.c:304"
+      },
+      {
+        "module": "htop",
+        "key": "F3 / / (info screens)",
+        "label": "Search in the lines of the open files, trace, locks, environment, or command screen",
+        "handler": "InfoScreen.c::InfoScreen_run",
+        "at": "InfoScreen.c:152"
+      },
+      {
+        "module": "htop",
+        "key": "F4 / \\ (info screens)",
+        "label": "Filter the lines of an info screen",
+        "handler": "InfoScreen.c::InfoScreen_run",
+        "at": "InfoScreen.c:156"
+      },
+      {
+        "module": "htop",
+        "key": "F5 (info screens)",
+        "label": "Read the information again and redraw",
+        "handler": "InfoScreen.c::InfoScreen_run",
+        "at": "InfoScreen.c:160"
+      },
+      {
+        "module": "htop",
+        "key": "Esc / q / F10 (info screens)",
+        "label": "Close the info screen",
+        "handler": "InfoScreen.c::InfoScreen_run",
+        "at": "InfoScreen.c:173"
+      },
+      {
+        "module": "htop",
+        "key": "F8 / f (trace screen)",
+        "label": "Follow the last traced line",
+        "handler": "TraceScreen.c::TraceScreen_onKey",
+        "at": "TraceScreen.c:196"
+      },
+      {
+        "module": "htop",
+        "key": "F9 / t (trace screen)",
+        "label": "Stop or resume tracing",
+        "handler": "TraceScreen.c::TraceScreen_onKey",
+        "at": "TraceScreen.c:202"
+      },
+      {
+        "module": "htop",
+        "key": "F2 (backtrace screen)",
+        "label": "Show mangled or demangled names, when demangling is built in",
+        "handler": "BacktraceScreen.c::BacktracePanel_eventHandler",
+        "at": "BacktraceScreen.c:216"
+      },
+      {
+        "module": "htop",
+        "key": "F3 / p (backtrace screen)",
+        "label": "Show the full path or the base name of the objects",
+        "handler": "BacktraceScreen.c::BacktracePanel_eventHandler",
+        "at": "BacktraceScreen.c:228"
+      },
+      {
+        "module": "htop",
+        "key": "F5 / Ctrl-L (backtrace screen)",
+        "label": "Take the backtrace again",
+        "handler": "BacktraceScreen.c::BacktracePanel_eventHandler",
+        "at": "BacktraceScreen.c:239"
       }
     ],
     "signal": [
@@ -626,6 +896,26 @@
         "kind": "Include-What-You-Use runner",
         "at": "iwyu/run_iwyu.sh:15"
       }
+    ],
+    "event": [
+      {
+        "module": "htop",
+        "kind": "push, pull_request",
+        "name": "CI build matrix and lint",
+        "at": ".github/workflows/ci.yml:3"
+      },
+      {
+        "module": "htop",
+        "kind": "push, pull_request on main",
+        "name": "CodeQL analysis",
+        "at": ".github/workflows/codeql-analysis.yml:4"
+      },
+      {
+        "module": "htop",
+        "kind": "release created",
+        "name": "Release archive upload",
+        "at": ".github/workflows/build_release.yml:7"
+      }
     ]
   },
   "routes": [],
@@ -635,6 +925,34 @@
       "operation": "pmNewContext",
       "caller": "pcp/Platform.c::Platform_init",
       "at": "pcp/Platform.c:374",
+      "to": "Performance Co-Pilot pmcd"
+    },
+    {
+      "kind": "pmapi",
+      "operation": "pmNewContext (local context when pmcd does not answer and no host is given)",
+      "caller": "pcp/Platform.c::Platform_init",
+      "at": "pcp/Platform.c:378",
+      "to": "Performance Co-Pilot pmcd"
+    },
+    {
+      "kind": "pmapi",
+      "operation": "pmLookupName",
+      "caller": "pcp/Platform.c::Platform_init",
+      "at": "pcp/Platform.c:418",
+      "to": "Performance Co-Pilot pmcd"
+    },
+    {
+      "kind": "pmapi",
+      "operation": "pmLookupDescs",
+      "caller": "pcp/Platform.c::Platform_init",
+      "at": "pcp/Platform.c:425",
+      "to": "Performance Co-Pilot pmcd"
+    },
+    {
+      "kind": "pmapi",
+      "operation": "pmReconnectContext",
+      "caller": "pcp/Metric.c::Metric_fetch",
+      "at": "pcp/Metric.c:234",
       "to": "Performance Co-Pilot pmcd"
     },
     {
@@ -652,10 +970,10 @@
       "to": "Performance Co-Pilot pmcd"
     },
     {
-      "kind": "dbus_dlopen",
-      "operation": "dlopen libsystemd.so.0 / sd_bus_get_property_*",
+      "kind": "dbus",
+      "operation": "sd_bus_get_property_string and sd_bus_get_property_trivial, with libsystemd.so.0 loaded by dlopen",
       "caller": "linux/SystemdMeter.c::updateViaLib",
-      "at": "linux/SystemdMeter.c:102",
+      "at": "linux/SystemdMeter.c:141",
       "to": "systemd"
     },
     {
@@ -667,9 +985,23 @@
     },
     {
       "kind": "subprocess",
-      "operation": "execlp rc-status",
+      "operation": "execlp rc-status -C --user -f ini -a (services of the user)",
       "caller": "linux/OpenRCMeter.c::OpenRCMeter_execRcStatus",
       "at": "linux/OpenRCMeter.c:76",
+      "to": "OpenRC"
+    },
+    {
+      "kind": "subprocess",
+      "operation": "execlp rc-status -C -f ini -a (system services)",
+      "caller": "linux/OpenRCMeter.c::OpenRCMeter_execRcStatus",
+      "at": "linux/OpenRCMeter.c:82",
+      "to": "OpenRC"
+    },
+    {
+      "kind": "subprocess",
+      "operation": "execlp rc-status -C -r (runlevel; line 78 with --user)",
+      "caller": "linux/OpenRCMeter.c::OpenRCMeter_execRcStatus",
+      "at": "linux/OpenRCMeter.c:84",
       "to": "OpenRC"
     },
     {
@@ -681,45 +1013,234 @@
     },
     {
       "kind": "subprocess",
-      "operation": "execlp strace / truss -p <pid>",
+      "operation": "execlp strace -T -tt -s 512 -p <pid> (Linux)",
       "caller": "TraceScreen.c::TraceScreen_forkTracer",
       "at": "TraceScreen.c:102",
       "to": "strace / truss"
     },
     {
-      "kind": "dlopen_netlink",
-      "operation": "dlopen libnl-3.so & libnl-genl-3.so",
-      "caller": "linux/LibNl.c::load_libnl",
-      "at": "linux/LibNl.c:81",
-      "to": "Host operating system (Netlink taskstats)"
+      "kind": "subprocess",
+      "operation": "execlp truss -s 512 -p <pid> (BSD and Solaris)",
+      "caller": "TraceScreen.c::TraceScreen_forkTracer",
+      "at": "TraceScreen.c:96",
+      "to": "strace / truss"
     },
     {
-      "kind": "dlopen_sensors",
-      "operation": "dlopen libsensors.so",
-      "caller": "linux/LibSensors.c::LibSensors_init",
-      "at": "linux/LibSensors.c:65",
-      "to": "Host operating system (lm-sensors)"
+      "kind": "netlink",
+      "operation": "nl_connect NETLINK_GENERIC, with libnl-3 and libnl-genl-3 loaded by dlopen",
+      "caller": "linux/LibNl.c::initNetlinkSocket",
+      "at": "linux/LibNl.c:143",
+      "to": "Host operating system"
+    },
+    {
+      "kind": "netlink",
+      "operation": "nl_send_sync TASKSTATS_CMD_GET",
+      "caller": "linux/LibNl.c::LibNl_readDelayAcctData",
+      "at": "linux/LibNl.c:225",
+      "to": "Host operating system"
+    },
+    {
+      "kind": "libsensors",
+      "operation": "sensors_get_detected_chips and sensor values, with libsensors loaded by dlopen",
+      "caller": "linux/LibSensors.c::LibSensors_getCPUTemperatures",
+      "at": "linux/LibSensors.c:235",
+      "to": "Host operating system"
     },
     {
       "kind": "syscall",
       "operation": "ptrace PTRACE_ATTACH / libunwind-ptrace",
       "caller": "generic/UnwindPtrace.c::ptraceAttach",
       "at": "generic/UnwindPtrace.c:34",
-      "to": "Host operating system (ptrace)"
+      "to": "Host operating system"
     },
     {
       "kind": "syscall",
-      "operation": "kill / setpriority / sched_setaffinity / sched_setscheduler / ioprio_set",
+      "operation": "kill",
       "caller": "Process.c::Process_sendSignal",
       "at": "Process.c:928",
-      "to": "Host operating system (POSIX signals/scheduling)"
+      "to": "Host operating system"
+    },
+    {
+      "kind": "syscall",
+      "operation": "setpriority",
+      "caller": "Process.c::Process_setPriority",
+      "at": "Process.c:913",
+      "to": "Host operating system"
+    },
+    {
+      "kind": "syscall",
+      "operation": "sched_setaffinity",
+      "caller": "Affinity.c::Affinity_set",
+      "at": "Affinity.c:112",
+      "to": "Host operating system"
+    },
+    {
+      "kind": "syscall",
+      "operation": "hwloc_set_proc_cpubind (build with hwloc)",
+      "caller": "Affinity.c::Affinity_set",
+      "at": "Affinity.c:83",
+      "to": "Host operating system"
+    },
+    {
+      "kind": "syscall",
+      "operation": "sched_setscheduler",
+      "caller": "Scheduling.c::Scheduling_setPolicy",
+      "at": "Scheduling.c:117",
+      "to": "Host operating system"
+    },
+    {
+      "kind": "syscall",
+      "operation": "ioprio_set",
+      "caller": "linux/LinuxProcess.c::LinuxProcess_setIOPriority",
+      "at": "linux/LinuxProcess.c:171",
+      "to": "Host operating system"
+    },
+    {
+      "kind": "syscall",
+      "operation": "cap_set_proc (libcap)",
+      "caller": "linux/Platform.c::dropCapabilities",
+      "at": "linux/Platform.c:1132",
+      "to": "Host operating system"
+    },
+    {
+      "kind": "kvm",
+      "operation": "kvm_getprocs, with kvm_openfiles at freebsd/FreeBSDMachine.c:139 (FreeBSD)",
+      "caller": "freebsd/FreeBSDProcessTable.c::ProcessTable_goThroughEntries",
+      "at": "freebsd/FreeBSDProcessTable.c:169",
+      "to": "Host operating system"
+    },
+    {
+      "kind": "devstat",
+      "operation": "devstat_getdevs (disk activity on FreeBSD)",
+      "caller": "freebsd/Platform.c::Platform_getDiskIO",
+      "at": "freebsd/Platform.c:321",
+      "to": "Host operating system"
+    },
+    {
+      "kind": "kvm",
+      "operation": "kvm_getprocs (DragonFly BSD)",
+      "caller": "dragonflybsd/DragonFlyBSDProcessTable.c::ProcessTable_goThroughEntries",
+      "at": "dragonflybsd/DragonFlyBSDProcessTable.c:143",
+      "to": "Host operating system"
+    },
+    {
+      "kind": "kvm",
+      "operation": "kvm_getproc2 (NetBSD)",
+      "caller": "netbsd/NetBSDProcessTable.c::ProcessTable_goThroughEntries",
+      "at": "netbsd/NetBSDProcessTable.c:179",
+      "to": "Host operating system"
+    },
+    {
+      "kind": "kvm",
+      "operation": "kvm_getprocs (OpenBSD)",
+      "caller": "openbsd/OpenBSDProcessTable.c::OpenBSDProcessTable_scanProcs",
+      "at": "openbsd/OpenBSDProcessTable.c:141",
+      "to": "Host operating system"
+    },
+    {
+      "kind": "sysctl",
+      "operation": "sysctl of the process list (macOS)",
+      "caller": "darwin/DarwinProcessTable.c::ProcessTable_getKInfoProcs",
+      "at": "darwin/DarwinProcessTable.c:47",
+      "to": "Host operating system"
+    },
+    {
+      "kind": "mach",
+      "operation": "host_statistics64 (memory on macOS)",
+      "caller": "darwin/DarwinMachine.c::DarwinMachine_getVMStats",
+      "at": "darwin/DarwinMachine.c:71",
+      "to": "Host operating system"
+    },
+    {
+      "kind": "mach",
+      "operation": "host_processor_info (CPU load on macOS)",
+      "caller": "darwin/DarwinMachine.c::DarwinMachine_allocateCPULoadInfo",
+      "at": "darwin/DarwinMachine.c:60",
+      "to": "Host operating system"
+    },
+    {
+      "kind": "libproc",
+      "operation": "proc_pidinfo PROC_PIDTASKINFO (macOS)",
+      "caller": "darwin/DarwinProcess.c::DarwinProcess_setFromLibprocPidinfo",
+      "at": "darwin/DarwinProcess.c:419",
+      "to": "Host operating system"
+    },
+    {
+      "kind": "iokit",
+      "operation": "IOServiceGetMatchingServices IOBlockStorageDriver (disk activity on macOS)",
+      "caller": "darwin/Platform.c::Platform_getDiskIO",
+      "at": "darwin/Platform.c:545",
+      "to": "Host operating system"
+    },
+    {
+      "kind": "iokit",
+      "operation": "IOPSCopyPowerSourcesInfo (battery on macOS)",
+      "caller": "darwin/Platform.c::Platform_getBattery",
+      "at": "darwin/Platform.c:693",
+      "to": "Host operating system"
+    },
+    {
+      "kind": "kstat",
+      "operation": "kstat_open (Solaris)",
+      "caller": "solaris/SolarisMachine.c::Machine_new",
+      "at": "solaris/SolarisMachine.c:304",
+      "to": "Host operating system"
+    },
+    {
+      "kind": "libproc",
+      "operation": "proc_walk (Solaris)",
+      "caller": "solaris/SolarisProcessTable.c::ProcessTable_goThroughEntries",
+      "at": "solaris/SolarisProcessTable.c:268",
+      "to": "Host operating system"
     },
     {
       "kind": "http",
-      "operation": "download tool and upload build tarball",
-      "at": ".github/workflows/coverity.yml:43",
+      "operation": "download of the Coverity tool",
+      "at": ".github/workflows/coverity.yml:19",
       "to": "Coverity Scan",
-      "caller": ".github/workflows/coverity.yml:43"
+      "caller": ".github/workflows/coverity.yml:19"
+    },
+    {
+      "kind": "http",
+      "operation": "upload of the build tarball",
+      "caller": ".github/workflows/coverity.yml:43",
+      "at": ".github/workflows/coverity.yml:43",
+      "to": "Coverity Scan"
+    },
+    {
+      "kind": "github_action",
+      "operation": "github/codeql-action/analyze",
+      "caller": ".github/workflows/codeql-analysis.yml:51",
+      "at": ".github/workflows/codeql-analysis.yml:51",
+      "to": "github.codeql"
+    },
+    {
+      "kind": "github_action",
+      "operation": "actions/upload-release-asset (tarball)",
+      "caller": ".github/workflows/build_release.yml:34",
+      "at": ".github/workflows/build_release.yml:34",
+      "to": "github"
+    },
+    {
+      "kind": "github_action",
+      "operation": "actions/upload-release-asset (SHA-256 checksum)",
+      "caller": ".github/workflows/build_release.yml:44",
+      "at": ".github/workflows/build_release.yml:44",
+      "to": "github"
+    },
+    {
+      "kind": "http",
+      "operation": "download of the Performance Co-Pilot disk image for macOS",
+      "caller": ".github/workflows/ci.yml:277",
+      "at": ".github/workflows/ci.yml:277",
+      "to": "github"
+    },
+    {
+      "kind": "http",
+      "operation": "download of the LLVM signing key, before the apt packages (same step at lines 102, 189 and 221)",
+      "caller": ".github/workflows/ci.yml:51",
+      "at": ".github/workflows/ci.yml:51",
+      "to": "LLVM APT repository"
     }
   ],
   "stores": {
@@ -761,14 +1282,25 @@
       "reads": [
         "linux/LinuxMachine.c::LinuxMachine_scanMemoryInfo",
         "linux/LinuxMachine.c::LinuxMachine_scanCPUTime",
+        "linux/LinuxMachine.c::LinuxMachine_scanZswapInfo",
+        "linux/LinuxMachine.c::LinuxMachine_scanHugePages",
+        "linux/LinuxMachine.c::LinuxMachine_scanZramInfo",
+        "linux/LinuxMachine.c::LinuxMachine_scanZfsArcstats",
+        "linux/LinuxMachine.c::LinuxMachine_updateCPUcount",
+        "linux/LinuxMachine.c::LinuxMachine_scanCPUFrequency",
         "linux/LinuxProcessTable.c::LinuxProcessTable_recurseProcTree",
         "linux/Platform.c::Platform_getProcessEnv",
         "linux/Platform.c::Platform_getProcessLocks",
         "linux/GPU.c::GPU_readProcessData",
-        "linux/SELinuxMeter.c::SELinuxMeter_updateValues"
+        "linux/SELinuxMeter.c::SELinuxMeter_updateValues",
+        "linux/Platform.c::Platform_getPressureStall",
+        "linux/Platform.c::Platform_getFileDescriptors",
+        "linux/Platform.c::Platform_getDiskIO",
+        "linux/Platform.c::Platform_getNetworkIO",
+        "linux/Platform.c::Platform_getBattery"
       ],
       "writes": [
-        "linux/LinuxProcess.c::LinuxProcess_rowChangeAutogroupPriorityBy"
+        "linux/LinuxProcess.c::LinuxProcess_changeAutogroupPriorityBy"
       ]
     }
   },
@@ -805,15 +1337,23 @@
       "LC_ALL",
       "TERM",
       "PCP_HTOP_DIR",
+      "PCP_SHARE_DIR",
+      "PCP_SYSCONF_DIR",
+      "PATH",
       "VISUALDELAY",
       "CURSES_CFLAGS",
       "CURSES_LIBS",
       "LIBNL3_CFLAGS",
       "LIBNL3_LIBDIR",
+      "LIBUNWIND_CFLAGS",
+      "LIBUNWIND_LIBS",
+      "HWLOC_CFLAGS",
+      "HWLOC_LIBS",
       "CC",
       "CPPFLAGS",
       "CFLAGS",
       "LDFLAGS",
+      "LIBS",
       "PKG_CONFIG",
       "FORCE_MAKE_DIST",
       "DISTCHECK_CONFIGURE_FLAGS",
@@ -822,7 +1362,11 @@
       "IWYU",
       "AUTOCONF_VERSION",
       "AUTOMAKE_VERSION",
+      "PKG_PATH",
       "COVERITY_TOKEN",
+      "TOKEN",
+      "GITHUB_SHA",
+      "GITHUB_PATH",
       "GITHUB_TOKEN"
     ]
   },
@@ -832,20 +1376,16 @@
       "why": "configure.ac selects one platform directory (linux, freebsd, dragonflybsd, netbsd, openbsd, darwin, solaris, pcp, or unsupported) via -I$(top_srcdir)/$(my_htop_platform); static analysis without a generated config.h sees duplicate Platform.h and Machine_scan/ProcessTable_goThroughEntries definitions."
     },
     {
-      "what": "Remaining minor keyboard bindings in Action.c::Action_setBindings (lines 963-1028)",
-      "why": "23 primary interactive actions are enumerated in entry_points.action; secondary display toggles (Space tag, c tag children, U untag, # hide meters, +/-/* tree expand/collapse, N/P/M/T/I sort shortcuts, H/K/O thread/container filters, p/m command toggles, F follow, Ctrl-L redraw) are all bound in the same function Action.c:962."
-    },
-    {
-      "what": "Runtime optional Linux libraries loaded via dlopen",
-      "why": "libsensors (linux/LibSensors.c:65), libnl-3/libnl-genl-3 (linux/LibNl.c:81), and libsystemd (linux/SystemdMeter.c:102) are resolved dynamically at runtime unless built statically."
-    },
-    {
       "what": "PCP library-internal environment variables and remote metric namespaces",
-      "why": "pcp-htop.c:31 delegates PMAPI option and environment parsing (e.g. PCP_HOST, PCP_ARCHIVE) to external libpcp (pmGetOptions), which lives outside this repository."
+      "why": "pcp-htop.c:31 delegates PMAPI option and environment parsing to external libpcp (pmGetOptions), which lives outside this repository: no file of the checkout writes the names of the variables it reads. PCP_SHARE_DIR and PCP_SYSCONF_DIR are the two names htop itself asks libpcp for (pcp/PCPDynamicColumn.c:207-208); their values come from the PCP installation."
     },
     {
       "what": "Missing ./default.htoprc referenced by test_spec.lua:35",
-      "why": "The Lua busted test suite copies ./default.htoprc before launching ./htop, but no default.htoprc file exists in the repository checkout."
+      "why": "The Lua busted test suite copies ./default.htoprc before launching ./htop, but no default.htoprc file exists in the repository checkout. Without it the copy fails and htop starts from HTOPRC=./test.htoprc that does not exist (test_spec.lua:36), so whether the expected layout is met needs a run."
+    },
+    {
+      "what": "Keys of the Setup panels, of the pickers, and of list movement",
+      "why": "entry_points.action lists the 48 bindings of the main screen and the 9 of the info, trace, and backtrace screens. Left out are the event handlers of 12 panels (AffinityPanel, AvailableColumnsPanel, AvailableMetersPanel, CategoriesPanel, ColorsPanel, ColumnsPanel, DisplayOptionsPanel, HeaderOptionsPanel, MetersPanel, the two of ScreenTabsPanel, and ScreensPanel) and the movement keys of Panel.c, which only move the selection or edit the item shown; the panels themselves are in entry_points.screen."
     }
   ]
 }

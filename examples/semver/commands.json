@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "semver",
   "commit": "280ebcb6edac3aa4cdc545dbff8a26c5ac4861fe",
-  "made": "2026-12-01",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "tests",
@@ -261,6 +261,151 @@
         ]
       },
       "what": "Runs the test suite under Miri with strict provenance checking targeting 32-bit big-endian Linux.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "semver",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "bench",
+        "--bench",
+        "parse"
+      ],
+      "runner": "criterion",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "Cargo.toml:30",
+      "has": "name = \"parse\"",
+      "evidence": [
+        "Cargo.toml:31",
+        "benches/parse.rs:5"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "rust",
+            "at": "Cargo.toml:13"
+          }
+        ]
+      },
+      "what": "Benchmark: measures the parsing of a Prerelease, a Version, and a VersionReq.",
+      "note": "No workflow runs it; the clippy job only lints it (.github/workflows/ci.yml:97).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "semver-fuzz",
+      "targets": [
+        "semver"
+      ],
+      "root": ".",
+      "argv": [
+        "cargo",
+        "fuzz",
+        "run",
+        "parse_version"
+      ],
+      "runner": "cargo-fuzz",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "fuzz/Cargo.toml:18",
+      "has": "name = \"parse_version\"",
+      "configured_in": "fuzz/Cargo.toml:9",
+      "evidence": [
+        "fuzz/parse_version.rs:7"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "rust (nightly)",
+            "at": ".github/workflows/ci.yml:127"
+          },
+          {
+            "name": "cargo-fuzz",
+            "at": ".github/workflows/ci.yml:128"
+          }
+        ]
+      },
+      "what": "Fuzz target: parses random text as a Version and checks that printing and parsing it again gives the same value.",
+      "note": "Runs until it finds a failure or is stopped. CI only compiles the targets (.github/workflows/ci.yml:129).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "semver-fuzz",
+      "targets": [
+        "semver"
+      ],
+      "root": ".",
+      "argv": [
+        "cargo",
+        "fuzz",
+        "run",
+        "parse_version_req"
+      ],
+      "runner": "cargo-fuzz",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "fuzz/Cargo.toml:24",
+      "has": "name = \"parse_version_req\"",
+      "configured_in": "fuzz/Cargo.toml:9",
+      "evidence": [
+        "fuzz/parse_version_req.rs:7"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "rust (nightly)",
+            "at": ".github/workflows/ci.yml:127"
+          },
+          {
+            "name": "cargo-fuzz",
+            "at": ".github/workflows/ci.yml:128"
+          }
+        ]
+      },
+      "what": "Fuzz target: parses random text as a VersionReq and checks that printing and parsing it again gives the same value.",
+      "note": "Runs until it finds a failure or is stopped. CI only compiles the targets (.github/workflows/ci.yml:129).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "semver-fuzz",
+      "targets": [
+        "semver"
+      ],
+      "root": ".",
+      "argv": [
+        "cargo",
+        "fuzz",
+        "run",
+        "sort_version"
+      ],
+      "runner": "cargo-fuzz",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "fuzz/Cargo.toml:30",
+      "has": "name = \"sort_version\"",
+      "configured_in": "fuzz/Cargo.toml:9",
+      "evidence": [
+        "fuzz/sort_version.rs:7"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "rust (nightly)",
+            "at": ".github/workflows/ci.yml:127"
+          },
+          {
+            "name": "cargo-fuzz",
+            "at": ".github/workflows/ci.yml:128"
+          }
+        ]
+      },
+      "what": "Fuzz target: looks for three versions whose order is a cycle.",
+      "note": "Runs until it finds a failure or is stopped. CI only compiles the targets (.github/workflows/ci.yml:129).",
       "in_daodan": "not measured"
     },
     {
@@ -549,6 +694,63 @@
       },
       "what": "Checks compilation of all three libfuzzer-sys binaries in fuzz/ using cargo-fuzz.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "semver",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "clippy",
+        "--tests",
+        "--benches",
+        "--",
+        "-Dclippy::all",
+        "-Dclippy::pedantic"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:97",
+      "has": "cargo clippy --tests --benches -- -Dclippy::all -Dclippy::pedantic",
+      "what": "Checks the crate, its tests and its benchmarks with Clippy, with every warning an error.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "semver",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "outdated",
+        "--workspace",
+        "--exit-code",
+        "1"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:140",
+      "has": "cargo outdated --workspace --exit-code 1",
+      "what": "Fails when a dependency of the workspace has a newer version.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "semver-fuzz",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "outdated",
+        "--manifest-path",
+        "fuzz/Cargo.toml",
+        "--exit-code",
+        "1"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:141",
+      "has": "cargo outdated --manifest-path fuzz/Cargo.toml --exit-code 1",
+      "what": "Fails when a dependency of the fuzz crate has a newer version.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -615,7 +817,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": ".github/workflows/ci.yml:87",
+      "read_in": null,
       "required": false,
       "feature": "denying rustdoc warnings during docs.rs verification",
       "default_in": null,
@@ -626,7 +828,7 @@
           "how": "literal"
         }
       ],
-      "what": "Flags passed to rustdoc; CI sets -Dwarnings for the cargo docs-rs job."
+      "what": "Flags passed to rustdoc; CI sets -Dwarnings for the cargo docs-rs job. Cargo reads it, no file of the project does."
     },
     {
       "name": "MIRIFLAGS",
@@ -637,12 +839,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": [
-        ".github/workflows/ci.yml:111",
-        ".github/workflows/ci.yml:113",
-        ".github/workflows/ci.yml:115",
-        ".github/workflows/ci.yml:117"
-      ],
+      "read_in": null,
       "required": false,
       "feature": "strict pointer provenance checking under Miri",
       "default_in": null,
@@ -653,7 +850,24 @@
           "how": "literal"
         }
       ],
-      "what": "Flags passed to Miri; CI sets -Zmiri-strict-provenance for all four target test runs."
+      "what": "Flags passed to Miri; CI sets -Zmiri-strict-provenance for all four target test runs. cargo miri reads it, no file of the project does."
+    },
+    {
+      "name": "GITHUB_ENV",
+      "secret": false,
+      "units": [
+        "semver"
+      ],
+      "used_for": [
+        "tests",
+        "builds"
+      ],
+      "read_in": ".github/workflows/ci.yml:35",
+      "required": false,
+      "feature": "layout randomization on the nightly toolchain",
+      "default_in": null,
+      "set_in": [],
+      "what": "File with which a step passes variables to the next ones, set by the runner; on nightly the test job writes RUSTFLAGS with -Zrandomize-layout there."
     }
   ],
   "logins": [],
@@ -674,19 +888,13 @@
       "class": "outside_repository",
       "unit": "semver",
       "what": "the pre_ci gating workflow (.github/workflows/ci.yml:17) and the dtolnay/rust-toolchain and dtolnay/install actions",
-      "why": "They live in external GitHub repositories outside this checkout, so their internal steps and gating logic cannot be inspected here."
+      "why": "They live in external GitHub repositories outside this checkout, so the gating logic and the versions of cargo-docs-rs, cargo-fuzz, and cargo-outdated they install cannot be read here."
     },
     {
-      "class": "not_established",
+      "class": "outside_repository",
       "unit": "semver",
-      "what": "no test command exercises the optional serde feature at runtime",
-      "why": "CI checks compilation with --features serde and --no-default-features --features serde, and builds docs with serde enabled, but tests/ contains no serde serialization or deserialization tests."
-    },
-    {
-      "class": "other_kind",
-      "unit": "semver",
-      "what": "cargo clippy --tests --benches -- -Dclippy::all -Dclippy::pedantic (.github/workflows/ci.yml:97), cargo outdated --workspace --exit-code 1 (.github/workflows/ci.yml:140), cargo outdated --manifest-path fuzz/Cargo.toml --exit-code 1 (.github/workflows/ci.yml:141), and benchmarking benches/parse.rs (Cargo.toml:29)",
-      "why": "Linting, dependency-freshness checking, and Criterion benchmarking are none of the five command kinds."
+      "what": "how a version is published on crates.io",
+      "why": "ci.yml is the only workflow and no file names cargo publish, a release tool or a registry token (searched publish, release and token in all 28 files). The only traces are the version (Cargo.toml:3), the excluded build.rs (Cargo.toml:9) and publish = false of the fuzz crate (fuzz/Cargo.toml:6). docs.rs then builds the documentation with the settings of Cargo.toml:33."
     }
   ]
 }

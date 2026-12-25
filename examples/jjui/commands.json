@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "jjui",
   "commit": "1c649b77f6dd2026951cdfaeeb09d43ce857cff5",
-  "made": "2026-12-01",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "tests",
@@ -691,7 +691,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/idursun/jjui",
       "root": ".",
       "argv": [
@@ -716,7 +716,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/idursun/jjui",
       "root": "internal/ui/actions",
       "argv": [
@@ -767,7 +767,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/idursun/jjui",
       "root": ".",
       "argv": [
@@ -901,6 +901,225 @@
       "what": "Starts jjui under a headless Delve debug server with debug.log enabled.",
       "note": "dlv is not in go.mod and must be installed separately.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "github.com/idursun/jjui",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "softprops/action-gh-release@v3"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:40",
+      "has": "softprops/action-gh-release@v3",
+      "what": "Publish the release assets on GitHub.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/idursun/jjui",
+      "root": ".",
+      "argv": [
+        "task",
+        "generate"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Taskfile.yml:9",
+      "has": "generate:",
+      "what": "Regenerate Go sources through go generate ./...",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "task",
+            "at": "Taskfile.yml:1"
+          },
+          {
+            "name": "go",
+            "at": "go.mod:3"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/idursun/jjui",
+      "root": ".",
+      "argv": [
+        "task",
+        "install"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Taskfile.yml:24",
+      "has": "install:",
+      "what": "Compile and install the jjui program with go install ./cmd/jjui/.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "task",
+            "at": "Taskfile.yml:1"
+          },
+          {
+            "name": "go",
+            "at": "go.mod:3"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/idursun/jjui",
+      "root": ".",
+      "argv": [
+        "task",
+        "deps:update"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Taskfile.yml:29",
+      "has": "deps:update:",
+      "what": "Update Go dependencies, tidy the module and refresh the Nix vendor hash.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "task",
+            "at": "Taskfile.yml:1"
+          },
+          {
+            "name": "go",
+            "at": "go.mod:3"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "tests",
+      "unit": "github.com/idursun/jjui/e2e",
+      "root": "e2e",
+      "argv": [
+        "task",
+        "test"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "e2e/Taskfile.yml:4",
+      "has": "test:",
+      "what": "Run the Compose end-to-end suite. An optional CLI argument selects one test.",
+      "in_daodan": "not measured",
+      "runner": "go test",
+      "scope": "integration",
+      "needs": {
+        "tools": [
+          {
+            "name": "task",
+            "at": "e2e/Taskfile.yml:4"
+          },
+          {
+            "name": "docker",
+            "at": "e2e/Taskfile.yml:4"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/idursun/jjui",
+      "root": ".",
+      "argv": [
+        "go",
+        "fmt",
+        "./..."
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/go.yml:19",
+      "has": "go fmt ./...",
+      "also_in": [
+        "Taskfile.yml:50",
+        ".github/workflows/go.yml:21"
+      ],
+      "what": "Formats the Go sources; the workflow fails when this changes a file.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/idursun/jjui",
+      "root": ".",
+      "argv": [
+        "go",
+        "mod",
+        "tidy"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/go.yml:20",
+      "has": "go mod tidy",
+      "also_in": [
+        "Taskfile.yml:60"
+      ],
+      "what": "Puts the module files in order; the workflow fails when this changes them.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/idursun/jjui",
+      "root": ".",
+      "argv": [
+        "go",
+        "get",
+        "-u",
+        "./..."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Taskfile.yml:32",
+      "has": "go get -u ./...",
+      "what": "Updates the Go dependencies to their latest versions.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/idursun/jjui",
+      "root": ".",
+      "argv": [
+        "nix",
+        "run",
+        ".#update-vendor-hash"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Taskfile.yml:74",
+      "has": "nix run .#update-vendor-hash",
+      "also_in": [
+        "Taskfile.yml:69",
+        "nix/utils.nix:5"
+      ],
+      "what": "Writes the hash of the Go dependencies again in nix/vendor-hash, inside a container with Nix.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/idursun/jjui",
+      "root": ".",
+      "argv": [
+        "zip",
+        "-j",
+        "release/jjui-$VERSION-${{ matrix.os }}-${{ matrix.arch }}.zip",
+        "release/jjui-$VERSION-${{ matrix.os }}-${{ matrix.arch }}${{matrix.extension}}"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:38",
+      "has": "zip -j release/jjui-$VERSION-${{ matrix.os }}-${{ matrix.arch }}.zip release/jjui-$VERSION-${{ matrix.os }}-${{ matrix.arch }}${{matrix.extension}}",
+      "what": "Packs the built program of each platform in the archive that the release publishes.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -941,9 +1160,29 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "e2e/setup.go:110",
           "how": "literal"
+        },
+        {
+          "at": "internal/config/loader_test.go:110",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "internal/config/loader_test.go:472",
+          "where": "test",
+          "how": "empty"
+        },
+        {
+          "at": "internal/scripting/config_test.go:148",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "internal/ui/ui_test.go:1081",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "Overrides the directory containing config.toml, config.lua, themes/, and types.lua, and disables loading repo-local .jjui/ configs."
@@ -980,9 +1219,14 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "e2e/setup.go:109",
           "how": "literal"
+        },
+        {
+          "at": "internal/config/loader_test.go:422",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "Base directory for jjui/config.toml on Linux (via os.UserConfigDir) and macOS."
@@ -1003,9 +1247,24 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "e2e/setup.go:107",
           "how": "literal"
+        },
+        {
+          "at": "internal/config/loader_test.go:421",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "internal/ui/exec_prompt/exec_prompt_test.go:19",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "internal/ui/quick_search/quick_search_test.go:19",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "User home directory used for ~/.config/jjui on darwin and tilde path formatting."
@@ -1073,7 +1332,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "internal/askpass/server.go:272",
           "how": "reference"
         }
@@ -1095,7 +1354,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "internal/askpass/server.go:273",
           "how": "reference"
         }
@@ -1238,7 +1497,7 @@
         "tests",
         "builds"
       ],
-      "read_in": "e2e/Dockerfile:10",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -1246,9 +1505,14 @@
           "where": "dockerfile",
           "at": "e2e/Dockerfile:10",
           "how": "literal"
+        },
+        {
+          "at": "nix/shells.nix:16",
+          "where": "config",
+          "how": "literal"
         }
       ],
-      "what": "Enables cgo so go.mitchellh.com/libghostty links against libghostty-vt in the e2e container."
+      "what": "Enables cgo so go.mitchellh.com/libghostty links against libghostty-vt in the e2e container; the Nix shell turns it off. The Go tool reads it."
     },
     {
       "name": "PKG_CONFIG_PATH",
@@ -1260,7 +1524,7 @@
         "tests",
         "builds"
       ],
-      "read_in": "e2e/Dockerfile:11",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -1270,7 +1534,7 @@
           "how": "literal"
         }
       ],
-      "what": "Points pkg-config to /opt/libghostty-vt/share/pkgconfig when compiling the e2e module."
+      "what": "Points pkg-config to /opt/libghostty-vt/share/pkgconfig when compiling the e2e module. pkg-config reads it."
     },
     {
       "name": "VERSION",
@@ -1305,7 +1569,7 @@
         "builds",
         "release"
       ],
-      "read_in": ".github/workflows/release.yml:34",
+      "read_in": null,
       "required": false,
       "feature": "cross-compilation target operating system",
       "default_in": null,
@@ -1316,7 +1580,7 @@
           "how": "variable"
         }
       ],
-      "what": "Target operating system for Go release cross-compilation."
+      "what": "Target operating system for Go release cross-compilation. The go command reads it."
     },
     {
       "name": "GOARCH",
@@ -1328,7 +1592,7 @@
         "builds",
         "release"
       ],
-      "read_in": ".github/workflows/release.yml:35",
+      "read_in": null,
       "required": false,
       "feature": "cross-compilation target architecture",
       "default_in": null,
@@ -1339,7 +1603,7 @@
           "how": "variable"
         }
       ],
-      "what": "Target CPU architecture for Go release cross-compilation."
+      "what": "Target CPU architecture for Go release cross-compilation. The go command reads it."
     },
     {
       "name": "GITHUB_TOKEN",
@@ -1359,6 +1623,141 @@
         }
       ],
       "what": "GitHub Actions token authorizing softprops/action-gh-release to upload release zip archives."
+    },
+    {
+      "name": "GITHUB_OUTPUT",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/release.yml:30"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Path the runner supplies for step outputs."
+    },
+    {
+      "name": "GITHUB_REF",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/release.yml:30"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Git reference for the workflow event."
+    },
+    {
+      "name": "XDG_CACHE_HOME",
+      "secret": false,
+      "units": [
+        "github.com/idursun/jjui"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "internal/config/history.go:126",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "internal/ui/exec_prompt/exec_prompt_test.go:20",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "internal/ui/quick_search/quick_search_test.go:20",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
+      "what": "Cache folder where jjui keeps its history files, through Go's os.UserCacheDir on Linux. The tests of exec_prompt and quick_search point it at a temporary folder."
+    },
+    {
+      "name": "GHOSTTY_COMMIT",
+      "secret": false,
+      "units": [
+        "github.com/idursun/jjui/e2e"
+      ],
+      "used_for": [
+        "tests",
+        "builds"
+      ],
+      "read_in": [
+        "e2e/Dockerfile:52",
+        "e2e/Dockerfile:59"
+      ],
+      "required": false,
+      "default_in": "e2e/Dockerfile:6",
+      "set_in": [],
+      "what": "Ghostty revision used to build the terminal test image."
+    },
+    {
+      "name": "ZIG_VERSION",
+      "secret": false,
+      "units": [
+        "github.com/idursun/jjui/e2e"
+      ],
+      "used_for": [
+        "tests",
+        "builds"
+      ],
+      "read_in": [
+        "e2e/Dockerfile:28",
+        "e2e/Dockerfile:31",
+        "e2e/Dockerfile:32",
+        "e2e/Dockerfile:59"
+      ],
+      "required": false,
+      "default_in": "e2e/Dockerfile:7",
+      "set_in": [],
+      "what": "Zig toolchain version for the test image."
+    },
+    {
+      "name": "JJ_VERSION",
+      "secret": false,
+      "units": [
+        "github.com/idursun/jjui/e2e"
+      ],
+      "used_for": [
+        "tests",
+        "builds"
+      ],
+      "read_in": [
+        "e2e/Dockerfile:42"
+      ],
+      "required": false,
+      "default_in": "e2e/Dockerfile:8",
+      "set_in": [],
+      "what": "Jujutsu version selected for the test image."
+    },
+    {
+      "name": "JJUI",
+      "secret": false,
+      "required": false,
+      "read_in": null,
+      "default_in": null,
+      "what": "The application sets the marker for child processes. Nothing in the project reads it: any consumers outside the checkout choose how to interpret it.",
+      "used_for": [
+        "starts"
+      ],
+      "units": [
+        "github.com/idursun/jjui"
+      ],
+      "set_in": [
+        {
+          "at": "cmd/jjui/main.go:67",
+          "where": "code",
+          "how": "literal"
+        }
+      ]
     }
   ],
   "logins": [],
@@ -1368,12 +1767,6 @@
       "unit": null,
       "what": "jjui has no application login or user account system",
       "why": "it is a local terminal UI operating on a local Jujutsu repository; Git/SSH credentials are only forwarded on demand via askpass when pushing to or fetching from authenticated remotes"
-    },
-    {
-      "class": "other_kind",
-      "unit": "github.com/idursun/jjui",
-      "what": "declared lint, dependency-update, and release commands: go fmt ./... and go mod tidy (.github/workflows/go.yml:19-20, Taskfile.yml:50,60), go get -u ./... and task nix:update-vendor-hash (Taskfile.yml:29-34, 65-74; nix/utils.nix:5), and zip/action-gh-release (.github/workflows/release.yml:38-40)",
-      "why": "formatting, dependency maintenance, and release packaging are outside the five command kinds"
     },
     {
       "class": "secret_in_source",
@@ -1398,6 +1791,12 @@
       "unit": "github.com/idursun/jjui",
       "what": "runtime verification of TUI startup and jj subprocess interactions",
       "why": "requires an interactive TTY/PTY and an installed jj v0.47+ binary (pinned to v0.47.1 in e2e/Dockerfile:8)"
+    },
+    {
+      "what": "No declared debugger session",
+      "why": "Checked the tracked IDE launch profiles, task declarations, CI, startup instructions and debugger flags. No tracked command launches or attaches a debugger.",
+      "class": "no_debug",
+      "unit": "github.com/idursun/jjui"
     }
   ]
 }

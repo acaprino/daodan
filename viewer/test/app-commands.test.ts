@@ -2,11 +2,13 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  argvOf, commandFacts, commandList, confirmBody, confirmedWords, draftErrors, draftOf, ENV_NONE, ENV_USER, envNameError,
+  argvOf, commandFacts, commandList, confirmBody, confirmedWords, draftErrors, draftOf, ENV_NONE, ENV_USER, envNameError, foreseeBody,
   envOptionLabel, gradeOf, isReady, KINDS, lineOf, memoryField, NONE, offerNote, pickedCount, removeBody,
-  removedWords, resolveSlotEnv, runBody, runOff, runWords, setBody, setWords, sourceOf, titleOf, withMemory, workOf,
+  removedWords, resolveSlotEnv, runAsk, runBody, runOff, runWords, setBody, setWords, sourceOf, titleOf, unsentOf, withMemory, workOf,
 } from '../app/commands.ts';
-import type { AppState, Command, Plan, SlotVariables } from '../app/server.ts';
+import type { EnvDraft, Unsent } from '../app/commands.ts';
+import { startsLine } from '../app/readiness.ts';
+import type { Alternative, AppState, Command, Plan, ReadinessReason, SlotVariables } from '../app/server.ts';
 
 // The plan as the server gives it, with the alternatives of its `observe` and `explore` actions (`plan._alternatives`).
 const PLAN: Plan = JSON.parse(readFileSync(new URL('./plan.json', import.meta.url), 'utf8'));
@@ -80,6 +82,20 @@ test('a kept command is confirmed or removed by its kind, its folder and its run
   assert.notEqual(workOf('remove', tests), workOf('remove', { ...tests, runner: 'jest' }));
   assert.equal(confirmedWords(tests), 'Comando confermato: Esecuzione dei test nella radice del progetto.');
   assert.equal(removedWords(start), 'Comando tolto: Avvio dell’app in web.');
+});
+
+test('one CI step offers both variants and submits only the selected arguments', () => {
+  const action = PLAN.actions.find(one => one.kind === 'observe')!;
+  const variants = [['cargo', 'test', '--all-features'], ['cargo', 'test', '--no-default-features']];
+  const alternatives = variants.map((argv, i) => ({
+    kind: 'tests' as const, root: 'cart', runner: 'cargo test', source: 'ci' as const,
+    declared_in: 'ci.yml#jobs.test.steps.2', argv, unit: null, preselected: i === 0, chosen: false,
+  }));
+  const plan = { ...PLAN, actions: [{ ...action, alternatives }] };
+  const [slot] = commandList(plan)[0].slots;
+  assert.equal(slot.choices.length, 2);
+  const picked = commandList(plan, { [slot.key]: slot.choices[1].value });
+  assert.deepEqual(runBody(picked).choices.map(one => one.argv), [variants[1]]);
 });
 
 test('independent declarations in the same folder and runner are both visible and approved', () => {
@@ -160,6 +176,19 @@ test('Yes requests all eligible commands and keeps the selected alternative', ()
     'Analisi avviata senza esecuzione dinamica.', 'Analisi dinamica avviata nel container, test inclusi.']);
 });
 
+test('once the commands ran, the list offers to run them again, with nothing left to skip', () => {
+  const after = (state: string, more: object = {}): Plan => ({ ...PLAN,
+    steps: PLAN.steps.map(step => (step.id === 'run_and_observe' ? { ...step, state, ...more } as typeof step : step)) });
+  for (const plan of [after('done'), after('failed', { cause: 'memoria' }), after('skipped')]) {
+    const ask = runAsk(plan, 3);
+    assert.deepEqual([ask.run, ask.skip], ['Esegui di nuovo (3)', false]);
+    assert.match(ask.text, /già eseguito/);
+  }
+  // Nothing ran: before the step, with it turned off, and where it says why no command started.
+  for (const plan of [PLAN, null, after('skipped', { requested: false }), after('skipped', { cause: 'nessun comando scelto' })])
+    assert.deepEqual([runAsk(plan, 3).run, runAsk(plan, 3).skip], ['Sì, esegui tutto (3)', true]);
+});
+
 test('the buttons wait for the analysis and for a list that follows a command', () => {
   const state = (more: object) => ({ run: { plan: { ...PLAN, steps: PLAN.steps.map(step => ({ ...step, state: 'done' as const })) } }, ...more }) as AppState;
   assert.equal(runOff(state({})), '');
@@ -198,6 +227,12 @@ test('command variables show every found source, hide tracked .env values, switc
   assert.match(envOptionLabel(bundle.items[0].options[0]), /^CI \(ci\.yml#jobs\.test\): postgres:\/\/localhost:5432\/app$/);
   assert.match(envOptionLabel(bundle.items[0].options[2]), /^CI \(backend\) \(Backend tests · ci\.yml#jobs\.backend\.steps\.3\):/);
   assert.equal(envOptionLabel(bundle.items[1].options[0]), 'File .env: valore nascosto');
+  const optional = { ...bundle.items[0].options[0], id: 'ci-job:ci.yml#jobs.extra', source: 'ci.yml#jobs.extra',
+    kind: 'ci-job' as const, value: null, hidden: true };
+  const unbound = { ...bundle, items: [{ name: 'PROFILE', preselected: null, chosen: null, options: [optional] }] };
+  assert.match(envOptionLabel(optional), /ci\.yml#jobs\.extra.*valore nascosto/);
+  assert.equal(resolveSlotEnv(unbound, { profile: 'ci', vars: {} })!.items[0].pick, ENV_NONE);
+  assert.equal(resolveSlotEnv(unbound, { profile: 'ci', vars: { PROFILE: optional.id } })!.items[0].pick, optional.id);
 
   // Default arrives on CI; switching profile to `example` moves DATABASE_URL to `.env.example` at once.
   const onCi = resolveSlotEnv(bundle, undefined)!;
@@ -261,4 +296,167 @@ test('the memory of the project\'s containers: the field shows what is kept, and
   // A server that says no memory (an older one): the runner's 4 GB as the default in view.
   assert.equal(memoryField(PLAN, null).fallback, 4);
   assert.equal(memoryField(null, null).value, '');
+});
+
+// One start in its folder, with what the server says it lacks and the variables of the folder.
+const lacking = (reasons: ReadinessReason[], more: Partial<Alternative> = {}, items: SlotVariables['items'] = []): Plan => ({
+  ...PLAN,
+  actions: [{ ...PLAN.actions.find(action => action.kind === 'explore')!, variables: [
+    { kind: 'starts', root: 'web', runner: null, profiles: ['ci', 'example', 'kubernetes'], default_profile: null, profile: null, items, ci_steps: [] },
+  ], alternatives: [{
+    kind: 'starts', root: 'web', source: 'project', declared_in: 'web/Dockerfile', argv: null, mode: 'image', surface: 'web', port: null,
+    unit: null, preselected: true, chosen: false,
+    readiness: { state: reasons.some(one => one.state === 'incomplete') ? 'incomplete' : reasons.length ? 'to_verify' : 'ready', reasons }, ...more,
+  }] }],
+});
+const doubt = (kind: string, about: string): ReadinessReason => ({ kind, state: 'to_verify', about });
+const WEB = commandList(lacking([]))[0].slots[0].key;
+const slotOf = (plan: Plan, draft?: EnvDraft, unsent?: Unsent) => commandList(plan, {}, draft ? { [WEB]: draft } : {}, unsent)[0].slots[0];
+const typed = (value: string) => ({ pick: slotOf(lacking([])).pick, value });
+const sentOf = (plan: Plan, draft?: EnvDraft) => runBody(commandList(plan, {}, draft ? { [WEB]: draft } : {}), draft ? { [WEB]: draft } : {}).choices[0];
+
+test('a start says whether it has all it needs before it is approved, and the starts are counted beside the button', () => {
+  const [, , web] = commandList(PLAN);
+  assert.deepEqual([web.slots[0].start?.badge, web.slots[0].start?.line, web.slots[0].start?.others], ['Pronto', 'Non risulta che manchi qualcosa.', []]);
+  const dev = commandList(PLAN, { [web.slots[0].key]: web.slots[0].choices[1].value })[2].slots[0];  // the state is the picked start's
+  assert.deepEqual([dev.start?.badge, dev.start?.line, dev.start?.others], ['Da verificare', 'Può partire. Da chiarire: porta.', []]);
+  assert.match(dev.port!.help, /^Il comando non la dichiara\./);
+  assert.equal(commandList(PLAN)[0].slots[0].start, null);  // tests have none
+  // What a field settles is said beside it, the rest in the list, what stops the start first; the line names only what stops it.
+  const stop: ReadinessReason = { kind: 'image_outside_project', state: 'incomplete' };
+  const items = [{ name: 'A', preselected: null, chosen: null, options: [] }];
+  const all = slotOf(lacking([doubt('variable_not_selected', 'A'), doubt('variable_not_selected', 'GONE'), stop], {}, items));
+  assert.deepEqual([all.start?.badge, all.start?.tone, all.start?.line], ['Incompleto', 'danger', 'Così non parte. Da sistemare: ciò che segue.']);
+  assert.match(all.start!.others[0], /fuori dal progetto/);
+  assert.match(all.start!.others[1], /GONE.*«Aggiungi variabile»/);  // no field has its name
+  assert.match(all.start!.fields.A, /^Nessuna fonte scelta\./);
+  // One reason has the words of its cause.
+  const words = (reason: Partial<ReadinessReason>) => slotOf(lacking([{ kind: 'companion_unresolved', state: 'to_verify', ...reason }])).start!.others[0];
+  assert.match(words({ about: 'ci.yml#jobs.a.steps.1', gap: 'ci_step_not_run' }), /L’avvio prova senza/);
+  assert.match(words({ about: 'compose.yml#services.db', gap: 'service_incomplete' }), /parte, ma senza qualcosa/);
+  assert.match(words({ about: 'LABEL', kind: 'variable_not_selected', gap: 'chosen_source_gone' }), /La fonte scelta per LABEL non c’è più/);
+  assert.match(words({ kind: 'private_settings_unavailable', state: 'incomplete' }), /I test di questa cartella/);
+  assert.match(words({ kind: 'private_settings_unavailable', state: 'incomplete', about: null }), /un file scelto da te.*spegni i passi/);
+  // A reason the App does not know yet still says something; an opened file, with none, no state.
+  assert.deepEqual(slotOf(lacking([doubt('new_kind', 'x')])).start?.others, ['Qualcosa di questo avvio si vede solo dopo che è partito.']);
+  assert.equal(slotOf(lacking([], { readiness: undefined })).start, null);
+  assert.equal(startsLine([web.slots[0].start, dev.start, dev.start, all.start, null]), 'Avvii: 1 pronto, 2 da verificare, 1 incompleto.');
+  assert.equal(startsLine([null]), '');
+});
+
+test('the state of what is not sent is the server\'s, of the command in view, and its silence shows none', () => {
+  const plan = lacking([doubt('image_port', 'port')]), pick = slotOf(plan).pick;
+  const ready = { state: 'ready' as const, reasons: [] };
+  assert.equal(slotOf(plan, { port: typed('8080') }).start?.state, 'to_verify');  // not asked yet: nothing is worked out here
+  assert.equal(slotOf(plan, { port: typed('8080') }, { [WEB]: { pick, readiness: ready } }).start?.state, 'ready');
+  assert.equal(slotOf(plan, { port: typed('8080') }, { [WEB]: { pick, readiness: null } }).start, null);
+  assert.equal(slotOf(plan, {}, { [WEB]: { pick: 'another command', readiness: ready } }).start?.state, 'to_verify');
+  // What the server is asked: the choices, and the names alone of the values typed.
+  const draft: EnvDraft = { added: ['KEY'], customValues: { KEY: 'very-secret' }, vars: { KEY: ENV_USER } };
+  const groups = commandList(plan, {}, { [WEB]: draft }), asked = foreseeBody(groups, { [WEB]: draft });
+  assert.deepEqual([asked.typed, asked.choices[0].env], [[{ root: 'web', names: ['KEY'] }], { KEY: ENV_USER }]);
+  assert.ok(!JSON.stringify(asked).includes('very-secret'));
+  // Every start takes the answer, changed or not: the tests of its folder count for it. Its silence is said of each.
+  const starts = [{ root: 'web', ...ready }];
+  assert.deepEqual(unsentOf(groups, { starts }), { [WEB]: { pick, readiness: starts[0] } });
+  assert.deepEqual(unsentOf(commandList(PLAN), null), { [commandList(PLAN)[2].slots[0].key]: { pick: commandList(PLAN)[2].slots[0].pick, readiness: null } });
+});
+
+test('the port typed for an image goes with its choice, and the field stays while it is typed', () => {
+  const plan = lacking([doubt('image_port', 'port')]);
+  assert.match(slotOf(plan).port!.help, /^L’immagine non la dichiara\./);
+  assert.ok(!('port' in sentOf(plan)));
+  assert.equal(sentOf(plan, { port: typed(' 8080 ') }).port, 8080);
+  const wrong = { port: typed('80.5') };
+  assert.deepEqual([slotOf(plan, wrong).port?.error, 'port' in sentOf(plan, wrong)], ['La porta è un numero da 1 a 65535.', false]);
+  // The one given before stays in the field and is sent again; emptied, it is taken away.
+  const given = lacking([], { given_port: 8080 });
+  assert.deepEqual([slotOf(given).port?.value, sentOf(given).port, 'port' in sentOf(given, { port: typed('') })], ['8080', 8080, false]);
+  // The declared one is shown, not sent; a desktop window needs none.
+  assert.deepEqual([slotOf(lacking([], { port: 3000 })).port?.declared, 'port' in sentOf(lacking([], { port: 3000 }))], ['3000', false]);
+  const window = lacking([], { surface: 'desktop' });
+  assert.deepEqual([slotOf(window).port, slotOf(window, {}, { [WEB]: { pick: slotOf(window).pick, readiness: null } }).port], [null, null]);
+  // One typed for another start of the folder is not this one's, however the pick changed.
+  const other = { port: { pick: 'another start', value: '4173' } };
+  assert.deepEqual([slotOf(plan, other).port?.value, 'port' in sentOf(plan, other)], ['', false]);
+});
+
+test('what the Kubernetes manifests give a start is shown with its place, and what they keep is asked of the person', () => {
+  const deployed = { port: 8080, declared_in: 'k8s/web.yaml' };
+  const start = slotOf(lacking([], { deployed }));
+  assert.deepEqual([start.port?.declared, start.port?.help], ['8080', 'Dove risponde l’app nel container. Vuoto: quella di Kubernetes (k8s/web.yaml).']);
+  assert.match(start.choices[0].about, /porta 8080/);
+  assert.ok(!('port' in sentOf(lacking([], { deployed }))) && !('deployed' in sentOf(lacking([], { deployed }))));
+  const option = (value: string) => ({ id: `kubernetes:${value}`, kind: 'kubernetes' as const, source: 'skaffold.yaml (dev)', value, hidden: false, other_folder: false });
+  const items = [
+    { name: 'LOG', preselected: null, chosen: null, options: [option('info'), option('debug')] },
+    { name: 'MODE', preselected: null, chosen: null, options: [option('web')] },
+    { name: 'DB_PASSWORD', preselected: null, chosen: null, options: [], manual: 'secret' as const },
+  ];
+  const plan = lacking([{ ...doubt('variable_not_selected', 'DB_PASSWORD'), gap: 'manual_secret' }, doubt('deployment_file_missing', '/keys/')], { port: 80 }, items);
+  const env = slotOf(plan, { profile: 'kubernetes', vars: {} }).variables!;
+  assert.deepEqual(env.items.map(({ name, pick }) => [name, pick]), [['DB_PASSWORD', ENV_NONE], ['LOG', ENV_NONE], ['MODE', 'kubernetes:web']]);
+  assert.equal(env.items[1].options[0].label, 'Kubernetes (skaffold.yaml (dev)): info');
+  const { fields, others, undecided } = slotOf(plan).start!;
+  assert.match(fields.DB_PASSWORD, /è un segreto/);
+  assert.match(others[0], /dei file in \/keys\/ e non ne dicono il nome/);
+  assert.deepEqual(undecided, ['DB_PASSWORD']);
+  // One that not every container gets is offered, and no profile picks it.
+  const some = lacking([], { port: 80 }, [{ ...items[1], options: [{ ...option('web'), partial: true }] }]);
+  assert.equal(slotOf(some, { profile: 'kubernetes', vars: {} }).variables!.items[0].pick, ENV_NONE);
+});
+
+test('a file the manifests name has its own field, where the person supplies it, and no words of its own', () => {
+  const missing = doubt('deployment_file_missing', '/keys/public.pem');
+  const asked = slotOf(lacking([missing], { port: 80, files: [{ path: '/keys/public.pem', saved: false }] }));
+  assert.deepEqual([asked.files, asked.start?.others, asked.start?.line],
+    [[{ path: '/keys/public.pem', saved: false }], [], 'Può partire. Da chiarire: /keys/public.pem.']);
+  // An analysis made before the files had a field still says it.
+  const old = slotOf(lacking([missing], { port: 80 }));
+  assert.deepEqual([old.files, old.start?.others], [[], ['In Kubernetes l’app trova il file /keys/public.pem, che qui non c’è. L’avvio prova senza.']]);
+});
+
+test('the variables shown are those of the start picked, and what was chosen for another one is not sent', () => {
+  const option = { id: 'kubernetes:k8s/web.yaml (k8s) web/main', kind: 'kubernetes' as const, source: 'k8s/web.yaml (k8s)', value: 'web', hidden: false, other_folder: false };
+  const mode = { name: 'MODE', preselected: option.id, chosen: option.id, options: [option] };
+  const secret = { name: 'DB_PASSWORD', preselected: null, chosen: null, options: [], manual: 'secret' as const };
+  const plan = lacking([], { port: 80 }), [image] = plan.actions[0].alternatives!;
+  const own = { kind: 'starts' as const, root: 'web', runner: null, profiles: ['kubernetes' as const], default_profile: 'kubernetes' as const,
+    profile: 'kubernetes' as const, items: [mode, secret], ci_steps: [] };
+  const other: Alternative = { ...image, declared_in: 'web/Dockerfile.prod', preselected: false, variables: own,
+    readiness: { state: 'to_verify', reasons: [{ ...doubt('variable_not_selected', 'DB_PASSWORD'), gap: 'manual_secret' }] } };
+  const both = { ...plan, actions: [{ ...plan.actions[0], alternatives: [image, other] }] };
+  const second = commandList(both)[0].slots[0].choices[1].value;
+  const at = (pick: string, draft: EnvDraft = {}) => commandList(both, { [WEB]: pick }, { [WEB]: draft })[0].slots[0];
+  assert.deepEqual(at(second).variables!.items.map(({ name, pick }) => [name, pick]), [['DB_PASSWORD', ENV_NONE], ['MODE', option.id]]);
+  assert.match(at(second).start!.fields.DB_PASSWORD, /è un segreto/);
+  const first = commandList(both)[0].slots[0].pick, draft: EnvDraft = { profile: 'kubernetes', vars: { MODE: option.id } };
+  assert.deepEqual(at(first, draft).variables!.items, []);
+  const taken = { ...both, actions: [{ ...both.actions[0], variables: [{ ...own, profiles: ['ci' as const], profile: 'ci' as const, default_profile: 'ci' as const,
+    items: [{ ...mode, preselected: null, chosen: null, options: [] }] }] }] };
+  const back = commandList(taken, {}, { [WEB]: draft });
+  assert.deepEqual([back[0].slots[0].variables!.profile, back[0].slots[0].variables!.items[0].pick], ['ci', ENV_NONE]);
+  assert.ok(!('env' in runBody(back, { [WEB]: draft }).choices[0]));
+  // A start its manifests give nothing has no list, and a name without a field still has its words.
+  const none = { ...both, actions: [{ ...both.actions[0], alternatives: [image, { ...other, variables: null }] }] };
+  const shown = commandList(none, { [WEB]: second })[0].slots[0];
+  assert.equal(shown.variables, null);
+  assert.match(shown.start!.others[0], /DB_PASSWORD è un segreto/);
+});
+
+test('a variable of a start nobody chose is not sent as left out, and «Non impostata» is, also after a reload', () => {
+  const file = { id: 'dotenv:.env', kind: 'dotenv' as const, source: '.env', value: null, hidden: true, other_folder: false };
+  const items = ['A', 'B'].map(name => ({ name, preselected: null, chosen: null, options: [file] }));
+  const plan = lacking([doubt('variable_not_selected', 'A'), doubt('variable_not_selected', 'B')], { port: 80 }, items);
+  assert.deepEqual([slotOf(plan).start?.undecided, 'env' in sentOf(plan)], [['A', 'B'], false]);
+  assert.deepEqual(sentOf(plan, { vars: { A: file.id } }).env, { A: file.id });
+  assert.deepEqual(sentOf(plan, { vars: { A: null, B: ENV_USER }, customValues: { B: 'x' } }).env, { A: null, B: ENV_USER });
+  assert.deepEqual(sentOf(lacking([], { port: 80 }, [{ ...items[0], left_out: true }])).env, { A: null });
+  // Another profile leaves its names open: the person chose the profile, not to leave them out.
+  const switched = sentOf(plan, { profile: 'example', vars: {} });
+  assert.deepEqual([switched.env_profile, 'env' in switched], ['example', false]);
+  assert.ok(!('env_profile' in sentOf(plan, { vars: { A: file.id } })));  // the default one goes unsaid, unless the person said it
+  const said = lacking([], { port: 80 }, [{ ...items[0], preselected: file.id }]);
+  Object.assign(said.actions[0].variables![0], { profile: 'ci', default_profile: 'ci', profile_asked: true });
+  assert.deepEqual([sentOf(said).env_profile, 'env' in sentOf(said)], ['ci', false]);
 });

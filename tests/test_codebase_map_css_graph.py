@@ -34,6 +34,15 @@ RECORDED = FIXTURES / "recorded"
 SCIP_TYPESCRIPT = Path("/opt/components-vue2/node_modules/@sourcegraph/scip-typescript")
 
 
+@pytest.mark.parametrize("barrel", ["index.ts", "index.tsx"])
+def test_component_reexport_in_the_selected_grammar(tmp_path, barrel):
+    (tmp_path / barrel).write_text('export { default as Panel } from "./Panel.vue"', encoding="utf-8")
+    (tmp_path / "Panel.vue").touch()
+    files = {barrel, "Panel.vue", "host.ts"}
+    assert css._component_file(tmp_path, "host.ts", "./" + barrel, "Panel", files) == "Panel.vue"
+    assert css._component_file(tmp_path, "host.ts", "./" + barrel, "Other", files) is None
+
+
 def key(script, payload) -> tuple:
     return Path(script).stem, json.dumps(payload, sort_keys=True)
 
@@ -1209,6 +1218,9 @@ MARKING = {  # project files that, run as code, leave a mark in `marks/`: none o
 
 def _modal_js_runner(project_dir: Path, work_dir: Path):
     """Test-only runner for synthetic Modal fixtures (never used in production `css.py`, which is container-only)."""
+    import hashlib
+    import os
+    import shutil
     import subprocess
     from daodan.core import code_graph
     from daodan.core import resolve_edges as rx
@@ -1216,12 +1228,32 @@ def _modal_js_runner(project_dir: Path, work_dir: Path):
     project_dir, work_dir = Path(project_dir), Path(work_dir)
     installed = {}
 
+    def _engines(directory: Path) -> Path:
+        digest = hashlib.sha256((css.PINS / "package-lock.json").read_bytes()).hexdigest()[:12]
+        tool = runtime.Tool(project_dir, "stylesheet-engines", digest)
+        top = directory if os.name == "nt" else directory.parent
+        npm_cli = top / ("node_modules" if os.name == "nt" else "lib/node_modules") / "npm/bin/npm-cli.js"
+
+        def fill(partial: Path) -> None:
+            for item in ("package.json", "package-lock.json"):
+                shutil.copyfile(css.PINS / item, partial / item)
+            subprocess.run([str(directory / rx.executable_name("node")), str(npm_cli), "ci", "--ignore-scripts",
+                            "--no-audit", "--no-fund", "--loglevel=error"], cwd=str(partial), check=True,
+                           env=runtime.environment(directory), stdin=subprocess.DEVNULL, capture_output=True, text=True,
+                           timeout=1800)
+
+        if not tool.installed():
+            runtime.room()
+            with runtime.fetching("stylesheet-engines", "the npm registry"):
+                tool._install(tool.home(), fill)
+        return tool.home()
+
     def runner(script, payload):
         if not installed:
             directory = runtime.node(project_dir)
             installed.update(
                 node=str(directory / rx.executable_name("node")),
-                engines=str(runtime.npm_lockfile(project_dir, directory, "stylesheet-engines", css.PINS)),
+                engines=str(_engines(directory)),
                 env=runtime.environment(directory, NODE_OPTIONS=css.NODE_OPTIONS),
             )
         work_dir.mkdir(parents=True, exist_ok=True)

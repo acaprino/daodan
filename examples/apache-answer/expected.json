@@ -257,15 +257,20 @@
     {"name": "Gemini AI", "kind": "ai", "evidence": "internal/migrations/init_data.go#L356"},
     {"name": "Anthropic", "kind": "ai", "evidence": "internal/migrations/init_data.go#L356"},
     {"name": "Gravatar", "kind": "avatars", "evidence": "internal/base/constant/site_info.go#L23"},
-    {"name": "Apache Answer Update Service", "kind": "metadata", "evidence": "internal/service/dashboard/dashboard_service.go#L267"},
+    {"name": "Apache Answer Update Service", "kind": "metadata", "evidence": "internal/service/dashboard/dashboard_service.go#L271"},
     {"name": "Docker Hub", "kind": "registry", "evidence": ".github/workflows/build-image-for-release.yml#L59"},
-    {"name": "GitHub", "kind": "vcs", "evidence": ".github/workflows/build-binary-for-release.yml#L56"}
+    {"name": "GitHub", "kind": "vcs", "evidence": ".github/workflows/build-binary-for-release.yml#L54"},
+    {"name": "GitHub Actions", "kind": "ci", "evidence": ".github/workflows/build-binary-for-release.yml#L30"},
+    {"name": "GitLab CI", "kind": "ci", "evidence": ".gitlab-ci.yml#L29"},
+    {"name": "Kubernetes", "kind": "platform", "evidence": ".gitlab-ci.yml#L34"},
+    {"name": "Go module proxy", "kind": "registry", "evidence": ".goreleaser.yaml#L23"},
+    {"name": "GitHub Container Registry", "kind": "registry", "evidence": "script/check-asf-header.sh#L29"}
   ],
   "connections": [
     {"kind": "http-route", "key": "POST /answer/api/v1/user/login/email", "provided_by": ["github.com/apache/answer"], "used_by": ["answer-static"], "evidence": ["internal/router/answer_api_router.go#L156", "ui/src/services/common.ts#L126"]},
     {"kind": "http-route", "key": "POST /answer/api/v1/question", "provided_by": ["github.com/apache/answer"], "used_by": ["answer-static"], "evidence": ["internal/router/answer_api_router.go#L269", "ui/src/services/common.ts#L195"]},
     {"kind": "http-route", "key": "POST /answer/api/v1/answer", "provided_by": ["github.com/apache/answer"], "used_by": ["answer-static"], "evidence": ["internal/router/answer_api_router.go#L281", "ui/src/services/common.ts#L229"]},
-    {"kind": "http-route", "key": "POST /answer/api/v1/chat/completions", "provided_by": ["github.com/apache/answer"], "used_by": ["answer-static"], "evidence": ["internal/router/answer_api_router.go#L328", "ui/src/pages/AiAssistant/index.tsx"]},
+    {"kind": "http-route", "key": "POST /answer/api/v1/chat/completions", "provided_by": ["github.com/apache/answer"], "used_by": ["answer-static"], "evidence": ["internal/router/answer_api_router.go#L328", "ui/src/pages/AiAssistant/index.tsx#L154"]},
     {"kind": "http-route", "key": "POST /installation/init", "provided_by": ["github.com/apache/answer"], "used_by": ["answer-static"], "evidence": ["internal/install/install_server.go#L71", "ui/src/services/install/index.ts#L31"]},
     {"kind": "embedded-assets", "key": "ui/build", "provided_by": ["answer-static"], "used_by": ["github.com/apache/answer"], "evidence": ["ui/vite.config.mts#L84", "ui/static.go#L26"]}
   ],

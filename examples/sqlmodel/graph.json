@@ -38,28 +38,94 @@
     {
       "name": "SQLAlchemy engine",
       "type": "servizio o API",
-      "declared_in": "sqlmodel/__init__.py:8"
+      "declared_in": "sqlmodel/__init__.py:8",
+      "used_by": [
+        "sqlmodel/orm/session.py:64"
+      ]
     },
     {
       "name": "Github Actions",
       "type": "servizio o API",
       "registry": "github.actions",
-      "declared_in": ".github/workflows/test.yml:107"
+      "declared_in": ".github/workflows/test.yml:107",
+      "used_by": [
+        ".github/workflows/test.yml:107",
+        ".github/workflows/deploy-docs.yml:50"
+      ]
     },
     {
       "name": "PostgreSQL test database",
       "type": "database",
-      "declared_in": "compose.yml:3"
+      "declared_in": "compose.yml:3",
+      "used_by": [
+        "tests/conftest.py:41",
+        "tests/test_field_sa_args_kwargs.py:21",
+        "tests/conftest.py:47"
+      ]
     },
     {
       "name": "MySQL test database",
       "type": "database",
-      "declared_in": "compose.yml:17"
+      "declared_in": "compose.yml:17",
+      "used_by": [
+        "tests/conftest.py:41",
+        "tests/test_field_sa_args_kwargs.py:21",
+        "tests/conftest.py:47"
+      ]
     },
     {
       "name": "MariaDB test database",
       "type": "database",
-      "declared_in": "compose.yml:32"
+      "declared_in": "compose.yml:32",
+      "used_by": [
+        "tests/conftest.py:41",
+        "tests/test_field_sa_args_kwargs.py:21",
+        "tests/conftest.py:47"
+      ]
+    },
+    {
+      "name": "PyPI",
+      "registry": "pypi",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/publish.yml:43"
+      ],
+      "used_by": [
+        ".github/workflows/publish.yml:43"
+      ]
+    },
+    {
+      "name": "Cloudflare Pages",
+      "registry": "cloudflare.pages",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/deploy-docs.yml:68"
+      ],
+      "used_by": [
+        ".github/workflows/deploy-docs.yml:68"
+      ]
+    },
+    {
+      "name": "GitHub",
+      "registry": "github",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/create-draft-release.yml:50"
+      ],
+      "used_by": [
+        ".github/workflows/create-draft-release.yml:50",
+        "scripts/deploy_docs_status.py:32",
+        "scripts/deploy_docs_status.py:34",
+        "scripts/deploy_docs_status.py:39",
+        "scripts/deploy_docs_status.py:43",
+        "scripts/deploy_docs_status.py:52",
+        "scripts/deploy_docs_status.py:62",
+        "scripts/deploy_docs_status.py:71",
+        "scripts/deploy_docs_status.py:78",
+        "scripts/deploy_docs_status.py:112",
+        "scripts/deploy_docs_status.py:118",
+        "scripts/deploy_docs_status.py:121"
+      ]
     }
   ],
   "entry_points": {
@@ -130,6 +196,126 @@
       "to": "SQLAlchemy engine",
       "kind": "SQLAlchemy session call",
       "what": "Delegates typed statement execution through the underlying session."
+    },
+    {
+      "caller": ".github/workflows/publish.yml:43",
+      "to": "PyPI",
+      "kind": "HTTPS",
+      "what": "Publish the Python distribution."
+    },
+    {
+      "caller": ".github/workflows/deploy-docs.yml:68",
+      "to": "Cloudflare Pages",
+      "kind": "HTTPS",
+      "what": "Deploy the site to Pages."
+    },
+    {
+      "caller": ".github/workflows/create-draft-release.yml:50",
+      "to": "GitHub",
+      "kind": "HTTPS",
+      "what": "Create a release draft."
+    },
+    {
+      "to": "PostgreSQL test database",
+      "caller": "tests/test_field_sa_args_kwargs.py:21",
+      "kind": "SQLAlchemy",
+      "what": "Create test tables when the database engine fixture targets this backend."
+    },
+    {
+      "to": "PostgreSQL test database",
+      "caller": "tests/conftest.py:47",
+      "kind": "SQLAlchemy",
+      "what": "Request teardown of registered tables when the database engine fixture targets this backend."
+    },
+    {
+      "to": "MySQL test database",
+      "caller": "tests/test_field_sa_args_kwargs.py:21",
+      "kind": "SQLAlchemy",
+      "what": "Create test tables when the database engine fixture targets this backend."
+    },
+    {
+      "to": "MySQL test database",
+      "caller": "tests/conftest.py:47",
+      "kind": "SQLAlchemy",
+      "what": "Request teardown of registered tables when the database engine fixture targets this backend."
+    },
+    {
+      "to": "MariaDB test database",
+      "caller": "tests/test_field_sa_args_kwargs.py:21",
+      "kind": "SQLAlchemy",
+      "what": "Create test tables when the database engine fixture targets this backend."
+    },
+    {
+      "to": "MariaDB test database",
+      "caller": "tests/conftest.py:47",
+      "kind": "SQLAlchemy",
+      "what": "Request teardown of registered tables when the database engine fixture targets this backend."
+    },
+    {
+      "caller": "scripts/deploy_docs_status.py:32",
+      "to": "GitHub",
+      "kind": "HTTPS",
+      "what": "Get the repository."
+    },
+    {
+      "caller": "scripts/deploy_docs_status.py:34",
+      "to": "GitHub",
+      "kind": "HTTPS",
+      "what": "Find a pull request for the given SHA. Stop reporting if it is absent."
+    },
+    {
+      "caller": "scripts/deploy_docs_status.py:39",
+      "to": "GitHub",
+      "kind": "HTTPS",
+      "what": "Locate the matching commit in the pull request."
+    },
+    {
+      "caller": "scripts/deploy_docs_status.py:43",
+      "to": "GitHub",
+      "kind": "HTTPS",
+      "what": "Mark the pending deployment."
+    },
+    {
+      "caller": "scripts/deploy_docs_status.py:52",
+      "to": "GitHub",
+      "kind": "HTTPS",
+      "what": "Report failed deployment on the failure path."
+    },
+    {
+      "caller": "scripts/deploy_docs_status.py:62",
+      "to": "GitHub",
+      "kind": "HTTPS",
+      "what": "Report no documentation changes on success without a URL."
+    },
+    {
+      "caller": "scripts/deploy_docs_status.py:71",
+      "to": "GitHub",
+      "kind": "HTTPS",
+      "what": "Report deployment on success with a URL."
+    },
+    {
+      "caller": "scripts/deploy_docs_status.py:78",
+      "to": "GitHub",
+      "kind": "HTTPS",
+      "what": "Look up changed files for preview links."
+    },
+    {
+      "caller": "scripts/deploy_docs_status.py:112",
+      "to": "GitHub",
+      "kind": "HTTPS",
+      "what": "Check for an existing bot preview."
+    },
+    {
+      "caller": "scripts/deploy_docs_status.py:118",
+      "to": "GitHub",
+      "kind": "HTTPS",
+      "what": "Update an existing bot preview when found."
+    },
+    {
+      "caller": "scripts/deploy_docs_status.py:121",
+      "to": "GitHub",
+      "kind": "HTTPS",
+      "what": "Otherwise add a preview comment."
     }
   ],
   "stores": {
@@ -137,7 +323,14 @@
       "kind": "SQLite database file",
       "declared_in": "docs_src/tutorial/insert/tutorial002.py:11",
       "writes": [
-        "docs_src/tutorial/insert/tutorial002.py:31"
+        "docs_src/tutorial/insert/tutorial002.py:18",
+        "docs_src/tutorial/insert/tutorial002.py:31",
+        "docs_src/tutorial/fastapi/simple_hero_api/tutorial001.py:20",
+        "docs_src/tutorial/fastapi/simple_hero_api/tutorial001.py:35"
+      ],
+      "reads": [
+        "docs_src/tutorial/fastapi/simple_hero_api/tutorial001.py:36",
+        "docs_src/tutorial/fastapi/simple_hero_api/tutorial001.py:43"
       ]
     }
   },
@@ -157,12 +350,392 @@
     {
       "at": "compose.yml:39",
       "what": "MariaDB test database host port 13307 on loopback."
+    },
+    {
+      "key": "DATABASE_URL",
+      "declared_in": [
+        ".github/workflows/test.yml:77"
+      ],
+      "reads": [
+        "tests/conftest.py:35"
+      ]
+    },
+    {
+      "key": "CLOUDFLARE_API_TOKEN",
+      "declared_in": [
+        ".github/workflows/deploy-docs.yml:66"
+      ],
+      "reads": [
+        ".github/workflows/deploy-docs.yml:66"
+      ]
+    },
+    {
+      "key": "CLOUDFLARE_ACCOUNT_ID",
+      "declared_in": [
+        ".github/workflows/deploy-docs.yml:67"
+      ],
+      "reads": [
+        ".github/workflows/deploy-docs.yml:67"
+      ]
+    },
+    {
+      "key": "GITHUB_OUTPUT",
+      "declared_in": [],
+      "reads": [
+        ".github/workflows/create-draft-release.yml:43",
+        ".github/workflows/pre-commit.yml:62",
+        ".github/workflows/pre-commit.yml:64",
+        ".github/workflows/prepare-release.yml:57"
+      ]
+    },
+    {
+      "key": "GITHUB_BASE_REF",
+      "declared_in": [],
+      "reads": [
+        ".github/workflows/pre-commit.yml:56"
+      ]
+    },
+    {
+      "key": "GITHUB_RUN_ID",
+      "declared_in": [],
+      "reads": [
+        ".github/workflows/prepare-release.yml:67"
+      ]
+    },
+    {
+      "key": "BASE_BRANCH",
+      "declared_in": [
+        ".github/workflows/bump-pre-commit-hooks.yml:45"
+      ],
+      "reads": [
+        ".github/workflows/bump-pre-commit-hooks.yml:62"
+      ]
+    },
+    {
+      "key": "BRANCH",
+      "declared_in": [
+        ".github/workflows/deploy-docs.yml:63"
+      ],
+      "reads": [
+        ".github/workflows/deploy-docs.yml:68"
+      ]
+    },
+    {
+      "key": "CAN_PUSH",
+      "declared_in": [
+        ".github/workflows/pre-commit.yml:8"
+      ],
+      "reads": [
+        ".github/workflows/pre-commit.yml:24",
+        ".github/workflows/pre-commit.yml:35",
+        ".github/workflows/pre-commit.yml:68",
+        ".github/workflows/pre-commit.yml:71",
+        ".github/workflows/pre-commit.yml:86"
+      ]
+    },
+    {
+      "key": "CHECK_JINJA",
+      "declared_in": [],
+      "reads": [
+        "scripts/generate_select.py:59",
+        "tests/test_select_gen.py:11"
+      ]
+    },
+    {
+      "key": "CONTEXT",
+      "declared_in": [
+        ".github/workflows/test.yml:110"
+      ],
+      "reads": [
+        ".github/workflows/test.yml:110"
+      ]
+    },
+    {
+      "key": "COVERAGE_FILE",
+      "declared_in": [
+        ".github/workflows/test.yml:109"
+      ],
+      "reads": [
+        ".github/workflows/test.yml:109"
+      ]
+    },
+    {
+      "key": "DATABASE",
+      "declared_in": [
+        ".github/workflows/test.yml:76"
+      ],
+      "reads": [
+        ".github/workflows/test.yml:104",
+        ".github/workflows/test.yml:119"
+      ]
+    },
+    {
+      "key": "DYLD_FALLBACK_LIBRARY_PATH",
+      "declared_in": [],
+      "reads": [
+        "scripts/docs.py:25"
+      ]
+    },
+    {
+      "key": "GH_TOKEN",
+      "declared_in": [
+        ".github/workflows/prepare-release.yml:63",
+        ".github/workflows/bump-pre-commit-hooks.yml:44",
+        ".github/workflows/create-draft-release.yml:46",
+        ".github/workflows/pre-commit.yml:73"
+      ],
+      "reads": [
+        ".github/workflows/prepare-release.yml:63",
+        ".github/workflows/bump-pre-commit-hooks.yml:44",
+        ".github/workflows/create-draft-release.yml:46",
+        ".github/workflows/pre-commit.yml:73"
+      ]
+    },
+    {
+      "key": "GITHUB_CONTEXT",
+      "declared_in": [
+        ".github/workflows/publish.yml:26",
+        ".github/workflows/prepare-release.yml:34",
+        ".github/workflows/test-redistribute.yml:17",
+        ".github/workflows/bump-pre-commit-hooks.yml:21",
+        ".github/workflows/create-draft-release.yml:23",
+        ".github/workflows/pre-commit.yml:20",
+        ".github/workflows/pre-commit.yml:103",
+        ".github/workflows/issue-manager.yml:30",
+        ".github/workflows/deploy-docs.yml:23",
+        ".github/workflows/build-docs.yml:49"
+      ],
+      "reads": [
+        ".github/workflows/publish.yml:27",
+        ".github/workflows/prepare-release.yml:35",
+        ".github/workflows/test-redistribute.yml:18",
+        ".github/workflows/bump-pre-commit-hooks.yml:22",
+        ".github/workflows/create-draft-release.yml:24",
+        ".github/workflows/pre-commit.yml:21",
+        ".github/workflows/pre-commit.yml:104",
+        ".github/workflows/issue-manager.yml:31",
+        ".github/workflows/deploy-docs.yml:24",
+        ".github/workflows/build-docs.yml:50"
+      ]
+    },
+    {
+      "key": "GITHUB_RUN_ATTEMPT",
+      "declared_in": [],
+      "reads": [
+        ".github/workflows/prepare-release.yml:67"
+      ]
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "declared_in": [
+        ".github/workflows/deploy-docs.yml:42",
+        ".github/workflows/deploy-docs.yml:73",
+        ".github/workflows/deploy-docs.yml:80"
+      ],
+      "reads": [
+        ".github/workflows/deploy-docs.yml:42",
+        ".github/workflows/deploy-docs.yml:73",
+        ".github/workflows/deploy-docs.yml:80"
+      ]
+    },
+    {
+      "key": "PREPARE_RELEASE_BUMP",
+      "declared_in": [
+        ".github/workflows/prepare-release.yml:49"
+      ],
+      "reads": [
+        "scripts/prepare_release.py:102"
+      ]
+    },
+    {
+      "key": "PREPARE_RELEASE_DATE",
+      "declared_in": [
+        ".github/workflows/prepare-release.yml:50"
+      ],
+      "reads": [
+        "scripts/prepare_release.py:134"
+      ]
+    },
+    {
+      "key": "PREPARE_RELEASE_RELEASE_NOTES_FILE",
+      "declared_in": [
+        ".github/workflows/prepare-release.yml:30",
+        ".github/workflows/create-draft-release.yml:19"
+      ],
+      "reads": [
+        "scripts/prepare_release.py:121",
+        "scripts/prepare_release.py:192",
+        ".github/workflows/prepare-release.yml:71"
+      ]
+    },
+    {
+      "key": "PREPARE_RELEASE_VERSION_FILE",
+      "declared_in": [
+        ".github/workflows/prepare-release.yml:29",
+        ".github/workflows/create-draft-release.yml:18"
+      ],
+      "reads": [
+        "scripts/prepare_release.py:109",
+        "scripts/prepare_release.py:164",
+        "scripts/prepare_release.py:181",
+        ".github/workflows/prepare-release.yml:71"
+      ]
+    },
+    {
+      "key": "PROJECT_NAME",
+      "declared_in": [
+        ".github/workflows/deploy-docs.yml:62"
+      ],
+      "reads": [
+        ".github/workflows/deploy-docs.yml:68"
+      ]
+    },
+    {
+      "key": "SMOKESHOW_AUTH_KEY",
+      "declared_in": [
+        ".github/workflows/smokeshow.yml:54"
+      ],
+      "reads": [
+        ".github/workflows/smokeshow.yml:54"
+      ]
+    },
+    {
+      "key": "SMOKESHOW_GITHUB_CONTEXT",
+      "declared_in": [
+        ".github/workflows/smokeshow.yml:51"
+      ],
+      "reads": [
+        ".github/workflows/smokeshow.yml:51"
+      ]
+    },
+    {
+      "key": "SMOKESHOW_GITHUB_COVERAGE_THRESHOLD",
+      "declared_in": [
+        ".github/workflows/smokeshow.yml:50"
+      ],
+      "reads": [
+        ".github/workflows/smokeshow.yml:50"
+      ]
+    },
+    {
+      "key": "SMOKESHOW_GITHUB_PR_HEAD_SHA",
+      "declared_in": [
+        ".github/workflows/smokeshow.yml:53"
+      ],
+      "reads": [
+        ".github/workflows/smokeshow.yml:53"
+      ]
+    },
+    {
+      "key": "SMOKESHOW_GITHUB_STATUS_DESCRIPTION",
+      "declared_in": [
+        ".github/workflows/smokeshow.yml:49"
+      ],
+      "reads": [
+        ".github/workflows/smokeshow.yml:49"
+      ]
+    },
+    {
+      "key": "SMOKESHOW_GITHUB_TOKEN",
+      "declared_in": [
+        ".github/workflows/smokeshow.yml:52"
+      ],
+      "reads": [
+        ".github/workflows/smokeshow.yml:52"
+      ]
+    },
+    {
+      "key": "UV_NO_SYNC",
+      "declared_in": [
+        ".github/workflows/test.yml:21"
+      ],
+      "reads": [
+        ".github/workflows/test.yml:21"
+      ]
+    },
+    {
+      "key": "UV_PYTHON",
+      "declared_in": [
+        ".github/workflows/test.yml:74"
+      ],
+      "reads": [
+        ".github/workflows/test.yml:74"
+      ]
+    },
+    {
+      "key": "UV_RESOLUTION",
+      "declared_in": [
+        ".github/workflows/test.yml:75"
+      ],
+      "reads": [
+        ".github/workflows/test.yml:75"
+      ]
+    },
+    {
+      "key": "VERSION",
+      "declared_in": [
+        ".github/workflows/prepare-release.yml:64",
+        ".github/workflows/create-draft-release.yml:47"
+      ],
+      "reads": [
+        ".github/workflows/prepare-release.yml:67",
+        ".github/workflows/prepare-release.yml:72",
+        ".github/workflows/prepare-release.yml:78",
+        ".github/workflows/prepare-release.yml:79",
+        ".github/workflows/create-draft-release.yml:50",
+        ".github/workflows/create-draft-release.yml:52"
+      ]
+    },
+    {
+      "key": "POSTGRES_PASSWORD",
+      "declared_in": [
+        "compose.yml:6"
+      ],
+      "reads": [
+        "compose.yml:6"
+      ]
+    },
+    {
+      "key": "MYSQL_ROOT_PASSWORD",
+      "declared_in": [
+        "compose.yml:19"
+      ],
+      "reads": [
+        "compose.yml:19"
+      ]
+    },
+    {
+      "key": "MYSQL_PASSWORD",
+      "declared_in": [
+        "compose.yml:21"
+      ],
+      "reads": [
+        "compose.yml:21"
+      ]
+    },
+    {
+      "key": "MARIADB_ROOT_PASSWORD",
+      "declared_in": [
+        "compose.yml:34"
+      ],
+      "reads": [
+        "compose.yml:34"
+      ]
+    },
+    {
+      "key": "MARIADB_PASSWORD",
+      "declared_in": [
+        "compose.yml:36"
+      ],
+      "reads": [
+        "compose.yml:36"
+      ]
     }
   ],
   "gaps": [
     {
-      "what": "Representative SQLite insert and FastAPI tutorial",
-      "why": "SQLModel is an importable library. The HTTP routes and SQLite database file in this reference belong to the examples. External database processes are declared only as test fixtures."
+      "what": "Separate tutorial applications outside the two examples mapped here",
+      "why": "Of 57 GET, PUT, POST, PATCH and DELETE @app decorators in docs_src Python files, two belong to simple_hero_api/tutorial001.py. The other 55 are outside this selection. Scripts use working-directory-relative SQLite paths, so actual file sharing across tutorials depends on how users run them."
     }
   ]
 }

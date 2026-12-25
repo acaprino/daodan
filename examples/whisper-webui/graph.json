@@ -48,9 +48,7 @@
         "ultimatevocalremover-api",
         "silero-vad",
         "pytubefix",
-        "deepl",
         "ruamel-yaml",
-        "pyyaml",
         "pydantic",
         "fastapi",
         "requests",
@@ -59,8 +57,6 @@
         "scipy",
         "soundfile",
         "rich",
-        "matplotlib",
-        "pyrubberband",
         "pytest",
         "jiwer",
         "ffmpeg",
@@ -73,8 +69,8 @@
         "github.actions"
       ],
       "start": {
-        "command": "python app.py",
-        "declared_in": "Dockerfile:34",
+        "command": "python app.py --server_port 7860 --server_name 0.0.0.0",
+        "declared_in": "docker-compose.yaml:21",
         "port": 7860
       },
       "test": {
@@ -138,7 +134,6 @@
         "pytorch",
         "numpy",
         "requests",
-        "pyyaml",
         "pytest",
         "pytest-asyncio",
         "jiwer",
@@ -180,6 +175,20 @@
         "backend/routers/bgm_separation/router.py:14"
       ],
       "via": "includes ../requirements.txt and imports modules.*"
+    },
+    {
+      "from": "backend",
+      "to": ".",
+      "kind": "shared-storage",
+      "declared_in": [
+        "backend/routers/transcription/router.py:71",
+        "modules/whisper/base_transcription_pipeline.py:202",
+        "modules/whisper/base_transcription_pipeline.py:607",
+        "app.py:45",
+        "docker-compose.yaml:13",
+        "backend/docker-compose.yaml:15"
+      ],
+      "via": "In a shared checkout both programs use models/ and configs/default_parameters.yaml. Transcription updates the YAML when it reaches the save step. Separate Compose containers do not automatically share this file."
     }
   ],
   "externals": [
@@ -240,7 +249,10 @@
       "declared_in": [
         "backend/nginx/nginx.conf:15"
       ],
-      "used_by": []
+      "used_by": [
+        "backend/nginx/nginx.conf",
+        "backend/README.md"
+      ]
     },
     {
       "registry": "github",
@@ -249,29 +261,59 @@
         "requirements.txt:15",
         "requirements.txt:23",
         "requirements.txt:24",
+        "notebook/whisper-webui.ipynb:52",
         "tests/test_config.py:11",
         "backend/tests/test_backend_config.py:23"
       ],
       "used_by": [
         "tests/test_config.py::download_file",
         "backend/tests/test_backend_config.py::setup_test_file",
-        "notebook/whisper-webui.ipynb"
+        "notebook/whisper-webui.ipynb",
+        "Dockerfile",
+        "backend/Dockerfile",
+        "Install.sh",
+        "Install.bat",
+        ".github/workflows/ci.yml"
       ]
     },
     {
-      "name": "PyPI",
+      "registry": "pypi",
       "type": "servizio o API",
       "declared_in": [
         "Dockerfile:14",
         "backend/Dockerfile:15",
-        "requirements.txt:1"
+        "Install.sh:11",
+        "Install.bat:12",
+        ".github/workflows/ci.yml:39",
+        ".github/workflows/ci.yml:68",
+        "notebook/whisper-webui.ipynb:55"
       ],
       "used_by": [
         "Dockerfile",
         "backend/Dockerfile",
         "Install.sh",
-        "Install.bat"
+        "Install.bat",
+        ".github/workflows/ci.yml",
+        "notebook/whisper-webui.ipynb"
       ]
+    },
+    {
+      "name": "PyTorch wheel index",
+      "type": "servizio o API",
+      "url": "https://download.pytorch.org/whl/cu128",
+      "declared_in": [
+        "requirements.txt:1",
+        "notebook/whisper-webui.ipynb:65"
+      ],
+      "used_by": [
+        "Dockerfile",
+        "backend/Dockerfile",
+        "Install.sh",
+        "Install.bat",
+        ".github/workflows/ci.yml",
+        "notebook/whisper-webui.ipynb"
+      ],
+      "note": "requirements.txt adds the CUDA 12.8 index as an extra index, the notebook takes the CUDA 12.6 one."
     },
     {
       "registry": "docker-hub",
@@ -317,6 +359,33 @@
       "used_by": [
         "notebook/whisper-webui.ipynb"
       ]
+    },
+    {
+      "name": "Caller-supplied audio URL",
+      "type": "servizio o API",
+      "declared_in": [
+        "backend/common/audio.py:29"
+      ],
+      "used_by": [
+        "backend/common/audio.py"
+      ],
+      "optional": true,
+      "note": "Only used when file_url is supplied. The checked-in routes do not supply it."
+    },
+    {
+      "name": "Gradio share tunnel",
+      "type": "servizio o API",
+      "declared_in": [
+        "app.py:311",
+        "notebook/whisper-webui.ipynb:153",
+        "notebook/whisper-webui.ipynb:155"
+      ],
+      "used_by": [
+        "app.py::App.launch",
+        "notebook/whisper-webui.ipynb"
+      ],
+      "optional": true,
+      "note": "Opened by Gradio when --share is given, as the Colab notebook always does. Its address is chosen inside Gradio."
     }
   ],
   "entry_points": {
@@ -387,6 +456,14 @@
         "path": "/redoc",
         "literal": "FastAPI(",
         "kind": "ReDoc documentation served by FastAPI",
+        "at": "backend/main.py:58"
+      },
+      {
+        "module": "backend",
+        "method": "GET",
+        "path": "/openapi.json",
+        "literal": "FastAPI(",
+        "kind": "OpenAPI schema served by FastAPI",
         "at": "backend/main.py:58"
       }
     ],
@@ -586,6 +663,12 @@
       }
     ],
     "scheduled": [
+      {
+        "module": ".",
+        "at": "app.py:28",
+        "handler": "app.py::App.__init__",
+        "kind": "Gradio delete_cache=(3600, 86400): every hour Gradio deletes its cached uploads and outputs older than one day"
+      },
       {
         "module": "backend",
         "at": "backend/main.py:21",
@@ -804,7 +887,7 @@
     {
       "caller": "modules/translation/nllb_inference.py:58",
       "to": "huggingface",
-      "what": "downloads Facebook NLLB-200 tokenizer files via transformers",
+      "what": "Load the Facebook NLLB-200 tokenizer through Transformers. The model check controls local_files_only, so a download is not unconditional.",
       "used_by": [
         "modules/translation/translation_base.py:91"
       ]
@@ -819,7 +902,7 @@
     },
     {
       "caller": "backend/common/audio.py:29",
-      "to": "arbitrary URL (unused file_url parameter)",
+      "to": "Caller-supplied audio URL",
       "method": "GET",
       "what": "downloads remote audio bytes via httpx.AsyncClient when file_url is supplied (no router passes file_url)"
     },
@@ -847,28 +930,107 @@
     },
     {
       "caller": "Dockerfile:14",
-      "to": "PyPI",
-      "what": "installs requirements.txt packages (including PyTorch CUDA wheel index and GitHub VCS packages)"
+      "to": [
+        "pypi",
+        "PyTorch wheel index",
+        "github"
+      ],
+      "what": "installs requirements.txt: packages from PyPI, torch wheels from the PyTorch CUDA 12.8 index and three forks cloned from GitHub"
     },
     {
       "caller": "backend/Dockerfile:15",
-      "to": "PyPI",
-      "what": "installs backend/requirements-backend.txt packages"
+      "to": [
+        "pypi",
+        "PyTorch wheel index",
+        "github"
+      ],
+      "what": "installs backend/requirements-backend.txt, which includes requirements.txt with its PyTorch index and GitHub forks"
+    },
+    {
+      "caller": ".github/workflows/publish-docker.yml:75",
+      "to": "docker-hub",
+      "what": "builds and pushes the version tag of the whisper-webui and whisper-webui-backend images"
     },
     {
       "caller": ".github/workflows/publish-docker.yml:89",
       "to": "docker-hub",
-      "what": "pushes versioned and latest Web UI and backend Docker images"
+      "what": "pushes the image again with the tag latest, for a release only"
+    },
+    {
+      "caller": ".github/workflows/publish-ghcr.yml:77",
+      "to": "GitHub Container Registry",
+      "what": "builds and pushes the version tag of the whisper-webui and whisper-webui-backend images"
     },
     {
       "caller": ".github/workflows/publish-ghcr.yml:91",
       "to": "GitHub Container Registry",
-      "what": "pushes versioned and latest Web UI and backend images to ghcr.io"
+      "what": "pushes the image again with the tag latest, for a release only"
     },
     {
       "caller": "notebook/whisper-webui.ipynb:84",
       "to": "google.drive",
       "what": "mounts Google Drive at /content/drive in Google Colab"
+    },
+    {
+      "caller": "Install.sh:11",
+      "to": [
+        "pypi",
+        "PyTorch wheel index",
+        "github"
+      ],
+      "what": "installs requirements.txt into the local virtual environment"
+    },
+    {
+      "caller": "Install.bat:12",
+      "to": [
+        "pypi",
+        "PyTorch wheel index",
+        "github"
+      ],
+      "what": "installs requirements.txt into the local virtual environment on Windows"
+    },
+    {
+      "caller": ".github/workflows/ci.yml:39",
+      "to": [
+        "pypi",
+        "PyTorch wheel index",
+        "github"
+      ],
+      "what": "installs requirements.txt, pytest and jiwer for the Web UI tests"
+    },
+    {
+      "caller": ".github/workflows/ci.yml:68",
+      "to": [
+        "pypi",
+        "PyTorch wheel index",
+        "github"
+      ],
+      "what": "installs the backend requirements, pytest, pytest-asyncio and jiwer for the REST API tests"
+    },
+    {
+      "caller": "notebook/whisper-webui.ipynb:52",
+      "to": "github",
+      "what": "clones the Whisper-WebUI repository into the Colab runtime"
+    },
+    {
+      "caller": "notebook/whisper-webui.ipynb:54",
+      "to": "github",
+      "what": "installs the jhj0517-whisper fork; lines 59, 61 and 62 install three more packages from GitHub"
+    },
+    {
+      "caller": "notebook/whisper-webui.ipynb:55",
+      "to": "pypi",
+      "what": "installs faster-whisper; lines 56, 57 and 60 install gradio, gradio-i18n and pyannote.audio"
+    },
+    {
+      "caller": "notebook/whisper-webui.ipynb:65",
+      "to": "PyTorch wheel index",
+      "what": "installs torch 2.8.0, torchvision and torchaudio from the CUDA 12.6 index"
+    },
+    {
+      "caller": "app.py:311",
+      "to": "Gradio share tunnel",
+      "what": "asks Gradio for a public address of the Web UI when --share is given"
     }
   ],
   "stores": {
@@ -886,7 +1048,8 @@
       ],
       "reads": [
         "backend/db/task/dao.py::get_task_status_from_db",
-        "backend/db/task/dao.py::get_all_tasks_status_from_db"
+        "backend/db/task/dao.py::get_all_tasks_status_from_db",
+        "backend/db/task/dao.py:54"
       ],
       "through": {
         "writes": [
@@ -936,7 +1099,13 @@
         "modules/translation/deepl_api.py::DeepLAPI.cache_parameters",
         "modules/translation/translation_base.py::TranslationBase.cache_parameters",
         "modules/uvr/music_separator.py::MusicSeparator.cache_parameters"
-      ]
+      ],
+      "through": {
+        "writes": [
+          "backend/routers/transcription/router.py::run_transcription",
+          "modules/whisper/base_transcription_pipeline.py::BaseTranscriptionPipeline.run"
+        ]
+      }
     },
     "files/translation.yaml": {
       "node_type": "filesystem",
@@ -992,13 +1161,14 @@
     },
     "files/outputs": {
       "node_type": "filesystem",
-      "kind": "output directory tree under outputs/ for subtitles, translations, and UVR separated WAV tracks",
+      "kind": "Default outputs/ tree for subtitles, translations and separated tracks. The UI accepts --output_dir. File transcription can write subtitles next to the input file instead.",
       "declared_in": [
         "modules/utils/paths.py:14"
       ],
       "writes": [
         "modules/utils/subtitle_manager.py::ResultWriter.__call__",
-        "modules/uvr/music_separator.py::MusicSeparator.separate"
+        "modules/uvr/music_separator.py::MusicSeparator.separate",
+        "app.py::App.open_folder"
       ],
       "reads": [
         "modules/utils/subtitle_manager.py::generate_file",
@@ -1017,33 +1187,55 @@
     },
     "files/backend_cache": {
       "node_type": "filesystem",
-      "kind": "TTL-managed temporary directory backend/cache for separated UVR WAV tracks and download ZIPs",
+      "kind": "TTL-managed backend/cache for UVR WAV tracks and ZIP downloads. Transcription can leave tracks under cache/UVR only when both background separation and saving are enabled.",
       "declared_in": [
         "modules/utils/paths.py:22"
       ],
       "writes": [
-        "backend/routers/bgm_separation/router.py::run_bgm_separation",
+        "modules/uvr/music_separator.py::MusicSeparator.separate",
         "backend/common/compresser.py::compress_files",
         "backend/common/cache_manager.py::cleanup_old_files"
       ],
       "reads": [
         "backend/common/compresser.py::find_file_by_hash",
-        "backend/common/cache_manager.py::cleanup_old_files"
-      ]
+        "backend/common/cache_manager.py::cleanup_old_files",
+        "backend/routers/task/router.py::get_file_task"
+      ],
+      "through": {
+        "writes": [
+          "backend/routers/bgm_separation/router.py::run_bgm_separation",
+          "backend/routers/transcription/router.py::run_transcription",
+          "backend/routers/task/router.py::get_file_task"
+        ]
+      }
     },
     "files/yt_tmp.wav": {
       "node_type": "filesystem",
-      "kind": "temporary WAV files modules/yt_tmp.wav and modules/yt_tmp_fixed.wav written during YouTube audio conversion and removed after transcription",
+      "kind": "Temporary modules/yt_tmp.wav download and modules/yt_tmp_fixed.wav conversion output. The fixed file replaces the download before transcription. After successful subtitle generation the caller removes the remaining WAV if present. The test probe checks for its existence.",
       "declared_in": [
         "modules/utils/youtube_manager.py:19"
       ],
       "writes": [
         "modules/utils/youtube_manager.py::get_ytaudio",
-        "modules/whisper/base_transcription_pipeline.py::BaseTranscriptionPipeline.transcribe_youtube"
+        "modules/whisper/base_transcription_pipeline.py::BaseTranscriptionPipeline.transcribe_youtube",
+        "modules/utils/youtube_manager.py:29"
       ],
       "reads": [
         "modules/whisper/base_transcription_pipeline.py::BaseTranscriptionPipeline.transcribe_youtube",
         "tests/test_config.py::is_pytube_detected_bot"
+      ]
+    },
+    "files/input folder": {
+      "node_type": "filesystem",
+      "kind": "folder of the machine named in the Input Folder Path box, shown only with --colab; subtitles are also written beside the media when save_same_dir is on",
+      "declared_in": [
+        "app.py:117"
+      ],
+      "writes": [
+        "modules/whisper/base_transcription_pipeline.py::BaseTranscriptionPipeline.transcribe_file"
+      ],
+      "reads": [
+        "modules/utils/files_manager.py::get_media_files"
       ]
     }
   },
@@ -1098,7 +1290,9 @@
       "declared_in": [
         "modules/whisper/whisper_factory.py:58"
       ],
-      "reads": [],
+      "reads": [
+        "modules/whisper/whisper_factory.py:58"
+      ],
       "value": "True"
     },
     {
@@ -1154,6 +1348,463 @@
       "reads": [
         "backend/common/config_loader.py:22"
       ]
+    },
+    {
+      "key": "--whisper_type",
+      "kind": "command-line flag of app.py",
+      "declared_in": [
+        "app.py:334"
+      ],
+      "reads": [
+        "app.py:30",
+        "app.py:72"
+      ],
+      "note": "A type of the whisper implementation (Github repo name); default WhisperImpl.FASTER_WHISPER.value"
+    },
+    {
+      "key": "--share",
+      "kind": "command-line flag of app.py",
+      "declared_in": [
+        "app.py:337"
+      ],
+      "reads": [
+        "app.py:311"
+      ],
+      "note": "Gradio share value; default False"
+    },
+    {
+      "key": "--server_name",
+      "kind": "command-line flag of app.py",
+      "declared_in": [
+        "app.py:338"
+      ],
+      "reads": [
+        "app.py:312"
+      ],
+      "note": "Gradio server host; default None"
+    },
+    {
+      "key": "--server_port",
+      "kind": "command-line flag of app.py",
+      "declared_in": [
+        "app.py:339"
+      ],
+      "reads": [
+        "app.py:313"
+      ],
+      "note": "Gradio server port; default None"
+    },
+    {
+      "key": "--root_path",
+      "kind": "command-line flag of app.py",
+      "declared_in": [
+        "app.py:340"
+      ],
+      "reads": [
+        "app.py:315"
+      ],
+      "note": "Gradio root path; default None"
+    },
+    {
+      "key": "--username",
+      "kind": "command-line flag of app.py",
+      "declared_in": [
+        "app.py:341"
+      ],
+      "reads": [
+        "app.py:314"
+      ],
+      "note": "Gradio authentication username; default None"
+    },
+    {
+      "key": "--password",
+      "kind": "command-line flag of app.py",
+      "declared_in": [
+        "app.py:342"
+      ],
+      "reads": [
+        "app.py:314"
+      ],
+      "note": "Gradio authentication password; default None"
+    },
+    {
+      "key": "--theme",
+      "kind": "command-line flag of app.py",
+      "declared_in": [
+        "app.py:343"
+      ],
+      "reads": [
+        "app.py:28"
+      ],
+      "note": "Gradio Blocks theme; default None"
+    },
+    {
+      "key": "--colab",
+      "kind": "command-line flag of app.py",
+      "declared_in": [
+        "app.py:344"
+      ],
+      "reads": [
+        "app.py:120",
+        "app.py:124",
+        "app.py:129"
+      ],
+      "note": "Is colab user or not; default False"
+    },
+    {
+      "key": "--api_open",
+      "kind": "command-line flag of app.py",
+      "declared_in": [
+        "app.py:345"
+      ],
+      "reads": [
+        "app.py:309"
+      ],
+      "note": "Enable api or not in Gradio; default False"
+    },
+    {
+      "key": "--allowed_paths",
+      "kind": "command-line flag of app.py",
+      "declared_in": [
+        "app.py:347"
+      ],
+      "reads": [
+        "app.py:321"
+      ],
+      "note": "Gradio allowed paths; default None"
+    },
+    {
+      "key": "--inbrowser",
+      "kind": "command-line flag of app.py",
+      "declared_in": [
+        "app.py:348"
+      ],
+      "reads": [
+        "app.py:316"
+      ],
+      "note": "Whether to automatically start Gradio app or not; default True"
+    },
+    {
+      "key": "--ssl_verify",
+      "kind": "command-line flag of app.py",
+      "declared_in": [
+        "app.py:350"
+      ],
+      "reads": [
+        "app.py:317"
+      ],
+      "note": "Whether to verify SSL or not; default True"
+    },
+    {
+      "key": "--ssl_keyfile",
+      "kind": "command-line flag of app.py",
+      "declared_in": [
+        "app.py:352"
+      ],
+      "reads": [
+        "app.py:318"
+      ],
+      "note": "SSL Key file location; default None"
+    },
+    {
+      "key": "--ssl_keyfile_password",
+      "kind": "command-line flag of app.py",
+      "declared_in": [
+        "app.py:353"
+      ],
+      "reads": [
+        "app.py:319"
+      ],
+      "note": "SSL Key file password; default None"
+    },
+    {
+      "key": "--ssl_certfile",
+      "kind": "command-line flag of app.py",
+      "declared_in": [
+        "app.py:354"
+      ],
+      "reads": [
+        "app.py:320"
+      ],
+      "note": "SSL cert file location; default None"
+    },
+    {
+      "key": "--whisper_model_dir",
+      "kind": "command-line flag of app.py",
+      "declared_in": [
+        "app.py:355"
+      ],
+      "reads": [
+        "app.py:31"
+      ],
+      "note": "Directory path of the whisper model; default WHISPER_MODELS_DIR"
+    },
+    {
+      "key": "--faster_whisper_model_dir",
+      "kind": "command-line flag of app.py",
+      "declared_in": [
+        "app.py:357"
+      ],
+      "reads": [
+        "app.py:32"
+      ],
+      "note": "Directory path of the faster-whisper model; default FASTER_WHISPER_MODELS_DIR"
+    },
+    {
+      "key": "--insanely_fast_whisper_model_dir",
+      "kind": "command-line flag of app.py",
+      "declared_in": [
+        "app.py:359"
+      ],
+      "reads": [
+        "app.py:33"
+      ],
+      "note": "Directory path of the insanely-fast-whisper model; default INSANELY_FAST_WHISPER_MODELS_DIR"
+    },
+    {
+      "key": "--diarization_model_dir",
+      "kind": "command-line flag of app.py",
+      "declared_in": [
+        "app.py:362"
+      ],
+      "reads": [],
+      "note": "Directory path of the diarization model; default DIARIZATION_MODELS_DIR. Declared and never read: App does not pass it to WhisperFactory, so the value has no effect"
+    },
+    {
+      "key": "--nllb_model_dir",
+      "kind": "command-line flag of app.py",
+      "declared_in": [
+        "app.py:364"
+      ],
+      "reads": [
+        "app.py:38"
+      ],
+      "note": "Directory path of the Facebook NLLB model; default NLLB_MODELS_DIR"
+    },
+    {
+      "key": "--uvr_model_dir",
+      "kind": "command-line flag of app.py",
+      "declared_in": [
+        "app.py:366"
+      ],
+      "reads": [
+        "app.py:34"
+      ],
+      "note": "Directory path of the UVR model; default UVR_MODELS_DIR"
+    },
+    {
+      "key": "--output_dir",
+      "kind": "command-line flag of app.py",
+      "declared_in": [
+        "app.py:368"
+      ],
+      "reads": [
+        "app.py:35",
+        "app.py:39",
+        "app.py:42"
+      ],
+      "note": "Directory path of the outputs; default OUTPUT_DIR"
+    },
+    {
+      "key": "whisper.model_size",
+      "kind": "key of backend/configs/config.yaml",
+      "declared_in": [
+        "backend/configs/config.yaml:3"
+      ],
+      "reads": [
+        "backend/routers/transcription/router.py:50"
+      ],
+      "note": "model loaded at startup"
+    },
+    {
+      "key": "whisper.compute_type",
+      "kind": "key of backend/configs/config.yaml",
+      "declared_in": [
+        "backend/configs/config.yaml:5"
+      ],
+      "reads": [
+        "backend/routers/transcription/router.py:51"
+      ],
+      "note": "compute type of the model loaded at startup"
+    },
+    {
+      "key": "whisper.enable_offload",
+      "kind": "key of backend/configs/config.yaml",
+      "declared_in": [
+        "backend/configs/config.yaml:7"
+      ],
+      "reads": [],
+      "note": "declared and never read: offloading follows the enable_offload option of each request"
+    },
+    {
+      "key": "bgm_separation.model_size",
+      "kind": "key of backend/configs/config.yaml",
+      "declared_in": [
+        "backend/configs/config.yaml:11"
+      ],
+      "reads": [
+        "backend/routers/bgm_separation/router.py:36"
+      ],
+      "note": "UVR model loaded at startup"
+    },
+    {
+      "key": "bgm_separation.enable_offload",
+      "kind": "key of backend/configs/config.yaml",
+      "declared_in": [
+        "backend/configs/config.yaml:13"
+      ],
+      "reads": [],
+      "note": "declared and never read: offloading follows the enable_offload option of each request"
+    },
+    {
+      "key": "bgm_separation.device",
+      "kind": "key of backend/configs/config.yaml",
+      "declared_in": [
+        "backend/configs/config.yaml:15"
+      ],
+      "reads": [
+        "backend/routers/bgm_separation/router.py:37"
+      ],
+      "note": "device of the UVR model loaded at startup"
+    },
+    {
+      "key": "cache.ttl",
+      "kind": "key of backend/configs/config.yaml",
+      "declared_in": [
+        "backend/configs/config.yaml:22"
+      ],
+      "reads": [
+        "backend/main.py:47"
+      ],
+      "note": "seconds a file stays in backend/cache; 600 in the file"
+    },
+    {
+      "key": "cache.frequency",
+      "kind": "key of backend/configs/config.yaml",
+      "declared_in": [
+        "backend/configs/config.yaml:24"
+      ],
+      "reads": [
+        "backend/main.py:47"
+      ],
+      "note": "seconds between two cleanups of backend/cache; 60 in the file"
+    },
+    {
+      "key": "GIT_TAG",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/publish-docker.yml:44",
+        ".github/workflows/publish-docker.yml:52",
+        ".github/workflows/publish-ghcr.yml:43",
+        ".github/workflows/publish-ghcr.yml:51"
+      ],
+      "reads": [
+        ".github/workflows/publish-docker.yml:81",
+        ".github/workflows/publish-docker.yml:86",
+        ".github/workflows/publish-docker.yml:87",
+        ".github/workflows/publish-ghcr.yml:83",
+        ".github/workflows/publish-ghcr.yml:88",
+        ".github/workflows/publish-ghcr.yml:89"
+      ]
+    },
+    {
+      "key": "IS_RELEASE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/publish-docker.yml:45",
+        ".github/workflows/publish-docker.yml:53",
+        ".github/workflows/publish-ghcr.yml:44",
+        ".github/workflows/publish-ghcr.yml:52"
+      ],
+      "reads": [
+        ".github/workflows/publish-docker.yml:84",
+        ".github/workflows/publish-ghcr.yml:86"
+      ]
+    },
+    {
+      "key": "DOCKERFILE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/publish-docker.yml:60",
+        ".github/workflows/publish-docker.yml:62",
+        ".github/workflows/publish-ghcr.yml:61",
+        ".github/workflows/publish-ghcr.yml:63"
+      ],
+      "reads": [
+        ".github/workflows/publish-docker.yml:78",
+        ".github/workflows/publish-ghcr.yml:80"
+      ]
+    },
+    {
+      "key": "REPO_OWNER_LC",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/publish-ghcr.yml:55"
+      ],
+      "reads": [
+        ".github/workflows/publish-ghcr.yml:83",
+        ".github/workflows/publish-ghcr.yml:88",
+        ".github/workflows/publish-ghcr.yml:89",
+        ".github/workflows/publish-ghcr.yml:90",
+        ".github/workflows/publish-ghcr.yml:91"
+      ]
+    },
+    {
+      "key": "GITHUB_EVENT_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/publish-docker.yml:42"
+      ],
+      "reads": [
+        ".github/workflows/publish-docker.yml:42",
+        ".github/workflows/publish-ghcr.yml:41"
+      ]
+    },
+    {
+      "key": "GITHUB_REPOSITORY_OWNER",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/publish-ghcr.yml:55"
+      ],
+      "reads": [
+        ".github/workflows/publish-ghcr.yml:55"
+      ]
+    },
+    {
+      "key": "GITHUB_ENV",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/publish-docker.yml:39"
+      ],
+      "reads": [
+        ".github/workflows/publish-docker.yml:39",
+        ".github/workflows/publish-ghcr.yml:38",
+        ".github/workflows/publish-docker.yml:44",
+        ".github/workflows/publish-docker.yml:45",
+        ".github/workflows/publish-docker.yml:52",
+        ".github/workflows/publish-docker.yml:53",
+        ".github/workflows/publish-docker.yml:60",
+        ".github/workflows/publish-docker.yml:62",
+        ".github/workflows/publish-ghcr.yml:43",
+        ".github/workflows/publish-ghcr.yml:44",
+        ".github/workflows/publish-ghcr.yml:51",
+        ".github/workflows/publish-ghcr.yml:52",
+        ".github/workflows/publish-ghcr.yml:55",
+        ".github/workflows/publish-ghcr.yml:61",
+        ".github/workflows/publish-ghcr.yml:63"
+      ]
+    },
+    {
+      "key": "PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        "Dockerfile:31",
+        "backend/Dockerfile:33"
+      ],
+      "reads": [
+        "Dockerfile:31",
+        "backend/Dockerfile:33"
+      ]
     }
   ],
   "gaps": [
@@ -1170,15 +1821,15 @@
       "class": "no_caller_in_repository"
     },
     {
-      "what": "remove_input_files (base_transcription_pipeline.py:540, translation_base.py:158), format_gradio_files (files_manager.py:85), and pad_or_trim and log_mel_spectrogram (which calls mel_filters at line 173) in audio_loader.py:88,115,132 are unreachable from any caller in the repository",
+      "what": "remove_input_files (base_transcription_pipeline.py:540, translation_base.py:158), format_gradio_files (files_manager.py:85), format_suppress_tokens_str (faster_whisper_inference.py:198), get_end (subtitle_manager.py:63), DiarizationSegment (diarize_pipeline.py:94), and pad_or_trim and log_mel_spectrogram in audio_loader.py:88,132 are unreachable from any caller in the repository; mel_filters (audio_loader.py:115), called only by log_mel_spectrogram, opens modules/diarize/assets/mel_filters.npz, which the repository does not hold",
       "class": "no_caller_in_repository"
     },
     {
-      "what": "Gradio's internal HTTP/WebSocket API routes, --share tunnel, and --api_open endpoints are created dynamically by Gradio rather than declared in project code",
+      "what": "Gradio's internal HTTP/WebSocket API routes, the address of the --share tunnel and the --api_open endpoints are created by Gradio rather than declared in project code",
       "class": "address_in_library"
     },
     {
-      "what": "openai/whisper .pt model URLs (whisper_Inference.py:110), UVR MDX model URLs (music_separator.py:70), and Silero VAD ONNX model loading (silero_vad.py:213) are resolved inside third-party libraries",
+      "what": "the hosts of the openai/whisper .pt models (whisper_Inference.py:110) and of the UVR MDX models (music_separator.py:70) are chosen inside third-party libraries, and so is the file of the Silero VAD model (silero_vad.py:213), so none of them is an external here",
       "class": "address_in_library"
     },
     {
@@ -1199,6 +1850,18 @@
     },
     {
       "what": "Gradio UI actions write back user parameters (including DeepL api_key and HF hf_token) into configs/default_parameters.yaml, and backend/common/config_loader.py rewrites backend/configs/config.yaml when TEST_ENV=true",
+      "class": "note"
+    },
+    {
+      "what": "run_transcription, run_vad and run_bgm_separation (backend/routers/*/router.py) handle no exception and no code writes TaskStatus.FAILED (only backend/tests/test_task_status.py:52 reads it): a task whose work raises stays in_progress",
+      "class": "note"
+    },
+    {
+      "what": "an uploaded job stores the whole TranscriptionPipelineParams, hf_token included, in tasks.task_params (backend/routers/transcription/router.py:128) and GET /task/{identifier} returns it (backend/db/task/models.py:175)",
+      "class": "note"
+    },
+    {
+      "what": "the client example of backend/README.md:104-106 compares the status with COMPLETED and FAILED, while the API returns the lower-case values of TaskStatus (backend/db/task/models.py:21-22), so that loop never sees a finished task",
       "class": "note"
     }
   ]

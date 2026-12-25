@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "eartrumpet",
   "commit": "e6d957f75bdba105cf580d379d5f5e2591af652d",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -47,7 +47,15 @@
       "has": "winget install File-New-Project.EarTrumpet",
       "what": "Install the published Windows application from Winget.",
       "in_daodan": "not measured",
-      "from_docs": true
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "winget",
+            "at": "README.md:63"
+          }
+        ]
+      }
     },
     {
       "kind": "prepares",
@@ -64,7 +72,15 @@
       "has": "choco install eartrumpet",
       "what": "Install the published Windows application from Chocolatey.",
       "in_daodan": "not measured",
-      "from_docs": true
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Chocolatey",
+            "at": "README.md:64"
+          }
+        ]
+      }
     },
     {
       "kind": "builds",
@@ -90,6 +106,14 @@
           {
             "name": "Visual Studio MSBuild with .NET desktop development and Windows packaging tools",
             "at": "COMPILING.md:11"
+          },
+          {
+            "name": "Windows 10 SDK 10.0.14393.0",
+            "at": "COMPILING.md:12"
+          },
+          {
+            "name": ".NET Framework 4.6.2 Developer Pack",
+            "at": "COMPILING.md:13"
           }
         ]
       },
@@ -148,10 +172,31 @@
           {
             "name": "Visual Studio MSBuild with .NET desktop development and Windows packaging tools",
             "at": "COMPILING.md:11"
+          },
+          {
+            "name": "MSBuild on the runner",
+            "at": ".github/workflows/main.yml:134"
+          }
+        ],
+        "env": [
+          {
+            "name": "BUILD_PLATFORM",
+            "at": ".github/workflows/main.yml:141"
+          },
+          {
+            "name": "BUILD_CONFIGURATION",
+            "at": ".github/workflows/main.yml:141"
+          },
+          {
+            "name": "ARTIFACTS_BASE",
+            "at": ".github/workflows/main.yml:143"
           }
         ]
       },
-      "note": "Executed in the GitHub Actions Store path. Matrix and artifact path substitutions refer to that workflow."
+      "note": "Executed in the GitHub Actions Store path. Matrix and artifact path substitutions refer to that workflow. The Azure pipeline runs the same project and properties through MSBuild@1, with its own artifact folder.",
+      "also_in": [
+        ".azure-pipelines.yml:118"
+      ]
     },
     {
       "kind": "builds",
@@ -193,6 +238,24 @@
           {
             "name": "Visual Studio MSBuild with .NET desktop development and Windows packaging tools",
             "at": "COMPILING.md:11"
+          },
+          {
+            "name": "MSBuild on the runner",
+            "at": ".github/workflows/main.yml:134"
+          }
+        ],
+        "env": [
+          {
+            "name": "BUILD_PLATFORM",
+            "at": ".github/workflows/main.yml:158"
+          },
+          {
+            "name": "BUILD_CONFIGURATION",
+            "at": ".github/workflows/main.yml:159"
+          },
+          {
+            "name": "ARTIFACTS_BASE",
+            "at": ".github/workflows/main.yml:160"
           }
         ]
       },
@@ -245,14 +308,35 @@
           {
             "name": "Visual Studio MSBuild with .NET desktop development and Windows packaging tools",
             "at": "COMPILING.md:11"
+          },
+          {
+            "name": "MSBuild on the runner",
+            "at": ".github/workflows/main.yml:134"
+          }
+        ],
+        "env": [
+          {
+            "name": "BUILD_PLATFORM",
+            "at": ".github/workflows/main.yml:175"
+          },
+          {
+            "name": "BUILD_CONFIGURATION",
+            "at": ".github/workflows/main.yml:175"
+          },
+          {
+            "name": "ARTIFACTS_BASE",
+            "at": ".github/workflows/main.yml:177"
           }
         ]
       },
-      "note": "Executed in the GitHub Actions AppInstaller and Chocolatey path. Matrix and artifact path substitutions refer to that workflow."
+      "note": "Executed in the GitHub Actions AppInstaller and Chocolatey path. Matrix and artifact path substitutions refer to that workflow. The Azure pipeline runs the same project and properties through MSBuild@1, for its AppInstaller channel only. In the Chocolatey channel of GitHub Actions the bundle is built and not uploaded (.github/workflows/main.yml:203).",
+      "also_in": [
+        ".azure-pipelines.yml:135"
+      ]
     },
     {
       "kind": "builds",
-      "unit": "EarTrumpet.Package",
+      "unit": "EarTrumpet",
       "root": ".",
       "argv": [
         "choco",
@@ -264,11 +348,30 @@
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/main.yml:410",
-      "has": "choco pack",
-      "what": "Assemble the Chocolatey package after release signing and staging.",
+      "has": "choco pack \"$env:ARTIFACTS_BASE\\chocolatey\\eartrumpet.nuspec\"",
+      "what": "Assemble the Chocolatey package from the staged .chocolatey folder and the signed release.zip. The package is only uploaded as a workflow artifact: no step pushes it to a Chocolatey repository.",
       "in_daodan": "not measured",
       "shell": true,
-      "note": "PowerShell CI context. Requires staged and signed release.zip and the version-adjusted nuspec."
+      "note": "PowerShell CI context. Requires staged and signed release.zip (main.yml:392) and the version-adjusted nuspec (main.yml:403).",
+      "needs": {
+        "tools": [
+          {
+            "name": "Chocolatey",
+            "at": ".github/workflows/main.yml:410"
+          }
+        ],
+        "env": [
+          {
+            "name": "ARTIFACTS_BASE",
+            "at": ".github/workflows/main.yml:410"
+          }
+        ]
+      },
+      "evidence": [
+        ".github/workflows/main.yml:403",
+        ".github/workflows/main.yml:414",
+        ".chocolatey/eartrumpet.nuspec:4"
+      ]
     },
     {
       "kind": "starts",
@@ -277,13 +380,10 @@
       "argv": [
         ".\\Build\\Debug\\EarTrumpet.exe"
       ],
-      "source": "proposal",
-      "grade": "proposto",
-      "rests_on": [
-        "EarTrumpet/EarTrumpet.csproj:31",
-        "EarTrumpet/App.xaml.cs:45"
-      ],
-      "why": "The WPF WinExe emits to Build/Debug under x86 Debug or VSDebug.",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "EarTrumpet/EarTrumpet.csproj:31",
+      "has": "<OutputPath>..\\Build\\Debug\\</OutputPath>",
       "what": "Start the locally compiled unpackaged tray executable.",
       "in_daodan": "not measured",
       "surface": "windows",
@@ -308,7 +408,13 @@
           ],
           "declared_in": "EarTrumpet/EarTrumpet.csproj:29"
         }
-      ]
+      ],
+      "evidence": [
+        "EarTrumpet/EarTrumpet.csproj:9",
+        "EarTrumpet/EarTrumpet.csproj:12",
+        "EarTrumpet/App.xaml.cs:45"
+      ],
+      "note": "The project is a WinExe named EarTrumpet whose x86 Debug and VSDebug builds write to Build/Debug."
     },
     {
       "kind": "debug",
@@ -339,7 +445,7 @@
           }
         ]
       },
-      "note": "The solution supports Debug and VSDebug. VSDebug has its own documented behavior."
+      "note": "Solution configurations Debug, Release and VSDebug (EarTrumpet.vs15.sln:25-27). In VSDebug, with a debugger attached, the app skips the package identity check (EarTrumpet/Interop/Helpers/PackageHelper.cs:28) and paints the temporary application items red (EarTrumpet/README.md:220)."
     },
     {
       "kind": "debug",
@@ -370,7 +476,1100 @@
           }
         ]
       },
-      "note": "The solution supports Debug and VSDebug. VSDebug has its own documented behavior."
+      "note": "Slower than the EarTrumpet project, but it debugs the application with its package identity (EarTrumpet/README.md:216). In the VSDebug solution configuration the package project itself is built and deployed as Debug (EarTrumpet.vs15.sln:42).",
+      "evidence": [
+        "EarTrumpet.vs15.sln:42",
+        "EarTrumpet.vs15.sln:44"
+      ]
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "git",
+        "fetch",
+        "--prune",
+        "--unshallow"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/main.yml:50",
+      "has": "git fetch --prune --unshallow",
+      "what": "Fetch the whole history and the tags, from which GitVersion computes the version.",
+      "in_daodan": "not measured",
+      "whole_system": true
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/main.yml:60",
+      "has": "gittools/actions/gitversion/execute@v0.9.15",
+      "what": "Compute the version of the build from the history and GitVersion.yml, after installing GitVersion 5.x.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "launcher": {
+        "tool": "github-actions",
+        "type": "gittools/actions/gitversion/execute@v0.9.15",
+        "job": "build",
+        "step": 4
+      },
+      "also_in": [
+        ".azure-pipelines.yml:49"
+      ],
+      "evidence": [
+        ".github/workflows/main.yml:53",
+        "GitVersion.yml:1"
+      ]
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/main.yml:86",
+      "has": "metadata\\${{ matrix.channel }}.version.txt",
+      "what": "Write the semantic version, the branch and the version of the channel to the metadata artifact, which the release job reads.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "Set-Content metadata\\<channel>.version.txt",
+        "job": "build",
+        "step": 6
+      },
+      "also_in": [
+        ".azure-pipelines.yml:77"
+      ],
+      "evidence": [
+        ".github/workflows/main.yml:290",
+        ".github/workflows/main.yml:336"
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "ARTIFACTS_BASE",
+            "at": ".github/workflows/main.yml:86"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "EarTrumpet",
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/main.yml:99",
+      "has": "$cfg = Get-Content \".\\EarTrumpet\\app.config\"",
+      "what": "Replace the placeholder of the Bugsnag key in App.config with the secret of the pipeline, before the build.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "$cfg.Replace(...) | Set-Content",
+        "job": "build",
+        "step": 9
+      },
+      "also_in": [
+        ".azure-pipelines.yml:92"
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "bugsnag_api_key",
+            "at": ".github/workflows/main.yml:100"
+          },
+          {
+            "name": "bugsnag.apikey",
+            "at": ".azure-pipelines.yml:93"
+          }
+        ]
+      },
+      "note": "On a pull request from a fork the secret is empty and so is the key."
+    },
+    {
+      "kind": "prepares",
+      "unit": "EarTrumpet.Package",
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/main.yml:110",
+      "has": "$manifest.Package.Identity.Publisher",
+      "what": "Write the publisher of the channel, and the branch name in the display name of an AppInstaller build that is not from master, to Package.appxmanifest and Package.StoreAssociation.xml.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "$manifest.Save($manifestPath)",
+        "job": "build",
+        "step": 10,
+        "conditional": true
+      },
+      "also_in": [
+        ".azure-pipelines.yml:104"
+      ],
+      "evidence": [
+        ".github/workflows/main.yml:120",
+        ".github/workflows/main.yml:131"
+      ]
+    },
+    {
+      "kind": "prepares",
+      "unit": "EarTrumpet",
+      "root": "EarTrumpet",
+      "argv": [
+        "powershell",
+        "-executionpolicy",
+        "Bypass",
+        "-noprofile",
+        "& '$(ProjectDir)prebuild.ps1'",
+        "$(ChannelVersion)"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "EarTrumpet/EarTrumpet.csproj:522",
+      "has": "prebuild.ps1",
+      "what": "BeforeBuild target of the project: writes the GitVersion version of the channel to the identity of EarTrumpet.Package/Package.appxmanifest.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "msbuild",
+        "type": "target",
+        "command": "BeforeBuild"
+      },
+      "evidence": [
+        "EarTrumpet/EarTrumpet.csproj:514",
+        "EarTrumpet/prebuild.ps1:6"
+      ],
+      "note": "Runs by itself at every build of the project. EarTrumpet/README.md:213 describes an older script, with Version.txt and AssemblyInfo.cs, that is no longer there."
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "root": ".",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CONTRIBUTING.md:26",
+      "has": "Make sure that the builds are clean in all configurations",
+      "what": "Build the solution in the Debug, Release and VSDebug configurations before a pull request.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "from_docs": true,
+      "targets": [
+        "EarTrumpet",
+        "EarTrumpet.Package",
+        "EarTrumpet.ColorTool"
+      ],
+      "launcher": {
+        "tool": "visual-studio",
+        "solution": "EarTrumpet.vs15.sln",
+        "platform": "x86",
+        "configurations": [
+          "Debug",
+          "Release",
+          "VSDebug"
+        ],
+        "action": "build"
+      },
+      "needs": {
+        "tools": [
+          {
+            "name": "Visual Studio MSBuild with .NET desktop development and Windows packaging tools",
+            "at": "COMPILING.md:11"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "nuget",
+            "restore",
+            "EarTrumpet.vs15.sln"
+          ],
+          "declared_in": ".github/workflows/main.yml:94"
+        }
+      ],
+      "evidence": [
+        "EarTrumpet.vs15.sln:25",
+        "EarTrumpet.vs15.sln:46"
+      ],
+      "note": "The only declared build of EarTrumpet.ColorTool: no workflow builds the solution or that project."
+    },
+    {
+      "kind": "builds",
+      "unit": "EarTrumpet.Package",
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/main.yml:192",
+      "has": "$manifest.AppInstaller.Uri",
+      "what": "Point the generated .appinstaller file to install.eartrumpet.app and the folder of the branch, and add the Visual C++ runtime package as a dependency.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "$manifest.Save($manifestPath)",
+        "job": "build",
+        "step": 17,
+        "conditional": true
+      },
+      "also_in": [
+        ".azure-pipelines.yml:152"
+      ],
+      "evidence": [
+        ".github/workflows/main.yml:193",
+        ".github/workflows/main.yml:197"
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "ARTIFACTS_BASE",
+            "at": ".github/workflows/main.yml:190"
+          }
+        ]
+      },
+      "note": "The Azure step does not add the runtime dependency."
+    },
+    {
+      "kind": "prepares",
+      "unit": "EarTrumpet.Package",
+      "root": "Packaging/MicrosoftStore/PDPs",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/main.yml:218",
+      "has": "$pdp.ProductDescription.language",
+      "what": "Set the language of each Microsoft Store product description page to the name of its folder, before the pages are staged as metadata.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "$pdp.Save(...)",
+        "job": "build",
+        "step": 19,
+        "conditional": true
+      },
+      "evidence": [
+        ".github/workflows/main.yml:214",
+        ".github/workflows/main.yml:228"
+      ]
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "nuget",
+        "install",
+        "Microsoft.Windows.SDK.BuildTools"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/main.yml:272",
+      "has": "nuget install Microsoft.Windows.SDK.BuildTools",
+      "what": "Install the Windows SDK build tools, whose signtool signs the release files.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "NuGet CLI",
+            "at": ".github/workflows/main.yml:267"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "Invoke-WebRequest",
+        "$env:ACS_PACKAGE_URI",
+        "-UseBasicParsing",
+        "-OutFile",
+        "package.zip"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/main.yml:281",
+      "has": "Invoke-WebRequest $env:ACS_PACKAGE_URI",
+      "what": "Download the Azure code signing library for signtool, unpack it in acs and download its signing metadata.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "shell": true,
+      "needs": {
+        "env": [
+          {
+            "name": "ACS_PACKAGE_URI",
+            "at": ".github/workflows/main.yml:281"
+          },
+          {
+            "name": "ACS_METADATA_URI",
+            "at": ".github/workflows/main.yml:283"
+          }
+        ]
+      },
+      "evidence": [
+        ".github/workflows/main.yml:282",
+        ".github/workflows/main.yml:283"
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "EarTrumpet.Package",
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/main.yml:308",
+      "has": "signtool.exe",
+      "what": "Unpack the Store upload, sign EarTrumpet.exe with Azure code signing and pack the appx, the bundle and the appxupload again.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "signtool sign; makeappx pack; makeappx bundle; Compress-Archive",
+        "job": "release",
+        "step": 5,
+        "conditional": true
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "nuget",
+            "install",
+            "Microsoft.Windows.SDK.BuildTools"
+          ],
+          "declared_in": ".github/workflows/main.yml:272"
+        }
+      ],
+      "evidence": [
+        ".github/workflows/main.yml:317",
+        ".github/workflows/main.yml:324",
+        ".github/workflows/main.yml:328"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "signtool",
+            "at": ".github/workflows/main.yml:272"
+          },
+          {
+            "name": "makeappx (Windows SDK 10.0.17763.0)",
+            "at": ".github/workflows/main.yml:317"
+          },
+          {
+            "name": "Azure code signing library",
+            "at": ".github/workflows/main.yml:282"
+          }
+        ],
+        "services": [
+          {
+            "name": "Azure code signing",
+            "at": ".github/workflows/main.yml:308"
+          }
+        ],
+        "env": [
+          {
+            "name": "AZURE_TENANT_ID",
+            "at": ".github/workflows/main.yml:257"
+          },
+          {
+            "name": "AZURE_CLIENT_ID",
+            "at": ".github/workflows/main.yml:258"
+          },
+          {
+            "name": "AZURE_CLIENT_SECRET",
+            "at": ".github/workflows/main.yml:259"
+          },
+          {
+            "name": "ARTIFACTS_BASE",
+            "at": ".github/workflows/main.yml:289"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "EarTrumpet.Package",
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/main.yml:375",
+      "has": "signtool.exe",
+      "what": "Sign EarTrumpet.exe inside the sideload bundle, pack the appx and the bundle again and sign the bundle for AppInstaller.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "signtool sign; makeappx pack; makeappx bundle; signtool sign",
+        "job": "release",
+        "step": 6,
+        "conditional": true
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "nuget",
+            "install",
+            "Microsoft.Windows.SDK.BuildTools"
+          ],
+          "declared_in": ".github/workflows/main.yml:272"
+        }
+      ],
+      "evidence": [
+        ".github/workflows/main.yml:357",
+        ".github/workflows/main.yml:364",
+        ".github/workflows/main.yml:371"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "signtool",
+            "at": ".github/workflows/main.yml:272"
+          },
+          {
+            "name": "makeappx (Windows SDK 10.0.17763.0)",
+            "at": ".github/workflows/main.yml:317"
+          },
+          {
+            "name": "Azure code signing library",
+            "at": ".github/workflows/main.yml:282"
+          }
+        ],
+        "services": [
+          {
+            "name": "Azure code signing",
+            "at": ".github/workflows/main.yml:308"
+          }
+        ],
+        "env": [
+          {
+            "name": "AZURE_TENANT_ID",
+            "at": ".github/workflows/main.yml:257"
+          },
+          {
+            "name": "AZURE_CLIENT_ID",
+            "at": ".github/workflows/main.yml:258"
+          },
+          {
+            "name": "AZURE_CLIENT_SECRET",
+            "at": ".github/workflows/main.yml:259"
+          },
+          {
+            "name": "ARTIFACTS_BASE",
+            "at": ".github/workflows/main.yml:334"
+          },
+          {
+            "name": "TEMP",
+            "at": ".github/workflows/main.yml:346"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "EarTrumpet",
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/main.yml:389",
+      "has": "signtool.exe",
+      "what": "Sign the loose EarTrumpet.exe and zip the loose files as tools/release.zip of the Chocolatey package.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "signtool sign; Compress-Archive",
+        "job": "release",
+        "step": 7,
+        "conditional": true
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "nuget",
+            "install",
+            "Microsoft.Windows.SDK.BuildTools"
+          ],
+          "declared_in": ".github/workflows/main.yml:272"
+        }
+      ],
+      "evidence": [
+        ".github/workflows/main.yml:392"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "signtool",
+            "at": ".github/workflows/main.yml:272"
+          },
+          {
+            "name": "Azure code signing library",
+            "at": ".github/workflows/main.yml:282"
+          }
+        ],
+        "services": [
+          {
+            "name": "Azure code signing",
+            "at": ".github/workflows/main.yml:308"
+          }
+        ],
+        "env": [
+          {
+            "name": "AZURE_TENANT_ID",
+            "at": ".github/workflows/main.yml:257"
+          },
+          {
+            "name": "AZURE_CLIENT_ID",
+            "at": ".github/workflows/main.yml:258"
+          },
+          {
+            "name": "AZURE_CLIENT_SECRET",
+            "at": ".github/workflows/main.yml:259"
+          },
+          {
+            "name": "ARTIFACTS_BASE",
+            "at": ".github/workflows/main.yml:383"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "Add-WindowsCapability",
+        "-Online",
+        "-Name",
+        "OpenSSH.Server~~~~0.0.1.0"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/main.yml:425",
+      "has": "Add-WindowsCapability -Online -Name OpenSSH.Server~~~~0.0.1.0",
+      "what": "Install OpenSSH on the release runner, for the copies to the staging server.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "shell": true,
+      "note": "AppInstaller and Store channels only."
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "Install-Module",
+        "-Name",
+        "StoreBroker"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/main.yml:460",
+      "has": "Install-Module -Name StoreBroker",
+      "what": "Install the StoreBroker module from the PowerShell Gallery, for the Store submission.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "shell": true,
+      "note": "Store channel only. The line before marks the gallery as trusted (.github/workflows/main.yml:459)."
+    },
+    {
+      "kind": "deploys",
+      "unit": "EarTrumpet.Package",
+      "root": ".",
+      "argv": [
+        "scp",
+        "-B",
+        "-i",
+        "staging.key",
+        "-o",
+        "StrictHostKeyChecking no",
+        "$env:ARTIFACTS_BASE\\sideload\\signed\\bundle\\*",
+        "${{ secrets.staging_username }}@${{ secrets.staging_host }}:/var/www/html/$Branch"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/main.yml:441",
+      "has": "scp -B -i staging.key",
+      "what": "Publish the signed bundle and the .appinstaller file to the web folder of the branch on the staging server. The dev folder is the channel the README offers for experimental builds.",
+      "in_daodan": "not measured",
+      "shell": true,
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "job": "release",
+        "step": 13,
+        "conditional": true
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "ssh",
+            "-i",
+            "staging.key",
+            "-o",
+            "StrictHostKeyChecking no",
+            "${{ secrets.staging_username }}@${{ secrets.staging_host }}",
+            "mkdir -p /var/www/html/$Branch"
+          ],
+          "declared_in": ".github/workflows/main.yml:440"
+        }
+      ],
+      "evidence": [
+        ".github/workflows/main.yml:251",
+        ".github/workflows/main.yml:192",
+        "README.md:68"
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "staging_userkey",
+            "at": ".github/workflows/main.yml:431"
+          },
+          {
+            "name": "staging_username",
+            "at": ".github/workflows/main.yml:441"
+          },
+          {
+            "name": "staging_host",
+            "at": ".github/workflows/main.yml:441"
+          },
+          {
+            "name": "ARTIFACTS_BASE",
+            "at": ".github/workflows/main.yml:441"
+          },
+          {
+            "name": "USERNAME",
+            "at": ".github/workflows/main.yml:438"
+          }
+        ]
+      },
+      "note": "Runs for every push to the branches of the workflow (main.yml:5-9), not for pull requests."
+    },
+    {
+      "kind": "deploys",
+      "unit": "EarTrumpet.Package",
+      "root": ".",
+      "argv": [
+        "scp",
+        "-B",
+        "-i",
+        "staging.key",
+        "-o",
+        "StrictHostKeyChecking no",
+        "$env:ARTIFACTS_BASE\\signed\\appxupload\\*",
+        "${{ secrets.staging_username }}@${{ secrets.staging_host }}:/var/www/html/store/$Branch"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/main.yml:452",
+      "has": "scp -B -i staging.key",
+      "what": "Copy the signed Store upload to the store folder of the branch on the staging server.",
+      "in_daodan": "not measured",
+      "shell": true,
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "job": "release",
+        "step": 14,
+        "conditional": true
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "ssh",
+            "-i",
+            "staging.key",
+            "-o",
+            "StrictHostKeyChecking no",
+            "${{ secrets.staging_username }}@${{ secrets.staging_host }}",
+            "mkdir -p /var/www/html/store/$Branch"
+          ],
+          "declared_in": ".github/workflows/main.yml:451"
+        }
+      ],
+      "evidence": [
+        ".github/workflows/main.yml:251"
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "staging_userkey",
+            "at": ".github/workflows/main.yml:431"
+          },
+          {
+            "name": "staging_username",
+            "at": ".github/workflows/main.yml:452"
+          },
+          {
+            "name": "staging_host",
+            "at": ".github/workflows/main.yml:452"
+          },
+          {
+            "name": "ARTIFACTS_BASE",
+            "at": ".github/workflows/main.yml:452"
+          },
+          {
+            "name": "USERNAME",
+            "at": ".github/workflows/main.yml:449"
+          }
+        ]
+      },
+      "note": "Runs for every push to the branches of the workflow (main.yml:5-9), not for pull requests."
+    },
+    {
+      "kind": "deploys",
+      "unit": "EarTrumpet.Package",
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/main.yml:473",
+      "has": "Update-ApplicationSubmission",
+      "what": "Create the submission package from the Store listing and the signed upload, send it to Partner Center with StoreBroker and commit the submission. The publish mode is manual: a person releases it to the Microsoft Store.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "Update-ApplicationSubmission; Complete-ApplicationSubmission",
+        "job": "release",
+        "step": 15,
+        "conditional": true
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "Install-Module",
+            "-Name",
+            "StoreBroker"
+          ],
+          "declared_in": ".github/workflows/main.yml:460"
+        }
+      ],
+      "evidence": [
+        ".github/workflows/main.yml:464",
+        ".github/workflows/main.yml:472",
+        ".github/workflows/main.yml:474",
+        "Packaging/MicrosoftStore/sbconfig.json:20"
+      ],
+      "needs": {
+        "services": [
+          {
+            "name": "Microsoft Partner Center",
+            "at": ".github/workflows/main.yml:464"
+          }
+        ],
+        "tools": [
+          {
+            "name": "StoreBroker",
+            "at": ".github/workflows/main.yml:460"
+          }
+        ],
+        "env": [
+          {
+            "name": "partnercenter_clientkey",
+            "at": ".github/workflows/main.yml:462"
+          },
+          {
+            "name": "partnercenter_clientid",
+            "at": ".github/workflows/main.yml:463"
+          },
+          {
+            "name": "partnercenter_tenantid",
+            "at": ".github/workflows/main.yml:464"
+          },
+          {
+            "name": "partnercenter_appid",
+            "at": ".github/workflows/main.yml:473"
+          },
+          {
+            "name": "ARTIFACTS_BASE",
+            "at": ".github/workflows/main.yml:466"
+          },
+          {
+            "name": "TEMP",
+            "at": ".github/workflows/main.yml:468"
+          }
+        ]
+      },
+      "note": "Runs for every push to the branches of the workflow (main.yml:5-9), not only for master."
+    },
+    {
+      "kind": "prepares",
+      "unit": "EarTrumpet",
+      "root": ".chocolatey",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".chocolatey/tools/chocolateyinstall.ps1:7",
+      "has": "Install-ChocolateyZipPackage",
+      "what": "Install script of the Chocolatey package: unpacks Release.zip, adds the Start menu shortcut and registers EarTrumpet.exe in the Run key of the user.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "chocolatey",
+        "type": "package script",
+        "file": ".chocolatey/tools/chocolateyinstall.ps1"
+      },
+      "evidence": [
+        ".chocolatey/tools/chocolateyinstall.ps1:12",
+        ".chocolatey/tools/chocolateyinstall.ps1:15"
+      ],
+      "needs": {
+        "files": [
+          {
+            "name": "Release.zip",
+            "at": ".chocolatey/tools/chocolateyinstall.ps1:5"
+          }
+        ]
+      },
+      "note": "Chocolatey runs it on the computer of the user for choco install eartrumpet. Release.zip is made only by the release job (main.yml:392)."
+    },
+    {
+      "kind": "starts",
+      "unit": "EarTrumpet",
+      "root": ".",
+      "argv": [
+        "EarTrumpet\\EarTrumpet.exe"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "EarTrumpet.Package/Package.appxmanifest:29",
+      "has": "Executable=\"EarTrumpet\\EarTrumpet.exe\"",
+      "what": "Startup task of the installed package: Windows starts the full trust executable when the user signs in.",
+      "in_daodan": "not measured",
+      "targets": [
+        "EarTrumpet.Package"
+      ],
+      "surface": "windows",
+      "interface": "EarTrumpet desktop app",
+      "launcher": {
+        "tool": "windows",
+        "type": "windows.startupTask"
+      },
+      "also_in": [
+        ".chocolatey/tools/chocolateyinstall.ps1:15"
+      ],
+      "evidence": [
+        "EarTrumpet.Package/Package.appxmanifest:30",
+        "EarTrumpet.Package/Package.appxmanifest:17"
+      ],
+      "note": "The path is relative to the installed package. The Chocolatey installation has no package identity and starts the same executable from the Run key of the registry."
+    },
+    {
+      "kind": "starts",
+      "unit": "EarTrumpet.ColorTool",
+      "root": ".",
+      "argv": [
+        "EarTrumpet.ColorTool.exe"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "EarTrumpet/DebugHelpers.cs:49",
+      "has": "ProcessHelper.StartNoThrow(\"EarTrumpet.ColorTool.exe\")",
+      "what": "Open the color tool from «Developer options», «View colors» in the tray menu of a Debug build of EarTrumpet.",
+      "in_daodan": "not measured",
+      "surface": "windows",
+      "interface": "Color tool",
+      "evidence": [
+        "EarTrumpet/DebugHelpers.cs:13",
+        "EarTrumpet.ColorTool/EarTrumpet.ColorTool.csproj:8",
+        "EarTrumpet.ColorTool/EarTrumpet.ColorTool.csproj:24"
+      ],
+      "note": "Both projects write their Debug build to Build/Debug, where the executable is looked for by name."
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "Invoke-RestMethod",
+        "-Uri",
+        "https://api.crowdin.com/api/v2/projects/407880/members",
+        "-Headers",
+        "$headers"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/translators.yml:22",
+      "has": "Invoke-RestMethod",
+      "also_in": [
+        ".github/workflows/translators.yml:47"
+      ],
+      "what": "Reads the translators from Crowdin every week, writes their list again in README.md and pushes it to master.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "JamesIves/github-sponsors-readme-action@v1"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/sponsors.yml:14",
+      "has": "JamesIves/github-sponsors-readme-action@v1",
+      "what": "Writes again the list of the sponsors in README.md, every day.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "JamesIves/github-pages-deploy-action@v4"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/sponsors.yml:22",
+      "has": "JamesIves/github-pages-deploy-action@v4",
+      "what": "Commits the new list of the sponsors to master.",
+      "in_daodan": "not measured",
+      "note": "The step is named «Deploy to GitHub Pages», but it publishes no site."
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "New-Item",
+        "-ItemType",
+        "Directory",
+        "$env:ARTIFACTS_BASE"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/main.yml:66",
+      "has": "New-Item -ItemType Directory \"$env:ARTIFACTS_BASE\"",
+      "also_in": [
+        ".github/workflows/main.yml:67",
+        ".github/workflows/main.yml:68",
+        ".github/workflows/main.yml:69",
+        ".github/workflows/main.yml:70",
+        ".github/workflows/main.yml:71"
+      ],
+      "what": "Creates the folders that gather the files of the build.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "Copy-Item",
+        "packaging\\",
+        "-Recurse",
+        "\"$env:ARTIFACTS_BASE\\metadata\\\""
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/main.yml:228",
+      "has": "Copy-Item packaging\\ -Recurse \"$env:ARTIFACTS_BASE\\metadata\\\"",
+      "what": "Copies the pages of the Microsoft Store next to the files of the build, for the submission.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "Copy-Item",
+        ".chocolatey\\*",
+        "-Recurse",
+        "\"$env:ARTIFACTS_BASE\\chocolatey\\\""
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/main.yml:241",
+      "has": "Copy-Item .chocolatey\\* -Recurse \"$env:ARTIFACTS_BASE\\chocolatey\\\"",
+      "what": "Copies the files of the Chocolatey package next to those of the build, before it is packed.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "Azure Pipelines",
+        "type": "CopyFiles@2"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".azure-pipelines.yml:166",
+      "has": "CopyFiles@2",
+      "what": "Copies the pages of the Microsoft Store next to the files of the build, in the Azure pipeline.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "EarTrumpet",
+      "root": ".",
+      "argv": [
+        "Stop-Process",
+        "-Force"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".chocolatey/tools/chocolateybeforemodify.ps1:3",
+      "has": "Stop-Process -Force",
+      "what": "Stops the running application before Chocolatey upgrades or removes it.",
+      "in_daodan": "not measured",
+      "note": "Chocolatey runs the script by itself."
+    },
+    {
+      "kind": "maintains",
+      "unit": "EarTrumpet",
+      "root": ".",
+      "argv": [
+        "Remove-Item",
+        "C:\\ProgramData\\Microsoft\\Windows\\Start Menu\\Programs\\EarTrumpet.lnk",
+        "-ErrorAction",
+        "Continue"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".chocolatey/tools/chocolateyuninstall.ps1:1",
+      "has": "Remove-Item \"C:\\ProgramData\\Microsoft\\Windows\\Start Menu\\Programs\\EarTrumpet.lnk\"",
+      "also_in": [
+        ".chocolatey/tools/chocolateyuninstall.ps1:2"
+      ],
+      "what": "Removes the Start menu shortcut and the automatic start when the Chocolatey package is uninstalled.",
+      "in_daodan": "not measured",
+      "note": "Chocolatey runs the script by itself."
     }
   ],
   "environment": [
@@ -379,9 +1578,11 @@
       "secret": false,
       "required": true,
       "read_in": [
-        ".github/workflows/main.yml:141"
+        ".github/workflows/main.yml:141",
+        ".github/workflows/main.yml:159",
+        ".github/workflows/main.yml:175"
       ],
-      "default_in": ".github/workflows/main.yml:25",
+      "default_in": null,
       "used_for": [
         "builds"
       ],
@@ -403,9 +1604,11 @@
       "secret": false,
       "required": true,
       "read_in": [
-        ".github/workflows/main.yml:141"
+        ".github/workflows/main.yml:141",
+        ".github/workflows/main.yml:158",
+        ".github/workflows/main.yml:175"
       ],
-      "default_in": ".github/workflows/main.yml:26",
+      "default_in": null,
       "used_for": [
         "builds"
       ],
@@ -427,11 +1630,47 @@
       "secret": false,
       "required": true,
       "read_in": [
-        ".github/workflows/main.yml:143"
+        ".github/workflows/main.yml:66",
+        ".github/workflows/main.yml:67",
+        ".github/workflows/main.yml:68",
+        ".github/workflows/main.yml:69",
+        ".github/workflows/main.yml:70",
+        ".github/workflows/main.yml:71",
+        ".github/workflows/main.yml:76",
+        ".github/workflows/main.yml:77",
+        ".github/workflows/main.yml:78",
+        ".github/workflows/main.yml:86",
+        ".github/workflows/main.yml:143",
+        ".github/workflows/main.yml:160",
+        ".github/workflows/main.yml:177",
+        ".github/workflows/main.yml:181",
+        ".github/workflows/main.yml:190",
+        ".github/workflows/main.yml:228",
+        ".github/workflows/main.yml:241",
+        ".github/workflows/main.yml:289",
+        ".github/workflows/main.yml:291",
+        ".github/workflows/main.yml:298",
+        ".github/workflows/main.yml:310",
+        ".github/workflows/main.yml:334",
+        ".github/workflows/main.yml:342",
+        ".github/workflows/main.yml:343",
+        ".github/workflows/main.yml:383",
+        ".github/workflows/main.yml:386",
+        ".github/workflows/main.yml:392",
+        ".github/workflows/main.yml:398",
+        ".github/workflows/main.yml:400",
+        ".github/workflows/main.yml:410",
+        ".github/workflows/main.yml:439",
+        ".github/workflows/main.yml:441",
+        ".github/workflows/main.yml:450",
+        ".github/workflows/main.yml:452",
+        ".github/workflows/main.yml:466",
+        ".github/workflows/main.yml:472"
       ],
-      "default_in": ".github/workflows/main.yml:27",
+      "default_in": null,
       "used_for": [
-        "builds"
+        "builds",
+        "release"
       ],
       "set_in": [
         {
@@ -445,6 +1684,605 @@
         "EarTrumpet",
         "EarTrumpet.Package"
       ]
+    },
+    {
+      "name": "DOTNET_SKIP_FIRST_TIME_EXPERIENCE",
+      "secret": false,
+      "required": false,
+      "read_in": null,
+      "default_in": null,
+      "used_for": [
+        "builds"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/main.yml:23",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".azure-pipelines.yml:23",
+          "how": "literal"
+        }
+      ],
+      "what": "Switches off the first run message of the .NET command line, which itself reads it. No step of the two pipelines calls dotnet by name.",
+      "units": []
+    },
+    {
+      "name": "DOTNET_CLI_TELEMETRY_OPTOUT",
+      "secret": false,
+      "required": false,
+      "read_in": null,
+      "default_in": null,
+      "used_for": [
+        "builds"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/main.yml:24",
+          "how": "literal"
+        }
+      ],
+      "what": "Switches off the telemetry of the .NET command line in the GitHub workflow. The .NET command line itself reads it, and no step calls dotnet by name.",
+      "units": []
+    },
+    {
+      "name": "bugsnag_api_key",
+      "secret": true,
+      "required": false,
+      "read_in": [
+        ".github/workflows/main.yml:100"
+      ],
+      "default_in": null,
+      "used_for": [
+        "builds"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/main.yml:100",
+          "how": "secret"
+        }
+      ],
+      "what": "Bugsnag project key the GitHub workflow writes to App.config before the build. Without it the application starts, with no working error reports.",
+      "units": [
+        "EarTrumpet"
+      ]
+    },
+    {
+      "name": "bugsnag.apikey",
+      "secret": true,
+      "required": false,
+      "read_in": [
+        ".azure-pipelines.yml:93"
+      ],
+      "default_in": null,
+      "used_for": [
+        "builds"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".azure-pipelines.yml:22",
+          "how": "reference"
+        }
+      ],
+      "what": "The same Bugsnag key in the Azure pipeline, from its variable group Bugsnag.",
+      "units": [
+        "EarTrumpet"
+      ]
+    },
+    {
+      "name": "Solution",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".azure-pipelines.yml:85"
+      ],
+      "default_in": ".azure-pipelines.yml:25",
+      "used_for": [
+        "prepares"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".azure-pipelines.yml:25",
+          "how": "literal"
+        }
+      ],
+      "what": "Solution whose NuGet packages the Azure pipeline restores.",
+      "units": [
+        "EarTrumpet",
+        "EarTrumpet.Package"
+      ]
+    },
+    {
+      "name": "BuildConfiguration",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".azure-pipelines.yml:123",
+        ".azure-pipelines.yml:140"
+      ],
+      "default_in": ".azure-pipelines.yml:27",
+      "used_for": [
+        "builds"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".azure-pipelines.yml:27",
+          "how": "literal"
+        }
+      ],
+      "what": "Release configuration passed to MSBuild by the Azure pipeline.",
+      "units": [
+        "EarTrumpet",
+        "EarTrumpet.Package"
+      ]
+    },
+    {
+      "name": "Channel",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".azure-pipelines.yml:71",
+        ".azure-pipelines.yml:77",
+        ".azure-pipelines.yml:105",
+        ".azure-pipelines.yml:113",
+        ".azure-pipelines.yml:124",
+        ".azure-pipelines.yml:126",
+        ".azure-pipelines.yml:133",
+        ".azure-pipelines.yml:141",
+        ".azure-pipelines.yml:143",
+        ".azure-pipelines.yml:157",
+        ".azure-pipelines.yml:164",
+        ".azure-pipelines.yml:172"
+      ],
+      "default_in": null,
+      "used_for": [
+        "builds"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".azure-pipelines.yml:41",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".azure-pipelines.yml:44",
+          "how": "literal"
+        }
+      ],
+      "what": "Channel of the Azure matrix, AppInstaller or Store: chooses the package that is built and the version format.",
+      "units": [
+        "EarTrumpet",
+        "EarTrumpet.Package"
+      ]
+    },
+    {
+      "name": "Publisher",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".azure-pipelines.yml:104",
+        ".azure-pipelines.yml:112",
+        ".azure-pipelines.yml:154"
+      ],
+      "default_in": null,
+      "used_for": [
+        "builds"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".azure-pipelines.yml:42",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".azure-pipelines.yml:45",
+          "how": "literal"
+        }
+      ],
+      "what": "Publisher identity of the channel in the Azure matrix, written to the package manifest and the store association.",
+      "units": [
+        "EarTrumpet.Package"
+      ]
+    },
+    {
+      "name": "AZURE_TENANT_ID",
+      "secret": true,
+      "required": true,
+      "read_in": null,
+      "default_in": null,
+      "used_for": [
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/main.yml:257",
+          "how": "secret"
+        }
+      ],
+      "what": "Azure tenant of the code signing identity. The release job puts it in the environment for the Azure library signtool loads, which reads it. No script line names it.",
+      "units": [
+        "EarTrumpet",
+        "EarTrumpet.Package"
+      ]
+    },
+    {
+      "name": "AZURE_CLIENT_ID",
+      "secret": true,
+      "required": true,
+      "read_in": null,
+      "default_in": null,
+      "used_for": [
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/main.yml:258",
+          "how": "secret"
+        }
+      ],
+      "what": "Azure application that signs the release, given to the signing library through the environment of the release job. The Azure library signtool loads reads it.",
+      "units": [
+        "EarTrumpet",
+        "EarTrumpet.Package"
+      ]
+    },
+    {
+      "name": "AZURE_CLIENT_SECRET",
+      "secret": true,
+      "required": true,
+      "read_in": null,
+      "default_in": null,
+      "used_for": [
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/main.yml:259",
+          "how": "secret"
+        }
+      ],
+      "what": "Credential of the Azure application that signs the release, given to the signing library through the environment of the release job. The Azure library signtool loads reads it.",
+      "units": [
+        "EarTrumpet",
+        "EarTrumpet.Package"
+      ]
+    },
+    {
+      "name": "ACS_PACKAGE_URI",
+      "secret": true,
+      "required": true,
+      "read_in": [
+        ".github/workflows/main.yml:281"
+      ],
+      "default_in": null,
+      "used_for": [
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/main.yml:277",
+          "how": "secret"
+        }
+      ],
+      "what": "Address from which the release job downloads the Azure code signing library.",
+      "units": [
+        "EarTrumpet",
+        "EarTrumpet.Package"
+      ]
+    },
+    {
+      "name": "ACS_METADATA_URI",
+      "secret": true,
+      "required": true,
+      "read_in": [
+        ".github/workflows/main.yml:283"
+      ],
+      "default_in": null,
+      "used_for": [
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/main.yml:278",
+          "how": "secret"
+        }
+      ],
+      "what": "Address from which the release job downloads the metadata of the signing account.",
+      "units": [
+        "EarTrumpet",
+        "EarTrumpet.Package"
+      ]
+    },
+    {
+      "name": "staging_userkey",
+      "secret": true,
+      "required": true,
+      "read_in": [
+        ".github/workflows/main.yml:431"
+      ],
+      "default_in": null,
+      "used_for": [
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/main.yml:431",
+          "how": "secret"
+        }
+      ],
+      "what": "Private SSH key for the staging server, written to staging.key and deleted after the copy.",
+      "units": [
+        "EarTrumpet.Package"
+      ]
+    },
+    {
+      "name": "staging_username",
+      "secret": true,
+      "required": true,
+      "read_in": [
+        ".github/workflows/main.yml:440",
+        ".github/workflows/main.yml:441",
+        ".github/workflows/main.yml:451",
+        ".github/workflows/main.yml:452"
+      ],
+      "default_in": null,
+      "used_for": [
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/main.yml:440",
+          "how": "secret"
+        }
+      ],
+      "what": "User of the staging server for ssh and scp.",
+      "units": [
+        "EarTrumpet.Package"
+      ]
+    },
+    {
+      "name": "staging_host",
+      "secret": true,
+      "required": true,
+      "read_in": [
+        ".github/workflows/main.yml:440",
+        ".github/workflows/main.yml:441",
+        ".github/workflows/main.yml:451",
+        ".github/workflows/main.yml:452"
+      ],
+      "default_in": null,
+      "used_for": [
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/main.yml:440",
+          "how": "secret"
+        }
+      ],
+      "what": "Host of the staging server that receives the AppInstaller and Store packages.",
+      "units": [
+        "EarTrumpet.Package"
+      ]
+    },
+    {
+      "name": "partnercenter_clientkey",
+      "secret": true,
+      "required": true,
+      "read_in": [
+        ".github/workflows/main.yml:462"
+      ],
+      "default_in": null,
+      "used_for": [
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/main.yml:462",
+          "how": "secret"
+        }
+      ],
+      "what": "Key of the application that sends the Store submission.",
+      "units": [
+        "EarTrumpet.Package"
+      ]
+    },
+    {
+      "name": "partnercenter_clientid",
+      "secret": true,
+      "required": true,
+      "read_in": [
+        ".github/workflows/main.yml:463"
+      ],
+      "default_in": null,
+      "used_for": [
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/main.yml:463",
+          "how": "secret"
+        }
+      ],
+      "what": "Client id of the application that sends the Store submission.",
+      "units": [
+        "EarTrumpet.Package"
+      ]
+    },
+    {
+      "name": "partnercenter_tenantid",
+      "secret": true,
+      "required": true,
+      "read_in": [
+        ".github/workflows/main.yml:464"
+      ],
+      "default_in": null,
+      "used_for": [
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/main.yml:464",
+          "how": "secret"
+        }
+      ],
+      "what": "Tenant of the application that sends the Store submission.",
+      "units": [
+        "EarTrumpet.Package"
+      ]
+    },
+    {
+      "name": "partnercenter_appid",
+      "secret": true,
+      "required": true,
+      "read_in": [
+        ".github/workflows/main.yml:473",
+        ".github/workflows/main.yml:474"
+      ],
+      "default_in": null,
+      "used_for": [
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/main.yml:473",
+          "how": "secret"
+        }
+      ],
+      "what": "Store id of the application whose submission is updated and completed. Packaging/MicrosoftStore/sbconfig.json:20 also holds a Store application id, in clear.",
+      "units": [
+        "EarTrumpet.Package"
+      ]
+    },
+    {
+      "name": "SPONSORS_PAT",
+      "secret": true,
+      "required": true,
+      "read_in": [
+        ".github/workflows/sponsors.yml:16"
+      ],
+      "default_in": null,
+      "used_for": [
+        "maintains"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/sponsors.yml:16",
+          "how": "secret"
+        }
+      ],
+      "what": "GitHub token with which the sponsors action reads the sponsors of the organization.",
+      "units": []
+    },
+    {
+      "name": "CROWDIN_API_TOKEN",
+      "secret": true,
+      "required": true,
+      "read_in": [
+        ".github/workflows/translators.yml:19"
+      ],
+      "default_in": null,
+      "used_for": [
+        "maintains"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/translators.yml:19",
+          "how": "secret"
+        }
+      ],
+      "what": "Crowdin token with which the weekly workflow reads the members of the translation project for the README.",
+      "units": []
+    },
+    {
+      "name": "USERNAME",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".github/workflows/main.yml:438",
+        ".github/workflows/main.yml:449"
+      ],
+      "default_in": null,
+      "used_for": [
+        "release"
+      ],
+      "set_in": [],
+      "what": "Windows user of the runner, the only one allowed to read staging.key. Windows supplies it.",
+      "units": []
+    },
+    {
+      "name": "TEMP",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".github/workflows/main.yml:346",
+        ".github/workflows/main.yml:468"
+      ],
+      "default_in": null,
+      "used_for": [
+        "release"
+      ],
+      "set_in": [],
+      "what": "Temporary folder of the runner, for the unpacked bundle and the Store submission. Windows supplies it.",
+      "units": []
+    },
+    {
+      "name": "SystemRoot",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        "EarTrumpet/Interop/Helpers/LegacyControlPanelHelper.cs:14",
+        "EarTrumpet/Interop/SndVolSSO.cs:17"
+      ],
+      "default_in": null,
+      "used_for": [
+        "starts"
+      ],
+      "set_in": [],
+      "what": "Windows folder, supplied by the system: locates rundll32.exe for the sound control panel and the library of the volume icons.",
+      "units": [
+        "EarTrumpet"
+      ]
+    },
+    {
+      "name": "windir",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        "EarTrumpet/DataModel/AppInformation/Internal/SystemSoundsAppInfo.cs:21"
+      ],
+      "default_in": null,
+      "used_for": [
+        "starts"
+      ],
+      "set_in": [],
+      "what": "Windows folder, supplied by the system: locates the icon of the system sounds.",
+      "units": [
+        "EarTrumpet"
+      ]
     }
   ],
   "logins": [],
@@ -453,19 +2291,37 @@
       "class": "no_login",
       "unit": "EarTrumpet",
       "what": "No end-user account is required by the local audio mixer.",
-      "why": "The local application uses Windows interfaces. Optional error reporting and release signing are separate from app usage."
+      "why": "The app has no account, sign-in window or token of a person: a search of the C# and XAML files finds none. It uses only interfaces of Windows. Error reporting and release signing use keys of the project, not of the user."
     },
     {
       "class": "external_account_required",
       "unit": null,
-      "what": "Release signing and publication depend on externally managed credentials.",
-      "why": "The workflows use managed signing and external publishing accounts, which are outside the checkout."
+      "what": "The accounts behind the Bugsnag key, Azure code signing, the staging server, Partner Center, the GitHub sponsors token and Crowdin.",
+      "why": "The workflows read them only as pipeline secrets (.github/workflows/main.yml:100, 257-259, 277-278, 431-474; sponsors.yml:16; translators.yml:19) and, in Azure, from the variable group Bugsnag. No file says who owns them or how to get them."
     },
     {
       "class": "no_tests",
       "unit": "EarTrumpet",
       "what": "No automated tests for EarTrumpet.",
       "why": "The solution has no test project and no test file; EarTrumpet/README.md:223 documents manual Windows smoke checks only."
+    },
+    {
+      "class": "no_tests",
+      "unit": "EarTrumpet.ColorTool",
+      "what": "No automated tests for EarTrumpet.ColorTool.",
+      "why": "The solution holds three projects (EarTrumpet.vs15.sln:6, 8, 21), none of them a test project, and no package or reference names a test framework."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "EarTrumpet",
+      "what": "How the Chocolatey and winget packages reach their public repositories.",
+      "why": "README.md:63-64 gives both installation commands, but the workflow stops at choco pack and an artifact (.github/workflows/main.yml:410, 414). A search of the tracked files finds no choco push and no nuget push, and winget only in README.md."
+    },
+    {
+      "class": "outside_repository",
+      "unit": null,
+      "what": "Whether the Azure pipeline still runs beside the GitHub workflow, and what takes its artifacts.",
+      "why": ".azure-pipelines.yml builds the same packages on the image vs2017-win2016 and only publishes pipeline artifacts (:128, :159, :174). The state of the pipeline, its variable group and any release definition live in Azure DevOps."
     }
   ]
 }

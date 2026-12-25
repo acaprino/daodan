@@ -15,35 +15,15 @@ from daodan.core import entries  # noqa: E402  (by its package: tests/fixtures/b
 from daodan.core.entry_points import noir  # noqa: E402
 
 
-def edge(source: str, target: str, kind: str, site: str) -> dict:
-    return {"from": source, "to": target, "type": kind, "origin": "diretto", "site": site}
-
-
-LINKS = {"edges": [edge("a.ts::main", "b.ts::helper", "chiama", "a.ts:9"),
-                   edge("a.ts::main", "c.ts::leaf", "chiama", "a.ts:3"),
-                   edge("b.ts::helper", "c.ts::leaf", "chiama", "b.ts:2"),
-                   edge("d.ts::pay", "module:stripe", "usa", "d.ts"),
-                   edge("store:db/orders", "e.ts::list", "legge", "e.ts:7"),
-                   edge("e.ts::list", "b.ts::helper", "chiama", "e.ts:5"),
-                   edge("f.ts::save", "store:db/orders", "scrive", "f.ts:2"),
-                   edge("a.ts::main", "f.ts::save", "chiama", "a.ts:12"),
-                   edge("store:db/orders", "g.ts::show", "legge", "g.ts:3")]}
-
-
-class ResidualTests(unittest.TestCase):
-    def test_a_candidate_is_reader_shape_site_and_symbol(self):
-        self.assertEqual(entries.residual(LINKS), [
-            {"reader": "residuo", "shape": "residuo", "site": "a.ts:3", "symbol": "a.ts::main"},  # its first call
-            {"reader": "residuo", "shape": "residuo", "site": "d.ts", "symbol": "d.ts::pay"},     # it uses a library
-            {"reader": "residuo", "shape": "residuo", "site": "e.ts:5", "symbol": "e.ts::list"},  # a read calls no one
-            {"reader": "residuo", "shape": "residuo", "site": "g.ts:3", "symbol": "g.ts::show"}])  # it reads a store
-
+class ShapesTests(unittest.TestCase):
     def test_shapes_count_the_candidates_of_a_shape_with_one_example(self):
         found = [{"reader": "argomento", "shape": "*.on#arg1", "site": "x.ts:4", "symbol": "x.ts::a"},
-                 *entries.residual(LINKS),
+                 {"reader": "decoratore", "shape": "app.get", "site": "a.py:3", "symbol": "a.py::one"},
+                 {"reader": "decoratore", "shape": "app.get", "site": "a.py:7", "symbol": "a.py::two"},
+                 {"reader": "decoratore", "shape": "app.get", "site": "a.py:9", "symbol": "a.py::three"},
                  {"reader": "argomento", "shape": "*.on#arg1", "site": "y.ts:8", "symbol": "y.ts::b"}]
         self.assertEqual(entries.shapes(found), [
-            {"reader": "residuo", "shape": "residuo", "count": 4, "example": {"site": "a.ts:3", "symbol": "a.ts::main"}},
+            {"reader": "decoratore", "shape": "app.get", "count": 3, "example": {"site": "a.py:3", "symbol": "a.py::one"}},
             {"reader": "argomento", "shape": "*.on#arg1", "count": 2, "example": {"site": "x.ts:4", "symbol": "x.ts::a"}}])
 
     def test_a_shape_s_example_carries_the_label_of_its_first_candidate(self):
@@ -82,16 +62,15 @@ class FixtureTests(unittest.TestCase):
     def tearDownClass(cls):
         shutil.rmtree(cls.work, True)
 
-    def test_the_job_is_a_residual_candidate_and_what_it_calls_is_not(self):
+    def test_the_job_is_a_scheduled_candidate_and_what_it_calls_is_not(self):
         symbols = {candidate["symbol"] for candidate in self.found}
         self.assertIn("server/jobs.py::retry_declined", symbols)
         self.assertNotIn("server/payments.py::charge_order", symbols)
         job = next(c for c in self.found if c["symbol"] == "server/jobs.py::retry_declined")
-        self.assertEqual(job["site"], "server/jobs.py:8")
+        self.assertEqual(job["site"], "server/jobs.py:5")
 
     def test_candidates_are_every_reader_s(self):
-        self.assertEqual([c for c in self.found if c["reader"] == "residuo"], entries.residual(self.links))
-        passed = sorted((c["shape"], c["site"], c["symbol"]) for c in self.found if c["reader"] != "residuo")
+        passed = sorted((c["shape"], c["site"], c["symbol"]) for c in self.found)
         self.assertEqual(passed, [("button#arg1", "web/cart.ts:18", "web/cart.ts::toggleTheme"),
                                   ("button#arg1", "web/checkout.ts:22", "web/checkout.ts::onPayClick"),
                                   ("route", "admin/orders.py:6", "admin/orders.py::list_all_orders"),
@@ -148,7 +127,7 @@ class PassedTests(unittest.TestCase):
     def setUpClass(cls):
         cls.work = Path(tempfile.mkdtemp(prefix="entries-passed-")).resolve()
         manifest = snapshot_of(cls.work, cls.SOURCES)
-        cls.found = [c for c in entries.candidates(flows.link_facts(manifest, []), manifest) if c["reader"] != "residuo"]
+        cls.found = entries.candidates(flows.link_facts(manifest, []), manifest)
 
     @classmethod
     def tearDownClass(cls):
@@ -314,7 +293,10 @@ class LabelTests(unittest.TestCase):
         def read(grammar: str, node_type: str, source: str):
             node, data = self.first(grammar, node_type, source)
             return entries._string(node, data, grammar, exact=True)
-        cases = [("python", "string", 'g("/orders")', "/orders"), ("python", "string", 'g(f"/o/{x}")', None),
+        cases = [("python", "string", 'g("/orders")', "/orders"), ("python", "string", 'g(f"/o/{x}")', "/o/${}"),
+                 ("python", "string", 'g(f"/o/{x}/{y}/p")', "/o/${}/${}/p"),
+                 ("python", "string", 'g(f"/o/{h(f\'/in/{a}\')}/p")', "/o/${}/p"),
+                 ("python", "string", 'g(f"/o/a\\n{x}")', None), ("python", "string", 'g(f"")', None),
                  ("python", "string", 'g("")', None), ("python", "string", 'g("a\\nb")', None),
                  ("python", "string", 'g(r"a\\d")', "a\\d"),
                  *[(grammar, "string", 'g("/orders")', "/orders") for grammar in ("javascript", "typescript", "tsx")],
@@ -332,6 +314,9 @@ class LabelTests(unittest.TestCase):
                  ("go", "interpreted_string_literal", 'package a\nfunc f() { g("/orders") }', "/orders"),
                  ("go", "raw_string_literal", "package a\nfunc f() { g(`/orders`) }", "/orders"),
                  ("csharp", "string_literal", 'class A { void F() { G("/orders"); } }', "/orders"),
+                 ("csharp", "interpolated_string_expression", 'class A { void F(int x) { G($"/o/{x}"); } }', "/o/${}"),
+                 ("csharp", "interpolated_string_expression", 'class A { void F(int x, int y) { G($"/o/{x}/{y}/p"); } }', "/o/${}/${}/p"),
+                 ("csharp", "interpolated_string_expression", 'class A { void F(int x) { G($"a\\n{x}"); } }', None),
                  ("rust", "string_literal", 'fn f() { g("/orders"); }', "/orders"),
                  ("c", "string_literal", 'void f() { g("/orders"); }', "/orders"),
                  ("cpp", "string_literal", 'void f() { g("/orders"); }', "/orders")]

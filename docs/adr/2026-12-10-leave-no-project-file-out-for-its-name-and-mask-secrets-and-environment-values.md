@@ -1,10 +1,7 @@
-# Leave no project file out for its name; mask secrets with Secretlint, and environment values by one name rule
+# Leave no project file out for its name; mask secrets with Daodan's engine, and environment values by one name rule
 
 - **Status:** Accepted
 - **Date:** 2026-12-10
-- **Implementation update, 2026-12-15.** [Kiri now delivers selected assignments](../reference/configuration.md#project-settings-in-kiri).
-  A [database probe](../../benchmarks/module-runtime/README.md#does-replacing-the-environment-file-change-what-the-app-can-connect-to)
-  verifies that the application uses the actual URL and the log retains its reference.
 
 ## Context
 
@@ -34,30 +31,31 @@ The owner's rule: what is in the project is in the project.
    every file the perimeter walks and every file Git tracks; what stays out is what neither holds (what Git ignores,
    an untracked file in a folder the perimeter skips, `tree_scope.Perimeter`) and a link that leads outside the
    project (`link_outside`), never a file for its name.
-2. **Secretlint is the one secret detector, and it fails closed.** Secretlint, pinned by version and SHA-256
-   (`secret_mask.VERSION`, `ASSETS`), with the rules `daodan.secrets` names (`daodan/data/secretlintrc.json`,
-   [Join Secretlint's rules, the rule catalogues and Daodan's own](2026-12-15-join-secretlints-rules-the-rule-catalogues-and-daodans-own-in-one-secretlint-configuration.md)), masks a
+2. **Daodan's engine is the one secret detector, and it fails closed.** The engine (`daodan/secrets/engine.py`), with
+   the rules of `daodan/data/secret-patterns.json`
+   ([Mask with one catalogue of pinned rule sources, run in Daodan's own engine](2026-12-16-mask-with-one-catalogue-of-pinned-rule-sources-run-in-daodans-own-engine.md)), masks a
    secret where a text leaves Daodan for a model, an MCP client or a persisted context artifact
-   (`secret_mask.masked`, `tool_result`). When it cannot run, times out or answers what cannot be read, `masked`
-   raises a `Gap` and `tool_result` withholds the whole result (`{status: withheld}`, `UNAVAILABLE`): nothing is sent
-   or written. The review guard blocks the files Secretlint flags, none for its name (`review_guard.scan_target`,
+   (`secret_mask.masked`, `tool_result`). When the engine fails or its catalogue cannot be read, `masked` raises a
+   `Gap` and `tool_result` withholds the whole result (`{status: withheld}`, `UNAVAILABLE`): nothing is sent or
+   written. The review guard blocks the files the engine flags, none for its name (`review_guard.scan_target`,
    `evaluate`).
 3. **One rule, by name alone, says which files are environment files.** A file is an environment file if Linguist's
    `Dotenv` entry names it (its file names and every `*.env`) or the data file does (`.env`, `.env.*`, `.env-*`,
    `.env_*`, `.flaskenv`, `.flaskenv.*`). It is a published example if the deciding part of its name is `example`,
    `sample`, `template` or `dist`: the last segment of a `.env.*`, `.env-*`, `.env_*` or `.flaskenv.*` name, any
    segment before the suffix of a `*.env` name. The rule never opens a file. It is `daodan.secrets` (`ENV_PATTERNS`,
-   `classify`, `is_env_file`, `is_env_example`, `filter_env_paths`, `find_env_shell`;
+   `classify`, `is_env_file`, `is_env_example`, `filter_env_paths`;
    `daodan/secrets/data/secret-files.json`), used by the snapshot, the container copy, its placeholder shell and value
    reader, the dynamic step, the Compose pre-map and the measure (`benchmarks/box-context/measure_env_files.py`). A
    sign gets code only if, in more than one project, it finds files the other signs miss (written before the
    measure).
-4. **Check the file and authorise each use separately.** Secretlint checks every recognised environment file
+4. **Check the file and authorise each use separately.** The secret check reads every recognised environment file
    in scope, including examples. Only a verified example may supply a default, a Compose fallback or text for
    a model. An unchecked private file stops the Kiri copy. A clean scan does not make a private value public.
 
    The offline reader (`container.dotenv_values`) resolves private files with Compose. The preparation
-   copy carries placeholders. A locally approved command can read selected assignments at their original
+   copy carries placeholders. A locally approved command can read
+   [selected assignments](../reference/configuration.md#project-settings-in-kiri) at their original
    path (`file_env`), receive process variables (`env`) or use both. This matters when an app opens the
    file directly. Its loader decides precedence. Build and verification finish before private start inputs
    arrive. A service and a Dockerfile build receive their own declared references separately. The Dockerfile
@@ -66,22 +64,22 @@ The owner's rule: what is in the project is in the project.
    If a selected assignment is missing or cannot be isolated, stop the affected operation and report the
    cause. Keep private assignments out of source responses.
 
-   For private runs, replace known values with references before checking the remaining text with Secretlint.
+   For private runs, replace known values with references before checking the remaining text with the engine.
    Only checked text may enter published logs, command results and diagnostics. A label grants no access to
    a value. See [how Daodan checks a run's output](../architecture/services/secrets-and-masking.md#how-daodan-checks-a-runs-output).
 5. **`env_file` goes into the Compose node.** A declaration (`env_file:` of Compose, `--env-file`) finds no tracked
    file the name misses. It does show that a start asks for a file the project may lack, so Compose's `env_file`
    line enters the service's node (`command_nodes.COMPOSE_KEYS`).
 
-Not in code yet: Secretlint is also to run before a text enters the graph (the owner's requirement), once its cost on
-a whole repository is measured.
+Not in code yet: the secret check is also to run before a text enters the graph (the owner's requirement), once its
+cost on a whole repository is measured.
 
 ## Alternatives considered
 
 - Exclude files by a secret-like name, the previous behaviour: it broke the build or tests of 25 of 84 corpus
   projects, and a name says nothing reliable about content.
-- An entropy check and Daodan's own content scanner: a hand-written detector where a maintained tool, Secretlint,
-  does the job.
+- An entropy check and a content scanner written by hand: rejected; the maintained rule catalogues do the job
+  ([Mask with one catalogue of pinned rule sources, run in Daodan's own engine](2026-12-16-mask-with-one-catalogue-of-pinned-rule-sources-run-in-daodans-own-engine.md)).
 - Recognise environment files by content (a file the shell grammar reads as assignments only): 13 such files, 10 of
   them not environment files (Gradle and Maven wrapper properties, pip requirements). The three true ones had no sign
   in common.
@@ -126,6 +124,6 @@ a whole repository is measured.
 
 - [Run the analysed project's code only in Daodan's container](2026-12-11-run-project-code-only-in-daodans-container.md)
 - [Accept hardening gaps inside the container perimeter, never at the host boundary](2026-12-09-accept-hardening-gaps-inside-the-perimeter-never-at-the-host-boundary.md)
-- [Let the model plan each module's environment and start, and correct the plan from Kiri's report](2026-12-18-let-the-model-plan-each-modules-environment-and-start-and-correct-it-from-kiris-report.md)
-- [Start Compose services from the resolved model in Daodan's pod](2026-11-28-start-compose-services-from-the-resolved-model-in-daodans-pod.md)
+- [Plan module commands with the model and resolve tool versions in preparation](2026-12-23-plan-module-commands-with-the-model-and-resolve-tool-versions-in-preparation.md)
+- [Run CI and Compose services with their consuming modules](2026-12-22-run-ci-and-compose-services-with-their-consuming-modules.md)
 - [Keep the file-format register independent of `daodan.core`](2026-12-11-keep-the-file-format-register-independent-of-daodan-core.md)

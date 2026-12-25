@@ -32,6 +32,7 @@ and the measures are in `benchmarks/`.
 | Graph tools and bounded traversals (`codebase_map_graph`, `flows._bfs_trace`, `graph_algorithms.pagerank`) | [`context-graph-literature.md`](context-graph-literature.md) | 22 works on how a code graph chooses an LLM's context: hops, edge types, Personalized PageRank, budget, reranking; when grep is enough | Founds no code: hypotheses to measure. Supports the explicit `hops`, the uncertain edge as a barrier and the fixed RRF fusion |
 | MCP tool surface (`daodan/core/mcp_server.py`), delegated tasks (`daodan/core/delegated_tasks/`), senior-review | [`context-cost-literature.md`](context-cost-literature.md) | What an agent's context costs and what reduces it: search against index, context files, history management, compression, cache | Founds no code: hypotheses to measure. Supports lexical search as the default and the index round of the commands task |
 | Security roles of senior-review (`daodan/review/roles/`, `daodan/review/catalog.toml`) | [`review-security-classes.md`](review-security-classes.md) | Which roles own each attack class and what evidence they need | Eight standalone roles from the first study and five more on 19 December 2026. Production paths can require them. The 21 December comparison of twenty web attacks refined six checks within existing responsibilities. Detection remains unmeasured for these changes. |
+| None: candidates for the white-hat analysis of wave W8 ([D30.1](../plans/prodotto-minimo/piano.md#86--d301--definire-perimetro-e-regole-dingaggio-dellanalisi-white-hat)) | [`review-whitehat-tools.md`](review-whitehat-tools.md) | ARTEX and Decepticon read at their sources on 24 December 2026 and compared: isolation, model calls, findings, licence, known attacks. Proposes to try Decepticon first | Founds no code. Neither tool was run |
 | Prompts and roles of senior-review (`daodan/review/roles/`, `reviewer-common.md`, `contracts/`), composed into jobs by `daodan/core/composition.py` | [`prompt-design-literature.md`](prompt-design-literature.md) | 18 works on instructions, constraints, self-correction and citations; five practices to reorder instructions | Recommendations, not validated on Daodan's own measures. Evidence of the decision to anchor findings to file and line and verify them in isolation. Of the five practices, `composition.py` implements two parts: the hash of every role body a job delivers and `estimate_tokens`; the inventory of obligations and the load graph are not implemented |
 | Qualification of a model configuration for a family of reviews in senior-review (no code; the jobs are those of `review_roster.compute` and `composition.bind`) | [`review-model-tiering.md`](review-model-tiering.md) | How to qualify a model for a family of reviews: catalogue, probe, benchmark, levels | Not implemented: no model is qualified, there is no probe or qualification table, `benchmarks/model-routing/` does not exist; every role declares `model: inherit`. The ADR is proposed |
 | Choice of the reviewer model and effort per job in senior-review (no code; same jobs) | [`review-model-routing.md`](review-model-routing.md) | How to choose model and effort for a job without another LLM; follows the note on tiering | Not implemented: no code selects a model or an effort; the ADR is proposed |
@@ -39,7 +40,7 @@ and the measures are in `benchmarks/`.
 
 The ADRs behind each row: [service registry](../adr/2026-12-12-keep-the-service-registry-as-daodans-own-data-built-from-pinned-public-catalogs.md),
 [pre-map](../adr/2026-12-13-collect-dependencies-during-module-discovery-and-indexing.md) and
-[declared toolchains](../adr/2026-12-12-install-the-most-specific-declared-toolchain-version-with-mise.md),
+[declared toolchains](../adr/2026-12-23-resolve-project-toolchains-and-use-the-latest-stable-by-default.md),
 [call evidence](../adr/2026-11-27-resolve-calls-through-one-evidence-model-over-scip-indexes.md) and
 [PageRank as a reading order](../adr/2026-12-09-take-modules-from-the-build-and-pagerank-only-as-a-reading-order.md),
 [edges only from analysis or observation](../adr/2026-12-12-make-every-edge-in-deterministic-code-mark-its-generators-and-keep-it-no-more-certain-than-its-nodes.md),
@@ -47,8 +48,7 @@ The ADRs behind each row: [service registry](../adr/2026-12-12-keep-the-service-
 [flows as references](../adr/2026-12-12-carry-flows-as-references-to-map-entities-one-per-entry-point.md),
 [lexical search](../adr/2026-10-27-search-lexically-by-default-and-keep-embeddings-and-the-static-packet-optional.md),
 [index round of the commands task](../adr/2026-12-04-let-the-commands-model-choose-from-an-index-what-it-reads.md),
-[security roles](../adr/2026-11-28-import-security-attack-classes-as-standalone-review-roles.md),
-[security classes by mechanism](../adr/2026-12-19-bring-security-classes-in-by-mechanism.md),
+[security classes and their roles](../adr/2026-12-19-bring-security-classes-in-by-mechanism.md),
 [review findings](../adr/2026-12-11-anchor-review-findings-to-file-and-line-and-verify-them-in-isolation.md),
 [reviewer model routing](../adr/2026-11-07-route-reviewer-models-deterministically-over-qualified-configurations.md)
 (proposed), [codebase explorer](../adr/2026-12-12-build-the-map-on-the-service-draw-it-with-graphcanvas-and-elk-and-serve-it-on-one-transport.md).

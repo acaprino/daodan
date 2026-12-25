@@ -68,7 +68,6 @@
         "vaadin-lumo",
         "vaadin-aura",
         "vaadin-pwa",
-        "line-awesome",
         "junit-jupiter",
         "vaadin-testbench",
         "vaadin-browserless-test",
@@ -111,7 +110,8 @@
         "src/main/java/com/example/application/data/ContactRepository.java::ContactRepository",
         "src/main/java/com/example/application/data/CompanyRepository.java::CompanyRepository",
         "src/main/java/com/example/application/data/StatusRepository.java::StatusRepository",
-        "src/main/java/com/example/application/services/CrmService.java::CrmService"
+        "src/main/java/com/example/application/services/CrmService.java::CrmService",
+        "src/main/resources/data.sql"
       ]
     },
     {
@@ -134,6 +134,47 @@
       ],
       "used_by": [
         ".github/workflows/validation.yml"
+      ]
+    },
+    {
+      "registry": "maven-central",
+      "name": "Maven Central",
+      "type": "servizio o API",
+      "declared_in": [
+        "pom.xml:29",
+        "pom.xml:54",
+        ".mvn/wrapper/maven-wrapper.properties:1",
+        ".mvn/wrapper/maven-wrapper.properties:2"
+      ],
+      "used_by": [
+        "pom.xml",
+        "mvnw:217",
+        "mvnw.cmd:123",
+        ".mvn/wrapper/MavenWrapperDownloader.java:28",
+        ".mvn/wrapper/maven-wrapper.properties"
+      ]
+    },
+    {
+      "name": "Vaadin Maven repository",
+      "type": "servizio o API",
+      "declared_in": [
+        "pom.xml:37",
+        "pom.xml:43",
+        "pom.xml:62"
+      ],
+      "used_by": [
+        "pom.xml"
+      ]
+    },
+    {
+      "registry": "docker-hub",
+      "name": "Docker Hub",
+      "type": "altro",
+      "declared_in": [
+        "Dockerfile:1"
+      ],
+      "used_by": [
+        "Dockerfile"
       ]
     }
   ],
@@ -182,7 +223,7 @@
         "literal": "offline.html",
         "static": "src/main/resources/META-INF/resources/offline.html",
         "at": "src/main/java/com/example/application/Application.java:21",
-        "auth": "public"
+        "auth": "not named in SecurityConfig, left to the defaults of Vaadin's configurer"
       },
       {
         "module": "com.example.application:flowcrmtutorial",
@@ -285,6 +326,30 @@
         "module": "com.example.application:flowcrmtutorial",
         "name": "window online",
         "at": "src/main/resources/META-INF/resources/offline.html:35"
+      },
+      {
+        "module": "com.example.application:flowcrmtutorial",
+        "name": "ListView.grid selection ValueChangeEvent",
+        "handler": "src/main/java/com/example/application/views/list/ListView.java::ListView.editContact",
+        "at": "src/main/java/com/example/application/views/list/ListView.java:79"
+      },
+      {
+        "module": "com.example.application:flowcrmtutorial",
+        "name": "ContactForm.save ClickEvent",
+        "handler": "src/main/java/com/example/application/views/list/ContactForm.java::ContactForm.validateAndSave",
+        "at": "src/main/java/com/example/application/views/list/ContactForm.java:61"
+      },
+      {
+        "module": "com.example.application:flowcrmtutorial",
+        "name": "ContactForm.binder StatusChangeEvent",
+        "handler": "src/main/java/com/example/application/views/list/ContactForm.java::ContactForm.createButtonsLayout",
+        "at": "src/main/java/com/example/application/views/list/ContactForm.java:65"
+      },
+      {
+        "module": "com.example.application:flowcrmtutorial",
+        "name": "LoginView BeforeEnterEvent",
+        "handler": "src/main/java/com/example/application/views/LoginView.java::LoginView.beforeEnter",
+        "at": "src/main/java/com/example/application/views/LoginView.java:35"
       }
     ],
     "test": [
@@ -376,7 +441,37 @@
     {
       "caller": "src/main/java/com/example/application/services/CrmService.java:30",
       "to": "h2",
-      "what": "Spring Data JPA queries and mutations on CONTACT, COMPANY, and STATUS tables in embedded H2"
+      "what": "Every CONTACT row, when no filter is typed"
+    },
+    {
+      "caller": "src/main/java/com/example/application/services/CrmService.java:32",
+      "to": "h2",
+      "what": "CONTACT rows whose first or last name holds the filter (JPQL of ContactRepository.search)"
+    },
+    {
+      "caller": "src/main/java/com/example/application/services/CrmService.java:37",
+      "to": "h2",
+      "what": "Count of the CONTACT rows"
+    },
+    {
+      "caller": "src/main/java/com/example/application/services/CrmService.java:41",
+      "to": "h2",
+      "what": "Delete of a CONTACT row"
+    },
+    {
+      "caller": "src/main/java/com/example/application/services/CrmService.java:49",
+      "to": "h2",
+      "what": "Insert or update of a CONTACT row"
+    },
+    {
+      "caller": "src/main/java/com/example/application/services/CrmService.java:53",
+      "to": "h2",
+      "what": "Every COMPANY row, each with the count of its contacts"
+    },
+    {
+      "caller": "src/main/java/com/example/application/services/CrmService.java:57",
+      "to": "h2",
+      "what": "Every STATUS row"
     },
     {
       "caller": "src/main/resources/data.sql:1",
@@ -389,9 +484,34 @@
       "what": "TestBench WebDriver navigation and login form assertions in headless browser"
     },
     {
-      "caller": ".github/workflows/validation.yml:41",
+      "caller": ".github/workflows/validation.yml:44",
       "to": "github.actions",
-      "what": "Pull request CI verification running Surefire and Failsafe TestBench suites"
+      "what": "Results of the browser tests (failsafe reports) published on the pull request, also when the run fails"
+    },
+    {
+      "caller": ".github/workflows/validation.yml:49",
+      "to": "github.actions",
+      "what": "Failsafe reports and error screenshots uploaded as an artifact, only when the run fails"
+    },
+    {
+      "caller": "pom.xml:29",
+      "to": "maven-central",
+      "what": "Download of the parent POM, the dependencies and the plugins"
+    },
+    {
+      "caller": ".mvn/wrapper/maven-wrapper.properties:1",
+      "to": "maven-central",
+      "what": "Download of the Maven 3.8.1 distribution by the wrapper"
+    },
+    {
+      "caller": "pom.xml:37",
+      "to": "Vaadin Maven repository",
+      "what": "Lookup of dependencies in the prerelease and add-on repositories of Vaadin, after Maven Central"
+    },
+    {
+      "caller": "Dockerfile:1",
+      "to": "docker-hub",
+      "what": "Pull of the base image eclipse-temurin:17-jre"
     }
   ],
   "stores": {
@@ -425,7 +545,8 @@
         "src/main/resources/data.sql"
       ],
       "reads": [
-        "src/main/java/com/example/application/services/CrmService.java::CrmService.findAllCompanies"
+        "src/main/java/com/example/application/services/CrmService.java::CrmService.findAllCompanies",
+        "src/main/java/com/example/application/services/CrmService.java::CrmService.findAllContacts"
       ]
     },
     "h2/STATUS": {
@@ -439,7 +560,8 @@
         "src/main/resources/data.sql"
       ],
       "reads": [
-        "src/main/java/com/example/application/services/CrmService.java::CrmService.findAllStatuses"
+        "src/main/java/com/example/application/services/CrmService.java::CrmService.findAllStatuses",
+        "src/main/java/com/example/application/services/CrmService.java::CrmService.findAllContacts"
       ]
     },
     "memory/users": {
@@ -452,8 +574,7 @@
         "src/main/java/com/example/application/security/SecurityConfig.java::SecurityConfig.users"
       ],
       "reads": [
-        "src/main/java/com/example/application/security/SecurityConfig.java::SecurityConfig.vaadinSecurityFilterChain",
-        "src/main/java/com/example/application/security/SecurityService.java::SecurityService.getAuthenticatedUser"
+        "src/main/java/com/example/application/security/SecurityConfig.java::SecurityConfig.vaadinSecurityFilterChain"
       ]
     }
   },
@@ -473,7 +594,8 @@
         ".github/workflows/validation.yml:37"
       ],
       "reads": [
-        ".github/workflows/validation.yml:39"
+        ".github/workflows/validation.yml:39",
+        ".github/workflows/validation.yml:37"
       ]
     },
     {
@@ -542,20 +664,189 @@
       "reads": [
         "src/test/resources/application.properties:1"
       ]
+    },
+    {
+      "key": "logging.level.org.atmosphere",
+      "declared_in": [
+        "src/main/resources/application.properties:2"
+      ],
+      "reads": [
+        "src/main/resources/application.properties:2"
+      ]
+    },
+    {
+      "key": "spring.mustache.check-template-location",
+      "declared_in": [
+        "src/main/resources/application.properties:3"
+      ],
+      "reads": [
+        "src/main/resources/application.properties:3"
+      ]
+    },
+    {
+      "key": "com.vaadin.testbench.Parameters.maxAttempts",
+      "declared_in": [
+        ".github/workflows/validation.yml:41"
+      ],
+      "reads": []
+    },
+    {
+      "key": "com.vaadin.testbench.Parameters.headless",
+      "declared_in": [
+        ".github/workflows/validation.yml:41"
+      ],
+      "reads": []
+    },
+    {
+      "key": "headless",
+      "declared_in": [
+        ".github/workflows/validation.yml:41"
+      ],
+      "reads": []
+    },
+    {
+      "key": "JAVA_HOME",
+      "kind": "environment variable",
+      "declared_in": [
+        "mvnw:119"
+      ],
+      "reads": [
+        "mvnw:119"
+      ]
+    },
+    {
+      "key": "JAVACMD",
+      "kind": "environment variable",
+      "declared_in": [
+        "mvnw:139"
+      ],
+      "reads": [
+        "mvnw:139"
+      ]
+    },
+    {
+      "key": "HOME",
+      "kind": "environment variable",
+      "declared_in": [
+        "mvnw:43"
+      ],
+      "reads": [
+        "mvnw:43"
+      ]
+    },
+    {
+      "key": "M2_HOME",
+      "kind": "environment variable",
+      "declared_in": [
+        "mvnw:75"
+      ],
+      "reads": [
+        "mvnw:75"
+      ]
+    },
+    {
+      "key": "MAVEN_OPTS",
+      "kind": "environment variable",
+      "declared_in": [
+        "mvnw:285"
+      ],
+      "reads": [
+        "mvnw:285"
+      ]
+    },
+    {
+      "key": "MAVEN_CONFIG",
+      "kind": "environment variable",
+      "declared_in": [
+        "mvnw:310"
+      ],
+      "reads": [
+        "mvnw:310"
+      ]
+    },
+    {
+      "key": "MAVEN_BASEDIR",
+      "kind": "environment variable",
+      "declared_in": [
+        "mvnw:281"
+      ],
+      "reads": [
+        "mvnw:281"
+      ]
+    },
+    {
+      "key": "MAVEN_SKIP_RC",
+      "kind": "environment variable",
+      "declared_in": [
+        "mvnw:37"
+      ],
+      "reads": [
+        "mvnw:37"
+      ]
+    },
+    {
+      "key": "MVNW_REPOURL",
+      "kind": "environment variable",
+      "declared_in": [
+        "mvnw:214"
+      ],
+      "reads": [
+        "mvnw:214"
+      ]
+    },
+    {
+      "key": "MVNW_USERNAME",
+      "kind": "environment variable",
+      "declared_in": [
+        "mvnw:235"
+      ],
+      "reads": [
+        "mvnw:235",
+        ".mvn/wrapper/MavenWrapperDownloader.java:99"
+      ]
+    },
+    {
+      "key": "MVNW_PASSWORD",
+      "kind": "environment variable",
+      "declared_in": [
+        "mvnw:235"
+      ],
+      "reads": [
+        "mvnw:235",
+        ".mvn/wrapper/MavenWrapperDownloader.java:99"
+      ]
+    },
+    {
+      "key": "MVNW_VERBOSE",
+      "kind": "environment variable",
+      "declared_in": [
+        "mvnw:207"
+      ],
+      "reads": [
+        "mvnw:207"
+      ]
     }
   ],
   "gaps": [
     {
       "what": "Vaadin Flow internal UIDL RPC transport (/?v-r=uidl) and generated Vite frontend bundle (vite.generated.ts, src/main/frontend/generated/) are synthesized at dev/build time by vaadin-maven-plugin",
-      "class": "framework_generated_transport"
+      "class": "framework_generated_transport",
+      "why": "The transport and the bundle are Vaadin's: no file of the 42 tracked ones declares the path, and .gitignore:12 and :14 exclude what the build generates."
     },
     {
-      "what": "Spring Security logout endpoint invoked by AuthenticationContext.logout() and Vaadin @PWA endpoints (/manifest.webmanifest, /sw.js) are framework-provided without explicit route literals in source",
-      "class": "framework_routing"
+      "what": "Spring Security logout endpoint invoked by AuthenticationContext.logout() and Vaadin @PWA endpoints (/manifest.webmanifest, /sw.js, the icon icons/icon.png) are framework-provided without explicit route literals in source",
+      "class": "framework_routing",
+      "why": "SecurityConfig.java:28 only names the login view and Application.java:18 only configures the PWA, with no iconPath; the paths are inside the libraries, which were not read."
     },
     {
       "what": "Embedded H2 JDBC connection string is auto-configured by Spring Boot (no spring.datasource.url property in application.properties)",
-      "class": "auto_configured_datasource"
+      "class": "auto_configured_datasource",
+      "why": "Neither application.properties file sets spring.datasource.*, so the name and address of the database are chosen by Spring Boot at start."
+    },
+    {
+      "what": "The npm registry and the Vaadin licence server are not listed as externals, though the frontend build and the commercial components may contact them",
+      "why": "No package.json, lockfile or address of either is tracked: both would be contacted from inside vaadin-maven-plugin and TestBench. Only a run of the build shows it.",
+      "class": "not_established"
     }
   ]
 }

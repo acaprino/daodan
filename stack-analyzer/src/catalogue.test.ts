@@ -16,6 +16,7 @@ const keyOrder = [
   'files',
   'dotenv',
   'extensions',
+  'catalogueOnly',
 ];
 
 /** A rule the registry does not hold, frozen all the way down, so that writing to it anywhere throws. */
@@ -167,7 +168,16 @@ describe('catalogue', () => {
     }
   });
 
-  it('should leave out what a rule carries beyond the eight keys', () => {
+  it('should distinguish names without a detector from shared readers and parent IDs', () => {
+    const names = catalogue(rules.list).filter((entry) => entry.catalogueOnly);
+
+    expect(names).toHaveLength(10);
+    expect(entryOf('apple.maps')).toHaveProperty('catalogueOnly', true);
+    expect(entryOf('mapkit')).not.toHaveProperty('catalogueOnly');
+    expect(entryOf('microsoft')).not.toHaveProperty('catalogueOnly');
+  });
+
+  it('should leave out what a rule carries beyond the catalogue keys', () => {
     const leaves = ['example', 'matchFullPath', 'deploymentConfig', 'detect'];
 
     expect(rules.list.some((rule) => leaves.some((key) => key in rule))).toBe(true);

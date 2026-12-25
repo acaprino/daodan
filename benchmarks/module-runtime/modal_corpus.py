@@ -11,13 +11,14 @@ import sys
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from itertools import groupby
 from pathlib import Path
+
+from observer_suites import flag_choice as _flag_choice, uncovered_tests as _uncovered_tests
 
 REPO = Path(__file__).resolve().parents[2]
 DRIVER = "/repo/benchmarks/module-runtime/modal_corpus.py"
 MARKER = "DAODAN_CATALOG_VM"
-LIMIT = 1800
+LIMIT = 3600
 
 
 def automatic_approvals() -> bool:
@@ -59,75 +60,23 @@ def catalogue(root: Path) -> dict[str, Path]:
 
 
 def cases(root: Path, only: str, shard: int, shards: int) -> list[tuple[str, dict]]:
-    entries = {name: json.loads((folder / "source.json").read_text(encoding="utf-8"))
-               for name, folder in catalogue(root).items()}
-    names = set(only.split(",")) if only else entries.keys()
-    if unknown := set(names) - entries.keys():
+    folders = catalogue(root)
+    names = set(only.split(",")) if only else folders.keys()
+    if unknown := names - folders.keys():
         raise ValueError(f"unknown cases: {', '.join(sorted(unknown))}")
     if not 0 <= shard < shards:
         raise ValueError("shard must be between zero and shards - 1")
-    selected = [(name, source) for name, source in entries.items() if name in names]
-    return selected[shard::shards]
+    selected = [name for name in folders if name in names][shard::shards]
+    entries = [(name, json.loads((folders[name] / "source.json").read_bytes())) for name in selected]
+    if os.environ.get("KIRI_PILOT_REPEAT"):
+        # Check the selected cases before paying for VMs. The plans never see the answers.
+        import pilot_targets
 
-
-def _flag_choice(record: dict, kind: str, entry: dict) -> dict:
-    """Keep the defaults and assistant installations offered for this exact start or suite."""
-    from daodan.core import dynamic
-
-    root, runner = dynamic.slot(entry)
-    path = entry.get("declared_in")
-    # An explicit list replaces every default. Use the same slot as runner.beside or dynamic._test_context.
-    bundle = dynamic.variables_of(record, None, kind, root, runner, declared_in=path if kind == "tests" else None)
-    steps = [step["declared_in"] for step in bundle["ci_steps"]
-             if step["preselected"] or (step.get("by") == "assistant" and not step["other_folder"])]
-    return {"kind": kind, "root": root, "runner": runner, "source": dynamic.source(entry),
-            "declared_in": path, "argv": entry.get("argv"), "by": "flag", **({"ci_steps": steps} if steps else {})}
-
-
-def _uncovered_tests(project: Path, record: dict, apps: list[dict], folder: Path,
-                     choices: list[dict] | None = None) -> list[dict]:
-    """Run the same declared/conventional suites as the observers for modules without an app verification."""
-    from daodan.core import confinement, container, dynamic, preparation
-    from daodan.core.analysis_services import checked_plan
-
-    covered = {row["path"] for app in apps for row in app.get("tests") or () if row["state"] != "not_run"}
-    tested_roots = {app["root"] or "." for app in apps if app.get("tests")
-                    and all(row["state"] != "not_run" for row in app["tests"])}
-    files = preparation.perimeter_files(project)
-    tracked = container.tracked(project)
-    services = dynamic.services(record)
-
-    def read(rel: str) -> str | None:
-        try:
-            found = confinement.read_source(project, project / rel, 2**20)
-            return found[1].decode("utf-8", errors="replace") if found else None
-        except (OSError, ValueError):
-            return None
-
-    results = []
-    for adapter in dynamic.observers():
-        try:
-            planned = checked_plan(adapter.plan(record, files, read))
-            runs = [run for run in planned["runs"] if run.get("declared_in") not in covered
-                    and dynamic.slot(run)[0] not in tested_roots]
-            # A conventional run can first appear in the observer plan, with no entry in record["tests"].
-            selected = None if choices is None else [
-                *choices, *(_flag_choice(record, "tests", run) for run in runs if not run.get("declared_in"))]
-            # As in dynamic.run, only suites with the same environment and CI steps can share a container.
-            contexts = [dynamic._test_context(record, project, run, selected, {}, tracked) for run in runs]
-            for context, grouped in groupby(range(len(runs)), key=lambda i: contexts[i][0]):
-                indices = list(grouped)
-                batch = {**planned, "runs": [runs[i] for i in indices]}
-                output = folder / adapter.NAME / f"batch-{indices[0]}"
-                result, said = dynamic._observe_tests(adapter, project, str(project), batch, services["services"],
-                                                       context, output, None)
-                gaps = [*services["gaps"], *(gap for i in indices for gap in contexts[i][1]),
-                        *result.get("gaps", ()), *dynamic._step_gaps(said.ci_steps)]
-                results.append({key: value for key, value in result.items()
-                                if key in ("state", "cause", "runs")} | {"runner": adapter.NAME, "gaps": gaps})
-        except Exception as error:  # each adapter has its own outcome
-            results.append({"runner": adapter.NAME, "state": "blocked", "cause": f"{type(error).__name__}: {error}"})
-    return results
+        for name, source in entries:
+            if name in pilot_targets.PROJECTS:
+                records = json.loads((folders[name] / "commands.json").read_bytes())
+                pilot_targets.resolve(name, source["commit"], records)
+    return entries
 
 
 def _logs(folder: Path) -> dict:
@@ -307,7 +256,7 @@ def measure(source: dict, mode: str = "native", review: dict | None = None) -> d
     from daodan.core import commands as kept
     from daodan.core import container_runner, dynamic, egress, node_preparation, pipeline, premap, resolve_edges, snapshot
     from daodan.core import stack_recognition
-    from daodan.core.dynamic import app, runner
+    from daodan.core.dynamic import app, recipe, runner
     from daodan.core.script_discovery import launchers
 
     project, output = Path("/work/project"), Path("/work/result")
@@ -327,6 +276,7 @@ def measure(source: dict, mode: str = "native", review: dict | None = None) -> d
                         "decision": one["answer"], "by": one["by"]}
                        for one in egress.answered(str(project)) if one["host"] not in seen)
         phase = name
+        print(f"KIRI_STAGE {name} {round(time.monotonic() - started, 1)}", file=sys.stderr, flush=True)
 
     try:
         manifest = output / "snapshot" / "manifest.sqlite"
@@ -375,7 +325,11 @@ def measure(source: dict, mode: str = "native", review: dict | None = None) -> d
                         base = dynamic.base_for(manifest, record)
                         with module_commands.prepared(manifest, graph=graph, premap_record=record, base=base,
                                                       skills=skills()) as (given, _):
-                            return {"state": "prepared", "network_decisions": network,
+                            inventory = {}
+                            if os.environ.get("KIRI_COMPARE_OUTPUT") == "1":
+                                inventory["found"] = [{"kind": item["kind"], "root": item.get("root"), "argv": item["argv"]}
+                                                      for item in module_commands._found(record).values()]
+                            return {"state": "prepared", "network_decisions": network, **inventory,
                                     "starts": record.get("starts", []), "premap_gaps": record.get("gaps", []),
                                     "declared_toolchains": record.get("toolchains", []), "base": base,
                                     "runnable": runnable.given(manifest, graph=graph, premap_record=record),
@@ -400,16 +354,28 @@ def measure(source: dict, mode: str = "native", review: dict | None = None) -> d
                 planned = app.plan(record, project=project, verify=verify(), picked=picked, choices=choices,
                                    explore=explore())
                 enter("run")
+                attempts = recipe.predict(output / "apps", record, planned, project, picked, choices)
                 with egress.asking("app"):
-                    result = app.observe(project, planned, output / "apps")
+                    result = recipe.recorded(output / "apps", attempts, planned,
+                                             lambda: app.observe(project, planned, output / "apps"))
                 reports = _reports(result, output / "apps") if choices is not None and result["state"] == "ran" else {}
                 enter("tests")
+                # Keep a 120 s buffer inside `LIMIT` so post-start suites never SIGKILL a completed `app.observe` run.
+                deadline = started + LIMIT - 120
+                remaining = int(deadline - time.monotonic())
                 # The older reference check approves starts alone. Only the planner also selects test proposals.
-                suites = [] if only else _uncovered_tests(
-                    project, record if choices is not None else native, result["apps"], output / "test-only", choices=choices)
+                if only:
+                    suites = []
+                elif remaining <= 60:
+                    suites = [{"runner": "budget", "state": "skipped",
+                               "cause": f"skipped after {round(time.monotonic() - started, 1)} s (limit {LIMIT} s)"}]
+                else:
+                    suites = _uncovered_tests(
+                        project, record if choices is not None else native, result["apps"], output / "test-only",
+                        choices=choices, test_seconds=min(remaining, 600), deadline=deadline)
                 with egress.asking("dockerfile-stages"):
                     stages = (runner.stage_tests(project, record, output / "stages")
-                              if not only and runner.stage_entries(record) else None)
+                              if not only and runner.stage_entries(record) and deadline - time.monotonic() > 60 else None)
             finally:
                 enter(phase)  # before the analysis's answers end with it
         return {
@@ -421,6 +387,7 @@ def measure(source: dict, mode: str = "native", review: dict | None = None) -> d
             **({"discovery": model, "selected_proposals": approved} if review else {}),
             "declared_tests": native.get("tests", []),
             "apps": result["apps"], "gaps": result["gaps"], "premap_gaps": record.get("gaps", []),
+            "attempts": recipe.read(output / "apps"),
             "test_only": suites, **({"stages": stages} if stages else {}), **({"reports": reports} if reports else {}),
             **({"logs": _logs(output)} if result["gaps"] or result["state"] != "ran" else {}),
             **({"presses": tried} if (tried := window_handlers.presses(output / "apps", manifest if linked else None)) else {}),
@@ -430,7 +397,8 @@ def measure(source: dict, mode: str = "native", review: dict | None = None) -> d
         if isinstance(error, subprocess.CalledProcessError) and error.stderr:
             cause = error.stderr.decode("utf-8", errors="replace").strip()
         return {**pilot, "state": "blocked", "phase": phase, "network_decisions": network,
-                "cause": cause[-1200:], "seconds": round(time.monotonic() - started, 1)}
+                "cause": cause[-1200:], "seconds": round(time.monotonic() - started, 1),
+                "attempts": recipe.read(output / "apps")}
 
 
 def _model_starts(discovery: dict) -> int:
@@ -475,9 +443,20 @@ else:
                              "/repo/benchmarks/module-runtime/real_build_tools.py", copy=True)
              .add_local_file(REPO / "benchmarks/gui-python/window_handlers.py",
                              "/repo/benchmarks/module-runtime/window_handlers.py", copy=True)
+             .add_local_file(Path(__file__).with_name("observer_suites.py"),
+                             "/repo/benchmarks/module-runtime/observer_suites.py", copy=True)
              .add_local_file(Path(__file__), DRIVER, copy=True))
-    app = modal.App("daodan-corpus-effort-comparison" if os.environ.get("KIRI_COMPARE_EFFORT") == "1"
-                    else "daodan-module-corpus", image=image)
+    output_order = os.environ.get("KIRI_COMPARE_OUTPUT") or "0"
+    if output_order not in ("0", "1", "reverse"):
+        raise ValueError("use 1 for the usual cap first, reverse for twice the cap first, or 0 to disable the comparison")
+    compare_output = output_order != "0"
+    compare_effort = os.environ.get("KIRI_COMPARE_EFFORT") == "1"
+    if compare_output and compare_effort:
+        raise ValueError("compare either output or effort at a time")
+    if compare_output and not (planner() and os.environ.get("KIRI_CORPUS_LLM") == "1"):
+        raise ValueError("KIRI_COMPARE_OUTPUT needs KIRI_PLANNER=1 and KIRI_CORPUS_LLM=1")
+    app = modal.App("daodan-corpus-output-comparison" if compare_output else
+                    "daodan-corpus-effort-comparison" if compare_effort else "daodan-module-corpus", image=image)
 
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import correction
@@ -495,7 +474,7 @@ else:
         process = box.exec("env", "PYTHONPATH=/repo", f"{MARKER}=1",
                            f"KIRI_AUTO_APPROVE={int(automatic_approvals())}", f"KIRI_VERIFY={int(verify())}",
                            f"KIRI_EXPLORE={int(explore())}", f"KIRI_PLANNER={int(planner())}",
-                           f"KIRI_SKILLS={skills()}",
+                           f"KIRI_SKILLS={skills()}", f"KIRI_COMPARE_OUTPUT={int(compare_output)}",
                            *([f"KIRI_MEMORY_GB={memory_gb()}"] if memory_gb() else []),
                            "python", "-B", DRIVER,
                            json.dumps(source), mode, workdir="/repo", timeout=LIMIT)
@@ -503,6 +482,7 @@ else:
             process.stdin.write((json.dumps(review) + "\n").encode())
             process.stdin.write_eof()
             process.stdin.drain()
+        print("KIRI_EXEC", box.object_id, process.object_id, source["commit"], mode, flush=True)
         output = process.stdout.read()
         code = process.wait()
         for line in reversed(output.splitlines()):
@@ -544,6 +524,7 @@ else:
                             runnable_given=result.get("runnable"),
                         )
                         try:
+                            print("KIRI_CALL", box.object_id, task.object_id, phase, flush=True)
                             model = task.get(timeout=READER_HARD_LIMIT + 30)
                         except TimeoutError:
                             task.cancel()
@@ -576,6 +557,7 @@ else:
                                     source, given, os.environ.get("KIRI_CORPUS_ENDPOINT") or "janura-bench",
                                     revision={"record": record, "reports": reports})
                                 try:
+                                    print("KIRI_CALL", box.object_id, task.object_id, phase, flush=True)
                                     return task.get(timeout=READER_HARD_LIMIT + 30)
                                 except TimeoutError:
                                     task.cancel()
@@ -614,9 +596,9 @@ else:
         boxes = modal.App.lookup("daodan-module-corpus-vms", create_if_missing=True)
         measurements = []
         for sample in only.split(","):
-            name, marker, number = sample.rpartition(":")
-            if not marker or not name or not number.isdigit() or int(number) < 1:
-                raise ValueError("use project:call for each sample")
+            name, marker, selection = sample.partition(":")
+            if not marker or not name or (compare_effort and (not selection.isdecimal() or int(selection) < 1)):
+                raise ValueError("use project:module" if compare_output else "use project:call for each sample")
             [(_, source)] = cases(REPO, name, 0, 1)
             box = modal.Sandbox.create(app=boxes, image=image, runtime="vm", cpu=4, memory=16384, timeout=LIMIT + 60)
             try:
@@ -625,14 +607,35 @@ else:
                     raise RuntimeError(f"discovery failed for {name} at {prepared.get('phase')}")
             finally:
                 box.terminate()
-            measured = infer_commands.remote(source, prepared["given"], compare_call=int(number))
-            measurements.append({"project": name, **measured})
-            print("KIRI_EFFORT_COMPARISON " + json.dumps(measurements[-1]), flush=True)
+            given = prepared["given"]
+            if compare_output:
+                if selection not in given["modules"]:
+                    raise ValueError(f"{name}: no planning unit {selection!r}")
+                unit = given["modules"][selection]
+                # Neither reference labels nor the full native inventory belong in the model's input.
+                path = catalogue(REPO)[name] / "commands.json"
+                references = json.loads(path.read_bytes())["commands"] if path.is_file() else []
+                inventory = {
+                    "base": [{k: item[k] for k in ("id", "type", "root", "argv")}
+                             for item in prepared["base"]["plan"] if item["type"] in ("command", "test", "start")],
+                    "found": prepared["found"],
+                    "references": [{k: entry.get(k) for k in ("kind", "root", "argv")} for entry in references],
+                }
+                measured = infer_commands.remote(source, {**given, "modules": {selection: unit}},
+                                                 output_trial={"reverse": output_order == "reverse", "inventory": inventory})
+            else:
+                measured = infer_commands.remote(source, given, compare_call=int(selection))
+            row = {"project": name, **measured}
+            label = "KIRI_OUTPUT_COMPARISON " if compare_output else "KIRI_EFFORT_COMPARISON "
+            print(label + json.dumps(row), flush=True)
+            if compare_output:
+                row["network_decisions"] = prepared["network_decisions"]
+            measurements.append(row)
         return measurements
 
     @app.local_entrypoint()
     def main(out: str, only: str = "", shard: int = 0, shards: int = 1, parallel: int = 3):
-        if os.environ.get("KIRI_COMPARE_EFFORT") == "1":
+        if compare_effort or compare_output:
             target = Path(out)
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_text(json.dumps(compare(only)), encoding="utf-8")

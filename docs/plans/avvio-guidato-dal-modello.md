@@ -2,7 +2,7 @@
 
 **Stato al 20 dicembre 2026** · Il proprietario ha approvato F0, M e F1. Il resto è approvato alle tre invarianti
 qui sotto, ora scritte anche nell'ADR.
-L'[ADR](../adr/2026-12-18-let-the-model-plan-each-modules-environment-and-start-and-correct-it-from-kiris-report.md)
+L'[ADR](../adr/2026-12-23-plan-module-commands-with-the-model-and-resolve-tool-versions-in-preparation.md)
 motiva la scelta ed è accettato (17 dicembre 2026, decisione del proprietario). I percorsi sono relativi a
 `daodan/core/`.
 
@@ -57,7 +57,7 @@ di Kiri e nel cancello di test, e vanno corretti in ogni caso. Anche la metà LL
 e le prove della funzione non misurano ancora l'esito (C07.1, C07.4).
 
 **Che cosa è cambiato intorno.** Il passo dinamico ora non esegue nulla per default
-([ADR del 13 dicembre](../adr/2026-12-13-run-project-commands-for-observation-only-when-the-person-asks.md)): la
+([ADR sulle scelte di esecuzione](../adr/2026-12-21-verify-only-selected-suites-before-application-starts.md)): la
 «corsa predefinita» della revisione oggi è il Sì dell'App (`dynamic.all_commands`) o `preselected` da MCP e riga di
 comando. I difetti restano gli stessi. C02.1 e C05.9 ora colpiscono anche il Sì dell'App, non solo MCP.
 
@@ -160,7 +160,9 @@ ripresa di un'analisi interrotta pesano su F0, F3 e F4.
       sostituirà quello per unità quando F5 lo promuove; i file di nessun modulo vanno all'unità di sistema `""`.
       `runnable` resta l'unico giudice di che cosa parte: il pianificatore pianifica i moduli che `runnable.units`
       tiene.
-- [x] Per ogni modulo il modello risponde un piano ordinato in uno schema chiuso: toolchain (mise), pacchetti di
+- [x] Daodan determina le versioni degli strumenti. L’IA può leggere i dati raccolti per capire un errore.
+      La ricerca e la scelta delle versioni restano fuori dal piano e dalle correzioni.
+- [x] Per ogni modulo il modello propone un piano ordinato in uno schema chiuso che comprende pacchetti di
       sistema per nome, restore per specialista, passo CI per identità di contenuto, comando con cartella e argv, nomi di
       variabili, servizi, test e avvii.
 - [x] Ogni voce del modello è `proposto`, che citi (`declared_in`, `has`) o poggi (`rests_on`, `why`). Ciò che il
@@ -282,8 +284,8 @@ usa gli stessi obiettivi e le soglie già fissate in M.
       può chiedere (chiude C05.2, C06.2). Solo componenti di Sigrid nella shell di Imago.
 - [ ] Insieme al piano la persona approva, per ogni modulo:
   - **gli obiettivi**: le suite e gli avvii da raggiungere, presi dal piano di base e da ciò che aggiunge il modello;
-  - **il perimetro**: l'elenco preciso delle modifiche che una correzione può fare da sola. Le versioni ammesse per
-    ogni toolchain, i pacchetti apt (dall'archivio Ubuntu, per nome), i restore per specialista e cartella, e le
+  - **il perimetro** comprende le modifiche che una correzione può fare da sola. Include
+    i pacchetti apt (dall'archivio Ubuntu, per nome), i restore per specialista e cartella, e le
     voci del piano approvato.
 - [ ] Essere documentato nel repository non equivale a essere autorizzato: una voce dell'evidenza che la persona non
       ha approvato non è nel perimetro.

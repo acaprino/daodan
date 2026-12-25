@@ -77,7 +77,7 @@ command prints `{"state": "needs_refresh", "run_id", "reason", "action"}` and ex
 | Subcommand | Arguments and options (default) | Effect | Exit codes |
 |---|---|---|---|
 | `scope TARGET` | none | Prints `target`, `files`, `sets`, `languages` and `scope`: what a run would analyze and what its perimeter leaves out. Reads no file content | 0 |
-| `write TARGET --out FILE` | `--out FILE` (required): the manifest file to write. `--format sqlite\|json` (`sqlite`). `--reuse MANIFEST`: a prior manifest whose parses are reused after each file is verified. `--no-index`: skip the lexical index. `--no-modules`: skip the stack, the pre-map, the modules and the entry points. `--no-engine`: skip the background pass. `--run-commands none\|preselected` overrides the default in the container (saved choices or preselection). `--dangerously-allow-all-hosts`: see [below](#--dangerously-allow-all-hosts) | Writes the snapshot, then the lexical index, then runs the pipeline up to the entry points, then starts the background pass that builds the graph. Prints one text line per part (`snapshot:`, `index:`, `modules:`, `premap:`, `engine:`) | 0; 1 when the index is not fresh, the module step failed or the pass failed; 2 when the manifest cannot be written |
+| `write TARGET --out FILE` | `--out FILE` (required): the manifest file to write. `--format sqlite\|json` (`sqlite`). `--reuse MANIFEST`: a prior manifest whose parses are reused after each file is verified. `--no-index`: skip the lexical index. `--no-modules`: skip the stack, the pre-map, the modules and the entry points. `--no-engine` skips the background pass and keeps the selected build and route tools in discovery. `--run-commands none\|preselected` overrides the default in the container (saved choices or preselection). `--dangerously-allow-all-hosts`: see [below](#--dangerously-allow-all-hosts) | Writes the snapshot, then the lexical index, then runs fast discovery by default. The background pass runs the deferred tools and builds the graph. Prints one text line per part (`snapshot:`, `index:`, `modules:`, `premap:`, `engine:`) | 0; 1 when the index is not fresh, the module step failed or the pass failed; 2 when the manifest cannot be written |
 | `plan MANIFEST` | none | Prints the plan of the snapshot: steps, policy, actions and gaps | 0; 2 on error |
 | `files MANIFEST --out FILE` | `--out FILE` (required) | Writes the inventory (`schema` `codebase-map/files/v1`: per file `path`, `sha256`, `size`, `lines`, `language`, `status`, `imports`) and prints `{"files": n}` | 0; 2 on error |
 | `technologies MANIFEST --out FILE` | `--out FILE` (required) | Writes the stack step's record and prints `{"technologies": n, "units": n}` | 0; 2 on error |
@@ -109,7 +109,7 @@ command prints `{"state": "needs_refresh", "run_id", "reason", "action"}` and ex
 | `context MANIFEST` | `--request FILE`, `--recipient FILE`, `--authority FILE`, `--out PATH` (all required; the first three are JSON files). `--cursor FILE`. `--indexes FILE` (JSON) | Writes a bounded evidence packet and a resumable cursor; prints paths and counts, never source | 0; 1 on error |
 | `edit-impact MANIFEST --target ID` | `--target ID` (required, repeatable): a symbol id `path::Name` or a file path. `--neighbors N` (`20`). `--history N` (`5`). `--hops 1\|2` (`1`). `--neighbor-source`. `--slices`. `--budget-chars N` (`120000`). `--no-source`. `--engine-store FILE`. `--cards FILE` (as `meta-query`) | Prints what to know before editing the targets: digests, signatures, cards, callers and callees, verified source. Gated | 0; 1 when gated; 2 on error |
 | `symbols-at MANIFEST` | `--request PATH:START:END` (repeatable). `--base MANIFEST` and `--diff FILE` (`-` is standard input) go together and exclude `--request` | Maps line ranges, or the hunks of a unified diff between two snapshots, to symbols. Gated | 0; 1 when gated; 2 on error |
-| `stale-callers MANIFEST --base MANIFEST` | `--base MANIFEST` (required). `--limit N` (`100`). `--base-engine-store FILE`. `--candidate-engine-store FILE` | Compares two snapshots and classifies the callers of the changed symbols by edit impact and validation impact | 0; 2 on error |
+| `stale-callers MANIFEST --base MANIFEST` | `--base MANIFEST` (required). `--limit N` (`100`). `--base-engine-store FILE`. `--candidate-engine-store FILE` | Compares two snapshots and classifies callers by edit and validation impact. Gated on the candidate | 0, 1 when gated, 2 on error |
 
 ### Upkeep
 
@@ -150,21 +150,31 @@ the background pass it starts.
   for a repository that is not trusted.
 - **Limits.** The answers end with the analysis. Nothing is written to the project's kept answers or to the list of
   hosts open without asking. A host the project blocked stays blocked, and the proxy connects only to publicly
-  routable addresses, on port 443 (an apt archive on port 80).
+  routable addresses, at port 443 only (an apt archive's files at 80).
 - **Record.** One warning line on stderr when the analysis starts. The journal beside the snapshot
   (`pipeline-events.jsonl`) carries a `warning` event at the start and one at the end, whose `answers` list each host
   with its answer and `"by": "flag"`.
 - **Where it is not.** The App, the MCP tools and the environment have no such option. `daodan resolve_edges
   MANIFEST --engine NAME` refuses it unless a pass that is still running started that stage.
 
-See the [ADR](../adr/2026-12-12-approve-other-hosts-in-the-app-holding-the-connection-or-for-one-analysis-by-a-flag.md).
+See the [ADR](../adr/2026-12-22-scope-host-decisions-and-waiting-to-one-analysis.md).
 
 ### `daodan egress_proxy`
 
-`daodan egress_proxy [PORT] [ALLOWED…]` runs the egress proxy alone until interrupted. `PORT` defaults to `3128`
-(`0` is a free port). Each `ALLOWED` is a bare host for port 443, or `http://<host>` for apt on port 80; with none,
-no host is allowed. The proxy is described in
-[Container & Egress](../architecture/services/container-and-egress.md).
+`daodan egress_proxy [--ports DNS,HTTP,TLS,TUNNEL] [ALLOWED…]` runs the egress proxy alone until interrupted. It
+listens on four ports: 53/udp for names, 80 for HTTP, 443 for TLS and 3128 for `CONNECT` tunnels. `--ports` names
+four others, in that order, and `0` takes a free one; the first line it prints is `ready` and the four ports it took.
+Each `ALLOWED` is a bare host, open for TLS at port 443 and for a tunnel to it, or `http://<host>` for the files of
+an apt archive over HTTP at port 80; with none, no host is allowed. Every other plain HTTP request gets `403`. With
+`DAODAN_ASK` set to a folder it holds a TLS connection or a tunnel request to any other host until an answer file
+appears there, and without it refuses at once.
+
+**Example.** `daodan egress_proxy registry.npmjs.org` runs on a machine at `10.0.0.1`. A second machine has no other
+route and `nameserver 10.0.0.1` as its resolver. A program there that was told nothing reaches
+`https://registry.npmjs.org`, and for any other host gets a TLS alert. A request for `http://registry.npmjs.org`
+gets `403`.
+
+The proxy is described in [Container & Egress](../architecture/services/container-and-egress.md#standalone-egress-proxy-egress_proxypy).
 
 ## Standalone modules
 
@@ -181,7 +191,7 @@ no host is allowed. The proxy is described in
 
 ## Delegated tasks
 
-`daodan delegate TASK SOURCE [--root DIR] [--engine JSON] [--input | --prompt]` (alias: `daodan box`)
+`daodan delegate TASK SOURCE [--root DIR] [--engine JSON] [--input | --prompt]`
 
 | Argument or option | Default | Meaning |
 |---|---|---|

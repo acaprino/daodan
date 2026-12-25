@@ -1,7 +1,7 @@
 'use strict';
 // A single private display and the same reader throughout. The host sees only synthetic
 // refs. The pilot has to verify an actual event and the visible effect independently.
-const { randomUUID } = require('node:crypto');
+const { randomBytes } = require('node:crypto');
 const { isDeepStrictEqual: same } = require('node:util');
 const { WINDOW_BUTTONS } = require('./app.cjs');
 
@@ -16,7 +16,7 @@ function attach(first, read, invoke, allowed, inspect) {
     const candidates = reading.controls.filter(c => WINDOW_BUTTONS.includes(c.role) && allowed.has(c.name));
     const targets = candidates.filter(c => candidates.filter(o => o.name === c.name).length === 1).slice(0, 30);
     const state = await inspect();
-    const snapshot_id = randomUUID();
+    const snapshot_id = randomBytes(6).toString('hex');
     current = { reading, targets, state, snapshot_id };
     return { snapshot_id, heading: state.heading, buttons: targets.map(c => c.name), confirmed: state.confirmed };
   }

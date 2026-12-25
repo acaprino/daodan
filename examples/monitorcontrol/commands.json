@@ -2,8 +2,39 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "monitorcontrol",
   "commit": "7cfe64500d19cbbcbf82121a91c826f658a403bd",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
+    {
+      "kind": "prepares",
+      "unit": "MonitorControl",
+      "root": ".",
+      "argv": [
+        "git",
+        "clone",
+        "https://github.com/MonitorControl/MonitorControl.git"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:116",
+      "has": "git clone https://github.com/MonitorControl/MonitorControl.git",
+      "needs": {
+        "tools": [
+          {
+            "name": "git",
+            "at": "README.md:116"
+          }
+        ],
+        "services": [
+          {
+            "name": "GitHub",
+            "at": "README.md:116"
+          }
+        ]
+      },
+      "what": "Downloads the source, first step of the build described in the README; the project is then opened in Xcode.",
+      "in_daodan": "not measured"
+    },
     {
       "kind": "prepares",
       "unit": "MonitorControl",
@@ -40,6 +71,32 @@
       },
       "what": "Resolves the four SwiftPM packages declared in the Xcode project (MediaKeyTap and Settings on a branch, Sparkle on branch 2.x, SimplyCoreAudio on a revision) and the transitive swift-atomics, as pinned in Package.resolved.",
       "note": "README.md:120 gives the same step in Xcode: File > Packages > Resolve Package Versions.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "MonitorControl",
+      "root": ".",
+      "argv": [
+        "brew",
+        "install",
+        "--cask",
+        "monitorcontrol"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:31",
+      "has": "brew install --cask monitorcontrol",
+      "needs": {
+        "tools": [
+          {
+            "name": "brew",
+            "at": "README.md:29"
+          }
+        ]
+      },
+      "what": "Installs the published MonitorControl.app from its Homebrew cask, which is kept outside this repository. It does not build the source.",
       "in_daodan": "not measured"
     },
     {
@@ -84,6 +141,12 @@
             "name": "swiftformat",
             "at": "MonitorControl.xcodeproj/project.pbxproj:543"
           }
+        ],
+        "env": [
+          {
+            "name": "PATH",
+            "at": "MonitorControl.xcodeproj/project.pbxproj:543"
+          }
         ]
       },
       "before": [
@@ -101,7 +164,76 @@
         }
       ],
       "what": "Compiles MonitorControl.app and, through the scheme's implicit dependencies and the copy-files phase, MonitorControlHelper.app embedded in Contents/Library/LoginItems.",
-      "note": "The build runs swiftformat . (rewrites sources) and swiftlint when they are installed, and the helper phases rewrite both tracked Info.plist files with PlistBuddy: CFBundleVersion incremented in both, CFBundleShortVersionString copied into the helper (project.pbxproj:562, 581). The Debug configuration signs with Apple Development for the project's team; a local build without that team needs signing overrides.",
+      "note": "The build runs swiftformat . (rewrites sources) and swiftlint when they are installed, and the helper phases, when project files are newer than the helper Info.plist, rewrite both tracked Info.plist files with PlistBuddy: CFBundleVersion incremented in both, CFBundleShortVersionString copied into the helper (project.pbxproj:562, 581). The Debug configuration signs with Apple Development for the project's team; a local build without that team needs signing overrides.",
+      "in_daodan": "not measured",
+      "targets": [
+        "MonitorControlHelper"
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "MonitorControl",
+      "root": ".",
+      "argv": [
+        "xcodebuild",
+        "-project",
+        "MonitorControl.xcodeproj",
+        "-scheme",
+        "MonitorControl",
+        "archive"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "MonitorControl.xcodeproj/xcshareddata/xcschemes/MonitorControl.xcscheme:83",
+      "has": "<ArchiveAction",
+      "needs": {
+        "files": [
+          {
+            "name": "MonitorControl.xcodeproj/project.pbxproj",
+            "at": "MonitorControl.xcodeproj/xcshareddata/xcschemes/MonitorControl.xcscheme:20"
+          }
+        ],
+        "tools": [
+          {
+            "name": "xcodebuild",
+            "at": "MonitorControl.xcodeproj/project.pbxproj:451"
+          },
+          {
+            "name": "macos",
+            "at": "MonitorControl.xcodeproj/project.pbxproj:890"
+          },
+          {
+            "name": "swiftlint",
+            "at": "MonitorControl.xcodeproj/project.pbxproj:615"
+          },
+          {
+            "name": "swiftformat",
+            "at": "MonitorControl.xcodeproj/project.pbxproj:543"
+          }
+        ],
+        "env": [
+          {
+            "name": "PATH",
+            "at": "MonitorControl.xcodeproj/project.pbxproj:543"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "xcodebuild",
+            "-resolvePackageDependencies",
+            "-project",
+            "MonitorControl.xcodeproj",
+            "-scheme",
+            "MonitorControl"
+          ],
+          "declared_in": "MonitorControl.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved:3"
+        }
+      ],
+      "what": "Archives MonitorControl.app, with the login helper embedded, in the Release configuration that the ArchiveAction of the shared scheme sets; it uploads nothing.",
+      "note": "The archive opens in the Xcode Organizer when made from Xcode (MonitorControl.xcscheme:85). The repository holds no export options, notarization or DMG step.",
       "in_daodan": "not measured",
       "targets": [
         "MonitorControlHelper"
@@ -113,105 +245,55 @@
       "interface": "MonitorControl app",
       "surface": "desktop",
       "root": ".",
-      "argv": [
-        "open",
-        "build/Build/Products/Debug/MonitorControl.app"
-      ],
-      "source": "proposal",
-      "grade": "proposto",
+      "argv": [],
+      "launcher": {
+        "tool": "Xcode",
+        "type": "LaunchAction",
+        "request": "launch",
+        "project": "MonitorControl.xcodeproj",
+        "scheme": "MonitorControl",
+        "buildConfiguration": "Debug",
+        "product": "MonitorControl.app"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "MonitorControl.xcodeproj/xcshareddata/xcschemes/MonitorControl.xcscheme:42",
+      "has": "<LaunchAction",
       "port": null,
-      "before": [
-        {
-          "root": ".",
-          "argv": [
-            "xcodebuild",
-            "-project",
-            "MonitorControl.xcodeproj",
-            "-scheme",
-            "MonitorControl",
-            "-configuration",
-            "Debug",
-            "-derivedDataPath",
-            "build",
-            "build"
-          ],
-          "declared_in": "MonitorControl.xcodeproj/xcshareddata/xcschemes/MonitorControl.xcscheme:5"
-        }
-      ],
       "needs": {
+        "files": [
+          {
+            "name": "MonitorControl.xcodeproj/project.pbxproj",
+            "at": "MonitorControl.xcodeproj/xcshareddata/xcschemes/MonitorControl.xcscheme:59"
+          }
+        ],
         "tools": [
           {
-            "name": "xcodebuild",
+            "name": "xcode",
             "at": "MonitorControl.xcodeproj/project.pbxproj:451"
           },
           {
             "name": "macos",
             "at": "MonitorControl.xcodeproj/project.pbxproj:890"
-          }
-        ]
-      },
-      "rests_on": [
-        "MonitorControl.xcodeproj/xcshareddata/xcschemes/MonitorControl.xcscheme:18",
-        "MonitorControl.xcodeproj/xcshareddata/xcschemes/MonitorControl.xcscheme:42",
-        "MonitorControl.xcodeproj/project.pbxproj:406",
-        "MonitorControl/main.swift:35"
-      ],
-      "why": "No script declares a launch command; the scheme's LaunchAction runs MonitorControl.app, so building into a local derivedDataPath and opening the bundle starts the menu-bar app.",
-      "what": "Builds and launches the MonitorControl menu-bar app.",
-      "note": "Runs only on macOS; media keys need the Accessibility permission, and DDC control needs a real external display.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "starts",
-      "unit": null,
-      "whole_system": true,
-      "interface": "MonitorControl app",
-      "surface": "desktop",
-      "root": ".",
-      "argv": [
-        "open",
-        "build/Build/Products/Debug/MonitorControl.app"
-      ],
-      "source": "proposal",
-      "grade": "proposto",
-      "port": null,
-      "before": [
-        {
-          "root": ".",
-          "argv": [
-            "xcodebuild",
-            "-project",
-            "MonitorControl.xcodeproj",
-            "-scheme",
-            "MonitorControl",
-            "-configuration",
-            "Debug",
-            "-derivedDataPath",
-            "build",
-            "build"
-          ],
-          "declared_in": "MonitorControl.xcodeproj/xcshareddata/xcschemes/MonitorControl.xcscheme:5"
-        }
-      ],
-      "needs": {
-        "tools": [
-          {
-            "name": "xcodebuild",
-            "at": "MonitorControl.xcodeproj/project.pbxproj:451"
           },
           {
-            "name": "macos",
-            "at": "MonitorControl.xcodeproj/project.pbxproj:890"
+            "name": "swiftlint",
+            "at": "MonitorControl.xcodeproj/project.pbxproj:615"
+          },
+          {
+            "name": "swiftformat",
+            "at": "MonitorControl.xcodeproj/project.pbxproj:543"
+          }
+        ],
+        "env": [
+          {
+            "name": "PATH",
+            "at": "MonitorControl.xcodeproj/project.pbxproj:543"
           }
         ]
       },
-      "rests_on": [
-        "MonitorControl.xcodeproj/xcshareddata/xcschemes/MonitorControl.xcscheme:42",
-        "MonitorControl/main.swift:35",
-        "MonitorControlHelper/main.swift:16"
-      ],
-      "why": "The system is the menu-bar app plus its login helper, which only relaunches the app at login; there is no backend, so opening MonitorControl.app starts the whole system.",
-      "what": "Builds and launches the complete MonitorControl system.",
+      "what": "The Run of the shared scheme MonitorControl: builds the Debug configuration and opens the menu bar app. There is no backend, so this starts the whole system; the login helper only relaunches the app at login.",
+      "note": "Runs only on macOS. The media keys need the Accessibility permission and DDC control needs a real external display. Without Xcode the same bundle can be built with xcodebuild and opened with open, a form no file of the project writes.",
       "in_daodan": "not measured"
     },
     {
@@ -231,8 +313,8 @@
       },
       "source": "project",
       "grade": "dichiarato",
-      "declared_in": "MonitorControl.xcodeproj/xcshareddata/xcschemes/MonitorControl.xcscheme:42",
-      "has": "<LaunchAction",
+      "declared_in": "MonitorControl.xcodeproj/xcshareddata/xcschemes/MonitorControl.xcscheme:44",
+      "has": "selectedDebuggerIdentifier = \"Xcode.DebuggerFoundation.Debugger.LLDB\"",
       "needs": {
         "tools": [
           {
@@ -242,14 +324,199 @@
           {
             "name": "macos",
             "at": "MonitorControl.xcodeproj/project.pbxproj:890"
+          },
+          {
+            "name": "swiftlint",
+            "at": "MonitorControl.xcodeproj/project.pbxproj:615"
+          },
+          {
+            "name": "swiftformat",
+            "at": "MonitorControl.xcodeproj/project.pbxproj:543"
+          }
+        ],
+        "env": [
+          {
+            "name": "PATH",
+            "at": "MonitorControl.xcodeproj/project.pbxproj:543"
           }
         ]
       },
       "what": "Builds and launches MonitorControl.app under LLDB from Xcode with the shared scheme; the Debug configuration adds MonitorControlDebug.entitlements (disable-library-validation).",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "MonitorControl",
+      "root": ".",
+      "argv": [
+        "swiftformat",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "MonitorControl.xcodeproj/project.pbxproj:543",
+      "has": "swiftformat .",
+      "what": "Formats the Swift sources with SwiftFormat in a phase of the build.",
+      "in_daodan": "not measured",
+      "note": "The phase only prints a warning when SwiftFormat is not installed."
+    },
+    {
+      "kind": "checks",
+      "unit": "MonitorControl",
+      "root": ".",
+      "argv": [
+        "swiftlint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "MonitorControl.xcodeproj/project.pbxproj:615",
+      "has": "swiftlint",
+      "what": "Lints the Swift sources with SwiftLint in a phase of the build.",
+      "in_daodan": "not measured",
+      "note": "The phase only prints a warning when SwiftLint is not installed."
+    },
+    {
+      "kind": "maintains",
+      "unit": "MonitorControl",
+      "root": ".",
+      "argv": [
+        "/usr/libexec/PlistBuddy",
+        "-c",
+        "Set :CFBundleVersion ${new_build_number}",
+        "${INFOPLIST_FILE}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "MonitorControl.xcodeproj/project.pbxproj:562",
+      "has": "Set :CFBundleVersion",
+      "what": "Raises the build number in the Info.plist files of the app and of its helper when a file of the project has changed.",
+      "in_daodan": "not measured",
+      "note": "It runs as a phase of every build."
+    },
+    {
+      "kind": "maintains",
+      "unit": "MonitorControl",
+      "root": ".",
+      "argv": [
+        "/usr/libexec/PlistBuddy",
+        "-c",
+        "Set :CFBundleShortVersionString ${version_number}",
+        "${INFOPLIST_FILE}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "MonitorControl.xcodeproj/project.pbxproj:581",
+      "has": "Set :CFBundleShortVersionString",
+      "what": "Copies the version number of the app into the Info.plist file of its helper.",
+      "in_daodan": "not measured",
+      "note": "It runs as a phase of every build."
+    },
+    {
+      "kind": "debug",
+      "unit": "MonitorControl",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "xcode",
+        "type": "ProfileAction"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "MonitorControl.xcodeproj/xcshareddata/xcschemes/MonitorControl.xcscheme:63",
+      "has": "ProfileAction",
+      "what": "Builds the app and profiles it with Instruments.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "MonitorControl",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "xcode",
+        "type": "AnalyzeAction"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "MonitorControl.xcodeproj/xcshareddata/xcschemes/MonitorControl.xcscheme:80",
+      "has": "AnalyzeAction",
+      "what": "Runs the static analyser of Xcode on the sources.",
+      "in_daodan": "not measured"
     }
   ],
-  "environment": [],
+  "environment": [
+    {
+      "name": "PATH",
+      "secret": false,
+      "units": [
+        "MonitorControl"
+      ],
+      "used_for": [
+        "builds",
+        "starts",
+        "debug"
+      ],
+      "read_in": [
+        "MonitorControl.xcodeproj/project.pbxproj:543",
+        "MonitorControl.xcodeproj/project.pbxproj:615"
+      ],
+      "required": false,
+      "feature": "SwiftFormat and SwiftLint build phases",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "MonitorControl.xcodeproj/project.pbxproj:543",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "MonitorControl.xcodeproj/project.pbxproj:615",
+          "how": "reference"
+        }
+      ],
+      "what": "Folders where the two build phases look for swiftformat and swiftlint, with /opt/homebrew/bin added at the end; a missing tool only prints a warning."
+    },
+    {
+      "name": "PROJECT_DIR",
+      "secret": false,
+      "units": [
+        "MonitorControlHelper"
+      ],
+      "used_for": [
+        "builds",
+        "starts",
+        "debug"
+      ],
+      "read_in": [
+        "MonitorControl.xcodeproj/project.pbxproj:562"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "Project folder, given by Xcode to every shell build phase; Increase Build Number compares its files with the helper Info.plist. No file of the project sets it."
+    },
+    {
+      "name": "INFOPLIST_FILE",
+      "secret": false,
+      "units": [
+        "MonitorControlHelper"
+      ],
+      "used_for": [
+        "builds",
+        "starts",
+        "debug"
+      ],
+      "read_in": [
+        "MonitorControl.xcodeproj/project.pbxproj:562",
+        "MonitorControl.xcodeproj/project.pbxproj:581"
+      ],
+      "required": true,
+      "default_in": "MonitorControl.xcodeproj/project.pbxproj:959",
+      "set_in": [],
+      "what": "Build setting of the helper target (959 Debug, 990 Release) that Xcode passes to its shell phases: the helper Info.plist they rewrite; with the word Helper removed it names the Info.plist of the app."
+    }
+  ],
   "logins": [],
   "gaps": [
     {
@@ -268,7 +535,7 @@
       "class": "no_debug",
       "unit": "MonitorControlHelper",
       "what": "no debug command for the login helper",
-      "why": "no scheme launches MonitorControlHelper: the only shared scheme's LaunchAction runs MonitorControl.app (MonitorControl.xcodeproj/xcshareddata/xcschemes/MonitorControl.xcscheme:42, 58)"
+      "why": "no scheme launches MonitorControlHelper: the only shared scheme's LaunchAction runs MonitorControl.app (MonitorControl.xcodeproj/xcshareddata/xcschemes/MonitorControl.xcscheme:42, 57)"
     },
     {
       "class": "no_ui_tests",
@@ -291,20 +558,20 @@
     {
       "class": "other_kind",
       "unit": "MonitorControl",
-      "what": "SwiftFormat and SwiftLint build phases (project.pbxproj:543, 615), the skipped BartyCrouch localization phase (project.pbxproj:600), the build-number and version-sync phases (project.pbxproj:562, 581), and the end-user install brew install --cask monitorcontrol (README.md:31)",
-      "why": "formatting, linting, localization, version bookkeeping and distribution installs are none of the five command kinds"
+      "what": "The BartyCrouch build phase",
+      "why": "It only prints that the localization step is skipped; its commands are comments (MonitorControl.xcodeproj/project.pbxproj:600)."
     },
     {
       "class": "not_established",
       "unit": "MonitorControl",
-      "what": "a signed local build, and any run in a Linux container",
-      "why": "the app needs Xcode on macOS, links private frameworks from /System/Library/PrivateFrameworks (project.pbxproj:134) and signs Debug with Apple Development for the project's team (project.pbxproj:874); DDC control needs real displays"
+      "what": "whether the app builds and works with the project's signing settings replaced or switched off, for a developer outside the project's Apple team, and any run in a Linux container",
+      "why": "project.pbxproj:874 and 879 (app Debug) fix automatic signing with Apple Development for the project's team, and README.md:120 only says to open the project in Xcode; the app links private macOS frameworks (project.pbxproj:134, 135, 168) and DDC control needs real displays, so only a run on macOS can tell"
     },
     {
       "class": "outside_repository",
       "unit": "MonitorControl",
       "what": "release signing, notarization, DMG packaging and publishing of the Sparkle appcast at https://monitorcontrol.app/appcast2.xml",
-      "why": "no release workflow, archive script or appcast generator is committed; MonitorControl/Info.plist:36 points at the external feed and .github holds no workflows"
+      "why": "no release workflow, export options, DMG script or appcast generator is committed, and .github holds no workflows; README.md:29 and MonitorControl/Info.plist:36 show only where the results are found"
     }
   ]
 }

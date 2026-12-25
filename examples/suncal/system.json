@@ -1,0 +1,1778 @@
+{
+  "case": "suncal",
+  "root": "suncal-1c3bb684-git",
+  "scope": "sistema",
+  "commit": "1c3bb6846ccf9eb62ef3337230da72b551716fa5",
+  "made": "2026-12-25",
+  "nodes": [
+    {
+      "name": "Suncal",
+      "type": "altro",
+      "members": [
+        "."
+      ],
+      "what": "Sandia Uncertainty Calculator (SUNCAL): metrology library, five command-line tools, and PyQt6 desktop application for GUM and Monte Carlo uncertainty propagation, curve fitting, decision risk, calibration intervals, R&R ANOVA, and end-to-end MQA.",
+      "proof": [
+        {
+          "at": "setup.cfg:2",
+          "has": "name = suncal"
+        },
+        {
+          "at": "suncal/__init__.py:10",
+          "has": "from .version import __version__, __date__"
+        }
+      ]
+    },
+    {
+      "name": "Desktop GUI",
+      "type": "applicazione",
+      "inside": "Suncal",
+      "on": [
+        "Desktop computer"
+      ],
+      "members": [
+        "suncal/gui"
+      ],
+      "what": "PyQt6 desktop application launched via suncalui or python -m suncal.gui, hosting calculation pages, project management, tool dialogs, preferences, inline help, and report export.",
+      "proof": [
+        {
+          "at": "suncal/gui/__main__.py:83",
+          "has": "mainwindow.show()"
+        },
+        {
+          "at": "suncal/gui/gui_main.py:205",
+          "has": "class MainGUI(QtWidgets.QMainWindow):"
+        }
+      ]
+    },
+    {
+      "name": "Main window",
+      "type": "schermata",
+      "inside": "Desktop GUI",
+      "on": [
+        "Desktop computer"
+      ],
+      "members": [
+        "suncal/gui/__main__.py",
+        "suncal/gui/gui_main.py",
+        "suncal/gui/gui_common.py",
+        "suncal/gui/gui_styles.py",
+        "suncal/gui/gui_math.py",
+        "suncal/gui/page_about.py",
+        "suncal/gui/help_strings",
+        "suncal/gui/icons",
+        "suncal/gui/licenses.py"
+      ],
+      "what": "QMainWindow shell with startup splash screen (under python -m suncal.gui), component picker, Project/Tools/Window/Help menus, dockable project tree, inline help dock, and About dialog.",
+      "proof": [
+        {
+          "at": "suncal/gui/gui_main.py:205",
+          "has": "class MainGUI(QtWidgets.QMainWindow):"
+        },
+        {
+          "at": "suncal/gui/gui_main.py:129",
+          "has": "class InsertCalcWidget(QtWidgets.QWidget):"
+        }
+      ]
+    },
+    {
+      "name": "Calculation workspaces",
+      "type": "schermata",
+      "inside": "Desktop GUI",
+      "on": [
+        "Desktop computer"
+      ],
+      "members": [
+        "suncal/gui/page_uncert.py",
+        "suncal/gui/page_uncert_input.py",
+        "suncal/gui/page_uncert_output.py",
+        "suncal/gui/page_wizard.py",
+        "suncal/gui/page_reverse.py",
+        "suncal/gui/page_sweep.py",
+        "suncal/gui/page_curvefit.py",
+        "suncal/gui/page_dataset.py",
+        "suncal/gui/page_risk.py",
+        "suncal/gui/page_guardband.py",
+        "suncal/gui/page_interval.py",
+        "suncal/gui/page_mqa.py",
+        "suncal/gui/page_meassys.py",
+        "suncal/gui/page_measys_curve.py",
+        "suncal/gui/page_distexplore.py",
+        "suncal/gui/page_typea.py",
+        "suncal/gui/page_dataimport.py",
+        "suncal/gui/delegates.py",
+        "suncal/gui/widgets"
+      ],
+      "what": "Interactive GUI pages and custom widgets for Uncertainty Propagation, Wizard, Reverse, Sweep, Curve Fit, R&R Data, Decision Risk, Calibration Intervals, End-to-end MQA, All-in-one Measurement System, and Distribution Explorer.",
+      "proof": [
+        {
+          "at": "suncal/gui/page_uncert.py:14",
+          "has": "class UncertPropWidget(QtWidgets.QWidget):"
+        },
+        {
+          "at": "suncal/gui/page_curvefit.py:1345",
+          "has": "class CurveFitWidget(QtWidgets.QWidget):"
+        },
+        {
+          "at": "suncal/gui/page_mqa.py:1095",
+          "has": "class MqaWidget(QtWidgets.QWidget):"
+        }
+      ]
+    },
+    {
+      "name": "Preferences dialog",
+      "type": "schermata",
+      "inside": "Desktop GUI",
+      "on": [
+        "Desktop computer"
+      ],
+      "members": [
+        "suncal/gui/page_settings.py",
+        "suncal/gui/gui_settings.py"
+      ],
+      "what": "Settings dialog editing significant figures, number format, Matplotlib plot styles, report format, Pandoc and pdfLaTeX paths, custom Pint unit definitions, enabled distributions, and Monte Carlo defaults.",
+      "proof": [
+        {
+          "at": "suncal/gui/page_settings.py:284",
+          "has": "class PgSettingsDlg(QtWidgets.QDialog):"
+        },
+        {
+          "at": "suncal/gui/gui_settings.py:23",
+          "has": "class Settings:"
+        }
+      ]
+    },
+    {
+      "name": "Utility tool dialogs",
+      "type": "schermata",
+      "inside": "Desktop GUI",
+      "on": [
+        "Desktop computer"
+      ],
+      "members": [
+        "suncal/gui/tool_units.py",
+        "suncal/gui/tool_ttable.py",
+        "suncal/gui/tool_risk.py",
+        "suncal/gui/tool_riskcurves.py"
+      ],
+      "what": "Standalone modal/modeless utility dialogs opened from the Tools menu: Units Converter, Student-t/k Table calculator, Basic Risk Calculator, and Risk Curves sweeper.",
+      "proof": [
+        {
+          "at": "suncal/gui/tool_units.py:18",
+          "has": "class UnitsConverter(QtWidgets.QDialog):"
+        },
+        {
+          "at": "suncal/gui/tool_ttable.py:14",
+          "has": "class TTableDialog(QtWidgets.QDialog):"
+        }
+      ]
+    },
+    {
+      "name": "CSV data importer",
+      "type": "schermata",
+      "inside": "Desktop GUI",
+      "on": [
+        "Desktop computer"
+      ],
+      "members": [
+        "suncal/gui/page_csvload.py"
+      ],
+      "what": "Dialog that sniffs CSV files or clipboard text, displays rows in a table, lets the user select and transpose ranges, parses floats or dates, and returns column arrays.",
+      "proof": [
+        {
+          "at": "suncal/gui/page_csvload.py:28",
+          "has": "class SelectCSVData(QtWidgets.QDialog):"
+        },
+        {
+          "at": "suncal/gui/page_csvload.py:71",
+          "has": "reader = csv.reader(csvfile, dialect)"
+        }
+      ]
+    },
+    {
+      "name": "Command-line interface",
+      "type": "funzionalità",
+      "inside": "Suncal",
+      "on": [
+        "Desktop computer"
+      ],
+      "members": [
+        "suncal/__main__.py"
+      ],
+      "what": "Five argparse CLI commands declared in setup.cfg: suncal (uncertainty propagation), suncalf (YAML project batch runner, also python -m suncal), suncalrev (reverse uncertainty), suncalrisk (risk analysis), and suncalfit (curve fit).",
+      "proof": [
+        {
+          "at": "setup.cfg:47",
+          "has": "console_scripts ="
+        },
+        {
+          "at": "suncal/__main__.py:33",
+          "has": "def main_setup(args=None):"
+        },
+        {
+          "at": "suncal/__main__.py:77",
+          "has": "def main_unc(args=None):"
+        }
+      ]
+    },
+    {
+      "name": "Project serializer",
+      "type": "funzionalità",
+      "inside": "Suncal",
+      "members": [
+        "suncal/project"
+      ],
+      "what": "Project container and typed component wrappers that serialize and deserialize multi-calculation Suncal YAML files (with custom !quantity YAML tags), run calculations, and export Monte Carlo samples.",
+      "proof": [
+        {
+          "at": "suncal/project/project.py:23",
+          "has": "class Project:"
+        },
+        {
+          "at": "suncal/project/project.py:129",
+          "has": "def from_configfile(cls, fname):"
+        },
+        {
+          "at": "suncal/project/project.py:115",
+          "has": "def save_config(self, fname):"
+        }
+      ]
+    },
+    {
+      "name": "Metrology computation engine",
+      "type": "funzionalità",
+      "inside": "Suncal",
+      "members": [
+        "suncal/__init__.py",
+        "suncal/version.py",
+        "suncal/uncertainty",
+        "suncal/reverse",
+        "suncal/sweep",
+        "suncal/curvefit",
+        "suncal/datasets",
+        "suncal/risk",
+        "suncal/intervals",
+        "suncal/mqa",
+        "suncal/meassys",
+        "suncal/distexplore",
+        "suncal/common/distributions.py",
+        "suncal/common/limit.py",
+        "suncal/common/matrix.py",
+        "suncal/common/multivariate_t.py",
+        "suncal/common/plotting.py",
+        "suncal/common/ttable.py",
+        "suncal/common/unitmgr.py",
+        "suncal/common/uparser.py"
+      ],
+      "what": "Core scientific computation library implementing symbolic/numeric GUM propagation, Monte Carlo simulation, reverse and sweep calculations, curve fitting and waveform features, R&R ANOVA, risk/guardbanding, NCSLI RP-1 calibration intervals, RP-19 MQA, measurement systems, and Pint unit management.",
+      "proof": [
+        {
+          "at": "suncal/uncertainty/model.py:71",
+          "has": "class Model(ModelBase):"
+        },
+        {
+          "at": "suncal/risk/risk_model.py:156",
+          "has": "class RiskModel:"
+        },
+        {
+          "at": "suncal/curvefit/curvefit_model.py:35",
+          "has": "class CurveFit:"
+        }
+      ]
+    },
+    {
+      "name": "Report renderer and exporter",
+      "type": "funzionalità",
+      "inside": "Suncal",
+      "members": [
+        "suncal/common/report.py",
+        "suncal/common/reporter.py",
+        "suncal/common/style"
+      ],
+      "what": "Formats calculation results, equations, units, and Matplotlib plots into Markdown, plain text, standalone HTML (with Matplotlib SVG/PNG or MathJax script), LaTeX, and Pandoc-converted ODT, DOCX, and PDF documents.",
+      "proof": [
+        {
+          "at": "suncal/common/report.py:765",
+          "has": "class Report:"
+        },
+        {
+          "at": "suncal/common/report.py:1133",
+          "has": "p = subprocess.Popen([pandoc_path, '-o', fname]"
+        }
+      ]
+    },
+    {
+      "name": "Packaging and manual build",
+      "type": "altro",
+      "inside": "Suncal",
+      "members": [
+        "pyproject.toml",
+        "setup.cfg",
+        "MANIFEST.in",
+        "environment.yaml",
+        "buildexe.bat",
+        "buildapp.sh",
+        "installer.iss",
+        "uncertmac.spec",
+        "uncertwin.spec",
+        "uncertwinonefile.spec",
+        "winexe_version_info.txt",
+        "suncal/gui/gen_licenses.py",
+        "doc/Manual/buildman.sh"
+      ],
+      "what": "Build and distribution scripts: setuptools package configuration, Conda environment for Windows Nuitka builds, Inno Setup installer, legacy macOS/Windows PyInstaller specs, third-party license generator, and Pandoc PDF manual builder.",
+      "proof": [
+        {
+          "at": "buildexe.bat:5",
+          "has": "python -m nuitka suncal\\gui"
+        },
+        {
+          "at": "buildapp.sh:17",
+          "has": "pyinstaller uncertmac.spec"
+        },
+        {
+          "at": "doc/Manual/buildman.sh:6",
+          "has": "pandoc manual.md"
+        }
+      ]
+    },
+    {
+      "name": "Test suite",
+      "type": "altro",
+      "inside": "Suncal",
+      "members": [
+        "test"
+      ],
+      "what": "Pytest test suite covering CLI entry points, uncertainty models, complex models, implicit models, curve fits, datasets, distributions, intervals, MQA, risk, sweeps, parser safety, reports, units, and GUI QSettings.",
+      "proof": [
+        {
+          "at": "test/readme.md:5",
+          "has": "`py.test`"
+        },
+        {
+          "at": "test/test_cli.py:14",
+          "has": "def test_file(capsys):"
+        }
+      ]
+    },
+    {
+      "name": "GUI preferences file",
+      "type": "filesystem",
+      "inside": "Desktop GUI",
+      "members": [
+        "store:settings/SandiaUncertCalc.ini"
+      ],
+      "what": "User-scoped Qt QSettings INI file ($APPDATA$/SandiaPSL/SandiaUncertCalc.ini on Windows, ~/.config/SandiaPSL/SandiaUncertCalc.ini on macOS/Linux) storing GUI preferences, plot styles, custom units, and Pandoc/pdfLaTeX paths.",
+      "proof": [
+        {
+          "at": "suncal/gui/gui_settings.py:24",
+          "has": "_settings = QtCore.QSettings(QtCore.QSettings.Format.IniFormat,"
+        }
+      ]
+    },
+    {
+      "name": "Project YAML files",
+      "type": "filesystem",
+      "inside": "Suncal",
+      "members": [
+        "store:filesystem/project_yaml"
+      ],
+      "what": "User-selected Suncal project and calculation configuration YAML files loaded and saved by the GUI and processed by suncalf.",
+      "proof": [
+        {
+          "at": "suncal/project/project.py:125",
+          "has": "with open(fname, 'w', encoding='utf-8') as f:"
+        },
+        {
+          "at": "suncal/project/project.py:142",
+          "has": "with open(fname, 'r', encoding='utf-8') as fobj:"
+        }
+      ]
+    },
+    {
+      "name": "Measurement data files",
+      "type": "filesystem",
+      "inside": "Suncal",
+      "members": [
+        "store:filesystem/data_files"
+      ],
+      "what": "User-selected CSV/text measurement tables, curve fit exports, Monte Carlo sample CSV/NPZ exports, and MQA equipment YAML libraries.",
+      "proof": [
+        {
+          "at": "suncal/gui/page_csvload.py:64",
+          "has": "csvfile = open(fname, 'r', encoding='utf-8')"
+        },
+        {
+          "at": "suncal/project/proj_uncert.py:143",
+          "has": "np.savetxt(fname, csv, delimiter=', '"
+        }
+      ]
+    },
+    {
+      "name": "Exported reports",
+      "type": "filesystem",
+      "inside": "Suncal",
+      "members": [
+        "store:filesystem/report_files"
+      ],
+      "what": "User-chosen HTML, Markdown, LaTeX, ODT, DOCX, or PDF report files written by the GUI save dialog or CLI -o option.",
+      "proof": [
+        {
+          "at": "suncal/common/report.py:1120",
+          "has": "with open(fname, 'w', encoding='utf-8') as f:"
+        },
+        {
+          "at": "suncal/__main__.py:29",
+          "has": "with open(outfile, 'w') as f:"
+        }
+      ]
+    },
+    {
+      "name": "Bundled user manual",
+      "type": "filesystem",
+      "inside": "Desktop GUI",
+      "members": [
+        "suncal/gui/SUNCALmanual.pdf",
+        "store:filesystem/manual_pdf"
+      ],
+      "what": "Packaged PDF user manual shipped inside suncal/gui/ and opened from the Help menu via QDesktopServices.",
+      "proof": [
+        {
+          "at": "suncal/gui/gui_main.py:549",
+          "has": "filename = gui_common.resource_path('SUNCALmanual.pdf')"
+        }
+      ]
+    },
+    {
+      "name": "Metrologist user",
+      "type": "attore",
+      "position": "external",
+      "evidence": [
+        "suncal/gui/gui_main.py:205",
+        "suncal/__main__.py:33"
+      ],
+      "what": "Engineer or metrologist who builds uncertainty models, runs CLI batch calculations or interactive GUI analyses, and exports reports.",
+      "proof": [
+        {
+          "at": "suncal/gui/page_uncert_input.py:1283",
+          "has": "self.btnCalc.clicked.connect(self.calculate)"
+        },
+        {
+          "at": "suncal/__main__.py:35",
+          "has": "parser = argparse.ArgumentParser(prog='suncalf'"
+        }
+      ]
+    },
+    {
+      "name": "Developer",
+      "type": "attore",
+      "position": "external",
+      "evidence": [
+        "buildexe.bat:5",
+        "buildapp.sh:17",
+        "test/readme.md:5"
+      ],
+      "what": "Maintainer who runs pytest, regenerates licenses.py, builds the PDF manual, and packages Windows/macOS standalone executables.",
+      "proof": [
+        {
+          "at": "test/readme.md:5",
+          "has": "`py.test`"
+        },
+        {
+          "at": "buildexe.bat:2",
+          "has": "python suncal/gui/gen_licenses.py"
+        }
+      ]
+    },
+    {
+      "name": "Desktop computer",
+      "type": "dispositivo",
+      "position": "external",
+      "evidence": [
+        "setup.cfg:24",
+        "suncal/gui/__main__.py:17",
+        "suncal/gui/gui_settings.py:5"
+      ],
+      "what": "Windows, macOS, or Linux workstation running the PyQt6 desktop GUI and CLI commands.",
+      "proof": [
+        {
+          "at": "setup.cfg:24",
+          "has": "Operating System :: OS Independent"
+        }
+      ]
+    },
+    {
+      "name": "Pandoc",
+      "type": "altro",
+      "position": "external",
+      "family": "provider",
+      "role": "document converter for ODT, DOCX, LaTeX, and PDF reports and manual build",
+      "mode": "local subprocess discovered on PATH or configured in Preferences",
+      "evidence": [
+        "suncal/common/report.py:24",
+        "suncal/common/report.py:1133",
+        "doc/Manual/buildman.sh:6"
+      ],
+      "what": "Optional external Pandoc executable invoked via subprocess.Popen to convert Markdown reports to ODT, DOCX, LaTeX, and PDF, and used by buildman.sh to compile the manual.",
+      "proof": [
+        {
+          "at": "suncal/common/report.py:24",
+          "has": "pandoc_path = shutil.which('pandoc')"
+        },
+        {
+          "at": "suncal/common/report.py:1133",
+          "has": "p = subprocess.Popen([pandoc_path, '-o', fname]"
+        }
+      ]
+    },
+    {
+      "name": "pdfLaTeX",
+      "type": "altro",
+      "position": "external",
+      "family": "provider",
+      "role": "PDF typesetting engine passed to Pandoc for PDF report export",
+      "mode": "local executable path passed as --pdf-engine to Pandoc",
+      "evidence": [
+        "suncal/common/report.py:23",
+        "suncal/common/report.py:1212"
+      ],
+      "what": "Optional external pdfLaTeX installation discovered on PATH or /Library/TeX/texbin/pdflatex and passed to Pandoc via --pdf-engine when exporting PDF reports.",
+      "proof": [
+        {
+          "at": "suncal/common/report.py:23",
+          "has": "latex_path = shutil.which('pdflatex')"
+        },
+        {
+          "at": "suncal/common/report.py:1212",
+          "has": "p = subprocess.Popen([pandoc_path, '-o', fname, f'--pdf-engine={latex_path}']"
+        }
+      ]
+    },
+    {
+      "name": "System clipboard",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "desktop clipboard for copying and pasting tabular measurement data",
+      "mode": "Qt QApplication.clipboard() API",
+      "evidence": [
+        "suncal/gui/widgets/table.py:148",
+        "suncal/gui/widgets/table.py:221",
+        "suncal/gui/page_csvload.py:61"
+      ],
+      "what": "Operating system clipboard read when pasting data tables or importing CSV text and written when copying table cells.",
+      "proof": [
+        {
+          "at": "suncal/gui/widgets/table.py:221",
+          "has": "clipboard.setText(text, mode=clipboard.Mode.Clipboard)"
+        },
+        {
+          "at": "suncal/gui/page_csvload.py:61",
+          "has": "rawcsv = QtWidgets.QApplication.instance().clipboard().text()"
+        }
+      ]
+    },
+    {
+      "name": "Default desktop programs",
+      "type": "applicazione",
+      "position": "external",
+      "family": "provider",
+      "role": "system PDF viewer opening the bundled SUNCAL user manual",
+      "mode": "Qt QDesktopServices.openUrl on file:/ URI",
+      "evidence": [
+        "suncal/gui/gui_main.py:550"
+      ],
+      "what": "Operating system default handler launched by Help -> User Manual to display SUNCALmanual.pdf.",
+      "proof": [
+        {
+          "at": "suncal/gui/gui_main.py:550",
+          "has": "QtGui.QDesktopServices.openUrl(QtCore.QUrl(r'file:/' + filename))"
+        }
+      ]
+    },
+    {
+      "name": "jsDelivr",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "jsdelivr",
+      "family": "provider",
+      "role": "CDN delivering MathJax 3 for client-side equation rendering in exported HTML reports",
+      "mode": "script src URL embedded in generated HTML when mathfmt is latex",
+      "evidence": [
+        "suncal/common/report.py:48"
+      ],
+      "what": "Public CDN URL https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js embedded in HTML reports when MathJax rendering is chosen.",
+      "proof": [
+        {
+          "at": "suncal/common/report.py:48",
+          "has": "src=\"https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js\">"
+        }
+      ]
+    },
+    {
+      "name": "PyPI",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "pypi",
+      "family": "provider",
+      "role": "Python package index for installing suncal and its dependencies",
+      "mode": "pip install",
+      "evidence": [
+        "README.md:30",
+        "doc/Manual/manual.md:714"
+      ],
+      "what": "Python package repository from which users install suncal and build environments install pint, nuitka, and pip-licenses.",
+      "proof": [
+        {
+          "at": "README.md:30",
+          "has": "pip install suncal"
+        }
+      ]
+    },
+    {
+      "name": "GitHub",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github",
+      "family": "provider",
+      "role": "source code repository hosting",
+      "mode": "HTTPS repository URL in package metadata",
+      "evidence": [
+        "setup.cfg:14"
+      ],
+      "what": "Hosts the sandialabs/suncal source repository referenced in setup.cfg project_urls.",
+      "proof": [
+        {
+          "at": "setup.cfg:14",
+          "has": "Source Code = https://github.com/sandialabs/suncal"
+        }
+      ]
+    },
+    {
+      "name": "Github Pages",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github.pages",
+      "family": "provider",
+      "role": "documentation and pre-built executable download site",
+      "mode": "HTTPS URLs in package metadata, installer, README, and HTML report footer",
+      "evidence": [
+        "setup.cfg:6",
+        "README.md:59",
+        "suncal/common/report.py:1118"
+      ],
+      "what": "Hosts https://sandialabs.github.io/suncal/ and https://sandiapsl.github.io documentation and executable downloads, linked in exported HTML report footers.",
+      "proof": [
+        {
+          "at": "setup.cfg:6",
+          "has": "url = https://sandialabs.github.io/suncal/"
+        },
+        {
+          "at": "suncal/common/report.py:1118",
+          "has": "https://sandiapsl.github.io"
+        }
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "name": "Interactive GUI uncertainty calculation",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "ui_ux"
+      ],
+      "nodes": [
+        "Metrologist user",
+        "Main window",
+        "Calculation workspaces",
+        "Project serializer",
+        "Metrology computation engine",
+        "Report renderer and exporter",
+        "GUI preferences file",
+        "Measurement data files"
+      ],
+      "entries": [
+        {
+          "node": "Main window",
+          "kind": "controllo dell'interfaccia",
+          "what": "Select Uncertainty Propagation on InsertCalcWidget or Project -> Insert menu"
+        },
+        {
+          "node": "Calculation workspaces",
+          "kind": "controllo dell'interfaccia",
+          "what": "Click Calculate button on PageInput"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Calculation workspaces",
+          "kind": "shown value",
+          "what": "PageOutput displays GUM and Monte Carlo tables, plots, derivations, and warnings"
+        },
+        {
+          "node": "Measurement data files",
+          "kind": "state change",
+          "what": "Optional Monte Carlo sample export written to CSV or compressed NPZ"
+        }
+      ],
+      "arrows": [
+        {
+          "id": "open_uncert",
+          "from": "Metrologist user",
+          "to": "Main window",
+          "data": "selection of Uncertainty Propagation component",
+          "kind": "attiva",
+          "cite": "suncal/gui/gui_main.py:146",
+          "has": "self.btnUnc.clicked.connect(lambda x: self.newcomp.emit('uncertainty'))",
+          "next": [
+            {
+              "to": "read_mc_defaults",
+              "cite": "suncal/gui/gui_main.py:393",
+              "has": "item.seed = gui_settings.randomseed"
+            }
+          ]
+        },
+        {
+          "id": "read_mc_defaults",
+          "from": "GUI preferences file",
+          "to": "Main window",
+          "data": "default Monte Carlo sample count and random seed",
+          "kind": "legge",
+          "cite": "suncal/gui/gui_main.py:394",
+          "has": "item.nsamples = gui_settings.samples",
+          "next": [
+            {
+              "to": "attach_workspace",
+              "cite": "suncal/gui/gui_main.py:396",
+              "has": "widget = page_uncert.UncertPropWidget(item)"
+            }
+          ]
+        },
+        {
+          "id": "attach_workspace",
+          "from": "Main window",
+          "to": "Calculation workspaces",
+          "data": "new ProjectUncert component bound to UncertPropWidget",
+          "kind": "chiama",
+          "cite": "suncal/gui/gui_main.py:396",
+          "has": "widget = page_uncert.UncertPropWidget(item)",
+          "next": [
+            {
+              "to": "click_calc",
+              "cite": "suncal/gui/page_uncert.py:76",
+              "has": "self.pginput.calculate.connect(self.calculate)"
+            }
+          ]
+        },
+        {
+          "id": "click_calc",
+          "from": "Metrologist user",
+          "to": "Calculation workspaces",
+          "data": "measurement functions, variable values, uncertainties, and Calculate click",
+          "kind": "attiva",
+          "cite": "suncal/gui/page_uncert_input.py:1283",
+          "has": "self.btnCalc.clicked.connect(self.calculate)",
+          "next": [
+            {
+              "to": "run_component",
+              "cite": "suncal/gui/page_uncert.py:178",
+              "has": "result = self.component.calculate(mc=not self.pginput.symbolicmode)"
+            }
+          ]
+        },
+        {
+          "id": "run_component",
+          "from": "Calculation workspaces",
+          "to": "Project serializer",
+          "data": "configuration dictionary loaded into ProjectUncert and calculate() invoked",
+          "kind": "chiama",
+          "cite": "suncal/gui/page_uncert.py:178",
+          "has": "result = self.component.calculate(mc=not self.pginput.symbolicmode)",
+          "next": [
+            {
+              "to": "run_engine",
+              "cite": "suncal/project/proj_uncert.py:97",
+              "has": "gumresult = self.model.calculate_gum()"
+            }
+          ]
+        },
+        {
+          "id": "run_engine",
+          "from": "Project serializer",
+          "to": "Metrology computation engine",
+          "data": "GUM propagation and optional Monte Carlo sampling on Model",
+          "kind": "chiama",
+          "cite": "suncal/project/proj_uncert.py:97",
+          "has": "gumresult = self.model.calculate_gum()",
+          "next": [
+            {
+              "to": "return_results",
+              "cite": "suncal/project/proj_uncert.py:105",
+              "has": "return self._result"
+            }
+          ]
+        },
+        {
+          "id": "return_results",
+          "from": "Metrology computation engine",
+          "to": "Calculation workspaces",
+          "data": "UncertaintyResults with GUM and Monte Carlo estimates",
+          "kind": "trasferisce",
+          "cite": "suncal/gui/page_uncert.py:194",
+          "has": "self.pgoutput.update(result, symonly=self.pginput.symbolicmode)",
+          "next": [
+            {
+              "to": "format_output",
+              "cite": "suncal/gui/page_uncert.py:195",
+              "has": "self.pgoutput.outputupdate()"
+            }
+          ]
+        },
+        {
+          "id": "format_output",
+          "from": "Calculation workspaces",
+          "to": "Report renderer and exporter",
+          "data": "report tables, equations, and plots rendered to Markdown/HTML",
+          "kind": "chiama",
+          "cite": "suncal/gui/page_uncert_output.py:520",
+          "has": "r.append(self.result.report.expanded(shortest=shortest, **kconf))",
+          "next": [
+            {
+              "to": "show_output",
+              "cite": "suncal/gui/widgets/mkdown.py:104",
+              "has": "self.insertHtml(html)"
+            }
+          ]
+        },
+        {
+          "id": "show_output",
+          "from": "Calculation workspaces",
+          "to": "Metrologist user",
+          "data": "rendered uncertainty report, equations, and plots in PageOutput",
+          "kind": "trasferisce",
+          "cite": "suncal/gui/widgets/mkdown.py:104",
+          "has": "self.insertHtml(html)",
+          "next": [
+            {
+              "to": "save_samples",
+              "when": "user chooses Save Monte Carlo Samples (CSV or NPZ)",
+              "cite": "suncal/gui/page_uncert.py:217",
+              "has": "self.component.save_samples_csv(fname)"
+            }
+          ]
+        },
+        {
+          "id": "save_samples",
+          "from": "Project serializer",
+          "to": "Measurement data files",
+          "data": "Monte Carlo input and output sample arrays written as CSV or NPZ",
+          "kind": "scrive",
+          "cite": "suncal/project/proj_uncert.py:143",
+          "has": "np.savetxt(fname, csv, delimiter=', ', fmt='%.8e', header=', '.join(hdr))",
+          "next": []
+        }
+      ]
+    },
+    {
+      "name": "CLI calculation and report generation",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "dati"
+      ],
+      "nodes": [
+        "Metrologist user",
+        "Command-line interface",
+        "Project YAML files",
+        "Project serializer",
+        "Metrology computation engine",
+        "Report renderer and exporter",
+        "Pandoc",
+        "pdfLaTeX",
+        "Exported reports"
+      ],
+      "entries": [
+        {
+          "node": "Command-line interface",
+          "kind": "comando",
+          "what": "suncalf <file.yaml>, suncal, suncalrev, suncalrisk, or suncalfit invoked on the command line"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Exported reports",
+          "kind": "state change",
+          "what": "Report written to stdout or to a chosen txt, md, html, docx, odt, or pdf file"
+        }
+      ],
+      "arrows": [
+        {
+          "id": "cli_invoke",
+          "from": "Metrologist user",
+          "to": "Command-line interface",
+          "data": "CLI command arguments or YAML project file path",
+          "kind": "attiva",
+          "cite": "suncal/__main__.py:43",
+          "has": "args = parser.parse_args(args=args)",
+          "next": [
+            {
+              "to": "cli_load_yaml",
+              "when": "suncalf (or python -m suncal) runs on a YAML project file",
+              "cite": "suncal/__main__.py:45",
+              "has": "u = Project.from_configfile(args.filename)"
+            },
+            {
+              "to": "cli_direct_calc",
+              "else": true,
+              "cite": "suncal/__main__.py:130",
+              "has": "result = u.calculate()"
+            }
+          ]
+        },
+        {
+          "id": "cli_load_yaml",
+          "from": "Project YAML files",
+          "to": "Project serializer",
+          "data": "YAML project definition parsed into Project components",
+          "kind": "legge",
+          "cite": "suncal/project/project.py:149",
+          "has": "config = yaml.load(yml, Loader=yaml.Loader)",
+          "next": [
+            {
+              "to": "cli_run_project",
+              "cite": "suncal/__main__.py:46",
+              "has": "u.calculate()"
+            }
+          ]
+        },
+        {
+          "id": "cli_run_project",
+          "from": "Command-line interface",
+          "to": "Project serializer",
+          "data": "batch calculate() across all items in the loaded Project",
+          "kind": "chiama",
+          "cite": "suncal/__main__.py:46",
+          "has": "u.calculate()",
+          "next": [
+            {
+              "to": "cli_direct_calc",
+              "cite": "suncal/project/project.py:214",
+              "has": "r.append(item.calculate().report.summary())"
+            }
+          ]
+        },
+        {
+          "id": "cli_direct_calc",
+          "from": "Project serializer",
+          "to": "Metrology computation engine",
+          "data": "uncertainty, reverse, risk, or curve fit calculation",
+          "kind": "chiama",
+          "cite": "suncal/__main__.py:130",
+          "has": "result = u.calculate()",
+          "next": [
+            {
+              "to": "cli_format",
+              "cite": "suncal/__main__.py:67",
+              "has": "strreport = r.get_html(mathfmt='latex', figfmt='svg')"
+            }
+          ]
+        },
+        {
+          "id": "cli_format",
+          "from": "Command-line interface",
+          "to": "Report renderer and exporter",
+          "data": "requested output format (txt, md, html, docx, odt, or pdf)",
+          "kind": "chiama",
+          "cite": "suncal/__main__.py:61",
+          "has": "r.save_docx(args.o)",
+          "next": [
+            {
+              "to": "cli_pandoc",
+              "when": "output extension is docx, odt, or pdf",
+              "cite": "suncal/common/report.py:1155",
+              "has": "p = subprocess.Popen([pandoc_path, '-o', fname]"
+            },
+            {
+              "to": "cli_write_text",
+              "else": true,
+              "cite": "suncal/__main__.py:29",
+              "has": "with open(outfile, 'w') as f:"
+            }
+          ]
+        },
+        {
+          "id": "cli_pandoc",
+          "from": "Report renderer and exporter",
+          "to": "Pandoc",
+          "data": "Markdown report piped to Pandoc stdin",
+          "kind": "chiama",
+          "cite": "suncal/common/report.py:1212",
+          "has": "p = subprocess.Popen([pandoc_path, '-o', fname, f'--pdf-engine={latex_path}']",
+          "next": [
+            {
+              "to": "cli_pdflatex",
+              "when": "output format is pdf",
+              "cite": "suncal/common/report.py:1212",
+              "has": "--pdf-engine={latex_path}"
+            },
+            {
+              "to": "cli_write_pandoc",
+              "else": true,
+              "cite": "suncal/common/report.py:1133",
+              "has": "p = subprocess.Popen([pandoc_path, '-o', fname]"
+            }
+          ]
+        },
+        {
+          "id": "cli_pdflatex",
+          "from": "Pandoc",
+          "to": "pdfLaTeX",
+          "data": "LaTeX document typeset to PDF",
+          "kind": "chiama",
+          "cite": "suncal/common/report.py:1212",
+          "has": "--pdf-engine={latex_path}",
+          "next": [
+            {
+              "to": "cli_write_pandoc",
+              "cite": "suncal/common/report.py:1214",
+              "has": "_, err = p.communicate(md)"
+            }
+          ]
+        },
+        {
+          "id": "cli_write_pandoc",
+          "from": "Pandoc",
+          "to": "Exported reports",
+          "data": "converted DOCX, ODT, or PDF report file",
+          "kind": "scrive",
+          "cite": "suncal/common/report.py:1212",
+          "has": "p = subprocess.Popen([pandoc_path, '-o', fname",
+          "next": []
+        },
+        {
+          "id": "cli_write_text",
+          "from": "Command-line interface",
+          "to": "Exported reports",
+          "data": "plain text, Markdown, or HTML report written to output file or stdout",
+          "kind": "scrive",
+          "cite": "suncal/__main__.py:29",
+          "has": "with open(outfile, 'w') as f:",
+          "next": []
+        }
+      ]
+    },
+    {
+      "name": "GUI project open, save, and report export",
+      "area": "dati dell'utente",
+      "types": [
+        "funzionale",
+        "dati"
+      ],
+      "nodes": [
+        "Metrologist user",
+        "Main window",
+        "Project serializer",
+        "Project YAML files",
+        "Calculation workspaces",
+        "Report renderer and exporter",
+        "Pandoc",
+        "pdfLaTeX",
+        "jsDelivr",
+        "Exported reports"
+      ],
+      "entries": [
+        {
+          "node": "Main window",
+          "kind": "controllo dell'interfaccia",
+          "what": "Project -> Load project..., Save project..., or Save Project Report... (or CLI file path passed to python -m suncal.gui)"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Project YAML files",
+          "kind": "state change",
+          "what": "All project calculation components serialized to a YAML file"
+        },
+        {
+          "node": "Exported reports",
+          "kind": "state change",
+          "what": "Combined project report saved as HTML, Markdown, LaTeX, ODT, DOCX, or PDF"
+        }
+      ],
+      "arrows": [
+        {
+          "id": "gui_load_trigger",
+          "from": "Metrologist user",
+          "to": "Main window",
+          "data": "selected Suncal YAML file to open",
+          "kind": "attiva",
+          "cite": "suncal/gui/gui_main.py:643",
+          "has": "fname, self.openconfigfolder = QtWidgets.QFileDialog.getOpenFileName(",
+          "next": [
+            {
+              "to": "gui_load_yaml",
+              "cite": "suncal/gui/gui_main.py:653",
+              "has": "self.project = Project.from_configfile(fname)"
+            }
+          ]
+        },
+        {
+          "id": "gui_load_yaml",
+          "from": "Project YAML files",
+          "to": "Project serializer",
+          "data": "YAML component definitions read from disk",
+          "kind": "legge",
+          "cite": "suncal/project/project.py:142",
+          "has": "with open(fname, 'r', encoding='utf-8') as fobj:",
+          "next": [
+            {
+              "to": "gui_populate_pages",
+              "cite": "suncal/gui/gui_main.py:657",
+              "has": "self._add_widget(mode, item)"
+            }
+          ]
+        },
+        {
+          "id": "gui_populate_pages",
+          "from": "Main window",
+          "to": "Calculation workspaces",
+          "data": "restored calculation page widgets added to projstack",
+          "kind": "chiama",
+          "cite": "suncal/gui/gui_main.py:657",
+          "has": "self._add_widget(mode, item)",
+          "next": [
+            {
+              "to": "gui_save_yaml",
+              "when": "user clicks Project -> Save project...",
+              "cite": "suncal/gui/gui_main.py:585",
+              "has": "self.project.save_config(fname)"
+            },
+            {
+              "to": "gui_export_report",
+              "when": "user clicks Save Project Report... or page Save Report...",
+              "cite": "suncal/gui/gui_main.py:736",
+              "has": "widgets.savereport(r)"
+            }
+          ]
+        },
+        {
+          "id": "gui_save_yaml",
+          "from": "Project serializer",
+          "to": "Project YAML files",
+          "data": "serialized YAML configuration of all project components",
+          "kind": "scrive",
+          "cite": "suncal/project/project.py:125",
+          "has": "with open(fname, 'w', encoding='utf-8') as f:",
+          "next": []
+        },
+        {
+          "id": "gui_export_report",
+          "from": "Calculation workspaces",
+          "to": "Report renderer and exporter",
+          "data": "Report instance and user-selected format options from SaveReportOptions",
+          "kind": "chiama",
+          "cite": "suncal/gui/widgets/mkdown.py:262",
+          "has": "err = rpt.save_html(fname, mathfmt=setup.get('mathfmt')",
+          "next": [
+            {
+              "to": "gui_html_mathjax",
+              "when": "HTML format with MathJax math renderer is selected",
+              "cite": "suncal/common/report.py:1099",
+              "has": "css += MATHJAX_SCRIPT"
+            },
+            {
+              "to": "gui_pandoc_export",
+              "when": "LaTeX, DOCX, ODT, or PDF format is selected",
+              "cite": "suncal/gui/widgets/mkdown.py:268",
+              "has": "err = rpt.save_pdf(fname, **kargs)"
+            },
+            {
+              "to": "gui_write_direct",
+              "else": true,
+              "cite": "suncal/common/report.py:1120",
+              "has": "with open(fname, 'w', encoding='utf-8') as f:"
+            }
+          ]
+        },
+        {
+          "id": "gui_html_mathjax",
+          "from": "Report renderer and exporter",
+          "to": "jsDelivr",
+          "data": "MathJax 3 script reference embedded for browser rendering",
+          "kind": "usa",
+          "cite": "suncal/common/report.py:48",
+          "has": "src=\"https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js\">",
+          "next": [
+            {
+              "to": "gui_write_direct",
+              "cite": "suncal/common/report.py:1120",
+              "has": "with open(fname, 'w', encoding='utf-8') as f:"
+            }
+          ]
+        },
+        {
+          "id": "gui_write_direct",
+          "from": "Report renderer and exporter",
+          "to": "Exported reports",
+          "data": "standalone HTML or Markdown report written directly",
+          "kind": "scrive",
+          "cite": "suncal/common/report.py:1120",
+          "has": "with open(fname, 'w', encoding='utf-8') as f:",
+          "next": []
+        },
+        {
+          "id": "gui_pandoc_export",
+          "from": "Report renderer and exporter",
+          "to": "Pandoc",
+          "data": "Markdown report piped to Pandoc",
+          "kind": "chiama",
+          "cite": "suncal/common/report.py:1212",
+          "has": "p = subprocess.Popen([pandoc_path, '-o', fname, f'--pdf-engine={latex_path}']",
+          "next": [
+            {
+              "to": "gui_pdflatex_export",
+              "when": "PDF format is selected",
+              "cite": "suncal/common/report.py:1212",
+              "has": "--pdf-engine={latex_path}"
+            },
+            {
+              "to": "gui_write_pandoc",
+              "else": true,
+              "cite": "suncal/common/report.py:1133",
+              "has": "p = subprocess.Popen([pandoc_path, '-o', fname]"
+            }
+          ]
+        },
+        {
+          "id": "gui_pdflatex_export",
+          "from": "Pandoc",
+          "to": "pdfLaTeX",
+          "data": "typesetting of PDF report",
+          "kind": "chiama",
+          "cite": "suncal/common/report.py:1212",
+          "has": "--pdf-engine={latex_path}",
+          "next": [
+            {
+              "to": "gui_write_pandoc",
+              "cite": "suncal/common/report.py:1214",
+              "has": "_, err = p.communicate(md)"
+            }
+          ]
+        },
+        {
+          "id": "gui_write_pandoc",
+          "from": "Pandoc",
+          "to": "Exported reports",
+          "data": "generated TEX, DOCX, ODT, or PDF report file",
+          "kind": "scrive",
+          "cite": "suncal/common/report.py:1183",
+          "has": "p = subprocess.Popen([pandoc_path, '--extract-media', 'images', '-s', '-o', fname]",
+          "next": []
+        }
+      ]
+    },
+    {
+      "name": "Tabular data import and clipboard exchange",
+      "area": "dati dell'utente",
+      "types": [
+        "funzionale",
+        "dati"
+      ],
+      "nodes": [
+        "Metrologist user",
+        "Calculation workspaces",
+        "CSV data importer",
+        "Measurement data files",
+        "System clipboard"
+      ],
+      "entries": [
+        {
+          "node": "Calculation workspaces",
+          "kind": "controllo dell'interfaccia",
+          "what": "Import CSV file, Paste/Copy cells on data tables, or Import/Export MQA equipment YAML"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Calculation workspaces",
+          "kind": "shown value",
+          "what": "Curve fit, R&R dataset, Type A, interval, or MQA table populated with imported columns"
+        },
+        {
+          "node": "System clipboard",
+          "kind": "state change",
+          "what": "Selected table cells copied to clipboard as tab-separated text"
+        },
+        {
+          "node": "Measurement data files",
+          "kind": "state change",
+          "what": "Curve fit table or MQA equipment list saved to disk"
+        }
+      ],
+      "arrows": [
+        {
+          "id": "import_trigger",
+          "from": "Metrologist user",
+          "to": "Calculation workspaces",
+          "data": "CSV import request, clipboard paste/copy, or table/equipment export",
+          "kind": "attiva",
+          "cite": "suncal/gui/page_curvefit.py:761",
+          "has": "fname, _ = QtWidgets.QFileDialog.getOpenFileName(caption='CSV file to load')",
+          "next": [
+            {
+              "to": "open_csv_dialog",
+              "when": "user imports from CSV file or clipboard",
+              "cite": "suncal/gui/page_curvefit.py:763",
+              "has": "dlg = SelectCSVData(fname, parent=self)"
+            },
+            {
+              "to": "copy_clipboard",
+              "when": "user copies selected table cells",
+              "cite": "suncal/gui/widgets/table.py:221",
+              "has": "clipboard.setText(text, mode=clipboard.Mode.Clipboard)"
+            },
+            {
+              "to": "export_data",
+              "else": true,
+              "cite": "suncal/gui/page_curvefit.py:808",
+              "has": "np.savetxt(fname, data, header=', '.join(hdr), delimiter=', ')"
+            }
+          ]
+        },
+        {
+          "id": "open_csv_dialog",
+          "from": "Calculation workspaces",
+          "to": "CSV data importer",
+          "data": "selected CSV path or _clipboard_ marker",
+          "kind": "chiama",
+          "cite": "suncal/gui/page_dataset.py:462",
+          "has": "dlg = page_csvload.SelectCSVData(fname)",
+          "next": [
+            {
+              "to": "read_clipboard_csv",
+              "when": "source is _clipboard_",
+              "cite": "suncal/gui/page_csvload.py:61",
+              "has": "rawcsv = QtWidgets.QApplication.instance().clipboard().text()"
+            },
+            {
+              "to": "read_file_csv",
+              "else": true,
+              "cite": "suncal/gui/page_csvload.py:64",
+              "has": "csvfile = open(fname, 'r', encoding='utf-8')"
+            }
+          ]
+        },
+        {
+          "id": "read_clipboard_csv",
+          "from": "System clipboard",
+          "to": "CSV data importer",
+          "data": "raw clipboard text sniffed as CSV",
+          "kind": "legge",
+          "cite": "suncal/gui/page_csvload.py:61",
+          "has": "rawcsv = QtWidgets.QApplication.instance().clipboard().text()",
+          "next": [
+            {
+              "to": "return_csv_columns",
+              "cite": "suncal/gui/page_csvload.py:157",
+              "has": "def dataset(self):"
+            }
+          ]
+        },
+        {
+          "id": "read_file_csv",
+          "from": "Measurement data files",
+          "to": "CSV data importer",
+          "data": "CSV/text table rows read from file",
+          "kind": "legge",
+          "cite": "suncal/gui/page_csvload.py:64",
+          "has": "csvfile = open(fname, 'r', encoding='utf-8')",
+          "next": [
+            {
+              "to": "return_csv_columns",
+              "cite": "suncal/gui/page_csvload.py:157",
+              "has": "def dataset(self):"
+            }
+          ]
+        },
+        {
+          "id": "return_csv_columns",
+          "from": "CSV data importer",
+          "to": "Calculation workspaces",
+          "data": "parsed numeric or date columns with detected headers",
+          "kind": "trasferisce",
+          "cite": "suncal/gui/page_dataset.py:466",
+          "has": "dset = dlg.dataset().model",
+          "next": []
+        },
+        {
+          "id": "copy_clipboard",
+          "from": "Calculation workspaces",
+          "to": "System clipboard",
+          "data": "tab-delimited table cell selection",
+          "kind": "scrive",
+          "cite": "suncal/gui/widgets/table.py:221",
+          "has": "clipboard.setText(text, mode=clipboard.Mode.Clipboard)",
+          "next": []
+        },
+        {
+          "id": "export_data",
+          "from": "Calculation workspaces",
+          "to": "Measurement data files",
+          "data": "exported curve fit CSV or MQA equipment YAML",
+          "kind": "scrive",
+          "cite": "suncal/gui/widgets/equipment.py:324",
+          "has": "with open(fname, 'w', encoding='utf-8') as f:",
+          "next": []
+        }
+      ]
+    },
+    {
+      "name": "GUI preferences and help manual access",
+      "area": "dati dell'utente",
+      "types": [
+        "funzionale",
+        "ui_ux"
+      ],
+      "nodes": [
+        "Metrologist user",
+        "Main window",
+        "Preferences dialog",
+        "GUI preferences file",
+        "Metrology computation engine",
+        "Report renderer and exporter",
+        "Utility tool dialogs",
+        "Bundled user manual",
+        "Default desktop programs"
+      ],
+      "entries": [
+        {
+          "node": "Main window",
+          "kind": "controllo dell'interfaccia",
+          "what": "Project -> Preferences..., Help -> User Manual, or Tools menu actions"
+        }
+      ],
+      "effects": [
+        {
+          "node": "GUI preferences file",
+          "kind": "state change",
+          "what": "Updated plot styles, unit definitions, report defaults, and Pandoc/pdfLaTeX paths saved in SandiaUncertCalc.ini"
+        },
+        {
+          "node": "Default desktop programs",
+          "kind": "shown value",
+          "what": "Bundled SUNCALmanual.pdf opened in the system PDF viewer"
+        }
+      ],
+      "arrows": [
+        {
+          "id": "menu_action",
+          "from": "Metrologist user",
+          "to": "Main window",
+          "data": "Preferences, Tools dialog, or User Manual menu click",
+          "kind": "attiva",
+          "cite": "suncal/gui/gui_main.py:256",
+          "has": "actPrefs.triggered.connect(self.edit_prefs)",
+          "next": [
+            {
+              "to": "open_prefs",
+              "when": "user clicks Project -> Preferences...",
+              "cite": "suncal/gui/gui_main.py:572",
+              "has": "dlg = page_settings.PgSettingsDlg()"
+            },
+            {
+              "to": "open_tool",
+              "when": "user clicks a Tools menu entry",
+              "cite": "suncal/gui/gui_main.py:342",
+              "has": "self.actUnits.triggered.connect(self.showunits)"
+            },
+            {
+              "to": "read_manual",
+              "else": true,
+              "cite": "suncal/gui/gui_main.py:549",
+              "has": "filename = gui_common.resource_path('SUNCALmanual.pdf')"
+            }
+          ]
+        },
+        {
+          "id": "open_prefs",
+          "from": "Main window",
+          "to": "Preferences dialog",
+          "data": "modal PgSettingsDlg opened",
+          "kind": "chiama",
+          "cite": "suncal/gui/gui_main.py:572",
+          "has": "dlg = page_settings.PgSettingsDlg()",
+          "next": [
+            {
+              "to": "read_prefs",
+              "cite": "suncal/gui/page_settings.py:325",
+              "has": "self.loadsettings()"
+            }
+          ]
+        },
+        {
+          "id": "read_prefs",
+          "from": "GUI preferences file",
+          "to": "Preferences dialog",
+          "data": "current INI values for styles, units, distributions, and tool paths",
+          "kind": "legge",
+          "cite": "suncal/gui/page_settings.py:330",
+          "has": "self.pgGeneral.sigfigs.setValue(gui_settings.sigfigs)",
+          "next": [
+            {
+              "to": "save_prefs",
+              "cite": "suncal/gui/page_settings.py:381",
+              "has": "def accept(self):"
+            }
+          ]
+        },
+        {
+          "id": "save_prefs",
+          "from": "Preferences dialog",
+          "to": "GUI preferences file",
+          "data": "edited settings written via QSettings",
+          "kind": "scrive",
+          "cite": "suncal/gui/page_settings.py:384",
+          "has": "gui_settings.sigfigs = self.pgGeneral.sigfigs.value()",
+          "next": [
+            {
+              "to": "register_custom_units",
+              "cite": "suncal/gui/page_settings.py:412",
+              "has": "gui_settings.unit_defs = self.pgUnits.unitdefs.toPlainText()"
+            },
+            {
+              "to": "update_tool_paths",
+              "cite": "suncal/gui/page_settings.py:417",
+              "has": "report.pandoc_path = self.pgRptOpts.pandoc.text()"
+            }
+          ]
+        },
+        {
+          "id": "register_custom_units",
+          "from": "Preferences dialog",
+          "to": "Metrology computation engine",
+          "data": "custom Pint unit equations registered in shared UnitRegistry",
+          "kind": "chiama",
+          "cite": "suncal/gui/gui_settings.py:278",
+          "has": "err = unitmgr.register_units(self.unit_defs)",
+          "next": []
+        },
+        {
+          "id": "update_tool_paths",
+          "from": "Preferences dialog",
+          "to": "Report renderer and exporter",
+          "data": "custom pandoc_path and latex_path overrides",
+          "kind": "scrive",
+          "cite": "suncal/gui/page_settings.py:417",
+          "has": "report.pandoc_path = self.pgRptOpts.pandoc.text()",
+          "next": []
+        },
+        {
+          "id": "open_tool",
+          "from": "Main window",
+          "to": "Utility tool dialogs",
+          "data": "Units Converter, t-Table, Basic Risk, or Risk Curves dialog opened",
+          "kind": "chiama",
+          "cite": "suncal/gui/gui_main.py:697",
+          "has": "dlg = tool_units.UnitsConverter(parent=self)",
+          "next": []
+        },
+        {
+          "id": "read_manual",
+          "from": "Bundled user manual",
+          "to": "Main window",
+          "data": "resolved path to packaged SUNCALmanual.pdf",
+          "kind": "legge",
+          "cite": "suncal/gui/gui_main.py:549",
+          "has": "filename = gui_common.resource_path('SUNCALmanual.pdf')",
+          "next": [
+            {
+              "to": "launch_pdf_viewer",
+              "cite": "suncal/gui/gui_main.py:550",
+              "has": "QtGui.QDesktopServices.openUrl(QtCore.QUrl(r'file:/' + filename))"
+            }
+          ]
+        },
+        {
+          "id": "launch_pdf_viewer",
+          "from": "Main window",
+          "to": "Default desktop programs",
+          "data": "file:/ URI of SUNCALmanual.pdf",
+          "kind": "chiama",
+          "cite": "suncal/gui/gui_main.py:550",
+          "has": "QtGui.QDesktopServices.openUrl(QtCore.QUrl(r'file:/' + filename))",
+          "next": []
+        }
+      ]
+    },
+    {
+      "name": "Standalone desktop packaging and manual build",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Developer",
+        "Packaging and manual build",
+        "Desktop GUI",
+        "Bundled user manual",
+        "Pandoc",
+        "PyPI"
+      ],
+      "entries": [
+        {
+          "node": "Packaging and manual build",
+          "kind": "comando",
+          "what": "buildexe.bat, buildapp.sh, or doc/Manual/buildman.sh executed by maintainer"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Desktop GUI",
+          "kind": "state change",
+          "what": "Regenerated suncal/gui/licenses.py and packaged Windows Nuitka executable or macOS app bundle"
+        },
+        {
+          "node": "Bundled user manual",
+          "kind": "state change",
+          "what": "Rebuilt SUNCALmanual.pdf copied into suncal/gui/"
+        }
+      ],
+      "arrows": [
+        {
+          "id": "dev_build",
+          "from": "Developer",
+          "to": "Packaging and manual build",
+          "data": "invocation of buildexe.bat, buildapp.sh, or buildman.sh",
+          "kind": "attiva",
+          "cite": "buildexe.bat:2",
+          "has": "python suncal/gui/gen_licenses.py",
+          "next": [
+            {
+              "to": "fetch_pypi",
+              "when": "setting up the build environment from environment.yaml",
+              "cite": "environment.yaml:16",
+              "has": "- pip:"
+            },
+            {
+              "to": "gen_licenses",
+              "when": "packaging Windows or macOS executable",
+              "cite": "buildexe.bat:2",
+              "has": "python suncal/gui/gen_licenses.py"
+            },
+            {
+              "to": "pandoc_manual",
+              "else": true,
+              "cite": "doc/Manual/buildman.sh:6",
+              "has": "pandoc manual.md"
+            }
+          ]
+        },
+        {
+          "id": "fetch_pypi",
+          "from": "Packaging and manual build",
+          "to": "PyPI",
+          "data": "pip packages pint, nuitka, and pip-licenses",
+          "kind": "usa",
+          "cite": "environment.yaml:17",
+          "has": "- pint==0.25.3",
+          "next": []
+        },
+        {
+          "id": "gen_licenses",
+          "from": "Packaging and manual build",
+          "to": "Desktop GUI",
+          "data": "generated suncal/gui/licenses.py and Nuitka/PyInstaller bundle of suncal/gui",
+          "kind": "scrive",
+          "cite": "suncal/gui/gen_licenses.py:972",
+          "has": "with open(path, 'w', encoding='utf-8') as f:",
+          "next": []
+        },
+        {
+          "id": "pandoc_manual",
+          "from": "Packaging and manual build",
+          "to": "Pandoc",
+          "data": "doc/Manual/manual.md, header.tex, biblio.bib, and biblio.csl",
+          "kind": "chiama",
+          "cite": "doc/Manual/buildman.sh:6",
+          "has": "pandoc manual.md",
+          "next": [
+            {
+              "to": "copy_manual",
+              "cite": "doc/Manual/buildman.sh:11",
+              "has": "cp ../SUNCALmanual.pdf ../../suncal/gui/SUNCALmanual.pdf"
+            }
+          ]
+        },
+        {
+          "id": "copy_manual",
+          "from": "Pandoc",
+          "to": "Bundled user manual",
+          "data": "compiled SUNCALmanual.pdf copied into suncal/gui/",
+          "kind": "scrive",
+          "cite": "doc/Manual/buildman.sh:11",
+          "has": "cp ../SUNCALmanual.pdf ../../suncal/gui/SUNCALmanual.pdf",
+          "next": []
+        }
+      ]
+    }
+  ],
+  "areas": [
+    {
+      "name": "accesso e identità",
+      "present": false
+    },
+    {
+      "name": "funzioni principali",
+      "present": true
+    },
+    {
+      "name": "pagamenti e abbonamenti",
+      "present": false
+    },
+    {
+      "name": "dati dell'utente",
+      "present": true
+    },
+    {
+      "name": "integrazioni esterne",
+      "present": false
+    },
+    {
+      "name": "comunicazioni",
+      "present": false
+    },
+    {
+      "name": "amministrazione",
+      "present": false
+    },
+    {
+      "name": "esercizio",
+      "present": true
+    }
+  ],
+  "packages": [
+    {
+      "path": ".",
+      "manifest": "pyproject.toml"
+    },
+    {
+      "path": ".",
+      "manifest": "setup.cfg"
+    }
+  ],
+  "gaps": [
+    {
+      "what": "No CI workflow or automated release pipeline is present in the repository",
+      "why": "There is no .github/ directory or CI configuration at this commit; packaging and publishing steps live only in buildexe.bat, buildapp.sh, installer.iss, and doc/Manual/buildman.sh."
+    },
+    {
+      "what": "macOS packaging script buildapp.sh and uncertmac.spec reference a removed entry script",
+      "why": "uncertmac.spec:7 passes suncal/startui.py to PyInstaller, which does not exist in this commit, and buildapp.sh:3 references environment_osx.yml which is also absent."
+    },
+    {
+      "what": "Runtime behaviour of the PyQt6 GUI and Pandoc/pdfLaTeX exports was not executed",
+      "why": "Reference intake is read-only and never runs project code."
+    }
+  ]
+}

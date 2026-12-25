@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "bruno",
   "commit": "ad05959d45893743d618b2c3c73b05a8d18566db",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -32,7 +32,10 @@
       "declared_in": ".github/actions/common/setup-node-deps/action.yml:24",
       "has": "npm ci --legacy-peer-deps",
       "what": "Install locked npm workspace dependencies in CI.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        ".github/workflows/flaky-test-detector.yml:42"
+      ]
     },
     {
       "kind": "prepares",
@@ -67,7 +70,8 @@
       "declared_in": "packages/bruno-js/package.json:14",
       "has": "\"sandbox:bundle-libraries\": \"node ./src/sandbox/bundle-libraries.js\"",
       "also_in": [
-        ".github/actions/common/setup-node-deps/action.yml:33"
+        ".github/actions/common/setup-node-deps/action.yml:33",
+        ".github/workflows/flaky-test-detector.yml:60"
       ],
       "what": "Bundle browser sandbox libraries required before Electron dev startup.",
       "in_daodan": "not measured"
@@ -95,7 +99,8 @@
       "declared_in": "package.json:81",
       "has": "\"generate:script-api-manifest\":",
       "also_in": [
-        ".github/actions/common/setup-node-deps/action.yml:40"
+        ".github/actions/common/setup-node-deps/action.yml:40",
+        ".github/workflows/flaky-test-detector.yml:66"
       ],
       "what": "Generate the CodeMirror script API autocomplete manifest for @usebruno/app.",
       "in_daodan": "not measured"
@@ -171,7 +176,11 @@
       "targets": [
         "@usebruno/app",
         "bruno"
-      ]
+      ],
+      "also_in": [
+        "package.json:64"
+      ],
+      "note": "With --setup (scripts/dev-hot-reload.js) it first installs the packages and builds the libraries."
     },
     {
       "kind": "starts",
@@ -335,7 +344,21 @@
       "declared_in": "package.json:82",
       "has": "\"build:electron\": \"node ./scripts/build-electron.js\"",
       "what": "Copy the built renderer assets into packages/bruno-electron/web and package Electron distribution artifacts.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "bruno"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "run",
+            "build:web"
+          ],
+          "declared_in": "package.json:67"
+        }
+      ]
     },
     {
       "kind": "builds",
@@ -366,7 +389,9 @@
       "declared_in": "packages/bruno-common/package.json:35",
       "has": "\"build\": \"rollup -c rollup.config.js\"",
       "also_in": [
-        "package.json:71"
+        "package.json:71",
+        ".github/actions/common/setup-node-deps/action.yml:32",
+        ".github/workflows/flaky-test-detector.yml:59"
       ],
       "what": "Bundle @usebruno/common CJS, ESM, and type declarations with Rollup.",
       "in_daodan": "not measured"
@@ -384,7 +409,9 @@
       "declared_in": "packages/bruno-converters/package.json:17",
       "has": "\"build\": \"rollup -c\"",
       "also_in": [
-        "package.json:76"
+        "package.json:76",
+        ".github/actions/common/setup-node-deps/action.yml:34",
+        ".github/workflows/flaky-test-detector.yml:61"
       ],
       "what": "Bundle @usebruno/converters with Rollup.",
       "in_daodan": "not measured"
@@ -408,7 +435,9 @@
       "declared_in": "packages/bruno-filestore/package.json:16",
       "has": "\"build\": \"rollup -c && tsc --emitDeclarationOnly -p tsconfig.build.json\"",
       "also_in": [
-        "package.json:73"
+        "package.json:73",
+        ".github/actions/common/setup-node-deps/action.yml:37",
+        ".github/workflows/flaky-test-detector.yml:64"
       ],
       "what": "Bundle @usebruno/filestore with Rollup and emit TypeScript declarations.",
       "in_daodan": "not measured"
@@ -426,7 +455,9 @@
       "declared_in": "packages/bruno-graphql-docs/package.json:12",
       "has": "\"build\": \"rollup -c\"",
       "also_in": [
-        "package.json:78"
+        "package.json:78",
+        ".github/actions/common/setup-node-deps/action.yml:30",
+        ".github/workflows/flaky-test-detector.yml:57"
       ],
       "what": "Bundle @usebruno/graphql-docs React components with Rollup.",
       "in_daodan": "not measured"
@@ -450,7 +481,9 @@
       "declared_in": "packages/bruno-io/package.json:16",
       "has": "\"build\": \"rollup -c && tsc --emitDeclarationOnly -p tsconfig.build.json\"",
       "also_in": [
-        "package.json:74"
+        "package.json:74",
+        ".github/actions/common/setup-node-deps/action.yml:38",
+        ".github/workflows/flaky-test-detector.yml:65"
       ],
       "what": "Bundle @usebruno/io with Rollup and emit TypeScript declarations.",
       "in_daodan": "not measured"
@@ -468,7 +501,9 @@
       "declared_in": "packages/bruno-query/package.json:19",
       "has": "\"build\": \"rollup -c\"",
       "also_in": [
-        "package.json:77"
+        "package.json:77",
+        ".github/actions/common/setup-node-deps/action.yml:31",
+        ".github/workflows/flaky-test-detector.yml:58"
       ],
       "what": "Bundle @usebruno/query with Rollup.",
       "in_daodan": "not measured"
@@ -486,7 +521,9 @@
       "declared_in": "packages/bruno-requests/package.json:16",
       "has": "\"build\": \"rollup -c\"",
       "also_in": [
-        "package.json:72"
+        "package.json:72",
+        ".github/actions/common/setup-node-deps/action.yml:35",
+        ".github/workflows/flaky-test-detector.yml:62"
       ],
       "what": "Bundle @usebruno/requests with Rollup.",
       "in_daodan": "not measured"
@@ -505,7 +542,9 @@
       "declared_in": "packages/bruno-schema-types/package.json:14",
       "has": "\"build\": \"tsc -p tsconfig.json\"",
       "also_in": [
-        "package.json:79"
+        "package.json:79",
+        ".github/actions/common/setup-node-deps/action.yml:36",
+        ".github/workflows/flaky-test-detector.yml:63"
       ],
       "what": "Compile @usebruno/schema-types TypeScript declarations and JS output.",
       "in_daodan": "not measured"
@@ -523,7 +562,8 @@
       "declared_in": "packages/bruno-sqlite/package.json:31",
       "has": "\"build\": \"rollup -c\"",
       "also_in": [
-        "package.json:75"
+        "package.json:75",
+        ".github/actions/common/setup-node-deps/action.yml:39"
       ],
       "before": [
         {
@@ -597,7 +637,7 @@
           "declared_in": ".github/actions/tests/run-e2e-tests/action.yml:20"
         }
       ],
-      "what": "Run Playwright desktop E2E tests in GitHub Actions CI.",
+      "what": "Run Playwright desktop E2E tests in GitHub Actions CI on macOS and Windows, without shards.",
       "in_daodan": "not measured"
     },
     {
@@ -1176,7 +1216,4633 @@
       "has": "node ../../bruno-cli/bin/bru.js run --env Local",
       "what": "Runs the bru command line from source on the test collection against the local test server.",
       "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": "packages/bruno-tests",
+          "argv": [
+            "npm",
+            "start"
+          ],
+          "declared_in": "packages/bruno-tests/readme.md:15"
+        }
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "@usebruno/app",
+      "interface": "Desktop UI",
+      "surface": "web",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "dev:web"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:66",
+      "has": "\"dev:web\":",
+      "also_in": [
+        "packages/bruno-app/package.json:7"
+      ],
+      "port": 3000,
+      "port_in": "packages/bruno-electron/src/utils/trusted-url.js:6",
+      "what": "Run dev:web from the workspace root. Start the Rsbuild development server for the React desktop renderer.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "bruno",
+      "interface": "Desktop Shell",
+      "surface": "webview",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "dev:electron"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:68",
+      "has": "\"dev:electron\":",
+      "also_in": [
+        "packages/bruno-electron/package.json:15"
+      ],
+      "port": null,
+      "needs": {
+        "env": [
+          {
+            "name": "BRUNO_DEV_PORT",
+            "at": "packages/bruno-electron/src/utils/trusted-url.js:6"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": "packages/bruno-js",
+          "argv": [
+            "node",
+            "./src/sandbox/bundle-libraries.js"
+          ],
+          "declared_in": "packages/bruno-js/package.json:14"
+        },
+        {
+          "root": "packages/bruno-app",
+          "argv": [
+            "rsbuild",
+            "dev"
+          ],
+          "declared_in": "packages/bruno-app/package.json:7"
+        }
+      ],
+      "what": "Run dev:electron from the workspace root. Launch the Electron main process pointing at the local Rsbuild dev server.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "bruno",
+      "interface": "Desktop Shell",
+      "surface": "webview",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "dev:electron:debug"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:69",
+      "has": "\"dev:electron:debug\":",
+      "also_in": [
+        "packages/bruno-electron/package.json:16"
+      ],
+      "port": 9229,
+      "port_in": "packages/bruno-electron/package.json:16",
+      "what": "Run dev:electron:debug from the workspace root. Launch Electron with the Node.js V8 inspector listening on port 9229.",
+      "in_daodan": "not measured"
+    },
+    {
+      "root": "packages/bruno-app",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "unit": "@usebruno/app",
+      "kind": "starts",
+      "argv": [
+        "npm",
+        "run",
+        "preview"
+      ],
+      "declared_in": "packages/bruno-app/package.json:10",
+      "has": "\"preview\":",
+      "what": "Preview the built renderer with Rsbuild.",
+      "surface": "web",
+      "interface": "Desktop UI",
+      "before": [
+        {
+          "root": "packages/bruno-app",
+          "argv": [
+            "npm",
+            "run",
+            "build"
+          ],
+          "declared_in": "packages/bruno-app/package.json:8"
+        }
+      ]
+    },
+    {
+      "root": "packages/bruno-app",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "unit": "@usebruno/app",
+      "kind": "starts",
+      "argv": [
+        "npm",
+        "run",
+        "storybook"
+      ],
+      "declared_in": "packages/bruno-app/package.json:12",
+      "has": "\"storybook\":",
+      "what": "Serve the renderer component catalogue.",
+      "surface": "web",
+      "port": 6006,
+      "port_in": "packages/bruno-app/package.json:12",
+      "also_in": [
+        "package.json:70"
+      ]
+    },
+    {
+      "root": "packages/bruno-app",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "unit": "@usebruno/app",
+      "kind": "builds",
+      "argv": [
+        "npm",
+        "run",
+        "build-storybook"
+      ],
+      "declared_in": "packages/bruno-app/package.json:13",
+      "has": "\"build-storybook\":",
+      "what": "Build the static component catalogue."
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "test:e2e:ssl"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:94",
+      "has": "\"test:e2e:ssl\":",
+      "what": "Runs the SSL project in Playwright.",
+      "in_daodan": "not measured",
+      "interface": "Desktop Shell",
+      "surface": "webview",
+      "configured_in": "playwright.config.ts",
+      "runner": "playwright",
+      "scope": "ui",
+      "whole_system": true
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "test:e2e:auth"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:95",
+      "has": "\"test:e2e:auth\":",
+      "what": "Runs the authentication project in Playwright.",
+      "in_daodan": "not measured",
+      "interface": "Desktop Shell",
+      "surface": "webview",
+      "configured_in": "playwright.config.ts",
+      "runner": "playwright",
+      "scope": "ui",
+      "whole_system": true
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "test:e2e:mock-server"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:96",
+      "has": "\"test:e2e:mock-server\":",
+      "what": "Runs the mock server project in Playwright.",
+      "in_daodan": "not measured",
+      "interface": "Desktop Shell",
+      "surface": "webview",
+      "configured_in": "playwright.config.ts",
+      "runner": "playwright",
+      "scope": "ui",
+      "whole_system": true
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "test:e2e:auth:oauth2"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:97",
+      "has": "\"test:e2e:auth:oauth2\":",
+      "what": "Runs the OAuth 2 project in Playwright.",
+      "in_daodan": "not measured",
+      "interface": "Desktop Shell",
+      "surface": "webview",
+      "configured_in": "playwright.config.ts",
+      "runner": "playwright",
+      "scope": "ui",
+      "whole_system": true
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "test:e2e:sanity"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:98",
+      "has": "\"test:e2e:sanity\":",
+      "what": "Runs the sanity checks for the default and system PAC projects in Playwright.",
+      "in_daodan": "not measured",
+      "interface": "Desktop Shell",
+      "surface": "webview",
+      "configured_in": "playwright.config.ts",
+      "runner": "playwright",
+      "scope": "ui",
+      "whole_system": true
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "test:benchmark"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:99",
+      "has": "\"test:benchmark\":",
+      "what": "Runs the separate benchmarking configuration in Playwright.",
+      "in_daodan": "not measured",
+      "interface": "Desktop Shell",
+      "surface": "webview",
+      "configured_in": "playwright.benchmark.config.ts",
+      "runner": "playwright",
+      "scope": "ui",
+      "whole_system": true
+    },
+    {
+      "kind": "builds",
+      "unit": "usebruno",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "build:electron:benchmark"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:83",
+      "has": "\"build:electron:benchmark\":",
+      "what": "Builds the renderer and Electron app with benchmarking enabled.",
+      "in_daodan": "not measured",
+      "targets": [
+        "@usebruno/app",
+        "bruno"
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "@usebruno/app",
+      "root": "packages/bruno-app",
+      "argv": [
+        "npm",
+        "run",
+        "build:benchmark"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-app/package.json:9",
+      "has": "\"build:benchmark\":",
+      "what": "Builds the production renderer with benchmarking enabled.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "usebruno",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "build:electron:mac"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:84",
+      "has": "\"build:electron:mac\":",
+      "what": "Runs the top-level Electron build script for macOS.",
+      "in_daodan": "not measured",
+      "targets": [
+        "bruno"
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "bruno",
+      "root": "packages/bruno-electron",
+      "argv": [
+        "npm",
+        "run",
+        "dist:mac"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-electron/package.json:17",
+      "has": "\"dist:mac\":",
+      "what": "Packages the application for macOS with electron-builder.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "usebruno",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "build:electron:win"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:85",
+      "has": "\"build:electron:win\":",
+      "what": "Runs the top-level Electron build script for Windows.",
+      "in_daodan": "not measured",
+      "targets": [
+        "bruno"
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "bruno",
+      "root": "packages/bruno-electron",
+      "argv": [
+        "npm",
+        "run",
+        "dist:win"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-electron/package.json:18",
+      "has": "\"dist:win\":",
+      "what": "Packages the application for Windows with electron-builder.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "usebruno",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "build:electron:linux"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:86",
+      "has": "\"build:electron:linux\":",
+      "what": "Runs the top-level Electron build script for Linux AppImage.",
+      "in_daodan": "not measured",
+      "targets": [
+        "bruno"
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "bruno",
+      "root": "packages/bruno-electron",
+      "argv": [
+        "npm",
+        "run",
+        "dist:linux"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-electron/package.json:19",
+      "has": "\"dist:linux\":",
+      "what": "Packages the application for Linux AppImage with electron-builder.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "usebruno",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "build:electron:deb"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:87",
+      "has": "\"build:electron:deb\":",
+      "what": "Runs the top-level Electron build script for Debian.",
+      "in_daodan": "not measured",
+      "targets": [
+        "bruno"
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "bruno",
+      "root": "packages/bruno-electron",
+      "argv": [
+        "npm",
+        "run",
+        "dist:deb"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-electron/package.json:20",
+      "has": "\"dist:deb\":",
+      "what": "Packages the application for Debian with electron-builder.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "usebruno",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "build:electron:rpm"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:88",
+      "has": "\"build:electron:rpm\":",
+      "what": "Runs the top-level Electron build script for RPM.",
+      "in_daodan": "not measured",
+      "targets": [
+        "bruno"
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "bruno",
+      "root": "packages/bruno-electron",
+      "argv": [
+        "npm",
+        "run",
+        "dist:rpm"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-electron/package.json:21",
+      "has": "\"dist:rpm\":",
+      "what": "Packages the application for RPM with electron-builder.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "usebruno",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "build:electron:snap"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:89",
+      "has": "\"build:electron:snap\":",
+      "what": "Runs the top-level Electron build script for Snap.",
+      "in_daodan": "not measured",
+      "targets": [
+        "bruno"
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "bruno",
+      "root": "packages/bruno-electron",
+      "argv": [
+        "npm",
+        "run",
+        "dist:snap"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-electron/package.json:22",
+      "has": "\"dist:snap\":",
+      "what": "Packages the application for Snap with electron-builder.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@usebruno/cli",
+      "root": "packages/bruno-cli",
+      "argv": [
+        "npm",
+        "run",
+        "test"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-cli/package.json:39",
+      "has": "\"test\":",
+      "what": "Runs the Jest suite for @usebruno/cli locally.",
+      "in_daodan": "not measured",
+      "runner": "jest",
+      "scope": "unit"
+    },
+    {
+      "kind": "tests",
+      "unit": "@usebruno/converters",
+      "root": "packages/bruno-converters",
+      "argv": [
+        "npm",
+        "run",
+        "test"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-converters/package.json:14",
+      "has": "\"test\":",
+      "what": "Runs the Jest suite for @usebruno/converters locally.",
+      "in_daodan": "not measured",
+      "runner": "jest",
+      "scope": "unit"
+    },
+    {
+      "kind": "tests",
+      "unit": "bruno",
+      "root": "packages/bruno-electron",
+      "argv": [
+        "npm",
+        "run",
+        "test"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-electron/package.json:24",
+      "has": "\"test\":",
+      "what": "Runs the Jest suite for bruno locally.",
+      "in_daodan": "not measured",
+      "runner": "jest",
+      "scope": "unit"
+    },
+    {
+      "kind": "tests",
+      "unit": "@usebruno/js",
+      "root": "packages/bruno-js",
+      "argv": [
+        "npm",
+        "run",
+        "test"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-js/package.json:12",
+      "has": "\"test\":",
+      "what": "Runs the Jest suite for @usebruno/js locally.",
+      "in_daodan": "not measured",
+      "runner": "jest",
+      "scope": "unit"
+    },
+    {
+      "kind": "tests",
+      "unit": "@usebruno/mock-server",
+      "root": "packages/bruno-mock-server",
+      "argv": [
+        "npm",
+        "run",
+        "test:ci"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-mock-server/package.json:12",
+      "has": "\"test:ci\":",
+      "what": "Runs the Jest suite for @usebruno/mock-server in CI mode.",
+      "in_daodan": "not measured",
+      "runner": "jest",
+      "scope": "unit"
+    },
+    {
+      "kind": "tests",
+      "unit": "@usebruno/common",
+      "root": "packages/bruno-common",
+      "argv": [
+        "npm",
+        "run",
+        "test:watch"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-common/package.json:33",
+      "has": "\"test:watch\":",
+      "what": "Watches and reruns the common tests with Jest.",
+      "in_daodan": "not measured",
+      "runner": "jest",
+      "scope": "unit"
+    },
+    {
+      "kind": "tests",
+      "unit": "@usebruno/filestore",
+      "root": "packages/bruno-filestore",
+      "argv": [
+        "npm",
+        "run",
+        "test:watch"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-filestore/package.json:19",
+      "has": "\"test:watch\":",
+      "what": "Watches and reruns the filestore tests with Jest.",
+      "in_daodan": "not measured",
+      "runner": "jest",
+      "scope": "unit"
+    },
+    {
+      "kind": "tests",
+      "unit": "@usebruno/io",
+      "root": "packages/bruno-io",
+      "argv": [
+        "npm",
+        "run",
+        "test:watch"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-io/package.json:19",
+      "has": "\"test:watch\":",
+      "what": "Watches and reruns the io tests with Jest.",
+      "in_daodan": "not measured",
+      "runner": "jest",
+      "scope": "unit"
+    },
+    {
+      "kind": "tests",
+      "unit": "@usebruno/requests",
+      "root": "packages/bruno-requests",
+      "argv": [
+        "npm",
+        "run",
+        "test:watch"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-requests/package.json:19",
+      "has": "\"test:watch\":",
+      "what": "Watches and reruns the requests tests with Jest.",
+      "in_daodan": "not measured",
+      "runner": "jest",
+      "scope": "unit"
+    },
+    {
+      "kind": "tests",
+      "unit": "@usebruno/sqlite",
+      "root": "packages/bruno-sqlite",
+      "argv": [
+        "npm",
+        "run",
+        "test:watch"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-sqlite/package.json:35",
+      "has": "\"test:watch\":",
+      "what": "Watches and reruns the sqlite tests with Jest.",
+      "in_daodan": "not measured",
+      "runner": "jest",
+      "scope": "unit"
+    },
+    {
+      "kind": "starts",
+      "unit": "@usebruno/cli",
+      "root": "packages/bruno-cli/docker/images/alpine",
+      "argv": [
+        "bru"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-cli/docker/images/alpine/Dockerfile:33",
+      "has": "ENTRYPOINT",
+      "what": "Runs the Bruno CLI inside the Alpine or Debian image. Both images leave the subcommand to the caller.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "packages/bruno-cli/docker/images/debian/Dockerfile:33"
+      ],
+      "port": null,
+      "interface": "CLI Container Image",
+      "note": "The entry point of the two images: it runs inside the container, in /bruno, where the collection is mounted."
+    },
+    {
+      "kind": "builds",
+      "unit": "@usebruno/common",
+      "root": "packages/bruno-common",
+      "argv": [
+        "rollup",
+        "-c",
+        "-w"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-common/package.json:36",
+      "has": "\"watch\": \"rollup -c -w\"",
+      "also_in": [
+        "package.json:90"
+      ],
+      "what": "Rebuilds @usebruno/common in watch mode while its sources change.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@usebruno/converters",
+      "root": "packages/bruno-converters",
+      "argv": [
+        "rollup",
+        "-c",
+        "-w"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-converters/package.json:18",
+      "has": "\"watch\": \"rollup -c -w\"",
+      "also_in": [
+        "package.json:62"
+      ],
+      "what": "Rebuilds @usebruno/converters in watch mode while its sources change.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@usebruno/requests",
+      "root": "packages/bruno-requests",
+      "argv": [
+        "rollup",
+        "-c",
+        "-w"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-requests/package.json:17",
+      "has": "\"watch\": \"rollup -c -w\"",
+      "also_in": [
+        "package.json:91"
+      ],
+      "what": "Rebuilds @usebruno/requests in watch mode while its sources change.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@usebruno/filestore",
+      "root": "packages/bruno-filestore",
+      "argv": [
+        "rollup",
+        "-c",
+        "-w"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-filestore/package.json:17",
+      "has": "\"watch\": \"rollup -c -w\"",
+      "what": "Rebuilds @usebruno/filestore in watch mode while its sources change.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@usebruno/graphql-docs",
+      "root": "packages/bruno-graphql-docs",
+      "argv": [
+        "rollup",
+        "-c",
+        "-w"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-graphql-docs/package.json:13",
+      "has": "\"watch\": \"rollup -c -w\"",
+      "what": "Rebuilds @usebruno/graphql-docs in watch mode while its sources change.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@usebruno/io",
+      "root": "packages/bruno-io",
+      "argv": [
+        "rollup",
+        "-c",
+        "-w"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-io/package.json:17",
+      "has": "\"watch\": \"rollup -c -w\"",
+      "what": "Rebuilds @usebruno/io in watch mode while its sources change.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@usebruno/query",
+      "root": "packages/bruno-query",
+      "argv": [
+        "rollup",
+        "-c",
+        "-w"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-query/package.json:20",
+      "has": "\"watch\": \"rollup -c -w\"",
+      "what": "Rebuilds @usebruno/query in watch mode while its sources change.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@usebruno/sqlite",
+      "root": "packages/bruno-sqlite",
+      "argv": [
+        "rollup",
+        "-c",
+        "-w"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-sqlite/package.json:32",
+      "has": "\"watch\": \"rollup -c -w\"",
+      "also_in": [
+        "packages/bruno-sqlite/README.md:132"
+      ],
+      "what": "Rebuilds @usebruno/sqlite in watch mode while its sources change.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@usebruno/common",
+      "root": "packages/bruno-common",
+      "argv": [
+        "npm",
+        "run",
+        "test",
+        "&&",
+        "npm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-common/package.json:37",
+      "has": "\"prepack\": \"npm run test && npm run build\"",
+      "shell": true,
+      "what": "Tests and builds @usebruno/common before npm packs it: npm runs it by itself on pack and publish.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@usebruno/converters",
+      "root": "packages/bruno-converters",
+      "argv": [
+        "npm",
+        "run",
+        "test",
+        "&&",
+        "npm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-converters/package.json:19",
+      "has": "\"prepack\": \"npm run test && npm run build\"",
+      "shell": true,
+      "what": "Tests and builds @usebruno/converters before npm packs it: npm runs it by itself on pack and publish.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@usebruno/filestore",
+      "root": "packages/bruno-filestore",
+      "argv": [
+        "npm",
+        "run",
+        "test",
+        "&&",
+        "npm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-filestore/package.json:20",
+      "has": "\"prepack\": \"npm run test && npm run build\"",
+      "shell": true,
+      "what": "Tests and builds @usebruno/filestore before npm packs it: npm runs it by itself on pack and publish.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@usebruno/io",
+      "root": "packages/bruno-io",
+      "argv": [
+        "npm",
+        "run",
+        "test",
+        "&&",
+        "npm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-io/package.json:20",
+      "has": "\"prepack\": \"npm run test && npm run build\"",
+      "shell": true,
+      "what": "Tests and builds @usebruno/io before npm packs it: npm runs it by itself on pack and publish.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@usebruno/query",
+      "root": "packages/bruno-query",
+      "argv": [
+        "npm",
+        "run",
+        "test",
+        "&&",
+        "npm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-query/package.json:21",
+      "has": "\"prepack\": \"npm run test && npm run build\"",
+      "shell": true,
+      "what": "Tests and builds @usebruno/query before npm packs it: npm runs it by itself on pack and publish.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@usebruno/requests",
+      "root": "packages/bruno-requests",
+      "argv": [
+        "npm",
+        "run",
+        "test",
+        "&&",
+        "npm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-requests/package.json:20",
+      "has": "\"prepack\": \"npm run test && npm run build\"",
+      "shell": true,
+      "what": "Tests and builds @usebruno/requests before npm packs it: npm runs it by itself on pack and publish.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@usebruno/sqlite",
+      "root": "packages/bruno-sqlite",
+      "argv": [
+        "npm",
+        "run",
+        "test",
+        "&&",
+        "npm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-sqlite/package.json:36",
+      "has": "\"prepack\": \"npm run test && npm run build\"",
+      "shell": true,
+      "what": "Tests and builds @usebruno/sqlite before npm packs it: npm runs it by itself on pack and publish.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@usebruno/schema-types",
+      "root": "packages/bruno-schema-types",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-schema-types/package.json:16",
+      "has": "\"prepublishOnly\": \"npm run build\"",
+      "what": "Builds the type declarations before npm publishes the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@usebruno/js",
+      "root": "packages/bruno-js",
+      "argv": [
+        "node",
+        "./scripts/generate-script-api.js"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-js/package.json:15",
+      "has": "\"generate:script-api\"",
+      "what": "Generates the type declarations of the script API (types/script-api.d.ts) from the JSDoc of the sources.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@usebruno/js",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "generate:script-api",
+        "--workspace=packages/bruno-js",
+        "--",
+        "--manifest-out",
+        "packages/bruno-app/src/utils/codemirror/generated/script-api-manifest.json"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:80",
+      "has": "\"generate:script-api\":",
+      "targets": [
+        "@usebruno/js",
+        "@usebruno/app"
+      ],
+      "what": "Generates the script API declarations and the manifest that the code editor of the renderer uses.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "usebruno",
+      "root": ".",
+      "argv": [
+        "husky"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:102",
+      "has": "\"prepare\": \"husky\"",
+      "what": "Installs the git hooks: npm runs it after an install in the repository root.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "node",
+        "e2e/playwright/codegen.ts"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:92",
+      "has": "\"test:codegen\"",
+      "targets": [
+        "bruno",
+        "@usebruno/app"
+      ],
+      "interface": "Desktop Shell",
+      "surface": "webview",
+      "interactive": true,
+      "also_in": [
+        "docs/playwright-testing-guide.md:36",
+        "docs/playwright-testing-guide.md:39"
+      ],
+      "what": "Opens the desktop app with the Playwright recorder and writes the recorded steps as a new spec under e2e/tests.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "npx",
+        "lerna",
+        "publish",
+        "from-package",
+        "--dry-run"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:104",
+      "has": "\"version:since:last\"",
+      "what": "Dry run of the Lerna publication of the packages: it lists what would be published and publishes nothing.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "@usebruno/sqlite",
+      "root": "packages/bruno-sqlite",
+      "argv": [
+        "npm",
+        "run",
+        "generate"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-sqlite/package.json:29",
+      "has": "\"prepare\": \"npm run generate\"",
+      "what": "Generates the typed statements and migrations at install time: npm runs it by itself.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@usebruno/sqlite",
+      "root": "packages/bruno-sqlite",
+      "argv": [
+        "tsx",
+        "scripts/new-migration.ts"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-sqlite/package.json:37",
+      "has": "\"migration:new\"",
+      "interactive": true,
+      "also_in": [
+        "packages/bruno-sqlite/README.md:12"
+      ],
+      "what": "Asks for a name and creates a new SQLite migration file.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@usebruno/sqlite",
+      "root": "packages/bruno-sqlite",
+      "argv": [
+        "cross-env",
+        "NODE_OPTIONS=--experimental-sqlite",
+        "tsx",
+        "scripts/generate-schema.ts"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-sqlite/package.json:38",
+      "has": "\"schema\":",
+      "needs": {
+        "env": [
+          {
+            "name": "NODE_OPTIONS",
+            "at": "packages/bruno-sqlite/package.json:38"
+          }
+        ]
+      },
+      "also_in": [
+        ".husky/pre-commit:4"
+      ],
+      "what": "Applies the migrations and writes SCHEMA.md, the description of the resulting schema.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@usebruno/sqlite",
+      "root": "packages/bruno-sqlite",
+      "argv": [
+        "cross-env",
+        "NODE_OPTIONS=--experimental-sqlite",
+        "tsx",
+        "--env-file=.env",
+        "scripts/verify-migrations.ts"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-sqlite/package.json:39",
+      "has": "\"migration:verify\"",
+      "runner": "tsx",
+      "scope": "integration",
+      "needs": {
+        "env": [
+          {
+            "name": "DB_PATH",
+            "at": "packages/bruno-sqlite/scripts/verify-migrations.ts:11"
+          },
+          {
+            "name": "NODE_OPTIONS",
+            "at": "packages/bruno-sqlite/package.json:39"
+          }
+        ],
+        "files": [
+          {
+            "name": "packages/bruno-sqlite/.env",
+            "at": "packages/bruno-sqlite/package.json:39"
+          }
+        ]
+      },
+      "also_in": [
+        "packages/bruno-sqlite/README.md:34"
+      ],
+      "what": "Replays every migration on a throwaway copy of a real database and checks the result.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "bruno",
+      "root": ".",
+      "argv": [
+        "./scripts/build-snap-local.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/build-snap-local.sh:10",
+      "has": "./scripts/build-snap-local.sh [--skip-web]",
+      "platform": "linux",
+      "needs": {
+        "tools": [
+          {
+            "name": "snapcraft",
+            "at": "scripts/build-snap-local.sh:27"
+          }
+        ],
+        "env": [
+          {
+            "name": "SNAP_BASE",
+            "at": "scripts/build-snap-local.sh:39"
+          }
+        ]
+      },
+      "what": "Builds the snap of the desktop app on an Ubuntu host. With --skip-web it reuses the renderer already built.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@usebruno/cli",
+      "root": ".",
+      "argv": [
+        "node",
+        "scripts/bundle-cli.js"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/bundle-cli.sh:6",
+      "has": "bundle-cli.js",
+      "inside": "scripts/bundle-cli.sh",
+      "what": "Packs the CLI and the workspace packages it uses into one tarball in dist/cli-bundle that installs offline. It publishes nothing.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "@usebruno/app",
+      "root": "packages/bruno-app/plugins/remote-images",
+      "argv": [
+        "node",
+        "serve-fixture.js",
+        "--port",
+        "9876"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-app/plugins/remote-images/serve-fixture.js:9",
+      "has": "node serve-fixture.js --port 9876",
+      "port": 9876,
+      "port_in": "packages/bruno-app/plugins/remote-images/serve-fixture.js:18",
+      "also_in": [
+        "packages/bruno-app/plugins/remote-images/serve-fixture.js:8"
+      ],
+      "what": "Serves the image fixtures of the remote-images plugin on 127.0.0.1.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@usebruno/app",
+      "root": ".",
+      "argv": [
+        "node",
+        "packages/bruno-app/plugins/remote-images/build-with-fixture.js"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-app/plugins/remote-images/build-with-fixture.js:116",
+      "has": "require.main === module",
+      "targets": [
+        "@usebruno/app",
+        "bruno"
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "BRUNO_REMOTE_IMAGE_FIXTURE_PORT",
+            "at": "packages/bruno-app/plugins/remote-images/build-with-fixture.js:98"
+          }
+        ]
+      },
+      "note": "No document or script calls it: the file runs its own main when it is started directly.",
+      "what": "Builds the renderer with the remote images taken from the local fixture server and copies the result into packages/bruno-electron/web.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "@usebruno/common",
+      "root": "packages/bruno-common",
+      "argv": [
+        "npm",
+        "publish",
+        "--access=public"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-common/readme.md:8",
+      "has": "npm publish --access=public",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "npm",
+            "at": "packages/bruno-common/readme.md:8"
+          }
+        ]
+      },
+      "note": "The readme does not say how the npm account signs in.",
+      "what": "Publishes @usebruno/common to the npm registry from the computer of a maintainer.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "@usebruno/graphql-docs",
+      "root": "packages/bruno-graphql-docs",
+      "argv": [
+        "npm",
+        "publish",
+        "--access=public"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-graphql-docs/readme.md:7",
+      "has": "npm publish --access=public",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "npm",
+            "at": "packages/bruno-graphql-docs/readme.md:7"
+          }
+        ]
+      },
+      "note": "The readme does not say how the npm account signs in.",
+      "what": "Publishes @usebruno/graphql-docs to the npm registry from the computer of a maintainer.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "@usebruno/js",
+      "root": "packages/bruno-js",
+      "argv": [
+        "npm",
+        "publish",
+        "--access=public"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-js/readme.md:7",
+      "has": "npm publish --access=public",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "npm",
+            "at": "packages/bruno-js/readme.md:7"
+          }
+        ]
+      },
+      "note": "The readme does not say how the npm account signs in.",
+      "what": "Publishes @usebruno/js to the npm registry from the computer of a maintainer.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "@usebruno/lang",
+      "root": "packages/bruno-lang",
+      "argv": [
+        "npm",
+        "publish",
+        "--access=public"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-lang/readme.md:7",
+      "has": "npm publish --access=public",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "npm",
+            "at": "packages/bruno-lang/readme.md:7"
+          }
+        ]
+      },
+      "note": "The readme does not say how the npm account signs in.",
+      "what": "Publishes @usebruno/lang to the npm registry from the computer of a maintainer.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "@usebruno/query",
+      "root": "packages/bruno-query",
+      "argv": [
+        "npm",
+        "publish",
+        "--access=public"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-query/readme.md:32",
+      "has": "npm publish --access=public",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "npm",
+            "at": "packages/bruno-query/readme.md:32"
+          }
+        ]
+      },
+      "note": "The readme does not say how the npm account signs in.",
+      "what": "Publishes @usebruno/query to the npm registry from the computer of a maintainer.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "@usebruno/schema",
+      "root": "packages/bruno-schema",
+      "argv": [
+        "npm",
+        "publish",
+        "--access=public"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-schema/readme.md:7",
+      "has": "npm publish --access=public",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "npm",
+            "at": "packages/bruno-schema/readme.md:7"
+          }
+        ]
+      },
+      "note": "The readme does not say how the npm account signs in.",
+      "what": "Publishes @usebruno/schema to the npm registry from the computer of a maintainer.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@usebruno/cli",
+      "root": "packages/bruno-cli/docker",
+      "argv": [
+        "docker",
+        "build",
+        "-t",
+        "usebruno/cli:alpine",
+        "./images/alpine"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-cli/docker/images/alpine/README.md:10",
+      "has": "docker build -t usebruno/cli:alpine",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "packages/bruno-cli/docker/images/alpine/README.md:10"
+          }
+        ],
+        "env": [
+          {
+            "name": "BRUNO_VERSION",
+            "at": "packages/bruno-cli/docker/images/alpine/README.md:14"
+          }
+        ]
+      },
+      "note": "Image: packages/bruno-cli/docker/images/alpine/Dockerfile. The build argument BRUNO_VERSION pins the version of the CLI.",
+      "also_in": [
+        "packages/bruno-cli/docker/images/alpine/README.md:13"
+      ],
+      "what": "Builds the Alpine image of the CLI, which installs the published npm package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "@usebruno/cli",
+      "root": ".",
+      "argv": [
+        "docker",
+        "run",
+        "-v",
+        "$(pwd):/bruno",
+        "usebruno/cli:alpine",
+        "run"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-cli/docker/images/alpine/README.md:23",
+      "has": "usebruno/cli:alpine run",
+      "from_docs": true,
+      "shell": true,
+      "interface": "CLI Container Image",
+      "also_in": [
+        "packages/bruno-cli/docker/images/alpine/README.md:26"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "packages/bruno-cli/docker/images/alpine/README.md:23"
+          }
+        ]
+      },
+      "what": "Runs the collection of the current folder with the Alpine image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@usebruno/cli",
+      "root": "packages/bruno-cli/docker",
+      "argv": [
+        "docker",
+        "build",
+        "-t",
+        "usebruno/cli:debian",
+        "./images/debian"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-cli/docker/images/debian/README.md:10",
+      "has": "docker build -t usebruno/cli:debian",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "packages/bruno-cli/docker/images/debian/README.md:10"
+          }
+        ],
+        "env": [
+          {
+            "name": "BRUNO_VERSION",
+            "at": "packages/bruno-cli/docker/images/debian/README.md:14"
+          }
+        ]
+      },
+      "note": "Image: packages/bruno-cli/docker/images/debian/Dockerfile. The build argument BRUNO_VERSION pins the version of the CLI.",
+      "also_in": [
+        "packages/bruno-cli/docker/images/debian/README.md:13"
+      ],
+      "what": "Builds the Debian image of the CLI, which installs the published npm package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "@usebruno/cli",
+      "root": ".",
+      "argv": [
+        "docker",
+        "run",
+        "-v",
+        "$(pwd):/bruno",
+        "usebruno/cli:debian",
+        "run"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-cli/docker/images/debian/README.md:23",
+      "has": "usebruno/cli:debian run",
+      "from_docs": true,
+      "shell": true,
+      "interface": "CLI Container Image",
+      "also_in": [
+        "packages/bruno-cli/docker/images/debian/README.md:26"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "packages/bruno-cli/docker/images/debian/README.md:23"
+          }
+        ]
+      },
+      "what": "Runs the collection of the current folder with the Debian image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "@usebruno/cli",
+      "root": ".",
+      "argv": [
+        "docker",
+        "run",
+        "-v",
+        "$(pwd):/bruno",
+        "usebruno/cli",
+        "run"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "readme.md:151",
+      "has": "docker run -v $(pwd):/bruno usebruno/cli run",
+      "from_docs": true,
+      "shell": true,
+      "interface": "CLI Container Image",
+      "also_in": [
+        "packages/bruno-cli/docker/README.md:99",
+        "packages/bruno-cli/docker/README.md:102",
+        "packages/bruno-cli/docker/README.md:105",
+        "packages/bruno-cli/docker/README.md:108",
+        "packages/bruno-cli/docker/README.md:114",
+        "packages/bruno-cli/docker/README.md:123",
+        "packages/bruno-cli/docker/README.md:126",
+        "packages/bruno-cli/docker/README.md:132"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "readme.md:151"
+          }
+        ]
+      },
+      "what": "Runs the collection of the current folder with the published image of the CLI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "@usebruno/cli",
+      "root": ".",
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "usebruno/cli",
+        "--version"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-cli/docker/README.md:84",
+      "has": "docker run --rm usebruno/cli --version",
+      "from_docs": true,
+      "interface": "CLI Container Image",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "packages/bruno-cli/docker/README.md:84"
+          }
+        ]
+      },
+      "what": "Prints the version of the CLI in the published image, to check that it works.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "@usebruno/cli",
+      "root": "packages/bruno-tests",
+      "argv": [
+        "docker",
+        "compose",
+        "run",
+        "bruno-cli"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-cli/docker/README.md:215",
+      "has": "docker compose run bruno-cli",
+      "from_docs": true,
+      "interface": "CLI Container Image",
+      "also_in": [
+        "packages/bruno-tests/reports/README.md:9",
+        "packages/bruno-tests/docker-compose.yml:2"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "packages/bruno-cli/docker/README.md:215"
+          }
+        ]
+      },
+      "what": "Runs the echo folder of the test collection in the published CLI image and writes the JSON, JUnit and HTML reports.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "@usebruno/cli",
+      "root": ".",
+      "argv": [
+        "docker",
+        "pull",
+        "usebruno/cli:latest"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "readme.md:145",
+      "has": "docker pull usebruno/cli:latest",
+      "from_docs": true,
+      "also_in": [
+        "packages/bruno-cli/docker/README.md:8"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "readme.md:145"
+          }
+        ]
+      },
+      "what": "Downloads the published image of the CLI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "@usebruno/cli",
+      "root": ".",
+      "argv": [
+        "docker",
+        "pull",
+        "ghcr.io/usebruno/cli:latest"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "readme.md:148",
+      "has": "docker pull ghcr.io/usebruno/cli:latest",
+      "from_docs": true,
+      "also_in": [
+        "packages/bruno-cli/docker/README.md:9"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "readme.md:148"
+          }
+        ]
+      },
+      "what": "Downloads the published image of the CLI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "@usebruno/cli",
+      "root": ".",
+      "argv": [
+        "npm",
+        "install",
+        "-g",
+        "@usebruno/cli"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-cli/readme.md:14",
+      "has": "npm install -g @usebruno/cli",
+      "from_docs": true,
+      "also_in": [
+        "readme.md:121",
+        ".github/workflows/npm-bru-cli.yml:34"
+      ],
+      "note": "It installs the published package, not the checkout.",
+      "what": "Installs the published CLI from npm.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "@usebruno/cli",
+      "root": ".",
+      "argv": [
+        "bru",
+        "run"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-cli/readme.md:22",
+      "has": "bru run",
+      "from_docs": true,
+      "interface": "CLI",
+      "also_in": [
+        "packages/bruno-cli/readme.md:28",
+        "packages/bruno-cli/readme.md:34",
+        "packages/bruno-cli/readme.md:40",
+        "packages/bruno-cli/readme.md:46",
+        "packages/bruno-cli/readme.md:52",
+        "packages/bruno-cli/readme.md:58",
+        "readme.md:128",
+        "readme.md:131",
+        "readme.md:134"
+      ],
+      "what": "Runs all the requests of the collection in the current folder. A file or a folder, --env, --output, --cacert and --ignore-truststore narrow or change the run.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "@usebruno/cli",
+      "root": ".",
+      "argv": [
+        "bru",
+        "import",
+        "openapi",
+        "--source",
+        "api.yml",
+        "--output",
+        "~/Desktop/my-collections",
+        "--collection-name",
+        "My API"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-cli/readme.md:66",
+      "has": "bru import openapi --source api.yml",
+      "from_docs": true,
+      "interface": "CLI",
+      "also_in": [
+        "packages/bruno-cli/readme.md:72",
+        "packages/bruno-cli/readme.md:80",
+        "packages/bruno-cli/readme.md:86"
+      ],
+      "what": "Imports an OpenAPI file or address as a Bruno collection.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "@usebruno/cli",
+      "root": "packages/bruno-tests/collection",
+      "argv": [
+        "node",
+        "../../bruno-cli/bin/bru.js",
+        "run",
+        "--env",
+        "Prod",
+        "--output",
+        "junit.xml",
+        "--format",
+        "junit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-tests/readme.md:27",
+      "has": "run --env Prod",
+      "from_docs": true,
+      "interface": "CLI",
+      "what": "Runs the CLI from source on the test collection against the test server hosted by the project.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "bruno",
+      "root": ".",
+      "argv": [
+        "brew",
+        "install",
+        "bruno"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "readme.md:83",
+      "has": "brew install bruno",
+      "from_docs": true,
+      "platform": "macos",
+      "needs": {
+        "tools": [
+          {
+            "name": "brew",
+            "at": "readme.md:83"
+          }
+        ]
+      },
+      "note": "It installs a published build, not the checkout.",
+      "what": "Installs the published desktop app with brew.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "bruno",
+      "root": ".",
+      "argv": [
+        "choco",
+        "install",
+        "bruno"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "readme.md:86",
+      "has": "choco install bruno",
+      "from_docs": true,
+      "platform": "windows",
+      "needs": {
+        "tools": [
+          {
+            "name": "choco",
+            "at": "readme.md:86"
+          }
+        ]
+      },
+      "note": "It installs a published build, not the checkout.",
+      "what": "Installs the published desktop app with choco.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "bruno",
+      "root": ".",
+      "argv": [
+        "scoop",
+        "install",
+        "bruno"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "readme.md:90",
+      "has": "scoop install bruno",
+      "from_docs": true,
+      "platform": "windows",
+      "needs": {
+        "tools": [
+          {
+            "name": "scoop",
+            "at": "readme.md:90"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "scoop",
+            "bucket",
+            "add",
+            "extras"
+          ],
+          "declared_in": "readme.md:89"
+        }
+      ],
+      "note": "It installs a published build, not the checkout.",
+      "what": "Installs the published desktop app with scoop.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "bruno",
+      "root": ".",
+      "argv": [
+        "winget",
+        "install",
+        "Bruno.Bruno"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "readme.md:93",
+      "has": "winget install Bruno.Bruno",
+      "from_docs": true,
+      "platform": "windows",
+      "needs": {
+        "tools": [
+          {
+            "name": "winget",
+            "at": "readme.md:93"
+          }
+        ]
+      },
+      "note": "It installs a published build, not the checkout.",
+      "what": "Installs the published desktop app with winget.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "bruno",
+      "root": ".",
+      "argv": [
+        "snap",
+        "install",
+        "bruno"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "readme.md:96",
+      "has": "snap install bruno",
+      "from_docs": true,
+      "platform": "linux",
+      "needs": {
+        "tools": [
+          {
+            "name": "snap",
+            "at": "readme.md:96"
+          }
+        ]
+      },
+      "note": "It installs a published build, not the checkout.",
+      "what": "Installs the published desktop app with snap.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "bruno",
+      "root": ".",
+      "argv": [
+        "flatpak",
+        "install",
+        "com.usebruno.Bruno"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "readme.md:99",
+      "has": "flatpak install com.usebruno.Bruno",
+      "from_docs": true,
+      "platform": "linux",
+      "needs": {
+        "tools": [
+          {
+            "name": "flatpak",
+            "at": "readme.md:99"
+          }
+        ]
+      },
+      "note": "It installs a published build, not the checkout.",
+      "what": "Installs the published desktop app with flatpak.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "bruno",
+      "root": ".",
+      "argv": [
+        "yay",
+        "-S",
+        "bruno"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "readme.md:102",
+      "has": "yay -S bruno",
+      "from_docs": true,
+      "platform": "linux",
+      "needs": {
+        "tools": [
+          {
+            "name": "yay",
+            "at": "readme.md:102"
+          }
+        ]
+      },
+      "note": "It installs a published build, not the checkout.",
+      "what": "Installs the published desktop app with yay.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "bruno",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "apt",
+        "update",
+        "&&",
+        "sudo",
+        "apt",
+        "install",
+        "bruno"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "readme.md:113",
+      "has": "sudo apt update && sudo apt install bruno",
+      "from_docs": true,
+      "platform": "linux",
+      "needs": {
+        "tools": [
+          {
+            "name": "apt",
+            "at": "readme.md:113"
+          }
+        ]
+      },
+      "shell": true,
+      "note": "The lines before it add the signing key and the apt source of the project (readme.md:105-112).",
+      "what": "Installs the published desktop app with apt.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "bruno",
+      "root": "packages/bruno-electron",
+      "argv": [
+        "openssl",
+        "pkcs12",
+        "-export",
+        "-inkey",
+        "sectigo.key",
+        "-in",
+        "sectigo.pem",
+        "-out",
+        "sectigo.pfx"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-electron/readme.md:8",
+      "has": "openssl pkcs12 -export",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "openssl",
+            "at": "packages/bruno-electron/readme.md:8"
+          }
+        ],
+        "files": [
+          {
+            "name": "sectigo.key",
+            "at": "packages/bruno-electron/readme.md:8"
+          },
+          {
+            "name": "sectigo.pem",
+            "at": "packages/bruno-electron/readme.md:8"
+          }
+        ]
+      },
+      "note": "The two files are not in the repository.",
+      "what": "Makes the PFX file that signs the Windows build from the certificate and its key.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "npm",
+        "test",
+        "--workspaces",
+        "--if-present"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "contributing.md:188",
+      "has": "npm test --workspaces --if-present",
+      "from_docs": true,
+      "runner": "jest",
+      "scope": "unit",
+      "what": "Runs the tests of every workspace that has a test script.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "npx",
+        "playwright",
+        "test",
+        "e2e/tests/collection/create/create-collection.spec.ts",
+        "--project=default"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "contributing.md:198",
+      "has": "npx playwright test e2e/tests/collection/create/create-collection.spec.ts",
+      "from_docs": true,
+      "runner": "playwright",
+      "scope": "ui",
+      "interface": "Desktop Shell",
+      "surface": "webview",
+      "configured_in": "playwright.config.ts:12",
+      "what": "Runs one end-to-end spec of the desktop app.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "npx",
+        "playwright",
+        "test",
+        "--ui"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/playwright-testing-guide.md:210",
+      "has": "npx playwright test --ui",
+      "from_docs": true,
+      "interactive": true,
+      "runner": "playwright",
+      "scope": "ui",
+      "interface": "Desktop Shell",
+      "surface": "webview",
+      "configured_in": "playwright.config.ts:12",
+      "what": "Runs the end-to-end tests in the interactive window of Playwright.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "npx",
+        "playwright",
+        "test",
+        "--headed"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/playwright-testing-guide.md:213",
+      "has": "npx playwright test --headed",
+      "from_docs": true,
+      "runner": "playwright",
+      "scope": "ui",
+      "interface": "Desktop Shell",
+      "surface": "webview",
+      "configured_in": "playwright.config.ts:12",
+      "what": "Runs the end-to-end tests in headed mode.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "npx",
+        "playwright",
+        "test",
+        "--trace",
+        "on"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/playwright-testing-guide.md:222",
+      "has": "npx playwright test --trace on",
+      "from_docs": true,
+      "also_in": [
+        "docs/playwright-testing-guide.md:592"
+      ],
+      "runner": "playwright",
+      "scope": "ui",
+      "interface": "Desktop Shell",
+      "surface": "webview",
+      "configured_in": "playwright.config.ts:12",
+      "what": "Runs the end-to-end tests and records a trace of each one.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "npx",
+        "playwright",
+        "test",
+        "--debug"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/playwright-testing-guide.md:219",
+      "has": "npx playwright test --debug",
+      "from_docs": true,
+      "interactive": true,
+      "interface": "Desktop Shell",
+      "surface": "webview",
+      "also_in": [
+        "docs/playwright-testing-guide.md:582",
+        "docs/playwright-testing-guide.md:585"
+      ],
+      "what": "Runs the end-to-end tests step by step with the Playwright inspector.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "xvfb-run",
+        "dbus-run-session",
+        "--",
+        "npm",
+        "run",
+        "test:e2e"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/tests/run-e2e-tests/action.yml:25",
+      "has": "xvfb-run dbus-run-session -- npm run test:e2e",
+      "platform": "linux",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "ci",
+            "--prefix",
+            "packages/bruno-tests/collection"
+          ],
+          "declared_in": ".github/actions/tests/run-e2e-tests/action.yml:20"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "xvfb",
+            "at": ".github/workflows/tests-linux.yml:110"
+          }
+        ]
+      },
+      "runner": "playwright",
+      "scope": "ui",
+      "interface": "Desktop Shell",
+      "surface": "webview",
+      "configured_in": "playwright.config.ts:12",
+      "what": "Runs the desktop end-to-end tests on Ubuntu in a virtual display and its own D-Bus session, without shards.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "xvfb-run",
+        "dbus-run-session",
+        "--",
+        "npm",
+        "run",
+        "test:e2e",
+        "--",
+        "--shard=${{ inputs.shard }}"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/tests/run-e2e-tests/action.yml:30",
+      "has": "npm run test:e2e -- --shard=${{ inputs.shard }}",
+      "platform": "linux",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "ci",
+            "--prefix",
+            "packages/bruno-tests/collection"
+          ],
+          "declared_in": ".github/actions/tests/run-e2e-tests/action.yml:20"
+        }
+      ],
+      "also_in": [
+        ".github/workflows/tests-linux.yml:128"
+      ],
+      "runner": "playwright",
+      "scope": "ui",
+      "interface": "Desktop Shell",
+      "surface": "webview",
+      "configured_in": "playwright.config.ts:12",
+      "what": "Runs one of the four shards of the desktop end-to-end tests on Ubuntu.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "test:e2e",
+        "--",
+        "--shard=${{ inputs.shard }}"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/tests/run-e2e-tests/action.yml:40",
+      "has": "npm run test:e2e -- --shard=${{ inputs.shard }}",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "ci",
+            "--prefix",
+            "packages/bruno-tests/collection"
+          ],
+          "declared_in": ".github/actions/tests/run-e2e-tests/action.yml:20"
+        }
+      ],
+      "runner": "playwright",
+      "scope": "ui",
+      "interface": "Desktop Shell",
+      "surface": "webview",
+      "configured_in": "playwright.config.ts:12",
+      "what": "Runs one shard of the desktop end-to-end tests on macOS or Windows. No workflow passes a shard there now.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "xvfb-run",
+        "npm",
+        "run",
+        "test:e2e"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/flaky-test-detector.yml:69",
+      "has": "xvfb-run npm run test:e2e",
+      "platform": "linux",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "ci",
+            "--prefix",
+            "packages/bruno-tests/collection"
+          ],
+          "declared_in": ".github/workflows/flaky-test-detector.yml:50"
+        }
+      ],
+      "runner": "playwright",
+      "scope": "ui",
+      "interface": "Desktop Shell",
+      "surface": "webview",
+      "configured_in": "playwright.config.ts:12",
+      "what": "Runs the desktop end-to-end tests to look for the flaky ones. The workflow goes on when they fail.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "@usebruno/tests",
+      "root": ".",
+      "argv": [
+        "npm",
+        "ci",
+        "--prefix",
+        "packages/bruno-tests/collection"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/tests/run-e2e-tests/action.yml:20",
+      "has": "npm ci --prefix packages/bruno-tests/collection",
+      "also_in": [
+        ".github/actions/tests/run-cli-tests/action.yml:17",
+        ".github/workflows/flaky-test-detector.yml:50"
+      ],
+      "what": "Installs the packages that the scripts of the test collection use.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "@usebruno/test-additional-context-root-lib",
+      "root": ".",
+      "argv": [
+        "npm",
+        "ci",
+        "--prefix",
+        "packages/bruno-tests/additional-context-root-lib"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/tests/run-cli-tests/action.yml:21",
+      "has": "npm ci --prefix packages/bruno-tests/additional-context-root-lib",
+      "also_in": [
+        ".github/workflows/flaky-test-detector.yml:53"
+      ],
+      "what": "Installs the packages of the library that the test collection loads from outside its folder.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@usebruno/cli",
+      "root": "packages/bruno-tests/collection",
+      "argv": [
+        "node",
+        "../../bruno-cli/bin/bru.js",
+        "run",
+        "--env",
+        "Prod",
+        "--output",
+        "junit.xml",
+        "--format",
+        "junit",
+        "--sandbox",
+        "developer"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/tests/run-cli-tests/action.yml:34",
+      "has": "run --env Prod --output junit.xml --format junit --sandbox developer",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "start",
+            "--workspace=packages/bruno-tests"
+          ],
+          "declared_in": ".github/actions/tests/run-cli-tests/action.yml:27"
+        }
+      ],
+      "also_in": [
+        ".github/actions/tests/run-cli-tests/action.yml:59",
+        ".github/actions/tests/run-cli-tests/action.yml:32"
+      ],
+      "runner": "bru",
+      "scope": "integration",
+      "what": "Runs the CLI from source on the test collection in the developer sandbox. A second job adds --experimental-cache-modules.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@usebruno/cli",
+      "root": "packages/bruno-tests/safe-mode",
+      "argv": [
+        "node",
+        "../../bruno-cli/bin/bru.js",
+        "run",
+        "--env",
+        "Prod",
+        "--output",
+        "junit.xml",
+        "--format",
+        "junit"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/tests/run-cli-tests/action.yml:36",
+      "has": "bru.js run --env Prod --output junit.xml --format junit",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "start",
+            "--workspace=packages/bruno-tests"
+          ],
+          "declared_in": ".github/actions/tests/run-cli-tests/action.yml:27"
+        }
+      ],
+      "also_in": [
+        ".github/actions/tests/run-cli-tests/action.yml:63"
+      ],
+      "runner": "bru",
+      "scope": "integration",
+      "what": "Runs the CLI from source on the safe-mode collection, in the default sandbox.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@usebruno/cli",
+      "root": "packages/bruno-tests/collection",
+      "argv": [
+        "bru",
+        "run",
+        "--env",
+        "Prod",
+        "--output",
+        "junit.xml",
+        "--format",
+        "junit",
+        "--sandbox",
+        "developer"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/npm-bru-cli.yml:44",
+      "has": "bru run --env Prod",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "install",
+            "-g",
+            "@usebruno/cli"
+          ],
+          "declared_in": ".github/workflows/npm-bru-cli.yml:34"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "install",
+            "--prefix",
+            "packages/bruno-tests/additional-context-root-lib"
+          ],
+          "declared_in": ".github/workflows/npm-bru-cli.yml:41"
+        },
+        {
+          "root": "packages/bruno-tests/collection",
+          "argv": [
+            "npm",
+            "install"
+          ],
+          "declared_in": ".github/workflows/npm-bru-cli.yml:43"
+        }
+      ],
+      "runner": "bru",
+      "scope": "integration",
+      "what": "Runs the published CLI on the test collection against the hosted test server, from a workflow started by hand.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "xvfb-run",
+        "npm",
+        "run",
+        "test:e2e:auth"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/auth/oauth1/linux/run-auth-e2e-tests/action.yml:11",
+      "has": "xvfb-run npm run test:e2e:auth",
+      "also_in": [
+        ".github/actions/auth/oauth1/macos/run-auth-e2e-tests/action.yml:9",
+        ".github/actions/auth/oauth1/windows/run-auth-e2e-tests/action.yml:9"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "xvfb",
+            "at": ".github/actions/auth/oauth1/linux/setup-feature-specific-deps/action.yml:12"
+          }
+        ]
+      },
+      "runner": "playwright",
+      "scope": "ui",
+      "interface": "Desktop Shell",
+      "surface": "webview",
+      "configured_in": "playwright.config.ts:12",
+      "what": "Runs the authentication end-to-end tests. On macOS and Windows the same script runs without the virtual display.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "@usebruno/tests",
+      "root": "packages/bruno-tests",
+      "argv": [
+        "node",
+        "src/index.js"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/auth/oauth1/linux/start-test-server/action.yml:14",
+      "has": "node src/index.js",
+      "interface": "Test Server",
+      "port": 8081,
+      "port_in": "packages/bruno-tests/src/index.js:20",
+      "also_in": [
+        ".github/actions/auth/oauth1/macos/start-test-server/action.yml:14",
+        ".github/actions/auth/oauth1/windows/start-test-server/action.yml:14"
+      ],
+      "what": "Starts the test server in the background for the OAuth 1 runs of the CLI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@usebruno/cli",
+      "root": "e2e/tests/auth/oauth1/fixtures/collections/bru",
+      "argv": [
+        "node",
+        "../../../../../../../packages/bruno-cli/bin/bru.js",
+        "run",
+        "--env",
+        "Local",
+        "--output",
+        "junit-bru.xml",
+        "--format",
+        "junit"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/auth/oauth1/linux/run-oauth1-cli-tests/action.yml:17",
+      "has": "run --env Local --output junit-bru.xml",
+      "before": [
+        {
+          "root": "packages/bruno-tests",
+          "argv": [
+            "node",
+            "src/index.js"
+          ],
+          "declared_in": ".github/actions/auth/oauth1/linux/start-test-server/action.yml:14"
+        }
+      ],
+      "also_in": [
+        ".github/actions/auth/oauth1/macos/run-oauth1-cli-tests/action.yml:17",
+        ".github/actions/auth/oauth1/windows/run-oauth1-cli-tests/action.yml:18"
+      ],
+      "runner": "bru",
+      "scope": "integration",
+      "what": "Runs the CLI on the OAuth 1 collection in the bru format against the local test server.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@usebruno/cli",
+      "root": "e2e/tests/auth/oauth1/fixtures/collections/yml",
+      "argv": [
+        "node",
+        "../../../../../../../packages/bruno-cli/bin/bru.js",
+        "run",
+        "--env",
+        "Local",
+        "--output",
+        "junit-yml.xml",
+        "--format",
+        "junit"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/auth/oauth1/linux/run-oauth1-cli-tests/action.yml:30",
+      "has": "run --env Local --output junit-yml.xml",
+      "before": [
+        {
+          "root": "packages/bruno-tests",
+          "argv": [
+            "node",
+            "src/index.js"
+          ],
+          "declared_in": ".github/actions/auth/oauth1/linux/start-test-server/action.yml:14"
+        }
+      ],
+      "also_in": [
+        ".github/actions/auth/oauth1/macos/run-oauth1-cli-tests/action.yml:30",
+        ".github/actions/auth/oauth1/windows/run-oauth1-cli-tests/action.yml:33"
+      ],
+      "runner": "bru",
+      "scope": "integration",
+      "what": "Runs the CLI on the OAuth 1 collection in the yml format against the local test server.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "curl",
+        "-fsSL",
+        "-o",
+        "keycloak.tar.gz",
+        "https://github.com/keycloak/keycloak/releases/download/${KEYCLOAK_VERSION}/keycloak-${KEYCLOAK_VERSION}.tar.gz"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/auth/oauth2/setup-keycloak/action.yml:26",
+      "has": "curl -fsSL -o keycloak.tar.gz",
+      "needs": {
+        "tools": [
+          {
+            "name": "Java 21",
+            "at": ".github/actions/auth/oauth2/setup-keycloak/action.yml:17"
+          }
+        ],
+        "env": [
+          {
+            "name": "KEYCLOAK_VERSION",
+            "at": ".github/actions/auth/oauth2/setup-keycloak/action.yml:22"
+          }
+        ]
+      },
+      "note": "The step runs in the temporary folder of the runner, not in the checkout.",
+      "what": "Downloads Keycloak for the OAuth 2 tests, unpacks it and puts the test realm in its import folder.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "${kc_bin}",
+        "start-dev",
+        "--http-port=${KEYCLOAK_PORT}",
+        "--import-realm"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/auth/oauth2/run-oauth2-e2e-tests/action.yml:33",
+      "has": "start-dev --http-port=\"${KEYCLOAK_PORT}\" --import-realm",
+      "port": 8090,
+      "port_in": ".github/actions/auth/oauth2/run-oauth2-e2e-tests/action.yml:17",
+      "needs": {
+        "tools": [
+          {
+            "name": "Java 21",
+            "at": ".github/actions/auth/oauth2/setup-keycloak/action.yml:17"
+          }
+        ],
+        "env": [
+          {
+            "name": "KC_HOME",
+            "at": ".github/actions/auth/oauth2/run-oauth2-e2e-tests/action.yml:21"
+          },
+          {
+            "name": "KEYCLOAK_PORT",
+            "at": ".github/actions/auth/oauth2/run-oauth2-e2e-tests/action.yml:17"
+          }
+        ]
+      },
+      "note": "kc_bin is bin/kc.sh of the Keycloak folder, bin/kc.bat on Windows.",
+      "what": "Starts Keycloak in development mode with the test realm, for the OAuth 2 tests.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "xvfb-run",
+        "npm",
+        "run",
+        "test:e2e:auth:oauth2"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/auth/oauth2/run-oauth2-e2e-tests/action.yml:63",
+      "has": "xvfb-run npm run test:e2e:auth:oauth2",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "${kc_bin}",
+            "start-dev",
+            "--http-port=${KEYCLOAK_PORT}",
+            "--import-realm"
+          ],
+          "declared_in": ".github/actions/auth/oauth2/run-oauth2-e2e-tests/action.yml:33"
+        }
+      ],
+      "also_in": [
+        ".github/actions/auth/oauth2/run-oauth2-e2e-tests/action.yml:65"
+      ],
+      "needs": {
+        "services": [
+          {
+            "name": "Keycloak",
+            "at": ".github/actions/auth/oauth2/run-oauth2-e2e-tests/action.yml:33"
+          }
+        ]
+      },
+      "runner": "playwright",
+      "scope": "ui",
+      "interface": "Desktop Shell",
+      "surface": "webview",
+      "configured_in": "playwright.config.ts:12",
+      "what": "Runs the OAuth 2 end-to-end tests against Keycloak. On macOS and Windows the same script runs without the virtual display.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "docker",
+        "run",
+        "-d",
+        "--name",
+        "bruno-keycloak",
+        "-p",
+        "8090:8080",
+        "-v",
+        "$PWD/e2e/tests/auth/oauth2/fixtures/keycloak/realm-export.json:/opt/keycloak/data/import/realm-export.json:ro",
+        "quay.io/keycloak/keycloak:26.3.3",
+        "start-dev",
+        "--http-port=8080",
+        "--import-realm"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "e2e/tests/auth/oauth2/README.md:19",
+      "has": "docker run -d --name bruno-keycloak -p 8090:8080",
+      "from_docs": true,
+      "shell": true,
+      "port": 8090,
+      "port_in": "e2e/tests/auth/oauth2/README.md:19",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "e2e/tests/auth/oauth2/README.md:19"
+          }
+        ]
+      },
+      "what": "Starts Keycloak with the test realm in a container, for the OAuth 2 tests on a computer.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": "e2e/tests/ssl/custom-ca-certs/server",
+      "argv": [
+        "node",
+        "scripts/generate-certs.js"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/ssl/linux/setup-ca-certs/action.yml:14",
+      "has": "node scripts/generate-certs.js",
+      "also_in": [
+        ".github/actions/ssl/macos/setup-ca-certs/action.yml:14",
+        ".github/actions/ssl/windows/setup-ca-certs/action.yml:15",
+        "e2e/tests/ssl/custom-ca-certs/server/readme.md:18"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "openssl",
+            "at": "e2e/tests/ssl/custom-ca-certs/server/helpers/certs.js:16"
+          }
+        ]
+      },
+      "what": "Creates the certificate authority and the server certificate of the custom CA tests and adds the authority to the trust store of the machine.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "root": "e2e/tests/ssl/custom-ca-certs/server",
+      "argv": [
+        "node",
+        "index.js"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/ssl/linux/setup-ca-certs/action.yml:24",
+      "has": "node index.js",
+      "port": 8090,
+      "port_in": "e2e/tests/ssl/custom-ca-certs/server/index.js:117",
+      "before": [
+        {
+          "root": "e2e/tests/ssl/custom-ca-certs/server",
+          "argv": [
+            "node",
+            "scripts/generate-certs.js"
+          ],
+          "declared_in": ".github/actions/ssl/linux/setup-ca-certs/action.yml:14"
+        }
+      ],
+      "also_in": [
+        ".github/actions/ssl/macos/setup-ca-certs/action.yml:24",
+        ".github/actions/ssl/windows/setup-ca-certs/action.yml:25",
+        "e2e/tests/ssl/custom-ca-certs/server/readme.md:53"
+      ],
+      "note": "The folder has no manifest of its own: the server belongs to the end-to-end tests.",
+      "what": "Starts the HTTPS server of the custom CA tests.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": "e2e/tests/ssl/client-certs/server",
+      "argv": [
+        "node",
+        "scripts/generate-certs.js"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/ssl/linux/setup-client-certs/action.yml:14",
+      "has": "node scripts/generate-certs.js",
+      "also_in": [
+        ".github/actions/ssl/macos/setup-client-certs/action.yml:14",
+        ".github/actions/ssl/windows/setup-client-certs/action.yml:15"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "openssl",
+            "at": "e2e/tests/ssl/client-certs/server/helpers/certs.js:101"
+          }
+        ]
+      },
+      "what": "Creates the certificates of the mutual TLS tests: authority, server, client, PFX bundle and an untrusted client.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "root": "e2e/tests/ssl/client-certs/server",
+      "argv": [
+        "node",
+        "index.js"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/ssl/linux/setup-client-certs/action.yml:24",
+      "has": "node index.js",
+      "port": 9443,
+      "port_in": "e2e/tests/ssl/client-certs/server/index.js:23",
+      "before": [
+        {
+          "root": "e2e/tests/ssl/client-certs/server",
+          "argv": [
+            "node",
+            "scripts/generate-certs.js"
+          ],
+          "declared_in": ".github/actions/ssl/linux/setup-client-certs/action.yml:14"
+        }
+      ],
+      "also_in": [
+        ".github/actions/ssl/macos/setup-client-certs/action.yml:24",
+        ".github/actions/ssl/windows/setup-client-certs/action.yml:25"
+      ],
+      "note": "The folder has no manifest of its own: the server belongs to the end-to-end tests.",
+      "ports": [
+        {
+          "service": "https",
+          "port": 9443,
+          "port_in": "e2e/tests/ssl/client-certs/server/index.js:23"
+        },
+        {
+          "service": "grpc",
+          "port": 9444,
+          "port_in": "e2e/tests/ssl/client-certs/server/index.js:24"
+        }
+      ],
+      "what": "Starts the server that asks for a client certificate, over HTTPS and secure WebSocket on 9443 and gRPC on 9444.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@usebruno/cli",
+      "root": "e2e/tests/ssl/basic-ssl/collections/badssl",
+      "argv": [
+        "node",
+        "../../../../../../packages/bruno-cli/bin/bru.js",
+        "run",
+        "./request.bru",
+        "--output",
+        "junit1.xml",
+        "--insecure",
+        "--format",
+        "junit"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/ssl/linux/run-basic-ssl-cli-tests/action.yml:16",
+      "has": "run ./request.",
+      "also_in": [
+        ".github/actions/ssl/macos/run-basic-ssl-cli-tests/action.yml:16",
+        ".github/actions/ssl/windows/run-basic-ssl-cli-tests/action.yml:17"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "xmllint",
+            "at": ".github/actions/ssl/linux/setup-feature-specific-deps/action.yml:12"
+          }
+        ]
+      },
+      "runner": "bru",
+      "scope": "integration",
+      "what": "Runs the CLI on a site with a valid certificate with the verification off: it must pass.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@usebruno/cli",
+      "root": "e2e/tests/ssl/basic-ssl/collections/badssl",
+      "argv": [
+        "node",
+        "../../../../../../packages/bruno-cli/bin/bru.js",
+        "run",
+        "./request.bru",
+        "--output",
+        "junit2.xml",
+        "--format",
+        "junit"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/ssl/linux/run-basic-ssl-cli-tests/action.yml:21",
+      "has": "run ./request.",
+      "also_in": [
+        ".github/actions/ssl/macos/run-basic-ssl-cli-tests/action.yml:21",
+        ".github/actions/ssl/windows/run-basic-ssl-cli-tests/action.yml:25"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "xmllint",
+            "at": ".github/actions/ssl/linux/setup-feature-specific-deps/action.yml:12"
+          }
+        ]
+      },
+      "runner": "bru",
+      "scope": "integration",
+      "what": "Runs the CLI on a site with a valid certificate and the default authorities: it must pass.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@usebruno/cli",
+      "root": "e2e/tests/ssl/basic-ssl/collections/self-signed-badssl",
+      "argv": [
+        "node",
+        "../../../../../../packages/bruno-cli/bin/bru.js",
+        "run",
+        "./request.bru",
+        "--output",
+        "junit3.xml",
+        "--insecure",
+        "--format",
+        "junit"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/ssl/linux/run-basic-ssl-cli-tests/action.yml:29",
+      "has": "run ./request.",
+      "also_in": [
+        ".github/actions/ssl/macos/run-basic-ssl-cli-tests/action.yml:29",
+        ".github/actions/ssl/windows/run-basic-ssl-cli-tests/action.yml:36"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "xmllint",
+            "at": ".github/actions/ssl/linux/setup-feature-specific-deps/action.yml:12"
+          }
+        ]
+      },
+      "runner": "bru",
+      "scope": "integration",
+      "what": "Runs the CLI on a site with a self-signed certificate with the verification off: it must pass.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@usebruno/cli",
+      "root": "e2e/tests/ssl/basic-ssl/collections/self-signed-badssl",
+      "argv": [
+        "node",
+        "../../../../../../packages/bruno-cli/bin/bru.js",
+        "run",
+        "./request.bru",
+        "--output",
+        "junit4.xml",
+        "--format",
+        "junit"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/ssl/linux/run-basic-ssl-cli-tests/action.yml:35",
+      "has": "run ./request.",
+      "also_in": [
+        ".github/actions/ssl/macos/run-basic-ssl-cli-tests/action.yml:35",
+        ".github/actions/ssl/windows/run-basic-ssl-cli-tests/action.yml:45"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "xmllint",
+            "at": ".github/actions/ssl/linux/setup-feature-specific-deps/action.yml:12"
+          }
+        ]
+      },
+      "runner": "bru",
+      "scope": "integration",
+      "what": "Runs the CLI on a site with a self-signed certificate and the default authorities: the request must fail.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@usebruno/cli",
+      "root": "e2e/tests/ssl/custom-ca-certs/collection",
+      "argv": [
+        "node",
+        "../../../../../packages/bruno-cli/bin/bru.js",
+        "run",
+        "./request.bru",
+        "--output",
+        "junit1.xml",
+        "--cacert",
+        "../server/certs/ca-cert.pem",
+        "--ignore-truststore",
+        "--format",
+        "junit"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/ssl/linux/run-custom-ca-certs-cli-tests/action.yml:16",
+      "has": "run ./request.",
+      "before": [
+        {
+          "root": "e2e/tests/ssl/custom-ca-certs/server",
+          "argv": [
+            "node",
+            "scripts/generate-certs.js"
+          ],
+          "declared_in": ".github/actions/ssl/linux/setup-ca-certs/action.yml:14"
+        },
+        {
+          "root": "e2e/tests/ssl/custom-ca-certs/server",
+          "argv": [
+            "node",
+            "index.js"
+          ],
+          "declared_in": ".github/actions/ssl/linux/setup-ca-certs/action.yml:24"
+        }
+      ],
+      "also_in": [
+        ".github/actions/ssl/macos/run-custom-ca-certs-cli-tests/action.yml:16",
+        ".github/actions/ssl/windows/run-custom-ca-certs-cli-tests/action.yml:17"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "xmllint",
+            "at": ".github/actions/ssl/linux/setup-feature-specific-deps/action.yml:12"
+          }
+        ]
+      },
+      "runner": "bru",
+      "scope": "integration",
+      "what": "Runs the CLI on the local HTTPS server while it trusts only the right custom authority: it must pass.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@usebruno/cli",
+      "root": "e2e/tests/ssl/custom-ca-certs/collection",
+      "argv": [
+        "node",
+        "../../../../../packages/bruno-cli/bin/bru.js",
+        "run",
+        "./request.bru",
+        "--output",
+        "junit2.xml",
+        "--cacert",
+        "../server/certs/ca-cert.pem",
+        "--format",
+        "junit"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/ssl/linux/run-custom-ca-certs-cli-tests/action.yml:21",
+      "has": "run ./request.",
+      "before": [
+        {
+          "root": "e2e/tests/ssl/custom-ca-certs/server",
+          "argv": [
+            "node",
+            "scripts/generate-certs.js"
+          ],
+          "declared_in": ".github/actions/ssl/linux/setup-ca-certs/action.yml:14"
+        },
+        {
+          "root": "e2e/tests/ssl/custom-ca-certs/server",
+          "argv": [
+            "node",
+            "index.js"
+          ],
+          "declared_in": ".github/actions/ssl/linux/setup-ca-certs/action.yml:24"
+        }
+      ],
+      "also_in": [
+        ".github/actions/ssl/macos/run-custom-ca-certs-cli-tests/action.yml:21",
+        ".github/actions/ssl/windows/run-custom-ca-certs-cli-tests/action.yml:25"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "xmllint",
+            "at": ".github/actions/ssl/linux/setup-feature-specific-deps/action.yml:12"
+          }
+        ]
+      },
+      "runner": "bru",
+      "scope": "integration",
+      "what": "Runs the CLI on the local HTTPS server while it trusts the right custom authority and the default ones: it must pass.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@usebruno/cli",
+      "root": "e2e/tests/ssl/custom-ca-certs/collection",
+      "argv": [
+        "node",
+        "../../../../../packages/bruno-cli/bin/bru.js",
+        "run",
+        "./request.bru",
+        "--output",
+        "junit3.xml",
+        "--cacert",
+        "../server/certs/ca-key.pem",
+        "--ignore-truststore",
+        "--format",
+        "junit"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/ssl/linux/run-custom-ca-certs-cli-tests/action.yml:27",
+      "has": "run ./request.",
+      "before": [
+        {
+          "root": "e2e/tests/ssl/custom-ca-certs/server",
+          "argv": [
+            "node",
+            "scripts/generate-certs.js"
+          ],
+          "declared_in": ".github/actions/ssl/linux/setup-ca-certs/action.yml:14"
+        },
+        {
+          "root": "e2e/tests/ssl/custom-ca-certs/server",
+          "argv": [
+            "node",
+            "index.js"
+          ],
+          "declared_in": ".github/actions/ssl/linux/setup-ca-certs/action.yml:24"
+        }
+      ],
+      "also_in": [
+        ".github/actions/ssl/macos/run-custom-ca-certs-cli-tests/action.yml:27",
+        ".github/actions/ssl/windows/run-custom-ca-certs-cli-tests/action.yml:34"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "xmllint",
+            "at": ".github/actions/ssl/linux/setup-feature-specific-deps/action.yml:12"
+          }
+        ]
+      },
+      "runner": "bru",
+      "scope": "integration",
+      "what": "Runs the CLI on the local HTTPS server while it is given a file that is not a certificate as the only authority: the request must fail.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@usebruno/cli",
+      "root": "e2e/tests/ssl/custom-ca-certs/collection",
+      "argv": [
+        "node",
+        "../../../../../packages/bruno-cli/bin/bru.js",
+        "run",
+        "./request.bru",
+        "--output",
+        "junit4.xml",
+        "--cacert",
+        "../server/certs/ca-key.pem",
+        "--format",
+        "junit"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/ssl/linux/run-custom-ca-certs-cli-tests/action.yml:32",
+      "has": "run ./request.",
+      "before": [
+        {
+          "root": "e2e/tests/ssl/custom-ca-certs/server",
+          "argv": [
+            "node",
+            "scripts/generate-certs.js"
+          ],
+          "declared_in": ".github/actions/ssl/linux/setup-ca-certs/action.yml:14"
+        },
+        {
+          "root": "e2e/tests/ssl/custom-ca-certs/server",
+          "argv": [
+            "node",
+            "index.js"
+          ],
+          "declared_in": ".github/actions/ssl/linux/setup-ca-certs/action.yml:24"
+        }
+      ],
+      "also_in": [
+        ".github/actions/ssl/macos/run-custom-ca-certs-cli-tests/action.yml:32",
+        ".github/actions/ssl/windows/run-custom-ca-certs-cli-tests/action.yml:43"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "xmllint",
+            "at": ".github/actions/ssl/linux/setup-feature-specific-deps/action.yml:12"
+          }
+        ]
+      },
+      "runner": "bru",
+      "scope": "integration",
+      "what": "Runs the CLI on the local HTTPS server while it is given a file that is not a certificate next to the default authorities: it must pass.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@usebruno/cli",
+      "root": "e2e/tests/ssl/client-certs/collections/pem-bru",
+      "argv": [
+        "node",
+        "../../../../../../packages/bruno-cli/bin/bru.js",
+        "run",
+        "./request.bru",
+        "--output",
+        "junit1.xml",
+        "--cacert",
+        "../../server/certs/ca-cert.pem",
+        "--ignore-truststore",
+        "--format",
+        "junit"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/ssl/linux/run-client-certs-cli-tests/action.yml:20",
+      "has": "run ./request.",
+      "before": [
+        {
+          "root": "e2e/tests/ssl/client-certs/server",
+          "argv": [
+            "node",
+            "scripts/generate-certs.js"
+          ],
+          "declared_in": ".github/actions/ssl/linux/setup-client-certs/action.yml:14"
+        },
+        {
+          "root": "e2e/tests/ssl/client-certs/server",
+          "argv": [
+            "node",
+            "index.js"
+          ],
+          "declared_in": ".github/actions/ssl/linux/setup-client-certs/action.yml:24"
+        }
+      ],
+      "also_in": [
+        ".github/actions/ssl/macos/run-client-certs-cli-tests/action.yml:20",
+        ".github/actions/ssl/windows/run-client-certs-cli-tests/action.yml:21"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "xmllint",
+            "at": ".github/actions/ssl/linux/setup-feature-specific-deps/action.yml:12"
+          }
+        ]
+      },
+      "runner": "bru",
+      "scope": "integration",
+      "what": "Runs the CLI on the mutual TLS server with a PEM client certificate: it must pass.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@usebruno/cli",
+      "root": "e2e/tests/ssl/client-certs/collections/pfx-bru",
+      "argv": [
+        "node",
+        "../../../../../../packages/bruno-cli/bin/bru.js",
+        "run",
+        "./request.bru",
+        "--output",
+        "junit2.xml",
+        "--cacert",
+        "../../server/certs/ca-cert.pem",
+        "--ignore-truststore",
+        "--format",
+        "junit"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/ssl/linux/run-client-certs-cli-tests/action.yml:26",
+      "has": "run ./request.",
+      "before": [
+        {
+          "root": "e2e/tests/ssl/client-certs/server",
+          "argv": [
+            "node",
+            "scripts/generate-certs.js"
+          ],
+          "declared_in": ".github/actions/ssl/linux/setup-client-certs/action.yml:14"
+        },
+        {
+          "root": "e2e/tests/ssl/client-certs/server",
+          "argv": [
+            "node",
+            "index.js"
+          ],
+          "declared_in": ".github/actions/ssl/linux/setup-client-certs/action.yml:24"
+        }
+      ],
+      "also_in": [
+        ".github/actions/ssl/macos/run-client-certs-cli-tests/action.yml:26",
+        ".github/actions/ssl/windows/run-client-certs-cli-tests/action.yml:30"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "xmllint",
+            "at": ".github/actions/ssl/linux/setup-feature-specific-deps/action.yml:12"
+          }
+        ]
+      },
+      "runner": "bru",
+      "scope": "integration",
+      "what": "Runs the CLI on the mutual TLS server with a PFX client certificate: it must pass.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@usebruno/cli",
+      "root": "e2e/tests/ssl/client-certs/collections/disabled-bru",
+      "argv": [
+        "node",
+        "../../../../../../packages/bruno-cli/bin/bru.js",
+        "run",
+        "./request.bru",
+        "--output",
+        "junit3.xml",
+        "--cacert",
+        "../../server/certs/ca-cert.pem",
+        "--ignore-truststore",
+        "--format",
+        "junit"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/ssl/linux/run-client-certs-cli-tests/action.yml:33",
+      "has": "run ./request.",
+      "before": [
+        {
+          "root": "e2e/tests/ssl/client-certs/server",
+          "argv": [
+            "node",
+            "scripts/generate-certs.js"
+          ],
+          "declared_in": ".github/actions/ssl/linux/setup-client-certs/action.yml:14"
+        },
+        {
+          "root": "e2e/tests/ssl/client-certs/server",
+          "argv": [
+            "node",
+            "index.js"
+          ],
+          "declared_in": ".github/actions/ssl/linux/setup-client-certs/action.yml:24"
+        }
+      ],
+      "also_in": [
+        ".github/actions/ssl/macos/run-client-certs-cli-tests/action.yml:33",
+        ".github/actions/ssl/windows/run-client-certs-cli-tests/action.yml:40"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "xmllint",
+            "at": ".github/actions/ssl/linux/setup-feature-specific-deps/action.yml:12"
+          }
+        ]
+      },
+      "runner": "bru",
+      "scope": "integration",
+      "what": "Runs the CLI on the mutual TLS server with the client certificate turned off: the server must refuse it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@usebruno/cli",
+      "root": "e2e/tests/ssl/client-certs/collections/pem-yml",
+      "argv": [
+        "node",
+        "../../../../../../packages/bruno-cli/bin/bru.js",
+        "run",
+        "./request.yml",
+        "--output",
+        "junit4.xml",
+        "--cacert",
+        "../../server/certs/ca-cert.pem",
+        "--ignore-truststore",
+        "--format",
+        "junit"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/ssl/linux/run-client-certs-cli-tests/action.yml:42",
+      "has": "run ./request.",
+      "before": [
+        {
+          "root": "e2e/tests/ssl/client-certs/server",
+          "argv": [
+            "node",
+            "scripts/generate-certs.js"
+          ],
+          "declared_in": ".github/actions/ssl/linux/setup-client-certs/action.yml:14"
+        },
+        {
+          "root": "e2e/tests/ssl/client-certs/server",
+          "argv": [
+            "node",
+            "index.js"
+          ],
+          "declared_in": ".github/actions/ssl/linux/setup-client-certs/action.yml:24"
+        }
+      ],
+      "also_in": [
+        ".github/actions/ssl/macos/run-client-certs-cli-tests/action.yml:42",
+        ".github/actions/ssl/windows/run-client-certs-cli-tests/action.yml:54"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "xmllint",
+            "at": ".github/actions/ssl/linux/setup-feature-specific-deps/action.yml:12"
+          }
+        ]
+      },
+      "runner": "bru",
+      "scope": "integration",
+      "what": "Runs the CLI on the mutual TLS server with a PEM client certificate, in the yml format: it must pass.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@usebruno/cli",
+      "root": "e2e/tests/ssl/client-certs/collections/pfx-yml",
+      "argv": [
+        "node",
+        "../../../../../../packages/bruno-cli/bin/bru.js",
+        "run",
+        "./request.yml",
+        "--output",
+        "junit5.xml",
+        "--cacert",
+        "../../server/certs/ca-cert.pem",
+        "--ignore-truststore",
+        "--format",
+        "junit"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/ssl/linux/run-client-certs-cli-tests/action.yml:47",
+      "has": "run ./request.",
+      "before": [
+        {
+          "root": "e2e/tests/ssl/client-certs/server",
+          "argv": [
+            "node",
+            "scripts/generate-certs.js"
+          ],
+          "declared_in": ".github/actions/ssl/linux/setup-client-certs/action.yml:14"
+        },
+        {
+          "root": "e2e/tests/ssl/client-certs/server",
+          "argv": [
+            "node",
+            "index.js"
+          ],
+          "declared_in": ".github/actions/ssl/linux/setup-client-certs/action.yml:24"
+        }
+      ],
+      "also_in": [
+        ".github/actions/ssl/macos/run-client-certs-cli-tests/action.yml:47",
+        ".github/actions/ssl/windows/run-client-certs-cli-tests/action.yml:62"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "xmllint",
+            "at": ".github/actions/ssl/linux/setup-feature-specific-deps/action.yml:12"
+          }
+        ]
+      },
+      "runner": "bru",
+      "scope": "integration",
+      "what": "Runs the CLI on the mutual TLS server with a PKCS#12 client certificate, in the yml format: it must pass.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@usebruno/cli",
+      "root": "e2e/tests/ssl/client-certs/collections/disabled-yml",
+      "argv": [
+        "node",
+        "../../../../../../packages/bruno-cli/bin/bru.js",
+        "run",
+        "./request.yml",
+        "--output",
+        "junit6.xml",
+        "--cacert",
+        "../../server/certs/ca-cert.pem",
+        "--ignore-truststore",
+        "--format",
+        "junit"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/ssl/linux/run-client-certs-cli-tests/action.yml:53",
+      "has": "run ./request.",
+      "before": [
+        {
+          "root": "e2e/tests/ssl/client-certs/server",
+          "argv": [
+            "node",
+            "scripts/generate-certs.js"
+          ],
+          "declared_in": ".github/actions/ssl/linux/setup-client-certs/action.yml:14"
+        },
+        {
+          "root": "e2e/tests/ssl/client-certs/server",
+          "argv": [
+            "node",
+            "index.js"
+          ],
+          "declared_in": ".github/actions/ssl/linux/setup-client-certs/action.yml:24"
+        }
+      ],
+      "also_in": [
+        ".github/actions/ssl/macos/run-client-certs-cli-tests/action.yml:53",
+        ".github/actions/ssl/windows/run-client-certs-cli-tests/action.yml:71"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "xmllint",
+            "at": ".github/actions/ssl/linux/setup-feature-specific-deps/action.yml:12"
+          }
+        ]
+      },
+      "runner": "bru",
+      "scope": "integration",
+      "what": "Runs the CLI on the mutual TLS server with the client certificate turned off, in the yml format: the server must refuse it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "xvfb-run",
+        "npm",
+        "run",
+        "test:e2e:ssl"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/ssl/linux/run-ssl-e2e-tests/action.yml:11",
+      "has": "xvfb-run npm run test:e2e:ssl",
+      "before": [
+        {
+          "root": "e2e/tests/ssl/custom-ca-certs/server",
+          "argv": [
+            "node",
+            "scripts/generate-certs.js"
+          ],
+          "declared_in": ".github/actions/ssl/linux/setup-ca-certs/action.yml:14"
+        },
+        {
+          "root": "e2e/tests/ssl/custom-ca-certs/server",
+          "argv": [
+            "node",
+            "index.js"
+          ],
+          "declared_in": ".github/actions/ssl/linux/setup-ca-certs/action.yml:24"
+        },
+        {
+          "root": "e2e/tests/ssl/client-certs/server",
+          "argv": [
+            "node",
+            "scripts/generate-certs.js"
+          ],
+          "declared_in": ".github/actions/ssl/linux/setup-client-certs/action.yml:14"
+        },
+        {
+          "root": "e2e/tests/ssl/client-certs/server",
+          "argv": [
+            "node",
+            "index.js"
+          ],
+          "declared_in": ".github/actions/ssl/linux/setup-client-certs/action.yml:24"
+        }
+      ],
+      "also_in": [
+        ".github/actions/ssl/macos/run-ssl-e2e-tests/action.yml:9",
+        ".github/actions/ssl/windows/run-ssl-e2e-tests/action.yml:9"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "xvfb",
+            "at": ".github/actions/ssl/linux/setup-feature-specific-deps/action.yml:12"
+          }
+        ]
+      },
+      "runner": "playwright",
+      "scope": "ui",
+      "interface": "Desktop Shell",
+      "surface": "webview",
+      "configured_in": "playwright.config.ts:12",
+      "what": "Runs the certificate end-to-end tests. On macOS and Windows the same script runs without the virtual display.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "xvfb-run",
+        "npm",
+        "run",
+        "test:benchmark"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/tests/run-benchmark-tests/action.yml:16",
+      "has": "xvfb-run npm run test:benchmark",
+      "also_in": [
+        ".github/actions/tests/run-benchmark-tests/action.yml:21"
+      ],
+      "runner": "playwright",
+      "scope": "ui",
+      "interface": "Desktop Shell",
+      "surface": "webview",
+      "configured_in": "playwright.benchmark.config.ts:25",
+      "what": "Benchmark run in CI: measures how long the desktop app takes to mount collections. On macOS and Windows the same script runs without the virtual display.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "node",
+        "e2e/tests/benchmarks/utils/compare.js",
+        "--results",
+        "e2e/tests/benchmarks/results/mounting.json",
+        "--baseline",
+        "e2e/tests/benchmarks/mounting/baseline.${{ inputs.os }}.json"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/tests/run-benchmark-tests/action.yml:36",
+      "has": "node e2e/tests/benchmarks/utils/compare.js",
+      "runner": "node",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "run",
+            "test:benchmark"
+          ],
+          "declared_in": ".github/actions/tests/run-benchmark-tests/action.yml:21"
+        }
+      ],
+      "what": "Benchmark check: compares the measured times with the saved baseline of the operating system.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "node",
+        "e2e/tests/benchmarks/utils/compare.js",
+        "--results",
+        "e2e/tests/benchmarks/results/mounting.json",
+        "--baseline",
+        "e2e/tests/benchmarks/mounting/baseline.${{ inputs.os }}.json",
+        "--update-baseline"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/tests/run-benchmark-tests/action.yml:27",
+      "has": "node e2e/tests/benchmarks/utils/compare.js",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "run",
+            "test:benchmark"
+          ],
+          "declared_in": ".github/actions/tests/run-benchmark-tests/action.yml:21"
+        }
+      ],
+      "what": "Writes the measured times as the new benchmark baseline of the operating system.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "sudo",
+        "apt-get",
+        "--no-install-recommends",
+        "install",
+        "-y",
+        "libglib2.0-0",
+        "libnss3",
+        "libdbus-1-3",
+        "libatk1.0-0",
+        "libatk-bridge2.0-0",
+        "libcups2",
+        "libgtk-3-0",
+        "libasound2t64",
+        "xvfb"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/flaky-test-detector.yml:36",
+      "has": "sudo apt-get --no-install-recommends install -y",
+      "platform": "linux",
+      "also_in": [
+        ".github/workflows/tests-linux.yml:108",
+        ".github/workflows/benchmarks.yml:38",
+        ".github/actions/auth/oauth1/linux/setup-feature-specific-deps/action.yml:10",
+        ".github/actions/ssl/linux/setup-feature-specific-deps/action.yml:10"
+      ],
+      "note": "The certificate jobs also install libxml2-utils, for xmllint.",
+      "what": "Installs the system libraries that Electron needs and the virtual display on the Ubuntu runners.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "brew",
+        "install",
+        "libxml2"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/ssl/macos/setup-feature-specific-deps/action.yml:9",
+      "has": "brew install libxml2",
+      "platform": "macos",
+      "what": "Installs xmllint, which reads the reports of the certificate tests, on the macOS runner.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "usebruno",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "version:bump"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:103",
+      "has": "--no-private --exact --dry-run",
+      "what": "Preview Lerna's version changes for non-private packages with --dry-run. This command does not publish the packages.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "npm",
+            "at": "package.json:103"
+          },
+          {
+            "name": "npx",
+            "at": "package.json:103"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "maintains",
+      "unit": "@usebruno/common",
+      "root": "packages/bruno-common",
+      "argv": [
+        "npm",
+        "run",
+        "prebuild"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-common/package.json:34",
+      "has": "\"prebuild\":",
+      "what": "Clean the previous build output before compilation for @usebruno/common.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "npm",
+            "at": "packages/bruno-common/package.json:34"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "maintains",
+      "unit": "@usebruno/converters",
+      "root": "packages/bruno-converters",
+      "argv": [
+        "npm",
+        "run",
+        "prebuild"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-converters/package.json:16",
+      "has": "\"prebuild\":",
+      "what": "Clean the previous build output before compilation for @usebruno/converters.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "npm",
+            "at": "packages/bruno-converters/package.json:16"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "maintains",
+      "unit": "@usebruno/filestore",
+      "root": "packages/bruno-filestore",
+      "argv": [
+        "npm",
+        "run",
+        "prebuild"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-filestore/package.json:15",
+      "has": "\"prebuild\":",
+      "what": "Clean the previous build output before compilation for @usebruno/filestore.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "npm",
+            "at": "packages/bruno-filestore/package.json:15"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "maintains",
+      "unit": "@usebruno/io",
+      "root": "packages/bruno-io",
+      "argv": [
+        "npm",
+        "run",
+        "prebuild"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-io/package.json:15",
+      "has": "\"prebuild\":",
+      "what": "Clean the previous build output before compilation for @usebruno/io.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "npm",
+            "at": "packages/bruno-io/package.json:15"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "maintains",
+      "unit": "@usebruno/query",
+      "root": "packages/bruno-query",
+      "argv": [
+        "npm",
+        "run",
+        "prebuild"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-query/package.json:18",
+      "has": "\"prebuild\":",
+      "what": "Clean the previous build output before compilation for @usebruno/query.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "npm",
+            "at": "packages/bruno-query/package.json:18"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "maintains",
+      "unit": "@usebruno/requests",
+      "root": "packages/bruno-requests",
+      "argv": [
+        "npm",
+        "run",
+        "prebuild"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-requests/package.json:15",
+      "has": "\"prebuild\":",
+      "what": "Clean the previous build output before compilation for @usebruno/requests.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "npm",
+            "at": "packages/bruno-requests/package.json:15"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "@usebruno/sqlite",
+      "root": "packages/bruno-sqlite",
+      "argv": [
+        "npm",
+        "run",
+        "prebuild"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-sqlite/package.json:30",
+      "has": "\"prebuild\":",
+      "what": "Clean the output and regenerate SQLite artifacts before compilation for @usebruno/sqlite.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "npm",
+            "at": "packages/bruno-sqlite/package.json:30"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "@usebruno/sqlite",
+      "root": "packages/bruno-sqlite",
+      "argv": [
+        "npm",
+        "run",
+        "pretest"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-sqlite/package.json:33",
+      "has": "\"pretest\":",
+      "what": "Generate SQLite artifacts before tests for @usebruno/sqlite.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "npm",
+            "at": "packages/bruno-sqlite/package.json:33"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "checks",
+      "unit": "usebruno",
+      "root": ".",
+      "argv": [
+        "cross-env",
+        "NODE_OPTIONS=--max_old_space_size=4096",
+        "npx",
+        "eslint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:100",
+      "has": "cross-env NODE_OPTIONS=\\\"--max_old_space_size=4096\\\" npx eslint",
+      "also_in": [
+        ".github/workflows/lint-checks.yml:24"
+      ],
+      "what": "Lints the whole repository with ESLint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "usebruno",
+      "root": ".",
+      "argv": [
+        "cross-env",
+        "NODE_OPTIONS=--max_old_space_size=4096",
+        "npx",
+        "eslint",
+        "--fix"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:101",
+      "has": "cross-env NODE_OPTIONS=\\\"--max_old_space_size=4096\\\" npx eslint --fix",
+      "also_in": [
+        "package.json:108"
+      ],
+      "what": "Lints the repository with ESLint and fixes what it can.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@usebruno/common",
+      "root": "packages/bruno-common",
+      "argv": [
+        "rimraf",
+        "dist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-common/package.json:31",
+      "has": "rimraf dist",
+      "what": "Deletes the built files of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@usebruno/converters",
+      "root": "packages/bruno-converters",
+      "argv": [
+        "rimraf",
+        "dist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-converters/package.json:13",
+      "has": "rimraf dist",
+      "what": "Deletes the built files of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "bruno",
+      "root": "packages/bruno-electron",
+      "argv": [
+        "rimraf",
+        "dist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-electron/package.json:14",
+      "has": "rimraf dist",
+      "what": "Deletes the built files of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@usebruno/filestore",
+      "root": "packages/bruno-filestore",
+      "argv": [
+        "rimraf",
+        "dist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-filestore/package.json:14",
+      "has": "rimraf dist",
+      "what": "Deletes the built files of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@usebruno/io",
+      "root": "packages/bruno-io",
+      "argv": [
+        "rimraf",
+        "dist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-io/package.json:14",
+      "has": "rimraf dist",
+      "what": "Deletes the built files of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@usebruno/query",
+      "root": "packages/bruno-query",
+      "argv": [
+        "rimraf",
+        "dist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-query/package.json:16",
+      "has": "rimraf dist",
+      "what": "Deletes the built files of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@usebruno/requests",
+      "root": "packages/bruno-requests",
+      "argv": [
+        "rimraf",
+        "dist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-requests/package.json:14",
+      "has": "rimraf dist",
+      "what": "Deletes the built files of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@usebruno/sqlite",
+      "root": "packages/bruno-sqlite",
+      "argv": [
+        "rimraf",
+        "dist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-sqlite/package.json:27",
+      "has": "rimraf dist",
+      "what": "Deletes the built files of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@usebruno/schema-types",
+      "root": "packages/bruno-schema-types",
+      "argv": [
+        "rm",
+        "-rf",
+        "dist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-schema-types/package.json:15",
+      "has": "rm -rf dist",
+      "what": "Deletes the built files of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "usebruno",
+      "root": ".",
+      "argv": [
+        "npx",
+        "nano-staged"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".husky/pre-commit:1",
+      "has": "npx nano-staged",
+      "what": "The Git pre-commit hook: lints and fixes the staged scripts, by running lint:fix on them.",
+      "in_daodan": "not measured",
+      "note": "When a SQLite migration is staged, the hook also writes SCHEMA.md again."
+    },
+    {
+      "kind": "checks",
+      "unit": "@usebruno/js",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "generate:script-api",
+        "--workspace=packages/bruno-js",
+        "--",
+        "--check"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/lint-checks.yml:29",
+      "has": "npm run generate:script-api --workspace=packages/bruno-js -- --check",
+      "what": "Checks that the kept type declarations of the script API match the comments of the sources.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "usebruno",
+      "root": ".",
+      "argv": [
+        "node",
+        "scripts/pr-checkout.js",
+        "<pr-number>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/pr-checkout.js:10",
+      "has": "node scripts/pr-checkout.js <pr-number>",
+      "what": "Downloads a pull request into a Git worktree of its own beside the repository, for a maintainer who reviews it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "usebruno",
+      "root": ".",
+      "argv": [
+        "node",
+        "scripts/changed-packages.js",
+        "<ref>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/changed-packages.js:10",
+      "has": "node scripts/changed-packages.js <ref>",
+      "what": "Lists the packages changed since a commit or a tag, with those they depend on and those that depend on them.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "usebruno",
+      "root": ".",
+      "argv": [
+        "node",
+        "scripts/count-locs.js"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/count-locs.js:1",
+      "has": "#!/usr/bin/env node",
+      "what": "Counts the files and the lines of code of each package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "usebruno",
+      "root": ".",
+      "argv": [
+        "npx",
+        "playwright",
+        "merge-reports",
+        "--config=playwright.merge.config.ts",
+        "./all-blob-reports"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/tests-linux.yml:161",
+      "has": "npx playwright merge-reports --config=playwright.merge.config.ts ./all-blob-reports",
+      "what": "Joins the reports of the end-to-end test jobs into one HTML report.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "usebruno",
+      "root": ".",
+      "argv": [
+        "npx",
+        "playwright",
+        "show-trace",
+        "test-results/trace-*.zip"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/playwright-testing-guide.md:595",
+      "has": "npx playwright show-trace test-results/trace-*.zip",
+      "from_docs": true,
+      "what": "Opens the recorded trace of an end-to-end test, to see step by step what happened.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@usebruno/cli",
+      "root": ".",
+      "argv": [
+        "bru",
+        "--version"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/npm-bru-cli.yml:37",
+      "has": "bru --version",
+      "what": "Checks that the published command line just installed starts, by printing its version.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "usebruno",
+      "root": ".",
+      "argv": [
+        "node",
+        ".github/scripts/detect-flaky-tests.js"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/flaky-test-detector.yml:74",
+      "has": "node .github/scripts/detect-flaky-tests.js",
+      "what": "Reads the results of the end-to-end tests and lists those that failed or passed only when repeated.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "usebruno",
+      "root": ".",
+      "argv": [
+        "node",
+        ".github/scripts/comment-on-flaky-tests.js"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/flaky-test-detector.yml:79",
+      "has": "node .github/scripts/comment-on-flaky-tests.js",
+      "also_in": [
+        ".github/workflows/flaky-test-detector.yml:84"
+      ],
+      "what": "Prepares the comment that warns when a pull request changes one of those tests; the next step posts it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "usebruno",
+      "root": ".",
+      "argv": [
+        "cp",
+        "${logs[@]}",
+        "keycloak-logs/"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/auth/oauth2/collect-keycloak-logs/action.yml:20",
+      "has": "cp \"${logs[@]}\" keycloak-logs/",
+      "also_in": [
+        ".github/workflows/tests-linux.yml:261",
+        ".github/workflows/tests-macos.yml:190",
+        ".github/workflows/tests-windows.yml:202"
+      ],
+      "what": "Gathers the logs of the Keycloak server of the OAuth 2 tests, which the next step uploads.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "usebruno",
+      "root": ".",
+      "argv": [
+        "docker",
+        "rm",
+        "-f",
+        "bruno-keycloak"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "e2e/tests/auth/oauth2/README.md:33",
+      "has": "docker rm -f bruno-keycloak",
+      "from_docs": true,
+      "what": "Stops and deletes the Keycloak container of the OAuth 2 tests.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "usebruno",
+      "root": ".",
+      "argv": [
+        "git",
+        "commit",
+        "-m",
+        "chore: update ${{ matrix.os-name }} benchmark baseline"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/benchmarks.yml:76",
+      "has": "git commit -m \"chore: update ${{ matrix.os-name }} benchmark baseline\"",
+      "what": "Commits and pushes the new reference times of the benchmark.",
+      "in_daodan": "not measured",
+      "note": "It runs only by hand, when the update of the baseline is asked for."
     }
   ],
   "environment": [
@@ -1241,6 +5907,11 @@
           "where": "template",
           "at": "packages/bruno-electron/.env.sample:2",
           "how": "literal"
+        },
+        {
+          "where": "test",
+          "at": "e2e/playwright/index.ts:305",
+          "how": "literal"
         }
       ],
       "what": "Skip importing the default sample collection on first launch when set to true."
@@ -1258,7 +5929,13 @@
       "read_in": "packages/bruno-electron/src/index.js:163",
       "required": false,
       "default_in": "packages/bruno-electron/src/index.js:163",
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "test",
+          "at": "e2e/playwright/index.ts:307",
+          "how": "literal"
+        }
+      ],
       "what": "Allow multiple concurrent Electron instances when set to true."
     },
     {
@@ -1274,7 +5951,18 @@
       "read_in": "packages/bruno-electron/src/index.js:25",
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "test",
+          "at": "e2e/playwright/index.ts:304",
+          "how": "reference"
+        },
+        {
+          "where": "docs",
+          "at": "contributing.md:139",
+          "how": "literal"
+        }
+      ],
       "what": "Override Electron's userData directory path in development or automated test runs."
     },
     {
@@ -1338,12 +6026,18 @@
       "read_in": "packages/bruno-app/rsbuild.config.mjs:27",
       "required": false,
       "default_in": "packages/bruno-app/rsbuild.config.mjs:27",
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "script",
+          "at": "packages/bruno-app/plugins/remote-images/build-with-fixture.js:105",
+          "how": "reference"
+        }
+      ],
       "what": "Comma-separated domains allowed by the Rsbuild remote-images plugin."
     },
     {
       "name": "NEXT_PUBLIC_POSTHOG_API_KEY",
-      "secret": true,
+      "secret": false,
       "units": [
         "@usebruno/app"
       ],
@@ -1359,7 +6053,7 @@
       "feature": "anonymous PostHog telemetry",
       "default_in": null,
       "set_in": [],
-      "what": "PostHog project API key enabling anonymous desktop telemetry when provided at build time."
+      "what": "Project key of PostHog for the anonymous telemetry of the desktop app: a public client key, which ends in the published program. No file of the repository sets it, and the build configuration has no rule that puts it in the renderer."
     },
     {
       "name": "PLAYWRIGHT",
@@ -1378,7 +6072,13 @@
       ],
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "test",
+          "at": "e2e/playwright/index.ts:306",
+          "how": "literal"
+        }
+      ],
       "what": "Flag signaling Playwright E2E execution to disable telemetry and shell-env probing."
     },
     {
@@ -1448,8 +6148,14 @@
       "required": false,
       "feature": "HashiCorp Vault secret integration",
       "default_in": "packages/bruno-requests/src/utils/node-vault.ts:259",
-      "set_in": [],
-      "what": "Base URL of the HashiCorp Vault server (defaults to http://127.0.0.1:8200)."
+      "set_in": [
+        {
+          "at": "packages/bruno-requests/src/utils/node-vault.spec.ts:36",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
+      "what": "Base URL of the HashiCorp Vault server (defaults to http://127.0.0.1:8200). Only createVaultClient reads it, and no code of the repository calls that function."
     },
     {
       "name": "VAULT_TOKEN",
@@ -1464,8 +6170,14 @@
       "required": false,
       "feature": "HashiCorp Vault secret integration",
       "default_in": null,
-      "set_in": [],
-      "what": "Authentication token for reading secrets from HashiCorp Vault."
+      "set_in": [
+        {
+          "at": "packages/bruno-requests/src/utils/node-vault.spec.ts:37",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
+      "what": "Authentication token for reading secrets from HashiCorp Vault. Only createVaultClient reads it, and no code of the repository calls that function."
     },
     {
       "name": "VAULT_NAMESPACE",
@@ -1480,8 +6192,14 @@
       "required": false,
       "feature": "HashiCorp Vault secret integration",
       "default_in": null,
-      "set_in": [],
-      "what": "Optional HashiCorp Vault namespace header value."
+      "set_in": [
+        {
+          "at": "packages/bruno-requests/src/utils/node-vault.spec.ts:38",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
+      "what": "Optional HashiCorp Vault namespace header value. Only createVaultClient reads it, and no code of the repository calls that function."
     },
     {
       "name": "NODE_EXTRA_CA_CERTS",
@@ -1513,7 +6231,7 @@
       "required": true,
       "default_in": null,
       "set_in": [],
-      "what": "Apple Developer account ID used to notarize macOS desktop release builds."
+      "what": "Apple Developer account ID used to notarize macOS desktop release builds. Without it only the notarization fails: the script reports the error and the build goes on. No workflow of the repository sets it."
     },
     {
       "name": "APPLE_ID_PASSWORD",
@@ -1528,7 +6246,7 @@
       "required": true,
       "default_in": null,
       "set_in": [],
-      "what": "App-specific Apple ID password used by @electron/notarize during macOS releases."
+      "what": "App-specific Apple ID password used by @electron/notarize during macOS releases. Without it only the notarization fails: the script reports the error and the build goes on. No workflow of the repository sets it."
     },
     {
       "name": "DOTENV_PATH",
@@ -1575,6 +6293,16 @@
           "where": "dockerfile",
           "at": "packages/bruno-cli/docker/images/debian/Dockerfile:5",
           "how": "reference"
+        },
+        {
+          "where": "docs",
+          "at": "packages/bruno-cli/docker/images/alpine/README.md:14",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "packages/bruno-cli/docker/images/debian/README.md:14",
+          "how": "literal"
         }
       ],
       "what": "Optional semver version pinned when installing @usebruno/cli in the CLI Docker images."
@@ -1606,17 +6334,17 @@
       "used_for": [
         "builds"
       ],
-      "read_in": "packages/bruno-app/package.json:8",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
         {
           "where": "env file",
-          "at": "packages/bruno-app/.env.production",
+          "at": "packages/bruno-app/.env.production:1",
           "how": "literal"
         }
       ],
-      "what": "Environment name declared in the tracked packages/bruno-app/.env.production file."
+      "what": "Name of the environment in the tracked .env.production file. The production build loads the file, but no code of the repository reads the variable."
     },
     {
       "name": "NEXT_PUBLIC_ENV",
@@ -1627,17 +6355,17 @@
       "used_for": [
         "builds"
       ],
-      "read_in": "packages/bruno-app/package.json:8",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
         {
           "where": "env file",
-          "at": "packages/bruno-app/.env.production",
+          "at": "packages/bruno-app/.env.production:3",
           "how": "literal"
         }
       ],
-      "what": "Legacy public environment name declared in the tracked packages/bruno-app/.env.production file."
+      "what": "Public name of the environment in the tracked .env.production file. The production build loads the file, but no code of the repository reads the variable."
     },
     {
       "name": "PROC_ENV_VAR",
@@ -1657,16 +6385,1124 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "packages/bruno-tests/collection/.env",
+          "at": "packages/bruno-tests/collection/.env:1",
           "how": "literal"
         },
         {
           "where": "env file",
-          "at": "packages/bruno-tests/collection_oauth2/.env",
+          "at": "packages/bruno-tests/collection_oauth2/.env:1",
           "how": "literal"
         }
       ],
       "what": "Test collection process-env fixture variable declared in tracked test collection .env files."
+    },
+    {
+      "name": "NODE_OPTIONS",
+      "secret": false,
+      "units": [
+        "@usebruno/sqlite",
+        "usebruno"
+      ],
+      "used_for": [
+        "tests",
+        "prepares"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "packages/bruno-sqlite/package.json:34",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "packages/bruno-sqlite/package.json:35",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "packages/bruno-sqlite/package.json:38",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "packages/bruno-sqlite/package.json:39",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "package.json:100",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "package.json:101",
+          "how": "literal"
+        }
+      ],
+      "what": "Options of Node.js, which itself reads them: turns the built-in SQLite module on for the tests and the scripts of the SQLite package, and raises the memory limit of ESLint in the root scripts.",
+      "documented_in": ".claude/rules/sqlite.md:215"
+    },
+    {
+      "name": "http_proxy",
+      "secret": false,
+      "units": [
+        "@usebruno/requests",
+        "bruno",
+        "@usebruno/cli"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "packages/bruno-requests/src/network/system-proxy/index.ts:69",
+      "required": false,
+      "feature": "system proxy",
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "packages/bruno-electron/src/store/tests/system-proxy.spec.js:35",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "packages/bruno-requests/src/network/system-proxy/index.spec.js:44",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "packages/bruno-requests/src/utils/shell-env.spec.ts:33",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
+      "what": "Proxy for HTTP requests, when the request uses the system proxy. The desktop app reads it again from the shell of the person."
+    },
+    {
+      "name": "HTTP_PROXY",
+      "secret": false,
+      "units": [
+        "@usebruno/requests",
+        "bruno",
+        "@usebruno/cli"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "packages/bruno-requests/src/network/system-proxy/index.ts:69",
+      "required": false,
+      "feature": "system proxy",
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "packages/bruno-electron/src/store/tests/system-proxy.spec.js:69",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "packages/bruno-requests/src/network/system-proxy/index.spec.js:45",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
+      "what": "Upper-case form of http_proxy: proxy for HTTP requests, when the request uses the system proxy. The desktop app reads it again from the shell of the person."
+    },
+    {
+      "name": "https_proxy",
+      "secret": false,
+      "units": [
+        "@usebruno/requests",
+        "bruno",
+        "@usebruno/cli"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "packages/bruno-requests/src/network/system-proxy/index.ts:69",
+      "required": false,
+      "feature": "system proxy",
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "packages/bruno-requests/src/network/system-proxy/index.spec.js:46",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
+      "what": "Proxy for HTTPS requests, when the request uses the system proxy. The desktop app reads it again from the shell of the person."
+    },
+    {
+      "name": "HTTPS_PROXY",
+      "secret": false,
+      "units": [
+        "@usebruno/requests",
+        "bruno",
+        "@usebruno/cli"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "packages/bruno-requests/src/network/system-proxy/index.ts:69",
+      "required": false,
+      "feature": "system proxy",
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "packages/bruno-requests/src/network/system-proxy/index.spec.js:47",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
+      "what": "Upper-case form of https_proxy: proxy for HTTPS requests, when the request uses the system proxy. The desktop app reads it again from the shell of the person."
+    },
+    {
+      "name": "no_proxy",
+      "secret": false,
+      "units": [
+        "@usebruno/requests",
+        "bruno",
+        "@usebruno/cli"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "packages/bruno-requests/src/network/system-proxy/index.ts:69",
+      "required": false,
+      "feature": "system proxy",
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "packages/bruno-electron/src/store/tests/system-proxy.spec.js:46",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
+      "what": "Hosts reached without the proxy, when the request uses the system proxy. The desktop app reads it again from the shell of the person."
+    },
+    {
+      "name": "NO_PROXY",
+      "secret": false,
+      "units": [
+        "@usebruno/requests",
+        "bruno",
+        "@usebruno/cli"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "packages/bruno-requests/src/network/system-proxy/index.ts:69",
+      "required": false,
+      "feature": "system proxy",
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "packages/bruno-requests/src/network/system-proxy/index.spec.js:61",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
+      "what": "Upper-case form of no_proxy: hosts reached without the proxy, when the request uses the system proxy. The desktop app reads it again from the shell of the person."
+    },
+    {
+      "name": "all_proxy",
+      "secret": false,
+      "units": [
+        "@usebruno/requests",
+        "bruno",
+        "@usebruno/cli"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "packages/bruno-requests/src/network/system-proxy/index.ts:69",
+      "required": false,
+      "feature": "system proxy",
+      "default_in": null,
+      "set_in": [],
+      "what": "Proxy for the requests without a more precise one, when the request uses the system proxy. The desktop app reads it again from the shell of the person."
+    },
+    {
+      "name": "ALL_PROXY",
+      "secret": false,
+      "units": [
+        "@usebruno/requests",
+        "bruno",
+        "@usebruno/cli"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "packages/bruno-requests/src/network/system-proxy/index.ts:69",
+      "required": false,
+      "feature": "system proxy",
+      "default_in": null,
+      "set_in": [],
+      "what": "Upper-case form of all_proxy: proxy for the requests without a more precise one, when the request uses the system proxy. The desktop app reads it again from the shell of the person."
+    },
+    {
+      "name": "BRUNO_MIGRATE_TO_YML_FILE_DELAY_MS",
+      "secret": false,
+      "units": [
+        "bruno"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "packages/bruno-electron/src/ipc/yml-migration.js:387",
+      "required": false,
+      "default_in": "packages/bruno-electron/src/ipc/yml-migration.js:387",
+      "set_in": [
+        {
+          "where": "test",
+          "at": "e2e/tests/collection/migrate-to-yml-cancel/migrate-to-yml-cancel.spec.ts:35",
+          "how": "literal"
+        }
+      ],
+      "what": "Pause in milliseconds between two files while a collection moves to the yml format. The tests use it to cancel the move halfway. Without it there is no pause."
+    },
+    {
+      "name": "BRUNO_REMOTE_IMAGE_FIXTURE_PORT",
+      "secret": false,
+      "units": [
+        "@usebruno/app"
+      ],
+      "used_for": [
+        "starts",
+        "builds"
+      ],
+      "read_in": [
+        "packages/bruno-app/plugins/remote-images/serve-fixture.js:35",
+        "packages/bruno-app/plugins/remote-images/build-with-fixture.js:98"
+      ],
+      "required": false,
+      "default_in": "packages/bruno-app/plugins/remote-images/serve-fixture.js:18",
+      "set_in": [],
+      "what": "Port of the local server of the image fixtures (9876 when it is not set)."
+    },
+    {
+      "name": "NODE_ENV",
+      "secret": false,
+      "units": [
+        "@usebruno/app",
+        "bruno"
+      ],
+      "used_for": [
+        "builds",
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "packages/bruno-app/rsbuild.config.mjs:20",
+        "packages/bruno-app/src/ui/SegmentedControl/components/SegmentedControlBase.jsx:43",
+        "packages/bruno-electron/src/ipc/openapi-sync.js:2205"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "packages/bruno-electron/tests/ipc/openapi-sync-merge.spec.js:8",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
+      "what": "Mode of the tools: in production the renderer build stops when the script API manifest is missing, and in tests the OpenAPI module exports its internal functions."
+    },
+    {
+      "name": "MODE",
+      "secret": false,
+      "units": [
+        "@usebruno/app"
+      ],
+      "used_for": [
+        "builds",
+        "starts"
+      ],
+      "read_in": [
+        "packages/bruno-app/src/providers/App/useTelemetry.js:22",
+        "packages/bruno-app/src/providers/ReduxStore/index.js:24"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Mode that Rsbuild writes in the renderer: in development there is no telemetry and the store logs its actions."
+    },
+    {
+      "name": "INIT_CWD",
+      "secret": false,
+      "units": [
+        "@usebruno/js"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "packages/bruno-js/scripts/generate-script-api.js:841",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Folder where npm was started: the output paths of the script API generator are resolved from it. npm sets it."
+    },
+    {
+      "name": "SNAP_BASE",
+      "secret": false,
+      "units": [
+        "bruno"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "scripts/build-snap-local.sh:39",
+      "required": false,
+      "default_in": "scripts/build-snap-local.sh:42",
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "scripts/build-snap-local.sh:12",
+          "how": "literal"
+        }
+      ],
+      "what": "Base of the snap to build, core20 or core22. Without it the script chooses the one of the Ubuntu host."
+    },
+    {
+      "name": "PWSH",
+      "secret": false,
+      "units": [
+        "bruno"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "packages/bruno-electron/src/ipc/terminal.js:140",
+      "required": false,
+      "feature": "built-in terminal",
+      "default_in": "packages/bruno-electron/src/ipc/terminal.js:140",
+      "set_in": [],
+      "what": "Shell of the built-in terminal on Windows (powershell.exe when it is not set)."
+    },
+    {
+      "name": "SHELL",
+      "secret": false,
+      "units": [
+        "bruno"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "packages/bruno-electron/src/ipc/terminal.js:142",
+      "required": false,
+      "feature": "built-in terminal",
+      "default_in": "packages/bruno-electron/src/ipc/terminal.js:142",
+      "set_in": [],
+      "what": "Shell of the built-in terminal on macOS and Linux (/bin/bash when it is not set)."
+    },
+    {
+      "name": "HOME",
+      "secret": false,
+      "units": [
+        "bruno"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "packages/bruno-electron/src/ipc/terminal.js:148",
+      "required": false,
+      "feature": "built-in terminal",
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "packages/bruno-electron/tests/utils/install-packages.spec.js:136",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
+      "what": "Home folder where the built-in terminal opens."
+    },
+    {
+      "name": "USERPROFILE",
+      "secret": false,
+      "units": [
+        "bruno"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "packages/bruno-electron/src/ipc/terminal.js:148",
+      "required": false,
+      "feature": "built-in terminal",
+      "default_in": null,
+      "set_in": [],
+      "what": "Home folder on Windows, used when HOME is not set."
+    },
+    {
+      "name": "PATH",
+      "secret": false,
+      "units": [
+        "bruno",
+        "@usebruno/requests"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "packages/bruno-electron/src/utils/install-packages.js:34",
+        "packages/bruno-requests/src/utils/shell-env.ts:40"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "packages/bruno-electron/tests/utils/install-packages.spec.js:63",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "packages/bruno-requests/src/utils/shell-env.spec.ts:46",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "packages/bruno-requests/src/utils/shell-env.ts:41",
+          "where": "code",
+          "how": "variable"
+        },
+        {
+          "at": "packages/bruno-electron/electron-builder-config.js:110",
+          "where": "config",
+          "how": "variable"
+        }
+      ],
+      "what": "Folders of the programs: the app looks for npm there, and joins the PATH of the shell of the person to its own. The snap package gives the app its own folders."
+    },
+    {
+      "name": "NVM_BIN",
+      "secret": false,
+      "units": [
+        "bruno"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "packages/bruno-electron/src/utils/install-packages.js:12",
+      "required": false,
+      "feature": "install of the packages of a collection",
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "packages/bruno-electron/tests/utils/install-packages.spec.js:62",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
+      "what": "Folder of the Node.js version chosen by nvm: the app looks for npm there before the PATH."
+    },
+    {
+      "name": "FNM_MULTISHELL_PATH",
+      "secret": false,
+      "units": [
+        "bruno"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "packages/bruno-electron/src/utils/install-packages.js:12",
+      "required": false,
+      "feature": "install of the packages of a collection",
+      "default_in": null,
+      "set_in": [],
+      "what": "Folder of the Node.js version chosen by fnm: the app looks for npm there before the PATH."
+    },
+    {
+      "name": "SNAP_REAL_HOME",
+      "secret": false,
+      "units": [
+        "bruno"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "packages/bruno-electron/src/utils/home-path.js:3",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "packages/bruno-electron/src/app/recent-collections.spec.js:318",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
+      "what": "Real home folder of the person when the app runs as a snap. snapd sets it."
+    },
+    {
+      "name": "SystemDrive",
+      "secret": false,
+      "units": [
+        "bruno"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "packages/bruno-electron/src/ipc/collection-scan.js:23",
+        "packages/bruno-electron/src/services/collection-search/mount-points.js:176"
+      ],
+      "required": false,
+      "feature": "search of the collections on the computer",
+      "default_in": "packages/bruno-electron/src/ipc/collection-scan.js:23",
+      "set_in": [],
+      "what": "Drive of Windows where the search of the collections starts (C: when it is not set)."
+    },
+    {
+      "name": "SystemRoot",
+      "secret": false,
+      "units": [
+        "bruno"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "packages/bruno-electron/src/services/collection-search/run-command.js:16",
+        "packages/bruno-electron/src/services/collection-scan/whole-computer.js:19"
+      ],
+      "required": false,
+      "feature": "search of the collections on the computer",
+      "default_in": "packages/bruno-electron/src/services/collection-search/run-command.js:16",
+      "set_in": [],
+      "what": "Folder of Windows: where PowerShell is, and a folder the search of the collections skips."
+    },
+    {
+      "name": "windir",
+      "secret": false,
+      "units": [
+        "bruno"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "packages/bruno-electron/src/services/collection-search/run-command.js:16",
+      "required": false,
+      "feature": "search of the collections on the computer",
+      "default_in": "packages/bruno-electron/src/services/collection-search/run-command.js:16",
+      "set_in": [],
+      "what": "Folder of Windows, used when SystemRoot is not set."
+    },
+    {
+      "name": "ProgramFiles",
+      "secret": false,
+      "units": [
+        "bruno"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "packages/bruno-electron/src/utils/github-cli.js:10",
+        "packages/bruno-electron/src/services/collection-scan/whole-computer.js:19"
+      ],
+      "required": false,
+      "default_in": "packages/bruno-electron/src/utils/github-cli.js:10",
+      "set_in": [],
+      "what": "Program folder of Windows: where the app looks for the GitHub CLI, and a folder the search of the collections skips."
+    },
+    {
+      "name": "ProgramFiles(x86)",
+      "secret": false,
+      "units": [
+        "bruno"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "packages/bruno-electron/src/services/collection-scan/whole-computer.js:19",
+      "required": false,
+      "feature": "search of the collections on the computer",
+      "default_in": null,
+      "set_in": [],
+      "what": "Folder of the 32-bit programs of Windows, which the search of the collections skips."
+    },
+    {
+      "name": "ProgramData",
+      "secret": false,
+      "units": [
+        "bruno"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "packages/bruno-electron/src/utils/github-cli.js:13",
+        "packages/bruno-electron/src/services/collection-scan/whole-computer.js:19"
+      ],
+      "required": false,
+      "default_in": "packages/bruno-electron/src/utils/github-cli.js:13",
+      "set_in": [],
+      "what": "Shared data folder of Windows: where the app looks for the GitHub CLI of Chocolatey, and a folder the search of the collections skips."
+    },
+    {
+      "name": "LOCALAPPDATA",
+      "secret": false,
+      "units": [
+        "bruno"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "packages/bruno-electron/src/services/collection-scan/cloud-folders.js:59",
+      "required": false,
+      "feature": "search of the collections on the computer",
+      "default_in": null,
+      "set_in": [],
+      "what": "Data folder of the person on Windows, where the app looks for the Dropbox settings to know its folder."
+    },
+    {
+      "name": "APPDATA",
+      "secret": false,
+      "units": [
+        "bruno"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "packages/bruno-electron/src/services/collection-scan/cloud-folders.js:59",
+      "required": false,
+      "feature": "search of the collections on the computer",
+      "default_in": null,
+      "set_in": [],
+      "what": "Data folder of the person on Windows, where the app looks for the Dropbox settings to know its folder."
+    },
+    {
+      "name": "OneDrive",
+      "secret": false,
+      "units": [
+        "bruno"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "packages/bruno-electron/src/services/collection-scan/cloud-folders.js:65",
+      "required": false,
+      "feature": "search of the collections on the computer",
+      "default_in": null,
+      "set_in": [],
+      "what": "Folder of OneDrive on Windows, treated as a cloud folder by the search of the collections."
+    },
+    {
+      "name": "OneDriveConsumer",
+      "secret": false,
+      "units": [
+        "bruno"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "packages/bruno-electron/src/services/collection-scan/cloud-folders.js:66",
+      "required": false,
+      "feature": "search of the collections on the computer",
+      "default_in": null,
+      "set_in": [],
+      "what": "Folder of OneDrive on Windows, treated as a cloud folder by the search of the collections."
+    },
+    {
+      "name": "OneDriveCommercial",
+      "secret": false,
+      "units": [
+        "bruno"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "packages/bruno-electron/src/services/collection-scan/cloud-folders.js:67",
+      "required": false,
+      "feature": "search of the collections on the computer",
+      "default_in": null,
+      "set_in": [],
+      "what": "Folder of OneDrive on Windows, treated as a cloud folder by the search of the collections."
+    },
+    {
+      "name": "KEYCLOAK_VERSION",
+      "secret": false,
+      "units": [
+        "usebruno"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": ".github/actions/auth/oauth2/setup-keycloak/action.yml:27",
+      "required": true,
+      "default_in": ".github/actions/auth/oauth2/setup-keycloak/action.yml:8",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/actions/auth/oauth2/setup-keycloak/action.yml:22",
+          "how": "reference"
+        }
+      ],
+      "what": "Version of Keycloak that CI downloads for the OAuth 2 tests."
+    },
+    {
+      "name": "KC_HOME",
+      "secret": false,
+      "units": [
+        "usebruno"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": ".github/actions/auth/oauth2/run-oauth2-e2e-tests/action.yml:21",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/actions/auth/oauth2/setup-keycloak/action.yml:35",
+          "how": "reference"
+        }
+      ],
+      "what": "Folder of the Keycloak that CI unpacked. Without it the test step stops."
+    },
+    {
+      "name": "KEYCLOAK_PORT",
+      "secret": false,
+      "units": [
+        "usebruno"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": ".github/actions/auth/oauth2/run-oauth2-e2e-tests/action.yml:33",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/actions/auth/oauth2/run-oauth2-e2e-tests/action.yml:17",
+          "how": "literal"
+        }
+      ],
+      "what": "Port of the Keycloak of the OAuth 2 tests in CI."
+    },
+    {
+      "name": "RUNNER_TEMP",
+      "secret": false,
+      "units": [
+        "usebruno"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        ".github/actions/auth/oauth2/run-oauth2-e2e-tests/action.yml:31",
+        ".github/actions/auth/oauth2/setup-keycloak/action.yml:29",
+        ".github/actions/auth/oauth2/collect-keycloak-logs/action.yml:18",
+        ".github/actions/auth/oauth2/collect-keycloak-logs/action.yml:24"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "Temporary folder of the GitHub Actions runner, where Keycloak and its log go. GitHub sets it."
+    },
+    {
+      "name": "RUNNER_OS",
+      "secret": false,
+      "units": [
+        "usebruno"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        ".github/actions/auth/oauth2/run-oauth2-e2e-tests/action.yml:26",
+        ".github/actions/auth/oauth2/run-oauth2-e2e-tests/action.yml:62",
+        ".github/actions/auth/oauth2/run-oauth2-e2e-tests/action.yml:38"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "Operating system of the GitHub Actions runner: it chooses the Keycloak script and the virtual display. GitHub sets it."
+    },
+    {
+      "name": "GITHUB_WORKSPACE",
+      "secret": false,
+      "units": [
+        "usebruno"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        ".github/actions/auth/oauth2/setup-keycloak/action.yml:32",
+        ".github/workflows/flaky-test-detector.yml:43",
+        ".github/actions/auth/oauth1/linux/setup-feature-specific-deps/action.yml:14",
+        ".github/actions/ssl/linux/setup-feature-specific-deps/action.yml:14",
+        ".github/workflows/benchmarks.yml:48",
+        ".github/workflows/tests-linux.yml:118"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "Folder of the checkout on the GitHub Actions runner. GitHub sets it."
+    },
+    {
+      "name": "GITHUB_ENV",
+      "secret": false,
+      "units": [
+        "usebruno"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": ".github/actions/auth/oauth2/setup-keycloak/action.yml:35",
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "File through which a CI step passes KC_HOME to the next ones. GitHub sets it."
+    },
+    {
+      "name": "NTLM_BASE_URL",
+      "secret": false,
+      "units": [
+        "usebruno"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "e2e/tests/auth/ntlm/fixtures/collections/ntlm/api.yml:8",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "test",
+          "at": "e2e/tests/auth/ntlm/ntlm.spec.ts:32",
+          "how": "reference"
+        },
+        {
+          "where": "test",
+          "at": "e2e/tests/auth/ntlm/ntlm.spec.ts:164",
+          "how": "reference"
+        },
+        {
+          "where": "test",
+          "at": "e2e/tests/auth/ntlm/ntlm-tls.spec.ts:30",
+          "how": "reference"
+        },
+        {
+          "where": "test",
+          "at": "e2e/tests/auth/ntlm/ntlm-tls.spec.ts:51",
+          "how": "reference"
+        }
+      ],
+      "what": "Address of the NTLM server that the test starts, read by the requests of the test collection."
+    },
+    {
+      "name": "NTLM_REDIRECT_URL",
+      "secret": false,
+      "units": [
+        "usebruno"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "e2e/tests/auth/ntlm/fixtures/collections/ntlm/other-host-blocked.yml:8",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "test",
+          "at": "e2e/tests/auth/ntlm/ntlm.spec.ts:164",
+          "how": "reference"
+        }
+      ],
+      "what": "Address of a second host, to check that the NTLM credentials do not follow a redirect."
+    },
+    {
+      "name": "DEBUG",
+      "secret": false,
+      "units": [
+        "@usebruno/toml"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "packages/bruno-toml/tests/index.spec.js:28",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "When it is true the tests of the TOML package print what they compare."
+    },
+    {
+      "name": "FORCE_COLOR",
+      "secret": false,
+      "units": [
+        "usebruno"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "test",
+          "at": "e2e/utils/cli.ts:10",
+          "how": "literal"
+        }
+      ],
+      "what": "Turns off the colours of the CLI that the end-to-end tests start, so that they can compare its output. No code of the repository reads it: Node and the colour libraries of the CLI do."
+    },
+    {
+      "name": "UV_THREADPOOL_SIZE",
+      "secret": false,
+      "units": [
+        "bruno"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "code",
+          "at": "packages/bruno-electron/src/services/collection-scan/index.js:46",
+          "how": "literal"
+        }
+      ],
+      "what": "Number of threads of the process that scans the disk for collections. libuv, inside Node, reads it."
+    },
+    {
+      "name": "GIT_TERMINAL_PROMPT",
+      "secret": false,
+      "units": [
+        "bruno"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "code",
+          "at": "packages/bruno-electron/src/utils/git.js:799",
+          "how": "literal"
+        },
+        {
+          "where": "test",
+          "at": "e2e/tests/collection/git/clone-ssh-fallback.spec.ts:38",
+          "how": "literal"
+        }
+      ],
+      "what": "Keeps Git from asking for a login on a terminal when the app lists the branches of a remote, and in the test of the clone. Git reads it."
+    },
+    {
+      "name": "GIT_EXEC_PATH",
+      "secret": false,
+      "units": [
+        "bruno"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "config",
+          "at": "packages/bruno-electron/electron-builder-config.js:111",
+          "how": "reference"
+        }
+      ],
+      "what": "Folder of the Git programs inside the snap package. Git reads it.",
+      "feature": "Git in the snap package"
+    },
+    {
+      "name": "GIT_CONFIG_GLOBAL",
+      "secret": false,
+      "units": [
+        "bruno"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "test",
+          "at": "e2e/tests/collection/git/clone-ssh-fallback.spec.ts:37",
+          "how": "literal"
+        }
+      ],
+      "what": "Keeps the Git configuration of the person out of the test of the clone. Git reads it."
+    },
+    {
+      "name": "GIT_ASKPASS",
+      "secret": false,
+      "units": [
+        "bruno"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "test",
+          "at": "e2e/tests/collection/git/clone-ssh-fallback.spec.ts:39",
+          "how": "empty"
+        }
+      ],
+      "what": "Empty in the test of the clone, so that Git starts no program that asks for a password. Git reads it."
+    },
+    {
+      "name": "SSH_ASKPASS",
+      "secret": false,
+      "units": [
+        "bruno"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "test",
+          "at": "e2e/tests/collection/git/clone-ssh-fallback.spec.ts:40",
+          "how": "empty"
+        }
+      ],
+      "what": "Empty in the test of the clone, so that no program asks for a password. Git and ssh read it."
+    },
+    {
+      "name": "ESLINT_PLUGIN_DIFF_COMMIT",
+      "secret": false,
+      "units": [
+        "usebruno"
+      ],
+      "used_for": [
+        "checks"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/lint-checks.yml:26",
+          "how": "reference"
+        }
+      ],
+      "what": "Branch that the lint of CI compares with, to check only the changed lines. The ESLint plugin eslint-plugin-diff (eslint.config.js:5) reads it."
     }
   ],
   "logins": [
@@ -1703,7 +7539,8 @@
         "at": "packages/bruno-electron/src/ipc/ai/providers.js:32"
       },
       "needed_for": [
-        "AI assistant chat and script generation"
+        "AI assistant chat and script generation",
+        "GitHub Copilot device-flow sign-in and AI key configuration"
       ],
       "what": "Optional OpenAI API key entered in Preferences > AI and validated against https://api.openai.com/v1/models."
     },
@@ -1721,29 +7558,198 @@
         "at": "packages/bruno-electron/src/ipc/ai/providers.js:43"
       },
       "needed_for": [
-        "AI assistant chat and script generation"
+        "AI assistant chat and script generation",
+        "GitHub Copilot device-flow sign-in and AI key configuration"
       ],
       "what": "Optional Anthropic API key entered in Preferences > AI and validated against https://api.anthropic.com/v1/models."
+    },
+    {
+      "interface": "Preferences and AI Settings",
+      "unit": "bruno",
+      "external": null,
+      "method": "api key",
+      "at": "packages/bruno-app/src/components/Preferences/AI/CompatEndpointCard.js:63",
+      "has": "const status = await setAiApiKey(",
+      "checked_at": "packages/bruno-electron/src/ipc/ai/providers.js:127",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": "packages/bruno-electron/src/ipc/ai/providers.js:127"
+      },
+      "needed_for": [
+        "AI assistant chat and script generation"
+      ],
+      "what": "Optional API key of an OpenAI-compatible endpoint that the person adds in Preferences > AI. The endpoint chosen by the person checks it. A local endpoint can go without."
+    },
+    {
+      "interface": "Test Server",
+      "unit": "@usebruno/tests",
+      "external": null,
+      "method": "basic",
+      "at": "packages/bruno-tests/src/auth/basic.js:15",
+      "has": "router.post('/protected', basicAuthMiddleware",
+      "checked_at": "packages/bruno-tests/src/auth/basic.js:9",
+      "account": {
+        "from": "fixture",
+        "env": [],
+        "at": "packages/bruno-tests/src/auth/basic.js:6"
+      },
+      "needed_for": [
+        "Continuous integration test run"
+      ],
+      "what": "HTTP basic authentication of the local test server, for the requests of the test collections."
+    },
+    {
+      "interface": "Test Server",
+      "unit": "@usebruno/tests",
+      "external": null,
+      "method": "token",
+      "at": "packages/bruno-tests/src/auth/bearer.js:14",
+      "has": "router.get('/protected', authenticateToken",
+      "checked_at": "packages/bruno-tests/src/auth/bearer.js:7",
+      "account": {
+        "from": "fixture",
+        "env": [],
+        "at": "packages/bruno-tests/src/auth/bearer.js:7"
+      },
+      "needed_for": [
+        "Continuous integration test run"
+      ],
+      "what": "Fixed bearer token of the local test server."
+    },
+    {
+      "interface": "Test Server",
+      "unit": "@usebruno/tests",
+      "external": null,
+      "method": "token",
+      "at": "packages/bruno-tests/src/auth/wsse.js:65",
+      "has": "router.post('/protected', validateWSSE",
+      "checked_at": "packages/bruno-tests/src/auth/wsse.js:28",
+      "account": {
+        "from": "fixture",
+        "env": [],
+        "at": "packages/bruno-tests/src/auth/wsse.js:25"
+      },
+      "needed_for": [
+        "Continuous integration test run"
+      ],
+      "what": "WSSE user name token of the local test server."
+    },
+    {
+      "interface": "Test Server",
+      "unit": "@usebruno/tests",
+      "external": null,
+      "method": "api key",
+      "at": "packages/bruno-tests/src/auth/edgegrid.js:147",
+      "has": "router.all('*'",
+      "checked_at": "packages/bruno-tests/src/auth/edgegrid.js:126",
+      "account": {
+        "from": "fixture",
+        "env": [],
+        "at": "packages/bruno-tests/src/auth/edgegrid.js:29"
+      },
+      "needed_for": [
+        "Continuous integration test run"
+      ],
+      "what": "Akamai EdgeGrid signature checked by the local test server with a fixed client."
+    },
+    {
+      "interface": "Test Server",
+      "unit": "@usebruno/tests",
+      "external": null,
+      "method": "token",
+      "at": "packages/bruno-tests/src/auth/oauth1/index.js:357",
+      "has": "router.post('/request_token',",
+      "checked_at": "packages/bruno-tests/src/auth/oauth1/index.js:328",
+      "account": {
+        "from": "fixture",
+        "env": [],
+        "at": "packages/bruno-tests/src/auth/oauth1/index.js:7"
+      },
+      "needed_for": [
+        "Continuous integration test run"
+      ],
+      "what": "OAuth 1 signed requests, with one leg or three, checked by the local test server with a fixed consumer."
+    },
+    {
+      "interface": "Test Server",
+      "unit": "@usebruno/tests",
+      "external": null,
+      "method": "token",
+      "at": "packages/bruno-tests/src/auth/oauth2/passwordCredentials.js:12",
+      "has": "router.post('/token', (req, res) => {",
+      "checked_at": "packages/bruno-tests/src/auth/oauth2/passwordCredentials.js:21",
+      "account": {
+        "from": "fixture",
+        "env": [],
+        "at": "packages/bruno-tests/src/auth/oauth2/passwordCredentials.js:7"
+      },
+      "needed_for": [
+        "Continuous integration test run"
+      ],
+      "what": "OAuth 2 password grant of the local test server, with a fixed user."
+    },
+    {
+      "interface": "Test Server",
+      "unit": "@usebruno/tests",
+      "external": null,
+      "method": "token",
+      "at": "packages/bruno-tests/src/auth/oauth2/clientCredentials.js:18",
+      "has": "router.post('/token', (req, res) => {",
+      "checked_at": "packages/bruno-tests/src/auth/oauth2/clientCredentials.js:37",
+      "account": {
+        "from": "fixture",
+        "env": [],
+        "at": "packages/bruno-tests/src/auth/oauth2/clientCredentials.js:6"
+      },
+      "needed_for": [
+        "Continuous integration test run"
+      ],
+      "what": "OAuth 2 client credentials grant of the local test server, with a fixed client."
+    },
+    {
+      "interface": "Test Server",
+      "unit": "@usebruno/tests",
+      "external": null,
+      "method": "token",
+      "at": "packages/bruno-tests/src/auth/oauth2/authorizationCode.js:27",
+      "has": "router.get('/authorize', (req, res) => {",
+      "checked_at": "packages/bruno-tests/src/auth/oauth2/authorizationCode.js:37",
+      "account": {
+        "from": "fixture",
+        "env": [],
+        "at": "packages/bruno-tests/src/auth/oauth2/authorizationCode.js:6"
+      },
+      "needed_for": [
+        "Continuous integration test run"
+      ],
+      "what": "OAuth 2 authorization code grant of the local test server. It checks the client id, the redirect address and the code: the check of the client secret is commented out."
+    },
+    {
+      "interface": null,
+      "unit": null,
+      "external": "Keycloak Test Identity Provider",
+      "method": "form",
+      "at": "e2e/tests/auth/oauth2/helpers.ts:90",
+      "has": "password: KEYCLOAK_PASSWORD",
+      "checked_at": ".github/actions/auth/oauth2/run-oauth2-e2e-tests/action.yml:33",
+      "account": {
+        "from": "fixture",
+        "env": [],
+        "at": "e2e/tests/auth/oauth2/fixtures/keycloak/realm-export.json:37"
+      },
+      "needed_for": [
+        "OAuth 2.0 end to end test against Keycloak"
+      ],
+      "what": "Sign-in form of the local Keycloak, which the OAuth 2 tests send with the user of the imported realm."
     }
   ],
   "gaps": [
     {
-      "class": "environment_file",
-      "unit": "@usebruno/app",
-      "what": "Tracked file packages/bruno-app/.env.production",
-      "why": "Only variable names (ENV, NEXT_PUBLIC_ENV) were extracted without opening or reading values."
-    },
-    {
-      "class": "environment_file",
-      "unit": "@usebruno/tests",
-      "what": "Tracked files packages/bruno-tests/collection/.env and packages/bruno-tests/collection_oauth2/.env",
-      "why": "Only variable names (PROC_ENV_VAR) were extracted without opening or reading values."
-    },
-    {
       "class": "external_account_required",
       "unit": "bruno",
-      "what": "External credentials for OpenAI, Anthropic, GitHub Copilot, and Apple Notary Service",
-      "why": "Core local API client features require no login, but AI assistant providers need third-party API keys or a GitHub Copilot seat, and macOS release notarization requires Apple Developer credentials."
+      "what": "Accounts for OpenAI, Anthropic, GitHub Copilot, the Apple notary service and npm",
+      "why": "Core local API client features require no login, but AI assistant providers need third-party API keys or a GitHub Copilot seat, and macOS release notarization requires Apple Developer credentials. The npm publish commands of the readmes need an npm account with the right to publish in the usebruno scope, and no file says how it signs in."
     },
     {
       "class": "no_tests",
@@ -1754,14 +7760,32 @@
     {
       "class": "no_debug",
       "unit": "@usebruno/app",
-      "what": "No dedicated debug script declared outside packages/bruno-electron",
-      "why": "Only packages/bruno-electron declares a debug script (electron . --inspect=9229); @usebruno/app and @usebruno/tests have no dedicated debug scripts."
+      "what": "No dedicated renderer debug script in @usebruno/app",
+      "why": "The root debug script delegates to packages/bruno-electron. The renderer has no dedicated debug script."
     },
     {
-      "class": "other_kind",
+      "class": "outside_repository",
       "unit": "usebruno",
-      "what": "Non-lifecycle scripts in root and workspace package.json manifests",
-      "why": "Scripts such as lint, lint:fix, prepare (husky), watch:*, clean, storybook, build-storybook, test:codegen, test:benchmark, version:bump, version:since:last, migration:new, schema, and migration:verify are linting, watching, formatting, storybook, or release helpers."
+      "what": "The publication of the desktop app, of the Docker images and of the CLI",
+      "why": "The Docker readme says that every release publishes the images on Docker Hub and GitHub Container Registry through a publish workflow (packages/bruno-cli/docker/README.md:30 and 36), and the readme lists eight channels of the desktop app. No workflow or script of the repository publishes them, creates a release or reads a repository secret: the release lives elsewhere."
+    },
+    {
+      "class": "not_established",
+      "unit": "bruno",
+      "what": "npm start in packages/bruno-electron/readme.md:5",
+      "why": "The readme gives it as the development command, but the package has no start script: the current one is dev (packages/bruno-electron/package.json:15)."
+    },
+    {
+      "class": "no_login",
+      "unit": "usebruno",
+      "what": "The client certificate asked by the mutual TLS server of the end-to-end tests",
+      "why": "The CLI and the app present a certificate that scripts/generate-certs.js creates before each run. The server (e2e/tests/ssl/client-certs/server) is neither a module nor a node of the system map, so no login entry can name it. Its passphrase is in the secrets register."
+    },
+    {
+      "class": "not_established",
+      "unit": "usebruno",
+      "what": "Variable names that appear only as test data",
+      "why": "The specs and the test collections name variables such as API_HOST, API_KEY, FOO, BAR, TOKEN, MISSING, BASE_URL and TEST_* to try the interpolation and the .env files. Each test creates them: no command needs them, so they are not in the environment list."
     }
   ]
 }

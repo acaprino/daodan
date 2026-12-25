@@ -16,15 +16,38 @@
           "tool": "rust",
           "version": "1.85",
           "declared_in": "Cargo.toml:5"
+        },
+        {
+          "tool": "rust",
+          "version": "stable",
+          "declared_in": ".github/workflows/rust.yml:18"
+        },
+        {
+          "tool": "rust",
+          "version": "beta",
+          "declared_in": ".github/workflows/rust.yml:29"
         }
       ],
       "technologies": [
-        "Rust",
-        "Cargo",
+        "rust",
+        "cargo",
         "console",
-        "Tokio",
-        "Rayon",
-        "vt100"
+        "portable-atomic",
+        "unit-prefix",
+        "unicode-width",
+        "unicode-segmentation",
+        "futures-core",
+        "tokio",
+        "rayon",
+        "vt100",
+        "web-time",
+        "clap",
+        "futures",
+        "once_cell",
+        "rand (Rust crate)",
+        "pretty_assertions",
+        "cross",
+        "cargo-deny"
       ],
       "runnable": false,
       "description": "Rust library of terminal progress bars and spinners, with grouped bars, iterator and async stream wrappers and runnable Cargo examples.",
@@ -39,7 +62,100 @@
       "name": "Github Actions",
       "type": "servizio o API",
       "registry": "github.actions",
-      "declared_in": ".github/workflows/rust.yml:1"
+      "declared_in": [
+        ".github/workflows/rust.yml:1"
+      ],
+      "used_by": [
+        ".github/workflows/rust.yml:37",
+        ".github/workflows/rust.yml:47",
+        ".github/workflows/rust.yml:62",
+        ".github/workflows/rust.yml:71",
+        ".github/workflows/rust.yml:86"
+      ]
+    },
+    {
+      "name": "Terminal",
+      "type": "dispositivo",
+      "declared_in": [
+        "src/draw_target.rs:46",
+        "src/draw_target.rs:38"
+      ],
+      "used_by": [
+        "src/draw_target.rs:80",
+        "src/draw_target.rs:360",
+        "src/term_like.rs:39"
+      ],
+      "note": "Reached through console::Term. Standard error is the default; standard output is chosen with ProgressDrawTarget::stdout."
+    },
+    {
+      "name": "Cargo command",
+      "registry": "cargo",
+      "type": "altro",
+      "declared_in": [
+        "examples/cargowrap.rs:20"
+      ],
+      "used_by": [
+        "examples/cargowrap.rs:24",
+        "examples/cargowrap.rs:27"
+      ],
+      "note": "Child process of the example cargowrap. The library itself starts no program."
+    },
+    {
+      "name": "crates.io",
+      "registry": "crates-io",
+      "type": "servizio o API",
+      "declared_in": [
+        "Cargo.lock:8"
+      ],
+      "used_by": [
+        ".github/workflows/rust.yml:44",
+        ".github/workflows/rust.yml:59",
+        ".github/workflows/rust.yml:68",
+        ".github/dependabot.yml:3"
+      ],
+      "note": "Source of the 72 dependencies the lockfile pins. The crate is published there too, but no file declares how."
+    },
+    {
+      "name": "Dependabot",
+      "registry": "dependabot",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/dependabot.yml:1"
+      ],
+      "used_by": [
+        ".github/dependabot.yml:3",
+        ".github/dependabot.yml:7"
+      ]
+    },
+    {
+      "name": "GitHub",
+      "registry": "github",
+      "type": "servizio o API",
+      "url": "https://github.com/console-rs/indicatif",
+      "declared_in": [
+        "Cargo.toml:10",
+        ".github/dependabot.yml:7"
+      ],
+      "used_by": [
+        ".github/workflows/rust.yml:6",
+        ".github/workflows/rust.yml:40",
+        ".github/dependabot.yml:7"
+      ],
+      "note": "Hosts the repository, its pull requests and the actions that the workflow uses."
+    },
+    {
+      "name": "docs.rs",
+      "type": "servizio o API",
+      "url": "https://docs.rs/indicatif",
+      "declared_in": [
+        "Cargo.toml:45",
+        "Cargo.toml:11"
+      ],
+      "used_by": [
+        "Cargo.toml:46",
+        "Cargo.toml:47"
+      ],
+      "note": "Reads the package metadata when it builds the documentation of a published version."
     }
   ],
   "entry_points": {
@@ -47,12 +163,173 @@
       {
         "module": "indicatif",
         "symbol": "src/progress_bar.rs::ProgressBar",
-        "at": "src/progress_bar.rs:47"
+        "at": "src/progress_bar.rs:47",
+        "what": "Bar with a known length, drawn on standard error."
       },
       {
         "module": "indicatif",
         "symbol": "src/multi.rs::MultiProgress",
-        "at": "src/multi.rs:159"
+        "at": "src/multi.rs:159",
+        "what": "Group of bars that share one draw target."
+      },
+      {
+        "module": "indicatif",
+        "symbol": "src/multi.rs::MultiProgressAlignment",
+        "at": "src/multi.rs:680",
+        "what": "Top or bottom alignment of a group that loses bars."
+      },
+      {
+        "module": "indicatif",
+        "symbol": "src/multi.rs::MultiState",
+        "at": "src/multi.rs:339",
+        "what": "Shared state of a group. It is public, but its methods are not."
+      },
+      {
+        "module": "indicatif",
+        "symbol": "src/progress_bar.rs::ProgressBar.new_spinner",
+        "at": "src/progress_bar.rs:151",
+        "what": "Bar without a length, with the spinner style."
+      },
+      {
+        "module": "indicatif",
+        "symbol": "src/progress_bar.rs::ProgressBar.with_draw_target",
+        "at": "src/progress_bar.rs:72",
+        "what": "Bar on a target that the caller chooses."
+      },
+      {
+        "module": "indicatif",
+        "symbol": "src/progress_bar.rs::WeakProgressBar",
+        "at": "src/progress_bar.rs:684",
+        "what": "Handle that does not keep a bar alive."
+      },
+      {
+        "module": "indicatif",
+        "symbol": "src/draw_target.rs::ProgressDrawTarget",
+        "at": "src/draw_target.rs:29",
+        "what": "Choice of the terminal, of a custom terminal or of no drawing, with the refresh rate."
+      },
+      {
+        "module": "indicatif",
+        "symbol": "src/term_like.rs::TermLike",
+        "at": "src/term_like.rs:11",
+        "what": "Interface of a terminal supplied by the caller."
+      },
+      {
+        "module": "indicatif",
+        "symbol": "src/in_memory.rs::InMemoryTerm",
+        "at": "src/in_memory.rs:19",
+        "what": "Terminal kept in memory, whose content can be read.",
+        "feature": "in_memory"
+      },
+      {
+        "module": "indicatif",
+        "symbol": "src/iter.rs::ProgressIterator",
+        "at": "src/iter.rs:18",
+        "what": "Adds a bar to any iterator."
+      },
+      {
+        "module": "indicatif",
+        "symbol": "src/iter.rs::ProgressBarIter",
+        "at": "src/iter.rs:62",
+        "what": "Wrapper that counts items, bytes or stream items. Its async parts need the features tokio and futures."
+      },
+      {
+        "module": "indicatif",
+        "symbol": "src/rayon.rs::ParallelProgressIterator",
+        "at": "src/rayon.rs:11",
+        "what": "Adds a bar to a parallel iterator.",
+        "feature": "rayon"
+      },
+      {
+        "module": "indicatif",
+        "symbol": "src/style.rs::ProgressStyle",
+        "at": "src/style.rs:28",
+        "what": "Template, characters and custom keys of a bar."
+      },
+      {
+        "module": "indicatif",
+        "symbol": "src/style.rs::ProgressTracker",
+        "at": "src/style.rs:867",
+        "what": "Interface of a custom template key with a state of its own."
+      },
+      {
+        "module": "indicatif",
+        "symbol": "src/style.rs::Template",
+        "at": "src/style.rs:512",
+        "what": "Template already parsed from its text."
+      },
+      {
+        "module": "indicatif",
+        "symbol": "src/style.rs::TemplateError",
+        "at": "src/style.rs:696",
+        "what": "Error of a template: the unexpected character and the state of the parser."
+      },
+      {
+        "module": "indicatif",
+        "symbol": "src/style.rs::write_ansi_range",
+        "at": "src/style.rs:829",
+        "what": "Writes a range of visible columns of a text and keeps its escape codes."
+      },
+      {
+        "module": "indicatif",
+        "symbol": "src/style.rs::Width.set_default_cjk",
+        "at": "src/style.rs:1009",
+        "what": "Process-wide choice to count ambiguous characters as wide.",
+        "feature": "unicode-width"
+      },
+      {
+        "module": "indicatif",
+        "symbol": "src/state.rs::ProgressFinish",
+        "at": "src/state.rs:620",
+        "what": "What a bar does when it is dropped or finished by its style."
+      },
+      {
+        "module": "indicatif",
+        "symbol": "src/state.rs::ProgressState",
+        "at": "src/state.rs:246",
+        "what": "Position, length, speed and remaining time that a custom key can read."
+      },
+      {
+        "module": "indicatif",
+        "symbol": "src/format.rs::FormattedDuration",
+        "at": "src/format.rs:17",
+        "what": "Writes a duration as HH:MM:SS, with the days before it when there are any."
+      },
+      {
+        "module": "indicatif",
+        "symbol": "src/format.rs::HumanDuration",
+        "at": "src/format.rs:23",
+        "what": "Writes a duration rounded to one unit, such as 8 seconds, or 8s in its short form."
+      },
+      {
+        "module": "indicatif",
+        "symbol": "src/format.rs::HumanBytes",
+        "at": "src/format.rs:40",
+        "what": "Writes a byte size with binary units, such as 1.46 KiB."
+      },
+      {
+        "module": "indicatif",
+        "symbol": "src/format.rs::DecimalBytes",
+        "at": "src/format.rs:57",
+        "what": "Writes a byte size with decimal units, such as 1.50 kB."
+      },
+      {
+        "module": "indicatif",
+        "symbol": "src/format.rs::BinaryBytes",
+        "at": "src/format.rs:74",
+        "what": "Writes a byte size with binary units, as HumanBytes does."
+      },
+      {
+        "module": "indicatif",
+        "symbol": "src/format.rs::HumanCount",
+        "at": "src/format.rs:80",
+        "what": "Writes a whole number with commas between the thousands."
+      },
+      {
+        "module": "indicatif",
+        "symbol": "src/format.rs::HumanFloatCount",
+        "at": "src/format.rs:86",
+        "what": "Writes a decimal number with commas and up to 4 decimals, or with the precision of the format."
       }
     ],
     "example": [
@@ -70,6 +347,76 @@
         "module": "indicatif",
         "name": "tokio",
         "at": "examples/tokio.rs:7"
+      },
+      {
+        "module": "indicatif",
+        "name": "cargo",
+        "at": "examples/cargo.rs:37"
+      },
+      {
+        "module": "indicatif",
+        "name": "cargowrap",
+        "at": "examples/cargowrap.rs:7"
+      },
+      {
+        "module": "indicatif",
+        "name": "download-continued",
+        "at": "examples/download-continued.rs:7"
+      },
+      {
+        "module": "indicatif",
+        "name": "download-speed",
+        "at": "examples/download-speed.rs:7"
+      },
+      {
+        "module": "indicatif",
+        "name": "download",
+        "at": "examples/download.rs:7"
+      },
+      {
+        "module": "indicatif",
+        "name": "fastbar",
+        "at": "examples/fastbar.rs:17"
+      },
+      {
+        "module": "indicatif",
+        "name": "finebars",
+        "at": "examples/finebars.rs:7"
+      },
+      {
+        "module": "indicatif",
+        "name": "iterator",
+        "at": "examples/iterator.rs:6"
+      },
+      {
+        "module": "indicatif",
+        "name": "log",
+        "at": "examples/log.rs:6"
+      },
+      {
+        "module": "indicatif",
+        "name": "long-spinner",
+        "at": "examples/long-spinner.rs:6"
+      },
+      {
+        "module": "indicatif",
+        "name": "morebars",
+        "at": "examples/morebars.rs:7"
+      },
+      {
+        "module": "indicatif",
+        "name": "multi-tree-ext",
+        "at": "examples/multi-tree-ext.rs:179"
+      },
+      {
+        "module": "indicatif",
+        "name": "multi-tree",
+        "at": "examples/multi-tree.rs:89"
+      },
+      {
+        "module": "indicatif",
+        "name": "yarnish",
+        "at": "examples/yarnish.rs:35"
       }
     ],
     "test": [
@@ -78,12 +425,106 @@
         "symbol": "tests/render.rs::basic_progress_bar",
         "at": "tests/render.rs:12",
         "feature": "in_memory"
+      },
+      {
+        "module": "indicatif",
+        "symbol": "tests/width_cjk.rs::width_cjk",
+        "at": "tests/width_cjk.rs:14",
+        "feature": "in_memory and unicode-width"
+      },
+      {
+        "module": "indicatif",
+        "symbol": "tests/multi-autodrop.rs::main",
+        "at": "tests/multi-autodrop.rs:7"
+      },
+      {
+        "module": "indicatif",
+        "symbol": "tests/spinner.rs::tick_strings_accepts_minimum_sequence",
+        "at": "tests/spinner.rs:16"
+      }
+    ],
+    "worker": [
+      {
+        "module": "indicatif",
+        "name": "Steady tick thread",
+        "symbol": "src/progress_bar.rs::TickerControl.run",
+        "at": "src/progress_bar.rs:739",
+        "what": "Thread of one bar that ticks at the interval of enable_steady_tick. It ends when the bar is finished or dropped, or when the tick is disabled."
+      }
+    ],
+    "workflow": [
+      {
+        "module": "indicatif",
+        "name": "CI",
+        "at": ".github/workflows/rust.yml:1",
+        "triggers": [
+          "push to main",
+          "pull_request",
+          "schedule"
+        ]
+      }
+    ],
+    "scheduled": [
+      {
+        "module": "indicatif",
+        "name": "CI",
+        "schedule": "43 6 * * 5",
+        "at": ".github/workflows/rust.yml:8",
+        "what": "Runs the whole CI workflow every Friday at 06:43 UTC."
+      },
+      {
+        "module": "indicatif",
+        "name": "Dependabot for Cargo",
+        "schedule": "daily",
+        "at": ".github/dependabot.yml:6",
+        "what": "Looks for new versions of the crates."
+      },
+      {
+        "module": "indicatif",
+        "name": "Dependabot for GitHub Actions",
+        "schedule": "daily",
+        "at": ".github/dependabot.yml:10",
+        "what": "Looks for new versions of the actions of the workflow."
       }
     ]
   },
   "routes": [],
-  "external_calls": [],
-  "stores": {},
+  "external_calls": [
+    {
+      "caller": "src/draw_target.rs:360",
+      "to": "Terminal",
+      "what": "Draws the lines of a bar or of a group: moves the cursor, clears the old lines, writes the new ones and flushes."
+    },
+    {
+      "caller": "src/draw_target.rs:80",
+      "to": "Terminal",
+      "what": "Asks whether the stream is a terminal and is not a dumb one. If not, the bar is hidden."
+    },
+    {
+      "caller": "examples/cargowrap.rs:20",
+      "to": "Cargo command",
+      "what": "Runs cargo build --release and reads its standard error line by line."
+    }
+  ],
+  "stores": {
+    "memory/progress-bar/length": {
+      "node_type": "entità",
+      "kind": "Optional length of the shared bar state, protected by a mutex. The atomic position is separate.",
+      "declared_in": [
+        "src/progress_bar.rs:27"
+      ],
+      "writes": [
+        "src/progress_bar.rs:75",
+        "src/progress_bar.rs:304",
+        "src/progress_bar.rs:309",
+        "src/progress_bar.rs:314",
+        "src/progress_bar.rs:319"
+      ],
+      "reads": [
+        "src/progress_bar.rs:621"
+      ]
+    }
+  },
   "config": [
     {
       "at": "Cargo.toml:37",
@@ -96,12 +537,52 @@
     {
       "at": ".github/workflows/rust.yml:11",
       "what": "CI configures CLICOLOR_FORCE for console output."
+    },
+    {
+      "at": "Cargo.toml:38",
+      "what": "Default features: Unicode widths and the clock of the browser."
+    },
+    {
+      "at": "src/lib.rs:311",
+      "what": "A build for wasm32 without the feature wasmbind stops with a compile error."
+    },
+    {
+      "at": "src/draw_target.rs:46",
+      "what": "The default target draws at most 20 times a second. The documentation of MultiProgress says 15 (src/multi.rs:153), but it uses this same target."
+    },
+    {
+      "at": "src/state.rs:608",
+      "what": "A bar asks for a drawing at most once a millisecond when only its position changes, after a burst of 10."
+    },
+    {
+      "at": "Cargo.toml:45",
+      "what": "docs.rs builds the documentation with all features and the docsrs configuration."
+    },
+    {
+      "at": "deny.toml:2",
+      "what": "Licences that the dependency audit accepts."
     }
   ],
   "gaps": [
     {
       "what": "No root executable, network routes or application services.",
-      "why": "The crate is a library with embedded examples and mainly terminal-side effects."
+      "why": "src/ has no main function and no build script exists. A search of src/, examples/ and tests/ finds no socket, HTTP client, server, queue, database or written file: the only output is the terminal, and the only child process is in examples/cargowrap.rs:20."
+    },
+    {
+      "what": "The library entry points name the public types and traits, not each of their methods.",
+      "why": "They are the exports of src/lib.rs:327-341 and the public items of the module style, which src/lib.rs:324 opens whole. ProgressBar alone has more than 60 public methods in src/progress_bar.rs."
+    },
+    {
+      "what": "The test entry points name one test for each file of tests/.",
+      "why": "The four files hold 48 #[test] functions, 42 of them in tests/render.rs, and nine files of src/ hold 76 more. cargo test starts them together with the documentation examples."
+    },
+    {
+      "what": "Whether the crate works on wasm32 is not established.",
+      "why": "Cargo.toml:34 and the wasm32 conditions of src/ declare the support, but no job of .github/workflows/rust.yml builds or tests that target."
+    },
+    {
+      "what": "Which remote data cargo-deny reads is not established.",
+      "why": "The audit job uses its action without arguments (.github/workflows/rust.yml:89) and deny.toml sets only the licences. Which checks run, and from which advisory database, is in the action and in the tool, outside the repository."
     }
   ]
 }

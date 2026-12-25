@@ -3,7 +3,7 @@
  "root": "transmission",
  "scope": "sistema",
  "commit": "1a3c942d1eb589763cf42eaee36977c4cd328402",
- "made": "2026-12-02",
+ "made": "2026-12-23",
  "nodes": [
   {
    "name": "Transmission",
@@ -245,6 +245,7 @@
    "type": "funzionalità",
    "inside": "BitTorrent core library",
    "members": [
+    "store:config_dir/cookies.txt",
     "libtransmission/session.cc",
     "libtransmission/session.h",
     "libtransmission/session-thread.cc",
@@ -252,7 +253,8 @@
     "libtransmission/torrent.cc",
     "libtransmission/torrent-ctor.cc",
     "libtransmission/torrent-queue.cc",
-    "libtransmission/stats.cc"
+    "libtransmission/stats.cc",
+    "libtransmission/ip-cache.cc"
    ],
    "what": "Central BitTorrent session coordinator managing active torrents, download/seed queues, bandwidth groups, statistics, and event loop thread lifecycle.",
    "proof": [
@@ -303,6 +305,7 @@
    "type": "autenticazione",
    "inside": "BitTorrent core library",
    "members": [
+    "store:disk/session_id_lockfiles",
     "libtransmission/rpc-server.cc",
     "libtransmission/session-id.cc"
    ],
@@ -443,7 +446,8 @@
     "libtransmission/file-posix.cc",
     "libtransmission/file-win32.cc",
     "libtransmission/completion.cc",
-    "libtransmission/bitfield.cc"
+    "libtransmission/bitfield.cc",
+    "libtransmission/torrent-files.cc"
    ],
    "what": "Reads and writes torrent payload blocks on disk, manages open file handles and relocations, and hashes pieces in a background verification thread.",
    "proof": [
@@ -586,6 +590,7 @@
    "type": "filesystem",
    "inside": "BitTorrent core library",
    "members": [
+    "store:config_dir/lock",
     "libtransmission/platform.cc",
     "libtransmission/config-dir-lock.cc"
    ],
@@ -725,6 +730,7 @@
    ],
    "members": [
     "store:config_dir/dht.dat",
+    "store:config_dir/dht.bootstrap",
     "libtransmission/tr-dht.cc"
    ],
    "what": "Bencoded dht.dat file persisting the local DHT node ID and known IPv4/IPv6 bootstrap nodes across restarts.",
@@ -763,10 +769,57 @@
    ]
   },
   {
+   "name": "Torrent queue order",
+   "type": "entità",
+   "inside": "Config directory store",
+   "on": [
+    "Config directory store"
+   ],
+   "members": [
+    "store:config_dir/queue.json",
+    "libtransmission/torrent-queue.cc"
+   ],
+   "what": "Order of the download and seeding queue, saved as a JSON list in queue.json and used to load the torrents at startup.",
+   "proof": [
+    {
+     "at": "libtransmission/torrent-queue.cc:22",
+     "has": "queue.json"
+    },
+    {
+     "at": "libtransmission/torrent-queue.cc:122",
+     "has": "to_file("
+    }
+   ]
+  },
+  {
+   "name": "macOS transfer history",
+   "type": "entità",
+   "inside": "Config directory store",
+   "on": [
+    "Config directory store"
+   ],
+   "members": [
+    "store:config_dir/Transfers.plist",
+    "macosx/Controller.mm"
+   ],
+   "what": "State of each transfer of the macOS client (active or waiting to start, group), saved in Transfers.plist and used at the next start to resume the right torrents.",
+   "proof": [
+    {
+     "at": "macosx/Controller.mm:130",
+     "has": "Transfers.plist"
+    },
+    {
+     "at": "macosx/Controller.mm:2796",
+     "has": "writeToFile:historyFile"
+    }
+   ]
+  },
+  {
    "name": "Torrent payload files",
    "type": "filesystem",
    "inside": "BitTorrent core library",
    "members": [
+    "store:disk/payload_files",
     "libtransmission/inout.cc",
     "libtransmission/local-data.cc"
    ],
@@ -787,6 +840,7 @@
    "type": "filesystem",
    "inside": "BitTorrent core library",
    "members": [
+    "store:disk/watch_dir",
     "libtransmission/watchdir.cc"
    ],
    "what": "User-designated folder on disk monitored for newly dropped .torrent and .magnet files.",
@@ -798,10 +852,31 @@
    ]
   },
   {
+   "name": "Tracker favicon cache",
+   "type": "filesystem",
+   "inside": "BitTorrent core library",
+   "members": [
+    "store:disk/favicon_cache",
+    "libtransmission-app/favicon-cache.h"
+   ],
+   "what": "Tracker icons and the list of the sites already tried, kept in the cache folder of the Qt and GTK clients.",
+   "proof": [
+    {
+     "at": "libtransmission-app/favicon-cache.h:40",
+     "has": "favicons-scraped.txt"
+    },
+    {
+     "at": "libtransmission-app/favicon-cache.h:236",
+     "has": "tr_file_save("
+    }
+   ]
+  },
+  {
    "name": "Daemon process and lifecycle",
    "type": "servizio o API",
    "inside": "Headless daemon",
    "members": [
+    "store:disk/daemon_log",
     "daemon/daemon.cc",
     "daemon/daemon-posix.cc",
     "daemon/daemon-win32.cc"
@@ -823,6 +898,7 @@
    "type": "filesystem",
    "inside": "Headless daemon",
    "members": [
+    "store:disk/pidfile",
     "daemon/daemon.cc"
    ],
    "what": "Optional PID file written on daemon startup and removed on clean shutdown when --pid-file is configured.",
@@ -888,6 +964,7 @@
     "Browser"
    ],
    "members": [
+    "store:browser/localStorage",
     "web/src/open-dialog.js",
     "web/src/prefs-dialog.js",
     "web/src/move-dialog.js",
@@ -916,6 +993,7 @@
    "type": "funzionalità",
    "inside": "Web interface",
    "members": [
+    "store:browser/cookies",
     "web/src/remote.js",
     "web/src/prefs.js"
    ],
@@ -936,6 +1014,7 @@
    "type": "filesystem",
    "inside": "Web interface",
    "members": [
+    "store:disk/web_assets",
     "web/public_html/transmission-app.js",
     "web/public_html/transmission-app.css",
     "web/esbuild.mjs"
@@ -1292,6 +1371,46 @@
    ]
   },
   {
+   "name": "macOS user defaults",
+   "type": "filesystem",
+   "inside": "macOS desktop client",
+   "members": [
+    "store:os/macos_user_defaults",
+    "macosx/PrefsController.mm"
+   ],
+   "what": "macOS user defaults holding the choices of the desktop client: speed limits, remote access, blocklist address and watch folder.",
+   "proof": [
+    {
+     "at": "macosx/PrefsController.mm:663",
+     "has": "integerForKey:@\"UploadLimit\""
+    },
+    {
+     "at": "macosx/PrefsController.mm:1158",
+     "has": "setInteger:port forKey:@\"RPCPort\""
+    }
+   ]
+  },
+  {
+   "name": "macOS Keychain",
+   "type": "filesystem",
+   "inside": "macOS desktop client",
+   "members": [
+    "store:os/macos_keychain",
+    "macosx/PrefsController.mm"
+   ],
+   "what": "macOS Keychain item that keeps the RPC password of the desktop client.",
+   "proof": [
+    {
+     "at": "macosx/PrefsController.mm:1646",
+     "has": "SecItemCopyMatching("
+    },
+    {
+     "at": "macosx/PrefsController.mm:1664",
+     "has": "SecItemUpdate("
+    }
+   ]
+  },
+  {
    "name": "Remote control CLI",
    "type": "funzionalità",
    "inside": "CLI utilities",
@@ -1450,7 +1569,7 @@
    "type": "dispositivo",
    "position": "external",
    "evidence": [
-    "android/build.gradle:25"
+    "android/build.gradle:26"
    ],
    "what": "Android arm64-v8a device hosting an app that links the Android library wrapper.",
    "proof": [
@@ -1488,7 +1607,7 @@
    "mode": "HTTP/HTTPS and UDP announce and scrape requests",
    "evidence": [
     "libtransmission/announcer-http.cc:260",
-    "libtransmission/announcer-udp.cc:1"
+    "libtransmission/announcer-udp.cc:396"
    ],
    "what": "External HTTP/HTTPS and UDP BitTorrent tracker servers providing peer lists and scrape counts.",
    "proof": [
@@ -1506,13 +1625,14 @@
    "role": "trackerless peer discovery via Kademlia DHT",
    "mode": "UDP DHT RPC messages",
    "evidence": [
-    "libtransmission/tr-dht.cc:145"
+    "libtransmission/tr-dht.cc:116",
+    "libtransmission/tr-dht.cc:93"
    ],
    "what": "Global BitTorrent Mainline DHT overlay network used to find peers without a tracker.",
    "proof": [
     {
-     "at": "libtransmission/tr-dht.cc:145",
-     "has": "dht.dat"
+     "at": "libtransmission/tr-dht.cc:93",
+     "has": "sendto("
     }
    ]
   },
@@ -1655,13 +1775,15 @@
    "position": "external",
    "registry": "github.actions",
    "family": "provider",
-   "role": "multi-platform continuous integration, sanitizer testing, and Web UI verification",
+   "role": "multi-platform continuous integration, sanitizer testing, Web UI bundle regeneration, scheduled CodeQL and copyright jobs",
    "mode": "GitHub Actions workflows in .github/workflows/",
    "evidence": [
     ".github/workflows/actions.yml:1",
-    ".github/workflows/webapp.yml:1"
+    ".github/workflows/webapp.yml:1",
+    ".github/workflows/codeql.yml:15",
+    ".github/workflows/update-copyright.yml:5"
    ],
-   "what": "GitHub Actions CI running CMake, Xcode, Gradle, and npm builds and CTest suites across Linux, macOS, Windows, BSD, and Android.",
+   "what": "GitHub Actions CI running CMake, Xcode, Gradle, and npm builds and CTest suites across Linux, macOS, Windows, BSD, and Android, and opening pull requests with generated files.",
    "proof": [
     {
      "at": ".github/workflows/actions.yml:130",
@@ -1675,16 +1797,187 @@
    "position": "external",
    "registry": "appveyor",
    "family": "provider",
-   "role": "Windows MSVC continuous integration and MSI packaging",
+   "role": "Windows MSVC continuous integration, MSI packaging and signing request",
    "mode": "AppVeyor CI configuration in appveyor.yml",
    "evidence": [
     "appveyor.yml:14"
    ],
-   "what": "AppVeyor CI building, testing, and archiving Windows x86/x64 Qt 5/6 releases.",
+   "what": "AppVeyor CI building, testing, and archiving Windows x86/x64 Qt 5/6 packages, and asking SignPath to sign the tagged ones.",
    "proof": [
     {
      "at": "appveyor.yml:14",
      "has": "APPVEYOR_BUILD_WORKER_IMAGE: Visual Studio 2022"
+    }
+   ]
+  },
+  {
+   "name": "Torrent file web servers",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "piattaforma di integrazione",
+   "role": "source of .torrent files added by address",
+   "mode": "HTTP, HTTPS or FTP download through libcurl or NSURLSession",
+   "evidence": [
+    "libtransmission/rpcimpl.cc:1878",
+    "cli/cli.cc:377",
+    "macosx/Controller.mm:1678"
+   ],
+   "what": "Any web site hosting a .torrent file whose address the user adds instead of a local file.",
+   "proof": [
+    {
+     "at": "libtransmission/rpcimpl.cc:1878",
+     "has": "session->fetch(std::move(options))"
+    }
+   ]
+  },
+  {
+   "name": "Public IP address lookup service",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "public IPv4 and IPv6 address lookup",
+   "mode": "HTTP GET answered with the address as text",
+   "evidence": [
+    "libtransmission/ip-cache.cc:269",
+    "libtransmission/session-settings.h:124"
+   ],
+   "what": "Web services that return the public address of the client, tried in the order of the settings.",
+   "proof": [
+    {
+     "at": "libtransmission/ip-cache.cc:269",
+     "has": "mediator_.fetch("
+    }
+   ]
+  },
+  {
+   "name": "Tracker web sites (favicons)",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "piattaforma di integrazione",
+   "role": "source of the tracker icons of the Qt and GTK clients",
+   "mode": "HTTP and HTTPS requests for favicon files",
+   "evidence": [
+    "libtransmission-app/favicon-cache.h:97"
+   ],
+   "what": "Web sites of the trackers, asked for their favicon by the Qt and GTK clients.",
+   "proof": [
+    {
+     "at": "libtransmission-app/favicon-cache.h:97",
+     "has": "web().fetch("
+    }
+   ]
+  },
+  {
+   "name": "DuckDuckGo Icons",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "duckduckgo-icons",
+   "family": "provider",
+   "role": "source of the tracker icons of the macOS client",
+   "mode": "HTTPS GET of the icon of a host",
+   "evidence": [
+    "macosx/TrackerCell.mm:203"
+   ],
+   "what": "DuckDuckGo icon service asked for the icon of each tracker host shown in the macOS inspector.",
+   "proof": [
+    {
+     "at": "macosx/TrackerCell.mm:203",
+     "has": "icons.duckduckgo.com"
+    }
+   ]
+  },
+  {
+   "name": "jsDelivr",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "jsdelivr",
+   "family": "provider",
+   "role": "source of the mime-db table for the MIME type generator",
+   "mode": "HTTPS GET run by hand by a developer",
+   "evidence": [
+    "libtransmission/mime-types.js:20"
+   ],
+   "what": "CDN serving the mime-db JSON file from which the MIME type table of the core library is regenerated.",
+   "proof": [
+    {
+     "at": "libtransmission/mime-types.js:20",
+     "has": "cdn.jsdelivr.net"
+    }
+   ]
+  },
+  {
+   "name": "GitHub CodeQL",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "github.codeql",
+   "family": "provider",
+   "role": "static security analysis of the C++ and JavaScript sources",
+   "mode": "GitHub Actions workflow codeql.yml",
+   "evidence": [
+    ".github/workflows/codeql.yml:97"
+   ],
+   "what": "GitHub code scanning run weekly and on changes of the main branch.",
+   "proof": [
+    {
+     "at": ".github/workflows/codeql.yml:97",
+     "has": "github/codeql-action/analyze"
+    }
+   ]
+  },
+  {
+   "name": "AWS S3",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "aws.s3",
+   "family": "provider",
+   "role": "cache of the Windows dependency archives",
+   "mode": "aws s3 command line copy from the AppVeyor build",
+   "evidence": [
+    "release/windows/main.ps1:205",
+    "release/windows/main.ps1:226"
+   ],
+   "what": "S3 bucket where the Windows build keeps and finds the dependencies it already compiled.",
+   "proof": [
+    {
+     "at": "release/windows/main.ps1:205",
+     "has": "aws s3"
+    }
+   ]
+  },
+  {
+   "name": "SignPath code signing service",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "code signing of the released Windows packages",
+   "mode": "AppVeyor deployment webhook",
+   "evidence": [
+    "appveyor.yml:115"
+   ],
+   "what": "SignPath service that receives the tagged AppVeyor builds to sign them.",
+   "proof": [
+    {
+     "at": "appveyor.yml:115",
+     "has": "app.signpath.io"
+    }
+   ]
+  },
+  {
+   "name": "Build dependency download sites",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "piattaforma di integrazione",
+   "role": "source archives and tools needed by the builds",
+   "mode": "HTTPS downloads in the CI jobs and in the Windows build scripts",
+   "evidence": [
+    "release/windows/main.ps1:81",
+    ".github/workflows/actions.yml:98"
+   ],
+   "what": "Release pages and package sites from which the CI jobs download tools and dependency sources.",
+   "proof": [
+    {
+     "at": "release/windows/main.ps1:81",
+     "has": "Invoke-Download $Url $ArchivePath"
     }
    ]
   }
@@ -1708,10 +2001,10 @@
     {
      "from": "Torrent user",
      "to": "Web RPC client",
-     "data": "browser session loading Web UI and triggering initial RPC call",
+     "data": "Web interface opened in the browser, which asks for the session settings at once",
      "kind": "attiva",
-     "cite": "web/public_html/index.html:16",
-     "has": "transmission-app.js"
+     "cite": "web/src/transmission.js:352",
+     "has": "this.loadDaemonPrefs()"
     },
     {
      "from": "Web RPC client",
@@ -1786,10 +2079,10 @@
     {
      "from": "Qt preferences and session dialog",
      "to": "Qt session and RPC client",
-     "data": "remote session URL and credentials on dialog acceptance",
+     "data": "saved remote session URL and credentials, then the session restart on dialog acceptance",
      "kind": "chiama",
-     "cite": "qt/SessionDialog.cc:14",
-     "has": "void SessionDialog::accept()"
+     "cite": "qt/SessionDialog.cc:23",
+     "has": "session_.restart()"
     },
     {
      "from": "Qt session and RPC client",
@@ -1820,6 +2113,149 @@
      "node": "Qt session and RPC client",
      "kind": "state change",
      "what": "Qt client bound to remote daemon RPC endpoint"
+    }
+   ]
+  },
+  {
+   "name": "Web interface delivery",
+   "area": "accesso e identità",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Torrent user",
+    "RPC HTTP server",
+    "Built web assets bundle",
+    "Web torrent list and toolbar"
+   ],
+   "arrows": [
+    {
+     "from": "Torrent user",
+     "to": "RPC HTTP server",
+     "data": "browser request for the Web interface page",
+     "kind": "attiva",
+     "cite": "libtransmission/rpc-server.cc:603",
+     "has": "handle_web_client(req, server)"
+    },
+    {
+     "from": "Built web assets bundle",
+     "to": "RPC HTTP server",
+     "data": "static file read from the web client folder",
+     "kind": "legge",
+     "cite": "libtransmission/rpc-server.cc:293",
+     "has": "tr_file_read(filename, content, &error)"
+    },
+    {
+     "from": "RPC HTTP server",
+     "to": "Web torrent list and toolbar",
+     "data": "HTTP response with the page, transmission-app.js and transmission-app.css",
+     "kind": "trasferisce",
+     "cite": "libtransmission/rpc-server.cc:369",
+     "has": "serve_file(req, server"
+    }
+   ],
+   "entries": [
+    {
+     "node": "RPC HTTP server",
+     "kind": "rotta",
+     "what": "GET /transmission/web/* from the browser"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Web torrent list and toolbar",
+     "kind": "shown value",
+     "what": "Web interface page, script and style loaded in the browser"
+    }
+   ]
+  },
+  {
+   "name": "macOS remote access and Web interface discovery",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale",
+    "tecnico"
+   ],
+   "nodes": [
+    "Torrent user",
+    "macOS preferences and services",
+    "macOS user defaults",
+    "Session engine",
+    "macOS Keychain",
+    "Host desktop notification and IPC services"
+   ],
+   "arrows": [
+    {
+     "from": "Torrent user",
+     "to": "macOS preferences and services",
+     "data": "remote access switch, user name and password in the macOS preferences",
+     "kind": "attiva",
+     "cite": "macosx/PrefsController.mm:1121",
+     "has": "setRPCEnabled:(id)sender"
+    },
+    {
+     "from": "macOS user defaults",
+     "to": "macOS preferences and services",
+     "data": "remote access flag, port and discovery choice",
+     "kind": "legge",
+     "cite": "macosx/PrefsController.mm:1123",
+     "has": "boolForKey:@\"RPC\""
+    },
+    {
+     "from": "macOS preferences and services",
+     "to": "Session engine",
+     "data": "enable or disable the embedded RPC server",
+     "kind": "chiama",
+     "cite": "macosx/PrefsController.mm:1124",
+     "has": "tr_sessionSetRPCEnabled(self.fHandle, enable)"
+    },
+    {
+     "from": "macOS preferences and services",
+     "to": "macOS Keychain",
+     "data": "RPC password updated in the Keychain item",
+     "kind": "scrive",
+     "cite": "macosx/PrefsController.mm:1664",
+     "has": "SecItemUpdate("
+    },
+    {
+     "from": "macOS preferences and services",
+     "to": "Session engine",
+     "data": "RPC password applied to the running session",
+     "kind": "chiama",
+     "cite": "macosx/PrefsController.mm:1152",
+     "has": "tr_sessionSetRPCPassword(self.fHandle, password)"
+    },
+    {
+     "from": "macOS preferences and services",
+     "to": "Host desktop notification and IPC services",
+     "data": "Bonjour service publication of the RPC port",
+     "kind": "chiama",
+     "cite": "macosx/BonjourController.mm:48",
+     "has": "publish]"
+    }
+   ],
+   "entries": [
+    {
+     "node": "macOS preferences and services",
+     "kind": "controllo dell'interfaccia",
+     "what": "Remote preferences: enable remote access, password and Bonjour discovery"
+    }
+   ],
+   "effects": [
+    {
+     "node": "macOS Keychain",
+     "kind": "state change",
+     "what": "RPC password stored in the login Keychain"
+    },
+    {
+     "node": "Session engine",
+     "kind": "state change",
+     "what": "embedded RPC server enabled with the chosen password"
+    },
+    {
+     "node": "Host desktop notification and IPC services",
+     "kind": "external message",
+     "what": "Web interface advertised on the local network as a Bonjour HTTP service"
     }
    ]
   },
@@ -1877,16 +2313,16 @@
      "to": "RPC HTTP server",
      "data": "POST /transmission/rpc JSON-RPC 2.0 request",
      "kind": "chiama",
-     "cite": "web/src/remote.js:299",
-     "has": "method: 'torrent_add'"
+     "cite": "web/src/remote.js:55",
+     "has": "fetch(RPC._Root,"
     },
     {
      "from": "RPC HTTP server",
      "to": "Session engine",
-     "data": "dispatch torrentAdd or torrent lifecycle handler",
+     "data": "torrent created from the metainfo or magnet, or lifecycle call on the selected torrents",
      "kind": "chiama",
-     "cite": "libtransmission/rpcimpl.cc:2837",
-     "has": "TR_KEY_torrent_add"
+     "cite": "libtransmission/rpcimpl.cc:1673",
+     "has": "tr_torrentNew(&ctor"
     },
     {
      "from": "Session engine",
@@ -1901,8 +2337,8 @@
      "to": "Torrent resume state",
      "data": "initial or updated .resume bencoded state file",
      "kind": "scrive",
-     "cite": "libtransmission/torrent.cc:1771",
-     "has": "void tr_torrent::save_resume_file()"
+     "cite": "libtransmission/torrent.cc:1780",
+     "has": "tr_resume::save(this, helper)"
     }
    ],
    "entries": [
@@ -1922,6 +2358,198 @@
      "node": "Torrent resume state",
      "kind": "state change",
      "what": "torrent resume file saved"
+    },
+    {
+     "node": "Session engine",
+     "kind": "state change",
+     "what": "torrent added, started, stopped or moved in the queue"
+    }
+   ]
+  },
+  {
+   "name": "Torrent addition by remote URL",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Torrent user",
+    "Web dialogs and preferences",
+    "Web RPC client",
+    "RPC HTTP server",
+    "Torrent file web servers",
+    "Session engine",
+    "macOS main window and controller",
+    "Torrent metadata archive"
+   ],
+   "arrows": [
+    {
+     "from": "Torrent user",
+     "to": "Web dialogs and preferences",
+     "data": "HTTP, HTTPS or FTP address of a .torrent file",
+     "kind": "attiva",
+     "cite": "web/src/open-dialog.js:107",
+     "has": "url_input.value"
+    },
+    {
+     "from": "Web dialogs and preferences",
+     "to": "Web RPC client",
+     "data": "torrent_add JSON-RPC payload with the address as file name",
+     "kind": "chiama",
+     "cite": "web/src/open-dialog.js:122",
+     "has": "remote.sendRequest(o,"
+    },
+    {
+     "from": "Web RPC client",
+     "to": "RPC HTTP server",
+     "data": "POST /transmission/rpc torrent_add request",
+     "kind": "chiama",
+     "cite": "web/src/remote.js:55",
+     "has": "fetch(RPC._Root,"
+    },
+    {
+     "from": "RPC HTTP server",
+     "to": "Torrent file web servers",
+     "data": "download of the .torrent file with the optional cookies of the request",
+     "kind": "chiama",
+     "cite": "libtransmission/rpcimpl.cc:1878",
+     "has": "session->fetch(std::move(options))"
+    },
+    {
+     "from": "Torrent file web servers",
+     "to": "RPC HTTP server",
+     "data": ".torrent body, or the HTTP error returned to the client",
+     "kind": "trasferisce",
+     "cite": "libtransmission/rpcimpl.cc:1728",
+     "has": "data->ctor.set_metainfo(body)"
+    },
+    {
+     "from": "RPC HTTP server",
+     "to": "Session engine",
+     "data": "torrent created from the downloaded metainfo",
+     "kind": "chiama",
+     "cite": "libtransmission/rpcimpl.cc:1673",
+     "has": "tr_torrentNew(&ctor"
+    },
+    {
+     "from": "Torrent user",
+     "to": "macOS main window and controller",
+     "data": "torrent address typed in the macOS sheet",
+     "kind": "attiva",
+     "cite": "macosx/Controller.mm:1684",
+     "has": "openURLShowSheet:(id)sender"
+    },
+    {
+     "from": "macOS main window and controller",
+     "to": "Torrent file web servers",
+     "data": "download of the .torrent file by the macOS client",
+     "kind": "chiama",
+     "cite": "macosx/Controller.mm:1678",
+     "has": "dataTaskWithURL:url"
+    },
+    {
+     "from": "macOS main window and controller",
+     "to": "Session engine",
+     "data": "downloaded file added to the embedded session",
+     "kind": "chiama",
+     "cite": "macosx/Torrent.mm:1866",
+     "has": "tr_torrentNew(ctor, NULL)"
+    },
+    {
+     "from": "Session engine",
+     "to": "Torrent metadata archive",
+     "data": "persisted .torrent file",
+     "kind": "scrive",
+     "cite": "libtransmission/torrent.cc:1000",
+     "has": "ctor.save(file_path, &error)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Web dialogs and preferences",
+     "kind": "controllo dell'interfaccia",
+     "what": "URL field of the Web open dialog"
+    },
+    {
+     "node": "macOS main window and controller",
+     "kind": "controllo dell'interfaccia",
+     "what": "Open Torrent Address sheet of the macOS client"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Torrent metadata archive",
+     "kind": "state change",
+     "what": "torrent fetched from the web and persisted in torrents/"
+    }
+   ]
+  },
+  {
+   "name": "Web UI live torrent and session refresh",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Web torrent list and toolbar",
+    "Web RPC client",
+    "RPC HTTP server",
+    "Session engine"
+   ],
+   "arrows": [
+    {
+     "from": "Web torrent list and toolbar",
+     "to": "Web RPC client",
+     "data": "torrent_get for recently active torrents and session refresh",
+     "kind": "chiama",
+     "cite": "web/src/transmission.js:953",
+     "has": "this.remote.updateTorrents("
+    },
+    {
+     "from": "Web RPC client",
+     "to": "RPC HTTP server",
+     "data": "POST /transmission/rpc torrent_get, session_get and session_stats",
+     "kind": "chiama",
+     "cite": "web/src/remote.js:55",
+     "has": "fetch(RPC._Root,"
+    },
+    {
+     "from": "Session engine",
+     "to": "RPC HTTP server",
+     "data": "torrent fields and removed torrent identifiers",
+     "kind": "legge",
+     "cite": "libtransmission/rpcimpl.cc:1069",
+     "has": "make_torrent_info("
+    },
+    {
+     "from": "RPC HTTP server",
+     "to": "Web RPC client",
+     "data": "JSON response with the torrent table",
+     "kind": "trasferisce",
+     "cite": "libtransmission/rpc-server.cc:390",
+     "has": "evhttp_send_reply(req, HTTP_OK"
+    },
+    {
+     "from": "Web RPC client",
+     "to": "Web torrent list and toolbar",
+     "data": "torrent table passed to the list callback",
+     "kind": "trasferisce",
+     "cite": "web/src/transmission.js:953",
+     "has": "(table, removed_ids) =>"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Web torrent list and toolbar",
+     "kind": "orario",
+     "what": "Browser interval timers for the torrent list and the session preferences"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Web torrent list and toolbar",
+     "kind": "shown value",
+     "what": "updated torrent rows, speeds and session state"
     }
    ]
   },
@@ -1934,6 +2562,7 @@
    "nodes": [
     "Torrent user",
     "Web torrent inspector",
+    "Web torrent list and toolbar",
     "Web RPC client",
     "RPC HTTP server",
     "Session engine",
@@ -1945,32 +2574,40 @@
      "to": "Web torrent inspector",
      "data": "toggle file download selection or priority in inspector Files tab",
      "kind": "attiva",
-     "cite": "web/src/inspector.js:940",
-     "has": "_changeFileCommand(fileIndices, command)"
+     "cite": "web/src/inspector.js:948",
+     "has": "this._changeFileCommand("
     },
     {
      "from": "Web torrent inspector",
-     "to": "Web RPC client",
-     "data": "torrent_set file wanted/unwanted or priority indices",
+     "to": "Web torrent list and toolbar",
+     "data": "file indices and the wanted, unwanted or priority command",
      "kind": "chiama",
-     "cite": "web/src/remote.js:207",
-     "has": "method: 'torrent_set'"
+     "cite": "web/src/inspector.js:943",
+     "has": "controller.changeFileCommand("
+    },
+    {
+     "from": "Web torrent list and toolbar",
+     "to": "Web RPC client",
+     "data": "torrent_set file wanted, unwanted or priority indices",
+     "kind": "chiama",
+     "cite": "web/src/transmission.js:1144",
+     "has": "this.remote.changeFileCommand("
     },
     {
      "from": "Web RPC client",
      "to": "RPC HTTP server",
      "data": "POST /transmission/rpc torrent_set and torrent_get refresh",
      "kind": "chiama",
-     "cite": "web/src/remote.js:169",
-     "has": "method: 'torrent_get'"
+     "cite": "web/src/remote.js:55",
+     "has": "fetch(RPC._Root,"
     },
     {
      "from": "RPC HTTP server",
      "to": "Session engine",
      "data": "apply file priority and wanted flags on torrent",
      "kind": "chiama",
-     "cite": "libtransmission/rpcimpl.cc:2824",
-     "has": "TR_KEY_torrent_set"
+     "cite": "libtransmission/rpcimpl.cc:1165",
+     "has": "set_file_priorities("
     },
     {
      "from": "Session engine",
@@ -2023,18 +2660,26 @@
     {
      "from": "Qt main window",
      "to": "Qt torrent details and dialogs",
-     "data": "display add options, details, or relocate dialog",
+     "data": "display the add options dialog for the chosen torrent",
      "kind": "chiama",
-     "cite": "qt/MainWindow.cc:531",
-     "has": "new RelocateDialog"
+     "cite": "qt/MainWindow.cc:1353",
+     "has": "new OptionsDialog{"
     },
     {
      "from": "Qt torrent details and dialogs",
      "to": "Qt session and RPC client",
-     "data": "queue torrent_add, torrent_set, or torrent_set_location request",
+     "data": "torrent_add with the chosen folder, files and priority",
      "kind": "chiama",
-     "cite": "qt/Session.cc:938",
-     "has": "exec(TR_KEY_torrent_add, args_dict)"
+     "cite": "qt/OptionsDialog.cc:303",
+     "has": "session_.addTorrent(add_, &args)"
+    },
+    {
+     "from": "Qt main window",
+     "to": "Qt session and RPC client",
+     "data": "start, pause, verify, queue move or remove request for the selected torrents",
+     "kind": "chiama",
+     "cite": "qt/MainWindow.cc:978",
+     "has": "session_.startTorrents(getSelectedTorrents())"
     },
     {
      "from": "Qt session and RPC client",
@@ -2088,7 +2733,8 @@
     "GTK torrent details and dialogs",
     "GTK session controller",
     "Session engine",
-    "Torrent metadata archive"
+    "Torrent metadata archive",
+    "RPC HTTP server"
    ],
    "arrows": [
     {
@@ -2096,8 +2742,8 @@
      "to": "GTK main window",
      "data": "open torrent file or URL from GTK main window",
      "kind": "attiva",
-     "cite": "gtk/Application.cc:715",
-     "has": "Gtk::Application("
+     "cite": "gtk/Application.cc:699",
+     "has": "open_files(files)"
     },
     {
      "from": "GTK main window",
@@ -2116,9 +2762,17 @@
      "has": "core_->add_torrent(Torrent::create(tor_), false)"
     },
     {
+     "from": "GTK torrent details and dialogs",
+     "to": "Session engine",
+     "data": "torrent created from the chosen file and options",
+     "kind": "chiama",
+     "cite": "gtk/OptionsDialog.cc:175",
+     "has": "tr_torrentNew("
+    },
+    {
      "from": "GTK session controller",
      "to": "Session engine",
-     "data": "create and start torrent in embedded libtransmission session",
+     "data": "create and start torrent in embedded libtransmission session when no options are asked",
      "kind": "chiama",
      "cite": "gtk/Session.cc:698",
      "has": "tr_torrent* const tor = tr_torrentNew(ctor, nullptr)"
@@ -2130,6 +2784,38 @@
      "kind": "scrive",
      "cite": "libtransmission/torrent.cc:1000",
      "has": "ctor.save(file_path, &error)"
+    },
+    {
+     "from": "GTK main window",
+     "to": "GTK session controller",
+     "data": "start, pause, verify, announce or queue move of the selected torrents",
+     "kind": "chiama",
+     "cite": "gtk/Application.cc:1428",
+     "has": "core_->exec(method"
+    },
+    {
+     "from": "GTK session controller",
+     "to": "RPC HTTP server",
+     "data": "in-process JSON-RPC request",
+     "kind": "chiama",
+     "cite": "gtk/Session.cc:1215",
+     "has": "tr_rpc_request_exec(session_, req"
+    },
+    {
+     "from": "RPC HTTP server",
+     "to": "Session engine",
+     "data": "method applied to the chosen torrents",
+     "kind": "chiama",
+     "cite": "libtransmission/rpcimpl.cc:2943",
+     "has": "func(session, *params"
+    },
+    {
+     "from": "GTK session controller",
+     "to": "Session engine",
+     "data": "confirmed removal, with or without the data",
+     "kind": "chiama",
+     "cite": "gtk/Session.cc:942",
+     "has": "tr_torrentRemove("
     }
    ],
    "entries": [
@@ -2137,6 +2823,11 @@
      "node": "GTK main window",
      "kind": "controllo dell'interfaccia",
      "what": "GTK application open action and OptionsDialog"
+    },
+    {
+     "node": "GTK main window",
+     "kind": "controllo dell'interfaccia",
+     "what": "Start, pause, verify, queue and remove actions of the GTK window"
     }
    ],
    "effects": [
@@ -2144,6 +2835,11 @@
      "node": "Torrent metadata archive",
      "kind": "state change",
      "what": "torrent added and persisted by embedded session"
+    },
+    {
+     "node": "Session engine",
+     "kind": "state change",
+     "what": "selected torrents started, stopped, verified, moved in the queue or removed"
     }
    ]
   },
@@ -2156,10 +2852,10 @@
    "nodes": [
     "Torrent user",
     "macOS main window and controller",
-    "macOS kqueue file watcher",
-    "Watched torrent folder",
+    "macOS inspector and creation windows",
     "Session engine",
-    "Torrent metadata archive"
+    "Torrent metadata archive",
+    "macOS transfer history"
    ],
    "arrows": [
     {
@@ -2167,32 +2863,24 @@
      "to": "macOS main window and controller",
      "data": "open .torrent file or magnet link in Transmission.app",
      "kind": "attiva",
-     "cite": "macosx/Controller.mm:1246",
-     "has": "auto metainfo = tr_torrent_metainfo{}"
+     "cite": "macosx/Controller.mm:1225",
+     "has": "addType:AddTypeManual"
     },
     {
-     "from": "Watched torrent folder",
-     "to": "macOS kqueue file watcher",
-     "data": "kqueue write notification for newly dropped .torrent file",
-     "kind": "legge",
-     "cite": "macosx/PrefsController.mm:161",
-     "has": "VDKQueueNotifyAboutWrite"
-    },
-    {
-     "from": "macOS kqueue file watcher",
-     "to": "macOS main window and controller",
-     "data": "VDKQueue path callback for auto-add folder",
+     "from": "macOS main window and controller",
+     "to": "macOS inspector and creation windows",
+     "data": "add window with the destination, group and file choices",
      "kind": "chiama",
-     "cite": "macosx/Controller.mm:3630",
-     "has": "VDKQueue:(VDKQueue*)queue receivedNotification:"
+     "cite": "macosx/Controller.mm:1322",
+     "has": "[[AddWindowController alloc] initWithTorrent:torrent"
     },
     {
      "from": "macOS main window and controller",
      "to": "Session engine",
-     "data": "initialize session and construct torrent in embedded libtransmission",
+     "data": "torrent built from the file or magnet link in the embedded session",
      "kind": "chiama",
-     "cite": "macosx/Controller.mm:515",
-     "has": "tr_sessionInit(default_config_dir, YES, settings)"
+     "cite": "macosx/Torrent.mm:1866",
+     "has": "tr_torrentNew(ctor, NULL)"
     },
     {
      "from": "Session engine",
@@ -2201,6 +2889,46 @@
      "kind": "scrive",
      "cite": "libtransmission/torrent.cc:1000",
      "has": "ctor.save(file_path, &error)"
+    },
+    {
+     "from": "Torrent user",
+     "to": "macOS main window and controller",
+     "data": "pause, resume or remove command for the selected transfers",
+     "kind": "attiva",
+     "cite": "macosx/Base.lproj/MainMenu.xib:849",
+     "has": "stopSelectedTorrents:"
+    },
+    {
+     "from": "macOS main window and controller",
+     "to": "Session engine",
+     "data": "transfer started, at once or through the queue",
+     "kind": "chiama",
+     "cite": "macosx/Torrent.mm:293",
+     "has": "tr_torrentStartNow(self.fHandle)"
+    },
+    {
+     "from": "macOS main window and controller",
+     "to": "Session engine",
+     "data": "transfer stopped",
+     "kind": "chiama",
+     "cite": "macosx/Torrent.mm:323",
+     "has": "tr_torrentStop(self.fHandle)"
+    },
+    {
+     "from": "macOS main window and controller",
+     "to": "Session engine",
+     "data": "transfer removed, with or without the data",
+     "kind": "chiama",
+     "cite": "macosx/Torrent.mm:216",
+     "has": "tr_torrentRemove(self.fHandle"
+    },
+    {
+     "from": "macOS main window and controller",
+     "to": "macOS transfer history",
+     "data": "state of all the transfers saved after each change and at quit",
+     "kind": "scrive",
+     "cite": "macosx/Controller.mm:2796",
+     "has": "writeToFile:historyFile"
     }
    ],
    "entries": [
@@ -2210,9 +2938,9 @@
      "what": "AppKit open file/URL action in Transmission.app"
     },
     {
-     "node": "Watched torrent folder",
-     "kind": "evento del sistema operativo",
-     "what": "kqueue file creation event in macOS auto-add directory"
+     "node": "macOS main window and controller",
+     "kind": "controllo dell'interfaccia",
+     "what": "Pause, resume and remove commands of the Transfers menu"
     }
    ],
    "effects": [
@@ -2220,6 +2948,11 @@
      "node": "Torrent metadata archive",
      "kind": "state change",
      "what": "torrent loaded and persisted in macOS session"
+    },
+    {
+     "node": "macOS transfer history",
+     "kind": "state change",
+     "what": "Transfers.plist written with the state of every transfer"
     }
    ]
   },
@@ -2233,8 +2966,7 @@
     "Server administrator",
     "Remote control CLI",
     "RPC HTTP server",
-    "Session engine",
-    "Session settings"
+    "Session engine"
    ],
    "arrows": [
     {
@@ -2250,24 +2982,24 @@
      "to": "RPC HTTP server",
      "data": "HTTP/Unix-socket POST JSON-RPC 2.0 request via libcurl",
      "kind": "chiama",
-     "cite": "utils/remote.cc:2458",
-     "has": "CURLOPT_URL, rpcurl_http.c_str()"
+     "cite": "utils/remote.cc:2468",
+     "has": "curl_easy_perform(curl)"
     },
     {
      "from": "RPC HTTP server",
      "to": "Session engine",
-     "data": "execute torrent_*, session_*, group_get, or session_close method",
+     "data": "execute the torrent_*, session_*, queue_move_* or free_space method",
      "kind": "chiama",
-     "cite": "libtransmission/rpcimpl.cc:2817",
-     "has": "TR_KEY_session_close"
+     "cite": "libtransmission/rpcimpl.cc:2943",
+     "has": "func(session, *params"
     },
     {
-     "from": "Session engine",
-     "to": "Session settings",
-     "data": "persisted session configuration changes on session_set",
-     "kind": "scrive",
-     "cite": "libtransmission/session.cc:559",
-     "has": "tr_variant_serde::json().to_file(settings, filename)"
+     "from": "RPC HTTP server",
+     "to": "Remote control CLI",
+     "data": "JSON response, or 409 with a new session id that is sent again",
+     "kind": "trasferisce",
+     "cite": "libtransmission/rpc-server.cc:390",
+     "has": "evhttp_send_reply(req, HTTP_OK"
     }
    ],
    "entries": [
@@ -2279,9 +3011,14 @@
    ],
    "effects": [
     {
-     "node": "Session settings",
+     "node": "Session engine",
      "kind": "state change",
-     "what": "remote daemon session state or settings updated"
+     "what": "remote daemon session or torrents changed in memory (settings.json is written only when the daemon stops)"
+    },
+    {
+     "node": "Remote control CLI",
+     "kind": "shown value",
+     "what": "torrent list, details or outcome printed on the terminal"
     }
    ]
   },
@@ -2318,7 +3055,7 @@
     {
      "from": "Torrent file utilities",
      "to": "Torrent metainfo and magnet builder",
-     "data": "parse, edit, or build .torrent bencoded metainfo",
+     "data": "parse or build .torrent bencoded metainfo",
      "kind": "chiama",
      "cite": "utils/show.cc:441",
      "has": "auto metainfo = tr_torrent_metainfo{}"
@@ -2333,11 +3070,19 @@
     },
     {
      "from": "Torrent file utilities",
+     "to": "Torrent payload files",
+     "data": ".torrent file rewritten with the edited trackers and source",
+     "kind": "scrive",
+     "cite": "utils/edit.cc:426",
+     "has": "serde.to_file(top, filename)"
+    },
+    {
+     "from": "Torrent file utilities",
      "to": "BitTorrent trackers",
      "data": "optional tracker scrape query from transmission-show --scrape",
      "kind": "chiama",
-     "cite": "utils/show.cc:316",
-     "has": "void doScrape(tr_torrent_metainfo const& metainfo)"
+     "cite": "utils/show.cc:349",
+     "has": "web->fetch("
     }
    ],
    "entries": [
@@ -2357,6 +3102,116 @@
      "node": "BitTorrent trackers",
      "kind": "external message",
      "what": "optional scrape query sent when --scrape is passed"
+    },
+    {
+     "node": "Torrent file utilities",
+     "kind": "shown value",
+     "what": "metainfo and scrape counts printed on the terminal"
+    }
+   ]
+  },
+  {
+   "name": "Desktop torrent creation",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Torrent user",
+    "Qt torrent details and dialogs",
+    "Torrent metainfo and magnet builder",
+    "GTK torrent details and dialogs",
+    "macOS inspector and creation windows",
+    "Torrent payload files"
+   ],
+   "arrows": [
+    {
+     "from": "Torrent user",
+     "to": "Qt torrent details and dialogs",
+     "data": "source file or folder, trackers and comment in the Qt dialog",
+     "kind": "attiva",
+     "cite": "qt/MainWindow.cc:1260",
+     "has": "new MakeDialog{ session_, this }"
+    },
+    {
+     "from": "Qt torrent details and dialogs",
+     "to": "Torrent metainfo and magnet builder",
+     "data": "piece hashing and .torrent writing",
+     "kind": "chiama",
+     "cite": "qt/MakeDialog.cc:202",
+     "has": "builder_->make_checksums()"
+    },
+    {
+     "from": "Torrent user",
+     "to": "GTK torrent details and dialogs",
+     "data": "source file or folder, trackers and comment in the GTK dialog",
+     "kind": "attiva",
+     "cite": "gtk/MakeDialog.cc:360",
+     "has": "MakeProgressDialog::create("
+    },
+    {
+     "from": "GTK torrent details and dialogs",
+     "to": "Torrent metainfo and magnet builder",
+     "data": "piece hashing and .torrent writing",
+     "kind": "chiama",
+     "cite": "gtk/MakeDialog.cc:360",
+     "has": "builder_->make_checksums()"
+    },
+    {
+     "from": "Torrent user",
+     "to": "macOS inspector and creation windows",
+     "data": "source file or folder, trackers and comment in the macOS window",
+     "kind": "attiva",
+     "cite": "macosx/Controller.mm:1767",
+     "has": "[CreatorWindowController createTorrentFile:self.fLib]"
+    },
+    {
+     "from": "macOS inspector and creation windows",
+     "to": "Torrent metainfo and magnet builder",
+     "data": "piece hashing and .torrent writing",
+     "kind": "chiama",
+     "cite": "macosx/CreatorWindowController.mm:626",
+     "has": "make_checksums()"
+    },
+    {
+     "from": "Torrent payload files",
+     "to": "Torrent metainfo and magnet builder",
+     "data": "source data read and hashed piece by piece",
+     "kind": "legge",
+     "cite": "libtransmission/makemeta.cc:207",
+     "has": "tr_sys_file_read("
+    },
+    {
+     "from": "Torrent metainfo and magnet builder",
+     "to": "Torrent payload files",
+     "data": "generated .torrent file",
+     "kind": "scrive",
+     "cite": "libtransmission/makemeta.cc:379",
+     "has": "tr_file_save(filename"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Qt torrent details and dialogs",
+     "kind": "controllo dell'interfaccia",
+     "what": "Qt New Torrent dialog"
+    },
+    {
+     "node": "GTK torrent details and dialogs",
+     "kind": "controllo dell'interfaccia",
+     "what": "GTK New Torrent dialog"
+    },
+    {
+     "node": "macOS inspector and creation windows",
+     "kind": "controllo dell'interfaccia",
+     "what": "macOS Create Torrent File window"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Torrent payload files",
+     "kind": "state change",
+     "what": ".torrent file written beside the user data"
     }
    ]
   },
@@ -2372,16 +3227,40 @@
     "Peer wire and swarm manager",
     "Storage and piece verifier",
     "Torrent payload files",
-    "Transfer statistics"
+    "Session engine"
    ],
    "arrows": [
     {
+     "from": "Peer wire and swarm manager",
+     "to": "BitTorrent peers",
+     "data": "outgoing TCP or uTP connection to a known peer address",
+     "kind": "chiama",
+     "cite": "libtransmission/peer-mgr.cc:2931",
+     "has": "tr_peerIo::new_outgoing("
+    },
+    {
      "from": "BitTorrent peers",
      "to": "Peer wire and swarm manager",
-     "data": "TCP/uTP peer wire protocol blocks, bitfields, PEX, and metadata",
+     "data": "incoming connection accepted when the address is not in a blocklist",
      "kind": "trasferisce",
-     "cite": "libtransmission/peer-mgr.cc:1648",
-     "has": "tr_peerMgrAddIncoming("
+     "cite": "libtransmission/peer-mgr.cc:1665",
+     "has": "tr_peerIo::new_incoming("
+    },
+    {
+     "from": "Peer wire and swarm manager",
+     "to": "BitTorrent peers",
+     "data": "Request message for a missing block",
+     "kind": "chiama",
+     "cite": "libtransmission/peer-msgs.cc:700",
+     "has": "BtPeerMsgs::Request"
+    },
+    {
+     "from": "BitTorrent peers",
+     "to": "Peer wire and swarm manager",
+     "data": "complete 16 KiB block received in the Piece messages of a peer",
+     "kind": "trasferisce",
+     "cite": "libtransmission/peer-msgs.cc:1907",
+     "has": "client_got_block(block_buf, block)"
     },
     {
      "from": "Peer wire and swarm manager",
@@ -2396,24 +3275,32 @@
      "to": "Torrent payload files",
      "data": "written payload blocks in incomplete_dir or download_dir",
      "kind": "scrive",
-     "cite": "libtransmission/inout.cc:275",
-     "has": "tr_ioWrite("
+     "cite": "libtransmission/inout.cc:59",
+     "has": "tr_sys_file_write_at("
     },
     {
      "from": "Torrent payload files",
      "to": "Storage and piece verifier",
-     "data": "payload blocks read back for SHA verification and peer seeding",
+     "data": "payload blocks read back for the hash check of a finished piece",
      "kind": "legge",
-     "cite": "libtransmission/peer-msgs.cc:2230",
-     "has": "tr_ioRead("
+     "cite": "libtransmission/inout.cc:41",
+     "has": "tr_sys_file_read_at("
     },
     {
      "from": "Peer wire and swarm manager",
-     "to": "Transfer statistics",
-     "data": "accumulated downloaded and uploaded byte counters",
-     "kind": "scrive",
-     "cite": "libtransmission/stats.cc:64",
-     "has": "stats.json"
+     "to": "Session engine",
+     "data": "received block recorded in the torrent, with the piece check once it is whole",
+     "kind": "chiama",
+     "cite": "libtransmission/peer-mgr.cc:972",
+     "has": "on_block_received("
+    },
+    {
+     "from": "Session engine",
+     "to": "Peer wire and swarm manager",
+     "data": "failed piece reported so that its senders are given a strike and banned after five",
+     "kind": "trasferisce",
+     "cite": "libtransmission/torrent.cc:2232",
+     "has": "got_bad_piece_(this, piece)"
     }
    ],
    "entries": [
@@ -2430,9 +3317,147 @@
      "what": "verified torrent piece data written to disk"
     },
     {
-     "node": "Transfer statistics",
+     "node": "Session engine",
      "kind": "state change",
-     "what": "cumulative byte counters recorded in stats.json"
+     "what": "piece marked complete, or discarded and its sender given a strike"
+    }
+   ]
+  },
+  {
+   "name": "Piece upload and seeding to peers",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "operativo"
+   ],
+   "nodes": [
+    "BitTorrent peers",
+    "Peer wire and swarm manager",
+    "Storage and piece verifier",
+    "Torrent payload files",
+    "Session engine"
+   ],
+   "arrows": [
+    {
+     "from": "BitTorrent peers",
+     "to": "Peer wire and swarm manager",
+     "data": "block request queued for the peer",
+     "kind": "trasferisce",
+     "cite": "libtransmission/peer-msgs.cc:598",
+     "has": "peer_requested_.emplace_back(req)"
+    },
+    {
+     "from": "Peer wire and swarm manager",
+     "to": "Storage and piece verifier",
+     "data": "read of the requested block",
+     "kind": "chiama",
+     "cite": "libtransmission/peer-msgs.cc:2230",
+     "has": "tr_ioRead("
+    },
+    {
+     "from": "Torrent payload files",
+     "to": "Storage and piece verifier",
+     "data": "payload block read from disk",
+     "kind": "legge",
+     "cite": "libtransmission/inout.cc:41",
+     "has": "tr_sys_file_read_at("
+    },
+    {
+     "from": "Peer wire and swarm manager",
+     "to": "BitTorrent peers",
+     "data": "Piece message with the block",
+     "kind": "trasferisce",
+     "cite": "libtransmission/peer-msgs.cc:2241",
+     "has": "BtPeerMsgs::Piece"
+    },
+    {
+     "from": "Peer wire and swarm manager",
+     "to": "Session engine",
+     "data": "uploaded byte count",
+     "kind": "chiama",
+     "cite": "libtransmission/peer-mgr.cc:645",
+     "has": "add_uploaded("
+    }
+   ],
+   "entries": [
+    {
+     "node": "BitTorrent peers",
+     "kind": "messaggio",
+     "what": "Request message of an interested, unchoked peer"
+    }
+   ],
+   "effects": [
+    {
+     "node": "BitTorrent peers",
+     "kind": "external message",
+     "what": "piece block sent to the peer"
+    },
+    {
+     "node": "Session engine",
+     "kind": "state change",
+     "what": "uploaded bytes counted for the torrent"
+    }
+   ]
+  },
+  {
+   "name": "Magnet metadata download from peers",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "operativo"
+   ],
+   "nodes": [
+    "Peer wire and swarm manager",
+    "BitTorrent peers",
+    "Torrent metainfo and magnet builder",
+    "Torrent metadata archive"
+   ],
+   "arrows": [
+    {
+     "from": "Peer wire and swarm manager",
+     "to": "BitTorrent peers",
+     "data": "ut_metadata request for a missing piece of the info dictionary",
+     "kind": "chiama",
+     "cite": "libtransmission/peer-msgs.cc:2086",
+     "has": "ut_metadata_id_"
+    },
+    {
+     "from": "BitTorrent peers",
+     "to": "Peer wire and swarm manager",
+     "data": "ut_metadata data message",
+     "kind": "trasferisce",
+     "cite": "libtransmission/peer-msgs.cc:1519",
+     "has": "set_metadata_piece("
+    },
+    {
+     "from": "Peer wire and swarm manager",
+     "to": "Torrent metainfo and magnet builder",
+     "data": "metadata piece stored, then the whole dictionary checked against the info hash",
+     "kind": "chiama",
+     "cite": "libtransmission/peer-msgs.cc:1519",
+     "has": "set_metadata_piece("
+    },
+    {
+     "from": "Torrent metainfo and magnet builder",
+     "to": "Torrent metadata archive",
+     "data": "complete .torrent file saved and the .magnet file removed",
+     "kind": "scrive",
+     "cite": "libtransmission/torrent-magnet.cc:272",
+     "has": "tr_file_save(torrent_file()"
+    }
+   ],
+   "entries": [
+    {
+     "node": "BitTorrent peers",
+     "kind": "messaggio",
+     "what": "ut_metadata data message of a peer"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Torrent metadata archive",
+     "kind": "state change",
+     "what": ".magnet file replaced by the complete .torrent file"
     }
    ]
   },
@@ -2443,7 +3468,7 @@
     "operativo"
    ],
    "nodes": [
-    "Session engine",
+    "Peer wire and swarm manager",
     "Web seed fetcher",
     "Web seed servers",
     "Storage and piece verifier",
@@ -2451,12 +3476,12 @@
    ],
    "arrows": [
     {
-     "from": "Session engine",
+     "from": "Peer wire and swarm manager",
      "to": "Web seed fetcher",
-     "data": "idle timer triggering next contiguous piece chunk request",
+     "data": "web seed connection created for each web seed address of the torrent",
      "kind": "attiva",
-     "cite": "libtransmission/webseed.cc:186",
-     "has": "idle_timer_->start_repeating(IdleTimerInterval)"
+     "cite": "libtransmission/peer-mgr.cc:775",
+     "has": "tr_webseed::create("
     },
     {
      "from": "Web seed fetcher",
@@ -2465,6 +3490,14 @@
      "kind": "chiama",
      "cite": "libtransmission/webseed.cc:512",
      "has": "tor.session->fetch(std::move(options))"
+    },
+    {
+     "from": "Web seed servers",
+     "to": "Web seed fetcher",
+     "data": "partial content with the requested byte range",
+     "kind": "trasferisce",
+     "cite": "libtransmission/webseed.cc:455",
+     "has": "task->content_.add("
     },
     {
      "from": "Web seed fetcher",
@@ -2479,13 +3512,13 @@
      "to": "Torrent payload files",
      "data": "written payload blocks",
      "kind": "scrive",
-     "cite": "libtransmission/inout.cc:275",
-     "has": "tr_ioWrite("
+     "cite": "libtransmission/inout.cc:59",
+     "has": "tr_sys_file_write_at("
     }
    ],
    "entries": [
     {
-     "node": "Session engine",
+     "node": "Web seed fetcher",
      "kind": "orario",
      "what": "Web seed idle_timer_ polling for needed torrent blocks"
     }
@@ -2495,6 +3528,365 @@
      "node": "Torrent payload files",
      "kind": "state change",
      "what": "web-seeded torrent blocks written to local storage"
+    }
+   ]
+  },
+  {
+   "name": "Local data verification",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "operativo"
+   ],
+   "nodes": [
+    "Torrent user",
+    "Web torrent list and toolbar",
+    "Web RPC client",
+    "RPC HTTP server",
+    "Session engine",
+    "Storage and piece verifier",
+    "Torrent payload files"
+   ],
+   "arrows": [
+    {
+     "from": "Torrent user",
+     "to": "Web torrent list and toolbar",
+     "data": "verify the selected torrents",
+     "kind": "attiva",
+     "cite": "web/src/transmission.js:1116",
+     "has": "this.remote.verifyTorrents("
+    },
+    {
+     "from": "Web torrent list and toolbar",
+     "to": "Web RPC client",
+     "data": "torrent_verify request",
+     "kind": "chiama",
+     "cite": "web/src/transmission.js:1116",
+     "has": "this.remote.verifyTorrents("
+    },
+    {
+     "from": "Web RPC client",
+     "to": "RPC HTTP server",
+     "data": "POST /transmission/rpc torrent_verify request",
+     "kind": "chiama",
+     "cite": "web/src/remote.js:55",
+     "has": "fetch(RPC._Root,"
+    },
+    {
+     "from": "RPC HTTP server",
+     "to": "Session engine",
+     "data": "verification asked for each torrent",
+     "kind": "chiama",
+     "cite": "libtransmission/rpcimpl.cc:451",
+     "has": "tr_torrentVerify("
+    },
+    {
+     "from": "Session engine",
+     "to": "Storage and piece verifier",
+     "data": "torrent queued in the verification thread",
+     "kind": "chiama",
+     "cite": "libtransmission/session.cc:2076",
+     "has": "verifier_->add("
+    },
+    {
+     "from": "Torrent payload files",
+     "to": "Storage and piece verifier",
+     "data": "payload read and hashed piece by piece",
+     "kind": "legge",
+     "cite": "libtransmission/verify.cc:73",
+     "has": "tr_sys_file_read_at("
+    },
+    {
+     "from": "Storage and piece verifier",
+     "to": "Session engine",
+     "data": "outcome of each piece",
+     "kind": "trasferisce",
+     "cite": "libtransmission/verify.cc:90",
+     "has": "on_piece_checked("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Web torrent list and toolbar",
+     "kind": "controllo dell'interfaccia",
+     "what": "Verify local data action of the torrent menu"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Session engine",
+     "kind": "state change",
+     "what": "checked pieces and completeness recomputed"
+    }
+   ]
+  },
+  {
+   "name": "Torrent completion",
+   "area": "funzioni principali",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Session engine",
+    "Tracker announcer",
+    "BitTorrent trackers",
+    "Storage and piece verifier",
+    "Torrent payload files",
+    "Torrent resume state"
+   ],
+   "arrows": [
+    {
+     "from": "Session engine",
+     "to": "Tracker announcer",
+     "data": "completed event for the trackers",
+     "kind": "chiama",
+     "cite": "libtransmission/torrent.cc:1883",
+     "has": "tr_announcerTorrentCompleted(this)"
+    },
+    {
+     "from": "Tracker announcer",
+     "to": "BitTorrent trackers",
+     "data": "announce request with the completed event",
+     "kind": "chiama",
+     "cite": "libtransmission/announcer.cc:200",
+     "has": "tr_tracker_http_announce("
+    },
+    {
+     "from": "Session engine",
+     "to": "Storage and piece verifier",
+     "data": "move out of the incomplete folder",
+     "kind": "chiama",
+     "cite": "libtransmission/torrent.cc:1889",
+     "has": "set_location(download_dir(), true, nullptr)"
+    },
+    {
+     "from": "Storage and piece verifier",
+     "to": "Torrent payload files",
+     "data": "files renamed or copied to the download folder",
+     "kind": "scrive",
+     "cite": "libtransmission/torrent-files.cc:231",
+     "has": "tr_file_move("
+    },
+    {
+     "from": "Session engine",
+     "to": "Torrent resume state",
+     "data": "resume file saved",
+     "kind": "scrive",
+     "cite": "libtransmission/torrent.cc:1902",
+     "has": "save_resume_file()"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Session engine",
+     "kind": "cambio di un dato",
+     "what": "Torrent completeness changed from downloading to seed"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Torrent payload files",
+     "kind": "state change",
+     "what": "payload moved from the incomplete folder to the download folder"
+    },
+    {
+     "node": "Torrent resume state",
+     "kind": "state change",
+     "what": "completed state saved"
+    },
+    {
+     "node": "BitTorrent trackers",
+     "kind": "external message",
+     "what": "completed event announced"
+    }
+   ]
+  },
+  {
+   "name": "Download queue and seeding limits",
+   "area": "funzioni principali",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Alt-speed and session scheduler",
+    "Session engine",
+    "Peer wire and swarm manager"
+   ],
+   "arrows": [
+    {
+     "from": "Alt-speed and session scheduler",
+     "to": "Session engine",
+     "data": "queue tick",
+     "kind": "attiva",
+     "cite": "libtransmission/session.cc:2198",
+     "has": "queue_timer_->start_repeating("
+    },
+    {
+     "from": "Session engine",
+     "to": "Session engine",
+     "data": "next queued torrents started within the active slots",
+     "kind": "trasforma",
+     "cite": "libtransmission/session.cc:723",
+     "has": "tr_torrentStartNow("
+    },
+    {
+     "from": "Peer wire and swarm manager",
+     "to": "Session engine",
+     "data": "ratio and idle limit check that stops the torrent",
+     "kind": "chiama",
+     "cite": "libtransmission/peer-mgr.cc:2361",
+     "has": "stop_if_seed_limit_reached()"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Alt-speed and session scheduler",
+     "kind": "orario",
+     "what": "queue_timer_ tick"
+    },
+    {
+     "node": "Peer wire and swarm manager",
+     "kind": "orario",
+     "what": "Periodic peer manager check of the seeding limits"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Session engine",
+     "kind": "state change",
+     "what": "queued torrent started, or seeding torrent stopped at its ratio or idle limit"
+    }
+   ]
+  },
+  {
+   "name": "Alternative speed schedule",
+   "area": "funzioni principali",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Session settings",
+    "Alt-speed and session scheduler",
+    "Session engine"
+   ],
+   "arrows": [
+    {
+     "from": "Session settings",
+     "to": "Alt-speed and session scheduler",
+     "data": "begin, end and days of the alternative speed schedule",
+     "kind": "legge",
+     "cite": "libtransmission/session-alt-speeds.cc:36",
+     "has": "settings_.minute_begin"
+    },
+    {
+     "from": "Alt-speed and session scheduler",
+     "to": "Alt-speed and session scheduler",
+     "data": "current minute compared with the schedule",
+     "kind": "trasforma",
+     "cite": "libtransmission/session.cc:627",
+     "has": "alt_speeds_.check_scheduler()"
+    },
+    {
+     "from": "Alt-speed and session scheduler",
+     "to": "Session engine",
+     "data": "alternative limits set active or inactive by the scheduler",
+     "kind": "chiama",
+     "cite": "libtransmission/session-alt-speeds.cc:66",
+     "has": "ChangeReason::Scheduler"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Alt-speed and session scheduler",
+     "kind": "orario",
+     "what": "now_timer_ tick compared with the weekly schedule"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Session engine",
+     "kind": "state change",
+     "what": "alternative speed limits turned on or off"
+    }
+   ]
+  },
+  {
+   "name": "Legacy single-torrent command line download",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Torrent user",
+    "Standalone legacy CLI",
+    "Torrent file web servers",
+    "Session engine",
+    "Session settings"
+   ],
+   "arrows": [
+    {
+     "from": "Torrent user",
+     "to": "Standalone legacy CLI",
+     "data": "transmission-cli invocation",
+     "kind": "attiva",
+     "cite": "cli/cli.cc:327",
+     "has": "int tr_main("
+    },
+    {
+     "from": "Standalone legacy CLI",
+     "to": "Torrent file web servers",
+     "data": "download of the .torrent file when an address is given",
+     "kind": "chiama",
+     "cite": "cli/cli.cc:377",
+     "has": "tr_sessionFetch("
+    },
+    {
+     "from": "Standalone legacy CLI",
+     "to": "Session engine",
+     "data": "embedded session and torrent created and started",
+     "kind": "chiama",
+     "cite": "cli/cli.cc:393",
+     "has": "tr_torrentNew(ctor, nullptr)"
+    },
+    {
+     "from": "Session engine",
+     "to": "Standalone legacy CLI",
+     "data": "torrent status polled for the progress line",
+     "kind": "trasferisce",
+     "cite": "cli/cli.cc:440",
+     "has": "tr_torrentStat(tor)"
+    },
+    {
+     "from": "Standalone legacy CLI",
+     "to": "Session settings",
+     "data": "settings.json saved before the session closes",
+     "kind": "scrive",
+     "cite": "cli/cli.cc:455",
+     "has": "tr_sessionSaveSettings("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Standalone legacy CLI",
+     "kind": "comando",
+     "what": "transmission-cli with a file, magnet link or address"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Session engine",
+     "kind": "state change",
+     "what": "torrent downloaded and seeded by the embedded session"
+    },
+    {
+     "node": "Standalone legacy CLI",
+     "kind": "shown value",
+     "what": "progress line printed on the terminal"
+    },
+    {
+     "node": "Session settings",
+     "kind": "state change",
+     "what": "session settings saved when the command ends"
     }
    ]
   },
@@ -2543,6 +3935,123 @@
    ]
   },
   {
+   "name": "Tracker icon download and cache",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Qt main window",
+    "Shared GUI helpers",
+    "GTK main window",
+    "Tracker web sites (favicons)",
+    "Tracker favicon cache",
+    "Torrent user",
+    "macOS inspector and creation windows",
+    "DuckDuckGo Icons"
+   ],
+   "arrows": [
+    {
+     "from": "Qt main window",
+     "to": "Shared GUI helpers",
+     "data": "icon lookup for a tracker site in the Qt client",
+     "kind": "chiama",
+     "cite": "qt/FilterBar.cc:136",
+     "has": "find_favicon(sitename)"
+    },
+    {
+     "from": "GTK main window",
+     "to": "Shared GUI helpers",
+     "data": "icon lookup for a tracker site in the GTK client",
+     "kind": "chiama",
+     "cite": "gtk/FilterBar.cc:317",
+     "has": "favicon_cache().load("
+    },
+    {
+     "from": "Shared GUI helpers",
+     "to": "Tracker web sites (favicons)",
+     "data": "HTTP and HTTPS requests for favicon.ico, png, gif and jpg",
+     "kind": "chiama",
+     "cite": "libtransmission-app/favicon-cache.h:97",
+     "has": "web().fetch("
+    },
+    {
+     "from": "Shared GUI helpers",
+     "to": "Tracker favicon cache",
+     "data": "downloaded icon stored on disk",
+     "kind": "scrive",
+     "cite": "libtransmission-app/favicon-cache.h:236",
+     "has": "tr_file_save("
+    },
+    {
+     "from": "Tracker favicon cache",
+     "to": "Shared GUI helpers",
+     "data": "stored icons read once at the first lookup",
+     "kind": "legge",
+     "cite": "libtransmission-app/favicon-cache.h:52",
+     "has": "scan_file_cache"
+    },
+    {
+     "from": "Torrent user",
+     "to": "GTK main window",
+     "data": "GTK main window shown with its tracker filter",
+     "kind": "attiva",
+     "cite": "gtk/FilterBar.cc:317",
+     "has": "favicon_cache().load("
+    },
+    {
+     "from": "Torrent user",
+     "to": "macOS inspector and creation windows",
+     "data": "trackers tab opened in the macOS inspector",
+     "kind": "attiva",
+     "cite": "macosx/InfoWindowController.mm:296",
+     "has": "case TabTagTrackers:"
+    },
+    {
+     "from": "macOS inspector and creation windows",
+     "to": "DuckDuckGo Icons",
+     "data": "icon request for the tracker host by the macOS client",
+     "kind": "chiama",
+     "cite": "macosx/TrackerCell.mm:209",
+     "has": "dataTaskWithRequest:request"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Qt main window",
+     "kind": "controllo dell'interfaccia",
+     "what": "Tracker filter of the Qt main window"
+    },
+    {
+     "node": "GTK main window",
+     "kind": "controllo dell'interfaccia",
+     "what": "Tracker filter of the GTK main window"
+    },
+    {
+     "node": "macOS inspector and creation windows",
+     "kind": "controllo dell'interfaccia",
+     "what": "Trackers tab of the macOS inspector"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Tracker favicon cache",
+     "kind": "state change",
+     "what": "icon saved in the client cache folder"
+    },
+    {
+     "node": "Qt main window",
+     "kind": "shown value",
+     "what": "tracker icon in the filter"
+    },
+    {
+     "node": "macOS inspector and creation windows",
+     "kind": "shown value",
+     "what": "tracker icon in the trackers tab"
+    }
+   ]
+  },
+  {
    "name": "Periodic session and resume state persistence",
    "area": "dati dell'utente",
    "types": [
@@ -2553,15 +4062,14 @@
     "Alt-speed and session scheduler",
     "Session engine",
     "Torrent resume state",
-    "Session settings",
-    "Bandwidth groups",
-    "Transfer statistics"
+    "Transfer statistics",
+    "Torrent queue order"
    ],
    "arrows": [
     {
      "from": "Alt-speed and session scheduler",
      "to": "Session engine",
-     "data": "periodic save timer, queue tick, and alt-speed minute schedule update",
+     "data": "periodic save timer",
      "kind": "attiva",
      "cite": "libtransmission/session.cc:2199",
      "has": "save_timer_->start_repeating(SaveInterval)"
@@ -2576,34 +4084,26 @@
     },
     {
      "from": "Session engine",
-     "to": "Session settings",
-     "data": "current session settings written to settings.json on save or shutdown",
-     "kind": "scrive",
-     "cite": "libtransmission/session.cc:559",
-     "has": "tr_variant_serde::json().to_file(settings, filename)"
-    },
-    {
-     "from": "Session engine",
-     "to": "Bandwidth groups",
-     "data": "bandwidth group definitions persisted to bandwidth-groups.json",
-     "kind": "scrive",
-     "cite": "libtransmission/session.cc:158",
-     "has": "BandwidthGroupsFilename"
-    },
-    {
-     "from": "Session engine",
      "to": "Transfer statistics",
      "data": "lifetime upload/download statistics flushed to stats.json",
      "kind": "scrive",
-     "cite": "libtransmission/stats.cc:64",
-     "has": "stats.json"
+     "cite": "libtransmission/session.cc:743",
+     "has": "stats().save_if_dirty()"
+    },
+    {
+     "from": "Session engine",
+     "to": "Torrent queue order",
+     "data": "queue order of the torrents",
+     "kind": "scrive",
+     "cite": "libtransmission/session.cc:744",
+     "has": "to_file()"
     }
    ],
    "entries": [
     {
      "node": "Alt-speed and session scheduler",
      "kind": "orario",
-     "what": "Periodic save_timer_, queue_timer_, and now_timer_ ticks in tr_session"
+     "what": "Periodic save_timer_ tick in tr_session"
     }
    ],
    "effects": [
@@ -2613,19 +4113,108 @@
      "what": "dirty .resume files saved"
     },
     {
-     "node": "Session settings",
-     "kind": "state change",
-     "what": "settings.json saved"
-    },
-    {
-     "node": "Bandwidth groups",
-     "kind": "state change",
-     "what": "bandwidth-groups.json saved"
-    },
-    {
      "node": "Transfer statistics",
      "kind": "state change",
      "what": "stats.json saved"
+    },
+    {
+     "node": "Torrent queue order",
+     "kind": "state change",
+     "what": "queue.json saved"
+    }
+   ]
+  },
+  {
+   "name": "Torrent and resume state loading at startup",
+   "area": "dati dell'utente",
+   "types": [
+    "operativo",
+    "dati"
+   ],
+   "nodes": [
+    "Daemon process and lifecycle",
+    "Session engine",
+    "Torrent queue order",
+    "Torrent metadata archive",
+    "Torrent resume state",
+    "macOS main window and controller",
+    "macOS transfer history"
+   ],
+   "arrows": [
+    {
+     "from": "Daemon process and lifecycle",
+     "to": "Session engine",
+     "data": "load of the saved torrents",
+     "kind": "chiama",
+     "cite": "daemon/daemon.cc:952",
+     "has": "tr_sessionLoadTorrents("
+    },
+    {
+     "from": "Torrent queue order",
+     "to": "Session engine",
+     "data": "saved queue order",
+     "kind": "legge",
+     "cite": "libtransmission/session.cc:1556",
+     "has": "from_file()"
+    },
+    {
+     "from": "Torrent metadata archive",
+     "to": "Session engine",
+     "data": ".torrent and .magnet files of the config directory",
+     "kind": "legge",
+     "cite": "libtransmission/session.cc:1539",
+     "has": "set_metainfo_from_file(path.sv())"
+    },
+    {
+     "from": "Torrent resume state",
+     "to": "Session engine",
+     "data": "progress, priorities and totals of each torrent",
+     "kind": "legge",
+     "cite": "libtransmission/resume.cc:635",
+     "has": "tr_file_read(filename, benc)"
+    },
+    {
+     "from": "macOS main window and controller",
+     "to": "Session engine",
+     "data": "load of the saved torrents, all paused at first",
+     "kind": "chiama",
+     "cite": "macosx/Controller.mm:719",
+     "has": "tr_sessionLoadTorrents(session, ctor)"
+    },
+    {
+     "from": "macOS transfer history",
+     "to": "macOS main window and controller",
+     "data": "state of each transfer at the last save",
+     "kind": "legge",
+     "cite": "macosx/Controller.mm:737",
+     "has": "arrayWithContentsOfFile:historyFile"
+    },
+    {
+     "from": "macOS main window and controller",
+     "to": "Session engine",
+     "data": "transfers that were waiting in the queue started again",
+     "kind": "chiama",
+     "cite": "macosx/Controller.mm:773",
+     "has": "startTransfer"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Daemon process and lifecycle",
+     "kind": "avvio di un processo",
+     "what": "transmission-daemon start (the desktop clients load the same stores)"
+    },
+    {
+     "node": "macOS main window and controller",
+     "kind": "avvio di un processo",
+     "what": "Start of Transmission.app"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Session engine",
+     "kind": "state change",
+     "what": "saved torrents restored in the session, in queue order"
     }
    ]
   },
@@ -2668,32 +4257,48 @@
      "to": "RPC HTTP server",
      "data": "POST /transmission/rpc move or rename request",
      "kind": "chiama",
-     "cite": "web/src/remote.js:130",
-     "has": "method: 'torrent_rename_path'"
+     "cite": "web/src/remote.js:55",
+     "has": "fetch(RPC._Root,"
     },
     {
      "from": "RPC HTTP server",
      "to": "Session engine",
-     "data": "dispatch torrentSetLocation or torrentRenamePath handler",
+     "data": "new folder of the torrent, with or without the move of its files",
      "kind": "chiama",
-     "cite": "libtransmission/rpcimpl.cc:1426",
-     "has": "torrentSetLocation("
+     "cite": "libtransmission/rpcimpl.cc:1447",
+     "has": "tor->set_location(*location, move_flag"
+    },
+    {
+     "from": "RPC HTTP server",
+     "to": "Session engine",
+     "data": "old path and new name of a file or folder of the torrent",
+     "kind": "chiama",
+     "cite": "libtransmission/rpcimpl.cc:1475",
+     "has": "tor->rename_path("
     },
     {
      "from": "Session engine",
      "to": "Storage and piece verifier",
-     "data": "move payload files or rename path on filesystem",
+     "data": "move of the payload files to the new folder",
      "kind": "chiama",
-     "cite": "libtransmission/torrent.cc:1172",
-     "has": "void tr_torrentSetLocation("
+     "cite": "libtransmission/torrent.cc:1106",
+     "has": "files().move("
     },
     {
      "from": "Storage and piece verifier",
      "to": "Torrent payload files",
-     "data": "relocated or renamed torrent files on disk",
+     "data": "files moved to the new folder",
      "kind": "scrive",
-     "cite": "libtransmission/torrent.cc:2538",
-     "has": "void tr_torrentRenamePath("
+     "cite": "libtransmission/torrent-files.cc:231",
+     "has": "tr_file_move("
+    },
+    {
+     "from": "Session engine",
+     "to": "Torrent payload files",
+     "data": "file or folder renamed on disk",
+     "kind": "scrive",
+     "cite": "libtransmission/torrent.cc:2420",
+     "has": "tr_sys_path_rename("
     },
     {
      "from": "Session engine",
@@ -2725,6 +4330,106 @@
    ]
   },
   {
+   "name": "Torrent removal with data deletion",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Torrent user",
+    "Web dialogs and preferences",
+    "Web RPC client",
+    "RPC HTTP server",
+    "Session engine",
+    "Torrent payload files",
+    "Torrent metadata archive",
+    "Torrent resume state"
+   ],
+   "arrows": [
+    {
+     "from": "Torrent user",
+     "to": "Web dialogs and preferences",
+     "data": "removal confirmed, with or without the local data",
+     "kind": "attiva",
+     "cite": "web/src/remove-dialog.js:39",
+     "has": "remote.removeTorrents("
+    },
+    {
+     "from": "Web dialogs and preferences",
+     "to": "Web RPC client",
+     "data": "torrent_remove request",
+     "kind": "chiama",
+     "cite": "web/src/remove-dialog.js:39",
+     "has": "remote.removeTorrents("
+    },
+    {
+     "from": "Web RPC client",
+     "to": "RPC HTTP server",
+     "data": "POST /transmission/rpc torrent_remove request",
+     "kind": "chiama",
+     "cite": "web/src/remote.js:55",
+     "has": "fetch(RPC._Root,"
+    },
+    {
+     "from": "RPC HTTP server",
+     "to": "Session engine",
+     "data": "removal with the delete data flag",
+     "kind": "chiama",
+     "cite": "libtransmission/rpcimpl.cc:420",
+     "has": "tr_torrentRemove("
+    },
+    {
+     "from": "Session engine",
+     "to": "Torrent payload files",
+     "data": "payload files deleted",
+     "kind": "scrive",
+     "cite": "libtransmission/torrent.cc:746",
+     "has": "files().remove("
+    },
+    {
+     "from": "Session engine",
+     "to": "Torrent metadata archive",
+     "data": "saved metadata deleted",
+     "kind": "scrive",
+     "cite": "libtransmission/torrent.cc:803",
+     "has": "remove_file("
+    },
+    {
+     "from": "Session engine",
+     "to": "Torrent resume state",
+     "data": "resume file deleted",
+     "kind": "scrive",
+     "cite": "libtransmission/torrent.cc:805",
+     "has": "remove_file("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Web dialogs and preferences",
+     "kind": "controllo dell'interfaccia",
+     "what": "Remove torrent dialog of the Web interface, with the delete data choice"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Torrent payload files",
+     "kind": "state change",
+     "what": "payload files deleted when asked"
+    },
+    {
+     "node": "Torrent metadata archive",
+     "kind": "state change",
+     "what": ".torrent or .magnet file deleted"
+    },
+    {
+     "node": "Torrent resume state",
+     "kind": "state change",
+     "what": ".resume file deleted"
+    }
+   ]
+  },
+  {
    "name": "Tracker announcement and peer discovery",
    "area": "integrazioni esterne",
    "types": [
@@ -2733,32 +4438,49 @@
    "nodes": [
     "Tracker announcer",
     "BitTorrent trackers",
+    "Session engine",
     "Peer wire and swarm manager"
    ],
    "arrows": [
     {
      "from": "Tracker announcer",
      "to": "BitTorrent trackers",
-     "data": "periodic HTTP/HTTPS and UDP announce and scrape requests",
+     "data": "periodic HTTP or HTTPS announce request",
      "kind": "chiama",
      "cite": "libtransmission/announcer.cc:200",
      "has": "tr_tracker_http_announce(session, request"
+    },
+    {
+     "from": "Tracker announcer",
+     "to": "BitTorrent trackers",
+     "data": "UDP connect, announce and scrape datagrams",
+     "kind": "chiama",
+     "cite": "libtransmission/announcer-udp.cc:396",
+     "has": "mediator_.sendto("
     },
     {
      "from": "BitTorrent trackers",
      "to": "Tracker announcer",
      "data": "compact peer list, interval, and seeder/leecher counts",
      "kind": "trasferisce",
-     "cite": "libtransmission/announcer-http.cc:289",
-     "has": "session->fetch(std::move(opt))"
+     "cite": "libtransmission/announcer-http.cc:126",
+     "has": "tr_announcerParseHttpAnnounceResponse(response, body"
     },
     {
      "from": "Tracker announcer",
+     "to": "Session engine",
+     "data": "peer list event for the torrent",
+     "kind": "trasferisce",
+     "cite": "libtransmission/announcer.cc:1117",
+     "has": "publishPeersPex(tier, response.pex)"
+    },
+    {
+     "from": "Session engine",
      "to": "Peer wire and swarm manager",
      "data": "discovered peer endpoints injected into torrent swarm",
      "kind": "chiama",
-     "cite": "libtransmission/peer-mgr.cc:1672",
-     "has": "tr_peerMgrAddPex("
+     "cite": "libtransmission/torrent.cc:2110",
+     "has": "tr_peerMgrAddPex(this, TR_PEER_FROM_TRACKER"
     }
    ],
    "entries": [
@@ -2777,11 +4499,10 @@
    ]
   },
   {
-   "name": "DHT and local peer discovery",
+   "name": "DHT peer discovery",
    "area": "integrazioni esterne",
    "types": [
-    "operativo",
-    "hardware"
+    "operativo"
    ],
    "nodes": [
     "DHT and local peer discovery",
@@ -2801,15 +4522,23 @@
     {
      "from": "DHT and local peer discovery",
      "to": "BitTorrent DHT network",
-     "data": "UDP Kademlia DHT bootstrap, get_peers, announce_peer, and LPD multicast beacons",
+     "data": "UDP Kademlia bootstrap, get_peers and announce_peer datagrams",
      "kind": "chiama",
-     "cite": "libtransmission/tr-dht.cc:165",
-     "has": "announce_timer_->start_repeating(1s)"
+     "cite": "libtransmission/tr-dht.cc:93",
+     "has": "sendto("
+    },
+    {
+     "from": "BitTorrent DHT network",
+     "to": "DHT and local peer discovery",
+     "data": "peer addresses found for the torrent",
+     "kind": "trasferisce",
+     "cite": "libtransmission/tr-dht.cc:414",
+     "has": "add_pex("
     },
     {
      "from": "DHT and local peer discovery",
      "to": "DHT routing state",
-     "data": "updated routing table snapshot persisted to dht.dat",
+     "data": "routing table snapshot persisted to dht.dat on shutdown",
      "kind": "scrive",
      "cite": "libtransmission/tr-dht.cc:475",
      "has": "tr_variant_serde::benc().to_file("
@@ -2817,17 +4546,17 @@
     {
      "from": "DHT and local peer discovery",
      "to": "Peer wire and swarm manager",
-     "data": "DHT and LAN LPD discovered peer addresses",
+     "data": "DHT discovered peer addresses",
      "kind": "chiama",
-     "cite": "libtransmission/session.cc:245",
-     "has": "session_.torrents().get(info_hash)"
+     "cite": "libtransmission/session.cc:247",
+     "has": "TR_PEER_FROM_DHT"
     }
    ],
    "entries": [
     {
      "node": "DHT and local peer discovery",
      "kind": "orario",
-     "what": "DHT bootstrap/announce timers and LPD announce_timer_"
+     "what": "DHT bootstrap and announce timers"
     }
    ],
    "effects": [
@@ -2839,7 +4568,125 @@
     {
      "node": "Peer wire and swarm manager",
      "kind": "state change",
-     "what": "trackerless and LAN peers added to swarm"
+     "what": "trackerless peers added to swarm"
+    }
+   ]
+  },
+  {
+   "name": "Local peer discovery on the LAN",
+   "area": "integrazioni esterne",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "DHT and local peer discovery",
+    "BitTorrent peers",
+    "Peer wire and swarm manager"
+   ],
+   "arrows": [
+    {
+     "from": "DHT and local peer discovery",
+     "to": "BitTorrent peers",
+     "data": "multicast BT-SEARCH announcement of the active torrents",
+     "kind": "invia",
+     "cite": "libtransmission/tr-lpd.cc:644",
+     "has": "sendto("
+    },
+    {
+     "from": "BitTorrent peers",
+     "to": "DHT and local peer discovery",
+     "data": "multicast announcement received from another client",
+     "kind": "trasferisce",
+     "cite": "libtransmission/tr-lpd.cc:483",
+     "has": "recvfrom("
+    },
+    {
+     "from": "DHT and local peer discovery",
+     "to": "Peer wire and swarm manager",
+     "data": "LAN peer address",
+     "kind": "chiama",
+     "cite": "libtransmission/session.cc:278",
+     "has": "TR_PEER_FROM_LPD"
+    }
+   ],
+   "entries": [
+    {
+     "node": "DHT and local peer discovery",
+     "kind": "orario",
+     "what": "LPD announce_timer_"
+    },
+    {
+     "node": "BitTorrent peers",
+     "kind": "messaggio",
+     "what": "LPD multicast announcement of a peer on the same network"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Peer wire and swarm manager",
+     "kind": "state change",
+     "what": "LAN peers added to swarm"
+    },
+    {
+     "node": "BitTorrent peers",
+     "kind": "external message",
+     "what": "own torrents announced on the local network"
+    }
+   ]
+  },
+  {
+   "name": "Peer exchange and holepunch rendezvous",
+   "area": "integrazioni esterne",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "BitTorrent peers",
+    "Peer wire and swarm manager"
+   ],
+   "arrows": [
+    {
+     "from": "BitTorrent peers",
+     "to": "Peer wire and swarm manager",
+     "data": "peer lists of the ut_pex extension",
+     "kind": "trasferisce",
+     "cite": "libtransmission/peer-msgs.cc:1047",
+     "has": "TR_PEER_FROM_PEX"
+    },
+    {
+     "from": "Peer wire and swarm manager",
+     "to": "BitTorrent peers",
+     "data": "peers added and dropped since the last ut_pex message",
+     "kind": "trasferisce",
+     "cite": "libtransmission/peer-msgs.cc:1218",
+     "has": "ut_pex"
+    },
+    {
+     "from": "Peer wire and swarm manager",
+     "to": "BitTorrent peers",
+     "data": "rendezvous through the peer that introduced an unreachable address",
+     "kind": "chiama",
+     "cite": "libtransmission/peer-mgr.cc:1570",
+     "has": "send_ut_holepunch("
+    }
+   ],
+   "entries": [
+    {
+     "node": "BitTorrent peers",
+     "kind": "messaggio",
+     "what": "ut_pex message of a connected peer"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Peer wire and swarm manager",
+     "kind": "state change",
+     "what": "peers received from other peers added to swarm"
+    },
+    {
+     "node": "BitTorrent peers",
+     "kind": "external message",
+     "what": "known peers and rendezvous requests sent to connected peers"
     }
    ]
   },
@@ -2852,7 +4699,8 @@
    ],
    "nodes": [
     "Port forwarding manager",
-    "UPnP and NAT-PMP router"
+    "UPnP and NAT-PMP router",
+    "Session engine"
    ],
    "arrows": [
     {
@@ -2870,6 +4718,14 @@
      "kind": "chiama",
      "cite": "libtransmission/port-forwarding-natpmp.cc:107",
      "has": "sendnewportmappingrequest("
+    },
+    {
+     "from": "Port forwarding manager",
+     "to": "Session engine",
+     "data": "port advertised after a NAT-PMP mapping",
+     "kind": "trasferisce",
+     "cite": "libtransmission/port-forwarding.cc:196",
+     "has": "on_port_forwarded("
     }
    ],
    "entries": [
@@ -2884,6 +4740,11 @@
      "node": "UPnP and NAT-PMP router",
      "kind": "external message",
      "what": "incoming peer port forwarded on local gateway router"
+    },
+    {
+     "node": "Session engine",
+     "kind": "state change",
+     "what": "advertised peer port updated from the mapping"
     }
    ]
   },
@@ -2898,7 +4759,12 @@
     "Web dialogs and preferences",
     "Web RPC client",
     "RPC HTTP server",
-    "Transmission port check service"
+    "GTK preferences dialog",
+    "GTK session controller",
+    "Qt preferences and session dialog",
+    "Qt session and RPC client",
+    "Transmission port check service",
+    "macOS preferences and services"
    ],
    "arrows": [
     {
@@ -2922,16 +4788,64 @@
      "to": "RPC HTTP server",
      "data": "POST /transmission/rpc port_test request",
      "kind": "chiama",
-     "cite": "web/src/remote.js:118",
-     "has": "method: 'port_test'"
+     "cite": "web/src/remote.js:55",
+     "has": "fetch(RPC._Root,"
+    },
+    {
+     "from": "GTK preferences dialog",
+     "to": "GTK session controller",
+     "data": "port test of the GTK client",
+     "kind": "chiama",
+     "cite": "gtk/PrefsDialog.cc:1027",
+     "has": "core_->port_test("
+    },
+    {
+     "from": "GTK session controller",
+     "to": "RPC HTTP server",
+     "data": "in-process port_test request",
+     "kind": "chiama",
+     "cite": "gtk/Session.cc:1215",
+     "has": "tr_rpc_request_exec(session_, req"
+    },
+    {
+     "from": "Qt preferences and session dialog",
+     "to": "Qt session and RPC client",
+     "data": "port test of the Qt client",
+     "kind": "chiama",
+     "cite": "qt/PrefsDialog.cc:382",
+     "has": "session_.portTest("
+    },
+    {
+     "from": "Qt session and RPC client",
+     "to": "RPC HTTP server",
+     "data": "port_test request, in process or over HTTP",
+     "kind": "chiama",
+     "cite": "qt/Session.cc:91",
+     "has": "TR_KEY_port_test"
     },
     {
      "from": "RPC HTTP server",
      "to": "Transmission port check service",
      "data": "HTTPS GET to https://portcheck.transmissionbt.com/<port>",
      "kind": "chiama",
-     "cite": "libtransmission/rpcimpl.cc:1530",
-     "has": "https://portcheck.transmissionbt.com/"
+     "cite": "libtransmission/rpcimpl.cc:1562",
+     "has": "session->fetch(std::move(options))"
+    },
+    {
+     "from": "macOS preferences and services",
+     "to": "Transmission port check service",
+     "data": "direct HTTPS GET of the macOS client",
+     "kind": "chiama",
+     "cite": "macosx/PortChecker.mm:104",
+     "has": "[_fTask resume]"
+    },
+    {
+     "from": "Transmission port check service",
+     "to": "RPC HTTP server",
+     "data": "1 when the port is open, 0 when it is closed",
+     "kind": "trasferisce",
+     "cite": "libtransmission/rpcimpl.cc:1518",
+     "has": "port_is_open"
     }
    ],
    "entries": [
@@ -2939,13 +4853,38 @@
      "node": "Web dialogs and preferences",
      "kind": "controllo dell'interfaccia",
      "what": "Preferences Network tab port reachability check"
+    },
+    {
+     "node": "GTK preferences dialog",
+     "kind": "controllo dell'interfaccia",
+     "what": "Test port button of the GTK preferences"
+    },
+    {
+     "node": "Qt preferences and session dialog",
+     "kind": "controllo dell'interfaccia",
+     "what": "Test port button of the Qt preferences"
+    },
+    {
+     "node": "macOS preferences and services",
+     "kind": "controllo dell'interfaccia",
+     "what": "Network tab of the macOS preferences"
     }
    ],
    "effects": [
     {
      "node": "Transmission port check service",
      "kind": "external message",
-     "what": "port reachability probed and open/closed status returned"
+     "what": "port reachability probed"
+    },
+    {
+     "node": "Web dialogs and preferences",
+     "kind": "shown value",
+     "what": "open or closed port status"
+    },
+    {
+     "node": "macOS preferences and services",
+     "kind": "shown value",
+     "what": "open or closed port status"
     }
    ]
   },
@@ -2988,8 +4927,8 @@
      "to": "RPC HTTP server",
      "data": "POST /transmission/rpc blocklist_update request",
      "kind": "chiama",
-     "cite": "libtransmission/rpcimpl.cc:2835",
-     "has": "TR_KEY_blocklist_update"
+     "cite": "web/src/remote.js:55",
+     "has": "fetch(RPC._Root,"
     },
     {
      "from": "RPC HTTP server",
@@ -3012,24 +4951,24 @@
      "to": "IP blocklist database",
      "data": "compiled sorted binary IP ranges saved to blocklist.bin",
      "kind": "scrive",
-     "cite": "libtransmission/blocklist.cc:495",
-     "has": "Blocklists::Blocklist::saveNew("
+     "cite": "libtransmission/blocklist.cc:526",
+     "has": "save("
     },
     {
      "from": "IP blocklist database",
      "to": "Blocklist engine",
-     "data": "memory-mapped IP ranges checked per peer address",
+     "data": "binary IP ranges loaded in memory at the first check of a peer address",
      "kind": "legge",
-     "cite": "libtransmission/blocklist.cc:448",
-     "has": "Blocklists::Blocklist::contains("
+     "cite": "libtransmission/blocklist.cc:378",
+     "has": "std::ifstream{ bin_file_"
     },
     {
      "from": "Blocklist engine",
      "to": "Peer wire and swarm manager",
      "data": "block decision rejecting restricted peer IPs",
      "kind": "trasferisce",
-     "cite": "libtransmission/peer-mgr.cc:1209",
-     "has": "session->blocklist()"
+     "cite": "libtransmission/peer-mgr.cc:1654",
+     "has": "blocklists_.contains("
     }
    ],
    "entries": [
@@ -3053,6 +4992,165 @@
    ]
   },
   {
+   "name": "Automatic blocklist update of the desktop clients",
+   "area": "integrazioni esterne",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "GTK main window",
+    "GTK session controller",
+    "RPC HTTP server",
+    "Qt main window",
+    "Qt session and RPC client",
+    "Blocklist feed servers",
+    "Blocklist engine",
+    "macOS preferences and services",
+    "IP blocklist database"
+   ],
+   "arrows": [
+    {
+     "from": "GTK main window",
+     "to": "GTK session controller",
+     "data": "weekly blocklist update at start",
+     "kind": "chiama",
+     "cite": "gtk/Application.cc:656",
+     "has": "blocklist_update()"
+    },
+    {
+     "from": "GTK session controller",
+     "to": "RPC HTTP server",
+     "data": "in-process blocklist_update request",
+     "kind": "chiama",
+     "cite": "gtk/Session.cc:1215",
+     "has": "tr_rpc_request_exec(session_, req"
+    },
+    {
+     "from": "Qt main window",
+     "to": "Qt session and RPC client",
+     "data": "blocklist update at start, asked when the saved date is less than seven days old",
+     "kind": "chiama",
+     "cite": "qt/Application.cc:407",
+     "has": "updateBlocklist()"
+    },
+    {
+     "from": "Qt session and RPC client",
+     "to": "RPC HTTP server",
+     "data": "blocklist_update request, in process or over HTTP",
+     "kind": "chiama",
+     "cite": "qt/Session.cc:791",
+     "has": "TR_KEY_blocklist_update"
+    },
+    {
+     "from": "RPC HTTP server",
+     "to": "Blocklist feed servers",
+     "data": "download of the configured blocklist address",
+     "kind": "chiama",
+     "cite": "libtransmission/rpcimpl.cc:1658",
+     "has": "session->fetch("
+    },
+    {
+     "from": "RPC HTTP server",
+     "to": "Blocklist engine",
+     "data": "downloaded file handed to the blocklist engine",
+     "kind": "chiama",
+     "cite": "libtransmission/rpcimpl.cc:1645",
+     "has": "tr_blocklistSetContent("
+    },
+    {
+     "from": "macOS preferences and services",
+     "to": "Blocklist feed servers",
+     "data": "direct download of the macOS client",
+     "kind": "chiama",
+     "cite": "macosx/BlocklistDownloader.mm:187",
+     "has": "downloadTaskWithURL:"
+    },
+    {
+     "from": "macOS preferences and services",
+     "to": "Blocklist engine",
+     "data": "downloaded and unpacked file handed to the blocklist engine",
+     "kind": "chiama",
+     "cite": "macosx/BlocklistDownloader.mm:134",
+     "has": "tr_blocklistSetContent("
+    },
+    {
+     "from": "Blocklist engine",
+     "to": "IP blocklist database",
+     "data": "compiled binary IP ranges",
+     "kind": "scrive",
+     "cite": "libtransmission/blocklist.cc:526",
+     "has": "save("
+    }
+   ],
+   "entries": [
+    {
+     "node": "GTK main window",
+     "kind": "avvio di un processo",
+     "what": "GTK client start with a blocklist older than a week"
+    },
+    {
+     "node": "Qt main window",
+     "kind": "avvio di un processo",
+     "what": "Qt client start with the automatic blocklist update on"
+    },
+    {
+     "node": "macOS preferences and services",
+     "kind": "orario",
+     "what": "macOS timer set from the last blocklist update"
+    }
+   ],
+   "effects": [
+    {
+     "node": "IP blocklist database",
+     "kind": "state change",
+     "what": "blocklists/blocklist.bin regenerated"
+    }
+   ]
+  },
+  {
+   "name": "Public IP address refresh",
+   "area": "integrazioni esterne",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Session engine",
+    "Public IP address lookup service"
+   ],
+   "arrows": [
+    {
+     "from": "Session engine",
+     "to": "Public IP address lookup service",
+     "data": "HTTP request for the public IPv4 or IPv6 address",
+     "kind": "chiama",
+     "cite": "libtransmission/ip-cache.cc:269",
+     "has": "mediator_.fetch("
+    },
+    {
+     "from": "Public IP address lookup service",
+     "to": "Session engine",
+     "data": "address as text, or the next service tried after a failure",
+     "kind": "trasferisce",
+     "cite": "libtransmission/ip-cache.cc:335",
+     "has": "set_global_addr("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Session engine",
+     "kind": "orario",
+     "what": "IP cache upkeep timers for IPv4 and IPv6"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Session engine",
+     "kind": "state change",
+     "what": "global address cached for announces"
+    }
+   ]
+  },
+  {
    "name": "Torrent event hook script execution",
    "area": "comunicazioni",
    "types": [
@@ -3069,8 +5167,8 @@
      "to": "Event hook script runner",
      "data": "torrent-added, torrent-done, or torrent-done-seeding lifecycle event",
      "kind": "attiva",
-     "cite": "libtransmission/torrent.cc:448",
-     "has": "void callScriptIfEnabled("
+     "cite": "libtransmission/torrent.cc:456",
+     "has": "torrentCallScript("
     },
     {
      "from": "Event hook script runner",
@@ -3097,7 +5195,7 @@
    ]
   },
   {
-   "name": "Desktop completion notifications and single-instance interop",
+   "name": "Desktop completion notifications",
    "area": "comunicazioni",
    "types": [
     "operativo"
@@ -3105,9 +5203,10 @@
    "nodes": [
     "Session engine",
     "GTK session controller",
-    "Qt desktop interop",
+    "Host desktop notification and IPC services",
+    "Qt main window",
     "macOS main window and controller",
-    "Host desktop notification and IPC services"
+    "Desktop computer"
    ],
    "arrows": [
     {
@@ -3123,24 +5222,56 @@
      "to": "Host desktop notification and IPC services",
      "data": "org.freedesktop.Notifications D-Bus desktop alert",
      "kind": "chiama",
-     "cite": "gtk/Notify.cc:39",
-     "has": "org.freedesktop.Notifications"
+     "cite": "gtk/Notify.cc:253",
+     "has": "proxy->call("
     },
     {
-     "from": "Qt desktop interop",
+     "from": "Qt main window",
+     "to": "Qt main window",
+     "data": "torrents found completed by the refresh of the Qt list",
+     "kind": "trasforma",
+     "cite": "qt/TorrentModel.cc:327",
+     "has": "emit torrentsCompleted(completed)"
+    },
+    {
+     "from": "Qt main window",
      "to": "Host desktop notification and IPC services",
-     "data": "single-instance D-Bus (com.transmissionbt.Transmission) or Windows COM forwarding",
+     "data": "FreeDesktop notification, or tray message, of the Qt client",
      "kind": "chiama",
-     "cite": "qt/DBusInteropHelper.cc:42",
-     "has": "com.transmissionbt.Transmission"
+     "cite": "qt/Application.cc:509",
+     "has": "bus.call("
+    },
+    {
+     "from": "Session engine",
+     "to": "macOS main window and controller",
+     "data": "completeness callback in the macOS client",
+     "kind": "attiva",
+     "cite": "macosx/Controller.mm:558",
+     "has": "tr_sessionSetCompletenessCallback("
     },
     {
      "from": "macOS main window and controller",
      "to": "Host desktop notification and IPC services",
-     "data": "UNUserNotificationCenter torrent alert and Bonjour _http._tcp service advertisement",
+     "data": "UNUserNotificationCenter torrent alert",
      "kind": "chiama",
      "cite": "macosx/Controller.mm:2709",
      "has": "UNUserNotificationCenter"
+    },
+    {
+     "from": "GTK session controller",
+     "to": "Desktop computer",
+     "data": "sound command chosen in the GTK preferences, started as a process",
+     "kind": "attiva",
+     "cite": "gtk/Notify.cc:211",
+     "has": "Glib::spawn_async("
+    },
+    {
+     "from": "Qt main window",
+     "to": "Desktop computer",
+     "data": "sound command chosen in the Qt preferences, run on Linux and BSD",
+     "kind": "attiva",
+     "cite": "qt/Application.cc:340",
+     "has": "QProcess::execute(command, args)"
     }
    ],
    "entries": [
@@ -3150,21 +5281,158 @@
      "what": "Torrent download/seeding completion callback"
     },
     {
-     "node": "Qt desktop interop",
-     "kind": "avvio di un processo",
-     "what": "Secondary Qt client invocation forwarding torrent arguments"
+     "node": "Qt main window",
+     "kind": "cambio di un dato",
+     "what": "Torrent seen as completed in the Qt model refresh"
+    },
+    {
+     "node": "macOS main window and controller",
+     "kind": "cambio di un dato",
+     "what": "Torrent completion seen by the macOS client"
     }
    ],
    "effects": [
     {
      "node": "Host desktop notification and IPC services",
      "kind": "external message",
-     "what": "OS notification displayed or URI delegated to running instance"
+     "what": "OS notification displayed"
+    },
+    {
+     "node": "Desktop computer",
+     "kind": "external message",
+     "what": "completion sound played by the configured command"
     }
    ]
   },
   {
-   "name": "Daemon startup, watch directory auto-add, and SIGHUP reload",
+   "name": "Qt single-instance torrent forwarding",
+   "area": "comunicazioni",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Torrent user",
+    "Qt main window",
+    "Qt desktop interop",
+    "Host desktop notification and IPC services"
+   ],
+   "arrows": [
+    {
+     "from": "Torrent user",
+     "to": "Qt main window",
+     "data": "second launch with a torrent file or link",
+     "kind": "attiva",
+     "cite": "qt/main.cc:119",
+     "has": "InteropHelper const interop_client"
+    },
+    {
+     "from": "Qt main window",
+     "to": "Qt desktop interop",
+     "data": "torrent passed to the running instance",
+     "kind": "chiama",
+     "cite": "qt/main.cc:151",
+     "has": "interop_client.addMetainfo(metainfo)"
+    },
+    {
+     "from": "Qt desktop interop",
+     "to": "Host desktop notification and IPC services",
+     "data": "D-Bus session bus call, or COM call on Windows",
+     "kind": "chiama",
+     "cite": "qt/DBusInteropHelper.cc:30",
+     "has": "QDBusConnection::sessionBus().call("
+    },
+    {
+     "from": "Host desktop notification and IPC services",
+     "to": "Qt desktop interop",
+     "data": "AddMetainfo call delivered to the running instance",
+     "kind": "trasferisce",
+     "cite": "qt/InteropObject.cc:21",
+     "has": "InteropObject::AddMetainfo("
+    },
+    {
+     "from": "Qt desktop interop",
+     "to": "Qt main window",
+     "data": "torrent added in the running instance",
+     "kind": "chiama",
+     "cite": "qt/InteropObject.cc:25",
+     "has": "addTorrent(addme)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Qt main window",
+     "kind": "avvio di un processo",
+     "what": "Second launch of the Qt client with torrent files or links"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Qt main window",
+     "kind": "state change",
+     "what": "torrent handed to the instance already running"
+    }
+   ]
+  },
+  {
+   "name": "Desktop sleep prevention",
+   "area": "comunicazioni",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "GTK session controller",
+    "Host desktop notification and IPC services",
+    "macOS main window and controller",
+    "macOS preferences and services"
+   ],
+   "arrows": [
+    {
+     "from": "GTK session controller",
+     "to": "Host desktop notification and IPC services",
+     "data": "session manager Inhibit call",
+     "kind": "chiama",
+     "cite": "gtk/Session.cc:1043",
+     "has": "connection->call_sync("
+    },
+    {
+     "from": "macOS main window and controller",
+     "to": "macOS preferences and services",
+     "data": "sleep prevention turned on or off with the torrent activity",
+     "kind": "chiama",
+     "cite": "macosx/Controller.mm:2471",
+     "has": "shouldPreventSleep = anyActive"
+    },
+    {
+     "from": "macOS preferences and services",
+     "to": "Host desktop notification and IPC services",
+     "data": "process activity that disables idle sleep",
+     "kind": "chiama",
+     "cite": "macosx/PowerManager.mm:151",
+     "has": "beginActivityWithOptions"
+    }
+   ],
+   "entries": [
+    {
+     "node": "GTK session controller",
+     "kind": "cambio di un dato",
+     "what": "Active torrents in the GTK client with the inhibit choice on"
+    },
+    {
+     "node": "macOS main window and controller",
+     "kind": "cambio di un dato",
+     "what": "Active torrents in the macOS client with the sleep choice on"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Host desktop notification and IPC services",
+     "kind": "external message",
+     "what": "system sleep prevented while torrents are active"
+    }
+   ]
+  },
+  {
+   "name": "Daemon startup and watch directory auto-add",
    "area": "amministrazione",
    "types": [
     "operativo"
@@ -3183,7 +5451,7 @@
     {
      "from": "Server administrator",
      "to": "Daemon process and lifecycle",
-     "data": "start transmission-daemon with CLI options or send SIGHUP reload signal",
+     "data": "start transmission-daemon with CLI options",
      "kind": "attiva",
      "cite": "daemon/daemon.cc:1088",
      "has": "int tr_main(int argc, char* argv[])"
@@ -3191,18 +5459,10 @@
     {
      "from": "Session settings",
      "to": "Daemon process and lifecycle",
-     "data": "settings.json loaded on startup and reloaded on SIGHUP",
+     "data": "settings.json loaded on startup",
      "kind": "legge",
-     "cite": "daemon/daemon.cc:810",
-     "has": "tr_sessionSet(my_session_, load_settings(config_dir))"
-    },
-    {
-     "from": "Daemon process and lifecycle",
-     "to": "Daemon PID file",
-     "data": "daemon process ID written when --pid-file is configured",
-     "kind": "scrive",
-     "cite": "daemon/daemon.cc:895",
-     "has": "Saved pidfile"
+     "cite": "daemon/daemon.cc:1056",
+     "has": "load_settings("
     },
     {
      "from": "Daemon process and lifecycle",
@@ -3211,6 +5471,22 @@
      "kind": "chiama",
      "cite": "daemon/daemon.cc:843",
      "has": "tr_sessionInit(config_dir_, true, settings_)"
+    },
+    {
+     "from": "Session engine",
+     "to": "Session settings",
+     "data": "settings.json saved after the start options",
+     "kind": "scrive",
+     "cite": "daemon/daemon.cc:869",
+     "has": "tr_sessionSaveSettings("
+    },
+    {
+     "from": "Daemon process and lifecycle",
+     "to": "Daemon PID file",
+     "data": "daemon process ID written when --pid-file is configured",
+     "kind": "scrive",
+     "cite": "daemon/daemon.cc:893",
+     "has": "tr_sys_file_write("
     },
     {
      "from": "Daemon process and lifecycle",
@@ -3223,18 +5499,34 @@
     {
      "from": "Watched torrent folder",
      "to": "Watch directory monitor",
-     "data": "newly dropped .torrent and .magnet files detected via inotify, kqueue, Win32, or polling",
+     "data": "names of the files in the folder, listed at the start and after each inotify, kqueue, Win32 or polling event",
      "kind": "legge",
-     "cite": "libtransmission/watchdir-generic.cc:33",
-     "has": "rescan_timer_->start_repeating(rescan_interval)"
+     "cite": "libtransmission/watchdir.cc:111",
+     "has": "tr_sys_dir_get_files("
     },
     {
      "from": "Watch directory monitor",
-     "to": "Session engine",
-     "data": "construct and add discovered torrent to session",
+     "to": "Daemon process and lifecycle",
+     "data": "new file name given to the daemon handler",
      "kind": "chiama",
-     "cite": "daemon/daemon.cc:949",
-     "has": "tr_ctorSetPaused(ctor"
+     "cite": "daemon/daemon.cc:934",
+     "has": "onFileAdded("
+    },
+    {
+     "from": "Daemon process and lifecycle",
+     "to": "Session engine",
+     "data": "torrent created from the discovered file",
+     "kind": "chiama",
+     "cite": "daemon/daemon.cc:237",
+     "has": "tr_torrentNew(ctor, nullptr)"
+    },
+    {
+     "from": "Daemon process and lifecycle",
+     "to": "Watched torrent folder",
+     "data": "added file removed or renamed to .added",
+     "kind": "scrive",
+     "cite": "daemon/daemon.cc:262",
+     "has": "tr_sys_path_rename("
     },
     {
      "from": "Daemon process and lifecycle",
@@ -3249,7 +5541,12 @@
     {
      "node": "Daemon process and lifecycle",
      "kind": "avvio di un processo",
-     "what": "transmission-daemon process start or SIGHUP signal"
+     "what": "transmission-daemon process start"
+    },
+    {
+     "node": "Watched torrent folder",
+     "kind": "evento del sistema operativo",
+     "what": "New file in the watched folder"
     }
    ],
    "effects": [
@@ -3262,6 +5559,232 @@
      "node": "Host desktop notification and IPC services",
      "kind": "external message",
      "what": "systemd readiness and status updated"
+    }
+   ]
+  },
+  {
+   "name": "Daemon settings reload on SIGHUP",
+   "area": "amministrazione",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Server administrator",
+    "Daemon process and lifecycle",
+    "Session settings",
+    "Session engine",
+    "IP blocklist database",
+    "Host desktop notification and IPC services"
+   ],
+   "arrows": [
+    {
+     "from": "Server administrator",
+     "to": "Daemon process and lifecycle",
+     "data": "SIGHUP signal to the daemon",
+     "kind": "attiva",
+     "cite": "daemon/daemon-posix.cc:111",
+     "has": "SIGHUP"
+    },
+    {
+     "from": "Session settings",
+     "to": "Daemon process and lifecycle",
+     "data": "settings.json read again",
+     "kind": "legge",
+     "cite": "daemon/daemon.cc:810",
+     "has": "load_settings(config_dir)"
+    },
+    {
+     "from": "Daemon process and lifecycle",
+     "to": "Session engine",
+     "data": "new settings applied to the session",
+     "kind": "chiama",
+     "cite": "daemon/daemon.cc:810",
+     "has": "tr_sessionSet("
+    },
+    {
+     "from": "Daemon process and lifecycle",
+     "to": "Session engine",
+     "data": "blocklists loaded again",
+     "kind": "chiama",
+     "cite": "daemon/daemon.cc:811",
+     "has": "tr_sessionReloadBlocklists("
+    },
+    {
+     "from": "IP blocklist database",
+     "to": "Session engine",
+     "data": "blocklist files of the config directory",
+     "kind": "legge",
+     "cite": "libtransmission/blocklist.cc:580",
+     "has": "getFilenamesInDir(folder)"
+    },
+    {
+     "from": "Daemon process and lifecycle",
+     "to": "Host desktop notification and IPC services",
+     "data": "systemd RELOADING and READY states",
+     "kind": "chiama",
+     "cite": "daemon/daemon.cc:795",
+     "has": "sd_notify"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Daemon process and lifecycle",
+     "kind": "evento del sistema operativo",
+     "what": "SIGHUP signal, or parameter change of the Windows service"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Session engine",
+     "kind": "state change",
+     "what": "settings and blocklists reloaded in the running session"
+    },
+    {
+     "node": "Host desktop notification and IPC services",
+     "kind": "external message",
+     "what": "systemd reloading and ready states"
+    }
+   ]
+  },
+  {
+   "name": "Daemon shutdown and final save",
+   "area": "amministrazione",
+   "types": [
+    "operativo",
+    "dati"
+   ],
+   "nodes": [
+    "Server administrator",
+    "Remote control CLI",
+    "RPC HTTP server",
+    "Daemon process and lifecycle",
+    "Session engine",
+    "Session settings",
+    "Bandwidth groups",
+    "Transfer statistics",
+    "Tracker announcer",
+    "BitTorrent trackers",
+    "Daemon PID file"
+   ],
+   "arrows": [
+    {
+     "from": "Server administrator",
+     "to": "Remote control CLI",
+     "data": "request to close the daemon",
+     "kind": "attiva",
+     "cite": "utils/remote.cc:3399",
+     "has": "session_close"
+    },
+    {
+     "from": "Remote control CLI",
+     "to": "RPC HTTP server",
+     "data": "session_close request",
+     "kind": "chiama",
+     "cite": "utils/remote.cc:2468",
+     "has": "curl_easy_perform(curl)"
+    },
+    {
+     "from": "RPC HTTP server",
+     "to": "Daemon process and lifecycle",
+     "data": "close notification that stops the event loop",
+     "kind": "chiama",
+     "cite": "daemon/daemon.cc:848",
+     "has": "TR_RPC_SESSION_CLOSE"
+    },
+    {
+     "from": "Daemon process and lifecycle",
+     "to": "Session engine",
+     "data": "settings saved, then the session closed",
+     "kind": "chiama",
+     "cite": "daemon/daemon.cc:1025",
+     "has": "tr_sessionClose("
+    },
+    {
+     "from": "Session engine",
+     "to": "Session settings",
+     "data": "settings.json",
+     "kind": "scrive",
+     "cite": "libtransmission/session.cc:559",
+     "has": "to_file(settings, filename)"
+    },
+    {
+     "from": "Session engine",
+     "to": "Bandwidth groups",
+     "data": "bandwidth-groups.json",
+     "kind": "scrive",
+     "cite": "libtransmission/session.cc:562",
+     "has": "bandwidthGroupWrite("
+    },
+    {
+     "from": "Session engine",
+     "to": "Transfer statistics",
+     "data": "stats.json",
+     "kind": "scrive",
+     "cite": "libtransmission/session.cc:1479",
+     "has": "stats().save()"
+    },
+    {
+     "from": "Session engine",
+     "to": "Tracker announcer",
+     "data": "announcer shutdown with the stopped events",
+     "kind": "chiama",
+     "cite": "libtransmission/session.cc:1443",
+     "has": "startShutdown()"
+    },
+    {
+     "from": "Tracker announcer",
+     "to": "BitTorrent trackers",
+     "data": "last announce requests",
+     "kind": "chiama",
+     "cite": "libtransmission/announcer.cc:200",
+     "has": "tr_tracker_http_announce("
+    },
+    {
+     "from": "Daemon process and lifecycle",
+     "to": "Daemon PID file",
+     "data": "PID file removed",
+     "kind": "scrive",
+     "cite": "daemon/daemon.cc:1043",
+     "has": "tr_sys_path_remove("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Daemon process and lifecycle",
+     "kind": "evento del sistema operativo",
+     "what": "Termination signal"
+    },
+    {
+     "node": "Remote control CLI",
+     "kind": "comando",
+     "what": "transmission-remote --exit"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Session settings",
+     "kind": "state change",
+     "what": "settings.json saved"
+    },
+    {
+     "node": "Bandwidth groups",
+     "kind": "state change",
+     "what": "bandwidth-groups.json saved"
+    },
+    {
+     "node": "Transfer statistics",
+     "kind": "state change",
+     "what": "stats.json saved"
+    },
+    {
+     "node": "Daemon PID file",
+     "kind": "state change",
+     "what": "PID file removed"
+    },
+    {
+     "node": "BitTorrent trackers",
+     "kind": "external message",
+     "what": "stopped event announced"
     }
    ]
   },
@@ -3300,23 +5823,31 @@
     {
      "from": "Web RPC client",
      "to": "RPC HTTP server",
-     "data": "POST /transmission/rpc session_set or group_set request",
+     "data": "POST /transmission/rpc session_set request",
      "kind": "chiama",
-     "cite": "libtransmission/rpcimpl.cc:2819",
-     "has": "TR_KEY_session_set"
+     "cite": "web/src/remote.js:55",
+     "has": "fetch(RPC._Root,"
     },
     {
      "from": "RPC HTTP server",
      "to": "Session engine",
-     "data": "apply updated session settings or bandwidth group limits",
+     "data": "apply updated session settings",
      "kind": "chiama",
-     "cite": "libtransmission/rpcimpl.cc:1957",
-     "has": "groupSet("
+     "cite": "libtransmission/rpcimpl.cc:2725",
+     "has": "setter("
+    },
+    {
+     "from": "RPC HTTP server",
+     "to": "Session engine",
+     "data": "bandwidth group limits applied for group_set requests of other RPC clients",
+     "kind": "chiama",
+     "cite": "libtransmission/rpcimpl.cc:1993",
+     "has": "group.set_limits("
     },
     {
      "from": "Session engine",
      "to": "Session settings",
-     "data": "persisted settings.json update",
+     "data": "settings.json written by the save at daemon stop",
      "kind": "scrive",
      "cite": "libtransmission/session.cc:559",
      "has": "tr_variant_serde::json().to_file(settings, filename)"
@@ -3324,10 +5855,10 @@
     {
      "from": "Session engine",
      "to": "Bandwidth groups",
-     "data": "persisted bandwidth-groups.json update",
+     "data": "bandwidth-groups.json written by the save at daemon stop",
      "kind": "scrive",
-     "cite": "libtransmission/session.cc:158",
-     "has": "BandwidthGroupsFilename"
+     "cite": "libtransmission/session.cc:562",
+     "has": "bandwidthGroupWrite("
     }
    ],
    "entries": [
@@ -3339,14 +5870,313 @@
    ],
    "effects": [
     {
+     "node": "Session engine",
+     "kind": "state change",
+     "what": "session settings changed in memory"
+    },
+    {
      "node": "Session settings",
      "kind": "state change",
-     "what": "updated configuration persisted to settings.json"
+     "what": "configuration persisted to settings.json when the daemon stops"
     },
     {
      "node": "Bandwidth groups",
      "kind": "state change",
-     "what": "bandwidth groups persisted to bandwidth-groups.json"
+     "what": "bandwidth groups persisted to bandwidth-groups.json when the daemon stops"
+    }
+   ]
+  },
+  {
+   "name": "Desktop client preferences",
+   "area": "amministrazione",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Torrent user",
+    "GTK preferences dialog",
+    "GTK session controller",
+    "GTK main window",
+    "Session engine",
+    "Session settings",
+    "Qt preferences and session dialog",
+    "Qt session and RPC client",
+    "RPC HTTP server",
+    "macOS preferences and services",
+    "macOS user defaults"
+   ],
+   "arrows": [
+    {
+     "from": "Torrent user",
+     "to": "GTK preferences dialog",
+     "data": "edited GTK preference",
+     "kind": "attiva",
+     "cite": "gtk/PrefsDialog.cc:168",
+     "has": "core_->set_pref("
+    },
+    {
+     "from": "GTK preferences dialog",
+     "to": "GTK session controller",
+     "data": "preference stored and its change signalled",
+     "kind": "chiama",
+     "cite": "gtk/PrefsDialog.cc:168",
+     "has": "core_->set_pref("
+    },
+    {
+     "from": "GTK session controller",
+     "to": "GTK main window",
+     "data": "preference change signal",
+     "kind": "chiama",
+     "cite": "gtk/Application.cc:748",
+     "has": "signal_prefs_changed().connect("
+    },
+    {
+     "from": "GTK main window",
+     "to": "Session engine",
+     "data": "matching session setter",
+     "kind": "chiama",
+     "cite": "gtk/Application.cc:1150",
+     "has": "tr_sessionSetPeerPort("
+    },
+    {
+     "from": "GTK preferences dialog",
+     "to": "Session settings",
+     "data": "GTK preferences and session settings saved at close",
+     "kind": "scrive",
+     "cite": "gtk/Prefs.cc:164",
+     "has": "tr_sessionSaveSettings("
+    },
+    {
+     "from": "Torrent user",
+     "to": "Qt preferences and session dialog",
+     "data": "edited Qt preference",
+     "kind": "attiva",
+     "cite": "qt/PrefsDialog.cc:177",
+     "has": "set(key, val)"
+    },
+    {
+     "from": "Qt preferences and session dialog",
+     "to": "Qt session and RPC client",
+     "data": "preference change forwarded as a session_set request",
+     "kind": "chiama",
+     "cite": "qt/Session.cc:270",
+     "has": "&Session::updatePref"
+    },
+    {
+     "from": "Qt session and RPC client",
+     "to": "RPC HTTP server",
+     "data": "session_set request, in process or over HTTP",
+     "kind": "chiama",
+     "cite": "qt/Session.cc:63",
+     "has": "exec(TR_KEY_session_set, &args)"
+    },
+    {
+     "from": "RPC HTTP server",
+     "to": "Session engine",
+     "data": "matching session setter",
+     "kind": "chiama",
+     "cite": "libtransmission/rpcimpl.cc:2725",
+     "has": "setter("
+    },
+    {
+     "from": "Qt session and RPC client",
+     "to": "Session settings",
+     "data": "Qt preferences saved at close",
+     "kind": "scrive",
+     "cite": "qt/Prefs.cc:156",
+     "has": "serde.to_file(settings, filename_str)"
+    },
+    {
+     "from": "Torrent user",
+     "to": "macOS preferences and services",
+     "data": "edited macOS preference",
+     "kind": "attiva",
+     "cite": "macosx/PrefsController.mm:660",
+     "has": "applySpeedSettings:(id)sender"
+    },
+    {
+     "from": "macOS preferences and services",
+     "to": "macOS user defaults",
+     "data": "choice kept in the user defaults",
+     "kind": "scrive",
+     "cite": "macosx/PrefsController.mm:1158",
+     "has": "setInteger:port forKey:@\"RPCPort\""
+    },
+    {
+     "from": "macOS user defaults",
+     "to": "macOS preferences and services",
+     "data": "speed limits read back",
+     "kind": "legge",
+     "cite": "macosx/PrefsController.mm:663",
+     "has": "integerForKey:@\"UploadLimit\""
+    },
+    {
+     "from": "macOS preferences and services",
+     "to": "Session engine",
+     "data": "matching session setter",
+     "kind": "chiama",
+     "cite": "macosx/PrefsController.mm:663",
+     "has": "tr_sessionSetSpeedLimit_KBps("
+    }
+   ],
+   "entries": [
+    {
+     "node": "GTK preferences dialog",
+     "kind": "controllo dell'interfaccia",
+     "what": "GTK preferences dialog"
+    },
+    {
+     "node": "Qt preferences and session dialog",
+     "kind": "controllo dell'interfaccia",
+     "what": "Qt preferences dialog"
+    },
+    {
+     "node": "macOS preferences and services",
+     "kind": "controllo dell'interfaccia",
+     "what": "macOS preferences window"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Session engine",
+     "kind": "state change",
+     "what": "new limits, ports and folders applied to the session"
+    },
+    {
+     "node": "Session settings",
+     "kind": "state change",
+     "what": "settings.json saved when the GTK or Qt client closes"
+    },
+    {
+     "node": "macOS user defaults",
+     "kind": "state change",
+     "what": "macOS choices kept in the user defaults"
+    }
+   ]
+  },
+  {
+   "name": "Desktop watch folder auto-add",
+   "area": "amministrazione",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Watched torrent folder",
+    "GTK session controller",
+    "Session engine",
+    "Qt session and RPC client",
+    "Qt main window",
+    "RPC HTTP server",
+    "macOS kqueue file watcher",
+    "macOS main window and controller"
+   ],
+   "arrows": [
+    {
+     "from": "Watched torrent folder",
+     "to": "GTK session controller",
+     "data": "folder change signal in the GTK client",
+     "kind": "legge",
+     "cite": "gtk/Session.cc:463",
+     "has": "monitor_directory()"
+    },
+    {
+     "from": "GTK session controller",
+     "to": "Session engine",
+     "data": "stable files added by the GTK client",
+     "kind": "chiama",
+     "cite": "gtk/Session.cc:698",
+     "has": "tr_torrentNew(ctor, nullptr)"
+    },
+    {
+     "from": "GTK session controller",
+     "to": "Watched torrent folder",
+     "data": "added file renamed by the GTK client",
+     "kind": "scrive",
+     "cite": "gtk/Session.cc:365",
+     "has": "rename_torrent"
+    },
+    {
+     "from": "Watched torrent folder",
+     "to": "Qt session and RPC client",
+     "data": "files listed by the Qt client when the folder changes",
+     "kind": "legge",
+     "cite": "qt/WatchDir.cc:76",
+     "has": "dir.entryList("
+    },
+    {
+     "from": "Qt session and RPC client",
+     "to": "Qt main window",
+     "data": "new torrent file found by the Qt client",
+     "kind": "chiama",
+     "cite": "qt/WatchDir.cc:91",
+     "has": "emit torrentFileAdded(filename)"
+    },
+    {
+     "from": "Qt main window",
+     "to": "Qt session and RPC client",
+     "data": "torrent_add of the found file",
+     "kind": "chiama",
+     "cite": "qt/Application.cc:447",
+     "has": "addTorrent(std::move(add_data))"
+    },
+    {
+     "from": "Qt session and RPC client",
+     "to": "RPC HTTP server",
+     "data": "torrent_add request, in process or over HTTP",
+     "kind": "chiama",
+     "cite": "qt/Session.cc:938",
+     "has": "exec(TR_KEY_torrent_add, args_dict)"
+    },
+    {
+     "from": "RPC HTTP server",
+     "to": "Session engine",
+     "data": "torrent created in the session",
+     "kind": "chiama",
+     "cite": "libtransmission/rpcimpl.cc:1673",
+     "has": "tr_torrentNew(&ctor"
+    },
+    {
+     "from": "Watched torrent folder",
+     "to": "macOS kqueue file watcher",
+     "data": "kqueue write notification for newly dropped .torrent file",
+     "kind": "legge",
+     "cite": "macosx/VDKQueue/VDKQueue.mm:183",
+     "has": "kevent(theFD"
+    },
+    {
+     "from": "macOS kqueue file watcher",
+     "to": "macOS main window and controller",
+     "data": "VDKQueue path callback for auto-add folder",
+     "kind": "chiama",
+     "cite": "macosx/VDKQueue/VDKQueue.mm:241",
+     "has": "receivedNotification:note"
+    },
+    {
+     "from": "macOS main window and controller",
+     "to": "Session engine",
+     "data": "found files added by the macOS client",
+     "kind": "chiama",
+     "cite": "macosx/Torrent.mm:1866",
+     "has": "tr_torrentNew(ctor, NULL)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Watched torrent folder",
+     "kind": "evento del sistema operativo",
+     "what": "New .torrent file in the folder watched by a desktop client"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Session engine",
+     "kind": "state change",
+     "what": "torrent added to the session"
+    },
+    {
+     "node": "Watched torrent folder",
+     "kind": "state change",
+     "what": "added file renamed or deleted"
     }
    ]
   },
@@ -3359,47 +6189,51 @@
    "nodes": [
     "Torrent user",
     "macOS main window and controller",
-    "macOS preferences and services",
     "Sparkle update server"
    ],
    "arrows": [
     {
      "from": "Torrent user",
      "to": "macOS main window and controller",
-     "data": "check for updates menu action or scheduled Sparkle poll",
+     "data": "check for updates menu action",
      "kind": "attiva",
-     "cite": "macosx/Controller.mm:379",
-     "has": "SPUStandardUpdaterController* fUpdaterController"
+     "cite": "macosx/Base.lproj/MainMenu.xib:534",
+     "has": "checkForUpdates:"
     },
     {
      "from": "macOS main window and controller",
-     "to": "macOS preferences and services",
-     "data": "Sparkle updater invocation or unsigned dev proxy fallback",
-     "kind": "chiama",
-     "cite": "macosx/SparkleProxy.mm:15",
-     "has": "SPUStandardUpdaterController_checkForUpdates"
-    },
-    {
-     "from": "macOS preferences and services",
      "to": "Sparkle update server",
-     "data": "HTTPS Appcast XML check against https://update.transmissionbt.com/appcast.xml",
+     "data": "HTTPS Appcast XML check against https://update.transmissionbt.com/appcast.xml by the Sparkle framework",
      "kind": "chiama",
      "cite": "macosx/Info.plist.in:87",
      "has": "https://update.transmissionbt.com/appcast.xml"
+    },
+    {
+     "from": "macOS main window and controller",
+     "to": "Sparkle update server",
+     "data": "daily check of the same Appcast without a user action",
+     "kind": "chiama",
+     "cite": "macosx/Info.plist.in:90",
+     "has": "SUScheduledCheckInterval"
     }
    ],
    "entries": [
     {
      "node": "macOS main window and controller",
      "kind": "controllo dell'interfaccia",
-     "what": "Sparkle Check for Updates menu item and background updater"
+     "what": "Sparkle Check for Updates menu item"
+    },
+    {
+     "node": "macOS main window and controller",
+     "kind": "orario",
+     "what": "Daily check of the Sparkle framework, turned on in Defaults.plist and set to 86400 seconds in Info.plist"
     }
    ],
    "effects": [
     {
-     "node": "Sparkle update server",
-     "kind": "external message",
-     "what": "latest macOS release metadata fetched from Appcast feed"
+     "node": "macOS main window and controller",
+     "kind": "shown value",
+     "what": "available update proposed by the Sparkle framework"
     }
    ]
   },
@@ -3412,26 +6246,19 @@
    "nodes": [
     "Developer",
     "Github Actions",
-    "AppVeyor",
     "Build and release toolchain",
+    "Build dependency download sites",
+    "Android library wrapper",
     "Built web assets bundle"
    ],
    "arrows": [
     {
      "from": "Developer",
      "to": "Github Actions",
-     "data": "git push or pull request triggering actions.yml and webapp.yml",
+     "data": "git push to main or pull request triggering actions.yml and webapp.yml",
      "kind": "attiva",
      "cite": ".github/workflows/actions.yml:3",
      "has": "push:"
-    },
-    {
-     "from": "Developer",
-     "to": "AppVeyor",
-     "data": "branch push triggering Windows x86/x64 Qt 5/6 CI matrix",
-     "kind": "attiva",
-     "cite": "appveyor.yml:14",
-     "has": "APPVEYOR_BUILD_WORKER_IMAGE: Visual Studio 2022"
     },
     {
      "from": "Github Actions",
@@ -3440,6 +6267,143 @@
      "kind": "chiama",
      "cite": ".github/workflows/actions.yml:178",
      "has": "cmake --build obj --config Debug --target all-tests"
+    },
+    {
+     "from": "Github Actions",
+     "to": "Build dependency download sites",
+     "data": "download of build tools and dependencies in the jobs",
+     "kind": "chiama",
+     "cite": ".github/workflows/actions.yml:98",
+     "has": "apt.llvm.org"
+    },
+    {
+     "from": "Github Actions",
+     "to": "Android library wrapper",
+     "data": "Gradle build of the Android library",
+     "kind": "chiama",
+     "cite": ".github/workflows/actions.yml:1166",
+     "has": "gradle"
+    },
+    {
+     "from": "Android library wrapper",
+     "to": "Build and release toolchain",
+     "data": "CMake build of the core library through externalNativeBuild",
+     "kind": "usa",
+     "cite": "android/build.gradle:43",
+     "has": "path \"../CMakeLists.txt\""
+    },
+    {
+     "from": "Built web assets bundle",
+     "to": "Github Actions",
+     "data": "pull request diff refused when it changes the generated web files",
+     "kind": "legge",
+     "cite": ".github/workflows/webapp.yml:112",
+     "has": "git diff --exit-code"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Github Actions",
+     "kind": "evento del repository",
+     "what": "Push to main or pull request on GitHub"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Github Actions",
+     "kind": "external message",
+     "what": "test outcome and build artifacts of each platform kept in the run"
+    }
+   ]
+  },
+  {
+   "name": "Web bundle regeneration pull request",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Developer",
+    "Github Actions",
+    "Build and release toolchain",
+    "Built web assets bundle"
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Github Actions",
+     "data": "push to main with web changes",
+     "kind": "attiva",
+     "cite": ".github/workflows/webapp.yml:3",
+     "has": "push:"
+    },
+    {
+     "from": "Github Actions",
+     "to": "Build and release toolchain",
+     "data": "update-generated-files job",
+     "kind": "chiama",
+     "cite": ".github/workflows/webapp.yml:121",
+     "has": "update-generated-files:"
+    },
+    {
+     "from": "Build and release toolchain",
+     "to": "Built web assets bundle",
+     "data": "esbuild production bundle",
+     "kind": "scrive",
+     "cite": ".github/workflows/webapp.yml:142",
+     "has": "npm --prefix web run build"
+    },
+    {
+     "from": "Built web assets bundle",
+     "to": "Github Actions",
+     "data": "changed files committed on a branch and proposed as a pull request",
+     "kind": "trasferisce",
+     "cite": ".github/workflows/webapp.yml:147",
+     "has": "peter-evans/create-pull-request"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Github Actions",
+     "kind": "evento del repository",
+     "what": "Push to main that changes the web sources"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Built web assets bundle",
+     "kind": "state change",
+     "what": "transmission-app.js and transmission-app.css rebuilt in the checkout"
+    },
+    {
+     "node": "Github Actions",
+     "kind": "external message",
+     "what": "pull request opened with the regenerated files"
+    }
+   ]
+  },
+  {
+   "name": "AppVeyor Windows build, packaging and signing",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Developer",
+    "AppVeyor",
+    "Build and release toolchain",
+    "Build dependency download sites",
+    "AWS S3",
+    "SignPath code signing service"
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "AppVeyor",
+     "data": "push of a followed branch or tag",
+     "kind": "attiva",
+     "cite": "appveyor.yml:27",
+     "has": "branches:"
     },
     {
      "from": "AppVeyor",
@@ -3451,30 +6415,181 @@
     },
     {
      "from": "Build and release toolchain",
-     "to": "Built web assets bundle",
-     "data": "esbuild verification and automated regeneration of web/public_html/transmission-app.{js,css}",
+     "to": "Build dependency download sites",
+     "data": "source archives of OpenSSL, curl, Qt and the other dependencies",
+     "kind": "chiama",
+     "cite": "release/windows/main.ps1:81",
+     "has": "Invoke-Download $Url $ArchivePath"
+    },
+    {
+     "from": "AWS S3",
+     "to": "Build and release toolchain",
+     "data": "cached dependency archive",
+     "kind": "legge",
+     "cite": "release/windows/main.ps1:205",
+     "has": "aws s3"
+    },
+    {
+     "from": "Build and release toolchain",
+     "to": "AWS S3",
+     "data": "built dependency archive",
      "kind": "scrive",
-     "cite": ".github/workflows/webapp.yml:142",
-     "has": "npm --prefix web run build"
+     "cite": "release/windows/main.ps1:226",
+     "has": "aws s3"
+    },
+    {
+     "from": "AppVeyor",
+     "to": "SignPath code signing service",
+     "data": "webhook of a tagged build with the artifacts to sign",
+     "kind": "invia",
+     "cite": "appveyor.yml:115",
+     "has": "app.signpath.io"
+    }
+   ],
+   "entries": [
+    {
+     "node": "AppVeyor",
+     "kind": "evento del repository",
+     "what": "Push to a followed branch or tag"
+    }
+   ],
+   "effects": [
+    {
+     "node": "AppVeyor",
+     "kind": "external message",
+     "what": "MSI packages kept as artifacts"
+    },
+    {
+     "node": "SignPath code signing service",
+     "kind": "external message",
+     "what": "signing requested for a tagged build"
+    },
+    {
+     "node": "AWS S3",
+     "kind": "external message",
+     "what": "built dependency archives cached"
+    }
+   ]
+  },
+  {
+   "name": "Weekly CodeQL analysis",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Github Actions",
+    "Build and release toolchain",
+    "GitHub CodeQL"
+   ],
+   "arrows": [
+    {
+     "from": "Github Actions",
+     "to": "Build and release toolchain",
+     "data": "instrumented build for the C++ analysis",
+     "kind": "chiama",
+     "cite": ".github/workflows/codeql.yml:94",
+     "has": "ninja -C _build"
+    },
+    {
+     "from": "Github Actions",
+     "to": "GitHub CodeQL",
+     "data": "analysis of the C++ and JavaScript sources",
+     "kind": "chiama",
+     "cite": ".github/workflows/codeql.yml:97",
+     "has": "github/codeql-action/analyze"
     }
    ],
    "entries": [
     {
      "node": "Github Actions",
-     "kind": "evento del repository",
-     "what": "Push or pull_request trigger on GitHub"
-    },
-    {
-     "node": "AppVeyor",
-     "kind": "evento del repository",
-     "what": "Branch push trigger on AppVeyor"
+     "kind": "orario",
+     "what": "Weekly cron of codeql.yml"
     }
    ],
    "effects": [
     {
-     "node": "Built web assets bundle",
+     "node": "GitHub CodeQL",
+     "kind": "external message",
+     "what": "code scanning results uploaded"
+    }
+   ]
+  },
+  {
+   "name": "Yearly copyright year update",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Github Actions"
+   ],
+   "arrows": [
+    {
+     "from": "Github Actions",
+     "to": "Github Actions",
+     "data": "copyright years replaced in the files and proposed as a pull request",
+     "kind": "trasforma",
+     "cite": ".github/workflows/update-copyright.yml:15",
+     "has": "action-update-license-year"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Github Actions",
+     "kind": "orario",
+     "what": "Cron of update-copyright.yml on January 1"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Github Actions",
+     "kind": "external message",
+     "what": "pull request with the new copyright year"
+    }
+   ]
+  },
+  {
+   "name": "MIME type table regeneration",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Developer",
+    "Build and release toolchain",
+    "jsDelivr"
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Build and release toolchain",
+     "data": "manual run of the generator script",
+     "kind": "attiva",
+     "cite": "libtransmission/mime-types.js:22",
+     "has": "async function main()"
+    },
+    {
+     "from": "Build and release toolchain",
+     "to": "jsDelivr",
+     "data": "download of the mime-db table",
+     "kind": "chiama",
+     "cite": "libtransmission/mime-types.js:23",
+     "has": "fetch(url)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Build and release toolchain",
+     "kind": "comando",
+     "what": "mime-types.js run by a developer"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Build and release toolchain",
      "kind": "state change",
-     "what": "binaries tested, MSI/tarball artifacts built, and generated Web UI assets checked or refreshed"
+     "what": "mime-types.h of the core library written again"
     }
    ]
   }
@@ -3550,6 +6665,11 @@
    "kind": "cmake-target"
   },
   {
+   "path": "po",
+   "manifest": "po/CMakeLists.txt",
+   "kind": "cmake-target"
+  },
+  {
    "path": "macosx",
    "manifest": "macosx/CMakeLists.txt",
    "kind": "cmake-target"
@@ -3562,6 +6682,11 @@
   {
    "path": "macosx/VDKQueue",
    "manifest": "macosx/VDKQueue/CMakeLists.txt",
+   "kind": "cmake-target"
+  },
+  {
+   "path": "dist/msi",
+   "manifest": "dist/msi/CMakeLists.txt",
    "kind": "cmake-target"
   },
   {
@@ -3619,12 +6744,16 @@
    "why": "Transifex translation tooling configuration and Git/formatter metadata."
   },
   {
-   "what": "Tracker favicon HTTP fetches in qt/FaviconCache.cc and gtk/FaviconCache.cc (via libtransmission-app/favicon-cache.h) are not broken out as a separate external service node",
-   "why": "Secondary cosmetic icon fetches cached under the client cache directory; core tracker communication is modeled via BitTorrent trackers."
-  },
-  {
    "what": "Optional sample email dispatch in extras/send-email-when-torrent-done.sh via external nail/SMTP is not modeled as an active runtime SMTP service node",
    "why": "Transmission itself has no built-in SMTP client; the shell script is an unconfigured example installed as documentation for User completion hook script."
+  },
+  {
+   "what": "Config directory lock, session id lock files, cookies.txt, dht.bootstrap, the optional daemon log file, and the browser cookies and localStorage of the Web interface are not separate nodes",
+   "why": "Small technical or display state with no flow of its own; each one is a store of graph.json and a member of the component that uses it."
+  },
+  {
+   "what": "No bundled client sends group_set, so the actor of the bandwidth group change is not shown",
+   "why": "The method exists only in the RPC server; the caller is a third-party RPC client outside the repository."
   }
  ]
 }

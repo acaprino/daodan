@@ -7,29 +7,35 @@ import { reconcileProfile } from '../src/profiles.ts';
 import { blockGroupOf, parseFlowDetail, parseFlowList } from '../src/projection.ts';
 import { FAILURE } from '../src/words.ts';
 import {
-  commandList, confirmBody, confirmedWords, draftOf, ENV_NAME_RE, ENV_NONE, ENV_USER, isReady, memoryField, removeBody, removedWords, runBody,
-  runOff, runWords, setBody, setWords, withMemory, workOf,
+  commandList, confirmBody, confirmedWords, draftOf, ENV_NAME_RE, ENV_NONE, ENV_USER, fileWords, fileWork, foreseeBody, isReady, memoryField, removeBody, removedWords, runBody,
+  runOff, runWords, setBody, setWords, unsentOf, withMemory, workOf,
 } from './commands.ts';
+import type { Changes } from './changes.ts';
 import type { CommandDraft, EnvDraft } from './commands.ts';
-import { behind, joined, NO_DIALOGUE } from './dialogue.ts';
+import { behind, joined, NO_DIALOGUE, secretAsk } from './dialogue.ts';
 import { groupKey, repliedWords, replyBody } from './egress.ts';
 import type { Reply } from './egress.ts';
-import { engineDestination, isAsking, isLocalHarness, needsEndpoint, NO_ENGINE } from './engine.ts';
-import { endName, graphKey, graphQuery, openWithout, rootOf, shownOpen, shownProfile } from './graph.ts';
+import { engineDestination, isAsking, isLocalHarness, needsEndpoint, NEW_PROFILE, NO_ENGINE, selectedAnalysisProfile } from './engine.ts';
+import { aroundOf, endName, graphKey, graphQuery, openWithout, rootOf, shownOpen, shownProfile } from './graph.ts';
 import type { Graph } from './graph.ts';
 import { firstStep, onPath, REPOSITORY, SHOWS_PREMAP } from './path.ts';
 import { accessible, preferredBranch, repositorySlug, urlError } from './repository.ts';
 import { confirmAnswersBody, confirmedAnswersWords, editBody, fieldKey, fieldQuery, objectQuery, pathError, recordEditBody, recordsQuery, releaseBody } from './project.ts';
 import type { Conflict, Field, FieldEntry, Keep, ObjectHistory, NetworkAnswer, Project, ProjectLogs, RecordKind, Records, Revision } from './project.ts';
+import type { Findings } from './problems.ts';
+import type { SecurityReport } from './security.ts';
 import { createServer } from './server.ts';
-import type { AppState, Checked, Command, CommandKind, Cursors, DialoguePage, Engine, EnvProfile, EventsFrame, HarnessCatalog, Host, HostGroup, ModelCatalog, RunEvent } from './server.ts';
+import type { AppState, Checked, Command, CommandKind, Cursors, DialoguePage, Engine, EnvProfile, EventsFrame, Foreseen, HarnessCatalog, Host, HostGroup, ModelCatalog, RunEvent } from './server.ts';
 import { ctx, isOpenedFile, ORPHAN_WRITES, slug, viewingPaths } from './snapshot.ts';
 import type { Asked, EngineDraft, EngineWork, Entry, PathPage, PathResult, PremapFound, Snapshot, Source, Symbols, Unlinked } from './snapshot.ts';
-import { readKept, STORAGE } from './storage.ts';
-import type { Kept, Place, Stage } from './storage.ts';
+import { OF_THE_RUN, readKept, STORAGE, VAULT_LATER } from './storage.ts';
+import type { CodeMode, Kept, Place, Stage } from './storage.ts';
+import { asksFirst, isShut } from './vault.ts';
+import type { VaultView } from './vault.ts';
 
 const RECONNECT_MS = 4000;  // a stream that said nothing is opened again after this
 const ANSWER_MS = 700;
+const FORESEE_MS = 300;  // after the last change of a command's choices, its starts are asked about
 const MAX_EVENTS = 1000;
 
 function parseJson<T>(raw: unknown): T | undefined {
@@ -57,28 +63,36 @@ export function createModel(host: Host) {
     graph: null, graphError: '', graphLoading: false,
     flows: [], flowsLoading: false, flowsError: '', activeFlowRef: null, activeFlow: null, flowLoading: false, flowEdge: null, flowWanted: false, codeAsked: 0,
     groupWanted: false,
-    engineFromStep: false, planGraph: false, pathPage: null, symbols: null, source: null, events: [],
-    engineDraft: null, engineSaid: '', engineTone: '', engineBusy: [], harnesses: null, models: null, question: '', asked: [],
+    engineFromStep: false, planGraph: false, pathPage: null, symbols: null, source: null, findings: null, findingsError: '', security: null, securityError: '', problem: '',
+    changes: null, changesError: '', changesLoading: false, changeBase: '', changeFile: '', changeReviewed: [], events: [],
+    engineDraft: null, engineSaid: '', engineSaidAt: 0, engineTone: '', engineBusy: [], analysisProfile: '', harnesses: null, models: null, question: '', asked: [],
     hostsReplying: null, dialogue: NO_DIALOGUE, dialogueBusy: '', project: null, projectError: '', fieldHistories: {}, objectHistories: {}, records: null, recordsError: '', recordKind: 'card', projectBusy: '', projectDialog: null, commandDraft: null, commandBusy: '',
-    commandPicks: {}, envDrafts: {}, memoryDraft: null,
+    commandPicks: {}, envDrafts: {}, unsentStarts: {}, memoryDraft: null, vaultView: null, vaultBusy: false, vaultError: '',
   };
   const listeners = new Set<() => void>();
   // What no screen draws: which run and groups the last answers are of, the question whose answer is awaited, the check and the
   // choice in course, and where the stream arrived.
-  let graphRun = '', graphAsked = 0;
+  let graphRun = '', graphAsked = 0, changesRun = '', changesAsked = 0;
   // The records asked and not answered yet: their run, head and kind; an answer for other ones is dropped (`loadRecords`).
   let recordsAsked = '';
-  let dialogueAsked = false;  // the conversation is being read: one reading at a time
+  let dialogueRead: Promise<void> | undefined;  // the conversation is being read: one reading at a time, which who asks meanwhile waits for
   let flowsRun = '', flowsAsked = 0, flowsFailed = '', flowDetailKey = '', flowDetailAsked = 0;
   let generation = 0, choosing = false, modelsAsked = 0;
   let eventsRun = '', cursors: Cursors = { after: 0, pipeline_after: 0, pulse_after: 0 };
   let activeSource: EventSource | null = null;
   let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
   let observing = false;
+  let foreseeTimer: ReturnType<typeof setTimeout> | undefined, foreseeAsked = 0;
+  let vaultWaited: ((open: boolean) => void) | undefined;  // what needs the vault goes on once its window closes
 
-  function save() { try { host.storage().setItem(STORAGE, JSON.stringify(now.kept)); } catch { storageAvailable = false; } }
+  // Nothing of a protected file is written in the clear: where the person was in it, and what asked in it, stay in the page's memory.
+  function save() {
+    const kept = ctx(now)?.protected ? { ...now.kept, ...OF_THE_RUN, requestsClosed: [] } : now.kept;
+    try { host.storage().setItem(STORAGE, JSON.stringify(kept)); } catch { storageAvailable = false; }
+  }
   function set(patch: Partial<Snapshot>) {
-    now = { ...now, ...patch };
+    // The same words said twice are two outcomes of the engine's form: the count tells them apart.
+    now = { ...now, ...patch, ...(patch.engineSaid && { engineSaidAt: now.engineSaidAt + 1 }) };
     if (patch.kept) save();
     for (const listener of [...listeners]) listener();
   }
@@ -151,15 +165,23 @@ export function createModel(host: Host) {
     const grown = before !== null && c !== null && ctx({ server: before })?.run_id === c.run_id && (found.run?.plan?.steps ?? []).some(step =>
       (step.state === 'done' || step.state === 'skipped') && was.get(step.id) !== step.state);
     const patch: { -readonly [K in keyof Snapshot]?: Snapshot[K] } = { server: found, serverError: '' };
+    // The window of the vault opens with the page, unless the person put it off, and follows a vault opened elsewhere: in the conversation, or with a copied file.
+    if (found.vault && (before === null ? asksFirst(found.vault) && !vaultPutOff() : now.vaultView !== null && now.vaultView !== 'restart' && !now.vaultBusy)) patch.vaultView = found.vault.state;
     let kept = now.kept, ready = false;
     if (now.engineDraft === null) patch.engineDraft = { ...found.engine, api_key: '' };
+    if (Array.isArray(found.engine?.profiles)) {
+      const nextProfile = selectedAnalysisProfile({ server: found, analysisProfile: now.analysisProfile });
+      if (nextProfile !== now.analysisProfile) patch.analysisProfile = nextProfile;
+    }
     if (kept.runId !== (c?.run_id ?? '')) Object.assign(patch, dropRun());
     const first = firstStep({ server: found });  // the first step of the plan, once the state has one
     if (c && kept.runId !== c.run_id) {  // what the browser kept belongs to another run
       kept = { ...kept, analysisStage: kept.runId && kept.analysisStage !== REPOSITORY ? first ?? REPOSITORY : kept.analysisStage,
-        runId: c.run_id, treeSelected: '', treeOpen: {}, chosen: {}, graphSearch: '', graphRoot: '', graphOpen: [], graphProfile: null, codeFile: '', codeLine: 0 };
+        runId: c.run_id, ...OF_THE_RUN, graphDepth: kept.graphDepth === 'near' ? 'all' : kept.graphDepth };  // no part of a graph nobody asked it of
     }
-    if (!c && kept.runId) kept = { ...kept, runId: '', codeFile: '', codeLine: 0 };
+    if (!c && kept.runId) kept = { ...kept, runId: '', ...OF_THE_RUN };
+    // What asked in a protected file names its hosts and its commands: once the file is no longer in view `save` writes what is kept.
+    if (before && ctx({ server: before })?.protected && ctx({ server: before })?.run_id !== c?.run_id) kept = { ...kept, requestsClosed: [] };
     if (now.selecting && !choosing && found.job?.state !== 'preparing') {  // until the choice is answered, a frame is of what was before it
       patch.selecting = false;
       if (c && found.job?.state === 'ready') {
@@ -171,10 +193,12 @@ export function createModel(host: Host) {
     const recorded = before !== null && found.project?.state === 'done' && found.project.rev !== before.project?.rev;  // a new analysis
     if (kept !== now.kept) patch.kept = kept;
     set(patch);
+    if ((runOff(before) && !runOff(found) || isShut(before?.vault) && !isShut(found.vault))
+      && Object.keys({ ...now.commandPicks, ...now.envDrafts }).length) foreseeSoon();  // the list is of another plan, or has the values of the vault
     void loadDialogue();
     if (ready && c) say(`Contesto pronto: ${slug(c)} · ${c.branch}`);
     if (grown) {
-      for (const page of [premapPage, entriesPage, unlinkedPage]) page.stale();
+      for (const page of [premapPage, entriesPage, unlinkedPage, securityPage]) page.stale();
       flowsRun = '';
       flowDetailKey = '';
     }
@@ -231,6 +255,11 @@ export function createModel(host: Host) {
     if (viewingPaths(now) && !now.pathPage) loadPathPage();
     const stage = now.kept.analysisStage;
     if (SHOWS_PREMAP.includes(stage) || (c && !isOpenedFile(now) && ['overview', 'code', 'graph'].includes(now.kept.screen))) premapPage.load();  // the graph's ways into the code ask which files are read
+    if (c && !isOpenedFile(now)) {  // the sidebar counts the problems on every screen
+      findingsPage.load();
+      if (over('check_dependencies')) securityPage.load();
+      if (now.kept.screen === 'code' && now.kept.codeMode === 'changes') loadChanges();
+    }
     if (stage === 'find_entry_points' && over(stage)) entriesPage.load();
     if (stage === 'link_calls' && now.server?.links?.state === 'done') unlinkedPage.load();
   }
@@ -249,14 +278,19 @@ export function createModel(host: Host) {
     graphRun = '';
     flowsRun = '';
     flowDetailKey = '';
-    for (const page of [premapPage, entriesPage, unlinkedPage]) page.drop();
+    for (const page of [premapPage, entriesPage, unlinkedPage, findingsPage, securityPage]) page.drop();
+    changesRun = '';
+    changesAsked += 1;
     graphAsked += 1;
     flowsAsked += 1;
     flowDetailAsked += 1;
     recordsAsked = '';
+    foreseeAsked += 1;
     return { premap: null, premapError: '', entries: null, entriesError: '', unlinked: null, unlinkedError: '', graph: null, graphError: '',
       graphLoading: false, flows: [], flowsLoading: false, flowsError: '', activeFlowRef: null, activeFlow: null, flowLoading: false, flowEdge: null,
-      flowWanted: false, planGraph: false, symbols: null, source: null, asked: [], project: null, projectError: '', fieldHistories: {}, objectHistories: {}, records: null, recordsError: '', commandPicks: {}, envDrafts: {}, memoryDraft: null };
+      flowWanted: false, planGraph: false, symbols: null, source: null, findings: null, findingsError: '', security: null, securityError: '', problem: '',
+      changes: null, changesError: '', changesLoading: false, changeBase: '', changeFile: '', changeReviewed: [], asked: [], project: null, projectError: '', fieldHistories: {}, objectHistories: {}, records: null, recordsError: '', commandPicks: {}, envDrafts: {}, unsentStarts: {}, memoryDraft: null,
+      dialogue: NO_DIALOGUE };
   }
 
   // What the page of a step reads of the run, once; read again when a step of it ends, and what is in sight stays meanwhile.
@@ -286,6 +320,35 @@ export function createModel(host: Host) {
     found => ({ premap: { ...found, dependencies: found.units.flatMap(u => u.dependencies.map(d => ({ ...d, unit: u.name }))) } }), premapError => ({ premapError }));
   const entriesPage = reader<{ entries: Entry[] }>('/api/app/entries', ({ entries }) => ({ entries }), entriesError => ({ entriesError }));
   const unlinkedPage = reader<Unlinked>('/api/app/unlinked', unlinked => ({ unlinked }), unlinkedError => ({ unlinkedError }));
+  const findingsPage = reader<Findings>('/api/findings', findings => ({ findings }), findingsError => ({ findingsError }));
+  const securityPage = reader<SecurityReport>('/api/app/security', security => ({ security }), securityError => ({ securityError }));
+
+  // The comparison with the commit chosen, once for each: another one asked meanwhile takes its place.
+  async function loadChanges(): Promise<void> {
+    const run = ctx(now)?.run_id, key = `${run} ${now.changeBase}`;
+    if (!run || changesRun === key) return;
+    changesRun = key;
+    const mine = ++changesAsked, wanted = () => mine === changesAsked;
+    set({ changesLoading: true, changesError: '' });
+    const query = now.changeBase ? `?${new URLSearchParams({ base: now.changeBase })}` : '';
+    try {
+      const changes = await whenFree(() => get<Changes>(`/api/app/changes${query}`), sayBusy, wanted);
+      if (changes && wanted()) set({ changes, changesLoading: false });
+    } catch (error) {
+      if (wanted()) set({ changesLoading: false, changesError: causeOf(error) });
+    }
+  }
+  function compareWith(changeBase: string) {
+    set({ changeBase, changeFile: '', changeReviewed: [] });
+    loadChanges();
+  }
+  // What the code screen lists. The problems are read again each time they are opened: a review can have ended meanwhile.
+  function showCode(codeMode: CodeMode) {
+    if (codeMode === 'problems') findingsPage.stale();
+    keep({ codeMode });
+    if (now.kept.screen !== 'code') navigate('code');
+    else loadViews();
+  }
 
   async function loadGraph(): Promise<void> {
     const run = ctx(now)?.run_id;
@@ -545,13 +608,20 @@ export function createModel(host: Host) {
   }
   const openProjectDialog = (which: 'open' | 'save' = 'open') => set({ projectDialog: which });
   const closeProjectDialog = () => set({ projectDialog: null });
-  function applyOpened(answer: { state?: AppState } | undefined) {
+  // What an opening answers: the file, shown, or one that waits for its password, which its window asks for (`LockedFile`).
+  function applyOpened(answer: { state?: AppState } | undefined, done: string) {
+    if (answer?.state?.locked_file) {
+      set({ projectBusy: '', projectDialog: null });  // one window at a time
+      applyState(answer.state);
+      return;
+    }
     graphRun = '';
     graphAsked += 1;
     set({ projectBusy: '', graphLoading: false });
     if (answer?.state) applyState(answer.state);
     if (isOpenedFile(now)) navigate('overview');
     if (graphRun === '' && !now.graphLoading) loadGraph();
+    say(done);
   }
   // A project file opened by path or chosen from the disk: always reload graph/history, and show the overview when opened directly.
   async function openProject(path: string): Promise<boolean> {
@@ -560,8 +630,7 @@ export function createModel(host: Host) {
     set({ projectBusy: 'open' });
     try {
       const answer = await post<{ state?: AppState }>('/api/app/project/open', { path: path.trim() });
-      applyOpened(answer);
-      say('File di progetto aperto: le sue modifiche sono nella cronologia.');
+      applyOpened(answer, 'File di progetto aperto: le sue modifiche sono nella cronologia.');
       return true;
     } catch (error) {
       set({ projectBusy: '' });
@@ -575,17 +644,32 @@ export function createModel(host: Host) {
     try {
       const query = new URLSearchParams({ name: file.name });
       const answer = await upload<{ state?: AppState }>(`/api/app/project/upload?${query}`, file);
-      applyOpened(answer);
-      say(`File di progetto aperto: ${file.name}.`);
+      applyOpened(answer, `File di progetto aperto: ${file.name}.`);
       return true;
     } catch (error) {
       set({ projectBusy: '' });
       throw error;
     }
   }
-  async function saveProject(path: string): Promise<boolean> {
+  // The password of the file that waits for it: answers why it does not open, or nothing. `leaveFile`: the file stays closed.
+  async function unlockFile(password: string): Promise<string> {
+    const file = now.server?.locked_file;
+    if (!file || now.projectBusy) return '';
+    set({ projectBusy: 'unlock' });
+    try {
+      applyOpened({ state: await post<AppState>('/api/app/project/unlock', { password }) }, `File di progetto aperto: ${file}.`);
+      return '';
+    } catch (error) {
+      set({ projectBusy: '' });
+      return causeOf(error);
+    }
+  }
+  const leaveFile = () => act('/api/app/project/unlock', { forget: true });
+  // A protected copy without a password of its own has the one of the file shown.
+  async function saveProject(path: string, protect: boolean, password: string): Promise<boolean> {
     if (pathError(path)) { say(pathError(path), 'error'); return false; }
-    return projectWork('save', '/api/app/project/save', { path: path.trim() }, `Copia del file di progetto salvata in ${path.trim()}.`);
+    return projectWork('save', '/api/app/project/save', { path: path.trim(), protect, ...(protect && password && { password }) },
+      protect ? `Copia protetta da password salvata in ${path.trim()}.` : `Copia del file di progetto salvata in ${path.trim()}.`);
   }
 
   // -- the repository ----------------------------------------------------------------------------------------------
@@ -611,15 +695,22 @@ export function createModel(host: Host) {
     }
   }
 
-  // What an analysis that starts is told of its dynamic step: nothing, so it runs, or that the person turned it off.
+  // What an analysis that starts is told of its dynamic step and chosen AI profile.
   const dynamicOff = () => (now.kept.dynamicStep ? {} : { run_commands: 'none' });
+  const profileChoice = () => {
+    if (!Array.isArray(now.server?.engine?.profiles)) return {};
+    const profile = selectedAnalysisProfile(now);
+    return profile ? { profile } : {};
+  };
+  const pickAnalysisProfile = (analysisProfile: string) => set({ analysisProfile, selectError: '' });
   async function selectRepository(): Promise<void> {
     if (!accessible(now) || now.selecting) return;
     choosing = true;
     set({ selecting: true, selectError: '' });  // before the request: a second press asks nothing
     try {
-      const server = await post<AppState>('/api/app/select', { url: now.checkedUrl, branch: now.branch, ...dynamicOff() });
+      const server = await post<AppState>('/api/app/select', { url: now.checkedUrl, branch: now.branch, ...profileChoice(), ...dynamicOff() });
       set({ server, ...dropRun() });
+      void loadDialogue();
     } catch (error) {
       set({ selecting: false, selectError: causeOf(error) });
     }
@@ -679,6 +770,7 @@ export function createModel(host: Host) {
     }
   }
   function navigate(screen: Place) {
+    if (screen === 'overview') findingsPage.stale();
     set({ kept: { ...now.kept, screen }, groupWanted: false, engineFromStep: false });
     loadViews();  // the graph screen draws its level, the analysis the first one
     settle();
@@ -700,23 +792,23 @@ export function createModel(host: Host) {
   }
   const togglePlanGraph = () => setPlanGraph(now.kept.screen !== 'analysis' ? true : !now.planGraph);
   // A group chosen on the graph screen, which shows its details.
-  const chosen = (graphRoot: string, graphOpen = now.kept.graphOpen) => set({ kept: { ...now.kept, graphRoot, graphOpen }, groupWanted: true });
+  const chosen = (graphRoot: string, graphOpen = now.kept.graphOpen) => set({ kept: { ...now.kept, graphRoot, graphAround: aroundOf(graphRoot), graphOpen }, groupWanted: true });
   function openGroup(id: string) {
     const nextOpen = [...new Set([...now.kept.graphOpen, id])];
     // Expanding a `more:` block adds children inside the already-open parent group without changing root or opening an inspector.
-    if (blockGroupOf(id) !== null) set({ kept: { ...now.kept, graphOpen: nextOpen }, flowEdge: null });
-    else set({ kept: { ...now.kept, graphRoot: id, graphOpen: nextOpen }, groupWanted: true, flowEdge: null });
+    if (blockGroupOf(id) !== null) set({ kept: { ...now.kept, graphAround: aroundOf(id), graphOpen: nextOpen }, flowEdge: null });
+    else set({ kept: { ...now.kept, graphRoot: id, graphAround: aroundOf(id), graphOpen: nextOpen }, groupWanted: true, flowEdge: null });
     loadGraph();
     if (now.activeFlowRef !== null) loadFlowDetail(now.activeFlowRef);
   }
   function closeGroup(id: string) {  // the group closed is chosen again
-    set({ kept: { ...now.kept, graphRoot: id, graphOpen: openWithout(now.kept.graphOpen, now.graph, id) }, groupWanted: true, flowEdge: null });
+    set({ kept: { ...now.kept, graphRoot: id, graphAround: aroundOf(id), graphOpen: openWithout(now.kept.graphOpen, now.graph, id) }, groupWanted: true, flowEdge: null });
     loadGraph();
     if (now.activeFlowRef !== null) loadFlowDetail(now.activeFlowRef);
   }
   const toggleGroup = (id: string) => (now.graph?.open.some(group => group.id === id) ? closeGroup : openGroup)(id);  // by what is drawn
   function showNode(graphRoot: string) {  // from another screen: the node and what is next to it, and the narrowing said
-    keep({ graphList: false, graphRoot, graphOpen: [], graphDepth: '1', graphSearch: '' });
+    keep({ graphList: false, graphRoot, graphAround: aroundOf(graphRoot), graphOpen: [], graphDepth: '1', graphSearch: '' });
     navigate('graph');
     set({ groupWanted: true });
     const name = now.graph?.nodes.find(node => node.id === graphRoot)?.name;
@@ -769,19 +861,24 @@ export function createModel(host: Host) {
     const harnessExe = local ? (draft.harness_exe ?? '').trim() : '';
     const harnessRoot = local ? (draft.harness_root ?? '').trim() : '';
     const harnessTarget = local ? (draft.harness_target ?? '').trim() : '';
+    const endpointProfile = endpoint ? (draft.endpoint ?? '').trim() : '';
+    const profileId = draft.profile_id === NEW_PROFILE ? 'new' : (draft.profile_id ?? '').trim();
+    const profileLabel = (draft.profile_label ?? '').trim();
     return {
       engine,
-      ...(endpoint ? { base_url: (draft.base_url ?? '').trim() } : {}),
+      ...(profileId ? { profile_id: profileId } : {}),
+      ...(profileLabel || (saved?.profile_label && draft.profile_label !== undefined) ? { profile_label: profileLabel } : {}),
+      ...(endpoint ? (endpointProfile ? { endpoint: endpointProfile } : { base_url: (draft.base_url ?? '').trim() }) : {}),
       model: (draft.model ?? '').trim(),
-      ...(endpoint && protocol !== savedProtocol ? { protocol } : {}),
+      ...(endpoint && !endpointProfile && protocol !== savedProtocol ? { protocol } : {}),
       ...(effort || saved?.effort ? { effort } : {}),
       ...(harnessExe || saved?.harness_exe ? { harness_exe: harnessExe } : {}),
       ...(harnessRoot || saved?.harness_root ? { harness_root: harnessRoot } : {}),
       ...(harnessTarget || saved?.harness_target ? { harness_target: harnessTarget } : {}),
-      ...(key ? { api_key: key } : {}),
+      ...(key && !endpointProfile ? { api_key: key } : {}),
     };
   }
-  const MODEL_KEYS: readonly (keyof EngineDraft)[] = ['engine', 'base_url', 'protocol', 'api_key', 'harness_target', 'harness_exe', 'harness_root'];
+  const MODEL_KEYS: readonly (keyof EngineDraft)[] = ['engine', 'endpoint', 'base_url', 'protocol', 'api_key', 'harness_target', 'harness_exe', 'harness_root'];
   const editEngine = (patch: Partial<EngineDraft>) => {
     const resetsModels = MODEL_KEYS.some(field => field in patch);
     if (resetsModels) modelsAsked += 1;
@@ -791,7 +888,10 @@ export function createModel(host: Host) {
     });
   };
   // Before the first frame there is no state to put it in: the engine comes with the frame.
-  const withEngine = (engine: Engine): Partial<Snapshot> => (now.server ? { server: { ...now.server, engine } } : {});
+  const withEngine = (engine: Engine): Partial<Snapshot> => ({
+    ...(now.server ? { server: { ...now.server, engine } } : {}),
+    ...(engine.active_profile ? { analysisProfile: engine.active_profile } : Array.isArray(engine.profiles) && !engine.engine ? { analysisProfile: '' } : {}),
+  });
 
   // What the form asks, one of each at a time: a busy button's press, from the keyboard, does nothing. What came of it is said.
   async function engineWork(work: EngineWork, run: () => Promise<Partial<Snapshot>>): Promise<void> {
@@ -810,6 +910,59 @@ export function createModel(host: Host) {
         engineSaid: 'Motore salvato. Le modifiche successive sono ancora da salvare.', engineTone: '' };
     }
     return { ...withEngine(described), engineDraft: { ...described, api_key: '' }, engineSaid: 'Motore salvato.', engineTone: 'good' };
+  });
+  const startNewProfile = () => {
+    modelsAsked += 1;
+    set({
+      engineDraft: {
+        ...(now.server?.engine ?? {}),
+        profile_id: NEW_PROFILE,
+        profile_label: '',
+        engine: 'remote',
+        endpoint: '',
+        base_url: 'https://api.openai.com/v1',
+        protocol: 'openai-chat',
+        model: '',
+        effort: '',
+        harness_target: '',
+        harness_exe: '',
+        harness_root: '',
+        api_key: '',
+      },
+      models: null,
+      engineSaid: 'Nuovo profilo: scegli il motore, assegna un nome e premi Salva.',
+      engineTone: '',
+    });
+  };
+  const selectEngineProfile = (profileId: string) => {
+    if (profileId === NEW_PROFILE) {
+      startNewProfile();
+      return Promise.resolve();
+    }
+    return engineWork('profile', async () => {
+      modelsAsked += 1;
+      const described = await post<Engine>('/api/app/engine', { select_profile: profileId });
+      return {
+        ...withEngine(described),
+        models: null,
+        engineDraft: { ...described, api_key: '' },
+        engineSaid: `Profilo attivo: ${described.profile_label || profileId}.`,
+        engineTone: 'good',
+      };
+    });
+  };
+  const deleteEngineProfile = (profileId?: string) => engineWork('profile', async () => {
+    const target = profileId ?? now.engineDraft?.profile_id ?? now.server?.engine?.active_profile ?? '';
+    if (!target || target === NEW_PROFILE) return {};
+    modelsAsked += 1;
+    const described = await post<Engine>('/api/app/engine', { delete_profile: target });
+    return {
+      ...withEngine(described),
+      models: null,
+      engineDraft: { ...described, api_key: '' },
+      engineSaid: 'Profilo eliminato.',
+      engineTone: 'good',
+    };
   });
   const forgetKey = () => engineWork('forget', async () => {
     const described = await post<Engine>('/api/app/engine', { api_key: '' });
@@ -910,27 +1063,38 @@ export function createModel(host: Host) {
   // -- the conversation of the UI exploration ----------------------------------------------------------------------------
 
   // What the exploration said since the last reading, read when the state says there is more or a request changed; one reading at a
-  // time, and again if the state moved meanwhile. A refusal is said once and asked again with the next state.
-  async function loadDialogue(): Promise<void> {
-    const wanted = behind(now.dialogue, now.server?.dialogue);
-    if (!wanted || dialogueAsked) return;
-    dialogueAsked = true;
+  // time, which goes on while the state moves meanwhile. A refusal is said once and asked again with the next state.
+  const unread = () => behind(now.dialogue, now.server?.dialogue);
+  function loadDialogue(): Promise<void> {
+    if (!dialogueRead && unread()) dialogueRead = readDialogue();
+    return dialogueRead ?? Promise.resolve();
+  }
+  async function readDialogue(): Promise<void> {
     try {
-      set({ dialogue: joined(now.dialogue, await get<DialoguePage>(`/api/app/dialogue?after=${wanted.after}`)) });
+      for (let wanted = unread(); wanted; wanted = unread()) {
+        const run = ctx(now)?.run_id;
+        const page = await get<DialoguePage>(`/api/app/dialogue?after=${wanted.after}`);
+        // Asked for a conversation no longer in view, or no longer from there: dropped, as the answers for another run are.
+        // The run too: the conversation of the project that took its place is read from the same place, its start.
+        if (unread()?.after === wanted.after && ctx(now)?.run_id === run) set({ dialogue: joined(now.dialogue, page) });
+      }
     } catch (error) {
       say(causeOf(error), 'error');
-      return;
-    } finally {
-      dialogueAsked = false;
     }
-    return loadDialogue();
+    dialogueRead = undefined;
   }
   // The person's answer to a request of the exploration (`value` null: no answer), or what they write to it; one at a time.
+  // What they write is kept as written: while a secret is asked it is not sent, since the value belongs in the field that hides it.
   async function tellExplorer(body: { ask: string; value: string | null } | { say: string }): Promise<boolean> {
     if (now.dialogueBusy) return false;
+    if ('say' in body && secretAsk(now.dialogue)) {
+      say('Scrivi il valore nel campo che lo nasconde: qui resterebbe leggibile.', 'error');
+      return false;
+    }
     set({ dialogueBusy: 'ask' in body ? body.ask : 'say' });
     try {
       applyState(await post<AppState>('/api/app/dialogue', body));
+      await loadDialogue();  // until the conversation says the request is settled, its card is still there: busy, it sends nothing twice
       return true;
     } catch (error) {
       say(causeOf(error), 'error');
@@ -970,7 +1134,7 @@ export function createModel(host: Host) {
     if (now.commandBusy) return false;
     set({ commandBusy: work });
     try {
-      const found = await post<AppState>(path, body);
+      const found = await (body instanceof Blob ? upload<AppState>(path, body) : post<AppState>(path, body));
       set({ commandBusy: '' });
       applyState(found);
       say(done);
@@ -989,18 +1153,49 @@ export function createModel(host: Host) {
   }
   const confirmCommand = (command: Command) => commandWork(workOf('confirm', command), confirmBody(command, ctx(now)?.run_id), confirmedWords(command));
   const removeCommand = (command: Command) => commandWork(workOf('remove', command), removeBody(command), removedWords(command));
+  // A file of a start: kept in the vault as soon as it is chosen, or forgotten. What is picked and not sent is asked about again.
+  async function setStartFile(root: string, path: string, file: File | null): Promise<boolean> {
+    if (!await vaultOpened()) return false;
+    const kept = await (file
+      ? commandWork(fileWork(root, path), file, fileWords(path, true), `/api/app/start-file?${new URLSearchParams({ root, path })}`)
+      : commandWork(fileWork(root, path), { root, path }, fileWords(path, false), '/api/app/start-file/remove'));
+    if (kept && Object.keys(now.unsentStarts).length) foreseeSoon();
+    return kept;
+  }
   // The list of the commands to run: «Avvia» keeps the picks on the server and starts the analysis again (`app.run`); they stay in
   // view, since the state marks the command chosen in a slot but not a slot chosen empty. The preselection is sent as the server knows
   // it, and the picks go. Nothing is sent while the analysis runs.
-  const pickCommand = (slot: string, value: string) => set({ commandPicks: { ...now.commandPicks, [slot]: value } });
-  const editEnvDraft = (slot: string, update: (current: EnvDraft) => EnvDraft) =>
+  const pickCommand = (slot: string, value: string) => {
+    set({ commandPicks: { ...now.commandPicks, [slot]: value } });
+    foreseeSoon();
+  };
+  const typeEnvDraft = (slot: string, update: (current: EnvDraft) => EnvDraft) =>
     set({ envDrafts: { ...now.envDrafts, [slot]: update(now.envDrafts[slot] ?? {}) } });
+  const editEnvDraft = (slot: string, update: (current: EnvDraft) => EnvDraft) => {
+    typeEnvDraft(slot, update);
+    foreseeSoon();
+  };
+  // What is typed is asked about once its field is left: the words above it would move it under the person's hands.
+  const leaveField = (slot: string) => { if (slot in now.envDrafts) foreseeSoon(); };
+  // Whether the starts have all they need with what the person picked and typed and did not send: the server says it, and only the names of
+  // the values leave the page. Where it cannot answer, the starts show no state.
+  function foreseeSoon() {
+    clearTimeout(foreseeTimer);
+    const mine = ++foreseeAsked;
+    foreseeTimer = setTimeout(async () => {
+      if (mine !== foreseeAsked) return;
+      const groups = listed();
+      const answer = runOff(now.server) ? null : await post<Foreseen>('/api/app/foresee', foreseeBody(groups, now.envDrafts)).catch(() => null);
+      if (mine === foreseeAsked) set({ unsentStarts: unsentOf(groups, answer) });
+    }, FORESEE_MS);
+  }
+  const listed = () => commandList(now.server?.run?.plan, now.commandPicks, now.envDrafts);
   const pickEnvProfile = (slot: string, profile: EnvProfile) =>
     editEnvDraft(slot, current => ({ ...current, profile, vars: {} }));
   const pickEnvVar = (slot: string, name: string, value: string) =>
     editEnvDraft(slot, current => ({ ...current, vars: { ...current.vars, [name]: value === ENV_NONE ? null : value } }));
   const editEnvValue = (slot: string, name: string, value: string) =>
-    editEnvDraft(slot, current => ({
+    typeEnvDraft(slot, current => ({
       ...current,
       vars: { ...current.vars, [name]: ENV_USER },
       customValues: { ...current.customValues, [name]: value },
@@ -1015,17 +1210,23 @@ export function createModel(host: Host) {
       customValues: { ...current.customValues, [name]: value },
     }));
   };
+  const editPort = (slot: string, pick: string, value: string) => typeEnvDraft(slot, current => ({ ...current, port: { pick, value } }));
   const toggleCiStep = (slot: string, declaredIn: string, active: boolean) =>
     editEnvDraft(slot, current => ({ ...current, ciSteps: { ...current.ciSteps, [declaredIn]: active } }));
   const editMemory = (text: string) => set({ memoryDraft: text });
-  async function runCommands(enabled: boolean): Promise<void> {
+  async function runCommands(enabled: boolean): Promise<void | false> {
     if (runOff(now.server)) return;
     const memory = memoryField(now.server?.run?.plan, now.memoryDraft);
     if (memory.error) return;  // the field says what is wrong: nothing starts
-    const body = enabled ? runBody(commandList(now.server?.run?.plan, now.commandPicks, now.envDrafts), now.envDrafts) : { enabled: false };
+    if (enabled && listed().some(group => group.slots.some(slot => slot.port?.error))) return;  // the same
+    if (enabled && runBody(listed(), now.envDrafts).env_values && !await vaultOpened()) return false;
+    const body = enabled ? runBody(listed(), now.envDrafts) : { enabled: false };  // the list as the open vault makes it
     const done = await commandWork(enabled ? 'run' : 'skip', withMemory(body, memory), runWords(enabled), '/api/app/run');
     if (done) set({ memoryDraft: null });
-    if (done && !enabled) set({ commandPicks: {}, envDrafts: {} });
+    if (done && !enabled) {
+      foreseeAsked += 1;
+      set({ commandPicks: {}, envDrafts: {}, unsentStarts: {} });
+    }
     else if (done) {
       // Clear typed custom values from memory once accepted by the server; keep source selections visible.
       const kept = Object.fromEntries(Object.entries(now.envDrafts).map(([key, draft]) => {
@@ -1036,12 +1237,48 @@ export function createModel(host: Host) {
     }
   }
 
+  // -- the vault of what the person gives --------------------------------------------------------------------------------
+
+  const showVault = (view: VaultView | null = now.server?.vault?.state ?? null) => set({ vaultView: view, vaultError: '' });
+  // «Più tardi» lasts as long as this run of the server: the page is loaded again at each return from the map, and does not ask by itself twice.
+  function vaultPutOff() { try { return host.session().getItem(VAULT_LATER) === host.token; } catch { return false; } }
+  function hideVault() {
+    if (now.vaultBusy) return;
+    if (isShut(now.server?.vault)) { try { host.session().setItem(VAULT_LATER, host.token); } catch { /* refused: the window opens with the page again */ } }
+    showVault(null);
+    vaultWaited?.(!isShut(now.server?.vault));
+    vaultWaited = undefined;
+  }
+  // Whether what the person gives can be kept: at once where the vault is open, else when they close its window.
+  function vaultOpened(): Promise<boolean> {
+    if (!isShut(now.server?.vault)) return Promise.resolve(true);
+    showVault();
+    vaultWaited?.(false);
+    return new Promise(resolve => { vaultWaited = resolve; });
+  }
+  // The window goes as it is, or shows what comes next, before the state the server answers with.
+  async function vaultWork(body: { password: string } | { restart: true }, next: VaultView | null): Promise<void> {
+    if (now.vaultBusy) return;
+    set({ vaultBusy: true, vaultError: '' });
+    try {
+      const found = await post<AppState>('/api/app/vault', body);
+      set({ vaultBusy: false, vaultView: next });
+      applyState(found);
+      if (next === null) hideVault();
+    } catch (error) {
+      set({ vaultBusy: false, vaultError: causeOf(error) });
+    }
+  }
+  // Its password opens the vault, or makes it; where it is lost, the vault is set aside for an empty one, whose password is asked next.
+  const openVault = (password: string) => vaultWork({ password }, null);
+  const restartVault = () => vaultWork({ restart: true }, 'none');
+
   // The server's answer to these is its new state.
   const act = (path: string, body: unknown = {}) => post<AppState>(path, body).then(applyState).catch(error => say(causeOf(error), 'error'));
   async function analyseAgain(): Promise<void> {
     if (now.retrying) return;
     set({ retrying: true });
-    try { await act('/api/app/retry', dynamicOff()); } finally { set({ retrying: false }); }
+    try { await act('/api/app/retry', { ...profileChoice(), ...dynamicOff() }); } finally { set({ retrying: false }); }
   }
   async function askSource(file: string): Promise<void> {
     const asked: Source = { file, loading: true };
@@ -1062,6 +1299,7 @@ export function createModel(host: Host) {
     set({ codeAsked: now.codeAsked + 1 });
   }
   function openCode(codeFile: string, codeLine = 0) {
+    keep({ codeMode: 'files' });
     readAt(codeFile, codeLine);
     navigate('code');
   }
@@ -1084,8 +1322,13 @@ export function createModel(host: Host) {
     keep: choose, navigate, chooseEngine, selectStage, setPlanGraph, togglePlanGraph,
     explorerUrl: () => `/?${new URLSearchParams({ token: host.token, run: ctx(now)?.run_id ?? '' })}`,
     markUrl: (mark: string | null | undefined) => markAddress('/api/app/mark', mark, host.token),
-    setRepositoryUrl, verifyRepositoryUrl, selectRepository, setBranch: (branch: string) => set({ branch }),
-    recheckSecurity: () => get<import('./security.ts').SecurityReport>('/api/app/security'),
+    setRepositoryUrl, verifyRepositoryUrl, selectRepository, pickAnalysisProfile, setBranch: (branch: string) => set({ branch }),
+    recheckSecurity: () => get<SecurityReport>('/api/app/security'),
+    showCode, compareWith, retryChanges() { changesRun = ''; loadChanges(); },
+    refreshProblems() { findingsPage.stale(); securityPage.stale(); loadViews(); },
+    showChange: (changeFile: string) => set({ changeFile }), setReviewed: (changeReviewed: readonly string[]) => set({ changeReviewed }),
+    // A problem chosen: its file is read at its line, or none is where it names none.
+    showProblem(problem: string, file: string, line: number) { set({ problem }); readAt(file, line); },
     retryPremap() { premapPage.load(); }, retryEntries() { entriesPage.load(); }, retryUnlinked() { unlinkedPage.load(); },
     retryGraph() { graphRun = ''; set({ graphError: '' }); loadGraph(); },
     selectNode: (id: string) => chosen(id), groupShown: () => set({ groupWanted: false }), flowShown: () => set({ flowWanted: false }), openGroup, closeGroup, toggleGroup,
@@ -1094,10 +1337,11 @@ export function createModel(host: Host) {
     loadSymbols, retrySymbols: askSymbols, loadSource, retrySource: askSource, readAt, openCode,
     openPaths, nextPaths, previousPaths, listPaths, retryPaths,
     analyseAgain, findLinks: () => act('/api/app/link'),
-    editEngine, saveEngine, probeEngine, forgetKey, loadHarnesses, loadModels, setQuestion: (question: string) => set({ question }), ask, stopAsk,
+    editEngine, saveEngine, startNewProfile, selectEngineProfile, deleteEngineProfile, probeEngine, forgetKey, loadHarnesses, loadModels, setQuestion: (question: string) => set({ question }), ask, stopAsk,
     replyHosts, tellExplorer,
     showCommand, hideCommand, editCommand, setCommand, confirmCommand, removeCommand, pickCommand,
-    pickEnvProfile, pickEnvVar, editEnvValue, addEnvVar, toggleCiStep, editMemory, runCommands,
-    changeNode, releaseNode, confirmNode, editRecord, releaseRecord, confirmRecord, confirmFact, loadRecords, pickRecordKind, loadProjectLogs, loadFieldHistory, loadObjectHistory, resolveConflict, openProject, uploadProject, saveProject, confirmAnswers, openProjectDialog, closeProjectDialog,
+    pickEnvProfile, pickEnvVar, editEnvValue, addEnvVar, editPort, setStartFile, leaveField, toggleCiStep, editMemory, runCommands,
+    showVault, hideVault, openVault, restartVault,
+    changeNode, releaseNode, confirmNode, editRecord, releaseRecord, confirmRecord, confirmFact, loadRecords, pickRecordKind, loadProjectLogs, loadFieldHistory, loadObjectHistory, resolveConflict, openProject, uploadProject, unlockFile, leaveFile, saveProject, confirmAnswers, openProjectDialog, closeProjectDialog,
   };
 }

@@ -24,7 +24,7 @@ build and a start. The prototype had to take what they prove and leave out what 
 - **Not taken:** the fallbacks of both tools to typical script names, `main` or a conventional file. Script names
   serve only to resolve references.
 - **Provenance in order of priority:** `declared`, `launcher`, `entry_point`, `framework_default`. The last two are
-  `proposed` and need a person's confirmation before any start ([Let code gather the facts, the model judge, and only a person confirm](2026-12-05-let-code-gather-facts-the-model-judge-and-only-a-person-confirm.md)).
+  `proposed` and need a person's confirmation before any start ([Separate a model proposal from permission to run it](2026-12-22-separate-a-model-proposal-from-permission-to-run-it.md)).
 - **Admission rule, written before the measure:** a source enters the core only if, disabled alone, it loses an
   expected command that no other source finds, in each of at least two projects.
 
@@ -50,6 +50,6 @@ build and a start. The prototype had to take what they prove and leave out what 
 
 ## Related
 
-- [Let code gather the facts, the model judge, and only a person confirm](2026-12-05-let-code-gather-facts-the-model-judge-and-only-a-person-confirm.md)
-- [Let the model plan each module's environment and start, and correct the plan from Kiri's report](2026-12-18-let-the-model-plan-each-modules-environment-and-start-and-correct-it-from-kiris-report.md)
+- [Separate a model proposal from permission to run it](2026-12-22-separate-a-model-proposal-from-permission-to-run-it.md)
+- [Plan module commands with the model and resolve tool versions in preparation](2026-12-23-plan-module-commands-with-the-model-and-resolve-tool-versions-in-preparation.md)
 - [Take command nodes from the build tool first, and read a file statically only as a fallback](2026-12-05-take-command-nodes-from-the-build-tool-first-and-read-files-statically-as-a-fallback.md)

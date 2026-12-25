@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "sharex",
   "commit": "9a806cad31da045b8d474f406a2ddc20280a86df",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -91,7 +91,7 @@
       ],
       "source": "ci",
       "grade": "dichiarato",
-      "what": "Build the restored solution for the selected configuration and architecture. Steam jobs build x64 only.",
+      "what": "Build the 18 projects of the restored solution for the selected configuration and architecture. Steam jobs run for x64 only; the net48 Steam launcher is always built as x86 and the solution leaves it out of the other ARM64 configurations.",
       "in_daodan": "not measured",
       "whole_system": true,
       "declared_in": ".github/workflows/pr.yml:60",
@@ -127,20 +127,26 @@
         ]
       },
       "targets": [
+        "ShareX",
         "ShareX.Avalonia",
         "ShareX.HelpersLib",
         "ShareX.HistoryLib",
         "ShareX.Icons",
         "ShareX.ImageEditor",
+        "ShareX.ImageEditor.App",
         "ShareX.ImageEffectsLib",
+        "ShareX.NativeMessagingHost",
         "ShareX.OCR",
         "ShareX.PhotoEditor",
         "ShareX.PixelEditor",
         "ShareX.ScreenCaptureLib",
         "ShareX.ScreenRecordingLib",
+        "ShareX.Setup",
+        "ShareX.Steam",
         "ShareX.Tools",
         "ShareX.UploadersLib"
-      ]
+      ],
+      "note": "In the push workflow the steps before it write the run number into the version on develop (.github/workflows/build.yml:73) and turn off the Dev flag of ShareX/Infrastructure/ApplicationInfo.cs on master and version tags (.github/workflows/build.yml:87)."
     },
     {
       "kind": "builds",
@@ -161,7 +167,7 @@
       ],
       "source": "ci",
       "grade": "dichiarato",
-      "what": "Publish the already-built desktop app as self-contained output under its configuration and Windows runtime folder.",
+      "what": "Publish the already-built desktop app into its own build output, so that ReadyToRun precompiles the assemblies that are packaged. Runs for Release, Steam and MicrosoftStore only; it publishes nothing outside the runner.",
       "in_daodan": "not measured",
       "declared_in": ".github/workflows/build.yml:113",
       "has": "dotnet publish --no-build",
@@ -198,7 +204,7 @@
         "tools": [
           {
             "name": "Windows .NET SDK 11.0.x as configured in CI",
-            "at": ".github/workflows/pr.yml:43"
+            "at": ".github/workflows/build.yml:56"
           }
         ],
         "env": [
@@ -225,7 +231,7 @@
       ],
       "source": "ci",
       "grade": "dichiarato",
-      "what": "Build the package helper as an x64 executable for execution on the Windows runner.",
+      "what": "Build the package helper and its dependencies as x64 in the ARM64 jobs, because the runner cannot execute an ARM64 helper.",
       "in_daodan": "not measured",
       "declared_in": ".github/workflows/build.yml:188",
       "has": "dotnet build --configuration",
@@ -233,7 +239,7 @@
         "tools": [
           {
             "name": "Windows .NET SDK 11.0.x as configured in CI",
-            "at": ".github/workflows/pr.yml:43"
+            "at": ".github/workflows/build.yml:56"
           }
         ]
       }
@@ -252,7 +258,7 @@
       ],
       "source": "ci",
       "grade": "dichiarato",
-      "what": "Package the prepared desktop outputs using the selected Windows configuration and target architecture.",
+      "what": "Package the prepared desktop outputs into Output/: installer and portable zip for Release, a zip for Debug and Steam, an appx for the two Microsoft Store configurations. CI only uploads them as workflow artifacts at this point.",
       "in_daodan": "not measured",
       "declared_in": ".github/workflows/build.yml:193",
       "has": "ShareX.Setup.exe\" -silent -job",
@@ -293,14 +299,19 @@
         "tools": [
           {
             "name": "Windows .NET SDK 11.0.x as configured in CI",
-            "at": ".github/workflows/pr.yml:43"
+            "at": ".github/workflows/build.yml:56"
           },
           {
-            "name": "Inno Setup for the desktop installer recipe",
-            "at": "ShareX.Setup/Program.cs:273"
+            "name": "Inno Setup 6 (ISCC.exe) for the Release installer",
+            "at": "ShareX.Setup/Program.cs:93"
+          },
+          {
+            "name": "Windows SDK (makeappx.exe) for the Microsoft Store packages",
+            "at": "ShareX.Setup/Program.cs:91"
           }
         ]
-      }
+      },
+      "note": "Without arguments the helper runs the Release job for x64 and opens the output folder (ShareX.Setup/Program.cs:58-60). It deletes Output/ first (ShareX.Setup/Program.cs:109)."
     },
     {
       "kind": "starts",
@@ -312,24 +323,24 @@
       ],
       "source": "convention",
       "grade": "dichiarato",
-      "what": "Propose launching the stand-alone desktop editor from its companion project.",
+      "what": "Runs the stand-alone desktop image editor from its companion project with the .NET CLI.",
       "in_daodan": "not measured",
       "needs": {
         "tools": [
           {
-            "name": "Windows .NET SDK 11.0.x as configured in CI",
-            "at": ".github/workflows/pr.yml:43"
+            "name": ".NET SDK for net11.0",
+            "at": "ShareX.ImageEditor.App/ShareX.ImageEditor.App.csproj:3"
           }
         ],
         "devices": [
           {
-            "name": "Interactive Windows desktop compatible with the main project platform",
-            "at": "ShareX/ShareX.csproj:8"
+            "name": "Interactive desktop detected by Avalonia",
+            "at": "ShareX.ImageEditor.App/Program.cs:44"
           }
         ]
       },
       "surface": "desktop",
-      "interface": "Image editing",
+      "interface": "Standalone image editor",
       "declared_in": "ShareX.ImageEditor.App/ShareX.ImageEditor.App.csproj:4",
       "has": "<OutputType>WinExe</OutputType>"
     },
@@ -339,13 +350,12 @@
       "root": ".",
       "argv": [
         "pwsh",
-        "-NoProfile",
         "-File",
         "Scripts/Test-ResxTools.ps1"
       ],
       "source": "convention",
       "grade": "dichiarato",
-      "what": "Run fixture-driven resource tooling assertions in a temporary artifact area.",
+      "what": "Runs the assertions on Scripts/Resx.ps1 against catalogs written in a new artifacts/resx-tests folder. It is the only test of the repository and covers the translation scripts, not the application.",
       "in_daodan": "not measured",
       "declared_in": "Scripts/Test-ResxTools.ps1:1",
       "has": "#requires -Version 7.2",
@@ -372,9 +382,20 @@
       "source": "convention",
       "declared_in": "ShareX.NativeMessagingHost/ShareX.NativeMessagingHost.csproj:5",
       "has": "<OutputType>WinExe</OutputType>",
-      "what": "Runs the native messaging host from source with the .NET CLI.",
+      "what": "Runs the native messaging host from source with the .NET CLI. Without arguments it only shows a message box that explains its role; the browser starts it with arguments and a message on standard input.",
       "grade": "dichiarato",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET SDK for net11.0-windows",
+            "at": "ShareX.NativeMessagingHost/ShareX.NativeMessagingHost.csproj:3"
+          }
+        ]
+      },
+      "configured_in": "ShareX/host-manifest-chrome.json:4",
+      "note": "The manifests host-manifest-chrome.json and host-manifest-firefox.json name the built ShareX_NativeMessagingHost.exe as a stdio host; the installer registers them (ShareX.Setup/InnoSetup/ShareX-setup.iss:166-167).",
+      "interface": "Browser extension host"
     },
     {
       "kind": "starts",
@@ -387,9 +408,19 @@
       "source": "convention",
       "declared_in": "ShareX.Steam/ShareX.Steam.csproj:4",
       "has": "<OutputType>WinExe</OutputType>",
-      "what": "Runs the Steam launcher from source with the .NET CLI.",
+      "what": "Runs the Steam launcher from source with the .NET CLI. It starts ShareX.exe of a ShareX folder beside itself, after copying it from Updates when a newer version is there.",
       "grade": "dichiarato",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET Framework 4.8 targeting, Windows x86",
+            "at": "ShareX.Steam/ShareX.Steam.csproj:3"
+          }
+        ]
+      },
+      "note": "A run from source finds neither the ShareX nor the Updates folder (ShareX.Steam/Launcher.cs:36 and :41); the package helper builds the folder that holds them. Arguments: -silent, -uninstall.",
+      "interface": "Steam launcher"
     },
     {
       "kind": "starts",
@@ -405,6 +436,608 @@
       "surface": "desktop",
       "what": "Runs the Avalonia desktop app from source with the .NET CLI.",
       "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "interface": "Avalonia capture app",
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET SDK for net11.0-windows10.0.22621.0",
+            "at": "ShareX/ShareX.csproj:3"
+          }
+        ],
+        "devices": [
+          {
+            "name": "Interactive Windows desktop",
+            "at": "ShareX/ShareX.csproj:3"
+          }
+        ]
+      },
+      "note": "Arguments the app reads: -silent, -multi, -portable, -sandbox, -NoHotkeys, -AutoClose, -uninstall, -task, -workflow, -CustomUploader, -ImageEffect, -NativeMessagingInput and the name of a hotkey action (ShareX/Program.cs:65, :96, :100; ShareX/Infrastructure/PersonalPathManager.cs:58, :64; ShareX/ShareXCLIManager.cs)."
+    },
+    {
+      "root": "ShareX",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "kind": "debug",
+      "unit": "ShareX",
+      "argv": [],
+      "launcher": {
+        "tool": "vscode",
+        "type": "dotnet",
+        "request": "launch",
+        "name": "C#: ShareX",
+        "projectPath": "${workspaceFolder}/ShareX/ShareX.csproj"
+      },
+      "interface": "Avalonia capture app",
+      "surface": "desktop",
+      "declared_in": ".vscode/launch.json:5",
+      "has": "\"C#: ShareX\"",
+      "what": "Launch ShareX in the VS Code .NET debugger."
+    },
+    {
+      "root": "ShareX.ImageEditor.App",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "kind": "debug",
+      "unit": "ShareX.ImageEditor.App",
+      "argv": [],
+      "launcher": {
+        "tool": "vscode",
+        "type": "dotnet",
+        "request": "launch",
+        "name": "C#: ShareX.ImageEditor.App",
+        "projectPath": "${workspaceFolder}/ShareX.ImageEditor.App/ShareX.ImageEditor.App.csproj"
+      },
+      "interface": "Standalone image editor",
+      "surface": "desktop",
+      "declared_in": ".vscode/launch.json:11",
+      "has": "\"C#: ShareX.ImageEditor.App\"",
+      "what": "Launch ShareX.ImageEditor.App in the VS Code .NET debugger.",
+      "note": "A Debug build also turns on the Avalonia developer tools (ShareX.ImageEditor.App/Program.cs:48)."
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "softprops/action-gh-release@v3",
+        "job": "release",
+        "step": 13,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yml:408",
+      "has": "softprops/action-gh-release@v3",
+      "what": "On a push to develop, publish a GitHub release in the owner's DevBuilds repository with the x64 installer, portable zip and Steam zip and, for x64 and ARM64, the debug zips and the Microsoft Store and Store debug appx packages. The text is the SHA-256 table. Skipped when CUSTOM_GITHUB_TOKEN is empty.",
+      "in_daodan": "not measured",
+      "needs": {
+        "env": [
+          {
+            "name": "CUSTOM_GITHUB_TOKEN",
+            "at": ".github/workflows/build.yml:411"
+          },
+          {
+            "name": "REPO_DEV_BUILDS",
+            "at": ".github/workflows/build.yml:410"
+          },
+          {
+            "name": "APP_VERSION",
+            "at": ".github/workflows/build.yml:412"
+          },
+          {
+            "name": "RELEASE_BODY_PATH",
+            "at": ".github/workflows/build.yml:414"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "softprops/action-gh-release@v3",
+        "job": "release",
+        "step": 14,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yml:433",
+      "has": "softprops/action-gh-release@v3",
+      "what": "On a version tag, create a draft pre-release in this repository with the x64 installer and portable zip. A person publishes the draft; no workflow does it.",
+      "in_daodan": "not measured",
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/build.yml:436"
+          },
+          {
+            "name": "APP_VERSION",
+            "at": ".github/workflows/build.yml:438"
+          },
+          {
+            "name": "RELEASE_BODY_PATH",
+            "at": ".github/workflows/build.yml:439"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "ShareX.UploadersLib",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "[System.IO.File]::WriteAllText($path, $env:API_KEYS, ...)",
+        "job": "build",
+        "step": 6,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "what": "Writes the client ids and secrets of the upload services into the ignored source file ShareX.UploadersLib/APIKeys/APIKeysLocal.cs before the build. Skipped when API_KEYS is empty: the committed keys are empty strings.",
+      "declared_in": ".github/workflows/build.yml:97",
+      "has": "$env:API_KEYS",
+      "needs": {
+        "env": [
+          {
+            "name": "API_KEYS",
+            "at": ".github/workflows/build.yml:92"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "ShareX",
+      "root": ".",
+      "argv": [
+        "Invoke-WebRequest",
+        "-Uri",
+        "$downloadUrl",
+        "-OutFile",
+        "$archivePath"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "what": "Downloads the FFmpeg build of BtbN/FFmpeg-Builds for the job's architecture and copies ffmpeg.exe into the build output that is packaged.",
+      "declared_in": ".github/workflows/build.yml:121",
+      "has": "Invoke-WebRequest -Uri $downloadUrl",
+      "needs": {
+        "env": [
+          {
+            "name": "FFMPEG_VERSION",
+            "at": ".github/workflows/build.yml:120"
+          },
+          {
+            "name": "RUNNER_TEMP",
+            "at": ".github/workflows/build.yml:117"
+          },
+          {
+            "name": "RUNTIME_ID",
+            "at": ".github/workflows/build.yml:127"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "ShareX.Setup",
+      "root": "ShareX.Setup/InnoSetup",
+      "argv": [
+        "C:\\Program Files (x86)\\Inno Setup 6\\ISCC.exe",
+        "/Q",
+        "/DPlatform={Platform}",
+        "ShareX-setup.iss"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "what": "Compiles the Windows installer from the Release output. The package helper starts it for the Release job and only prints a message when Inno Setup is missing.",
+      "declared_in": "ShareX.Setup/Program.cs:283",
+      "has": "/Q /DPlatform=",
+      "needs": {
+        "tools": [
+          {
+            "name": "Inno Setup 6",
+            "at": "ShareX.Setup/Program.cs:93"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "ShareX.Setup",
+      "root": ".",
+      "argv": [
+        "makeappx.exe",
+        "pack",
+        "/d",
+        "{contentDirectory}",
+        "/p",
+        "{outputPackageName}",
+        "/l",
+        "/o"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "what": "Packs the Microsoft Store folder into an appx. The package helper starts it for the MicrosoftStore and MicrosoftStoreDebug jobs; nothing signs or submits the package.",
+      "declared_in": "ShareX.Setup/Program.cs:309",
+      "has": "pack /d",
+      "needs": {
+        "tools": [
+          {
+            "name": "Windows SDK found through the registry",
+            "at": "ShareX.Setup/Program.cs:255"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "ShareX.ImageEditor.sln",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "build",
+        "ShareX.ImageEditor.sln"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "what": "Builds the second solution of the repository: the stand-alone image editor with the three libraries it uses. No workflow builds it.",
+      "declared_in": "ShareX.ImageEditor.sln:8",
+      "has": "ShareX.ImageEditor.App.csproj",
+      "targets": [
+        "ShareX.ImageEditor.App",
+        "ShareX.ImageEditor",
+        "ShareX.Avalonia",
+        "ShareX.Icons"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET SDK for net11.0",
+            "at": "ShareX.ImageEditor.App/ShareX.ImageEditor.App.csproj:3"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "pwsh",
+        "-File",
+        "Scripts/Resx.ps1",
+        "designer",
+        "-Project",
+        "ShareX.Tools"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "what": "Generates the accessors of Strings.Designer.cs from the English catalog of the named project, which a command-line build does not do.",
+      "declared_in": "Scripts/Resx.ps1:16",
+      "has": "Scripts/Resx.ps1 designer",
+      "also_in": [
+        ".agents/skills/sharex-resx/SKILL.md:19"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "PowerShell 7.2 or newer",
+            "at": "Scripts/Resx.ps1:1"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "tool",
+        "install",
+        "PowerShell",
+        "--tool-path",
+        "artifacts/pwsh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "what": "Installs a local PowerShell 7 for the resource scripts when the machine has only Windows PowerShell 5.1.",
+      "declared_in": ".agents/skills/sharex-resx/SKILL.md:8",
+      "has": "dotnet tool install PowerShell --tool-path artifacts/pwsh"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "pwsh",
+        "-File",
+        "Scripts/ValidateTranslations.ps1"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Scripts/ValidateTranslations.ps1:1",
+      "has": "[CmdletBinding()]",
+      "what": "Checks the translation files of every project: missing or extra texts, encodings, placeholders and the list of supported languages.",
+      "in_daodan": "not measured",
+      "note": "It ends by running FormatTranslations.ps1, which rewrites the files in the agreed format; when the check finds an error it stops before that and changes nothing."
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "pwsh",
+        "-File",
+        "Scripts/ValidateAccentContrast.ps1"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Scripts/ValidateAccentContrast.ps1:1",
+      "has": "[CmdletBinding()]",
+      "what": "Checks that the accent colour is used only through the brushes meant for each use, so that text stays readable.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "pwsh",
+        "-File",
+        "Scripts/FormatTranslations.ps1"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Scripts/FormatTranslations.ps1:1",
+      "has": "[CmdletBinding()]",
+      "also_in": [
+        "Scripts/ValidateTranslations.ps1:838"
+      ],
+      "what": "Rewrites the translation files in the agreed format.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "pwsh",
+        "-File",
+        "Scripts/UpdateLicenseNotices.ps1"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Scripts/UpdateLicenseNotices.ps1:1",
+      "has": "#requires -Version 5.1",
+      "what": "Writes again the licence notice at the top of the C# source files.",
+      "in_daodan": "not measured",
+      "note": "With -Check it only reports the files that would change."
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "pwsh",
+        "-File",
+        "Scripts/Resx.ps1",
+        "export",
+        "-Project",
+        "ShareX.Tools",
+        "-Prefix",
+        "AnimatedGifTrimmer_",
+        "-Path",
+        "artifacts/gif.json"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Scripts/Resx.ps1:6",
+      "has": "pwsh -File Scripts/Resx.ps1 export -Project ShareX.Tools -Prefix AnimatedGifTrimmer_ -Path artifacts/gif.json",
+      "what": "Writes to a JSON file the texts of a project that still need a translation.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "pwsh",
+        "-File",
+        "Scripts/Resx.ps1",
+        "find",
+        "-Text",
+        "Pause",
+        "-Culture",
+        "tr,fr"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Scripts/Resx.ps1:8",
+      "has": "pwsh -File Scripts/Resx.ps1 find -Text 'Pause' -Culture tr,fr",
+      "what": "Looks up a text in the translations already kept, for the languages named.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "pwsh",
+        "-File",
+        "Scripts/Resx.ps1",
+        "import",
+        "-Path",
+        "artifacts/gif.json",
+        "-WhatIf"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Scripts/Resx.ps1:10",
+      "has": "pwsh -File Scripts/Resx.ps1 import -Path artifacts/gif.json -WhatIf",
+      "what": "Checks a JSON file of translations and shows what its import would change in the translation files of the repository, without writing them.",
+      "in_daodan": "not measured",
+      "note": "Without -WhatIf the same command writes the translations."
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "pwsh",
+        "-File",
+        "Scripts/Resx.ps1",
+        "check",
+        "-Project",
+        "ShareX.Tools",
+        "-Prefix",
+        "AnimatedGifTrimmer_"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Scripts/Resx.ps1:12",
+      "has": "pwsh -File Scripts/Resx.ps1 check -Project ShareX.Tools -Prefix AnimatedGifTrimmer_",
+      "what": "Checks that the texts of a project are translated in every language.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "pwsh",
+        "-File",
+        "Scripts/Resx.ps1",
+        "approve",
+        "-Project",
+        "ShareX.Tools",
+        "-Key",
+        "AnimatedGifTrimmerWindow_Navigator",
+        "-Culture",
+        "de,nl-NL"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Scripts/Resx.ps1:14",
+      "has": "pwsh -File Scripts/Resx.ps1 approve -Project ShareX.Tools -Key AnimatedGifTrimmerWindow_Navigator -Culture de,nl-NL",
+      "what": "Records that a text may stay in English in the languages named.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "ShareX",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "azure/artifact-signing-action@v2"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yml:146",
+      "has": "azure/artifact-signing-action@v2",
+      "what": "Signs the programs and libraries of ShareX before they are packaged.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "ShareX",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "azure/artifact-signing-action@v2"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yml:161",
+      "has": "azure/artifact-signing-action@v2",
+      "what": "Signs the Avalonia libraries before they are packaged with ShareX.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "ShareX.Steam",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "azure/artifact-signing-action@v2"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yml:174",
+      "has": "azure/artifact-signing-action@v2",
+      "what": "Signs the Steam launcher before it is packaged.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "ShareX.Setup",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "azure/artifact-signing-action@v2"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yml:199",
+      "has": "azure/artifact-signing-action@v2",
+      "what": "Signs the finished setup program before it is published.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/stale@v10"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/stale.yml:16",
+      "has": "actions/stale@v10",
+      "what": "Marks and closes the issues and pull requests that nobody has touched for a long time.",
       "in_daodan": "not measured"
     }
   ],
@@ -413,11 +1046,12 @@
       "name": "SOLUTION_FILE_PATH",
       "what": "Selects the primary solution for the CI restore and build steps.",
       "secret": false,
-      "required": false,
+      "required": true,
       "read_in": [
         ".github/workflows/pr.yml:53",
         ".github/workflows/pr.yml:60",
-        ".github/workflows/build.yml:101"
+        ".github/workflows/build.yml:101",
+        ".github/workflows/build.yml:108"
       ],
       "default_in": null,
       "units": [
@@ -445,10 +1079,14 @@
       "name": "RUNTIME_ID",
       "what": "The CI matrix maps x64 and ARM64 to the corresponding win-x64 or win-arm64 runtime used for restore and publish.",
       "secret": false,
-      "required": false,
+      "required": true,
       "read_in": [
         ".github/workflows/pr.yml:53",
-        ".github/workflows/build.yml:113"
+        ".github/workflows/build.yml:101",
+        ".github/workflows/build.yml:113",
+        ".github/workflows/build.yml:127",
+        ".github/workflows/build.yml:151",
+        ".github/workflows/build.yml:166"
       ],
       "default_in": null,
       "units": [
@@ -471,30 +1109,1443 @@
           "at": ".github/workflows/build.yml:62"
         }
       ]
+    },
+    {
+      "name": "CUSTOM_GITHUB_TOKEN",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": [
+        ".github/workflows/build.yml:407",
+        ".github/workflows/build.yml:411"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build.yml:406",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "Token that creates the development release in the owner's DevBuilds repository. The release step is skipped when it is empty."
+    },
+    {
+      "name": "API_KEYS",
+      "secret": true,
+      "required": false,
+      "units": [
+        "ShareX.UploadersLib"
+      ],
+      "read_in": [
+        ".github/workflows/build.yml:93",
+        ".github/workflows/build.yml:97"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build.yml:92",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "prepares",
+        "builds",
+        "release"
+      ],
+      "what": "Whole C# source of APIKeysLocal.cs with the client ids and secrets of the upload services, written before the build. The build works without it."
+    },
+    {
+      "name": "AZURE_CLIENT_ID",
+      "secret": true,
+      "required": true,
+      "units": [],
+      "read_in": ".github/workflows/build.yml:137",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build.yml:137",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "Client id of the Azure application for the federated Azure login (id-token permission, no client secret) that precedes the signing of the binaries. Kept as a GitHub secret."
+    },
+    {
+      "name": "AZURE_TENANT_ID",
+      "secret": true,
+      "required": true,
+      "units": [],
+      "read_in": ".github/workflows/build.yml:138",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build.yml:138",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "Tenant id for the federated Azure login (id-token permission, no client secret) that precedes the signing of the binaries. Kept as a GitHub secret."
+    },
+    {
+      "name": "AZURE_SUBSCRIPTION_ID",
+      "secret": true,
+      "required": true,
+      "units": [],
+      "read_in": ".github/workflows/build.yml:139",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build.yml:139",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "Subscription id for the federated Azure login (id-token permission, no client secret) that precedes the signing of the binaries. Kept as a GitHub secret."
+    },
+    {
+      "name": "SIGNING_ENDPOINT",
+      "secret": false,
+      "required": true,
+      "units": [],
+      "read_in": [
+        ".github/workflows/build.yml:148",
+        ".github/workflows/build.yml:163",
+        ".github/workflows/build.yml:176",
+        ".github/workflows/build.yml:201"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build.yml:148",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build.yml:163",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build.yml:176",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build.yml:201",
+          "how": "variable"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "Endpoint of the Azure artifact signing service. A repository or environment variable read by the four signing steps."
+    },
+    {
+      "name": "SIGNING_ACCOUNT_NAME",
+      "secret": false,
+      "required": true,
+      "units": [],
+      "read_in": [
+        ".github/workflows/build.yml:149",
+        ".github/workflows/build.yml:164",
+        ".github/workflows/build.yml:177",
+        ".github/workflows/build.yml:202"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build.yml:149",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build.yml:164",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build.yml:177",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build.yml:202",
+          "how": "variable"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "Account of the Azure artifact signing service. A repository or environment variable read by the four signing steps."
+    },
+    {
+      "name": "CERTIFICATE_PROFILE_NAME",
+      "secret": false,
+      "required": true,
+      "units": [],
+      "read_in": [
+        ".github/workflows/build.yml:150",
+        ".github/workflows/build.yml:165",
+        ".github/workflows/build.yml:178",
+        ".github/workflows/build.yml:203"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build.yml:150",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build.yml:165",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build.yml:178",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build.yml:203",
+          "how": "variable"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "Certificate profile the binaries and the installer are signed with. A repository or environment variable read by the four signing steps."
+    },
+    {
+      "name": "FFMPEG_VERSION",
+      "secret": false,
+      "required": true,
+      "units": [
+        "ShareX"
+      ],
+      "read_in": ".github/workflows/build.yml:120",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build.yml:44",
+          "how": "literal"
+        }
+      ],
+      "used_for": [
+        "prepares",
+        "builds"
+      ],
+      "what": "Version of the FFmpeg build that is downloaded and packaged with the app."
+    },
+    {
+      "name": "ASSEMBLY_INFO_PATH",
+      "secret": false,
+      "required": true,
+      "units": [],
+      "read_in": [
+        ".github/workflows/build.yml:66",
+        ".github/workflows/build.yml:73"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build.yml:43",
+          "how": "literal"
+        }
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "what": "File the version is read from, and written back with the run number on develop."
+    },
+    {
+      "name": "PLATFORM",
+      "secret": false,
+      "required": true,
+      "units": [
+        "ShareX.Setup"
+      ],
+      "read_in": [
+        ".github/workflows/build.yml:204",
+        ".github/workflows/build.yml:214",
+        ".github/workflows/build.yml:221",
+        ".github/workflows/build.yml:228",
+        ".github/workflows/build.yml:235",
+        ".github/workflows/build.yml:242",
+        ".github/workflows/build.yml:249",
+        ".github/workflows/build.yml:256",
+        ".github/workflows/build.yml:263",
+        ".github/workflows/build.yml:270",
+        ".github/workflows/build.yml:277",
+        ".github/workflows/build.yml:284",
+        ".github/workflows/build.yml:291"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build.yml:61",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/pr.yml:48",
+          "how": "reference"
+        }
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "what": "Lower-case architecture in the names of the packages."
+    },
+    {
+      "name": "APP_VERSION",
+      "secret": false,
+      "required": true,
+      "units": [
+        "ShareX.Setup"
+      ],
+      "read_in": [
+        ".github/workflows/build.yml:47",
+        ".github/workflows/build.yml:204",
+        ".github/workflows/build.yml:214",
+        ".github/workflows/build.yml:221",
+        ".github/workflows/build.yml:228",
+        ".github/workflows/build.yml:235",
+        ".github/workflows/build.yml:242",
+        ".github/workflows/build.yml:249",
+        ".github/workflows/build.yml:256",
+        ".github/workflows/build.yml:263",
+        ".github/workflows/build.yml:270",
+        ".github/workflows/build.yml:277",
+        ".github/workflows/build.yml:284",
+        ".github/workflows/build.yml:291",
+        ".github/workflows/build.yml:412",
+        ".github/workflows/build.yml:413",
+        ".github/workflows/build.yml:418",
+        ".github/workflows/build.yml:420",
+        ".github/workflows/build.yml:422",
+        ".github/workflows/build.yml:423",
+        ".github/workflows/build.yml:424",
+        ".github/workflows/build.yml:426",
+        ".github/workflows/build.yml:427",
+        ".github/workflows/build.yml:428",
+        ".github/workflows/build.yml:429",
+        ".github/workflows/build.yml:438",
+        ".github/workflows/build.yml:443",
+        ".github/workflows/build.yml:445"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build.yml:76",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build.yml:305",
+          "how": "reference"
+        }
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "what": "Version of the build, taken from Directory.build.props with the run number added on develop; it names the packages, the tag and the releases."
+    },
+    {
+      "name": "REPO_DEV_BUILDS",
+      "secret": false,
+      "required": false,
+      "units": [],
+      "read_in": [
+        ".github/workflows/build.yml:407",
+        ".github/workflows/build.yml:410"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build.yml:303",
+          "how": "reference"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "Repository that receives the development release: DevBuilds of the repository's owner."
+    },
+    {
+      "name": "RELEASE_BODY_PATH",
+      "secret": false,
+      "required": true,
+      "units": [],
+      "read_in": [
+        ".github/workflows/build.yml:402",
+        ".github/workflows/build.yml:414",
+        ".github/workflows/build.yml:439"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build.yml:304",
+          "how": "literal"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "File with the checksum table used as the text of a release."
+    },
+    {
+      "name": "GITHUB_TOKEN",
+      "secret": true,
+      "required": true,
+      "units": [],
+      "read_in": ".github/workflows/build.yml:436",
+      "default_in": null,
+      "set_in": [],
+      "used_for": [
+        "release"
+      ],
+      "what": "Token of the workflow run (github.token), which creates the stable draft release."
+    },
+    {
+      "name": "GITHUB_REF",
+      "secret": false,
+      "required": true,
+      "units": [],
+      "read_in": [
+        ".github/workflows/build.yml:70",
+        ".github/workflows/build.yml:398"
+      ],
+      "default_in": null,
+      "set_in": [],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "what": "Given by GitHub Actions. Adds the run number to the version on develop and the changelog link to a tag's release."
+    },
+    {
+      "name": "GITHUB_RUN_NUMBER",
+      "secret": false,
+      "required": true,
+      "units": [],
+      "read_in": ".github/workflows/build.yml:71",
+      "default_in": null,
+      "set_in": [],
+      "used_for": [
+        "builds"
+      ],
+      "what": "Given by GitHub Actions. Fourth number of a development version."
+    },
+    {
+      "name": "GITHUB_REF_NAME",
+      "secret": false,
+      "required": true,
+      "units": [],
+      "read_in": ".github/workflows/build.yml:399",
+      "default_in": null,
+      "set_in": [],
+      "used_for": [
+        "release"
+      ],
+      "what": "Given by GitHub Actions. Tag name in the changelog link of the release text."
+    },
+    {
+      "name": "GITHUB_ENV",
+      "secret": false,
+      "required": true,
+      "units": [],
+      "read_in": [
+        ".github/workflows/build.yml:61",
+        ".github/workflows/build.yml:62",
+        ".github/workflows/build.yml:76",
+        ".github/workflows/pr.yml:48",
+        ".github/workflows/pr.yml:49"
+      ],
+      "default_in": null,
+      "set_in": [],
+      "used_for": [
+        "prepares",
+        "builds"
+      ],
+      "what": "Given by GitHub Actions. File that passes PLATFORM, RUNTIME_ID and APP_VERSION to the next steps."
+    },
+    {
+      "name": "GITHUB_STEP_SUMMARY",
+      "secret": false,
+      "required": true,
+      "units": [],
+      "read_in": ".github/workflows/build.yml:397",
+      "default_in": null,
+      "set_in": [],
+      "used_for": [
+        "release"
+      ],
+      "what": "Given by GitHub Actions. File that receives the checksum table of the run."
+    },
+    {
+      "name": "GITHUB_WORKSPACE",
+      "secret": false,
+      "required": false,
+      "units": [],
+      "read_in": [
+        ".github/workflows/build.yml:94",
+        ".github/workflows/build.yml:191"
+      ],
+      "default_in": null,
+      "set_in": [],
+      "used_for": [
+        "prepares",
+        "builds"
+      ],
+      "what": "Working folder of two steps, read through the env context."
+    },
+    {
+      "name": "RUNNER_TEMP",
+      "secret": false,
+      "required": true,
+      "units": [
+        "ShareX"
+      ],
+      "read_in": [
+        ".github/workflows/build.yml:117",
+        ".github/workflows/build.yml:118"
+      ],
+      "default_in": null,
+      "set_in": [],
+      "used_for": [
+        "prepares"
+      ],
+      "what": "Given by GitHub Actions. Folder the FFmpeg archive is downloaded and extracted in."
+    },
+    {
+      "name": "XDG_CURRENT_DESKTOP",
+      "secret": false,
+      "required": false,
+      "units": [
+        "ShareX.ImageEditor",
+        "ShareX"
+      ],
+      "read_in": [
+        "ShareX.ImageEditor/Integration/LinuxDesktopWallpaperService.cs:125",
+        "ShareX/Presentation/DisplayDiagnostics/DisplayDiagnosticsCollector.cs:793"
+      ],
+      "default_in": null,
+      "set_in": [],
+      "used_for": [
+        "starts"
+      ],
+      "what": "Linux desktop environment: selects how the image editor reads the wallpaper; the display diagnostics report prints it."
+    },
+    {
+      "name": "KDE_FULL_SESSION",
+      "secret": false,
+      "required": false,
+      "units": [
+        "ShareX.ImageEditor"
+      ],
+      "read_in": "ShareX.ImageEditor/Integration/LinuxDesktopWallpaperService.cs:161",
+      "default_in": null,
+      "set_in": [],
+      "used_for": [
+        "starts"
+      ],
+      "what": "Marks a KDE session when XDG_CURRENT_DESKTOP names no known desktop."
+    },
+    {
+      "name": "DESKTOP_SESSION",
+      "secret": false,
+      "required": false,
+      "units": [
+        "ShareX.ImageEditor"
+      ],
+      "read_in": "ShareX.ImageEditor/Integration/LinuxDesktopWallpaperService.cs:166",
+      "default_in": null,
+      "set_in": [],
+      "used_for": [
+        "starts"
+      ],
+      "what": "Last source for the name of the Linux desktop environment."
+    },
+    {
+      "name": "PATH",
+      "secret": false,
+      "required": false,
+      "units": [
+        "ShareX.ImageEditor"
+      ],
+      "read_in": "ShareX.ImageEditor/Integration/LinuxDesktopWallpaperService.cs:1020",
+      "default_in": null,
+      "set_in": [],
+      "used_for": [
+        "starts"
+      ],
+      "what": "Folders searched for the desktop tools that read the wallpaper on Linux."
+    },
+    {
+      "name": "XDG_SESSION_TYPE",
+      "secret": false,
+      "required": false,
+      "units": [
+        "ShareX"
+      ],
+      "read_in": "ShareX/Presentation/DisplayDiagnostics/DisplayDiagnosticsCollector.cs:792",
+      "default_in": "ShareX/Presentation/DisplayDiagnostics/DisplayDiagnosticsCollector.cs:792",
+      "set_in": [],
+      "used_for": [
+        "starts"
+      ],
+      "what": "Session type printed in the display diagnostics report."
     }
   ],
-  "logins": [],
+  "logins": [
+    {
+      "interface": "Account connection",
+      "unit": "ShareX.UploadersLib",
+      "external": "Imgur",
+      "method": "external provider",
+      "at": "ShareX.UploadersLib/Presentation/DestinationSettings/DestinationSettingsAccounts.cs:52",
+      "has": "CreateImgur",
+      "checked_at": "ShareX.UploadersLib/ImageUploaders/Imgur.cs:161",
+      "account": {
+        "from": "external",
+        "env": []
+      },
+      "needed_for": [
+        "Connect an upload account with a pasted code",
+        "Renew an expired account token before an upload",
+        "Upload an image to the chosen image host"
+      ],
+      "what": "OAuth 2 authorization of an Imgur account. Anonymous uploads send only the client id. The person authorizes in the browser and pastes the code in Destination settings; the token is refreshed later."
+    },
+    {
+      "interface": "Account connection",
+      "unit": "ShareX.UploadersLib",
+      "external": "Google OAuth",
+      "method": "external provider",
+      "at": "ShareX.UploadersLib/Presentation/DestinationSettings/DestinationSettingsAccounts.cs:426",
+      "has": "CreateGoogle",
+      "checked_at": "ShareX.UploadersLib/OAuth/OAuthListener.cs:129",
+      "account": {
+        "from": "external",
+        "env": []
+      },
+      "needed_for": [
+        "Connect a Google account",
+        "Renew an expired account token before an upload",
+        "Upload a selected file through a configured destination",
+        "Upload a file to an object store"
+      ],
+      "what": "OAuth 2 authorization for Google Drive, YouTube and Google Cloud Storage. The browser returns the code to a listener on a free loopback port, which checks the state."
+    },
+    {
+      "interface": "Account connection",
+      "unit": "ShareX.UploadersLib",
+      "external": "Box",
+      "method": "external provider",
+      "at": "ShareX.UploadersLib/Presentation/DestinationSettings/DestinationSettingsAccounts.cs:60",
+      "has": "CreateBox",
+      "checked_at": "ShareX.UploadersLib/FileUploaders/Box.cs:143",
+      "account": {
+        "from": "external",
+        "env": []
+      },
+      "needed_for": [
+        "Connect an upload account with a pasted code",
+        "Renew an expired account token before an upload",
+        "Upload a selected file through a configured destination"
+      ],
+      "what": "OAuth 2 authorization of a Box account. The person authorizes in the browser and pastes the code in Destination settings; the token is refreshed later."
+    },
+    {
+      "interface": "Account connection",
+      "unit": "ShareX.UploadersLib",
+      "external": "Dropbox",
+      "method": "external provider",
+      "at": "ShareX.UploadersLib/Presentation/DestinationSettings/DestinationSettingsAccounts.cs:56",
+      "has": "CreateDropbox",
+      "account": {
+        "from": "external",
+        "env": []
+      },
+      "needed_for": [
+        "Connect an upload account with a pasted code",
+        "Upload a selected file through a configured destination"
+      ],
+      "what": "OAuth 2 authorization of a Dropbox account: the person pastes the code of the authorization page."
+    },
+    {
+      "interface": "Account connection",
+      "unit": "ShareX.UploadersLib",
+      "external": "Microsoft OAuth",
+      "method": "external provider",
+      "at": "ShareX.UploadersLib/Presentation/DestinationSettings/DestinationSettingsAccounts.cs:556",
+      "has": "CreateOneDrive",
+      "checked_at": "ShareX.UploadersLib/FileUploaders/OneDrive.cs:177",
+      "account": {
+        "from": "external",
+        "env": []
+      },
+      "needed_for": [
+        "Connect an upload account with a pasted code",
+        "Renew an expired account token before an upload",
+        "Upload a selected file through a configured destination"
+      ],
+      "what": "OAuth 2 authorization with proof key (PKCE) of a OneDrive account. The person authorizes in the browser and pastes the code in Destination settings; the token is refreshed later."
+    },
+    {
+      "interface": "Account connection",
+      "unit": "ShareX.UploadersLib",
+      "external": "GitHub OAuth",
+      "method": "external provider",
+      "at": "ShareX.UploadersLib/Presentation/DestinationSettings/DestinationSettingsAccounts.cs:54",
+      "has": "CreateGitHub",
+      "checked_at": "ShareX.UploadersLib/TextUploaders/GitHubGist.cs:139",
+      "account": {
+        "from": "external",
+        "env": []
+      },
+      "needed_for": [
+        "Connect an upload account with a pasted code",
+        "Upload text to the chosen paste service"
+      ],
+      "what": "OAuth 2 authorization for GitHub Gist: the person pastes the code of the authorization page."
+    },
+    {
+      "interface": "Account connection",
+      "unit": "ShareX.UploadersLib",
+      "external": "Bitly",
+      "method": "external provider",
+      "at": "ShareX.UploadersLib/Presentation/DestinationSettings/DestinationSettingsAccounts.cs:63",
+      "has": "CreateBitly",
+      "checked_at": "ShareX.UploadersLib/URLShorteners/BitlyURLShortener.cs:109",
+      "account": {
+        "from": "external",
+        "env": []
+      },
+      "needed_for": [
+        "Connect an upload account with a pasted code",
+        "Shorten an address"
+      ],
+      "what": "OAuth 2 authorization for the Bitly URL shortener: the person pastes the code of the authorization page."
+    },
+    {
+      "interface": "Account connection",
+      "unit": "ShareX.UploadersLib",
+      "external": "Flickr",
+      "method": "external provider",
+      "at": "ShareX.UploadersLib/Presentation/DestinationSettings/DestinationSettingsAccounts.cs:462",
+      "has": "CreateFlickr",
+      "account": {
+        "from": "external",
+        "env": []
+      },
+      "needed_for": [
+        "Connect an upload account with a pasted code",
+        "Upload an image to the chosen image host"
+      ],
+      "what": "OAuth 1 authorization of a Flickr account with a verification code."
+    },
+    {
+      "interface": "Account connection",
+      "unit": "ShareX.UploadersLib",
+      "external": "Photobucket",
+      "method": "external provider",
+      "at": "ShareX.UploadersLib/Presentation/DestinationSettings/DestinationSettingsAccounts.cs:514",
+      "has": "CreatePhotobucket",
+      "account": {
+        "from": "external",
+        "env": []
+      },
+      "needed_for": [
+        "Connect an upload account with a pasted code",
+        "Upload an image to the chosen image host"
+      ],
+      "what": "OAuth 1 authorization of a Photobucket account with a verification code."
+    },
+    {
+      "interface": "Account connection",
+      "unit": "ShareX.UploadersLib",
+      "external": "MEGA",
+      "method": "form",
+      "at": "ShareX.UploadersLib/Presentation/DestinationSettings/DestinationSettingsAccounts.cs:134",
+      "has": "LoginAsync",
+      "checked_at": "ShareX.UploadersLib/FileUploaders/Mega.cs:230",
+      "account": {
+        "from": "external",
+        "env": []
+      },
+      "needed_for": [
+        "Log in to an upload service with user name and password",
+        "Upload a selected file through a configured destination"
+      ],
+      "what": "E-mail and password in Destination settings, with the two-factor code when MEGA asks for it. The session is kept and the password is cleared."
+    },
+    {
+      "interface": "Account connection",
+      "unit": "ShareX.UploadersLib",
+      "external": "ImageShack",
+      "method": "form",
+      "at": "ShareX.UploadersLib/Presentation/DestinationSettings/DestinationSettingsAccounts.cs:175",
+      "has": "LoginImageShackAsync",
+      "checked_at": "ShareX.UploadersLib/ImageUploaders/ImageShackUploader.cs:71",
+      "account": {
+        "from": "external",
+        "env": []
+      },
+      "needed_for": [
+        "Log in to an upload service with user name and password",
+        "Upload an image to the chosen image host"
+      ],
+      "what": "User name and password exchanged for an account token."
+    },
+    {
+      "interface": "Account connection",
+      "unit": "ShareX.UploadersLib",
+      "external": "Pastebin",
+      "method": "form",
+      "at": "ShareX.UploadersLib/Presentation/DestinationSettings/DestinationSettingsAccounts.cs:209",
+      "has": "LoginPastebinAsync",
+      "checked_at": "ShareX.UploadersLib/TextUploaders/Pastebin.cs:77",
+      "account": {
+        "from": "external",
+        "env": []
+      },
+      "needed_for": [
+        "Log in to an upload service with user name and password",
+        "Upload text to the chosen paste service"
+      ],
+      "what": "User name and password exchanged for a user key. Optional: pastes can be anonymous."
+    },
+    {
+      "interface": "Account connection",
+      "unit": "ShareX.UploadersLib",
+      "external": "puush",
+      "method": "form",
+      "at": "ShareX.UploadersLib/Presentation/DestinationSettings/DestinationSettingsAccounts.cs:87",
+      "has": "new Puush().LoginAsync",
+      "checked_at": "ShareX.UploadersLib/FileUploaders/Puush.cs:75",
+      "account": {
+        "from": "external",
+        "env": []
+      },
+      "needed_for": [
+        "Log in to an upload service with user name and password",
+        "Upload a file to a file host"
+      ],
+      "what": "E-mail and password exchanged for the API key, which can also be typed."
+    },
+    {
+      "interface": "Account connection",
+      "unit": "ShareX.UploadersLib",
+      "external": "LobFile",
+      "method": "form",
+      "at": "ShareX.UploadersLib/Presentation/DestinationSettings/DestinationSettingsAccounts.cs:90",
+      "has": "new LobFile().FetchAPIKeyAsync",
+      "checked_at": "ShareX.UploadersLib/FileUploaders/LobFile.cs:91",
+      "account": {
+        "from": "external",
+        "env": []
+      },
+      "needed_for": [
+        "Log in to an upload service with user name and password",
+        "Upload a file to a file host"
+      ],
+      "what": "User name and password exchanged for the API key, which can also be typed."
+    },
+    {
+      "interface": "Account connection",
+      "unit": "ShareX.UploadersLib",
+      "external": "MediaFire",
+      "method": "form",
+      "at": "ShareX.UploadersLib/FileUploaders/MediaFire.cs:94",
+      "has": "\"password\"",
+      "account": {
+        "from": "external",
+        "env": []
+      },
+      "needed_for": [
+        "Upload a selected file through a configured destination"
+      ],
+      "what": "E-mail and password of the settings, sent with the application key for a session token before each upload."
+    },
+    {
+      "interface": "Account connection",
+      "unit": "ShareX.UploadersLib",
+      "external": "SendSpace",
+      "method": "form",
+      "at": "ShareX.UploadersLib/FileUploaders/SendSpaceManager.cs:68",
+      "has": "AuthLoginAsync",
+      "account": {
+        "from": "external",
+        "env": []
+      },
+      "needed_for": [
+        "Upload a file to a file host"
+      ],
+      "what": "User name and password of the settings, exchanged for a session key. Anonymous uploads need only the application key."
+    },
+    {
+      "interface": "Account connection",
+      "unit": "ShareX.UploadersLib",
+      "external": "FTP server",
+      "method": "basic",
+      "at": "ShareX.UploadersLib/FileUploaders/FTP.cs:114",
+      "has": "NetworkCredential",
+      "account": {
+        "from": "external",
+        "env": []
+      },
+      "needed_for": [
+        "Send a file to a server or folder chosen by the user",
+        "Browse and change files of a remote storage"
+      ],
+      "what": "User name and password of the FTP or FTPS account in the settings. An FTPS account can also name a client certificate file (ShareX.UploadersLib/FileUploaders/FTP.cs:144); without one, any server certificate is accepted (ShareX.UploadersLib/FileUploaders/FTP.cs:152)."
+    },
+    {
+      "interface": "Account connection",
+      "unit": "ShareX.UploadersLib",
+      "external": "SFTP server",
+      "method": "certificate",
+      "at": "ShareX.UploadersLib/FileUploaders/SFTP.cs:220",
+      "has": "keyFile",
+      "account": {
+        "from": "external",
+        "env": []
+      },
+      "needed_for": [
+        "Send a file to a server or folder chosen by the user",
+        "Browse and change files of a remote storage"
+      ],
+      "what": "User name with a private key file, with or without a passphrase. Without a key file the account's password is used (ShareX.UploadersLib/FileUploaders/SFTP.cs:224)."
+    },
+    {
+      "interface": "Account connection",
+      "unit": "ShareX.UploadersLib",
+      "external": "SMTP mail server",
+      "method": "basic",
+      "at": "ShareX.UploadersLib/FileUploaders/Email.cs:121",
+      "has": "NetworkCredential",
+      "account": {
+        "from": "external",
+        "env": []
+      },
+      "needed_for": [
+        "Send a file by email or to a device",
+        "Share an address"
+      ],
+      "what": "Sender address and password for the e-mail destination."
+    },
+    {
+      "interface": "Account connection",
+      "unit": "ShareX.UploadersLib",
+      "external": "Nextcloud or ownCloud server",
+      "method": "basic",
+      "at": "ShareX.UploadersLib/FileUploaders/OwnCloud.cs:107",
+      "has": "CreateAuthenticationHeader",
+      "account": {
+        "from": "external",
+        "env": []
+      },
+      "needed_for": [
+        "Send a file to a server or folder chosen by the user"
+      ],
+      "what": "User name and password of the settings, sent as HTTP basic authentication with the WebDAV upload and the share request."
+    },
+    {
+      "interface": "Account connection",
+      "unit": "ShareX.UploadersLib",
+      "external": "Hostr",
+      "method": "basic",
+      "at": "ShareX.UploadersLib/FileUploaders/Hostr.cs:68",
+      "has": "CreateAuthenticationHeader",
+      "account": {
+        "from": "external",
+        "env": []
+      },
+      "needed_for": [
+        "Upload a file to a file host"
+      ],
+      "what": "E-mail and password of the settings, sent as HTTP basic authentication."
+    },
+    {
+      "interface": "Account connection",
+      "unit": "ShareX.UploadersLib",
+      "external": "Streamable",
+      "method": "basic",
+      "at": "ShareX.UploadersLib/FileUploaders/Streamable.cs:71",
+      "has": "CreateAuthenticationHeader",
+      "account": {
+        "from": "external",
+        "env": []
+      },
+      "needed_for": [
+        "Upload a selected file through a configured destination"
+      ],
+      "what": "E-mail and password of the settings, sent as HTTP basic authentication. The destination is available only when both are set."
+    },
+    {
+      "interface": "Account connection",
+      "unit": "ShareX.UploadersLib",
+      "external": "OneTimeSecret",
+      "method": "basic",
+      "at": "ShareX.UploadersLib/TextUploaders/OneTimeSecret.cs:69",
+      "has": "CreateAuthenticationHeader",
+      "account": {
+        "from": "external",
+        "env": []
+      },
+      "needed_for": [
+        "Upload text to the chosen paste service"
+      ],
+      "what": "User name and API key of the settings, sent as HTTP basic authentication. Optional: without them the secret is created anonymously."
+    },
+    {
+      "interface": "Account connection",
+      "unit": "ShareX.UploadersLib",
+      "external": "Pushbullet",
+      "method": "basic",
+      "at": "ShareX.UploadersLib/FileUploaders/Pushbullet.cs:70",
+      "has": "CreateAuthenticationHeader",
+      "account": {
+        "from": "external",
+        "env": []
+      },
+      "needed_for": [
+        "Send a file by email or to a device",
+        "Share an address"
+      ],
+      "what": "API key of the settings, sent as the user name of HTTP basic authentication. The device list and the pushes send the same header (ShareX.UploadersLib/FileUploaders/Pushbullet.cs:123 and :173)."
+    },
+    {
+      "interface": "Account connection",
+      "unit": "ShareX.UploadersLib",
+      "external": "Backblaze B2",
+      "method": "basic",
+      "at": "ShareX.UploadersLib/FileUploaders/BackblazeB2.cs:268",
+      "has": "CreateAuthenticationHeader",
+      "account": {
+        "from": "external",
+        "env": []
+      },
+      "needed_for": [
+        "Upload a file to an object store"
+      ],
+      "what": "Application key id and key of the settings, sent as HTTP basic authentication and exchanged for the token of the next requests."
+    },
+    {
+      "interface": "Account connection",
+      "unit": "ShareX.UploadersLib",
+      "external": "PrivateBin",
+      "method": "basic",
+      "at": "ShareX.UploadersLib/TextUploaders/PrivateBin.cs:88",
+      "has": "Authorization",
+      "account": {
+        "from": "external",
+        "env": []
+      },
+      "needed_for": [
+        "Upload text to the chosen paste service"
+      ],
+      "what": "Optional user name and password of a protected instance, sent as HTTP basic authentication."
+    },
+    {
+      "interface": "Account connection",
+      "unit": "ShareX.UploadersLib",
+      "external": "AWS S3 (Amazon S3)",
+      "method": "api key",
+      "at": "ShareX.UploadersLib/FileUploaders/AmazonS3.cs:610",
+      "has": "Settings.SecretAccessKey",
+      "account": {
+        "from": "external",
+        "env": []
+      },
+      "needed_for": [
+        "Upload a file to an object store",
+        "Browse and change files of a remote storage"
+      ],
+      "what": "Access key id and secret key of the settings sign every request. The endpoint can be another S3 compatible service."
+    },
+    {
+      "interface": "Account connection",
+      "unit": "ShareX.UploadersLib",
+      "external": "Azure Storage",
+      "method": "api key",
+      "at": "ShareX.UploadersLib/FileUploaders/AzureStorage.cs:156",
+      "has": "AzureStorageAccountAccessKey",
+      "account": {
+        "from": "external",
+        "env": []
+      },
+      "needed_for": [
+        "Upload a file to an object store"
+      ],
+      "what": "Storage account name and access key sign the upload request."
+    },
+    {
+      "interface": "Account connection",
+      "unit": "ShareX.UploadersLib",
+      "external": "Immich",
+      "method": "api key",
+      "at": "ShareX.UploadersLib/FileUploaders/Immich.cs:84",
+      "has": "x-api-key",
+      "account": {
+        "from": "external",
+        "env": []
+      },
+      "needed_for": [
+        "Send a file to a server or folder chosen by the user"
+      ],
+      "what": "API key typed in Destination settings, sent in the x-api-key header."
+    },
+    {
+      "interface": "Account connection",
+      "unit": "ShareX.UploadersLib",
+      "external": "img.fish",
+      "method": "api key",
+      "at": "ShareX.UploadersLib/FileUploaders/ImgFish.cs:87",
+      "has": "x-api-key",
+      "account": {
+        "from": "external",
+        "env": []
+      },
+      "needed_for": [
+        "Upload a file to a file host"
+      ],
+      "what": "API key typed in Destination settings, sent in the x-api-key header. No header is sent when it is empty."
+    },
+    {
+      "interface": "Account connection",
+      "unit": "ShareX.UploadersLib",
+      "external": "Lambda",
+      "method": "api key",
+      "at": "ShareX.UploadersLib/FileUploaders/Lambda.cs:70",
+      "has": "api_key",
+      "account": {
+        "from": "external",
+        "env": []
+      },
+      "needed_for": [
+        "Upload a file to a file host"
+      ],
+      "what": "API key typed in Destination settings, sent as the field api_key of the upload."
+    },
+    {
+      "interface": "Account connection",
+      "unit": "ShareX.UploadersLib",
+      "external": "Plik",
+      "method": "api key",
+      "at": "ShareX.UploadersLib/FileUploaders/Plik.cs:67",
+      "has": "X-PlikToken",
+      "account": {
+        "from": "external",
+        "env": []
+      },
+      "needed_for": [
+        "Send a file to a server or folder chosen by the user"
+      ],
+      "what": "Key typed in Destination settings, sent in the X-PlikToken header."
+    },
+    {
+      "interface": "Account connection",
+      "unit": "ShareX.UploadersLib",
+      "external": "s-ul",
+      "method": "api key",
+      "at": "ShareX.UploadersLib/FileUploaders/Sul.cs:61",
+      "has": "\"key\"",
+      "account": {
+        "from": "external",
+        "env": []
+      },
+      "needed_for": [
+        "Upload a file to a file host"
+      ],
+      "what": "API key typed in Destination settings, sent as the field key of the upload."
+    },
+    {
+      "interface": "Account connection",
+      "unit": "ShareX.UploadersLib",
+      "external": "Seafile",
+      "method": "token",
+      "at": "ShareX.UploadersLib/FileUploaders/Seafile.cs:307",
+      "has": "Authorization",
+      "account": {
+        "from": "external",
+        "env": []
+      },
+      "needed_for": [
+        "Send a file to a server or folder chosen by the user"
+      ],
+      "what": "Authorization token typed in Destination settings and sent with every request. The method that exchanges user name and password for it (ShareX.UploadersLib/FileUploaders/Seafile.cs:82) has no caller."
+    },
+    {
+      "interface": "Account connection",
+      "unit": "ShareX.UploadersLib",
+      "external": "Chevereto site",
+      "method": "api key",
+      "at": "ShareX.UploadersLib/ImageUploaders/Chevereto.cs:66",
+      "has": "\"key\"",
+      "account": {
+        "from": "external",
+        "env": []
+      },
+      "needed_for": [
+        "Upload an image to the chosen image host"
+      ],
+      "what": "API key of the site typed in Destination settings, sent as the field key of the upload."
+    },
+    {
+      "interface": "Account connection",
+      "unit": "ShareX.UploadersLib",
+      "external": "vgy.me",
+      "method": "api key",
+      "at": "ShareX.UploadersLib/ImageUploaders/VgymeUploader.cs:54",
+      "has": "userkey",
+      "account": {
+        "from": "external",
+        "env": []
+      },
+      "needed_for": [
+        "Upload an image to the chosen image host"
+      ],
+      "what": "Optional user key typed in Destination settings, sent as the field userkey. Without it the upload is anonymous."
+    },
+    {
+      "interface": "Account connection",
+      "unit": "ShareX.UploadersLib",
+      "external": "Paste.ee",
+      "method": "api key",
+      "at": "ShareX.UploadersLib/TextUploaders/Paste_ee.cs:98",
+      "has": "X-Auth-Token",
+      "account": {
+        "from": "external",
+        "env": []
+      },
+      "needed_for": [
+        "Upload text to the chosen paste service"
+      ],
+      "what": "User key typed in Destination settings, where a button opens the page of Paste.ee that gives it (ShareX.UploadersLib/UploaderConfigurationClient.cs:40). Without it the application key is sent."
+    },
+    {
+      "interface": "Account connection",
+      "unit": "ShareX.UploadersLib",
+      "external": "uPaste",
+      "method": "api key",
+      "at": "ShareX.UploadersLib/TextUploaders/Upaste.cs:69",
+      "has": "Authorization",
+      "account": {
+        "from": "external",
+        "env": []
+      },
+      "needed_for": [
+        "Upload text to the chosen paste service"
+      ],
+      "what": "Optional user key typed in Destination settings, sent as a bearer token."
+    },
+    {
+      "interface": "Account connection",
+      "unit": "ShareX.UploadersLib",
+      "external": "Firebase Dynamic Links",
+      "method": "api key",
+      "at": "ShareX.UploadersLib/URLShorteners/FirebaseDynamicLinksURLShortener.cs:104",
+      "has": "WebAPIKey",
+      "account": {
+        "from": "external",
+        "env": []
+      },
+      "needed_for": [
+        "Shorten an address"
+      ],
+      "what": "Web API key of the Firebase project typed in Destination settings, sent in the address of the request."
+    },
+    {
+      "interface": "Account connection",
+      "unit": "ShareX.UploadersLib",
+      "external": "Kutt",
+      "method": "api key",
+      "at": "ShareX.UploadersLib/URLShorteners/KuttURLShortener.cs:88",
+      "has": "X-API-KEY",
+      "account": {
+        "from": "external",
+        "env": []
+      },
+      "needed_for": [
+        "Shorten an address"
+      ],
+      "what": "API key typed in Destination settings, sent in the X-API-KEY header."
+    },
+    {
+      "interface": "Account connection",
+      "unit": "ShareX.UploadersLib",
+      "external": "Polr site",
+      "method": "api key",
+      "at": "ShareX.UploadersLib/URLShorteners/PolrURLShortener.cs:75",
+      "has": "\"key\"",
+      "account": {
+        "from": "external",
+        "env": []
+      },
+      "needed_for": [
+        "Shorten an address"
+      ],
+      "what": "API key of the site typed in Destination settings, sent as the argument key, or apikey for the first version of the API (ShareX.UploadersLib/URLShorteners/PolrURLShortener.cs:71)."
+    },
+    {
+      "interface": "Account connection",
+      "unit": "ShareX.UploadersLib",
+      "external": "YOURLS site",
+      "method": "api key",
+      "at": "ShareX.UploadersLib/URLShorteners/YourlsURLShortener.cs:70",
+      "has": "signature",
+      "account": {
+        "from": "external",
+        "env": []
+      },
+      "needed_for": [
+        "Shorten an address"
+      ],
+      "what": "Signature token of the site typed in Destination settings. When it is empty the user name and password are sent instead (ShareX.UploadersLib/URLShorteners/YourlsURLShortener.cs:74)."
+    },
+    {
+      "interface": "Account connection",
+      "unit": "ShareX.UploadersLib",
+      "external": "Zero Width Shortener",
+      "method": "token",
+      "at": "ShareX.UploadersLib/URLShorteners/ZeroWidthURLShortener.cs:58",
+      "has": "Authorization",
+      "account": {
+        "from": "external",
+        "env": []
+      },
+      "needed_for": [
+        "Shorten an address"
+      ],
+      "what": "Optional token typed in Destination settings, sent as a bearer token."
+    },
+    {
+      "interface": "AI image analysis",
+      "unit": "ShareX.Tools",
+      "external": "Openai",
+      "method": "api key",
+      "at": "ShareX.Tools/Tools/AnalyzeImage/OpenAIProvider.cs:128",
+      "has": "AuthenticationHeaderValue",
+      "account": {
+        "from": "external",
+        "env": []
+      },
+      "needed_for": [
+        "Ask an AI provider about an image"
+      ],
+      "what": "API key typed in the options of the Analyze image tool, sent as a bearer token. The provider for the older OpenAI API sends its key the same way (ShareX.Tools/Tools/AnalyzeImage/OpenAILegacyProvider.cs:118)."
+    },
+    {
+      "interface": "AI image analysis",
+      "unit": "ShareX.Tools",
+      "external": "Gemini AI",
+      "method": "api key",
+      "at": "ShareX.Tools/Tools/AnalyzeImage/GeminiProvider.cs:80",
+      "has": "generateContent?key=",
+      "account": {
+        "from": "external",
+        "env": []
+      },
+      "needed_for": [
+        "Ask an AI provider about an image"
+      ],
+      "what": "API key typed in the options of the Analyze image tool, sent in the address of the request."
+    },
+    {
+      "interface": "AI image analysis",
+      "unit": "ShareX.Tools",
+      "external": "OpenRouter",
+      "method": "api key",
+      "at": "ShareX.Tools/Tools/AnalyzeImage/OpenRouterProvider.cs:63",
+      "has": "AuthenticationHeaderValue",
+      "account": {
+        "from": "external",
+        "env": []
+      },
+      "needed_for": [
+        "Ask an AI provider about an image"
+      ],
+      "what": "API key typed in the options of the Analyze image tool, sent as a bearer token."
+    },
+    {
+      "interface": "Settings windows",
+      "unit": "ShareX.HelpersLib",
+      "external": "HTTP proxy",
+      "method": "basic",
+      "at": "ShareX.HelpersLib/ProxyInfo.cs:55",
+      "has": "NetworkCredential",
+      "account": {
+        "from": "external",
+        "env": []
+      },
+      "needed_for": [],
+      "what": "Optional user name and password of the proxy in the application settings, used for a proxy typed by hand and for the system proxy.",
+      "checked_at": "ShareX.HelpersLib/HttpClientFactory.cs:74"
+    },
+    {
+      "interface": null,
+      "unit": null,
+      "external": "Azure Artifact Signing",
+      "method": "external provider",
+      "at": ".github/workflows/build.yml:135",
+      "has": "azure/login@v3",
+      "account": {
+        "from": "external",
+        "env": [
+          "AZURE_CLIENT_ID",
+          "AZURE_TENANT_ID",
+          "AZURE_SUBSCRIPTION_ID"
+        ]
+      },
+      "needed_for": [
+        "Build, sign and package a branch or tag"
+      ],
+      "what": "The build job signs in to Azure with its GitHub OIDC identity (id-token: write, .github/workflows/build.yml:22) before the signing steps. No client secret is passed."
+    }
+  ],
   "gaps": [
     {
       "class": "no_debug",
-      "what": "Project-declared command-line debugger launch",
-      "why": "The main window provides access to the application debug log, and the solution exposes a Debug build configuration."
+      "what": "Debugging of the native messaging host, the Steam launcher and the setup helper",
+      "why": "The only debug profiles are the two of .vscode/launch.json (:5 ShareX and :11 ShareX.ImageEditor.App). There is no launchSettings.json, no other IDE profile and no document that describes how to attach a debugger."
     },
     {
-      "class": "outside_repository",
-      "what": "Credentials for optional configured upload destinations",
-      "why": "Account or service setup belongs to the selected destination. A standard local screen capture does not require destination credentials."
-    },
-    {
-      "class": "other_kind",
-      "what": "Translation and accent contrast checks.",
-      "why": "Scripts/ValidateTranslations.ps1 and Scripts/ValidateAccentContrast.ps1 validate resource conventions. Scripts/Test-ResxTools.ps1 is the fixture-driven test harness."
+      "class": "external_account_required",
+      "what": "Accounts and keys of the upload destinations, the URL shorteners and the image analysis providers",
+      "why": "ShareX has no login of its own and a local capture needs none. Each login of a destination or provider listed here uses an account of the user on that service, and the repository holds no test account. The settings encrypt these values for the Windows user (ShareX.HelpersLib/Settings/DPAPIEncryptedStringPropertyResolver.cs:45). A custom uploader sends the headers and fields its .sxcu file declares (ShareX.UploadersLib/CustomUploader/CustomUploaderItem.cs:251), so its authentication cannot be listed."
     },
     {
       "class": "no_tests",
       "unit": "ShareX",
       "what": "Tests of the ShareX application",
-      "why": "No test project in ShareX.sln and no test file under ShareX; Scripts/Test-ResxTools.ps1 tests the resource scripts, not the application."
+      "why": "No project of ShareX.sln or ShareX.ImageEditor.sln is a test project and no .csproj or Directory.Packages.props names xUnit, NUnit or MSTest, so the libraries have no tests either. Scripts/Test-ResxTools.ps1 tests the resource scripts, not the application."
     },
     {
       "class": "no_tests",
@@ -507,6 +2558,16 @@
       "unit": "ShareX.Steam",
       "what": "Tests of the Steam launcher",
       "why": "No test file under ShareX.Steam and no test project in ShareX.sln."
+    },
+    {
+      "class": "outside_repository",
+      "what": "Publication to the Microsoft Store, Steam and WinGet, and of the stable release",
+      "why": "CI builds the appx and the Steam zip but only uploads them as artifacts or attaches them to the development release. ShareX.Setup/WinGet holds manifests with placeholders that no script or workflow fills. A search of the tracked files for a store submission tool, steamcmd and wingetcreate finds only the comment that names the generator of those manifests. The stable release stays a draft (.github/workflows/build.yml:440) until a person publishes it."
+    },
+    {
+      "class": "outside_repository",
+      "what": "The content of ShareX.UploadersLib/APIKeys/APIKeysLocal.cs",
+      "why": "The file is ignored (.gitignore:333) and CI writes it from the API_KEYS secret. A build from this checkout has empty client ids and secrets (ShareX.UploadersLib/APIKeys/APIKeys.cs:31-62), so the services that need an application key cannot be used."
     }
   ]
 }

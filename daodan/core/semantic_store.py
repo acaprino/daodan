@@ -6,6 +6,7 @@ from contextlib import contextmanager
 from datetime import datetime, timezone
 import ast
 import hashlib
+import heapq
 import itertools
 import json
 from pathlib import Path
@@ -422,7 +423,7 @@ class _Resolver:
 def _can_reuse_previous_semantics(previous: SnapshotStore | None, reused_files: set[str] | None) -> bool:
     if (
         previous is None
-        or not reused_files
+        or reused_files is None
         or getattr(previous, "format", None) != "sqlite"
         or getattr(previous, "connection", None) is None
     ):
@@ -475,14 +476,20 @@ def _compute_file_meta_symbols(
         if caller_src:
             caller_to_scopes.setdefault(f"{rel}::{caller_src}", []).append(s_id)
     scope_params: dict[str, list[tuple[int, int, str]]] = {}
-    decls_parsed: list[tuple[str, str, str, int, int, dict]] = []
+    decls_by_qname: dict[str, list[tuple[int, str]]] = {}
+    decls_by_name_line: dict[tuple[str, int], list[tuple[int, str]]] = {}
     decl_line: dict[str, int] = {}
-    for d_id, _src_id, scope, d_name, d_kind, l0, c0, l1, _c1, d_blob in decl_rows:
-        decl_line[d_id] = l0 or 0
+    for order_idx, (d_id, _src_id, scope, d_name, d_kind, l0, c0, _l1, _c1, d_blob) in enumerate(decl_rows):
+        line = l0 or 0
+        decl_line[d_id] = line
         if d_kind == "parameter":
-            scope_params.setdefault(scope, []).append((l0 or 0, c0 or 0, d_name))
+            scope_params.setdefault(scope, []).append((line, c0 or 0, d_name))
         else:
-            decls_parsed.append((d_id, d_name, d_kind, l0 or 0, l1 or 0, _unpack(d_blob)))
+            q_name = _unpack(d_blob).get("qualified_name")
+            if q_name is not None:
+                decls_by_qname.setdefault(q_name, []).append((order_idx, d_id))
+            else:
+                decls_by_name_line.setdefault((d_name, line), []).append((order_idx, d_id))
     for params in scope_params.values():
         params.sort()
     exported_names: set[str] = set()
@@ -493,31 +500,103 @@ def _compute_file_meta_symbols(
             exported_names.add(exp_obj["local"])
 
     sym_info: dict[str, dict] = {}
-    spans = [(name, int(sym["start"]), int(sym["end"])) for name, sym in unpacked_syms]
+    decl_to_syms: dict[str, list[str]] = {}
+    by_span: dict[tuple[int, int], list[str]] = {}
+    direct_members: dict[str, dict[str, dict]] = {}
     for name, sym in unpacked_syms:
         start, end = int(sym["start"]), int(sym["end"])
         short_name = name.split(".")[-1]
-        matched_decls: list[str] = []
+        q_hits = decls_by_qname.get(name)
+        nl_hits = decls_by_name_line.get((short_name, start))
+        if q_hits and nl_hits:
+            matched_list = [d_id for _, d_id in sorted((*q_hits, *nl_hits))]
+        elif q_hits:
+            matched_list = [d_id for _, d_id in q_hits]
+        elif nl_hits:
+            matched_list = [d_id for _, d_id in nl_hits]
+        else:
+            matched_list = []
         param_names: list[str] = []
-        for d_id, d_name, _d_kind, l0, _l1, d_obj in decls_parsed:
-            q_name = d_obj.get("qualified_name")
-            if q_name == name or (q_name is None and d_name == short_name and l0 == start):
-                matched_decls.append(d_id)
-                for sc_id in caller_to_scopes.get(d_id, ()):
-                    for _pl0, _pc0, p_name in scope_params.get(sc_id, ()):
-                        param_names.append(p_name)
+        for d_id in matched_list:
+            decl_to_syms.setdefault(d_id, []).append(name)
+            for sc_id in caller_to_scopes.get(d_id, ()):
+                for _pl0, _pc0, p_name in scope_params.get(sc_id, ()):
+                    param_names.append(p_name)
         is_exp = 1 if (name in exported_names or name.split(".")[0] in exported_names) else 0
         signatures = sym.get("signatures") or []
+        own = {"params": param_names, "signatures": signatures}
         sym_info[name] = {
             "sym": sym,
             "start": start,
             "end": end,
-            "matched_decls": set(matched_decls),
-            "own": {"params": param_names, "signatures": signatures},
+            "matched_decls": set(matched_list),
+            "own": own,
             "exhaustive": bool(signatures) and all(
                 isinstance(item, dict) and item.get("fields") for item in signatures),
             "is_exp": is_exp,
         }
+        by_span.setdefault((start, end), []).append(name)
+        if "." in name:
+            # Direct members only. A definition nested inside a method is its own
+            # symbol now, and it is not part of the class contract: including it
+            # would make a private helper's signature change propagate to every
+            # caller of the class.
+            parent_name, member_name = name.rsplit(".", 1)
+            direct_members.setdefault(parent_name, {})[member_name] = own
+
+    effects_by_sym: dict[str, set[tuple[str, str, str, str]]] = {name: set() for name in sym_info}
+    refs_by_line: dict[int, list[tuple]] = {}
+    for ref in ref_rows:
+        caller, r_kind, target_id, res_state, rl0, _rl1, known_unrel, last_name = ref
+        if known_unrel:
+            continue
+        if caller:
+            for sym_name in decl_to_syms.get(caller, ()):
+                info = sym_info[sym_name]
+                if target_id and target_id in decl_line and info["start"] <= decl_line[target_id] <= info["end"]:
+                    continue
+                effects_by_sym[sym_name].add((r_kind, target_key(target_id), last_name or "", res_state))
+        if rl0 is not None:
+            refs_by_line.setdefault(rl0, []).append(ref)
+
+    if refs_by_line:
+        unique_spans = sorted(by_span)
+        span_idx = 0
+        n_spans = len(unique_spans)
+        active_heap: list[tuple[int, int]] = []
+        for rl0 in sorted(refs_by_line):
+            while span_idx < n_spans and unique_spans[span_idx][0] <= rl0:
+                s_start, s_end = unique_spans[span_idx]
+                span_idx += 1
+                if s_end >= rl0:
+                    heapq.heappush(active_heap, (s_end, s_start))
+            while active_heap and active_heap[0][0] < rl0:
+                heapq.heappop(active_heap)
+            if not active_heap:
+                continue
+            if len(active_heap) == 1:
+                e0, s0 = active_heap[0]
+                minimal_spans = [(s0, e0)]
+            else:
+                ordered = sorted(((s, e) for e, s in active_heap), key=lambda sp: (-sp[0], sp[1]))
+                minimal_spans = []
+                min_end = None
+                for s_start, s_end in ordered:
+                    if min_end is None or s_end < min_end:
+                        minimal_spans.append((s_start, s_end))
+                        min_end = s_end
+            line_refs = refs_by_line[rl0]
+            for span_key in minimal_spans:
+                s_start, s_end = span_key
+                for sym_name in by_span[span_key]:
+                    matched_decls = sym_info[sym_name]["matched_decls"]
+                    sym_effects = effects_by_sym[sym_name]
+                    for caller, r_kind, target_id, res_state, _rl0, _rl1, _ku, last_name in line_refs:
+                        if caller and caller in matched_decls:
+                            continue
+                        if target_id and target_id in decl_line and s_start <= decl_line[target_id] <= s_end:
+                            continue
+                        sym_effects.add((r_kind, target_key(target_id), last_name or "", res_state))
 
     out_rows: list[tuple] = []
     for name, info in sym_info.items():
@@ -529,40 +608,13 @@ def _compute_file_meta_symbols(
         matched_decls = info["matched_decls"]
         contract = {"kind": kind, "name": name, "exported": is_exp}
         if kind == "class":
-            prefix = name + "."
-            # Direct members only. A definition nested inside a method is its own
-            # symbol now, and it is not part of the class contract: including it
-            # would make a private helper's signature change propagate to every
-            # caller of the class.
-            contract.update(info["own"], members={
-                m_name[len(prefix):]: m_info["own"]
-                for m_name, m_info in sym_info.items()
-                if m_name.startswith(prefix) and "." not in m_name[len(prefix):]
-            })
+            contract.update(info["own"], members=direct_members.get(name, {}))
         elif matched_decls or info["exhaustive"]:
             contract.update(info["own"])
         else:
             contract["body"] = body_hash
         interface_hash = _interface_digest(contract)
-
-        child_spans = [
-            (c_start, c_end)
-            for c_name, c_start, c_end in spans
-            if c_name != name and start <= c_start and c_end <= end and (c_start > start or c_end < end)
-        ]
-        effects: set[tuple[str, str, str, str]] = set()
-        for caller, r_kind, target_id, resolution, rl0, _rl1, known_unrel, last_name in ref_rows:
-            if known_unrel:
-                continue
-            in_decl = bool(caller and caller in matched_decls)
-            in_span = False
-            if not in_decl and rl0 is not None and start <= rl0 <= end:
-                in_span = not any(cs <= rl0 <= ce for cs, ce in child_spans)
-            if in_decl or in_span:
-                if target_id and target_id in decl_line and start <= decl_line[target_id] <= end:
-                    continue
-                effects.add((r_kind, target_key(target_id), last_name or "", resolution))
-        effects_sig = ";".join(f"{rk}:{tid}:{ln}:{res}" for rk, tid, ln, res in sorted(effects))
+        effects_sig = ";".join(f"{rk}:{tid}:{ln}:{res}" for rk, tid, ln, res in sorted(effects_by_sym[name]))
         effects_hash = hashlib.sha256(effects_sig.encode("utf-8")).hexdigest()[:16]
         out_rows.append((
             f"{rel}::{name}", rel, name, kind, start, end,
@@ -745,7 +797,7 @@ def _record_meta_changeset(
             ) VALUES (?,?,?,?,?,?,?,?,?,?)
         """, (
             created_at,
-            git_meta.get("head"),
+            git_meta.get("commit") or git_meta.get("head"),
             -1 if git_meta.get("dirty_unknown") else 1 if git_meta.get("dirty") else 0,  # -1: unknown (`git_info`)
             files_changed,
             counts["added"],
@@ -775,6 +827,22 @@ def _record_meta_changeset(
             db.execute(f"DELETE FROM meta_changesets WHERE seq IN ({placeholders})", prune_seqs)
 
 
+def _rel_under_root(path: Path, root: Path) -> str | None:
+    try:
+        return path.resolve().relative_to(root).as_posix()
+    except ValueError:
+        return None
+
+
+def _is_config_path(rel: str, prev_config_files: set[str]) -> bool:
+    name = Path(rel).name
+    return (
+        rel in prev_config_files
+        or name in {"tsconfig.json", "jsconfig.json", "package.json"}
+        or (name.startswith(("tsconfig", "jsconfig")) and name.endswith(".json"))
+    )
+
+
 def build_semantic_store(
     store: SnapshotStore,
     *,
@@ -798,11 +866,15 @@ def build_semantic_store(
         db.execute("ATTACH DATABASE ? AS prev_snap", (str(previous.path),))
         prev_attached = True
 
+    config: dict | None = None
+    prev_config_files: set[str] = set()
+    has_prev_config_files = False
     try:
         sem_reused_set: set[str] = set()
         curr_all_paths = set(store.iter_paths())
         config_changed = True
         set_of_paths_changed = True
+        changed_or_removed: set[str] = set(curr_all_paths)
         if prev_attached and reused_files:
             prev_all_paths = {r[0] for r in db.execute("SELECT path FROM prev_snap.files")}
             set_of_paths_changed = prev_all_paths != curr_all_paths
@@ -813,9 +885,12 @@ def build_semantic_store(
                 resolved = (root / rel).resolve()
                 if (resolved.is_relative_to(target) or resolved == target) and perimeter.covers(resolved):
                     sem_reused_set.add(rel)
-            config_names = {"tsconfig.json", "jsconfig.json", "package.json"}
+            cfg_row = db.execute("SELECT payload FROM prev_snap.sem_meta WHERE key='config_files'").fetchone()
+            if cfg_row is not None:
+                prev_config_files = set(_unpack(cfg_row[0]))
+                has_prev_config_files = True
             changed_or_removed = (curr_all_paths ^ prev_all_paths) | (curr_all_paths - sem_reused_set)
-            config_changed = any(Path(p).name in config_names for p in changed_or_removed)
+            config_changed = any(_is_config_path(p, prev_config_files) for p in changed_or_removed)
 
         if sem_reused_set:
             db.execute("CREATE TEMP TABLE _sem_reused(file TEXT PRIMARY KEY)")
@@ -858,18 +933,27 @@ def build_semantic_store(
                               ((rel, item["exported"], _pack(item)) for item in payload["exports"]))
             del entry, payload
 
-        bridge_importers = set()
+        bridge_importers: set[str] = set()
         if sem_reused_set and any(path.endswith(".rs") for path in changed_or_removed):
             # A registration can live in a third file, outside the caller's existing import edges.
             bridge_importers = {rel for (rel,) in db.execute(
                 "SELECT DISTINCT file FROM sem_bindings WHERE kind='import' AND name GLOB '__tauri_invoke_*'")}
+        decl_importers: set[str] = set()
+        if sem_reused_set:
+            # Kotlin and C# fall back to unique type declarations across same-language files (`import_resolution.declaring`).
+            if any(path.lower().endswith((".kt", ".kts")) for path in changed_or_removed):
+                decl_importers.update(rel for rel in sem_reused_set if rel.lower().endswith((".kt", ".kts")))
+            if any(path.lower().endswith(".cs") for path in changed_or_removed):
+                decl_importers.update(rel for rel in sem_reused_set if rel.lower().endswith(".cs"))
+        extra_importers = bridge_importers | decl_importers
         if sem_reused_set and not set_of_paths_changed and not config_changed:
             db.execute("INSERT INTO main.sem_modules SELECT * FROM prev_snap.sem_modules WHERE file IN (SELECT file FROM _sem_reused)")
-            if changed_files:
-                db.executemany("DELETE FROM main.sem_modules WHERE file=?", ((rel,) for rel in bridge_importers))
+            if changed_files or extra_importers:
+                if extra_importers:
+                    db.executemany("DELETE FROM main.sem_modules WHERE file=?", ((rel,) for rel in extra_importers))
                 config = snapshot.ts_path_config(target, source_observations=ConfigObservations(store, perimeter=perimeter))
                 for rel, modules in snapshot.iter_resolved_imports(
-                    store, config, include_self=True, only_importers=set(changed_files) | bridge_importers, perimeter=perimeter
+                    store, config, include_self=True, only_importers=set(changed_files) | extra_importers, perimeter=perimeter
                 ):
                     for module, targets in modules.items():
                         db.executemany("INSERT INTO sem_modules VALUES(?,?,?)", ((rel, module, target) for target in targets))
@@ -885,32 +969,51 @@ def build_semantic_store(
 
         ref_reused_set: set[str] = set()
         if sem_reused_set:
-            if not set_of_paths_changed and not config_changed:
-                if not changed_files:
-                    ref_reused_set = set(sem_reused_set)
-                else:
+            if not set_of_paths_changed and not config_changed and not changed_files:
+                ref_reused_set = set(sem_reused_set)
+            else:
+                db.execute("CREATE TEMP TABLE _sem_rev(target TEXT NOT NULL, importer TEXT NOT NULL, PRIMARY KEY(target, importer))")
+                db.execute("""
+                    INSERT OR IGNORE INTO _sem_rev(target, importer)
+                    SELECT target, file FROM main.sem_modules
+                    WHERE file IN (SELECT file FROM _sem_reused)
+                """)
+                if not set_of_paths_changed and not config_changed and not extra_importers:
                     dirty_importers = {
                         r[0] for r in db.execute("""
-                            SELECT DISTINCT file FROM main.sem_modules
-                            WHERE file IN (SELECT file FROM _sem_reused)
-                              AND target NOT IN (SELECT file FROM _sem_reused)
+                            WITH RECURSIVE dirty(file) AS (
+                                SELECT DISTINCT importer FROM _sem_rev
+                                WHERE target NOT IN (SELECT file FROM _sem_reused)
+                                UNION
+                                SELECT r.importer FROM _sem_rev r
+                                JOIN dirty d ON r.target = d.file
+                            )
+                            SELECT file FROM dirty
                         """)
                     }
-                    ref_reused_set = sem_reused_set - dirty_importers
-            else:
-                dirty_importers = {
-                    r[0] for r in db.execute("""
-                        SELECT DISTINCT m.file FROM main.sem_modules m
-                        WHERE m.file IN (SELECT file FROM _sem_reused)
-                          AND m.target NOT IN (SELECT file FROM _sem_reused)
-                        UNION
+                else:
+                    db.execute("""
+                        INSERT OR IGNORE INTO _sem_rev(target, importer)
+                        SELECT target, file FROM prev_snap.sem_modules
+                        WHERE file IN (SELECT file FROM _sem_reused)
+                    """)
+                    db.execute("CREATE TEMP TABLE _sem_dirty_seed(file TEXT PRIMARY KEY)")
+                    db.execute("""
+                        INSERT OR IGNORE INTO _sem_dirty_seed(file)
+                        SELECT DISTINCT importer FROM _sem_rev
+                        WHERE target NOT IN (SELECT file FROM _sem_reused)
+                    """)
+                    db.execute("""
+                        INSERT OR IGNORE INTO _sem_dirty_seed(file)
                         SELECT DISTINCT p.file FROM prev_snap.sem_modules p
                         WHERE p.file IN (SELECT file FROM _sem_reused)
                           AND NOT EXISTS (
                               SELECT 1 FROM main.sem_modules m
                               WHERE m.file = p.file AND m.module = p.module AND m.target = p.target
                           )
-                        UNION
+                    """)
+                    db.execute("""
+                        INSERT OR IGNORE INTO _sem_dirty_seed(file)
                         SELECT DISTINCT m.file FROM main.sem_modules m
                         WHERE m.file IN (SELECT file FROM _sem_reused)
                           AND NOT EXISTS (
@@ -918,7 +1021,24 @@ def build_semantic_store(
                               WHERE p.file = m.file AND p.module = m.module AND p.target = m.target
                           )
                     """)
-                }
+                    if bridge_importers:
+                        db.executemany(
+                            "INSERT OR IGNORE INTO _sem_dirty_seed(file) VALUES(?)",
+                            ((rel,) for rel in bridge_importers if rel in sem_reused_set),
+                        )
+                    dirty_importers = {
+                        r[0] for r in db.execute("""
+                            WITH RECURSIVE dirty(file) AS (
+                                SELECT file FROM _sem_dirty_seed
+                                UNION
+                                SELECT r.importer FROM _sem_rev r
+                                JOIN dirty d ON r.target = d.file
+                            )
+                            SELECT file FROM dirty
+                        """)
+                    }
+                    db.execute("DROP TABLE _sem_dirty_seed")
+                db.execute("DROP TABLE _sem_rev")
                 ref_reused_set = sem_reused_set - dirty_importers
 
         ref_reused_set -= bridge_importers
@@ -1011,6 +1131,14 @@ def build_semantic_store(
 
     db.execute("INSERT INTO sem_meta VALUES('resolver_version',?)", (_pack(RESOLVER_VERSION),))
     db.execute("INSERT INTO sem_meta VALUES('manifest_digest',?)", (_pack(logical_digest(store, ensure_ascii=False)),))
+    if config is not None:
+        config_files = sorted(
+            rel_p for p in config.get("files", ())
+            if (rel_p := _rel_under_root(Path(p), root)) is not None
+        )
+        db.execute("INSERT INTO sem_meta VALUES('config_files',?)", (_pack(config_files),))
+    elif has_prev_config_files:
+        db.execute("INSERT INTO sem_meta VALUES('config_files',?)", (_pack(sorted(prev_config_files)),))
 
 
 @contextmanager

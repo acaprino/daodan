@@ -19,17 +19,17 @@
     {
      "tool": "go",
      "version": "1.26.2",
-     "declared_in": "go.mod"
+     "declared_in": "go.mod:3"
     },
     {
      "tool": "go",
      "version": "1.26.5",
-     "declared_in": ".github/workflows/go-tests.yaml"
+     "declared_in": ".github/workflows/go-tests.yaml:65"
     },
     {
      "tool": "go",
      "version": "alpine",
-     "declared_in": "Dockerfile"
+     "declared_in": "Dockerfile:8"
     }
    ],
    "technologies": [
@@ -52,6 +52,7 @@
     "httpsig",
     "webpush-go",
     "joy5 (rtmp)",
+    "m3u8 (grafov)",
     "geoip2",
     "tstorage",
     "logrus",
@@ -63,12 +64,12 @@
    ],
    "start": {
     "command": "go run main.go",
-    "declared_in": "README.md",
+    "declared_in": "README.md:113",
     "port": 8080
    },
    "test": {
     "command": "go test ./...",
-    "declared_in": "Makefile"
+    "declared_in": "Makefile:79"
    },
    "runnable": true,
    "description": "The Owncast server: a self-hosted live video streaming and chat server that takes RTMP, transcodes with ffmpeg to HLS and serves the web interface, the admin and the API.",
@@ -89,7 +90,7 @@
     {
      "tool": "go",
      "version": "1.26.6",
-     "declared_in": "tools/go.mod"
+     "declared_in": "tools/go.mod:3"
     }
    ],
    "technologies": [
@@ -103,7 +104,7 @@
    "start": null,
    "test": null,
    "runnable": false,
-   "description": "Go module that pins the development tools of the repository (oapi-codegen, sqlc, golangci-lint, lefthook) behind a build tag.",
+   "description": "Go module that pins the development tools of the repository (oapi-codegen, sqlc, golangci-lint, gofumpt, lefthook, shellcheck) behind a build tag.",
    "category": "support",
    "kind": "tooling",
    "surfaces": []
@@ -125,17 +126,17 @@
     {
      "tool": "npm",
      "version": "11.6.2",
-     "declared_in": "web/package.json"
+     "declared_in": "web/package.json:6"
     },
     {
      "tool": "node",
      "version": "24.12.0",
-     "declared_in": ".github/workflows/javascript-format-test-build.yml"
+     "declared_in": ".github/workflows/javascript-format-test-build.yml:75"
     },
     {
      "tool": "typescript",
      "version": "^6.0.0",
-     "declared_in": "web/package.json"
+     "declared_in": "web/package.json:136"
     }
    ],
    "technologies": [
@@ -145,7 +146,6 @@
     "storybook",
     "jest",
     "testinglibrary",
-    "cypress",
     "typescript",
     "jotai",
     "xstate",
@@ -165,17 +165,19 @@
     "chromatic",
     "puppeteer",
     "babel",
-    "mermaid",
-    "postcss"
+    "postcss",
+    "lodash",
+    "react-dom",
+    "handlebars"
    ],
    "start": {
     "command": "next dev",
-    "declared_in": "web/package.json",
+    "declared_in": "web/package.json:12",
     "port": 3000
    },
    "test": {
     "command": "jest",
-    "declared_in": "web/package.json"
+    "declared_in": "web/package.json:28"
    },
    "runnable": true,
    "description": "The Next.js web front end of Owncast: the viewer page with player and chat, and the admin interface, with its Storybook.",
@@ -233,6 +235,43 @@
   },
   {
    "name": null,
+   "root": "test/automated/activitypub",
+   "tool": "docker",
+   "manifest": "test/automated/activitypub/Dockerfile",
+   "lockfile": null,
+   "languages": [
+    "shell",
+    "dockerfile"
+   ],
+   "toolchains": [
+    {
+     "tool": "go",
+     "version": "1.26-bookworm",
+     "declared_in": "test/automated/activitypub/Dockerfile:1"
+    }
+   ],
+   "technologies": [
+    "docker",
+    "bash",
+    "caddy",
+    "mkcert",
+    "snac2",
+    "sqlite",
+    "ffmpeg"
+   ],
+   "start": null,
+   "test": {
+    "command": "./run.sh",
+    "declared_in": "test/automated/activitypub/README.md:15"
+   },
+   "runnable": false,
+   "description": "Federation, featured streams, chat sanitization, follower validation, Fediverse code and IndieAuth tests against Owncast servers built from source, with snac2 and Caddy, in an image that run.sh builds.",
+   "category": "support",
+   "kind": "test",
+   "surfaces": []
+  },
+  {
+   "name": null,
    "declared_name": "owncast-test-automation",
    "root": "test/automated/api",
    "tool": "npm",
@@ -247,7 +286,9 @@
     "jest",
     "supertest",
     "ajv",
-    "websocket"
+    "ws",
+    "bcrypt",
+    "js-yaml"
    ],
    "start": null,
    "test": {
@@ -274,7 +315,7 @@
     {
      "tool": "node",
      "version": "24",
-     "declared_in": ".github/workflows/auth-tests.yml"
+     "declared_in": ".github/workflows/auth-tests.yml:102"
     }
    ],
    "technologies": [
@@ -331,7 +372,7 @@
     {
      "tool": "node",
      "version": "24.12.0",
-     "declared_in": ".github/workflows/browser-testing.yml"
+     "declared_in": ".github/workflows/browser-testing.yml:97"
     }
    ],
    "technologies": [
@@ -416,7 +457,7 @@
     {
      "tool": "rust",
      "version": "1.97.1",
-     "declared_in": "Earthfile"
+     "declared_in": "Earthfile:230"
     }
    ],
    "technologies": [
@@ -484,8 +525,8 @@
    ]
   },
   {
-   "from": "github.com/owncast/owncast/tools",
-   "to": "github.com/owncast/owncast",
+   "from": "github.com/owncast/owncast",
+   "to": "github.com/owncast/owncast/tools",
    "kind": "codegen",
    "at": "build/gen-api.sh:32",
    "via": "oapi-codegen into webserver/handlers/generated",
@@ -494,8 +535,8 @@
    ]
   },
   {
-   "from": "github.com/owncast/owncast/tools",
-   "to": "github.com/owncast/owncast",
+   "from": "github.com/owncast/owncast",
+   "to": "github.com/owncast/owncast/tools",
    "kind": "codegen",
    "at": "Makefile:67",
    "via": "sqlc into db",
@@ -576,9 +617,157 @@
   {
    "from": "test",
    "to": "github.com/owncast/owncast",
-   "kind": "ipc",
+   "kind": "http",
    "at": "test/fakeChat.js:26",
-   "via": "http://localhost:8080"
+   "via": "http://localhost:8080/api/chat/register, then the websocket /ws"
+  },
+  {
+   "from": "github.com/owncast/owncast",
+   "to": "github.com/owncast/owncast/tools",
+   "kind": "dev-dependency",
+   "at": "Makefile:18",
+   "via": "go install of lefthook, golangci-lint, gofumpt and shellcheck from the tools module"
+  },
+  {
+   "from": "owncast-web",
+   "to": "github.com/owncast/owncast",
+   "kind": "assets",
+   "at": "web/.storybook/main.js:51",
+   "via": "Storybook serves ../../static"
+  },
+  {
+   "from": "owncast-web",
+   "to": "screenshots",
+   "kind": "assets",
+   "at": "test/automated/screenshots/run.sh:48",
+   "via": "the screenshots go to web/.storybook/story-assets, which Storybook serves",
+   "declared_in": [
+    "web/.storybook/main.js:51"
+   ]
+  },
+  {
+   "from": "test/automated/api",
+   "to": "test",
+   "kind": "launches",
+   "at": "test/automated/api/run.sh:15",
+   "via": "start_stream of tools.sh runs test/ocTestStream.sh",
+   "declared_in": [
+    "test/automated/tools.sh:117"
+   ]
+  },
+  {
+   "from": "test/automated/hls",
+   "to": "test",
+   "kind": "launches",
+   "at": "test/automated/hls/run.sh:15",
+   "via": "start_stream of tools.sh runs test/ocTestStream.sh",
+   "declared_in": [
+    "test/automated/tools.sh:117"
+   ]
+  },
+  {
+   "from": "owncast-browser-tests",
+   "to": "test",
+   "kind": "launches",
+   "at": "test/automated/browser/run.sh:132",
+   "via": "start_stream of tools.sh runs test/ocTestStream.sh",
+   "declared_in": [
+    "test/automated/tools.sh:117"
+   ]
+  },
+  {
+   "from": "screenshots",
+   "to": "test",
+   "kind": "launches",
+   "at": "test/automated/screenshots/run.sh:35",
+   "via": "start_stream of tools.sh runs test/ocTestStream.sh",
+   "declared_in": [
+    "test/automated/tools.sh:117"
+   ]
+  },
+  {
+   "from": "owncast-plugin-integration-tests",
+   "to": "github.com/owncast/owncast",
+   "kind": "build-dependency",
+   "at": "test/automated/plugins/run.sh:93",
+   "via": "a go.work that compiles the test runner of the plugin SDK with the Owncast source of this checkout"
+  },
+  {
+   "from": "test/automated/api",
+   "to": "github.com/owncast/owncast",
+   "kind": "tests",
+   "at": "test/automated/api/001_index.test.js:2",
+   "via": "HTTP on port 8080"
+  },
+  {
+   "from": "owncast-auth-gate-integration-tests",
+   "to": "github.com/owncast/owncast",
+   "kind": "tests",
+   "at": "test/automated/auth/auth-gate.test.js:6",
+   "via": "HTTP on port 8080"
+  },
+  {
+   "from": "test/automated/hls",
+   "to": "github.com/owncast/owncast",
+   "kind": "tests",
+   "at": "test/automated/hls/hls.test.js:8",
+   "via": "HTTP on port 8080"
+  },
+  {
+   "from": "owncast-plugin-integration-tests",
+   "to": "github.com/owncast/owncast",
+   "kind": "tests",
+   "at": "test/automated/plugins/echo-bot.test.js:6",
+   "via": "HTTP on port 8080"
+  },
+  {
+   "from": "owncast-browser-tests",
+   "to": "owncast-web",
+   "kind": "tests",
+   "at": "test/automated/browser/cypress/e2e/admin/01-admin_smoke.cy.js:21",
+   "via": "the pages of the web interface, served by the server"
+  },
+  {
+   "from": "test/automated/activitypub",
+   "to": "github.com/owncast/owncast",
+   "kind": "launches",
+   "at": "test/automated/activitypub/test-federation.sh:399",
+   "via": "go build of main.go, then the binary, one or two instances",
+   "declared_in": [
+    "test/automated/activitypub/test-federation.sh:411",
+    "test/automated/activitypub/test-featured-streams.sh:263"
+   ]
+  },
+  {
+   "from": "test/automated/activitypub",
+   "to": "github.com/owncast/owncast",
+   "kind": "tests",
+   "at": "test/automated/activitypub/test-federation.sh:560",
+   "via": "HTTP API and ActivityPub over the Caddy proxy"
+  },
+  {
+   "from": "test/automated/activitypub",
+   "to": "owncast-web",
+   "kind": "build-dependency",
+   "at": "test/automated/activitypub/test-featured-streams.sh:257",
+   "via": "build/web/bundleWeb.sh --offline"
+  },
+  {
+   "from": "test/automated/activitypub",
+   "to": "owncast-web",
+   "kind": "launches",
+   "at": "test/automated/activitypub/dev-up.sh:251",
+   "via": "npm run dev, one web server per instance, for development"
+  },
+  {
+   "from": "test/automated/activitypub",
+   "to": "test",
+   "kind": "launches",
+   "at": "test/automated/activitypub/test-federation.sh:481",
+   "via": "test/ocTestStream.sh",
+   "declared_in": [
+    "test/automated/activitypub/test-featured-streams.sh:836"
+   ]
   }
  ],
  "externals": [
@@ -604,9 +793,12 @@
    "used_by": [
     "services/storage/s3Storage.go:194",
     "services/storage/s3Storage.go:296",
-    "services/storage/s3Storage.go:312"
+    "services/storage/s3Storage.go:312",
+    ".github/workflows/container.yaml:174",
+    ".github/workflows/browser-testing.yml:247",
+    ".github/workflows/storybook-screenshots.yml:135"
    ],
-   "also": "the nightly build and the test videos are published with the aws command in CI"
+   "also": "the nightly builds, the videos of the browser tests and the changed Storybook screenshots are published with the aws command in CI"
   },
   {
    "name": "Fediverse servers (ActivityPub)",
@@ -625,7 +817,7 @@
    "name": "Other Owncast servers",
    "type": "servizio o API",
    "declared_in": [
-    "services/activitypub/utils/nodeinfo.go"
+    "services/activitypub/utils/nodeinfo.go:81"
    ],
    "used_by": [
     "services/activitypub/utils/nodeinfo.go:81",
@@ -651,7 +843,7 @@
    "registry": "discord",
    "type": "servizio o API",
    "declared_in": [
-    "notifications/discord/discord.go"
+    "notifications/discord/discord.go:46"
    ],
    "used_by": [
     "notifications/discord/discord.go:55"
@@ -672,17 +864,18 @@
    "name": "IndieAuth provider",
    "type": "autenticazione",
    "declared_in": [
-    "auth/indieauth/client.go"
+    "auth/indieauth/client.go:84"
    ],
    "used_by": [
-    "auth/indieauth/client.go:84"
+    "auth/indieauth/client.go:84",
+    "auth/indieauth/helpers.go:86"
    ]
   },
   {
    "name": "Webhook receiver",
    "type": "servizio o API",
    "declared_in": [
-    "services/webhooks/workerpool.go"
+    "services/webhooks/workerpool.go:125"
    ],
    "used_by": [
     "services/webhooks/workerpool.go:139"
@@ -698,7 +891,9 @@
    "used_by": [
     "services/transcoder/transcoder.go:160",
     "services/transcoder/thumbnailGenerator.go:109",
-    "services/transcoder/thumbnailGenerator.go:137"
+    "services/transcoder/thumbnailGenerator.go:137",
+    "config/verifyInstall.go:37",
+    "services/transcoder/codecs.go:527"
    ]
   },
   {
@@ -721,7 +916,18 @@
    ],
    "used_by": [
     "web/utils/apis.ts:275",
-    "test/automated/upgrades/run.sh:177"
+    "test/automated/upgrades/run.sh:177",
+    ".github/workflows/build-storybook.yml:84",
+    "web/.storybook/tools/generate-stories.sh:9",
+    "test/automated/tools.sh:63",
+    "test/automated/plugins/run.sh:61",
+    "test/automated/auth/run.sh:47",
+    "Earthfile:99",
+    "test/automated/activitypub/Dockerfile:14",
+    "test/automated/activitypub/Dockerfile:19",
+    ".github/workflows/browser-testing.yml:302",
+    ".github/workflows/storybook-screenshots.yml:153",
+    ".github/workflows/container.yaml:132"
    ]
   },
   {
@@ -732,8 +938,7 @@
     "web/components/admin/NewsFeed.tsx:14"
    ],
    "used_by": [
-    "web/components/admin/NewsFeed.tsx:62",
-    ".github/workflows/build-storybook.yml:87"
+    "web/components/admin/NewsFeed.tsx:62"
    ]
   },
   {
@@ -742,7 +947,12 @@
    "declared_in": [
     ".github/workflows"
    ],
-   "used_by": []
+   "used_by": [
+    ".github/workflows/go-tests.yaml",
+    ".github/workflows/container.yaml",
+    ".github/workflows/translations.yml"
+   ],
+   "what": "28 workflows"
   },
   {
    "registry": "github.codeql",
@@ -750,7 +960,9 @@
    "declared_in": [
     ".github/workflows/codeql-analysis.yml:67"
    ],
-   "used_by": []
+   "used_by": [
+    ".github/workflows/codeql-analysis.yml:93"
+   ]
   },
   {
    "name": "GitHub Container Registry",
@@ -759,7 +971,11 @@
     "build/develop/container.sh:24",
     "Earthfile:170"
    ],
-   "used_by": []
+   "used_by": [
+    ".github/workflows/container.yaml:59",
+    "Earthfile:198",
+    "Earthfile:19"
+   ]
   },
   {
    "registry": "chromatic",
@@ -768,7 +984,9 @@
     "web/package.json:108",
     ".github/workflows/chromatic.yml:93"
    ],
-   "used_by": []
+   "used_by": [
+    ".github/workflows/chromatic.yml:93"
+   ]
   },
   {
    "registry": "crowdin",
@@ -777,7 +995,10 @@
     "crowdin.yml:1",
     ".github/workflows/translations.yml:60"
    ],
-   "used_by": []
+   "used_by": [
+    ".github/workflows/translations.yml:60",
+    ".github/workflows/translations.yml:72"
+   ]
   },
   {
    "registry": "browserstack",
@@ -803,10 +1024,13 @@
    "registry": "renovate",
    "type": "servizio o API",
    "declared_in": [
+    "renovate.json:3",
+    "web/renovate.json:2"
+   ],
+   "used_by": [
     "renovate.json",
     "web/renovate.json"
-   ],
-   "used_by": []
+   ]
   },
   {
    "name": "localhost.run",
@@ -815,7 +1039,9 @@
     "test/test-local.sh:35",
     "contrib/local-test.bat:35"
    ],
-   "used_by": [],
+   "used_by": [
+    "test/test-local.sh:35"
+   ],
    "what": "SSH tunnel to a local server, for development"
   },
   {
@@ -824,8 +1050,64 @@
    "declared_in": [
     "test/test-local.sh:39"
    ],
-   "used_by": [],
+   "used_by": [
+    "test/test-local.sh:39"
+   ],
    "what": "SSH tunnel to a local server, for development"
+  },
+  {
+   "name": "Plugin sandboxed network host",
+   "type": "servizio o API",
+   "declared_in": [
+    "services/plugins/manager.go:1804"
+   ],
+   "used_by": [
+    "services/plugins/manager.go:1804"
+   ]
+  },
+  {
+   "registry": "docker-hub",
+   "type": "servizio o API",
+   "declared_in": [
+    "Dockerfile:8",
+    "Earthfile:3"
+   ],
+   "used_by": [
+    "Dockerfile:8",
+    "Dockerfile:25",
+    "Earthfile:3",
+    "Earthfile:230",
+    "test/automated/activitypub/Dockerfile:1",
+    "docs/Release.md:42"
+   ],
+   "what": "base images, and the released images, pushed by hand"
+  },
+  {
+   "name": "DigitalOcean Spaces",
+   "registry": "digitalocean",
+   "type": "servizio o API",
+   "declared_in": [
+    "Earthfile:22"
+   ],
+   "used_by": [
+    "Earthfile:22",
+    "Earthfile:23",
+    "Earthfile:24",
+    "Earthfile:25"
+   ],
+   "what": "download of the cross compilers of the release build"
+  },
+  {
+   "name": "Codeberg",
+   "type": "servizio o API",
+   "declared_in": [
+    "test/automated/activitypub/Dockerfile:22"
+   ],
+   "used_by": [
+    "test/automated/activitypub/Dockerfile:22",
+    "test/automated/activitypub/test-federation.sh:176"
+   ],
+   "what": "source of snac2, the Fediverse server of the federation tests"
   }
  ],
  "entry_points": {
@@ -3613,7 +3895,7 @@
     "in": "web/components/modals/NameChangeModal/NameChangeModal.tsx",
     "at": "web/components/modals/NameChangeModal/NameChangeModal.tsx:101",
     "does": "websocket NAME_CHANGE",
-    "handler": "web/components/modals/NameChangeModal/NameChangeModal.tsx:56"
+    "handler": "web/components/modals/NameChangeModal/NameChangeModal.tsx:55"
    },
    {
     "label": "Your color",
@@ -4047,6 +4329,21 @@
     "how": "node, in CI"
    },
    {
+    "module": "owncast-web",
+    "symbol": "web/.storybook/tools/generate-emoji-story.mjs",
+    "how": "node, by web/.storybook/tools/generate-stories.sh"
+   },
+   {
+    "module": "owncast-web",
+    "symbol": "web/.storybook/tools/generate-document-stories.mjs",
+    "how": "node, by web/.storybook/tools/generate-stories.sh"
+   },
+   {
+    "module": "owncast-web",
+    "symbol": "web/.storybook/tools/generate-image-story.mjs",
+    "how": "node, by web/.storybook/tools/generate-stories.sh, once per image folder"
+   },
+   {
     "symbol": "build/generate-licenses.mjs",
     "how": "npm run licenses, from web/"
    },
@@ -4083,6 +4380,16 @@
     "module": "screenshots",
     "symbol": "test/automated/screenshots/index.js",
     "how": "node index.js, started by run.sh"
+   },
+   {
+    "module": "owncast-browser-tests",
+    "symbol": "test/automated/browser/cypress/support/remote-fediverse-server.js",
+    "how": "loaded by cypress.config.js: a fake Fediverse server on port 9443"
+   },
+   {
+    "module": "test/automated/activitypub",
+    "symbol": "test/automated/activitypub/entrypoint.sh",
+    "how": "entrypoint of the test image: runs test-federation.sh or the script it is given"
    },
    {
     "module": "oauth-gate-test",
@@ -4213,7 +4520,8 @@
     "what": "expired IndieAuth requests",
     "symbol": "auth/indieauth/service.go::runExpiredRequestPruner",
     "at": "auth/indieauth/service.go:47",
-    "every": "10 minutes"
+    "every": "10 minutes",
+    "started_at": "auth/indieauth/service.go:42"
    },
    {
     "module": "github.com/owncast/owncast",
@@ -4271,6 +4579,38 @@
     "every": "the delay the plugin asks for"
    },
    {
+    "module": "github.com/owncast/owncast",
+    "what": "notice that a user left the chat",
+    "symbol": "services/chat/server.go::scheduleUserPartedMessage",
+    "at": "services/chat/server.go:251",
+    "every": "once, 10 seconds after the user's last connection closes",
+    "started_at": "services/chat/server.go:240"
+   },
+   {
+    "module": "github.com/owncast/owncast",
+    "what": "end of the pause of a client that writes too fast",
+    "symbol": "services/chat/chatclient.go::startChatRejectionTimeout",
+    "at": "services/chat/chatclient.go:264",
+    "every": "once, after the rejection timeout",
+    "started_at": "services/chat/chatclient.go:137"
+   },
+   {
+    "module": "github.com/owncast/owncast",
+    "what": "reset of the processor, memory and disk alerts",
+    "symbol": "metrics/alerting.go::handleAlerting",
+    "at": "metrics/alerting.go:35",
+    "every": "once, 5 minutes after an alert",
+    "started_at": "metrics/metrics.go:188"
+   },
+   {
+    "module": "github.com/owncast/owncast",
+    "what": "keep-alive of a plugin event stream",
+    "symbol": "services/plugins/server.go::serveSSE",
+    "at": "services/plugins/server.go:337",
+    "every": "15 seconds while a client listens",
+    "started_at": "services/plugins/server.go:265"
+   },
+   {
     "module": "owncast-web",
     "what": "server status of the stream page",
     "symbol": "web/components/stores/ClientConfigStore.tsx::updateServerStatus",
@@ -4283,7 +4623,7 @@
     "what": "viewer ping",
     "symbol": "web/components/video/viewer-ping.ts::ViewerPing",
     "at": "web/components/video/viewer-ping.ts:18",
-    "every": "INTERVAL of the file",
+    "every": "4 seconds",
     "runs_in": "the browser"
    },
    {
@@ -4291,7 +4631,7 @@
     "what": "playback report",
     "symbol": "web/components/video/metrics/playback.js::sendEventReport",
     "at": "web/components/video/metrics/playback.js:157",
-    "every": "a timer of the file",
+    "every": "10 seconds",
     "runs_in": "the browser"
    },
    {
@@ -4299,7 +4639,7 @@
     "what": "featured streams refresh",
     "symbol": "web/hooks/useFederatedServers.tsx::fetchServers",
     "at": "web/hooks/useFederatedServers.tsx:176",
-    "every": "FEDERATED_SERVERS_POLL_INTERVAL",
+    "every": "60 seconds",
     "runs_in": "the browser"
    },
    {
@@ -4308,6 +4648,86 @@
     "symbol": "web/utils/server-status-context.tsx::getStatus",
     "at": "web/utils/server-status-context.tsx:180",
     "every": "15 seconds",
+    "runs_in": "the browser"
+   },
+   {
+    "module": "owncast-web",
+    "what": "pending feature requests in the admin menu",
+    "symbol": "web/hooks/useFeatureRequests.tsx",
+    "at": "web/hooks/useFeatureRequests.tsx:128",
+    "every": "60 seconds",
+    "runs_in": "the browser"
+   },
+   {
+    "module": "owncast-web",
+    "what": "admin dashboard refresh",
+    "symbol": "web/pages/admin/index.tsx::getMoreStats",
+    "at": "web/pages/admin/index.tsx:68",
+    "every": "15 seconds",
+    "runs_in": "the browser"
+   },
+   {
+    "module": "owncast-web",
+    "what": "admin chat messages refresh",
+    "symbol": "web/pages/admin/chat/messages.tsx::getInfo",
+    "at": "web/pages/admin/chat/messages.tsx:85",
+    "every": "15 seconds",
+    "runs_in": "the browser"
+   },
+   {
+    "module": "owncast-web",
+    "what": "admin hardware refresh",
+    "symbol": "web/pages/admin/hardware-info.tsx::getHardwareStatus",
+    "at": "web/pages/admin/hardware-info.tsx:48",
+    "every": "15 seconds",
+    "runs_in": "the browser"
+   },
+   {
+    "module": "owncast-web",
+    "what": "admin logs refresh",
+    "symbol": "web/pages/admin/logs.tsx::getInfo",
+    "at": "web/pages/admin/logs.tsx:28",
+    "every": "5 seconds",
+    "runs_in": "the browser"
+   },
+   {
+    "module": "owncast-web",
+    "what": "admin stream health refresh",
+    "symbol": "web/pages/admin/stream-health.tsx::getMetrics",
+    "at": "web/pages/admin/stream-health.tsx:95",
+    "every": "15 seconds",
+    "runs_in": "the browser"
+   },
+   {
+    "module": "owncast-web",
+    "what": "admin connected users refresh",
+    "symbol": "web/pages/admin/users.tsx::getLiveInfo",
+    "at": "web/pages/admin/users.tsx:141",
+    "every": "10 seconds",
+    "runs_in": "the browser"
+   },
+   {
+    "module": "owncast-web",
+    "what": "admin playback clients refresh",
+    "symbol": "web/pages/admin/viewer-info.tsx::getPlaybackClients",
+    "at": "web/pages/admin/viewer-info.tsx:86",
+    "every": "15 seconds while live",
+    "runs_in": "the browser"
+   },
+   {
+    "module": "owncast-web",
+    "what": "admin viewer counts refresh",
+    "symbol": "web/pages/admin/viewer-info.tsx::getInfo",
+    "at": "web/pages/admin/viewer-info.tsx:97",
+    "every": "1 minute while live",
+    "runs_in": "the browser"
+   },
+   {
+    "module": "owncast-web",
+    "what": "check of the playback latency",
+    "symbol": "web/components/video/latencyCompensator.js",
+    "at": "web/components/video/latencyCompensator.js:557",
+    "every": "3 seconds while the low latency mode is on",
     "runs_in": "the browser"
    },
    {
@@ -5107,12 +5527,12 @@
    },
    {
     "module": "owncast-auth-gate-integration-tests",
-    "at": "test/automated/auth/auth-gate.test.js:20",
+    "at": "test/automated/auth/auth-gate.test.js:38",
     "runner": "jest"
    },
    {
     "module": "owncast-auth-gate-integration-tests",
-    "at": "test/automated/auth/oauth-gate.test.js:23",
+    "at": "test/automated/auth/oauth-gate.test.js:81",
     "runner": "jest"
    },
    {
@@ -5257,30 +5677,37 @@
     "what": "a jest test that no command of the package runs"
    },
    {
+    "module": "test/automated/activitypub",
     "at": "test/automated/activitypub/test-federation.sh",
     "runner": "shell"
    },
    {
+    "module": "test/automated/activitypub",
     "at": "test/automated/activitypub/test-chat-sanitization.sh",
     "runner": "shell"
    },
    {
+    "module": "test/automated/activitypub",
     "at": "test/automated/activitypub/test-follower-validation.sh",
     "runner": "shell"
    },
    {
+    "module": "test/automated/activitypub",
     "at": "test/automated/activitypub/test-featured-streams.sh",
     "runner": "shell"
    },
    {
+    "module": "test/automated/activitypub",
     "at": "test/automated/activitypub/test-fediverse-otp.sh",
     "runner": "shell"
    },
    {
+    "module": "test/automated/activitypub",
     "at": "test/automated/activitypub/test-indieauth.sh",
     "runner": "shell"
    },
    {
+    "module": "test/automated/activitypub",
     "at": "test/automated/activitypub/test-following.sh",
     "runner": "shell"
    },
@@ -5519,7 +5946,7 @@
    "from": "owncast-web"
   },
   {
-   "caller": "web/public/serviceWorker.js:15",
+   "caller": "web/public/serviceWorker.js:16",
    "module": "github.com/owncast/owncast",
    "method": "GET",
    "path": "/logo/external",
@@ -6717,6 +7144,16 @@
    "what": "child process that makes the animated preview"
   },
   {
+   "caller": "config/verifyInstall.go:37",
+   "to": "ffmpeg",
+   "what": "child process, run once to read the version"
+  },
+  {
+   "caller": "services/transcoder/codecs.go:527",
+   "to": "ffmpeg",
+   "what": "child process that lists the encoders"
+  },
+  {
    "caller": "services/storage/s3Storage.go:194",
    "to": "aws.s3",
    "what": "PutObject of a segment or playlist, up to five attempts"
@@ -6814,6 +7251,12 @@
    "what": "exchange of the authorization code"
   },
   {
+   "caller": "auth/indieauth/helpers.go:86",
+   "to": "IndieAuth provider",
+   "method": "GET",
+   "what": "page of the user's site, read for its authorization_endpoint link"
+  },
+  {
    "caller": "services/webhooks/workerpool.go:139",
    "to": "Webhook receiver",
    "method": "POST",
@@ -6906,7 +7349,10 @@
     "persistence/userrepository/userrepository.go::InsertExternalAPIUser",
     "persistence/userrepository/userrepository.go::DeleteExternalAPIUser",
     "persistence/userrepository/userrepository.go::SetExternalAPIUserAccessTokenAsUsed",
-    "persistence/userrepository/userrepository.go::DeleteUser"
+    "persistence/userrepository/userrepository.go::DeleteUser",
+    "persistence/legacymigrations/migrations.go::migrateToSchema7",
+    "persistence/legacymigrations/migrations.go::migrateToSchema5",
+    "persistence/legacymigrations/migrations.go::insertAPIToken"
    ],
    "reads": [
     "persistence/userrepository/userrepository.go::GetUserByToken",
@@ -6917,7 +7363,14 @@
     "persistence/userrepository/userrepository.go::GetModeratorUsers",
     "persistence/userrepository/userrepository.go::IsDisplayNameAvailable",
     "persistence/userrepository/userrepository.go::GetUsersCount",
-    "persistence/userrepository/userrepository.go::GetExternalAPIUserForAccessTokenAndScope"
+    "persistence/userrepository/userrepository.go::GetExternalAPIUserForAccessTokenAndScope",
+    "persistence/userrepository/userrepository.go::GetIntegrationNameForAccessToken",
+    "persistence/userrepository/userrepository.go::GetExternalAPIUser",
+    "persistence/chatmessagerepository/chatmessagerepository.go::GetChatHistory",
+    "persistence/chatmessagerepository/chatmessagerepository.go::GetChatModerationHistory",
+    "persistence/chatmessagerepository/chatmessagerepository.go::GetMessageIdsForUserID",
+    "persistence/legacymigrations/migrations.go::migrateToSchema7",
+    "persistence/legacymigrations/migrations.go::migrateToSchema5"
    ]
   },
   "sqlite/user_access_tokens": {
@@ -6929,12 +7382,16 @@
    "writes": [
     "persistence/userrepository/userrepository.go::addAccessTokenForUser",
     "persistence/userrepository/userrepository.go::SetAccessTokenToOwner",
-    "persistence/userrepository/userrepository.go::DeleteUser"
+    "persistence/userrepository/userrepository.go::DeleteUser",
+    "persistence/legacymigrations/migrations.go::migrateToSchema5"
    ],
    "reads": [
     "persistence/userrepository/userrepository.go::GetUserByToken",
     "persistence/userrepository/userrepository.go::GetExternalAPIUser",
-    "persistence/userrepository/userrepository.go::GetIntegrationNameForAccessToken"
+    "persistence/userrepository/userrepository.go::GetIntegrationNameForAccessToken",
+    "persistence/userrepository/userrepository.go::GetExternalAPIUserForAccessTokenAndScope",
+    "persistence/userrepository/userrepository.go::DeleteExternalAPIUser",
+    "persistence/userrepository/userrepository.go::SetExternalAPIUserAccessTokenAsUsed"
    ]
   },
   "sqlite/messages": {
@@ -7037,7 +7494,10 @@
     "services/activitypub/persistence/followersrepository/followersrepository.go::Remove",
     "services/activitypub/persistence/followersrepository/followersrepository.go::RemoveByIRITx",
     "services/activitypub/persistence/followersrepository/followersrepository.go::UpdateFollowerValidationSuccess",
-    "services/activitypub/persistence/followersrepository/followersrepository.go::UpdateFollowerValidationFailure"
+    "services/activitypub/persistence/followersrepository/followersrepository.go::UpdateFollowerValidationFailure",
+    "services/activitypub/persistence/followersrepository/followersrepository.go::ApprovePreviousRequest",
+    "services/activitypub/persistence/followersrepository/followersrepository.go::BlockOrReject",
+    "services/activitypub/persistence/followersrepository/followersrepository.go::removeFollow"
    ],
    "reads": [
     "services/activitypub/persistence/followersrepository/followersrepository.go::GetFollowers",
@@ -7046,7 +7506,10 @@
     "services/activitypub/persistence/followersrepository/followersrepository.go::GetUniqueDirectoryDeliveryInboxes",
     "services/activitypub/persistence/followersrepository/followersrepository.go::GetPendingFollowRequests",
     "services/activitypub/persistence/followersrepository/followersrepository.go::GetPendingFeaturedFollowRequests",
-    "services/activitypub/persistence/followersrepository/followersrepository.go::GetFollowersToValidate"
+    "services/activitypub/persistence/followersrepository/followersrepository.go::GetFollowersToValidate",
+    "services/activitypub/persistence/followersrepository/followersrepository.go::GetCount",
+    "services/activitypub/persistence/followersrepository/followersrepository.go::GetBlockedAndRejected",
+    "services/activitypub/persistence/followersrepository/followersrepository.go::GetApprovedDirectoryFollowers"
    ]
   },
   "sqlite/ap_outbox": {
@@ -7062,7 +7525,8 @@
     "services/activitypub/persistence/persistence.go::GetOutbox",
     "services/activitypub/persistence/persistence.go::GetObjectByIRI",
     "services/activitypub/persistence/persistence.go::GetNoteByIRI",
-    "services/activitypub/persistence/persistence.go::GetLocalPostCount"
+    "services/activitypub/persistence/persistence.go::GetLocalPostCount",
+    "services/activitypub/persistence/persistence.go::GetOutboxPostCount"
    ]
   },
   "sqlite/ap_accepted_activities": {
@@ -7091,7 +7555,8 @@
     "services/activitypub/workerpool/outbound.go::complete",
     "services/activitypub/workerpool/outbound.go::deferDelivery",
     "services/activitypub/workerpool/outbound.go::fail",
-    "services/activitypub/workerpool/outbound.go::releaseSuperseded"
+    "services/activitypub/workerpool/outbound.go::releaseSuperseded",
+    "services/activitypub/workerpool/outbound.go::fillWorkers"
    ],
    "reads": [
     "services/activitypub/workerpool/outbound.go::fillWorkers"
@@ -7112,11 +7577,15 @@
     "persistence/federatedserversrepository/sqlfederatedserversrepository.go::RemoveFederatedServer",
     "persistence/federatedserversrepository/sqlfederatedserversrepository.go::AssignNextPriority",
     "persistence/federatedserversrepository/sqlfederatedserversrepository.go::ReorderFederatedServer",
-    "services/activitypub/outbox/follow.go::SendFollowToAccountURI"
+    "services/activitypub/outbox/follow.go::SendFollowToAccountURI",
+    "persistence/federatedserversrepository/sqlfederatedserversrepository.go::RemoveFederatedServerByIRI",
+    "persistence/federatedserversrepository/sqlfederatedserversrepository.go::swapPriorities"
    ],
    "reads": [
     "persistence/federatedserversrepository/sqlfederatedserversrepository.go::GetFederatedServers",
-    "persistence/federatedserversrepository/sqlfederatedserversrepository.go::GetFederatedServer"
+    "persistence/federatedserversrepository/sqlfederatedserversrepository.go::GetFederatedServer",
+    "persistence/federatedserversrepository/sqlfederatedserversrepository.go::GetPendingFederatedServers",
+    "persistence/federatedserversrepository/sqlfederatedserversrepository.go::AssignNextPriority"
    ]
   },
   "files/data/hls": {
@@ -7403,6 +7872,66 @@
     "web/components/stores/ClientConfigStore.tsx::handleUserRegistration"
    ]
   },
+  "localStorage/visit reminders": {
+   "node_type": "entità",
+   "kind": "browser storage: number of visits and whether the notification reminder was shown",
+   "declared_in": [
+    "web/utils/localStorage.ts:3",
+    "web/utils/localStorage.ts:4"
+   ],
+   "writes": [
+    "web/components/ui/Content/Content.tsx::incrementVisitCounter",
+    "web/components/ui/Content/Content.tsx::disableNotifyReminderPopup"
+   ],
+   "reads": [
+    "web/components/ui/Content/Content.tsx::incrementVisitCounter"
+   ]
+  },
+  "localStorage/player settings": {
+   "node_type": "entità",
+   "kind": "browser storage: volume and low latency mode of the player",
+   "declared_in": [
+    "web/components/video/OwncastPlayer/OwncastPlayer.tsx:22",
+    "web/components/video/settings-menu.ts:4"
+   ],
+   "writes": [
+    "web/components/video/OwncastPlayer/OwncastPlayer.tsx::handleVolume",
+    "web/components/video/OwncastPlayer/OwncastPlayer.tsx::startLatencyCompensator",
+    "web/components/video/OwncastPlayer/OwncastPlayer.tsx::stopLatencyCompensator"
+   ],
+   "reads": [
+    "web/components/video/OwncastPlayer/OwncastPlayer.tsx::setSavedVolume",
+    "web/components/video/OwncastPlayer/OwncastPlayer.tsx::setupLatencyCompensator",
+    "web/components/video/settings-menu.ts::createVideoSettingsMenuButton"
+   ]
+  },
+  "sessionStorage/pending Fediverse sign-in": {
+   "node_type": "entità",
+   "kind": "browser session storage: account that waits for its code",
+   "declared_in": [
+    "web/utils/fediverseAuthSession.ts:10"
+   ],
+   "writes": [
+    "web/utils/fediverseAuthSession.ts::setPendingFediverseAuth",
+    "web/utils/fediverseAuthSession.ts::clearPendingFediverseAuth"
+   ],
+   "reads": [
+    "web/utils/fediverseAuthSession.ts::getPendingFediverseAuth"
+   ]
+  },
+  "sessionStorage/rebuffer events": {
+   "node_type": "entità",
+   "kind": "browser session storage: recent playback stalls",
+   "declared_in": [
+    "web/components/video/latencyCompensator.js:75"
+   ],
+   "writes": [
+    "web/components/video/latencyCompensator.js::persistRebufferEvents"
+   ],
+   "reads": [
+    "web/components/video/latencyCompensator.js::loadPersistedRebufferEvents"
+   ]
+  },
   "jotai/client state": {
    "node_type": "entità",
    "kind": "atoms of the stream page: configuration, status, messages, user",
@@ -7454,16 +7983,20 @@
   {
    "key": "NEXT_PUBLIC_API_HOST",
    "declared_in": [
-    "web/utils/apis.ts:6"
+    "web/utils/apis.ts:6",
+    "web/.env.production:1",
+    "web/.env.development:3"
    ],
    "reads": [
     "web/utils/apis.ts:6"
-   ]
+   ],
+   "default": "/ in web/.env.production, http://localhost:8080/ in web/.env.development"
   },
   {
    "key": "NEXT_PUBLIC_ADMIN_USERNAME",
    "declared_in": [
-    "web/utils/apis.ts:4"
+    "web/utils/apis.ts:4",
+    "web/.env.development:1"
    ],
    "reads": [
     "web/utils/apis.ts:4"
@@ -7473,7 +8006,8 @@
    "key": "NEXT_PUBLIC_ADMIN_STREAMKEY",
    "kind": "a secret",
    "declared_in": [
-    "web/utils/apis.ts:5"
+    "web/utils/apis.ts:5",
+    "web/.env.development:2"
    ],
    "reads": [
     "web/utils/apis.ts:5"
@@ -7651,6 +8185,828 @@
     "persistence/configrepository/sqlconfigrepository.go"
    ],
    "default": "config/defaults.go"
+  },
+  {
+   "key": "UPDATE_CONTRACT",
+   "kind": "environment",
+   "declared_in": [
+    "services/plugins/contract_test.go:207"
+   ],
+   "reads": [
+    "services/plugins/contract_test.go:207"
+   ]
+  },
+  {
+   "key": "VERSION",
+   "kind": "environment",
+   "declared_in": [
+    "Dockerfile:15"
+   ],
+   "reads": [
+    "Dockerfile:22"
+   ]
+  },
+  {
+   "key": "GIT_COMMIT",
+   "kind": "environment",
+   "declared_in": [
+    "Dockerfile:17"
+   ],
+   "reads": [
+    "Dockerfile:22"
+   ]
+  },
+  {
+   "key": "NAME",
+   "kind": "environment",
+   "declared_in": [
+    "Dockerfile:19",
+    "Earthfile:43"
+   ],
+   "reads": [
+    "Dockerfile:22"
+   ]
+  },
+  {
+   "key": "EARTHLY_GIT_HASH",
+   "kind": "environment",
+   "declared_in": [
+    "Earthfile:82"
+   ],
+   "reads": [
+    "Earthfile:82"
+   ]
+  },
+  {
+   "key": "EARTHLY_BUILD_TAG",
+   "kind": "environment",
+   "declared_in": [
+    ".github/workflows/container.yaml:86"
+   ],
+   "reads": [
+    "build/develop/container.sh:12"
+   ]
+  },
+  {
+   "key": "EARTHLY_BUILD_BRANCH",
+   "kind": "environment",
+   "declared_in": [
+    "build/develop/container.sh:20"
+   ],
+   "reads": [
+    "build/develop/container.sh:20"
+   ]
+  },
+  {
+   "key": "EARTHLY_PUSH",
+   "kind": "environment",
+   "declared_in": [
+    ".github/workflows/container.yaml:87"
+   ],
+   "reads": [
+    ".github/workflows/container.yaml:87"
+   ]
+  },
+  {
+   "key": "GH_CR_PAT",
+   "kind": "environment",
+   "declared_in": [
+    ".github/workflows/container.yaml:58",
+    ".github/workflows/container.yaml:85"
+   ],
+   "reads": [
+    ".github/workflows/container.yaml:58"
+   ]
+  },
+  {
+   "key": "GITHUB_TOKEN",
+   "kind": "environment",
+   "declared_in": [
+    ".github/workflows/hls-tests.yml:37",
+    ".github/workflows/auth-tests.yml:31",
+    ".github/workflows/browser-testing.yml:125",
+    ".github/workflows/upgrade-tests.yml:27",
+    ".github/workflows/activitypub-tests.yaml:65",
+    ".github/workflows/translations.yml:67",
+    ".github/workflows/activitypub-tests.yaml:108",
+    ".github/workflows/activitypub-tests.yaml:187",
+    ".github/workflows/activitypub-tests.yaml:231",
+    ".github/workflows/activitypub-tests.yaml:277",
+    ".github/workflows/build-storybook.yml:80",
+    ".github/workflows/generate-api-documentation.yaml:35",
+    ".github/workflows/translations.yml:85"
+   ],
+   "reads": [
+    "test/automated/tools.sh:13"
+   ]
+  },
+  {
+   "key": "GH_TOKEN",
+   "kind": "environment",
+   "declared_in": [
+    ".github/workflows/storybook-screenshots.yml:146",
+    ".github/workflows/browser-testing.yml:284"
+   ],
+   "reads": [
+    ".github/workflows/storybook-screenshots.yml:146"
+   ]
+  },
+  {
+   "key": "S3_BUCKET",
+   "kind": "environment",
+   "declared_in": [
+    ".github/workflows/hls-tests.yml:30",
+    ".github/workflows/container.yaml:97",
+    ".github/workflows/storybook-screenshots.yml:120",
+    ".github/workflows/browser-testing.yml:201",
+    ".github/workflows/storybook-screenshots.yml:98"
+   ],
+   "reads": [
+    "test/automated/hls/run-s3.sh:6"
+   ]
+  },
+  {
+   "key": "S3_ACCESS_KEY",
+   "kind": "environment",
+   "declared_in": [
+    ".github/workflows/hls-tests.yml:31",
+    ".github/workflows/container.yaml:98",
+    ".github/workflows/storybook-screenshots.yml:121",
+    ".github/workflows/browser-testing.yml:202"
+   ],
+   "reads": [
+    "test/automated/tools.sh:140"
+   ]
+  },
+  {
+   "key": "S3_SECRET",
+   "kind": "environment",
+   "declared_in": [
+    ".github/workflows/hls-tests.yml:34",
+    ".github/workflows/container.yaml:99",
+    ".github/workflows/storybook-screenshots.yml:122",
+    ".github/workflows/browser-testing.yml:203"
+   ],
+   "reads": [
+    "test/automated/tools.sh:140"
+   ]
+  },
+  {
+   "key": "S3_ENDPOINT",
+   "kind": "environment",
+   "declared_in": [
+    ".github/workflows/hls-tests.yml:32",
+    ".github/workflows/container.yaml:100",
+    ".github/workflows/storybook-screenshots.yml:123",
+    ".github/workflows/browser-testing.yml:204",
+    ".github/workflows/storybook-screenshots.yml:99"
+   ],
+   "reads": [
+    "test/automated/tools.sh:140"
+   ]
+  },
+  {
+   "key": "S3_REGION",
+   "kind": "environment",
+   "declared_in": [
+    ".github/workflows/hls-tests.yml:33",
+    ".github/workflows/container.yaml:101",
+    ".github/workflows/storybook-screenshots.yml:124",
+    ".github/workflows/browser-testing.yml:205"
+   ],
+   "reads": [
+    "test/automated/tools.sh:140"
+   ]
+  },
+  {
+   "key": "AWS_ACCESS_KEY_ID",
+   "kind": "environment",
+   "declared_in": [
+    ".github/workflows/container.yaml:118",
+    ".github/workflows/storybook-screenshots.yml:131",
+    ".github/workflows/browser-testing.yml:217"
+   ],
+   "reads": [
+    ".github/workflows/container.yaml:118"
+   ]
+  },
+  {
+   "key": "AWS_SECRET_ACCESS_KEY",
+   "kind": "environment",
+   "declared_in": [
+    ".github/workflows/container.yaml:118",
+    ".github/workflows/storybook-screenshots.yml:131",
+    ".github/workflows/browser-testing.yml:217"
+   ],
+   "reads": [
+    ".github/workflows/container.yaml:118"
+   ]
+  },
+  {
+   "key": "AWS_DEFAULT_REGION",
+   "kind": "environment",
+   "declared_in": [
+    ".github/workflows/container.yaml:119",
+    ".github/workflows/storybook-screenshots.yml:132",
+    ".github/workflows/browser-testing.yml:218"
+   ],
+   "reads": [
+    ".github/workflows/container.yaml:119"
+   ]
+  },
+  {
+   "key": "CROWDIN_PROJECT_ID",
+   "kind": "environment",
+   "declared_in": [
+    ".github/workflows/translations.yml:68",
+    ".github/workflows/translations.yml:86"
+   ],
+   "reads": [
+    "crowdin.yml:1"
+   ]
+  },
+  {
+   "key": "CROWDIN_PERSONAL_TOKEN",
+   "kind": "environment",
+   "declared_in": [
+    ".github/workflows/translations.yml:69",
+    ".github/workflows/translations.yml:87"
+   ],
+   "reads": [
+    "crowdin.yml:2"
+   ]
+  },
+  {
+   "key": "BUNDLE_STORYBOOK_OWNCAST_ONLINE",
+   "kind": "environment",
+   "declared_in": [
+    ".github/workflows/build-storybook.yml:86"
+   ],
+   "reads": [
+    ".github/workflows/build-storybook.yml:86"
+   ]
+  },
+  {
+   "key": "NODE_ENV",
+   "kind": "environment",
+   "declared_in": [
+    "web/pages/_app.tsx:79"
+   ],
+   "reads": [
+    "web/pages/_app.tsx:79"
+   ]
+  },
+  {
+   "key": "STATIC_URL",
+   "kind": "environment",
+   "declared_in": [
+    ".github/workflows/storybook-screenshots.yml:109"
+   ],
+   "reads": [
+    "web/.storybook/tools/screenshot-changed-stories.mjs:39"
+   ]
+  },
+  {
+   "key": "BASELINE_URL",
+   "kind": "environment",
+   "declared_in": [
+    "web/.storybook/tools/screenshot-changed-stories.mjs:40"
+   ],
+   "reads": [
+    "web/.storybook/tools/screenshot-changed-stories.mjs:40"
+   ]
+  },
+  {
+   "key": "PUBLIC_BASE_URL",
+   "kind": "environment",
+   "declared_in": [
+    ".github/workflows/storybook-screenshots.yml:110"
+   ],
+   "reads": [
+    "web/.storybook/tools/screenshot-changed-stories.mjs:41"
+   ]
+  },
+  {
+   "key": "OUT_DIR",
+   "kind": "environment",
+   "declared_in": [
+    "web/.storybook/tools/screenshot-changed-stories.mjs:42"
+   ],
+   "reads": [
+    "web/.storybook/tools/screenshot-changed-stories.mjs:42"
+   ]
+  },
+  {
+   "key": "CHROME",
+   "kind": "environment",
+   "declared_in": [
+    "web/.storybook/tools/screenshot-changed-stories.mjs:45"
+   ],
+   "reads": [
+    "web/.storybook/tools/screenshot-changed-stories.mjs:45"
+   ]
+  },
+  {
+   "key": "CHANGED_FILES",
+   "kind": "environment",
+   "declared_in": [
+    ".github/workflows/storybook-screenshots.yml:97"
+   ],
+   "reads": [
+    "web/.storybook/tools/screenshot-changed-stories.mjs:58"
+   ]
+  },
+  {
+   "key": "GITHUB_OUTPUT",
+   "kind": "environment",
+   "declared_in": [
+    "web/.storybook/tools/screenshot-changed-stories.mjs:184"
+   ],
+   "reads": [
+    "web/.storybook/tools/screenshot-changed-stories.mjs:184",
+    ".github/workflows/storybook-screenshots.yml:138",
+    ".github/workflows/translations.yml:95",
+    ".github/workflows/translations.yml:98"
+   ]
+  },
+  {
+   "key": "CYPRESS_VIDEO",
+   "kind": "environment",
+   "declared_in": [
+    ".github/workflows/browser-testing.yml:128"
+   ],
+   "reads": [
+    ".github/workflows/browser-testing.yml:128"
+   ]
+  },
+  {
+   "key": "CYPRESS_RECORD_KEY",
+   "kind": "environment",
+   "declared_in": [
+    "test/automated/browser/run.sh:34"
+   ],
+   "reads": [
+    "test/automated/browser/run.sh:101"
+   ]
+  },
+  {
+   "key": "GOTOOLCHAIN",
+   "kind": "environment",
+   "declared_in": [
+    "Earthfile:20",
+    "Earthfile:206"
+   ],
+   "reads": [
+    "Earthfile:20"
+   ]
+  },
+  {
+   "key": "SKIP_BUILD",
+   "kind": "environment",
+   "declared_in": [
+    "test/automated/browser/run.sh:48"
+   ],
+   "reads": [
+    "test/automated/browser/run.sh:48"
+   ]
+  },
+  {
+   "key": "CI",
+   "kind": "environment",
+   "declared_in": [
+    ".github/workflows/activitypub-tests.yaml:75",
+    "test/automated/activitypub/run.sh:32"
+   ],
+   "reads": [
+    "test/automated/browser/run.sh:100"
+   ]
+  },
+  {
+   "key": "PLUGIN_SDK_DIR",
+   "kind": "environment",
+   "declared_in": [
+    "test/automated/plugins/run.sh:34"
+   ],
+   "reads": [
+    "test/automated/plugins/run.sh:34"
+   ]
+  },
+  {
+   "key": "PLUGIN_SDK_REPO",
+   "kind": "environment",
+   "declared_in": [
+    "test/automated/plugins/run.sh:35"
+   ],
+   "reads": [
+    "test/automated/plugins/run.sh:35"
+   ]
+  },
+  {
+   "key": "PLUGIN_SDK_REF",
+   "kind": "environment",
+   "declared_in": [
+    "test/automated/plugins/run.sh:42"
+   ],
+   "reads": [
+    "test/automated/plugins/run.sh:42"
+   ]
+  },
+  {
+   "key": "FAKE_OAUTH_PORT",
+   "kind": "environment",
+   "declared_in": [
+    "test/automated/auth/fake-oauth-server.mjs:19"
+   ],
+   "reads": [
+    "test/automated/auth/fake-oauth-server.mjs:19"
+   ]
+  },
+  {
+   "key": "BROWSERSTACK_USERNAME",
+   "kind": "environment",
+   "declared_in": [
+    "test/automated/screenshots/index.js:103"
+   ],
+   "reads": [
+    "test/automated/screenshots/index.js:103"
+   ]
+  },
+  {
+   "key": "BROWSERSTACK_PASSWORD",
+   "kind": "environment",
+   "declared_in": [
+    "test/automated/screenshots/index.js:104"
+   ],
+   "reads": [
+    "test/automated/screenshots/index.js:104"
+   ]
+  },
+  {
+   "key": "BROWSERSTACK_KEY",
+   "kind": "environment",
+   "declared_in": [
+    "test/automated/screenshots/run.sh:20"
+   ],
+   "reads": [
+    "test/automated/screenshots/run.sh:20"
+   ]
+  },
+  {
+   "key": "TEST_URL",
+   "kind": "environment",
+   "declared_in": [
+    "test/automated/screenshots/index.js:105"
+   ],
+   "reads": [
+    "test/automated/screenshots/index.js:105"
+   ]
+  },
+  {
+   "key": "FILE_SUFFIX",
+   "kind": "environment",
+   "declared_in": [
+    "test/automated/screenshots/run.sh:32"
+   ],
+   "reads": [
+    "test/automated/screenshots/index.js:106"
+   ]
+  },
+  {
+   "key": "UPGRADE_TEST_WEB_PORT",
+   "kind": "environment",
+   "declared_in": [
+    "test/automated/upgrades/run.sh:28"
+   ],
+   "reads": [
+    "test/automated/upgrades/run.sh:28"
+   ]
+  },
+  {
+   "key": "UPGRADE_TEST_RTMP_PORT",
+   "kind": "environment",
+   "declared_in": [
+    "test/automated/upgrades/run.sh:29"
+   ],
+   "reads": [
+    "test/automated/upgrades/run.sh:29"
+   ]
+  },
+  {
+   "key": "PROXY_PORT",
+   "kind": "environment",
+   "declared_in": [
+    "test/automated/activitypub/test-federation.sh:32"
+   ],
+   "reads": [
+    "test/automated/activitypub/test-federation.sh:32"
+   ]
+  },
+  {
+   "key": "SNAC_PORT",
+   "kind": "environment",
+   "declared_in": [
+    "test/automated/activitypub/test-federation.sh:33"
+   ],
+   "reads": [
+    "test/automated/activitypub/test-federation.sh:33"
+   ]
+  },
+  {
+   "key": "OWNCAST_PORT",
+   "kind": "environment",
+   "declared_in": [
+    "test/automated/activitypub/test-federation.sh:35"
+   ],
+   "reads": [
+    "test/automated/activitypub/test-federation.sh:35"
+   ]
+  },
+  {
+   "key": "OWNCAST2_PORT",
+   "kind": "environment",
+   "declared_in": [
+    "test/automated/activitypub/test-featured-streams.sh:58"
+   ],
+   "reads": [
+    "test/automated/activitypub/test-featured-streams.sh:58"
+   ]
+  },
+  {
+   "key": "OWNCAST_RTMP_PORT",
+   "kind": "environment",
+   "declared_in": [
+    "test/automated/activitypub/test-featured-streams.sh:63"
+   ],
+   "reads": [
+    "test/automated/activitypub/test-featured-streams.sh:63"
+   ]
+  },
+  {
+   "key": "OWNCAST2_RTMP_PORT",
+   "kind": "environment",
+   "declared_in": [
+    "test/automated/activitypub/test-featured-streams.sh:64"
+   ],
+   "reads": [
+    "test/automated/activitypub/test-featured-streams.sh:64"
+   ]
+  },
+  {
+   "key": "WEB_PORT_A",
+   "kind": "environment",
+   "declared_in": [
+    "test/automated/activitypub/dev-up.sh:72"
+   ],
+   "reads": [
+    "test/automated/activitypub/dev-up.sh:72"
+   ]
+  },
+  {
+   "key": "WEB_PORT_B",
+   "kind": "environment",
+   "declared_in": [
+    "test/automated/activitypub/dev-up.sh:73"
+   ],
+   "reads": [
+    "test/automated/activitypub/dev-up.sh:73"
+   ]
+  },
+  {
+   "key": "SKIP_WEB",
+   "kind": "environment",
+   "declared_in": [
+    "test/automated/activitypub/dev-up.sh:122"
+   ],
+   "reads": [
+    "test/automated/activitypub/dev-up.sh:122"
+   ]
+  },
+  {
+   "key": "FRESH",
+   "kind": "environment",
+   "declared_in": [
+    "test/automated/activitypub/dev-up.sh:152"
+   ],
+   "reads": [
+    "test/automated/activitypub/dev-up.sh:152"
+   ]
+  },
+  {
+   "key": "USER_COUNT",
+   "kind": "environment",
+   "declared_in": [
+    ".github/workflows/activitypub-tests.yaml:75"
+   ],
+   "reads": [
+    "test/automated/activitypub/test-federation.sh:29"
+   ]
+  },
+  {
+   "key": "FOLLOW_DELAY",
+   "kind": "environment",
+   "declared_in": [
+    "test/automated/activitypub/test-federation.sh:30"
+   ],
+   "reads": [
+    "test/automated/activitypub/test-federation.sh:30"
+   ]
+  },
+  {
+   "key": "KEEP_RUNNING",
+   "kind": "environment",
+   "declared_in": [
+    "test/automated/activitypub/run.sh:41"
+   ],
+   "reads": [
+    "test/automated/activitypub/run.sh:41"
+   ]
+  },
+  {
+   "key": "CLEAR_SHARED_INBOX_PERCENT",
+   "kind": "environment",
+   "declared_in": [
+    "test/automated/activitypub/test-federation.sh:40"
+   ],
+   "reads": [
+    "test/automated/activitypub/test-federation.sh:40"
+   ]
+  },
+  {
+   "key": "STREAM_INSTANCE",
+   "kind": "environment",
+   "declared_in": [
+    "test/automated/activitypub/test-featured-streams.sh:88"
+   ],
+   "reads": [
+    "test/automated/activitypub/test-featured-streams.sh:88"
+   ]
+  },
+  {
+   "key": "STREAM_KEY",
+   "kind": "environment",
+   "declared_in": [
+    "test/automated/activitypub/test-featured-streams.sh:73"
+   ],
+   "reads": [
+    "test/automated/activitypub/test-featured-streams.sh:73"
+   ]
+  },
+  {
+   "key": "CERT_DIR",
+   "kind": "environment",
+   "declared_in": [
+    "test/automated/activitypub/entrypoint.sh:8"
+   ],
+   "reads": [
+    "test/automated/activitypub/test-federation.sh:189"
+   ]
+  },
+  {
+   "key": "CERT_FILE",
+   "kind": "environment",
+   "declared_in": [
+    "test/automated/activitypub/test-federation.sh:306",
+    "test/automated/activitypub/dev-up.sh:169"
+   ],
+   "reads": [
+    "test/automated/activitypub/Caddyfile:17"
+   ]
+  },
+  {
+   "key": "KEY_FILE",
+   "kind": "environment",
+   "declared_in": [
+    "test/automated/activitypub/test-federation.sh:307",
+    "test/automated/activitypub/dev-up.sh:169"
+   ],
+   "reads": [
+    "test/automated/activitypub/Caddyfile:17"
+   ]
+  },
+  {
+   "key": "GOCOVERDIR",
+   "kind": "environment",
+   "declared_in": [
+    "test/automated/tools.sh:91"
+   ],
+   "reads": [
+    "test/automated/tools.sh:195"
+   ]
+  },
+  {
+   "key": "HOST_UID",
+   "kind": "environment",
+   "declared_in": [
+    "test/automated/activitypub/run.sh:37"
+   ],
+   "reads": [
+    "test/automated/activitypub/entrypoint.sh:22"
+   ]
+  },
+  {
+   "key": "HOST_GID",
+   "kind": "environment",
+   "declared_in": [
+    "test/automated/activitypub/run.sh:37"
+   ],
+   "reads": [
+    "test/automated/activitypub/entrypoint.sh:22"
+   ]
+  },
+  {
+   "key": "SUDO_USER",
+   "kind": "environment",
+   "declared_in": [
+    "test/automated/activitypub/setup.sh:34"
+   ],
+   "reads": [
+    "test/automated/activitypub/setup.sh:34"
+   ]
+  },
+  {
+   "key": "PORT",
+   "kind": "environment",
+   "declared_in": [
+    "test/test-local.sh:22"
+   ],
+   "reads": [
+    "test/test-local.sh:22"
+   ]
+  },
+  {
+   "key": "DOMAIN",
+   "kind": "environment",
+   "declared_in": [
+    "test/test-local.sh:33"
+   ],
+   "reads": [
+    "test/test-local.sh:33"
+   ]
+  },
+  {
+   "key": "WINDIR",
+   "kind": "environment",
+   "declared_in": [
+    "contrib/ocTestStream.js:156"
+   ],
+   "reads": [
+    "contrib/ocTestStream.js:156"
+   ]
+  },
+  {
+   "key": "PR_NUMBER",
+   "kind": "environment",
+   "declared_in": [
+    ".github/workflows/storybook-screenshots.yml:147",
+    ".github/workflows/browser-testing.yml:206",
+    ".github/workflows/storybook-screenshots.yml:100",
+    ".github/workflows/storybook-screenshots.yml:125",
+    ".github/workflows/browser-testing.yml:285"
+   ],
+   "reads": [
+    ".github/workflows/storybook-screenshots.yml:153"
+   ]
+  },
+  {
+   "key": "GITHUB_STEP_SUMMARY",
+   "kind": "environment",
+   "declared_in": [
+    ".github/workflows/auth-tests.yml:130"
+   ],
+   "reads": [
+    ".github/workflows/auth-tests.yml:130",
+    ".github/workflows/automated-end-to-end-api.yaml:114",
+    ".github/workflows/browser-testing.yml:145",
+    ".github/workflows/browser-testing.yml:156",
+    ".github/workflows/hls-tests.yml:139",
+    ".github/workflows/plugin-tests.yaml:109"
+   ]
+  },
+  {
+   "key": "GITHUB_REPOSITORY",
+   "kind": "environment",
+   "declared_in": [
+    ".github/workflows/browser-testing.yml:302"
+   ],
+   "reads": [
+    ".github/workflows/browser-testing.yml:302",
+    ".github/workflows/browser-testing.yml:305",
+    ".github/workflows/browser-testing.yml:307",
+    ".github/workflows/container.yaml:142",
+    ".github/workflows/storybook-screenshots.yml:153",
+    ".github/workflows/storybook-screenshots.yml:181",
+    ".github/workflows/storybook-screenshots.yml:183"
+   ]
+  },
+  {
+   "key": "GITHUB_SHA",
+   "kind": "environment",
+   "declared_in": [
+    ".github/workflows/container.yaml:142"
+   ],
+   "reads": [
+    ".github/workflows/container.yaml:142"
+   ]
   }
  ],
  "gaps": [
@@ -7675,11 +9031,7 @@
    "class": "indirect_call"
   },
   {
-   "what": "web/utils/apis.ts and web/utils/config-constants.tsx build the admin addresses from NEXT_PUBLIC_API_HOST, whose value is in committed environment files that were not opened; in production the website and the API share one origin",
-   "class": "address_from_environment"
-  },
-  {
-   "what": "routes with no caller in the repository's product code: POST /api/admin/disconnect, GET /api/admin/viewers, POST /api/admin/chat/users/ipbans/create, POST /api/admin/config/webserverip, POST /api/metrics/playback, GET /api/metrics/cmcd, GET /api/plugins/actions, /api/admin/prometheus, every /api/integrations route, GET /api/yp and the federation routes: they are called by others or by the tests",
+   "what": "routes with no caller in the repository's product code: POST /api/admin/disconnect, GET /api/admin/viewers, POST /api/admin/chat/users/ipbans/create, POST /api/admin/config/webserverip, POST /api/metrics/playback, GET /api/metrics/cmcd, GET /api/plugins/actions, /api/admin/prometheus, every /api/integrations route, GET /api/yp, GET /api/auth/indieauth/callback, POST /api/auth/provider/indieauth and the federation routes: they are called by others or by the tests",
    "class": "external_caller"
   },
   {
@@ -7695,7 +9047,7 @@
    "class": "not_enumerated"
   },
   {
-   "what": "static/web (754 files) is the committed output of the web build, web/i18n (33) holds translations, static/img 101 emoji files, web/.storybook/story-assets 38 images, web/public 94 assets: none of them has entry points of its own",
+   "what": "static/web (754 files) is the committed output of the web build, web/i18n (33) holds translations, static/img 101 emoji files, web/.storybook/story-assets 38 images, web/public 98 assets: none of them has entry points of its own",
    "class": "generated_or_data"
   },
   {
@@ -7715,7 +9067,7 @@
    "class": "route_not_declared"
   },
   {
-   "what": "web/package.json declares ts-jest and jest-environment-jsdom but not jest itself, and web/jest.config.js transforms with babel-jest: the runner comes with another dependency",
+   "what": "web/package.json declares ts-jest and jest-environment-jsdom but not jest itself: jest 30.4.2 is only a peer dependency that web/package-lock.json:20951 installs",
    "class": "undeclared_dependency"
   },
   {
@@ -7725,6 +9077,10 @@
   {
    "what": "the two WebAssembly engines in services/plugins/engines are binary files without source here",
    "class": "binary"
+  },
+  {
+   "what": "auth on a route is the check of that route alone: while a plugin that holds auth.gate is enabled, webserver/router/router.go:58 puts its viewer gate before every route, and pluginhost/authgate.go lists the exempt paths",
+   "class": "note"
   }
  ]
 }

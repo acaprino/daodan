@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "hono",
   "commit": "717dc17cb80bff270ddc557614fe3c3e1b916a1f",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "tests",
@@ -88,6 +88,10 @@
           {
             "name": "pnpm install --frozen-lockfile",
             "at": "docs/CONTRIBUTING.md:36"
+          },
+          {
+            "name": "pnpm run build",
+            "at": ".github/workflows/ci.yml:62"
           }
         ],
         "tools": [
@@ -103,7 +107,7 @@
       },
       "what": "Type-checks the test files with tsc, then runs every Vitest project once through vite-plus.",
       "in_daodan": "not measured",
-      "note": "vitest.config.ts:24-25: the projects are main, jsx-runtime-default, jsx-runtime-dom and runtime-tests/*/vitest.config.ts (node, workerd, fastly)."
+      "note": "vitest.config.ts:24-25: the projects are main, jsx-runtime-default, jsx-runtime-dom and runtime-tests/*/vitest.config.ts (node, workerd, fastly). The build comes first: build/declaration-emit.test.ts:26 links this package into the fixture and tsc reads its dist/ declarations, as build/jsx-types.test.ts:11 says."
     },
     {
       "kind": "tests",
@@ -125,6 +129,10 @@
           {
             "name": "pnpm install --frozen-lockfile",
             "at": "docs/CONTRIBUTING.md:36"
+          },
+          {
+            "name": "pnpm run build",
+            "at": ".github/workflows/ci.yml:62"
           }
         ]
       },
@@ -153,6 +161,10 @@
           {
             "name": "pnpm install --frozen-lockfile",
             "at": "docs/CONTRIBUTING.md:36"
+          },
+          {
+            "name": "pnpm run build",
+            "at": ".github/workflows/ci.yml:62"
           }
         ]
       },
@@ -176,6 +188,9 @@
         "run",
         "test:bun"
       ],
+      "targets": [
+        "runtime-tests/deno"
+      ],
       "runner": "vitest",
       "scope": "unit",
       "shell": true,
@@ -188,6 +203,10 @@
           {
             "name": "pnpm install --frozen-lockfile",
             "at": "docs/CONTRIBUTING.md:36"
+          },
+          {
+            "name": "pnpm run build",
+            "at": ".github/workflows/ci.yml:62"
           }
         ],
         "tools": [
@@ -241,6 +260,9 @@
         "-c",
         "runtime-tests/deno-jsx/deno.react-jsx.json",
         "runtime-tests/deno-jsx"
+      ],
+      "targets": [
+        "runtime-tests/deno"
       ],
       "runner": "deno test",
       "scope": "integration",
@@ -302,7 +324,8 @@
       "in_daodan": "not measured",
       "targets": [
         "hono"
-      ]
+      ],
+      "note": "runtime-tests/deno/hono.test.ts:9 sets NAME itself, so the variable of the command line is not mandatory."
     },
     {
       "kind": "tests",
@@ -702,6 +725,9 @@
         "@hono/netlify@adapters/netlify@pnpm",
         "@hono/service-worker",
         "@hono/vercel"
+      ],
+      "also_in": [
+        "docs/MAINTAINING.md:25"
       ]
     },
     {
@@ -1089,43 +1115,50 @@
         ]
       },
       "what": "Runs the Deno adapter tests on Deno against the local src/ through test/deno.json.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "adapters/deno/test"
+      ],
+      "note": "The tests and their deno.json are the folder adapters/deno/test."
     },
     {
       "kind": "tests",
-      "unit": "adapters/deno/test",
-      "root": "adapters/deno",
+      "unit": "@hono/bun",
+      "root": ".",
       "argv": [
-        "deno",
-        "test",
-        "--allow-read",
-        "--allow-env",
-        "--allow-write",
-        "--allow-net",
-        "-c",
-        "test/deno.json",
+        "pnpm",
+        "--filter",
+        "@hono/bun",
+        "run",
         "test"
       ],
-      "runner": "deno test",
+      "runner": "bun test",
       "scope": "unit",
-      "source": "project",
-      "grade": "dichiarato",
-      "declared_in": "adapters/deno/package.json:19",
-      "has": "deno test --allow-read --allow-env --allow-write --allow-net -c test/deno.json test",
+      "from_docs": true,
       "needs": {
+        "commands": [
+          {
+            "name": "pnpm install --frozen-lockfile",
+            "at": "docs/CONTRIBUTING.md:36"
+          },
+          {
+            "name": "pnpm run build",
+            "at": ".github/workflows/ci-adapters.yml:46"
+          }
+        ],
         "tools": [
           {
-            "name": "deno",
-            "at": ".tool-versions:3"
+            "name": "bun",
+            "at": ".tool-versions:2"
           }
         ]
       },
-      "what": "Runs the tests of this folder with its deno.json, from adapters/deno.",
-      "note": "The same script as the @hono/deno entry: the folder is that script's target.",
-      "in_daodan": "not measured",
-      "targets": [
-        "@hono/deno@adapters/deno@pnpm"
-      ]
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/MAINTAINING.md:26",
+      "has": "pnpm --filter @hono/bun run test",
+      "what": "Type-checks the Bun adapter and runs its tests from the repository root.",
+      "in_daodan": "not measured"
     },
     {
       "kind": "tests",
@@ -1153,6 +1186,680 @@
         ]
       },
       "what": "Runs the Deno adapter tests on Deno in the Adapters job.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "docs/MAINTAINING.md:55"
+      ],
+      "targets": [
+        "adapters/deno/test"
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": "benchmarks/fetch",
+      "root": "benchmarks/fetch",
+      "argv": [
+        "bun",
+        "bench.mts"
+      ],
+      "runner": "mitata",
+      "from_docs": true,
+      "targets": [
+        "hono"
+      ],
+      "needs": {
+        "commands": [
+          {
+            "name": "bun install",
+            "at": "benchmarks/fetch/package.json:2"
+          }
+        ],
+        "tools": [
+          {
+            "name": "bun",
+            "at": ".tool-versions:2"
+          }
+        ]
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "benchmarks/fetch/README.md:6",
+      "has": "bun bench.mts",
+      "what": "Benchmark: time of app.fetch() of the working tree's src/ on Bun, in process.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "benchmarks/fetch",
+      "root": "benchmarks/fetch",
+      "argv": [
+        "node",
+        "bench.mts"
+      ],
+      "runner": "mitata",
+      "from_docs": true,
+      "targets": [
+        "hono"
+      ],
+      "needs": {
+        "commands": [
+          {
+            "name": "bun install",
+            "at": "benchmarks/fetch/package.json:2"
+          }
+        ],
+        "tools": [
+          {
+            "name": "node",
+            "at": ".tool-versions:1"
+          }
+        ]
+      },
+      "note": "ts-resolve.mjs resolves the imports with no extension, so Node.js runs the TypeScript sources with its own type stripping.",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "benchmarks/fetch/README.md:7",
+      "has": "node bench.mts",
+      "what": "Benchmark: time of app.fetch() of the working tree's src/ on Node.js, in process.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "benchmarks/fetch",
+      "root": "benchmarks/fetch",
+      "argv": [
+        "./compare.sh"
+      ],
+      "runner": "mitata",
+      "from_docs": true,
+      "also_in": [
+        "benchmarks/fetch/README.md:14",
+        "benchmarks/fetch/README.md:15",
+        "benchmarks/fetch/README.md:16"
+      ],
+      "targets": [
+        "hono"
+      ],
+      "needs": {
+        "commands": [
+          {
+            "name": "bun install",
+            "at": "benchmarks/fetch/package.json:2"
+          }
+        ],
+        "tools": [
+          {
+            "name": "bun",
+            "at": ".tool-versions:2"
+          },
+          {
+            "name": "git",
+            "at": "benchmarks/fetch/compare.sh:26"
+          }
+        ],
+        "env": [
+          {
+            "name": "RUNTIME",
+            "at": "benchmarks/fetch/compare.sh:14"
+          },
+          {
+            "name": "ROUNDS",
+            "at": "benchmarks/fetch/compare.sh:15"
+          }
+        ]
+      },
+      "note": "Optional argument: the reference to compare with (compare.sh:13). It adds a detached git worktree in a temporary folder and removes it at the end (compare.sh:20-26).",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "benchmarks/fetch/README.md:13",
+      "has": "./compare.sh",
+      "what": "Benchmark: compares app.fetch() of the working tree with a git reference, main by default, over several rounds in fresh processes, and prints the medians.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "hono",
+      "root": "benchmarks/http-server",
+      "argv": [
+        "bun",
+        "run",
+        "benchmark.ts"
+      ],
+      "runner": "bombardier",
+      "also_in": [
+        "benchmarks/http-server/README.md:15"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "wget",
+            "-O",
+            "bombardier",
+            "https://github.com/codesenberg/bombardier/releases/download/v2.0.1/bombardier-linux-amd64"
+          ],
+          "declared_in": ".github/workflows/perf.yml:60"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "bun",
+            "at": ".github/workflows/perf.yml:48"
+          },
+          {
+            "name": "bombardier",
+            "at": "benchmarks/http-server/README.md:21"
+          },
+          {
+            "name": "git",
+            "at": "benchmarks/http-server/benchmark.ts:103"
+          }
+        ]
+      },
+      "note": "Options --baseline, --target, --runs, --duration and --skip-tests (benchmark.ts:10-14). For the baseline it fetches origin, stashes local changes, checks the reference out and runs bun install --frozen-lockfile at the repository root, then goes back (benchmark.ts:103-116, 169-175). It starts each app with NODE_ENV set to production (benchmark.ts:132, 197). CI runs it on pull requests labelled perf. It starts the measured server with NODE_ENV=production (benchmark.ts:132 and 197), a variable no file of the repository reads.",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/perf.yml:66",
+      "has": "bun run benchmark.ts",
+      "what": "Benchmark: requests per second of a small Hono app on Bun, origin/main against the working tree, measured with bombardier and written to benchmark-results.md.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "hono",
+      "root": ".",
+      "argv": [
+        "bun",
+        "benchmarks/jsx-dom/benchmark.ts"
+      ],
+      "runner": "bun",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "bun",
+            "at": ".tool-versions:2"
+          }
+        ]
+      },
+      "note": "It fails when the children lose their identity after an update (benchmark.ts:52-59).",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "benchmarks/jsx-dom/benchmark.ts:1",
+      "has": "bun benchmarks/jsx-dom/benchmark.ts",
+      "what": "Benchmark: time of the client JSX build() on keyed lists of 100, 1000 and 5000 children.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "jsx",
+      "root": "benchmarks/jsx",
+      "argv": [
+        "esbuild",
+        "--bundle",
+        "src/benchmark.ts",
+        "|",
+        "node"
+      ],
+      "runner": "benchmark",
+      "shell": true,
+      "targets": [
+        "hono"
+      ],
+      "needs": {
+        "commands": [
+          {
+            "name": "yarn install",
+            "at": "benchmarks/jsx/yarn.lock:2"
+          }
+        ]
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "benchmarks/jsx/package.json:6",
+      "has": "esbuild --bundle src/benchmark.ts | node",
+      "what": "Benchmark: renders the same page with the hono, React, Preact and Nano JSX renderers on Node.js.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "jsx",
+      "root": "benchmarks/jsx",
+      "argv": [
+        "bun",
+        "run",
+        "src/benchmark.ts"
+      ],
+      "runner": "benchmark",
+      "targets": [
+        "hono"
+      ],
+      "needs": {
+        "commands": [
+          {
+            "name": "yarn install",
+            "at": "benchmarks/jsx/yarn.lock:2"
+          }
+        ],
+        "tools": [
+          {
+            "name": "bun",
+            "at": ".tool-versions:2"
+          }
+        ]
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "benchmarks/jsx/package.json:7",
+      "has": "bun run src/benchmark.ts",
+      "what": "Benchmark: renders the same page with the compared JSX renderers on Bun.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "jsx",
+      "root": "benchmarks/jsx",
+      "argv": [
+        "esbuild",
+        "--bundle",
+        "src/react-jsx/benchmark.ts",
+        "|",
+        "node"
+      ],
+      "targets": [
+        "hono"
+      ],
+      "runner": "benchmark",
+      "shell": true,
+      "needs": {
+        "commands": [
+          {
+            "name": "yarn install",
+            "at": "benchmarks/jsx/yarn.lock:2"
+          }
+        ]
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "benchmarks/jsx/package.json:8",
+      "has": "esbuild --bundle src/react-jsx/benchmark.ts | node",
+      "what": "Benchmark: the same comparison with the react-jsx transform, on Node.js.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "benchmarks/query-param",
+      "root": "benchmarks/query-param",
+      "argv": [
+        "tsx",
+        "./src/bench.mts"
+      ],
+      "runner": "mitata",
+      "targets": [
+        "hono"
+      ],
+      "needs": {
+        "commands": [
+          {
+            "name": "npm ci",
+            "at": "benchmarks/query-param/package-lock.json:3"
+          }
+        ]
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "benchmarks/query-param/package.json:3",
+      "has": "tsx ./src/bench.mts",
+      "what": "Benchmark: hono's query string parser against fast-querystring and qs, on Node.js.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "benchmarks/query-param",
+      "root": "benchmarks/query-param",
+      "argv": [
+        "bun",
+        "run",
+        "./src/bench.mts"
+      ],
+      "runner": "mitata",
+      "targets": [
+        "hono"
+      ],
+      "needs": {
+        "commands": [
+          {
+            "name": "npm ci",
+            "at": "benchmarks/query-param/package-lock.json:3"
+          }
+        ],
+        "tools": [
+          {
+            "name": "bun",
+            "at": ".tool-versions:2"
+          }
+        ]
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "benchmarks/query-param/package.json:4",
+      "has": "bun run ./src/bench.mts",
+      "what": "Benchmark: hono's query string parser against fast-querystring and qs, on Bun.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "benchmarks/routers",
+      "root": "benchmarks/routers",
+      "argv": [
+        "tsx",
+        "./src/bench.mts"
+      ],
+      "runner": "mitata",
+      "targets": [
+        "hono"
+      ],
+      "needs": {
+        "commands": [
+          {
+            "name": "bun install --frozen-lockfile",
+            "at": "benchmarks/routers/README.md:19"
+          }
+        ]
+      },
+      "note": "benchmarks/routers/README.md:25 starts it with bun run bench:node.",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "benchmarks/routers/package.json:3",
+      "has": "tsx ./src/bench.mts",
+      "what": "Benchmark: hono's routers against the other HTTP routers, on Node.js.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "benchmarks/routers",
+      "root": "benchmarks/routers",
+      "argv": [
+        "bun",
+        "run",
+        "./src/bench.mts"
+      ],
+      "runner": "mitata",
+      "targets": [
+        "hono"
+      ],
+      "needs": {
+        "commands": [
+          {
+            "name": "bun install --frozen-lockfile",
+            "at": "benchmarks/routers/README.md:19"
+          }
+        ],
+        "tools": [
+          {
+            "name": "bun",
+            "at": ".tool-versions:2"
+          }
+        ]
+      },
+      "note": "benchmarks/routers/README.md:31 starts it with bun run bench:bun.",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "benchmarks/routers/package.json:4",
+      "has": "bun run ./src/bench.mts",
+      "what": "Benchmark: hono's routers against the other HTTP routers, on Bun.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "benchmarks/routers",
+      "root": "benchmarks/routers",
+      "argv": [
+        "tsx",
+        "./src/bench-includes-init.mts"
+      ],
+      "runner": "mitata",
+      "targets": [
+        "hono"
+      ],
+      "needs": {
+        "commands": [
+          {
+            "name": "bun install --frozen-lockfile",
+            "at": "benchmarks/routers/README.md:19"
+          }
+        ]
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "benchmarks/routers/package.json:5",
+      "has": "tsx ./src/bench-includes-init.mts",
+      "what": "Benchmark: the routers with the registration of the routes included, on Node.js.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "benchmarks/routers",
+      "root": "benchmarks/routers",
+      "argv": [
+        "bun",
+        "run",
+        "./src/bench-includes-init.mts"
+      ],
+      "runner": "mitata",
+      "targets": [
+        "hono"
+      ],
+      "needs": {
+        "commands": [
+          {
+            "name": "bun install --frozen-lockfile",
+            "at": "benchmarks/routers/README.md:19"
+          }
+        ],
+        "tools": [
+          {
+            "name": "bun",
+            "at": ".tool-versions:2"
+          }
+        ]
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "benchmarks/routers/package.json:6",
+      "has": "bun run ./src/bench-includes-init.mts",
+      "what": "Benchmark: the routers with the registration of the routes included, on Bun.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "benchmarks/routers-deno",
+      "root": "benchmarks/routers-deno",
+      "argv": [
+        "deno",
+        "run",
+        "--allow-read",
+        "--allow-run",
+        "src/bench.mts"
+      ],
+      "runner": "mitata",
+      "from_docs": true,
+      "targets": [
+        "hono"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "deno",
+            "at": ".tool-versions:3"
+          }
+        ]
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "benchmarks/routers-deno/README.md:18",
+      "has": "deno run --allow-read --allow-run src/bench.mts",
+      "what": "Benchmark: hono's routers against the other HTTP routers, on Deno.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "hono",
+      "root": "perf-measures/type-check",
+      "argv": [
+        "bun",
+        "tsc",
+        "-p",
+        "tsconfig.build.json",
+        "--diagnostics",
+        "|",
+        "bun",
+        "scripts/process-results.ts",
+        ">",
+        "diagnostics-tsc.json"
+      ],
+      "runner": "tsc",
+      "shell": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "exec",
+            "tsc",
+            "--build"
+          ],
+          "declared_in": ".github/actions/perf-measures/action.yml:24"
+        },
+        {
+          "root": "perf-measures/type-check",
+          "argv": [
+            "bun",
+            "scripts/generate-app.ts"
+          ],
+          "declared_in": ".github/actions/perf-measures/action.yml:29"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "bun",
+            "at": ".github/actions/perf-measures/action.yml:13"
+          }
+        ],
+        "env": [
+          {
+            "name": "BENCHMARK_TS_IMPL_LABEL",
+            "at": ".github/actions/perf-measures/action.yml:34"
+          }
+        ]
+      },
+      "note": "The composite action runs on pull requests labelled perf (perf.yml:33) and on main (ci.yml:214).",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/perf-measures/action.yml:30",
+      "has": "bun tsc -p tsconfig.build.json --diagnostics | bun scripts/process-results.ts",
+      "what": "Benchmark: compiler diagnostics of tsc on an application of 200 routes, written as octocov metrics.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "hono",
+      "root": "perf-measures/type-check",
+      "argv": [
+        "bun",
+        "tsgo",
+        "-p",
+        "tsconfig.build.json",
+        "--diagnostics",
+        "|",
+        "bun",
+        "scripts/process-results.ts",
+        ">",
+        "diagnostics-tsgo.json"
+      ],
+      "runner": "tsgo",
+      "shell": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "exec",
+            "tsc",
+            "--build"
+          ],
+          "declared_in": ".github/actions/perf-measures/action.yml:24"
+        },
+        {
+          "root": "perf-measures/type-check",
+          "argv": [
+            "bun",
+            "scripts/generate-app.ts"
+          ],
+          "declared_in": ".github/actions/perf-measures/action.yml:38"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "bun",
+            "at": ".github/actions/perf-measures/action.yml:13"
+          }
+        ],
+        "env": [
+          {
+            "name": "BENCHMARK_TS_IMPL_LABEL",
+            "at": ".github/actions/perf-measures/action.yml:43"
+          }
+        ]
+      },
+      "note": "The composite action runs on pull requests labelled perf (perf.yml:33) and on main (ci.yml:214).",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/perf-measures/action.yml:39",
+      "has": "bun tsgo -p tsconfig.build.json --diagnostics | bun scripts/process-results.ts",
+      "what": "Benchmark: compiler diagnostics of typescript-go on an application of 200 routes, written as octocov metrics.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "hono",
+      "root": ".",
+      "argv": [
+        "bun",
+        "perf-measures/bundle-check/scripts/check-bundle-size.ts",
+        ">",
+        "perf-measures/bundle-check/size.json"
+      ],
+      "runner": "esbuild",
+      "shell": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "run",
+            "build"
+          ],
+          "declared_in": ".github/actions/perf-measures/action.yml:47"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "bun",
+            "at": ".github/actions/perf-measures/action.yml:13"
+          }
+        ]
+      },
+      "note": "The composite action runs on pull requests labelled perf (perf.yml:33) and on main (ci.yml:214).",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/perf-measures/action.yml:48",
+      "has": "bun perf-measures/bundle-check/scripts/check-bundle-size.ts",
+      "what": "Benchmark: size of dist/index.js bundled and minified with esbuild, written as an octocov metric.",
       "in_daodan": "not measured"
     },
     {
@@ -1170,7 +1877,8 @@
         ".github/workflows/ci.yml:205",
         ".github/workflows/ci-adapters.yml:46",
         ".github/workflows/release.yml:39",
-        ".github/workflows/cr.yml:46"
+        ".github/workflows/cr.yml:46",
+        ".github/actions/perf-measures/action.yml:47"
       ],
       "source": "ci",
       "grade": "dichiarato",
@@ -1236,31 +1944,7 @@
           }
         ]
       },
-      "what": "Removes dist/, builds ESM, CJS and declarations from src/ with vp pack, copies package.cjs.json into the CJS and types folders and runs publint.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "builds",
-      "unit": "hono",
-      "root": ".",
-      "argv": [
-        "vp",
-        "pack"
-      ],
-      "inside": "package.json:30",
-      "source": "project",
-      "grade": "dichiarato",
-      "declared_in": "package.json:30",
-      "has": "vp pack",
-      "needs": {
-        "files": [
-          {
-            "name": "vite.config.ts",
-            "at": "vite.config.ts:339"
-          }
-        ]
-      },
-      "what": "Builds dist/, dist/cjs and dist/types from src/**/*.ts as vite.config.ts declares.",
+      "what": "Removes dist/, builds dist/ (ESM), dist/cjs and dist/types from src/**/*.ts with vp pack as vite.config.ts declares, copies package.cjs.json into the CJS and types folders and runs publint.",
       "in_daodan": "not measured"
     },
     {
@@ -1354,6 +2038,9 @@
         "@hono/netlify@adapters/netlify@pnpm",
         "@hono/service-worker",
         "@hono/vercel"
+      ],
+      "also_in": [
+        "docs/MAINTAINING.md:24"
       ]
     },
     {
@@ -1408,9 +2095,73 @@
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/release.yml:95",
-      "has": "run build",
+      "has": "pnpm --filter \"${{ steps.pkg.outputs.name }}\" run build",
       "what": "Builds the adapter named by an @hono/<name>@<version> tag before packing it.",
-      "note": "The package is chosen at run time from the tag (release.yml:92-94).",
+      "note": "The package is chosen at run time from the tag (release.yml:92-94); docs/MAINTAINING.md:71 runs the same command by hand before the first publication of a new adapter. The job does not build hono first.",
+      "in_daodan": "not measured",
+      "targets": [
+        "@hono/aws-lambda",
+        "@hono/bun",
+        "@hono/cloudflare-workers",
+        "@hono/deno@adapters/deno@pnpm",
+        "@hono/lambda-edge",
+        "@hono/netlify@adapters/netlify@pnpm",
+        "@hono/service-worker",
+        "@hono/vercel"
+      ],
+      "also_in": [
+        "docs/MAINTAINING.md:71"
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "hono",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "--filter",
+        "${{ steps.pkg.outputs.name }}",
+        "pack",
+        "--pack-destination",
+        "$RUNNER_TEMP"
+      ],
+      "shell": true,
+      "targets": [
+        "@hono/aws-lambda",
+        "@hono/bun",
+        "@hono/cloudflare-workers",
+        "@hono/deno@adapters/deno@pnpm",
+        "@hono/lambda-edge",
+        "@hono/netlify@adapters/netlify@pnpm",
+        "@hono/service-worker",
+        "@hono/vercel"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "--filter",
+            "${{ steps.pkg.outputs.name }}",
+            "run",
+            "build"
+          ],
+          "declared_in": ".github/workflows/release.yml:95"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "RUNNER_TEMP",
+            "at": ".github/workflows/release.yml:97"
+          }
+        ]
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:97",
+      "has": "pack --pack-destination \"$RUNNER_TEMP\"",
+      "what": "Packs the tagged adapter into a tarball in the runner's temporary folder.",
       "in_daodan": "not measured"
     },
     {
@@ -1429,6 +2180,108 @@
       "declared_in": ".github/actions/perf-measures/action.yml:24",
       "has": "pnpm exec tsc --build",
       "what": "Builds the TypeScript project references before the performance measures.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@hono/hono",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "dlx",
+        "jsr",
+        "publish",
+        "--dry-run"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "deno",
+            "at": ".github/workflows/ci.yml:74"
+          },
+          {
+            "name": "pnpm",
+            "at": ".github/workflows/ci.yml:80"
+          },
+          {
+            "name": "node",
+            "at": ".github/workflows/ci.yml:84"
+          }
+        ]
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:87",
+      "has": "pnpm dlx jsr publish --dry-run",
+      "what": "Checks that jsr.json and src/ are valid for JSR: a dry run that publishes nothing.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@hono/deno@adapters/deno@deno",
+      "root": "adapters/deno",
+      "argv": [
+        "deno",
+        "publish",
+        "--dry-run",
+        "--set-version",
+        "0.0.1"
+      ],
+      "from_docs": true,
+      "targets": [
+        "@hono/deno@adapters/deno@deno",
+        "@hono/netlify@adapters/netlify@deno"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "deno",
+            "at": ".tool-versions:3"
+          }
+        ]
+      },
+      "note": "The same command serves adapters/netlify, the other adapter with a deno.json (docs/MAINTAINING.md:49).",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/MAINTAINING.md:53",
+      "has": "deno publish --dry-run --set-version 0.0.1",
+      "what": "Checks an adapter's JSR package from its own folder: a dry run that publishes nothing.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "hono",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "test:deno",
+        "&&",
+        "pnpm",
+        "run",
+        "build"
+      ],
+      "shell": true,
+      "needs": {
+        "commands": [
+          {
+            "name": "pnpm install --frozen-lockfile",
+            "at": "docs/CONTRIBUTING.md:36"
+          }
+        ],
+        "tools": [
+          {
+            "name": "deno",
+            "at": ".tool-versions:3"
+          }
+        ]
+      },
+      "note": "Named as the pre script of release (package.json:34): whether pnpm runs it by itself depends on its enable-pre-post-scripts setting.",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:33",
+      "has": "pnpm run test:deno && pnpm run build",
+      "what": "Runs the Deno tests, then builds dist/: the script to pass before the release script.",
       "in_daodan": "not measured"
     },
     {
@@ -1689,8 +2542,16 @@
       "grade": "dichiarato",
       "declared_in": "benchmarks/jsx/package.json:9",
       "has": "esbuild --minify --minify-syntax --tree-shaking=true --bundle",
-      "what": "Bundles the four JSX renderers to compare their sizes.",
-      "in_daodan": "not measured"
+      "what": "Bundles and minifies the four JSX renderers into dist/ to compare their sizes.",
+      "in_daodan": "not measured",
+      "needs": {
+        "commands": [
+          {
+            "name": "yarn install",
+            "at": "benchmarks/jsx/yarn.lock:2"
+          }
+        ]
+      }
     },
     {
       "kind": "prepares",
@@ -1741,6 +2602,50 @@
       "kind": "prepares",
       "unit": "hono",
       "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "pnpm/action-setup@v6.1.0",
+        "job": "main",
+        "step": 4
+      },
+      "targets": [
+        "hono",
+        "@hono/aws-lambda",
+        "@hono/bun",
+        "@hono/cloudflare-workers",
+        "@hono/deno@adapters/deno@pnpm",
+        "@hono/lambda-edge",
+        "@hono/netlify@adapters/netlify@pnpm",
+        "@hono/service-worker",
+        "@hono/vercel"
+      ],
+      "also_in": [
+        ".github/workflows/ci.yml:83",
+        ".github/workflows/ci.yml:118",
+        ".github/workflows/ci.yml:139",
+        ".github/workflows/ci.yml:156",
+        ".github/workflows/ci.yml:180",
+        ".github/workflows/ci.yml:201",
+        ".github/workflows/ci-adapters.yml:40",
+        ".github/workflows/autofix.yml:29",
+        ".github/workflows/cr.yml:40",
+        ".github/workflows/perf.yml:54",
+        ".github/workflows/release.yml:34",
+        ".github/workflows/release.yml:83",
+        ".github/actions/perf-measures/action.yml:19"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:54",
+      "has": "run_install: true",
+      "what": "Installs the workspace dependencies in CI: pnpm/action-setup runs pnpm install after it installs pnpm and restores its cache.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "hono",
+      "root": ".",
       "argv": [
         "npm",
         "install",
@@ -1781,6 +2686,54 @@
       },
       "what": "Installs the dependencies Deno sees before the JSR publish of @hono/hono.",
       "note": "--allow-scripts runs the dependencies' install scripts.",
+      "in_daodan": "not measured",
+      "targets": [
+        "@hono/hono"
+      ]
+    },
+    {
+      "kind": "prepares",
+      "unit": "hono",
+      "root": "perf-measures/type-check",
+      "argv": [
+        "bun",
+        "scripts/generate-app.ts"
+      ],
+      "also_in": [
+        ".github/actions/perf-measures/action.yml:38"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "bun",
+            "at": ".github/actions/perf-measures/action.yml:13"
+          }
+        ]
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/perf-measures/action.yml:29",
+      "has": "bun scripts/generate-app.ts",
+      "what": "Writes generated/app.ts, an application of 200 routes, for the type-check measures.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "hono",
+      "root": ".",
+      "argv": [
+        "wget",
+        "-O",
+        "bombardier",
+        "https://github.com/codesenberg/bombardier/releases/download/v2.0.1/bombardier-linux-amd64"
+      ],
+      "platform": "linux",
+      "note": "On macOS the README installs it with brew install bombardier (benchmarks/http-server/README.md:21).",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/perf.yml:60",
+      "has": "wget -O bombardier",
+      "what": "Downloads the load generator of the HTTP benchmark; the step then makes it executable and moves it into /usr/local/bin.",
       "in_daodan": "not measured"
     },
     {
@@ -1809,6 +2762,705 @@
       "what": "Installs the compared router libraries for the router benchmark.",
       "note": "bun.lock pins versions outside the ranges of package.json (express, find-my-way, koa-router, memoirist, rou3), so a frozen install is expected to refuse it.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "jsx",
+      "root": "benchmarks/jsx",
+      "argv": [
+        "yarn",
+        "install"
+      ],
+      "configured_in": "benchmarks/jsx/yarn.lock:1",
+      "note": "No document or script names the installation: the committed yarn.lock makes Yarn Classic apply. The folder is outside pnpm-workspace.yaml.",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "benchmarks/jsx/yarn.lock:2",
+      "has": "yarn lockfile v1",
+      "what": "Installs the compared JSX libraries and esbuild.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "benchmarks/query-param",
+      "root": "benchmarks/query-param",
+      "argv": [
+        "npm",
+        "ci"
+      ],
+      "configured_in": "benchmarks/query-param/package-lock.json:1",
+      "note": "No document or script names the installation; a bun.lockb is committed beside package-lock.json, so bun install applies as well.",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "benchmarks/query-param/package-lock.json:3",
+      "has": "lockfileVersion",
+      "what": "Installs the compared query string parsers and tsx.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "benchmarks/fetch",
+      "root": "benchmarks/fetch",
+      "argv": [
+        "bun",
+        "install"
+      ],
+      "note": "No document or script names the installation and no lockfile is committed; benchmarks/fetch/.gitignore:1 ignores bun.lock, the lockfile bun install writes.",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "benchmarks/fetch/package.json:2",
+      "has": "devDependencies",
+      "what": "Installs mitata for the fetch benchmark.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "hono",
+      "root": ".",
+      "argv": [
+        "npm",
+        "stage",
+        "publish",
+        "--provenance",
+        "--access",
+        "public"
+      ],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "npm stage publish --provenance --access public",
+        "job": "npm",
+        "step": 8,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:41",
+      "has": "npm stage publish --provenance --access public",
+      "what": "Stages the hono package on npm with provenance, when a v* tag is pushed.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "install",
+            "-g",
+            "npm@11.17.0"
+          ],
+          "declared_in": ".github/workflows/release.yml:38"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "run",
+            "build"
+          ],
+          "declared_in": ".github/workflows/release.yml:39"
+        }
+      ],
+      "note": "The job authenticates with the OIDC token of GitHub Actions (id-token: write, release.yml:20): no npm credential is named. A staged version waits for a maintainer's approval on npm, as docs/MAINTAINING.md:43 says for the adapters.",
+      "needs": {
+        "tools": [
+          {
+            "name": "node",
+            "at": ".github/workflows/release.yml:24"
+          },
+          {
+            "name": "pnpm",
+            "at": ".github/workflows/release.yml:31"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": "hono",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "exec",
+        "pkg-pr-new",
+        "publish",
+        "--compact"
+      ],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "pnpm exec pkg-pr-new publish --compact",
+        "job": "publish",
+        "step": 7,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/cr.yml:50",
+      "has": "pnpm exec pkg-pr-new publish --compact",
+      "what": "Publishes a preview of the hono package to pkg.pr.new, on main and on pull requests labelled cr-tracked.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "run",
+            "build"
+          ],
+          "declared_in": ".github/workflows/cr.yml:46"
+        }
+      ],
+      "note": "The condition is at cr.yml:18. No package path is given, so only the package of the repository root is published."
+    },
+    {
+      "kind": "deploys",
+      "unit": "@hono/hono",
+      "root": ".",
+      "argv": [
+        "deno",
+        "run",
+        "-A",
+        "jsr:@david/publish-on-tag@0.1.4"
+      ],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "deno run -A jsr:@david/publish-on-tag@0.1.4",
+        "job": "jsr",
+        "step": 4,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:60",
+      "has": "deno run -A jsr:@david/publish-on-tag@0.1.4",
+      "what": "Publishes @hono/hono to JSR with the version of the pushed v* tag.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "deno",
+            "install",
+            "--no-lock",
+            "--allow-scripts"
+          ],
+          "declared_in": ".github/workflows/release.yml:58"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "deno",
+            "at": ".github/workflows/release.yml:55"
+          }
+        ]
+      },
+      "note": "jsr.json keeps version 0.0.0 and the tool writes the one of the tag (release.yml:108-109). The job authenticates with the OIDC token of GitHub Actions (release.yml:50)."
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "npm",
+        "stage",
+        "publish",
+        "$RUNNER_TEMP/*.tgz",
+        "--provenance",
+        "--access",
+        "public"
+      ],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "npm stage publish \"$RUNNER_TEMP\"/*.tgz --provenance --access public",
+        "job": "adapter",
+        "step": 10,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:99",
+      "has": "npm stage publish \"$RUNNER_TEMP\"/*.tgz --provenance --access public",
+      "what": "Stages on npm, with provenance, the tarball of the adapter that an @hono/<name>@<version> tag names.",
+      "in_daodan": "not measured",
+      "shell": true,
+      "targets": [
+        "@hono/aws-lambda",
+        "@hono/bun",
+        "@hono/cloudflare-workers",
+        "@hono/deno@adapters/deno@pnpm",
+        "@hono/lambda-edge",
+        "@hono/netlify@adapters/netlify@pnpm",
+        "@hono/service-worker",
+        "@hono/vercel"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "install",
+            "-g",
+            "npm@11.17.0"
+          ],
+          "declared_in": ".github/workflows/release.yml:87"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "--filter",
+            "${{ steps.pkg.outputs.name }}",
+            "pack",
+            "--pack-destination",
+            "$RUNNER_TEMP"
+          ],
+          "declared_in": ".github/workflows/release.yml:97"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "RUNNER_TEMP",
+            "at": ".github/workflows/release.yml:99"
+          },
+          {
+            "name": "GITHUB_REF_NAME",
+            "at": ".github/workflows/release.yml:92"
+          }
+        ]
+      },
+      "note": "One adapter per tag. A maintainer approves the staged version on npm (docs/MAINTAINING.md:43)."
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "deno",
+        "publish",
+        "--allow-dirty"
+      ],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "deno publish --allow-dirty",
+        "job": "adapter",
+        "step": 12,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:113",
+      "has": "deno publish --allow-dirty",
+      "what": "Publishes the tagged adapter to JSR, only when its folder has a deno.json: adapters/deno and adapters/netlify.",
+      "in_daodan": "not measured",
+      "targets": [
+        "@hono/deno@adapters/deno@deno",
+        "@hono/netlify@adapters/netlify@deno"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "deno",
+            "at": ".github/workflows/release.yml:101"
+          },
+          {
+            "name": "jq",
+            "at": ".github/workflows/release.yml:111"
+          }
+        ],
+        "env": [
+          {
+            "name": "GITHUB_REF_NAME",
+            "at": ".github/workflows/release.yml:111"
+          }
+        ]
+      },
+      "note": "It runs in the folder of the tagged adapter (working-directory, release.yml:107), after jq writes the version of the tag into deno.json (release.yml:111-112)."
+    },
+    {
+      "kind": "deploys",
+      "unit": "hono",
+      "root": ".",
+      "argv": [
+        "np",
+        "--no-publish"
+      ],
+      "needs": {
+        "commands": [
+          {
+            "name": "pnpm install --frozen-lockfile",
+            "at": "docs/CONTRIBUTING.md:36"
+          }
+        ]
+      },
+      "note": "release.yml:6 listens to the v* tags; np is a development dependency (package.json:698).",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:34",
+      "has": "np --no-publish",
+      "what": "Releases hono from a maintainer's machine: np raises the version, tags and pushes without publishing; the v* tag starts the publication in release.yml.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "hono",
+      "root": ".",
+      "argv": [
+        "node",
+        "./build/release-adapter.ts"
+      ],
+      "also_in": [
+        "docs/MAINTAINING.md:40",
+        "docs/MAINTAINING.md:64"
+      ],
+      "targets": [
+        "@hono/aws-lambda",
+        "@hono/bun",
+        "@hono/cloudflare-workers",
+        "@hono/deno@adapters/deno@pnpm",
+        "@hono/lambda-edge",
+        "@hono/netlify@adapters/netlify@pnpm",
+        "@hono/service-worker",
+        "@hono/vercel"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "node",
+            "at": ".tool-versions:1"
+          },
+          {
+            "name": "git",
+            "at": "build/release-adapter.ts:53"
+          },
+          {
+            "name": "npm",
+            "at": "build/release-adapter.ts:48"
+          }
+        ]
+      },
+      "note": "Two arguments: the adapter and patch, minor, major or an exact version (build/release-adapter.ts:15-18). It stops when the working tree is not clean (build/release-adapter.ts:28).",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:38",
+      "has": "node ./build/release-adapter.ts",
+      "what": "Releases an adapter from a maintainer's machine: raises its version, commits, tags @hono/<name>@<version> and pushes; the tag starts the publication in release.yml.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "publish",
+        "--access",
+        "public"
+      ],
+      "whole_system": true,
+      "from_docs": true,
+      "targets": [
+        "@hono/aws-lambda",
+        "@hono/bun",
+        "@hono/cloudflare-workers",
+        "@hono/deno@adapters/deno@pnpm",
+        "@hono/lambda-edge",
+        "@hono/netlify@adapters/netlify@pnpm",
+        "@hono/service-worker",
+        "@hono/vercel"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "--filter",
+            "@hono/<name>",
+            "run",
+            "build"
+          ],
+          "declared_in": "docs/MAINTAINING.md:71"
+        }
+      ],
+      "note": "It runs in adapters/<name> with the maintainer's npm two-factor authentication; pnpm publish does not build.",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/MAINTAINING.md:72",
+      "has": "pnpm publish --access public",
+      "what": "Publishes the first version of a new adapter to npm by hand, before a Trusted Publisher can be set for it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "hono",
+      "root": ".",
+      "argv": [
+        "vp",
+        "check"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:22",
+      "has": "vp check",
+      "also_in": [
+        ".github/workflows/ci.yml:58"
+      ],
+      "what": "Runs the format and lint checks of Vite+ on the repository; the type check of Vite+ is not enabled in vite.config.ts.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "hono",
+      "root": ".",
+      "argv": [
+        "vp",
+        "check",
+        "--fix"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:23",
+      "has": "vp check --fix",
+      "also_in": [
+        ".github/workflows/autofix.yml:33"
+      ],
+      "what": "Runs the same checks and writes the fixes.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "hono",
+      "root": ".",
+      "argv": [
+        "vp",
+        "lint",
+        "src",
+        "runtime-tests",
+        "build",
+        "perf-measures",
+        "benchmarks",
+        "adapters"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:24",
+      "has": "vp lint src runtime-tests build perf-measures benchmarks adapters",
+      "also_in": [
+        ".github/workflows/ci-adapters.yml:45"
+      ],
+      "what": "Lints the sources, the runtime tests, the build scripts, the benchmarks and the adapters.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "hono",
+      "root": ".",
+      "argv": [
+        "vp",
+        "lint",
+        "--fix",
+        "src",
+        "runtime-tests",
+        "build",
+        "perf-measures",
+        "benchmarks",
+        "adapters"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:25",
+      "has": "vp lint --fix src runtime-tests build perf-measures benchmarks adapters",
+      "what": "Lints the same folders and writes the fixes.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "hono",
+      "root": ".",
+      "argv": [
+        "vp",
+        "fmt",
+        "--check",
+        "src/**/*.{js,ts,tsx}",
+        "runtime-tests/**/*.{js,ts,tsx}",
+        "build/**/*.{js,ts,tsx}",
+        "perf-measures/**/*.{js,ts,tsx}",
+        "benchmarks/**/*.{js,ts,tsx}",
+        "adapters/**/*.{js,ts,tsx}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:26",
+      "has": "vp fmt --check \\\"src/**/*.{js,ts,tsx}\\\" \\\"runtime-tests/**/*.{js,ts,tsx}\\\" \\\"build/**/*.{js,ts,tsx}\\\" \\\"perf-measures/**/*.{js,ts,tsx}\\\" \\\"benchmarks/**/*.{js,ts,tsx}\\\" \\\"adapters/**/*.{js,ts,tsx}\\\"",
+      "also_in": [
+        ".github/workflows/ci-adapters.yml:44"
+      ],
+      "what": "Checks the format of the sources and of the adapters.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "hono",
+      "root": ".",
+      "argv": [
+        "vp",
+        "fmt",
+        "src/**/*.{js,ts,tsx}",
+        "runtime-tests/**/*.{js,ts,tsx}",
+        "build/**/*.{js,ts,tsx}",
+        "perf-measures/**/*.{js,ts,tsx}",
+        "benchmarks/**/*.{js,ts,tsx}",
+        "adapters/**/*.{js,ts,tsx}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:27",
+      "has": "vp fmt \\\"src/**/*.{js,ts,tsx}\\\" \\\"runtime-tests/**/*.{js,ts,tsx}\\\" \\\"build/**/*.{js,ts,tsx}\\\" \\\"perf-measures/**/*.{js,ts,tsx}\\\" \\\"benchmarks/**/*.{js,ts,tsx}\\\" \\\"adapters/**/*.{js,ts,tsx}\\\"",
+      "what": "Formats the sources and the adapters.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "hono",
+      "root": ".",
+      "argv": [
+        "editorconfig-checker"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:28",
+      "has": "editorconfig-checker",
+      "also_in": [
+        ".github/workflows/ci.yml:59"
+      ],
+      "what": "Checks the files against the rules of .editorconfig.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "hono",
+      "root": ".",
+      "argv": [
+        "rm",
+        "-rf",
+        "dist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:35",
+      "has": "rm -rf dist",
+      "what": "Deletes the build output.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "hono",
+      "root": ".",
+      "argv": [
+        "deno",
+        "coverage",
+        "--lcov",
+        ">",
+        "coverage/deno-runtime-coverage-lcov.info"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:101",
+      "has": "deno coverage --lcov > coverage/deno-runtime-coverage-lcov.info",
+      "also_in": [
+        ".github/workflows/ci.yml:100"
+      ],
+      "what": "Turns the raw coverage of the Deno tests into an lcov report; the step before caches the modules it names.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "hono",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:35",
+      "has": "codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f",
+      "what": "Sends the coverage of the test jobs to Codecov.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "hono",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "k1LoW/octocov-action@b3b6ee60482a667950f87553abf1df63217235d9"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/perf-measures/action.yml:53",
+      "has": "k1LoW/octocov-action@b3b6ee60482a667950f87553abf1df63217235d9",
+      "also_in": [
+        ".github/actions/perf-measures/action.yml:63"
+      ],
+      "what": "Reports the measures of the bundle size and of the type check with octocov.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "hono",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/perf.yml:68",
+      "has": "actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b",
+      "what": "Writes the results of the HTTP benchmark in a comment of the pull request and hides the older ones.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "hono",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "autofix-ci/action@c5b2d67aa2274e7b5a18224e8171550871fc7e4a"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/autofix.yml:35",
+      "has": "autofix-ci/action@c5b2d67aa2274e7b5a18224e8171550871fc7e4a",
+      "what": "Commits the fixes of the checks to the pull request.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "hono",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/stale@1160a2240286f5da8ec72b1c0816ce2481aabf84"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/no-response.yml:16",
+      "has": "actions/stale@1160a2240286f5da8ec72b1c0816ce2481aabf84",
+      "what": "Closes the inactive issues that have the label \"not bug\".",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -1824,6 +3476,7 @@
       ],
       "read_in": [
         "runtime-tests/workerd/index.ts:10",
+        "runtime-tests/node/index.test.ts:44",
         "runtime-tests/deno/hono.test.ts:32",
         "runtime-tests/bun/index.test.tsx:46"
       ],
@@ -1836,22 +3489,22 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "runtime-tests/node/vitest.config.ts:6",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "runtime-tests/workerd/index.test.ts:10",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "runtime-tests/deno/hono.test.ts:9",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "runtime-tests/bun/index.test.tsx:19",
           "how": "literal"
         }
@@ -1868,6 +3521,7 @@
         "tests"
       ],
       "read_in": [
+        "src/utils/color.ts:19",
         "src/utils/color.ts:23",
         "src/utils/color.ts:48"
       ],
@@ -1875,18 +3529,403 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "src/utils/color.test.ts:13",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
+          "at": "src/middleware/logger/index.test.ts:134",
+          "how": "literal"
+        },
+        {
+          "where": "test",
+          "at": "src/helper/dev/index.test.ts:134",
+          "how": "literal"
+        },
+        {
+          "where": "test",
           "at": "runtime-tests/workerd/index.test.ts:46",
           "how": "literal"
         }
       ],
-      "feature": "coloured logger output when set",
-      "what": "When present, the logger prints without colours; the colour tests set it to check that."
+      "feature": "output without colours when set",
+      "what": "When present, the logger and showRoutes print without colours; on Deno it is read through Deno.noColor and on Cloudflare Workers as a binding. The tests set it to check that."
+    },
+    {
+      "name": "HONO_SRC",
+      "secret": false,
+      "units": [
+        "benchmarks/fetch"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "benchmarks/fetch/bench.mts:21"
+      ],
+      "required": false,
+      "default_in": "benchmarks/fetch/bench.mts:21",
+      "set_in": [
+        {
+          "where": "script",
+          "at": "benchmarks/fetch/compare.sh:29",
+          "how": "variable"
+        }
+      ],
+      "what": "Path of the hono src folder the fetch benchmark loads; the default is the one of the working tree."
+    },
+    {
+      "name": "HONO_LABEL",
+      "secret": false,
+      "units": [
+        "benchmarks/fetch"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "benchmarks/fetch/bench.mts:22"
+      ],
+      "required": false,
+      "default_in": "benchmarks/fetch/bench.mts:22",
+      "set_in": [
+        {
+          "where": "script",
+          "at": "benchmarks/fetch/compare.sh:29",
+          "how": "variable"
+        }
+      ],
+      "what": "Label of the measured variant in the output of the fetch benchmark."
+    },
+    {
+      "name": "HONO_JSON",
+      "secret": false,
+      "units": [
+        "benchmarks/fetch"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "benchmarks/fetch/bench.mts:23"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "benchmarks/fetch/compare.sh:29",
+          "how": "literal"
+        }
+      ],
+      "what": "With the value 1 the fetch benchmark prints one JSON line instead of the mitata report."
+    },
+    {
+      "name": "HONO_CASE",
+      "secret": false,
+      "units": [
+        "benchmarks/fetch"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "benchmarks/fetch/bench.mts:58"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Runs only the cases of the fetch benchmark whose name starts with this text; documented at benchmarks/fetch/bench.mts:14."
+    },
+    {
+      "name": "RUNTIME",
+      "secret": false,
+      "units": [
+        "benchmarks/fetch"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "benchmarks/fetch/compare.sh:14"
+      ],
+      "required": false,
+      "default_in": "benchmarks/fetch/compare.sh:14",
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "benchmarks/fetch/README.md:15",
+          "how": "literal"
+        }
+      ],
+      "what": "Runtime compare.sh runs the benchmark with, bun by default or node."
+    },
+    {
+      "name": "ROUNDS",
+      "secret": false,
+      "units": [
+        "benchmarks/fetch"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "benchmarks/fetch/compare.sh:15"
+      ],
+      "required": false,
+      "default_in": "benchmarks/fetch/compare.sh:15",
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "benchmarks/fetch/README.md:16",
+          "how": "literal"
+        }
+      ],
+      "what": "Number of rounds of compare.sh, 3 by default."
+    },
+    {
+      "name": "BENCHMARK_TS_IMPL_LABEL",
+      "secret": false,
+      "units": [
+        "hono"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "perf-measures/type-check/scripts/process-results.ts:9"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/actions/perf-measures/action.yml:34",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/actions/perf-measures/action.yml:43",
+          "how": "literal"
+        }
+      ],
+      "what": "Name of the measured TypeScript compiler; process-results.ts stops when it is missing."
+    },
+    {
+      "name": "OCTOCOV_CUSTOM_METRICS_BUNDLE_SIZE_CHECK",
+      "secret": false,
+      "units": [
+        "hono"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/actions/perf-measures/action.yml:57",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/actions/perf-measures/action.yml:68",
+          "how": "literal"
+        }
+      ],
+      "what": "Path of the bundle size metrics, for the octocov action. octocov itself reads it."
+    },
+    {
+      "name": "OCTOCOV_CUSTOM_METRICS_DIAGNOSTICS_TSC",
+      "secret": false,
+      "units": [
+        "hono"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/actions/perf-measures/action.yml:58",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/actions/perf-measures/action.yml:69",
+          "how": "literal"
+        }
+      ],
+      "what": "Path of the tsc diagnostics, for the octocov action. octocov itself reads it."
+    },
+    {
+      "name": "OCTOCOV_CUSTOM_METRICS_DIAGNOSTICS_TSGO",
+      "secret": false,
+      "units": [
+        "hono"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/actions/perf-measures/action.yml:59",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/actions/perf-measures/action.yml:70",
+          "how": "literal"
+        }
+      ],
+      "what": "Path of the tsgo diagnostics, for the octocov action. octocov itself reads it."
+    },
+    {
+      "name": "OCTOCOV_GITHUB_REF",
+      "secret": false,
+      "units": [
+        "hono"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/actions/perf-measures/action.yml:67",
+          "how": "literal"
+        }
+      ],
+      "what": "Git reference the octocov action files the metrics under, on main. octocov itself reads it."
+    },
+    {
+      "name": "GITHUB_REPOSITORY",
+      "secret": false,
+      "units": [
+        "hono"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "perf-measures/.octocov.consolidated.perf-measures.yml:2",
+        "perf-measures/.octocov.consolidated.perf-measures.yml:11",
+        "perf-measures/.octocov.consolidated.perf-measures.main.yml:2",
+        "perf-measures/.octocov.consolidated.perf-measures.main.yml:11"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "Name of the repository, given by GitHub Actions: where octocov keeps and compares the metrics."
+    },
+    {
+      "name": "GITHUB_TOKEN",
+      "secret": true,
+      "units": [
+        "hono"
+      ],
+      "used_for": [
+        "checks"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:61",
+          "how": "reference"
+        }
+      ],
+      "what": "Token of the workflow, passed to the editorconfig-checker step; a check has no kind among the commands. editorconfig-checker itself reads it."
+    },
+    {
+      "name": "GITHUB_REF_NAME",
+      "secret": false,
+      "units": [
+        "@hono/aws-lambda",
+        "@hono/bun",
+        "@hono/cloudflare-workers",
+        "@hono/deno@adapters/deno@pnpm",
+        "@hono/lambda-edge",
+        "@hono/netlify@adapters/netlify@pnpm",
+        "@hono/service-worker",
+        "@hono/vercel"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/release.yml:92",
+        ".github/workflows/release.yml:111"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "Pushed tag, given by GitHub Actions: it names the adapter to release and its version."
+    },
+    {
+      "name": "RUNNER_TEMP",
+      "secret": false,
+      "units": [
+        "@hono/aws-lambda",
+        "@hono/bun",
+        "@hono/cloudflare-workers",
+        "@hono/deno@adapters/deno@pnpm",
+        "@hono/lambda-edge",
+        "@hono/netlify@adapters/netlify@pnpm",
+        "@hono/service-worker",
+        "@hono/vercel"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/release.yml:97",
+        ".github/workflows/release.yml:99"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "Temporary folder of the runner, where the adapter's tarball is packed and published from."
+    },
+    {
+      "name": "GITHUB_OUTPUT",
+      "secret": false,
+      "units": [
+        "@hono/aws-lambda",
+        "@hono/bun",
+        "@hono/cloudflare-workers",
+        "@hono/deno@adapters/deno@pnpm",
+        "@hono/lambda-edge",
+        "@hono/netlify@adapters/netlify@pnpm",
+        "@hono/service-worker",
+        "@hono/vercel"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/release.yml:93",
+        ".github/workflows/release.yml:94"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "File of the step outputs, given by GitHub Actions: it passes on the name and the folder of the adapter."
     }
   ],
   "logins": [],
@@ -1901,67 +3940,13 @@
       "class": "no_debug",
       "unit": "hono",
       "what": "no debug command or configuration is declared",
-      "why": ".vscode/ holds only extensions.json and settings.json, and no module is started, so no attach can be proposed"
+      "why": ".vscode/ holds only extensions.json and settings.json, a search of the tracked files finds no launch.json, inspector flag or debug port, and no module is started, so no attach can be proposed"
     },
     {
       "class": "no_login",
       "unit": null,
       "what": "the system has no login",
-      "why": "basic, bearer, JWT and JWK authentication are middleware for applications; no part of the repository asks anyone to sign in"
-    },
-    {
-      "class": "other_kind",
-      "unit": "hono",
-      "what": "package.json:22-28 check, check:fix, lint, lint:fix, format, format:fix, editorconfig-checker (CI: ci.yml:58-59, ci-adapters.yml:44-45, autofix.yml:33); package.json:33-35 prerelease, release (np --no-publish), remove-dist; package.json:38 release:adapter; ci.yml:87 pnpm dlx jsr publish --dry-run; ci.yml:100-101 deno cache and deno coverage; release.yml:41, 60, 97-99, 111-113 publishing; cr.yml:50 pkg-pr-new publish; perf.yml:58-66 and .github/actions/perf-measures/action.yml:27-48 performance measures; benchmarks/http-server/benchmark.ts and benchmarks/jsx-dom/benchmark.ts",
-      "why": "lint, format, release, publish, coverage and benchmark commands are none of the five kinds"
-    },
-    {
-      "class": "other_kind",
-      "unit": "@hono/hono",
-      "what": ".github/workflows/ci.yml:87 pnpm dlx jsr publish --dry-run checks jsr.json; .github/workflows/release.yml:60 deno run -A jsr:@david/publish-on-tag@0.1.4 publishes it",
-      "why": "a publish check and a publish are none of the five kinds; the sources of src/ it publishes are built and tested by the commands of hono"
-    },
-    {
-      "class": "other_kind",
-      "unit": "@hono/deno@adapters/deno@deno",
-      "what": ".github/workflows/release.yml:113 deno publish --allow-dirty publishes adapters/deno/deno.json to JSR",
-      "why": "a publish is none of the five kinds; the sources of adapters/deno/src it publishes are built and tested by the commands of the npm unit, test:deno among them"
-    },
-    {
-      "class": "other_kind",
-      "unit": "@hono/netlify@adapters/netlify@deno",
-      "what": ".github/workflows/release.yml:113 deno publish --allow-dirty publishes adapters/netlify/deno.json to JSR",
-      "why": "a publish is none of the five kinds; the sources of adapters/netlify/src it publishes are built and tested by the commands of the npm unit"
-    },
-    {
-      "class": "other_kind",
-      "unit": "benchmarks/fetch",
-      "what": "benchmarks/fetch/README.md:6-7 bun bench.mts and node bench.mts; compare.sh",
-      "why": "benchmarks"
-    },
-    {
-      "class": "other_kind",
-      "unit": "jsx",
-      "what": "benchmarks/jsx/package.json:6-8 bench:node, bench:bun, bench:react-jsx:node",
-      "why": "benchmarks"
-    },
-    {
-      "class": "other_kind",
-      "unit": "benchmarks/query-param",
-      "what": "benchmarks/query-param/package.json:3-4 bench:node, bench:bun",
-      "why": "benchmarks"
-    },
-    {
-      "class": "other_kind",
-      "unit": "benchmarks/routers",
-      "what": "benchmarks/routers/package.json:3-6 bench:node, bench:bun, bench-includes-init:node, bench-includes-init:bun",
-      "why": "benchmarks"
-    },
-    {
-      "class": "other_kind",
-      "unit": "benchmarks/routers-deno",
-      "what": "benchmarks/routers-deno/README.md:18 deno run --allow-read --allow-run src/bench.mts",
-      "why": "benchmark"
+      "why": "basicAuth (src/middleware/basic-auth/index.ts:81), bearerAuth, jwt and jwk (src/middleware/jwk/jwk.ts:49) are middleware an application mounts with its own accounts and keys; the repository mounts them only in its tests"
     },
     {
       "class": "port_not_declared",
@@ -1972,14 +3957,38 @@
     {
       "class": "secret_in_source",
       "unit": "hono",
-      "what": "test credentials, tokens and keys written in test files: src/middleware/basic-auth/index.test.ts, src/middleware/bearer-auth/index.test.ts, src/middleware/jwt/index.test.ts, src/utils/jwt/jwt.test.ts, src/middleware/jwk/index.test.ts with the private RSA keys of src/middleware/jwk/keys.test.json, runtime-tests/bun/index.test.tsx, runtime-tests/deno/middleware.test.tsx, runtime-tests/fastly/index.test.ts and runtime-tests/node/index.test.ts",
-      "why": "fixtures of the authentication tests; values not copied"
+      "what": "credentials, tokens and keys written in test files: the authentication tests of src/middleware (basic-auth, bearer-auth, jwt, jwk with the private RSA keys of src/middleware/jwk/keys.test.json), src/utils/jwt/jwt.test.ts with a private PEM key, the signed cookie tests, runtime-tests/ and the tests of the adapters",
+      "why": "made for the tests and used by nothing else; secrets.json lists their places, values not copied"
     },
     {
       "class": "not_established",
       "unit": "benchmarks/routers",
       "what": "whether bun install --frozen-lockfile works in benchmarks/routers",
-      "why": "bun.lock pins express 4.21.2, find-my-way 9.3.0, koa-router 12.0.1, memoirist 0.4.0 and rou3 0.7.3, outside the ranges of package.json"
+      "why": "bun.lock:6-14 records express ^4.21.2, find-my-way ^9.3.0, koa-router ^12.0.1, memoirist ^0.4.0 and rou3 ^0.7.3, other ranges than benchmarks/routers/package.json:14-21, and a frozen install is meant to refuse a stale lockfile; only a run tells"
+    },
+    {
+      "class": "not_established",
+      "unit": "benchmarks/utils",
+      "what": "how benchmarks/utils/src/get-path.ts and benchmarks/utils/src/loop.js are run",
+      "why": "benchmarks/utils/package.json has no scripts, the folder has no README or lockfile, and no workflow, script or document of the repository names the two files"
+    },
+    {
+      "class": "external_account_required",
+      "unit": "hono",
+      "what": "the publications need accounts set outside the repository: a Trusted Publisher on npm for each package and a maintainer's approval with two factors (docs/MAINTAINING.md:43, 68-73), the @hono scope of JSR linked to the repository (docs/MAINTAINING.md:52-53)",
+      "why": "release.yml:20, 50 and 69 and cr.yml:23 only ask for an OIDC token: no workflow names a registry credential, and whether the services accept it cannot be read here"
+    },
+    {
+      "class": "not_established",
+      "unit": "hono",
+      "what": "how the upload to Codecov is authorised",
+      "why": "ci.yml:35-38 passes no token to codecov-action and no other line of the workflows names one, while fail_ci_if_error is true; the answer is in the settings of the service"
+    },
+    {
+      "class": "outside_repository",
+      "unit": "hono",
+      "what": "the names of the variables an application reads with env(c)",
+      "why": "src/helper/adapter/index.ts:21 and 32 give back the whole environment of the process and index.ts:34 the bindings of the worker: the application that uses the library chooses the names"
     }
   ]
 }

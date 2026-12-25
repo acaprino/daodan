@@ -1,7 +1,9 @@
 """Go in a container run: its pin, `go.mod` / `go.work` minimum rules, and `go mod download` restores."""
 from __future__ import annotations
 
-from .base import IN, T, runs
+import posixpath
+
+from .base import IN, T, nearest_toolchains, runs
 
 # Guidance for the experimental planner, keyed by Stack Analyzer technology ID.
 PLANNING = {
@@ -37,4 +39,6 @@ def used(one: dict) -> bool:
 
 
 def toolchains(record: dict, one: dict) -> list[dict]:
-    return [item for item in record.get("toolchains") or () if item.get("tool") == "go"] if used(one) else []
+    if not used(one):
+        return []
+    return nearest_toolchains(record.get("toolchains") or (), posixpath.normpath(one.get("root") or "."), {"go"})

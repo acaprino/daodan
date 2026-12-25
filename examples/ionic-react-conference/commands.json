@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "ionic-react-conference",
   "commit": "695f3e039d75fcd29026112e101d89e32a9fe731",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -909,6 +909,134 @@
       "what": "Builds the Android shell with the synchronized web bundle.",
       "grade": "dichiarato",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "ionic-react-conference-app",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "ionic:serve"
+      ],
+      "declared_in": "package.json:31",
+      "has": "\"ionic:serve\": \"vite\"",
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Run the Vite development server via the Ionic serve alias.",
+      "in_daodan": "not measured",
+      "surface": "web",
+      "interface": "Ionic conference app",
+      "port": 3000,
+      "port_in": "vite.config.ts:8",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": ".github/workflows/CI.yml:27"
+        }
+      ]
+    },
+    {
+      "kind": "checks",
+      "unit": "ionic-react-conference-app",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "eslint",
+        "&&",
+        "npm",
+        "run",
+        "typecheck:e2e",
+        "&&",
+        "npm",
+        "run",
+        "prettier",
+        "--",
+        "--check"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:35",
+      "has": "npm run eslint && npm run typecheck:e2e && npm run prettier -- --check",
+      "what": "Lints the code, checks the types of the end-to-end tests and checks the format.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "ionic-react-conference-app",
+      "root": ".",
+      "argv": [
+        "tsc",
+        "-p",
+        "tsconfig.e2e.json"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:36",
+      "has": "tsc -p tsconfig.e2e.json",
+      "what": "Checks the types of the end-to-end tests.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "ionic-react-conference-app",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "eslint",
+        "--",
+        "--fix",
+        "&&",
+        "npm",
+        "run",
+        "prettier",
+        "--",
+        "--write"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:37",
+      "has": "npm run eslint -- --fix && npm run prettier -- --write",
+      "what": "Fixes the lint problems and formats the code.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "ionic-react-conference-app",
+      "root": ".",
+      "argv": [
+        "eslint",
+        "--max-warnings",
+        "0"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:38",
+      "has": "eslint --max-warnings 0",
+      "what": "Lints the code with ESLint, a warning failing it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "ionic-react-conference-app",
+      "root": ".",
+      "argv": [
+        "prettier",
+        "**/*.{ts,tsx}",
+        "*.{js,mjs,cjs,mts}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:39",
+      "has": "prettier \\\"**/*.{ts,tsx}\\\" \\\"*.{js,mjs,cjs,mts}\\\"",
+      "what": "Runs Prettier on the sources; the scripts lint and lint:fix give it --check or --write.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -954,6 +1082,12 @@
       "unit": "ionic-react-conference-app",
       "what": "Push services are not configured in the example.",
       "why": "The Android build conditionally uses separately supplied Google Services configuration."
+    },
+    {
+      "what": "No production deployment command identified.",
+      "why": "vercel.json:3 rewrites requests to the browser entry point. The package scripts and CI workflows validate and synchronize native projects without publishing a hosted site or store release.",
+      "class": "not_established",
+      "unit": "ionic-react-conference-app"
     }
   ]
 }

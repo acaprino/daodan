@@ -293,12 +293,26 @@ def test_requests_split_the_refusals_into_requests_and_host_denied_gaps(monkeypa
     refused.append({"host": "10.0.0.5", "port": "8080"})
     asked, gaps = egress.requests(refused, PROJECT, state, session, {"ask.example.com": ["pom.xml"]}, resolve_dns=True)
     assert [(g["kind"], g["host"], g["port"]) for g in gaps] == [("host_denied", "blocked.example.com", "443"),
-                                                                 ("host_denied", "no.example.com", "443")]
+                                                                 ("host_denied", "no.example.com", "443"),
+                                                                 ("host_denied", "pypi.org", "443")]
     assert [(r["host"], r["port"], r["address"], r["network"], r["declared_in"]) for r in asked] == [
         ("ask.example.com", "443", "93.184.216.34", False, ["pom.xml"]), ("10.0.0.5", "8080", "10.0.0.5", True, [])]
-    # a canonical host refused at 443 (the run did not list it) is neither a request nor a gap
+    assert "proxy" in gaps[-1]["detail"] and "user" not in gaps[-1]["detail"]
     [gap] = egress.requests([{"host": "pypi.org", "port": "8443"}], PROJECT, state, session)[1]
     assert (gap["kind"], gap["port"]) == ("host_denied", "8443") and "port 443 only" in gap["detail"]
+
+
+def test_a_mentioned_registry_is_not_a_refusal_and_new_approvals_preserve_real_refusals(checkout):
+    registry = {"host": "pypi.org", "port": "443"}
+    extra = {"host": "files.example.org", "port": "443"}
+    with egress.analysis(checkout, allow_all_hosts=True):
+        assert egress.collect(checkout, [registry], proxy_refused=False) == ([], [])
+        asked, gaps = egress.collect(checkout, [registry, extra], {"pypi.org": ["pyproject.toml"]})
+        assert not asked and not egress.pending(checkout)
+        assert [(g["host"], g["declared_in"]) for g in gaps] == [("pypi.org", ["pyproject.toml"])]
+        assert egress.session(checkout)["allow"] == ["files.example.org"]
+        assert egress.collect(checkout, [extra], waits=True) == ([], [])
+        assert egress.collect(checkout, [extra])[1][0]["host"] == extra["host"]
 
 
 def test_collect_registers_the_requests_once_and_returns_them_with_the_gaps(monkeypatch, checkout):
@@ -430,8 +444,8 @@ def test_only_the_command_line_can_set_the_flag():
 
 def test_only_the_app_s_processes_answer_and_there_preflight_waits_for_the_person(monkeypatch):
     """`T1.F.3`: as a PC's firewall, where a person answers (`DAODAN_ANSWERS=app`, set by the app for the analyses it
-    starts) a run does not start without its tool's hosts and does not stop either: it waits, with no time limit,
-    until the user has answered, and then starts; the requests it waits on are `held`. Elsewhere it stops at once."""
+    starts) a run does not start without its tool's hosts and does not stop either: it waits until the user has
+    answered (`ANSWER_TIMEOUT` at most), and then starts; the requests it waits on are `held`. Elsewhere it stops at once."""
     import threading
     monkeypatch.setattr(egress, "resolve", lambda rows, *_: [{**row, "address": None, "network": False} for row in rows])
     monkeypatch.setattr(egress, "POLL", 0.05)
@@ -592,7 +606,7 @@ def test_the_whole_analysis_begins_and_ends_the_egress_of_its_project(shared, mo
     assert seen == {"before": [], "named": PROJECT, "premap": ["10.0.0.3"], "allow": ["10.0.0.2"]}
     assert egress.session(PROJECT) == egress.new_session()  # forgotten when the analysis ends, however it ends
     assert [row["host"] for row in egress.pending(PROJECT)] == ["10.0.0.3"]  # the pre-map's request stays visible
-    assert egress.name("/work/app/sub") == "/work/app/sub"  # outside the analysis, a run names its own folder
+    assert egress.name("/work/app/sub") == str(Path("/work/app/sub").resolve())  # outside the analysis, a run names its own folder
 
 
 def test_a_missing_or_corrupt_shared_file_is_an_empty_one(shared):
@@ -605,3 +619,217 @@ def test_a_missing_or_corrupt_shared_file_is_an_empty_one(shared):
         PROJECT: {"allow": ["x.example.com"], "deny": []}}
     (shared / egress.PENDING_FILE).write_text(json.dumps({PROJECT: "no"}), encoding="utf-8")
     assert egress.pending(PROJECT) == []
+
+def test_nested_analysis_has_its_own_flag_and_does_not_end_its_parent(monkeypatch):
+    monkeypatch.delenv(egress.ANSWERS, raising=False)
+    host = "one.example.org"
+    with egress.analysis(PROJECT, allow_all_hosts=True):
+        assert egress.preflight(PROJECT, (host,)) == ([], [])
+        with egress.analysis(PROJECT):
+            assert not egress.answerable()
+            assert egress.session(PROJECT) == egress.new_session()
+            asked, _ = egress.preflight(PROJECT, (host,))
+            assert [row["host"] for row in asked] == [host]
+        assert egress.session(PROJECT)["allow"] == [host]
+        assert egress.answerable() and not egress.pending(PROJECT)
+    assert egress.session(PROJECT) == egress.new_session()
+
+
+def test_simultaneous_requests_for_the_same_project_and_host_are_independent(checkout):
+    from concurrent.futures import ThreadPoolExecutor
+    import threading
+
+    ready = threading.Barrier(3, timeout=20)
+    host = "fetch.example.org"
+
+    def worker(tool):
+        with egress.analysis(checkout), egress.asking(tool):
+            egress.preflight(checkout, (host,))
+            ready.wait()
+            ready.wait()
+            return egress.session(checkout)["allow"], [request["host"] for request in egress.pending(checkout)]
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        first, second = [pool.submit(worker, tool) for tool in ("first", "second")]
+        ready.wait()
+        try:
+            by_tool = {group["tool"]: group for group in egress.groups([checkout])}
+            assert by_tool.keys() == {"first", "second"}
+            identity = by_tool["first"]["analysis"]
+            assert identity != by_tool["second"]["analysis"]
+            with pytest.raises(ValueError):
+                egress.reply(checkout, [host], "once")
+            egress.reply(checkout, [host], "once", analysis=identity)
+        finally:
+            ready.wait()
+        assert first.result() == ([host], [])
+        assert second.result() == ([], [host])
+    assert [row["host"] for row in egress.pending(checkout)] == [host]
+    with pytest.raises(ValueError):
+        egress.reply(checkout, [host], "once", analysis=identity)
+    with egress.analysis(checkout):
+        assert egress.session(checkout) == egress.new_session()
+
+
+def test_only_one_analysis_receives_a_reply_given_between_runs(checkout):
+    egress.respond("once.example.org", checkout, "once")
+    egress.respond("kept.example.org", checkout, "always")
+    with egress.analysis(checkout):
+        assert "once.example.org" in egress.session(checkout)["allow"]
+        with egress.analysis(checkout):
+            assert "once.example.org" not in egress.session(checkout)["allow"]
+            assert "kept.example.org" in egress.load(checkout)["always"]
+
+def test_a_child_stage_shares_only_the_owning_analysis(shared):
+    with egress.analysis(PROJECT):
+        identity = egress.analysis_id(PROJECT)
+        _process(f"with egress.scope({PROJECT!r}, {identity!r}): egress.respond('child.example.org', {PROJECT!r}, 'once')",
+                 shared)
+        assert egress.session(PROJECT)["allow"] == ["child.example.org"]
+        assert egress.session(PROJECT + "-other") == egress.new_session()
+        with pytest.raises(ValueError):
+            with egress.scope(PROJECT, "fake"):
+                pytest.fail("an invalid identifier reached a shared file")
+    assert json.loads((shared / egress.SESSION_FILE).read_text(encoding="utf-8")) == {}
+
+def test_network_answer_deadline_leaves_the_host_pending_and_denies_no_future_run(monkeypatch):
+    monkeypatch.setattr(egress, "ANSWER_TIMEOUT", 0)
+    monkeypatch.setenv(egress.ANSWERS, "app")
+    host = "unanswered.example.org"
+    with egress.analysis(PROJECT):
+        asked, gaps = egress.preflight(PROJECT, (host,))
+        assert [request["host"] for request in asked] == [host]
+        assert gaps[0]["kind"] == "approval_required"
+        assert not egress.wait(PROJECT, [host])
+        assert egress.session(PROJECT) == egress.new_session()
+        egress.reply(PROJECT, [host], "once")
+        assert egress.wait(PROJECT, [host])
+
+
+@pytest.fixture
+def held(monkeypatch):
+    """A run's `container.Asked` on a clock the test moves: `ask(second, *hosts)` is one turn that finds `hosts` held."""
+    import time
+    from types import SimpleNamespace
+
+    clock, log = SimpleNamespace(now=0.0), []
+    monkeypatch.setattr(container, "time", SimpleNamespace(monotonic=lambda: clock.now))
+    monkeypatch.setattr(egress, "time", SimpleNamespace(monotonic=lambda: clock.now, time=time.time))
+    monkeypatch.setattr(container, "cli", lambda *_, **__: SimpleNamespace(
+        returncode=0, stdout="".join(f'{egress.ASKED} {{"host": "{host}", "port": "443"}}\n' for host in log).encode()))
+    asked = container.Asked(None, "unused", PROJECT)
+
+    def ask(second, *hosts):
+        clock.now = float(second)
+        log.extend(hosts)
+        asked.turn()
+        return asked
+    return ask
+
+
+def test_each_held_host_has_the_whole_time_from_its_own_request(held):
+    """The first host is answered, the second is asked eleven minutes later. The second waits ten minutes of its own."""
+    first, second = "first.example.org", "second.example.org"
+    assert held(0, first).waiting()
+    egress.reply(PROJECT, [first], "once")
+    assert held(20).said == {first: "allow"}
+    late = egress.ANSWER_TIMEOUT + 60
+    asked = held(late, second)
+    assert asked.waiting() and second not in asked.said
+    asked = held(late + egress.ANSWER_TIMEOUT - 1)
+    assert asked.waiting() and second not in asked.said
+    asked = held(late + egress.ANSWER_TIMEOUT)
+    assert asked.said[second] == "deny" and not asked.waiting()
+    assert [row["host"] for row in egress.pending(PROJECT)] == [second]  # refused here, still the person's to decide
+
+
+@pytest.mark.parametrize("line, config, asked", [
+    ('"host": "smtp.example.org",', True, True), ("region: example", True, True), ("password: smtp.example.org", True, False),
+    ("host: smtp.example.org", False, False), ("payments: https://smtp.example.org", False, False),
+    ("payments: https://smtp.example.org/v1", True, True), ("https://smtp.example.org:443/v1", False, False)])
+def test_a_host_a_configuration_file_names_is_asked_and_one_a_secret_holds_is_not(held, tmp_path, line, config, asked):
+    values = {"file": container.file_pieces({"/etc/app.conf": f"# shop\n{line}\n".encode()}, ["/etc/app.conf"] if config else ())}
+    token = container.RUN_OUTPUT.set(container.RunOutput(tmp_path, values, container.masker(values), []))
+    try:
+        run = held(0, "smtp.example.org")
+    finally:
+        container.RUN_OUTPUT.reset(token)
+    assert ("smtp.example.org" in run.rows) is asked
+
+
+def test_hosts_asked_together_end_each_at_its_own_time(held):
+    held(0, "first.example.org")
+    held(60, "second.example.org")
+    asked = held(egress.ANSWER_TIMEOUT)
+    assert asked.said == {"first.example.org": "deny"} and asked.waiting()
+    assert held(egress.ANSWER_TIMEOUT + 60).said["second.example.org"] == "deny"
+
+
+def test_a_host_asked_while_nobody_answers_does_not_wait_again(held):
+    """A project cannot hold a run for ever with one new host after another. One answer opens the wait again, though a
+    request the person did not see yet is still pending, and only for as long as an answer is waited for."""
+    first = "first.example.org"
+    held(0, first)
+    held(egress.ANSWER_TIMEOUT)
+    asked = held(egress.ANSWER_TIMEOUT + 1, "second.example.org")
+    assert asked.said["second.example.org"] == "deny" and not asked.waiting()
+    egress.reply(PROJECT, [first], "no")
+    answered = egress.ANSWER_TIMEOUT + 2
+    assert held(answered, "third.example.org").waiting()
+    asked = held(answered + egress.ANSWER_TIMEOUT, "fourth.example.org")
+    assert asked.said["third.example.org"] == asked.said["fourth.example.org"] == "deny" and not asked.waiting()
+
+
+def test_the_cleanup_waits_what_is_left_of_each_host(held, monkeypatch):
+    held(0, "first.example.org")
+    asked, waited = held(60, "second.example.org"), []
+    monkeypatch.setattr(egress, "wait", lambda _project, hosts, deadline: waited.append((*hosts, deadline)))
+    asked.settle()
+    assert waited == [("first.example.org", egress.ANSWER_TIMEOUT), ("second.example.org", egress.ANSWER_TIMEOUT + 60)]
+
+
+def test_a_closed_app_cannot_keep_the_proxy_or_its_cleanup_waiting(monkeypatch):
+    import time
+
+    monkeypatch.setattr(egress, "ANSWER_TIMEOUT", 0)
+    waiting = container.Asked(None, "unused", PROJECT)
+    row = {"host": "fetch.example.org", "port": "443"}
+    waiting.rows[row["host"]] = row
+    waiting.deadlines[row["host"]] = time.monotonic()
+    assert not waiting.waiting()
+    assert waiting.settle() == ([row], False)
+    assert not egress.session(PROJECT)["deny"]
+
+
+def test_the_real_tests_responder_answers_a_request_a_step_registers_before_it_starts(monkeypatch):
+    # the requests of an analysis are kept under its identifier, which a thread started plainly does not have: the
+    # responder would see none, and each step of a paid run would wait `ANSWER_TIMEOUT` and not start
+    from test_real_native_task_tools import _approving
+
+    monkeypatch.setattr(egress, "ANSWER_TIMEOUT", 20)
+    with _approving(PROJECT, monkeypatch) as asked:
+        assert egress.preflight(PROJECT, ("fetch.example.org",)) == ([], [])
+        assert asked == {"fetch.example.org"}
+        assert egress.session(PROJECT)["allow"] == ["fetch.example.org"]
+
+
+def test_an_open_host_not_reached_is_not_a_host_denied_gap(shared):
+    log = f'{egress.UNREACHED}{{"host": "pypi.org", "port": "443"}}\n'
+    assert egress.refused(log, egress.UNREACHED) == [{"host": "pypi.org", "port": "443"}]
+    assert egress.refused(log) == []
+    assert egress.collect(PROJECT, egress.refused(log)) == ([], [])
+
+
+def test_half_pool_overflow_after_approval_emits_no_host_denied(shared):
+    import time
+
+    waiting = container.Asked(None, "unused", PROJECT)
+    row = {"host": "hooks.example.org", "port": "443"}
+    waiting.rows[row["host"]] = row
+    waiting.gone.add(row["host"])
+    waiting.deadlines[row["host"]] = time.monotonic() + 60
+    egress.respond(row["host"], PROJECT, "once")
+    assert waiting.settle() == ([], True)
+    log = f'{egress.ASKED}{json.dumps(row)}\n{egress.GONE}{json.dumps(row)}\n'
+    assert egress.collect(PROJECT, egress.refused(log)) == ([], [])
+

@@ -3,7 +3,7 @@
  "root": "ratatui-lib",
  "scope": "sistema",
  "commit": "9ecdde77b658b899a447c076c264f9011df2d8a6",
- "made": "2026-12-02",
+ "made": "2026-12-23",
  "nodes": [
   {
    "name": "Ratatui",
@@ -11,18 +11,18 @@
    "members": [
     "."
    ],
-   "what": "Rust library for cooking up terminal user interfaces and example apps.",
+   "what": "Rust workspace of a library for terminal user interfaces: the core, the widgets, four terminal backends, macros, a calendar and example applications.",
    "proof": [
     {
-     "at": "examples/apps/hello-world/src/main.rs:24",
-     "has": "ratatui::run(run)"
+     "at": "Cargo.toml:3",
+     "has": "members = [\"examples/apps/*\""
     }
    ]
   },
   {
    "name": "Terminal user",
    "type": "attore",
-   "what": "Starts an example and can press q to leave.",
+   "what": "Starts an example program and drives it with the keyboard or the mouse.",
    "proof": [
     {
      "at": "examples/apps/hello-world/README.md:8",
@@ -34,7 +34,7 @@
   {
    "name": "Hello World example",
    "type": "applicazione",
-   "what": "Draws a greeting and checks for q.",
+   "what": "Smallest example application: draws a greeting and checks for q every 250 ms.",
    "proof": [
     {
      "at": "examples/apps/hello-world/src/main.rs:24",
@@ -49,11 +49,15 @@
   {
    "name": "Ratatui terminal lifecycle",
    "type": "funzionalità",
-   "what": "Initializes the default terminal and restores it after the callback.",
+   "what": "Puts the terminal in raw mode on the alternate screen, runs the application callback and restores the terminal afterwards, also from a panic hook. A failure to restore is only printed on standard error.",
    "proof": [
     {
      "at": "ratatui/src/init.rs:327",
      "has": "run_terminal(init(), f, restore)"
+    },
+    {
+     "at": "ratatui/src/init.rs:634",
+     "has": "fn set_panic_hook()"
     }
    ],
    "members": [
@@ -64,7 +68,7 @@
   {
    "name": "Core frame renderer",
    "type": "funzionalità",
-   "what": "Runs frame callbacks and forwards changed cells to the backend.",
+   "what": "Terminal of the core crate: follows the size of the terminal, runs the frame callback on one of two buffers, sends only the cells that changed to the backend, and handles fullscreen, inline and fixed viewports.",
    "proof": [
     {
      "at": "ratatui-core/src/terminal/buffers.rs:107",
@@ -72,18 +76,19 @@
     }
    ],
    "members": [
-    "ratatui-core/src/terminal"
+    "ratatui-core/src/terminal",
+    "ratatui-core/src/terminal.rs"
    ],
    "inside": "Ratatui"
   },
   {
-   "name": "Paragraph widget",
+   "name": "Widget library",
    "type": "funzionalità",
-   "what": "Provides the Paragraph widget drawn by the app.",
+   "what": "Built-in widgets of ratatui-widgets, such as Paragraph, Block, List, Table, Gauge and Canvas, that draw themselves into a buffer.",
    "proof": [
     {
-     "at": "examples/apps/hello-world/src/main.rs:45",
-     "has": "frame.render_widget("
+     "at": "ratatui-widgets/src/paragraph.rs:480",
+     "has": "impl Widget for Paragraph"
     }
    ],
    "members": [
@@ -94,7 +99,7 @@
   {
    "name": "Crossterm backend",
    "type": "funzionalità",
-   "what": "Writes changed cells using Crossterm.",
+   "what": "Default backend: writes changed cells with Crossterm commands and reads the size and cursor position of the terminal.",
    "proof": [
     {
      "at": "ratatui-crossterm/src/lib.rs:284",
@@ -121,7 +126,7 @@
   {
    "name": "Github Actions",
    "type": "servizio o API",
-   "what": "Runs workflow tasks on repository events.",
+   "what": "Runs the workflows of the repository on pushes, pull requests, a daily schedule and manual dispatch.",
    "proof": [
     {
      "at": ".github/workflows/ci.yml:288",
@@ -131,24 +136,696 @@
    "position": "external",
    "registry": "github.actions",
    "family": "provider",
-   "role": "continuous integration",
-   "mode": "repository events"
+   "role": "continuous integration and release",
+   "mode": "workflows of .github/workflows"
   },
   {
-   "name": "Workspace test tasks",
+   "name": "CI workflow",
    "type": "altro",
-   "what": "Defines test and build jobs and dispatches tests through xtask.",
+   "what": "Workflow of pushes and pull requests to main: style, documentation, builds, tests and coverage, with one required job that fails when any other fails.",
    "proof": [
     {
      "at": ".github/workflows/ci.yml:288",
      "has": "cargo xtask test-libs"
+    },
+    {
+     "at": ".github/workflows/ci.yml:344",
+     "has": "test \"$HAS_FAILED_JOB\" = \"false\""
     }
    ],
    "members": [
-    ".github/workflows/ci.yml",
+    ".github/workflows/ci.yml"
+   ],
+   "inside": "Ratatui"
+  },
+  {
+   "name": "Cell buffers",
+   "type": "funzionalità",
+   "what": "Grid of styled cells that widgets draw into, with the comparison that finds the cells changed between two frames.",
+   "proof": [
+    {
+     "at": "ratatui-core/src/buffer/buffer.rs:772",
+     "has": "pub fn diff_iter"
+    }
+   ],
+   "members": [
+    "ratatui-core/src/buffer"
+   ],
+   "inside": "Ratatui"
+  },
+  {
+   "name": "Layout solver",
+   "type": "funzionalità",
+   "what": "Splits an area into regions from constraints with the kasuari solver. The feature layout-cache keeps the results in memory: one cache per thread, or one shared cache behind a critical section without std.",
+   "proof": [
+    {
+     "at": "ratatui-core/src/layout/layout.rs:856",
+     "has": "Solver::new()"
+    },
+    {
+     "at": "ratatui-core/src/layout/layout.rs:50",
+     "has": "static LAYOUT_CACHE"
+    }
+   ],
+   "members": [
+    "ratatui-core/src/layout"
+   ],
+   "inside": "Ratatui"
+  },
+  {
+   "name": "Termion backend",
+   "type": "funzionalità",
+   "what": "Backend that writes the cells as Termion escape sequences. Not available on Windows.",
+   "proof": [
+    {
+     "at": "ratatui-termion/src/lib.rs:266",
+     "has": "write!("
+    }
+   ],
+   "members": [
+    "ratatui-termion/src"
+   ],
+   "inside": "Ratatui"
+  },
+  {
+   "name": "Termina backend",
+   "type": "funzionalità",
+   "what": "Backend that writes the cells through a Termina terminal and asks that terminal for the cursor position.",
+   "proof": [
+    {
+     "at": "ratatui-termina/src/lib.rs:192",
+     "has": "write!(self.terminal"
+    }
+   ],
+   "members": [
+    "ratatui-termina/src"
+   ],
+   "inside": "Ratatui"
+  },
+  {
+   "name": "Termwiz backend",
+   "type": "funzionalità",
+   "what": "Backend that collects the changes in a Termwiz buffered terminal and sends them on flush. It can only clear the whole screen.",
+   "proof": [
+    {
+     "at": "ratatui-termwiz/src/lib.rs:309",
+     "has": "self.buffered_terminal.flush()"
+    }
+   ],
+   "members": [
+    "ratatui-termwiz/src"
+   ],
+   "inside": "Ratatui"
+  },
+  {
+   "name": "In-memory test backend",
+   "type": "funzionalità",
+   "what": "Backend that keeps the screen, scrollback and cursor in memory and compares them with an expected result.",
+   "proof": [
+    {
+     "at": "ratatui-core/src/backend/test.rs:181",
+     "has": "pub fn assert_buffer"
+    }
+   ],
+   "members": [
+    "ratatui-core/src/backend/test.rs"
+   ],
+   "inside": "Ratatui"
+  },
+  {
+   "name": "Calendar widget",
+   "type": "funzionalità",
+   "what": "Monthly calendar whose dates take their style from a store of events.",
+   "proof": [
+    {
+     "at": "ratatui-calendar/src/lib.rs:339",
+     "has": "Widget for Monthly"
+    }
+   ],
+   "members": [
+    "ratatui-calendar/src"
+   ],
+   "inside": "Ratatui"
+  },
+  {
+   "name": "Text and layout macros",
+   "type": "funzionalità",
+   "what": "Macros such as line! and span! that build styled text, rows and constraints.",
+   "proof": [
+    {
+     "at": "ratatui-macros/src/line.rs:53",
+     "has": "macro_rules! line"
+    }
+   ],
+   "members": [
+    "ratatui-macros/src"
+   ],
+   "inside": "Ratatui"
+  },
+  {
+   "name": "Demo application",
+   "type": "applicazione",
+   "what": "Original dashboard demo with three tabs. A Cargo feature chooses which of the four backends it runs on.",
+   "proof": [
+    {
+     "at": "examples/apps/demo/src/main.rs:49",
+     "has": "crate::crossterm::run(tick_rate, cli.unicode)"
+    }
+   ],
+   "members": [
+    "examples/apps/demo"
+   ],
+   "inside": "Ratatui"
+  },
+  {
+   "name": "Panic example",
+   "type": "applicazione",
+   "what": "Shows what happens to the terminal on a panic, on an error, and with the panic hook removed.",
+   "proof": [
+    {
+     "at": "examples/apps/panic/src/main.rs:53",
+     "has": "panic!(\"intentional demo panic\")"
+    }
+   ],
+   "members": [
+    "examples/apps/panic"
+   ],
+   "inside": "Ratatui"
+  },
+  {
+   "name": "Pull request viewer example",
+   "type": "applicazione",
+   "what": "Lists the pull requests of ratatui/ratatui, fetched by a background task without a token while the interface keeps drawing.",
+   "proof": [
+    {
+     "at": "examples/apps/async-github/src/main.rs:151",
+     "has": ".pulls(\"ratatui\", \"ratatui\")"
+    }
+   ],
+   "members": [
+    "examples/apps/async-github"
+   ],
+   "inside": "Ratatui"
+  },
+  {
+   "name": "Tracing example",
+   "type": "applicazione",
+   "what": "Shows the last ten terminal events and logs its activity to a file.",
+   "proof": [
+    {
+     "at": "examples/apps/tracing/src/main.rs:89",
+     "has": "File::create(\"tracing.log\")"
+    }
+   ],
+   "members": [
+    "examples/apps/tracing"
+   ],
+   "inside": "Ratatui"
+  },
+  {
+   "name": "Inline downloads example",
+   "type": "applicazione",
+   "what": "Simulates a queue of downloads on worker threads below the shell prompt. Nothing is downloaded.",
+   "proof": [
+    {
+     "at": "examples/apps/inline/src/main.rs:55",
+     "has": "Viewport::Inline(6)"
+    }
+   ],
+   "members": [
+    "examples/apps/inline"
+   ],
+   "inside": "Ratatui"
+  },
+  {
+   "name": "Download worker threads",
+   "type": "altro",
+   "what": "Threads that take one simulated download at a time and report its progress over a channel.",
+   "proof": [
+    {
+     "at": "examples/apps/inline/src/main.rs:236",
+     "has": "thread::spawn"
+    }
+   ],
+   "members": [
+    "examples/apps/inline/src/main.rs::WorkerThread"
+   ],
+   "inside": "Inline downloads example"
+  },
+  {
+   "name": "Resizable inline example",
+   "type": "applicazione",
+   "what": "Inline interface whose height changes between 3 lines and a maximum while it runs.",
+   "proof": [
+    {
+     "at": "examples/apps/inline-resizable/src/main.rs:104",
+     "has": "terminal.set_viewport_height(self.height)"
+    }
+   ],
+   "members": [
+    "examples/apps/inline-resizable"
+   ],
+   "inside": "Ratatui"
+  },
+  {
+   "name": "Tea menu example",
+   "type": "applicazione",
+   "what": "Table with a detail pane written in the style of the Elm architecture: messages update a model and commands run outside it.",
+   "proof": [
+    {
+     "at": "examples/apps/table-detail-tea/src/main.rs:236",
+     "has": "fn update(&mut self, message: Message)"
+    }
+   ],
+   "members": [
+    "examples/apps/table-detail-tea"
+   ],
+   "inside": "Ratatui"
+  },
+  {
+   "name": "Input form example",
+   "type": "applicazione",
+   "what": "Form with first name, last name and age that is printed as JSON when submitted.",
+   "proof": [
+    {
+     "at": "examples/apps/input-form/src/main.rs:31",
+     "has": "serde_json::to_string_pretty(&form)"
+    }
+   ],
+   "members": [
+    "examples/apps/input-form"
+   ],
+   "inside": "Ratatui"
+  },
+  {
+   "name": "Text input example",
+   "type": "applicazione",
+   "what": "Editable text field with a visible cursor and a list of the messages entered, kept in memory.",
+   "proof": [
+    {
+     "at": "examples/apps/user-input/src/main.rs:122",
+     "has": "self.messages.push(self.input.clone())"
+    }
+   ],
+   "members": [
+    "examples/apps/user-input"
+   ],
+   "inside": "Ratatui"
+  },
+  {
+   "name": "To-do list example",
+   "type": "applicazione",
+   "what": "List of to-do items whose status changes with a key. The items are fixed in the code and changes last until the program ends.",
+   "proof": [
+    {
+     "at": "examples/apps/todo-list/src/main.rs:181",
+     "has": "self.todo_list.items[i].status"
+    }
+   ],
+   "members": [
+    "examples/apps/todo-list"
+   ],
+   "inside": "Ratatui"
+  },
+  {
+   "name": "Mouse drawing example",
+   "type": "applicazione",
+   "what": "Draws points and lines under the mouse in the terminal.",
+   "proof": [
+    {
+     "at": "examples/apps/mouse-drawing/src/main.rs:53",
+     "has": "self.on_mouse_event(event)"
+    }
+   ],
+   "members": [
+    "examples/apps/mouse-drawing"
+   ],
+   "inside": "Ratatui"
+  },
+  {
+   "name": "Custom button example",
+   "type": "applicazione",
+   "what": "Three buttons drawn by a widget that the application itself implements.",
+   "proof": [
+    {
+     "at": "examples/apps/custom-widget/src/main.rs:101",
+     "has": "impl Widget for Button"
+    }
+   ],
+   "members": [
+    "examples/apps/custom-widget"
+   ],
+   "inside": "Ratatui"
+  },
+  {
+   "name": "Calendar explorer example",
+   "type": "applicazione",
+   "what": "Shows the twelve months of a year and moves the selected date with the keyboard.",
+   "proof": [
+    {
+     "at": "ratatui-calendar/examples/calendar-explorer.rs:114",
+     "has": "frame.render_widget(calendar, area)"
+    }
+   ],
+   "members": [
+    "ratatui-calendar/examples/calendar-explorer.rs"
+   ],
+   "inside": "Ratatui"
+  },
+  {
+   "name": "Rendering integration tests",
+   "type": "altro",
+   "what": "Tests that draw widgets on the in-memory backend and compare the resulting buffer.",
+   "proof": [
+    {
+     "at": "ratatui/tests/widgets_block.rs:34",
+     "has": "assert_buffer(&expected)"
+    }
+   ],
+   "members": [
+    "ratatui/tests"
+   ],
+   "inside": "Ratatui"
+  },
+  {
+   "name": "Workspace task runner",
+   "type": "applicazione",
+   "what": "Command line behind cargo xtask: turns named tasks into Cargo and formatter commands, for contributors and for CI.",
+   "proof": [
+    {
+     "at": "xtask/src/main.rs:78",
+     "has": "cmd(\"cargo\", args)"
+    },
+    {
+     "at": ".cargo/config.toml:2",
+     "has": "run --package xtask --"
+    }
+   ],
+   "members": [
     "xtask"
    ],
    "inside": "Ratatui"
+  },
+  {
+   "name": "Release workflow",
+   "type": "altro",
+   "what": "Prepares the release pull request on request, and publishes the crates and the GitHub release when that pull request reaches main.",
+   "proof": [
+    {
+     "at": ".github/workflows/release-plz.yml:40",
+     "has": "command: release"
+    },
+    {
+     "at": "release-plz.toml:4",
+     "has": "release_always = false"
+    }
+   ],
+   "members": [
+    ".github/workflows/release-plz.yml",
+    "release-plz.toml",
+    "cliff.toml"
+   ],
+   "inside": "Ratatui"
+  },
+  {
+   "name": "Daily checks workflow",
+   "type": "altro",
+   "what": "Tries the workspace on beta Rust and looks for new security advisories every day, and keeps one tracking issue per check.",
+   "proof": [
+    {
+     "at": ".github/workflows/daily.yml:6",
+     "has": "cron: \"30 6 * * *\""
+    }
+   ],
+   "members": [
+    ".github/workflows/daily.yml"
+   ],
+   "inside": "Ratatui"
+  },
+  {
+   "name": "Pull request rules workflow",
+   "type": "altro",
+   "what": "Checks the title of pull requests, labels breaking changes and blocks those labelled do not merge.",
+   "proof": [
+    {
+     "at": ".github/workflows/check-pr.yml:11",
+     "has": "pull_request_target:"
+    }
+   ],
+   "members": [
+    ".github/workflows/check-pr.yml"
+   ],
+   "inside": "Ratatui"
+  },
+  {
+   "name": "Dependency policy check",
+   "type": "altro",
+   "what": "Runs cargo-deny on pull requests that change dependencies: advisories, licences, bans and sources.",
+   "proof": [
+    {
+     "at": ".github/workflows/check-dependencies.yml:43",
+     "has": "EmbarkStudios/cargo-deny-action"
+    }
+   ],
+   "members": [
+    ".github/workflows/check-dependencies.yml",
+    ".config/deny.toml"
+   ],
+   "inside": "Ratatui"
+  },
+  {
+   "name": "Semver check workflow",
+   "type": "altro",
+   "what": "Looks for API changes that break semantic versioning in pull requests to main.",
+   "proof": [
+    {
+     "at": ".github/workflows/check-semver.yml:22",
+     "has": "obi1kenobi/cargo-semver-checks-action"
+    }
+   ],
+   "members": [
+    ".github/workflows/check-semver.yml"
+   ],
+   "inside": "Ratatui"
+  },
+  {
+   "name": "Workflow security scan",
+   "type": "altro",
+   "what": "Analyses the GitHub Actions workflows with zizmor on pushes to main and on pull requests.",
+   "proof": [
+    {
+     "at": ".github/workflows/zizmor.yml:26",
+     "has": "zizmorcore/zizmor-action"
+    }
+   ],
+   "members": [
+    ".github/workflows/zizmor.yml"
+   ],
+   "inside": "Ratatui"
+  },
+  {
+   "name": "Dependency update rules",
+   "type": "altro",
+   "what": "Weekly grouped updates of the Cargo dependencies and of the actions, held back seven days after a release.",
+   "proof": [
+    {
+     "at": ".github/dependabot.yml:9",
+     "has": "package-ecosystem: \"cargo\""
+    }
+   ],
+   "members": [
+    ".github/dependabot.yml"
+   ],
+   "inside": "Ratatui"
+  },
+  {
+   "name": "Contributor",
+   "type": "attore",
+   "what": "Changes the workspace and runs its tasks before opening a pull request.",
+   "proof": [
+    {
+     "at": "CONTRIBUTING.md:107",
+     "has": "cargo xtask ci"
+    }
+   ],
+   "position": "external"
+  },
+  {
+   "name": "Maintainer",
+   "type": "attore",
+   "what": "Starts the release workflow and merges the release pull request.",
+   "proof": [
+    {
+     "at": "RELEASE.md:30",
+     "has": "Run the [Release-plz"
+    }
+   ],
+   "position": "external"
+  },
+  {
+   "name": "GitHub",
+   "type": "servizio o API",
+   "what": "Hosts the repository, its pull requests, issues, tags and releases. Its REST API is read by the pull request viewer example.",
+   "proof": [
+    {
+     "at": "examples/apps/async-github/src/main.rs:150",
+     "has": "octocrab::instance()"
+    },
+    {
+     "at": ".github/workflows/daily.yml:86",
+     "has": "gh issue create"
+    }
+   ],
+   "position": "external",
+   "registry": "github",
+   "family": "piattaforma di integrazione",
+   "role": "repository hosting, issues, releases and pull request data",
+   "mode": "REST API without a token in the example, workflow token in CI"
+  },
+  {
+   "name": "crates.io",
+   "type": "servizio o API",
+   "what": "Registry where the public crates of the workspace are published.",
+   "proof": [
+    {
+     "at": ".github/workflows/release-plz.yml:43",
+     "has": "CARGO_REGISTRY_TOKEN"
+    },
+    {
+     "at": "RELEASE.md:37",
+     "has": "publishes to [crates.io]"
+    }
+   ],
+   "position": "external",
+   "registry": "crates-io",
+   "family": "provider",
+   "role": "package registry",
+   "mode": "trusted publishing with a short-lived token"
+  },
+  {
+   "name": "Codecov",
+   "type": "servizio o API",
+   "what": "Receives the coverage report of every CI run.",
+   "proof": [
+    {
+     "at": ".github/workflows/ci.yml:135",
+     "has": "codecov/codecov-action"
+    }
+   ],
+   "position": "external",
+   "registry": "codecov",
+   "family": "provider",
+   "role": "test coverage reporting",
+   "mode": "report upload from CI"
+  },
+  {
+   "name": "Dependabot",
+   "type": "servizio o API",
+   "what": "Opens the dependency update pull requests.",
+   "proof": [
+    {
+     "at": ".github/dependabot.yml:12",
+     "has": "interval: \"weekly\""
+    }
+   ],
+   "position": "external",
+   "registry": "dependabot",
+   "family": "provider",
+   "role": "dependency updates",
+   "mode": "rules of .github/dependabot.yml"
+  },
+  {
+   "name": "Local cargo and maintenance commands",
+   "type": "altro",
+   "what": "Programs installed on the computer and started as child processes: Cargo with its subcommands (test, clippy, hack, llvm-cov, rdme, docs-rs, udeps), tombi, typos, markdownlint-cli2 and vhs.",
+   "proof": [
+    {
+     "at": "xtask/src/main.rs:78",
+     "has": "cmd(\"cargo\", args)"
+    }
+   ],
+   "position": "external",
+   "family": "provider",
+   "role": "build, test, documentation and recording tools",
+   "mode": "child process"
+  },
+  {
+   "name": "RustSec Advisory Database",
+   "type": "servizio o API",
+   "what": "Known vulnerabilities of Rust crates, read by cargo-deny. The policy names one of its advisories and no other source.",
+   "proof": [
+    {
+     "at": ".config/deny.toml:34",
+     "has": "RUSTSEC-"
+    }
+   ],
+   "position": "external",
+   "family": "provider",
+   "role": "security advisories",
+   "mode": "read by cargo-deny in CI"
+  },
+  {
+   "name": "Example recording script",
+   "type": "altro",
+   "what": "Script and tapes that record the example programs as animations for the README files.",
+   "proof": [
+    {
+     "at": "examples/vhs/generate.bash:3",
+     "has": "generate the images for the examples README"
+    }
+   ],
+   "members": [
+    "examples/vhs"
+   ],
+   "inside": "Ratatui"
+  },
+  {
+   "name": "Example animation files",
+   "type": "filesystem",
+   "what": "GIF files that the tapes write in target and that the script commits to the branch images.",
+   "proof": [
+    {
+     "at": "examples/vhs/generate.bash:40",
+     "has": "target/*.gif"
+    }
+   ],
+   "position": "external"
+  },
+  {
+   "name": "Tracing log file",
+   "type": "filesystem",
+   "what": "tracing.log in the folder where the tracing example is started. It is created again at every start.",
+   "proof": [
+    {
+     "at": "examples/apps/tracing/src/main.rs:89",
+     "has": "File::create(\"tracing.log\")"
+    }
+   ],
+   "position": "external"
+  },
+  {
+   "name": "Coverage report file",
+   "type": "filesystem",
+   "what": "LCOV report target/lcov.info of the workspace.",
+   "proof": [
+    {
+     "at": "xtask/src/commands/coverage.rs:39",
+     "has": "target/lcov.info"
+    }
+   ],
+   "position": "external"
+  },
+  {
+   "name": "Crate README files",
+   "type": "filesystem",
+   "what": "README.md of the eight crates whose text comes from the crate documentation.",
+   "proof": [
+    {
+     "at": "ratatui-core/README.md:8",
+     "has": "cargo-rdme start"
+    }
+   ],
+   "position": "external"
   }
  ],
  "flows": [
@@ -162,17 +839,11 @@
     "Terminal user",
     "Hello World example",
     "Ratatui terminal lifecycle",
+    "Interactive terminal",
     "Core frame renderer",
-    "Paragraph widget",
-    "Crossterm backend",
-    "Interactive terminal"
-   ],
-   "entries": [
-    {
-     "node": "Terminal user",
-     "kind": "comando",
-     "what": "Starts the Hello World terminal example."
-    }
+    "Widget library",
+    "Cell buffers",
+    "Crossterm backend"
    ],
    "arrows": [
     {
@@ -192,6 +863,22 @@
      "has": "ratatui::run(run)"
     },
     {
+     "from": "Ratatui terminal lifecycle",
+     "to": "Interactive terminal",
+     "kind": "scrive",
+     "data": "Raw mode and alternate screen",
+     "cite": "ratatui/src/init.rs:468",
+     "has": "EnterAlternateScreen"
+    },
+    {
+     "from": "Ratatui terminal lifecycle",
+     "to": "Core frame renderer",
+     "kind": "chiama",
+     "data": "Crossterm backend on standard output, fullscreen viewport",
+     "cite": "ratatui/src/init.rs:470",
+     "has": "Terminal::new(backend)"
+    },
+    {
      "from": "Hello World example",
      "to": "Core frame renderer",
      "kind": "chiama",
@@ -201,11 +888,27 @@
     },
     {
      "from": "Hello World example",
-     "to": "Paragraph widget",
+     "to": "Widget library",
+     "kind": "usa",
+     "data": "Greeting text",
+     "cite": "examples/apps/hello-world/src/main.rs:44",
+     "has": "Paragraph::new("
+    },
+    {
+     "from": "Core frame renderer",
+     "to": "Widget library",
      "kind": "chiama",
-     "data": "Greeting paragraph rendered into the frame",
-     "cite": "examples/apps/hello-world/src/main.rs:45",
-     "has": "frame.render_widget("
+     "data": "Area and buffer to draw the paragraph into",
+     "cite": "ratatui-core/src/terminal/frame.rs:107",
+     "has": "widget.render(area, self.buffer)"
+    },
+    {
+     "from": "Core frame renderer",
+     "to": "Cell buffers",
+     "kind": "chiama",
+     "data": "Previous and current buffer to compare",
+     "cite": "ratatui-core/src/terminal/buffers.rs:103",
+     "has": ".diff_iter(current_buffer)"
     },
     {
      "from": "Core frame renderer",
@@ -222,6 +925,13 @@
      "data": "Terminal cell text and formatting",
      "cite": "ratatui-crossterm/src/lib.rs:284",
      "has": "Print(cell.symbol())"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Terminal user",
+     "kind": "comando",
+     "what": "Starts the Hello World terminal example."
     }
    ],
    "effects": [
@@ -243,13 +953,6 @@
     "Hello World example",
     "Ratatui terminal lifecycle"
    ],
-   "entries": [
-    {
-     "node": "Terminal user",
-     "kind": "comando",
-     "what": "Presses q during the example session."
-    }
-   ],
    "arrows": [
     {
      "from": "Terminal user",
@@ -264,16 +967,24 @@
      "to": "Hello World example",
      "kind": "trasferisce",
      "data": "Terminal input events",
-     "cite": "examples/apps/hello-world/src/main.rs:54",
-     "has": "event::poll("
+     "cite": "examples/apps/hello-world/src/main.rs:55",
+     "has": "event::read()"
     },
     {
      "from": "Hello World example",
      "to": "Ratatui terminal lifecycle",
      "kind": "trasferisce",
      "data": "The callback returns after breaking the loop",
-     "cite": "ratatui/src/init.rs:327",
-     "has": "run_terminal(init(), f, restore)"
+     "cite": "ratatui/src/init.rs:391",
+     "has": "let result = f(&mut terminal)"
+    },
+    {
+     "from": "Ratatui terminal lifecycle",
+     "to": "Interactive terminal",
+     "kind": "scrive",
+     "data": "Raw mode disabled",
+     "cite": "ratatui/src/init.rs:625",
+     "has": "disable_raw_mode()"
     },
     {
      "from": "Ratatui terminal lifecycle",
@@ -284,10 +995,1605 @@
      "has": "LeaveAlternateScreen"
     }
    ],
+   "entries": [
+    {
+     "node": "Terminal user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Presses q during the example session."
+    }
+   ],
    "effects": [
     {
      "node": "Interactive terminal",
-     "what": "Restores the terminal settings on return."
+     "what": "Leaves raw mode and goes back to the main screen."
+    }
+   ]
+  },
+  {
+   "name": "Restore the terminal after a panic",
+   "area": "funzioni principali",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Panic example",
+    "Ratatui terminal lifecycle",
+    "Terminal user",
+    "Interactive terminal"
+   ],
+   "arrows": [
+    {
+     "from": "Panic example",
+     "to": "Ratatui terminal lifecycle",
+     "kind": "chiama",
+     "data": "Terminal start, which installs the panic hook",
+     "cite": "examples/apps/panic/src/main.rs:48",
+     "has": "ratatui::run("
+    },
+    {
+     "from": "Terminal user",
+     "to": "Interactive terminal",
+     "kind": "attiva",
+     "data": "p key press",
+     "cite": "examples/apps/panic/src/main.rs:53",
+     "has": "KeyCode::Char('p')"
+    },
+    {
+     "from": "Interactive terminal",
+     "to": "Panic example",
+     "kind": "trasferisce",
+     "data": "Terminal input events",
+     "cite": "examples/apps/panic/src/main.rs:51",
+     "has": "event::read()"
+    },
+    {
+     "from": "Panic example",
+     "to": "Ratatui terminal lifecycle",
+     "kind": "attiva",
+     "data": "Panic that reaches the hook",
+     "cite": "examples/apps/panic/src/main.rs:53",
+     "has": "panic!(\"intentional demo panic\")"
+    },
+    {
+     "from": "Ratatui terminal lifecycle",
+     "to": "Ratatui terminal lifecycle",
+     "kind": "trasforma",
+     "data": "Restores first, then calls the previous hook for the report",
+     "cite": "ratatui/src/init.rs:636",
+     "has": "std::panic::set_hook"
+    },
+    {
+     "from": "Ratatui terminal lifecycle",
+     "to": "Interactive terminal",
+     "kind": "scrive",
+     "data": "Raw mode disabled and main screen",
+     "cite": "ratatui/src/init.rs:626",
+     "has": "LeaveAlternateScreen"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Terminal user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Presses p in the panic example."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Interactive terminal",
+     "what": "Is usable again before the panic report is printed. With the hook removed by h it stays in raw mode."
+    }
+   ]
+  },
+  {
+   "name": "Redraw the interface after a terminal resize",
+   "area": "funzioni principali",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Demo application",
+    "Core frame renderer",
+    "Crossterm backend",
+    "Interactive terminal",
+    "Cell buffers",
+    "Layout solver",
+    "Widget library"
+   ],
+   "arrows": [
+    {
+     "from": "Demo application",
+     "to": "Core frame renderer",
+     "kind": "chiama",
+     "data": "Next frame of the loop",
+     "cite": "examples/apps/demo/src/crossterm.rs:54",
+     "has": "terminal.draw("
+    },
+    {
+     "from": "Core frame renderer",
+     "to": "Crossterm backend",
+     "kind": "chiama",
+     "data": "Request for the current size",
+     "cite": "ratatui-core/src/terminal/resize.rs:84",
+     "has": "self.size()?"
+    },
+    {
+     "from": "Interactive terminal",
+     "to": "Crossterm backend",
+     "kind": "legge",
+     "data": "Columns and rows of the terminal",
+     "cite": "ratatui-crossterm/src/lib.rs:357",
+     "has": "terminal::size()"
+    },
+    {
+     "from": "Core frame renderer",
+     "to": "Cell buffers",
+     "kind": "chiama",
+     "data": "New area for both buffers when the size differs",
+     "cite": "ratatui-core/src/terminal/resize.rs:96",
+     "has": "self.buffers[self.current].resize(area)"
+    },
+    {
+     "from": "Core frame renderer",
+     "to": "Crossterm backend",
+     "kind": "chiama",
+     "data": "Clear of the whole viewport",
+     "cite": "ratatui-core/src/terminal/buffers.rs:180",
+     "has": "self.backend.clear_region(ClearType::All)"
+    },
+    {
+     "from": "Crossterm backend",
+     "to": "Interactive terminal",
+     "kind": "scrive",
+     "data": "Clear screen command",
+     "cite": "ratatui-crossterm/src/lib.rs:340",
+     "has": "ClearType::All"
+    },
+    {
+     "from": "Core frame renderer",
+     "to": "Demo application",
+     "kind": "chiama",
+     "data": "Frame with the new area",
+     "cite": "ratatui-core/src/terminal/render.rs:200",
+     "has": "render_callback(&mut frame)"
+    },
+    {
+     "from": "Demo application",
+     "to": "Layout solver",
+     "kind": "chiama",
+     "data": "Area and constraints",
+     "cite": "examples/apps/demo/src/ui.rs:14",
+     "has": ".split(frame.area())"
+    },
+    {
+     "from": "Layout solver",
+     "to": "Layout solver",
+     "kind": "trasforma",
+     "data": "Constraints into regions, taken from the cache when area and layout are known",
+     "cite": "ratatui-core/src/layout/layout.rs:793",
+     "has": "cache.get_or_insert("
+    },
+    {
+     "from": "Demo application",
+     "to": "Core frame renderer",
+     "kind": "chiama",
+     "data": "Widgets with their regions",
+     "cite": "examples/apps/demo/src/ui.rs:24",
+     "has": "frame.render_widget(tabs, chunks[0])"
+    },
+    {
+     "from": "Core frame renderer",
+     "to": "Widget library",
+     "kind": "chiama",
+     "data": "Area and buffer to draw into",
+     "cite": "ratatui-core/src/terminal/frame.rs:107",
+     "has": "widget.render(area, self.buffer)"
+    },
+    {
+     "from": "Core frame renderer",
+     "to": "Crossterm backend",
+     "kind": "chiama",
+     "data": "Cells of the new frame",
+     "cite": "ratatui-core/src/terminal/buffers.rs:107",
+     "has": "self.backend.draw(updates)"
+    },
+    {
+     "from": "Crossterm backend",
+     "to": "Interactive terminal",
+     "kind": "scrive",
+     "data": "Terminal cell text and formatting",
+     "cite": "ratatui-crossterm/src/lib.rs:284",
+     "has": "Print(cell.symbol())"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Interactive terminal",
+     "kind": "evento del sistema operativo",
+     "what": "The terminal window has a new size at the next frame."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Interactive terminal",
+     "what": "Is cleared and shows the interface laid out for the new size."
+    }
+   ]
+  },
+  {
+   "name": "Run the demo on a chosen terminal backend",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "tecnico"
+   ],
+   "nodes": [
+    "Terminal user",
+    "Demo application",
+    "Crossterm backend",
+    "Termion backend",
+    "Termina backend",
+    "Termwiz backend",
+    "Interactive terminal",
+    "Core frame renderer"
+   ],
+   "arrows": [
+    {
+     "from": "Terminal user",
+     "to": "Demo application",
+     "kind": "attiva",
+     "data": "Run command with the backend feature",
+     "cite": "examples/apps/demo/README.md:18",
+     "has": "cargo run -p demo --no-default-features --features termion"
+    },
+    {
+     "from": "Demo application",
+     "to": "Crossterm backend",
+     "kind": "chiama",
+     "data": "Standard output in raw mode, default feature",
+     "cite": "examples/apps/demo/src/crossterm.rs:21",
+     "has": "CrosstermBackend::new(stdout)"
+    },
+    {
+     "from": "Demo application",
+     "to": "Termion backend",
+     "kind": "chiama",
+     "data": "Standard output in raw mode, feature termion",
+     "cite": "examples/apps/demo/src/termion.rs:25",
+     "has": "TermionBackend::new(stdout)"
+    },
+    {
+     "from": "Demo application",
+     "to": "Termina backend",
+     "kind": "chiama",
+     "data": "Platform terminal, feature termina",
+     "cite": "examples/apps/demo/src/termina.rs:55",
+     "has": "TerminaBackend::new(output)"
+    },
+    {
+     "from": "Demo application",
+     "to": "Termwiz backend",
+     "kind": "chiama",
+     "data": "Terminal opened from the environment, feature termwiz",
+     "cite": "examples/apps/demo/src/termwiz.rs:14",
+     "has": "TermwizBackend::new()"
+    },
+    {
+     "from": "Interactive terminal",
+     "to": "Demo application",
+     "kind": "trasferisce",
+     "data": "Keys, read with the event functions of the chosen library",
+     "cite": "examples/apps/demo/src/crossterm.rs:62",
+     "has": "event::read()"
+    },
+    {
+     "from": "Demo application",
+     "to": "Demo application",
+     "kind": "trasforma",
+     "data": "Signal update on a timer tick",
+     "cite": "examples/apps/demo/src/app.rs:336",
+     "has": "self.signals.on_tick()"
+    },
+    {
+     "from": "Demo application",
+     "to": "Core frame renderer",
+     "kind": "chiama",
+     "data": "Render callback",
+     "cite": "examples/apps/demo/src/crossterm.rs:54",
+     "has": "terminal.draw("
+    },
+    {
+     "from": "Core frame renderer",
+     "to": "Crossterm backend",
+     "kind": "chiama",
+     "data": "Changed cells",
+     "cite": "ratatui-core/src/terminal/buffers.rs:107",
+     "has": "self.backend.draw(updates)"
+    },
+    {
+     "from": "Crossterm backend",
+     "to": "Interactive terminal",
+     "kind": "scrive",
+     "data": "Terminal cell text and formatting",
+     "cite": "ratatui-crossterm/src/lib.rs:284",
+     "has": "Print(cell.symbol())"
+    },
+    {
+     "from": "Core frame renderer",
+     "to": "Termion backend",
+     "kind": "chiama",
+     "data": "Changed cells",
+     "cite": "ratatui-core/src/terminal/buffers.rs:107",
+     "has": "self.backend.draw(updates)"
+    },
+    {
+     "from": "Termion backend",
+     "to": "Interactive terminal",
+     "kind": "scrive",
+     "data": "Termion escape sequences",
+     "cite": "ratatui-termion/src/lib.rs:266",
+     "has": "write!("
+    },
+    {
+     "from": "Core frame renderer",
+     "to": "Termina backend",
+     "kind": "chiama",
+     "data": "Changed cells",
+     "cite": "ratatui-core/src/terminal/buffers.rs:107",
+     "has": "self.backend.draw(updates)"
+    },
+    {
+     "from": "Termina backend",
+     "to": "Interactive terminal",
+     "kind": "scrive",
+     "data": "Termina escape sequences",
+     "cite": "ratatui-termina/src/lib.rs:192",
+     "has": "write!(self.terminal"
+    },
+    {
+     "from": "Core frame renderer",
+     "to": "Termwiz backend",
+     "kind": "chiama",
+     "data": "Changed cells",
+     "cite": "ratatui-core/src/terminal/buffers.rs:107",
+     "has": "self.backend.draw(updates)"
+    },
+    {
+     "from": "Termwiz backend",
+     "to": "Interactive terminal",
+     "kind": "scrive",
+     "data": "Buffered Termwiz changes",
+     "cite": "ratatui-termwiz/src/lib.rs:309",
+     "has": "self.buffered_terminal.flush()"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Terminal user",
+     "kind": "comando",
+     "what": "Starts the demo, with Crossterm by default or with the Cargo feature termion, termina or termwiz."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Interactive terminal",
+     "what": "Shows the dashboard and follows keys and ticks until q."
+    }
+   ]
+  },
+  {
+   "name": "Follow simulated downloads below the shell prompt",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "tecnico"
+   ],
+   "nodes": [
+    "Terminal user",
+    "Inline downloads example",
+    "Ratatui terminal lifecycle",
+    "Download worker threads",
+    "Text and layout macros",
+    "Core frame renderer",
+    "Crossterm backend",
+    "Interactive terminal"
+   ],
+   "arrows": [
+    {
+     "from": "Terminal user",
+     "to": "Inline downloads example",
+     "kind": "attiva",
+     "data": "Workspace example command",
+     "cite": "examples/apps/inline/README.md:12",
+     "has": "cargo run -p inline"
+    },
+    {
+     "from": "Inline downloads example",
+     "to": "Ratatui terminal lifecycle",
+     "kind": "chiama",
+     "data": "Inline viewport of six lines, without the alternate screen",
+     "cite": "examples/apps/inline/src/main.rs:54",
+     "has": "ratatui::init_with_options("
+    },
+    {
+     "from": "Inline downloads example",
+     "to": "Download worker threads",
+     "kind": "invia",
+     "data": "Next download of the queue",
+     "cite": "examples/apps/inline/src/main.rs:253",
+     "has": "self.download_tx.send(download)"
+    },
+    {
+     "from": "Download worker threads",
+     "to": "Download worker threads",
+     "kind": "trasforma",
+     "data": "Ten units of the download every 100 ms",
+     "cite": "examples/apps/inline/src/main.rs:327",
+     "has": "(downloaded + 10).min(download.size)"
+    },
+    {
+     "from": "Download worker threads",
+     "to": "Inline downloads example",
+     "kind": "invia",
+     "data": "Progress and completion",
+     "cite": "examples/apps/inline/src/main.rs:334",
+     "has": "self.update_tx.send(Update::Done"
+    },
+    {
+     "from": "Inline downloads example",
+     "to": "Text and layout macros",
+     "kind": "usa",
+     "data": "Line of a finished download",
+     "cite": "examples/apps/inline/src/main.rs:278",
+     "has": "line![self.label()"
+    },
+    {
+     "from": "Inline downloads example",
+     "to": "Core frame renderer",
+     "kind": "chiama",
+     "data": "Line to print above the viewport",
+     "cite": "examples/apps/inline/src/main.rs:149",
+     "has": "terminal.insert_before(1"
+    },
+    {
+     "from": "Core frame renderer",
+     "to": "Crossterm backend",
+     "kind": "chiama",
+     "data": "Scroll of the rows around the viewport",
+     "cite": "ratatui-core/src/terminal/insert.rs:161",
+     "has": ".scroll_region_down("
+    },
+    {
+     "from": "Crossterm backend",
+     "to": "Interactive terminal",
+     "kind": "scrive",
+     "data": "Scroll region command",
+     "cite": "ratatui-crossterm/src/lib.rs:401",
+     "has": "ScrollDownInRegion"
+    },
+    {
+     "from": "Inline downloads example",
+     "to": "Core frame renderer",
+     "kind": "chiama",
+     "data": "Progress view",
+     "cite": "examples/apps/inline/src/main.rs:98",
+     "has": "terminal.draw("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Terminal user",
+     "kind": "comando",
+     "what": "Starts the inline example. q or Ctrl+C cancels it."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Interactive terminal",
+     "what": "Keeps one printed line per finished download above the progress view, then Done or Cancelled."
+    }
+   ]
+  },
+  {
+   "name": "Change the height of an inline viewport",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Terminal user",
+    "Interactive terminal",
+    "Resizable inline example",
+    "Core frame renderer",
+    "Crossterm backend",
+    "Cell buffers"
+   ],
+   "arrows": [
+    {
+     "from": "Terminal user",
+     "to": "Interactive terminal",
+     "kind": "attiva",
+     "data": "Key press",
+     "cite": "examples/apps/inline-resizable/src/main.rs:85",
+     "has": "KeyCode::Char('+' | '=')"
+    },
+    {
+     "from": "Interactive terminal",
+     "to": "Resizable inline example",
+     "kind": "trasferisce",
+     "data": "Terminal input events",
+     "cite": "examples/apps/inline-resizable/src/main.rs:78",
+     "has": "event::read()"
+    },
+    {
+     "from": "Resizable inline example",
+     "to": "Core frame renderer",
+     "kind": "chiama",
+     "data": "New height in lines",
+     "cite": "examples/apps/inline-resizable/src/main.rs:104",
+     "has": "terminal.set_viewport_height(self.height)"
+    },
+    {
+     "from": "Core frame renderer",
+     "to": "Crossterm backend",
+     "kind": "chiama",
+     "data": "Lines to append at the bottom",
+     "cite": "ratatui-core/src/terminal/inline.rs:84",
+     "has": "self.backend.append_lines(lines_to_scroll)"
+    },
+    {
+     "from": "Crossterm backend",
+     "to": "Interactive terminal",
+     "kind": "scrive",
+     "data": "New lines that scroll the screen",
+     "cite": "ratatui-crossterm/src/lib.rs:351",
+     "has": "Print(\"\\n\")"
+    },
+    {
+     "from": "Core frame renderer",
+     "to": "Cell buffers",
+     "kind": "chiama",
+     "data": "New area for both buffers",
+     "cite": "ratatui-core/src/terminal/resize.rs:96",
+     "has": "self.buffers[self.current].resize(area)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Terminal user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Presses + or - for the height, or r to reset it."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Interactive terminal",
+     "what": "Shows a taller or shorter interface. Content above scrolls when the room below is not enough."
+    }
+   ]
+  },
+  {
+   "name": "Browse the pull requests of the project",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Terminal user",
+    "Pull request viewer example",
+    "GitHub",
+    "Interactive terminal",
+    "Core frame renderer",
+    "Crossterm backend"
+   ],
+   "arrows": [
+    {
+     "from": "Terminal user",
+     "to": "Pull request viewer example",
+     "kind": "attiva",
+     "data": "Workspace example command",
+     "cite": "examples/apps/async-github/README.md:8",
+     "has": "cargo run -p async-github"
+    },
+    {
+     "from": "Pull request viewer example",
+     "to": "GitHub",
+     "kind": "chiama",
+     "data": "Pull requests of ratatui/ratatui, most recently updated first",
+     "cite": "examples/apps/async-github/src/main.rs:155",
+     "has": ".send()"
+    },
+    {
+     "from": "GitHub",
+     "to": "Pull request viewer example",
+     "kind": "trasferisce",
+     "data": "First page of pull requests",
+     "cite": "examples/apps/async-github/src/main.rs:158",
+     "has": "Ok(page) => self.on_load(&page)"
+    },
+    {
+     "from": "Pull request viewer example",
+     "to": "Pull request viewer example",
+     "kind": "trasforma",
+     "data": "Error of the request into the error state. There is no retry",
+     "cite": "examples/apps/async-github/src/main.rs:159",
+     "has": "Err(err) => self.on_err(&err)"
+    },
+    {
+     "from": "Interactive terminal",
+     "to": "Pull request viewer example",
+     "kind": "trasferisce",
+     "data": "Stream of terminal events",
+     "cite": "examples/apps/async-github/src/main.rs:76",
+     "has": "events.next()"
+    },
+    {
+     "from": "Pull request viewer example",
+     "to": "Core frame renderer",
+     "kind": "chiama",
+     "data": "Frame, sixty times a second",
+     "cite": "examples/apps/async-github/src/main.rs:75",
+     "has": "terminal.draw("
+    },
+    {
+     "from": "Core frame renderer",
+     "to": "Crossterm backend",
+     "kind": "chiama",
+     "data": "Changed cells",
+     "cite": "ratatui-core/src/terminal/buffers.rs:107",
+     "has": "self.backend.draw(updates)"
+    },
+    {
+     "from": "Crossterm backend",
+     "to": "Interactive terminal",
+     "kind": "scrive",
+     "data": "Terminal cell text and formatting",
+     "cite": "ratatui-crossterm/src/lib.rs:284",
+     "has": "Print(cell.symbol())"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Terminal user",
+     "kind": "comando",
+     "what": "Starts the example."
+    },
+    {
+     "node": "Terminal user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Presses j or k to scroll, q to quit."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Interactive terminal",
+     "what": "Shows number, title and address of the pull requests, or the error of the request in the title of the table."
+    }
+   ]
+  },
+  {
+   "name": "Log terminal events to a file",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "operativo"
+   ],
+   "nodes": [
+    "Terminal user",
+    "Tracing example",
+    "Tracing log file",
+    "Interactive terminal",
+    "Core frame renderer",
+    "Crossterm backend"
+   ],
+   "arrows": [
+    {
+     "from": "Terminal user",
+     "to": "Tracing example",
+     "kind": "attiva",
+     "data": "Workspace example command",
+     "cite": "examples/apps/tracing/README.md:9",
+     "has": "cargo run -p tracing"
+    },
+    {
+     "from": "Tracing example",
+     "to": "Tracing log file",
+     "kind": "scrive",
+     "data": "Empty log file",
+     "cite": "examples/apps/tracing/src/main.rs:89",
+     "has": "File::create(\"tracing.log\")"
+    },
+    {
+     "from": "Interactive terminal",
+     "to": "Tracing example",
+     "kind": "trasferisce",
+     "data": "Keyboard and other terminal events",
+     "cite": "examples/apps/tracing/src/main.rs:64",
+     "has": "event::read()"
+    },
+    {
+     "from": "Tracing example",
+     "to": "Tracing log file",
+     "kind": "scrive",
+     "data": "Records written without blocking the interface",
+     "cite": "examples/apps/tracing/src/main.rs:99",
+     "has": ".with_writer(non_blocking)"
+    },
+    {
+     "from": "Tracing example",
+     "to": "Core frame renderer",
+     "kind": "chiama",
+     "data": "List of the recent events",
+     "cite": "examples/apps/tracing/src/main.rs:43",
+     "has": "terminal.draw("
+    },
+    {
+     "from": "Core frame renderer",
+     "to": "Crossterm backend",
+     "kind": "chiama",
+     "data": "Changed cells",
+     "cite": "ratatui-core/src/terminal/buffers.rs:107",
+     "has": "self.backend.draw(updates)"
+    },
+    {
+     "from": "Crossterm backend",
+     "to": "Interactive terminal",
+     "kind": "scrive",
+     "data": "Terminal cell text and formatting",
+     "cite": "ratatui-crossterm/src/lib.rs:284",
+     "has": "Print(cell.symbol())"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Terminal user",
+     "kind": "comando",
+     "what": "Starts the tracing example. RUST_LOG changes the level, DEBUG by default."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Tracing log file",
+     "what": "Holds the start, each event and the exit of the session."
+    },
+    {
+     "node": "Interactive terminal",
+     "what": "Shows the last ten events."
+    }
+   ]
+  },
+  {
+   "name": "Load a menu and read the details of an entry",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Terminal user",
+    "Tea menu example",
+    "Interactive terminal",
+    "Core frame renderer",
+    "Widget library",
+    "Crossterm backend"
+   ],
+   "arrows": [
+    {
+     "from": "Terminal user",
+     "to": "Tea menu example",
+     "kind": "attiva",
+     "data": "Workspace example command",
+     "cite": "examples/apps/table-detail-tea/README.md:11",
+     "has": "cargo run -p table-detail-tea"
+    },
+    {
+     "from": "Tea menu example",
+     "to": "Tea menu example",
+     "kind": "trasforma",
+     "data": "Load command into a message with the teas after two seconds, on its own thread",
+     "cite": "examples/apps/table-detail-tea/src/main.rs:392",
+     "has": "Message::GotTeas("
+    },
+    {
+     "from": "Terminal user",
+     "to": "Interactive terminal",
+     "kind": "attiva",
+     "data": "Arrow or letter key",
+     "cite": "examples/apps/table-detail-tea/src/main.rs:208",
+     "has": "KeyCode::Down"
+    },
+    {
+     "from": "Interactive terminal",
+     "to": "Tea menu example",
+     "kind": "trasferisce",
+     "data": "Keys and resizes, read by an input thread",
+     "cite": "examples/apps/table-detail-tea/src/main.rs:362",
+     "has": "event::read()"
+    },
+    {
+     "from": "Tea menu example",
+     "to": "Tea menu example",
+     "kind": "trasforma",
+     "data": "Message into the next model and command",
+     "cite": "examples/apps/table-detail-tea/src/main.rs:402",
+     "has": "model.update(message)"
+    },
+    {
+     "from": "Tea menu example",
+     "to": "Core frame renderer",
+     "kind": "chiama",
+     "data": "View of the model",
+     "cite": "examples/apps/table-detail-tea/src/main.rs:400",
+     "has": "terminal.draw("
+    },
+    {
+     "from": "Core frame renderer",
+     "to": "Widget library",
+     "kind": "chiama",
+     "data": "Table with its selection",
+     "cite": "ratatui-core/src/terminal/frame.rs:151",
+     "has": "widget.render(area, self.buffer, state)"
+    },
+    {
+     "from": "Core frame renderer",
+     "to": "Crossterm backend",
+     "kind": "chiama",
+     "data": "Changed cells",
+     "cite": "ratatui-core/src/terminal/buffers.rs:107",
+     "has": "self.backend.draw(updates)"
+    },
+    {
+     "from": "Crossterm backend",
+     "to": "Interactive terminal",
+     "kind": "scrive",
+     "data": "Terminal cell text and formatting",
+     "cite": "ratatui-crossterm/src/lib.rs:284",
+     "has": "Print(cell.symbol())"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Terminal user",
+     "kind": "comando",
+     "what": "Starts the tea menu example."
+    },
+    {
+     "node": "Terminal user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Moves the selection with the arrows, reloads with r."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Interactive terminal",
+     "what": "Shows a spinner, then the table with the details of the selected tea."
+    }
+   ]
+  },
+  {
+   "name": "Submit a form as JSON",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Terminal user",
+    "Interactive terminal",
+    "Input form example",
+    "Core frame renderer",
+    "Crossterm backend",
+    "Ratatui terminal lifecycle"
+   ],
+   "arrows": [
+    {
+     "from": "Terminal user",
+     "to": "Interactive terminal",
+     "kind": "attiva",
+     "data": "Typed text and Enter",
+     "cite": "examples/apps/input-form/src/main.rs:73",
+     "has": "KeyCode::Enter"
+    },
+    {
+     "from": "Interactive terminal",
+     "to": "Input form example",
+     "kind": "trasferisce",
+     "data": "Key presses",
+     "cite": "examples/apps/input-form/src/main.rs:70",
+     "has": "event::read()"
+    },
+    {
+     "from": "Input form example",
+     "to": "Input form example",
+     "kind": "trasforma",
+     "data": "Characters into the value of the focused field",
+     "cite": "examples/apps/input-form/src/main.rs:74",
+     "has": "self.form.on_key_press(key)"
+    },
+    {
+     "from": "Input form example",
+     "to": "Core frame renderer",
+     "kind": "chiama",
+     "data": "Cursor at the end of the focused field",
+     "cite": "examples/apps/input-form/src/main.rs:130",
+     "has": "frame.set_cursor_position(cursor_position)"
+    },
+    {
+     "from": "Core frame renderer",
+     "to": "Crossterm backend",
+     "kind": "chiama",
+     "data": "Position of the visible cursor",
+     "cite": "ratatui-core/src/terminal/render.rs:315",
+     "has": "self.set_cursor_position(position)"
+    },
+    {
+     "from": "Crossterm backend",
+     "to": "Interactive terminal",
+     "kind": "scrive",
+     "data": "Cursor move",
+     "cite": "ratatui-crossterm/src/lib.rs:320",
+     "has": "MoveTo(x, y)"
+    },
+    {
+     "from": "Input form example",
+     "to": "Ratatui terminal lifecycle",
+     "kind": "chiama",
+     "data": "Terminal start and restore around the form",
+     "cite": "examples/apps/input-form/src/main.rs:30",
+     "has": "ratatui::run("
+    },
+    {
+     "from": "Input form example",
+     "to": "Interactive terminal",
+     "kind": "scrive",
+     "data": "Submitted fields as JSON",
+     "cite": "examples/apps/input-form/src/main.rs:31",
+     "has": "serde_json::to_string_pretty(&form)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Terminal user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Fills the fields, moves with Tab, submits with Enter or cancels with Esc."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Interactive terminal",
+     "what": "Shows the form as JSON on standard output after the interface closes, or Canceled."
+    }
+   ]
+  },
+  {
+   "name": "Record typed messages",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Terminal user",
+    "Interactive terminal",
+    "Text input example",
+    "Core frame renderer",
+    "Crossterm backend"
+   ],
+   "arrows": [
+    {
+     "from": "Terminal user",
+     "to": "Interactive terminal",
+     "kind": "attiva",
+     "data": "Text and Enter",
+     "cite": "examples/apps/user-input/src/main.rs:143",
+     "has": "KeyCode::Enter => self.submit_message()"
+    },
+    {
+     "from": "Interactive terminal",
+     "to": "Text input example",
+     "kind": "trasferisce",
+     "data": "Key presses",
+     "cite": "examples/apps/user-input/src/main.rs:131",
+     "has": "event::read()"
+    },
+    {
+     "from": "Text input example",
+     "to": "Text input example",
+     "kind": "trasforma",
+     "data": "Input text into a recorded message",
+     "cite": "examples/apps/user-input/src/main.rs:122",
+     "has": "self.messages.push(self.input.clone())"
+    },
+    {
+     "from": "Text input example",
+     "to": "Core frame renderer",
+     "kind": "chiama",
+     "data": "Field, cursor and messages",
+     "cite": "examples/apps/user-input/src/main.rs:129",
+     "has": "terminal.draw("
+    },
+    {
+     "from": "Core frame renderer",
+     "to": "Crossterm backend",
+     "kind": "chiama",
+     "data": "Changed cells",
+     "cite": "ratatui-core/src/terminal/buffers.rs:107",
+     "has": "self.backend.draw(updates)"
+    },
+    {
+     "from": "Crossterm backend",
+     "to": "Interactive terminal",
+     "kind": "scrive",
+     "data": "Terminal cell text and formatting",
+     "cite": "ratatui-crossterm/src/lib.rs:284",
+     "has": "Print(cell.symbol())"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Terminal user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Presses e to edit, types and presses Enter."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Interactive terminal",
+     "what": "Lists the message below an empty field. Messages are lost when the program ends."
+    }
+   ]
+  },
+  {
+   "name": "Mark a to-do item as completed",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Terminal user",
+    "Interactive terminal",
+    "To-do list example",
+    "Widget library",
+    "Core frame renderer",
+    "Crossterm backend"
+   ],
+   "arrows": [
+    {
+     "from": "Terminal user",
+     "to": "Interactive terminal",
+     "kind": "attiva",
+     "data": "Selection and status keys",
+     "cite": "examples/apps/todo-list/src/main.rs:144",
+     "has": "KeyCode::Enter"
+    },
+    {
+     "from": "Interactive terminal",
+     "to": "To-do list example",
+     "kind": "trasferisce",
+     "data": "Key presses",
+     "cite": "examples/apps/todo-list/src/main.rs:128",
+     "has": "event::read()"
+    },
+    {
+     "from": "To-do list example",
+     "to": "To-do list example",
+     "kind": "trasforma",
+     "data": "Status of the selected item between to-do and completed",
+     "cite": "examples/apps/todo-list/src/main.rs:181",
+     "has": "self.todo_list.items[i].status"
+    },
+    {
+     "from": "To-do list example",
+     "to": "Widget library",
+     "kind": "chiama",
+     "data": "Items, colours and selection",
+     "cite": "examples/apps/todo-list/src/main.rs:259",
+     "has": "StatefulWidget::render(list"
+    },
+    {
+     "from": "To-do list example",
+     "to": "Core frame renderer",
+     "kind": "chiama",
+     "data": "Frame with the whole application as a widget",
+     "cite": "examples/apps/todo-list/src/main.rs:127",
+     "has": "terminal.draw("
+    },
+    {
+     "from": "Core frame renderer",
+     "to": "Crossterm backend",
+     "kind": "chiama",
+     "data": "Changed cells",
+     "cite": "ratatui-core/src/terminal/buffers.rs:107",
+     "has": "self.backend.draw(updates)"
+    },
+    {
+     "from": "Crossterm backend",
+     "to": "Interactive terminal",
+     "kind": "scrive",
+     "data": "Terminal cell text and formatting",
+     "cite": "ratatui-crossterm/src/lib.rs:284",
+     "has": "Print(cell.symbol())"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Terminal user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Selects an item and presses the right arrow or Enter."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Interactive terminal",
+     "what": "Shows the item with its new status."
+    }
+   ]
+  },
+  {
+   "name": "Draw with the mouse",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Mouse drawing example",
+    "Interactive terminal",
+    "Terminal user",
+    "Core frame renderer",
+    "Crossterm backend"
+   ],
+   "arrows": [
+    {
+     "from": "Mouse drawing example",
+     "to": "Interactive terminal",
+     "kind": "scrive",
+     "data": "Request for mouse events",
+     "cite": "examples/apps/mouse-drawing/src/main.rs:41",
+     "has": "EnableMouseCapture"
+    },
+    {
+     "from": "Terminal user",
+     "to": "Interactive terminal",
+     "kind": "attiva",
+     "data": "Click or drag",
+     "cite": "examples/apps/mouse-drawing/src/main.rs:78",
+     "has": "MouseEventKind::Drag(_)"
+    },
+    {
+     "from": "Interactive terminal",
+     "to": "Mouse drawing example",
+     "kind": "trasferisce",
+     "data": "Mouse events with column and row",
+     "cite": "examples/apps/mouse-drawing/src/main.rs:51",
+     "has": "event::read()"
+    },
+    {
+     "from": "Mouse drawing example",
+     "to": "Mouse drawing example",
+     "kind": "trasforma",
+     "data": "Two positions into the points of a line",
+     "cite": "examples/apps/mouse-drawing/src/main.rs:89",
+     "has": "line_drawing::Bresenham::new("
+    },
+    {
+     "from": "Mouse drawing example",
+     "to": "Core frame renderer",
+     "kind": "chiama",
+     "data": "Points and mouse marker",
+     "cite": "examples/apps/mouse-drawing/src/main.rs:43",
+     "has": "terminal.draw("
+    },
+    {
+     "from": "Core frame renderer",
+     "to": "Crossterm backend",
+     "kind": "chiama",
+     "data": "Changed cells",
+     "cite": "ratatui-core/src/terminal/buffers.rs:107",
+     "has": "self.backend.draw(updates)"
+    },
+    {
+     "from": "Crossterm backend",
+     "to": "Interactive terminal",
+     "kind": "scrive",
+     "data": "Terminal cell text and formatting",
+     "cite": "ratatui-crossterm/src/lib.rs:284",
+     "has": "Print(cell.symbol())"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Terminal user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Clicks or drags. Space picks a random colour."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Interactive terminal",
+     "what": "Shows the drawn points and the position of the mouse."
+    }
+   ]
+  },
+  {
+   "name": "Toggle a custom button",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Terminal user",
+    "Interactive terminal",
+    "Custom button example",
+    "Core frame renderer",
+    "Cell buffers",
+    "Crossterm backend"
+   ],
+   "arrows": [
+    {
+     "from": "Terminal user",
+     "to": "Interactive terminal",
+     "kind": "attiva",
+     "data": "Click or key",
+     "cite": "examples/apps/custom-widget/src/main.rs:249",
+     "has": "MouseEventKind::Down(MouseButton::Left)"
+    },
+    {
+     "from": "Interactive terminal",
+     "to": "Custom button example",
+     "kind": "trasferisce",
+     "data": "Keyboard and mouse events",
+     "cite": "examples/apps/custom-widget/src/main.rs:154",
+     "has": "event::read()"
+    },
+    {
+     "from": "Custom button example",
+     "to": "Custom button example",
+     "kind": "trasforma",
+     "data": "State of the selected button",
+     "cite": "examples/apps/custom-widget/src/main.rs:253",
+     "has": "State::Active"
+    },
+    {
+     "from": "Custom button example",
+     "to": "Core frame renderer",
+     "kind": "chiama",
+     "data": "Frame with the three buttons",
+     "cite": "examples/apps/custom-widget/src/main.rs:150",
+     "has": "terminal.draw("
+    },
+    {
+     "from": "Core frame renderer",
+     "to": "Custom button example",
+     "kind": "chiama",
+     "data": "Area and buffer for the widget of the application",
+     "cite": "ratatui-core/src/terminal/frame.rs:107",
+     "has": "widget.render(area, self.buffer)"
+    },
+    {
+     "from": "Custom button example",
+     "to": "Cell buffers",
+     "kind": "chiama",
+     "data": "Styled cells of the button",
+     "cite": "examples/apps/custom-widget/src/main.rs:105",
+     "has": "buf.set_style("
+    },
+    {
+     "from": "Core frame renderer",
+     "to": "Crossterm backend",
+     "kind": "chiama",
+     "data": "Changed cells",
+     "cite": "ratatui-core/src/terminal/buffers.rs:107",
+     "has": "self.backend.draw(updates)"
+    },
+    {
+     "from": "Crossterm backend",
+     "to": "Interactive terminal",
+     "kind": "scrive",
+     "data": "Terminal cell text and formatting",
+     "cite": "ratatui-crossterm/src/lib.rs:284",
+     "has": "Print(cell.symbol())"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Terminal user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Clicks a button, or selects it with the arrows and presses the space bar."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Interactive terminal",
+     "what": "Shows the button pressed or released."
+    }
+   ]
+  },
+  {
+   "name": "Move through the dates of a calendar",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Terminal user",
+    "Interactive terminal",
+    "Calendar explorer example",
+    "Layout solver",
+    "Calendar widget",
+    "Core frame renderer",
+    "Crossterm backend"
+   ],
+   "arrows": [
+    {
+     "from": "Terminal user",
+     "to": "Interactive terminal",
+     "kind": "attiva",
+     "data": "Movement key",
+     "cite": "ratatui-calendar/examples/calendar-explorer.rs:143",
+     "has": "KeyCode::Down"
+    },
+    {
+     "from": "Interactive terminal",
+     "to": "Calendar explorer example",
+     "kind": "trasferisce",
+     "data": "Key presses",
+     "cite": "ratatui-calendar/examples/calendar-explorer.rs:65",
+     "has": "event::read()"
+    },
+    {
+     "from": "Calendar explorer example",
+     "to": "Calendar explorer example",
+     "kind": "trasforma",
+     "data": "Selected date, held at the first and last supported date",
+     "cite": "ratatui-calendar/examples/calendar-explorer.rs:149",
+     "has": "self.selected_date.saturating_add(step)"
+    },
+    {
+     "from": "Calendar explorer example",
+     "to": "Layout solver",
+     "kind": "chiama",
+     "data": "Grid of three rows and four columns",
+     "cite": "ratatui-calendar/examples/calendar-explorer.rs:102",
+     "has": ".layout_vec(&vertical)"
+    },
+    {
+     "from": "Calendar explorer example",
+     "to": "Calendar widget",
+     "kind": "usa",
+     "data": "Month, events and options",
+     "cite": "ratatui-calendar/examples/calendar-explorer.rs:112",
+     "has": "calendar.show_week_numbers("
+    },
+    {
+     "from": "Calendar explorer example",
+     "to": "Core frame renderer",
+     "kind": "chiama",
+     "data": "One calendar for each month",
+     "cite": "ratatui-calendar/examples/calendar-explorer.rs:114",
+     "has": "frame.render_widget(calendar, area)"
+    },
+    {
+     "from": "Core frame renderer",
+     "to": "Calendar widget",
+     "kind": "chiama",
+     "data": "Area and buffer of a month",
+     "cite": "ratatui-core/src/terminal/frame.rs:107",
+     "has": "widget.render(area, self.buffer)"
+    },
+    {
+     "from": "Core frame renderer",
+     "to": "Crossterm backend",
+     "kind": "chiama",
+     "data": "Changed cells",
+     "cite": "ratatui-core/src/terminal/buffers.rs:107",
+     "has": "self.backend.draw(updates)"
+    },
+    {
+     "from": "Crossterm backend",
+     "to": "Interactive terminal",
+     "kind": "scrive",
+     "data": "Terminal cell text and formatting",
+     "cite": "ratatui-crossterm/src/lib.rs:284",
+     "has": "Print(cell.symbol())"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Terminal user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Moves by day, week or month, and changes style, first day of the week and week numbers."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Interactive terminal",
+     "what": "Shows the year of the selected date with its events."
+    }
+   ]
+  },
+  {
+   "name": "Test a widget without a terminal",
+   "area": "esercizio",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Contributor",
+    "Workspace task runner",
+    "Local cargo and maintenance commands",
+    "Rendering integration tests",
+    "Core frame renderer",
+    "In-memory test backend"
+   ],
+   "arrows": [
+    {
+     "from": "Contributor",
+     "to": "Workspace task runner",
+     "kind": "attiva",
+     "data": "Task name",
+     "cite": "CONTRIBUTING.md:116",
+     "has": "cargo xtask test"
+    },
+    {
+     "from": "Workspace task runner",
+     "to": "Local cargo and maintenance commands",
+     "kind": "attiva",
+     "data": "Library tests, then each backend, then documentation tests",
+     "cite": "xtask/src/commands.rs:189",
+     "has": "\"test\""
+    },
+    {
+     "from": "Local cargo and maintenance commands",
+     "to": "Rendering integration tests",
+     "kind": "attiva",
+     "data": "All targets of the published crates",
+     "cite": "xtask/src/commands.rs:191",
+     "has": "\"--all-targets\""
+    },
+    {
+     "from": "Rendering integration tests",
+     "to": "Core frame renderer",
+     "kind": "chiama",
+     "data": "Terminal on an in-memory screen and a frame to draw",
+     "cite": "ratatui/tests/widgets_block.rs:17",
+     "has": ".draw(|frame| frame.render_widget(block"
+    },
+    {
+     "from": "Core frame renderer",
+     "to": "In-memory test backend",
+     "kind": "chiama",
+     "data": "Changed cells",
+     "cite": "ratatui-core/src/terminal/buffers.rs:107",
+     "has": "self.backend.draw(updates)"
+    },
+    {
+     "from": "Rendering integration tests",
+     "to": "In-memory test backend",
+     "kind": "chiama",
+     "data": "Expected buffer",
+     "cite": "ratatui/tests/widgets_block.rs:34",
+     "has": "assert_buffer(&expected)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Contributor",
+     "kind": "comando",
+     "what": "Runs cargo xtask test."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Rendering integration tests",
+     "what": "Pass, or panic with the difference between the two buffers."
+    }
+   ]
+  },
+  {
+   "name": "Run the workspace checks before a pull request",
+   "area": "esercizio",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Contributor",
+    "Workspace task runner",
+    "Local cargo and maintenance commands"
+   ],
+   "arrows": [
+    {
+     "from": "Contributor",
+     "to": "Workspace task runner",
+     "kind": "attiva",
+     "data": "Task name",
+     "cite": "CONTRIBUTING.md:107",
+     "has": "cargo xtask ci"
+    },
+    {
+     "from": "Workspace task runner",
+     "to": "Workspace task runner",
+     "kind": "trasforma",
+     "data": "Task into lint, build and test steps",
+     "cite": "xtask/src/commands.rs:127",
+     "has": "lint()?"
+    },
+    {
+     "from": "Workspace task runner",
+     "to": "Local cargo and maintenance commands",
+     "kind": "attiva",
+     "data": "Cargo command of each step",
+     "cite": "xtask/src/main.rs:78",
+     "has": "cmd(\"cargo\", args)"
+    },
+    {
+     "from": "Local cargo and maintenance commands",
+     "to": "Workspace task runner",
+     "kind": "trasferisce",
+     "data": "Exit status, logged again when it is a failure",
+     "cite": "xtask/src/main.rs:104",
+     "has": "self.run().inspect_err("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Contributor",
+     "kind": "comando",
+     "what": "Runs cargo xtask ci."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Workspace task runner",
+     "what": "Ends with an error at the first step that fails. Markdown lint only warns."
+    }
+   ]
+  },
+  {
+   "name": "Regenerate the crate README files",
+   "area": "esercizio",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Contributor",
+    "Workspace task runner",
+    "Local cargo and maintenance commands",
+    "Crate README files"
+   ],
+   "arrows": [
+    {
+     "from": "Contributor",
+     "to": "Workspace task runner",
+     "kind": "attiva",
+     "data": "Task readme",
+     "cite": "xtask/src/commands.rs:54",
+     "has": "Readme(Readme)"
+    },
+    {
+     "from": "Workspace task runner",
+     "to": "Local cargo and maintenance commands",
+     "kind": "attiva",
+     "data": "cargo rdme for each of eight crates",
+     "cite": "xtask/src/commands/rdme.rs:34",
+     "has": "\"rdme\", \"--workspace-project\", package"
+    },
+    {
+     "from": "Local cargo and maintenance commands",
+     "to": "Crate README files",
+     "kind": "scrive",
+     "data": "Crate documentation as Markdown",
+     "cite": "xtask/src/commands/rdme.rs:13",
+     "has": "should have their README.md generated from the source code"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Contributor",
+     "kind": "comando",
+     "what": "Runs cargo xtask readme. CI runs it with --check."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Crate README files",
+     "what": "Hold the current crate documentation."
     }
    ]
   },
@@ -295,33 +2601,1036 @@
    "name": "Run library tests in CI",
    "area": "esercizio",
    "types": [
-    "operativo"
+    "devops"
    ],
    "nodes": [
     "Github Actions",
-    "Workspace test tasks"
-   ],
-   "entries": [
-    {
-     "node": "Github Actions",
-     "kind": "comando",
-     "what": "A repository event starts the library test job."
-    }
+    "CI workflow",
+    "Workspace task runner",
+    "Local cargo and maintenance commands"
    ],
    "arrows": [
     {
      "from": "Github Actions",
-     "to": "Workspace test tasks",
+     "to": "CI workflow",
      "kind": "attiva",
+     "data": "Push to main, pull request to main or manual run",
+     "cite": ".github/workflows/ci.yml:10",
+     "has": "push:"
+    },
+    {
+     "from": "CI workflow",
+     "to": "Workspace task runner",
+     "kind": "chiama",
      "data": "Cargo xtask test-libs",
      "cite": ".github/workflows/ci.yml:288",
      "has": "cargo xtask test-libs"
+    },
+    {
+     "from": "CI workflow",
+     "to": "Workspace task runner",
+     "kind": "chiama",
+     "data": "Documentation tests",
+     "cite": ".github/workflows/ci.yml:266",
+     "has": "cargo xtask test-docs"
+    },
+    {
+     "from": "CI workflow",
+     "to": "Workspace task runner",
+     "kind": "chiama",
+     "data": "Tests of each backend on Linux, Windows and macOS, without termion on Windows",
+     "cite": ".github/workflows/ci.yml:311",
+     "has": "cargo xtask test-backend"
+    },
+    {
+     "from": "Workspace task runner",
+     "to": "Local cargo and maintenance commands",
+     "kind": "attiva",
+     "data": "Library tests with cargo hack, and Crossterm 0.28 and 0.29 apart",
+     "cite": "xtask/src/commands.rs:184",
+     "has": "run_cargo(vec!["
+    },
+    {
+     "from": "Workspace task runner",
+     "to": "Local cargo and maintenance commands",
+     "kind": "attiva",
+     "data": "Backend tests with and without the layout cache",
+     "cite": "xtask/src/commands/backend.rs:62",
+     "has": "run_cargo(vec!["
+    },
+    {
+     "from": "CI workflow",
+     "to": "CI workflow",
+     "kind": "trasforma",
+     "data": "Results of all jobs into one required result",
+     "cite": ".github/workflows/ci.yml:344",
+     "has": "test \"$HAS_FAILED_JOB\" = \"false\""
+    }
+   ],
+   "entries": [
+    {
+     "node": "Github Actions",
+     "kind": "evento del repository",
+     "what": "A push or pull request targets main."
+    },
+    {
+     "node": "Github Actions",
+     "kind": "comando",
+     "what": "A maintainer dispatches the workflow manually."
     }
    ],
    "effects": [
     {
-     "node": "Workspace test tasks",
-     "what": "Runs the stable toolchain library checks."
+     "node": "CI workflow",
+     "what": "The required job fails when a test job fails."
+    }
+   ]
+  },
+  {
+   "name": "Check that the crates compile on every target",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Github Actions",
+    "CI workflow",
+    "Workspace task runner",
+    "Local cargo and maintenance commands"
+   ],
+   "arrows": [
+    {
+     "from": "Github Actions",
+     "to": "CI workflow",
+     "kind": "attiva",
+     "data": "Push to main, pull request to main or manual run",
+     "cite": ".github/workflows/ci.yml:10",
+     "has": "push:"
+    },
+    {
+     "from": "CI workflow",
+     "to": "Workspace task runner",
+     "kind": "chiama",
+     "data": "All features on three systems, with Rust 1.88.0 and stable",
+     "cite": ".github/workflows/ci.yml:160",
+     "has": "cargo xtask check --all-features"
+    },
+    {
+     "from": "Workspace task runner",
+     "to": "Local cargo and maintenance commands",
+     "kind": "attiva",
+     "data": "Cargo check of the workspace",
+     "cite": "xtask/src/main.rs:78",
+     "has": "cmd(\"cargo\", args)"
+    },
+    {
+     "from": "CI workflow",
+     "to": "Local cargo and maintenance commands",
+     "kind": "attiva",
+     "data": "Lowest declared versions of the dependencies",
+     "cite": ".github/workflows/ci.yml:179",
+     "has": "cargo minimal-versions check"
+    },
+    {
+     "from": "CI workflow",
+     "to": "Local cargo and maintenance commands",
+     "kind": "attiva",
+     "data": "Build without the standard library",
+     "cite": ".github/workflows/ci.yml:198",
+     "has": "cargo build --target x86_64-unknown-none"
+    },
+    {
+     "from": "CI workflow",
+     "to": "Local cargo and maintenance commands",
+     "kind": "attiva",
+     "data": "Check for processors without atomic pointers",
+     "cite": ".github/workflows/ci.yml:205",
+     "has": "cargo check --target thumbv6m-none-eabi"
+    },
+    {
+     "from": "CI workflow",
+     "to": "CI workflow",
+     "kind": "trasforma",
+     "data": "Results of all jobs into one required result",
+     "cite": ".github/workflows/ci.yml:344",
+     "has": "test \"$HAS_FAILED_JOB\" = \"false\""
+    }
+   ],
+   "entries": [
+    {
+     "node": "Github Actions",
+     "kind": "evento del repository",
+     "what": "A push or pull request targets main."
+    },
+    {
+     "node": "Github Actions",
+     "kind": "comando",
+     "what": "A maintainer dispatches the workflow manually."
+    }
+   ],
+   "effects": [
+    {
+     "node": "CI workflow",
+     "what": "The required job fails when a build or check job fails."
+    }
+   ]
+  },
+  {
+   "name": "Check the style and documentation of a change",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Github Actions",
+    "CI workflow",
+    "Workspace task runner",
+    "Local cargo and maintenance commands"
+   ],
+   "arrows": [
+    {
+     "from": "Github Actions",
+     "to": "CI workflow",
+     "kind": "attiva",
+     "data": "Push to main, pull request to main or manual run",
+     "cite": ".github/workflows/ci.yml:10",
+     "has": "push:"
+    },
+    {
+     "from": "CI workflow",
+     "to": "Workspace task runner",
+     "kind": "chiama",
+     "data": "Format check with nightly rustfmt and tombi",
+     "cite": ".github/workflows/ci.yml:43",
+     "has": "cargo xtask format --check"
+    },
+    {
+     "from": "CI workflow",
+     "to": "Workspace task runner",
+     "kind": "chiama",
+     "data": "Clippy with warnings as errors",
+     "cite": ".github/workflows/ci.yml:101",
+     "has": "cargo xtask clippy"
+    },
+    {
+     "from": "CI workflow",
+     "to": "Workspace task runner",
+     "kind": "chiama",
+     "data": "Unused dependencies",
+     "cite": ".github/workflows/ci.yml:86",
+     "has": "cargo xtask udeps"
+    },
+    {
+     "from": "CI workflow",
+     "to": "Workspace task runner",
+     "kind": "chiama",
+     "data": "README files equal to the crate documentation",
+     "cite": ".github/workflows/ci.yml:225",
+     "has": "cargo xtask readme --check"
+    },
+    {
+     "from": "CI workflow",
+     "to": "Workspace task runner",
+     "kind": "chiama",
+     "data": "Documentation as docs.rs builds it",
+     "cite": ".github/workflows/ci.yml:248",
+     "has": "cargo xtask docs"
+    },
+    {
+     "from": "Workspace task runner",
+     "to": "Local cargo and maintenance commands",
+     "kind": "attiva",
+     "data": "Cargo subcommand on the selected toolchain",
+     "cite": "xtask/src/main.rs:86",
+     "has": "cmd(\"cargo\", args)"
+    },
+    {
+     "from": "CI workflow",
+     "to": "CI workflow",
+     "kind": "trasforma",
+     "data": "Results of all jobs, with typos, markdownlint and machete, into one required result",
+     "cite": ".github/workflows/ci.yml:344",
+     "has": "test \"$HAS_FAILED_JOB\" = \"false\""
+    }
+   ],
+   "entries": [
+    {
+     "node": "Github Actions",
+     "kind": "evento del repository",
+     "what": "A push or pull request targets main."
+    },
+    {
+     "node": "Github Actions",
+     "kind": "comando",
+     "what": "A maintainer dispatches the workflow manually."
+    }
+   ],
+   "effects": [
+    {
+     "node": "CI workflow",
+     "what": "The required job fails when a style or documentation job fails."
+    }
+   ]
+  },
+  {
+   "name": "Publish test coverage to Codecov",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Github Actions",
+    "CI workflow",
+    "Workspace task runner",
+    "Local cargo and maintenance commands",
+    "Coverage report file",
+    "Codecov"
+   ],
+   "arrows": [
+    {
+     "from": "Github Actions",
+     "to": "CI workflow",
+     "kind": "attiva",
+     "data": "Push to main, pull request to main or manual run",
+     "cite": ".github/workflows/ci.yml:10",
+     "has": "push:"
+    },
+    {
+     "from": "CI workflow",
+     "to": "Workspace task runner",
+     "kind": "chiama",
+     "data": "Coverage task",
+     "cite": ".github/workflows/ci.yml:134",
+     "has": "cargo xtask coverage"
+    },
+    {
+     "from": "Workspace task runner",
+     "to": "Local cargo and maintenance commands",
+     "kind": "attiva",
+     "data": "Instrumented tests and LCOV report",
+     "cite": "xtask/src/commands/coverage.rs:34",
+     "has": "run_cargo(vec!["
+    },
+    {
+     "from": "Local cargo and maintenance commands",
+     "to": "Coverage report file",
+     "kind": "scrive",
+     "data": "Coverage in LCOV format",
+     "cite": "xtask/src/commands/coverage.rs:39",
+     "has": "target/lcov.info"
+    },
+    {
+     "from": "Coverage report file",
+     "to": "CI workflow",
+     "kind": "legge",
+     "data": "Report found by the upload action",
+     "cite": ".github/workflows/ci.yml:135",
+     "has": "codecov/codecov-action"
+    },
+    {
+     "from": "CI workflow",
+     "to": "Codecov",
+     "kind": "invia",
+     "data": "Coverage report with the repository token",
+     "cite": ".github/workflows/ci.yml:137",
+     "has": "CODECOV_TOKEN"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Github Actions",
+     "kind": "evento del repository",
+     "what": "A push or pull request targets main."
+    },
+    {
+     "node": "Github Actions",
+     "kind": "comando",
+     "what": "A maintainer dispatches the workflow manually."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Codecov",
+     "what": "Receives the coverage of the run. A failed upload fails the job."
+    }
+   ]
+  },
+  {
+   "name": "Record the animations of the examples",
+   "area": "esercizio",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Maintainer",
+    "Example recording script",
+    "Local cargo and maintenance commands",
+    "Example animation files",
+    "GitHub"
+   ],
+   "arrows": [
+    {
+     "from": "Maintainer",
+     "to": "Example recording script",
+     "kind": "attiva",
+     "data": "Recording script and its tapes",
+     "cite": "examples/vhs/generate.bash:3",
+     "has": "generate the images for the examples README"
+    },
+    {
+     "from": "Example recording script",
+     "to": "Local cargo and maintenance commands",
+     "kind": "attiva",
+     "data": "Build of each example",
+     "cite": "examples/vhs/generate.bash:27",
+     "has": "cargo build -p \"$app\""
+    },
+    {
+     "from": "Example recording script",
+     "to": "Local cargo and maintenance commands",
+     "kind": "attiva",
+     "data": "Each tape",
+     "cite": "examples/vhs/generate.bash:33",
+     "has": "vhs \"$tape_path\""
+    },
+    {
+     "from": "Local cargo and maintenance commands",
+     "to": "Example animation files",
+     "kind": "scrive",
+     "data": "Recording of the terminal session",
+     "cite": "examples/vhs/tracing.tape:3",
+     "has": "Output \"target/tracing.gif\""
+    },
+    {
+     "from": "Example animation files",
+     "to": "Example recording script",
+     "kind": "legge",
+     "data": "Animations to commit to the branch images",
+     "cite": "examples/vhs/generate.bash:40",
+     "has": "target/*.gif"
+    },
+    {
+     "from": "Example recording script",
+     "to": "GitHub",
+     "kind": "invia",
+     "data": "Pull request with the images",
+     "cite": "examples/vhs/generate.bash:43",
+     "has": "gh pr create"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Maintainer",
+     "kind": "comando",
+     "what": "Runs the recording script by hand."
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "what": "Has a pull request with the new animations."
+    }
+   ]
+  },
+  {
+   "name": "Prepare a release pull request",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Maintainer",
+    "Github Actions",
+    "Release workflow",
+    "GitHub"
+   ],
+   "arrows": [
+    {
+     "from": "Maintainer",
+     "to": "Github Actions",
+     "kind": "attiva",
+     "data": "Manual run on main",
+     "cite": "RELEASE.md:32",
+     "has": "gh workflow run release-plz.yml --ref main"
+    },
+    {
+     "from": "Github Actions",
+     "to": "Release workflow",
+     "kind": "attiva",
+     "data": "Dispatch event",
+     "cite": ".github/workflows/release-plz.yml:12",
+     "has": "workflow_dispatch:"
+    },
+    {
+     "from": "GitHub",
+     "to": "Release workflow",
+     "kind": "legge",
+     "data": "Full commit history",
+     "cite": ".github/workflows/release-plz.yml:61",
+     "has": "fetch-depth: 0"
+    },
+    {
+     "from": "Release workflow",
+     "to": "Release workflow",
+     "kind": "trasforma",
+     "data": "Conventional commits into a changelog",
+     "cite": "release-plz.toml:3",
+     "has": "changelog_config = \"cliff.toml\""
+    },
+    {
+     "from": "Release workflow",
+     "to": "GitHub",
+     "kind": "invia",
+     "data": "Release pull request, opened or updated",
+     "cite": ".github/workflows/release-plz.yml:70",
+     "has": "command: release-pr"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Maintainer",
+     "kind": "comando",
+     "what": "Runs the Release-plz workflow manually on main."
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "what": "Has a pull request with the new versions and the changelog."
+    }
+   ]
+  },
+  {
+   "name": "Publish the crates and the GitHub release",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Maintainer",
+    "GitHub",
+    "Github Actions",
+    "Release workflow",
+    "crates.io"
+   ],
+   "arrows": [
+    {
+     "from": "Maintainer",
+     "to": "GitHub",
+     "kind": "attiva",
+     "data": "Merge of the release pull request",
+     "cite": "RELEASE.md:36",
+     "has": "Merging that release PR into `main`"
+    },
+    {
+     "from": "GitHub",
+     "to": "Github Actions",
+     "kind": "attiva",
+     "data": "Push to main",
+     "cite": ".github/workflows/release-plz.yml:8",
+     "has": "push:"
+    },
+    {
+     "from": "Github Actions",
+     "to": "Release workflow",
+     "kind": "attiva",
+     "data": "Release job in the environment release",
+     "cite": ".github/workflows/release-plz.yml:18",
+     "has": "environment: release"
+    },
+    {
+     "from": "Release workflow",
+     "to": "crates.io",
+     "kind": "chiama",
+     "data": "Identity of the workflow",
+     "cite": ".github/workflows/release-plz.yml:35",
+     "has": "rust-lang/crates-io-auth-action"
+    },
+    {
+     "from": "crates.io",
+     "to": "Release workflow",
+     "kind": "trasferisce",
+     "data": "Temporary publication token",
+     "cite": ".github/workflows/release-plz.yml:43",
+     "has": "steps.auth.outputs.token"
+    },
+    {
+     "from": "Release workflow",
+     "to": "crates.io",
+     "kind": "invia",
+     "data": "Packages of the unpublished versions",
+     "cite": ".github/workflows/release-plz.yml:40",
+     "has": "command: release"
+    },
+    {
+     "from": "Release workflow",
+     "to": "GitHub",
+     "kind": "scrive",
+     "data": "Tags and GitHub release with the changelog",
+     "cite": "release-plz.toml:7",
+     "has": "git_release_body"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Maintainer",
+     "kind": "evento del repository",
+     "what": "Merges the release pull request into main."
+    }
+   ],
+   "effects": [
+    {
+     "node": "crates.io",
+     "what": "Has the new versions of the crates."
+    },
+    {
+     "node": "GitHub",
+     "what": "Has the tags and a release with the changelog."
+    }
+   ]
+  },
+  {
+   "name": "Report daily check failures as issues",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Github Actions",
+    "Daily checks workflow",
+    "Workspace task runner",
+    "Local cargo and maintenance commands",
+    "RustSec Advisory Database",
+    "GitHub"
+   ],
+   "arrows": [
+    {
+     "from": "Github Actions",
+     "to": "Daily checks workflow",
+     "kind": "attiva",
+     "data": "Schedule or manual run",
+     "cite": ".github/workflows/daily.yml:6",
+     "has": "cron: \"30 6 * * *\""
+    },
+    {
+     "from": "Daily checks workflow",
+     "to": "Workspace task runner",
+     "kind": "chiama",
+     "data": "Clippy on beta Rust",
+     "cite": ".github/workflows/daily.yml:32",
+     "has": "cargo xtask clippy"
+    },
+    {
+     "from": "Workspace task runner",
+     "to": "Local cargo and maintenance commands",
+     "kind": "attiva",
+     "data": "Clippy with warnings as errors",
+     "cite": "xtask/src/commands/clippy.rs:63",
+     "has": "run_cargo(command)"
+    },
+    {
+     "from": "Daily checks workflow",
+     "to": "Local cargo and maintenance commands",
+     "kind": "attiva",
+     "data": "Tests on beta Rust, without ratatui-macros",
+     "cite": ".github/workflows/daily.yml:35",
+     "has": "cargo test --workspace --exclude ratatui-macros"
+    },
+    {
+     "from": "RustSec Advisory Database",
+     "to": "Daily checks workflow",
+     "kind": "legge",
+     "data": "Current advisories",
+     "cite": ".github/workflows/daily.yml:50",
+     "has": "command: check advisories"
+    },
+    {
+     "from": "Daily checks workflow",
+     "to": "Daily checks workflow",
+     "kind": "trasforma",
+     "data": "Dependencies into known security advisories",
+     "cite": ".github/workflows/daily.yml:50",
+     "has": "command: check advisories"
+    },
+    {
+     "from": "GitHub",
+     "to": "Daily checks workflow",
+     "kind": "legge",
+     "data": "Open issue of the check",
+     "cite": ".github/workflows/daily.yml:79",
+     "has": "gh issue list"
+    },
+    {
+     "from": "Daily checks workflow",
+     "to": "GitHub",
+     "kind": "scrive",
+     "data": "New issue at the first failure",
+     "cite": ".github/workflows/daily.yml:86",
+     "has": "gh issue create"
+    },
+    {
+     "from": "Daily checks workflow",
+     "to": "GitHub",
+     "kind": "scrive",
+     "data": "Latest failed run in the open issue",
+     "cite": ".github/workflows/daily.yml:84",
+     "has": "gh issue edit"
+    },
+    {
+     "from": "Daily checks workflow",
+     "to": "GitHub",
+     "kind": "scrive",
+     "data": "Issue closed when the check passes",
+     "cite": ".github/workflows/daily.yml:82",
+     "has": "gh issue close"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Github Actions",
+     "kind": "orario",
+     "what": "Every day at 06:30 UTC."
+    },
+    {
+     "node": "Github Actions",
+     "kind": "comando",
+     "what": "A maintainer dispatches the workflow manually."
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "what": "Has one open issue for each failing check, closed when the check passes again."
+    }
+   ]
+  },
+  {
+   "name": "Check the title of a pull request",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Github Actions",
+    "Pull request rules workflow",
+    "GitHub"
+   ],
+   "arrows": [
+    {
+     "from": "Github Actions",
+     "to": "Pull request rules workflow",
+     "kind": "attiva",
+     "data": "Pull request event",
+     "cite": ".github/workflows/check-pr.yml:13",
+     "has": "- opened"
+    },
+    {
+     "from": "Pull request rules workflow",
+     "to": "Pull request rules workflow",
+     "kind": "trasforma",
+     "data": "Title into a conventional commit result",
+     "cite": ".github/workflows/check-pr.yml:27",
+     "has": "amannn/action-semantic-pull-request"
+    },
+    {
+     "from": "Pull request rules workflow",
+     "to": "GitHub",
+     "kind": "scrive",
+     "data": "Comment with the error",
+     "cite": ".github/workflows/check-pr.yml:32",
+     "has": "marocchino/sticky-pull-request-comment"
+    },
+    {
+     "from": "Pull request rules workflow",
+     "to": "GitHub",
+     "kind": "scrive",
+     "data": "Removal of the comment",
+     "cite": ".github/workflows/check-pr.yml:50",
+     "has": "delete: true"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Github Actions",
+     "kind": "evento del repository",
+     "what": "A pull request is opened, edited, updated or labelled."
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "what": "Has a comment that explains the required title, removed when the title is right."
+    }
+   ]
+  },
+  {
+   "name": "Label a breaking change",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Github Actions",
+    "Pull request rules workflow",
+    "GitHub"
+   ],
+   "arrows": [
+    {
+     "from": "Github Actions",
+     "to": "Pull request rules workflow",
+     "kind": "attiva",
+     "data": "Pull request event",
+     "cite": ".github/workflows/check-pr.yml:13",
+     "has": "- opened"
+    },
+    {
+     "from": "Pull request rules workflow",
+     "to": "Pull request rules workflow",
+     "kind": "trasforma",
+     "data": "Exclamation mark in the title into a breaking change",
+     "cite": ".github/workflows/check-pr.yml:66",
+     "has": "grep -qE \"$pattern\""
+    },
+    {
+     "from": "Pull request rules workflow",
+     "to": "GitHub",
+     "kind": "scrive",
+     "data": "Label of the pull request",
+     "cite": ".github/workflows/check-pr.yml:77",
+     "has": "github.rest.issues.addLabels("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Github Actions",
+     "kind": "evento del repository",
+     "what": "A pull request is opened, edited, updated or labelled."
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "what": "Has the label Type: Breaking Change on the pull request."
+    }
+   ]
+  },
+  {
+   "name": "Block a pull request labelled do not merge",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Github Actions",
+    "Pull request rules workflow"
+   ],
+   "arrows": [
+    {
+     "from": "Github Actions",
+     "to": "Pull request rules workflow",
+     "kind": "attiva",
+     "data": "Label event",
+     "cite": ".github/workflows/check-pr.yml:16",
+     "has": "- labeled"
+    },
+    {
+     "from": "Pull request rules workflow",
+     "to": "Pull request rules workflow",
+     "kind": "trasforma",
+     "data": "Label do not merge into a failed job",
+     "cite": ".github/workflows/check-pr.yml:93",
+     "has": "exit 1"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Github Actions",
+     "kind": "evento del repository",
+     "what": "A label is added to the pull request."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Pull request rules workflow",
+     "what": "Fails the job Prevent Merging."
+    }
+   ]
+  },
+  {
+   "name": "Check the dependencies of a pull request",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Github Actions",
+    "Dependency policy check",
+    "RustSec Advisory Database"
+   ],
+   "arrows": [
+    {
+     "from": "Github Actions",
+     "to": "Dependency policy check",
+     "kind": "attiva",
+     "data": "Pull request that touches the dependency files",
+     "cite": ".github/workflows/check-dependencies.yml:11",
+     "has": "pull_request:"
+    },
+    {
+     "from": "RustSec Advisory Database",
+     "to": "Dependency policy check",
+     "kind": "legge",
+     "data": "Advisories of the locked crates",
+     "cite": ".github/workflows/check-dependencies.yml:37",
+     "has": "- advisories"
+    },
+    {
+     "from": "Dependency policy check",
+     "to": "Dependency policy check",
+     "kind": "trasforma",
+     "data": "Dependency graph and policy into a result",
+     "cite": ".github/workflows/check-dependencies.yml:47",
+     "has": "--config .config/deny.toml"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Github Actions",
+     "kind": "evento del repository",
+     "what": "A pull request to main changes a manifest, the lockfile or the policy."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Dependency policy check",
+     "what": "Fails on an advisory, licence, banned crate or source that the policy refuses. It does not block the merge."
+    }
+   ]
+  },
+  {
+   "name": "Detect breaking API changes in a pull request",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Github Actions",
+    "Semver check workflow"
+   ],
+   "arrows": [
+    {
+     "from": "Github Actions",
+     "to": "Semver check workflow",
+     "kind": "attiva",
+     "data": "Pull request event",
+     "cite": ".github/workflows/check-semver.yml:8",
+     "has": "pull_request:"
+    },
+    {
+     "from": "Semver check workflow",
+     "to": "Semver check workflow",
+     "kind": "trasforma",
+     "data": "Public API into a semantic versioning result",
+     "cite": ".github/workflows/check-semver.yml:22",
+     "has": "obi1kenobi/cargo-semver-checks-action"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Github Actions",
+     "kind": "evento del repository",
+     "what": "A pull request targets main."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Semver check workflow",
+     "what": "Fails when the public API breaks the declared version."
+    }
+   ]
+  },
+  {
+   "name": "Scan the workflows for security problems",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Github Actions",
+    "Workflow security scan"
+   ],
+   "arrows": [
+    {
+     "from": "Github Actions",
+     "to": "Workflow security scan",
+     "kind": "attiva",
+     "data": "Push or pull request event",
+     "cite": ".github/workflows/zizmor.yml:8",
+     "has": "pull_request:"
+    },
+    {
+     "from": "Workflow security scan",
+     "to": "Workflow security scan",
+     "kind": "trasforma",
+     "data": "Workflow files into findings",
+     "cite": ".github/workflows/zizmor.yml:26",
+     "has": "zizmorcore/zizmor-action"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Github Actions",
+     "kind": "evento del repository",
+     "what": "A push to main or any pull request."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Workflow security scan",
+     "what": "Reports the findings of the scan."
+    }
+   ]
+  },
+  {
+   "name": "Propose weekly dependency updates",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Dependency update rules",
+    "Dependabot",
+    "GitHub"
+   ],
+   "arrows": [
+    {
+     "from": "Dependency update rules",
+     "to": "Dependabot",
+     "kind": "legge",
+     "data": "Ecosystems, groups and limits",
+     "cite": ".github/dependabot.yml:12",
+     "has": "interval: \"weekly\""
+    },
+    {
+     "from": "Dependabot",
+     "to": "GitHub",
+     "kind": "invia",
+     "data": "Grouped update pull requests",
+     "cite": ".github/dependabot.yml:23",
+     "has": "open-pull-requests-limit: 3"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Dependabot",
+     "kind": "orario",
+     "what": "Every week, for Cargo and for the actions."
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "what": "Has at most three open update pull requests for each of the two ecosystems."
     }
    ]
   }
@@ -345,7 +3654,7 @@
   },
   {
    "name": "integrazioni esterne",
-   "present": false
+   "present": true
   },
   {
    "name": "comunicazioni",
@@ -390,12 +3699,117 @@
    "name": "xtask",
    "path": "xtask",
    "manifest": "xtask/Cargo.toml"
+  },
+  {
+   "name": "ratatui-calendar",
+   "path": "ratatui-calendar",
+   "manifest": "ratatui-calendar/Cargo.toml"
+  },
+  {
+   "name": "ratatui-macros",
+   "path": "ratatui-macros",
+   "manifest": "ratatui-macros/Cargo.toml"
+  },
+  {
+   "name": "ratatui-termion",
+   "path": "ratatui-termion",
+   "manifest": "ratatui-termion/Cargo.toml"
+  },
+  {
+   "name": "ratatui-termina",
+   "path": "ratatui-termina",
+   "manifest": "ratatui-termina/Cargo.toml"
+  },
+  {
+   "name": "ratatui-termwiz",
+   "path": "ratatui-termwiz",
+   "manifest": "ratatui-termwiz/Cargo.toml"
+  },
+  {
+   "name": "async-github",
+   "path": "examples/apps/async-github",
+   "manifest": "examples/apps/async-github/Cargo.toml"
+  },
+  {
+   "name": "custom-widget",
+   "path": "examples/apps/custom-widget",
+   "manifest": "examples/apps/custom-widget/Cargo.toml"
+  },
+  {
+   "name": "demo",
+   "path": "examples/apps/demo",
+   "manifest": "examples/apps/demo/Cargo.toml"
+  },
+  {
+   "name": "inline",
+   "path": "examples/apps/inline",
+   "manifest": "examples/apps/inline/Cargo.toml"
+  },
+  {
+   "name": "inline-resizable",
+   "path": "examples/apps/inline-resizable",
+   "manifest": "examples/apps/inline-resizable/Cargo.toml"
+  },
+  {
+   "name": "input-form",
+   "path": "examples/apps/input-form",
+   "manifest": "examples/apps/input-form/Cargo.toml"
+  },
+  {
+   "name": "mouse-drawing",
+   "path": "examples/apps/mouse-drawing",
+   "manifest": "examples/apps/mouse-drawing/Cargo.toml"
+  },
+  {
+   "name": "panic",
+   "path": "examples/apps/panic",
+   "manifest": "examples/apps/panic/Cargo.toml"
+  },
+  {
+   "name": "table-detail-tea",
+   "path": "examples/apps/table-detail-tea",
+   "manifest": "examples/apps/table-detail-tea/Cargo.toml"
+  },
+  {
+   "name": "todo-list",
+   "path": "examples/apps/todo-list",
+   "manifest": "examples/apps/todo-list/Cargo.toml"
+  },
+  {
+   "name": "tracing",
+   "path": "examples/apps/tracing",
+   "manifest": "examples/apps/tracing/Cargo.toml"
+  },
+  {
+   "name": "user-input",
+   "path": "examples/apps/user-input",
+   "manifest": "examples/apps/user-input/Cargo.toml"
   }
  ],
  "gaps": [
   {
-   "what": "Representative Crossterm example",
-   "why": "Ratatui supports other backend crates and rendering examples. The map follows Hello World without imposing one application loop on library consumers."
+   "what": "Example programs without a flow of their own",
+   "why": "Of the 33 applications in examples/apps, 13 have a flow. The other 20 (advanced-widget-impl, canvas, chart, color-explorer, colors-rgb, constraint-explorer, constraints, demo2, flex, gauge, hyperlink, minimal, modifiers, popup, release-header, scrollbar, table, volatility-surface, weather, widget-ref-container) repeat the cycle of input, state and drawing with other widgets, and so do the 11 programs of examples/concepts/state and the examples kept in the crates. None of them opens a network connection or writes a file."
+  },
+  {
+   "what": "Applications that use the published crates",
+   "why": "Ratatui does not impose an application loop and its users keep their programs in their own repositories. The example programs stand for them."
+  },
+  {
+   "what": "Drawing on microcontrollers",
+   "why": "README.md:93 names Mousefood, a backend of another repository. Here CI only builds the crates for targets without the standard library (.github/workflows/ci.yml:198), and no program or backend for a device is included."
+  },
+  {
+   "what": "Documentation published on docs.rs",
+   "why": "docs.rs builds each version published on crates.io with the settings of the manifests (ratatui/Cargo.toml:16). No step of the repository calls it, so no flow shows it."
+  },
+  {
+   "what": "Where the findings of zizmor go",
+   "why": "The job may write security events (.github/workflows/zizmor.yml:18), but the workflow gives only the input strict-collection. Whether the action uploads the findings to GitHub code scanning depends on its own defaults, which are outside the repository."
+  },
+  {
+   "what": "Released version used by the semver check and by the release pull request",
+   "why": ".github/workflows/check-semver.yml:22 passes no baseline and .github/workflows/release-plz.yml:70 only names the command, so what the two actions read from crates.io is decided in their own code."
   }
  ]
 }

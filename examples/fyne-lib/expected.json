@@ -21,6 +21,14 @@
       "language": "C"
     },
     {
+      "path": "internal/driver/mobile/app/GoNativeActivity.java",
+      "language": "Java"
+    },
+    {
+      "path": "internal/painter/gl/shaders/arc.frag",
+      "language": "GLSL"
+    },
+    {
       "path": ".github/workflows/platform_tests.yml",
       "language": "YAML"
     },
@@ -55,7 +63,16 @@
         "container",
         "internal",
         "cmd",
-        "test"
+        "test",
+        "canvas",
+        "data",
+        "dialog",
+        "driver",
+        "lang",
+        "layout",
+        "storage",
+        "theme",
+        "tools"
       ],
       "depends_on": [],
       "config": {
@@ -70,9 +87,45 @@
           "no_glfw",
           "mobile",
           "wayland",
-          "migrated_fynedo"
+          "migrated_fynedo",
+          "test_web_driver",
+          "noos",
+          "tinygo",
+          "tamago",
+          "x11",
+          "gles",
+          "flatpak",
+          "no_native_menus",
+          "hints",
+          "accessibility",
+          "release",
+          "debug",
+          "no_metadata",
+          "no_emoji",
+          "no_animations",
+          "flakey",
+          "legacy",
+          "gendex"
         ]
       }
+    },
+    {
+      "name": "app",
+      "kind": "go-module",
+      "root": "cmd/fyne/internal/commands/testdata/short_module",
+      "manifest": "cmd/fyne/internal/commands/testdata/short_module/go.mod",
+      "source_roots": [],
+      "depends_on": [],
+      "config": {}
+    },
+    {
+      "name": "some/module/v2",
+      "kind": "go-module",
+      "root": "cmd/fyne/internal/commands/testdata/modules_app",
+      "manifest": "cmd/fyne/internal/commands/testdata/modules_app/go.mod",
+      "source_roots": [],
+      "depends_on": [],
+      "config": {}
     }
   ],
   "workspace": null,

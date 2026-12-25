@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "bakerydemo",
   "commit": "890285b95dcf980215ab9e9942d64ed2b47c48c3",
-  "made": "2026-11-29",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "tests",
@@ -1280,6 +1280,435 @@
       "what": "Install the PostgreSQL adapter when the database is enabled.",
       "in_daodan": "not measured",
       "shell": true
+    },
+    {
+      "kind": "checks",
+      "unit": "bakerydemo",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "lint:js",
+        "&&",
+        "npm",
+        "run",
+        "lint:css",
+        "&&",
+        "npm",
+        "run",
+        "lint:format"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:26",
+      "has": "npm run lint:js && npm run lint:css && npm run lint:format",
+      "what": "Checks the style of the JavaScript and the CSS and the format of the front-end files.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "bakerydemo",
+      "root": ".",
+      "argv": [
+        "eslint",
+        "--ext",
+        ".js",
+        "--report-unused-disable-directives",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:23",
+      "has": "eslint --ext .js --report-unused-disable-directives .",
+      "also_in": [
+        "Makefile:15"
+      ],
+      "what": "Lints the JavaScript files with ESLint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "bakerydemo",
+      "root": ".",
+      "argv": [
+        "stylelint",
+        "**/*.css"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:24",
+      "has": "stylelint **/*.css",
+      "also_in": [
+        "Makefile:14"
+      ],
+      "what": "Lints the CSS files with Stylelint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "bakerydemo",
+      "root": ".",
+      "argv": [
+        "prettier",
+        "--check",
+        "**/?(.)*.{css,js,json,yaml,yml}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:25",
+      "has": "prettier --check \\\"**/?(.)*.{css,js,json,yaml,yml}\\\"",
+      "also_in": [
+        "Makefile:16"
+      ],
+      "what": "Checks the format of the CSS, JavaScript, JSON and YAML files with Prettier.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "bakerydemo",
+      "root": ".",
+      "argv": [
+        "eslint",
+        "--ext",
+        ".js",
+        "--fix",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:20",
+      "has": "eslint --ext .js --fix .",
+      "also_in": [
+        "Makefile:27"
+      ],
+      "what": "Lints the JavaScript files with ESLint and fixes what it can.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "bakerydemo",
+      "root": ".",
+      "argv": [
+        "stylelint",
+        "--fix",
+        "**/*.css"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:21",
+      "has": "stylelint --fix **/*.css",
+      "what": "Lints the CSS files with Stylelint and fixes what it can.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "bakerydemo",
+      "root": ".",
+      "argv": [
+        "prettier",
+        "--write",
+        "**/?(.)*.{css,js,json,yaml,yml}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:22",
+      "has": "prettier --write \\\"**/?(.)*.{css,js,json,yaml,yml}\\\"",
+      "also_in": [
+        "Makefile:26"
+      ],
+      "what": "Formats the CSS, JavaScript, JSON and YAML files with Prettier.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": ".@pip",
+      "root": ".",
+      "argv": [
+        "make",
+        "lint-server"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:7",
+      "has": "lint-server:",
+      "also_in": [
+        ".github/workflows/ci.yml:19"
+      ],
+      "what": "Checks the format and the lint of the Python code with Ruff, and the HTML templates with curlylint and djhtml.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": ".@pip",
+      "root": ".",
+      "argv": [
+        "make",
+        "lint-client"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:13",
+      "has": "lint-client:",
+      "also_in": [
+        ".github/workflows/ci.yml:29"
+      ],
+      "what": "Runs the three lint scripts of the front end.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": ".@pip",
+      "root": ".",
+      "argv": [
+        "make",
+        "lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:18",
+      "has": "lint:",
+      "also_in": [
+        "CONTRIBUTING.md:24"
+      ],
+      "what": "Runs lint-server and lint-client.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": ".@pip",
+      "root": ".",
+      "argv": [
+        "make",
+        "format-server"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:20",
+      "has": "format-server:",
+      "what": "Formats the Python code and fixes its lint with Ruff, and indents the HTML templates with djhtml.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": ".@pip",
+      "root": ".",
+      "argv": [
+        "make",
+        "format-client"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:25",
+      "has": "format-client:",
+      "what": "Formats the front-end files with Prettier and fixes the JavaScript lint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": ".@pip",
+      "root": ".",
+      "argv": [
+        "make",
+        "format"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:29",
+      "has": "format:",
+      "also_in": [
+        "CONTRIBUTING.md:25"
+      ],
+      "what": "Runs format-server and format-client.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": ".@pip",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "j178/prek-action@v2"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:28",
+      "has": "j178/prek-action@v2",
+      "what": "Runs the hooks of .pre-commit-config.yaml on every file.",
+      "in_daodan": "not measured",
+      "note": "Some of the hooks rewrite the files."
+    },
+    {
+      "kind": "checks",
+      "unit": ".@pip",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "pre-commit",
+        "type": "https://github.com/pre-commit/pre-commit-hooks"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".pre-commit-config.yaml:5",
+      "has": "https://github.com/pre-commit/pre-commit-hooks",
+      "what": "The general hooks: large files, conflict marks, TOML syntax, ends of files and spaces at the ends of lines.",
+      "in_daodan": "not measured",
+      "note": "The hooks for the ends of files and lines rewrite the files."
+    },
+    {
+      "kind": "checks",
+      "unit": ".@pip",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "pre-commit",
+        "type": "https://github.com/astral-sh/ruff-pre-commit"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".pre-commit-config.yaml:13",
+      "has": "https://github.com/astral-sh/ruff-pre-commit",
+      "also_in": [
+        ".pre-commit-config.yaml:19",
+        ".pre-commit-config.yaml:26",
+        ".pre-commit-config.yaml:37",
+        ".pre-commit-config.yaml:45"
+      ],
+      "what": "The hooks that lint and format the staged files: Ruff for Python, Prettier, ESLint, Stylelint and djhtml.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": ".@pip",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "./manage.py",
+        "check"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:39",
+      "has": "uv run ./manage.py check",
+      "what": "Checks the settings and the models of the project with the system check of Django.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": ".@pip",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "./manage.py",
+        "makemigrations",
+        "--check",
+        "--noinput"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:40",
+      "has": "uv run ./manage.py makemigrations --check --noinput",
+      "what": "Fails when a model changed and its migration is missing.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": ".@pip",
+      "root": ".",
+      "argv": [
+        "git",
+        "push",
+        "--force",
+        "origin",
+        "nightly"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/nightly.yml:35",
+      "has": "git push --force origin nightly",
+      "what": "Pushes the branch nightly, with NIGHTLY turned on in heroku.yml, from which the nightly site is deployed.",
+      "in_daodan": "not measured",
+      "note": "It runs every night, at each push to main and by hand."
+    },
+    {
+      "kind": "prepares",
+      "unit": ".@pip",
+      "root": ".",
+      "argv": [
+        "prek",
+        "install"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CONTRIBUTING.md:31",
+      "has": "prek install",
+      "from_docs": true,
+      "what": "Installs the Git hooks that run the checks before each commit.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": ".@pip",
+      "root": ".",
+      "argv": [
+        "./manage.py",
+        "dumpdata",
+        "--natural-foreign",
+        "--indent",
+        "2",
+        "-e",
+        "auth.permission",
+        "-e",
+        "contenttypes",
+        "-e",
+        "wagtailcore.GroupCollectionPermission",
+        "-e",
+        "wagtailimages.rendition",
+        "-e",
+        "sessions",
+        "-e",
+        "wagtailsearch.indexentry",
+        "-e",
+        "wagtailsearch.sqliteftsindexentry",
+        "-e",
+        "wagtailcore.referenceindex",
+        "-e",
+        "wagtailcore.pagesubscription",
+        "-e",
+        "wagtailcore.workflowcontenttype",
+        "-e",
+        "wagtailadmin.editingsession",
+        ">",
+        "bakerydemo/base/fixtures/bakerydemo.json"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CONTRIBUTING.md:45",
+      "has": "./manage.py dumpdata --natural-foreign --indent 2 -e auth.permission -e contenttypes -e wagtailcore.GroupCollectionPermission -e wagtailimages.rendition -e sessions -e wagtailsearch.indexentry -e wagtailsearch.sqliteftsindexentry -e wagtailcore.referenceindex -e wagtailcore.pagesubscription -e wagtailcore.workflowcontenttype -e wagtailadmin.editingsession > bakerydemo/base/fixtures/bakerydemo.json",
+      "from_docs": true,
+      "what": "Writes the fixture with the demo data again from the local database; the next line formats it with Prettier.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "docker",
+        "compose",
+        "logs",
+        "-f"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "readme.md:109",
+      "has": "docker compose logs -f",
+      "from_docs": true,
+      "what": "Follows the logs of the containers.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -2247,7 +2676,7 @@
         "starts",
         "tests"
       ],
-      "read_in": "docker-compose.yml:4",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2257,7 +2686,7 @@
           "how": "literal"
         }
       ],
-      "what": "Name of the database the Postgres container of the compose file creates."
+      "what": "Name of the database the Postgres container of the compose file creates; the image reads it."
     },
     {
       "name": "POSTGRES_USER",
@@ -2267,7 +2696,7 @@
         "starts",
         "tests"
       ],
-      "read_in": "docker-compose.yml:5",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2277,7 +2706,7 @@
           "how": "literal"
         }
       ],
-      "what": "User the Postgres container of the compose file creates."
+      "what": "User the Postgres container of the compose file creates; the image reads it."
     },
     {
       "name": "POSTGRES_PASSWORD",
@@ -2287,7 +2716,7 @@
         "starts",
         "tests"
       ],
-      "read_in": "docker-compose.yml:6",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -2297,7 +2726,7 @@
           "how": "literal"
         }
       ],
-      "what": "Password of the user of the compose file's Postgres container."
+      "what": "Password of the user of the compose file's Postgres container; the image reads it."
     },
     {
       "name": "USE_POSTGRESQL",
@@ -2376,12 +2805,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": [
-        "readme.md:204",
-        "readme.md:206",
-        "readme.md:208",
-        "readme.md:210"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2408,12 +2832,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": [
-        "readme.md:204",
-        "readme.md:206",
-        "readme.md:208",
-        "readme.md:210"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2512,7 +2931,7 @@
         "at": "bakerydemo/base/tests/test_home_page.py:38"
       },
       "needed_for": [
-        "tests of ."
+        "Admin sign-in"
       ],
       "what": "The administrator the home page test creates and signs in with the test client, without going through the form.",
       "note": "The test signs in at bakerydemo/base/tests/test_home_page.py:41 and then creates a page through the admin (line 68)."
@@ -2547,9 +2966,7 @@
         "at": "bakerydemo/base/fixtures/bakerydemo.json:15074",
         "documented_in": "readme.md:239"
       },
-      "needed_for": [
-        "writing pages through the v3 API"
-      ],
+      "needed_for": [],
       "what": "Token of the v3 API of a demo user: the token rows are in the fixture and wagtail.api.v3 checks them.",
       "note": "The template .env.example and the documentation write the administrator's token for the external tool wagtail-cli; it is not copied here."
     },
@@ -2576,18 +2993,6 @@
     }
   ],
   "gaps": [
-    {
-      "class": "other_kind",
-      "unit": "bakerydemo",
-      "what": "Scripts of package.json that are none of the five kinds: lint:js, lint:css, lint:format, lint, fix:js, fix:css, format.",
-      "why": "They are lint and format (package.json:20-26)."
-    },
-    {
-      "class": "other_kind",
-      "unit": ".@pip",
-      "what": "Declared commands that are none of the five kinds: the Makefile targets lint-server, lint-client, lint, format-server, format-client, format; in the CI uv run make lint-server, make lint-client, the prek hooks, uv run ./manage.py check and uv run ./manage.py makemigrations --check --noinput; the nightly workflow that pushes the branch nightly; in the documentation prek install, dumpdata to regenerate the fixture and docker compose logs -f.",
-      "why": "They are lint, format, checks, release, data maintenance and log reading (Makefile:7-29, .github/workflows/ci.yml:19, :28, :29, :39 and :40, .github/workflows/nightly.yml:29, CONTRIBUTING.md:31 and :45, readme.md:109)."
-    },
     {
       "class": "no_ui_tests",
       "unit": ".@pip",
@@ -2653,6 +3058,11 @@
       "unit": ".@pip",
       "what": "Whether the local start needs collectstatic.",
       "why": "The base settings use ManifestStaticFilesStorage and the documentation does not have it run before runserver; AGENTS.md:32 reports manifest problems with the dev settings in the tests. Only a run can tell."
+    },
+    {
+      "what": "No declared debugger session",
+      "why": "Checked the tracked IDE launch profiles, task declarations, CI, startup instructions and debugger flags. No tracked command launches or attaches a debugger.",
+      "class": "no_debug"
     }
   ]
 }

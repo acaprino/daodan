@@ -183,7 +183,16 @@ def resolve(patterns) -> None:
         sys.exit(3)
     blind = os.environ.get("DAODAN_BLIND")
     if requested := os.environ.get("DAODAN_FILES"):
-        sys.path.insert(0, "../python-dotenv.whl")
+        # Resolve just this package from the verified wheel staged outside /work. Keep Python's isolated path.
+        from importlib.util import module_from_spec
+        from zipimport import zipimporter
+
+        spec = zipimporter(str(binary.with_name("python-dotenv.whl"))).find_spec("dotenv")
+        if spec is None or spec.loader is None:
+            sys.exit(4)
+        module = module_from_spec(spec)
+        sys.modules[spec.name] = module
+        spec.loader.exec_module(module)
         try:
             selection = json.loads(requested)
             chosen = {p: selected_file(files[p], keys, found[p]) for p, keys in selection.items()}

@@ -1,7 +1,7 @@
 """scip-python for Python: how it runs, and what its index leaves to the reader.
 
 `index` runs scip-python (npm, without install scripts, on Daodan's Node) exclusively inside Daodan's container
-(`NEEDS_CONTAINER = True`, `SandboxSession`, `container.run_in_container`, `IMAGE`), never on the host: without a
+(`NEEDS_CONTAINER = True`, `container.lease`, `container.run_in_container`, `IMAGE`), never on the host: without a
 container engine Python is `unavailable`, and nothing is downloaded.
 
 For each Python project it is given (`units`; the whole checkout when none is), preparation runs behind Daodan's
@@ -11,6 +11,10 @@ inert wheel-only virtualenv inside the container (`python_prep.py`: `--only-bina
 `sitecustomize` removed) from the manifests its unit states (`manifests`), on the Python the unit's folder states
 first (`python`) when available. When a caller hands an explicit prebuilt `environment`, its site-packages are
 carried into the container directly without running uv.
+
+The container has the memory `preparation.resources` gives, and Node's heap four fifths of it (`node.heap_mb`,
+through `NODE_OPTIONS`), as for the TypeScript and stylesheet indexers; no CPU count is passed. Past its heap Node
+aborts (exit 134, in the run's cause); past the container's limit the kernel kills it (`memory_limit_reached`).
 
 The container gets a `pyrightconfig.json` with the source roots the unit states (`source_roots`), else `src` where
 it holds a package, unless the project declares a Pyright configuration. A file outside every project has no
@@ -122,7 +126,6 @@ cd "/work/$3" || exit 70
 if [ -f {IN}/pyrightconfig.json ] && [ ! -e pyrightconfig.json ]; then
   cp {IN}/pyrightconfig.json . || exit 70
 fi
-export NODE_OPTIONS=--max-old-space-size=1536
 {T}/node/bin/node "$(readlink -f {T}/npm/bin/scip-python)" index . \
   --project-name "$1" --project-version "$2" --output {OUT}/index.scip --environment "$ENV_JSON"
 code=$?
@@ -635,8 +638,10 @@ def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, env
     """The scip-python index of each Python project of `units` (`root`: its folder from the checkout's root, ''
     for the root; `name`, else the one its `pyproject.toml` declares, else its folder's; `manifests` and
     `source_roots` as the pre-map states them), the whole checkout when none is given. Runs exclusively inside
-    Daodan's container (`SandboxSession`, `egress.preflight`), never on the host."""
-    from daodan.core import sandbox_factory
+    Daodan's container (`container.lease`, `egress.preflight`), never on the host."""
+    import contextlib
+    from daodan.core import container
+    from daodan.core import egress
     from daodan.core.indexers import runtime
     project_dir, work_dir = Path(project_dir).resolve(), Path(work_dir).resolve()
     work_dir.mkdir(parents=True, exist_ok=True)
@@ -647,21 +652,26 @@ def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, env
         return runtime.refused("scip-python", VERSION, error)
     declared_hosts = tuple(dict.fromkeys((declared or {}).get("hosts") or ()))
     runtime.clear(work_dir, "scip-python")
-    with sandbox_factory.SandboxSession(project_dir, tool=NAME, engine=engine) as session:
-        asked, said = session.preflight(declared_hosts)
-        if asked:
-            return {
-                "state": "unavailable",
-                "indexer": code_graph.indexer("scip-python", VERSION, []),
-                "reason": said[0]["detail"],
-                "gaps": said,
-                "indexes": [],
-                "runs": [],
-                "configs": [unit["root"] for unit in units],
-            }
+    with egress.asking(NAME), contextlib.ExitStack() as stack:
+        if declared_hosts:
+            asked, said = egress.preflight(egress.name(project_dir), declared_hosts)
+            if asked:
+                return {
+                    "state": "unavailable",
+                    "indexer": code_graph.indexer("scip-python", VERSION, []),
+                    "reason": said[0]["detail"],
+                    "gaps": said,
+                    "indexes": [],
+                    "runs": [],
+                    "configs": [unit["root"] for unit in units],
+                }
+        try:
+            leased = stack.enter_context(container.lease(engine))
+        except container.Gap as gap:
+            leased = gap
         try:
             runs = [
-                _boxed(session, project_dir, unit, number, work_dir, environment, declared_hosts)
+                _boxed(leased, project_dir, unit, number, work_dir, environment, declared_hosts)
                 for number, unit in enumerate(units)
             ]
         except runtime.Unavailable as error:
@@ -670,7 +680,7 @@ def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, env
 
 
 def _boxed(
-    session,
+    leased,
     project_dir: Path,
     unit: dict,
     number: int,
@@ -678,9 +688,8 @@ def _boxed(
     environment: Path | None,
     declared_hosts: tuple[str, ...],
 ) -> dict:
-    """One project's run inside `session` (`IMAGE`, `prepare` + `BOX`), with zero host execution."""
+    """One project's run inside `leased` (`IMAGE`, `prepare` + `BOX`), with zero host execution."""
     from daodan.core import container
-    from daodan.core import sandbox_factory
     from daodan.core import versions
     from daodan.core.indexers import runtime
     prefix = unit["root"]
@@ -692,7 +701,9 @@ def _boxed(
     held: dict = {"packages": {}, "requirements": [], "config": None}
 
     needs = preparation.setup(["node", "uv"] if environment is None else ["node"])
-    prepare_lines = ["set -u", f'mkdir -p {T}/bin "$HOME" {STATE}', *needs["lines"], INSTALL]
+    # The analyzer runs with the supplied environment or uv's project request when present.
+    chains = preparation.toolchains([], required=("python",) if environment is None and not stated_version else ())
+    prepare_lines = ["set -u", f'mkdir -p {T}/bin "$HOME" {STATE}', *needs["lines"], INSTALL, *chains["lines"]]
     if environment is None:
         prepare_lines.append(
             f"python3 {IN}/python_prep.py /work {shlex.quote(prefix)} {IN}/manifests.json"
@@ -705,7 +716,7 @@ def _boxed(
         *preparation.NODE_REGISTRIES,
         *(PYTHON_REGISTRIES if environment is None else ()),
         *(preparation.GITHUB if environment is None and stated_version else ()),
-        *needs["hosts"],
+        *needs["hosts"], *chains["hosts"],
         *declared_hosts,
     ]))
 
@@ -713,7 +724,7 @@ def _boxed(
         try:
             carried: dict[str, Path] = {
                 f"{IN}/{asset}": preparation.fetched(url, digest, asset)
-                for url, digest, asset in needs["files"]
+                for url, digest, asset in (*needs["files"], *chains["files"])
             }
         except (OSError, ValueError) as error:
             raise container.Gap(str(error), "check the network and free disk space") from error
@@ -753,22 +764,26 @@ def _boxed(
     shutil.rmtree(out, ignore_errors=True)
     command = ["bash", "-c", BOX, "scip-python", name, version, prefix]
     budget = preparation.resources(preparation.python, preparation.node, project=project_dir, least=CONTAINER_MEMORY)
-    config = sandbox_factory.SandboxConfig(
-        image=IMAGE,
-        memory=budget.pop("memory"),
-        timeout=3000,
-        prepare_timeout=1800,
-        registries=registries,
-    )
-    result = session.run(
-        command,
-        config=config,
-        out_dir=out,
-        prepare=["bash", "-c", prepare_script],
-        outputs=[OUT],
-        **budget,
-        inputs=inputs,
-    )
+    # One Node process at a time holds the project's types: its heap follows the container, as scip-typescript's does.
+    budget["env"]["NODE_OPTIONS"] = f"--max-old-space-size={preparation.node.heap_mb(budget['memory'])}"
+    if isinstance(leased, container.Gap):
+        result = {"state": "gap", "cause": leased.cause, "remedy": leased.remedy, "outputs": []}
+    else:
+        result = container.run_in_container(
+            project_dir,
+            command,
+            image=IMAGE,
+            out_dir=out,
+            prepare=["bash", "-c", prepare_script],
+            outputs=[OUT],
+            **budget,
+            timeout=3000,
+            prepare_timeout=1800,
+            registries=registries,
+            inputs=inputs,
+            engine=leased,
+            keep_engine=True,
+        )
     if result["state"] == "gap":
         cause = f"scip-python {VERSION} runs only in a container: {result['cause']}"
         raise runtime.Unavailable(cause, result["remedy"])
@@ -824,6 +839,14 @@ def _boxed(
                 "path": (stated or {}).get("declared_in") or prefix or ".",
                 "detail": str(meta["python_unavailable"]),
             })
+    elif environment is None and (read_manifests["manifests"] or "Traceback" in prep_text or result.get("cause")):
+        cause = result.get("cause") or " ".join(prep_text.splitlines()[-5:])[:300] or "no env-meta.json written"
+        gaps.append({
+            "kind": "restore_failed",
+            "manager": "uv",
+            "path": prefix or ".",
+            "detail": f"Python environment preparation wrote no env-meta.json ({cause})",
+        })
 
     gaps.extend(
         {

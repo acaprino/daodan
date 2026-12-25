@@ -20,23 +20,22 @@ FORMATS_ALLOWED = {
 }
 ALLOWED = {
     "change_set.py": 4, "classifier.py": 1, "code_graph.py": 1,
-    "comment_rewriter.py": 39, "container.py": 11, "doc_review.py": 18, "docker_build.py": 12,
+    "comment_rewriter.py": 39, "container.py": 7, "doc_review.py": 18, "docker_build.py": 12,
     "dynamic/__init__.py": 2, "dynamic/callgrind.py": 4, "dynamic/clang.py": 3, "dynamic/dotnet.py": 6,
-    "dynamic/go.py": 1, "dynamic/javascript.py": 5, "dynamic/jvm.py": 4, "dynamic/python.py": 9, "dynamic/rust.py": 2,
+    "dynamic/go.py": 1, "dynamic/javascript.py": 5, "dynamic/jvm.py": 4, "dynamic/python.py": 7, "dynamic/rust.py": 2,
     "engine_tools.py": 1, "flows.py": 4, "import_resolution.py": 1, "link_types.py": 3, "indexers/clang.py": 12,
     "indexers/clang_run.py": 6, "indexers/csharp.py": 8, "indexers/css.py": 58, "indexers/go.py": 7,
     "indexers/java.py": 6, "indexers/jvm.py": 6, "indexers/kotlin.py": 1, "indexers/python.py": 11,
     "indexers/python_unbound.py": 1, "indexers/rust.py": 8, "indexers/typescript.py": 4,
-    "languages/cfamily.py": 14, "languages/csharp.py": 5,
-    "languages/go.py": 5, "languages/java.py": 5,
-    "languages/javascript.py": 5, "languages/kotlin.py": 8, "languages/plsql.py": 9,
-     "languages/rust.py": 8, "languages/sql.py": 19,
+    "languages/cfamily.py": 14, "languages/plsql.py": 9,
+    "languages/sql.py": 19,
     "mark_svg.py": 11, "mcp_service.py": 1,
-    "module_inventory.py": 1, "module_records.py": 2, "modules.py": 1,
+    "module_inventory.py": 1, "modules.py": 1,
     "premap/cmake.py": 2, "premap/compose.py": 2, "premap/dockerfile.py": 2,
     "premap/gradle.py": 1, "premap/jvm_files.py": 1, "premap/make.py": 2, "premap/renovate.py": 6,
-    "premap/requirements.py": 1, "premap/sbt.py": 2, "premap/uv.py": 1,
-    "preparation/__init__.py": 8, "registry_build.py": 6, "repository.py": 3,
+    "premap/sbt.py": 2, "premap/uv.py": 1,
+    "premap/shell.py": 1,  # GitHub's `${{ }}` in a step's text, which no shell grammar has (`EXPRESSION`)
+    "preparation/__init__.py": 4, "registry_build.py": 6, "repository.py": 3,
     "retrieval.py": 4, "review_experience.py": 3, "review_roster.py": 31, "run_store.py": 1, "semantic_map.py": 3,
     "semantic_store.py": 1, "service_registry.py": 1, "snapshot.py": 2, "source_files.py": 2,
     "symbols_at.py": 1, "system_map.py": 2, "tree_scope.py": 2, "usage_finder.py": 1,
@@ -62,6 +61,6 @@ def test_no_file_of_the_core_has_more_regular_expressions_than_it_had():
 
 
 def test_the_count_only_goes_down():
-    assert sum(ALLOWED.values()) <= 444
+    assert sum(ALLOWED.values()) <= 406
     assert sum(FORMATS_ALLOWED.values()) <= 7  # Linguist's path expressions moved here from file_inventory.py
-    assert sum(ALLOWED.values()) + sum(FORMATS_ALLOWED.values()) <= 459
+    assert sum(ALLOWED.values()) + sum(FORMATS_ALLOWED.values()) <= 421

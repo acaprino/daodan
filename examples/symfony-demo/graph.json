@@ -77,7 +77,8 @@
         "lato-font",
         "php-cs-fixer",
         "dama doctrine test bundle",
-        "doctrine fixtures bundle"
+        "doctrine fixtures bundle",
+        "sass"
       ],
       "javascript": {
         "declared_in": "importmap.php",
@@ -118,8 +119,8 @@
       "declared_in": [
         "composer.json:12",
         "config/packages/doctrine.yaml:3",
-        ".env",
-        ".env.test"
+        ".env:27",
+        ".env.test:4"
       ],
       "used_by": [
         "src/Repository/PostRepository.php::PostRepository",
@@ -127,9 +128,10 @@
         "src/Repository/UserRepository.php::UserRepository",
         "src/EventSubscriber/CheckRequirementsSubscriber.php::CheckRequirementsSubscriber.isSQLitePlatform"
       ],
-      "note": "an embedded engine: the store is a file of the project"
+      "note": "an embedded engine: the store is a file of the project, data/database.sqlite, and data/database_test.sqlite in the tests"
     },
     {
+      "registry": "jsdelivr",
       "name": "jsDelivr",
       "type": "servizio o API",
       "declared_in": [
@@ -147,13 +149,15 @@
       "type": "servizio o API",
       "declared_in": [
         ".github/workflows/end_to_end_tests.yaml:124",
-        ".github/workflows/end_to_end_tests.yaml:164"
+        ".github/workflows/end_to_end_tests.yaml:164",
+        "composer.lock:19"
       ],
       "used_by": [
         ".github/workflows/end_to_end_tests.yaml:124",
-        ".github/workflows/end_to_end_tests.yaml:221"
+        ".github/workflows/end_to_end_tests.yaml:221",
+        ".github/workflows/tests.yaml:47"
       ],
-      "note": "repository cloned by the daily workflow and issues it opens; never called by the program"
+      "note": "repository cloned by the daily workflow, issues it opens and the archives of the 155 PHP packages Composer downloads from api.github.com; never called by the program"
     },
     {
       "registry": "github.actions",
@@ -163,7 +167,11 @@
         ".github/workflows/lint.yaml",
         ".github/workflows/end_to_end_tests.yaml"
       ],
-      "used_by": []
+      "used_by": [
+        ".github/workflows/tests.yaml:3",
+        ".github/workflows/lint.yaml:3",
+        ".github/workflows/end_to_end_tests.yaml:3"
+      ]
     },
     {
       "name": "GitHub Container Registry",
@@ -173,7 +181,11 @@
         ".devcontainer/devcontainer.json:4",
         ".devcontainer/devcontainer.json:5"
       ],
-      "used_by": [],
+      "used_by": [
+        ".github/workflows/lint.yaml:24",
+        ".devcontainer/devcontainer.json:4",
+        ".devcontainer/devcontainer.json:5"
+      ],
       "note": "tooling only: the PHP-CS-Fixer image and two dev container features"
     },
     {
@@ -182,8 +194,40 @@
       "declared_in": [
         ".devcontainer/devcontainer.json:2"
       ],
-      "used_by": [],
+      "used_by": [
+        ".devcontainer/devcontainer.json:2"
+      ],
       "note": "tooling only: the base image of the dev container"
+    },
+    {
+      "name": "Mail transport selected by MAILER_DSN",
+      "type": "servizio o API",
+      "declared_in": [
+        "config/packages/mailer.yaml:3",
+        ".env:34"
+      ],
+      "used_by": [
+        "src/EventSubscriber/CommentNotificationSubscriber.php:83",
+        "src/Command/ListUsersCommand.php:134"
+      ],
+      "note": "the tracked default names the null transport, which discards every message, and dev and test disable delivery (config/packages/mailer.yaml:9 and :15): mail leaves only where a deployment sets MAILER_DSN"
+    },
+    {
+      "name": "Packagist",
+      "type": "servizio o API",
+      "declared_in": [
+        "composer.lock:41"
+      ],
+      "used_by": [
+        ".github/workflows/tests.yaml:47",
+        ".github/workflows/lint.yaml:52",
+        ".github/workflows/lint.yaml:97",
+        ".github/workflows/end_to_end_tests.yaml:126",
+        ".devcontainer/devcontainer.json:10",
+        ".github/workflows/lint.yaml:80",
+        ".github/workflows/end_to_end_tests.yaml:82"
+      ],
+      "note": "tooling only: Composer's default registry. It is told of each installation at the notification-url of the lock file, serves the published demo to composer create-project and answers composer audit"
     }
   ],
   "entry_points": {
@@ -2356,12 +2400,12 @@
   "external_calls": [
     {
       "caller": "src/EventSubscriber/CommentNotificationSubscriber.php:83",
-      "to": "the mail transport of MAILER_DSN",
+      "to": "Mail transport selected by MAILER_DSN",
       "what": "the e-mail about a new comment, to the author of the post; delivery is disabled in dev and test"
     },
     {
       "caller": "src/Command/ListUsersCommand.php:134",
-      "to": "the mail transport of MAILER_DSN",
+      "to": "Mail transport selected by MAILER_DSN",
       "what": "the table of users, to the address of --send-to; delivery is disabled in dev and test"
     },
     {
@@ -2400,6 +2444,47 @@
       "caller": ".github/workflows/end_to_end_tests.yaml:221",
       "to": "github",
       "what": "REST: an issue is created when an installation failed and none is open"
+    },
+    {
+      "caller": ".github/workflows/tests.yaml:47",
+      "to": "github",
+      "method": "GET",
+      "what": "the zip archives of the packages, at the api.github.com addresses of composer.lock (155, the first at :19); every composer install does the same"
+    },
+    {
+      "caller": ".github/workflows/tests.yaml:47",
+      "to": "Packagist",
+      "what": "the notice of the installed packages, at the notification-url of composer.lock (155 times, the first at :41); every composer install does the same"
+    },
+    {
+      "caller": ".github/workflows/lint.yaml:80",
+      "to": "Packagist",
+      "what": "composer audit: the known vulnerabilities of the installed packages"
+    },
+    {
+      "caller": ".github/workflows/end_to_end_tests.yaml:82",
+      "to": "Packagist",
+      "what": "composer create-project: the published package symfony/symfony-demo"
+    },
+    {
+      "caller": ".github/workflows/lint.yaml:24",
+      "to": "GitHub Container Registry",
+      "what": "the pull of the image php-cs-fixer/php-cs-fixer:3-php8.4"
+    },
+    {
+      "caller": ".devcontainer/devcontainer.json:4",
+      "to": "GitHub Container Registry",
+      "what": "the dev container feature of the Symfony CLI"
+    },
+    {
+      "caller": ".devcontainer/devcontainer.json:5",
+      "to": "GitHub Container Registry",
+      "what": "the dev container feature of PHP 8.4"
+    },
+    {
+      "caller": ".devcontainer/devcontainer.json:2",
+      "to": "Microsoft Container Registry",
+      "what": "the pull of the Ubuntu base image of the dev container"
     }
   ],
   "stores": {
@@ -2424,14 +2509,16 @@
         "src/Controller/Admin/BlogController.php::BlogController.show",
         "src/Controller/Admin/BlogController.php::BlogController.edit",
         "src/Controller/Admin/BlogController.php::BlogController.delete",
-        "src/EventSubscriber/CommentNotificationSubscriber.php::CommentNotificationSubscriber.onCommentCreated"
+        "src/EventSubscriber/CommentNotificationSubscriber.php::CommentNotificationSubscriber.onCommentCreated",
+        "src/Entity/Post.php:34"
       ],
       "through": {
         "reads": [
           "src/Controller/BlogController.php::BlogController.index",
           "src/Twig/Components/BlogSearch.php::BlogSearch.getPosts"
         ]
-      }
+      },
+      "note": "src/Entity/Post.php:34 is the check of a unique slug, made when the form of a post is validated"
     },
     "sqlite/symfony_demo_post_tag": {
       "node_type": "entità",
@@ -2447,7 +2534,9 @@
       ],
       "reads": [
         "src/Repository/PostRepository.php::PostRepository.findLatest",
-        "templates/blog/_post_tags.html.twig:3"
+        "templates/blog/_post_tags.html.twig:3",
+        "templates/blog/index.xml.twig:19",
+        "src/Form/PostType.php:69"
       ]
     },
     "sqlite/symfony_demo_comment": {
@@ -2482,7 +2571,9 @@
         "src/Form/Type/TagsInputType.php::TagsInputType.buildView",
         "src/Form/DataTransformer/TagArrayToStringTransformer.php::TagArrayToStringTransformer.reverseTransform",
         "src/Repository/PostRepository.php::PostRepository.findLatest",
-        "templates/blog/_post_tags.html.twig:3"
+        "templates/blog/_post_tags.html.twig:3",
+        "templates/blog/index.xml.twig:19",
+        "src/Form/PostType.php:69"
       ],
       "through": {
         "writes": [
@@ -2513,7 +2604,8 @@
         "src/Repository/PostRepository.php::PostRepository.findLatest",
         "templates/blog/post_show.html.twig:10",
         "templates/blog/post_show.html.twig:49",
-        "templates/admin/blog/show.html.twig:10"
+        "templates/admin/blog/show.html.twig:10",
+        "templates/blog/index.xml.twig:18"
       ]
     },
     "session/target path of the firewall main": {
@@ -2608,7 +2700,7 @@
     {
       "key": "APP_ENV",
       "declared_in": [
-        ".env",
+        ".env:18",
         "phpunit.dist.xml:16"
       ],
       "reads": [
@@ -2630,9 +2722,9 @@
     {
       "key": "APP_SECRET",
       "declared_in": [
-        ".env",
-        ".env.local.demo",
-        ".env.test"
+        ".env:19",
+        ".env.local.demo:3",
+        ".env.test:3"
       ],
       "reads": [
         "config/packages/framework.yaml:3"
@@ -2646,7 +2738,7 @@
     {
       "key": "APP_SHARE_DIR",
       "declared_in": [
-        ".env"
+        ".env:20"
       ],
       "reads": [],
       "note": "read by the framework only"
@@ -2654,8 +2746,8 @@
     {
       "key": "DATABASE_URL",
       "declared_in": [
-        ".env",
-        ".env.test"
+        ".env:27",
+        ".env.test:4"
       ],
       "reads": [
         "config/packages/doctrine.yaml:3"
@@ -2671,7 +2763,7 @@
     {
       "key": "MAILER_DSN",
       "declared_in": [
-        ".env"
+        ".env:34"
       ],
       "reads": [
         "config/packages/mailer.yaml:3"
@@ -2681,7 +2773,7 @@
     {
       "key": "DEFAULT_URI",
       "declared_in": [
-        ".env"
+        ".env:40"
       ],
       "reads": [
         "config/packages/routing.yaml:5"
@@ -2690,7 +2782,7 @@
     {
       "key": "KERNEL_CLASS",
       "declared_in": [
-        ".env.test"
+        ".env.test:2"
       ],
       "reads": [],
       "note": "read by the framework's KernelTestCase only"
@@ -2799,6 +2891,85 @@
         "tests/Controller/BlogControllerTest.php:39",
         "tests/Controller/BlogControllerTest.php:53"
       ]
+    },
+    {
+      "key": "NEEDS_CONTEXT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/end_to_end_tests.yaml:166"
+      ],
+      "reads": [
+        ".github/workflows/end_to_end_tests.yaml:169"
+      ]
+    },
+    {
+      "key": "GITHUB_SERVER_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/end_to_end_tests.yaml:182"
+      ],
+      "reads": [
+        ".github/workflows/end_to_end_tests.yaml:182"
+      ]
+    },
+    {
+      "key": "GITHUB_REPOSITORY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/end_to_end_tests.yaml:182"
+      ],
+      "reads": [
+        ".github/workflows/end_to_end_tests.yaml:182"
+      ]
+    },
+    {
+      "key": "GITHUB_RUN_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/end_to_end_tests.yaml:182"
+      ],
+      "reads": [
+        ".github/workflows/end_to_end_tests.yaml:182"
+      ]
+    },
+    {
+      "key": "HOME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/end_to_end_tests.yaml:57"
+      ],
+      "reads": [
+        ".github/workflows/end_to_end_tests.yaml:57",
+        ".github/workflows/end_to_end_tests.yaml:104",
+        ".github/workflows/end_to_end_tests.yaml:148",
+        ".github/workflows/end_to_end_tests.yaml:58",
+        ".github/workflows/end_to_end_tests.yaml:105",
+        ".github/workflows/end_to_end_tests.yaml:149"
+      ]
+    },
+    {
+      "key": "XDG_DATA_HOME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/end_to_end_tests.yaml:58"
+      ],
+      "reads": [
+        ".github/workflows/end_to_end_tests.yaml:58",
+        ".github/workflows/end_to_end_tests.yaml:105",
+        ".github/workflows/end_to_end_tests.yaml:149"
+      ]
+    },
+    {
+      "key": "XDG_CONFIG_HOME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/end_to_end_tests.yaml:58"
+      ],
+      "reads": [
+        ".github/workflows/end_to_end_tests.yaml:58",
+        ".github/workflows/end_to_end_tests.yaml:105",
+        ".github/workflows/end_to_end_tests.yaml:149"
+      ]
     }
   ],
   "gaps": [
@@ -2855,23 +3026,15 @@
       "class": "convention_over_code"
     },
     {
-      "what": "the values of .env, .env.local.demo and .env.test were not read: only the names of their variables; .env.dev declares none. That SQLite is the default database rests on composer.json:12, src/EventSubscriber/CheckRequirementsSubscriber.php:25, src/Controller/Admin/BlogController.php:172 and the tracked data/*.sqlite files; dev and test disable mail delivery in config/packages/mailer.yaml:9 and :15, while MAILER_DSN's value in .env was not read",
-      "class": "environment_file"
-    },
-    {
-      "what": "the two tracked SQLite files in data are binary and were not opened: their tables and rows are not established",
-      "class": "binary_file"
-    },
-    {
       "what": "APP_SHARE_DIR, KERNEL_CLASS, SHELL_VERBOSITY, SYMFONY_TRUSTED_PROXIES and SYMFONY_TRUSTED_HEADERS are read by vendor code only",
       "class": "vendor_read"
     },
     {
-      "what": "where Composer, importmap:install and sass:build download from is named by no line of the project",
+      "what": "where importmap:install and sass:build download from is named by no line of the project: importmap.php gives package names and versions, the address and the Sass binary are choices of vendor code that is not tracked",
       "class": "unnamed_external"
     },
     {
-      "what": "e-mail leaves through the transport MAILER_DSN names: it is an external call whose other end no file of the project names, so it is not in externals",
+      "what": "which mail server or provider receives the e-mail is not known: the external is named after the variable, whose tracked default (.env:34) is the null transport, and no file of the project names another one",
       "class": "address_from_environment"
     },
     {
@@ -2883,7 +3046,7 @@
       "class": "indirect_call"
     },
     {
-      "what": "the links of doclinks.js to the Symfony and Twig documentation and the two links of the footer are followed by the visitor: they are not external calls",
+      "what": "the links of doclinks.js to the Symfony and Twig documentation and the two links of the footer are followed by the visitor: they are not external calls The about page also renders a translated link via help.more_information (templates/blog/about.html.twig:7).",
       "class": "plain_link"
     }
   ]

@@ -71,10 +71,11 @@ def read(path: Path, expected: str, coverage: dict, runs: int) -> dict:
         return {}
 
 
-# The gaps of a run whose outcome comes from the environment, not the code: a service that did not start, a step of the
-# CI that failed or did not run, a host request nobody answered (the owner, 28 November 2026, plan step T3.B.36).
+# A later analysis can have different host decisions, resources, tools and companion services.
 RETRIED = ("service_unavailable", "ci_step_failed", "ci_step_not_run", "approval_required",
-           "passive_scan_not_started", "passive_scan_not_finished")
+           "host_unreachable", "host_denied", "toolchain_unavailable", "memory_limit_reached",
+           "passive_scan_not_started", "passive_scan_not_finished",
+           "proxy_connections_full", "execution_not_repeated", "display_failed")
 
 
 def reusable(gaps, planned=()) -> bool:
@@ -143,12 +144,23 @@ def merge_sites(old: list[dict], new: list[dict]) -> list[dict]:
     return [{**site, "callees": list(callees.values())} for site, callees in sites.values()]
 
 
+def merge_protocol_events(old: list[dict], new: list[dict]) -> list[dict]:
+    if not old:
+        return list(new)
+    if not new:
+        return list(old)
+    merged = {json.dumps(item, sort_keys=True): item for item in (*old, *new)}
+    return [merged[k] for k in sorted(merged)]
+
+
 def save(path: Path, expected: str, tests: list, outcomes: dict, at: str, sites: list, attempt: int,
-         ui_gaps: list) -> None:
+         ui_gaps: list, protocol_events: list | None = None) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     cache = {"key": expected, "tests": tests, "outcomes": outcomes, "at": at, "attempt": attempt, "ui_gaps": ui_gaps}
     # Completed commands only need their summary. Keep raw observations across an incomplete batch until the
     # retry can join the union on the original static graph, including evidence from a timed-out process.
     if not all(finished(test) for test in tests):
         cache.update(sites=sites)
+        if protocol_events:
+            cache.update(protocol_events=protocol_events)
     _write_json_atomic(path, cache)

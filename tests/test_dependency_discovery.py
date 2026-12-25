@@ -4,7 +4,7 @@ from contextlib import closing, nullcontext
 
 import pytest
 
-from daodan.core import edge_store, edge_view, engine_pass, mcp_service, premap, sandbox_factory, snapshot
+from daodan.core import container, edge_store, edge_view, engine_pass, mcp_service, premap, snapshot
 from daodan.core.pipeline import FindModules
 from daodan.core.dynamic import app
 from daodan.core.indexers import python
@@ -27,7 +27,7 @@ def checkout(tmp_path, monkeypatch, request):
     sources = (premap.module_graph, premap.python_build, requirements, uv_pip)
     colocated = getattr(request, "param", None) == "colocated"
     monkeypatch.setattr(premap, "SOURCES", (*sources, premap.npm) if colocated else sources)
-    monkeypatch.setattr(sandbox_factory.ContainerRuntimeFactory, "acquire", lambda: nullcontext("fixture"))
+    monkeypatch.setattr(container, "lease", lambda engine=None: nullcontext("fixture"))
     root = tmp_path / "source"
     root.mkdir()
     if colocated:

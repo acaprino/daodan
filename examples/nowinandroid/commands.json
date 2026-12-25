@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "nowinandroid",
   "commit": "2982e63cb691ad49cd009aab43dc206fee6699c2",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -96,7 +96,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": null,
       "whole_system": true,
       "root": ".",
@@ -1073,6 +1073,226 @@
       "what": "Compiles and packages the convention plugins of the included build, which have no tests.",
       "grade": "dichiarato",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/create-release@v1",
+        "job": "build",
+        "step": 10,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/Release.yml:65",
+      "has": "actions/create-release@v1",
+      "what": "Create a GitHub release as a draft.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/upload-release-asset@v1",
+        "job": "build",
+        "step": 11,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/Release.yml:75",
+      "has": "actions/upload-release-asset@v1",
+      "what": "Upload a GitHub release asset.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": ":",
+      "root": ".",
+      "argv": [
+        "./gradlew",
+        "spotlessCheck"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/Build.yaml:51",
+      "has": "./gradlew spotlessCheck",
+      "what": "Checks the format of the sources with Spotless.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": ":",
+      "root": ".",
+      "argv": [
+        "./gradlew",
+        "dependencyGuard"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/Build.yaml:56",
+      "has": "./gradlew dependencyGuard",
+      "what": "Checks that the dependencies of the apps are those of the lists kept in the repository.",
+      "in_daodan": "not measured",
+      "note": "On a pull request from the repository itself a difference does not fail the workflow: later steps write the lists again and commit them."
+    },
+    {
+      "kind": "maintains",
+      "unit": ":",
+      "root": ".",
+      "argv": [
+        "./gradlew",
+        "dependencyGuardBaseline"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/Build.yaml:70",
+      "has": "./gradlew dependencyGuardBaseline",
+      "also_in": [
+        ".github/workflows/Build.yaml:63"
+      ],
+      "what": "Writes the lists of the dependencies again.",
+      "in_daodan": "not measured",
+      "note": "In CI it runs only on a pull request whose check failed; the next step commits the lists."
+    },
+    {
+      "kind": "maintains",
+      "unit": ":",
+      "root": ".",
+      "argv": [
+        "./gradlew",
+        "graphUpdate"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/Build.yaml:81",
+      "has": "./gradlew graphUpdate",
+      "also_in": [
+        "docs/ModularizationLearningJourney.md:224",
+        ".github/workflows/Build.yaml:93"
+      ],
+      "what": "Writes the module graphs in the README files again.",
+      "in_daodan": "not measured",
+      "note": "In CI a later step commits the new graphs on a pull request."
+    },
+    {
+      "kind": "checks",
+      "unit": ":",
+      "root": ".",
+      "argv": [
+        "./gradlew",
+        ":app:lintProdRelease",
+        ":app-nia-catalog:lintRelease",
+        ":lint:lint"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/Build.yaml:160",
+      "has": "./gradlew :app:lintProdRelease :app-nia-catalog:lintRelease :lint:lint",
+      "what": "Runs Android Lint on the app, on the catalogue app and on the module of the lint rules.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": ":app",
+      "root": ".",
+      "argv": [
+        "./gradlew",
+        ":app:checkProdReleaseBadging"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/Build.yaml:191",
+      "has": "./gradlew :app:checkProdReleaseBadging",
+      "what": "Checks that the badging of the release app (name, version, permissions, features) is the one kept in the repository.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": ":",
+      "root": ".",
+      "argv": [
+        "./gradlew",
+        "createDemoDebugCombinedCoverageReport"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/Build.yaml:257",
+      "has": "./gradlew createDemoDebugCombinedCoverageReport",
+      "what": "Makes one coverage report from the results of the local and of the device tests.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": ":",
+      "root": ".",
+      "argv": [
+        "./gradlew",
+        "spotlessApply"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".github/pull_request_template.md:13",
+      "has": "./gradlew spotlessApply",
+      "from_docs": true,
+      "also_in": [
+        "AGENTS.md:29",
+        ".run/spotlessApply.run.xml:12"
+      ],
+      "what": "Formats the sources with Spotless.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ":",
+      "root": ".",
+      "argv": [
+        "cp",
+        "${GIT_ROOT}/tools/pre-push",
+        "${GIT_DIR}/hooks/pre-push",
+        "&&",
+        "chmod",
+        "+x",
+        "${GIT_DIR}/hooks/pre-push"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tools/setup.sh:32",
+      "has": "cp \"${GIT_ROOT}/tools/pre-push\" \"${GIT_DIR}/hooks/pre-push\"",
+      "also_in": [
+        "tools/setup.sh:25"
+      ],
+      "what": "The setup script: downloads the commit-msg hook of Gerrit and installs the pre-push hook of the project.",
+      "in_daodan": "not measured",
+      "shell": true
+    },
+    {
+      "kind": "checks",
+      "unit": ":build-logic:convention",
+      "root": ".",
+      "argv": [
+        "./gradlew",
+        ":build-logic:convention:check"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/Build.yaml:48",
+      "has": "./gradlew :build-logic:convention:check",
+      "also_in": [
+        ".github/workflows/NightlyBaselineProfiles.yaml:54"
+      ],
+      "what": "Checks the Gradle plugins of the build: strict validation of the plugins and Android Lint.",
+      "in_daodan": "not measured",
+      "note": "The module has no tests."
     }
   ],
   "environment": [
@@ -1261,6 +1481,11 @@
           "where": "ci",
           "at": ".github/workflows/Release.yml:67",
           "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/Release.yml:77",
+          "how": "secret"
         }
       ],
       "what": "Token of the workflow run that creates the draft release, uploads the APK and posts the coverage report."
@@ -1279,18 +1504,6 @@
       "unit": null,
       "what": ":core:database, :core:ui and :sync:work have only instrumented tests",
       "why": "Their only test source set is src/androidTest."
-    },
-    {
-      "class": "other_kind",
-      "unit": ":",
-      "what": "./gradlew spotlessCheck (Build.yaml:51), ./gradlew dependencyGuard (Build.yaml:56), ./gradlew dependencyGuardBaseline (Build.yaml:70), ./gradlew graphUpdate (Build.yaml:81), ./gradlew :app:lintProdRelease :app-nia-catalog:lintRelease :lint:lint (Build.yaml:160), ./gradlew :app:checkProdReleaseBadging (Build.yaml:191), ./gradlew createDemoDebugCombinedCoverageReport (Build.yaml:257), the spotlessApply run configuration (.run/spotlessApply.run.xml:12) and tools/setup.sh, which installs the git hooks",
-      "why": "Format, lint, dependency baselines, module graphs, badging, coverage and git hooks are none of the five kinds."
-    },
-    {
-      "class": "other_kind",
-      "unit": ":build-logic:convention",
-      "what": "./gradlew :build-logic:convention:check (Build.yaml:48, NightlyBaselineProfiles.yaml:54)",
-      "why": "The convention build has no tests; its check validates the plugins strictly and runs lint."
     },
     {
       "class": "not_established",
@@ -1339,6 +1552,12 @@
       "unit": ":app",
       "what": "app/google-services.json holds Firebase api_key and current_key entries (lines 16 to 113)",
       "why": "The Firebase client configuration is committed instead of coming from a variable; its values were not read."
+    },
+    {
+      "what": "No declared debugger invocation for this checkout.",
+      "why": "Checked tracked editor profiles, task definitions, workflows and setup instructions. Debug builds or logging alone do not declare how to attach a debugger.",
+      "class": "no_debug",
+      "unit": ":"
     }
   ]
 }

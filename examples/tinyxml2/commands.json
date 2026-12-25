@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "tinyxml2",
   "commit": "9148bdf719e997d1f474be6bcc7943881046dba1",
-  "made": "2026-12-01",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -48,6 +48,7 @@
         ]
       },
       "what": "Configures the static Debug CMake build with Ninja.",
+      "note": "Runs in the six jobs of the matrix: windows-2019, macos-latest and ubuntu-20.04, each with CMake 3.15 and 3.x (.github/workflows/test.yml:9-10). matrix.static_postfix is _static on windows-2019 (.github/workflows/test.yml:13) and empty on the other two systems.",
       "in_daodan": "not measured"
     },
     {
@@ -145,6 +146,7 @@
         ]
       },
       "what": "Runs the xmltest suite against the static Debug CMake build.",
+      "note": "The text \", Fail 0\" in the output (CMakeLists.txt:55) decides the result, not the exit code of xmltest.",
       "in_daodan": "not measured"
     },
     {
@@ -191,6 +193,7 @@
         ]
       },
       "what": "Configures the shared Debug CMake build with Ninja.",
+      "note": "Runs in the six jobs of the matrix: windows-2019, macos-latest and ubuntu-20.04, each with CMake 3.15 and 3.x (.github/workflows/test.yml:9-10).",
       "in_daodan": "not measured"
     },
     {
@@ -290,6 +293,7 @@
         ]
       },
       "what": "Runs the xmltest suite against the shared Debug CMake build.",
+      "note": "The text \", Fail 0\" in the output (CMakeLists.txt:55) decides the result, not the exit code of xmltest.",
       "in_daodan": "not measured"
     },
     {
@@ -336,6 +340,7 @@
         ]
       },
       "what": "Configures the static Release CMake build with Ninja.",
+      "note": "Runs in the six jobs of the matrix: windows-2019, macos-latest and ubuntu-20.04, each with CMake 3.15 and 3.x (.github/workflows/test.yml:9-10). matrix.static_postfix is _static on windows-2019 (.github/workflows/test.yml:13) and empty on the other two systems.",
       "in_daodan": "not measured"
     },
     {
@@ -433,6 +438,7 @@
         ]
       },
       "what": "Runs the xmltest suite against the static Release CMake build.",
+      "note": "The text \", Fail 0\" in the output (CMakeLists.txt:55) decides the result, not the exit code of xmltest.",
       "in_daodan": "not measured"
     },
     {
@@ -478,6 +484,7 @@
         ]
       },
       "what": "Configures the shared Release CMake build with Ninja.",
+      "note": "Runs in the six jobs of the matrix: windows-2019, macos-latest and ubuntu-20.04, each with CMake 3.15 and 3.x (.github/workflows/test.yml:9-10).",
       "in_daodan": "not measured"
     },
     {
@@ -575,6 +582,7 @@
         ]
       },
       "what": "Runs the xmltest suite against the shared Release CMake build.",
+      "note": "The text \", Fail 0\" in the output (CMakeLists.txt:55) decides the result, not the exit code of xmltest.",
       "in_daodan": "not measured"
     },
     {
@@ -865,8 +873,12 @@
       "needs": {
         "env": [
           {
-            "name": "PATH",
-            "at": "test/CMakeLists.txt:20"
+            "name": "CXX",
+            "at": ".github/workflows/test.yml:29"
+          },
+          {
+            "name": "CC",
+            "at": ".github/workflows/test.yml:30"
           }
         ],
         "tools": [
@@ -881,6 +893,7 @@
         ]
       },
       "what": "Configures, builds, and tests test/ via find_package against the installed static Debug tinyxml2 package.",
+      "note": "The text \", Fail 0\" in the output (test/CMakeLists.txt:19) decides the result, not the exit code of xmltest. The test itself sets PATH to the folder of the installed library (test/CMakeLists.txt:20).",
       "in_daodan": "not measured",
       "targets": [
         "tinyxml2"
@@ -953,8 +966,12 @@
       "needs": {
         "env": [
           {
-            "name": "PATH",
-            "at": "test/CMakeLists.txt:20"
+            "name": "CXX",
+            "at": ".github/workflows/test.yml:29"
+          },
+          {
+            "name": "CC",
+            "at": ".github/workflows/test.yml:30"
           }
         ],
         "tools": [
@@ -969,6 +986,7 @@
         ]
       },
       "what": "Configures, builds, and tests test/ via find_package against the installed static Release tinyxml2 package.",
+      "note": "The text \", Fail 0\" in the output (test/CMakeLists.txt:19) decides the result, not the exit code of xmltest. The test itself sets PATH to the folder of the installed library (test/CMakeLists.txt:20).",
       "in_daodan": "not measured",
       "targets": [
         "tinyxml2"
@@ -1042,8 +1060,12 @@
       "needs": {
         "env": [
           {
-            "name": "PATH",
-            "at": "test/CMakeLists.txt:20"
+            "name": "CXX",
+            "at": ".github/workflows/test.yml:29"
+          },
+          {
+            "name": "CC",
+            "at": ".github/workflows/test.yml:30"
           }
         ],
         "tools": [
@@ -1058,6 +1080,7 @@
         ]
       },
       "what": "Configures, builds, and tests test/ via find_package against the installed shared Debug tinyxml2 package.",
+      "note": "The text \", Fail 0\" in the output (test/CMakeLists.txt:19) decides the result, not the exit code of xmltest. The test itself sets PATH to the folder of the installed library (test/CMakeLists.txt:20).",
       "in_daodan": "not measured",
       "targets": [
         "tinyxml2"
@@ -1130,8 +1153,12 @@
       "needs": {
         "env": [
           {
-            "name": "PATH",
-            "at": "test/CMakeLists.txt:20"
+            "name": "CXX",
+            "at": ".github/workflows/test.yml:29"
+          },
+          {
+            "name": "CC",
+            "at": ".github/workflows/test.yml:30"
           }
         ],
         "tools": [
@@ -1146,6 +1173,7 @@
         ]
       },
       "what": "Configures, builds, and tests test/ via find_package against the installed shared Release tinyxml2 package.",
+      "note": "The text \", Fail 0\" in the output (test/CMakeLists.txt:19) decides the result, not the exit code of xmltest. The test itself sets PATH to the folder of the installed library (test/CMakeLists.txt:20).",
       "in_daodan": "not measured",
       "targets": [
         "tinyxml2"
@@ -1264,6 +1292,57 @@
       "in_daodan": "not measured"
     },
     {
+      "kind": "prepares",
+      "unit": "tinyxml2",
+      "root": ".",
+      "argv": [
+        "meson",
+        "install",
+        "-C",
+        "builddir"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "meson.build:50",
+      "has": "install : true",
+      "evidence": [
+        "meson.build:76",
+        "meson.build:81"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "meson",
+            "setup",
+            "builddir"
+          ],
+          "declared_in": "meson.build:22"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "meson",
+            "compile",
+            "-C",
+            "builddir"
+          ],
+          "declared_in": "meson.build:44"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "meson",
+            "at": "meson.build:26"
+          }
+        ]
+      },
+      "what": "Installs the library, tinyxml2.h and the generated pkg-config file with Meson.",
+      "note": "No line of the repository writes a Meson command: the folder name builddir is only an example.",
+      "in_daodan": "not measured"
+    },
+    {
       "kind": "builds",
       "unit": "tinyxml2",
       "root": ".",
@@ -1280,6 +1359,14 @@
           {
             "name": "make",
             "at": "Makefile:1"
+          },
+          {
+            "name": "ar",
+            "at": "Makefile:8"
+          },
+          {
+            "name": "ranlib",
+            "at": "Makefile:11"
           }
         ]
       },
@@ -1334,6 +1421,14 @@
           {
             "name": "make",
             "at": "Makefile:1"
+          },
+          {
+            "name": "ar",
+            "at": "Makefile:8"
+          },
+          {
+            "name": "ranlib",
+            "at": "Makefile:11"
           }
         ]
       },
@@ -1357,6 +1452,14 @@
           {
             "name": "make",
             "at": "Makefile:1"
+          },
+          {
+            "name": "ar",
+            "at": "Makefile:8"
+          },
+          {
+            "name": "ranlib",
+            "at": "Makefile:11"
           }
         ]
       },
@@ -1454,6 +1557,14 @@
           {
             "name": "make",
             "at": "Makefile:1"
+          },
+          {
+            "name": "ar",
+            "at": "Makefile:8"
+          },
+          {
+            "name": "ranlib",
+            "at": "Makefile:11"
           }
         ]
       },
@@ -1479,6 +1590,14 @@
           {
             "name": "make",
             "at": "Makefile:1"
+          },
+          {
+            "name": "ar",
+            "at": "Makefile:8"
+          },
+          {
+            "name": "ranlib",
+            "at": "Makefile:11"
           }
         ]
       },
@@ -1518,6 +1637,55 @@
       },
       "what": "Runs the compiled xmltest suite binary from the repository root.",
       "note": "Requires the repository root as working directory so resources/dream.xml and resources/out/ resolve; passing a file path runs single-file load timing instead (xmltest.cpp:316).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "tinyxml2",
+      "root": ".",
+      "argv": [
+        "make",
+        "install"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:66",
+      "has": "install: xmltest staticlib directories",
+      "evidence": [
+        "Makefile:19",
+        "Makefile:59",
+        "Makefile:67",
+        "Makefile:68",
+        "Makefile:69"
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "DESTDIR",
+            "at": "Makefile:60"
+          }
+        ],
+        "tools": [
+          {
+            "name": "make",
+            "at": "Makefile:1"
+          },
+          {
+            "name": "ar",
+            "at": "Makefile:8"
+          },
+          {
+            "name": "ranlib",
+            "at": "Makefile:11"
+          },
+          {
+            "name": "install",
+            "at": "Makefile:15"
+          }
+        ]
+      },
+      "what": "Builds what is missing, creates the folders, then installs xmltest, tinyxml2.h and libtinyxml2.a under /usr/local.",
+      "note": "Its step make directories (Makefile:59) has no entry of its own. Unlike CMake and Meson it installs the test program too and no pkg-config or CMake file.",
       "in_daodan": "not measured"
     },
     {
@@ -1581,6 +1749,268 @@
       "what": "Compiles the standalone HTML5 printer example against an installed tinyxml2 library.",
       "note": "Not wired into CMake, Meson, Makefile, or CI.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "tinyxml2",
+      "root": "vcpkg",
+      "argv": [
+        "./vcpkg",
+        "install",
+        "tinyxml2"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "readme.md:285",
+      "has": "./vcpkg install tinyxml2",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "git",
+            "clone",
+            "https://github.com/Microsoft/vcpkg.git"
+          ],
+          "declared_in": "readme.md:281"
+        },
+        {
+          "root": "vcpkg",
+          "argv": [
+            "./bootstrap-vcpkg.sh"
+          ],
+          "declared_in": "readme.md:283"
+        },
+        {
+          "root": "vcpkg",
+          "argv": [
+            "./vcpkg",
+            "integrate",
+            "install"
+          ],
+          "declared_in": "readme.md:284"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "git",
+            "at": "readme.md:281"
+          }
+        ]
+      },
+      "what": "Installs the published TinyXML-2 package from the vcpkg port, for a project that uses the library.",
+      "note": "The folder vcpkg is the clone of Microsoft/vcpkg, not a folder of this repository. The port takes a released version, never this checkout.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "tinyxml2",
+      "root": ".",
+      "argv": [
+        "doxygen",
+        "dox"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "dox:1082",
+      "has": "HTML_OUTPUT",
+      "evidence": [
+        "dox:783",
+        "dox:784",
+        "dox:785"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "doxygen",
+            "at": "dox:1"
+          }
+        ]
+      },
+      "what": "Generates the HTML reference in docs/ from tinyxml2.h, xmltest.cpp and readme.md.",
+      "note": "No script or workflow calls Doxygen: the file dox is its configuration. The committed pages come from Doxygen 1.10.0 and still say version 10.0.0 (docs/index.html:26).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "tinyxml2",
+      "root": ".",
+      "argv": [
+        "python3",
+        "setversion.py",
+        "<major>",
+        "<minor>",
+        "<build>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "setversion.py:33",
+      "has": "usage: %prog major minor build",
+      "evidence": [
+        "setversion.py:69",
+        "setversion.py:92",
+        "setversion.py:107",
+        "setversion.py:123",
+        "setversion.py:133"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "python3",
+            "at": "setversion.py:1"
+          }
+        ]
+      },
+      "what": "Prepares a release: writes the new version in tinyxml2.h, dox, CMakeLists.txt and meson.build, then prints the steps left to do by hand.",
+      "note": "The three words between angle brackets are the numbers of the version; the script stops with an error when they are not three.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "tinyxml2",
+      "root": ".",
+      "argv": [
+        "git",
+        "push",
+        "origin",
+        "[tagname]"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "setversion.py:141",
+      "has": "git push origin [tagname]",
+      "evidence": [
+        "readme.md:292",
+        "setversion.py:140"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python3",
+            "setversion.py",
+            "<major>",
+            "<minor>",
+            "<build>"
+          ],
+          "declared_in": "setversion.py:33"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "g++",
+            "-Wall",
+            "-DTINYXML2_DEBUG",
+            "tinyxml2.cpp",
+            "xmltest.cpp",
+            "-o",
+            "gccxmltest.exe"
+          ],
+          "declared_in": "setversion.py:136"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "git",
+            "commit",
+            "-am",
+            "setting the version to <version>"
+          ],
+          "declared_in": "setversion.py:137"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "git",
+            "tag",
+            "<version>"
+          ],
+          "declared_in": "setversion.py:138"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "git",
+            "at": "setversion.py:137"
+          }
+        ]
+      },
+      "what": "Publishes a version by hand: pushes its tag to GitHub, the last step the version script prints.",
+      "note": "[tagname] stands for the version. The annotated form git tag -a is the declared alternative (setversion.py:139). No workflow starts on a tag to build or attach files: test.yml runs its tests on every push (.github/workflows/test.yml:2).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "tinyxml2",
+      "root": ".",
+      "argv": [
+        "$(RM)",
+        "*.o",
+        "xmltest",
+        "libtinyxml2.a"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:38",
+      "has": "$(RM) *.o xmltest libtinyxml2.a",
+      "what": "Deletes the object files, the test program and the static library (make clean).",
+      "in_daodan": "not measured",
+      "also_in": [
+        "Makefile:42"
+      ]
+    },
+    {
+      "kind": "maintains",
+      "unit": "tinyxml2",
+      "root": ".",
+      "argv": [
+        "$(RM)",
+        "$(DESTDIR)$(bindir)/xmltest"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:73",
+      "has": "$(RM) $(DESTDIR)$(bindir)/xmltest",
+      "what": "Removes the installed test program and, with the next two lines, the header and the static library (make uninstall).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "tinyxml2",
+      "root": ".",
+      "argv": [
+        "AStyle.exe",
+        "--style=1tbs",
+        "--indent-switches",
+        "--break-closing-brackets",
+        "--indent-preprocessor",
+        "tinyxml2.cpp",
+        "tinyxml2.h"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tinyxml2.h:50",
+      "has": "AStyle.exe --style=1tbs --indent-switches --break-closing-brackets --indent-preprocessor tinyxml2.cpp tinyxml2.h",
+      "what": "Formats the two source files of the library with Artistic Style.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the sources and runs only by hand."
+    },
+    {
+      "kind": "maintains",
+      "unit": "tinyxml2",
+      "root": ".",
+      "argv": [
+        "${{matrix.tree}}",
+        "install"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:85",
+      "has": "${{matrix.tree}} install",
+      "what": "Lists the files that the CI has just installed, to look at them in the log.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -1597,8 +2027,10 @@
         "tests"
       ],
       "read_in": [
-        ".github/workflows/test.yml:29",
-        "Makefile:28"
+        "CMakeLists.txt:2",
+        "test/CMakeLists.txt:2",
+        "Makefile:28",
+        "Makefile:57"
       ],
       "required": false,
       "feature": "selecting the C++ compiler (required for CMake 3.15 MSVC detection on Windows)",
@@ -1610,7 +2042,7 @@
           "how": "variable"
         }
       ],
-      "what": "C++ compiler command passed to CMake/Ninja in CI (set to cl on windows-2019) and used by GNU Make's implicit C++ rules."
+      "what": "C++ compiler command read by CMake's configure step and by the implicit C++ rules of GNU Make. The CI job sets it to cl on windows-2019 (.github/workflows/test.yml:15) and to an empty text on the other two systems, whose matrix entries have no CXX."
     },
     {
       "name": "CC",
@@ -1624,7 +2056,10 @@
         "builds",
         "tests"
       ],
-      "read_in": ".github/workflows/test.yml:30",
+      "read_in": [
+        "CMakeLists.txt:2",
+        "test/CMakeLists.txt:2"
+      ],
       "required": false,
       "feature": "selecting the C compiler for CMake 3.15 MSVC detection on Windows",
       "default_in": null,
@@ -1635,7 +2070,7 @@
           "how": "variable"
         }
       ],
-      "what": "C compiler command set alongside CXX in CI so CMake 3.15 detects Visual Studio on Windows."
+      "what": "C compiler command read by CMake's configure step, because project() names no language and so enables C too (CMakeLists.txt:2). The CI job gives it the same value as CXX."
     },
     {
       "name": "PATH",
@@ -1646,10 +2081,10 @@
       "used_for": [
         "tests"
       ],
-      "read_in": "test/CMakeLists.txt:20",
+      "read_in": "test/CMakeLists.txt:13",
       "required": false,
       "feature": "locating the installed shared tinyxml2 library at xmltest runtime on Windows",
-      "default_in": "test/CMakeLists.txt:20",
+      "default_in": null,
       "set_in": [
         {
           "where": "script",
@@ -1657,7 +2092,7 @@
           "how": "reference"
         }
       ],
-      "what": "Overridden by CTest test properties in test/CMakeLists.txt to include $<TARGET_FILE_DIR:tinyxml2::tinyxml2>."
+      "what": "Set for the CTest test of test/ to the folder of the installed tinyxml2 library, in place of the PATH of the shell, so that Windows finds the DLL."
     },
     {
       "name": "DESTDIR",
@@ -1666,21 +2101,25 @@
         "tinyxml2"
       ],
       "used_for": [
-        "prepares",
-        "release"
+        "prepares"
       ],
       "read_in": [
         "Makefile:60",
+        "Makefile:61",
+        "Makefile:62",
+        "Makefile:63",
         "Makefile:67",
         "Makefile:68",
         "Makefile:69",
-        "Makefile:73"
+        "Makefile:73",
+        "Makefile:74",
+        "Makefile:75"
       ],
       "required": false,
       "feature": "staged installation prefix for make install and make uninstall",
       "default_in": null,
       "set_in": [],
-      "what": "Optional staging root prepended to prefix/bindir/libdir/includedir by Makefile install and uninstall targets."
+      "what": "Optional staging root put before the installation folders by make directories, install and uninstall. Unset, they work on /usr/local itself."
     }
   ],
   "logins": [],
@@ -1692,16 +2131,34 @@
       "why": "TinyXML-2 is a local C++ library and test suite with no user accounts, network endpoints, or interfaces"
     },
     {
-      "class": "other_kind",
-      "unit": "tinyxml2",
-      "what": "make clean (Makefile:37), make distclean (Makefile:41), make directories (Makefile:59), make install (Makefile:66), make uninstall (Makefile:72), AStyle.exe code formatting (tinyxml2.h:50), python3 setversion.py release version bumping (setversion.py:33), Doxygen generation from dox (dox:35), vcpkg installation instructions (readme.md:281-285), and CI install tree listing (.github/workflows/test.yml:85)",
-      "why": "cleanup, system installation/uninstallation, formatting, release preparation, documentation generation, third-party package manager install, and diagnostic listing are none of the five command kinds"
-    },
-    {
       "class": "not_established",
       "unit": "tinyxml2",
       "what": "whether meson.build, Makefile, or contrib/html5-printer.cpp currently pass with a C++ compiler",
-      "why": "none of meson.build, Makefile, or contrib/html5-printer.cpp is run by .github/workflows/test.yml (and contrib/html5-printer.cpp:66 declares CloseElement() without bool compactMode from tinyxml2.h:2267), and no project code was executed"
+      "why": "none of the three is run by .github/workflows/test.yml, whose only build system is CMake, and no project code was executed. contrib/html5-printer.cpp:66 also declares CloseElement() without the bool compactMode of tinyxml2.h:2267, so it hides the inherited function instead of overriding it"
+    },
+    {
+      "class": "no_debug",
+      "unit": "tinyxml2",
+      "what": "No debug command or debugger profile is declared.",
+      "why": "The tracked files hold no .vscode, .idea, .run or Visual Studio project, and no text names gdb or lldb. The only debugger instruction is the message of xmltest.cpp:339-342, which asks Visual Studio users to set the working directory to '..' and names no command. The Debug builds (TINYXML2_DEBUG) only turn the assertions on."
+    },
+    {
+      "class": "no_debug",
+      "unit": "tinyxml2-test",
+      "what": "No debug command or debugger profile is declared.",
+      "why": "test/CMakeLists.txt only builds and runs the same xmltest.cpp against the installed package."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "tinyxml2",
+      "what": "The publication of docs/ on leethomason.github.io/tinyxml2.",
+      "why": "readme.md:13 gives the address and docs/_config.yml:1 the Jekyll setting for the pages whose names begin with an underscore. No workflow or script publishes them: the branch and the folder GitHub Pages serves are settings of the GitHub repository."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "tinyxml2",
+      "what": "How and when a released version reaches the vcpkg port.",
+      "why": "readme.md:287 says that Microsoft and community contributors keep the port up to date in the vcpkg repository. This checkout holds no port file and no command that updates it."
     }
   ]
 }

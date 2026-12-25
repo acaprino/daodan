@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "customtkinter-lib",
   "commit": "33a77cb1dbe40a7d869d7d13567090e21e8846af",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -70,14 +70,28 @@
         "install",
         "."
       ],
-      "source": "proposal",
-      "grade": "proposto",
-      "rests_on": [
-        "pyproject.toml:3",
-        "setup.cfg:35"
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "pyproject.toml:3",
+      "has": "build-backend = \"setuptools.build_meta\"",
+      "what": "Installs the checkout and its runtime requirements (setup.cfg:35) into the active environment. The examples and the tests import the installed package, because they lie in folders of their own.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "customtkinter",
+      "root": ".",
+      "argv": [
+        "pip",
+        "install",
+        "-r",
+        "requirements.txt"
       ],
-      "why": "The checkout declares a PEP 517 backend and runtime dependencies, while the README's installation command names the published package.",
-      "what": "Installs the pinned checkout and its runtime requirements into the active environment.",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "requirements.txt:1",
+      "has": "darkdetect~=0.7.0",
+      "what": "Installs darkdetect, typing-extensions, packaging and setuptools at the ranges of the requirements file. No document or script names the file.",
       "in_daodan": "not measured"
     },
     {
@@ -93,7 +107,7 @@
       "grade": "dichiarato",
       "declared_in": "dev-proces.md:24",
       "has": "python -m build",
-      "what": "Builds the source distribution and wheel using the declared setuptools backend.",
+      "what": "Builds the source distribution and the wheel into dist with the declared setuptools backend.",
       "in_daodan": "not measured",
       "from_docs": true,
       "before": [
@@ -108,6 +122,283 @@
             "build"
           ],
           "declared_in": "dev-proces.md:22"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "rm",
+            "-r",
+            "dist"
+          ],
+          "declared_in": "dev-proces.md:23"
+        }
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "customtkinter",
+      "root": ".",
+      "argv": [
+        "python",
+        "examples/simple_example.py"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "examples/simple_example.py:72",
+      "has": "app.mainloop()",
+      "what": "Opens the simple example, one window with a button and the other basic widgets.",
+      "in_daodan": "not measured",
+      "interface": "Desktop examples and showroom",
+      "surface": "desktop",
+      "needs": {
+        "tools": [
+          {
+            "name": "Python >=3.7",
+            "at": "setup.cfg:22"
+          },
+          {
+            "name": "Tkinter (Tcl/Tk) and a graphical display",
+            "at": "customtkinter/windows/ctk_tk.py:1"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "-m",
+            "pip",
+            "install",
+            "."
+          ],
+          "declared_in": "pyproject.toml:3"
+        }
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "customtkinter",
+      "root": ".",
+      "argv": [
+        "python",
+        "examples/complex_example.py"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "examples/complex_example.py:162",
+      "has": "if __name__ == \"__main__\":",
+      "what": "Opens the complex example, with a sidebar that changes appearance mode and scaling.",
+      "in_daodan": "not measured",
+      "interface": "Desktop examples and showroom",
+      "surface": "desktop",
+      "needs": {
+        "tools": [
+          {
+            "name": "Python >=3.7",
+            "at": "setup.cfg:22"
+          },
+          {
+            "name": "Tkinter (Tcl/Tk) and a graphical display",
+            "at": "customtkinter/windows/ctk_tk.py:1"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "-m",
+            "pip",
+            "install",
+            "."
+          ],
+          "declared_in": "pyproject.toml:3"
+        }
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "customtkinter",
+      "root": ".",
+      "argv": [
+        "python",
+        "examples/example_background_image.py"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "examples/example_background_image.py:59",
+      "has": "if __name__ == \"__main__\":",
+      "what": "Opens the example with a background image and a login page that checks nothing.",
+      "in_daodan": "not measured",
+      "interface": "Desktop examples and showroom",
+      "surface": "desktop",
+      "needs": {
+        "tools": [
+          {
+            "name": "Python >=3.7",
+            "at": "setup.cfg:22"
+          },
+          {
+            "name": "Tkinter (Tcl/Tk) and a graphical display",
+            "at": "customtkinter/windows/ctk_tk.py:1"
+          },
+          {
+            "name": "Pillow, which no manifest of the project declares",
+            "at": "examples/example_background_image.py:2"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "-m",
+            "pip",
+            "install",
+            "."
+          ],
+          "declared_in": "pyproject.toml:3"
+        }
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "customtkinter",
+      "root": ".",
+      "argv": [
+        "python",
+        "examples/image_example.py"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "examples/image_example.py:115",
+      "has": "if __name__ == \"__main__\":",
+      "what": "Opens the example with images for light and dark mode and a navigation frame.",
+      "in_daodan": "not measured",
+      "interface": "Desktop examples and showroom",
+      "surface": "desktop",
+      "needs": {
+        "tools": [
+          {
+            "name": "Python >=3.7",
+            "at": "setup.cfg:22"
+          },
+          {
+            "name": "Tkinter (Tcl/Tk) and a graphical display",
+            "at": "customtkinter/windows/ctk_tk.py:1"
+          },
+          {
+            "name": "Pillow, which no manifest of the project declares",
+            "at": "examples/image_example.py:3"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "-m",
+            "pip",
+            "install",
+            "."
+          ],
+          "declared_in": "pyproject.toml:3"
+        }
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "customtkinter",
+      "root": ".",
+      "argv": [
+        "python",
+        "examples/scrollable_frame_example.py"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "examples/scrollable_frame_example.py:130",
+      "has": "if __name__ == \"__main__\":",
+      "what": "Opens the example with scrollable lists of check boxes, radio buttons and image rows.",
+      "in_daodan": "not measured",
+      "interface": "Desktop examples and showroom",
+      "surface": "desktop",
+      "needs": {
+        "tools": [
+          {
+            "name": "Python >=3.7",
+            "at": "setup.cfg:22"
+          },
+          {
+            "name": "Tkinter (Tcl/Tk) and a graphical display",
+            "at": "customtkinter/windows/ctk_tk.py:1"
+          },
+          {
+            "name": "Pillow, which no manifest of the project declares",
+            "at": "examples/scrollable_frame_example.py:3"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "-m",
+            "pip",
+            "install",
+            "."
+          ],
+          "declared_in": "pyproject.toml:3"
+        }
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "customtkinter",
+      "root": ".",
+      "argv": [
+        "python",
+        "-c",
+        "import customtkinter as ctk; ctk.run_showroom()"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "Readme.md:98",
+      "has": "ctk.run_showroom()",
+      "configured_in": "customtkinter/__init__.py:92",
+      "what": "Opens the showroom of the package, which displays all the widgets and changes theme, mode, scaling and drawing method.",
+      "in_daodan": "not measured",
+      "interface": "Desktop examples and showroom",
+      "surface": "desktop",
+      "from_docs": true,
+      "note": "The README gives the two lines of Python (Readme.md:97-98), not a shell command.",
+      "needs": {
+        "tools": [
+          {
+            "name": "Python >=3.7",
+            "at": "setup.cfg:22"
+          },
+          {
+            "name": "Tkinter (Tcl/Tk) and a graphical display",
+            "at": "customtkinter/windows/ctk_tk.py:1"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "-m",
+            "pip",
+            "install",
+            "."
+          ],
+          "declared_in": "pyproject.toml:3"
         }
       ]
     },
@@ -119,21 +410,23 @@
         "python",
         "test/unit_tests/test_all.py"
       ],
-      "source": "proposal",
-      "grade": "proposto",
-      "rests_on": [
-        "test/unit_tests/test_all.py:5"
-      ],
-      "why": "The file directly starts a local Tk test window when invoked as a Python script.",
-      "what": "Runs the CTk, CTkToplevel and CTkButton test harnesses sequentially.",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "test/unit_tests/test_all.py:5",
+      "has": "TestCTk().main()",
+      "what": "Runs the CTk, CTkToplevel and CTkButton test harnesses one after the other. Each closes its window at the end.",
       "in_daodan": "not measured",
-      "interface": "Desktop examples and showroom",
       "runner": "python",
       "scope": "unit",
+      "note": "The checks run in callbacks of the Tk event loop: a failed one prints a traceback and the script goes on, so the exit code does not tell the result.",
       "needs": {
         "tools": [
           {
-            "name": "Python >=3.7 with Tkinter and a graphical display",
+            "name": "Python >=3.7",
+            "at": "setup.cfg:22"
+          },
+          {
+            "name": "Tkinter (Tcl/Tk) and a graphical display",
             "at": "customtkinter/windows/ctk_tk.py:1"
           }
         ]
@@ -148,10 +441,7 @@
             "install",
             "."
           ],
-          "rests_on": [
-            "pyproject.toml:3",
-            "setup.cfg:35"
-          ]
+          "declared_in": "pyproject.toml:3"
         }
       ]
     },
@@ -163,21 +453,23 @@
         "python",
         "test/unit_tests/test_ctk.py"
       ],
-      "source": "proposal",
-      "grade": "proposto",
-      "rests_on": [
-        "test/unit_tests/test_ctk.py:107"
-      ],
-      "why": "The file directly starts a local Tk test window when invoked as a Python script.",
-      "what": "Exercises CTk geometry, scaling, appearance mode and iconification.",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "test/unit_tests/test_ctk.py:106",
+      "has": "if __name__ == \"__main__\":",
+      "what": "Exercises CTk geometry, scaling, configuration, appearance mode and iconification.",
       "in_daodan": "not measured",
-      "interface": "Desktop examples and showroom",
       "runner": "python",
       "scope": "unit",
+      "note": "The checks run in callbacks of the Tk event loop: a failed one prints a traceback and the script goes on, so the exit code does not tell the result. test_geometry reads current_width (test/unit_tests/test_ctk.py:42) and test_scaling reads window_scaling (line 66), while the window class only has _current_width (customtkinter/windows/ctk_tk.py:45) and no window_scaling.",
       "needs": {
         "tools": [
           {
-            "name": "Python >=3.7 with Tkinter and a graphical display",
+            "name": "Python >=3.7",
+            "at": "setup.cfg:22"
+          },
+          {
+            "name": "Tkinter (Tcl/Tk) and a graphical display",
             "at": "customtkinter/windows/ctk_tk.py:1"
           }
         ]
@@ -192,10 +484,7 @@
             "install",
             "."
           ],
-          "rests_on": [
-            "pyproject.toml:3",
-            "setup.cfg:35"
-          ]
+          "declared_in": "pyproject.toml:3"
         }
       ]
     },
@@ -207,21 +496,23 @@
         "python",
         "test/unit_tests/test_ctk_button.py"
       ],
-      "source": "proposal",
-      "grade": "proposto",
-      "rests_on": [
-        "test/unit_tests/test_ctk_button.py:38"
-      ],
-      "why": "The file directly starts a local Tk test window when invoked as a Python script.",
-      "what": "Exercises window iconification with a button.",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "test/unit_tests/test_ctk_button.py:37",
+      "has": "if __name__ == \"__main__\":",
+      "what": "Exercises iconification of a window that holds a button.",
       "in_daodan": "not measured",
-      "interface": "Desktop examples and showroom",
       "runner": "python",
       "scope": "unit",
+      "note": "The checks run in callbacks of the Tk event loop: a failed one prints a traceback and the script goes on, so the exit code does not tell the result.",
       "needs": {
         "tools": [
           {
-            "name": "Python >=3.7 with Tkinter and a graphical display",
+            "name": "Python >=3.7",
+            "at": "setup.cfg:22"
+          },
+          {
+            "name": "Tkinter (Tcl/Tk) and a graphical display",
             "at": "customtkinter/windows/ctk_tk.py:1"
           }
         ]
@@ -236,10 +527,7 @@
             "install",
             "."
           ],
-          "rests_on": [
-            "pyproject.toml:3",
-            "setup.cfg:35"
-          ]
+          "declared_in": "pyproject.toml:3"
         }
       ]
     },
@@ -251,21 +539,24 @@
         "python",
         "test/unit_tests/test_ctk_entry.py"
       ],
-      "source": "proposal",
-      "grade": "proposto",
-      "rests_on": [
-        "test/unit_tests/test_ctk_entry.py:55"
-      ],
-      "why": "The file directly starts a local Tk test window when invoked as a Python script.",
-      "what": "Checks CTkEntry configuration and StringVar binding in a window that needs closing.",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "test/unit_tests/test_ctk_entry.py:55",
+      "has": "app.mainloop()",
+      "what": "Checks CTkEntry configuration at start and the StringVar binding half a second later, in a window that a person must close.",
       "in_daodan": "not measured",
-      "interface": "Desktop examples and showroom",
       "runner": "python",
       "scope": "unit",
+      "interactive": true,
+      "note": "The first checks run at import and stop the script when one fails. test_all.py does not run this file.",
       "needs": {
         "tools": [
           {
-            "name": "Python >=3.7 with Tkinter and a graphical display",
+            "name": "Python >=3.7",
+            "at": "setup.cfg:22"
+          },
+          {
+            "name": "Tkinter (Tcl/Tk) and a graphical display",
             "at": "customtkinter/windows/ctk_tk.py:1"
           }
         ]
@@ -280,10 +571,7 @@
             "install",
             "."
           ],
-          "rests_on": [
-            "pyproject.toml:3",
-            "setup.cfg:35"
-          ]
+          "declared_in": "pyproject.toml:3"
         }
       ]
     },
@@ -295,22 +583,24 @@
         "python",
         "test/manual_integration_tests/test_theme_colors.py"
       ],
-      "source": "proposal",
-      "grade": "proposto",
-      "rests_on": [
-        "test/manual_integration_tests/test_theme_colors.py:85"
-      ],
-      "why": "The file directly starts a local Tk test window when invoked as a Python script.",
-      "what": "Opens a visual integration check for widget colors and appearance mode.",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "test/manual_integration_tests/test_theme_colors.py:85",
+      "has": "app.mainloop()",
+      "what": "Opens the widgets in four frames, one of them disabled, with buttons for light and dark mode.",
       "in_daodan": "not measured",
-      "interface": "Desktop examples and showroom",
-      "surface": "desktop",
       "runner": "python",
       "scope": "ui",
+      "surface": "desktop",
+      "interactive": true,
       "needs": {
         "tools": [
           {
-            "name": "Python >=3.7 with Tkinter and a graphical display",
+            "name": "Python >=3.7",
+            "at": "setup.cfg:22"
+          },
+          {
+            "name": "Tkinter (Tcl/Tk) and a graphical display",
             "at": "customtkinter/windows/ctk_tk.py:1"
           }
         ]
@@ -325,40 +615,1450 @@
             "install",
             "."
           ],
-          "rests_on": [
-            "pyproject.toml:3",
-            "setup.cfg:35"
-          ]
+          "declared_in": "pyproject.toml:3"
         }
       ]
+    },
+    {
+      "kind": "tests",
+      "unit": "customtkinter",
+      "root": ".",
+      "argv": [
+        "python",
+        "test/manual_integration_tests/test_all_widgets_with_colors.py"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "test/manual_integration_tests/test_all_widgets_with_colors.py:176",
+      "has": "if __name__ == \"__main__\":",
+      "what": "Opens widgets placed on a CTk window, a CTkFrame and customized frames, with sliders that change mode and colors.",
+      "in_daodan": "not measured",
+      "runner": "python",
+      "scope": "ui",
+      "surface": "desktop",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Python >=3.7",
+            "at": "setup.cfg:22"
+          },
+          {
+            "name": "Tkinter (Tcl/Tk) and a graphical display",
+            "at": "customtkinter/windows/ctk_tk.py:1"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "-m",
+            "pip",
+            "install",
+            "."
+          ],
+          "declared_in": "pyproject.toml:3"
+        }
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": "customtkinter",
+      "root": ".",
+      "argv": [
+        "python",
+        "test/manual_integration_tests/test_button_antialiasing.py"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "test/manual_integration_tests/test_button_antialiasing.py:48",
+      "has": "app.mainloop()",
+      "what": "Opens 64 buttons with corner radius from 0 to 15, with and without border, on dark and light frames.",
+      "in_daodan": "not measured",
+      "runner": "python",
+      "scope": "ui",
+      "surface": "desktop",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Python >=3.7",
+            "at": "setup.cfg:22"
+          },
+          {
+            "name": "Tkinter (Tcl/Tk) and a graphical display",
+            "at": "customtkinter/windows/ctk_tk.py:1"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "-m",
+            "pip",
+            "install",
+            "."
+          ],
+          "declared_in": "pyproject.toml:3"
+        }
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": "customtkinter",
+      "root": ".",
+      "argv": [
+        "python",
+        "test/manual_integration_tests/test_configure_dimensions.py"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "test/manual_integration_tests/test_configure_dimensions.py:36",
+      "has": "app.mainloop()",
+      "what": "Opens a window whose button gives random sizes to the button, frame, label, entry, progress bar and slider.",
+      "in_daodan": "not measured",
+      "runner": "python",
+      "scope": "ui",
+      "surface": "desktop",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Python >=3.7",
+            "at": "setup.cfg:22"
+          },
+          {
+            "name": "Tkinter (Tcl/Tk) and a graphical display",
+            "at": "customtkinter/windows/ctk_tk.py:1"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "-m",
+            "pip",
+            "install",
+            "."
+          ],
+          "declared_in": "pyproject.toml:3"
+        }
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": "customtkinter",
+      "root": ".",
+      "argv": [
+        "python",
+        "test/manual_integration_tests/test_ctk_behavior/test_ctk_appearance_mode_change.py"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "test/manual_integration_tests/test_ctk_behavior/test_ctk_appearance_mode_change.py:32",
+      "has": "app.mainloop()",
+      "what": "Changes the appearance mode while the main window is withdrawn, iconified and, on Windows, zoomed, after a click on start test.",
+      "in_daodan": "not measured",
+      "runner": "python",
+      "scope": "ui",
+      "surface": "desktop",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Python >=3.7",
+            "at": "setup.cfg:22"
+          },
+          {
+            "name": "Tkinter (Tcl/Tk) and a graphical display",
+            "at": "customtkinter/windows/ctk_tk.py:1"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "-m",
+            "pip",
+            "install",
+            "."
+          ],
+          "declared_in": "pyproject.toml:3"
+        }
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": "customtkinter",
+      "root": ".",
+      "argv": [
+        "python",
+        "test/manual_integration_tests/test_ctk_behavior/test_ctk_iconify_at_beginning.py"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "test/manual_integration_tests/test_ctk_behavior/test_ctk_iconify_at_beginning.py:9",
+      "has": "app.mainloop()",
+      "what": "Starts the main window iconified and shows it after two seconds.",
+      "in_daodan": "not measured",
+      "runner": "python",
+      "scope": "ui",
+      "surface": "desktop",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Python >=3.7",
+            "at": "setup.cfg:22"
+          },
+          {
+            "name": "Tkinter (Tcl/Tk) and a graphical display",
+            "at": "customtkinter/windows/ctk_tk.py:1"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "-m",
+            "pip",
+            "install",
+            "."
+          ],
+          "declared_in": "pyproject.toml:3"
+        }
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": "customtkinter",
+      "root": ".",
+      "argv": [
+        "python",
+        "test/manual_integration_tests/test_ctk_behavior/test_ctk_withdraw_at_beginning.py"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "test/manual_integration_tests/test_ctk_behavior/test_ctk_withdraw_at_beginning.py:9",
+      "has": "app.mainloop()",
+      "what": "Starts the main window withdrawn and shows it after two seconds.",
+      "in_daodan": "not measured",
+      "runner": "python",
+      "scope": "ui",
+      "surface": "desktop",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Python >=3.7",
+            "at": "setup.cfg:22"
+          },
+          {
+            "name": "Tkinter (Tcl/Tk) and a graphical display",
+            "at": "customtkinter/windows/ctk_tk.py:1"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "-m",
+            "pip",
+            "install",
+            "."
+          ],
+          "declared_in": "pyproject.toml:3"
+        }
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": "customtkinter",
+      "root": ".",
+      "argv": [
+        "python",
+        "test/manual_integration_tests/test_ctk_behavior/test_ctk_zoomed_state.py"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "test/manual_integration_tests/test_ctk_behavior/test_ctk_zoomed_state.py:27",
+      "has": "app.mainloop()",
+      "what": "Combines the zoomed state of the main window with withdraw and iconify, after a click on start test.",
+      "in_daodan": "not measured",
+      "runner": "python",
+      "scope": "ui",
+      "surface": "desktop",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Python >=3.7",
+            "at": "setup.cfg:22"
+          },
+          {
+            "name": "Tkinter (Tcl/Tk) and a graphical display",
+            "at": "customtkinter/windows/ctk_tk.py:1"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "-m",
+            "pip",
+            "install",
+            "."
+          ],
+          "declared_in": "pyproject.toml:3"
+        }
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": "customtkinter",
+      "root": ".",
+      "argv": [
+        "python",
+        "test/manual_integration_tests/test_ctk_toplevel.py"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "test/manual_integration_tests/test_ctk_toplevel.py:49",
+      "has": "if __name__ == \"__main__\":",
+      "what": "Opens, iconifies and closes a CTkToplevel from the main window and switches the appearance mode.",
+      "in_daodan": "not measured",
+      "runner": "python",
+      "scope": "ui",
+      "surface": "desktop",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Python >=3.7",
+            "at": "setup.cfg:22"
+          },
+          {
+            "name": "Tkinter (Tcl/Tk) and a graphical display",
+            "at": "customtkinter/windows/ctk_tk.py:1"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "-m",
+            "pip",
+            "install",
+            "."
+          ],
+          "declared_in": "pyproject.toml:3"
+        }
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": "customtkinter",
+      "root": ".",
+      "argv": [
+        "python",
+        "test/manual_integration_tests/test_ctk_toplevel_behavior/test_ctk_toplevel_appearance_mode_change.py"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "test/manual_integration_tests/test_ctk_toplevel_behavior/test_ctk_toplevel_appearance_mode_change.py:35",
+      "has": "app.mainloop()",
+      "what": "Changes the appearance mode while a second window is withdrawn, iconified and, on Windows, zoomed, after a click on start test.",
+      "in_daodan": "not measured",
+      "runner": "python",
+      "scope": "ui",
+      "surface": "desktop",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Python >=3.7",
+            "at": "setup.cfg:22"
+          },
+          {
+            "name": "Tkinter (Tcl/Tk) and a graphical display",
+            "at": "customtkinter/windows/ctk_tk.py:1"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "-m",
+            "pip",
+            "install",
+            "."
+          ],
+          "declared_in": "pyproject.toml:3"
+        }
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": "customtkinter",
+      "root": ".",
+      "argv": [
+        "python",
+        "test/manual_integration_tests/test_ctk_toplevel_behavior/test_ctk_toplevel_iconify_at_beginning.py"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "test/manual_integration_tests/test_ctk_toplevel_behavior/test_ctk_toplevel_iconify_at_beginning.py:12",
+      "has": "app.mainloop()",
+      "what": "Starts a second window iconified and shows it after two seconds.",
+      "in_daodan": "not measured",
+      "runner": "python",
+      "scope": "ui",
+      "surface": "desktop",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Python >=3.7",
+            "at": "setup.cfg:22"
+          },
+          {
+            "name": "Tkinter (Tcl/Tk) and a graphical display",
+            "at": "customtkinter/windows/ctk_tk.py:1"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "-m",
+            "pip",
+            "install",
+            "."
+          ],
+          "declared_in": "pyproject.toml:3"
+        }
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": "customtkinter",
+      "root": ".",
+      "argv": [
+        "python",
+        "test/manual_integration_tests/test_ctk_toplevel_behavior/test_ctk_toplevel_withdraw_at_beginning.py"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "test/manual_integration_tests/test_ctk_toplevel_behavior/test_ctk_toplevel_withdraw_at_beginning.py:12",
+      "has": "app.mainloop()",
+      "what": "Starts a second window withdrawn and shows it after two seconds.",
+      "in_daodan": "not measured",
+      "runner": "python",
+      "scope": "ui",
+      "surface": "desktop",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Python >=3.7",
+            "at": "setup.cfg:22"
+          },
+          {
+            "name": "Tkinter (Tcl/Tk) and a graphical display",
+            "at": "customtkinter/windows/ctk_tk.py:1"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "-m",
+            "pip",
+            "install",
+            "."
+          ],
+          "declared_in": "pyproject.toml:3"
+        }
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": "customtkinter",
+      "root": ".",
+      "argv": [
+        "python",
+        "test/manual_integration_tests/test_ctk_toplevel_behavior/test_ctk_toplevel_zoomed_state.py"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "test/manual_integration_tests/test_ctk_toplevel_behavior/test_ctk_toplevel_zoomed_state.py:29",
+      "has": "app.mainloop()",
+      "what": "Combines the zoomed state of a second window with withdraw and iconify, after a click on start test.",
+      "in_daodan": "not measured",
+      "runner": "python",
+      "scope": "ui",
+      "surface": "desktop",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Python >=3.7",
+            "at": "setup.cfg:22"
+          },
+          {
+            "name": "Tkinter (Tcl/Tk) and a graphical display",
+            "at": "customtkinter/windows/ctk_tk.py:1"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "-m",
+            "pip",
+            "install",
+            "."
+          ],
+          "declared_in": "pyproject.toml:3"
+        }
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": "customtkinter",
+      "root": ".",
+      "argv": [
+        "python",
+        "test/manual_integration_tests/test_filedialog.py"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "test/manual_integration_tests/test_filedialog.py:29",
+      "has": "if __name__ == \"__main__\":",
+      "what": "Opens the seven file and folder dialogs that the package takes from tkinter and prints what the person chose.",
+      "in_daodan": "not measured",
+      "runner": "python",
+      "scope": "ui",
+      "surface": "desktop",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Python >=3.7",
+            "at": "setup.cfg:22"
+          },
+          {
+            "name": "Tkinter (Tcl/Tk) and a graphical display",
+            "at": "customtkinter/windows/ctk_tk.py:1"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "-m",
+            "pip",
+            "install",
+            "."
+          ],
+          "declared_in": "pyproject.toml:3"
+        }
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": "customtkinter",
+      "root": ".",
+      "argv": [
+        "python",
+        "test/manual_integration_tests/test_font.py"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "test/manual_integration_tests/test_font.py:79",
+      "has": "app.mainloop()",
+      "what": "Opens widgets with fonts given as tuples and as CTkFont objects, and changes a shared font after three and six seconds.",
+      "in_daodan": "not measured",
+      "runner": "python",
+      "scope": "ui",
+      "surface": "desktop",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Python >=3.7",
+            "at": "setup.cfg:22"
+          },
+          {
+            "name": "Tkinter (Tcl/Tk) and a graphical display",
+            "at": "customtkinter/windows/ctk_tk.py:1"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "-m",
+            "pip",
+            "install",
+            "."
+          ],
+          "declared_in": "pyproject.toml:3"
+        }
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": "customtkinter",
+      "root": ".",
+      "argv": [
+        "python",
+        "test/manual_integration_tests/test_optionmenu_combobox.py"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "test/manual_integration_tests/test_optionmenu_combobox.py:43",
+      "has": "app.mainloop()",
+      "what": "Compares CTkOptionMenu and CTkComboBox with the tkinter ones on the same variable, with a scaling slider.",
+      "in_daodan": "not measured",
+      "runner": "python",
+      "scope": "ui",
+      "surface": "desktop",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Python >=3.7",
+            "at": "setup.cfg:22"
+          },
+          {
+            "name": "Tkinter (Tcl/Tk) and a graphical display",
+            "at": "customtkinter/windows/ctk_tk.py:1"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "-m",
+            "pip",
+            "install",
+            "."
+          ],
+          "declared_in": "pyproject.toml:3"
+        }
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": "customtkinter",
+      "root": ".",
+      "argv": [
+        "python",
+        "test/manual_integration_tests/test_progressbar_intermediate_mode.py"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "test/manual_integration_tests/test_progressbar_intermediate_mode.py:47",
+      "has": "app.mainloop()",
+      "what": "Starts, stops and steps a CTkProgressBar beside the ttk one, in determinate and indeterminate mode.",
+      "in_daodan": "not measured",
+      "runner": "python",
+      "scope": "ui",
+      "surface": "desktop",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Python >=3.7",
+            "at": "setup.cfg:22"
+          },
+          {
+            "name": "Tkinter (Tcl/Tk) and a graphical display",
+            "at": "customtkinter/windows/ctk_tk.py:1"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "-m",
+            "pip",
+            "install",
+            "."
+          ],
+          "declared_in": "pyproject.toml:3"
+        }
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": "customtkinter",
+      "root": ".",
+      "argv": [
+        "python",
+        "test/manual_integration_tests/test_scaling/test_scaling_simple_place.py"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "test/manual_integration_tests/test_scaling/test_scaling_simple_place.py:57",
+      "has": "app.mainloop()",
+      "what": "Changes widget and window scaling with a slider, on widgets laid out with place, under the German number format.",
+      "in_daodan": "not measured",
+      "runner": "python",
+      "scope": "ui",
+      "surface": "desktop",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Python >=3.7",
+            "at": "setup.cfg:22"
+          },
+          {
+            "name": "Tkinter (Tcl/Tk) and a graphical display",
+            "at": "customtkinter/windows/ctk_tk.py:1"
+          },
+          {
+            "name": "The de_DE locale, without which the script stops at its first lines",
+            "at": "test/manual_integration_tests/test_scaling/test_scaling_simple_place.py:5"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "-m",
+            "pip",
+            "install",
+            "."
+          ],
+          "declared_in": "pyproject.toml:3"
+        }
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": "customtkinter",
+      "root": ".",
+      "argv": [
+        "python",
+        "test/manual_integration_tests/test_scaling/test_scaling_toplevel_pack.py"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "test/manual_integration_tests/test_scaling/test_scaling_toplevel_pack.py:82",
+      "has": "app.mainloop()",
+      "what": "Changes widget and window scaling with sliders, on two windows laid out with pack, under the German number format.",
+      "in_daodan": "not measured",
+      "runner": "python",
+      "scope": "ui",
+      "surface": "desktop",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Python >=3.7",
+            "at": "setup.cfg:22"
+          },
+          {
+            "name": "Tkinter (Tcl/Tk) and a graphical display",
+            "at": "customtkinter/windows/ctk_tk.py:1"
+          },
+          {
+            "name": "The de_DE locale, without which the script stops at its first lines",
+            "at": "test/manual_integration_tests/test_scaling/test_scaling_toplevel_pack.py:5"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "-m",
+            "pip",
+            "install",
+            "."
+          ],
+          "declared_in": "pyproject.toml:3"
+        }
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": "customtkinter",
+      "root": ".",
+      "argv": [
+        "python",
+        "test/manual_integration_tests/test_scrollable_frame.py"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "test/manual_integration_tests/test_scrollable_frame.py:39",
+      "has": "app.mainloop()",
+      "what": "Opens five vertical and horizontal CTkScrollableFrame, with a mode switch in a second window.",
+      "in_daodan": "not measured",
+      "runner": "python",
+      "scope": "ui",
+      "surface": "desktop",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Python >=3.7",
+            "at": "setup.cfg:22"
+          },
+          {
+            "name": "Tkinter (Tcl/Tk) and a graphical display",
+            "at": "customtkinter/windows/ctk_tk.py:1"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "-m",
+            "pip",
+            "install",
+            "."
+          ],
+          "declared_in": "pyproject.toml:3"
+        }
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": "customtkinter",
+      "root": ".",
+      "argv": [
+        "python",
+        "test/manual_integration_tests/test_segmented_button.py"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "test/manual_integration_tests/test_segmented_button.py:89",
+      "has": "app.mainloop()",
+      "what": "Inserts, deletes and sets values of CTkSegmentedButton widgets, horizontal, vertical and disabled.",
+      "in_daodan": "not measured",
+      "runner": "python",
+      "scope": "ui",
+      "surface": "desktop",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Python >=3.7",
+            "at": "setup.cfg:22"
+          },
+          {
+            "name": "Tkinter (Tcl/Tk) and a graphical display",
+            "at": "customtkinter/windows/ctk_tk.py:1"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "-m",
+            "pip",
+            "install",
+            "."
+          ],
+          "declared_in": "pyproject.toml:3"
+        }
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": "customtkinter",
+      "root": ".",
+      "argv": [
+        "python",
+        "test/manual_integration_tests/test_states.py"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "test/manual_integration_tests/test_states.py:62",
+      "has": "app.mainloop()",
+      "what": "Disables and enables eight kinds of widget with a button beside each.",
+      "in_daodan": "not measured",
+      "runner": "python",
+      "scope": "ui",
+      "surface": "desktop",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Python >=3.7",
+            "at": "setup.cfg:22"
+          },
+          {
+            "name": "Tkinter (Tcl/Tk) and a graphical display",
+            "at": "customtkinter/windows/ctk_tk.py:1"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "-m",
+            "pip",
+            "install",
+            "."
+          ],
+          "declared_in": "pyproject.toml:3"
+        }
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": "customtkinter",
+      "root": ".",
+      "argv": [
+        "python",
+        "test/manual_integration_tests/test_string_dialog.py"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "test/manual_integration_tests/test_string_dialog.py:37",
+      "has": "app.mainloop()",
+      "what": "Opens CTkInputDialog with a short and a long text at 80% scaling and prints the answer.",
+      "in_daodan": "not measured",
+      "runner": "python",
+      "scope": "ui",
+      "surface": "desktop",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Python >=3.7",
+            "at": "setup.cfg:22"
+          },
+          {
+            "name": "Tkinter (Tcl/Tk) and a graphical display",
+            "at": "customtkinter/windows/ctk_tk.py:1"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "-m",
+            "pip",
+            "install",
+            "."
+          ],
+          "declared_in": "pyproject.toml:3"
+        }
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": "customtkinter",
+      "root": ".",
+      "argv": [
+        "python",
+        "test/manual_integration_tests/test_tabview.py"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "test/manual_integration_tests/test_tabview.py:34",
+      "has": "app.mainloop()",
+      "what": "Adds, inserts, moves and deletes tabs of a CTkTabview and fills one with 300 buttons.",
+      "in_daodan": "not measured",
+      "runner": "python",
+      "scope": "ui",
+      "surface": "desktop",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Python >=3.7",
+            "at": "setup.cfg:22"
+          },
+          {
+            "name": "Tkinter (Tcl/Tk) and a graphical display",
+            "at": "customtkinter/windows/ctk_tk.py:1"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "-m",
+            "pip",
+            "install",
+            "."
+          ],
+          "declared_in": "pyproject.toml:3"
+        }
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": "customtkinter",
+      "root": ".",
+      "argv": [
+        "python",
+        "test/manual_integration_tests/test_textbox.py"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "test/manual_integration_tests/test_textbox.py:102",
+      "has": "app.mainloop()",
+      "what": "Opens CTkTextbox widgets with different borders, corners and scrollbars, one of them with an external CTkScrollbar.",
+      "in_daodan": "not measured",
+      "runner": "python",
+      "scope": "ui",
+      "surface": "desktop",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Python >=3.7",
+            "at": "setup.cfg:22"
+          },
+          {
+            "name": "Tkinter (Tcl/Tk) and a graphical display",
+            "at": "customtkinter/windows/ctk_tk.py:1"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "-m",
+            "pip",
+            "install",
+            "."
+          ],
+          "declared_in": "pyproject.toml:3"
+        }
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": "customtkinter",
+      "root": ".",
+      "argv": [
+        "python",
+        "test/manual_integration_tests/test_ttk_frames.py"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "test/manual_integration_tests/test_ttk_frames.py:55",
+      "has": "app.mainloop()",
+      "what": "Opens CTkButton inside tkinter, ttk and CustomTkinter frames to compare their backgrounds.",
+      "in_daodan": "not measured",
+      "runner": "python",
+      "scope": "ui",
+      "surface": "desktop",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Python >=3.7",
+            "at": "setup.cfg:22"
+          },
+          {
+            "name": "Tkinter (Tcl/Tk) and a graphical display",
+            "at": "customtkinter/windows/ctk_tk.py:1"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "-m",
+            "pip",
+            "install",
+            "."
+          ],
+          "declared_in": "pyproject.toml:3"
+        }
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": "customtkinter",
+      "root": ".",
+      "argv": [
+        "python",
+        "test/manual_integration_tests/test_variables.py"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "test/manual_integration_tests/test_variables.py:91",
+      "has": "app.mainloop()",
+      "what": "Binds shared tkinter variables to entry, label, button, slider, progress bar, check box, switch, menu and radio button.",
+      "in_daodan": "not measured",
+      "runner": "python",
+      "scope": "ui",
+      "surface": "desktop",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Python >=3.7",
+            "at": "setup.cfg:22"
+          },
+          {
+            "name": "Tkinter (Tcl/Tk) and a graphical display",
+            "at": "customtkinter/windows/ctk_tk.py:1"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "-m",
+            "pip",
+            "install",
+            "."
+          ],
+          "declared_in": "pyproject.toml:3"
+        }
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": "customtkinter",
+      "root": ".",
+      "argv": [
+        "python",
+        "test/manual_integration_tests/test_vertical_widgets.py"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "test/manual_integration_tests/test_vertical_widgets.py:25",
+      "has": "app.mainloop()",
+      "what": "Opens horizontal and vertical sliders that drive progress bars of the same orientation.",
+      "in_daodan": "not measured",
+      "runner": "python",
+      "scope": "ui",
+      "surface": "desktop",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Python >=3.7",
+            "at": "setup.cfg:22"
+          },
+          {
+            "name": "Tkinter (Tcl/Tk) and a graphical display",
+            "at": "customtkinter/windows/ctk_tk.py:1"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "-m",
+            "pip",
+            "install",
+            "."
+          ],
+          "declared_in": "pyproject.toml:3"
+        }
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": "customtkinter",
+      "root": ".",
+      "argv": [
+        "python",
+        "test/manual_integration_tests/test_window_geometry.py"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "test/manual_integration_tests/test_window_geometry.py:37",
+      "has": "app.mainloop()",
+      "what": "Moves and resizes the main window and a second window with a series of geometry strings and prints the last ones.",
+      "in_daodan": "not measured",
+      "runner": "python",
+      "scope": "ui",
+      "surface": "desktop",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Python >=3.7",
+            "at": "setup.cfg:22"
+          },
+          {
+            "name": "Tkinter (Tcl/Tk) and a graphical display",
+            "at": "customtkinter/windows/ctk_tk.py:1"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "-m",
+            "pip",
+            "install",
+            "."
+          ],
+          "declared_in": "pyproject.toml:3"
+        }
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": "customtkinter",
+      "root": ".",
+      "argv": [
+        "python",
+        "test/manual_integration_tests/text_entry_placeholder.py"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "test/manual_integration_tests/text_entry_placeholder.py:27",
+      "has": "app.mainloop()",
+      "what": "Opens CTkEntry widgets whose placeholder meets a variable, inserted text and masked input.",
+      "in_daodan": "not measured",
+      "runner": "python",
+      "scope": "ui",
+      "surface": "desktop",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Python >=3.7",
+            "at": "setup.cfg:22"
+          },
+          {
+            "name": "Tkinter (Tcl/Tk) and a graphical display",
+            "at": "customtkinter/windows/ctk_tk.py:1"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "-m",
+            "pip",
+            "install",
+            "."
+          ],
+          "declared_in": "pyproject.toml:3"
+        }
+      ]
+    },
+    {
+      "kind": "deploys",
+      "unit": "customtkinter",
+      "root": ".",
+      "argv": [
+        "python",
+        "-m",
+        "twine",
+        "upload",
+        "dist/*"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "dev-proces.md:25",
+      "has": "python -m twine upload dist/*",
+      "what": "Uploads the distributions of dist to PyPI, as the guide says under «Publish new version to PyPI» (dev-proces.md:20). The owner runs it by hand.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "-m",
+            "build"
+          ],
+          "declared_in": "dev-proces.md:24"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "twine, which the guide never installs",
+            "at": "dev-proces.md:25"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "maintains",
+      "unit": "customtkinter",
+      "root": ".",
+      "argv": [
+        "tbump",
+        "5.2.3"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "dev-proces.md:13",
+      "has": "tbump 5.2.3",
+      "from_docs": true,
+      "what": "Writes the new version in setup.cfg and in the package, then makes the commit and the tag of the release and pushes them.",
+      "in_daodan": "not measured",
+      "note": "The number is an old example."
+    },
+    {
+      "kind": "checks",
+      "unit": "customtkinter",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "pre-commit",
+        "type": "check-yaml"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".pre-commit-config.yaml:5",
+      "has": "check-yaml",
+      "also_in": [
+        ".pre-commit-config.yaml:6",
+        ".pre-commit-config.yaml:7"
+      ],
+      "what": "Commit hooks that check the YAML files and correct the ends of the files and the trailing spaces.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "customtkinter",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "pre-commit",
+        "type": "setup-cfg-fmt"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".pre-commit-config.yaml:11",
+      "has": "setup-cfg-fmt",
+      "what": "Commit hook that formats setup.cfg.",
+      "in_daodan": "not measured"
     }
   ],
-  "environment": [],
+  "environment": [
+    {
+      "name": "HOME",
+      "secret": false,
+      "units": [
+        "customtkinter"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "customtkinter/windows/widgets/font/font_manager.py:16",
+        "customtkinter/windows/widgets/font/font_manager.py:58"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Home folder on Linux, read through os.path.expanduser. Importing the package creates .fonts there and copies the three bundled fonts into it."
+    }
+  ],
   "logins": [],
   "gaps": [
     {
       "class": "no_debug",
       "unit": "customtkinter",
-      "what": "No debugger workflow is declared",
-      "why": "Examples are regular Python scripts. The debug command is a local proposal."
+      "what": "No debug command or profile",
+      "why": "The tree has no .vscode or .run folder, .idea is ignored (.gitignore:160), and a search for debugpy, pdb and breakpoint finds nothing."
     },
     {
       "class": "no_login",
       "unit": "customtkinter",
       "what": "No application login",
-      "why": "The library controls local desktop widgets and does not provide sign-in."
+      "why": "The library controls local desktop widgets and does not provide sign-in. The login page of examples/example_background_image.py:48 prints what was typed and shows the next frame without a check."
     },
     {
-      "class": "other_kind",
+      "class": "external_account_required",
       "unit": "customtkinter",
-      "what": "Release publishing and version bump",
-      "why": "dev-proces.md documents tbump and twine upload as maintainer release steps."
+      "what": "The upload to PyPI needs the account of the owner",
+      "why": "dev-proces.md:20 gives it to Tom. No file names a variable or a file with the credentials: a search for TWINE_, PYPI and .pypirc finds only the badges of the README and that heading."
+    },
+    {
+      "class": "no_ui_tests",
+      "unit": "customtkinter",
+      "what": "No test drives the showroom or the five examples",
+      "why": "Neither run_showroom nor a file of examples is named under test. The scripts of the tests open windows of their own."
     },
     {
       "class": "not_established",
       "unit": "customtkinter",
-      "what": "No exhaustive GUI test command",
-      "why": "test_all.py invokes three test classes. The CTkEntry script and many manual integration scripts run separately and can require a human to close the window."
+      "what": "No single command runs all the tests, and the manual scripts give no result",
+      "why": "test_all.py runs three classes. The 30 listed scripts of test/manual_integration_tests stay open until a person closes them and assert nothing, so the result is judged by eye. No file declares pytest or another runner."
+    },
+    {
+      "class": "not_established",
+      "unit": "customtkinter",
+      "what": "Three test scripts have no command here",
+      "why": "test/manual_integration_tests/test_images.py stops at line 7, because test_images/add_folder_dark.png is not in the tree. test/unit_tests/test_ctk_toplevel.py run alone only creates the windows (line 109 lacks main()), and test_all.py runs its checks. simple_example_standard_tkinter.py opens plain tkinter widgets and does not import the library."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "customtkinter",
+      "what": "Publication of the documentation website",
+      "why": "dev-proces.md:27-28 says that the owner uploads it. The tree holds neither its sources nor a command."
     }
   ]
 }

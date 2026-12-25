@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "reflex-llm-examples",
   "commit": "0aa66e0026785cf26c5218c30b428df7681a5fe1",
-  "made": "2026-12-01",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -45,6 +45,38 @@
       "unit": "agentic_rag",
       "root": "agentic_rag",
       "argv": [
+        "pip",
+        "install",
+        "-r",
+        "requirements.txt"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "agentic_rag/README.md:28",
+      "has": "pip install -r requirements.txt",
+      "needs": {
+        "files": [
+          {
+            "name": "agentic_rag/requirements.txt",
+            "at": "agentic_rag/requirements.txt:1"
+          }
+        ],
+        "tools": [
+          {
+            "name": "pip",
+            "at": "agentic_rag/README.md:28"
+          }
+        ]
+      },
+      "what": "Installs the Python dependencies of agentic_rag on the machine of whoever follows the README.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "agentic_rag",
+      "root": "agentic_rag",
+      "argv": [
         "docker",
         "run",
         "-d",
@@ -69,6 +101,8 @@
       "from_docs": true,
       "declared_in": "agentic_rag/README.md:44",
       "has": "docker run -d",
+      "port": 5532,
+      "port_in": "agentic_rag/README.md:50",
       "needs": {
         "env": [
           {
@@ -96,7 +130,75 @@
         ]
       },
       "what": "Starts the local PostgreSQL 16 + pgvector container on port 5532 for agentic_rag.",
-      "note": "The password literal in agentic_rag/README.md:47 is replaced with $POSTGRES_PASSWORD here; the README also documents creating table pdf_documents_v2 via psql (agentic_rag/README.md:65,71).",
+      "note": "The password literal in agentic_rag/README.md:47 is replaced with $POSTGRES_PASSWORD here. agentic_rag/chat/components/chat.py:25 connects to the same host port 5532.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "agentic_rag",
+      "root": "agentic_rag",
+      "argv": [
+        "docker",
+        "exec",
+        "-it",
+        "pgvector",
+        "psql",
+        "-U",
+        "ai",
+        "-d",
+        "ai"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "agentic_rag/README.md:65",
+      "has": "docker exec -it pgvector psql",
+      "evidence": [
+        "agentic_rag/README.md:71",
+        "agentic_rag/README.md:77"
+      ],
+      "before": [
+        {
+          "root": "agentic_rag",
+          "argv": [
+            "docker",
+            "run",
+            "-d",
+            "-e",
+            "POSTGRES_DB=ai",
+            "-e",
+            "POSTGRES_USER=ai",
+            "-e",
+            "POSTGRES_PASSWORD=$POSTGRES_PASSWORD",
+            "-e",
+            "PGDATA=/var/lib/postgresql/data/pgdata",
+            "-v",
+            "pgvolume:/var/lib/postgresql/data",
+            "-p",
+            "5532:5432",
+            "--name",
+            "pgvector",
+            "agnohq/pgvector:16"
+          ],
+          "declared_in": "agentic_rag/README.md:44"
+        }
+      ],
+      "needs": {
+        "services": [
+          {
+            "name": "postgresql",
+            "at": "agentic_rag/README.md:51"
+          }
+        ],
+        "tools": [
+          {
+            "name": "docker",
+            "at": "agentic_rag/README.md:65"
+          }
+        ]
+      },
+      "what": "Opens the SQL shell of the pgvector container, where the README has the person type CREATE TABLE pdf_documents_v2 with a vector(768) embedding column.",
+      "note": "The SQL names no schema, while agentic_rag/chat/components/chat.py:51 gives PgVector the schema ai: the table typed by hand is not the one the code names, unless ai is on the search path.",
       "in_daodan": "not measured"
     },
     {
@@ -148,7 +250,7 @@
           }
         ]
       },
-      "what": "Builds and exports the agentic_rag Reflex frontend and backend bundles in CI.",
+      "what": "Builds and exports the agentic_rag Reflex frontend and backend bundles in CI on a push to main or a pull request into it; the workflow uploads and publishes nothing.",
       "in_daodan": "not measured"
     },
     {
@@ -172,13 +274,12 @@
         {
           "root": "agentic_rag",
           "argv": [
-            "uv",
             "pip",
             "install",
             "-r",
             "requirements.txt"
           ],
-          "declared_in": ".github/workflows/export.yml:40"
+          "declared_in": "agentic_rag/README.md:28"
         },
         {
           "root": "agentic_rag",
@@ -203,6 +304,21 @@
             "agnohq/pgvector:16"
           ],
           "declared_in": "agentic_rag/README.md:44"
+        },
+        {
+          "root": "agentic_rag",
+          "argv": [
+            "docker",
+            "exec",
+            "-it",
+            "pgvector",
+            "psql",
+            "-U",
+            "ai",
+            "-d",
+            "ai"
+          ],
+          "declared_in": "agentic_rag/README.md:65"
         }
       ],
       "needs": {
@@ -259,6 +375,38 @@
       "in_daodan": "not measured"
     },
     {
+      "kind": "prepares",
+      "unit": "ai_stock_analyst_agent",
+      "root": "ai_stock_analyst_agent",
+      "argv": [
+        "pip",
+        "install",
+        "-r",
+        "requirements.txt"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "ai_stock_analyst_agent/README.md:33",
+      "has": "pip install -r requirements.txt",
+      "needs": {
+        "files": [
+          {
+            "name": "ai_stock_analyst_agent/requirements.txt",
+            "at": "ai_stock_analyst_agent/requirements.txt:1"
+          }
+        ],
+        "tools": [
+          {
+            "name": "pip",
+            "at": "ai_stock_analyst_agent/README.md:33"
+          }
+        ]
+      },
+      "what": "Installs the Python dependencies of ai_stock_analyst_agent on the machine of whoever follows the README.",
+      "in_daodan": "not measured"
+    },
+    {
       "kind": "builds",
       "unit": "ai_stock_analyst_agent",
       "root": "ai_stock_analyst_agent",
@@ -307,7 +455,7 @@
           }
         ]
       },
-      "what": "Builds and exports the ai_stock_analyst_agent Reflex app in CI.",
+      "what": "Builds and exports the ai_stock_analyst_agent Reflex app in CI on a push to main or a pull request into it; the workflow uploads and publishes nothing.",
       "in_daodan": "not measured"
     },
     {
@@ -331,13 +479,12 @@
         {
           "root": "ai_stock_analyst_agent",
           "argv": [
-            "uv",
             "pip",
             "install",
             "-r",
             "requirements.txt"
           ],
-          "declared_in": ".github/workflows/export.yml:40"
+          "declared_in": "ai_stock_analyst_agent/README.md:33"
         }
       ],
       "needs": {
@@ -392,6 +539,38 @@
       "unit": "browser_use_locally",
       "root": "browser_use_locally",
       "argv": [
+        "pip",
+        "install",
+        "-r",
+        "requirements.txt"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "browser_use_locally/README.md:26",
+      "has": "pip install -r requirements.txt",
+      "needs": {
+        "files": [
+          {
+            "name": "browser_use_locally/requirements.txt",
+            "at": "browser_use_locally/requirements.txt:1"
+          }
+        ],
+        "tools": [
+          {
+            "name": "pip",
+            "at": "browser_use_locally/README.md:26"
+          }
+        ]
+      },
+      "what": "Installs the Python dependencies of browser_use_locally on the machine of whoever follows the README.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "browser_use_locally",
+      "root": "browser_use_locally",
+      "argv": [
         "python",
         "-m",
         "playwright",
@@ -405,8 +584,8 @@
       "needs": {
         "commands": [
           {
-            "name": "uv pip install -r requirements.txt",
-            "at": ".github/workflows/export.yml:40"
+            "name": "pip install -r requirements.txt",
+            "at": "browser_use_locally/README.md:26"
           }
         ]
       },
@@ -493,7 +672,7 @@
           }
         ]
       },
-      "what": "Builds and exports the browser_use_locally Reflex app in CI.",
+      "what": "Builds and exports the browser_use_locally Reflex app in CI on a push to main or a pull request into it; the workflow uploads and publishes nothing.",
       "in_daodan": "not measured"
     },
     {
@@ -517,13 +696,12 @@
         {
           "root": "browser_use_locally",
           "argv": [
-            "uv",
             "pip",
             "install",
             "-r",
             "requirements.txt"
           ],
-          "declared_in": ".github/workflows/export.yml:40"
+          "declared_in": "browser_use_locally/README.md:26"
         },
         {
           "root": "browser_use_locally",
@@ -590,6 +768,38 @@
         ]
       },
       "what": "Installs Python dependencies for chat_with_github in CI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "chat_with_github",
+      "root": "chat_with_github",
+      "argv": [
+        "pip",
+        "install",
+        "-r",
+        "requirements.txt"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "chat_with_github/README.md:19",
+      "has": "pip install -r requirements.txt",
+      "needs": {
+        "files": [
+          {
+            "name": "chat_with_github/requirements.txt",
+            "at": "chat_with_github/requirements.txt:1"
+          }
+        ],
+        "tools": [
+          {
+            "name": "pip",
+            "at": "chat_with_github/README.md:19"
+          }
+        ]
+      },
+      "what": "Installs the Python dependencies of chat_with_github on the machine of whoever follows the README.",
       "in_daodan": "not measured"
     },
     {
@@ -673,7 +883,7 @@
           }
         ]
       },
-      "what": "Builds and exports the chat_with_github Reflex app in CI.",
+      "what": "Builds and exports the chat_with_github Reflex app in CI on a push to main or a pull request into it; the workflow uploads and publishes nothing.",
       "in_daodan": "not measured"
     },
     {
@@ -697,13 +907,12 @@
         {
           "root": "chat_with_github",
           "argv": [
-            "uv",
             "pip",
             "install",
             "-r",
             "requirements.txt"
           ],
-          "declared_in": ".github/workflows/export.yml:40"
+          "declared_in": "chat_with_github/README.md:19"
         },
         {
           "root": "chat_with_github",
@@ -766,6 +975,38 @@
         ]
       },
       "what": "Installs Python dependencies for chat_with_pdf_locally in CI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "chat_with_pdf_locally",
+      "root": "chat_with_pdf_locally",
+      "argv": [
+        "pip",
+        "install",
+        "-r",
+        "requirements.txt"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "chat_with_pdf_locally/README.md:26",
+      "has": "pip install -r requirements.txt",
+      "needs": {
+        "files": [
+          {
+            "name": "chat_with_pdf_locally/requirements.txt",
+            "at": "chat_with_pdf_locally/requirements.txt:1"
+          }
+        ],
+        "tools": [
+          {
+            "name": "pip",
+            "at": "chat_with_pdf_locally/README.md:26"
+          }
+        ]
+      },
+      "what": "Installs the Python dependencies of chat_with_pdf_locally on the machine of whoever follows the README.",
       "in_daodan": "not measured"
     },
     {
@@ -848,7 +1089,7 @@
           }
         ]
       },
-      "what": "Builds and exports the chat_with_pdf_locally Reflex app in CI.",
+      "what": "Builds and exports the chat_with_pdf_locally Reflex app in CI on a push to main or a pull request into it; the workflow uploads and publishes nothing.",
       "in_daodan": "not measured"
     },
     {
@@ -872,13 +1113,12 @@
         {
           "root": "chat_with_pdf_locally",
           "argv": [
-            "uv",
             "pip",
             "install",
             "-r",
             "requirements.txt"
           ],
-          "declared_in": ".github/workflows/export.yml:40"
+          "declared_in": "chat_with_pdf_locally/README.md:26"
         },
         {
           "root": "chat_with_pdf_locally",
@@ -899,6 +1139,40 @@
         ]
       },
       "what": "Starts the Chat with PDF Locally Reflex web application.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "chat_with_pdf_locally",
+      "root": "chat_with_pdf_locally",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "peter-evans/repository-dispatch@v3",
+        "job": "test",
+        "step": 1,
+        "workflow": "chat_with_pdf_locally/.github/workflows/repository_dispatch.yml"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": "chat_with_pdf_locally/.github/workflows/repository_dispatch.yml:11",
+      "has": "peter-evans/repository-dispatch@v3",
+      "configured_in": "chat_with_pdf_locally/.github/workflows/repository_dispatch.yml:12",
+      "evidence": [
+        "chat_with_pdf_locally/.github/workflows/repository_dispatch.yml:4",
+        "chat_with_pdf_locally/.github/workflows/repository_dispatch.yml:14",
+        "chat_with_pdf_locally/.github/workflows/repository_dispatch.yml:15"
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "HOSTING_REPOSITORY_DISPATCH",
+            "at": "chat_with_pdf_locally/.github/workflows/repository_dispatch.yml:13"
+          }
+        ]
+      },
+      "what": "On a push to main, sends a push event with the name of the repository, the commit and the name of the app to reflex-dev/reflex-hosting.",
+      "note": "A workflow file inside a subfolder: GitHub does not run it for this repository, only where the folder is the root of a repository.",
       "in_daodan": "not measured"
     },
     {
@@ -935,6 +1209,38 @@
         ]
       },
       "what": "Installs Python dependencies for deepseek_r1_chatui in CI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "deepseek_r1_chatui",
+      "root": "deepseek_r1_chatui",
+      "argv": [
+        "pip",
+        "install",
+        "-r",
+        "requirements.txt"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "deepseek_r1_chatui/README.md:19",
+      "has": "pip install -r requirements.txt",
+      "needs": {
+        "files": [
+          {
+            "name": "deepseek_r1_chatui/requirements.txt",
+            "at": "deepseek_r1_chatui/requirements.txt:1"
+          }
+        ],
+        "tools": [
+          {
+            "name": "pip",
+            "at": "deepseek_r1_chatui/README.md:19"
+          }
+        ]
+      },
+      "what": "Installs the Python dependencies of deepseek_r1_chatui on the machine of whoever follows the README.",
       "in_daodan": "not measured"
     },
     {
@@ -1017,7 +1323,7 @@
           }
         ]
       },
-      "what": "Builds and exports the deepseek_r1_chatui Reflex app in CI.",
+      "what": "Builds and exports the deepseek_r1_chatui Reflex app in CI on a push to main or a pull request into it; the workflow uploads and publishes nothing.",
       "in_daodan": "not measured"
     },
     {
@@ -1041,13 +1347,12 @@
         {
           "root": "deepseek_r1_chatui",
           "argv": [
-            "uv",
             "pip",
             "install",
             "-r",
             "requirements.txt"
           ],
-          "declared_in": ".github/workflows/export.yml:40"
+          "declared_in": "deepseek_r1_chatui/README.md:19"
         },
         {
           "root": "deepseek_r1_chatui",
@@ -1068,6 +1373,41 @@
         ]
       },
       "what": "Starts the DeepSeek-R1 Chat UI Reflex web application locally.",
+      "note": "deepseek_r1_chatui/README.md:13 enters chat_with_deepseek_r1_locally/deepseek_r1_chatui, a folder that is not in the repository: the app is in deepseek_r1_chatui.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "deepseek_r1_chatui",
+      "root": "deepseek_r1_chatui",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "peter-evans/repository-dispatch@v3",
+        "job": "test",
+        "step": 1,
+        "workflow": "deepseek_r1_chatui/.github/workflows/repository_dispatch.yml"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": "deepseek_r1_chatui/.github/workflows/repository_dispatch.yml:11",
+      "has": "peter-evans/repository-dispatch@v3",
+      "configured_in": "deepseek_r1_chatui/.github/workflows/repository_dispatch.yml:12",
+      "evidence": [
+        "deepseek_r1_chatui/.github/workflows/repository_dispatch.yml:4",
+        "deepseek_r1_chatui/.github/workflows/repository_dispatch.yml:14",
+        "deepseek_r1_chatui/.github/workflows/repository_dispatch.yml:15"
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "HOSTING_REPOSITORY_DISPATCH",
+            "at": "deepseek_r1_chatui/.github/workflows/repository_dispatch.yml:13"
+          }
+        ]
+      },
+      "what": "On a push to main, sends a push event with the name of the repository, the commit and the name of the app to reflex-dev/reflex-hosting.",
+      "note": "A workflow file inside a subfolder: GitHub does not run it for this repository, only where the folder is the root of a repository.",
       "in_daodan": "not measured"
     },
     {
@@ -1104,6 +1444,38 @@
         ]
       },
       "what": "Installs Python dependencies for deepseek_r1_rag in CI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "deepseek_r1_rag",
+      "root": "deepseek_r1_rag",
+      "argv": [
+        "pip",
+        "install",
+        "-r",
+        "requirements.txt"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "deepseek_r1_rag/README.md:26",
+      "has": "pip install -r requirements.txt",
+      "needs": {
+        "files": [
+          {
+            "name": "deepseek_r1_rag/requirements.txt",
+            "at": "deepseek_r1_rag/requirements.txt:1"
+          }
+        ],
+        "tools": [
+          {
+            "name": "pip",
+            "at": "deepseek_r1_rag/README.md:26"
+          }
+        ]
+      },
+      "what": "Installs the Python dependencies of deepseek_r1_rag on the machine of whoever follows the README.",
       "in_daodan": "not measured"
     },
     {
@@ -1186,7 +1558,7 @@
           }
         ]
       },
-      "what": "Builds and exports the deepseek_r1_rag Reflex app in CI.",
+      "what": "Builds and exports the deepseek_r1_rag Reflex app in CI on a push to main or a pull request into it; the workflow uploads and publishes nothing.",
       "in_daodan": "not measured"
     },
     {
@@ -1210,13 +1582,12 @@
         {
           "root": "deepseek_r1_rag",
           "argv": [
-            "uv",
             "pip",
             "install",
             "-r",
             "requirements.txt"
           ],
-          "declared_in": ".github/workflows/export.yml:40"
+          "declared_in": "deepseek_r1_rag/README.md:26"
         },
         {
           "root": "deepseek_r1_rag",
@@ -1233,10 +1604,15 @@
           {
             "name": "ollama",
             "at": "deepseek_r1_rag/chat/components/chat.py:90"
+          },
+          {
+            "name": "Hugging Face Hub, for the BAAI/bge-large-en-v1.5 embedding model of the first indexing",
+            "at": "deepseek_r1_rag/chat/components/chat.py:94"
           }
         ]
       },
       "what": "Starts the DeepSeek-R1 RAG Reflex web application locally.",
+      "note": "deepseek_r1_rag/README.md:20 enters chat_with_deepseek_r1_locally/deepseek_r1_rag, a folder that is not in the repository: the app is in deepseek_r1_rag.",
       "in_daodan": "not measured"
     },
     {
@@ -1273,6 +1649,76 @@
         ]
       },
       "what": "Installs Python dependencies for multi_modal_ai_agent in CI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "multi_modal_ai_agent",
+      "root": "multi_modal_ai_agent",
+      "argv": [
+        "python",
+        "-m",
+        "venv",
+        "venv"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "multi_modal_ai_agent/README.md:22",
+      "has": "python -m venv venv",
+      "needs": {
+        "tools": [
+          {
+            "name": "python",
+            "at": "multi_modal_ai_agent/README.md:22"
+          }
+        ]
+      },
+      "what": "Creates the optional virtual environment of multi_modal_ai_agent; the README activates it on the next line.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "multi_modal_ai_agent",
+      "root": "multi_modal_ai_agent",
+      "argv": [
+        "pip",
+        "install",
+        "-r",
+        "requirements.txt"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "multi_modal_ai_agent/README.md:28",
+      "has": "pip install -r requirements.txt",
+      "needs": {
+        "files": [
+          {
+            "name": "multi_modal_ai_agent/requirements.txt",
+            "at": "multi_modal_ai_agent/requirements.txt:1"
+          }
+        ],
+        "tools": [
+          {
+            "name": "pip",
+            "at": "multi_modal_ai_agent/README.md:28"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": "multi_modal_ai_agent",
+          "argv": [
+            "python",
+            "-m",
+            "venv",
+            "venv"
+          ],
+          "declared_in": "multi_modal_ai_agent/README.md:22"
+        }
+      ],
+      "what": "Installs the Python dependencies of multi_modal_ai_agent on the machine of whoever follows the README.",
       "in_daodan": "not measured"
     },
     {
@@ -1324,7 +1770,7 @@
           }
         ]
       },
-      "what": "Builds and exports the multi_modal_ai_agent Reflex app in CI.",
+      "what": "Builds and exports the multi_modal_ai_agent Reflex app in CI on a push to main or a pull request into it; the workflow uploads and publishes nothing.",
       "in_daodan": "not measured"
     },
     {
@@ -1348,13 +1794,12 @@
         {
           "root": "multi_modal_ai_agent",
           "argv": [
-            "uv",
             "pip",
             "install",
             "-r",
             "requirements.txt"
           ],
-          "declared_in": ".github/workflows/export.yml:40"
+          "declared_in": "multi_modal_ai_agent/README.md:28"
         }
       ],
       "needs": {
@@ -1405,6 +1850,38 @@
       "in_daodan": "not measured"
     },
     {
+      "kind": "prepares",
+      "unit": "multi_modal_medical_agent",
+      "root": "multi_modal_medical_agent",
+      "argv": [
+        "pip",
+        "install",
+        "-r",
+        "requirements.txt"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "multi_modal_medical_agent/README.md:33",
+      "has": "pip install -r requirements.txt",
+      "needs": {
+        "files": [
+          {
+            "name": "multi_modal_medical_agent/requirements.txt",
+            "at": "multi_modal_medical_agent/requirements.txt:1"
+          }
+        ],
+        "tools": [
+          {
+            "name": "pip",
+            "at": "multi_modal_medical_agent/README.md:33"
+          }
+        ]
+      },
+      "what": "Installs the Python dependencies of multi_modal_medical_agent on the machine of whoever follows the README.",
+      "in_daodan": "not measured"
+    },
+    {
       "kind": "builds",
       "unit": "multi_modal_medical_agent",
       "root": "multi_modal_medical_agent",
@@ -1453,7 +1930,7 @@
           }
         ]
       },
-      "what": "Builds and exports the multi_modal_medical_agent Reflex app in CI.",
+      "what": "Builds and exports the multi_modal_medical_agent Reflex app in CI on a push to main or a pull request into it; the workflow uploads and publishes nothing.",
       "in_daodan": "not measured"
     },
     {
@@ -1477,13 +1954,12 @@
         {
           "root": "multi_modal_medical_agent",
           "argv": [
-            "uv",
             "pip",
             "install",
             "-r",
             "requirements.txt"
           ],
-          "declared_in": ".github/workflows/export.yml:40"
+          "declared_in": "multi_modal_medical_agent/README.md:33"
         }
       ],
       "needs": {
@@ -1535,6 +2011,80 @@
         ]
       },
       "what": "Installs Python dependencies for news_agent including openai/swarm from GitHub.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "news_agent",
+      "root": "news_agent",
+      "argv": [
+        "python",
+        "-m",
+        "venv",
+        "venv"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "news_agent/README.md:22",
+      "has": "python -m venv venv",
+      "needs": {
+        "tools": [
+          {
+            "name": "python",
+            "at": "news_agent/README.md:22"
+          }
+        ]
+      },
+      "what": "Creates the optional virtual environment of news_agent; the README activates it on the next line.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "news_agent",
+      "root": "news_agent",
+      "argv": [
+        "pip",
+        "install",
+        "-r",
+        "requirements.txt"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "news_agent/README.md:28",
+      "has": "pip install -r requirements.txt",
+      "needs": {
+        "files": [
+          {
+            "name": "news_agent/requirements.txt",
+            "at": "news_agent/requirements.txt:1"
+          }
+        ],
+        "tools": [
+          {
+            "name": "pip",
+            "at": "news_agent/README.md:28"
+          },
+          {
+            "name": "git",
+            "at": "news_agent/requirements.txt:2"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": "news_agent",
+          "argv": [
+            "python",
+            "-m",
+            "venv",
+            "venv"
+          ],
+          "declared_in": "news_agent/README.md:22"
+        }
+      ],
+      "what": "Installs the Python dependencies of news_agent on the machine of whoever follows the README.",
       "in_daodan": "not measured"
     },
     {
@@ -1617,7 +2167,7 @@
           }
         ]
       },
-      "what": "Builds and exports the news_agent Reflex app in CI.",
+      "what": "Builds and exports the news_agent Reflex app in CI on a push to main or a pull request into it; the workflow uploads and publishes nothing.",
       "in_daodan": "not measured"
     },
     {
@@ -1641,13 +2191,12 @@
         {
           "root": "news_agent",
           "argv": [
-            "uv",
             "pip",
             "install",
             "-r",
             "requirements.txt"
           ],
-          "declared_in": ".github/workflows/export.yml:40"
+          "declared_in": "news_agent/README.md:28"
         },
         {
           "root": "news_agent",
@@ -1717,6 +2266,38 @@
       "in_daodan": "not measured"
     },
     {
+      "kind": "prepares",
+      "unit": "open_deep_researcher",
+      "root": "open_deep_researcher",
+      "argv": [
+        "pip",
+        "install",
+        "-r",
+        "requirements.txt"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "open_deep_researcher/README.md:47",
+      "has": "pip install -r requirements.txt",
+      "needs": {
+        "files": [
+          {
+            "name": "open_deep_researcher/requirements.txt",
+            "at": "open_deep_researcher/requirements.txt:1"
+          }
+        ],
+        "tools": [
+          {
+            "name": "pip",
+            "at": "open_deep_researcher/README.md:47"
+          }
+        ]
+      },
+      "what": "Installs the Python dependencies of open_deep_researcher on the machine of whoever follows the README.",
+      "in_daodan": "not measured"
+    },
+    {
       "kind": "builds",
       "unit": "open_deep_researcher",
       "root": "open_deep_researcher",
@@ -1765,7 +2346,7 @@
           }
         ]
       },
-      "what": "Builds and exports the open_deep_researcher Reflex app in CI.",
+      "what": "Builds and exports the open_deep_researcher Reflex app in CI on a push to main or a pull request into it; the workflow uploads and publishes nothing.",
       "in_daodan": "not measured"
     },
     {
@@ -1789,17 +2370,16 @@
         {
           "root": "open_deep_researcher",
           "argv": [
-            "uv",
             "pip",
             "install",
             "-r",
             "requirements.txt"
           ],
-          "declared_in": ".github/workflows/export.yml:40"
+          "declared_in": "open_deep_researcher/README.md:47"
         }
       ],
       "what": "Starts the Open Deep Researcher Reflex web application locally.",
-      "note": "open_deep_researcher/researcher/researcher.py:11-13 defines hardcoded placeholder API key constants instead of reading environment variables, so real research calls fail until those constants are replaced or wired to environment variables.",
+      "note": "open_deep_researcher/researcher/researcher.py:11-13 defines hardcoded placeholder API key constants instead of reading environment variables, so real research calls fail until those constants are replaced or wired to environment variables. open_deep_researcher/README.md:24-31 describes a notebook to open in Google Colab; the repository holds none.",
       "in_daodan": "not measured"
     },
     {
@@ -1887,7 +2467,7 @@
           }
         ]
       },
-      "what": "Builds and exports the rag_app Reflex app in CI.",
+      "what": "Builds and exports the rag_app Reflex app in CI on a push to main or a pull request into it; the workflow uploads and publishes nothing.",
       "in_daodan": "not measured"
     },
     {
@@ -1899,8 +2479,16 @@
         "reflex",
         "run"
       ],
-      "source": "proposal",
-      "grade": "proposto",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "rag_app/rxconfig.py:3",
+      "has": "config = rx.Config(",
+      "configured_in": "rag_app/rxconfig.py:4",
+      "evidence": [
+        "rag_app/rag_app/rag_app.py:11",
+        "rag_app/requirements.txt:1",
+        ".github/workflows/export.yml:22"
+      ],
       "port": null,
       "surface": "web",
       "before": [
@@ -1924,13 +2512,8 @@
           }
         ]
       },
-      "rests_on": [
-        "rag_app/rxconfig.py:3",
-        "rag_app/rag_app/rag_app.py:11",
-        "rag_app/requirements.txt:1"
-      ],
-      "why": "rag_app has no README or script declaring a start command, and it is a standard Reflex app with rxconfig.py and reflex==0.7.11, so reflex run is its local start.",
       "what": "Starts the Fitness RAG App Reflex web application locally.",
+      "note": "rag_app has no README. rxconfig.py makes the folder a Reflex app, reflex run is the tool's own start command for it, and the CI exports the same folder with reflex export.",
       "in_daodan": "not measured"
     },
     {
@@ -1967,6 +2550,38 @@
         ]
       },
       "what": "Installs Python dependencies for rag_with_docling in CI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "rag_with_docling",
+      "root": "rag_with_docling",
+      "argv": [
+        "pip",
+        "install",
+        "-r",
+        "requirements.txt"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "rag_with_docling/README.md:26",
+      "has": "pip install -r requirements.txt",
+      "needs": {
+        "files": [
+          {
+            "name": "rag_with_docling/requirements.txt",
+            "at": "rag_with_docling/requirements.txt:1"
+          }
+        ],
+        "tools": [
+          {
+            "name": "pip",
+            "at": "rag_with_docling/README.md:26"
+          }
+        ]
+      },
+      "what": "Installs the Python dependencies of rag_with_docling on the machine of whoever follows the README.",
       "in_daodan": "not measured"
     },
     {
@@ -2049,7 +2664,7 @@
           }
         ]
       },
-      "what": "Builds and exports the rag_with_docling Reflex app in CI.",
+      "what": "Builds and exports the rag_with_docling Reflex app in CI on a push to main or a pull request into it; the workflow uploads and publishes nothing.",
       "in_daodan": "not measured"
     },
     {
@@ -2073,13 +2688,12 @@
         {
           "root": "rag_with_docling",
           "argv": [
-            "uv",
             "pip",
             "install",
             "-r",
             "requirements.txt"
           ],
-          "declared_in": ".github/workflows/export.yml:40"
+          "declared_in": "rag_with_docling/README.md:26"
         },
         {
           "root": "rag_with_docling",
@@ -2096,10 +2710,300 @@
           {
             "name": "ollama",
             "at": "rag_with_docling/chat/chat.py:97"
+          },
+          {
+            "name": "Hugging Face Hub, for the BAAI/bge-large-en-v1.5 embedding model of the first indexing",
+            "at": "rag_with_docling/chat/chat.py:130"
           }
         ]
       },
       "what": "Starts the RAG with Docling Reflex web application locally.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "agentic_rag",
+      "root": "agentic_rag",
+      "argv": [
+        "docker",
+        "ps"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "agentic_rag/README.md:58",
+      "has": "docker ps",
+      "from_docs": true,
+      "what": "Lists the running containers, to see that the pgvector one is up.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "find",
+        ".",
+        "-maxdepth",
+        "2",
+        "-type",
+        "f",
+        "-name",
+        "rxconfig.py",
+        "|",
+        "xargs",
+        "dirname",
+        "|",
+        "sed",
+        "s|^\\./||",
+        "|",
+        "jq",
+        "-R",
+        "-s",
+        "-c",
+        "split(\"\\n\")[:-1]"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/export.yml:22",
+      "has": "find . -maxdepth 2 -type f -name \"rxconfig.py\" | xargs dirname | sed 's|^\\./||' | jq -R -s -c 'split(\"\\n\")[:-1]'",
+      "what": "Lists the folders that hold a Reflex app, each of which the next job exports.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "browser_use_locally",
+      "root": ".",
+      "argv": [
+        "git",
+        "clone",
+        "https://github.com/reflex-dev/reflex-llm-examples.git"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "browser_use_locally/README.md:19",
+      "has": "git clone https://github.com/reflex-dev/reflex-llm-examples.git",
+      "from_docs": true,
+      "what": "Downloads the sources of the examples before the installation.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "chat_with_github",
+      "root": ".",
+      "argv": [
+        "git",
+        "clone",
+        "https://github.com/reflex-dev/reflex-llm-examples.git"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "chat_with_github/README.md:12",
+      "has": "git clone https://github.com/reflex-dev/reflex-llm-examples.git",
+      "from_docs": true,
+      "what": "Downloads the sources of the examples before the installation.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "chat_with_pdf_locally",
+      "root": ".",
+      "argv": [
+        "git",
+        "clone",
+        "https://github.com/reflex-dev/reflex-llm-examples.git"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "chat_with_pdf_locally/README.md:19",
+      "has": "git clone https://github.com/reflex-dev/reflex-llm-examples.git",
+      "from_docs": true,
+      "what": "Downloads the sources of the examples before the installation.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "multi_modal_ai_agent",
+      "root": ".",
+      "argv": [
+        "git",
+        "clone",
+        "https://github.com/reflex-dev/reflex-llm-examples.git"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "multi_modal_ai_agent/README.md:16",
+      "has": "git clone https://github.com/reflex-dev/reflex-llm-examples.git",
+      "from_docs": true,
+      "what": "Downloads the sources of the examples before the installation.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "deepseek_r1_rag",
+      "root": ".",
+      "argv": [
+        "git",
+        "clone",
+        "https://github.com/reflex-dev/reflex-llm-examples.git"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "deepseek_r1_rag/README.md:19",
+      "has": "git clone https://github.com/reflex-dev/reflex-llm-examples.git",
+      "from_docs": true,
+      "what": "Downloads the sources of the examples before the installation.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "news_agent",
+      "root": ".",
+      "argv": [
+        "git",
+        "clone",
+        "https://github.com/reflex-dev/reflex-llm-examples.git"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "news_agent/README.md:16",
+      "has": "git clone https://github.com/reflex-dev/reflex-llm-examples.git",
+      "from_docs": true,
+      "what": "Downloads the sources of the examples before the installation.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "open_deep_researcher",
+      "root": ".",
+      "argv": [
+        "git",
+        "clone",
+        "https://github.com/reflex-dev/reflex-llm-examples.git"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "open_deep_researcher/README.md:40",
+      "has": "git clone https://github.com/reflex-dev/reflex-llm-examples.git",
+      "from_docs": true,
+      "what": "Downloads the sources of the examples before the installation.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "agentic_rag",
+      "root": ".",
+      "argv": [
+        "git",
+        "clone",
+        "https://github.com/reflex-dev/reflex-llm-examples.git"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "agentic_rag/README.md:21",
+      "has": "git clone https://github.com/reflex-dev/reflex-llm-examples.git",
+      "from_docs": true,
+      "what": "Downloads the sources of the examples before the installation.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "deepseek_r1_chatui",
+      "root": ".",
+      "argv": [
+        "git",
+        "clone",
+        "https://github.com/reflex-dev/reflex-llm-examples.git"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "deepseek_r1_chatui/README.md:12",
+      "has": "git clone https://github.com/reflex-dev/reflex-llm-examples.git",
+      "from_docs": true,
+      "what": "Downloads the sources of the examples before the installation.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "multi_modal_medical_agent",
+      "root": ".",
+      "argv": [
+        "git",
+        "clone",
+        "https://github.com/reflex-dev/reflex-llm-examples.git"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "multi_modal_medical_agent/README.md:26",
+      "has": "git clone https://github.com/reflex-dev/reflex-llm-examples.git",
+      "from_docs": true,
+      "what": "Downloads the sources of the examples before the installation.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "rag_with_docling",
+      "root": ".",
+      "argv": [
+        "git",
+        "clone",
+        "https://github.com/reflex-dev/reflex-llm-examples.git"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "rag_with_docling/README.md:19",
+      "has": "git clone https://github.com/reflex-dev/reflex-llm-examples.git",
+      "from_docs": true,
+      "what": "Downloads the sources of the examples before the installation.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "ai_stock_analyst_agent",
+      "root": ".",
+      "argv": [
+        "git",
+        "clone",
+        "https://github.com/reflex-dev/reflex-llm-examples.git"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ai_stock_analyst_agent/README.md:26",
+      "has": "git clone https://github.com/reflex-dev/reflex-llm-examples.git",
+      "from_docs": true,
+      "what": "Downloads the sources of the examples before the installation.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "multi_modal_ai_agent",
+      "root": "multi_modal_ai_agent",
+      "argv": [
+        "source",
+        "venv/bin/activate"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "multi_modal_ai_agent/README.md:23",
+      "has": "source venv/bin/activate",
+      "from_docs": true,
+      "what": "Activates the virtual environment in the shell before the installation.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "news_agent",
+      "root": "news_agent",
+      "argv": [
+        "source",
+        "venv/bin/activate"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "news_agent/README.md:23",
+      "has": "source venv/bin/activate",
+      "from_docs": true,
+      "what": "Activates the virtual environment in the shell before the installation.",
       "in_daodan": "not measured"
     }
   ],
@@ -2107,14 +3011,28 @@
     {
       "name": "TELEMETRY_ENABLED",
       "secret": false,
-      "units": [],
+      "units": [
+        "agentic_rag",
+        "ai_stock_analyst_agent",
+        "browser_use_locally",
+        "chat_with_github",
+        "chat_with_pdf_locally",
+        "deepseek_r1_chatui",
+        "deepseek_r1_rag",
+        "multi_modal_ai_agent",
+        "multi_modal_medical_agent",
+        "news_agent",
+        "open_deep_researcher",
+        "rag_app",
+        "rag_with_docling"
+      ],
       "used_for": [
         "builds"
       ],
-      "read_in": ".github/workflows/export.yml:4",
+      "read_in": null,
       "required": false,
       "feature": "disabling Reflex CLI telemetry during CI export",
-      "default_in": ".github/workflows/export.yml:4",
+      "default_in": null,
       "set_in": [
         {
           "where": "ci",
@@ -2140,7 +3058,8 @@
         "multi_modal_medical_agent/agent/agent.py:10",
         "agentic_rag/chat/components/chat.py:37",
         "ai_stock_analyst_agent/agent/agent.py:89",
-        "multi_modal_ai_agent/multi_modal_agent/multi_modal_agent.py:61"
+        "multi_modal_ai_agent/multi_modal_agent/multi_modal_agent.py:61",
+        "agentic_rag/chat/components/chat.py:52"
       ],
       "required": true,
       "default_in": null,
@@ -2148,25 +3067,30 @@
         {
           "where": "docs",
           "at": "agentic_rag/README.md:35",
-          "how": "empty"
+          "how": "literal"
         },
         {
           "where": "docs",
           "at": "ai_stock_analyst_agent/README.md:40",
-          "how": "empty"
+          "how": "literal"
         },
         {
           "where": "docs",
           "at": "multi_modal_ai_agent/README.md:35",
-          "how": "empty"
+          "how": "literal"
         },
         {
           "where": "docs",
           "at": "multi_modal_medical_agent/README.md:40",
-          "how": "empty"
+          "how": "literal"
+        },
+        {
+          "at": "open_deep_researcher/README.md:56",
+          "where": "docs",
+          "how": "literal"
         }
       ],
-      "what": "Google Gemini API key authenticating model and embedding requests across four Gemini apps."
+      "what": "Google Gemini API key of four apps. Only multi_modal_medical_agent reads it by name; in the other three the Gemini client of the library reads it, and the README gives a placeholder."
     },
     {
       "name": "GITHUB_TOKEN",
@@ -2192,18 +3116,21 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "news_agent/news_agent/news_agent.py:9",
+      "read_in": [
+        "news_agent/news_agent/news_agent.py:9",
+        "news_agent/news_agent/news_agent.py:14"
+      ],
       "required": false,
       "feature": "routing OpenAI Swarm client requests to a local Ollama OpenAI-compatible server",
       "default_in": null,
       "set_in": [
         {
           "where": "env file",
-          "at": "news_agent/.env",
+          "at": "news_agent/.env:1",
           "how": "literal"
         }
       ],
-      "what": "Base URL loaded from news_agent/.env for the OpenAI Swarm client."
+      "what": "Base URL of the OpenAI client Swarm() creates. news_agent/.env, which load_dotenv loads, gives the OpenAI-compatible address of an Ollama on this machine (http://localhost:11434/v1)."
     },
     {
       "name": "OPENAI_API_KEY",
@@ -2214,17 +3141,20 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "news_agent/news_agent/news_agent.py:9",
+      "read_in": [
+        "news_agent/news_agent/news_agent.py:9",
+        "news_agent/news_agent/news_agent.py:14"
+      ],
       "required": true,
       "default_in": null,
       "set_in": [
         {
           "where": "env file",
-          "at": "news_agent/.env",
+          "at": "news_agent/.env:2",
           "how": "literal"
         }
       ],
-      "what": "API key loaded from news_agent/.env for the OpenAI Swarm client."
+      "what": "API key of the OpenAI client Swarm() creates. news_agent/.env holds a placeholder, since the requests go to a local Ollama."
     },
     {
       "name": "KEY",
@@ -2250,9 +3180,9 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "agentic_rag/README.md:45",
+      "read_in": null,
       "required": true,
-      "default_in": "agentic_rag/README.md:45",
+      "default_in": null,
       "set_in": [
         {
           "where": "docs",
@@ -2260,7 +3190,7 @@
           "how": "literal"
         }
       ],
-      "what": "Database name created inside the agnohq/pgvector:16 container."
+      "what": "Database name created inside the agnohq/pgvector:16 container. The program of the image reads it."
     },
     {
       "name": "POSTGRES_USER",
@@ -2271,9 +3201,9 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "agentic_rag/README.md:46",
+      "read_in": null,
       "required": true,
-      "default_in": "agentic_rag/README.md:46",
+      "default_in": null,
       "set_in": [
         {
           "where": "docs",
@@ -2281,7 +3211,7 @@
           "how": "literal"
         }
       ],
-      "what": "Database username created inside the agnohq/pgvector:16 container."
+      "what": "Database username created inside the agnohq/pgvector:16 container. The program of the image reads it."
     },
     {
       "name": "POSTGRES_PASSWORD",
@@ -2292,9 +3222,9 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "agentic_rag/README.md:47",
+      "read_in": null,
       "required": true,
-      "default_in": "agentic_rag/README.md:47",
+      "default_in": null,
       "set_in": [
         {
           "where": "docs",
@@ -2302,7 +3232,7 @@
           "how": "literal"
         }
       ],
-      "what": "Database password configured on the agnohq/pgvector:16 container."
+      "what": "Database password configured on the agnohq/pgvector:16 container. The program of the image reads it."
     },
     {
       "name": "PGDATA",
@@ -2313,9 +3243,9 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "agentic_rag/README.md:48",
+      "read_in": null,
       "required": false,
-      "default_in": "agentic_rag/README.md:48",
+      "default_in": null,
       "set_in": [
         {
           "where": "docs",
@@ -2323,34 +3253,310 @@
           "how": "literal"
         }
       ],
-      "what": "PostgreSQL data directory path inside the pgvector container."
+      "what": "PostgreSQL data directory path inside the pgvector container. The program of the agnohq/pgvector:16 image reads it."
+    },
+    {
+      "name": "HOSTING_REPOSITORY_DISPATCH",
+      "secret": true,
+      "units": [
+        "chat_with_pdf_locally",
+        "deepseek_r1_chatui"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        "chat_with_pdf_locally/.github/workflows/repository_dispatch.yml:13",
+        "deepseek_r1_chatui/.github/workflows/repository_dispatch.yml:13"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": "chat_with_pdf_locally/.github/workflows/repository_dispatch.yml:13",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": "deepseek_r1_chatui/.github/workflows/repository_dispatch.yml:13",
+          "how": "secret"
+        }
+      ],
+      "what": "GitHub token, kept in the repository secrets, with which the two nested workflows send an event to reflex-dev/reflex-hosting."
+    },
+    {
+      "name": "GITHUB_OUTPUT",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": ".github/workflows/export.yml:23",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the file used to pass step outputs on GitHub Actions. Local execution does not require the runner context."
+    },
+    {
+      "name": "SERPAPI_API_KEY",
+      "secret": true,
+      "units": [
+        "open_deep_researcher"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "open_deep_researcher/README.md:62",
+          "where": "docs",
+          "how": "literal"
+        }
+      ],
+      "what": "Key of SerpApi, which the README asks a person to export. Nothing reads it: the app takes the key from a constant with the same name (open_deep_researcher/researcher/researcher.py:12), so exporting it has no effect."
+    },
+    {
+      "name": "JINA_API_KEY",
+      "secret": true,
+      "units": [
+        "open_deep_researcher"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "open_deep_researcher/README.md:68",
+          "where": "docs",
+          "how": "literal"
+        }
+      ],
+      "what": "Key of Jina AI, which the README asks a person to export. Nothing reads it: the app takes the key from a constant with the same name (open_deep_researcher/researcher/researcher.py:13), so exporting it has no effect."
     }
   ],
-  "logins": [],
+  "logins": [
+    {
+      "interface": null,
+      "unit": "agentic_rag",
+      "external": "Gemini AI",
+      "method": "api key",
+      "at": "agentic_rag/chat/components/chat.py:37",
+      "has": "Gemini(id=model_id)",
+      "account": {
+        "from": "external",
+        "env": [
+          "GOOGLE_API_KEY"
+        ],
+        "at": "agentic_rag/README.md:35"
+      },
+      "needed_for": [
+        "PDF ingestion into Agentic RAG",
+        "Agentic RAG question answering"
+      ],
+      "what": "The Gemini model and embedder of Agno are created with no key, so the library takes GOOGLE_API_KEY from the environment."
+    },
+    {
+      "interface": null,
+      "unit": "agentic_rag",
+      "external": "Postgres",
+      "method": "basic",
+      "at": "agentic_rag/chat/components/chat.py:25",
+      "has": "db_url = \"postgresql+psycopg://",
+      "account": {
+        "from": "seed",
+        "env": [
+          "POSTGRES_USER",
+          "POSTGRES_PASSWORD"
+        ],
+        "at": "agentic_rag/README.md:46"
+      },
+      "needed_for": [
+        "PDF ingestion into Agentic RAG",
+        "Agentic RAG question answering",
+        "Agentic RAG knowledge base reset"
+      ],
+      "what": "The app signs in to PostgreSQL with a user and a password written in db_url: those the documented container creates at its first start.",
+      "note": "db_url reads no variable: a container created with another user, password or database is not reached."
+    },
+    {
+      "interface": null,
+      "unit": "ai_stock_analyst_agent",
+      "external": "Gemini AI",
+      "method": "api key",
+      "at": "ai_stock_analyst_agent/agent/agent.py:89",
+      "has": "Gemini(id=\"gemini-2.0-flash-exp\")",
+      "account": {
+        "from": "external",
+        "env": [
+          "GOOGLE_API_KEY"
+        ],
+        "at": "ai_stock_analyst_agent/README.md:40"
+      },
+      "needed_for": [
+        "Stock market analysis"
+      ],
+      "what": "The Gemini model of Agno is created with no key, so the library takes GOOGLE_API_KEY from the environment."
+    },
+    {
+      "interface": null,
+      "unit": "chat_with_github",
+      "external": "GitHub",
+      "method": "token",
+      "at": "chat_with_github/chat/chat.py:90",
+      "has": "GithubLoader(config=",
+      "account": {
+        "from": "external",
+        "env": [
+          "GITHUB_TOKEN"
+        ],
+        "at": "chat_with_github/README.md:23"
+      },
+      "needed_for": [
+        "GitHub repository indexing"
+      ],
+      "what": "The EmbedChain loader reads the repository with the personal access token of GITHUB_TOKEN."
+    },
+    {
+      "interface": null,
+      "unit": "multi_modal_ai_agent",
+      "external": "Gemini AI",
+      "method": "api key",
+      "at": "multi_modal_ai_agent/multi_modal_agent/multi_modal_agent.py:61",
+      "has": "genai.Client()",
+      "account": {
+        "from": "external",
+        "env": [
+          "GOOGLE_API_KEY"
+        ],
+        "at": "multi_modal_ai_agent/README.md:35"
+      },
+      "needed_for": [
+        "Video upload and analysis"
+      ],
+      "what": "The Gemini client is created with no key; the README has GOOGLE_API_KEY exported."
+    },
+    {
+      "interface": null,
+      "unit": "multi_modal_medical_agent",
+      "external": "Gemini AI",
+      "method": "api key",
+      "at": "multi_modal_medical_agent/agent/agent.py:88",
+      "has": "api_key=GOOGLE_API_KEY",
+      "account": {
+        "from": "external",
+        "env": [
+          "GOOGLE_API_KEY"
+        ],
+        "at": "multi_modal_medical_agent/README.md:40"
+      },
+      "needed_for": [
+        "Medical image upload and diagnosis"
+      ],
+      "what": "The key of GOOGLE_API_KEY goes to the Gemini model; without it no agent is created and the page is meant to say that the key is not configured."
+    },
+    {
+      "interface": null,
+      "unit": "news_agent",
+      "external": "Ollama",
+      "method": "api key",
+      "at": "news_agent/news_agent/news_agent.py:14",
+      "has": "client = Swarm()",
+      "account": {
+        "from": "none",
+        "env": [
+          "OPENAI_API_KEY",
+          "OPENAI_BASE_URL"
+        ]
+      },
+      "needed_for": [
+        "AI news search and synthesis"
+      ],
+      "what": "Swarm creates an OpenAI client that sends the placeholder key of news_agent/.env to a local Ollama; no account is needed."
+    },
+    {
+      "interface": null,
+      "unit": "open_deep_researcher",
+      "external": "Gemini AI",
+      "method": "api key",
+      "at": "open_deep_researcher/researcher/researcher.py:18",
+      "has": "genai.configure(api_key=GEMINI_API_KEY)",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": "open_deep_researcher/researcher/researcher.py:11"
+      },
+      "needed_for": [
+        "Iterative deep web research"
+      ],
+      "what": "The Gemini key is a constant of the module, a placeholder to replace in the code."
+    },
+    {
+      "interface": null,
+      "unit": "open_deep_researcher",
+      "external": "SerpApi",
+      "method": "api key",
+      "at": "open_deep_researcher/researcher/researcher.py:64",
+      "has": "\"api_key\": SERPAPI_API_KEY",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": "open_deep_researcher/researcher/researcher.py:12"
+      },
+      "needed_for": [
+        "Iterative deep web research"
+      ],
+      "what": "The SerpApi key goes in the query of each search; it is a constant of the module, a placeholder to replace in the code."
+    },
+    {
+      "interface": null,
+      "unit": "open_deep_researcher",
+      "external": "Jina Reader",
+      "method": "token",
+      "at": "open_deep_researcher/researcher/researcher.py:82",
+      "has": "\"Authorization\"",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": "open_deep_researcher/researcher/researcher.py:13"
+      },
+      "needed_for": [
+        "Iterative deep web research"
+      ],
+      "what": "The Jina key goes as a bearer token with each page read; it is a constant of the module, a placeholder to replace in the code."
+    },
+    {
+      "interface": null,
+      "unit": "rag_app",
+      "external": "Gemini AI",
+      "method": "api key",
+      "at": "rag_app/rag_app/rag/state.py:8",
+      "has": "genai.configure(api_key=key)",
+      "account": {
+        "from": "external",
+        "env": [
+          "KEY"
+        ],
+        "at": "rag_app/rag_app/rag/state.py:7"
+      },
+      "needed_for": [
+        "Fitness profile context injection and chat"
+      ],
+      "what": "The Gemini library is configured at import with the key of the variable KEY."
+    }
+  ],
   "gaps": [
     {
       "class": "no_login",
       "unit": null,
       "what": "none of the 13 Reflex apps implements user login or authentication",
-      "why": "every app serves its UI directly on / without sessions, login pages, or auth middleware; credentials are only server-side external API keys"
-    },
-    {
-      "class": "environment_file",
-      "unit": "news_agent",
-      "what": "news_agent/.env sets OPENAI_BASE_URL and OPENAI_API_KEY",
-      "why": "tracked .env file: only its variable names were extracted, its values were not read"
-    },
-    {
-      "class": "secret_in_source",
-      "unit": "agentic_rag",
-      "what": "PostgreSQL credentials hardcoded in db_url at agentic_rag/chat/components/chat.py:25 and in docker run at agentic_rag/README.md:47",
-      "why": "default database password is written inline instead of coming from an environment variable; value replaced by $POSTGRES_PASSWORD in commands"
-    },
-    {
-      "class": "secret_in_source",
-      "unit": "open_deep_researcher",
-      "what": "GEMINI_API_KEY, SERPAPI_API_KEY, and JINA_API_KEY at open_deep_researcher/researcher/researcher.py:11-13",
-      "why": "code assigns hardcoded placeholder string constants rather than reading environment variables as documented in open_deep_researcher/README.md:56,62,68"
+      "why": "every app serves its only page on / with no session, sign-in page or authentication middleware; logins lists how the servers sign in to other services"
     },
     {
       "class": "external_account_required",
@@ -2487,20 +3693,8 @@
     {
       "class": "no_debug",
       "unit": null,
-      "what": "no debug command declared or proposed for the 13 Reflex apps",
+      "what": "no debug command is declared for the 13 Reflex apps",
       "why": "no debug configuration exists, and reflex run spawns separate frontend bundler and reloading backend child processes so wrapping it with debugpy is not a plain single-process convention"
-    },
-    {
-      "class": "other_kind",
-      "unit": "chat_with_pdf_locally",
-      "what": "inactive nested workflow chat_with_pdf_locally/.github/workflows/repository_dispatch.yml targeting reflex-dev/reflex-hosting",
-      "why": "deployment dispatch workflow rather than one of the five command kinds, and ignored by GitHub Actions because it is inside a subfolder"
-    },
-    {
-      "class": "other_kind",
-      "unit": "deepseek_r1_chatui",
-      "what": "inactive nested workflow deepseek_r1_chatui/.github/workflows/repository_dispatch.yml targeting reflex-dev/reflex-hosting",
-      "why": "deployment dispatch workflow rather than one of the five command kinds, and ignored by GitHub Actions because it is inside a subfolder"
     },
     {
       "class": "not_established",
@@ -2517,8 +3711,26 @@
     {
       "class": "not_established",
       "unit": "open_deep_researcher",
-      "what": "environment variables GOOGLE_API_KEY, SERPAPI_API_KEY, and JINA_API_KEY documented in README are not read by code",
-      "why": "open_deep_researcher/README.md:56,62,68 instructs exporting those variables, but open_deep_researcher/researcher/researcher.py never calls os.getenv and instead reads hardcoded constants"
+      "what": "GOOGLE_API_KEY, which open_deep_researcher/README.md:56 has a person export, is not read by this app",
+      "why": "no file of open_deep_researcher reads the environment: researcher.py:11 assigns a placeholder constant under another name and line 18 gives it to the Gemini client. The entry of GOOGLE_API_KEY is about the four other apps that need it"
+    },
+    {
+      "class": "outside_repository",
+      "unit": null,
+      "what": "what reflex-dev/reflex-hosting does with the event of the two nested repository_dispatch.yml workflows, and where the two apps are hosted",
+      "why": "the workflows of chat_with_pdf_locally and deepseek_r1_chatui only name that repository (line 14) and an app name in the payload (line 16); the hosting workflow is in the other repository"
+    },
+    {
+      "class": "not_established",
+      "unit": null,
+      "what": "the address of Ollama for browser_use_locally, deepseek_r1_chatui, deepseek_r1_rag and rag_with_docling",
+      "why": "browser_use_locally/browser_agent/browser_agent.py:32, deepseek_r1_chatui/chat/state.py:7, deepseek_r1_rag/chat/components/chat.py:90 and rag_with_docling/chat/chat.py:97 create the client with no address, and no file of the repository names a variable for it: the default is that of the installed library, whose version ollama, llama-index-llms-ollama and browser-use do not pin"
+    },
+    {
+      "class": "not_established",
+      "unit": "multi_modal_ai_agent",
+      "what": "a variable CLARIFAI_PAT appears only in the tracked bytecode multi_modal_ai_agent/multi_modal_agent/__pycache__/state.cpython-310.pyc",
+      "why": "the repository holds no source for that file and no module imports it, so the variable is not listed under environment"
     }
   ]
 }

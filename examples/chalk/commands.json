@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "chalk",
   "commit": "72110019e147683f60e13fa0ff5c14a0c27cd9fe",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "tests",
@@ -112,6 +112,140 @@
       "what": "Installs the devDependencies before the tests in CI.",
       "note": ".npmrc turns the lockfile off, so versions resolve from the ranges of package.json at each install.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "chalk",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "bench"
+      ],
+      "runner": "node:bench",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:26",
+      "has": "\"bench\": \"node --experimental-bench --bench benchmark.js\"",
+      "needs": {
+        "tools": [
+          {
+            "name": "node",
+            "at": "package.json:22"
+          }
+        ]
+      },
+      "what": "Benchmark: times eleven styling cases (one to three styles, cached builders, line breaks, nesting, template literals) at level 3 with Node's built-in bench runner.",
+      "note": "The script is node --experimental-bench --bench benchmark.js; benchmark.js imports only node:bench and source/index.js, so it needs no installed package. It has no pass or fail threshold and CI does not run it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "chalk",
+      "root": ".",
+      "argv": [
+        "npm",
+        "install",
+        "chalk"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "readme.md:39",
+      "has": "npm install chalk",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "npm",
+            "at": "readme.md:39"
+          }
+        ]
+      },
+      "what": "Installs the published package from a separate consumer app.",
+      "note": "It runs in the folder of the program that uses chalk, not in this repository.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "chalk",
+      "interface": "Rainbow animation",
+      "root": ".",
+      "argv": [
+        "node",
+        "examples/rainbow.js"
+      ],
+      "port": null,
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": [
+        "examples/rainbow.js:37",
+        "examples/rainbow.js:4",
+        "package.json:8",
+        "package.json:22"
+      ],
+      "why": "The file is an ESM script with top-level code that runs as it is; no script or document names the command.",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "install"
+          ],
+          "declared_in": ".github/workflows/main.yml:20"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "node",
+            "at": "package.json:22"
+          }
+        ]
+      },
+      "what": "Draws the animated rainbow sentence in the terminal and ends by itself after 1,800 frames.",
+      "note": "It imports the devDependencies color-convert and log-update.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "chalk",
+      "interface": "Style screenshot",
+      "root": ".",
+      "argv": [
+        "node",
+        "examples/screenshot.js"
+      ],
+      "port": null,
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": [
+        "examples/screenshot.js:5",
+        "examples/screenshot.js:6",
+        "package.json:8",
+        "package.json:22"
+      ],
+      "why": "The file is an ESM script with top-level code that runs as it is; its comment says it generates the screenshot, but no script or document names the command.",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "install"
+          ],
+          "declared_in": ".github/workflows/main.yml:20"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "node",
+            "at": "package.json:22"
+          }
+        ]
+      },
+      "what": "Prints the names of the basic styles, each in its own style, and ends.",
+      "note": "It imports the devDependency ansi-styles, the npm package and not the vendored copy.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -126,14 +260,17 @@
         "starts"
       ],
       "read_in": [
+        "source/vendor/supports-color/index.js:35",
         "source/vendor/supports-color/index.js:39",
+        "source/vendor/supports-color/index.js:43",
+        "source/vendor/supports-color/index.js:47",
         "source/vendor/supports-color/index.js:55"
       ],
       "required": false,
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "test/force-color.js:15",
           "how": "literal"
         },
@@ -143,7 +280,7 @@
           "how": "literal"
         }
       ],
-      "what": "Forces color off (0, false), on with detection (true, empty) or to an exact level (1-3)."
+      "what": "Forces color off (0, false), on with detection (true, empty) or to an exact level (a number, clamped to 3); any other text counts as unset."
     },
     {
       "name": "TERM",
@@ -157,18 +294,23 @@
       ],
       "read_in": [
         "source/vendor/supports-color/index.js:112",
-        "source/vendor/supports-color/index.js:177"
+        "source/vendor/supports-color/index.js:150",
+        "source/vendor/supports-color/index.js:154",
+        "source/vendor/supports-color/index.js:158",
+        "source/vendor/supports-color/index.js:177",
+        "source/vendor/supports-color/index.js:181",
+        "test/chalk.js:15"
       ],
       "required": false,
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "test/force-color.js:31",
           "how": "literal"
         }
       ],
-      "what": "Terminal type: dumb keeps the minimum level, -256color gives level 2, kitty, ghostty and wezterm level 3."
+      "what": "Terminal type: dumb keeps the minimum level, -256color gives level 2, kitty, ghostty and wezterm level 3, other known terminals level 1. The style tests print it."
     },
     {
       "name": "COLORTERM",
@@ -188,12 +330,12 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "test/force-color.js:15",
           "how": "literal"
         }
       ],
-      "what": "truecolor gives level 3; any other value gives level 1."
+      "what": "truecolor gives level 3; any other value gives level 1 when TERM_PROGRAM and TERM decide nothing."
     },
     {
       "name": "TERM_PROGRAM",
@@ -204,11 +346,14 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "source/vendor/supports-color/index.js:165",
+      "read_in": [
+        "source/vendor/supports-color/index.js:162",
+        "source/vendor/supports-color/index.js:165"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [],
-      "what": "iTerm.app and Apple_Terminal select level 3 or 2."
+      "what": "iTerm.app selects level 3 or 2 by its version, Apple_Terminal level 2."
     },
     {
       "name": "TERM_PROGRAM_VERSION",
@@ -240,7 +385,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "test/force-color.js:27",
           "how": "literal"
         }
@@ -262,7 +407,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "test/force-color.js:27",
           "how": "literal"
         }
@@ -404,7 +549,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "test/force-color.js:65",
           "how": "literal"
         }
@@ -426,7 +571,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "test/force-color.js:65",
           "how": "literal"
         }
@@ -442,7 +587,10 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "source/vendor/supports-color/index.js:143",
+      "read_in": [
+        "source/vendor/supports-color/index.js:142",
+        "source/vendor/supports-color/index.js:143"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [],
@@ -455,7 +603,7 @@
       "class": "no_debug",
       "unit": "chalk",
       "what": "no debug command declared for chalk or its examples",
-      "why": "No launch configuration or --inspect script exists; the module is a library, and the examples are short scripts with no documented way to attach."
+      "why": "The tracked files hold no .vscode, .idea or .run folder, no --inspect flag and no debugging instructions; the module is a library, and the examples are short scripts."
     },
     {
       "class": "no_login",
@@ -466,14 +614,20 @@
     {
       "class": "other_kind",
       "unit": "chalk",
-      "what": "xo lint and tsc type-check inside the test script (package.json:25), and the benchmark npm run bench = node --experimental-bench --bench benchmark.js (package.json:26)",
-      "why": "Linting, type-checking and benchmarking are none of the five kinds; the first two run as part of npm test."
+      "what": "The words xo and tsc of the script test (package.json:25).",
+      "why": "They run only as part of npm test, which the register already holds."
     },
     {
       "class": "not_established",
       "unit": "chalk",
       "what": "how chalk is released and published to npm",
-      "why": "No workflow, script or release file in the repository publishes the package."
+      "why": "The one workflow (.github/workflows/main.yml) only tests, the two scripts of package.json are test and bench, and no release tool, document or registry credential is in the tracked files. readme.md:39 and the exports, files and version fields only show that the package is made to be published."
+    },
+    {
+      "class": "not_established",
+      "unit": "chalk",
+      "what": "which Node.js releases can run npm run bench",
+      "why": "The script needs node:bench and --experimental-bench (package.json:26, benchmark.js:1), while engines asks only for node >=22 (package.json:22). CI never runs the benchmark, and no file names the release that has the module: a run on each version tells."
     }
   ]
 }

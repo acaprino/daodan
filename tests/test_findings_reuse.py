@@ -1,12 +1,7 @@
 """When Daodan reuses what it already has instead of asking again: a finished run on the same snapshot, a pre-map
-bound to an inventory, a model's answer marked by its files, and a host the run's proxy refused. A test marked `xfail`
-asserts the correct behaviour of a defect still open (its reason says which); once the defect is fixed it passes, the
-strict marker fails the run, and the marker goes. A test whose name says `documents` pins today's behaviour where the
-correct one waits for a decision, named beside it."""
+bound to an inventory, a model's answer marked by its files, and a host the run's proxy refused."""
 from __future__ import annotations
 
-import json
-from pathlib import PurePath
 from types import SimpleNamespace
 
 import pytest
@@ -26,10 +21,6 @@ def test_a_run_the_environment_stopped_is_run_again(kind):
     assert execution_cache.reusable([{"kind": kind}]) is False
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "A run that failed for the machine or the network (a host unreachable or refused, a toolchain not downloaded, the "
-    "memory limit) is reused on the same snapshot, so «analyze again» returns the same failure without trying (C12.2, "
-    "R3-B.6, R3-E.7, R4-H2.5)"))
 @pytest.mark.parametrize("kind", ["host_unreachable", "host_denied", "toolchain_unavailable", "memory_limit_reached"])
 def test_a_run_the_machine_or_the_network_stopped_is_run_again(kind):
     """Correct: a run with that gap is not reused."""
@@ -54,28 +45,18 @@ def seen(project, out):
                           "unread": store.get("unread") or {}, "excluded": store.get("excluded") or []}
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "The pre-map's binding reads the inventory's digest only, and `.nvmrc` is not in the inventory: changing it leaves "
-    "the pre-map fresh, with the Node version it read before (C12.1, R3-A.1)"))
-def test_a_change_of_a_toolchain_file_makes_the_pre_map_stale(tmp_path):
+@pytest.mark.parametrize("filename", ".nvmrc .node-version .python-version .python-versions .tool-versions .prototools rust-toolchain Pipfile".split())
+def test_a_change_of_a_toolchain_file_makes_the_pre_map_stale(tmp_path, filename):
     """A Node project with `.nvmrc` 18, snapshotted; `.nvmrc` then says 22. Correct: the old binding no longer
     matches."""
     project = tmp_path / "project"
     project.mkdir()
     (project / "package.json").write_text('{"name": "demo", "version": "1.0.0"}\n', encoding="utf-8")
-    (project / ".nvmrc").write_text("18\n", encoding="utf-8")
+    (project / filename).write_text("18\n", encoding="utf-8")
     _, before = seen(project, tmp_path / "before")
-    (project / ".nvmrc").write_text("22\n", encoding="utf-8")
+    (project / filename).write_text("22\n", encoding="utf-8")
     second, _ = seen(project, tmp_path / "after")
     assert premap.binding_matches(second, before) is False
-
-
-def test_documents_that_toolchain_files_are_outside_the_inventory():
-    """`.nvmrc`, `.python-version`, `.tool-versions`, `rust-toolchain` and `Pipfile`, which Renovate reads for the
-    toolchains, are not inventory paths."""
-    # Open decision D8: whether the inventory records every file visited, and what Linguist takes out of it.
-    for name in (".nvmrc", ".python-version", ".tool-versions", "rust-toolchain", "Pipfile"):
-        assert source_files.is_inventory_path(PurePath(name)) is False, name
 
 
 def test_an_edit_of_the_same_length_of_a_file_the_model_read_is_seen(tmp_path, monkeypatch):
@@ -94,9 +75,6 @@ def test_an_edit_of_the_same_length_of_a_file_the_model_read_is_seen(tmp_path, m
 
 # --------------------------------------------------------------------------------- a host the proxy refused
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "A canonical host that the run's proxy refused (not in that run's registries) gives neither a request nor a gap, "
-    "so the CI step fails with no network cause and no remedy (C12.3, R4-H3.2)"))
 def test_a_canonical_host_the_proxy_refused_is_asked_or_told():
     """`index.crates.io`, which Daodan allows as canonical, refused by the run's proxy. Correct: a request for it, or a
     gap that names it."""
@@ -104,4 +82,7 @@ def test_a_canonical_host_the_proxy_refused_is_asked_or_told():
     if egress.decide("index.crates.io", "project", state, session) != "allow":
         pytest.fail("setup: index.crates.io is not a canonical host any more")
     asked, gaps = egress.requests([{"host": "index.crates.io", "port": "443"}], "project", state, session)
-    assert asked or "index.crates.io" in json.dumps(gaps), (asked, gaps)
+    assert not asked
+    [gap] = gaps
+    assert gap["kind"] == "host_denied" and gap["host"] == "index.crates.io"
+    assert "proxy" in gap["detail"] and "user" not in gap["detail"]

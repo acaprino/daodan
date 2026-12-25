@@ -94,10 +94,13 @@
   "MACOSX_DEPLOYMENT_TARGET is 10.15 at project level (project.pbxproj:804, 860) and 10.14 in both targets, which win; MARKETING_VERSION is 4.4.0 for the app and 4.1.0 for the helper, and the Sync Version Numbers phase only copies the text $(MARKETING_VERSION) between the two Info.plist files (project.pbxproj:581), so the two versions stay different",
   "building rewrites tracked files: swiftformat . reformats sources and the helper phases increment CFBundleVersion in both Info.plist files and copy CFBundleShortVersionString from the main one into the helper one with PlistBuddy (project.pbxproj:543, 562, 581)",
   "the main target's Resources phase copies .github, .swiftformat, .bartycrouch.toml, .swiftlint.yml, .swift-version, .gitignore, README.md and License.txt into the app bundle (project.pbxproj:498-510)",
-  "private macOS frameworks (OSD, CoreDisplay, DisplayServices) are linked from /System/Library/PrivateFrameworks and declared only through MonitorControl/Support/Bridging-Header.h, not through any package",
+  "private macOS frameworks are linked by absolute path and declared only through MonitorControl/Support/Bridging-Header.h, not through any package: OSD and DisplayServices from /System/Library/PrivateFrameworks, CoreDisplay from /System/Library/Frameworks (project.pbxproj:134, 135, 168)",
   "MonitorControl/MonitorControl.entitlements is named by no build configuration: Debug uses MonitorControlDebug.entitlements and Release none",
   "the scheme's TestAction has an empty Testables list and there is no CI workflow: .github holds only Dependabot, stale-bot, funding and issue-template files",
-  "Swift sources live in a folder whose name has a space (MonitorControl/View Controllers)"
+  "Swift sources live in a folder whose name has a space (MonitorControl/View Controllers)",
+  ".github/.dependabot.yml has a leading dot in its name, while GitHub reads .github/dependabot.yml, and its only ecosystem is github-actions in a repository without workflows",
+  "the hideAppleFromMenu setting has no effect: MonitorControl/Support/MenuHandler.swift:56 overwrites the list of displays filtered at lines 51-55 with all the displays",
+  "isBetaChannel is read by MonitorControl/Support/UpdaterDelegate.swift:8 but no code writes it: MonitorControl/Enums/PrefKey.swift says it is not in Settings yet"
  ],
  "cases": ["targets-as-units", "platform-sdk", "locked-versions", "git-dependency", "transitive-not-direct", "ambiguous-extension", "documentation-tree", "binary-file", "service-from-config", "framework-from-files"]
 }

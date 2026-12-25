@@ -1,0 +1,1760 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "clblast",
+  "commit": "e040b54eb94db94d22131658d96ccbe0711ec5aa",
+  "made": "2026-12-25",
+  "commands": [
+    {
+      "kind": "prepares",
+      "unit": "clblast",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "apt-get",
+        "install",
+        "-yq",
+        "ninja-build",
+        "ocl-icd-opencl-dev",
+        "opencl-c-headers",
+        "libopenblas-dev",
+        "--no-install-recommends"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build_and_test.yml:25",
+      "also_in": [
+        ".github/workflows/lint.yml:18"
+      ],
+      "has": "sudo apt-get install -yq ninja-build ocl-icd-opencl-dev opencl-c-headers libopenblas-dev --no-install-recommends",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "apt-get",
+            "update"
+          ],
+          "declared_in": ".github/workflows/build_and_test.yml:24"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "apt-get",
+            "at": ".github/workflows/build_and_test.yml:25"
+          }
+        ]
+      },
+      "what": "Installs Ninja, OpenCL ICD/C headers, and OpenBLAS development libraries on Ubuntu CI runners for build, test, and lint jobs.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "clblast",
+      "root": ".",
+      "argv": [
+        "brew",
+        "install",
+        "ninja"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build_and_test.yml:29",
+      "has": "brew install ninja",
+      "needs": {
+        "tools": [
+          {
+            "name": "brew",
+            "at": ".github/workflows/build_and_test.yml:29"
+          }
+        ]
+      },
+      "what": "Installs Ninja on the macOS CI runner.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "clblast",
+      "root": ".",
+      "argv": [
+        "cmake",
+        "-S",
+        ".",
+        "-B",
+        "build",
+        "-G",
+        "Ninja",
+        "-DTESTS=ON",
+        "-DCLIENTS=ON",
+        "-DSAMPLES=ON"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build_and_test.yml:36",
+      "has": "cmake -S . -B build -G Ninja -DTESTS=ON -DCLIENTS=ON -DSAMPLES=ON",
+      "configured_in": "CMakeLists.txt:12",
+      "needs": {
+        "env": [
+          {
+            "name": "CC",
+            "at": ".github/workflows/build_and_test.yml:34"
+          },
+          {
+            "name": "CXX",
+            "at": ".github/workflows/build_and_test.yml:35"
+          }
+        ],
+        "tools": [
+          {
+            "name": "cmake",
+            "at": ".github/workflows/build_and_test.yml:36"
+          },
+          {
+            "name": "ninja",
+            "at": ".github/workflows/build_and_test.yml:25"
+          }
+        ]
+      },
+      "what": "Configures the CLBlast Ninja build with tests, clients, samples, and default tuners enabled on Linux and macOS CI.",
+      "note": "Downloads Khronos OpenCL-CLHPP into samples/opencl.hpp (CMakeLists.txt:389) and nlohmann/json v3.12.0 via FetchContent (CMakeLists.txt:415).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "clblast",
+      "root": ".",
+      "argv": [
+        "cmake",
+        "--build",
+        "build"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build_and_test.yml:39",
+      "also_in": [
+        ".github/workflows/build_and_test.yml:93",
+        ".github/workflows/release.yml:44"
+      ],
+      "has": "cmake --build build",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cmake",
+            "-S",
+            ".",
+            "-B",
+            "build",
+            "-G",
+            "Ninja",
+            "-DTESTS=ON",
+            "-DCLIENTS=ON",
+            "-DSAMPLES=ON"
+          ],
+          "declared_in": ".github/workflows/build_and_test.yml:36"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "cmake",
+            "at": ".github/workflows/build_and_test.yml:39"
+          }
+        ]
+      },
+      "what": "Compiles libclblast along with configured tuners, tests, clients, samples, and diagnostics executables.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "clblast",
+      "root": ".",
+      "argv": [
+        "./build/clblast_test_diagnostics"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build_and_test.yml:43",
+      "has": "./build/clblast_test_diagnostics",
+      "configured_in": "CMakeLists.txt:670",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cmake",
+            "--build",
+            "build"
+          ],
+          "declared_in": ".github/workflows/build_and_test.yml:39"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "CLBLAST_PLATFORM",
+            "at": "test/diagnostics.cpp:27"
+          },
+          {
+            "name": "CLBLAST_DEVICE",
+            "at": "test/diagnostics.cpp:29"
+          },
+          {
+            "name": "CLBLAST_ARGUMENTS",
+            "at": "src/utilities/utilities.cpp:308"
+          }
+        ]
+      },
+      "what": "Runs clinfo-like OpenCL and CLBlast device diagnostics and micro-benchmarks (executed in CI on macos-15-intel).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "clblast",
+      "root": ".",
+      "argv": [
+        "./build/clblast_client_xgemm"
+      ],
+      "runner": "clblast_client",
+      "scope": "integration",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build_and_test.yml:47",
+      "has": "./build/clblast_client_xgemm",
+      "configured_in": "CMakeLists.txt:585",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cmake",
+            "--build",
+            "build"
+          ],
+          "declared_in": ".github/workflows/build_and_test.yml:39"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "CLBLAST_PLATFORM",
+            "at": "test/performance/client.cpp:219"
+          },
+          {
+            "name": "CLBLAST_DEVICE",
+            "at": "test/performance/client.cpp:221"
+          },
+          {
+            "name": "CLBLAST_ARGUMENTS",
+            "at": "src/utilities/utilities.cpp:308"
+          },
+          {
+            "name": "CLBLAST_BUILD_OPTIONS",
+            "at": "src/routine.cpp:93"
+          }
+        ]
+      },
+      "what": "Runs the GEMM performance benchmark client as a smoke test on macOS CI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "clblast",
+      "root": ".",
+      "argv": [
+        "./build/clblast_sample_dgemv_c"
+      ],
+      "runner": "clblast_sample",
+      "scope": "integration",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build_and_test.yml:51",
+      "has": "./build/clblast_sample_dgemv_c",
+      "configured_in": "CMakeLists.txt:401",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cmake",
+            "--build",
+            "build"
+          ],
+          "declared_in": ".github/workflows/build_and_test.yml:39"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "CLBLAST_BUILD_OPTIONS",
+            "at": "src/routine.cpp:93"
+          }
+        ]
+      },
+      "what": "Runs the C API DGEMV example executable as a smoke test on macOS CI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "clblast",
+      "root": ".",
+      "argv": [
+        "./build/clblast_tuner_xdot"
+      ],
+      "runner": "clblast_tuner",
+      "scope": "integration",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build_and_test.yml:55",
+      "has": "./build/clblast_tuner_xdot",
+      "configured_in": "CMakeLists.txt:463",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cmake",
+            "--build",
+            "build"
+          ],
+          "declared_in": ".github/workflows/build_and_test.yml:39"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "CLBLAST_PLATFORM",
+            "at": "src/tuning/tuning.cpp:235"
+          },
+          {
+            "name": "CLBLAST_DEVICE",
+            "at": "src/tuning/tuning.cpp:237"
+          },
+          {
+            "name": "CLBLAST_ARGUMENTS",
+            "at": "src/utilities/utilities.cpp:308"
+          }
+        ]
+      },
+      "what": "Runs the Xdot kernel auto-tuner executable as a smoke test on macOS CI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "clblast",
+      "root": ".",
+      "argv": [
+        "ctest",
+        "--test-dir",
+        "build"
+      ],
+      "runner": "ctest",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build_and_test.yml:59",
+      "has": "ctest --test-dir build",
+      "configured_in": "CMakeLists.txt:650",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cmake",
+            "--build",
+            "build"
+          ],
+          "declared_in": ".github/workflows/build_and_test.yml:39"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "CLBLAST_PLATFORM",
+            "at": "test/correctness/tester.cpp:90"
+          },
+          {
+            "name": "CLBLAST_DEVICE",
+            "at": "test/correctness/tester.cpp:92"
+          },
+          {
+            "name": "CLBLAST_ARGUMENTS",
+            "at": "src/utilities/utilities.cpp:308"
+          },
+          {
+            "name": "CLBLAST_BUILD_OPTIONS",
+            "at": "src/routine.cpp:93"
+          }
+        ],
+        "tools": [
+          {
+            "name": "ctest",
+            "at": ".github/workflows/build_and_test.yml:59"
+          }
+        ]
+      },
+      "what": "Runs the CTest correctness test suite (50 routine tests plus miscellaneous tests) on macOS CI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "clblast",
+      "root": ".",
+      "argv": [
+        "vcpkg.exe",
+        "--triplet=${{ matrix.config.arch }}-windows",
+        "install"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build_and_test.yml:87",
+      "also_in": [
+        ".github/workflows/release.yml:78"
+      ],
+      "has": "vcpkg.exe --triplet=${{ matrix.config.arch }}-windows install",
+      "configured_in": "vcpkg.json:2",
+      "needs": {
+        "tools": [
+          {
+            "name": "vcpkg.exe",
+            "at": ".github/workflows/build_and_test.yml:87"
+          }
+        ]
+      },
+      "what": "Installs the pinned opencl 2024.10.24 dependency declared in vcpkg.json for Windows x64 GitHub Actions builds.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "clblast",
+      "root": ".",
+      "argv": [
+        "cmake",
+        "-S",
+        ".",
+        "-B",
+        "build",
+        "-DTESTS=ON",
+        "-DCLIENTS=ON",
+        "-DSAMPLES=ON",
+        "-DOPENCL_ROOT=C:\\vcpkg\\packages\\opencl_x64-windows",
+        "-DCBLAS_ROOT=${{ github.workspace }}\\openblas"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build_and_test.yml:90",
+      "has": "cmake -S . -B build -DTESTS=ON -DCLIENTS=ON -DSAMPLES=ON -DOPENCL_ROOT=C:\\vcpkg\\packages\\opencl_x64-windows",
+      "configured_in": "CMakeLists.txt:12",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "vcpkg.exe",
+            "--triplet=${{ matrix.config.arch }}-windows",
+            "install"
+          ],
+          "declared_in": ".github/workflows/build_and_test.yml:87"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "cmake",
+            "at": ".github/workflows/build_and_test.yml:90"
+          }
+        ]
+      },
+      "what": "Configures the Windows MSVC build in GitHub Actions against vcpkg OpenCL and downloaded OpenBLAS.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "clblast",
+      "root": ".",
+      "argv": [
+        "cmake",
+        "-S",
+        ".",
+        "-B",
+        "build",
+        "-G",
+        "Ninja",
+        "-DTESTS=ON",
+        "-DCLIENTS=ON",
+        "-DSAMPLES=ON",
+        "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/lint.yml:24",
+      "has": "cmake -S . -B build -G Ninja -DTESTS=ON -DCLIENTS=ON -DSAMPLES=ON -DCMAKE_EXPORT_COMPILE_COMMANDS=ON",
+      "configured_in": "CMakeLists.txt:12",
+      "needs": {
+        "env": [
+          {
+            "name": "CC",
+            "at": ".github/workflows/lint.yml:22"
+          },
+          {
+            "name": "CXX",
+            "at": ".github/workflows/lint.yml:23"
+          }
+        ],
+        "tools": [
+          {
+            "name": "cmake",
+            "at": ".github/workflows/lint.yml:24"
+          },
+          {
+            "name": "ninja",
+            "at": ".github/workflows/lint.yml:18"
+          }
+        ]
+      },
+      "what": "Configures CMake with compile_commands.json export for clang-tidy linting in lint.yml.",
+      "note": "Preceded in the same step by export CC/CXX referencing an undefined matrix, and followed by wget of clBLAS.h and clBLAS-complex.h into include/ (.github/workflows/lint.yml:26-27).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "clblast",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "type": "github-action",
+        "uses": "cpp-linter/cpp-linter-action@v2"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/lint.yml:31",
+      "has": "uses: cpp-linter/cpp-linter-action@v2",
+      "configured_in": ".clang-format:1",
+      "evidence": [
+        ".clang-format-ignore:1",
+        ".clang-tidy:1"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cmake",
+            "-S",
+            ".",
+            "-B",
+            "build",
+            "-G",
+            "Ninja",
+            "-DTESTS=ON",
+            "-DCLIENTS=ON",
+            "-DSAMPLES=ON",
+            "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON"
+          ],
+          "declared_in": ".github/workflows/lint.yml:24"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/lint.yml:34"
+          }
+        ]
+      },
+      "what": "Runs clang-format and clang-tidy checks against changed C/C++ sources using build/compile_commands.json and .clang-format/.clang-tidy.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "clblast",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "apt-get",
+        "install",
+        "-yq",
+        "ocl-icd-opencl-dev",
+        "opencl-c-headers",
+        "--no-install-recommends"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:33",
+      "has": "sudo apt-get install -yq ocl-icd-opencl-dev opencl-c-headers --no-install-recommends",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "apt-get",
+            "update"
+          ],
+          "declared_in": ".github/workflows/release.yml:32"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "apt-get",
+            "at": ".github/workflows/release.yml:33"
+          }
+        ]
+      },
+      "what": "Installs minimal OpenCL headers and ICD library on Ubuntu for release builds.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "clblast",
+      "root": ".",
+      "argv": [
+        "cmake",
+        "-S",
+        ".",
+        "-B",
+        "build",
+        "-DCMAKE_BUILD_TYPE=Release",
+        "-DTESTS=OFF",
+        "-DCLIENTS=OFF",
+        "-DSAMPLES=ON",
+        "-DCMAKE_INSTALL_PREFIX=${{env.RELEASE_NAME}}"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:41",
+      "has": "cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DTESTS=OFF -DCLIENTS=OFF -DSAMPLES=ON -DCMAKE_INSTALL_PREFIX=${{env.RELEASE_NAME}}",
+      "configured_in": "CMakeLists.txt:12",
+      "needs": {
+        "env": [
+          {
+            "name": "CC",
+            "at": ".github/workflows/release.yml:39"
+          },
+          {
+            "name": "CXX",
+            "at": ".github/workflows/release.yml:40"
+          },
+          {
+            "name": "RELEASE_NAME",
+            "at": ".github/workflows/release.yml:25"
+          }
+        ],
+        "tools": [
+          {
+            "name": "cmake",
+            "at": ".github/workflows/release.yml:41"
+          }
+        ]
+      },
+      "what": "Configures Linux and macOS Release builds with samples and tuners enabled for release archiving.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "clblast",
+      "root": ".",
+      "argv": [
+        "cmake",
+        "--build",
+        "build",
+        "--target",
+        "install"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:48",
+      "also_in": [
+        ".github/workflows/release.yml:90"
+      ],
+      "has": "cmake --build build --target install",
+      "needs": {
+        "tools": [
+          {
+            "name": "cmake",
+            "at": ".github/workflows/release.yml:48"
+          }
+        ]
+      },
+      "what": "Installs compiled release library, headers, CMake config, pkg-config file, samples, and tuners into RELEASE_NAME prior to archiving.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "clblast",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "type": "github-action",
+        "uses": "actions/upload-artifact@v7"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:52",
+      "also_in": [
+        ".github/workflows/release.yml:94"
+      ],
+      "has": "uses: actions/upload-artifact@v7",
+      "needs": {
+        "env": [
+          {
+            "name": "RELEASE_NAME",
+            "at": ".github/workflows/release.yml:54"
+          }
+        ]
+      },
+      "what": "Uploads packaged Linux/macOS .tar.gz and Windows .7z release archives as GitHub Actions workflow artifacts.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "clblast",
+      "root": ".",
+      "argv": [
+        "cmake",
+        "-S",
+        ".",
+        "-B",
+        "build",
+        "-G",
+        "NMake Makefiles",
+        "-DCMAKE_BUILD_TYPE=Release",
+        "-DTESTS=OFF",
+        "-DCLIENTS=OFF",
+        "-DSAMPLES=ON",
+        "-DCMAKE_INSTALL_PREFIX=${{env.RELEASE_NAME}}",
+        "-DOPENCL_ROOT=C:/vcpkg/packages/opencl_x64-windows"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:83",
+      "has": "cmake -S . -B build  -G \"NMake Makefiles\" -DCMAKE_BUILD_TYPE=Release",
+      "configured_in": "CMakeLists.txt:12",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "vcpkg.exe",
+            "--triplet=${{ matrix.config.arch }}-windows",
+            "install"
+          ],
+          "declared_in": ".github/workflows/release.yml:78"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "RELEASE_NAME",
+            "at": ".github/workflows/release.yml:69"
+          }
+        ],
+        "tools": [
+          {
+            "name": "cmake",
+            "at": ".github/workflows/release.yml:83"
+          }
+        ]
+      },
+      "what": "Configures the Windows NMake Release build against vcpkg OpenCL for release packaging.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "clblast",
+      "root": ".",
+      "argv": [
+        "cmake",
+        "--build",
+        "build",
+        "--config",
+        "Release"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:86",
+      "has": "cmake --build build --config Release",
+      "needs": {
+        "tools": [
+          {
+            "name": "cmake",
+            "at": ".github/workflows/release.yml:86"
+          }
+        ]
+      },
+      "what": "Compiles the Windows Release CLBlast build in release.yml.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "clblast",
+      "root": ".",
+      "argv": [
+        "cmake",
+        "-G",
+        "NMake Makefiles",
+        "-DCMAKE_INSTALL_PREFIX=install_dir",
+        "-DCMAKE_BUILD_TYPE=%CONFIGURATION%",
+        "-DTESTS=ON",
+        "-DCLIENTS=ON",
+        "-DSAMPLES=ON",
+        "-DNETLIB=ON",
+        "%APPVEYOR_BUILD_FOLDER%"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".appveyor.yml:50",
+      "has": "cmake -G \"NMake Makefiles\" -DCMAKE_INSTALL_PREFIX=install_dir",
+      "configured_in": "CMakeLists.txt:12",
+      "needs": {
+        "env": [
+          {
+            "name": "CLBLAST_BUILD",
+            "at": ".appveyor.yml:3"
+          },
+          {
+            "name": "OPENCL_ROOT",
+            "at": ".appveyor.yml:4"
+          },
+          {
+            "name": "APPVEYOR_BUILD_FOLDER",
+            "at": ".appveyor.yml:50"
+          }
+        ],
+        "tools": [
+          {
+            "name": "cmake",
+            "at": ".appveyor.yml:50"
+          }
+        ]
+      },
+      "what": "Configures the AppVeyor Windows MSVC NMake build with tests, clients, samples, and the Netlib CBLAS API enabled.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "clblast",
+      "root": ".",
+      "argv": [
+        "nmake"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".appveyor.yml:53",
+      "has": "- nmake",
+      "needs": {
+        "tools": [
+          {
+            "name": "nmake",
+            "at": ".appveyor.yml:53"
+          }
+        ]
+      },
+      "what": "Builds CLBlast with NMake on AppVeyor.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "clblast",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "type": "appveyor-artifact",
+        "path": "*.zip"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".appveyor.yml:62",
+      "has": "- path: '*.zip'",
+      "evidence": [
+        ".appveyor.yml:54",
+        ".appveyor.yml:58"
+      ],
+      "what": "Publishes CLBlast-1.7.0-Windows-x64.zip as an AppVeyor release artifact.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "clblast",
+      "root": "build",
+      "argv": [
+        "cmake",
+        ".."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:47",
+      "also_in": [
+        "doc/installation.md:61"
+      ],
+      "has": "cmake ..",
+      "configured_in": "CMakeLists.txt:12",
+      "needs": {
+        "tools": [
+          {
+            "name": "cmake",
+            "at": "README.md:47"
+          }
+        ]
+      },
+      "what": "Documented out-of-source CMake configuration for default shared OpenCL library and tuners.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "clblast",
+      "root": "build",
+      "argv": [
+        "make"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:48",
+      "also_in": [
+        "doc/installation.md:62",
+        "doc/tuning.md:351"
+      ],
+      "has": "make",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "README.md:48"
+          }
+        ]
+      },
+      "what": "Documented out-of-source Make build after cmake .. on Linux and macOS.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "clblast",
+      "root": "build",
+      "argv": [
+        "make",
+        "alltests"
+      ],
+      "runner": "clblast_test",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "doc/testing.md:28",
+      "has": "make alltests",
+      "configured_in": "CMakeLists.txt:683",
+      "needs": {
+        "env": [
+          {
+            "name": "CLBLAST_PLATFORM",
+            "at": "doc/testing.md:28"
+          },
+          {
+            "name": "CLBLAST_DEVICE",
+            "at": "doc/testing.md:28"
+          },
+          {
+            "name": "CLBLAST_ARGUMENTS",
+            "at": "doc/testing.md:28"
+          }
+        ],
+        "tools": [
+          {
+            "name": "make",
+            "at": "doc/testing.md:28"
+          }
+        ]
+      },
+      "what": "Runs all 50 routine correctness tests sequentially via the CMake custom target alltests.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "clblast",
+      "root": "build",
+      "argv": [
+        "make",
+        "alltuners"
+      ],
+      "runner": "clblast_tuner",
+      "scope": "integration",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "doc/tuning.md:352",
+      "also_in": [
+        "doc/tuning.md:245"
+      ],
+      "has": "make alltuners",
+      "configured_in": "CMakeLists.txt:494",
+      "needs": {
+        "env": [
+          {
+            "name": "CLBLAST_PLATFORM",
+            "at": "doc/tuning.md:245"
+          },
+          {
+            "name": "CLBLAST_DEVICE",
+            "at": "doc/tuning.md:245"
+          },
+          {
+            "name": "CLBLAST_BUILD_OPTIONS",
+            "at": "doc/tuning.md:404"
+          }
+        ],
+        "tools": [
+          {
+            "name": "make",
+            "at": "doc/tuning.md:352"
+          }
+        ]
+      },
+      "what": "Runs all kernel and routine auto-tuners across all five precisions via the CMake custom target alltuners.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "clblast",
+      "root": "build",
+      "argv": [
+        "python",
+        "../scripts/benchmark/benchmark.py",
+        "--platform",
+        "0",
+        "--device",
+        "1",
+        "--benchmark",
+        "gemm"
+      ],
+      "runner": "clblast_client",
+      "scope": "integration",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "doc/benchmarking.md:22",
+      "has": "python ../scripts/benchmark/benchmark.py --platform 0 --device 1 --benchmark gemm",
+      "evidence": [
+        "scripts/benchmark/benchmark.py:181",
+        "scripts/benchmark/benchmark_all.py:43"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "python",
+            "at": "doc/benchmarking.md:22"
+          }
+        ]
+      },
+      "what": "Runs the Python benchmark orchestrator against compiled clblast_client_* binaries and plots comparison PDFs with Matplotlib.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "clblast",
+      "root": "build",
+      "argv": [
+        "python",
+        "../scripts/database/database.py",
+        ".",
+        ".."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "doc/tuning.md:353",
+      "has": "python ../scripts/database/database.py . ..",
+      "evidence": [
+        "scripts/database/database.py:184"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "python",
+            "at": "doc/tuning.md:353"
+          }
+        ]
+      },
+      "what": "Downloads database.json.gz if absent, merges local JSON tuning results, computes defaults, and regenerates C++ headers under src/database/kernels/.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "clblast",
+      "root": ".",
+      "argv": [
+        "clang-format",
+        "-i",
+        "some_modified_file.cpp"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "CONTRIBUTING.md:19",
+      "has": "clang-format -i some_modified_file.cpp",
+      "configured_in": ".clang-format:1",
+      "needs": {
+        "tools": [
+          {
+            "name": "clang-format",
+            "at": "CONTRIBUTING.md:19"
+          }
+        ]
+      },
+      "what": "Formats a modified C++ source file in place according to .clang-format.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "pyclblast",
+      "root": "src/pyclblast",
+      "argv": [
+        "pip",
+        "install",
+        "Cython"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "src/pyclblast/README.md:30",
+      "has": "pip install Cython",
+      "needs": {
+        "tools": [
+          {
+            "name": "pip",
+            "at": "src/pyclblast/README.md:30"
+          }
+        ]
+      },
+      "what": "Installs Cython prior to building pyclblast from source.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "pyclblast",
+      "root": "src/pyclblast",
+      "argv": [
+        "pip",
+        "install",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "src/pyclblast/README.md:34",
+      "has": "pip install .",
+      "configured_in": "src/pyclblast/pyproject.toml:2",
+      "evidence": [
+        "src/pyclblast/CMakeLists.txt:25",
+        "src/pyclblast/README.md:46"
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "CLBLAST_ROOT",
+            "at": "src/pyclblast/CMakeLists.txt:43"
+          },
+          {
+            "name": "CLBlast_DIR",
+            "at": "src/pyclblast/README.md:48"
+          }
+        ],
+        "tools": [
+          {
+            "name": "pip",
+            "at": "src/pyclblast/README.md:34"
+          },
+          {
+            "name": "cmake",
+            "at": "src/pyclblast/CMakeLists.txt:1"
+          },
+          {
+            "name": "cython",
+            "at": "src/pyclblast/CMakeLists.txt:14"
+          }
+        ]
+      },
+      "what": "Builds and installs the Cython/CMake pyclblast Python extension against an installed CLBlast library via scikit-build-core.",
+      "note": "src/pyclblast/README.md:46 also documents passing -C skbuild.cmake.args=\"-DCMAKE_PREFIX_PATH=/root/path/to/clblast\" when CLBlast is installed in a non-standard prefix.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "pyclblast",
+      "root": "src/pyclblast/test",
+      "argv": [
+        "python",
+        "-m",
+        "unittest",
+        "discover"
+      ],
+      "runner": "unittest",
+      "scope": "integration",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "src/pyclblast/README.md:58",
+      "has": "python -m unittest discover",
+      "configured_in": "src/pyclblast/test/test_pyclblast.py:22",
+      "needs": {
+        "tools": [
+          {
+            "name": "python",
+            "at": "src/pyclblast/README.md:58"
+          }
+        ]
+      },
+      "what": "Runs the PyCLBlast unittest smoke tests (axpy, gemv, gemm) on an OpenCL device via PyOpenCL.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "pyclblast",
+      "root": "src/pyclblast",
+      "argv": [
+        "python3",
+        "-m",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "src/pyclblast/README.md:66",
+      "has": "python3 -m build",
+      "configured_in": "src/pyclblast/pyproject.toml:2",
+      "needs": {
+        "tools": [
+          {
+            "name": "python3",
+            "at": "src/pyclblast/README.md:66"
+          }
+        ]
+      },
+      "what": "Builds source and wheel distributions for pyclblast before PyPI upload.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "pyclblast",
+      "root": "src/pyclblast",
+      "argv": [
+        "python3",
+        "-m",
+        "twine",
+        "upload",
+        "--repository",
+        "pypi",
+        "dist/pyclblast-1.4.0.tar.gz"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "src/pyclblast/README.md:67",
+      "has": "python3 -m twine upload --repository pypi dist/pyclblast-1.4.0.tar.gz",
+      "before": [
+        {
+          "root": "src/pyclblast",
+          "argv": [
+            "python3",
+            "-m",
+            "build"
+          ],
+          "declared_in": "src/pyclblast/README.md:66"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "python3",
+            "at": "src/pyclblast/README.md:67"
+          }
+        ]
+      },
+      "what": "Publishes the built pyclblast distribution to PyPI by hand using a maintainer API token.",
+      "in_daodan": "not measured"
+    }
+  ],
+  "environment": [
+    {
+      "name": "CLBLAST_PLATFORM",
+      "secret": false,
+      "units": ["clblast"],
+      "used_for": ["tests", "debug"],
+      "read_in": [
+        "src/clblast_netlib_c.cpp:34",
+        "src/tuning/tuning.cpp:235",
+        "src/tuning/routines/xgemm.cpp:136",
+        "src/tuning/routines/xtrsv.cpp:61",
+        "test/correctness/tester.cpp:90",
+        "test/correctness/misc/override_parameters.cpp:99",
+        "test/correctness/misc/retrieve_parameters.cpp:58",
+        "test/correctness/misc/preprocessor.cpp:170",
+        "test/diagnostics.cpp:27",
+        "test/performance/client.cpp:219"
+      ],
+      "required": false,
+      "feature": "selecting default OpenCL platform index for Netlib API, tests, clients, diagnostics, and tuners",
+      "default_in": "src/clblast_netlib_c.cpp:34",
+      "documented_in": [
+        "doc/bindings.md:14",
+        "doc/testing.md:28",
+        "doc/tuning.md:245"
+      ],
+      "set_in": [],
+      "what": "Default OpenCL platform index (defaults to 0 when unset)."
+    },
+    {
+      "name": "CLBLAST_DEVICE",
+      "secret": false,
+      "units": ["clblast"],
+      "used_for": ["tests", "debug"],
+      "read_in": [
+        "src/clblast_netlib_c.cpp:35",
+        "src/tuning/tuning.cpp:237",
+        "src/tuning/routines/xgemm.cpp:138",
+        "src/tuning/routines/xtrsv.cpp:63",
+        "test/correctness/tester.cpp:92",
+        "test/correctness/misc/override_parameters.cpp:101",
+        "test/correctness/misc/retrieve_parameters.cpp:60",
+        "test/correctness/misc/preprocessor.cpp:172",
+        "test/diagnostics.cpp:29",
+        "test/performance/client.cpp:221"
+      ],
+      "required": false,
+      "feature": "selecting default OpenCL/CUDA device index for Netlib API, tests, clients, diagnostics, and tuners",
+      "default_in": "src/clblast_netlib_c.cpp:35",
+      "documented_in": [
+        "doc/bindings.md:14",
+        "doc/testing.md:28",
+        "doc/tuning.md:245"
+      ],
+      "set_in": [],
+      "what": "Default OpenCL/CUDA device index (defaults to 0 when unset)."
+    },
+    {
+      "name": "CLBLAST_ARGUMENTS",
+      "secret": false,
+      "units": ["clblast"],
+      "used_for": ["tests", "debug"],
+      "read_in": [
+        "src/utilities/utilities.cpp:308"
+      ],
+      "required": false,
+      "feature": "passing extra space-separated CLI options to tests, clients, tuners, and diagnostics",
+      "default_in": "src/utilities/utilities.cpp:308",
+      "documented_in": [
+        "doc/testing.md:28"
+      ],
+      "set_in": [],
+      "what": "Extra space-separated command-line flags appended by RetrieveCommandLineArguments (defaults to empty string)."
+    },
+    {
+      "name": "CLBLAST_BUILD_OPTIONS",
+      "secret": false,
+      "units": ["clblast"],
+      "used_for": ["tests", "builds"],
+      "read_in": [
+        "src/routine.cpp:93"
+      ],
+      "required": false,
+      "feature": "forwarding extra OpenCL/CUDA runtime compiler options when building kernels",
+      "default_in": null,
+      "documented_in": [
+        "doc/tuning.md:404"
+      ],
+      "set_in": [],
+      "what": "Optional compiler option string passed to the OpenCL/NVRTC runtime kernel compiler by Routine::InitProgram."
+    },
+    {
+      "name": "OPENCL_ROOT",
+      "secret": false,
+      "units": ["clblast"],
+      "used_for": ["prepares", "builds", "release"],
+      "read_in": [
+        "cmake/Modules/FindOpenCL.cmake:27",
+        ".appveyor.yml:18",
+        ".appveyor.yml:19"
+      ],
+      "required": false,
+      "feature": "locating non-standard OpenCL headers and library",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".appveyor.yml:4",
+          "how": "literal"
+        }
+      ],
+      "what": "Hint directory for FindOpenCL.cmake to find OpenCL headers and libOpenCL."
+    },
+    {
+      "name": "OCL_ROOT",
+      "secret": false,
+      "units": ["clblast"],
+      "used_for": ["prepares", "builds"],
+      "read_in": ["cmake/Modules/FindOpenCL.cmake:28"],
+      "required": false,
+      "feature": "alternative OpenCL SDK root hint",
+      "default_in": null,
+      "set_in": [],
+      "what": "Alternative OpenCL SDK directory checked by FindOpenCL.cmake."
+    },
+    {
+      "name": "AMDAPPSDKROOT",
+      "secret": false,
+      "units": ["clblast"],
+      "used_for": ["prepares", "builds"],
+      "read_in": ["cmake/Modules/FindOpenCL.cmake:29"],
+      "required": false,
+      "feature": "AMD APP SDK OpenCL hint",
+      "default_in": null,
+      "set_in": [],
+      "what": "AMD APP SDK directory checked by FindOpenCL.cmake."
+    },
+    {
+      "name": "CUDA_PATH",
+      "secret": false,
+      "units": ["clblast"],
+      "used_for": ["prepares", "builds"],
+      "read_in": ["cmake/Modules/FindOpenCL.cmake:30"],
+      "required": false,
+      "feature": "NVIDIA CUDA toolkit OpenCL hint",
+      "default_in": null,
+      "set_in": [],
+      "what": "NVIDIA CUDA toolkit directory checked by FindOpenCL.cmake for OpenCL headers and library."
+    },
+    {
+      "name": "INTELOCLSDKROOT",
+      "secret": false,
+      "units": ["clblast"],
+      "used_for": ["prepares", "builds"],
+      "read_in": ["cmake/Modules/FindOpenCL.cmake:31"],
+      "required": false,
+      "feature": "Intel OpenCL SDK hint",
+      "default_in": null,
+      "set_in": [],
+      "what": "Intel OpenCL SDK directory checked by FindOpenCL.cmake."
+    },
+    {
+      "name": "NVSDKCOMPUTE_ROOT",
+      "secret": false,
+      "units": ["clblast"],
+      "used_for": ["prepares", "builds"],
+      "read_in": ["cmake/Modules/FindOpenCL.cmake:32"],
+      "required": false,
+      "feature": "NVIDIA GPU Computing SDK OpenCL hint",
+      "default_in": null,
+      "set_in": [],
+      "what": "NVIDIA GPU Computing SDK directory checked by FindOpenCL.cmake."
+    },
+    {
+      "name": "ATISTREAMSDKROOT",
+      "secret": false,
+      "units": ["clblast"],
+      "used_for": ["prepares", "builds"],
+      "read_in": ["cmake/Modules/FindOpenCL.cmake:33"],
+      "required": false,
+      "feature": "ATI Stream SDK OpenCL hint",
+      "default_in": null,
+      "set_in": [],
+      "what": "Legacy ATI Stream SDK directory checked by FindOpenCL.cmake."
+    },
+    {
+      "name": "CBLAS_ROOT",
+      "secret": false,
+      "units": ["clblast"],
+      "used_for": ["prepares", "builds", "tests"],
+      "read_in": ["cmake/Modules/FindCBLAS.cmake:27"],
+      "required": false,
+      "feature": "locating CPU Netlib CBLAS (OpenBLAS/BLIS/Accelerate) reference library for tests and clients",
+      "default_in": null,
+      "set_in": [],
+      "what": "Hint directory for FindCBLAS.cmake when building correctness tests or performance clients."
+    },
+    {
+      "name": "MKL_ROOT",
+      "secret": false,
+      "units": ["clblast"],
+      "used_for": ["prepares", "builds", "tests"],
+      "read_in": ["cmake/Modules/FindMKL.cmake:27"],
+      "required": false,
+      "feature": "locating Intel MKL reference BLAS library",
+      "default_in": null,
+      "set_in": [],
+      "what": "Hint directory for FindMKL.cmake."
+    },
+    {
+      "name": "MKLROOT",
+      "secret": false,
+      "units": ["clblast"],
+      "used_for": ["prepares", "builds", "tests"],
+      "read_in": ["cmake/Modules/FindMKL.cmake:28"],
+      "required": false,
+      "feature": "locating Intel MKL reference BLAS library",
+      "default_in": null,
+      "set_in": [],
+      "what": "Standard Intel oneAPI/MKL environment variable checked by FindMKL.cmake."
+    },
+    {
+      "name": "CMPLR_ROOT",
+      "secret": false,
+      "units": ["clblast"],
+      "used_for": ["prepares", "builds", "tests"],
+      "read_in": ["cmake/Modules/FindMKL.cmake:29"],
+      "required": false,
+      "feature": "locating Intel OpenMP library for MKL",
+      "default_in": null,
+      "set_in": [],
+      "what": "Intel compiler root directory checked by FindMKL.cmake for iomp5/libiomp5md."
+    },
+    {
+      "name": "CLBLAS_ROOT",
+      "secret": false,
+      "units": ["clblast"],
+      "used_for": ["prepares", "builds", "tests"],
+      "read_in": ["cmake/Modules/FindclBLAS.cmake:27"],
+      "required": false,
+      "feature": "locating reference clBLAS library for tests and clients",
+      "default_in": null,
+      "set_in": [],
+      "what": "Hint directory for FindclBLAS.cmake."
+    },
+    {
+      "name": "CUDA_ROOT",
+      "secret": false,
+      "units": ["clblast"],
+      "used_for": ["prepares", "builds", "tests"],
+      "read_in": ["cmake/Modules/FindcuBLAS.cmake:28"],
+      "required": false,
+      "feature": "locating CUDA/cuBLAS for performance comparison",
+      "default_in": null,
+      "set_in": [],
+      "what": "Hint directory for FindcuBLAS.cmake when CUBLAS=ON."
+    },
+    {
+      "name": "CUDA_TOOLKIT_ROOT_DIR",
+      "secret": false,
+      "units": ["clblast"],
+      "used_for": ["prepares", "builds", "tests"],
+      "read_in": ["cmake/Modules/FindcuBLAS.cmake:29"],
+      "required": false,
+      "feature": "locating CUDA toolkit for cuBLAS comparison",
+      "default_in": null,
+      "set_in": [],
+      "what": "CUDA toolkit directory checked by FindcuBLAS.cmake."
+    },
+    {
+      "name": "CLBLAST_ROOT",
+      "secret": false,
+      "units": ["pyclblast"],
+      "used_for": ["prepares", "builds"],
+      "read_in": ["src/pyclblast/CMakeLists.txt:43"],
+      "required": false,
+      "feature": "locating installed CLBlast root directory when building pyclblast",
+      "default_in": null,
+      "documented_in": ["src/pyclblast/README.md:43"],
+      "set_in": [],
+      "what": "Hint directory read by src/pyclblast/CMakeLists.txt for find_package(CLBlast CONFIG REQUIRED)."
+    },
+    {
+      "name": "CLBlast_DIR",
+      "secret": false,
+      "units": ["pyclblast"],
+      "used_for": ["prepares", "builds"],
+      "read_in": null,
+      "required": false,
+      "feature": "locating CLBlastConfig.cmake directory when building pyclblast",
+      "default_in": null,
+      "documented_in": ["src/pyclblast/README.md:48"],
+      "set_in": [],
+      "what": "Optional environment variable read directly by CMake's find_package(CLBlast CONFIG) to find CLBlastConfig.cmake."
+    },
+    {
+      "name": "CC",
+      "secret": false,
+      "units": ["clblast"],
+      "used_for": ["prepares", "builds", "checks", "release"],
+      "read_in": null,
+      "required": false,
+      "feature": "selecting C compiler for CMake configure",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build_and_test.yml:34",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/lint.yml:22",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:39",
+          "how": "variable"
+        }
+      ],
+      "what": "C compiler executable read by CMake during project(\"clblast\" C CXX) configuration (gcc or clang in CI matrix; lint.yml:22 references an undefined matrix)."
+    },
+    {
+      "name": "CXX",
+      "secret": false,
+      "units": ["clblast", "pyclblast"],
+      "used_for": ["prepares", "builds", "checks", "release"],
+      "read_in": null,
+      "required": false,
+      "feature": "selecting C++ compiler for CMake configure",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build_and_test.yml:35",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/lint.yml:23",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:40",
+          "how": "variable"
+        }
+      ],
+      "what": "C++ compiler executable read by CMake during configuration (g++ or clang++ in CI matrix; lint.yml:23 references an undefined matrix)."
+    },
+    {
+      "name": "GITHUB_TOKEN",
+      "secret": true,
+      "units": ["clblast"],
+      "used_for": ["checks"],
+      "read_in": null,
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/lint.yml:34",
+          "how": "secret"
+        }
+      ],
+      "what": "GitHub Actions token supplied via secrets.GITHUB_TOKEN and read by cpp-linter/cpp-linter-action@v2 to query changed files and annotate PRs."
+    },
+    {
+      "name": "RELEASE_NAME",
+      "secret": false,
+      "units": ["clblast"],
+      "used_for": ["prepares", "release"],
+      "read_in": [
+        ".github/workflows/release.yml:38",
+        ".github/workflows/release.yml:41",
+        ".github/workflows/release.yml:49",
+        ".github/workflows/release.yml:54",
+        ".github/workflows/release.yml:55",
+        ".github/workflows/release.yml:82",
+        ".github/workflows/release.yml:83",
+        ".github/workflows/release.yml:91",
+        ".github/workflows/release.yml:96",
+        ".github/workflows/release.yml:97"
+      ],
+      "required": false,
+      "feature": "release staging directory and archive filename in release.yml",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:25",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:69",
+          "how": "variable"
+        }
+      ],
+      "what": "Release directory prefix and archive base name computed in release.yml from workflow_dispatch version input and OS/arch matrix."
+    },
+    {
+      "name": "CLBLAST_BUILD",
+      "secret": false,
+      "units": ["clblast"],
+      "used_for": ["prepares", "builds", "release"],
+      "read_in": [
+        ".appveyor.yml:47",
+        ".appveyor.yml:48",
+        ".appveyor.yml:57"
+      ],
+      "required": false,
+      "feature": "AppVeyor Windows build folder",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".appveyor.yml:3",
+          "how": "literal"
+        }
+      ],
+      "what": "Build directory configured in .appveyor.yml for MSVC NMake build and ZIP packaging."
+    },
+    {
+      "name": "APPVEYOR_BUILD_FOLDER",
+      "secret": false,
+      "units": ["clblast"],
+      "used_for": ["prepares", "builds", "release"],
+      "read_in": [
+        ".appveyor.yml:50",
+        ".appveyor.yml:59"
+      ],
+      "required": false,
+      "feature": "AppVeyor repository checkout path",
+      "default_in": null,
+      "set_in": [],
+      "what": "Checkout path provided by the AppVeyor runner and read by .appveyor.yml for CMake source directory and final ZIP placement."
+    },
+    {
+      "name": "ANDROID_NDK_PATH",
+      "secret": false,
+      "units": ["clblast"],
+      "used_for": ["prepares", "builds"],
+      "read_in": ["doc/installation.md:105"],
+      "required": false,
+      "feature": "Android NDK path for cross-compilation",
+      "default_in": null,
+      "documented_in": ["doc/installation.md:105"],
+      "set_in": [],
+      "what": "Path to the Android NDK referenced by the documented cross-compilation cmake command."
+    }
+  ],
+  "logins": [],
+  "gaps": [
+    {
+      "class": "no_login",
+      "unit": null,
+      "what": "CLBlast and PyCLBlast have no user authentication or application login flows.",
+      "why": "Both are local compute libraries and CLI tools; only GitHub Actions linting uses secrets.GITHUB_TOKEN and manual PyPI publishing uses a maintainer twine API token."
+    },
+    {
+      "class": "no_debug",
+      "unit": "pyclblast",
+      "what": "No debugger configuration or debug command is declared for pyclblast.",
+      "why": "src/pyclblast/ contains no launch profiles, gdb/lldb/pdb commands, or debug build options."
+    },
+    {
+      "class": "not_established",
+      "unit": "clblast",
+      "what": "Runtime execution of tests on Ubuntu/Windows, the CUDA backend (-DCUDA=ON -DOPENCL=OFF), Android cross-compilation, and lint.yml are unverified.",
+      "why": "No project code was executed; build_and_test.yml runs diagnostics, client, sample, tuner, and ctest only on macos-15-intel, and lint.yml:22-23 references undefined matrix.config compiler fields."
+    },
+    {
+      "class": "not_established",
+      "unit": "pyclblast",
+      "what": "Whether pip install . and python -m unittest discover in src/pyclblast/ currently build and pass is not verified.",
+      "why": "No CI workflow builds or tests src/pyclblast/, and src/pyclblast/README.md:64 still mentions setup.py after migrating to pyproject.toml + scikit-build-core at version 1.4.0."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "clblast",
+      "what": "Publishing of https://cnugteren.github.io/clblast, OS distro packages (Debian/Ubuntu, Homebrew, AUR, PPA), GitHub Releases, and CNugteren/CLBlast-database updates.",
+      "why": "None of these external sites or package repositories is updated by workflows or scripts in this checkout."
+    }
+  ]
+}

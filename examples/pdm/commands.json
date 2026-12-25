@@ -1,0 +1,3359 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "pdm",
+  "commit": "ce3973e925da47f16ad686c75a2082d81ac0984a",
+  "made": "2026-12-25",
+  "commands": [
+    {
+      "kind": "prepares",
+      "unit": "pdm",
+      "root": ".",
+      "argv": [
+        "python",
+        "-m",
+        "pip",
+        "install",
+        "-U",
+        "."
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:77",
+      "has": "python -m pip install -U .",
+      "also_in": [
+        ".github/workflows/ci.yml:112"
+      ],
+      "needs": {
+        "files": [
+          {
+            "name": "pyproject.toml",
+            "at": "pyproject.toml:1"
+          }
+        ],
+        "tools": [
+          {
+            "name": "python",
+            "at": ".github/workflows/ci.yml:62"
+          }
+        ]
+      },
+      "what": "Installs the current PDM checkout into the CI Python environment via pip.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "pdm",
+      "root": ".",
+      "argv": [
+        "shasum",
+        "-a256",
+        "--check",
+        "install-pdm.py.sha256"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:81",
+      "has": "shasum -a256 --check install-pdm.py.sha256",
+      "needs": {
+        "files": [
+          {
+            "name": "install-pdm.py",
+            "at": "install-pdm.py:1"
+          },
+          {
+            "name": "install-pdm.py.sha256",
+            "at": "install-pdm.py.sha256:1"
+          }
+        ]
+      },
+      "what": "Verifies the SHA-256 integrity of install-pdm.py before running the script installer in CI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "pdm",
+      "root": ".",
+      "argv": [
+        "python",
+        "install-pdm.py",
+        "--version",
+        "head"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:82",
+      "has": "python install-pdm.py --version head",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "shasum",
+            "-a256",
+            "--check",
+            "install-pdm.py.sha256"
+          ],
+          "declared_in": ".github/workflows/ci.yml:81"
+        }
+      ],
+      "needs": {
+        "files": [
+          {
+            "name": "install-pdm.py",
+            "at": "install-pdm.py:1"
+          }
+        ]
+      },
+      "what": "Installs PDM from the main branch via install-pdm.py in the script-install CI matrix leg.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "pdm",
+      "root": ".",
+      "argv": [
+        "pdm",
+        "install",
+        "-v",
+        "-Gtest"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:86",
+      "has": "pdm install -v -Gtest",
+      "needs": {
+        "files": [
+          {
+            "name": "pyproject.toml",
+            "at": "pyproject.toml:79"
+          },
+          {
+            "name": "pdm.lock",
+            "at": "pdm.lock:1"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "-m",
+            "pip",
+            "install",
+            "-U",
+            "."
+          ],
+          "declared_in": ".github/workflows/ci.yml:77"
+        }
+      ],
+      "what": "Installs PDM runtime and locked test group dependencies into .venv in CI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "pdm",
+      "root": ".",
+      "argv": [
+        "pdm",
+        "run",
+        "pip",
+        "install",
+        "-U",
+        "setuptools"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:87",
+      "has": "pdm run pip install -U setuptools",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pdm",
+            "install",
+            "-v",
+            "-Gtest"
+          ],
+          "declared_in": ".github/workflows/ci.yml:86"
+        }
+      ],
+      "what": "Upgrades setuptools inside the project virtual environment before running tests in CI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "pdm",
+      "root": ".",
+      "argv": [
+        "pdm",
+        "self",
+        "add",
+        "pdm-packer"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:113",
+      "has": "pdm self add pdm-packer",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "-m",
+            "pip",
+            "install",
+            "."
+          ],
+          "declared_in": ".github/workflows/ci.yml:112"
+        }
+      ],
+      "what": "Installs the pdm-packer plugin into PDM's environment for the CI zipapp Pack job.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "pdm",
+      "root": ".",
+      "argv": [
+        "python",
+        "install-pdm.py",
+        "--path",
+        "~/.local/pdm"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".readthedocs.yaml:14",
+      "has": "python install-pdm.py --path ~/.local/pdm",
+      "needs": {
+        "files": [
+          {
+            "name": "install-pdm.py",
+            "at": "install-pdm.py:1"
+          }
+        ]
+      },
+      "what": "Installs PDM into ~/.local/pdm on Read the Docs.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "pdm",
+      "root": ".",
+      "argv": [
+        "~/.local/pdm/bin/pdm",
+        "install",
+        "-dG",
+        "doc"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".readthedocs.yaml:16",
+      "has": "VIRTUAL_ENV=$READTHEDOCS_VIRTUALENV_PATH ~/.local/pdm/bin/pdm install -dG doc",
+      "needs": {
+        "env": [
+          {
+            "name": "READTHEDOCS_VIRTUALENV_PATH",
+            "at": ".readthedocs.yaml:16"
+          },
+          {
+            "name": "VIRTUAL_ENV",
+            "at": ".readthedocs.yaml:16"
+          }
+        ],
+        "files": [
+          {
+            "name": "pyproject.toml",
+            "at": "pyproject.toml:90"
+          },
+          {
+            "name": "pdm.lock",
+            "at": "pdm.lock:1"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "install-pdm.py",
+            "--path",
+            "~/.local/pdm"
+          ],
+          "declared_in": ".readthedocs.yaml:14"
+        }
+      ],
+      "what": "Installs PDM and the locked doc dependency group into the Read the Docs virtualenv.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "pdm",
+      "root": ".",
+      "argv": [
+        "python",
+        "tasks/render_reference_docs.py"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "pyproject.toml:254",
+      "has": "pre_doc = \"python tasks/render_reference_docs.py\"",
+      "also_in": [
+        ".readthedocs.yaml:19",
+        "CONTRIBUTING.md:176"
+      ],
+      "needs": {
+        "files": [
+          {
+            "name": "tasks/render_reference_docs.py",
+            "at": "tasks/render_reference_docs.py:1"
+          },
+          {
+            "name": "tasks/doc_templates/cli.md.in",
+            "at": "tasks/doc_templates/cli.md.in:1"
+          },
+          {
+            "name": "tasks/doc_templates/configuration.md.in",
+            "at": "tasks/doc_templates/configuration.md.in:1"
+          }
+        ]
+      },
+      "what": "Generates gitignored docs/reference/cli.md and docs/reference/configuration.md before Zensical builds or serves the site.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "pdm",
+      "root": ".",
+      "argv": [
+        "python",
+        "-m",
+        "venv",
+        ".venv"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "CONTRIBUTING.md:58",
+      "has": "python -m venv .venv",
+      "what": "Creates the local development virtual environment documented in CONTRIBUTING.md.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "pdm",
+      "root": ".",
+      "argv": [
+        "python",
+        "-m",
+        "pip",
+        "install",
+        "-e",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "CONTRIBUTING.md:67",
+      "has": "python -m pip install -e .",
+      "needs": {
+        "files": [
+          {
+            "name": "pyproject.toml",
+            "at": "pyproject.toml:1"
+          }
+        ]
+      },
+      "what": "Installs PDM in editable mode for local development.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "pdm",
+      "root": ".",
+      "argv": [
+        "pdm",
+        "install"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "CONTRIBUTING.md:80",
+      "has": "pdm install",
+      "also_in": [
+        "AGENTS.md:30"
+      ],
+      "needs": {
+        "files": [
+          {
+            "name": "pyproject.toml",
+            "at": "pyproject.toml:1"
+          },
+          {
+            "name": "pdm.lock",
+            "at": "pdm.lock:1"
+          }
+        ]
+      },
+      "what": "Installs locked runtime and development dependencies into the project environment.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "pdm",
+      "root": ".",
+      "argv": [
+        "prek",
+        "install"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "CONTRIBUTING.md:122",
+      "has": "prek install",
+      "needs": {
+        "files": [
+          {
+            "name": ".pre-commit-config.yaml",
+            "at": ".pre-commit-config.yaml:1"
+          }
+        ]
+      },
+      "what": "Installs Git pre-commit hooks managed by prek.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "pdm",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "apt",
+        "install",
+        "libffi-dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "CONTRIBUTING.md:160",
+      "has": "sudo apt install libffi-dev",
+      "what": "Installs the system libffi-dev library documented for building documentation dependencies on Debian/Ubuntu.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "pdm",
+      "root": ".",
+      "argv": [
+        "python",
+        "-m",
+        "pip",
+        "install",
+        "pdm[locked] @ file://$(ls ${GITHUB_WORKSPACE}/dist/*.whl)"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:52",
+      "has": "python -m pip install \"pdm[locked] @ file://$(ls ${GITHUB_WORKSPACE}/dist/*.whl)\"",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pipx",
+            "run",
+            "build"
+          ],
+          "declared_in": ".github/workflows/release.yml:40"
+        }
+      ],
+      "what": "Installs the freshly built wheel with its [locked] extra during release verification.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "pdm",
+      "root": ".",
+      "argv": [
+        "mkdir",
+        "$PYAPP_REPO",
+        "&&",
+        "curl",
+        "-L",
+        "https://github.com/ofek/pyapp/releases/download/v$PYAPP_VERSION/source.tar.gz",
+        "|",
+        "tar",
+        "--strip-components=1",
+        "-xzf",
+        "-",
+        "-C",
+        "$PYAPP_REPO"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:114",
+      "has": "mkdir $PYAPP_REPO && curl -L",
+      "needs": {
+        "env": [
+          {
+            "name": "PYAPP_REPO",
+            "at": ".github/workflows/release.yml:98"
+          },
+          {
+            "name": "PYAPP_VERSION",
+            "at": ".github/workflows/release.yml:99"
+          }
+        ]
+      },
+      "what": "Downloads and unpacks the ofek/pyapp v0.27.0 source archive before compiling standalone release binaries.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "pdm",
+      "root": ".",
+      "argv": [
+        "pdm"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "pyproject.toml:76",
+      "has": "pdm = \"pdm.core:main\"",
+      "interface": "PDM CLI",
+      "what": "Invokes the installed pdm console script entry point (pdm.core:main).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "pdm",
+      "root": ".",
+      "argv": [
+        "python",
+        "-m",
+        "pdm"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "src/pdm/__main__.py:4",
+      "has": "main()",
+      "interface": "PDM CLI",
+      "what": "Runs the PDM CLI as a Python module via src/pdm/__main__.py.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "pdm",
+      "root": ".",
+      "argv": [
+        "zensical",
+        "serve"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "pyproject.toml:255",
+      "has": "doc = {cmd= \"zensical serve\"",
+      "also_in": [
+        "CONTRIBUTING.md:168",
+        "AGENTS.md:57"
+      ],
+      "configured_in": "mkdocs.yml:1",
+      "surface": "web",
+      "interface": "Documentation site",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "tasks/render_reference_docs.py"
+          ],
+          "declared_in": "pyproject.toml:254"
+        }
+      ],
+      "needs": {
+        "files": [
+          {
+            "name": "mkdocs.yml",
+            "at": "mkdocs.yml:1"
+          }
+        ]
+      },
+      "what": "Starts the Zensical local documentation preview server (invoked via pdm run doc after pre_doc).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "pdm",
+      "root": ".",
+      "argv": [
+        "pdm",
+        "--help"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:53",
+      "has": "pdm --help",
+      "interface": "PDM CLI",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "-m",
+            "pip",
+            "install",
+            "pdm[locked] @ file://$(ls ${GITHUB_WORKSPACE}/dist/*.whl)"
+          ],
+          "declared_in": ".github/workflows/release.yml:52"
+        }
+      ],
+      "what": "Smoke-tests the built and installed PDM wheel in the release workflow.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "pdm",
+      "root": ".",
+      "argv": [
+        "python",
+        "pdm.pyz",
+        "--version"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:118",
+      "has": "python pdm.pyz --version",
+      "interface": "PDM CLI",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pdm",
+            "pack"
+          ],
+          "declared_in": ".github/workflows/ci.yml:115"
+        }
+      ],
+      "what": "Smoke-tests the packed pdm.pyz zipapp executable in the CI Pack job.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "pdm",
+      "root": ".",
+      "argv": [
+        "pdm",
+        "run",
+        "pytest",
+        "-n",
+        "auto",
+        "--cov=pdm",
+        "--cov-config=pyproject.toml",
+        "--cov-report=xml",
+        "tests"
+      ],
+      "runner": "pytest",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:92",
+      "has": "pdm run pytest -n auto --cov=pdm --cov-config=pyproject.toml --cov-report=xml tests",
+      "configured_in": "pyproject.toml:169",
+      "needs": {
+        "env": [
+          {
+            "name": "PYTHONDEVMODE",
+            "at": ".github/workflows/ci.yml:30"
+          }
+        ],
+        "files": [
+          {
+            "name": "pyproject.toml",
+            "at": "pyproject.toml:169"
+          },
+          {
+            "name": "tests/conftest.py",
+            "at": "tests/conftest.py:1"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pdm",
+            "install",
+            "-v",
+            "-Gtest"
+          ],
+          "declared_in": ".github/workflows/ci.yml:86"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pdm",
+            "run",
+            "pip",
+            "install",
+            "-U",
+            "setuptools"
+          ],
+          "declared_in": ".github/workflows/ci.yml:87"
+        }
+      ],
+      "what": "Runs the full pytest suite in parallel with pytest-xdist and XML coverage reporting in CI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "pdm",
+      "root": ".",
+      "argv": [
+        "pytest"
+      ],
+      "runner": "pytest",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "pyproject.toml:244",
+      "has": "test = \"pytest\"",
+      "configured_in": "pyproject.toml:169",
+      "also_in": [
+        "CONTRIBUTING.md:88",
+        "AGENTS.md:36"
+      ],
+      "what": "Runs the pytest test suite via the [tool.pdm.scripts] test script (pdm run test).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "pdm",
+      "root": ".",
+      "argv": [
+        "pdm",
+        "run",
+        "test",
+        "-n",
+        "auto"
+      ],
+      "runner": "pytest",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "CONTRIBUTING.md:94",
+      "has": "pdm run test -n auto",
+      "also_in": [
+        "AGENTS.md:39"
+      ],
+      "configured_in": "pyproject.toml:244",
+      "what": "Runs the pytest suite in parallel locally using pytest-xdist.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "pdm",
+      "root": ".",
+      "argv": [
+        "pdm",
+        "run",
+        "test",
+        "-n",
+        "auto",
+        "-m",
+        "not integration"
+      ],
+      "runner": "pytest",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "AGENTS.md:45",
+      "has": "pdm run test -n auto -m \"not integration\"",
+      "configured_in": "pyproject.toml:174",
+      "what": "Runs the local unit test suite in parallel while skipping tests marked integration.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "pdm",
+      "root": ".",
+      "argv": [
+        "python",
+        "-m",
+        "pytest",
+        "--verbosity=3",
+        "--cov=src/pdm",
+        "--cov-branch",
+        "--cov-report",
+        "term-missing",
+        "tests/"
+      ],
+      "shell": true,
+      "runner": "pytest",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "pyproject.toml:245",
+      "has": "coverage = {shell =",
+      "configured_in": "pyproject.toml:188",
+      "what": "Runs pytest with branch coverage and missing-line terminal reporting via pdm run coverage.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "pdm",
+      "root": ".",
+      "argv": [
+        "tox"
+      ],
+      "runner": "pytest",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "pyproject.toml:253",
+      "has": "tox = \"tox\"",
+      "also_in": [
+        "tox.ini:3",
+        "CONTRIBUTING.md:104",
+        "CONTRIBUTING.md:110"
+      ],
+      "configured_in": "tox.ini:1",
+      "needs": {
+        "files": [
+          {
+            "name": "tox.ini",
+            "at": "tox.ini:1"
+          }
+        ],
+        "env": [
+          {
+            "name": "LD_PRELOAD",
+            "at": "tox.ini:4"
+          }
+        ]
+      },
+      "what": "Runs the tox-pdm test matrix across Python 3.10 through 3.14 (invoking the PDM test script).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "pdm",
+      "root": ".",
+      "argv": [
+        "pipx",
+        "run",
+        "build"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:40",
+      "has": "pipx run build",
+      "configured_in": "pyproject.toml:1",
+      "needs": {
+        "files": [
+          {
+            "name": "pyproject.toml",
+            "at": "pyproject.toml:1"
+          },
+          {
+            "name": "pdm.lock",
+            "at": "pdm.lock:1"
+          }
+        ]
+      },
+      "what": "Builds the PDM source distribution and wheel (including [locked] extra via pdm-build-locked) into dist/.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "pdm",
+      "root": ".",
+      "argv": [
+        "pdm",
+        "pack"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:115",
+      "has": "pdm pack",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pdm",
+            "self",
+            "add",
+            "pdm-packer"
+          ],
+          "declared_in": ".github/workflows/ci.yml:113"
+        }
+      ],
+      "what": "Packages PDM into a standalone pdm.pyz zipapp using pdm-packer in the CI Pack job.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "pdm",
+      "root": ".",
+      "argv": [
+        "pdm",
+        "run",
+        "doc-build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "pyproject.toml:256",
+      "has": "doc-build = {composite = [\"pre_doc\", \"zensical build\"]",
+      "configured_in": "mkdocs.yml:1",
+      "needs": {
+        "files": [
+          {
+            "name": "mkdocs.yml",
+            "at": "mkdocs.yml:1"
+          }
+        ]
+      },
+      "what": "Composite script running pre_doc (render_reference_docs.py) followed by zensical build.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "pdm",
+      "root": ".",
+      "argv": [
+        "~/.local/pdm/bin/pdm",
+        "run",
+        "zensical",
+        "build"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".readthedocs.yaml:20",
+      "has": "VIRTUAL_ENV=$READTHEDOCS_VIRTUALENV_PATH ~/.local/pdm/bin/pdm run zensical build",
+      "configured_in": "mkdocs.yml:1",
+      "needs": {
+        "env": [
+          {
+            "name": "READTHEDOCS_VIRTUALENV_PATH",
+            "at": ".readthedocs.yaml:20"
+          },
+          {
+            "name": "VIRTUAL_ENV",
+            "at": ".readthedocs.yaml:20"
+          },
+          {
+            "name": "READTHEDOCS_OUTPUT",
+            "at": ".readthedocs.yaml:21"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "~/.local/pdm/bin/pdm",
+            "install",
+            "-dG",
+            "doc"
+          ],
+          "declared_in": ".readthedocs.yaml:16"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "tasks/render_reference_docs.py"
+          ],
+          "declared_in": ".readthedocs.yaml:19"
+        }
+      ],
+      "what": "Builds the Zensical HTML documentation site on Read the Docs.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "pdm",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "build",
+        "--release"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:149",
+      "has": "cargo build --release",
+      "needs": {
+        "env": [
+          {
+            "name": "PYAPP_REPO",
+            "at": ".github/workflows/release.yml:98"
+          },
+          {
+            "name": "PYAPP_PROJECT_NAME",
+            "at": ".github/workflows/release.yml:100"
+          },
+          {
+            "name": "PYAPP_PROJECT_VERSION",
+            "at": ".github/workflows/release.yml:101"
+          },
+          {
+            "name": "PYAPP_SELF_COMMAND",
+            "at": ".github/workflows/release.yml:102"
+          },
+          {
+            "name": "PYAPP_DISTRIBUTION_EMBED",
+            "at": ".github/workflows/release.yml:103"
+          },
+          {
+            "name": "PYAPP_PROJECT_FEATURES",
+            "at": ".github/workflows/release.yml:104"
+          },
+          {
+            "name": "PYAPP_PROJECT_PATH",
+            "at": ".github/workflows/release.yml:143"
+          },
+          {
+            "name": "SCCACHE_GHA_ENABLED",
+            "at": ".github/workflows/release.yml:129"
+          },
+          {
+            "name": "RUSTC_WRAPPER",
+            "at": ".github/workflows/release.yml:130"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "mkdir",
+            "$PYAPP_REPO",
+            "&&",
+            "curl",
+            "-L",
+            "https://github.com/ofek/pyapp/releases/download/v$PYAPP_VERSION/source.tar.gz",
+            "|",
+            "tar",
+            "--strip-components=1",
+            "-xzf",
+            "-",
+            "-C",
+            "$PYAPP_REPO"
+          ],
+          "declared_in": ".github/workflows/release.yml:114"
+        }
+      ],
+      "what": "Compiles the standalone platform-specific PyApp binary embedding the built PDM wheel in the release workflow.",
+      "note": "Runs inside the downloaded $PYAPP_REPO directory, not on a Cargo.toml tracked in this repository.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "pdm",
+      "root": ".",
+      "argv": [
+        "prek",
+        "run",
+        "--all-files"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "pyproject.toml:257",
+      "has": "lint = \"prek run --all-files\"",
+      "also_in": [
+        "CONTRIBUTING.md:128",
+        "AGENTS.md:51"
+      ],
+      "configured_in": ".pre-commit-config.yaml:1",
+      "needs": {
+        "files": [
+          {
+            "name": ".pre-commit-config.yaml",
+            "at": ".pre-commit-config.yaml:1"
+          }
+        ]
+      },
+      "what": "Runs ruff, ruff-format, codespell, and mypy hooks across all tracked files via pdm run lint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "pdm",
+      "root": ".",
+      "argv": [
+        "pdm",
+        "lock",
+        "--check"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".pre-commit-hooks.yaml:4",
+      "has": "entry: pdm lock --check",
+      "also_in": [
+        "AGENTS.md:90"
+      ],
+      "what": "Checks whether pdm.lock is up to date with pyproject.toml without modifying files.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "pdm",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "type": "github-action",
+        "uses": "pypa/gh-action-pypi-publish@release/v1"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:56",
+      "has": "uses: pypa/gh-action-pypi-publish@release/v1",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pipx",
+            "run",
+            "build"
+          ],
+          "declared_in": ".github/workflows/release.yml:40"
+        }
+      ],
+      "what": "Publishes built PDM sdist and wheel distributions to PyPI using GitHub Actions OIDC Trusted Publishing.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "pdm",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "type": "github-action",
+        "uses": "actions/create-release@main"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:64",
+      "has": "uses: actions/create-release@main",
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/release.yml:66"
+          }
+        ]
+      },
+      "what": "Creates the GitHub Release for the pushed version tag using the latest CHANGELOG.md section.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "pdm",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "type": "github-action",
+        "uses": "benc-uk/workflow-dispatch@v1.3.3"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:75",
+      "has": "uses: benc-uk/workflow-dispatch@v1.3.3",
+      "needs": {
+        "env": [
+          {
+            "name": "G_T",
+            "at": ".github/workflows/release.yml:79"
+          }
+        ]
+      },
+      "what": "Dispatches the Excavator workflow on frostming/scoop-frostming to update the Scoop manifest.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "pdm",
+      "root": ".",
+      "argv": [
+        "gh",
+        "release",
+        "upload",
+        "${{ github.ref_name }}",
+        "$UPLOAD_FILE",
+        "$CHECKSUM_FILE",
+        "--clobber"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:176",
+      "has": "gh release upload ${{ github.ref_name }} $UPLOAD_FILE $CHECKSUM_FILE --clobber",
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/release.yml:162"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cargo",
+            "build",
+            "--release"
+          ],
+          "declared_in": ".github/workflows/release.yml:149"
+        }
+      ],
+      "what": "Uploads packaged PyApp standalone binaries and their SHA-256 checksums to the GitHub Release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "pdm",
+      "root": ".",
+      "argv": [
+        "python",
+        "tasks/max_versions.py"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "pyproject.toml:242",
+      "has": "pre_release = \"python tasks/max_versions.py\"",
+      "what": "Scrapes https://python.org/downloads/ and regenerates the tracked src/pdm/models/python_max_versions.json table.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "pdm",
+      "root": ".",
+      "argv": [
+        "python",
+        "tasks/release.py"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "pyproject.toml:243",
+      "has": "release = \"python tasks/release.py\"",
+      "also_in": [
+        "CONTRIBUTING.md:192"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "tasks/max_versions.py"
+          ],
+          "declared_in": "pyproject.toml:242"
+        }
+      ],
+      "what": "Bumps the version with parver, builds CHANGELOG.md with towncrier, commits, tags, and pushes tags.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "pdm",
+      "root": ".",
+      "argv": [
+        "pdm",
+        "run",
+        "release",
+        "--dry-run"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "CONTRIBUTING.md:184",
+      "has": "pdm run release --dry-run",
+      "what": "Previews the next release version and Towncrier draft changelog without modifying git history.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "pdm",
+      "root": ".",
+      "argv": [
+        "python",
+        "-c",
+        "import sys, tasks.complete as _1;sys.exit(_1.main())"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "pyproject.toml:258",
+      "has": "complete = {call = \"tasks.complete:main\"",
+      "what": "Regenerates tracked bash, zsh, fish, and PowerShell completion scripts in src/pdm/cli/completions/ (invoked via pdm run complete).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "pdm",
+      "root": ".",
+      "argv": [
+        "pdm",
+        "info"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:88",
+      "has": "pdm info",
+      "what": "Prints diagnostic information about the active PDM version, interpreter, and project paths in CI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "pdm",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "type": "github-action",
+        "uses": "codecov/codecov-action@v7.1.1"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:95",
+      "has": "uses: codecov/codecov-action@v7.1.1",
+      "needs": {
+        "env": [
+          {
+            "name": "CODECOV_TOKEN",
+            "at": ".github/workflows/ci.yml:97"
+          }
+        ]
+      },
+      "what": "Uploads pytest coverage.xml to Codecov after the CI test run.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "pdm",
+      "root": ".",
+      "argv": [
+        "bash",
+        "install-pdm.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "install-pdm.sh:437",
+      "has": "main \"$@\"",
+      "what": "Downloads, SHA-256 verifies, and installs the released standalone PDM binary on Linux/macOS/Git Bash.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "pdm",
+      "root": ".",
+      "argv": [
+        "pwsh",
+        "install-pdm.ps1"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "install-pdm.ps1:411",
+      "has": "Install-Pdm",
+      "what": "Downloads, SHA-256 verifies, and installs the released standalone PDM binary on Windows.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "pdm",
+      "root": ".",
+      "argv": [
+        "python",
+        "install-pdm.py",
+        "--remove"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "install-pdm.py:420",
+      "has": "\"--remove\"",
+      "what": "Removes a PDM installation created by install-pdm.py and cleans up its binary link.",
+      "in_daodan": "not measured"
+    }
+  ],
+  "environment": [
+    {
+      "name": "PDM_CONFIG_FILE",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/pdm/core.py:177",
+        "src/pdm/core.py:369",
+        "src/pdm/cli/commands/new.py:22"
+      ],
+      "default_in": "src/pdm/project/core.py:90",
+      "units": [
+        "pdm"
+      ],
+      "used_for": [
+        "starts",
+        "tests",
+        "builds",
+        "prepares"
+      ],
+      "set_in": [],
+      "what": "Overrides the path to PDM's global config.toml file."
+    },
+    {
+      "name": "PDM_CACHE_DIR",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/pdm/project/config.py:115",
+        "src/pdm/project/config.py:562"
+      ],
+      "default_in": "src/pdm/project/config.py:113",
+      "units": [
+        "pdm"
+      ],
+      "used_for": [
+        "starts",
+        "prepares"
+      ],
+      "set_in": [],
+      "what": "Overrides PDM's cache_dir root directory."
+    },
+    {
+      "name": "PDM_LOG_DIR",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/pdm/project/config.py:121",
+        "src/pdm/project/config.py:562"
+      ],
+      "default_in": "src/pdm/project/config.py:119",
+      "units": [
+        "pdm"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "set_in": [],
+      "what": "Overrides PDM's log_dir directory."
+    },
+    {
+      "name": "PDM_CHECK_UPDATE",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/pdm/project/config.py:127",
+        "src/pdm/project/config.py:562"
+      ],
+      "default_in": "src/pdm/project/config.py:125",
+      "units": [
+        "pdm"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "set_in": [
+        {
+          "at": "tests/conftest.py:18",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
+      "what": "Enables or disables automatic PyPI update checks after CLI runs (disabled in tests/conftest.py)."
+    },
+    {
+      "name": "PDM_BUILD_ISOLATION",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/pdm/project/config.py:134",
+        "src/pdm/project/config.py:562"
+      ],
+      "default_in": "src/pdm/project/config.py:132",
+      "units": [
+        "pdm"
+      ],
+      "used_for": [
+        "builds",
+        "prepares"
+      ],
+      "set_in": [],
+      "what": "Controls whether PEP 517 builds run in isolated environments."
+    },
+    {
+      "name": "PDM_REQUEST_TIMEOUT",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/pdm/project/config.py:138",
+        "src/pdm/project/config.py:562"
+      ],
+      "default_in": "src/pdm/project/config.py:138",
+      "units": [
+        "pdm"
+      ],
+      "used_for": [
+        "starts",
+        "prepares"
+      ],
+      "set_in": [],
+      "what": "Timeout in seconds for HTTP requests to package indexes (default 15)."
+    },
+    {
+      "name": "PDM_USE_UV",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/pdm/project/config.py:144",
+        "src/pdm/project/config.py:562"
+      ],
+      "default_in": "src/pdm/project/config.py:142",
+      "units": [
+        "pdm"
+      ],
+      "used_for": [
+        "starts",
+        "prepares",
+        "builds"
+      ],
+      "set_in": [],
+      "what": "Delegates resolution, installation, venv creation, and building to uv."
+    },
+    {
+      "name": "PDM_LOCK_FORMAT",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/pdm/project/config.py:150",
+        "src/pdm/project/config.py:562"
+      ],
+      "default_in": "src/pdm/project/config.py:149",
+      "units": [
+        "pdm"
+      ],
+      "used_for": [
+        "starts",
+        "prepares"
+      ],
+      "set_in": [],
+      "what": "Selects default lockfile format: pdm or pylock."
+    },
+    {
+      "name": "PDM_RESOLVE_MAX_ROUNDS",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/pdm/project/config.py:181",
+        "src/pdm/project/config.py:562"
+      ],
+      "default_in": "src/pdm/project/config.py:180",
+      "units": [
+        "pdm"
+      ],
+      "used_for": [
+        "starts",
+        "prepares"
+      ],
+      "set_in": [],
+      "what": "Maximum resolvelib resolution rounds (default 10000)."
+    },
+    {
+      "name": "PDM_INSTALL_PARALLEL",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/pdm/project/config.py:190",
+        "src/pdm/project/config.py:562"
+      ],
+      "default_in": "src/pdm/project/config.py:189",
+      "units": [
+        "pdm"
+      ],
+      "used_for": [
+        "prepares",
+        "starts"
+      ],
+      "set_in": [],
+      "what": "Enables or disables parallel package installation and uninstallation."
+    },
+    {
+      "name": "PDM_USE_VENV",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/pdm/project/config.py:207",
+        "src/pdm/project/config.py:562"
+      ],
+      "default_in": "src/pdm/project/config.py:207",
+      "units": [
+        "pdm"
+      ],
+      "used_for": [
+        "starts",
+        "prepares"
+      ],
+      "set_in": [],
+      "what": "Enables virtual environments (true) or PEP 582 __pypackages__ mode (false)."
+    },
+    {
+      "name": "PDM_USE_PYTHON_VERSION",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/pdm/project/config.py:212",
+        "src/pdm/project/config.py:562"
+      ],
+      "default_in": "src/pdm/project/config.py:211",
+      "units": [
+        "pdm"
+      ],
+      "used_for": [
+        "starts",
+        "prepares"
+      ],
+      "set_in": [],
+      "what": "Controls whether .python-version is respected when selecting an interpreter."
+    },
+    {
+      "name": "PDM_PYTHON_AUTO_INSTALL",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/pdm/project/config.py:218",
+        "src/pdm/project/config.py:562"
+      ],
+      "default_in": "src/pdm/project/config.py:217",
+      "units": [
+        "pdm"
+      ],
+      "used_for": [
+        "starts",
+        "prepares"
+      ],
+      "set_in": [],
+      "what": "Allows automatic download of a matching standalone Python when none is found locally."
+    },
+    {
+      "name": "PDM_PYPI_URL",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/pdm/project/config.py:229",
+        "src/pdm/project/config.py:562"
+      ],
+      "default_in": "src/pdm/project/config.py:228",
+      "units": [
+        "pdm"
+      ],
+      "used_for": [
+        "starts",
+        "prepares"
+      ],
+      "set_in": [],
+      "what": "Overrides the default PyPI simple index URL (defaults to https://pypi.org/simple)."
+    },
+    {
+      "name": "PDM_PYPI_VERIFY_SSL",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/pdm/project/config.py:234",
+        "src/pdm/project/config.py:562"
+      ],
+      "default_in": "src/pdm/project/config.py:233",
+      "units": [
+        "pdm"
+      ],
+      "used_for": [
+        "starts",
+        "prepares"
+      ],
+      "set_in": [],
+      "what": "Enables or disables TLS certificate verification when querying PyPI."
+    },
+    {
+      "name": "PDM_PYPI_USERNAME",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/pdm/project/config.py:237",
+        "src/pdm/project/config.py:562"
+      ],
+      "default_in": null,
+      "units": [
+        "pdm"
+      ],
+      "used_for": [
+        "starts",
+        "prepares"
+      ],
+      "set_in": [],
+      "what": "Username for authenticating to the default PyPI package index."
+    },
+    {
+      "name": "PDM_PYPI_PASSWORD",
+      "secret": true,
+      "required": false,
+      "read_in": [
+        "src/pdm/project/config.py:238",
+        "src/pdm/project/config.py:562"
+      ],
+      "default_in": null,
+      "units": [
+        "pdm"
+      ],
+      "used_for": [
+        "starts",
+        "prepares"
+      ],
+      "set_in": [],
+      "what": "Password or token for authenticating to the default PyPI package index."
+    },
+    {
+      "name": "PDM_IGNORE_STORED_INDEX",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/pdm/project/config.py:245",
+        "src/pdm/project/config.py:562"
+      ],
+      "default_in": "src/pdm/project/config.py:244",
+      "units": [
+        "pdm"
+      ],
+      "used_for": [
+        "starts",
+        "prepares"
+      ],
+      "set_in": [],
+      "what": "Ignores indexes configured globally that are not listed in pyproject.toml."
+    },
+    {
+      "name": "PDM_PYPI_JSON_API",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/pdm/project/config.py:253",
+        "src/pdm/project/config.py:562"
+      ],
+      "default_in": "src/pdm/project/config.py:252",
+      "units": [
+        "pdm"
+      ],
+      "used_for": [
+        "starts",
+        "prepares"
+      ],
+      "set_in": [],
+      "what": "Consults the PyPI JSON API for package dependency metadata when enabled."
+    },
+    {
+      "name": "PDM_SCRIPTS_SHOW_HEADER",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/pdm/project/config.py:259",
+        "src/pdm/project/config.py:562"
+      ],
+      "default_in": "src/pdm/project/config.py:258",
+      "units": [
+        "pdm"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "set_in": [],
+      "what": "Displays script name and help text before executing pdm run scripts."
+    },
+    {
+      "name": "PDM_VENV_BACKEND",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/pdm/project/config.py:270",
+        "src/pdm/project/config.py:562"
+      ],
+      "default_in": "src/pdm/project/config.py:269",
+      "units": [
+        "pdm"
+      ],
+      "used_for": [
+        "starts",
+        "prepares"
+      ],
+      "set_in": [],
+      "what": "Default backend for creating virtual environments (virtualenv, venv, conda, or uv)."
+    },
+    {
+      "name": "PDM_VENV_IN_PROJECT",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/pdm/project/config.py:275",
+        "src/pdm/project/config.py:562"
+      ],
+      "default_in": "src/pdm/project/config.py:274",
+      "units": [
+        "pdm"
+      ],
+      "used_for": [
+        "starts",
+        "prepares"
+      ],
+      "set_in": [],
+      "what": "Creates project virtual environments at .venv under the project root."
+    },
+    {
+      "name": "PDM_VENV_PROMPT",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/pdm/project/config.py:283",
+        "src/pdm/project/config.py:562"
+      ],
+      "default_in": "src/pdm/project/config.py:282",
+      "units": [
+        "pdm"
+      ],
+      "used_for": [
+        "starts",
+        "prepares"
+      ],
+      "set_in": [],
+      "what": "Prompt template for created virtual environments."
+    },
+    {
+      "name": "PDM_VENV_WITH_PIP",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/pdm/project/config.py:288",
+        "src/pdm/project/config.py:562"
+      ],
+      "default_in": "src/pdm/project/config.py:287",
+      "units": [
+        "pdm"
+      ],
+      "used_for": [
+        "starts",
+        "prepares"
+      ],
+      "set_in": [],
+      "what": "Controls whether newly created virtual environments include pip."
+    },
+    {
+      "name": "PDM_PUBLISH_REPO",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/pdm/cli/commands/publish/__init__.py:151"
+      ],
+      "default_in": "src/pdm/cli/commands/publish/__init__.py:151",
+      "units": [
+        "pdm"
+      ],
+      "used_for": [
+        "release",
+        "starts"
+      ],
+      "set_in": [],
+      "what": "Target repository name or upload URL for pdm publish (defaults to pypi)."
+    },
+    {
+      "name": "PDM_PUBLISH_USERNAME",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/pdm/cli/commands/publish/__init__.py:168"
+      ],
+      "default_in": null,
+      "units": [
+        "pdm"
+      ],
+      "used_for": [
+        "release",
+        "starts"
+      ],
+      "set_in": [],
+      "what": "Username for authenticating to the upload repository in pdm publish."
+    },
+    {
+      "name": "PDM_PUBLISH_PASSWORD",
+      "secret": true,
+      "required": false,
+      "read_in": [
+        "src/pdm/cli/commands/publish/__init__.py:169"
+      ],
+      "default_in": null,
+      "units": [
+        "pdm"
+      ],
+      "used_for": [
+        "release",
+        "starts"
+      ],
+      "set_in": [],
+      "what": "Password or PyPI API token for authenticating in pdm publish."
+    },
+    {
+      "name": "PDM_PUBLISH_CA_CERTS",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/pdm/cli/commands/publish/__init__.py:170"
+      ],
+      "default_in": null,
+      "units": [
+        "pdm"
+      ],
+      "used_for": [
+        "release",
+        "starts"
+      ],
+      "set_in": [],
+      "what": "Path to a PEM-encoded CA certificate bundle for pdm publish."
+    },
+    {
+      "name": "PDM_LOCKFILE",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/pdm/project/core.py:227"
+      ],
+      "default_in": "src/pdm/project/core.py:239",
+      "units": [
+        "pdm"
+      ],
+      "used_for": [
+        "starts",
+        "prepares"
+      ],
+      "set_in": [],
+      "what": "Overrides the lockfile path used by PDM."
+    },
+    {
+      "name": "PDM_FROZEN_LOCKFILE",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/pdm/project/core.py:112"
+      ],
+      "default_in": "src/pdm/project/core.py:116",
+      "units": [
+        "pdm"
+      ],
+      "used_for": [
+        "starts",
+        "prepares"
+      ],
+      "set_in": [],
+      "what": "Prevents PDM from writing or updating the lockfile when set to 1 or true."
+    },
+    {
+      "name": "PDM_NO_LOCK",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/pdm/project/core.py:113"
+      ],
+      "default_in": null,
+      "units": [
+        "pdm"
+      ],
+      "used_for": [
+        "starts",
+        "prepares"
+      ],
+      "set_in": [],
+      "what": "Deprecated alias for PDM_FROZEN_LOCKFILE."
+    },
+    {
+      "name": "PDM_PYTHON",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/pdm/project/core.py:294"
+      ],
+      "default_in": null,
+      "units": [
+        "pdm"
+      ],
+      "used_for": [
+        "starts",
+        "prepares"
+      ],
+      "set_in": [],
+      "what": "Explicit path to the Python interpreter to use instead of .pdm-python."
+    },
+    {
+      "name": "PDM_PYTHON_VERSION",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/pdm/project/core.py:1009"
+      ],
+      "default_in": null,
+      "units": [
+        "pdm"
+      ],
+      "used_for": [
+        "starts",
+        "prepares"
+      ],
+      "set_in": [],
+      "what": "Requested Python version overriding .python-version during interpreter discovery."
+    },
+    {
+      "name": "PDM_IGNORE_SAVED_PYTHON",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/pdm/project/core.py:332"
+      ],
+      "default_in": null,
+      "units": [
+        "pdm"
+      ],
+      "used_for": [
+        "starts",
+        "prepares"
+      ],
+      "set_in": [
+        {
+          "at": "src/pdm/cli/options.py:432",
+          "where": "code",
+          "how": "literal"
+        }
+      ],
+      "what": "Ignores the interpreter saved in .pdm-python."
+    },
+    {
+      "name": "PDM_IGNORE_ACTIVE_VENV",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/pdm/project/core.py:346"
+      ],
+      "default_in": null,
+      "units": [
+        "pdm"
+      ],
+      "used_for": [
+        "starts",
+        "prepares"
+      ],
+      "set_in": [],
+      "what": "Prevents PDM from automatically reusing an already-activated VIRTUAL_ENV or CONDA_PREFIX."
+    },
+    {
+      "name": "PDM_NON_INTERACTIVE",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/pdm/termui.py:58"
+      ],
+      "default_in": null,
+      "units": [
+        "pdm"
+      ],
+      "used_for": [
+        "starts",
+        "prepares"
+      ],
+      "set_in": [
+        {
+          "at": "src/pdm/cli/options.py:448",
+          "where": "code",
+          "how": "literal"
+        }
+      ],
+      "what": "Disables interactive prompts across PDM commands."
+    },
+    {
+      "name": "PDM_NO_CACHE",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/pdm/cli/options.py:159"
+      ],
+      "default_in": null,
+      "units": [
+        "pdm"
+      ],
+      "used_for": [
+        "starts",
+        "prepares"
+      ],
+      "set_in": [],
+      "what": "Disables HTTP, metadata, and hash caches for the command."
+    },
+    {
+      "name": "PDM_NO_EDITABLE",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/pdm/cli/options.py:222"
+      ],
+      "default_in": null,
+      "units": [
+        "pdm"
+      ],
+      "used_for": [
+        "prepares",
+        "starts"
+      ],
+      "set_in": [],
+      "what": "Installs editable dependencies as non-editable distributions."
+    },
+    {
+      "name": "PDM_NO_SELF",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/pdm/cli/options.py:229"
+      ],
+      "default_in": null,
+      "units": [
+        "pdm"
+      ],
+      "used_for": [
+        "prepares",
+        "starts"
+      ],
+      "set_in": [],
+      "what": "Skips installing the current project itself during install/sync."
+    },
+    {
+      "name": "PDM_PROJECT",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/pdm/cli/options.py:390"
+      ],
+      "default_in": null,
+      "units": [
+        "pdm"
+      ],
+      "used_for": [
+        "starts",
+        "prepares"
+      ],
+      "set_in": [],
+      "what": "Specifies the project root path for PDM commands."
+    },
+    {
+      "name": "PDM_IN_VENV",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/pdm/cli/options.py:479"
+      ],
+      "default_in": null,
+      "units": [
+        "pdm"
+      ],
+      "used_for": [
+        "starts",
+        "prepares"
+      ],
+      "set_in": [],
+      "what": "Selects a named managed virtual environment for a command."
+    },
+    {
+      "name": "PDM_OVERRIDE",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/pdm/cli/options.py:516"
+      ],
+      "default_in": null,
+      "units": [
+        "pdm"
+      ],
+      "used_for": [
+        "starts",
+        "prepares"
+      ],
+      "set_in": [],
+      "what": "Path to a constraints/overrides file applied during dependency resolution."
+    },
+    {
+      "name": "PDM_SKIP_HOOKS",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/pdm/cli/options.py:349"
+      ],
+      "default_in": null,
+      "units": [
+        "pdm"
+      ],
+      "used_for": [
+        "starts",
+        "prepares",
+        "builds"
+      ],
+      "set_in": [],
+      "what": "Comma-separated hook names (or :pre, :post, :all) skipped by HookManager."
+    },
+    {
+      "name": "PDM_NO_BINARY",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/pdm/environments/base.py:200",
+        "src/pdm/resolver/uv.py:88"
+      ],
+      "default_in": null,
+      "units": [
+        "pdm"
+      ],
+      "used_for": [
+        "starts",
+        "prepares"
+      ],
+      "set_in": [],
+      "what": "Comma-separated package names (or :all:) prohibited from using binary wheels."
+    },
+    {
+      "name": "PDM_ONLY_BINARY",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/pdm/environments/base.py:201",
+        "src/pdm/resolver/uv.py:89"
+      ],
+      "default_in": null,
+      "units": [
+        "pdm"
+      ],
+      "used_for": [
+        "starts",
+        "prepares"
+      ],
+      "set_in": [],
+      "what": "Comma-separated package names (or :all:) restricted to binary wheels only."
+    },
+    {
+      "name": "PDM_PREFER_BINARY",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/pdm/environments/base.py:202"
+      ],
+      "default_in": null,
+      "units": [
+        "pdm"
+      ],
+      "used_for": [
+        "starts",
+        "prepares"
+      ],
+      "set_in": [],
+      "what": "Comma-separated package names preferring binary wheels over newer sdists."
+    },
+    {
+      "name": "PDM_PROJECT_ROOT",
+      "secret": false,
+      "required": false,
+      "read_in": null,
+      "default_in": null,
+      "units": [
+        "pdm"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "set_in": [
+        {
+          "at": "src/pdm/environments/base.py:145",
+          "where": "code",
+          "how": "variable"
+        }
+      ],
+      "what": "Exported by PDM into child processes launched by pdm run so user scripts can locate the project root."
+    },
+    {
+      "name": "PDM_RUN_CWD",
+      "secret": false,
+      "required": false,
+      "read_in": null,
+      "default_in": null,
+      "units": [
+        "pdm"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "set_in": [
+        {
+          "at": "src/pdm/cli/commands/run.py:352",
+          "where": "code",
+          "how": "variable"
+        }
+      ],
+      "what": "Exported by pdm run into child processes with the caller's original working directory."
+    },
+    {
+      "name": "PDM_DEBUG",
+      "secret": false,
+      "required": false,
+      "read_in": null,
+      "default_in": null,
+      "documented_in": [
+        "AGENTS.md:88"
+      ],
+      "units": [
+        "pdm"
+      ],
+      "used_for": [
+        "debug"
+      ],
+      "set_in": [],
+      "what": "Mentioned in AGENTS.md for debugging resolution issues, though no line in src/pdm reads it directly."
+    },
+    {
+      "name": "PDM_HOME",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "install-pdm.py:429",
+        "install-pdm.sh:8",
+        "install-pdm.ps1:43"
+      ],
+      "default_in": "install-pdm.sh:139",
+      "units": [
+        "pdm"
+      ],
+      "used_for": [
+        "prepares",
+        "maintains"
+      ],
+      "set_in": [],
+      "what": "Target installation directory for the standalone PDM installer scripts."
+    },
+    {
+      "name": "PDM_VERSION",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "install-pdm.py:404",
+        "install-pdm.sh:9",
+        "install-pdm.ps1:42"
+      ],
+      "default_in": "install-pdm.sh:9",
+      "units": [
+        "pdm"
+      ],
+      "used_for": [
+        "prepares",
+        "maintains"
+      ],
+      "set_in": [],
+      "what": "PDM release version (or HEAD/latest) to install via the standalone installer scripts."
+    },
+    {
+      "name": "PDM_REPO",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "install-pdm.py:24",
+        "install-pdm.ps1:53"
+      ],
+      "default_in": "install-pdm.py:24",
+      "units": [
+        "pdm"
+      ],
+      "used_for": [
+        "prepares",
+        "maintains"
+      ],
+      "set_in": [],
+      "what": "Overrides the GitHub repository used by install-pdm.py and install-pdm.ps1."
+    },
+    {
+      "name": "PDM_PRERELEASE",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "install-pdm.py:410"
+      ],
+      "default_in": null,
+      "units": [
+        "pdm"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "set_in": [],
+      "what": "Allows install-pdm.py to install prerelease versions of PDM."
+    },
+    {
+      "name": "PDM_NO_FROZEN_DEPS",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "install-pdm.py:416"
+      ],
+      "default_in": null,
+      "units": [
+        "pdm"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "set_in": [],
+      "what": "Disables the [locked] extra when installing PDM via install-pdm.py."
+    },
+    {
+      "name": "PDM_REMOVE",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "install-pdm.py:423"
+      ],
+      "default_in": null,
+      "units": [
+        "pdm"
+      ],
+      "used_for": [
+        "maintains"
+      ],
+      "set_in": [],
+      "what": "Triggers uninstallation when running install-pdm.py."
+    },
+    {
+      "name": "PDM_DEPS",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "install-pdm.py:435"
+      ],
+      "default_in": null,
+      "units": [
+        "pdm"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "set_in": [],
+      "what": "Comma-separated extra packages installed alongside PDM by install-pdm.py."
+    },
+    {
+      "name": "PDM_SKIP_ADD_TO_PATH",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "install-pdm.py:442",
+        "install-pdm.sh:10",
+        "install-pdm.ps1:44"
+      ],
+      "default_in": "install-pdm.sh:10",
+      "units": [
+        "pdm"
+      ],
+      "used_for": [
+        "prepares",
+        "maintains"
+      ],
+      "set_in": [],
+      "what": "Skips modifying PATH or shell profile files during standalone installation."
+    },
+    {
+      "name": "PDM_SKIP_CHECKSUM",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "install-pdm.sh:11",
+        "install-pdm.ps1:45"
+      ],
+      "default_in": "install-pdm.sh:11",
+      "units": [
+        "pdm"
+      ],
+      "used_for": [
+        "maintains"
+      ],
+      "set_in": [],
+      "what": "Skips SHA-256 verification of downloaded release archives in install-pdm.sh and install-pdm.ps1."
+    },
+    {
+      "name": "REQUESTS_CA_BUNDLE",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/pdm/models/session.py:206"
+      ],
+      "default_in": null,
+      "units": [
+        "pdm"
+      ],
+      "used_for": [
+        "starts",
+        "prepares"
+      ],
+      "set_in": [],
+      "what": "Custom CA certificate bundle path honored by PDMPyPIClient for HTTPS verification."
+    },
+    {
+      "name": "CURL_CA_BUNDLE",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/pdm/models/session.py:206"
+      ],
+      "default_in": null,
+      "units": [
+        "pdm"
+      ],
+      "used_for": [
+        "starts",
+        "prepares"
+      ],
+      "set_in": [],
+      "what": "Fallback custom CA certificate bundle path honored by PDMPyPIClient."
+    },
+    {
+      "name": "VIRTUAL_ENV",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/pdm/project/core.py:326",
+        "src/pdm/project/core.py:347",
+        "src/pdm/utils.py:347"
+      ],
+      "default_in": null,
+      "units": [
+        "pdm"
+      ],
+      "used_for": [
+        "starts",
+        "prepares",
+        "builds"
+      ],
+      "set_in": [
+        {
+          "at": ".readthedocs.yaml:16",
+          "where": "ci",
+          "how": "reference"
+        },
+        {
+          "at": ".readthedocs.yaml:19",
+          "where": "ci",
+          "how": "reference"
+        },
+        {
+          "at": ".readthedocs.yaml:20",
+          "where": "ci",
+          "how": "reference"
+        },
+        {
+          "at": "src/pdm/models/venv.py:53",
+          "where": "code",
+          "how": "variable"
+        }
+      ],
+      "what": "Path to the active Python virtualenv reused by PDM or exported into child script processes."
+    },
+    {
+      "name": "CONDA_PREFIX",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/pdm/project/core.py:326",
+        "src/pdm/project/core.py:347",
+        "src/pdm/utils.py:350",
+        "src/pdm/utils.py:525"
+      ],
+      "default_in": null,
+      "units": [
+        "pdm"
+      ],
+      "used_for": [
+        "starts",
+        "prepares"
+      ],
+      "set_in": [
+        {
+          "at": "src/pdm/models/venv.py:53",
+          "where": "code",
+          "how": "variable"
+        }
+      ],
+      "what": "Path to an active Conda environment detected or propagated by PDM."
+    },
+    {
+      "name": "CONDA_DEFAULT_ENV",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/pdm/utils.py:519"
+      ],
+      "default_in": null,
+      "units": [
+        "pdm"
+      ],
+      "used_for": [
+        "starts",
+        "prepares"
+      ],
+      "set_in": [],
+      "what": "Checked by is_conda_base() so PDM avoids mutating Conda's base environment."
+    },
+    {
+      "name": "PYENV_ROOT",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/pdm/project/core.py:62"
+      ],
+      "default_in": "src/pdm/project/core.py:62",
+      "units": [
+        "pdm"
+      ],
+      "used_for": [
+        "starts",
+        "prepares"
+      ],
+      "set_in": [],
+      "what": "Root directory of pyenv installations (defaults to ~/.pyenv)."
+    },
+    {
+      "name": "RYE_PY_ROOT",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/pdm/cli/commands/python.py:242",
+        "src/pdm/project/core.py:1106"
+      ],
+      "default_in": null,
+      "units": [
+        "pdm"
+      ],
+      "used_for": [
+        "starts",
+        "prepares"
+      ],
+      "set_in": [
+        {
+          "at": "src/pdm/cli/commands/python.py:243",
+          "where": "code",
+          "how": "variable"
+        },
+        {
+          "at": "src/pdm/project/core.py:1107",
+          "where": "code",
+          "how": "variable"
+        }
+      ],
+      "what": "Temporarily set to python.install_root so findpython's RyeProvider discovers PDM-managed Pythons."
+    },
+    {
+      "name": "UV_TOOL_DIR",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/pdm/cli/utils.py:709"
+      ],
+      "default_in": null,
+      "units": [
+        "pdm"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "set_in": [],
+      "what": "Checked by is_uv_tool_installation() to recommend `uv tool upgrade pdm` when updates are available."
+    },
+    {
+      "name": "UV_PROJECT_ENVIRONMENT",
+      "secret": false,
+      "required": false,
+      "read_in": null,
+      "default_in": null,
+      "units": [
+        "pdm"
+      ],
+      "used_for": [
+        "prepares",
+        "starts"
+      ],
+      "set_in": [
+        {
+          "at": "src/pdm/resolver/uv.py:220",
+          "where": "code",
+          "how": "variable"
+        },
+        {
+          "at": "src/pdm/installers/uv.py:53",
+          "where": "code",
+          "how": "variable"
+        }
+      ],
+      "what": "Passed by UvResolver and UvSynchronizer to uv subprocesses to target PDM's selected virtualenv."
+    },
+    {
+      "name": "PEP582_PACKAGES",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/pdm/pep582/sitecustomize.py:23"
+      ],
+      "default_in": null,
+      "units": [
+        "pdm"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "set_in": [
+        {
+          "at": "src/pdm/environments/local.py:91",
+          "where": "code",
+          "how": "variable"
+        }
+      ],
+      "what": "Points PEP 582 sitecustomize.py at the active __pypackages__/<ver> directory."
+    },
+    {
+      "name": "NO_SITE_PACKAGES",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/pdm/pep582/sitecustomize.py:133"
+      ],
+      "default_in": null,
+      "units": [
+        "pdm"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "set_in": [
+        {
+          "at": "src/pdm/cli/commands/run.py:344",
+          "where": "code",
+          "how": "literal"
+        }
+      ],
+      "what": "Signals PEP 582 sitecustomize.py to exclude system site-packages when running local scripts."
+    },
+    {
+      "name": "VISUAL",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/pdm/cli/commands/config.py:40"
+      ],
+      "default_in": null,
+      "units": [
+        "pdm"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "set_in": [],
+      "what": "Preferred editor consulted by pdm config --edit."
+    },
+    {
+      "name": "EDITOR",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/pdm/cli/commands/config.py:40"
+      ],
+      "default_in": null,
+      "units": [
+        "pdm"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "set_in": [],
+      "what": "Fallback editor consulted by pdm config --edit."
+    },
+    {
+      "name": "PYTHONPATH",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/pdm/builders/base.py:267",
+        "src/pdm/environments/local.py:88"
+      ],
+      "default_in": null,
+      "units": [
+        "pdm"
+      ],
+      "used_for": [
+        "starts",
+        "builds"
+      ],
+      "set_in": [
+        {
+          "at": "src/pdm/environments/local.py:90",
+          "where": "code",
+          "how": "variable"
+        }
+      ],
+      "what": "Prepended with PEP 582 sitecustomize path or isolated build prefixes for child Python interpreters."
+    },
+    {
+      "name": "XDG_DATA_HOME",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "install-pdm.py:211"
+      ],
+      "default_in": "install-pdm.py:211",
+      "units": [
+        "pdm"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "set_in": [],
+      "what": "Base data directory on Linux for install-pdm.py (defaults to ~/.local/share)."
+    },
+    {
+      "name": "PYTHONDEVMODE",
+      "secret": false,
+      "required": false,
+      "read_in": null,
+      "default_in": null,
+      "units": [
+        "pdm"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "set_in": [
+        {
+          "at": ".github/workflows/ci.yml:30",
+          "where": "ci",
+          "how": "literal"
+        }
+      ],
+      "what": "Read by CPython in the CI Testing job to enable Python Development Mode warnings."
+    },
+    {
+      "name": "LD_PRELOAD",
+      "secret": false,
+      "required": false,
+      "read_in": null,
+      "default_in": null,
+      "units": [
+        "pdm"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "set_in": [
+        {
+          "at": "tox.ini:4",
+          "where": "config",
+          "how": "reference"
+        }
+      ],
+      "what": "Passed through by tox.ini passenv to the dynamic linker during tox runs."
+    },
+    {
+      "name": "CODECOV_TOKEN",
+      "secret": true,
+      "required": true,
+      "read_in": null,
+      "default_in": null,
+      "units": [
+        "pdm"
+      ],
+      "used_for": [
+        "maintains"
+      ],
+      "set_in": [
+        {
+          "at": ".github/workflows/ci.yml:97",
+          "where": "ci",
+          "how": "secret"
+        }
+      ],
+      "what": "Read by codecov/codecov-action in CI to authenticate coverage.xml uploads."
+    },
+    {
+      "name": "GITHUB_TOKEN",
+      "secret": true,
+      "required": false,
+      "read_in": [
+        "install-pdm.ps1:128"
+      ],
+      "default_in": null,
+      "units": [
+        "pdm"
+      ],
+      "used_for": [
+        "release",
+        "maintains"
+      ],
+      "set_in": [
+        {
+          "at": ".github/workflows/release.yml:66",
+          "where": "ci",
+          "how": "secret"
+        },
+        {
+          "at": ".github/workflows/release.yml:162",
+          "where": "ci",
+          "how": "secret"
+        }
+      ],
+      "what": "Authenticates GitHub API requests in install-pdm.ps1 and GitHub Release creation/uploads in release.yml."
+    },
+    {
+      "name": "G_T",
+      "secret": true,
+      "required": true,
+      "read_in": null,
+      "default_in": null,
+      "units": [
+        "pdm"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "set_in": [
+        {
+          "at": ".github/workflows/release.yml:79",
+          "where": "ci",
+          "how": "secret"
+        }
+      ],
+      "what": "Read by benc-uk/workflow-dispatch in release.yml to trigger the Excavator workflow on frostming/scoop-frostming."
+    },
+    {
+      "name": "GITHUB_ACTIONS",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/pdm/cli/commands/publish/repository.py:107"
+      ],
+      "default_in": null,
+      "units": [
+        "pdm"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "set_in": [],
+      "what": "Detected during OIDC PyPI publishing so PDM emits ::add-mask:: to hide the minted token in GitHub Actions logs."
+    },
+    {
+      "name": "READTHEDOCS_VIRTUALENV_PATH",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".readthedocs.yaml:16",
+        ".readthedocs.yaml:19",
+        ".readthedocs.yaml:20"
+      ],
+      "default_in": null,
+      "units": [
+        "pdm"
+      ],
+      "used_for": [
+        "builds",
+        "prepares"
+      ],
+      "set_in": [],
+      "what": "Supplied by Read the Docs to point VIRTUAL_ENV at the platform virtualenv during docs install and build."
+    },
+    {
+      "name": "READTHEDOCS_OUTPUT",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".readthedocs.yaml:21",
+        ".readthedocs.yaml:22"
+      ],
+      "default_in": null,
+      "units": [
+        "pdm"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "set_in": [],
+      "what": "Supplied by Read the Docs as the destination root for built Zensical HTML output."
+    },
+    {
+      "name": "PYAPP_REPO",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/release.yml:114",
+        ".github/workflows/release.yml:148"
+      ],
+      "default_in": ".github/workflows/release.yml:98",
+      "units": [
+        "pdm"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "set_in": [
+        {
+          "at": ".github/workflows/release.yml:98",
+          "where": "ci",
+          "how": "literal"
+        }
+      ],
+      "what": "Checkout folder name for downloaded ofek/pyapp sources in release.yml."
+    },
+    {
+      "name": "PYAPP_VERSION",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/release.yml:115"
+      ],
+      "default_in": ".github/workflows/release.yml:99",
+      "units": [
+        "pdm"
+      ],
+      "used_for": [
+        "prepares",
+        "release"
+      ],
+      "set_in": [
+        {
+          "at": ".github/workflows/release.yml:99",
+          "where": "ci",
+          "how": "literal"
+        }
+      ],
+      "what": "Version of ofek/pyapp (0.27.0) downloaded in release.yml to build standalone PDM binaries."
+    },
+    {
+      "name": "PYAPP_PROJECT_NAME",
+      "secret": false,
+      "required": false,
+      "read_in": null,
+      "default_in": ".github/workflows/release.yml:100",
+      "units": [
+        "pdm"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "set_in": [
+        {
+          "at": ".github/workflows/release.yml:100",
+          "where": "ci",
+          "how": "literal"
+        }
+      ],
+      "what": "Read by PyApp's Cargo build script to name the embedded Python application (pdm)."
+    },
+    {
+      "name": "PYAPP_PROJECT_VERSION",
+      "secret": false,
+      "required": false,
+      "read_in": null,
+      "default_in": ".github/workflows/release.yml:101",
+      "units": [
+        "pdm"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "set_in": [
+        {
+          "at": ".github/workflows/release.yml:101",
+          "where": "ci",
+          "how": "reference"
+        }
+      ],
+      "what": "Read by PyApp's Cargo build script for the embedded PDM release tag."
+    },
+    {
+      "name": "PYAPP_SELF_COMMAND",
+      "secret": false,
+      "required": false,
+      "read_in": null,
+      "default_in": ".github/workflows/release.yml:102",
+      "units": [
+        "pdm"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "set_in": [
+        {
+          "at": ".github/workflows/release.yml:102",
+          "where": "ci",
+          "how": "literal"
+        }
+      ],
+      "what": "Read by PyApp's build script to rename its own management subcommand to app (avoiding collision with pdm self)."
+    },
+    {
+      "name": "PYAPP_DISTRIBUTION_EMBED",
+      "secret": false,
+      "required": false,
+      "read_in": null,
+      "default_in": ".github/workflows/release.yml:103",
+      "units": [
+        "pdm"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "set_in": [
+        {
+          "at": ".github/workflows/release.yml:103",
+          "where": "ci",
+          "how": "literal"
+        }
+      ],
+      "what": "Read by PyApp's build script to embed the Python distribution inside the binary."
+    },
+    {
+      "name": "PYAPP_PROJECT_FEATURES",
+      "secret": false,
+      "required": false,
+      "read_in": null,
+      "default_in": ".github/workflows/release.yml:104",
+      "units": [
+        "pdm"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "set_in": [
+        {
+          "at": ".github/workflows/release.yml:104",
+          "where": "ci",
+          "how": "literal"
+        }
+      ],
+      "what": "Read by PyApp's build script to install pdm[locked] inside the standalone binary."
+    },
+    {
+      "name": "PYAPP_PROJECT_PATH",
+      "secret": false,
+      "required": false,
+      "read_in": null,
+      "default_in": null,
+      "units": [
+        "pdm"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "set_in": [
+        {
+          "at": ".github/workflows/release.yml:143",
+          "where": "ci",
+          "how": "variable"
+        }
+      ],
+      "what": "Read by PyApp's build script to embed the downloaded PDM wheel filename."
+    },
+    {
+      "name": "SCCACHE_GHA_ENABLED",
+      "secret": false,
+      "required": false,
+      "read_in": null,
+      "default_in": null,
+      "units": [
+        "pdm"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "set_in": [
+        {
+          "at": ".github/workflows/release.yml:129",
+          "where": "ci",
+          "how": "literal"
+        }
+      ],
+      "what": "Read by sccache to enable the GitHub Actions cache backend during PyApp Rust builds."
+    },
+    {
+      "name": "RUSTC_WRAPPER",
+      "secret": false,
+      "required": false,
+      "read_in": null,
+      "default_in": null,
+      "units": [
+        "pdm"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "set_in": [
+        {
+          "at": ".github/workflows/release.yml:130",
+          "where": "ci",
+          "how": "literal"
+        }
+      ],
+      "what": "Read by Cargo to wrap rustc invocations with sccache during PyApp binary builds."
+    },
+    {
+      "name": "CI",
+      "secret": false,
+      "required": false,
+      "read_in": null,
+      "default_in": null,
+      "units": [
+        "pdm"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "set_in": [
+        {
+          "at": "tests/conftest.py:15",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
+      "what": "Set to 1 in tests/conftest.py so Rich and third-party libraries behave non-interactively in tests."
+    },
+    {
+      "name": "NO_COLOR",
+      "secret": false,
+      "required": false,
+      "read_in": null,
+      "default_in": null,
+      "units": [
+        "pdm"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "set_in": [
+        {
+          "at": "tests/conftest.py:17",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
+      "what": "Set to 1 in tests/conftest.py so Rich strips ANSI colors for deterministic CLI test assertions."
+    },
+    {
+      "name": "COLUMNS",
+      "secret": false,
+      "required": false,
+      "read_in": null,
+      "default_in": null,
+      "units": [
+        "pdm"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "set_in": [
+        {
+          "at": "tests/conftest.py:16",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
+      "what": "Set to 120 in tests/conftest.py to stabilize terminal wrapping in Rich CLI tests."
+    }
+  ],
+  "logins": [
+    {
+      "unit": "pdm",
+      "interface": "PDM CLI",
+      "method": "basic",
+      "account": {
+        "from": "external",
+        "env": [
+          "PDM_PYPI_USERNAME",
+          "PDM_PYPI_PASSWORD"
+        ]
+      },
+      "at": "src/pdm/models/auth.py:14",
+      "has": "class PdmBasicAuth(MultiDomainBasicAuth):",
+      "needed_for": [
+        "authenticating to private PyPI indexes during dependency resolution and installation"
+      ],
+      "what": "HTTP Basic authentication for private PyPI indexes using PDM_PYPI_* env vars, global config.toml, .netrc, OS keyring, or interactive prompt."
+    },
+    {
+      "unit": "pdm",
+      "interface": "PDM CLI",
+      "method": "token",
+      "account": {
+        "from": "external",
+        "env": [
+          "PDM_PUBLISH_USERNAME",
+          "PDM_PUBLISH_PASSWORD"
+        ]
+      },
+      "at": "src/pdm/cli/commands/publish/repository.py:55",
+      "has": "def _ensure_credentials(self, username: str | None, password: str | None)",
+      "needed_for": [
+        "uploading packages to PyPI, TestPyPI, or a custom repository with pdm publish"
+      ],
+      "what": "API token (default username __token__) or username/password authentication from CLI flags, PDM_PUBLISH_* env vars, global config, keyring, or prompt."
+    },
+    {
+      "unit": "pdm",
+      "interface": "PDM CLI",
+      "method": "external provider",
+      "account": {
+        "from": "external"
+      },
+      "at": "src/pdm/cli/commands/publish/repository.py:80",
+      "has": "def _get_pypi_token_via_oidc(self) -> str | None:",
+      "needed_for": [
+        "trusted publishing to PyPI or TestPyPI from CI without static API tokens"
+      ],
+      "what": "Exchanges an ambient CI OIDC JWT (via the id library) at /_/oidc/audience and /_/oidc/mint-token for a short-lived PyPI publish token."
+    }
+  ],
+  "gaps": [
+    {
+      "class": "no_debug",
+      "unit": "pdm",
+      "what": "No IDE or debugger launch configuration is tracked in the repository.",
+      "why": "No .vscode/launch.json, debugpy, or pdb command is declared in the tracked files."
+    },
+    {
+      "class": "no_ui_tests",
+      "unit": "pdm",
+      "what": "No browser or end-to-end UI test opens the Zensical documentation site.",
+      "why": "tests/test_doc_generation.py only checks Markdown emitted by tasks/render_reference_docs.py, and no browser driver is declared in pyproject.toml."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "pdm",
+      "what": "External service configurations and secrets: PyPI Trusted Publisher bindings, CODECOV_TOKEN, G_T PAT for frostming/scoop-frostming, and Read the Docs project settings.",
+      "why": "The repository declares only the workflow references and .readthedocs.yaml, not the external credentials or account bindings."
+    },
+    {
+      "class": "not_established",
+      "unit": "pdm",
+      "what": "Arbitrary user-defined environment variables expanded in global index URLs (${ENV_VAR}) or loaded from user .env files via pdm run, and undocumented runtime effect of PDM_DEBUG.",
+      "why": "User variable names depend on the consumer's config or .env files; PDM_DEBUG is mentioned in AGENTS.md:88 but not read in src/pdm/."
+    },
+    {
+      "class": "other_kind",
+      "unit": "pdm",
+      "what": "User-facing example commands in README.md and docs/usage/ (such as pdm new my-project, pdm add requests flask, pdm publish) and downstream pre-commit hooks pdm-export and pdm-sync in .pre-commit-hooks.yaml.",
+      "why": "They target consumer projects rather than building, testing, or releasing this repository."
+    }
+  ]
+}

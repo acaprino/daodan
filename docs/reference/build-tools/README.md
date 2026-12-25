@@ -8,6 +8,9 @@ for each family of tools that share their mechanisms. A card says how far its to
 Daodan runs, the version Daodan pins, the gaps it leaves and the tests that hold it. A family page states once what
 its tools share; a card keeps only the differences.
 
+The [tool playbook](../tool-playbook.md) keeps the problems met with each tool, the rule that holds today and the
+reference tests to run when a tool changes.
+
 The [coverage roadmap](../../plans/copertura-dipendenze.md) also lists missing integrations,
 system packages and the separate coverage of the step 9 advisory catalog.
 
@@ -141,7 +144,7 @@ The pins are constants of `daodan/core/preparation/` (one module per technology)
 sources) and `daodan/core/container_runner.py` (`TOOLS`); each card names its own. A toolchain the project declares
 as a whole or partial version or a name is installed by mise in place of the pin, and a range of Node, Bun, Deno or
 Python as the newest release its tool's own resolver admits
-([Install the most specific version of each declared toolchain, with mise, in the container](../../adr/2026-12-12-install-the-most-specific-declared-toolchain-version-with-mise.md)).
+([Resolve project toolchains in Kiri and use the latest stable release by default](../../adr/2026-12-23-resolve-project-toolchains-and-use-the-latest-stable-by-default.md)).
 
 ## Tools without a card
 

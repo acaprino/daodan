@@ -3,7 +3,7 @@
  "root": "stack-mattermost-mobile-b8b7310b",
  "scope": "sistema",
  "commit": "b8b7310b5f88ffb924ae9321a8450127b8b1599d",
- "made": "2026-11-29",
+ "made": "2026-12-23",
  "nodes": [
   {
    "name": "Mattermost Mobile",
@@ -251,7 +251,7 @@
    "family": "provider",
    "role": "the user's own server: accounts, channels, messages, files and plugins",
    "mode": "REST API v4, plugin APIs and a websocket",
-   "what": "The server each user adds by address; it also serves the Calls, Playbooks, Agents, Apps and NPS plugins.",
+   "what": "The server each user adds by address; it also serves the Calls, Playbooks, Agents and Apps plugins.",
    "evidence": [
     "app/client/rest/tracking.ts:69",
     "app/client/websocket/index.ts:100"
@@ -406,11 +406,11 @@
    "mode": "fastlane supply with a service account",
    "what": "Receives the signed Android builds.",
    "evidence": [
-    "fastlane/Fastfile:1189"
+    "fastlane/Fastfile:1203"
    ],
    "proof": [
     {
-     "at": "fastlane/Fastfile:1189",
+     "at": "fastlane/Fastfile:1203",
      "has": "supply("
     }
    ]
@@ -512,6 +512,25 @@
    ]
   },
   {
+   "name": "Dependabot",
+   "registry": "dependabot",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "weekly updates of the GitHub actions",
+   "mode": "configuration file read by GitHub",
+   "what": "Opens pull requests every Monday to update the GitHub actions that the workflows use.",
+   "evidence": [
+    ".github/dependabot.yaml:3"
+   ],
+   "proof": [
+    {
+     "at": ".github/dependabot.yaml:3",
+     "has": "package-ecosystem: \"github-actions\""
+    }
+   ]
+  },
+  {
    "name": "Cloudflare Tunnel",
    "registry": "cloudflare",
    "type": "servizio o API",
@@ -609,9 +628,9 @@
    "type": "servizio o API",
    "position": "external",
    "family": "provider",
-   "role": "announcement of a finished build in a Mattermost channel",
+   "role": "announcement of a build in a Mattermost channel",
    "mode": "incoming webhook",
-   "what": "Receives the install links of each build.",
+   "what": "Receives the link of a published build, the install link of a pull request build and the failure of a lane.",
    "evidence": [
     "fastlane/Fastfile:1080"
    ],
@@ -638,6 +657,79 @@
     {
      "at": ".github/workflows/docs-impact-review.yml:49",
      "has": "claude-code-action"
+    }
+   ]
+  },
+  {
+   "name": "YouTube",
+   "registry": "youtube",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "thumbnail of a video linked in a message",
+   "mode": "image request to i.ytimg.com",
+   "what": "Serves the thumbnail when the message brings none.",
+   "evidence": [
+    "app/components/post_list/post/body/content/youtube/index.tsx:77"
+   ],
+   "proof": [
+    {
+     "at": "app/components/post_list/post/body/content/youtube/index.tsx:77",
+     "has": "https://i.ytimg.com/vi/"
+    }
+   ]
+  },
+  {
+   "name": "Cursor",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "agent that repairs the end-to-end tests that keep failing",
+   "mode": "webhook of a Cursor automation",
+   "what": "Receives one request for each test to repair and opens the pull request from its own side.",
+   "evidence": [
+    ".github/workflows/e2e-tests-autofix-on-merge.yml:82"
+   ],
+   "proof": [
+    {
+     "at": ".github/workflows/e2e-tests-autofix-on-merge.yml:82",
+     "has": "WEBHOOK_URL: ${{ secrets.CURSOR_MOBILE_E2E_AUTOFIX_WEBHOOK_URL }}"
+    }
+   ]
+  },
+  {
+   "name": "Signing certificates repository",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "signing certificates and provisioning profiles of the iOS builds",
+   "mode": "git repository read by fastlane match",
+   "what": "The git repository, at an address kept in a CI secret, from which match takes the certificates and the profiles.",
+   "evidence": [
+    ".github/workflows/build-ios-release.yml:61"
+   ],
+   "proof": [
+    {
+     "at": ".github/workflows/build-ios-release.yml:61",
+     "has": "MATCH_GIT_URL"
+    }
+   ]
+  },
+  {
+   "name": "Test report webhook",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "announcement of the end-to-end results in a Mattermost channel",
+   "mode": "incoming webhook",
+   "what": "Receives the summary of a run with the verdict on each failed test.",
+   "evidence": [
+    "detox/utils/tsio-channel-notify-rollup.js:288"
+   ],
+   "proof": [
+    {
+     "at": "detox/utils/tsio-channel-notify-rollup.js:288",
+     "has": "resolveWebhookUrl(rollupIdentity.name)"
     }
    ]
   },
@@ -891,7 +983,7 @@
    "name": "Cache clean-up",
    "type": "funzionalità",
    "inside": "Ephemeral mode",
-   "what": "Deletes old messages and files when the server sets a number of days; it runs after a connection when enough time has passed.",
+   "what": "Deletes old messages, conversations with agents and checklists when the server sets a number of days; it runs after a connection when enough time has passed.",
    "members": [
     "app/actions/local/ephemeral_mode/cleanup.ts"
    ],
@@ -979,6 +1071,21 @@
     {
      "at": "app/managers/session_attributes_manager/index.ts:55",
      "has": "syncStaticValues"
+    }
+   ]
+  },
+  {
+   "name": "Attachment access recheck",
+   "type": "funzionalità",
+   "inside": "Mobile app",
+   "what": "Asks the server again for messages whose attachments were stored before a change of the access policies, one by one or by page.",
+   "members": [
+    "app/managers/redaction_revalidation_manager.ts"
+   ],
+   "proof": [
+    {
+     "at": "app/managers/redaction_revalidation_manager.ts:309",
+     "has": "await revalidatePostsBefore("
     }
    ]
   },
@@ -4054,7 +4161,8 @@
     "REST client",
     "WebSocket client",
     "Channel list",
-    "Connect to a server"
+    "Connect to a server",
+    "App info"
    ],
    "arrows": [
     {
@@ -4144,6 +4252,14 @@
      "kind": "attiva",
      "cite": "app/init/launch.ts:218",
      "has": "(unauthenticated)/server"
+    },
+    {
+     "from": "Database manager",
+     "to": "App info",
+     "data": "version and build of the app",
+     "kind": "scrive",
+     "cite": "app/database/manager/index.ts:80",
+     "has": "operator.handleInfo({"
     }
    ],
    "entries": [
@@ -4166,6 +4282,75 @@
     {
      "node": "Connect to a server",
      "what": "the server form when nobody is signed in"
+    }
+   ]
+  },
+  {
+   "name": "First launch introduction",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Global setting",
+    "Launch",
+    "Onboarding",
+    "Local actions",
+    "Connect to a server"
+   ],
+   "arrows": [
+    {
+     "from": "Global setting",
+     "to": "Launch",
+     "data": "whether the introduction was seen",
+     "kind": "legge",
+     "cite": "app/init/launch.ts:203",
+     "has": "await getOnboardingViewed()"
+    },
+    {
+     "from": "Launch",
+     "to": "Onboarding",
+     "data": "introduction not seen yet",
+     "kind": "attiva",
+     "cite": "app/init/launch.ts:208",
+     "has": "(unauthenticated)/onboarding"
+    },
+    {
+     "from": "Onboarding",
+     "to": "Local actions",
+     "data": "introduction seen",
+     "kind": "chiama",
+     "cite": "app/screens/onboarding/index.tsx:73",
+     "has": "storeOnboardingViewedValue()"
+    },
+    {
+     "from": "Local actions",
+     "to": "Global setting",
+     "data": "introduction seen",
+     "kind": "scrive",
+     "cite": "app/actions/app/global.ts:41",
+     "has": "storeGlobal(GLOBAL_IDENTIFIERS.ONBOARDING"
+    },
+    {
+     "from": "Onboarding",
+     "to": "Connect to a server",
+     "data": "end of the introduction",
+     "kind": "attiva",
+     "cite": "app/screens/onboarding/index.tsx:75",
+     "has": "navigateToScreen(Screens.SERVER"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Launch",
+     "kind": "avvio di un processo",
+     "what": "first start of a build that shows the introduction"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Connect to a server",
+     "what": "the server form after the introduction"
     }
    ]
   },
@@ -4514,9 +4699,11 @@
     "Single sign-on",
     "Server actions",
     "Security manager",
-    "Microsoft Intune",
     "REST client",
-    "Mattermost Server"
+    "Mattermost Server",
+    "Intune module",
+    "Microsoft Intune",
+    "iOS shell"
    ],
    "arrows": [
     {
@@ -4537,7 +4724,7 @@
     },
     {
      "from": "Security manager",
-     "to": "Microsoft Intune",
+     "to": "Intune module",
      "data": "native sign-in",
      "kind": "chiama",
      "cite": "app/managers/intune_manager/index.ts:81",
@@ -4566,6 +4753,22 @@
      "kind": "chiama",
      "cite": "app/actions/remote/session.ts:405",
      "has": "enrollServer"
+    },
+    {
+     "from": "Intune module",
+     "to": "Microsoft Intune",
+     "data": "native sign-in",
+     "kind": "chiama",
+     "cite": "app/managers/intune_manager/index.ts:81",
+     "has": "Intune.login("
+    },
+    {
+     "from": "Microsoft Intune",
+     "to": "iOS shell",
+     "data": "answer of the sign-in page",
+     "kind": "trasferisce",
+     "cite": "ios/Mattermost/AppDelegate.swift:249",
+     "has": "MSALPublicClientApplication.handleMSALResponse("
     }
    ],
    "entries": [
@@ -4759,7 +4962,8 @@
     "Keychain",
     "Database manager",
     "File cache",
-    "Connect to a server"
+    "Connect to a server",
+    "Channel list"
    ],
    "arrows": [
     {
@@ -4833,6 +5037,14 @@
      "kind": "attiva",
      "cite": "app/managers/session_manager.ts:167",
      "has": "router.replace"
+    },
+    {
+     "from": "Channel list",
+     "to": "Server actions",
+     "data": "server to leave or to remove",
+     "kind": "chiama",
+     "cite": "app/screens/home/channel_list/servers/servers_list/server_item/server_item.tsx:192",
+     "has": "await logout(server.url, intl, {skipServerLogout"
     }
    ],
    "entries": [
@@ -4840,6 +5052,11 @@
      "node": "Account",
      "kind": "controllo dell'interfaccia",
      "what": "Log out"
+    },
+    {
+     "node": "Channel list",
+     "kind": "controllo dell'interfaccia",
+     "what": "Remove or Log out of a server of the list, confirmed"
     }
    ],
    "effects": [
@@ -4864,7 +5081,8 @@
     "Session manager",
     "Server actions",
     "Server configuration",
-    "Connect to a server"
+    "Connect to a server",
+    "Mattermost Server"
    ],
    "arrows": [
     {
@@ -4898,6 +5116,30 @@
      "kind": "attiva",
      "cite": "app/managers/session_manager.ts:211",
      "has": "router.replace"
+    },
+    {
+     "from": "Mattermost Server",
+     "to": "Server actions",
+     "data": "refusal of an expired session",
+     "kind": "trasferisce",
+     "cite": "app/actions/remote/session.ts:92",
+     "has": "err.status_code === HTTP_UNAUTHORIZED"
+    },
+    {
+     "from": "Server actions",
+     "to": "Session manager",
+     "data": "server left without a call to it",
+     "kind": "attiva",
+     "cite": "app/actions/remote/session.ts:236",
+     "has": "emit(Events.SERVER_LOGOUT"
+    },
+    {
+     "from": "Server actions",
+     "to": "Push notifications",
+     "data": "notification at the time of the expiry",
+     "kind": "chiama",
+     "cite": "app/actions/remote/session.ts:256",
+     "has": "scheduleExpiredNotification(serverUrl"
     }
    ],
    "entries": [
@@ -4910,12 +5152,294 @@
      "node": "Session manager",
      "kind": "evento del sistema operativo",
      "what": "the app goes to the background"
+    },
+    {
+     "node": "Server actions",
+     "kind": "messaggio",
+     "what": "a call that the server refuses with 401"
     }
    ],
    "effects": [
     {
      "node": "Connect to a server",
      "what": "the session closed on the device"
+    }
+   ]
+  },
+  {
+   "name": "Server switch",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Channel list",
+    "Local actions",
+    "Security manager",
+    "Database manager",
+    "WebSocket client",
+    "Server actions",
+    "Log In to Your Account"
+   ],
+   "arrows": [
+    {
+     "from": "Channel list",
+     "to": "Local actions",
+     "data": "server to open",
+     "kind": "chiama",
+     "cite": "app/screens/home/channel_list/servers/servers_list/server_item/server_item.tsx:268",
+     "has": "await switchToServer(server.url)"
+    },
+    {
+     "from": "Local actions",
+     "to": "Security manager",
+     "data": "biometric check of the server",
+     "kind": "chiama",
+     "cite": "app/actions/app/server.ts:31",
+     "has": "authenticateWithBiometricsIfNeeded("
+    },
+    {
+     "from": "Local actions",
+     "to": "Database manager",
+     "data": "server to make active",
+     "kind": "chiama",
+     "cite": "app/actions/app/server.ts:33",
+     "has": "setActiveServerDatabase(server.url"
+    },
+    {
+     "from": "Local actions",
+     "to": "WebSocket client",
+     "data": "connection of the server",
+     "kind": "chiama",
+     "cite": "app/actions/app/server.ts:39",
+     "has": "initializeClient(server.url, 'Server Switch')"
+    },
+    {
+     "from": "Local actions",
+     "to": "Server actions",
+     "data": "address of a server without a session",
+     "kind": "chiama",
+     "cite": "app/actions/app/server.ts:55",
+     "has": "await doPing(server.url"
+    },
+    {
+     "from": "Channel list",
+     "to": "Log In to Your Account",
+     "data": "server without a session",
+     "kind": "attiva",
+     "cite": "app/screens/home/channel_list/servers/servers_list/server_item/server_item.tsx:275",
+     "has": "loginToServer(theme"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Channel list",
+     "kind": "controllo dell'interfaccia",
+     "what": "a server of the list"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Channel list",
+     "what": "the channels of the other server"
+    }
+   ]
+  },
+  {
+   "name": "Server edit",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Channel list",
+    "Edit Server",
+    "Server actions",
+    "REST client",
+    "Mattermost Server",
+    "Database manager",
+    "Server",
+    "Keychain"
+   ],
+   "arrows": [
+    {
+     "from": "Channel list",
+     "to": "Edit Server",
+     "data": "server to edit",
+     "kind": "attiva",
+     "cite": "app/utils/server/index.ts:129",
+     "has": "Screens.EDIT_SERVER"
+    },
+    {
+     "from": "Edit Server",
+     "to": "Server actions",
+     "data": "check of the new pre-shared secret",
+     "kind": "chiama",
+     "cite": "app/screens/edit_server/edit_server.tsx:143",
+     "has": "await doPing("
+    },
+    {
+     "from": "Server actions",
+     "to": "REST client",
+     "data": "ping with the device id",
+     "kind": "chiama",
+     "cite": "app/actions/remote/general.ts:66",
+     "has": "pingClient.ping("
+    },
+    {
+     "from": "REST client",
+     "to": "Mattermost Server",
+     "data": "ping",
+     "kind": "chiama",
+     "cite": "app/client/rest/general.ts:33",
+     "has": "/system/ping"
+    },
+    {
+     "from": "Edit Server",
+     "to": "Database manager",
+     "data": "display name",
+     "kind": "chiama",
+     "cite": "app/screens/edit_server/edit_server.tsx:219",
+     "has": "DatabaseManager.updateServerDisplayName("
+    },
+    {
+     "from": "Database manager",
+     "to": "Server",
+     "data": "display name",
+     "kind": "scrive",
+     "cite": "app/database/manager/index.ts:272",
+     "has": "updateServerDisplayName = async"
+    },
+    {
+     "from": "Edit Server",
+     "to": "Keychain",
+     "data": "pre-shared secret",
+     "kind": "scrive",
+     "cite": "app/screens/edit_server/edit_server.tsx:224",
+     "has": "storePreauthSecret(server.url"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Edit Server",
+     "kind": "controllo dell'interfaccia",
+     "what": "Save"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Server",
+     "what": "the new display name"
+    },
+    {
+     "node": "Keychain",
+     "what": "the new pre-shared secret"
+    }
+   ]
+  },
+  {
+   "name": "Terms of service acceptance",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Channel list",
+    "Terms of Service",
+    "Server actions",
+    "REST client",
+    "Mattermost Server",
+    "Session manager"
+   ],
+   "arrows": [
+    {
+     "from": "Channel list",
+     "to": "Terms of Service",
+     "data": "terms still to accept",
+     "kind": "attiva",
+     "cite": "app/screens/home/channel_list/channel_list.tsx:163",
+     "has": "navigateToScreen(Screens.TERMS_OF_SERVICE)"
+    },
+    {
+     "from": "Terms of Service",
+     "to": "Server actions",
+     "data": "request of the terms",
+     "kind": "chiama",
+     "cite": "app/screens/terms_of_service/terms_of_service.tsx:112",
+     "has": "await fetchTermsOfService(serverUrl)"
+    },
+    {
+     "from": "Server actions",
+     "to": "REST client",
+     "data": "request of the terms",
+     "kind": "chiama",
+     "cite": "app/actions/remote/terms_of_service.ts:15",
+     "has": "client.getTermsOfService()"
+    },
+    {
+     "from": "REST client",
+     "to": "Mattermost Server",
+     "data": "terms",
+     "kind": "chiama",
+     "cite": "app/client/rest/tos.ts:21",
+     "has": "${this.urlVersion}/terms_of_service"
+    },
+    {
+     "from": "Terms of Service",
+     "to": "Server actions",
+     "data": "acceptance",
+     "kind": "chiama",
+     "cite": "app/screens/terms_of_service/terms_of_service.tsx:165",
+     "has": "updateTermsOfServiceStatus(serverUrl, termsId, true)"
+    },
+    {
+     "from": "Server actions",
+     "to": "REST client",
+     "data": "answer of the user",
+     "kind": "chiama",
+     "cite": "app/actions/remote/terms_of_service.ts:27",
+     "has": "client.updateMyTermsOfServiceStatus("
+    },
+    {
+     "from": "REST client",
+     "to": "Mattermost Server",
+     "data": "answer of the user",
+     "kind": "chiama",
+     "cite": "app/client/rest/tos.ts:14",
+     "has": "this.getUserRoute('me')}/terms_of_service"
+    },
+    {
+     "from": "Terms of Service",
+     "to": "Server actions",
+     "data": "log out after a refusal",
+     "kind": "chiama",
+     "cite": "app/screens/terms_of_service/terms_of_service.tsx:125",
+     "has": "logout(serverUrl, intl, {logoutOnAlert: true})"
+    },
+    {
+     "from": "Server actions",
+     "to": "Session manager",
+     "data": "server left",
+     "kind": "attiva",
+     "cite": "app/actions/remote/session.ts:236",
+     "has": "emit(Events.SERVER_LOGOUT"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Terms of Service",
+     "kind": "controllo dell'interfaccia",
+     "what": "Accept or Decline"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Mattermost Server",
+     "what": "the answer of the user recorded"
+    },
+    {
+     "node": "Session manager",
+     "what": "the session closed after a refusal"
     }
    ]
   },
@@ -4935,7 +5459,10 @@
     "Team",
     "Channel record",
     "Preference",
-    "Role"
+    "Role",
+    "Local actions",
+    "Channel category",
+    "Channel list"
    ],
    "arrows": [
     {
@@ -5041,6 +5568,46 @@
      "kind": "scrive",
      "cite": "app/actions/remote/role.ts:59",
      "has": "handleRole"
+    },
+    {
+     "from": "Server actions",
+     "to": "REST client",
+     "data": "request of the categories",
+     "kind": "chiama",
+     "cite": "app/actions/remote/category.ts:33",
+     "has": "client.getCategories("
+    },
+    {
+     "from": "REST client",
+     "to": "Mattermost Server",
+     "data": "categories of the sidebar",
+     "kind": "chiama",
+     "cite": "app/client/rest/categories.ts:16",
+     "has": "this.getCategoriesRoute(userId, teamId)"
+    },
+    {
+     "from": "Server actions",
+     "to": "Local actions",
+     "data": "categories of the sidebar",
+     "kind": "chiama",
+     "cite": "app/actions/remote/category.ts:42",
+     "has": "storeCategories(serverUrl, categories, prune)"
+    },
+    {
+     "from": "Local actions",
+     "to": "Channel category",
+     "data": "categories of the sidebar",
+     "kind": "scrive",
+     "cite": "app/actions/local/category.ts:37",
+     "has": "prepareCategoriesAndCategoriesChannels(operator"
+    },
+    {
+     "from": "Channel category",
+     "to": "Channel list",
+     "data": "categories of the team",
+     "kind": "legge",
+     "cite": "app/screens/home/channel_list/categories_list/categories/helpers/observe_flattened_categories.ts:329",
+     "has": "queryCategoriesByTeamIds(database, [currentTeamId])"
     }
    ],
    "entries": [
@@ -5362,6 +5929,179 @@
    ]
   },
   {
+   "name": "Older messages loading",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Channel",
+    "Server actions",
+    "REST client",
+    "Mattermost Server",
+    "Post"
+   ],
+   "entries": [
+    {
+     "node": "Channel",
+     "kind": "controllo dell'interfaccia",
+     "what": "scroll to the oldest message shown"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Channel",
+     "what": "the page of older messages"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Channel",
+     "to": "Server actions",
+     "data": "oldest message shown",
+     "kind": "chiama",
+     "cite": "app/screens/channel/channel_post_list/channel_post_list.tsx:55",
+     "has": "await fetchPostsBefore("
+    },
+    {
+     "from": "Server actions",
+     "to": "REST client",
+     "data": "oldest message shown",
+     "kind": "chiama",
+     "cite": "app/actions/remote/post.ts:603",
+     "has": "client.getPostsBefore(channelId, postId, 0, perPage"
+    },
+    {
+     "from": "REST client",
+     "to": "Mattermost Server",
+     "data": "request of the messages before one",
+     "kind": "chiama",
+     "cite": "app/client/rest/posts.ts:117",
+     "has": "before: postId"
+    },
+    {
+     "from": "Server actions",
+     "to": "Post",
+     "data": "older messages",
+     "kind": "scrive",
+     "cite": "app/actions/remote/post.ts:629",
+     "has": "batchRecords(models, 'fetchPostsBefore')"
+    },
+    {
+     "from": "Post",
+     "to": "Channel",
+     "data": "messages of the channel",
+     "kind": "legge",
+     "cite": "app/screens/channel/channel_post_list/index.ts:23",
+     "has": "queryPostsInChannel("
+    }
+   ]
+  },
+  {
+   "name": "Channel switch by name",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Channel list",
+    "Find Channels",
+    "Channel record",
+    "Server actions",
+    "REST client",
+    "Mattermost Server",
+    "Local actions",
+    "Channel"
+   ],
+   "arrows": [
+    {
+     "from": "Channel list",
+     "to": "Find Channels",
+     "data": "request of a channel",
+     "kind": "attiva",
+     "cite": "app/screens/home/channel_list/categories_list/subheader/search_field/index.tsx:45",
+     "has": "Screens.FIND_CHANNELS"
+    },
+    {
+     "from": "Channel record",
+     "to": "Find Channels",
+     "data": "channels of the user",
+     "kind": "legge",
+     "cite": "app/screens/find_channels/filtered_list/index.ts:29",
+     "has": "observeJoinedChannelsByTerm("
+    },
+    {
+     "from": "Find Channels",
+     "to": "Server actions",
+     "data": "name typed",
+     "kind": "chiama",
+     "cite": "app/screens/find_channels/filtered_list/filtered_list.tsx:106",
+     "has": "await searchAllChannels(serverUrl"
+    },
+    {
+     "from": "Server actions",
+     "to": "REST client",
+     "data": "name typed",
+     "kind": "chiama",
+     "cite": "app/actions/remote/channel.ts:1274",
+     "has": "client.searchAllChannels("
+    },
+    {
+     "from": "REST client",
+     "to": "Mattermost Server",
+     "data": "name typed",
+     "kind": "chiama",
+     "cite": "app/client/rest/channels.ts:423",
+     "has": "${this.getChannelsRoute()}/search"
+    },
+    {
+     "from": "Find Channels",
+     "to": "Server actions",
+     "data": "channel to join",
+     "kind": "chiama",
+     "cite": "app/screens/find_channels/filtered_list/filtered_list.tsx:145",
+     "has": "await joinChannelIfNeeded("
+    },
+    {
+     "from": "Find Channels",
+     "to": "Server actions",
+     "data": "channel to open",
+     "kind": "chiama",
+     "cite": "app/screens/find_channels/filtered_list/filtered_list.tsx:182",
+     "has": "switchToChannelById(serverUrl, c.id);"
+    },
+    {
+     "from": "Server actions",
+     "to": "Local actions",
+     "data": "channel to show",
+     "kind": "chiama",
+     "cite": "app/actions/remote/channel.ts:1209",
+     "has": "await switchToChannel(serverUrl"
+    },
+    {
+     "from": "Local actions",
+     "to": "Channel",
+     "data": "channel to show",
+     "kind": "attiva",
+     "cite": "app/actions/local/channel.ts:100",
+     "has": "dismissAllRoutesAndPopToScreen(Screens.CHANNEL)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Find Channels",
+     "kind": "controllo dell'interfaccia",
+     "what": "text and a tap on a result"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Channel",
+     "what": "the channel or the conversation open"
+    }
+   ]
+  },
+  {
    "name": "Message sending",
    "area": "funzioni principali",
    "types": [
@@ -5374,7 +6114,10 @@
     "Post",
     "REST client",
     "Mattermost Server",
-    "Channel"
+    "Channel",
+    "Message priority",
+    "File record",
+    "Message list"
    ],
    "arrows": [
     {
@@ -5432,6 +6175,30 @@
      "kind": "legge",
      "cite": "app/screens/channel/channel_post_list/index.ts:23",
      "has": "queryPostsInChannel("
+    },
+    {
+     "from": "Message composer",
+     "to": "Message priority",
+     "data": "choice of the priority",
+     "kind": "attiva",
+     "cite": "app/components/post_draft/quick_actions/post_priority_action/index.tsx:42",
+     "has": "Screens.POST_PRIORITY_PICKER"
+    },
+    {
+     "from": "Server actions",
+     "to": "File record",
+     "data": "files of the pending message",
+     "kind": "scrive",
+     "cite": "app/actions/remote/post.ts:128",
+     "has": "operator.handleFiles("
+    },
+    {
+     "from": "File record",
+     "to": "Message list",
+     "data": "files of a message",
+     "kind": "legge",
+     "cite": "app/components/post_list/post/index.ts:151",
+     "has": "queryFilesForPost(database, post.id)"
     }
    ],
    "entries": [
@@ -5454,6 +6221,96 @@
     {
      "node": "Channel",
      "what": "the message on the screen"
+    }
+   ]
+  },
+  {
+   "name": "Failed message retry",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Server actions",
+    "Post",
+    "Message list",
+    "REST client",
+    "Mattermost Server",
+    "Local actions"
+   ],
+   "arrows": [
+    {
+     "from": "Server actions",
+     "to": "Post",
+     "data": "message marked as failed",
+     "kind": "scrive",
+     "cite": "app/actions/remote/post.ts:170",
+     "has": "failed: true"
+    },
+    {
+     "from": "Post",
+     "to": "Message list",
+     "data": "message not sent",
+     "kind": "legge",
+     "cite": "app/components/post_list/post/body/failed/index.tsx:48",
+     "has": "retryFailedPost(serverUrl, post)"
+    },
+    {
+     "from": "Message list",
+     "to": "Server actions",
+     "data": "message to send again",
+     "kind": "chiama",
+     "cite": "app/components/post_list/post/body/failed/index.tsx:48",
+     "has": "retryFailedPost(serverUrl, post)"
+    },
+    {
+     "from": "Server actions",
+     "to": "REST client",
+     "data": "message",
+     "kind": "chiama",
+     "cite": "app/actions/remote/post.ts:270",
+     "has": "client.createPost(newPost)"
+    },
+    {
+     "from": "REST client",
+     "to": "Mattermost Server",
+     "data": "message",
+     "kind": "chiama",
+     "cite": "app/client/rest/posts.ts:45",
+     "has": "this.getPostsRoute()"
+    },
+    {
+     "from": "Server actions",
+     "to": "Post",
+     "data": "message with its final id",
+     "kind": "scrive",
+     "cite": "app/actions/remote/post.ts:285",
+     "has": "retryFailedPost - success update"
+    },
+    {
+     "from": "Message list",
+     "to": "Local actions",
+     "data": "message to drop",
+     "kind": "chiama",
+     "cite": "app/components/post_list/post/body/failed/index.tsx:58",
+     "has": "removePost(serverUrl, post)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Message list",
+     "kind": "controllo dell'interfaccia",
+     "what": "Try Again or Delete on a message not sent"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Mattermost Server",
+     "what": "the message in the channel"
+    },
+    {
+     "node": "Post",
+     "what": "the message with its final id, or removed"
     }
    ]
   },
@@ -5506,6 +6363,108 @@
     {
      "node": "Mattermost Server",
      "what": "the command executed"
+    }
+   ]
+  },
+  {
+   "name": "Mention completion",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Message composer",
+    "Server actions",
+    "REST client",
+    "Mattermost Server",
+    "Local actions",
+    "Group"
+   ],
+   "arrows": [
+    {
+     "from": "Message composer",
+     "to": "Server actions",
+     "data": "letters of a person",
+     "kind": "chiama",
+     "cite": "app/components/autocomplete/at_mention/at_mention.tsx:76",
+     "has": "searchUsers(sUrl, term"
+    },
+    {
+     "from": "Server actions",
+     "to": "REST client",
+     "data": "letters of a person",
+     "kind": "chiama",
+     "cite": "app/actions/remote/user.ts:797",
+     "has": "client.autocompleteUsers("
+    },
+    {
+     "from": "REST client",
+     "to": "Mattermost Server",
+     "data": "letters of a person",
+     "kind": "chiama",
+     "cite": "app/client/rest/users.ts:363",
+     "has": "/autocomplete$"
+    },
+    {
+     "from": "Message composer",
+     "to": "Local actions",
+     "data": "letters of a group",
+     "kind": "chiama",
+     "cite": "app/components/autocomplete/at_mention/utils.ts:259",
+     "has": "await searchGroupsByName(serverUrl"
+    },
+    {
+     "from": "Local actions",
+     "to": "Server actions",
+     "data": "letters of a group",
+     "kind": "chiama",
+     "cite": "app/actions/local/group.ts:22",
+     "has": "await fetchGroupsForAutocomplete(serverUrl, name)"
+    },
+    {
+     "from": "Server actions",
+     "to": "REST client",
+     "data": "letters of a group",
+     "kind": "chiama",
+     "cite": "app/actions/remote/groups.ts:25",
+     "has": "client.getGroups({query, includeMemberCount: true})"
+    },
+    {
+     "from": "REST client",
+     "to": "Mattermost Server",
+     "data": "letters of a group",
+     "kind": "chiama",
+     "cite": "app/client/rest/groups.ts:20",
+     "has": "${this.urlVersion}/groups"
+    },
+    {
+     "from": "Server actions",
+     "to": "Group",
+     "data": "groups found",
+     "kind": "scrive",
+     "cite": "app/actions/remote/groups.ts:31",
+     "has": "operator.handleGroups({groups: response, prepareRecordsOnly: fetchOnly})"
+    },
+    {
+     "from": "Group",
+     "to": "Local actions",
+     "data": "groups with that name",
+     "kind": "legge",
+     "cite": "app/actions/local/group.ts:30",
+     "has": "queryGroupsByName(database, name)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Message composer",
+     "kind": "controllo dell'interfaccia",
+     "what": "an at sign and some letters"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Message composer",
+     "what": "the people and the groups to mention"
     }
    ]
   },
@@ -5609,6 +6568,14 @@
      "kind": "chiama",
      "cite": "app/managers/draft_upload_manager/index.ts:192",
      "has": "updateDraftFile("
+    },
+    {
+     "from": "Message composer",
+     "to": "Attachment options",
+     "data": "request of a file",
+     "kind": "attiva",
+     "cite": "app/components/post_draft/quick_actions/attachment_quick_action/index.tsx:52",
+     "has": "openAttachmentOptions({"
     }
    ],
    "entries": [
@@ -5703,7 +6670,8 @@
     "Server actions",
     "REST client",
     "Mattermost Server",
-    "Scheduled post"
+    "Scheduled post",
+    "Draft options"
    ],
    "arrows": [
     {
@@ -5761,6 +6729,14 @@
      "kind": "chiama",
      "cite": "app/screens/reschedule_draft/reschedule_draft.tsx:122",
      "has": "updateScheduledPost("
+    },
+    {
+     "from": "Draft options",
+     "to": "Change Schedule",
+     "data": "scheduled message whose time changes",
+     "kind": "attiva",
+     "cite": "app/components/draft_scheduled_post/draft_scheduled_post_actions/rescheduled_draft.tsx:39",
+     "has": "Screens.RESCHEDULE_DRAFT"
     }
    ],
    "entries": [
@@ -5779,6 +6755,218 @@
     {
      "node": "Scheduled post",
      "what": "the message waiting for its time"
+    }
+   ]
+  },
+  {
+   "name": "Draft or scheduled message sent now",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Drafts",
+    "Message composer",
+    "Server actions",
+    "REST client",
+    "Mattermost Server",
+    "Local actions",
+    "Draft",
+    "Scheduled post"
+   ],
+   "entries": [
+    {
+     "node": "Drafts",
+     "kind": "controllo dell'interfaccia",
+     "what": "Send of a draft or of a scheduled message, confirmed"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Mattermost Server",
+     "what": "the message in the channel"
+    },
+    {
+     "node": "Draft",
+     "what": "the draft removed"
+    },
+    {
+     "node": "Scheduled post",
+     "what": "the scheduled message removed"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Drafts",
+     "to": "Message composer",
+     "data": "text, files and priority",
+     "kind": "usa",
+     "cite": "app/components/draft_scheduled_post/draft_scheduled_post_actions/send_draft/send_draft.tsx:139",
+     "has": "useHandleSendMessage({"
+    },
+    {
+     "from": "Message composer",
+     "to": "Server actions",
+     "data": "message and its files",
+     "kind": "chiama",
+     "cite": "app/hooks/handle_send_message.ts:176",
+     "has": "createPost(serverUrl"
+    },
+    {
+     "from": "Server actions",
+     "to": "REST client",
+     "data": "message",
+     "kind": "chiama",
+     "cite": "app/actions/remote/post.ts:156",
+     "has": "client.createPost("
+    },
+    {
+     "from": "REST client",
+     "to": "Mattermost Server",
+     "data": "message",
+     "kind": "chiama",
+     "cite": "app/client/rest/posts.ts:45",
+     "has": "getPostsRoute()"
+    },
+    {
+     "from": "Drafts",
+     "to": "Local actions",
+     "data": "draft to remove",
+     "kind": "chiama",
+     "cite": "app/components/draft_scheduled_post/draft_scheduled_post_actions/send_draft/send_draft.tsx:106",
+     "has": "removeDraft(serverUrl, channelId, rootId)"
+    },
+    {
+     "from": "Local actions",
+     "to": "Draft",
+     "data": "removal of the draft",
+     "kind": "scrive",
+     "cite": "app/actions/local/draft.ts:222",
+     "has": "await draft.destroyPermanently()"
+    },
+    {
+     "from": "Drafts",
+     "to": "Server actions",
+     "data": "scheduled message to remove",
+     "kind": "chiama",
+     "cite": "app/components/draft_scheduled_post/draft_scheduled_post_actions/send_draft/send_draft.tsx:110",
+     "has": "await deleteScheduledPost(serverUrl, postId)"
+    },
+    {
+     "from": "Server actions",
+     "to": "REST client",
+     "data": "scheduled message to remove",
+     "kind": "chiama",
+     "cite": "app/actions/remote/scheduled_post.ts:120",
+     "has": "client.deleteScheduledPost("
+    },
+    {
+     "from": "REST client",
+     "to": "Mattermost Server",
+     "data": "scheduled message to remove",
+     "kind": "chiama",
+     "cite": "app/client/rest/scheduled_post.ts:60",
+     "has": "${this.getScheduledPostRoute()}/${scheduledPostId}"
+    },
+    {
+     "from": "Server actions",
+     "to": "Scheduled post",
+     "data": "removal of the scheduled message",
+     "kind": "scrive",
+     "cite": "app/actions/remote/scheduled_post.ts:124",
+     "has": "SCHEDULED_POSTS.DELETE_SCHEDULED_POST"
+    }
+   ]
+  },
+  {
+   "name": "Draft and scheduled message removal",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Drafts",
+    "Draft options",
+    "Local actions",
+    "Draft",
+    "Server actions",
+    "REST client",
+    "Mattermost Server",
+    "Scheduled post"
+   ],
+   "arrows": [
+    {
+     "from": "Drafts",
+     "to": "Draft options",
+     "data": "draft or scheduled message",
+     "kind": "attiva",
+     "cite": "app/components/draft_scheduled_post/draft_scheduled_post.tsx:102",
+     "has": "Screens.DRAFT_SCHEDULED_POST_OPTIONS"
+    },
+    {
+     "from": "Draft options",
+     "to": "Local actions",
+     "data": "draft to remove",
+     "kind": "chiama",
+     "cite": "app/utils/draft/index.ts:211",
+     "has": "removeDraft(serverUrl, channelId, rootId)"
+    },
+    {
+     "from": "Local actions",
+     "to": "Draft",
+     "data": "removal of the draft",
+     "kind": "scrive",
+     "cite": "app/actions/local/draft.ts:222",
+     "has": "await draft.destroyPermanently()"
+    },
+    {
+     "from": "Draft options",
+     "to": "Server actions",
+     "data": "scheduled message to remove",
+     "kind": "chiama",
+     "cite": "app/utils/scheduled_post/index.ts:32",
+     "has": "await deleteScheduledPost(serverUrl, scheduledPostId)"
+    },
+    {
+     "from": "Server actions",
+     "to": "REST client",
+     "data": "scheduled message to remove",
+     "kind": "chiama",
+     "cite": "app/actions/remote/scheduled_post.ts:120",
+     "has": "client.deleteScheduledPost("
+    },
+    {
+     "from": "REST client",
+     "to": "Mattermost Server",
+     "data": "scheduled message to remove",
+     "kind": "chiama",
+     "cite": "app/client/rest/scheduled_post.ts:60",
+     "has": "${this.getScheduledPostRoute()}/${scheduledPostId}"
+    },
+    {
+     "from": "Server actions",
+     "to": "Scheduled post",
+     "data": "removal of the scheduled message",
+     "kind": "scrive",
+     "cite": "app/actions/remote/scheduled_post.ts:124",
+     "has": "SCHEDULED_POSTS.DELETE_SCHEDULED_POST"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Draft options",
+     "kind": "controllo dell'interfaccia",
+     "what": "Delete, confirmed"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Draft",
+     "what": "the draft removed"
+    },
+    {
+     "node": "Scheduled post",
+     "what": "the scheduled message removed"
     }
    ]
   },
@@ -5862,7 +7050,10 @@
     "Editing Message",
     "Server actions",
     "REST client",
-    "Mattermost Server"
+    "Mattermost Server",
+    "Message options",
+    "Local actions",
+    "Post"
    ],
    "arrows": [
     {
@@ -5888,9 +7079,46 @@
      "kind": "chiama",
      "cite": "app/client/rest/posts.ts:73",
      "has": "getPostRoute(postId)"
+    },
+    {
+     "from": "Message options",
+     "to": "Server actions",
+     "data": "message to delete",
+     "kind": "chiama",
+     "cite": "app/screens/post_options/options/delete_post_option.tsx:73",
+     "has": "deleteAction(serverUrl"
+    },
+    {
+     "from": "Server actions",
+     "to": "REST client",
+     "data": "burn-on-read message to burn now",
+     "kind": "chiama",
+     "cite": "app/actions/remote/post.ts:1103",
+     "has": "client.burnPostNow("
+    },
+    {
+     "from": "Server actions",
+     "to": "Local actions",
+     "data": "message to remove from the device",
+     "kind": "chiama",
+     "cite": "app/actions/remote/post.ts:1087",
+     "has": "removePost(serverUrl, postToDelete)"
+    },
+    {
+     "from": "Local actions",
+     "to": "Post",
+     "data": "removal of the message",
+     "kind": "scrive",
+     "cite": "app/actions/local/post.ts:146",
+     "has": "export async function removePost("
     }
    ],
    "entries": [
+    {
+     "node": "Message options",
+     "kind": "controllo dell'interfaccia",
+     "what": "Delete, confirmed"
+    },
     {
      "node": "Editing Message",
      "kind": "controllo dell'interfaccia",
@@ -5917,7 +7145,8 @@
     "Server actions",
     "REST client",
     "Mattermost Server",
-    "Reaction"
+    "Reaction",
+    "Reactions"
    ],
    "arrows": [
     {
@@ -5967,6 +7196,54 @@
      "kind": "scrive",
      "cite": "app/actions/remote/reactions.ts:77",
      "has": "handleReactions"
+    },
+    {
+     "from": "Message list",
+     "to": "Reactions",
+     "data": "message whose reactions are asked",
+     "kind": "attiva",
+     "cite": "app/components/post_list/post/body/reactions/reactions.tsx:127",
+     "has": "Screens.REACTIONS"
+    },
+    {
+     "from": "Reaction",
+     "to": "Reactions",
+     "data": "reactions of the message",
+     "kind": "legge",
+     "cite": "app/screens/reactions/index.ts:29",
+     "has": "observeReactionsForPost(database, postId)"
+    },
+    {
+     "from": "Message list",
+     "to": "Server actions",
+     "data": "emoji to remove",
+     "kind": "chiama",
+     "cite": "app/components/post_list/post/body/reactions/reactions.tsx:111",
+     "has": "await removeReaction("
+    },
+    {
+     "from": "Server actions",
+     "to": "REST client",
+     "data": "emoji to remove",
+     "kind": "chiama",
+     "cite": "app/actions/remote/reactions.ts:119",
+     "has": "client.removeReaction("
+    },
+    {
+     "from": "REST client",
+     "to": "Mattermost Server",
+     "data": "emoji to remove",
+     "kind": "chiama",
+     "cite": "app/client/rest/posts.ts:183",
+     "has": "/reactions/${emojiName}`"
+    },
+    {
+     "from": "Server actions",
+     "to": "Reaction",
+     "data": "removal of the reaction",
+     "kind": "scrive",
+     "cite": "app/actions/remote/reactions.ts:126",
+     "has": "reaction[0].destroyPermanently()"
     }
    ],
    "entries": [
@@ -6067,6 +7344,201 @@
    ]
   },
   {
+   "name": "Message saving",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Message options",
+    "Server actions",
+    "REST client",
+    "Mattermost Server",
+    "Preference"
+   ],
+   "arrows": [
+    {
+     "from": "Message options",
+     "to": "Server actions",
+     "data": "message to save or not",
+     "kind": "chiama",
+     "cite": "app/components/common_post_options/save_option.tsx:34",
+     "has": "await remoteAction(serverUrl, postId)"
+    },
+    {
+     "from": "Server actions",
+     "to": "REST client",
+     "data": "preference of the saved message",
+     "kind": "chiama",
+     "cite": "app/actions/remote/preference.ts:105",
+     "has": "client.savePreferences(userId, c"
+    },
+    {
+     "from": "REST client",
+     "to": "Mattermost Server",
+     "data": "preference of the saved message",
+     "kind": "chiama",
+     "cite": "app/client/rest/preferences.ts:15",
+     "has": "this.getPreferencesRoute(userId)"
+    },
+    {
+     "from": "Server actions",
+     "to": "Preference",
+     "data": "preference of the saved message",
+     "kind": "scrive",
+     "cite": "app/actions/remote/preference.ts:106",
+     "has": "operator.handlePreferences({"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Message options",
+     "kind": "controllo dell'interfaccia",
+     "what": "Save or Unsave"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Preference",
+     "what": "the message among the saved ones"
+    }
+   ]
+  },
+  {
+   "name": "Code block view",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Message list",
+    "Code, formula and table views"
+   ],
+   "arrows": [
+    {
+     "from": "Message list",
+     "to": "Code, formula and table views",
+     "data": "code and its language",
+     "kind": "attiva",
+     "cite": "app/components/markdown/markdown_code_block/index.tsx:110",
+     "has": "navigateToScreen(Screens.CODE"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Message list",
+     "kind": "controllo dell'interfaccia",
+     "what": "press on a code block"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Code, formula and table views",
+     "what": "the whole code is shown on its own screen"
+    }
+   ]
+  },
+  {
+   "name": "Unread marking",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Message options",
+    "Server actions",
+    "REST client",
+    "Mattermost Server",
+    "Threads",
+    "Thread options",
+    "Thread record"
+   ],
+   "arrows": [
+    {
+     "from": "Message options",
+     "to": "Server actions",
+     "data": "message of a channel",
+     "kind": "chiama",
+     "cite": "app/screens/post_options/options/mark_unread_option/mark_unread_option.tsx:40",
+     "has": "markPostAsUnread(serverUrl, post.id)"
+    },
+    {
+     "from": "Server actions",
+     "to": "REST client",
+     "data": "message of a channel",
+     "kind": "chiama",
+     "cite": "app/actions/remote/post.ts:1121",
+     "has": "client.markPostAsUnread(userId, postId)"
+    },
+    {
+     "from": "REST client",
+     "to": "Mattermost Server",
+     "data": "message of a channel",
+     "kind": "chiama",
+     "cite": "app/client/rest/posts.ts:155",
+     "has": "/set_unread"
+    },
+    {
+     "from": "Threads",
+     "to": "Thread options",
+     "data": "thread",
+     "kind": "attiva",
+     "cite": "app/screens/global_threads/threads_list/thread/thread.tsx:156",
+     "has": "Screens.THREAD_OPTIONS"
+    },
+    {
+     "from": "Thread options",
+     "to": "Server actions",
+     "data": "thread",
+     "kind": "chiama",
+     "cite": "app/screens/thread_options/options/mark_as_unread_option.tsx:38",
+     "has": "markThreadAsUnread(serverUrl"
+    },
+    {
+     "from": "Server actions",
+     "to": "REST client",
+     "data": "thread",
+     "kind": "chiama",
+     "cite": "app/actions/remote/thread.ts:175",
+     "has": "client.markThreadAsUnread('me'"
+    },
+    {
+     "from": "REST client",
+     "to": "Mattermost Server",
+     "data": "thread",
+     "kind": "chiama",
+     "cite": "app/client/rest/threads.ts:67",
+     "has": "/set_unread/"
+    },
+    {
+     "from": "Server actions",
+     "to": "Thread record",
+     "data": "unread replies of the thread",
+     "kind": "scrive",
+     "cite": "app/actions/remote/thread.ts:181",
+     "has": "await updateThread(serverUrl, threadId, {"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Message options",
+     "kind": "controllo dell'interfaccia",
+     "what": "Mark as Unread"
+    },
+    {
+     "node": "Thread options",
+     "kind": "controllo dell'interfaccia",
+     "what": "Mark as Unread"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Mattermost Server",
+     "what": "the channel or the thread unread from that message"
+    }
+   ]
+  },
+  {
    "name": "Saved messages list",
    "area": "funzioni principali",
    "types": [
@@ -6111,6 +7583,14 @@
      "kind": "scrive",
      "cite": "app/actions/remote/post.ts:1297",
      "has": "fetchSavedPosts"
+    },
+    {
+     "from": "Post",
+     "to": "Saved Messages",
+     "data": "saved messages",
+     "kind": "legge",
+     "cite": "app/screens/home/saved_messages/index.ts:53",
+     "has": "queryPostsById(database, ids"
     }
    ],
    "entries": [
@@ -6172,6 +7652,14 @@
      "kind": "scrive",
      "cite": "app/actions/remote/search.ts:108",
      "has": "handlePosts"
+    },
+    {
+     "from": "Post",
+     "to": "Recent Mentions",
+     "data": "messages found",
+     "kind": "legge",
+     "cite": "app/screens/home/recent_mentions/index.ts:32",
+     "has": "queryPostsById(database, recentMentions"
     }
    ],
    "entries": [
@@ -6283,6 +7771,67 @@
    ]
   },
   {
+   "name": "Channel files list",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Channel info",
+    "Files",
+    "Server actions",
+    "REST client",
+    "Mattermost Server"
+   ],
+   "arrows": [
+    {
+     "from": "Channel info",
+     "to": "Files",
+     "data": "channel",
+     "kind": "attiva",
+     "cite": "app/screens/channel_info/options/channel_files/channel_files.tsx:24",
+     "has": "Screens.CHANNEL_FILES"
+    },
+    {
+     "from": "Files",
+     "to": "Server actions",
+     "data": "channel, words and kind of file",
+     "kind": "chiama",
+     "cite": "app/screens/channel_files/channel_files.tsx:96",
+     "has": "await searchFiles(serverUrl"
+    },
+    {
+     "from": "Server actions",
+     "to": "REST client",
+     "data": "words for files",
+     "kind": "chiama",
+     "cite": "app/actions/remote/search.ts:148",
+     "has": "client.searchFiles("
+    },
+    {
+     "from": "REST client",
+     "to": "Mattermost Server",
+     "data": "search of files",
+     "kind": "chiama",
+     "cite": "app/client/rest/files.ts:104",
+     "has": "/files/search"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Channel info",
+     "kind": "controllo dell'interfaccia",
+     "what": "Files"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Files",
+     "what": "the files of the channel"
+    }
+   ]
+  },
+  {
    "name": "Thread reading",
    "area": "funzioni principali",
    "types": [
@@ -6296,7 +7845,9 @@
     "REST client",
     "Mattermost Server",
     "Thread record",
-    "Post"
+    "Post",
+    "Push notifications",
+    "Native utilities"
    ],
    "arrows": [
     {
@@ -6370,6 +7921,22 @@
      "kind": "chiama",
      "cite": "app/client/rest/threads.ts:59",
      "has": "/read/"
+    },
+    {
+     "from": "Server actions",
+     "to": "Push notifications",
+     "data": "thread whose notifications are removed",
+     "kind": "chiama",
+     "cite": "app/actions/remote/thread.ts:150",
+     "has": "PushNotifications.removeThreadNotifications("
+    },
+    {
+     "from": "Push notifications",
+     "to": "Native utilities",
+     "data": "thread whose notifications are removed",
+     "kind": "chiama",
+     "cite": "app/init/push_notifications.ts:367",
+     "has": "RNUtils.removeThreadNotifications("
     }
    ],
    "entries": [
@@ -6402,7 +7969,8 @@
     "Server actions",
     "REST client",
     "Mattermost Server",
-    "Thread record"
+    "Thread record",
+    "Local actions"
    ],
    "arrows": [
     {
@@ -6444,6 +8012,46 @@
      "kind": "legge",
      "cite": "app/screens/global_threads/threads_list/index.ts:34",
      "has": "queryThreadsInTeam("
+    },
+    {
+     "from": "Threads",
+     "to": "Server actions",
+     "data": "team whose threads are all read",
+     "kind": "chiama",
+     "cite": "app/screens/global_threads/threads_list/header/index.tsx:73",
+     "has": "updateTeamThreadsAsRead(serverUrl, teamId)"
+    },
+    {
+     "from": "Server actions",
+     "to": "REST client",
+     "data": "team whose threads are all read",
+     "kind": "chiama",
+     "cite": "app/actions/remote/thread.ts:112",
+     "has": "client.updateTeamThreadsAsRead("
+    },
+    {
+     "from": "REST client",
+     "to": "Mattermost Server",
+     "data": "team whose threads are all read",
+     "kind": "chiama",
+     "cite": "app/client/rest/threads.ts:75",
+     "has": "/read`"
+    },
+    {
+     "from": "Server actions",
+     "to": "Local actions",
+     "data": "threads read",
+     "kind": "chiama",
+     "cite": "app/actions/remote/thread.ts:115",
+     "has": "await markTeamThreadsAsRead(serverUrl, teamId)"
+    },
+    {
+     "from": "Local actions",
+     "to": "Thread record",
+     "data": "threads read",
+     "kind": "scrive",
+     "cite": "app/actions/local/thread.ts:254",
+     "has": "batchRecords(models, 'markTeamThreadsAsRead')"
     }
    ],
    "entries": [
@@ -6451,6 +8059,11 @@
      "node": "Threads",
      "kind": "controllo dell'interfaccia",
      "what": "Threads in the channel list"
+    },
+    {
+     "node": "Threads",
+     "kind": "controllo dell'interfaccia",
+     "what": "Mark all threads as read, confirmed"
     }
    ],
    "effects": [
@@ -6642,6 +8255,80 @@
    ]
   },
   {
+   "name": "Channel details change",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Channel Settings",
+    "New channel",
+    "Server actions",
+    "REST client",
+    "Mattermost Server",
+    "Channel record"
+   ],
+   "entries": [
+    {
+     "node": "New channel",
+     "kind": "controllo dell'interfaccia",
+     "what": "Save of the name, the purpose or the header of a channel"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Mattermost Server",
+     "what": "the channel changed for everyone"
+    },
+    {
+     "node": "Channel record",
+     "what": "the new details"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Channel Settings",
+     "to": "New channel",
+     "data": "channel to change",
+     "kind": "attiva",
+     "cite": "app/screens/channel_settings/channel_info.tsx:23",
+     "has": "Screens.CREATE_OR_EDIT_CHANNEL"
+    },
+    {
+     "from": "New channel",
+     "to": "Server actions",
+     "data": "name, purpose and header",
+     "kind": "chiama",
+     "cite": "app/screens/create_or_edit_channel/create_or_edit_channel.tsx:247",
+     "has": "await handlePatchChannel("
+    },
+    {
+     "from": "Server actions",
+     "to": "REST client",
+     "data": "name, purpose and header",
+     "kind": "chiama",
+     "cite": "app/actions/remote/channel.ts:272",
+     "has": "client.patchChannel("
+    },
+    {
+     "from": "REST client",
+     "to": "Mattermost Server",
+     "data": "name, purpose and header",
+     "kind": "chiama",
+     "cite": "app/client/rest/channels.ts:170",
+     "has": "/patch`"
+    },
+    {
+     "from": "Server actions",
+     "to": "Channel record",
+     "data": "name, purpose and header",
+     "kind": "scrive",
+     "cite": "app/actions/remote/channel.ts:299",
+     "has": "batchRecords(models, 'patchChannel')"
+    }
+   ]
+  },
+  {
    "name": "Direct message start",
    "area": "funzioni principali",
    "types": [
@@ -6785,6 +8472,100 @@
    ]
   },
   {
+   "name": "Channel member role change and removal",
+   "area": "amministrazione",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Channel info",
+    "Members",
+    "User profile",
+    "Server actions",
+    "REST client",
+    "Mattermost Server"
+   ],
+   "arrows": [
+    {
+     "from": "Channel info",
+     "to": "Members",
+     "data": "channel",
+     "kind": "attiva",
+     "cite": "app/screens/channel_info/options/members/members.tsx:23",
+     "has": "Screens.MANAGE_CHANNEL_MEMBERS"
+    },
+    {
+     "from": "Members",
+     "to": "User profile",
+     "data": "member",
+     "kind": "attiva",
+     "cite": "app/screens/manage_channel_members/manage_channel_members.tsx:137",
+     "has": "location: USER_PROFILE"
+    },
+    {
+     "from": "User profile",
+     "to": "Server actions",
+     "data": "member and role",
+     "kind": "chiama",
+     "cite": "app/components/channel_actions/manage_members_label/manage_members_label.tsx:92",
+     "has": "await updateChannelMemberSchemeRoles("
+    },
+    {
+     "from": "Server actions",
+     "to": "REST client",
+     "data": "member and role",
+     "kind": "chiama",
+     "cite": "app/actions/remote/channel.ts:116",
+     "has": "client.updateChannelMemberSchemeRoles("
+    },
+    {
+     "from": "REST client",
+     "to": "Mattermost Server",
+     "data": "member and role",
+     "kind": "chiama",
+     "cite": "app/client/rest/channels.ts:435",
+     "has": "/schemeRoles"
+    },
+    {
+     "from": "User profile",
+     "to": "Server actions",
+     "data": "member to remove",
+     "kind": "chiama",
+     "cite": "app/components/channel_actions/manage_members_label/manage_members_label.tsx:65",
+     "has": "removeMemberFromChannel(serverUrl"
+    },
+    {
+     "from": "Server actions",
+     "to": "REST client",
+     "data": "member to remove",
+     "kind": "chiama",
+     "cite": "app/actions/remote/channel.ts:73",
+     "has": "client.removeFromChannel(userId, channelId)"
+    },
+    {
+     "from": "REST client",
+     "to": "Mattermost Server",
+     "data": "member to remove",
+     "kind": "chiama",
+     "cite": "app/client/rest/channels.ts:347",
+     "has": "this.getChannelMemberRoute(channelId, userId)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "User profile",
+     "kind": "controllo dell'interfaccia",
+     "what": "Make Channel Admin, Make Channel Member or Remove From Channel"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Mattermost Server",
+     "what": "the role changed or the person out of the channel"
+    }
+   ]
+  },
+  {
    "name": "Channel leaving",
    "area": "funzioni principali",
    "types": [
@@ -6794,7 +8575,8 @@
     "Channel info",
     "Server actions",
     "REST client",
-    "Mattermost Server"
+    "Mattermost Server",
+    "Preference"
    ],
    "arrows": [
     {
@@ -6820,6 +8602,38 @@
      "kind": "chiama",
      "cite": "app/client/rest/channels.ts:347",
      "has": "getChannelMemberRoute"
+    },
+    {
+     "from": "Channel info",
+     "to": "Server actions",
+     "data": "direct or group conversation to hide",
+     "kind": "chiama",
+     "cite": "app/components/channel_actions/leave_channel_label/leave_channel_label.tsx:94",
+     "has": "setDirectChannelVisible(serverUrl, channelId, false)"
+    },
+    {
+     "from": "Server actions",
+     "to": "REST client",
+     "data": "preference that hides the conversation",
+     "kind": "chiama",
+     "cite": "app/actions/remote/preference.ts:105",
+     "has": "client.savePreferences("
+    },
+    {
+     "from": "REST client",
+     "to": "Mattermost Server",
+     "data": "preference that hides the conversation",
+     "kind": "chiama",
+     "cite": "app/client/rest/preferences.ts:15",
+     "has": "`${this.getPreferencesRoute(userId)}`"
+    },
+    {
+     "from": "Server actions",
+     "to": "Preference",
+     "data": "preference that hides the conversation",
+     "kind": "scrive",
+     "cite": "app/actions/remote/preference.ts:106",
+     "has": "operator.handlePreferences({"
     }
    ],
    "entries": [
@@ -6827,6 +8641,11 @@
      "node": "Channel info",
      "kind": "controllo dell'interfaccia",
      "what": "Leave channel"
+    },
+    {
+     "node": "Channel info",
+     "kind": "controllo dell'interfaccia",
+     "what": "Close of a direct or group conversation, confirmed"
     }
    ],
    "effects": [
@@ -6903,6 +8722,84 @@
    ]
   },
   {
+   "name": "Favourite channel",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Channel info",
+    "Server actions",
+    "Channel category",
+    "REST client",
+    "Mattermost Server",
+    "Local actions"
+   ],
+   "entries": [
+    {
+     "node": "Channel info",
+     "kind": "controllo dell'interfaccia",
+     "what": "Favorite or Favorited"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Mattermost Server",
+     "what": "the channel moved between the categories of the user"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Channel info",
+     "to": "Server actions",
+     "data": "channel",
+     "kind": "chiama",
+     "cite": "app/components/channel_actions/favorite_box/favorite_box.tsx:29",
+     "has": "toggleFavoriteChannel(serverUrl"
+    },
+    {
+     "from": "Channel category",
+     "to": "Server actions",
+     "data": "categories of the team",
+     "kind": "legge",
+     "cite": "app/actions/remote/category.ts:154",
+     "has": "queryCategoriesByTeamIds(database, [teamId])"
+    },
+    {
+     "from": "Server actions",
+     "to": "REST client",
+     "data": "the two categories with their channels",
+     "kind": "chiama",
+     "cite": "app/actions/remote/category.ts:184",
+     "has": "client.updateChannelCategories("
+    },
+    {
+     "from": "REST client",
+     "to": "Mattermost Server",
+     "data": "the two categories with their channels",
+     "kind": "chiama",
+     "cite": "app/client/rest/categories.ts:35",
+     "has": "this.getCategoriesRoute(userId, teamId)"
+    },
+    {
+     "from": "Server actions",
+     "to": "Local actions",
+     "data": "categories read again",
+     "kind": "chiama",
+     "cite": "app/actions/remote/category.ts:42",
+     "has": "storeCategories(serverUrl, categories, prune)"
+    },
+    {
+     "from": "Local actions",
+     "to": "Channel category",
+     "data": "categories read again",
+     "kind": "scrive",
+     "cite": "app/actions/local/category.ts:37",
+     "has": "prepareCategoriesAndCategoriesChannels(operator"
+    }
+   ]
+  },
+  {
    "name": "Channel archiving",
    "area": "amministrazione",
    "types": [
@@ -6912,7 +8809,9 @@
     "Channel Settings",
     "Server actions",
     "REST client",
-    "Mattermost Server"
+    "Mattermost Server",
+    "Local actions",
+    "Channel record"
    ],
    "arrows": [
     {
@@ -6938,6 +8837,54 @@
      "kind": "chiama",
      "cite": "app/client/rest/channels.ts:138",
      "has": "getChannelRoute(channelId)"
+    },
+    {
+     "from": "Server actions",
+     "to": "Local actions",
+     "data": "date of the archiving",
+     "kind": "chiama",
+     "cite": "app/actions/remote/channel.ts:1409",
+     "has": "setChannelDeleteAt(serverUrl, channelId, Date.now())"
+    },
+    {
+     "from": "Channel Settings",
+     "to": "Server actions",
+     "data": "channel to restore",
+     "kind": "chiama",
+     "cite": "app/screens/channel_settings/archive/archive.tsx:132",
+     "has": "unarchiveChannel(serverUrl, channelId)"
+    },
+    {
+     "from": "Server actions",
+     "to": "REST client",
+     "data": "channel to restore",
+     "kind": "chiama",
+     "cite": "app/actions/remote/channel.ts:1433",
+     "has": "client.unarchiveChannel(channelId)"
+    },
+    {
+     "from": "REST client",
+     "to": "Mattermost Server",
+     "data": "channel to restore",
+     "kind": "chiama",
+     "cite": "app/client/rest/channels.ts:145",
+     "has": "/restore`"
+    },
+    {
+     "from": "Server actions",
+     "to": "Local actions",
+     "data": "removal of the date of the archiving",
+     "kind": "chiama",
+     "cite": "app/actions/remote/channel.ts:1434",
+     "has": "setChannelDeleteAt(serverUrl, channelId, 0)"
+    },
+    {
+     "from": "Local actions",
+     "to": "Channel record",
+     "data": "date of the archiving",
+     "kind": "scrive",
+     "cite": "app/actions/local/channel.ts:158",
+     "has": "batchRecords([model], 'setChannelDeleteAt')"
     }
    ],
    "entries": [
@@ -6945,12 +8892,82 @@
      "node": "Channel Settings",
      "kind": "controllo dell'interfaccia",
      "what": "Archive channel"
+    },
+    {
+     "node": "Channel Settings",
+     "kind": "controllo dell'interfaccia",
+     "what": "Unarchive channel, confirmed"
     }
    ],
    "effects": [
     {
      "node": "Mattermost Server",
      "what": "the channel archived"
+    }
+   ]
+  },
+  {
+   "name": "Channel conversion to private",
+   "area": "amministrazione",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Channel Settings",
+    "Server actions",
+    "REST client",
+    "Mattermost Server",
+    "Channel record"
+   ],
+   "entries": [
+    {
+     "node": "Channel Settings",
+     "kind": "controllo dell'interfaccia",
+     "what": "Convert to private channel, confirmed"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Mattermost Server",
+     "what": "the channel made private"
+    },
+    {
+     "node": "Channel record",
+     "what": "the new type"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Channel Settings",
+     "to": "Server actions",
+     "data": "channel to convert",
+     "kind": "chiama",
+     "cite": "app/screens/channel_settings/convert_private.tsx:57",
+     "has": "await convertChannelToPrivate("
+    },
+    {
+     "from": "Server actions",
+     "to": "REST client",
+     "data": "channel to convert",
+     "kind": "chiama",
+     "cite": "app/actions/remote/channel.ts:1454",
+     "has": "client.convertChannelToPrivate("
+    },
+    {
+     "from": "REST client",
+     "to": "Mattermost Server",
+     "data": "channel to convert",
+     "kind": "chiama",
+     "cite": "app/client/rest/channels.ts:163",
+     "has": "/privacy`"
+    },
+    {
+     "from": "Server actions",
+     "to": "Channel record",
+     "data": "type of the channel",
+     "kind": "scrive",
+     "cite": "app/actions/remote/channel.ts:1459",
+     "has": "'convertChannelToPrivate')"
     }
    ]
   },
@@ -7042,6 +9059,30 @@
      "kind": "chiama",
      "cite": "app/client/rest/channels.ts:273",
      "has": "/invite"
+    },
+    {
+     "from": "Share with connected workspaces",
+     "to": "Server actions",
+     "data": "workspace to remove",
+     "kind": "chiama",
+     "cite": "app/screens/channel_share/channel_share.tsx:201",
+     "has": "await unshareChannelFromRemote("
+    },
+    {
+     "from": "Server actions",
+     "to": "REST client",
+     "data": "workspace to remove",
+     "kind": "chiama",
+     "cite": "app/actions/remote/channel.ts:1143",
+     "has": "client.unshareChannelFromRemote("
+    },
+    {
+     "from": "REST client",
+     "to": "Mattermost Server",
+     "data": "workspace to remove",
+     "kind": "chiama",
+     "cite": "app/client/rest/channels.ts:280",
+     "has": "/uninvite`"
     }
    ],
    "entries": [
@@ -7055,6 +9096,264 @@
     {
      "node": "Mattermost Server",
      "what": "the channel shared"
+    }
+   ]
+  },
+  {
+   "name": "Channel translation",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Channel Settings",
+    "Configuration",
+    "Server actions",
+    "REST client",
+    "Channel info",
+    "Mattermost Server",
+    "Channel record",
+    "Post",
+    "Show Translation",
+    "Message options"
+   ],
+   "arrows": [
+    {
+     "from": "Channel Settings",
+     "to": "Configuration",
+     "data": "channel",
+     "kind": "attiva",
+     "cite": "app/screens/channel_settings/channel_configuration_option.tsx:22",
+     "has": "Screens.CHANNEL_CONFIGURATION"
+    },
+    {
+     "from": "Configuration",
+     "to": "Server actions",
+     "data": "translation on or off for the channel",
+     "kind": "chiama",
+     "cite": "app/screens/channel_configuration/channel_autotranslation/channel_autotranslation.tsx:27",
+     "has": "await setChannelAutotranslation("
+    },
+    {
+     "from": "Server actions",
+     "to": "REST client",
+     "data": "translation on or off for the channel",
+     "kind": "chiama",
+     "cite": "app/actions/remote/channel.ts:1306",
+     "has": "client.setChannelAutotranslation("
+    },
+    {
+     "from": "Channel info",
+     "to": "Server actions",
+     "data": "translation on or off for the user",
+     "kind": "chiama",
+     "cite": "app/screens/channel_info/options/my_autotranslation/my_autotranslation.tsx:68",
+     "has": "await setMyChannelAutotranslation("
+    },
+    {
+     "from": "Server actions",
+     "to": "REST client",
+     "data": "translation on or off for the user",
+     "kind": "chiama",
+     "cite": "app/actions/remote/channel.ts:1342",
+     "has": "client.setMyChannelAutotranslation("
+    },
+    {
+     "from": "REST client",
+     "to": "Mattermost Server",
+     "data": "translation on or off for the user",
+     "kind": "chiama",
+     "cite": "app/client/rest/channels.ts:188",
+     "has": "this.getChannelMemberRoute(channelId, 'me')}/autotranslation"
+    },
+    {
+     "from": "Server actions",
+     "to": "Channel record",
+     "data": "translation on or off",
+     "kind": "scrive",
+     "cite": "app/actions/remote/channel.ts:1320",
+     "has": "operator.batchRecords(models, 'setChannelAutotranslation')"
+    },
+    {
+     "from": "Post",
+     "to": "Show Translation",
+     "data": "message with its translations",
+     "kind": "legge",
+     "cite": "app/screens/show_translation/index.ts:24",
+     "has": "observePost(database, postId)"
+    },
+    {
+     "from": "Server actions",
+     "to": "Post",
+     "data": "translated messages of the channel",
+     "kind": "scrive",
+     "cite": "app/actions/remote/post.ts:579",
+     "has": "operator.batchRecords(models, 'fetchPosts')"
+    },
+    {
+     "from": "Message options",
+     "to": "Show Translation",
+     "data": "message",
+     "kind": "attiva",
+     "cite": "app/components/common_post_options/show_translation_option.tsx:25",
+     "has": "Screens.SHOW_TRANSLATION"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Configuration",
+     "kind": "controllo dell'interfaccia",
+     "what": "automatic translation of the channel"
+    },
+    {
+     "node": "Channel info",
+     "kind": "controllo dell'interfaccia",
+     "what": "automatic translation for the user"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Show Translation",
+     "what": "the original and the translated text of a message"
+    }
+   ]
+  },
+  {
+   "name": "Channel attributes synchronisation",
+   "area": "amministrazione",
+   "types": [
+    "dati"
+   ],
+   "nodes": [
+    "Mattermost Server",
+    "Live events",
+    "Property",
+    "Server actions",
+    "Channel info"
+   ],
+   "arrows": [
+    {
+     "from": "Mattermost Server",
+     "to": "Live events",
+     "data": "changed attribute values",
+     "kind": "trasferisce",
+     "cite": "app/actions/websocket/event.ts:340",
+     "has": "handlePropertyValuesUpdated(serverUrl, msg)"
+    },
+    {
+     "from": "Live events",
+     "to": "Property",
+     "data": "changed attribute values",
+     "kind": "scrive",
+     "cite": "app/actions/websocket/properties.ts:135",
+     "has": "operator.handlePropertyValues({values"
+    },
+    {
+     "from": "Live events",
+     "to": "Server actions",
+     "data": "server whose attributes are asked",
+     "kind": "chiama",
+     "cite": "app/actions/websocket/index.ts:121",
+     "has": "fetchAccessControlAttributeFields(serverUrl, true)"
+    },
+    {
+     "from": "Server actions",
+     "to": "Property",
+     "data": "attribute fields and values",
+     "kind": "scrive",
+     "cite": "app/actions/remote/classification.ts:98",
+     "has": "await operator.handlePropertyFields({groupId"
+    },
+    {
+     "from": "Property",
+     "to": "Channel info",
+     "data": "attributes of the channel",
+     "kind": "legge",
+     "cite": "app/components/channel_info_attributes/index.ts:32",
+     "has": "observeResolvedChannelAttributes("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Live events",
+     "kind": "messaggio",
+     "what": "a property event"
+    },
+    {
+     "node": "Live events",
+     "kind": "avvio di un processo",
+     "what": "the end of a synchronisation"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Channel info",
+     "what": "the attributes and the classification of the channel"
+    }
+   ]
+  },
+  {
+   "name": "Channel attribute change",
+   "area": "amministrazione",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Channel info",
+    "Server actions",
+    "REST client",
+    "Mattermost Server",
+    "Property"
+   ],
+   "entries": [
+    {
+     "node": "Channel info",
+     "kind": "controllo dell'interfaccia",
+     "what": "a new value of an attribute"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Mattermost Server",
+     "what": "the attribute of the channel changed"
+    },
+    {
+     "node": "Property",
+     "what": "the value on the device"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Channel info",
+     "to": "Server actions",
+     "data": "attribute and value",
+     "kind": "chiama",
+     "cite": "app/components/channel_info_attributes/channel_info_attributes.tsx:253",
+     "has": "setChannelAttributeValue(serverUrl"
+    },
+    {
+     "from": "Server actions",
+     "to": "REST client",
+     "data": "attribute and value",
+     "kind": "chiama",
+     "cite": "app/actions/remote/channel_attributes.ts:68",
+     "has": "client.patchPropertyValues("
+    },
+    {
+     "from": "REST client",
+     "to": "Mattermost Server",
+     "data": "attribute and value",
+     "kind": "chiama",
+     "cite": "app/client/rest/properties.ts:49",
+     "has": "{method: 'patch', body: items"
+    },
+    {
+     "from": "Server actions",
+     "to": "Property",
+     "data": "value of the attribute",
+     "kind": "scrive",
+     "cite": "app/actions/remote/channel_attributes.ts:84",
+     "has": "batchRecords(models, 'setChannelAttributeValue'"
     }
    ]
   },
@@ -7112,6 +9411,54 @@
      "kind": "scrive",
      "cite": "app/actions/remote/channel_bookmark.ts:49",
      "has": "handleChannelBookmark"
+    },
+    {
+     "from": "Add a bookmark",
+     "to": "Server actions",
+     "data": "changed bookmark",
+     "kind": "chiama",
+     "cite": "app/screens/channel_bookmark/index.tsx:129",
+     "has": "await editChannelBookmark("
+    },
+    {
+     "from": "Server actions",
+     "to": "REST client",
+     "data": "changed bookmark",
+     "kind": "chiama",
+     "cite": "app/actions/remote/channel_bookmark.ts:66",
+     "has": "client.updateChannelBookmark("
+    },
+    {
+     "from": "REST client",
+     "to": "Mattermost Server",
+     "data": "changed bookmark",
+     "kind": "chiama",
+     "cite": "app/client/rest/channel_bookmark.ts:44",
+     "has": "this.getChannelBookmarkRoute(channelId, bookmark.id)"
+    },
+    {
+     "from": "Channel",
+     "to": "Server actions",
+     "data": "bookmark to remove",
+     "kind": "chiama",
+     "cite": "app/components/channel_bookmarks/channel_bookmark/bookmark_options.tsx:91",
+     "has": "await deleteChannelBookmark("
+    },
+    {
+     "from": "Server actions",
+     "to": "REST client",
+     "data": "bookmark to remove",
+     "kind": "chiama",
+     "cite": "app/actions/remote/channel_bookmark.ts:89",
+     "has": "client.deleteChannelBookmark("
+    },
+    {
+     "from": "REST client",
+     "to": "Mattermost Server",
+     "data": "bookmark to remove",
+     "kind": "chiama",
+     "cite": "app/client/rest/channel_bookmark.ts:66",
+     "has": "this.getChannelBookmarkRoute(channelId, bookmarkId)"
     }
    ],
    "entries": [
@@ -7119,6 +9466,11 @@
      "node": "Add a bookmark",
      "kind": "controllo dell'interfaccia",
      "what": "Save"
+    },
+    {
+     "node": "Channel",
+     "kind": "controllo dell'interfaccia",
+     "what": "Delete in the options of a bookmark, confirmed"
     }
    ],
    "effects": [
@@ -7200,6 +9552,140 @@
     {
      "node": "Team",
      "what": "the user in the team"
+    }
+   ]
+  },
+  {
+   "name": "Team switch",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Channel list",
+    "Server actions",
+    "Server configuration"
+   ],
+   "entries": [
+    {
+     "node": "Channel list",
+     "kind": "controllo dell'interfaccia",
+     "what": "a team of the sidebar"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Channel list",
+     "what": "the channels of the other team"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Channel list",
+     "to": "Server actions",
+     "data": "team to show",
+     "kind": "chiama",
+     "cite": "app/components/team_sidebar/team_list/team_item/team_item.tsx:71",
+     "has": "handleTeamChange(serverUrl, team.id)"
+    },
+    {
+     "from": "Server actions",
+     "to": "Server configuration",
+     "data": "current team",
+     "kind": "scrive",
+     "cite": "app/actions/remote/team.ts:461",
+     "has": "batchRecords(models, 'handleTeamChange')"
+    },
+    {
+     "from": "Server configuration",
+     "to": "Channel list",
+     "data": "current team",
+     "kind": "legge",
+     "cite": "app/screens/home/channel_list/index.ts:55",
+     "has": "currentTeamId: observeCurrentTeamId(database)"
+    }
+   ]
+  },
+  {
+   "name": "Team leaving",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Channel list",
+    "Interface state",
+    "Server actions",
+    "REST client",
+    "Mattermost Server",
+    "Local actions",
+    "Team"
+   ],
+   "entries": [
+    {
+     "node": "Channel list",
+     "kind": "controllo dell'interfaccia",
+     "what": "Leave team, confirmed"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Mattermost Server",
+     "what": "the user out of the team"
+    },
+    {
+     "node": "Team",
+     "what": "the team removed from the device"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Channel list",
+     "to": "Interface state",
+     "data": "team to leave",
+     "kind": "chiama",
+     "cite": "app/screens/home/channel_list/categories_list/header/team_menu/index.tsx:30",
+     "has": "confirmLeaveTeam("
+    },
+    {
+     "from": "Interface state",
+     "to": "Server actions",
+     "data": "team to leave",
+     "kind": "chiama",
+     "cite": "app/utils/team_menu.ts:34",
+     "has": "removeCurrentUserFromTeam(serverUrl, teamId)"
+    },
+    {
+     "from": "Server actions",
+     "to": "REST client",
+     "data": "end of the membership",
+     "kind": "chiama",
+     "cite": "app/actions/remote/team.ts:411",
+     "has": "client.removeFromTeam("
+    },
+    {
+     "from": "REST client",
+     "to": "Mattermost Server",
+     "data": "end of the membership",
+     "kind": "chiama",
+     "cite": "app/client/rest/teams.ts:175",
+     "has": "this.getTeamMemberRoute(teamId, userId)"
+    },
+    {
+     "from": "Server actions",
+     "to": "Local actions",
+     "data": "team to remove from the device",
+     "kind": "chiama",
+     "cite": "app/actions/remote/team.ts:414",
+     "has": "localRemoveUserFromTeam(serverUrl, teamId)"
+    },
+    {
+     "from": "Local actions",
+     "to": "Team",
+     "data": "removal of the team",
+     "kind": "scrive",
+     "cite": "app/actions/local/team.ts:29",
+     "has": "batchRecords(models, 'removeUserFromTeam')"
     }
    ]
   },
@@ -7293,7 +9779,9 @@
     "File cache",
     "Photo library",
     "PDF viewer",
-    "Secure PDF viewer"
+    "Secure PDF viewer",
+    "Message list",
+    "Native utilities"
    ],
    "arrows": [
     {
@@ -7343,6 +9831,38 @@
      "kind": "usa",
      "cite": "app/screens/pdf_viewer/pdf_viewer.tsx:178",
      "has": "<SecurePdfViewer"
+    },
+    {
+     "from": "Message list",
+     "to": "Server actions",
+     "data": "document to show",
+     "kind": "chiama",
+     "cite": "app/hooks/files.ts:202",
+     "has": "downloadFile(serverUrl, file.id!"
+    },
+    {
+     "from": "Message list",
+     "to": "PDF viewer",
+     "data": "PDF to show",
+     "kind": "attiva",
+     "cite": "app/hooks/files.ts:154",
+     "has": "previewPdf(file, path"
+    },
+    {
+     "from": "File cache",
+     "to": "PDF viewer",
+     "data": "PDF downloaded",
+     "kind": "legge",
+     "cite": "app/screens/pdf_viewer/pdf_viewer.tsx:189",
+     "has": "source={filePath}"
+    },
+    {
+     "from": "Gallery",
+     "to": "Native utilities",
+     "data": "file to save on Android",
+     "kind": "chiama",
+     "cite": "app/screens/gallery/footer/download_with_action/index.tsx:187",
+     "has": "RNUtils.saveFile(path)"
     }
    ],
    "entries": [
@@ -7350,6 +9870,11 @@
      "node": "Gallery",
      "kind": "controllo dell'interfaccia",
      "what": "Download or Share"
+    },
+    {
+     "node": "Message list",
+     "kind": "controllo dell'interfaccia",
+     "what": "tap on a document"
     }
    ],
    "effects": [
@@ -7360,6 +9885,72 @@
     {
      "node": "PDF viewer",
      "what": "the document shown"
+    }
+   ]
+  },
+  {
+   "name": "Public link of a file",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Gallery",
+    "Server actions",
+    "Channel",
+    "REST client",
+    "Mattermost Server"
+   ],
+   "entries": [
+    {
+     "node": "Gallery",
+     "kind": "controllo dell'interfaccia",
+     "what": "Copy public link"
+    },
+    {
+     "node": "Channel",
+     "kind": "controllo dell'interfaccia",
+     "what": "Copy of a file bookmark"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Gallery",
+     "what": "the link in the clipboard"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Gallery",
+     "to": "Server actions",
+     "data": "file",
+     "kind": "chiama",
+     "cite": "app/screens/gallery/footer/copy_public_link/index.tsx:53",
+     "has": "await fetchPublicLink("
+    },
+    {
+     "from": "Channel",
+     "to": "Server actions",
+     "data": "file of a bookmark",
+     "kind": "chiama",
+     "cite": "app/components/channel_bookmarks/channel_bookmark/bookmark_options.tsx:115",
+     "has": "await fetchPublicLink("
+    },
+    {
+     "from": "Server actions",
+     "to": "REST client",
+     "data": "file",
+     "kind": "chiama",
+     "cite": "app/actions/remote/file.ts:70",
+     "has": "getFilePublicLink(fileId)"
+    },
+    {
+     "from": "REST client",
+     "to": "Mattermost Server",
+     "data": "request of the public link",
+     "kind": "chiama",
+     "cite": "app/client/rest/files.ts:58",
+     "has": "/link`"
     }
    ]
   },
@@ -7434,7 +10025,9 @@
     "Message list",
     "Server actions",
     "REST client",
-    "Mattermost Server"
+    "Mattermost Server",
+    "Local actions",
+    "Post"
    ],
    "arrows": [
     {
@@ -7460,6 +10053,46 @@
      "kind": "chiama",
      "cite": "app/client/rest/posts.ts:228",
      "has": "/ack"
+    },
+    {
+     "from": "Server actions",
+     "to": "Local actions",
+     "data": "date of the acknowledgement",
+     "kind": "chiama",
+     "cite": "app/actions/remote/post.ts:1395",
+     "has": "addPostAcknowledgement(serverUrl, postId"
+    },
+    {
+     "from": "Local actions",
+     "to": "Post",
+     "data": "acknowledgement",
+     "kind": "scrive",
+     "cite": "app/actions/local/post.ts:359",
+     "has": "'addPostAcknowledgement')"
+    },
+    {
+     "from": "Message list",
+     "to": "Server actions",
+     "data": "acknowledgement to withdraw",
+     "kind": "chiama",
+     "cite": "app/components/post_list/post/body/acknowledgements/acknowledgements.tsx:98",
+     "has": "unacknowledgePost(serverUrl"
+    },
+    {
+     "from": "Server actions",
+     "to": "REST client",
+     "data": "acknowledgement to withdraw",
+     "kind": "chiama",
+     "cite": "app/actions/remote/post.ts:1410",
+     "has": "client.unacknowledgePost("
+    },
+    {
+     "from": "REST client",
+     "to": "Mattermost Server",
+     "data": "acknowledgement to withdraw",
+     "kind": "chiama",
+     "cite": "app/client/rest/posts.ts:235",
+     "has": "/ack`"
     }
    ],
    "entries": [
@@ -7601,7 +10234,8 @@
     "Deep links",
     "Server actions",
     "Permalink",
-    "Playbook checklist"
+    "Playbook checklist",
+    "iPad"
    ],
    "arrows": [
     {
@@ -7651,6 +10285,14 @@
      "kind": "attiva",
      "cite": "app/utils/deep_link/index.ts:165",
      "has": "goToPlaybookRun("
+    },
+    {
+     "from": "iPad",
+     "to": "Deep links",
+     "data": "address",
+     "kind": "attiva",
+     "cite": "ios/Mattermost/Info.plist:34",
+     "has": "<string>mattermost</string>"
     }
    ],
    "entries": [
@@ -7676,6 +10318,112 @@
    ]
   },
   {
+   "name": "Message shown at its link",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Permalink",
+    "Server actions",
+    "REST client",
+    "Mattermost Server",
+    "Post"
+   ],
+   "entries": [
+    {
+     "node": "Permalink",
+     "kind": "cambio di un dato",
+     "what": "the message whose link was opened"
+    },
+    {
+     "node": "Permalink",
+     "kind": "controllo dell'interfaccia",
+     "what": "Join channel, when the user is not a member"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Permalink",
+     "what": "the message among those around it"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Permalink",
+     "to": "Server actions",
+     "data": "channel and message",
+     "kind": "chiama",
+     "cite": "app/screens/permalink/permalink.tsx:186",
+     "has": "await fetchPostsAround("
+    },
+    {
+     "from": "Server actions",
+     "to": "REST client",
+     "data": "request of the later messages",
+     "kind": "chiama",
+     "cite": "app/actions/remote/post.ts:864",
+     "has": "client.getPostsAfter("
+    },
+    {
+     "from": "REST client",
+     "to": "Mattermost Server",
+     "data": "request of the messages after one",
+     "kind": "chiama",
+     "cite": "app/client/rest/posts.ts:124",
+     "has": "after: postId"
+    },
+    {
+     "from": "Server actions",
+     "to": "REST client",
+     "data": "request of the earlier messages",
+     "kind": "chiama",
+     "cite": "app/actions/remote/post.ts:870",
+     "has": "client.getPostsBefore(channelId, postId"
+    },
+    {
+     "from": "REST client",
+     "to": "Mattermost Server",
+     "data": "request of the messages before one",
+     "kind": "chiama",
+     "cite": "app/client/rest/posts.ts:117",
+     "has": "before: postId"
+    },
+    {
+     "from": "Server actions",
+     "to": "Post",
+     "data": "messages around the one asked",
+     "kind": "scrive",
+     "cite": "app/actions/remote/post.ts:914",
+     "has": "batchRecords(models, 'fetchPostsAround')"
+    },
+    {
+     "from": "Post",
+     "to": "Permalink",
+     "data": "messages to show",
+     "kind": "legge",
+     "cite": "app/screens/permalink/permalink.tsx:193",
+     "has": "await getPosts(serverUrl, ids"
+    },
+    {
+     "from": "Permalink",
+     "to": "Server actions",
+     "data": "team to join before reading",
+     "kind": "chiama",
+     "cite": "app/screens/permalink/permalink.tsx:329",
+     "has": "await addCurrentUserToTeam(serverUrl, error.teamId)"
+    },
+    {
+     "from": "Permalink",
+     "to": "Server actions",
+     "data": "channel to join before reading",
+     "kind": "chiama",
+     "cite": "app/screens/permalink/permalink.tsx:340",
+     "has": "await joinChannel(serverUrl, error.teamId, error.channelId)"
+    }
+   ]
+  },
+  {
    "name": "Interactive dialog submission",
    "area": "integrazioni esterne",
    "types": [
@@ -7687,7 +10435,8 @@
     "Apps and dialogs",
     "Interactive dialog",
     "Server actions",
-    "REST client"
+    "REST client",
+    "Integration selector"
    ],
    "arrows": [
     {
@@ -7737,6 +10486,38 @@
      "kind": "chiama",
      "cite": "app/client/rest/integrations.ts:59",
      "has": "dialogs/submit"
+    },
+    {
+     "from": "Interactive dialog",
+     "to": "Integration selector",
+     "data": "field whose value is chosen in a list",
+     "kind": "attiva",
+     "cite": "app/components/autocomplete_selector/index.tsx:217",
+     "has": "Screens.INTEGRATION_SELECTOR"
+    },
+    {
+     "from": "Interactive dialog",
+     "to": "Server actions",
+     "data": "text typed in a field with a dynamic list",
+     "kind": "chiama",
+     "cite": "app/screens/dialog_router/dialog_router.tsx:300",
+     "has": "await lookupInteractiveDialog("
+    },
+    {
+     "from": "Server actions",
+     "to": "REST client",
+     "data": "text typed in a field with a dynamic list",
+     "kind": "chiama",
+     "cite": "app/actions/remote/integrations.ts:39",
+     "has": "client.lookupInteractiveDialog("
+    },
+    {
+     "from": "REST client",
+     "to": "Mattermost Server",
+     "data": "text typed in a field with a dynamic list",
+     "kind": "chiama",
+     "cite": "app/client/rest/integrations.ts:66",
+     "has": "/actions/dialogs/lookup"
     }
    ],
    "entries": [
@@ -7755,6 +10536,100 @@
     {
      "node": "Mattermost Server",
      "what": "the values given to the integration"
+    }
+   ]
+  },
+  {
+   "name": "Integration button press",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Message list",
+    "Server actions",
+    "REST client",
+    "Mattermost Server"
+   ],
+   "arrows": [
+    {
+     "from": "Message list",
+     "to": "Server actions",
+     "data": "message and button",
+     "kind": "chiama",
+     "cite": "app/components/markdown/inline_action_button/inline_action_button.tsx:135",
+     "has": "postActionWithCookie("
+    },
+    {
+     "from": "Server actions",
+     "to": "REST client",
+     "data": "message and button",
+     "kind": "chiama",
+     "cite": "app/actions/remote/integrations.ts:81",
+     "has": "client.doPostActionWithCookie("
+    },
+    {
+     "from": "REST client",
+     "to": "Mattermost Server",
+     "data": "message and button",
+     "kind": "chiama",
+     "cite": "app/client/rest/posts.ts:221",
+     "has": "/actions/${encodeURIComponent(actionId)}"
+    },
+    {
+     "from": "Message list",
+     "to": "Server actions",
+     "data": "choice of a menu",
+     "kind": "chiama",
+     "cite": "app/components/post_list/post/body/content/message_attachments/action_menu/index.tsx:52",
+     "has": "await selectAttachmentMenuAction("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Message list",
+     "kind": "controllo dell'interfaccia",
+     "what": "a button or a menu of an integration in a message"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Mattermost Server",
+     "what": "the integration called by the server"
+    }
+   ]
+  },
+  {
+   "name": "Video link preview",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Message list",
+    "YouTube"
+   ],
+   "arrows": [
+    {
+     "from": "Message list",
+     "to": "YouTube",
+     "data": "id of the video",
+     "kind": "chiama",
+     "cite": "app/components/post_list/post/body/content/youtube/index.tsx:77",
+     "has": "https://i.ytimg.com/vi/"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Message list",
+     "kind": "cambio di un dato",
+     "what": "a message with a YouTube link on the screen"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Message list",
+     "what": "the thumbnail of the video"
     }
    ]
   },
@@ -7847,7 +10722,8 @@
     "Server actions",
     "REST client",
     "Mattermost Server",
-    "User record"
+    "User record",
+    "Custom profile attribute"
    ],
    "arrows": [
     {
@@ -7889,6 +10765,22 @@
      "kind": "scrive",
      "cite": "app/actions/remote/user.ts:265",
      "has": "handleUsers"
+    },
+    {
+     "from": "Your Profile",
+     "to": "Server actions",
+     "data": "custom attributes",
+     "kind": "chiama",
+     "cite": "app/screens/edit_profile/edit_profile.tsx:187",
+     "has": "updateCustomProfileAttributes(serverUrl"
+    },
+    {
+     "from": "Server actions",
+     "to": "Custom profile attribute",
+     "data": "custom attributes",
+     "kind": "scrive",
+     "cite": "app/actions/remote/custom_profile.ts:148",
+     "has": "operator.handleCustomProfileAttributes({"
     }
    ],
    "entries": [
@@ -7916,7 +10808,9 @@
     "Set a custom status",
     "Server actions",
     "REST client",
-    "Mattermost Server"
+    "Mattermost Server",
+    "Local actions",
+    "User record"
    ],
    "arrows": [
     {
@@ -7966,6 +10860,46 @@
      "kind": "chiama",
      "cite": "app/client/rest/users.ts:445",
      "has": "/status/custom"
+    },
+    {
+     "from": "Set a custom status",
+     "to": "Server actions",
+     "data": "removal of the custom status",
+     "kind": "chiama",
+     "cite": "app/screens/custom_status/custom_status.tsx:293",
+     "has": "await unsetCustomStatus(serverUrl)"
+    },
+    {
+     "from": "Server actions",
+     "to": "REST client",
+     "data": "removal of the custom status",
+     "kind": "chiama",
+     "cite": "app/actions/remote/user.ts:749",
+     "has": "client.unsetCustomStatus()"
+    },
+    {
+     "from": "REST client",
+     "to": "Mattermost Server",
+     "data": "removal of the custom status",
+     "kind": "chiama",
+     "cite": "app/client/rest/users.ts:452",
+     "has": "/status/custom`"
+    },
+    {
+     "from": "Set a custom status",
+     "to": "Local actions",
+     "data": "custom status",
+     "kind": "chiama",
+     "cite": "app/screens/custom_status/custom_status.tsx:289",
+     "has": "updateLocalCustomStatus(serverUrl, currentUser, status)"
+    },
+    {
+     "from": "Local actions",
+     "to": "User record",
+     "data": "custom status",
+     "kind": "scrive",
+     "cite": "app/actions/local/user.ts:60",
+     "has": "batchRecords(models, 'updateLocalCustomStatus')"
     }
    ],
    "entries": [
@@ -8000,7 +10934,8 @@
     "Server actions",
     "REST client",
     "Mattermost Server",
-    "Preference"
+    "Preference",
+    "About"
    ],
    "arrows": [
     {
@@ -8050,6 +10985,22 @@
      "kind": "chiama",
      "cite": "app/screens/settings/notification_push/notification_push.tsx:55",
      "has": "updateMe("
+    },
+    {
+     "from": "Settings",
+     "to": "Notification settings",
+     "data": "chosen section",
+     "kind": "attiva",
+     "cite": "app/screens/settings/settings.tsx:36",
+     "has": "SETTINGS_NOTIFICATION"
+    },
+    {
+     "from": "Settings",
+     "to": "About",
+     "data": "chosen section",
+     "kind": "attiva",
+     "cite": "app/screens/settings/settings.tsx:46",
+     "has": "navigateToSettingsScreen(Screens.ABOUT"
     }
    ],
    "entries": [
@@ -8072,6 +11023,114 @@
    ]
   },
   {
+   "name": "Automatic time zone update",
+   "area": "dati dell'utente",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Home",
+    "Server actions",
+    "REST client",
+    "Mattermost Server",
+    "User record"
+   ],
+   "entries": [
+    {
+     "node": "Home",
+     "kind": "evento del sistema operativo",
+     "what": "the app comes to the foreground in another time zone"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Mattermost Server",
+     "what": "the time zone of the user"
+    },
+    {
+     "node": "User record",
+     "what": "the time zone of the user"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Home",
+     "to": "Server actions",
+     "data": "check of the time zone",
+     "kind": "chiama",
+     "cite": "app/screens/home/hooks/use_home_effects.ts:96",
+     "has": "autoUpdateTimezone(serverUrl)"
+    },
+    {
+     "from": "Server actions",
+     "to": "REST client",
+     "data": "time zone of the device",
+     "kind": "chiama",
+     "cite": "app/actions/remote/user.ts:262",
+     "has": "client.patchMe("
+    },
+    {
+     "from": "REST client",
+     "to": "Mattermost Server",
+     "data": "time zone of the device",
+     "kind": "chiama",
+     "cite": "app/client/rest/users.ts:76",
+     "has": "this.getUserRoute('me')}/patch"
+    },
+    {
+     "from": "Server actions",
+     "to": "User record",
+     "data": "user with the new time zone",
+     "kind": "scrive",
+     "cite": "app/actions/remote/user.ts:265",
+     "has": "operator.handleUsers({prepareRecordsOnly: false, users: [data]})"
+    }
+   ]
+  },
+  {
+   "name": "Local file deletion",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Settings",
+    "Advanced Settings",
+    "File cache"
+   ],
+   "arrows": [
+    {
+     "from": "Settings",
+     "to": "Advanced Settings",
+     "data": "chosen section",
+     "kind": "attiva",
+     "cite": "app/screens/settings/settings.tsx:50",
+     "has": "SETTINGS_ADVANCED"
+    },
+    {
+     "from": "Advanced Settings",
+     "to": "File cache",
+     "data": "removal of the files of the server",
+     "kind": "scrive",
+     "cite": "app/screens/settings/advanced/advanced.tsx:57",
+     "has": "deleteFileCache(serverUrl)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Advanced Settings",
+     "kind": "controllo dell'interfaccia",
+     "what": "Delete local files, confirmed"
+    }
+   ],
+   "effects": [
+    {
+     "node": "File cache",
+     "what": "the downloaded files of the server removed"
+    }
+   ]
+  },
+  {
    "name": "Test notification",
    "area": "comunicazioni",
    "types": [
@@ -8079,21 +11138,21 @@
    ],
    "nodes": [
     "Notification settings",
-    "Server actions",
+    "Push notifications",
     "REST client",
     "Mattermost Server"
    ],
    "arrows": [
     {
      "from": "Notification settings",
-     "to": "Server actions",
+     "to": "Push notifications",
      "data": "request",
      "kind": "chiama",
      "cite": "app/screens/settings/notifications/send_test_notification_notice/send_test_notification_notice.tsx:68",
      "has": "sendTestNotification("
     },
     {
-     "from": "Server actions",
+     "from": "Push notifications",
      "to": "REST client",
      "data": "request",
      "kind": "chiama",
@@ -8132,7 +11191,10 @@
    "nodes": [
     "User",
     "Report a problem",
-    "App logs"
+    "App logs",
+    "iPhone",
+    "Android phone",
+    "Native utilities"
    ],
    "arrows": [
     {
@@ -8150,6 +11212,30 @@
      "kind": "legge",
      "cite": "app/utils/share_logs.ts:25",
      "has": "TurboLogger.getLogPaths"
+    },
+    {
+     "from": "Report a problem",
+     "to": "iPhone",
+     "data": "mail with the metadata and the logs",
+     "kind": "trasferisce",
+     "cite": "app/utils/share_logs.ts:44",
+     "has": "await Share.shareSingle({"
+    },
+    {
+     "from": "Report a problem",
+     "to": "Android phone",
+     "data": "mail with the metadata and the logs",
+     "kind": "trasferisce",
+     "cite": "app/utils/share_logs.ts:44",
+     "has": "await Share.shareSingle({"
+    },
+    {
+     "from": "Report a problem",
+     "to": "Native utilities",
+     "data": "log files to put in one archive",
+     "kind": "chiama",
+     "cite": "app/screens/report_a_problem/app_logs.tsx:59",
+     "has": "RNUtils.createZipFile(logFiles)"
     }
    ],
    "entries": [
@@ -8157,11 +11243,20 @@
      "node": "Report a problem",
      "kind": "controllo dell'interfaccia",
      "what": "Report a problem"
+    },
+    {
+     "node": "Report a problem",
+     "kind": "controllo dell'interfaccia",
+     "what": "Download of the app logs"
     }
    ],
    "effects": [
     {
-     "node": "Report a problem",
+     "node": "iPhone",
+     "what": "a mail or a share sheet with the metadata and the logs"
+    },
+    {
+     "node": "Android phone",
      "what": "a mail or a share sheet with the metadata and the logs"
     }
    ]
@@ -8175,7 +11270,11 @@
    "nodes": [
     "Overlays",
     "Android phone",
-    "iPhone"
+    "iPhone",
+    "Channel list",
+    "Interface state",
+    "Global setting",
+    "Local actions"
    ],
    "arrows": [
     {
@@ -8193,6 +11292,62 @@
      "kind": "chiama",
      "cite": "app/screens/review_app/review_app.tsx:118",
      "has": "requestReview()"
+    },
+    {
+     "from": "Channel list",
+     "to": "Interface state",
+     "data": "type of start of the app",
+     "kind": "chiama",
+     "cite": "app/screens/home/channel_list/channel_list.tsx:183",
+     "has": "tryRunAppReview("
+    },
+    {
+     "from": "Global setting",
+     "to": "Interface state",
+     "data": "last request and refusal of the review",
+     "kind": "legge",
+     "cite": "app/utils/reviews.ts:41",
+     "has": "await getLastAskedForReview()"
+    },
+    {
+     "from": "Interface state",
+     "to": "Local actions",
+     "data": "date of the first start",
+     "kind": "chiama",
+     "cite": "app/utils/reviews.ts:52",
+     "has": "storeFirstLaunch()"
+    },
+    {
+     "from": "Interface state",
+     "to": "Overlays",
+     "data": "prompt to show",
+     "kind": "attiva",
+     "cite": "app/screens/review_app/index.tsx:17",
+     "has": "ReviewAppStore.observe()"
+    },
+    {
+     "from": "Overlays",
+     "to": "Local actions",
+     "data": "date of the request",
+     "kind": "chiama",
+     "cite": "app/screens/review_app/review_app.tsx:110",
+     "has": "storeLastAskForReview()"
+    },
+    {
+     "from": "Overlays",
+     "to": "Local actions",
+     "data": "refusal of the review",
+     "kind": "chiama",
+     "cite": "app/screens/review_app/review_app.tsx:136",
+     "has": "storeDontAskForReview()"
+    },
+    {
+     "from": "Local actions",
+     "to": "Global setting",
+     "data": "date of the request",
+     "kind": "scrive",
+     "cite": "app/actions/app/global.ts:73",
+     "has": "storeGlobal(GLOBAL_IDENTIFIERS.LAST_ASK_FOR_REVIEW"
     }
    ],
    "entries": [
@@ -8200,6 +11355,11 @@
      "node": "Overlays",
      "kind": "controllo dell'interfaccia",
      "what": "the positive answer of the prompt"
+    },
+    {
+     "node": "Channel list",
+     "kind": "avvio di un processo",
+     "what": "a normal start, when enough time has passed since the first one or the last request"
     }
    ],
    "effects": [
@@ -8277,6 +11437,14 @@
      "kind": "chiama",
      "cite": "app/client/rest/users.ts:406",
      "has": "/sessions/device"
+    },
+    {
+     "from": "Global setting",
+     "to": "Server actions",
+     "data": "device id for push",
+     "kind": "legge",
+     "cite": "app/actions/remote/entry/common.ts:307",
+     "has": "await getDeviceToken()"
     }
    ],
    "entries": [
@@ -8396,7 +11564,8 @@
     "Gekidou",
     "Mattermost Server",
     "Post",
-    "iPhone"
+    "iPhone",
+    "iPad"
    ],
    "arrows": [
     {
@@ -8460,8 +11629,16 @@
      "to": "iPhone",
      "data": "notification shown",
      "kind": "trasferisce",
-     "cite": "ios/NotificationService/NotificationService.swift:182",
-     "has": "donateIntent"
+     "cite": "ios/NotificationService/NotificationService.swift:197",
+     "has": "callOnce(with: updatedContent)"
+    },
+    {
+     "from": "Notification service extension",
+     "to": "iPad",
+     "data": "notification shown",
+     "kind": "trasferisce",
+     "cite": "ios/NotificationService/NotificationService.swift:197",
+     "has": "callOnce(with: updatedContent)"
     }
    ],
    "entries": [
@@ -8693,7 +11870,8 @@
     "LiveKit",
     "Microphone and speaker",
     "Native calls",
-    "Call"
+    "Call",
+    "Call participants"
    ],
    "arrows": [
     {
@@ -8767,6 +11945,22 @@
      "kind": "attiva",
      "cite": "app/products/calls/actions/calls.ts:323",
      "has": "Screens.CALL"
+    },
+    {
+     "from": "Call",
+     "to": "Call participants",
+     "data": "list of who is in the call",
+     "kind": "attiva",
+     "cite": "app/products/calls/screens/call_screen/call_screen.tsx:531",
+     "has": "Screens.CALL_PARTICIPANTS"
+    },
+    {
+     "from": "Call banners",
+     "to": "Server actions",
+     "data": "channel whose call is started or joined",
+     "kind": "chiama",
+     "cite": "app/products/calls/components/channel_info_start_call/channel_info_start_call_button.tsx:78",
+     "has": "leaveAndJoinWithAlert("
     }
    ],
    "entries": [
@@ -8774,6 +11968,11 @@
      "node": "Call banners",
      "kind": "controllo dell'interfaccia",
      "what": "Join call"
+    },
+    {
+     "node": "Call banners",
+     "kind": "controllo dell'interfaccia",
+     "what": "Start call or Join call in the channel info"
     }
    ],
    "effects": [
@@ -8784,6 +11983,243 @@
     {
      "node": "LiveKit",
      "what": "the voice in the room"
+    }
+   ]
+  },
+  {
+   "name": "Own microphone mute",
+   "area": "comunicazioni",
+   "types": [
+    "funzionale",
+    "hardware"
+   ],
+   "nodes": [
+    "Call",
+    "Server actions",
+    "Call connection",
+    "Native calls",
+    "LiveKit",
+    "Mattermost Server"
+   ],
+   "arrows": [
+    {
+     "from": "Call",
+     "to": "Server actions",
+     "data": "mute",
+     "kind": "chiama",
+     "cite": "app/products/calls/screens/call_screen/call_screen.tsx:435",
+     "has": "muteMyself();"
+    },
+    {
+     "from": "Server actions",
+     "to": "Call connection",
+     "data": "mute",
+     "kind": "chiama",
+     "cite": "app/products/calls/actions/calls.ts:373",
+     "has": "connection.mute()"
+    },
+    {
+     "from": "Server actions",
+     "to": "Native calls",
+     "data": "mute shown by the system",
+     "kind": "chiama",
+     "cite": "app/products/calls/actions/calls.ts:374",
+     "has": "mirrorMuteToNativeCall(true)"
+    },
+    {
+     "from": "Call connection",
+     "to": "LiveKit",
+     "data": "microphone track muted",
+     "kind": "trasferisce",
+     "cite": "app/products/calls/connection/livekit/connection.ts:190",
+     "has": "micTrack?.mute()"
+    },
+    {
+     "from": "Call connection",
+     "to": "Mattermost Server",
+     "data": "mute, with the plugin's own media server",
+     "kind": "trasferisce",
+     "cite": "app/products/calls/connection/rtcd/connection.ts:178",
+     "has": "ws.send('mute')"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Call",
+     "kind": "controllo dell'interfaccia",
+     "what": "Mute or Unmute"
+    }
+   ],
+   "effects": [
+    {
+     "node": "LiveKit",
+     "what": "the voice of the user stopped or sent"
+    },
+    {
+     "node": "Mattermost Server",
+     "what": "the voice of the user stopped or sent"
+    }
+   ]
+  },
+  {
+   "name": "Raised hand and reactions in a call",
+   "area": "comunicazioni",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Call banners",
+    "Server actions",
+    "Call connection",
+    "Mattermost Server",
+    "LiveKit"
+   ],
+   "entries": [
+    {
+     "node": "Call banners",
+     "kind": "controllo dell'interfaccia",
+     "what": "Raise hand or an emoji of the reaction bar"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Mattermost Server",
+     "what": "the hand or the reaction shown to everyone"
+    },
+    {
+     "node": "LiveKit",
+     "what": "the hand or the reaction shown to everyone"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Call banners",
+     "to": "Server actions",
+     "data": "raised hand",
+     "kind": "chiama",
+     "cite": "app/products/calls/components/reaction_bar.tsx:98",
+     "has": "raiseHand();"
+    },
+    {
+     "from": "Call banners",
+     "to": "Server actions",
+     "data": "emoji",
+     "kind": "chiama",
+     "cite": "app/products/calls/components/reaction_bar.tsx:122",
+     "has": "sendReaction({name, unified})"
+    },
+    {
+     "from": "Server actions",
+     "to": "Call connection",
+     "data": "raised hand",
+     "kind": "chiama",
+     "cite": "app/products/calls/actions/calls.ts:395",
+     "has": "connection.raiseHand()"
+    },
+    {
+     "from": "Server actions",
+     "to": "Call connection",
+     "data": "emoji",
+     "kind": "chiama",
+     "cite": "app/products/calls/actions/calls.ts:407",
+     "has": "connection.sendReaction(emoji)"
+    },
+    {
+     "from": "Call connection",
+     "to": "Mattermost Server",
+     "data": "raised hand, with the plugin's own media server",
+     "kind": "trasferisce",
+     "cite": "app/products/calls/connection/rtcd/connection.ts:217",
+     "has": "ws.send('raise_hand')"
+    },
+    {
+     "from": "Call connection",
+     "to": "Mattermost Server",
+     "data": "emoji, with the plugin's own media server",
+     "kind": "trasferisce",
+     "cite": "app/products/calls/connection/rtcd/connection.ts:229",
+     "has": "ws.send('react'"
+    },
+    {
+     "from": "Call connection",
+     "to": "LiveKit",
+     "data": "raised hand",
+     "kind": "trasferisce",
+     "cite": "app/products/calls/connection/livekit/connection.ts:246",
+     "has": "[CALL_ATTRIBUTES.RAISED_HAND]: String(Date.now())"
+    },
+    {
+     "from": "Call connection",
+     "to": "LiveKit",
+     "data": "emoji",
+     "kind": "trasferisce",
+     "cite": "app/products/calls/connection/livekit/connection.ts:259",
+     "has": "room.localParticipant.publishData("
+    }
+   ]
+  },
+  {
+   "name": "Call leaving",
+   "area": "comunicazioni",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Call",
+    "Server actions",
+    "Call connection",
+    "LiveKit",
+    "Mattermost Server"
+   ],
+   "arrows": [
+    {
+     "from": "Call",
+     "to": "Server actions",
+     "data": "call to leave",
+     "kind": "chiama",
+     "cite": "app/products/calls/screens/call_screen/call_screen.tsx:428",
+     "has": "leaveCallConfirmation(intl"
+    },
+    {
+     "from": "Server actions",
+     "to": "Call connection",
+     "data": "call to leave",
+     "kind": "chiama",
+     "cite": "app/products/calls/actions/calls.ts:333",
+     "has": "connection.disconnect(err)"
+    },
+    {
+     "from": "Call connection",
+     "to": "LiveKit",
+     "data": "end of the connection",
+     "kind": "trasferisce",
+     "cite": "app/products/calls/connection/livekit/connection.ts:222",
+     "has": "room.disconnect()"
+    },
+    {
+     "from": "Call connection",
+     "to": "Mattermost Server",
+     "data": "leave message, with the plugin's own media server",
+     "kind": "trasferisce",
+     "cite": "app/products/calls/connection/rtcd/connection.ts:126",
+     "has": "ws.send('leave')"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Call",
+     "kind": "controllo dell'interfaccia",
+     "what": "Leave"
+    }
+   ],
+   "effects": [
+    {
+     "node": "LiveKit",
+     "what": "the user out of the room"
+    },
+    {
+     "node": "Mattermost Server",
+     "what": "the user out of the call"
     }
    ]
   },
@@ -9185,6 +12621,14 @@
      "kind": "legge",
      "cite": "app/products/playbooks/screens/playbook_run/checklist/index.ts:39",
      "has": "checklist.items.observeWithColumns"
+    },
+    {
+     "from": "Live events",
+     "to": "Playbook run",
+     "data": "changed run",
+     "kind": "scrive",
+     "cite": "app/products/playbooks/actions/websocket/runs.ts:36",
+     "has": "await handlePlaybookRuns(serverUrl, [playbookRun]"
     }
    ],
    "entries": [
@@ -9198,6 +12642,312 @@
     {
      "node": "Mattermost Server",
      "what": "the checklist changed"
+    }
+   ]
+  },
+  {
+   "name": "Playbook task editing",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Playbook checklist",
+    "Server actions",
+    "REST client",
+    "Mattermost Server",
+    "Local actions",
+    "Playbook task"
+   ],
+   "entries": [
+    {
+     "node": "Playbook checklist",
+     "kind": "controllo dell'interfaccia",
+     "what": "skip, assign, date, text or delete of a task"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Mattermost Server",
+     "what": "the task changed for everyone"
+    },
+    {
+     "node": "Playbook task",
+     "what": "the task on the device"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Playbook checklist",
+     "to": "Server actions",
+     "data": "task to skip",
+     "kind": "chiama",
+     "cite": "app/products/playbooks/screens/playbook_run/checklist/checklist_item/checklist_item.tsx:216",
+     "has": "await skipChecklistItem("
+    },
+    {
+     "from": "Server actions",
+     "to": "REST client",
+     "data": "task to skip",
+     "kind": "chiama",
+     "cite": "app/products/playbooks/actions/remote/checklist.ts:88",
+     "has": "client.skipChecklistItem("
+    },
+    {
+     "from": "REST client",
+     "to": "Mattermost Server",
+     "data": "task to skip",
+     "kind": "chiama",
+     "cite": "app/products/playbooks/client/rest.ts:196",
+     "has": "/skip`"
+    },
+    {
+     "from": "Playbook checklist",
+     "to": "Server actions",
+     "data": "person of the task",
+     "kind": "chiama",
+     "cite": "app/products/playbooks/screens/playbook_run/checklist/checklist_item/checklist_item_bottom_sheet/checklist_item_bottom_sheet.tsx:330",
+     "has": "await setAssignee(serverUrl"
+    },
+    {
+     "from": "Server actions",
+     "to": "REST client",
+     "data": "person of the task",
+     "kind": "chiama",
+     "cite": "app/products/playbooks/actions/remote/checklist.ts:150",
+     "has": "client.setAssignee("
+    },
+    {
+     "from": "REST client",
+     "to": "Mattermost Server",
+     "data": "person of the task",
+     "kind": "chiama",
+     "cite": "app/products/playbooks/client/rest.ts:217",
+     "has": "/assignee`"
+    },
+    {
+     "from": "Playbook checklist",
+     "to": "Server actions",
+     "data": "date of the task",
+     "kind": "chiama",
+     "cite": "app/products/playbooks/screens/playbook_run/checklist/checklist_item/checklist_item_bottom_sheet/checklist_item_bottom_sheet.tsx:325",
+     "has": "setDueDate(serverUrl"
+    },
+    {
+     "from": "Server actions",
+     "to": "REST client",
+     "data": "date of the task",
+     "kind": "chiama",
+     "cite": "app/products/playbooks/actions/remote/checklist.ts:171",
+     "has": "client.setDueDate("
+    },
+    {
+     "from": "REST client",
+     "to": "Mattermost Server",
+     "data": "date of the task",
+     "kind": "chiama",
+     "cite": "app/products/playbooks/client/rest.ts:224",
+     "has": "/duedate`"
+    },
+    {
+     "from": "Playbook checklist",
+     "to": "Server actions",
+     "data": "task to delete",
+     "kind": "chiama",
+     "cite": "app/products/playbooks/screens/playbook_run/checklist/checklist_item/checklist_item_bottom_sheet/checklist_item_bottom_sheet.tsx:447",
+     "has": "await deleteChecklistItem("
+    },
+    {
+     "from": "Server actions",
+     "to": "REST client",
+     "data": "task to delete",
+     "kind": "chiama",
+     "cite": "app/products/playbooks/actions/remote/checklist.ts:235",
+     "has": "client.deleteChecklistItem("
+    },
+    {
+     "from": "REST client",
+     "to": "Mattermost Server",
+     "data": "task to delete",
+     "kind": "chiama",
+     "cite": "app/products/playbooks/client/rest.ts:245",
+     "has": "/checklists/${checklistNum}/item/${itemNum}`"
+    },
+    {
+     "from": "Server actions",
+     "to": "Local actions",
+     "data": "person of the task",
+     "kind": "chiama",
+     "cite": "app/products/playbooks/actions/remote/checklist.ts:152",
+     "has": "await localSetAssignee("
+    },
+    {
+     "from": "Local actions",
+     "to": "Playbook task",
+     "data": "person of the task",
+     "kind": "scrive",
+     "cite": "app/products/playbooks/actions/local/checklist.ts:71",
+     "has": "item.update((i) =>"
+    },
+    {
+     "from": "Server actions",
+     "to": "Local actions",
+     "data": "task to delete",
+     "kind": "chiama",
+     "cite": "app/products/playbooks/actions/remote/checklist.ts:238",
+     "has": "await localDeleteChecklistItem("
+    },
+    {
+     "from": "Local actions",
+     "to": "Playbook task",
+     "data": "removal of the task",
+     "kind": "scrive",
+     "cite": "app/products/playbooks/actions/local/checklist.ts:150",
+     "has": "await item.destroyPermanently()"
+    }
+   ]
+  },
+  {
+   "name": "Playbook task command",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Playbook checklist",
+    "Server actions",
+    "REST client",
+    "Mattermost Server",
+    "Apps and dialogs",
+    "Channel"
+   ],
+   "entries": [
+    {
+     "node": "Playbook checklist",
+     "kind": "controllo dell'interfaccia",
+     "what": "the command of a task"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Mattermost Server",
+     "what": "the slash command run in the channel"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Playbook checklist",
+     "to": "Server actions",
+     "data": "task whose command is run",
+     "kind": "chiama",
+     "cite": "app/products/playbooks/screens/playbook_run/checklist/checklist_item/checklist_item.tsx:175",
+     "has": "await runChecklistItem("
+    },
+    {
+     "from": "Server actions",
+     "to": "REST client",
+     "data": "task whose command is run",
+     "kind": "chiama",
+     "cite": "app/products/playbooks/actions/remote/checklist.ts:67",
+     "has": "client.runChecklistItemSlashCommand("
+    },
+    {
+     "from": "REST client",
+     "to": "Mattermost Server",
+     "data": "task whose command is run",
+     "kind": "chiama",
+     "cite": "app/products/playbooks/client/rest.ts:253",
+     "has": "/run`"
+    },
+    {
+     "from": "Server actions",
+     "to": "Apps and dialogs",
+     "data": "identifier for the dialogs of the command",
+     "kind": "chiama",
+     "cite": "app/products/playbooks/actions/remote/checklist.ts:69",
+     "has": "setTriggerId(trigger_id)"
+    },
+    {
+     "from": "Playbook checklist",
+     "to": "Channel",
+     "data": "channel of the run",
+     "kind": "attiva",
+     "cite": "app/products/playbooks/screens/playbook_run/checklist/checklist_item/checklist_item.tsx:182",
+     "has": "dismissAllRoutesAndPopToScreen("
+    }
+   ]
+  },
+  {
+   "name": "Playbook attribute change",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Playbook checklist",
+    "Server actions",
+    "REST client",
+    "Mattermost Server",
+    "Local actions",
+    "Playbook run"
+   ],
+   "entries": [
+    {
+     "node": "Playbook checklist",
+     "kind": "controllo dell'interfaccia",
+     "what": "a new value of an attribute"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Mattermost Server",
+     "what": "the attribute changed for everyone"
+    },
+    {
+     "node": "Playbook run",
+     "what": "the value on the device"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Playbook checklist",
+     "to": "Server actions",
+     "data": "attribute and value",
+     "kind": "chiama",
+     "cite": "app/products/playbooks/screens/playbook_run/components/property_fields_list.tsx:116",
+     "has": "await updatePlaybookRunPropertyValue("
+    },
+    {
+     "from": "Server actions",
+     "to": "REST client",
+     "data": "attribute and value",
+     "kind": "chiama",
+     "cite": "app/products/playbooks/actions/remote/property_fields.ts:72",
+     "has": "client.setRunPropertyValue("
+    },
+    {
+     "from": "REST client",
+     "to": "Mattermost Server",
+     "data": "attribute and value",
+     "kind": "chiama",
+     "cite": "app/products/playbooks/client/rest.ts:302",
+     "has": "/property_fields/${fieldId}/value`"
+    },
+    {
+     "from": "Server actions",
+     "to": "Local actions",
+     "data": "value to store",
+     "kind": "chiama",
+     "cite": "app/products/playbooks/actions/remote/property_fields.ts:75",
+     "has": "await handlePlaybookRunPropertyFields("
+    },
+    {
+     "from": "Local actions",
+     "to": "Playbook run",
+     "data": "value of the attribute",
+     "kind": "scrive",
+     "cite": "app/products/playbooks/actions/local/property_fields.ts:47",
+     "has": "batchRecords(batch, 'handlePlaybookRunPropertyFields')"
     }
    ]
   },
@@ -9266,7 +13016,8 @@
     "REST client",
     "Mattermost Server",
     "AI bot",
-    "Live events"
+    "Live events",
+    "Message composer"
    ],
    "arrows": [
     {
@@ -9356,6 +13107,94 @@
      "kind": "chiama",
      "cite": "app/products/agents/client/rest.ts:118",
      "has": "/tool_call"
+    },
+    {
+     "from": "Agent chat",
+     "to": "Message composer",
+     "data": "message to the agent",
+     "kind": "attiva",
+     "cite": "app/products/agents/screens/agent_chat/agent_chat.tsx:271",
+     "has": "<PostDraft"
+    },
+    {
+     "from": "REST client",
+     "to": "Mattermost Server",
+     "data": "stop of the answer",
+     "kind": "chiama",
+     "cite": "app/products/agents/client/rest.ts:74",
+     "has": "/stop`"
+    },
+    {
+     "from": "Agent post",
+     "to": "Server actions",
+     "data": "answer to make again",
+     "kind": "chiama",
+     "cite": "app/products/agents/components/agent_post/agent_post_new.tsx:306",
+     "has": "await regenerateResponse("
+    },
+    {
+     "from": "Server actions",
+     "to": "REST client",
+     "data": "answer to make again",
+     "kind": "chiama",
+     "cite": "app/products/agents/actions/remote/generation_controls.ts:40",
+     "has": "client.regenerateResponse("
+    },
+    {
+     "from": "REST client",
+     "to": "Mattermost Server",
+     "data": "answer to make again",
+     "kind": "chiama",
+     "cite": "app/products/agents/client/rest.ts:81",
+     "has": "/regenerate`"
+    },
+    {
+     "from": "Agent post",
+     "to": "Server actions",
+     "data": "agent to call into the thread",
+     "kind": "chiama",
+     "cite": "app/products/agents/components/agent_mention_reminder_post/index.tsx:91",
+     "has": "await loopInAgent("
+    },
+    {
+     "from": "Server actions",
+     "to": "REST client",
+     "data": "agent to call into the thread",
+     "kind": "chiama",
+     "cite": "app/products/agents/actions/remote/loop_in_agent.ts:22",
+     "has": "client.doLoopInAgent("
+    },
+    {
+     "from": "REST client",
+     "to": "Mattermost Server",
+     "data": "agent to call into the thread",
+     "kind": "chiama",
+     "cite": "app/products/agents/client/rest.ts:88",
+     "has": "/loop_in_agent?"
+    },
+    {
+     "from": "Agent post",
+     "to": "Server actions",
+     "data": "tool results to share",
+     "kind": "chiama",
+     "cite": "app/products/agents/components/tool_approval_set/index.tsx:228",
+     "has": "await submitToolResult("
+    },
+    {
+     "from": "Server actions",
+     "to": "REST client",
+     "data": "tool results to share",
+     "kind": "chiama",
+     "cite": "app/products/agents/actions/remote/tool_result.ts:23",
+     "has": "client.submitToolResult("
+    },
+    {
+     "from": "REST client",
+     "to": "Mattermost Server",
+     "data": "tool results to share",
+     "kind": "chiama",
+     "cite": "app/products/agents/client/rest.ts:142",
+     "has": "/tool_result`"
     }
    ],
    "entries": [
@@ -9368,6 +13207,11 @@
      "node": "Live events",
      "kind": "messaggio",
      "what": "a post update event of the plugin"
+    },
+    {
+     "node": "Agent post",
+     "kind": "controllo dell'interfaccia",
+     "what": "Stop, Regenerate or the link that calls an agent into the thread"
     }
    ],
    "effects": [
@@ -9560,6 +13404,94 @@
    ]
   },
   {
+   "name": "Checklist list",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Channel info",
+    "Playbook checklists",
+    "Channel list",
+    "Server actions",
+    "REST client",
+    "Mattermost Server",
+    "Playbook run",
+    "Playbook checklist"
+   ],
+   "arrows": [
+    {
+     "from": "Channel info",
+     "to": "Playbook checklists",
+     "data": "channel",
+     "kind": "attiva",
+     "cite": "app/products/playbooks/components/channel_actions/playbook_runs_option/playbook_runs_option.tsx:37",
+     "has": "goToPlaybookRuns(channelId"
+    },
+    {
+     "from": "Channel list",
+     "to": "Playbook checklists",
+     "data": "checklists of the user",
+     "kind": "attiva",
+     "cite": "app/products/playbooks/components/playbooks_button/playbooks_button.tsx:46",
+     "has": "goToParticipantPlaybooks(isTablet)"
+    },
+    {
+     "from": "Playbook checklists",
+     "to": "Server actions",
+     "data": "user, team and page",
+     "kind": "chiama",
+     "cite": "app/products/playbooks/screens/participant_playbooks/participant_playbooks.tsx:63",
+     "has": "await fetchPlaybookRunsPageForParticipant("
+    },
+    {
+     "from": "Server actions",
+     "to": "REST client",
+     "data": "user, team and page",
+     "kind": "chiama",
+     "cite": "app/products/playbooks/actions/remote/runs.ts:221",
+     "has": "await client.fetchPlaybookRuns({"
+    },
+    {
+     "from": "REST client",
+     "to": "Mattermost Server",
+     "data": "checklists",
+     "kind": "chiama",
+     "cite": "app/products/playbooks/client/rest.ts:80",
+     "has": "${this.getPlaybookRunsRoute()}${queryParams}"
+    },
+    {
+     "from": "Playbook run",
+     "to": "Playbook checklists",
+     "data": "checklists of the channel",
+     "kind": "legge",
+     "cite": "app/products/playbooks/screens/playbooks_runs/index.ts:18",
+     "has": "queryPlaybookRunsPerChannel(database, channelId)"
+    },
+    {
+     "from": "Playbook checklists",
+     "to": "Playbook checklist",
+     "data": "checklist to open",
+     "kind": "attiva",
+     "cite": "app/products/playbooks/components/run_list/playbook_card/playbook_card.tsx:104",
+     "has": "goToPlaybookRun(run.id"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Playbook checklists",
+     "kind": "controllo dell'interfaccia",
+     "what": "Playbook checklists in the channel list or in a channel"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Playbook checklists",
+     "what": "the checklists of the user or of the channel"
+    }
+   ]
+  },
+  {
    "name": "Share from another Android app",
    "area": "funzioni principali",
    "types": [
@@ -9571,7 +13503,10 @@
     "Share to Mattermost",
     "Share worker",
     "Mattermost Server",
-    "Channel record"
+    "Channel record",
+    "Choose server",
+    "Server",
+    "Choose channel"
    ],
    "arrows": [
     {
@@ -9629,6 +13564,38 @@
      "kind": "chiama",
      "cite": "libraries/@mattermost/rnshare/android/src/main/java/com/mattermost/rnshare/ShareWorker.kt:140",
      "has": "/api/v4/posts"
+    },
+    {
+     "from": "Share to Mattermost",
+     "to": "Choose server",
+     "data": "choice of the server",
+     "kind": "attiva",
+     "cite": "share_extension/components/content_view/options/options.tsx:52",
+     "has": "navigator.navigate('Servers')"
+    },
+    {
+     "from": "Server",
+     "to": "Choose server",
+     "data": "servers of the user",
+     "kind": "legge",
+     "cite": "share_extension/components/servers_list/index.ts:11",
+     "has": "observeAllActiveServers()"
+    },
+    {
+     "from": "Share to Mattermost",
+     "to": "Choose channel",
+     "data": "choice of the channel",
+     "kind": "attiva",
+     "cite": "share_extension/components/content_view/options/options.tsx:56",
+     "has": "navigator.navigate('Channels')"
+    },
+    {
+     "from": "Channel record",
+     "to": "Choose channel",
+     "data": "channels of the user",
+     "kind": "legge",
+     "cite": "share_extension/components/search_channels/index.ts:22",
+     "has": "observeJoinedChannelsByTerm(database, term, MAX_RESULTS, true)"
     }
    ],
    "entries": [
@@ -9657,7 +13624,8 @@
     "Gekidou",
     "Channel record",
     "Upload session store",
-    "Mattermost Server"
+    "Mattermost Server",
+    "iPad"
    ],
    "arrows": [
     {
@@ -9715,6 +13683,14 @@
      "kind": "chiama",
      "cite": "ios/Gekidou/Sources/Gekidou/Networking/Network+Posts.swift:23",
      "has": "/posts"
+    },
+    {
+     "from": "iPad",
+     "to": "Share sheet",
+     "data": "shared content",
+     "kind": "attiva",
+     "cite": "ios/MattermostShare/Info.plist:74",
+     "has": "com.apple.share-services"
     }
    ],
    "entries": [
@@ -9745,7 +13721,9 @@
     "Data erased",
     "Server actions",
     "REST client",
-    "Mattermost Server"
+    "Mattermost Server",
+    "Global setting",
+    "Live events"
    ],
    "arrows": [
     {
@@ -9795,6 +13773,30 @@
      "kind": "chiama",
      "cite": "app/screens/data_erased/index.tsx:104",
      "has": "restoreServerAfterDatabaseWipe("
+    },
+    {
+     "from": "Ephemeral mode",
+     "to": "Global setting",
+     "data": "record of the wipe to send",
+     "kind": "scrive",
+     "cite": "app/managers/ephemeral_mode_manager/index.ts:542",
+     "has": "enqueueAuditEvent(serverUrl, {"
+    },
+    {
+     "from": "Global setting",
+     "to": "Server actions",
+     "data": "records of wipes not sent yet",
+     "kind": "legge",
+     "cite": "app/actions/remote/ephemeral_mode.ts:52",
+     "has": "getEphemeralModeAuditEvents(serverUrl)"
+    },
+    {
+     "from": "Live events",
+     "to": "Server actions",
+     "data": "server that answers again",
+     "kind": "chiama",
+     "cite": "app/actions/websocket/index.ts:141",
+     "has": "flushAuditQueue(serverUrl)"
     }
    ],
    "entries": [
@@ -9824,7 +13826,10 @@
    "nodes": [
     "Live events",
     "Local actions",
-    "Cache clean-up"
+    "Cache clean-up",
+    "Post",
+    "AI thread",
+    "Playbook run"
    ],
    "arrows": [
     {
@@ -9842,6 +13847,46 @@
      "kind": "chiama",
      "cite": "app/actions/websocket/index.ts:155",
      "has": "autoCacheCleanup("
+    },
+    {
+     "from": "Local actions",
+     "to": "Post",
+     "data": "removal of old messages",
+     "kind": "scrive",
+     "cite": "app/actions/local/post.ts:406",
+     "has": "DELETE FROM ${POST} where id IN"
+    },
+    {
+     "from": "Cache clean-up",
+     "to": "Local actions",
+     "data": "channels and date of the messages to remove",
+     "kind": "chiama",
+     "cite": "app/actions/local/ephemeral_mode/cleanup.ts:166",
+     "has": "deletePostsInChannelsByCutoff(serverUrl, Array.from(unprotectedChannels)"
+    },
+    {
+     "from": "Cache clean-up",
+     "to": "AI thread",
+     "data": "removal of old conversations",
+     "kind": "scrive",
+     "cite": "app/actions/local/ephemeral_mode/cleanup.ts:211",
+     "has": "operator.batchRecords(prepared, 'cleanupAiThreads')"
+    },
+    {
+     "from": "Cache clean-up",
+     "to": "Playbook run",
+     "data": "removal of old checklists",
+     "kind": "scrive",
+     "cite": "app/actions/local/ephemeral_mode/cleanup.ts:230",
+     "has": "operator.batchRecords(prepared, 'cleanupPlaybookRuns')"
+    },
+    {
+     "from": "Live events",
+     "to": "Local actions",
+     "data": "expired burn-on-read messages",
+     "kind": "chiama",
+     "cite": "app/actions/websocket/index.ts:156",
+     "has": "await expiredBoRPostCleanup(serverUrl)"
     }
    ],
    "entries": [
@@ -9853,7 +13898,7 @@
    ],
    "effects": [
     {
-     "node": "Local actions",
+     "node": "Post",
      "what": "old messages removed from the local database"
     }
    ]
@@ -9907,6 +13952,49 @@
    ]
   },
   {
+   "name": "Unsupported server exit",
+   "area": "esercizio",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Mattermost Server",
+    "REST client",
+    "Session manager"
+   ],
+   "arrows": [
+    {
+     "from": "Mattermost Server",
+     "to": "REST client",
+     "data": "version of the server",
+     "kind": "trasferisce",
+     "cite": "app/client/rest/tracking.ts:464",
+     "has": "emit(Events.SERVER_VERSION_CHANGED"
+    },
+    {
+     "from": "REST client",
+     "to": "Session manager",
+     "data": "server to leave after the notice",
+     "kind": "attiva",
+     "cite": "app/managers/global_event_handler.ts:138",
+     "has": "emit(Events.SERVER_LOGOUT, {serverUrl, removeServer: false})"
+    }
+   ],
+   "entries": [
+    {
+     "node": "REST client",
+     "kind": "messaggio",
+     "what": "an answer with a server version older than the minimum"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Session manager",
+     "what": "the session closed on the device"
+    }
+   ]
+  },
+  {
    "name": "Device security check",
    "area": "accesso e identità",
    "types": [
@@ -9916,7 +14004,8 @@
     "Security manager",
     "Android phone",
     "iPhone",
-    "Microsoft Intune"
+    "Microsoft Intune",
+    "Session manager"
    ],
    "arrows": [
     {
@@ -9942,6 +14031,30 @@
      "kind": "attiva",
      "cite": "app/managers/security_manager/index.ts:327",
      "has": "onWipeRequested"
+    },
+    {
+     "from": "Android phone",
+     "to": "Security manager",
+     "data": "configuration set by the device management",
+     "kind": "trasferisce",
+     "cite": "app/init/managed_app.ts:66",
+     "has": "Emm.getManagedConfig<ManagedConfig>()"
+    },
+    {
+     "from": "iPhone",
+     "to": "Security manager",
+     "data": "configuration set by the device management",
+     "kind": "trasferisce",
+     "cite": "app/init/managed_app.ts:66",
+     "has": "Emm.getManagedConfig<ManagedConfig>()"
+    },
+    {
+     "from": "Security manager",
+     "to": "Session manager",
+     "data": "server whose local data is wiped",
+     "kind": "chiama",
+     "cite": "app/managers/security_manager/index.ts:972",
+     "has": "terminateSession(serverUrl, false)"
     }
    ],
    "entries": [
@@ -9949,12 +14062,181 @@
      "node": "Security manager",
      "kind": "evento del sistema operativo",
      "what": "the app returns to the foreground"
+    },
+    {
+     "node": "Security manager",
+     "kind": "avvio di un processo",
+     "what": "start with a configuration of the device management"
+    },
+    {
+     "node": "Security manager",
+     "kind": "messaggio",
+     "what": "a wipe request of Intune"
     }
    ],
    "effects": [
     {
      "node": "Security manager",
      "what": "the server opened or blocked"
+    }
+   ]
+  },
+  {
+   "name": "Session attributes collection",
+   "area": "accesso e identità",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Live events",
+    "Session attributes",
+    "REST client",
+    "Mattermost Server"
+   ],
+   "arrows": [
+    {
+     "from": "Live events",
+     "to": "Session attributes",
+     "data": "server that is connected",
+     "kind": "chiama",
+     "cite": "app/actions/websocket/index.ts:77",
+     "has": "SessionAttributesManager.refreshManifest(serverUrl)"
+    },
+    {
+     "from": "Session attributes",
+     "to": "REST client",
+     "data": "request of the attributes to collect",
+     "kind": "chiama",
+     "cite": "app/actions/remote/session_attributes.ts:11",
+     "has": "client.getSessionAttributesManifest()"
+    },
+    {
+     "from": "REST client",
+     "to": "Mattermost Server",
+     "data": "attributes to collect",
+     "kind": "chiama",
+     "cite": "app/client/rest/users.ts:380",
+     "has": "/sessions/attributes/manifest"
+    },
+    {
+     "from": "Session attributes",
+     "to": "REST client",
+     "data": "attributes to add to the requests",
+     "kind": "trasferisce",
+     "cite": "app/managers/session_attributes_manager/index.ts:93",
+     "has": "setSessionAttributesManifest(serverUrl, manifest)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Live events",
+     "kind": "avvio di un processo",
+     "what": "a synchronisation with a server that uses the access policies"
+    }
+   ],
+   "effects": [
+    {
+     "node": "REST client",
+     "what": "the requests carry the attributes of the device and of the network"
+    }
+   ]
+  },
+  {
+   "name": "Attachment access recheck",
+   "area": "accesso e identità",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Message list",
+    "Attachment access recheck",
+    "Server actions",
+    "REST client",
+    "Mattermost Server",
+    "Post"
+   ],
+   "entries": [
+    {
+     "node": "Message list",
+     "kind": "cambio di un dato",
+     "what": "a message on the screen whose attachments were stored before a change of the access policies"
+    },
+    {
+     "node": "Message list",
+     "kind": "controllo dell'interfaccia",
+     "what": "retry on the placeholder of the attachments"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Post",
+     "what": "the attachments that the user may still see"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Message list",
+     "to": "Attachment access recheck",
+     "data": "message to check",
+     "kind": "chiama",
+     "cite": "app/components/post_list/post/body/unverified_files_placeholder/index.tsx:90",
+     "has": "RedactionRevalidationManager.enqueue("
+    },
+    {
+     "from": "Attachment access recheck",
+     "to": "Server actions",
+     "data": "one message",
+     "kind": "chiama",
+     "cite": "app/managers/redaction_revalidation_manager.ts:219",
+     "has": "await fetchPostById("
+    },
+    {
+     "from": "Attachment access recheck",
+     "to": "Server actions",
+     "data": "a page of messages of the channel",
+     "kind": "chiama",
+     "cite": "app/managers/redaction_revalidation_manager.ts:309",
+     "has": "await revalidatePostsBefore("
+    },
+    {
+     "from": "Server actions",
+     "to": "REST client",
+     "data": "one message",
+     "kind": "chiama",
+     "cite": "app/actions/remote/post.ts:999",
+     "has": "client.getPost(postId"
+    },
+    {
+     "from": "REST client",
+     "to": "Mattermost Server",
+     "data": "one message",
+     "kind": "chiama",
+     "cite": "app/client/rest/posts.ts:59",
+     "has": "`${this.getPostRoute(postId)}`"
+    },
+    {
+     "from": "Server actions",
+     "to": "REST client",
+     "data": "a page of messages of the channel",
+     "kind": "chiama",
+     "cite": "app/actions/remote/post.ts:663",
+     "has": "client.getPostsBefore(channelId, anchorPostId"
+    },
+    {
+     "from": "REST client",
+     "to": "Mattermost Server",
+     "data": "request of the messages before one",
+     "kind": "chiama",
+     "cite": "app/client/rest/posts.ts:117",
+     "has": "before: postId"
+    },
+    {
+     "from": "Server actions",
+     "to": "Post",
+     "data": "messages with the attachments allowed",
+     "kind": "scrive",
+     "cite": "app/actions/remote/post.ts:680",
+     "has": "batchRecords(models, 'revalidatePostsBefore')"
     }
    ]
   },
@@ -10107,6 +14389,14 @@
      "kind": "usa",
      "cite": "app/components/post_draft/post_input/post_input.tsx:379",
      "has": "useHardwareKeyboardEvents(events)"
+    },
+    {
+     "from": "iOS shell",
+     "to": "Hardware keyboard module",
+     "data": "keys",
+     "kind": "chiama",
+     "cite": "ios/Mattermost/AppDelegate.swift:324",
+     "has": "MattermostHardwareKeyboardWrapper.enterKeyPressed()"
     }
    ],
    "entries": [
@@ -10305,7 +14595,9 @@
     "Release tooling",
     "Google Play",
     "AWS S3",
-    "Release channel webhook"
+    "Release channel webhook",
+    "Android shell",
+    "Sentry"
    ],
    "arrows": [
     {
@@ -10337,7 +14629,7 @@
      "to": "Google Play",
      "data": "signed package",
      "kind": "trasferisce",
-     "cite": "fastlane/Fastfile:1189",
+     "cite": "fastlane/Fastfile:1203",
      "has": "supply("
     },
     {
@@ -10351,17 +14643,49 @@
     {
      "from": "Release tooling",
      "to": "Release channel webhook",
-     "data": "announcement",
+     "data": "download links of the build",
+     "kind": "chiama",
+     "cite": "fastlane/Fastfile:1231",
+     "has": "send_message_to_mattermost"
+    },
+    {
+     "from": "Release tooling",
+     "to": "Android shell",
+     "data": "build of the Gradle project",
+     "kind": "chiama",
+     "cite": "fastlane/Fastfile:993",
+     "has": "gradle("
+    },
+    {
+     "from": "Android shell",
+     "to": "Sentry",
+     "data": "debug symbols",
+     "kind": "trasferisce",
+     "cite": "android/app/build.gradle:61",
+     "has": "@sentry/react-native/sentry.gradle"
+    },
+    {
+     "from": "Release tooling",
+     "to": "Release channel webhook",
+     "data": "failure of a lane",
      "kind": "chiama",
      "cite": "fastlane/Fastfile:975",
-     "has": "send_message_to_mattermost"
+     "has": "send_message_to_mattermost({"
+    },
+    {
+     "from": "Workflows",
+     "to": "Release tooling",
+     "data": "upload lane",
+     "kind": "chiama",
+     "cite": ".github/workflows/build-android-release.yml:69",
+     "has": "fastlane android upload_artifacts_to_s3"
     }
    ],
    "entries": [
     {
      "node": "Workflows",
      "kind": "evento del repository",
-     "what": "a push to build-release or build-beta"
+     "what": "a push to a build-release branch"
     }
    ],
    "effects": [
@@ -10385,7 +14709,8 @@
     "AWS S3",
     "Release channel webhook",
     "iOS shell",
-    "Sentry"
+    "Sentry",
+    "Signing certificates repository"
    ],
    "arrows": [
     {
@@ -10447,23 +14772,304 @@
     {
      "from": "Release tooling",
      "to": "Release channel webhook",
-     "data": "announcement",
+     "data": "download link of the build",
+     "kind": "chiama",
+     "cite": "fastlane/Fastfile:1172",
+     "has": "send_message_to_mattermost"
+    },
+    {
+     "from": "Signing certificates repository",
+     "to": "Release tooling",
+     "data": "certificates and profiles",
+     "kind": "legge",
+     "cite": "fastlane/Fastfile:665",
+     "has": "match(type: ENV['MATCH_TYPE'] || 'adhoc')"
+    },
+    {
+     "from": "Release tooling",
+     "to": "Release channel webhook",
+     "data": "failure of a lane",
      "kind": "chiama",
      "cite": "fastlane/Fastfile:727",
-     "has": "send_message_to_mattermost"
+     "has": "send_message_to_mattermost({"
+    },
+    {
+     "from": "Workflows",
+     "to": "Release tooling",
+     "data": "upload lane",
+     "kind": "chiama",
+     "cite": ".github/workflows/build-ios-release.yml:80",
+     "has": "fastlane ios upload_artifacts_to_s3 --env ios.release"
+    },
+    {
+     "from": "Workflows",
+     "to": "Release tooling",
+     "data": "package for the simulator",
+     "kind": "chiama",
+     "cite": ".github/workflows/build-ios-release.yml:119",
+     "has": "fastlane ios simulator"
+    },
+    {
+     "from": "Release tooling",
+     "to": "Release channel webhook",
+     "data": "download link of the simulator package",
+     "kind": "chiama",
+     "cite": "fastlane/Fastfile:361",
+     "has": "send_message_to_mattermost({"
     }
    ],
    "entries": [
     {
      "node": "Workflows",
      "kind": "evento del repository",
-     "what": "a push to build-release or build-beta"
+     "what": "a push to a build-release branch"
     }
    ],
    "effects": [
     {
      "node": "App Store Connect",
      "what": "the build in TestFlight"
+    }
+   ]
+  },
+  {
+   "name": "Android beta",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Release engineer",
+    "Workflows",
+    "Release tooling",
+    "Android shell",
+    "Sentry",
+    "Google Play",
+    "Release channel webhook",
+    "AWS S3"
+   ],
+   "entries": [
+    {
+     "node": "Workflows",
+     "kind": "evento del repository",
+     "what": "a push to a build-beta branch"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Google Play",
+     "what": "the build on the alpha track"
+    },
+    {
+     "node": "Release channel webhook",
+     "what": "the links to download it"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Release engineer",
+     "to": "Workflows",
+     "data": "build-beta branch",
+     "kind": "attiva",
+     "cite": ".github/workflows/build-android-beta.yml:7",
+     "has": "build-beta-[0-9]+"
+    },
+    {
+     "from": "Workflows",
+     "to": "Release tooling",
+     "data": "build lane",
+     "kind": "chiama",
+     "cite": ".github/workflows/build-android-beta.yml:57",
+     "has": "fastlane android build --env android.beta"
+    },
+    {
+     "from": "Release tooling",
+     "to": "Android shell",
+     "data": "build of the Gradle project",
+     "kind": "chiama",
+     "cite": "fastlane/Fastfile:993",
+     "has": "gradle("
+    },
+    {
+     "from": "Android shell",
+     "to": "Sentry",
+     "data": "debug symbols",
+     "kind": "trasferisce",
+     "cite": "android/app/build.gradle:61",
+     "has": "@sentry/react-native/sentry.gradle"
+    },
+    {
+     "from": "Workflows",
+     "to": "Release tooling",
+     "data": "deploy lane",
+     "kind": "chiama",
+     "cite": ".github/workflows/build-android-beta.yml:60",
+     "has": "fastlane android deploy"
+    },
+    {
+     "from": "Release tooling",
+     "to": "Google Play",
+     "data": "signed packages",
+     "kind": "trasferisce",
+     "cite": "fastlane/Fastfile:1203",
+     "has": "supply("
+    },
+    {
+     "from": "Release tooling",
+     "to": "Release channel webhook",
+     "data": "download links of the build",
+     "kind": "chiama",
+     "cite": "fastlane/Fastfile:1231",
+     "has": "send_message_to_mattermost"
+    },
+    {
+     "from": "Workflows",
+     "to": "Release tooling",
+     "data": "upload lane",
+     "kind": "chiama",
+     "cite": ".github/workflows/build-android-beta.yml:70",
+     "has": "fastlane android upload_artifacts_to_s3"
+    },
+    {
+     "from": "Release tooling",
+     "to": "AWS S3",
+     "data": "packages",
+     "kind": "trasferisce",
+     "cite": "fastlane/Fastfile:326",
+     "has": "upload_file("
+    }
+   ]
+  },
+  {
+   "name": "iOS beta",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Release engineer",
+    "Workflows",
+    "Release tooling",
+    "Signing certificates repository",
+    "iOS shell",
+    "Sentry",
+    "App Store Connect",
+    "Release channel webhook",
+    "AWS S3"
+   ],
+   "entries": [
+    {
+     "node": "Workflows",
+     "kind": "evento del repository",
+     "what": "a push to a build-beta branch"
+    }
+   ],
+   "effects": [
+    {
+     "node": "App Store Connect",
+     "what": "the build in TestFlight"
+    },
+    {
+     "node": "Release channel webhook",
+     "what": "the links to download it"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Release engineer",
+     "to": "Workflows",
+     "data": "build-beta branch",
+     "kind": "attiva",
+     "cite": ".github/workflows/build-ios-beta.yml:7",
+     "has": "build-beta-[0-9]+"
+    },
+    {
+     "from": "Workflows",
+     "to": "Release tooling",
+     "data": "build lane",
+     "kind": "chiama",
+     "cite": ".github/workflows/build-ios-beta.yml:115",
+     "has": "fastlane ios build --env ios.beta"
+    },
+    {
+     "from": "Signing certificates repository",
+     "to": "Release tooling",
+     "data": "certificates and profiles",
+     "kind": "legge",
+     "cite": "fastlane/Fastfile:665",
+     "has": "match(type: ENV['MATCH_TYPE'] || 'adhoc')"
+    },
+    {
+     "from": "Release tooling",
+     "to": "iOS shell",
+     "data": "build of the Xcode project",
+     "kind": "chiama",
+     "cite": "fastlane/Fastfile:777",
+     "has": "gym("
+    },
+    {
+     "from": "iOS shell",
+     "to": "Sentry",
+     "data": "debug symbols",
+     "kind": "trasferisce",
+     "cite": "ios/uploadDebugSymbols.sh:7",
+     "has": "sentry-cli upload-dif"
+    },
+    {
+     "from": "Workflows",
+     "to": "Release tooling",
+     "data": "deploy lane",
+     "kind": "chiama",
+     "cite": ".github/workflows/build-ios-beta.yml:118",
+     "has": "fastlane ios deploy"
+    },
+    {
+     "from": "Release tooling",
+     "to": "App Store Connect",
+     "data": "signed package",
+     "kind": "trasferisce",
+     "cite": "fastlane/Fastfile:1141",
+     "has": "pilot("
+    },
+    {
+     "from": "Release tooling",
+     "to": "Release channel webhook",
+     "data": "download link of the build",
+     "kind": "chiama",
+     "cite": "fastlane/Fastfile:1172",
+     "has": "send_message_to_mattermost"
+    },
+    {
+     "from": "Workflows",
+     "to": "Release tooling",
+     "data": "upload lane",
+     "kind": "chiama",
+     "cite": ".github/workflows/build-ios-beta.yml:128",
+     "has": "fastlane ios upload_artifacts_to_s3 --env ios.beta"
+    },
+    {
+     "from": "Workflows",
+     "to": "Release tooling",
+     "data": "package for the simulator",
+     "kind": "chiama",
+     "cite": ".github/workflows/build-ios-beta.yml:54",
+     "has": "fastlane ios simulator"
+    },
+    {
+     "from": "Release tooling",
+     "to": "AWS S3",
+     "data": "packages",
+     "kind": "trasferisce",
+     "cite": "fastlane/Fastfile:326",
+     "has": "upload_file("
+    },
+    {
+     "from": "Release tooling",
+     "to": "Release channel webhook",
+     "data": "download link of the simulator package",
+     "kind": "chiama",
+     "cite": "fastlane/Fastfile:361",
+     "has": "send_message_to_mattermost({"
     }
    ]
   },
@@ -10477,7 +15083,9 @@
     "Contributor",
     "Workflows",
     "Release tooling",
-    "AWS S3"
+    "AWS S3",
+    "Signing certificates repository",
+    "Release channel webhook"
    ],
    "arrows": [
     {
@@ -10511,6 +15119,22 @@
      "kind": "trasferisce",
      "cite": "fastlane/Fastfile:326",
      "has": "upload_file("
+    },
+    {
+     "from": "Signing certificates repository",
+     "to": "Release tooling",
+     "data": "certificates and profiles",
+     "kind": "legge",
+     "cite": "fastlane/Fastfile:665",
+     "has": "match(type: ENV['MATCH_TYPE'] || 'adhoc')"
+    },
+    {
+     "from": "Release tooling",
+     "to": "Release channel webhook",
+     "data": "install link of the package",
+     "kind": "chiama",
+     "cite": "fastlane/Fastfile:352",
+     "has": "qa_build_message({"
     }
    ],
    "entries": [
@@ -10524,6 +15148,10 @@
     {
      "node": "AWS S3",
      "what": "the packages to install"
+    },
+    {
+     "node": "Release channel webhook",
+     "what": "the install link of each package"
     }
    ]
   },
@@ -10623,7 +15251,8 @@
     "Test reporting",
     "Mattermost Test IO",
     "Zephyr Scale",
-    "AWS S3"
+    "AWS S3",
+    "Test report webhook"
    ],
    "arrows": [
     {
@@ -10703,8 +15332,8 @@
      "to": "Mattermost test server",
      "data": "users of the tests",
      "kind": "chiama",
-     "cite": "detox/e2e/support/server_api/user.ts:33",
-     "has": "apiCreateUser"
+     "cite": "detox/e2e/support/server_api/user.ts:39",
+     "has": "/api/v4/users`"
     },
     {
      "from": "Detox suite",
@@ -10735,16 +15364,16 @@
      "to": "Mattermost Test IO",
      "data": "results",
      "kind": "trasferisce",
-     "cite": "detox/utils/tsio-report-status.js:7",
-     "has": "test-io.test.mattermost.com"
+     "cite": "detox/utils/tsio-report-status.js:165",
+     "has": "/api/v1/reports/begin"
     },
     {
      "from": "Test reporting",
      "to": "AWS S3",
      "data": "reports",
      "kind": "trasferisce",
-     "cite": "detox/utils/artifacts.js:69",
-     "has": "DETOX_AWS_S3_BUCKET"
+     "cite": "detox/utils/artifacts.js:65",
+     "has": "await new Upload({"
     },
     {
      "from": "Test reporting",
@@ -10753,6 +15382,30 @@
      "kind": "chiama",
      "cite": "detox/utils/test_cases.js:104",
      "has": "testcycles"
+    },
+    {
+     "from": "Mattermost test server",
+     "to": "Cloudflare Tunnel",
+     "data": "calls of buttons and dialogs",
+     "kind": "trasferisce",
+     "cite": "detox/e2e/support/mm_blocks_test_helper.ts:31",
+     "has": "WEBHOOK_BASE_URL = webhookBaseUrl"
+    },
+    {
+     "from": "Webhook test server",
+     "to": "Mattermost test server",
+     "data": "dialog to open",
+     "kind": "chiama",
+     "cite": "detox/webhook_server.js:190",
+     "has": "/api/v4/actions/dialogs/open"
+    },
+    {
+     "from": "Workflows",
+     "to": "Test report webhook",
+     "data": "summary of the run",
+     "kind": "chiama",
+     "cite": ".github/workflows/e2e-detox-pr.yml:1297",
+     "has": "node detox/utils/tsio-channel-notify-rollup.js"
     }
    ],
    "entries": [
@@ -10766,6 +15419,78 @@
     {
      "node": "Mattermost Test IO",
      "what": "the verdict of the run"
+    }
+   ]
+  },
+  {
+   "name": "End-to-end label management",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Contributor",
+    "Workflows",
+    "GitHub",
+    "Matterwick"
+   ],
+   "entries": [
+    {
+     "node": "Workflows",
+     "kind": "evento del repository",
+     "what": "a pull request opened, a new commit or an E2E label"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Matterwick",
+     "what": "a new request of the test servers"
+    },
+    {
+     "node": "GitHub",
+     "what": "the statuses of the end-to-end checks"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Contributor",
+     "to": "Workflows",
+     "data": "pull request, commit or label",
+     "kind": "attiva",
+     "cite": ".github/workflows/e2e-label-manager.yml:64",
+     "has": "- synchronize"
+    },
+    {
+     "from": "Workflows",
+     "to": "GitHub",
+     "data": "stop of the runs of the previous commit",
+     "kind": "chiama",
+     "cite": ".github/workflows/e2e-label-manager.yml:270",
+     "has": "github.rest.actions.cancelWorkflowRun("
+    },
+    {
+     "from": "Workflows",
+     "to": "GitHub",
+     "data": "E2E/Run label added again",
+     "kind": "chiama",
+     "cite": ".github/workflows/e2e-label-manager.yml:376",
+     "has": "github.rest.issues.addLabels({"
+    },
+    {
+     "from": "GitHub",
+     "to": "Matterwick",
+     "data": "label of the pull request",
+     "kind": "attiva",
+     "cite": ".github/workflows/e2e-label-manager.yml:375",
+     "has": "re-adding E2E/Run (Matterwick labeled hook)"
+    },
+    {
+     "from": "Workflows",
+     "to": "GitHub",
+     "data": "status of the skipped or overridden checks",
+     "kind": "chiama",
+     "cite": ".github/workflows/e2e-label-manager.yml:649",
+     "has": "uses: ./.github/actions/e2e-override-status"
     }
    ]
   },
@@ -10838,8 +15563,8 @@
      "to": "Mattermost Test IO",
      "data": "results",
      "kind": "trasferisce",
-     "cite": "detox/utils/tsio-report-status.js:7",
-     "has": "test-io.test.mattermost.com"
+     "cite": "detox/utils/tsio-report-status.js:165",
+     "has": "/api/v1/reports/begin"
     }
    ],
    "entries": [
@@ -10853,6 +15578,295 @@
     {
      "node": "Mattermost Test IO",
      "what": "the results of the flows"
+    }
+   ]
+  },
+  {
+   "name": "Compatibility matrix run",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Release engineer",
+    "Workflows",
+    "Matterwick",
+    "Server provisioner",
+    "Mattermost test server",
+    "Detox suite",
+    "Test reporting",
+    "Mattermost Test IO"
+   ],
+   "arrows": [
+    {
+     "from": "Release engineer",
+     "to": "Workflows",
+     "data": "build-release branch",
+     "kind": "attiva",
+     "cite": ".github/workflows/cmt-provisioner.yml:8",
+     "has": "build-release-[0-9][0-9][0-9]\""
+    },
+    {
+     "from": "Workflows",
+     "to": "Matterwick",
+     "data": "request of the test servers",
+     "kind": "attiva",
+     "cite": ".github/workflows/cmt-provisioner.yml:19",
+     "has": "matterwick will handle provisioning"
+    },
+    {
+     "from": "Matterwick",
+     "to": "Workflows",
+     "data": "matrix of the server versions",
+     "kind": "attiva",
+     "cite": ".github/workflows/compatibility-matrix-testing.yml:7",
+     "has": "A JSON object representing the testing matrix"
+    },
+    {
+     "from": "Workflows",
+     "to": "Server provisioner",
+     "data": "addresses of the servers",
+     "kind": "chiama",
+     "cite": ".github/workflows/compatibility-matrix-testing.yml:241",
+     "has": "./.github/actions/provision-e2e-servers"
+    },
+    {
+     "from": "Server provisioner",
+     "to": "Mattermost test server",
+     "data": "trial licence",
+     "kind": "chiama",
+     "cite": "detox/provision/license.ts:24",
+     "has": "/api/v4/trial-license"
+    },
+    {
+     "from": "Workflows",
+     "to": "Detox suite",
+     "data": "iOS specs for each server version",
+     "kind": "chiama",
+     "cite": ".github/workflows/compatibility-matrix-testing.yml:394",
+     "has": "uses: ./.github/workflows/e2e-ios-template.yml"
+    },
+    {
+     "from": "Workflows",
+     "to": "Test reporting",
+     "data": "verdict of the run",
+     "kind": "chiama",
+     "cite": ".github/workflows/e2e-ios-template.yml:1249",
+     "has": "node detox/utils/tsio-report-status.js"
+    },
+    {
+     "from": "Test reporting",
+     "to": "Mattermost Test IO",
+     "data": "results",
+     "kind": "trasferisce",
+     "cite": "detox/utils/tsio-report-status.js:165",
+     "has": "/api/v1/reports/begin"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Workflows",
+     "kind": "evento del repository",
+     "what": "a push to a build-release branch, then workflow_dispatch of Matterwick"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Mattermost Test IO",
+     "what": "the verdict for each server version"
+    }
+   ]
+  },
+  {
+   "name": "End-to-end failure triage",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Workflows",
+    "Anthropic",
+    "GitHub"
+   ],
+   "arrows": [
+    {
+     "from": "Workflows",
+     "to": "Anthropic",
+     "data": "evidence of the failed tests, when the key is set",
+     "kind": "chiama",
+     "cite": ".github/actions/e2e-triage/action.yml:67",
+     "has": "actions/e2e-test-triage@main"
+    },
+    {
+     "from": "Workflows",
+     "to": "GitHub",
+     "data": "failed jobs to run again",
+     "kind": "chiama",
+     "cite": ".github/workflows/e2e-tests-rerun.yml:25",
+     "has": "actions/e2e-test-rerun@main"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Workflows",
+     "kind": "evento del repository",
+     "what": "an end-to-end run with failed lanes"
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "what": "the status of the lane and a comment on the pull request"
+    },
+    {
+     "node": "Workflows",
+     "what": "the failed jobs run again when only the infrastructure failed"
+    }
+   ]
+  },
+  {
+   "name": "Flaky test check",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Contributor",
+    "Workflows",
+    "Mattermost test server",
+    "Detox suite",
+    "GitHub"
+   ],
+   "entries": [
+    {
+     "node": "Workflows",
+     "kind": "evento del repository",
+     "what": "workflow_dispatch with the specs, the commit and the run whose servers are used"
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "what": "a comment on the pull request and the status e2e-test/flake-verify"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Contributor",
+     "to": "Workflows",
+     "data": "specs, commit and number of repetitions",
+     "kind": "attiva",
+     "cite": ".github/workflows/e2e-flake-verify.yml:21",
+     "has": "workflow_dispatch:"
+    },
+    {
+     "from": "Workflows",
+     "to": "Mattermost test server",
+     "data": "check that the server answers",
+     "kind": "chiama",
+     "cite": ".github/workflows/e2e-flake-verify.yml:187",
+     "has": "/api/v4/system/ping"
+    },
+    {
+     "from": "Workflows",
+     "to": "Detox suite",
+     "data": "specs on the candidate and on the baseline",
+     "kind": "chiama",
+     "cite": ".github/workflows/e2e-flake-verify.yml:231",
+     "has": "uses: ./.github/workflows/e2e-detox.yml"
+    },
+    {
+     "from": "Workflows",
+     "to": "GitHub",
+     "data": "comment with the verdict",
+     "kind": "chiama",
+     "cite": ".github/workflows/e2e-flake-verify.yml:360",
+     "has": "github.rest.issues.createComment("
+    },
+    {
+     "from": "Workflows",
+     "to": "GitHub",
+     "data": "status of the commit",
+     "kind": "chiama",
+     "cite": ".github/workflows/e2e-flake-verify.yml:375",
+     "has": "github.rest.repos.createCommitStatus({"
+    }
+   ]
+  },
+  {
+   "name": "End-to-end repair request",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Workflows",
+    "Cursor"
+   ],
+   "arrows": [
+    {
+     "from": "Workflows",
+     "to": "Cursor",
+     "data": "test to repair and commit to start from",
+     "kind": "chiama",
+     "cite": ".github/workflows/e2e-tests-autofix-on-merge.yml:99",
+     "has": "-X POST \"$WEBHOOK_URL\""
+    }
+   ],
+   "entries": [
+    {
+     "node": "Workflows",
+     "kind": "evento del repository",
+     "what": "the end of an end-to-end run on main"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Cursor",
+     "what": "one request for each test that keeps failing"
+    }
+   ]
+  },
+  {
+   "name": "Pull request test analysis",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Contributor",
+    "Workflows",
+    "Anthropic"
+   ],
+   "arrows": [
+    {
+     "from": "Contributor",
+     "to": "Workflows",
+     "data": "pull request",
+     "kind": "attiva",
+     "cite": ".github/workflows/pr-test-analysis.yml:5",
+     "has": "pull_request:"
+    },
+    {
+     "from": "Workflows",
+     "to": "Anthropic",
+     "data": "pull request to analyse",
+     "kind": "chiama",
+     "cite": ".github/workflows/pr-test-analysis.yml:40",
+     "has": "mattermost-test-automation-toolkit/.github/workflows/pr-test-analysis.yml@main"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Workflows",
+     "kind": "evento del repository",
+     "what": "a pull request to main or to a release branch"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Workflows",
+     "what": "the analysis of the missing tests"
     }
    ]
   },
@@ -10896,6 +15910,40 @@
    ]
   },
   {
+   "name": "Update of the GitHub actions",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Dependabot",
+    "Workflows"
+   ],
+   "entries": [
+    {
+     "node": "Dependabot",
+     "kind": "orario",
+     "what": "every Monday at 09:00"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Workflows",
+     "what": "a pull request with the newer actions"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Dependabot",
+     "to": "Workflows",
+     "data": "pull request with the newer actions",
+     "kind": "attiva",
+     "cite": ".github/dependabot.yaml:3",
+     "has": "package-ecosystem: \"github-actions\""
+    }
+   ]
+  },
+  {
    "name": "Documentation impact review",
    "area": "esercizio",
    "types": [
@@ -10903,7 +15951,8 @@
    ],
    "nodes": [
     "Workflows",
-    "Anthropic"
+    "Anthropic",
+    "GitHub"
    ],
    "arrows": [
     {
@@ -10913,6 +15962,14 @@
      "kind": "chiama",
      "cite": ".github/workflows/docs-impact-review.yml:49",
      "has": "claude-code-action"
+    },
+    {
+     "from": "Workflows",
+     "to": "GitHub",
+     "data": "comment on the pull request",
+     "kind": "chiama",
+     "cite": ".github/workflows/docs-impact-review.yml:242",
+     "has": "github.rest.issues.createComment("
     }
    ],
    "entries": [
@@ -11073,7 +16130,7 @@
  ],
  "gaps": [
   {
-   "what": "the Mattermost Server and its plugins (Calls, Playbooks, Agents, Apps, NPS)",
+   "what": "the Mattermost Server and its plugins (Calls, Playbooks, Agents, Apps)",
    "why": "they are the user's own server, reached by an address typed in the app; their code is in other repositories, so the server side of every call is not seen"
   },
   {
@@ -11107,6 +16164,30 @@
   {
    "what": "iOS extension preferences (shared UserDefaults ApplicationIsRunning and ApplicationIsForeground)",
    "why": "flags between the app and its extension, left out as a store of their own"
+  },
+  {
+   "what": "Github Actions as the runner of the workflows",
+   "why": "every flow that starts from Workflows runs on it: the map says it with the place of Workflows, no arrow repeats it"
+  },
+  {
+   "what": "feedback of the NPS plugin",
+   "why": "the client has the route (app/client/rest/nps.ts:13) and no file of the app calls it; the feedback prompt opens the web page of the feedback forum"
+  },
+  {
+   "what": "Board view",
+   "why": "the table, the model and the handler exist (app/products/boards/database/operators/handlers/index.ts:28); no file outside app/database and app/products/boards calls the handler and no screen reads the table"
+  },
+  {
+   "what": "incoming call on the lock screen of Android",
+   "why": "libraries/@mattermost/calls-native/android/src/main/java/com/mattermost/callsnative/MMCallsNativeModuleImpl.kt:61 says that the call interface is only for iOS; on Android the call is shown by the notification and by the banner of the app"
+  },
+  {
+   "what": "mattermost/mattermost-test-automation-toolkit, which runs the test analysis, the triage and the choice of the tests to repair",
+   "why": "its actions and its workflow are in another repository: only their inputs are seen here"
+  },
+  {
+   "what": "the automation of Cursor that answers a repair request",
+   "why": "its instructions are in the Cursor dashboard, as .github/workflows/e2e-tests-autofix-on-merge.yml says"
   }
  ]
 }

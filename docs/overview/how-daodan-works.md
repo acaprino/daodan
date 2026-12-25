@@ -24,7 +24,7 @@ For a closer look at the analysis, use the diagram below or [follow the shop fil
 
 ## The nine steps in detail
 
-The [nine steps](../adr/2026-12-13-run-the-analysis-as-nine-steps-with-one-owner-per-fact.md) describe a full pass.
+The [nine steps](../adr/2026-12-22-run-independent-checks-within-the-selected-analysis-steps.md) describe a full pass.
 Discovery can check dependencies before the full pass, and a later pass can reuse fresh results.
 Each step answers one question and writes its answer where later steps read it, instead of finding the same facts
 again. Between steps 3 and 4 a plan picks the adapters that steps 4–7 run for this project.
@@ -404,7 +404,7 @@ Running the declared tests and pressing the app's controls in the container reco
 
 | Substep | Where | What it does |
 |---|---|---|
-| **7.1 · Propose commands** | Host | Runs the `commands` task (`commands-box.json`), which checks, corrects or adds start and test commands; a stub record when no engine is set. A proposed command (`proposto`, proposed) is never preselected: it runs only when the person picks or confirms it in the App ([ADR](../adr/2026-12-05-let-code-gather-facts-the-model-judge-and-only-a-person-confirm.md)). |
+| **7.1 · Propose commands** | Host | Runs the `commands` task (`commands-box.json`), which checks, corrects or adds start and test commands; a stub record when no engine is set. A proposed command (`proposto`, proposed) is never preselected: it runs only when the person picks or confirms it in the App ([ADR](../adr/2026-12-22-separate-a-model-proposal-from-permission-to-run-it.md)). |
 | **7.2 · List the offers** | Host | Writes every test and start option to `offered.json`, and what the project's declarations preselect as a plan to `base.json`, without starting a container. Stops here (`step.skipped`) with `run_commands="none"`. |
 | **7.3 · Preflight and services** | Host and container | Checks the execution cache and the network approvals, starts the services the CI declares beside its tests (service containers, or the Compose services a CI step starts, such as `postgres:16`) in a shared pod, and runs the CI steps that come before the tests. |
 | **7.4 · Run the tests** | Container | Runs the picked test commands under each language's call recorder and stores the observed calls in `engine-edges.sqlite`. |
@@ -423,7 +423,7 @@ In `shop/`:
 
 The snapshot, modules, routes, compiler edges and any observed edges are on disk. One last pass on the host joins
 module and HTTP edges, records every blind spot and marks the graph ready. The step keeps no record of its own
-([ADR](../adr/2026-12-13-run-the-analysis-as-nine-steps-with-one-owner-per-fact.md)).
+([ADR](../adr/2026-12-22-run-independent-checks-within-the-selected-analysis-steps.md)).
 
 - **Input:** the snapshot, `modules.json`, `entry-points.json`, `engine-edges.sqlite` and step 7's results.
 - **Where:** host only.
@@ -482,7 +482,7 @@ language's edges as its stage ends.
 
 | Entry point | Project | Steps 1–4, 6 and 9, in the calling process | Steps 5 and 7–9 |
 |---|---|---|---|
-| `daodan snapshot write PROJECT --out OUT/manifest.sqlite` | A local folder | Discovery with the selected build and route tools | Engine pass unless `--no-engine` is set |
+| `daodan snapshot write PROJECT --out OUT/manifest.sqlite` | A local folder | Fast discovery by default. Standalone `--no-engine` keeps the selected build and route tools in discovery | Engine pass unless `--no-engine` is set, including deferred build and route tools |
 | MCP: `codebase_map_create_run` of `daodan mcp --project DIR` | A local folder | Fast discovery | Engine pass unless `engine=false`, including deferred build and route tools |
 | The App: `daodan app` | A public GitHub repository and branch, cloned shallowly into the App's work folder | As MCP | Engine pass; a pass the person starts again runs what they chose (`chosen`) |
 | After an edit: `daodan mcp --hook`, the Codebase Map plugin's PostToolUse hook | The project of the published MCP run | Fast discovery, reusing unchanged files | Engine pass |
@@ -496,8 +496,8 @@ with the gap `model_not_run`, until the engine pass runs them.
 - **Running again.** Given the previous snapshot (the hook's refresh, `snapshot write --reuse`), step 2 reuses the
   reading of files whose bytes did not change; a new MCP or App run reads every file. Steps 3, 4 and 6 are skipped when their
   records are fresh. Step 5 skips fresh analyzers and reuses cached indexes whose inputs did not change. Step 7 reuses
-  test runs that reached their end
-  ([ADR](../adr/2026-11-28-reuse-an-observation-run-that-reached-its-end.md)). Steps 8 and 9 run whenever selected.
+  test runs that reached their end without an environmental failure
+  ([ADR](../adr/2026-12-22-retry-observation-failures-caused-by-the-environment.md)). Steps 8 and 9 run whenever selected.
 
 ---
 

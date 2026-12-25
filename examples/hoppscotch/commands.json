@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "hoppscotch",
   "commit": "55908a76a1d0555c9bbb5d74244c14173df95b06",
-  "made": "2026-11-29",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "tests",
@@ -217,7 +217,15 @@
       },
       "what": "Installs the workspace; its lifecycle scripts generate the Prisma client, the GraphQL schema and the typed documents and build the shared libraries.",
       "note": "It runs code of the project: the back end's postinstall starts Nest to write the schema.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "packages/hoppscotch-cli/README.md:164",
+        "packages/hoppscotch-cli/README.md:200",
+        "packages/hoppscotch-js-sandbox/README.md:37",
+        "packages/hoppscotch-sh-admin/README.md:42",
+        "packages/hoppscotch-agent/README.md:171",
+        "packages/hoppscotch-desktop/README.md:80"
+      ]
     },
     {
       "kind": "prepares",
@@ -252,7 +260,10 @@
       "declared_in": "prod.Dockerfile:190",
       "has": "RUN pnpm fetch",
       "what": "Fills pnpm's store from the lockfile while the images are built.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "packages/hoppscotch-backend/Dockerfile:10"
+      ]
     },
     {
       "kind": "prepares",
@@ -1368,7 +1379,7 @@
         ]
       },
       "what": "Starts the built back end.",
-      "note": "The images start dist/src/main.js (packages/hoppscotch-backend/prod_run.mjs:85): whether a build puts the file in dist/ or in dist/src/ was not established.",
+      "note": "The images start dist/src/main.js (packages/hoppscotch-backend/prod_run.mjs:85): whether a build puts the file in dist/ or in dist/src/ was not established. The compiler also takes prisma.config.ts, which packages/hoppscotch-backend/tsconfig.build.json does not exclude, so after a clean build main.js is in dist/src, as the images expect (prod_run.mjs:85), and not where this command looks.",
       "in_daodan": "not measured"
     },
     {
@@ -1433,7 +1444,7 @@
         ]
       },
       "what": "The command of the prod target of the old image, which the deprecated compose profile uses.",
-      "note": "No line of this Dockerfile builds the back end before.",
+      "note": "No line of this Dockerfile builds the back end before. The compiler also takes prisma.config.ts, which packages/hoppscotch-backend/tsconfig.build.json does not exclude, so after a clean build main.js is in dist/src, as the images expect (prod_run.mjs:85), and not where this command looks.",
       "in_daodan": "not measured"
     },
     {
@@ -2011,7 +2022,7 @@
           }
         ]
       },
-      "what": "Runs the 94 spec files of the shared front end, on jsdom.",
+      "what": "Runs the 106 spec files of the shared front end, on jsdom.",
       "in_daodan": "not measured"
     },
     {
@@ -3326,7 +3337,10 @@
         ]
       },
       "what": "Compiles and starts the desktop app on the development server of its page.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "packages/hoppscotch-desktop/README.md:96"
+      ]
     },
     {
       "kind": "starts",
@@ -5083,7 +5097,11 @@
         ]
       },
       "what": "Builds the bundle server for the images.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "packages/hoppscotch-selfhost-web/webapp-server/README.md:8",
+        "packages/hoppscotch-selfhost-web/webapp-server/README.md:103"
+      ]
     },
     {
       "kind": "starts",
@@ -5204,6 +5222,2705 @@
       "what": "Compiles the plugin crate; it has no tests of its own.",
       "grade": "dichiarato",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "hoppscotch-backend",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@v4",
+        "job": "build",
+        "step": 6
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release-push-docker.yml:41",
+      "has": "docker/build-push-action@v4",
+      "configured_in": "prod.Dockerfile:207",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cp",
+            ".env.example",
+            ".env"
+          ],
+          "declared_in": ".github/workflows/release-push-docker.yml:25"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "DOCKER_USERNAME",
+            "at": ".github/workflows/release-push-docker.yml:36"
+          },
+          {
+            "name": "DOCKER_PASSWORD",
+            "at": ".github/workflows/release-push-docker.yml:37"
+          },
+          {
+            "name": "DOCKER_ORG_NAME",
+            "at": ".github/workflows/release-push-docker.yml:51"
+          },
+          {
+            "name": "DOCKER_BACKEND_CONTAINER_NAME",
+            "at": ".github/workflows/release-push-docker.yml:51"
+          }
+        ]
+      },
+      "what": "Builds the image of the back end (stage backend of prod.Dockerfile) and pushes it by digest, without a tag, to Docker Hub; one run for amd64 and one for arm64.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "@hoppscotch/selfhost-web",
+      "targets": [
+        "@hoppscotch/selfhost-web",
+        "hoppscotch-selfhost-web/webapp-server"
+      ],
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@v4",
+        "job": "build",
+        "step": 7
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release-push-docker.yml:56",
+      "has": "docker/build-push-action@v4",
+      "configured_in": "prod.Dockerfile:240",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cp",
+            ".env.example",
+            ".env"
+          ],
+          "declared_in": ".github/workflows/release-push-docker.yml:25"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "DOCKER_USERNAME",
+            "at": ".github/workflows/release-push-docker.yml:36"
+          },
+          {
+            "name": "DOCKER_PASSWORD",
+            "at": ".github/workflows/release-push-docker.yml:37"
+          },
+          {
+            "name": "DOCKER_ORG_NAME",
+            "at": ".github/workflows/release-push-docker.yml:51"
+          },
+          {
+            "name": "DOCKER_FRONTEND_CONTAINER_NAME",
+            "at": ".github/workflows/release-push-docker.yml:66"
+          }
+        ]
+      },
+      "what": "Builds the image of the web app, with its bundle server (stage app of prod.Dockerfile) and pushes it by digest, without a tag, to Docker Hub; one run for amd64 and one for arm64.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "hoppscotch-sh-admin",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@v4",
+        "job": "build",
+        "step": 8
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release-push-docker.yml:71",
+      "has": "docker/build-push-action@v4",
+      "configured_in": "prod.Dockerfile:286",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cp",
+            ".env.example",
+            ".env"
+          ],
+          "declared_in": ".github/workflows/release-push-docker.yml:25"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "DOCKER_USERNAME",
+            "at": ".github/workflows/release-push-docker.yml:36"
+          },
+          {
+            "name": "DOCKER_PASSWORD",
+            "at": ".github/workflows/release-push-docker.yml:37"
+          },
+          {
+            "name": "DOCKER_ORG_NAME",
+            "at": ".github/workflows/release-push-docker.yml:51"
+          },
+          {
+            "name": "DOCKER_SH_ADMIN_CONTAINER_NAME",
+            "at": ".github/workflows/release-push-docker.yml:81"
+          }
+        ]
+      },
+      "what": "Builds the image of the admin dashboard (stage sh_admin of prod.Dockerfile) and pushes it by digest, without a tag, to Docker Hub; one run for amd64 and one for arm64.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "targets": [
+        "hoppscotch-app",
+        "hoppscotch-backend",
+        "@hoppscotch/selfhost-web",
+        "hoppscotch-selfhost-web/webapp-server",
+        "hoppscotch-sh-admin"
+      ],
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@v4",
+        "job": "build",
+        "step": 9
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release-push-docker.yml:86",
+      "has": "docker/build-push-action@v4",
+      "configured_in": "prod.Dockerfile:312",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cp",
+            ".env.example",
+            ".env"
+          ],
+          "declared_in": ".github/workflows/release-push-docker.yml:25"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "DOCKER_USERNAME",
+            "at": ".github/workflows/release-push-docker.yml:36"
+          },
+          {
+            "name": "DOCKER_PASSWORD",
+            "at": ".github/workflows/release-push-docker.yml:37"
+          },
+          {
+            "name": "DOCKER_ORG_NAME",
+            "at": ".github/workflows/release-push-docker.yml:51"
+          },
+          {
+            "name": "DOCKER_AIO_CONTAINER_NAME",
+            "at": ".github/workflows/release-push-docker.yml:96"
+          }
+        ]
+      },
+      "what": "Builds the image of the whole system in one container (stage aio of prod.Dockerfile) and pushes it by digest, without a tag, to Docker Hub; one run for amd64 and one for arm64.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "hoppscotch-backend",
+      "root": "digests/backend",
+      "argv": [
+        "docker",
+        "buildx",
+        "imagetools",
+        "create",
+        "-t",
+        "${{ secrets.DOCKER_ORG_NAME }}/${{ secrets.DOCKER_BACKEND_CONTAINER_NAME }}:${{ github.ref_name }}",
+        "$(printf '${{ secrets.DOCKER_ORG_NAME }}/${{ secrets.DOCKER_BACKEND_CONTAINER_NAME }}@sha256:%s ' *)"
+      ],
+      "shell": true,
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "job": "assemble-and-push-to-docker-hub",
+        "step": 6
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release-push-docker.yml:148",
+      "has": "docker buildx imagetools create -t ${{ secrets.DOCKER_ORG_NAME }}/${{ secrets.DOCKER_BACKEND_CONTAINER_NAME }}:${{ github.ref_name }}",
+      "needs": {
+        "env": [
+          {
+            "name": "DOCKER_USERNAME",
+            "at": ".github/workflows/release-push-docker.yml:142"
+          },
+          {
+            "name": "DOCKER_PASSWORD",
+            "at": ".github/workflows/release-push-docker.yml:143"
+          },
+          {
+            "name": "DOCKER_ORG_NAME",
+            "at": ".github/workflows/release-push-docker.yml:148"
+          },
+          {
+            "name": "DOCKER_BACKEND_CONTAINER_NAME",
+            "at": ".github/workflows/release-push-docker.yml:148"
+          }
+        ]
+      },
+      "what": "Joins the amd64 and arm64 digests of the image of the back end into one image on Docker Hub, under the pushed version tag.",
+      "note": "The folder digests is made by the workflow from the digests the build job pushed.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "hoppscotch-backend",
+      "root": "digests/backend",
+      "argv": [
+        "docker",
+        "buildx",
+        "imagetools",
+        "create",
+        "-t",
+        "${{ secrets.DOCKER_ORG_NAME }}/${{ secrets.DOCKER_BACKEND_CONTAINER_NAME }}:latest",
+        "$(printf '${{ secrets.DOCKER_ORG_NAME }}/${{ secrets.DOCKER_BACKEND_CONTAINER_NAME }}@sha256:%s ' *)"
+      ],
+      "shell": true,
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "job": "assemble-and-push-to-docker-hub",
+        "step": 6
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release-push-docker.yml:151",
+      "has": "docker buildx imagetools create -t ${{ secrets.DOCKER_ORG_NAME }}/${{ secrets.DOCKER_BACKEND_CONTAINER_NAME }}:latest",
+      "needs": {
+        "env": [
+          {
+            "name": "DOCKER_USERNAME",
+            "at": ".github/workflows/release-push-docker.yml:142"
+          },
+          {
+            "name": "DOCKER_PASSWORD",
+            "at": ".github/workflows/release-push-docker.yml:143"
+          },
+          {
+            "name": "DOCKER_ORG_NAME",
+            "at": ".github/workflows/release-push-docker.yml:151"
+          },
+          {
+            "name": "DOCKER_BACKEND_CONTAINER_NAME",
+            "at": ".github/workflows/release-push-docker.yml:151"
+          }
+        ]
+      },
+      "what": "Joins the amd64 and arm64 digests of the image of the back end into one image on Docker Hub, under the tag latest.",
+      "note": "The folder digests is made by the workflow from the digests the build job pushed.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "@hoppscotch/selfhost-web",
+      "targets": [
+        "@hoppscotch/selfhost-web",
+        "hoppscotch-selfhost-web/webapp-server"
+      ],
+      "root": "digests/frontend",
+      "argv": [
+        "docker",
+        "buildx",
+        "imagetools",
+        "create",
+        "-t",
+        "${{ secrets.DOCKER_ORG_NAME }}/${{ secrets.DOCKER_FRONTEND_CONTAINER_NAME }}:${{ github.ref_name }}",
+        "$(printf '${{ secrets.DOCKER_ORG_NAME }}/${{ secrets.DOCKER_FRONTEND_CONTAINER_NAME }}@sha256:%s ' *)"
+      ],
+      "shell": true,
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "job": "assemble-and-push-to-docker-hub",
+        "step": 7
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release-push-docker.yml:158",
+      "has": "docker buildx imagetools create -t ${{ secrets.DOCKER_ORG_NAME }}/${{ secrets.DOCKER_FRONTEND_CONTAINER_NAME }}:${{ github.ref_name }}",
+      "needs": {
+        "env": [
+          {
+            "name": "DOCKER_USERNAME",
+            "at": ".github/workflows/release-push-docker.yml:142"
+          },
+          {
+            "name": "DOCKER_PASSWORD",
+            "at": ".github/workflows/release-push-docker.yml:143"
+          },
+          {
+            "name": "DOCKER_ORG_NAME",
+            "at": ".github/workflows/release-push-docker.yml:158"
+          },
+          {
+            "name": "DOCKER_FRONTEND_CONTAINER_NAME",
+            "at": ".github/workflows/release-push-docker.yml:158"
+          }
+        ]
+      },
+      "what": "Joins the amd64 and arm64 digests of the image of the web app, with its bundle server into one image on Docker Hub, under the pushed version tag.",
+      "note": "The folder digests is made by the workflow from the digests the build job pushed.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "@hoppscotch/selfhost-web",
+      "targets": [
+        "@hoppscotch/selfhost-web",
+        "hoppscotch-selfhost-web/webapp-server"
+      ],
+      "root": "digests/frontend",
+      "argv": [
+        "docker",
+        "buildx",
+        "imagetools",
+        "create",
+        "-t",
+        "${{ secrets.DOCKER_ORG_NAME }}/${{ secrets.DOCKER_FRONTEND_CONTAINER_NAME }}:latest",
+        "$(printf '${{ secrets.DOCKER_ORG_NAME }}/${{ secrets.DOCKER_FRONTEND_CONTAINER_NAME }}@sha256:%s ' *)"
+      ],
+      "shell": true,
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "job": "assemble-and-push-to-docker-hub",
+        "step": 7
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release-push-docker.yml:161",
+      "has": "docker buildx imagetools create -t ${{ secrets.DOCKER_ORG_NAME }}/${{ secrets.DOCKER_FRONTEND_CONTAINER_NAME }}:latest",
+      "needs": {
+        "env": [
+          {
+            "name": "DOCKER_USERNAME",
+            "at": ".github/workflows/release-push-docker.yml:142"
+          },
+          {
+            "name": "DOCKER_PASSWORD",
+            "at": ".github/workflows/release-push-docker.yml:143"
+          },
+          {
+            "name": "DOCKER_ORG_NAME",
+            "at": ".github/workflows/release-push-docker.yml:161"
+          },
+          {
+            "name": "DOCKER_FRONTEND_CONTAINER_NAME",
+            "at": ".github/workflows/release-push-docker.yml:161"
+          }
+        ]
+      },
+      "what": "Joins the amd64 and arm64 digests of the image of the web app, with its bundle server into one image on Docker Hub, under the tag latest.",
+      "note": "The folder digests is made by the workflow from the digests the build job pushed.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "hoppscotch-sh-admin",
+      "root": "digests/sh_admin",
+      "argv": [
+        "docker",
+        "buildx",
+        "imagetools",
+        "create",
+        "-t",
+        "${{ secrets.DOCKER_ORG_NAME }}/${{ secrets.DOCKER_SH_ADMIN_CONTAINER_NAME }}:${{ github.ref_name }}",
+        "$(printf '${{ secrets.DOCKER_ORG_NAME }}/${{ secrets.DOCKER_SH_ADMIN_CONTAINER_NAME }}@sha256:%s ' *)"
+      ],
+      "shell": true,
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "job": "assemble-and-push-to-docker-hub",
+        "step": 8
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release-push-docker.yml:168",
+      "has": "docker buildx imagetools create -t ${{ secrets.DOCKER_ORG_NAME }}/${{ secrets.DOCKER_SH_ADMIN_CONTAINER_NAME }}:${{ github.ref_name }}",
+      "needs": {
+        "env": [
+          {
+            "name": "DOCKER_USERNAME",
+            "at": ".github/workflows/release-push-docker.yml:142"
+          },
+          {
+            "name": "DOCKER_PASSWORD",
+            "at": ".github/workflows/release-push-docker.yml:143"
+          },
+          {
+            "name": "DOCKER_ORG_NAME",
+            "at": ".github/workflows/release-push-docker.yml:168"
+          },
+          {
+            "name": "DOCKER_SH_ADMIN_CONTAINER_NAME",
+            "at": ".github/workflows/release-push-docker.yml:168"
+          }
+        ]
+      },
+      "what": "Joins the amd64 and arm64 digests of the image of the admin dashboard into one image on Docker Hub, under the pushed version tag.",
+      "note": "The folder digests is made by the workflow from the digests the build job pushed.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "hoppscotch-sh-admin",
+      "root": "digests/sh_admin",
+      "argv": [
+        "docker",
+        "buildx",
+        "imagetools",
+        "create",
+        "-t",
+        "${{ secrets.DOCKER_ORG_NAME }}/${{ secrets.DOCKER_SH_ADMIN_CONTAINER_NAME }}:latest",
+        "$(printf '${{ secrets.DOCKER_ORG_NAME }}/${{ secrets.DOCKER_SH_ADMIN_CONTAINER_NAME }}@sha256:%s ' *)"
+      ],
+      "shell": true,
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "job": "assemble-and-push-to-docker-hub",
+        "step": 8
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release-push-docker.yml:171",
+      "has": "docker buildx imagetools create -t ${{ secrets.DOCKER_ORG_NAME }}/${{ secrets.DOCKER_SH_ADMIN_CONTAINER_NAME }}:latest",
+      "needs": {
+        "env": [
+          {
+            "name": "DOCKER_USERNAME",
+            "at": ".github/workflows/release-push-docker.yml:142"
+          },
+          {
+            "name": "DOCKER_PASSWORD",
+            "at": ".github/workflows/release-push-docker.yml:143"
+          },
+          {
+            "name": "DOCKER_ORG_NAME",
+            "at": ".github/workflows/release-push-docker.yml:171"
+          },
+          {
+            "name": "DOCKER_SH_ADMIN_CONTAINER_NAME",
+            "at": ".github/workflows/release-push-docker.yml:171"
+          }
+        ]
+      },
+      "what": "Joins the amd64 and arm64 digests of the image of the admin dashboard into one image on Docker Hub, under the tag latest.",
+      "note": "The folder digests is made by the workflow from the digests the build job pushed.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "targets": [
+        "hoppscotch-app",
+        "hoppscotch-backend",
+        "@hoppscotch/selfhost-web",
+        "hoppscotch-selfhost-web/webapp-server",
+        "hoppscotch-sh-admin"
+      ],
+      "root": "digests/aio",
+      "argv": [
+        "docker",
+        "buildx",
+        "imagetools",
+        "create",
+        "-t",
+        "${{ secrets.DOCKER_ORG_NAME }}/${{ secrets.DOCKER_AIO_CONTAINER_NAME }}:${{ github.ref_name }}",
+        "$(printf '${{ secrets.DOCKER_ORG_NAME }}/${{ secrets.DOCKER_AIO_CONTAINER_NAME }}@sha256:%s ' *)"
+      ],
+      "shell": true,
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "job": "assemble-and-push-to-docker-hub",
+        "step": 9
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release-push-docker.yml:177",
+      "has": "docker buildx imagetools create -t ${{ secrets.DOCKER_ORG_NAME }}/${{ secrets.DOCKER_AIO_CONTAINER_NAME }}:${{ github.ref_name }}",
+      "needs": {
+        "env": [
+          {
+            "name": "DOCKER_USERNAME",
+            "at": ".github/workflows/release-push-docker.yml:142"
+          },
+          {
+            "name": "DOCKER_PASSWORD",
+            "at": ".github/workflows/release-push-docker.yml:143"
+          },
+          {
+            "name": "DOCKER_ORG_NAME",
+            "at": ".github/workflows/release-push-docker.yml:177"
+          },
+          {
+            "name": "DOCKER_AIO_CONTAINER_NAME",
+            "at": ".github/workflows/release-push-docker.yml:177"
+          }
+        ]
+      },
+      "what": "Joins the amd64 and arm64 digests of the image of the whole system in one container into one image on Docker Hub, under the pushed version tag.",
+      "note": "The folder digests is made by the workflow from the digests the build job pushed.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "targets": [
+        "hoppscotch-app",
+        "hoppscotch-backend",
+        "@hoppscotch/selfhost-web",
+        "hoppscotch-selfhost-web/webapp-server",
+        "hoppscotch-sh-admin"
+      ],
+      "root": "digests/aio",
+      "argv": [
+        "docker",
+        "buildx",
+        "imagetools",
+        "create",
+        "-t",
+        "${{ secrets.DOCKER_ORG_NAME }}/${{ secrets.DOCKER_AIO_CONTAINER_NAME }}:latest",
+        "$(printf '${{ secrets.DOCKER_ORG_NAME }}/${{ secrets.DOCKER_AIO_CONTAINER_NAME }}@sha256:%s ' *)"
+      ],
+      "shell": true,
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "job": "assemble-and-push-to-docker-hub",
+        "step": 9
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release-push-docker.yml:180",
+      "has": "docker buildx imagetools create -t ${{ secrets.DOCKER_ORG_NAME }}/${{ secrets.DOCKER_AIO_CONTAINER_NAME }}:latest",
+      "needs": {
+        "env": [
+          {
+            "name": "DOCKER_USERNAME",
+            "at": ".github/workflows/release-push-docker.yml:142"
+          },
+          {
+            "name": "DOCKER_PASSWORD",
+            "at": ".github/workflows/release-push-docker.yml:143"
+          },
+          {
+            "name": "DOCKER_ORG_NAME",
+            "at": ".github/workflows/release-push-docker.yml:180"
+          },
+          {
+            "name": "DOCKER_AIO_CONTAINER_NAME",
+            "at": ".github/workflows/release-push-docker.yml:180"
+          }
+        ]
+      },
+      "what": "Joins the amd64 and arm64 digests of the image of the whole system in one container into one image on Docker Hub, under the tag latest.",
+      "note": "The folder digests is made by the workflow from the digests the build job pushed.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "hoppscotch-agent@packages/hoppscotch-agent",
+      "unit_root": "packages/hoppscotch-agent",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "apt-get",
+        "install",
+        "-y",
+        "libwebkit2gtk-4.1-dev",
+        "build-essential",
+        "curl",
+        "wget",
+        "file",
+        "libxdo-dev",
+        "libssl-dev",
+        "libayatana-appindicator3-dev",
+        "librsvg2-dev"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-hoppscotch-agent.yml:281",
+      "has": "sudo apt-get install -y libwebkit2gtk-4.1-dev",
+      "also_in": [
+        ".github/workflows/build-hoppscotch-agent.yml:373"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "apt-get",
+            "update"
+          ],
+          "declared_in": ".github/workflows/build-hoppscotch-agent.yml:280"
+        }
+      ],
+      "what": "Installs the system libraries of the window for the two Linux builds of the Agent.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "hoppscotch-desktop@packages/hoppscotch-desktop",
+      "unit_root": "packages/hoppscotch-desktop",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "apt",
+        "install",
+        "-y",
+        "build-essential",
+        "curl",
+        "wget",
+        "file",
+        "libssl-dev",
+        "libgtk-3-dev",
+        "libappindicator3-dev",
+        "librsvg2-dev"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-hoppscotch-desktop.yml:84",
+      "has": "sudo apt install -y",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "apt",
+            "update"
+          ],
+          "declared_in": ".github/workflows/build-hoppscotch-desktop.yml:83"
+        }
+      ],
+      "what": "Installs the build tools and the libraries of the window for the Linux build of the desktop app.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "hoppscotch-desktop@packages/hoppscotch-desktop",
+      "unit_root": "packages/hoppscotch-desktop",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "apt",
+        "install",
+        "-y",
+        "libwebkit2gtk-4.1-0=2.44.0-2",
+        "libwebkit2gtk-4.1-dev=2.44.0-2",
+        "libjavascriptcoregtk-4.1-0=2.44.0-2",
+        "libjavascriptcoregtk-4.1-dev=2.44.0-2",
+        "gir1.2-javascriptcoregtk-4.1=2.44.0-2",
+        "gir1.2-webkit2-4.1=2.44.0-2"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-hoppscotch-desktop.yml:94",
+      "has": "sudo apt install -y",
+      "what": "Installs WebKitGTK at a fixed version for the Linux build of the desktop app.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "hoppscotch-agent@packages/hoppscotch-agent",
+      "unit_root": "packages/hoppscotch-agent",
+      "root": ".",
+      "argv": [
+        "rustup",
+        "target",
+        "add",
+        "x86_64-apple-darwin"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-hoppscotch-agent.yml:79",
+      "has": "rustup target add x86_64-apple-darwin",
+      "what": "Adds the Rust target of the Intel Macs to the runner.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "hoppscotch-agent@packages/hoppscotch-agent",
+      "unit_root": "packages/hoppscotch-agent",
+      "root": ".",
+      "argv": [
+        "rustup",
+        "target",
+        "add",
+        "aarch64-apple-darwin"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-hoppscotch-agent.yml:179",
+      "has": "rustup target add aarch64-apple-darwin",
+      "what": "Adds the Rust target of the Apple silicon Macs to the runner.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "hoppscotch-desktop@packages/hoppscotch-desktop",
+      "unit_root": "packages/hoppscotch-desktop",
+      "root": ".",
+      "argv": [
+        "rustup",
+        "target",
+        "add",
+        "x86_64-apple-darwin"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-hoppscotch-desktop.yml:285",
+      "has": "rustup target add x86_64-apple-darwin",
+      "what": "Adds the Rust target of the Intel Macs to the runner.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "hoppscotch-desktop@packages/hoppscotch-desktop",
+      "unit_root": "packages/hoppscotch-desktop",
+      "root": ".",
+      "argv": [
+        "rustup",
+        "target",
+        "add",
+        "aarch64-apple-darwin"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-hoppscotch-desktop.yml:382",
+      "has": "rustup target add aarch64-apple-darwin",
+      "what": "Adds the Rust target of the Apple silicon Macs to the runner.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "hoppscotch-agent@packages/hoppscotch-agent",
+      "unit_root": "packages/hoppscotch-agent",
+      "root": "__dist",
+      "argv": [
+        "curl",
+        "-LO",
+        "https://github.com/tauri-apps/tauri/releases/download/tauri-cli-v2.0.1/cargo-tauri-x86_64-apple-darwin.zip"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-hoppscotch-agent.yml:85",
+      "has": "tauri-cli-v2.0.1/cargo-tauri-x86_64-apple-darwin.zip",
+      "what": "Downloads the Tauri command line 2.0.1 for the Intel macOS runner; the next lines unpack it and move it to /usr/local/bin/tauri.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "hoppscotch-agent@packages/hoppscotch-agent",
+      "unit_root": "packages/hoppscotch-agent",
+      "root": "__dist",
+      "argv": [
+        "curl",
+        "-LO",
+        "https://github.com/tauri-apps/tauri/releases/download/tauri-cli-v2.0.1/cargo-tauri-aarch64-apple-darwin.zip"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-hoppscotch-agent.yml:185",
+      "has": "tauri-cli-v2.0.1/cargo-tauri-aarch64-apple-darwin.zip",
+      "what": "Downloads the Tauri command line 2.0.1 for the Apple silicon macOS runner; the next lines unpack it and move it to /usr/local/bin/tauri.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "hoppscotch-agent@packages/hoppscotch-agent",
+      "unit_root": "packages/hoppscotch-agent",
+      "root": ".",
+      "argv": [
+        "curl",
+        "-LO",
+        "https://github.com/tauri-apps/tauri/releases/download/tauri-cli-v2.0.1/cargo-tauri-x86_64-unknown-linux-gnu.tgz"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-hoppscotch-agent.yml:293",
+      "has": "tauri-cli-v2.0.1/cargo-tauri-x86_64-unknown-linux-gnu.tgz",
+      "also_in": [
+        ".github/workflows/build-hoppscotch-agent.yml:385"
+      ],
+      "what": "Downloads the Tauri command line 2.0.1 for the two Linux runners; the next lines unpack it and move it to /usr/local/bin/tauri.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "hoppscotch-desktop@packages/hoppscotch-desktop",
+      "unit_root": "packages/hoppscotch-desktop",
+      "root": ".",
+      "argv": [
+        "curl",
+        "-LO",
+        "https://github.com/tauri-apps/tauri/releases/download/tauri-cli-v2.2.0/cargo-tauri-x86_64-unknown-linux-gnu.tgz"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-hoppscotch-desktop.yml:77",
+      "has": "tauri-cli-v2.2.0/cargo-tauri-x86_64-unknown-linux-gnu.tgz",
+      "what": "Downloads the Tauri command line 2.2.0 for the Linux runner; the next lines unpack it and move it to /usr/local/bin/tauri.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "hoppscotch-desktop@packages/hoppscotch-desktop",
+      "unit_root": "packages/hoppscotch-desktop",
+      "root": "__dist",
+      "argv": [
+        "curl",
+        "-LO",
+        "https://github.com/tauri-apps/tauri/releases/download/tauri-cli-v2.2.0/cargo-tauri-x86_64-apple-darwin.zip"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-hoppscotch-desktop.yml:290",
+      "has": "tauri-cli-v2.2.0/cargo-tauri-x86_64-apple-darwin.zip",
+      "what": "Downloads the Tauri command line 2.2.0 for the Intel macOS runner; the next lines unpack it and move it to /usr/local/bin/tauri.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "hoppscotch-desktop@packages/hoppscotch-desktop",
+      "unit_root": "packages/hoppscotch-desktop",
+      "root": "__dist",
+      "argv": [
+        "curl",
+        "-LO",
+        "https://github.com/tauri-apps/tauri/releases/download/tauri-cli-v2.2.0/cargo-tauri-aarch64-apple-darwin.zip"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-hoppscotch-desktop.yml:387",
+      "has": "tauri-cli-v2.2.0/cargo-tauri-aarch64-apple-darwin.zip",
+      "what": "Downloads the Tauri command line 2.2.0 for the Apple silicon macOS runner; the next lines unpack it and move it to /usr/local/bin/tauri.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "hoppscotch-agent@packages/hoppscotch-agent",
+      "unit_root": "packages/hoppscotch-agent",
+      "root": ".",
+      "argv": [
+        "curl",
+        "-LO",
+        "https://github.com/thedodd/trunk/releases/download/v0.17.5/trunk-x86_64-unknown-linux-gnu.tar.gz"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-hoppscotch-agent.yml:298",
+      "has": "trunk/releases/download/v0.17.5",
+      "also_in": [
+        ".github/workflows/build-hoppscotch-agent.yml:390"
+      ],
+      "what": "Downloads Trunk 0.17.5 on the two Linux runners of the Agent.",
+      "note": "No file of the repository uses Trunk: the page of the Agent is built by Vite.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "hoppscotch-agent@packages/hoppscotch-agent",
+      "unit_root": "packages/hoppscotch-agent",
+      "root": ".",
+      "argv": [
+        "Invoke-WebRequest",
+        "-Uri",
+        "https://github.com/Levminer/trusted-signing-cli/releases/download/0.8.0/trusted-signing-cli.exe",
+        "-OutFile",
+        "trusted-signing-cli.exe"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-hoppscotch-agent.yml:466",
+      "has": "trusted-signing-cli/releases/download/0.8.0",
+      "also_in": [
+        ".github/workflows/build-hoppscotch-agent.yml:555"
+      ],
+      "what": "Downloads the tool that signs the Windows programs of the Agent with the Azure signing service.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "hoppscotch-desktop@packages/hoppscotch-desktop",
+      "unit_root": "packages/hoppscotch-desktop",
+      "root": ".",
+      "argv": [
+        "Invoke-WebRequest",
+        "-Uri",
+        "https://github.com/Levminer/trusted-signing-cli/releases/download/0.8.0/trusted-signing-cli.exe",
+        "-OutFile",
+        "trusted-signing-cli.exe"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-hoppscotch-desktop.yml:186",
+      "has": "trusted-signing-cli/releases/download/0.8.0",
+      "what": "Downloads the tool that signs the Windows programs of the desktop app with the Azure signing service, unless the run disables signing.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "hoppscotch-agent@packages/hoppscotch-agent",
+      "unit_root": "packages/hoppscotch-agent",
+      "root": "packages/hoppscotch-agent",
+      "argv": [
+        "cat",
+        "'./src-tauri/tauri.conf.json'",
+        "|",
+        "jq",
+        "'.bundle .windows += { \"signCommand\": env.WINDOWS_SIGN_COMMAND}'",
+        ">",
+        "'./src-tauri/temp.json'",
+        "&&",
+        "mv",
+        "'./src-tauri/temp.json'",
+        "'./src-tauri/tauri.conf.json'"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-hoppscotch-agent.yml:476",
+      "has": "\"signCommand\": env.WINDOWS_SIGN_COMMAND",
+      "needs": {
+        "env": [
+          {
+            "name": "WINDOWS_SIGN_COMMAND",
+            "at": ".github/workflows/build-hoppscotch-agent.yml:473"
+          }
+        ]
+      },
+      "what": "Writes the signing command in the Tauri configuration before the Windows installer of the Agent is built.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "hoppscotch-agent@packages/hoppscotch-agent",
+      "unit_root": "packages/hoppscotch-agent",
+      "root": "packages/hoppscotch-agent",
+      "argv": [
+        "cat",
+        "'./src-tauri/tauri.portable.conf.json'",
+        "|",
+        "jq",
+        "'.bundle .windows += { \"signCommand\": env.WINDOWS_SIGN_COMMAND}'",
+        ">",
+        "'./src-tauri/temp_portable.json'",
+        "&&",
+        "mv",
+        "'./src-tauri/temp_portable.json'",
+        "'./src-tauri/tauri.portable.conf.json'"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-hoppscotch-agent.yml:565",
+      "has": "\"signCommand\": env.WINDOWS_SIGN_COMMAND",
+      "needs": {
+        "env": [
+          {
+            "name": "WINDOWS_SIGN_COMMAND",
+            "at": ".github/workflows/build-hoppscotch-agent.yml:562"
+          }
+        ]
+      },
+      "what": "Writes the signing command in the portable configuration before the portable Agent is built.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "hoppscotch-desktop@packages/hoppscotch-desktop",
+      "unit_root": "packages/hoppscotch-desktop",
+      "root": ".",
+      "argv": [
+        "cat",
+        "\"${{ env.DESKTOP_PATH }}/src-tauri/tauri.conf.json\"",
+        "|",
+        "jq",
+        "'.bundle .windows += { \"signCommand\": env.WINDOWS_SIGN_COMMAND}'",
+        ">",
+        "\"${{ env.DESKTOP_PATH }}/src-tauri/temp.json\"",
+        "&&",
+        "mv",
+        "\"${{ env.DESKTOP_PATH }}/src-tauri/temp.json\"",
+        "\"${{ env.DESKTOP_PATH }}/src-tauri/tauri.conf.json\""
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-hoppscotch-desktop.yml:196",
+      "has": "\"signCommand\": env.WINDOWS_SIGN_COMMAND",
+      "needs": {
+        "env": [
+          {
+            "name": "WINDOWS_SIGN_COMMAND",
+            "at": ".github/workflows/build-hoppscotch-desktop.yml:194"
+          },
+          {
+            "name": "DESKTOP_PATH",
+            "at": ".github/workflows/build-hoppscotch-desktop.yml:53"
+          }
+        ]
+      },
+      "what": "Writes the signing command in the Tauri configuration before the Windows installer of the desktop app is built, unless the run disables signing.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "hoppscotch-agent@packages/hoppscotch-agent",
+      "unit_root": "packages/hoppscotch-agent",
+      "root": "packages/hoppscotch-agent",
+      "argv": [
+        "trusted-signing-cli",
+        "-e",
+        "${{ secrets.AZURE_ENDPOINT }}",
+        "-a",
+        "${{ secrets.AZURE_CODE_SIGNING_NAME }}",
+        "-c",
+        "${{ secrets.AZURE_CERT_PROFILE_NAME }}",
+        "src-tauri/target/release/hoppscotch-agent.exe"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-hoppscotch-agent.yml:601",
+      "has": "trusted-signing-cli -e",
+      "before": [
+        {
+          "root": "packages/hoppscotch-agent",
+          "argv": [
+            "pnpm",
+            "tauri",
+            "build",
+            "--verbose",
+            "--config",
+            "src-tauri/tauri.portable.conf.json",
+            "--",
+            "--no-default-features",
+            "--features",
+            "portable"
+          ],
+          "declared_in": ".github/workflows/build-hoppscotch-agent.yml:592"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "AZURE_TENANT_ID",
+            "at": ".github/workflows/build-hoppscotch-agent.yml:596"
+          },
+          {
+            "name": "AZURE_CLIENT_ID",
+            "at": ".github/workflows/build-hoppscotch-agent.yml:597"
+          },
+          {
+            "name": "AZURE_CLIENT_SECRET",
+            "at": ".github/workflows/build-hoppscotch-agent.yml:598"
+          },
+          {
+            "name": "AZURE_ENDPOINT",
+            "at": ".github/workflows/build-hoppscotch-agent.yml:601"
+          },
+          {
+            "name": "AZURE_CODE_SIGNING_NAME",
+            "at": ".github/workflows/build-hoppscotch-agent.yml:601"
+          },
+          {
+            "name": "AZURE_CERT_PROFILE_NAME",
+            "at": ".github/workflows/build-hoppscotch-agent.yml:601"
+          }
+        ]
+      },
+      "what": "Signs the portable program of the Agent for Windows with the Azure signing service.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "hoppscotch-agent@packages/hoppscotch-agent",
+      "unit_root": "packages/hoppscotch-agent",
+      "root": ".",
+      "argv": [
+        "Compress-Archive",
+        "-Path",
+        "packages/hoppscotch-agent/src-tauri/target/release/hoppscotch-agent.exe",
+        "-DestinationPath",
+        "packages/hoppscotch-agent/src-tauri/target/release/Hoppscotch_Agent_win_x64_portable.zip"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-hoppscotch-agent.yml:605",
+      "has": "Compress-Archive -Path",
+      "what": "Packs the signed portable Agent in the zip that the workflow keeps as an artifact.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "hoppscotch-app",
+      "targets": [
+        "hoppscotch-app",
+        "hoppscotch-backend",
+        "@hoppscotch/common",
+        "@hoppscotch/selfhost-web"
+      ],
+      "root": ".",
+      "argv": [
+        "cp",
+        "${{ env.WORKSPACE_PATH }}/.env.example",
+        "${{ env.WORKSPACE_PATH }}/.env"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-hoppscotch-desktop.yml:116",
+      "has": "cp ${{ env.WORKSPACE_PATH }}/.env.example",
+      "also_in": [
+        ".github/workflows/build-hoppscotch-desktop.yml:315",
+        ".github/workflows/build-hoppscotch-desktop.yml:412"
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "WORKSPACE_PATH",
+            "at": ".github/workflows/build-hoppscotch-desktop.yml:51"
+          }
+        ]
+      },
+      "what": "Makes the .env file from the template in the desktop workflow, when neither the secret ENV_FILE_CONTENT nor a .env file is there.",
+      "note": "The Windows job writes the same as Copy-Item (.github/workflows/build-hoppscotch-desktop.yml:213).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "hoppscotch-app",
+      "root": ".",
+      "argv": [
+        "limactl",
+        "start",
+        "template://docker"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "devenv.nix:65",
+      "has": "limactl start template://docker",
+      "what": "Starts a virtual machine with Docker on a Mac; the development shell offers it as lima-setup.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "hoppscotch-app",
+      "root": ".",
+      "argv": [
+        "colima",
+        "start",
+        "--cpu",
+        "8",
+        "--memory",
+        "50"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "devenv.nix:67",
+      "has": "colima start --cpu 8 --memory 50",
+      "what": "Starts the Docker runtime of a Mac with 8 processors and 50 GB of memory; the development shell offers it as colima-start.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "hoppscotch-backend",
+      "root": ".",
+      "argv": [
+        "psql",
+        "-U",
+        "postgres",
+        "-d",
+        "hoppscotch",
+        "-c",
+        "'DROP SCHEMA public CASCADE; CREATE SCHEMA public;'"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "devenv.nix:83",
+      "has": "psql -U postgres -d hoppscotch",
+      "needs": {
+        "services": [
+          {
+            "name": "PostgreSQL",
+            "at": "devenv.nix:43"
+          }
+        ]
+      },
+      "what": "Empties the local database: it drops the public schema with every table and makes it again. The development shell offers it as db-reset.",
+      "note": "It destroys the data; the migrations must run again afterwards.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "hoppscotch-app",
+      "targets": [
+        "hoppscotch-backend",
+        "@hoppscotch/selfhost-web",
+        "hoppscotch-sh-admin"
+      ],
+      "root": ".",
+      "argv": [
+        "npm",
+        "i",
+        "-g",
+        "pnpm"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/hoppscotch-backend/Dockerfile:6",
+      "has": "npm i -g pnpm",
+      "also_in": [
+        "packages/hoppscotch-selfhost-web/Dockerfile:6",
+        "packages/hoppscotch-sh-admin/Dockerfile:6"
+      ],
+      "what": "Installs pnpm while the old separate images are built.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "hoppscotch-sh-admin",
+      "root": ".",
+      "argv": [
+        "npm",
+        "install",
+        "-g",
+        "pnpm"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/hoppscotch-sh-admin/README.md:41",
+      "has": "npm install -g pnpm",
+      "from_docs": true,
+      "what": "Installs pnpm before the dependencies of the dashboard.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "@hoppscotch/cli",
+      "root": ".",
+      "argv": [
+        "npm",
+        "i",
+        "-g",
+        "@hoppscotch/cli"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/hoppscotch-cli/README.md:158",
+      "has": "npm i -g @hoppscotch/cli",
+      "from_docs": true,
+      "what": "Installs the published command line.",
+      "note": "It takes the package from npm, not from the checkout.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "@hoppscotch/cli",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "apt-get",
+        "install",
+        "python",
+        "g++",
+        "build-essential"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/hoppscotch-cli/README.md:137",
+      "has": "sudo apt-get install python g++ build-essential",
+      "from_docs": true,
+      "what": "Installs what the native modules of the command line need to compile on Debian and Ubuntu.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "@hoppscotch/cli",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "apk",
+        "add",
+        "python3",
+        "make",
+        "g++"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/hoppscotch-cli/README.md:141",
+      "has": "sudo apk add python3 make g++",
+      "from_docs": true,
+      "what": "Installs what the native modules of the command line need to compile on Alpine Linux.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "@hoppscotch/cli",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "yum",
+        "install",
+        "gcc72",
+        "gcc72-c++"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/hoppscotch-cli/README.md:145",
+      "has": "sudo yum install gcc72 gcc72-c++",
+      "from_docs": true,
+      "what": "Installs what the native modules of the command line need to compile on Amazon Linux.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "@hoppscotch/cli",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "pacman",
+        "-S",
+        "make",
+        "gcc",
+        "python"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/hoppscotch-cli/README.md:149",
+      "has": "sudo pacman -S make gcc python",
+      "from_docs": true,
+      "what": "Installs what the native modules of the command line need to compile on Arch Linux.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "@hoppscotch/cli",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "dnf",
+        "install",
+        "python3",
+        "make",
+        "gcc",
+        "gcc-c++",
+        "zlib-devel",
+        "brotli-devel",
+        "openssl-devel",
+        "libuv-devel"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/hoppscotch-cli/README.md:153",
+      "has": "sudo dnf install python3 make gcc gcc-c++ zlib-devel brotli-devel openssl-devel libuv-devel",
+      "from_docs": true,
+      "what": "Installs what the native modules of the command line need to compile on Fedora and Red Hat.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@hoppscotch/data",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "--filter",
+        "@hoppscotch/data",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/hoppscotch-cli/README.md:169",
+      "has": "pnpm --filter @hoppscotch/data run build",
+      "also_in": [
+        "packages/hoppscotch-cli/README.md:204"
+      ],
+      "from_docs": true,
+      "what": "Builds the data schemas again after a change, for the command line.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@hoppscotch/js-sandbox",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "--filter",
+        "@hoppscotch/js-sandbox",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/hoppscotch-cli/README.md:170",
+      "has": "pnpm --filter @hoppscotch/js-sandbox run build",
+      "also_in": [
+        "packages/hoppscotch-cli/README.md:205"
+      ],
+      "from_docs": true,
+      "what": "Builds the script sandbox again after a change, for the command line.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@hoppscotch/cli",
+      "root": "packages/hoppscotch-cli",
+      "argv": [
+        "pnpm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/hoppscotch-cli/README.md:173",
+      "has": "pnpm run build",
+      "also_in": [
+        "packages/hoppscotch-cli/README.md:207"
+      ],
+      "from_docs": true,
+      "what": "Builds the command line from its folder.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "@hoppscotch/cli",
+      "root": "packages/hoppscotch-cli",
+      "argv": [
+        "sudo",
+        "pnpm",
+        "link",
+        "--global"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/hoppscotch-cli/README.md:174",
+      "has": "sudo pnpm link --global",
+      "also_in": [
+        "packages/hoppscotch-cli/README.md:227"
+      ],
+      "from_docs": true,
+      "before": [
+        {
+          "root": "packages/hoppscotch-cli",
+          "argv": [
+            "pnpm",
+            "run",
+            "build"
+          ],
+          "declared_in": "packages/hoppscotch-cli/README.md:173"
+        }
+      ],
+      "what": "Makes hopp, the command line built from the checkout, available everywhere on the computer.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "@hoppscotch/cli",
+      "root": "packages/hoppscotch-cli",
+      "argv": [
+        "pnpm",
+        "link",
+        "@hoppscotch/cli"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/hoppscotch-cli/README.md:215",
+      "has": "pnpm link @hoppscotch/cli",
+      "from_docs": true,
+      "what": "Links the command line built from the checkout, so that pnpm exec hopp runs it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "hoppscotch-desktop@packages/hoppscotch-desktop",
+      "unit_root": "packages/hoppscotch-desktop",
+      "root": ".",
+      "argv": [
+        "brew",
+        "install",
+        "--cask",
+        "hoppscotch"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/hoppscotch-desktop/README.md:34",
+      "has": "brew install --cask hoppscotch",
+      "from_docs": true,
+      "what": "Installs the published desktop app with Homebrew.",
+      "note": "It takes the published program, not the checkout.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "@hoppscotch/selfhost-web",
+      "targets": [
+        "@hoppscotch/selfhost-web",
+        "hoppscotch-selfhost-web/webapp-server"
+      ],
+      "interface": "Web app",
+      "root": ".",
+      "argv": [
+        "docker",
+        "run",
+        "-p",
+        "3000:3000",
+        "-p",
+        "3200:3200",
+        "hoppscotch/hoppscotch-frontend"
+      ],
+      "ports": [
+        {
+          "service": "web app",
+          "port": 3000,
+          "port_in": "packages/hoppscotch-desktop/README.md:68"
+        },
+        {
+          "service": "bundle server",
+          "port": 3200,
+          "port_in": "packages/hoppscotch-desktop/README.md:68"
+        }
+      ],
+      "surface": "web",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/hoppscotch-desktop/README.md:68",
+      "has": "docker run -p 3000:3000 -p 3200:3200 hoppscotch/hoppscotch-frontend",
+      "from_docs": true,
+      "what": "Starts the published image of the web app with its bundle server, from which the desktop app loads the instance.",
+      "note": "It takes the published image, not the checkout, and names no variable of the back end.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "hoppscotch-app",
+      "root": ".",
+      "argv": [
+        "npx",
+        "pnpm",
+        "i",
+        "--store=node_modules/.pnpm-store",
+        "&&",
+        "npx",
+        "pnpm",
+        "run",
+        "generate"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "netlify.toml:8",
+      "has": "npx pnpm run generate",
+      "needs": {
+        "env": [
+          {
+            "name": "NODE_VERSION",
+            "at": "netlify.toml:2"
+          },
+          {
+            "name": "NPM_FLAGS",
+            "at": "netlify.toml:3"
+          }
+        ]
+      },
+      "what": "Build command of the Netlify site: installs the workspace and builds the web app.",
+      "note": "The folder it publishes, packages/hoppscotch-web/dist (netlify.toml:7), is of a package that is no longer in the repository.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "hoppscotch-app",
+      "root": ".",
+      "argv": [
+        "mv",
+        ".env.example",
+        ".env",
+        "&&",
+        "npm",
+        "install",
+        "-g",
+        "pnpm",
+        "&&",
+        "pnpm",
+        "i",
+        "&&",
+        "pnpm",
+        "run",
+        "generate"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "firebase.json:8",
+      "has": "pnpm i && pnpm run generate",
+      "what": "What the Firebase command line runs before it publishes the site: the .env file, pnpm, the dependencies and the build of the web app.",
+      "note": "The folder it publishes, packages/hoppscotch-web/dist (firebase.json:10), is of a package that is no longer in the repository.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "hoppscotch-app",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "-r",
+        "do-lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:16",
+      "has": "pnpm -r do-lint",
+      "what": "Runs do-lint in every workspace package that declares it: each one runs ESLint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "hoppscotch-app",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "-r",
+        "do-typecheck"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:17",
+      "has": "pnpm -r do-typecheck",
+      "what": "Runs do-typecheck in every workspace package that declares it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "hoppscotch-app",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "-r",
+        "do-lintfix"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:18",
+      "has": "pnpm -r do-lintfix",
+      "what": "Runs do-lintfix in every workspace package that declares it: ESLint rewrites what it can fix.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "hoppscotch-app",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "-r",
+        "do-lint",
+        "&&",
+        "pnpm",
+        "-r",
+        "do-typecheck"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:19",
+      "has": "pnpm -r do-lint && pnpm -r do-typecheck",
+      "also_in": [
+        ".husky/pre-commit:1"
+      ],
+      "what": "Lints every workspace package and then checks its types; the Git pre-commit hook runs it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "hoppscotch-app",
+      "root": ".",
+      "argv": [
+        "npx",
+        "--no-install",
+        "commitlint",
+        "--edit",
+        "\"\""
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".husky/commit-msg:1",
+      "has": "npx --no-install commitlint --edit \"\"",
+      "what": "The Git commit-msg hook: checks the commit message with commitlint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "hoppscotch-app",
+      "root": ".",
+      "argv": [
+        "npx",
+        "only-allow",
+        "pnpm"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:10",
+      "has": "npx only-allow pnpm",
+      "what": "The preinstall hook: stops an installation started with another package manager than pnpm.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "hoppscotch-app",
+      "root": ".",
+      "argv": [
+        "husky"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:11",
+      "has": "husky",
+      "what": "The prepare hook: installs the Git hooks of .husky after an installation.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "hoppscotch-app",
+      "root": ".",
+      "argv": [
+        "limactl",
+        "rm",
+        "-f",
+        "$(limactl ls -q)"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "devenv.nix:66",
+      "has": "limactl rm -f $(limactl ls -q)",
+      "what": "Deletes every Lima virtual machine of the computer; the development shell offers it as lima-clean.",
+      "in_daodan": "not measured",
+      "note": "It deletes the machines of other projects too."
+    },
+    {
+      "kind": "maintains",
+      "unit": "hoppscotch-app",
+      "root": ".",
+      "argv": [
+        "docker",
+        "system",
+        "prune",
+        "-f"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "devenv.nix:71",
+      "has": "docker system prune -f",
+      "what": "Removes the stopped containers, the unused networks, the dangling images and the build cache of Docker; the development shell offers it as docker-prune.",
+      "in_daodan": "not measured",
+      "note": "It works on the whole computer, not only on this project."
+    },
+    {
+      "kind": "maintains",
+      "unit": "hoppscotch-app",
+      "root": ".",
+      "argv": [
+        "docker",
+        "logs",
+        "-f",
+        "hoppscotch-aio"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "devenv.nix:74",
+      "has": "docker logs -f hoppscotch-aio",
+      "what": "Follows the logs of the container hoppscotch-aio; the development shell offers it as docker-logs.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "hoppscotch-app",
+      "root": ".",
+      "argv": [
+        "docker",
+        "ps",
+        "-a",
+        "--filter",
+        "name=hoppscotch-aio",
+        "--format",
+        "table {{.Names}}\\t{{.Status}}\\t{{.Ports}}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "devenv.nix:78",
+      "has": "docker ps -a --filter \"name=hoppscotch-aio\" --format \"table {{.Names}}\\t{{.Status}}\\t{{.Ports}}\"",
+      "what": "Shows the state and the ports of the container hoppscotch-aio; the development shell offers it as docker-status.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "hoppscotch-app",
+      "root": ".",
+      "argv": [
+        "docker",
+        "system",
+        "prune",
+        "--all",
+        "--force",
+        "--volumes"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "devenv.nix:136",
+      "has": "docker system prune --all --force --volumes",
+      "what": "Last step of docker-clean-all, which first stops and removes every container and then removes every image, volume and custom network of the computer.",
+      "in_daodan": "not measured",
+      "note": "It erases the Docker data of every project on the computer, databases included."
+    },
+    {
+      "kind": "checks",
+      "unit": "hoppscotch-backend",
+      "root": "packages/hoppscotch-backend",
+      "argv": [
+        "prettier",
+        "--write",
+        "src/**/*.ts",
+        "test/**/*.ts"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/hoppscotch-backend/package.json:19",
+      "has": "prettier --write \\\"src/**/*.ts\\\" \\\"test/**/*.ts\\\"",
+      "what": "Formats the TypeScript sources and tests of the back end with Prettier.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "hoppscotch-backend",
+      "root": "packages/hoppscotch-backend",
+      "argv": [
+        "eslint",
+        "{src,apps,libs,test}/**/*.ts",
+        "--fix"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/hoppscotch-backend/package.json:24",
+      "has": "eslint \\\"{src,apps,libs,test}/**/*.ts\\\" --fix",
+      "what": "Lints the TypeScript files of the back end with ESLint and fixes what it can.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@hoppscotch/cli",
+      "root": "packages/hoppscotch-cli",
+      "argv": [
+        "prettier",
+        "--config",
+        ".prettierrc",
+        "src/**/*.ts",
+        "--write"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/hoppscotch-cli/package.json:22",
+      "has": "prettier --config .prettierrc 'src/**/*.ts' --write",
+      "what": "Formats the sources of the command line with Prettier.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@hoppscotch/cli",
+      "root": "packages/hoppscotch-cli",
+      "argv": [
+        "pnpm",
+        "exec",
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/hoppscotch-cli/package.json:24",
+      "has": "pnpm exec tsc --noEmit",
+      "what": "Runs the TypeScript compiler in the command line package without writing output; the root typecheck command calls it.",
+      "in_daodan": "not measured",
+      "note": "It checks none of the sources: tsconfig.json names package.json as its only file."
+    },
+    {
+      "kind": "checks",
+      "unit": "@hoppscotch/common",
+      "root": "packages/hoppscotch-common",
+      "argv": [
+        "eslint",
+        "src"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/hoppscotch-common/package.json:11",
+      "has": "eslint src",
+      "what": "Lints the src folder with ESLint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@hoppscotch/common",
+      "root": "packages/hoppscotch-common",
+      "argv": [
+        "vue-tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/hoppscotch-common/package.json:12",
+      "has": "vue-tsc --noEmit",
+      "what": "Checks the types of the package, Vue files included, with vue-tsc.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@hoppscotch/common",
+      "root": "packages/hoppscotch-common",
+      "argv": [
+        "cross-env",
+        "HOPP_LINT_FOR_PROD=true",
+        "pnpm",
+        "run",
+        "lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/hoppscotch-common/package.json:13",
+      "has": "cross-env HOPP_LINT_FOR_PROD=true pnpm run lint",
+      "what": "Lints the src folder with the stricter rules for production, turned on by HOPP_LINT_FOR_PROD.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "packages/hoppscotch-common/package.json:19"
+      ]
+    },
+    {
+      "kind": "checks",
+      "unit": "@hoppscotch/common",
+      "root": "packages/hoppscotch-common",
+      "argv": [
+        "eslint",
+        "--fix",
+        "src"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/hoppscotch-common/package.json:14",
+      "has": "eslint --fix src",
+      "what": "Lints the src folder with ESLint and fixes what it can.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "packages/hoppscotch-common/package.json:21"
+      ]
+    },
+    {
+      "kind": "checks",
+      "unit": "@hoppscotch/common",
+      "root": "packages/hoppscotch-common",
+      "argv": [
+        "node",
+        "type-check.mjs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/hoppscotch-common/package.json:20",
+      "has": "node type-check.mjs",
+      "what": "Checks the types of src/services and src/helpers/auth with a script on the vue-tsc compiler; the root typecheck command calls it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@hoppscotch/selfhost-web",
+      "root": "packages/hoppscotch-selfhost-web",
+      "argv": [
+        "eslint",
+        "src"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/hoppscotch-selfhost-web/package.json:12",
+      "has": "eslint src",
+      "what": "Lints the src folder with ESLint.",
+      "in_daodan": "not measured",
+      "note": "The do-typecheck script that the root typecheck command calls runs this lint, not a type check.",
+      "also_in": [
+        "packages/hoppscotch-selfhost-web/package.json:20"
+      ]
+    },
+    {
+      "kind": "checks",
+      "unit": "@hoppscotch/selfhost-web",
+      "root": "packages/hoppscotch-selfhost-web",
+      "argv": [
+        "vue-tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/hoppscotch-selfhost-web/package.json:13",
+      "has": "vue-tsc --noEmit",
+      "what": "Checks the types of the package, Vue files included, with vue-tsc.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@hoppscotch/selfhost-web",
+      "root": "packages/hoppscotch-selfhost-web",
+      "argv": [
+        "cross-env",
+        "HOPP_LINT_FOR_PROD=true",
+        "pnpm",
+        "run",
+        "lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/hoppscotch-selfhost-web/package.json:15",
+      "has": "cross-env HOPP_LINT_FOR_PROD=true pnpm run lint",
+      "what": "Lints the src folder with the stricter rules for production, turned on by HOPP_LINT_FOR_PROD.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "packages/hoppscotch-selfhost-web/package.json:19"
+      ]
+    },
+    {
+      "kind": "checks",
+      "unit": "@hoppscotch/selfhost-web",
+      "root": "packages/hoppscotch-selfhost-web",
+      "argv": [
+        "eslint",
+        "--fix",
+        "src"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/hoppscotch-selfhost-web/package.json:14",
+      "has": "eslint --fix src",
+      "what": "Lints the src folder with ESLint and fixes what it can.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "packages/hoppscotch-selfhost-web/package.json:21"
+      ]
+    },
+    {
+      "kind": "checks",
+      "unit": "@hoppscotch/data",
+      "root": "packages/hoppscotch-data",
+      "argv": [
+        "pnpm",
+        "exec",
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/hoppscotch-data/package.json:18",
+      "has": "pnpm exec tsc --noEmit",
+      "what": "Checks the types of the library; the root typecheck command calls it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@hoppscotch/js-sandbox",
+      "root": "packages/hoppscotch-js-sandbox",
+      "argv": [
+        "eslint",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/hoppscotch-js-sandbox/package.json:35",
+      "has": "eslint .",
+      "what": "Lints the package with ESLint.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "packages/hoppscotch-js-sandbox/package.json:42"
+      ]
+    },
+    {
+      "kind": "checks",
+      "unit": "@hoppscotch/js-sandbox",
+      "root": "packages/hoppscotch-js-sandbox",
+      "argv": [
+        "eslint",
+        "--fix",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/hoppscotch-js-sandbox/package.json:36",
+      "has": "eslint --fix .",
+      "what": "Lints the package with ESLint and fixes what it can.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "packages/hoppscotch-js-sandbox/package.json:43"
+      ]
+    },
+    {
+      "kind": "checks",
+      "unit": "@hoppscotch/js-sandbox",
+      "root": "packages/hoppscotch-js-sandbox",
+      "argv": [
+        "pnpm",
+        "exec",
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/hoppscotch-js-sandbox/package.json:44",
+      "has": "pnpm exec tsc --noEmit",
+      "what": "Checks the types of the package; the root typecheck command calls it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@hoppscotch/js-sandbox",
+      "root": "packages/hoppscotch-js-sandbox",
+      "argv": [
+        "pnpm",
+        "tsc",
+        "--build",
+        "--clean"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/hoppscotch-js-sandbox/package.json:39",
+      "has": "pnpm tsc --build --clean",
+      "what": "Deletes the files that the TypeScript build of the package wrote.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@hoppscotch/kernel",
+      "root": "packages/hoppscotch-kernel",
+      "argv": [
+        "eslint",
+        "src"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/hoppscotch-kernel/package.json:19",
+      "has": "eslint src",
+      "what": "Lints the src folder with ESLint.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "packages/hoppscotch-kernel/package.json:21"
+      ]
+    },
+    {
+      "kind": "checks",
+      "unit": "@hoppscotch/kernel",
+      "root": "packages/hoppscotch-kernel",
+      "argv": [
+        "eslint",
+        "--fix",
+        "src"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/hoppscotch-kernel/package.json:20",
+      "has": "eslint --fix src",
+      "what": "Lints the src folder with ESLint and fixes what it can.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "packages/hoppscotch-kernel/package.json:22"
+      ]
+    },
+    {
+      "kind": "checks",
+      "unit": "@hoppscotch/kernel",
+      "root": "packages/hoppscotch-kernel",
+      "argv": [
+        "pnpm",
+        "exec",
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/hoppscotch-kernel/package.json:18",
+      "has": "pnpm exec tsc --noEmit",
+      "what": "Checks the types of the package; the root typecheck command calls it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "hoppscotch-desktop@packages/hoppscotch-desktop",
+      "root": "packages/hoppscotch-desktop",
+      "argv": [
+        "eslint",
+        "src"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/hoppscotch-desktop/package.json:13",
+      "has": "eslint src",
+      "what": "Lints the src folder with ESLint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "hoppscotch-desktop@packages/hoppscotch-desktop",
+      "root": "packages/hoppscotch-desktop",
+      "argv": [
+        "vue-tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/hoppscotch-desktop/package.json:14",
+      "has": "vue-tsc --noEmit",
+      "what": "Checks the types of the package, Vue files included, with vue-tsc.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "packages/hoppscotch-desktop/package.json:18"
+      ]
+    },
+    {
+      "kind": "checks",
+      "unit": "hoppscotch-desktop@packages/hoppscotch-desktop",
+      "root": "packages/hoppscotch-desktop",
+      "argv": [
+        "cross-env",
+        "HOPP_LINT_FOR_PROD=true",
+        "pnpm",
+        "run",
+        "lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/hoppscotch-desktop/package.json:16",
+      "has": "cross-env HOPP_LINT_FOR_PROD=true pnpm run lint",
+      "what": "Lints the src folder with the stricter rules for production, turned on by HOPP_LINT_FOR_PROD.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "packages/hoppscotch-desktop/package.json:17"
+      ]
+    },
+    {
+      "kind": "checks",
+      "unit": "hoppscotch-desktop@packages/hoppscotch-desktop",
+      "root": "packages/hoppscotch-desktop",
+      "argv": [
+        "eslint",
+        "--fix",
+        "src"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/hoppscotch-desktop/package.json:15",
+      "has": "eslint --fix src",
+      "what": "Lints the src folder with ESLint and fixes what it can.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "packages/hoppscotch-desktop/package.json:19"
+      ]
+    },
+    {
+      "kind": "checks",
+      "unit": "hoppscotch-agent@packages/hoppscotch-agent",
+      "root": "packages/hoppscotch-agent",
+      "argv": [
+        "eslint",
+        "src"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/hoppscotch-agent/package.json:11",
+      "has": "eslint src",
+      "what": "Lints the src folder with ESLint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "hoppscotch-agent@packages/hoppscotch-agent",
+      "root": "packages/hoppscotch-agent",
+      "argv": [
+        "vue-tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/hoppscotch-agent/package.json:12",
+      "has": "vue-tsc --noEmit",
+      "what": "Checks the types of the package, Vue files included, with vue-tsc.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "packages/hoppscotch-agent/package.json:16"
+      ]
+    },
+    {
+      "kind": "checks",
+      "unit": "hoppscotch-agent@packages/hoppscotch-agent",
+      "root": "packages/hoppscotch-agent",
+      "argv": [
+        "cross-env",
+        "HOPP_LINT_FOR_PROD=true",
+        "pnpm",
+        "run",
+        "lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/hoppscotch-agent/package.json:14",
+      "has": "cross-env HOPP_LINT_FOR_PROD=true pnpm run lint",
+      "what": "Lints the src folder with the stricter rules for production, turned on by HOPP_LINT_FOR_PROD.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "packages/hoppscotch-agent/package.json:15"
+      ]
+    },
+    {
+      "kind": "checks",
+      "unit": "hoppscotch-agent@packages/hoppscotch-agent",
+      "root": "packages/hoppscotch-agent",
+      "argv": [
+        "eslint",
+        "--fix",
+        "src"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/hoppscotch-agent/package.json:13",
+      "has": "eslint --fix src",
+      "what": "Lints the src folder with ESLint and fixes what it can.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "packages/hoppscotch-agent/package.json:17"
+      ]
+    },
+    {
+      "kind": "prepares",
+      "unit": "hoppscotch-app",
+      "root": ".",
+      "argv": [
+        "curl",
+        "-fsSL",
+        "https://go.dev/dl/go${GOLANG_VERSION}.linux-${GOARCH}.tar.gz",
+        "-o",
+        "go.tar.gz"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "prod.Dockerfile:11",
+      "has": "curl -fsSL \"https://go.dev/dl/go${GOLANG_VERSION}.linux-${GOARCH}.tar.gz\" -o go.tar.gz",
+      "what": "Downloads Go into the base image of the Go builds; the next lines check its SHA-256 and unpack it in /usr/local.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "hoppscotch-app",
+      "root": ".",
+      "argv": [
+        "curl",
+        "-fsSL",
+        "-o",
+        "/tmp/caddy-build/src.tar.gz",
+        "https://github.com/caddyserver/caddy/releases/download/v2.11.4/caddy_2.11.4_src.tar.gz"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "prod.Dockerfile:33",
+      "has": "curl -fsSL -o /tmp/caddy-build/src.tar.gz https://github.com/caddyserver/caddy/releases/download/v2.11.4/caddy_2.11.4_src.tar.gz",
+      "what": "Downloads the sources of Caddy 2.11.4 while the images are built; the next lines check their SHA-256 and unpack them.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "hoppscotch-app",
+      "root": ".",
+      "argv": [
+        "go",
+        "get",
+        "google.golang.org/grpc@v1.83.2"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "prod.Dockerfile:43",
+      "has": "go get google.golang.org/grpc@v1.83.2",
+      "what": "Raises, in the sources of Caddy, five Go modules with known holes to fixed versions, then go mod tidy and go mod vendor write the dependencies again.",
+      "in_daodan": "not measured",
+      "shell": true
+    },
+    {
+      "kind": "prepares",
+      "unit": "hoppscotch-app",
+      "root": ".",
+      "argv": [
+        "go",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "prod.Dockerfile:57",
+      "has": "go build",
+      "what": "Compiles Caddy, the web server the images carry, from the sources with the raised modules.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "hoppscotch-app",
+      "root": ".",
+      "argv": [
+        "apk",
+        "add",
+        "--no-cache",
+        "nodejs>=24.22.1-r0",
+        "brotli-libs>=1.2.1-r0",
+        "c-ares>=1.34.9-r0",
+        "curl>=8.21.0-r0",
+        "bash",
+        "tini",
+        "ca-certificates"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "prod.Dockerfile:83",
+      "has": "apk add --no-cache \"nodejs>=24.22.1-r0\" \"brotli-libs>=1.2.1-r0\" \"c-ares>=1.34.9-r0\"",
+      "what": "Upgrades the Alpine packages and installs Node.js and the system tools in the Node base image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "hoppscotch-app",
+      "root": ".",
+      "argv": [
+        "node",
+        "bin/npm-cli.js",
+        "install",
+        "-g",
+        "/tmp/npm-install/npm.tgz",
+        "&&",
+        "cd",
+        "/",
+        "&&",
+        "rm",
+        "-rf",
+        "/tmp/npm-install"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "prod.Dockerfile:99",
+      "has": "node bin/npm-cli.js install -g /tmp/npm-install/npm.tgz",
+      "what": "Installs npm 11.19.0 in the Node base image, from the archive downloaded and checked on the lines above.",
+      "in_daodan": "not measured",
+      "shell": true
+    },
+    {
+      "kind": "prepares",
+      "unit": "hoppscotch-app",
+      "root": ".",
+      "argv": [
+        "npm",
+        "install",
+        "-g",
+        "./pnpm.tgz",
+        "./cli.tgz",
+        "&&",
+        "cd",
+        "/",
+        "&&",
+        "rm",
+        "-rf",
+        "/tmp/pnpm-install"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "prod.Dockerfile:107",
+      "has": "npm install -g ./pnpm.tgz ./cli.tgz",
+      "what": "Installs pnpm 10.34.5 and the import-meta-env command line in the Node base image, from archives downloaded and checked on the lines above.",
+      "in_daodan": "not measured",
+      "shell": true
+    },
+    {
+      "kind": "prepares",
+      "unit": "hoppscotch-app",
+      "root": ".",
+      "argv": [
+        "npm",
+        "install",
+        "undici@6.29.1",
+        "&&",
+        "rm",
+        "-rf",
+        "/usr/lib/node_modules/npm/node_modules/undici",
+        "&&",
+        "cp",
+        "-r",
+        "node_modules/undici",
+        "/usr/lib/node_modules/npm/node_modules/",
+        "&&",
+        "rm",
+        "-rf",
+        "/tmp/undici-fix"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "prod.Dockerfile:116",
+      "has": "npm install undici@6.29.1",
+      "also_in": [
+        "prod.Dockerfile:124",
+        "prod.Dockerfile:132",
+        "prod.Dockerfile:145",
+        "prod.Dockerfile:156",
+        "prod.Dockerfile:171"
+      ],
+      "what": "Replaces, in the npm, the pnpm and the import-meta-env command line of the image, the packages with known holes (undici, glob, serialize-javascript, brace-expansion, ip-address and tar) with fixed versions.",
+      "in_daodan": "not measured",
+      "note": "Each line is one package: it is installed in a temporary folder and copied over the bundled copies.",
+      "shell": true
+    },
+    {
+      "kind": "prepares",
+      "unit": "hoppscotch-agent@packages/hoppscotch-agent",
+      "root": ".",
+      "argv": [
+        "mv",
+        "packages/hoppscotch-agent/src-tauri/target/x86_64-apple-darwin/release/bundle/dmg/*_x64.dmg",
+        "artifacts/Hoppscotch_Agent_mac_x64.dmg"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-hoppscotch-agent.yml:126",
+      "has": "mv packages/hoppscotch-agent/src-tauri/target/x86_64-apple-darwin/release/bundle/dmg/*_x64.dmg artifacts/Hoppscotch_Agent_mac_x64.dmg",
+      "also_in": [
+        ".github/workflows/build-hoppscotch-agent.yml:226",
+        ".github/workflows/build-hoppscotch-agent.yml:327",
+        ".github/workflows/build-hoppscotch-agent.yml:419",
+        ".github/workflows/build-hoppscotch-agent.yml:508",
+        ".github/workflows/build-hoppscotch-agent.yml:610"
+      ],
+      "what": "Moves the installers, the update archives and the signatures that a build of the Agent made to the artifacts folder under their release names.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "hoppscotch-agent@packages/hoppscotch-agent",
+      "root": ".",
+      "argv": [
+        "shasum",
+        "-a",
+        "256",
+        "$file",
+        ">",
+        "shas/${file}.sha256"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-hoppscotch-agent.yml:135",
+      "has": "shasum -a 256 \"$file\" > \"shas/${file}.sha256\"",
+      "also_in": [
+        ".github/workflows/build-hoppscotch-agent.yml:235",
+        ".github/workflows/build-hoppscotch-agent.yml:333",
+        ".github/workflows/build-hoppscotch-agent.yml:426",
+        ".github/workflows/build-hoppscotch-agent.yml:515",
+        ".github/workflows/build-hoppscotch-agent.yml:616"
+      ],
+      "what": "Writes the SHA-256 checksum of every file of the Agent to be released.",
+      "in_daodan": "not measured",
+      "note": "The Linux jobs use sha256sum and the Windows jobs use Get-FileHash."
+    },
+    {
+      "kind": "prepares",
+      "unit": "hoppscotch-agent@packages/hoppscotch-agent",
+      "root": ".",
+      "argv": [
+        "cat",
+        ">",
+        "artifacts/hoppscotch-agent-update.json"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-hoppscotch-agent.yml:641",
+      "has": "cat > artifacts/hoppscotch-agent-update.json",
+      "what": "Writes the update manifest of the Agent: the version, the notes, the addresses of the archives and their signatures.",
+      "in_daodan": "not measured",
+      "note": "The workflow keeps it as an artifact and publishes nothing."
+    },
+    {
+      "kind": "prepares",
+      "unit": "hoppscotch-desktop@packages/hoppscotch-desktop",
+      "root": ".",
+      "argv": [
+        "cp",
+        "${{ env.DESKTOP_PATH }}/src-tauri/target/release/bundle/appimage/*.AppImage",
+        "dist/Hoppscotch_SelfHost_linux_x64.AppImage"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-hoppscotch-desktop.yml:149",
+      "has": "cp ${{ env.DESKTOP_PATH }}/src-tauri/target/release/bundle/appimage/*.AppImage dist/Hoppscotch_SelfHost_linux_x64.AppImage",
+      "also_in": [
+        ".github/workflows/build-hoppscotch-desktop.yml:258",
+        ".github/workflows/build-hoppscotch-desktop.yml:354",
+        ".github/workflows/build-hoppscotch-desktop.yml:451"
+      ],
+      "what": "Copies the installers, the update archives and the signatures that a build of the desktop app made to the dist folder under their release names.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "hoppscotch-desktop@packages/hoppscotch-desktop",
+      "root": ".",
+      "argv": [
+        "cat",
+        ">",
+        "artifacts/hoppscotch-selfhost-desktop.json"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-hoppscotch-desktop.yml:473",
+      "has": "cat > artifacts/hoppscotch-selfhost-desktop.json",
+      "what": "Writes the update manifest of the desktop app: the version, the notes, the addresses of the archives and their signatures.",
+      "in_daodan": "not measured",
+      "note": "It runs only when all four platforms are built; the workflow keeps it as an artifact and publishes nothing."
+    },
+    {
+      "kind": "checks",
+      "unit": "relay",
+      "root": "packages/hoppscotch-desktop/plugin-workspace/relay",
+      "argv": [
+        "cargo",
+        "check",
+        "--target",
+        "x86_64-pc-windows-msvc",
+        "-Zbuild-std=std,panic_abort"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/hoppscotch-desktop/plugin-workspace/relay/README.md:106",
+      "has": "cargo check --target x86_64-pc-windows-msvc -Zbuild-std=std,panic_abort",
+      "from_docs": true,
+      "what": "Checks from another system the types of the Windows code that reads the certificates, with the nightly toolchain and its standard library sources.",
+      "in_daodan": "not measured",
+      "note": "The page runs it in a separate crate that holds a copy of the function read_platform, not in the relay itself."
     }
   ],
   "environment": [
@@ -5299,6 +8016,11 @@
           "where": "ci",
           "at": ".github/workflows/tests.yml:42",
           "how": "literal"
+        },
+        {
+          "at": "packages/hoppscotch-backend/src/user/user.service.spec.ts:157",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Key of 32 characters that encrypts the secret rows of the instance's configuration."
@@ -5343,7 +8065,10 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "packages/hoppscotch-backend/src/infra-config/helper.ts:352",
+      "read_in": [
+        "packages/hoppscotch-backend/src/infra-config/helper.ts:352",
+        "packages/hoppscotch-backend/src/infra-config/helper.ts:437"
+      ],
       "required": false,
       "feature": "default proxy of the users' requests",
       "default_in": "packages/hoppscotch-backend/src/infra-config/helper.ts:352",
@@ -5512,10 +8237,10 @@
       ],
       "read_in": "packages/hoppscotch-backend/src/auth/stateless-state-store.ts:58",
       "required": false,
-      "feature": "stricter check of the OAuth state",
+      "feature": "refusal to start without a session secret",
       "default_in": null,
       "set_in": [],
-      "what": "Whether the OAuth state store behaves as in production."
+      "what": "In production the store of the OAuth state refuses to start without the session secret of the instance; otherwise it only warns and signs with an empty one."
     },
     {
       "name": "VITE_BASE_URL",
@@ -5808,7 +8533,13 @@
       ],
       "required": false,
       "default_in": "aio-subpath-access.Caddyfile:6",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "aio_run.mjs:39",
+          "where": "code",
+          "how": "variable"
+        }
+      ],
       "what": "Port Caddy listens on in the containers instead of 80; the template names it in a comment (.env.example:56)."
     },
     {
@@ -6025,9 +8756,9 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "prod.Dockerfile:219",
+      "read_in": null,
       "required": false,
-      "default_in": "prod.Dockerfile:219",
+      "default_in": null,
       "set_in": [
         {
           "where": "dockerfile",
@@ -6061,9 +8792,9 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "prod.Dockerfile:220",
+      "read_in": null,
       "required": false,
-      "default_in": "prod.Dockerfile:220",
+      "default_in": null,
       "set_in": [
         {
           "where": "dockerfile",
@@ -6095,7 +8826,10 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "docker-compose.yml:154",
+      "read_in": [
+        "docker-compose.yml:162",
+        "docker-compose.deploy.yml:16"
+      ],
       "required": true,
       "default_in": null,
       "set_in": [
@@ -6119,7 +8853,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "docker-compose.yml:156",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -6134,7 +8868,7 @@
           "how": "literal"
         }
       ],
-      "what": "Password of the database container."
+      "what": "Password of the database container; the image reads it."
     },
     {
       "name": "POSTGRES_DB",
@@ -6143,7 +8877,10 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "docker-compose.yml:157",
+      "read_in": [
+        "docker-compose.yml:162",
+        "docker-compose.deploy.yml:16"
+      ],
       "required": true,
       "default_in": null,
       "set_in": [
@@ -6382,7 +9119,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/build-hoppscotch-desktop.yml:50",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6403,14 +9140,21 @@
       "name": "RUST_LOG",
       "secret": false,
       "units": [
-        "hoppscotch-desktop@packages/hoppscotch-desktop"
+        "hoppscotch-desktop@packages/hoppscotch-desktop",
+        "hoppscotch-desktop@packages/hoppscotch-desktop/src-tauri",
+        "hoppscotch-agent@packages/hoppscotch-agent/src-tauri"
       ],
       "used_for": [
+        "starts",
         "release"
       ],
-      "read_in": ".github/workflows/build-hoppscotch-desktop.yml:136",
+      "read_in": [
+        "packages/hoppscotch-desktop/src-tauri/src/logger.rs:14",
+        "packages/hoppscotch-agent/src-tauri/src/logger.rs:13",
+        ".github/workflows/build-hoppscotch-desktop.yml:136"
+      ],
       "required": false,
-      "default_in": null,
+      "default_in": "packages/hoppscotch-desktop/src-tauri/src/logger.rs:14",
       "set_in": [
         {
           "where": "ci",
@@ -6418,7 +9162,7 @@
           "how": "literal"
         }
       ],
-      "what": "Log level of the Tauri build."
+      "what": "Level and filter of the logs of the desktop app and of the Agent, debug when unset; the desktop workflow also sets it for the Tauri build."
     },
     {
       "name": "PERL",
@@ -6429,7 +9173,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/build-hoppscotch-desktop.yml:169",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6450,7 +9194,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/build-hoppscotch-desktop.yml:170",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6499,7 +9243,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/build-hoppscotch-desktop.yml:134",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -6526,7 +9270,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/build-hoppscotch-desktop.yml:135",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -6541,7 +9285,7 @@
           "how": "secret"
         }
       ],
-      "what": "Password of the key that signs the update archives."
+      "what": "Password of the key that signs the update archives; the Tauri CLI reads it."
     },
     {
       "name": "TAURI_PRIVATE_KEY",
@@ -6613,7 +9357,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/build-hoppscotch-desktop.yml:336",
+      "read_in": null,
       "required": false,
       "feature": "notarisation of the Mac apps",
       "default_in": null,
@@ -6629,7 +9373,7 @@
           "how": "secret"
         }
       ],
-      "what": "Apple account that notarises the apps."
+      "what": "Apple account that notarises the apps; the Tauri CLI reads it."
     },
     {
       "name": "APPLE_PASSWORD",
@@ -6641,7 +9385,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/build-hoppscotch-desktop.yml:337",
+      "read_in": null,
       "required": false,
       "feature": "notarisation of the Mac apps",
       "default_in": null,
@@ -6657,7 +9401,7 @@
           "how": "secret"
         }
       ],
-      "what": "Password of the Apple account."
+      "what": "Password of the Apple account; the Tauri CLI reads it."
     },
     {
       "name": "APPLE_TEAM_ID",
@@ -6669,7 +9413,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/build-hoppscotch-desktop.yml:338",
+      "read_in": null,
       "required": false,
       "feature": "notarisation of the Mac apps",
       "default_in": null,
@@ -6685,7 +9429,7 @@
           "how": "secret"
         }
       ],
-      "what": "Apple team of the account."
+      "what": "Apple team of the account; the Tauri CLI reads it."
     },
     {
       "name": "APPLE_SIGNING_IDENTITY",
@@ -6697,7 +9441,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/build-hoppscotch-desktop.yml:339",
+      "read_in": null,
       "required": false,
       "feature": "signature of the Mac apps",
       "default_in": null,
@@ -6713,7 +9457,7 @@
           "how": "secret"
         }
       ],
-      "what": "Identity that signs the Mac apps."
+      "what": "Identity that signs the Mac apps; the Tauri CLI reads it."
     },
     {
       "name": "AZURE_TENANT_ID",
@@ -7162,6 +9906,466 @@
         }
       ],
       "what": "Secret of the workflow: name of the all-in-one image."
+    },
+    {
+      "name": "npm_package_version",
+      "secret": false,
+      "units": [
+        "hoppscotch-backend"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "packages/hoppscotch-backend/src/posthog/posthog.service.ts:47",
+      "required": false,
+      "feature": "version in the telemetry",
+      "default_in": null,
+      "set_in": [],
+      "what": "Version of the back end sent with the telemetry. npm and pnpm set it when they run a script; the images start node directly, so it is empty there."
+    },
+    {
+      "name": "GOLANG_VERSION",
+      "secret": false,
+      "units": [
+        "hoppscotch-selfhost-web/webapp-server"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": "prod.Dockerfile:11",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "prod.Dockerfile:8",
+          "how": "literal"
+        }
+      ],
+      "what": "Version of Go downloaded to compile Caddy and the bundle server in the images."
+    },
+    {
+      "name": "GOPATH",
+      "secret": false,
+      "units": [
+        "hoppscotch-selfhost-web/webapp-server"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "prod.Dockerfile:25",
+          "how": "literal"
+        }
+      ],
+      "what": "Folder of the Go modules while the images are built, read by Go."
+    },
+    {
+      "name": "GOBIN",
+      "secret": false,
+      "units": [
+        "hoppscotch-selfhost-web/webapp-server"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "prod.Dockerfile:26",
+          "how": "literal"
+        }
+      ],
+      "what": "Folder of the programs Go installs while the images are built, read by Go."
+    },
+    {
+      "name": "CGO_ENABLED",
+      "secret": false,
+      "units": [
+        "hoppscotch-selfhost-web/webapp-server"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "prod.Dockerfile:69",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "packages/hoppscotch-selfhost-web/webapp-server/README.md:103",
+          "how": "literal"
+        }
+      ],
+      "what": "Off, so that the bundle server is compiled without C code; read by Go."
+    },
+    {
+      "name": "GOOS",
+      "secret": false,
+      "units": [
+        "hoppscotch-selfhost-web/webapp-server"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "prod.Dockerfile:69",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "packages/hoppscotch-selfhost-web/webapp-server/README.md:103",
+          "how": "literal"
+        }
+      ],
+      "what": "Operating system the bundle server is compiled for, read by Go."
+    },
+    {
+      "name": "NODE_VERSION",
+      "secret": false,
+      "units": [
+        "hoppscotch-app"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "netlify.toml:2",
+          "how": "literal"
+        }
+      ],
+      "what": "Version of Node of the Netlify build, read by Netlify."
+    },
+    {
+      "name": "NPM_FLAGS",
+      "secret": false,
+      "units": [
+        "hoppscotch-app"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "netlify.toml:3",
+          "how": "literal"
+        }
+      ],
+      "what": "Options Netlify gives to its own npm install. They point it at an empty prefix, so that only the build command, with pnpm, installs."
+    },
+    {
+      "name": "PRISMA_QUERY_ENGINE_LIBRARY",
+      "secret": false,
+      "units": [
+        "hoppscotch-backend"
+      ],
+      "used_for": [
+        "starts",
+        "builds",
+        "prepares"
+      ],
+      "read_in": null,
+      "required": false,
+      "feature": "Prisma in the Nix shell",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "devenv.nix:50",
+          "how": "reference"
+        }
+      ],
+      "what": "Path of the query engine library of Prisma that the Nix development shell gives on Linux, read by Prisma."
+    },
+    {
+      "name": "PRISMA_QUERY_ENGINE_BINARY",
+      "secret": false,
+      "units": [
+        "hoppscotch-backend"
+      ],
+      "used_for": [
+        "starts",
+        "builds",
+        "prepares"
+      ],
+      "read_in": null,
+      "required": false,
+      "feature": "Prisma in the Nix shell",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "devenv.nix:51",
+          "how": "reference"
+        }
+      ],
+      "what": "Path of the query engine program of Prisma that the Nix development shell gives on Linux, read by Prisma."
+    },
+    {
+      "name": "PRISMA_SCHEMA_ENGINE_BINARY",
+      "secret": false,
+      "units": [
+        "hoppscotch-backend"
+      ],
+      "used_for": [
+        "starts",
+        "builds",
+        "prepares"
+      ],
+      "read_in": null,
+      "required": false,
+      "feature": "Prisma in the Nix shell",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "devenv.nix:52",
+          "how": "reference"
+        }
+      ],
+      "what": "Path of the schema engine program of Prisma that the Nix development shell gives on Linux, read by Prisma."
+    },
+    {
+      "name": "LD_LIBRARY_PATH",
+      "secret": false,
+      "units": [
+        "hoppscotch-desktop@packages/hoppscotch-desktop",
+        "hoppscotch-agent@packages/hoppscotch-agent"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "feature": "tray icon in the Nix shell",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "devenv.nix:54",
+          "how": "reference"
+        }
+      ],
+      "what": "Adds the tray icon libraries to the search of the dynamic linker in the Nix development shell on Linux."
+    },
+    {
+      "name": "DOCKER_BUILDKIT",
+      "secret": false,
+      "units": [
+        "hoppscotch-app"
+      ],
+      "used_for": [
+        "starts",
+        "builds"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "devenv.nix:44",
+          "how": "literal"
+        }
+      ],
+      "what": "Makes Docker build the images with BuildKit in the Nix development shell."
+    },
+    {
+      "name": "COMPOSE_DOCKER_CLI_BUILD",
+      "secret": false,
+      "units": [
+        "hoppscotch-app"
+      ],
+      "used_for": [
+        "starts",
+        "builds"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "devenv.nix:45",
+          "how": "literal"
+        }
+      ],
+      "what": "Makes Docker Compose build with the Docker command line in the Nix development shell."
+    },
+    {
+      "name": "BASE_URL",
+      "secret": false,
+      "required": false,
+      "read_in": "packages/hoppscotch-sh-admin/src/modules/router.ts:45",
+      "default_in": null,
+      "what": "Vite base path for the admin router.",
+      "used_for": [
+        "starts",
+        "builds"
+      ],
+      "units": [
+        "hoppscotch-sh-admin"
+      ],
+      "set_in": []
+    },
+    {
+      "name": "DEV",
+      "secret": false,
+      "required": false,
+      "read_in": "packages/hoppscotch-common/src/helpers/dev.ts:4",
+      "default_in": null,
+      "what": "Vite development-mode flag.",
+      "used_for": [
+        "starts",
+        "builds"
+      ],
+      "units": [
+        "@hoppscotch/common"
+      ],
+      "set_in": []
+    },
+    {
+      "name": "CARGO_PKG_NAME",
+      "secret": false,
+      "required": false,
+      "read_in": "packages/hoppscotch-desktop/plugin-workspace/tauri-plugin-appload/src/api/client.rs:57",
+      "default_in": null,
+      "what": "Package name supplied by Cargo.",
+      "used_for": [
+        "builds"
+      ],
+      "units": [
+        "@CuriousCorrelation/plugin-appload"
+      ],
+      "set_in": []
+    },
+    {
+      "name": "CARGO_PKG_VERSION",
+      "secret": false,
+      "required": false,
+      "read_in": "packages/hoppscotch-desktop/crates/webapp-bundler/src/main.rs:196",
+      "default_in": null,
+      "what": "Package version supplied by Cargo.",
+      "used_for": [
+        "builds"
+      ],
+      "units": [
+        "webapp-bundler"
+      ],
+      "set_in": []
+    },
+    {
+      "name": "HOPP_LINT_FOR_PROD",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "packages/hoppscotch-agent/eslint.config.mjs:43",
+        "packages/hoppscotch-common/eslint.config.mjs:46",
+        "packages/hoppscotch-desktop/eslint.config.mjs:46",
+        "packages/hoppscotch-selfhost-web/eslint.config.mjs:46"
+      ],
+      "default_in": null,
+      "what": "Enables production lint rules.",
+      "used_for": [
+        "checks"
+      ],
+      "units": [],
+      "set_in": [
+        {
+          "at": "packages/hoppscotch-agent/package.json:14",
+          "where": "script",
+          "how": "literal"
+        },
+        {
+          "at": "packages/hoppscotch-common/package.json:13",
+          "where": "script",
+          "how": "literal"
+        },
+        {
+          "at": "packages/hoppscotch-desktop/package.json:16",
+          "where": "script",
+          "how": "literal"
+        },
+        {
+          "at": "packages/hoppscotch-selfhost-web/package.json:15",
+          "where": "script",
+          "how": "literal"
+        }
+      ]
+    },
+    {
+      "name": "APP_PORT",
+      "secret": false,
+      "units": [
+        "hoppscotch-backend"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "packages/hoppscotch-backend/Dockerfile:12",
+          "where": "dockerfile",
+          "how": "reference"
+        }
+      ],
+      "what": "Second name the back end's own image gives to PORT. Nothing reads it: the back end reads PORT."
+    },
+    {
+      "name": "DB_URL",
+      "secret": true,
+      "units": [
+        "hoppscotch-backend"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "packages/hoppscotch-backend/Dockerfile:13",
+          "where": "dockerfile",
+          "how": "reference"
+        }
+      ],
+      "what": "Second name the back end's own image gives to DATABASE_URL, the address of the database with its user and password. Nothing reads it: the back end and Prisma read DATABASE_URL."
     }
   ],
   "logins": [
@@ -7184,7 +10388,20 @@
         "Creation of a workspace",
         "Invitation to a workspace",
         "Creation of a personal access token",
-        "Creation of a mock server"
+        "Creation of a mock server",
+        "Creation of a workspace environment",
+        "Creation of a workspace collection",
+        "Creation of a personal collection, with sync",
+        "Saving of a request to a workspace collection",
+        "Search in a workspace's collections",
+        "Sync of the request history",
+        "Sync of the personal environments",
+        "Sync of the preferences",
+        "Sharing of a request with a short link",
+        "Publication of a collection's documentation",
+        "Reading of the log of a mock server",
+        "Revocation of a personal access token",
+        "Deletion of the user's account"
       ],
       "what": "The web app sends a sign-in link to an e-mail address; an unknown address becomes a new user."
     },
@@ -7261,7 +10478,12 @@
         "Invitation of a user to the instance",
         "Removal of users from the instance",
         "Reading of the instance's metrics",
-        "Automation of an instance with an infrastructure token"
+        "Automation of an instance with an infrastructure token",
+        "Revocation of a user's pending invitation to the instance",
+        "Change of the administrator role of users",
+        "Creation of a workspace by an administrator",
+        "Deletion of a workspace by an administrator",
+        "Deletion of the history of every user"
       ],
       "what": "The dashboard sends a sign-in link; the only user of a new instance becomes its administrator."
     },
@@ -7372,7 +10594,7 @@
     },
     {
       "interface": "Registration code",
-      "unit": "hoppscotch-agent@packages/hoppscotch-agent",
+      "unit": "hoppscotch-agent@packages/hoppscotch-agent/src-tauri",
       "unit_root": "packages/hoppscotch-agent/src-tauri",
       "method": "token",
       "at": "packages/hoppscotch-agent/src-tauri/src/route.rs:18",
@@ -7387,6 +10609,23 @@
         "Registration of the web app with the Agent"
       ],
       "what": "The web app registers with the six-digit code the Agent shows and then calls it with the key it got."
+    },
+    {
+      "interface": "Admin dashboard",
+      "unit": "hoppscotch-backend",
+      "method": "token",
+      "at": "packages/hoppscotch-backend/src/infra-config/onboarding.controller.ts:101",
+      "has": "@Get('config')",
+      "checked_at": "packages/hoppscotch-backend/src/infra-config/infra-config.service.ts:639",
+      "account": {
+        "from": "registration",
+        "env": [],
+        "at": "packages/hoppscotch-backend/src/infra-config/infra-config.service.ts:557"
+      },
+      "needed_for": [
+        "First-time setup of an instance"
+      ],
+      "what": "The setup pages read back the settings they saved with the recovery token the first save returned; without it the values come back empty. Saving asks for no login while the instance is not set up."
     }
   ],
   "gaps": [
@@ -7504,7 +10743,7 @@
     },
     {
       "class": "no_debug",
-      "unit": "hoppscotch-desktop@packages/hoppscotch-desktop",
+      "unit": "hoppscotch-desktop@packages/hoppscotch-desktop/src-tauri",
       "unit_root": "packages/hoppscotch-desktop/src-tauri",
       "what": "no debug command",
       "why": "no configuration of a native debugger, and Rust has no single documented way to attach"
@@ -7518,7 +10757,7 @@
     },
     {
       "class": "no_debug",
-      "unit": "hoppscotch-agent@packages/hoppscotch-agent",
+      "unit": "hoppscotch-agent@packages/hoppscotch-agent/src-tauri",
       "unit_root": "packages/hoppscotch-agent/src-tauri",
       "what": "no debug command",
       "why": "no configuration of a native debugger, and Rust has no single documented way to attach"
@@ -7565,77 +10804,29 @@
     {
       "class": "other_kind",
       "unit": "hoppscotch-app",
-      "what": "lint, typecheck, lintfix, pre-commit (pnpm -r do-lint and do-typecheck), preinstall (npx only-allow pnpm), prepare (husky); the two git hooks of .husky; the scripts of devenv.nix (lima, colima, docker logs, status and clean-up, db-reset)",
-      "why": "checks, guards and housekeeping; db-reset and docker-clean-all destroy data"
-    },
-    {
-      "class": "other_kind",
-      "unit": "hoppscotch-backend",
-      "what": "format, lint",
-      "why": "style"
-    },
-    {
-      "class": "other_kind",
-      "unit": "@hoppscotch/cli",
-      "what": "prettier-format, do-typecheck",
-      "why": "style and types"
-    },
-    {
-      "class": "other_kind",
-      "unit": "@hoppscotch/common",
-      "what": "lint, lint:ts, prod-lint, lintfix, do-lint, do-typecheck, do-lintfix",
-      "why": "style and types"
-    },
-    {
-      "class": "other_kind",
-      "unit": "@hoppscotch/data",
-      "what": "do-typecheck",
-      "why": "types"
-    },
-    {
-      "class": "other_kind",
-      "unit": "@hoppscotch/js-sandbox",
-      "what": "lint, lintfix, clean, do-lint, do-lintfix, do-typecheck",
-      "why": "style, types and clean-up"
-    },
-    {
-      "class": "other_kind",
-      "unit": "@hoppscotch/kernel",
-      "what": "lint, lintfix, do-lint, do-lintfix, do-typecheck",
-      "why": "style and types"
-    },
-    {
-      "class": "other_kind",
-      "unit": "@hoppscotch/selfhost-web",
-      "what": "lint, lint:ts, prod-lint, lintfix, do-lint, do-typecheck, do-lintfix",
-      "why": "style and types"
+      "what": "the scripts hello and e of devenv.nix (:63 and :64)",
+      "why": "One prints a greeting and the other opens the editor emacs: neither does anything to the project."
     },
     {
       "class": "other_kind",
       "unit": "hoppscotch-desktop@packages/hoppscotch-desktop",
       "unit_root": "packages/hoppscotch-desktop",
-      "what": "lint, lint:ts, lintfix, prod-lint, do-lint, do-typecheck, do-lintfix, and tauri, a pass-through to the Tauri CLI",
-      "why": "style and types"
+      "what": "tauri, a pass-through to the Tauri CLI",
+      "why": "It has no words of its own: the commands that use it have their entries."
     },
     {
       "class": "other_kind",
       "unit": "hoppscotch-agent@packages/hoppscotch-agent",
       "unit_root": "packages/hoppscotch-agent",
-      "what": "lint, lint:ts, lintfix, prod-lint, do-lint, do-typecheck, do-lintfix, and tauri, a pass-through to the Tauri CLI; the signing step of the portable build",
-      "why": "style, types and release"
+      "what": "tauri, a pass-through to the Tauri CLI",
+      "why": "It has no words of its own: the commands that use it have their entries."
     },
     {
       "class": "other_kind",
       "unit": "tauri-app@packages/hoppscotch-desktop/plugin-workspace/tauri-plugin-appload/examples/tauri-app",
       "unit_root": "packages/hoppscotch-desktop/plugin-workspace/tauri-plugin-appload/examples/tauri-app",
       "what": "tauri, a pass-through to the Tauri CLI",
-      "why": "it has no words of its own"
-    },
-    {
-      "class": "other_kind",
-      "unit": null,
-      "what": "the release workflow builds and pushes the four targets of prod.Dockerfile with docker/build-push-action and assembles the tags with docker buildx imagetools (.github/workflows/release-push-docker.yml:41, :148)",
-      "why": "release; the builds are steps of an action, with no command words"
+      "why": "It has no words of its own, and the project declares no command that uses it here."
     },
     {
       "class": "not_established",
@@ -7657,21 +10848,15 @@
     },
     {
       "class": "not_established",
-      "unit": "hoppscotch-backend",
-      "what": "where a build of the back end puts main.js, dist/main (package.json) or dist/src/main.js (the images)",
-      "why": "it depends on the files the compiler includes; nothing was built"
-    },
-    {
-      "class": "not_established",
       "unit": "@hoppscotch/cli",
       "what": "the variables the CLI reads by the names a user's environment gives (packages/hoppscotch-cli/src/utils/request.ts:48) are not listed",
       "why": "the names are data; the tests set theirs themselves"
     },
     {
       "class": "not_established",
-      "unit": "hoppscotch-backend",
-      "what": "the variables that only devenv.nix sets for third-party tools (PRISMA_*_ENGINE_*, LD_LIBRARY_PATH, DOCKER_BUILDKIT, COMPOSE_DOCKER_CLI_BUILD, devenv.nix:44 to :54), HOPP_LINT_FOR_PROD of the lint scripts and the names vite-envs.d.ts declares and no code reads are not in environment",
-      "why": "no code of the project reads them when it is tested, started, built, prepared or released"
+      "unit": null,
+      "what": "names in no entry of environment: APP_GREET (devenv.nix:42) and the names that packages/hoppscotch-common/src/vite-envs.d.ts declares and no code reads",
+      "why": "APP_GREET is a word of a greeting. The names of the type file are only declared: no file sets them, and a search of the tracked files finds nothing that reads them."
     },
     {
       "class": "not_established",
@@ -7706,20 +10891,39 @@
     {
       "class": "secret_in_source",
       "unit": null,
-      "what": "a database password at docker-compose.yml:44, :156 and :196, docker-compose.deploy.yml:10, .env.example:3, devenv.nix:43, .github/workflows/tests.yml:41 and packages/hoppscotch-backend/package.json:26, and an encryption key at .env.example:6 and .github/workflows/tests.yml:42",
+      "what": "a database password at docker-compose.yml:44, :156 and :196, docker-compose.deploy.yml:10 and :31, .env.example:3, devenv.nix:43, .github/workflows/tests.yml:41 and packages/hoppscotch-backend/package.json:26, and an encryption key at .env.example:6 and .github/workflows/tests.yml:42",
       "why": "example values written in the configuration; the back end warns about them at start (packages/hoppscotch-backend/src/main.ts:42)"
     },
     {
       "class": "outside_repository",
       "unit": null,
-      "what": "the publication of the installers and of the update manifest to releases.hoppscotch.com and to the hoppscotch/releases repository",
-      "why": "the workflows only upload artifacts (.github/workflows/build-hoppscotch-desktop.yml:498)"
+      "what": "the publication of the installers and of the update manifests: those of the desktop app go to releases.hoppscotch.com and to the repository hoppscotch/releases, those of the Agent to hoppscotch/agent-releases",
+      "why": "the workflows only upload artifacts (.github/workflows/build-hoppscotch-desktop.yml:498, .github/workflows/build-hoppscotch-agent.yml:667); the addresses are written in the manifests (.github/workflows/build-hoppscotch-desktop.yml:481, .github/workflows/build-hoppscotch-agent.yml:649)"
     },
     {
       "class": "no_tests",
       "unit": "hoppscotch-app",
       "what": "aio_run.mjs has no test",
       "why": "No test file covers aio_run.mjs, and the root test script only forwards to the members (package.json:20)."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "@hoppscotch/cli",
+      "what": "the publication of @hoppscotch/cli on npm, from which packages/hoppscotch-cli/README.md:158 installs it",
+      "why": "packages/hoppscotch-cli/package.json:11 declares public access, and a search of the tracked files for npm publish and pnpm publish finds no script or workflow that publishes it"
+    },
+    {
+      "class": "not_established",
+      "unit": "hoppscotch-app",
+      "what": "a publication of the web app on Netlify or on Firebase is not an entry",
+      "why": "netlify.toml:7 and firebase.json:10 publish packages/hoppscotch-web/dist, a package that is not in the repository, no workflow runs either tool, and .firebaserc names only a project"
+    },
+    {
+      "class": "not_established",
+      "unit": "hoppscotch-desktop@packages/hoppscotch-desktop",
+      "unit_root": "packages/hoppscotch-desktop",
+      "what": "which VITE_ variables of the process the desktop app gives to the web app it loads",
+      "why": "the code of the plugin passes every variable whose name starts with VITE_ (packages/hoppscotch-desktop/plugin-workspace/tauri-plugin-appload/src/envvar.rs:6), so the names depend on the machine"
     }
   ]
 }

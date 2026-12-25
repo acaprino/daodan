@@ -77,10 +77,28 @@ interface Source {
   grammar: string;
   emit: Emit;
   offset?: number;
+  onNodeTest?: (line: number) => void;
 }
 
-function literal(node: Node, { grammar, emit, offset = 0 }: Source): void {
+// Node's test runner is a built-in module. Its imports never appear in package.json.
+function nodeTestImport(node: Node): boolean {
+  if (node.type !== 'string' || !["'node:test'", '"node:test"'].includes(node.text)) return false;
+  const parent = node.parent;
+  if (!parent || parent.hasError) return false;
+  if (parent.type === 'import_statement') return parent.childForFieldName('source')?.id === node.id;
+  const call = parent.parent;
+  return (
+    parent.type === 'arguments' &&
+    parent.firstNamedChild?.id === node.id &&
+    call?.type === 'call_expression' &&
+    !call.hasError &&
+    ['require', 'import'].includes(call.childForFieldName('function')?.text ?? '')
+  );
+}
+
+function literal(node: Node, { grammar, emit, offset = 0, onNodeTest }: Source): void {
   if (node.hasError) return;
+  if (onNodeTest && nodeTestImport(node)) onNodeTest(offset + node.startPosition.row + 1);
   const parts = node.namedChildren.filter(
     (child) => !['string_start', 'string_end', 'interpolation_start'].includes(child.type)
   );

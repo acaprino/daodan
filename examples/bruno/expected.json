@@ -51,6 +51,10 @@
     {
       "path": "packages/bruno-electron/resources/entitlements.mac.plist",
       "language": "XML"
+    },
+    {
+      "path": "packages/bruno-sqlite/statements/files.sql",
+      "language": "SQL"
     }
   ],
   "excluded": [
@@ -536,6 +540,67 @@
       "source_roots": [],
       "depends_on": [],
       "config": {}
+    },
+    {
+      "name": "@usebruno/test-collection",
+      "kind": "npm-package",
+      "root": "packages/bruno-tests/collection",
+      "manifest": "packages/bruno-tests/collection/package.json",
+      "source_roots": [
+        "packages/bruno-tests/collection"
+      ],
+      "depends_on": [
+        "@usebruno/external-lib-with-bru-req-res-objects"
+      ],
+      "config": {}
+    },
+    {
+      "name": "@usebruno/test-collection",
+      "kind": "npm-package",
+      "root": "packages/bruno-tests/collection_level_oauth2",
+      "manifest": "packages/bruno-tests/collection_level_oauth2/package.json",
+      "source_roots": [],
+      "depends_on": [],
+      "config": {}
+    },
+    {
+      "name": "@usebruno/test-collection",
+      "kind": "npm-package",
+      "root": "packages/bruno-tests/collection_oauth2",
+      "manifest": "packages/bruno-tests/collection_oauth2/package.json",
+      "source_roots": [],
+      "depends_on": [],
+      "config": {}
+    },
+    {
+      "name": "@usebruno/test-additional-context-root-lib",
+      "kind": "npm-package",
+      "root": "packages/bruno-tests/additional-context-root-lib",
+      "manifest": "packages/bruno-tests/additional-context-root-lib/package.json",
+      "source_roots": [
+        "packages/bruno-tests/additional-context-root-lib"
+      ],
+      "depends_on": [],
+      "config": {
+        "entry_files": [
+          "packages/bruno-tests/additional-context-root-lib/index.js"
+        ]
+      }
+    },
+    {
+      "name": "@usebruno/external-lib-with-bru-req-res-objects",
+      "kind": "npm-package",
+      "root": "packages/bruno-tests/external-lib-with-bru-req-res-objects",
+      "manifest": "packages/bruno-tests/external-lib-with-bru-req-res-objects/package.json",
+      "source_roots": [
+        "packages/bruno-tests/external-lib-with-bru-req-res-objects"
+      ],
+      "depends_on": [],
+      "config": {
+        "entry_files": [
+          "packages/bruno-tests/external-lib-with-bru-req-res-objects/index.js"
+        ]
+      }
     }
   ],
   "workspace": {
@@ -784,6 +849,46 @@
       "name": "GraphQL",
       "unit": "@usebruno/tests",
       "evidence": "packages/bruno-tests/package.json#L40"
+    },
+    {
+      "name": "Jest",
+      "unit": "@usebruno/cli",
+      "evidence": "packages/bruno-cli/package.json#L39"
+    },
+    {
+      "name": "Jest",
+      "unit": "@usebruno/js",
+      "evidence": "packages/bruno-js/package.json#L12"
+    },
+    {
+      "name": "Jest",
+      "unit": "@usebruno/lang",
+      "evidence": "packages/bruno-lang/package.json#L13"
+    },
+    {
+      "name": "Jest",
+      "unit": "@usebruno/mock-server",
+      "evidence": "packages/bruno-mock-server/package.json#L11"
+    },
+    {
+      "name": "Jest",
+      "unit": "@usebruno/schema",
+      "evidence": "packages/bruno-schema/package.json#L11"
+    },
+    {
+      "name": "Jest",
+      "unit": "@usebruno/toml",
+      "evidence": "packages/bruno-toml/package.json#L12"
+    },
+    {
+      "name": "QuickJS",
+      "unit": "@usebruno/js",
+      "evidence": "packages/bruno-js/package.json#L38"
+    },
+    {
+      "name": "GraphQL Yoga",
+      "unit": "@usebruno/tests",
+      "evidence": "packages/bruno-tests/package.json#L41"
     }
   ],
   "services": [
@@ -836,6 +941,26 @@
       "name": "Github Actions",
       "kind": "ci",
       "evidence": ".github/workflows/tests-linux.yml#L1"
+    },
+    {
+      "name": "Bruno Docs CDN",
+      "kind": "cdn",
+      "evidence": "packages/bruno-common/src/api-docs/index.ts#L54"
+    },
+    {
+      "name": "unpkg CDN",
+      "kind": "cdn",
+      "evidence": "packages/bruno-common/src/runner/reports/html/template.ts#L30"
+    },
+    {
+      "name": "Bruno OAuth2 Callback Page",
+      "kind": "api",
+      "evidence": "packages/bruno-electron/src/utils/oauth2.js#L11"
+    },
+    {
+      "name": "Keycloak",
+      "kind": "authentication",
+      "evidence": ".github/actions/auth/oauth2/setup-keycloak/action.yml#L8"
     }
   ],
   "needs": {
@@ -985,17 +1110,32 @@
         "scripts/build-electron.js",
         "packages/bruno-electron/src/utils/trusted-url.js"
       ]
+    },
+    {
+      "kind": "generated-code",
+      "key": "script-api-manifest.json",
+      "provided_by": [
+        "@usebruno/js"
+      ],
+      "used_by": [
+        "@usebruno/app"
+      ],
+      "evidence": [
+        "package.json",
+        "packages/bruno-app/rsbuild.config.mjs"
+      ]
     }
   ],
   "traps": [
     "packages/bruno-electron declares package name 'bruno' while root package.json is named 'usebruno' (private workspace root) and packages/bruno-app is named '@usebruno/app'",
     "packages/bruno-docs/package.json (@usebruno/docs) is a stub package under packages/ that is NOT listed in root package.json workspaces",
-    "18 nested package.json files under e2e/tests/ and packages/bruno-tests/ (collection, collection_oauth2, collection_level_oauth2, additional-context-root-lib, external-lib-with-bru-req-res-objects, SSL and custom-search fixtures) are test fixture manifests rather than workspace build units",
+    "Five nested package.json files under packages/bruno-tests/ (collection, collection_oauth2, collection_level_oauth2, additional-context-root-lib, external-lib-with-bru-req-res-objects) are units outside the npm workspaces, and three of them share the name @usebruno/test-collection; the 13 package.json files under e2e/tests/ (SSL and custom-search collections) only name fixtures and are not units",
     "@usebruno/node-machine-id in packages/bruno-electron/package.json is an external npm dependency despite sharing the @usebruno scope, not a workspace package in this repository",
     "packages/bruno-app uses Rsbuild (rsbuild.config.mjs) rather than Next.js, despite legacy NEXT_PUBLIC_POSTHOG_API_KEY and NEXT_PUBLIC_ENV variable names in source and packages/bruno-app/.env.production",
     "Node versions disagree across .nvmrc files: root .nvmrc pins v24.22.3 (matching CLI Dockerfiles), packages/bruno-tests/.nvmrc pins v22.23.5, and test collection .nvmrc files pin v18",
-    "Direct dependencies across all 20 packages are omitted via unknown:['dependencies'] rather than partially enumerated; packages/bruno-app/public/static/diff2Html.js and diff2Html.min.css are vendored assets; packages/bruno-sqlite/SCHEMA.md is generated from migrations; .bru files are Bruno's custom plain-text API collection markup parsed by @usebruno/lang",
-    "packages/bruno-js requires building the browser sandbox bundle (sandbox:bundle-libraries) and packages/bruno-sqlite requires running generate before tests/builds; packages/bruno-electron/src/index.js throws in dev mode if bundle-browser-rollup.js is missing"
+    "Direct dependencies across all 25 units are omitted via unknown:['dependencies'] rather than partially enumerated; packages/bruno-app/public/static/diff2Html.js and diff2Html.min.css are vendored assets; packages/bruno-sqlite/SCHEMA.md is generated from migrations; .bru files are Bruno's custom plain-text API collection markup parsed by @usebruno/lang",
+    "packages/bruno-js requires building the browser sandbox bundle (sandbox:bundle-libraries) and packages/bruno-sqlite requires running generate before tests/builds; packages/bruno-electron/src/index.js throws in dev mode if bundle-browser-rollup.js is missing",
+    "packages/bruno-app imports @usebruno/converters in 8 files without declaring it in its package.json: the workspace hoisting resolves it"
   ],
   "cases": [
     "binary-file",

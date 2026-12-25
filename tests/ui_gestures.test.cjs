@@ -112,6 +112,32 @@ for (const fault of ['replace', 'lost', 'double']) {
   });
 }
 
+test('a lost window stops the batch before another dispatch or recording', async () => {
+  const controls = ['Show', 'Edit', 'Confirm'].map((name, i) => ({ name, role: 'button', path: [i] }));
+  let marks = 0;
+  const recorder = { mark: async () => { marks++; return ok; } };
+  const asked = [];
+  async function ask(args, limit, reader) {
+    asked.push(reader);
+    if (reader === 'window_probe.py') return { failed: 'display closed' };
+    return { pressed: true, action: 'click', ended: 'quiet' };
+  }
+  const report = await pressWindow({ controls }, recorder, {}, 'Home', ask, undefined, '0x1');
+  assert.deepEqual(asked, ['window_reader.py', 'window_probe.py']);
+  assert.equal(marks, 2);
+  assert.equal(report.totals.pressed, 1);
+  assert.equal(report.totals.skipped, 2);
+  assert.equal(report.gaps.length, 1);
+  assert.equal(report.gaps[0].kind, 'window_not_explored');
+  assert.equal(report.gaps[0].controls, 2);
+  assert.equal(report.gaps[0].detail, 'Pressed 1 of 3 eligible controls. Skipped 2 because the current window could not be verified.');
+  for (const action of report.pages[0].controls.slice(1)) {
+    assert.equal(action.reason, 'window_unavailable');
+    assert.equal(action.delivery, 'not_delivered');
+    assert.equal(action.server_sites, undefined);
+  }
+});
+
 test('a press records its delivery, and the effect where its reader waited for the app', async () => {
   const answers = {
     Save: { pressed: true, action: 'Press', delivery: 'delivered', events: 3, waited: 1.2, ended: 'quiet' },
@@ -125,8 +151,13 @@ test('a press records its delivery, and the effect where its reader waited for t
   };
   const controls = Object.keys(answers).map((name, index) => ({ role: 'push button', name, path: [0, 0, index] }));
   const asked = {};
-  const ask = async ([, control]) => { const { name } = JSON.parse(control); asked[name] = Date.now(); return answers[name]; };
-  const result = await pressWindow({ controls }, null, { ended: null }, 'Shop', ask);
+  const ask = async ([, control], limit, reader) => {
+    if (reader === 'window_probe.py') return { id: '0x1' };
+    const { name } = JSON.parse(control);
+    asked[name] = Date.now();
+    return answers[name];
+  };
+  const result = await pressWindow({ controls }, null, { ended: null }, 'Shop', ask, undefined, '0x1');
   assert.deepEqual(result.pages[0].controls.map(one => [one.name, one.state, one.delivery, one.effect]), [
     ['Save', 'pressed', 'delivered', 'observed'], ['Old', 'pressed', 'delivered', undefined],
     ['Idle', 'pressed', 'delivered', 'not_observed'], ['Clock', 'pressed', 'delivered', 'indeterminate'],

@@ -1,0 +1,2220 @@
+{
+  "case": "commerce",
+  "root": "commerce-f7521d57-git",
+  "scope": "sistema",
+  "commit": "f7521d57d29f0eb3d23c1399cf9bb299d61fcd21",
+  "made": "2026-12-25",
+  "nodes": [
+    {
+      "name": "Next.js Commerce",
+      "type": "altro",
+      "members": [
+        "package.json",
+        "next.config.ts",
+        "app",
+        "components",
+        "lib",
+        "fonts",
+        ".vscode"
+      ],
+      "what": "The whole system: Vercel's headless Next.js 15.6 App Router e-commerce storefront backed by Shopify Storefront GraphQL API.",
+      "proof": [
+        {
+          "at": "README.md:4",
+          "has": "# Next.js Commerce"
+        },
+        {
+          "at": "package.json:16",
+          "has": "\"next\": \"15.6.0-canary.60\""
+        }
+      ]
+    },
+    {
+      "name": "Storefront web app",
+      "type": "applicazione",
+      "inside": "Next.js Commerce",
+      "members": [
+        "app",
+        "components",
+        "lib",
+        "fonts",
+        "next.config.ts"
+      ],
+      "on": [
+        "Browser",
+        "Vercel"
+      ],
+      "what": "The Next.js 15.6 App Router application serving catalog pages, Server Actions for cart mutations, SEO/OpenGraph metadata routes, and the /api/revalidate webhook handler.",
+      "proof": [
+        {
+          "at": "app/layout.tsx:25",
+          "has": "export default async function RootLayout("
+        },
+        {
+          "at": "next.config.ts:2",
+          "has": "experimental: {"
+        }
+      ]
+    },
+    {
+      "name": "App shell",
+      "type": "schermata",
+      "inside": "Storefront web app",
+      "members": [
+        "app/layout.tsx",
+        "app/globals.css",
+        "app/error.tsx",
+        "app/favicon.ico",
+        "components/icons/logo.tsx",
+        "components/logo-square.tsx",
+        "components/loading-dots.tsx",
+        "components/price.tsx",
+        "components/prose.tsx",
+        "components/label.tsx",
+        "components/grid/index.tsx",
+        "components/grid/tile.tsx"
+      ],
+      "on": [
+        "Browser"
+      ],
+      "what": "Root HTML layout, Tailwind CSS v4 styles, Geist font, CartProvider bootstrap, Sonner Toaster, error boundary, and shared UI primitives.",
+      "proof": [
+        {
+          "at": "app/layout.tsx:36",
+          "has": "<CartProvider cartPromise={cart}>"
+        },
+        {
+          "at": "app/globals.css:1",
+          "has": "@import \"tailwindcss\";"
+        }
+      ]
+    },
+    {
+      "name": "Navigation bar",
+      "type": "schermata",
+      "inside": "App shell",
+      "members": [
+        "components/layout/navbar"
+      ],
+      "on": [
+        "Browser"
+      ],
+      "what": "Header navigation bar displaying the store brand, Shopify header menu links, product search form, mobile drawer, and cart button.",
+      "proof": [
+        {
+          "at": "components/layout/navbar/index.tsx:13",
+          "has": "getMenu(\"next-js-frontend-header-menu\")"
+        },
+        {
+          "at": "components/layout/navbar/search.tsx:12",
+          "has": "action=\"/search\""
+        }
+      ]
+    },
+    {
+      "name": "Footer",
+      "type": "schermata",
+      "inside": "App shell",
+      "members": [
+        "components/layout/footer.tsx",
+        "components/layout/footer-menu.tsx"
+      ],
+      "on": [
+        "Browser"
+      ],
+      "what": "Page footer rendering the Shopify footer menu, copyright notice, Deploy on Vercel button, and source links.",
+      "proof": [
+        {
+          "at": "components/layout/footer.tsx:15",
+          "has": "getMenu(\"next-js-frontend-footer-menu\")"
+        }
+      ]
+    },
+    {
+      "name": "Welcome toast",
+      "type": "schermata",
+      "inside": "App shell",
+      "members": [
+        "components/welcome-toast.tsx"
+      ],
+      "on": [
+        "Browser"
+      ],
+      "what": "Dismissible Sonner toast displayed on desktop viewports when the welcome-toast=2 cookie is absent.",
+      "proof": [
+        {
+          "at": "components/welcome-toast.tsx:10",
+          "has": "if (!document.cookie.includes(\"welcome-toast=2\"))"
+        }
+      ]
+    },
+    {
+      "name": "Home page",
+      "type": "schermata",
+      "inside": "Storefront web app",
+      "members": [
+        "app/page.tsx",
+        "components/grid/three-items.tsx",
+        "components/carousel.tsx"
+      ],
+      "on": [
+        "Browser"
+      ],
+      "routes": [
+        "GET /"
+      ],
+      "what": "Storefront landing page showcasing the three featured items grid, looping product carousel, and footer.",
+      "proof": [
+        {
+          "at": "app/page.tsx:13",
+          "has": "export default function HomePage()"
+        },
+        {
+          "at": "components/grid/three-items.tsx:53",
+          "has": "hidden-homepage-featured-items"
+        },
+        {
+          "at": "components/carousel.tsx:8",
+          "has": "hidden-homepage-carousel"
+        }
+      ]
+    },
+    {
+      "name": "Catalog search and collections",
+      "type": "schermata",
+      "inside": "Storefront web app",
+      "members": [
+        "app/search/layout.tsx",
+        "app/search/page.tsx",
+        "app/search/loading.tsx",
+        "app/search/children-wrapper.tsx",
+        "app/search/[collection]/page.tsx",
+        "components/layout/product-grid-items.tsx",
+        "components/layout/search"
+      ],
+      "on": [
+        "Browser"
+      ],
+      "routes": [
+        "GET /search",
+        "GET /search/[collection]"
+      ],
+      "what": "Catalog browse, full-text search, collection filtering, and sort controls rendering matching Shopify products in a grid.",
+      "proof": [
+        {
+          "at": "app/search/page.tsx:11",
+          "has": "export default async function SearchPage("
+        },
+        {
+          "at": "app/search/[collection]/page.tsx:26",
+          "has": "export default async function CategoryPage("
+        }
+      ]
+    },
+    {
+      "name": "Product detail page",
+      "type": "schermata",
+      "inside": "Storefront web app",
+      "members": [
+        "app/product/[handle]/page.tsx",
+        "components/product"
+      ],
+      "on": [
+        "Browser"
+      ],
+      "routes": [
+        "GET /product/[handle]"
+      ],
+      "what": "Product page with JSON-LD metadata, interactive image gallery, variant option selector, prose description, Add To Cart control, and related product recommendations.",
+      "proof": [
+        {
+          "at": "app/product/[handle]/page.tsx:50",
+          "has": "export default async function ProductPage("
+        },
+        {
+          "at": "components/product/variant-selector.tsx:13",
+          "has": "export function VariantSelector("
+        }
+      ]
+    },
+    {
+      "name": "CMS content page",
+      "type": "schermata",
+      "inside": "Storefront web app",
+      "members": [
+        "app/[page]/layout.tsx",
+        "app/[page]/page.tsx"
+      ],
+      "on": [
+        "Browser"
+      ],
+      "routes": [
+        "GET /[page]"
+      ],
+      "what": "Dynamic route rendering Shopify CMS pages (such as About, FAQ, Privacy Policy) with sanitized-style Prose layout and last-updated date.",
+      "proof": [
+        {
+          "at": "app/[page]/page.tsx:26",
+          "has": "export default async function Page("
+        },
+        {
+          "at": "app/[page]/page.tsx:30",
+          "has": "const page = await getPage(params.page);"
+        }
+      ]
+    },
+    {
+      "name": "Shopping cart drawer",
+      "type": "schermata",
+      "inside": "Storefront web app",
+      "members": [
+        "components/cart/modal.tsx",
+        "components/cart/open-cart.tsx",
+        "components/cart/add-to-cart.tsx",
+        "components/cart/delete-item-button.tsx",
+        "components/cart/edit-item-quantity-button.tsx",
+        "components/cart/cart-context.tsx"
+      ],
+      "on": [
+        "Browser"
+      ],
+      "what": "Client-side shopping cart UI (Headless UI slide-over drawer, cart badge button, add/edit/delete forms, and optimistic cart context).",
+      "proof": [
+        {
+          "at": "components/cart/modal.tsx:24",
+          "has": "export default function CartModal()"
+        },
+        {
+          "at": "components/cart/add-to-cart.tsx:60",
+          "has": "export function AddToCart("
+        }
+      ]
+    },
+    {
+      "name": "Cart server actions",
+      "type": "servizio o API",
+      "inside": "Storefront web app",
+      "members": [
+        "components/cart/actions.ts"
+      ],
+      "what": "React 19 Server Actions creating carts, adding/updating/removing line items, invalidating the cart cache tag, and redirecting shoppers to Shopify Checkout.",
+      "proof": [
+        {
+          "at": "components/cart/actions.ts:1",
+          "has": "\"use server\";"
+        },
+        {
+          "at": "components/cart/actions.ts:98",
+          "has": "export async function redirectToCheckout()"
+        }
+      ]
+    },
+    {
+      "name": "Cache revalidation webhook",
+      "type": "servizio o API",
+      "inside": "Storefront web app",
+      "members": [
+        "app/api/revalidate/route.ts",
+        "lib/shopify/index.ts::revalidate"
+      ],
+      "routes": [
+        "POST /api/revalidate"
+      ],
+      "what": "Next.js Route Handler authenticating Shopify collection and product webhooks via ?secret= and triggering revalidateTag on the Next.js data cache.",
+      "proof": [
+        {
+          "at": "app/api/revalidate/route.ts:4",
+          "has": "export async function POST(req: NextRequest)"
+        },
+        {
+          "at": "lib/shopify/index.ts:506",
+          "has": "export async function revalidate(req: NextRequest)"
+        }
+      ]
+    },
+    {
+      "name": "SEO and OpenGraph routes",
+      "type": "servizio o API",
+      "inside": "Storefront web app",
+      "members": [
+        "app/robots.ts",
+        "app/sitemap.ts",
+        "app/opengraph-image.tsx",
+        "app/[page]/opengraph-image.tsx",
+        "app/search/[collection]/opengraph-image.tsx",
+        "components/opengraph-image.tsx",
+        "fonts/Inter-Bold.ttf"
+      ],
+      "routes": [
+        "GET /robots.txt",
+        "GET /sitemap.xml",
+        "GET /opengraph-image",
+        "GET /[page]/opengraph-image",
+        "GET /search/[collection]/opengraph-image"
+      ],
+      "what": "Metadata route handlers generating robots.txt, dynamic sitemap.xml from Shopify catalog data, and PNG OpenGraph cards rendered with Inter-Bold.ttf.",
+      "proof": [
+        {
+          "at": "app/sitemap.ts:12",
+          "has": "export default async function sitemap()"
+        },
+        {
+          "at": "components/opengraph-image.tsx:20",
+          "has": "fonts/Inter-Bold.ttf"
+        }
+      ]
+    },
+    {
+      "name": "Shopify Storefront client",
+      "type": "funzionalità",
+      "inside": "Storefront web app",
+      "members": [
+        "lib/shopify",
+        "lib/constants.ts",
+        "lib/type-guards.ts",
+        "lib/utils.ts"
+      ],
+      "what": "GraphQL query/mutation library, fetch client, response reshapers, cache directives, and URL/environment helpers talking to Shopify Storefront API.",
+      "proof": [
+        {
+          "at": "lib/shopify/index.ts:71",
+          "has": "export async function shopifyFetch"
+        },
+        {
+          "at": "lib/constants.ts:51",
+          "has": "SHOPIFY_GRAPHQL_API_ENDPOINT"
+        }
+      ]
+    },
+    {
+      "name": "Cart cookie",
+      "type": "entità",
+      "inside": "Storefront web app",
+      "members": [
+        "store:cookies/cartId"
+      ],
+      "on": [
+        "Browser"
+      ],
+      "what": "Browser cookie storing the active Shopify cartId across requests.",
+      "proof": [
+        {
+          "at": "components/cart/actions.ts:105",
+          "has": "(await cookies()).set(\"cartId\", cart.id!);"
+        },
+        {
+          "at": "lib/shopify/index.ts:275",
+          "has": "(await cookies()).get(\"cartId\")?.value"
+        }
+      ]
+    },
+    {
+      "name": "Welcome toast cookie",
+      "type": "entità",
+      "inside": "Storefront web app",
+      "members": [
+        "store:cookies/welcome-toast"
+      ],
+      "on": [
+        "Browser"
+      ],
+      "what": "Browser cookie recording dismissal of the welcome toast (welcome-toast=2).",
+      "proof": [
+        {
+          "at": "components/welcome-toast.tsx:15",
+          "has": "document.cookie = \"welcome-toast=2; max-age=31536000; path=/\";"
+        }
+      ]
+    },
+    {
+      "name": "Next.js data cache",
+      "type": "entità",
+      "inside": "Storefront web app",
+      "members": [
+        "store:cache/nextjs-tags"
+      ],
+      "what": "Next.js experimental 'use cache' tag cache holding collections, products, and private cart entries invalidated by webhooks and Server Actions.",
+      "proof": [
+        {
+          "at": "next.config.ts:5",
+          "has": "useCache: true"
+        },
+        {
+          "at": "lib/constants.ts:43",
+          "has": "export const TAGS = {"
+        }
+      ]
+    },
+    {
+      "name": "Optimistic cart state",
+      "type": "entità",
+      "inside": "Shopping cart drawer",
+      "members": [
+        "store:memory/cart-context"
+      ],
+      "on": [
+        "Browser"
+      ],
+      "what": "Client-side React context and useOptimistic cart reducer reflecting item additions, quantity edits, and deletions before server confirmation.",
+      "proof": [
+        {
+          "at": "components/cart/cart-context.tsx:214",
+          "has": "const [optimisticCart, updateOptimisticCart] = useOptimistic("
+        }
+      ]
+    },
+    {
+      "name": "VS Code debug profiles",
+      "type": "altro",
+      "inside": "Next.js Commerce",
+      "members": [
+        ".vscode/launch.json",
+        ".vscode/settings.json"
+      ],
+      "what": "Editor launch configurations for server-side, client-side, and full-stack Next.js debugging in VS Code, plus workspace TypeScript SDK settings.",
+      "proof": [
+        {
+          "at": ".vscode/launch.json:5",
+          "has": "Next.js: debug server-side"
+        },
+        {
+          "at": ".vscode/settings.json:2",
+          "has": "node_modules/typescript/lib"
+        }
+      ]
+    },
+    {
+      "name": "Shopper",
+      "type": "attore",
+      "position": "external",
+      "evidence": [
+        "components/cart/add-to-cart.tsx:54",
+        "components/cart/modal.tsx:251"
+      ],
+      "what": "Anonymous storefront visitor browsing products, searching collections, managing a shopping cart, and proceeding to checkout.",
+      "proof": [
+        {
+          "at": "components/cart/add-to-cart.tsx:54",
+          "has": "Add To Cart"
+        }
+      ]
+    },
+    {
+      "name": "Store merchant",
+      "type": "attore",
+      "position": "external",
+      "evidence": [
+        "lib/shopify/index.ts:509",
+        "README.md:73"
+      ],
+      "what": "Merchant managing products, collections, menus, and CMS pages in Shopify Admin whose changes emit catalog webhooks.",
+      "proof": [
+        {
+          "at": "README.md:73",
+          "has": "configure Shopify as a headless CMS"
+        }
+      ]
+    },
+    {
+      "name": "Search crawler",
+      "type": "attore",
+      "position": "external",
+      "evidence": [
+        "app/robots.ts:7",
+        "app/sitemap.ts:12"
+      ],
+      "what": "Search engine or social preview bot fetching robots.txt, sitemap.xml, and OpenGraph images.",
+      "proof": [
+        {
+          "at": "app/robots.ts:7",
+          "has": "userAgent: \"*\""
+        }
+      ]
+    },
+    {
+      "name": "Developer",
+      "type": "attore",
+      "position": "external",
+      "evidence": [
+        "package.json:4",
+        "README.md:55"
+      ],
+      "what": "Engineer installing packages, configuring environment variables, running local dev/build/format checks, and debugging in VS Code.",
+      "proof": [
+        {
+          "at": "package.json:4",
+          "has": "next dev --turbopack"
+        }
+      ]
+    },
+    {
+      "name": "Browser",
+      "type": "dispositivo",
+      "position": "external",
+      "evidence": [
+        "tsconfig.json:4",
+        "components/welcome-toast.tsx:10"
+      ],
+      "what": "Web browser rendering storefront pages, running React client components, keeping cartId and welcome-toast cookies, and fetching CDN product images.",
+      "proof": [
+        {
+          "at": "components/welcome-toast.tsx:10",
+          "has": "document.cookie"
+        }
+      ]
+    },
+    {
+      "name": "Shopify",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "shopify",
+      "family": "provider",
+      "role": "headless e-commerce backend, Storefront GraphQL API, product image CDN, hosted checkout, and catalog update webhooks",
+      "mode": "HTTPS GraphQL POST requests with X-Shopify-Storefront-Access-Token, cdn.shopify.com image fetches, browser checkout redirects, and inbound webhook POSTs",
+      "evidence": [
+        "lib/shopify/index.ts:85",
+        "next.config.ts:12",
+        "lib/shopify/index.ts:519"
+      ],
+      "what": "Stores the product catalog, collections, menus, CMS pages, and active carts; serves product images; hosts checkout; and triggers /api/revalidate webhooks.",
+      "proof": [
+        {
+          "at": "lib/shopify/index.ts:89",
+          "has": "X-Shopify-Storefront-Access-Token"
+        },
+        {
+          "at": "next.config.ts:12",
+          "has": "cdn.shopify.com"
+        }
+      ]
+    },
+    {
+      "name": "Vercel",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "vercel",
+      "family": "provider",
+      "role": "hosting platform, production URL provisioning, and managed environment variables",
+      "mode": "repository deployment, VERCEL_PROJECT_PRODUCTION_URL runtime variable, and Vercel CLI link/env pull",
+      "evidence": [
+        "lib/utils.ts:3",
+        "README.md:50"
+      ],
+      "what": "Hosts the Next.js storefront, provides its canonical production hostname, and stores project environment variables pulled during local setup.",
+      "proof": [
+        {
+          "at": "lib/utils.ts:3",
+          "has": "VERCEL_PROJECT_PRODUCTION_URL"
+        }
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "name": "Home page catalog showcase",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Shopper",
+        "Navigation bar",
+        "Home page",
+        "Footer",
+        "Shopify Storefront client",
+        "Next.js data cache",
+        "Shopify",
+        "Browser"
+      ],
+      "arrows": [
+        {
+          "id": "home-req",
+          "from": "Shopper",
+          "to": "Home page",
+          "data": "GET / request",
+          "kind": "chiama",
+          "cite": "app/page.tsx:13",
+          "has": "export default function HomePage()",
+          "next": [
+            {
+              "to": "home-nav-menu",
+              "cite": "app/layout.tsx:37",
+              "has": "<Navbar />"
+            },
+            {
+              "to": "home-featured",
+              "cite": "app/page.tsx:16",
+              "has": "<ThreeItemGrid />"
+            },
+            {
+              "to": "home-carousel",
+              "cite": "app/page.tsx:17",
+              "has": "<Carousel />"
+            },
+            {
+              "to": "home-footer",
+              "cite": "app/page.tsx:18",
+              "has": "<Footer />"
+            }
+          ]
+        },
+        {
+          "id": "home-nav-menu",
+          "from": "Navigation bar",
+          "to": "Shopify Storefront client",
+          "data": "getMenu(next-js-frontend-header-menu)",
+          "kind": "chiama",
+          "cite": "components/layout/navbar/index.tsx:13",
+          "has": "getMenu(\"next-js-frontend-header-menu\")",
+          "next": [
+            {
+              "to": "home-cache-read",
+              "cite": "lib/shopify/index.ts:399",
+              "has": "\"use cache\";"
+            }
+          ]
+        },
+        {
+          "id": "home-featured",
+          "from": "Home page",
+          "to": "Shopify Storefront client",
+          "data": "getCollectionProducts(hidden-homepage-featured-items)",
+          "kind": "chiama",
+          "cite": "components/grid/three-items.tsx:52",
+          "has": "getCollectionProducts({",
+          "next": [
+            {
+              "to": "home-cache-read",
+              "cite": "lib/shopify/index.ts:320",
+              "has": "\"use cache\";"
+            }
+          ]
+        },
+        {
+          "id": "home-carousel",
+          "from": "Home page",
+          "to": "Shopify Storefront client",
+          "data": "getCollectionProducts(hidden-homepage-carousel)",
+          "kind": "chiama",
+          "cite": "components/carousel.tsx:7",
+          "has": "getCollectionProducts({",
+          "next": [
+            {
+              "to": "home-cache-read",
+              "cite": "lib/shopify/index.ts:320",
+              "has": "\"use cache\";"
+            }
+          ]
+        },
+        {
+          "id": "home-footer",
+          "from": "Footer",
+          "to": "Shopify Storefront client",
+          "data": "getMenu(next-js-frontend-footer-menu)",
+          "kind": "chiama",
+          "cite": "components/layout/footer.tsx:15",
+          "has": "getMenu(\"next-js-frontend-footer-menu\")",
+          "next": [
+            {
+              "to": "home-cache-read",
+              "cite": "lib/shopify/index.ts:399",
+              "has": "\"use cache\";"
+            }
+          ]
+        },
+        {
+          "id": "home-cache-read",
+          "from": "Next.js data cache",
+          "to": "Shopify Storefront client",
+          "data": "cached collections and products entries",
+          "kind": "legge",
+          "cite": "lib/shopify/index.ts:321",
+          "has": "cacheTag(TAGS.collections, TAGS.products);",
+          "next": [
+            {
+              "to": "home-shopify-gql",
+              "when": "cache miss and SHOPIFY_STORE_DOMAIN is configured",
+              "cite": "lib/shopify/index.ts:324",
+              "has": "if (!endpoint)"
+            },
+            {
+              "to": "home-render-browser",
+              "else": true,
+              "cite": "lib/shopify/index.ts:328",
+              "has": "return [];"
+            }
+          ]
+        },
+        {
+          "id": "home-shopify-gql",
+          "from": "Shopify Storefront client",
+          "to": "Shopify",
+          "data": "GraphQL queries getMenuQuery and getCollectionProductsQuery",
+          "kind": "chiama",
+          "cite": "lib/shopify/index.ts:85",
+          "has": "const result = await fetch(endpoint, {",
+          "next": [
+            {
+              "to": "home-cache-write",
+              "cite": "lib/shopify/index.ts:322",
+              "has": "cacheLife(\"days\");"
+            }
+          ]
+        },
+        {
+          "id": "home-cache-write",
+          "from": "Shopify Storefront client",
+          "to": "Next.js data cache",
+          "data": "reshaped menus and featured product lists tagged collections/products",
+          "kind": "scrive",
+          "cite": "lib/shopify/index.ts:322",
+          "has": "cacheLife(\"days\");",
+          "next": [
+            {
+              "to": "home-render-browser",
+              "cite": "app/page.tsx:15",
+              "has": "<ThreeItemGrid />"
+            }
+          ]
+        },
+        {
+          "id": "home-render-browser",
+          "from": "Home page",
+          "to": "Browser",
+          "data": "rendered HTML with featured items grid, carousel, header, and footer",
+          "kind": "trasferisce",
+          "cite": "app/page.tsx:16",
+          "has": "<ThreeItemGrid />",
+          "next": [
+            {
+              "to": "home-cdn-images",
+              "cite": "next.config.ts:12",
+              "has": "hostname: \"cdn.shopify.com\""
+            }
+          ]
+        },
+        {
+          "id": "home-cdn-images",
+          "from": "Browser",
+          "to": "Shopify",
+          "data": "product image requests via next/image remotePatterns (cdn.shopify.com/s/files/**)",
+          "kind": "chiama",
+          "cite": "components/grid/tile.tsx:31",
+          "has": "<Image",
+          "next": []
+        }
+      ],
+      "entries": [
+        {
+          "node": "Home page",
+          "kind": "rotta",
+          "what": "GET /"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Browser",
+          "what": "displays the storefront home page with featured items, carousel, navigation, and product images"
+        }
+      ]
+    },
+    {
+      "name": "Product search and collection filtering",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Shopper",
+        "Navigation bar",
+        "Catalog search and collections",
+        "Shopify Storefront client",
+        "Next.js data cache",
+        "Shopify"
+      ],
+      "arrows": [
+        {
+          "id": "search-submit",
+          "from": "Shopper",
+          "to": "Navigation bar",
+          "data": "search query submitted in Search form",
+          "kind": "attiva",
+          "cite": "components/layout/navbar/search.tsx:12",
+          "has": "action=\"/search\"",
+          "next": [
+            {
+              "to": "search-nav",
+              "cite": "components/layout/navbar/search.tsx:12",
+              "has": "action=\"/search\""
+            }
+          ]
+        },
+        {
+          "id": "search-nav",
+          "from": "Navigation bar",
+          "to": "Catalog search and collections",
+          "data": "GET /search?q=<query>",
+          "kind": "chiama",
+          "cite": "app/search/page.tsx:11",
+          "has": "export default async function SearchPage(",
+          "next": [
+            {
+              "to": "search-collections-sidebar",
+              "cite": "app/search/layout.tsx:16",
+              "has": "<Collections />"
+            },
+            {
+              "to": "search-query-products",
+              "when": "browsing /search with optional q and sort parameters",
+              "cite": "app/search/page.tsx:19",
+              "has": "const products = await getProducts({ sortKey, reverse, query: searchValue });"
+            },
+            {
+              "to": "search-query-collection",
+              "when": "browsing /search/[collection] with optional sort parameter",
+              "cite": "app/search/[collection]/page.tsx:35",
+              "has": "const products = await getCollectionProducts({"
+            }
+          ]
+        },
+        {
+          "id": "search-collections-sidebar",
+          "from": "Catalog search and collections",
+          "to": "Shopify Storefront client",
+          "data": "getCollections() for the collections sidebar",
+          "kind": "chiama",
+          "cite": "components/layout/search/collections.tsx:8",
+          "has": "const collections = await getCollections();",
+          "next": [
+            {
+              "to": "search-cache-read",
+              "cite": "lib/shopify/index.ts:352",
+              "has": "cacheTag(TAGS.collections);"
+            }
+          ]
+        },
+        {
+          "id": "search-query-products",
+          "from": "Catalog search and collections",
+          "to": "Shopify Storefront client",
+          "data": "getProducts({ sortKey, reverse, query })",
+          "kind": "chiama",
+          "cite": "app/search/page.tsx:19",
+          "has": "getProducts({ sortKey, reverse, query: searchValue })",
+          "next": [
+            {
+              "to": "search-cache-read",
+              "cite": "lib/shopify/index.ts:490",
+              "has": "cacheTag(TAGS.products);"
+            }
+          ]
+        },
+        {
+          "id": "search-query-collection",
+          "from": "Catalog search and collections",
+          "to": "Shopify Storefront client",
+          "data": "getCollectionProducts({ collection, sortKey, reverse })",
+          "kind": "chiama",
+          "cite": "app/search/[collection]/page.tsx:35",
+          "has": "getCollectionProducts({",
+          "next": [
+            {
+              "to": "search-cache-read",
+              "cite": "lib/shopify/index.ts:321",
+              "has": "cacheTag(TAGS.collections, TAGS.products);"
+            }
+          ]
+        },
+        {
+          "id": "search-cache-read",
+          "from": "Next.js data cache",
+          "to": "Shopify Storefront client",
+          "data": "cached collections and product search results",
+          "kind": "legge",
+          "cite": "lib/shopify/index.ts:490",
+          "has": "cacheTag(TAGS.products);",
+          "next": [
+            {
+              "to": "search-shopify",
+              "cite": "lib/shopify/index.ts:493",
+              "has": "shopifyFetch<ShopifyProductsOperation>"
+            }
+          ]
+        },
+        {
+          "id": "search-shopify",
+          "from": "Shopify Storefront client",
+          "to": "Shopify",
+          "data": "GraphQL queries getProductsQuery, getCollectionsQuery, and getCollectionProductsQuery",
+          "kind": "chiama",
+          "cite": "lib/shopify/index.ts:85",
+          "has": "const result = await fetch(endpoint, {",
+          "next": [
+            {
+              "to": "search-results-return",
+              "cite": "app/search/page.tsx:33",
+              "has": "<ProductGridItems products={products} />"
+            }
+          ]
+        },
+        {
+          "id": "search-results-return",
+          "from": "Catalog search and collections",
+          "to": "Shopper",
+          "data": "filtered and sorted product grid or empty-state message",
+          "kind": "trasferisce",
+          "cite": "app/search/page.tsx:33",
+          "has": "<ProductGridItems products={products} />",
+          "next": []
+        }
+      ],
+      "entries": [
+        {
+          "node": "Navigation bar",
+          "kind": "controllo dell'interfaccia",
+          "what": "Search form submission"
+        },
+        {
+          "node": "Catalog search and collections",
+          "kind": "rotta",
+          "what": "GET /search or GET /search/[collection]"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Catalog search and collections",
+          "what": "displays matching products filtered by search query, collection handle, and sort order"
+        }
+      ]
+    },
+    {
+      "name": "Product detail, variant selection, and gallery navigation",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "ui_ux"
+      ],
+      "nodes": [
+        "Shopper",
+        "Product detail page",
+        "Shopify Storefront client",
+        "Next.js data cache",
+        "Shopify"
+      ],
+      "arrows": [
+        {
+          "id": "prod-open",
+          "from": "Shopper",
+          "to": "Product detail page",
+          "data": "GET /product/[handle]",
+          "kind": "chiama",
+          "cite": "app/product/[handle]/page.tsx:50",
+          "has": "export default async function ProductPage(",
+          "next": [
+            {
+              "to": "prod-fetch",
+              "cite": "app/product/[handle]/page.tsx:54",
+              "has": "const product = await getProduct(params.handle);"
+            }
+          ]
+        },
+        {
+          "id": "prod-fetch",
+          "from": "Product detail page",
+          "to": "Shopify Storefront client",
+          "data": "getProduct(handle) and getProductRecommendations(id)",
+          "kind": "chiama",
+          "cite": "app/product/[handle]/page.tsx:54",
+          "has": "const product = await getProduct(params.handle);",
+          "next": [
+            {
+              "to": "prod-cache-read",
+              "cite": "lib/shopify/index.ts:445",
+              "has": "cacheTag(TAGS.products);"
+            }
+          ]
+        },
+        {
+          "id": "prod-cache-read",
+          "from": "Next.js data cache",
+          "to": "Shopify Storefront client",
+          "data": "cached product and recommendation entries",
+          "kind": "legge",
+          "cite": "lib/shopify/index.ts:445",
+          "has": "cacheTag(TAGS.products);",
+          "next": [
+            {
+              "to": "prod-shopify",
+              "cite": "lib/shopify/index.ts:453",
+              "has": "shopifyFetch<ShopifyProductOperation>"
+            }
+          ]
+        },
+        {
+          "id": "prod-shopify",
+          "from": "Shopify Storefront client",
+          "to": "Shopify",
+          "data": "GraphQL queries getProductQuery and getProductRecommendationsQuery",
+          "kind": "chiama",
+          "cite": "lib/shopify/index.ts:470",
+          "has": "shopifyFetch<ShopifyProductRecommendationsOperation>",
+          "next": [
+            {
+              "to": "prod-render",
+              "when": "product exists",
+              "cite": "app/product/[handle]/page.tsx:56",
+              "has": "if (!product) return notFound();"
+            }
+          ]
+        },
+        {
+          "id": "prod-render",
+          "from": "Product detail page",
+          "to": "Shopper",
+          "data": "product JSON-LD, image gallery, variant options, description, and related products",
+          "kind": "trasferisce",
+          "cite": "app/product/[handle]/page.tsx:101",
+          "has": "<ProductDescription product={product} />",
+          "next": [
+            {
+              "to": "prod-select-state",
+              "when": "shopper selects a variant option or gallery image",
+              "cite": "components/product/variant-selector.tsx:82",
+              "has": "formAction={() => updateOption(optionNameLowerCase, value)}"
+            }
+          ]
+        },
+        {
+          "id": "prod-select-state",
+          "from": "Product detail page",
+          "to": "Product detail page",
+          "data": "URL search params updated via router.replace(?<option>=<value>&image=<index>)",
+          "kind": "trasforma",
+          "cite": "components/product/variant-selector.tsx:45",
+          "has": "router.replace(`?${params.toString()}`, { scroll: false });",
+          "next": []
+        }
+      ],
+      "entries": [
+        {
+          "node": "Product detail page",
+          "kind": "rotta",
+          "what": "GET /product/[handle]"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Product detail page",
+          "what": "displays the product and tracks selected image and variant combination in the URL query string"
+        }
+      ]
+    },
+    {
+      "name": "CMS content page display",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Shopper",
+        "CMS content page",
+        "Shopify Storefront client",
+        "Shopify"
+      ],
+      "arrows": [
+        {
+          "id": "cms-req",
+          "from": "Shopper",
+          "to": "CMS content page",
+          "data": "GET /[page]",
+          "kind": "chiama",
+          "cite": "app/[page]/page.tsx:26",
+          "has": "export default async function Page(",
+          "next": [
+            {
+              "to": "cms-fetch",
+              "cite": "app/[page]/page.tsx:30",
+              "has": "const page = await getPage(params.page);"
+            }
+          ]
+        },
+        {
+          "id": "cms-fetch",
+          "from": "CMS content page",
+          "to": "Shopify Storefront client",
+          "data": "getPage(handle)",
+          "kind": "chiama",
+          "cite": "app/[page]/page.tsx:30",
+          "has": "const page = await getPage(params.page);",
+          "next": [
+            {
+              "to": "cms-shopify",
+              "cite": "lib/shopify/index.ts:427",
+              "has": "shopifyFetch<ShopifyPageOperation>"
+            }
+          ]
+        },
+        {
+          "id": "cms-shopify",
+          "from": "Shopify Storefront client",
+          "to": "Shopify",
+          "data": "GraphQL query getPageQuery (pageByHandle, uncached)",
+          "kind": "chiama",
+          "cite": "lib/shopify/index.ts:427",
+          "has": "shopifyFetch<ShopifyPageOperation>",
+          "next": [
+            {
+              "to": "cms-render",
+              "when": "Shopify returns a page for the handle",
+              "cite": "app/[page]/page.tsx:32",
+              "has": "if (!page) return notFound();"
+            }
+          ]
+        },
+        {
+          "id": "cms-render",
+          "from": "CMS content page",
+          "to": "Shopper",
+          "data": "page title, Prose HTML body, and formatted updatedAt date",
+          "kind": "trasferisce",
+          "cite": "app/[page]/page.tsx:37",
+          "has": "<Prose className=\"mb-8\" html={page.body} />",
+          "next": []
+        }
+      ],
+      "entries": [
+        {
+          "node": "CMS content page",
+          "kind": "rotta",
+          "what": "GET /[page]"
+        }
+      ],
+      "effects": [
+        {
+          "node": "CMS content page",
+          "what": "renders the Shopify CMS page content or triggers Next.js notFound()"
+        }
+      ]
+    },
+    {
+      "name": "Shopping cart initialization",
+      "area": "dati dell'utente",
+      "types": [
+        "funzionale",
+        "dati"
+      ],
+      "nodes": [
+        "App shell",
+        "Shopping cart drawer",
+        "Cart server actions",
+        "Shopify Storefront client",
+        "Cart cookie",
+        "Next.js data cache",
+        "Shopify"
+      ],
+      "arrows": [
+        {
+          "id": "cart-init-start",
+          "from": "App shell",
+          "to": "Shopify Storefront client",
+          "data": "non-awaited getCart() promise passed into CartProvider",
+          "kind": "chiama",
+          "cite": "app/layout.tsx:31",
+          "has": "const cart = getCart();",
+          "next": [
+            {
+              "to": "cart-init-read-cookie",
+              "cite": "lib/shopify/index.ts:275",
+              "has": "const cartId = (await cookies()).get(\"cartId\")?.value;"
+            }
+          ]
+        },
+        {
+          "id": "cart-init-read-cookie",
+          "from": "Cart cookie",
+          "to": "Shopify Storefront client",
+          "data": "cartId cookie value",
+          "kind": "legge",
+          "cite": "lib/shopify/index.ts:275",
+          "has": "const cartId = (await cookies()).get(\"cartId\")?.value;",
+          "next": [
+            {
+              "to": "cart-init-cache-read",
+              "when": "cartId cookie is present",
+              "cite": "lib/shopify/index.ts:277",
+              "has": "if (!cartId) {"
+            },
+            {
+              "to": "cart-init-modal-create",
+              "else": true,
+              "cite": "components/cart/modal.tsx:32",
+              "has": "if (!cart) {"
+            }
+          ]
+        },
+        {
+          "id": "cart-init-cache-read",
+          "from": "Next.js data cache",
+          "to": "Shopify Storefront client",
+          "data": "private cached cart entry (use cache: private, seconds)",
+          "kind": "legge",
+          "cite": "lib/shopify/index.ts:271",
+          "has": "\"use cache: private\";",
+          "next": [
+            {
+              "to": "cart-init-fetch-shopify",
+              "cite": "lib/shopify/index.ts:281",
+              "has": "shopifyFetch<ShopifyCartOperation>"
+            }
+          ]
+        },
+        {
+          "id": "cart-init-fetch-shopify",
+          "from": "Shopify Storefront client",
+          "to": "Shopify",
+          "data": "GraphQL query getCartQuery(cartId)",
+          "kind": "chiama",
+          "cite": "lib/shopify/index.ts:281",
+          "has": "shopifyFetch<ShopifyCartOperation>",
+          "next": [
+            {
+              "to": "cart-init-modal-create",
+              "when": "Shopify returns null cart (checked-out or expired cart)",
+              "cite": "lib/shopify/index.ts:287",
+              "has": "if (!res.body.data.cart)"
+            }
+          ]
+        },
+        {
+          "id": "cart-init-modal-create",
+          "from": "Shopping cart drawer",
+          "to": "Cart server actions",
+          "data": "createCartAndSetCookie() called from CartModal useEffect",
+          "kind": "chiama",
+          "cite": "components/cart/modal.tsx:33",
+          "has": "createCartAndSetCookie();",
+          "next": [
+            {
+              "to": "cart-init-create-client",
+              "cite": "components/cart/actions.ts:104",
+              "has": "let cart = await createCart();"
+            }
+          ]
+        },
+        {
+          "id": "cart-init-create-client",
+          "from": "Cart server actions",
+          "to": "Shopify Storefront client",
+          "data": "createCart()",
+          "kind": "chiama",
+          "cite": "components/cart/actions.ts:104",
+          "has": "let cart = await createCart();",
+          "next": [
+            {
+              "to": "cart-init-create-shopify",
+              "cite": "lib/shopify/index.ts:221",
+              "has": "shopifyFetch<ShopifyCreateCartOperation>"
+            }
+          ]
+        },
+        {
+          "id": "cart-init-create-shopify",
+          "from": "Shopify Storefront client",
+          "to": "Shopify",
+          "data": "GraphQL mutation createCartMutation (cartCreate)",
+          "kind": "chiama",
+          "cite": "lib/shopify/index.ts:221",
+          "has": "shopifyFetch<ShopifyCreateCartOperation>",
+          "next": [
+            {
+              "to": "cart-init-write-cookie",
+              "cite": "components/cart/actions.ts:105",
+              "has": "(await cookies()).set(\"cartId\", cart.id!);"
+            }
+          ]
+        },
+        {
+          "id": "cart-init-write-cookie",
+          "from": "Cart server actions",
+          "to": "Cart cookie",
+          "data": "new Shopify cart.id persisted in cartId cookie",
+          "kind": "scrive",
+          "cite": "components/cart/actions.ts:105",
+          "has": "(await cookies()).set(\"cartId\", cart.id!);",
+          "next": []
+        }
+      ],
+      "entries": [
+        {
+          "node": "App shell",
+          "kind": "avvio di un processo",
+          "what": "RootLayout renders and starts getCart() for CartProvider"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Cart cookie",
+          "what": "shopper browser holds a valid Shopify cartId cookie"
+        }
+      ]
+    },
+    {
+      "name": "Add item to shopping cart",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "dati"
+      ],
+      "nodes": [
+        "Shopper",
+        "Shopping cart drawer",
+        "Optimistic cart state",
+        "Cart server actions",
+        "Shopify Storefront client",
+        "Cart cookie",
+        "Shopify",
+        "Next.js data cache"
+      ],
+      "arrows": [
+        {
+          "id": "add-click",
+          "from": "Shopper",
+          "to": "Shopping cart drawer",
+          "data": "Add To Cart form submission with selectedVariantId",
+          "kind": "attiva",
+          "cite": "components/cart/add-to-cart.tsx:80",
+          "has": "action={async () => {",
+          "next": [
+            {
+              "to": "add-optimistic",
+              "cite": "components/cart/add-to-cart.tsx:81",
+              "has": "addCartItem(finalVariant, product);"
+            },
+            {
+              "to": "add-action",
+              "cite": "components/cart/add-to-cart.tsx:82",
+              "has": "addItemAction();"
+            }
+          ]
+        },
+        {
+          "id": "add-optimistic",
+          "from": "Shopping cart drawer",
+          "to": "Optimistic cart state",
+          "data": "optimistic ADD_ITEM update incrementing cart quantity and totals",
+          "kind": "scrive",
+          "cite": "components/cart/cart-context.tsx:227",
+          "has": "updateOptimisticCart({ type: \"ADD_ITEM\"",
+          "next": []
+        },
+        {
+          "id": "add-action",
+          "from": "Shopping cart drawer",
+          "to": "Cart server actions",
+          "data": "addItem Server Action with selectedVariantId",
+          "kind": "chiama",
+          "cite": "components/cart/add-to-cart.tsx:64",
+          "has": "useActionState(addItem, null)",
+          "next": [
+            {
+              "to": "add-client",
+              "when": "selectedVariantId is defined",
+              "cite": "components/cart/actions.ts:19",
+              "has": "if (!selectedVariantId)"
+            }
+          ]
+        },
+        {
+          "id": "add-client",
+          "from": "Cart server actions",
+          "to": "Shopify Storefront client",
+          "data": "addToCart([{ merchandiseId, quantity: 1 }])",
+          "kind": "chiama",
+          "cite": "components/cart/actions.ts:24",
+          "has": "await addToCart([{ merchandiseId: selectedVariantId, quantity: 1 }]);",
+          "next": [
+            {
+              "to": "add-cookie",
+              "cite": "lib/shopify/index.ts:231",
+              "has": "const cartId = (await cookies()).get(\"cartId\")?.value!;"
+            }
+          ]
+        },
+        {
+          "id": "add-cookie",
+          "from": "Cart cookie",
+          "to": "Shopify Storefront client",
+          "data": "cartId cookie value",
+          "kind": "legge",
+          "cite": "lib/shopify/index.ts:231",
+          "has": "const cartId = (await cookies()).get(\"cartId\")?.value!;",
+          "next": [
+            {
+              "to": "add-shopify",
+              "cite": "lib/shopify/index.ts:232",
+              "has": "shopifyFetch<ShopifyAddToCartOperation>"
+            }
+          ]
+        },
+        {
+          "id": "add-shopify",
+          "from": "Shopify Storefront client",
+          "to": "Shopify",
+          "data": "GraphQL mutation addToCartMutation (cartLinesAdd)",
+          "kind": "chiama",
+          "cite": "lib/shopify/index.ts:232",
+          "has": "shopifyFetch<ShopifyAddToCartOperation>",
+          "next": [
+            {
+              "to": "add-invalidate",
+              "cite": "components/cart/actions.ts:25",
+              "has": "updateTag(TAGS.cart);"
+            }
+          ]
+        },
+        {
+          "id": "add-invalidate",
+          "from": "Cart server actions",
+          "to": "Next.js data cache",
+          "data": "updateTag(TAGS.cart) invalidating cached cart",
+          "kind": "scrive",
+          "cite": "components/cart/actions.ts:25",
+          "has": "updateTag(TAGS.cart);",
+          "next": []
+        }
+      ],
+      "entries": [
+        {
+          "node": "Shopping cart drawer",
+          "kind": "controllo dell'interfaccia",
+          "what": "Add To Cart button on Product detail page"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Shopify",
+          "what": "selected variant line is added to the Shopify cart"
+        },
+        {
+          "node": "Next.js data cache",
+          "what": "cart cache tag is updated so the drawer refreshes and opens"
+        }
+      ]
+    },
+    {
+      "name": "Update or remove cart item",
+      "area": "dati dell'utente",
+      "types": [
+        "funzionale",
+        "dati"
+      ],
+      "nodes": [
+        "Shopper",
+        "Shopping cart drawer",
+        "Optimistic cart state",
+        "Cart server actions",
+        "Shopify Storefront client",
+        "Cart cookie",
+        "Shopify",
+        "Next.js data cache"
+      ],
+      "arrows": [
+        {
+          "id": "upd-click",
+          "from": "Shopper",
+          "to": "Shopping cart drawer",
+          "data": "plus, minus, or delete button click on a cart line item",
+          "kind": "attiva",
+          "cite": "components/cart/edit-item-quantity-button.tsx:50",
+          "has": "action={async () => {",
+          "next": [
+            {
+              "to": "upd-optimistic",
+              "cite": "components/cart/edit-item-quantity-button.tsx:51",
+              "has": "optimisticUpdate(payload.merchandiseId, type);"
+            },
+            {
+              "to": "upd-action",
+              "cite": "components/cart/edit-item-quantity-button.tsx:52",
+              "has": "updateItemQuantityAction();"
+            }
+          ]
+        },
+        {
+          "id": "upd-optimistic",
+          "from": "Shopping cart drawer",
+          "to": "Optimistic cart state",
+          "data": "optimistic UPDATE_ITEM (plus, minus, or delete)",
+          "kind": "scrive",
+          "cite": "components/cart/cart-context.tsx:220",
+          "has": "updateOptimisticCart({",
+          "next": []
+        },
+        {
+          "id": "upd-action",
+          "from": "Shopping cart drawer",
+          "to": "Cart server actions",
+          "data": "updateItemQuantity or removeItem Server Action",
+          "kind": "chiama",
+          "cite": "components/cart/delete-item-button.tsx:15",
+          "has": "useActionState(removeItem, null)",
+          "next": [
+            {
+              "to": "upd-read-cart",
+              "cite": "components/cart/actions.ts:64",
+              "has": "const cart = await getCart();"
+            }
+          ]
+        },
+        {
+          "id": "upd-read-cart",
+          "from": "Cart server actions",
+          "to": "Shopify Storefront client",
+          "data": "getCart() followed by updateCart, removeFromCart, or addToCart",
+          "kind": "chiama",
+          "cite": "components/cart/actions.ts:78",
+          "has": "await updateCart([",
+          "next": [
+            {
+              "to": "upd-cookie",
+              "cite": "lib/shopify/index.ts:258",
+              "has": "const cartId = (await cookies()).get(\"cartId\")?.value!;"
+            }
+          ]
+        },
+        {
+          "id": "upd-cookie",
+          "from": "Cart cookie",
+          "to": "Shopify Storefront client",
+          "data": "cartId cookie value",
+          "kind": "legge",
+          "cite": "lib/shopify/index.ts:258",
+          "has": "const cartId = (await cookies()).get(\"cartId\")?.value!;",
+          "next": [
+            {
+              "to": "upd-shopify",
+              "cite": "lib/shopify/index.ts:259",
+              "has": "shopifyFetch<ShopifyUpdateCartOperation>"
+            }
+          ]
+        },
+        {
+          "id": "upd-shopify",
+          "from": "Shopify Storefront client",
+          "to": "Shopify",
+          "data": "GraphQL mutation editCartItemsMutation or removeFromCartMutation",
+          "kind": "chiama",
+          "cite": "lib/shopify/index.ts:244",
+          "has": "shopifyFetch<ShopifyRemoveFromCartOperation>",
+          "next": [
+            {
+              "to": "upd-invalidate",
+              "cite": "components/cart/actions.ts:91",
+              "has": "updateTag(TAGS.cart);"
+            }
+          ]
+        },
+        {
+          "id": "upd-invalidate",
+          "from": "Cart server actions",
+          "to": "Next.js data cache",
+          "data": "updateTag(TAGS.cart) invalidating cached cart",
+          "kind": "scrive",
+          "cite": "components/cart/actions.ts:91",
+          "has": "updateTag(TAGS.cart);",
+          "next": []
+        }
+      ],
+      "entries": [
+        {
+          "node": "Shopping cart drawer",
+          "kind": "controllo dell'interfaccia",
+          "what": "Increase, reduce, or remove cart item button"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Shopify",
+          "what": "cart line quantity is updated or the line is removed in Shopify"
+        },
+        {
+          "node": "Next.js data cache",
+          "what": "cart cache tag is invalidated"
+        }
+      ]
+    },
+    {
+      "name": "Checkout redirect to Shopify",
+      "area": "pagamenti e abbonamenti",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Shopper",
+        "Shopping cart drawer",
+        "Cart server actions",
+        "Shopify Storefront client",
+        "Cart cookie",
+        "Browser",
+        "Shopify"
+      ],
+      "arrows": [
+        {
+          "id": "chk-submit",
+          "from": "Shopper",
+          "to": "Shopping cart drawer",
+          "data": "click on Proceed to Checkout",
+          "kind": "attiva",
+          "cite": "components/cart/modal.tsx:218",
+          "has": "<form action={redirectToCheckout}>",
+          "next": [
+            {
+              "to": "chk-action",
+              "cite": "components/cart/modal.tsx:218",
+              "has": "<form action={redirectToCheckout}>"
+            }
+          ]
+        },
+        {
+          "id": "chk-action",
+          "from": "Shopping cart drawer",
+          "to": "Cart server actions",
+          "data": "redirectToCheckout() Server Action",
+          "kind": "chiama",
+          "cite": "components/cart/actions.ts:98",
+          "has": "export async function redirectToCheckout()",
+          "next": [
+            {
+              "to": "chk-get-cart",
+              "cite": "components/cart/actions.ts:99",
+              "has": "let cart = await getCart();"
+            }
+          ]
+        },
+        {
+          "id": "chk-get-cart",
+          "from": "Cart server actions",
+          "to": "Shopify Storefront client",
+          "data": "getCart() to retrieve cart.checkoutUrl",
+          "kind": "chiama",
+          "cite": "components/cart/actions.ts:99",
+          "has": "let cart = await getCart();",
+          "next": [
+            {
+              "to": "chk-cookie",
+              "cite": "lib/shopify/index.ts:275",
+              "has": "const cartId = (await cookies()).get(\"cartId\")?.value;"
+            }
+          ]
+        },
+        {
+          "id": "chk-cookie",
+          "from": "Cart cookie",
+          "to": "Shopify Storefront client",
+          "data": "cartId cookie value",
+          "kind": "legge",
+          "cite": "lib/shopify/index.ts:275",
+          "has": "const cartId = (await cookies()).get(\"cartId\")?.value;",
+          "next": [
+            {
+              "to": "chk-redirect",
+              "cite": "components/cart/actions.ts:100",
+              "has": "redirect(cart!.checkoutUrl);"
+            }
+          ]
+        },
+        {
+          "id": "chk-redirect",
+          "from": "Cart server actions",
+          "to": "Browser",
+          "data": "HTTP redirect to cart.checkoutUrl",
+          "kind": "trasferisce",
+          "cite": "components/cart/actions.ts:100",
+          "has": "redirect(cart!.checkoutUrl);",
+          "next": [
+            {
+              "to": "chk-shopify",
+              "cite": "components/cart/actions.ts:100",
+              "has": "redirect(cart!.checkoutUrl);"
+            }
+          ]
+        },
+        {
+          "id": "chk-shopify",
+          "from": "Browser",
+          "to": "Shopify",
+          "data": "navigation to Shopify hosted checkout page",
+          "kind": "chiama",
+          "cite": "components/cart/actions.ts:100",
+          "has": "redirect(cart!.checkoutUrl);",
+          "next": []
+        }
+      ],
+      "entries": [
+        {
+          "node": "Shopping cart drawer",
+          "kind": "controllo dell'interfaccia",
+          "what": "Proceed to Checkout button"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Shopify",
+          "what": "shopper continues payment and order completion on Shopify Checkout"
+        }
+      ]
+    },
+    {
+      "name": "Welcome toast display and dismissal",
+      "area": "dati dell'utente",
+      "types": [
+        "ui_ux",
+        "dati"
+      ],
+      "nodes": [
+        "Browser",
+        "Welcome toast",
+        "Welcome toast cookie",
+        "Shopper"
+      ],
+      "arrows": [
+        {
+          "id": "toast-mount",
+          "from": "Browser",
+          "to": "Welcome toast",
+          "data": "client mount effect in RootLayout",
+          "kind": "attiva",
+          "cite": "components/welcome-toast.tsx:7",
+          "has": "useEffect(() => {",
+          "next": [
+            {
+              "to": "toast-read-cookie",
+              "when": "window.innerHeight >= 650",
+              "cite": "components/welcome-toast.tsx:9",
+              "has": "if (window.innerHeight < 650) return;"
+            }
+          ]
+        },
+        {
+          "id": "toast-read-cookie",
+          "from": "Welcome toast cookie",
+          "to": "Welcome toast",
+          "data": "welcome-toast=2 check from document.cookie",
+          "kind": "legge",
+          "cite": "components/welcome-toast.tsx:10",
+          "has": "if (!document.cookie.includes(\"welcome-toast=2\"))",
+          "next": [
+            {
+              "to": "toast-show",
+              "when": "welcome-toast=2 is absent",
+              "cite": "components/welcome-toast.tsx:11",
+              "has": "toast(\"🛍️ Welcome to Next.js Commerce!\""
+            }
+          ]
+        },
+        {
+          "id": "toast-show",
+          "from": "Welcome toast",
+          "to": "Shopper",
+          "data": "persistent Sonner welcome notification",
+          "kind": "trasferisce",
+          "cite": "components/welcome-toast.tsx:11",
+          "has": "toast(\"🛍️ Welcome to Next.js Commerce!\"",
+          "next": [
+            {
+              "to": "toast-dismiss",
+              "when": "shopper dismisses the toast",
+              "cite": "components/welcome-toast.tsx:14",
+              "has": "onDismiss: () => {"
+            }
+          ]
+        },
+        {
+          "id": "toast-dismiss",
+          "from": "Welcome toast",
+          "to": "Welcome toast cookie",
+          "data": "welcome-toast=2; max-age=31536000; path=/",
+          "kind": "scrive",
+          "cite": "components/welcome-toast.tsx:15",
+          "has": "document.cookie = \"welcome-toast=2; max-age=31536000; path=/\";",
+          "next": []
+        }
+      ],
+      "entries": [
+        {
+          "node": "Welcome toast",
+          "kind": "avvio di un processo",
+          "what": "WelcomeToast mounts in the browser"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Welcome toast cookie",
+          "what": "dismissal persists for one year in browser cookies"
+        }
+      ]
+    },
+    {
+      "name": "Catalog cache revalidation webhook",
+      "area": "integrazioni esterne",
+      "types": [
+        "operativo",
+        "tecnico"
+      ],
+      "nodes": [
+        "Store merchant",
+        "Shopify",
+        "Cache revalidation webhook",
+        "Next.js data cache"
+      ],
+      "arrows": [
+        {
+          "id": "reval-merchant",
+          "from": "Store merchant",
+          "to": "Shopify",
+          "data": "collection or product create, update, or delete in Shopify Admin",
+          "kind": "attiva",
+          "cite": "lib/shopify/index.ts:509",
+          "has": "const collectionWebhooks = [",
+          "next": [
+            {
+              "to": "reval-post",
+              "cite": "app/api/revalidate/route.ts:4",
+              "has": "export async function POST(req: NextRequest)"
+            }
+          ]
+        },
+        {
+          "id": "reval-post",
+          "from": "Shopify",
+          "to": "Cache revalidation webhook",
+          "data": "POST /api/revalidate?secret=... with x-shopify-topic header",
+          "kind": "chiama",
+          "cite": "lib/shopify/index.ts:519",
+          "has": "const topic = (await headers()).get(\"x-shopify-topic\") || \"unknown\";",
+          "next": [
+            {
+              "to": "reval-collections",
+              "when": "secret matches SHOPIFY_REVALIDATION_SECRET and topic is collections/create|delete|update",
+              "cite": "lib/shopify/index.ts:534",
+              "has": "if (isCollectionUpdate) {"
+            },
+            {
+              "to": "reval-products",
+              "when": "secret matches SHOPIFY_REVALIDATION_SECRET and topic is products/create|delete|update",
+              "cite": "lib/shopify/index.ts:538",
+              "has": "if (isProductUpdate) {"
+            }
+          ]
+        },
+        {
+          "id": "reval-collections",
+          "from": "Cache revalidation webhook",
+          "to": "Next.js data cache",
+          "data": "revalidateTag(TAGS.collections, \"seconds\")",
+          "kind": "scrive",
+          "cite": "lib/shopify/index.ts:535",
+          "has": "revalidateTag(TAGS.collections, \"seconds\");",
+          "next": []
+        },
+        {
+          "id": "reval-products",
+          "from": "Cache revalidation webhook",
+          "to": "Next.js data cache",
+          "data": "revalidateTag(TAGS.products, \"seconds\")",
+          "kind": "scrive",
+          "cite": "lib/shopify/index.ts:539",
+          "has": "revalidateTag(TAGS.products, \"seconds\");",
+          "next": []
+        }
+      ],
+      "entries": [
+        {
+          "node": "Cache revalidation webhook",
+          "kind": "rotta",
+          "what": "POST /api/revalidate"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Next.js data cache",
+          "what": "collections or products cache tag is revalidated"
+        }
+      ]
+    },
+    {
+      "name": "Sitemap, robots, and OpenGraph image generation",
+      "area": "esercizio",
+      "types": [
+        "operativo",
+        "tecnico"
+      ],
+      "nodes": [
+        "Search crawler",
+        "SEO and OpenGraph routes",
+        "Vercel",
+        "Shopify Storefront client",
+        "Shopify"
+      ],
+      "arrows": [
+        {
+          "id": "seo-req",
+          "from": "Search crawler",
+          "to": "SEO and OpenGraph routes",
+          "data": "GET /robots.txt, /sitemap.xml, or /opengraph-image routes",
+          "kind": "chiama",
+          "cite": "app/sitemap.ts:12",
+          "has": "export default async function sitemap()",
+          "next": [
+            {
+              "to": "seo-vercel-origin",
+              "cite": "lib/utils.ts:3",
+              "has": "VERCEL_PROJECT_PRODUCTION_URL"
+            },
+            {
+              "to": "seo-shopify-client",
+              "when": "generating sitemap.xml or dynamic page/collection OpenGraph image",
+              "cite": "app/sitemap.ts:20",
+              "has": "const collectionsPromise = getCollections()"
+            },
+            {
+              "to": "seo-return",
+              "else": true,
+              "cite": "app/robots.ts:3",
+              "has": "export default function robots()"
+            }
+          ]
+        },
+        {
+          "id": "seo-vercel-origin",
+          "from": "Vercel",
+          "to": "SEO and OpenGraph routes",
+          "data": "VERCEL_PROJECT_PRODUCTION_URL used by baseUrl",
+          "kind": "trasferisce",
+          "cite": "lib/utils.ts:3",
+          "has": "VERCEL_PROJECT_PRODUCTION_URL",
+          "next": [
+            {
+              "to": "seo-return",
+              "cite": "app/robots.ts:10",
+              "has": "sitemap: `${baseUrl}/sitemap.xml`"
+            }
+          ]
+        },
+        {
+          "id": "seo-shopify-client",
+          "from": "SEO and OpenGraph routes",
+          "to": "Shopify Storefront client",
+          "data": "getCollections, getProducts, getPages, getPage, or getCollection",
+          "kind": "chiama",
+          "cite": "app/sitemap.ts:27",
+          "has": "const productsPromise = getProducts({})",
+          "next": [
+            {
+              "to": "seo-shopify-api",
+              "cite": "lib/shopify/index.ts:436",
+              "has": "shopifyFetch<ShopifyPagesOperation>"
+            }
+          ]
+        },
+        {
+          "id": "seo-shopify-api",
+          "from": "Shopify Storefront client",
+          "to": "Shopify",
+          "data": "GraphQL queries for collections, products, and CMS pages",
+          "kind": "chiama",
+          "cite": "lib/shopify/index.ts:85",
+          "has": "const result = await fetch(endpoint, {",
+          "next": [
+            {
+              "to": "seo-return",
+              "cite": "components/opengraph-image.tsx:23",
+              "has": "return new ImageResponse("
+            }
+          ]
+        },
+        {
+          "id": "seo-return",
+          "from": "SEO and OpenGraph routes",
+          "to": "Search crawler",
+          "data": "robots.txt directives, sitemap.xml entries, or 1200x630 PNG OpenGraph image",
+          "kind": "trasferisce",
+          "cite": "app/sitemap.ts:51",
+          "has": "return [...routesMap, ...fetchedRoutes];",
+          "next": []
+        }
+      ],
+      "entries": [
+        {
+          "node": "SEO and OpenGraph routes",
+          "kind": "rotta",
+          "what": "GET /robots.txt, GET /sitemap.xml, or GET /*/opengraph-image"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Search crawler",
+          "what": "receives crawl directives, canonical URLs, or rendered OpenGraph PNG image"
+        }
+      ]
+    },
+    {
+      "name": "Local development, build, and debugging",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Developer",
+        "Vercel",
+        "Storefront web app",
+        "VS Code debug profiles"
+      ],
+      "arrows": [
+        {
+          "id": "dev-vercel-pull",
+          "from": "Developer",
+          "to": "Vercel",
+          "data": "vercel link and vercel env pull",
+          "kind": "chiama",
+          "cite": "README.md:52",
+          "has": "vercel env pull",
+          "next": [
+            {
+              "to": "dev-start-app",
+              "when": "running pnpm dev, pnpm build, pnpm start, or pnpm test from terminal",
+              "cite": "package.json:4",
+              "has": "next dev --turbopack"
+            },
+            {
+              "to": "dev-vscode-debug",
+              "when": "launching a VS Code debug configuration",
+              "cite": ".vscode/launch.json:5",
+              "has": "Next.js: debug server-side"
+            }
+          ]
+        },
+        {
+          "id": "dev-start-app",
+          "from": "Developer",
+          "to": "Storefront web app",
+          "data": "pnpm install, pnpm dev, pnpm build, pnpm start, or pnpm prettier:check",
+          "kind": "attiva",
+          "cite": "package.json:5",
+          "has": "next build",
+          "next": []
+        },
+        {
+          "id": "dev-vscode-debug",
+          "from": "Developer",
+          "to": "VS Code debug profiles",
+          "data": "launch server-side, client-side, or full-stack debug session",
+          "kind": "attiva",
+          "cite": ".vscode/launch.json:17",
+          "has": "Next.js: debug full stack",
+          "next": [
+            {
+              "to": "dev-vscode-runs-app",
+              "cite": ".vscode/launch.json:20",
+              "has": "\"command\": \"pnpm dev\""
+            }
+          ]
+        },
+        {
+          "id": "dev-vscode-runs-app",
+          "from": "VS Code debug profiles",
+          "to": "Storefront web app",
+          "data": "pnpm dev under Node debugger and/or Chrome attached to http://localhost:3000",
+          "kind": "attiva",
+          "cite": ".vscode/launch.json:14",
+          "has": "http://localhost:3000",
+          "next": []
+        }
+      ],
+      "entries": [
+        {
+          "node": "Storefront web app",
+          "kind": "comando",
+          "what": "pnpm dev, pnpm build, pnpm start, or VS Code debug launch"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Storefront web app",
+          "what": "storefront runs locally on port 3000, compiles for production, or runs under debugger"
+        }
+      ]
+    }
+  ],
+  "areas": [
+    {
+      "name": "accesso e identità",
+      "present": false
+    },
+    {
+      "name": "funzioni principali",
+      "present": true
+    },
+    {
+      "name": "pagamenti e abbonamenti",
+      "present": true
+    },
+    {
+      "name": "dati dell'utente",
+      "present": true
+    },
+    {
+      "name": "integrazioni esterne",
+      "present": true
+    },
+    {
+      "name": "comunicazioni",
+      "present": false
+    },
+    {
+      "name": "amministrazione",
+      "present": false
+    },
+    {
+      "name": "esercizio",
+      "present": true
+    }
+  ],
+  "packages": [
+    {
+      "path": ".",
+      "manifest": "package.json",
+      "kind": "npm-package"
+    }
+  ],
+  "gaps": [
+    {
+      "what": "No user authentication, accounts, or outbound communications exist in the storefront.",
+      "why": "Shoppers browse and manage carts anonymously using the cartId cookie and check out on Shopify; only an in-browser Sonner welcome toast is shown."
+    },
+    {
+      "what": "Admin catalog management and Shopify webhook registration happen outside this repository.",
+      "why": "Products, collections, menus, CMS pages, and /api/revalidate webhooks are configured in Shopify Admin; no admin UI exists here."
+    },
+    {
+      "what": "Alternative commerce providers and optional integrations listed in README.md are not nodes in the system map.",
+      "why": "README.md links twelve forked templates plus Orama and React Bricks as ecosystem examples, none of which are installed or imported by this checkout."
+    },
+    {
+      "what": "How Vercel builds and deploys the storefront is not declared in the repository.",
+      "why": "There is no vercel.json and no CI workflow; only VERCEL_PROJECT_PRODUCTION_URL (lib/utils.ts:3) and README Vercel CLI instructions appear."
+    },
+    {
+      "what": "Invalid webhook requests to POST /api/revalidate return HTTP 200 with JSON { status: 401 } and non-matching topics return HTTP 200 without revalidating.",
+      "why": "lib/shopify/index.ts:524-532 intentionally responds with HTTP 200 so Shopify does not continuously retry webhook deliveries."
+    },
+    {
+      "what": "getPage and getPages omit Next.js 'use cache' directives and cache tags.",
+      "why": "Unlike product, collection, menu, and cart queries in lib/shopify/index.ts, CMS page fetches (lines 426-441) call shopifyFetch directly without caching."
+    },
+    {
+      "what": "Root configuration, lockfile, templates, and docs (tsconfig.json, postcss.config.mjs, pnpm-lock.yaml, .env.example, .gitignore, README.md, license.md) are members of no internal feature node.",
+      "why": "Tooling, dependency lockfile, environment template, and documentation files."
+    }
+  ]
+}

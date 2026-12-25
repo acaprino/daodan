@@ -12,7 +12,9 @@ The terms below are in alphabetical order. The last section lists the Italian wo
 
 **`.daodan` file (project file).** One SQLite database per repository, format version 4, that holds the map, its
 revisions, the manual edits, the gaps, the network answers and the commands. The App keeps it as `project.daodan`
-beside its checkouts, never inside the analyzed project. Its schema is `daodan/core/project_schema.sql`. See the
+beside its checkouts, never inside the analyzed project. A copy saved for someone else can be
+[protected with a password](../specs/project-file.md#a-copy-protected-with-a-password). Its schema is
+`daodan/core/project_schema.sql`. See the
 [project file specification](../specs/project-file.md) and the
 [ADR](../adr/2026-11-28-keep-each-repositorys-map-and-history-in-one-sqlite-daodan-file.md).
 
@@ -23,7 +25,7 @@ runner. See [07 · Dynamic observation](../architecture/steps/07-run-and-observe
 **`unit_key`.** The unique, deterministic identifier of a build unit in a project. It is the unit's `name` when that
 is unique, else `name@root`, else `name@root@tool`; an unnamed unit takes its `root`, or `root@tool` when the folder
 holds more than one. See [Identity](modules.md#identity-id-and-unit_key) and the
-[ADR](../adr/2026-12-12-make-each-build-unit-a-module-and-classify-modules-on-four-orthogonal-axes-with-a-deterministic-key.md).
+[ADR](../adr/2026-12-21-preserve-technical-module-identity-across-nested-builds.md).
 
 **Action.** One unit of work the plan lists for a step: a kind (`read`, `model`, `resolve`, `observe`, ...), a
 target, whether it needs the container, and a state. See [The plan](../specs/pipeline-contract.md#the-plan).
@@ -130,9 +132,11 @@ one, marked by the edge's *Generator*, are in the [safety model](../overview/saf
 [Map model](map-model.md#edges-families-and-kinds), *Provenance* and the
 [ADR](../adr/2026-12-12-make-every-edge-in-deterministic-code-mark-its-generators-and-keep-it-no-more-certain-than-its-nodes.md).
 
-**Egress proxy.** Daodan's own HTTP CONNECT proxy, the container's only way out to the network
-(`daodan/core/egress_proxy.py`). It opens the package registries and toolchain hosts without asking. Any other host
-needs a person's answer (`always`, `once`, `no`, `block`), given in the App; the command line's
+**Egress proxy.** Daodan's own transparent proxy, the gateway of a run's network and the container's only way out
+(`daodan/core/egress_proxy.py`). No program is told about it: every outside name resolves to it, and it relays a
+TLS connection at port 443 by the host that connection names, without looking inside. Plain HTTP at port 80 is
+refused, apart from the files of an apt archive. It opens the package registries and toolchain hosts without asking.
+Any other host needs a person's answer (`always`, `once`, `no`, `block`), given in the App; the command line's
 `--dangerously-allow-all-hosts` answers `once` for every public host of one analysis. See
 [Container and egress](../architecture/services/container-and-egress.md).
 
@@ -223,10 +227,6 @@ and that can serve as an engine. See *Vago* and [AI touchpoints](../architecture
 goes nowhere". See [Gap and hole](gaps.md#gap-and-hole) and
 [05 · Call resolution](../architecture/steps/05-link-calls.md).
 
-**Imago.** The application shell the App's pages run in, the package `@acaprino/imago` at a pinned release. The app
-is defined once with Imago's `defineApp` (`viewer/src/page.ts`) and each page fills the shell's regions with Sigrid
-components. See [Surfaces](../overview/surfaces.md#the-app).
-
 **Inventory (file inventory).** The list of the files of the perimeter that step 1 writes into the snapshot: for
 each file its size, hash and language, and in its header the files left out. See
 [01 · File inventory](../architecture/steps/01-list-files.md).
@@ -261,8 +261,9 @@ to the snapshot (`daodan/core/flows.py`), so the same snapshot and rules always 
 meet. There is one, `rest`. See [Link types](flows-and-links.md#link-types).
 
 **Login wall.** A page that asks a person to sign in before it shows anything else, recognized from standard
-signals. The exploration does not pass it: the gap is `login_not_passed`. See the
-[ADR](../adr/2026-11-30-detect-login-walls-from-standard-signals-without-a-model.md).
+signals ([ADR](../adr/2026-11-30-detect-login-walls-from-standard-signals-without-a-model.md)). The exploration passes it
+only with the user and the password [the person gives](../adr/2026-12-24-ask-in-the-conversation-for-what-a-start-needs.md#the-login).
+Otherwise the gap is `login_not_passed`.
 
 **Manifest.** Two meanings. A *build manifest* is a file a build tool reads to know a unit, such as `package.json`;
 see [The build unit](modules.md#the-build-unit). `manifest.sqlite` is the file of the snapshot; see *Snapshot*.
@@ -413,7 +414,9 @@ memory a run gets (`container.shape`); see the
 [03 · Recognize stack](../architecture/steps/03-recognize-stack.md).
 
 **Sigrid.** The design system whose components the App's screens are composed of, the package `@acaprino/sigrid`
-at a pinned release (`viewer/package.json`). See the [ADR](../adr/2026-12-12-build-the-map-on-the-service-draw-it-with-graphcanvas-and-elk-and-serve-it-on-one-transport.md).
+at a pinned release (`viewer/package.json`). Its desktop shell (`@acaprino/sigrid/shell`) is the frame the App's pages
+run in: the app is defined once with `defineApp` (`viewer/src/page.ts`) and each page fills the shell's regions. See
+[Surfaces](../overview/surfaces.md#the-app) and the [ADR](../adr/2026-12-12-build-the-map-on-the-service-draw-it-with-graphcanvas-and-elk-and-serve-it-on-one-transport.md).
 
 **Slot, alternative.** In step 7, a slot is a folder with a runner, and its alternatives are the commands offered for
 it. See [07 · Run and observe](../architecture/steps/07-run-and-observe.md).
@@ -487,6 +490,9 @@ Mukade can then call. See the
 [ADR](../adr/2026-12-09-call-every-model-through-mukade-and-discover-harnesses-with-vago.md).
 
 **Variant.** A flow as it runs in one deployment profile. See [Flows](map-model.md#flows).
+
+**Vault.** The one file, encrypted with a password a person chooses, that keeps the values and the files they gave to the
+commands of their projects. See [The vault](../reference/configuration.md#the-vault).
 
 **Verb.** The kind of the edge a flow step walks, one of ten, such as `chiama` or `scrive`. See
 [The ten step verbs](map-model.md#the-ten-step-verbs).

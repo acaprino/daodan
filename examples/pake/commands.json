@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "pake",
   "commit": "ba67529c1b3e8fa2de0ebde7b65fb107c8a9b8fd",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "tests",
@@ -304,11 +304,14 @@
           }
         ]
       },
-      "note": "only the file's header comment writes the command; the other tests/browser/*.mjs files are run the same way",
+      "note": ".claude/rules/tauri-runtime.md:9 declares the same command; it needs a Playwright that package.json does not list. PAKE_STYLE_SOURCE runs it on an earlier helper (line 3).",
       "what": "Runs the injected style helper in a Playwright browser.",
       "in_daodan": "not measured",
       "targets": [
         "pake"
+      ],
+      "also_in": [
+        ".claude/rules/tauri-runtime.md:9"
       ]
     },
     {
@@ -422,6 +425,309 @@
       "runner": "cargo test",
       "scope": "unit",
       "what": "Checks that every filter list unpacks and that the groups fit WebKit's rule limit.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "pake-cli",
+      "root": ".",
+      "argv": [
+        "npx",
+        "vitest",
+        "run"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "AGENTS.md:33",
+      "has": "npx vitest run",
+      "from_docs": true,
+      "runner": "vitest",
+      "scope": "unit",
+      "configured_in": "vitest.config.ts:4",
+      "also_in": [
+        "docs/advanced-usage.md:272"
+      ],
+      "what": "Runs only the unit and integration tests, the fast suite for local work.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "pake-cli",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "test",
+        "--",
+        "--no-build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "AGENTS.md:34",
+      "has": "pnpm test -- --no-build",
+      "from_docs": true,
+      "runner": "node",
+      "scope": "integration",
+      "also_in": [
+        "docs/advanced-usage.md:269"
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "PAKE_CREATE_APP",
+            "at": "package.json:50"
+          }
+        ]
+      },
+      "what": "Runs the full suite without the real build and the release smoke test.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "pake-cli",
+      "root": ".",
+      "argv": [
+        "npx",
+        "vitest",
+        "run",
+        "tests/unit/gallery.test.ts"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/contributing.md:29",
+      "has": "npx vitest run tests/unit/gallery.test.ts",
+      "from_docs": true,
+      "runner": "vitest",
+      "scope": "unit",
+      "also_in": [
+        "gallery/README.md:39"
+      ],
+      "what": "Checks the site recipes of gallery/ before a proposal.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "pake-cli",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "release:check"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:53",
+      "has": "\"release:check\"",
+      "runner": "vitest",
+      "scope": "unit",
+      "also_in": [
+        "AGENTS.md:29",
+        ".agents/skills/release/SKILL.md:22"
+      ],
+      "what": "Release gate: version match, format check, Vitest, CLI build and a dry run of the npm package; it publishes nothing.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "pake-cli",
+      "root": ".",
+      "argv": [
+        "node",
+        "tests/integration/build-workspace.mjs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".claude/rules/cli.md:20",
+      "has": "node tests/integration/build-workspace.mjs",
+      "from_docs": true,
+      "runner": "node",
+      "scope": "integration",
+      "also_in": [
+        "tests/index.js:732"
+      ],
+      "note": "macOS and Linux only (tests/integration/build-workspace.mjs:10); the test runner also starts it",
+      "needs": {
+        "env": [
+          {
+            "name": "PAKE_CLI_SOURCE",
+            "at": "tests/integration/build-workspace.mjs:55"
+          }
+        ]
+      },
+      "what": "Runs the shipped CLI against a stand-in compiler to check private build workspaces, the shared cache lock and copying.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "pake-cli",
+      "root": ".",
+      "argv": [
+        "node",
+        "tests/integration/last-url.mjs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".claude/rules/tauri-runtime.md:20",
+      "has": "node tests/integration/last-url.mjs",
+      "from_docs": true,
+      "interface": "App window",
+      "surface": "webview",
+      "runner": "node",
+      "scope": "ui",
+      "platform": "macos",
+      "needs": {
+        "tools": [
+          {
+            "name": "rust",
+            "at": "rust-toolchain.toml:2"
+          }
+        ]
+      },
+      "note": "stops on other systems (tests/integration/last-url.mjs:10)",
+      "what": "Builds a fixture app and checks in a real WebView that the last page and the login data come back.",
+      "in_daodan": "not measured",
+      "targets": [
+        "pake"
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": "pake-cli",
+      "root": ".",
+      "argv": [
+        "node",
+        "tests/integration/windows-native-download.mjs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src-tauri/src/app/native_download_smoke.rs:1",
+      "has": "node tests/integration/windows-native-download.mjs",
+      "interface": "App window",
+      "surface": "webview",
+      "runner": "node",
+      "scope": "ui",
+      "platform": "windows",
+      "needs": {
+        "tools": [
+          {
+            "name": "Windows SDK mt.exe",
+            "at": "tests/integration/windows-native-download.mjs:44"
+          }
+        ]
+      },
+      "note": "needs a Windows desktop session; it builds with the feature native-download-probe (tests/integration/windows-native-download.mjs:61)",
+      "what": "Runs the native download probe in a real WebView2 window.",
+      "in_daodan": "not measured",
+      "targets": [
+        "pake"
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": "pake-cli",
+      "root": ".",
+      "argv": [
+        "node",
+        "--test",
+        "tests/browser/notification-bridge.mjs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".claude/rules/tauri-runtime.md:35",
+      "has": "node --test tests/browser/notification-bridge.mjs",
+      "from_docs": true,
+      "interface": "App window",
+      "surface": "web",
+      "runner": "node:test",
+      "scope": "ui",
+      "needs": {
+        "tools": [
+          {
+            "name": "playwright",
+            "at": "tests/browser/notification-bridge.mjs:8"
+          }
+        ],
+        "env": [
+          {
+            "name": "PAKE_PLAYWRIGHT_MODULE",
+            "at": "tests/browser/notification-bridge.mjs:8"
+          },
+          {
+            "name": "PAKE_BROWSER_EXECUTABLE",
+            "at": "tests/browser/notification-bridge.mjs:24"
+          }
+        ]
+      },
+      "targets": [
+        "pake"
+      ],
+      "note": "package.json does not list Playwright",
+      "what": "Runs the injected notification bridge on a real DOM in a Playwright browser.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "pake-cli",
+      "root": ".",
+      "argv": [
+        "node",
+        "--test",
+        "tests/browser/fullscreen.mjs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".claude/rules/tauri-runtime.md:40",
+      "has": "node --test tests/browser/fullscreen.mjs",
+      "from_docs": true,
+      "interface": "App window",
+      "surface": "web",
+      "runner": "node:test",
+      "scope": "ui",
+      "needs": {
+        "tools": [
+          {
+            "name": "playwright",
+            "at": "tests/browser/fullscreen.mjs:7"
+          }
+        ],
+        "env": [
+          {
+            "name": "PAKE_PLAYWRIGHT_MODULE",
+            "at": "tests/browser/fullscreen.mjs:7"
+          },
+          {
+            "name": "PAKE_BROWSER_EXECUTABLE",
+            "at": "tests/browser/fullscreen.mjs:22"
+          }
+        ]
+      },
+      "targets": [
+        "pake"
+      ],
+      "note": "package.json does not list Playwright",
+      "what": "Checks the injected fullscreen script: player controls stay and F11 leaves.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "pake",
+      "root": "src-tauri",
+      "argv": [
+        "cargo",
+        "test",
+        "--lib",
+        "--features",
+        "runtime-template"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/risk-tier.mjs:74",
+      "has": "cargo test --lib (with and without --features runtime-template)",
+      "runner": "cargo",
+      "scope": "unit",
+      "also_in": [
+        ".claude/rules/tauri-runtime.md:10"
+      ],
+      "what": "Runs the Rust unit tests with the prebuilt runtime feature on; the gate asks for both forms.",
       "in_daodan": "not measured"
     },
     {
@@ -672,6 +978,26 @@
       "in_daodan": "not measured"
     },
     {
+      "kind": "builds",
+      "unit": "pake-cli",
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/quality-and-test.yml:189",
+      "has": "docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8",
+        "job": "docker-validation",
+        "step": 3,
+        "conditional": true
+      },
+      "configured_in": "Dockerfile",
+      "what": "Builds the Docker image and loads it on the runner as pake-validation:local: a check, nothing is published.",
+      "in_daodan": "not measured"
+    },
+    {
       "kind": "starts",
       "unit": "pake-cli",
       "root": ".",
@@ -700,7 +1026,8 @@
       ],
       "note": "ARGS is built from the step's INPUT_* variables (URL, name, icon, window flags); the release workflow downloads dist/cli.js as an artifact first",
       "what": "Packages one popular app as .deb and .AppImage on Linux.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "interface": "CLI"
     },
     {
       "kind": "starts",
@@ -735,11 +1062,25 @@
           {
             "name": "TAURI_BUNDLER_DMG_IGNORE_CI",
             "at": ".github/workflows/single-app.yaml:266"
+          },
+          {
+            "name": "PAKE_SIGNING_IDENTITY",
+            "at": ".github/workflows/single-app.yaml:157"
+          },
+          {
+            "name": "PAKE_CERTIFICATE_P12",
+            "at": ".github/workflows/single-app.yaml:158"
+          },
+          {
+            "name": "PAKE_CERTIFICATE_PASSWORD",
+            "at": ".github/workflows/single-app.yaml:159"
           }
         ]
       },
       "what": "Packages one popular app as a universal macOS DMG.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "The step before (line 154) imports the signing certificate into a temporary keychain and writes the signing identity into src-tauri/tauri.macos.conf.json; without the secrets the signature is ad-hoc.",
+      "interface": "CLI"
     },
     {
       "kind": "starts",
@@ -766,11 +1107,9 @@
           "declared_in": ".github/actions/setup-env/action.yml:76"
         }
       ],
-      "also_in": [
-        ".github/workflows/pake-cli.yaml:229"
-      ],
       "what": "Packages one popular app as an x64 MSI on Windows (PowerShell).",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "interface": "CLI"
     },
     {
       "kind": "starts",
@@ -807,7 +1146,8 @@
         }
       ],
       "what": "Packages the dispatched URL on Linux or macOS.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "interface": "CLI"
     },
     {
       "kind": "starts",
@@ -855,7 +1195,8 @@
       },
       "note": "PAKE_CREATE_APP is exported on line 105, before the command",
       "what": "Packages a URL inside another repository's workflow through the composite action.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "interface": "GitHub Action"
     },
     {
       "kind": "starts",
@@ -928,7 +1269,7 @@
     },
     {
       "kind": "starts",
-      "unit": null,
+      "unit": "pake-cli",
       "root": ".",
       "argv": [
         "node",
@@ -938,9 +1279,256 @@
       "grade": "dichiarato",
       "declared_in": "Dockerfile:77",
       "has": "ENTRYPOINT [\"node\", \"/pake/dist/cli.js\"]",
-      "whole_system": true,
       "note": "runs in /output inside the image, where the project is copied to /pake; arguments (URL and options) follow docker run, as in .github/workflows/quality-and-test.yml:204",
       "what": "Runs the CLI in the Docker image, which compiles the shell and writes Linux packages to /output.",
+      "in_daodan": "not measured",
+      "targets": [
+        "pake"
+      ],
+      "interface": "Docker image"
+    },
+    {
+      "kind": "starts",
+      "unit": "pake-cli",
+      "root": ".",
+      "argv": [
+        "node",
+        "dist/cli.js",
+        "$args"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/pake-cli.yaml:229",
+      "has": "node dist/cli.js $args",
+      "shell": true,
+      "platform": "windows",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/actions/setup-env/action.yml:76"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "run",
+            "cli:build"
+          ],
+          "declared_in": ".github/workflows/pake-cli.yaml:94"
+        }
+      ],
+      "note": "the package is only uploaded as a CI artifact",
+      "what": "Packages the dispatched URL on Windows (PowerShell).",
+      "in_daodan": "not measured",
+      "interface": "CLI"
+    },
+    {
+      "kind": "starts",
+      "unit": "pake-cli",
+      "root": ".",
+      "argv": [
+        "pake",
+        "https://github.com",
+        "--name",
+        "GitHub"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/cli-usage.md:47",
+      "has": "pake https://github.com --name \"GitHub\"",
+      "from_docs": true,
+      "interface": "CLI",
+      "also_in": [
+        "README.md:184",
+        "docs/faq.md:102"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "-g",
+            "pake-cli"
+          ],
+          "declared_in": "docs/cli-usage.md:16"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "node >=22.12.0",
+            "at": "docs/cli-usage.md:39"
+          },
+          {
+            "name": "rust >=1.85.0",
+            "at": "docs/cli-usage.md:40"
+          }
+        ]
+      },
+      "note": "the command pake is dist/cli.js (package.json:11)",
+      "what": "Packages a website with the installed CLI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "pake-cli",
+      "root": ".",
+      "argv": [
+        "npx",
+        "pake-cli",
+        "[url]",
+        "[options]"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/cli-usage.md:29",
+      "has": "npx pake-cli [url] [options]",
+      "from_docs": true,
+      "interface": "CLI",
+      "also_in": [
+        "docs/faq.md:489"
+      ],
+      "what": "Runs the published CLI without a global installation.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "pake-cli",
+      "root": ".",
+      "argv": [
+        "node",
+        "dist/dev.js",
+        "<url>",
+        "--iterative-build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "AGENTS.md:27",
+      "has": "node dist/dev.js <url> --iterative-build",
+      "from_docs": true,
+      "interface": "CLI",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "run",
+            "cli:dev"
+          ],
+          "declared_in": "AGENTS.md:26"
+        }
+      ],
+      "what": "Packages a URL with the development build of the CLI; on macOS it stops at the .app, without a DMG.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "pake-cli",
+      "root": ".",
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "--privileged",
+        "--device",
+        "/dev/fuse",
+        "--security-opt",
+        "apparmor=unconfined",
+        "-v",
+        "./packages:/output",
+        "ghcr.io/tw93/pake",
+        "https://example.com",
+        "--name",
+        "myapp",
+        "--icon",
+        "./icon.png",
+        "--targets",
+        "appimage"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/cli-usage.md:728",
+      "has": "docker run --rm --privileged",
+      "from_docs": true,
+      "interface": "Docker image",
+      "also_in": [
+        "docs/cli-usage.md:720",
+        "docs/faq.md:194",
+        "docs/faq.md:239"
+      ],
+      "note": "the command spans lines 728-733; AppImage builds need the FUSE device",
+      "what": "Runs the published image of the CLI and writes the packages to the mounted folder.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "pake",
+      "root": ".",
+      "argv": [
+        "./myapp.AppImage"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/faq.md:264",
+      "has": "PAKE_LINUX_WEBKIT_SAFE_MODE=0 ./myapp.AppImage",
+      "from_docs": true,
+      "env": {
+        "PAKE_LINUX_WEBKIT_SAFE_MODE": "0"
+      },
+      "interface": "App window",
+      "surface": "webview",
+      "port": null,
+      "platform": "linux",
+      "also_in": [
+        "docs/faq.md:270"
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "PAKE_LINUX_WEBKIT_SAFE_MODE",
+            "at": "docs/faq.md:264"
+          }
+        ]
+      },
+      "note": "myapp.AppImage is the file the CLI wrote; its name is the app's",
+      "what": "Starts a packaged Linux app with native WebKit rendering; line 270 gives the same start with the workarounds forced on.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "pake-cli",
+      "root": ".",
+      "argv": [
+        "node",
+        "tests/integration/signin-popup-server.mjs",
+        "[delay-ms]"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tests/integration/signin-popup-server.mjs:4",
+      "has": "node tests/integration/signin-popup-server.mjs [delay-ms]",
+      "port": 8731,
+      "port_in": "tests/integration/signin-popup-server.mjs:28",
+      "ports": [
+        {
+          "service": "test site",
+          "port": 8731,
+          "port_in": "tests/integration/signin-popup-server.mjs:28"
+        },
+        {
+          "service": "test identity provider",
+          "port": 8732,
+          "port_in": "tests/integration/signin-popup-server.mjs:29"
+        }
+      ],
+      "note": "a helper for the native checks, not a server of the product",
+      "what": "Serves a test site and its identity provider, to check popup sign-in by hand in a packaged app.",
       "in_daodan": "not measured"
     },
     {
@@ -971,7 +1559,7 @@
           }
         ]
       },
-      "what": "Installs the npm dependencies from the lockfile in every CI job that sets up Node.",
+      "what": "Installs the npm dependencies from the lockfile in every CI job that sets up Node, and before the npm publication.",
       "in_daodan": "not measured"
     },
     {
@@ -1046,12 +1634,12 @@
       "grade": "dichiarato",
       "declared_in": ".github/actions/setup-env/action.yml:103",
       "has": "rustup target add x86_64-apple-darwin",
-      "note": "line 104 adds aarch64-apple-darwin the same way",
+      "note": "macOS runners only (line 100); line 104 adds aarch64-apple-darwin and has its own entry",
       "what": "Adds the Intel macOS target for universal builds.",
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "pake-cli",
       "root": ".",
       "argv": [
@@ -1068,6 +1656,316 @@
       ],
       "note": "run before a runtime release (scripts/update-filter-lists.mjs:4)",
       "what": "Downloads the filter lists and stores them gzipped in filters/, which the content-blocking feature embeds.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "pake-cli",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "install"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "AGENTS.md:24",
+      "has": "pnpm install",
+      "from_docs": true,
+      "also_in": [
+        "CONTRIBUTING.md:28",
+        "docs/advanced-usage.md:230",
+        "README.md:216"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "node >=22.12.0",
+            "at": "package.json:7"
+          },
+          {
+            "name": "pnpm 10.26.2",
+            "at": "package.json:9"
+          }
+        ]
+      },
+      "what": "Installs the npm dependencies for local work.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "pake-cli",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "install",
+        "-g",
+        "pake-cli"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/cli-usage.md:16",
+      "has": "pnpm install -g pake-cli",
+      "from_docs": true,
+      "also_in": [
+        "README.md:181",
+        "docs/faq.md:498"
+      ],
+      "what": "Installs the published CLI (recommended way).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "pake-cli",
+      "root": ".",
+      "argv": [
+        "npm",
+        "install",
+        "-g",
+        "pake-cli"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/cli-usage.md:22",
+      "has": "npm install -g pake-cli",
+      "from_docs": true,
+      "also_in": [
+        "docs/faq.md:495",
+        "llms.txt:19"
+      ],
+      "what": "Installs the published CLI with npm, the alternative.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "pake",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "apt",
+        "install",
+        "libdbus-1-dev",
+        "libsoup-3.0-dev",
+        "libjavascriptcoregtk-4.1-dev",
+        "libwebkit2gtk-4.1-dev",
+        "build-essential",
+        "curl",
+        "wget",
+        "file",
+        "libxdo-dev",
+        "libssl-dev",
+        "libgtk-3-dev",
+        "libayatana-appindicator3-dev",
+        "librsvg2-dev",
+        "gnome-video-effects",
+        "gnome-video-effects-extra",
+        "libglib2.0-dev",
+        "pkg-config"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/advanced-usage.md:203",
+      "has": "sudo apt install libdbus-1-dev",
+      "from_docs": true,
+      "platform": "linux",
+      "interactive": true,
+      "note": "the command spans lines 203-219; docs/faq.md:163 gives another set for AppImage failures",
+      "what": "Installs the system packages a Linux build of the shell needs on Ubuntu.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "pake",
+      "root": ".",
+      "argv": [
+        "xcode-select",
+        "--install"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/advanced-usage.md:185",
+      "has": "xcode-select --install",
+      "from_docs": true,
+      "platform": "macos",
+      "interactive": true,
+      "what": "Installs the Xcode command line tools a macOS build needs.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "pake",
+      "root": ".",
+      "argv": [
+        "rustup",
+        "target",
+        "add",
+        "aarch64-apple-darwin"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/setup-env/action.yml:104",
+      "has": "rustup target add aarch64-apple-darwin",
+      "platform": "macos",
+      "what": "Adds the Apple silicon target for universal builds.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "pake",
+      "root": ".",
+      "argv": [
+        "rustup",
+        "target",
+        "add",
+        "aarch64-apple-darwin"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/cli-usage.md:320",
+      "has": "rustup target add aarch64-apple-darwin",
+      "from_docs": true,
+      "platform": "macos",
+      "also_in": [
+        "docs/cli-usage.md:326"
+      ],
+      "what": "Adds the Apple silicon target on an Intel Mac before --multi-arch; line 326 gives the Intel target for an M1 Mac.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "pake",
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/setup-env/action.yml:109",
+      "has": "awalsh128/cache-apt-pkgs-action@5902b33ae29014e6ca012c5d8025d4346556bd40",
+      "platform": "linux",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "awalsh128/cache-apt-pkgs-action@5902b33ae29014e6ca012c5d8025d4346556bd40",
+        "conditional": true
+      },
+      "what": "Installs the WebKitGTK and build packages on the Linux runners, from a cache.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "pake",
+      "root": ".",
+      "argv": [
+        "Start-Process",
+        "-FilePath",
+        "wix311.exe",
+        "-ArgumentList",
+        "/quiet",
+        "-Wait"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/setup-env/action.yml:140",
+      "has": "Start-Process -FilePath \"wix311.exe\"",
+      "shell": true,
+      "platform": "windows",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "Invoke-WebRequest",
+            "-Uri",
+            "https://github.com/wixtoolset/wix3/releases/download/wix3112rtm/wix311.exe",
+            "-OutFile",
+            "wix311.exe"
+          ],
+          "declared_in": ".github/actions/setup-env/action.yml:139"
+        }
+      ],
+      "what": "Installs WiX Toolset 3.11 on the Windows runners, for the MSI packages, when the cache has none.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "pake",
+      "root": ".",
+      "argv": [
+        "sh",
+        "$rustup_init",
+        "-y"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "action.yml:65",
+      "has": "sh \"$rustup_init\" -y",
+      "shell": true,
+      "interface": "GitHub Action",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "curl",
+            "--proto",
+            "=https",
+            "--tlsv1.2",
+            "-sSf",
+            "-o",
+            "$rustup_init",
+            "https://sh.rustup.rs"
+          ],
+          "declared_in": "action.yml:64"
+        }
+      ],
+      "what": "Installs Rust in the composite action when the runner has no cargo.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "pake",
+      "root": ".",
+      "argv": [
+        "apt-get",
+        "install",
+        "-y",
+        "--no-install-recommends",
+        "libdbus-1-dev",
+        "libsoup-3.0-dev",
+        "libjavascriptcoregtk-4.1-dev",
+        "libwebkit2gtk-4.1-dev",
+        "build-essential",
+        "curl",
+        "wget",
+        "file",
+        "libxdo-dev",
+        "libssl-dev",
+        "libgtk-3-dev",
+        "libayatana-appindicator3-dev",
+        "librsvg2-dev",
+        "gnome-video-effects",
+        "xdg-utils"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:14",
+      "has": "apt-get install -y --no-install-recommends",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "rustup",
+            "update",
+            "stable"
+          ],
+          "declared_in": "Dockerfile:6"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "apt-get",
+            "update"
+          ],
+          "declared_in": "Dockerfile:14"
+        }
+      ],
+      "note": "runs in the base stage of the image; the command spans lines 14-18",
+      "what": "Installs the WebKitGTK and build packages in the Docker image.",
       "in_daodan": "not measured"
     },
     {
@@ -1088,7 +1986,7 @@
         "package.json:11",
         ".github/workflows/quality-and-test.yml:204"
       ],
-      "why": "the CLI is a Node program started as node dist/cli.js and node --inspect is Node's documented way to attach a debugger; no debug configuration exists",
+      "why": "the CLI is a Node program started as node dist/cli.js, and --inspect-brk is Node's documented option for a debugger; the project declares only --debug, which debugs the packaged app, and no inspector, launch configuration or debug port",
       "before": [
         {
           "root": ".",
@@ -1102,6 +2000,807 @@
       ],
       "what": "Runs the CLI under the Node inspector to step through one packaging run.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "pake-cli",
+      "root": ".",
+      "argv": [
+        "pake",
+        "https://github.com",
+        "--name",
+        "GitHub Desktop",
+        "--width",
+        "1400",
+        "--height",
+        "900",
+        "--show-system-tray",
+        "--debug"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/cli-usage.md:53",
+      "has": "--show-system-tray --debug",
+      "from_docs": true,
+      "interface": "App window",
+      "surface": "webview",
+      "targets": [
+        "pake"
+      ],
+      "also_in": [
+        "docs/cli-usage.md:657"
+      ],
+      "note": "docs/cli-usage.md:654 says what --debug does; the CLI then runs build:debug with --verbose (bin/builders/BaseBuilder.ts:486). It opens web tools, not a native debugger.",
+      "what": "Packages a debug build of the app with developer tools and detailed logs.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "pake-cli",
+      "root": ".",
+      "argv": [
+        "npm",
+        "publish"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/npm-publish.yml:109",
+      "has": "npm publish",
+      "what": "Publishes pake-cli to the npm registry, on a V* tag or on a dispatch from main.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/npm-publish.yml:91"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "node",
+            "scripts/check-release-version.mjs",
+            "${{ github.ref_type == 'tag' && github.ref_name || '' }}"
+          ],
+          "declared_in": ".github/workflows/npm-publish.yml:94"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "npx",
+            "vitest",
+            "run"
+          ],
+          "declared_in": ".github/workflows/npm-publish.yml:100"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "run",
+            "cli:build"
+          ],
+          "declared_in": ".github/workflows/npm-publish.yml:103"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "node 24",
+            "at": ".github/workflows/npm-publish.yml:86"
+          },
+          {
+            "name": "pnpm 10.26.2",
+            "at": ".github/workflows/npm-publish.yml:80"
+          }
+        ]
+      },
+      "note": "No npm token: the job has the id-token permission of trusted publishing (line 25). A dispatch must name the commit and a green quality run (lines 41-75), which reads EXPECTED_SHA, QUALITY_RUN_ID and GH_TOKEN. prepublishOnly (package.json:55) builds the CLI again."
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "ncipollo/release-action@339a81892b84b4eeb0f6e744e4574d79d0d9b8dd",
+        "job": "create-release",
+        "step": 1,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:62",
+      "has": "ncipollo/release-action@339a81892b84b4eeb0f6e744e4574d79d0d9b8dd",
+      "what": "Creates the GitHub Release of a pushed V* tag as a placeholder; it leaves an existing release as it is (skipIfReleaseExists, line 65).",
+      "in_daodan": "not measured",
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/release.yml:64"
+          }
+        ]
+      },
+      "note": "The upload jobs of single-app.yaml add the packages; title and notes are written by hand afterwards (.agents/skills/release/SKILL.md:36)."
+    },
+    {
+      "kind": "deploys",
+      "unit": "pake-cli",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8",
+        "job": "publish-docker",
+        "step": 5,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:203",
+      "has": "docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8",
+      "what": "Builds the CLI image for linux/amd64 and pushes it to ghcr.io, on a V* tag or on a dispatch that asks for it.",
+      "in_daodan": "not measured",
+      "configured_in": "Dockerfile",
+      "needs": {
+        "tools": [
+          {
+            "name": "Docker Buildx",
+            "at": ".github/workflows/release.yml:183"
+          }
+        ],
+        "env": [
+          {
+            "name": "REGISTRY",
+            "at": ".github/workflows/release.yml:188"
+          },
+          {
+            "name": "IMAGE_NAME",
+            "at": ".github/workflows/release.yml:196"
+          },
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/release.yml:190"
+          }
+        ]
+      },
+      "note": "Tags come from docker/metadata-action (lines 197-200): latest, the git tag and the commit. The job logs in to the registry at line 186."
+    },
+    {
+      "kind": "deploys",
+      "unit": "pake",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "ncipollo/release-action@339a81892b84b4eeb0f6e744e4574d79d0d9b8dd",
+        "job": "build",
+        "step": 12,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/single-app.yaml:433",
+      "has": "ncipollo/release-action@339a81892b84b4eeb0f6e744e4574d79d0d9b8dd",
+      "what": "Uploads the .deb and .AppImage of one popular app to the GitHub Release, only on a tag (Linux job).",
+      "in_daodan": "not measured",
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/single-app.yaml:440"
+          }
+        ]
+      },
+      "note": "release.yml:148 calls this workflow once for each app of default_app_list.json.",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "node",
+            "dist/cli.js",
+            "\"${ARGS[@]}\"",
+            "--targets",
+            "deb,appimage"
+          ],
+          "declared_in": ".github/workflows/single-app.yaml:236"
+        }
+      ]
+    },
+    {
+      "kind": "deploys",
+      "unit": "pake",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "ncipollo/release-action@339a81892b84b4eeb0f6e744e4574d79d0d9b8dd",
+        "job": "build",
+        "step": 13,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/single-app.yaml:443",
+      "has": "ncipollo/release-action@339a81892b84b4eeb0f6e744e4574d79d0d9b8dd",
+      "what": "Uploads the .dmg of one popular app to the GitHub Release, only on a tag (macOS job).",
+      "in_daodan": "not measured",
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/single-app.yaml:450"
+          },
+          {
+            "name": "PAKE_NOTARIZE_APPLE_ID",
+            "at": ".github/workflows/single-app.yaml:323"
+          },
+          {
+            "name": "PAKE_NOTARIZE_TEAM_ID",
+            "at": ".github/workflows/single-app.yaml:324"
+          },
+          {
+            "name": "PAKE_NOTARIZE_PASSWORD",
+            "at": ".github/workflows/single-app.yaml:325"
+          }
+        ]
+      },
+      "note": "release.yml:148 calls this workflow once for each app of default_app_list.json. Without the notarization secrets that step ends early (line 331) and the DMG is uploaded without a ticket.",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "node",
+            "dist/cli.js",
+            "\"${ARGS[@]}\"",
+            "--targets",
+            "universal",
+            "--multi-arch"
+          ],
+          "declared_in": ".github/workflows/single-app.yaml:297"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "xcrun",
+            "notarytool",
+            "submit",
+            "$DMG_PATH",
+            "--apple-id",
+            "$PAKE_NOTARIZE_APPLE_ID",
+            "--team-id",
+            "$PAKE_NOTARIZE_TEAM_ID",
+            "--password",
+            "$PAKE_NOTARIZE_PASSWORD",
+            "--wait"
+          ],
+          "declared_in": ".github/workflows/single-app.yaml:341"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "xcrun",
+            "stapler",
+            "staple",
+            "$DMG_PATH"
+          ],
+          "declared_in": ".github/workflows/single-app.yaml:348"
+        }
+      ]
+    },
+    {
+      "kind": "deploys",
+      "unit": "pake",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "ncipollo/release-action@339a81892b84b4eeb0f6e744e4574d79d0d9b8dd",
+        "job": "build",
+        "step": 14,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/single-app.yaml:453",
+      "has": "ncipollo/release-action@339a81892b84b4eeb0f6e744e4574d79d0d9b8dd",
+      "what": "Uploads the .msi of one popular app to the GitHub Release, only on a tag (Windows job).",
+      "in_daodan": "not measured",
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/single-app.yaml:460"
+          }
+        ]
+      },
+      "note": "release.yml:148 calls this workflow once for each app of default_app_list.json.",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "node",
+            "dist/cli.js",
+            "$args"
+          ],
+          "declared_in": ".github/workflows/single-app.yaml:386"
+        }
+      ]
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "git",
+        "push",
+        "-f",
+        "origin",
+        "refs/tags/$MAJOR_TAG"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:103",
+      "has": "git push -f origin \"refs/tags/$MAJOR_TAG\"",
+      "whole_system": true,
+      "shell": true,
+      "interface": "GitHub Action",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "job": "move-major-tag",
+        "step": 2,
+        "conditional": true
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "git",
+            "tag",
+            "-f",
+            "$MAJOR_TAG",
+            "$GITHUB_SHA"
+          ],
+          "declared_in": ".github/workflows/release.yml:102"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "RELEASE_TAG",
+            "at": ".github/workflows/release.yml:84"
+          },
+          {
+            "name": "GITHUB_SHA",
+            "at": ".github/workflows/release.yml:102"
+          }
+        ]
+      },
+      "note": "only on a pushed V tag, after the CLI build",
+      "what": "Moves the major tag (v3) to the newest V3 release, which publishes the GitHub Action to workflows that use tw93/Pake@v3.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "git",
+        "push",
+        "origin",
+        "VX.Y.Z"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".agents/skills/release/SKILL.md:30",
+      "has": "git push origin VX.Y.Z",
+      "whole_system": true,
+      "from_docs": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "git",
+            "tag",
+            "-a",
+            "VX.Y.Z",
+            "-m",
+            "Release VX.Y.Z"
+          ],
+          "declared_in": ".agents/skills/release/SKILL.md:29"
+        }
+      ],
+      "note": "VX.Y.Z stands for the version; both workflows start on V* tags (release.yml:6, npm-publish.yml:6)",
+      "what": "Pushes the release tag by hand, which starts release.yml and npm-publish.yml.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "pake-cli",
+      "root": ".",
+      "argv": [
+        "gh",
+        "workflow",
+        "run",
+        "npm-publish.yml",
+        "--ref",
+        "main",
+        "-f",
+        "expected_sha=<publish-sha>",
+        "-f",
+        "quality_run_id=<quality-run-id>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".agents/skills/release/SKILL.md:50",
+      "has": "gh workflow run npm-publish.yml --ref main",
+      "from_docs": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "run",
+            "release:check"
+          ],
+          "declared_in": ".agents/skills/release/SKILL.md:47"
+        }
+      ],
+      "what": "Starts the npm publication of a hotfix from main without a tag.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "pake-cli",
+      "root": ".",
+      "argv": [
+        "npm",
+        "exec",
+        "--yes",
+        "--package=pnpm@10.26.2",
+        "--",
+        "npm",
+        "publish",
+        "--registry=https://registry.npmjs.org"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".agents/skills/release/SKILL.md:56",
+      "has": "npm publish --registry=https://registry.npmjs.org",
+      "from_docs": true,
+      "note": "it uses the npm account signed in on that computer",
+      "what": "Publishes pake-cli from a maintainer's computer, only when the CI path is blocked.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "pake-cli",
+      "root": ".",
+      "argv": [
+        "prettier",
+        "--write",
+        ".",
+        "--ignore-unknown",
+        "&&",
+        "find",
+        "tests",
+        "-name",
+        "*.js",
+        "-exec",
+        "sed",
+        "-i",
+        "\"\"",
+        "s/[[:space:]]*$//",
+        "{}",
+        ";",
+        "&&",
+        "cd",
+        "src-tauri",
+        "&&",
+        "cargo",
+        "fmt",
+        "--verbose"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:51",
+      "has": "prettier --write . --ignore-unknown && find tests",
+      "also_in": [
+        "AGENTS.md:32"
+      ],
+      "what": "Formats the repository with Prettier, removes the trailing spaces of the test files and formats the Rust shell with rustfmt.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files; the sed form is the one of macOS."
+    },
+    {
+      "kind": "checks",
+      "unit": "pake-cli",
+      "root": ".",
+      "argv": [
+        "prettier",
+        "--check",
+        ".",
+        "--ignore-unknown"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:52",
+      "has": "prettier --check . --ignore-unknown",
+      "also_in": [
+        ".github/workflows/npm-publish.yml:97"
+      ],
+      "what": "Checks the format of the repository with Prettier without changing it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "pake-cli",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "update",
+        "--verbose",
+        "&&",
+        "cd",
+        "src-tauri",
+        "&&",
+        "cargo",
+        "update"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:54",
+      "has": "pnpm update --verbose && cd src-tauri && cargo update",
+      "what": "Updates the npm dependencies, then the crates of the Rust shell, within the declared ranges.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "pake",
+      "root": ".",
+      "argv": [
+        "cd",
+        "src-tauri",
+        "&&",
+        "cargo",
+        "bloat",
+        "--release",
+        "--crates"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:45",
+      "has": "cd src-tauri && cargo bloat --release --crates",
+      "what": "Builds the Rust shell in release mode and shows how much of its size each crate takes.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "pake-cli",
+      "root": ".",
+      "argv": [
+        "node",
+        "scripts/check-release-version.mjs",
+        "${{ github.ref_type == 'tag' && github.ref_name || '' }}"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/npm-publish.yml:94",
+      "has": "node scripts/check-release-version.mjs \"${{ github.ref_type == 'tag' && github.ref_name || '' }}\"",
+      "what": "Checks that the files of the repository, and the tag when there is one, name the same version before a publication.",
+      "in_daodan": "not measured",
+      "note": "The script release:check runs it too."
+    },
+    {
+      "kind": "checks",
+      "unit": "pake-cli",
+      "root": ".",
+      "argv": [
+        "npm",
+        "pack",
+        "--dry-run",
+        "--ignore-scripts"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/npm-publish.yml:106",
+      "has": "npm pack --dry-run --ignore-scripts",
+      "what": "Lists the contents of the npm package before the publication, without writing it.",
+      "in_daodan": "not measured",
+      "note": "The script release:check runs it too."
+    },
+    {
+      "kind": "checks",
+      "unit": "pake-cli",
+      "root": ".",
+      "argv": [
+        "npm",
+        "view",
+        "pake-cli@${VERSION}",
+        "version",
+        "--registry=https://registry.npmjs.org"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/npm-publish.yml:117",
+      "has": "npm view \"pake-cli@${VERSION}\" version --registry=https://registry.npmjs.org",
+      "what": "After the publication, asks the npm registry every ten seconds until the new version appears, and fails after 120 attempts.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "pake-cli",
+      "root": ".",
+      "argv": [
+        "npx",
+        "prettier",
+        "--write",
+        ".",
+        "--ignore-unknown",
+        "--cache"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/update-contributors.yml:61",
+      "has": "npx prettier --write . --ignore-unknown --cache",
+      "what": "Formats the repository with Prettier in the weekly and per-push upkeep job, whose commit holds the changes.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "maintains",
+      "unit": "pake-cli",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "tw93/contributors-list@3722c5cb0d662c5e6dbffe78448002c461aab3b9"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/update-contributors.yml:27",
+      "has": "tw93/contributors-list@3722c5cb0d662c5e6dbffe78448002c461aab3b9",
+      "what": "Draws the picture of the contributors again in CONTRIBUTORS.svg; the last step of the job commits it, with the formatting fixes, and pushes it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "pake-cli",
+      "root": ".",
+      "argv": [
+        "node",
+        "scripts/check-incidents.mjs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/check-incidents.mjs:4",
+      "has": "node scripts/check-incidents.mjs",
+      "what": "Checks that every row of docs/incidents.md names real commits, a known review layer and a test or file that exists.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "pake-cli",
+      "root": ".",
+      "argv": [
+        "node",
+        "scripts/risk-tier.mjs",
+        "[path",
+        "...]"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/risk-tier.mjs:4",
+      "has": "node scripts/risk-tier.mjs [path ...]",
+      "what": "Tells which verifications a change needs from the paths it touches; without paths it reads the changes not yet on the upstream branch.",
+      "in_daodan": "not measured",
+      "note": "It only advises and never fails. With --self-check it checks its own table."
+    },
+    {
+      "kind": "prepares",
+      "unit": "pake",
+      "root": "src-tauri",
+      "argv": [
+        "rustup",
+        "component",
+        "add",
+        "rustfmt",
+        "clippy"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/quality-and-test.yml:52",
+      "has": "rustup component add rustfmt clippy",
+      "also_in": [
+        ".github/workflows/quality-and-test.yml:91"
+      ],
+      "what": "Installs rustfmt and clippy on the CI runner before the format and lint checks.",
+      "in_daodan": "not measured",
+      "note": "The Windows job adds only clippy."
+    },
+    {
+      "kind": "checks",
+      "unit": "pake",
+      "root": "src-tauri",
+      "argv": [
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--color=always",
+        "--check"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/quality-and-test.yml:62",
+      "has": "cargo fmt --all -- --color=always --check",
+      "what": "Checks the format of the Rust shell.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "pake",
+      "root": "src-tauri",
+      "argv": [
+        "cargo",
+        "hack",
+        "--feature-powerset",
+        "--exclude-features",
+        "cli-build",
+        "--no-dev-deps",
+        "clippy"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/quality-and-test.yml:65",
+      "has": "cargo hack --feature-powerset --exclude-features cli-build --no-dev-deps clippy",
+      "what": "Lints the Rust shell with clippy once for every combination of its features, cli-build excluded.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "pake",
+      "root": "src-tauri",
+      "argv": [
+        "cargo",
+        "clippy",
+        "--all-targets",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/quality-and-test.yml:95",
+      "has": "cargo clippy --all-targets -- -D warnings",
+      "what": "Lints the Rust shell with clippy on Windows, where a warning is an error; the next line repeats it with the features runtime-template and native-download-probe.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "pake",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "fmt",
+        "--all",
+        "--manifest-path",
+        "src-tauri/Cargo.toml"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/update-contributors.yml:64",
+      "has": "cargo fmt --all --manifest-path src-tauri/Cargo.toml",
+      "what": "Formats the Rust shell in the upkeep job, whose commit holds the changes.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the sources."
     }
   ],
   "environment": [
@@ -1134,6 +2833,31 @@
           "where": "script",
           "at": "action.yml:105",
           "how": "literal"
+        },
+        {
+          "where": "test",
+          "at": "tests/index.js:513",
+          "how": "literal"
+        },
+        {
+          "where": "test",
+          "at": "tests/index.js:618",
+          "how": "literal"
+        },
+        {
+          "where": "test",
+          "at": "tests/release.js:76",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/cli-usage.md:64",
+          "how": "literal"
+        },
+        {
+          "at": "tests/unit/mac-builder-targets.test.ts:22",
+          "where": "test",
+          "how": "empty"
         }
       ],
       "what": "On macOS makes the CLI build a .app instead of a .dmg."
@@ -1188,7 +2912,13 @@
       "required": false,
       "feature": "Chinese mirrors",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "docs/faq.md:312",
+          "how": "literal"
+        }
+      ],
       "what": "Uses rsproxy.cn and registry.npmmirror.com instead of rustup, crates.io and npm."
     },
     {
@@ -1204,8 +2934,19 @@
       "required": false,
       "feature": "AppImage without strip",
       "default_in": null,
-      "set_in": [],
-      "what": "Skips linuxdeploy's strip step of an AppImage build."
+      "set_in": [
+        {
+          "where": "code",
+          "at": "bin/builders/BaseBuilder.ts:335",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/faq.md:152",
+          "how": "literal"
+        }
+      ],
+      "what": "Skips linuxdeploy's strip step of an AppImage build; the CLI sets it itself when it retries a failed AppImage."
     },
     {
       "name": "CARGO_TARGET_DIR",
@@ -1223,8 +2964,54 @@
       ],
       "required": false,
       "default_in": "bin/builders/BaseBuilder.ts:553",
-      "set_in": [],
-      "what": "Cargo's output folder the CLI reads the bundles from."
+      "set_in": [
+        {
+          "where": "code",
+          "at": "bin/utils/build-workspace.ts:164",
+          "how": "variable"
+        },
+        {
+          "where": "test",
+          "at": "tests/integration/ipc-security.mjs:169",
+          "how": "variable"
+        },
+        {
+          "where": "test",
+          "at": "tests/integration/last-url.mjs:93",
+          "how": "variable"
+        },
+        {
+          "where": "test",
+          "at": "tests/integration/build-workspace.mjs:115",
+          "how": "variable"
+        },
+        {
+          "at": "bin/utils/build-workspace.ts:168",
+          "where": "code",
+          "how": "variable"
+        },
+        {
+          "at": "dist/cli.js:550",
+          "where": "code",
+          "how": "variable"
+        },
+        {
+          "at": "tests/unit/base-builder.test.ts:104",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/unit/build-workspace.test.ts:206",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/unit/windows-toolchain.test.ts:233",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
+      "what": "Cargo's output folder the CLI reads the bundles from; the CLI sets it to the shared folder while it builds in a private workspace."
     },
     {
       "name": "PAKE_VERBOSE",
@@ -1255,7 +3042,18 @@
       "read_in": "bin/helpers/rust.ts:19",
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "code",
+          "at": "bin/helpers/rust.ts:53",
+          "how": "variable"
+        },
+        {
+          "at": "dist/cli.js:730",
+          "where": "code",
+          "how": "variable"
+        }
+      ],
       "what": "Where the CLI looks for cargo before installing Rust."
     },
     {
@@ -1270,8 +3068,24 @@
       "read_in": "bin/builders/env.ts:45",
       "required": false,
       "default_in": null,
-      "set_in": [],
-      "what": "Overrides the panic strategy the CLI sets for release builds."
+      "set_in": [
+        {
+          "where": "code",
+          "at": "bin/builders/env.ts:48",
+          "how": "literal"
+        },
+        {
+          "at": "tests/unit/base-builder.test.ts:122",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "tests/unit/base-builder.test.ts:127",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
+      "what": "Panic strategy of the release profile: the CLI sets abort outside macOS unless a value is already given."
     },
     {
       "name": "RUSTFLAGS",
@@ -1285,7 +3099,13 @@
       "read_in": "bin/builders/env.ts:64",
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "tests/unit/windows-toolchain.test.ts:92",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
       "what": "Rust compiler flags the CLI extends for Windows GNU builds."
     },
     {
@@ -1300,7 +3120,18 @@
       "read_in": "bin/builders/env.ts:65",
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "tests/unit/windows-toolchain.test.ts:97",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/unit/windows-toolchain.test.ts:145",
+          "where": "test",
+          "how": "empty"
+        }
+      ],
       "what": "Encoded Rust compiler flags the CLI extends instead of RUSTFLAGS for Windows GNU builds when set."
     },
     {
@@ -1315,7 +3146,23 @@
       "read_in": "bin/builders/env.ts:84",
       "required": false,
       "default_in": "bin/builders/env.ts:84",
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "code",
+          "at": "bin/builders/env.ts:83",
+          "how": "literal"
+        },
+        {
+          "at": "tests/unit/windows-toolchain.test.ts:102",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/unit/windows-toolchain.test.ts:126",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Toolchain of a Windows GNU build."
     },
     {
@@ -1330,8 +3177,19 @@
       "read_in": "rollup.config.js:15",
       "required": false,
       "default_in": "rollup.config.js:15",
-      "set_in": [],
-      "what": "Minimum macOS version set while bundling on macOS."
+      "set_in": [
+        {
+          "where": "code",
+          "at": "bin/builders/env.ts:29",
+          "how": "literal"
+        },
+        {
+          "at": "rollup.config.js:14",
+          "where": "config",
+          "how": "variable"
+        }
+      ],
+      "what": "Minimum macOS version on macOS: a default while the CLI is bundled, a fixed value for every app build."
     },
     {
       "name": "CFLAGS",
@@ -1345,8 +3203,14 @@
       "read_in": "rollup.config.js:16",
       "required": false,
       "default_in": "rollup.config.js:16",
-      "set_in": [],
-      "what": "C compiler flags set while bundling on macOS."
+      "set_in": [
+        {
+          "where": "code",
+          "at": "bin/builders/env.ts:27",
+          "how": "literal"
+        }
+      ],
+      "what": "C compiler flags on macOS: a default while the CLI is bundled, a fixed value for every app build."
     },
     {
       "name": "CXXFLAGS",
@@ -1360,8 +3224,14 @@
       "read_in": "rollup.config.js:17",
       "required": false,
       "default_in": "rollup.config.js:17",
-      "set_in": [],
-      "what": "C++ compiler flags set while bundling on macOS."
+      "set_in": [
+        {
+          "where": "code",
+          "at": "bin/builders/env.ts:28",
+          "how": "literal"
+        }
+      ],
+      "what": "C++ compiler flags on macOS: a default while the CLI is bundled, a fixed value for every app build."
     },
     {
       "name": "TAURI_BUNDLER_DMG_IGNORE_CI",
@@ -1370,7 +3240,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/single-app.yaml:266",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1395,7 +3265,18 @@
       "required": false,
       "feature": "Linux WebKit renderer workarounds",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "docs/faq.md:264",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/faq.md:270",
+          "how": "literal"
+        }
+      ],
       "what": "Forces or disables the WebKitGTK renderer workarounds of a Linux app."
     },
     {
@@ -1410,7 +3291,13 @@
       "read_in": "src-tauri/src/lib.rs:224",
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "src-tauri/src/lib.rs:228",
+          "where": "code",
+          "how": "literal"
+        }
+      ],
       "what": "GTK display backend, which the app sets to wayland on pure Wayland sessions."
     },
     {
@@ -1425,7 +3312,13 @@
       "read_in": "src-tauri/src/lib.rs:271",
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "src-tauri/src/lib.rs:283",
+          "where": "code",
+          "how": "literal"
+        }
+      ],
       "what": "WebKitGTK renderer switch the app sets unless already given."
     },
     {
@@ -1440,7 +3333,13 @@
       "read_in": "src-tauri/src/lib.rs:272",
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "src-tauri/src/lib.rs:286",
+          "where": "code",
+          "how": "literal"
+        }
+      ],
       "what": "WebKitGTK compositing switch the app sets unless already given."
     },
     {
@@ -1455,7 +3354,13 @@
       "read_in": "src-tauri/src/lib.rs:276",
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "src-tauri/src/lib.rs:277",
+          "where": "code",
+          "how": "literal"
+        }
+      ],
       "what": "WebKitGTK shared-memory renderer switch the app sets unless already given."
     },
     {
@@ -1468,10 +3373,16 @@
         "tests"
       ],
       "read_in": "src-tauri/src/app/content_blocking.rs:1399",
-      "required": false,
+      "required": true,
       "feature": "dump of the blocking lists",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "test",
+          "at": "tests/blocking/run.mjs:94",
+          "how": "variable"
+        }
+      ],
       "what": "Folder an ignored Rust test writes the converted lists to for tests/blocking/run.mjs."
     },
     {
@@ -1515,7 +3426,7 @@
       ],
       "read_in": "tests/browser/fullscreen.mjs:14",
       "required": false,
-      "default_in": null,
+      "default_in": "tests/browser/fullscreen.mjs:14",
       "set_in": [],
       "what": "Folder of the injected scripts the browser checks load."
     },
@@ -1530,7 +3441,7 @@
       ],
       "read_in": "tests/browser/style-injection.mjs:11",
       "required": false,
-      "default_in": null,
+      "default_in": "tests/browser/style-injection.mjs:11",
       "set_in": [],
       "what": "Selects an earlier style helper for regression runs."
     },
@@ -1674,19 +3585,22 @@
       "secret": false,
       "units": [],
       "used_for": [
-        "tests"
+        "tests",
+        "release"
       ],
-      "read_in": ".github/workflows/quality-and-test.yml:201",
+      "read_in": [
+        ".github/workflows/quality-and-test.yml:201",
+        ".github/workflows/single-app.yaml:167",
+        ".github/workflows/quality-and-test.yml:203",
+        ".github/workflows/quality-and-test.yml:206",
+        ".github/workflows/quality-and-test.yml:207",
+        ".github/workflows/single-app.yaml:174",
+        ".github/workflows/single-app.yaml:175"
+      ],
       "required": true,
       "default_in": null,
-      "set_in": [
-        {
-          "where": "ci",
-          "at": ".github/workflows/quality-and-test.yml:201",
-          "how": "variable"
-        }
-      ],
-      "what": "Temporary folder of the GitHub runner that receives the Docker packaging output."
+      "set_in": [],
+      "what": "Temporary folder of the GitHub runner: the Docker packaging output and the signing keychain go there."
     },
     {
       "name": "GH_TOKEN",
@@ -1695,7 +3609,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/npm-publish.yml:45",
+      "read_in": null,
       "required": false,
       "feature": "manual publish gate",
       "default_in": null,
@@ -1722,7 +3636,7 @@
       "feature": "download proxy",
       "default_in": null,
       "set_in": [],
-      "what": "Proxy the app's downloads go through when no proxy is configured in pake.json."
+      "what": "Proxy of the app's downloads when pake.json names none. When it is set, the macOS code leaves the system proxy unread and the HTTP library applies the variable."
     },
     {
       "name": "all_proxy",
@@ -1738,7 +3652,7 @@
       "feature": "download proxy",
       "default_in": null,
       "set_in": [],
-      "what": "Proxy the app's downloads go through when no proxy is configured in pake.json."
+      "what": "Proxy of the app's downloads when pake.json names none. When it is set, the macOS code leaves the system proxy unread and the HTTP library applies the variable."
     },
     {
       "name": "HTTP_PROXY",
@@ -1754,7 +3668,7 @@
       "feature": "download proxy",
       "default_in": null,
       "set_in": [],
-      "what": "Proxy the app's downloads go through when no proxy is configured in pake.json."
+      "what": "Proxy of the app's downloads when pake.json names none. When it is set, the macOS code leaves the system proxy unread and the HTTP library applies the variable."
     },
     {
       "name": "http_proxy",
@@ -1770,7 +3684,7 @@
       "feature": "download proxy",
       "default_in": null,
       "set_in": [],
-      "what": "Proxy the app's downloads go through when no proxy is configured in pake.json."
+      "what": "Proxy of the app's downloads when pake.json names none. When it is set, the macOS code leaves the system proxy unread and the HTTP library applies the variable."
     },
     {
       "name": "HTTPS_PROXY",
@@ -1786,7 +3700,7 @@
       "feature": "download proxy",
       "default_in": null,
       "set_in": [],
-      "what": "Proxy the app's downloads go through when no proxy is configured in pake.json."
+      "what": "Proxy of the app's downloads when pake.json names none. When it is set, the macOS code leaves the system proxy unread and the HTTP library applies the variable."
     },
     {
       "name": "https_proxy",
@@ -1802,34 +3716,1805 @@
       "feature": "download proxy",
       "default_in": null,
       "set_in": [],
-      "what": "Proxy the app's downloads go through when no proxy is configured in pake.json."
+      "what": "Proxy of the app's downloads when pake.json names none. When it is set, the macOS code leaves the system proxy unread and the HTTP library applies the variable."
+    },
+    {
+      "name": "GITHUB_TOKEN",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": [
+        ".github/workflows/release.yml:64",
+        ".github/workflows/release.yml:190",
+        ".github/workflows/update-contributors.yml:29"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:64",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/single-app.yaml:440",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/single-app.yaml:450",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/single-app.yaml:460",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:190",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/update-contributors.yml:23",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/update-contributors.yml:29",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "Token of the workflow run: creates the release, uploads the packages, signs in to ghcr.io and lets the contributors job read and push."
+    },
+    {
+      "name": "CI",
+      "secret": false,
+      "units": [
+        "pake-cli"
+      ],
+      "used_for": [
+        "tests",
+        "builds",
+        "starts"
+      ],
+      "read_in": [
+        "bin/utils/output.ts:85",
+        "bin/options/icon.ts:672",
+        "tests/index.js:166"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/quality-and-test.yml:147",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/quality-and-test.yml:175",
+          "how": "literal"
+        },
+        {
+          "where": "test",
+          "at": "tests/integration/build-workspace.mjs:114",
+          "how": "literal"
+        }
+      ],
+      "what": "Turns off the CLI's prompts and gives icon downloads the CI timeout."
+    },
+    {
+      "name": "GITHUB_ACTIONS",
+      "secret": false,
+      "units": [
+        "pake-cli"
+      ],
+      "used_for": [
+        "tests",
+        "starts",
+        "release"
+      ],
+      "read_in": [
+        "bin/options/index.ts:51",
+        "bin/options/icon.ts:672",
+        "bin/utils/output.ts:86",
+        "tests/index.js:166"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Set by the GitHub runner: the CLI asks no question and names the app without a prompt."
+    },
+    {
+      "name": "PATH",
+      "secret": false,
+      "units": [
+        "pake-cli"
+      ],
+      "used_for": [
+        "prepares",
+        "builds"
+      ],
+      "read_in": [
+        "bin/helpers/rust.ts:33",
+        "bin/builders/env.ts:20"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "code",
+          "at": "bin/builders/env.ts:30",
+          "how": "variable"
+        },
+        {
+          "at": "bin/helpers/rust.ts:60",
+          "where": "code",
+          "how": "variable"
+        },
+        {
+          "at": "dist/cli.js:736",
+          "where": "code",
+          "how": "variable"
+        },
+        {
+          "at": "tests/unit/base-builder.test.ts:133",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "tests/unit/base-builder.test.ts:145",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
+      "what": "The CLI puts Cargo's bin folder in it, and /usr/bin first for macOS builds."
+    },
+    {
+      "name": "USERPROFILE",
+      "secret": false,
+      "units": [
+        "pake-cli"
+      ],
+      "used_for": [
+        "prepares",
+        "builds"
+      ],
+      "read_in": "bin/helpers/rust.ts:26",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Home folder where the CLI looks for .cargo on Windows."
+    },
+    {
+      "name": "ProgramFiles(x86)",
+      "secret": false,
+      "units": [
+        "pake-cli"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "bin/helpers/rust.ts:138",
+        ".github/actions/setup-env/action.yml:151"
+      ],
+      "required": false,
+      "default_in": "bin/helpers/rust.ts:138",
+      "set_in": [],
+      "what": "Folder where Visual Studio and WiX are looked for on Windows."
+    },
+    {
+      "name": "RUSTUP_DIST_SERVER",
+      "secret": false,
+      "units": [
+        "pake-cli"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": null,
+      "required": false,
+      "feature": "Chinese mirrors",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "code",
+          "at": "bin/helpers/rust.ts:108",
+          "how": "literal"
+        }
+      ],
+      "what": "Download server the CLI gives the rustup installer when the Chinese mirrors are on; rustup reads it."
+    },
+    {
+      "name": "RUSTUP_UPDATE_ROOT",
+      "secret": false,
+      "units": [
+        "pake-cli"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": null,
+      "required": false,
+      "feature": "Chinese mirrors",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "code",
+          "at": "bin/helpers/rust.ts:109",
+          "how": "literal"
+        }
+      ],
+      "what": "Update address of rustup, given to its installer in the same case."
+    },
+    {
+      "name": "GITHUB_REF_TYPE",
+      "secret": false,
+      "units": [
+        "pake-cli"
+      ],
+      "used_for": [
+        "tests",
+        "release"
+      ],
+      "read_in": "scripts/check-release-version.mjs:10",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Says that the workflow runs on a tag, so that the version check compares the tag."
+    },
+    {
+      "name": "GITHUB_REF_NAME",
+      "secret": false,
+      "units": [
+        "pake-cli"
+      ],
+      "used_for": [
+        "tests",
+        "release"
+      ],
+      "read_in": "scripts/check-release-version.mjs:10",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Tag the version check compares with the version files."
+    },
+    {
+      "name": "PAKE_FIXTURE_ROOT",
+      "secret": false,
+      "units": [
+        "pake-cli"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "tests/integration/build-workspace.mjs:36",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "test",
+          "at": "tests/integration/build-workspace.mjs:116",
+          "how": "variable"
+        }
+      ],
+      "what": "Folder where the stand-in compiler of the workspace check leaves its traces."
+    },
+    {
+      "name": "TAURI_CONFIG",
+      "secret": false,
+      "units": [
+        "pake"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "src-tauri/build.rs:4",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "test",
+          "at": "tests/integration/ipc-security.mjs:168",
+          "how": "variable"
+        }
+      ],
+      "what": "Tauri configuration of the IPC fixture, given to its cargo build; tauri-build reads it."
+    },
+    {
+      "name": "PROBE_STORE",
+      "secret": false,
+      "units": [
+        "pake"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "tests/blocking/probe.swift:98",
+      "required": false,
+      "default_in": "tests/blocking/probe.swift:98",
+      "set_in": [
+        {
+          "where": "test",
+          "at": "tests/blocking/run.mjs:98",
+          "how": "variable"
+        }
+      ],
+      "what": "Folder where the ad blocking probe keeps the compiled lists."
+    },
+    {
+      "name": "PROBE_SETTLE",
+      "secret": false,
+      "units": [
+        "pake"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "tests/blocking/probe.swift:23",
+      "required": false,
+      "default_in": "tests/blocking/probe.swift:23",
+      "set_in": [],
+      "what": "Seconds the ad blocking probe waits before it measures a page."
+    },
+    {
+      "name": "PROBE_LIMIT",
+      "secret": false,
+      "units": [
+        "pake"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "tests/blocking/probe.swift:24",
+      "required": false,
+      "default_in": "tests/blocking/probe.swift:24",
+      "set_in": [],
+      "what": "Longest time in seconds the ad blocking probe gives a page."
+    },
+    {
+      "name": "DISPLAY",
+      "secret": false,
+      "units": [
+        "pake"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "src-tauri/src/lib.rs:226",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "X11 display: without it and with a Wayland display the Linux app chooses the Wayland backend."
+    },
+    {
+      "name": "WAYLAND_DISPLAY",
+      "secret": false,
+      "units": [
+        "pake"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "src-tauri/src/lib.rs:225",
+        "src-tauri/src/lib.rs:258"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Wayland display, read for the GTK backend and the WebKit compositing choice."
+    },
+    {
+      "name": "XDG_CURRENT_DESKTOP",
+      "secret": false,
+      "units": [
+        "pake"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "src-tauri/src/lib.rs:242",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Desktop name, read to choose the WebKitGTK workarounds."
+    },
+    {
+      "name": "XDG_SESSION_DESKTOP",
+      "secret": false,
+      "units": [
+        "pake"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "src-tauri/src/lib.rs:243",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Session name, read for the same choice."
+    },
+    {
+      "name": "DESKTOP_SESSION",
+      "secret": false,
+      "units": [
+        "pake"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "src-tauri/src/lib.rs:244",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Older session name, read for the same choice."
+    },
+    {
+      "name": "NIRI_SOCKET",
+      "secret": false,
+      "units": [
+        "pake"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "src-tauri/src/lib.rs:251",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Its presence tells the niri compositor, which keeps native WebKit rendering."
+    },
+    {
+      "name": "HOME",
+      "secret": false,
+      "units": [
+        "pake"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "src-tauri/src/app/autostart.rs:134",
+        "src-tauri/src/app/autostart.rs:158"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Home folder that holds the launch-at-login file."
+    },
+    {
+      "name": "XDG_CONFIG_HOME",
+      "secret": false,
+      "units": [
+        "pake"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "src-tauri/src/app/autostart.rs:155",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Configuration folder of the autostart file on Linux; $HOME/.config without it."
+    },
+    {
+      "name": "LANG",
+      "secret": false,
+      "units": [
+        "pake"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "src-tauri/src/util.rs:415",
+        "src-tauri/src/util.rs:515"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Language of the app's texts."
+    },
+    {
+      "name": "LC_ALL",
+      "secret": false,
+      "units": [
+        "pake"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "src-tauri/src/util.rs:415",
+        "src-tauri/src/util.rs:515"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Language of the app's texts, read first on Linux."
+    },
+    {
+      "name": "LC_MESSAGES",
+      "secret": false,
+      "units": [
+        "pake"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "src-tauri/src/util.rs:415",
+        "src-tauri/src/util.rs:515"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Language of the app's texts."
+    },
+    {
+      "name": "LANGUAGE",
+      "secret": false,
+      "units": [
+        "pake"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "src-tauri/src/util.rs:415",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Language of the app's messages, the last one tried."
+    },
+    {
+      "name": "INPUT_URL",
+      "secret": false,
+      "units": [
+        "pake-cli"
+      ],
+      "used_for": [
+        "starts",
+        "release"
+      ],
+      "read_in": [
+        "action.yml:88",
+        ".github/workflows/pake-cli.yaml:119",
+        ".github/workflows/single-app.yaml:215"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": "action.yml:74",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/pake-cli.yaml:105",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/pake-cli.yaml:175",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/single-app.yaml:206",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/single-app.yaml:267",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/single-app.yaml:354",
+          "how": "reference"
+        }
+      ],
+      "what": "Address to package: an input of the workflow or of the GitHub Action that its script turns into arguments of the CLI."
+    },
+    {
+      "name": "INPUT_NAME",
+      "secret": false,
+      "units": [
+        "pake-cli"
+      ],
+      "used_for": [
+        "starts",
+        "release"
+      ],
+      "read_in": [
+        "action.yml:90",
+        ".github/workflows/pake-cli.yaml:119",
+        ".github/workflows/single-app.yaml:215"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": "action.yml:75",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/pake-cli.yaml:106",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/pake-cli.yaml:176",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/single-app.yaml:207",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/single-app.yaml:268",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/single-app.yaml:355",
+          "how": "reference"
+        }
+      ],
+      "what": "Name of the app: an input of the workflow or of the GitHub Action that its script turns into arguments of the CLI."
+    },
+    {
+      "name": "INPUT_TITLE",
+      "secret": false,
+      "units": [
+        "pake-cli"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/single-app.yaml:243",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/single-app.yaml:208",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/single-app.yaml:269",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/single-app.yaml:322",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/single-app.yaml:356",
+          "how": "reference"
+        }
+      ],
+      "what": "Display name of the app and of its files: an input of the workflow or of the GitHub Action that its script turns into arguments of the CLI."
+    },
+    {
+      "name": "INPUT_ICON",
+      "secret": false,
+      "units": [
+        "pake-cli"
+      ],
+      "used_for": [
+        "starts",
+        "release"
+      ],
+      "read_in": [
+        "action.yml:92",
+        ".github/workflows/pake-cli.yaml:121",
+        ".github/workflows/single-app.yaml:218"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": "action.yml:76",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/pake-cli.yaml:107",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/pake-cli.yaml:177",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/single-app.yaml:209",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/single-app.yaml:270",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/single-app.yaml:357",
+          "how": "reference"
+        }
+      ],
+      "what": "Icon address or path: an input of the workflow or of the GitHub Action that its script turns into arguments of the CLI."
+    },
+    {
+      "name": "INPUT_WIDTH",
+      "secret": false,
+      "units": [
+        "pake-cli"
+      ],
+      "used_for": [
+        "starts",
+        "release"
+      ],
+      "read_in": [
+        "action.yml:96",
+        ".github/workflows/pake-cli.yaml:125",
+        ".github/workflows/single-app.yaml:232"
+      ],
+      "required": false,
+      "default_in": ".github/workflows/pake-cli.yaml:31",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": "action.yml:77",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/pake-cli.yaml:108",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/pake-cli.yaml:178",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/single-app.yaml:212",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/single-app.yaml:273",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/single-app.yaml:360",
+          "how": "reference"
+        }
+      ],
+      "what": "Window width: an input of the workflow or of the GitHub Action that its script turns into arguments of the CLI."
+    },
+    {
+      "name": "INPUT_HEIGHT",
+      "secret": false,
+      "units": [
+        "pake-cli"
+      ],
+      "used_for": [
+        "starts",
+        "release"
+      ],
+      "read_in": [
+        "action.yml:97",
+        ".github/workflows/pake-cli.yaml:129",
+        ".github/workflows/single-app.yaml:233"
+      ],
+      "required": false,
+      "default_in": ".github/workflows/pake-cli.yaml:35",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": "action.yml:78",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/pake-cli.yaml:109",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/pake-cli.yaml:179",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/single-app.yaml:213",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/single-app.yaml:274",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/single-app.yaml:361",
+          "how": "reference"
+        }
+      ],
+      "what": "Window height: an input of the workflow or of the GitHub Action that its script turns into arguments of the CLI."
+    },
+    {
+      "name": "INPUT_DEBUG",
+      "secret": false,
+      "units": [
+        "pake-cli"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "action.yml:99",
+      "required": false,
+      "default_in": "action.yml:39",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": "action.yml:79",
+          "how": "reference"
+        }
+      ],
+      "what": "Asks for a debug build: an input of the workflow or of the GitHub Action that its script turns into arguments of the CLI."
+    },
+    {
+      "name": "INPUT_OUTPUT_DIR",
+      "secret": false,
+      "units": [
+        "pake-cli"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "action.yml:82",
+      "required": false,
+      "default_in": "action.yml:20",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": "action.yml:80",
+          "how": "reference"
+        }
+      ],
+      "what": "Folder of the finished package: an input of the workflow or of the GitHub Action that its script turns into arguments of the CLI."
+    },
+    {
+      "name": "INPUT_MIN_WIDTH",
+      "secret": false,
+      "units": [
+        "pake-cli"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": ".github/workflows/pake-cli.yaml:133",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/pake-cli.yaml:110",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/pake-cli.yaml:180",
+          "how": "reference"
+        }
+      ],
+      "what": "Smallest window width: an input of the workflow or of the GitHub Action that its script turns into arguments of the CLI."
+    },
+    {
+      "name": "INPUT_MIN_HEIGHT",
+      "secret": false,
+      "units": [
+        "pake-cli"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": ".github/workflows/pake-cli.yaml:137",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/pake-cli.yaml:111",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/pake-cli.yaml:181",
+          "how": "reference"
+        }
+      ],
+      "what": "Smallest window height: an input of the workflow or of the GitHub Action that its script turns into arguments of the CLI."
+    },
+    {
+      "name": "INPUT_APP_VERSION",
+      "secret": false,
+      "units": [
+        "pake-cli"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": ".github/workflows/pake-cli.yaml:141",
+      "required": false,
+      "default_in": ".github/workflows/pake-cli.yaml:45",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/pake-cli.yaml:112",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/pake-cli.yaml:182",
+          "how": "reference"
+        }
+      ],
+      "what": "Version of the app: an input of the workflow or of the GitHub Action that its script turns into arguments of the CLI."
+    },
+    {
+      "name": "INPUT_FULLSCREEN",
+      "secret": false,
+      "units": [
+        "pake-cli"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": ".github/workflows/pake-cli.yaml:145",
+      "required": false,
+      "default_in": ".github/workflows/pake-cli.yaml:50",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/pake-cli.yaml:113",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/pake-cli.yaml:183",
+          "how": "reference"
+        }
+      ],
+      "what": "Starts the app in full screen: an input of the workflow or of the GitHub Action that its script turns into arguments of the CLI."
+    },
+    {
+      "name": "INPUT_HIDE_TITLE_BAR",
+      "secret": false,
+      "units": [
+        "pake-cli"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": ".github/workflows/pake-cli.yaml:149",
+      "required": false,
+      "default_in": ".github/workflows/pake-cli.yaml:55",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/pake-cli.yaml:114",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/pake-cli.yaml:184",
+          "how": "reference"
+        }
+      ],
+      "what": "Hides the title bar on macOS: an input of the workflow or of the GitHub Action that its script turns into arguments of the CLI."
+    },
+    {
+      "name": "INPUT_NEW_WINDOW",
+      "secret": false,
+      "units": [
+        "pake-cli"
+      ],
+      "used_for": [
+        "starts",
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/pake-cli.yaml:153",
+        ".github/workflows/single-app.yaml:224"
+      ],
+      "required": false,
+      "default_in": ".github/workflows/pake-cli.yaml:60",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/pake-cli.yaml:115",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/pake-cli.yaml:185",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/single-app.yaml:210",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/single-app.yaml:271",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/single-app.yaml:358",
+          "how": "reference"
+        }
+      ],
+      "what": "Lets the site open new windows: an input of the workflow or of the GitHub Action that its script turns into arguments of the CLI."
+    },
+    {
+      "name": "INPUT_MULTI_ARCH",
+      "secret": false,
+      "units": [
+        "pake-cli"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": ".github/workflows/pake-cli.yaml:157",
+      "required": false,
+      "default_in": ".github/workflows/pake-cli.yaml:65",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/pake-cli.yaml:116",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/pake-cli.yaml:186",
+          "how": "reference"
+        }
+      ],
+      "what": "Asks for a universal macOS build: an input of the workflow or of the GitHub Action that its script turns into arguments of the CLI."
+    },
+    {
+      "name": "INPUT_TARGETS",
+      "secret": false,
+      "units": [
+        "pake-cli"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": ".github/workflows/pake-cli.yaml:161",
+      "required": false,
+      "default_in": ".github/workflows/pake-cli.yaml:69",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/pake-cli.yaml:117",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/pake-cli.yaml:187",
+          "how": "reference"
+        }
+      ],
+      "what": "Package formats on Linux: an input of the workflow or of the GitHub Action that its script turns into arguments of the CLI."
+    },
+    {
+      "name": "INPUT_INCOGNITO",
+      "secret": false,
+      "units": [
+        "pake-cli"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/single-app.yaml:228",
+      "required": false,
+      "default_in": ".github/workflows/single-app.yaml:36",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/single-app.yaml:211",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/single-app.yaml:272",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/single-app.yaml:359",
+          "how": "reference"
+        }
+      ],
+      "what": "Runs the app in private mode: an input of the workflow or of the GitHub Action that its script turns into arguments of the CLI."
+    },
+    {
+      "name": "RUNNER_OS",
+      "secret": false,
+      "units": [
+        "pake-cli"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "action.yml:113",
+        ".github/workflows/pake-cli.yaml:161"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "System of the runner: chooses the package extension to look for and whether the Linux formats apply."
+    },
+    {
+      "name": "SETUP_NODE",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": ".github/actions/setup-env/action.yml:60",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/actions/setup-env/action.yml:38",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/actions/setup-env/action.yml:43",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/actions/setup-env/action.yml:48",
+          "how": "literal"
+        }
+      ],
+      "what": "Flag of the shared setup action that says whether to install Node and pnpm."
+    },
+    {
+      "name": "SETUP_RUST",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": ".github/actions/setup-env/action.yml:80",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/actions/setup-env/action.yml:39",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/actions/setup-env/action.yml:44",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/actions/setup-env/action.yml:49",
+          "how": "literal"
+        }
+      ],
+      "what": "Flag of the shared setup action that says whether to install the Rust toolchain."
+    },
+    {
+      "name": "SETUP_SYSTEM",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": ".github/actions/setup-env/action.yml:108",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/actions/setup-env/action.yml:40",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/actions/setup-env/action.yml:45",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/actions/setup-env/action.yml:50",
+          "how": "literal"
+        }
+      ],
+      "what": "Flag of the shared setup action that says whether to install the system packages and WiX."
+    },
+    {
+      "name": "PKG_CONFIG_PATH",
+      "secret": false,
+      "units": [
+        "pake"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/actions/setup-env/action.yml:123",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "Dockerfile:22",
+          "how": "literal"
+        }
+      ],
+      "what": "Folders where pkg-config finds GLib and WebKitGTK for the Rust build on Linux. pkg-config itself reads it."
+    },
+    {
+      "name": "REGISTRY",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/release.yml:188",
+        ".github/workflows/release.yml:196"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:21",
+          "how": "literal"
+        }
+      ],
+      "what": "Registry the Docker image is pushed to."
+    },
+    {
+      "name": "IMAGE_NAME",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/release.yml:196",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:22",
+          "how": "reference"
+        }
+      ],
+      "what": "Name of the pushed image, the repository's."
+    },
+    {
+      "name": "RELEASE_TAG",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/release.yml:86",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:84",
+          "how": "reference"
+        }
+      ],
+      "what": "Tag whose major number decides which action tag moves."
+    },
+    {
+      "name": "SIGNING_IDENTITY",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/single-app.yaml:196",
+      "required": false,
+      "default_in": ".github/workflows/single-app.yaml:196",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/single-app.yaml:190",
+          "how": "variable"
+        }
+      ],
+      "what": "Signing identity the script writes into the macOS bundle configuration; an ad-hoc signature without a certificate."
+    },
+    {
+      "name": "EXPECTED_SHA",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/npm-publish.yml:52",
+        ".github/workflows/npm-publish.yml:72"
+      ],
+      "required": true,
+      "feature": "manual publish gate",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/npm-publish.yml:44",
+          "how": "reference"
+        }
+      ],
+      "what": "Commit a manual npm publication must match."
+    },
+    {
+      "name": "QUALITY_RUN_ID",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/npm-publish.yml:58",
+      "required": true,
+      "feature": "manual publish gate",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/npm-publish.yml:46",
+          "how": "reference"
+        }
+      ],
+      "what": "Quality run that must be green for a manual npm publication."
+    },
+    {
+      "name": "GITHUB_REF",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/npm-publish.yml:48",
+        ".github/workflows/npm-publish.yml:49"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "Branch or tag of the run; a manual npm publication must come from main."
+    },
+    {
+      "name": "GITHUB_SHA",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/npm-publish.yml:52",
+        ".github/workflows/release.yml:102",
+        ".github/workflows/npm-publish.yml:53",
+        ".github/workflows/release.yml:104"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "Commit of the run: checked by the manual npm publication and tagged by the major tag job."
+    },
+    {
+      "name": "GITHUB_REPOSITORY",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/npm-publish.yml:57",
+        ".github/workflows/npm-publish.yml:58"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "Repository whose quality workflow the manual npm publication asks for."
+    },
+    {
+      "name": "GITHUB_ENV",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": [
+        ".github/actions/setup-env/action.yml:38",
+        ".github/actions/setup-env/action.yml:123",
+        ".github/actions/setup-env/action.yml:39",
+        ".github/actions/setup-env/action.yml:40",
+        ".github/actions/setup-env/action.yml:43",
+        ".github/actions/setup-env/action.yml:44",
+        ".github/actions/setup-env/action.yml:45",
+        ".github/actions/setup-env/action.yml:48",
+        ".github/actions/setup-env/action.yml:49",
+        ".github/actions/setup-env/action.yml:50"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "File of the runner that carries variables to the next steps."
+    },
+    {
+      "name": "GITHUB_PATH",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": [
+        "action.yml:67",
+        ".github/actions/setup-env/action.yml:153"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "File of the runner that adds Cargo and WiX to the path of the next steps."
+    },
+    {
+      "name": "GITHUB_OUTPUT",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts",
+        "release"
+      ],
+      "read_in": [
+        "action.yml:159",
+        ".github/workflows/release.yml:51",
+        ".github/workflows/release.yml:52"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "File of the runner that carries a step's outputs: the package path and the list of popular apps."
+    },
+    {
+      "name": "GITHUB_STEP_SUMMARY",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": ".github/workflows/quality-and-test.yml:227",
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "File of the runner where the quality workflow writes its result table."
+    },
+    {
+      "name": "NODE_VERSION",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "tests",
+        "builds",
+        "release"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".github/workflows/pake-cli.yaml:4",
+          "where": "ci",
+          "how": "literal"
+        },
+        {
+          "at": ".github/workflows/quality-and-test.yml:18",
+          "where": "ci",
+          "how": "literal"
+        },
+        {
+          "at": ".github/workflows/release.yml:19",
+          "where": "ci",
+          "how": "literal"
+        },
+        {
+          "at": ".github/workflows/single-app.yaml:4",
+          "where": "ci",
+          "how": "literal"
+        }
+      ],
+      "what": "Version of Node.js at the top of four workflows. Nothing reads it: the setup-env action writes its own version (.github/actions/setup-env/action.yml:70)."
+    },
+    {
+      "name": "PNPM_VERSION",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "tests",
+        "builds",
+        "release"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".github/workflows/pake-cli.yaml:5",
+          "where": "ci",
+          "how": "literal"
+        },
+        {
+          "at": ".github/workflows/quality-and-test.yml:19",
+          "where": "ci",
+          "how": "literal"
+        },
+        {
+          "at": ".github/workflows/release.yml:20",
+          "where": "ci",
+          "how": "literal"
+        },
+        {
+          "at": ".github/workflows/single-app.yaml:5",
+          "where": "ci",
+          "how": "literal"
+        }
+      ],
+      "what": "Version of pnpm at the top of four workflows. Nothing reads it: the setup-env action writes its own version (.github/actions/setup-env/action.yml:63)."
+    },
+    {
+      "name": "NAME",
+      "secret": false,
+      "units": [
+        "pake-cli"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "tests/release.js:58",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
+      "what": "Name of the app that the release build test is packaging. The CLI it starts inherits it, but nothing reads it: the values the CLI uses are its arguments."
+    },
+    {
+      "name": "TITLE",
+      "secret": false,
+      "units": [
+        "pake-cli"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "tests/release.js:59",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
+      "what": "Title of the app that the release build test is packaging. The CLI it starts inherits it, but nothing reads it: the values the CLI uses are its arguments."
+    },
+    {
+      "name": "NAME_ZH",
+      "secret": false,
+      "units": [
+        "pake-cli"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "tests/release.js:60",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
+      "what": "Chinese name of the app that the release build test is packaging. The CLI it starts inherits it, but nothing reads it: the values the CLI uses are its arguments."
+    },
+    {
+      "name": "URL",
+      "secret": false,
+      "units": [
+        "pake-cli"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "tests/release.js:61",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
+      "what": "Address of the app that the release build test is packaging. The CLI it starts inherits it, but nothing reads it: the values the CLI uses are its arguments."
+    },
+    {
+      "name": "PAKE_E2E_TEST",
+      "secret": false,
+      "units": [
+        "pake-cli"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "tests/index.js:512",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
+      "what": "Marks the builds that the tests start. Nothing reads it."
+    },
+    {
+      "name": "HDIUTIL_QUIET",
+      "secret": false,
+      "units": [
+        "pake-cli"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "tests/index.js:799",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
+      "what": "Asks the macOS build of a test for a quiet hdiutil. No line of the project reads it, and this source does not tell whether a program that makes the DMG does."
+    },
+    {
+      "name": "HDIUTIL_NO_AUTOOPEN",
+      "secret": false,
+      "units": [
+        "pake-cli"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "tests/index.js:800",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
+      "what": "Asks the macOS build of a test not to open the disk image. No line of the project reads it, and this source does not tell whether a program that makes the DMG does."
+    },
+    {
+      "name": "PAKE_EXEC_TEST",
+      "secret": false,
+      "units": [
+        "pake-cli"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "tests/unit/shell.test.ts:60",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "tests/unit/shell.test.ts:67",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
+      "what": "Value that a unit test gives to the program it starts, which prints it back, to prove that shellExec passes the environment."
     }
   ],
-  "logins": [],
+  "logins": [
+    {
+      "interface": "App window",
+      "unit": "pake",
+      "method": "basic",
+      "at": "src-tauri/src/app/auth.rs:211",
+      "has": "ChallengeAction::PromptForBasicCredentials",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": null
+      },
+      "needed_for": [
+        "Website window opening"
+      ],
+      "what": "On macOS an app packaged with --basic-auth shows its own dialog for the user name and password of a site that asks for HTTP Basic, and gives them to WebKit. The account is the site's."
+    }
+  ],
   "gaps": [
     {
       "class": "no_debug",
       "unit": "pake",
-      "what": "no debug configuration for the Rust shell",
-      "why": "no .vscode or launch configuration; profile.dev keeps line tables for lldb (src-tauri/Cargo.toml:172) but no command attaches a debugger, and the brief's attach conventions do not cover Rust"
+      "what": "no command that attaches a debugger to the Rust shell",
+      "why": "git ls-files shows no .vscode, .idea or .run folder, and no document names a debugger command; src-tauri/Cargo.toml:167-172 only says that the dev profile keeps line tables for lldb, with CARGO_PROFILE_DEV_DEBUG for full variables. The web side is debugged with --debug (docs/cli-usage.md:654)."
     },
     {
       "class": "other_kind",
       "unit": "pake-cli",
-      "what": "format (package.json:51), format:check (package.json:52), release:check (package.json:53), update (package.json:54), analyze with cargo bloat (package.json:45), node scripts/check-release-version.mjs (.github/workflows/npm-publish.yml:94), npm pack --dry-run (.github/workflows/npm-publish.yml:106), npm publish (.github/workflows/npm-publish.yml:109), npx prettier --write (.github/workflows/update-contributors.yml:61), node scripts/check-incidents.mjs and node scripts/risk-tier.mjs (scripts/check-incidents.mjs:4, scripts/risk-tier.mjs:4)",
-      "why": "format, lint, release and review commands, none of the five kinds"
-    },
-    {
-      "class": "other_kind",
-      "unit": "pake",
-      "what": "cargo fmt --all -- --color=always --check (.github/workflows/quality-and-test.yml:62), cargo hack --feature-powerset clippy (.github/workflows/quality-and-test.yml:65), cargo clippy --all-targets (.github/workflows/quality-and-test.yml:95 and 96), cargo fmt --all --manifest-path src-tauri/Cargo.toml (.github/workflows/update-contributors.yml:64)",
-      "why": "format and lint commands"
+      "what": "The script tauri (package.json:46).",
+      "why": "It only passes its arguments to the Tauri command line; the builds and starts that use it have their own entries."
     },
     {
       "class": "no_login",
-      "unit": null,
-      "what": "Pake has no login of its own",
-      "why": "the CLI and the packaged app ask for no account; any sign-in belongs to the wrapped website, and passkeys are answered for that site (src-tauri/src/app/passkey)"
+      "unit": "pake-cli",
+      "what": "the CLI has no login",
+      "why": "bin/ asks for no account. In the packaged app sign-in belongs to the wrapped website: the only sign-in dialog of the app itself is the HTTP Basic login listed above, and passkeys are answered for the site (src-tauri/src/app/passkey/mod.rs:1), which no login method of this file names."
     },
     {
       "class": "external_account_required",
@@ -1840,20 +5525,20 @@
     {
       "class": "secret_in_source",
       "unit": "pake-cli",
-      "what": "API keys of Logo.dev and Brandfetch written in bin/options/icon.ts:85",
-      "why": "the icon resolver's keys are constants in the source, not variables; the values were not read"
-    },
-    {
-      "class": "not_established",
-      "unit": null,
-      "what": "INPUT_* variables of the workflows and action.yml",
-      "why": "each step maps workflow inputs to INPUT_* variables and builds the CLI's ARGS from them; they are plumbing of the inputs, not listed one by one"
+      "what": "keys of Logo.dev and Brandfetch written in bin/options/icon.ts:86 and 87, and again in the committed bundle dist/cli.js:3317 and 3318",
+      "why": "They are constants of the icon lookup with no variable to replace them; the places are listed in secrets.json, without the values."
     },
     {
       "class": "not_established",
       "unit": "pake",
-      "what": "operating-system variables the shell reads (DISPLAY, WAYLAND_DISPLAY, XDG_CURRENT_DESKTOP, XDG_SESSION_DESKTOP, DESKTOP_SESSION, NIRI_SOCKET, XDG_CONFIG_HOME, HOME, LANG, LC_ALL, LC_MESSAGES, LANGUAGE)",
-      "why": "supplied by the desktop session (src-tauri/src/lib.rs:225, src-tauri/src/util.rs:415, src-tauri/src/app/autostart.rs:155), not by a person preparing a run"
+      "what": "CARGO_MANIFEST_DIR and CARGO_PKG_VERSION (src-tauri/src/app/content_blocking.rs:15 and 86) and OUT_DIR (src-tauri/src/app/config.rs:372) have no entry",
+      "why": "Cargo gives them to the compiler; the program holds their value and nobody sets them for a run"
+    },
+    {
+      "class": "not_established",
+      "unit": "pake-cli",
+      "what": "the command that runs tests/browser/popup-routing.mjs and tests/browser/protocol-links.mjs",
+      "why": "both use node:test and Playwright like the three files with an entry, but only .claude/rules/tauri-runtime.md:27 and 28 name the first file, without a command, and git grep finds no launcher of the second"
     }
   ]
 }

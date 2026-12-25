@@ -19,7 +19,7 @@ but partial for Codex. Its read-only sandbox denies writes, yet the model catalo
 - For map questions, Codex runs read-only with `--ignore-user-config` and the shell, unified execution,
   subagents, plugins, apps and web search disabled. Daodan passes its own MCP server with the task's
   tool names in both `enabled_tools` and the server's `--allow-tools`.
-- Daodan is built and tested with Mukade `MUKADE_VERSION` (0.1.6), pinned in the window's bundle
+- Daodan is built and tested with Mukade `engines.MUKADE_VERSION`, pinned in the window's bundle
   (`.github/scripts/bundle-tools.mjs`), the test gateway (`tests/llm_gateway.py`) and the live-model image
   (`tests/modal_live_llm.py`, at the tag's commit).
 

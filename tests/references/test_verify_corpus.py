@@ -1,11 +1,17 @@
-"""Unit tests for the 4-layer corpus verifier (`tests/references/verify_corpus.py`) and upgraded checkers."""
+"""Unit tests for the 5-layer corpus verifier (`tests/references/verify_corpus.py`) and upgraded checkers."""
 from __future__ import annotations
 
+import copy
 import json
 import sys
+from contextlib import closing
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import flow_facts  # noqa: E402
+import project_files  # noqa: E402
 import real_references  # noqa: E402
 import reference  # noqa: E402
 import verify_corpus  # noqa: E402
@@ -259,6 +265,13 @@ def test_l1_syncs_without_cache_catches_non_node_drift_and_rejects_commit_mismat
     # Clean without cache_dir
     assert verify_corpus.check_l1_sqlite("l1full", cache_dir=None, fixtures=tmp_path) == []
 
+    # A command-only change has no node or gap delta. The saved register must still be checked.
+    changed = json.loads(json.dumps(commands))
+    changed["commands"][0]["argv"] = ["different"]
+    (folder / "commands.json").write_text(json.dumps(changed), encoding="utf-8")
+    errs = verify_corpus.check_l1_sqlite("l1full", fixtures=tmp_path)
+    assert any("record:reference:commands" in error for error in errs)
+
     # Mutate gap description (non-node row) without regenerating -> L1 without cache must catch it
     commands_bad = json.loads(json.dumps(commands))
     commands_bad["gaps"] = [{"class": "no_debug", "what": "No debug.", "why": "none"}]
@@ -347,3 +360,103 @@ def test_github_blob_fetcher_raises_on_truncated_tree_and_graphql_errors():
     }
     with pytest.raises(RuntimeError, match="GraphQL error"):
         fetcher.blobs("https://github.com/org/demo", "a" * 40, ["README.md"])
+
+
+SHEETS = sorted(path.stem for path in flow_facts.SHEETS.glob("*.json"))
+
+
+def _answer(tmp_path: Path, case: str, change=lambda flow: None) -> dict:
+    """What the App answers of the sheet's flow, from the reference after `change`."""
+    from daodan.core import app_view, project_file, project_rows
+
+    source, system, graph = ({**json.loads((real_references.FIXTURES / case / name).read_text(encoding="utf-8"))}
+                             for name in ("source.json", "system.json", "graph.json"))
+    flow = copy.deepcopy(next(one for one in system["flows"] if one["name"] == flow_facts.sheet_of(case)["flow"]))
+    change(flow)
+    rows = project_files.rows_of(source, {**system, "flows": [flow]}, graph, {})
+    path = tmp_path / "case.daodan"
+    path.unlink(missing_ok=True)
+    project_file.create(path, name=case, author="reference", rows=project_rows.assign(rows, {}),
+                        source={"repository_uri": source["repo"], "git_commit": source["commit"]},
+                        analysis={"daodan_version": "reference", "config": {}})
+    with closing(project_file.open_project(path)) as db:
+        return app_view.flow(project_rows.to_envelope(db), f"flow:{flow['name']}")
+
+
+@pytest.mark.parametrize("case", SHEETS)
+def test_l5_the_written_file_tells_the_flow_as_the_source_does(case):
+    assert verify_corpus.check_l5_answer(case) == []
+
+
+@pytest.mark.parametrize("case", SHEETS)
+def test_l5_does_not_depend_on_the_order_the_steps_are_listed_in(tmp_path, case):
+    answer = _answer(tmp_path, case, lambda flow: flow["arrows"].reverse())
+    assert flow_facts.problems(answer, flow_facts.sheet_of(case)) == []
+
+
+def _else_of(step: dict) -> dict:
+    return next(follower for follower in step["next"] if "else" in follower)
+
+
+def _wrong(answer: dict, step: dict, wrong: str) -> None:
+    """One mistake at a `step` that leads one way when a condition holds and another when it does not."""
+    when, other = next(follower for follower in step["next"] if "when" in follower), _else_of(step)
+    if wrong == "condition removed":
+        when.pop("when")
+        other.pop("else")
+    elif wrong == "destinations swapped":
+        when["to"], other["to"] = other["to"], when["to"]
+    elif wrong == "wrong citation":
+        when["site"] = other["site"] = f"{when['site']}0"
+    elif wrong == "branch deleted":
+        step["next"].remove(other)
+    elif wrong == "false link":
+        next(one for one in answer["steps"] if not one["next"])["next"] = [{"to": step["n"], "site": step["relation"]["site"]}]
+    else:
+        del step["next"]
+
+
+@pytest.mark.parametrize("case", SHEETS)
+def test_l5_fails_on_each_wrong_answer(tmp_path, case):
+    right, sheet = _answer(tmp_path, case), flow_facts.sheet_of(case)
+    branches = [index for index, step in enumerate(right["steps"]) if {"when", "else"} <= {key for item in step["next"] for key in item}]
+    assert branches
+    for wrong in ("condition removed", "destinations swapped", "wrong citation", "branch deleted", "false link", "succession dropped"):
+        for index in branches:
+            answer = copy.deepcopy(right)
+            _wrong(answer, answer["steps"][index], wrong)
+            assert flow_facts.problems(answer, sheet), (wrong, index + 1)
+
+
+def test_l5_sees_a_shortcut_and_a_refusal_that_goes_on(tmp_path):
+    """The two mistakes a path to every fact would hide: a step that skips the ones after it, a lost `else`."""
+    right, sheet = _answer(tmp_path, "apache-answer"), flow_facts.sheet_of("apache-answer")
+    at = {step["relation"]["site"]: index for index, step in enumerate(right["steps"])}
+    saved, answered = at["internal/service/content/question_service.go:389"], at["internal/controller/question_controller.go:509"]
+    shortcut = copy.deepcopy(right)
+    shortcut["steps"][saved]["next"].append({"to": answered + 1, "site": "internal/controller/question_controller.go:509"})
+    assert flow_facts.problems(shortcut, sheet)
+    goes_on = copy.deepcopy(right)
+    _else_of(goes_on["steps"][at["internal/service/tag_common/tag_common.go:264"]]).pop("else")
+    assert flow_facts.problems(goes_on, sheet)
+
+
+def test_l5_names_a_flow_that_is_not_there_and_one_without_a_start(monkeypatch):
+    sheet = flow_facts.sheet_of("apache-answer")
+    monkeypatch.setattr(flow_facts, "sheet_of", lambda case: {**sheet, "flow": "Renamed"})
+    assert verify_corpus.check_l5_answer("apache-answer") == ['apache-answer [L5]: the run has no flow "flow:Renamed"']
+    loop = {"steps": [{"n": 1, "relation": {"site": "a.py:1"}, "next": [{"to": 1, "site": "a.py:2"}]}]}
+    assert flow_facts.problems(loop, {"facts": []}) == ["every step follows another: the flow has no start"]
+
+
+def test_case_bundle_and_flows_all_match_single_flow_projection():
+    from daodan.core import app_view
+
+    bundle = verify_corpus.load_case_bundle("apache-answer")
+    assert verify_corpus.check_l1_sqlite("apache-answer", bundle=bundle) == []
+    assert verify_corpus.check_l2_coherence("apache-answer", bundle=bundle) == []
+    assert verify_corpus.check_l5_answer("apache-answer", bundle=bundle) == []
+    assert bundle.env is not None
+    batched = app_view.flows_all(bundle.env)
+    individual = [app_view.flow(bundle.env, item["ref"]) for item in bundle.env.get("flows", [])]
+    assert batched == individual

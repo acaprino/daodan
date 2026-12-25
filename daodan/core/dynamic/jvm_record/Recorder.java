@@ -7,6 +7,9 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.Set;
 
 /**
  * What the instrumented classes call, on the bootstrap class path so every class loader sees it. JDK only.
@@ -58,6 +61,17 @@ public final class Recorder {
     // The pairs (site, method) already written: open addressing, 0 is empty.
     private static volatile long[] pairs = new long[1 << 12];
     private static int pairCount;
+    private static final Set<String> projectClasses = Collections.synchronizedSet(new HashSet<String>());
+    private static final Set<String> sqlSeen = new HashSet<String>();
+    private static final int MAX_SQL = 4096;
+    private static final Set<String> VALUE_WORDS = new HashSet<String>(
+        Arrays.asList("LIKE", "ILIKE", "GLOB", "REGEXP", "IS"));
+    private static final Set<String> LIST_WORDS = new HashSet<String>(Arrays.asList("VALUES", "IN"));
+    private static final Set<String> TABLE_WORDS = new HashSet<String>(
+        Arrays.asList("FROM", "JOIN", "INTO", "UPDATE", "TABLE", "VIEW", "WITH", "SELECT", "AS", "ON", "SET"));
+    private static final Set<String> SKIP_SQL_WORDS = new HashSet<String>(
+        Arrays.asList("BEGIN", "COMMIT", "END", "ROLLBACK", "SAVEPOINT", "RELEASE", "PRAGMA",
+            "SET", "SHOW", "DEALLOCATE", "DISCARD", "LISTEN", "UNLISTEN", "NOTIFY", "CHECKPOINT"));
 
     private static String folder;
     private static String header;
@@ -86,6 +100,7 @@ public final class Recorder {
             methodDesc[id] = desc;
             methodSig[id] = sig;
             methodSig = methodSig;  // publishes the entries
+            projectClasses.add(className);
         }
     }
 
@@ -256,6 +271,319 @@ public final class Recorder {
             at = (at + 1) & mask;
         }
         table[at] = pair;
+    }
+
+    /** Record a masked JDBC SQL query attributed to the innermost loaded project frame on the stack. */
+    public static void sql(String rawSql) {
+        if (rawSql == null || rawSql.isEmpty()) {
+            return;
+        }
+        State state = STATE.get();
+        if (state.busy) {
+            return;
+        }
+        state.busy = true;
+        try {
+            StackTraceElement[] frames = new Throwable().getStackTrace();
+            String callerClass = null;
+            String callerMethod = null;
+            int callerLine = 0;
+            for (int at = 1; at < frames.length; at++) {
+                String cls = frames[at].getClassName();
+                int line = frames[at].getLineNumber();
+                if (line > 0 && projectClasses.contains(cls)) {
+                    callerClass = cls.replace('.', '/');
+                    callerMethod = frames[at].getMethodName();
+                    callerLine = line;
+                    break;
+                }
+            }
+            if (callerClass == null) {
+                return;
+            }
+            String masked = maskSql(rawSql);
+            if (masked.isEmpty()) {
+                return;
+            }
+            String key = callerClass + "\0" + callerMethod + "\0" + callerLine + "\0" + masked;
+            synchronized (LOCK) {
+                if (sqlSeen.size() < MAX_SQL && sqlSeen.add(key)) {
+                    write("{\"sql\":[" + jsonQuote(callerClass) + "," + jsonQuote(callerMethod) + ","
+                        + callerLine + "," + jsonQuote(masked) + "]}");
+                }
+            }
+        } catch (Throwable ignored) {
+        } finally {
+            state.busy = false;
+        }
+    }
+
+    private static String dollarTag(String text, int start) {
+        if (text.charAt(start) != '$') {
+            return null;
+        }
+        int size = text.length();
+        int end = start + 1;
+        if (end < size && text.charAt(end) == '$') {
+            return "$$";
+        }
+        if (end >= size || !(Character.isLetter(text.charAt(end)) || text.charAt(end) == '_')) {
+            return null;
+        }
+        while (end < size && (Character.isLetterOrDigit(text.charAt(end)) || text.charAt(end) == '_')) {
+            end++;
+        }
+        return end < size && text.charAt(end) == '$' ? text.substring(start, end + 1) : null;
+    }
+
+    static String maskSql(String raw) {
+        if (raw == null || raw.isEmpty()) {
+            return "";
+        }
+        String text = raw.length() > 8192 ? raw.substring(0, 8192) : raw;
+        int size = text.length();
+        StringBuilder out = new StringBuilder();
+        int idx = 0;
+        String firstWord = "";
+        String prevWord = "";
+        boolean afterOp = false;
+        int listDepth = 0;
+        boolean hasAlpha = false;
+        while (idx < size) {
+            char ch = text.charAt(idx);
+            char nxt = idx + 1 < size ? text.charAt(idx + 1) : '\0';
+            if (Character.isWhitespace(ch)) {
+                if (out.length() > 0 && out.charAt(out.length() - 1) != ' ') {
+                    out.append(' ');
+                }
+                idx++;
+                continue;
+            }
+            if (ch == '-' && nxt == '-') {
+                int nl = text.indexOf('\n', idx + 2);
+                idx = nl < 0 ? size : nl + 1;
+                if (out.length() > 0 && out.charAt(out.length() - 1) != ' ') {
+                    out.append(' ');
+                }
+                continue;
+            }
+            if (ch == '/' && nxt == '*') {
+                int end = text.indexOf("*/", idx + 2);
+                idx = end < 0 ? size : end + 2;
+                if (out.length() > 0 && out.charAt(out.length() - 1) != ' ') {
+                    out.append(' ');
+                }
+                continue;
+            }
+            if (ch == '\'') {
+                boolean isEString = false;
+                if (out.length() > 0) {
+                    char last = out.charAt(out.length() - 1);
+                    if ("EeNnXxBb".indexOf(last) >= 0
+                            && (out.length() == 1 || !(Character.isLetterOrDigit(out.charAt(out.length() - 2))
+                                || out.charAt(out.length() - 2) == '_'))) {
+                        isEString = (last == 'E' || last == 'e');
+                        out.setLength(out.length() - 1);
+                    }
+                }
+                idx++;
+                while (idx < size) {
+                    char cur = text.charAt(idx);
+                    if (cur == '\\') {
+                        if (idx + 1 < size && text.charAt(idx + 1) == '\'') {
+                            if (!isEString && "ESCAPE".equals(prevWord)
+                                    && !(idx + 2 < size && text.charAt(idx + 2) == '\'')) {
+                                idx++;
+                                continue;
+                            }
+                        }
+                        idx += 2;
+                        continue;
+                    }
+                    if (cur == '\'') {
+                        if (idx + 1 < size && text.charAt(idx + 1) == '\'') {
+                            idx += 2;
+                            continue;
+                        }
+                        idx++;
+                        break;
+                    }
+                    idx++;
+                }
+                out.append("''");
+                afterOp = false;
+                prevWord = "";
+                continue;
+            }
+            if (ch == '$') {
+                String tag = dollarTag(text, idx);
+                if (tag != null) {
+                    int close = text.indexOf(tag, idx + tag.length());
+                    idx = close < 0 ? size : close + tag.length();
+                    out.append("''");
+                    afterOp = false;
+                    prevWord = "";
+                    continue;
+                }
+            }
+            if (ch == '"') {
+                int end = idx + 1;
+                while (end < size) {
+                    char cur = text.charAt(end);
+                    if (cur == '\\') {
+                        end += 2;
+                        continue;
+                    }
+                    if (cur == '"') {
+                        if (end + 1 < size && text.charAt(end + 1) == '"') {
+                            end += 2;
+                            continue;
+                        }
+                        break;
+                    }
+                    end++;
+                }
+                int look = end + 1;
+                while (look < size && Character.isWhitespace(text.charAt(look))) {
+                    look++;
+                }
+                boolean followedByDot = look < size && text.charAt(look) == '.';
+                int outLen = out.length();
+                boolean precededByDot = (outLen > 0 && out.charAt(outLen - 1) == '.')
+                    || (outLen >= 2 && out.charAt(outLen - 1) == ' ' && out.charAt(outLen - 2) == '.');
+                boolean asValue = !precededByDot && !followedByDot
+                    && (afterOp || (listDepth > 0 && !TABLE_WORDS.contains(prevWord)));
+                int stop = Math.min(end + 1, size);
+                if (asValue) {
+                    out.append("''");
+                } else {
+                    out.append(text, idx, stop);
+                    for (int k = idx + 1; k < Math.min(end, size); k++) {
+                        if (Character.isLetter(text.charAt(k))) {
+                            hasAlpha = true;
+                            break;
+                        }
+                    }
+                }
+                idx = stop;
+                afterOp = false;
+                prevWord = "";
+                continue;
+            }
+            if (ch == '`' || ch == '[') {
+                char closing = ch == '`' ? '`' : ']';
+                int end = text.indexOf(closing, idx + 1);
+                end = end < 0 ? size - 1 : end;
+                out.append(text, idx, end + 1);
+                for (int k = idx + 1; k < end; k++) {
+                    if (Character.isLetter(text.charAt(k))) {
+                        hasAlpha = true;
+                        break;
+                    }
+                }
+                idx = end + 1;
+                afterOp = false;
+                prevWord = "";
+                continue;
+            }
+            if (Character.isDigit(ch)) {
+                int end = idx + 1;
+                if (ch == '0' && end < size && (text.charAt(end) == 'x' || text.charAt(end) == 'X')) {
+                    end++;
+                    while (end < size && (Character.isDigit(text.charAt(end))
+                            || "abcdefABCDEF".indexOf(text.charAt(end)) >= 0)) {
+                        end++;
+                    }
+                } else {
+                    while (end < size && (Character.isDigit(text.charAt(end)) || text.charAt(end) == '.')) {
+                        end++;
+                    }
+                }
+                out.append('0');
+                idx = end;
+                afterOp = false;
+                prevWord = "";
+                continue;
+            }
+            if (Character.isLetter(ch) || ch == '_') {
+                int end = idx + 1;
+                while (end < size && (Character.isLetterOrDigit(text.charAt(end))
+                        || text.charAt(end) == '_' || text.charAt(end) == '$')) {
+                    end++;
+                }
+                String word = text.substring(idx, end);
+                String upper = word.toUpperCase();
+                if (firstWord.isEmpty()) {
+                    firstWord = upper;
+                    if (SKIP_SQL_WORDS.contains(firstWord)) {
+                        return "";
+                    }
+                }
+                out.append(word);
+                hasAlpha = true;
+                prevWord = upper;
+                afterOp = VALUE_WORDS.contains(upper);
+                idx = end;
+                continue;
+            }
+            if (ch == '(') {
+                if (LIST_WORDS.contains(prevWord) || listDepth > 0) {
+                    listDepth++;
+                }
+                out.append(ch);
+                if (!LIST_WORDS.contains(prevWord)) {
+                    afterOp = false;
+                }
+                idx++;
+                continue;
+            }
+            if (ch == ')') {
+                if (listDepth > 0) {
+                    listDepth--;
+                }
+                out.append(ch);
+                afterOp = false;
+                prevWord = "";
+                idx++;
+                continue;
+            }
+            if (ch == '=' || ch == '<' || ch == '>' || ch == '!') {
+                int end = idx + 1;
+                while (end < size && "=<>" .indexOf(text.charAt(end)) >= 0) {
+                    end++;
+                }
+                String op = text.substring(idx, end);
+                out.append(op);
+                afterOp = op.equals("=") || op.equals("==") || op.equals("!=") || op.equals("<>")
+                    || op.equals("<") || op.equals(">") || op.equals("<=") || op.equals(">=");
+                prevWord = "";
+                idx = end;
+                continue;
+            }
+            out.append(ch);
+            if (ch != ',') {
+                afterOp = false;
+            }
+            prevWord = "";
+            idx++;
+        }
+        String masked = out.toString().trim();
+        return hasAlpha && masked.length() <= 4096 ? masked : "";
+    }
+
+    private static String jsonQuote(String text) {
+        StringBuilder out = new StringBuilder("\"");
+        for (int at = 0; at < text.length(); at++) {
+            char one = text.charAt(at);
+            if (one == '"' || one == '\\') {
+                out.append('\\').append(one);
+            } else if (one < 0x20 || one > 0x7e) {
+                out.append(String.format("\\u%04x", (int) one));
+            } else {
+                out.append(one);
+            }
+        }
+        return out.append('"').toString();
     }
 
     /** One line of the JVM's file, opened at the first line with the header. */

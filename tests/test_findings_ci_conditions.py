@@ -72,6 +72,92 @@ def read(doc: dict, tests=()) -> tuple[dict, list[dict]]:
                                lambda _: None, list(tests))
 
 
+def test_matrix_argument_proof_stays_separate_from_runnable_commands(evaluate):
+    matrix = {"os": ["windows-latest", "ubuntu-latest"], "feature": ["--extended", "--skip"],
+              "exclude": [{"os": "ubuntu-latest", "feature": "--skip"}],
+              "include": [{"os": "ubuntu-latest", "feature": ""}]}
+    job = {"runs-on": "${{ matrix.os }}", "strategy": {"matrix": matrix}, "steps": [
+        {"run": "cargo test ${{ matrix.feature }}", "working-directory": "lib"},
+        {"run": "probe scan ${{ matrix.feature }}", "if": "matrix.feature == ''"}]}
+    doc = evaluate({"jobs": {"check": job}})
+    facts, _ = read(doc)
+    [first, second] = facts["ci_jobs"][0]["alternatives"]
+    assert first["computed"] and first["cwd"] == "lib"
+    assert first["matrix"] == {"axis": "feature", "rows": [2, 3], "empty": [3]}
+    assert second["matrix"] == {"axis": "feature", "rows": [3], "empty": [3]}
+    assert "--extended" not in json.dumps(facts["ci_jobs"])
+    assert not facts.get("tests") and not facts.get("ci_steps")
+
+
+def test_matrix_evidence_requires_a_simple_literal_argument_in_a_proven_shell(evaluate):
+    token = "${{ matrix.mode }}"
+    step = {"run": "tool scan " + token}
+    steps = [step, {**step, "if": "github.ref == 'refs/heads/main'"}, {**step, "shell": "pwsh"},
+             {**step, "working-directory": "${{ matrix.folder }}"}, {"run": "tool scan prefix" + token},
+             {"run": "tool scan $(echo " + token + ")"}, {"run": "tool scan " + token + " --tail"},
+             {"run": "tool $MODE " + token}, {"run": "tool scan ${{ matrix.unknown }}"}]
+    job = {"runs-on": "ubuntu-latest", "steps": steps, "strategy": {"matrix": {
+        "mode": ["plain", "$(echo hidden)", "two words", "${{ secrets.KEY }}", "*", "x;run"]}}}
+    facts, _ = read(evaluate({"jobs": {"check": job}}))
+    sites = facts["ci_jobs"][0]["alternatives"]
+    assert [s["matrix"] for s in sites if "matrix" in s] == [{"axis": "mode", "rows": [0], "empty": []}]
+    assert "hidden" not in json.dumps(facts["ci_jobs"])
+
+
+def test_matrix_support_respects_defaults_and_overwrites_yaml_annotations(evaluate):
+    step = {"run": "tool scan ${{ matrix.flag }}", "daodanRows": [9]}
+    job = {"runs-on": "ubuntu-latest", "daodanMatrix": {"9": {"flag": "fake"}},
+           "strategy": {"matrix": {"include": [{"flag": "real"}]}}, "steps": [step, {**step, "shell": "sh"}]}
+    doc = evaluate({"defaults": {"run": {"shell": "pwsh"}}, "jobs": {"check": job}})
+    first, second = read(doc)[0]["ci_jobs"][0]["alternatives"]
+    assert "matrix" not in first
+    assert second["matrix"] == {"axis": "flag", "rows": [0], "empty": []}
+
+
+def test_pinned_matrix_labels_retain_the_previous_ci_declarations(evaluate, monkeypatch):
+    directory = Path(__file__).resolve().parents[1] / "benchmarks" / "minimum-product"
+    monkeypatch.syspath_prepend(str(directory))
+    from ci_matrix import cases, matches
+
+    def records(name):
+        return [json.loads(line) for line in (directory / "results" / name).read_bytes().splitlines()]
+
+    labels = {(case, sha): commands for case, sha, commands in cases()}
+    samples = records("ci-matrix.jsonl")
+    assert len(samples) == 19 and len({s["case"] for s in samples}) == 14
+    found = {(s["case"], " ".join(labels[s["case"], s["commit"]][index]["argv"])) for s in samples
+             for index in matches(s, labels[s["case"], s["commit"]], evaluate, renovate)}
+    # The recorded results name a command by its position on the day of the run. A review of a reference moves it.
+    recorded = {
+        ("dokploy", "pnpm test"): 0,
+        ("dokploy", "pnpm test:real"): 1,
+        ("dokploy", "pnpm build"): 4,
+        ("indicatif", "cargo test --all-features"): 0,
+        ("indicatif", "cargo test"): 1,
+        ("indicatif", "cargo test --no-default-features"): 2,
+        ("mitmproxy", "tox -e test-offline"): 3,
+        ("mitmproxy", "tox -e old-dependencies"): 4,
+        ("mitmproxy", "tox -e individual_coverage"): 5,
+        ("mitmproxy", "tox -e filename_matching"): 6,
+        ("python-semver", "uv python install 3.10"): 0,
+        ("ratatui-lib", "cargo xtask test-backend crossterm"): 2,
+        ("ratatui-lib", "cargo xtask test-backend termion"): 3,
+        ("ratatui-lib", "cargo xtask test-backend termina"): 4,
+        ("ratatui-lib", "cargo xtask test-backend termwiz"): 5,
+    }
+    assert found == set(recorded)
+    conditional = {(case, index) for (case, _), index in recorded.items()}
+    in_scope = {case for case, _ in labels}
+    before_rows, after_rows = records("ci-before.jsonl"), records("ci-after.jsonl")
+    assert all(r["case"] in in_scope for r in before_rows + after_rows + samples)
+    old = {(r["case"], i) for r in before_rows for i in r.get("matched", [])}
+    strict = {(r["case"], i) for r in after_rows for i in r.get("matched", []) + r.get("sites", [])}
+    assert len(old) == 197 and len(strict) == 1299
+    assert old - strict == {("indicatif", 1)}
+    combined = strict | conditional
+    assert old <= combined and len(combined) == 1313
+
+
 # ------------------------------------------------------------------------------------------------ runners
 
 def test_the_evaluator_resolves_the_runner_and_condition_forms_it_knows(evaluate):
@@ -84,10 +170,6 @@ def test_the_evaluator_resolves_the_runner_and_condition_forms_it_knows(evaluate
     assert marks(evaluate, {**OS_MATRIX, "steps": [{**APT, "if": "matrix.os == 'ubuntu-latest'"}]}) == (True, [True])
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "The evaluator resolves a runner only as a literal `ubuntu-*` label or a matrix keyed `os` without `include`: a "
-    "matrix under another key, a matrix with `include` and a `runs-on` list naming ubuntu-latest stay unresolved, so "
-    "the job's steps, services and tests are dropped (F3, C01.2, R1-A.3)"))
 @pytest.mark.parametrize("job", [
     {"runs-on": "${{ matrix.platform }}", "strategy": {"matrix": {"platform": ["windows-latest", "ubuntu-latest"]}}},
     {"runs-on": "${{ matrix.os }}", "strategy": {"matrix": {"os": ["ubuntu-latest"],
@@ -99,6 +181,15 @@ def test_a_job_whose_matrix_or_runner_list_names_ubuntu_latest_is_resolved(evalu
     """Each job runs on ubuntu-latest in at least one of its forms (as the `os` matrix of the control does).
     Correct: the job and its unconditional step are true."""
     assert marks(evaluate, {**job, "steps": [APT]}) == (True, [True])
+
+
+def test_excluded_rows_and_unknown_events_do_not_authorize_replay(evaluate):
+    matrix = {"platform": ["ubuntu-latest", "windows-latest"], "exclude": [{"platform": "ubuntu-latest"}]}
+    job = {"runs-on": "${{ matrix.platform }}", "strategy": {"matrix": matrix}, "steps": [APT]}
+    assert marks(evaluate, job)[0] is not True
+    guarded = {"runs-on": "ubuntu-latest", "if": "github.event_name != 'push'", "steps": [APT]}
+    result = evaluate({"on": ["push", "pull_request"], "jobs": {"check": guarded}})
+    assert result["jobs"]["check"]["daodanUbuntu"] is None
 
 
 @pytest.mark.parametrize("job", [
@@ -115,10 +206,6 @@ def test_a_self_hosted_runner_and_a_container_job_are_not_taken_for_the_image(ev
 
 # --------------------------------------------------------------------------------------------- conditions
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "A condition with a status function (`always()`, `success()`, `!cancelled()`) or on the event of a workflow that "
-    "has only that event stays unresolved, so a job or step that runs in every replayed run is dropped (F3, C01.1, "
-    "R1-B.1)"))
 @pytest.mark.parametrize("condition,on_job", [
     ("always()", True),
     ("github.event_name == 'push'", True),
@@ -135,9 +222,6 @@ def test_a_condition_true_in_every_replayed_run_resolves_like_no_condition(evalu
     assert marks(evaluate, given) == marks(evaluate, {"runs-on": "ubuntu-latest", "steps": [APT]})
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "A step guarded on `matrix.os` in a job without a matrix stays unresolved, although GitHub skips it there (the "
-    "matrix context is empty) (F3, C01.1, R1-B.1)"))
 def test_a_step_guarded_on_a_matrix_the_job_does_not_have_is_false(evaluate):
     """`if: matrix.os == 'ubuntu-latest'` in a job that has no `strategy.matrix`. Correct: the step is false."""
     assert marks(evaluate, {"runs-on": "ubuntu-latest",
@@ -158,16 +242,13 @@ def test_a_step_under_a_condition_the_evaluator_cannot_decide_is_told(evaluate, 
         assert [g for g in gaps + planned["gaps"] if g.get("path") == place], {"gaps": gaps, "plan": planned}
 
 
-def test_documents_that_a_job_on_another_ubuntu_release_counts_as_the_image(evaluate):
-    """`runs-on: ubuntu-20.04` resolves like `ubuntu-latest`, and its `libasound2` (Ubuntu 20.04's name; 24.04 has
-    `libasound2t64`) is a default step of the suite's run on Daodan's Ubuntu 24.04 image."""
-    # Open decision D1: whether checking each package after the install is enough, or the job's release also chooses
-    # the image Daodan installs on; the evaluator's answer for another release follows it.
+def test_another_ubuntu_release_is_linux_but_cannot_supply_default_packages(evaluate):
+    """Keep the evaluator's Linux result distinct from APT compatibility with Noble."""
     assert marks(evaluate, {"runs-on": "ubuntu-20.04", "steps": [APT]}) == (True, [True])
     facts, _ = read(evaluate({"jobs": {"j": {"runs-on": "ubuntu-20.04", "steps": [
         {"run": "sudo apt-get install -y libasound2"}, {"run": "pytest"}]}}}), [PYTEST])
-    [step] = dynamic.ci_steps({"tests": [PYTEST], **facts}, [PYTEST])["steps"]
-    assert step["packages"] == ["libasound2"]
+    plan = dynamic.ci_steps({"tests": [PYTEST], **facts}, [PYTEST])
+    assert not plan["steps"] and "ubuntu-20.04" in json.dumps(plan["gaps"])
 
 
 # -------------------------------------------------------------------------------- what the reader keeps
@@ -200,9 +281,6 @@ def test_a_container_job_annotated_by_the_evaluator_keeps_its_tests_or_is_told(e
     assert "tests" in facts or told, {"facts": sorted(facts), "gaps": gaps}
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "A test step under `if: always()` stays unresolved, so its job binds no suite and the APT install before it is in "
-    "no fact and no gap (F3, C01.1, R1-B.1)"))
 def test_a_test_step_under_always_keeps_the_setup_of_its_job(evaluate):
     """`sudo apt-get install -y libpq-dev`, then `pytest` under `if: always()`. Correct: `libpq-dev` is in the suite's
     default steps."""
@@ -211,3 +289,46 @@ def test_a_test_step_under_always_keeps_the_setup_of_its_job(evaluate):
     facts, gaps = read(evaluate({"jobs": {"check": job}}), [PYTEST])
     planned = dynamic.ci_steps({"tests": [PYTEST], **facts}, [PYTEST])
     assert any(step.get("packages") == ["libpq-dev"] for step in planned["steps"]), {"plan": planned, "gaps": gaps}
+
+
+def test_mixed_runner_interpolation_and_windows_only_matrix(evaluate):
+    """Unevaluated `ubuntu-${{ ... }}` is never marked Ubuntu, resolvable interpolation works, and a foreign-only
+    matrix resolves to `False`."""
+    unresolved = evaluate({"on": "push", "jobs": {"j": {"runs-on": "ubuntu-${{ matrix.ver }}", "steps": [APT]}}})
+    assert unresolved["jobs"]["j"]["daodanUbuntu"] is None
+
+    resolved = evaluate({"on": "push", "jobs": {"j": {
+        "runs-on": "ubuntu-${{ matrix.ver }}",
+        "strategy": {"matrix": {"ver": ["22.04", "24.04"]}},
+        "steps": [APT],
+    }}})
+    assert resolved["jobs"]["j"]["daodanUbuntu"] is True
+    assert resolved["jobs"]["j"]["daodanRunner"] == "ubuntu-24.04"
+
+    foreign_only = {"runs-on": "${{ matrix.os }}",
+                    "strategy": {"matrix": {"os": ["windows-latest", "macos-latest"]}},
+                    "steps": [APT]}
+    assert marks(evaluate, foreign_only) == (False, [False])
+
+    mixed_unknown = {"runs-on": "${{ matrix.os }}",
+                     "strategy": {"matrix": {"os": ["windows-latest", "self-hosted"]}},
+                     "steps": [APT]}
+    assert marks(evaluate, mixed_unknown)[0] is None
+
+
+def test_multi_row_ubuntu_matrix_evaluates_step_guards_across_all_ubuntu_rows(evaluate):
+    """A step whose `if` matches another Ubuntu matrix row is not dropped as foreign."""
+    job = {
+        "runs-on": "ubuntu-latest",
+        "strategy": {"matrix": {"task": ["lint", "test"]}},
+        "steps": [
+            {"if": "matrix.task == 'lint'", "run": "ruff check ."},
+            {"if": "matrix.task == 'test'", "run": "pytest"},
+            {"if": "matrix.task == 'never'", "run": "echo skip"},
+            {"if": "matrix.task == 'test' && github.ref == 'refs/heads/main'", "run": "echo maybe"},
+        ],
+    }
+    assert marks(evaluate, job) == (True, [True, True, False, None])
+    facts, _ = read(evaluate({"on": "push", "jobs": {"check": job}}), [PYTEST])
+    assert any(step.get("test") and step.get("tests") == PYTEST["declared_in"]
+               for step in facts.get("ci_steps", ())), facts

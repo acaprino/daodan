@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "tailwind-merge",
   "commit": "583baa23a75e6ccd6bc3982379657bdf41668e53",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -19,7 +19,30 @@
       "has": "pnpm install --frozen-lockfile",
       "what": "Installs workspace dependencies using the tracked lockfile.",
       "in_daodan": "not measured",
-      "whole_system": true
+      "whole_system": true,
+      "also_in": [
+        ".github/workflows/metrics-report.yml:21",
+        ".github/workflows/benchmark.yml:24",
+        ".github/workflows/codeql-analysis.yml:36",
+        ".github/workflows/npm-publish.yml:26",
+        ".github/workflows/npm-publish.yml:138",
+        ".github/actions/metrics-report/src/get-package-size.mjs:41",
+        "AGENTS.md:42",
+        "packages/configurator/docs/getting-started.md:19",
+        "agents/release-workflow.md:68"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "pnpm 12.21.0",
+            "at": "package.json:23"
+          },
+          {
+            "name": "Node.js 26.13.1",
+            "at": ".github/workflows/test.yml:22"
+          }
+        ]
+      }
     },
     {
       "kind": "tests",
@@ -33,19 +56,39 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/test.yml:27",
       "has": "pnpm test",
-      "what": "Runs the Vitest suite once with coverage.",
+      "what": "Runs once, with coverage, every Vitest project of the workspace: the five packages and the tests of the local GitHub actions.",
       "in_daodan": "not measured",
       "whole_system": true,
       "runner": "vitest",
       "scope": "integration",
-      "note": "Distinct from the built export and tarball checks.",
+      "note": "The github-actions project (vitest.config.mts:12) holds the tests of .github/actions/release-commenter. The Next.js project starts real next dev and next build processes. Distinct from the built export and tarball checks.",
       "targets": [
         "@tailwind-merge/configurator",
         "@tailwind-merge/next",
         "@tailwind-merge/plugin-core",
         "tailwind-merge",
         "@tailwind-merge/vite"
-      ]
+      ],
+      "also_in": [
+        "package.json:9",
+        ".github/workflows/npm-publish.yml:140",
+        "AGENTS.md:44",
+        "AGENTS.md:118",
+        "agents/tailwind-merge-internals.md:104"
+      ],
+      "configured_in": "vitest.config.mts:8",
+      "needs": {
+        "tools": [
+          {
+            "name": "pnpm 12.21.0",
+            "at": "package.json:23"
+          },
+          {
+            "name": "Node.js 26.13.1",
+            "at": ".github/workflows/test.yml:22"
+          }
+        ]
+      }
     },
     {
       "kind": "builds",
@@ -62,7 +105,17 @@
       "declared_in": ".github/workflows/test.yml:28",
       "has": "pnpm --filter tailwind-merge build",
       "what": "Builds published library bundles with Rollup.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        ".github/workflows/codeql-analysis.yml:37",
+        ".github/actions/metrics-report/src/get-package-size.mjs:57",
+        "packages/configurator/docs/getting-started.md:20",
+        "AGENTS.md:79",
+        "AGENTS.md:115",
+        "AGENTS.md:117",
+        "agents/tailwind-merge-internals.md:105"
+      ],
+      "note": "The CI run keeps packages/tailwind-merge/dist as a workflow artifact; nothing is published."
     },
     {
       "kind": "builds",
@@ -79,7 +132,10 @@
       "declared_in": ".github/workflows/test.yml:36",
       "has": "pnpm --filter @tailwind-merge/vite build",
       "what": "Builds the plugin and bundled shared internals with tsdown.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        ".github/workflows/codeql-analysis.yml:38"
+      ]
     },
     {
       "kind": "builds",
@@ -96,7 +152,10 @@
       "declared_in": ".github/workflows/test.yml:39",
       "has": "pnpm --filter @tailwind-merge/next build",
       "what": "Builds the plugin and bundled shared internals with tsdown.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        ".github/workflows/codeql-analysis.yml:39"
+      ]
     },
     {
       "kind": "tests",
@@ -112,7 +171,7 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/test.yml:34",
       "has": "pnpm --filter tailwind-merge test:exports",
-      "what": "Checks the built CommonJS, ESM and ES5 exports and type compatibility.",
+      "what": "Runs the built CommonJS, ESM and ES5 bundles, then compiles a consumer of the declarations with TypeScript 3.8.3.",
       "in_daodan": "not measured",
       "runner": "Node and TypeScript",
       "scope": "integration",
@@ -127,6 +186,11 @@
           ],
           "declared_in": ".github/workflows/test.yml:28"
         }
+      ],
+      "also_in": [
+        "AGENTS.md:79",
+        "AGENTS.md:115",
+        "agents/tailwind-merge-internals.md:106"
       ]
     },
     {
@@ -169,7 +233,10 @@
           "declared_in": ".github/workflows/test.yml:36"
         }
       ],
-      "note": "The test invokes pnpm pack and extracts the artifact into a temporary consumer layout."
+      "note": "The test invokes pnpm pack and extracts the artifact into a temporary consumer layout.",
+      "also_in": [
+        "agents/vite-plugin.md:103"
+      ]
     },
     {
       "kind": "tests",
@@ -211,7 +278,11 @@
           "declared_in": ".github/workflows/test.yml:39"
         }
       ],
-      "note": "The test invokes pnpm pack and extracts the artifact into a temporary consumer layout."
+      "note": "The test invokes pnpm pack and extracts the artifact into a temporary consumer layout.",
+      "also_in": [
+        "agents/next-plugin.md:57",
+        "agents/release-workflow.md:70"
+      ]
     },
     {
       "kind": "tests",
@@ -228,7 +299,11 @@
       "has": "\"test\": \"vitest --no-watch\"",
       "what": "Runs the Vitest suite of @tailwind-merge/configurator.",
       "grade": "dichiarato",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "AGENTS.md:116",
+        "agents/configurator.md:116"
+      ]
     },
     {
       "kind": "tests",
@@ -239,13 +314,35 @@
         "test"
       ],
       "runner": "vitest",
-      "scope": "unit",
+      "scope": "integration",
       "source": "project",
       "declared_in": "packages/next/package.json:41",
       "has": "\"test\": \"vitest --no-watch\"",
-      "what": "Runs the Vitest suite of @tailwind-merge/next.",
+      "what": "Runs the Vitest suite of @tailwind-merge/next: configuration tests, and real next dev and next build processes with Turbopack and webpack.",
       "grade": "dichiarato",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "The global setup builds the library when its dist is missing and always builds this package with tsdown (packages/next/tests/global-setup.ts:37 and :45). Each next dev listens on a free port chosen by the test (packages/next/tests/helpers.ts:79).",
+      "also_in": [
+        "AGENTS.md:62",
+        "AGENTS.md:116",
+        "agents/next-plugin.md:48"
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "TWM_OPTIONS",
+            "at": "packages/next/tests/helpers.ts:185"
+          },
+          {
+            "name": "NODE_ENV",
+            "at": "packages/next/tests/helpers.ts:184"
+          },
+          {
+            "name": "NEXT_TELEMETRY_DISABLED",
+            "at": "packages/next/tests/helpers.ts:186"
+          }
+        ]
+      }
     },
     {
       "kind": "tests",
@@ -262,7 +359,11 @@
       "has": "\"test\": \"vitest --no-watch\"",
       "what": "Runs the Vitest suite of @tailwind-merge/plugin-core.",
       "grade": "dichiarato",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "AGENTS.md:116",
+        "agents/plugin-core.md:38"
+      ]
     },
     {
       "kind": "tests",
@@ -279,7 +380,10 @@
       "has": "\"test\": \"vitest --no-watch\"",
       "what": "Runs the Vitest suite of tailwind-merge.",
       "grade": "dichiarato",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "agents/tailwind-css-version-update.md:144"
+      ]
     },
     {
       "kind": "tests",
@@ -290,16 +394,3399 @@
         "test"
       ],
       "runner": "vitest",
-      "scope": "unit",
+      "scope": "integration",
       "source": "project",
       "declared_in": "packages/vite/package.json:48",
       "has": "\"test\": \"vitest --no-watch\"",
-      "what": "Runs the Vitest suite of @tailwind-merge/vite.",
+      "what": "Runs the Vitest suite of @tailwind-merge/vite against real Vite servers in middleware mode and real builds.",
       "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "also_in": [
+        "AGENTS.md:116",
+        "agents/vite-plugin.md:91"
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": "tailwind-merge-monorepo",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "test:watch"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:10",
+      "has": "\"test:watch\": \"vitest\"",
+      "what": "Runs Vitest in watch mode on every project of the workspace.",
+      "in_daodan": "not measured",
+      "runner": "vitest",
+      "scope": "integration",
+      "documented_in": ".github/CONTRIBUTING.md:51",
+      "configured_in": "vitest.config.mts:8"
+    },
+    {
+      "kind": "tests",
+      "unit": "@tailwind-merge/configurator",
+      "root": "packages/configurator",
+      "argv": [
+        "pnpm",
+        "run",
+        "test:watch"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/configurator/package.json:15",
+      "has": "\"test:watch\": \"vitest\"",
+      "what": "Runs Vitest in watch mode for @tailwind-merge/configurator.",
+      "in_daodan": "not measured",
+      "runner": "vitest",
+      "scope": "unit"
+    },
+    {
+      "kind": "tests",
+      "unit": "@tailwind-merge/next",
+      "root": "packages/next",
+      "argv": [
+        "pnpm",
+        "run",
+        "test:watch"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/next/package.json:42",
+      "has": "\"test:watch\": \"vitest\"",
+      "what": "Runs Vitest in watch mode for @tailwind-merge/next.",
+      "in_daodan": "not measured",
+      "runner": "vitest",
+      "scope": "integration"
+    },
+    {
+      "kind": "builds",
+      "unit": "@tailwind-merge/next",
+      "root": "packages/next",
+      "argv": [
+        "pnpm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/next/package.json:39",
+      "has": "\"build\": \"tsdown\"",
+      "what": "Builds @tailwind-merge/next with tsdown.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@tailwind-merge/next",
+      "root": "packages/next",
+      "argv": [
+        "pnpm",
+        "run",
+        "test:exports"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/next/package.json:44",
+      "has": "\"test:exports\": \"node scripts/test-packed-package.mjs\"",
+      "what": "Exercises the packed @tailwind-merge/next package.",
+      "in_daodan": "not measured",
+      "runner": "node",
+      "scope": "integration",
+      "before": [
+        {
+          "root": "packages/tailwind-merge",
+          "argv": [
+            "pnpm",
+            "run",
+            "build"
+          ],
+          "declared_in": "packages/tailwind-merge/package.json:60"
+        },
+        {
+          "root": "packages/next",
+          "argv": [
+            "pnpm",
+            "run",
+            "build"
+          ],
+          "declared_in": "packages/next/package.json:39"
+        }
+      ],
+      "note": "The script stops with the command to run when either build is missing (packages/next/scripts/test-packed-package.mjs:53). It runs next build --webpack in a scratch application (:319)."
+    },
+    {
+      "kind": "tests",
+      "unit": "@tailwind-merge/plugin-core",
+      "root": "packages/plugin-core",
+      "argv": [
+        "pnpm",
+        "run",
+        "test:watch"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/plugin-core/package.json:15",
+      "has": "\"test:watch\": \"vitest\"",
+      "what": "Runs Vitest in watch mode for @tailwind-merge/plugin-core.",
+      "in_daodan": "not measured",
+      "runner": "vitest",
+      "scope": "unit"
+    },
+    {
+      "kind": "tests",
+      "unit": "@tailwind-merge/vite",
+      "root": "packages/vite",
+      "argv": [
+        "pnpm",
+        "run",
+        "test:watch"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/vite/package.json:49",
+      "has": "\"test:watch\": \"vitest\"",
+      "what": "Runs Vitest in watch mode for @tailwind-merge/vite.",
+      "in_daodan": "not measured",
+      "runner": "vitest",
+      "scope": "integration"
+    },
+    {
+      "kind": "builds",
+      "unit": "@tailwind-merge/vite",
+      "root": "packages/vite",
+      "argv": [
+        "pnpm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/vite/package.json:46",
+      "has": "\"build\": \"tsdown\"",
+      "what": "Builds @tailwind-merge/vite with tsdown.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@tailwind-merge/vite",
+      "root": "packages/vite",
+      "argv": [
+        "pnpm",
+        "run",
+        "test:exports"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/vite/package.json:51",
+      "has": "\"test:exports\": \"node scripts/test-packed-package.mjs\"",
+      "what": "Exercises the packed @tailwind-merge/vite package.",
+      "in_daodan": "not measured",
+      "runner": "node",
+      "scope": "integration",
+      "before": [
+        {
+          "root": "packages/tailwind-merge",
+          "argv": [
+            "pnpm",
+            "run",
+            "build"
+          ],
+          "declared_in": "packages/tailwind-merge/package.json:60"
+        },
+        {
+          "root": "packages/vite",
+          "argv": [
+            "pnpm",
+            "run",
+            "build"
+          ],
+          "declared_in": "packages/vite/package.json:46"
+        }
+      ],
+      "note": "The script stops with the command to run when either build is missing."
+    },
+    {
+      "kind": "tests",
+      "unit": "tailwind-merge",
+      "root": "packages/tailwind-merge",
+      "argv": [
+        "pnpm",
+        "run",
+        "test:watch"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/tailwind-merge/package.json:63",
+      "has": "\"test:watch\": \"vitest\"",
+      "what": "Runs Vitest in watch mode for tailwind-merge.",
+      "in_daodan": "not measured",
+      "runner": "vitest",
+      "scope": "unit",
+      "documented_in": "agents/tailwind-merge-internals.md:92",
+      "note": "The guide gives it a test file or -t \"test name pattern\" to run only a part."
+    },
+    {
+      "kind": "builds",
+      "unit": "tailwind-merge",
+      "root": "packages/tailwind-merge",
+      "argv": [
+        "pnpm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/tailwind-merge/package.json:60",
+      "has": "\"build\": \"rollup --config scripts/rollup.config.mjs --forceExit\"",
+      "what": "Builds tailwind-merge with Rollup.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "agents/tailwind-css-version-update.md:148"
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": "tailwind-merge",
+      "root": "packages/tailwind-merge",
+      "argv": [
+        "pnpm",
+        "run",
+        "test:exports"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/tailwind-merge/package.json:64",
+      "has": "\"test:exports\": \"node scripts/test-built-package-exports.cjs && node scripts/test-built-package-exports.mjs && pnpm test:types:compat\"",
+      "what": "Runs the built CommonJS, ESM and ES5 bundles, then test:types:compat, which compiles a consumer of the declarations with TypeScript 3.8.3.",
+      "in_daodan": "not measured",
+      "runner": "node",
+      "scope": "integration",
+      "before": [
+        {
+          "root": "packages/tailwind-merge",
+          "argv": [
+            "pnpm",
+            "run",
+            "build"
+          ],
+          "declared_in": "packages/tailwind-merge/package.json:60"
+        }
+      ],
+      "configured_in": "packages/tailwind-merge/package.json:66",
+      "also_in": [
+        "agents/tailwind-css-version-update.md:148"
+      ]
+    },
+    {
+      "kind": "deploys",
+      "unit": "tailwind-merge",
+      "root": "packages/tailwind-merge",
+      "argv": [
+        "pnpm",
+        "publish",
+        "--access",
+        "public",
+        "--tag",
+        "dev",
+        "--provenance",
+        "--ignore-scripts",
+        "--no-git-checks"
+      ],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "pnpm publish",
+        "job": "publish-dev",
+        "step": 9,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/npm-publish.yml:89",
+      "has": "pnpm publish --access public --tag dev --provenance --ignore-scripts --no-git-checks",
+      "what": "Publishes the development build <version>-dev.<commit> of tailwind-merge on npm under the dev tag, at every push to main.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "--filter",
+            "tailwind-merge",
+            "--filter",
+            "@tailwind-merge/vite",
+            "--filter",
+            "@tailwind-merge/next",
+            "build"
+          ],
+          "declared_in": ".github/workflows/npm-publish.yml:28"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "--filter",
+            "tailwind-merge",
+            "--filter",
+            "@tailwind-merge/vite",
+            "--filter",
+            "@tailwind-merge/next",
+            "test:exports"
+          ],
+          "declared_in": ".github/workflows/npm-publish.yml:29"
+        },
+        {
+          "root": "packages/tailwind-merge",
+          "argv": [
+            "node",
+            "../../scripts/stamp-dev-version.mjs"
+          ],
+          "declared_in": ".github/workflows/npm-publish.yml:85"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "pnpm 12.21.0",
+            "at": "package.json:23"
+          },
+          {
+            "name": "Node.js 26.13.1",
+            "at": ".github/workflows/npm-publish.yml:61"
+          }
+        ],
+        "services": [
+          {
+            "name": "npm registry, through trusted publishing (OIDC)",
+            "at": ".github/workflows/npm-publish.yml:53"
+          }
+        ]
+      },
+      "note": "The dist folder comes from the artifact of the build-dev job; the job that holds the OIDC permission runs no build."
+    },
+    {
+      "kind": "deploys",
+      "unit": "@tailwind-merge/vite",
+      "root": "packages/vite",
+      "argv": [
+        "pnpm",
+        "publish",
+        "--access",
+        "public",
+        "--tag",
+        "dev",
+        "--provenance",
+        "--ignore-scripts",
+        "--no-git-checks"
+      ],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "pnpm publish",
+        "job": "publish-dev",
+        "step": 10,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/npm-publish.yml:91",
+      "has": "pnpm publish --access public --tag dev --provenance --ignore-scripts --no-git-checks",
+      "what": "Publishes the development build <version>-dev.<commit> of @tailwind-merge/vite on npm under the dev tag, at every push to main.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "--filter",
+            "tailwind-merge",
+            "--filter",
+            "@tailwind-merge/vite",
+            "--filter",
+            "@tailwind-merge/next",
+            "build"
+          ],
+          "declared_in": ".github/workflows/npm-publish.yml:28"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "--filter",
+            "tailwind-merge",
+            "--filter",
+            "@tailwind-merge/vite",
+            "--filter",
+            "@tailwind-merge/next",
+            "test:exports"
+          ],
+          "declared_in": ".github/workflows/npm-publish.yml:29"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile",
+            "--ignore-scripts",
+            "--filter",
+            "@tailwind-merge/vite",
+            "--filter",
+            "@tailwind-merge/next"
+          ],
+          "declared_in": ".github/workflows/npm-publish.yml:66"
+        },
+        {
+          "root": "packages/vite",
+          "argv": [
+            "node",
+            "../../scripts/stamp-dev-version.mjs"
+          ],
+          "declared_in": ".github/workflows/npm-publish.yml:86"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "pnpm 12.21.0",
+            "at": "package.json:23"
+          },
+          {
+            "name": "Node.js 26.13.1",
+            "at": ".github/workflows/npm-publish.yml:61"
+          }
+        ],
+        "services": [
+          {
+            "name": "npm registry, through trusted publishing (OIDC)",
+            "at": ".github/workflows/npm-publish.yml:53"
+          }
+        ]
+      },
+      "note": "The dist folder comes from the artifact of the build-dev job; the job that holds the OIDC permission runs no build."
+    },
+    {
+      "kind": "deploys",
+      "unit": "@tailwind-merge/next",
+      "root": "packages/next",
+      "argv": [
+        "pnpm",
+        "publish",
+        "--access",
+        "public",
+        "--tag",
+        "dev",
+        "--provenance",
+        "--ignore-scripts",
+        "--no-git-checks"
+      ],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "pnpm publish",
+        "job": "publish-dev",
+        "step": 11,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/npm-publish.yml:93",
+      "has": "pnpm publish --access public --tag dev --provenance --ignore-scripts --no-git-checks",
+      "what": "Publishes the development build <version>-dev.<commit> of @tailwind-merge/next on npm under the dev tag, at every push to main.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "--filter",
+            "tailwind-merge",
+            "--filter",
+            "@tailwind-merge/vite",
+            "--filter",
+            "@tailwind-merge/next",
+            "build"
+          ],
+          "declared_in": ".github/workflows/npm-publish.yml:28"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "--filter",
+            "tailwind-merge",
+            "--filter",
+            "@tailwind-merge/vite",
+            "--filter",
+            "@tailwind-merge/next",
+            "test:exports"
+          ],
+          "declared_in": ".github/workflows/npm-publish.yml:29"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile",
+            "--ignore-scripts",
+            "--filter",
+            "@tailwind-merge/vite",
+            "--filter",
+            "@tailwind-merge/next"
+          ],
+          "declared_in": ".github/workflows/npm-publish.yml:66"
+        },
+        {
+          "root": "packages/next",
+          "argv": [
+            "node",
+            "../../scripts/stamp-dev-version.mjs"
+          ],
+          "declared_in": ".github/workflows/npm-publish.yml:87"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "pnpm 12.21.0",
+            "at": "package.json:23"
+          },
+          {
+            "name": "Node.js 26.13.1",
+            "at": ".github/workflows/npm-publish.yml:61"
+          }
+        ],
+        "services": [
+          {
+            "name": "npm registry, through trusted publishing (OIDC)",
+            "at": ".github/workflows/npm-publish.yml:53"
+          }
+        ]
+      },
+      "note": "The dist folder comes from the artifact of the build-dev job; the job that holds the OIDC permission runs no build."
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "publish",
+        "--access",
+        "public",
+        "--provenance",
+        "--ignore-scripts",
+        "--no-git-checks"
+      ],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "pnpm publish",
+        "job": "publish-prod",
+        "step": 6,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/npm-publish.yml:189",
+      "has": "pnpm publish --access public --provenance --ignore-scripts --no-git-checks",
+      "what": "Publishes on npm the package named by the tag of the published GitHub release: tailwind-merge@* and v*, @tailwind-merge/vite@* or @tailwind-merge/next@*.",
+      "in_daodan": "not measured",
+      "targets": [
+        "tailwind-merge",
+        "@tailwind-merge/vite",
+        "@tailwind-merge/next"
+      ],
+      "note": "It runs in the folder of the released package (.github/workflows/npm-publish.yml:190), chosen from the tag at :109; an unknown tag stops the run. test:library-release runs only for the two plugins (:150).",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "test"
+          ],
+          "declared_in": ".github/workflows/npm-publish.yml:140"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "--filter",
+            "tailwind-merge",
+            "--filter",
+            "\"$PACKAGE_NAME\"",
+            "build"
+          ],
+          "declared_in": ".github/workflows/npm-publish.yml:142"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "--filter",
+            "\"$PACKAGE_NAME\"",
+            "test:exports"
+          ],
+          "declared_in": ".github/workflows/npm-publish.yml:146"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "--filter",
+            "\"$PACKAGE_NAME\"",
+            "test:library-release"
+          ],
+          "declared_in": ".github/workflows/npm-publish.yml:151"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile",
+            "--ignore-scripts",
+            "--filter",
+            "\"$PACKAGE_NAME\""
+          ],
+          "declared_in": ".github/workflows/npm-publish.yml:180"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "pnpm 12.21.0",
+            "at": "package.json:23"
+          },
+          {
+            "name": "Node.js 26.13.1",
+            "at": ".github/workflows/npm-publish.yml:175"
+          }
+        ],
+        "services": [
+          {
+            "name": "npm registry, through trusted publishing (OIDC)",
+            "at": ".github/workflows/npm-publish.yml:167"
+          }
+        ],
+        "env": [
+          {
+            "name": "RELEASE_TAG",
+            "at": ".github/workflows/npm-publish.yml:106"
+          },
+          {
+            "name": "PACKAGE_NAME",
+            "at": ".github/workflows/npm-publish.yml:182"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": "@tailwind-merge/next",
+      "root": "packages/next",
+      "argv": [
+        "pnpm",
+        "publish",
+        "--tag",
+        "dev",
+        "--access",
+        "public",
+        "--no-git-checks",
+        "--ignore-scripts"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "agents/release-workflow.md:73",
+      "has": "pnpm publish --tag dev --access public --no-git-checks --ignore-scripts",
+      "what": "First publication of a new plugin by hand: publishes its development build under the dev tag with an npm token, because npm attaches a trusted publisher only to a package that exists.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "note": "Shown for @tailwind-merge/next; the guide says that the Vite plugin did the same from packages/vite (agents/release-workflow.md:65). Without --provenance, which needs a CI token. The guide then restores package.json and README.md with git (:74).",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": "agents/release-workflow.md:68"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "--filter",
+            "tailwind-merge",
+            "--filter",
+            "@tailwind-merge/next",
+            "build"
+          ],
+          "declared_in": "agents/release-workflow.md:69"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "--filter",
+            "@tailwind-merge/next",
+            "test:exports"
+          ],
+          "declared_in": "agents/release-workflow.md:70"
+        },
+        {
+          "root": "packages/next",
+          "argv": [
+            "node",
+            "../../scripts/stamp-dev-version.mjs",
+            "--check-registry"
+          ],
+          "declared_in": "agents/release-workflow.md:72"
+        }
+      ],
+      "needs": {
+        "services": [
+          {
+            "name": "npm registry, with a token",
+            "at": "agents/release-workflow.md:65"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "corepack",
+        "enable"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:23",
+      "has": "corepack enable",
+      "what": "Enables Corepack, which gives the pnpm version pinned in package.json.",
+      "in_daodan": "not measured",
+      "also_in": [
+        ".github/workflows/metrics-report.yml:20",
+        ".github/workflows/benchmark.yml:23",
+        ".github/workflows/codeql-analysis.yml:35",
+        ".github/workflows/npm-publish.yml:25",
+        ".github/workflows/npm-publish.yml:64",
+        ".github/workflows/npm-publish.yml:137",
+        ".github/workflows/npm-publish.yml:178"
+      ],
+      "configured_in": "package.json:23"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "install"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".github/CONTRIBUTING.md:49",
+      "has": "pnpm install",
+      "what": "Installs the workspace dependencies for local development; it may update the lockfile.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.18.0",
+            "at": "package.json:27"
+          },
+          {
+            "name": "pnpm 12.21.0",
+            "at": "package.json:23"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "install",
+        "--frozen-lockfile",
+        "--ignore-scripts",
+        "--filter",
+        "@tailwind-merge/vite",
+        "--filter",
+        "@tailwind-merge/next"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/npm-publish.yml:66",
+      "has": "pnpm install --frozen-lockfile --ignore-scripts --filter @tailwind-merge/vite --filter @tailwind-merge/next",
+      "what": "Installs, without lifecycle scripts, what the two plugins need before their development publication: pnpm reads the linked manifests to rewrite the workspace: ranges.",
+      "in_daodan": "not measured",
+      "targets": [
+        "@tailwind-merge/vite",
+        "@tailwind-merge/next"
+      ]
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "install",
+        "--frozen-lockfile",
+        "--ignore-scripts",
+        "--filter",
+        "\"$PACKAGE_NAME\""
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/npm-publish.yml:180",
+      "has": "pnpm install --frozen-lockfile --ignore-scripts --filter \"$PACKAGE_NAME\"",
+      "what": "Installs, without lifecycle scripts, the dependencies of the released package before its publication.",
+      "in_daodan": "not measured",
+      "shell": true,
+      "targets": [
+        "tailwind-merge",
+        "@tailwind-merge/vite",
+        "@tailwind-merge/next"
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "PACKAGE_NAME",
+            "at": ".github/workflows/npm-publish.yml:182"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "--filter",
+        "tailwind-merge",
+        "--filter",
+        "@tailwind-merge/vite",
+        "--filter",
+        "@tailwind-merge/next",
+        "build"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/npm-publish.yml:28",
+      "has": "pnpm --filter tailwind-merge --filter @tailwind-merge/vite --filter @tailwind-merge/next build",
+      "what": "Builds the library and the two plugins for the development publication; the library goes first, in the order of the dependencies.",
+      "in_daodan": "not measured",
+      "targets": [
+        "tailwind-merge",
+        "@tailwind-merge/vite",
+        "@tailwind-merge/next"
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "--filter",
+        "tailwind-merge",
+        "--filter",
+        "@tailwind-merge/vite",
+        "--filter",
+        "@tailwind-merge/next",
+        "test:exports"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/npm-publish.yml:29",
+      "has": "pnpm --filter tailwind-merge --filter @tailwind-merge/vite --filter @tailwind-merge/next test:exports",
+      "what": "Checks the built exports of the library and the packed plugins before the development publication.",
+      "in_daodan": "not measured",
+      "runner": "Node packed-package checks",
+      "scope": "integration",
+      "targets": [
+        "tailwind-merge",
+        "@tailwind-merge/vite",
+        "@tailwind-merge/next"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "--filter",
+            "tailwind-merge",
+            "--filter",
+            "@tailwind-merge/vite",
+            "--filter",
+            "@tailwind-merge/next",
+            "build"
+          ],
+          "declared_in": ".github/workflows/npm-publish.yml:28"
+        }
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "--filter",
+        "tailwind-merge",
+        "--filter",
+        "@tailwind-merge/next",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "agents/release-workflow.md:69",
+      "has": "pnpm --filter tailwind-merge --filter @tailwind-merge/next build",
+      "what": "Builds the library and the Next.js plugin before the first publication by hand.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "targets": [
+        "tailwind-merge",
+        "@tailwind-merge/next"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": "agents/release-workflow.md:68"
+        }
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "--filter",
+        "tailwind-merge",
+        "--filter",
+        "\"$PACKAGE_NAME\"",
+        "build"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/npm-publish.yml:142",
+      "has": "pnpm --filter tailwind-merge --filter \"$PACKAGE_NAME\" build",
+      "what": "Builds the library and the released package.",
+      "in_daodan": "not measured",
+      "shell": true,
+      "targets": [
+        "tailwind-merge",
+        "@tailwind-merge/vite",
+        "@tailwind-merge/next"
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "PACKAGE_NAME",
+            "at": ".github/workflows/npm-publish.yml:144"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "--filter",
+        "\"$PACKAGE_NAME\"",
+        "test:exports"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/npm-publish.yml:146",
+      "has": "pnpm --filter \"$PACKAGE_NAME\" test:exports",
+      "what": "Checks the published shape of the released package.",
+      "in_daodan": "not measured",
+      "shell": true,
+      "runner": "Node packed-package checks",
+      "scope": "integration",
+      "targets": [
+        "tailwind-merge",
+        "@tailwind-merge/vite",
+        "@tailwind-merge/next"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "--filter",
+            "tailwind-merge",
+            "--filter",
+            "\"$PACKAGE_NAME\"",
+            "build"
+          ],
+          "declared_in": ".github/workflows/npm-publish.yml:142"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "PACKAGE_NAME",
+            "at": ".github/workflows/npm-publish.yml:148"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "--filter",
+        "\"$PACKAGE_NAME\"",
+        "test:library-release"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/npm-publish.yml:151",
+      "has": "pnpm --filter \"$PACKAGE_NAME\" test:library-release",
+      "what": "Downloads from npm the lowest tailwind-merge release the plugin accepts and checks that it exports every internal name the bundled sources import.",
+      "in_daodan": "not measured",
+      "shell": true,
+      "runner": "node",
+      "scope": "integration",
+      "targets": [
+        "@tailwind-merge/vite",
+        "@tailwind-merge/next"
+      ],
+      "note": "Only for a release of a @tailwind-merge/ package (.github/workflows/npm-publish.yml:150).",
+      "needs": {
+        "env": [
+          {
+            "name": "PACKAGE_NAME",
+            "at": ".github/workflows/npm-publish.yml:153"
+          }
+        ],
+        "services": [
+          {
+            "name": "npm registry (registry.npmjs.org)",
+            "at": "scripts/check-library-release.mjs:18"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "tests",
+      "unit": "@tailwind-merge/vite",
+      "root": "packages/vite",
+      "argv": [
+        "pnpm",
+        "run",
+        "test:library-release"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/vite/package.json:52",
+      "has": "\"test:library-release\": \"node ../../scripts/check-library-release.mjs --sources ../configurator/src ../plugin-core/src src\"",
+      "what": "Downloads from npm the lowest tailwind-merge release the plugin accepts and checks that it exports every internal name the bundled sources import.",
+      "in_daodan": "not measured",
+      "runner": "node",
+      "scope": "integration",
+      "configured_in": "scripts/check-library-release.mjs:1",
+      "needs": {
+        "services": [
+          {
+            "name": "npm registry (registry.npmjs.org)",
+            "at": "scripts/check-library-release.mjs:18"
+          }
+        ]
+      },
+      "note": "--library-version checks a given release instead of the lowest one.",
+      "also_in": [
+        "agents/release-workflow.md:50"
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": "@tailwind-merge/next",
+      "root": "packages/next",
+      "argv": [
+        "pnpm",
+        "run",
+        "test:library-release"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/next/package.json:45",
+      "has": "\"test:library-release\": \"node ../../scripts/check-library-release.mjs --sources ../configurator/src ../plugin-core/src src\"",
+      "what": "Downloads from npm the lowest tailwind-merge release the plugin accepts and checks that it exports every internal name the bundled sources import.",
+      "in_daodan": "not measured",
+      "runner": "node",
+      "scope": "integration",
+      "configured_in": "scripts/check-library-release.mjs:1",
+      "needs": {
+        "services": [
+          {
+            "name": "npm registry (registry.npmjs.org)",
+            "at": "scripts/check-library-release.mjs:18"
+          }
+        ]
+      },
+      "note": "--library-version checks a given release instead of the lowest one."
+    },
+    {
+      "kind": "tests",
+      "unit": "tailwind-merge",
+      "root": "packages/tailwind-merge",
+      "argv": [
+        "pnpm",
+        "run",
+        "bench"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/tailwind-merge/package.json:61",
+      "has": "\"bench\": \"vitest bench --no-watch\"",
+      "what": "Runs the Vitest benchmark of twMerge: time and memory per class list.",
+      "in_daodan": "not measured",
+      "runner": "vitest bench",
+      "scope": "unit",
+      "configured_in": "packages/tailwind-merge/vitest.config.mts:11",
+      "also_in": [
+        "agents/tailwind-merge-internals.md:90"
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": "tailwind-merge",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "--filter",
+        "tailwind-merge",
+        "bench"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/benchmark.yml:31",
+      "has": "pnpm --filter tailwind-merge bench",
+      "what": "Runs the benchmark through the CodSpeed action, which measures it in simulation mode and uploads the results to CodSpeed without a token.",
+      "in_daodan": "not measured",
+      "runner": "vitest bench",
+      "scope": "unit",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "CodSpeedHQ/action@78102a468f96d8e0ccb92d0ec49425753fc42062",
+        "job": "benchmark",
+        "step": 5
+      },
+      "configured_in": "packages/tailwind-merge/vitest.config.mts:8",
+      "needs": {
+        "services": [
+          {
+            "name": "CodSpeed",
+            "at": ".github/workflows/benchmark.yml:27"
+          }
+        ],
+        "env": [
+          {
+            "name": "CI",
+            "at": "packages/tailwind-merge/vitest.config.mts:8"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "tests",
+      "unit": "@tailwind-merge/configurator",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "--project",
+        "@tailwind-merge/configurator",
+        "packages/configurator/tests/real-world.test.ts",
+        "-t",
+        "supabase",
+        "--coverage",
+        "--reporter=verbose"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "agents/configurator-performance.md:48",
+      "has": "pnpm exec vitest run --project @tailwind-merge/configurator packages/configurator/tests/real-world.test.ts -t supabase --coverage --reporter=verbose",
+      "what": "Runs only the Supabase real-world theme test with coverage, to reproduce the slow CI run the page describes.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "runner": "vitest",
+      "scope": "unit"
+    },
+    {
+      "kind": "tests",
+      "unit": "@tailwind-merge/configurator",
+      "root": "packages/configurator",
+      "argv": [
+        "pnpm",
+        "vitest",
+        "run",
+        "--reporter=json",
+        "--outputFile=<file>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "agents/configurator-performance.md:52",
+      "has": "pnpm vitest run --reporter=json --outputFile=<file>",
+      "what": "Runs the suite and writes the duration of every test file to a JSON file, to find the slow ones.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "runner": "vitest",
+      "scope": "unit",
+      "note": "The page runs it in packages/configurator and in packages/vite. <file> is a placeholder of the page."
+    },
+    {
+      "kind": "starts",
+      "unit": "@tailwind-merge/configurator",
+      "root": ".",
+      "argv": [
+        "node",
+        "packages/configurator/src/cli.ts",
+        "--input",
+        "/path/to/app/src/app.css",
+        "--output",
+        "/path/to/app/tw-merge.generated.ts"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/configurator/docs/cli.md:6",
+      "has": "node packages/configurator/src/cli.ts",
+      "what": "Generates a tailwind-merge module from a Tailwind CSS v4 entrypoint and exits.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "also_in": [
+        "packages/configurator/docs/getting-started.md:22"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": "packages/configurator/docs/getting-started.md:19"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "--filter",
+            "tailwind-merge",
+            "build"
+          ],
+          "declared_in": "packages/configurator/docs/getting-started.md:20"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.18.0",
+            "at": "package.json:27"
+          }
+        ]
+      },
+      "note": "The package has no bin and is not published: Node runs the TypeScript file. The two paths are placeholders of the page."
+    },
+    {
+      "kind": "starts",
+      "unit": "@tailwind-merge/configurator",
+      "root": ".",
+      "argv": [
+        "node",
+        "packages/configurator/src/cli.ts",
+        "--input",
+        "/path/to/app/src/app.css",
+        "--output",
+        "/path/to/app/tw-merge.generated.ts",
+        "--encoding",
+        "exact",
+        "--check"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/configurator/docs/cli.md:25",
+      "has": "node packages/configurator/src/cli.ts",
+      "what": "Compares the generated module with a new generation and exits with code 1 when it is missing or different; it writes nothing.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": "packages/configurator/docs/getting-started.md:19"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "--filter",
+            "tailwind-merge",
+            "build"
+          ],
+          "declared_in": "packages/configurator/docs/getting-started.md:20"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.18.0",
+            "at": "package.json:27"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "unit": "@tailwind-merge/configurator",
+      "root": ".",
+      "argv": [
+        "node",
+        "packages/configurator/src/cli.ts",
+        "--input",
+        "/path/to/app/src/app.css",
+        "--output",
+        "/path/to/app/tw-merge.generated.mjs",
+        "--prune",
+        "/path/to/app"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/configurator/docs/cli.md:39",
+      "has": "node packages/configurator/src/cli.ts",
+      "what": "Generates a JavaScript module that keeps only the configuration reached by the classes found in the sources of the application.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": "packages/configurator/docs/getting-started.md:19"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "--filter",
+            "tailwind-merge",
+            "build"
+          ],
+          "declared_in": "packages/configurator/docs/getting-started.md:20"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.18.0",
+            "at": "package.json:27"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "unit": "@tailwind-merge/configurator",
+      "root": "packages/configurator",
+      "argv": [
+        "node",
+        "scripts/explain.mts",
+        "<entrypoint.css>",
+        "\"<class list>\""
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "agents/configurator.md:111",
+      "has": "node scripts/explain.mts <entrypoint.css>",
+      "what": "Development inspector: prints what each class compiles to, its generated and default class groups, both merge results and what the CSS of Tailwind says.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "documented_in": "packages/configurator/scripts/explain.mts:14",
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.18.0",
+            "at": "package.json:27"
+          }
+        ]
+      },
+      "note": "--encoding exact changes the encoding. It attaches no debugger."
+    },
+    {
+      "kind": "starts",
+      "unit": "metrics-report-action",
+      "root": ".github/actions/metrics-report",
+      "argv": [
+        "pnpm",
+        "run",
+        "start"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/metrics-report/package.json:7",
+      "has": "\"start\": \"node src/main.mjs\"",
+      "what": "Runs the metrics report action by hand.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.18.0",
+            "at": "package.json:27"
+          }
+        ],
+        "env": [
+          {
+            "name": "INPUT_COMMENT-BODY-PATH",
+            "at": ".github/actions/metrics-report/src/main.mjs:40"
+          }
+        ]
+      },
+      "note": "It stops unless the event of the run is a pull request (.github/actions/metrics-report/src/main.mjs:19)."
+    },
+    {
+      "kind": "starts",
+      "unit": "metrics-report-action",
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/metrics-report.yml:22",
+      "has": "uses: ./.github/actions/metrics-report",
+      "what": "Builds the library at the pull request and at its base branch, measures both bundles and writes the comparison to a Markdown file kept as an artifact.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "./.github/actions/metrics-report",
+        "job": "generate-report",
+        "step": 5
+      },
+      "configured_in": ".github/actions/metrics-report/action.yml:10",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/metrics-report.yml:21"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js 24",
+            "at": ".github/actions/metrics-report/action.yml:9"
+          }
+        ],
+        "env": [
+          {
+            "name": "INPUT_COMMENT-BODY-PATH",
+            "at": ".github/workflows/metrics-report.yml:24"
+          }
+        ]
+      },
+      "note": "The action checks the base branch out in place with git fetch and git checkout --force (.github/actions/metrics-report/src/utils/git.mjs:12 and :20)."
+    },
+    {
+      "kind": "starts",
+      "unit": "metrics-report-action",
+      "root": ".",
+      "argv": [
+        "node",
+        ".github/actions/metrics-report/src/post-comment.mjs"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/metrics-report.yml:74",
+      "has": "node .github/actions/metrics-report/src/post-comment.mjs",
+      "what": "Creates or updates the comment with the metrics report on the pull request through the GitHub API.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js 26.13.1",
+            "at": ".github/workflows/metrics-report.yml:63"
+          }
+        ],
+        "env": [
+          {
+            "name": "COMMENT_BODY_PATH",
+            "at": ".github/workflows/metrics-report.yml:71"
+          },
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/metrics-report.yml:72"
+          },
+          {
+            "name": "PR_NUMBER",
+            "at": ".github/workflows/metrics-report.yml:73"
+          },
+          {
+            "name": "GITHUB_REPOSITORY",
+            "at": ".github/actions/metrics-report/src/post-comment.mjs:38"
+          }
+        ],
+        "services": [
+          {
+            "name": "GitHub API",
+            "at": ".github/actions/metrics-report/src/post-comment.mjs:113"
+          }
+        ]
+      },
+      "note": "Only for a pull request of the repository itself, from the code of the base commit (.github/workflows/metrics-report.yml:47)."
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/comment-released-prs-and-issues.yml:65",
+      "has": "uses: ./.github/actions/release-commenter",
+      "what": "Comments on the pull requests and issues a release contains, after a GitHub release, after a development publication from main, or by hand.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "./.github/actions/release-commenter",
+        "job": "release",
+        "step": 3
+      },
+      "configured_in": ".github/actions/release-commenter/action.yml:39",
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js 24",
+            "at": ".github/actions/release-commenter/action.yml:38"
+          }
+        ],
+        "env": [
+          {
+            "name": "INPUT_GITHUB-TOKEN",
+            "at": ".github/workflows/comment-released-prs-and-issues.yml:67"
+          },
+          {
+            "name": "INPUT_HEAD-TAG",
+            "at": ".github/workflows/comment-released-prs-and-issues.yml:70"
+          }
+        ],
+        "services": [
+          {
+            "name": "GitHub API",
+            "at": ".github/actions/release-commenter/index.js:16"
+          },
+          {
+            "name": "npm registry (registry.npmjs.org)",
+            "at": ".github/actions/release-commenter/index.js:12"
+          }
+        ]
+      },
+      "note": "The action has only an action.yml, without a package manifest."
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gh",
+        "workflow",
+        "run",
+        "comment-released-prs-and-issues.yml",
+        "-f",
+        "head_tag=tailwind-merge@3.4.1",
+        "-f",
+        "dry_run=true"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "agents/release-workflow.md:114",
+      "has": "gh workflow run comment-released-prs-and-issues.yml",
+      "what": "Starts the release comment workflow by hand on one tag, without posting comments.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "gh",
+            "at": "agents/release-workflow.md:114"
+          }
+        ],
+        "services": [
+          {
+            "name": "GitHub Actions",
+            "at": ".github/workflows/comment-released-prs-and-issues.yml:10"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "maintains",
+      "unit": "tailwind-merge",
+      "root": "packages/tailwind-merge",
+      "argv": [
+        "pnpm",
+        "run",
+        "release"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/tailwind-merge/package.json:68",
+      "has": "\"release\": \"pnpm version --tag-version-prefix=tailwind-merge@ --message=tailwind-merge@%s\"",
+      "what": "Bumps the version of tailwind-merge and creates the release commit and the tag tailwind-merge@<version>.",
+      "in_daodan": "not measured",
+      "documented_in": "agents/release-workflow.md:130",
+      "note": "Given a version, patch, minor or major. It pulls and pushes only when DANYS_MACHINE is set, in preversion and postversion.",
+      "needs": {
+        "env": [
+          {
+            "name": "DANYS_MACHINE",
+            "at": "packages/tailwind-merge/package.json:69"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "maintains",
+      "unit": "@tailwind-merge/vite",
+      "root": "packages/vite",
+      "argv": [
+        "pnpm",
+        "run",
+        "release"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/vite/package.json:53",
+      "has": "\"release\": \"pnpm version --tag-version-prefix=@tailwind-merge/vite@ --message=@tailwind-merge/vite@%s\"",
+      "what": "Bumps the version of @tailwind-merge/vite and creates the release commit and the tag @tailwind-merge/vite@<version>.",
+      "in_daodan": "not measured",
+      "documented_in": "agents/release-workflow.md:130",
+      "note": "Given a version, patch, minor or major. No script pushes the commit and the tag."
+    },
+    {
+      "kind": "maintains",
+      "unit": "@tailwind-merge/next",
+      "root": "packages/next",
+      "argv": [
+        "pnpm",
+        "run",
+        "release"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/next/package.json:46",
+      "has": "\"release\": \"pnpm version --tag-version-prefix=@tailwind-merge/next@ --message=@tailwind-merge/next@%s\"",
+      "what": "Bumps the version of @tailwind-merge/next and creates the release commit and the tag @tailwind-merge/next@<version>.",
+      "in_daodan": "not measured",
+      "documented_in": "agents/release-workflow.md:130",
+      "note": "Given a version, patch, minor or major. No script pushes the commit and the tag."
+    },
+    {
+      "kind": "maintains",
+      "unit": "tailwind-merge",
+      "root": "packages/tailwind-merge",
+      "argv": [
+        "pnpm",
+        "run",
+        "version"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/tailwind-merge/package.json:70",
+      "has": "\"version\": \"node ../../scripts/update-pinned-links.mjs && zx scripts/update-readme.mjs\"",
+      "what": "Points the links pinned to the previous tag at the new one and generates the README files from docs/README.md. pnpm version runs it before the release commit.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@tailwind-merge/vite",
+      "root": "packages/vite",
+      "argv": [
+        "pnpm",
+        "run",
+        "version"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/vite/package.json:54",
+      "has": "\"version\": \"node ../../scripts/update-pinned-links.mjs && node ../../scripts/pin-readme-links.mjs\"",
+      "what": "Points the links pinned to the previous tag at the new one and pins the relative links of the README to it. pnpm version runs it before the release commit.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@tailwind-merge/next",
+      "root": "packages/next",
+      "argv": [
+        "pnpm",
+        "run",
+        "version"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/next/package.json:47",
+      "has": "\"version\": \"node ../../scripts/update-pinned-links.mjs && node ../../scripts/pin-readme-links.mjs\"",
+      "what": "Points the links pinned to the previous tag at the new one and pins the relative links of the README to it. pnpm version runs it before the release commit.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "tailwind-merge",
+      "root": "packages/tailwind-merge",
+      "argv": [
+        "pnpm",
+        "run",
+        "preversion"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/tailwind-merge/package.json:69",
+      "has": "git checkout main && git pull",
+      "what": "Updates main before the version bump, only when DANYS_MACHINE is set.",
+      "in_daodan": "not measured",
+      "needs": {
+        "env": [
+          {
+            "name": "DANYS_MACHINE",
+            "at": "packages/tailwind-merge/package.json:69"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "maintains",
+      "unit": "tailwind-merge",
+      "root": "packages/tailwind-merge",
+      "argv": [
+        "pnpm",
+        "run",
+        "postversion"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/tailwind-merge/package.json:71",
+      "has": "git push --follow-tags",
+      "what": "Pushes the release commit and its tag and opens the releases page, only when DANYS_MACHINE is set.",
+      "in_daodan": "not measured",
+      "needs": {
+        "env": [
+          {
+            "name": "DANYS_MACHINE",
+            "at": "packages/tailwind-merge/package.json:71"
+          }
+        ]
+      },
+      "note": "The push to main starts the publication of the development builds on npm. npm receives the release itself later, when a person publishes the GitHub release."
+    },
+    {
+      "kind": "prepares",
+      "unit": "tailwind-merge",
+      "root": "packages/tailwind-merge",
+      "argv": [
+        "node",
+        "../../scripts/stamp-dev-version.mjs"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/npm-publish.yml:85",
+      "has": "(cd packages/tailwind-merge && node ../../scripts/stamp-dev-version.mjs)",
+      "what": "Writes the version <version>-dev.<commit> in the manifest of tailwind-merge and pins its README links to the commit.",
+      "in_daodan": "not measured",
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_SHA",
+            "at": "scripts/stamp-dev-version.mjs:71"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "@tailwind-merge/vite",
+      "root": "packages/vite",
+      "argv": [
+        "node",
+        "../../scripts/stamp-dev-version.mjs"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/npm-publish.yml:86",
+      "has": "(cd packages/vite && node ../../scripts/stamp-dev-version.mjs)",
+      "what": "Writes the version <version>-dev.<commit> in the manifest of @tailwind-merge/vite, pins its tailwind-merge dependency to the same commit, and pins its README links to the commit.",
+      "in_daodan": "not measured",
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_SHA",
+            "at": "scripts/stamp-dev-version.mjs:71"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "@tailwind-merge/next",
+      "root": "packages/next",
+      "argv": [
+        "node",
+        "../../scripts/stamp-dev-version.mjs"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/npm-publish.yml:87",
+      "has": "(cd packages/next && node ../../scripts/stamp-dev-version.mjs)",
+      "what": "Writes the version <version>-dev.<commit> in the manifest of @tailwind-merge/next, pins its tailwind-merge dependency to the same commit, and pins its README links to the commit.",
+      "in_daodan": "not measured",
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_SHA",
+            "at": "scripts/stamp-dev-version.mjs:71"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "@tailwind-merge/next",
+      "root": "packages/next",
+      "argv": [
+        "node",
+        "../../scripts/stamp-dev-version.mjs",
+        "--check-registry"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "agents/release-workflow.md:72",
+      "has": "node ../../scripts/stamp-dev-version.mjs --check-registry",
+      "what": "Stamps the development version for a publication by hand and checks that the library build of the same commit is on npm.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "needs": {
+        "services": [
+          {
+            "name": "npm registry (registry.npmjs.org)",
+            "at": "scripts/stamp-dev-version.mjs:21"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "@tailwind-merge/next",
+      "root": ".",
+      "argv": [
+        "npx",
+        "npm@latest",
+        "trust",
+        "github",
+        "@tailwind-merge/next",
+        "--file",
+        "npm-publish.yml",
+        "--repo",
+        "dcastil/tailwind-merge",
+        "--allow-publish"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "agents/release-workflow.md:77",
+      "has": "npx npm@latest trust github @tailwind-merge/next --file npm-publish.yml --repo dcastil/tailwind-merge --allow-publish",
+      "what": "Registers npm-publish.yml as the trusted publisher of the package on npm, once, after the first publication by hand.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "npm 11.15 or newer",
+            "at": "agents/release-workflow.md:77"
+          }
+        ],
+        "services": [
+          {
+            "name": "npm registry",
+            "at": "agents/release-workflow.md:77"
+          }
+        ]
+      },
+      "note": "The npm access page of the package is the alternative."
+    },
+    {
+      "kind": "deploys",
+      "unit": "tailwind-merge",
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/draft-release.yml:19",
+      "has": "release-drafter/release-drafter@c2e2804cc59f45f57076a99af580d0fedb697927",
+      "what": "Keeps the draft of the next GitHub release of tailwind-merge up to date at every push to main; a person publishes it, which starts the publication on npm.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "release-drafter/release-drafter@c2e2804cc59f45f57076a99af580d0fedb697927",
+        "job": "update_release_draft_tailwind_merge",
+        "step": 1,
+        "conditional": true
+      },
+      "configured_in": ".github/release-drafter-tailwind-merge.yml:2",
+      "needs": {
+        "services": [
+          {
+            "name": "GitHub Releases",
+            "at": ".github/workflows/draft-release.yml:19"
+          }
+        ]
+      },
+      "note": "The action receives the token of the run as an input (.github/workflows/draft-release.yml:22)."
+    },
+    {
+      "kind": "deploys",
+      "unit": "@tailwind-merge/vite",
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/draft-release.yml:32",
+      "has": "release-drafter/release-drafter@c2e2804cc59f45f57076a99af580d0fedb697927",
+      "what": "Keeps the draft of the next GitHub release of @tailwind-merge/vite up to date at every push to main; a person publishes it, which starts the publication on npm.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "release-drafter/release-drafter@c2e2804cc59f45f57076a99af580d0fedb697927",
+        "job": "update_release_draft_vite",
+        "step": 1,
+        "conditional": true
+      },
+      "configured_in": ".github/release-drafter-vite.yml:2",
+      "needs": {
+        "services": [
+          {
+            "name": "GitHub Releases",
+            "at": ".github/workflows/draft-release.yml:32"
+          }
+        ]
+      },
+      "note": "The action receives the token of the run as an input (.github/workflows/draft-release.yml:35)."
+    },
+    {
+      "kind": "deploys",
+      "unit": "@tailwind-merge/next",
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/draft-release.yml:45",
+      "has": "release-drafter/release-drafter@c2e2804cc59f45f57076a99af580d0fedb697927",
+      "what": "Keeps the draft of the next GitHub release of @tailwind-merge/next up to date at every push to main; a person publishes it, which starts the publication on npm.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "release-drafter/release-drafter@c2e2804cc59f45f57076a99af580d0fedb697927",
+        "job": "update_release_draft_next",
+        "step": 1,
+        "conditional": true
+      },
+      "configured_in": ".github/release-drafter-next.yml:2",
+      "needs": {
+        "services": [
+          {
+            "name": "GitHub Releases",
+            "at": ".github/workflows/draft-release.yml:45"
+          }
+        ]
+      },
+      "note": "The action receives the token of the run as an input (.github/workflows/draft-release.yml:48)."
+    },
+    {
+      "kind": "checks",
+      "unit": "tailwind-merge-monorepo",
+      "root": ".",
+      "argv": [
+        "eslint",
+        "--max-warnings",
+        "0",
+        ".",
+        "&&",
+        "pnpm",
+        "--recursive",
+        "lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:8",
+      "has": "eslint --max-warnings 0 . && pnpm --recursive lint",
+      "also_in": [
+        ".github/workflows/test.yml:25",
+        ".github/workflows/npm-publish.yml:139",
+        "agents/tailwind-css-version-update.md:142"
+      ],
+      "what": "Lints the files of the root with ESLint, then runs the lint script of every package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "tailwind-merge-monorepo",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "--recursive",
+        "test:types"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:11",
+      "has": "pnpm --recursive test:types",
+      "also_in": [
+        ".github/workflows/test.yml:26"
+      ],
+      "what": "Runs the type check of every package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@tailwind-merge/configurator",
+      "root": "packages/configurator",
+      "argv": [
+        "eslint",
+        "--max-warnings",
+        "0",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/configurator/package.json:13",
+      "has": "eslint --max-warnings 0 .",
+      "what": "Lints the package with ESLint; a warning fails it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@tailwind-merge/next",
+      "root": "packages/next",
+      "argv": [
+        "eslint",
+        "--max-warnings",
+        "0",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/next/package.json:40",
+      "has": "eslint --max-warnings 0 .",
+      "what": "Lints the package with ESLint; a warning fails it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@tailwind-merge/plugin-core",
+      "root": "packages/plugin-core",
+      "argv": [
+        "eslint",
+        "--max-warnings",
+        "0",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/plugin-core/package.json:13",
+      "has": "eslint --max-warnings 0 .",
+      "what": "Lints the package with ESLint; a warning fails it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@tailwind-merge/vite",
+      "root": "packages/vite",
+      "argv": [
+        "eslint",
+        "--max-warnings",
+        "0",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/vite/package.json:47",
+      "has": "eslint --max-warnings 0 .",
+      "what": "Lints the package with ESLint; a warning fails it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "tailwind-merge",
+      "root": "packages/tailwind-merge",
+      "argv": [
+        "eslint",
+        "--max-warnings",
+        "0",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/tailwind-merge/package.json:67",
+      "has": "eslint --max-warnings 0 .",
+      "what": "Lints the package with ESLint; a warning fails it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "tailwind-merge-monorepo",
+      "root": ".",
+      "argv": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "agents/tailwind-css-version-update.md:145",
+      "has": "git diff --check",
+      "from_docs": true,
+      "what": "Looks for spaces at the ends of lines and conflict marks in the changes not yet committed.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "tailwind-merge",
+      "root": "packages/tailwind-merge",
+      "argv": [
+        "tsc",
+        "--noEmit",
+        "&&",
+        "tsc",
+        "--noEmit",
+        "--project",
+        "tests/tsconfig.json"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/tailwind-merge/package.json:65",
+      "has": "tsc --noEmit && tsc --noEmit --project tests/tsconfig.json",
+      "what": "Checks the types of the sources and of the tests.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "tailwind-merge",
+      "root": "packages/tailwind-merge",
+      "argv": [
+        "node",
+        "node_modules/typescript-compat/bin/tsc",
+        "--project",
+        "scripts/typescript-compatibility/tsconfig.json"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/tailwind-merge/package.json:66",
+      "has": "node node_modules/typescript-compat/bin/tsc --project scripts/typescript-compatibility/tsconfig.json",
+      "what": "Checks that the built type declarations work with TypeScript 3.8, the oldest version a user of the package may have.",
+      "in_daodan": "not measured",
+      "note": "It is also the last part of test:exports."
+    },
+    {
+      "kind": "checks",
+      "unit": "tailwind-merge",
+      "root": "packages/tailwind-merge",
+      "argv": [
+        "pnpm",
+        "tsc",
+        "--noEmit",
+        "-p",
+        "tests/tsconfig.json",
+        "--moduleResolution",
+        "bundler"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "agents/tailwind-css-version-update.md:121",
+      "has": "pnpm tsc --noEmit -p tests/tsconfig.json --moduleResolution bundler",
+      "from_docs": true,
+      "what": "Checks the types of the tests with the module resolution of a bundler, after a change of the public types.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "tailwind-merge",
+      "root": "packages/tailwind-merge",
+      "argv": [
+        "pnpm",
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "agents/tailwind-css-version-update.md:143",
+      "has": "pnpm tsc --noEmit",
+      "from_docs": true,
+      "what": "Checks the types of the sources of the library.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@tailwind-merge/configurator",
+      "root": "packages/configurator",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/configurator/package.json:16",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@tailwind-merge/next",
+      "root": "packages/next",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/next/package.json:43",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@tailwind-merge/plugin-core",
+      "root": "packages/plugin-core",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/plugin-core/package.json:16",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@tailwind-merge/vite",
+      "root": "packages/vite",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/vite/package.json:50",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "github/codeql-action/analyze@v4"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/codeql-analysis.yml:41",
+      "has": "github/codeql-action/analyze@v4",
+      "also_in": [
+        ".github/workflows/codeql-analysis.yml:61"
+      ],
+      "what": "Looks for security problems in the JavaScript code and, in a second job, in the GitHub workflows with CodeQL.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gh",
+        "issue",
+        "edit",
+        "$ISSUE_NUMBER",
+        "--repo",
+        "$REPO_OWNER/$REPO_NAME",
+        "--add-label",
+        "$LABEL_NAME"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/label.yml:31",
+      "has": "gh issue edit \"$ISSUE_NUMBER\" --repo \"$REPO_OWNER/$REPO_NAME\" --add-label \"$LABEL_NAME\"",
+      "also_in": [
+        ".github/workflows/label.yml:37",
+        ".github/workflows/label.yml:51"
+      ],
+      "what": "Puts the label context-v3 on every new issue, pull request and discussion.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "release-drafter/release-drafter/autolabeler@c2e2804cc59f45f57076a99af580d0fedb697927"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/draft-release.yml:58",
+      "has": "release-drafter/release-drafter/autolabeler@c2e2804cc59f45f57076a99af580d0fedb697927",
+      "what": "Labels the pull requests by the rules of the release drafter.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gh",
+        "release",
+        "view",
+        "<tag>",
+        "--json",
+        "tagName,name,isDraft,body,url,createdAt,targetCommitish"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "agents/release-workflow.md:135",
+      "has": "gh release view <tag> --json tagName,name,isDraft,body,url,createdAt,targetCommitish",
+      "from_docs": true,
+      "what": "Reads the draft of a release, for the person who writes the changelog.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gh",
+        "api",
+        "graphql",
+        "-f",
+        "query=query($login:String!){ user(login:$login){ sponsorshipsAsMaintainer(first:100, activeOnly:true, includePrivate:false, orderBy:{field:CREATED_AT, direction:ASC}){ nodes{ sponsorEntity{ ... on User{ login } ... on Organization{ login } } } } } }",
+        "-F",
+        "login=dcastil"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "agents/release-workflow.md:141",
+      "has": "gh api graphql -f query='query($login:String!){ user(login:$login){ sponsorshipsAsMaintainer(first:100, activeOnly:true, includePrivate:false, orderBy:{field:CREATED_AT, direction:ASC}){ nodes{ sponsorEntity{ ... on User{ login } ... on Organization{ login } } } } } }' -F login=dcastil",
+      "from_docs": true,
+      "also_in": [
+        "agents/release-workflow.md:147"
+      ],
+      "what": "Reads the list of the active GitHub sponsors for the changelog; a second query tells whether some of them are private.",
       "in_daodan": "not measured"
     }
   ],
-  "environment": [],
-  "logins": [],
-  "gaps": []
+  "environment": [
+    {
+      "name": "CI",
+      "secret": false,
+      "required": false,
+      "units": [
+        "tailwind-merge"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "packages/tailwind-merge/vitest.config.mts:8",
+      "default_in": null,
+      "set_in": [],
+      "what": "Adds the CodSpeed plugin to Vitest; benchmark results are then not printed. The CI runner sets it."
+    },
+    {
+      "name": "NODE_PATH",
+      "secret": false,
+      "required": false,
+      "units": [
+        "@tailwind-merge/configurator"
+      ],
+      "used_for": [
+        "starts",
+        "builds"
+      ],
+      "read_in": "packages/configurator/src/resolvers.ts:167",
+      "default_in": null,
+      "set_in": [],
+      "what": "Extra module folders where the generator looks for imported stylesheets, as Tailwind does. The two plugins contain the same code."
+    },
+    {
+      "name": "DANYS_MACHINE",
+      "secret": false,
+      "required": false,
+      "units": [
+        "tailwind-merge"
+      ],
+      "used_for": [
+        "prepares",
+        "release"
+      ],
+      "read_in": [
+        "packages/tailwind-merge/package.json:69",
+        "packages/tailwind-merge/package.json:71"
+      ],
+      "default_in": null,
+      "set_in": [],
+      "what": "When it is set, on the maintainer's computer, a release pulls main first and pushes the commit and the tag at the end."
+    },
+    {
+      "name": "TWM_OPTIONS",
+      "secret": false,
+      "required": false,
+      "units": [
+        "@tailwind-merge/next"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "packages/next/tests/fixtures/app/next.config.mjs:4",
+        "packages/next/tests/fixtures/pages/next.config.mjs:4",
+        "packages/next/tests/fixtures/no-tailwind/next.config.mjs:4"
+      ],
+      "default_in": "packages/next/tests/fixtures/app/next.config.mjs:4",
+      "set_in": [
+        {
+          "where": "test",
+          "at": "packages/next/tests/helpers.ts:185",
+          "how": "variable"
+        }
+      ],
+      "what": "Options of the plugin as JSON for the fixture applications; without it they use no options."
+    },
+    {
+      "name": "NODE_ENV",
+      "secret": false,
+      "required": false,
+      "units": [
+        "@tailwind-merge/next"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "packages/next/tests/helpers.ts:184",
+        "packages/next/scripts/test-packed-package.mjs:321"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "test",
+          "at": "packages/next/tests/helpers.ts:184",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "packages/next/scripts/test-packed-package.mjs:321",
+          "how": "literal"
+        }
+      ],
+      "what": "Given to the Next.js processes the tests start: development for next dev, production for next build. Next.js reads it, no file of the project does."
+    },
+    {
+      "name": "NEXT_TELEMETRY_DISABLED",
+      "secret": false,
+      "required": false,
+      "units": [
+        "@tailwind-merge/next"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": null,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "test",
+          "at": "packages/next/tests/helpers.ts:186",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "packages/next/scripts/test-packed-package.mjs:321",
+          "how": "literal"
+        }
+      ],
+      "what": "Turns the telemetry of Next.js off in the processes the tests start. Next.js reads it, no file of the project does."
+    },
+    {
+      "name": "GITHUB_SHA",
+      "secret": false,
+      "required": false,
+      "units": [
+        "tailwind-merge",
+        "@tailwind-merge/vite",
+        "@tailwind-merge/next"
+      ],
+      "used_for": [
+        "prepares",
+        "release"
+      ],
+      "read_in": "scripts/stamp-dev-version.mjs:71",
+      "default_in": "scripts/stamp-dev-version.mjs:72",
+      "set_in": [],
+      "what": "Commit written in the development version; the CI runner sets it, and without it the script asks git for HEAD."
+    },
+    {
+      "name": "RELEASE_TAG",
+      "secret": false,
+      "required": true,
+      "units": [
+        "tailwind-merge",
+        "@tailwind-merge/vite",
+        "@tailwind-merge/next"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/npm-publish.yml:109",
+        ".github/workflows/npm-publish.yml:123"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/npm-publish.yml:106",
+          "how": "reference"
+        }
+      ],
+      "what": "Tag of the published GitHub release: it chooses the package to publish."
+    },
+    {
+      "name": "PACKAGE_NAME",
+      "secret": false,
+      "required": true,
+      "units": [
+        "tailwind-merge",
+        "@tailwind-merge/vite",
+        "@tailwind-merge/next"
+      ],
+      "used_for": [
+        "builds",
+        "tests",
+        "prepares",
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/npm-publish.yml:142",
+        ".github/workflows/npm-publish.yml:146",
+        ".github/workflows/npm-publish.yml:151",
+        ".github/workflows/npm-publish.yml:180"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/npm-publish.yml:144",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/npm-publish.yml:148",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/npm-publish.yml:153",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/npm-publish.yml:182",
+          "how": "reference"
+        }
+      ],
+      "what": "Name of the released package, from the step that reads the tag."
+    },
+    {
+      "name": "GITHUB_TOKEN",
+      "secret": true,
+      "required": true,
+      "units": [
+        "metrics-report-action"
+      ],
+      "used_for": [
+        "starts",
+        "release"
+      ],
+      "read_in": [
+        ".github/actions/metrics-report/src/post-comment.mjs:37",
+        ".github/workflows/label.yml:31",
+        ".github/workflows/label.yml:37",
+        ".github/workflows/label.yml:43",
+        ".github/actions/release-commenter/index.js:228"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/metrics-report.yml:72",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/label.yml:21",
+          "how": "secret"
+        }
+      ],
+      "what": "Token of the workflow run. It writes the metrics comment and, through gh, the labels of new issues, pull requests and discussions; the release commenter uses it when its input is empty."
+    },
+    {
+      "name": "GH_TOKEN",
+      "secret": true,
+      "required": true,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": null,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/comment-released-prs-and-issues.yml:51",
+          "how": "secret"
+        }
+      ],
+      "what": "Token of the workflow run with which gh reads the library manifest of the published commit. gh itself reads the variable."
+    },
+    {
+      "name": "INPUT_GITHUB-TOKEN",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/actions/release-commenter/index.js:228",
+      "default_in": ".github/actions/release-commenter/action.yml:7",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/comment-released-prs-and-issues.yml:67",
+          "how": "secret"
+        }
+      ],
+      "what": "Input github-token of the release commenter: it reads releases, commits and pull requests and posts the comments."
+    },
+    {
+      "name": "INPUT_COMMENT-TEMPLATE",
+      "secret": false,
+      "required": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/actions/release-commenter/index.js:269",
+      "default_in": [
+        ".github/actions/release-commenter/action.yml:12",
+        ".github/actions/release-commenter/index.js:9"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/comment-released-prs-and-issues.yml:68",
+          "how": "literal"
+        }
+      ],
+      "what": "Text of the release comment."
+    },
+    {
+      "name": "INPUT_LABEL-TEMPLATE",
+      "secret": false,
+      "required": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/actions/release-commenter/index.js:270",
+      "default_in": null,
+      "set_in": [],
+      "what": "Labels the release commenter adds; the workflow gives none."
+    },
+    {
+      "name": "INPUT_SKIP-LABEL",
+      "secret": false,
+      "required": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/actions/release-commenter/index.js:271",
+      "default_in": ".github/actions/release-commenter/action.yml:19",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/comment-released-prs-and-issues.yml:69",
+          "how": "literal"
+        }
+      ],
+      "what": "Labels of the pull requests the release commenter leaves out."
+    },
+    {
+      "name": "INPUT_BASE-TAG",
+      "secret": false,
+      "required": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/actions/release-commenter/index.js:234",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/comment-released-prs-and-issues.yml:71",
+          "how": "reference"
+        }
+      ],
+      "what": "Tag the comparison starts from; when it is empty the action finds the previous one."
+    },
+    {
+      "name": "INPUT_HEAD-TAG",
+      "secret": false,
+      "required": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/actions/release-commenter/index.js:233",
+      "default_in": ".github/actions/release-commenter/index.js:238",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/comment-released-prs-and-issues.yml:70",
+          "how": "reference"
+        }
+      ],
+      "what": "Tag of the release to comment; when it is empty the action takes the tag of the release event."
+    },
+    {
+      "name": "INPUT_DRY-RUN",
+      "secret": false,
+      "required": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/actions/release-commenter/index.js:236",
+      "default_in": [
+        ".github/actions/release-commenter/action.yml:29",
+        ".github/actions/release-commenter/index.js:236"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/comment-released-prs-and-issues.yml:72",
+          "how": "reference"
+        }
+      ],
+      "what": "Writes the planned comments in the log without posting them."
+    },
+    {
+      "name": "INPUT_NPM-PACKAGE-NAME",
+      "secret": false,
+      "required": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/actions/release-commenter/index.js:235",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/comment-released-prs-and-issues.yml:73",
+          "how": "reference"
+        }
+      ],
+      "what": "npm package whose development versions are read; without it, the package of the tag."
+    },
+    {
+      "name": "INPUT_FALLBACK-PACKAGE-NAME",
+      "secret": false,
+      "required": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/actions/release-commenter/index.js:252",
+      "default_in": [
+        ".github/actions/release-commenter/action.yml:36",
+        ".github/actions/release-commenter/index.js:252"
+      ],
+      "set_in": [],
+      "what": "Package that owns the old tags without a package name."
+    },
+    {
+      "name": "NPM_REGISTRY_URL",
+      "secret": false,
+      "required": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/actions/release-commenter/index.js:12",
+      "default_in": ".github/actions/release-commenter/index.js:12",
+      "set_in": [],
+      "what": "Address of the npm registry the release commenter asks for published versions."
+    },
+    {
+      "name": "GITHUB_EVENT_PATH",
+      "secret": false,
+      "required": true,
+      "units": [
+        "metrics-report-action"
+      ],
+      "used_for": [
+        "starts",
+        "release"
+      ],
+      "read_in": [
+        ".github/actions/release-commenter/index.js:14",
+        ".github/actions/metrics-report/src/main.mjs:16"
+      ],
+      "default_in": null,
+      "set_in": [],
+      "what": "File with the event that started the run; the CI runner sets it. The release commenter stops without it, and the metrics report action reads the pull request from it through @actions/github."
+    },
+    {
+      "name": "GITHUB_REPOSITORY",
+      "secret": false,
+      "required": true,
+      "units": [
+        "metrics-report-action"
+      ],
+      "used_for": [
+        "starts",
+        "release"
+      ],
+      "read_in": [
+        ".github/actions/metrics-report/src/post-comment.mjs:38",
+        ".github/actions/release-commenter/index.js:15",
+        ".github/workflows/comment-released-prs-and-issues.yml:62",
+        ".github/actions/metrics-report/src/main.mjs:43"
+      ],
+      "default_in": null,
+      "set_in": [],
+      "what": "Owner and name of the repository; the CI runner sets it."
+    },
+    {
+      "name": "GITHUB_API_URL",
+      "secret": false,
+      "required": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/actions/release-commenter/index.js:16",
+      "default_in": ".github/actions/release-commenter/index.js:16",
+      "set_in": [],
+      "what": "Address of the GitHub REST API; the CI runner sets it."
+    },
+    {
+      "name": "GITHUB_GRAPHQL_URL",
+      "secret": false,
+      "required": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/actions/release-commenter/index.js:17",
+      "default_in": ".github/actions/release-commenter/index.js:17",
+      "set_in": [],
+      "what": "Address of the GitHub GraphQL API; the CI runner sets it."
+    },
+    {
+      "name": "GITHUB_SERVER_URL",
+      "secret": false,
+      "required": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/actions/release-commenter/index.js:18",
+      "default_in": ".github/actions/release-commenter/index.js:18",
+      "set_in": [],
+      "what": "Address of GitHub in the links of the comments; the CI runner sets it."
+    },
+    {
+      "name": "GITHUB_RUN_ID",
+      "secret": false,
+      "required": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/actions/release-commenter/index.js:19",
+      "default_in": ".github/actions/release-commenter/index.js:19",
+      "set_in": [],
+      "what": "Identifier of the workflow run; the CI runner sets it."
+    },
+    {
+      "name": "GITHUB_STEP_SUMMARY",
+      "secret": false,
+      "required": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/actions/release-commenter/index.js:943",
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".github/actions/release-commenter/index.test.mjs:34",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
+      "what": "File where the release commenter adds the addresses of its comments; the CI runner sets it."
+    },
+    {
+      "name": "GITHUB_OUTPUT",
+      "secret": false,
+      "required": true,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/npm-publish.yml:127",
+        ".github/workflows/npm-publish.yml:128",
+        ".github/workflows/comment-released-prs-and-issues.yml:64",
+        ".github/workflows/metrics-report.yml:39",
+        ".github/workflows/metrics-report.yml:41",
+        ".github/workflows/label.yml:47"
+      ],
+      "default_in": null,
+      "set_in": [],
+      "what": "File where workflow steps write their results; the CI runner sets it."
+    },
+    {
+      "name": "INPUT_COMMENT-BODY-PATH",
+      "secret": false,
+      "required": true,
+      "units": [
+        "metrics-report-action"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": ".github/actions/metrics-report/src/main.mjs:40",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/metrics-report.yml:24",
+          "how": "literal"
+        }
+      ],
+      "what": "File where the metrics report action writes the comment."
+    },
+    {
+      "name": "COMMENT_BODY_PATH",
+      "secret": false,
+      "required": true,
+      "units": [
+        "metrics-report-action"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": ".github/actions/metrics-report/src/post-comment.mjs:36",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/metrics-report.yml:71",
+          "how": "literal"
+        }
+      ],
+      "what": "File with the comment to post on the pull request."
+    },
+    {
+      "name": "PR_NUMBER",
+      "secret": false,
+      "required": true,
+      "units": [
+        "metrics-report-action"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": ".github/actions/metrics-report/src/post-comment.mjs:39",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/metrics-report.yml:73",
+          "how": "reference"
+        }
+      ],
+      "what": "Number of the pull request that receives the metrics comment."
+    },
+    {
+      "name": "BASE_SHA",
+      "secret": false,
+      "required": true,
+      "units": [
+        "metrics-report-action"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        ".github/workflows/metrics-report.yml:36",
+        ".github/workflows/metrics-report.yml:38"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/metrics-report.yml:34",
+          "how": "reference"
+        }
+      ],
+      "what": "Base commit of the pull request, where the workflow looks for the script that posts the comment."
+    },
+    {
+      "name": "HEAD_SHA",
+      "secret": false,
+      "required": true,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/comment-released-prs-and-issues.yml:54",
+        ".github/workflows/comment-released-prs-and-issues.yml:62",
+        ".github/workflows/comment-released-prs-and-issues.yml:64"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/comment-released-prs-and-issues.yml:52",
+          "how": "reference"
+        }
+      ],
+      "what": "Commit of the development publication that ended, from which the head tag is made."
+    },
+    {
+      "name": "REPO_OWNER",
+      "secret": false,
+      "required": true,
+      "units": [],
+      "used_for": [
+        "maintains"
+      ],
+      "read_in": [
+        ".github/workflows/label.yml:31",
+        ".github/workflows/label.yml:37",
+        ".github/workflows/label.yml:46"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/label.yml:22",
+          "how": "reference"
+        }
+      ],
+      "what": "Owner of the repository whose items receive the label."
+    },
+    {
+      "name": "REPO_NAME",
+      "secret": false,
+      "required": true,
+      "units": [],
+      "used_for": [
+        "maintains"
+      ],
+      "read_in": [
+        ".github/workflows/label.yml:31",
+        ".github/workflows/label.yml:37",
+        ".github/workflows/label.yml:46"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/label.yml:23",
+          "how": "reference"
+        }
+      ],
+      "what": "Name of the repository whose items receive the label."
+    },
+    {
+      "name": "LABEL_NAME",
+      "secret": false,
+      "required": true,
+      "units": [],
+      "used_for": [
+        "maintains"
+      ],
+      "read_in": [
+        ".github/workflows/label.yml:31",
+        ".github/workflows/label.yml:37",
+        ".github/workflows/label.yml:46"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/label.yml:24",
+          "how": "literal"
+        }
+      ],
+      "what": "Label put on every new issue, pull request and discussion."
+    },
+    {
+      "name": "DISCUSSION_ID",
+      "secret": false,
+      "required": true,
+      "units": [],
+      "used_for": [
+        "maintains"
+      ],
+      "read_in": ".github/workflows/label.yml:61",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/label.yml:54",
+          "how": "reference"
+        }
+      ],
+      "what": "Discussion that receives the label."
+    },
+    {
+      "name": "LABEL_ID",
+      "secret": false,
+      "required": true,
+      "units": [],
+      "used_for": [
+        "maintains"
+      ],
+      "read_in": ".github/workflows/label.yml:62",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/label.yml:55",
+          "how": "reference"
+        }
+      ],
+      "what": "Label in the GitHub GraphQL request, from the step before."
+    }
+  ],
+  "logins": [
+    {
+      "interface": null,
+      "unit": "tailwind-merge",
+      "method": "external provider",
+      "at": ".github/workflows/npm-publish.yml:167",
+      "has": "id-token: write",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": null
+      },
+      "needed_for": [
+        "Publish the dev builds of a commit",
+        "Publish a package release"
+      ],
+      "what": "Trusted publishing: the publish jobs of tailwind-merge and of the two plugins sign in to npm with the OIDC identity of the workflow run; no npm key is stored. The publish-dev job has the same permission at line 53."
+    },
+    {
+      "interface": null,
+      "unit": "@tailwind-merge/next",
+      "method": "token",
+      "at": "agents/release-workflow.md:65",
+      "has": "one-time local dev publish with a token",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": null
+      },
+      "needed_for": [
+        "Publish the first dev build of a new package by hand"
+      ],
+      "what": "npm token of a maintainer, only for the first publication of a new plugin by hand."
+    },
+    {
+      "interface": null,
+      "unit": "metrics-report-action",
+      "method": "token",
+      "at": ".github/actions/metrics-report/src/post-comment.mjs:117",
+      "has": "Authorization: `Bearer",
+      "account": {
+        "from": "external",
+        "env": [
+          "GITHUB_TOKEN"
+        ],
+        "at": ".github/workflows/metrics-report.yml:72"
+      },
+      "needed_for": [
+        "Report the bundle size on a pull request"
+      ],
+      "what": "The script that posts the metrics comment signs its GitHub API requests with the token of the workflow run."
+    },
+    {
+      "interface": null,
+      "unit": "tailwind-merge-monorepo",
+      "method": "token",
+      "at": ".github/actions/release-commenter/index.js:1478",
+      "has": "Authorization: `Bearer",
+      "account": {
+        "from": "external",
+        "env": [
+          "INPUT_GITHUB-TOKEN",
+          "GITHUB_TOKEN",
+          "GH_TOKEN"
+        ],
+        "at": ".github/workflows/comment-released-prs-and-issues.yml:67"
+      },
+      "needed_for": [
+        "Comment the issues and pull requests of a release"
+      ],
+      "what": "The release commenter, an action of the repository without a manifest, signs its GitHub REST requests with the token of the workflow run; the GraphQL requests do the same at line 1559. gh reads the library manifest with the same token, as GH_TOKEN (.github/workflows/comment-released-prs-and-issues.yml:51)."
+    },
+    {
+      "interface": null,
+      "unit": "tailwind-merge-monorepo",
+      "method": "token",
+      "at": ".github/workflows/label.yml:21",
+      "has": "GITHUB_TOKEN:",
+      "account": {
+        "from": "external",
+        "env": [
+          "GITHUB_TOKEN"
+        ],
+        "at": ".github/workflows/label.yml:21"
+      },
+      "needed_for": [
+        "Label new issues, pull requests and discussions"
+      ],
+      "what": "gh and the GraphQL action put the labels with the token of the workflow run."
+    },
+    {
+      "interface": null,
+      "unit": "tailwind-merge-monorepo",
+      "method": "token",
+      "at": ".github/workflows/draft-release.yml:22",
+      "has": "token:",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": ".github/workflows/draft-release.yml:22"
+      },
+      "needed_for": [
+        "Update the release drafts",
+        "Label new issues, pull requests and discussions"
+      ],
+      "what": "Release Drafter receives the token of the workflow run as an input, in the three draft jobs and in the autolabeler (lines 22, 35, 48 and 61)."
+    }
+  ],
+  "gaps": [
+    {
+      "class": "no_debug",
+      "unit": null,
+      "what": "No debug command or profile.",
+      "why": "No tracked .vscode, .idea or .run folder (.gitignore:3 and :17 ignore the first two) and no --inspect flag in scripts, sources or workflows. agents/configurator-performance.md:48 only describes, without a command, the Node CPU profiler around a test."
+    },
+    {
+      "class": "no_login",
+      "unit": null,
+      "what": "The library, the plugins and the configurator have no user login.",
+      "why": "They run inside the build or the page of the application that uses them. The logins listed belong to the publication and to the GitHub automation."
+    },
+    {
+      "class": "outside_repository",
+      "unit": null,
+      "what": "The trusted publisher of each package on npm, and who publishes the GitHub release drafts.",
+      "why": "npm keeps the publisher settings and a person publishes the draft; the repository only describes both (agents/release-workflow.md:65 and :77)."
+    },
+    {
+      "class": "outside_repository",
+      "unit": null,
+      "what": "The dependency updates of Renovate.",
+      "why": ".github/renovate.json configures the hosted app; no workflow or script starts it."
+    },
+    {
+      "class": "outside_repository",
+      "unit": null,
+      "what": "The commands that add the published packages to an application, such as npm add tailwind-merge (packages/tailwind-merge/docs/configuration.md:8) and pnpm add -D @tailwind-merge/vite@dev (packages/vite/docs/getting-started.md:14).",
+      "why": "They run in the project of whoever uses the packages, not in this repository."
+    },
+    {
+      "class": "external_account_required",
+      "unit": "@tailwind-merge/next",
+      "what": "The first publication by hand needs an npm account with the right to publish in the @tailwind-merge scope.",
+      "why": "agents/release-workflow.md:65 asks for a token and does not say which variable or file gives it to pnpm. The workflows leave NODE_AUTH_TOKEN unset on purpose (.github/workflows/npm-publish.yml:62)."
+    }
+  ]
 }

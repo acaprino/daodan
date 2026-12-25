@@ -53,7 +53,7 @@ READER = Path(__file__).with_name("callgrind_sites.py")
 IN, T, WORK = preparation.IN, preparation.T, "/work"
 VALGRIND_BIN = f"{T}/valgrind/usr/bin/valgrind"
 TRACES = "/tmp/daodan-callgrind"  # the traced processes' outputs: large, read in the container and left there
-OPTIONS = ["-q", "--tool=callgrind", "--vgdb=no", "--dump-instr=yes", "--compress-strings=no", "--compress-pos=no",
+OPTIONS = ["-q", "--tool=callgrind", "--vgdb=no", "--dump-instr=yes",
            "--trace-children=yes", f"--trace-children-skip=/usr/*,/bin/*,/sbin/*,{T}/*",  # the system's, Daodan's
            f"--callgrind-out-file={TRACES}/callgrind.out.%p", f"--log-file={TRACES}/valgrind.%p.log"]
 SETUP = (f"{{ mkdir -p {T}/valgrind && dpkg-deb -x {IN}/valgrind.deb {T}/valgrind ; }} >&2"
@@ -102,7 +102,8 @@ def recorder(out: str) -> list[str]:
             f"mkdir -p {TRACES}", f"{{ uname -r; dmesg | head -n 1; }} > {out}/kernel 2>/dev/null",
             f"{VALGRIND_BIN} -q --tool=callgrind --vgdb=no --callgrind-out-file=/dev/null true"
             f" > {out}/recorder.log 2>&1",
-            f"echo $? > {out}/recorder.code"]
+            f"echo $? > {out}/recorder.code",
+            f"printf 'DAODAN-CODE recorder.code %s\\n' \"$(cat {out}/recorder.code)\""]
 
 
 def symbolize(out: str) -> list[str]:
@@ -110,14 +111,15 @@ def symbolize(out: str) -> list[str]:
     return [f"timeout {SYMBOLIZE} python3 -I {IN}/{READER.name} {IN}/pyelftools.whl {TRACES} {WORK}"
             f" {out}/calls.json > {out}/sites.log 2>&1",
             f"echo $? > {out}/sites.code",
+            f"printf 'DAODAN-CODE sites.code %s\\n' \"$(cat {out}/sites.code)\"",
             f"for f in {TRACES}/valgrind.*.log; do [ -s \"$f\" ] && head -n 5 \"$f\"; done"
             f" > {out}/valgrind.log 2>/dev/null"]
 
 
-def gaps(back: Path) -> list[dict]:
+def gaps(back: Path, codes: dict[str, str] | None = None) -> list[dict]:
     """What the recorder's own files say went wrong: the reading of the traces, Valgrind's messages."""
     out = []
-    if _text(back / "sites.code").strip() != "0":
+    if dynamic.read_code(back / "sites.code", codes).strip() != "0":
         said = " | ".join(_text(back / "sites.log").strip().splitlines()[-6:])[-600:]
         out.append({"kind": "recorder_failed", "detail": f"the traces were not read, so no call is observed: {said}"})
     text = _text(back / "valgrind.log")
@@ -141,9 +143,9 @@ def _cause(back: Path, said: str) -> str:
             "its start; Daodan's Kiri (runc) runs it: ")
 
 
-def recorder_failed(back: Path, state: str) -> dict | None:
+def recorder_failed(back: Path, state: str, codes: dict[str, str] | None = None) -> dict | None:
     """The gap of a Valgrind that does not run here, None where it does."""
-    if _text(back / "recorder.code").strip() == "0":
+    if dynamic.read_code(back / "recorder.code", codes).strip() == "0":
         return None
     text = _text(back / "recorder.log")
     lines = [line.strip() for line in text.strip().splitlines()]  # from Valgrind's verdict, its backtrace after
@@ -161,7 +163,8 @@ def timed(number: int, line: str) -> list[str]:
     """Run `number`'s execution lines: `line`, its output in `tests-<number>.log`, then its exit code and its
     seconds in `tests-<number>.code`."""
     return [f"  s=$(date +%s); {line} > $OUT/tests-{number}.log 2>&1",
-            f'  echo "$? $(( $(date +%s) - s ))" > $OUT/tests-{number}.code']
+            f'  echo "$? $(( $(date +%s) - s ))" > $OUT/tests-{number}.code',
+            f"  printf 'DAODAN-CODE tests-{number}.code %s\\n' \"$(cat $OUT/tests-{number}.code)\""]
 
 
 def stopped(entry: dict, given: str, limit: int, memory: int) -> dict | None:
@@ -174,8 +177,10 @@ def stopped(entry: dict, given: str, limit: int, memory: int) -> dict | None:
     stop = dynamic.stopped(entry["exit_code"], entry["seconds"], limit)
     if stop == "timeout":
         entry["state"] = "timeout"
-        return {"kind": "tests_timeout", "path": entry["root"],
-                "detail": f"{command} did not end in {limit} s: what ran until then is observed"}
+        detail = (f"{command} did not end in {limit} s and was killed with SIGKILL: a killed process writes no trace"
+                  if entry["exit_code"] == 137 else
+                  f"{command} did not end in {limit} s: what ran until then is observed")
+        return {"kind": "tests_timeout", "path": entry["root"], "detail": detail}
     if stop == "killed":
         entry["state"] = "killed"
         return {"kind": "tests_killed", "path": entry["root"],

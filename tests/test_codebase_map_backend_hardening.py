@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import sys
 import time
+import urllib.error
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -27,7 +28,6 @@ from daodan.core import parser_identity  # noqa: E402
 from daodan.core import project_file  # noqa: E402
 from daodan.core import project_rows  # noqa: E402
 from daodan.core import router as router_mod  # noqa: E402
-from daodan.core import sandbox_factory  # noqa: E402
 from daodan.core import service_registry  # noqa: E402
 from daodan.core import snapshot  # noqa: E402
 from daodan.core.snapshot_store import open_snapshot  # noqa: E402
@@ -117,25 +117,13 @@ def test_app_project_save_rejects_non_daodan_and_chosen_clears_key_on_origin_cha
     assert other_origin["api_key"] == ""
 
 
-def test_docker_build_pinned_rejects_non_https_or_private_realm(monkeypatch):
-    class FakeResp:
-        def __init__(self, headers):
-            self.headers = headers
-        def __enter__(self):
-            return self
-        def __exit__(self, *a):
-            return False
+@pytest.mark.parametrize("registry", ["localhost:5000", "127.0.0.1", "[::1]:5000", "192.168.1.1"])
+def test_docker_build_rejects_local_registries_before_asking_the_engine(monkeypatch, registry):
+    from daodan.core import container
 
-    class FakeError(docker_build.urllib.error.HTTPError):
-        def __init__(self, headers):
-            super().__init__("https://registry-1.docker.io/v2/", 401, "Unauthorized", headers, None)
-
-    for bad_realm in ("http://evil.example/token", "file:///etc/passwd", "https://127.0.0.1/token"):
-        def fake_open(_req, timeout=30, _realm=bad_realm):
-            raise FakeError({"WWW-Authenticate": f'Bearer realm="{_realm}",service="s"'})
-        monkeypatch.setattr(network_guard, "safe_opener", lambda **kw: SimpleNamespace(open=fake_open))
-        with pytest.raises((ValueError, RuntimeError)):
-            docker_build.pinned("alpine:3.20")
+    monkeypatch.setattr(container, "find_engine", lambda: pytest.fail("asked for an engine"))
+    with pytest.raises(RuntimeError, match="cannot pin"):
+        docker_build.pinned(f"{registry}/project:1")
 
 
 def test_safe_opener_blocks_dns_rebinding_to_nonpublic_ip_at_connect_time(monkeypatch):
@@ -143,7 +131,7 @@ def test_safe_opener_blocks_dns_rebinding_to_nonpublic_ip_at_connect_time(monkey
         monkeypatch.delenv(key, raising=False)
     monkeypatch.setattr(network_guard, "connect_public", lambda *args, **kw: None)
     opener = network_guard.safe_opener(allow_http=False, allow_local=False)
-    with pytest.raises(docker_build.urllib.error.URLError, match="public address"):
+    with pytest.raises(urllib.error.URLError, match="public address"):
         opener.open("https://rebind.example/v2/app/manifests/latest", timeout=2)
 
 
@@ -359,13 +347,17 @@ def test_analyzer_strategy_router_and_stylesheet_reads_languages():
     assert css_strategy.expected_version({}) is None
 
 
-def test_sandbox_session_preflight_runs_before_engine_acquire(tmp_path, monkeypatch):
+def test_python_indexer_preflight_runs_before_engine_acquire(tmp_path, monkeypatch):
+    from daodan.core import container
+    from daodan.core.indexers import python as py_indexer, runtime
     acquired = []
-    monkeypatch.setattr(sandbox_factory.container, "find_engine", lambda: acquired.append(1))
-    monkeypatch.setattr(egress, "preflight", lambda proj, hosts: ([{"host": "evil.example"}], [{"kind": "approval_required"}]))
-    with sandbox_factory.SandboxSession(tmp_path, tool="test") as session:
-        asked, gaps = session.preflight(("evil.example",))
-    assert asked and gaps and acquired == []
+    monkeypatch.setattr(runtime, "memory", lambda *_: None)
+    monkeypatch.setattr(container, "find_engine", lambda: acquired.append(1))
+    monkeypatch.setattr(egress, "preflight",
+                        lambda proj, hosts: ([{"host": "evil.example"}],
+                                             [{"kind": "approval_required", "detail": "blocked evil.example"}]))
+    out = py_indexer.index(tmp_path, tmp_path / "work", declared={"hosts": ("evil.example",)})
+    assert out["state"] == "unavailable" and "evil.example" in out["reason"] and acquired == []
 
 
 def test_link_router_ipc_strategy_resolves_tauri_invoke():
@@ -402,6 +394,48 @@ def test_link_router_ipc_strategy_resolves_tauri_invoke():
     assert matches[0].kind == "ipc_command"
     assert matches[0].target == "fn:src-tauri/src/lib.rs::save_item"
     assert matches[0].attributes["command"] == "save_item"
+    assert len(gaps) == 1 and "not a string literal" in gaps[0]["reason"]
+
+
+def test_link_router_ipc_event_strategy_pairs_cross_bridge_events():
+    router = link_strategies.default_link_router()
+    facts = SimpleNamespace(
+        declarations={},
+        targets=lambda name, *_a: ["src/ui.ts::onUpdated"] if name == "onUpdated" else [],
+        node=lambda ident: f"fn:{ident}",
+    )
+    view = {
+        "references": [
+            {
+                "kind": "call",
+                "file": "src-tauri/src/lib.rs",
+                "caller": "src-tauri/src/lib.rs::notify",
+                "span": [10, 4, 10, 20],
+                "tauri_event": {"kind": "emit", "name": "order-saved"},
+            },
+            {
+                "kind": "call",
+                "file": "src/ui.ts",
+                "caller": "src/ui.ts::mount",
+                "span": [5, 2, 5, 20],
+                "tauri_event": {"kind": "listen", "name": "order-saved",
+                                "handler": {"name": "onUpdated", "line": 5, "column": 18}},
+            },
+            {
+                "kind": "call",
+                "file": "src/ui.ts",
+                "caller": "src/ui.ts::dyn",
+                "span": [9, 2, 9, 20],
+                "tauri_event": {"kind": "emit", "name": None},
+            },
+        ],
+    }
+    matches, gaps = router.resolve_all(facts, view, [])
+    assert len(matches) == 1
+    assert matches[0].kind == "ipc_event"
+    assert matches[0].source == "fn:src-tauri/src/lib.rs::notify"
+    assert matches[0].target == "fn:src/ui.ts::onUpdated"
+    assert matches[0].attributes["event"] == "order-saved"
     assert len(gaps) == 1 and "not a string literal" in gaps[0]["reason"]
 
 
@@ -700,9 +734,6 @@ def test_node_sha256_pins_and_host_runner_isolation(tmp_path, monkeypatch):
     assert css_acquired == []
 
     # engine_tools.python_environment must strip dangerous UV/PIP/PYTHON env overrides while keeping UV_FIND_LINKS/UV_NO_INDEX.
-    py_proj = tmp_path / "py"
-    py_proj.mkdir()
-    (py_proj / "requirements.txt").write_text("demo==1.0.0\n", encoding="utf-8")
     seen_envs = []
 
     def fake_uv(cmd, **kwargs):
@@ -720,7 +751,7 @@ def test_node_sha256_pins_and_host_runner_isolation(tmp_path, monkeypatch):
     monkeypatch.setattr(engine_tools, "shared_cache_dir", lambda: tmp_path / "cache")
     monkeypatch.setattr(engine_tools, "uv_binary", lambda fetch=True: Path("uv"))
     monkeypatch.setattr(subprocess, "run", fake_uv)
-    engine_tools.python_environment(py_proj, ["requirements.txt"])
+    engine_tools.python_environment("3.13")
     assert seen_envs and all(
         "UV_CONFIG_FILE" not in e and "UV_NO_BINARY" not in e and "PIP_CONFIG_FILE" not in e and "PYTHONPATH" not in e
         and e.get("UV_FIND_LINKS") == str(tmp_path / "wheels") and e.get("UV_NO_INDEX") == "1"

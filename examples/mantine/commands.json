@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "mantine",
   "commit": "49e2bcbfe10f2b231370cd7761d7e777dcca5f16",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -20,7 +20,14 @@
       "in_daodan": "not measured",
       "whole_system": true,
       "also_in": [
-        "apps/mantine.dev/src/pages/contribute.mdx:33"
+        "apps/mantine.dev/src/pages/contribute.mdx:33",
+        ".github/workflows/docs.yml:27",
+        ".github/workflows/deploy-help-mantine-dev.yml:20",
+        ".github/workflows/publish.yml:36",
+        ".github/workflows/publish.yml:65",
+        ".github/workflows/publish.yml:99",
+        ".github/workflows/publish.yml:150",
+        ".github/workflows/publish.yml:192"
       ]
     },
     {
@@ -48,7 +55,8 @@
         }
       ],
       "also_in": [
-        "apps/mantine.dev/src/pages/contribute.mdx:34"
+        "apps/mantine.dev/src/pages/contribute.mdx:34",
+        "apps/help.mantine.dev/src/pages/q/how-can-i-contribute.mdx:49"
       ],
       "needs": {
         "tools": [
@@ -88,13 +96,17 @@
             "corepack",
             "enable"
           ],
-          "declared_in": ".github/workflows/npm_test.yml:20",
+          "declared_in": ".github/workflows/docs.yml:27",
           "root": "."
         }
       ],
       "also_in": [
         ".github/workflows/deploy-help-mantine-dev.yml:28",
-        ".github/workflows/publish.yml:73"
+        ".github/workflows/publish.yml:73",
+        ".github/workflows/publish.yml:44",
+        ".github/workflows/publish.yml:112",
+        ".github/workflows/publish.yml:158",
+        ".github/workflows/publish.yml:200"
       ],
       "needs": {
         "tools": [
@@ -140,7 +152,9 @@
       ],
       "also_in": [
         "package.json:24",
-        "apps/mantine.dev/src/pages/contribute.mdx:35"
+        "apps/mantine.dev/src/pages/contribute.mdx:35",
+        ".github/workflows/publish.yml:75",
+        "apps/help.mantine.dev/src/pages/q/how-can-i-contribute.mdx:50"
       ],
       "needs": {
         "tools": [
@@ -159,7 +173,7 @@
         ],
         "services": [
           {
-            "name": "Open Collective public member JSON",
+            "name": "Open Collective",
             "at": "scripts/docs/sponsors.ts:21"
           }
         ]
@@ -190,7 +204,9 @@
         }
       ],
       "also_in": [
-        "apps/mantine.dev/src/pages/contribute.mdx:39"
+        "apps/mantine.dev/src/pages/contribute.mdx:39",
+        "apps/help.mantine.dev/src/pages/q/how-can-i-contribute.mdx:54",
+        "apps/mantine.dev/src/pages/contribute.mdx:61"
       ],
       "needs": {
         "tools": [
@@ -234,7 +250,8 @@
         }
       ],
       "also_in": [
-        ".github/workflows/docs.yml:40"
+        ".github/workflows/docs.yml:40",
+        ".github/workflows/publish.yml:163"
       ],
       "needs": {
         "tools": [
@@ -253,14 +270,14 @@
         ],
         "services": [
           {
-            "name": "Open Collective public member JSON",
+            "name": "Open Collective",
             "at": "scripts/docs/sponsors.ts:21"
           }
         ]
       }
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "mantine-a91763c0e2",
       "root": ".",
       "argv": [
@@ -272,7 +289,7 @@
       "grade": "dichiarato",
       "declared_in": "package.json:35",
       "has": "\"docs:codegen\": \"tsx scripts/codegen\"",
-      "what": "Generate supporting documentation code from the repository.",
+      "what": "Generate the code strings of the Combobox and AppShell examples shown by the documentation site.",
       "in_daodan": "not measured",
       "before": [
         {
@@ -322,6 +339,15 @@
           ],
           "declared_in": ".github/workflows/npm_test.yml:27",
           "root": "."
+        },
+        {
+          "argv": [
+            "npm",
+            "run",
+            "docs:docgen"
+          ],
+          "declared_in": "package.json:33",
+          "root": "."
         }
       ],
       "needs": {
@@ -339,7 +365,10 @@
             "at": "package.json:17"
           }
         ]
-      }
+      },
+      "also_in": [
+        ".github/workflows/npm_test.yml:35"
+      ]
     },
     {
       "kind": "prepares",
@@ -398,7 +427,10 @@
             "at": "package.json:17"
           }
         ]
-      }
+      },
+      "also_in": [
+        ".github/workflows/npm_test.yml:35"
+      ]
     },
     {
       "kind": "prepares",
@@ -421,6 +453,15 @@
             "yarn"
           ],
           "declared_in": ".github/workflows/npm_test.yml:27",
+          "root": "."
+        },
+        {
+          "argv": [
+            "npm",
+            "run",
+            "docs:docgen"
+          ],
+          "declared_in": "package.json:33",
           "root": "."
         }
       ],
@@ -556,7 +597,10 @@
       "also_in": [
         ".github/workflows/docs.yml:37",
         ".github/workflows/deploy-help-mantine-dev.yml:30",
-        ".github/workflows/publish.yml:77"
+        ".github/workflows/publish.yml:77",
+        ".github/workflows/publish.yml:115",
+        ".github/workflows/publish.yml:160",
+        "apps/help.mantine.dev/src/pages/q/how-can-i-contribute.mdx:51"
       ]
     },
     {
@@ -584,7 +628,9 @@
         }
       ],
       "also_in": [
-        "apps/mantine.dev/src/pages/contribute.mdx:36"
+        "apps/mantine.dev/src/pages/contribute.mdx:36",
+        "AGENTS.md:12",
+        "CLAUDE.md:20"
       ],
       "needs": {
         "tools": [
@@ -677,7 +723,10 @@
             "at": "package.json:17"
           }
         ]
-      }
+      },
+      "also_in": [
+        "package.json:82"
+      ]
     },
     {
       "kind": "starts",
@@ -738,7 +787,7 @@
           },
           {
             "name": "Web browser",
-            "at": "apps/mantine.dev/src/pages/contribute.mdx:37"
+            "at": "apps/mantine.dev/src/pages/contribute.mdx:38"
           }
         ]
       },
@@ -810,7 +859,7 @@
           },
           {
             "name": "Web browser",
-            "at": "apps/mantine.dev/src/pages/contribute.mdx:37"
+            "at": "apps/mantine.dev/src/pages/contribute.mdx:38"
           }
         ]
       },
@@ -821,7 +870,12 @@
       "targets": [
         "docs"
       ],
-      "whole_system": true
+      "whole_system": true,
+      "also_in": [
+        "apps/mantine.dev/src/pages/contribute.mdx:38",
+        "apps/help.mantine.dev/src/pages/q/how-can-i-contribute.mdx:53",
+        "apps/mantine.dev/src/pages/contribute.mdx:49"
+      ]
     },
     {
       "kind": "starts",
@@ -841,18 +895,10 @@
       "before": [
         {
           "argv": [
-            "yarn"
+            "yarn",
+            "--frozen-lockfile"
           ],
-          "declared_in": ".github/workflows/npm_test.yml:27",
-          "root": "."
-        },
-        {
-          "argv": [
-            "npm",
-            "run",
-            "setup"
-          ],
-          "declared_in": ".github/workflows/npm_test.yml:29",
+          "declared_in": ".github/workflows/deploy-help-mantine-dev.yml:28",
           "root": "."
         },
         {
@@ -862,7 +908,7 @@
             "build",
             "all"
           ],
-          "declared_in": ".github/workflows/npm_test.yml:31",
+          "declared_in": ".github/workflows/deploy-help-mantine-dev.yml:30",
           "root": "."
         }
       ],
@@ -882,7 +928,7 @@
           },
           {
             "name": "Web browser",
-            "at": "apps/mantine.dev/src/pages/contribute.mdx:37"
+            "at": "apps/help.mantine.dev/README.md:3"
           }
         ]
       },
@@ -962,7 +1008,12 @@
       "interface": "Storybook component catalogue",
       "port": 2356,
       "port_in": "package.json:29",
-      "whole_system": true
+      "whole_system": true,
+      "also_in": [
+        "apps/mantine.dev/src/pages/contribute.mdx:37",
+        "apps/help.mantine.dev/src/pages/q/how-can-i-contribute.mdx:52",
+        "apps/mantine.dev/src/pages/contribute.mdx:48"
+      ]
     },
     {
       "kind": "starts",
@@ -1098,6 +1149,12 @@
             "name": "Web browser",
             "at": "apps/mantine.dev/src/pages/contribute.mdx:37"
           }
+        ],
+        "env": [
+          {
+            "name": "COMPONENT",
+            "at": ".storybook/main.ts:18"
+          }
         ]
       },
       "surface": "web",
@@ -1165,7 +1222,7 @@
           },
           {
             "name": "Web browser",
-            "at": "apps/mantine.dev/src/pages/contribute.mdx:37"
+            "at": "apps/mantine.dev/src/pages/contribute.mdx:38"
           }
         ]
       },
@@ -1187,7 +1244,7 @@
       "grade": "dichiarato",
       "declared_in": "apps/mantine.dev/package.json:6",
       "has": "\"build\": \"next build && echo 'mantine.dev' > out/CNAME && echo '' > out/.nojekyll\"",
-      "what": "Run the Next.js static export and write hosting marker files.",
+      "what": "Run the Next.js static export and write hosting marker files. npm then runs the postbuild script, which writes the sitemap.",
       "in_daodan": "not measured",
       "before": [
         {
@@ -1233,7 +1290,10 @@
           }
         ]
       },
-      "interface": "Mantine documentation"
+      "interface": "Mantine documentation",
+      "also_in": [
+        "package.json:36"
+      ]
     },
     {
       "kind": "starts",
@@ -1253,18 +1313,10 @@
       "before": [
         {
           "argv": [
-            "yarn"
+            "yarn",
+            "--frozen-lockfile"
           ],
-          "declared_in": ".github/workflows/npm_test.yml:27",
-          "root": "."
-        },
-        {
-          "argv": [
-            "npm",
-            "run",
-            "setup"
-          ],
-          "declared_in": ".github/workflows/npm_test.yml:29",
+          "declared_in": ".github/workflows/deploy-help-mantine-dev.yml:28",
           "root": "."
         },
         {
@@ -1274,7 +1326,7 @@
             "build",
             "all"
           ],
-          "declared_in": ".github/workflows/npm_test.yml:31",
+          "declared_in": ".github/workflows/deploy-help-mantine-dev.yml:30",
           "root": "."
         }
       ],
@@ -1294,7 +1346,7 @@
           },
           {
             "name": "Web browser",
-            "at": "apps/mantine.dev/src/pages/contribute.mdx:37"
+            "at": "apps/help.mantine.dev/README.md:3"
           }
         ]
       },
@@ -1321,18 +1373,10 @@
       "before": [
         {
           "argv": [
-            "yarn"
+            "yarn",
+            "--frozen-lockfile"
           ],
-          "declared_in": ".github/workflows/npm_test.yml:27",
-          "root": "."
-        },
-        {
-          "argv": [
-            "npm",
-            "run",
-            "setup"
-          ],
-          "declared_in": ".github/workflows/npm_test.yml:29",
+          "declared_in": ".github/workflows/deploy-help-mantine-dev.yml:28",
           "root": "."
         },
         {
@@ -1342,7 +1386,7 @@
             "build",
             "all"
           ],
-          "declared_in": ".github/workflows/npm_test.yml:31",
+          "declared_in": ".github/workflows/deploy-help-mantine-dev.yml:30",
           "root": "."
         }
       ],
@@ -1382,18 +1426,10 @@
       "before": [
         {
           "argv": [
-            "yarn"
+            "yarn",
+            "--frozen-lockfile"
           ],
-          "declared_in": ".github/workflows/npm_test.yml:27",
-          "root": "."
-        },
-        {
-          "argv": [
-            "npm",
-            "run",
-            "setup"
-          ],
-          "declared_in": ".github/workflows/npm_test.yml:29",
+          "declared_in": ".github/workflows/docs.yml:35",
           "root": "."
         },
         {
@@ -1403,7 +1439,16 @@
             "build",
             "all"
           ],
-          "declared_in": ".github/workflows/npm_test.yml:31",
+          "declared_in": ".github/workflows/docs.yml:37",
+          "root": "."
+        },
+        {
+          "argv": [
+            "npm",
+            "run",
+            "docs:sponsors"
+          ],
+          "declared_in": ".github/workflows/docs.yml:40",
           "root": "."
         }
       ],
@@ -1426,6 +1471,11 @@
       "interface": "Mantine documentation",
       "targets": [
         "docs"
+      ],
+      "also_in": [
+        ".github/workflows/docs.yml:41",
+        ".github/workflows/publish.yml:164",
+        "apps/mantine.dev/src/pages/contribute.mdx:62"
       ]
     },
     {
@@ -1441,7 +1491,7 @@
       "grade": "dichiarato",
       "declared_in": "package.json:37",
       "has": "\"docs:build:alpha\": \"npm run docs:docgen && cd apps/mantine.dev && npm run build:alpha\"",
-      "what": "Regenerate declarations and build the selected documentation site export.",
+      "what": "Regenerate declarations and build the documentation site with the host name of the alpha site (alpha.mantine.dev).",
       "in_daodan": "not measured",
       "before": [
         {
@@ -1505,7 +1555,7 @@
       "grade": "dichiarato",
       "declared_in": "package.json:83",
       "has": "\"docs:build:v7\": \"npm run docs:docgen && cd apps/mantine.dev && npm run build:v7\"",
-      "what": "Regenerate declarations and build the selected documentation site export.",
+      "what": "Regenerate declarations and build the documentation site with the host name of the v7 archive (v7.mantine.dev).",
       "in_daodan": "not measured",
       "before": [
         {
@@ -1569,7 +1619,7 @@
       "grade": "dichiarato",
       "declared_in": "package.json:84",
       "has": "\"docs:build:v8\": \"npm run docs:docgen && cd apps/mantine.dev && npm run build:v8\"",
-      "what": "Regenerate declarations and build the selected documentation site export.",
+      "what": "Regenerate declarations and build the documentation site with the host name of the v8 archive (v8.mantine.dev).",
       "in_daodan": "not measured",
       "before": [
         {
@@ -1638,18 +1688,10 @@
       "before": [
         {
           "argv": [
-            "yarn"
+            "yarn",
+            "--frozen-lockfile"
           ],
-          "declared_in": ".github/workflows/npm_test.yml:27",
-          "root": "."
-        },
-        {
-          "argv": [
-            "npm",
-            "run",
-            "setup"
-          ],
-          "declared_in": ".github/workflows/npm_test.yml:29",
+          "declared_in": ".github/workflows/deploy-help-mantine-dev.yml:28",
           "root": "."
         },
         {
@@ -1659,7 +1701,7 @@
             "build",
             "all"
           ],
-          "declared_in": ".github/workflows/npm_test.yml:31",
+          "declared_in": ".github/workflows/deploy-help-mantine-dev.yml:30",
           "root": "."
         }
       ],
@@ -1682,6 +1724,9 @@
       "interface": "Mantine help centre",
       "targets": [
         "help.mantine.dev"
+      ],
+      "also_in": [
+        ".github/workflows/deploy-help-mantine-dev.yml:32"
       ]
     },
     {
@@ -1732,7 +1777,7 @@
             "run",
             "compile:llm"
           ],
-          "declared_in": "package.json:78",
+          "declared_in": ".github/workflows/npm_test.yml:35",
           "root": "."
         },
         {
@@ -1741,14 +1786,16 @@
             "run",
             "compile:mcp"
           ],
-          "declared_in": "package.json:80",
+          "declared_in": ".github/workflows/npm_test.yml:35",
           "root": "."
         }
       ],
       "also_in": [
         "package.json:56",
         "apps/mantine.dev/src/pages/contribute.mdx:23",
-        ".github/workflows/publish.yml:79"
+        ".github/workflows/publish.yml:79",
+        "apps/help.mantine.dev/src/pages/q/how-can-i-contribute.mdx:39",
+        "apps/mantine.dev/src/pages/contribute.mdx:57"
       ],
       "runner": "jest",
       "needs": {
@@ -1767,7 +1814,8 @@
           }
         ]
       },
-      "scope": "unit"
+      "scope": "unit",
+      "note": "The suite on compiled MCP data (scripts/llm/mcp/__tests__/compile-output.test.ts:8) is skipped when compile:mcp has not run, as in the test job of publish.yml."
     },
     {
       "kind": "tests",
@@ -1782,7 +1830,7 @@
       "grade": "dichiarato",
       "declared_in": "package.json:62",
       "has": "\"jest\": \"jest\"",
-      "what": "Run all source tests with the jsdom configuration.",
+      "what": "Run all source tests with the jsdom configuration. It also covers the tests of the repository scripts.",
       "in_daodan": "not measured",
       "before": [
         {
@@ -1793,7 +1841,7 @@
           "root": "."
         }
       ],
-      "runner": "Jest",
+      "runner": "jest",
       "needs": {
         "tools": [
           {
@@ -1829,7 +1877,10 @@
         "@mantine/spotlight",
         "@mantine/tiptap"
       ],
-      "scope": "unit"
+      "scope": "unit",
+      "also_in": [
+        "apps/mantine.dev/src/pages/contribute.mdx:56"
+      ]
     },
     {
       "kind": "tests",
@@ -1844,7 +1895,7 @@
       "grade": "dichiarato",
       "declared_in": "package.json:63",
       "has": "\"jest:update\": \"jest --updateSnapshot\"",
-      "what": "Update Jest snapshots.",
+      "what": "Update Jest snapshots. It also covers the tests of the repository scripts.",
       "in_daodan": "not measured",
       "before": [
         {
@@ -1855,7 +1906,7 @@
           "root": "."
         }
       ],
-      "runner": "Jest",
+      "runner": "jest",
       "needs": {
         "tools": [
           {
@@ -1906,7 +1957,7 @@
       "grade": "dichiarato",
       "declared_in": "package.json:57",
       "has": "\"test:exports\": \"tsx scripts/tests/exports\"",
-      "what": "Verify package export entries.",
+      "what": "Check that the built files each package.json names (main, types, exports, styles) exist.",
       "in_daodan": "not measured",
       "before": [
         {
@@ -1968,7 +2019,7 @@
       "grade": "dichiarato",
       "declared_in": "package.json:58",
       "has": "\"test:esm-entrypoints\": \"tsx scripts/tests/esm-entrypoints\"",
-      "what": "Verify generated ESM packages.",
+      "what": "Import the built ESM entry of every @mantine package in a Node process, except those with a bin.",
       "in_daodan": "not measured",
       "before": [
         {
@@ -2033,7 +2084,7 @@
       "grade": "dichiarato",
       "declared_in": "package.json:59",
       "has": "\"test:conflicts\": \"tsx scripts/tests/conflicts\"",
-      "what": "Check package conflicts.",
+      "what": "Check that the package.json of every package parses, to catch git conflict markers left in it.",
       "in_daodan": "not measured",
       "before": [
         {
@@ -2041,25 +2092,6 @@
             "yarn"
           ],
           "declared_in": ".github/workflows/npm_test.yml:27",
-          "root": "."
-        },
-        {
-          "argv": [
-            "npm",
-            "run",
-            "setup"
-          ],
-          "declared_in": ".github/workflows/npm_test.yml:29",
-          "root": "."
-        },
-        {
-          "argv": [
-            "npm",
-            "run",
-            "build",
-            "all"
-          ],
-          "declared_in": ".github/workflows/npm_test.yml:31",
           "root": "."
         }
       ],
@@ -2079,8 +2111,7 @@
             "at": "package.json:17"
           }
         ]
-      },
-      "scope": "integration"
+      }
     },
     {
       "kind": "tests",
@@ -2095,7 +2126,7 @@
       "grade": "dichiarato",
       "declared_in": "package.json:60",
       "has": "\"test:validate-package-json\": \"tsx scripts/tests/validate-package-json\"",
-      "what": "Validate distribution metadata.",
+      "what": "Check that every package.json holds the fields a published package needs.",
       "in_daodan": "not measured",
       "before": [
         {
@@ -2103,25 +2134,6 @@
             "yarn"
           ],
           "declared_in": ".github/workflows/npm_test.yml:27",
-          "root": "."
-        },
-        {
-          "argv": [
-            "npm",
-            "run",
-            "setup"
-          ],
-          "declared_in": ".github/workflows/npm_test.yml:29",
-          "root": "."
-        },
-        {
-          "argv": [
-            "npm",
-            "run",
-            "build",
-            "all"
-          ],
-          "declared_in": ".github/workflows/npm_test.yml:31",
           "root": "."
         }
       ],
@@ -2141,8 +2153,7 @@
             "at": "package.json:17"
           }
         ]
-      },
-      "scope": "integration"
+      }
     },
     {
       "kind": "tests",
@@ -2157,7 +2168,7 @@
       "grade": "dichiarato",
       "declared_in": "package.json:61",
       "has": "\"test:validate-packages-files\": \"tsx scripts/tests/validate-packages-files\"",
-      "what": "Validate packaged files.",
+      "what": "Check that every package has tsconfig.json, tsconfig.build.json, .npmignore and README.md.",
       "in_daodan": "not measured",
       "before": [
         {
@@ -2165,25 +2176,6 @@
             "yarn"
           ],
           "declared_in": ".github/workflows/npm_test.yml:27",
-          "root": "."
-        },
-        {
-          "argv": [
-            "npm",
-            "run",
-            "setup"
-          ],
-          "declared_in": ".github/workflows/npm_test.yml:29",
-          "root": "."
-        },
-        {
-          "argv": [
-            "npm",
-            "run",
-            "build",
-            "all"
-          ],
-          "declared_in": ".github/workflows/npm_test.yml:31",
           "root": "."
         }
       ],
@@ -2203,8 +2195,7 @@
             "at": "package.json:17"
           }
         ]
-      },
-      "scope": "integration"
+      }
     },
     {
       "kind": "tests",
@@ -2223,7 +2214,7 @@
       "what": "Run the documented Jest filter for chart tests.",
       "in_daodan": "not measured",
       "from_docs": true,
-      "runner": "Jest",
+      "runner": "jest",
       "before": [
         {
           "argv": [
@@ -2252,7 +2243,10 @@
       "targets": [
         "@mantine/charts"
       ],
-      "scope": "unit"
+      "scope": "unit",
+      "also_in": [
+        "CLAUDE.md:12"
+      ]
     },
     {
       "kind": "tests",
@@ -2315,7 +2309,8 @@
             "at": "package.json:17"
           }
         ]
-      }
+      },
+      "interface": "Mantine documentation MCP server"
     },
     {
       "kind": "starts",
@@ -2355,6 +2350,13 @@
       },
       "before": [
         {
+          "argv": [
+            "yarn"
+          ],
+          "declared_in": ".github/workflows/npm_test.yml:27",
+          "root": "."
+        },
+        {
           "root": ".",
           "argv": [
             "yarn",
@@ -2365,7 +2367,8 @@
           ],
           "declared_in": "scripts/llm/mcp-local-smoke.ts:63"
         }
-      ]
+      ],
+      "interface": "Mantine documentation MCP server"
     },
     {
       "kind": "debug",
@@ -2413,6 +2416,2988 @@
         ]
       },
       "in_daodan": "not measured"
+    },
+    {
+      "unit": "help.mantine.dev",
+      "kind": "deploys",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "hc:deploy"
+      ],
+      "declared_in": "package.json:21",
+      "has": "\"hc:deploy\":",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "what": "Build the help centre and upload its static export to the Cloudflare Pages project help-mantine-dev from a maintainer's machine.",
+      "before": [
+        {
+          "argv": [
+            "yarn"
+          ],
+          "declared_in": ".github/workflows/npm_test.yml:27",
+          "root": "."
+        },
+        {
+          "argv": [
+            "npm",
+            "run",
+            "build",
+            "all"
+          ],
+          "declared_in": ".github/workflows/npm_test.yml:31",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js developer pin",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "Yarn 4.18.1",
+            "at": "package.json:5"
+          },
+          {
+            "name": "npm",
+            "at": "package.json:17"
+          },
+          {
+            "name": "wrangler",
+            "at": "package.json:217"
+          }
+        ],
+        "services": [
+          {
+            "name": "Cloudflare Pages",
+            "at": "package.json:21"
+          }
+        ]
+      },
+      "interface": "Mantine help centre",
+      "shell": true
+    },
+    {
+      "unit": "docs",
+      "kind": "deploys",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "docs:deploy"
+      ],
+      "declared_in": "package.json:38",
+      "has": "\"docs:deploy\":",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "what": "Refresh the sponsors, build the documentation and push apps/mantine.dev/out to the GitHub Pages branch with gh-pages.",
+      "before": [
+        {
+          "argv": [
+            "yarn"
+          ],
+          "declared_in": ".github/workflows/npm_test.yml:27",
+          "root": "."
+        },
+        {
+          "argv": [
+            "npm",
+            "run",
+            "build",
+            "all"
+          ],
+          "declared_in": ".github/workflows/npm_test.yml:31",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js developer pin",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "Yarn 4.18.1",
+            "at": "package.json:5"
+          },
+          {
+            "name": "npm",
+            "at": "package.json:17"
+          },
+          {
+            "name": "gh-pages",
+            "at": "package.json:175"
+          }
+        ],
+        "services": [
+          {
+            "name": "GitHub Pages",
+            "at": "package.json:38"
+          },
+          {
+            "name": "Open Collective",
+            "at": "scripts/docs/sponsors.ts:21"
+          }
+        ]
+      },
+      "interface": "Mantine documentation",
+      "shell": true,
+      "also_in": [
+        "apps/mantine.dev/src/pages/contribute.mdx:63"
+      ]
+    },
+    {
+      "unit": "docs",
+      "kind": "deploys",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "docs:deploy:alpha"
+      ],
+      "declared_in": "package.json:39",
+      "has": "\"docs:deploy:alpha\":",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "what": "Compile the text and MCP data with the alpha address, build the alpha site and upload it to the Cloudflare Pages project alpha-mantine-dev.",
+      "before": [
+        {
+          "argv": [
+            "yarn"
+          ],
+          "declared_in": ".github/workflows/npm_test.yml:27",
+          "root": "."
+        },
+        {
+          "argv": [
+            "npm",
+            "run",
+            "build",
+            "all"
+          ],
+          "declared_in": ".github/workflows/npm_test.yml:31",
+          "root": "."
+        },
+        {
+          "argv": [
+            "npm",
+            "run",
+            "docs:docgen"
+          ],
+          "declared_in": "package.json:33",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js developer pin",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "Yarn 4.18.1",
+            "at": "package.json:5"
+          },
+          {
+            "name": "npm",
+            "at": "package.json:17"
+          },
+          {
+            "name": "wrangler",
+            "at": "package.json:217"
+          }
+        ],
+        "services": [
+          {
+            "name": "Cloudflare Pages",
+            "at": "package.json:39"
+          },
+          {
+            "name": "Open Collective",
+            "at": "scripts/docs/sponsors.ts:21"
+          }
+        ]
+      },
+      "interface": "Mantine documentation",
+      "shell": true,
+      "also_in": [
+        "apps/mantine.dev/src/pages/contribute.mdx:64"
+      ]
+    },
+    {
+      "unit": "docs",
+      "kind": "deploys",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "docs:deploy:v7"
+      ],
+      "declared_in": "package.json:40",
+      "has": "\"docs:deploy:v7\":",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "what": "Build the documentation and upload it to the Cloudflare Pages project v7-mantine-docs.",
+      "before": [
+        {
+          "argv": [
+            "yarn"
+          ],
+          "declared_in": ".github/workflows/npm_test.yml:27",
+          "root": "."
+        },
+        {
+          "argv": [
+            "npm",
+            "run",
+            "build",
+            "all"
+          ],
+          "declared_in": ".github/workflows/npm_test.yml:31",
+          "root": "."
+        },
+        {
+          "argv": [
+            "npm",
+            "run",
+            "docs:sponsors"
+          ],
+          "declared_in": "package.json:34",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js developer pin",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "Yarn 4.18.1",
+            "at": "package.json:5"
+          },
+          {
+            "name": "npm",
+            "at": "package.json:17"
+          },
+          {
+            "name": "wrangler",
+            "at": "package.json:217"
+          }
+        ],
+        "services": [
+          {
+            "name": "Cloudflare Pages",
+            "at": "package.json:40"
+          }
+        ]
+      },
+      "interface": "Mantine documentation",
+      "shell": true,
+      "also_in": [
+        "apps/mantine.dev/src/pages/contribute.mdx:65"
+      ],
+      "note": "It calls docs:build:alpha, not docs:build:v7 (package.json:83), so the CNAME file it uploads names alpha.mantine.dev."
+    },
+    {
+      "unit": "docs",
+      "kind": "deploys",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "docs:deploy:v8"
+      ],
+      "declared_in": "package.json:85",
+      "has": "\"docs:deploy:v8\":",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "what": "Build the v8 documentation and upload it to the Cloudflare Pages project v8-mantine-docs.",
+      "before": [
+        {
+          "argv": [
+            "yarn"
+          ],
+          "declared_in": ".github/workflows/npm_test.yml:27",
+          "root": "."
+        },
+        {
+          "argv": [
+            "npm",
+            "run",
+            "build",
+            "all"
+          ],
+          "declared_in": ".github/workflows/npm_test.yml:31",
+          "root": "."
+        },
+        {
+          "argv": [
+            "npm",
+            "run",
+            "docs:sponsors"
+          ],
+          "declared_in": "package.json:34",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js developer pin",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "Yarn 4.18.1",
+            "at": "package.json:5"
+          },
+          {
+            "name": "npm",
+            "at": "package.json:17"
+          },
+          {
+            "name": "wrangler",
+            "at": "package.json:217"
+          }
+        ],
+        "services": [
+          {
+            "name": "Cloudflare Pages",
+            "at": "package.json:85"
+          }
+        ]
+      },
+      "interface": "Mantine documentation",
+      "shell": true,
+      "also_in": [
+        "apps/mantine.dev/src/pages/contribute.mdx:66"
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "docs",
+      "root": "apps/mantine.dev",
+      "argv": [
+        "npm",
+        "run",
+        "start"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/mantine.dev/package.json:13",
+      "has": "\"start\":",
+      "what": "Requests the production Next.js server for Mantine documentation.",
+      "in_daodan": "not measured",
+      "interface": "Mantine documentation",
+      "surface": "web",
+      "configured_in": "apps/mantine.dev/next.config.mjs:22",
+      "note": "The Next.js configuration selects static export. The declared next start script is incompatible with that output.",
+      "port": null,
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "run",
+            "build"
+          ],
+          "declared_in": "apps/mantine.dev/package.json:6",
+          "root": "apps/mantine.dev"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js developer pin",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "Yarn 4.18.1",
+            "at": "package.json:5"
+          },
+          {
+            "name": "npm",
+            "at": "package.json:17"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "unit": "help.mantine.dev",
+      "root": "apps/help.mantine.dev",
+      "argv": [
+        "npm",
+        "run",
+        "start"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/help.mantine.dev/package.json:9",
+      "has": "\"start\":",
+      "what": "Requests the production Next.js server for Mantine help centre.",
+      "in_daodan": "not measured",
+      "interface": "Mantine help centre",
+      "surface": "web",
+      "configured_in": "apps/help.mantine.dev/next.config.mjs:13",
+      "note": "The Next.js configuration selects static export. The declared next start script is incompatible with that output.",
+      "port": null,
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "run",
+            "build"
+          ],
+          "declared_in": "apps/help.mantine.dev/package.json:8",
+          "root": "apps/help.mantine.dev"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js developer pin",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "Yarn 4.18.1",
+            "at": "package.json:5"
+          },
+          {
+            "name": "npm",
+            "at": "package.json:17"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "docs",
+      "root": "apps/mantine.dev",
+      "argv": [
+        "npm",
+        "run",
+        "build:alpha"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/mantine.dev/package.json:7",
+      "has": "\"build:alpha\":",
+      "what": "Builds the alpha documentation site and writes the hosting files to out.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "yarn"
+          ],
+          "declared_in": ".github/workflows/npm_test.yml:27",
+          "root": "."
+        },
+        {
+          "argv": [
+            "npm",
+            "run",
+            "setup"
+          ],
+          "declared_in": ".github/workflows/npm_test.yml:29",
+          "root": "."
+        },
+        {
+          "argv": [
+            "npm",
+            "run",
+            "build",
+            "all"
+          ],
+          "declared_in": ".github/workflows/npm_test.yml:31",
+          "root": "."
+        }
+      ],
+      "interface": "Mantine documentation",
+      "shell": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js developer pin",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "Yarn 4.18.1",
+            "at": "package.json:5"
+          },
+          {
+            "name": "npm",
+            "at": "package.json:17"
+          }
+        ]
+      },
+      "note": "No sitemap: the postbuild hook (package.json:12 of this folder) belongs to the script named build only."
+    },
+    {
+      "kind": "builds",
+      "unit": "docs",
+      "root": "apps/mantine.dev",
+      "argv": [
+        "npm",
+        "run",
+        "build:v7"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/mantine.dev/package.json:8",
+      "has": "\"build:v7\":",
+      "what": "Builds the v7 documentation site and writes the hosting files to out.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "yarn"
+          ],
+          "declared_in": ".github/workflows/npm_test.yml:27",
+          "root": "."
+        },
+        {
+          "argv": [
+            "npm",
+            "run",
+            "setup"
+          ],
+          "declared_in": ".github/workflows/npm_test.yml:29",
+          "root": "."
+        },
+        {
+          "argv": [
+            "npm",
+            "run",
+            "build",
+            "all"
+          ],
+          "declared_in": ".github/workflows/npm_test.yml:31",
+          "root": "."
+        }
+      ],
+      "interface": "Mantine documentation",
+      "shell": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js developer pin",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "Yarn 4.18.1",
+            "at": "package.json:5"
+          },
+          {
+            "name": "npm",
+            "at": "package.json:17"
+          }
+        ]
+      },
+      "note": "No sitemap: the postbuild hook (package.json:12 of this folder) belongs to the script named build only."
+    },
+    {
+      "kind": "builds",
+      "unit": "docs",
+      "root": "apps/mantine.dev",
+      "argv": [
+        "npm",
+        "run",
+        "build:v8"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/mantine.dev/package.json:9",
+      "has": "\"build:v8\":",
+      "what": "Builds the v8 documentation site and writes the hosting files to out.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "yarn"
+          ],
+          "declared_in": ".github/workflows/npm_test.yml:27",
+          "root": "."
+        },
+        {
+          "argv": [
+            "npm",
+            "run",
+            "setup"
+          ],
+          "declared_in": ".github/workflows/npm_test.yml:29",
+          "root": "."
+        },
+        {
+          "argv": [
+            "npm",
+            "run",
+            "build",
+            "all"
+          ],
+          "declared_in": ".github/workflows/npm_test.yml:31",
+          "root": "."
+        }
+      ],
+      "interface": "Mantine documentation",
+      "shell": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js developer pin",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "Yarn 4.18.1",
+            "at": "package.json:5"
+          },
+          {
+            "name": "npm",
+            "at": "package.json:17"
+          }
+        ]
+      },
+      "note": "No sitemap: the postbuild hook (package.json:12 of this folder) belongs to the script named build only."
+    },
+    {
+      "kind": "deploys",
+      "unit": "help.mantine.dev",
+      "root": ".",
+      "argv": [
+        "yarn",
+        "wrangler",
+        "pages",
+        "deploy",
+        "apps/help.mantine.dev/out",
+        "--branch",
+        "master",
+        "--project-name",
+        "help-mantine-dev"
+      ],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "yarn wrangler pages deploy",
+        "job": "deploy",
+        "step": 7
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/deploy-help-mantine-dev.yml:37",
+      "has": "yarn wrangler pages deploy",
+      "what": "Upload the static export of the help centre to the Cloudflare Pages project help-mantine-dev. The workflow is started by hand.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "yarn",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/deploy-help-mantine-dev.yml:28",
+          "root": "."
+        },
+        {
+          "argv": [
+            "npm",
+            "run",
+            "build",
+            "all"
+          ],
+          "declared_in": ".github/workflows/deploy-help-mantine-dev.yml:30",
+          "root": "."
+        },
+        {
+          "argv": [
+            "npm",
+            "run",
+            "hc:build"
+          ],
+          "declared_in": ".github/workflows/deploy-help-mantine-dev.yml:32",
+          "root": "."
+        }
+      ],
+      "interface": "Mantine help centre",
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js developer pin",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "Yarn 4.18.1",
+            "at": "package.json:5"
+          },
+          {
+            "name": "npm",
+            "at": "package.json:17"
+          },
+          {
+            "name": "wrangler",
+            "at": "package.json:217"
+          }
+        ],
+        "env": [
+          {
+            "name": "CLOUDFLARE_API_TOKEN",
+            "at": ".github/workflows/deploy-help-mantine-dev.yml:35"
+          },
+          {
+            "name": "CLOUDFLARE_ACCOUNT_ID",
+            "at": ".github/workflows/deploy-help-mantine-dev.yml:36"
+          }
+        ],
+        "services": [
+          {
+            "name": "Cloudflare Pages",
+            "at": ".github/workflows/deploy-help-mantine-dev.yml:37"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": "docs",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346",
+        "job": "docs",
+        "step": 9
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docs.yml:50",
+      "has": "actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346",
+      "what": "Publish apps/mantine.dev/out, uploaded as the Pages artifact by the step before, on GitHub Pages under mantine.dev. The workflow is started by hand and builds master.",
+      "in_daodan": "not measured",
+      "interface": "Mantine documentation",
+      "before": [
+        {
+          "argv": [
+            "yarn",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/docs.yml:35",
+          "root": "."
+        },
+        {
+          "argv": [
+            "npm",
+            "run",
+            "build",
+            "all"
+          ],
+          "declared_in": ".github/workflows/docs.yml:37",
+          "root": "."
+        },
+        {
+          "argv": [
+            "npm",
+            "run",
+            "docs:sponsors"
+          ],
+          "declared_in": ".github/workflows/docs.yml:40",
+          "root": "."
+        },
+        {
+          "argv": [
+            "npm",
+            "run",
+            "docs:build"
+          ],
+          "declared_in": ".github/workflows/docs.yml:41",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "services": [
+          {
+            "name": "GitHub Pages",
+            "at": ".github/workflows/docs.yml:15"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "publish:ci",
+        "--",
+        "--package",
+        "$PACKAGE"
+      ],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "npm run publish:ci",
+        "job": "publish",
+        "step": 7,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish.yml:122",
+      "has": "npm run publish:ci",
+      "what": "Publish on npm only the package given to a manual run of the workflow.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "install",
+            "-g",
+            "npm@latest"
+          ],
+          "declared_in": ".github/workflows/publish.yml:109",
+          "root": "."
+        },
+        {
+          "argv": [
+            "yarn",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/publish.yml:112",
+          "root": "."
+        },
+        {
+          "argv": [
+            "npm",
+            "run",
+            "build",
+            "all"
+          ],
+          "declared_in": ".github/workflows/publish.yml:115",
+          "root": "."
+        }
+      ],
+      "targets": [
+        "@mantine/carousel",
+        "@mantine/charts",
+        "@mantine/code-highlight",
+        "@mantine/colors-generator",
+        "@mantine/core",
+        "@mantine/dates",
+        "@mantine/dropzone",
+        "@mantine/emoji",
+        "@mantine/emotion",
+        "@mantine/form",
+        "@mantine/hooks",
+        "@mantine/lightbox",
+        "@mantine/mcp-server",
+        "@mantine/modals",
+        "@mantine/notifications",
+        "@mantine/nprogress",
+        "@mantine/schedule",
+        "@mantine/spotlight",
+        "@mantine/store",
+        "@mantine/tiptap",
+        "@mantine/vanilla-extract"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js developer pin",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "Yarn 4.18.1",
+            "at": "package.json:5"
+          },
+          {
+            "name": "npm",
+            "at": "package.json:17"
+          }
+        ],
+        "env": [
+          {
+            "name": "PACKAGE",
+            "at": ".github/workflows/publish.yml:119"
+          },
+          {
+            "name": "GITHUB_ACTIONS",
+            "at": "scripts/publish/publish-ci.ts:31"
+          }
+        ],
+        "services": [
+          {
+            "name": "npm",
+            "at": "scripts/publish/publish-ci.ts:36"
+          }
+        ]
+      },
+      "note": "npm signs in by trusted publishing: the job has id-token: write (line 90) and the environment release (line 87), and no npm token is set.",
+      "shell": true
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "publish:ci"
+      ],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "npm run publish:ci",
+        "job": "publish",
+        "step": 7,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish.yml:124",
+      "has": "npm run publish:ci",
+      "what": "Publish on npm, with provenance, every @mantine package whose version is not on the registry yet. It runs on a pushed release commit and on a manual run without a package.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "install",
+            "-g",
+            "npm@latest"
+          ],
+          "declared_in": ".github/workflows/publish.yml:109",
+          "root": "."
+        },
+        {
+          "argv": [
+            "yarn",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/publish.yml:112",
+          "root": "."
+        },
+        {
+          "argv": [
+            "npm",
+            "run",
+            "build",
+            "all"
+          ],
+          "declared_in": ".github/workflows/publish.yml:115",
+          "root": "."
+        }
+      ],
+      "targets": [
+        "@mantine/carousel",
+        "@mantine/charts",
+        "@mantine/code-highlight",
+        "@mantine/colors-generator",
+        "@mantine/core",
+        "@mantine/dates",
+        "@mantine/dropzone",
+        "@mantine/emoji",
+        "@mantine/emotion",
+        "@mantine/form",
+        "@mantine/hooks",
+        "@mantine/lightbox",
+        "@mantine/mcp-server",
+        "@mantine/modals",
+        "@mantine/notifications",
+        "@mantine/nprogress",
+        "@mantine/schedule",
+        "@mantine/spotlight",
+        "@mantine/store",
+        "@mantine/tiptap",
+        "@mantine/vanilla-extract"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js developer pin",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "Yarn 4.18.1",
+            "at": "package.json:5"
+          },
+          {
+            "name": "npm",
+            "at": "package.json:17"
+          }
+        ],
+        "env": [
+          {
+            "name": "GITHUB_ACTIONS",
+            "at": "scripts/publish/publish-ci.ts:31"
+          }
+        ],
+        "services": [
+          {
+            "name": "npm",
+            "at": "scripts/publish/publish-ci.ts:36"
+          }
+        ]
+      },
+      "note": "npm signs in by trusted publishing: the job has id-token: write (line 90) and the environment release (line 87), and no npm token is set."
+    },
+    {
+      "kind": "deploys",
+      "unit": "docs",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346",
+        "job": "docs",
+        "step": 9,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish.yml:173",
+      "has": "actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346",
+      "what": "Publish the documentation on GitHub Pages under mantine.dev after a stable release of all packages.",
+      "in_daodan": "not measured",
+      "interface": "Mantine documentation",
+      "before": [
+        {
+          "argv": [
+            "yarn",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/publish.yml:158",
+          "root": "."
+        },
+        {
+          "argv": [
+            "npm",
+            "run",
+            "build",
+            "all"
+          ],
+          "declared_in": ".github/workflows/publish.yml:160",
+          "root": "."
+        },
+        {
+          "argv": [
+            "npm",
+            "run",
+            "docs:sponsors"
+          ],
+          "declared_in": ".github/workflows/publish.yml:163",
+          "root": "."
+        },
+        {
+          "argv": [
+            "npm",
+            "run",
+            "docs:build"
+          ],
+          "declared_in": ".github/workflows/publish.yml:164",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "services": [
+          {
+            "name": "GitHub Pages",
+            "at": ".github/workflows/publish.yml:138"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gh",
+        "release",
+        "create",
+        "$VERSION",
+        "--title",
+        "$VERSION",
+        "--target",
+        "$GITHUB_SHA",
+        "--notes-file",
+        ".changelog/release-notes.md"
+      ],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "gh release create",
+        "job": "announce",
+        "step": 7,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish.yml:216",
+      "has": "gh release create",
+      "what": "Create the GitHub release and its tag for a stable version, with the notes of the patch or of the minor or major changelog.",
+      "in_daodan": "not measured",
+      "shell": true,
+      "before": [
+        {
+          "argv": [
+            "yarn",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/publish.yml:200",
+          "root": "."
+        },
+        {
+          "argv": [
+            "npx",
+            "tsx",
+            "scripts/release/generate-patch-notes.ts"
+          ],
+          "declared_in": ".github/workflows/publish.yml:203",
+          "root": "."
+        },
+        {
+          "argv": [
+            "npm",
+            "run",
+            "generate-changelog",
+            "--",
+            "$DASHED"
+          ],
+          "declared_in": ".github/workflows/publish.yml:209",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "gh",
+            "at": ".github/workflows/publish.yml:216"
+          }
+        ],
+        "env": [
+          {
+            "name": "GH_TOKEN",
+            "at": ".github/workflows/publish.yml:213"
+          },
+          {
+            "name": "VERSION",
+            "at": ".github/workflows/publish.yml:214"
+          },
+          {
+            "name": "GITHUB_SHA",
+            "at": ".github/workflows/publish.yml:216"
+          }
+        ],
+        "services": [
+          {
+            "name": "GitHub",
+            "at": ".github/workflows/publish.yml:216"
+          }
+        ]
+      },
+      "note": "Of the two note generators only the one for the type of release runs (lines 202 and 205)."
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "publish:package"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:45",
+      "has": "\"publish:package\"",
+      "what": "Raise the version of one package outside @mantine (such as @mantinex/demo), build it and publish it on npm, then commit and push the new version.",
+      "in_daodan": "not measured",
+      "targets": [
+        "@docs/demos",
+        "@docs/styles-api",
+        "@mantine-tests/core",
+        "@mantine-tests/dates",
+        "@mantinex/colors-generator",
+        "@mantinex/demo",
+        "@mantinex/dev-icons",
+        "@mantinex/mantine-header",
+        "@mantinex/mantine-logo",
+        "@mantinex/mantine-meta"
+      ],
+      "before": [
+        {
+          "argv": [
+            "yarn"
+          ],
+          "declared_in": ".github/workflows/npm_test.yml:27",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js developer pin",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "Yarn 4.18.1",
+            "at": "package.json:5"
+          },
+          {
+            "name": "npm",
+            "at": "package.json:17"
+          },
+          {
+            "name": "git",
+            "at": "scripts/publish/index.ts:35"
+          }
+        ],
+        "services": [
+          {
+            "name": "npm",
+            "at": "scripts/publish/publish-package.ts:15"
+          },
+          {
+            "name": "GitHub",
+            "at": "scripts/publish/index.ts:77"
+          }
+        ]
+      },
+      "note": "It takes patch, minor or major and the name of the package, wants a clean working tree and refuses @mantine packages (scripts/publish/index.ts:24-48)."
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "publish:ci"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:46",
+      "has": "\"publish:ci\"",
+      "what": "Publish on npm every @mantine package whose version is not on the registry yet, under the tag latest, or next for a prerelease.",
+      "in_daodan": "not measured",
+      "targets": [
+        "@mantine/carousel",
+        "@mantine/charts",
+        "@mantine/code-highlight",
+        "@mantine/colors-generator",
+        "@mantine/core",
+        "@mantine/dates",
+        "@mantine/dropzone",
+        "@mantine/emoji",
+        "@mantine/emotion",
+        "@mantine/form",
+        "@mantine/hooks",
+        "@mantine/lightbox",
+        "@mantine/mcp-server",
+        "@mantine/modals",
+        "@mantine/notifications",
+        "@mantine/nprogress",
+        "@mantine/schedule",
+        "@mantine/spotlight",
+        "@mantine/store",
+        "@mantine/tiptap",
+        "@mantine/vanilla-extract"
+      ],
+      "before": [
+        {
+          "argv": [
+            "yarn"
+          ],
+          "declared_in": ".github/workflows/npm_test.yml:27",
+          "root": "."
+        },
+        {
+          "argv": [
+            "npm",
+            "run",
+            "build",
+            "all"
+          ],
+          "declared_in": ".github/workflows/npm_test.yml:31",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js developer pin",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "Yarn 4.18.1",
+            "at": "package.json:5"
+          },
+          {
+            "name": "npm",
+            "at": "package.json:17"
+          }
+        ],
+        "services": [
+          {
+            "name": "npm",
+            "at": "scripts/publish/publish-ci.ts:36"
+          }
+        ]
+      },
+      "note": "--dry-run only prints what it would publish and --package keeps one package (scripts/publish/publish-ci.ts:15-16). A package that was never published is skipped (line 71)."
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "publish:package:alpha"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:47",
+      "has": "\"publish:package:alpha\"",
+      "what": "Raise the version of one package outside @mantine (such as @mantinex/demo), build it and publish it on npm as an alpha prerelease, under the npm tag next, then commit and push the new version.",
+      "in_daodan": "not measured",
+      "targets": [
+        "@docs/demos",
+        "@docs/styles-api",
+        "@mantine-tests/core",
+        "@mantine-tests/dates",
+        "@mantinex/colors-generator",
+        "@mantinex/demo",
+        "@mantinex/dev-icons",
+        "@mantinex/mantine-header",
+        "@mantinex/mantine-logo",
+        "@mantinex/mantine-meta"
+      ],
+      "before": [
+        {
+          "argv": [
+            "yarn"
+          ],
+          "declared_in": ".github/workflows/npm_test.yml:27",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js developer pin",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "Yarn 4.18.1",
+            "at": "package.json:5"
+          },
+          {
+            "name": "npm",
+            "at": "package.json:17"
+          },
+          {
+            "name": "git",
+            "at": "scripts/publish/index.ts:35"
+          }
+        ],
+        "services": [
+          {
+            "name": "npm",
+            "at": "scripts/publish/publish-package.ts:15"
+          },
+          {
+            "name": "GitHub",
+            "at": "scripts/publish/index.ts:77"
+          }
+        ]
+      },
+      "note": "It takes patch, minor or major and the name of the package, wants a clean working tree and refuses @mantine packages (scripts/publish/index.ts:24-48)."
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "publish:package:beta"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:48",
+      "has": "\"publish:package:beta\"",
+      "what": "Raise the version of one package outside @mantine (such as @mantinex/demo), build it and publish it on npm as a beta prerelease, under the npm tag next, then commit and push the new version.",
+      "in_daodan": "not measured",
+      "targets": [
+        "@docs/demos",
+        "@docs/styles-api",
+        "@mantine-tests/core",
+        "@mantine-tests/dates",
+        "@mantinex/colors-generator",
+        "@mantinex/demo",
+        "@mantinex/dev-icons",
+        "@mantinex/mantine-header",
+        "@mantinex/mantine-logo",
+        "@mantinex/mantine-meta"
+      ],
+      "before": [
+        {
+          "argv": [
+            "yarn"
+          ],
+          "declared_in": ".github/workflows/npm_test.yml:27",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js developer pin",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "Yarn 4.18.1",
+            "at": "package.json:5"
+          },
+          {
+            "name": "npm",
+            "at": "package.json:17"
+          },
+          {
+            "name": "git",
+            "at": "scripts/publish/index.ts:35"
+          }
+        ],
+        "services": [
+          {
+            "name": "npm",
+            "at": "scripts/publish/publish-package.ts:15"
+          },
+          {
+            "name": "GitHub",
+            "at": "scripts/publish/index.ts:77"
+          }
+        ]
+      },
+      "note": "It takes patch, minor or major and the name of the package, wants a clean working tree and refuses @mantine packages (scripts/publish/index.ts:24-48)."
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "nvm",
+        "use"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/mantine.dev/src/pages/contribute.mdx:32",
+      "has": "nvm use",
+      "what": "Select the Node version pinned in .nvmrc.",
+      "whole_system": true,
+      "from_docs": true,
+      "also_in": [
+        "apps/help.mantine.dev/src/pages/q/how-can-i-contribute.mdx:48"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "nvm",
+            "at": "apps/mantine.dev/src/pages/contribute.mdx:32"
+          }
+        ]
+      },
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "npm",
+        "install",
+        "-g",
+        "corepack"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/mantine.dev/src/pages/contribute.mdx:33",
+      "has": "npm install -g corepack",
+      "what": "Install Corepack, which gives the Yarn version of package.json.",
+      "whole_system": true,
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js developer pin",
+            "at": ".nvmrc:1"
+          }
+        ]
+      },
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "npm",
+        "install",
+        "-g",
+        "npm@latest"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish.yml:109",
+      "has": "npm install -g npm@latest",
+      "what": "Upgrade npm in the publication job, since trusted publishing needs 11.5.1 or newer.",
+      "whole_system": true,
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "job": "publish",
+        "step": 4
+      },
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "mantine-a91763c0e2",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "chmod"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:22",
+      "has": "\"chmod\": \"sh scripts/utils/chmod.sh\"",
+      "what": "Make the oxfmt, stylelint and syncpack programs of node_modules executable.",
+      "needs": {
+        "tools": [
+          {
+            "name": "sh",
+            "at": "package.json:22"
+          }
+        ]
+      },
+      "before": [
+        {
+          "argv": [
+            "yarn"
+          ],
+          "declared_in": ".github/workflows/npm_test.yml:27",
+          "root": "."
+        }
+      ],
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "mantine-a91763c0e2",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "hc:exports"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:20",
+      "has": "\"hc:exports\": \"tsx scripts/docs/hc-exports\"",
+      "what": "Write apps/help.mantine.dev/src/mdx.ts, the index of the question pages of the help centre.",
+      "targets": [
+        "help.mantine.dev"
+      ],
+      "before": [
+        {
+          "argv": [
+            "yarn"
+          ],
+          "declared_in": ".github/workflows/npm_test.yml:27",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js developer pin",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "Yarn 4.18.1",
+            "at": "package.json:5"
+          },
+          {
+            "name": "npm",
+            "at": "package.json:17"
+          }
+        ]
+      },
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "mantine-a91763c0e2",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "generate-css-variables"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:26",
+      "has": "\"generate-css-variables\": \"tsx scripts/codegen/generate-default-css-variables && oxfmt -c oxfmt.config.mjs packages/@mantine/core/src/core/MantineProvider/default-css-variables.css\"",
+      "what": "Write the default CSS variables file of @mantine/core and format it.",
+      "targets": [
+        "@mantine/core"
+      ],
+      "shell": true,
+      "before": [
+        {
+          "argv": [
+            "yarn"
+          ],
+          "declared_in": ".github/workflows/npm_test.yml:27",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js developer pin",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "Yarn 4.18.1",
+            "at": "package.json:5"
+          },
+          {
+            "name": "npm",
+            "at": "package.json:17"
+          }
+        ]
+      },
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "mantine-a91763c0e2",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "docs:count"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:41",
+      "has": "\"docs:count\": \"tsx scripts/docs/count\"",
+      "what": "Count the components, hooks, pages and demos for the documentation site.",
+      "targets": [
+        "docs"
+      ],
+      "note": "docs:docgen runs it at its end (package.json:33).",
+      "before": [
+        {
+          "argv": [
+            "yarn"
+          ],
+          "declared_in": ".github/workflows/npm_test.yml:27",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js developer pin",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "Yarn 4.18.1",
+            "at": "package.json:5"
+          },
+          {
+            "name": "npm",
+            "at": "package.json:17"
+          }
+        ]
+      },
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "mantine-a91763c0e2",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "generate-changelog"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:27",
+      "has": "\"generate-changelog\": \"tsx scripts/docs/generate-changelog\"",
+      "what": "Turn the changelog page of a version into the Markdown notes of its GitHub release, in .changelog.",
+      "also_in": [
+        ".github/workflows/publish.yml:209"
+      ],
+      "note": "It takes the version with dashes, such as 9-0-0 (scripts/docs/generate-changelog.ts:11-12).",
+      "before": [
+        {
+          "argv": [
+            "yarn"
+          ],
+          "declared_in": ".github/workflows/npm_test.yml:27",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js developer pin",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "Yarn 4.18.1",
+            "at": "package.json:5"
+          },
+          {
+            "name": "npm",
+            "at": "package.json:17"
+          }
+        ]
+      },
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "mantine-a91763c0e2",
+      "root": ".",
+      "argv": [
+        "npx",
+        "tsx",
+        "scripts/release/generate-patch-notes.ts"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish.yml:203",
+      "has": "npx tsx scripts/release/generate-patch-notes.ts",
+      "what": "Write the GitHub notes and the Discord message of a patch release from the commits since the release before.",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "job": "announce",
+        "step": 5,
+        "conditional": true
+      },
+      "before": [
+        {
+          "argv": [
+            "yarn",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/publish.yml:200",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js developer pin",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "Yarn 4.18.1",
+            "at": "package.json:5"
+          },
+          {
+            "name": "npm",
+            "at": "package.json:17"
+          }
+        ]
+      },
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "docs",
+      "root": "apps/mantine.dev",
+      "argv": [
+        "npm",
+        "run",
+        "postbuild"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/mantine.dev/package.json:12",
+      "has": "\"postbuild\": \"next-sitemap\"",
+      "what": "Write the sitemap and robots.txt of the static export. npm runs it by itself after the build script.",
+      "configured_in": "apps/mantine.dev/next-sitemap.config.js:3",
+      "interface": "Mantine documentation",
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "run",
+            "build"
+          ],
+          "declared_in": "apps/mantine.dev/package.json:6",
+          "root": "apps/mantine.dev"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js developer pin",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "Yarn 4.18.1",
+            "at": "package.json:5"
+          },
+          {
+            "name": "npm",
+            "at": "package.json:17"
+          }
+        ],
+        "env": [
+          {
+            "name": "SITE_URL",
+            "at": "apps/mantine.dev/next-sitemap.config.js:3"
+          }
+        ]
+      },
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "@mantine/mcp-server",
+      "root": ".",
+      "argv": [
+        "npx",
+        "@mantine/mcp-server"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/@mantine/mcp-server/README.md:8",
+      "has": "npx @mantine/mcp-server",
+      "what": "Run the published MCP server on stdio, as an MCP client does. It opens no port and reads the documentation data over HTTP.",
+      "from_docs": true,
+      "interface": "Mantine documentation MCP server",
+      "also_in": [
+        "apps/mantine.dev/src/pages/guides/llms.mdx:101",
+        "apps/mantine.dev/src/pages/guides/llms.mdx:107",
+        "apps/mantine.dev/src/pages/guides/llms.mdx:73"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js 22 or newer",
+            "at": "packages/@mantine/mcp-server/package.json:38"
+          }
+        ],
+        "services": [
+          {
+            "name": "Published Mantine MCP data",
+            "at": "packages/@mantine/mcp-server/src/server.ts:9"
+          }
+        ]
+      },
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "release"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:49",
+      "has": "\"release\": \"npm run test && tsx scripts/release\"",
+      "what": "Run npm test, raise the version of the workspace and of every @mantine package, then commit and push the release commit. It takes patch, minor or major.",
+      "whole_system": true,
+      "shell": true,
+      "targets": [
+        "@mantine/carousel",
+        "@mantine/charts",
+        "@mantine/code-highlight",
+        "@mantine/colors-generator",
+        "@mantine/core",
+        "@mantine/dates",
+        "@mantine/dropzone",
+        "@mantine/emoji",
+        "@mantine/emotion",
+        "@mantine/form",
+        "@mantine/hooks",
+        "@mantine/lightbox",
+        "@mantine/mcp-server",
+        "@mantine/modals",
+        "@mantine/notifications",
+        "@mantine/nprogress",
+        "@mantine/schedule",
+        "@mantine/spotlight",
+        "@mantine/store",
+        "@mantine/tiptap",
+        "@mantine/vanilla-extract"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js developer pin",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "Yarn 4.18.1",
+            "at": "package.json:5"
+          },
+          {
+            "name": "npm",
+            "at": "package.json:17"
+          },
+          {
+            "name": "git",
+            "at": "scripts/release/index.ts:22"
+          }
+        ],
+        "services": [
+          {
+            "name": "GitHub",
+            "at": "scripts/release/index.ts:47"
+          }
+        ]
+      },
+      "note": "The push starts the workflow Publish packages, which publishes on npm (publish.yml:23). The script wants a clean working tree.",
+      "before": [
+        {
+          "argv": [
+            "yarn"
+          ],
+          "declared_in": ".github/workflows/npm_test.yml:27",
+          "root": "."
+        },
+        {
+          "argv": [
+            "npm",
+            "run",
+            "setup"
+          ],
+          "declared_in": ".github/workflows/npm_test.yml:29",
+          "root": "."
+        },
+        {
+          "argv": [
+            "npm",
+            "run",
+            "build",
+            "all"
+          ],
+          "declared_in": ".github/workflows/npm_test.yml:31",
+          "root": "."
+        }
+      ],
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "release:patch"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:53",
+      "has": "\"release:patch\": \"npm run release patch\"",
+      "what": "Test the repository and push the release commit of a patch version of every @mantine package.",
+      "whole_system": true,
+      "targets": [
+        "@mantine/carousel",
+        "@mantine/charts",
+        "@mantine/code-highlight",
+        "@mantine/colors-generator",
+        "@mantine/core",
+        "@mantine/dates",
+        "@mantine/dropzone",
+        "@mantine/emoji",
+        "@mantine/emotion",
+        "@mantine/form",
+        "@mantine/hooks",
+        "@mantine/lightbox",
+        "@mantine/mcp-server",
+        "@mantine/modals",
+        "@mantine/notifications",
+        "@mantine/nprogress",
+        "@mantine/schedule",
+        "@mantine/spotlight",
+        "@mantine/store",
+        "@mantine/tiptap",
+        "@mantine/vanilla-extract"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js developer pin",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "Yarn 4.18.1",
+            "at": "package.json:5"
+          },
+          {
+            "name": "npm",
+            "at": "package.json:17"
+          },
+          {
+            "name": "git",
+            "at": "scripts/release/index.ts:22"
+          }
+        ],
+        "services": [
+          {
+            "name": "GitHub",
+            "at": "scripts/release/index.ts:47"
+          }
+        ]
+      },
+      "note": "The push starts the workflow Publish packages, which publishes on npm (publish.yml:23). The script wants a clean working tree.",
+      "before": [
+        {
+          "argv": [
+            "yarn"
+          ],
+          "declared_in": ".github/workflows/npm_test.yml:27",
+          "root": "."
+        },
+        {
+          "argv": [
+            "npm",
+            "run",
+            "setup"
+          ],
+          "declared_in": ".github/workflows/npm_test.yml:29",
+          "root": "."
+        },
+        {
+          "argv": [
+            "npm",
+            "run",
+            "build",
+            "all"
+          ],
+          "declared_in": ".github/workflows/npm_test.yml:31",
+          "root": "."
+        }
+      ],
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "release:minor"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:54",
+      "has": "\"release:minor\": \"npm run release minor\"",
+      "what": "Test the repository and push the release commit of a minor version of every @mantine package.",
+      "whole_system": true,
+      "targets": [
+        "@mantine/carousel",
+        "@mantine/charts",
+        "@mantine/code-highlight",
+        "@mantine/colors-generator",
+        "@mantine/core",
+        "@mantine/dates",
+        "@mantine/dropzone",
+        "@mantine/emoji",
+        "@mantine/emotion",
+        "@mantine/form",
+        "@mantine/hooks",
+        "@mantine/lightbox",
+        "@mantine/mcp-server",
+        "@mantine/modals",
+        "@mantine/notifications",
+        "@mantine/nprogress",
+        "@mantine/schedule",
+        "@mantine/spotlight",
+        "@mantine/store",
+        "@mantine/tiptap",
+        "@mantine/vanilla-extract"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js developer pin",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "Yarn 4.18.1",
+            "at": "package.json:5"
+          },
+          {
+            "name": "npm",
+            "at": "package.json:17"
+          },
+          {
+            "name": "git",
+            "at": "scripts/release/index.ts:22"
+          }
+        ],
+        "services": [
+          {
+            "name": "GitHub",
+            "at": "scripts/release/index.ts:47"
+          }
+        ]
+      },
+      "note": "The push starts the workflow Publish packages, which publishes on npm (publish.yml:23). The script wants a clean working tree.",
+      "before": [
+        {
+          "argv": [
+            "yarn"
+          ],
+          "declared_in": ".github/workflows/npm_test.yml:27",
+          "root": "."
+        },
+        {
+          "argv": [
+            "npm",
+            "run",
+            "setup"
+          ],
+          "declared_in": ".github/workflows/npm_test.yml:29",
+          "root": "."
+        },
+        {
+          "argv": [
+            "npm",
+            "run",
+            "build",
+            "all"
+          ],
+          "declared_in": ".github/workflows/npm_test.yml:31",
+          "root": "."
+        }
+      ],
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "release:major"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:55",
+      "has": "\"release:major\": \"npm run release major\"",
+      "what": "Test the repository and push the release commit of a major version of every @mantine package.",
+      "whole_system": true,
+      "targets": [
+        "@mantine/carousel",
+        "@mantine/charts",
+        "@mantine/code-highlight",
+        "@mantine/colors-generator",
+        "@mantine/core",
+        "@mantine/dates",
+        "@mantine/dropzone",
+        "@mantine/emoji",
+        "@mantine/emotion",
+        "@mantine/form",
+        "@mantine/hooks",
+        "@mantine/lightbox",
+        "@mantine/mcp-server",
+        "@mantine/modals",
+        "@mantine/notifications",
+        "@mantine/nprogress",
+        "@mantine/schedule",
+        "@mantine/spotlight",
+        "@mantine/store",
+        "@mantine/tiptap",
+        "@mantine/vanilla-extract"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js developer pin",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "Yarn 4.18.1",
+            "at": "package.json:5"
+          },
+          {
+            "name": "npm",
+            "at": "package.json:17"
+          },
+          {
+            "name": "git",
+            "at": "scripts/release/index.ts:22"
+          }
+        ],
+        "services": [
+          {
+            "name": "GitHub",
+            "at": "scripts/release/index.ts:47"
+          }
+        ]
+      },
+      "note": "The push starts the workflow Publish packages, which publishes on npm (publish.yml:23). The script wants a clean working tree.",
+      "before": [
+        {
+          "argv": [
+            "yarn"
+          ],
+          "declared_in": ".github/workflows/npm_test.yml:27",
+          "root": "."
+        },
+        {
+          "argv": [
+            "npm",
+            "run",
+            "setup"
+          ],
+          "declared_in": ".github/workflows/npm_test.yml:29",
+          "root": "."
+        },
+        {
+          "argv": [
+            "npm",
+            "run",
+            "build",
+            "all"
+          ],
+          "declared_in": ".github/workflows/npm_test.yml:31",
+          "root": "."
+        }
+      ],
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "release:alpha:patch"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:50",
+      "has": "\"release:alpha:patch\": \"tsx scripts/release patch --stage alpha\"",
+      "what": "Push the release commit of an alpha prerelease of the next patch version, without running the tests.",
+      "whole_system": true,
+      "targets": [
+        "@mantine/carousel",
+        "@mantine/charts",
+        "@mantine/code-highlight",
+        "@mantine/colors-generator",
+        "@mantine/core",
+        "@mantine/dates",
+        "@mantine/dropzone",
+        "@mantine/emoji",
+        "@mantine/emotion",
+        "@mantine/form",
+        "@mantine/hooks",
+        "@mantine/lightbox",
+        "@mantine/mcp-server",
+        "@mantine/modals",
+        "@mantine/notifications",
+        "@mantine/nprogress",
+        "@mantine/schedule",
+        "@mantine/spotlight",
+        "@mantine/store",
+        "@mantine/tiptap",
+        "@mantine/vanilla-extract"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js developer pin",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "Yarn 4.18.1",
+            "at": "package.json:5"
+          },
+          {
+            "name": "npm",
+            "at": "package.json:17"
+          },
+          {
+            "name": "git",
+            "at": "scripts/release/index.ts:22"
+          }
+        ],
+        "services": [
+          {
+            "name": "GitHub",
+            "at": "scripts/release/index.ts:47"
+          }
+        ]
+      },
+      "note": "The push starts the workflow Publish packages, which publishes on npm (publish.yml:23). The script wants a clean working tree.",
+      "before": [
+        {
+          "argv": [
+            "yarn"
+          ],
+          "declared_in": ".github/workflows/npm_test.yml:27",
+          "root": "."
+        }
+      ],
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "release:alpha:minor"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:51",
+      "has": "\"release:alpha:minor\": \"tsx scripts/release minor --stage alpha\"",
+      "what": "Push the release commit of an alpha prerelease of the next minor version, without running the tests.",
+      "whole_system": true,
+      "targets": [
+        "@mantine/carousel",
+        "@mantine/charts",
+        "@mantine/code-highlight",
+        "@mantine/colors-generator",
+        "@mantine/core",
+        "@mantine/dates",
+        "@mantine/dropzone",
+        "@mantine/emoji",
+        "@mantine/emotion",
+        "@mantine/form",
+        "@mantine/hooks",
+        "@mantine/lightbox",
+        "@mantine/mcp-server",
+        "@mantine/modals",
+        "@mantine/notifications",
+        "@mantine/nprogress",
+        "@mantine/schedule",
+        "@mantine/spotlight",
+        "@mantine/store",
+        "@mantine/tiptap",
+        "@mantine/vanilla-extract"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js developer pin",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "Yarn 4.18.1",
+            "at": "package.json:5"
+          },
+          {
+            "name": "npm",
+            "at": "package.json:17"
+          },
+          {
+            "name": "git",
+            "at": "scripts/release/index.ts:22"
+          }
+        ],
+        "services": [
+          {
+            "name": "GitHub",
+            "at": "scripts/release/index.ts:47"
+          }
+        ]
+      },
+      "note": "The push starts the workflow Publish packages, which publishes on npm (publish.yml:23). The script wants a clean working tree.",
+      "before": [
+        {
+          "argv": [
+            "yarn"
+          ],
+          "declared_in": ".github/workflows/npm_test.yml:27",
+          "root": "."
+        }
+      ],
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "release:alpha:major"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:52",
+      "has": "\"release:alpha:major\": \"tsx scripts/release major --stage alpha && npm run docs:deploy:alpha\"",
+      "what": "Push the release commit of an alpha prerelease of the next major version, without running the tests, then deploy the alpha documentation.",
+      "whole_system": true,
+      "shell": true,
+      "targets": [
+        "@mantine/carousel",
+        "@mantine/charts",
+        "@mantine/code-highlight",
+        "@mantine/colors-generator",
+        "@mantine/core",
+        "@mantine/dates",
+        "@mantine/dropzone",
+        "@mantine/emoji",
+        "@mantine/emotion",
+        "@mantine/form",
+        "@mantine/hooks",
+        "@mantine/lightbox",
+        "@mantine/mcp-server",
+        "@mantine/modals",
+        "@mantine/notifications",
+        "@mantine/nprogress",
+        "@mantine/schedule",
+        "@mantine/spotlight",
+        "@mantine/store",
+        "@mantine/tiptap",
+        "@mantine/vanilla-extract"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js developer pin",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "Yarn 4.18.1",
+            "at": "package.json:5"
+          },
+          {
+            "name": "npm",
+            "at": "package.json:17"
+          },
+          {
+            "name": "git",
+            "at": "scripts/release/index.ts:22"
+          },
+          {
+            "name": "wrangler",
+            "at": "package.json:217"
+          }
+        ],
+        "services": [
+          {
+            "name": "Cloudflare Pages",
+            "at": "package.json:39"
+          },
+          {
+            "name": "GitHub",
+            "at": "scripts/release/index.ts:47"
+          },
+          {
+            "name": "Open Collective",
+            "at": "scripts/docs/sponsors.ts:21"
+          }
+        ]
+      },
+      "note": "The push starts the workflow Publish packages, which publishes on npm (publish.yml:23). The script wants a clean working tree.",
+      "before": [
+        {
+          "argv": [
+            "yarn"
+          ],
+          "declared_in": ".github/workflows/npm_test.yml:27",
+          "root": "."
+        },
+        {
+          "argv": [
+            "npm",
+            "run",
+            "build",
+            "all"
+          ],
+          "declared_in": ".github/workflows/npm_test.yml:31",
+          "root": "."
+        },
+        {
+          "argv": [
+            "npm",
+            "run",
+            "docs:docgen"
+          ],
+          "declared_in": "package.json:33",
+          "root": "."
+        }
+      ],
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "oxfmt",
+        "-c",
+        "oxfmt.config.mjs",
+        "--check",
+        "**/*.{ts,tsx,css}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:71",
+      "has": "oxfmt -c oxfmt.config.mjs --check \\\"**/*.{ts,tsx,css}\\\"",
+      "what": "Checks the format of the TypeScript and CSS files with oxfmt.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "oxfmt",
+        "-c",
+        "oxfmt.config.mjs",
+        "--write",
+        "**/*.{ts,tsx,css}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:72",
+      "has": "oxfmt -c oxfmt.config.mjs --write \\\"**/*.{ts,tsx,css}\\\"",
+      "what": "Formats the TypeScript and CSS files with oxfmt.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "oxfmt",
+        "-c",
+        "oxfmt.config.mjs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:73",
+      "has": "oxfmt -c oxfmt.config.mjs",
+      "also_in": [
+        ".claude/settings.json:9"
+      ],
+      "what": "Formats the files given to it with oxfmt.",
+      "in_daodan": "not measured",
+      "note": "A hook of Claude Code runs it on each file the agent writes."
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "oxlint",
+        "&&",
+        "npm",
+        "run",
+        "stylelint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:65",
+      "has": "npm run oxlint && npm run stylelint",
+      "what": "Lints the sources with oxlint and the style sheets with stylelint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "npx",
+        "oxlint",
+        "-c",
+        "oxlint.config.mjs",
+        "packages",
+        "apps/mantine.dev/src",
+        "apps/help.mantine.dev/src",
+        "scripts"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:66",
+      "has": "npx oxlint -c oxlint.config.mjs packages apps/mantine.dev/src apps/help.mantine.dev/src scripts",
+      "what": "Lints the packages, the two sites and the scripts with oxlint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "stylelint",
+        "**/*.css",
+        "--cache"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:67",
+      "has": "stylelint \\\"**/*.css\\\" --cache",
+      "what": "Lints the CSS files with stylelint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "syncpack",
+        "lint",
+        "--dependency-types",
+        "prod,dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:68",
+      "has": "syncpack lint --dependency-types prod,dev",
+      "what": "Checks that the packages of the workspace ask for the same versions of their dependencies.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "syncpack",
+        "fix-mismatches"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:69",
+      "has": "syncpack fix-mismatches",
+      "what": "Rewrites the package manifests so that they ask for the same versions of their dependencies.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "syncpack",
+        "format"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:70",
+      "has": "syncpack format",
+      "what": "Formats the package manifests of the workspace with syncpack.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "tsc",
+        "--noEmit",
+        "&&",
+        "cd",
+        "apps/mantine.dev",
+        "&&",
+        "npm",
+        "run",
+        "typecheck",
+        "&&",
+        "cd",
+        "../help.mantine.dev",
+        "&&",
+        "npm",
+        "run",
+        "typecheck"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:64",
+      "has": "tsc --noEmit && cd apps/mantine.dev && npm run typecheck && cd ../help.mantine.dev && npm run typecheck",
+      "what": "Type checks the packages and then the two sites.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "docs",
+      "root": "apps/mantine.dev",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/mantine.dev/package.json:14",
+      "has": "tsc --noEmit",
+      "what": "Type checks the site.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "help.mantine.dev",
+      "root": "apps/help.mantine.dev",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/help.mantine.dev/package.json:10",
+      "has": "tsc --noEmit",
+      "what": "Type checks the site.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "tsx",
+        "scripts/docs/check-links"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:42",
+      "has": "tsx scripts/docs/check-links",
+      "what": "Looks for broken internal links in the pages of the documentation and of the help centre.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "ncu:docs",
+        "&&",
+        "npm",
+        "run",
+        "ncu:root"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:76",
+      "has": "npm run ncu:docs && npm run ncu:root",
+      "also_in": [
+        "package.json:74",
+        "package.json:75"
+      ],
+      "what": "Lists the newer versions of the dependencies of the two sites and of the root manifest.",
+      "in_daodan": "not measured",
+      "note": "As written it only lists them: npm-check-updates rewrites a manifest only with -u."
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "rimraf",
+        "--glob",
+        "packages/*/*/{esm,cjs,lib,dist}",
+        "packages/*/*/*.tsbuildinfo",
+        "packages/*/*/styles.css",
+        "packages/*/*/styles.layer.css",
+        "packages/@mantine/core/styles"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:43",
+      "has": "rimraf --glob packages/*/*/{esm,cjs,lib,dist} packages/*/*/*.tsbuildinfo packages/*/*/styles.css packages/*/*/styles.layer.css packages/@mantine/core/styles",
+      "what": "Deletes the build output of the packages.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "docs",
+      "root": "apps/mantine.dev",
+      "argv": [
+        "rm",
+        "-rf",
+        ".next"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/mantine.dev/package.json:10",
+      "has": "rm -rf .next",
+      "what": "Deletes the Next.js output of the documentation site.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "tsx",
+        "scripts/list"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:23",
+      "has": "tsx scripts/list",
+      "what": "Prints the components and hooks that a package exports as a Markdown list.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "tsx",
+        "scripts/docs/changelog"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:28",
+      "has": "tsx scripts/docs/changelog",
+      "what": "Prints the release notes and the Discord message of the commits since the previous release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "tsx",
+        "scripts/plop"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:25",
+      "has": "tsx scripts/plop",
+      "what": "Creates the files of a new package from the templates of scripts/plop.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "npx",
+        "tsx",
+        "scripts/release/print-release-type.ts"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish.yml:49",
+      "has": "npx tsx scripts/release/print-release-type.ts",
+      "what": "Prints the type of the release, which decides the steps of the publication workflow.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gh",
+        "issue",
+        "close",
+        "$NUMBER",
+        "--comment",
+        "Fixed in [$VERSION]($RELEASE_URL)"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish.yml:235",
+      "has": "gh issue close \"$NUMBER\" --comment \"Fixed in [$VERSION]($RELEASE_URL)\"",
+      "what": "Closes with a comment each open issue labelled as fixed in the published release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "curl",
+        "-sf",
+        "-X",
+        "POST",
+        "-H",
+        "Content-Type: application/json",
+        "-d",
+        "@-",
+        "$DISCORD_WEBHOOK_URL"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish.yml:244",
+      "has": "curl -sf -X POST -H \"Content-Type: application/json\" -d @- \"$DISCORD_WEBHOOK_URL\"",
+      "what": "Announces a patch release on Discord with the message written from its commits.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "docs",
+      "root": ".",
+      "argv": [
+        "echo",
+        "mantine.dev",
+        ">",
+        "apps/mantine.dev/out/CNAME"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish.yml:166",
+      "has": "echo \"mantine.dev\" > apps/mantine.dev/out/CNAME",
+      "also_in": [
+        ".github/workflows/docs.yml:43"
+      ],
+      "what": "Writes the domain of the site in its built folder before the publication on GitHub Pages.",
+      "in_daodan": "not measured",
+      "note": "The build script of the site writes the same file already."
     }
   ],
   "environment": [
@@ -2429,8 +5414,15 @@
       "read_in": [
         ".storybook/main.ts:18"
       ],
-      "default_in": ".storybook/main.ts:19",
-      "what": "Optional Storybook filter for the component and its demo stories."
+      "default_in": null,
+      "what": "Optional Storybook filter for the component and its demo stories. Without it every story is loaded.",
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "apps/mantine.dev/src/pages/contribute.mdx:48",
+          "how": "literal"
+        }
+      ]
     },
     {
       "name": "CACHE_DIR",
@@ -2443,15 +5435,22 @@
         "starts"
       ],
       "read_in": [
-        "scripts/storybook-worktree.ts:11"
+        "scripts/storybook-worktree.ts:9"
       ],
-      "default_in": "scripts/storybook-worktree.ts:4",
-      "what": "Worktree wrapper places the Storybook cache under this checkout."
+      "default_in": null,
+      "what": "Folder of the Storybook cache. The worktree script gives it to the Storybook process as .cache of this checkout; its reader is Storybook, not code of the repository.",
+      "set_in": [
+        {
+          "where": "script",
+          "at": "scripts/storybook-worktree.ts:11",
+          "how": "literal"
+        }
+      ]
     },
     {
       "name": "LLM_DOCS_SITE_URL",
       "units": [
-        "docs"
+        "mantine-a91763c0e2"
       ],
       "secret": false,
       "required": false,
@@ -2464,12 +5463,19 @@
         "scripts/llm/compile-mcp-data.ts:13"
       ],
       "default_in": "scripts/llm/compile-llm-doc.ts:44",
-      "what": "Base URL for text exports and a fallback for MCP output."
+      "what": "Base URL for text exports and a fallback for MCP output.",
+      "set_in": [
+        {
+          "where": "script",
+          "at": "package.json:79",
+          "how": "literal"
+        }
+      ]
     },
     {
       "name": "MCP_DOCS_SITE_URL",
       "units": [
-        "docs"
+        "mantine-a91763c0e2"
       ],
       "secret": false,
       "required": false,
@@ -2481,12 +5487,19 @@
         "scripts/llm/compile-mcp-data.ts:12"
       ],
       "default_in": "scripts/llm/compile-mcp-data.ts:14",
-      "what": "Override the docs base used in the generated MCP dataset."
+      "what": "Override the docs base used in the generated MCP dataset.",
+      "set_in": [
+        {
+          "where": "script",
+          "at": "package.json:81",
+          "how": "literal"
+        }
+      ]
     },
     {
       "name": "MCP_HELP_SITE_URL",
       "units": [
-        "docs"
+        "mantine-a91763c0e2"
       ],
       "secret": false,
       "required": false,
@@ -2515,7 +5528,19 @@
         "packages/@mantine/mcp-server/src/server.ts:9"
       ],
       "default_in": "packages/@mantine/mcp-server/src/server.ts:9",
-      "what": "Use a different documentation JSON base. The smoke test points to its own local server."
+      "what": "Use a different documentation JSON base. The smoke test points to its own local server.",
+      "set_in": [
+        {
+          "where": "script",
+          "at": "scripts/llm/mcp-local-smoke.ts:97",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "apps/mantine.dev/src/pages/guides/llms.mdx:91",
+          "how": "literal"
+        }
+      ]
     },
     {
       "name": "MANTINE_MCP_TIMEOUT_MS",
@@ -2549,26 +5574,394 @@
       ],
       "default_in": "scripts/llm/mcp-local-smoke.ts:10",
       "what": "Port for the smoke test's loopback static server."
+    },
+    {
+      "name": "CLOUDFLARE_API_TOKEN",
+      "secret": true,
+      "required": true,
+      "units": [
+        "help.mantine.dev"
+      ],
+      "read_in": null,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/deploy-help-mantine-dev.yml:35",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "Token wrangler uses to deploy the help centre to Cloudflare Pages in CI."
+    },
+    {
+      "name": "CLOUDFLARE_ACCOUNT_ID",
+      "secret": true,
+      "required": false,
+      "units": [
+        "help.mantine.dev"
+      ],
+      "read_in": null,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/deploy-help-mantine-dev.yml:36",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "Cloudflare account that owns the Pages project, given to wrangler in CI."
+    },
+    {
+      "name": "GH_TOKEN",
+      "secret": true,
+      "required": true,
+      "units": [],
+      "read_in": null,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish.yml:213",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish.yml:219",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "Token of the GitHub CLI for the release and the issues it closes. Its value is GITHUB_TOKEN, the token GitHub gives to each run."
+    },
+    {
+      "name": "DISCORD_WEBHOOK_URL",
+      "secret": true,
+      "required": true,
+      "units": [],
+      "read_in": [
+        ".github/workflows/publish.yml:244"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish.yml:240",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "Address of the Discord channel where a patch release is announced. The address is itself the credential."
+    },
+    {
+      "name": "PACKAGE",
+      "secret": false,
+      "required": false,
+      "units": [],
+      "read_in": [
+        ".github/workflows/publish.yml:121",
+        ".github/workflows/publish.yml:122"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish.yml:119",
+          "how": "reference"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "Package given to a manual run of the publish workflow. Empty publishes every @mantine package."
+    },
+    {
+      "name": "VERSION",
+      "secret": false,
+      "required": true,
+      "units": [],
+      "read_in": [
+        ".github/workflows/publish.yml:216",
+        ".github/workflows/publish.yml:225",
+        ".github/workflows/publish.yml:235"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish.yml:214",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish.yml:221",
+          "how": "reference"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "Version being released, title and tag of the GitHub release."
+    },
+    {
+      "name": "GH_REPO",
+      "secret": false,
+      "required": true,
+      "units": [],
+      "read_in": [
+        ".github/workflows/publish.yml:225",
+        ".github/workflows/publish.yml:226"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish.yml:220",
+          "how": "reference"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "Repository whose issues are closed by a release."
+    },
+    {
+      "name": "LABEL",
+      "secret": false,
+      "required": true,
+      "units": [],
+      "read_in": [
+        ".github/workflows/publish.yml:227",
+        ".github/workflows/publish.yml:230"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish.yml:222",
+          "how": "reference"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "Label of the issues a release closes, chosen by the type of release."
+    },
+    {
+      "name": "GITHUB_SHA",
+      "secret": false,
+      "required": false,
+      "units": [],
+      "read_in": [
+        ".github/workflows/publish.yml:216"
+      ],
+      "default_in": null,
+      "set_in": [],
+      "used_for": [
+        "release"
+      ],
+      "what": "Commit the release tag points to, set by the runner."
+    },
+    {
+      "name": "GITHUB_OUTPUT",
+      "secret": false,
+      "required": false,
+      "units": [],
+      "read_in": [
+        ".github/workflows/publish.yml:50",
+        ".github/workflows/publish.yml:51"
+      ],
+      "default_in": null,
+      "set_in": [],
+      "used_for": [
+        "release"
+      ],
+      "what": "File where the first job writes the version and the type of release, set by the runner."
+    },
+    {
+      "name": "GITHUB_ACTIONS",
+      "secret": false,
+      "required": false,
+      "units": [
+        "mantine-a91763c0e2"
+      ],
+      "read_in": [
+        "scripts/publish/publish-ci.ts:31"
+      ],
+      "default_in": null,
+      "set_in": [],
+      "used_for": [
+        "release"
+      ],
+      "what": "Set by the runner. When it is true npm publishes with provenance."
+    },
+    {
+      "name": "SITE_URL",
+      "secret": false,
+      "required": false,
+      "units": [
+        "docs"
+      ],
+      "read_in": [
+        "apps/mantine.dev/next-sitemap.config.js:3"
+      ],
+      "default_in": "apps/mantine.dev/next-sitemap.config.js:3",
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "apps/mantine.dev/.env:1",
+          "how": "literal"
+        }
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "what": "Address of the site written in the sitemap and robots.txt."
+    },
+    {
+      "name": "NODE_ENV",
+      "secret": false,
+      "required": false,
+      "units": [
+        "@mantine/core",
+        "@mantine/hooks"
+      ],
+      "read_in": [
+        "packages/@mantine/core/src/core/utils/get-env/get-env.ts:2",
+        "packages/@mantine/hooks/src/use-focus-trap/tabbable.ts:16",
+        "packages/@mantine/hooks/src/use-focus-trap/use-focus-trap.ts:42"
+      ],
+      "default_in": null,
+      "set_in": [],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "what": "Mode of the consuming application or of Jest. It sets the environment of the components, skips the visibility check of the focus trap in tests and shows its warning in development."
+    },
+    {
+      "name": "TZ",
+      "secret": false,
+      "required": false,
+      "units": [
+        "mantine-a91763c0e2"
+      ],
+      "read_in": [
+        "jest.timezone-environment.ts:24"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "test",
+          "at": "jest.timezone-environment.ts:30",
+          "how": "variable"
+        },
+        {
+          "at": "jest.timezone-environment.ts:38",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Time zone of a test file. The Jest environment sets it from the timezone pragma of the file and restores it afterwards."
     }
   ],
   "logins": [],
   "gaps": [
     {
-      "class": "other_kind",
-      "unit": "mantine-a91763c0e2",
-      "what": "Package release and deployment",
-      "why": "Publishing and static hosting use separate CI workflows and are outside the mapped local development commands."
-    },
-    {
-      "class": "other_kind",
-      "what": "Standalone format, type, lint and link diagnostics.",
-      "why": "Root package.json:56 runs these checks alongside Jest in the composite npm test workflow."
-    },
-    {
       "class": "no_login",
       "unit": null,
-      "what": "Local catalogue or documentation login",
-      "why": "The mapped Storybook, docs and MCP surfaces are available without application sign-in."
+      "what": "No sign-in to the documentation, the help centre, Storybook or the MCP server",
+      "why": "The sites are static exports (next.config.mjs:22 and :13), the MCP server speaks on stdio and sends no credential (packages/@mantine/mcp-server/src/data-client.ts:66-67). The sign-in forms in packages/@docs/demos are demos of components with no server."
+    },
+    {
+      "class": "no_debug",
+      "unit": "mantine-a91763c0e2",
+      "what": "No declared debug profile",
+      "why": ".vscode holds only settings.json, and a search for launch.json, inspect flags and debug scripts in the manifests, scripts and documentation finds none. The one debug entry is a proposal."
+    },
+    {
+      "class": "no_ui_tests",
+      "unit": "mantine-a91763c0e2",
+      "what": "No test drives a browser",
+      "why": "All suites run under Jest, with jsdom (jest.config.ts:3) or the node environment, and no manifest or workflow names a browser test runner or a visual test of Storybook."
+    },
+    {
+      "class": "no_tests",
+      "unit": "@mantine/colors-generator",
+      "what": "@mantine/colors-generator has no tests of its own",
+      "why": "packages/@mantine/colors-generator holds no file that matches testMatch of jest.config.ts:8, and no test of another package names it. The checks of types, exports and ESM entry points still cover it."
+    },
+    {
+      "class": "no_tests",
+      "unit": "@mantine/emotion",
+      "what": "@mantine/emotion has no tests of its own",
+      "why": "packages/@mantine/emotion holds no file that matches testMatch of jest.config.ts:8, and no test of another package names it. The checks of types, exports and ESM entry points still cover it."
+    },
+    {
+      "class": "no_tests",
+      "unit": "@mantine/nprogress",
+      "what": "@mantine/nprogress has no tests of its own",
+      "why": "packages/@mantine/nprogress holds no file that matches testMatch of jest.config.ts:8, and no test of another package names it. The checks of types, exports and ESM entry points still cover it."
+    },
+    {
+      "class": "no_tests",
+      "unit": "@mantine/store",
+      "what": "@mantine/store has no tests of its own",
+      "why": "packages/@mantine/store holds no file that matches testMatch of jest.config.ts:8, and no test of another package names it. The checks of types, exports and ESM entry points still cover it."
+    },
+    {
+      "class": "no_tests",
+      "unit": "@mantine/vanilla-extract",
+      "what": "@mantine/vanilla-extract has no tests of its own",
+      "why": "packages/@mantine/vanilla-extract holds no file that matches testMatch of jest.config.ts:8, and no test of another package names it. The checks of types, exports and ESM entry points still cover it."
+    },
+    {
+      "class": "no_tests",
+      "unit": "docs",
+      "what": "apps/mantine.dev has no tests of its own",
+      "why": "apps/mantine.dev holds no file that matches testMatch of jest.config.ts:8. npm test covers it only with the type check (package.json:64), the lint of its source (package.json:66) and the check of its links (package.json:42)."
+    },
+    {
+      "class": "no_tests",
+      "unit": "help.mantine.dev",
+      "what": "apps/help.mantine.dev has no tests of its own",
+      "why": "apps/help.mantine.dev holds no file that matches testMatch of jest.config.ts:8. npm test covers it only with the type check (package.json:64), the lint of its source (package.json:66) and the check of its links (package.json:42)."
+    },
+    {
+      "class": "no_tests",
+      "unit": null,
+      "what": "@docs/demos, the six @mantinex packages and the two @mantine-tests packages have no tests of their own",
+      "why": "git ls-files finds in packages/@docs/demos, packages/@mantinex and packages/@mantine-tests no file that matches testMatch of jest.config.ts:8. Type checks and the check of built exports cover them, and the suites of the libraries use the helpers of @mantine-tests."
+    },
+    {
+      "class": "not_established",
+      "unit": "mantine-a91763c0e2",
+      "what": "npm run backers (package.json:77) has no entry",
+      "why": "It runs scripts/backers/generate-backers, and the folder scripts/backers is not in the repository at this commit."
+    },
+    {
+      "class": "not_established",
+      "unit": "mantine-a91763c0e2",
+      "what": "scripts/docs/deploy-alpha.ts, scripts/docs/format-changelogs.ts and scripts/utils/rename-stories.ts have no entry",
+      "why": "No manifest, workflow, script or page names them. deploy-alpha.ts would push docs/out to another repository, and docs is a tracked link to a folder of the maintainer's machine. docs:deploy:alpha publishes the alpha site on Cloudflare Pages."
+    },
+    {
+      "class": "external_account_required",
+      "unit": "mantine-a91763c0e2",
+      "what": "Publishing from a maintainer's machine needs accounts the repository does not declare",
+      "why": "publish:package and publish:ci call npm publish, and the docs:deploy and hc:deploy scripts call wrangler or push with gh-pages: no script or page says how to sign in to npm, Cloudflare or GitHub."
     }
   ]
 }

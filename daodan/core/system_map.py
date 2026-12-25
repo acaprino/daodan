@@ -330,7 +330,7 @@ def _check_nodes(manifest: Path, links: dict, records: list[dict], headers: dict
     module_files = None
     out = {}
     for record in records:
-        problems, absent, whole, symbols, others = [], [], set(), set(), set()
+        problems, absent, whole, dirs, symbols, others = [], [], set(), set(), set(), set()
         for member in record["members"]:
             if member.startswith("store:"):
                 if member[6:] in links["stores"]:
@@ -348,6 +348,7 @@ def _check_nodes(manifest: Path, links: dict, records: list[dict], headers: dict
             elif not (found := members[member])["resolved"]:
                 problems.append(f"member {member}: {found['reason']}")
             elif found["kind"] == "directory":
+                dirs.add(found["path"])
                 whole.update(f for f in headers if inside(f, found["path"]))
             elif found["kind"] == "symbol":
                 symbols.add((found["path"], found["symbol"]))
@@ -364,14 +365,12 @@ def _check_nodes(manifest: Path, links: dict, records: list[dict], headers: dict
             report["reason"] = "; ".join(problems)
         elif absent:
             report["unlinked"] = sorted(absent)
-        out[record["id"]] = {"report": report, "record": record, "whole": whole, "symbols": symbols, "others": others,
-                             "resolved_evidence": evidence}
+        out[record["id"]] = {"report": report, "record": record, "whole": whole, "dirs": dirs, "symbols": symbols,
+                             "others": others, "resolved_evidence": evidence}
+    inside_map = {ident: (item["record"]["inside"],) for ident, item in out.items() if item["record"].get("inside") in out}
     for ident, item in out.items():  # `inside` climbs towards the whole system, never back to the node
-        at, seen = item["record"].get("inside"), set()
-        while at in out and at != ident and at not in seen:
-            seen.add(at)
-            at = out[at]["record"].get("inside")
-        if at == ident:
+        parent = item["record"].get("inside")
+        if parent in out and ident in _reachable([parent], inside_map):
             report = item["report"]
             report.update(status="refused", reason="; ".join(filter(None, (report.get("reason"),
                                                                            "inside goes round in a circle"))))
@@ -399,9 +398,29 @@ def _check_nodes(manifest: Path, links: dict, records: list[dict], headers: dict
     return out
 
 
-def _owns(item: dict, endpoint: str) -> bool:
+def _owns_declared_store(item: dict, store_key: str, store_declarations: dict[str, list[str]]) -> bool:
+    for decl in store_declarations.get(store_key, ()):
+        path, _, sym = decl.partition("::")
+        if path in item["whole"] or any(p == path and s.casefold() == sym.casefold() for p, s in item["symbols"]):
+            return True
+    return False
+
+
+def _owns(item: dict, endpoint: str, store_declarations: dict[str, list[str]] | None = None) -> bool:
     if endpoint.startswith("store:"):
-        return endpoint in item["others"]
+        if endpoint in item["others"]:
+            return True
+        if endpoint.startswith("store:memory/"):
+            memory_key = endpoint.removeprefix("store:memory/")
+            return any(memory_key == f"{p}/{s}" or memory_key.startswith(f"{p}/{s}.")
+                       for p, s in item["symbols"])
+        if endpoint.startswith("store:files/"):
+            file_key = endpoint.removeprefix("store:files/")
+            if file_key in item["whole"] or any(inside(file_key, d) for d in item.get("dirs", ())):
+                return True
+        if store_declarations and _owns_declared_store(item, endpoint[6:], store_declarations):
+            return True
+        return False
     if endpoint.startswith("module:"):
         return "module:" + modules.slug(endpoint[7:]) in item["others"]
     path, _, symbol = endpoint.partition("::")
@@ -430,6 +449,12 @@ def _between(a: str, b: str, owners: dict, leaving: dict, readers: dict) -> tupl
     return direct, pairs
 
 
+def _call_returns(callee: str, caller: str, owners: dict, leaving: dict) -> list[dict]:
+    """Synchronous calls from `caller` into `callee`, which prove a `trasferisce` return arrow `callee -> caller`."""
+    return [e for e in leaving.get(caller, []) if e["type"] == "chiama" and callee in owners[e["to"]]
+            and not {callee, caller} <= owners[e["from"]] & owners[e["to"]]]
+
+
 def _proof(edge: dict) -> dict:
     return {name: edge[name] for name in ("from", "to", "type", "site", "origin", "confidence", "handler_confidence", "resolver", "conflict")
             if name in edge}
@@ -449,22 +474,30 @@ def _check_arrow(arrow: dict, first: dict, second: dict, index: dict, headers: d
     precise = bool(direct or pairs)
     if not precise:  # the most specific level that holds: the member, else the file of a function member
         direct, pairs = _between(a, b, index["near"], index["leaving_near"], index["readers"])
-    if not direct and not pairs:
+    returns = []
+    if not direct and not pairs and arrow.get("kind") in (None, "trasferisce"):
+        returns = _call_returns(a, b, index["owners"], index["leaving"])
+        precise = bool(returns)
+        if not precise:
+            returns = _call_returns(a, b, index["near"], index["leaving_near"])
+    if not direct and not pairs and not returns:
         return {**out, **{k: arrow[k] for k in ("kind", "cite") if k in arrow}, "status": "refused",
                 "reason": f"no link from a member of {out['from']} to a member of {out['to']}, "
                           "nor a write and a read of the same store key"}
     weak = [e for e in direct if uncertainty(e)]
     weak += [e for pair in pairs for e in pair if uncertainty(e)]
+    weak += [e for e in returns if uncertainty(e)]
     if weak:
         direct = [e for e in direct if not uncertainty(e)]
         pairs = [(w, r) for w, r in pairs if not uncertainty(w) and not uncertainty(r)]
-        if not direct and not pairs:
+        returns = [e for e in returns if not uncertainty(e)]
+        if not direct and not pairs and not returns:
             return {**out, "status": "refused", "reason": "; ".join(dict.fromkeys(uncertainty(e) for e in weak)),
                     "proof": [_proof(e) for e in weak]}
-    types = {e["type"] for e in direct} | ({"trasferisce"} if pairs else set())
+    types = {e["type"] for e in direct} | ({"trasferisce"} if (pairs or returns) else set())
     via = {e["to"] for e in direct if e["type"] == "scrive"} | {e["from"] for e in direct if e["type"] == "legge"}
     via |= {w["to"] for w, _ in pairs}
-    proof = [_proof(e) for e in direct] + [_proof(e) for pair in pairs for e in pair]
+    proof = [_proof(e) for e in direct] + [_proof(e) for pair in pairs for e in pair] + [_proof(e) for e in returns]
     return {**out, "status": "proved", "asserts": [k for k in ARROW_KINDS if k in types],
             "via": sorted(v[6:] for v in via), "proof": list({tuple(p.items()): p for p in proof}.values()),
             **({} if precise else {"precise": False})}
@@ -487,25 +520,54 @@ def _declared(arrow: dict, first: dict, second: dict, headers: dict) -> dict:
 
 
 def _reachable(starts, adjacent: dict) -> set:
-    reached = graph_algorithms.reachable(starts, adjacent.__getitem__)
-    return reached
+    return graph_algorithms.reachable(starts, lambda node: adjacent.get(node, ()))
 
 
-def _effect_store_proved(effect_id: str, record: dict, arrows: list[dict], items: dict) -> bool:
+def _only_read_inputs(record: dict, arrows: list[dict], outside: set[str]) -> bool:
+    """A store can supply a reader on the path without being reached from the entry."""
+    entries, effects = set(record["entries"]), set(record["effects"])
+    if entries & effects or outside & (entries | effects):
+        return False
+    sources = set()
+    for raw, result in zip(record["arrows"], arrows):
+        if raw["to"] in outside:
+            return False
+        if raw["from"] in outside:
+            # Only the member-level link can establish this read. A proposed kind, a
+            # neighbouring function or a write/read pair between two callers cannot.
+            if (result["status"] != "proved" or result.get("precise") is False
+                    or result["asserts"] != ["legge"] or not result["via"]):
+                return False
+            sources.add(raw["from"])
+    return sources == outside
+
+
+def _effect_store_proved(
+    effect_id: str, record: dict, arrows: list[dict], items: dict, inputs: set[str],
+    store_declarations: dict[str, list[str]] | None = None,
+) -> bool:
     item = items[effect_id]
     if item["report"].get("unlinked"):
         return False
     node_rec = item["record"]
+    proved_via = {v for raw, res in zip(record["arrows"], arrows)
+                  if res["status"] == "proved" and raw["from"] not in inputs and effect_id in (raw["from"], raw["to"])
+                  for v in res.get("via", ())}
     stores = {m[6:] for m in node_rec["members"] if m.startswith("store:")}
+    stores |= {v for v in proved_via if v.startswith("memory/")
+               and any(v == f"memory/{p}/{s}" or v.startswith(f"memory/{p}/{s}.") for p, s in item["symbols"])}
+    stores |= {v for v in proved_via if v.startswith("files/")
+               and (v[6:] in item["whole"] or any(inside(v[6:], d) for d in item.get("dirs", ())))}
+    if store_declarations:
+        stores |= {v for v in proved_via if _owns_declared_store(item, v, store_declarations)}
     if not stores:
         return not (node_rec["position"] == "internal" and node_rec["type"] in ("entità", "database"))
-    proved_via = {v for raw, res in zip(record["arrows"], arrows)
-                  if res["status"] == "proved" and effect_id in (raw["from"], raw["to"])
-                  for v in res.get("via", ())}
     return bool(stores & proved_via)
 
 
-def _flow_verdict(record: dict, arrows: list[dict], items: dict) -> dict:
+def _flow_verdict(
+    record: dict, arrows: list[dict], items: dict, store_declarations: dict[str, list[str]] | None = None,
+) -> dict:
     def named(ids):
         return sorted(items[i]["report"]["name"] for i in ids)
 
@@ -524,17 +586,20 @@ def _flow_verdict(record: dict, arrows: list[dict], items: dict) -> dict:
             first, second = arrow["from"], arrow["to"]
             forward[first].add(second)
             backward[second].add(first)
+    inputs = set()
     if endpoints:
         from_entries = _reachable(record["entries"], forward)
         to_effects = _reachable(record["effects"], backward)
-        missing = forward.keys() - (from_entries & to_effects)
-        if missing:
+        inputs = forward.keys() - (from_entries & to_effects)
+        if inputs and not _only_read_inputs(record, arrows, inputs):
             return {**out, "status": "incomplete",
-                    "reason": f"outside a directed path from an entry to an effect: {', '.join(named(missing))}"}
-        if all(_effect_store_proved(e, record, arrows, items) for e in record["effects"]):
+                    "reason": f"outside a directed path from an entry to an effect: {', '.join(named(inputs))}"}
+    # Two independent paths can read the same store. Only their own arrows may connect them.
+    joined = {i: (outs | backward[i]) - inputs for i, outs in forward.items() if i not in inputs}
+    disconnected = joined.keys() - _reachable([next(iter(joined))], joined)
+    if endpoints and not (inputs and disconnected):
+        if all(_effect_store_proved(e, record, arrows, items, inputs, store_declarations) for e in record["effects"]):
             out["reachability"] = "verified"
-    joined = {i: outs | backward[i] for i, outs in forward.items()}
-    disconnected = joined.keys() - _reachable(record["nodes"][:1], joined)
     if disconnected:
         return {**out, "status": "incomplete",
                 "reason": f"standing arrows leave disconnected nodes: {', '.join(named(disconnected))}"}
@@ -543,27 +608,96 @@ def _flow_verdict(record: dict, arrows: list[dict], items: dict) -> dict:
     return {**out, "status": "accepted"}
 
 
+_OBSERVED_ENRICHMENT = ("confidence", "resolver", "grades", "observed")
+
+
 def _standing_proof(saved, candidates):
     if uncertainty(saved):
         return None
+    saved_base = {k: v for k, v in saved.items() if k not in _OBSERVED_ENRICHMENT}
     for edge in candidates:
         if edge == saved:
             return edge
-        # v3 omitted the callee's confidence on a derived store access. Only
-        # an exact observation can enrich this old pin without changing it.
-        if (saved["type"] in ("scrive", "legge") and saved["origin"] == "dedotto"
+        # Static store accesses and deduced/declared routes may gain runtime observation
+        # fields (`confidence="observed"`, `grades`, `observed`, `resolver`) in later runs
+        # without invalidating a previously accepted trace pin.
+        if (saved.get("origin") in ("dedotto", "dichiarato")
+                and (saved["type"] in ("scrive", "legge") or (saved["type"] == "chiama" and saved.get("route")))
                 and edge.get("confidence") == "observed" and not uncertainty(edge)
-                and saved == {k: v for k, v in edge.items() if k not in ("confidence", "resolver")}):
+                and saved_base == {k: v for k, v in edge.items() if k not in _OBSERVED_ENRICHMENT}):
             return edge
     return None
+
+
+def _index_ownership(items: dict, endpoints: set[str], store_decls: dict[str, list[str]]) -> tuple[dict[str, set[str]], dict[str, set[str]]]:
+    """Build `owners` and `near` maps in O(|items| + |endpoints|) instead of O(|endpoints| * |items| * |symbols|)."""
+    by_whole: dict[str, set[str]] = {}
+    by_sym_file: dict[str, list[tuple[str, str]]] = {}
+    by_other: dict[str, set[str]] = {}
+    with_dirs: list[str] = []
+    with_syms: list[str] = []
+    for ident, item in items.items():
+        for path in item["whole"]:
+            by_whole.setdefault(path, set()).add(ident)
+        if item["symbols"]:
+            with_syms.append(ident)
+            for path, sym in item["symbols"]:
+                by_sym_file.setdefault(path, []).append((ident, sym))
+        for other in item["others"]:
+            by_other.setdefault(other, set()).add(ident)
+        if item.get("dirs"):
+            with_dirs.append(ident)
+
+    owners: dict[str, set[str]] = {}
+    near: dict[str, set[str]] = {}
+    for end in endpoints:
+        if end.startswith("store:"):
+            found = set(by_other.get(end, ()))
+            if end.startswith("store:memory/"):
+                for ident in with_syms:
+                    if _owns(items[ident], end, store_decls):
+                        found.add(ident)
+            elif end.startswith("store:files/"):
+                file_key = end.removeprefix("store:files/")
+                found.update(by_whole.get(file_key, ()))
+                for ident in with_dirs:
+                    if any(inside(file_key, d) for d in items[ident].get("dirs", ())):
+                        found.add(ident)
+            if store_decls and (decls := store_decls.get(end[6:])):
+                for decl in decls:
+                    path, _, sym = decl.partition("::")
+                    found.update(by_whole.get(path, ()))
+                    folded = sym.casefold()
+                    for ident, s in by_sym_file.get(path, ()):
+                        if s.casefold() == folded:
+                            found.add(ident)
+            owners[end] = found
+            near[end] = found
+        elif end.startswith("module:"):
+            found = set(by_other.get("module:" + modules.slug(end[7:]), ()))
+            owners[end] = found
+            near[end] = found
+        else:
+            path, sep, symbol = end.partition("::")
+            found = set(by_whole.get(path, ()))
+            file_syms = by_sym_file.get(path, ())
+            claimed = False
+            for ident, s in file_syms:
+                if symbol == s or symbol.startswith(s + "."):
+                    found.add(ident)
+                    claimed = True
+            owners[end] = found
+            near[end] = found if (not sep or claimed or not file_syms) else (found | {ident for ident, _ in file_syms})
+    return owners, near
 
 
 def _verify(manifest: Path, links: dict, nodes: list[dict], flow_records: list[dict], headers: dict):
     """Reports of nodes and flows referenced by id, and the node items they were checked with."""
     items = _check_nodes(manifest, links, nodes, headers)
+    store_decls = links.get("store_declarations") or {}
     endpoints = {end for edge in links["edges"] for end in (edge["from"], edge["to"])}
-    owners = {end: {i for i, item in items.items() if _owns(item, end)} for end in endpoints}
-    index = {"owners": owners, "near": {end: owners[end] | _beside(items, end) for end in endpoints},
+    owners, near = _index_ownership(items, endpoints, store_decls)
+    index = {"owners": owners, "near": near,
              "leaving": {}, "leaving_near": {}, "readers": {}}
     for edge in links["edges"]:
         for owner in owners[edge["from"]]:
@@ -588,7 +722,8 @@ def _verify(manifest: Path, links: dict, nodes: list[dict], flow_records: list[d
                 matches = pinned.get((proof["from"], proof["to"], proof["site"]), ())
                 standing = _standing_proof(proof, matches)
                 if (standing and line.isdigit() and 1 <= int(line) <= (headers.get(path) or {}).get("lines", 0)
-                        and _owns(items[proposed["from"]], proof["from"]) and _owns(items[proposed["to"]], proof["to"])
+                        and _owns(items[proposed["from"]], proof["from"], store_decls)
+                        and _owns(items[proposed["to"]], proof["to"], store_decls)
                         and arrow["status"] == "proved"):
                     pinned_via = [v[6:] for v in ([standing["to"]] if standing["type"] == "scrive"
                                                   else [standing["from"]] if standing["type"] == "legge" else [])
@@ -597,7 +732,7 @@ def _verify(manifest: Path, links: dict, nodes: list[dict], flow_records: list[d
                 else:
                     arrow.update(status="refused", reason="the cited directed link no longer holds at this site",
                                  proof=[], asserts=[], via=[])
-        result = _flow_verdict(record, arrows, items)
+        result = _flow_verdict(record, arrows, items, store_decls)
         if "trace_review" in record and result["status"] != "refused":
             result.update(status="incomplete", reachability="unproved", reason="the path decision changed; review its event card")
         if trace and not any(b["entry"] in links["entries"] for b in trace_bindings(trace)):
@@ -911,12 +1046,9 @@ def record(manifest: Path, rules: list[dict], value: object, *, trace: dict | No
         scoped = _dependencies(state["nodes"], (n for i, f in state["flows"].items() if i not in outside for n in f["nodes"]))
         parents = {i: n["inside"] for i, n in state["nodes"].items() if n.get("inside")}
         owners = scoped | protected
+        inside_unowned = {i: (p,) for i, p in parents.items() if i not in owners}
         for i in state["nodes"].keys() - owners:
-            at, visited = i, set()
-            while at in parents and at not in owners and at not in visited:
-                visited.add(at)
-                at = parents[at]
-            if at in protected:
+            if _reachable([i], inside_unowned) & protected:
                 protected.add(i)
         protected = _dependencies(state["nodes"], protected)
     taken = set(state["nodes"]) | set(state["flows"])
@@ -1014,10 +1146,10 @@ def _parents(nodes: dict, changes: dict, fresh: list[dict]) -> dict[str, str]:
 
 def _above(up: dict[str, str], name: str) -> set[str]:
     """The keys of the nodes a node is inside, up to the top."""
-    seen = set()
-    while (name := up.get(name)) is not None and name not in seen:
-        seen.add(name)
-    return seen
+    first = up.get(name)
+    if first is None:
+        return set()
+    return _reachable([first], {k: (v,) for k, v in up.items() if v is not None})
 
 
 def _record_flows(manifest: Path, links: dict, headers: dict, state: dict, proposal: dict, candidate: dict,
@@ -1229,6 +1361,25 @@ def _write(manifest: Path, links: dict, headers: dict, state: dict, proposal: di
     else:
         write_map(payload)
     return answer
+
+
+def pending_work(system: dict) -> dict:
+    """Return `needs_structure` and/or `needs_review` markers for a loaded map (`load()`)."""
+    needs_review: dict = {}
+    for part in ("nodes", "flows"):
+        ids = sorted(item["id"] for item in system[part] if not item["fresh"])
+        if ids:
+            needs_review[part] = {"count": len(ids), "ids": ids[:LEFT_LISTED]}
+    if refused := system.get("refused_proposals"):
+        needs_review["refused_proposals"] = {"count": len(refused),
+                                             "names": [r["name"] for r in refused[:LEFT_LISTED]]}
+    # A saved event supplies its own symbol nodes. The whole-system
+    # pass still owns the product and the parts that contain them.
+    needs_structure = (any(flow.get("trace") for flow in system["flows"])
+                       and not any(node["type"] == "altro" and "." in node["members"]
+                                   and not node.get("inside") for node in system["nodes"]))
+    return {**({"needs_structure": True} if needs_structure else {}),
+            **({"needs_review": needs_review} if needs_review else {})}
 
 
 def load(manifest: Path, rules: list[dict]) -> dict | None:

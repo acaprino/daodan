@@ -1,0 +1,344 @@
+{
+  "languages": [
+    {
+      "path": "suncal/__init__.py",
+      "language": "Python"
+    },
+    {
+      "path": "suncal/__main__.py",
+      "language": "Python"
+    },
+    {
+      "path": "suncal/gui/__main__.py",
+      "language": "Python"
+    },
+    {
+      "path": "suncal/gui/gui_main.py",
+      "language": "Python"
+    },
+    {
+      "path": "test/test_cli.py",
+      "language": "Python"
+    },
+    {
+      "path": "setup.cfg",
+      "language": "INI"
+    },
+    {
+      "path": "pyproject.toml",
+      "language": "TOML"
+    },
+    {
+      "path": "environment.yaml",
+      "language": "YAML"
+    },
+    {
+      "path": "buildapp.sh",
+      "language": "Shell"
+    },
+    {
+      "path": "buildexe.bat",
+      "language": "Batchfile"
+    },
+    {
+      "path": "installer.iss",
+      "language": "Inno Setup"
+    },
+    {
+      "path": "doc/Manual/manual.md",
+      "language": "Markdown"
+    },
+    {
+      "path": "doc/Manual/header.tex",
+      "language": "TeX"
+    },
+    {
+      "path": "doc/Manual/manual.css",
+      "language": "CSS"
+    },
+    {
+      "path": "doc/API Manual/1 - API User Manual - Getting Started.ipynb",
+      "language": "Jupyter Notebook"
+    }
+  ],
+  "excluded": [
+    {
+      "path": "suncal/gui/licenses.py",
+      "why": "generated"
+    },
+    {
+      "path": "suncal/gui/icons/pngs.py",
+      "why": "generated"
+    },
+    {
+      "path": "suncal/gui/icons/snllogo.py",
+      "why": "generated"
+    },
+    {
+      "path": "README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "LICENSE",
+      "why": "documentation"
+    },
+    {
+      "path": "changes.md",
+      "why": "documentation"
+    },
+    {
+      "path": "doc",
+      "why": "documentation"
+    },
+    {
+      "path": "suncal/gui/SUNCALmanual.pdf",
+      "why": "binary"
+    },
+    {
+      "path": "suncal/gui/icons/PSLcal_logo.icns",
+      "why": "binary"
+    },
+    {
+      "path": "suncal/gui/icons/PSLcal_logo.ico",
+      "why": "binary"
+    },
+    {
+      "path": "suncal/gui/icons/PSLcal_logo.png",
+      "why": "binary"
+    },
+    {
+      "path": "suncal/gui/icons/SNL_Horizontal_Black_Blue.png",
+      "why": "binary"
+    }
+  ],
+  "units": [
+    {
+      "name": "suncal",
+      "kind": "python-project",
+      "root": ".",
+      "manifest": "pyproject.toml",
+      "source_roots": [
+        "suncal",
+        "test"
+      ],
+      "depends_on": [],
+      "config": {
+        "packages": [
+          "suncal",
+          "suncal.common",
+          "suncal.common.style",
+          "suncal.curvefit",
+          "suncal.curvefit.report",
+          "suncal.curvefit.results",
+          "suncal.curvefit.waveform",
+          "suncal.datasets",
+          "suncal.datasets.report",
+          "suncal.distexplore",
+          "suncal.distexplore.report",
+          "suncal.gui",
+          "suncal.gui.help_strings",
+          "suncal.gui.icons",
+          "suncal.gui.widgets",
+          "suncal.intervals",
+          "suncal.intervals.report",
+          "suncal.meassys",
+          "suncal.meassys.report",
+          "suncal.mqa",
+          "suncal.mqa.report",
+          "suncal.project",
+          "suncal.reverse",
+          "suncal.reverse.report",
+          "suncal.risk",
+          "suncal.risk.report",
+          "suncal.sweep",
+          "suncal.sweep.report",
+          "suncal.sweep.results",
+          "suncal.uncertainty",
+          "suncal.uncertainty.report",
+          "suncal.uncertainty.results"
+        ],
+        "entry_files": [
+          "suncal/__main__.py",
+          "suncal/gui/__main__.py",
+          "suncal/gui/gui_main.py",
+          "suncal/gui/gen_licenses.py"
+        ]
+      }
+    }
+  ],
+  "workspace": null,
+  "toolchains": [
+    {
+      "tool": "Python",
+      "version": ">= 3.10",
+      "declared_in": "setup.cfg"
+    },
+    {
+      "tool": "Python",
+      "version": "3.12.13",
+      "declared_in": "environment.yaml"
+    },
+    {
+      "tool": "setuptools",
+      "version": "*",
+      "declared_in": "pyproject.toml"
+    }
+  ],
+  "dependencies": [
+    {
+      "unit": "suncal",
+      "name": "numpy",
+      "declared": ">=1.26",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "setup.cfg"
+    },
+    {
+      "unit": "suncal",
+      "name": "matplotlib",
+      "declared": ">=3.8",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "setup.cfg"
+    },
+    {
+      "unit": "suncal",
+      "name": "scipy",
+      "declared": ">=1.15",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "setup.cfg"
+    },
+    {
+      "unit": "suncal",
+      "name": "sympy",
+      "declared": ">=1.12",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "setup.cfg"
+    },
+    {
+      "unit": "suncal",
+      "name": "pint",
+      "declared": ">=0.22",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "setup.cfg"
+    },
+    {
+      "unit": "suncal",
+      "name": "markdown",
+      "declared": ">=3.5",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "setup.cfg"
+    },
+    {
+      "unit": "suncal",
+      "name": "pyyaml",
+      "declared": ">=6.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "setup.cfg"
+    },
+    {
+      "unit": "suncal",
+      "name": "pyqt6",
+      "declared": "*",
+      "resolved": null,
+      "scope": "optional",
+      "declared_in": "setup.cfg#options.extras_require.gui"
+    },
+    {
+      "unit": "suncal",
+      "name": "setuptools",
+      "declared": "*",
+      "resolved": null,
+      "scope": "build",
+      "declared_in": "pyproject.toml#build-system.requires"
+    },
+    {
+      "unit": "suncal",
+      "name": "nuitka",
+      "declared": "==4.1.2",
+      "resolved": null,
+      "scope": "build",
+      "declared_in": "environment.yaml"
+    },
+    {
+      "unit": "suncal",
+      "name": "pip-licenses",
+      "declared": "*",
+      "resolved": null,
+      "scope": "build",
+      "declared_in": "environment.yaml"
+    }
+  ],
+  "frameworks": [
+    {
+      "name": "PyQt6",
+      "unit": "suncal",
+      "evidence": "suncal/gui/gui_main.py#L4"
+    }
+  ],
+  "services": [
+    {
+      "name": "Pandoc",
+      "kind": "local process",
+      "evidence": "suncal/common/report.py#L1133"
+    },
+    {
+      "name": "pdfLaTeX",
+      "kind": "local process",
+      "evidence": "suncal/common/report.py#L1212"
+    },
+    {
+      "name": "System clipboard",
+      "kind": "desktop API",
+      "evidence": "suncal/gui/widgets/table.py#L202"
+    },
+    {
+      "name": "Default desktop programs",
+      "kind": "desktop API",
+      "evidence": "suncal/gui/gui_main.py#L550"
+    },
+    {
+      "name": "jsDelivr",
+      "kind": "HTTPS",
+      "evidence": "suncal/common/report.py#L48"
+    },
+    {
+      "name": "PyPI",
+      "kind": "HTTPS",
+      "evidence": "README.md#L30"
+    },
+    {
+      "name": "GitHub",
+      "kind": "HTTPS",
+      "evidence": "setup.cfg#L14"
+    },
+    {
+      "name": "Github Pages",
+      "kind": "static hosting",
+      "evidence": "setup.cfg#L6"
+    }
+  ],
+  "needs": {
+    "container": false,
+    "reason": "Cross-platform Python package with a PyQt6 desktop GUI and five CLI tools; running the GUI requires a desktop display and the optional gui extra (pyqt6)."
+  },
+  "traps": [
+    "pyproject.toml contains only [build-system] for setuptools while package metadata, dependencies, the optional gui extra (pyqt6), five console_scripts, and one gui_scripts entry point all live in setup.cfg.",
+    "PyQt6 is only in [options.extras_require] gui = pyqt6 (setup.cfg:43-44), not in install_requires, even though gui_scripts exposes suncalui and README.md:20 still lists pyqt5 alongside Python 3.9+.",
+    "The installed gui_scripts entry point suncalui calls suncal.gui.gui_main:main (setup.cfg:54), which skips the splash screen, Fusion style, font/markdown warm-up, and CLI project-file argument that python -m suncal.gui (suncal/gui/__main__.py:38-84) provides.",
+    "README.md:52 documents `suncal file` for running a YAML setup file, whereas setup.cfg:48-49 maps `suncal` to main_unc (expression arguments) and `suncalf` (and `python -m suncal`) to main_setup (YAML file).",
+    "python-dateutil is imported directly in suncal/ (e.g., suncal/gui/page_csvload.py:6, suncal/datasets/dataset_model.py:5) and test/test_curvefit.py:7 without being listed in setup.cfg; it arrives only transitively via matplotlib.",
+    "pytest and pytest-cov are required by test/readme.md and test/*.py, and test/test_config.py imports suncal.gui.gui_settings (which imports PyQt6 and resets the user's real QSettings INI file), yet none of them are declared in setup.cfg.",
+    "test/test_mqa.py:43 hardcodes a Windows backslash path r'test\\ex_solarexperiment.yaml', which fails on POSIX unless normalized.",
+    "suncal/project/project.py:149 and suncal/project/component.py:118 parse project YAML files with yaml.load(..., Loader=yaml.Loader) rather than SafeLoader to support the custom !quantity tag.",
+    "suncal/gui/gui_main.py:424, 431, 438 assigns gui_settings.randomseed (default None) to item.nsamples instead of gui_settings.samples when adding sweep, reverse, and reversesweep components.",
+    "suncal/__main__.py:227 has a typo result.montecarlosolvefor_value (missing dot) in main_reverse -s short output mode.",
+    "Legacy PyInstaller files (uncertmac.spec referencing non-existent suncal/startui.py, uncertwin.spec, uncertwinonefile.spec, buildapp.sh, and .pylintrc extension-pkg-whitelist=PyQt5) coexist with the newer Nuitka build in buildexe.bat and suncal/gui/__main__.py:7-24, while installer.iss still expects PyInstaller's dist\\Suncal\\ layout.",
+    "suncal/gui/licenses.py, suncal/gui/icons/pngs.py, and suncal/gui/icons/snllogo.py are committed generated Python modules embedding third-party licenses and base64-encoded SVG/PNG icons."
+  ]
+}

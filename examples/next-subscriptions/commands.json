@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "next-subscriptions",
   "commit": "bdd0813206e47e6b218d42f15a7976c8a0d3c3eb",
-  "made": "2026-11-29",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "starts",
@@ -489,7 +489,7 @@
       "what": "Installs the dependencies, the Supabase CLI included."
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": ".",
       "root": ".",
       "argv": [
@@ -521,7 +521,7 @@
       "note": "It deletes the data of the local database. The tracked seed.sql is empty, so nothing is loaded until it is generated."
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": ".",
       "root": ".",
       "argv": [
@@ -587,7 +587,7 @@
       "note": "It needs an account and a project of Supabase."
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": ".",
       "root": ".",
       "argv": [
@@ -817,6 +817,142 @@
       ],
       "why": "Nothing declares a debug command; the development server runs on Node, whose inspector is opened with --inspect, passed here through NODE_OPTIONS to the same start.",
       "what": "Starts the development server with the Node inspector open for server code."
+    },
+    {
+      "kind": "deploys",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "npx",
+        "supabase",
+        "db",
+        "push"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:21",
+      "has": "npx supabase db push",
+      "what": "Apply local database migrations to the linked Supabase project. This only publishes the schema.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "supabase:generate-migration"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:19",
+      "has": "\"supabase:generate-migration\"",
+      "what": "Pipe the local Supabase schema diff into the migration generator.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "pnpm",
+            "at": "package.json:19"
+          },
+          {
+            "name": "npx",
+            "at": "package.json:19"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "maintains",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "supabase:pull"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:22",
+      "has": "\"supabase:pull\"",
+      "what": "Pull the linked Supabase schema to prepare local migrations.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "pnpm",
+            "at": "package.json:22"
+          },
+          {
+            "name": "npx",
+            "at": "package.json:22"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "checks",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "next",
+        "lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:7",
+      "has": "next lint",
+      "what": "Lints the app with the lint command of Next.js.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "prettier",
+        "--write",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:8",
+      "has": "prettier --write .",
+      "what": "Rewrites the files of the repository in the Prettier format.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "npx",
+        "supabase",
+        "stop"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:13",
+      "has": "npx supabase stop",
+      "what": "Stops the local Supabase stack.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "npx",
+        "supabase",
+        "status"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:14",
+      "has": "npx supabase status",
+      "what": "Shows the state, the addresses and the keys of the local Supabase stack.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -1301,12 +1437,6 @@
       "why": "No browser driver among the dependencies and no test file."
     },
     {
-      "class": "other_kind",
-      "unit": ".",
-      "what": "Declared commands of no kind: next lint (package.json:7), prettier --write . (package.json:8), npx supabase stop (package.json:13), npx supabase status (package.json:14), npx supabase db diff | npx supabase migration new (package.json:19), npx supabase db push (package.json:21), npx supabase db pull (package.json:22).",
-      "why": "They lint, format, stop, report, or move the schema between the local database, the migrations and the hosted project. next lint has no ESLint configuration in the repository."
-    },
-    {
       "class": "port_not_declared",
       "unit": ".",
       "what": "No port for stripe listen.",
@@ -1359,6 +1489,11 @@
       "unit": ".",
       "what": "A login entry for the Stripe webhook.",
       "why": "Its caller is checked by the signature of the event (app/api/webhooks/route.ts:33), which is none of the login methods."
+    },
+    {
+      "what": "No declared debugger session",
+      "why": "Checked the tracked IDE launch profiles, task declarations, CI, startup instructions and debugger flags. No tracked command launches or attaches a debugger.",
+      "class": "no_debug"
     }
   ]
 }

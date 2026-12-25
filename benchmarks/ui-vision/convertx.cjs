@@ -164,14 +164,15 @@ async function guide(page, origin, measure, reader = mode) {
     const visual = Boolean(frame);
     if (visual && !before.visualTargets.length) return { status: 'denied' };
     let choice = null;
-    if (visual) {
+    const shown = async () => { // the pixels the command was given for are still the ones on the screen
       current = before;
-      if (await active() !== before.url) { current = null; return { status: 'stale' }; }
       const now = await capture().catch(() => null);
-      if (!now || !frame.png.equals(now.png) || now.x !== frame.x || now.y !== frame.y) {
-        current = null;
-        return { status: 'stale' };
-      }
+      current = null;
+      return Boolean(now) && frame.png.equals(now.png) && now.x === frame.x && now.y === frame.y;
+    };
+    if (visual) {
+      if (!await shown()) return { status: 'stale' };
+      current = before;
       choice = await resolvePoint(frame.x + command.x, frame.y + command.y);
       current = null;
       if (!choice) return { status: 'denied' };
@@ -180,25 +181,31 @@ async function guide(page, origin, measure, reader = mode) {
       if (!choice) return { status: 'denied' };
     }
 
-    let code;
+    // Until the press is sent, whatever stops it stops before the app. From then on only a receipt says it arrived.
+    let code, status = 'blocked';
+    const changed = () => { status = 'stale'; return false; };
     const hit = await measure(choice.entry, async () => {
-      if (await active() !== before.url) return false;
-      if (!visual) {
+      if (await active() !== before.url) return changed();
+      if (visual) {
+        if (!await shown()) return changed();
+      } else {
         await choice.locator.click({ trial: true, timeout: 1500 });
-        if (JSON.stringify(await page.ariaSnapshotJSON({ mode: 'ai' })) !== before.treeJson) return false;
+        if (JSON.stringify(await page.ariaSnapshotJSON({ mode: 'ai' })) !== before.treeJson) return changed();
       }
       events.length = 0;
       await choice.locator.evaluate((el, key) => document.addEventListener('click', event => {
         window[key](event.isTrusted && event.composedPath().includes(el));
       }, { capture: true, once: true }), observer);
+      status = 'unknown';
       if (visual) await page.mouse.click(frame.x + command.x, frame.y + command.y);
       else await choice.locator.click({ timeout: 3000 });
       if (choice.control.target) await page.waitForLoadState('load', { timeout: 3000 }).catch(() => {});
       return events.length === 1 && events[0] && Boolean(await active());
-    }, (calls, server) => { code = { recorded: true, calls, ...(server ? { server_sites: server } : {}) }; });
-    if (!hit) return { status: 'unknown' };
+    }, (calls, server) => { code = { recorded: true, calls, ...(server ? { server_sites: server } : {}) }; })
+      .catch(() => false);
+    if (!hit) return { status };
     if (visual) visualPending = false;
-    return { status: 'executed', hit: choice.control.name, view: await observe(), code };
+    return { status: 'executed', hit: choice.control.name, view: await observe().catch(() => null), code };
   }
 
   const input = createInterface({ input: process.stdin });

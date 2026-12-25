@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/GoogleCloudPlatform/microservices-demo",
+  "commit": "097f332bca595d1fa12c1550cf993467bbf5dab3",
+  "licence": "Apache-2.0",
+  "why": "Google Cloud Online Boutique polyglot e-commerce microservices system (Go, C#/.NET, Node.js, Python, Java/Gradle) joined by a shared demo.proto over gRPC, an optional Gemini/AlloyDB RAG shopping assistant over HTTP, pluggable cart stores (Redis, Memorystore, Spanner, AlloyDB), and Skaffold, Kustomize, Helm, Istio, Terraform, and Cloud Build orchestration"
+}

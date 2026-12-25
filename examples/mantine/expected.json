@@ -61,6 +61,10 @@
     {
       "path": "CONTRIBUTING.md",
       "why": "documentation"
+    },
+    {
+      "path": "scripts/plop/templates/package.json",
+      "why": "template of a new package with placeholders, not a workspace unit"
     }
   ],
   "units": [
@@ -540,7 +544,9 @@
       "source_roots": [
         "packages/@mantine/vanilla-extract/src"
       ],
-      "depends_on": []
+      "depends_on": [
+        "@mantine/core"
+      ]
     },
     {
       "name": "@mantinex/colors-generator",
@@ -568,7 +574,8 @@
         "@mantine-tests/core",
         "@mantine/code-highlight",
         "@mantine/core",
-        "@mantine/hooks"
+        "@mantine/hooks",
+        "@mantinex/dev-icons"
       ]
     },
     {
@@ -596,7 +603,8 @@
       "depends_on": [
         "@mantine-tests/core",
         "@mantine/core",
-        "@mantine/hooks"
+        "@mantine/hooks",
+        "@mantinex/dev-icons"
       ]
     },
     {
@@ -673,6 +681,11 @@
       "tool": "yarn",
       "version": "4.18.1",
       "declared_in": "package.json#packageManager"
+    },
+    {
+      "tool": "node",
+      "version": "v26.3.0",
+      "declared_in": ".nvmrc"
     }
   ],
   "dependencies": [
@@ -4052,7 +4065,7 @@
       "evidence": ".github/workflows/npm_test.yml#L1"
     },
     {
-      "name": "Mantine documentation data",
+      "name": "Published Mantine MCP data",
       "kind": "http",
       "evidence": "packages/@mantine/mcp-server/src/data-client.ts#L55"
     },
@@ -4060,6 +4073,51 @@
       "name": "Open Collective",
       "kind": "http",
       "evidence": "scripts/docs/sponsors.ts#L21"
+    },
+    {
+      "name": "npm",
+      "kind": "registry",
+      "evidence": "scripts/publish/publish-ci.ts#L36"
+    },
+    {
+      "name": "GitHub",
+      "kind": "api",
+      "evidence": ".github/workflows/publish.yml#L216"
+    },
+    {
+      "name": "GitHub Pages",
+      "kind": "hosting",
+      "evidence": ".github/workflows/docs.yml#L50"
+    },
+    {
+      "name": "Cloudflare Pages",
+      "kind": "hosting",
+      "evidence": ".github/workflows/deploy-help-mantine-dev.yml#L37"
+    },
+    {
+      "name": "Discord",
+      "kind": "notification",
+      "evidence": ".github/workflows/publish.yml#L244"
+    },
+    {
+      "name": "Google Analytics",
+      "kind": "analytics",
+      "evidence": "apps/mantine.dev/src/components/GaScript/GaScript.tsx#L16"
+    },
+    {
+      "name": "Google Fonts",
+      "kind": "cdn",
+      "evidence": "apps/mantine.dev/src/pages/_document.tsx#L14"
+    },
+    {
+      "name": "cdnjs",
+      "kind": "cdn",
+      "evidence": ".storybook/preview-head.html#L3"
+    },
+    {
+      "name": "JSONPlaceholder",
+      "kind": "http",
+      "evidence": "packages/@docs/demos/src/demos/hooks/use-fetch/use-fetch.demo.usage.tsx#L51"
     }
   ],
   "needs": {
@@ -4070,6 +4128,9 @@
     "The private root manages the monorepo. The public component packages generally expose library entries and use central scripts rather than per-package starts.",
     "The docs and help site are static Next exports. Their development ports are separate, and next start is declared even though the static-export configuration uses static hosting for production.",
     "Yarn resolves exact internal runtime declarations to a workspace where the lockfile records that link. Published peer declarations remain consumer obligations.",
-    "The docs depend on generated type and CSS data during contributor setup, and the MCP smoke path uses generated docs data from a local server."
+    "The docs depend on generated type and CSS data during contributor setup, and the MCP smoke path uses generated docs data from a local server.",
+    "scripts/plop/templates/package.json is a template with placeholders. It is not a package of the workspace.",
+    "The root entries docs and CONTEXT.md are symbolic links to an absolute path of a developer machine, so they lead nowhere in a checkout.",
+    "Some workspace packages are imported without being declared, for example @mantine/emotion in apps/mantine.dev/src/pages/_app.tsx:23. They resolve through the root installation and the path aliases."
   ]
 }

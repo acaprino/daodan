@@ -5,9 +5,9 @@ is `{reader, shape, site, symbol}`: the reader that found it, the shape it is wr
 with one of the entry kinds or as no entry, the file and line, and the symbol the flow starts from. The model
 classifies the shapes; it does not look for entries.
 
-The residual net reads the links; the other readers read the snapshot the links come from (`candidates`), code from
-its syntax tree: the grammar the snapshot read the file with, and what a framework writes is the data of
-`daodan/data/entry-queries.json`, one query per grammar. the reading of a tool's output (Noir's report, Nitro's routes file, Next.js's validator) is in the adapter of that tool
+The syntax readers read the snapshot (`cached_syntax`), code from its syntax tree: the grammar the snapshot read the
+file with, and what a framework writes is the data of `daodan/data/entry-queries.json`, one query per grammar. The
+reading of a tool's output (Noir's report, Nitro's routes file, Next.js's validator) is in the adapter of that tool
 (`entry_points/`), which uses this module's tree and queries.
 """
 from __future__ import annotations
@@ -28,36 +28,13 @@ from daodan.core import semantic_store  # noqa: E402
 from daodan.core.languages import _treesitter, get_adapter  # noqa: E402
 from daodan.core.snapshot_store import _unpack, inventory_digest, logical_digest, open_snapshot  # noqa: E402
 
-RESIDUAL, ARGUMENT, ATTRIBUTE, DECORATOR, NOIR, MANIFEST = "residuo", "argomento", "attributo", "decoratore", "noir", "manifesto"
+ARGUMENT, ATTRIBUTE, DECORATOR, NOIR, MANIFEST = "argomento", "attributo", "decoratore", "noir", "manifesto"
 NEXT = "next"
-CALLS = ("chiama", "attiva")  # the links by which a symbol is called
 QUERIES = json.loads((SCRIPT_DIR.parent / "data" / "entry-queries.json").read_text(encoding="utf-8"))
 ENTRY_KINDS = tuple(QUERIES["entry_kinds"])
 NO_ENTRY = "nessun ingresso"
 RECEIVERS = ("self", "this")  # the object a method is called on: D5 resolves its methods
 LOCALES = {".json": json.loads, ".toml": tomllib.loads}  # the locale formats read, each by its standard reader
-
-
-def _first(sites: list[str]) -> str:
-    """The site of the lowest line; one without a line (a file) comes last."""
-    def line(site: str) -> tuple[bool, int]:
-        number = site.rpartition(":")[2]
-        return (not number.isdigit(), int(number) if number.isdigit() else 0)
-    return min(sites, key=line)
-
-
-def residual(links: dict) -> list[dict]:
-    """A symbol that calls and that nothing calls, from the links of `flows.link_facts`: a link leaves it (a call, an
-    activation, the use of a library, a write or a read of a store) and no call or activation comes in. A net beside
-    the readers, not the list: it also takes tests, dead code and pieces of a flow. Its site is its first link."""
-    sites, called = {}, set()
-    for edge in links["edges"]:
-        read = edge["type"] == "legge" and edge["from"].startswith("store:")  # a read leaves its reader
-        sites.setdefault(edge["to"] if read else edge["from"], []).append(edge["site"])
-        if edge["type"] in CALLS:
-            called.add(edge["to"])
-    return [{"reader": RESIDUAL, "shape": RESIDUAL, "site": _first(sites[symbol]), "symbol": symbol}
-            for symbol in sorted(sites) if symbol not in called]
 
 
 def _project_names(db) -> dict[str, set[str]]:
@@ -126,24 +103,58 @@ def _file(facts: flows.Facts, file: str, template: bool, section: str | None = N
     return text.encode("utf-8"), grammar
 
 
+def _arg_list_node(node):
+    if node is None:
+        return None
+    listed = node.child_by_field_name("arguments")
+    if listed is not None:
+        return listed
+    suffix = next((child for child in node.named_children if child.type == "call_suffix"), None)
+    if suffix is not None:
+        return next((child for child in suffix.named_children if child.type == "value_arguments"), None)
+    return None
+
+
 def _call(root, span: list):
     """The node of the call whose callee the span covers, with parentheses after it; None when there is none."""
     end = (span[2] - 1, span[3])
     node = root.descendant_for_point_range((span[0] - 1, span[1]), end)
-    while node is not None and not ((listed := node.child_by_field_name("arguments")) is not None
+    listed = None
+    while node is not None and not ((listed := _arg_list_node(node)) is not None
                                     and tuple(listed.start_point) >= end):
         node = node.parent
-    return node if node is not None and listed.children and listed.children[0].type == "(" else None
+    return node if node is not None and listed is not None and listed.children and listed.children[0].type == "(" else None
+
+
+def _unwrap_argument(child, source: bytes) -> tuple[str | None, object]:
+    """`(keyword or None, value_node)` across Python/JS/TS/Java/Go/Rust/C/C++, C# `argument` and Kotlin `value_argument`."""
+    name, value = child.child_by_field_name("name"), child.child_by_field_name("value")
+    if name is not None and value is not None:
+        return _text(source, name), value
+    if child.type == "argument":
+        colon = next((sub for sub in child.named_children if sub.type == "name_colon"), None)
+        expr = next((sub for sub in reversed(child.named_children) if sub is not colon and not sub.is_extra), None)
+        if colon is not None and expr is not None:
+            kw = colon.child_by_field_name("name") or (colon.named_children[0] if colon.named_children else None)
+            if kw is not None:
+                return _text(source, kw), expr
+        return None, expr if expr is not None else child
+    if child.type == "value_argument":
+        named = [sub for sub in child.named_children if not sub.is_extra]
+        if len(named) >= 2 and any(tok.type == "=" for tok in child.children):
+            return _text(source, named[0]), named[-1]
+        return None, named[-1] if named else child
+    return None, child
 
 
 def _arguments(call, source: bytes) -> list:
     """A call's arguments from the tree: `(keyword or None, node)`, a keyword the `name` of an argument that has a
     `value`."""
     out = []
-    for child in call.child_by_field_name("arguments").named_children if call is not None else ():
-        name, value = child.child_by_field_name("name"), child.child_by_field_name("value")
+    arg_list = _arg_list_node(call)
+    for child in arg_list.named_children if arg_list is not None else ():
         if not child.is_extra:
-            out.append((_text(source, name), value) if name is not None and value is not None else (None, child))
+            out.append(_unwrap_argument(child, source))
     return out
 
 
@@ -186,6 +197,31 @@ def _assignments(assigned: dict, file: str, source: bytes, root) -> list[tuple[s
     return assigned[file]
 
 
+def _bind_call(node, source: bytes) -> tuple[str, int] | None:
+    """For `this.<member>.bind(this, ...)`, return `(member, arg_count)`; else None."""
+    if node.type != "call_expression" or node.has_error:
+        return None
+    callee = node.child_by_field_name("function")
+    if callee is None or callee.type != "member_expression":
+        return None
+    method = callee.child_by_field_name("object")
+    bind = callee.child_by_field_name("property")
+    if method is None or method.type != "member_expression" or bind is None or _text(source, bind) != "bind":
+        return None
+    obj = method.child_by_field_name("object")
+    prop = method.child_by_field_name("property")
+    arguments = _arguments(node, source)
+    if obj is not None and obj.type == "this" and prop is not None and arguments and arguments[0][1].type == "this":
+        return _text(source, prop), len(arguments)
+    return None
+
+
+def _bound_receiver(node, source: bytes, member: str) -> bool:
+    """ECMAScript Function.prototype.bind preserves the target. An index typically sees an
+    assignment of a call result here, without the identity of its bound target."""
+    return _bind_call(node, source) == (member, 1)
+
+
 def _held(node, source: bytes, grammar: str) -> bool:
     """Whether an assigned value is one the object holds, not a function: the result of a call, or a text."""
     return node.child_by_field_name("arguments") is not None or \
@@ -216,6 +252,16 @@ def _function(facts: flows.Facts, classes: dict, anonymous: set, parsed: tuple, 
     variable that shares its name with a function is none (`len(items)`)."""
     (source, root, grammar), file = parsed, ref["file"]
     text, line, column = _text(source, node), node.start_point[0] + 1, node.start_point[1]
+    if node.type == "call_expression" and grammar in ("javascript", "typescript", "tsx"):
+        bound = _bind_call(node, source)
+        if bound is not None:
+            bound_member, arg_count = bound
+            caller = facts.node(ref.get("caller")) or f"{file}::{flows.MODULE}"
+            if arg_count == 1:
+                symbol, why = _method(facts, classes, file, line, bound_member)
+                return (symbol, None, "classe") if symbol else (caller, f"handler {text} not resolved: {why}", None)
+            return (caller,
+                    f"handler {text} not resolved: bound method with extra arguments is not resolved statically", None)
     receiver = node.child_by_field_name("object")
     member = node.child_by_field_name("property") or node.child_by_field_name("attribute")
     places = [member, node] if member is not None else [node] if node.named_child_count == 0 else []
@@ -224,6 +270,16 @@ def _function(facts: flows.Facts, classes: dict, anonymous: set, parsed: tuple, 
         owner = _holder(classes, file, line)
         values = [value for target, at, value in _assignments(assigned, file, source, root) if owner
                   and target == text and owner["line"] <= at[0] <= (owner["end"] or owner["line"])]
+        if values and receiver.type == "this" and grammar in ("javascript", "typescript", "tsx"):
+            if all(_bound_receiver(value, source, name) for value in values):
+                symbol, why = _method(facts, classes, file, line, name)
+                if symbol:
+                    return symbol, None, "classe"
+            elif any((bound := _bind_call(value, source)) is not None and bound[0] == name and bound[1] > 1
+                     for value in values):
+                return (facts.node(ref.get("caller")) or f"{file}::{flows.MODULE}",
+                        f"handler {text} not resolved: bound method with extra arguments is not resolved statically",
+                        None)
         if values:
             # A type index may identify the declared method even when an instance field shadows it.
             if grammar == "python":
@@ -283,6 +339,9 @@ def _string(node, source: bytes, grammar: str, exact: bool = False) -> str | Non
         for name in ("fragment", "hole"):
             pieces.update({found.start_byte: (name == "hole", found) for found in captures.get(name, []) if found.parent == node})
     if any(hole for hole, _ in pieces.values()):
+        if exact and (any(child.type == "escape_sequence" for child in node.named_children)
+                      or any(not hole and found.named_children for hole, found in pieces.values())):
+            return None
         return "".join("${}" if hole else _text(source, found) for _, (hole, found) in sorted(pieces.items()))
     return None
 
@@ -1043,9 +1102,9 @@ def _stored_rows(manifest: Path, inputs=None, *, cached_only: bool = False) -> l
     return found
 
 
-def candidates(links: dict, manifest: Path) -> list[dict]:
-    """The candidates of every reader; a residual symbol is never a confirmed entry by itself."""
-    found = residual(links) + [row for row in _cached_rows(manifest) if not row.get("unbound")] + _declared_rows(manifest)
+def candidates(_links: dict, manifest: Path) -> list[dict]:
+    """The candidates of every syntax, declared and observed reader."""
+    found = [row for row in _cached_rows(manifest) if not row.get("unbound")] + _declared_rows(manifest)
     return found + _observed(manifest, found)
 
 
@@ -1112,8 +1171,7 @@ def registry_rules(found):
 
 def shape_questions(found, rules=()):
     """Only undecided shapes get a number; numbering stays stable as answers are recorded for this snapshot."""
-    rows = [row for row in found if not row.get("forwarded") and not row.get("unbound") and not row.get("component_gap")
-            and row["reader"] != RESIDUAL]
+    rows = [row for row in found if not row.get("forwarded") and not row.get("unbound") and not row.get("component_gap")]
     known = {(r.get("reader"), r.get("shape")) for r in [*rules, *registry_rules(rows)]}
     return [{"row": index, **shape} for index, shape in enumerate(shapes(rows), 1)
             if (shape["reader"], shape["shape"]) not in known]

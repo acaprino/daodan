@@ -46,7 +46,8 @@
         "tokio-tungstenite",
         "tower",
         "tower-http",
-        "tracing"
+        "tracing",
+        "reqwest"
       ],
       "runnable": false,
       "description": "Ergonomic and modular web framework built on tokio, tower and hyper.",
@@ -77,7 +78,9 @@
         "http-body",
         "rust",
         "tower",
-        "tracing"
+        "tracing",
+        "serde",
+        "tokio"
       ],
       "runnable": false,
       "description": "Core types and traits (extractors, responses, request and body types) shared by axum and its companion crates.",
@@ -113,7 +116,9 @@
         "serde_json",
         "tokio",
         "tower",
-        "tracing"
+        "tracing",
+        "reqwest",
+        "tempfile-rust"
       ],
       "runnable": false,
       "description": "Extra extractors, responses and routing utilities for axum (cookies, typed headers, protobuf, forms and more).",
@@ -148,7 +153,10 @@
         "quote",
         "rust",
         "syn",
-        "trybuild"
+        "trybuild",
+        "serde",
+        "serde-json",
+        "tokio"
       ],
       "runnable": false,
       "description": "Procedural macros for axum such as debug_handler, FromRequest, FromRef and TypedPath derives.",
@@ -209,17 +217,1173 @@
         }
       ],
       "technologies": [
-        "axum",
         "cargo",
-        "rust",
-        "tokio",
-        "tower",
-        "tower-http",
-        "tracing",
-        "wasm"
+        "rust"
       ],
       "runnable": false,
-      "description": "Cargo workspace of standalone example programs showing how to use axum.",
+      "description": "Nested Cargo workspace for the example crates.",
+      "category": "support",
+      "kind": "workspace",
+      "surfaces": []
+    },
+    {
+      "name": "example-anyhow-error-response",
+      "root": "examples/anyhow-error-response",
+      "tool": "cargo",
+      "manifest": "examples/anyhow-error-response/Cargo.toml",
+      "lockfile": "examples/Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust",
+        "axum",
+        "tokio"
+      ],
+      "runnable": false,
+      "description": "Cargo example for anyhow error response.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "auto-reload",
+      "root": "examples/auto-reload",
+      "tool": "cargo",
+      "manifest": "examples/auto-reload/Cargo.toml",
+      "lockfile": "examples/Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust",
+        "axum",
+        "tokio"
+      ],
+      "runnable": false,
+      "description": "Cargo example for auto reload.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "example-chat",
+      "root": "examples/chat",
+      "tool": "cargo",
+      "manifest": "examples/chat/Cargo.toml",
+      "lockfile": "examples/Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust",
+        "axum",
+        "tokio"
+      ],
+      "runnable": false,
+      "description": "Cargo example for chat.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "example-compression",
+      "root": "examples/compression",
+      "tool": "cargo",
+      "manifest": "examples/compression/Cargo.toml",
+      "lockfile": "examples/Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust",
+        "axum",
+        "tokio",
+        "tower"
+      ],
+      "runnable": false,
+      "description": "Cargo example for compression.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "example-consume-body-in-extractor-or-middleware",
+      "root": "examples/consume-body-in-extractor-or-middleware",
+      "tool": "cargo",
+      "manifest": "examples/consume-body-in-extractor-or-middleware/Cargo.toml",
+      "lockfile": "examples/Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust",
+        "axum",
+        "tokio"
+      ],
+      "runnable": false,
+      "description": "Cargo example for consume body in extractor or middleware.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "example-cors",
+      "root": "examples/cors",
+      "tool": "cargo",
+      "manifest": "examples/cors/Cargo.toml",
+      "lockfile": "examples/Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust",
+        "axum",
+        "tokio"
+      ],
+      "runnable": false,
+      "description": "Cargo example for cors.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "example-customize-extractor-error",
+      "root": "examples/customize-extractor-error",
+      "tool": "cargo",
+      "manifest": "examples/customize-extractor-error/Cargo.toml",
+      "lockfile": "examples/Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust",
+        "axum",
+        "tokio"
+      ],
+      "runnable": false,
+      "description": "Cargo example for customize extractor error.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "example-customize-path-rejection",
+      "root": "examples/customize-path-rejection",
+      "tool": "cargo",
+      "manifest": "examples/customize-path-rejection/Cargo.toml",
+      "lockfile": "examples/Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust",
+        "axum",
+        "tokio"
+      ],
+      "runnable": false,
+      "description": "Cargo example for customize path rejection.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "example-dependency-injection",
+      "root": "examples/dependency-injection",
+      "tool": "cargo",
+      "manifest": "examples/dependency-injection/Cargo.toml",
+      "lockfile": "examples/Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust",
+        "axum",
+        "tokio"
+      ],
+      "runnable": false,
+      "description": "Cargo example for dependency injection.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "example-diesel-async-postgres",
+      "root": "examples/diesel-async-postgres",
+      "tool": "cargo",
+      "manifest": "examples/diesel-async-postgres/Cargo.toml",
+      "lockfile": "examples/Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust",
+        "axum",
+        "tokio"
+      ],
+      "runnable": false,
+      "description": "Cargo example for diesel async postgres.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "example-diesel-postgres",
+      "root": "examples/diesel-postgres",
+      "tool": "cargo",
+      "manifest": "examples/diesel-postgres/Cargo.toml",
+      "lockfile": "examples/Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust",
+        "axum",
+        "tokio"
+      ],
+      "runnable": false,
+      "description": "Cargo example for diesel postgres.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "example-error-handling",
+      "root": "examples/error-handling",
+      "tool": "cargo",
+      "manifest": "examples/error-handling/Cargo.toml",
+      "lockfile": "examples/Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust",
+        "axum",
+        "tokio"
+      ],
+      "runnable": false,
+      "description": "Cargo example for error handling.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "example-form",
+      "root": "examples/form",
+      "tool": "cargo",
+      "manifest": "examples/form/Cargo.toml",
+      "lockfile": "examples/Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust",
+        "axum",
+        "tokio"
+      ],
+      "runnable": false,
+      "description": "Cargo example for form.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "example-global-404-handler",
+      "root": "examples/global-404-handler",
+      "tool": "cargo",
+      "manifest": "examples/global-404-handler/Cargo.toml",
+      "lockfile": "examples/Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust",
+        "axum",
+        "tokio"
+      ],
+      "runnable": false,
+      "description": "Cargo example for global 404 handler.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "example-graceful-shutdown",
+      "root": "examples/graceful-shutdown",
+      "tool": "cargo",
+      "manifest": "examples/graceful-shutdown/Cargo.toml",
+      "lockfile": "examples/Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust",
+        "axum",
+        "tokio"
+      ],
+      "runnable": false,
+      "description": "Cargo example for graceful shutdown.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "example-handle-head-request",
+      "root": "examples/handle-head-request",
+      "tool": "cargo",
+      "manifest": "examples/handle-head-request/Cargo.toml",
+      "lockfile": "examples/Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust",
+        "axum",
+        "tokio"
+      ],
+      "runnable": false,
+      "description": "Cargo example for handle head request.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "example-hello-world",
+      "root": "examples/hello-world",
+      "tool": "cargo",
+      "manifest": "examples/hello-world/Cargo.toml",
+      "lockfile": "examples/Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust",
+        "axum",
+        "tokio"
+      ],
+      "runnable": false,
+      "description": "Cargo example for hello world.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "example-http-proxy",
+      "root": "examples/http-proxy",
+      "tool": "cargo",
+      "manifest": "examples/http-proxy/Cargo.toml",
+      "lockfile": "examples/Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust",
+        "axum",
+        "tokio",
+        "tower"
+      ],
+      "runnable": false,
+      "description": "Cargo example for http proxy.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "example-jwt",
+      "root": "examples/jwt",
+      "tool": "cargo",
+      "manifest": "examples/jwt/Cargo.toml",
+      "lockfile": "examples/Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust",
+        "axum",
+        "tokio"
+      ],
+      "runnable": false,
+      "description": "Cargo example for jwt.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "example-key-value-store",
+      "root": "examples/key-value-store",
+      "tool": "cargo",
+      "manifest": "examples/key-value-store/Cargo.toml",
+      "lockfile": "examples/Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust",
+        "axum",
+        "tokio",
+        "tower"
+      ],
+      "runnable": false,
+      "description": "Cargo example for key value store.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "example-low-level-native-tls",
+      "root": "examples/low-level-native-tls",
+      "tool": "cargo",
+      "manifest": "examples/low-level-native-tls/Cargo.toml",
+      "lockfile": "examples/Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust",
+        "axum",
+        "tokio"
+      ],
+      "runnable": false,
+      "description": "Cargo example for low level native tls.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "example-low-level-openssl",
+      "root": "examples/low-level-openssl",
+      "tool": "cargo",
+      "manifest": "examples/low-level-openssl/Cargo.toml",
+      "lockfile": "examples/Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust",
+        "axum",
+        "tokio",
+        "tower"
+      ],
+      "runnable": false,
+      "description": "Cargo example for low level openssl.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "example-low-level-rustls",
+      "root": "examples/low-level-rustls",
+      "tool": "cargo",
+      "manifest": "examples/low-level-rustls/Cargo.toml",
+      "lockfile": "examples/Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust",
+        "axum",
+        "tokio"
+      ],
+      "runnable": false,
+      "description": "Cargo example for low level rustls.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "example-mongodb",
+      "root": "examples/mongodb",
+      "tool": "cargo",
+      "manifest": "examples/mongodb/Cargo.toml",
+      "lockfile": "examples/Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust",
+        "axum",
+        "tokio"
+      ],
+      "runnable": false,
+      "description": "Cargo example for mongodb.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "example-multipart-form",
+      "root": "examples/multipart-form",
+      "tool": "cargo",
+      "manifest": "examples/multipart-form/Cargo.toml",
+      "lockfile": "examples/Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust",
+        "axum",
+        "tokio"
+      ],
+      "runnable": false,
+      "description": "Cargo example for multipart form.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "example-oauth",
+      "root": "examples/oauth",
+      "tool": "cargo",
+      "manifest": "examples/oauth/Cargo.toml",
+      "lockfile": "examples/Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust",
+        "axum",
+        "tokio"
+      ],
+      "runnable": false,
+      "description": "Cargo example for oauth.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "example-parse-body-based-on-content-type",
+      "root": "examples/parse-body-based-on-content-type",
+      "tool": "cargo",
+      "manifest": "examples/parse-body-based-on-content-type/Cargo.toml",
+      "lockfile": "examples/Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust",
+        "axum",
+        "tokio"
+      ],
+      "runnable": false,
+      "description": "Cargo example for parse body based on content type.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "example-print-request-response",
+      "root": "examples/print-request-response",
+      "tool": "cargo",
+      "manifest": "examples/print-request-response/Cargo.toml",
+      "lockfile": "examples/Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust",
+        "axum",
+        "tokio"
+      ],
+      "runnable": false,
+      "description": "Cargo example for print request response.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "example-prometheus-metrics",
+      "root": "examples/prometheus-metrics",
+      "tool": "cargo",
+      "manifest": "examples/prometheus-metrics/Cargo.toml",
+      "lockfile": "examples/Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust",
+        "axum",
+        "tokio"
+      ],
+      "runnable": false,
+      "description": "Cargo example for prometheus metrics.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "example-readme",
+      "root": "examples/readme",
+      "tool": "cargo",
+      "manifest": "examples/readme/Cargo.toml",
+      "lockfile": "examples/Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust",
+        "axum",
+        "tokio"
+      ],
+      "runnable": false,
+      "description": "Cargo example for readme.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "example-request-id",
+      "root": "examples/request-id",
+      "tool": "cargo",
+      "manifest": "examples/request-id/Cargo.toml",
+      "lockfile": "examples/Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust",
+        "axum",
+        "tokio",
+        "tower"
+      ],
+      "runnable": false,
+      "description": "Cargo example for request id.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "example-reqwest-response",
+      "root": "examples/reqwest-response",
+      "tool": "cargo",
+      "manifest": "examples/reqwest-response/Cargo.toml",
+      "lockfile": "examples/Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust",
+        "axum",
+        "tokio"
+      ],
+      "runnable": false,
+      "description": "Cargo example for reqwest response.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "example-reverse-proxy",
+      "root": "examples/reverse-proxy",
+      "tool": "cargo",
+      "manifest": "examples/reverse-proxy/Cargo.toml",
+      "lockfile": "examples/Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust",
+        "axum",
+        "tokio"
+      ],
+      "runnable": false,
+      "description": "Cargo example for reverse proxy.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "example-routes-and-handlers-close-together",
+      "root": "examples/routes-and-handlers-close-together",
+      "tool": "cargo",
+      "manifest": "examples/routes-and-handlers-close-together/Cargo.toml",
+      "lockfile": "examples/Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust",
+        "axum",
+        "tokio"
+      ],
+      "runnable": false,
+      "description": "Cargo example for routes and handlers close together.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "example-serve-with-hyper",
+      "root": "examples/serve-with-hyper",
+      "tool": "cargo",
+      "manifest": "examples/serve-with-hyper/Cargo.toml",
+      "lockfile": "examples/Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust",
+        "axum",
+        "tokio",
+        "tower"
+      ],
+      "runnable": false,
+      "description": "Cargo example for serve with hyper.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "example-simple-router-wasm",
+      "root": "examples/simple-router-wasm",
+      "tool": "cargo",
+      "manifest": "examples/simple-router-wasm/Cargo.toml",
+      "lockfile": "examples/Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust",
+        "axum"
+      ],
+      "runnable": false,
+      "description": "Cargo example for simple router wasm.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "example-sqlx-postgres",
+      "root": "examples/sqlx-postgres",
+      "tool": "cargo",
+      "manifest": "examples/sqlx-postgres/Cargo.toml",
+      "lockfile": "examples/Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust",
+        "axum",
+        "tokio"
+      ],
+      "runnable": false,
+      "description": "Cargo example for sqlx postgres.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "example-sse",
+      "root": "examples/sse",
+      "tool": "cargo",
+      "manifest": "examples/sse/Cargo.toml",
+      "lockfile": "examples/Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust",
+        "axum",
+        "tokio"
+      ],
+      "runnable": false,
+      "description": "Cargo example for sse.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "example-static-file-server",
+      "root": "examples/static-file-server",
+      "tool": "cargo",
+      "manifest": "examples/static-file-server/Cargo.toml",
+      "lockfile": "examples/Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust",
+        "axum",
+        "tokio",
+        "tower"
+      ],
+      "runnable": false,
+      "description": "Cargo example for static file server.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "example-stream-to-file",
+      "root": "examples/stream-to-file",
+      "tool": "cargo",
+      "manifest": "examples/stream-to-file/Cargo.toml",
+      "lockfile": "examples/Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust",
+        "axum",
+        "tokio"
+      ],
+      "runnable": false,
+      "description": "Cargo example for stream to file.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "example-templates",
+      "root": "examples/templates",
+      "tool": "cargo",
+      "manifest": "examples/templates/Cargo.toml",
+      "lockfile": "examples/Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust",
+        "axum",
+        "tokio"
+      ],
+      "runnable": false,
+      "description": "Cargo example for templates.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "example-templates-minijinja",
+      "root": "examples/templates-minijinja",
+      "tool": "cargo",
+      "manifest": "examples/templates-minijinja/Cargo.toml",
+      "lockfile": "examples/Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust",
+        "axum",
+        "tokio"
+      ],
+      "runnable": false,
+      "description": "Cargo example for templates minijinja.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "example-testing",
+      "root": "examples/testing",
+      "tool": "cargo",
+      "manifest": "examples/testing/Cargo.toml",
+      "lockfile": "examples/Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust",
+        "axum",
+        "tokio"
+      ],
+      "runnable": false,
+      "description": "Cargo example for testing.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "example-testing-websockets",
+      "root": "examples/testing-websockets",
+      "tool": "cargo",
+      "manifest": "examples/testing-websockets/Cargo.toml",
+      "lockfile": "examples/Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust",
+        "axum",
+        "tokio"
+      ],
+      "runnable": false,
+      "description": "Cargo example for testing websockets.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "example-tls-graceful-shutdown",
+      "root": "examples/tls-graceful-shutdown",
+      "tool": "cargo",
+      "manifest": "examples/tls-graceful-shutdown/Cargo.toml",
+      "lockfile": "examples/Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust",
+        "axum",
+        "tokio"
+      ],
+      "runnable": false,
+      "description": "Cargo example for tls graceful shutdown.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "example-tls-rustls",
+      "root": "examples/tls-rustls",
+      "tool": "cargo",
+      "manifest": "examples/tls-rustls/Cargo.toml",
+      "lockfile": "examples/Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust",
+        "axum",
+        "tokio"
+      ],
+      "runnable": false,
+      "description": "Cargo example for tls rustls.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "example-todos",
+      "root": "examples/todos",
+      "tool": "cargo",
+      "manifest": "examples/todos/Cargo.toml",
+      "lockfile": "examples/Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust",
+        "axum",
+        "tokio",
+        "tower"
+      ],
+      "runnable": false,
+      "description": "Cargo example for todos.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "example-tokio-postgres",
+      "root": "examples/tokio-postgres",
+      "tool": "cargo",
+      "manifest": "examples/tokio-postgres/Cargo.toml",
+      "lockfile": "examples/Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust",
+        "axum",
+        "tokio"
+      ],
+      "runnable": false,
+      "description": "Cargo example for tokio postgres.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "example-tokio-redis",
+      "root": "examples/tokio-redis",
+      "tool": "cargo",
+      "manifest": "examples/tokio-redis/Cargo.toml",
+      "lockfile": "examples/Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust",
+        "axum",
+        "tokio"
+      ],
+      "runnable": false,
+      "description": "Cargo example for tokio redis.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "example-tracing-aka-logging",
+      "root": "examples/tracing-aka-logging",
+      "tool": "cargo",
+      "manifest": "examples/tracing-aka-logging/Cargo.toml",
+      "lockfile": "examples/Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust",
+        "axum",
+        "tokio"
+      ],
+      "runnable": false,
+      "description": "Cargo example for tracing aka logging.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "example-unix-domain-socket",
+      "root": "examples/unix-domain-socket",
+      "tool": "cargo",
+      "manifest": "examples/unix-domain-socket/Cargo.toml",
+      "lockfile": "examples/Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust",
+        "axum",
+        "tokio"
+      ],
+      "runnable": false,
+      "description": "Cargo example for unix domain socket.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "example-validator",
+      "root": "examples/validator",
+      "tool": "cargo",
+      "manifest": "examples/validator/Cargo.toml",
+      "lockfile": "examples/Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust",
+        "axum",
+        "tokio"
+      ],
+      "runnable": false,
+      "description": "Cargo example for validator.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "example-versioning",
+      "root": "examples/versioning",
+      "tool": "cargo",
+      "manifest": "examples/versioning/Cargo.toml",
+      "lockfile": "examples/Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust",
+        "axum",
+        "tokio"
+      ],
+      "runnable": false,
+      "description": "Cargo example for versioning.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "example-websockets",
+      "root": "examples/websockets",
+      "tool": "cargo",
+      "manifest": "examples/websockets/Cargo.toml",
+      "lockfile": "examples/Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust",
+        "axum",
+        "tokio"
+      ],
+      "runnable": false,
+      "description": "Cargo example for websockets.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "example-websockets-http2",
+      "root": "examples/websockets-http2",
+      "tool": "cargo",
+      "manifest": "examples/websockets-http2/Cargo.toml",
+      "lockfile": "examples/Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "cargo",
+        "rust",
+        "axum",
+        "tokio"
+      ],
+      "runnable": false,
+      "description": "Cargo example for websockets http2.",
       "category": "support",
       "kind": "example",
       "surfaces": []
@@ -346,18 +1510,730 @@
       "via": "cargo-dev-dependency"
     },
     {
-      "from": "examples",
+      "from": ".",
       "to": "axum",
-      "kind": "dependency",
-      "declared_in": "examples/simple-router-wasm/Cargo.toml:13",
-      "via": "cargo-dependency"
+      "kind": "workspace-member",
+      "at": "Cargo.toml:2"
+    },
+    {
+      "from": ".",
+      "to": "axum-core",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:2"
+    },
+    {
+      "from": ".",
+      "to": "axum-extra",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:2"
+    },
+    {
+      "from": ".",
+      "to": "axum-macros",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:2"
+    },
+    {
+      "from": ".",
+      "to": "tower-serve",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:2"
     },
     {
       "from": "examples",
+      "to": "example-anyhow-error-response",
+      "kind": "workspace-member",
+      "at": "examples/Cargo.toml:2"
+    },
+    {
+      "from": "example-anyhow-error-response",
+      "to": "axum",
+      "kind": "dependency",
+      "at": "examples/anyhow-error-response/Cargo.toml:9"
+    },
+    {
+      "from": "examples",
+      "to": "auto-reload",
+      "kind": "workspace-member",
+      "at": "examples/Cargo.toml:2"
+    },
+    {
+      "from": "auto-reload",
+      "to": "axum",
+      "kind": "dependency",
+      "at": "examples/auto-reload/Cargo.toml:8"
+    },
+    {
+      "from": "examples",
+      "to": "example-chat",
+      "kind": "workspace-member",
+      "at": "examples/Cargo.toml:2"
+    },
+    {
+      "from": "example-chat",
+      "to": "axum",
+      "kind": "dependency",
+      "at": "examples/chat/Cargo.toml:8"
+    },
+    {
+      "from": "examples",
+      "to": "example-compression",
+      "kind": "workspace-member",
+      "at": "examples/Cargo.toml:2"
+    },
+    {
+      "from": "example-compression",
+      "to": "axum",
+      "kind": "dependency",
+      "at": "examples/compression/Cargo.toml:8"
+    },
+    {
+      "from": "examples",
+      "to": "example-consume-body-in-extractor-or-middleware",
+      "kind": "workspace-member",
+      "at": "examples/Cargo.toml:2"
+    },
+    {
+      "from": "example-consume-body-in-extractor-or-middleware",
+      "to": "axum",
+      "kind": "dependency",
+      "at": "examples/consume-body-in-extractor-or-middleware/Cargo.toml:8"
+    },
+    {
+      "from": "examples",
+      "to": "example-cors",
+      "kind": "workspace-member",
+      "at": "examples/Cargo.toml:2"
+    },
+    {
+      "from": "example-cors",
+      "to": "axum",
+      "kind": "dependency",
+      "at": "examples/cors/Cargo.toml:8"
+    },
+    {
+      "from": "examples",
+      "to": "example-customize-extractor-error",
+      "kind": "workspace-member",
+      "at": "examples/Cargo.toml:2"
+    },
+    {
+      "from": "example-customize-extractor-error",
+      "to": "axum",
+      "kind": "dependency",
+      "at": "examples/customize-extractor-error/Cargo.toml:8"
+    },
+    {
+      "from": "example-customize-extractor-error",
       "to": "axum-extra",
       "kind": "dependency",
-      "declared_in": "examples/simple-router-wasm/Cargo.toml:16",
-      "via": "cargo-dependency"
+      "at": "examples/customize-extractor-error/Cargo.toml:9"
+    },
+    {
+      "from": "examples",
+      "to": "example-customize-path-rejection",
+      "kind": "workspace-member",
+      "at": "examples/Cargo.toml:2"
+    },
+    {
+      "from": "example-customize-path-rejection",
+      "to": "axum",
+      "kind": "dependency",
+      "at": "examples/customize-path-rejection/Cargo.toml:8"
+    },
+    {
+      "from": "examples",
+      "to": "example-dependency-injection",
+      "kind": "workspace-member",
+      "at": "examples/Cargo.toml:2"
+    },
+    {
+      "from": "example-dependency-injection",
+      "to": "axum",
+      "kind": "dependency",
+      "at": "examples/dependency-injection/Cargo.toml:8"
+    },
+    {
+      "from": "examples",
+      "to": "example-diesel-async-postgres",
+      "kind": "workspace-member",
+      "at": "examples/Cargo.toml:2"
+    },
+    {
+      "from": "example-diesel-async-postgres",
+      "to": "axum",
+      "kind": "dependency",
+      "at": "examples/diesel-async-postgres/Cargo.toml:8"
+    },
+    {
+      "from": "examples",
+      "to": "example-diesel-postgres",
+      "kind": "workspace-member",
+      "at": "examples/Cargo.toml:2"
+    },
+    {
+      "from": "example-diesel-postgres",
+      "to": "axum",
+      "kind": "dependency",
+      "at": "examples/diesel-postgres/Cargo.toml:8"
+    },
+    {
+      "from": "examples",
+      "to": "example-error-handling",
+      "kind": "workspace-member",
+      "at": "examples/Cargo.toml:2"
+    },
+    {
+      "from": "example-error-handling",
+      "to": "axum",
+      "kind": "dependency",
+      "at": "examples/error-handling/Cargo.toml:8"
+    },
+    {
+      "from": "examples",
+      "to": "example-form",
+      "kind": "workspace-member",
+      "at": "examples/Cargo.toml:2"
+    },
+    {
+      "from": "example-form",
+      "to": "axum",
+      "kind": "dependency",
+      "at": "examples/form/Cargo.toml:8"
+    },
+    {
+      "from": "examples",
+      "to": "example-global-404-handler",
+      "kind": "workspace-member",
+      "at": "examples/Cargo.toml:2"
+    },
+    {
+      "from": "example-global-404-handler",
+      "to": "axum",
+      "kind": "dependency",
+      "at": "examples/global-404-handler/Cargo.toml:8"
+    },
+    {
+      "from": "examples",
+      "to": "example-graceful-shutdown",
+      "kind": "workspace-member",
+      "at": "examples/Cargo.toml:2"
+    },
+    {
+      "from": "example-graceful-shutdown",
+      "to": "axum",
+      "kind": "dependency",
+      "at": "examples/graceful-shutdown/Cargo.toml:8"
+    },
+    {
+      "from": "examples",
+      "to": "example-handle-head-request",
+      "kind": "workspace-member",
+      "at": "examples/Cargo.toml:2"
+    },
+    {
+      "from": "example-handle-head-request",
+      "to": "axum",
+      "kind": "dependency",
+      "at": "examples/handle-head-request/Cargo.toml:8"
+    },
+    {
+      "from": "examples",
+      "to": "example-hello-world",
+      "kind": "workspace-member",
+      "at": "examples/Cargo.toml:2"
+    },
+    {
+      "from": "example-hello-world",
+      "to": "axum",
+      "kind": "dependency",
+      "at": "examples/hello-world/Cargo.toml:8"
+    },
+    {
+      "from": "examples",
+      "to": "example-http-proxy",
+      "kind": "workspace-member",
+      "at": "examples/Cargo.toml:2"
+    },
+    {
+      "from": "example-http-proxy",
+      "to": "axum",
+      "kind": "dependency",
+      "at": "examples/http-proxy/Cargo.toml:8"
+    },
+    {
+      "from": "examples",
+      "to": "example-jwt",
+      "kind": "workspace-member",
+      "at": "examples/Cargo.toml:2"
+    },
+    {
+      "from": "example-jwt",
+      "to": "axum",
+      "kind": "dependency",
+      "at": "examples/jwt/Cargo.toml:8"
+    },
+    {
+      "from": "example-jwt",
+      "to": "axum-extra",
+      "kind": "dependency",
+      "at": "examples/jwt/Cargo.toml:9"
+    },
+    {
+      "from": "examples",
+      "to": "example-key-value-store",
+      "kind": "workspace-member",
+      "at": "examples/Cargo.toml:2"
+    },
+    {
+      "from": "example-key-value-store",
+      "to": "axum",
+      "kind": "dependency",
+      "at": "examples/key-value-store/Cargo.toml:8"
+    },
+    {
+      "from": "examples",
+      "to": "example-low-level-native-tls",
+      "kind": "workspace-member",
+      "at": "examples/Cargo.toml:2"
+    },
+    {
+      "from": "example-low-level-native-tls",
+      "to": "axum",
+      "kind": "dependency",
+      "at": "examples/low-level-native-tls/Cargo.toml:8"
+    },
+    {
+      "from": "examples",
+      "to": "example-low-level-openssl",
+      "kind": "workspace-member",
+      "at": "examples/Cargo.toml:2"
+    },
+    {
+      "from": "example-low-level-openssl",
+      "to": "axum",
+      "kind": "dependency",
+      "at": "examples/low-level-openssl/Cargo.toml:8"
+    },
+    {
+      "from": "examples",
+      "to": "example-low-level-rustls",
+      "kind": "workspace-member",
+      "at": "examples/Cargo.toml:2"
+    },
+    {
+      "from": "example-low-level-rustls",
+      "to": "axum",
+      "kind": "dependency",
+      "at": "examples/low-level-rustls/Cargo.toml:8"
+    },
+    {
+      "from": "examples",
+      "to": "example-mongodb",
+      "kind": "workspace-member",
+      "at": "examples/Cargo.toml:2"
+    },
+    {
+      "from": "example-mongodb",
+      "to": "axum",
+      "kind": "dependency",
+      "at": "examples/mongodb/Cargo.toml:8"
+    },
+    {
+      "from": "examples",
+      "to": "example-multipart-form",
+      "kind": "workspace-member",
+      "at": "examples/Cargo.toml:2"
+    },
+    {
+      "from": "example-multipart-form",
+      "to": "axum",
+      "kind": "dependency",
+      "at": "examples/multipart-form/Cargo.toml:8"
+    },
+    {
+      "from": "examples",
+      "to": "example-oauth",
+      "kind": "workspace-member",
+      "at": "examples/Cargo.toml:2"
+    },
+    {
+      "from": "example-oauth",
+      "to": "axum",
+      "kind": "dependency",
+      "at": "examples/oauth/Cargo.toml:10"
+    },
+    {
+      "from": "example-oauth",
+      "to": "axum-extra",
+      "kind": "dependency",
+      "at": "examples/oauth/Cargo.toml:11"
+    },
+    {
+      "from": "examples",
+      "to": "example-parse-body-based-on-content-type",
+      "kind": "workspace-member",
+      "at": "examples/Cargo.toml:2"
+    },
+    {
+      "from": "example-parse-body-based-on-content-type",
+      "to": "axum",
+      "kind": "dependency",
+      "at": "examples/parse-body-based-on-content-type/Cargo.toml:8"
+    },
+    {
+      "from": "examples",
+      "to": "example-print-request-response",
+      "kind": "workspace-member",
+      "at": "examples/Cargo.toml:2"
+    },
+    {
+      "from": "example-print-request-response",
+      "to": "axum",
+      "kind": "dependency",
+      "at": "examples/print-request-response/Cargo.toml:8"
+    },
+    {
+      "from": "examples",
+      "to": "example-prometheus-metrics",
+      "kind": "workspace-member",
+      "at": "examples/Cargo.toml:2"
+    },
+    {
+      "from": "example-prometheus-metrics",
+      "to": "axum",
+      "kind": "dependency",
+      "at": "examples/prometheus-metrics/Cargo.toml:8"
+    },
+    {
+      "from": "examples",
+      "to": "example-readme",
+      "kind": "workspace-member",
+      "at": "examples/Cargo.toml:2"
+    },
+    {
+      "from": "example-readme",
+      "to": "axum",
+      "kind": "dependency",
+      "at": "examples/readme/Cargo.toml:8"
+    },
+    {
+      "from": "examples",
+      "to": "example-request-id",
+      "kind": "workspace-member",
+      "at": "examples/Cargo.toml:2"
+    },
+    {
+      "from": "example-request-id",
+      "to": "axum",
+      "kind": "dependency",
+      "at": "examples/request-id/Cargo.toml:8"
+    },
+    {
+      "from": "examples",
+      "to": "example-reqwest-response",
+      "kind": "workspace-member",
+      "at": "examples/Cargo.toml:2"
+    },
+    {
+      "from": "example-reqwest-response",
+      "to": "axum",
+      "kind": "dependency",
+      "at": "examples/reqwest-response/Cargo.toml:8"
+    },
+    {
+      "from": "examples",
+      "to": "example-reverse-proxy",
+      "kind": "workspace-member",
+      "at": "examples/Cargo.toml:2"
+    },
+    {
+      "from": "example-reverse-proxy",
+      "to": "axum",
+      "kind": "dependency",
+      "at": "examples/reverse-proxy/Cargo.toml:8"
+    },
+    {
+      "from": "examples",
+      "to": "example-routes-and-handlers-close-together",
+      "kind": "workspace-member",
+      "at": "examples/Cargo.toml:2"
+    },
+    {
+      "from": "example-routes-and-handlers-close-together",
+      "to": "axum",
+      "kind": "dependency",
+      "at": "examples/routes-and-handlers-close-together/Cargo.toml:8"
+    },
+    {
+      "from": "examples",
+      "to": "example-serve-with-hyper",
+      "kind": "workspace-member",
+      "at": "examples/Cargo.toml:2"
+    },
+    {
+      "from": "example-serve-with-hyper",
+      "to": "axum",
+      "kind": "dependency",
+      "at": "examples/serve-with-hyper/Cargo.toml:8"
+    },
+    {
+      "from": "examples",
+      "to": "example-simple-router-wasm",
+      "kind": "workspace-member",
+      "at": "examples/Cargo.toml:2"
+    },
+    {
+      "from": "example-simple-router-wasm",
+      "to": "axum",
+      "kind": "dependency",
+      "at": "examples/simple-router-wasm/Cargo.toml:13"
+    },
+    {
+      "from": "example-simple-router-wasm",
+      "to": "axum-extra",
+      "kind": "dependency",
+      "at": "examples/simple-router-wasm/Cargo.toml:16"
+    },
+    {
+      "from": "examples",
+      "to": "example-sqlx-postgres",
+      "kind": "workspace-member",
+      "at": "examples/Cargo.toml:2"
+    },
+    {
+      "from": "example-sqlx-postgres",
+      "to": "axum",
+      "kind": "dependency",
+      "at": "examples/sqlx-postgres/Cargo.toml:8"
+    },
+    {
+      "from": "examples",
+      "to": "example-sse",
+      "kind": "workspace-member",
+      "at": "examples/Cargo.toml:2"
+    },
+    {
+      "from": "example-sse",
+      "to": "axum",
+      "kind": "dependency",
+      "at": "examples/sse/Cargo.toml:8"
+    },
+    {
+      "from": "example-sse",
+      "to": "axum-extra",
+      "kind": "dependency",
+      "at": "examples/sse/Cargo.toml:9"
+    },
+    {
+      "from": "examples",
+      "to": "example-static-file-server",
+      "kind": "workspace-member",
+      "at": "examples/Cargo.toml:2"
+    },
+    {
+      "from": "example-static-file-server",
+      "to": "axum",
+      "kind": "dependency",
+      "at": "examples/static-file-server/Cargo.toml:8"
+    },
+    {
+      "from": "examples",
+      "to": "example-stream-to-file",
+      "kind": "workspace-member",
+      "at": "examples/Cargo.toml:2"
+    },
+    {
+      "from": "example-stream-to-file",
+      "to": "axum",
+      "kind": "dependency",
+      "at": "examples/stream-to-file/Cargo.toml:8"
+    },
+    {
+      "from": "examples",
+      "to": "example-templates",
+      "kind": "workspace-member",
+      "at": "examples/Cargo.toml:2"
+    },
+    {
+      "from": "example-templates",
+      "to": "axum",
+      "kind": "dependency",
+      "at": "examples/templates/Cargo.toml:9"
+    },
+    {
+      "from": "examples",
+      "to": "example-templates-minijinja",
+      "kind": "workspace-member",
+      "at": "examples/Cargo.toml:2"
+    },
+    {
+      "from": "example-templates-minijinja",
+      "to": "axum",
+      "kind": "dependency",
+      "at": "examples/templates-minijinja/Cargo.toml:8"
+    },
+    {
+      "from": "examples",
+      "to": "example-testing",
+      "kind": "workspace-member",
+      "at": "examples/Cargo.toml:2"
+    },
+    {
+      "from": "example-testing",
+      "to": "axum",
+      "kind": "dependency",
+      "at": "examples/testing/Cargo.toml:8"
+    },
+    {
+      "from": "examples",
+      "to": "example-testing-websockets",
+      "kind": "workspace-member",
+      "at": "examples/Cargo.toml:2"
+    },
+    {
+      "from": "example-testing-websockets",
+      "to": "axum",
+      "kind": "dependency",
+      "at": "examples/testing-websockets/Cargo.toml:8"
+    },
+    {
+      "from": "examples",
+      "to": "example-tls-graceful-shutdown",
+      "kind": "workspace-member",
+      "at": "examples/Cargo.toml:2"
+    },
+    {
+      "from": "example-tls-graceful-shutdown",
+      "to": "axum",
+      "kind": "dependency",
+      "at": "examples/tls-graceful-shutdown/Cargo.toml:8"
+    },
+    {
+      "from": "examples",
+      "to": "example-tls-rustls",
+      "kind": "workspace-member",
+      "at": "examples/Cargo.toml:2"
+    },
+    {
+      "from": "example-tls-rustls",
+      "to": "axum",
+      "kind": "dependency",
+      "at": "examples/tls-rustls/Cargo.toml:8"
+    },
+    {
+      "from": "examples",
+      "to": "example-todos",
+      "kind": "workspace-member",
+      "at": "examples/Cargo.toml:2"
+    },
+    {
+      "from": "example-todos",
+      "to": "axum",
+      "kind": "dependency",
+      "at": "examples/todos/Cargo.toml:8"
+    },
+    {
+      "from": "examples",
+      "to": "example-tokio-postgres",
+      "kind": "workspace-member",
+      "at": "examples/Cargo.toml:2"
+    },
+    {
+      "from": "example-tokio-postgres",
+      "to": "axum",
+      "kind": "dependency",
+      "at": "examples/tokio-postgres/Cargo.toml:8"
+    },
+    {
+      "from": "examples",
+      "to": "example-tokio-redis",
+      "kind": "workspace-member",
+      "at": "examples/Cargo.toml:2"
+    },
+    {
+      "from": "example-tokio-redis",
+      "to": "axum",
+      "kind": "dependency",
+      "at": "examples/tokio-redis/Cargo.toml:8"
+    },
+    {
+      "from": "examples",
+      "to": "example-tracing-aka-logging",
+      "kind": "workspace-member",
+      "at": "examples/Cargo.toml:2"
+    },
+    {
+      "from": "example-tracing-aka-logging",
+      "to": "axum",
+      "kind": "dependency",
+      "at": "examples/tracing-aka-logging/Cargo.toml:8"
+    },
+    {
+      "from": "examples",
+      "to": "example-unix-domain-socket",
+      "kind": "workspace-member",
+      "at": "examples/Cargo.toml:2"
+    },
+    {
+      "from": "example-unix-domain-socket",
+      "to": "axum",
+      "kind": "dependency",
+      "at": "examples/unix-domain-socket/Cargo.toml:8"
+    },
+    {
+      "from": "examples",
+      "to": "example-validator",
+      "kind": "workspace-member",
+      "at": "examples/Cargo.toml:2"
+    },
+    {
+      "from": "example-validator",
+      "to": "axum",
+      "kind": "dependency",
+      "at": "examples/validator/Cargo.toml:8"
+    },
+    {
+      "from": "examples",
+      "to": "example-versioning",
+      "kind": "workspace-member",
+      "at": "examples/Cargo.toml:2"
+    },
+    {
+      "from": "example-versioning",
+      "to": "axum",
+      "kind": "dependency",
+      "at": "examples/versioning/Cargo.toml:8"
+    },
+    {
+      "from": "examples",
+      "to": "example-websockets",
+      "kind": "workspace-member",
+      "at": "examples/Cargo.toml:2"
+    },
+    {
+      "from": "example-websockets",
+      "to": "axum",
+      "kind": "dependency",
+      "at": "examples/websockets/Cargo.toml:16"
+    },
+    {
+      "from": "example-websockets",
+      "to": "axum-extra",
+      "kind": "dependency",
+      "at": "examples/websockets/Cargo.toml:17"
+    },
+    {
+      "from": "examples",
+      "to": "example-websockets-http2",
+      "kind": "workspace-member",
+      "at": "examples/Cargo.toml:2"
+    },
+    {
+      "from": "example-websockets-http2",
+      "to": "axum",
+      "kind": "dependency",
+      "at": "examples/websockets-http2/Cargo.toml:8"
     }
   ],
   "externals": [
@@ -406,10 +2282,388 @@
         "kind": "benchmark"
       },
       {
-        "module": "examples",
+        "module": "example-anyhow-error-response",
+        "binary": "example-anyhow-error-response",
+        "symbol": "examples/anyhow-error-response/src/main.rs::main",
+        "at": "examples/anyhow-error-response/src/main.rs:15",
+        "kind": "example"
+      },
+      {
+        "module": "auto-reload",
+        "binary": "auto-reload",
+        "symbol": "examples/auto-reload/src/main.rs::main",
+        "at": "examples/auto-reload/src/main.rs:12",
+        "kind": "example"
+      },
+      {
+        "module": "example-chat",
+        "binary": "example-chat",
+        "symbol": "examples/chat/src/main.rs::main",
+        "at": "examples/chat/src/main.rs:35",
+        "kind": "example"
+      },
+      {
+        "module": "example-compression",
+        "binary": "example-compression",
+        "symbol": "examples/compression/src/main.rs::main",
+        "at": "examples/compression/src/main.rs:11",
+        "kind": "example"
+      },
+      {
+        "module": "example-consume-body-in-extractor-or-middleware",
+        "binary": "example-consume-body-in-extractor-or-middleware",
+        "symbol": "examples/consume-body-in-extractor-or-middleware/src/main.rs::main",
+        "at": "examples/consume-body-in-extractor-or-middleware/src/main.rs:20",
+        "kind": "example"
+      },
+      {
+        "module": "example-cors",
+        "binary": "example-cors",
+        "symbol": "examples/cors/src/main.rs::main",
+        "at": "examples/cors/src/main.rs:17",
+        "kind": "example"
+      },
+      {
+        "module": "example-customize-extractor-error",
+        "binary": "example-customize-extractor-error",
+        "symbol": "examples/customize-extractor-error/src/main.rs::main",
+        "at": "examples/customize-extractor-error/src/main.rs:15",
+        "kind": "example"
+      },
+      {
+        "module": "example-customize-path-rejection",
+        "binary": "example-customize-path-rejection",
+        "symbol": "examples/customize-path-rejection/src/main.rs::main",
+        "at": "examples/customize-path-rejection/src/main.rs:18",
+        "kind": "example"
+      },
+      {
+        "module": "example-dependency-injection",
+        "binary": "example-dependency-injection",
+        "symbol": "examples/dependency-injection/src/main.rs::main",
+        "at": "examples/dependency-injection/src/main.rs:24",
+        "kind": "example"
+      },
+      {
+        "module": "example-diesel-async-postgres",
+        "binary": "example-diesel-async-postgres",
+        "symbol": "examples/diesel-async-postgres/src/main.rs::main",
+        "at": "examples/diesel-async-postgres/src/main.rs:58",
+        "kind": "example"
+      },
+      {
+        "module": "example-diesel-postgres",
+        "binary": "example-diesel-postgres",
+        "symbol": "examples/diesel-postgres/src/main.rs::main",
+        "at": "examples/diesel-postgres/src/main.rs:53",
+        "kind": "example"
+      },
+      {
+        "module": "example-error-handling",
+        "binary": "example-error-handling",
+        "symbol": "examples/error-handling/src/main.rs::main",
+        "at": "examples/error-handling/src/main.rs:46",
+        "kind": "example"
+      },
+      {
+        "module": "example-form",
+        "binary": "example-form",
+        "symbol": "examples/form/src/main.rs::main",
+        "at": "examples/form/src/main.rs:12",
+        "kind": "example"
+      },
+      {
+        "module": "example-global-404-handler",
+        "binary": "example-global-404-handler",
+        "symbol": "examples/global-404-handler/src/main.rs::main",
+        "at": "examples/global-404-handler/src/main.rs:16",
+        "kind": "example"
+      },
+      {
+        "module": "example-graceful-shutdown",
+        "binary": "example-graceful-shutdown",
+        "symbol": "examples/graceful-shutdown/src/main.rs::main",
+        "at": "examples/graceful-shutdown/src/main.rs:19",
+        "kind": "example"
+      },
+      {
+        "module": "example-handle-head-request",
+        "binary": "example-handle-head-request",
+        "symbol": "examples/handle-head-request/src/main.rs::main",
+        "at": "examples/handle-head-request/src/main.rs:15",
+        "kind": "example"
+      },
+      {
+        "module": "example-hello-world",
+        "binary": "example-hello-world",
+        "symbol": "examples/hello-world/src/main.rs::main",
+        "at": "examples/hello-world/src/main.rs:10",
+        "kind": "example"
+      },
+      {
+        "module": "example-http-proxy",
+        "binary": "example-http-proxy",
+        "symbol": "examples/http-proxy/src/main.rs::main",
+        "at": "examples/http-proxy/src/main.rs:36",
+        "kind": "example"
+      },
+      {
+        "module": "example-jwt",
+        "binary": "example-jwt",
+        "symbol": "examples/jwt/src/main.rs::main",
+        "at": "examples/jwt/src/main.rs:59",
+        "kind": "example"
+      },
+      {
+        "module": "example-key-value-store",
+        "binary": "example-key-value-store",
+        "symbol": "examples/key-value-store/src/main.rs::main",
+        "at": "examples/key-value-store/src/main.rs:33",
+        "kind": "example"
+      },
+      {
+        "module": "example-low-level-native-tls",
+        "binary": "example-low-level-native-tls",
+        "symbol": "examples/low-level-native-tls/src/main.rs::main",
+        "at": "examples/low-level-native-tls/src/main.rs:21",
+        "kind": "example"
+      },
+      {
+        "module": "example-low-level-openssl",
+        "binary": "example-low-level-openssl",
+        "symbol": "examples/low-level-openssl/src/main.rs::main",
+        "at": "examples/low-level-openssl/src/main.rs:19",
+        "kind": "example"
+      },
+      {
+        "module": "example-low-level-rustls",
+        "binary": "example-low-level-rustls",
+        "symbol": "examples/low-level-rustls/src/main.rs::main",
+        "at": "examples/low-level-rustls/src/main.rs:25",
+        "kind": "example"
+      },
+      {
+        "module": "example-mongodb",
+        "binary": "example-mongodb",
+        "symbol": "examples/mongodb/src/main.rs::main",
+        "at": "examples/mongodb/src/main.rs:23",
+        "kind": "example"
+      },
+      {
+        "module": "example-multipart-form",
+        "binary": "example-multipart-form",
+        "symbol": "examples/multipart-form/src/main.rs::main",
+        "at": "examples/multipart-form/src/main.rs:17",
+        "kind": "example"
+      },
+      {
+        "module": "example-oauth",
+        "binary": "example-oauth",
+        "symbol": "examples/oauth/src/main.rs::main",
+        "at": "examples/oauth/src/main.rs:42",
+        "kind": "example"
+      },
+      {
+        "module": "example-parse-body-based-on-content-type",
+        "binary": "example-parse-body-based-on-content-type",
+        "symbol": "examples/parse-body-based-on-content-type/src/main.rs::main",
+        "at": "examples/parse-body-based-on-content-type/src/main.rs:20",
+        "kind": "example"
+      },
+      {
+        "module": "example-print-request-response",
+        "binary": "example-print-request-response",
+        "symbol": "examples/print-request-response/src/main.rs::main",
+        "at": "examples/print-request-response/src/main.rs:20",
+        "kind": "example"
+      },
+      {
+        "module": "example-prometheus-metrics",
+        "binary": "example-prometheus-metrics",
+        "symbol": "examples/prometheus-metrics/src/main.rs::main",
+        "at": "examples/prometheus-metrics/src/main.rs:63",
+        "kind": "example"
+      },
+      {
+        "module": "example-readme",
+        "binary": "example-readme",
+        "symbol": "examples/readme/src/main.rs::main",
+        "at": "examples/readme/src/main.rs:16",
+        "kind": "example"
+      },
+      {
+        "module": "example-request-id",
+        "binary": "example-request-id",
+        "symbol": "examples/request-id/src/main.rs::main",
+        "at": "examples/request-id/src/main.rs:18",
+        "kind": "example"
+      },
+      {
+        "module": "example-reqwest-response",
+        "binary": "example-reqwest-response",
+        "symbol": "examples/reqwest-response/src/main.rs::main",
+        "at": "examples/reqwest-response/src/main.rs:23",
+        "kind": "example"
+      },
+      {
+        "module": "example-reverse-proxy",
+        "binary": "example-reverse-proxy",
+        "symbol": "examples/reverse-proxy/src/main.rs::main",
+        "at": "examples/reverse-proxy/src/main.rs:24",
+        "kind": "example"
+      },
+      {
+        "module": "example-routes-and-handlers-close-together",
+        "binary": "example-routes-and-handlers-close-together",
+        "symbol": "examples/routes-and-handlers-close-together/src/main.rs::main",
+        "at": "examples/routes-and-handlers-close-together/src/main.rs:13",
+        "kind": "example"
+      },
+      {
+        "module": "example-serve-with-hyper",
+        "binary": "example-serve-with-hyper",
+        "symbol": "examples/serve-with-hyper/src/main.rs::main",
+        "at": "examples/serve-with-hyper/src/main.rs:26",
+        "kind": "example"
+      },
+      {
+        "module": "example-simple-router-wasm",
         "binary": "example-simple-router-wasm",
         "symbol": "examples/simple-router-wasm/src/main.rs::main",
         "at": "examples/simple-router-wasm/src/main.rs:31",
+        "kind": "example"
+      },
+      {
+        "module": "example-sqlx-postgres",
+        "binary": "example-sqlx-postgres",
+        "symbol": "examples/sqlx-postgres/src/main.rs::main",
+        "at": "examples/sqlx-postgres/src/main.rs:29",
+        "kind": "example"
+      },
+      {
+        "module": "example-sse",
+        "binary": "example-sse",
+        "symbol": "examples/sse/src/main.rs::main",
+        "at": "examples/sse/src/main.rs:24",
+        "kind": "example"
+      },
+      {
+        "module": "example-static-file-server",
+        "binary": "example-static-file-server",
+        "symbol": "examples/static-file-server/src/main.rs::main",
+        "at": "examples/static-file-server/src/main.rs:20",
+        "kind": "example"
+      },
+      {
+        "module": "example-stream-to-file",
+        "binary": "example-stream-to-file",
+        "symbol": "examples/stream-to-file/src/main.rs::main",
+        "at": "examples/stream-to-file/src/main.rs:24",
+        "kind": "example"
+      },
+      {
+        "module": "example-templates",
+        "binary": "example-templates",
+        "symbol": "examples/templates/src/main.rs::main",
+        "at": "examples/templates/src/main.rs:18",
+        "kind": "example"
+      },
+      {
+        "module": "example-templates-minijinja",
+        "binary": "example-templates-minijinja",
+        "symbol": "examples/templates-minijinja/src/main.rs::main",
+        "at": "examples/templates-minijinja/src/main.rs:20",
+        "kind": "example"
+      },
+      {
+        "module": "example-testing",
+        "binary": "example-testing",
+        "symbol": "examples/testing/src/main.rs::main",
+        "at": "examples/testing/src/main.rs:18",
+        "kind": "example"
+      },
+      {
+        "module": "example-testing-websockets",
+        "binary": "example-testing-websockets",
+        "symbol": "examples/testing-websockets/src/main.rs::main",
+        "at": "examples/testing-websockets/src/main.rs:19",
+        "kind": "example"
+      },
+      {
+        "module": "example-tls-graceful-shutdown",
+        "binary": "example-tls-graceful-shutdown",
+        "symbol": "examples/tls-graceful-shutdown/src/main.rs::main",
+        "at": "examples/tls-graceful-shutdown/src/main.rs:26",
+        "kind": "example"
+      },
+      {
+        "module": "example-tls-rustls",
+        "binary": "example-tls-rustls",
+        "symbol": "examples/tls-rustls/src/main.rs::main",
+        "at": "examples/tls-rustls/src/main.rs:28",
+        "kind": "example"
+      },
+      {
+        "module": "example-todos",
+        "binary": "example-todos",
+        "symbol": "examples/todos/src/main.rs::main",
+        "at": "examples/todos/src/main.rs:36",
+        "kind": "example"
+      },
+      {
+        "module": "example-tokio-postgres",
+        "binary": "example-tokio-postgres",
+        "symbol": "examples/tokio-postgres/src/main.rs::main",
+        "at": "examples/tokio-postgres/src/main.rs:19",
+        "kind": "example"
+      },
+      {
+        "module": "example-tokio-redis",
+        "binary": "example-tokio-redis",
+        "symbol": "examples/tokio-redis/src/main.rs::main",
+        "at": "examples/tokio-redis/src/main.rs:17",
+        "kind": "example"
+      },
+      {
+        "module": "example-tracing-aka-logging",
+        "binary": "example-tracing-aka-logging",
+        "symbol": "examples/tracing-aka-logging/src/main.rs::main",
+        "at": "examples/tracing-aka-logging/src/main.rs:22",
+        "kind": "example"
+      },
+      {
+        "module": "example-unix-domain-socket",
+        "binary": "example-unix-domain-socket",
+        "symbol": "examples/unix-domain-socket/src/main.rs::main",
+        "at": "examples/unix-domain-socket/src/main.rs:8",
+        "kind": "example"
+      },
+      {
+        "module": "example-validator",
+        "binary": "example-validator",
+        "symbol": "examples/validator/src/main.rs::main",
+        "at": "examples/validator/src/main.rs:27",
+        "kind": "example"
+      },
+      {
+        "module": "example-versioning",
+        "binary": "example-versioning",
+        "symbol": "examples/versioning/src/main.rs::main",
+        "at": "examples/versioning/src/main.rs:18",
+        "kind": "example"
+      },
+      {
+        "module": "example-websockets",
+        "binary": "example-websockets",
+        "symbol": "examples/websockets/src/main.rs::main",
+        "at": "examples/websockets/src/main.rs:45",
+        "kind": "example"
+      },
+      {
+        "module": "example-websockets-http2",
+        "binary": "example-websockets-http2",
+        "symbol": "examples/websockets-http2/src/main.rs::main",
+        "at": "examples/websockets-http2/src/main.rs:23",
         "kind": "example"
       }
     ],
@@ -493,25 +2747,482 @@
         "kind": "unit"
       },
       {
-        "module": "examples",
+        "module": "example-testing",
         "at": "examples/testing/src/main.rs:54",
         "kind": "unit"
       },
       {
-        "module": "examples",
+        "module": "example-compression",
         "at": "examples/compression/src/tests.rs:15",
         "kind": "unit"
       },
       {
-        "module": "examples",
+        "module": "example-static-file-server",
         "at": "examples/static-file-server/src/tests.rs:11",
         "kind": "unit"
       }
     ]
   },
-  "routes": [],
+  "routes": [
+    {
+      "module": "example-anyhow-error-response",
+      "path": "/",
+      "method": "GET",
+      "at": "examples/anyhow-error-response/src/main.rs:49",
+      "handler": "examples/anyhow-error-response/src/main.rs::handler"
+    },
+    {
+      "module": "auto-reload",
+      "path": "/",
+      "method": "GET",
+      "at": "examples/auto-reload/src/main.rs:14",
+      "handler": "examples/auto-reload/src/main.rs::handler"
+    },
+    {
+      "module": "example-chat",
+      "path": "/",
+      "method": "GET",
+      "at": "examples/chat/src/main.rs:51",
+      "handler": "examples/chat/src/main.rs::index"
+    },
+    {
+      "module": "example-chat",
+      "path": "/websocket",
+      "method": "GET",
+      "at": "examples/chat/src/main.rs:52",
+      "handler": "examples/chat/src/main.rs::websocket_handler"
+    },
+    {
+      "module": "example-compression",
+      "path": "/",
+      "method": "POST",
+      "at": "examples/compression/src/main.rs:30",
+      "handler": "examples/compression/src/main.rs::root"
+    },
+    {
+      "module": "example-consume-body-in-extractor-or-middleware",
+      "path": "/",
+      "method": "POST",
+      "at": "examples/consume-body-in-extractor-or-middleware/src/main.rs:30",
+      "handler": "examples/consume-body-in-extractor-or-middleware/src/main.rs::handler"
+    },
+    {
+      "module": "example-cors",
+      "path": "/",
+      "method": "GET",
+      "at": "examples/cors/src/main.rs:19",
+      "handler": "examples/cors/src/main.rs::html"
+    },
+    {
+      "module": "example-cors",
+      "path": "/json",
+      "method": "GET",
+      "at": "examples/cors/src/main.rs:24",
+      "handler": "examples/cors/src/main.rs::json"
+    },
+    {
+      "module": "example-customize-path-rejection",
+      "path": "/users/{user_id}/teams/{team_id}",
+      "method": "GET",
+      "at": "examples/customize-path-rejection/src/main.rs:28",
+      "handler": "examples/customize-path-rejection/src/main.rs::handler"
+    },
+    {
+      "module": "example-dependency-injection",
+      "path": "/users/{id}",
+      "method": "GET",
+      "at": "examples/dependency-injection/src/main.rs:55",
+      "handler": "examples/dependency-injection/src/main.rs::get_user_dyn"
+    },
+    {
+      "module": "example-dependency-injection",
+      "path": "/users",
+      "method": "POST",
+      "at": "examples/dependency-injection/src/main.rs:56",
+      "handler": "examples/dependency-injection/src/main.rs::create_user_dyn"
+    },
+    {
+      "module": "example-diesel-async-postgres",
+      "path": "/user/list",
+      "method": "GET",
+      "at": "examples/diesel-async-postgres/src/main.rs:78",
+      "handler": "examples/diesel-async-postgres/src/main.rs::list_users"
+    },
+    {
+      "module": "example-diesel-async-postgres",
+      "path": "/user/create",
+      "method": "POST",
+      "at": "examples/diesel-async-postgres/src/main.rs:79",
+      "handler": "examples/diesel-async-postgres/src/main.rs::create_user"
+    },
+    {
+      "module": "example-diesel-postgres",
+      "path": "/user/list",
+      "method": "GET",
+      "at": "examples/diesel-postgres/src/main.rs:81",
+      "handler": "examples/diesel-postgres/src/main.rs::list_users"
+    },
+    {
+      "module": "example-diesel-postgres",
+      "path": "/user/create",
+      "method": "POST",
+      "at": "examples/diesel-postgres/src/main.rs:82",
+      "handler": "examples/diesel-postgres/src/main.rs::create_user"
+    },
+    {
+      "module": "example-error-handling",
+      "path": "/users",
+      "method": "POST",
+      "at": "examples/error-handling/src/main.rs:60",
+      "handler": "examples/error-handling/src/main.rs::users_create"
+    },
+    {
+      "module": "example-form",
+      "path": "/",
+      "method": "GET",
+      "at": "examples/form/src/main.rs:33",
+      "handler": "examples/form/src/main.rs::show_form"
+    },
+    {
+      "module": "example-global-404-handler",
+      "path": "/",
+      "method": "GET",
+      "at": "examples/global-404-handler/src/main.rs:26",
+      "handler": "examples/global-404-handler/src/main.rs::handler"
+    },
+    {
+      "module": "example-handle-head-request",
+      "path": "/get-head",
+      "method": "GET",
+      "at": "examples/handle-head-request/src/main.rs:11",
+      "handler": "examples/handle-head-request/src/main.rs::get_head_handler"
+    },
+    {
+      "module": "example-hello-world",
+      "path": "/",
+      "method": "GET",
+      "at": "examples/hello-world/src/main.rs:12",
+      "handler": "examples/hello-world/src/main.rs::handler"
+    },
+    {
+      "module": "example-jwt",
+      "path": "/protected",
+      "method": "GET",
+      "at": "examples/jwt/src/main.rs:69",
+      "handler": "examples/jwt/src/main.rs::protected"
+    },
+    {
+      "module": "example-jwt",
+      "path": "/authorize",
+      "method": "POST",
+      "at": "examples/jwt/src/main.rs:70",
+      "handler": "examples/jwt/src/main.rs::authorize"
+    },
+    {
+      "module": "example-key-value-store",
+      "path": "/keys",
+      "method": "GET",
+      "at": "examples/key-value-store/src/main.rs:61",
+      "handler": "examples/key-value-store/src/main.rs::list_keys"
+    },
+    {
+      "module": "example-key-value-store",
+      "path": "/keys",
+      "method": "DELETE",
+      "at": "examples/key-value-store/src/main.rs:129",
+      "handler": "examples/key-value-store/src/main.rs::delete_all_keys"
+    },
+    {
+      "module": "example-key-value-store",
+      "path": "/key/{key}",
+      "method": "DELETE",
+      "at": "examples/key-value-store/src/main.rs:130",
+      "handler": "examples/key-value-store/src/main.rs::remove_key"
+    },
+    {
+      "module": "example-low-level-native-tls",
+      "path": "/",
+      "method": "GET",
+      "at": "examples/low-level-native-tls/src/main.rs:43",
+      "handler": "examples/low-level-native-tls/src/main.rs::handler"
+    },
+    {
+      "module": "example-low-level-openssl",
+      "path": "/",
+      "method": "GET",
+      "at": "examples/low-level-openssl/src/main.rs:55",
+      "handler": "examples/low-level-openssl/src/main.rs::handler"
+    },
+    {
+      "module": "example-low-level-rustls",
+      "path": "/",
+      "method": "GET",
+      "at": "examples/low-level-rustls/src/main.rs:47",
+      "handler": "examples/low-level-rustls/src/main.rs::handler"
+    },
+    {
+      "module": "example-mongodb",
+      "path": "/create",
+      "method": "POST",
+      "at": "examples/mongodb/src/main.rs:61",
+      "handler": "examples/mongodb/src/main.rs::create_member"
+    },
+    {
+      "module": "example-mongodb",
+      "path": "/read/{id}",
+      "method": "GET",
+      "at": "examples/mongodb/src/main.rs:62",
+      "handler": "examples/mongodb/src/main.rs::read_member"
+    },
+    {
+      "module": "example-mongodb",
+      "path": "/update",
+      "method": "PUT",
+      "at": "examples/mongodb/src/main.rs:63",
+      "handler": "examples/mongodb/src/main.rs::update_member"
+    },
+    {
+      "module": "example-mongodb",
+      "path": "/delete/{id}",
+      "method": "DELETE",
+      "at": "examples/mongodb/src/main.rs:64",
+      "handler": "examples/mongodb/src/main.rs::delete_member"
+    },
+    {
+      "module": "example-multipart-form",
+      "path": "/",
+      "method": "GET",
+      "at": "examples/multipart-form/src/main.rs:29",
+      "handler": "examples/multipart-form/src/main.rs::show_form"
+    },
+    {
+      "module": "example-oauth",
+      "path": "/",
+      "method": "GET",
+      "at": "examples/oauth/src/main.rs:60",
+      "handler": "examples/oauth/src/main.rs::index"
+    },
+    {
+      "module": "example-oauth",
+      "path": "/auth/discord",
+      "method": "GET",
+      "at": "examples/oauth/src/main.rs:61",
+      "handler": "examples/oauth/src/main.rs::discord_auth"
+    },
+    {
+      "module": "example-oauth",
+      "path": "/auth/authorized",
+      "method": "GET",
+      "at": "examples/oauth/src/main.rs:62",
+      "handler": "examples/oauth/src/main.rs::login_authorized"
+    },
+    {
+      "module": "example-oauth",
+      "path": "/protected",
+      "method": "GET",
+      "at": "examples/oauth/src/main.rs:63",
+      "handler": "examples/oauth/src/main.rs::protected"
+    },
+    {
+      "module": "example-oauth",
+      "path": "/logout",
+      "method": "GET",
+      "at": "examples/oauth/src/main.rs:64",
+      "handler": "examples/oauth/src/main.rs::logout"
+    },
+    {
+      "module": "example-parse-body-based-on-content-type",
+      "path": "/",
+      "method": "POST",
+      "at": "examples/parse-body-based-on-content-type/src/main.rs:30",
+      "handler": "examples/parse-body-based-on-content-type/src/main.rs::handler"
+    },
+    {
+      "module": "example-readme",
+      "path": "/",
+      "method": "GET",
+      "at": "examples/readme/src/main.rs:23",
+      "handler": "examples/readme/src/main.rs::root"
+    },
+    {
+      "module": "example-readme",
+      "path": "/users",
+      "method": "POST",
+      "at": "examples/readme/src/main.rs:25",
+      "handler": "examples/readme/src/main.rs::create_user"
+    },
+    {
+      "module": "example-request-id",
+      "path": "/",
+      "method": "GET",
+      "at": "examples/request-id/src/main.rs:51",
+      "handler": "examples/request-id/src/main.rs::handler"
+    },
+    {
+      "module": "example-reqwest-response",
+      "path": "/",
+      "method": "GET",
+      "at": "examples/reqwest-response/src/main.rs:36",
+      "handler": "examples/reqwest-response/src/main.rs::stream_reqwest_response"
+    },
+    {
+      "module": "example-reqwest-response",
+      "path": "/stream",
+      "method": "GET",
+      "at": "examples/reqwest-response/src/main.rs:37",
+      "handler": "examples/reqwest-response/src/main.rs::stream_some_data"
+    },
+    {
+      "module": "example-reverse-proxy",
+      "path": "/",
+      "method": "GET",
+      "at": "examples/reverse-proxy/src/main.rs:31",
+      "handler": "examples/reverse-proxy/src/main.rs::handler"
+    },
+    {
+      "module": "example-simple-router-wasm",
+      "path": "/api/",
+      "method": "GET",
+      "at": "examples/simple-router-wasm/src/main.rs:42",
+      "handler": "examples/simple-router-wasm/src/main.rs::index"
+    },
+    {
+      "module": "example-sse",
+      "path": "/sse",
+      "method": "GET",
+      "at": "examples/sse/src/main.rs:51",
+      "handler": "examples/sse/src/main.rs::sse_handler"
+    },
+    {
+      "module": "example-stream-to-file",
+      "path": "/",
+      "method": "GET",
+      "at": "examples/stream-to-file/src/main.rs:39",
+      "handler": "examples/stream-to-file/src/main.rs::show_form"
+    },
+    {
+      "module": "example-stream-to-file",
+      "path": "/file/{file_name}",
+      "method": "POST",
+      "at": "examples/stream-to-file/src/main.rs:40",
+      "handler": "examples/stream-to-file/src/main.rs::save_request_body"
+    },
+    {
+      "module": "example-templates",
+      "path": "/greet/{name}",
+      "method": "GET",
+      "at": "examples/templates/src/main.rs:39",
+      "handler": "examples/templates/src/main.rs::greet"
+    },
+    {
+      "module": "example-templates-minijinja",
+      "path": "/",
+      "method": "GET",
+      "at": "examples/templates-minijinja/src/main.rs:37",
+      "handler": "examples/templates-minijinja/src/main.rs::handler_home"
+    },
+    {
+      "module": "example-templates-minijinja",
+      "path": "/content",
+      "method": "GET",
+      "at": "examples/templates-minijinja/src/main.rs:38",
+      "handler": "examples/templates-minijinja/src/main.rs::handler_content"
+    },
+    {
+      "module": "example-templates-minijinja",
+      "path": "/about",
+      "method": "GET",
+      "at": "examples/templates-minijinja/src/main.rs:39",
+      "handler": "examples/templates-minijinja/src/main.rs::handler_about"
+    },
+    {
+      "module": "example-testing-websockets",
+      "path": "/integration-testable",
+      "method": "GET",
+      "at": "examples/testing-websockets/src/main.rs:36",
+      "handler": "examples/testing-websockets/src/main.rs::integration_testable_handler"
+    },
+    {
+      "module": "example-testing-websockets",
+      "path": "/unit-testable",
+      "method": "GET",
+      "at": "examples/testing-websockets/src/main.rs:37",
+      "handler": "examples/testing-websockets/src/main.rs::unit_testable_handler"
+    },
+    {
+      "module": "example-tls-graceful-shutdown",
+      "path": "/",
+      "method": "GET",
+      "at": "examples/tls-graceful-shutdown/src/main.rs:60",
+      "handler": "examples/tls-graceful-shutdown/src/main.rs::handler"
+    },
+    {
+      "module": "example-tls-rustls",
+      "path": "/",
+      "method": "GET",
+      "at": "examples/tls-rustls/src/main.rs:56",
+      "handler": "examples/tls-rustls/src/main.rs::handler"
+    },
+    {
+      "module": "example-todos",
+      "path": "/todos",
+      "method": "GET",
+      "at": "examples/todos/src/main.rs:50",
+      "handler": "examples/todos/src/main.rs::todos_index"
+    },
+    {
+      "module": "example-todos",
+      "path": "/todos/{id}",
+      "method": "PATCH",
+      "at": "examples/todos/src/main.rs:51",
+      "handler": "examples/todos/src/main.rs::todos_update"
+    },
+    {
+      "module": "example-tracing-aka-logging",
+      "path": "/",
+      "method": "GET",
+      "at": "examples/tracing-aka-logging/src/main.rs:40",
+      "handler": "examples/tracing-aka-logging/src/main.rs::handler"
+    },
+    {
+      "module": "example-unix-domain-socket",
+      "path": "/",
+      "method": "GET",
+      "at": "examples/unix-domain-socket/src/main.rs:52",
+      "handler": "examples/unix-domain-socket/src/main.rs::handler"
+    },
+    {
+      "module": "example-validator",
+      "path": "/",
+      "method": "GET",
+      "at": "examples/validator/src/main.rs:46",
+      "handler": "examples/validator/src/main.rs::handler"
+    },
+    {
+      "module": "example-versioning",
+      "path": "/{version}/foo",
+      "method": "GET",
+      "at": "examples/versioning/src/main.rs:39",
+      "handler": "examples/versioning/src/main.rs::handler"
+    }
+  ],
   "external_calls": [],
-  "stores": {},
+  "stores": {
+    "memory/chat-usernames": {
+      "kind": "Mutex-protected active names in the chat example",
+      "declared_in": [
+        "examples/chat/src/main.rs:45"
+      ],
+      "reads": [
+        "examples/chat/src/main.rs:151"
+      ],
+      "writes": [
+        "examples/chat/src/main.rs:45",
+        "examples/chat/src/main.rs:145",
+        "examples/chat/src/main.rs:152"
+      ]
+    }
+  },
   "config": [
     {
       "key": "AXUM_MACROS_DEBUG",
@@ -595,16 +3306,170 @@
         ".github/workflows/release-plz.yml:36",
         ".github/workflows/release-plz.yml:57"
       ]
+    },
+    {
+      "key": "DATABASE_URL",
+      "kind": "environment",
+      "declared_in": [
+        "examples/diesel-async-postgres/src/main.rs:67"
+      ],
+      "reads": [
+        "examples/diesel-async-postgres/src/main.rs:67",
+        "examples/diesel-postgres/src/main.rs:62",
+        "examples/mongodb/src/main.rs:25",
+        "examples/sqlx-postgres/src/main.rs:38"
+      ]
+    },
+    {
+      "key": "JWT_SECRET",
+      "kind": "environment",
+      "declared_in": [
+        "examples/jwt/src/main.rs:54"
+      ],
+      "reads": [
+        "examples/jwt/src/main.rs:54"
+      ]
+    },
+    {
+      "key": "CLIENT_ID",
+      "kind": "environment",
+      "declared_in": [
+        "examples/oauth/src/main.rs:109"
+      ],
+      "reads": [
+        "examples/oauth/src/main.rs:109"
+      ]
+    },
+    {
+      "key": "CLIENT_SECRET",
+      "kind": "environment",
+      "declared_in": [
+        "examples/oauth/src/main.rs:110"
+      ],
+      "reads": [
+        "examples/oauth/src/main.rs:110"
+      ]
+    },
+    {
+      "key": "REDIRECT_URL",
+      "kind": "environment",
+      "declared_in": [
+        "examples/oauth/src/main.rs:111"
+      ],
+      "reads": [
+        "examples/oauth/src/main.rs:111"
+      ]
+    },
+    {
+      "key": "AUTH_URL",
+      "kind": "environment",
+      "declared_in": [
+        "examples/oauth/src/main.rs:114"
+      ],
+      "reads": [
+        "examples/oauth/src/main.rs:114"
+      ]
+    },
+    {
+      "key": "TOKEN_URL",
+      "kind": "environment",
+      "declared_in": [
+        "examples/oauth/src/main.rs:118"
+      ],
+      "reads": [
+        "examples/oauth/src/main.rs:118"
+      ]
+    },
+    {
+      "key": "CARGO_CRATE_NAME",
+      "kind": "environment",
+      "declared_in": [
+        "examples/chat/src/main.rs:39"
+      ],
+      "reads": [
+        "examples/chat/src/main.rs:39",
+        "examples/compression/src/main.rs:15",
+        "examples/consume-body-in-extractor-or-middleware/src/main.rs:24",
+        "examples/customize-extractor-error/src/main.rs:19",
+        "examples/customize-path-rejection/src/main.rs:22",
+        "examples/dependency-injection/src/main.rs:28",
+        "examples/diesel-async-postgres/src/main.rs:62",
+        "examples/diesel-postgres/src/main.rs:57",
+        "examples/error-handling/src/main.rs:50",
+        "examples/form/src/main.rs:16",
+        "examples/global-404-handler/src/main.rs:20",
+        "examples/graceful-shutdown/src/main.rs:26",
+        "examples/http-proxy/src/main.rs:40",
+        "examples/jwt/src/main.rs:63",
+        "examples/key-value-store/src/main.rs:37",
+        "examples/low-level-openssl/src/main.rs:23",
+        "examples/low-level-rustls/src/main.rs:29",
+        "examples/mongodb/src/main.rs:42",
+        "examples/multipart-form/src/main.rs:21",
+        "examples/oauth/src/main.rs:46",
+        "examples/parse-body-based-on-content-type/src/main.rs:24",
+        "examples/print-request-response/src/main.rs:24",
+        "examples/prometheus-metrics/src/main.rs:67",
+        "examples/request-id/src/main.rs:26",
+        "examples/reqwest-response/src/main.rs:27",
+        "examples/sqlx-postgres/src/main.rs:33",
+        "examples/sse/src/main.rs:28",
+        "examples/static-file-server/src/main.rs:24",
+        "examples/stream-to-file/src/main.rs:28",
+        "examples/templates/src/main.rs:22",
+        "examples/testing/src/main.rs:22",
+        "examples/tls-graceful-shutdown/src/main.rs:30",
+        "examples/tls-rustls/src/main.rs:32",
+        "examples/todos/src/main.rs:40",
+        "examples/tokio-postgres/src/main.rs:23",
+        "examples/tokio-redis/src/main.rs:21",
+        "examples/tracing-aka-logging/src/main.rs:30",
+        "examples/validator/src/main.rs:31",
+        "examples/versioning/src/main.rs:22",
+        "examples/websockets-http2/src/main.rs:27",
+        "examples/websockets/src/main.rs:49"
+      ]
+    },
+    {
+      "key": "CARGO_MANIFEST_DIR",
+      "kind": "environment",
+      "declared_in": [
+        "examples/low-level-native-tls/src/main.rs:31"
+      ],
+      "reads": [
+        "examples/low-level-native-tls/src/main.rs:31",
+        "examples/low-level-native-tls/src/main.rs:34",
+        "examples/low-level-openssl/src/main.rs:32",
+        "examples/low-level-openssl/src/main.rs:41",
+        "examples/low-level-rustls/src/main.rs:35",
+        "examples/low-level-rustls/src/main.rs:38",
+        "examples/sse/src/main.rs:46",
+        "examples/tls-graceful-shutdown/src/main.rs:50",
+        "examples/tls-graceful-shutdown/src/main.rs:53",
+        "examples/tls-rustls/src/main.rs:46",
+        "examples/tls-rustls/src/main.rs:49",
+        "examples/websockets-http2/src/main.rs:32",
+        "examples/websockets-http2/src/main.rs:36",
+        "examples/websockets-http2/src/main.rs:39",
+        "examples/websockets/src/main.rs:55"
+      ]
+    },
+    {
+      "key": "GITHUB_OUTPUT",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/CI.yml:112"
+      ],
+      "reads": [
+        ".github/workflows/CI.yml:112"
+      ]
     }
   ],
   "gaps": [
     {
       "class": "no_http_routes",
-      "what": "routes is empty because axum is a reusable Rust HTTP framework library workspace rather than a deployed web application; demonstration Router::route calls inside the 55 standalone crates under examples/ are consumer usage examples, not production endpoints of axum."
-    },
-    {
-      "class": "examples_workspace_members",
-      "what": "The nested examples/ Cargo workspace contains 55 standalone example crates (11 containing unit tests, 1 checked for wasm32-unknown-unknown in CI); they are grouped under the virtual examples module rather than enumerated as 55 separate graph modules, and their internal demo routes/env vars are omitted."
+      "what": "The 63 explicit route registrations are examples, not endpoints exposed by the framework itself.",
+      "why": "Only direct literal calls in example main files with a named handler in the same file are enumerated. Closures, nesting and dynamically assembled routers need separate resolution."
     },
     {
       "class": "non_module_config",

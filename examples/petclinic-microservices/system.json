@@ -3,7 +3,7 @@
  "root": "svc-petclinic-microservices-e8b747ab",
  "scope": "sistema",
  "commit": "e8b747ab522721076cacb5cf688eb8a54ba8c5c9",
- "made": "2026-11-29",
+ "made": "2026-12-23",
  "nodes": [
   {
    "name": "Spring PetClinic Microservices",
@@ -511,10 +511,28 @@
    ]
   },
   {
+   "name": "Error message",
+   "type": "entità",
+   "inside": "Front end",
+   "on": [
+    "Browser"
+   ],
+   "what": "The message and the details of the last failed request, kept in the memory of the page and shown above every screen.",
+   "members": [
+    "store:front end state/errorState"
+   ],
+   "proof": [
+    {
+     "at": "spring-petclinic-api-gateway/src/main/resources/static/scripts/state/errors.js:5",
+     "has": "errorState = reactive"
+    }
+   ]
+  },
+  {
    "name": "Service routes",
    "type": "gateway",
    "inside": "API Gateway",
-   "what": "The four routes that forward /api/vet, /api/visit, /api/customer and /api/genai to the service registered in Eureka, dropping the first two segments, with a circuit breaker and one retry.",
+   "what": "The four routes that forward /api/vet, /api/visit, /api/customer and /api/genai to the service registered in Eureka, dropping the first two segments, with a circuit breaker and one retry of a POST that got a 503.",
    "members": [
     "spring-petclinic-api-gateway/src/main/resources/application.yml"
    ],
@@ -768,6 +786,21 @@
     {
      "at": "spring-petclinic-genai-service/src/main/java/org/springframework/samples/petclinic/genai/AIBeanConfiguration.java:21",
      "has": "SimpleVectorStore.builder"
+    }
+   ]
+  },
+  {
+   "name": "Assistant chat memory",
+   "type": "altro",
+   "inside": "GenAI Service",
+   "what": "The previous messages the model receives with each new one: one memory for the whole service, made by Spring AI.",
+   "members": [
+    "store:genai chat memory/conversation"
+   ],
+   "proof": [
+    {
+     "at": "spring-petclinic-genai-service/src/main/java/org/springframework/samples/petclinic/genai/PetclinicChatClient.java:48",
+     "has": "MessageChatMemoryAdvisor.builder(chatMemory)"
     }
    ]
   },
@@ -1328,7 +1361,8 @@
     "Service routes",
     "Owners API",
     "Owner",
-    "Pet"
+    "Pet",
+    "Pet type"
    ],
    "entries": [
     {
@@ -1396,6 +1430,22 @@
      "kind": "legge",
      "cite": "spring-petclinic-customers-service/src/main/java/org/springframework/samples/petclinic/customers/model/Owner.java:66",
      "has": "FetchType.EAGER"
+    },
+    {
+     "from": "Pet type",
+     "to": "Owners API",
+     "data": "type of each pet, loaded with the pet",
+     "kind": "legge",
+     "cite": "spring-petclinic-customers-service/src/main/java/org/springframework/samples/petclinic/customers/model/Pet.java:48",
+     "has": "@ManyToOne"
+    },
+    {
+     "from": "Owners",
+     "to": "Owners",
+     "data": "owners that hold the typed text in any of their fields or of those of their pets",
+     "kind": "trasforma",
+     "cite": "spring-petclinic-api-gateway/src/main/resources/static/scripts/pages/OwnersPage.js:19",
+     "has": "matchesQuery(owner, normalizedQuery)"
     }
    ]
   },
@@ -1558,7 +1608,15 @@
     {
      "from": "Owner",
      "to": "Owners API",
-     "data": "owner looked up by identifier",
+     "data": "owner's current data for the form",
+     "kind": "legge",
+     "cite": "spring-petclinic-customers-service/src/main/java/org/springframework/samples/petclinic/customers/web/OwnerResource.java:69",
+     "has": "ownerRepository.findById(ownerId)"
+    },
+    {
+     "from": "Owner",
+     "to": "Owners API",
+     "data": "owner to change, looked up by identifier",
      "kind": "legge",
      "cite": "spring-petclinic-customers-service/src/main/java/org/springframework/samples/petclinic/customers/web/OwnerResource.java:86",
      "has": "ownerRepository.findById(ownerId)"
@@ -1680,6 +1738,22 @@
      "kind": "legge",
      "cite": "spring-petclinic-visits-service/src/main/java/org/springframework/samples/petclinic/visits/web/VisitResource.java:74",
      "has": "visitRepository.findByPetIdIn(petIds)"
+    },
+    {
+     "from": "Owner details API",
+     "to": "Owner details API",
+     "data": "each visit placed under its pet",
+     "kind": "trasforma",
+     "cite": "spring-petclinic-api-gateway/src/main/java/org/springframework/samples/petclinic/api/boundary/web/ApiGatewayController.java:63",
+     "has": "addVisitsToOwner(owner)"
+    },
+    {
+     "from": "Owner details API",
+     "to": "Owner details API",
+     "data": "empty list of visits when the Visits Service fails or takes too long",
+     "kind": "trasforma",
+     "cite": "spring-petclinic-api-gateway/src/main/java/org/springframework/samples/petclinic/api/boundary/web/ApiGatewayController.java:61",
+     "has": "emptyVisitsForPets()"
     }
    ]
   },
@@ -1893,7 +1967,15 @@
     {
      "from": "Pet type",
      "to": "Pets API",
-     "data": "list of the types and the chosen type",
+     "data": "list of the types in order of name",
+     "kind": "legge",
+     "cite": "spring-petclinic-customers-service/src/main/java/org/springframework/samples/petclinic/customers/web/PetResource.java:52",
+     "has": "petRepository.findPetTypes()"
+    },
+    {
+     "from": "Pet type",
+     "to": "Pets API",
+     "data": "type chosen for the pet",
      "kind": "legge",
      "cite": "spring-petclinic-customers-service/src/main/java/org/springframework/samples/petclinic/customers/web/PetResource.java:82",
      "has": "petRepository.findPetTypeById(petRequest.typeId())"
@@ -2142,7 +2224,8 @@
     "Pets API",
     "Owner",
     "Pet",
-    "Pet type"
+    "Pet type",
+    "Assistant chat memory"
    ],
    "entries": [
     {
@@ -2176,6 +2259,10 @@
     {
      "node": "OpenAI",
      "what": "text of the conversation sent to the model"
+    },
+    {
+     "node": "Assistant chat memory",
+     "what": "message and answer kept for the following requests"
     }
    ],
    "arrows": [
@@ -2322,6 +2409,148 @@
      "kind": "scrive",
      "cite": "spring-petclinic-api-gateway/src/main/resources/static/scripts/components/ChatBox.js:21",
      "has": "localStorage.setItem(storageKey"
+    },
+    {
+     "from": "Pet type",
+     "to": "Owners API",
+     "data": "type of each pet, loaded with the pet",
+     "kind": "legge",
+     "cite": "spring-petclinic-customers-service/src/main/java/org/springframework/samples/petclinic/customers/model/Pet.java:48",
+     "has": "@ManyToOne"
+    },
+    {
+     "from": "Assistant chat memory",
+     "to": "Chat API",
+     "data": "previous messages added to the request",
+     "kind": "legge",
+     "cite": "spring-petclinic-genai-service/src/main/java/org/springframework/samples/petclinic/genai/PetclinicChatClient.java:48",
+     "has": "MessageChatMemoryAdvisor.builder(chatMemory)"
+    },
+    {
+     "from": "Chat API",
+     "to": "Assistant chat memory",
+     "data": "message and answer of each exchange",
+     "kind": "scrive",
+     "cite": "spring-petclinic-genai-service/src/main/java/org/springframework/samples/petclinic/genai/PetclinicChatClient.java:48",
+     "has": "MessageChatMemoryAdvisor.builder(chatMemory)"
+    },
+    {
+     "from": "Chat API",
+     "to": "Chat API",
+     "data": "fixed text in place of the answer when the model or a tool fails",
+     "kind": "trasforma",
+     "cite": "spring-petclinic-genai-service/src/main/java/org/springframework/samples/petclinic/genai/PetclinicChatClient.java:69",
+     "has": "Chat is currently unavailable"
+    },
+    {
+     "from": "Chat with Us!",
+     "to": "Chat with Us!",
+     "data": "Markdown of the answer turned into sanitized HTML",
+     "kind": "trasforma",
+     "cite": "spring-petclinic-api-gateway/src/main/resources/static/scripts/components/ChatBox.js:9",
+     "has": "DOMPurify.sanitize(marked.parse(content))"
+    }
+   ]
+  },
+  {
+   "name": "Error message for a failed request",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Owner form",
+    "Error message",
+    "Pet form",
+    "Visits",
+    "Chat with Us!",
+    "Front end"
+   ],
+   "entries": [
+    {
+     "node": "Owner form",
+     "kind": "controllo dell'interfaccia",
+     "what": "submit of the form, when the request fails"
+    },
+    {
+     "node": "Pet form",
+     "kind": "controllo dell'interfaccia",
+     "what": "submit of the form, when the request fails"
+    },
+    {
+     "node": "Visits",
+     "kind": "controllo dell'interfaccia",
+     "what": "submit of the form, when the request fails"
+    },
+    {
+     "node": "Chat with Us!",
+     "kind": "controllo dell'interfaccia",
+     "what": "button Send, when the request fails"
+    },
+    {
+     "node": "Front end",
+     "kind": "controllo dell'interfaccia",
+     "what": "button Close of the message, or change of page"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Error message",
+     "what": "text of the last error, with one line per wrong field"
+    },
+    {
+     "node": "Front end",
+     "what": "red box above the page, until it is closed or the page changes"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Owner form",
+     "to": "Error message",
+     "data": "error of the save of an owner",
+     "kind": "scrive",
+     "cite": "spring-petclinic-api-gateway/src/main/resources/static/scripts/pages/OwnerFormPage.js:55",
+     "has": "reportError(error, errorContext)"
+    },
+    {
+     "from": "Pet form",
+     "to": "Error message",
+     "data": "error of the save of a pet",
+     "kind": "scrive",
+     "cite": "spring-petclinic-api-gateway/src/main/resources/static/scripts/pages/PetFormPage.js:63",
+     "has": "reportError(error, errorContext)"
+    },
+    {
+     "from": "Visits",
+     "to": "Error message",
+     "data": "error of the save of a visit",
+     "kind": "scrive",
+     "cite": "spring-petclinic-api-gateway/src/main/resources/static/scripts/pages/VisitsPage.js:46",
+     "has": "reportError(error, errorContext)"
+    },
+    {
+     "from": "Chat with Us!",
+     "to": "Error message",
+     "data": "error of the message to the assistant",
+     "kind": "scrive",
+     "cite": "spring-petclinic-api-gateway/src/main/resources/static/scripts/components/ChatBox.js:53",
+     "has": "reportError(error, errorContext)"
+    },
+    {
+     "from": "Error message",
+     "to": "Front end",
+     "data": "message and details to show",
+     "kind": "legge",
+     "cite": "spring-petclinic-api-gateway/src/main/resources/static/scripts/RootApp.js:17",
+     "has": "errorState.message"
+    },
+    {
+     "from": "Front end",
+     "to": "Error message",
+     "data": "message emptied at every change of page",
+     "kind": "scrive",
+     "cite": "spring-petclinic-api-gateway/src/main/resources/static/scripts/router.js:50",
+     "has": "afterEach(clearError)"
     }
    ]
   },
@@ -2544,6 +2773,246 @@
    ]
   },
   {
+   "name": "Database creation and sample data load",
+   "area": "esercizio",
+   "types": [
+    "operativo",
+    "dati"
+   ],
+   "nodes": [
+    "Customers Service",
+    "Customers database",
+    "Pet type",
+    "Owner",
+    "Pet",
+    "MySQL",
+    "Vets Service",
+    "Vets database",
+    "Vet",
+    "Specialty",
+    "Visits Service",
+    "Visits database",
+    "Visit"
+   ],
+   "entries": [
+    {
+     "node": "Customers Service",
+     "kind": "avvio di un processo",
+     "what": "start of the service"
+    },
+    {
+     "node": "Vets Service",
+     "kind": "avvio di un processo",
+     "what": "start of the service"
+    },
+    {
+     "node": "Visits Service",
+     "kind": "avvio di un processo",
+     "what": "start of the service"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Customers database",
+     "what": "tables types, owners and pets, dropped and made again with HSQLDB"
+    },
+    {
+     "node": "Vets database",
+     "what": "tables vets, specialties and vet_specialties"
+    },
+    {
+     "node": "Visits database",
+     "what": "table visits"
+    },
+    {
+     "node": "MySQL",
+     "what": "schema petclinic, created only when it is missing, with the profile mysql"
+    },
+    {
+     "node": "Owner",
+     "what": "ten sample owners"
+    },
+    {
+     "node": "Pet",
+     "what": "sample pets of those owners"
+    },
+    {
+     "node": "Pet type",
+     "what": "six types"
+    },
+    {
+     "node": "Vet",
+     "what": "six veterinarians"
+    },
+    {
+     "node": "Specialty",
+     "what": "three specialties"
+    },
+    {
+     "node": "Visit",
+     "what": "four sample visits"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Customers Service",
+     "to": "Customers database",
+     "data": "tables types, owners and pets",
+     "kind": "scrive",
+     "cite": "spring-petclinic-customers-service/src/main/resources/db/hsqldb/schema.sql:5",
+     "has": "CREATE TABLE types"
+    },
+    {
+     "from": "Customers Service",
+     "to": "Pet type",
+     "data": "the six pet types",
+     "kind": "scrive",
+     "cite": "spring-petclinic-customers-service/src/main/resources/db/hsqldb/data.sql:1",
+     "has": "INSERT INTO types"
+    },
+    {
+     "from": "Customers Service",
+     "to": "Owner",
+     "data": "sample owners",
+     "kind": "scrive",
+     "cite": "spring-petclinic-customers-service/src/main/resources/db/hsqldb/data.sql:8",
+     "has": "INSERT INTO owners"
+    },
+    {
+     "from": "Customers Service",
+     "to": "Pet",
+     "data": "sample pets",
+     "kind": "scrive",
+     "cite": "spring-petclinic-customers-service/src/main/resources/db/hsqldb/data.sql:19",
+     "has": "INSERT INTO pets"
+    },
+    {
+     "from": "Customers Service",
+     "to": "MySQL",
+     "data": "schema petclinic, with the profile mysql",
+     "kind": "scrive",
+     "cite": "spring-petclinic-customers-service/src/main/resources/db/mysql/schema.sql:1",
+     "has": "CREATE DATABASE IF NOT EXISTS petclinic"
+    },
+    {
+     "from": "Vets Service",
+     "to": "Vets database",
+     "data": "tables vets, specialties and vet_specialties",
+     "kind": "scrive",
+     "cite": "spring-petclinic-vets-service/src/main/resources/db/hsqldb/schema.sql:5",
+     "has": "CREATE TABLE vets"
+    },
+    {
+     "from": "Vets Service",
+     "to": "Vet",
+     "data": "sample veterinarians",
+     "kind": "scrive",
+     "cite": "spring-petclinic-vets-service/src/main/resources/db/hsqldb/data.sql:1",
+     "has": "INSERT INTO vets"
+    },
+    {
+     "from": "Vets Service",
+     "to": "Specialty",
+     "data": "the three specialties",
+     "kind": "scrive",
+     "cite": "spring-petclinic-vets-service/src/main/resources/db/hsqldb/data.sql:8",
+     "has": "INSERT INTO specialties"
+    },
+    {
+     "from": "Vets Service",
+     "to": "MySQL",
+     "data": "schema petclinic, with the profile mysql",
+     "kind": "scrive",
+     "cite": "spring-petclinic-vets-service/src/main/resources/db/mysql/schema.sql:1",
+     "has": "CREATE DATABASE IF NOT EXISTS petclinic"
+    },
+    {
+     "from": "Visits Service",
+     "to": "Visits database",
+     "data": "table visits",
+     "kind": "scrive",
+     "cite": "spring-petclinic-visits-service/src/main/resources/db/hsqldb/schema.sql:3",
+     "has": "CREATE TABLE visits"
+    },
+    {
+     "from": "Visits Service",
+     "to": "Visit",
+     "data": "sample visits",
+     "kind": "scrive",
+     "cite": "spring-petclinic-visits-service/src/main/resources/db/hsqldb/data.sql:1",
+     "has": "INSERT INTO visits"
+    },
+    {
+     "from": "Visits Service",
+     "to": "MySQL",
+     "data": "schema petclinic, with the profile mysql",
+     "kind": "scrive",
+     "cite": "spring-petclinic-visits-service/src/main/resources/db/mysql/schema.sql:1",
+     "has": "CREATE DATABASE IF NOT EXISTS petclinic"
+    }
+   ]
+  },
+  {
+   "name": "Reading of the shared configuration from the help page",
+   "area": "esercizio",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Operator",
+    "Spring Cloud Config Server",
+    "Config Server",
+    "Configuration repository"
+   ],
+   "entries": [
+    {
+     "node": "Spring Cloud Config Server",
+     "kind": "controllo dell'interfaccia",
+     "what": "link Common microservices configuration, or link to the configuration of the vets service"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Spring Cloud Config Server",
+     "what": "YAML of the chosen configuration opened in the browser"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Operator",
+     "to": "Spring Cloud Config Server",
+     "data": "opening of the page on port 8888",
+     "kind": "usa",
+     "cite": "docker-compose.yml:15",
+     "has": "8888:8888"
+    },
+    {
+     "from": "Spring Cloud Config Server",
+     "to": "Config Server",
+     "data": "request for the common configuration",
+     "kind": "chiama",
+     "cite": "spring-petclinic-config-server/src/main/resources/static/index.html:8",
+     "has": "/application-default.yml"
+    },
+    {
+     "from": "Spring Cloud Config Server",
+     "to": "Config Server",
+     "data": "request for the configuration of the vets service in Docker",
+     "kind": "chiama",
+     "cite": "spring-petclinic-config-server/src/main/resources/static/index.html:9",
+     "has": "vets-service-docker.yml"
+    },
+    {
+     "from": "Configuration repository",
+     "to": "Config Server",
+     "data": "files of the requested application and profile",
+     "kind": "legge",
+     "cite": "spring-petclinic-config-server/src/main/resources/application.yml:7",
+     "has": "spring-petclinic-microservices-config"
+    }
+   ]
+  },
+  {
    "name": "Service registration and discovery",
    "area": "esercizio",
    "types": [
@@ -2559,7 +3028,8 @@
     "Service routes",
     "Owner details API",
     "Assistant tools",
-    "Discovery Server"
+    "Discovery Server",
+    "Developer"
    ],
    "entries": [
     {
@@ -2606,6 +3076,11 @@
      "node": "Assistant tools",
      "kind": "comando",
      "what": "tool called by the model"
+    },
+    {
+     "node": "Discovery Server",
+     "kind": "controllo dell'interfaccia",
+     "what": "opening of the Eureka dashboard on port 8761"
     }
    ],
    "effects": [
@@ -2686,6 +3161,14 @@
      "kind": "legge",
      "cite": "spring-petclinic-genai-service/src/main/java/org/springframework/samples/petclinic/genai/AIDataProvider.java:90",
      "has": "discoveryClient.getInstances(\"customers-service\")"
+    },
+    {
+     "from": "Developer",
+     "to": "Discovery Server",
+     "data": "check of which services are registered, in the Eureka dashboard",
+     "kind": "usa",
+     "cite": "README.md:57",
+     "has": "Eureka dashboard"
     }
    ]
   },
@@ -2707,7 +3190,8 @@
     "Pets API",
     "Visits API",
     "Spring Petclinic Metrics",
-    "Operator"
+    "Operator",
+    "Grafana"
    ],
    "entries": [
     {
@@ -2728,7 +3212,7 @@
     },
     {
      "node": "Spring Petclinic Metrics",
-     "what": "charts of the owners, pets and visits created or updated"
+     "what": "charts of the HTTP latency and activity, of the owners created and updated, of the pets created and of the visits; the panel Visit Created counts the readings, only the histogram counts the new visits"
     },
     {
      "node": "API Gateway",
@@ -2810,11 +3294,27 @@
     },
     {
      "from": "Prometheus",
-     "to": "Spring Petclinic Metrics",
-     "data": "metric time series for the dashboard charts",
+     "to": "Grafana",
+     "data": "metric time series, through the data source",
      "kind": "legge",
      "cite": "docker/grafana/provisioning/datasources/all.yml:10",
      "has": "url: http://prometheus-server:9090"
+    },
+    {
+     "from": "Spring Petclinic Metrics",
+     "to": "Grafana",
+     "data": "definition of the dashboard, loaded from the image",
+     "kind": "legge",
+     "cite": "docker/grafana/provisioning/dashboards/all.yml:11",
+     "has": "path: /var/lib/grafana/dashboards"
+    },
+    {
+     "from": "Grafana",
+     "to": "Spring Petclinic Metrics",
+     "data": "results of the queries of each panel",
+     "kind": "legge",
+     "cite": "docker/grafana/dashboards/grafana-petclinic-dashboard.json:85",
+     "has": "http_server_requests_seconds_sum"
     },
     {
      "from": "Spring Petclinic Metrics",
@@ -2897,22 +3397,74 @@
    ],
    "nodes": [
     "Service routes",
-    "Fallback route"
+    "Fallback route",
+    "Owners API",
+    "Pets API",
+    "Visits API",
+    "Chat API"
    ],
    "entries": [
     {
      "node": "Service routes",
      "kind": "rotta",
-     "what": "request /api/** to a service that fails or takes more than 10 seconds"
+     "what": "request /api/** to a service that fails, answers 503 or takes more than 10 seconds"
     }
    ],
    "effects": [
     {
      "node": "Fallback route",
      "what": "answer 503 with a message that the service is unavailable"
+    },
+    {
+     "node": "Owners API",
+     "what": "the same POST received twice"
+    },
+    {
+     "node": "Pets API",
+     "what": "the same POST received twice"
+    },
+    {
+     "node": "Visits API",
+     "what": "the same POST received twice"
+    },
+    {
+     "node": "Chat API",
+     "what": "the same POST received twice"
     }
    ],
    "arrows": [
+    {
+     "from": "Service routes",
+     "to": "Owners API",
+     "data": "POST of a new owner sent a second time when the service answers 503",
+     "kind": "chiama",
+     "cite": "spring-petclinic-api-gateway/src/main/resources/application.yml:15",
+     "has": "name: Retry"
+    },
+    {
+     "from": "Service routes",
+     "to": "Pets API",
+     "data": "POST of a new pet sent a second time when the service answers 503",
+     "kind": "chiama",
+     "cite": "spring-petclinic-api-gateway/src/main/resources/application.yml:15",
+     "has": "name: Retry"
+    },
+    {
+     "from": "Service routes",
+     "to": "Visits API",
+     "data": "POST of a new visit sent a second time when the service answers 503",
+     "kind": "chiama",
+     "cite": "spring-petclinic-api-gateway/src/main/resources/application.yml:15",
+     "has": "name: Retry"
+    },
+    {
+     "from": "Service routes",
+     "to": "Chat API",
+     "data": "POST of a chat message sent a second time when the service answers 503",
+     "kind": "chiama",
+     "cite": "spring-petclinic-api-gateway/src/main/resources/application.yml:15",
+     "has": "name: Retry"
+    },
     {
      "from": "Service routes",
      "to": "Fallback route",
@@ -2931,7 +3483,9 @@
    ],
    "nodes": [
     "Front end delivery",
-    "Front end"
+    "Front end",
+    "Browser",
+    "Welcome to Petclinic"
    ],
    "entries": [
     {
@@ -2944,9 +3498,21 @@
     {
      "node": "Front end",
      "what": "Vue application mounted on #app, which opens the page of the requested path"
+    },
+    {
+     "node": "Welcome to Petclinic",
+     "what": "home page shown for / and for an unknown path"
     }
    ],
    "arrows": [
+    {
+     "from": "Browser",
+     "to": "Front end delivery",
+     "data": "navigation to any path of the application, with Accept text/html",
+     "kind": "chiama",
+     "cite": "spring-petclinic-api-gateway/src/main/java/org/springframework/samples/petclinic/api/ApiGatewayApplication.java:67",
+     "has": "RequestPredicates.GET(\"/**\")"
+    },
     {
      "from": "Front end",
      "to": "Front end delivery",
@@ -2957,11 +3523,35 @@
     },
     {
      "from": "Front end delivery",
-     "to": "Front end",
-     "data": "HTML host page index.html, which loads and mounts the Vue application",
-     "kind": "attiva",
+     "to": "Browser",
+     "data": "HTML host page index.html",
+     "kind": "trasferisce",
      "cite": "spring-petclinic-api-gateway/src/main/java/org/springframework/samples/petclinic/api/ApiGatewayApplication.java:78",
      "has": "bodyValue(indexHtml)"
+    },
+    {
+     "from": "Browser",
+     "to": "Front end",
+     "data": "module main.js, which mounts the Vue application on #app",
+     "kind": "attiva",
+     "cite": "spring-petclinic-api-gateway/src/main/resources/static/index.html:31",
+     "has": "/scripts/main.js"
+    },
+    {
+     "from": "Front end",
+     "to": "Welcome to Petclinic",
+     "data": "client route /",
+     "kind": "attiva",
+     "cite": "spring-petclinic-api-gateway/src/main/resources/static/scripts/router.js:16",
+     "has": "component: WelcomePage"
+    },
+    {
+     "from": "Front end",
+     "to": "Welcome to Petclinic",
+     "data": "return to / from a path no page has",
+     "kind": "attiva",
+     "cite": "spring-petclinic-api-gateway/src/main/resources/static/scripts/router.js:46",
+     "has": "redirect: '/'"
     }
    ]
   },
@@ -3212,7 +3802,7 @@
     {
      "from": "Triage pull requests",
      "to": "GitHub",
-     "data": "label and comment on the pull request",
+     "data": "label needs-information and comment on an incomplete template",
      "kind": "chiama",
      "cite": ".github/workflows/check-pr-template.yml:172",
      "has": "github.rest.issues.addLabels"
@@ -3220,10 +3810,50 @@
     {
      "from": "Triage pull requests",
      "to": "GitHub",
-     "data": "closing of the pull request",
+     "data": "comment and closing of a pull request left incomplete for seven days",
      "kind": "chiama",
      "cite": ".github/workflows/check-pr-template.yml:276",
      "has": "github.rest.pulls.update"
+    },
+    {
+     "from": "Triage pull requests",
+     "to": "GitHub",
+     "data": "creation of the labels invalid and needs-information, when missing",
+     "kind": "chiama",
+     "cite": ".github/workflows/check-pr-template.yml:33",
+     "has": "github.rest.issues.createLabel"
+    },
+    {
+     "from": "GitHub",
+     "to": "Triage pull requests",
+     "data": "title, text and labels of the pull request",
+     "kind": "legge",
+     "cite": ".github/workflows/check-pr-template.yml:48",
+     "has": "github.rest.pulls.get"
+    },
+    {
+     "from": "Triage pull requests",
+     "to": "GitHub",
+     "data": "comment, label invalid and closing of a practice submission",
+     "kind": "chiama",
+     "cite": ".github/workflows/check-pr-template.yml:138",
+     "has": "github.rest.pulls.update"
+    },
+    {
+     "from": "Triage pull requests",
+     "to": "GitHub",
+     "data": "removal of the label once the template is complete",
+     "kind": "chiama",
+     "cite": ".github/workflows/check-pr-template.yml:209",
+     "has": "github.rest.issues.removeLabel"
+    },
+    {
+     "from": "GitHub",
+     "to": "Triage pull requests",
+     "data": "open pull requests, in the daily job",
+     "kind": "legge",
+     "cite": ".github/workflows/check-pr-template.yml:238",
+     "has": "github.rest.pulls.list"
     }
    ]
   },
@@ -3236,7 +3866,8 @@
    "nodes": [
     "Developer",
     "Maven build",
-    "Service Docker image"
+    "Service Docker image",
+    "Docker Hub"
    ],
    "entries": [
     {
@@ -3267,6 +3898,14 @@
      "kind": "chiama",
      "cite": "pom.xml:186",
      "has": "<argument>Dockerfile</argument>"
+    },
+    {
+     "from": "Docker Hub",
+     "to": "Service Docker image",
+     "data": "base image eclipse-temurin:17",
+     "kind": "legge",
+     "cite": "docker/Dockerfile:1",
+     "has": "FROM eclipse-temurin:17"
     }
    ]
   },
@@ -3279,13 +3918,19 @@
    "nodes": [
     "Developer",
     "Image publishing scripts",
-    "Docker Hub"
+    "Docker Hub",
+    "Maven build"
    ],
    "entries": [
     {
      "node": "Image publishing scripts",
      "kind": "comando",
      "what": "scripts/tagImages.sh and scripts/pushImages.sh, with REPOSITORY_PREFIX and VERSION"
+    },
+    {
+     "node": "Maven build",
+     "kind": "comando",
+     "what": "mvn clean install -P buildDocker with --push, for linux/amd64 and linux/arm64"
     }
    ],
    "effects": [
@@ -3305,11 +3950,35 @@
     },
     {
      "from": "Image publishing scripts",
+     "to": "Image publishing scripts",
+     "data": "version tag given to each image",
+     "kind": "trasforma",
+     "cite": "scripts/tagImages.sh:2",
+     "has": "docker tag"
+    },
+    {
+     "from": "Image publishing scripts",
      "to": "Docker Hub",
      "data": "images of the eight services with the version",
      "kind": "trasferisce",
      "cite": "scripts/pushImages.sh:2",
      "has": "docker push ${REPOSITORY_PREFIX}/spring-petclinic-config-server:${VERSION}"
+    },
+    {
+     "from": "Developer",
+     "to": "Maven build",
+     "data": "build and push in one command, with the registry prefix and the platforms",
+     "kind": "usa",
+     "cite": "README.md:257",
+     "has": "mvn clean install -Dmaven.test.skip -P buildDocker"
+    },
+    {
+     "from": "Maven build",
+     "to": "Docker Hub",
+     "data": "images of the eight modules for two platforms",
+     "kind": "trasferisce",
+     "cite": "README.md:257",
+     "has": "--push"
     }
    ]
   },
@@ -3332,7 +4001,9 @@
     "API Gateway",
     "Admin Server",
     "Zipkin",
-    "Monitoring"
+    "Monitoring",
+    "Grafana",
+    "Prometheus"
    ],
    "entries": [
     {
@@ -3380,7 +4051,15 @@
     },
     {
      "node": "Monitoring",
-     "what": "Grafana on port 3030 and Prometheus on 9091"
+     "what": "two images built with the configuration inside"
+    },
+    {
+     "node": "Grafana",
+     "what": "container started on port 3030, open without a login"
+    },
+    {
+     "node": "Prometheus",
+     "what": "container started on port 9091"
     },
     {
      "node": "Docker Hub",
@@ -3477,12 +4156,52 @@
      "has": "image: openzipkin/zipkin"
     },
     {
-     "from": "Docker Compose file",
+     "from": "Docker Hub",
      "to": "Monitoring",
-     "data": "build and start of the Grafana and Prometheus images",
-     "kind": "attiva",
+     "data": "base image grafana/grafana:11.4.0",
+     "kind": "legge",
+     "cite": "docker/grafana/Dockerfile:1",
+     "has": "FROM grafana/grafana"
+    },
+    {
+     "from": "Docker Hub",
+     "to": "Monitoring",
+     "data": "base image prom/prometheus:v3.1.0",
+     "kind": "legge",
+     "cite": "docker/prometheus/Dockerfile:1",
+     "has": "FROM prom/prometheus"
+    },
+    {
+     "from": "Monitoring",
+     "to": "Docker Compose file",
+     "data": "Dockerfile, data source and dashboard of the Grafana image to build",
+     "kind": "legge",
+     "cite": "docker-compose.yml:144",
+     "has": "build: ./docker/grafana"
+    },
+    {
+     "from": "Monitoring",
+     "to": "Docker Compose file",
+     "data": "Dockerfile and scrape configuration of the Prometheus image to build",
+     "kind": "legge",
      "cite": "docker-compose.yml:154",
      "has": "build: ./docker/prometheus"
+    },
+    {
+     "from": "Docker Compose file",
+     "to": "Grafana",
+     "data": "start on port 3030",
+     "kind": "attiva",
+     "cite": "docker-compose.yml:143",
+     "has": "grafana-server:"
+    },
+    {
+     "from": "Docker Compose file",
+     "to": "Prometheus",
+     "data": "start on port 9091",
+     "kind": "attiva",
+     "cite": "docker-compose.yml:153",
+     "has": "prometheus-server:"
     }
    ]
   },
@@ -3630,6 +4349,153 @@
      "kind": "attiva",
      "cite": "scripts/run_all.sh:100",
      "has": "start_app spring-petclinic-admin-server 9090"
+    }
+   ]
+  },
+  {
+   "name": "Local stop of the services with the script",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Developer",
+    "Local start and stop scripts",
+    "Config Server",
+    "Discovery Server",
+    "Customers Service",
+    "Visits Service",
+    "Vets Service",
+    "GenAI Service",
+    "API Gateway",
+    "Admin Server",
+    "Docker Compose file"
+   ],
+   "entries": [
+    {
+     "node": "Local start and stop scripts",
+     "kind": "comando",
+     "what": "./scripts/stop_all.sh"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Config Server",
+     "what": "Java process ended"
+    },
+    {
+     "node": "Discovery Server",
+     "what": "Java process ended"
+    },
+    {
+     "node": "Customers Service",
+     "what": "Java process ended"
+    },
+    {
+     "node": "Visits Service",
+     "what": "Java process ended"
+    },
+    {
+     "node": "Vets Service",
+     "what": "Java process ended"
+    },
+    {
+     "node": "GenAI Service",
+     "what": "Java process ended"
+    },
+    {
+     "node": "API Gateway",
+     "what": "Java process ended"
+    },
+    {
+     "node": "Admin Server",
+     "what": "Java process ended"
+    },
+    {
+     "node": "Docker Compose file",
+     "what": "containers of Grafana, Prometheus and Zipkin removed"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Local start and stop scripts",
+     "data": "stop command",
+     "kind": "usa",
+     "cite": "README.md:77",
+     "has": "./scripts/stop_all.sh"
+    },
+    {
+     "from": "Local start and stop scripts",
+     "to": "Config Server",
+     "data": "termination signal to every process whose command line holds spring-petclinic",
+     "kind": "invia",
+     "cite": "scripts/stop_all.sh:11",
+     "has": "pkill -f spring-petclinic"
+    },
+    {
+     "from": "Local start and stop scripts",
+     "to": "Discovery Server",
+     "data": "termination signal to every process whose command line holds spring-petclinic",
+     "kind": "invia",
+     "cite": "scripts/stop_all.sh:11",
+     "has": "pkill -f spring-petclinic"
+    },
+    {
+     "from": "Local start and stop scripts",
+     "to": "Customers Service",
+     "data": "termination signal to every process whose command line holds spring-petclinic",
+     "kind": "invia",
+     "cite": "scripts/stop_all.sh:11",
+     "has": "pkill -f spring-petclinic"
+    },
+    {
+     "from": "Local start and stop scripts",
+     "to": "Visits Service",
+     "data": "termination signal to every process whose command line holds spring-petclinic",
+     "kind": "invia",
+     "cite": "scripts/stop_all.sh:11",
+     "has": "pkill -f spring-petclinic"
+    },
+    {
+     "from": "Local start and stop scripts",
+     "to": "Vets Service",
+     "data": "termination signal to every process whose command line holds spring-petclinic",
+     "kind": "invia",
+     "cite": "scripts/stop_all.sh:11",
+     "has": "pkill -f spring-petclinic"
+    },
+    {
+     "from": "Local start and stop scripts",
+     "to": "GenAI Service",
+     "data": "termination signal to every process whose command line holds spring-petclinic",
+     "kind": "invia",
+     "cite": "scripts/stop_all.sh:11",
+     "has": "pkill -f spring-petclinic"
+    },
+    {
+     "from": "Local start and stop scripts",
+     "to": "API Gateway",
+     "data": "termination signal to every process whose command line holds spring-petclinic",
+     "kind": "invia",
+     "cite": "scripts/stop_all.sh:11",
+     "has": "pkill -f spring-petclinic"
+    },
+    {
+     "from": "Local start and stop scripts",
+     "to": "Admin Server",
+     "data": "termination signal to every process whose command line holds spring-petclinic",
+     "kind": "invia",
+     "cite": "scripts/stop_all.sh:11",
+     "has": "pkill -f spring-petclinic"
+    },
+    {
+     "from": "Local start and stop scripts",
+     "to": "Docker Compose file",
+     "data": "removal of the containers",
+     "kind": "chiama",
+     "cite": "scripts/stop_all.sh:14",
+     "has": "docker compose down --remove-orphans"
     }
    ]
   },
@@ -3829,15 +4695,15 @@
   },
   {
    "what": "Which database is active, and the connection to MySQL.",
-   "why": "HSQLDB and the MySQL connector are both runtime dependencies; the choice belongs to the profile mysql and to the external configuration. The three internal databases declare `on` both their service (HSQLDB in memory) and MySQL."
+   "why": "HSQLDB and the MySQL connector are both runtime dependencies; the choice belongs to the profile mysql and to the external configuration, which also decides whether the scripts of db/ run at start. The flow of the database creation shows both, with the default HSQLDB scripts and the creation of the schema on MySQL."
   },
   {
    "what": "Azure OpenAI as the alternative provider of the model.",
    "why": "The application.yml of the GenAI Service and docker-compose.yml carry its variables, but the dependency spring-ai-starter-model-azure-openai is a comment in the pom: at this commit it is not connected."
   },
   {
-   "what": "Where the assistant's conversation memory (ChatMemory) lives and how many messages it keeps.",
-   "why": "The bean comes from Spring AI's auto-configuration: PetclinicChatClient receives it in its constructor and ROOT does not declare its type."
+   "what": "The type and the size of the assistant's conversation memory (ChatMemory).",
+   "why": "The bean comes from Spring AI's auto-configuration: PetclinicChatClient receives it in its constructor and ROOT does not declare its type; a comment speaks of up to 10 previous messages. No conversation id is set, so whether two people share the same memory is seen only at run time."
   },
   {
    "what": "The call to OpenAI that turns the vets search request into a vector.",
@@ -3882,6 +4748,10 @@
   {
    "what": "The machine or the service the containers run on.",
    "why": "ROOT has only Docker Compose for local use: no deployment file for a cloud or for Kubernetes."
+  },
+  {
+   "what": "The answer to the update of an owner or of a pet when the circuit of the Customers Service is open.",
+   "why": "The gateway forwards the request to /fallback with its method, PUT, and FallbackController declares GET and POST only: what Spring Cloud Gateway answers is seen only at run time."
   }
  ]
 }

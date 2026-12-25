@@ -54,11 +54,8 @@ reasons live here.
 | Date | Decision | Status |
 | --- | --- | --- |
 | 2026-11-27 | [Open only package registries and toolchain hosts without asking](2026-11-27-open-only-package-registries-and-toolchain-hosts-without-asking.md) | Accepted |
-| 2026-11-27 | [Use Daodan's own zero-dependency egress proxy](2026-11-27-use-daodans-own-zero-dependency-egress-proxy.md) | Accepted |
 | 2026-11-28 | [Observe calls with exact recorders injected through the command's environment](2026-11-28-observe-calls-with-exact-recorders-injected-through-the-environment.md) | Accepted |
-| 2026-11-28 | [Reuse an observation run that reached its end, and retry the ones the environment failed](2026-11-28-reuse-an-observation-run-that-reached-its-end.md) | Accepted |
-| 2026-11-28 | [Start Compose services from the resolved model in Daodan's pod](2026-11-28-start-compose-services-from-the-resolved-model-in-daodans-pod.md) | Accepted |
-| 2026-11-29 | [Pass access barriers the project's way first, then with test credentials kept in the system keyring](2026-11-29-pass-access-barriers-the-projects-way-first-then-with-test-credentials-in-the-keyring.md) | Proposed |
+| 2026-11-29 | [Reuse the session the project's own tests create before asking for a login](2026-11-29-reuse-the-session-the-projects-tests-create-before-asking-for-a-login.md) | Proposed |
 | 2026-11-30 | [Detect login walls in the exploration from standard signals, without a model or word lists](2026-11-30-detect-login-walls-from-standard-signals-without-a-model.md) | Accepted |
 | 2026-11-30 | [Run the rootless BuildKit daemon unconfined, as a documented exception](2026-11-30-run-the-rootless-buildkit-daemon-unconfined-as-a-documented-exception.md) | Accepted |
 | 2026-12-01 | [Reject OpenTelemetry auto-instrumentation for runtime frontiers](2026-12-01-reject-opentelemetry-for-runtime-frontiers.md) | Accepted |
@@ -68,7 +65,7 @@ reasons live here.
 | 2026-12-09 | [Explore programmatically first, and let a model act only on the gaps through a closed-schema channel](2026-12-09-explore-programmatically-first-and-let-a-model-act-only-on-the-gaps.md) | Proposed |
 | 2026-12-09 | [Recognise access barriers only from protocol signals, official parsers and servers' structured logs](2026-12-09-recognize-access-barriers-from-protocol-signals-and-structured-logs.md) | Proposed |
 | 2026-12-09 | [Relay TLS tunnels without interception](2026-12-09-relay-tls-tunnels-without-interception.md) | Accepted |
-| 2026-12-10 | [Leave no project file out for its name; mask secrets with Secretlint, and environment values by one name rule](2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-and-environment-values.md) | Accepted |
+| 2026-12-10 | [Leave no project file out for its name; mask secrets with Daodan's engine, and environment values by one name rule](2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-and-environment-values.md) | Accepted |
 | 2026-12-10 | [Size project containers like a CI runner: four CPUs, memory from what is free](2026-12-10-size-project-containers-like-a-ci-runner-from-free-memory.md) | Accepted |
 | 2026-12-11 | [Keep Git and host programs from running code the checkout names](2026-12-11-keep-git-and-host-programs-from-running-code-the-checkout-names.md) | Accepted |
 | 2026-12-11 | [Record .NET calls with Daodan's own IL rewriter and a startup hook](2026-12-11-record-dotnet-calls-with-daodans-own-il-rewriter-and-startup-hook.md) | Accepted |
@@ -76,12 +73,22 @@ reasons live here.
 | 2026-12-11 | [Stage long command scripts as files verified by SHA-256](2026-12-11-stage-long-command-scripts-as-sha-256-verified-files.md) | Accepted |
 | 2026-12-12 | [Keep each stated command as a log, with its source and author, and trust only what the person approved](2026-12-12-keep-each-stated-command-as-a-log-with-its-source-and-author-and-trust-only-what-the-person-approved.md) | Accepted |
 | 2026-12-12 | [Keep network answers as a log in the project's `.daodan`, applied only where the person approved them](2026-12-12-keep-network-answers-as-a-log-in-the-daodan-applied-only-where-the-person-approved-them.md) | Accepted |
-| 2026-12-12 | [Approve every other host in the App, holding the connection, or for one analysis by an explicit command-line flag](2026-12-12-approve-other-hosts-in-the-app-holding-the-connection-or-for-one-analysis-by-a-flag.md) | Accepted |
-| 2026-12-13 | [Run project commands for observation only when the person asks](2026-12-13-run-project-commands-for-observation-only-when-the-person-asks.md) | Accepted |
 | 2026-12-13 | [Run passive ZAP in Kiri inside the analysis VM](2026-12-13-run-passive-zap-in-kiri.md) | Proposed |
-| 2026-12-15 | [Join Secretlint's rules, the rule catalogues and Daodan's own in one Secretlint configuration](2026-12-15-join-secretlints-rules-the-rule-catalogues-and-daodans-own-in-one-secretlint-configuration.md) | Accepted, configuration superseded |
-| 2026-12-16 | [Run the rule catalogues in Daodan's own engine](2026-12-16-run-the-rule-catalogues-in-daodans-own-engine.md) | Accepted |
+| 2026-12-16 | [Mask with one catalogue of pinned rule sources, run in Daodan's own engine](2026-12-16-mask-with-one-catalogue-of-pinned-rule-sources-run-in-daodans-own-engine.md) | Accepted |
 | 2026-12-18 | [Try a module's start whatever its tests say, and call it not verified](2026-12-18-try-a-modules-start-whatever-its-tests-say.md) | Accepted |
+| 2026-12-21 | [Verify only selected suites before application starts](2026-12-21-verify-only-selected-suites-before-application-starts.md) | Accepted |
+| 2026-12-21 | [Withhold a PKCS#12 key store whole, and name what stays unread](2026-12-21-withhold-a-pkcs12-key-store-whole-and-name-what-stays-unread.md) | Accepted |
+| 2026-12-22 | [Retry observation failures caused by the environment](2026-12-22-retry-observation-failures-caused-by-the-environment.md) | Accepted |
+| 2026-12-22 | [Run CI and Compose services with their consuming modules](2026-12-22-run-ci-and-compose-services-with-their-consuming-modules.md) | Accepted |
+| 2026-12-22 | [Scope host decisions and waiting to one analysis](2026-12-22-scope-host-decisions-and-waiting-to-one-analysis.md) | Accepted |
+| 2026-12-23 | [Build a start recipe before every start, and record its prediction beside the outcome](2026-12-23-build-a-start-recipe-before-every-start-and-record-its-prediction.md) | Accepted |
+| 2026-12-23 | [Offer unbound CI job settings only for explicit test selections](2026-12-23-offer-unbound-ci-job-settings-only-for-explicit-test-selections.md) | Accepted |
+| 2026-12-23 | [Keep Cargo's recorder setting out of test processes](2026-12-23-keep-cargos-recorder-setting-out-of-test-processes.md) | Accepted |
+| 2026-12-24 | [Give a start what its Kubernetes manifests declare, only over an exact image link](2026-12-24-give-a-start-what-its-kubernetes-manifests-declare-only-over-an-exact-image-link.md) | Accepted |
+| 2026-12-24 | [Give a start the file a person chooses for a path its manifests name](2026-12-24-give-a-start-the-file-a-person-chooses-for-a-path-its-manifests-name.md) | Accepted |
+| 2026-12-24 | [Make the run's proxy the transparent gateway of its network](2026-12-24-make-the-runs-proxy-the-transparent-gateway-of-its-network.md) | Accepted |
+| 2026-12-24 | [Ask in the conversation for what a start needs, and give the answer to no model](2026-12-24-ask-in-the-conversation-for-what-a-start-needs.md) | Accepted |
+| 2026-12-24 | [Keep what a person gives in one file their password opens](2026-12-24-keep-what-a-person-gives-in-one-file-their-password-opens.md) | Accepted |
 
 ### Pipeline and tools
 
@@ -109,17 +116,23 @@ reasons live here.
 | 2026-12-11 | [Resolve references lexically only when unambiguous](2026-12-11-resolve-references-lexically-only-when-unambiguous.md) | Accepted |
 | 2026-12-11 | [Run analyzers lightest first and stop the heavier ones after an out-of-memory](2026-12-11-run-analyzers-lightest-first-and-stop-heavier-ones-after-an-out-of-memory.md) | Accepted |
 | 2026-12-12 | [Keep the service registry as Daodan's own data, built from pinned public catalogs and its own additions](2026-12-12-keep-the-service-registry-as-daodans-own-data-built-from-pinned-public-catalogs.md) | Accepted |
-| 2026-12-12 | [Make each build unit a module, keep loose files in one virtual module, and classify modules on four orthogonal axes with a deterministic key](2026-12-12-make-each-build-unit-a-module-and-classify-modules-on-four-orthogonal-axes-with-a-deterministic-key.md) | Accepted |
 | 2026-12-12 | [Make every edge in deterministic code, mark its generators, and keep it no more certain than its nodes](2026-12-12-make-every-edge-in-deterministic-code-mark-its-generators-and-keep-it-no-more-certain-than-its-nodes.md) | Accepted |
-| 2026-12-13 | [Run the analysis as nine steps with one owner per fact](2026-12-13-run-the-analysis-as-nine-steps-with-one-owner-per-fact.md) | Accepted |
 | 2026-12-13 | [Collect dependencies during module discovery and indexing](2026-12-13-collect-dependencies-during-module-discovery-and-indexing.md) | Accepted |
 | 2026-12-13 | [Check dependencies against one verified local edition](2026-12-13-check-dependencies-against-one-verified-local-edition.md) | Accepted |
 | 2026-12-13 | [Separate component identity from advisory coverage](2026-12-13-separate-component-identity-from-advisory-coverage.md) | Accepted |
 | 2026-12-13 | [Evolve the dependency check with each technology Daodan recognizes](2026-12-13-evolve-the-dependency-check-with-each-technology-daodan-recognizes.md) | Accepted |
 | 2026-12-13 | [Find addresses and connections in Daodan, not in the stack recognizer](2026-12-13-find-addresses-and-connections-in-daodan-not-in-the-stack-recognizer.md) | Proposed |
 | 2026-12-14 | [Recognize the stack from the inventory with Daodan's internal package](2026-12-14-recognize-the-stack-from-the-inventory-with-daodans-internal-package.md) | Accepted |
-| 2026-12-15 | [Link calls before finding entry points](2026-12-15-link-calls-before-finding-entry-points.md) | Accepted |
 | 2026-12-19 | [Refuse known malicious releases through the producer, before dependency code runs](2026-12-19-refuse-known-malicious-releases-through-the-producer-before-dependency-code-runs.md) | Accepted |
+| 2026-12-21 | [Keep bundled sources and their links in the analysis](2026-12-21-keep-bundled-sources-and-their-links-in-the-analysis.md) | Accepted |
+| 2026-12-21 | [Keep the destinations a call leaves open beside the links](2026-12-21-keep-the-destinations-a-call-leaves-open-beside-the-links.md) | Accepted |
+| 2026-12-21 | [Keep the resolved directory on local dependencies](2026-12-21-keep-the-resolved-directory-on-local-dependencies.md) | Accepted |
+| 2026-12-21 | [Leave a refused answer open and go on with the map](2026-12-21-leave-a-refused-answer-open-and-go-on-with-the-map.md) | Accepted |
+| 2026-12-21 | [Preserve technical module identity across nested builds](2026-12-21-preserve-technical-module-identity-across-nested-builds.md) | Accepted |
+| 2026-12-21 | [Separate call declarations from implementation evidence](2026-12-21-separate-call-declarations-from-implementation-evidence.md) | Accepted |
+| 2026-12-21 | [Stop native actions when the window changes](2026-12-21-stop-native-actions-when-the-window-changes.md) | Accepted |
+| 2026-12-22 | [Run independent checks within the selected analysis steps](2026-12-22-run-independent-checks-within-the-selected-analysis-steps.md) | Accepted |
+| 2026-12-23 | [Share the prepared Python environment within each module](2026-12-23-share-the-prepared-python-environment-within-each-module.md) | Accepted |
 
 ### Build tools
 
@@ -132,19 +145,30 @@ reasons live here.
 | 2026-12-05 | [Take command nodes from the build tool first, and read a file statically only as a fallback](2026-12-05-take-command-nodes-from-the-build-tool-first-and-read-files-statically-as-a-fallback.md) | Accepted |
 | 2026-12-06 | [Build the Dockerfile stage a CI names as a test, read with Buildx's own `build` command](2026-12-06-build-the-dockerfile-stage-a-ci-names-as-a-test-read-with-buildx.md) | Accepted |
 | 2026-12-06 | [Widen the Dockerfile stage replay only with an indexer that reads it](2026-12-06-widen-dockerfile-stage-replay-only-with-an-indexer-that-reads-it.md) | Accepted |
-| 2026-12-10 | [Choose a folder's pnpm from Corepack's declaration, then an exact `engines.pnpm`, then the lockfile format](2026-12-10-choose-the-pnpm-version-from-corepack-then-engines-then-the-lockfile.md) | Accepted |
 | 2026-12-10 | [Lay out Yarn Plug'n'Play projects in node_modules only for the index](2026-12-10-lay-out-yarn-plug-n-play-in-node-modules-only-for-the-index.md) | Accepted |
 | 2026-12-11 | [Configure Meson projects without downloading wraps](2026-12-11-configure-meson-without-downloading-wraps.md) | Accepted |
 | 2026-12-11 | [List mise tasks from the shared configuration files only](2026-12-11-list-mise-tasks-from-the-shared-configuration-files.md) | Accepted |
-| 2026-12-11 | [Model CMake builds with a recent CMake, and configure them for the index and the run with Ubuntu 24.04's](2026-12-11-model-cmake-with-a-recent-cmake-and-build-with-ubuntus.md) | Accepted |
 | 2026-12-11 | [Model Makefiles with Make's own database, only in the container](2026-12-11-model-makefiles-with-makes-own-database-in-the-container.md) | Accepted |
 | 2026-12-11 | [Model monorepo tasks with the project's own Nx and Turborepo, and Turborepo with a dry run](2026-12-11-model-monorepo-tasks-with-the-projects-own-nx-and-turborepo.md) | Accepted |
 | 2026-12-11 | [Rate each build tool's support on a 1–5 scale, judging support tools by their role](2026-12-11-rate-build-tool-support-on-a-one-to-five-scale-by-role.md) | Accepted |
 | 2026-12-11 | [Restore Conan and vcpkg dependencies only for CMake consumers, with Conan's in Release](2026-12-11-restore-conan-and-vcpkg-dependencies-only-for-cmake-consumers.md) | Accepted |
 | 2026-12-11 | [Run recorded monorepo tests live, never from the task runner's cache](2026-12-11-run-recorded-monorepo-tests-live-never-from-the-runners-cache.md) | Accepted |
-| 2026-12-11 | [Take Gradle and Maven only from verified official distributions, never through the project's wrapper](2026-12-11-take-gradle-and-maven-only-from-verified-official-distributions.md) | Accepted |
-| 2026-12-12 | [Install the most specific version of each declared toolchain, with mise, in the container](2026-12-12-install-the-most-specific-declared-toolchain-version-with-mise.md) | Accepted |
 | 2026-12-18 | [Take programmatic commands from four sources, and give launch files to the model as command nodes](2026-12-18-take-programmatic-commands-from-four-sources.md) | Accepted |
+| 2026-12-21 | [Preserve CI alternatives and report unread configuration](2026-12-21-preserve-ci-alternatives-and-report-unread-configuration.md) | Accepted |
+| 2026-12-21 | [Query Node projects at their declared workspace scope](2026-12-21-query-node-projects-at-their-declared-workspace-scope.md) | Accepted |
+| 2026-12-22 | [Run recorded package tests with the manager that restored the package](2026-12-22-run-recorded-package-tests-with-the-restore-manager.md) | Accepted |
+| 2026-12-22 | [Offer Dockerfile packages only by explicit selection](2026-12-22-offer-dockerfile-packages-only-by-explicit-selection.md) | Accepted |
+| 2026-12-22 | [Verify APT installs within their CI job](2026-12-22-verify-apt-installs-within-their-ci-job.md) | Accepted |
+| 2026-12-22 | [Separate process outcomes from observation coverage](2026-12-22-separate-process-outcomes-from-observation-coverage.md) | Accepted |
+| 2026-12-22 | [Bind web responses to browser requests within one press](2026-12-22-bind-web-responses-to-browser-requests-within-one-press.md) | Accepted |
+| 2026-12-22 | [Resolve desktop wheel libraries from Ubuntu dependencies](2026-12-22-resolve-desktop-wheel-libraries-from-ubuntu-dependencies.md) | Accepted |
+| 2026-12-22 | [Offer local setup scripts by citation and content](2026-12-22-offer-local-setup-scripts-by-citation-and-content.md) | Accepted |
+| 2026-12-22 | [Request a private display from Cargo and event loop evidence](2026-12-22-request-a-private-display-from-cargo-and-event-loop-evidence.md) | Accepted |
+| 2026-12-23 | [Resolve project toolchains in Kiri and use the latest stable release by default](2026-12-23-resolve-project-toolchains-and-use-the-latest-stable-by-default.md) | Accepted |
+| 2026-12-23 | [Use pnpm declarations and keep lockfile formats separate](2026-12-23-use-pnpm-declarations-and-keep-lockfile-formats-separate.md) | Accepted |
+| 2026-12-23 | [Use the project's CMake requirement or the latest stable release](2026-12-23-use-the-projects-cmake-requirement-or-the-latest-stable-release.md) | Accepted |
+| 2026-12-23 | [Verify Gradle and Maven wrapper distributions and resolve unwrapped builds](2026-12-23-verify-gradle-and-maven-wrappers-and-resolve-unwrapped-builds.md) | Accepted |
+| 2026-12-24 | [Start a Cargo binary with the subcommand the project's own systemd service gives it](2026-12-24-start-a-cargo-binary-with-the-subcommand-its-systemd-service-gives.md) | Accepted |
 
 ### Models
 
@@ -156,12 +180,13 @@ reasons live here.
 | 2026-12-04 | [Split a graph too large for one call by communities over Daodan's cycles, with neighbours by personalised PageRank](2026-12-04-split-a-large-graph-by-communities-over-daodans-cycles-with-neighbours-by-personalised-pagerank.md) | Accepted |
 | 2026-12-05 | [Design the static start-discovery prototype after Netlify Build Info and Railpack](2026-12-05-design-static-start-discovery-after-netlify-build-info-and-railpack.md) | Accepted |
 | 2026-12-05 | [Do not use Alizer to choose the modules to start and observe](2026-12-05-do-not-use-alizer-to-choose-modules.md) | Accepted |
-| 2026-12-05 | [Let code gather the facts, the model judge, and only a person confirm](2026-12-05-let-code-gather-facts-the-model-judge-and-only-a-person-confirm.md) | Accepted |
 | 2026-12-09 | [Call every model through Mukade CLI and discover harnesses with Vago CLI](2026-12-09-call-every-model-through-mukade-and-discover-harnesses-with-vago.md) | Accepted |
 | 2026-12-09 | [Classify modules with `runnable` v10 on the canonical module taxonomy](2026-12-09-classify-modules-with-runnable-v10-on-the-canonical-taxonomy.md) | Accepted |
 | 2026-12-11 | [Leave UI detection a stub with a declared gap until a person configures an engine](2026-12-11-leave-ui-detection-a-stub-until-a-person-configures-an-engine.md) | Accepted |
 | 2026-12-14 | [Run a selected Codex in a read-only sandbox](2026-12-14-run-a-selected-codex-in-a-read-only-sandbox.md) | Accepted |
-| 2026-12-18 | [Let the model plan each module's environment and start, and correct the plan from Kiri's report](2026-12-18-let-the-model-plan-each-modules-environment-and-start-and-correct-it-from-kiris-report.md) | Accepted |
+| 2026-12-22 | [Separate a model proposal from permission to run it](2026-12-22-separate-a-model-proposal-from-permission-to-run-it.md) | Accepted |
+| 2026-12-23 | [Plan module commands with the model and resolve tool versions in preparation](2026-12-23-plan-module-commands-with-the-model-and-resolve-tool-versions-in-preparation.md) | Accepted |
+| 2026-12-23 | [Run configured AI profiles across non-mechanical pipeline steps](2026-12-23-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md) | Accepted |
 
 ### Map, project file and UI
 
@@ -187,6 +212,17 @@ reasons live here.
 | 2026-12-12 | [Record a confirmation as its own edit that holds, and never let it replace who wrote the value](2026-12-12-record-a-confirmation-as-its-own-edit-that-holds-and-never-replaces-who-wrote-the-value.md) | Accepted |
 | 2026-12-13 | [Project simple paths by hidden component](2026-12-13-project-simple-paths-by-hidden-component.md) | Accepted |
 | 2026-12-18 | [Follow every field of an object, and tell its history with the analyses' changes](2026-12-18-follow-every-field-of-an-object-and-tell-its-history-with-the-analyses.md) | Accepted |
+| 2026-12-21 | [Follow a line shift only when one correspondence is possible](2026-12-21-follow-a-line-shift-only-when-one-correspondence-is-possible.md) | Accepted |
+| 2026-12-22 | [Keep the reference registers separate from execution](2026-12-22-keep-reference-registers-separate-from-execution.md) | Accepted |
+| 2026-12-22 | [Record an identical publication only once](2026-12-22-record-an-identical-publication-only-once.md) | Accepted |
+| 2026-12-23 | [Keep store reads beside the directed flow](2026-12-23-keep-store-reads-beside-the-directed-flow.md) | Accepted |
+| 2026-12-23 | [Prove call-return arrows, unambiguous member scopes, interpolated strings and runtime wrappers](2026-12-23-prove-call-returns-unambiguous-scopes-and-runtime-wrappers.md) | Accepted |
+| 2026-12-23 | [Deduce shared in-memory stores from non-local SCIP project values](2026-12-23-deduce-shared-in-memory-stores-from-non-local-scip-project-values.md) | Accepted |
+| 2026-12-23 | [Link standard protocol boundaries from HTML5 forms, SQL ASTs and standard-library SCIP tables](2026-12-23-link-standard-protocol-boundaries-from-html-sql-and-stdlib-scip-tables.md) | Accepted |
+| 2026-12-23 | [Observe standard runtime protocol frontiers in existing recorders](2026-12-23-observe-standard-runtime-protocol-frontiers-in-existing-recorders.md) | Accepted |
+| 2026-12-23 | [Show a flow's branches only where their succession was read](2026-12-23-show-a-flows-branches-only-where-their-succession-was-read.md) | Accepted |
+| 2026-12-23 | [Compare the analysed commit on request](2026-12-23-compare-the-analysed-commit-on-request.md) | Accepted |
+| 2026-12-24 | [Protect a saved copy of the project file with a password](2026-12-24-protect-a-saved-copy-of-the-project-file-with-a-password.md) | Accepted |
 
 ### Review
 
@@ -195,11 +231,10 @@ reasons live here.
 | 2026-09-03 | [Confine map writes through prompts and role contracts, not hooks](2026-09-03-confine-map-writes-through-prompts-and-role-contracts-not-hooks.md) | Accepted |
 | 2026-10-19 | [Run the light review as one job with folded specialists](2026-10-19-run-the-light-review-as-one-job-with-folded-specialists.md) | Accepted |
 | 2026-11-07 | [Route reviewer models deterministically over qualified configurations](2026-11-07-route-reviewer-models-deterministically-over-qualified-configurations.md) | Proposed |
-| 2026-11-28 | [Import security attack classes as standalone review roles](2026-11-28-import-security-attack-classes-as-standalone-review-roles.md) | Accepted |
 | 2026-12-11 | [Anchor review findings to file and line and verify them in isolation](2026-12-11-anchor-review-findings-to-file-and-line-and-verify-them-in-isolation.md) | Accepted |
 | 2026-12-11 | [Verify each review finding with one adversarial verifier under a dynamic budget](2026-12-11-verify-each-review-finding-with-one-adversarial-verifier-under-a-dynamic-budget.md) | Accepted |
 | 2026-12-18 | [Run review jobs in waves on an isolated worker without a shell, and give discovery jobs the gated map documents and two read-only map queries](2026-12-18-run-review-jobs-in-waves-on-an-isolated-worker-with-the-gated-map-documents-and-its-read-only-queries.md) | Accepted |
-| 2026-12-19 | [Bring security classes in by mechanism, with lens roles outside the rosters](2026-12-19-bring-security-classes-in-by-mechanism.md) | Accepted |
+| 2026-12-19 | [Bring security classes in by mechanism, as standalone roles required by boundary paths](2026-12-19-bring-security-classes-in-by-mechanism.md) | Accepted |
 | 2026-12-19 | [Cite observed links as evidence that a call happens](2026-12-19-cite-observed-links-as-evidence-that-a-call-happens.md) | Accepted |
 | 2026-12-19 | [An uncertain verdict names what would decide it, and severity follows the shown consequence](2026-12-19-an-uncertain-verdict-names-what-would-decide-it.md) | Accepted |
 | 2026-12-19 | [Refute a finding on redundant authority or required behaviour](2026-12-19-refute-a-finding-on-redundant-authority-or-required-behaviour.md) | Accepted |
@@ -207,3 +242,4 @@ reasons live here.
 | 2026-12-19 | [Compare sibling handlers by the ends a run saw](2026-12-19-compare-sibling-handlers-by-the-ends-a-run-saw.md) | Accepted |
 | 2026-12-19 | [Compute a review's flow units in the bind and give each job its cut links, by default with a bound map](2026-12-19-compute-a-reviews-flow-units-in-the-bind-and-give-each-job-its-cut-links.md) | Accepted |
 | 2026-12-19 | [Select reviewers from dependency consumers](2026-12-19-select-reviewers-from-dependency-consumers.md) | Accepted |
+| 2026-12-22 | [Give layers, placement and redraw one reviewer](2026-12-22-give-layers-placement-and-redraw-one-reviewer.md) | Accepted |

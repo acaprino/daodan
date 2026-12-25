@@ -2352,192 +2352,197 @@
     {
       "name": "LanceDB",
       "kind": "database",
-      "evidence": "server/utils/vectorDbProviders/lance/index.js#L1"
+      "evidence": "server/utils/vectorDbProviders/lance/index.js#L39"
     },
     {
       "name": "PostgreSQL",
       "kind": "database",
-      "evidence": "server/prisma/schema.prisma#L10"
+      "evidence": "server/utils/vectorDbProviders/pgvector/index.js#L396"
     },
     {
       "name": "MySQL",
       "kind": "database",
-      "evidence": "server/utils/agents/aibitat/plugins/sql-agent/SQLConnectors/MySQL.js#L1"
+      "evidence": "server/utils/agents/aibitat/plugins/sql-agent/SQLConnectors/MySQL.js#L43"
     },
     {
       "name": "Microsoft SQL Server",
       "kind": "database",
-      "evidence": "server/utils/agents/aibitat/plugins/sql-agent/SQLConnectors/MSSQL.js#L1"
+      "evidence": "server/utils/agents/aibitat/plugins/sql-agent/SQLConnectors/MSSQL.js#L77"
     },
     {
       "name": "ChromaDB",
       "kind": "database",
-      "evidence": "server/utils/vectorDbProviders/chroma/index.js#L1"
+      "evidence": "server/utils/vectorDbProviders/chroma/index.js#L149"
     },
     {
       "name": "Pinecone",
       "kind": "database",
-      "evidence": "server/utils/vectorDbProviders/pinecone/index.js#L1"
+      "evidence": "server/utils/vectorDbProviders/pinecone/index.js#L65"
     },
     {
       "name": "Qdrant",
       "kind": "database",
-      "evidence": "server/utils/vectorDbProviders/qdrant/index.js#L1"
+      "evidence": "server/utils/vectorDbProviders/qdrant/index.js#L76"
     },
     {
       "name": "Weaviate",
       "kind": "database",
-      "evidence": "server/utils/vectorDbProviders/weaviate/index.js#L1"
+      "evidence": "server/utils/vectorDbProviders/weaviate/index.js#L136"
     },
     {
       "name": "MilvusDB",
       "kind": "database",
-      "evidence": "server/utils/vectorDbProviders/milvus/index.js#L1"
+      "evidence": "server/utils/vectorDbProviders/milvus/index.js#L368"
     },
     {
       "name": "Zilliz Cloud",
       "kind": "database",
-      "evidence": "server/utils/vectorDbProviders/zilliz/index.js#L1"
+      "evidence": "server/utils/vectorDbProviders/zilliz/index.js#L21"
     },
     {
       "name": "Astra DB",
       "kind": "database",
-      "evidence": "server/utils/vectorDbProviders/astra/index.js#L1"
+      "evidence": "server/utils/vectorDbProviders/astra/index.js#L434"
     },
     {
       "name": "OpenAI",
       "kind": "ai",
-      "evidence": "server/utils/AiProviders/openAi/index.js#L26"
+      "evidence": "server/utils/AiProviders/openAi/index.js#L222"
     },
     {
       "name": "Anthropic",
       "kind": "ai",
-      "evidence": "server/utils/AiProviders/anthropic/index.js#L1"
+      "evidence": "server/utils/AiProviders/anthropic/index.js#L282"
     },
     {
       "name": "Google Gemini",
       "kind": "ai",
-      "evidence": "server/utils/AiProviders/gemini/index.js#L1"
+      "evidence": "server/utils/AiProviders/gemini/index.js#L447"
     },
     {
       "name": "Azure OpenAI",
       "kind": "ai",
-      "evidence": "server/utils/AiProviders/azureOpenAi/index.js#L1"
+      "evidence": "server/utils/AiProviders/azureOpenAi/index.js#L212"
     },
     {
       "name": "AWS Bedrock",
       "kind": "ai",
-      "evidence": "server/utils/AiProviders/bedrock/index.js#L1"
+      "evidence": "server/utils/AiProviders/bedrock/index.js#L296"
     },
     {
       "name": "Vertex AI",
       "kind": "ai",
-      "evidence": "server/utils/AiProviders/vertex/index.js#L1"
+      "evidence": "server/utils/AiProviders/vertex/index.js#L195"
     },
     {
       "name": "Ollama",
       "kind": "ai",
-      "evidence": "server/utils/AiProviders/ollama/index.js#L1"
+      "evidence": "server/utils/AiProviders/ollama/index.js#L372"
     },
     {
       "name": "Mistral AI",
       "kind": "ai",
-      "evidence": "server/utils/AiProviders/mistral/index.js#L1"
+      "evidence": "server/utils/AiProviders/mistral/index.js#L239"
     },
     {
       "name": "Cohere AI",
       "kind": "ai",
-      "evidence": "server/utils/AiProviders/cohere/index.js#L1"
+      "evidence": "server/utils/AiProviders/cohere/index.js#L164"
     },
     {
       "name": "Groq",
       "kind": "ai",
-      "evidence": "server/utils/AiProviders/groq/index.js#L1"
+      "evidence": "server/utils/AiProviders/groq/index.js#L229"
     },
     {
       "name": "Perplexity AI",
       "kind": "ai",
-      "evidence": "server/utils/AiProviders/perplexity/index.js#L1"
+      "evidence": "server/utils/agents/aibitat/plugins/web-browsing.js#L1287"
     },
     {
       "name": "DeepSeek",
       "kind": "ai",
-      "evidence": "server/utils/AiProviders/deepseek/index.js#L1"
+      "evidence": "server/utils/agents/aibitat/plugins/web-browsing.js#L1922"
     },
     {
       "name": "OpenRouter",
       "kind": "ai",
-      "evidence": "server/utils/AiProviders/openRouter/index.js#L1"
+      "evidence": "server/utils/AiProviders/openRouter/index.js#L337"
     },
     {
       "name": "ElevenLabs",
       "kind": "audio",
-      "evidence": "server/utils/TextToSpeech/elevenLabs/index.js#L1"
+      "evidence": "server/utils/TextToSpeech/elevenLabs/index.js#L39"
     },
     {
       "name": "Deepgram",
       "kind": "audio",
-      "evidence": "server/utils/SpeechToText/deepgram/index.js#L1"
+      "evidence": "server/utils/SpeechToText/deepgram/index.js#L50"
     },
     {
       "name": "PostHog",
       "kind": "analytics",
-      "evidence": "server/models/telemetry.js#L51"
+      "evidence": "server/models/telemetry.js#L114"
     },
     {
       "name": "Telegram",
       "kind": "messaging",
-      "evidence": "server/utils/telegramBot/index.js#L1"
+      "evidence": "server/utils/telegramBot/index.js#L117"
+    },
+    {
+      "name": "Browser push service",
+      "kind": "messaging",
+      "evidence": "server/utils/PushNotifications/index.js#L184"
     },
     {
       "name": "Gmail",
       "kind": "mail",
-      "evidence": "server/utils/agents/aibitat/plugins/gmail/index.js#L1"
+      "evidence": "server/utils/agents/aibitat/plugins/gmail/lib.js#L349"
     },
     {
       "name": "Google Calendar",
       "kind": "calendar",
-      "evidence": "server/utils/agents/aibitat/plugins/google-calendar/index.js#L1"
+      "evidence": "server/utils/agents/aibitat/plugins/google-calendar/lib.js#L142"
     },
     {
       "name": "Microsoft Outlook",
       "kind": "mail",
-      "evidence": "server/utils/agents/aibitat/plugins/outlook/index.js#L1"
+      "evidence": "server/utils/agents/aibitat/plugins/outlook/lib.js#L970"
     },
     {
       "name": "GitHub",
       "kind": "integration",
-      "evidence": "collector/utils/extensions/RepoLoader/GithubRepo/index.js#L1"
+      "evidence": "collector/utils/extensions/RepoLoader/GithubRepo/RepoLoader/index.js#L265"
     },
     {
       "name": "GitLab",
       "kind": "integration",
-      "evidence": "collector/utils/extensions/RepoLoader/GitlabRepo/index.js#L1"
+      "evidence": "collector/utils/extensions/RepoLoader/GitlabRepo/RepoLoader/index.js#L488"
     },
     {
       "name": "Gitea",
       "kind": "integration",
-      "evidence": "collector/utils/extensions/RepoLoader/GiteaRepo/index.js#L1"
+      "evidence": "collector/utils/extensions/RepoLoader/GiteaRepo/RepoLoader/index.js#L377"
     },
     {
       "name": "Confluence",
       "kind": "integration",
-      "evidence": "collector/utils/extensions/Confluence/index.js#L1"
+      "evidence": "collector/utils/extensions/Confluence/ConfluenceLoader/index.js#L68"
     },
     {
       "name": "YouTube",
       "kind": "integration",
-      "evidence": "collector/utils/extensions/YoutubeTranscript/index.js#L1"
+      "evidence": "collector/utils/extensions/YoutubeTranscript/YoutubeLoader/youtube-transcript.js#L150"
     },
     {
       "name": "Paperless-ngx",
       "kind": "integration",
-      "evidence": "collector/utils/extensions/PaperlessNgx/index.js#L1"
+      "evidence": "collector/utils/extensions/PaperlessNgx/PaperlessNgxLoader/index.js#L47"
     },
     {
       "name": "DrupalWiki",
       "kind": "integration",
-      "evidence": "collector/utils/extensions/DrupalWiki/index.js#L1"
+      "evidence": "collector/utils/extensions/DrupalWiki/DrupalWiki/index.js#L239"
     },
     {
       "name": "AnythingLLM Community Hub",
@@ -2560,9 +2565,279 @@
       "evidence": "cloud-deployments/digitalocean/terraform/main.tf#L12"
     },
     {
-      "name": "Hugging Face",
+      "name": "Kubernetes",
       "kind": "hosting",
-      "evidence": "cloud-deployments/huggingface-spaces/Dockerfile#L21"
+      "evidence": "cloud-deployments/k8/manifest.yaml#L41"
+    },
+    {
+      "name": "Red Hat OpenShift",
+      "kind": "hosting",
+      "evidence": "cloud-deployments/openshift/README.md#L68"
+    },
+    {
+      "name": "Hugging Face",
+      "kind": "registry",
+      "evidence": "server/utils/EmbeddingRerankers/native/index.js#L49"
+    },
+    {
+      "name": "APIpie",
+      "kind": "http",
+      "evidence": "server/utils/AiProviders/apipie/index.js#L346"
+    },
+    {
+      "name": "Cerebras",
+      "kind": "http",
+      "evidence": "server/utils/AiProviders/cerebras/index.js#L57"
+    },
+    {
+      "name": "CometAPI",
+      "kind": "http",
+      "evidence": "server/utils/AiProviders/cometapi/index.js#L397"
+    },
+    {
+      "name": "Novita AI",
+      "kind": "http",
+      "evidence": "server/utils/AiProviders/novita/index.js#L419"
+    },
+    {
+      "name": "PPIO",
+      "kind": "http",
+      "evidence": "server/utils/AiProviders/ppio/index.js#L249"
+    },
+    {
+      "name": "Serper",
+      "kind": "http",
+      "evidence": "server/utils/agents/aibitat/plugins/web-browsing.js#L674"
+    },
+    {
+      "name": "Baidu Qianfan",
+      "kind": "http",
+      "evidence": "server/utils/agents/aibitat/plugins/web-browsing.js#L794"
+    },
+    {
+      "name": "AnySearch",
+      "kind": "http",
+      "evidence": "server/utils/agents/aibitat/plugins/web-browsing.js#L1751"
+    },
+    {
+      "name": "Firecrawl",
+      "kind": "http",
+      "evidence": "server/utils/agents/aibitat/plugins/web-browsing.js#L1834"
+    },
+    {
+      "name": "xAI",
+      "kind": "ai",
+      "evidence": "server/utils/AiProviders/xai/index.js#L172"
+    },
+    {
+      "name": "Together AI",
+      "kind": "ai",
+      "evidence": "server/utils/AiProviders/togetherAi/index.js#L256"
+    },
+    {
+      "name": "Fireworks AI",
+      "kind": "ai",
+      "evidence": "server/utils/AiProviders/fireworksAi/index.js#L194"
+    },
+    {
+      "name": "Moonshot AI",
+      "kind": "ai",
+      "evidence": "server/utils/AiProviders/moonshotAi/index.js#L160"
+    },
+    {
+      "name": "Z.AI",
+      "kind": "ai",
+      "evidence": "server/utils/AiProviders/zai/index.js#L157"
+    },
+    {
+      "name": "GiteeAI",
+      "kind": "ai",
+      "evidence": "server/utils/AiProviders/giteeai/index.js#L173"
+    },
+    {
+      "name": "SambaNova",
+      "kind": "ai",
+      "evidence": "server/utils/AiProviders/sambanova/index.js#L161"
+    },
+    {
+      "name": "MiniMax",
+      "kind": "ai",
+      "evidence": "server/utils/AiProviders/minimax/index.js#L143"
+    },
+    {
+      "name": "Voyage AI",
+      "kind": "ai",
+      "evidence": "server/utils/EmbeddingEngines/voyageAi/index.js#L61"
+    },
+    {
+      "name": "LM Studio",
+      "kind": "ai",
+      "evidence": "server/utils/AiProviders/lmStudio/index.js#L271"
+    },
+    {
+      "name": "LocalAI",
+      "kind": "ai",
+      "evidence": "server/utils/AiProviders/localAi/index.js#L311"
+    },
+    {
+      "name": "KoboldCPP",
+      "kind": "ai",
+      "evidence": "server/utils/AiProviders/koboldCPP/index.js#L216"
+    },
+    {
+      "name": "Text Generation Web UI",
+      "kind": "ai",
+      "evidence": "server/utils/AiProviders/textGenWebUI/index.js#L170"
+    },
+    {
+      "name": "LiteLLM proxy",
+      "kind": "ai",
+      "evidence": "server/utils/AiProviders/liteLLM/index.js#L173"
+    },
+    {
+      "name": "NVIDIA NIM",
+      "kind": "ai",
+      "evidence": "server/utils/AiProviders/nvidiaNim/index.js#L209"
+    },
+    {
+      "name": "Microsoft Foundry Local",
+      "kind": "ai",
+      "evidence": "server/utils/AiProviders/foundry/index.js#L368"
+    },
+    {
+      "name": "llmman",
+      "kind": "ai",
+      "evidence": "server/utils/AiProviders/llmman/index.js#L395"
+    },
+    {
+      "name": "Lemonade Server",
+      "kind": "ai",
+      "evidence": "server/utils/AiProviders/lemonade/index.js#L202"
+    },
+    {
+      "name": "oMLX",
+      "kind": "ai",
+      "evidence": "server/utils/AiProviders/omlx/index.js#L267"
+    },
+    {
+      "name": "Privatemode proxy",
+      "kind": "ai",
+      "evidence": "server/utils/AiProviders/privatemode/index.js#L193"
+    },
+    {
+      "name": "OpenAI-compatible server",
+      "kind": "ai",
+      "evidence": "server/utils/AiProviders/genericOpenAi/index.js#L288"
+    },
+    {
+      "name": "Kokoro TTS server",
+      "kind": "audio",
+      "evidence": "server/utils/TextToSpeech/kokoro/index.js#L35"
+    },
+    {
+      "name": "SerpApi",
+      "kind": "http",
+      "evidence": "server/utils/agents/aibitat/plugins/web-browsing.js#L193"
+    },
+    {
+      "name": "SearchApi",
+      "kind": "http",
+      "evidence": "server/utils/agents/aibitat/plugins/web-browsing.js#L449"
+    },
+    {
+      "name": "Bing Web Search",
+      "kind": "http",
+      "evidence": "server/utils/agents/aibitat/plugins/web-browsing.js#L742"
+    },
+    {
+      "name": "Serply",
+      "kind": "http",
+      "evidence": "server/utils/agents/aibitat/plugins/web-browsing.js#L916"
+    },
+    {
+      "name": "SearXNG",
+      "kind": "http",
+      "evidence": "server/utils/agents/aibitat/plugins/web-browsing.js#L994"
+    },
+    {
+      "name": "Tavily",
+      "kind": "http",
+      "evidence": "server/utils/agents/aibitat/plugins/web-browsing.js#L1056"
+    },
+    {
+      "name": "DuckDuckGo",
+      "kind": "http",
+      "evidence": "server/utils/agents/aibitat/plugins/web-browsing.js#L1146"
+    },
+    {
+      "name": "Exa",
+      "kind": "http",
+      "evidence": "server/utils/agents/aibitat/plugins/web-browsing.js#L1218"
+    },
+    {
+      "name": "Brave Search",
+      "kind": "http",
+      "evidence": "server/utils/agents/aibitat/plugins/web-browsing.js#L1380"
+    },
+    {
+      "name": "fastCRW",
+      "kind": "http",
+      "evidence": "server/utils/agents/aibitat/plugins/web-browsing.js#L1451"
+    },
+    {
+      "name": "Keenable",
+      "kind": "http",
+      "evidence": "server/utils/agents/aibitat/plugins/web-browsing.js#L1551"
+    },
+    {
+      "name": "You.com",
+      "kind": "http",
+      "evidence": "server/utils/agents/aibitat/plugins/web-browsing.js#L1641"
+    },
+    {
+      "name": "models.dev",
+      "kind": "http",
+      "evidence": "server/utils/helpers/modelPricing/index.js#L237"
+    },
+    {
+      "name": "Azure AI Foundry model catalog",
+      "kind": "http",
+      "evidence": "server/utils/AiProviders/foundry/catalog.js#L146"
+    },
+    {
+      "name": "AnythingLLM CDN",
+      "kind": "http",
+      "evidence": "server/utils/AiProviders/embeddedLemonade/engine.js#L225"
+    },
+    {
+      "name": "AnythingLLM onboarding survey",
+      "kind": "http",
+      "evidence": "frontend/src/pages/OnboardingFlow/Steps/Survey/index.jsx#L27"
+    },
+    {
+      "name": "Websites chosen by the user",
+      "kind": "http",
+      "evidence": "collector/processLink/convert/generic.js#L187"
+    },
+    {
+      "name": "HTTP APIs called by agent flows",
+      "kind": "http",
+      "evidence": "server/utils/agentFlows/executors/api-call.js#L55"
+    },
+    {
+      "name": "AWS Compute",
+      "kind": "hosting",
+      "evidence": "cloud-deployments/aws/cloudformation/cloudformation_create_anythingllm.json#L19"
+    },
+    {
+      "name": "GCP",
+      "kind": "hosting",
+      "evidence": "cloud-deployments/gcp/deployment/gcp_deploy_anything_llm.yaml#L3"
+    },
+    {
+      "name": "External MCP servers",
+      "kind": "integration",
+      "evidence": "server/utils/MCP/index.js#L149"
     }
   ],
   "needs": {
@@ -2637,7 +2912,7 @@
       ],
       "evidence": [
         "server/endpoints/agentWebsocket.js",
-        "frontend/src/utils/chat/agent.js"
+        "frontend/src/components/WorkspaceChat/ChatContainer/index.jsx"
       ]
     },
     {
@@ -2795,6 +3070,104 @@
       ]
     },
     {
+      "kind": "http-route",
+      "key": "POST /ext/:repo_platform-repo/branches",
+      "provided_by": [
+        "anything-llm-document-collector"
+      ],
+      "used_by": [
+        "anything-llm-server"
+      ],
+      "evidence": [
+        "collector/extensions/index.js",
+        "server/endpoints/extensions/index.js"
+      ]
+    },
+    {
+      "kind": "http-route",
+      "key": "POST /ext/youtube-transcript",
+      "provided_by": [
+        "anything-llm-document-collector"
+      ],
+      "used_by": [
+        "anything-llm-server"
+      ],
+      "evidence": [
+        "collector/extensions/index.js",
+        "server/endpoints/extensions/index.js"
+      ]
+    },
+    {
+      "kind": "http-route",
+      "key": "POST /ext/website-depth",
+      "provided_by": [
+        "anything-llm-document-collector"
+      ],
+      "used_by": [
+        "anything-llm-server"
+      ],
+      "evidence": [
+        "collector/extensions/index.js",
+        "server/endpoints/extensions/index.js"
+      ]
+    },
+    {
+      "kind": "http-route",
+      "key": "POST /ext/confluence",
+      "provided_by": [
+        "anything-llm-document-collector"
+      ],
+      "used_by": [
+        "anything-llm-server"
+      ],
+      "evidence": [
+        "collector/extensions/index.js",
+        "server/endpoints/extensions/index.js"
+      ]
+    },
+    {
+      "kind": "http-route",
+      "key": "POST /ext/drupalwiki",
+      "provided_by": [
+        "anything-llm-document-collector"
+      ],
+      "used_by": [
+        "anything-llm-server"
+      ],
+      "evidence": [
+        "collector/extensions/index.js",
+        "server/endpoints/extensions/index.js"
+      ]
+    },
+    {
+      "kind": "http-route",
+      "key": "POST /ext/obsidian/vault",
+      "provided_by": [
+        "anything-llm-document-collector"
+      ],
+      "used_by": [
+        "anything-llm-server"
+      ],
+      "evidence": [
+        "collector/extensions/index.js",
+        "server/endpoints/extensions/index.js"
+      ]
+    },
+    {
+      "kind": "http-route",
+      "key": "POST /ext/paperless-ngx",
+      "provided_by": [
+        "anything-llm-document-collector"
+      ],
+      "used_by": [
+        "anything-llm-server"
+      ],
+      "evidence": [
+        "collector/extensions/index.js",
+        "server/endpoints/extensions/index.js"
+      ]
+    },
+    {
       "kind": "static-assets",
       "key": "server/public",
       "provided_by": [
@@ -2837,6 +3210,34 @@
         "server/utils/comKey/index.js",
         "collector/utils/comKey/index.js"
       ]
+    },
+    {
+      "kind": "shared-filesystem",
+      "key": "server/storage/documents",
+      "provided_by": [
+        "anything-llm-document-collector"
+      ],
+      "used_by": [
+        "anything-llm-server"
+      ],
+      "evidence": [
+        "collector/utils/files/index.js",
+        "server/utils/files/index.js"
+      ]
+    },
+    {
+      "kind": "shared-filesystem",
+      "key": "server/storage/direct-uploads",
+      "provided_by": [
+        "anything-llm-document-collector"
+      ],
+      "used_by": [
+        "anything-llm-server"
+      ],
+      "evidence": [
+        "collector/utils/files/index.js",
+        "server/models/workspaceParsedFiles.js"
+      ]
     }
   ],
   "traps": [
@@ -2847,7 +3248,7 @@
     "frontend/scripts/postbuild.js renames frontend/dist/index.html to _index.html so server/utils/boot/MetaGenerator.js can dynamically inject meta tags when serving the production SPA from server/public",
     "server/ and collector/ share dependencies whose versions are enforced equal by extras/scripts/verifyPackageVersions.mjs in CI, and communicate over localhost HTTP signed by rolling RSA keys written to server/storage/comkey",
     "root Jest (jest.config.cjs) discovers and executes test suites living under both server/__tests__/ and collector/__tests__/ even though neither subdirectory declares jest in its own package.json",
-    "server/prisma/schema.prisma defaults to SQLite (file:../storage/anythingllm.db) with a commented PostgreSQL datasource block, while runtime code also connects to optional SQL databases (PostgreSQL, MySQL, MSSQL) for the SQL agent skill and 11 vector databases (defaulting to embedded LanceDB)",
+    "server/prisma/schema.prisma defaults to SQLite (file:../storage/anythingllm.db) with a commented PostgreSQL datasource block, while runtime code also connects to optional SQL databases (PostgreSQL, MySQL, MSSQL) for the SQL agent skill and 10 vector databases (defaulting to embedded LanceDB)",
     "cloud-deployments/ contains both a Helm chart (cloud-deployments/helm/charts/anythingllm) and an unnamed Terraform module (cloud-deployments/digitalocean/terraform) alongside raw Kubernetes, AWS CloudFormation, GCP Deployment Manager, Hugging Face Spaces, and OpenShift manifests"
   ],
   "cases": [

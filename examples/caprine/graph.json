@@ -233,6 +233,16 @@
         ".github/workflows/build.yml:59",
         "packages/deb/addRepo.sh:66"
       ]
+    },
+    {
+      "name": "Connectivity probes via is-online",
+      "type": "servizio o API",
+      "declared_in": [
+        "source/ensure-online.ts:23"
+      ],
+      "used_by": [
+        "source/ensure-online.ts"
+      ]
     }
   ],
   "entry_points": {
@@ -1786,7 +1796,7 @@
     },
     {
       "caller": "source/ensure-online.ts:23",
-      "to": "internet connectivity check (is-online)",
+      "to": "Connectivity probes via is-online",
       "what": "checks internet reachability at startup via is-online library"
     },
     {
@@ -2435,7 +2445,9 @@
       ],
       "reads": [
         "patches/electron-debug++electron-is-dev+1.2.0.patch:13",
-        "patches/electron-util++electron-is-dev+1.2.0.patch:13"
+        "patches/electron-util++electron-is-dev+1.2.0.patch:13",
+        "patches/electron-debug++electron-is-dev+1.2.0.patch:12",
+        "patches/electron-util++electron-is-dev+1.2.0.patch:12"
       ]
     },
     {
@@ -2445,7 +2457,8 @@
         ".github/workflows/build.yml:43"
       ],
       "reads": [
-        ".github/workflows/build.yml:41"
+        ".github/workflows/build.yml:41",
+        ".github/workflows/build.yml:43"
       ]
     },
     {
@@ -2455,7 +2468,8 @@
         ".github/workflows/build.yml:44"
       ],
       "reads": [
-        ".github/workflows/build.yml:41"
+        ".github/workflows/build.yml:41",
+        ".github/workflows/build.yml:44"
       ]
     },
     {

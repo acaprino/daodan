@@ -20,7 +20,7 @@ file disponibili, comandi selezionati e autorizzazioni della singola analisi.
 - **Lettura e modello** indica quali dichiarazioni o risoluzioni arrivano dai passi 3 e 4. Un manifesto può essere leggibile anche senza un modello eseguibile.
 - **Preparazione e build** indica se Kiri sa predisporre l'ambiente ed eseguire i comandi pertinenti. Una build può risolvere più dipendenze di quante Daodan riesca a elencare.
 - **Indice** indica l'analisi semantica del passo 6. **Dinamico** indica di quali chiamate il passo 7 può raccogliere prove durante l'esecuzione. Un comando generico o un servizio avviato può dare un esito senza fornire queste prove.
-- **Avvisi** indica il confronto locale delle versioni al passo 9. «Sì» richiede un'identità compatibile, una versione verificabile e il catalogo. «No» lascia il componente rilevato nell'inventario con la causa. Il passo funziona anche con il dinamico spento.
+- **Avvisi** indica il confronto locale delle versioni al passo 9. «Sì» richiede un'identità compatibile, un'origine che possa essere il [registro pubblico](../architecture/services/security.md#packages-from-another-source), una versione verificabile e il catalogo. «No» lascia il componente rilevato nell'inventario con la causa. Il passo funziona anche con il dinamico spento.
 
 Un esempio concreto è `fmt 10.1.1#2`. vcpkg può dare nome, versione e revisione del port, CMake può
 costruire il progetto e Callgrind può osservare i test C++. Resta da dimostrare a quale sorgente e a quali
@@ -52,6 +52,19 @@ Alcuni casi richiedono di distinguere lo strumento dai file che produce.
 - Per **Vue, Svelte e Astro** la lettura dei componenti e l'indice degli script o degli stili dipendono dal formato. Manca un osservatore specifico per ciascuno, anche quando il gestore Node ha installato le dipendenze.
 - **SQL e PL/SQL** sono leggibili al passo 2. Mancano indice semantico e osservatore delle chiamate. Per fogli di stile e markup esistono lettori e un indice degli stili con limiti per formato. Manca un osservatore dedicato.
 
+### Identità aggiunte nei [lotti 3–8 di W2](../../benchmarks/stack-coverage/recurring-rest.md)
+
+TanStack Query, Husky, Zustand, i18next, lint-staged e Handlebars seguono il percorso npm del progetto.
+Crossterm, rustls e tracing usano Cargo, pytest-cov usa PyPI. Per gli avvisi servono sempre
+il nome del pacchetto e la versione del singolo modulo. Il plugin di pubblicazione Sonatype ha
+coordinate Maven. Una sorgente crates.io, un download del wrapper Maven o una risorsa jsDelivr
+identificano il fornitore e da soli non risolvono una versione. `node:test` fa parte di Node.js.
+
+La configurazione iOS, le pipeline Buildkite e Mergify, il Gateway Istio e un riferimento a Jina
+Reader non aggiungono pacchetti installati. Per Authelia resta da verificare l'immagine risolta.
+Lo scanner include `rork-xcode` 0.13.0 e `properties-file` 5.0.8
+per leggere i file di configurazione. Sono dipendenze dello scanner, separate da quelle del progetto.
+
 ## Manifesti parziali o gestori senza percorso dedicato
 
 Queste integrazioni non coprono l'intero percorso dal ripristino all'osservazione. Per le famiglie di
@@ -79,7 +92,7 @@ segue la riga npm. Un'immagine del progetto può comunque avviare un'applicazion
 
 | Ambito | Capacità attuale | Lacuna |
 |---|---|---|
-| Ubuntu · APT, apt-get, dpkg | Kiri installa pacchetti espliciti da comandi ammessi. La preparazione desktop cerca con `ldd` alcune librerie mancanti e usa l'indice Ubuntu | Acquisire versione installata, pacchetto sorgente, distribuzione, architettura e correzioni del fornitore |
+| Ubuntu · APT, apt-get, dpkg | Kiri installa pacchetti espliciti da comandi ammessi. La preparazione desktop cerca con `ldd` le librerie mancanti. Per Python consulta anche i `Depends` nativi tramite `python3-apt` di Ubuntu solo se nome sorgente e pagina del progetto coincidono. Questa misura di supporto resta separata dall'inventario | Acquisire versione installata, pacchetto sorgente, distribuzione, architettura e correzioni del fornitore |
 | Debian · APT, dpkg | Alcune build di immagini possono usare APT | Manca un inventario Debian per distribuzione e versione, separato dall'Ubuntu di Kiri |
 | Alpine · APK | Uso interno e casi di build Dockerfile, con limiti sulle sorgenti HTTP | Manca un percorso generale per i pacchetti APK del progetto |
 | RPM, DNF, YUM, Zypper | Nessun gestore dedicato per il progetto | Distinguere distribuzioni, epoca, versione, release e architettura |

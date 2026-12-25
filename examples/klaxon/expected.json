@@ -60,7 +60,10 @@
       "source_roots": [],
       "depends_on": [
         ":klaxon",
-        ":klaxon-jackson"
+        ":klaxon-jackson",
+        ":buildSrc",
+        "klaxon",
+        "klaxon-jackson"
       ],
       "config": {
         "source_sets": {
@@ -91,7 +94,9 @@
         "klaxon/src/main/java",
         "klaxon/src/test/kotlin"
       ],
-      "depends_on": [],
+      "depends_on": [
+        ":buildSrc"
+      ],
       "config": {
         "source_sets": {
           "main": [
@@ -173,7 +178,9 @@
         "klaxon/src/main/java",
         "klaxon/src/test/kotlin"
       ],
-      "depends_on": [],
+      "depends_on": [
+        ":buildSrc"
+      ],
       "config": {}
     },
     {
@@ -425,5 +432,16 @@
     "the 5 .kts build scripts and buildSrc's KlaxonConfig.kt are build code: no KotlinCompile task of the main build compiles them",
     "no lock file: resolved is null except for the Kotlin libraries the Gradle Kotlin plugin aligns"
   ],
-  "cases": ["shared-root", "custom-source-roots", "version-in-wrapper", "no-lockfile", "version-from-bom", "version-indirect", "computed-dependencies", "build-only-dependency", "binary-file", "needs-build"]
+  "cases": [
+    "shared-root",
+    "custom-source-roots",
+    "version-in-wrapper",
+    "no-lockfile",
+    "version-from-bom",
+    "version-indirect",
+    "computed-dependencies",
+    "build-only-dependency",
+    "binary-file",
+    "needs-build"
+  ]
 }

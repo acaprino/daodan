@@ -9,7 +9,8 @@
       "tool": "go",
       "lockfile": "go.sum",
       "languages": [
-        "go"
+        "go",
+        "shell"
       ],
       "technologies": [
         "go",
@@ -17,15 +18,87 @@
         "docker compose",
         "gocui",
         "flaggy",
-        "goreleaser"
+        "goreleaser",
+        "testify",
+        "Docker SDK for Go",
+        "logrus",
+        "asciigraph",
+        "go-yaml",
+        "golangcilint"
       ],
       "runnable": true,
-      "description": "Terminal interface for Docker and Docker Compose: containers, services, images, volumes, their logs and statistics.",
+      "description": "Terminal interface for Docker and Docker Compose: containers, services, images, volumes and networks, their logs and statistics, and the actions on them.",
       "category": "module",
       "kind": "app",
       "surfaces": [
         "tui"
+      ],
+      "toolchains": [
+        {
+          "tool": "go",
+          "version": "1.22",
+          "declared_in": "go.mod:3"
+        },
+        {
+          "tool": "go",
+          "version": "go1.23.6",
+          "declared_in": "go.mod:5"
+        },
+        {
+          "tool": "go",
+          "version": "1.24.x",
+          "declared_in": ".github/workflows/ci.yml:30"
+        },
+        {
+          "tool": "go",
+          "version": "1.24.x",
+          "declared_in": ".github/workflows/cd.yml:19"
+        },
+        {
+          "tool": "go",
+          "version": "1.23",
+          "declared_in": "Dockerfile:3"
+        },
+        {
+          "tool": "go",
+          "version": "1.17",
+          "declared_in": ".circleci/config.yml:50"
+        },
+        {
+          "tool": "goreleaser",
+          "version": "v1.17.2",
+          "declared_in": ".github/workflows/cd.yml:24"
+        },
+        {
+          "tool": "golangci-lint",
+          "version": "v1.50.0",
+          "declared_in": ".devcontainer/Dockerfile:10"
+        },
+        {
+          "tool": "docker",
+          "version": "v27.0.3",
+          "declared_in": "Dockerfile:22"
+        }
       ]
+    },
+    {
+      "name": null,
+      "root": "test",
+      "manifest": "test/Dockerfile",
+      "tool": "docker",
+      "lockfile": null,
+      "languages": [
+        "shell"
+      ],
+      "technologies": [
+        "docker",
+        "docker compose"
+      ],
+      "runnable": false,
+      "description": "Sample Compose stack of three containers that print random numbers, to have something to look at in the terminal interface. No Go test, workflow or document uses it.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
     }
   ],
   "module_edges": [],
@@ -33,19 +106,157 @@
     {
       "name": "Docker Engine",
       "type": "servizio o API",
+      "declared_in": "pkg/commands/docker.go:95",
       "used_by": [
         "pkg/commands/docker.go:378",
         "pkg/gui/gui.go:339",
-        "pkg/gui/container_logs.go:108"
+        "pkg/gui/container_logs.go:108",
+        "pkg/commands/docker.go:194",
+        "pkg/commands/docker.go:481",
+        "pkg/commands/container.go:134",
+        "pkg/commands/container.go:123",
+        "pkg/commands/container.go:63",
+        "pkg/commands/container.go:69",
+        "pkg/commands/container.go:87",
+        "pkg/commands/container.go:75",
+        "pkg/commands/container.go:81",
+        "pkg/commands/container.go:46",
+        "pkg/commands/container.go:128",
+        "pkg/commands/image.go:95",
+        "pkg/commands/image.go:78",
+        "pkg/commands/image.go:30",
+        "pkg/commands/image.go:141",
+        "pkg/commands/volume.go:24",
+        "pkg/commands/volume.go:55",
+        "pkg/commands/volume.go:49",
+        "pkg/commands/network.go:24",
+        "pkg/commands/network.go:53",
+        "pkg/commands/network.go:47"
+      ]
+    },
+    {
+      "name": "Docker Compose CLI",
+      "registry": "docker-compose",
+      "type": "altro",
+      "declared_in": "pkg/config/app_config.go:388",
+      "used_by": [
+        "pkg/commands/docker.go:182",
+        "pkg/commands/docker.go:146",
+        "pkg/commands/docker.go:439",
+        "pkg/commands/docker.go:514",
+        "pkg/gui/project_panel.go:179",
+        "pkg/gui/project_panel.go:238",
+        "pkg/commands/service.go:53",
+        "pkg/gui/services_panel.go:333",
+        "pkg/commands/service.go:83",
+        "pkg/gui/services_panel.go:192",
+        "pkg/gui/services_panel.go:455",
+        "pkg/gui/services_panel.go:469",
+        "pkg/gui/services_panel.go:348",
+        "pkg/gui/services_panel.go:377",
+        "pkg/gui/services_panel.go:389",
+        "pkg/gui/custom_commands.go:27",
+        "pkg/gui/custom_commands.go:31"
+      ]
+    },
+    {
+      "name": "Docker CLI",
+      "registry": "docker",
+      "type": "altro",
+      "declared_in": "pkg/commands/container.go:107",
+      "used_by": [
+        "pkg/commands/container.go:107",
+        "pkg/gui/containers_panel.go:471"
+      ]
+    },
+    {
+      "name": "SSH remote host",
+      "type": "servizio o API",
+      "declared_in": "pkg/commands/ssh/ssh.go:57",
+      "used_by": [
+        "pkg/commands/ssh/ssh.go:152"
+      ]
+    },
+    {
+      "name": "Command shell",
+      "type": "altro",
+      "declared_in": "pkg/commands/os_default_platform.go:13",
+      "used_by": [
+        "pkg/gui/gui.go:448",
+        "pkg/gui/project_panel.go:168",
+        "pkg/gui/services_panel.go:469"
+      ]
+    },
+    {
+      "name": "Text editor",
+      "type": "altro",
+      "declared_in": "pkg/commands/os.go:183",
+      "used_by": [
+        "pkg/gui/gui.go:430",
+        "pkg/gui/gui.go:439"
+      ]
+    },
+    {
+      "name": "GitHub",
+      "registry": "github",
+      "type": "servizio o API",
+      "declared_in": ".github/workflows/cd.yml:25",
+      "used_by": [
+        ".github/workflows/cd.yml:21",
+        ".github/workflows/sponsors.yml:15",
+        ".github/workflows/sponsors.yml:22",
+        ".circleci/config.yml:66",
+        "scripts/install_update_linux.sh:16",
+        "scripts/install_update_linux.sh:21",
+        "Dockerfile:25",
+        "docker-compose.yml:4",
+        ".devcontainer/Dockerfile:10",
+        "scripts/bump_gocui.sh:3",
+        "scripts/bump_lazycore.sh:3"
+      ]
+    },
+    {
+      "name": "Homebrew tap repository",
+      "type": "servizio o API",
+      "declared_in": ".goreleaser.yml:66",
+      "used_by": [
+        ".github/workflows/cd.yml:21"
       ]
     },
     {
       "name": "Github Actions",
       "registry": "github.actions",
       "type": "servizio o API",
+      "declared_in": ".github/workflows/ci.yml:21",
       "used_by": [
-        ".github/workflows/ci.yml:1",
-        ".github/workflows/cd.yml:1"
+        ".github/workflows/ci.yml:21",
+        ".github/workflows/cd.yml:10",
+        ".github/workflows/sponsors.yml:9"
+      ]
+    },
+    {
+      "name": "CircleCI",
+      "registry": "circleci",
+      "type": "servizio o API",
+      "declared_in": ".circleci/config.yml:1",
+      "used_by": [
+        ".circleci/config.yml:46",
+        ".circleci/config.yml:51",
+        ".circleci/config.yml:57"
+      ]
+    },
+    {
+      "name": "Docker Hub",
+      "registry": "docker-hub",
+      "type": "servizio o API",
+      "declared_in": "docker-compose.yml:9",
+      "used_by": [
+        "docker-compose.yml:9",
+        "hooks/build:3",
+        "Dockerfile:5",
+        "Dockerfile:19",
+        "test/Dockerfile:1",
+        ".circleci/config.yml:50"
       ]
     }
   ],
@@ -54,22 +265,662 @@
       {
         "module": "github.com/jesseduffield/lazydocker",
         "at": "main.go:35",
-        "name": "Terminal UI or configuration output",
+        "name": "Terminal interface or configuration output",
         "symbol": "main.go::main"
+      },
+      {
+        "module": "github.com/jesseduffield/lazydocker",
+        "at": "Dockerfile:47",
+        "name": "Image entry point",
+        "what": "Runs /bin/lazydocker in an image that holds only that binary and the docker command."
+      },
+      {
+        "module": "github.com/jesseduffield/lazydocker",
+        "at": "scripts/cheatsheet/main.go:11",
+        "symbol": "scripts/cheatsheet/main.go::main",
+        "name": "Cheatsheet generator",
+        "what": "Writes or checks the key binding pages of docs/keybindings."
+      },
+      {
+        "module": "github.com/jesseduffield/lazydocker",
+        "at": "scripts/translations/get_required_translations.go:10",
+        "symbol": "scripts/translations/get_required_translations.go::main",
+        "name": "Missing translations report",
+        "what": "Prints the texts each language still lacks."
       }
     ],
     "test": [
       {
         "module": "github.com/jesseduffield/lazydocker",
-        "at": "pkg/commands/docker_test.go:19"
+        "at": "pkg/commands/docker_test.go:19",
+        "runner": "go test",
+        "scope": "unit",
+        "what": "API version negotiation of the Docker client and project scope."
       },
       {
         "module": "github.com/jesseduffield/lazydocker",
-        "at": "pkg/commands/container_stats_test.go:9"
+        "at": "pkg/commands/container_stats_test.go:9",
+        "runner": "go test",
+        "scope": "unit",
+        "what": "CPU percentage computed from container statistics."
       },
       {
         "module": "github.com/jesseduffield/lazydocker",
-        "at": "pkg/gui/panels/filtered_list_test.go:61"
+        "at": "pkg/commands/os_test.go:13",
+        "runner": "go test",
+        "scope": "unit",
+        "what": "Subprocess, editor, quoting, file type and temporary file helpers."
+      },
+      {
+        "module": "github.com/jesseduffield/lazydocker",
+        "at": "pkg/commands/ssh/ssh_test.go:12",
+        "runner": "go test",
+        "scope": "unit",
+        "what": "Tunnel for an SSH Docker host, with a replaced ssh command and socket."
+      },
+      {
+        "module": "github.com/jesseduffield/lazydocker",
+        "at": "pkg/config/app_config_test.go:10",
+        "runner": "go test",
+        "scope": "unit",
+        "what": "Compose files of the command line and writing of the user configuration."
+      },
+      {
+        "module": "github.com/jesseduffield/lazydocker",
+        "at": "pkg/gui/panels/filtered_list_test.go:9",
+        "runner": "go test",
+        "scope": "unit",
+        "what": "Filter, sort and selection of the list model."
+      },
+      {
+        "module": "github.com/jesseduffield/lazydocker",
+        "at": "pkg/gui/sort_container_test.go:118",
+        "runner": "go test",
+        "scope": "unit",
+        "what": "Order of the containers, with the legacy one."
+      },
+      {
+        "module": "github.com/jesseduffield/lazydocker",
+        "at": "pkg/utils/utils_test.go:11",
+        "runner": "go test",
+        "scope": "unit",
+        "what": "Text, table and serialization helpers."
+      }
+    ],
+    "cli": [
+      {
+        "module": "github.com/jesseduffield/lazydocker",
+        "command": "lazydocker",
+        "role": "open the terminal interface",
+        "handler": "main.go::main",
+        "at": "main.go:58"
+      },
+      {
+        "module": "github.com/jesseduffield/lazydocker",
+        "command": "lazydocker --config",
+        "role": "print the default configuration as YAML and exit",
+        "at": "main.go:52"
+      },
+      {
+        "module": "github.com/jesseduffield/lazydocker",
+        "command": "lazydocker --debug",
+        "role": "open the interface and write development.log",
+        "at": "main.go:53"
+      },
+      {
+        "module": "github.com/jesseduffield/lazydocker",
+        "command": "lazydocker --file <compose file>",
+        "role": "add Compose files to every Compose command",
+        "at": "main.go:54"
+      },
+      {
+        "module": "github.com/jesseduffield/lazydocker",
+        "command": "lazydocker --project <name>",
+        "role": "choose the Compose project to show",
+        "at": "main.go:55"
+      },
+      {
+        "module": "github.com/jesseduffield/lazydocker",
+        "command": "lazydocker --version",
+        "role": "print version, date, build source, commit and platform",
+        "at": "main.go:56"
+      },
+      {
+        "module": "github.com/jesseduffield/lazydocker",
+        "command": "go run scripts/cheatsheet/main.go generate",
+        "role": "write the key binding pages",
+        "handler": "pkg/cheatsheet/generate.go::Generate",
+        "at": "scripts/cheatsheet/main.go:19"
+      },
+      {
+        "module": "github.com/jesseduffield/lazydocker",
+        "command": "go run scripts/cheatsheet/main.go check",
+        "role": "fail when the key binding pages are out of date",
+        "handler": "pkg/cheatsheet/validate.go::Check",
+        "at": "scripts/cheatsheet/main.go:22"
+      }
+    ],
+    "screen": [
+      {
+        "module": "github.com/jesseduffield/lazydocker",
+        "name": "Project",
+        "at": "pkg/gui/project_panel.go:18",
+        "symbol": "pkg/gui/project_panel.go::getProjectPanel",
+        "what": "Compose projects, with the tabs logs, configuration and credits."
+      },
+      {
+        "module": "github.com/jesseduffield/lazydocker",
+        "name": "Services",
+        "at": "pkg/gui/services_panel.go:20",
+        "symbol": "pkg/gui/services_panel.go::getServicesPanel",
+        "what": "Compose services, with the tabs logs, statistics, environment, configuration and processes."
+      },
+      {
+        "module": "github.com/jesseduffield/lazydocker",
+        "name": "Containers",
+        "at": "pkg/gui/containers_panel.go:22",
+        "symbol": "pkg/gui/containers_panel.go::getContainersPanel",
+        "what": "Containers, with the tabs logs, statistics, environment, configuration and processes."
+      },
+      {
+        "module": "github.com/jesseduffield/lazydocker",
+        "name": "Images",
+        "at": "pkg/gui/images_panel.go:21",
+        "symbol": "pkg/gui/images_panel.go::getImagesPanel",
+        "what": "Images, with their data and layer history."
+      },
+      {
+        "module": "github.com/jesseduffield/lazydocker",
+        "name": "Volumes",
+        "at": "pkg/gui/volumes_panel.go:18",
+        "symbol": "pkg/gui/volumes_panel.go::getVolumesPanel",
+        "what": "Volumes, with their data."
+      },
+      {
+        "module": "github.com/jesseduffield/lazydocker",
+        "name": "Networks",
+        "at": "pkg/gui/networks_panel.go:18",
+        "symbol": "pkg/gui/networks_panel.go::getNetworksPanel",
+        "what": "Networks, with their data."
+      },
+      {
+        "module": "github.com/jesseduffield/lazydocker",
+        "name": "Menu",
+        "at": "pkg/gui/menu_panel.go:16",
+        "symbol": "pkg/gui/menu_panel.go::getMenuPanel",
+        "what": "Popup menu of options, removals, bulk and custom commands."
+      }
+    ],
+    "action": [
+      {
+        "module": "github.com/jesseduffield/lazydocker",
+        "label": "x",
+        "in": "pkg/gui/options_menu_panel.go",
+        "at": "pkg/gui/keybindings.go:117",
+        "handler": "pkg/gui/options_menu_panel.go::handleCreateOptionsMenu",
+        "does": "opens the menu of the actions of the focused panel"
+      },
+      {
+        "module": "github.com/jesseduffield/lazydocker",
+        "label": "?",
+        "in": "pkg/gui/options_menu_panel.go",
+        "at": "pkg/gui/keybindings.go:123",
+        "handler": "pkg/gui/options_menu_panel.go::handleCreateOptionsMenu",
+        "does": "opens the menu of the actions of the focused panel"
+      },
+      {
+        "module": "github.com/jesseduffield/lazydocker",
+        "label": "X",
+        "in": "pkg/gui/gui.go",
+        "at": "pkg/gui/keybindings.go:129",
+        "handler": "pkg/gui/gui.go::handleCustomCommand",
+        "does": "asks for a shell command and runs it"
+      },
+      {
+        "module": "github.com/jesseduffield/lazydocker",
+        "label": "project: e",
+        "in": "pkg/gui/project_panel.go",
+        "at": "pkg/gui/keybindings.go:135",
+        "handler": "pkg/gui/project_panel.go::handleEditConfig",
+        "does": "opens config.yml in the user's editor"
+      },
+      {
+        "module": "github.com/jesseduffield/lazydocker",
+        "label": "project: o",
+        "in": "pkg/gui/project_panel.go",
+        "at": "pkg/gui/keybindings.go:142",
+        "handler": "pkg/gui/project_panel.go::handleOpenConfig",
+        "does": "opens config.yml with the system command"
+      },
+      {
+        "module": "github.com/jesseduffield/lazydocker",
+        "label": "project: m",
+        "in": "pkg/gui/project_panel.go",
+        "at": "pkg/gui/keybindings.go:149",
+        "handler": "pkg/gui/project_panel.go::handleViewAllLogs",
+        "does": "shows the logs of the Compose project in a subprocess"
+      },
+      {
+        "module": "github.com/jesseduffield/lazydocker",
+        "label": "information: MouseLeft",
+        "in": "pkg/gui/gui.go",
+        "at": "pkg/gui/keybindings.go:186",
+        "handler": "pkg/gui/gui.go::handleDonate",
+        "does": "opens the sponsors page in the browser"
+      },
+      {
+        "module": "github.com/jesseduffield/lazydocker",
+        "label": "containers: d",
+        "in": "pkg/gui/containers_panel.go",
+        "at": "pkg/gui/keybindings.go:192",
+        "handler": "pkg/gui/containers_panel.go::handleContainersRemoveMenu",
+        "does": "offers to remove the container, with or without its volumes"
+      },
+      {
+        "module": "github.com/jesseduffield/lazydocker",
+        "label": "containers: e",
+        "in": "pkg/gui/containers_panel.go",
+        "at": "pkg/gui/keybindings.go:199",
+        "handler": "pkg/gui/containers_panel.go::handleHideStoppedContainers",
+        "does": "hides or shows stopped containers"
+      },
+      {
+        "module": "github.com/jesseduffield/lazydocker",
+        "label": "containers: p",
+        "in": "pkg/gui/containers_panel.go",
+        "at": "pkg/gui/keybindings.go:206",
+        "handler": "pkg/gui/containers_panel.go::handleContainerPause",
+        "does": "pauses or unpauses the container"
+      },
+      {
+        "module": "github.com/jesseduffield/lazydocker",
+        "label": "containers: s",
+        "in": "pkg/gui/containers_panel.go",
+        "at": "pkg/gui/keybindings.go:213",
+        "handler": "pkg/gui/containers_panel.go::handleContainerStop",
+        "does": "stops the container after a confirmation"
+      },
+      {
+        "module": "github.com/jesseduffield/lazydocker",
+        "label": "containers: r",
+        "in": "pkg/gui/containers_panel.go",
+        "at": "pkg/gui/keybindings.go:220",
+        "handler": "pkg/gui/containers_panel.go::handleContainerRestart",
+        "does": "restarts the container"
+      },
+      {
+        "module": "github.com/jesseduffield/lazydocker",
+        "label": "containers: a",
+        "in": "pkg/gui/containers_panel.go",
+        "at": "pkg/gui/keybindings.go:227",
+        "handler": "pkg/gui/containers_panel.go::handleContainerAttach",
+        "does": "attaches the terminal to the container"
+      },
+      {
+        "module": "github.com/jesseduffield/lazydocker",
+        "label": "containers: m",
+        "in": "pkg/gui/containers_panel.go",
+        "at": "pkg/gui/keybindings.go:234",
+        "handler": "pkg/gui/containers_panel.go::handleContainerViewLogs",
+        "does": "shows the logs of the container on the whole terminal"
+      },
+      {
+        "module": "github.com/jesseduffield/lazydocker",
+        "label": "containers: E",
+        "in": "pkg/gui/containers_panel.go",
+        "at": "pkg/gui/keybindings.go:241",
+        "handler": "pkg/gui/containers_panel.go::handleContainersExecShell",
+        "does": "opens a shell in the container"
+      },
+      {
+        "module": "github.com/jesseduffield/lazydocker",
+        "label": "containers: c",
+        "in": "pkg/gui/containers_panel.go",
+        "at": "pkg/gui/keybindings.go:248",
+        "handler": "pkg/gui/containers_panel.go::handleContainersCustomCommand",
+        "does": "lists the custom commands of the configuration for the container"
+      },
+      {
+        "module": "github.com/jesseduffield/lazydocker",
+        "label": "containers: b",
+        "in": "pkg/gui/containers_panel.go",
+        "at": "pkg/gui/keybindings.go:255",
+        "handler": "pkg/gui/containers_panel.go::handleContainersBulkCommand",
+        "does": "offers to stop, remove or prune containers, and the bulk commands of the configuration"
+      },
+      {
+        "module": "github.com/jesseduffield/lazydocker",
+        "label": "containers: w",
+        "in": "pkg/gui/containers_panel.go",
+        "at": "pkg/gui/keybindings.go:262",
+        "handler": "pkg/gui/containers_panel.go::handleContainersOpenInBrowserCommand",
+        "does": "opens the first published port in the browser"
+      },
+      {
+        "module": "github.com/jesseduffield/lazydocker",
+        "label": "services: u",
+        "in": "pkg/gui/services_panel.go",
+        "at": "pkg/gui/keybindings.go:269",
+        "handler": "pkg/gui/services_panel.go::handleServiceUp",
+        "does": "creates and starts the service"
+      },
+      {
+        "module": "github.com/jesseduffield/lazydocker",
+        "label": "services: d",
+        "in": "pkg/gui/services_panel.go",
+        "at": "pkg/gui/keybindings.go:276",
+        "handler": "pkg/gui/services_panel.go::handleServiceRemoveMenu",
+        "does": "offers to remove the containers of the service, with or without volumes"
+      },
+      {
+        "module": "github.com/jesseduffield/lazydocker",
+        "label": "services: s",
+        "in": "pkg/gui/services_panel.go",
+        "at": "pkg/gui/keybindings.go:283",
+        "handler": "pkg/gui/services_panel.go::handleServiceStop",
+        "does": "stops the service after a confirmation"
+      },
+      {
+        "module": "github.com/jesseduffield/lazydocker",
+        "label": "services: p",
+        "in": "pkg/gui/services_panel.go",
+        "at": "pkg/gui/keybindings.go:290",
+        "handler": "pkg/gui/services_panel.go::handleServicePause",
+        "does": "pauses or unpauses the container of the service"
+      },
+      {
+        "module": "github.com/jesseduffield/lazydocker",
+        "label": "services: r",
+        "in": "pkg/gui/services_panel.go",
+        "at": "pkg/gui/keybindings.go:297",
+        "handler": "pkg/gui/services_panel.go::handleServiceRestart",
+        "does": "restarts the service"
+      },
+      {
+        "module": "github.com/jesseduffield/lazydocker",
+        "label": "services: S",
+        "in": "pkg/gui/services_panel.go",
+        "at": "pkg/gui/keybindings.go:304",
+        "handler": "pkg/gui/services_panel.go::handleServiceStart",
+        "does": "starts the service"
+      },
+      {
+        "module": "github.com/jesseduffield/lazydocker",
+        "label": "services: a",
+        "in": "pkg/gui/services_panel.go",
+        "at": "pkg/gui/keybindings.go:311",
+        "handler": "pkg/gui/services_panel.go::handleServiceAttach",
+        "does": "attaches the terminal to the container of the service"
+      },
+      {
+        "module": "github.com/jesseduffield/lazydocker",
+        "label": "services: m",
+        "in": "pkg/gui/services_panel.go",
+        "at": "pkg/gui/keybindings.go:318",
+        "handler": "pkg/gui/services_panel.go::handleServiceRenderLogsToMain",
+        "does": "shows the logs of the service in a subprocess"
+      },
+      {
+        "module": "github.com/jesseduffield/lazydocker",
+        "label": "services: U",
+        "in": "pkg/gui/services_panel.go",
+        "at": "pkg/gui/keybindings.go:325",
+        "handler": "pkg/gui/services_panel.go::handleProjectUp",
+        "does": "Reject a selected non-local project, otherwise ask for confirmation before starting the project."
+      },
+      {
+        "module": "github.com/jesseduffield/lazydocker",
+        "label": "services: D",
+        "in": "pkg/gui/services_panel.go",
+        "at": "pkg/gui/keybindings.go:332",
+        "handler": "pkg/gui/services_panel.go::handleProjectDown",
+        "does": "offers to take the project down, with or without volumes"
+      },
+      {
+        "module": "github.com/jesseduffield/lazydocker",
+        "label": "services: R",
+        "in": "pkg/gui/services_panel.go",
+        "at": "pkg/gui/keybindings.go:339",
+        "handler": "pkg/gui/services_panel.go::handleServiceRestartMenu",
+        "does": "offers to restart, recreate or rebuild the service"
+      },
+      {
+        "module": "github.com/jesseduffield/lazydocker",
+        "label": "services: c",
+        "in": "pkg/gui/services_panel.go",
+        "at": "pkg/gui/keybindings.go:346",
+        "handler": "pkg/gui/services_panel.go::handleServicesCustomCommand",
+        "does": "lists the custom commands of the configuration for the service"
+      },
+      {
+        "module": "github.com/jesseduffield/lazydocker",
+        "label": "services: b",
+        "in": "pkg/gui/services_panel.go",
+        "at": "pkg/gui/keybindings.go:353",
+        "handler": "pkg/gui/services_panel.go::handleServicesBulkCommand",
+        "does": "offers the bulk Compose commands"
+      },
+      {
+        "module": "github.com/jesseduffield/lazydocker",
+        "label": "services: E",
+        "in": "pkg/gui/services_panel.go",
+        "at": "pkg/gui/keybindings.go:360",
+        "handler": "pkg/gui/services_panel.go::handleServicesExecShell",
+        "does": "opens a shell in the container of the service"
+      },
+      {
+        "module": "github.com/jesseduffield/lazydocker",
+        "label": "services: w",
+        "in": "pkg/gui/services_panel.go",
+        "at": "pkg/gui/keybindings.go:367",
+        "handler": "pkg/gui/services_panel.go::handleServicesOpenInBrowserCommand",
+        "does": "opens the first published port of the service in the browser"
+      },
+      {
+        "module": "github.com/jesseduffield/lazydocker",
+        "label": "images: c",
+        "in": "pkg/gui/images_panel.go",
+        "at": "pkg/gui/keybindings.go:374",
+        "handler": "pkg/gui/images_panel.go::handleImagesCustomCommand",
+        "does": "lists the custom commands of the configuration for the image"
+      },
+      {
+        "module": "github.com/jesseduffield/lazydocker",
+        "label": "images: d",
+        "in": "pkg/gui/images_panel.go",
+        "at": "pkg/gui/keybindings.go:381",
+        "handler": "pkg/gui/images_panel.go::handleImagesRemoveMenu",
+        "does": "offers four ways to remove the image"
+      },
+      {
+        "module": "github.com/jesseduffield/lazydocker",
+        "label": "images: b",
+        "in": "pkg/gui/images_panel.go",
+        "at": "pkg/gui/keybindings.go:388",
+        "handler": "pkg/gui/images_panel.go::handleImagesBulkCommand",
+        "does": "offers to prune images, and the bulk commands of the configuration"
+      },
+      {
+        "module": "github.com/jesseduffield/lazydocker",
+        "label": "volumes: c",
+        "in": "pkg/gui/volumes_panel.go",
+        "at": "pkg/gui/keybindings.go:395",
+        "handler": "pkg/gui/volumes_panel.go::handleVolumesCustomCommand",
+        "does": "lists the custom commands of the configuration for the volume"
+      },
+      {
+        "module": "github.com/jesseduffield/lazydocker",
+        "label": "volumes: d",
+        "in": "pkg/gui/volumes_panel.go",
+        "at": "pkg/gui/keybindings.go:402",
+        "handler": "pkg/gui/volumes_panel.go::handleVolumesRemoveMenu",
+        "does": "offers to remove the volume, by force on request"
+      },
+      {
+        "module": "github.com/jesseduffield/lazydocker",
+        "label": "volumes: b",
+        "in": "pkg/gui/volumes_panel.go",
+        "at": "pkg/gui/keybindings.go:409",
+        "handler": "pkg/gui/volumes_panel.go::handleVolumesBulkCommand",
+        "does": "offers to prune volumes, and the bulk commands of the configuration"
+      },
+      {
+        "module": "github.com/jesseduffield/lazydocker",
+        "label": "networks: c",
+        "in": "pkg/gui/networks_panel.go",
+        "at": "pkg/gui/keybindings.go:416",
+        "handler": "pkg/gui/networks_panel.go::handleNetworksCustomCommand",
+        "does": "lists the custom commands of the configuration for the network"
+      },
+      {
+        "module": "github.com/jesseduffield/lazydocker",
+        "label": "networks: d",
+        "in": "pkg/gui/networks_panel.go",
+        "at": "pkg/gui/keybindings.go:423",
+        "handler": "pkg/gui/networks_panel.go::handleNetworksRemoveMenu",
+        "does": "offers to remove the network"
+      },
+      {
+        "module": "github.com/jesseduffield/lazydocker",
+        "label": "networks: b",
+        "in": "pkg/gui/networks_panel.go",
+        "at": "pkg/gui/keybindings.go:430",
+        "handler": "pkg/gui/networks_panel.go::handleNetworksBulkCommand",
+        "does": "offers to prune networks, and the bulk commands of the configuration"
+      }
+    ],
+    "scheduled": [
+      {
+        "module": "github.com/jesseduffield/lazydocker",
+        "at": "pkg/gui/gui.go:269",
+        "symbol": "pkg/gui/gui.go::updateContainerDetails",
+        "what": "Inspects every listed container again each second."
+      },
+      {
+        "module": "github.com/jesseduffield/lazydocker",
+        "at": "pkg/gui/gui.go:270",
+        "symbol": "pkg/gui/gui.go::checkForContextChange",
+        "what": "Reloads the main panel each second when the selected object changed."
+      },
+      {
+        "module": "github.com/jesseduffield/lazydocker",
+        "at": "pkg/gui/gui.go:272",
+        "symbol": "pkg/gui/gui.go::renderContainersAndServices",
+        "what": "Redraws the services and containers panels each second."
+      },
+      {
+        "module": "github.com/jesseduffield/lazydocker",
+        "at": "pkg/gui/gui.go:268",
+        "symbol": "pkg/gui/gui.go::reRenderMain",
+        "what": "Redraws the main panel every 30 milliseconds when it has new content."
+      },
+      {
+        "module": "github.com/jesseduffield/lazydocker",
+        "at": "pkg/gui/gui.go:479",
+        "symbol": "pkg/gui/gui.go::monitorContainerStats",
+        "what": "Looks each second for containers without a statistics stream and opens one."
+      },
+      {
+        "module": "github.com/jesseduffield/lazydocker",
+        "at": "pkg/gui/containers_panel.go:235",
+        "symbol": "pkg/gui/containers_panel.go::renderContainerStats",
+        "what": "Redraws the statistics tab each second while it is open."
+      },
+      {
+        "module": "github.com/jesseduffield/lazydocker",
+        "at": "pkg/gui/containers_panel.go:252",
+        "symbol": "pkg/gui/containers_panel.go::renderContainerTop",
+        "what": "Reads the processes of the container each second while the tab is open."
+      },
+      {
+        "module": "github.com/jesseduffield/lazydocker",
+        "at": "pkg/gui/services_panel.go:123",
+        "symbol": "pkg/gui/services_panel.go::renderServiceTop",
+        "what": "Reads the processes of the service each second while the tab is open."
+      }
+    ],
+    "event": [
+      {
+        "module": "github.com/jesseduffield/lazydocker",
+        "at": "pkg/gui/gui.go:365",
+        "symbol": "pkg/gui/gui.go::listenForEvents",
+        "what": "Any Docker event triggers a throttled refresh of all panels. After an error the stream is opened again in two seconds."
+      },
+      {
+        "module": "github.com/jesseduffield/lazydocker",
+        "at": "pkg/gui/gui.go:218",
+        "symbol": "pkg/gui/gui.go::Run",
+        "what": "Errors sent on the error channel are shown in a panel, except those about a missing container."
+      }
+    ],
+    "signal": [
+      {
+        "module": "github.com/jesseduffield/lazydocker",
+        "at": "pkg/gui/subprocess.go:49",
+        "symbol": "pkg/gui/subprocess.go::runCommand",
+        "what": "An interrupt kills the subprocess that has the terminal."
+      },
+      {
+        "module": "github.com/jesseduffield/lazydocker",
+        "at": "pkg/gui/container_logs.go:72",
+        "symbol": "pkg/gui/container_logs.go::renderLogsToStdout",
+        "what": "An interrupt ends the log view on the whole terminal."
+      }
+    ],
+    "workflow": [
+      {
+        "module": "github.com/jesseduffield/lazydocker",
+        "name": "Continuous Integration",
+        "at": ".github/workflows/ci.yml:6",
+        "triggers": [
+          "push (master)",
+          "pull_request"
+        ]
+      },
+      {
+        "module": "github.com/jesseduffield/lazydocker",
+        "name": "Continuous Delivery",
+        "at": ".github/workflows/cd.yml:3",
+        "triggers": [
+          "push (tags v*)"
+        ]
+      },
+      {
+        "module": "github.com/jesseduffield/lazydocker",
+        "name": "Generate Sponsors README",
+        "at": ".github/workflows/sponsors.yml:3",
+        "triggers": [
+          "push (master)"
+        ]
+      },
+      {
+        "module": "github.com/jesseduffield/lazydocker",
+        "name": "CircleCI build",
+        "at": ".circleci/config.yml:74",
+        "triggers": [
+          "push"
+        ]
+      },
+      {
+        "module": "github.com/jesseduffield/lazydocker",
+        "name": "CircleCI release",
+        "at": ".circleci/config.yml:79",
+        "triggers": [
+          "push (version tags)"
+        ]
+      }
+    ],
+    "hook": [
+      {
+        "module": "github.com/jesseduffield/lazydocker",
+        "symbol": "hooks/build",
+        "at": "hooks/build:3",
+        "runs": "build hook of a Docker Hub automated build: passes date, commit and version to docker build"
+      },
+      {
+        "module": "github.com/jesseduffield/lazydocker",
+        "at": ".claude/settings.json:9",
+        "runs": "after a file edit in Claude Code: gofumpt on the Go file changed"
       }
     ]
   },
@@ -97,7 +948,337 @@
       "caller": "pkg/commands/docker.go:194",
       "to": "Docker Engine",
       "kind": "Docker SDK stats stream",
-      "operation": "Read CPU and memory measurements from the selected container"
+      "operation": "Read CPU and memory measurements of every listed container"
+    },
+    {
+      "caller": "pkg/commands/docker.go:481",
+      "to": "Docker Engine",
+      "kind": "Docker SDK",
+      "operation": "Inspect every listed container"
+    },
+    {
+      "caller": "pkg/commands/container.go:134",
+      "to": "Docker Engine",
+      "kind": "Docker SDK",
+      "operation": "Inspect one container before top and while its log is waited for"
+    },
+    {
+      "caller": "pkg/commands/container.go:123",
+      "to": "Docker Engine",
+      "kind": "Docker SDK",
+      "operation": "List the processes of a running container"
+    },
+    {
+      "caller": "pkg/commands/container.go:63",
+      "to": "Docker Engine",
+      "kind": "Docker SDK",
+      "operation": "Start a container"
+    },
+    {
+      "caller": "pkg/commands/container.go:69",
+      "to": "Docker Engine",
+      "kind": "Docker SDK",
+      "operation": "Stop a container"
+    },
+    {
+      "caller": "pkg/commands/container.go:87",
+      "to": "Docker Engine",
+      "kind": "Docker SDK",
+      "operation": "Restart a container"
+    },
+    {
+      "caller": "pkg/commands/container.go:75",
+      "to": "Docker Engine",
+      "kind": "Docker SDK",
+      "operation": "Pause a container"
+    },
+    {
+      "caller": "pkg/commands/container.go:81",
+      "to": "Docker Engine",
+      "kind": "Docker SDK",
+      "operation": "Unpause a container"
+    },
+    {
+      "caller": "pkg/commands/container.go:46",
+      "to": "Docker Engine",
+      "kind": "Docker SDK",
+      "operation": "Remove a container, with its volumes or by force on request"
+    },
+    {
+      "caller": "pkg/commands/container.go:128",
+      "to": "Docker Engine",
+      "kind": "Docker SDK",
+      "operation": "Prune stopped containers"
+    },
+    {
+      "caller": "pkg/commands/image.go:95",
+      "to": "Docker Engine",
+      "kind": "Docker SDK",
+      "operation": "List images"
+    },
+    {
+      "caller": "pkg/commands/image.go:78",
+      "to": "Docker Engine",
+      "kind": "Docker SDK",
+      "operation": "Read the layer history of an image"
+    },
+    {
+      "caller": "pkg/commands/image.go:30",
+      "to": "Docker Engine",
+      "kind": "Docker SDK",
+      "operation": "Remove an image"
+    },
+    {
+      "caller": "pkg/commands/image.go:141",
+      "to": "Docker Engine",
+      "kind": "Docker SDK",
+      "operation": "Prune images"
+    },
+    {
+      "caller": "pkg/commands/volume.go:24",
+      "to": "Docker Engine",
+      "kind": "Docker SDK",
+      "operation": "List volumes"
+    },
+    {
+      "caller": "pkg/commands/volume.go:55",
+      "to": "Docker Engine",
+      "kind": "Docker SDK",
+      "operation": "Remove a volume"
+    },
+    {
+      "caller": "pkg/commands/volume.go:49",
+      "to": "Docker Engine",
+      "kind": "Docker SDK",
+      "operation": "Prune volumes"
+    },
+    {
+      "caller": "pkg/commands/network.go:24",
+      "to": "Docker Engine",
+      "kind": "Docker SDK",
+      "operation": "List networks"
+    },
+    {
+      "caller": "pkg/commands/network.go:53",
+      "to": "Docker Engine",
+      "kind": "Docker SDK",
+      "operation": "Remove a network"
+    },
+    {
+      "caller": "pkg/commands/network.go:47",
+      "to": "Docker Engine",
+      "kind": "Docker SDK",
+      "operation": "Prune networks"
+    },
+    {
+      "caller": "pkg/commands/docker.go:182",
+      "to": "Docker Compose CLI",
+      "kind": "subprocess",
+      "operation": "docker compose version, to choose between docker compose and docker-compose"
+    },
+    {
+      "caller": "pkg/commands/docker.go:146",
+      "to": "Docker Compose CLI",
+      "kind": "subprocess",
+      "operation": "config --quiet, to learn whether the folder is a Compose project"
+    },
+    {
+      "caller": "pkg/commands/docker.go:439",
+      "to": "Docker Compose CLI",
+      "kind": "subprocess",
+      "operation": "config --services"
+    },
+    {
+      "caller": "pkg/commands/docker.go:514",
+      "to": "Docker Compose CLI",
+      "kind": "subprocess",
+      "operation": "config, shown in the project panel"
+    },
+    {
+      "caller": "pkg/gui/project_panel.go:179",
+      "to": "Docker Compose CLI",
+      "kind": "subprocess",
+      "operation": "logs --tail=300 --follow of the project, in the main panel"
+    },
+    {
+      "caller": "pkg/gui/project_panel.go:238",
+      "to": "Docker Compose CLI",
+      "kind": "subprocess",
+      "operation": "logs of the project, in a subprocess that takes the terminal"
+    },
+    {
+      "caller": "pkg/commands/service.go:53",
+      "to": "Docker Compose CLI",
+      "kind": "subprocess",
+      "operation": "start, stop, restart or up -d of one service"
+    },
+    {
+      "caller": "pkg/gui/services_panel.go:333",
+      "to": "Docker Compose CLI",
+      "kind": "subprocess",
+      "operation": "logs --follow of one service, in a subprocess that takes the terminal"
+    },
+    {
+      "caller": "pkg/commands/service.go:83",
+      "to": "Docker Compose CLI",
+      "kind": "subprocess",
+      "operation": "top of one service"
+    },
+    {
+      "caller": "pkg/gui/services_panel.go:192",
+      "to": "Docker Compose CLI",
+      "kind": "subprocess",
+      "operation": "rm --stop --force of one service, with -v on request"
+    },
+    {
+      "caller": "pkg/gui/services_panel.go:455",
+      "to": "Docker Compose CLI",
+      "kind": "subprocess",
+      "operation": "RecreateService template for the selected service, default up -d --force-recreate"
+    },
+    {
+      "caller": "pkg/gui/services_panel.go:469",
+      "to": "Docker Compose CLI",
+      "kind": "subprocess",
+      "operation": "up -d --build of one service"
+    },
+    {
+      "caller": "pkg/gui/services_panel.go:348",
+      "to": "Docker Compose CLI",
+      "kind": "subprocess",
+      "operation": "Up template after confirmation unless the selected project is non-local, default up -d"
+    },
+    {
+      "caller": "pkg/gui/services_panel.go:377",
+      "to": "Docker Compose CLI",
+      "kind": "subprocess",
+      "operation": "down of the project"
+    },
+    {
+      "caller": "pkg/gui/services_panel.go:389",
+      "to": "Docker Compose CLI",
+      "kind": "subprocess",
+      "operation": "DownWithVolumes menu option unless the selected project is non-local, default down --volumes"
+    },
+    {
+      "caller": "pkg/gui/custom_commands.go:27",
+      "to": "Docker Compose CLI",
+      "kind": "subprocess",
+      "operation": "attached bulk commands: up, pull, build"
+    },
+    {
+      "caller": "pkg/gui/custom_commands.go:31",
+      "to": "Docker Compose CLI",
+      "kind": "subprocess",
+      "operation": "bulk commands in the background: up -d, stop, the variants of down"
+    },
+    {
+      "caller": "pkg/gui/containers_panel.go:430",
+      "to": "Docker CLI",
+      "kind": "subprocess",
+      "operation": "docker attach --sig-proxy=false"
+    },
+    {
+      "caller": "pkg/gui/containers_panel.go:474",
+      "to": "Docker CLI",
+      "kind": "subprocess",
+      "operation": "docker exec -it with the login shell of the container user"
+    },
+    {
+      "caller": "pkg/commands/ssh/ssh.go:152",
+      "to": "SSH remote host",
+      "kind": "ssh subprocess",
+      "operation": "Forward a local unix socket to /var/run/docker.sock of the host named by DOCKER_HOST=ssh://. The local socket sits in a temporary directory that the program does not delete"
+    },
+    {
+      "caller": "pkg/gui/gui.go:448",
+      "to": "Command shell",
+      "kind": "subprocess",
+      "operation": "Command typed by the person, attached to the terminal"
+    },
+    {
+      "caller": "pkg/gui/gui.go:430",
+      "to": "Text editor",
+      "kind": "subprocess",
+      "operation": "Edit config.yml, attached to the terminal"
+    },
+    {
+      "caller": "pkg/gui/gui.go:439",
+      "to": "Text editor",
+      "kind": "subprocess",
+      "operation": "Open config.yml with the default program of the system"
+    },
+    {
+      "caller": "scripts/install_update_linux.sh:16",
+      "to": "GitHub",
+      "kind": "HTTPS",
+      "operation": "Read the tag of the latest release"
+    },
+    {
+      "caller": "scripts/install_update_linux.sh:21",
+      "to": "GitHub",
+      "kind": "HTTPS",
+      "operation": "Download the release archive"
+    },
+    {
+      "caller": "Dockerfile:25",
+      "to": "GitHub",
+      "kind": "git clone",
+      "operation": "Fetch the source of docker/cli during the image build"
+    },
+    {
+      "caller": "docker-compose.yml:4",
+      "to": "GitHub",
+      "kind": "git build context",
+      "operation": "Fetch the source of lazydocker for the image"
+    },
+    {
+      "caller": ".github/workflows/cd.yml:21",
+      "to": "GitHub",
+      "kind": "GoReleaser action",
+      "operation": "Create the release of a tag, with the archives and their checksums"
+    },
+    {
+      "caller": ".github/workflows/cd.yml:21",
+      "to": "Homebrew tap repository",
+      "kind": "GoReleaser action",
+      "operation": "Commit the formula of the new version"
+    },
+    {
+      "caller": ".github/workflows/sponsors.yml:15",
+      "to": "GitHub",
+      "kind": "workflow action",
+      "operation": "Read the sponsors of the owner for the README"
+    },
+    {
+      "caller": ".github/workflows/sponsors.yml:22",
+      "to": "GitHub",
+      "kind": "workflow action",
+      "operation": "Open the pull request with the new README"
+    },
+    {
+      "caller": ".circleci/config.yml:66",
+      "to": "GitHub",
+      "kind": "GoReleaser script",
+      "operation": "Create the release of a tag from CircleCI"
+    },
+    {
+      "caller": ".devcontainer/Dockerfile:10",
+      "to": "GitHub",
+      "kind": "HTTPS",
+      "operation": "Download the install script of golangci-lint"
+    },
+    {
+      "caller": "scripts/bump_gocui.sh:3",
+      "to": "GitHub",
+      "kind": "go get",
+      "operation": "Fetch the branch awesome of gocui without the Go proxy"
+    },
+    {
+      "caller": "scripts/bump_lazycore.sh:3",
+      "to": "GitHub",
+      "kind": "go get",
+      "operation": "Fetch the branch master of lazycore without the Go proxy"
     }
   ],
   "stores": {
@@ -109,17 +1290,49 @@
       ],
       "writes": [
         "pkg/config/app_config.go:567",
-        "pkg/config/app_config.go:608"
-      ]
+        "pkg/gui/project_panel.go:214"
+      ],
+      "what": "The program creates the file empty when it is missing. The user writes it in the editor that key e opens. WriteToUserConfig, at app_config.go:593, is called only by a test."
     },
     "Container statistics history": {
       "kind": "in-memory samples",
-      "declared_in": "pkg/commands/container_stats.go:158",
+      "declared_in": "pkg/commands/container.go:34",
       "reads": [
-        "pkg/commands/container_stats.go:180"
+        "pkg/commands/container_stats.go:183",
+        "pkg/gui/presentation/container_stats.go:63"
       ],
       "writes": [
-        "pkg/commands/container_stats.go:162"
+        "pkg/commands/container_stats.go:162",
+        "pkg/commands/container_stats.go:174"
+      ]
+    },
+    "development.log": {
+      "kind": "JSON log file",
+      "declared_in": "pkg/log/log.go:46",
+      "reads": [],
+      "writes": [
+        "pkg/log/log.go:51"
+      ],
+      "what": "Only with --debug or DEBUG=TRUE, in the configuration directory."
+    },
+    "Docker CLI configuration and contexts": {
+      "kind": "JSON files",
+      "declared_in": "pkg/commands/docker.go:560",
+      "reads": [
+        "pkg/commands/docker.go:540",
+        "pkg/commands/docker.go:561"
+      ],
+      "writes": [],
+      "what": "Files of the docker command, read to find the endpoint of the current context."
+    },
+    "Key binding pages": {
+      "kind": "Markdown files",
+      "declared_in": "pkg/cheatsheet/validate.go:63",
+      "reads": [
+        "pkg/cheatsheet/validate.go:72"
+      ],
+      "writes": [
+        "pkg/cheatsheet/generate.go:64"
       ]
     }
   },
@@ -133,8 +1346,63 @@
       "at": "pkg/config/app_config.go:528"
     },
     {
+      "name": "Default settings",
+      "at": "pkg/config/app_config.go:353",
+      "what": "Interface, logs, Compose command templates, bulk commands and statistics graphs. config.yml is read over them."
+    },
+    {
+      "name": "User custom commands",
+      "at": "pkg/config/app_config.go:47",
+      "what": "Commands per container, service, image, volume and network, with Go templates."
+    },
+    {
+      "name": "Open commands of the platform",
+      "at": "pkg/config/config_linux.go:6",
+      "what": "xdg-open on Linux, start on Windows (config_windows.go:6), open elsewhere (config_default_platform.go:9)."
+    },
+    {
+      "name": "Editor of the configuration",
+      "at": "pkg/commands/os.go:183",
+      "what": "VISUAL, then EDITOR, then vi."
+    },
+    {
+      "name": "Interface language",
+      "at": "pkg/i18n/i18n.go:21",
+      "what": "Detected from the system locale when gui.language is auto. Nine languages."
+    },
+    {
+      "name": "Debug log",
+      "at": "pkg/log/log.go:16",
+      "what": "DEBUG=TRUE turns it on as --debug does. LOG_LEVEL sets its level."
+    },
+    {
       "name": "Docker endpoint precedence",
       "at": "pkg/commands/docker.go:531"
+    },
+    {
+      "name": "Docker client options",
+      "at": "pkg/commands/docker.go:96",
+      "what": "TLS certificates come from DOCKER_CERT_PATH and DOCKER_TLS_VERIFY. The API version is negotiated and DOCKER_API_VERSION is ignored."
+    },
+    {
+      "name": "Compose command fallback",
+      "at": "pkg/commands/docker.go:184",
+      "what": "docker-compose replaces docker compose when the plugin does not answer. With -f files or another command template the check is skipped (docker.go:177)."
+    },
+    {
+      "name": "Compose service of the program",
+      "at": "docker-compose.yml:14",
+      "what": "Mounts the Docker socket of the host and the folder config as configuration directory."
+    },
+    {
+      "name": "Image build arguments",
+      "at": "Dockerfile:1",
+      "what": "Base image, Go and Alpine versions, target architecture and version of the bundled docker command."
+    },
+    {
+      "name": "Development container",
+      "at": ".devcontainer/devcontainer.json:4",
+      "what": "Microsoft Go image (.devcontainer/Dockerfile:1) with gofumpt and golangci-lint, and the docker command of the host."
     },
     {
       "name": "Vendored dependency inventory",
@@ -143,12 +1411,329 @@
     {
       "name": "GoReleaser build matrix",
       "at": ".goreleaser.yml:8"
+    },
+    {
+      "name": "Homebrew tap",
+      "at": ".goreleaser.yml:66",
+      "what": "Repository that receives the formula of each release."
+    },
+    {
+      "key": "DOCKER_HOST",
+      "kind": "environment variable",
+      "declared_in": [
+        "pkg/commands/docker.go:534"
+      ],
+      "reads": [
+        "pkg/commands/docker.go:534"
+      ]
+    },
+    {
+      "key": "DOCKER_CONTEXT",
+      "kind": "environment variable",
+      "declared_in": [
+        "pkg/commands/docker.go:538"
+      ],
+      "reads": [
+        "pkg/commands/docker.go:538"
+      ]
+    },
+    {
+      "key": "DOCKER_API_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        "pkg/commands/docker_test.go:21"
+      ],
+      "reads": [
+        "pkg/commands/docker_test.go:21"
+      ]
+    },
+    {
+      "key": "CONFIG_DIR",
+      "kind": "environment variable",
+      "declared_in": [
+        "pkg/config/app_config.go:528"
+      ],
+      "reads": [
+        "pkg/config/app_config.go:528"
+      ]
+    },
+    {
+      "key": "DEBUG",
+      "kind": "environment variable",
+      "declared_in": [
+        "pkg/config/app_config.go:516"
+      ],
+      "reads": [
+        "pkg/config/app_config.go:516",
+        "pkg/log/log.go:16"
+      ]
+    },
+    {
+      "key": "LOG_LEVEL",
+      "kind": "environment variable",
+      "declared_in": [
+        "pkg/log/log.go:35"
+      ],
+      "reads": [
+        "pkg/log/log.go:35"
+      ]
+    },
+    {
+      "key": "GOARCH",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yml:45",
+        ".github/workflows/ci.yml:73",
+        "Dockerfile:6",
+        "Dockerfile:20",
+        "docker-compose.yml:7",
+        "README.md:160",
+        "README.md:170",
+        "README.md:180"
+      ],
+      "reads": [
+        "Dockerfile:12",
+        "Dockerfile:27"
+      ]
+    },
+    {
+      "key": "TOKEN_GITHUB",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/cd.yml:27",
+        ".github/workflows/sponsors.yml:17"
+      ],
+      "reads": [
+        ".github/workflows/cd.yml:27",
+        ".github/workflows/sponsors.yml:17"
+      ]
+    },
+    {
+      "key": "GO_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        "Dockerfile:3",
+        ".github/workflows/ci.yml:4"
+      ],
+      "reads": [
+        "Dockerfile:5",
+        "Dockerfile:19"
+      ]
+    },
+    {
+      "key": "BASE_IMAGE_BUILDER",
+      "kind": "environment variable",
+      "declared_in": [
+        "Dockerfile:1",
+        "docker-compose.yml:6",
+        "README.md:159",
+        "README.md:169",
+        "README.md:179"
+      ],
+      "reads": [
+        "Dockerfile:5",
+        "Dockerfile:19"
+      ]
+    },
+    {
+      "key": "ALPINE_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        "Dockerfile:2"
+      ],
+      "reads": [
+        "Dockerfile:5",
+        "Dockerfile:19"
+      ]
+    },
+    {
+      "key": "GOARM",
+      "kind": "environment variable",
+      "declared_in": [
+        "docker-compose.yml:8",
+        "README.md:161",
+        "README.md:171"
+      ],
+      "reads": [
+        "Dockerfile:12",
+        "Dockerfile:28"
+      ]
+    },
+    {
+      "key": "DOCKER_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        "Dockerfile:22",
+        "README.md:218"
+      ],
+      "reads": [
+        "Dockerfile:25"
+      ]
+    },
+    {
+      "key": "VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        "hooks/build:5",
+        "README.md:213"
+      ],
+      "reads": [
+        "Dockerfile:16",
+        "Dockerfile:40"
+      ]
+    },
+    {
+      "key": "VCS_REF",
+      "kind": "environment variable",
+      "declared_in": [
+        "hooks/build:4",
+        "README.md:212"
+      ],
+      "reads": [
+        "Dockerfile:15",
+        "Dockerfile:41"
+      ]
+    },
+    {
+      "key": "BUILD_DATE",
+      "kind": "environment variable",
+      "declared_in": [
+        "hooks/build:3",
+        "README.md:211"
+      ],
+      "reads": [
+        "Dockerfile:39"
+      ]
+    },
+    {
+      "key": "IMAGE_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        "hooks/build:6"
+      ],
+      "reads": [
+        "hooks/build:6"
+      ]
+    },
+    {
+      "key": "DIR",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/install_update_linux.sh:4"
+      ],
+      "reads": [
+        "scripts/install_update_linux.sh:4"
+      ]
+    },
+    {
+      "key": "VISUAL",
+      "kind": "environment variable",
+      "declared_in": [
+        "pkg/commands/os.go:183"
+      ],
+      "reads": [
+        "pkg/commands/os.go:183"
+      ]
+    },
+    {
+      "key": "EDITOR",
+      "kind": "environment variable",
+      "declared_in": [
+        "pkg/commands/os.go:185"
+      ],
+      "reads": [
+        "pkg/commands/os.go:185"
+      ]
+    },
+    {
+      "key": "TERM_PROGRAM",
+      "kind": "environment variable",
+      "declared_in": [
+        "pkg/gui/views.go:21"
+      ],
+      "reads": [
+        "pkg/gui/views.go:21"
+      ]
+    },
+    {
+      "key": "XDG_CONFIG_HOME",
+      "kind": "environment variable",
+      "declared_in": [
+        "vendor/github.com/OpenPeeDeeP/xdg/xdg.go:136"
+      ],
+      "reads": [
+        "vendor/github.com/OpenPeeDeeP/xdg/xdg.go:136"
+      ]
+    },
+    {
+      "key": "HOME",
+      "kind": "environment variable",
+      "declared_in": [
+        "vendor/github.com/OpenPeeDeeP/xdg/xdg_linux.go:21"
+      ],
+      "reads": [
+        "vendor/github.com/OpenPeeDeeP/xdg/xdg_linux.go:21",
+        "vendor/github.com/OpenPeeDeeP/xdg/xdg_darwin.go:21",
+        "scripts/install_update_linux.sh:4"
+      ]
+    },
+    {
+      "key": "APPDATA",
+      "kind": "environment variable",
+      "declared_in": [
+        "vendor/github.com/OpenPeeDeeP/xdg/xdg_windows.go:18"
+      ],
+      "reads": [
+        "vendor/github.com/OpenPeeDeeP/xdg/xdg_windows.go:18"
+      ]
+    },
+    {
+      "key": "LC_ALL",
+      "kind": "environment variable",
+      "declared_in": [
+        "pkg/cheatsheet/generate.go:42"
+      ],
+      "reads": [
+        "vendor/github.com/cloudfoundry/jibber_jabber/jibber_jabber_unix.go:12"
+      ]
+    },
+    {
+      "key": "LANG",
+      "kind": "environment variable",
+      "declared_in": [
+        "pkg/cheatsheet/generate.go:7"
+      ],
+      "reads": [
+        "vendor/github.com/cloudfoundry/jibber_jabber/jibber_jabber_unix.go:14"
+      ]
+    },
+    {
+      "key": "TERM",
+      "kind": "environment variable",
+      "declared_in": [
+        "vendor/github.com/gdamore/tcell/v2/tscreen.go:76"
+      ],
+      "reads": [
+        "vendor/github.com/gdamore/tcell/v2/tscreen.go:76"
+      ]
     }
   ],
   "gaps": [
     {
-      "what": "No inbound application HTTP routes",
-      "why": "The terminal program is a Docker Engine client and paints its output locally."
+      "what": "The key and mouse bindings for navigation are not listed as actions.",
+      "why": "The 42 static bindings that act on Docker, on the configuration or on a menu are listed. The other 27 static ones of pkg/gui/keybindings.go scroll, close, quit, filter or change the screen size. From line 514 on, loops add to every panel the ones that move the selection, change the tab and open the filter."
+    },
+    {
+      "what": "Which Docker daemon, projects and custom commands a run uses.",
+      "why": "The endpoint comes from DOCKER_HOST, DOCKER_CONTEXT and the files of the docker command (pkg/commands/docker.go:531), the custom commands from config.yml. All are data of the machine."
+    },
+    {
+      "what": "What starts the build of the Docker Hub image lazyteam/lazydocker.",
+      "why": "hooks/build expects IMAGE_NAME from its caller and only docker-compose.yml:9 and README.md name the image. No workflow of the checkout logs in to a registry or pushes an image."
+    },
+    {
+      "what": "Whether the CircleCI project is still active.",
+      "why": "Its configuration tests and releases as GitHub Actions does, with Go 1.17, below the 1.22 of go.mod:3. .circleci/update_docs.sh:7 runs scripts/generate_cheatsheet.go, which is not in the checkout. Only the CircleCI service tells whether it runs."
     }
   ]
 }

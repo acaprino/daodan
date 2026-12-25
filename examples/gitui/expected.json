@@ -778,7 +778,13 @@
    "evidence": "Makefile#L94"
   }
  ],
- "services": [],
+ "services": [
+  {
+   "name": "AWS S3",
+   "kind": "storage",
+   "evidence": ".github/workflows/nightly.yml:94"
+  }
+ ],
  "needs": {
   "container": false,
   "reason": "The normal GitUI binary uses a terminal and a local repository. ARM CI emulates target test executables via QEMU."

@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "litestar-fullstack",
   "commit": "1e88da3c6709c2290831f8a4657b9cb012bd72c3",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "tests",
@@ -236,6 +236,41 @@
     },
     {
       "kind": "tests",
+      "unit": "app",
+      "root": ".",
+      "argv": [
+        "make",
+        "coverage"
+      ],
+      "runner": "pytest",
+      "scope": "integration",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:174",
+      "has": "coverage:",
+      "needs": {
+        "services": [
+          {
+            "name": "postgres",
+            "at": "src/py/tests/conftest.py:48"
+          },
+          {
+            "name": "rustfs",
+            "at": "src/py/tests/conftest.py:49"
+          }
+        ],
+        "tools": [
+          {
+            "name": "uv",
+            "at": "Makefile:176"
+          }
+        ]
+      },
+      "what": "Runs the Python suite with coverage, then writes the HTML and XML reports.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
       "unit": "litestar-fullstack-spa",
       "root": "src/js/web",
       "argv": [
@@ -367,7 +402,7 @@
     },
     {
       "kind": "tests",
-      "unit": "app",
+      "unit": "litestar-fullstack-spa",
       "root": ".",
       "argv": [
         "make",
@@ -379,11 +414,28 @@
       "grade": "dichiarato",
       "declared_in": "Makefile:194",
       "has": "frontend-check:",
-      "what": "Runs Biome read-only lint checks and the Vitest suite in src/js/web from the repository root.",
-      "in_daodan": "not measured",
+      "what": "Runs the read-only Biome check (`bun run lint:check`) and then the Vitest suite (`bun run test`) of src/js/web, from the repository root.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "app",
+      "root": ".",
+      "argv": [
+        "make",
+        "check-all"
+      ],
+      "runner": "pytest",
+      "scope": "integration",
       "targets": [
         "litestar-fullstack-spa"
-      ]
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:200",
+      "has": "check-all: lint test-all frontend-check coverage",
+      "what": "Runs all the linters, the whole Python suite, the frontend check and then the Python suite again with coverage.",
+      "in_daodan": "not measured"
     },
     {
       "kind": "prepares",
@@ -500,6 +552,112 @@
     {
       "kind": "prepares",
       "unit": "app",
+      "root": ".",
+      "argv": [
+        "uv",
+        "sync",
+        "--all-groups"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CONTRIBUTING.rst:9",
+      "has": "uv sync --all-groups",
+      "from_docs": true,
+      "what": "Creates the virtual environment with all the dependency groups, as the contribution guide asks.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "app",
+      "root": ".",
+      "argv": [
+        "uv",
+        "sync",
+        "--group",
+        "docs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CONTRIBUTING.rst:60",
+      "has": "uv sync --group docs",
+      "from_docs": true,
+      "also_in": [
+        "CONTRIBUTING.rst:11"
+      ],
+      "what": "Installs what is needed to build the documentation.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "app",
+      "root": ".",
+      "argv": [
+        "pre-commit",
+        "install"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CONTRIBUTING.rst:13",
+      "has": "pre-commit install",
+      "from_docs": true,
+      "what": "Installs the git hooks of .pre-commit-config.yaml.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "app",
+      "root": ".",
+      "argv": [
+        "make",
+        "install-uv"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:39",
+      "has": "install-uv:",
+      "also_in": [
+        "CONTRIBUTING.rst:8"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "curl",
+            "at": "Makefile:41"
+          }
+        ]
+      },
+      "what": "Downloads and runs the uv installer (`curl … | sh`, Makefile:41).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "litestar-fullstack-spa",
+      "root": ".",
+      "argv": [
+        "make",
+        "install-bun"
+      ],
+      "targets": [
+        "@litestar-spa/email-templates"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:45",
+      "has": "install-bun:",
+      "needs": {
+        "tools": [
+          {
+            "name": "curl",
+            "at": "Makefile:47"
+          }
+        ]
+      },
+      "what": "Downloads and runs the Bun installer (`curl … | bash`, Makefile:47); `make install` calls it when bun is missing.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "app",
       "targets": [
         "app",
         "litestar-fullstack-spa",
@@ -527,6 +685,40 @@
         ]
       },
       "what": "Creates a fresh Python 3.13 virtualenv, syncs uv dependencies, and runs bun install for both frontend and email template packages.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "app",
+      "root": ".",
+      "argv": [
+        "uv",
+        "python",
+        "pin",
+        "3.13"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:53",
+      "has": "uv python pin 3.13",
+      "inside": "Makefile",
+      "what": "Pins Python 3.13 for the checkout, first step of `make install`.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "app",
+      "root": ".",
+      "argv": [
+        "uv",
+        "venv"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:54",
+      "has": "uv venv",
+      "inside": "Makefile",
+      "what": "Creates the .venv that `make install` has just removed.",
       "in_daodan": "not measured"
     },
     {
@@ -622,6 +814,74 @@
         "tools/deploy/docker/Dockerfile.worker:65"
       ],
       "what": "Installs locked email template dependencies inside Docker builder stages.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "app",
+      "root": ".",
+      "argv": [
+        "uv",
+        "sync",
+        "${UV_INSTALL_ARGS}",
+        "--frozen",
+        "--no-install-project",
+        "--no-editable",
+        "--no-build"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tools/deploy/docker/Dockerfile:67",
+      "has": "uv sync ${UV_INSTALL_ARGS} --frozen --no-install-project",
+      "also_in": [
+        "tools/deploy/docker/Dockerfile.dev:64",
+        "tools/deploy/docker/Dockerfile.distroless:61",
+        "tools/deploy/docker/Dockerfile.worker:69"
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "UV_INSTALL_ARGS",
+            "at": "tools/deploy/docker/Dockerfile:28"
+          }
+        ]
+      },
+      "note": "Runs in /workspace/app of the image. The next line exports the same set to requirements.txt for the runtime stage.",
+      "what": "Installs the locked Python dependencies in the builder stage of the images, without the project.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "app",
+      "root": ".",
+      "argv": [
+        "uv",
+        "sync",
+        "${UV_INSTALL_ARGS}",
+        "--frozen",
+        "--no-build"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tools/deploy/docker/Dockerfile:80",
+      "has": "uv sync ${UV_INSTALL_ARGS} --frozen --no-build",
+      "also_in": [
+        "tools/deploy/docker/Dockerfile.dev:76",
+        "tools/deploy/docker/Dockerfile.distroless:73",
+        "tools/deploy/docker/Dockerfile.worker:79"
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "UV_INSTALL_ARGS",
+            "at": "tools/deploy/docker/Dockerfile:28"
+          }
+        ]
+      },
+      "note": "Runs in /workspace/app of the image. Dockerfile.worker adds --no-editable.",
+      "what": "Installs the project itself in the builder stage of the images, before the types, the assets and the wheel are made.",
       "in_daodan": "not measured"
     },
     {
@@ -870,6 +1130,52 @@
       "unit": "app",
       "root": ".",
       "argv": [
+        "cp",
+        ".env.local.example",
+        ".env"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:58",
+      "has": "cp .env.local.example .env",
+      "from_docs": true,
+      "also_in": [
+        "docs/usage/installation.rst:20"
+      ],
+      "what": "Copies the example settings to .env, which the application loads at start (src/py/app/lib/settings.py:720).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "app",
+      "root": ".",
+      "argv": [
+        "openssl",
+        "rand",
+        "-base64",
+        "32"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/usage/installation.rst:26",
+      "has": "openssl rand -base64 32",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "openssl",
+            "at": "docs/usage/installation.rst:26"
+          }
+        ]
+      },
+      "what": "Makes a value for SECRET_KEY, to be written in .env by hand.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "app",
+      "root": ".",
+      "argv": [
         "uv",
         "run",
         "app",
@@ -897,6 +1203,39 @@
         ]
       },
       "what": "Creates a verified local user or superuser account from the terminal.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "app",
+      "root": ".",
+      "argv": [
+        "app",
+        "users",
+        "promote-to-superuser",
+        "--email",
+        "<email>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/py/app/cli/commands.py:93",
+      "has": "promote-to-superuser",
+      "configured_in": "src/py/app/cli/commands.py:94",
+      "needs": {
+        "services": [
+          {
+            "name": "postgres",
+            "at": "src/py/app/lib/settings.py:96"
+          }
+        ],
+        "env": [
+          {
+            "name": "DATABASE_URL",
+            "at": "src/py/app/lib/settings.py:96"
+          }
+        ]
+      },
+      "what": "Gives an existing user the Superuser role. `--email` is required.",
       "in_daodan": "not measured"
     },
     {
@@ -1042,73 +1381,6 @@
         ]
       },
       "what": "Creates the uploads S3 bucket on the local RustFS container.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "prepares",
-      "unit": "app",
-      "root": ".",
-      "argv": [
-        "uv",
-        "run",
-        "--no-sync",
-        "--no-build",
-        "app",
-        "security",
-        "routes"
-      ],
-      "source": "ci",
-      "grade": "dichiarato",
-      "declared_in": ".github/workflows/ci.yaml:70",
-      "has": "app security routes",
-      "before": [
-        {
-          "root": ".",
-          "argv": [
-            "uv",
-            "sync",
-            "--all-groups",
-            "--frozen",
-            "--no-build"
-          ],
-          "declared_in": ".github/workflows/ci.yaml:51"
-        }
-      ],
-      "what": "Verifies compiled security route policies in CI.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "prepares",
-      "unit": "app",
-      "root": ".",
-      "argv": [
-        "uv",
-        "run",
-        "--no-sync",
-        "--no-build",
-        "app",
-        "mcp",
-        "export-tool-spec",
-        "--strict-bounds"
-      ],
-      "source": "ci",
-      "grade": "dichiarato",
-      "declared_in": ".github/workflows/ci.yaml:71",
-      "has": "app mcp export-tool-spec --strict-bounds",
-      "before": [
-        {
-          "root": ".",
-          "argv": [
-            "uv",
-            "sync",
-            "--all-groups",
-            "--frozen",
-            "--no-build"
-          ],
-          "declared_in": ".github/workflows/ci.yaml:51"
-        }
-      ],
-      "what": "Verifies the exported MCP tool schema and strict description bounds in CI.",
       "in_daodan": "not measured"
     },
     {
@@ -1330,9 +1602,6 @@
       "grade": "dichiarato",
       "declared_in": "Makefile:249",
       "has": "build-wheel: build-emails build-assets",
-      "also_in": [
-        "Makefile:240"
-      ],
       "before": [
         {
           "root": ".",
@@ -1383,6 +1652,50 @@
       "root": ".",
       "argv": [
         "make",
+        "build"
+      ],
+      "targets": [
+        "litestar-fullstack-spa",
+        "@litestar-spa/email-templates"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:240",
+      "has": "build: build-wheel",
+      "what": "Another name of `make build-wheel`: builds the emails, the frontend and the wheel.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "app",
+      "root": ".",
+      "argv": [
+        "make",
+        "release",
+        "bump=<major|minor|patch>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:100",
+      "has": "release:",
+      "needs": {
+        "env": [
+          {
+            "name": "bump",
+            "at": "Makefile:103"
+          }
+        ]
+      },
+      "note": "The current_version of the tool (pyproject.toml:123) differs from the version of the project (pyproject.toml:39), so its search text is not in the file.",
+      "what": "Cleans the checkout, raises the version with bump-my-version and builds the wheel. It publishes nothing: the tool neither commits nor tags (pyproject.toml:121, pyproject.toml:133).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "app",
+      "root": ".",
+      "argv": [
+        "make",
         "docs"
       ],
       "source": "ci",
@@ -1403,6 +1716,24 @@
         }
       ],
       "what": "Builds Sphinx HTML documentation in CI with warnings treated as errors.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "app",
+      "root": ".",
+      "argv": [
+        "make",
+        "docs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:218",
+      "has": "docs: docs-clean",
+      "also_in": [
+        "CONTRIBUTING.rst:62"
+      ],
+      "what": "Removes docs/_build and builds the Sphinx HTML documentation, with warnings as errors.",
       "in_daodan": "not measured"
     },
     {
@@ -1485,6 +1816,30 @@
       "in_daodan": "not measured"
     },
     {
+      "kind": "prepares",
+      "unit": "litestar-fullstack-spa",
+      "root": ".",
+      "argv": [
+        "python",
+        "tools/manage_assets.py",
+        "--install-packages"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tools/manage_assets.py:47",
+      "has": "--install-packages",
+      "needs": {
+        "tools": [
+          {
+            "name": "bun",
+            "at": "tools/manage_assets.py:35"
+          }
+        ]
+      },
+      "what": "Runs `bun install` in src/js/web. No target or workflow calls the script.",
+      "in_daodan": "not measured"
+    },
+    {
       "kind": "builds",
       "unit": "app",
       "root": ".",
@@ -1492,16 +1847,16 @@
         "python",
         "tools/post_builds.py",
         "--wheel-file",
-        "dist/app.whl",
+        "<wheel>",
         "--out-dir",
-        "dist",
+        "<folder>",
         "--name",
-        "app"
+        "<name>"
       ],
       "source": "project",
       "grade": "dichiarato",
-      "declared_in": "tools/post_builds.py:108",
-      "has": "Manage Package Post-Build Processes",
+      "declared_in": "tools/post_builds.py:109",
+      "has": "--wheel-file",
       "needs": {
         "tools": [
           {
@@ -1509,13 +1864,22 @@
             "at": "tools/post_builds.py:24"
           },
           {
+            "name": "wget",
+            "at": "tools/post_builds.py:50"
+          },
+          {
+            "name": "tar",
+            "at": "tools/post_builds.py:54"
+          },
+          {
             "name": "cargo",
             "at": "tools/post_builds.py:68"
           }
         ]
       },
-      "what": "Packages the built wheel into a standalone PyApp executable using Rust Cargo.",
-      "in_daodan": "not measured"
+      "what": "Meant to wrap a built wheel in a standalone PyApp executable: exports the requirements, downloads the PyApp source and runs `cargo build --release` in a temporary folder.",
+      "in_daodan": "not measured",
+      "note": "The three options are required and the repository gives no example of their values. The script looks for the program in bin/pyapp of the temporary folder (tools/post_builds.py:96), where only the commented `cargo install` would put it, so with `cargo build --release` it copies nothing. No target, workflow or page calls it."
     },
     {
       "kind": "builds",
@@ -2225,6 +2589,8 @@
       "argv": [
         "uv",
         "run",
+        "--with",
+        "debugpy",
         "python",
         "-m",
         "debugpy",
@@ -2269,9 +2635,9 @@
         "pyproject.toml:48",
         "src/py/app/lib/settings.py:475"
       ],
-      "why": "No debug configuration is declared in the repository; debugpy is the standard Python debugger attaching to the app CLI entrypoint without reloader.",
+      "why": "Nothing in the repository declares how to debug: .vscode holds only extensions.json and settings.json, there is no launch.json, .run or .idea folder, and debugpy is in no dependency group. debugpy starts the module that the `app` script of pyproject.toml runs.",
       "what": "Starts the Litestar ASGI backend server under debugpy on port 5678.",
-      "note": "debugpy is not listed in pyproject.toml and must be installed in the environment.",
+      "note": "`--with debugpy` adds the debugger for this run only, because pyproject.toml does not list it. Proposed, not tried.",
       "in_daodan": "not measured"
     },
     {
@@ -2281,6 +2647,8 @@
       "argv": [
         "uv",
         "run",
+        "--with",
+        "debugpy",
         "python",
         "-m",
         "debugpy",
@@ -2318,45 +2686,1230 @@
         "src/py/app/__main__.py:54",
         "tools/deploy/docker/Dockerfile.worker:149"
       ],
-      "why": "No debug configuration is declared; debugpy attaches to the standalone litestar-queues worker process via python -m app queues run.",
+      "why": "Nothing in the repository declares how to debug: .vscode holds only extensions.json and settings.json, there is no launch.json, .run or .idea folder, and debugpy is in no dependency group. debugpy starts the module that the `app` script of pyproject.toml runs.",
       "what": "Starts the headless queue worker under debugpy on port 5679.",
-      "note": "debugpy is not listed in pyproject.toml and must be installed in the environment.",
+      "note": "`--with debugpy` adds the debugger for this run only, because pyproject.toml does not list it. Proposed, not tried.",
       "in_daodan": "not measured"
     },
     {
-      "kind": "debug",
-      "unit": "litestar-fullstack-spa",
-      "interface": "Web app",
-      "root": "src/js/web",
-      "argv": [
-        "bun",
-        "--inspect",
-        "run",
-        "dev"
-      ],
-      "source": "proposal",
-      "grade": "proposto",
-      "port": 3006,
-      "port_in": ".env.local.example:30",
-      "surface": "web",
+      "kind": "deploys",
+      "unit": "app",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "JamesIves/github-pages-deploy-action@fa24774553152dd7873cd16ebd8d959b010c5445"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docs.yaml:51",
+      "has": "JamesIves/github-pages-deploy-action@fa24774553152dd7873cd16ebd8d959b010c5445",
+      "what": "Publishes the documentation site to GitHub Pages: the action pushes the folder docs-build to the gh-pages branch, on a push to main and when a GitHub release is published.",
+      "in_daodan": "not measured",
       "before": [
         {
-          "root": "src/js/web",
+          "root": ".",
           "argv": [
-            "bun",
-            "install",
-            "--frozen-lockfile"
+            "uv",
+            "sync",
+            "--all-groups",
+            "--frozen",
+            "--no-build"
           ],
-          "declared_in": "Makefile:59"
+          "declared_in": ".github/workflows/docs.yaml:37"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "git",
+            "fetch",
+            "origin",
+            "gh-pages",
+            "--depth=1"
+          ],
+          "declared_in": ".github/workflows/docs.yaml:40"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "run",
+            "--no-sync",
+            "--no-build",
+            "python",
+            "tools/build_docs.py",
+            "docs-build"
+          ],
+          "declared_in": ".github/workflows/docs.yaml:43"
         }
       ],
-      "rests_on": [
-        "src/js/web/package.json:7",
-        ".github/workflows/ci.yaml:48"
-      ],
-      "why": "No debug launch config is declared for the frontend; bun --inspect is Bun's documented inspector flag over the dev script.",
-      "what": "Starts the Vite SPA dev server under Bun's inspector.",
+      "note": "The job has `contents: write` (docs.yaml:19) and names no token: the action uses the one of the run."
+    },
+    {
+      "kind": "deploys",
+      "unit": "app",
+      "root": ".",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CONTRIBUTING.rst:87",
+      "has": "Publish the release",
+      "from_docs": true,
+      "launcher": {
+        "tool": "github",
+        "type": "release made by hand"
+      },
+      "note": "The steps are at CONTRIBUTING.rst:80-89. No workflow uploads the wheel to PyPI or to the release.",
+      "what": "A maintainer raises the version, pushes, and publishes a GitHub release with its vX.X.X tag by hand. The release starts the documentation workflow (docs.yaml:4).",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@litestar-spa/email-templates",
+      "root": "src/js/templates",
+      "argv": [
+        "bun",
+        "run",
+        "build-emails.ts",
+        "--watch"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/js/templates/package.json:8",
+      "has": "\"dev\": \"bun run build-emails.ts --watch\"",
+      "what": "The `dev` script: renders the email templates once, like `build`.",
+      "in_daodan": "not measured",
+      "note": "`--watch` comes after the file name, so Bun hands it to build-emails.ts, which reads no argument: the script does not stay on watch."
+    },
+    {
+      "kind": "deploys",
+      "unit": "app",
+      "root": "tools/deploy/k8s",
+      "argv": [
+        "python",
+        "deploy.py",
+        "deploy",
+        "-e",
+        "dev",
+        "--env-file",
+        ".env",
+        "--api-image-repo",
+        "gcr.io/my-project/app"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tools/deploy/k8s/deploy.py:418",
+      "has": "python deploy.py deploy -e dev --env-file .env --api-image-repo gcr.io/my-project/app",
+      "what": "Renders the Jinja2 manifests and applies them with kubectl to the namespace litestar-dev: API, queue worker, PostgreSQL, nginx web, services, autoscalers, configuration and secrets, then waits for the rollouts.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "kubectl",
+            "at": "tools/deploy/k8s/deploy.py:42"
+          }
+        ],
+        "env": [
+          {
+            "name": "SECRET_KEY",
+            "at": "tools/deploy/k8s/deploy.py:29"
+          },
+          {
+            "name": "DATABASE_PASSWORD",
+            "at": "tools/deploy/k8s/deploy.py:30"
+          }
+        ],
+        "files": [
+          {
+            "name": ".env",
+            "at": "tools/deploy/k8s/deploy.py:437"
+          }
+        ]
+      },
+      "note": "The images must already be in the registry: nothing in the repository pushes them. Database migrations are not run (deploy.py:458). The first line of the script runs it through `uv run python`."
+    },
+    {
+      "kind": "deploys",
+      "unit": "app",
+      "root": "tools/deploy/k8s",
+      "argv": [
+        "python",
+        "deploy.py",
+        "deploy",
+        "-e",
+        "prod",
+        "--tag",
+        "v1.2.3",
+        "--env-file",
+        ".env",
+        "--api-image-repo",
+        "gcr.io/my-project/app",
+        "--worker-image-repo",
+        "gcr.io/my-project/app-worker"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tools/deploy/k8s/deploy.py:421",
+      "has": "python deploy.py deploy -e prod --tag v1.2.3 --env-file .env",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "kubectl",
+            "at": "tools/deploy/k8s/deploy.py:42"
+          }
+        ],
+        "env": [
+          {
+            "name": "SECRET_KEY",
+            "at": "tools/deploy/k8s/deploy.py:29"
+          },
+          {
+            "name": "DATABASE_PASSWORD",
+            "at": "tools/deploy/k8s/deploy.py:30"
+          }
+        ],
+        "files": [
+          {
+            "name": ".env",
+            "at": "tools/deploy/k8s/deploy.py:437"
+          }
+        ]
+      },
+      "note": "The repository names and the tag are the example of the help text. `--tag` is required for prod (deploy.py:310-312). The images must already be in the registry: nothing in the repository pushes them. Database migrations are not run (deploy.py:458). The first line of the script runs it through `uv run python`.",
+      "what": "Deploys to the production namespace, with an image of its own for the worker; adds the PodDisruptionBudgets.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "app",
+      "root": "tools/deploy/k8s",
+      "argv": [
+        "python",
+        "deploy.py",
+        "deploy",
+        "-e",
+        "prod",
+        "--tag",
+        "v1.2.3",
+        "--env-file",
+        ".env",
+        "--api-image-repo",
+        "gcr.io/my-project/app",
+        "--gcp-service-account",
+        "app-sa@my-project.iam.gserviceaccount.com"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tools/deploy/k8s/deploy.py:426",
+      "has": "python deploy.py deploy -e prod --tag v1.2.3 --env-file .env",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "kubectl",
+            "at": "tools/deploy/k8s/deploy.py:42"
+          }
+        ],
+        "env": [
+          {
+            "name": "SECRET_KEY",
+            "at": "tools/deploy/k8s/deploy.py:29"
+          },
+          {
+            "name": "DATABASE_PASSWORD",
+            "at": "tools/deploy/k8s/deploy.py:30"
+          }
+        ],
+        "files": [
+          {
+            "name": ".env",
+            "at": "tools/deploy/k8s/deploy.py:437"
+          }
+        ]
+      },
+      "note": "The names are the example of the help text. The images must already be in the registry: nothing in the repository pushes them. Database migrations are not run (deploy.py:458). The first line of the script runs it through `uv run python`.",
+      "what": "Deploys to production on GKE and ties the Kubernetes service account to a Google one (Workload Identity).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "app",
+      "root": "tools/deploy/railway",
+      "argv": [
+        "./deploy.sh",
+        "[--detach]",
+        "[--skip-setup]",
+        "[--dedicated-worker]",
+        "[--email]",
+        "[--github-oauth]"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tools/deploy/railway/deploy.sh:7",
+      "has": "./deploy.sh [--detach]",
+      "from_docs": true,
+      "also_in": [
+        "tools/deploy/railway/deploy.sh:31"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "railway",
+            "at": "tools/deploy/railway/deploy.sh:42"
+          },
+          {
+            "name": "openssl",
+            "at": "tools/deploy/railway/deploy.sh:143"
+          }
+        ]
+      },
+      "note": "All the options may be left out. `--skip-setup` only deploys, `--dedicated-worker` adds a worker service, `--email` and `--github-oauth` call env-setup.sh after the deployment.",
+      "what": "Prepares and deploys the application on Railway: login, project, PostgreSQL, service, domain, build settings and variables, then `railway up`.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "app",
+      "root": ".",
+      "argv": [
+        "railway",
+        "up",
+        "--service",
+        "${APP_SERVICE_NAME}",
+        "${up_flags[@]}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tools/deploy/railway/deploy.sh:175",
+      "has": "railway up --service",
+      "what": "Uploads the repository and deploys the application service on Railway, which builds Dockerfile.distroless and runs the database migration before the release.",
+      "in_daodan": "not measured",
+      "shell": true,
+      "inside": "tools/deploy/railway/deploy.sh",
+      "needs": {
+        "tools": [
+          {
+            "name": "railway",
+            "at": "tools/deploy/railway/deploy.sh:42"
+          }
+        ],
+        "env": [
+          {
+            "name": "APP_SERVICE_NAME",
+            "at": "tools/deploy/railway/deploy.sh:19"
+          }
+        ]
+      },
+      "note": "`up_flags` is `--ci` or `--detach`, with a message (deploy.sh:169-171). Runs from the repository root."
+    },
+    {
+      "kind": "deploys",
+      "unit": "app",
+      "root": ".",
+      "argv": [
+        "railway",
+        "up",
+        "--service",
+        "${WORKER_SERVICE_NAME}",
+        "--detach",
+        "-m",
+        "Deploy Queue Worker"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tools/deploy/railway/deploy.sh:179",
+      "has": "railway up --service",
+      "what": "Deploys the separate queue worker service on Railway, built from Dockerfile.worker; only with `--dedicated-worker`.",
+      "in_daodan": "not measured",
+      "shell": true,
+      "inside": "tools/deploy/railway/deploy.sh",
+      "needs": {
+        "tools": [
+          {
+            "name": "railway",
+            "at": "tools/deploy/railway/deploy.sh:42"
+          }
+        ],
+        "env": [
+          {
+            "name": "WORKER_SERVICE_NAME",
+            "at": "tools/deploy/railway/deploy.sh:20"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "app",
+      "root": "tools/deploy/railway",
+      "argv": [
+        "./env-setup.sh",
+        "--email"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tools/deploy/railway/env-setup.sh:5",
+      "has": "./env-setup.sh --email",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "railway",
+            "at": "tools/deploy/railway/env-setup.sh:39"
+          }
+        ]
+      },
+      "what": "Asks for the Resend key and the sender, and saves them as variables of the Railway service.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "app",
+      "root": "tools/deploy/railway",
+      "argv": [
+        "./env-setup.sh",
+        "--github-oauth"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tools/deploy/railway/env-setup.sh:6",
+      "has": "./env-setup.sh --github-oauth",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "railway",
+            "at": "tools/deploy/railway/env-setup.sh:39"
+          }
+        ]
+      },
+      "what": "Shows the callback address and saves the GitHub OAuth client id and secret as variables of the Railway service.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "app",
+      "root": "tools/deploy/railway",
+      "argv": [
+        "./env-setup.sh",
+        "--from-file",
+        ".env.railway"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tools/deploy/railway/env-setup.sh:7",
+      "has": "./env-setup.sh --from-file .env.railway",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "railway",
+            "at": "tools/deploy/railway/env-setup.sh:39"
+          }
+        ]
+      },
+      "also_in": [
+        "tools/deploy/railway/.env.railway.example:2"
+      ],
+      "what": "Loads a file of variables in the Railway service; empty values and those that start with `your-` are skipped (env-setup.sh:52).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "app",
+      "root": "tools/deploy/railway",
+      "argv": [
+        "./env-setup.sh",
+        "--set",
+        "KEY=VALUE"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tools/deploy/railway/env-setup.sh:8",
+      "has": "./env-setup.sh --set KEY=VALUE",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "railway",
+            "at": "tools/deploy/railway/env-setup.sh:39"
+          }
+        ]
+      },
+      "what": "Sets one variable of the Railway service.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "app",
+      "root": ".",
+      "argv": [
+        "make",
+        "lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:171",
+      "has": "lint: ruff type-check slotscheck biome codespell zizmor",
+      "also_in": [
+        "README.md:76",
+        "docs/usage/development.rst:14",
+        "docs/contribution-guide.rst:27"
+      ],
+      "what": "Runs all the linters of the project: ruff, the type checkers, slotscheck, biome, codespell and zizmor.",
+      "in_daodan": "not measured",
+      "note": "Through ruff and biome it also rewrites files."
+    },
+    {
+      "kind": "checks",
+      "unit": "app",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "ruff",
+        "check",
+        "--fix",
+        "src/py/app",
+        "src/py/tests",
+        "tools"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:114",
+      "has": "uv run ruff check --fix src/py/app src/py/tests tools",
+      "what": "Lints the Python code with ruff and corrects what it can; the next line formats it with ruff format (make ruff).",
+      "in_daodan": "not measured",
+      "note": "It rewrites the sources."
+    },
+    {
+      "kind": "checks",
+      "unit": "app",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "--no-sync",
+        "--no-build",
+        "ruff",
+        "check",
+        "src/py/app",
+        "src/py/tests",
+        "tools"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yaml:58",
+      "has": "uv run --no-sync --no-build ruff check src/py/app src/py/tests tools",
+      "what": "Lints the Python code with ruff; the next line checks its format with ruff format --check, without changing it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "app",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "dmypy",
+        "run",
+        "src/py/app",
+        "src/py/tests",
+        "tools"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:133",
+      "has": "uv run dmypy run src/py/app src/py/tests tools",
+      "also_in": [
+        ".github/workflows/ci.yaml:60"
+      ],
+      "what": "Checks the types of the Python code with the mypy daemon (make mypy).",
+      "in_daodan": "not measured",
+      "note": "CI runs mypy without the daemon."
+    },
+    {
+      "kind": "checks",
+      "unit": "app",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "pyright"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:139",
+      "has": "uv run pyright",
+      "also_in": [
+        ".github/workflows/ci.yaml:61"
+      ],
+      "what": "Checks the types of the Python code with pyright (make pyright).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "app",
+      "root": ".",
+      "argv": [
+        "make",
+        "type-check"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:143",
+      "has": "type-check: mypy pyright",
+      "what": "Runs both type checkers, mypy and pyright.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "app",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "slotscheck",
+        "-m",
+        "app"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:154",
+      "has": "uv run slotscheck -m app",
+      "also_in": [
+        ".github/workflows/ci.yaml:62"
+      ],
+      "what": "Checks that the classes of the application declare their __slots__ correctly (make slotscheck).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "app",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "codespell"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:127",
+      "has": "uv run codespell",
+      "also_in": [
+        ".github/workflows/ci.yaml:63"
+      ],
+      "what": "Checks the spelling of the repository with codespell (make codespell).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "app",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "zizmor",
+        ".github/workflows"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:160",
+      "has": "uv run zizmor .github/workflows",
+      "also_in": [
+        ".github/workflows/ci.yaml:66"
+      ],
+      "what": "Checks the security of the GitHub workflows with zizmor (make zizmor).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "app",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "ruff",
+        "check",
+        "--fix",
+        "--unsafe-fixes"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:166",
+      "has": "uv run ruff check --fix --unsafe-fixes",
+      "what": "Corrects the lint errors of the Python code, the less safe corrections included; the next line does the same for the web interface with biome (make fix).",
+      "in_daodan": "not measured",
+      "note": "It rewrites the sources."
+    },
+    {
+      "kind": "checks",
+      "unit": "app",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "pre-commit",
+        "run",
+        "--color=always",
+        "--all-files"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:148",
+      "has": "uv run pre-commit run --color=always --all-files",
+      "also_in": [
+        "CONTRIBUTING.rst:25"
+      ],
+      "what": "Runs on all the files the hooks of .pre-commit-config.yaml: biome, ruff, codespell, sphinx-lint and small checks of the files (make pre-commit).",
+      "in_daodan": "not measured",
+      "note": "Some hooks rewrite the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "app",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "--no-sync",
+        "--no-build",
+        "app",
+        "security",
+        "routes"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yaml:70",
+      "has": "uv run --no-sync --no-build app security routes",
+      "also_in": [
+        "docs/usage/security.rst:48"
+      ],
+      "what": "Audits the security of every route of the application.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "app",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "--no-sync",
+        "--no-build",
+        "app",
+        "mcp",
+        "export-tool-spec",
+        "--strict-bounds"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yaml:71",
+      "has": "uv run --no-sync --no-build app mcp export-tool-spec --strict-bounds",
+      "also_in": [
+        "docs/usage/queues-and-mcp.rst:42"
+      ],
+      "what": "Checks that the descriptions of the MCP tools stay within their size bounds, while it exports them.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "app",
+      "root": ".",
+      "argv": [
+        "make",
+        "clean"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:76",
+      "has": "rm -rf pytest_cache .ruff_cache .hypothesis build/",
+      "what": "Deletes the build output, the caches, the coverage files and the node_modules folders, then the built documentation.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "app",
+      "root": ".",
+      "argv": [
+        "rm",
+        "-rf",
+        ".venv"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:90",
+      "has": "rm -rf .venv",
+      "what": "Deletes the Python virtual environment (make destroy).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "app",
+      "root": ".",
+      "argv": [
+        "rm",
+        "-rf",
+        "docs/_build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:209",
+      "has": "rm -rf docs/_build",
+      "what": "Deletes the built documentation (make docs-clean).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "app",
+      "root": ".",
+      "argv": [
+        "uv",
+        "lock",
+        "--upgrade"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:66",
+      "has": "uv lock --upgrade",
+      "also_in": [
+        "docs/usage/development.rst:11",
+        "Makefile:96"
+      ],
+      "what": "Updates all the Python dependencies in uv.lock; the next lines update the npm packages of the web interface and of the email templates and the versions of the pre-commit hooks (make upgrade).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "app",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "sphinx-build",
+        "-b",
+        "linkcheck",
+        "./docs",
+        "./docs/_build",
+        "-D",
+        "linkcheck_ignore=http://.*,https://.*"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:226",
+      "has": "uv run sphinx-build -b linkcheck ./docs ./docs/_build -D linkcheck_ignore='http://.*','https://.*'",
+      "what": "Runs the link check of the documentation while it skips every http and https address (make docs-linkcheck).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "app",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "sphinx-build",
+        "-b",
+        "linkcheck",
+        "./docs",
+        "./docs/_build",
+        "-D",
+        "linkcheck_anchors=0"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:232",
+      "has": "uv run sphinx-build -b linkcheck ./docs ./docs/_build -D linkcheck_anchors=0",
+      "what": "Checks all the links of the documentation, without their anchors (make docs-linkcheck-full).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "app",
+      "root": ".",
+      "argv": [
+        "docker",
+        "compose",
+        "-f",
+        "$(COMPOSE_INFRA)",
+        "down"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:274",
+      "has": "docker compose -f $(COMPOSE_INFRA) down",
+      "what": "Stops the local PostgreSQL, Mailpit and storage containers (make stop-infra).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "app",
+      "root": ".",
+      "argv": [
+        "docker",
+        "compose",
+        "-f",
+        "$(COMPOSE_INFRA)",
+        "down",
+        "-v",
+        "--remove-orphans"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:280",
+      "has": "docker compose -f $(COMPOSE_INFRA) down -v --remove-orphans",
+      "what": "Stops the local infrastructure and deletes its volumes (make wipe-infra).",
+      "in_daodan": "not measured",
+      "note": "It deletes the data of the local PostgreSQL database and of the storage. The Docker stacks of the application use the same project and the same volume db-data, so their database and, with --remove-orphans, their containers go too."
+    },
+    {
+      "kind": "maintains",
+      "unit": "app",
+      "root": ".",
+      "argv": [
+        "docker",
+        "compose",
+        "-f",
+        "$(COMPOSE_INFRA)",
+        "logs",
+        "-f"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:285",
+      "has": "docker compose -f $(COMPOSE_INFRA) logs -f",
+      "what": "Follows the logs of the local infrastructure (make infra-logs).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "app",
+      "root": ".",
+      "argv": [
+        "open",
+        "http://localhost:18025"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:293",
+      "has": "open http://localhost:18025",
+      "what": "Opens in the browser the page of Mailpit, where the emails of the local application arrive (make mailpit).",
+      "in_daodan": "not measured",
+      "note": "On Linux it uses xdg-open; the local infrastructure must be running."
+    },
+    {
+      "kind": "maintains",
+      "unit": "app",
+      "root": ".",
+      "argv": [
+        "docker",
+        "compose",
+        "-f",
+        "$(COMPOSE_APP)",
+        "down"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:313",
+      "has": "docker compose -f $(COMPOSE_APP) down",
+      "what": "Stops the production Docker stack (make stop-all-docker).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "app",
+      "root": ".",
+      "argv": [
+        "docker",
+        "compose",
+        "-f",
+        "$(COMPOSE_APP)",
+        "down",
+        "-v",
+        "--remove-orphans",
+        "--rmi",
+        "local"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:319",
+      "has": "docker compose -f $(COMPOSE_APP) down -v --remove-orphans --rmi local",
+      "what": "Stops the production Docker stack and deletes its volumes and local images (make wipe-all-docker).",
+      "in_daodan": "not measured",
+      "note": "It deletes the PostgreSQL database of the stack (volume db-data). The files of the local infrastructure and of the development stack are in the same folder, name the same volume and set no project name, so their database is the same one and goes too."
+    },
+    {
+      "kind": "maintains",
+      "unit": "app",
+      "root": ".",
+      "argv": [
+        "docker",
+        "compose",
+        "-f",
+        "$(COMPOSE_APP)",
+        "logs",
+        "-f"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:324",
+      "has": "docker compose -f $(COMPOSE_APP) logs -f",
+      "what": "Follows the logs of the production Docker stack (make docker-logs).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "app",
+      "root": ".",
+      "argv": [
+        "docker",
+        "compose",
+        "-f",
+        "$(COMPOSE_APP)",
+        "-f",
+        "$(COMPOSE_DIR)/docker-compose.override.yml",
+        "down"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:339",
+      "has": "docker compose -f $(COMPOSE_APP) -f $(COMPOSE_DIR)/docker-compose.override.yml down",
+      "what": "Stops the development Docker stack (make stop-all-docker-dev).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "app",
+      "root": ".",
+      "argv": [
+        "docker",
+        "compose",
+        "-f",
+        "$(COMPOSE_APP)",
+        "-f",
+        "$(COMPOSE_DIR)/docker-compose.override.yml",
+        "down",
+        "-v",
+        "--remove-orphans",
+        "--rmi",
+        "local"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:345",
+      "has": "docker compose -f $(COMPOSE_APP) -f $(COMPOSE_DIR)/docker-compose.override.yml down -v --remove-orphans --rmi local",
+      "what": "Stops the development Docker stack and deletes its volumes and local images (make wipe-all-docker-dev).",
+      "in_daodan": "not measured",
+      "note": "It deletes the PostgreSQL database of the stack (volume db-data). The files of the local infrastructure and of the production stack are in the same folder, name the same volume and set no project name, so their database is the same one and goes too."
+    },
+    {
+      "kind": "maintains",
+      "unit": "app",
+      "root": ".",
+      "argv": [
+        "docker",
+        "compose",
+        "-f",
+        "$(COMPOSE_APP)",
+        "-f",
+        "$(COMPOSE_DIR)/docker-compose.override.yml",
+        "logs",
+        "-f"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:350",
+      "has": "docker compose -f $(COMPOSE_APP) -f $(COMPOSE_DIR)/docker-compose.override.yml logs -f",
+      "what": "Follows the logs of the development Docker stack (make docker-dev-logs).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "app",
+      "root": ".",
+      "argv": [
+        "docker",
+        "compose",
+        "-f",
+        "$(COMPOSE_APP)",
+        "-f",
+        "$(COMPOSE_DIR)/docker-compose.override.yml",
+        "exec",
+        "app",
+        "/bin/bash"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:354",
+      "has": "docker compose -f $(COMPOSE_APP) -f $(COMPOSE_DIR)/docker-compose.override.yml exec app /bin/bash",
+      "what": "Opens a shell in the application container of the development stack, sh when bash is missing (make docker-shell).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "app",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "app",
+        "queues",
+        "status"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/usage/queues-and-mcp.rst:14",
+      "has": "uv run app queues status",
+      "from_docs": true,
+      "what": "Shows the status of the background queue workers.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "app",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "app",
+        "queues",
+        "run-maintenance",
+        "--json"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/usage/queues-and-mcp.rst:19",
+      "has": "uv run app queues run-maintenance --json",
+      "from_docs": true,
+      "also_in": [
+        "tools/deploy/k8s/deploy.py:457"
+      ],
+      "what": "Runs once the periodic maintenance of the job queues and prints its result as JSON.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "app",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "app",
+        "database",
+        "make-migrations"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/usage/development.rst:27",
+      "has": "uv run app database make-migrations",
+      "from_docs": true,
+      "what": "Writes a new Alembic migration from the changes of the models.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "app",
+      "root": "tools/deploy/k8s",
+      "argv": [
+        "python",
+        "deploy.py",
+        "delete",
+        "-e",
+        "dev",
+        "--env-file",
+        ".env"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tools/deploy/k8s/deploy.py:431",
+      "has": "python deploy.py delete -e dev --env-file .env",
+      "what": "Deletes from the Kubernetes cluster the resources of the development environment. The namespace and the volume claim of PostgreSQL stay, because the command has neither --delete-namespace nor --delete-pvc.",
+      "in_daodan": "not measured",
+      "note": "The data of the database is kept."
+    },
+    {
+      "kind": "maintains",
+      "unit": "app",
+      "root": "tools/deploy/k8s",
+      "argv": [
+        "python",
+        "deploy.py",
+        "delete",
+        "-e",
+        "prod",
+        "--delete-namespace",
+        "--delete-pvc",
+        "--env-file",
+        ".env"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tools/deploy/k8s/deploy.py:434",
+      "has": "python deploy.py delete -e prod --delete-namespace --delete-pvc --env-file .env",
+      "what": "Deletes from the Kubernetes cluster all the resources of the production environment, its namespace and its volumes included.",
+      "in_daodan": "not measured",
+      "note": "It deletes the data of the volumes."
+    },
+    {
+      "kind": "checks",
+      "unit": "litestar-fullstack-spa",
+      "root": "src/js/web",
+      "argv": [
+        "biome",
+        "check",
+        "--write",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/js/web/package.json:9",
+      "has": "biome check --write .",
+      "also_in": [
+        "Makefile:121",
+        "Makefile:167"
+      ],
+      "what": "Lints and formats the web interface with Biome and applies its corrections.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "litestar-fullstack-spa",
+      "root": "src/js/web",
+      "argv": [
+        "biome",
+        "check",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/js/web/package.json:10",
+      "has": "biome check .",
+      "also_in": [
+        ".github/workflows/ci.yaml:115"
+      ],
+      "what": "Checks the lint rules and the format of the web interface with Biome without changing it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "litestar-fullstack-spa",
+      "root": "src/js/web",
+      "argv": [
+        "biome",
+        "format",
+        "--write",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/js/web/package.json:11",
+      "has": "biome format --write .",
+      "what": "Formats the web interface with Biome.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
     }
   ],
   "environment": [
@@ -2374,7 +3927,8 @@
       ],
       "read_in": [
         "src/py/app/lib/settings.py:572",
-        "tools/deploy/k8s/deploy.py:336"
+        "tools/deploy/k8s/deploy.py:336",
+        "tools/deploy/k8s/deploy.py:615"
       ],
       "required": false,
       "default_in": "src/py/app/lib/settings.py:572",
@@ -2391,12 +3945,12 @@
         },
         {
           "where": "env file",
-          "at": "src/py/tests/.env.testing",
+          "at": "src/py/tests/.env.testing:1",
           "how": "literal"
         },
         {
           "where": "env file",
-          "at": "tools/deploy/docker/.env.docker",
+          "at": "tools/deploy/docker/.env.docker:2",
           "how": "literal"
         },
         {
@@ -2408,6 +3962,16 @@
           "where": "script",
           "at": "tools/deploy/railway/deploy.sh:144",
           "how": "reference"
+        },
+        {
+          "where": "test",
+          "at": "src/py/tests/conftest.py:12",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "tools/deploy/railway/deploy.sh:157",
+          "how": "variable"
         }
       ],
       "what": "Master secret used to derive HKDF subkeys for sessions, CSRF, MFA, OAuth, passkeys, and API keys; defaults to random bytes per process."
@@ -2425,10 +3989,7 @@
         "debug",
         "release"
       ],
-      "read_in": [
-        "src/py/app/lib/settings.py:96",
-        "src/py/tests/conftest.py:137"
-      ],
+      "read_in": "src/py/app/lib/settings.py:96",
       "required": false,
       "default_in": "src/py/app/lib/settings.py:96",
       "set_in": [
@@ -2444,13 +4005,13 @@
         },
         {
           "where": "env file",
-          "at": "src/py/tests/.env.testing",
+          "at": "src/py/tests/.env.testing:2",
           "how": "literal"
         },
         {
           "where": "env file",
-          "at": "tools/deploy/docker/.env.docker",
-          "how": "literal"
+          "at": "tools/deploy/docker/.env.docker:22",
+          "how": "reference"
         },
         {
           "where": "deployment",
@@ -2460,6 +4021,16 @@
         {
           "where": "script",
           "at": "tools/deploy/railway/deploy.sh:136",
+          "how": "reference"
+        },
+        {
+          "where": "test",
+          "at": "src/py/tests/conftest.py:137",
+          "how": "variable"
+        },
+        {
+          "where": "script",
+          "at": "tools/deploy/railway/deploy.sh:163",
           "how": "reference"
         }
       ],
@@ -2473,7 +4044,8 @@
       ],
       "used_for": [
         "starts",
-        "tests"
+        "tests",
+        "release"
       ],
       "read_in": "src/py/app/lib/settings.py:88",
       "required": false,
@@ -2486,17 +4058,32 @@
         },
         {
           "where": "env file",
-          "at": "src/py/tests/.env.testing",
+          "at": "src/py/tests/.env.testing:3",
           "how": "literal"
         },
         {
           "where": "env file",
-          "at": "tools/deploy/docker/.env.docker",
+          "at": "tools/deploy/docker/.env.docker:11",
           "how": "literal"
         },
         {
           "where": "deployment",
           "at": "tools/deploy/k8s/templates/configmap.yaml.j2:27",
+          "how": "literal"
+        },
+        {
+          "where": "test",
+          "at": "src/py/tests/conftest.py:13",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "tools/deploy/railway/deploy.sh:130",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "tools/deploy/railway/deploy.sh:159",
           "how": "literal"
         }
       ],
@@ -2523,12 +4110,17 @@
         },
         {
           "where": "env file",
-          "at": "src/py/tests/.env.testing",
+          "at": "src/py/tests/.env.testing:4",
           "how": "literal"
         },
         {
           "where": "env file",
-          "at": "tools/deploy/docker/.env.docker",
+          "at": "tools/deploy/docker/.env.docker:12",
+          "how": "literal"
+        },
+        {
+          "where": "test",
+          "at": "src/py/tests/conftest.py:14",
           "how": "literal"
         }
       ],
@@ -2555,12 +4147,22 @@
         },
         {
           "where": "env file",
-          "at": "tools/deploy/docker/.env.docker",
+          "at": "tools/deploy/docker/.env.docker:13",
           "how": "literal"
         },
         {
           "where": "dockerfile",
           "at": "tools/deploy/docker/Dockerfile:40",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "tools/deploy/docker/Dockerfile.distroless:37",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "tools/deploy/docker/Dockerfile.worker:50",
           "how": "literal"
         }
       ],
@@ -2573,7 +4175,8 @@
         "app"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "release"
       ],
       "read_in": "src/py/app/lib/settings.py:91",
       "required": false,
@@ -2591,7 +4194,7 @@
         },
         {
           "where": "env file",
-          "at": "tools/deploy/docker/.env.docker",
+          "at": "tools/deploy/docker/.env.docker:14",
           "how": "literal"
         },
         {
@@ -2609,7 +4212,8 @@
         "app"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "release"
       ],
       "read_in": "src/py/app/lib/settings.py:92",
       "required": false,
@@ -2627,7 +4231,7 @@
         },
         {
           "where": "env file",
-          "at": "tools/deploy/docker/.env.docker",
+          "at": "tools/deploy/docker/.env.docker:15",
           "how": "literal"
         },
         {
@@ -2645,7 +4249,8 @@
         "app"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "release"
       ],
       "read_in": "src/py/app/lib/settings.py:93",
       "required": false,
@@ -2663,7 +4268,7 @@
         },
         {
           "where": "env file",
-          "at": "tools/deploy/docker/.env.docker",
+          "at": "tools/deploy/docker/.env.docker:16",
           "how": "literal"
         }
       ],
@@ -2770,9 +4375,12 @@
         "starts",
         "release"
       ],
-      "read_in": "tools/deploy/k8s/templates/configmap.yaml.j2:24",
+      "read_in": [
+        ".env.local.example:21",
+        "tools/deploy/docker/.env.docker:22"
+      ],
       "required": false,
-      "default_in": "tools/deploy/k8s/templates/configmap.yaml.j2:24",
+      "default_in": null,
       "set_in": [
         {
           "where": "template",
@@ -2781,7 +4389,7 @@
         },
         {
           "where": "env file",
-          "at": "tools/deploy/docker/.env.docker",
+          "at": "tools/deploy/docker/.env.docker:17",
           "how": "literal"
         },
         {
@@ -2790,19 +4398,28 @@
           "how": "literal"
         }
       ],
-      "what": "Database username used in template interpolation and Kubernetes ConfigMap."
+      "what": "Name of the database user, put together with the other parts in DATABASE_URL by the example file. The application itself reads only DATABASE_URL; the Kubernetes ConfigMap also sets it, for nobody."
     },
     {
       "name": "DATABASE_PASSWORD",
       "secret": true,
-      "units": [],
+      "units": [
+        "app"
+      ],
       "used_for": [
         "starts",
         "release"
       ],
-      "read_in": "tools/deploy/k8s/deploy.py:337",
+      "read_in": [
+        ".env.local.example:21",
+        "tools/deploy/docker/.env.docker:22",
+        "tools/deploy/k8s/deploy.py:337",
+        "tools/deploy/k8s/deploy.py:340",
+        "tools/deploy/k8s/deploy.py:614",
+        "tools/deploy/k8s/templates/db-statefulset.yaml.j2:46"
+      ],
       "required": false,
-      "default_in": null,
+      "default_in": "tools/deploy/k8s/deploy.py:614",
       "set_in": [
         {
           "where": "template",
@@ -2811,7 +4428,7 @@
         },
         {
           "where": "env file",
-          "at": "tools/deploy/docker/.env.docker",
+          "at": "tools/deploy/docker/.env.docker:18",
           "how": "literal"
         },
         {
@@ -2820,7 +4437,7 @@
           "how": "secret"
         }
       ],
-      "what": "Database password used in .env URL interpolation and Kubernetes Secret generation."
+      "what": "Database password: put in DATABASE_URL by the example file, required by the Kubernetes tool, and given to the PostgreSQL container of the cluster. The fallback at line 614 applies only to deletion."
     },
     {
       "name": "DATABASE_HOST",
@@ -2830,9 +4447,12 @@
         "starts",
         "release"
       ],
-      "read_in": ".env.local.example:21",
+      "read_in": [
+        ".env.local.example:21",
+        "tools/deploy/docker/.env.docker:22"
+      ],
       "required": false,
-      "default_in": "tools/deploy/k8s/templates/configmap.yaml.j2:21",
+      "default_in": null,
       "set_in": [
         {
           "where": "template",
@@ -2841,7 +4461,7 @@
         },
         {
           "where": "env file",
-          "at": "tools/deploy/docker/.env.docker",
+          "at": "tools/deploy/docker/.env.docker:19",
           "how": "literal"
         },
         {
@@ -2860,9 +4480,12 @@
         "starts",
         "release"
       ],
-      "read_in": ".env.local.example:21",
+      "read_in": [
+        ".env.local.example:21",
+        "tools/deploy/docker/.env.docker:22"
+      ],
       "required": false,
-      "default_in": "tools/deploy/k8s/templates/configmap.yaml.j2:22",
+      "default_in": null,
       "set_in": [
         {
           "where": "template",
@@ -2871,7 +4494,7 @@
         },
         {
           "where": "env file",
-          "at": "tools/deploy/docker/.env.docker",
+          "at": "tools/deploy/docker/.env.docker:20",
           "how": "literal"
         },
         {
@@ -2889,7 +4512,10 @@
       "used_for": [
         "starts"
       ],
-      "read_in": ".env.local.example:21",
+      "read_in": [
+        ".env.local.example:21",
+        "tools/deploy/docker/.env.docker:22"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2900,7 +4526,7 @@
         },
         {
           "where": "env file",
-          "at": "tools/deploy/docker/.env.docker",
+          "at": "tools/deploy/docker/.env.docker:21",
           "how": "literal"
         }
       ],
@@ -2912,11 +4538,12 @@
       "units": [],
       "used_for": [
         "starts",
-        "prepares"
+        "prepares",
+        "release"
       ],
-      "read_in": "tools/deploy/docker/docker-compose.yml:9",
+      "read_in": null,
       "required": false,
-      "default_in": "tools/deploy/docker/docker-compose.yml:9",
+      "default_in": null,
       "set_in": [
         {
           "where": "compose",
@@ -2927,6 +4554,11 @@
           "where": "compose",
           "at": "tools/deploy/docker/docker-compose.infra.yml:9",
           "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "tools/deploy/k8s/templates/db-statefulset.yaml.j2:40",
+          "how": "variable"
         }
       ],
       "what": "PostgreSQL container superuser name."
@@ -2937,11 +4569,12 @@
       "units": [],
       "used_for": [
         "starts",
-        "prepares"
+        "prepares",
+        "release"
       ],
-      "read_in": "tools/deploy/docker/docker-compose.yml:8",
+      "read_in": null,
       "required": false,
-      "default_in": "tools/deploy/docker/docker-compose.yml:8",
+      "default_in": null,
       "set_in": [
         {
           "where": "compose",
@@ -2952,6 +4585,11 @@
           "where": "compose",
           "at": "tools/deploy/docker/docker-compose.infra.yml:8",
           "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "tools/deploy/k8s/templates/db-statefulset.yaml.j2:42",
+          "how": "secret"
         }
       ],
       "what": "PostgreSQL container password."
@@ -2962,11 +4600,12 @@
       "units": [],
       "used_for": [
         "starts",
-        "prepares"
+        "prepares",
+        "release"
       ],
-      "read_in": "tools/deploy/docker/docker-compose.yml:10",
+      "read_in": null,
       "required": false,
-      "default_in": "tools/deploy/docker/docker-compose.yml:10",
+      "default_in": null,
       "set_in": [
         {
           "where": "compose",
@@ -2977,6 +4616,11 @@
           "where": "compose",
           "at": "tools/deploy/docker/docker-compose.infra.yml:10",
           "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "tools/deploy/k8s/templates/db-statefulset.yaml.j2:38",
+          "how": "variable"
         }
       ],
       "what": "PostgreSQL container initial database name."
@@ -2989,7 +4633,8 @@
       ],
       "used_for": [
         "starts",
-        "tests"
+        "tests",
+        "release"
       ],
       "read_in": "src/py/app/lib/settings.py:168",
       "required": false,
@@ -3007,12 +4652,12 @@
         },
         {
           "where": "env file",
-          "at": "src/py/tests/.env.testing",
+          "at": "src/py/tests/.env.testing:8",
           "how": "literal"
         },
         {
           "where": "env file",
-          "at": "tools/deploy/docker/.env.docker",
+          "at": "tools/deploy/docker/.env.docker:27",
           "how": "literal"
         },
         {
@@ -3023,6 +4668,26 @@
         {
           "where": "deployment",
           "at": "tools/deploy/k8s/templates/configmap.yaml.j2:32",
+          "how": "literal"
+        },
+        {
+          "where": "test",
+          "at": "src/py/tests/conftest.py:18",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "tools/deploy/railway/deploy.sh:132",
+          "how": "variable"
+        },
+        {
+          "where": "script",
+          "at": "tools/deploy/railway/deploy.sh:161",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "tools/deploy/k8s/templates/worker-deployment.yaml.j2:42",
           "how": "literal"
         }
       ],
@@ -3051,7 +4716,8 @@
       ],
       "used_for": [
         "starts",
-        "tests"
+        "tests",
+        "release"
       ],
       "read_in": "src/py/app/lib/settings.py:170",
       "required": false,
@@ -3069,17 +4735,22 @@
         },
         {
           "where": "env file",
-          "at": "src/py/tests/.env.testing",
+          "at": "src/py/tests/.env.testing:6",
           "how": "literal"
         },
         {
           "where": "env file",
-          "at": "tools/deploy/docker/.env.docker",
+          "at": "tools/deploy/docker/.env.docker:25",
           "how": "literal"
         },
         {
           "where": "deployment",
           "at": "tools/deploy/k8s/templates/configmap.yaml.j2:30",
+          "how": "literal"
+        },
+        {
+          "where": "test",
+          "at": "src/py/tests/conftest.py:16",
           "how": "literal"
         }
       ],
@@ -3108,7 +4779,8 @@
       ],
       "used_for": [
         "starts",
-        "tests"
+        "tests",
+        "release"
       ],
       "read_in": "src/py/app/lib/settings.py:172",
       "required": false,
@@ -3121,18 +4793,28 @@
         },
         {
           "where": "env file",
-          "at": "src/py/tests/.env.testing",
+          "at": "src/py/tests/.env.testing:7",
           "how": "literal"
         },
         {
           "where": "env file",
-          "at": "tools/deploy/docker/.env.docker",
+          "at": "tools/deploy/docker/.env.docker:26",
           "how": "literal"
         },
         {
           "where": "deployment",
           "at": "tools/deploy/k8s/templates/configmap.yaml.j2:31",
           "how": "literal"
+        },
+        {
+          "where": "test",
+          "at": "src/py/tests/conftest.py:17",
+          "how": "literal"
+        },
+        {
+          "at": "src/py/tests/unit/test_core_foundation.py:235",
+          "where": "test",
+          "how": "empty"
         }
       ],
       "what": "Polling interval in seconds for the PostgreSQL queue worker."
@@ -3205,6 +4887,11 @@
           "where": "script",
           "at": "tools/deploy/railway/deploy.sh:133",
           "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "tools/deploy/railway/deploy.sh:162",
+          "how": "literal"
         }
       ],
       "what": "Retention window in seconds before maintenance prunes completed or failed queue tasks."
@@ -3264,12 +4951,22 @@
         },
         {
           "where": "env file",
-          "at": "src/py/tests/.env.testing",
+          "at": "src/py/tests/.env.testing:5",
           "how": "literal"
         },
         {
           "where": "deployment",
           "at": "tools/deploy/k8s/templates/configmap.yaml.j2:35",
+          "how": "literal"
+        },
+        {
+          "where": "test",
+          "at": "src/py/tests/conftest.py:15",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "tools/deploy/railway/deploy.sh:128",
           "how": "literal"
         }
       ],
@@ -3368,6 +5065,11 @@
           "where": "template",
           "at": "tools/deploy/railway/.env.railway.example:16",
           "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "tools/deploy/k8s/templates/configmap.yaml.j2:37",
+          "how": "variable"
         }
       ],
       "what": "Requires email verification before newly registered accounts can sign in."
@@ -3388,7 +5090,12 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "src/py/tests/.env.testing",
+          "at": "src/py/tests/.env.testing:13",
+          "how": "literal"
+        },
+        {
+          "where": "test",
+          "at": "src/py/tests/conftest.py:23",
           "how": "literal"
         }
       ],
@@ -3451,7 +5158,13 @@
       "read_in": "src/py/app/lib/settings.py:383",
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "src/py/tests/unit/test_core_foundation.py:234",
+          "where": "test",
+          "how": "empty"
+        }
+      ],
       "what": "Optional list of allowed Origin headers for MCP requests."
     },
     {
@@ -3484,12 +5197,12 @@
         },
         {
           "where": "env file",
-          "at": "src/py/tests/.env.testing",
+          "at": "src/py/tests/.env.testing:10",
           "how": "literal"
         },
         {
           "where": "env file",
-          "at": "tools/deploy/docker/.env.docker",
+          "at": "tools/deploy/docker/.env.docker:29",
           "how": "literal"
         },
         {
@@ -3505,6 +5218,16 @@
         {
           "where": "deployment",
           "at": "tools/deploy/k8s/templates/configmap.yaml.j2:40",
+          "how": "literal"
+        },
+        {
+          "where": "test",
+          "at": "src/py/tests/conftest.py:20",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "tools/deploy/railway/deploy.sh:127",
           "how": "literal"
         }
       ],
@@ -3522,11 +5245,10 @@
         "tests"
       ],
       "read_in": [
-        ".env.local.example:30",
-        "tools/deploy/docker/docker-compose.override.yml:22"
+        "src/py/app/lib/settings.py:440"
       ],
       "required": false,
-      "default_in": ".env.local.example:30",
+      "default_in": null,
       "set_in": [
         {
           "where": "template",
@@ -3535,17 +5257,22 @@
         },
         {
           "where": "env file",
-          "at": "src/py/tests/.env.testing",
+          "at": "src/py/tests/.env.testing:9",
           "how": "literal"
         },
         {
           "where": "env file",
-          "at": "tools/deploy/docker/.env.docker",
+          "at": "tools/deploy/docker/.env.docker:30",
           "how": "literal"
         },
         {
           "where": "compose",
           "at": "tools/deploy/docker/docker-compose.override.yml:22",
+          "how": "literal"
+        },
+        {
+          "where": "test",
+          "at": "src/py/tests/conftest.py:19",
           "how": "literal"
         }
       ],
@@ -3632,6 +5359,26 @@
           "where": "dockerfile",
           "at": "tools/deploy/docker/Dockerfile.worker:132",
           "how": "reference"
+        },
+        {
+          "where": "dockerfile",
+          "at": "tools/deploy/docker/Dockerfile:87",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "tools/deploy/docker/Dockerfile.dev:11",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "tools/deploy/docker/Dockerfile.distroless:119",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "tools/deploy/docker/Dockerfile.worker:123",
+          "how": "literal"
         }
       ],
       "what": "ASGI application factory path loaded by Litestar CLI (app.server.asgi:create_app)."
@@ -3657,7 +5404,7 @@
         },
         {
           "where": "env file",
-          "at": "tools/deploy/docker/.env.docker",
+          "at": "tools/deploy/docker/.env.docker:4",
           "how": "literal"
         },
         {
@@ -3666,7 +5413,7 @@
           "how": "literal"
         }
       ],
-      "what": "Network host address bound by the Granian ASGI server."
+      "what": "Address the server listens on. The settings load it but no code of the application uses the field: the Litestar command line, a library, looks for a variable of this name."
     },
     {
       "name": "LITESTAR_PORT",
@@ -3694,7 +5441,7 @@
         },
         {
           "where": "env file",
-          "at": "tools/deploy/docker/.env.docker",
+          "at": "tools/deploy/docker/.env.docker:5",
           "how": "literal"
         },
         {
@@ -3708,7 +5455,7 @@
           "how": "literal"
         }
       ],
-      "what": "TCP port bound by the Granian ASGI server (default 8000)."
+      "what": "Port the server listens on (8000 by default). The settings load it but no code of the application uses the field: the Litestar command line, a library, looks for a variable of this name."
     },
     {
       "name": "LITESTAR_KEEPALIVE",
@@ -3723,7 +5470,7 @@
       "required": false,
       "default_in": "src/py/app/lib/settings.py:476",
       "set_in": [],
-      "what": "HTTP keep-alive timeout in seconds."
+      "what": "Seconds an idle HTTP connection stays open. The settings load it in a field that nothing else in the source uses."
     },
     {
       "name": "LITESTAR_RELOAD",
@@ -3738,7 +5485,7 @@
       "required": false,
       "default_in": "src/py/app/lib/settings.py:477",
       "set_in": [],
-      "what": "Enables automatic ASGI server reload on file changes."
+      "what": "Restarts the server when a file changes. The settings load it but no code of the application uses the field: the Litestar command line, a library, looks for a variable of this name."
     },
     {
       "name": "LITESTAR_RELOAD_DIRS",
@@ -3753,7 +5500,7 @@
       "required": false,
       "default_in": "src/py/app/lib/settings.py:478",
       "set_in": [],
-      "what": "Directories watched when LITESTAR_RELOAD is enabled."
+      "what": "Folders watched when LITESTAR_RELOAD is on. The settings load it but no code of the application uses the field: the Litestar command line, a library, looks for a variable of this name."
     },
     {
       "name": "LITESTAR_TRUSTED_PROXIES",
@@ -3776,13 +5523,28 @@
         },
         {
           "where": "env file",
-          "at": "tools/deploy/docker/.env.docker",
+          "at": "tools/deploy/docker/.env.docker:7",
           "how": "literal"
         },
         {
           "where": "deployment",
           "at": "tools/deploy/k8s/templates/configmap.yaml.j2:18",
           "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "tools/deploy/railway/deploy.sh:129",
+          "how": "literal"
+        },
+        {
+          "where": "template",
+          "at": ".env.local.example:36",
+          "how": "literal"
+        },
+        {
+          "at": "src/py/tests/unit/test_core_foundation.py:233",
+          "where": "test",
+          "how": "empty"
         }
       ],
       "what": "Trusted reverse-proxy CIDRs or '*' for private networks when parsing X-Forwarded-* headers."
@@ -3813,8 +5575,13 @@
         },
         {
           "where": "env file",
-          "at": "tools/deploy/docker/.env.docker",
-          "how": "literal"
+          "at": "tools/deploy/docker/.env.docker:6",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "tools/deploy/railway/deploy.sh:137",
+          "how": "reference"
         }
       ],
       "what": "Public base URL used for email links, passkey RP ID inference, and OAuth callbacks."
@@ -3846,17 +5613,32 @@
         },
         {
           "where": "env file",
-          "at": "src/py/tests/.env.testing",
+          "at": "src/py/tests/.env.testing:12",
           "how": "literal"
         },
         {
           "where": "env file",
-          "at": "tools/deploy/docker/.env.docker",
+          "at": "tools/deploy/docker/.env.docker:3",
           "how": "literal"
         },
         {
           "where": "deployment",
           "at": "tools/deploy/k8s/templates/configmap.yaml.j2:12",
+          "how": "literal"
+        },
+        {
+          "where": "test",
+          "at": "src/py/tests/conftest.py:22",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "tools/deploy/railway/deploy.sh:126",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "tools/deploy/railway/deploy.sh:158",
           "how": "literal"
         }
       ],
@@ -3888,13 +5670,18 @@
         },
         {
           "where": "env file",
-          "at": "tools/deploy/docker/.env.docker",
+          "at": "tools/deploy/docker/.env.docker:31",
           "how": "literal"
         },
         {
           "where": "deployment",
           "at": "tools/deploy/k8s/templates/configmap.yaml.j2:36",
           "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "tools/deploy/railway/deploy.sh:138",
+          "how": "reference"
         }
       ],
       "what": "Allowed CORS and WebSocket origin list."
@@ -3912,7 +5699,7 @@
       "required": false,
       "default_in": "src/py/app/lib/settings.py:576",
       "set_in": [],
-      "what": "Filesystem path to static web assets."
+      "what": "Folder of the built web files, loaded in a settings field that nothing else in the source uses."
     },
     {
       "name": "STATIC_URL",
@@ -3927,7 +5714,7 @@
       "required": false,
       "default_in": "src/py/app/lib/settings.py:577",
       "set_in": [],
-      "what": "URL path serving static web assets."
+      "what": "Address prefix of the static files, loaded in a settings field that nothing else in the source uses."
     },
     {
       "name": "GITHUB_OAUTH2_CLIENT_ID",
@@ -3939,7 +5726,10 @@
         "starts",
         "release"
       ],
-      "read_in": "src/py/app/lib/settings.py:581",
+      "read_in": [
+        "src/py/app/lib/settings.py:581",
+        "tools/deploy/railway/env-setup.sh:85"
+      ],
       "required": false,
       "feature": "GitHub OAuth sign-in",
       "default_in": "src/py/app/lib/settings.py:581",
@@ -3958,6 +5748,11 @@
           "where": "deployment",
           "at": "tools/deploy/k8s/templates/secrets.yaml.j2:28",
           "how": "secret"
+        },
+        {
+          "where": "script",
+          "at": "tools/deploy/railway/env-setup.sh:97",
+          "how": "variable"
         }
       ],
       "what": "GitHub OAuth2 application client ID."
@@ -3972,7 +5767,10 @@
         "starts",
         "release"
       ],
-      "read_in": "src/py/app/lib/settings.py:582",
+      "read_in": [
+        "src/py/app/lib/settings.py:582",
+        "tools/deploy/railway/env-setup.sh:86"
+      ],
       "required": false,
       "feature": "GitHub OAuth sign-in",
       "default_in": "src/py/app/lib/settings.py:582",
@@ -3991,6 +5789,11 @@
           "where": "deployment",
           "at": "tools/deploy/k8s/templates/secrets.yaml.j2:29",
           "how": "secret"
+        },
+        {
+          "where": "script",
+          "at": "tools/deploy/railway/env-setup.sh:98",
+          "how": "variable"
         }
       ],
       "what": "GitHub OAuth2 application client secret."
@@ -4008,7 +5811,7 @@
       "required": false,
       "default_in": "src/py/app/lib/settings.py:583",
       "set_in": [],
-      "what": "Optional secrets configuration identifier."
+      "what": "Loaded in a settings field that nothing else in the source uses."
     },
     {
       "name": "EMAIL_BACKEND",
@@ -4037,12 +5840,27 @@
         },
         {
           "where": "env file",
-          "at": "src/py/tests/.env.testing",
+          "at": "src/py/tests/.env.testing:11",
           "how": "literal"
         },
         {
           "where": "deployment",
           "at": "tools/deploy/k8s/templates/configmap.yaml.j2:43",
+          "how": "literal"
+        },
+        {
+          "where": "test",
+          "at": "src/py/tests/conftest.py:21",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "tools/deploy/railway/env-setup.sh:68",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "tools/deploy/railway/deploy.sh:144",
           "how": "literal"
         }
       ],
@@ -4070,7 +5888,12 @@
         {
           "where": "deployment",
           "at": "tools/deploy/k8s/templates/configmap.yaml.j2:44",
-          "how": "literal"
+          "how": "variable"
+        },
+        {
+          "where": "script",
+          "at": "tools/deploy/railway/env-setup.sh:69",
+          "how": "variable"
         }
       ],
       "what": "Sender email address for outgoing transactional messages."
@@ -4097,6 +5920,16 @@
         {
           "where": "deployment",
           "at": "tools/deploy/k8s/templates/configmap.yaml.j2:45",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "tools/deploy/railway/env-setup.sh:70",
+          "how": "variable"
+        },
+        {
+          "where": "template",
+          "at": "tools/deploy/railway/.env.railway.example:35",
           "how": "literal"
         }
       ],
@@ -4277,6 +6110,11 @@
           "where": "deployment",
           "at": "tools/deploy/k8s/templates/secrets.yaml.j2:23",
           "how": "secret"
+        },
+        {
+          "where": "script",
+          "at": "tools/deploy/railway/env-setup.sh:71",
+          "how": "variable"
         }
       ],
       "what": "API key for Resend transactional email delivery."
@@ -4313,7 +6151,10 @@
         "starts",
         "prepares"
       ],
-      "read_in": "src/py/app/lib/settings.py:548",
+      "read_in": [
+        "src/py/app/lib/settings.py:548",
+        "tools/deploy/docker/docker-compose.infra.yml:90"
+      ],
       "required": false,
       "feature": "profile avatar uploads",
       "default_in": "src/py/app/lib/settings.py:548",
@@ -4341,7 +6182,10 @@
         "starts",
         "prepares"
       ],
-      "read_in": "src/py/app/lib/settings.py:549",
+      "read_in": [
+        "src/py/app/lib/settings.py:549",
+        "tools/deploy/docker/docker-compose.infra.yml:90"
+      ],
       "required": false,
       "feature": "profile avatar uploads",
       "default_in": "src/py/app/lib/settings.py:549",
@@ -4369,7 +6213,11 @@
         "starts",
         "prepares"
       ],
-      "read_in": "src/py/app/lib/settings.py:550",
+      "read_in": [
+        "src/py/app/lib/settings.py:550",
+        "tools/deploy/docker/docker-compose.infra.yml:91",
+        "tools/deploy/docker/docker-compose.infra.yml:93"
+      ],
       "required": false,
       "feature": "profile avatar uploads",
       "default_in": "src/py/app/lib/settings.py:550",
@@ -4427,6 +6275,11 @@
           "where": "template",
           "at": ".env.local.example:65",
           "how": "literal"
+        },
+        {
+          "at": "src/py/tests/unit/lib/test_settings.py:75",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Allows plaintext HTTP connections to S3 endpoints such as local RustFS."
@@ -4449,6 +6302,11 @@
           "where": "template",
           "at": ".env.local.example:66",
           "how": "literal"
+        },
+        {
+          "at": "src/py/tests/unit/lib/test_settings.py:74",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Switches S3 requests to virtual-hosted-style bucket subdomains."
@@ -4460,9 +6318,9 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "tools/deploy/docker/docker-compose.infra.yml:54",
+      "read_in": null,
       "required": false,
-      "default_in": "tools/deploy/docker/docker-compose.infra.yml:54",
+      "default_in": null,
       "set_in": [
         {
           "where": "compose",
@@ -4479,9 +6337,9 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "tools/deploy/docker/docker-compose.infra.yml:55",
+      "read_in": null,
       "required": false,
-      "default_in": "tools/deploy/docker/docker-compose.infra.yml:55",
+      "default_in": null,
       "set_in": [
         {
           "where": "compose",
@@ -4517,8 +6375,13 @@
         },
         {
           "where": "env file",
-          "at": "tools/deploy/docker/.env.docker",
+          "at": "tools/deploy/docker/.env.docker:9",
           "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "tools/deploy/k8s/templates/configmap.yaml.j2:13",
+          "how": "variable"
         }
       ],
       "what": "Root Python logging level (numeric, default 30 WARNING)."
@@ -4535,7 +6398,13 @@
       "read_in": "src/py/app/lib/settings.py:631",
       "required": false,
       "default_in": "src/py/app/lib/settings.py:632",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "src/py/tests/unit/test_core_foundation.py:243",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Request fields captured by Litestar logging middleware."
     },
     {
@@ -4550,7 +6419,13 @@
       "read_in": "src/py/app/lib/settings.py:638",
       "required": false,
       "default_in": "src/py/app/lib/settings.py:639",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "src/py/tests/unit/test_core_foundation.py:244",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Response fields captured by Litestar logging middleware."
     },
     {
@@ -4586,6 +6461,21 @@
           "where": "template",
           "at": "tools/deploy/railway/.env.railway.example:45",
           "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "tools/deploy/railway/deploy.sh:131",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "tools/deploy/railway/deploy.sh:160",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "tools/deploy/k8s/templates/configmap.yaml.j2:48",
+          "how": "variable"
         }
       ],
       "what": "Log level for SQLAlchemy engine and pool loggers."
@@ -4631,7 +6521,7 @@
         "tests",
         "builds"
       ],
-      "read_in": ".github/workflows/ci.yaml:19",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4655,9 +6545,9 @@
       "used_for": [
         "release"
       ],
-      "read_in": "tools/deploy/railway/.env.railway.example:9",
+      "read_in": null,
       "required": false,
-      "default_in": "tools/deploy/railway/.env.railway.example:9",
+      "default_in": null,
       "set_in": [
         {
           "where": "template",
@@ -4670,14 +6560,14 @@
           "how": "literal"
         }
       ],
-      "what": "Port variable configured on Railway services (8000)."
+      "what": "Port variable configured on Railway services (8000), for the Railway platform; nothing in the repository reads it, the application takes its port from LITESTAR_PORT."
     },
     {
       "name": "GITHUB_TOKEN",
       "secret": true,
       "units": [],
       "used_for": [
-        "release"
+        "checks"
       ],
       "read_in": ".github/workflows/pr-title.yaml:22",
       "required": false,
@@ -4689,7 +6579,1014 @@
           "how": "secret"
         }
       ],
-      "what": "GitHub Actions token used by action-semantic-pull-request."
+      "what": "Token of the run, with which the pull request title check reads the pull request. It publishes nothing."
+    },
+    {
+      "name": "LITESTAR_APP_NAME",
+      "secret": false,
+      "units": [
+        "app"
+      ],
+      "used_for": [
+        "starts",
+        "prepares"
+      ],
+      "read_in": "src/py/app/__main__.py:26",
+      "required": false,
+      "default_in": "src/py/app/__main__.py:26",
+      "set_in": [],
+      "what": "Name the Litestar command line shows. The entry point sets it from the settings when it is missing."
+    },
+    {
+      "name": "APP_NAME",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "tools/deploy/k8s/templates/configmap.yaml.j2:11",
+          "how": "literal"
+        },
+        {
+          "where": "template",
+          "at": "tools/deploy/railway/.env.railway.example:6",
+          "how": "literal"
+        }
+      ],
+      "what": "Set in the Kubernetes ConfigMap and in the Railway template, but nothing in the repository reads it: the name is a constant of the settings."
+    },
+    {
+      "name": "DATABASE_NAME",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "tools/deploy/k8s/templates/configmap.yaml.j2:23",
+          "how": "variable"
+        }
+      ],
+      "what": "Set in the Kubernetes ConfigMap, but nothing in the repository reads it: the application takes the name from DATABASE_URL."
+    },
+    {
+      "name": "PGDATA",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "tools/deploy/k8s/templates/db-statefulset.yaml.j2:47",
+          "how": "literal"
+        }
+      ],
+      "what": "Data folder of the PostgreSQL container in the cluster."
+    },
+    {
+      "name": "APP_SERVICE_NAME",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        "tools/deploy/railway/deploy.sh:19",
+        "tools/deploy/railway/env-setup.sh:12"
+      ],
+      "required": false,
+      "default_in": "tools/deploy/railway/deploy.sh:19",
+      "set_in": [],
+      "what": "Name of the application service on Railway."
+    },
+    {
+      "name": "WORKER_SERVICE_NAME",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": "tools/deploy/railway/deploy.sh:20",
+      "required": false,
+      "default_in": "tools/deploy/railway/deploy.sh:20",
+      "set_in": [],
+      "what": "Name of the queue worker service on Railway."
+    },
+    {
+      "name": "RAILWAY_PUBLIC_DOMAIN",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        "tools/deploy/railway/deploy.sh:137",
+        "tools/deploy/railway/deploy.sh:138",
+        "tools/deploy/railway/.env.railway.example:7",
+        "tools/deploy/railway/.env.railway.example:13"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Public domain Railway gives the service. Railway fills it in; the script puts it in APP_URL and ALLOWED_CORS_ORIGINS."
+    },
+    {
+      "name": "bump",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "Makefile:103",
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "Part of the version that `make release` raises (major, minor or patch), given on the command line of make."
+    },
+    {
+      "name": "TMPDIR",
+      "secret": false,
+      "units": [
+        "app"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "Makefile:364",
+          "how": "reference"
+        }
+      ],
+      "what": "Temporary folder of the system. `make types` puts it in tmp/ of the checkout; the programs it starts read it, such as uv and Python's tempfile, and no line of the project does."
+    },
+    {
+      "name": "COMPOSE_PROJECT_NAME",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts",
+        "prepares"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "Makefile:17",
+          "how": "literal"
+        }
+      ],
+      "what": "Project name of Docker Compose. Here it is a variable of make, not exported, so it reaches docker only when it is already in the environment."
+    },
+    {
+      "name": "UV_INSTALL_ARGS",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "tools/deploy/docker/Dockerfile:67",
+        "tools/deploy/docker/Dockerfile:68",
+        "tools/deploy/docker/Dockerfile:80",
+        "tools/deploy/docker/Dockerfile.dev:64",
+        "tools/deploy/docker/Dockerfile.dev:76",
+        "tools/deploy/docker/Dockerfile.distroless:61",
+        "tools/deploy/docker/Dockerfile.distroless:62",
+        "tools/deploy/docker/Dockerfile.distroless:73",
+        "tools/deploy/docker/Dockerfile.worker:69",
+        "tools/deploy/docker/Dockerfile.worker:70",
+        "tools/deploy/docker/Dockerfile.worker:79"
+      ],
+      "required": false,
+      "default_in": "tools/deploy/docker/Dockerfile:28",
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "tools/deploy/docker/Dockerfile:28",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "tools/deploy/docker/Dockerfile.dev:41",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "tools/deploy/docker/Dockerfile.distroless:25",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "tools/deploy/docker/Dockerfile.worker:38",
+          "how": "literal"
+        }
+      ],
+      "what": "Build argument: options of `uv sync` in the images (no development packages, except in Dockerfile.dev)."
+    },
+    {
+      "name": "PYTHON_VERSION",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "tools/deploy/docker/Dockerfile:7",
+        "tools/deploy/docker/Dockerfile.dev:7",
+        "tools/deploy/docker/Dockerfile.distroless:7",
+        "tools/deploy/docker/Dockerfile.worker:20"
+      ],
+      "required": false,
+      "default_in": "tools/deploy/docker/Dockerfile:5",
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "tools/deploy/docker/Dockerfile:5",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "tools/deploy/docker/Dockerfile.dev:5",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "tools/deploy/docker/Dockerfile.distroless:5",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "tools/deploy/docker/Dockerfile.worker:18",
+          "how": "literal"
+        }
+      ],
+      "what": "Build argument: Python version of the base image."
+    },
+    {
+      "name": "DEBIAN_VERSION",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "tools/deploy/docker/Dockerfile:7",
+        "tools/deploy/docker/Dockerfile.dev:7",
+        "tools/deploy/docker/Dockerfile.distroless:7",
+        "tools/deploy/docker/Dockerfile.worker:20"
+      ],
+      "required": false,
+      "default_in": "tools/deploy/docker/Dockerfile:6",
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "tools/deploy/docker/Dockerfile:6",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "tools/deploy/docker/Dockerfile.dev:6",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "tools/deploy/docker/Dockerfile.distroless:6",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "tools/deploy/docker/Dockerfile.worker:19",
+          "how": "literal"
+        }
+      ],
+      "what": "Build argument: Debian release of the base image."
+    },
+    {
+      "name": "BUILDER_IMAGE",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "tools/deploy/docker/Dockerfile:11",
+        "tools/deploy/docker/Dockerfile.dev:9",
+        "tools/deploy/docker/Dockerfile.distroless:10",
+        "tools/deploy/docker/Dockerfile.worker:23"
+      ],
+      "required": false,
+      "default_in": "tools/deploy/docker/Dockerfile:7",
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "tools/deploy/docker/Dockerfile:7",
+          "how": "reference"
+        },
+        {
+          "where": "dockerfile",
+          "at": "tools/deploy/docker/Dockerfile.dev:7",
+          "how": "reference"
+        },
+        {
+          "where": "dockerfile",
+          "at": "tools/deploy/docker/Dockerfile.distroless:7",
+          "how": "reference"
+        },
+        {
+          "where": "dockerfile",
+          "at": "tools/deploy/docker/Dockerfile.worker:20",
+          "how": "reference"
+        }
+      ],
+      "what": "Build argument: image of the build stages."
+    },
+    {
+      "name": "RUN_IMAGE",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "tools/deploy/docker/Dockerfile.distroless:117",
+        "tools/deploy/docker/Dockerfile.worker:121"
+      ],
+      "required": false,
+      "default_in": "tools/deploy/docker/Dockerfile.distroless:8",
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "tools/deploy/docker/Dockerfile.distroless:8",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "tools/deploy/docker/Dockerfile.worker:21",
+          "how": "literal"
+        }
+      ],
+      "what": "Build argument: distroless image of the final stage."
+    },
+    {
+      "name": "UV_VERSION",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "tools/deploy/docker/Dockerfile:8",
+      "required": false,
+      "default_in": "tools/deploy/docker/Dockerfile:8",
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "tools/deploy/docker/Dockerfile:8",
+          "how": "literal"
+        }
+      ],
+      "what": "Build argument that nothing uses: the uv image is written with its version in Dockerfile:23."
+    },
+    {
+      "name": "BUN_VERSION",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "tools/deploy/docker/Dockerfile:9",
+      "required": false,
+      "default_in": "tools/deploy/docker/Dockerfile:9",
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "tools/deploy/docker/Dockerfile:9",
+          "how": "literal"
+        }
+      ],
+      "what": "Build argument that nothing uses: the bun image is written with its version in Dockerfile:24."
+    },
+    {
+      "name": "UV_LINK_MODE",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "tools/deploy/docker/Dockerfile:30",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "tools/deploy/docker/Dockerfile.dev:13",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "tools/deploy/docker/Dockerfile.dev:43",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "tools/deploy/docker/Dockerfile.distroless:27",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "tools/deploy/docker/Dockerfile.distroless:82",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "tools/deploy/docker/Dockerfile.worker:40",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "tools/deploy/docker/Dockerfile.worker:86",
+          "how": "literal"
+        }
+      ],
+      "what": "Read by uv: makes it copy the packages instead of linking them."
+    },
+    {
+      "name": "UV_COMPILE_BYTECODE",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "tools/deploy/docker/Dockerfile:31",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "tools/deploy/docker/Dockerfile.dev:14",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "tools/deploy/docker/Dockerfile.dev:44",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "tools/deploy/docker/Dockerfile.distroless:28",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "tools/deploy/docker/Dockerfile.distroless:83",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "tools/deploy/docker/Dockerfile.worker:41",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "tools/deploy/docker/Dockerfile.worker:87",
+          "how": "literal"
+        }
+      ],
+      "what": "Makes uv compile the installed packages."
+    },
+    {
+      "name": "UV_SYSTEM_PYTHON",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "tools/deploy/docker/Dockerfile:32",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "tools/deploy/docker/Dockerfile.dev:45",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "tools/deploy/docker/Dockerfile.distroless:29",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "tools/deploy/docker/Dockerfile.worker:42",
+          "how": "literal"
+        }
+      ],
+      "what": "Lets uv install in the Python of the image."
+    },
+    {
+      "name": "PYTHONDONTWRITEBYTECODE",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds",
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "tools/deploy/docker/Dockerfile:34",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "tools/deploy/docker/Dockerfile:90",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "tools/deploy/docker/Dockerfile.dev:16",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "tools/deploy/docker/Dockerfile.distroless:31",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "tools/deploy/docker/Dockerfile.distroless:122",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "tools/deploy/docker/Dockerfile.worker:44",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "tools/deploy/docker/Dockerfile.worker:126",
+          "how": "literal"
+        }
+      ],
+      "what": "Stops Python from writing .pyc files in the images."
+    },
+    {
+      "name": "PYTHONUNBUFFERED",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "tests",
+        "builds",
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "tools/deploy/docker/Dockerfile:35",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "tools/deploy/docker/Dockerfile:91",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "tools/deploy/docker/Dockerfile.dev:17",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "tools/deploy/docker/Dockerfile.distroless:32",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "tools/deploy/docker/Dockerfile.distroless:123",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "tools/deploy/docker/Dockerfile.worker:45",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "tools/deploy/docker/Dockerfile.worker:127",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yaml:17",
+          "how": "literal"
+        }
+      ],
+      "what": "Makes Python write its output at once, for the container logs."
+    },
+    {
+      "name": "PYTHONFAULTHANDLER",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds",
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "tools/deploy/docker/Dockerfile:36",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "tools/deploy/docker/Dockerfile:92",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "tools/deploy/docker/Dockerfile.dev:18",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "tools/deploy/docker/Dockerfile.distroless:33",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "tools/deploy/docker/Dockerfile.distroless:124",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "tools/deploy/docker/Dockerfile.worker:46",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "tools/deploy/docker/Dockerfile.worker:128",
+          "how": "literal"
+        }
+      ],
+      "what": "Makes Python print a trace when it crashes."
+    },
+    {
+      "name": "PYTHONHASHSEED",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds",
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "tools/deploy/docker/Dockerfile:37",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "tools/deploy/docker/Dockerfile:93",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "tools/deploy/docker/Dockerfile.dev:19",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "tools/deploy/docker/Dockerfile.distroless:34",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "tools/deploy/docker/Dockerfile.distroless:125",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "tools/deploy/docker/Dockerfile.worker:47",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "tools/deploy/docker/Dockerfile.worker:129",
+          "how": "literal"
+        }
+      ],
+      "what": "Seed of Python hashes in the images; Python reads it."
+    },
+    {
+      "name": "FORCE_COLOR",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "tests",
+        "builds"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yaml:18",
+          "how": "literal"
+        }
+      ],
+      "what": "Makes the tools of the workflow print in colour; those tools read it, no line of the project does."
+    },
+    {
+      "name": "PR_NUMBER",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": ".github/workflows/ci.yaml:201",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yaml:200",
+          "how": "reference"
+        }
+      ],
+      "what": "Number of the pull request, saved with the documentation preview."
+    },
+    {
+      "name": "RUSTFS_VOLUMES",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "tools/deploy/docker/docker-compose.infra.yml:56",
+          "how": "literal"
+        }
+      ],
+      "what": "Data folder of the local RustFS container."
+    },
+    {
+      "name": "RUSTFS_CONSOLE_ENABLE",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "tools/deploy/docker/docker-compose.infra.yml:57",
+          "how": "literal"
+        }
+      ],
+      "what": "Turns on the web console of the local RustFS container."
+    },
+    {
+      "name": "PYAPP_PROJECT_PATH",
+      "secret": false,
+      "units": [
+        "app"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "tools/post_builds.py:31",
+          "how": "variable"
+        }
+      ],
+      "what": "Wheel that PyApp puts in the program. The script sets it before `cargo build`."
+    },
+    {
+      "name": "PYAPP_PYTHON_VERSION",
+      "secret": false,
+      "units": [
+        "app"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "tools/post_builds.py:36",
+          "how": "literal"
+        }
+      ],
+      "what": "Python version PyApp downloads. The script sets it before `cargo build`."
+    },
+    {
+      "name": "PYAPP_FULL_ISOLATION",
+      "secret": false,
+      "units": [
+        "app"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "tools/post_builds.py:38",
+          "how": "literal"
+        }
+      ],
+      "what": "Makes PyApp use an installation of its own. The script sets it before `cargo build`."
+    },
+    {
+      "name": "PYAPP_EXEC_SPEC",
+      "secret": false,
+      "units": [
+        "app"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "tools/post_builds.py:39",
+          "how": "literal"
+        }
+      ],
+      "what": "Function PyApp starts. The script sets it before `cargo build`."
+    },
+    {
+      "name": "PYAPP_PIP_EXTRA_ARGS",
+      "secret": false,
+      "units": [
+        "app"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "tools/post_builds.py:40",
+          "how": "literal"
+        }
+      ],
+      "what": "Options PyApp gives pip. The script sets it before `cargo build`."
+    },
+    {
+      "name": "RUST_BACKTRACE",
+      "secret": false,
+      "units": [
+        "app"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "tools/post_builds.py:41",
+          "how": "literal"
+        }
+      ],
+      "what": "Full error traces of the Rust build, read by Rust's own library. The script sets it before `cargo build`."
+    },
+    {
+      "name": "CARGO_PROFILE_RELEASE_BUILD_OVERRIDE_DEBUG",
+      "secret": false,
+      "units": [
+        "app"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "tools/post_builds.py:42",
+          "how": "literal"
+        }
+      ],
+      "what": "Debug data of the build scripts in the Rust build, read by Cargo. The script sets it before `cargo build`."
+    },
+    {
+      "name": "TARGETARCH",
+      "secret": false,
+      "units": [
+        "app"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "tools/deploy/docker/Dockerfile.distroless:111"
+      ],
+      "required": false,
+      "set_in": [
+        {
+          "at": "tools/deploy/docker/Dockerfile.distroless:80",
+          "where": "deployment",
+          "how": "variable"
+        }
+      ],
+      "default_in": null,
+      "what": "Architecture argument supplied to the multi-platform Docker build."
+    },
+    {
+      "name": "PATH",
+      "secret": false,
+      "units": [
+        "app"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "tools/post_builds.py:43",
+      "required": true,
+      "set_in": [],
+      "default_in": null,
+      "what": "Search path inherited by post-build tools."
     }
   ],
   "logins": [
@@ -4707,13 +7604,26 @@
       },
       "needed_for": [
         "Password and MFA sign-in",
-        "MFA and passkey enrollment with step-up",
+        "Sign-out",
+        "Expired session redirect to sign-in",
+        "TOTP MFA enrollment and removal with step-up",
+        "Passkey registration and removal with step-up",
         "Personal API key lifecycle",
-        "Team creation and member invitation",
+        "GitHub account linking through the API",
+        "Team list and current team selection",
+        "Team creation",
+        "Team member invitation",
         "Team invitation response",
-        "Team summary report and live queue stream",
+        "Team member removal",
+        "Team invitation withdrawal",
+        "Team update and deletion through the API",
+        "Team membership management through the API",
+        "Team summary report generation",
         "Profile avatar upload and serving",
-        "Account profile update and self-deletion"
+        "Account profile update through the API",
+        "Password change through the API",
+        "Account self-deletion through the API",
+        "Interface theme choice"
       ],
       "what": "Email and password login form (with optional TOTP MFA challenge); new users can self-register at /signup and verify via Mailpit or console email logs."
     },
@@ -4731,8 +7641,15 @@
         "documented_in": "README.md:68"
       },
       "needed_for": [
-        "Admin console and audit inspection",
-        "Admin queue monitoring and cancellation"
+        "Admin dashboard and audit log inspection",
+        "Admin user management",
+        "Admin team management",
+        "User account management through the API",
+        "Role assignment and revocation through the API",
+        "Role catalogue management through the API",
+        "Tag catalogue management through the API",
+        "Admin queue monitoring and cancellation",
+        "Live queue activity stream"
       ],
       "what": "Verified user or superuser account provisioned locally via `uv run app users create-user` (optionally with `--superuser`)."
     },
@@ -4750,9 +7667,10 @@
         "user": "superuser@example.com"
       },
       "needed_for": [
-        "tests of app"
+        "Password and MFA sign-in"
       ],
-      "what": "Integration test suite seeds superuser@example.com and standard users in data_fixtures.py and logs in via POST /api/access/login."
+      "what": "Integration test suite seeds superuser@example.com and standard users in data_fixtures.py and logs in via POST /api/access/login.",
+      "note": "Command context · tests of app."
     },
     {
       "interface": "Web app",
@@ -4789,9 +7707,10 @@
       },
       "needed_for": [
         "GitHub OAuth sign-in",
+        "GitHub account linking through the API",
         "Scheduled OAuth token refresh"
       ],
-      "what": "Optional GitHub OAuth2 sign-in enabled when both GitHub client credentials are configured."
+      "what": "Optional GitHub OAuth2 sign-in enabled when both GitHub client credentials are configured. The callback must be served over HTTPS, so APP_URL needs an https address (docs/usage/security.rst:53)."
     },
     {
       "interface": null,
@@ -4806,9 +7725,65 @@
         "at": "src/py/app/domain/accounts/controllers/_api_key.py:43"
       },
       "needed_for": [
-        "MCP resource and tool invocation"
+        "MCP resource and tool invocation",
+        "Team summary report generation"
       ],
-      "what": "Bearer personal API key minted via POST /api/me/api-keys and accepted by /mcp and API-key-enabled endpoints."
+      "what": "Personal API key made with POST /api/me/api-keys. /mcp and the endpoints that allow keys take it in the API key header or as `Authorization: Bearer` (src/py/app/domain/accounts/security/_config.py:445)."
+    },
+    {
+      "interface": null,
+      "unit": "app",
+      "external": "RustFS",
+      "method": "form",
+      "at": "docs/usage/object-storage.rst:55",
+      "has": "Web console",
+      "account": {
+        "from": "seed",
+        "env": [
+          "RUSTFS_ACCESS_KEY",
+          "RUSTFS_SECRET_KEY"
+        ],
+        "at": "tools/deploy/docker/docker-compose.infra.yml:54",
+        "documented_in": "docs/usage/object-storage.rst:55"
+      },
+      "needed_for": [],
+      "what": "Web console of the local RustFS storage on port 19001. The account is the pair of keys the compose file gives the container. Only to look at the files: the upload works without it."
+    },
+    {
+      "interface": null,
+      "unit": "app",
+      "external": "Railway",
+      "method": "external provider",
+      "at": "tools/deploy/railway/deploy.sh:47",
+      "has": "railway login",
+      "checked_at": "tools/deploy/railway/deploy.sh:46",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": "tools/deploy/railway/deploy.sh:47"
+      },
+      "needed_for": [
+        "Railway deployment",
+        "Railway variable setup"
+      ],
+      "what": "The deploy script opens the sign-in of the Railway command line when `railway whoami` fails. env-setup.sh only stops and asks for it (env-setup.sh:40)."
+    },
+    {
+      "interface": null,
+      "unit": "app",
+      "external": "Kubernetes",
+      "method": "token",
+      "at": "tools/deploy/k8s/deploy.py:42",
+      "has": "kubectl",
+      "account": {
+        "from": "external",
+        "env": []
+      },
+      "needed_for": [
+        "Kubernetes deployment",
+        "Kubernetes environment deletion"
+      ],
+      "what": "The Kubernetes tool calls kubectl, which signs in to the cluster with the current context of the kubeconfig of the person who deploys. The tool chooses neither the context nor the account."
     }
   ],
   "gaps": [
@@ -4828,19 +7803,19 @@
       "class": "environment_file",
       "unit": "app",
       "what": "Committed non-template environment file src/py/tests/.env.testing holds 13 test variables.",
-      "why": "Only variable names were extracted; values were not read."
+      "why": "The file is in the repository and is not a template. Its variables are in the environment list with their lines, and its credentials in secrets.json. No code or script of the repository names it: the tests set the same variables in src/py/tests/conftest.py:10-25."
     },
     {
       "class": "environment_file",
       "unit": "app",
       "what": "Committed non-template environment file tools/deploy/docker/.env.docker holds 25 Docker runtime variables.",
-      "why": "Only variable names were extracted; values were not read."
+      "why": "The file is in the repository and is not a template: docker-compose.yml:59, docker-compose.yml:70 and docker-compose.yml:78 load it. Its variables are in the environment list with their lines, and its credentials in secrets.json."
     },
     {
       "class": "secret_in_source",
       "unit": "app",
-      "what": "Development and test credentials are embedded in src/py/app/lib/settings.py:96, tools/deploy/docker/docker-compose.yml:8, tools/deploy/docker/docker-compose.infra.yml:8,54,55,81,82, src/py/tests/conftest.py:12, and src/py/tests/data_fixtures.py:23,32,41,50,59.",
-      "why": "Default local/test passwords and keys appear in source/compose files; their literal values were masked and not copied."
+      "what": "The repository holds credentials of the local stack and of the tests: the environment files, the two compose files, the default DATABASE_URL (src/py/app/lib/settings.py:96), docs/usage/object-storage.rst and the tests.",
+      "why": "Each place is in secrets.json with its key and label, without its value. None has the shape of a key of a real provider."
     },
     {
       "class": "external_account_required",
@@ -4849,22 +7824,40 @@
       "why": "GITHUB_OAUTH2_CLIENT_ID/SECRET, RESEND_API_KEY, Railway CLI login, and cluster kubeconfig are not present in the repository."
     },
     {
-      "class": "other_kind",
-      "unit": "app",
-      "what": "Lint, format, security audit, cleanup, upgrade, release, container stop/wipe/logs/shell, docs-linkcheck, queue status/maintenance (`app queues status`, `app queues run-maintenance --json`), migration authoring (`app database make-migrations`), and deployment scripts (`tools/deploy/k8s/deploy.py`, `tools/deploy/railway/deploy.sh`, `tools/deploy/railway/env-setup.sh`) are outside the five command kinds.",
-      "why": "Declared in Makefile, .github/workflows/ci.yaml, .github/workflows/pr-title.yaml, docs/usage/, and tools/deploy/ for linting, upkeep, or deployment."
-    },
-    {
-      "class": "other_kind",
+      "class": "no_debug",
       "unit": "litestar-fullstack-spa",
-      "what": "lint, lint:check, and format scripts in src/js/web/package.json:9-11 run Biome.",
-      "why": "Code formatting and linting are outside the five command kinds."
+      "what": "No way to debug the web application is declared.",
+      "why": "There is no launch.json, .run or .idea in the repository, and neither package.json nor vite.config.ts has a debugger setting. In development the page is debugged with the tools of the browser, on the server that `uv run app run` starts."
     },
     {
-      "class": "other_kind",
-      "unit": "@litestar-spa/email-templates",
-      "what": "dev script in src/js/templates/package.json:8 runs `bun run build-emails.ts --watch`.",
-      "why": "build-emails.ts does not parse --watch and runs a single compile pass rather than a watch daemon."
+      "class": "no_debug",
+      "unit": "app",
+      "what": "No way to debug the server or the worker is declared; the two debug commands are proposals.",
+      "why": "Searched .vscode (only extensions.json and settings.json), pyproject.toml, the Makefile, the compose files and docs/ for debugpy, pdb, launch configurations and debug ports: none."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "app",
+      "what": "Railway can deploy each push to main by itself, after the workflows pass (docs/usage/deployment.rst:34-55).",
+      "why": "The link to the GitHub repository, the branch, the wait for CI and the watched paths are settings of the Railway service: the repository only describes them."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "app",
+      "what": "The images that the Kubernetes tool deploys are pushed by nobody: no workflow, script or page builds and pushes them, and the names in the examples are samples.",
+      "why": "Searched the workflows, the Makefile, tools/ and docs/ for `docker push`, `docker login`, `--push`, `cloudbuild` and the build-push action: no result. deploy.py takes the repository name as an option (tools/deploy/k8s/deploy.py:474)."
+    },
+    {
+      "class": "not_established",
+      "unit": "app",
+      "what": "CONTRIBUTING.rst:88 asks to approve a workflow after a release, but no workflow of the repository waits for an approval.",
+      "why": "The only workflow a release starts is docs.yaml, and its job names no environment. An approval rule could be in the settings of the GitHub repository, which are not here. No workflow publishes the package to PyPI."
+    },
+    {
+      "class": "not_established",
+      "unit": "litestar-fullstack-spa",
+      "what": "src/js/web/README.md is the page of the project template: it names `npm run start` (line 9) and `npm run check` (line 41), which package.json does not have, and npm instead of bun.",
+      "why": "The commands that exist are taken from package.json, the Makefile and the workflows; those two lines have no command to point to."
     }
   ]
 }

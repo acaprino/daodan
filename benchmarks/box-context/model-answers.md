@@ -102,7 +102,7 @@ Commands found by line, per case:
 ## Limits
 
 - The figures cover version 2, which asked for every command written in a file. Version 6 covered
-  [starts and tests](starts-and-tests.md). Version 7 adds [installations](../../docs/adr/2026-12-18-let-the-model-plan-each-modules-environment-and-start-and-correct-it-from-kiris-report.md).
+  [starts and tests](starts-and-tests.md). Version 7 adds [installations](../../docs/adr/2026-12-23-plan-module-commands-with-the-model-and-resolve-tool-versions-in-preparation.md).
 - The inventory rewards whoever lists more commands; it does not say whether the dynamic step can use them.
 - One run per column, none repeated: the differences between the three index sizes (325, 341, 359) are within the
   variation of the model's choice from one run to the next. The 5% of the rules is an estimate from those three runs.

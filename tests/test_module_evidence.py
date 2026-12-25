@@ -68,21 +68,21 @@ def test_each_ci_job_has_daodan_s_verdict_on_it_and_on_its_steps():
 
 
 def test_a_job_daodan_runs_with_no_test_it_reads_is_marked_and_the_planner_says_so():
-    """A CI step tests with a command no reader knows (`python manage.py test`): the job is not lost in silence."""
+    """A CI step tests with a command no reader knows (`cargo llvm-cov --workspace`): the job is not lost in silence."""
     step = {"daodanUbuntu": True}
     doc = {"jobs": {
-        "django": {"daodanUbuntu": True, "steps": [{**step, "run": "python manage.py test"}]},
+        "llvm": {"daodanUbuntu": True, "steps": [{**step, "run": "cargo llvm-cov --workspace"}]},
         "unit": {"daodanUbuntu": True, "steps": [{**step, "run": "pytest"}]},
-        "mac": {"daodanUbuntu": False, "steps": [{"daodanUbuntu": False, "run": "python manage.py test"}]},
-        "guarded": {"daodanUbuntu": None, "if": "x", "steps": [{"daodanUbuntu": None, "run": "python manage.py test"}]},
+        "mac": {"daodanUbuntu": False, "steps": [{"daodanUbuntu": False, "run": "cargo llvm-cov --workspace"}]},
+        "guarded": {"daodanUbuntu": None, "if": "x", "steps": [{"daodanUbuntu": None, "run": "cargo llvm-cov --workspace"}]},
         "actions": {"daodanUbuntu": True, "steps": [{**step, "uses": "actions/deploy@v1"}]}}}
     facts, gaps = renovate._workflows({"returncode": 0, "stdout": f"{WORKFLOW}\n{json.dumps(doc)}\n", "stderr": ""},
                                       lambda _: None)
     assert {job["declared_in"].rpartition(".")[2]: job.get("tests") for job in facts["ci_jobs"]} == {
-        "django": False, "unit": None, "mac": None, "guarded": None, "actions": None}
+        "llvm": False, "unit": None, "mac": None, "guarded": None, "actions": None}
     assert [test["runner"] for test in facts["tests"]] == ["pytest"] and gaps == []  # a fact of the job, no gap
-    gitlab = {"django": {"script": ["python manage.py test"]}, "unit": {"script": ["pytest"]},
-              "nightly": {"script": ["python manage.py test"], "rules": [{"if": "$X"}]}}
+    gitlab = {"llvm": {"script": ["cargo llvm-cov --workspace"]}, "unit": {"script": ["pytest"]},
+              "nightly": {"script": ["cargo llvm-cov --workspace"], "rules": [{"if": "$X"}]}}
     facts, _ = renovate._workflows(
         {"returncode": 0, "stdout": f".gitlab-ci.yml\n{json.dumps(gitlab)}\n", "stderr": ""}, lambda _: None)
     assert [job.get("tests") for job in facts["ci_jobs"]] == [False, None, None]
@@ -90,6 +90,52 @@ def test_a_job_daodan_runs_with_no_test_it_reads_is_marked_and_the_planner_says_
     assert module_commands._ci({"ci_jobs": jobs}, {}, lambda _rel: None, {})["text"].endswith(
         f" {WORKFLOW}#jobs.test yes steps yes ? yes untested\n {WORKFLOW}#jobs.mac no steps no\n")
     assert "untested: no FOUND test, read its steps." in module_commands.CONTROL
+
+
+def test_django_test_and_targeted_cargo_test_ci_commands_are_read_without_multiplying_workspace_runs():
+    from daodan.core.premap import python_tests
+
+    assert python_tests.runner(["python", "manage.py", "test"]) == ("django test", [])
+    assert python_tests.runner(["python3.12", "-Wa", "netbox/manage.py", "test", "netbox/", "--parallel"]) == (
+        "django test", ["netbox/", "--parallel"])
+    assert python_tests.runner(["uv", "run", "--frozen", "./manage.py", "test", "--parallel", "auto"]) == (
+        "django test", ["--parallel", "auto"])
+    assert python_tests.runner(["coverage", "run", "--omit=*/tests/*", "--source=hc", "manage.py", "test"]) == (
+        "django test", [])
+    assert python_tests.runner(["django-admin", "test", "apps"]) == ("django test", ["apps"])
+    assert python_tests.runner(["python", "-m", "django", "test", "--noinput"]) == ("django test", ["--noinput"])
+    for non_test in (["python", "manage.py", "migrate"], ["python", "manage.py", "runserver"],
+                     ["python", "other.py", "test"], ["coverage", "run", "manage.py", "check"]):
+        assert python_tests.runner(non_test) == (None, [])
+
+    step = {"daodanUbuntu": True}
+    django_doc = {"jobs": {"coverage": {"daodanUbuntu": True, "steps": [
+        {**step, "run": "sudo apt-get update -qq && sudo apt-get install -y libcurl4-openssl-dev"},
+        {**step, "run": "coverage run --source=hc manage.py test"},
+    ]}, "matrix": {"daodanUbuntu": True, "steps": [{**step, "run": "python manage.py test"}]}}}
+    django_facts, django_gaps = renovate._workflows(
+        {"returncode": 0, "stdout": f"{WORKFLOW}\n{json.dumps(django_doc)}\n", "stderr": ""}, lambda _: None)
+    assert django_gaps == []
+    assert [(t["runner"], t["argv"]) for t in django_facts["tests"]] == [
+        ("django test", ["coverage", "run", "--source=hc", "manage.py", "test"])]
+    assert all(job.get("tests") is not False for job in django_facts["ci_jobs"])
+    assert [p["name"] for p in django_facts["packages"] if not p.get("optional")] == ["libcurl4-openssl-dev"]
+
+    release_wf = ".github/workflows/release.yml"
+    release_doc = {"jobs": {"linux": {"daodanUbuntu": True, "steps": [
+        {**step, "run": "cargo test --release"},
+        {**step, "run": "cargo test --features sqlite"},
+    ]}}}
+    ci_doc = {"jobs": {"test": {"daodanUbuntu": None, "steps": [
+        {"daodanUbuntu": None, "run": "cargo test"},
+        {"daodanUbuntu": None, "run": "cargo test -p alacritty_terminal --no-default-features"},
+    ]}}}
+    cargo_out = f"{release_wf}\n{json.dumps(release_doc)}\n{WORKFLOW}\n{json.dumps(ci_doc)}\n"
+    cargo_facts, _ = renovate._workflows({"returncode": 0, "stdout": cargo_out, "stderr": ""}, lambda _: None)
+    assert [t["argv"] for t in cargo_facts["tests"]] == [
+        ["cargo", "test", "--release"],
+        ["cargo", "test", "-p", "alacritty_terminal", "--no-default-features"],
+    ]
 
 
 def test_the_ci_files_are_whole_with_their_verdicts_and_what_does_not_fit_is_listed_and_named():
@@ -386,3 +432,221 @@ def test_what_of_the_base_plan_no_text_gives_is_named_and_a_plan_of_another_form
                                       base={"revision": "r", "plan": wrong}) as (given, _read):
             assert given["base"] is None
             assert given["evidence_partial"] == "the base plan is no list of plan items, not given"
+
+
+def test_bazel_mod_graph_schema_cycle_safety_canonical_labels_and_confinement():
+    from types import SimpleNamespace
+    from daodan.core.premap import bazel
+
+    cyclic_leaf: dict = {"key": "leaf@1.0", "name": "leaf", "version": "1.0", "dependencies": []}
+    mid = {"key": "mid@2.0", "name": "mid", "version": "2.0", "dependencies": [cyclic_leaf]}
+    cyclic_leaf["dependencies"].append(mid)
+    root_mod = {
+        "key": "<root>", "name": "demo", "version": "0.1",
+        "dependencies": [
+            {"key": "mid@2.0", "name": "mid", "unexpanded": True},
+            {"key": "helper@3.0", "name": "helper", "version": "3.0", "dependencies": [mid]},
+        ],
+    }
+    nodes = bazel._mod_graph_nodes(root_mod, "MODULE.bazel")
+    assert nodes[0]["name"] == "demo" and nodes[0]["manifest"] == "MODULE.bazel"
+    assert all(isinstance(edge, dict) and isinstance(edge.get("to"), int)
+               for node in nodes for edge in node["dependencies"])
+    by_name = {node["name"]: node for node in nodes}
+    assert by_name["mid"]["dependencies"] and by_name["leaf"]["dependencies"]
+
+    assert bazel._label_path("@@//lib:greet.cc", ".") == "lib/greet.cc"
+    assert bazel._label_path("@@rules_cc+//cc:defs.bzl", ".") is None
+    assert bazel._rule_location("/work/lib/BUILD:3:1", "/work") == ("lib/BUILD", 3)
+    assert bazel._rule_location("/outside/BUILD:3:1", "/work") == (None, 3)
+    assert bazel._rule_location("../../outside/BUILD:1:1", None) == (None, 1)
+
+    ctx = SimpleNamespace(inventory=SimpleNamespace(files=["MODULE.bazel", "lib/BUILD", "app/BUILD"], headers={}))
+    cmds = bazel.commands(ctx)
+    query_out = "\n".join(json.dumps({"rule": rule}) for rule in (
+        {"name": "@@//lib:greet", "ruleClass": "cc_library", "location": "/work/lib/BUILD:1:1", "attribute": []},
+        {"name": "@@//app:app", "ruleClass": "cc_binary", "location": "/work/app/BUILD:2:1",
+         "attribute": [{"name": "deps", "explicitlySpecified": True, "stringListValue": ["@@//lib:greet"]}]},
+    ))
+    mod_out = json.dumps({"key": "<root>", "name": "demo", "version": "0.1", "dependencies": []})
+    out = bazel.read(ctx, cmds, [
+        {"returncode": 0, "root": "/work", "stdout": query_out, "stderr": ""},
+        {"returncode": 0, "root": "/work", "stdout": mod_out, "stderr": ""},
+    ])
+    targets = {u["name"]: u for u in out["facts"]["units"] if u["kind"] == "bazel-target"}
+    assert targets["//app:app"]["depends_on"] == ["//lib:greet"]
+    assert out["facts"]["package_graphs"][0]["nodes"][0]["manifest"] == "MODULE.bazel"
+
+
+def test_native_build_multi_executable_starts_have_unique_declared_in(tmp_path):
+    from types import SimpleNamespace
+    from daodan.core.premap import autotools, cmake, meson
+
+    files = {
+        "t1.json": {"name": "app1", "type": "EXECUTABLE", "artifacts": [{"path": "app1"}]},
+        "t2.json": {"name": "app2", "type": "EXECUTABLE", "artifacts": [{"path": "app2"}]},
+    }
+    cfg = {"targets": [{"jsonFile": "t1.json", "directoryIndex": 0}, {"jsonFile": "t2.json", "directoryIndex": 0}]}
+    cm_facts, _ = cmake._declared(".", files, cfg, ["."], {".": "."}, lambda p, _b: p)
+    assert [s["declared_in"] for s in cm_facts["starts"]] == ["CMakeLists.txt#app1", "CMakeLists.txt#app2"]
+    assert len(dynamic.offered(None, {"starts": cm_facts["starts"]})) == 2
+    single_facts, _ = cmake._declared(".", files, {"targets": cfg["targets"][:1]}, ["."], {".": "."}, lambda p, _b: p)
+    assert [s["declared_in"] for s in single_facts["starts"]] == ["CMakeLists.txt"]
+
+    m_data = {"targets": [
+        {"name": "cli1", "id": "cli1@exe", "type": "executable", "defined_in": "meson.build", "filename": ["cli1"]},
+        {"name": "cli2", "id": "cli2@exe", "type": "executable", "defined_in": "meson.build", "filename": ["cli2"]},
+    ], "tests": []}
+    m_facts, _ = meson._declared(".", m_data, lambda p, _b: p, True)
+    assert [s["declared_in"] for s in m_facts["starts"]] == ["meson.build#cli1", "meson.build#cli2"]
+    assert meson._key(".") == "root" and meson._key("a/b") != meson._key("a__b")
+
+    (tmp_path / "configure.ac").write_text("", encoding="utf-8")
+    auto_ctx = SimpleNamespace(root=tmp_path, inventory=SimpleNamespace(
+        files=["configure.ac", "Makefile.am"], directories=["."], headers={"configure.ac": {}, "Makefile.am": {}}))
+    auto_cmds = autotools.MODEL.commands(auto_ctx)
+    auto_out = autotools.MODEL.read(auto_ctx, auto_cmds, [{"returncode": 0, "stderr": "", "stdout": (
+        "===DAODAN-INIT===\ndemo|1.0\n===DAODAN-SUBDIRS===\n===DAODAN-CONFIGURE===\n"
+        "===DAODAN-MAKE===\nall:\n===DAODAN-SOURCES===\n.\t\n===DAODAN-PROGRAMS===\n.\tbin1 bin2\n")}])
+    assert [s["declared_in"] for s in auto_out["facts"]["starts"]] == ["configure.ac#bin1", "configure.ac#bin2"]
+    assert autotools._key(".") == "root" and autotools._key("a/b") != autotools._key("a__b")
+
+
+def test_go_goproxy_sanitization_remote_replace_and_single_failure_gap():
+    from types import SimpleNamespace
+    from daodan.core.premap import go
+
+    ctx = SimpleNamespace(inventory=SimpleNamespace(files=["go.mod"]))
+    cmds = go.commands(ctx)
+    ok = go.read(ctx, cmds, [
+        {"returncode": 0, "root": "/work", "stderr": "",
+         "stdout": json.dumps({"GOPROXY": "https://user:secret@proxy.corp.example:8443/go,https://proxy.golang.org,direct,off"})},
+        {"returncode": 0, "root": "/work", "stderr": "", "stdout": json.dumps({
+            "Module": {"Path": "example.com/app"},
+            "Require": [{"Path": "old.example/a", "Version": "v1.0.0"}],
+            "Replace": [{"Old": {"Path": "old.example/a", "Version": "v1.0.0"},
+                         "New": {"Path": "fork.example/a", "Version": "v1.2.3"}}],
+        })},
+        {"returncode": 0, "root": "/work", "stderr": "",
+         "stdout": json.dumps({"Path": "example.com/app", "Dir": "/work", "GoMod": "/work/go.mod", "GoVersion": "1.22"})},
+        {"returncode": 0, "root": "/work", "stderr": "", "stdout": ""},
+    ])
+    assert ok["facts"]["units"][0]["registries"] == ["https://proxy.corp.example:8443", "https://proxy.golang.org"]
+    assert ok["facts"]["packages"] == [
+        {"ecosystem": "go", "name": "fork.example/a", "declared_in": "go.mod", "version": "v1.2.3"}]
+
+    failed = go.read(ctx, cmds, [
+        {"returncode": 0, "root": "/work", "stderr": "", "stdout": json.dumps({"GOPROXY": "https://proxy.golang.org"})},
+        {"returncode": 0, "root": "/work", "stderr": "", "stdout": json.dumps({"Module": {"Path": "example.com/app"}})},
+        {"returncode": 1, "root": "/work", "stderr": "broken go.mod", "stdout": ""},
+        {"returncode": 1, "root": "/work", "stderr": "broken go.mod", "stdout": ""},
+    ])
+    assert len([g for g in failed["gaps"] if g["kind"] == "model_failed"]) == 1
+
+
+def test_w2_premap_readers_hardening_regressions(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+    import pytest
+    from daodan.core import source_files
+    from daodan.core.premap import cargo, command_nodes, compose, dockerfile, dotnet, gitmodules, task_commands, vcpkg, zig
+
+    # vcpkg: reject string dependencies, preserve port-version, read features.*.dependencies
+    with pytest.raises(ValueError):
+        vcpkg.declared(json.dumps({"dependencies": "fmt"}))
+    ports = vcpkg.declared(json.dumps({
+        "dependencies": ["fmt"],
+        "overrides": [{"name": "fmt", "version": "10.2.1", "port-version": 2}],
+        "features": {"tls": {"dependencies": [{"name": "openssl", "version>=": "3.2.0"}]}},
+    }))
+    assert ports == [("fmt", "10.2.1#2"), ("openssl", "3.2.0")]
+
+    # compose: --file / --directory forms in _made and standalone secondary files
+    make_files = {"deploy.mk": "up:\n\tdocker compose up -d\n", "ops/deploy.mk": "up:\n\tdocker compose up -d\n"}
+    assert compose._made(["make", "--file", "deploy.mk", "up"], ".", make_files.get, [])[:2] == ("up", "deploy.mk")
+    assert compose._made(["make", "--directory=ops", "--file=deploy.mk", "up"], ".", make_files.get, [])[:2] == (
+        "up", "ops/deploy.mk")
+    sec_ctx = SimpleNamespace(inventory=SimpleNamespace(
+        files=["deploy/docker-compose.dev.yml", "tools/docker-compose.override.yml"]))
+    assert compose._secondaries(sec_ctx) == {"deploy/docker-compose.dev.yml": None}
+    assert [c["argv"] for c in compose._secondary_commands(sec_ctx)] == [
+        ["docker-compose", "-f", "docker-compose.dev.yml", "config", "--format", "json"]]
+
+    # command_nodes: compose build.args masking, turbo.jsonc errors, just_imports comment
+    comp_yaml = "services:\n  api:\n    build:\n      context: .\n      args:\n        SECRET_TOKEN: topsecret123\n"
+    comp_nodes, _, _ = command_nodes.read("compose.yml", comp_yaml)
+    assert "topsecret123" not in json.dumps(comp_nodes) and "SECRET_TOKEN" in json.dumps(comp_nodes)
+    _, _, broken_gaps = command_nodes.read("turbo.jsonc", '{"tasks": {"build": {}}\n  broken')
+    assert broken_gaps
+    assert command_nodes.just_imports("justfile", 'import "extra.just" # trailing comment\n') == ["extra.just"]
+
+    # dockerfile: empty dockerfile default and distinct --target dedup
+    df_ctx = SimpleNamespace(inventory=SimpleNamespace(files=[]), stated={})
+    df_out = dockerfile.read(df_ctx, [
+        {"tool": dockerfile.TOOL, "argv": ["sh", "-c", "true", "app/compose.yml"], "cwd": ".", "env": {}, "phase": "execute"},
+        {"tool": dockerfile.TOOL, "argv": [dockerfile.TOOL, "--cli", "docker", "build", "--target", "api", "."],
+         "cwd": ".", "env": {}, "phase": "execute", "declared_in": ".github/workflows/ci.yml#jobs.b.steps.0"},
+        {"tool": dockerfile.TOOL, "argv": [dockerfile.TOOL, "--cli", "docker", "build", "--target", "worker", "."],
+         "cwd": ".", "env": {}, "phase": "execute", "declared_in": ".github/workflows/ci.yml#jobs.b.steps.1"},
+    ], [
+        {"returncode": 0, "stdout": json.dumps({"builds": [], "errors": [{"service": "web", "dockerfile": "", "error": "bad"}]}), "stderr": ""},
+        {"returncode": 0, "stdout": json.dumps({"dockerfile": "Dockerfile", "context": ".", "args": {}, "target": "api", "stages": []}), "stderr": ""},
+        {"returncode": 0, "stdout": json.dumps({"dockerfile": "Dockerfile", "context": ".", "args": {}, "target": "worker", "stages": []}), "stderr": ""},
+    ])
+    assert any(g["path"] == "app/Dockerfile" for g in df_out["gaps"])
+    assert {b["target"] for b in df_out["facts"]["docker_builds"]} == {"api", "worker"}
+
+    # cargo: invalid JSON emits model_failed
+    cargo_ctx = SimpleNamespace(inventory=SimpleNamespace(files=["Cargo.toml"], headers={"Cargo.toml": {}}))
+    cargo_cmds = cargo.commands(cargo_ctx)
+    cargo_out = cargo.read(cargo_ctx, cargo_cmds, [
+        {"returncode": 0, "root": "/work", "stdout": "{bad", "stderr": ""},
+        {"returncode": 1, "root": "/work", "stdout": "", "stderr": "err"},
+    ])
+    assert any(g["kind"] == "model_failed" and "invalid JSON" in g["detail"] for g in cargo_out["gaps"])
+
+    # dotnet: multi-test csproj in same folder + .sln path confinement
+    dn_ctx = SimpleNamespace(inventory=SimpleNamespace(files=["tests/A.csproj", "tests/B.csproj"]))
+    dn_cmds = dotnet.commands(dn_ctx)
+    test_eval = lambda name: {"returncode": 0, "root": "/work", "stderr": "", "stdout": json.dumps({
+        "Properties": {"AssemblyName": name, "OutputType": "Library", "TargetFramework": "net8.0"},
+        "Items": {"PackageReference": [{"Identity": "Microsoft.NET.Test.Sdk"}]},
+    })}
+    dn_out = dotnet.read(dn_ctx, dn_cmds, [test_eval("A"), test_eval("B"), {"returncode": 0, "root": "/work", "stdout": "", "stderr": ""}])
+    assert [t["declared_in"] for t in dn_out["facts"]["tests"]] == ["tests/A.csproj", "tests/B.csproj"]
+    sln_ctx = SimpleNamespace(inventory=SimpleNamespace(files=["sub/App.sln"]))
+    sln_cmds = dotnet.commands(sln_ctx)
+    sln_out = dotnet.read(sln_ctx, sln_cmds, [{"returncode": 0, "root": "/work", "stderr": "",
+                                              "stdout": "Project(s)\n----------\n../../outside/Evil.csproj\nOk/Ok.csproj\n"}])
+    assert sln_out["facts"]["workspace"][0]["projects"] == ["sub/Ok/Ok.csproj"]
+
+    # task_commands: None when inapplicable, null tasks, stderr included on failure
+    empty_ctx = SimpleNamespace(inventory=SimpleNamespace(files=[], headers={}))
+    assert task_commands.just.commands(empty_ctx) is None
+    assert list(task_commands._task({"tasks": None})) == []
+    tc_ctx = SimpleNamespace(inventory=SimpleNamespace(files=["Taskfile.yml"], headers={"Taskfile.yml": {}}))
+    tc_cmds = task_commands.task.commands(tc_ctx)
+    tc_out = task_commands.task.read(tc_ctx, tc_cmds, [{"returncode": 1, "stdout": "", "stderr": "bad taskfile"}])
+    assert "bad taskfile" in tc_out["gaps"][0]["detail"]
+
+    # zig: None when inapplicable, empty descriptions and long step names without breaking single-space overflow rejection
+    assert zig.commands(empty_ctx) is None
+    steps, partial = zig._steps(
+        "  install (default)            Install\n"
+        "  uninstall                    Uninstall\n"
+        "  build\n"
+        "  very-long-single-token-step-name-over-28-chars\n"
+        "  very-long-step-name-with-wide-padding  Run integration tests\n"
+    )
+    assert not partial
+    assert steps["build"] == ""
+    assert steps["very-long-single-token-step-name-over-28-chars"] == ""
+    assert steps["very-long-step-name-with-wide-padding"] == "Run integration tests"
+
+    # gitmodules: respects MAX_FILE_BYTES via confinement.read_source
+    gm_dir = tmp_path / "gm"
+    gm_dir.mkdir()
+    (gm_dir / ".gitmodules").write_text('[submodule "big"]\n\tpath = vendor/big\n' * 5, encoding="utf-8")
+    monkeypatch.setattr(source_files, "MAX_FILE_BYTES", 32)
+    gm_out = gitmodules.run(SimpleNamespace(root=gm_dir))
+    assert not gm_out["facts"]["excluded"]
+    assert gm_out["gaps"][0]["kind"] == "manifest_unreadable"

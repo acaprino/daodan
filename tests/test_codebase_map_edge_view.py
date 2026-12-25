@@ -14,66 +14,13 @@ from pathlib import Path
 from unittest import mock
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
+if str(Path(__file__).resolve().parent) not in sys.path:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from daodan.core import resolve_edges
 from daodan.core import snapshot
 from daodan.core.snapshot_store import open_snapshot
-
-
-def end(rel, name, line, *chain, uncertain=None):
-    """A call's end at the project's declaration `name` of `rel` (the one nearest `line`), through `chain`
-    (`"implementation"`: an implementation of the method a contract declares); `uncertain` is the reason a `refine`
-    gives an end it cannot decide."""
-    return {"verdict": "project-callable", "at": (rel, name, line), "chain": list(chain), "uncertain": uncertain}
-
-
-def outside(package):
-    """A call's end outside the project, in `package`."""
-    return {"verdict": "external", "symbol": f"stub npm {package} 1 `index.ts`/start().",
-            "external": {"manager": "npm", "package": package, "version": "1"}, "chain": []}
-
-
-def write_answers(manifest, out, answers, resolver="stub@1.0", languages=None, *, options_digest=None):
-    """The edge store of an indexer's stage (`code_graph.write_store`), with ends written by hand: `answers` maps a
-    call's `(file, line)`, or `(file, line, callee)` where a line holds several, to its ends (`end`, `outside`); a
-    call or read without ends that the lexical resolver left unresolved is a `no-occurrence` hole. One entry per
-    language of `languages` (default: each one with calls or reads)."""
-    from daodan.core import code_graph
-    with code_graph.Snapshot(manifest) as snap:
-        declarations = snap.connection.execute("SELECT id, file, name, l0 FROM sem_declarations").fetchall()
-        places = {identity: (caller, l0, c0) for identity, caller, l0, c0 in snap.connection.execute(
-            "SELECT id, caller, l0, c0 FROM sem_references")}
-
-        def target(rel, name, line):
-            found = [(abs(l0 - line), identity) for identity, file, named, l0 in declarations
-                     if file == rel and named == name]
-            assert found, f"no declaration {name} in {rel}"
-            return min(found)[1]
-
-        rows = {}
-        for language in languages or sorted({language for language in snap.languages.values()
-                                             if any(True for _ in snap.references(language))}):
-            edges, holes = [], []
-            for identity, rel, kind, resolution, _lexical, span, parts, _reason in snap.references(language):
-                caller, l0, c0 = places[identity]
-                place = {"reference_id": identity, "file": snap.checkout.get(rel, rel), "kind": kind,
-                         "caller": caller, "l0": l0, "c0": c0, "language": language}
-                ends = answers.get((rel, span[0], parts[-1] if parts else ""), answers.get((rel, span[0]))) \
-                    if kind == "call" else None
-                for found in ends or ():
-                    doubt = found.get("uncertain")
-                    at = target(*found["at"]) if "at" in found else None
-                    edges.append({**place, "verdict": found["verdict"], "target_id": at,
-                                  "symbol": found.get("symbol") or f"stub {at}", "resolver": resolver,
-                                  "confidence": "uncertain" if doubt else "confirmed",
-                                  "external": found.get("external"),
-                                  "payload": {"chain": found["chain"], "detail": "",
-                                              **({"uncertain": {"reason": doubt}} if doubt else {})}})
-                if not ends and resolution != "resolved":
-                    holes.append({**place, "class": "no-occurrence", "reason": "-", "resolver": resolver})
-            coverage = resolve_edges.language_coverage(code_graph._sites(snap, language), edges, holes)
-            rows[language] = (edges, holes, coverage, {"name": "stub", "version": "1.0"})
-        return code_graph.write_store(snap, out, {}, resolver, rows, options_digest=options_digest)
+from edge_view_helpers import IMPLEMENTATION_SOURCES, end, outside, write_answers  # noqa: F401
 
 
 class EdgeViewTests(unittest.TestCase):
@@ -336,19 +283,124 @@ class MethodTargetTests(unittest.TestCase):
 class ImplementationTests(unittest.TestCase):
     """Where the definition is the method an interface declares, the engine is asked where it is implemented."""
 
-    SOURCES = {
-        "app/contracts.ts": "export interface Checkout {\n  start(plan: string): void;\n}\n",
-        "app/web.ts": ('import type { Checkout } from "./contracts";\n'
-                       "export class WebCheckout implements Checkout {\n  start(plan: string): void {\n    return;\n  }\n}\n"),
-        "app/mobile.ts": ('import type { Checkout } from "./contracts";\n'
-                          "export class MobileCheckout implements Checkout {\n  start(plan: string): void {\n    return;\n  }\n}\n"),
-        "app/use.ts": ('import type { Checkout } from "./contracts";\n\n'
-                       "export function buy(checkout: Checkout, other: Checkout, third: Checkout): void {\n"
-                       '  checkout.start("pro");\n'
-                       '  other.start("base");\n'
-                       '  third.start("team");\n'
-                       "}\n"),
+    SOURCES = IMPLEMENTATION_SOURCES
+
+    def test_only_a_bodyless_interface_method_is_a_contract(self):
+        from daodan.core import edge_view
+
+        sources = {
+            "Dispatch.kt": "interface Reader {\n    fun get(): Int\n    fun fallback() = 0\n}\n"
+                           "class Text : Reader {\n    override fun get() = 1\n}\n",
+            "Dispatch.cs": "interface Reader {\n    int Get();\n    int Fallback() => 0;\n}\n"
+                           "class Text : Reader {\n    public int Get() { return 1; }\n}\n",
+            "Dispatch.java": "interface Reader {\n    int get();\n    default int fallback() { return 0; }\n}\n"
+                             "class Text implements Reader {\n    public int get() { return 1; }\n}\n",
+        }
+        with tempfile.TemporaryDirectory() as work:
+            project = Path(work) / "source"
+            project.mkdir()
+            for name, source in sources.items():
+                (project / name).write_text(source, encoding="utf-8")
+            manifest = project.parent / "manifest.sqlite"
+            snapshot.read_project(project, manifest)
+            with open_snapshot(manifest) as store:
+                kinds = {(path, line): edge_view.classify_target_kind(store, identity)
+                         for identity, path, line in store.connection.execute(
+                             "SELECT id, file, l0 FROM sem_declarations WHERE kind IN ('function','method')")}
+        self.assertEqual(kinds, {(name, line): "interface" if line == 2 else "concrete"
+                                for name in sources for line in (2, 3, 6)})
+
+    KINDS = {  # a declaration whose name starts with `own` runs its own body, or none: every other leaves it to another
+        "ports.py": """import abc
+import asyncio
+import typing as t
+from abc import ABC, abstractmethod as required
+from typing import Protocol as Port
+from twisted.internet.protocol import Protocol as Wire
+from .compat import Protocol, abstract
+
+class Aliased(Port):
+    def documented(self): '''Read it.'''
+    def empty(self): pass
+    def dots(self): ...
+    def refused(self): raise NotImplementedError("read")
+    def own_guard(self): raise ValueError("read")
+    def own_value(self):
+        '''Read it.'''
+        return 1
+
+class Reexported(Protocol):
+    def reexported(self): ...
+
+class Generic(t.Protocol[t.Any]):
+    def generic(self): ...
+
+class OwnCallbacks(asyncio.Protocol):
+    def own_lost(self, error): pass
+
+class OwnWire(Wire):
+    def own_made(self): pass
+
+class Base(ABC):
+    @required
+    def aliased(self): return 0
+    @abc.abstractmethod
+    def dotted(self): return 0
+    @property
+    @abstract
+    def by_reexport(self): return 0
+    @classmethod
+    def own_hook(cls): pass
+    def own_plain(self): pass
+
+def own_factory():
+    class Inner(Port):
+        def inner(self): ...
+    return Inner
+""",
+        "compat.py": "from abc import abstractmethod as abstract\nfrom typing import Protocol\n",
+        "native.pyi": "def load(path: str) -> bytes: ...\n",
+        "Step.java": "abstract class Step {\n  abstract void isAbstract();\n  native void isNative();\n  Step() {}\n"
+                     "  void own() { isAbstract(); }\n}\n",
+        "Step.kt": "abstract class Step {\n    abstract fun isAbstract()\n    fun own() = 1\n    fun ownBlock() { own() }\n}\n"
+                   "external fun isNative()\n",
+        "Step.cs": "abstract class Step {\n  public abstract void IsAbstract();\n  static extern int IsNative(int a);\n"
+                   "  public int Own() => 1;\n}\n",
+        "step.go": "package step\n\nfunc inAssembly(a int) int\n\nfunc own() int { return inAssembly(1) }\n",
+        "step.rs": "trait Step { fn required(&self); fn own_default(&self) {} }\nenum Own { OwnVariant(i32) }\n",
+        "step.c": "int prototype(int a);\nint own(void) { return prototype(1); }\n",
     }
+
+    def test_a_declaration_is_a_contract_only_where_the_body_that_runs_is_anothers(self):
+        from daodan.core import edge_view
+        from daodan.core.snapshot_store import _pack, _unpack
+
+        with tempfile.TemporaryDirectory() as work:
+            project = Path(work) / "source"
+            project.mkdir()
+            for name, source in self.KINDS.items():
+                (project / name).write_text(source, encoding="utf-8")
+            manifest = project.parent / "manifest.sqlite"
+            snapshot.read_project(project, manifest)
+
+            def contracts():
+                with open_snapshot(manifest) as store:
+                    return {f"{path}:{name}": edge_view.classify_target_kind(store, identity) != "concrete"
+                            for identity, path, name, kind in store.connection.execute(
+                                "SELECT id, file, name, kind FROM sem_declarations WHERE kind IN ('function','method','class')")
+                            if kind != "class" and name != "Step"}  # a class and a constructor run what they declare
+            read = contracts()
+            self.assertEqual({name: not name.partition(":")[2].lower().startswith("own") for name in read}, read)
+            self.assertEqual(len(read), 35)
+
+            with contextlib.closing(sqlite3.connect(manifest)) as db, db:  # as saved before the reader recorded `trivial`
+                for identity, blob in db.execute("SELECT id, payload FROM sem_declarations WHERE file='ports.py'").fetchall():
+                    payload = _unpack(blob)
+                    payload.pop("trivial", None)
+                    db.execute("UPDATE sem_declarations SET payload=? WHERE id=?", (_pack(payload), identity))
+            old = contracts()
+            self.assertTrue(all(old[name] for name, contract in read.items() if contract))
+            self.assertTrue(old["ports.py:own_value"])
 
     def test_one_implementation_is_the_target_and_several_keep_the_contract(self):
         from daodan.core import edge_view
@@ -366,7 +418,7 @@ class ImplementationTests(unittest.TestCase):
         mobile = end("app/mobile.ts", "start", 3, "implementation")
         write_answers(manifest, edges, {("app/use.ts", 4): [contract, web], ("app/use.ts", 5): [contract, web, mobile],
                                         ("app/use.ts", 6): [contract, web, outside("vendor-checkout")]},
-                      languages=("typescript",))
+                      languages=("typescript",), files={"snapshot": 4, "indexed": 4, "missing": []})
         with open_snapshot(manifest) as store:
             view = edge_view.load_edge_view(store, engine_store=edges)
         by_line = {ref["span"][0]: ref for ref in view["references"] if ref["file"] == "app/use.ts"}
@@ -377,6 +429,20 @@ class ImplementationTests(unittest.TestCase):
         self.assertEqual(by_line[4]["target_kind"], "concrete")
         self.assertTrue(by_line[5]["target_id"].startswith("app/contracts.ts::"))
         self.assertEqual(by_line[5]["target_kind"], "interface")
+        self.assertEqual({i.partition("::")[0] for i in by_line[5]["implementation_candidates"]},
+                         {"app/web.ts", "app/mobile.ts"})
+        self.assertEqual(by_line[4]["declaration_id"], by_line[5]["target_id"])
+
+        # A partial restore leaves only one visible implementation. The contract still holds.
+        write_answers(manifest, edges, {("app/use.ts", i): [contract, web] for i in (4, 5, 6)},
+                      languages=("typescript",), files={"missing": ["app/mobile.ts"]})
+        with open_snapshot(manifest) as store:
+            partial = edge_view.load_edge_view(store, engine_store=edges)
+        for ref in partial["references"]:
+            if ref["file"] == "app/use.ts":
+                self.assertEqual(ref["target_id"], by_line[5]["target_id"])
+                self.assertEqual(ref["implementation_candidates"], [by_line[4]["target_id"]])
+                self.assertEqual(ref["implementation_gap"], "partial-index")
 
 
 class IndexStoreTests(unittest.TestCase):
@@ -607,6 +673,311 @@ class GeneratorsTests(unittest.TestCase):
         ):
             self.assertEqual(edge_view.generators(fact), expected, fact)
             self.assertLessEqual(set(expected), set(edge_view.GENERATORS))
+
+
+class DeepReviewRegressionTests(unittest.TestCase):
+    """Regression coverage for Step 5 edge-store, edge-view and semantic fixes."""
+
+    @staticmethod
+    def _write_project(root: Path, sources: dict[str, str]) -> Path:
+        for rel, text in sources.items():
+            path = root / rel
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text, encoding="utf-8")
+        manifest = root.parent / "manifest.sqlite"
+        snapshot.read_project(root, manifest)
+        return manifest
+
+    def test_observed_closure_never_marks_coverage_complete_or_promotes_contract(self):
+        from daodan.core import code_graph, edge_store, edge_view
+
+        with tempfile.TemporaryDirectory() as work:
+            root = Path(work).resolve() / "proj"
+            manifest = self._write_project(root, {
+                "app/contracts.ts": "export interface Checkout {\n  start(plan: string): void;\n}\n",
+                "app/web.ts": (
+                    'import type { Checkout } from "./contracts";\n'
+                    "export class WebCheckout implements Checkout {\n"
+                    "  start(plan: string): void {\n    return;\n  }\n}\n"
+                ),
+                "app/use.ts": (
+                    'import type { Checkout } from "./contracts";\n'
+                    "export function buy(checkout: Checkout, dyn: any): void {\n"
+                    '  checkout.start("pro");\n'
+                    "  dyn.run();\n"
+                    "}\n"
+                ),
+            })
+            edges_path = root.parent / "engine-edges.sqlite"
+            with code_graph.Snapshot(manifest) as snap:
+                decls = {(f, n): i for i, f, n in snap.connection.execute("SELECT id, file, name FROM sem_declarations")}
+                contract_id = decls[("app/contracts.ts", "start")]
+                web_id = decls[("app/web.ts", "start")]
+                refs = list(snap.references("typescript"))
+                by_line = {span[0]: (identity, rel, kind, span) for identity, rel, kind, _r, _l, span, _p, _rs in refs
+                           if rel == "app/use.ts" and kind == "call"}
+                places = {identity: (caller, l0, c0) for identity, caller, l0, c0 in snap.connection.execute(
+                    "SELECT id, caller, l0, c0 FROM sem_references")}
+                id3 = by_line[3][0]
+                id4 = by_line[4][0]
+                c3, l3, col3 = places[id3]
+                c4, l4, col4 = places[id4]
+                edges = [
+                    {"reference_id": id3, "file": "app/use.ts", "language": "typescript", "kind": "call",
+                     "caller": c3, "l0": l3, "c0": col3, "verdict": "project-callable", "target_id": contract_id,
+                     "symbol": f"stub {contract_id}", "resolver": "stub@1.0", "confidence": "confirmed",
+                     "external": None, "payload": {"chain": [], "detail": ""}},
+                    {"reference_id": id3, "file": "app/use.ts", "language": "typescript", "kind": "call",
+                     "caller": c3, "l0": l3, "c0": col3, "verdict": "project-callable", "target_id": web_id,
+                     "symbol": f"stub {web_id}", "resolver": "stub@1.0", "confidence": "confirmed",
+                     "external": None, "payload": {"chain": ["implementation"], "detail": ""}},
+                    {"reference_id": id4, "file": "app/use.ts", "language": "typescript", "kind": "call",
+                     "caller": c4, "l0": l4, "c0": col4, "verdict": "project-callable", "target_id": web_id,
+                     "symbol": f"stub {web_id}", "resolver": "run@1.0", "confidence": edge_store.OBSERVED,
+                     "external": None, "payload": {"chain": [], "detail": ""}},
+                ]
+                holes = [{"reference_id": id4, "file": "app/use.ts", "language": "typescript", "kind": "call",
+                          "l0": l4, "c0": col4, "class": "no-occurrence", "reason": "-", "resolver": "stub@1.0"}]
+                files = {"snapshot": 3, "indexed": 3, "missing": []}
+                cov = edge_store.language_coverage(code_graph._sites(snap, "typescript"), edges, holes, files=files)
+                self.assertEqual(cov["state"], "lower-bound")
+                self.assertEqual(cov[edge_store.OBSERVED]["closed"], {"no-occurrence": 1})
+                code_graph.write_store(snap, edges_path, {}, "stub@1.0",
+                                       {"typescript": (edges, holes, cov, {"name": "stub", "version": "1.0"})})
+            with open_snapshot(manifest) as store:
+                view = edge_view.load_edge_view(store, engine_store=edges_path)
+            refs_by_line = {ref["span"][0]: ref for ref in view["references"] if ref["file"] == "app/use.ts"}
+            self.assertEqual(refs_by_line[3]["target_id"], contract_id)
+            self.assertEqual(refs_by_line[3]["implementation_gap"], "partial-index")
+            self.assertEqual(refs_by_line[4]["target_id"], web_id)
+            self.assertEqual(refs_by_line[4]["confidence"], edge_store.OBSERVED)
+            self.assertEqual(refs_by_line[4]["hole"], "no-occurrence")
+
+    def test_uncertain_or_missing_files_metadata_keeps_coverage_lower_bound(self):
+        from daodan.core import edge_store
+
+        site = [{"reference_id": 1, "kind": "call", "site": "a.ts:1 f", "lexical": False}]
+        files = {"snapshot": 1, "indexed": 1, "missing": []}
+        uncertain = edge_store.language_coverage(
+            site, [{"reference_id": 1, "verdict": "project-callable", "confidence": "uncertain"}], [], files=files)
+        self.assertEqual((uncertain["state"], uncertain["uncertain"]), ("lower-bound", 1))
+        no_files = edge_store.language_coverage(
+            site, [{"reference_id": 1, "verdict": "project-callable", "confidence": "confirmed"}], [], files=None)
+        self.assertEqual(no_files["state"], "lower-bound")
+
+    def test_incomplete_sibling_language_prevents_typescript_contract_promotion(self):
+        from daodan.core import edge_view
+
+        with tempfile.TemporaryDirectory() as work:
+            root = Path(work).resolve() / "proj"
+            manifest = self._write_project(root, {
+                "app/contracts.ts": "export interface Checkout {\n  start(plan: string): void;\n}\n",
+                "app/web.ts": (
+                    'import type { Checkout } from "./contracts";\n'
+                    "export class WebCheckout implements Checkout {\n"
+                    "  start(plan: string): void {\n    return;\n  }\n}\n"
+                ),
+                "app/use.ts": (
+                    'import type { Checkout } from "./contracts";\n'
+                    "export function buy(checkout: Checkout): void {\n"
+                    '  checkout.start("pro");\n'
+                    "}\n"
+                ),
+                "app/legacy.js": "export function legacy(x) {\n  return x.go();\n}\n",
+            })
+            edges_path = root.parent / "engine-edges.sqlite"
+            contract = end("app/contracts.ts", "start", 2)
+            web = end("app/web.ts", "start", 3, "implementation")
+            # JavaScript is present and lower-bound (1 hole on legacy.js); TypeScript is complete.
+            write_answers(manifest, edges_path, {("app/use.ts", 3): [contract, web]},
+                          languages=("typescript", "javascript"),
+                          files={"snapshot": 4, "indexed": 4, "missing": []})
+            with open_snapshot(manifest) as store:
+                view = edge_view.load_edge_view(store, engine_store=edges_path)
+            self.assertEqual(view["coverage"]["languages"]["typescript"]["state"], "complete")
+            self.assertEqual(view["coverage"]["languages"]["javascript"]["state"], "lower-bound")
+            call = next(ref for ref in view["references"] if ref["file"] == "app/use.ts")
+            self.assertTrue(call["target_id"].startswith("app/contracts.ts::"))
+            self.assertEqual(call["implementation_gap"], "partial-index")
+
+            # JavaScript missing from store altogether also blocks TypeScript contract promotion.
+            write_answers(manifest, edges_path, {("app/use.ts", 3): [contract, web]},
+                          languages=("typescript",),
+                          files={"snapshot": 3, "indexed": 3, "missing": []})
+            with open_snapshot(manifest) as store:
+                missing_view = edge_view.load_edge_view(store, engine_store=edges_path)
+            call_missing = next(ref for ref in missing_view["references"] if ref["file"] == "app/use.ts")
+            self.assertTrue(call_missing["target_id"].startswith("app/contracts.ts::"))
+            self.assertEqual(call_missing["implementation_gap"], "partial-index")
+
+    def test_lone_non_concrete_implementation_without_direct_declaration_is_not_promoted(self):
+        from daodan.core import edge_view
+
+        with tempfile.TemporaryDirectory() as work:
+            root = Path(work).resolve() / "proj"
+            manifest = self._write_project(root, {
+                "app/contracts.ts": (
+                    "export interface Base {\n  run(): void;\n}\n"
+                    "export interface Sub extends Base {\n  run(): void;\n}\n"
+                ),
+                "app/use.ts": "export function go(x: any): void {\n  x.run();\n}\n",
+            })
+            edges_path = root.parent / "engine-edges.sqlite"
+            write_answers(manifest, edges_path,
+                          {("app/use.ts", 2): [end("app/contracts.ts", "run", 5, "implementation")]},
+                          languages=("typescript",), files={"snapshot": 2, "indexed": 2, "missing": []})
+            with open_snapshot(manifest) as store:
+                view = edge_view.load_edge_view(store, engine_store=edges_path)
+            call = next(ref for ref in view["references"] if ref["file"] == "app/use.ts")
+            self.assertEqual((call["resolution"], call["target_id"]), ("unresolved", None))
+            self.assertEqual(call["engine_candidate"]["verdict"], "declaration-only")
+            self.assertIn(call["engine_candidate"], view["candidates"])
+
+    def test_observed_closure_keeps_static_hole_and_never_pollutes_candidates(self):
+        from daodan.core import code_graph, edge_store, edge_view
+
+        with tempfile.TemporaryDirectory() as work:
+            root = Path(work).resolve() / "proj"
+            manifest = self._write_project(root, {
+                "app/impls.ts": "export function first(): void {}\nexport function second(): void {}\n",
+                "app/use.ts": "export function go(x: any, y: any): void {\n  x.one();\n  y.two();\n}\n",
+            })
+            edges_path = root.parent / "engine-edges.sqlite"
+            with code_graph.Snapshot(manifest) as snap:
+                decls = {n: i for i, f, n in snap.connection.execute("SELECT id, file, name FROM sem_declarations")
+                         if f == "app/impls.ts"}
+                first_id, second_id = decls["first"], decls["second"]
+                by_line = {span[0]: identity for identity, rel, kind, _r, _l, span, _p, _rs in
+                           snap.references("typescript") if rel == "app/use.ts" and kind == "call"}
+                places = {identity: (caller, l0, c0) for identity, caller, l0, c0 in snap.connection.execute(
+                    "SELECT id, caller, l0, c0 FROM sem_references")}
+                id2, id3 = by_line[2], by_line[3]
+                c2, l2, col2 = places[id2]
+                c3, l3, col3 = places[id3]
+                edges = [
+                    {"reference_id": id2, "file": "app/use.ts", "language": "typescript", "kind": "call",
+                     "caller": c2, "l0": l2, "c0": col2, "verdict": "project-callable", "target_id": first_id,
+                     "symbol": f"run {first_id}", "resolver": "run@1.0", "confidence": edge_store.OBSERVED,
+                     "external": None, "payload": {"chain": [], "detail": ""}},
+                    {"reference_id": id3, "file": "app/use.ts", "language": "typescript", "kind": "call",
+                     "caller": c3, "l0": l3, "c0": col3, "verdict": "project-callable", "target_id": first_id,
+                     "symbol": f"run {first_id}", "resolver": "run@1.0", "confidence": edge_store.OBSERVED,
+                     "external": None, "payload": {"chain": [], "detail": ""}},
+                    {"reference_id": id3, "file": "app/use.ts", "language": "typescript", "kind": "call",
+                     "caller": c3, "l0": l3, "c0": col3, "verdict": "project-callable", "target_id": second_id,
+                     "symbol": f"run {second_id}", "resolver": "run@1.0", "confidence": edge_store.OBSERVED,
+                     "external": None, "payload": {"chain": [], "detail": ""}},
+                ]
+                holes = [
+                    {"reference_id": id2, "file": "app/use.ts", "language": "typescript", "kind": "call",
+                     "l0": l2, "c0": col2, "class": "no-occurrence", "reason": "-", "resolver": "stub@1.0"},
+                    {"reference_id": id3, "file": "app/use.ts", "language": "typescript", "kind": "call",
+                     "l0": l3, "c0": col3, "class": "no-occurrence", "reason": "-", "resolver": "stub@1.0"},
+                ]
+                files = {"snapshot": 2, "indexed": 2, "missing": []}
+                cov = edge_store.language_coverage(code_graph._sites(snap, "typescript"), edges, holes, files=files)
+                code_graph.write_store(snap, edges_path, {}, "stub@1.0",
+                                       {"typescript": (edges, holes, cov, {"name": "stub", "version": "1.0"})})
+            with open_snapshot(manifest) as store:
+                view = edge_view.load_edge_view(store, engine_store=edges_path)
+            refs = {ref["span"][0]: ref for ref in view["references"] if ref["file"] == "app/use.ts"}
+            self.assertEqual((refs[2]["resolution"], refs[2]["target_id"], refs[2]["confidence"]),
+                             ("resolved", first_id, edge_store.OBSERVED))
+            self.assertEqual(refs[2]["hole"], "no-occurrence")
+            self.assertEqual((refs[3]["resolution"], refs[3]["target_id"]), ("unresolved", None))
+            self.assertEqual(refs[3]["hole"], "no-occurrence")
+            self.assertNotIn("engine_candidate", refs[3])
+            self.assertEqual({obs["target_id"] for obs in refs[3]["observations"]}, {first_id, second_id})
+            self.assertEqual(view["candidates"], [])
+
+    def test_ts_abstract_method_arrow_field_and_parameter_object_type_contracts(self):
+        from daodan.core import edge_view
+        from daodan.core.snapshot_store import _unpack
+
+        with tempfile.TemporaryDirectory() as work:
+            root = Path(work).resolve() / "proj"
+            manifest = self._write_project(root, {
+                "app/service.ts": (
+                    "function helper(n: number): number { return n; }\n"
+                    "export abstract class Runner {\n"
+                    "  abstract run(count: number): void;\n"
+                    "  handle = (x: number) => helper(x);\n"
+                    "}\n"
+                    "export interface Service {\n"
+                    "  exec(o: { cb(): void }): void;\n"
+                    "}\n"
+                ),
+            })
+            with open_snapshot(manifest) as store:
+                decls = {payload["qualified_name"]: (ident, payload) for ident, blob in store.connection.execute(
+                    "SELECT id, payload FROM sem_declarations WHERE file='app/service.ts'")
+                    for payload in (_unpack(blob),)}
+                self.assertIn("Runner.run", decls)
+                run_id, run_decl = decls["Runner.run"]
+                self.assertEqual(run_decl["kind"], "method")
+                self.assertTrue(run_decl.get("contract"))
+                self.assertIs(run_decl.get("lexical"), False)
+                self.assertTrue(run_decl.get("name_span"))
+                self.assertEqual(edge_view.classify_target_kind(store, run_id), "interface")
+
+                self.assertIn("Runner.handle", decls)
+                handle_id, handle_decl = decls["Runner.handle"]
+                self.assertEqual(handle_decl["kind"], "method")
+                self.assertIs(handle_decl.get("lexical"), False)
+                self.assertTrue(handle_decl.get("name_span"))
+
+                self.assertIn("Service.exec", decls)
+                self.assertTrue(decls["Service.exec"][1].get("contract"))
+                self.assertNotIn("Service.cb", decls)
+                self.assertFalse(any(p.get("name") == "cb" for _i, p in decls.values()))
+
+                refs = [_unpack(blob) for (blob,) in store.connection.execute(
+                    "SELECT payload FROM sem_references WHERE file='app/service.ts'")]
+                self.assertFalse(any(r["kind"] == "read" and r.get("parts") == ["count"] for r in refs))
+                helper_calls = [r for r in refs if r["kind"] == "call" and r.get("parts") == ["helper"]]
+                self.assertEqual(len(helper_calls), 1)
+                self.assertEqual(helper_calls[0]["caller"], handle_id)
+
+    def test_observed_external_keeps_observed_confidence_and_violations_prevent_complete_coverage(self):
+        from daodan.core import code_graph, edge_store, edge_view
+
+        with tempfile.TemporaryDirectory() as work:
+            root = Path(work).resolve() / "proj"
+            manifest = self._write_project(root, {"use.py": "def call_ext(client):\n    return client.get('/x')\n"})
+            edges_path = root.parent / "engine-edges.sqlite"
+            with code_graph.Snapshot(manifest) as snap:
+                (ref_id, rel, caller, line, col), = snap.connection.execute(
+                    "SELECT id, file, caller, l0, c0 FROM sem_references WHERE kind='call'"
+                ).fetchall()
+                place = {
+                    "reference_id": ref_id, "file": rel, "language": "python",
+                    "kind": "call", "caller": caller, "l0": line, "c0": col,
+                }
+                hole = {**place, "class": "no-occurrence", "reason": "missing", "resolver": "stub@1.0"}
+                sites = code_graph._sites(snap, "python")
+                files = {"snapshot": 1, "indexed": 1, "missing": [], "unread": []}
+                self.assertEqual(edge_store.language_coverage(sites, [], [], files)["state"], "lower-bound")
+                base = edge_store.language_coverage(sites, [], [hole], files)
+                binding = edge_store.store_binding(
+                    snap.store, manifest, snap.store.metadata["parser_fingerprint"],
+                    {"python": {"engine": "stub@1.0", "state": "fresh", "coverage": base}}, {},
+                )
+                edge_store.write_edge_store(edges_path, [], binding, [hole])
+                obs_ext = {
+                    **place, "verdict": "external", "target_id": None,
+                    "symbol": "scip-python python requests 2.32 requests/Session#get().",
+                    "external": {"manager": "python", "package": "requests", "version": "2.32"},
+                    "resolver": "dyn@1", "confidence": edge_store.OBSERVED, "payload": {"chain": []},
+                }
+                cov = code_graph.write_observed(snap, edges_path, "python", [obs_ext], {"resolver": "dyn@1"})
+                self.assertEqual(cov["state"], "lower-bound")
+            with open_snapshot(manifest) as store:
+                view = edge_view.load_edge_view(store, engine_store=edges_path)
+            [ref] = [r for r in view["references"] if r["id"] == ref_id]
+            self.assertEqual(ref["confidence"], edge_view.OBSERVED)
+            self.assertEqual(ref["provenance"], ["dyn@1"])
+            self.assertEqual(ref["external"]["package"], "requests")
+            self.assertEqual(edge_view.generators(ref), ["run"])
 
 
 if __name__ == "__main__":

@@ -130,7 +130,7 @@ def _write(path: Path, value: dict) -> None:
 class MapService:
     """Reuse canonical helpers within one explicit, existing project directory."""
 
-    def __init__(self, project_root, store=None):
+    def __init__(self, project_root, store=None, *, task_environment=None):
         self.project_root = confinement.bind_project(project_root)
         self.store = None if store is None else snapshot.validate_store(store)
         self.root = self.project_root / (self.store or snapshot.CANONICAL_STORE)
@@ -138,6 +138,7 @@ class MapService:
         if self.store is not None:
             self._outputs.add(self.store.split("/")[0])
         self._binding_cache: dict[tuple, dict[Path, tuple[int, int, int]]] = {}
+        self._task_environment = task_environment
 
     @contextmanager
     def _operation(self, *, write=False):
@@ -404,7 +405,9 @@ class MapService:
                     "coverage": resolve_edges.edge_state(manifest).get("coverage")}
         if not repair:
             return resolve_edges.edge_state(manifest)
-        return resolve_edges.ensure_edges(manifest, run_commands=run_commands, again=again)
+        task_env = dict(self._task_environment()) if self._task_environment is not None else None
+        return resolve_edges.ensure_edges(manifest, run_commands=run_commands, again=again,
+                                          **({"env": task_env} if task_env else {}))
 
     def _update_state(self, run, updates, *, remove=()):
         # Workers write state.json outside the service lock. Re-read just
@@ -537,7 +540,7 @@ class MapService:
                     self._event(run, "index_failed", message=f"{index['state']}: {index['reason']}")
                 if format == "sqlite":
                     from daodan.core import pipeline
-                    piped = pipeline.run(run / state["snapshot"]["path"], discovery_only=True, fast_scan=True)
+                    piped = pipeline.initial_map(run / state["snapshot"]["path"])
                     scanned = piped[pipeline.FindModules.NAME]
                     if "failed" in scanned:
                         self._event(run, "modules_failed", message=str(scanned["failed"])[:MAX_MESSAGE])
@@ -585,6 +588,13 @@ class MapService:
             _, _, manifest, _ = self._bound_run(run_id)
             planned = not check and self._offer(Path(manifest.path))
             return {"run_id": run_id, "offered": dynamic.offered_of(Path(manifest.path)), "planned": planned}
+
+    def foresee(self, run_id, project, choices, typed):
+        """What the starts of the run lack with `choices` not kept yet (`plan.foresee`)."""
+        from daodan.core.pipeline import plan as planning
+        with self._operation():
+            _, _, manifest, _ = self._bound_run(run_id)
+            return planning.foresee(Path(manifest.path), project, choices, typed)
 
     def _offer(self, manifest):
         """Plan the alternatives of `manifest`'s commands again (`offer`); False where a pass runs or none can."""
@@ -771,15 +781,24 @@ class MapService:
             state = module_graph.graph_state(manifest.path)
             summary = {"run_id": run_id, "graph_state": state["state"], "state": state}
             if state["state"] in ("fresh", "stale"):
+                from daodan.core import technologies
                 graph = module_graph.load_graph(Path(state["graph"]))
+                mod_rows = []
+                reviewed = technologies.reviewed_modules(manifest.path, {"modules": graph["modules"]})
+                for m in reviewed["modules"]:
+                    row = ({key: m.get(key) for key in ("id", "name", "aliases", "provenance", "nature", "kind",
+                                                        "description", "responsibility", "status", "paths",
+                                                        "excluded", "languages", "toolchains", "coverage")}
+                           | {"members": [x["id"] for x in m["members"]],
+                              "conflicts": len(m["conflicts"]), "gaps": len(m["gaps"])})
+                    if not row["description"] and m.get("ai_description"):
+                        row["description"] = m["ai_description"]
+                        row["description_provenance"] = "model"
+                    row.update({key: m[key] for key in technologies.REVIEW_FIELDS if key in m})
+                    mod_rows.append(row)
                 summary.update(
                     binding=graph["binding"], coverage=graph["coverage"], changes=graph.get("changes"),
-                    modules=[{key: m.get(key) for key in ("id", "name", "aliases", "provenance", "nature", "kind",
-                                                          "description", "responsibility", "status", "paths",
-                                                          "excluded", "languages", "toolchains", "coverage")}
-                             | {"members": [x["id"] for x in m["members"]],
-                                "conflicts": len(m["conflicts"]), "gaps": len(m["gaps"])}
-                             for m in graph["modules"]],
+                    modules=mod_rows,
                     edges=[{key: e[key] for key in ("kind", "source", "target", "status", "evidence_total")}
                            for e in graph["edges"]],
                     gaps=graph["gaps"], notes=graph["notes"])
@@ -808,6 +827,7 @@ class MapService:
                 return {"run_id": run_id, "schema": record["schema"], "technologies": record["technologies"],
                         "modules": record["modules"], "units": record["units"],
                         **({"host_review": record["host_review"]} if "host_review" in record else {}),
+                        **({"stack_review": record["stack_review"]} if "stack_review" in record else {}),
                         "configured_services": record["configured_services"]}
             key = module_graph.slug(module)
             found = next(
@@ -846,7 +866,8 @@ class MapService:
 
     def flows(self, run_id, rules=None, start=None, direction="from", level="codice", limit=100, card=None,
               brief=False, map=None, about=None, levels=None, entry_offset=None, shape_offset=None, shape_answers=None,
-              trace_offset=None, trace_id=None, trace_decision=None, next_question=False, effect_offset=None):
+              trace_offset=None, trace_id=None, trace_decision=None, next_question=False, effect_offset=None,
+              set_aside=()):
         """Flows of the bound run from its link rules: the summary, or one flow at a level.
 
         `rules` records the project's link rules beside the snapshot. Without recorded
@@ -920,7 +941,9 @@ class MapService:
                         _write(recorded, proposed)
             if entry_offset is not None:
                 return system_brief.candidate_page(entries.cached_syntax(manifest.path), run_id, entry_offset, limit)
+            from daodan.core import premap
             if shape_offset is not None:
+                premap.current(manifest.path)  # as `next_question` below: without it no answer reaches a link
                 question, _ = flow_questions.page(manifest.path, saved_rules, shape_offset, limit)
                 return {"status": "ok", "run_id": run_id, **question}
             if (ready or about is not None or map is not None or ask_paths or trace_decision is not None
@@ -932,7 +955,7 @@ class MapService:
                 if effect_offset is not None:
                     return {"run_id": run_id, **flow_paths.orphan_effects(manifest.path, saved_rules, effect_offset, limit)}
                 if next_question:
-                    return {"run_id": run_id, **flow_paths.next_question(manifest.path, saved_rules)}
+                    return {"run_id": run_id, **flow_paths.next_question(manifest.path, saved_rules, set_aside)}
                 result = (flow_paths.record(manifest.path, saved_rules, trace_decision, rule_update=rule_update)
                           if trace_decision is not None
                           else flow_paths.page(manifest.path, saved_rules, trace_offset or 0, limit, card_id=trace_id))
@@ -958,6 +981,8 @@ class MapService:
                     if len(preview) < len(units):
                         answer["technologies_remaining"] = len(units) - len(preview)
                         answer["technologies_lookup"] = "Read codebase_map_stack by module for the remaining evidence."
+                except premap.Unavailable as error:
+                    answer["blocked"] = str(error)  # rules would be recorded, and none could be applied
                 except Exception as error:  # noqa: BLE001 - the rule format is the answer; the technologies help
                     answer["technologies_unavailable"] = f"{type(error).__name__}: {error}"[:400]
                 if brief:
@@ -980,7 +1005,9 @@ class MapService:
                                    for name, store in list(links["stores"].items())[:limit]},
                         "store_count": len(links["stores"]),
                         "gaps": [{**item, **flow_evidence.gap(item, "link")} for item in links["gaps"][:limit]],
-                        "gap_count": len(links["gaps"]), "external": links["external"],
+                        "gap_count": len(links["gaps"]), "undecided_count": len(links["undecided"]),
+                        "unmet_rules": links["unmet_rules"][:limit], "unmet_rule_count": len(links["unmet_rules"]),
+                        "external": links["external"],
                         **self._sources(links, limit)}
             flow = flow_model.trace(links, start, direction)
             if direction != "through":
@@ -1013,15 +1040,17 @@ class MapService:
 
     @staticmethod
     def _flow_page(flow, direction, level, limit, manifest):
-        """A trace as a tool answers it: at `level`, its first `limit` records and the count of all of them."""
+        """A trace as a tool answers it: at `level`, its first `limit` links and gaps and the count of all of them
+        (`edge_count`, `gap_count` of the summary)."""
         from daodan.core import flows as flow_model
         if direction == "through":
             for records in ("entries", "incomplete_entries"):
                 flow[records + "_count"] = len(flow[records])
                 flow[records] = flow[records][:limit]
             return flow
-        gaps = flow_evidence.trace_gaps(flow, keep_edges=True)
-        flow = {**flow, "evidence_summary": flow_evidence.summary(flow["edges"], gaps), "gaps": gaps}
+        gaps = sorted(flow_evidence.trace_gaps(flow, keep_edges=True),  # the cut keeps a divergence and the stop
+                      key=lambda gap: gap.get("kind") not in ("limit", "conflict"))
+        flow = {**flow, "evidence_summary": flow_evidence.summary(flow["edges"], gaps), "gaps": gaps[:limit]}
         flow = flow_model.at_level(flow, level, flow_model.file_modules(manifest) if level == "moduli" else {})
         flow["edge_count"] = len(flow["edges"])
         flow["edges"] = flow["edges"][:limit]
@@ -1034,7 +1063,8 @@ class MapService:
 
         With `uncertain` the answer is `flows.investigate` (`docs/specs/proposed/uncertain-paths.md`): the alternatives
         a trace stops at are followed too, each link with its `uncertain_steps`, the cheapest `limit` kept and `cut`
-        counting the rest. It has no `complete` and one level: a link merged for another level has no count of its own.
+        counting the rest, with the first `limit` gaps and `gap_count`. It has no `complete` and one level: a link
+        merged for another level has no count of its own.
         """
         from daodan.core import flows as flow_model
         if not isinstance(start, str) or not start.strip() or len(start) > 1000:
@@ -1051,8 +1081,11 @@ class MapService:
             recorded = manifest.path.with_name("flow-rules.json")
             rules = flow_model.load_rules(recorded) if recorded.is_file() else []
             links = flow_model.cached_links(manifest.path, rules)
-            flow = (flow_model.investigate(links, start, direction, max_edges=limit) if uncertain
-                    else self._flow_page(flow_model.trace(links, start, direction), direction, level, limit, manifest.path))
+            if uncertain:
+                flow = flow_model.investigate(links, start, direction, max_edges=limit)
+                flow = {**flow, "gaps": flow["gaps"][:limit], "gap_count": len(flow["gaps"])}
+            else:
+                flow = self._flow_page(flow_model.trace(links, start, direction), direction, level, limit, manifest.path)
             return {"status": "ok", "run_id": run_id, **self._sources(links, limit), **flow}
 
     def reserve_question(self, run_id, card_id, budget=None):
@@ -1120,24 +1153,11 @@ class MapService:
         if system is None:
             return {"status": "no_map", "reason": "no system map is recorded: propose one with map"}
         if about is None:  # the whole map, in counts: `system_map`
-            needs_review = {}
-            for part in ("nodes", "flows"):
-                ids = sorted(item["id"] for item in system[part] if not item["fresh"])
-                if ids:
-                    needs_review[part] = {"count": len(ids), "ids": ids[:system_map.LEFT_LISTED]}
-            if refused := system["refused_proposals"]:
-                needs_review["refused_proposals"] = {"count": len(refused),
-                                                     "names": [r["name"] for r in refused[:system_map.LEFT_LISTED]]}
-            # A saved event supplies its own symbol nodes. The whole-system
-            # pass still owns the product and the parts that contain them.
-            needs_structure = (any(flow.get("trace") for flow in system["flows"])
-                               and not any(node["type"] == "altro" and "." in node["members"]
-                                           and not node.get("inside") for node in system["nodes"]))
+            pending = system_map.pending_work(system)
             return {**{part: dict(Counter(item["status"] for item in system[part])) for part in ("nodes", "flows")},
                     "reachability": dict(Counter(item["reachability"] for item in system["flows"])),
                     "coverage": system_map._reported(system["coverage"]),
-                    **({"needs_structure": True} if needs_structure else {}),
-                    **({"needs_review": needs_review} if needs_review else {})}
+                    **pending}
         if levels:
             from daodan.core import flows as flow_model
             links = flow_model.cached_links(manifest, rules) if "codice" in levels else None
@@ -1270,6 +1290,8 @@ class MapService:
             raise ValueError("stale-callers requires base_run_id")
         with self._operation():
             candidate_run, _, candidate, _ = self._bound_run(run_id)
+            if gate := snapshot.query_gate(candidate.path):
+                return gate
             base_run, _, base, _ = self._bound_run(base_run_id)
             return dict(semantic_store.build_stale_callers(base, candidate, limit=limit,
                         base_engine_store=self._engine_store(base_run, base_engine_store),

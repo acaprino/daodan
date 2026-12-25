@@ -21,8 +21,8 @@ merging and templating.
 - A tool's failure is a `model_failed` gap; nothing is read in its place.
 - Kubernetes/Kustomize and Skaffold always enter (the acceptance case). Any other mechanism enters only when at least
   three real corpus projects declare it; below that it is a `profile_mechanism_not_supported` gap with the count
-  (`*.tfvars`, `CMakePresets.json`). Spring, Maven profiles and Cargo features are build or application configuration,
-  not deployment.
+  (`*.tfvars`, `CMakePresets.json`, Spring's `application-<profile>` files). Maven profiles and Cargo features are
+  build or application configuration, not deployment.
 - Same-named ConfigMaps in distinct Kubernetes folders are read as data (PyYAML nodes, rank `reader`) and recorded as
   `tool: "kubernetes"` profiles.
 - Helm builds only local `file://` subcharts, offline (`helm dependency build --skip-refresh`). Chart dependencies from

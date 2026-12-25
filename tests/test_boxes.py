@@ -48,7 +48,7 @@ def given(modules=("shop",), found=None, evidence=None) -> dict:
 
 def said_to(task: dict, text: str, picked=("package.json",)) -> str:
     """What a stand-in model answers a call: the files `picked` to a pick, `text` to a read."""
-    return json.dumps({"files": picked and list(picked)}) if "FILES:\n" in task["prompt"] else text
+    return json.dumps({"files": picked and list(picked)}) if task["schema"] == box.PICKED else text
 
 
 class Said:
@@ -114,35 +114,28 @@ def test_a_box_without_an_engine_is_a_stub_that_says_how_to_set_one():
     assert record["gaps"][0]["kind"] == "box_engine_unavailable" and "DAODAN_TASK_COMMANDS" in record["gaps"][0]["remedy"]
 
 
-def test_delegate_and_legacy_box_cli_share_the_python_contract(tmp_path, monkeypatch, capsys):
+def test_delegate_cli_shares_the_python_contract(tmp_path, monkeypatch, capsys):
     from daodan.__main__ import main
-    from daodan.core import boxes as legacy
-    from daodan.core.boxes.commands import BOX
 
-    for key in ("DAODAN_TASK_COMMANDS", "DAODAN_BOX_COMMANDS", "DAODAN_TASK", "DAODAN_BOX"):
+    for key in ("DAODAN_TASK_COMMANDS", "DAODAN_TASK"):
         monkeypatch.delenv(key, raising=False)
     source = tmp_path / "input.json"
     source.write_text(json.dumps(given()), encoding="utf-8")
-    assert legacy.Box is delegated_tasks.Task and BOX is box.TASK
-    record = legacy.run(box=BOX, given=given())
+    record = delegated_tasks.run(task=box.TASK, given=given())
     assert (record["schema"], record["box"], record["state"]) == ("daodan/box/v1", "commands", "stub")
-    for verb in ("delegate", "box"):
-        with pytest.raises(SystemExit) as exited:
-            main([verb, "commands", str(source)])
-        assert exited.value.code == 0
-        assert json.loads(capsys.readouterr().out) == record
+    with pytest.raises(SystemExit) as exited:
+        main(["delegate", "commands", str(source)])
+    assert exited.value.code == 0
+    assert json.loads(capsys.readouterr().out) == record
 
 
-def test_existing_settings_and_snapshot_survive_the_rename(tmp_path):
+def test_existing_snapshot_record_stays_fresh_under_daodan_task(tmp_path):
     import hashlib
 
     raw = '{"engine":"codex"}'
-    old = {"DAODAN_BOX_COMMANDS": raw}
     new = {"DAODAN_TASK_COMMANDS": raw}
-    assert delegated_tasks.setting("commands", {"DAODAN_BOX": raw}) == {"engine": "codex"}
-    assert delegated_tasks.raw_setting("commands", {**old, "DAODAN_TASK": "default"}) == raw
-    assert delegated_tasks.raw_setting("commands", {**new, "DAODAN_BOX_COMMANDS": "old"}) == raw
-    assert delegated_tasks.raw_setting("runnable", {"DAODAN_BOX": "old", "DAODAN_TASK": raw}) == raw
+    assert delegated_tasks.setting("commands", {"DAODAN_TASK": raw}) == {"engine": "codex"}
+    assert delegated_tasks.raw_setting("commands", {**new, "DAODAN_TASK": "default"}) == raw
 
     path = tmp_path / "commands-box.json"
     key = hashlib.sha256(json.dumps(["daodan/box/v1", "commands", box.VERSION, "sources", raw]).encode()).hexdigest()
@@ -151,6 +144,27 @@ def test_existing_settings_and_snapshot_survive_the_rename(tmp_path):
     path.write_text(json.dumps(saved), encoding="utf-8")
     assert delegated_tasks.state(box.TASK, path, "sources", new) == "fresh"
     assert delegated_tasks.recorded(path, box.TASK) == saved
+
+
+def test_daodan_engine_environment_feeds_delegated_tasks_without_exposing_api_keys():
+    assert delegated_tasks.raw_setting("commands", {"OPENAI_API_KEY": "sk-only"}) is None
+    assert delegated_tasks.setting("commands", {"DAODAN_ENGINE": "claude_code"}) == {"engine": "claude_code"}
+    remote_env = {
+        "DAODAN_ENGINE": "remote",
+        "DAODAN_API_BASE_URL": "https://e.example/v1",
+        "DAODAN_API_MODEL": "m",
+        "DAODAN_API_KEY": "sk-secret",
+    }
+    raw = delegated_tasks.raw_setting("commands", remote_env)
+    assert raw is not None and "sk-secret" not in raw
+    assert json.loads(raw) == {
+        "api_key_env": "DAODAN_API_KEY",
+        "base_url": "https://e.example/v1",
+        "engine": "remote",
+        "model": "m",
+        "protocol": "openai-chat",
+    }
+    assert delegated_tasks.raw_setting("commands", {**remote_env, "DAODAN_TASK": '{"engine":"codex"}'}) == '{"engine":"codex"}'
 
 
 def test_the_engine_reads_each_call_masked_and_answers_in_words_around_its_json(tmp_path):
@@ -584,7 +598,9 @@ def test_the_box_s_proposals_reach_the_dynamic_step_as_proposto_and_never_replac
         command(root="web"), command(root="api", argv=["air"]), command(kind="tests", argv=["pytest", "-q"], runner="pytest"),
         command(root="web"))}
     merged = box.merged(record, ran)
-    assert merged["starts"][1:] == [{"root": "web", "argv": ["npm", "run", "dev"], "declared_in": "commands-box.json#commands.0",
+    site = box._proposal_site(command(root="web"))
+    assert site.startswith("commands-box.json#commands.") and len(site.split(".")[-1]) == 20
+    assert merged["starts"][1:] == [{"root": "web", "argv": ["npm", "run", "dev"], "declared_in": site,
                                      "by": "assistant", "grade": commands.GRADES["assistant"], "proposed_by": box.PROPOSED_BY,
                                      "mode": "start", "runner": "npm", "port": 5173, "needs_build": False, "surface": "web"}]
     assert merged["tests"][1]["runner"] == "pytest" and record["starts"] == merged["starts"][:1]

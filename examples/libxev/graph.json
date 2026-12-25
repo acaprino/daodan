@@ -1,0 +1,863 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "libxev",
+  "modules": [
+    {
+      "name": "libxev",
+      "root": ".",
+      "tool": "zig",
+      "manifest": "build.zig.zon",
+      "lockfile": null,
+      "languages": [
+        "zig",
+        "c",
+        "nix",
+        "json",
+        "yaml",
+        "markdown",
+        "scdoc",
+        "shell"
+      ],
+      "toolchains": [
+        {
+          "tool": "zig",
+          "version": "0.16.0",
+          "declared_in": "build.zig.zon:3"
+        },
+        {
+          "tool": "zig",
+          "version": "0.16.0",
+          "declared_in": ".github/workflows/test.yml:4"
+        },
+        {
+          "tool": "zig",
+          "version": "0.16.0",
+          "declared_in": "flake.nix:26"
+        },
+        {
+          "tool": "nix",
+          "version": null,
+          "declared_in": "flake.nix:1"
+        },
+        {
+          "tool": "scdoc",
+          "version": null,
+          "declared_in": "build.zig:22"
+        },
+        {
+          "tool": "mandoc",
+          "version": null,
+          "declared_in": "flake.nix:42"
+        },
+        {
+          "tool": "wabt",
+          "version": null,
+          "declared_in": "flake.nix:47"
+        },
+        {
+          "tool": "wasmtime",
+          "version": null,
+          "declared_in": "flake.nix:48"
+        },
+        {
+          "tool": "wasmer",
+          "version": null,
+          "declared_in": "flake.nix:49"
+        },
+        {
+          "tool": "nodejs",
+          "version": null,
+          "declared_in": "flake.nix:52"
+        },
+        {
+          "tool": "pkg-config",
+          "version": null,
+          "declared_in": "nix/package.nix:14"
+        }
+      ],
+      "technologies": [
+        "zig",
+        "c",
+        "nix",
+        "scdoc",
+        "mandoc",
+        "wabt",
+        "wasmtime",
+        "wasmer",
+        "direnv",
+        "pkg-config",
+        "github.actions",
+        "dependabot"
+      ],
+      "test": {
+        "command": "zig build test",
+        "declared_in": "build.zig:137",
+        "runner": "zig test",
+        "source": "project"
+      },
+      "runnable": false,
+      "description": "Cross-platform Zig event loop library and C ABI (io_uring, epoll, kqueue, IOCP, WASI poll) with lock-free thread pool, examples, benchmarks, scdoc man pages, and Nix packaging.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
+    },
+    {
+      "name": "website",
+      "root": "website",
+      "tool": "npm",
+      "manifest": "website/package.json",
+      "lockfile": "website/package-lock.json",
+      "languages": [
+        "typescript",
+        "javascript",
+        "mdx",
+        "css",
+        "json",
+        "svg"
+      ],
+      "toolchains": [
+        {
+          "tool": "nodejs",
+          "version": null,
+          "declared_in": "flake.nix:52"
+        },
+        {
+          "tool": "npm",
+          "version": null,
+          "declared_in": "website/package-lock.json:4"
+        },
+        {
+          "tool": "typescript",
+          "version": "4.9.4",
+          "declared_in": "website/package.json:23"
+        }
+      ],
+      "technologies": [
+        "nextjs",
+        "nextra",
+        "nextra-theme-docs",
+        "react",
+        "react-dom",
+        "typescript",
+        "eslint",
+        "nodejs",
+        "npm"
+      ],
+      "runnable": false,
+      "description": "Scaffolded Next.js 13 and Nextra 2 documentation website for libxev (not yet populated or built in CI).",
+      "category": "support",
+      "kind": "docs",
+      "surfaces": []
+    }
+  ],
+  "module_edges": [
+    {
+      "from": "website",
+      "to": "libxev",
+      "kind": "docs",
+      "at": "website/theme.config.jsx:5",
+      "via": "Nextra documentation site configured for the libxev repository"
+    }
+  ],
+  "externals": [
+    {
+      "registry": "github.actions",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/test.yml:1"
+      ],
+      "used_by": [
+        ".github/workflows/test.yml"
+      ]
+    },
+    {
+      "registry": "dependabot",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/dependabot.yml:1"
+      ],
+      "used_by": [
+        ".github/dependabot.yml"
+      ]
+    },
+    {
+      "registry": "github",
+      "type": "servizio o API",
+      "declared_in": [
+        "flake.nix:6",
+        "flake.nix:7",
+        "flake.nix:11",
+        "shell.nix:7"
+      ],
+      "used_by": [
+        "flake.nix",
+        "flake.lock",
+        "shell.nix",
+        ".github/workflows/test.yml"
+      ]
+    },
+    {
+      "name": "Namespace Cloud",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/test.yml:10",
+        ".github/workflows/test.yml:37",
+        ".github/workflows/test.yml:97"
+      ],
+      "used_by": [
+        ".github/workflows/test.yml"
+      ]
+    },
+    {
+      "name": "NixOS channels",
+      "type": "servizio o API",
+      "url": "https://channels.nixos.org/nixos-25.05/nixexprs.tar.xz",
+      "declared_in": [
+        "flake.nix:5",
+        "flake.lock:56",
+        ".github/workflows/test.yml:46"
+      ],
+      "used_by": [
+        "flake.nix",
+        "flake.lock",
+        ".github/workflows/test.yml"
+      ]
+    },
+    {
+      "name": "Zig download mirror",
+      "type": "servizio o API",
+      "url": "https://ziglang.org/download/",
+      "declared_in": [
+        ".github/workflows/test.yml:115"
+      ],
+      "used_by": [
+        ".github/workflows/test.yml"
+      ]
+    },
+    {
+      "name": "npm Registry",
+      "type": "servizio o API",
+      "url": "https://registry.npmjs.org",
+      "declared_in": [
+        "website/package-lock.json:27"
+      ],
+      "used_by": [
+        "website"
+      ]
+    }
+  ],
+  "entry_points": {
+    "route": [
+      {
+        "module": "website",
+        "method": "GET",
+        "path": "/api/hello",
+        "literal": "export default function handler(",
+        "kind": "nextjs api route",
+        "handler": "website/pages/api/hello.ts::handler",
+        "at": "website/pages/api/hello.ts:8"
+      },
+      {
+        "module": "website",
+        "method": "GET",
+        "path": "/",
+        "literal": "# libxev",
+        "kind": "nextra mdx page",
+        "handler": "website/pages/index.mdx",
+        "at": "website/pages/index.mdx:1"
+      },
+      {
+        "module": "website",
+        "method": "GET",
+        "path": "/getting-started",
+        "literal": "# Getting Started",
+        "kind": "nextra mdx page",
+        "handler": "website/pages/getting-started.mdx",
+        "at": "website/pages/getting-started.mdx:1"
+      },
+      {
+        "module": "website",
+        "method": "GET",
+        "path": "/getting-started/concepts",
+        "literal": "# General Concepts",
+        "kind": "nextra mdx page",
+        "handler": "website/pages/getting-started/concepts.mdx",
+        "at": "website/pages/getting-started/concepts.mdx:1"
+      },
+      {
+        "module": "website",
+        "method": "GET",
+        "path": "/api-docs/concepts",
+        "literal": "# General API Concepts",
+        "kind": "nextra mdx page",
+        "handler": "website/pages/api-docs/concepts.mdx",
+        "at": "website/pages/api-docs/concepts.mdx:1"
+      }
+    ],
+    "public_api": [
+      {
+        "module": "libxev",
+        "symbol": "src/main.zig::Loop",
+        "at": "src/main.zig:13",
+        "how": "default compile-time event loop API exported via Zig module xev (build.zig:14)"
+      },
+      {
+        "module": "libxev",
+        "symbol": "src/main.zig::Dynamic",
+        "at": "src/main.zig:71",
+        "how": "runtime backend-selecting event loop API with detect() and prefer()"
+      },
+      {
+        "module": "libxev",
+        "symbol": "src/main.zig::IO_Uring",
+        "at": "src/main.zig:79",
+        "how": "Linux io_uring backend API"
+      },
+      {
+        "module": "libxev",
+        "symbol": "src/main.zig::Epoll",
+        "at": "src/main.zig:80",
+        "how": "Linux epoll backend API"
+      },
+      {
+        "module": "libxev",
+        "symbol": "src/main.zig::Kqueue",
+        "at": "src/main.zig:81",
+        "how": "macOS/Darwin and FreeBSD kqueue backend API"
+      },
+      {
+        "module": "libxev",
+        "symbol": "src/main.zig::WasiPoll",
+        "at": "src/main.zig:82",
+        "how": "WebAssembly WASI poll_oneoff backend API"
+      },
+      {
+        "module": "libxev",
+        "symbol": "src/main.zig::IOCP",
+        "at": "src/main.zig:83",
+        "how": "Windows Win32 IOCP backend API"
+      },
+      {
+        "module": "libxev",
+        "symbol": "src/main.zig::ThreadPool",
+        "at": "src/main.zig:86",
+        "how": "generic lock-free work-stealing thread pool (src/ThreadPool.zig)"
+      },
+      {
+        "module": "libxev",
+        "symbol": "src/main.zig::stream",
+        "at": "src/main.zig:91",
+        "how": "composable Closeable, Pollable, Readable, Writeable stream builders"
+      },
+      {
+        "module": "libxev",
+        "symbol": "src/main.zig::Backend",
+        "at": "src/main.zig:94",
+        "how": "backend enum with default(), candidates(), and Api()"
+      },
+      {
+        "module": "libxev",
+        "symbol": "src/c_api.zig::xev_loop_init",
+        "at": "src/c_api.zig:19",
+        "how": "C ABI loop lifecycle and execution exports (xev_loop_init/deinit/run/now/update_now) declared in include/xev.h:65-69"
+      },
+      {
+        "module": "libxev",
+        "symbol": "src/c_api.zig::xev_completion_state",
+        "at": "src/c_api.zig:46",
+        "how": "C ABI completion inspection and zeroing exports (xev_completion_zero/state) declared in include/xev.h:71-72"
+      },
+      {
+        "module": "libxev",
+        "symbol": "src/c_api.zig::xev_threadpool_init",
+        "at": "src/c_api.zig:71",
+        "how": "C ABI thread pool config, lifecycle, task, batch, and scheduling exports declared in include/xev.h:74-86"
+      },
+      {
+        "module": "libxev",
+        "symbol": "src/c_api.zig::xev_timer_run",
+        "at": "src/c_api.zig:145",
+        "how": "C ABI timer exports (xev_timer_init/deinit/run/reset/cancel) declared in include/xev.h:88-92"
+      },
+      {
+        "module": "libxev",
+        "symbol": "src/c_api.zig::xev_async_wait",
+        "at": "src/c_api.zig:280",
+        "how": "C ABI async wakeup exports (xev_async_init/deinit/notify/wait) declared in include/xev.h:94-97"
+      }
+    ],
+    "main": [
+      {
+        "module": "libxev",
+        "symbol": "examples/_basic.zig::main",
+        "at": "examples/_basic.zig:4",
+        "role": "basic Zig 1ms timer example built when -Demit-example is enabled"
+      },
+      {
+        "module": "libxev",
+        "symbol": "examples/_basic.c::main",
+        "at": "examples/_basic.c:9",
+        "role": "basic C ABI 1ms timer example linked against static libxev"
+      },
+      {
+        "module": "libxev",
+        "symbol": "examples/async.c::main",
+        "at": "examples/async.c:25",
+        "role": "C ABI async wakeup example triggered by a timer"
+      },
+      {
+        "module": "libxev",
+        "symbol": "examples/million-timers.c::main",
+        "at": "examples/million-timers.c:48",
+        "role": "C port of libuv 10-million-timers benchmark using xev.h"
+      },
+      {
+        "module": "libxev",
+        "symbol": "examples/threadpool.c::main",
+        "at": "examples/threadpool.c:27",
+        "role": "C ABI standalone thread pool batch scheduling example"
+      },
+      {
+        "module": "libxev",
+        "symbol": "src/bench/async1.zig::main",
+        "at": "src/bench/async1.zig:14",
+        "role": "1-thread async ping-pong benchmark built when -Demit-bench is enabled"
+      },
+      {
+        "module": "libxev",
+        "symbol": "src/bench/async2.zig::main",
+        "at": "src/bench/async2.zig:8",
+        "role": "2-thread async ping-pong benchmark"
+      },
+      {
+        "module": "libxev",
+        "symbol": "src/bench/async4.zig::main",
+        "at": "src/bench/async4.zig:8",
+        "role": "4-thread async ping-pong benchmark"
+      },
+      {
+        "module": "libxev",
+        "symbol": "src/bench/async8.zig::main",
+        "at": "src/bench/async8.zig:8",
+        "role": "8-thread async ping-pong benchmark"
+      },
+      {
+        "module": "libxev",
+        "symbol": "src/bench/async_pummel_1.zig::main",
+        "at": "src/bench/async_pummel_1.zig:14",
+        "role": "1-thread async notification pummel benchmark"
+      },
+      {
+        "module": "libxev",
+        "symbol": "src/bench/async_pummel_2.zig::main",
+        "at": "src/bench/async_pummel_2.zig:8",
+        "role": "2-thread async notification pummel benchmark"
+      },
+      {
+        "module": "libxev",
+        "symbol": "src/bench/async_pummel_4.zig::main",
+        "at": "src/bench/async_pummel_4.zig:8",
+        "role": "4-thread async notification pummel benchmark"
+      },
+      {
+        "module": "libxev",
+        "symbol": "src/bench/async_pummel_8.zig::main",
+        "at": "src/bench/async_pummel_8.zig:8",
+        "role": "8-thread async notification pummel benchmark"
+      },
+      {
+        "module": "libxev",
+        "symbol": "src/bench/million-timers.zig::main",
+        "at": "src/bench/million-timers.zig:7",
+        "role": "Zig 10-million-timers benchmark"
+      },
+      {
+        "module": "libxev",
+        "symbol": "src/bench/ping-pongs.zig::main",
+        "at": "src/bench/ping-pongs.zig:13",
+        "role": "loopback TCP echo ping-pong benchmark on 127.0.0.1:3131"
+      },
+      {
+        "module": "libxev",
+        "symbol": "src/bench/ping-udp1.zig::main",
+        "at": "src/bench/ping-udp1.zig:12",
+        "role": "loopback UDP ping-pong benchmark on 127.0.0.1:3131"
+      },
+      {
+        "module": "libxev",
+        "symbol": "src/bench/udp_pummel_1v1.zig::main",
+        "at": "src/bench/udp_pummel_1v1.zig:19",
+        "role": "loopback UDP 1v1 pummel benchmark on 127.0.0.1:12345"
+      }
+    ],
+    "test": [
+      {
+        "module": "libxev",
+        "name": "xev-test",
+        "at": "src/main.zig:96",
+        "declared_in": "build.zig:119",
+        "runner": "zig test",
+        "how": "tests heap, queue, queue_mpsc, ThreadPool, Dynamic, c_api (non-WASI), and host-OS backend suites (Epoll/IO_Uring/timerfd on Linux, Kqueue on FreeBSD and via Dynamic on macOS, wasi_poll on WASI, iocp on Windows)"
+      }
+    ],
+    "workflow": [
+      {
+        "module": null,
+        "at": ".github/workflows/test.yml:1",
+        "name": "Test",
+        "triggers": [
+          "push",
+          "pull_request"
+        ],
+        "how": "Runs Linux x86_64 (Nix on Namespace Cloud), FreeBSD x86_64 VM, macOS aarch64, Windows x86_64 tests and builds, then 7-target cross-compilation"
+      },
+      {
+        "module": null,
+        "at": ".github/dependabot.yml:1",
+        "name": "Dependabot",
+        "triggers": [
+          "schedule (daily)"
+        ],
+        "how": "Checks github-actions version updates daily"
+      }
+    ]
+  },
+  "routes": [
+    {
+      "module": "website",
+      "method": "GET",
+      "path": "/api/hello",
+      "handler": "website/pages/api/hello.ts::handler",
+      "at": "website/pages/api/hello.ts:8",
+      "kind": "nextjs api route"
+    }
+  ],
+  "external_calls": [
+    {
+      "caller": ".github/workflows/test.yml:34",
+      "to": "github.actions",
+      "what": "checks out repository via actions/checkout@v6 (also at lines 66, 100, 125, 145)"
+    },
+    {
+      "caller": ".github/workflows/test.yml:37",
+      "to": "Namespace Cloud",
+      "what": "restores and saves /nix and /zig caches via namespacelabs/nscloud-cache-action@v1.4.3 (also at line 69)"
+    },
+    {
+      "caller": ".github/workflows/test.yml:44",
+      "to": "github.actions",
+      "what": "installs Nix via cachix/install-nix-action@v31 with nixos-unstable channel (also at line 75)"
+    },
+    {
+      "caller": ".github/workflows/test.yml:106",
+      "to": "github.actions",
+      "what": "boots a FreeBSD VM to run libxev tests via vmactions/freebsd-vm@v1"
+    },
+    {
+      "caller": ".github/workflows/test.yml:115",
+      "to": "Zig download mirror",
+      "what": "downloads zig-x86_64-freebsd-${ZIG_VERSION}.tar.xz via wget from ziglang.org"
+    },
+    {
+      "caller": ".github/workflows/test.yml:128",
+      "to": "github.actions",
+      "what": "installs Zig ${ZIG_VERSION} on macOS and Windows via mlugg/setup-zig@v2 (also at line 148)"
+    },
+    {
+      "caller": "flake.nix:5",
+      "to": "NixOS channels",
+      "what": "fetches nixos-25.05 nixexprs tarball pinned in flake.lock:56"
+    },
+    {
+      "caller": "flake.nix:6",
+      "to": "github",
+      "what": "fetches flake-utils, zig-overlay, and flake-compat flake inputs from GitHub (lines 6, 7, 11)"
+    },
+    {
+      "caller": "shell.nix:7",
+      "to": "github",
+      "what": "fetches flake-compat archive from GitHub for legacy nix-shell compatibility"
+    },
+    {
+      "caller": "website/package-lock.json:27",
+      "to": "npm Registry",
+      "what": "resolves npm packages for the Next.js/Nextra website from registry.npmjs.org"
+    },
+    {
+      "caller": ".github/dependabot.yml:4",
+      "to": "dependabot",
+      "what": "monitors GitHub Actions versions daily"
+    }
+  ],
+  "stores": {
+    "memory/dynamic-backend": {
+      "node_type": "memory",
+      "kind": "process-global selected Backend enum tag used by xev.Dynamic to dispatch Loop and watcher calls at runtime",
+      "declared_in": [
+        "src/dynamic.zig:91"
+      ],
+      "writes": [
+        "src/dynamic.zig::detect",
+        "src/dynamic.zig::prefer"
+      ],
+      "reads": [
+        "src/dynamic.zig::Loop"
+      ]
+    },
+    "memory/loop-queues": {
+      "node_type": "memory",
+      "kind": "per-loop intrusive FIFO submission, completion, deletion, cancellation, and async queues plus lock-free MPSC thread_pool_completions queue",
+      "declared_in": [
+        "src/backend/io_uring.zig:43",
+        "src/backend/epoll.zig:98",
+        "src/backend/kqueue.zig:68",
+        "src/backend/iocp.zig:43",
+        "src/backend/wasi_poll.zig:30"
+      ],
+      "writes": [
+        "src/backend/io_uring.zig::Loop",
+        "src/backend/epoll.zig::Loop",
+        "src/backend/kqueue.zig::Loop",
+        "src/backend/iocp.zig::Loop",
+        "src/backend/wasi_poll.zig::Loop"
+      ],
+      "reads": [
+        "src/backend/io_uring.zig::Loop",
+        "src/backend/epoll.zig::Loop",
+        "src/backend/kqueue.zig::Loop",
+        "src/backend/iocp.zig::Loop",
+        "src/backend/wasi_poll.zig::Loop"
+      ]
+    },
+    "memory/timer-heap": {
+      "node_type": "memory",
+      "kind": "per-loop intrusive pairing heap storing scheduled timers ordered by expiration timestamp",
+      "declared_in": [
+        "src/backend/epoll.zig:104",
+        "src/backend/kqueue.zig:84",
+        "src/backend/iocp.zig:60",
+        "src/backend/wasi_poll.zig:39"
+      ],
+      "writes": [
+        "src/heap.zig::Intrusive"
+      ],
+      "reads": [
+        "src/heap.zig::Intrusive"
+      ]
+    },
+    "memory/threadpool-queues": {
+      "node_type": "memory",
+      "kind": "lock-free global MPMC task queue, per-worker 256-slot work-stealing SPMC ring buffers, and registered worker stack in ThreadPool",
+      "declared_in": [
+        "src/ThreadPool.zig:54",
+        "src/ThreadPool.zig:359"
+      ],
+      "writes": [
+        "src/ThreadPool.zig::schedule",
+        "src/ThreadPool.zig::register"
+      ],
+      "reads": [
+        "src/ThreadPool.zig::Thread"
+      ]
+    },
+    "files/install-prefix": {
+      "node_type": "filesystem",
+      "kind": "installation prefix (zig-out/ or --prefix / Nix $out) holding static/dynamic libxev, include/xev.h, bin/xev-test, and optional share/man, bin/example, bin/bench",
+      "declared_in": [
+        "build.zig:141",
+        "nix/package.nix:27"
+      ],
+      "writes": [
+        "build.zig:141",
+        "build.zig:142",
+        "build.zig:143",
+        "build.zig:145",
+        "build.zig:147",
+        "build.zig:150",
+        "build.zig:158",
+        "nix/package.nix:27"
+      ],
+      "reads": []
+    },
+    "files/test-temp-files": {
+      "node_type": "filesystem",
+      "kind": "temporary files created and deleted in the working directory by file watcher and backend tests (test_watcher_file and zig-cache/wasi-test-file.txt)",
+      "declared_in": [
+        "src/watcher/file.zig:335",
+        "src/backend/kqueue.zig:2579",
+        "src/backend/wasi_poll.zig:1526"
+      ],
+      "writes": [
+        "src/watcher/file.zig:336",
+        "src/backend/kqueue.zig:2580",
+        "src/backend/wasi_poll.zig:1546"
+      ],
+      "reads": [
+        "src/watcher/file.zig:420",
+        "src/backend/kqueue.zig:2622",
+        "src/backend/wasi_poll.zig:1648"
+      ]
+    }
+  },
+  "config": [
+    {
+      "key": "emit-man-pages",
+      "kind": "Zig build boolean option (defaults to true when scdoc is found on PATH)",
+      "declared_in": [
+        "build.zig:20",
+        "nix/package.nix:27"
+      ],
+      "reads": [
+        "build.zig:146"
+      ]
+    },
+    {
+      "key": "emit-bench",
+      "kind": "Zig build boolean option (default false)",
+      "value": false,
+      "declared_in": [
+        "build.zig:26",
+        ".github/workflows/test.yml:91"
+      ],
+      "reads": [
+        "build.zig:149"
+      ]
+    },
+    {
+      "key": "emit-example",
+      "kind": "Zig build boolean option (default false)",
+      "value": false,
+      "declared_in": [
+        "build.zig:32",
+        ".github/workflows/test.yml:91"
+      ],
+      "reads": [
+        "build.zig:157"
+      ]
+    },
+    {
+      "key": "test-filter",
+      "kind": "Zig build string option filtering test names in xev-test",
+      "declared_in": [
+        "build.zig:116"
+      ],
+      "reads": [
+        "build.zig:121"
+      ]
+    },
+    {
+      "key": "ZIG_VERSION",
+      "kind": "GitHub Actions workflow environment variable",
+      "value": "0.16.0",
+      "declared_in": [
+        ".github/workflows/test.yml:4"
+      ],
+      "reads": [
+        ".github/workflows/test.yml:115",
+        ".github/workflows/test.yml:130",
+        ".github/workflows/test.yml:150"
+      ]
+    },
+    {
+      "key": "ZIG_LOCAL_CACHE_DIR",
+      "kind": "Zig compiler cache environment variable set in CI",
+      "value": "/zig/local-cache",
+      "declared_in": [
+        ".github/workflows/test.yml:30",
+        ".github/workflows/test.yml:62"
+      ],
+      "reads": []
+    },
+    {
+      "key": "ZIG_GLOBAL_CACHE_DIR",
+      "kind": "Zig compiler global cache environment variable set in CI",
+      "value": "/zig/global-cache",
+      "declared_in": [
+        ".github/workflows/test.yml:31",
+        ".github/workflows/test.yml:63"
+      ],
+      "reads": []
+    },
+    {
+      "key": "HOME",
+      "kind": "Environment variable redirected to $TMPDIR in Nix preBuild for Zig cache writes",
+      "declared_in": [
+        "nix/package.nix:22"
+      ],
+      "reads": []
+    },
+    {
+      "key": "Options.entries",
+      "kind": "io_uring submission/completion ring size option",
+      "value": 256,
+      "declared_in": [
+        "src/loop.zig:16"
+      ],
+      "reads": [
+        "src/backend/io_uring.zig:65"
+      ]
+    },
+    {
+      "key": "Options.thread_pool",
+      "kind": "optional ThreadPool pointer passed to epoll and kqueue loops for blocking operations",
+      "declared_in": [
+        "src/loop.zig:25"
+      ],
+      "reads": [
+        "src/backend/epoll.zig:134",
+        "src/backend/kqueue.zig:120"
+      ]
+    },
+    {
+      "key": "XEV_SIZEOF_LOOP",
+      "kind": "C ABI opaque struct byte size constant (verified by src/c_api.zig:345)",
+      "value": 512,
+      "declared_in": [
+        "include/xev.h:14"
+      ],
+      "reads": [
+        "include/xev.h:36"
+      ]
+    },
+    {
+      "key": "XEV_SIZEOF_COMPLETION",
+      "kind": "C ABI opaque completion byte size constant",
+      "value": 320,
+      "declared_in": [
+        "include/xev.h:15"
+      ],
+      "reads": [
+        "include/xev.h:37"
+      ]
+    },
+    {
+      "key": "reactStrictMode",
+      "kind": "Next.js configuration option in website/next.config.js",
+      "value": true,
+      "declared_in": [
+        "website/next.config.js:3"
+      ],
+      "reads": [
+        "website/next.config.js:11"
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "what": "src/debug.zig is not referenced by build.zig, src/main.zig, or any test",
+      "why": "The helper uses legacy pre-Zig-0.14 capitalized @typeInfo enum tags (.Type, .Void, .Struct) and is dead code at this commit."
+    },
+    {
+      "what": "WASI backend (src/backend/wasi_poll.zig) is disabled in CI and out of sync with Zig 0.16",
+      "why": ".github/workflows/test.yml:18 and :86-88 comment out wasm32-wasi as regressed since Zig 0.13, and src/backend/wasi_poll.zig:22 still references std.atomic.Atomic."
+    },
+    {
+      "what": "pkg-config installation (libxev.pc) is commented out in build.zig:81-102",
+      "why": "build.zig notes a Zig 0.17 FIXME about obtaining install_prefix at configure phase, even though nix/package.nix:14 still includes pkg-config in nativeBuildInputs."
+    },
+    {
+      "what": "website/ is scaffolded Next.js/Nextra documentation with placeholder TODO pages and the default /api/hello route, not built or deployed by any CI workflow",
+      "why": "website/pages/index.mdx:5-8 states it is early scaffolding and .github/workflows/test.yml does not reference website/."
+    }
+  ]
+}

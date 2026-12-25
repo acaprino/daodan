@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "python-semver",
   "commit": "b6e83e3e40d3a7570386e8d694ae8011477a55c1",
-  "made": "2026-12-01",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -878,6 +878,194 @@
       "what": "Invokes the pysemver CLI through the semver package __main__ module.",
       "note": "One-shot CLI invocation without a network port; also supports running an unpacked or zipped wheel directly (src/semver/__main__.py:9).",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "semver",
+      "root": ".",
+      "argv": [
+        "twine",
+        "upload",
+        "--verbose",
+        "--repository",
+        "test-semver",
+        "dist/*"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "release-procedure.md:111",
+      "has": "twine upload --verbose --repository test-semver dist/*",
+      "from_docs": true,
+      "what": "Upload distributions to TestPyPI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "semver",
+      "root": ".",
+      "argv": [
+        "twine",
+        "upload",
+        "--verbose",
+        "--repository",
+        "semver",
+        "dist/*"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "release-procedure.md:126",
+      "has": "twine upload --verbose --repository semver dist/*",
+      "from_docs": true,
+      "what": "Upload distributions to PyPI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "semver",
+      "root": ".",
+      "argv": [
+        "make",
+        "sdist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:1",
+      "has": "sdist:",
+      "what": "Ask setup.py to create a source archive and a universal wheel. Availability of the legacy packaging entry point is not established.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "Makefile:1"
+          },
+          {
+            "name": "python",
+            "at": "Makefile:2"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "checks",
+      "unit": "semver",
+      "root": ".",
+      "argv": [
+        "ruff",
+        "check"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tox.ini:53",
+      "has": "ruff check",
+      "also_in": [
+        ".github/workflows/python-testing.yml:96"
+      ],
+      "what": "Lints the sources with ruff.",
+      "in_daodan": "not measured",
+      "note": "In CI a failure does not stop the workflow: continue-on-error is on."
+    },
+    {
+      "kind": "checks",
+      "unit": "semver",
+      "root": ".",
+      "argv": [
+        "mypy",
+        "{posargs:src}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tox.ini:36",
+      "has": "mypy {posargs:src}",
+      "what": "Checks the types of the sources with mypy.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "semver",
+      "root": ".",
+      "argv": [
+        "docformatter",
+        "--check",
+        "--diff",
+        "{posargs:src}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tox.ini:44",
+      "has": "docformatter --check --diff {posargs:src}",
+      "what": "Checks the form of the docstrings with docformatter.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "semver",
+      "root": ".",
+      "argv": [
+        "twine",
+        "check",
+        "dist/*"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tox.ini:88",
+      "has": "twine check dist/*",
+      "what": "Checks the description and the metadata of the built packages with twine.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "semver",
+      "root": ".",
+      "argv": [
+        "towncrier",
+        "{posargs:build",
+        "--draft}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tox.ini:98",
+      "has": "towncrier {posargs:build --draft}",
+      "also_in": [
+        "release-procedure.md:75",
+        "release-procedure.md:81"
+      ],
+      "what": "Shows a draft of the changelog; with the argument build it writes the new changelog.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "semver",
+      "root": ".",
+      "argv": [
+        "uvx",
+        "restview",
+        "-b",
+        "README.rst"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "release-procedure.md:92",
+      "has": "uvx restview -b README.rst",
+      "from_docs": true,
+      "what": "Shows the README in the browser, to see whether the package index can render it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "semver",
+      "root": ".",
+      "argv": [
+        "restview",
+        "--long-description"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/contribute/release-procedure.rst:78",
+      "has": "restview --long-description",
+      "from_docs": true,
+      "what": "Shows the long description of the package in the browser, to see whether the package index can render it.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -910,17 +1098,17 @@
         "tests",
         "prepares"
       ],
-      "read_in": "tox.ini:28",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": "tox.ini:28",
           "how": "literal"
         }
       ],
-      "what": "Disables pip version-check warnings inside tox virtual environments."
+      "what": "Disables pip version-check warnings inside tox virtual environments. pip reads it."
     },
     {
       "name": "PYTHONPATH",
@@ -933,7 +1121,7 @@
       ],
       "read_in": "docs/Makefile:15",
       "required": false,
-      "default_in": "docs/Makefile:15",
+      "default_in": null,
       "set_in": [
         {
           "where": "script",
@@ -995,7 +1183,7 @@
         "docs/make.bat:33"
       ],
       "required": false,
-      "default_in": "docs/Makefile:5",
+      "default_in": null,
       "set_in": [
         {
           "where": "script",
@@ -1022,6 +1210,21 @@
       "default_in": null,
       "set_in": [],
       "what": "Optional Make shortcut variable forwarded as extra options to sphinx-build in docs/Makefile."
+    },
+    {
+      "name": "GITHUB_OUTPUT",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".github/workflows/python-testing.yml:56"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "prepares",
+        "tests"
+      ],
+      "what": "GitHub Actions supplies the file used to pass step outputs to subsequent steps or jobs to the cited steps."
     }
   ],
   "logins": [],
@@ -1043,12 +1246,6 @@
       "unit": "semver",
       "what": "uploading packages to TestPyPI and PyPI via twine upload (release-procedure.md:111, release-procedure.md:126)",
       "why": "requires maintainer API tokens stored in ~/.pypirc outside the repository (release-procedure.md:8-16)"
-    },
-    {
-      "class": "other_kind",
-      "unit": "semver",
-      "what": "lint, type-check, docstring-check, packaging check, changelog, README preview, and release upload commands: uv run tox run -e checks (.github/workflows/python-testing.yml:96), ruff check (tox.ini:53), mypy {posargs:src} (tox.ini:36), docformatter --check --diff {posargs:src} (tox.ini:44), twine check dist/* (tox.ini:88), towncrier {posargs:build --draft} (tox.ini:98), uvx tox r -e changelog / build (release-procedure.md:75, release-procedure.md:81), uvx restview -b README.rst (release-procedure.md:92), restview --long-description (docs/contribute/release-procedure.rst:78), twine upload to TestPyPI/PyPI (release-procedure.md:111, release-procedure.md:126, docs/contribute/release-procedure.rst:103, docs/contribute/release-procedure.rst:123)",
-      "why": "linting, static analysis, metadata validation, changelog generation, documentation preview, and release upload are outside the five command kinds"
     },
     {
       "class": "not_established",

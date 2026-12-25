@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/CNugteren/CLBlast.git",
+  "commit": "e040b54eb94db94d22131658d96ccbe0711ec5aa",
+  "licence": "Apache-2.0",
+  "why": "Tuned OpenCL/CUDA C++11 BLAS library combining a root CMakeLists.txt with a vcpkg.json manifest (Windows OpenCL dependency pin), optional C/Netlib/CUDA APIs, FetchContent/file(DOWNLOAD) configure-time fetches, CLI auto-tuners, CTest correctness tests, performance clients, Python database/benchmark scripts, CI workflows, and a nested scikit-build-core/Cython/CMake Python binding package (src/pyclblast)."
+}

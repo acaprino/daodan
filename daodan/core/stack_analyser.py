@@ -3,8 +3,8 @@
 The release is a Node program (`package/dist/cli.mjs` of its `.tgz`): the recogniser of the project's technologies,
 based on Specfy's. A project's files are its data, so it runs in a folder of its own outside every project, in
 Daodan's own pinned Node, with the project named only by its argument and without the caller's `NODE_` variables
-(`NODE_OPTIONS` and `NODE_PATH` lead Node to code of the caller's choosing). The declarations Daodan already read go
-in files of that folder, not on the command line. Nothing of the folder outlives the run.
+(`NODE_OPTIONS` and `NODE_PATH` lead Node to code of the caller's choosing). The perimeter Daodan computed goes in a
+file of that folder, not on the command line. Nothing of the folder outlives the run.
 """
 from __future__ import annotations
 
@@ -22,9 +22,9 @@ from pathlib import Path
 from daodan.core import confinement
 from daodan.core.container import Gap
 
-VERSION = "1.27.6-daodan.25"
+VERSION = "1.27.6-daodan.26"
 ARCHIVE = Path(__file__).resolve().parents[1] / "data" / "stack-analyzer.tgz"
-SHA256 = "c79a68093f544dd1bce3a0385510bd858c524a77ad490444e30776239ae04159"  # of the `.tgz` above
+SHA256 = "8605f375d771270f397128ecd7d805ef7e3a952b3fd792b6b7d1df12339ae8a2"  # of the `.tgz` above
 PROGRAM = "package/dist/cli.mjs"  # in the archive
 ECOSYSTEMS = {"npm": "npm", "python": "pypi", "rust": "crates", "golang": "go", "ruby": "rubygems", "php": "composer",
               "docker": "docker", "githubAction": "github-actions", "terraform": "terraform",
@@ -35,9 +35,10 @@ MAX_HEAP_MIB = 1024  # V8 old space on the host. A killed Node is a failed check
 HEAP_OPTION = f"--max-old-space-size={MAX_HEAP_MIB}"
 MAX_OUTPUT_BYTES = 16 * 1024 * 1024  # bound the JSON before expanding it into Python objects
 MAX_ITEMS = 100_000  # all lists across the whole component tree, before normalization
-UNSET = "NODE_"  # what Node reads as its own options or module paths
+UNSET = ("NODE_", "NPM_CONFIG_")  # what Node and npm read as options, module paths or config
 _failed: dict[str, Gap] = {}  # an install that failed, by tool: it is not tried again in this process
 _failed_lock = threading.Lock()
+_INSTALL_LOCK = threading.Lock()
 
 
 def _remembered(function):
@@ -113,18 +114,15 @@ def node(project: Path) -> Path:
 def _installed(project: Path) -> tuple[Path, Path]:
     """`cli()` and `node(project)`, the release first: without it Node is not downloaded. A first install's lines go to
     stderr: the stdio MCP server and `snapshot.py hook` reach a run, and their stdout is a protocol stream."""
-    with contextlib.redirect_stdout(sys.stderr):
+    with _INSTALL_LOCK, contextlib.redirect_stdout(sys.stderr):
         script = cli()
         return script, node(project)
 
 
-def command(node: Path, cli: Path, project: Path, output: Path, declarations: Path | None,
-            perimeter: Path) -> list[str]:
+def command(node: Path, cli: Path, project: Path, output: Path, perimeter: Path) -> list[str]:
     """The command line of one run. `perimeter` names the file of the folders to skip and the paths to ignore."""
-    argv = [str(node), HEAP_OPTION, str(cli), str(project), "--output", str(output), "--evidence-only"]
-    if declarations is not None:
-        argv += ["--declarations", str(declarations)]
-    return argv + ["--perimeter", str(perimeter)]
+    return [str(node), HEAP_OPTION, str(cli), str(project), "--output", str(output), "--evidence-only",
+            "--perimeter", str(perimeter)]
 
 
 def _environment() -> dict:
@@ -159,14 +157,20 @@ def _folder():
     except OSError as error:
         raise Gap(f"stack-analyser's folder could not be made: {error}",
                   f"free space on the drive of {tempfile.gettempdir()}, then analyze again") from error
+    failed = False
     try:
-        yield Path(made.name)
+        # The folder's own name: Windows may give TEMP as a short one (`RUNNER~1`), which `read_source` takes for a swap.
+        yield Path(made.name).resolve()
+    except BaseException:
+        failed = True
+        raise
     finally:
         try:
             made.cleanup()
         except OSError as error:
-            raise Gap("stack-analyser's temporary files could not be removed",
-                      f"check permissions and remove {made.name}") from error
+            if not failed:
+                raise Gap("stack-analyser's temporary files could not be removed",
+                          f"check permissions and remove {made.name}") from error
 
 
 def _start(argv: list[str], folder: Path) -> subprocess.CompletedProcess:
@@ -215,19 +219,15 @@ def _check_size(answer: dict) -> None:
                     pending.extend(items)
 
 
-def run(project: Path, *, declarations: list[dict] = (), skip_dirs: tuple[str, ...] = (),
-        ignore: tuple[str, ...] = ()) -> dict:
-    """The release's JSON for `project`. `declarations` and the perimeter (`skip_dirs`, always passed, and `ignore`)
-    are written as UTF-8 JSON in the run's own folder. On a failure, a timeout or an output that is not a JSON object:
-    `Gap`."""
+def run(project: Path, *, skip_dirs: tuple[str, ...] = (), ignore: tuple[str, ...] = ()) -> dict:
+    """The release's JSON for `project`. The perimeter (`skip_dirs`, always passed, and `ignore`) is written as UTF-8
+    JSON in the run's own folder. On a failure, a timeout or an output that is not a JSON object: `Gap`."""
     project = Path(project).resolve()
     script, program = _installed(project)
     with _folder() as folder:
         output = folder / "output.json"
-        declared = _write(folder / "declarations.json", declarations, "declarations") if declarations else None
         perimeter = _write(folder / "perimeter.json", {"skipDirs": list(skip_dirs), "ignore": list(ignore)}, "perimeter")
-        answer = _answer(_start(command(program, script, project, output, declared, perimeter), folder),
-                         output)
+        answer = _answer(_start(command(program, script, project, output, perimeter), folder), output)
         if not isinstance(answer, dict):
             raise Gap("stack-analyser's output is not JSON: expected a JSON object",
                       "remove the release in Daodan's tool folder to install it again")

@@ -237,7 +237,8 @@ One flow per entry of the links, in the links' order.
 | `steps` | list | The steps, below |
 | `variants` | list | One per profile; absent when no step is tied to a profile |
 | `divergences` | list | Where the profiles branch; absent when there is none |
-| `gaps` | list of `{site, reason}` | What stopped the flow |
+| `succession` | list | [What follows each step](#succession). Present only when it was read in the source |
+| `gaps` | list of `{site, reason}` | What stopped the flow. A call the analysis leaves open adds `candidates`, `resolver` and `confidence` |
 
 `entry_kind` is one of the ten kinds of `daodan/data/entry-queries.json`: `controllo dell'interfaccia` (interface
 control), `rotta` (route), `comando` (command), `messaggio` (message), `evento hardware` (hardware event), `orario`
@@ -278,6 +279,19 @@ variants'.
 A divergence is `{node, site, branches}`: a source node and site from which steps of two or more profiles leave.
 Each branch is `{profile, target, code_site, grade}` with optional `config_site` and `condition`; `grade` is the
 step's confidence, else `declared` for a declared step, else `confirmed`.
+
+### Succession
+
+The order of `steps` says nothing of what causes what. A flow whose succession was declared by a reference has one item
+per step, `{step, next}`: `step` is the place in `steps`, from 1. `next` lists the steps that follow as `{to, site}`,
+with `when` (the condition), `else: true` (no `when` of the step holds) or `when: null` with `gap` (a condition nobody
+could read). An empty `next` ends the flow. A step with no `next` was not verified.
+
+`app_view.flow` puts `next` on each step, makes `parent` the first step that leads to it, and leaves both as they were
+when a profile keeps only some of the steps. An analysis writes no succession.
+
+**Example.** In the example shop the fraud check is step 2. Its `next` leads to step 3 with `when: "the check passes"`
+and to step 4 with `else`. The App writes both under step 2, and «fine del percorso» under steps 3 and 4.
 
 ## Gaps
 

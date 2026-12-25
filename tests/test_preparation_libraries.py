@@ -7,10 +7,11 @@ import hashlib
 import os
 from pathlib import Path
 import subprocess
+from types import SimpleNamespace
 
 from daodan.core import preparation
 from daodan.core.dynamic import runner
-from daodan.core.preparation import display, libraries
+from daodan.core.preparation import desktop_wheels, display, libraries
 
 CONTENTS = """\
 usr/lib/x86_64-linux-gnu/libdbus-1.so.3                     libs/libdbus-1-3
@@ -172,13 +173,44 @@ def test_a_failed_install_is_the_gap_of_the_libraries(tmp_path):
 
 def test_a_desktop_start_scans_its_environment_after_the_restores_and_gets_the_table():
     planned = display.plan(Path("."), {"apps": [DESKTOP]})
-    assert planned["inputs"] == {libraries.TABLE.name: libraries.TABLE}
+    assert planned["inputs"] == {libraries.TABLE.name: libraries.TABLE, libraries.WHEELS.name: libraries.WHEELS}
     lines = display.after_prepare([DESKTOP])
     assert "python3-tk" in lines[0] and "libxcb" not in lines[0]  # Qt's libraries come from the scan, not a list
     scan, lookup, install = lines[1:]
     assert scan.startswith(f"find /work {preparation.VENVS} {preparation.HOME} ") and "for f do ldd \"$f\"; done" in scan
     assert f" {preparation.IN}/{libraries.TABLE.name} " in lookup
     assert "-q install -y --no-install-recommends $(cat" in install
+
+
+def test_wheel_runtime_libraries_require_an_identical_source_and_project_homepage():
+    def dependencies(kind):
+        assert kind == "Depends"
+        return [SimpleNamespace(or_dependencies=[SimpleNamespace(name=p) for p in names])
+                for names in (["libone"], ["libtwo", "libother"], ["libinstalled"], ["python3"], ["libunknown"])]
+
+    dist = SimpleNamespace(metadata={"Name": "PyExample", "Home-page": "http://example.org/team/project"})
+    origin = "https://example.org/team/project/"
+    candidate = SimpleNamespace(source_name="pyexample", homepage=origin, get_dependencies=dependencies)
+    cache = {"python3-example": SimpleNamespace(candidate=candidate),
+             "libinstalled": SimpleNamespace(is_installed=True), "libone": SimpleNamespace(is_installed=False),
+             "libtwo": SimpleNamespace(is_installed=False), "libunknown": SimpleNamespace(is_installed=False)}
+    libraries = {"libone", "libtwo", "libinstalled"}
+    assert desktop_wheels.providers(dist, cache, libraries) == {"libone"}
+    for url in ("https://example.org/other", None, "file:///team/project", "https://[", origin + "?project=other",
+                "https://user@example.org/team/project", origin + "#other"):
+        candidate.homepage = url
+        assert not desktop_wheels.providers(dist, cache, libraries)
+    candidate.homepage, candidate.source_name = origin, "different"
+    assert not desktop_wheels.providers(dist, cache, libraries)
+
+
+def test_a_desktop_lookup_only_receives_paths_of_its_prepared_python():
+    paths = {".": f"{preparation.VENVS}/selected/bin/python", "other": f"{preparation.VENVS}/other/bin/python"}
+    lines = display.after_prepare([DESKTOP], {"interpreters": paths})
+    [probe] = [line for line in lines if libraries.WHEELS.name in line]
+    assert paths["."] in probe and paths["other"] not in probe and "python3 -I" in probe
+    lines = display.after_prepare([DESKTOP], {"interpreters": {".": "$(poetry env info -e)"}})
+    assert not any(libraries.WHEELS.name in line for line in lines)
 
 
 def test_a_pilot_has_no_scan_and_no_table():
@@ -189,7 +221,7 @@ def test_a_pilot_has_no_scan_and_no_table():
 
 def test_the_runner_gives_a_specialist_s_inputs_to_the_container(tmp_path):
     assert runner.restored(tmp_path, {"apps": [DESKTOP], "toolchains": []})["inputs"] == {
-        libraries.TABLE.name: libraries.TABLE}
+        libraries.TABLE.name: libraries.TABLE, libraries.WHEELS.name: libraries.WHEELS}
 
 
 def test_the_committed_table_says_its_sources_and_names_qt_s_libraries():

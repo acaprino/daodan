@@ -1,0 +1,840 @@
+# Tool playbook
+
+[← Upstream gaps](../upstream-gaps.md) · [L4 · Tools and catalogs](../README.md#tools-and-catalogs) · [Languages and tools →](languages.md)
+
+This page is the unified guide and institutional memory for every tool Daodan recognizes, prepares, starts, indexes,
+observes or relies on. It explains **how each tool is composed inside Daodan**, **how a project's files become running
+commands**, **all edge cases and worked examples**, **what went wrong in past runs (with pull requests)**, **the rule
+that holds today**, **what to check when a tool releases a new version**, and **which reference tests to run** from free
+to paid.
+
+Collected on **24–25 December 2026** from pull requests `#1` to `#231`, working conversations, architectural decisions,
+the 775 tool/runtime commits, the five-project pilot, the `D28.6` candidate run and the 100-project native run (synced
+through `601849ce`).
+
+Exact command strings, version pins and limits keep one owner each; this page explains the mechanisms, edge cases and
+lessons and links them:
+
+| To know | Read |
+| --- | --- |
+| The exact commands, pinned version and limits of a tool | its [card](build-tools/README.md) |
+| A defect of an official tool and when its workaround goes away | the [register of upstream gaps](../upstream-gaps.md#register-of-forks-and-gaps) |
+| How a build, a test run and a start are ordered and judged | [module preparation and start](../specs/module-preparation-and-start.md) |
+| What passes the network and what does not | [container and egress](../architecture/services/container-and-egress.md#forwarding-rules) |
+| Which interface a new integration implements | [analysis playbook](../architecture/analysis-playbook.md) |
+| What several tools of one family share | the [family pages](build-tools/README.md) |
+| The analyzers, recorders and versions Daodan pins for its own tools | [languages and tools](languages.md#tools) |
+| What the planner is told about a technology | the [planner cards](planner-cards.md) |
+| Why a rule was decided, and what was rejected | the [decision records](../adr/README.md#build-tools) |
+| How Verify and the Modal runs are set up | [development](../development.md#modal-tests-that-need-the-real-tools) |
+| What is still open for a tool, and the tests still to write | the [priorities of the full run](../../benchmarks/module-runtime/priorities.md#open-after-later-runs) and the [cycle's findings](../../benchmarks/minimum-product/findings.md) |
+| What the five pilot projects pass today, and the tests known to be red | [`pilot.md`](../../benchmarks/minimum-product/pilot.md) and the [findings](../../benchmarks/minimum-product/findings.md#tests-known-to-be-red) |
+
+In the tables below a tool's name links to the commands in its card. *Started with* names the mechanism; the card
+holds the string, its flags and the pin.
+
+**When to open it.** When learning how an ecosystem works in Daodan, before changing an integration, before raising a
+pin, and whenever a project fails in a way that looks familiar. If a new problem costs a wrong run or a wrong fix,
+[add it](#add-to-this-page) in the same change.
+
+**Contents:** [Anatomy & lifecycle](#how-a-tool-is-composed-in-daodan) · [Commands & AI boundary](#from-files-to-running-commands-four-sources-and-the-ai-boundary) · [Versions & toolchains](#how-versions-and-toolchains-are-resolved) · [Rules from mistakes](#rules-that-came-from-mistakes) · [Container, network, resources, secrets & start recipe](#network) · [Node & JS monorepos](#node-and-its-package-managers) · [Python & GUI](#python) · [JVM](#jvm) · [Rust, Go, .NET & Zig](#rust-go-net-and-zig) · [C, C++ & Bazel](#c-and-c) · [Images, Compose & Kubernetes](#images-compose-and-kubernetes) · [CI, apt & task runners](#ci-steps-apt-and-task-runners) · [Desktop, Electron & Tauri](#desktop-windows-electron-and-tauri) · [Manifest-only tools](#manifest-only-tools) · [Tools Daodan relies on](#the-tools-daodan-relies-on) · [Never again](#anti-patterns-permanently-rejected) · [Upgrades](#when-a-tool-releases-a-new-version) · [Reference tests](#reference-tests-from-free-to-paid)
+
+---
+
+## How a tool is composed in Daodan
+
+A fully supported tool (level `5/5`) is not a single monolith. It is assembled from up to seven small, separated parts
+across two execution zones — **the host**, where Daodan reads files strictly as inert text, and **Kiri**, Daodan's
+isolated container engine, where project tools and code run.
+
+```mermaid
+flowchart LR
+    subgraph Host["Host (read-only data, never runs project code)"]
+        S1["1-2 · File inventory & AST"] --> S3["3 · Stack Analyzer"]
+        S3 --> S4H["4a · Static manifest readers"]
+    end
+    subgraph Kiri["Kiri container (isolated copy + transparent gateway)"]
+        S4H --> S4C["4b · Official tool models"]
+        S4C --> S5["5 · SCIP indexers"]
+        S5 --> S6["6 · Entry points (framework tools + Noir)"]
+        S6 --> S7["7 · Prepare, build, observe tests & start app"]
+    end
+    subgraph Out["Verified records on host"]
+        S7 --> S8["8 · Graph, flows & system map"]
+        S4C --> S9["9 · Dependency advisory check"]
+    end
+```
+
+**Example.** The shop's `web/` folder holds a `package.json` and a `pnpm-lock.yaml`. On the host, Stack Analyzer sees
+`pnpm` (step 3) and opens the Node static readers (step 4a), which list scripts and lockfile origins without running
+anything. Inside Kiri, pnpm lists its workspace (step 4b), restores dependencies with scripts off then rebuilds them
+(preparation), `scip-typescript` links calls (step 5), Next.js lists routes (step 6), and step 7 verifies tests and
+starts the server on its port. Step 9 compares the recorded package versions against advisories without touching the
+repository again.
+
+| Part | Where it lives | What it owns |
+| --- | --- | --- |
+| 1 · Recognition (step 3) | `stack-analyzer/` + [`daodan/data/build-tools.json`](../../daodan/data/build-tools.json) | Identifies technologies from the file inventory on the host. Where a tool has a gate in `build-tools.json`, only a recognized name enables its step 4 sources; ungated sources look for their trigger files in every project. |
+| 2 · Static readers (step 4 host) | `daodan/core/build_units.py`, `premap/*_lock.py`, `*_tests.py`, `*_start.py`, `command_nodes.py` | Fast scan on the host: parses manifests, lockfiles and shell scripts with tree-sitter or stdlib parsers, records `package_origins` for step 9, and never executes project code. |
+| 3 · Native model (step 4 container) | `daodan/core/premap/<tool>.py` + `container_runner.py` (`TOOLS`) | Runs the official tool in Kiri (`npm query`, `cargo metadata`, `gradle help`, `cmake` File API, `make -pnk`) and writes `premap.json`. **Only step 4 may write `premap.json`** (#137). |
+| 4 · Preparation specialist | `daodan/core/preparation/<tech>.py` (`TECHNOLOGIES`, 20 modules) | Knows how to pick and install toolchains (`mise`, Corepack, wrappers), restore dependencies (`RESTORES`), cap CPU/memory (`WORKERS`, `WORKER_OVERRIDES`, `VERSION_RULES`), and supply planner guidance (`PLANNING`). |
+| 5 · Indexer (step 5) | `daodan/core/indexers/<lang>.py` | Runs the SCIP compiler/analyzer (`scip-typescript`, `scip-python`, `scip-java`, `scip-kotlin`, `scip-rust`, `scip-go`, `scip-dotnet`, `scip-clang`, `stylesheet`) lightest-first. Step 5 runs *before* step 6 (#50) so desktop/entry extractors can walk the call graph. |
+| 6 · Entry-point extractor (step 6) | `daodan/core/entry_points/` | Asks framework tools (`next`, `nuxt`, `sveltekit`, `react-router`, `angular`, `astro`) and OWASP Noir for routes/templates, and finds desktop handlers over the step 5 graph. |
+| 7 · Observer & runner (step 7) | `daodan/core/dynamic/` (`recipe.py`, `runner.py`, `app.cjs`, `module_runtime.py`, 7 recorders) | Predicts readiness ([start recipe](../specs/module-preparation-and-start.md#the-start-recipe)), runs builds and tests under exact call recorders, starts the app, verifies readiness and explores its UI. |
+
+Step 9 (`daodan/security/`) never scans files, parses manifests or runs build tools: it consumes the inventory recorded by
+steps 3–7 and compares versions exclusively through `daodan/core/versions.py` (#41).
+
+---
+
+## From files to running commands: four sources and the AI boundary
+
+**Example.** The shop contains a `scripts/seed.sh` shell script, an `api/manage.py` with `if __name__ == "__main__":`,
+and a `README.md` saying *"run `python manage.py runserver`"*. Without AI, Daodan records `seed.sh` and `manage.py` as
+command nodes and starts neither automatically (so it never runs a seed or installer script by accident). With AI on,
+the planner reads those command nodes alongside the README, proposes `python manage.py runserver` citing both lines, and
+shows it as *proposed* until the person approves it.
+
+### The four programmatic sources (without AI)
+
+Under the [18 December 2026 decision](../adr/2026-12-18-take-programmatic-commands-from-four-sources.md) (#99),
+commands discovered without a model come **only** from:
+
+1. **Build tools, package managers, toolchains and manifests** (e.g. `package.json` scripts, `Makefile`/`justfile`/`Taskfile` targets, `Cargo.toml` binaries, `Gradle`/`Maven` apps, `Go` `main` packages, Compose services, Dockerfiles).
+2. **Launch files (`.sh`, `.bash`)**: parsed with tree-sitter Bash (`shell.run_lines`, skipping function bodies) into **command nodes** (`bash <path>`), **never** automatic starts. Windows `.bat`/`.cmd`/`.ps1` and suffixless scripts are intentionally unread on Ubuntu Kiri.
+3. **Source code (narrow exception)**: top-level Python `if __name__ == "__main__":` (`python <file>`) and `__main__.py` (`python -m <pkg>`) as command nodes, plus Python desktop starts whose reachable call graph imports a GUI toolkit (#48, #49).
+4. **CI definitions** (GitHub Actions and GitLab CI): runnable Ubuntu jobs, test steps, services and APT installations. A runnable CI job with no recognized test is marked `tests: false` (`untested`) so the planner sees it without flooding gaps.
+
+It is expected that Daodan finds fewer starts without AI (15 of 100 corpus projects returned `no_start_command` in the
+24 December native run). Never add project-shaped filename heuristics (such as guessing `run.sh` or `start.sh`) to raise
+native counts.
+
+### What stays deterministic vs what belongs to AI
+
+- **Always deterministic (never delegated to AI):** steps 1–2 (file inventory, AST), step 5 (static SCIP graph), step 9
+  (CVE/version matching), **all toolchain version discovery and selection** (even in correction rounds), container/display/PTY/network mechanics, and verification of every AI citation.
+- **Where AI assists (under mechanical checks):** undocumented build/test/start commands (`module_commands` planner with
+  its 56 [planner cards](planner-cards.md), on by default via `skills=both`), distinguishing utility Dockerfiles
+  (`ui-tests`, `loadgenerator`) from served apps, judging candidate service host call sites, consolidating system maps
+  and functional flows, and semantic UI exploration.
+- **Planner invariants & correction loop (#37, #71, #82, #108, #194):**
+  - The planner emits one closed, ordered plan per unit across 9 item types (`toolchain`, `packages`, `restore`, `ci_step`, `service`, `env`, `command`, `test`, `start`). Every item's citation (`has`, `rests_on`, node ID) is checked mechanically; an installation can **never** become a `command`, `test` or `start`; overflow launch files are listed by node ID (`app/build.sh:build.sh`, fixed in planner v15, #108).
+  - Proposed starts stay `proposto` and never replace a native start automatically unless the same unit explicitly cites its ID in `set_aside` with a reason (and no other unit confirms it).
+  - In correction rounds (`KIRI_CORRECT=3`), Daodan sends per-voice outcomes (`voices`) plus a masked failure tail (`log_withheld` if masking fails). Runs blocked by `host_denied` or `approval_required` never enter correction. To avoid infinite retries (#194), unchanged plans are detected by ordered item IDs (`_runs`, ignoring `why` prose), repeated failures normalize digits/hex to `#` (`_steady`), start exit codes are preserved, and `SO FAR` echoes each start's `surface`.
+  - Malformed model responses retry once with the exact schema violation, then stay open in `discovery.unanswered`; 3 consecutive refusals abort review (#160).
+
+---
+
+## How versions and toolchains are resolved
+
+**Example.** The shop pins Node `22.14.0` in `checkout/.nvmrc` and leaves `catalog/` unconstrained. Daodan installs
+`22.14.0` in `checkout/`'s own `bin/` scope and asks `mise latest node` for `catalog/`'s scope. If `checkout/` says
+nothing about `npm`, it keeps the `npm` shipped with Node `22.14.0` instead of installing `npm@latest` on top of it.
+
+Every project toolchain follows the [23 December 2026 decision](../adr/2026-12-23-resolve-project-toolchains-and-use-the-latest-stable-by-default.md)
+(`preparation/__init__.py:_requests`, `versions.tool_request`):
+
+1. **Nearest declaration wins (`nearest_toolchains`):** per folder, the closest declaration at or above it applies; at the same depth, a native file (`.nvmrc`, `.python-version`, `rust-toolchain.toml`, `global.json`, `go.mod`) beats a `Dockerfile`.
+2. **Specificity order (`pin > name > range > minimum > default`):**
+   - **Exact or partial pin (`24.3.1`, `24`, `24.3`):** wins over names and ranges. Two compatible pins (`24` and `24.21.0`) merge to the narrower one (`_fuzzy`). Two incompatible pins or names in one run fail with `toolchain_unavailable` (*one version per tool per run*).
+   - **Channel name (`lts`, `lts/iron`, `latest`, `stable`, `nightly`):** passed to `mise` (`2026.11.8`, SHA-256 verified), translating nvm aliases `mise` does not accept on the CLI (`node`/`stable` -> `latest`, `lts/*` -> `lts`, `preparation.node.NVM`).
+   - **Docker image variant tag (`alpine`, `lts-alpine`, `bullseye`):** names a variant, not a release -> `toolchain_unavailable`, never silently rewritten to `latest`.
+   - **Range (`>=20`, `^1.1`, `20.x`, `1.24.x`, `11.0.x`, `>=3.10,<3.13`):** resolved inside Kiri by the ecosystem's own resolver (`preparation.RESOLVERS`): npm's `semver` over `mise ls-remote <tool>` for `node`, `npm`, `bun`, `deno`, `go` and `dotnet` (`SEMVER_TOOLS`, `601849ce`), and pinned `uv python list --only-downloads --offline` for `python`. A pin alongside a range must satisfy it (`versions.constrain_tool`).
+   - **Minimum (`MINIMUMS`):** `go.mod` / `go.work` specify a minimum Go release; Daodan's bundled Go (`1.27.3`) satisfies it if already `>=`, or it composes with a CI range (e.g. `1.24.x`) as `>=<min>` (`601849ce`).
+   - **Unconstrained tool:** Kiri runs `mise latest <tool>`, admitting **only numeric stable releases** (never RC/preview/empty; failure -> `toolchain_unavailable`).
+3. **Coupled tools & incompatible lockfile generations (24 December 2026, `603b86fc`):**
+   - When a project constrains a parent runtime (Node 14/16/18) and does **not** declare its bundled manager (`npm`), keep the bundled manager instead of installing `@latest`.
+   - A lockfile format never sets a minor/patch version, **except** where two major generations are mutually incompatible (`yarn.lock` carrying `# yarn lockfile v1` without `.yarnrc.yml` uses `yarn@1`, never Berry `yarn@latest`).
+4. **Daodan's internal tools stay separate from project tools:** Daodan's pinned Node (`24.22.3` in Kiri, `22.23.4` on host), `uv` (`0.11.28`), Temurin JDK (`17.0.21+9`), Go (`1.27.3`) and Rust (`1.99.1`) run Daodan's helpers and indexers without colliding with project scopes.
+5. **Version-specific tool bugs (`VERSION_RULES`):** the single declared exception to anti-overfitting (`AGENTS.md`, 11 December 2026). A row `(package, range, variable, value)` enters a specialist only with all four: version read by the official tool, documented parameter read from published upstream source, real benchmark measurement, and a test + row in [`docs/upstream-gaps.md`](../upstream-gaps.md).
+
+---
+
+## Rules that came from mistakes
+
+Each rule cost at least one wrong run or broken release. They hold for every tool.
+
+| # | Rule | What happened |
+| --- | --- | --- |
+| 1 | Fix the shared mechanism, never one client at a time | Java, Yarn, npm, Electron, apt and BusyBox `wget` each got bespoke proxy hacks, and the next client (`gpg`, `localhost` healthcheck) failed again (#219). The [transparent gateway](#network) replaced all of them (#221, #225) |
+| 2 | Honor the project's version and never overwrite bundled tools with `@latest` | Paperless-ngx locked Python `>=3.11` with uv and got 3.15.3, breaking `hiredis` (#220). `npm@12.2.3` broke Node 14 (`robot-shop`), Node 16 (`transmission`) and Node 18 (`caprine`) (`603b86fc`). `java@latest` (JDK 27) broke Maven/Gradle pre-map on 3 projects (`D28.6`) |
+| 3 | Restore and run with the same environment, and isolate cross-phase vars | pnpm saw `CI=true` in run and not in restore, re-installed and died with `EPERM` (#170). `UV_FROZEN=1` broke `uv sync --locked` (W3 C6). Cargo recorder env leaked into child test processes ([ADR 23/12](../adr/2026-12-23-keep-cargos-recorder-setting-out-of-test-processes.md)). CI test-step vars leaked into app starts |
+| 4 | A failed test does not stop the start of its module | Starts in Healthchecks, NormCap and Paperless were lost because a suite was red. The start is always attempted (only failed `environment` or `build` stops it) and marked `not_verified` (#101, #171) |
+| 5 | An open port is not an answer; track sessions, not process groups | Bank of Anthos (`gunicorn`) opened port 8080 before loading the app (#214); `sveltekit-realworld` returned HTTP 500 on `/` and timed out (#71); `pnpm >= 12.6` spawned its own process group (`astro-paper`, #71). Readiness requires two HTTP responses (any status except 502/503/504) from a process in the `setsid` session |
+| 6 | A gap with a cause, never silence — and a run closes nothing static | Unread CI steps disappeared (#39, #42); dynamic observations falsely flipped incomplete static graphs to `complete=True` (W2 C1, W4 C1); failed network/env runs poisoned caches (W3 C3) |
+| 7 | Size every tool by its container (and WSL 2 VM), never by the machine | Next.js `<16.5.0` spawned 19 workers in 10 GB (`chakra-ui`); `scip-python` fixed its Node heap at 1536 MB in a 10 GB container (#181); Windows containers exceeded the WSL 2 VM's RAM (#189); shell wrappers exiting `0` hid cgroup OOM kills (W3 C2) |
+| 8 | Deliver real authorized `.env` values in Kiri and mask *before* truncating | Placeholder `.env` broke SQLAlchemy/Pydantic on `microblog` and `full-stack-fastapi`; truncating before masking cut passwords in half; masking short values (`0`, `PORT`) corrupted `app-0.json` and start URLs (#214, #217, #229, W3 C1) |
+| 9 | Keep host binaries strictly confined off the analyzed checkout | Windows `shutil.which` + `cwd=repo` could execute a planted `rg.exe`/`claude.bat` (#78, #170); Windows 8.3 `TEMP` paths (`RUNNER~1`) tripped symlink confinement (#177). Every host tool needs a trap test (`test_codebase_map_host_programs.py`) |
+| 10 | Write the decision rule before the measurement, and remove what fails it | Auto-installing `pkg-config` `-dev` packages helped 3–4 of 12 projects against a rule of 8 (+42% time, 3 timeouts) and was reverted (#80). Regex review triggers (#184) and browser layout-shift timing (#196) were likewise removed |
+| 11 | Never regenerate `premap.json` on read, and never mix static/dynamic ownership | Steps 5–7 and the App silently overwrote build models with fast scans (#137). Stack Analyzer stays static-only (hosts/connections live in Daodan, [ADR 13/12](../adr/2026-12-13-find-addresses-and-connections-in-daodan-not-in-the-stack-recognizer.md)). Step 9 stays inventory-only (#41) |
+| 12 | Parse code with tree-sitter and guard untrusted YAML/JSON | Hand-written readers broke Cargo/CMake/.NET (#38, #111); YAML alias expansion turned 501 bytes into 1 GB RAM (#176); `re` usage is capped per module (`test_codebase_map_patterns.py`, #213) |
+| 13 | Inspect the static plan and run non-Verify suites you touched before merging | `Verify` on `develop` is intentionally minimal. PRs #146, #221 and `D28.6` uncovered 17+ red non-Verify tests and regressions (`alacritty_terminal`, `paperless-ngx` Python 3.15.3) visible offline before spending Modal minutes |
+| 14 | Never start Modal from GitHub Actions, and repeat only the lost case | `modal.yml` paid GitHub runners to idle-wait (#102). Launch `modal run` directly, warm up 1 case before N, and retry failures with `--only` |
+| 15 | Keep PRs small and scoped per wave; never combine unrelated waves | Mega-commit `e7bbd476e` (169 files across W2–W4) introduced circular imports, exceeded TS regex cap and added 4 untested failing tests |
+
+**Example.** The shop's tests fail because a courier sandbox is offline. Rule 4 applies: Daodan still starts the shop,
+shows the page that answered and marks the module `not_verified`, with the failed test beside it.
+
+---
+
+## Network
+
+**Recognized by.** Nothing: every program in a container run passes through the gateway with no proxy configuration of
+its own.
+
+```mermaid
+flowchart LR
+    Proc["Any process in Kiri\n(npm, uv, mvn, cargo, BuildKit, wget...)"]
+    Proc -->|"UDP :53 (RO /etc/resolv.conf)"| DNS["Gateway DNS\n>=2 labels -> gateway IP\n1 label -> NXDOMAIN (uses pod /etc/hosts)"]
+    Proc -->|"TCP :443 (normal TLS)"| SNI["Gateway SNI Relay\nblind TCP relay, zero MITM"]
+    Proc -->|"TCP :80"| APT["Gateway HTTP :80\nONLY apt dists/ & pool/ GET/HEAD\n1 req/conn · all else -> 403"]
+    SNI -->|"In package-managers.json\nor user-approved"| Pub["Public internet only\n(private/LAN IPs blocked)"]
+    SNI -->|"Unknown host"| Hold["Hold up to 10 min/host\nAsk person in App"]
+```
+
+**Correct today.** The run's proxy is the
+[transparent gateway](../adr/2026-12-24-make-the-runs-proxy-the-transparent-gateway-of-its-network.md) (`egress_proxy.py`,
+stdlib-only, `uid 65532`, 128 MiB, `MAX_CONNECTIONS=256`, `net.ipv4.ip_unprivileged_port_start=0`). Because Kiri `0.3.2`
+refuses `--dns` on internal networks and pod joiners, `container.py` mounts a per-run `resolv.conf` volume read-only
+over `/etc/resolv.conf` (declared limit: a step rewriting `/etc/resolv.conf` fails on that line). No tool receives
+`HTTP_PROXY`, `HTTPS_PROXY`, Maven `settings.xml` proxy blocks, Yarn/npm proxy configs, `NODE_USE_ENV_PROXY` or
+`--proxy-server`. If you are about to add one, the defect is in the gateway.
+
+| Traffic | Result |
+| --- | --- |
+| TLS on port 443 to a canonical registry (`daodan/data/package-managers.json`) or approved host | passes (global public IPs only; private/LAN IPs refused as `host_denied`) |
+| TLS on port 443 to an unknown host | held up to 10 minutes *per host* (#166) while the App asks the person (`always`/`block` in local approvals; `once`/`no` per analysis) |
+| Plain HTTP on port 80 | immediate `403` without asking, except single-request `GET`/`HEAD` on `dists/` or `pool/` of an allowed `http://` apt archive |
+| `gpg --recv-keys` over `hkp`, NuGet CRL/OCSP over HTTP | `403` (`host_denied`). Over `hkps` (443) `gpg` passes |
+| Port 3128 (`CONNECT <host>:443`) | reserved exclusively for Daodan's passive OWASP ZAP route |
+| Any other port, SSH, UDP/QUIC, literal IP, TLS without SNI | no route; fails silently and never prompts |
+| Upstream `OSError` on an allowed host | logged as `@@daodan-unreached` (`MARK_UNREACHED`), **never** `@@daodan-refused` (#225), preventing false `host_denied` and Node seed cache invalidation |
+
+**Problems met.**
+
+- The initial port-80 relay checked only the first `Host` header, allowing HTTP/1.1 keep-alive/`Upgrade` smuggling across
+  shared CDNs. Fixed to gateway-fetched single-request apt files only (#221).
+- Half-pool `hold()` overflow previously logged `MARK_REFUSED`, and `premap.egress_state` synthesized `http://` prefixes
+  for port 80 that never matched `egress.requests` (#225).
+- A single shared approval deadline made late hosts time out in seconds (#166); fixed to independent 10-minute deadlines.
+- `secret_env` holding a private hostname leaked that hostname in clear inside approval prompts (Codex 15/12); prompts
+  that would disclose a private value now stay closed with a cause.
+- Tests on real projects without a host answer wasted 20 minutes on timeouts. Automated runs use `--dangerously-allow-all-hosts`
+  (`KIRI_AUTO_APPROVE=1`: answers *allow once* per public host for that analysis only, *no* for private IPs, never edits
+  preapproved lists).
+- **Measured on 24 December 2026 across 100 real corpus projects:** **0 gateway errors** across 663 one-time approvals
+  on 124 unique hosts; all 33 `host_denied` across 5 projects were expected port-80 refusals (NuGet CRL/OCSP,
+  `metadata.google.internal`, synthetic test domain). 31 of 234 corpus projects still ask for plain HTTP downloads, which
+  stay closed: an [open limit of the decision](../adr/2026-12-24-make-the-runs-proxy-the-transparent-gateway-of-its-network.md#consequences).
+
+**Not yet measured.** The [decision's evidence](../adr/2026-12-24-make-the-runs-proxy-the-transparent-gateway-of-its-network.md#evidence) lists what has not run on a real Kiri, and what has
+not run anywhere.
+
+**Example.** The shop's Dockerfile downloads a font with `wget https://fonts.example.org/a.zip`. The build pauses, the
+App asks for `fonts.example.org`, and the person allows it once. Written with `http://`, the same line fails at once
+with `403`, and allowing the host does not change that.
+
+**Reference tests.** `tests/test_egress_proxy.py`, `tests/test_codebase_map_egress.py`, the
+[local trial](../../benchmarks/transparent-gateway/README.md) and `RealEngineSmokeTest` in
+`tests/test_codebase_map_container.py` (gate `CONTAINER`).
+
+### Container sizing, CPU/memory, secrets and the start recipe
+
+- **Sizing (`container.shape`):** up to 4 CPUs and 16 GiB (or as many CPUs as free RAM fits at 2.5 GiB/CPU), capped on
+  Windows to the running WSL 2 VM's real memory and proportional CPUs (#179, #189; `scip-rust` keeps its 8 GiB floor).
+  Every preparation/execution shell pins affinity with `taskset -cp`, computes `DAODAN_CPUS` with
+  `env -u OMP_NUM_THREADS -u OMP_THREAD_LIMIT nproc` (so GNU `nproc` ignores OpenMP overrides), and exports each
+  specialist's `WORKERS`/`WORKER_OVERRIDES`. OOM kills are checked via `/sys/fs/cgroup/memory.events` `oom_kill` even
+  when a wrapper exits `0` (W3 C2).
+- **Real `.env` files, encrypted vault and masking-before-truncation (#217, #218, #228, #229):**
+  - Every `.env*` file (including `.env.example` and `docker-compose.env`) is scanned by `daodan.secrets.engine` before
+    slicing, caching or defaulting.
+  - Authorized values and mounted files live in the portable encrypted vault (`secrets.daodan-vault`, `scrypt` + `Fernet`)
+    and reach only the authorized container/phase via `file_env` or an in-memory file (never CLI argv), preserving file vs
+    process precedence (`tests/test_kiri_dotenv.py`).
+  - Output pipeline order: capture internal markers (`DAODAN-CODE`, `oom_kill`, planned start port, bounded
+    `@@daodan-step-<token>` / `@@daodan-apt-<token>` marks) -> scan full output for missing env var names -> replace
+    all known private values (including short PINs/booleans and trimmed forms, preserving JSON keys and exempting
+    Daodan's closed fixed `/daodan/out` filenames `_DAODAN_OUTPUT_PATH` from path rejection while still scrubbing their
+    contents and blocking project-created private paths) -> truncate -> re-scan with `daodan.secrets.engine`
+    (failure -> `output_withheld`). Verified across all 12 channels by `tests/test_secrets_channels.py` (`D16.4`) and
+    short-`.env` path/marker regression in `tests/test_codebase_map_container.py`.
+- **Start recipe & readiness (`recipe.py`, `app.cjs`, #202–#206, #214):** before building, `recipe.Needs` gathers
+  command, port, variables (`VARIABLE_SOURCES`: CI with services -> `.env.example` -> K8s manifests -> person), mounted
+  files and companion services once, predicts `ready`, `to_verify` or `incomplete` (previewed statelessly in the App via
+  `POST /api/app/foresee`), and logs prediction + outcome in `dynamic-runs/app/attempts.jsonl` (never values/args/output).
+  Every start runs in its own `setsid` session; web readiness needs two HTTP responses >=1 s apart (any status except
+  502/503/504) from an owned listening socket (`app.cjs` `members()` walks both session and `ppid` closure so detached
+  `setsid` children stay owned and stopped, and `waitReady()` prefers the start's own listener over unowned outbound
+  URLs printed in logs such as Eureka `8761` or an upstream service); untargeted CLI/worker commands report `completed`
+  (exit 0) or `running` (alive at deadline), never *"Avvio non riuscito"* (#171).
+
+---
+
+## Node and its package managers
+
+Cards: [Node family](build-tools/families/node.md) · [npm](build-tools/npm.md) · [pnpm](build-tools/pnpm.md) ·
+[Yarn](build-tools/yarn.md) · [Bun](build-tools/bun.md) · [TypeScript](build-tools/tsc.md) ·
+[Angular CLI](build-tools/angular-cli.md) · [monorepos](build-tools/families/js-monorepos.md)
+
+### How Node projects are composed and prepared
+
+1. **Manager choice (`npm_start.runner`, `node_prepare`):** nearest lockfile (`pnpm-lock.yaml` > `yarn.lock` >
+   `bun.lock`/`bun.lockb` > `npm-shrinkwrap.json` > `package-lock.json`), then `pnpm-workspace.yaml`, then nearest
+   `packageManager`, else `npm`. A restore root is a folder with `package.json` having no ancestor `package.json`, or
+   having its own lockfile, unless an ancestor workspace lists it. A folder with `dependencies` covered by neither
+   workspace nor restore emits `restore_failed` (*"no workspace above names this folder"* — seen on `graphiql`,
+   `uptime-kuma`, `simplenote-electron`). Local `file:`/`link:`/`portal:` escaping `/work` emits `local_dependency_refused`.
+2. **Script reading (`npm-start`, `npm-tests`):** parses Bash with tree-sitter (`premap/shell.py`). Takes ports only
+   from literals (`--port N`, `-p N`, `PORT=N`; wrappers like `cross-env` hide port and `needs_build`). Sets
+   `needs_build` for `next start`, `nuxt start`, `vite preview`, `astro preview`, or `node <unbuilt file>`. Excludes
+   test/lint scripts from starts (`NOT_STARTS`) and only explicit watch flags (`--watch`, `--watchAll`, `-w`, `--ui`,
+   `--inspect-brk`) from tests (`vitest` and `react-scripts test` run once under `CI=true`, #111). `npm-tests` follows
+   chained scripts up to 3 levels.
+3. **Two-phase restore + shared seed volumes (`node_preparation.py`):** phase `node-restore` installs with
+   `--ignore-scripts` (for npm, after malware-only `npm_refusal`, [ADR 19/12](../adr/2026-12-19-refuse-known-malicious-releases-through-the-producer-before-dependency-code-runs.md), #132); phase `node-generate` runs the
+   manager's `rebuild` under `timeout 600` (`generation_failed` if exceeded). The first consumer creates shared seed
+   volumes (`clone-node`) reused offline by step 4 (`tsc`, `angular-workspace`, `nx`, `lerna`, `turbo`), step 6 (`next`,
+   `react-router`, `nuxt`, `sveltekit`, `angular`, `astro`), step 5 (`scip-typescript`), and step 7 (bypassed for Bun or
+   runs with CI variables/services).
+4. **Recording & indexing:** step 5 runs `@sourcegraph/scip-typescript@0.6.2` on Daodan's Node (`24.22.3`, heap 4/5 RAM,
+   generates root `tsconfig.json` extending `tsconfig.project.json`, `@vue/language-core@3.3.14` fallback,
+   `typescript_unbound.js` capped at 4 regexes #213). Step 7 preloads `NODE_OPTIONS="--require .../javascript_record.js"`
+   (`@babel/core@7.29.7`, without breaking serialized `page.evaluate` functions W3 C5) and runs every recorded script with
+   the **restore manager** ([ADR 22/12](../adr/2026-12-22-run-recorded-package-tests-with-the-restore-manager.md)).
+
+| Tool | Recognized by | Started with | Correct today |
+| --- | --- | --- | --- |
+| [Node](build-tools/families/node.md#node-choice-and-pin) | `.nvmrc`, `.node-version`, `engines.node`, image tags | a `mise` scope of its own per folder, else the latest stable release | Ranges use npm's `semver` over `mise ls-remote`; `NVM` maps `node`/`stable`/`lts/*`; each CI step/module gets its exact folder scope |
+| [npm](build-tools/npm.md#commands-daodan-runs) | `package.json`, `package-lock.json`, `npm-shrinkwrap.json` | one model call per workspace root (npm's own `loadLocalPrefix` and `npm query`); a clean install with scripts off, then a rebuild | Keep the npm shipped with a constrained Node (`603b86fc`). Resolve npm separately only for `packageManager`, `engines.npm` or unconstrained Node. Public lock malware check blocks before install (#132) |
+| [pnpm](build-tools/pnpm.md#commands-daodan-runs) | `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `packageManager` | Corepack, with one home per pnpm version; pnpm's recursive project list; a frozen install with scripts off | `CI=true` in restore as in run (#170). Version from `packageManager`, then exact `engines.pnpm`, then `pnpm@latest` (lockfile format does not pick version). C YAML loader with alias-bomb guard (#176) |
+| [Yarn](build-tools/yarn.md#commands-daodan-runs) | `yarn.lock`, `.yarnrc.yml`, `packageManager` | Corepack; Yarn's own workspace listing; a locked install without builds, then a rebuild, each in its Classic or its Berry form | Without nearest `packageManager` naming Yarn: exact `engines.yarn`, then `yarn@1` for `# yarn lockfile v1` without `.yarnrc.yml`, else `yarn@latest` (`603b86fc`). Nested Yarn under another ancestor manager uses isolated `COREPACK_HOME` + `COREPACK_ENABLE_STRICT=0`. PnP lays out `node_modules` for step 5 only (`build_edited`) |
+| [Bun](build-tools/bun.md#commands-daodan-runs) | `bun.lock`, `bun.lockb`, `packageManager`, `bun test` | a frozen install with scripts off and no rebuild (`lifecycle_scripts_not_run`); a JSC inspector shim for `bun test` | Excluded from shared seed volumes; starts not wrapped by JS recorder; shim steps aside on `--parallel` or custom inspector |
+| [TypeScript (`tsc`)](build-tools/tsc.md#commands-daodan-runs) | `tsconfig*.json` (gate `typescript`) | the project's own `tsc` through `TSC_WRAPPER` (Daodan's pinned one as fallback); `tsc`'s resolved configuration and `getPathsBasePath` (#111); a build-mode compile that installs nothing | Runs `svelte-kit sync` before step 5 when extending `.svelte-kit/*`; `.d.ts` beside `.ts`/`.tsx` gets no doc |
+| [Angular CLI](build-tools/angular-cli.md#commands-daodan-runs) | `angular.json`, `.angular.json` | `daodan-angular-workspace` (resolved through `@angular/cli` under pnpm) and `daodan-angular` (`@angular/compiler`); the project's own `ng` for serve, build and test | Never defaults port to 4200; fails on Yarn PnP (`no node_modules/.bin`) |
+| [Nx](build-tools/nx.md#commands-daodan-runs), [Turborepo](build-tools/turborepo.md#commands-daodan-runs), [Lerna](build-tools/lerna.md#commands-daodan-runs) | `nx.json`/`project.json`, root `turbo.json[c]`, `lerna.json` | the project's own binary (Nx's project graph, Turborepo's dry run, Lerna's package list); tests run live with each tool's cache off | `tests_run_elsewhere` deduplicates covered package `test` scripts except Playwright/Bun (#111). Lerna `<7` runs `lerna bootstrap --ignore-scripts`; `>=7` has no bootstrap |
+
+**Problems met.**
+
+- **npm on an old Node (`603b86fc`).** `npm@12.2.3` failed with `EBADENGINE` on Node 14 (`robot-shop`), `(0, U.tracingChannel) is not a function` on Node 16 (`transmission`) and `ERR_REQUIRE_ESM` on Node 18 (`caprine`).
+- **Yarn Classic opened with Berry (`603b86fc`).** `bootzooka`, `gotify` and `asynqmon` hit auto-migration (`YN0087`) and aborted under `--immutable` (`YN0028`).
+- **Nested folder with another manager (`603b86fc`).** `beekeeper-studio` (`apps/ui-kit/examples/*` Yarn under root `pnpm`) failed Corepack strict mode until given isolated `COREPACK_HOME` + `COREPACK_ENABLE_STRICT=0`.
+- **pnpm 11.5.3–11.28.0 `CI` mismatch (#170).** Re-installed before `pnpm run` and hit `EPERM` (`paperless-ngx`).
+- **pnpm 12.6+ process group escape (#71).** `astro-paper` and 8 other repos put scripts in a new PGID; fixed via `/proc/<pid>/stat` session ID.
+- **Workspaces, catalogs & provenance (#42, #155, #169, #173, #174, #176).** Owning workspace manager runs its own model; parent `.npmrc` never applies to nested npm/Bun lockfiles; `catalog:` entries and aliases read from `node_modules`/catalog files; YAML alias bomb blocked.
+- **Turborepo `< 2.1.0`** ignores `TURBO_ENV_MODE=loose` (`nothing_recorded`). **Lerna `< 7`** previously overwrote `owners[root]` (fixed W3 C6; legacy bootstrap can still bypass `MAL` refusal, #132).
+- **Electron as `root` (`601849ce`).** `npm exec electron .` / `pnpm exec electron .` crashed with `SIGTRAP`
+  (`Running as root without --no-sandbox is not supported`) on `caprine` and `beekeeper-studio` when started without
+  browser exploration; fixed by exporting `ELECTRON_DISABLE_SANDBOX=1` and probing the window on `DISPLAY=:99` (see
+  [Desktop windows, Electron and Tauri](#desktop-windows-electron-and-tauri)).
+
+**Example.** The shop pins Node 18 and says nothing about npm. Daodan installs Node 18 and keeps the npm it ships with.
+Its legacy `ui/` folder has a Yarn 1 lockfile without `.yarnrc.yml`, so Yarn 1 restores it with `--frozen-lockfile` in
+an isolated `COREPACK_HOME` and the lockfile stays untouched.
+
+**When it changes.** For npm, check the oldest Node it supports (`test_toolchain_defaults.py`). For pnpm, check
+`verifyDepsBeforeRun` and process-group handling. For Yarn/Renovate, check `@yarnpkg/parsers` (`3.1.0` inside Renovate
+`44.239.1`), Classic v1 detection and Corepack strict mode. For `tsc`, re-record `tests/fixtures/premap/outputs/tsc_alias.json`
+in a container. For Bun, check lockfile format and JSC inspector.
+
+**Reference tests.** `tests/test_toolchain_defaults.py`, `tests/test_codebase_map_preparation.py`,
+`tests/test_codebase_map_shared_node.py`, `tests/test_security_sources.py`,
+`test_verified_web_module_follows_its_processes_into_a_process_group_of_their_own` in
+`tests/test_codebase_map_dynamic_app.py`, `tests/test_real_package_build_tools.py`,
+`tests/test_real_monorepo_build_tools.py` (gate `BUILD_TOOLS`), and [`pnpm-version`](../../benchmarks/pnpm-version/README.md).
+
+### Next.js, web frameworks and stylesheets
+
+- **Next.js `< 15.5`** has no `next typegen` (reads it as a folder; distinguished from 0 routes, #140). **Next.js `< 16.5.0`**
+  counts host CPUs (`os.cpus()` -> 19 workers in 10 GB on `chakra-ui`): `VERSION_RULES` sets `CIRCLE_NODE_TOTAL=$(( DAODAN_CPUS + 1 ))`.
+  Recheck on every major Next.js release.
+- **SvelteKit / SSR HTTP 500:** `sveltekit-realworld` returned 500 on `/` without a backend -> now `ready` under RFC 9110 (#71).
+- **Vendored JS/CSS & `stylesheet` analyzer:** Linguist-vendored files stay in the snapshot so `TSX -> CSS -> @import`
+  chains survive (#147); 7 CSS/SFC parsers run in one containerized `SandboxSession` (min 1.5 GiB, #24).
+
+---
+
+## Python
+
+Cards: [Python family](build-tools/families/python.md) · [uv](build-tools/uv.md) · [pip](build-tools/pip.md) ·
+[Poetry](build-tools/poetry.md) · [tox](build-tools/tox.md)
+
+### How Python projects are composed and prepared
+
+1. **Always `uv`, never `pip` CLI ([ADR 28/11](../adr/2026-11-28-install-python-environments-with-pinned-uv-and-never-run-pip.md)):** Daodan's pinned `uv` (`0.11.28`, SHA-256) creates every environment,
+   resolves PEP 440 Python ranges offline (`uv python list --only-downloads`), parses newer Python syntax on the host
+   (`-I -S`, step 2), builds wheel-only index envs (step 5), and installs plain `requirements.txt` (step 7).
+2. **Static manifest reading (`python_build.py`, `requirements.py`):** reads `pyproject.toml`, `setup.cfg` (handling
+   `ConfigParser`'s `:` delimiter for extras markers, #49) and literal `setup()` calls via AST without ever running
+   `setup.py` (files without a `setup()` call emit no unit, #142). Entry-point precedence: `[project.scripts]` /
+   `tool.setuptools.dynamic` > `setup()` > `setup.cfg`. Follows `-r` includes to 2 levels (#111).
+3. **Interpreter & environment sharing (#166, #220, [ADR 23/12](../adr/2026-12-23-share-the-prepared-python-environment-within-each-module.md)):** picks `.python-version` if present, else the newest
+   release in the intersection of folder ranges (including `uv.lock`'s workspace range); conflicting ranges ->
+   `python_unavailable`; suites needing different Python versions run in separate containers. Within one module, checks,
+   linked CI steps and starts share one venv (`/daodan/state/venvs/<16hex>`).
+4. **Indexing & recording:** step 5 (`scip-python@0.6.8` + `pyright@1.1.414`, min 2 GiB, Node heap **4/5 of container
+   memory** #181) installs wheels only (`--only-binary :all:`) and neutralizes `.pth`/`sitecustomize`/`usercustomize`
+   (`_inert`). Step 7 (`dynamic-record-python`) uses `sys.monitoring` via `PYTHONPATH` `sitecustomize.py` (requires
+   Python `>= 3.12`; brings `pytest 9.1.1` if absent -> `runner_brought`). `WORKERS` sets `PYTHON_CPU_COUNT`,
+   `PYTEST_XDIST_AUTO_NUM_WORKERS` and `UV_CONCURRENT_BUILDS` (CPython `<= 3.12` ignores `PYTHON_CPU_COUNT`).
+
+| Tool | Recognized by | Started with | Correct today |
+| --- | --- | --- | --- |
+| [Python](build-tools/families/python.md#which-interpreter) | `.python-version`, `requires-python`, `uv.lock` range, tox `base_python` | an interpreter from `mise` or `uv` | Explicit version file, else intersection of all folder ranges (including `uv.lock`). Suites with distinct versions get separate containers (#166) |
+| [uv](build-tools/uv.md#commands-daodan-runs) | `uv.lock` beside `pyproject.toml` | `uv export` and `uv tree` on the frozen lock; a locked `uv sync` of every workspace package, without installing the project | Must unset `UV_FROZEN` so `--locked` succeeds (W3 C6). Preserves local edges without locked version (#142). VCS retry drops failing Git packages (`vcs_not_installed`) |
+| [pip](build-tools/pip.md#commands-daodan-runs) | `*requirements*.{txt,in}`, `requirements/*`, `pyproject.toml`, `setup.py` | Daodan's pinned `uv`: `uv pip compile` with index annotations (step 4) and `uv pip install` (step 7) | Installs non-standard filenames (`requirements/base.txt`, `requirements-dev.txt`); if combined install fails, retries root alone (`DAODAN-ALONE`) with a gap (#166). VCS retry via `--overrides without-vcs.txt` |
+| [Poetry](build-tools/poetry.md#commands-daodan-runs) | `poetry.lock` beside `pyproject.toml` | `poetry show` as JSON (every locked package and what requires it, then the top level); an install without the project itself | Lockfile format does not set Poetry version. `_requires_python` in `renovate.py` works around Renovate `44.239.1` dropping PEP 621 `requires-python` on Poetry 2 (#49). No VCS retry |
+| [tox](build-tools/tox.md#commands-daodan-runs) | `tox.toml` > `tox.ini` > `[tool.tox]` > `[tox:tox]` | `tox list` and `tox config` of every environment; environments created without running tests in the preparation; a run that skips the package install and passes the worker caps through `TOX_OVERRIDE` | Prefers direct `pytest`/`unittest` unless tox substitutions/factors or explicit user selection. Env `< 3.12` -> `python_too_old`. Custom `pass_env` or `tox.toml` can drop worker caps |
+| [pytest, unittest](build-tools/families/python.md#tests-and-apps-step-7) | config, CI step, test files | the project's own command under `python_record.py` | Exit 5 or exit 0 with only skipped/deselected summaries (pure pytest log) -> `no_tests` (#39). Wrapper failing before tests -> `tests_not_started` ([ADR 22/12](../adr/2026-12-22-separate-process-outcomes-from-observation-coverage.md)) |
+
+**Problems met.**
+
+- **Wrong interpreter on `uv` (#220).** Dropping `uv.lock`'s range installed Python `3.15.3` and broke `hiredis` in
+  `paperless-ngx`.
+- **`UV_FROZEN=1` (W3 C6)** conflicted with `--locked` on `uv 0.11.28`; fixed by `/usr/bin/env -u UV_FROZEN`.
+- **Trailing-folder `.in` matching (#173 -> reverted #174).** Matching compiled `requirements.txt` to `.in` files by
+  trailing directory name risked cross-project provenance errors; uses explicit `-o`/`--output-file` headers only.
+- **`PyGObject` and `pycairo` (#49).** Need `SOURCE_BUILDS` `-dev` packages before restore and Ubuntu `girepository-1.0`
+  typelib lookup from AST `gi.require_version()` (enabled `gtimelog`).
+- **Recorder perf & signal wakeup (#45, #53).** Caching installed distribution metadata once per process (`PACKAGES`)
+  cut Qt mark latency from 1.5–2 s to 0.01 s; `signal.set_wakeup_fd` wakes `SIGUSR2` inside C event loops.
+- **`coverage run` wrapping `django test`.** `coverage run ... manage.py test` (e.g. `healthchecks` when its CI
+  targets `ubuntu-26.04`) previously ran as a raw script and exited 127 when `coverage` was absent. `python_tests.unwrap_coverage_django`,
+  `dynamic/python.py` and `module_runtime.py` now strip `coverage run` (and outer env runners) while preserving
+  `manage.py test` or `-m django test`.
+- **Still open** for these tools: the
+  [priorities of the full run](../../benchmarks/module-runtime/priorities.md#open-after-later-runs).
+
+**Example.** The shop's `api` has a `uv.lock` saying `>=3.11`, and the newest Python is 3.15. Pinned `uv` lists 3.14 as
+the newest release it carries in that range; Daodan installs 3.14 and every locked package has ready builds.
+
+**When it changes.** A new `uv` brings a newer built-in CPython list, which moves open-range projects overnight. Run the
+`uv` suite plus one project with compiled extensions before raising `UV`. When raising Renovate, recheck whether its
+poetry manager now reads `project.requires-python` (then retire `_requires_python`).
+
+**Reference tests.** `tests/test_codebase_map_python_environments.py`, `tests/test_codebase_map_premap_python_tests.py`,
+`tests/test_codebase_map_premap_poetry.py`, `tests/test_codebase_map_premap_tox.py`,
+`tests/test_codebase_map_dynamic_python.py`, `tests/test_kiri_dotenv.py` (gate `DOTENV`), `tests/test_uv_local_paths.py`
+(gate `UV_PATHS`), `tests/test_dynamic_workers.py` (gate `WORKERS`), and `tests/test_real_package_build_tools.py` (gate
+`BUILD_TOOLS`).
+
+---
+
+## JVM
+
+Cards: [JVM family](build-tools/families/jvm.md) · [Maven](build-tools/maven.md) · [Gradle](build-tools/gradle.md) ·
+[sbt](build-tools/sbt.md) · [Ant](build-tools/ant.md) · [Clojure CLI](build-tools/clojure-cli.md)
+
+### How JVM projects are composed and prepared
+
+1. **Base JDK & `JAVA_USER_HOME`:** the image packs Temurin `17.0.21+9` (`UNPACK_JDK`). Because the JVM reads
+   `user.home` from `/etc/passwd` (where `uid 65532` has no entry) and ignores `HOME`, Daodan always sets
+   `JAVA_TOOL_OPTIONS="${JAVA_TOOL_OPTIONS:-} -Duser.home=$HOME"` so `.m2` and `.gradle` live inside `/daodan/state/home`.
+   Container CPU/RAM sizing uses `-XX:MaxRAMPercentage=80.0 -XX:+UseContainerSupport -XX:ActiveProcessorCount=$DAODAN_CPUS`
+   and `-Dorg.gradle.workers.max=$DAODAN_CPUS`, with `PIDS=4096`.
+2. **Verified wrappers:** Daodan never executes untrusted `gradlew`/`mvnw` download logic directly. It validates
+   `distributionUrl` against official hosts (`services.gradle.org`, `repo.maven.apache.org`, `repo1.maven.org`) and
+   checksums on the host, then replaces the wrapper in Kiri with a 2-line shim. A build error naming a newer JDK/vendor
+   retries once (`jdk_from_build_error`). Zero proxy flags or Maven `settings.xml` proxy files since #221.
+3. **Indexing & recording:** `scip-java 0.14.2` + `scip-kotlin` (`KotlinAsk.kt`, min 5 GB) cover **Maven and Gradle
+   only** (requires `javac >= 17`; older targets retry once on 17 with `jdk_unsupported`/`build_edited`). Step 7
+   attaches Daodan's ASM `9.11.1` agent via `JAVA_TOOL_OPTIONS=-javaagent:...` for Maven, Gradle, Ant and sbt (not
+   Clojure); if Surefire or Gradle `Test.environment` wipes env vars, the run emits `not_observed`.
+
+| Tool | Recognized by | Started with | Correct today |
+| --- | --- | --- | --- |
+| [Maven](build-tools/maven.md#commands-daodan-runs) | `pom.xml`, `maven-wrapper.properties` (gate `maven`) | the effective POM from `maven-help-plugin`; `go-offline` of `maven-dependency-plugin`; tests offline, failing at the end; a start by `spring-boot:run` or `exec:java` | Verified wrapper governs version (else declared or latest). Each aggregator owns only its direct members (#142). Inactive profile POMs stay declared as gaps (`efd467bfc`). Prep resolves Surefire provider with dummy `-Djvm` so no test runs during prep |
+| [Gradle](build-tools/gradle.md#commands-daodan-runs) | `settings.gradle(.kts)`, `build.gradle(.kts)`, `gradle-wrapper.properties`, `libs.versions.toml` (gate `gradle`) | Gradle's `help` task under Daodan's init script (`gradle_model.gradle`), with no daemon; `dependencies`; the Test tasks offline; a start by `bootRun` or `run` | One run per nested build; disables Configure on Demand (`4bd85822a`); skips TestKit fixture projects in resources (#111). Missing daemon JVM properties stays `toolchain_undeclared` until model answers |
+| [sbt](build-tools/sbt.md#commands-daodan-runs) | `build.sbt`, `project/build.properties` | sbt in batch mode: `projects`, then `show thisProject` of each by its build URI; `update` and `Test/compile` in the preparation; `test` | Encoded build URI avoids cross-build ID collisions; keeps earlier projects when a later `show` fails (`model_partial`, #111). No step 5 index |
+| [Ant](build-tools/ant.md#commands-daodan-runs) | `build.xml` | `AntModel.java` (Ant's own `ProjectHelper.configureProject`); `ant` with the chosen target | Picks first target in declaration order containing direct `junit`/`junitlauncher` (`dd2427345`); omits `-*` and empty targets. No restore, no step 5 |
+| [Clojure CLI](build-tools/clojure-cli.md#commands-daodan-runs) | `deps.edn` | tools.deps' own `create-edn-maps` on the project's EDN alone; a restore that downloads the aliases' dependencies and runs nothing; an alias invoked with `-M` or `-X` | No step 5 index and no step 7 test observer |
+
+**Problems met.**
+
+- **Late test hosts.** Surefire and Foojay toolchains contact `archive.apache.org` / `api.foojay.io` at test time; both
+  pass once approved.
+- **Properties edge cases (#111).** Fixed multiline `\` continuations and non-property lines in wrapper `.properties`.
+- **Multi-module Maven reactor `-pl` without prior `install`.** Running `mvn -f .. -pl mall-admin spring-boot:run`
+  failed with `DependencyResolutionException` on sibling `-SNAPSHOT` modules (`mall`, 4 modules) when
+  `APP_COMPILE["maven"]` only ran `mvn -B test-compile`. App preparation now runs `mvn -B -DskipTests install` so
+  sibling reactor JARs land in `$HOME/.m2` before the module starts.
+- **Pinned Gradle wrappers under `java@latest` (`R-0017`).** Running `mise latest java` (JDK 27, class file major
+  version `71`) on Gradle wrappers without an explicit `java` toolchain broke `actual` (Gradle `9.5.0`) in Step 4 and
+  `klaxon` (Gradle `7.3`) in Step 5 (`restore_failed`), because Gradle `< 9.8.0` does not support running on JDK 27.
+  `container_runner.plan` now uses `wanted_jdk` for JVM pre-map tools and `preparation.jvm.default_java` keeps bundled
+  Temurin JDK 17 whenever a `gradle` version is pinned (`for_tool` excludes `gradle` pins from Maven; plugins needing
+  JDK `> 17` still retry upward via `gradle.asked_jdk` / `_newer`).
+- **Still open** for these tools: the
+  [priorities of the full run](../../benchmarks/module-runtime/priorities.md#open-after-later-runs).
+
+**Example.** The shop's `billing` service has a Gradle wrapper and a nested build in `tools/`. Daodan verifies the
+wrapper, runs Gradle once per build (skipping TestKit fixtures), and shows two modules. When tests ask for an unapproved
+host, the App pauses and asks.
+
+**When it changes.** Re-record `tests/fixtures/premap/versions/gradle/record.py --all`,
+`tests/fixtures/premap/maven/record.py`, and `tests/fixtures/premap/sbt/record.py` in a container. Verify pinned Maven
+plugins (`help 3.5.1`, `dependency 3.8.1`) and `scip-java` still run on the new release.
+
+**Reference tests.** `tests/test_codebase_map_premap_maven.py`, `tests/test_codebase_map_premap_versions.py`,
+`tests/test_codebase_map_premap_sbt.py`, `tests/test_codebase_map_dynamic_jvm.py`,
+`tests/test_codebase_map_indexers_jvm.py` (gate `JVM`), `tests/test_real_jvm_build_tools.py`,
+`tests/test_clojure_aliases.py` (gate `BUILD_TOOLS`) and `tests/test_ant_command_nodes.py` (gate `PREMAP`).
+
+---
+
+## Rust, Go, .NET and Zig
+
+Cards: [Cargo](build-tools/cargo.md) · [Go](build-tools/go.md) · [.NET](build-tools/dotnet.md) · [Zig](build-tools/zig.md)
+
+| Tool | Recognized by | Started with | Correct today |
+| --- | --- | --- | --- |
+| [Cargo](build-tools/cargo.md#commands-daodan-runs) (5/5) | `Cargo.toml`, `Cargo.lock`, `rust-toolchain(.toml)`, `*.service` (gate `cargo`) | `cargo locate-project` for the workspace root; one locked `cargo metadata` per workspace; `cargo fetch`; `cargo test`; `cargo run` of the named binary, with the subcommand a `.service` file gives | Dep tables come from Stack Analyzer (#38). Refused lock keeps `--no-deps` with cause. Agreed systemd `.service` adds higher-priority subcommand start (#219). `scip-rust` needs **8 GB** min. Callgrind strips its own runner env before launching test binaries ([ADR 23/12](../adr/2026-12-23-keep-cargos-recorder-setting-out-of-test-processes.md)). `WORKERS=("RUST_TEST_THREADS",)`, `WORKER_OVERRIDES=("CARGO_BUILD_JOBS",)` |
+| [Go](build-tools/go.md#commands-daodan-runs) (5/5) | `go.mod` (nested too), `go.work` (gate `golang`) | `go env`; `go work edit` and `go mod edit` as JSON; `go list` of modules and packages; `go mod download`; `go test` with vet off; `go run` | `GOFLAGS=-mod=readonly GOTOOLCHAIN=local GOTELEMETRY=off`. `go` line is a minimum (`MINIMUMS`). `scip-go` runs up to 8 `GOOS`/`GOARCH`/tag configs + Bear for cgo (`go↔c` `not-joined`). AST rewriter (`go_record.go`) streams TSV so partial calls survive OOM. `WORKERS=("GOMAXPROCS",)` |
+| [.NET](build-tools/dotnet.md#commands-daodan-runs) (5/5 C#) | `.sln`, `.slnx`, `.csproj`, `.fsproj`, `.vbproj`, `nuget.config`, `global.json` | `dotnet msbuild` property and item queries (plus **inner builds** per `TargetFrameworks`, #111); `dotnet sln list`; `dotnet nuget list source`; `dotnet restore`; `dotnet test` without a rebuild; `dotnet run` | `scip-dotnet 0.2.16` builds from owner's fork `daodan-0.2.16` (`35d118a0e6d3`: PRs `#138` + `#140`, raising eShop resolution 84.7% -> 92.1%). IL rewriter uses `Mono.Cecil 0.11.6` + `DOTNET_STARTUP_HOOKS` (`PIDS=4096`). Aspire/Testcontainers skipped (`tests_need_container_engine`). `WORKERS=("DOTNET_PROCESSOR_COUNT",)` |
+| [Zig](build-tools/zig.md#commands-daodan-runs) (4/5) | `build.zig`, `build.zig.zon` | `zig version`; the step list of `zig build` (min 4 GB); `zig build` of a step | Parses 28-column step table (`model_partial` on ambiguous row). No step 5 indexer, no step 7 call observer. No `-j`/`--maxrss` passed: Zig `0.16.0` reads host RAM via `sysinfo` (documented shortcut) |
+
+**Problems met.**
+
+- **LLDAP printed its usage and exited (#219).** Nothing in `Cargo.toml` says `run`; reading the project's systemd
+  `.service` file supplied `cargo run --bin lldap -- run`, exposing the missing `LLDAP_JWT_SECRET` for the App dialogue.
+- **Cargo tables read by hand (#38)** mislabeled two local crates as external; replaced by Stack Analyzer `.17+`.
+- **Missing `pkg-config` libraries (#80).** Auto-reinstalling `-dev` packages in retries failed its decision rule and
+  was reverted; `system_package_unavailable` names the Ubuntu `-dev` package (seen on 6 Rust/Go repos: `alsa`, `gtk-3`,
+  `pango`, `gl`, X11).
+- **Go and .NET SemVer ranges (`601849ce`).** `11.0.x`, `9.0.x`, `1.24.x` and `^1` failed with `no resolver wired`
+  (`ardalis-cleanarchitecture`, `ilspy`, `beszel`, `lazydocker`, `bubbletea-lib`) until `go` and `dotnet` joined
+  `RESOLVERS` (`node.newest` over `mise ls-remote`, `SEMVER_TOOLS` in `versions.py`), with `go.mod` minimums composing
+  as `>=version`.
+- **Container-file toolchain leaks, CI expressions and version self-conflicts.** `go.toolchains` and
+  `dotnet.toolchains` previously pulled every entry in the repo (including `vendor/` and sibling `Dockerfile`s),
+  `nearest_toolchains` did not demote Compose/devcontainer/non-standard `dockerfile_*` files (`base.imaged`, letting
+  `docker-compose.yml` `node 8.16.1` override `.nvmrc` in `simplenote-electron` or `internal/dockerfile_agent` leak
+  `alpine`/`bookworm` in `beszel`), Renovate's `github-actions` `uses-with` emitted unexpanded `${{ ... }}` expressions
+  (poisoning Python `3.12` in `healthchecks` and appearing in 6 other repos), and `_requests` flagged pins already
+  satisfied after a `go.mod` minimum (`go 1.27.4` vs `1.27.4` in `pocket-id`, `1.25` vs `1.25.0` in `apache-answer`,
+  `1.23` vs `1.23.6` in `lazydocker`, `java 8` vs `1.8` in `robot-shop`). Now `renovate.py` skips `${{ ... }}`
+  expressions (already recorded as `model_partial` by `_setup_tools`), `preparation._requests` rejects any cached
+  `${{ ... }}` expression cleanly without poisoning sibling pins, `base.imaged` covers `Dockerfile*`/`Containerfile*`,
+  `nearest_toolchains` scopes Go/.NET/Node per folder honoring `root` and `.github/workflows/`, and `_compatible_pin`
+  drops satisfied second pins.
+- **Alacritty** loads `libXcursor.so.1` dynamically at startup, and **Callgrind** slows server integration tests enough
+  to time out (`lldap` — observer limit, not a project defect).
+- **Still open** for these tools: the
+  [priorities of the full run](../../benchmarks/module-runtime/priorities.md#open-after-later-runs).
+
+**Example.** The shop's `inventory` server is a Cargo binary whose `.service` file writes
+`ExecStart=/usr/bin/inventory serve`. Daodan starts `cargo run --bin inventory -- serve` instead of running the bare
+binary and stopping at its usage text.
+
+**When it changes.** For Rust, raise Rust (`preparation/rust.py`) and `rust-analyzer` (`engine_tools.py`) together. For
+.NET, check upstream PRs `#138` and `#140` on `sourcegraph/scip-dotnet` ([register](../upstream-gaps.md#scip-dotnet)).
+For Zig, check whether `--maxrss` now reads cgroup memory.
+
+**Reference tests.** `tests/test_cargo_resolution.py`, `tests/test_codebase_map_dynamic_rust.py` (gate `CARGO_RUNNER`),
+`tests/test_codebase_map_indexers_rust.py`, `tests/test_codebase_map_indexers_go.py`,
+`tests/test_codebase_map_dynamic_go.py`, `tests/test_codebase_map_premap_dotnet.py`,
+`tests/test_codebase_map_indexers_csharp.py`, `tests/test_codebase_map_dynamic_dotnet.py`,
+`tests/test_preparation_pkgconfig.py`, `tests/test_zig_build_steps.py` (gates `BUILD_TOOLS` and `ZIG`),
+`tests/test_toolchain_defaults.py` and `tests/test_real_compiled_build_tools.py`.
+
+---
+
+## C and C++
+
+Cards: [C and C++ family](build-tools/families/c-cpp.md) · [CMake](build-tools/cmake.md) · [Meson](build-tools/meson.md) ·
+[Make](build-tools/make.md) · [Autotools](build-tools/autotools.md) · [Bazel](build-tools/bazel.md) ·
+[Conan](build-tools/conan.md) · [vcpkg](build-tools/vcpkg.md)
+
+All C/C++ build systems converge on one shared artifact — **`compile_commands.json`** — which feeds **`scip-clang v0.4.1`**
+(Clang `21.1.8` builtin headers, min 2 GiB; known upstream gaps: `extern "C"` `#544`/`#548` and `SymbolInformation.kind == 0`)
+and **`dynamic-callgrind-clang`** (Valgrind `3.22.0` + `pyelftools 0.33`, min 6 GiB, always built `Debug` `-g -O0`).
+
+| Tool | Recognized by | Model & preparation | Correct today & traps |
+| --- | --- | --- | --- |
+| [CMake](build-tools/cmake.md#commands-daodan-runs) (5/5) | `CMakeLists.txt`, `CMakePresets.json` | CMake's configure presets; its File API (`codemodel-v2` and `cache-v2`); CTest's test list as JSON | Conan/vcpkg pass `-C init.cmake` (vcpkg wins with `choice` gap if both exist). Step 5 disconnects `FetchContent` with `provider.cmake` (fallback Dockerfile replay). `WORKERS=("CMAKE_BUILD_PARALLEL_LEVEL",)`. Multi-executable targets fixed (W2 C4). Only `arm-none-eabi-*` cross-compiler supported (Arm GitLab SHA-256). Note: step 4 and step 5 can use different CMake releases — check both |
+| [Meson](build-tools/meson.md#commands-daodan-runs) (5/5) | `meson.build`, cross files (`[host_machine]`) | `meson setup` with wrap downloads off; `meson introspect` of targets, project info, tests and build files | **Never downloads wraps** ([ADR 11/12](../adr/2026-12-11-configure-meson-without-downloading-wraps.md)). Uses Ninja (`1.13.2`). Failed setup falls back to plain introspection (`model_partial`). Multi-executable targets fixed (W2 C4) |
+| [Autotools](build-tools/autotools.md#commands-daodan-runs) (5/5) | `configure.ac`/`configure.in`, `Makefile.am` | `autoconf` traces; `autoreconf`; an out-of-tree `configure` (exit status preserved, W2); Make's printed database | Uses Bear `3.1.3` (SHA-256 `.deb`) in step 5. Symlinked/unreadable `configure.ac` emits per-file gap (#111). System-interpreter tests under `/usr/*` are skipped by Callgrind |
+| [Conan](build-tools/conan.md#commands-daodan-runs) (5/5) | `conanfile.{txt,py}`, `conan.lock`, `profiles/*` | Renovate reads the manifest; the CMake preparation detects a profile, runs `conan install` without user presets and reads `conan graph info` as JSON | Restores **only beside `CMakeLists.txt`** ([ADR 11/12](../adr/2026-12-11-restore-conan-and-vcpkg-dependencies-only-for-cmake-consumers.md)). Registry `center2.conan.io`. Step 7 passes `-s "&:build_type=Debug"` so the app builds Debug against Release deps |
+| [vcpkg](build-tools/vcpkg.md#commands-daodan-runs) (5/5) | `vcpkg.json` | a host JSON reader (`premap/vcpkg.py`); the CMake preparation runs `vcpkg install` for the `x64-linux` triplet, `vcpkg list` and `x-package-info` | Restores **only beside `CMakeLists.txt`** (`VCPKG_MANIFEST_INSTALL=OFF`). `vcpkg-glibc` SHA-256 verified from GitHub release (`native_tools.py`); registry baseline is not the program version. Needs GitHub host approval |
+| [Bazel](build-tools/bazel.md#commands-daodan-runs) (5/5 C/C++) | top `MODULE.bazel`, `WORKSPACE(.bazel)` | `bazel query` of the library, binary and test rules as streamed JSON, going on past errors; `bazel mod graph` as JSON (min 3 GB, `USER=daodan`, one output root for preparation and execution) | `package_graphs` schema & `@@//` confinement fixed (W2 C3). Step 5 uses `aquery` for C/C++ compdb; non-C/C++ targets stop at step 4. BCR/GitHub hosts require approval |
+
+**Problems met.** Malformed `CMakePresets.json` previously aborted CMake; multi-executable CMake/Meson/Autotools files
+dropped every binary after the first (W2 C4); `scip-clang` pinned to 1 CPU (W2 A15); parallel compilers killed together
+by the kernel surface as `tests_killed`.
+
+**Example.** The shop's label printer has a `CMakeLists.txt` and a `vcpkg.json`. vcpkg restores the libraries into
+`init.cmake`, CMake writes `compile_commands.json`, `scip-clang` links its calls, and `ctest` runs under Callgrind in
+Debug mode.
+
+**Reference tests.** `tests/test_real_compiled_build_tools.py` (gate `BUILD_TOOLS`), `tests/test_codebase_map_premap_cmake.py`,
+`tests/test_codebase_map_premap_meson.py`, `tests/test_codebase_map_premap_autotools.py`,
+`tests/test_codebase_map_premap_vcpkg.py`, `tests/test_codebase_map_premap_bazel.py`,
+`tests/test_codebase_map_indexers_clang.py` (gate `CLANG`) and `tests/test_codebase_map_dynamic_clang.py`. Re-record
+models with `tests/fixtures/premap/cmake/record.py` or `meson/record.py`.
+
+---
+
+## Images, Compose and Kubernetes
+
+Cards: [BuildKit](build-tools/buildkit.md) · [Docker Compose](build-tools/docker-compose.md) ·
+[Kubernetes profiles](build-tools/families/kubernetes-profiles.md) · [Helm](build-tools/helm.md) ·
+[Kustomize](build-tools/kustomize.md) · [Skaffold](build-tools/skaffold.md)
+
+| Tool | Recognized by | Started with | Correct today |
+| --- | --- | --- | --- |
+| [BuildKit](build-tools/buildkit.md#commands-daodan-runs) (5/5) | any Linguist Dockerfile / `Containerfile`, Compose `build:`, CI `docker build` | the offline Go helper `daodan-dockerfile` (built on BuildKit's and Buildx's Go modules); a rootless `buildkitd` without process sandbox ([ADR 30/11](../adr/2026-11-30-run-the-rootless-buildkit-daemon-unconfined-as-a-documented-exception.md)) and `buildctl`, through the transparent gateway | Unreferenced Dockerfile becomes a start **only** if its folder contains every `COPY`/`ADD` source; else `image_build_unstated` (#28). Image starts have `argv: None` (#130). Failed image start appends masked log tail (#214). Step 7 test stages reject private settings and have no recorder |
+| [Compose](build-tools/docker-compose.md#commands-daodan-runs) (5/5) | `compose*.{yml,yaml}`, `docker-compose*.{yml,yaml}`, CI/npm `docker compose up` | `docker-compose config` as JSON with the overrides merged (fallback: the service names, not interpolated); one pod whose hosts file gives each service name `127.0.0.1`; the services in `depends_on` order, each waited for up to `SERVICE_WAIT` | Isolates broken `.env.example` files by bisection + empty-file control (#29). Keeps empty/bool/<=5-digit placeholders in step 4; real values enter only in step 7 (`container.filled`). Missing values stay asked or gaps |
+| [Helm](build-tools/helm.md#commands-daodan-runs) (5/5), [Kustomize](build-tools/kustomize.md#commands-daodan-runs) (5/5), [Skaffold](build-tools/skaffold.md#commands-daodan-runs) (5/5) | `Chart.yaml`, `kustomization.{yml,yaml}`, `skaffold*.{yml,yaml}` | an offline render in Kiri: `helm template` and `kustomize build` (each capped, Kustomize overlays first), `skaffold render` and `skaffold diagnose` | **Exact image-name link** from K8s manifests to Skaffold/Compose supplies missing port, non-secret env vars (3rd source after CI and `.env.example`), and vault-supplied mounted files (`deployment_file_missing`, #207, #210). Secrets stay manual per key (never dropping all ConfigMaps) |
+
+**Problems met.**
+
+- **40 failing image builds in 25 projects (#28):** guessing build context for unreferenced Dockerfiles was replaced by
+  the local `COPY`/`ADD` check (`image_build_unstated`).
+- **Empty-default `FROM` `ARG` (#29):** `FROM node:${TAG:-}` kept base package + gap naming `TAG`.
+- **ConfigMap withholding cascade (#204 -> #207):** one password URL in a ConfigMap previously withheld every ConfigMap
+  in `bank-of-anthos`; fixed by per-key classification.
+- **Hidden failure output & masked start port (#214):** failing image starts now include stdout/stderr tail, and a
+  start's own address keeps its planned port even when another service's tracked `.env` holds that number.
+- **Remote URL Compose build context (`601849ce`).** A Compose `build.context` set to a remote URL (`https://...`,
+  `git://...`, `git@...`, e.g. `lazydocker`) was mangled by `posixpath.normpath` and sent to BuildKit as `/work/https:`.
+  Remote contexts are now kept verbatim (`container.remote_context`), predicted `incomplete` (`image_outside_project`)
+  and refused before build.
+- **Unrendered Cookiecutter/Jinja template Dockerfiles & Compose files.** Paths containing `{{...}}` or `{%...%}`
+  segments (`paths.is_template_path`, e.g. `fastapi_forge/template/{{cookiecutter.project_name}}/Dockerfile` and
+  `docker-compose.yaml`) are skipped by `premap/dockerfile.py`, `premap/compose.py` and `premap/module_graph.py` so
+  template repositories do not emit failing image builds or Compose parse errors.
+- **The container engine socket is never mounted,** not even for Testcontainers (#227).
+- **Still open** for these tools: the
+  [priorities of the full run](../../benchmarks/module-runtime/priorities.md#open-after-later-runs).
+
+**Example.** The shop has `deploy/Dockerfile` copying `package.json` from the root, with no Compose or CI build naming
+its context: Daodan skips the build with `image_build_unstated`. Separately, its Skaffold-linked frontend mounts
+`/keys/public.pem` from a Secret: the App marks it `to_verify`, stores the user's file in the vault, mounts it only into
+that container, and the frontend answers HTTP 200 on port 8080.
+
+**Reference tests.** `tests/test_codebase_map_premap_dockerfile.py` (gate `PREMAP`),
+`tests/test_codebase_map_docker_build.py` (gate `MODULE_RUNTIME`), `tests/test_codebase_map_dynamic_services.py` (gate
+`COMPOSE`), `tests/test_premap_compose_syntax.py`, `tests/test_kubernetes_start.py`, `tests/test_real_native_task_tools.py`,
+`tests/test_real_k8s_profiles.py` (gate `BUILD_TOOLS`), [`kubernetes-starts`](../../benchmarks/kubernetes-starts/README.md)
+and [`start-recipe`](../../benchmarks/start-recipe/README.md).
+
+---
+
+## CI steps, apt and task runners
+
+Cards: [task runners](build-tools/families/task-runners.md) · [Make](build-tools/make.md) · [Just](build-tools/just.md) ·
+[Task](build-tools/task.md) · [mise](build-tools/mise.md)
+
+### Why task runners run in the container
+
+Even *listing* targets executes project code in `Make` (`$(shell ...)`, `$(MAKE)`), `Just` (backticks) and `Task`
+(`sh:` dynamic vars). Daodan therefore keeps a host static fallback (`command_nodes.py` via tree-sitter `make`/`just`/`toml`
+and alias-guarded `yaml.compose`) for fast scan, while the authoritative model always runs in Kiri:
+- **[Make](build-tools/make.md#commands-daodan-runs):** prints its rule database in a dry run that goes on past errors
+  (after `./configure` if `own_configure`; handles `!=` and `define`, #111).
+- **[Just](build-tools/just.md#commands-daodan-runs):** dumps the justfile as JSON; a breadth-first walk of the static
+  imports supplies the line numbers.
+- **[Task](build-tools/task.md#commands-daodan-runs):** lists every task as JSON.
+- **[mise](build-tools/mise.md#commands-daodan-runs):** lists the tasks as JSON, hidden ones included, with only
+  the configuration under `/work` trusted; step 7 always sets **`MISE_TASK_RUN_AUTO_INSTALL=false`** so tasks never
+  silently download tools during execution.
+
+### CI evaluation & APT prerequisites
+
+- **Recognized by:** GitHub Actions workflows and GitLab CI files (`premap/renovate.py`, `workflow_linux.mjs`). Only
+  jobs proved non-Ubuntu (Windows/macOS-only matrix) are excluded from Linux tests; unresolved conditions and matrix
+  alternatives stay visible as conditional entries (#158).
+- **APT installs (#39, #166):** literal Ubuntu `apt-get` installs (`sudo -E`, `DEBIAN_FRONTEND=...`, `-qqy`, `g++`,
+  recommended packages) are verified with `dpkg-query` inside the CI job and attached to the suite they precede, one
+  step at a time (a refused package fails only its step as `ci_step_failed`). An install depending on an earlier shell
+  setup is not moved ahead of it. Unreadable installs or exports emit explicit gaps.
+- **Known limits & problems met:**
+  - `GITHUB_ENV`, `GITHUB_PATH` and `GITHUB_OUTPUT` only work on GitHub's runner -> writing them emits `ci_step_incomplete`.
+  - GitLab jobs with `tags` get no verdict and only offer installs.
+  - `healthchecks` targets `ubuntu-26.04` -> step skipped (`ci_step_not_run`), leaving `coverage` missing.
+  - `alacritty` lost a Linux-passing suite declared only inside a Windows/macOS job (kept on purpose).
+  - Task runners pass no `-j`/concurrency flag (`mise` defaults to 8, `task`/`just [parallel]` unbounded); only `taskset`
+    and container RAM bound them.
+
+**Example.** The shop's CI runs `sudo apt-get install -qqy libvips-dev` before image tests. Daodan verifies and installs
+`libvips-dev` before that suite. If the line instead runs `apt-get install $PACKAGES`, Daodan does not guess and shows a
+gap quoting that line.
+
+**Reference tests.** `tests/test_findings_system_packages.py`, `tests/test_findings_ci.py` (gate `MODULE_RUNTIME`),
+`tests/test_ci_prerequisites.py` (gates `CI_PACKAGES`, `NORMCAP`, `NORMCAP_DBUS`), `tests/test_command_nodes.py`,
+`tests/test_native_command_nodes.py` and `tests/test_real_native_task_tools.py` (gate `BUILD_TOOLS`).
+
+---
+
+## Desktop windows, Electron and Tauri
+
+Page: [desktop windows](../architecture/services/desktop-windows.md)
+
+- **Recognized by** reachable toolkit imports on the step 5 SCIP call graph (Tk, PyQt, PySide, wxPython, GTK — never by
+  script filename, #48, #49) or by Electron/Tauri packages.
+- **Started with** a private X11 screen (`xvfb-run`), private D-Bus session (`dbus-run-session`), and `ldd` +
+  `desktop_wheels.py` system library resolution (`daodan/data/system-libraries.tsv`).
+- **Control readers (`app.cjs` `readWindow`):**
+  1. **Tk `send` (`window_tk.py`):** tried first (`winfo interps` + `send`, zero injected code, respects modal grabs).
+  2. **AT-SPI (`window_reader.py`):** via system PyGObject `libatspi`, using pre-action event listener + app main-loop
+     roundtrip (up to 2 s; replaced fixed 400 ms sleep that broke GTK 4 handlers running after action return, #133).
+  3. **Electron / Tauri:** Playwright `_electron` (`--host-resolver-rules=MAP *.gvt1.com ~NOTFOUND`, #225) and WebKitGTK
+     Web Inspector (`webkit.cjs`, fixed `response.url()` crash W3 C4).
+- **Web exploration & login walls (`explore.cjs`, #217, #229):** up to 25 pages / 300 presses / 900 s / depth 3. Types
+  user/password only into a single-password non-registration form or HTTP auth, and counts sign-in only when a previously
+  gated page opens (`login_not_passed` distinguishes `typed`, `signed_in`, `unanswered`, `unverified`, `answerable`).
+- **Problems met & limits:**
+  - `signal.set_wakeup_fd` wakes `python_record.py` inside C loops (#45, #53); caching `PACKAGES` cut Qt mark time 2 s -> 0.01 s.
+  - A second window stops native presses (`window_not_explored`) because ownership of the original window can no longer be proved.
+  - Custom-drawn toolkits (`customtkinter`, Kivy, Dear PyGui, Alacritty canvas) expose no accessibility controls; NormCap
+    tests need a screenshot desktop portal absent in the container.
+  - Static handler bindings + press overlap alone is not proof (timers/loggers fire inside press intervals, #62, #69).
+  - **Electron without browser exploration (`601849ce`).** Starting Electron with `explore=False` crashed as `root` in
+    Kiri without `--no-sandbox` and then had no port to wait for (`caprine`, `beekeeper-studio`). Electron modules now
+    export `ELECTRON_DISABLE_SANDBOX=1` (read in `electron_main_delegate.cc` before the `getuid() == 0` check), install
+    `python3-xlib` and confirm readiness on `DISPLAY=:99` via `window_probe.py`.
+  - **Still open** for windows and terminals: the
+    [priorities of the full run](../../benchmarks/module-runtime/priorities.md#open-after-later-runs).
+
+**Example.** The shop's `till` program opens a Tk window. Daodan discovers it from the step 5 call graph, launches it on
+a private screen, presses *Print receipt* via Tk `send`, and links the button to the recorded Python functions.
+
+**When it changes.** For Electron and Playwright, run Electron visits first. For GTK or Qt, verify accessibility role
+names (GTK 3 reports `button` where others report `push button`).
+
+**Reference tests.** `test_real_kiri_starts_a_tkinter_script_without_a_manifest` in `tests/test_codebase_map_dynamic_app.py`
+(gate `MODULE_RUNTIME`), `tests/test_w3_high_fixes.py`, [`gui-python`](../../benchmarks/gui-python/README.md) and
+[`gui-atspi`](../../benchmarks/gui-atspi/README.md) (gate `SEQUENCE`).
+
+---
+
+## Manifest-only tools
+
+`daodan/core/build_units.py` reads these 12 ecosystems on the host for module structure and (where covered) step 9
+provenance, without a container CLI or preparation specialist:
+
+| Tool | Manifests | Current boundary / declared gap |
+| --- | --- | --- |
+| Composer (PHP) | `composer.json` | Platform packages (`php`, `ext-*`) excluded by Stack Analyzer `.17+`; quality test rejects non-`vendor/package` names (#88) |
+| Bundler / RubyGems | `Gemfile`, `*.gemspec` | `.rb` included in stack inventory; `.gemspec` deps attributed to own file |
+| Pub / Melos (Dart/Flutter) | `pubspec.yaml`, `melos.yaml` | `flutter: {sdk: flutter}` treated as toolchain; Dart root preserved |
+| SwiftPM | `Package.swift` | `// swift-tools-version:` and imports read (Stack Analyzer `.23`) |
+| Deno | `deno.json`, `deno.jsonc` | `npm:`, `jsr:` and URL specifiers emit `deno_specifier_unread` |
+| Cabal & Stack (Haskell) | `*.cabal`, `stack.yaml` | `manifest_partial` (no Cabal grammar in pinned pack; no GHC model) |
+| Dune (OCaml) | `dune-project` | `manifest_partial` (no Dune grammar; no `dune describe` model) |
+| MSBuild C++ | `*.vcxproj`, `*.vcproj` | Recognized (Stack Analyzer `.23`), no `compile_commands.json` -> no step 5 |
+| Terraform | `*.tf`, `*.tf.json` | Literal sources via `tree-sitter-hcl`; `*.tfvars*` quarantined as `secret_file` and `profile_mechanism_not_supported` |
+| Mix, Julia, Buf | `mix.exs`, `Project.toml`, `buf.yaml` | Static unit only |
+
+---
+
+## The tools Daodan relies on
+
+| Tool | What went wrong | Correct today | Where to check |
+| --- | --- | --- | --- |
+| Kiri (`0.3.2`) | Two engines on one folder; container larger than WSL 2 VM; socket given to project; `/mnt/wsl/kiri` stolen from user | Single `engine.lock`; `KIRI_WSL_DIR=/run/daodan/wsl`; Windows containers capped to WSL VM RAM (#179, #189); `gateway_mode_ipv4=isolated` (`>=0.3.0`); no socket; requires Linux cgroup v2 | `tests/test_codebase_map_kiri_linux.py`, `tests/test_codebase_map_container.py` (gate `CONTAINER`), [`kiri-everywhere`](../../benchmarks/kiri-everywhere/README.md) |
+| Playwright (`1.64.1`) & Chromium | `*.gvt1.com` calls prompted the person; layout-shift timing exceeded 10% overhead (#196) | `--host-resolver-rules=MAP *.gvt1.com ~NOTFOUND` on browser and Electron (#225); only observer prepares browsers | `tests/test_w3_high_fixes.py`, `tests/test_codebase_map_dynamic_app.py` (gate `MODULE_RUNTIME`) |
+| OWASP ZAP | Active scan would mutate app data | Passive only, over gateway port 3128; version verified in report | `tests/test_codebase_map_zap.py`, `tests/test_zap_launcher_pairs.py` (gate `MODULE_RUNTIME`), [`zap-proxy`](../../benchmarks/zap-proxy/README.md) |
+| OWASP Noir (`1.5.0`) | Express mount prefixes via external router factories lost (`anything-llm`) | Sole route source for Express/Hono/Django/FastAPI/Flask ([ADR 09/12](../adr/2026-12-09-take-express-hono-django-fastapi-and-flask-routes-from-noir-only.md)); prefix gap left to upstream; `flows._read_once` deduplicates pathless hits (#188) | `tests/test_codebase_map_premap_noir.py`, `tests/test_codebase_map_flows_noir_binding.py` |
+| SCIP indexers | Fixed Node heaps; upstream defects (`scip-dotnet`, `scip-clang`); OOM ignored on exit 0 | Node heap `4/5` of container RAM (`node.heap_mb`, #181); lightest-first stop on OOM; fork only at pinned commit with register row | `tests/test_codebase_map_indexers_*.py` (gates `INDEXER`, `JVM`, `CLANG`) |
+| Stack Analyzer (`1.27.6-daodan.26`) | Node 24 spiked 15 WASM grammars to 3.3 GiB vs 344 MiB on Node `22.23.4`; Windows 8.3 `TEMP` broke confinement (#177); YAML stderr leaked URL creds | Internal MIT package (`daodan/data/stack-analyzer.tgz` SHA-256), runs on host Node `22.23.4`, `Path.resolve()` temp dirs, `logLevel: 'error'`; updated via [stack-catalog agent](../../.claude/agents/stack-catalog.md) | `tests/test_codebase_map_stack_analyser.py`, `tests/test_codebase_map_stack_recognition.py` |
+| Secrets engine (`daodan/secrets/`) | External Secretlint CLI slow (206 s) and disabled by repo `secretlint-disable`; missing base64/UTF-16; short secrets broke JSON | In-process `google-re2` + `pyahocorasick` (70 s on 80 repos), unifies Secretlint `14.1.0`, Betterleaks `2.0.3`, Kingfisher `2.22.0`, Titus `1.3.1`, MS `security-utilities 1.21.0`; updated via [secret-catalog agent](../../.claude/agents/secret-catalog.md) | `tests/test_secrets_*.py`, `tests/test_secrets_channels.py` |
+| Vago & Mukade CLI | Pin drifted across 3 files (#117, #164); disappeared release broke desktop build (#154); direct HTTP bypassed Mukade | Every outgoing AI call (including local `llama-server`/Ollama) goes through Mukade CLI; `MUKADE_VERSION` (`engines.py`), `MUKADE_TAG` (`tests/llm_gateway.py`) and `MUKADE_REF` (`tests/modal_live_llm.py`) move together | `tests/test_llm_gateway.py` |
+| Modal | GitHub Actions paid to idle-wait (#102); dropped log stream triggered duplicate runs | Launched from cloud session or PC on explicit request; inspect the running app before re-launching | [development](../development.md) |
+| The Janura model | Runs outside business hours looked like network failures | Active Mon–Fri 08:30–19:00 Italian time; never name the served model in docs; date every run | `DAODAN_LIVE_LLM=1` with `python tests/modal_pytest.py --live-llm` |
+
+**Example.** A live test on the shop fails at 20:10 with a connection refusal. Check the clock before debugging: the
+Janura gateway closes at 19:00 Italian time, and the same test passes at 08:30 the next morning.
+
+---
+
+## Anti-patterns permanently rejected
+
+Keep this list handy so rejected detours are never rebuilt:
+
+- **Env-var proxies & per-tool proxy hacks (#219 -> #221)** and **OpenSnitch** (requires root/`CAP_NET_ADMIN`/eBPF and
+  filters post-DNS): always fix the transparent gateway.
+- **OpenTelemetry for runtime frontiers ([ADR 01/12](../adr/2026-12-01-reject-opentelemetry-for-runtime-frontiers.md)):** 0/50 spans mapped to `file:line`, broke `python_record.py` and
+  `javascript_record.js`. Use exact recorders or `frontiers_not_observed`.
+- **Auto-reinstalling missing `pkg-config` `-dev` packages in retries (#80):** +42% time, failed decision rule.
+- **Dynamic service hosts in Stack Analyzer ([ADR 13/12](../adr/2026-12-13-find-addresses-and-connections-in-daodan-not-in-the-stack-recognizer.md)):** Stack Analyzer is strictly static dependency/technology recognition.
+- **Placeholder-only `.env` inside Kiri (Codex 15/12):** breaks real loaders (`microblog`, `full-stack-fastapi`). Use
+  selective `file_env` + masking before truncation.
+- **Keyword/regex triggers in Senior Review (#175 -> reverted #184)** and **browser layout-shift measurement (#196)**.
+- **Core Python reading Markdown files (`support_table.py`, deleted `d736df8be`)** and **blocking user-selected harnesses
+  like Codex CLI (`72cb979ca`)**.
+
+---
+
+## When a tool releases a new version
+
+1. **Read** the tool's card, its section here and its rows in the [register](../upstream-gaps.md#register-of-forks-and-gaps).
+   Then read the release notes, and the published upstream source where a row names a file.
+2. **Check the four recurring upgrade hazards:**
+   - *CPU/memory accounting:* does the new release still follow container affinity/cgroup or regress to `os.cpus()`/`sysinfo`?
+   - *Environment & process lifecycle:* any new cache/strictness/process-group behavior (`CI=true`, `UV_FROZEN`, `process_group`)?
+   - *Backward compatibility:* does the new default break older constrained runtimes (`npm 12` on Node 18, JDK 27 on Maven/Gradle, Python 3.15 wheels)?
+   - *New network hosts:* does it contact a new registry or metadata endpoint?
+3. **Move the pin** with its SHA-256 in every place the card names. If behavior splits across releases, add a
+   [`VERSION_RULES`](../upstream-gaps.md#version-rules-how-they-are-maintained) row with a range — never a project check.
+4. **Re-record fixtures** inside a container whenever command words or tool output changed (`tsc`, `gradle`, `maven`,
+   `sbt`, `cmake`, `meson`).
+5. **Test** in the ladder below, stopping at the first failing level, then update the check date in the register, the
+   [planner card](planner-cards.md), the tool's card and this page in the same pull request.
+
+**Example.** pnpm releases a new major. You check `verifyDepsBeforeRun` and process-group handling, move the pin, pass
+the free tests, and one real project surfaces a new host: you allow it once and document it in the pull request.
+
+---
+
+## Reference tests, from free to paid
+
+| Level | Cost | Command |
+| --- | --- | --- |
+| 0 · Minimal `Verify` | free, automatic on `develop` push | `.github/verify.json` (`viewer/`, `tests/references/`, `test_w3_*`, `test_secrets_channels.py`, `test_security_sources.py`, `test_protected_copy.py`, Windows `cargo fmt/clippy`) |
+| 1 · Pure tests of what you touched | free, in a cloud session | `pytest <files> -q` |
+| 2 · The gateway with real clients | free, in a cloud session as root | `sudo python benchmarks/transparent-gateway/trial.py --out results.json` |
+| 3 · Python suites without an engine | Modal | `modal run tests/modal_pytest.py --args "<files> -q"` |
+| 4 · One tool on a real Kiri `0.3.2` | Modal, a virtual machine | `modal run tests/modal_engine_pytest.py --smoke <GATE> --args "<file> -q"` |
+| 5 · One pilot project | Modal | `uv run --with 'modal[api-proxy-support]' python benchmarks/module-runtime/pilot.py --groups base-1 --only <project> --out <folder>` |
+| 6 · All five pilot projects (or corpus) | Modal, the most expensive | the same command without `--only` (always warm up 1 project before `--wide` corpus runs) |
+
+- Levels 3 to 6 start only when the owner asks, and never from GitHub Actions.
+- **Check `skipped` on level 4:** without `--smoke <GATE>` (`CONTAINER`, `WORKERS`, `DOTENV`, `BUILD_TOOLS`, `PREMAP`,
+  `MODULE_RUNTIME`, `COMPOSE`, `JVM`, `CLANG`, `INDEXER`, `CARGO_RUNNER`, `UV_PATHS`, `ZIG`, `CI_PACKAGES`, `SEQUENCE`),
+  real Kiri tests are silently skipped and pytest still reports green.
+- A real run that asks for hosts needs an answer (`KIRI_AUTO_APPROVE=1` or explicit fixture answers) before you pay for
+  the VM.
+- Level 1 needs `daodan/core/requirements.txt` plus `pytest`, `keyring` and `mcp`.
+- Before blaming your change for a red test, compare it with the
+  [tests known to be red](../../benchmarks/minimum-product/findings.md#tests-known-to-be-red).
+
+**Example.** You change how Maven reads nested aggregators. Level 1 pure tests pass for free. You ask the owner for one
+level 4 run of `tests/test_real_jvm_build_tools.py` with `--smoke BUILD_TOOLS`. The full pilot is unnecessary because no
+start changed.
+
+### The five pilot projects
+
+Shared reference for tests and starts. What each one passes today is in the latest section of
+[`pilot.md`](../../benchmarks/minimum-product/pilot.md).
+
+| Project | What it proves |
+| --- | --- |
+| Paperless-ngx | pnpm, Angular, Playwright, uv with an open range |
+| Alacritty | Cargo, native window |
+| LLDAP | Cargo server, systemd subcommand, Dockerfile with `gpg` |
+| Healthchecks | Django, Compose, apt packages in CI |
+| NormCap | Qt, D-Bus, Python window |
+
+---
+
+## Add to this page
+
+Add a problem whenever it cost a wrong run or a wrong fix and can happen again. Write what happened, the pull request
+or commit, and the rule that holds today. Keep exact commands and pins in the tool's card and upstream tool defects in
+the register. If a rule here stops being true, update it in the same pull request that changes the code. Give every new
+check or edge case an **Example.** using the shop.
+
+A problem that is still open goes, with what would settle it and the test to write, in the
+[priorities of the full run](../../benchmarks/module-runtime/priorities.md#open-after-later-runs). It enters this
+page, with the rule that holds, in the pull request that corrects it.

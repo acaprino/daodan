@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "responsively-app",
   "commit": "048d018de294791dab42e628269844dfb6471a0a",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "unit": "Responsively-App",
@@ -12,12 +12,27 @@
       ],
       "declared_in": "CONTRIBUTING.md:45",
       "has": "yarn",
-      "what": "Installs the desktop dependencies and prepares the Electron native runtime.",
+      "what": "Installs the desktop dependencies. The postinstall script then patches two packages, builds the development DLL and fetches the Electron binary; the prepare script installs the Git hooks.",
       "source": "project",
       "root": "desktop-app",
       "grade": "dichiarato",
       "in_daodan": "not measured",
-      "from_docs": true
+      "from_docs": true,
+      "also_in": [
+        ".github/workflows/publish.yml:64"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "node 24",
+            "at": ".tool-versions:1"
+          },
+          {
+            "name": "yarn",
+            "at": "CONTRIBUTING.md:22"
+          }
+        ]
+      }
     },
     {
       "unit": "Responsively-App",
@@ -34,7 +49,22 @@
       "source": "ci",
       "root": "desktop-app",
       "grade": "dichiarato",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        ".github/workflows/test.yml:91"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "node 24",
+            "at": ".github/workflows/test.yml:31"
+          },
+          {
+            "name": "yarn",
+            "at": "CONTRIBUTING.md:22"
+          }
+        ]
+      }
     },
     {
       "unit": "Responsively-App",
@@ -45,7 +75,7 @@
       ],
       "declared_in": "CONTRIBUTING.md:51",
       "has": "yarn dev",
-      "what": "Runs the renderer development server, launches Electron and enables live reload.",
+      "what": "Runs yarn start: the port check, then the renderer development server, which launches the preload builders and Electron with live reload.",
       "source": "project",
       "root": "desktop-app",
       "grade": "dichiarato",
@@ -64,7 +94,11 @@
       "interface": "Responsively desktop app",
       "interactive": true,
       "port": 1212,
-      "port_in": "desktop-app/.erb/configs/webpack.config.renderer.dev.ts:20"
+      "port_in": "desktop-app/.erb/configs/webpack.config.renderer.dev.ts:20",
+      "also_in": [
+        "desktop-app/package.json:36"
+      ],
+      "note": "Electron itself also listens on 127.0.0.1:12720 for the MCP server (desktop-app/src/common/mcp.ts:3) and on 12719 for BrowserSync (desktop-app/src/main/browser-sync.ts:5)."
     },
     {
       "unit": "Responsively-App",
@@ -75,8 +109,8 @@
         "start:renderer"
       ],
       "declared_in": "desktop-app/package.json:41",
-      "has": "webpack serve",
-      "what": "Starts the internal webpack dev server, which launches preload and Electron children in its middleware.",
+      "has": "webpack serve --config ./.erb/configs/webpack.config.renderer.dev.ts",
+      "what": "Starts the webpack development server, whose middleware launches the two preload builders and the Electron main process (webpack.config.renderer.dev.ts:203-223).",
       "source": "project",
       "root": "desktop-app",
       "grade": "dichiarato",
@@ -92,7 +126,16 @@
           ],
           "declared_in": "CONTRIBUTING.md:45"
         }
-      ]
+      ],
+      "interface": "Responsively desktop app",
+      "needs": {
+        "files": [
+          {
+            "name": "development DLL, built by the postinstall script when it is missing",
+            "at": "desktop-app/.erb/configs/webpack.config.renderer.dev.ts:39"
+          }
+        ]
+      }
     },
     {
       "unit": "Responsively-App",
@@ -103,7 +146,7 @@
       ],
       "declared_in": "CONTRIBUTING.md:60",
       "has": "yarn build",
-      "what": "Builds main, renderer and packaged MCP components.",
+      "what": "Builds the main process, the renderer and the MCP bridge with its tool manifest into release/app/dist, the three at the same time.",
       "source": "project",
       "root": "desktop-app",
       "grade": "dichiarato",
@@ -117,6 +160,11 @@
           ],
           "declared_in": "CONTRIBUTING.md:45"
         }
+      ],
+      "also_in": [
+        ".github/workflows/test.yml:40",
+        ".github/workflows/publish.yml:66",
+        "desktop-app/package.json:27"
       ]
     },
     {
@@ -129,7 +177,7 @@
       ],
       "declared_in": ".github/workflows/test.yml:96",
       "has": "yarn run package",
-      "what": "Builds desktop distribution artifacts with Electron Builder.",
+      "what": "Cleans, builds and packs the desktop installers with electron-builder. It publishes nothing: the script passes --publish never.",
       "source": "ci",
       "root": "desktop-app",
       "grade": "dichiarato",
@@ -145,6 +193,9 @@
           ],
           "declared_in": ".github/workflows/test.yml:37"
         }
+      ],
+      "also_in": [
+        "desktop-app/package.json:33"
       ]
     },
     {
@@ -173,8 +224,12 @@
           "declared_in": ".github/workflows/test.yml:37"
         }
       ],
-      "runner": "Vitest",
-      "scope": "unit"
+      "runner": "vitest",
+      "scope": "unit",
+      "also_in": [
+        "CONTRIBUTING.md:65",
+        "desktop-app/package.json:42"
+      ]
     },
     {
       "unit": "Responsively-App",
@@ -185,7 +240,7 @@
       ],
       "declared_in": ".github/workflows/test.yml:54",
       "has": "yarn test:e2e",
-      "what": "Runs Playwright end-to-end checks for the packaged app workflow.",
+      "what": "Runs the Playwright suite against the production build of release/app, started unpacked in Electron; the MCP bridge is tested over stdio too.",
       "source": "ci",
       "root": "desktop-app",
       "grade": "dichiarato",
@@ -200,11 +255,45 @@
             "120000"
           ],
           "declared_in": ".github/workflows/test.yml:37"
+        },
+        {
+          "root": "desktop-app",
+          "argv": [
+            "yarn",
+            "run",
+            "build"
+          ],
+          "declared_in": ".github/workflows/test.yml:40"
         }
       ],
-      "runner": "Playwright",
+      "runner": "playwright",
       "scope": "ui",
-      "surface": "webview"
+      "surface": "webview",
+      "also_in": [
+        "desktop-app/package.json:45"
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "CI",
+            "at": ".github/workflows/test.yml:56"
+          },
+          {
+            "name": "E2E_TEST",
+            "at": ".github/workflows/test.yml:57"
+          },
+          {
+            "name": "E2E_HEADLESS",
+            "at": ".github/workflows/test.yml:58"
+          }
+        ],
+        "files": [
+          {
+            "name": "production build in release/app/dist",
+            "at": "desktop-app/e2e/fixtures/electron-app.ts:53"
+          }
+        ]
+      }
     },
     {
       "unit": "Responsively-App",
@@ -229,8 +318,17 @@
             "yarn"
           ],
           "declared_in": "CONTRIBUTING.md:45"
+        },
+        {
+          "root": "desktop-app",
+          "argv": [
+            "yarn",
+            "build"
+          ],
+          "declared_in": "CONTRIBUTING.md:60"
         }
-      ]
+      ],
+      "interface": "Responsively desktop app"
     },
     {
       "unit": "Responsively-Helper",
@@ -276,6 +374,9 @@
           ],
           "declared_in": "browser-extension/README.md:8"
         }
+      ],
+      "also_in": [
+        "browser-extension/package.json:7"
       ]
     },
     {
@@ -305,7 +406,8 @@
         }
       ],
       "also_in": [
-        ".github/workflows/publish-extension.yml:35"
+        ".github/workflows/publish-extension.yml:35",
+        "browser-extension/package.json:8"
       ]
     },
     {
@@ -363,7 +465,19 @@
       "grade": "dichiarato",
       "in_daodan": "not measured",
       "runner": "node --test",
-      "scope": "unit"
+      "scope": "unit",
+      "also_in": [
+        ".github/workflows/publish-mcp-cli.yml:35",
+        "responsively-mcp/package.json:44"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "node 18 or later",
+            "at": "responsively-mcp/package.json:47"
+          }
+        ]
+      }
     },
     {
       "kind": "builds",
@@ -374,7 +488,7 @@
       ],
       "declared_in": "browser-extension/README.md:12",
       "has": "npm run package",
-      "what": "Build the browser extension archive from dist without submitting it to a browser store.",
+      "what": "Packs dist into a zip in web-ext-artifacts, without submitting it to a browser store.",
       "source": "project",
       "root": "browser-extension",
       "grade": "dichiarato",
@@ -382,7 +496,8 @@
       "unit": "Responsively-Helper",
       "from_docs": true,
       "also_in": [
-        ".github/workflows/publish-extension.yml:41"
+        ".github/workflows/publish-extension.yml:41",
+        "browser-extension/package.json:10"
       ],
       "before": [
         {
@@ -414,12 +529,1328 @@
       ],
       "source": "proposal",
       "rests_on": [
-        "responsively-mcp/package.json:37"
+        "responsively-mcp/package.json:37",
+        "responsively-mcp/index.js:45"
       ],
-      "why": "The manifest names index.js as the binary and no script starts it.",
-      "what": "Runs the stdio MCP bootstrap from the checkout.",
+      "why": "The manifest names index.js as the binary. The documents only start the published package with npx, and no script starts the checkout.",
+      "what": "Runs the stdio MCP bootstrap from the checkout. Without an installed desktop app it answers every request with an error that says how to install it.",
       "grade": "proposto",
+      "in_daodan": "not measured",
+      "interface": "MCP bootstrap",
+      "needs": {
+        "tools": [
+          {
+            "name": "node 18 or later",
+            "at": "responsively-mcp/package.json:47"
+          }
+        ],
+        "files": [
+          {
+            "name": "MCP bridge mcp/cli.js of an installed app, or the one RESPONSIVELY_MCP_BRIDGE names",
+            "at": "responsively-mcp/lib/resolve.js:41"
+          }
+        ]
+      },
+      "port": null
+    },
+    {
+      "kind": "builds",
+      "unit": "Responsively-App",
+      "root": "desktop-app",
+      "argv": [
+        "yarn",
+        "run",
+        "build:main"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "desktop-app/package.json:28",
+      "has": "\"build:main\":",
+      "what": "Bundles the Electron main process for production.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": "desktop-app",
+          "argv": [
+            "yarn"
+          ],
+          "declared_in": "CONTRIBUTING.md:45"
+        }
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "Responsively-App",
+      "root": "desktop-app",
+      "argv": [
+        "yarn",
+        "run",
+        "build:renderer"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "desktop-app/package.json:29",
+      "has": "\"build:renderer\":",
+      "what": "Bundles the production renderer with webpack.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": "desktop-app",
+          "argv": [
+            "yarn"
+          ],
+          "declared_in": "CONTRIBUTING.md:45"
+        }
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "Responsively-App",
+      "root": "desktop-app",
+      "argv": [
+        "yarn",
+        "run",
+        "build:mcp"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "desktop-app/package.json:30",
+      "has": "\"build:mcp\":",
+      "what": "Bundles the MCP bridge for plain Node.js and writes its tool manifest (cli.js and manifest.json in release/app/dist/mcp).",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": "desktop-app",
+          "argv": [
+            "yarn"
+          ],
+          "declared_in": "CONTRIBUTING.md:45"
+        }
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "Responsively-App",
+      "root": "desktop-app",
+      "argv": [
+        "yarn",
+        "run",
+        "start:preload"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "desktop-app/package.json:39",
+      "has": "\"start:preload\":",
+      "what": "Builds the Electron preload script with the development webpack configuration.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": "desktop-app",
+          "argv": [
+            "yarn"
+          ],
+          "declared_in": "CONTRIBUTING.md:45"
+        }
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "Responsively-App",
+      "root": "desktop-app",
+      "argv": [
+        "yarn",
+        "run",
+        "start:preloadWebview"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "desktop-app/package.json:40",
+      "has": "\"start:preloadWebview\":",
+      "what": "Builds the webview preload script with the development webpack configuration.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": "desktop-app",
+          "argv": [
+            "yarn"
+          ],
+          "declared_in": "CONTRIBUTING.md:45"
+        }
+      ]
+    },
+    {
+      "kind": "prepares",
+      "unit": "Responsively-App",
+      "root": "desktop-app",
+      "argv": [
+        "yarn",
+        "run",
+        "rebuild"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "desktop-app/package.json:35",
+      "has": "electron-rebuild --parallel --types prod,dev,optional --module-dir release/app",
+      "what": "Recompiles the native dependencies of release/app for the Electron version in use.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": "desktop-app",
+          "argv": [
+            "yarn"
+          ],
+          "declared_in": "CONTRIBUTING.md:45"
+        }
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "Responsively-App",
+      "root": "desktop-app",
+      "argv": [
+        "yarn",
+        "run",
+        "start"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "desktop-app/package.json:37",
+      "has": "tsx ./.erb/scripts/check-port-in-use.js && yarn run start:renderer",
+      "what": "Stops when the development port is taken, then starts the renderer development server, which launches Electron.",
+      "in_daodan": "not measured",
+      "interface": "Responsively desktop app",
+      "surface": "webview",
+      "port": 1212,
+      "port_in": "desktop-app/.erb/configs/webpack.config.renderer.dev.ts:20",
+      "before": [
+        {
+          "root": "desktop-app",
+          "argv": [
+            "yarn"
+          ],
+          "declared_in": "CONTRIBUTING.md:45"
+        }
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "Responsively-App",
+      "root": "desktop-app",
+      "argv": [
+        "yarn",
+        "run",
+        "start:main"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "desktop-app/package.json:38",
+      "has": "electronmon ./src/main/dev-entry.cjs",
+      "what": "Launches the Electron main process from its TypeScript source with electronmon, which restarts it on changes. The renderer development server runs it by itself.",
+      "in_daodan": "not measured",
+      "interface": "Responsively desktop app",
+      "surface": "webview",
+      "port": null,
+      "before": [
+        {
+          "root": "desktop-app",
+          "argv": [
+            "yarn"
+          ],
+          "declared_in": "CONTRIBUTING.md:45"
+        },
+        {
+          "root": "desktop-app",
+          "argv": [
+            "yarn",
+            "run",
+            "start:renderer"
+          ],
+          "declared_in": "desktop-app/package.json:41"
+        }
+      ],
+      "note": "The window loads http://localhost:1212 (desktop-app/src/main/util.ts:10-11), so the renderer server must be up."
+    },
+    {
+      "kind": "tests",
+      "unit": "Responsively-App",
+      "root": "desktop-app",
+      "argv": [
+        "yarn",
+        "run",
+        "test:watch"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "desktop-app/package.json:43",
+      "has": "\"test:watch\":",
+      "what": "Runs Vitest in watch mode.",
+      "in_daodan": "not measured",
+      "runner": "vitest",
+      "scope": "unit",
+      "before": [
+        {
+          "root": "desktop-app",
+          "argv": [
+            "yarn"
+          ],
+          "declared_in": "CONTRIBUTING.md:45"
+        }
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": "Responsively-App",
+      "root": "desktop-app",
+      "argv": [
+        "yarn",
+        "run",
+        "test:coverage"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "desktop-app/package.json:44",
+      "has": "\"test:coverage\":",
+      "what": "Runs Vitest with coverage reporting.",
+      "in_daodan": "not measured",
+      "runner": "vitest",
+      "scope": "unit",
+      "before": [
+        {
+          "root": "desktop-app",
+          "argv": [
+            "yarn"
+          ],
+          "declared_in": "CONTRIBUTING.md:45"
+        }
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": "Responsively-App",
+      "root": "desktop-app",
+      "argv": [
+        "yarn",
+        "run",
+        "test:e2e:headless"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "desktop-app/package.json:46",
+      "has": "cross-env E2E_HEADLESS=true playwright test",
+      "what": "Runs the Playwright suite with the Electron window kept hidden (E2E_HEADLESS).",
+      "in_daodan": "not measured",
+      "runner": "playwright",
+      "scope": "ui",
+      "before": [
+        {
+          "root": "desktop-app",
+          "argv": [
+            "yarn"
+          ],
+          "declared_in": "CONTRIBUTING.md:45"
+        },
+        {
+          "root": "desktop-app",
+          "argv": [
+            "yarn",
+            "build"
+          ],
+          "declared_in": "CONTRIBUTING.md:60"
+        }
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": "Responsively-App",
+      "root": "desktop-app",
+      "argv": [
+        "yarn",
+        "run",
+        "test:e2e:headed"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "desktop-app/package.json:47",
+      "has": "playwright test --config=e2e/playwright.config.ts --headed",
+      "what": "Runs the Playwright suite with Playwright's --headed option. The Electron window is shown because E2E_HEADLESS is not set.",
+      "in_daodan": "not measured",
+      "runner": "playwright",
+      "scope": "ui",
+      "before": [
+        {
+          "root": "desktop-app",
+          "argv": [
+            "yarn"
+          ],
+          "declared_in": "CONTRIBUTING.md:45"
+        },
+        {
+          "root": "desktop-app",
+          "argv": [
+            "yarn",
+            "build"
+          ],
+          "declared_in": "CONTRIBUTING.md:60"
+        }
+      ]
+    },
+    {
+      "kind": "deploys",
+      "unit": "Responsively-Helper",
+      "root": "browser-extension",
+      "argv": [
+        "npx",
+        "chrome-webstore-upload-cli@3",
+        "upload",
+        "--source",
+        "$(ls web-ext-artifacts/*.zip)",
+        "--auto-publish"
+      ],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "npx chrome-webstore-upload-cli@3 upload --source \"$(ls web-ext-artifacts/*.zip)\" --auto-publish",
+        "job": "publish",
+        "step": 7,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish-extension.yml:45",
+      "has": "npx chrome-webstore-upload-cli@3 upload --source \"$(ls web-ext-artifacts/*.zip)\" --auto-publish",
+      "what": "Uploads the packed extension to its Chrome Web Store listing and publishes it, when the manual run targets both stores or chrome.",
+      "in_daodan": "not measured",
+      "shell": true,
+      "before": [
+        {
+          "root": "browser-extension",
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": ".github/workflows/publish-extension.yml:32"
+        },
+        {
+          "root": "browser-extension",
+          "argv": [
+            "npm",
+            "run",
+            "build"
+          ],
+          "declared_in": ".github/workflows/publish-extension.yml:35"
+        },
+        {
+          "root": "browser-extension",
+          "argv": [
+            "npm",
+            "run",
+            "package"
+          ],
+          "declared_in": ".github/workflows/publish-extension.yml:41"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "EXTENSION_ID",
+            "at": ".github/workflows/publish-extension.yml:47"
+          },
+          {
+            "name": "CLIENT_ID",
+            "at": ".github/workflows/publish-extension.yml:48"
+          },
+          {
+            "name": "CLIENT_SECRET",
+            "at": ".github/workflows/publish-extension.yml:49"
+          },
+          {
+            "name": "REFRESH_TOKEN",
+            "at": ".github/workflows/publish-extension.yml:50"
+          }
+        ],
+        "tools": [
+          {
+            "name": "node 24",
+            "at": ".github/workflows/publish-extension.yml:29"
+          }
+        ]
+      },
+      "note": "The store only updates an existing listing and refuses a version already published (browser-extension/README.md:31-33)."
+    },
+    {
+      "kind": "deploys",
+      "unit": "@responsively/mcp",
+      "root": "responsively-mcp",
+      "argv": [
+        "npm",
+        "publish",
+        "--access",
+        "public"
+      ],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "npm publish --access public",
+        "job": "publish",
+        "step": 5
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish-mcp-cli.yml:38",
+      "has": "npm publish --access public",
+      "what": "Publishes @responsively/mcp to npm on a manual run. It signs in through OIDC trusted publishing, with no npm token.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": "responsively-mcp",
+          "argv": [
+            "npm",
+            "install",
+            "-g",
+            "npm@latest"
+          ],
+          "declared_in": ".github/workflows/publish-mcp-cli.yml:32"
+        },
+        {
+          "root": "responsively-mcp",
+          "argv": [
+            "npm",
+            "test"
+          ],
+          "declared_in": ".github/workflows/publish-mcp-cli.yml:35"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "npm 11.5.1 or later",
+            "at": ".github/workflows/publish-mcp-cli.yml:30"
+          }
+        ],
+        "services": [
+          {
+            "name": "trusted publisher of the package on npmjs.com, tied to this workflow",
+            "at": ".github/workflows/publish-mcp-cli.yml:12"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": "Responsively-App",
+      "root": "desktop-app",
+      "argv": [
+        "yarn",
+        "exec",
+        "electron-builder",
+        "--",
+        "--publish",
+        "always",
+        "--win",
+        "--mac",
+        "--linux",
+        "--arm64",
+        "--x64"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish.yml:83",
+      "has": "yarn exec electron-builder -- --publish always --win --mac --linux --arm64 --x64",
+      "what": "Builds the Windows, macOS and Linux installers for arm64 and x64 and uploads them to the GitHub Releases of the project, on a manual run. Beta goes out at once as a prerelease; stable stays a draft for a person to publish.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "yarn exec electron-builder -- --publish always --win --mac --linux --arm64 --x64",
+        "job": "publish",
+        "step": 5
+      },
+      "platform": "macos",
+      "configured_in": "desktop-app/package.json:220",
+      "before": [
+        {
+          "root": "desktop-app/release/app",
+          "argv": [
+            "yarn",
+            "version",
+            "--preid",
+            "beta",
+            "--prerelease"
+          ],
+          "declared_in": ".github/workflows/publish.yml:58"
+        },
+        {
+          "root": "desktop-app/release/app",
+          "argv": [
+            "git",
+            "push",
+            "--follow-tags"
+          ],
+          "declared_in": ".github/workflows/publish.yml:60"
+        },
+        {
+          "root": "desktop-app",
+          "argv": [
+            "yarn",
+            "install"
+          ],
+          "declared_in": ".github/workflows/publish.yml:64"
+        },
+        {
+          "root": "desktop-app",
+          "argv": [
+            "yarn",
+            "run",
+            "postinstall"
+          ],
+          "declared_in": ".github/workflows/publish.yml:65"
+        },
+        {
+          "root": "desktop-app",
+          "argv": [
+            "yarn",
+            "run",
+            "build"
+          ],
+          "declared_in": ".github/workflows/publish.yml:66"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "GH_TOKEN",
+            "at": ".github/workflows/publish.yml:76"
+          },
+          {
+            "name": "CSC_LINK",
+            "at": ".github/workflows/publish.yml:73"
+          },
+          {
+            "name": "CSC_KEY_PASSWORD",
+            "at": ".github/workflows/publish.yml:74"
+          },
+          {
+            "name": "APPLE_ID",
+            "at": ".github/workflows/publish.yml:71"
+          },
+          {
+            "name": "APPLE_ID_PASS",
+            "at": ".github/workflows/publish.yml:72"
+          },
+          {
+            "name": "EP_PRE_RELEASE",
+            "at": ".github/workflows/publish.yml:81"
+          }
+        ],
+        "tools": [
+          {
+            "name": "node 24",
+            "at": ".github/workflows/publish.yml:37"
+          }
+        ]
+      },
+      "note": "The signing hook also asks for APPLE_TEAM_ID (desktop-app/.erb/scripts/notarize.js:17). The workflow does not set it, so the hook skips the notarization with a warning."
+    },
+    {
+      "kind": "deploys",
+      "unit": "Responsively-Helper",
+      "root": "browser-extension",
+      "argv": [
+        "npx",
+        "web-ext",
+        "sign",
+        "--source-dir=dist",
+        "--channel=listed",
+        "--upload-source-code=amo-source.zip"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish-extension.yml:59",
+      "has": "npx web-ext sign --source-dir=dist --channel=listed --upload-source-code=amo-source.zip",
+      "what": "Submits the extension, with its source archive for the reviewers, to the public listing on Firefox Add-ons (AMO), when the manual run targets both stores or firefox.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "npx web-ext sign --source-dir=dist --channel=listed --upload-source-code=amo-source.zip",
+        "job": "publish",
+        "step": 9,
+        "conditional": true
+      },
+      "before": [
+        {
+          "root": "browser-extension",
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": ".github/workflows/publish-extension.yml:32"
+        },
+        {
+          "root": "browser-extension",
+          "argv": [
+            "npm",
+            "run",
+            "build"
+          ],
+          "declared_in": ".github/workflows/publish-extension.yml:35"
+        },
+        {
+          "root": "browser-extension",
+          "argv": [
+            "git",
+            "archive",
+            "--format=zip",
+            "--output=amo-source.zip",
+            "HEAD:browser-extension"
+          ],
+          "declared_in": ".github/workflows/publish-extension.yml:55"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "WEB_EXT_API_KEY",
+            "at": ".github/workflows/publish-extension.yml:61"
+          },
+          {
+            "name": "WEB_EXT_API_SECRET",
+            "at": ".github/workflows/publish-extension.yml:62"
+          }
+        ],
+        "tools": [
+          {
+            "name": "node 24",
+            "at": ".github/workflows/publish-extension.yml:29"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "Responsively-Helper",
+      "root": "browser-extension",
+      "argv": [
+        "git",
+        "archive",
+        "--format=zip",
+        "--output=amo-source.zip",
+        "HEAD:browser-extension"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish-extension.yml:55",
+      "has": "git archive --format=zip --output=amo-source.zip HEAD:browser-extension",
+      "what": "Packs the tracked extension sources into the archive that AMO asks for when the submitted code is bundled.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "git archive --format=zip --output=amo-source.zip HEAD:browser-extension",
+        "job": "publish",
+        "step": 8,
+        "conditional": true
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "Responsively-Helper",
+      "root": "browser-extension",
+      "argv": [
+        "npm",
+        "run",
+        "release"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "browser-extension/package.json:11",
+      "has": "npm run build && npm run lint && npm run package",
+      "what": "Builds, validates and packs the extension in one go. In spite of its name it publishes nothing.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": "browser-extension",
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": "browser-extension/README.md:8"
+        }
+      ]
+    },
+    {
+      "kind": "maintains",
+      "unit": "ResponsivelyApp",
+      "root": "desktop-app/release/app",
+      "argv": [
+        "yarn",
+        "version",
+        "--preid",
+        "beta",
+        "--prerelease"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish.yml:58",
+      "has": "yarn version --preid beta --prerelease",
+      "what": "Release preparation in the publish workflow, before the build so that the artifacts carry the new version. Moves the app to the next beta version, with its commit and tag, when the channel is beta.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "yarn version --preid beta --prerelease",
+        "job": "publish",
+        "step": 3,
+        "conditional": true
+      }
+    },
+    {
+      "kind": "maintains",
+      "unit": "ResponsivelyApp",
+      "root": "desktop-app/release/app",
+      "argv": [
+        "yarn",
+        "version",
+        "--new-version",
+        "$STABLE"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish.yml:55",
+      "has": "yarn version --new-version \"$STABLE\"",
+      "what": "Release preparation in the publish workflow, before the build so that the artifacts carry the new version. Drops the prerelease suffix, with a commit and a tag, when the channel is stable and the version still has one.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "yarn version --new-version \"$STABLE\"",
+        "job": "publish",
+        "step": 3,
+        "conditional": true
+      },
+      "shell": true
+    },
+    {
+      "kind": "maintains",
+      "unit": "ResponsivelyApp",
+      "root": "desktop-app/release/app",
+      "argv": [
+        "git",
+        "push",
+        "--follow-tags"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish.yml:60",
+      "has": "git push --follow-tags",
+      "what": "Release preparation in the publish workflow, before the build so that the artifacts carry the new version. Pushes the version commit and its tag to the repository. No workflow starts from a tag.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "git push --follow-tags",
+        "job": "publish",
+        "step": 3
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "Responsively-App",
+      "root": "desktop-app",
+      "argv": [
+        "yarn",
+        "run",
+        "postinstall"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish.yml:65",
+      "has": "yarn run postinstall",
+      "what": "Runs the postinstall script again before the release build: patches browser-sync-ui and the types of use-sound, installs the native dependencies for Electron, builds the development DLL and fetches the Electron binary.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "desktop-app/package.json:31",
+        "desktop-app/.erb/configs/webpack.config.renderer.dev.ts:39"
+      ],
+      "before": [
+        {
+          "root": "desktop-app",
+          "argv": [
+            "yarn",
+            "install"
+          ],
+          "declared_in": ".github/workflows/publish.yml:64"
+        }
+      ]
+    },
+    {
+      "kind": "prepares",
+      "unit": "Responsively-App",
+      "root": "desktop-app",
+      "argv": [
+        "yarn",
+        "run",
+        "prepare"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "desktop-app/package.json:34",
+      "has": "lefthook install",
+      "what": "Installs the Git hooks of lefthook.yml; an install runs it by itself.",
+      "in_daodan": "not measured",
+      "configured_in": "lefthook.yml:5",
+      "before": [
+        {
+          "root": "desktop-app",
+          "argv": [
+            "yarn"
+          ],
+          "declared_in": "CONTRIBUTING.md:45"
+        }
+      ]
+    },
+    {
+      "kind": "prepares",
+      "unit": "ResponsivelyApp",
+      "root": "desktop-app/release/app",
+      "argv": [
+        "yarn",
+        "run",
+        "postinstall"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "desktop-app/release/app/package.json:13",
+      "has": "yarn run electron-rebuild && yarn run link-modules",
+      "what": "Runs after an install in release/app: recompiles its native dependencies and links its node_modules into the sources.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "ResponsivelyApp",
+      "root": "desktop-app/release/app",
+      "argv": [
+        "yarn",
+        "run",
+        "electron-rebuild"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "desktop-app/release/app/package.json:12",
+      "has": "node -r ts-node/register ../../.erb/scripts/electron-rebuild.js",
+      "what": "Recompiles for Electron the dependencies the packed app ships, when there are any.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": "desktop-app",
+          "argv": [
+            "yarn"
+          ],
+          "declared_in": "CONTRIBUTING.md:45"
+        }
+      ]
+    },
+    {
+      "kind": "prepares",
+      "unit": "ResponsivelyApp",
+      "root": "desktop-app/release/app",
+      "argv": [
+        "yarn",
+        "run",
+        "link-modules"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "desktop-app/release/app/package.json:14",
+      "has": "node -r ts-node/register ../../.erb/scripts/link-modules.ts",
+      "what": "Links node_modules of release/app into desktop-app/src when the link is missing.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": "desktop-app",
+          "argv": [
+            "yarn"
+          ],
+          "declared_in": "CONTRIBUTING.md:45"
+        }
+      ]
+    },
+    {
+      "kind": "prepares",
+      "unit": "Responsively-App",
+      "root": "desktop-app",
+      "argv": [
+        "npx",
+        "playwright",
+        "install",
+        "chromium"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "desktop-app/.erb/scripts/device-frames/generate.ts:14",
+      "has": "npx playwright install",
+      "what": "Fetches the headless Chromium that draws the device frames. PLAYWRIGHT_CHROMIUM can name another one instead.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": "desktop-app",
+          "argv": [
+            "yarn"
+          ],
+          "declared_in": "CONTRIBUTING.md:45"
+        }
+      ]
+    },
+    {
+      "kind": "maintains",
+      "unit": "Responsively-App",
+      "root": "desktop-app",
+      "argv": [
+        "yarn",
+        "tsx",
+        ".erb/scripts/device-frames/generate.ts"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "desktop-app/.erb/scripts/device-frames/generate.ts:6",
+      "has": "yarn tsx .erb/scripts/device-frames/generate.ts [--only id,id…]",
+      "what": "Regenerates the committed device frame images, their manifest and their credits from pinned sources on the Android, Chromium and Wikimedia Commons sites; --only limits it to some frames.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": "desktop-app",
+          "argv": [
+            "yarn"
+          ],
+          "declared_in": "CONTRIBUTING.md:45"
+        },
+        {
+          "root": "desktop-app",
+          "argv": [
+            "npx",
+            "playwright",
+            "install",
+            "chromium"
+          ],
+          "declared_in": "desktop-app/.erb/scripts/device-frames/generate.ts:14"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "tar",
+            "at": "desktop-app/.erb/scripts/device-frames/generate.ts:88"
+          }
+        ],
+        "services": [
+          {
+            "name": "network access to the frame sources",
+            "at": "desktop-app/.erb/scripts/device-frames/generate.ts:14"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "@responsively/mcp",
+      "root": "responsively-mcp",
+      "argv": [
+        "npm",
+        "install",
+        "-g",
+        "npm@latest"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish-mcp-cli.yml:32",
+      "has": "npm install -g npm@latest",
+      "what": "Updates npm on the runner, since trusted publishing needs version 11.5.1 or later.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "npm install -g npm@latest && npm --version",
+        "job": "publish",
+        "step": 3
+      }
+    },
+    {
+      "kind": "starts",
+      "unit": "@responsively/mcp",
+      "root": ".",
+      "argv": [
+        "npx",
+        "-y",
+        "@responsively/mcp"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "responsively-mcp/index.js:22",
+      "has": "npx -y @responsively/mcp            Start the stdio MCP server",
+      "what": "Starts the published bootstrap as a stdio MCP server; an MCP client runs it. It is the version on npm, not the checkout.",
+      "in_daodan": "not measured",
+      "interface": "MCP bootstrap",
+      "port": null,
+      "from_docs": true,
+      "also_in": [
+        "README.md:113",
+        "responsively-mcp/README.md:24"
+      ],
+      "needs": {
+        "files": [
+          {
+            "name": "installed Responsively App, launched once",
+            "at": "responsively-mcp/README.md:19"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "unit": "Responsively-App",
+      "root": ".",
+      "argv": [
+        "ResponsivelyApp"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "desktop-app/src/main/cli.ts:18",
+      "has": "$ ${binaryName} [path]",
+      "what": "Opens the installed desktop app. An http, https or file address given as the argument opens in the previews.",
+      "in_daodan": "not measured",
+      "interface": "Responsively desktop app",
+      "surface": "webview",
+      "interactive": true,
+      "port": 12720,
+      "port_in": "desktop-app/src/common/mcp.ts:3",
+      "before": [
+        {
+          "root": "desktop-app",
+          "argv": [
+            "yarn",
+            "run",
+            "package"
+          ],
+          "declared_in": "desktop-app/package.json:33"
+        }
+      ],
+      "note": "The usage text names ResponsivelyApp.exe on Windows and the binary inside the .app bundle on macOS (cli.ts:6, cli.ts:10). The port is the one of the MCP server on 127.0.0.1. It also shows a plain file path, but the check of the argument accepts only an address with its protocol (desktop-app/src/main/url-validation.ts:12)."
+    },
+    {
+      "kind": "prepares",
+      "unit": "Responsively-App",
+      "root": ".",
+      "argv": [
+        "brew",
+        "install",
+        "--cask",
+        "responsively"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:73",
+      "has": "brew install --cask responsively",
+      "what": "Installs the published macOS app with Homebrew.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "platform": "macos"
+    },
+    {
+      "kind": "prepares",
+      "unit": "Responsively-App",
+      "root": ".",
+      "argv": [
+        "choco",
+        "install",
+        "responsively"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:79",
+      "has": "choco install responsively",
+      "what": "Installs the published Windows app with Chocolatey.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "platform": "windows"
+    },
+    {
+      "kind": "prepares",
+      "unit": "Responsively-App",
+      "root": ".",
+      "argv": [
+        "winget",
+        "install",
+        "ResponsivelyApp"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:85",
+      "has": "winget install ResponsivelyApp",
+      "what": "Installs the published Windows app with winget.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "platform": "windows"
+    },
+    {
+      "kind": "prepares",
+      "unit": "Responsively-App",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "rpm",
+        "-i",
+        "https://github.com/responsively-org/responsively-app/releases/download/v[VERSION]/Responsively-App-[VERSION].x86_64.rpm"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:91",
+      "has": "sudo rpm -i https://github.com/responsively-org/responsively-app/releases/download/",
+      "what": "Installs a published RPM package; the reader fills in the version.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "platform": "linux",
+      "note": "The current build makes only an AppImage for Linux (desktop-app/package.json:200)."
+    },
+    {
+      "kind": "checks",
+      "unit": "Responsively-App",
+      "root": "desktop-app",
+      "argv": [
+        "eslint",
+        ".",
+        "--max-warnings",
+        "0"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "desktop-app/package.json:32",
+      "has": "eslint . --max-warnings 0",
+      "also_in": [
+        ".github/workflows/test.yml:44"
+      ],
+      "what": "Lints the desktop app with ESLint; a warning fails it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "Responsively-App",
+      "root": "desktop-app",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "desktop-app/package.json:49",
+      "has": "tsc --noEmit",
+      "also_in": [
+        ".github/workflows/test.yml:45"
+      ],
+      "what": "Checks the types of the desktop app.",
+      "in_daodan": "not measured",
+      "note": "CI calls the compiler itself, with yarn exec tsc."
+    },
+    {
+      "kind": "checks",
+      "unit": "Responsively-Helper",
+      "root": "browser-extension",
+      "argv": [
+        "web-ext",
+        "lint",
+        "--source-dir=dist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "browser-extension/package.json:9",
+      "has": "web-ext lint --source-dir=dist",
+      "also_in": [
+        ".github/workflows/publish-extension.yml:38"
+      ],
+      "what": "Checks the built browser extension with the linter of web-ext.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "github/codeql-action/analyze@v3"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/codeql-analysis.yml:75",
+      "has": "github/codeql-action/analyze@v3",
+      "what": "Looks for security problems in the JavaScript code with CodeQL.",
+      "in_daodan": "not measured",
+      "note": "It runs at each push and pull request on main, and every week."
+    },
+    {
+      "kind": "checks",
+      "unit": "Responsively-App",
+      "root": "desktop-app",
+      "argv": [
+        "node_modules/.bin/eslint",
+        "--fix",
+        "--max-warnings",
+        "0",
+        "{staged_files}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "lefthook.yml:11",
+      "has": "node_modules/.bin/eslint --fix --max-warnings 0 {staged_files}",
+      "what": "The Git pre-commit hook that lints and fixes the staged scripts of the desktop app.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": "desktop-app",
+      "argv": [
+        "node_modules/.bin/prettier",
+        "--write",
+        "{staged_files}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "lefthook.yml:16",
+      "has": "node_modules/.bin/prettier --write {staged_files}",
+      "also_in": [
+        "lefthook.yml:21",
+        "lefthook.yml:32"
+      ],
+      "what": "The Git pre-commit hooks that format with Prettier the other staged files of the desktop app, of the MCP package and of the root.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "@responsively/mcp",
+      "root": ".",
+      "argv": [
+        "claude",
+        "mcp",
+        "add",
+        "responsively",
+        "--",
+        "npx",
+        "-y",
+        "@responsively/mcp"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:113",
+      "has": "claude mcp add responsively -- npx -y @responsively/mcp",
+      "from_docs": true,
+      "also_in": [
+        "README.md:149"
+      ],
+      "what": "Registers the MCP server of the app in Claude Code.",
+      "in_daodan": "not measured",
+      "note": "The second form connects to the address of an app that is already running."
     }
   ],
   "environment": [
@@ -432,13 +1863,16 @@
       "required": false,
       "read_in": [
         "desktop-app/.erb/configs/webpack.config.renderer.dev.ts:20",
-        "desktop-app/.erb/scripts/check-port-in-use.js:4"
+        "desktop-app/.erb/scripts/check-port-in-use.js:4",
+        "desktop-app/src/main/util.ts:10"
       ],
       "default_in": "desktop-app/.erb/configs/webpack.config.renderer.dev.ts:20",
       "used_for": [
         "starts"
       ],
-      "what": "Overrides the development renderer server port."
+      "what": "Port of the renderer development server, 1212 by default. Electron reads it too, to load the page.",
+      "set_in": [],
+      "documented_in": "desktop-app/.erb/scripts/check-port-in-use.js:12"
     },
     {
       "units": [
@@ -454,32 +1888,1001 @@
       "used_for": [
         "starts"
       ],
-      "what": "Overrides automatic discovery of the installed desktop application.",
+      "what": "Folder of a desktop app in a place of its own, tried before the automatic discovery.",
+      "set_in": [],
+      "documented_in": "responsively-mcp/README.md:115"
+    },
+    {
+      "name": "NODE_ENV",
+      "secret": false,
+      "units": [
+        "Responsively-App"
+      ],
+      "used_for": [
+        "builds",
+        "starts",
+        "prepares",
+        "tests"
+      ],
+      "read_in": [
+        "desktop-app/.erb/scripts/check-node-env.js:8",
+        "desktop-app/.erb/configs/webpack.config.renderer.dev.ts:16",
+        "desktop-app/.erb/configs/webpack.config.preload.dev.ts:11",
+        "desktop-app/.erb/configs/webpack.config.preload-webview.dev.ts:11",
+        "desktop-app/.erb/configs/webpack.config.renderer.prod.ts:163",
+        "desktop-app/src/main/util.ts:9",
+        "desktop-app/src/main/util.ts:20",
+        "desktop-app/src/main/main.ts:167",
+        "desktop-app/src/main/main.ts:182",
+        "desktop-app/src/main/logging.ts:12",
+        "desktop-app/src/main/menu/index.ts:26",
+        "desktop-app/src/main/menu/view.ts:4"
+      ],
+      "required": false,
+      "default_in": "desktop-app/.erb/configs/webpack.config.renderer.dev.ts:161",
       "set_in": [
         {
-          "where": "docs",
-          "how": "literal",
-          "at": "responsively-mcp/README.md:115"
+          "where": "script",
+          "at": "desktop-app/package.json:28",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "desktop-app/package.json:29",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "desktop-app/package.json:30",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "desktop-app/package.json:39",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "desktop-app/package.json:40",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "desktop-app/package.json:38",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "desktop-app/package.json:31",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "desktop-app/package.json:41",
+          "how": "literal"
+        },
+        {
+          "where": "test",
+          "at": "desktop-app/e2e/fixtures/electron-app.ts:43",
+          "how": "literal"
         }
-      ]
+      ],
+      "what": "Chooses development or production. A webpack configuration stops when the value is not the one it is for, and in development the app loads the page from the development server."
+    },
+    {
+      "name": "TS_NODE_TRANSPILE_ONLY",
+      "secret": false,
+      "units": [
+        "Responsively-App"
+      ],
+      "used_for": [
+        "builds",
+        "starts",
+        "prepares"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "desktop-app/package.json:28",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "desktop-app/package.json:29",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "desktop-app/package.json:30",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "desktop-app/package.json:39",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "desktop-app/package.json:40",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "desktop-app/package.json:31",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "desktop-app/package.json:41",
+          "how": "literal"
+        }
+      ],
+      "what": "Read by ts-node, outside the project: webpack loads its TypeScript configuration without type checking."
+    },
+    {
+      "name": "E2E_HEADLESS",
+      "secret": false,
+      "units": [
+        "Responsively-App"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "desktop-app/e2e/fixtures/electron-app.ts:48",
+        "desktop-app/src/main/main.ts:330",
+        "desktop-app/e2e/tests/app-launch.spec.ts:9"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "desktop-app/package.json:46",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/test.yml:58",
+          "how": "literal"
+        },
+        {
+          "where": "test",
+          "at": "desktop-app/e2e/fixtures/electron-app.ts:49",
+          "how": "literal"
+        }
+      ],
+      "what": "With true, keeps the Electron window hidden during the end-to-end tests. The fixture also sets it when CI is set."
+    },
+    {
+      "name": "CWS_EXTENSION_ID",
+      "secret": true,
+      "required": true,
+      "units": [
+        "Responsively-Helper"
+      ],
+      "read_in": ".github/workflows/publish-extension.yml:47",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-extension.yml:47",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "Repository secret: identifier of the extension in the Chrome Web Store. The workflow hands it to the upload command as EXTENSION_ID, needed to publish to Chrome.",
+      "documented_in": "browser-extension/README.md:25"
+    },
+    {
+      "name": "CWS_CLIENT_ID",
+      "secret": true,
+      "required": true,
+      "units": [
+        "Responsively-Helper"
+      ],
+      "read_in": ".github/workflows/publish-extension.yml:48",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-extension.yml:48",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "Repository secret: Google OAuth client identifier for the Chrome Web Store API. The workflow hands it to the upload command as CLIENT_ID, needed to publish to Chrome.",
+      "documented_in": "browser-extension/README.md:26"
+    },
+    {
+      "name": "CWS_CLIENT_SECRET",
+      "secret": true,
+      "required": true,
+      "units": [
+        "Responsively-Helper"
+      ],
+      "read_in": ".github/workflows/publish-extension.yml:49",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-extension.yml:49",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "Repository secret: Google OAuth client secret for the Chrome Web Store API. The workflow hands it to the upload command as CLIENT_SECRET, needed to publish to Chrome.",
+      "documented_in": "browser-extension/README.md:26"
+    },
+    {
+      "name": "CWS_REFRESH_TOKEN",
+      "secret": true,
+      "required": true,
+      "units": [
+        "Responsively-Helper"
+      ],
+      "read_in": ".github/workflows/publish-extension.yml:50",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-extension.yml:50",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "Repository secret: Google OAuth refresh token for the Chrome Web Store API. The workflow hands it to the upload command as REFRESH_TOKEN, needed to publish to Chrome.",
+      "documented_in": "browser-extension/README.md:26"
+    },
+    {
+      "name": "EXTENSION_ID",
+      "secret": true,
+      "units": [
+        "Responsively-Helper"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": null,
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-extension.yml:47",
+          "how": "secret"
+        }
+      ],
+      "what": "Variable of chrome-webstore-upload-cli: identifier of the extension in the Chrome Web Store, from the repository secret CWS_EXTENSION_ID."
+    },
+    {
+      "name": "CLIENT_ID",
+      "secret": true,
+      "units": [
+        "Responsively-Helper"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": null,
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-extension.yml:48",
+          "how": "secret"
+        }
+      ],
+      "what": "Variable of chrome-webstore-upload-cli: Google OAuth client identifier for the Chrome Web Store API, from the repository secret CWS_CLIENT_ID."
+    },
+    {
+      "name": "CLIENT_SECRET",
+      "secret": true,
+      "units": [
+        "Responsively-Helper"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": null,
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-extension.yml:49",
+          "how": "secret"
+        }
+      ],
+      "what": "Variable of chrome-webstore-upload-cli: Google OAuth client secret for the Chrome Web Store API, from the repository secret CWS_CLIENT_SECRET."
+    },
+    {
+      "name": "REFRESH_TOKEN",
+      "secret": true,
+      "units": [
+        "Responsively-Helper"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": null,
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-extension.yml:50",
+          "how": "secret"
+        }
+      ],
+      "what": "Variable of chrome-webstore-upload-cli: Google OAuth refresh token for the Chrome Web Store API, from the repository secret CWS_REFRESH_TOKEN."
+    },
+    {
+      "name": "AMO_JWT_ISSUER",
+      "secret": true,
+      "units": [
+        "Responsively-Helper"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/publish-extension.yml:61",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-extension.yml:61",
+          "how": "secret"
+        }
+      ],
+      "what": "Repository secret: issuer of the API credentials of addons.mozilla.org. The workflow hands it to web-ext as WEB_EXT_API_KEY, needed to publish to Firefox.",
+      "documented_in": "browser-extension/README.md:27"
+    },
+    {
+      "name": "WEB_EXT_API_KEY",
+      "secret": true,
+      "units": [
+        "Responsively-Helper"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": null,
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-extension.yml:61",
+          "how": "secret"
+        }
+      ],
+      "what": "Variable of web-ext sign: issuer of the API credentials of addons.mozilla.org, from the repository secret AMO_JWT_ISSUER."
+    },
+    {
+      "name": "AMO_JWT_SECRET",
+      "secret": true,
+      "units": [
+        "Responsively-Helper"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/publish-extension.yml:62",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-extension.yml:62",
+          "how": "secret"
+        }
+      ],
+      "what": "Repository secret: secret of the API credentials of addons.mozilla.org. The workflow hands it to web-ext as WEB_EXT_API_SECRET, needed to publish to Firefox.",
+      "documented_in": "browser-extension/README.md:27"
+    },
+    {
+      "name": "WEB_EXT_API_SECRET",
+      "secret": true,
+      "units": [
+        "Responsively-Helper"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": null,
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-extension.yml:62",
+          "how": "secret"
+        }
+      ],
+      "what": "Variable of web-ext sign: secret of the API credentials of addons.mozilla.org, from the repository secret AMO_JWT_SECRET."
+    },
+    {
+      "name": "GH_TOKEN",
+      "secret": true,
+      "units": [
+        "Responsively-App"
+      ],
+      "used_for": [
+        "release",
+        "builds"
+      ],
+      "read_in": null,
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish.yml:76",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/test.yml:95",
+          "how": "secret"
+        }
+      ],
+      "what": "Token electron-builder uses to upload the release assets, from the automatic GITHUB_TOKEN of the workflow. The packaging check in CI receives it too and publishes nothing."
+    },
+    {
+      "name": "CSC_LINK",
+      "secret": true,
+      "units": [
+        "Responsively-App"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish.yml:73",
+          "how": "secret"
+        }
+      ],
+      "what": "Certificate electron-builder signs the desktop installers with."
+    },
+    {
+      "name": "CSC_KEY_PASSWORD",
+      "secret": true,
+      "units": [
+        "Responsively-App"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish.yml:74",
+          "how": "secret"
+        }
+      ],
+      "what": "Password of the signing certificate in CSC_LINK, read by electron-builder."
+    },
+    {
+      "name": "APPLE_ID",
+      "secret": true,
+      "units": [
+        "Responsively-App"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        "desktop-app/.erb/scripts/notarize.js:15",
+        "desktop-app/.erb/scripts/notarize.js:29"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish.yml:71",
+          "how": "secret"
+        }
+      ],
+      "what": "Apple account that notarizes the macOS app, from the repository secret APPLEID. Without it the hook skips the notarization."
+    },
+    {
+      "name": "APPLE_ID_PASS",
+      "secret": true,
+      "units": [
+        "Responsively-App"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        "desktop-app/.erb/scripts/notarize.js:16",
+        "desktop-app/.erb/scripts/notarize.js:30"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish.yml:72",
+          "how": "secret"
+        }
+      ],
+      "what": "Password of the Apple account for the notarization, from the repository secret APPLEIDPASS."
+    },
+    {
+      "name": "APPLE_TEAM_ID",
+      "secret": false,
+      "units": [
+        "Responsively-App"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        "desktop-app/.erb/scripts/notarize.js:17",
+        "desktop-app/.erb/scripts/notarize.js:31"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Apple team for the notarization. No workflow sets it, so the hook skips the notarization in the release as it is written."
+    },
+    {
+      "name": "EP_PRE_RELEASE",
+      "secret": false,
+      "units": [
+        "Responsively-App"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish.yml:81",
+          "how": "variable"
+        }
+      ],
+      "what": "Read by electron-builder: true for the beta channel publishes a GitHub prerelease, empty for stable leaves a draft."
+    },
+    {
+      "name": "ACT",
+      "secret": false,
+      "units": [
+        "Responsively-App"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": [
+        ".github/workflows/publish.yml:38",
+        ".github/workflows/test.yml:32",
+        ".github/workflows/test.yml:86"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Set by nektos/act, which runs the workflows on a computer: the workflows then leave the yarn cache off."
+    },
+    {
+      "name": "CI",
+      "secret": false,
+      "units": [
+        "Responsively-App"
+      ],
+      "used_for": [
+        "tests",
+        "builds",
+        "release"
+      ],
+      "read_in": [
+        "desktop-app/e2e/playwright.config.ts:72",
+        "desktop-app/e2e/playwright.config.ts:73",
+        "desktop-app/e2e/fixtures/electron-app.ts:48",
+        "desktop-app/e2e/fixtures/electron-app.ts:56",
+        "desktop-app/.erb/scripts/notarize.js:9",
+        "desktop-app/src/main/app-updater.ts:31"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/test.yml:56",
+          "how": "literal"
+        }
+      ],
+      "what": "Set by the CI service: two retries and the GitHub report for the end-to-end tests, no GPU and a hidden window, no update check, and the only case in which the macOS app is notarized."
+    },
+    {
+      "name": "E2E_TEST",
+      "secret": false,
+      "units": [
+        "Responsively-App"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "desktop-app/src/main/main.ts:174",
+        "desktop-app/src/main/main.ts:248",
+        "desktop-app/src/main/main.ts:252",
+        "desktop-app/src/main/main.ts:330",
+        "desktop-app/src/main/main.ts:332",
+        "desktop-app/src/main/app-meta/index.ts:29",
+        "desktop-app/src/main/app-meta/index.ts:35",
+        "desktop-app/src/main/app-updater.ts:31",
+        "desktop-app/src/main/browser-sync.ts:9",
+        "desktop-app/src/main/screenshot/index.ts:107"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/test.yml:57",
+          "how": "literal"
+        },
+        {
+          "where": "test",
+          "at": "desktop-app/e2e/fixtures/electron-app.ts:44",
+          "how": "literal"
+        }
+      ],
+      "what": "Puts the app in its test mode: built bundles, no developer extensions, no update check, a random BrowserSync port, no announcements."
+    },
+    {
+      "name": "E2E_USER_DATA_DIR",
+      "secret": false,
+      "units": [
+        "Responsively-App"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "desktop-app/src/store/index.ts:8",
+        "desktop-app/src/store/index.ts:9"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "test",
+          "at": "desktop-app/e2e/fixtures/electron-app.ts:45",
+          "how": "variable"
+        }
+      ],
+      "what": "Folder for the app's data during the tests, a new temporary one for each worker, so that parallel apps do not share state."
+    },
+    {
+      "name": "E2E_WORKERS",
+      "secret": false,
+      "units": [
+        "Responsively-App"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "desktop-app/e2e/playwright.config.ts:69",
+        "desktop-app/e2e/playwright.config.ts:70"
+      ],
+      "required": false,
+      "default_in": "desktop-app/e2e/playwright.config.ts:71",
+      "set_in": [],
+      "what": "Number of Playwright workers. Without it, half the processor cores, from 2 to 8."
+    },
+    {
+      "name": "MAIN_ARGS",
+      "secret": false,
+      "units": [
+        "Responsively-App"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "desktop-app/.erb/configs/webpack.config.renderer.dev.ts:220",
+        "desktop-app/.erb/configs/webpack.config.renderer.dev.ts:221"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Extra arguments the development server passes to the Electron main process."
+    },
+    {
+      "name": "DEBUG_PROD",
+      "secret": false,
+      "units": [
+        "Responsively-App"
+      ],
+      "used_for": [
+        "builds",
+        "starts",
+        "debug"
+      ],
+      "read_in": [
+        "desktop-app/.erb/configs/webpack.config.main.prod.ts:19",
+        "desktop-app/.erb/configs/webpack.config.renderer.prod.ts:22",
+        "desktop-app/src/main/logging.ts:12",
+        "desktop-app/src/main/main.ts:182",
+        "desktop-app/src/main/menu/index.ts:26",
+        "desktop-app/src/main/menu/view.ts:4"
+      ],
+      "required": false,
+      "default_in": "desktop-app/.erb/configs/webpack.config.main.prod.ts:72",
+      "set_in": [],
+      "what": "With true during a production build, keeps the source maps, the debugging tools, the development menus and the detailed log in the bundle. The build fixes its value."
+    },
+    {
+      "name": "START_MINIMIZED",
+      "secret": false,
+      "units": [
+        "Responsively-App"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "desktop-app/src/main/main.ts:328",
+      "required": false,
+      "default_in": "desktop-app/.erb/configs/webpack.config.main.prod.ts:73",
+      "set_in": [],
+      "what": "Starts the window minimized. A production build fixes its value."
+    },
+    {
+      "name": "UPGRADE_EXTENSIONS",
+      "secret": false,
+      "units": [
+        "Responsively-App"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "desktop-app/src/main/main.ts:206",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Downloads the React and Redux developer extensions again at start."
+    },
+    {
+      "name": "ANALYZE",
+      "secret": false,
+      "units": [
+        "Responsively-App"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "desktop-app/.erb/configs/webpack.config.main.prod.ts:58",
+        "desktop-app/.erb/configs/webpack.config.renderer.prod.ts:151",
+        "desktop-app/.erb/configs/webpack.config.preload.dev.ts:34",
+        "desktop-app/.erb/configs/webpack.config.preload-webview.dev.ts:34"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "With true, opens the webpack bundle analyzer after the build."
+    },
+    {
+      "name": "PLAYWRIGHT_CHROMIUM",
+      "secret": false,
+      "units": [
+        "Responsively-App"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "desktop-app/.erb/scripts/device-frames/generate.ts:740",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Path of the Chromium that draws the device frames, in place of the one Playwright installs."
+    },
+    {
+      "name": "RESPONSIVELY_MCP_PORT",
+      "secret": false,
+      "units": [
+        "Responsively-App",
+        "@responsively/mcp"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "desktop-app/src/main/mcp/utils.ts:4",
+        "desktop-app/src/mcp-cli/beacon.ts:39"
+      ],
+      "required": false,
+      "default_in": "desktop-app/src/common/mcp.ts:3",
+      "set_in": [
+        {
+          "where": "code",
+          "at": "desktop-app/src/mcp-cli/launch.ts:65",
+          "how": "variable"
+        },
+        {
+          "where": "test",
+          "at": "desktop-app/e2e/fixtures/electron-app.ts:46",
+          "how": "variable"
+        },
+        {
+          "where": "test",
+          "at": "desktop-app/e2e/tests/mcp-bridge-stdio.spec.ts:35",
+          "how": "variable"
+        }
+      ],
+      "what": "Port of the app's MCP server on 127.0.0.1, 12720 by default. The bridge connects to it and passes it to the app it launches.",
+      "documented_in": "responsively-mcp/README.md:116"
+    },
+    {
+      "name": "RESPONSIVELY_MCP_BRIDGE",
+      "secret": false,
+      "units": [
+        "@responsively/mcp"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "responsively-mcp/lib/resolve.js:44",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Direct path of a bridge cli.js, for development; it wins over every other way to find the app.",
+      "documented_in": "responsively-mcp/README.md:117"
+    },
+    {
+      "name": "APPDATA",
+      "secret": false,
+      "units": [
+        "Responsively-App",
+        "@responsively/mcp"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "desktop-app/src/main/main.ts:151",
+        "desktop-app/src/mcp-cli/beacon.ts:17",
+        "responsively-mcp/lib/resolve.js:28"
+      ],
+      "required": false,
+      "default_in": "responsively-mcp/lib/resolve.js:28",
+      "set_in": [],
+      "what": "Windows folder of the application data: where the location file of the app is, and the configuration of the coding tools the app can edit."
+    },
+    {
+      "name": "LOCALAPPDATA",
+      "secret": false,
+      "units": [
+        "Responsively-App",
+        "@responsively/mcp"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "desktop-app/src/mcp-cli/launch.ts:93",
+        "desktop-app/src/mcp-cli/launch.ts:94",
+        "responsively-mcp/lib/resolve.js:75"
+      ],
+      "required": false,
+      "default_in": "responsively-mcp/lib/resolve.js:75",
+      "set_in": [],
+      "what": "Windows folder in which the bootstrap and the bridge look for the installed app."
+    },
+    {
+      "name": "XDG_CONFIG_HOME",
+      "secret": false,
+      "units": [
+        "Responsively-App",
+        "@responsively/mcp"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "desktop-app/src/mcp-cli/beacon.ts:19",
+        "responsively-mcp/lib/resolve.js:30"
+      ],
+      "required": false,
+      "default_in": "responsively-mcp/lib/resolve.js:30",
+      "set_in": [],
+      "what": "Linux folder of the configurations, where the bootstrap and the bridge look for the location file of the app."
+    },
+    {
+      "name": "APPIMAGE",
+      "secret": false,
+      "units": [
+        "Responsively-App"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "desktop-app/src/main/mcp/beacon.ts:36",
+      "required": false,
+      "default_in": "desktop-app/src/main/mcp/beacon.ts:36",
+      "set_in": [],
+      "what": "Set by the AppImage runtime on Linux: the real path of the app, written in its location file."
     }
   ],
-  "logins": [],
+  "logins": [
+    {
+      "interface": "Responsively desktop app",
+      "unit": "Responsively-App",
+      "method": "basic",
+      "at": "desktop-app/src/renderer/components/ToolBar/AddressBar/AuthModal.tsx:30",
+      "has": "IPC_MAIN_CHANNELS.AUTH_RESPONSE",
+      "checked_at": "desktop-app/src/main/http-basic-auth/index.ts:31",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": null
+      },
+      "needed_for": [],
+      "what": "User name and password of a previewed site or proxy that asks for HTTP authentication. A dialog collects them and the main process gives them to every waiting request for that host. The account belongs to the site, and the project's code does not save it."
+    }
+  ],
   "gaps": [
     {
-      "class": "other_kind",
-      "what": "Standalone type and lint checks",
-      "why": "The test workflow invokes them separately from Vitest and Playwright."
-    },
-    {
       "class": "no_login",
-      "what": "Basic local preview and browser helper",
-      "why": "The app opens local or remote pages without a project account."
+      "unit": "Responsively-App",
+      "what": "The app has no account of its own, and its MCP server asks for no credential.",
+      "why": "The only sign-in code is the HTTP authentication of the previewed sites, listed in logins. The MCP server listens on 127.0.0.1 and refuses only a Host header that is not local (desktop-app/src/main/mcp/index.ts:66, desktop-app/src/main/mcp/utils.ts:49)."
     },
     {
-      "class": "other_kind",
-      "what": "Standalone browser extension lint",
-      "why": "browser-extension/README.md:11 declares npm run lint to validate dist with web-ext. It is separate from tests and packaging."
+      "class": "no_tests",
+      "unit": "Responsively-Helper",
+      "what": "No test of the browser extension.",
+      "why": "browser-extension/package.json has no test script (lines 6 to 12), the folder has no test file, and the publication workflow only validates the built files with web-ext."
+    },
+    {
+      "class": "no_debug",
+      "what": "No debugger profile or inspector option is declared.",
+      "why": "dev.code-workspace and the two .vscode/settings.json hold only editor settings and .idea only a .gitignore. No script or document has an inspect option. The declared ways are the Playwright debugger, and the developer tools that electron-debug adds in development or with DEBUG_PROD."
+    },
+    {
+      "class": "external_account_required",
+      "what": "The four publications need accounts that the repository does not hold.",
+      "why": "The workflows take the credentials of the Chrome Web Store, Firefox Add-ons, the signing certificate and Apple from the repository secrets; the npm publication needs the trusted publisher set on npmjs.com (publish-mcp-cli.yml:11-14)."
+    },
+    {
+      "class": "outside_repository",
+      "what": "How the Homebrew, Chocolatey and winget packages and the RPM of the README are made.",
+      "why": "No workflow, script or package recipe of the repository makes or updates them. The build declares only an AppImage for Linux (desktop-app/package.json:198-201)."
+    },
+    {
+      "class": "outside_repository",
+      "what": "The commands of desktop-app/README.md (npm install, npm start, npm run package) have no entry.",
+      "why": "The page is the one of electron-react-boilerplate and clones that repository (desktop-app/README.md:28). This project documents yarn in CONTRIBUTING.md:36-66."
     }
   ]
 }

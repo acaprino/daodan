@@ -571,6 +571,17 @@
    ],
    "depends_on": [],
    "config": {}
+  },
+  {
+   "name": null,
+   "kind": "terraform-module",
+   "root": "iac/tf-multienv-cicd-anthos-autopilot/modules/ci-cd-pipeline",
+   "manifest": "iac/tf-multienv-cicd-anthos-autopilot/modules/ci-cd-pipeline/cloud-deploy.tf",
+   "source_roots": [
+    "iac/tf-multienv-cicd-anthos-autopilot/modules/ci-cd-pipeline"
+   ],
+   "depends_on": [],
+   "config": {}
   }
  ],
  "workspace": {
@@ -1096,16 +1107,6 @@
    "evidence": "src/ledgermonolith/pom.xml#L78"
   },
   {
-   "name": "JUnit Jupiter",
-   "unit": "org.springframework.boot:ledgermonolith",
-   "evidence": "src/ledgermonolith/pom.xml#L138"
-  },
-  {
-   "name": "Mockito",
-   "unit": "org.springframework.boot:ledgermonolith",
-   "evidence": "src/ledgermonolith/pom.xml#L144"
-  },
-  {
    "name": "Flask",
    "unit": "frontend",
    "evidence": "src/frontend/pyproject.toml#L20"
@@ -1266,6 +1267,11 @@
    "name": "Prometheus",
    "kind": "monitoring",
    "evidence": "extras/prometheus/oss/rules.yaml#L16"
+  },
+  {
+   "name": "Slack",
+   "kind": "notifications",
+   "evidence": "extras/prometheus/oss/alertmanagerconfig.yaml#L28"
   },
   {
    "name": "Apigee",
@@ -1481,8 +1487,7 @@
    "used_by": [
     "org.springframework.boot:ledgerwriter",
     "org.springframework.boot:balancereader",
-    "org.springframework.boot:transactionhistory",
-    "org.springframework.boot:ledgermonolith"
+    "org.springframework.boot:transactionhistory"
    ],
    "evidence": [
     "src/ledger/ledger-db/initdb/0_init_tables.sql#L15",

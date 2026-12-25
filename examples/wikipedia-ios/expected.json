@@ -82,7 +82,11 @@
     "WMFComponents",
     "WMFData",
     "WMFLocalizations",
-    "WMFTestKitchen"
+    "WMFTestKitchen",
+    "WidgetsExtension",
+    "ContinueReadingWidget",
+    "NotificationServiceExtension",
+    "Wikipedia Stickers"
    ],
    "config": {
     "entry_files": [
@@ -100,7 +104,12 @@
     "WikipediaUnitTests/Code"
    ],
    "depends_on": [
-    "Wikipedia"
+    "Wikipedia",
+    "WMF",
+    "WMFComponents",
+    "WMFData",
+    "WMFLocalizations",
+    "WMFTestKitchen"
    ],
    "config": {
     "entry_files": [
@@ -117,7 +126,8 @@
     "WikipediaUITests"
    ],
    "depends_on": [
-    "Wikipedia"
+    "Wikipedia",
+    "WMFComponents"
    ],
    "config": {
     "entry_files": [
@@ -134,7 +144,13 @@
     "Widgets/Extension",
     "Widgets/Widgets"
    ],
-   "depends_on": [],
+   "depends_on": [
+    "WMF",
+    "WMFComponents",
+    "WMFData",
+    "WMFLocalizations",
+    "WMFTestKitchen"
+   ],
    "config": {
     "entry_files": [
      "Widgets/Extension/Widgets.swift"
@@ -150,7 +166,10 @@
     "ContinueReadingWidget"
    ],
    "depends_on": [
-    "WMF"
+    "WMF",
+    "WMFComponents",
+    "WMFData",
+    "WMFLocalizations"
    ]
   },
   {
@@ -162,7 +181,9 @@
     "NotificationServiceExtension"
    ],
    "depends_on": [
-    "WMF"
+    "WMF",
+    "WMFData",
+    "WMFLocalizations"
    ],
    "config": {
     "entry_files": [
@@ -218,6 +239,72 @@
     "WMFTestKitchen/Tests"
    ],
    "depends_on": []
+  },
+  {
+   "name": "WMF",
+   "root": "WMF Framework",
+   "kind": "xcode-target",
+   "manifest": "Wikipedia.xcodeproj/project.pbxproj",
+   "source_roots": [
+    "WMF Framework",
+    "Wikipedia/Code"
+   ],
+   "depends_on": [
+    "WMFComponents",
+    "WMFData",
+    "WMFLocalizations",
+    "WMFTestKitchen"
+   ]
+  },
+  {
+   "name": "Wikipedia Stickers",
+   "root": "Wikipedia Stickers",
+   "kind": "xcode-target",
+   "manifest": "Wikipedia.xcodeproj/project.pbxproj",
+   "source_roots": [
+    "Wikipedia Stickers"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "languages",
+   "root": "Command Line Tools/Update Languages",
+   "kind": "xcode-target",
+   "manifest": "Wikipedia.xcodeproj/project.pbxproj",
+   "source_roots": [
+    "Command Line Tools/Update Languages"
+   ],
+   "depends_on": [],
+   "config": {
+    "entry_files": [
+     "Command Line Tools/Update Languages/main.swift"
+    ]
+   }
+  },
+  {
+   "name": "localization",
+   "root": "Command Line Tools/Update Localizations",
+   "kind": "xcode-target",
+   "manifest": "Wikipedia.xcodeproj/project.pbxproj",
+   "source_roots": [
+    "Command Line Tools/Update Localizations"
+   ],
+   "depends_on": [],
+   "config": {
+    "entry_files": [
+     "Command Line Tools/Update Localizations/main.swift"
+    ]
+   }
+  },
+  {
+   "name": null,
+   "root": ".",
+   "kind": "bundler",
+   "manifest": "Gemfile",
+   "source_roots": [
+    "fastlane"
+   ],
+   "depends_on": []
   }
  ],
  "workspace": {
@@ -235,34 +322,51 @@
    "WMFComponents",
    "WMFData",
    "WMFLocalizations",
-   "WMFTestKitchen"
+   "WMFTestKitchen",
+   "Command Line Tools/Update Languages",
+   "Command Line Tools/Update Localizations"
   ]
  },
  "toolchains": [
   {
    "tool": "xcode",
    "version": "27.1 (CI)",
-   "declared_in": ".github/workflows/run_unit_tests.yml#XCODE_VERSION"
+   "declared_in": ".github/workflows/run_unit_tests.yml:18"
   },
   {
    "tool": "swift",
    "version": "6.2",
-   "declared_in": "WMFComponents/Package.swift"
+   "declared_in": "WMFComponents/Package.swift:1"
   },
   {
    "tool": "swift",
    "version": "6.0",
-   "declared_in": "WMFData/Package.swift"
+   "declared_in": "WMFData/Package.swift:1"
   },
   {
    "tool": "swift",
    "version": "6.1",
-   "declared_in": "WMFLocalizations/Package.swift"
+   "declared_in": "WMFLocalizations/Package.swift:1"
   },
   {
    "tool": "swift",
    "version": "6.0",
-   "declared_in": "WMFTestKitchen/Package.swift"
+   "declared_in": "WMFTestKitchen/Package.swift:1"
+  },
+  {
+   "tool": "swift",
+   "version": "5.0 (Xcode targets)",
+   "declared_in": "Wikipedia.xcodeproj/project.pbxproj:13248"
+  },
+  {
+   "tool": "ruby",
+   "version": "3.4.12",
+   "declared_in": ".ruby-version"
+  },
+  {
+   "tool": "fastlane",
+   "version": "2.241.2",
+   "declared_in": "Gemfile.lock:65"
   }
  ],
  "dependencies": [
@@ -275,7 +379,7 @@
    "declared_in": "Wikipedia.xcodeproj/project.pbxproj"
   },
   {
-   "unit": "Wikipedia",
+   "unit": "WMF",
    "name": "cocoalumberjack",
    "scope": "runtime",
    "declared": "up to next major from 3.7.4",
@@ -321,51 +425,183 @@
    "declared": null,
    "resolved": "1.6.4",
    "declared_in": "Wikipedia.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved"
+  },
+  {
+   "unit": null,
+   "name": "fastlane",
+   "scope": "development",
+   "declared": null,
+   "resolved": "2.241.2",
+   "declared_in": "Gemfile"
   }
  ],
  "frameworks": [
   {
    "name": "SwiftUI",
    "unit": "Wikipedia",
-   "evidence": "Wikipedia/Code/ArticleViewController.swift#L2"
+   "evidence": "Wikipedia/Code/ArticleViewController.swift:2"
   },
   {
    "name": "WebKit",
    "unit": "Wikipedia",
-   "evidence": "Wikipedia/Code/SchemeHandler/SchemeHandler.swift#L1"
+   "evidence": "Wikipedia/Code/SchemeHandler/SchemeHandler.swift:1"
   },
   {
    "name": "WidgetKit",
    "unit": "WidgetsExtension",
-   "evidence": "Widgets/Extension/Widgets.swift#L1"
+   "evidence": "Widgets/Extension/Widgets.swift:1"
   },
   {
    "name": "XCTest",
    "unit": "WikipediaUITests",
-   "evidence": "WikipediaUITests/HomeUITests.swift#L1"
+   "evidence": "WikipediaUITests/HomeUITests.swift:1"
+  },
+  {
+   "name": "MapKit",
+   "unit": "Wikipedia",
+   "evidence": "Wikipedia/Code/MapView.swift:1"
+  },
+  {
+   "name": "Core Data",
+   "unit": "WMF",
+   "evidence": "WMF Framework/CacheGroup+CoreDataClass.swift:2"
+  },
+  {
+   "name": "SwiftUI",
+   "unit": "WMFComponents",
+   "evidence": "WMFComponents/Sources/WMFComponents/Base/Component Base Classes/WMFComponentHostingController.swift:1"
+  },
+  {
+   "name": "UserNotifications",
+   "unit": "NotificationServiceExtension",
+   "evidence": "NotificationServiceExtension/NotificationService.swift:1"
   }
  ],
  "services": [
   {
    "name": "Github Actions",
    "kind": "ci",
-   "evidence": ".github/workflows/run_unit_tests.yml#L1"
+   "evidence": ".github/workflows/run_unit_tests.yml:1"
   },
   {
    "name": "Wikipedia Page Content Service",
    "kind": "https",
-   "evidence": "WMF Framework/Configuration.swift#L244"
+   "evidence": "WMF Framework/Configuration.swift:246"
+  },
+  {
+   "name": "Wikipedia MediaWiki API",
+   "kind": "https",
+   "evidence": "Wikipedia/Code/WMFAccountLoginLogoutFetcher.swift:134"
+  },
+  {
+   "name": "Reading lists service",
+   "kind": "https",
+   "evidence": "WMF Framework/ReadingListsAPIController.swift:135"
+  },
+  {
+   "name": "Wikimedia feed service",
+   "kind": "https",
+   "evidence": "WMF Framework/Configuration.swift:281"
+  },
+  {
+   "name": "Wikidata",
+   "kind": "https",
+   "evidence": "Wikipedia/Code/WikidataFetcher.swift:62"
+  },
+  {
+   "name": "Wikimedia Commons",
+   "kind": "https",
+   "evidence": "Wikipedia/Code/MWKImageInfoFetcher.m:275"
+  },
+  {
+   "name": "Wikimedia Event Platform",
+   "kind": "https",
+   "evidence": "WMF Framework/Event Platform/EventPlatformClient.swift:686"
+  },
+  {
+   "name": "Wikimedia metrics API",
+   "kind": "https",
+   "evidence": "Wikipedia/Code/PageHistoryFetcher.swift:178"
+  },
+  {
+   "name": "Wikimedia donation services",
+   "kind": "https",
+   "evidence": "WMFData/Sources/WMFData/Data Controllers/Donor Experience/WMFDonateDataController.swift:135"
+  },
+  {
+   "name": "Wikimedia Maps",
+   "kind": "https",
+   "evidence": "Wikipedia/Code/SchemeHandler/SchemeHandler.swift:114"
+  },
+  {
+   "name": "hCaptcha",
+   "kind": "sdk",
+   "evidence": "Wikipedia/Code/WMFHCaptchaViewController.swift:119"
+  },
+  {
+   "name": "Apple Push Notification service",
+   "kind": "platform",
+   "evidence": "Wikipedia/Code/AppDelegate.swift:43"
+  },
+  {
+   "name": "Apple Pay",
+   "kind": "platform",
+   "evidence": "WMFComponents/Sources/WMFComponents/Components/Donate Form/WMFDonateViewModel.swift:395"
+  },
+  {
+   "name": "Apple Maps",
+   "kind": "platform",
+   "evidence": "Wikipedia/Code/MapView.swift:3"
+  },
+  {
+   "name": "App Store Connect",
+   "kind": "delivery",
+   "evidence": "fastlane/Fastfile:107"
+  },
+  {
+   "name": "Xcode Cloud",
+   "kind": "delivery",
+   "evidence": "fastlane/xcode_cloud.rb:82"
+  },
+  {
+   "name": "GitHub",
+   "kind": "delivery",
+   "evidence": ".github/workflows/v2_release_wrapup.yml:128"
+  },
+  {
+   "name": "Phabricator",
+   "kind": "delivery",
+   "evidence": ".github/workflows/post_phab.yml:36"
+  },
+  {
+   "name": "Google Sheets",
+   "kind": "https",
+   "evidence": ".github/workflows/v2_deploy_beta.yml:487"
+  },
+  {
+   "name": "Google Forms",
+   "kind": "https",
+   "evidence": "Wikipedia/Code/ReadingListDetailViewController.swift:345"
+  },
+  {
+   "name": "translatewiki.net",
+   "kind": "https",
+   "evidence": ".github/workflows/localization.yml:33"
   }
  ],
  "needs": {
   "container": true,
-  "reason": "The Xcode schemes require macOS, the iOS SDK and a simulator. The Windows export is for static references only."
+  "reason": "The Xcode schemes require macOS, Xcode 27.1, the iOS SDK and a simulator, so a Linux container can only read the source."
  },
  "traps": [
   "The documented launch opens Wikipedia.xcodeproj. Xcode's internal workspace is a self-reference and its Package.resolved pins remote Swift dependencies.",
   "The pinned CI workflows choose Xcode 27.1 and iOS 27.0 on iPhone 17.",
   "The unit workflow builds the app and two packages before booting the simulator. The full UI lane builds test products once and then runs each checked-in configuration.",
   "The standard UI configuration uses local fixtures and the E2E configuration uses live requests for an explicit subset.",
-  "Windows could not materialize three tracked source paths in the exact blob export: WMFData/Sources/WMFData/Data Controllers/History /WMFHistoryDataController.swift, Wikipedia/Code/Array<UITextField>+WMFAllFieldsFilled.swift, Wikipedia/Code/String?+WMFExtras.swift."
+  "Files in Wikipedia/Code belong to two targets: MWKDataStore.m, Session.swift, WMFAuthenticationManager.swift and many others are compiled in the WMF framework, not in the app.",
+  "Alpha, Experimental and Wikipedia are three application targets built from the same sources. Only Wikipedia embeds the stickers.",
+  "Five workflows (deploy_appstore, deploy_design_review, deploy_testflight_external, deploy_testflight_internal, release_wrap_up) are entirely commented out. The v2_ workflows replace them.",
+  "Extensions and WMF import WMFData, WMFNativeLocalizations and WMFTestKitchen without declaring them. The only local package product a target declares is WMFComponents.",
+  "docs/url_schemes.md lists wikipedia://history, which the app does not handle. The hosts that work are in Wikipedia/Code/NSUserActivity+WMFExtensions.m."
  ]
 }

@@ -15,8 +15,8 @@ in groups of 60, 240 and 600 files, with three files shown per neighbouring grou
   until each fits a group. Rule, written after two of the thirteen cases: communities replace folders if they cut
   fewer imports in at least two thirds of the cases that have imports. Result: fewer in 9 of 10 at 60 files, equal in
   one.
-- **Cycles from Daodan's own algorithm.** The cycles come from `graph_algorithms.strongly_connected_components`
-  (Tarjan), numbered in path order so the result does not depend on who finds them, not from `networkx`. They are the
+- **Cycles from Daodan's one entry point.** The cycles come from `graph_algorithms.strongly_connected_components`
+  (Tarjan), sorted so the result does not depend on who finds them, never from a second call beside it. They are the
   same cycles in every case and cut; the Louvain groups shift by up to three points with the numbering of the nodes
   alone, so the literal rule (the same groups) did not hold, and Daodan's cycles stay.
 - **Neighbours by personalised PageRank.** The three files shown per neighbouring group are ranked by PageRank
@@ -27,13 +27,13 @@ in groups of 60, 240 and 600 files, with three files shown per neighbouring grou
 ## Alternatives considered
 
 - Folders as groups: they need no dependency, but cut more imports.
-- `networkx.condensation` for the cycles: the same cycles from a second implementation of the algorithm ([Give each graph algorithm one named implementation](2026-12-11-give-each-graph-algorithm-one-named-implementation.md)).
+- `networkx.condensation` called by the split for the cycles: the same cycles from a second entry point beside the named one ([Give each graph algorithm one named implementation](2026-12-11-give-each-graph-algorithm-one-named-implementation.md)).
 - The global rank for neighbours: covers fewer cut imports.
 
 ## Consequences
 
-- No product code splits a graph yet: the split lives in `benchmarks/box-context/split_graph.py` and `networkx` stays in
-  the benchmark. `dependency_graph.pagerank_and_cycles` accepts a `personalization`, which no caller in `daodan/`
+- No product code splits a graph yet: the split lives in `benchmarks/box-context/split_graph.py`, the only caller of
+  the Louvain communities. `dependency_graph.pagerank_and_cycles` accepts a `personalization`, which no caller in `daodan/`
   passes. The split is meant for the context of flows on the call graph, to be measured on Modal with the analyzers
   in the container first.
 - Cases with no imports in the snapshot (Clojure, Go, Zig) split by path only.
@@ -48,4 +48,4 @@ in groups of 60, 240 and 600 files, with three files shown per neighbouring grou
 
 - [Give each graph algorithm one named implementation](2026-12-11-give-each-graph-algorithm-one-named-implementation.md)
 - [Take modules from the build, and use PageRank only as a reading order](2026-12-09-take-modules-from-the-build-and-pagerank-only-as-a-reading-order.md)
-- [Let the model plan each module's environment and start, and correct the plan from Kiri's report](2026-12-18-let-the-model-plan-each-modules-environment-and-start-and-correct-it-from-kiris-report.md)
+- [Plan module commands with the model and resolve tool versions in preparation](2026-12-23-plan-module-commands-with-the-model-and-resolve-tool-versions-in-preparation.md)

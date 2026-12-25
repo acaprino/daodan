@@ -31,20 +31,16 @@ may), FROM scratch, a FROM whose base BuildKit left unresolved or empty, and a l
 from __future__ import annotations
 
 import fnmatch
-import json
 import os
 import posixpath
 import re
 import shlex
+import subprocess
 import tempfile
-import urllib.error
-import urllib.parse
-import urllib.request
+from functools import partial
 from pathlib import Path
 
 from daodan.core.paths import inside
-
-_DEFAULT_URLOPEN = urllib.request.urlopen
 
 WORK = "/work"  # `container.WORKDIR`: the copy of the checkout
 METADATA = {"CMD", "ENTRYPOINT", "EXPOSE", "LABEL", "HEALTHCHECK", "VOLUME", "STOPSIGNAL", "MAINTAINER", "ONBUILD"}
@@ -55,11 +51,6 @@ ARCHIVE = re.compile(r"\.(tar|tgz|tbz2|txz|tar\.gz|tar\.bz2|tar\.xz|gz|bz2|xz)$"
 NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
 GLOB = re.compile(r"[*?\[]")
 MARKER = re.compile(r"\$\{([A-Za-z_][A-Za-z0-9_]*)\}")  # a variable a fact names in place of its value
-MANIFESTS = ", ".join(("application/vnd.oci.image.index.v1+json",  # what a registry may answer for a tag
-                       "application/vnd.docker.distribution.manifest.list.v2+json",
-                       "application/vnd.oci.image.manifest.v1+json",
-                       "application/vnd.docker.distribution.manifest.v2+json"))
-
 
 DEBIAN = "https://deb.debian.org/debian/pool/main"
 GLIBC = [  # Debian 13's glibc and GCC runtime (glibc 2.41, libstdc++ of GCC 14.2): a glibc program on a base without it
@@ -120,64 +111,19 @@ def glibc(target: Path | None = None) -> Path:
         raise
 
 
-def pinned(image: str, timeout: float = 60) -> str:
-    """`image` named by the digest its registry gives for its tag now: the OCI distribution API's manifest HEAD,
-    with the anonymous token the registry's `WWW-Authenticate` names when it asks for one. One named by a digest
-    is kept. RuntimeError with the registry's answer when it gives none."""
-    if "@sha256:" in image:
-        return image
-    from daodan.core import container
-    from daodan.core import network_guard
-    reference = container.qualified(image)
-    registry, _, path = reference.partition("/")
-    name, tag = path.rsplit(":", 1) if ":" in path.rsplit("/", 1)[-1] else (path, "latest")
-    host = "registry-1.docker.io" if registry == "docker.io" else registry
-    url = f"https://{host}/v2/{name}/manifests/{tag}"
-    try:
-        network_guard.validate_url(url, allow_http=False, allow_local=False)
-    except ValueError as error:
-        raise RuntimeError(f"{reference}: unsafe registry address: {error}") from error
-    def _open(req):
-        if urllib.request.urlopen is not _DEFAULT_URLOPEN:
-            return urllib.request.urlopen(req, timeout=timeout)
-        return network_guard.safe_opener(allow_http=False, allow_local=False).open(req, timeout=timeout)
+def pinned(image: str, timeout: float = 60, *, engine=None) -> str:
+    """Use the same engine and digest resolution as a service image. Never handle a registry token here."""
+    from daodan.core import container, network_guard
 
-    headers, digest = {"Accept": MANIFESTS}, None
-    for attempt in range(2):
-        try:
-            with _open(urllib.request.Request(url, headers=headers, method="HEAD")) as answer:
-                digest = answer.headers.get("Docker-Content-Digest")
-            break
-        except urllib.error.HTTPError as error:
-            challenge = (error.headers or {}).get("WWW-Authenticate") or ""
-            if error.code != 401 or attempt or not challenge.startswith("Bearer "):
-                raise RuntimeError(f"{reference}: its registry answered {error.code} {error.reason}") from error
-            fields = dict(re.findall(r'(\w+)="([^"]*)"', challenge))
-            realm = fields.get("realm")
-            if not realm:
-                raise RuntimeError(f"{reference}: its registry challenge omitted realm") from error
-            try:
-                network_guard.validate_url(realm, allow_http=False, allow_local=False)
-            except ValueError as err:
-                raise RuntimeError(f"{reference}: unsafe registry auth realm: {err}") from err
-            parsed_realm = urllib.parse.urlsplit(realm)
-            extra_params = [(k, v) for k, v in fields.items() if k in ("service", "scope")]
-            if extra_params:
-                merged = urllib.parse.parse_qsl(parsed_realm.query, keep_blank_values=True) + extra_params
-                token_url = urllib.parse.urlunsplit(parsed_realm._replace(query=urllib.parse.urlencode(merged)))
-            else:
-                token_url = realm
-            with _open(token_url) as answer:
-                raw_token = answer.read((1 << 20) + 1)
-            if len(raw_token) > (1 << 20):
-                raise RuntimeError(f"{reference}: registry auth token response too large") from error
-            token = json.loads(raw_token)
-            if not isinstance(token, dict):
-                raise RuntimeError(f"{reference}: registry auth token response is not a JSON object") from error
-            headers = {**headers, "Authorization": f"Bearer {token.get('token') or token.get('access_token')}"}
-    if not digest:
-        raise RuntimeError(f"{reference}: its registry gave no digest")
-    return f"{reference}@{digest}"
+    try:
+        registry = container.qualified(image).partition("/")[0]
+        network_guard.validate_url(f"https://{registry}")
+        if "@sha256:" in image:
+            return image
+        with container.lease(engine) as found:
+            return container.pin(partial(container.cli, found), image, timeout)
+    except (ValueError, container.Gap, subprocess.TimeoutExpired) as error:
+        raise RuntimeError(f"cannot pin the base image: {error}") from error
 
 
 def _listing(base: Path) -> tuple[set[str], set[str]]:
@@ -499,13 +445,14 @@ def sourced(plan: dict, out_dir: Path, *, engine=None) -> dict:
     if plan["gaps"]:
         return plan
     try:
-        image = pinned(plan["image"])
+        image = pinned(plan["image"], engine=engine)
     except (OSError, RuntimeError):
         return plan
     printed = []
     with tempfile.TemporaryDirectory() as empty, container.phase_reporting(None, read_status=printed.append):
         result = container.run_in_container(Path(empty), ["sh", "-c", SOURCES], image=image, out_dir=Path(out_dir),
-                                            timeout=300, engine=engine, entrypoint="")
+                                            timeout=300, engine=engine, entrypoint="",
+                                            **({"keep_engine": True} if engine is not None else {}))
     if result.get("state") != "done" or not printed:
         return plan
     hosts, plain, file = set(plan["hosts"]), {}, None
@@ -545,10 +492,10 @@ def run(project: Path, out_dir: Path, plan: dict, argv: list[str], *, setup=(), 
     from daodan.core import container
     from daodan.core import preparation
     try:
-        image = pinned(plan["image"])
+        image = pinned(plan["image"], engine=options.get("engine"))
     except (OSError, RuntimeError) as error:
         return {"state": "gap", "cause": f"the base image {plan['image']} of {plan['dockerfile']}: {error}",
-                "remedy": "name the base image by a registry Daodan can reach anonymously, or by its digest"}
+                "remedy": "check Kiri and registry access, or name the base image by its digest"}
     return container.run_in_container(
         project, command(plan, argv), image=image, out_dir=out_dir, env={"HOME": "/root"}, keep_root=True,
         entrypoint="", prepare=["sh", "-c", "\n".join([*plan["lines"], *setup])],

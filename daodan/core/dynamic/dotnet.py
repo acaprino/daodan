@@ -192,7 +192,10 @@ def scripts(runs: list[dict], setup: list[str]) -> tuple[str, str]:
     record = f"DOTNET_STARTUP_HOOKS={HOOK} DAODAN_RECORD={OUT}/calls DAODAN_RECORD_TABLE={OUT}/table.tsv"
     tests = "".join(f"if [ -f {BUILT}/built-{number} ]; then ( cd {_folder(run)} && {record} timeout -k 30 {LIMIT}"
                     f" {shlex.join(executed(run))} ) > {OUT}/tests-{number}.log 2>&1;"
-                    f" echo $? > {OUT}/tests-{number}.code; fi\n" for number, run in enumerate(runs, 1))
+                    f" echo $? > {OUT}/tests-{number}.code; fi\n"
+                    f"[ -f {OUT}/tests-{number}.code ] &&"
+                    f" printf 'DAODAN-CODE tests-{number}.code %s\\n' \"$(cat {OUT}/tests-{number}.code)\"\n"
+                    for number, run in enumerate(runs, 1))
     execute = (f"# daodan execute\n{csharp.HEAD}mkdir -p {OUT}/calls\n"
                f'step rewrite dotnet {AGENT}/out/rewrite/Daodan.Rewrite.dll "$WORK" {OUT}/table.tsv "$WORK"\n'
                f"{tests}exit 0\n")
@@ -440,26 +443,37 @@ def observe(project: Path, planned: ObservationPlan, out_dir: Path, engine=None)
     runs, out_dir = planned["runs"], Path(out_dir)
     if not runs:
         return {"state": "ran", "sites": [], "runs": [], "gaps": [], "facts": {}}  # the plan's gaps say why
-    chains = preparation.toolchains(list(planned.get("toolchains") or ()))
+    chains = preparation.toolchains(list(planned.get("toolchains") or ()), required=("dotnet",))
     sdk = chains if chains["lines"] else preparation.setup(["dotnet"])  # the stated SDK, else the pin
     prepare, execute = scripts(runs, sdk["lines"])
     sources = {f"{AGENT}/{path.relative_to(RECORD).as_posix()}": path for path in sorted(RECORD.rglob("*"))
                if path.is_file() and not {"bin", "obj", "out"} & set(path.relative_to(RECORD).parts)}
     work = out_dir / "container"
     back = work / Path(OUT).name
-    result = container.run_in_container(
-        Path(project), ["bash", "-c", execute], image=csharp.IMAGE, out_dir=work, prepare=["bash", "-c", prepare],
-        outputs=[OUT], **preparation.resources(preparation.dotnet, project=project, least=csharp.MIN_FREE, env=csharp.ENV),
-        timeout=LIMIT * len(runs) + 600, pids=csharp.PIDS,
-        registries=(*csharp.REGISTRIES, *sdk["hosts"], *planned.get("declared", {}).get("hosts", ())),
-        engine=engine, inputs=lambda: {**sources, f"{AGENT}/packages/{CECIL[2]}": preparation.fetched(*CECIL),
-                                       **{f"{preparation.IN}/{name}": preparation.fetched(url, digest, name)
-                                          for url, digest, name in sdk["files"]}})
+    codes: dict[str, str] = {}
+    unmasked_logs: list[str] = []
+
+    def read_status(log_text: str) -> None:
+        dynamic.capture_codes(codes, log_text)
+        unmasked_logs.append("\n".join(
+            line for line in log_text.splitlines() if line.startswith(("DAODAN_STEP ", "DAODAN_PEAK "))
+        ))
+
+    with container.phase_reporting(None, read_status=read_status, status_phases=("prepare", "execute")):
+        result = container.run_in_container(
+            Path(project), ["bash", "-c", execute], image=csharp.IMAGE, out_dir=work, prepare=["bash", "-c", prepare],
+            outputs=[OUT], **preparation.resources(preparation.dotnet, project=project, least=csharp.MIN_FREE, env=csharp.ENV),
+            timeout=LIMIT * len(runs) + 600, pids=csharp.PIDS,
+            registries=(*csharp.REGISTRIES, *sdk["hosts"], *planned.get("declared", {}).get("hosts", ())),
+            engine=engine, inputs=lambda: {**sources, f"{AGENT}/packages/{CECIL[2]}": preparation.fetched(*CECIL),
+                                           **{f"{preparation.IN}/{name}": preparation.fetched(url, digest, name)
+                                              for url, digest, name in sdk["files"]}})
     if result["state"] == "gap":
         return {"state": "gap", "cause": result["cause"], "remedy": result["remedy"], "sites": [], "runs": [],
                 "gaps": [], "facts": {}}
     logs = {phase: _text(work / f"{phase}.log") for phase in ("prepare", "execute")}
-    steps = {run["step"]: run for phase, log in logs.items() for run in jvm.steps(log, phase)}
+    steps = {run["step"]: run for idx, (phase, log) in enumerate(logs.items())
+             for run in jvm.steps(log, phase, unmasked=unmasked_logs[idx] if idx < len(unmasked_logs) else "")}
     gaps = [*result.get("gaps", []), *chains["gaps"], *preparation.missing(logs["prepare"])]
     stopped = next((steps.get(name) for name in ("sdk", "agent") if (steps.get(name) or {}).get("returncode")), None)
     if stopped is not None or "agent" not in steps:
@@ -478,8 +492,8 @@ def observe(project: Path, planned: ObservationPlan, out_dir: Path, engine=None)
             gaps.append({"kind": "tests_not_started", "path": run["project"], "detail": f"{run['project']} did not "
                          f"build: {' | '.join(line.strip() for line in tail)[-600:] or 'the preparation ended first'}"})
             continue
-        entry, own = _outcome(run, _text(back / f"tests-{number}.code"), _text(back / f"tests-{number}.log"),
-                              result["state"],
+        entry, own = _outcome(run, dynamic.read_code(back / f"tests-{number}.code", codes),
+                              _text(back / f"tests-{number}.log"), result["state"],
                               result.get("memory", csharp.MIN_FREE))
         entries.append(entry)
         gaps += own

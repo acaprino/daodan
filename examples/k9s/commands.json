@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "k9s",
   "commit": "a54dd89573168e82e0746048ffbce06221941f49",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -15,7 +15,7 @@
       ],
       "source": "project",
       "grade": "dichiarato",
-      "what": "Download Go dependencies as configured in the release hooks and Docker builder.",
+      "what": "Download the Go modules: a hook of the GoReleaser configuration and a layer of the image build.",
       "in_daodan": "not measured",
       "declared_in": ".goreleaser.yml:7",
       "has": "go mod download",
@@ -42,7 +42,7 @@
       ],
       "source": "project",
       "grade": "dichiarato",
-      "what": "Run the generation hook declared for the release pipeline.",
+      "what": "Run the generation hook declared for the release pipeline. The Go files hold no go:generate directive, so it has nothing to generate at this commit.",
       "in_daodan": "not measured",
       "declared_in": ".goreleaser.yml:8",
       "has": "go generate ./...",
@@ -76,12 +76,13 @@
       ],
       "source": "ci",
       "grade": "dichiarato",
-      "what": "Clear the Go test cache and run all packages using the Go test runner. Representative context and cache tests use synthetic fixtures.",
+      "what": "Clear the Go test cache and run all packages with the Go test runner: on pushes to master, on rc and v tags, on pull requests and by hand. The cluster tests use fixtures and a local fake server.",
       "in_daodan": "not measured",
       "declared_in": ".github/workflows/test.yml:31",
       "has": "run: make test",
       "also_in": [
-        "Makefile:25"
+        "Makefile:25",
+        "snap/snapcraft.yaml:28"
       ],
       "runner": "go test",
       "needs": {
@@ -119,11 +120,11 @@
         "test",
         "./..."
       ],
-      "source": "project",
+      "source": "ci",
       "grade": "dichiarato",
-      "what": "Run all Go package tests without the Make target’s separate cache-clear step.",
+      "what": "Run all Go package tests on Linux amd64, Linux ppc64le and macOS, after the build, without clearing the test cache.",
       "in_daodan": "not measured",
-      "declared_in": "Makefile:25",
+      "declared_in": ".travis.yml:22",
       "has": "go test ./...",
       "runner": "go test",
       "needs": {
@@ -134,7 +135,17 @@
           }
         ]
       },
-      "scope": "unit"
+      "scope": "unit",
+      "before": [
+        {
+          "argv": [
+            "go",
+            "build"
+          ],
+          "root": ".",
+          "declared_in": ".travis.yml:21"
+        }
+      ]
     },
     {
       "kind": "tests",
@@ -146,10 +157,10 @@
       ],
       "source": "project",
       "grade": "dichiarato",
-      "what": "Run the Go test suite with coverage and render the HTML report from cov.out.",
+      "what": "Run the Go test suite with coverage into cov.out, then open the HTML report with go tool cover (Makefile:33).",
       "in_daodan": "not measured",
-      "declared_in": "Makefile:31",
-      "has": "cover:",
+      "declared_in": "Makefile:32",
+      "has": "go test ./... --coverprofile=cov.out",
       "runner": "go test",
       "needs": {
         "tools": [
@@ -163,7 +174,8 @@
           }
         ]
       },
-      "scope": "unit"
+      "scope": "unit",
+      "inside": "Makefile:31"
     },
     {
       "kind": "builds",
@@ -175,12 +187,14 @@
       ],
       "source": "project",
       "grade": "dichiarato",
-      "what": "Build execs/k9s by default, using netgo and embedded version, commit and date.",
+      "what": "Build the binary, execs/k9s by default, with the netgo tag and the version, commit and date embedded.",
       "in_daodan": "not measured",
       "declared_in": "Makefile:38",
       "has": "-o ${OUTPUT_BIN} main.go",
       "also_in": [
-        "Dockerfile:17"
+        "Dockerfile:17",
+        "snap/snapcraft.yaml:29",
+        "README.md:197"
       ],
       "needs": {
         "tools": [
@@ -201,7 +215,8 @@
             "at": "Makefile:19"
           }
         ]
-      }
+      },
+      "note": "The Dockerfile copies no .git (Dockerfile:11-15), so the build inside the image has no commit value from Makefile:8."
     },
     {
       "kind": "builds",
@@ -213,7 +228,7 @@
       ],
       "source": "project",
       "grade": "dichiarato",
-      "what": "Request a Buildx image build through the declared Make target and load the result into the local image store.",
+      "what": "Build the image for linux/amd64 and linux/arm64, tag it with VERSION and latest and load it into the local image store.",
       "in_daodan": "not measured",
       "declared_in": "Makefile:44",
       "has": "docker buildx build --platform",
@@ -228,7 +243,11 @@
             "at": "Makefile:44"
           }
         ]
-      }
+      },
+      "also_in": [
+        "README.md:248"
+      ],
+      "note": "VERSION only names the tags: the Dockerfile has no argument for it, so the binary in the image reports the default of Makefile:2."
     },
     {
       "kind": "debug",
@@ -240,10 +259,14 @@
       ],
       "source": "project",
       "grade": "dichiarato",
-      "what": "Print K9s file and configuration locations using its diagnostic subcommand.",
+      "what": "Print where K9s keeps its settings, logs, benchmarks and dumps. It is the declared first step to find the debug log.",
       "in_daodan": "not measured",
       "declared_in": "cmd/info.go:21",
-      "has": "Use:   \"info\""
+      "has": "Use:   \"info\"",
+      "also_in": [
+        "README.md:305",
+        "README.md:327"
+      ]
     },
     {
       "kind": "starts",
@@ -277,6 +300,12 @@
             "name": "Existing kubeconfig or equivalent configured client-go context for a live resource view",
             "at": "internal/client/config.go:100"
           }
+        ],
+        "tools": [
+          {
+            "name": "kubectl on PATH for edit, shell and attach",
+            "at": "internal/view/exec.go:59"
+          }
         ]
       },
       "surface": "tui",
@@ -306,7 +335,39 @@
       ],
       "what": "Builds the binary from source and starts the terminal UI.",
       "grade": "dichiarato",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "interface": "Terminal display",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Go 1.26.10 or compatible toolchain",
+            "at": "go.mod:3"
+          },
+          {
+            "name": "Make and POSIX-compatible recipe shell",
+            "at": "Makefile:25"
+          }
+        ],
+        "devices": [
+          {
+            "name": "Interactive terminal",
+            "at": "internal/ui/app.go:36"
+          }
+        ],
+        "services": [
+          {
+            "name": "Reachable authorized Kubernetes API for a live resource view",
+            "at": "cmd/root.go:147"
+          }
+        ],
+        "files": [
+          {
+            "name": "Existing kubeconfig or equivalent configured client-go context for a live resource view",
+            "at": "internal/client/config.go:100"
+          }
+        ]
+      }
     },
     {
       "kind": "debug",
@@ -321,19 +382,1335 @@
       "source": "project",
       "declared_in": "README.md:360",
       "has": "k9s -l debug",
-      "what": "Starts K9s with debug logging.",
+      "what": "Start K9s with debug entries in its log file.",
       "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "interface": "Terminal display",
+      "from_docs": true,
+      "configured_in": "cmd/root.go:215",
+      "needs": {
+        "devices": [
+          {
+            "name": "Interactive terminal",
+            "at": "internal/ui/app.go:36"
+          }
+        ],
+        "services": [
+          {
+            "name": "Reachable authorized Kubernetes API for a live resource view",
+            "at": "cmd/root.go:147"
+          }
+        ],
+        "files": [
+          {
+            "name": "Existing kubeconfig or equivalent configured client-go context for a live resource view",
+            "at": "internal/client/config.go:100"
+          }
+        ]
+      },
+      "note": "k9s info prints where the log is (README.md:327)."
+    },
+    {
+      "kind": "deploys",
+      "unit": "github.com/derailed/k9s",
+      "root": ".",
+      "argv": [
+        "make",
+        "pushx"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:47",
+      "has": "--push .",
+      "what": "Build the image for linux/amd64 and linux/arm64 and push derailed/k9s to Docker Hub under VERSION and latest. No workflow calls it.",
+      "in_daodan": "not measured",
+      "inside": "Makefile:46",
+      "also_in": [
+        "README.md:243"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Make and POSIX-compatible recipe shell",
+            "at": "Makefile:25"
+          },
+          {
+            "name": "Docker Buildx with a builder for the selected platforms",
+            "at": "Makefile:47"
+          }
+        ]
+      },
+      "note": "It needs a Docker session with push rights on derailed/k9s, which no file sets up for this target."
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/derailed/k9s",
+      "root": ".",
+      "argv": [
+        "go",
+        "env",
+        "-w",
+        "CGO_ENABLED=0"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:28",
+      "has": "go env -w CGO_ENABLED=0",
+      "needs": {
+        "tools": [
+          {
+            "name": "Go 1.26.10 or compatible toolchain",
+            "at": "go.mod:3"
+          }
+        ]
+      },
+      "what": "Turn cgo off for the Go commands of the test job.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/derailed/k9s",
+      "root": ".",
+      "argv": [
+        "go",
+        "build"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".travis.yml:21",
+      "has": "go build",
+      "needs": {
+        "tools": [
+          {
+            "name": "Go 1.26.10 or compatible toolchain",
+            "at": "go.mod:3"
+          }
+        ]
+      },
+      "what": "Compile the module into ./k9s on Linux amd64, Linux ppc64le and macOS, without the version values of the Make target.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/derailed/k9s",
+      "root": ".",
+      "argv": [
+        "make",
+        "imgx",
+        "BUILD_PLATFORMS=linux/amd64,linux/arm64",
+        "IMG_NAME=your-org/k9s",
+        "VERSION=v0.0.1"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:259",
+      "has": "make imgx BUILD_PLATFORMS=linux/amd64,linux/arm64",
+      "from_docs": true,
+      "configured_in": "Makefile:44",
+      "needs": {
+        "tools": [
+          {
+            "name": "Make and POSIX-compatible recipe shell",
+            "at": "Makefile:25"
+          },
+          {
+            "name": "Docker Buildx with a builder and image store supporting the selected platforms and --load",
+            "at": "Makefile:44"
+          }
+        ]
+      },
+      "note": "IMG_NAME is assigned with := (Makefile:10): the argument of make replaces it, an environment variable does not.",
+      "what": "Build the multi-platform image under a name and a tag of one's own.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/derailed/k9s",
+      "root": ".",
+      "argv": [
+        "docker",
+        "build",
+        "-t",
+        "k9s-docker:v0.0.1",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:223",
+      "has": "docker build -t k9s-docker:v0.0.1 .",
+      "from_docs": true,
+      "configured_in": "Dockerfile:24",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "README.md:223"
+          }
+        ]
+      },
+      "what": "Build the image from the Dockerfile, with its default kubectl version.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/derailed/k9s",
+      "root": ".",
+      "argv": [
+        "docker",
+        "build",
+        "--build-arg",
+        "KUBECTL_VERSION=${KUBECTL_VERSION}",
+        "-t",
+        "k9s-docker:0.1",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:231",
+      "has": "docker build --build-arg KUBECTL_VERSION=${KUBECTL_VERSION}",
+      "shell": true,
+      "from_docs": true,
+      "configured_in": "Dockerfile:25",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "make",
+            "kubectl-stable-version"
+          ],
+          "declared_in": "README.md:230"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "README.md:231"
+          },
+          {
+            "name": "Make and POSIX-compatible recipe shell",
+            "at": "Makefile:25"
+          }
+        ],
+        "env": [
+          {
+            "name": "KUBECTL_VERSION",
+            "at": "README.md:230"
+          }
+        ]
+      },
+      "what": "Build the image with the latest stable kubectl.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/derailed/k9s",
+      "root": ".",
+      "argv": [
+        "snapcraft"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "snap/snapcraft.yaml:27",
+      "has": "override-build:",
+      "platform": "linux",
+      "configured_in": "snap/snapcraft.yaml:23",
+      "needs": {
+        "tools": [
+          {
+            "name": "snapcraft",
+            "at": "snap/snapcraft.yaml:1"
+          }
+        ]
+      },
+      "note": "The part takes its source from GitHub at the tag of its own version (snap/snapcraft.yaml:3, 24-26), v0.50.18, behind the v0.51.0 of Makefile:2, and not from the checkout. No file publishes the snap.",
+      "what": "Build the k9s snap: the recipe runs make test and make build and installs the binary in the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/derailed/k9s",
+      "root": ".",
+      "argv": [
+        "k9s",
+        "-n",
+        "mycoolns"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:311",
+      "has": "k9s -n mycoolns",
+      "from_docs": true,
+      "configured_in": "cmd/root.go:327",
+      "needs": {
+        "devices": [
+          {
+            "name": "Interactive terminal",
+            "at": "internal/ui/app.go:36"
+          }
+        ],
+        "services": [
+          {
+            "name": "Reachable authorized Kubernetes API for a live resource view",
+            "at": "cmd/root.go:147"
+          }
+        ],
+        "files": [
+          {
+            "name": "Existing kubeconfig or equivalent configured client-go context for a live resource view",
+            "at": "internal/client/config.go:100"
+          }
+        ]
+      },
+      "surface": "tui",
+      "interface": "Terminal display",
+      "what": "Open K9s on one namespace.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/derailed/k9s",
+      "root": ".",
+      "argv": [
+        "k9s",
+        "--context",
+        "coolCtx"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:314",
+      "has": "k9s --context coolCtx",
+      "from_docs": true,
+      "configured_in": "cmd/root.go:306",
+      "needs": {
+        "devices": [
+          {
+            "name": "Interactive terminal",
+            "at": "internal/ui/app.go:36"
+          }
+        ],
+        "services": [
+          {
+            "name": "Reachable authorized Kubernetes API for a live resource view",
+            "at": "cmd/root.go:147"
+          }
+        ],
+        "files": [
+          {
+            "name": "Existing kubeconfig or equivalent configured client-go context for a live resource view",
+            "at": "internal/client/config.go:100"
+          }
+        ]
+      },
+      "surface": "tui",
+      "interface": "Terminal display",
+      "what": "Open K9s on one context of the kubeconfig.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/derailed/k9s",
+      "root": ".",
+      "argv": [
+        "k9s"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:375",
+      "has": "K9S_LOGS_DIR=/var/log k9s",
+      "shell": true,
+      "from_docs": true,
+      "needs": {
+        "env": [
+          {
+            "name": "K9S_LOGS_DIR",
+            "at": "README.md:375"
+          }
+        ],
+        "devices": [
+          {
+            "name": "Interactive terminal",
+            "at": "internal/ui/app.go:36"
+          }
+        ],
+        "services": [
+          {
+            "name": "Reachable authorized Kubernetes API for a live resource view",
+            "at": "cmd/root.go:147"
+          }
+        ],
+        "files": [
+          {
+            "name": "Existing kubeconfig or equivalent configured client-go context for a live resource view",
+            "at": "internal/client/config.go:100"
+          }
+        ]
+      },
+      "surface": "tui",
+      "interface": "Terminal display",
+      "what": "Open K9s with its log in a chosen folder.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/derailed/k9s",
+      "root": ".",
+      "argv": [
+        "k9s",
+        "--logFile",
+        "/tmp/k9s.log"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:368",
+      "has": "k9s --logFile /tmp/k9s.log",
+      "from_docs": true,
+      "configured_in": "cmd/root.go:221",
+      "needs": {
+        "devices": [
+          {
+            "name": "Interactive terminal",
+            "at": "internal/ui/app.go:36"
+          }
+        ],
+        "services": [
+          {
+            "name": "Reachable authorized Kubernetes API for a live resource view",
+            "at": "cmd/root.go:147"
+          }
+        ],
+        "files": [
+          {
+            "name": "Existing kubeconfig or equivalent configured client-go context for a live resource view",
+            "at": "internal/client/config.go:100"
+          }
+        ]
+      },
+      "surface": "tui",
+      "interface": "Terminal display",
+      "what": "Open K9s with its log in a chosen file.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/derailed/k9s",
+      "root": ".",
+      "argv": [
+        "/bin/k9s"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:35",
+      "has": "ENTRYPOINT [ \"/bin/k9s\" ]",
+      "note": "Runs inside the image derailed/k9s, with the kubeconfig mounted at /root/.kube/config (README.md:209).",
+      "needs": {
+        "devices": [
+          {
+            "name": "Interactive terminal",
+            "at": "internal/ui/app.go:36"
+          }
+        ],
+        "services": [
+          {
+            "name": "Reachable authorized Kubernetes API for a live resource view",
+            "at": "cmd/root.go:147"
+          }
+        ],
+        "files": [
+          {
+            "name": "Existing kubeconfig or equivalent configured client-go context for a live resource view",
+            "at": "internal/client/config.go:100"
+          }
+        ]
+      },
+      "surface": "tui",
+      "interface": "Terminal display",
+      "what": "Start K9s as the entry point of the image, which also holds kubectl.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/derailed/k9s",
+      "root": ".",
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "-it",
+        "-v",
+        "$KUBECONFIG:/root/.kube/config",
+        "derailed/k9s"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:209",
+      "has": "docker run --rm -it -v $KUBECONFIG:/root/.kube/config derailed/k9s",
+      "shell": true,
+      "from_docs": true,
+      "configured_in": "Dockerfile:35",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "README.md:209"
+          }
+        ],
+        "env": [
+          {
+            "name": "KUBECONFIG",
+            "at": "README.md:209"
+          }
+        ],
+        "devices": [
+          {
+            "name": "Interactive terminal",
+            "at": "internal/ui/app.go:36"
+          }
+        ],
+        "services": [
+          {
+            "name": "Reachable authorized Kubernetes API for a live resource view",
+            "at": "cmd/root.go:147"
+          }
+        ],
+        "files": [
+          {
+            "name": "Existing kubeconfig or equivalent configured client-go context for a live resource view",
+            "at": "internal/client/config.go:100"
+          }
+        ]
+      },
+      "surface": "tui",
+      "interface": "Terminal display",
+      "what": "Run the published image with the kubeconfig that KUBECONFIG names.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/derailed/k9s",
+      "root": ".",
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "-it",
+        "-v",
+        "~/.kube/config:/root/.kube/config",
+        "derailed/k9s"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:215",
+      "has": "docker run --rm -it -v ~/.kube/config:/root/.kube/config derailed/k9s",
+      "shell": true,
+      "from_docs": true,
+      "configured_in": "Dockerfile:35",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "README.md:215"
+          }
+        ],
+        "devices": [
+          {
+            "name": "Interactive terminal",
+            "at": "internal/ui/app.go:36"
+          }
+        ],
+        "services": [
+          {
+            "name": "Reachable authorized Kubernetes API for a live resource view",
+            "at": "cmd/root.go:147"
+          }
+        ],
+        "files": [
+          {
+            "name": "Existing kubeconfig or equivalent configured client-go context for a live resource view",
+            "at": "internal/client/config.go:100"
+          }
+        ]
+      },
+      "surface": "tui",
+      "interface": "Terminal display",
+      "what": "Run the published image with the kubeconfig of the default path.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/derailed/k9s",
+      "root": ".",
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "-it",
+        "-v",
+        "~/.kube/config:/root/.kube/config",
+        "k9s-docker:0.1"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:237",
+      "has": "docker run --rm -it -v ~/.kube/config:/root/.kube/config k9s-docker:0.1",
+      "shell": true,
+      "from_docs": true,
+      "configured_in": "Dockerfile:35",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "docker",
+            "build",
+            "--build-arg",
+            "KUBECTL_VERSION=${KUBECTL_VERSION}",
+            "-t",
+            "k9s-docker:0.1",
+            "."
+          ],
+          "declared_in": "README.md:231"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "README.md:237"
+          }
+        ],
+        "devices": [
+          {
+            "name": "Interactive terminal",
+            "at": "internal/ui/app.go:36"
+          }
+        ],
+        "services": [
+          {
+            "name": "Reachable authorized Kubernetes API for a live resource view",
+            "at": "cmd/root.go:147"
+          }
+        ],
+        "files": [
+          {
+            "name": "Existing kubeconfig or equivalent configured client-go context for a live resource view",
+            "at": "internal/client/config.go:100"
+          }
+        ]
+      },
+      "surface": "tui",
+      "interface": "Terminal display",
+      "what": "Run the image built from the checkout.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/derailed/k9s",
+      "root": ".",
+      "argv": [
+        "bin/k9s"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "snap/snapcraft.yaml:19",
+      "has": "command: bin/k9s",
+      "platform": "linux",
+      "note": "The path is inside the snap, where snap/snapcraft.yaml:30 installs the binary.",
+      "needs": {
+        "devices": [
+          {
+            "name": "Interactive terminal",
+            "at": "internal/ui/app.go:36"
+          }
+        ],
+        "services": [
+          {
+            "name": "Reachable authorized Kubernetes API for a live resource view",
+            "at": "cmd/root.go:147"
+          }
+        ],
+        "files": [
+          {
+            "name": "Existing kubeconfig or equivalent configured client-go context for a live resource view",
+            "at": "internal/client/config.go:100"
+          }
+        ]
+      },
+      "surface": "tui",
+      "interface": "Terminal display",
+      "what": "Start K9s as the app of the installed snap.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/derailed/k9s",
+      "root": ".",
+      "argv": [
+        "pkgx",
+        "k9s"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:165",
+      "has": "pkgx k9s",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "pkgx",
+            "at": "README.md:165"
+          }
+        ],
+        "devices": [
+          {
+            "name": "Interactive terminal",
+            "at": "internal/ui/app.go:36"
+          }
+        ],
+        "services": [
+          {
+            "name": "Reachable authorized Kubernetes API for a live resource view",
+            "at": "cmd/root.go:147"
+          }
+        ],
+        "files": [
+          {
+            "name": "Existing kubeconfig or equivalent configured client-go context for a live resource view",
+            "at": "internal/client/config.go:100"
+          }
+        ]
+      },
+      "surface": "tui",
+      "interface": "Terminal display",
+      "what": "Run the K9s that pkgx packages, on Linux and macOS.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/derailed/k9s",
+      "root": ".",
+      "argv": [
+        "$HOME/.config/k9s/kcp/k9s-kcp"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "plugins/kubectl-plugins/kubectl-kcp/README.md:24",
+      "has": "alias k9s=\"$HOME/.config/k9s/kcp/k9s-kcp\"",
+      "shell": true,
+      "from_docs": true,
+      "configured_in": "plugins/kubectl-plugins/kubectl-kcp/kcp/k9s-kcp:26",
+      "note": "The documentation asks to copy the kcp folder and plugins.yaml into .config/k9s first (plugins/kubectl-plugins/kubectl-kcp/README.md:22-23).",
+      "needs": {
+        "tools": [
+          {
+            "name": "k9s",
+            "at": "plugins/kubectl-plugins/kubectl-kcp/kcp/k9s-kcp:26"
+          },
+          {
+            "name": "kubectl ws, the kcp plugin of kubectl",
+            "at": "plugins/kubectl-plugins/kubectl-kcp/README.md:17"
+          }
+        ],
+        "devices": [
+          {
+            "name": "Interactive terminal",
+            "at": "internal/ui/app.go:36"
+          }
+        ],
+        "services": [
+          {
+            "name": "Reachable authorized Kubernetes API for a live resource view",
+            "at": "cmd/root.go:147"
+          }
+        ],
+        "files": [
+          {
+            "name": "Existing kubeconfig or equivalent configured client-go context for a live resource view",
+            "at": "internal/client/config.go:100"
+          }
+        ]
+      },
+      "surface": "tui",
+      "interface": "Terminal display",
+      "what": "Start the installed K9s through the wrapper of the kcp plugin, which starts it again on the new workspace when the plugin switches.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "github.com/derailed/k9s",
+      "root": ".",
+      "argv": [
+        "k9s",
+        "version"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".goreleaser.yml:113",
+      "has": "system \"k9s version\"",
+      "runner": "brew test",
+      "note": "The formula is published in derailed/homebrew-k9s, outside this repository.",
+      "what": "Smoke test written in the Homebrew formula that GoReleaser generates: the installed binary prints its version.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "github.com/derailed/k9s",
+      "root": ".",
+      "argv": [
+        "goreleaser",
+        "release"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": ".goreleaser.yml:10",
+      "has": "release:",
+      "configured_in": ".goreleaser.yml:101",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "go",
+            "mod",
+            "download"
+          ],
+          "declared_in": ".goreleaser.yml:7"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "go",
+            "generate",
+            "./..."
+          ],
+          "declared_in": ".goreleaser.yml:8"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Go 1.26.10 or compatible toolchain",
+            "at": "go.mod:3"
+          },
+          {
+            "name": "GoReleaser with configuration version 2",
+            "at": ".goreleaser.yml:1"
+          },
+          {
+            "name": "An SBOM generator for the archives",
+            "at": ".goreleaser.yml:133"
+          }
+        ]
+      },
+      "note": "The configuration declares the publication, but no workflow, script or page of the repository runs GoReleaser.",
+      "what": "Build K9s for Linux, FreeBSD, macOS and Windows and publish the archives, the deb, rpm and apk packages, the checksums and the SBOMs in a GitHub release, then the formula in derailed/homebrew-k9s.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "github.com/derailed/k9s",
+      "root": ".",
+      "argv": [
+        "docker",
+        "buildx",
+        "imagetools",
+        "create",
+        "-t",
+        "$IMG:$VERSION",
+        "$IMG:$SOURCE"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/retag.yml:59",
+      "has": "docker buildx imagetools create -t \"$IMG:$VERSION\" \"$IMG:$SOURCE\"",
+      "shell": true,
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "job": "retag",
+        "step": 6,
+        "conditional": true
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "docker",
+            "buildx",
+            "imagetools",
+            "inspect",
+            "$IMG:$SOURCE"
+          ],
+          "declared_in": ".github/workflows/retag.yml:42"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "docker",
+            "run",
+            "--rm",
+            "--network",
+            "none",
+            "$IMG:$SOURCE",
+            "version",
+            "-s"
+          ],
+          "declared_in": ".github/workflows/retag.yml:43"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "docker",
+            "buildx",
+            "imagetools",
+            "inspect",
+            "$IMG:$VERSION"
+          ],
+          "declared_in": ".github/workflows/retag.yml:48"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Docker Buildx",
+            "at": ".github/workflows/retag.yml:37"
+          }
+        ],
+        "env": [
+          {
+            "name": "IMG",
+            "at": ".github/workflows/retag.yml:28"
+          },
+          {
+            "name": "SOURCE",
+            "at": ".github/workflows/retag.yml:29"
+          },
+          {
+            "name": "VERSION",
+            "at": ".github/workflows/retag.yml:30"
+          },
+          {
+            "name": "DOCKER_USERNAME",
+            "at": ".github/workflows/retag.yml:55"
+          },
+          {
+            "name": "DOCKER_TOKEN",
+            "at": ".github/workflows/retag.yml:56"
+          }
+        ]
+      },
+      "note": "Started by hand, only on master of derailed/k9s and by one named maintainer (.github/workflows/retag.yml:24). It stops when the version tag exists (line 48).",
+      "what": "Give a version tag to an image already on Docker Hub, for all its platforms, without building it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/derailed/k9s",
+      "root": ".",
+      "argv": [
+        "brew",
+        "install",
+        "derailed/k9s/k9s"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:86",
+      "has": "brew install derailed/k9s/k9s",
+      "from_docs": true,
+      "what": "Install the published K9s from the Homebrew tap of the project, on macOS or Linux.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/derailed/k9s",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "port",
+        "install",
+        "k9s"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:92",
+      "has": "sudo port install k9s",
+      "from_docs": true,
+      "platform": "macos",
+      "what": "Install the published K9s with MacPorts.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/derailed/k9s",
+      "root": ".",
+      "argv": [
+        "snap",
+        "install",
+        "k9s",
+        "--devmode"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:98",
+      "has": "snap install k9s --devmode",
+      "from_docs": true,
+      "platform": "linux",
+      "what": "Install the published K9s with snap.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/derailed/k9s",
+      "root": ".",
+      "argv": [
+        "pacman",
+        "-S",
+        "k9s"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:104",
+      "has": "pacman -S k9s",
+      "from_docs": true,
+      "platform": "linux",
+      "what": "Install the published K9s with pacman on Arch Linux.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/derailed/k9s",
+      "root": ".",
+      "argv": [
+        "zypper",
+        "install",
+        "k9s"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:110",
+      "has": "zypper install k9s",
+      "from_docs": true,
+      "platform": "linux",
+      "what": "Install the published K9s with zypper on openSUSE.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/derailed/k9s",
+      "root": ".",
+      "argv": [
+        "pkg",
+        "install",
+        "k9s"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:116",
+      "has": "pkg install k9s",
+      "from_docs": true,
+      "what": "Install the published K9s with pkg on FreeBSD.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/derailed/k9s",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "apt",
+        "install",
+        "./k9s_linux_amd64.deb"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:122",
+      "has": "sudo apt install ./k9s_linux_amd64.deb",
+      "from_docs": true,
+      "platform": "linux",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "wget",
+            "https://github.com/derailed/k9s/releases/latest/download/k9s_linux_amd64.deb"
+          ],
+          "declared_in": "README.md:122"
+        }
+      ],
+      "what": "Install the deb package of the latest GitHub release on Ubuntu, then delete the file.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/derailed/k9s",
+      "root": ".",
+      "argv": [
+        "dnf",
+        "install",
+        "k9s"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:128",
+      "has": "dnf install k9s",
+      "from_docs": true,
+      "platform": "linux",
+      "what": "Install the published K9s with dnf on Fedora 42 or later.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/derailed/k9s",
+      "root": ".",
+      "argv": [
+        "winget",
+        "install",
+        "k9s"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:134",
+      "has": "winget install k9s",
+      "from_docs": true,
+      "platform": "windows",
+      "what": "Install the published K9s with WinGet.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/derailed/k9s",
+      "root": ".",
+      "argv": [
+        "scoop",
+        "install",
+        "k9s"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:140",
+      "has": "scoop install k9s",
+      "from_docs": true,
+      "platform": "windows",
+      "what": "Install the published K9s with Scoop.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/derailed/k9s",
+      "root": ".",
+      "argv": [
+        "choco",
+        "install",
+        "k9s"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:146",
+      "has": "choco install k9s",
+      "from_docs": true,
+      "platform": "windows",
+      "what": "Install the published K9s with Chocolatey.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/derailed/k9s",
+      "root": ".",
+      "argv": [
+        "go",
+        "install",
+        "github.com/derailed/k9s@latest"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:153",
+      "has": "go install github.com/derailed/k9s@latest",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Go 1.26.10 or compatible toolchain",
+            "at": "go.mod:3"
+          }
+        ]
+      },
+      "what": "Compile and install the latest tagged K9s with Go. The binary reports the version dev (README.md:152, cmd/root.go:38).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/derailed/k9s",
+      "root": ".",
+      "argv": [
+        "curl",
+        "-sS",
+        "https://webinstall.dev/k9s",
+        "|",
+        "bash"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:159",
+      "has": "curl -sS https://webinstall.dev/k9s | bash",
+      "from_docs": true,
+      "shell": true,
+      "what": "Install the published K9s with the Webi script, on Linux and macOS.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/derailed/k9s",
+      "root": ".",
+      "argv": [
+        "gah",
+        "install",
+        "k9s"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:171",
+      "has": "gah install k9s",
+      "from_docs": true,
+      "what": "Install the published K9s with gah, on Linux and macOS.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/derailed/k9s",
+      "root": ".",
+      "argv": [
+        "curl.exe",
+        "-A",
+        "MS",
+        "https://webinstall.dev/k9s",
+        "|",
+        "powershell"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:177",
+      "has": "curl.exe -A MS https://webinstall.dev/k9s | powershell",
+      "from_docs": true,
+      "platform": "windows",
+      "shell": true,
+      "what": "Install the published K9s with the Webi script on Windows.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/derailed/k9s",
+      "root": ".",
+      "argv": [
+        "docker",
+        "extension",
+        "install",
+        "spurin/k9s-dd-extension:latest"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:183",
+      "has": "docker extension install spurin/k9s-dd-extension:latest",
+      "from_docs": true,
+      "what": "Install the Docker Desktop extension that holds K9s. The extension is published by a third party.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/derailed/k9s",
+      "root": ".",
+      "argv": [
+        "golangci-lint",
+        "run"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:29",
+      "has": "golangci-lint run",
+      "also_in": [
+        "Makefile:28"
+      ],
+      "what": "Lints the Go sources with golangci-lint, after installing it when it is missing.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/derailed/k9s",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/lint.yml:21",
+      "has": "golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a",
+      "what": "Lints the Go sources with golangci-lint in CI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/derailed/k9s",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "package-ecosystem: \"gomod\""
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".github/dependabot.yml:4",
+      "has": "package-ecosystem: \"gomod\"",
+      "what": "Has Dependabot open every week the pull requests that update the dependencies.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/derailed/k9s",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/stale@4391f3da665fdf50b6810c1a66712fb9ba21aa93"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/stales-issues.yml:13",
+      "has": "actions/stale@4391f3da665fdf50b6810c1a66712fb9ba21aa93",
+      "also_in": [
+        ".github/workflows/stales-prs.yml:13"
+      ],
+      "what": "Marks and closes the issues and the pull requests without activity, every day.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/derailed/k9s",
+      "root": ".",
+      "argv": [
+        "curl",
+        "-s",
+        "https://storage.googleapis.com/kubernetes-release/release/stable.txt"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:41",
+      "has": "curl -s https://storage.googleapis.com/kubernetes-release/release/stable.txt",
+      "also_in": [
+        "README.md:230"
+      ],
+      "what": "Prints the latest stable version of kubectl, which the build of the image takes as an argument.",
       "in_daodan": "not measured"
     }
   ],
   "environment": [
     {
       "name": "K9S_CONFIG_DIR",
-      "what": "Overrides the local K9s settings directory.",
+      "what": "Overrides the folder of the K9s settings, skins, benchmarks and dumps. When it is set and K9S_LOGS_DIR is not, the log goes to a temporary folder.",
       "secret": false,
       "required": false,
       "read_in": [
-        "internal/config/files.go:125"
+        "internal/config/files.go:125",
+        "internal/config/files.go:117",
+        "internal/config/files.go:94"
       ],
       "default_in": "internal/config/files.go:169",
       "units": [
@@ -352,13 +1729,20 @@
       "read_in": [
         "internal/config/files.go:93"
       ],
-      "default_in": "internal/config/files.go:92",
+      "default_in": "internal/config/files.go:102",
       "units": [
         "github.com/derailed/k9s"
       ],
       "used_for": [
         "starts",
         "debug"
+      ],
+      "set_in": [
+        {
+          "where": "docs",
+          "how": "literal",
+          "at": "README.md:375"
+        }
       ]
     },
     {
@@ -375,6 +1759,13 @@
       ],
       "used_for": [
         "starts"
+      ],
+      "set_in": [
+        {
+          "where": "docs",
+          "how": "literal",
+          "at": "README.md:1307"
+        }
       ]
     },
     {
@@ -400,7 +1791,8 @@
       "required": false,
       "read_in": [
         "internal/view/helpers.go:98",
-        "internal/client/config.go:100"
+        "internal/client/config.go:100",
+        "README.md:209"
       ],
       "default_in": null,
       "units": [
@@ -412,7 +1804,7 @@
     },
     {
       "name": "CGO_ENABLED",
-      "what": "Native builds default to zero in Make. The test job and release config also set it to zero.",
+      "what": "Turns cgo off. Make defaults it to zero, and the test job and the release configuration set it to zero.",
       "secret": false,
       "required": false,
       "read_in": [
@@ -434,7 +1826,7 @@
           "at": ".github/workflows/test.yml:28"
         },
         {
-          "where": "script",
+          "where": "config",
           "how": "literal",
           "at": ".goreleaser.yml:14"
         }
@@ -442,12 +1834,14 @@
     },
     {
       "name": "GITHUB_TOKEN",
-      "what": "The CI workflow forwards its GitHub Actions token reference. No local test token requirement is declared.",
+      "what": "Token of the workflow run. The test job passes it to make test, where no Go test reads it. The lint action and the two stale actions use it.",
       "secret": true,
       "required": false,
       "read_in": [
-        ".github/workflows/test.yml:33",
-        ".github/workflows/lint.yml:23"
+        ".github/workflows/lint.yml:23",
+        ".github/workflows/stales-issues.yml:21",
+        ".github/workflows/stales-prs.yml:21",
+        ".github/workflows/test.yml:33"
       ],
       "default_in": null,
       "units": [
@@ -466,32 +1860,1115 @@
           "where": "ci",
           "how": "secret",
           "at": ".github/workflows/lint.yml:23"
+        },
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/stales-issues.yml:21"
+        },
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/stales-prs.yml:21"
+        }
+      ]
+    },
+    {
+      "name": "K9S_FEATURE_GATE_NODE_SHELL",
+      "what": "Turns the node shell on (true) or off (any other value) for every context, over the setting of the context.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/config/data/helpers.go:32",
+        "internal/config/data/context.go:77"
+      ],
+      "default_in": "internal/config/data/helpers.go:36",
+      "units": [
+        "github.com/derailed/k9s"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "set_in": [
+        {
+          "where": "docs",
+          "how": "literal",
+          "at": "README.md:585"
+        }
+      ]
+    },
+    {
+      "name": "K9S_DEFAULT_PF_ADDRESS",
+      "what": "Local address of the port-forwards, over the setting of every cluster.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/config/helpers.go:71",
+        "internal/config/k9s.go:463"
+      ],
+      "default_in": "internal/config/helpers.go:17",
+      "units": [
+        "github.com/derailed/k9s"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "set_in": [
+        {
+          "where": "docs",
+          "how": "literal",
+          "at": "README.md:465"
+        }
+      ]
+    },
+    {
+      "name": "KUBECTL_PORT_FORWARD_WEBSOCKETS",
+      "what": "Feature switch of the kubectl library: false makes the port-forwards use SPDY only, without trying a websocket first.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/dao/port_forwarder.go:198"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/derailed/k9s"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "set_in": [
+        {
+          "where": "docs",
+          "how": "literal",
+          "at": "README.md:706"
+        }
+      ]
+    },
+    {
+      "name": "K9S_CLIPBOARD",
+      "what": "How K9s copies: auto, native tools only, or OSC52 terminal sequences only.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/view/clipboard.go:52"
+      ],
+      "default_in": "internal/view/clipboard.go:54",
+      "units": [
+        "github.com/derailed/k9s"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "set_in": [
+        {
+          "where": "docs",
+          "how": "literal",
+          "at": "README.md:470"
+        }
+      ]
+    },
+    {
+      "name": "K9S_OSC52_MAX",
+      "what": "Largest encoded text that K9s copies with OSC52.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/view/clipboard.go:108"
+      ],
+      "default_in": "internal/view/clipboard.go:29",
+      "units": [
+        "github.com/derailed/k9s"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "set_in": [
+        {
+          "where": "docs",
+          "how": "literal",
+          "at": "README.md:474"
+        }
+      ]
+    },
+    {
+      "name": "TERM",
+      "what": "Terminal type. OSC52 is refused when it is dumb and wrapped when it begins with screen; the documentation asks for a 256 colour type.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/view/clipboard.go:74"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/derailed/k9s"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "set_in": [
+        {
+          "where": "docs",
+          "how": "literal",
+          "at": "README.md:269"
+        }
+      ]
+    },
+    {
+      "name": "TMUX",
+      "what": "When it is set, the OSC52 sequence is wrapped for tmux.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/view/clipboard.go:101"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/derailed/k9s"
+      ],
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "K9S_EDITOR",
+      "what": "First choice of editor. K9s also passes it to the commands it runs as KUBE_EDITOR. To edit files one among K9S_EDITOR, KUBE_EDITOR and EDITOR is needed.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/view/exec.go:214",
+        "internal/view/exec.go:44"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/derailed/k9s"
+      ],
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "KUBE_EDITOR",
+      "what": "Second choice of editor, which kubectl edit reads as well.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/view/exec.go:44"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/derailed/k9s"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "set_in": [
+        {
+          "where": "docs",
+          "how": "literal",
+          "at": "README.md:276"
+        },
+        {
+          "where": "code",
+          "how": "reference",
+          "at": "internal/view/exec.go:225"
+        }
+      ]
+    },
+    {
+      "name": "EDITOR",
+      "what": "Third choice of editor. The HolmesGPT plugin opens its question file with it, nano by default.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/view/exec.go:44",
+        "plugins/ai-incident-investigation.yaml:48"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/derailed/k9s"
+      ],
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "HELM_DRIVER",
+      "what": "Where Helm keeps its releases, passed to the Helm library, which chooses the default when it is empty.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/dao/helm_chart.go:162"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/derailed/k9s"
+      ],
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "XDG_CONFIG_HOME",
+      "what": "Base of the K9s settings folder and of one of the folders searched for plugins, through the xdg library.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/config/files.go:169",
+        "internal/config/files.go:174",
+        "internal/config/plugin.go:140"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/derailed/k9s"
+      ],
+      "used_for": [
+        "starts",
+        "debug"
+      ],
+      "set_in": [
+        {
+          "at": "internal/config/files_int_test.go:26",
+          "where": "test",
+          "how": "variable"
+        }
+      ]
+    },
+    {
+      "name": "XDG_STATE_HOME",
+      "what": "Base of the folder of the log, the screen dumps and the benchmark results, through the xdg library.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/config/files.go:102",
+        "internal/config/files.go:190",
+        "internal/config/files.go:195"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/derailed/k9s"
+      ],
+      "used_for": [
+        "starts",
+        "debug"
+      ],
+      "set_in": [
+        {
+          "at": "internal/config/files_int_test.go:28",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "internal/config/files_test.go:50",
+          "where": "test",
+          "how": "variable"
+        }
+      ]
+    },
+    {
+      "name": "XDG_DATA_HOME",
+      "what": "Base of the settings of each context and of one of the folders searched for plugins, through the xdg library. The kcp wrapper writes aliases there.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/config/files.go:203",
+        "internal/config/plugin.go:140",
+        "plugins/kubectl-plugins/kubectl-kcp/kcp/k9s-kcp:19"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/derailed/k9s"
+      ],
+      "used_for": [
+        "starts",
+        "debug"
+      ],
+      "set_in": [
+        {
+          "at": "internal/config/files_int_test.go:29",
+          "where": "test",
+          "how": "variable"
+        }
+      ]
+    },
+    {
+      "name": "XDG_DATA_DIRS",
+      "what": "Shared folders searched for plugins, through the xdg library.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/config/plugin.go:140"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/derailed/k9s"
+      ],
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "XDG_RUNTIME_DIR",
+      "what": "Folder of the temporary file with which the kcp plugin tells its wrapper to restart K9s.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "plugins/kubectl-plugins/kubectl-kcp/kcp/k9s-kcp:4"
+      ],
+      "default_in": "plugins/kubectl-plugins/kubectl-kcp/kcp/k9s-kcp:4",
+      "units": [
+        "github.com/derailed/k9s"
+      ],
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "HOME",
+      "what": "Base of the data folder in the kcp wrapper when XDG_DATA_HOME is not set. One client test points it to a temporary folder.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "plugins/kubectl-plugins/kubectl-kcp/kcp/k9s-kcp:19"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/derailed/k9s"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "set_in": [
+        {
+          "at": "internal/client/switch_context_test.go:98",
+          "where": "test",
+          "how": "variable"
+        }
+      ]
+    },
+    {
+      "name": "USER",
+      "what": "Name of the current user when the system lookup fails.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/config/helpers.go:56"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/derailed/k9s"
+      ],
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "LOGNAME",
+      "what": "Name of the current user when the system lookup fails and USER is empty.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/config/helpers.go:60"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/derailed/k9s"
+      ],
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "K9S_KCP_RESTART_FILE",
+      "what": "File where the kcp plugin writes the view to open after a workspace switch.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "plugins/kubectl-plugins/kubectl-kcp/kcp/kcp-ws:40",
+        "plugins/kubectl-plugins/kubectl-kcp/kcp/kcp-ws:45"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/derailed/k9s"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "set_in": [
+        {
+          "where": "script",
+          "how": "variable",
+          "at": "plugins/kubectl-plugins/kubectl-kcp/kcp/k9s-kcp:6"
+        }
+      ]
+    },
+    {
+      "name": "K9S_KCP_PID",
+      "what": "Process of the kcp wrapper: the plugin restarts K9s only when it runs under it.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "plugins/kubectl-plugins/kubectl-kcp/kcp/kcp-ws:40"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/derailed/k9s"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "set_in": [
+        {
+          "where": "script",
+          "how": "variable",
+          "at": "plugins/kubectl-plugins/kubectl-kcp/kcp/k9s-kcp:9"
+        }
+      ]
+    },
+    {
+      "name": "TILLER_NS",
+      "what": "Namespace of Tiller for the sample plugin kubectl-purge, which stops without it. K9s itself does not need it.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "plugins/kubectl/kubectl-purge:18",
+        "plugins/kubectl/kubectl-purge:29"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/derailed/k9s"
+      ],
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "VERSION",
+      "what": "Version embedded in the binary by make build and first tag of the image of imgx and pushx. In the retag workflow it is the new tag, given by who starts it.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "Makefile:37",
+        "Makefile:11",
+        ".github/workflows/retag.yml:59"
+      ],
+      "default_in": "Makefile:2",
+      "units": [
+        "github.com/derailed/k9s"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "docs",
+          "how": "literal",
+          "at": "README.md:259"
+        },
+        {
+          "where": "ci",
+          "how": "variable",
+          "at": ".github/workflows/retag.yml:30"
+        }
+      ]
+    },
+    {
+      "name": "IMG_NAME",
+      "what": "Name of the image. The Makefile assigns it, so only an argument of make replaces it, not the environment.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "Makefile:11",
+        "Makefile:12"
+      ],
+      "default_in": "Makefile:10",
+      "units": [
+        "github.com/derailed/k9s"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "docs",
+          "how": "literal",
+          "at": "README.md:259"
+        }
+      ]
+    },
+    {
+      "name": "BUILD_PLATFORMS",
+      "what": "Platforms of the image built by imgx and pushx.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "Makefile:44",
+        "Makefile:47"
+      ],
+      "default_in": "Makefile:13",
+      "units": [
+        "github.com/derailed/k9s"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "docs",
+          "how": "literal",
+          "at": "README.md:259"
+        }
+      ]
+    },
+    {
+      "name": "OUTPUT_BIN",
+      "what": "Path of the binary that make build writes.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "Makefile:38"
+      ],
+      "default_in": "Makefile:4",
+      "units": [
+        "github.com/derailed/k9s"
+      ],
+      "used_for": [
+        "builds"
+      ]
+    },
+    {
+      "name": "GO_FLAGS",
+      "what": "More flags for go build.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "Makefile:36"
+      ],
+      "default_in": "Makefile:5",
+      "units": [
+        "github.com/derailed/k9s"
+      ],
+      "used_for": [
+        "builds"
+      ]
+    },
+    {
+      "name": "GO_TAGS",
+      "what": "Build tags of the Go binary.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "Makefile:38"
+      ],
+      "default_in": "Makefile:6",
+      "units": [
+        "github.com/derailed/k9s"
+      ],
+      "used_for": [
+        "builds"
+      ]
+    },
+    {
+      "name": "GIT_REV",
+      "what": "Commit embedded in the binary, taken from git by default.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "Makefile:37"
+      ],
+      "default_in": "Makefile:8",
+      "units": [
+        "github.com/derailed/k9s"
+      ],
+      "used_for": [
+        "builds"
+      ]
+    },
+    {
+      "name": "DATE",
+      "what": "Build date embedded in the binary.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "Makefile:37"
+      ],
+      "default_in": "Makefile:19",
+      "units": [
+        "github.com/derailed/k9s"
+      ],
+      "used_for": [
+        "builds"
+      ]
+    },
+    {
+      "name": "SOURCE_DATE_EPOCH",
+      "what": "Seconds from which the build date is computed.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "Makefile:19",
+        "Makefile:17"
+      ],
+      "default_in": "Makefile:15",
+      "units": [
+        "github.com/derailed/k9s"
+      ],
+      "used_for": [
+        "builds"
+      ]
+    },
+    {
+      "name": "KUBECTL_VERSION",
+      "what": "Version of the kubectl downloaded into the image.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "Dockerfile:31"
+      ],
+      "default_in": "Dockerfile:25",
+      "units": [
+        "github.com/derailed/k9s"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "how": "literal",
+          "at": "Dockerfile:25"
+        },
+        {
+          "where": "docs",
+          "how": "variable",
+          "at": "README.md:230"
+        }
+      ]
+    },
+    {
+      "name": "GOOS",
+      "what": "Target system of go build in the image build. The go command reads it.",
+      "secret": false,
+      "required": false,
+      "read_in": null,
+      "default_in": null,
+      "units": [
+        "github.com/derailed/k9s"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "how": "reference",
+          "at": "Dockerfile:7"
+        }
+      ]
+    },
+    {
+      "name": "GOARCH",
+      "what": "Target architecture of go build in the image build. The go command reads it.",
+      "secret": false,
+      "required": false,
+      "read_in": null,
+      "default_in": null,
+      "units": [
+        "github.com/derailed/k9s"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "how": "reference",
+          "at": "Dockerfile:8"
+        }
+      ]
+    },
+    {
+      "name": "TARGETOS",
+      "what": "Target system given by the image builder.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "Dockerfile:7"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/derailed/k9s"
+      ],
+      "used_for": [
+        "builds"
+      ]
+    },
+    {
+      "name": "TARGETARCH",
+      "what": "Target architecture given by the image builder. It also chooses the kubectl to download.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "Dockerfile:8",
+        "Dockerfile:31"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/derailed/k9s"
+      ],
+      "used_for": [
+        "builds"
+      ]
+    },
+    {
+      "name": "BUILDPLATFORM",
+      "what": "Platform of the builder, on which the compile stage runs.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "Dockerfile:3"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/derailed/k9s"
+      ],
+      "used_for": [
+        "builds"
+      ]
+    },
+    {
+      "name": "IMG",
+      "what": "Image that the retag workflow reads and tags.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/retag.yml:59",
+        ".github/workflows/retag.yml:42"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/derailed/k9s"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "literal",
+          "at": ".github/workflows/retag.yml:28"
+        }
+      ]
+    },
+    {
+      "name": "SOURCE",
+      "what": "Existing image tag to copy, latest by default, given by who starts the workflow.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/retag.yml:59",
+        ".github/workflows/retag.yml:42"
+      ],
+      "default_in": ".github/workflows/retag.yml:9",
+      "units": [
+        "github.com/derailed/k9s"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "variable",
+          "at": ".github/workflows/retag.yml:29"
+        }
+      ]
+    },
+    {
+      "name": "DOCKER_USERNAME",
+      "what": "Docker Hub user of the retag workflow.",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".github/workflows/retag.yml:55"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/derailed/k9s"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/retag.yml:55"
+        }
+      ]
+    },
+    {
+      "name": "DOCKER_TOKEN",
+      "what": "Docker Hub access token of the retag workflow.",
+      "secret": true,
+      "required": true,
+      "read_in": [
+        ".github/workflows/retag.yml:56"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/derailed/k9s"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/retag.yml:56"
+        }
+      ]
+    },
+    {
+      "name": "SNAPCRAFT_PROJECT_VERSION",
+      "what": "Version of the snap, given by snapcraft from line 3 of the recipe: it is the Git tag the part downloads.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "snap/snapcraft.yaml:26"
+      ],
+      "default_in": "snap/snapcraft.yaml:3",
+      "units": [
+        "github.com/derailed/k9s"
+      ],
+      "used_for": [
+        "builds"
+      ]
+    },
+    {
+      "name": "SNAPCRAFT_PART_BUILD",
+      "what": "Build folder of the part, given by snapcraft.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "snap/snapcraft.yaml:30"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/derailed/k9s"
+      ],
+      "used_for": [
+        "builds"
+      ]
+    },
+    {
+      "name": "SNAPCRAFT_PART_INSTALL",
+      "what": "Install folder of the part, given by snapcraft.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "snap/snapcraft.yaml:30"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/derailed/k9s"
+      ],
+      "used_for": [
+        "builds"
+      ]
+    },
+    {
+      "name": "APP_ENV",
+      "what": "Set in the Semaphore pipeline, which only prints it.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".semaphore/semaphore.yml:19"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/derailed/k9s"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "literal",
+          "at": ".semaphore/semaphore.yml:12"
         }
       ]
     }
   ],
-  "logins": [],
+  "logins": [
+    {
+      "interface": "Terminal display",
+      "unit": "github.com/derailed/k9s",
+      "external": "Kubernetes API server",
+      "method": "token",
+      "at": "internal/client/config.go:100",
+      "has": "c.flags.ToRawKubeConfigLoader()",
+      "account": {
+        "from": "external",
+        "env": [
+          "KUBECONFIG"
+        ],
+        "at": "cmd/root.go:293"
+      },
+      "needed_for": [
+        "Initialize a terminal session",
+        "Resolve the Kubernetes context and reload settings"
+      ],
+      "what": "K9s has no sign-in screen: it uses the credentials of the selected kubeconfig context, a token, a client certificate or the command of a provider. main.go:11 loads the client-go plugins for providers."
+    },
+    {
+      "interface": "Terminal display",
+      "unit": "github.com/derailed/k9s",
+      "external": "Kubernetes API server",
+      "method": "token",
+      "at": "cmd/root.go:386",
+      "has": "\"token\"",
+      "checked_at": "cmd/root.go:385",
+      "account": {
+        "from": "external",
+        "env": []
+      },
+      "needed_for": [
+        "Initialize a terminal session",
+        "Resolve the Kubernetes context and reload settings",
+        "Open a shell in a container",
+        "Attach to a running container",
+        "Browse Helm releases and values"
+      ],
+      "what": "The flag --token gives a bearer token in place of the credentials of the kubeconfig. K9s passes it on to kubectl for the pod shell (internal/view/pod.go:496) and to Helm (internal/dao/helm_chart.go:151)."
+    },
+    {
+      "interface": "Terminal display",
+      "unit": "github.com/derailed/k9s",
+      "external": "Kubernetes API server",
+      "method": "certificate",
+      "at": "cmd/root.go:379",
+      "has": "\"client-certificate\"",
+      "checked_at": "cmd/root.go:372",
+      "account": {
+        "from": "external",
+        "env": []
+      },
+      "needed_for": [
+        "Initialize a terminal session"
+      ],
+      "what": "The flags --client-certificate and --client-key give a TLS client certificate. With --as and --as-group (cmd/root.go:342, 349) the session acts as another user or group. After a switch of context K9s keeps the token and the impersonation, not the certificate files (internal/client/config.go:112-121), so the new context uses its own credentials."
+    },
+    {
+      "interface": "Terminal display",
+      "unit": "github.com/derailed/k9s",
+      "method": "basic",
+      "at": "internal/perf/benchmark.go:59",
+      "has": "req.SetBasicAuth(b.config.Auth.User, b.config.Auth.Password)",
+      "checked_at": "internal/perf/benchmark.go:61",
+      "account": {
+        "from": "external",
+        "env": []
+      },
+      "what": "User and password of the HTTP service to benchmark, from the benchmarks file of the context. Two lines later the headers of the same file replace the header just written, so at this commit the request leaves without these credentials.",
+      "needed_for": [
+        "Benchmark a port-forward or service"
+      ],
+      "external": "Benchmarked service"
+    },
+    {
+      "interface": null,
+      "unit": "github.com/derailed/k9s",
+      "external": "Docker Hub",
+      "method": "token",
+      "at": ".github/workflows/retag.yml:53",
+      "has": "docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550",
+      "checked_at": ".github/workflows/retag.yml:56",
+      "account": {
+        "from": "external",
+        "env": [
+          "DOCKER_USERNAME",
+          "DOCKER_TOKEN"
+        ],
+        "at": ".github/workflows/retag.yml:55"
+      },
+      "what": "Session of the manual retag job on Docker Hub, opened after the source image was inspected and run without credentials.",
+      "needed_for": [
+        "Promote an image tag"
+      ]
+    }
+  ],
   "gaps": [
     {
-      "class": "outside_repository",
-      "what": "Kubernetes account and live cluster setup",
-      "why": "Kubernetes identity and permissions come from the externally supplied context. The source fixture constructs a synthetic local configuration for tests."
+      "class": "external_account_required",
+      "unit": "github.com/derailed/k9s",
+      "what": "A live session needs a reachable Kubernetes cluster and a kubeconfig with credentials for it.",
+      "why": "The cluster, the accounts and their permissions come from the context that the person already has (internal/client/config.go:100). The repository holds sample kubeconfig files for tests and suggested RBAC rules (README.md:1202), and no cluster to start."
     },
     {
       "class": "not_established",
-      "what": "One default multi-platform Docker build working with every local image store",
-      "why": "The imgx target passes both BUILD_PLATFORMS and --load. The selected builder and image store determine which results can be loaded."
+      "unit": "github.com/derailed/k9s",
+      "what": "Whether make imgx works with the local image store.",
+      "why": "Makefile:44 passes two platforms and --load. The builder and the image store of the machine decide if a multi-platform result can be loaded, and only a run tells."
     },
     {
-      "class": "other_kind",
-      "what": "Cross-platform release invocation",
-      "why": "GoReleaser config declares preparation and target platforms. These references record the configured build inputs and the Make-based local command."
+      "class": "outside_repository",
+      "unit": "github.com/derailed/k9s",
+      "what": "Who starts GoReleaser, and with which GitHub credential.",
+      "why": "The name goreleaser was searched in every tracked file, and no workflow, script or page contains it: only the file .goreleaser.yml exists. The release in derailed/k9s and the formula in derailed/homebrew-k9s (.goreleaser.yml:103-105) need a token that no file names. In the same way no workflow calls make pushx."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "github.com/derailed/k9s",
+      "what": "How the snap and the packages of other distributions are published.",
+      "why": "snap/snapcraft.yaml describes the snap only, and no file uploads it. README.md:91-184 names MacPorts, pacman, zypper, pkg, dnf, WinGet, Scoop, Chocolatey, Webi, pkgx, gah and a Docker Desktop extension, whose recipes are kept elsewhere."
+    },
+    {
+      "class": "not_established",
+      "unit": "github.com/derailed/k9s",
+      "what": "Whether Travis CI and Semaphore still run for the project.",
+      "why": "Their files are in the repository, but the activation is in the services. .travis.yml:4 asks for Go 1.23 while go.mod:3 asks for 1.26.10. Every job of .semaphore/semaphore.yml only prints text (lines 19-21, 29, 37, 42, 47, 55, 63), so it has no command here."
     },
     {
       "class": "other_kind",
       "unit": "github.com/derailed/k9s",
-      "what": "The Make lint target runs static diagnostics.",
-      "why": "Makefile:29 invokes golangci-lint separately from executable tests."
+      "what": "make help (Makefile:49), k9s version (README.md:302) and k9s help (README.md:308)",
+      "why": "They only print a help text or a version."
+    },
+    {
+      "class": "other_kind",
+      "unit": "github.com/derailed/k9s",
+      "what": "The commands of the 55 sample plugin files and of the scripts kubectl-jq and kubectl-purge are not listed.",
+      "why": "A person copies them into the K9s settings, and K9s runs them on the selected resource of that person's cluster (internal/view/exec.go:211). They do not act on the project."
+    },
+    {
+      "class": "no_debug",
+      "unit": "github.com/derailed/k9s",
+      "what": "No debugger configuration is declared.",
+      "why": "There is no tracked .vscode, .idea or .run file and no mention of dlv or of a debug port. Debugging is described with the log only (README.md:320-377)."
+    },
+    {
+      "class": "no_ui_tests",
+      "unit": "github.com/derailed/k9s",
+      "what": "No test drives the whole program in a terminal.",
+      "why": "The view tests build single components, some on a simulated screen (internal/view/header_test.go:27, internal/ui/logo_test.go:47), and run with the other Go tests. The 23 Go benchmark functions have no command that runs them: no file passes -bench."
+    },
+    {
+      "class": "secret_in_source",
+      "unit": "github.com/derailed/k9s",
+      "what": "internal/config/testdata/k8s.yaml:19 holds a whole RSA private key.",
+      "why": "It is the client key of a kubeconfig for a local Docker Desktop cluster, among the test data, and no test names the file. secrets.json lists it with the other test credentials."
+    },
+    {
+      "class": "not_established",
+      "unit": "github.com/derailed/k9s",
+      "what": "Variables read only inside the libraries are not listed.",
+      "why": "client-go, its provider plugins (main.go:11), kubectl, Helm, Grype (internal/vul/scanner.go:91) and the Go standard library read variables of their own, for example for proxies. Their source is not in the repository. Only those that K9s or its documentation names have an entry. XDG_CACHE_HOME is set by one test (internal/config/files_int_test.go:27) and K9s never uses that folder."
     }
   ]
 }

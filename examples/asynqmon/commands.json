@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "asynqmon",
   "commit": "d1b889456de3c98c22de24642b6f836a29da3140",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "tests",
@@ -709,12 +709,12 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "builds",
       "unit": "ui",
-      "root": "ui",
+      "root": ".",
       "argv": [
         "yarn",
-        "install"
+        "build"
       ],
       "source": "project",
       "grade": "dichiarato",
@@ -728,8 +728,19 @@
           }
         ]
       },
-      "what": "Installs the console's packages in the frontend stage of the image.",
-      "in_daodan": "not measured"
+      "what": "Install the UI dependencies and build the console bundle in the Docker frontend stage.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "yarn",
+            "install"
+          ],
+          "declared_in": "Dockerfile:21"
+        }
+      ],
+      "note": "The working directory is inside the frontend image. The Docker build context is the root of the repository."
     },
     {
       "kind": "prepares",
@@ -1203,6 +1214,116 @@
       },
       "what": "Starts the console with Redis on the same Docker network.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "github.com/hibiken/asynqmon",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/upload-release-asset@v1"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:47",
+      "has": "actions/upload-release-asset@v1",
+      "what": "Publish the release assets on GitHub.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@v2",
+        "job": "push_to_registry",
+        "step": 5
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docker-image-publish.yml:37",
+      "has": "docker/build-push-action@v2",
+      "what": "Build and push the container image when the workflow enables publishing.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/hibiken/asynqmon",
+      "root": ".",
+      "argv": [
+        "tar",
+        "-czvf",
+        "asynqmon_${{ steps.release.outputs.tag_name }}_${{ matrix.goos }}_amd64.tar.gz",
+        "asynqmon"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:42",
+      "has": "tar -czvf",
+      "what": "Archive the built binary for the release job, before the upload action.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "tar",
+            "at": ".github/workflows/release.yml:42"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "maintains",
+      "unit": "ui",
+      "root": "ui",
+      "argv": [
+        "react-scripts",
+        "eject"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ui/package.json:41",
+      "has": "react-scripts eject",
+      "what": "Copies the configuration of Create React App into the project, to change it there.",
+      "in_daodan": "not measured",
+      "note": "It cannot be undone."
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/login-action@v1"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docker-image-publish.yml:31",
+      "has": "docker/login-action@v1",
+      "what": "Signs in to Docker Hub before the image is published there.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "github/codeql-action/analyze@v1"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/codeql-analysis.yml:60",
+      "has": "github/codeql-action/analyze@v1",
+      "what": "Analyses the code with CodeQL, after the steps that set it up and build the code.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -1511,7 +1632,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": "Dockerfile:21",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1521,7 +1642,7 @@
           "how": "literal"
         }
       ],
-      "what": "Node options for the image's console build, set to the OpenSSL legacy provider."
+      "what": "Node options for the image's console build, set to the OpenSSL legacy provider. Node reads it."
     },
     {
       "name": "CGO_ENABLED",
@@ -1532,7 +1653,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": "Dockerfile:47",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1542,7 +1663,7 @@
           "how": "literal"
         }
       ],
-      "what": "Turns cgo off for the static binary of the image."
+      "what": "Turns cgo off for the static binary of the image. The go command reads it."
     },
     {
       "name": "GOOS",
@@ -1554,10 +1675,7 @@
         "builds",
         "release"
       ],
-      "read_in": [
-        "Dockerfile:47",
-        ".github/workflows/release.yml:41"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1572,7 +1690,7 @@
           "how": "variable"
         }
       ],
-      "what": "Target operating system of the Go build: linux in the image, each matrix entry in the release."
+      "what": "Target operating system of the Go build: linux in the image, each matrix entry in the release. The go command reads it."
     },
     {
       "name": "GOARCH",
@@ -1584,10 +1702,7 @@
         "builds",
         "release"
       ],
-      "read_in": [
-        "Dockerfile:47",
-        ".github/workflows/release.yml:41"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1602,7 +1717,7 @@
           "how": "literal"
         }
       ],
-      "what": "Target architecture of the Go build, amd64."
+      "what": "Target architecture of the Go build, amd64. The go command reads it."
     },
     {
       "name": "GITHUB_TOKEN",
@@ -1611,10 +1726,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": [
-        ".github/workflows/release.yml:34",
-        ".github/workflows/release.yml:49"
-      ],
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -1629,7 +1741,7 @@
           "how": "secret"
         }
       ],
-      "what": "Token the release workflow uses to read the release and upload its archives."
+      "what": "Token the release workflow uses to read the release and upload its archives. The actions bruceadams/get-release and actions/upload-release-asset read it."
     },
     {
       "name": "DOCKER_USERNAME",
@@ -1689,18 +1801,6 @@
       "unit": "ui",
       "what": "No debug command for the console.",
       "why": "No debug configuration is declared; the console runs in the browser, whose developer tools are the way to debug it, and no attach convention applies."
-    },
-    {
-      "class": "other_kind",
-      "unit": "ui",
-      "what": "yarn eject (ui/package.json:41).",
-      "why": "Ejects the Create React App configuration; none of the five kinds."
-    },
-    {
-      "class": "other_kind",
-      "unit": "github.com/hibiken/asynqmon",
-      "what": "Release and analysis steps: the tar archive and its upload to the GitHub release (.github/workflows/release.yml:42, :47), the Docker Hub login, build and push actions (.github/workflows/docker-image-publish.yml:31, :37), and the CodeQL init, autobuild and analyze actions (.github/workflows/codeql-analysis.yml:35, :46, :60).",
-      "why": "Publication and static analysis; the image build of the publish workflow runs inside docker/build-push-action with no command words."
     },
     {
       "class": "not_established",

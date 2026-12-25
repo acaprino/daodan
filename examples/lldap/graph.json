@@ -1200,6 +1200,102 @@
       "kind": "tests",
       "at": "server/tests/common/graphql.rs:12",
       "via": "../schema.graphql, read by graphql_client"
+    },
+    {
+      "from": ".",
+      "to": "lldap",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "lldap_app",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:4"
+    },
+    {
+      "from": ".",
+      "to": "lldap_migration_tool",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:5"
+    },
+    {
+      "from": ".",
+      "to": "lldap_set_password",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:6"
+    },
+    {
+      "from": ".",
+      "to": "lldap_access_control",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:7"
+    },
+    {
+      "from": ".",
+      "to": "lldap_auth",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:7"
+    },
+    {
+      "from": ".",
+      "to": "lldap_domain",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:7"
+    },
+    {
+      "from": ".",
+      "to": "lldap_domain_handlers",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:7"
+    },
+    {
+      "from": ".",
+      "to": "lldap_domain_model",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:7"
+    },
+    {
+      "from": ".",
+      "to": "lldap_frontend_options",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:7"
+    },
+    {
+      "from": ".",
+      "to": "lldap_graphql_server",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:7"
+    },
+    {
+      "from": ".",
+      "to": "lldap_ldap",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:7"
+    },
+    {
+      "from": ".",
+      "to": "lldap_opaque_handler",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:7"
+    },
+    {
+      "from": ".",
+      "to": "lldap_sql_backend_handler",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:7"
+    },
+    {
+      "from": ".",
+      "to": "lldap_test_utils",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:7"
+    },
+    {
+      "from": ".",
+      "to": "lldap_validation",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:7"
     }
   ],
   "externals": [
@@ -1295,7 +1391,10 @@
       ],
       "used_by": [
         "app/index.html",
-        "Dockerfile:87"
+        "Dockerfile:87",
+        ".github/workflows/Dockerfile.ci.alpine-base:61",
+        ".github/workflows/Dockerfile.ci.debian-base:62",
+        ".github/workflows/docker-build-static.yml:726"
       ]
     },
     {
@@ -1307,7 +1406,10 @@
       ],
       "used_by": [
         "app/index.html",
-        "Dockerfile:87"
+        "Dockerfile:87",
+        ".github/workflows/Dockerfile.ci.alpine-base:61",
+        ".github/workflows/Dockerfile.ci.debian-base:62",
+        ".github/workflows/docker-build-static.yml:726"
       ]
     },
     {
@@ -1319,7 +1421,10 @@
       ],
       "used_by": [
         "app/index.html",
-        "Dockerfile:88"
+        "Dockerfile:88",
+        ".github/workflows/Dockerfile.ci.alpine-base:62",
+        ".github/workflows/Dockerfile.ci.debian-base:63",
+        ".github/workflows/docker-build-static.yml:727"
       ]
     },
     {
@@ -1359,7 +1464,10 @@
         "app/Cargo.toml:71",
         "Dockerfile:57"
       ],
-      "used_by": [],
+      "used_by": [
+        "Dockerfile:57",
+        ".github/workflows/docker-build-static.yml:759"
+      ],
       "note": "release archives; git dependency yew_form; the gosu program of the images"
     },
     {
@@ -1369,7 +1477,10 @@
         ".github/workflows/docker-build-static.yml:625",
         "Makefile:2"
       ],
-      "used_by": []
+      "used_by": [
+        "Makefile:2",
+        ".github/workflows/docker-build-static.yml:625"
+      ]
     },
     {
       "name": "GitHub Container Registry",
@@ -1377,7 +1488,9 @@
       "declared_in": [
         ".github/workflows/docker-build-static.yml:636"
       ],
-      "used_by": []
+      "used_by": [
+        ".github/workflows/docker-build-static.yml:632"
+      ]
     },
     {
       "registry": "codecov",
@@ -1386,7 +1499,9 @@
         ".github/workflows/rust.yml:111",
         ".github/codecov.yml"
       ],
-      "used_by": []
+      "used_by": [
+        ".github/workflows/rust.yml:111"
+      ]
     },
     {
       "registry": "dependabot",
@@ -1410,7 +1525,9 @@
       "declared_in": [
         ".github/workflows/Dockerfile.dev:24"
       ],
-      "used_by": [],
+      "used_by": [
+        ".github/workflows/Dockerfile.dev:24"
+      ],
       "note": "cross compilers, downloaded when the build image is built"
     }
   ],
@@ -4545,7 +4662,8 @@
         "scripts/bootstrap.sh:6"
       ],
       "reads": [
-        "scripts/bootstrap.sh:111"
+        "scripts/bootstrap.sh:111",
+        "scripts/bootstrap.sh:6"
       ]
     },
     {
@@ -4576,7 +4694,8 @@
         "scripts/bootstrap.sh:13"
       ],
       "reads": [
-        "scripts/bootstrap.sh:717"
+        "scripts/bootstrap.sh:717",
+        "scripts/bootstrap.sh:13"
       ]
     },
     {
@@ -4603,6 +4722,530 @@
         "docker-entrypoint.sh:26",
         "docker-entrypoint.sh:31"
       ]
+    },
+    {
+      "key": "LLDAP_CONFIG_FILE",
+      "declared_in": [],
+      "reads": [
+        "server/src/cli.rs:112"
+      ]
+    },
+    {
+      "key": "LLDAP_LDAP_PORT",
+      "declared_in": [
+        ".github/workflows/docker-build-static.yml:344",
+        ".github/workflows/docker-build-static.yml:428",
+        ".github/workflows/docker-build-static.yml:439",
+        ".github/workflows/docker-build-static.yml:450"
+      ],
+      "reads": [
+        "server/tests/common/env.rs:15"
+      ]
+    },
+    {
+      "key": "LLDAP_HTTP_PORT",
+      "declared_in": [
+        ".github/workflows/docker-build-static.yml:345",
+        ".github/workflows/docker-build-static.yml:429",
+        ".github/workflows/docker-build-static.yml:440",
+        ".github/workflows/docker-build-static.yml:451"
+      ],
+      "reads": [
+        "server/tests/common/env.rs:21"
+      ]
+    },
+    {
+      "key": "LLDAP_LDAP_BASE_DN",
+      "declared_in": [
+        "example_configs/podman-quadlets/lldap.container:26"
+      ],
+      "reads": [
+        "server/tests/common/env.rs:37"
+      ]
+    },
+    {
+      "key": "LLDAP_LDAP_USER_DN",
+      "declared_in": [],
+      "reads": [
+        "server/tests/common/env.rs:27"
+      ]
+    },
+    {
+      "key": "LLDAP_LDAP_USER_PASS",
+      "declared_in": [
+        ".github/workflows/docker-build-static.yml:230",
+        ".github/workflows/docker-build-static.yml:243",
+        ".github/workflows/docker-build-static.yml:256",
+        ".github/workflows/docker-build-static.yml:346"
+      ],
+      "reads": [
+        "server/tests/common/env.rs:32"
+      ]
+    },
+    {
+      "key": "LLDAP_ADMIN_USERNAME",
+      "declared_in": [],
+      "reads": [
+        "scripts/bootstrap.sh:7"
+      ]
+    },
+    {
+      "key": "LLDAP_ADMIN_PASSWORD",
+      "declared_in": [],
+      "reads": [
+        "scripts/bootstrap.sh:8"
+      ]
+    },
+    {
+      "key": "USER_SCHEMAS_DIR",
+      "declared_in": [],
+      "reads": [
+        "scripts/bootstrap.sh:9"
+      ]
+    },
+    {
+      "key": "GROUP_SCHEMAS_DIR",
+      "declared_in": [],
+      "reads": [
+        "scripts/bootstrap.sh:10"
+      ]
+    },
+    {
+      "key": "USER_CONFIGS_DIR",
+      "declared_in": [],
+      "reads": [
+        "scripts/bootstrap.sh:11"
+      ]
+    },
+    {
+      "key": "GROUP_CONFIGS_DIR",
+      "declared_in": [],
+      "reads": [
+        "scripts/bootstrap.sh:12"
+      ]
+    },
+    {
+      "key": "DO_CLEANUP",
+      "declared_in": [],
+      "reads": [
+        "scripts/bootstrap.sh:14"
+      ]
+    },
+    {
+      "key": "DO_CLEANUP_USERS",
+      "declared_in": [],
+      "reads": [
+        "scripts/bootstrap.sh:15"
+      ]
+    },
+    {
+      "key": "DO_CLEANUP_GROUP_MEMBERSHIP",
+      "declared_in": [],
+      "reads": [
+        "scripts/bootstrap.sh:16"
+      ]
+    },
+    {
+      "key": "DO_CLEANUP_GROUPS",
+      "declared_in": [],
+      "reads": [
+        "scripts/bootstrap.sh:17"
+      ]
+    },
+    {
+      "key": "UID",
+      "declared_in": [
+        ".github/workflows/Dockerfile.ci.alpine-base:67",
+        ".github/workflows/Dockerfile.ci.debian-base:67",
+        "example_configs/podman-quadlets/lldap.container:24"
+      ],
+      "reads": [
+        "docker-entrypoint.sh:25"
+      ]
+    },
+    {
+      "key": "GID",
+      "declared_in": [
+        ".github/workflows/Dockerfile.ci.alpine-base:68",
+        ".github/workflows/Dockerfile.ci.debian-base:68",
+        "example_configs/podman-quadlets/lldap.container:25"
+      ],
+      "reads": [
+        "docker-entrypoint.sh:25"
+      ]
+    },
+    {
+      "key": "TZ",
+      "declared_in": [],
+      "reads": [
+        "docs/install.md:68"
+      ]
+    },
+    {
+      "key": "LDAP_PORT",
+      "declared_in": [
+        "Dockerfile:91"
+      ],
+      "reads": [
+        "Dockerfile:94"
+      ]
+    },
+    {
+      "key": "HTTP_PORT",
+      "declared_in": [
+        "Dockerfile:92"
+      ],
+      "reads": [
+        "Dockerfile:94"
+      ]
+    },
+    {
+      "key": "GOSU_VERSION",
+      "declared_in": [
+        "Dockerfile:46",
+        ".github/workflows/Dockerfile.ci.alpine:3",
+        ".github/workflows/Dockerfile.ci.debian:3"
+      ],
+      "reads": [
+        "Dockerfile:57"
+      ]
+    },
+    {
+      "key": "USER",
+      "declared_in": [
+        ".github/workflows/Dockerfile.ci.alpine-base:69",
+        ".github/workflows/Dockerfile.ci.debian-base:69"
+      ],
+      "reads": [
+        ".github/workflows/Dockerfile.ci.alpine-base:82"
+      ]
+    },
+    {
+      "key": "TARGETPLATFORM",
+      "declared_in": [],
+      "reads": [
+        ".github/workflows/Dockerfile.ci.alpine-base:15"
+      ]
+    },
+    {
+      "key": "DEBIAN_FRONTEND",
+      "declared_in": [
+        ".github/workflows/Dockerfile.ci.alpine-base:2",
+        ".github/workflows/Dockerfile.ci.debian-base:2"
+      ],
+      "reads": [
+        ".github/workflows/Dockerfile.ci.alpine-base:2"
+      ]
+    },
+    {
+      "key": "MSRV",
+      "declared_in": [
+        ".github/workflows/rust.yml:11",
+        ".github/workflows/docker-build-static.yml:27"
+      ],
+      "reads": [
+        ".github/workflows/rust.yml:42"
+      ]
+    },
+    {
+      "key": "CARGO_TERM_COLOR",
+      "declared_in": [
+        ".github/workflows/rust.yml:10",
+        ".github/workflows/docker-build-static.yml:26",
+        ".github/workflows/docker-build-static.yml:134",
+        "flake.nix:74"
+      ],
+      "reads": [
+        ".github/workflows/rust.yml:10"
+      ]
+    },
+    {
+      "key": "RUSTFLAGS",
+      "declared_in": [
+        ".github/workflows/docker-build-static.yml:135",
+        ".github/workflows/docker-build-static.yml:111",
+        "Dockerfile:21",
+        ".devcontainer/Dockerfile:21"
+      ],
+      "reads": [
+        ".github/workflows/docker-build-static.yml:135"
+      ]
+    },
+    {
+      "key": "CARGO_HOME",
+      "declared_in": [
+        ".github/workflows/docker-build-static.yml:136",
+        ".devcontainer/Dockerfile:25"
+      ],
+      "reads": [
+        ".github/workflows/docker-build-static.yml:136"
+      ]
+    },
+    {
+      "key": "RUST_BACKTRACE",
+      "declared_in": [
+        "flake.nix:75"
+      ],
+      "reads": [
+        "flake.nix:75"
+      ]
+    },
+    {
+      "key": "CARGO_TARGET_X86_64_UNKNOWN_LINUX_MUSL_LINKER",
+      "declared_in": [
+        ".github/workflows/Dockerfile.dev:12",
+        "flake.nix:78"
+      ],
+      "reads": [
+        ".github/workflows/Dockerfile.dev:12"
+      ]
+    },
+    {
+      "key": "CARGO_TARGET_AARCH64_UNKNOWN_LINUX_MUSL_LINKER",
+      "declared_in": [
+        ".github/workflows/Dockerfile.dev:11",
+        "flake.nix:79"
+      ],
+      "reads": [
+        ".github/workflows/Dockerfile.dev:11"
+      ]
+    },
+    {
+      "key": "CARGO_TARGET_ARMV7_UNKNOWN_LINUX_MUSLEABIHF_LINKER",
+      "declared_in": [
+        ".github/workflows/Dockerfile.dev:10",
+        "flake.nix:80"
+      ],
+      "reads": [
+        ".github/workflows/Dockerfile.dev:10"
+      ]
+    },
+    {
+      "key": "CC_armv7_unknown_linux_musleabihf",
+      "declared_in": [
+        ".github/workflows/Dockerfile.dev:13"
+      ],
+      "reads": [
+        ".github/workflows/Dockerfile.dev:13"
+      ]
+    },
+    {
+      "key": "CC_x86_64_unknown_linux_musl",
+      "declared_in": [
+        ".github/workflows/Dockerfile.dev:14"
+      ],
+      "reads": [
+        ".github/workflows/Dockerfile.dev:14"
+      ]
+    },
+    {
+      "key": "CC_aarch64_unknown_linux_musl",
+      "declared_in": [
+        ".github/workflows/Dockerfile.dev:15"
+      ],
+      "reads": [
+        ".github/workflows/Dockerfile.dev:15"
+      ]
+    },
+    {
+      "key": "CARGO_REGISTRIES_CRATES_IO_PROTOCOL",
+      "declared_in": [
+        ".github/workflows/Dockerfile.dev:8"
+      ],
+      "reads": [
+        ".github/workflows/Dockerfile.dev:8"
+      ]
+    },
+    {
+      "key": "CARGO_NET_GIT_FETCH_WITH_CLI",
+      "declared_in": [
+        ".github/workflows/Dockerfile.dev:9"
+      ],
+      "reads": [
+        ".github/workflows/Dockerfile.dev:9"
+      ]
+    },
+    {
+      "key": "POSTGRES_USER",
+      "declared_in": [
+        ".github/workflows/docker-build-static.yml:200",
+        ".github/workflows/docker-build-static.yml:273",
+        "example_configs/podman-quadlets/lldap-db.container:33"
+      ],
+      "reads": [
+        ".github/workflows/docker-build-static.yml:200"
+      ]
+    },
+    {
+      "key": "POSTGRES_PASSWORD",
+      "declared_in": [
+        ".github/workflows/docker-build-static.yml:201",
+        ".github/workflows/docker-build-static.yml:274",
+        "example_configs/podman-quadlets/lldap-db.container:32"
+      ],
+      "reads": [
+        ".github/workflows/docker-build-static.yml:201"
+      ]
+    },
+    {
+      "key": "POSTGRES_DB",
+      "declared_in": [
+        ".github/workflows/docker-build-static.yml:202",
+        ".github/workflows/docker-build-static.yml:275",
+        "example_configs/podman-quadlets/lldap-db.container:31"
+      ],
+      "reads": [
+        ".github/workflows/docker-build-static.yml:202"
+      ]
+    },
+    {
+      "key": "MARIADB_USER",
+      "declared_in": [
+        ".github/workflows/docker-build-static.yml:187",
+        ".github/workflows/docker-build-static.yml:288"
+      ],
+      "reads": [
+        ".github/workflows/docker-build-static.yml:187"
+      ]
+    },
+    {
+      "key": "MARIADB_PASSWORD",
+      "declared_in": [
+        ".github/workflows/docker-build-static.yml:188",
+        ".github/workflows/docker-build-static.yml:289"
+      ],
+      "reads": [
+        ".github/workflows/docker-build-static.yml:188"
+      ]
+    },
+    {
+      "key": "MARIADB_DATABASE",
+      "declared_in": [
+        ".github/workflows/docker-build-static.yml:189",
+        ".github/workflows/docker-build-static.yml:290"
+      ],
+      "reads": [
+        ".github/workflows/docker-build-static.yml:189"
+      ]
+    },
+    {
+      "key": "MARIADB_ALLOW_EMPTY_ROOT_PASSWORD",
+      "declared_in": [
+        ".github/workflows/docker-build-static.yml:190",
+        ".github/workflows/docker-build-static.yml:291"
+      ],
+      "reads": [
+        ".github/workflows/docker-build-static.yml:190"
+      ]
+    },
+    {
+      "key": "MYSQL_USER",
+      "declared_in": [
+        ".github/workflows/docker-build-static.yml:302"
+      ],
+      "reads": [
+        ".github/workflows/docker-build-static.yml:302"
+      ]
+    },
+    {
+      "key": "MYSQL_PASSWORD",
+      "declared_in": [
+        ".github/workflows/docker-build-static.yml:303"
+      ],
+      "reads": [
+        ".github/workflows/docker-build-static.yml:303"
+      ]
+    },
+    {
+      "key": "MYSQL_DATABASE",
+      "declared_in": [
+        ".github/workflows/docker-build-static.yml:304"
+      ],
+      "reads": [
+        ".github/workflows/docker-build-static.yml:304"
+      ]
+    },
+    {
+      "key": "MYSQL_ALLOW_EMPTY_PASSWORD",
+      "declared_in": [
+        ".github/workflows/docker-build-static.yml:305"
+      ],
+      "reads": [
+        ".github/workflows/docker-build-static.yml:305"
+      ]
+    },
+    {
+      "key": "DOCKERHUB_USERNAME",
+      "declared_in": [
+        ".github/workflows/docker-build-static.yml:629",
+        ".github/workflows/docker-build-static.yml:671",
+        ".github/workflows/docker-build-static.yml:679"
+      ],
+      "reads": [
+        ".github/workflows/docker-build-static.yml:629",
+        ".github/workflows/docker-build-static.yml:671",
+        ".github/workflows/docker-build-static.yml:679"
+      ]
+    },
+    {
+      "key": "DOCKERHUB_TOKEN",
+      "declared_in": [
+        ".github/workflows/docker-build-static.yml:630"
+      ],
+      "reads": [
+        ".github/workflows/docker-build-static.yml:630"
+      ]
+    },
+    {
+      "key": "DOCKERHUB_PASSWORD",
+      "declared_in": [
+        ".github/workflows/docker-build-static.yml:672",
+        ".github/workflows/docker-build-static.yml:680"
+      ],
+      "reads": [
+        ".github/workflows/docker-build-static.yml:672",
+        ".github/workflows/docker-build-static.yml:680"
+      ]
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "declared_in": [
+        ".github/workflows/docker-build-static.yml:638",
+        ".github/workflows/docker-build-static.yml:771"
+      ],
+      "reads": [
+        ".github/workflows/docker-build-static.yml:638",
+        ".github/workflows/docker-build-static.yml:771"
+      ]
+    },
+    {
+      "key": "CODECOV_TOKEN",
+      "declared_in": [
+        ".github/workflows/rust.yml:116"
+      ],
+      "reads": [
+        ".github/workflows/rust.yml:116"
+      ]
+    },
+    {
+      "key": "GITHUB_WORKSPACE",
+      "declared_in": [],
+      "reads": [
+        ".github/workflows/docker-build-static.yml:136"
+      ]
+    },
+    {
+      "key": "CARGO_PKG_VERSION",
+      "declared_in": [],
+      "reads": [
+        "app/src/components/app.rs:295",
+        "crates/ldap/src/search.rs:131",
+        "server/src/main.rs:130"
+      ]
+    },
+    {
+      "at": ".devcontainer/devcontainer.json:4",
+      "what": "Development container using the sibling Dockerfile."
     }
   ],
   "gaps": [

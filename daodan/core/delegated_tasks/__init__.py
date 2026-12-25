@@ -78,9 +78,26 @@ def named(head: str, names: list[str]) -> list[str]:
 
 
 def raw_setting(name: str, environment=os.environ) -> str | None:
-    """The text of the setting of the task `name`, as the environment holds it: its own, else every task's."""
-    return (environment.get(f"{ENV}{name.upper()}") or environment.get(f"DAODAN_BOX_{name.upper()}")
-            or environment.get(ENV_EVERY) or environment.get("DAODAN_BOX") or None)
+    """The text of the setting of the task `name`, as the environment holds it: its own, else every task's,
+    else `DAODAN_PROFILE`, else `DAODAN_ENGINE` (`engines.task_setting`, with keys never copied into JSON)."""
+    explicit = environment.get(f"{ENV}{name.upper()}") or environment.get(ENV_EVERY) or None
+    if explicit is not None:
+        return explicit
+    from daodan.core import engines
+    if (environment.get(engines.PROFILE_ENV) or "").strip():
+        payload = engines.profile_task_setting(environment)
+        return json.dumps(payload, sort_keys=True, separators=(",", ":")) if payload else None
+    if not (environment.get("DAODAN_ENGINE") or "").strip():
+        return None
+    chosen = engines.setting(environment)
+    key_env = None
+    if not chosen.get("endpoint"):
+        if environment.get("DAODAN_API_KEY"):
+            key_env = "DAODAN_API_KEY"
+        elif engines.general_key(environment, chosen.get("base_url")):
+            key_env = "OPENAI_API_KEY"
+    payload = engines.task_setting(chosen, api_key_env=key_env)
+    return json.dumps(payload, sort_keys=True, separators=(",", ":")) if payload else None
 
 
 def setting(name: str, environment=os.environ) -> dict | None:
@@ -96,7 +113,7 @@ def setting(name: str, environment=os.environ) -> dict | None:
 
 
 def engine_of(chosen: dict, environment=os.environ):
-    """The engine of a task's setting, its key read from the variable `api_key_env` names."""
+    """The engine of a task's setting, its key read from `api_key_env` or from the saved profile's secret deposit."""
     from daodan.core import engines
     env_name = chosen.get("api_key_env")
     if env_name is not None:
@@ -105,6 +122,8 @@ def engine_of(chosen: dict, environment=os.environ):
         key = environment.get(env_name) if env_name else None
     else:
         key = None
+    if not key and chosen.get("engine") == "remote" and not chosen.get("endpoint") and chosen.get("profile_id"):
+        key, _ = engines.deposit_key(str(chosen["profile_id"]))
     return engines.configured({**chosen, "api_key": key}, environment=environment)
 
 
@@ -330,17 +349,26 @@ def main(argv: list[str] | None = None, *, prog: str = "daodan delegate") -> int
     parser.add_argument("source", help="manifest.sqlite of an analysis, or a JSON input file ('-' for stdin)")
     parser.add_argument("--root", help="the project's folder: an input file's task reads and checks its files there")
     parser.add_argument("--engine", help=f"the engine's JSON setting, in place of {ENV}<NAME> and {ENV_EVERY}")
+    parser.add_argument("--profile", help="named AI profile from settings.sqlite or MUKADE_DATA_DIR/endpoints.json")
     shown = parser.add_mutually_exclusive_group()
     shown.add_argument("--input", action="store_true", help="print the task's input, ask nothing")
     shown.add_argument("--prompt", action="store_true", help="print the texts of the task's first calls, ask nothing")
     args = parser.parse_args(sys.argv[1:] if argv is None else argv)
     module = importlib.import_module(TASKS[args.task])
-    environment = {**os.environ, **({f"{ENV}{args.task.upper()}": args.engine} if args.engine else {})}
+    environment = {
+        **os.environ,
+        **({"DAODAN_PROFILE": args.profile} if args.profile else {}),
+        **({f"{ENV}{args.task.upper()}": args.engine} if args.engine else {}),
+    }
     try:
         manifest = Path(args.source) if args.source != "-" and args.source.endswith(".sqlite") else None
         if module.TASK.private and (manifest is None or args.root):
             raise ValueError(f"{args.task} requires the verified snapshot of an analysis")
         if manifest is not None and not (args.input or args.prompt):
+            if args.task == "commands":
+                from daodan.core.delegated_tasks import module_commands
+                if module_commands.enabled(environment):
+                    module = module_commands
             print(json.dumps(module.ensure(manifest, environment=environment), ensure_ascii=False, indent=1))
             return 0
         given = (module.given(manifest) if manifest is not None else

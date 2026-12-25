@@ -97,7 +97,11 @@
         "nucleo",
         "pulldown-cmark",
         "zip",
-        "criterion"
+        "criterion",
+        "clap",
+        "serde",
+        "serde-json",
+        "tempfile-rust"
       ],
       "start": {
         "command": "cargo run --profile fastdev --bin lapce",
@@ -151,9 +155,18 @@
         "grep-regex",
         "trash",
         "reqwest",
-        "floem-editor-core"
+        "floem-editor-core",
+        "clap",
+        "serde",
+        "serde-json",
+        "tracing",
+        "interprocess"
       ],
-      "start": null,
+      "start": {
+        "command": "cargo run --bin lapce-proxy -- --proxy",
+        "declared_in": "Cargo.toml:22",
+        "port": null
+      },
       "test": {
         "command": "cargo test --profile ci --doc --workspace",
         "declared_in": ".github/workflows/ci.yml:74",
@@ -161,7 +174,7 @@
         "source": "ci"
       },
       "runnable": true,
-      "description": "Proxy process of Lapce that serves the editor's file, search, terminal, LSP, DAP and WASI plugin requests over JSON-RPC, locally or over SSH and WSL.",
+      "description": "Proxy engine for files, search, terminals, LSP, DAP and WASI plugins. The editor runs Dispatcher in-process for local workspaces (lapce-app/src/proxy.rs:80). SSH and WSL launch lapce-proxy with --proxy for remote JSON-RPC.",
       "category": "module",
       "kind": "service",
       "surfaces": []
@@ -185,10 +198,11 @@
       ],
       "technologies": [
         "serde",
-        "serde_json",
+        "serde-json",
         "lsp-types",
         "crossbeam-channel",
-        "lapce-xi-rope"
+        "lapce-xi-rope",
+        "tracing"
       ],
       "start": null,
       "test": {
@@ -226,7 +240,8 @@
         "directories",
         "floem-editor-core",
         "lapce-xi-rope",
-        "git2"
+        "git2",
+        "tracing"
       ],
       "start": null,
       "test": {
@@ -298,6 +313,44 @@
       "declared_in": "lapce-core/Cargo.toml:22",
       "kind": "dependency",
       "via": "workspace_dependency"
+    },
+    {
+      "from": "lapce",
+      "to": "lapce-app",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:26"
+    },
+    {
+      "from": "lapce",
+      "to": "lapce-proxy",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:26"
+    },
+    {
+      "from": "lapce",
+      "to": "lapce-rpc",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:26"
+    },
+    {
+      "from": "lapce",
+      "to": "lapce-core",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:26"
+    },
+    {
+      "from": "lapce-app",
+      "to": "lapce-proxy",
+      "kind": "rpc",
+      "at": "lapce-app/src/proxy/remote.rs:177",
+      "via": "JSON-RPC lines on the stdio of the remote proxy process"
+    },
+    {
+      "from": "lapce-app",
+      "to": "lapce-proxy",
+      "kind": "launches",
+      "at": "lapce-app/src/proxy/remote.rs:158",
+      "via": "lapce-proxy release binary started with --proxy through ssh or wsl"
     }
   ],
   "externals": [
@@ -310,13 +363,19 @@
         "lapce-app/src/proxy/remote.rs:350",
         "extra/proxy.sh:74",
         "extra/proxy.ps1:27",
-        ".github/workflows/release.yml:373"
+        ".github/workflows/release.yml:373",
+        "Cargo.toml:84"
       ],
       "used_by": [
         "lapce-app/src/update.rs::get_latest_release",
         "lapce-app/src/update.rs::download_release",
         "lapce-app/src/app/grammars.rs::find_grammar_release",
-        "lapce-app/src/proxy/remote.rs::download_remote"
+        "lapce-app/src/proxy/remote.rs::download_remote",
+        ".github/workflows/release.yml:358",
+        ".github/workflows/release.yml:373",
+        "extra/proxy.sh",
+        "extra/proxy.ps1",
+        ".github/workflows/ci.yml"
       ]
     },
     {
@@ -367,27 +426,21 @@
         "lapce-app/src/proxy/ssh.rs:32"
       ],
       "used_by": [
-        "lapce-app/src/proxy/remote.rs::start_remote"
+        "lapce-app/src/proxy/remote.rs::start_remote",
+        "lapce-app/src/proxy/ssh.rs"
       ]
     },
     {
       "name": "WSL distribution",
       "type": "dispositivo",
       "declared_in": [
-        "lapce-app/src/proxy/wsl.rs:29"
+        "lapce-app/src/proxy/wsl.rs:29",
+        "lapce-app/src/palette.rs:905"
       ],
       "used_by": [
-        "lapce-app/src/proxy/remote.rs::start_remote"
-      ]
-    },
-    {
-      "registry": "wasmtime",
-      "type": "altro",
-      "declared_in": [
-        "lapce-proxy/Cargo.toml:59"
-      ],
-      "used_by": [
-        "lapce-proxy/src/plugin/wasi.rs::start_volt"
+        "lapce-app/src/proxy/remote.rs::start_remote",
+        "lapce-app/src/palette.rs::get_wsl_hosts",
+        "lapce-app/src/proxy/wsl.rs"
       ]
     },
     {
@@ -423,6 +476,75 @@
       ],
       "used_by": [
         ".github/workflows/release.yml"
+      ]
+    },
+    {
+      "name": "notify-send",
+      "type": "altro",
+      "declared_in": [
+        "lapce-app/src/app/logging.rs:140"
+      ],
+      "used_by": [
+        "lapce-app/src/app/logging.rs"
+      ]
+    },
+    {
+      "registry": "docker-hub",
+      "type": "altro",
+      "declared_in": [
+        "extra/linux/docker/alpine/Dockerfile:8",
+        "extra/linux/docker/debian/Dockerfile:8",
+        "extra/linux/docker/ubuntu/Dockerfile:8",
+        "extra/linux/docker/fedora/Dockerfile:8"
+      ],
+      "used_by": [
+        "docker-bake.hcl",
+        ".github/workflows/release.yml"
+      ]
+    },
+    {
+      "registry": "crates-io",
+      "type": "servizio o API",
+      "declared_in": [
+        "Cargo.lock:8"
+      ],
+      "used_by": [
+        ".github/workflows/ci.yml:53",
+        ".github/workflows/release.yml:70",
+        ".github/workflows/release.yml:136",
+        ".github/workflows/release.yml:279",
+        "extra/linux/docker/alpine/Dockerfile:44",
+        "extra/linux/docker/debian/Dockerfile:43",
+        "extra/linux/docker/fedora/Dockerfile:58",
+        "extra/linux/docker/ubuntu/Dockerfile:68"
+      ]
+    },
+    {
+      "name": "GitHub Container Registry",
+      "type": "altro",
+      "url": "ghcr.io",
+      "declared_in": [
+        "extra/linux/docker/fedora/Dockerfile:7"
+      ],
+      "used_by": [
+        "docker-bake.hcl:161",
+        ".github/workflows/release.yml:211",
+        "extra/linux/docker/fedora/Dockerfile"
+      ]
+    },
+    {
+      "name": "rustup",
+      "type": "servizio o API",
+      "declared_in": [
+        "extra/linux/docker/fedora/Dockerfile:35",
+        "extra/linux/docker/ubuntu/Dockerfile:48"
+      ],
+      "used_by": [
+        "extra/linux/docker/fedora/Dockerfile:35",
+        "extra/linux/docker/ubuntu/Dockerfile:48",
+        ".github/workflows/ci.yml:47",
+        ".github/workflows/release.yml:67",
+        ".github/workflows/release.yml:270"
       ]
     }
   ],
@@ -853,7 +975,8 @@
         "literal": "GetSignature",
         "kind": "request",
         "at": "lapce-rpc/src/proxy.rs:96",
-        "handler": "lapce-proxy/src/dispatch.rs:520"
+        "handler": "lapce-proxy/src/dispatch.rs:520",
+        "what": "Declared request with an empty dispatch arm. It sends no response."
       },
       {
         "module": "lapce-proxy",
@@ -1341,6 +1464,12 @@
         "what": "background thread checking the latest GitHub release"
       },
       {
+        "module": "lapce-app",
+        "schedule": "editor.autosave-interval milliseconds after the last edit, when it is above 0",
+        "at": "lapce-app/src/doc.rs:769",
+        "what": "autosave of a modified document, formatted first when format on save is on"
+      },
+      {
         "module": "lapce",
         "schedule": "monthly",
         "at": ".github/dependabot.yml:6",
@@ -1427,6 +1556,13 @@
         "count": 2
       },
       {
+        "module": "lapce-proxy",
+        "symbol": "lapce-proxy/src/plugin/wasi.rs::load_volt",
+        "at": "lapce-proxy/src/plugin/wasi.rs:334",
+        "count": 1,
+        "what": "doc test, the only code block cargo test --doc runs; lapce-rpc/src/file.rs:327 is marked rust,ignore"
+      },
+      {
         "module": "lapce-rpc",
         "symbol": "lapce-rpc/src/plugin.rs::tests",
         "at": "lapce-rpc/src/plugin.rs:144",
@@ -1484,6 +1620,14 @@
       "kind": "notification"
     },
     {
+      "caller": "lapce-proxy/src/lib.rs:123",
+      "module": "lapce-proxy",
+      "method": "RPC",
+      "path": "shutdown",
+      "handler": "lapce-proxy/src/dispatch.rs:161",
+      "kind": "notification"
+    },
+    {
       "caller": "lapce-app/src/doc.rs:667",
       "module": "lapce-proxy",
       "method": "RPC",
@@ -1516,6 +1660,14 @@
       "kind": "notification"
     },
     {
+      "caller": "lapce-app/src/terminal/data.rs:296",
+      "module": "lapce-proxy",
+      "method": "RPC",
+      "path": "terminal_write",
+      "handler": "lapce-proxy/src/dispatch.rs:216",
+      "kind": "notification"
+    },
+    {
       "caller": "lapce-app/src/terminal/view.rs:623",
       "module": "lapce-proxy",
       "method": "RPC",
@@ -1524,7 +1676,63 @@
       "kind": "notification"
     },
     {
+      "caller": "lapce-app/src/terminal/data.rs:744",
+      "module": "lapce-proxy",
+      "method": "RPC",
+      "path": "terminal_resize",
+      "handler": "lapce-proxy/src/dispatch.rs:221",
+      "kind": "notification"
+    },
+    {
       "caller": "lapce-app/src/terminal/data.rs:758",
+      "module": "lapce-proxy",
+      "method": "RPC",
+      "path": "terminal_close",
+      "handler": "lapce-proxy/src/dispatch.rs:237",
+      "kind": "notification"
+    },
+    {
+      "caller": "lapce-app/src/terminal/panel.rs:482",
+      "module": "lapce-proxy",
+      "method": "RPC",
+      "path": "terminal_close",
+      "handler": "lapce-proxy/src/dispatch.rs:237",
+      "kind": "notification"
+    },
+    {
+      "caller": "lapce-app/src/terminal/panel.rs:581",
+      "module": "lapce-proxy",
+      "method": "RPC",
+      "path": "terminal_close",
+      "handler": "lapce-proxy/src/dispatch.rs:237",
+      "kind": "notification"
+    },
+    {
+      "caller": "lapce-app/src/terminal/view.rs:490",
+      "module": "lapce-proxy",
+      "method": "RPC",
+      "path": "terminal_close",
+      "handler": "lapce-proxy/src/dispatch.rs:237",
+      "kind": "notification"
+    },
+    {
+      "caller": "lapce-proxy/src/plugin/dap.rs:302",
+      "module": "lapce-proxy",
+      "method": "RPC",
+      "path": "terminal_close",
+      "handler": "lapce-proxy/src/dispatch.rs:237",
+      "kind": "notification"
+    },
+    {
+      "caller": "lapce-proxy/src/plugin/dap.rs:496",
+      "module": "lapce-proxy",
+      "method": "RPC",
+      "path": "terminal_close",
+      "handler": "lapce-proxy/src/dispatch.rs:237",
+      "kind": "notification"
+    },
+    {
+      "caller": "lapce-proxy/src/plugin/dap.rs:503",
       "module": "lapce-proxy",
       "method": "RPC",
       "path": "terminal_close",
@@ -1604,6 +1812,14 @@
       "kind": "notification"
     },
     {
+      "caller": "lapce-app/src/terminal/panel.rs:587",
+      "module": "lapce-proxy",
+      "method": "RPC",
+      "path": "dap_stop",
+      "handler": "lapce-proxy/src/dispatch.rs:286",
+      "kind": "notification"
+    },
+    {
       "caller": "lapce-app/src/terminal/panel.rs:509",
       "module": "lapce-proxy",
       "method": "RPC",
@@ -1660,7 +1876,23 @@
       "kind": "notification"
     },
     {
+      "caller": "lapce-app/src/plugin.rs:572",
+      "module": "lapce-proxy",
+      "method": "RPC",
+      "path": "disable_volt",
+      "handler": "lapce-proxy/src/dispatch.rs:330",
+      "kind": "notification"
+    },
+    {
       "caller": "lapce-app/src/plugin.rs:536",
+      "module": "lapce-proxy",
+      "method": "RPC",
+      "path": "enable_volt",
+      "handler": "lapce-proxy/src/dispatch.rs:333",
+      "kind": "notification"
+    },
+    {
+      "caller": "lapce-app/src/plugin.rs:558",
       "module": "lapce-proxy",
       "method": "RPC",
       "path": "enable_volt",
@@ -1685,6 +1917,14 @@
     },
     {
       "caller": "lapce-app/src/window_tab.rs:1365",
+      "module": "lapce-proxy",
+      "method": "RPC",
+      "path": "git_discard_files_changes",
+      "handler": "lapce-proxy/src/dispatch.rs:362",
+      "kind": "notification"
+    },
+    {
+      "caller": "lapce-app/src/window_tab.rs:1370",
       "module": "lapce-proxy",
       "method": "RPC",
       "path": "git_discard_files_changes",
@@ -1717,6 +1957,14 @@
     },
     {
       "caller": "lapce-app/src/editor/diff.rs:84",
+      "module": "lapce-proxy",
+      "method": "RPC",
+      "path": "buffer_head",
+      "handler": "lapce-proxy/src/dispatch.rs:424",
+      "kind": "request"
+    },
+    {
+      "caller": "lapce-app/src/main_split.rs:720",
       "module": "lapce-proxy",
       "method": "RPC",
       "path": "buffer_head",
@@ -1765,6 +2013,14 @@
     },
     {
       "caller": "lapce-app/src/editor.rs:1324",
+      "module": "lapce-proxy",
+      "method": "RPC",
+      "path": "get_references",
+      "handler": "lapce-proxy/src/dispatch.rs:521",
+      "kind": "request"
+    },
+    {
+      "caller": "lapce-app/src/editor.rs:1470",
       "module": "lapce-proxy",
       "method": "RPC",
       "path": "get_references",
@@ -1868,6 +2124,14 @@
       "kind": "request"
     },
     {
+      "caller": "lapce-app/src/palette.rs:769",
+      "module": "lapce-proxy",
+      "method": "RPC",
+      "path": "get_document_symbols",
+      "handler": "lapce-proxy/src/dispatch.rs:711",
+      "kind": "request"
+    },
+    {
       "caller": "lapce-app/src/palette.rs:875",
       "module": "lapce-proxy",
       "method": "RPC",
@@ -1877,6 +2141,22 @@
     },
     {
       "caller": "lapce-app/src/doc.rs:798",
+      "module": "lapce-proxy",
+      "method": "RPC",
+      "path": "get_document_formatting",
+      "handler": "lapce-proxy/src/dispatch.rs:730",
+      "kind": "request"
+    },
+    {
+      "caller": "lapce-app/src/editor.rs:2373",
+      "module": "lapce-proxy",
+      "method": "RPC",
+      "path": "get_document_formatting",
+      "handler": "lapce-proxy/src/dispatch.rs:730",
+      "kind": "request"
+    },
+    {
+      "caller": "lapce-app/src/editor.rs:2407",
       "module": "lapce-proxy",
       "method": "RPC",
       "path": "get_document_formatting",
@@ -1932,6 +2212,14 @@
       "kind": "request"
     },
     {
+      "caller": "lapce-app/src/main_split.rs:2529",
+      "module": "lapce-proxy",
+      "method": "RPC",
+      "path": "save_buffer_as",
+      "handler": "lapce-proxy/src/dispatch.rs:894",
+      "kind": "request"
+    },
+    {
       "caller": "lapce-app/src/window_tab.rs:1819",
       "module": "lapce-proxy",
       "method": "RPC",
@@ -1949,6 +2237,30 @@
     },
     {
       "caller": "lapce-app/src/file_explorer/data.rs:170",
+      "module": "lapce-proxy",
+      "method": "RPC",
+      "path": "trash_path",
+      "handler": "lapce-proxy/src/dispatch.rs:940",
+      "kind": "request"
+    },
+    {
+      "caller": "lapce-app/src/file_explorer/data.rs:639",
+      "module": "lapce-proxy",
+      "method": "RPC",
+      "path": "trash_path",
+      "handler": "lapce-proxy/src/dispatch.rs:940",
+      "kind": "request"
+    },
+    {
+      "caller": "lapce-app/src/window_tab.rs:1362",
+      "module": "lapce-proxy",
+      "method": "RPC",
+      "path": "trash_path",
+      "handler": "lapce-proxy/src/dispatch.rs:940",
+      "kind": "request"
+    },
+    {
+      "caller": "lapce-app/src/window_tab.rs:1371",
       "module": "lapce-proxy",
       "method": "RPC",
       "path": "trash_path",
@@ -1997,6 +2309,14 @@
     },
     {
       "caller": "lapce-app/src/editor.rs:1479",
+      "module": "lapce-proxy",
+      "method": "RPC",
+      "path": "references_resolve",
+      "handler": "lapce-proxy/src/dispatch.rs:1203",
+      "kind": "request"
+    },
+    {
+      "caller": "lapce-app/src/editor.rs:1538",
       "module": "lapce-proxy",
       "method": "RPC",
       "path": "references_resolve",
@@ -2122,12 +2442,6 @@
       "what": "debug adapter spawned with piped stdio"
     },
     {
-      "caller": "lapce-proxy/src/plugin/wasi.rs:423",
-      "to": "wasmtime",
-      "kind": "library",
-      "what": "plugin wasm module compiled and run with WASI"
-    },
-    {
       "caller": "lapce-app/src/app/logging.rs:140",
       "to": "notify-send",
       "kind": "process",
@@ -2144,6 +2458,198 @@
       "to": "apple",
       "kind": "action",
       "what": "notarization of Lapce-macos.dmg"
+    },
+    {
+      "caller": ".github/workflows/release.yml:304",
+      "to": "apple",
+      "kind": "action",
+      "what": "stapling of the notarization ticket to Lapce-macos.dmg"
+    },
+    {
+      "caller": ".github/workflows/release.yml:358",
+      "to": "github",
+      "kind": "cli",
+      "what": "gh release delete of the previous nightly release"
+    },
+    {
+      "caller": ".github/workflows/release.yml:359",
+      "to": "github",
+      "kind": "cli",
+      "what": "git push deleting the nightly tag"
+    },
+    {
+      "caller": ".github/workflows/release.yml:121",
+      "to": "docker",
+      "kind": "cli",
+      "what": "docker buildx bake of the ubuntu-focal-binary target"
+    },
+    {
+      "caller": ".github/workflows/release.yml:180",
+      "to": "docker",
+      "kind": "cli",
+      "what": "docker buildx bake of the deb package targets"
+    },
+    {
+      "caller": ".github/workflows/release.yml:211",
+      "to": "docker",
+      "kind": "cli",
+      "what": "docker buildx bake of the rpm package targets"
+    },
+    {
+      "caller": ".github/workflows/release.yml:242",
+      "to": "docker",
+      "kind": "cli",
+      "what": "docker buildx bake of the static binary targets under QEMU"
+    },
+    {
+      "caller": "lapce-app/src/palette.rs:905",
+      "to": "WSL distribution",
+      "kind": "process",
+      "what": "wsl -l -v listing the installed distributions for the palette"
+    },
+    {
+      "caller": ".github/workflows/ci.yml:53",
+      "to": "crates-io",
+      "kind": "cli",
+      "what": "cargo fetch --locked of the locked crates"
+    },
+    {
+      "caller": ".github/workflows/release.yml:70",
+      "to": "crates-io",
+      "kind": "cli",
+      "what": "cargo fetch --locked before the Windows build"
+    },
+    {
+      "caller": ".github/workflows/release.yml:136",
+      "to": "crates-io",
+      "kind": "cli",
+      "what": "cargo fetch --locked before the vendored source archive"
+    },
+    {
+      "caller": ".github/workflows/release.yml:279",
+      "to": "crates-io",
+      "kind": "cli",
+      "what": "cargo fetch --locked before the macOS build"
+    },
+    {
+      "caller": "extra/linux/docker/alpine/Dockerfile:8",
+      "to": "docker-hub",
+      "kind": "image",
+      "what": "pull of the rust alpine base image"
+    },
+    {
+      "caller": "extra/linux/docker/debian/Dockerfile:8",
+      "to": "docker-hub",
+      "kind": "image",
+      "what": "pull of the rust Debian base image"
+    },
+    {
+      "caller": "extra/linux/docker/ubuntu/Dockerfile:8",
+      "to": "docker-hub",
+      "kind": "image",
+      "what": "pull of the ubuntu base image"
+    },
+    {
+      "caller": "extra/linux/docker/fedora/Dockerfile:8",
+      "to": "docker-hub",
+      "kind": "image",
+      "what": "pull of the fedora base image"
+    },
+    {
+      "caller": "extra/linux/docker/fedora/Dockerfile:7",
+      "to": "GitHub Container Registry",
+      "kind": "image",
+      "what": "pull of the ghcr.io/panekj/xx cross-compilation helpers"
+    },
+    {
+      "caller": "extra/linux/docker/alpine/Dockerfile:7",
+      "to": "docker-hub",
+      "kind": "image",
+      "what": "pull of the tonistiigi/xx cross-compilation helpers"
+    },
+    {
+      "caller": "extra/linux/docker/debian/Dockerfile:7",
+      "to": "docker-hub",
+      "kind": "image",
+      "what": "pull of the tonistiigi/xx cross-compilation helpers"
+    },
+    {
+      "caller": "extra/linux/docker/ubuntu/Dockerfile:7",
+      "to": "docker-hub",
+      "kind": "image",
+      "what": "pull of the tonistiigi/xx cross-compilation helpers"
+    },
+    {
+      "caller": "extra/linux/docker/fedora/Dockerfile:35",
+      "to": "rustup",
+      "kind": "http",
+      "what": "rustup install script downloaded with curl and run in the Fedora builder image"
+    },
+    {
+      "caller": "extra/linux/docker/ubuntu/Dockerfile:48",
+      "to": "rustup",
+      "kind": "http",
+      "what": "rustup install script downloaded with curl and run in the Ubuntu builder image"
+    },
+    {
+      "caller": ".github/workflows/ci.yml:47",
+      "to": "rustup",
+      "kind": "cli",
+      "what": "rustup update of the build job"
+    },
+    {
+      "caller": ".github/workflows/ci.yml:105",
+      "to": "rustup",
+      "kind": "cli",
+      "what": "rustup update of the Clippy job"
+    },
+    {
+      "caller": ".github/workflows/release.yml:67",
+      "to": "rustup",
+      "kind": "cli",
+      "what": "rustup update before the Windows build"
+    },
+    {
+      "caller": ".github/workflows/release.yml:270",
+      "to": "rustup",
+      "kind": "cli",
+      "what": "rustup update and Intel target before the macOS build"
+    },
+    {
+      "caller": "extra/linux/docker/alpine/Dockerfile:44",
+      "to": "crates-io",
+      "kind": "cli",
+      "what": "cargo fetch --locked in the Alpine builder image"
+    },
+    {
+      "caller": "extra/linux/docker/debian/Dockerfile:43",
+      "to": "crates-io",
+      "kind": "cli",
+      "what": "cargo fetch --locked in the Debian builder image"
+    },
+    {
+      "caller": "extra/linux/docker/fedora/Dockerfile:58",
+      "to": "crates-io",
+      "kind": "cli",
+      "what": "cargo fetch --locked in the Fedora builder image"
+    },
+    {
+      "caller": "extra/linux/docker/ubuntu/Dockerfile:68",
+      "to": "crates-io",
+      "kind": "cli",
+      "what": "cargo fetch --locked in the Ubuntu builder image"
+    },
+    {
+      "caller": ".github/workflows/ci.yml:53",
+      "to": "github",
+      "kind": "cli",
+      "what": "cargo fetch of the git dependencies of Cargo.toml (floem, psp-types, alacritty and others)"
+    },
+    {
+      "caller": ".github/workflows/release.yml:70",
+      "to": "github",
+      "kind": "cli",
+      "what": "cargo fetch of the git dependencies of Cargo.toml (floem, psp-types, alacritty and others)"
     }
   ],
   "stores": {
@@ -2159,7 +2665,8 @@
       ],
       "writes": [
         "lapce-app/src/config.rs:975",
-        "lapce-app/src/config.rs:1016"
+        "lapce-app/src/config.rs:1016",
+        "lapce-app/src/config.rs:569"
       ]
     },
     "config_dir/keymaps.toml": {
@@ -2169,10 +2676,12 @@
         "lapce-app/src/config.rs:582"
       ],
       "reads": [
-        "lapce-app/src/keypress.rs:607"
+        "lapce-app/src/keypress.rs:607",
+        "lapce-app/src/keypress.rs:591"
       ],
       "writes": [
-        "lapce-app/src/keypress.rs:690"
+        "lapce-app/src/keypress.rs:690",
+        "lapce-app/src/config.rs:585"
       ]
     },
     "workspace/.lapce/settings.toml": {
@@ -2303,7 +2812,9 @@
       ],
       "reads": [],
       "writes": [
-        "lapce-app/src/app/logging.rs:12"
+        "lapce-app/src/app/logging.rs:12",
+        "lapce-app/src/app.rs:3842",
+        "lapce-app/src/app.rs:3853"
       ]
     },
     "data_local_dir/cache": {
@@ -2355,7 +2866,10 @@
         "lapce-proxy/src/plugin/wasi.rs:369"
       ],
       "writes": [
-        "lapce-proxy/src/plugin/mod.rs:1620"
+        "lapce-proxy/src/plugin/mod.rs:1620",
+        "lapce-proxy/src/plugin/mod.rs:1616",
+        "lapce-proxy/src/plugin/mod.rs:1668",
+        "lapce-app/src/plugin.rs:598"
       ]
     },
     "data_local_dir/grammars": {
@@ -2365,7 +2879,9 @@
         "lapce-core/src/directory.rs:178"
       ],
       "reads": [
-        "lapce-core/src/language.rs:1826"
+        "lapce-core/src/language.rs:1826",
+        "lapce-core/src/language.rs:1940",
+        "lapce-app/src/app/grammars.rs:100"
       ],
       "writes": [
         "lapce-app/src/app/grammars.rs:130",
@@ -2379,7 +2895,8 @@
         "lapce-core/src/directory.rs:163"
       ],
       "reads": [
-        "lapce-core/src/language.rs:1871"
+        "lapce-core/src/language.rs:1871",
+        "lapce-app/src/app/grammars.rs:100"
       ],
       "writes": [
         "lapce-app/src/app/grammars.rs:130",
@@ -2393,10 +2910,104 @@
         "lapce-core/src/directory.rs:149"
       ],
       "reads": [
-        "lapce-app/src/update.rs:115"
+        "lapce-app/src/update.rs:115",
+        "lapce-app/src/update.rs:90",
+        "lapce-app/src/update.rs:135"
       ],
       "writes": [
         "lapce-app/src/update.rs:79"
+      ]
+    },
+    "workspace/*": {
+      "node_type": "filesystem",
+      "kind": "filesystem",
+      "declared_in": [
+        "lapce-proxy/src/dispatch.rs:71"
+      ],
+      "reads": [
+        "lapce-proxy/src/buffer.rs:202",
+        "lapce-proxy/src/dispatch.rs:773",
+        "lapce-proxy/src/dispatch.rs:832",
+        "lapce-proxy/src/dispatch.rs:1746"
+      ],
+      "writes": [
+        "lapce-proxy/src/buffer.rs:90",
+        "lapce-proxy/src/buffer.rs:99",
+        "lapce-proxy/src/dispatch.rs:919",
+        "lapce-proxy/src/dispatch.rs:932",
+        "lapce-proxy/src/dispatch.rs:941",
+        "lapce-proxy/src/dispatch.rs:971",
+        "lapce-proxy/src/dispatch.rs:1007"
+      ]
+    },
+    "workspace/.git": {
+      "node_type": "filesystem",
+      "kind": "filesystem",
+      "declared_in": [
+        "lapce-proxy/src/dispatch.rs:1428"
+      ],
+      "reads": [
+        "lapce-proxy/src/dispatch.rs:1551",
+        "lapce-proxy/src/dispatch.rs:1656"
+      ],
+      "writes": [
+        "lapce-proxy/src/dispatch.rs:1418",
+        "lapce-proxy/src/dispatch.rs:1456",
+        "lapce-proxy/src/dispatch.rs:1481",
+        "lapce-proxy/src/dispatch.rs:1511",
+        "lapce-proxy/src/dispatch.rs:1521"
+      ]
+    },
+    "workspace/.lapce/run.toml": {
+      "node_type": "filesystem",
+      "kind": "filesystem",
+      "declared_in": [
+        "lapce-app/src/palette.rs:1024",
+        "lapce-app/src/terminal/panel.rs:521"
+      ],
+      "reads": [
+        "lapce-app/src/palette.rs:1025",
+        "lapce-app/src/terminal/panel.rs:522"
+      ],
+      "writes": []
+    },
+    "memory/proxy/buffers": {
+      "node_type": "entità",
+      "kind": "Open files indexed by path in the proxy.",
+      "declared_in": [
+        "lapce-proxy/src/dispatch.rs:60"
+      ],
+      "writes": [
+        "lapce-proxy/src/dispatch.rs:141",
+        "lapce-proxy/src/dispatch.rs:169",
+        "lapce-proxy/src/dispatch.rs:418",
+        "lapce-proxy/src/dispatch.rs:880"
+      ],
+      "reads": [
+        "lapce-proxy/src/dispatch.rs:121",
+        "lapce-proxy/src/dispatch.rs:169",
+        "lapce-proxy/src/dispatch.rs:457",
+        "lapce-proxy/src/dispatch.rs:616",
+        "lapce-proxy/src/dispatch.rs:647",
+        "lapce-proxy/src/dispatch.rs:811",
+        "lapce-proxy/src/dispatch.rs:880"
+      ]
+    },
+    "memory/proxy/terminals": {
+      "node_type": "entità",
+      "kind": "Proxy terminal senders indexed by terminal ID.",
+      "declared_in": [
+        "lapce-proxy/src/dispatch.rs:61"
+      ],
+      "writes": [
+        "lapce-proxy/src/dispatch.rs:210",
+        "lapce-proxy/src/dispatch.rs:238"
+      ],
+      "reads": [
+        "lapce-proxy/src/dispatch.rs:163",
+        "lapce-proxy/src/dispatch.rs:217",
+        "lapce-proxy/src/dispatch.rs:226",
+        "lapce-proxy/src/dispatch.rs:238"
       ]
     }
   },
@@ -2473,7 +3084,10 @@
         ".github/workflows/release.yml:57"
       ],
       "reads": [
-        "lapce-core/build.rs:52"
+        "lapce-core/build.rs:52",
+        "extra/linux/docker/ubuntu/Dockerfile:172",
+        "extra/linux/docker/debian/Dockerfile:136",
+        "extra/linux/docker/fedora/Dockerfile:105"
       ]
     },
     {
@@ -2527,12 +3141,292 @@
       "reads": [
         "lapce-app/src/config.rs:132"
       ]
+    },
+    {
+      "key": "cargo feature portable",
+      "declared_in": [
+        "lapce-core/Cargo.toml:36",
+        "lapce-app/Cargo.toml:76"
+      ],
+      "reads": [
+        "lapce-core/src/directory.rs:20",
+        "lapce-app/src/update.rs:65"
+      ]
+    },
+    {
+      "key": "cargo feature updater",
+      "declared_in": [
+        "lapce-app/Cargo.toml:77"
+      ],
+      "reads": [
+        "lapce-app/src/app.rs:3891",
+        "lapce-app/src/app.rs:4036"
+      ]
+    },
+    {
+      "key": "cargo feature vendored-fonts",
+      "declared_in": [
+        "lapce-app/Cargo.toml:78"
+      ],
+      "reads": [
+        "lapce-app/src/app.rs:3800"
+      ]
+    },
+    {
+      "key": "OUT_DIR",
+      "kind": "environment variable",
+      "declared_in": [
+        "lapce-core/build.rs:23"
+      ],
+      "reads": [
+        "lapce-core/build.rs:23"
+      ]
+    },
+    {
+      "key": "CARGO_MANIFEST_DIR",
+      "kind": "environment variable",
+      "declared_in": [
+        "lapce-core/build.rs:83"
+      ],
+      "reads": [
+        "lapce-core/build.rs:83"
+      ]
+    },
+    {
+      "key": "PACKAGE_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        "docker-bake.hcl:20",
+        "extra/linux/docker/alpine/Dockerfile:65",
+        "extra/linux/docker/debian/Dockerfile:64",
+        "extra/linux/docker/fedora/Dockerfile:81"
+      ],
+      "reads": [
+        "extra/linux/docker/ubuntu/Dockerfile:166",
+        "extra/linux/docker/debian/Dockerfile:130",
+        "extra/linux/docker/fedora/Dockerfile:124"
+      ]
+    },
+    {
+      "key": "RUST_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        "docker-bake.hcl:22"
+      ],
+      "reads": [
+        "extra/linux/docker/alpine/Dockerfile:8",
+        "extra/linux/docker/debian/Dockerfile:8"
+      ]
+    },
+    {
+      "key": "XX_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        "docker-bake.hcl:23",
+        "docker-bake.hcl:166"
+      ],
+      "reads": [
+        "extra/linux/docker/alpine/Dockerfile:7",
+        "extra/linux/docker/debian/Dockerfile:7",
+        "extra/linux/docker/fedora/Dockerfile:7",
+        "extra/linux/docker/ubuntu/Dockerfile:7"
+      ]
+    },
+    {
+      "key": "DISTRIBUTION_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        "docker-bake.hcl:102",
+        "docker-bake.hcl:125",
+        "docker-bake.hcl:169",
+        "docker-bake.hcl:220"
+      ],
+      "reads": [
+        "extra/linux/docker/alpine/Dockerfile:8",
+        "extra/linux/docker/debian/Dockerfile:8",
+        "extra/linux/docker/fedora/Dockerfile:8",
+        "extra/linux/docker/ubuntu/Dockerfile:8"
+      ]
+    },
+    {
+      "key": "DISTRIBUTION_PACKAGES",
+      "kind": "environment variable",
+      "declared_in": [
+        "docker-bake.hcl:103",
+        "docker-bake.hcl:126",
+        "docker-bake.hcl:170",
+        "docker-bake.hcl:221"
+      ],
+      "reads": [
+        "extra/linux/docker/alpine/Dockerfile:24",
+        "extra/linux/docker/debian/Dockerfile:25",
+        "extra/linux/docker/fedora/Dockerfile:75",
+        "extra/linux/docker/ubuntu/Dockerfile:37"
+      ]
+    },
+    {
+      "key": "OUTPUT_DIR",
+      "kind": "environment variable",
+      "declared_in": [
+        "extra/linux/docker/alpine/Dockerfile:68",
+        "extra/linux/docker/debian/Dockerfile:67"
+      ],
+      "reads": [
+        "extra/linux/docker/ubuntu/Dockerfile:206",
+        "extra/linux/docker/debian/Dockerfile:170"
+      ]
+    },
+    {
+      "key": "CARGO_TARGET_DIR",
+      "kind": "environment variable",
+      "declared_in": [
+        "extra/linux/docker/alpine/Dockerfile:35",
+        "extra/linux/docker/alpine/Dockerfile:71",
+        "extra/linux/docker/debian/Dockerfile:34",
+        "extra/linux/docker/debian/Dockerfile:73",
+        "extra/linux/docker/fedora/Dockerfile:45",
+        "extra/linux/docker/ubuntu/Dockerfile:58"
+      ],
+      "reads": [
+        "extra/linux/docker/alpine/Dockerfile:111",
+        "extra/linux/docker/debian/Dockerfile:106",
+        "extra/linux/docker/fedora/Dockerfile:144",
+        "extra/linux/docker/ubuntu/Dockerfile:131"
+      ]
+    },
+    {
+      "key": "CARGO_HOME",
+      "kind": "environment variable",
+      "declared_in": [
+        "extra/linux/docker/fedora/Dockerfile:27",
+        "extra/linux/docker/ubuntu/Dockerfile:40"
+      ],
+      "reads": [
+        "extra/linux/docker/fedora/Dockerfile:38",
+        "extra/linux/docker/ubuntu/Dockerfile:51"
+      ]
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:24"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:24"
+      ]
+    },
+    {
+      "key": "TAG_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:40",
+        ".github/workflows/release.yml:43",
+        ".github/workflows/release.yml:48",
+        ".github/workflows/release.yml:338",
+        ".github/workflows/release.yml:341",
+        ".github/workflows/release.yml:346"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:51",
+        ".github/workflows/release.yml:373"
+      ]
+    },
+    {
+      "key": "PRERELEASE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:352",
+        ".github/workflows/release.yml:365"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:373"
+      ]
+    },
+    {
+      "key": "NOTARIZE_USERNAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:262"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:297"
+      ]
+    },
+    {
+      "key": "NOTARIZE_PASSWORD",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:263"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:298"
+      ]
+    },
+    {
+      "key": "MACOS_CERTIFICATE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:275"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:275"
+      ]
+    },
+    {
+      "key": "MACOS_CERTIFICATE_PWD",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:276"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:276"
+      ]
+    },
+    {
+      "key": "GITHUB_SHA",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:37"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:37",
+        ".github/workflows/release.yml:373"
+      ]
+    },
+    {
+      "key": "GITHUB_OUTPUT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:37"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:37",
+        ".github/workflows/release.yml:51"
+      ]
+    },
+    {
+      "key": "GITHUB_ENV",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:40"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:40",
+        ".github/workflows/release.yml:43",
+        ".github/workflows/release.yml:48",
+        ".github/workflows/release.yml:338",
+        ".github/workflows/release.yml:341",
+        ".github/workflows/release.yml:346",
+        ".github/workflows/release.yml:353",
+        ".github/workflows/release.yml:366"
+      ]
     }
   ],
   "gaps": [
     {
       "what": "Proxy messages declared without an editor caller: ProxyNotification lsp_cancel, signature_help, git_discard_workspace_changes and dap_disconnect; ProxyRequest get_type_definition, lsp_folding_range (caller commented out at lapce-app/src/doc.rs:1180), get_code_lens_resolve, get_selection_range, get_signature (no client method, empty arm at lapce-proxy/src/dispatch.rs:520)",
-      "why": "Listed in entry_points.route with their handlers; routes joins only the call sites found in lapce-app (and the proxy's own callers of open_paths, open_file_changed and get_open_files_content)"
+      "why": "Entry points record declared handlers. Routes record actual calls by the editor and internal proxy callers, including the DAP client sending TerminalClose (lapce-proxy/src/plugin/dap.rs:496), plus OpenPaths, OpenFileChanged and GetOpenFilesContent."
     },
     {
       "what": "CoreNotification variants SignatureHelpResponse, LspCancel, HomeDir, VoltInstalling and VoltRemoving have no arm in handle_core_notification",
@@ -2543,8 +3437,8 @@
       "why": "Defined by the psp-types git dependency, not by lapce-rpc; only the proxy-side handlers are in this repository"
     },
     {
-      "what": "Doc tests run by CI (cargo test --doc --workspace)",
-      "why": "Code blocks in doc comments exist in lapce-proxy/src/plugin/wasi.rs and lapce-rpc/src/file.rs; how many compile as tests was not established without running them"
+      "what": "Package archives of the Linux distributions, reached by apt-get, dnf and apk in the Dockerfiles and make ubuntu-deps",
+      "why": "No file names an archive host: each base image or runner brings its own list (extra/linux/docker/ubuntu/Dockerfile:33, extra/linux/docker/fedora/Dockerfile:22, extra/linux/docker/alpine/Dockerfile:20, Makefile:36)"
     }
   ]
 }

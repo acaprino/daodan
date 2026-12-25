@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/pdm-project/pdm",
+  "commit": "ce3973e925da47f16ad686c75a2082d81ac0984a",
+  "licence": "MIT",
+  "why": "Python package and dependency manager CLI (pdm) built and locked with PDM itself (pyproject.toml, pdm.lock, tox.ini with tox-pdm, Zensical/mkdocstrings docs behind mkdocs.yml, pytest suite with bundled pdm.pytest plugin and 22 nested fixture projects, standalone install scripts, and GitHub Actions CI, zipapp, PyPI OIDC and PyApp Rust binary release)."
+}

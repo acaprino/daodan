@@ -17,6 +17,10 @@
       "language": "TypeScript"
     },
     {
+      "path": "packages/create-email/src/index.js",
+      "language": "JavaScript"
+    },
+    {
       "path": ".github/workflows/tests.yml",
       "language": "YAML"
     }
@@ -38,7 +42,9 @@
       "root": ".",
       "manifest": "package.json",
       "source_roots": [],
-      "depends_on": [],
+      "depends_on": [
+        "tsconfig"
+      ],
       "config": {}
     },
     {
@@ -192,6 +198,260 @@
         "tsconfig"
       ],
       "config": {}
+    },
+    {
+      "name": "react-email-starter",
+      "kind": "npm-package",
+      "root": "packages/create-email/template",
+      "manifest": "packages/create-email/template/package.json",
+      "source_roots": [],
+      "depends_on": [
+        "react-email",
+        "@react-email/ui"
+      ],
+      "config": {}
+    },
+    {
+      "name": "nextjs-with-tailwind",
+      "kind": "npm-package",
+      "root": "packages/react-email/src/components/tailwind/e2e/nextjs",
+      "manifest": "packages/react-email/src/components/tailwind/e2e/nextjs/package.json",
+      "source_roots": [],
+      "depends_on": [
+        "react-email"
+      ],
+      "config": {}
+    },
+    {
+      "name": "vite-with-tailwind",
+      "kind": "npm-package",
+      "root": "packages/react-email/src/components/tailwind/e2e/vite",
+      "manifest": "packages/react-email/src/components/tailwind/e2e/vite/package.json",
+      "source_roots": [],
+      "depends_on": [
+        "react-email"
+      ],
+      "config": {}
+    },
+    {
+      "name": "render-nextjs-integration",
+      "kind": "npm-package",
+      "root": "packages/render/e2e/nextjs",
+      "manifest": "packages/render/e2e/nextjs/package.json",
+      "source_roots": [],
+      "depends_on": [
+        "@react-email/render"
+      ],
+      "config": {}
+    },
+    {
+      "name": "render-vite-integration",
+      "kind": "npm-package",
+      "root": "packages/render/e2e/vite",
+      "manifest": "packages/render/e2e/vite/package.json",
+      "source_roots": [],
+      "depends_on": [
+        "@react-email/render"
+      ],
+      "config": {}
+    },
+    {
+      "name": "react-email-with-aws-ses",
+      "kind": "npm-package",
+      "root": "examples/aws-ses",
+      "manifest": "examples/aws-ses/package.json",
+      "source_roots": [],
+      "depends_on": [
+        "react-email"
+      ],
+      "config": {}
+    },
+    {
+      "name": "react-email-with-azure-communication-email",
+      "kind": "npm-package",
+      "root": "examples/azure-communication-email",
+      "manifest": "examples/azure-communication-email/package.json",
+      "source_roots": [],
+      "depends_on": [
+        "react-email"
+      ],
+      "config": {}
+    },
+    {
+      "name": "react-email-with-brevo",
+      "kind": "npm-package",
+      "root": "examples/brevo",
+      "manifest": "examples/brevo/package.json",
+      "source_roots": [],
+      "depends_on": [
+        "react-email"
+      ],
+      "config": {}
+    },
+    {
+      "name": "react-email-with-eusend",
+      "kind": "npm-package",
+      "root": "examples/eusend",
+      "manifest": "examples/eusend/package.json",
+      "source_roots": [],
+      "depends_on": [
+        "react-email"
+      ],
+      "config": {}
+    },
+    {
+      "name": "react-email-with-lettermint",
+      "kind": "npm-package",
+      "root": "examples/lettermint",
+      "manifest": "examples/lettermint/package.json",
+      "source_roots": [],
+      "depends_on": [
+        "react-email"
+      ],
+      "config": {}
+    },
+    {
+      "name": "react-email-with-mailchimp-transactional",
+      "kind": "npm-package",
+      "root": "examples/mailchimp-transactional",
+      "manifest": "examples/mailchimp-transactional/package.json",
+      "source_roots": [],
+      "depends_on": [
+        "react-email"
+      ],
+      "config": {}
+    },
+    {
+      "name": "react-email-with-mailersend",
+      "kind": "npm-package",
+      "root": "examples/mailersend",
+      "manifest": "examples/mailersend/package.json",
+      "source_roots": [],
+      "depends_on": [
+        "react-email"
+      ],
+      "config": {}
+    },
+    {
+      "name": "react-email-with-mailgun",
+      "kind": "npm-package",
+      "root": "examples/mailgun",
+      "manifest": "examples/mailgun/package.json",
+      "source_roots": [],
+      "depends_on": [
+        "react-email"
+      ],
+      "config": {}
+    },
+    {
+      "name": "react-email-with-mailtrap",
+      "kind": "npm-package",
+      "root": "examples/mailtrap",
+      "manifest": "examples/mailtrap/package.json",
+      "source_roots": [],
+      "depends_on": [
+        "react-email"
+      ],
+      "config": {}
+    },
+    {
+      "name": "react-email-with-nodemailer",
+      "kind": "npm-package",
+      "root": "examples/nodemailer",
+      "manifest": "examples/nodemailer/package.json",
+      "source_roots": [],
+      "depends_on": [
+        "react-email"
+      ],
+      "config": {}
+    },
+    {
+      "name": "react-email-with-plunk",
+      "kind": "npm-package",
+      "root": "examples/plunk",
+      "manifest": "examples/plunk/package.json",
+      "source_roots": [],
+      "depends_on": [
+        "react-email"
+      ],
+      "config": {}
+    },
+    {
+      "name": "react-email-with-postmark",
+      "kind": "npm-package",
+      "root": "examples/postmark",
+      "manifest": "examples/postmark/package.json",
+      "source_roots": [],
+      "depends_on": [
+        "react-email"
+      ],
+      "config": {}
+    },
+    {
+      "name": "react-email-with-rasket",
+      "kind": "npm-package",
+      "root": "examples/rasket",
+      "manifest": "examples/rasket/package.json",
+      "source_roots": [],
+      "depends_on": [
+        "react-email"
+      ],
+      "config": {}
+    },
+    {
+      "name": "react-email-with-resend",
+      "kind": "npm-package",
+      "root": "examples/resend",
+      "manifest": "examples/resend/package.json",
+      "source_roots": [],
+      "depends_on": [
+        "react-email"
+      ],
+      "config": {}
+    },
+    {
+      "name": "react-email-with-next-scaleway",
+      "kind": "npm-package",
+      "root": "examples/scaleway/next",
+      "manifest": "examples/scaleway/next/package.json",
+      "source_roots": [],
+      "depends_on": [
+        "react-email"
+      ],
+      "config": {}
+    },
+    {
+      "name": "react-email-with-node-scaleway",
+      "kind": "npm-package",
+      "root": "examples/scaleway/node",
+      "manifest": "examples/scaleway/node/package.json",
+      "source_roots": [],
+      "depends_on": [
+        "react-email"
+      ],
+      "config": {}
+    },
+    {
+      "name": "react-email-with-sendgrid",
+      "kind": "npm-package",
+      "root": "examples/sendgrid",
+      "manifest": "examples/sendgrid/package.json",
+      "source_roots": [],
+      "depends_on": [
+        "react-email"
+      ],
+      "config": {}
+    },
+    {
+      "name": "react-email-with-zeptomail",
+      "kind": "npm-package",
+      "root": "examples/zeptomail",
+      "manifest": "examples/zeptomail/package.json",
+      "source_roots": [],
+      "depends_on": [
+        "react-email"
+      ],
+      "config": {}
     }
   ],
   "workspace": {
@@ -236,16 +496,135 @@
       "name": "React",
       "unit": "@react-email/render",
       "evidence": "packages/render/package.json"
+    },
+    {
+      "name": "Next.js",
+      "unit": "react-email",
+      "evidence": "packages/react-email/package.json"
+    },
+    {
+      "name": "Next.js",
+      "unit": "@react-email/ui",
+      "evidence": "packages/ui/package.json"
+    },
+    {
+      "name": "Next.js",
+      "unit": "nextjs-with-tailwind",
+      "evidence": "packages/react-email/src/components/tailwind/e2e/nextjs/package.json"
+    },
+    {
+      "name": "Vite",
+      "unit": "vite-with-tailwind",
+      "evidence": "packages/react-email/src/components/tailwind/e2e/vite/package.json"
+    },
+    {
+      "name": "Next.js",
+      "unit": "render-nextjs-integration",
+      "evidence": "packages/render/e2e/nextjs/package.json"
+    },
+    {
+      "name": "Vite",
+      "unit": "render-vite-integration",
+      "evidence": "packages/render/e2e/vite/package.json"
+    },
+    {
+      "name": "Next.js",
+      "unit": "react-email-with-resend",
+      "evidence": "examples/resend/package.json"
+    },
+    {
+      "name": "Next.js",
+      "unit": "react-email-with-next-scaleway",
+      "evidence": "examples/scaleway/next/package.json"
+    },
+    {
+      "name": "Tiptap",
+      "unit": "@react-email/editor",
+      "evidence": "packages/editor/package.json"
+    },
+    {
+      "name": "Mintlify",
+      "unit": "docs",
+      "evidence": "apps/docs/docs.json"
     }
   ],
-  "services": [],
+  "services": [
+    {
+      "name": "GitHub",
+      "kind": "http",
+      "evidence": "apps/web/src/components/topbar.tsx#L8"
+    },
+    {
+      "name": "npm registry",
+      "kind": "http",
+      "evidence": "packages/create-email/src/index.js#L19"
+    },
+    {
+      "name": "Resend",
+      "kind": "http",
+      "evidence": "apps/web/src/app/api/send/test/route.ts#L89"
+    },
+    {
+      "name": "Supabase",
+      "kind": "http",
+      "evidence": "apps/web/src/app/api/send/test/route.ts#L77"
+    },
+    {
+      "name": "SpamAssassin daemon",
+      "kind": "tcp",
+      "evidence": "apps/web/src/utils/spam-assassin/send-to-spamd.ts#L24"
+    },
+    {
+      "name": "Redis",
+      "kind": "tcp",
+      "evidence": "apps/web/src/lib/rate-limiter.ts#L11"
+    },
+    {
+      "name": "Vercel Firewall",
+      "kind": "http",
+      "evidence": "apps/web/src/app/api/send/test/route.ts#L24"
+    },
+    {
+      "name": "Vercel Analytics",
+      "kind": "http",
+      "evidence": "apps/web/src/app/layout.tsx#L134"
+    },
+    {
+      "name": "Mintlify",
+      "kind": "http",
+      "evidence": "apps/web/next.config.ts#L28"
+    },
+    {
+      "name": "Linked sites and image hosts",
+      "kind": "http",
+      "evidence": "packages/ui/src/actions/email-validation/check-links.ts#L73"
+    },
+    {
+      "name": "Can I Email",
+      "kind": "http",
+      "evidence": "packages/ui/scripts/fill-caniemail-data.mts#L8"
+    },
+    {
+      "name": "Linear",
+      "kind": "http",
+      "evidence": ".github/workflows/sync-prs-to-linear.yml#L20"
+    },
+    {
+      "name": "pkg.pr.new",
+      "kind": "http",
+      "evidence": ".github/workflows/preview-release.yml#L48"
+    }
+  ],
   "needs": {
     "container": false,
-    "reason": "The declared workflows use the native package toolchain."
+    "reason": "Installing, building and previewing the packages need only Node.js and pnpm. CI runs its jobs in the node and Playwright images. The website needs a Redis and a SpamAssassin daemon it reaches by address."
   },
   "traps": [
     "The root build and test commands use Turbo; there is no root development server script.",
     "The demo and playground invoke a development CLI wrapper over the checked-in source.",
-    "Export writes local HTML or text artifacts."
+    "Export writes local HTML or text artifacts.",
+    "The website throws when REDIS_URL is missing as soon as the module of the rate limiter is loaded, so its build needs the variable too.",
+    "The preview app calls https://react.email for the spam check and the test email, also from a local preview.",
+    "The projects of examples/, the create-email template and the four e2e fixtures are outside the pnpm workspace and take react-email from npm or from yalc."
   ]
 }

@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "bootzooka",
   "commit": "b6028a0864f1b87bd30f68b8b6450803f35a340d",
-  "made": "2026-12-01",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -1262,6 +1262,203 @@
       "why": "For local development outside Docker Compose, README.md:20 runs backend-start.sh (generating openapi.yaml and listening on 8080) followed by frontend-start.sh (Vite on 8081).",
       "what": "Starts the backend and frontend development servers together against a running PostgreSQL instance.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "bootzooka",
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/bootzooka-ci.yml:89",
+      "has": "docker/Docker/publish",
+      "what": "Publish the Docker image with the workflow run ID and short commit as the version.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "job": "publish",
+        "step": 7,
+        "conditional": true,
+        "command": "docker/Docker/publish"
+      }
+    },
+    {
+      "kind": "maintains",
+      "unit": "bootzooka",
+      "root": ".",
+      "argv": [
+        "sbt",
+        "renameProject"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "project/RenameProject.scala:139",
+      "has": "renameProject",
+      "also_in": [
+        "README.md:76",
+        "docs/configuration.md:26"
+      ],
+      "what": "Replaces the name and the root package of the template with those of a new project and moves the sources.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "bootzooka",
+      "root": ".",
+      "argv": [
+        "sbt",
+        "backend/reStop"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "build.sbt:161",
+      "has": "reStop",
+      "what": "Stops the backend that reStart started in the background.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "bootzooka",
+      "root": ".",
+      "argv": [
+        "sbt",
+        "scalafmtAll"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "project/plugins.sbt:7",
+      "has": "sbt-scalafmt",
+      "what": "Formats the Scala code with scalafmt.",
+      "in_daodan": "not measured",
+      "note": "The task comes from the sbt-scalafmt plugin; no file of the project runs it."
+    },
+    {
+      "kind": "checks",
+      "unit": "bootzooka-ui",
+      "root": "ui",
+      "argv": [
+        "eslint",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ui/package.json:18",
+      "has": "eslint .",
+      "what": "Checks the code of the web interface with ESLint (yarn lint).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "helm/bootzooka",
+      "root": ".",
+      "argv": [
+        "ct",
+        "list-changed",
+        "--config",
+        ".github/helm-ct.yml",
+        "--target-branch",
+        "${{ github.event.repository.default_branch }}"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/bootzooka-helm-ci.yaml:46",
+      "has": "ct list-changed --config .github/helm-ct.yml --target-branch ${{ github.event.repository.default_branch }}",
+      "also_in": [
+        ".github/workflows/bootzooka-helm-ci.yaml:96"
+      ],
+      "what": "Lists the Helm charts that changed with respect to the default branch, to decide whether the next step runs.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "helm/bootzooka",
+      "root": ".",
+      "argv": [
+        "ct",
+        "lint",
+        "--config",
+        ".github/helm-ct.yml",
+        "--target-branch",
+        "${{ github.event.repository.default_branch }}"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/bootzooka-helm-ci.yaml:53",
+      "has": "ct lint --config .github/helm-ct.yml --target-branch ${{ github.event.repository.default_branch }}",
+      "what": "Checks the changed Helm chart with chart-testing.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "helm/bootzooka",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "softwaremill/helm-docs-action@874f27f2798f274bad83f9fa8205bfa5715de39e"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/bootzooka-helm-ci.yaml:120",
+      "has": "softwaremill/helm-docs-action@874f27f2798f274bad83f9fa8205bfa5715de39e",
+      "what": "Writes the documentation of the chart again; the next step fails when it differs from the file in the repository.",
+      "in_daodan": "not measured",
+      "note": "The comparison is git diff --exit-code (line 124)."
+    },
+    {
+      "kind": "prepares",
+      "unit": "helm/bootzooka",
+      "root": ".",
+      "argv": [
+        "helm",
+        "repo",
+        "add",
+        "softwaremill",
+        "https://charts.softwaremill.com/"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/production.md:19",
+      "has": "helm repo add softwaremill https://charts.softwaremill.com/",
+      "from_docs": true,
+      "what": "Adds the SoftwareMill chart repository to Helm.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "helm/bootzooka",
+      "root": ".",
+      "argv": [
+        "helm",
+        "repo",
+        "update"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/production.md:20",
+      "has": "helm repo update",
+      "from_docs": true,
+      "what": "Updates the lists of the charts that Helm knows.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "helm/bootzooka",
+      "root": ".",
+      "argv": [
+        "helm",
+        "fetch",
+        "softwaremill/bootzooka",
+        "--untar"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/production.md:26",
+      "has": "helm fetch softwaremill/bootzooka --untar",
+      "from_docs": true,
+      "what": "Downloads and unpacks the published Bootzooka chart, to customize it before the installation.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -2147,9 +2344,9 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "docker-compose.yml:26",
+      "read_in": null,
       "required": false,
-      "default_in": "docker-compose.yml:26",
+      "default_in": null,
       "set_in": [
         {
           "where": "compose",
@@ -2157,7 +2354,7 @@
           "how": "literal"
         }
       ],
-      "what": "PostgreSQL superuser created by the bootzooka-db container."
+      "what": "PostgreSQL superuser created by the bootzooka-db container; the image reads it."
     },
     {
       "name": "POSTGRES_PASSWORD",
@@ -2166,7 +2363,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "docker-compose.yml:27",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -2186,7 +2383,7 @@
           "how": "literal"
         }
       ],
-      "what": "PostgreSQL superuser password for the database container."
+      "what": "PostgreSQL superuser password for the database container; the image reads it."
     },
     {
       "name": "POSTGRES_DB",
@@ -2195,9 +2392,9 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "docker-compose.yml:28",
+      "read_in": null,
       "required": false,
-      "default_in": "docker-compose.yml:28",
+      "default_in": null,
       "set_in": [
         {
           "where": "compose",
@@ -2210,7 +2407,7 @@
           "how": "literal"
         }
       ],
-      "what": "Initial PostgreSQL database name created by the database container."
+      "what": "Initial PostgreSQL database name created by the database container; the image reads it."
     },
     {
       "name": "JAVA_OPTS",
@@ -2222,7 +2419,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "helm/bootzooka/templates/configmap.yaml:6",
+      "read_in": null,
       "required": false,
       "default_in": "helm/bootzooka/values.yaml:60",
       "set_in": [
@@ -2243,7 +2440,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "helm/bootzooka/templates/configmap.yaml:24",
+      "read_in": null,
       "required": false,
       "default_in": "helm/bootzooka/values.yaml:61",
       "set_in": [
@@ -2253,7 +2450,7 @@
           "how": "reference"
         }
       ],
-      "what": "Helm ConfigMap flag for JSON logback output (currently not referenced by backend/src/main/resources/logback.xml)."
+      "what": "Helm ConfigMap flag for JSON logback output. Nothing reads it: backend/src/main/resources/logback.xml does not refer to it."
     },
     {
       "name": "DOCKERHUB_USERNAME",
@@ -2319,6 +2516,73 @@
         }
       ],
       "what": "GitHub token secret passed to reusable auto-merge and Scala Steward workflows."
+    },
+    {
+      "name": "GITHUB_RUN_ID",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".github/workflows/bootzooka-ci.yml:89"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "builds",
+        "prepares",
+        "release",
+        "tests"
+      ],
+      "what": "GitHub Actions supplies the identifier of this workflow run to the cited steps."
+    },
+    {
+      "name": "GITHUB_SHA",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".github/workflows/bootzooka-ci.yml:89"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "builds",
+        "prepares",
+        "release",
+        "tests"
+      ],
+      "what": "GitHub Actions supplies the revision of the triggering event to the cited steps."
+    },
+    {
+      "name": "GITHUB_OUTPUT",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".github/workflows/bootzooka-helm-ci.yaml:48",
+        ".github/workflows/bootzooka-helm-ci.yaml:98"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "tests"
+      ],
+      "what": "GitHub Actions supplies the file used to pass step outputs to subsequent steps or jobs to the cited steps."
+    },
+    {
+      "name": "REACT_APP_BASE_URL",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "ui/src/api/apiFetcher.ts:5",
+        "ui/vite.config.ts:11"
+      ],
+      "default_in": null,
+      "units": [
+        "bootzooka-ui"
+      ],
+      "used_for": [
+        "builds",
+        "starts"
+      ],
+      "what": "Optional base URL read by the UI fetcher."
     }
   ],
   "logins": [
@@ -2376,9 +2640,7 @@
         "env": [],
         "at": "backend/src/test/scala/com/softwaremill/bootzooka/test/Requests.scala:31"
       },
-      "needed_for": [
-        "tests of backend"
-      ],
+      "needed_for": [],
       "what": "Backend integration tests dynamically register random users via Requests.newRegisteredUsed() against embedded PostgreSQL."
     }
   ],
@@ -2420,24 +2682,6 @@
       "why": "Default Helm values for PostgreSQL and SMTP passwords are written in values.yaml; values were not read."
     },
     {
-      "class": "other_kind",
-      "unit": "bootzooka",
-      "what": "sbt renameProject (project/RenameProject.scala:139), sbt backend/reStop (build.sbt:161), sbt docker/Docker/publish (.github/workflows/bootzooka-ci.yml:89), and sbt-scalafmt (project/plugins.sbt:7)",
-      "why": "Scaffolding rename, background stop, release publishing, and formatting are outside the five command kinds."
-    },
-    {
-      "class": "other_kind",
-      "unit": "bootzooka-ui",
-      "what": "yarn lint (ui/package.json:18)",
-      "why": "Static ESLint check is outside the five command kinds."
-    },
-    {
-      "class": "other_kind",
-      "unit": "helm/bootzooka",
-      "what": "ct list-changed, ct lint (.github/workflows/bootzooka-helm-ci.yaml:46, 53), helm-docs (.github/workflows/bootzooka-helm-ci.yaml:119), and helm repo add/update/fetch (docs/production.md:19-26)",
-      "why": "Chart linting, documentation verification, and chart repository management are outside the five command kinds."
-    },
-    {
       "class": "outside_repository",
       "unit": "bootzooka",
       "what": "Reusable GitHub Actions workflows for label, auto-merge, and Scala Steward",
@@ -2448,6 +2692,12 @@
       "unit": "helm/bootzooka",
       "what": "How the Helm chart is published to charts.softwaremill.com in CI",
       "why": ".github/workflows/bootzooka-helm-ci.yaml:126-140 defines a publish-chart job containing only actions/checkout@v2."
+    },
+    {
+      "what": "No declared debugger invocation for this checkout.",
+      "why": "Checked tracked editor profiles, task definitions, workflows and setup instructions. Debug builds or logging alone do not declare how to attach a debugger.",
+      "class": "no_debug",
+      "unit": "bootzooka"
     }
   ]
 }

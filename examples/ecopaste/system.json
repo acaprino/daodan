@@ -3,7 +3,7 @@
   "root": "ecopaste",
   "scope": "sistema",
   "commit": "5139d30b0f4c1309356a9b308c05092f1038bc9b",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "nodes": [
     {
       "name": "EcoPaste",
@@ -364,9 +364,9 @@
           "from": "OS clipboard",
           "to": "Clipboard watcher",
           "kind": "attiva",
-          "data": "Clipboard change callback",
-          "cite": "src-tauri/src/clipboard/watcher.rs:261",
-          "has": "fn on_clipboard_change"
+          "data": "On a clipboard event, check whether monitoring is paused",
+          "cite": "src-tauri/src/clipboard/watcher.rs:263",
+          "has": "self.pause.is_paused()"
         },
         {
           "from": "OS clipboard",

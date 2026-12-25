@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "bookstack",
   "commit": "0b6b667e0d84ebb3406de6de9fadbf4230c29c0b",
-  "made": "2026-11-29",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "tests",
@@ -76,7 +76,7 @@
           "argv": [
             "mysql",
             "-uroot",
-            "-p$MYSQL_ROOT_PASSWORD",
+            "-p<password>",
             "-e",
             "CREATE DATABASE IF NOT EXISTS `bookstack-test`;"
           ],
@@ -176,6 +176,18 @@
             "name": "MySQL",
             "at": "app/Config/database.php:88"
           }
+        ],
+        "env": [
+          {
+            "name": "TEST_DATABASE_URL",
+            "at": "app/Config/database.php:90"
+          }
+        ],
+        "commands": [
+          {
+            "name": "composer refresh-test-database",
+            "at": "dev/docs/php-testing.md:20"
+          }
         ]
       },
       "what": "Runs the PHP tests through artisan, with the databases of parallel runs created again.",
@@ -199,7 +211,28 @@
       "from_docs": true,
       "configured_in": "phpunit.xml:7",
       "what": "Runs the PHP tests without Composer.",
-      "in_daodan": "not measured"
+      "note": "the guide also runs a file, a folder and a --filter (lines 32, 35, 38 and 41)",
+      "in_daodan": "not measured",
+      "needs": {
+        "services": [
+          {
+            "name": "MySQL",
+            "at": "app/Config/database.php:88"
+          }
+        ],
+        "env": [
+          {
+            "name": "TEST_DATABASE_URL",
+            "at": "app/Config/database.php:90"
+          }
+        ],
+        "commands": [
+          {
+            "name": "composer refresh-test-database",
+            "at": "dev/docs/php-testing.md:20"
+          }
+        ]
+      }
     },
     {
       "kind": "tests",
@@ -220,7 +253,27 @@
       "from_docs": true,
       "configured_in": "phpunit.xml:14",
       "what": "Runs the slow PHP tests, left out by default.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "services": [
+          {
+            "name": "MySQL",
+            "at": "app/Config/database.php:88"
+          }
+        ],
+        "env": [
+          {
+            "name": "TEST_DATABASE_URL",
+            "at": "app/Config/database.php:90"
+          }
+        ],
+        "commands": [
+          {
+            "name": "composer refresh-test-database",
+            "at": "dev/docs/php-testing.md:20"
+          }
+        ]
+      }
     },
     {
       "kind": "tests",
@@ -233,7 +286,7 @@
         "lang"
       ],
       "runner": "phpunit",
-      "scope": "unit",
+      "scope": "integration",
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "dev/docs/php-testing.md:47",
@@ -241,7 +294,27 @@
       "from_docs": true,
       "configured_in": "phpunit.xml:15",
       "what": "Checks the list of languages, left out by default.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "services": [
+          {
+            "name": "MySQL",
+            "at": "app/Config/database.php:88"
+          }
+        ],
+        "env": [
+          {
+            "name": "TEST_DATABASE_URL",
+            "at": "app/Config/database.php:90"
+          }
+        ],
+        "commands": [
+          {
+            "name": "composer refresh-test-database",
+            "at": "dev/docs/php-testing.md:20"
+          }
+        ]
+      }
     },
     {
       "kind": "tests",
@@ -315,7 +388,7 @@
         ]
       },
       "what": "Runs the PHP tests on eight MySQL and MariaDB versions, one after the other.",
-      "note": "it tests a branch cloned from the repository host, not the checkout; after a failure it asks whether to go on",
+      "note": "it tests a branch cloned from the repository host, not the checkout; after a failure it asks whether to go on; a branch can be named (line 32) and --skip-build keeps the last image (line 35)",
       "in_daodan": "not measured"
     },
     {
@@ -349,7 +422,43 @@
         ]
       },
       "what": "Runs the PHP tests on one database version.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": "dev/docker/db-testing",
+          "argv": [
+            "$ENGINE",
+            "network",
+            "create",
+            "bs-dbtest-net"
+          ],
+          "declared_in": "dev/docker/db-testing/run.sh:58"
+        },
+        {
+          "root": "dev/docker/db-testing",
+          "argv": [
+            "$APP_RUN",
+            "artisan",
+            "migrate",
+            "--force",
+            "--database=mysql_testing"
+          ],
+          "declared_in": "dev/docker/db-testing/run.sh:68"
+        },
+        {
+          "root": "dev/docker/db-testing",
+          "argv": [
+            "$APP_RUN",
+            "artisan",
+            "db:seed",
+            "--force",
+            "--class=DummyContentSeeder",
+            "--database=mysql_testing"
+          ],
+          "declared_in": "dev/docker/db-testing/run.sh:69"
+        }
+      ],
+      "note": "$APP_RUN (line 67) is a new container of the image bookstack:db-testing, whose entry point is php (Containerfile:30), so the words are the arguments of php"
     },
     {
       "kind": "tests",
@@ -505,9 +614,9 @@
         ]
       },
       "what": "Starts the PHP server, MySQL, the asset watcher and the mail catcher for local work.",
-      "note": "its first start builds the image and runs the migrations, which create the first administrator",
-      "in_daodan": "not measured",
-      "surface": "web"
+      "note": "its first start builds the image and runs the migrations, which create the first administrator; the first start of MySQL also runs dev/docker/init.db/01.sql, which creates the test database",
+      "surface": "web",
+      "in_daodan": "not measured"
     },
     {
       "kind": "starts",
@@ -575,7 +684,50 @@
       "port_in": "docker-compose.yml:35",
       "surface": "web",
       "what": "Starts Apache with PHP on the public folder.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "composer",
+            "install"
+          ],
+          "declared_in": "dev/docker/entrypoint.app.sh:10"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "wait-for-it",
+            "db:3306",
+            "-t",
+            "45"
+          ],
+          "declared_in": "dev/docker/entrypoint.app.sh:11"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "php",
+            "artisan",
+            "migrate",
+            "--database=mysql",
+            "--force"
+          ],
+          "declared_in": "dev/docker/entrypoint.app.sh:12"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "chown",
+            "-R",
+            "www-data",
+            "storage",
+            "public/uploads",
+            "bootstrap/cache"
+          ],
+          "declared_in": "dev/docker/entrypoint.app.sh:13"
+        }
+      ]
     },
     {
       "kind": "starts",
@@ -726,7 +878,8 @@
       "port": 8000,
       "port_in": "dev/build/livereload.js:9",
       "what": "Builds the browser code at every change and serves the live reload events.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "8000 is the port the injected page script calls; the call of esbuild (dev/build/esbuild.mjs:70) names no port and leaves the choice to esbuild"
     },
     {
       "kind": "builds",
@@ -765,7 +918,26 @@
       "port": 8000,
       "port_in": "dev/build/livereload.js:9",
       "what": "Watches the assets.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "install"
+          ],
+          "declared_in": "dev/docker/entrypoint.node.sh:5"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "rebuild",
+            "node-sass"
+          ],
+          "declared_in": "dev/docker/entrypoint.node.sh:6"
+        }
+      ]
     },
     {
       "kind": "builds",
@@ -797,7 +969,8 @@
       "declared_in": "package.json:11",
       "has": "build:*:production",
       "what": "Builds and minifies the browser code and the styles, as npm run production.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "the release commits these files, because public/dist is ignored by git in development (dev/docs/development.md:4)"
     },
     {
       "kind": "builds",
@@ -901,6 +1074,93 @@
       "has": "bookstack:db-testing",
       "inside": "dev/docker/db-testing/run.sh",
       "what": "Builds the image of the database compatibility run from a branch of the repository host.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "podman or docker",
+            "at": "dev/docker/db-testing/run.sh:19"
+          }
+        ]
+      },
+      "note": "the entry point of the image is php (dev/docker/db-testing/Containerfile:30)"
+    },
+    {
+      "kind": "builds",
+      "unit": "bookstackapp/bookstack",
+      "root": ".",
+      "argv": [
+        "docker-compose",
+        "build",
+        "app"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "docker-compose.yml:19",
+      "has": "build:",
+      "configured_in": "dev/docker/Dockerfile:1",
+      "what": "Builds the PHP and Apache image of the development container.",
+      "note": "docker-compose up builds it too, the first time; lines 31 to 37 of the Dockerfile point Apache to the public folder, turn on its rewrite module and raise the memory limit of PHP",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "Docker and Docker Compose",
+            "at": "dev/docs/development.md:78"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "bookstackapp/bookstack",
+      "root": ".",
+      "argv": [
+        "@php",
+        "./dev/licensing/gen-js-licenses"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "composer.json:79",
+      "has": "gen-js-licenses",
+      "inside": "composer.json",
+      "configured_in": "dev/licensing/gen-js-licenses:15",
+      "needs": {
+        "commands": [
+          {
+            "name": "npm install",
+            "at": "dev/licensing/gen-js-licenses:15"
+          }
+        ]
+      },
+      "what": "Writes dev/licensing/js-library-licenses.txt, the text the licences page shows, from the installed npm packages.",
+      "note": "first half of composer build-licenses",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "bookstackapp/bookstack",
+      "root": ".",
+      "argv": [
+        "@php",
+        "./dev/licensing/gen-php-licenses"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "composer.json:80",
+      "has": "gen-php-licenses",
+      "inside": "composer.json",
+      "configured_in": "dev/licensing/gen-php-licenses:12",
+      "needs": {
+        "commands": [
+          {
+            "name": "composer install",
+            "at": "dev/licensing/gen-php-licenses:12"
+          }
+        ]
+      },
+      "what": "Writes dev/licensing/php-library-licenses.txt, the text the licences page shows, from composer.lock and the installed packages.",
+      "note": "second half of composer build-licenses",
       "in_daodan": "not measured"
     },
     {
@@ -997,7 +1257,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "bookstackapp/bookstack",
       "root": ".",
       "argv": [
@@ -1028,6 +1288,17 @@
         ]
       },
       "before": [
+        {
+          "root": ".",
+          "argv": [
+            "composer",
+            "install",
+            "--prefer-dist",
+            "--no-interaction",
+            "--ansi"
+          ],
+          "declared_in": ".forgejo/workflows/test-migrations.yml:61"
+        },
         {
           "root": ".",
           "argv": [
@@ -1161,10 +1432,11 @@
       "has": "docker-php-ext-install",
       "inside": "dev/docker/Dockerfile",
       "what": "Installs the PHP extensions in the development image.",
+      "note": "inside the image, after the configuration of ldap and gd at lines 21 and 22",
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "bookstackapp/bookstack",
       "root": ".",
       "argv": [
@@ -1185,11 +1457,11 @@
           }
         ]
       },
-      "what": "Creates the test database's tables again and fills them.",
+      "what": "Undoes all the migrations of the test database, which deletes its tables and their data, creates the tables again and fills them with sample content.",
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "bookstackapp/bookstack",
       "root": ".",
       "argv": [
@@ -1209,9 +1481,15 @@
             "name": "APP_TIMEZONE",
             "at": "composer.json:100"
           }
+        ],
+        "services": [
+          {
+            "name": "MySQL",
+            "at": "app/Config/database.php:88"
+          }
         ]
       },
-      "what": "Creates the test database's tables again.",
+      "what": "Undoes all the migrations of the test database, which deletes its tables and their data, and runs them again.",
       "in_daodan": "not measured"
     },
     {
@@ -1231,7 +1509,21 @@
       "has": "db:seed --class=DummyContentSeeder",
       "inside": "composer.json",
       "what": "Fills the test database with an editor, a viewer, content and an API token.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "services": [
+          {
+            "name": "MySQL",
+            "at": "app/Config/database.php:88"
+          }
+        ],
+        "commands": [
+          {
+            "name": "@php artisan migrate:refresh",
+            "at": "composer.json:101"
+          }
+        ]
+      }
     },
     {
       "kind": "prepares",
@@ -1253,7 +1545,21 @@
       "from_docs": true,
       "configured_in": "docker-compose.yml:18",
       "what": "Creates the tables of the test database in the development containers.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "services": [
+          {
+            "name": "db",
+            "at": "docker-compose.yml:8"
+          }
+        ],
+        "tools": [
+          {
+            "name": "Docker Compose",
+            "at": "dev/docs/development.md:78"
+          }
+        ]
+      }
     },
     {
       "kind": "prepares",
@@ -1276,7 +1582,27 @@
       "from_docs": true,
       "configured_in": "docker-compose.yml:18",
       "what": "Fills the test database in the development containers.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "services": [
+          {
+            "name": "db",
+            "at": "docker-compose.yml:8"
+          }
+        ],
+        "tools": [
+          {
+            "name": "Docker Compose",
+            "at": "dev/docs/development.md:78"
+          }
+        ],
+        "commands": [
+          {
+            "name": "docker-compose run app php artisan migrate --database=mysql_testing",
+            "at": "dev/docs/development.md:103"
+          }
+        ]
+      }
     },
     {
       "kind": "prepares",
@@ -1336,6 +1662,32 @@
       "unit": "bookstackapp/bookstack",
       "root": ".",
       "argv": [
+        "php",
+        "artisan",
+        "key:generate"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".env.example:11",
+      "has": "php artisan key:generate",
+      "what": "Writes a new APP_KEY in the configuration file, run by hand.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "needs": {
+        "files": [
+          {
+            "name": ".env",
+            "at": "dev/docs/development.md:83"
+          }
+        ]
+      },
+      "note": "also said at .env.example.complete:21"
+    },
+    {
+      "kind": "prepares",
+      "unit": "bookstackapp/bookstack",
+      "root": ".",
+      "argv": [
         "@php",
         "artisan",
         "package:discover",
@@ -1347,10 +1699,11 @@
       "has": "artisan package:discover",
       "inside": "composer.json",
       "what": "Registers the Laravel packages, after Composer writes its autoloader.",
+      "note": "line 83 calls Laravel's postAutoloadDump before it",
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "bookstackapp/bookstack",
       "root": ".",
       "argv": [
@@ -1367,7 +1720,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "bookstackapp/bookstack",
       "root": ".",
       "argv": [
@@ -1428,7 +1781,7 @@
       "source": "proposal",
       "grade": "proposto",
       "rests_on": [
-        "database/seeders/LargeContentSeeder.php:13",
+        "database/seeders/LargeContentSeeder.php:15",
         "dev/docker/db-testing/run.sh:69"
       ],
       "why": "The seeder class exists and db:seed with its class is how the project runs the other one.",
@@ -1461,7 +1814,21 @@
       "has": "artisan migrate --force",
       "inside": "dev/docker/db-testing/run.sh",
       "what": "Creates the tables on one database version.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "services": [
+          {
+            "name": "bs-dbtest-db",
+            "at": "dev/docker/db-testing/run.sh:59"
+          }
+        ],
+        "env": [
+          {
+            "name": "TEST_DATABASE_URL",
+            "at": "dev/docker/db-testing/run.sh:67"
+          }
+        ]
+      }
     },
     {
       "kind": "prepares",
@@ -1482,7 +1849,27 @@
       "has": "db:seed --force",
       "inside": "dev/docker/db-testing/run.sh",
       "what": "Fills one database version.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "services": [
+          {
+            "name": "bs-dbtest-db",
+            "at": "dev/docker/db-testing/run.sh:59"
+          }
+        ],
+        "env": [
+          {
+            "name": "TEST_DATABASE_URL",
+            "at": "dev/docker/db-testing/run.sh:67"
+          }
+        ],
+        "commands": [
+          {
+            "name": "$APP_RUN artisan migrate",
+            "at": "dev/docker/db-testing/run.sh:68"
+          }
+        ]
+      }
     },
     {
       "kind": "prepares",
@@ -1585,6 +1972,556 @@
       "in_daodan": "not measured"
     },
     {
+      "kind": "maintains",
+      "unit": "bookstackapp/bookstack",
+      "root": ".",
+      "argv": [
+        "@php",
+        "-r",
+        "!file_exists('bootstrap/cache/services.php') || @unlink('bootstrap/cache/services.php');"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "composer.json:93",
+      "has": "@unlink('bootstrap/cache/services.php')",
+      "inside": "composer.json",
+      "what": "Removes the cached list of services before an install.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "bookstackapp/bookstack",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "systemctl",
+        "start",
+        "mysql"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".forgejo/workflows/test-php.yml:69",
+      "has": "systemctl start mysql",
+      "what": "Starts the MySQL server of the CI image for the PHP tests.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "bookstackapp/bookstack",
+      "root": ".",
+      "argv": [
+        "mysql",
+        "-uroot",
+        "-p<password>",
+        "-e",
+        "CREATE DATABASE IF NOT EXISTS `bookstack-test`;"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".forgejo/workflows/test-php.yml:73",
+      "has": "CREATE DATABASE IF NOT EXISTS",
+      "needs": {
+        "services": [
+          {
+            "name": "MySQL",
+            "at": ".forgejo/workflows/test-php.yml:69"
+          }
+        ]
+      },
+      "what": "Creates the test database in CI.",
+      "note": "the password is left out",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "bookstackapp/bookstack",
+      "root": ".",
+      "argv": [
+        "mysql",
+        "-uroot",
+        "-p<password>",
+        "-e",
+        "CREATE USER 'bookstack-test'@'localhost' IDENTIFIED WITH mysql_native_password BY '<password>';"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".forgejo/workflows/test-php.yml:74",
+      "has": "CREATE USER",
+      "needs": {
+        "services": [
+          {
+            "name": "MySQL",
+            "at": ".forgejo/workflows/test-php.yml:69"
+          }
+        ]
+      },
+      "what": "Creates the user of the test database in CI.",
+      "note": "both passwords are left out",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "bookstackapp/bookstack",
+      "root": ".",
+      "argv": [
+        "mysql",
+        "-uroot",
+        "-p<password>",
+        "-e",
+        "GRANT ALL ON \\`bookstack-test\\`.* TO 'bookstack-test'@'localhost';"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".forgejo/workflows/test-php.yml:75",
+      "has": "GRANT ALL ON",
+      "needs": {
+        "services": [
+          {
+            "name": "MySQL",
+            "at": ".forgejo/workflows/test-php.yml:69"
+          }
+        ]
+      },
+      "what": "Gives the user its rights on the test database in CI.",
+      "note": "the password is left out; line 76 reloads the rights with FLUSH PRIVILEGES",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "bookstackapp/bookstack",
+      "root": "dev/docker/db-testing",
+      "argv": [
+        "$ENGINE",
+        "run",
+        "-d",
+        "--rm",
+        "--name",
+        "bs-dbtest-db",
+        "-e",
+        "MYSQL_DATABASE=bookstack-test",
+        "-e",
+        "MYSQL_USER=bookstack",
+        "-e",
+        "MYSQL_PASSWORD=<password>",
+        "-e",
+        "MYSQL_ROOT_PASSWORD=<password>",
+        "--network=bs-dbtest-net",
+        "$img"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "dev/docker/db-testing/run.sh:59",
+      "has": "bs-dbtest-db",
+      "inside": "dev/docker/db-testing/run.sh",
+      "before": [
+        {
+          "root": "dev/docker/db-testing",
+          "argv": [
+            "$ENGINE",
+            "network",
+            "create",
+            "bs-dbtest-net"
+          ],
+          "declared_in": "dev/docker/db-testing/run.sh:58"
+        }
+      ],
+      "what": "Starts the database container of one of the eight versions, on the network the tests join.",
+      "note": "the passwords are left out; the script waits 20 seconds and stops the container at the end of each round",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "bookstackapp/bookstack",
+      "root": ".",
+      "argv": [
+        "apt-get",
+        "install",
+        "-y",
+        "git",
+        "zip",
+        "unzip",
+        "libfreetype-dev",
+        "libjpeg62-turbo-dev",
+        "libldap2-dev",
+        "libpng-dev",
+        "libzip-dev",
+        "wait-for-it"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "dev/docker/Dockerfile:5",
+      "has": "apt-get install -y",
+      "inside": "dev/docker/Dockerfile",
+      "what": "Installs the system packages of the development image.",
+      "note": "inside the image, whose context is the root",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "bookstackapp/bookstack",
+      "root": ".",
+      "argv": [
+        "pecl",
+        "install",
+        "xdebug"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "dev/docker/Dockerfile:24",
+      "has": "pecl install xdebug",
+      "inside": "dev/docker/Dockerfile",
+      "what": "Installs Xdebug in the development image.",
+      "note": "inside the image; line 25 enables it",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "bookstackapp/bookstack",
+      "root": ".",
+      "argv": [
+        "curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "dev/docker/Dockerfile:28",
+      "has": "getcomposer.org/installer",
+      "inside": "dev/docker/Dockerfile",
+      "what": "Installs Composer in the development image.",
+      "note": "inside the image",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "bookstackapp/bookstack",
+      "root": "dev/docker/db-testing",
+      "argv": [
+        "apt-get",
+        "install",
+        "-y",
+        "git",
+        "wget",
+        "zip",
+        "unzip",
+        "php",
+        "php-bcmath",
+        "php-curl",
+        "php-mbstring",
+        "php-gd",
+        "php-xml",
+        "php-zip",
+        "php-mysql",
+        "php-ldap"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "dev/docker/db-testing/Containerfile:5",
+      "has": "apt-get install -y",
+      "inside": "dev/docker/db-testing/Containerfile",
+      "what": "Installs PHP and its extensions in the image of the database compatibility run.",
+      "note": "inside the image",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "bookstackapp/bookstack",
+      "root": "dev/docker/db-testing",
+      "argv": [
+        "git",
+        "clone",
+        "https://codeberg.org/bookstack/bookstack.git",
+        "--branch",
+        "$BRANCH",
+        "--single-branch",
+        "/var/www/bookstack"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "dev/docker/db-testing/Containerfile:21",
+      "has": "git clone https://codeberg.org",
+      "inside": "dev/docker/db-testing/Containerfile",
+      "needs": {
+        "env": [
+          {
+            "name": "BRANCH",
+            "at": "dev/docker/db-testing/Containerfile:17"
+          }
+        ]
+      },
+      "what": "Downloads the branch to test into the image of the database compatibility run.",
+      "note": "inside the image",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "bookstackapp/bookstack",
+      "root": "dev/docker/db-testing",
+      "argv": [
+        "php",
+        "composer",
+        "install"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "dev/docker/db-testing/Containerfile:24",
+      "has": "php composer install",
+      "inside": "dev/docker/db-testing/Containerfile",
+      "what": "Installs the PHP dependencies in the image of the database compatibility run.",
+      "note": "inside the image, in /var/www/bookstack; line 23 downloads Composer",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "bookstackapp/bookstack",
+      "root": ".",
+      "argv": [
+        "php",
+        "artisan",
+        "bookstack:update-url",
+        "https://old.example.com",
+        "https://new.example.com"
+      ],
+      "interactive": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".env.example:20",
+      "has": "bookstack:update-url",
+      "configured_in": "app/Console/Commands/UpdateUrlCommand.php:15",
+      "needs": {
+        "services": [
+          {
+            "name": "MySQL",
+            "at": "app/Config/database.php:65"
+          }
+        ]
+      },
+      "what": "Replaces the old address of the instance with the new one in the database, after APP_URL changes.",
+      "note": "it asks for a confirmation unless --force is given, and reminds to run cache:clear after",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "bookstackapp/bookstack",
+      "root": ".",
+      "argv": [
+        "php",
+        "artisan",
+        "bookstack:install-module",
+        "<location>"
+      ],
+      "interactive": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "dev/docs/theme-system-modules.md:70",
+      "has": "bookstack:install-module",
+      "from_docs": true,
+      "configured_in": "app/Console/Commands/InstallModuleCommand.php:22",
+      "what": "Installs a theme module from a ZIP file or an address into the active theme.",
+      "note": "it asks whether the source is trusted, and what to do when a module of that name is there or no theme is active",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "bookstackapp/bookstack",
+      "root": ".",
+      "argv": [
+        "php",
+        "artisan",
+        "bookstack:regenerate-permissions"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "app/Console/Commands/RegeneratePermissionsCommand.php:16",
+      "has": "bookstack:regenerate-permissions",
+      "needs": {
+        "services": [
+          {
+            "name": "MySQL",
+            "at": "app/Config/database.php:65"
+          }
+        ]
+      },
+      "what": "Builds the table of the joint permissions again.",
+      "note": "--database=<connection> chooses another connection",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "bookstackapp/bookstack",
+      "root": ".",
+      "argv": [
+        "php",
+        "artisan",
+        "bookstack:regenerate-references"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "app/Console/Commands/RegenerateReferencesCommand.php:16",
+      "has": "bookstack:regenerate-references",
+      "needs": {
+        "services": [
+          {
+            "name": "MySQL",
+            "at": "app/Config/database.php:65"
+          }
+        ]
+      },
+      "what": "Builds the index of the links between the contents again.",
+      "note": "--database=<connection> chooses another connection",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "bookstackapp/bookstack",
+      "root": ".",
+      "argv": [
+        "php",
+        "artisan",
+        "bookstack:regenerate-search"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "app/Console/Commands/RegenerateSearchCommand.php:17",
+      "has": "bookstack:regenerate-search",
+      "needs": {
+        "services": [
+          {
+            "name": "MySQL",
+            "at": "app/Config/database.php:65"
+          }
+        ]
+      },
+      "what": "Builds the search index of all the contents again.",
+      "note": "--database=<connection> chooses another connection",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "bookstackapp/bookstack",
+      "root": ".",
+      "argv": [
+        "php",
+        "artisan",
+        "bookstack:db-utf8mb4"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "app/Console/Commands/UpgradeDatabaseEncodingCommand.php:15",
+      "has": "bookstack:db-utf8mb4",
+      "needs": {
+        "services": [
+          {
+            "name": "MySQL",
+            "at": "app/Config/database.php:65"
+          }
+        ]
+      },
+      "what": "Prints the SQL statements that change an old database to the utf8mb4 encoding; it runs none of them.",
+      "note": "--database=<connection> chooses another connection",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "bookstackapp/bookstack",
+      "root": ".",
+      "argv": [
+        "php",
+        "bookstack-system-cli",
+        "init",
+        "<target-directory>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "bookstack-system-cli:300",
+      "has": "src/Commands/InitCommand.php",
+      "needs": {
+        "tools": [
+          {
+            "name": "PHP 8.2 or later with fourteen extensions",
+            "at": "bookstack-system-cli:307"
+          },
+          {
+            "name": "git",
+            "at": "bookstack-system-cli:307"
+          }
+        ]
+      },
+      "what": "Makes a new installation: clones the release branch with git, downloads the PHP dependencies, writes .env from its template and generates APP_KEY.",
+      "note": "the script is a phar archive: its text was read by inflating the member src/Commands/InitCommand.php, and the line is the one of the name of the member in its manifest, as the checker counts lines; the database, the migrations and the web server are left to the person; line 307 names src/Services/RequirementsValidator.php, which checks PHP, its extensions and git first",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "bookstackapp/bookstack",
+      "root": ".",
+      "argv": [
+        "php",
+        "bookstack-system-cli",
+        "update"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "bookstack-system-cli:302",
+      "has": "src/Commands/UpdateCommand.php",
+      "needs": {
+        "tools": [
+          {
+            "name": "PHP 8.2 or later with fourteen extensions",
+            "at": "bookstack-system-cli:307"
+          },
+          {
+            "name": "git",
+            "at": "bookstack-system-cli:307"
+          }
+        ],
+        "services": [
+          {
+            "name": "MySQL",
+            "at": "app/Config/database.php:65"
+          }
+        ]
+      },
+      "what": "Updates an installation in place: pulls the release branch with git, downloads the PHP dependencies, migrates the database and clears the caches.",
+      "note": "the script is a phar archive: its text was read by inflating the member src/Commands/UpdateCommand.php, and the line is the one of the name of the member in its manifest, as the checker counts lines; line 307 names src/Services/RequirementsValidator.php, which checks PHP, its extensions and git first; when the pull changes the CLI itself the command stops and is run again",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "bookstackapp/bookstack",
+      "root": ".",
+      "argv": [
+        "php",
+        "bookstack-system-cli",
+        "download-vendor"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "bookstack-system-cli:297",
+      "has": "src/Commands/DownloadVendorCommand.php",
+      "needs": {
+        "files": [
+          {
+            "name": "dev/checksums/vendor",
+            "at": "dev/checksums/vendor:1"
+          }
+        ],
+        "tools": [
+          {
+            "name": "PHP",
+            "at": "bookstack-system-cli:1"
+          }
+        ]
+      },
+      "what": "Downloads the vendor folder of the installed version from files.bookstackapp.com, compares it with dev/checksums/vendor and unpacks it.",
+      "note": "the script is a phar archive: its text was read by inflating the member src/Commands/DownloadVendorCommand.php, and the line is the one of the name of the member in its manifest, as the checker counts lines",
+      "in_daodan": "not measured"
+    },
+    {
       "kind": "debug",
       "unit": "bookstackapp/bookstack",
       "root": ".",
@@ -1622,9 +2559,394 @@
           }
         ]
       },
-      "what": "Every request in the development container connects to the editor's debugger.",
+      "what": "Every request and every PHP command in the development container connects to the editor's debugger.",
       "note": "the project's folder is /app in the container, so the editor maps it",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "bookstackapp/bookstack",
+      "root": ".",
+      "argv": [
+        "phpstan",
+        "--memory-limit=2g"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "composer.json:73",
+      "has": "phpstan --memory-limit=2g",
+      "also_in": [
+        ".forgejo/workflows/analyse-php.yml:45",
+        "dev/docs/development.md:55"
+      ],
+      "what": "Analyses the PHP code with PHPStan and Larastan.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "bookstackapp/bookstack",
+      "root": ".",
+      "argv": [
+        "phpcbf"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "composer.json:74",
+      "has": "phpcbf",
+      "also_in": [
+        "dev/docs/development.md:52"
+      ],
+      "what": "Formats the PHP code and fixes the lint problems it can with PHP_CodeSniffer.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "bookstackapp/bookstack",
+      "root": ".",
+      "argv": [
+        "phpcs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "composer.json:75",
+      "has": "phpcs",
+      "also_in": [
+        ".forgejo/workflows/lint-php.yml:28",
+        "dev/docs/development.md:46"
+      ],
+      "what": "Lints the PHP code with PHP_CodeSniffer.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "bookstackapp/bookstack",
+      "root": ".",
+      "argv": [
+        "composer",
+        "lint",
+        "--",
+        "-s"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "dev/docs/development.md:49",
+      "has": "composer lint -- -s",
+      "from_docs": true,
+      "what": "Lints the PHP code and prints the names of the rules.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": ".@npm",
+      "root": ".",
+      "argv": [
+        "eslint",
+        "resources/**/*.js",
+        "resources/**/*.mjs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:15",
+      "has": "eslint \\\"resources/**/*.js\\\" \\\"resources/**/*.mjs\\\"",
+      "also_in": [
+        ".forgejo/workflows/lint-js.yml:27",
+        "dev/docs/development.md:66"
+      ],
+      "what": "Lints the JavaScript code with ESLint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": ".@npm",
+      "root": ".",
+      "argv": [
+        "eslint",
+        "--fix",
+        "resources/**/*.js",
+        "resources/**/*.mjs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:16",
+      "has": "eslint --fix \\\"resources/**/*.js\\\" \\\"resources/**/*.mjs\\\"",
+      "also_in": [
+        "dev/docs/development.md:69"
+      ],
+      "what": "Fixes the lint problems of the JavaScript code that ESLint can fix.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": ".@npm",
+      "root": ".",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:17",
+      "has": "tsc --noEmit",
+      "also_in": [
+        ".forgejo/workflows/test-js.yml:29"
+      ],
+      "what": "Checks the types of the TypeScript code without writing files.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "bookstackapp/bookstack",
+      "root": ".",
+      "argv": [
+        "php",
+        "artisan",
+        "bookstack:assign-sort-rule",
+        "<sort-rule>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "app/Console/Commands/AssignSortRuleCommand.php:17",
+      "has": "bookstack:assign-sort-rule",
+      "what": "Assigns a sort rule to books, chosen by the options.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "bookstackapp/bookstack",
+      "root": ".",
+      "argv": [
+        "php",
+        "artisan",
+        "bookstack:cleanup-images"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "app/Console/Commands/CleanupImagesCommand.php:16",
+      "has": "bookstack:cleanup-images",
+      "what": "Counts the images and drawings that no content uses, and deletes them with --force.",
+      "in_daodan": "not measured",
+      "note": "Without --force it is a dry run; the paths are printed only with -v. With --all it also takes the images used only in old revisions. The deleted images are lost."
+    },
+    {
+      "kind": "maintains",
+      "unit": "bookstackapp/bookstack",
+      "root": ".",
+      "argv": [
+        "php",
+        "artisan",
+        "bookstack:clear-activity"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "app/Console/Commands/ClearActivityCommand.php:15",
+      "has": "bookstack:clear-activity",
+      "what": "Deletes the audit log of what the users did.",
+      "in_daodan": "not measured",
+      "note": "It erases data."
+    },
+    {
+      "kind": "maintains",
+      "unit": "bookstackapp/bookstack",
+      "root": ".",
+      "argv": [
+        "php",
+        "artisan",
+        "bookstack:clear-revisions"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "app/Console/Commands/ClearRevisionsCommand.php:16",
+      "has": "bookstack:clear-revisions",
+      "what": "Deletes the revisions of the pages.",
+      "in_daodan": "not measured",
+      "note": "It erases data; with --all the update drafts too."
+    },
+    {
+      "kind": "maintains",
+      "unit": "bookstackapp/bookstack",
+      "root": ".",
+      "argv": [
+        "php",
+        "artisan",
+        "bookstack:clear-views"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "app/Console/Commands/ClearViewsCommand.php:15",
+      "has": "bookstack:clear-views",
+      "what": "Deletes the view counts of all the contents.",
+      "in_daodan": "not measured",
+      "note": "It erases data."
+    },
+    {
+      "kind": "maintains",
+      "unit": "bookstackapp/bookstack",
+      "root": ".",
+      "argv": [
+        "php",
+        "artisan",
+        "bookstack:copy-shelf-permissions"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "app/Console/Commands/CopyShelfPermissionsCommand.php:16",
+      "has": "bookstack:copy-shelf-permissions",
+      "what": "Replaces the permissions of the books of one shelf (--slug) or of all the shelves (--all) with those of their shelf.",
+      "in_daodan": "not measured",
+      "note": "The permissions set on the books are lost. With --all it asks for confirmation, and a book on several shelves keeps the permissions of the last one."
+    },
+    {
+      "kind": "maintains",
+      "unit": "bookstackapp/bookstack",
+      "root": ".",
+      "argv": [
+        "php",
+        "artisan",
+        "bookstack:delete-users"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "app/Console/Commands/DeleteUsersCommand.php:16",
+      "has": "bookstack:delete-users",
+      "what": "Deletes the users that are neither administrators nor system users.",
+      "in_daodan": "not measured",
+      "note": "It erases data, after a confirmation."
+    },
+    {
+      "kind": "maintains",
+      "unit": "bookstackapp/bookstack",
+      "root": ".",
+      "argv": [
+        "php",
+        "artisan",
+        "bookstack:refresh-avatar"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "app/Console/Commands/RefreshAvatarCommand.php:19",
+      "has": "bookstack:refresh-avatar",
+      "what": "Counts the chosen users whose avatar would be fetched again and, with --force, deletes their avatar images and fetches new ones.",
+      "in_daodan": "not measured",
+      "note": "Without --force it is a dry run. With --force the avatars that the users have now are lost, after a confirmation."
+    },
+    {
+      "kind": "maintains",
+      "unit": "bookstackapp/bookstack",
+      "root": ".",
+      "argv": [
+        "php",
+        "artisan",
+        "bookstack:reset-mfa"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "app/Console/Commands/ResetMfaCommand.php:17",
+      "has": "bookstack:reset-mfa",
+      "what": "Removes the multi-factor authentication methods of one user.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "bookstackapp/bookstack",
+      "root": ".",
+      "argv": [
+        "docker-compose",
+        "run",
+        "app",
+        "php",
+        "artisan",
+        "list"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "dev/docs/development.md:92",
+      "has": "docker-compose run app php artisan list",
+      "from_docs": true,
+      "what": "Lists the artisan commands in the development container.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "bookstackapp/bookstack",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "forgejo-actions",
+        "type": "https://github.com/crowdin/github-action@v2"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".forgejo/workflows/sync-translations.yml:23",
+      "has": "https://github.com/crowdin/github-action@v2",
+      "what": "Uploads the English texts to Crowdin and commits the translations to the branch l10n_development.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "bookstackapp/bookstack",
+      "root": ".",
+      "argv": [
+        "snyk",
+        "monitor",
+        "--file=composer.lock",
+        "--project-name=bookstack-${{forgejo.ref_name}}-composer"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".forgejo/workflows/update-snyk.yml:26",
+      "has": "snyk monitor --file=composer.lock --project-name=bookstack-${{forgejo.ref_name}}-composer",
+      "what": "Sends the PHP lockfile to Snyk, which watches it for known vulnerabilities.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": ".@npm",
+      "root": ".",
+      "argv": [
+        "snyk",
+        "monitor",
+        "--file=package-lock.json",
+        "--project-name=bookstack-${{forgejo.ref_name}}-npm"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".forgejo/workflows/update-snyk.yml:33",
+      "has": "snyk monitor --file=package-lock.json --project-name=bookstack-${{forgejo.ref_name}}-npm",
+      "what": "Sends the npm lockfile to Snyk, which watches it for known vulnerabilities.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "bookstackapp/bookstack",
+      "root": ".",
+      "argv": [
+        "php",
+        "bookstack-system-cli",
+        "backup"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "bookstack-system-cli:296",
+      "has": "src/Commands/BackupCommand.php",
+      "what": "Writes a ZIP file with the database, the uploads and the themes of an installation.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "bookstackapp/bookstack",
+      "root": ".",
+      "argv": [
+        "php",
+        "bookstack-system-cli",
+        "restore"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "bookstack-system-cli:300",
+      "has": "src/Commands/RestoreCommand.php",
+      "what": "Restores the database, the uploads and the themes of an installation from a backup file.",
+      "in_daodan": "not measured",
+      "note": "It replaces the data that the installation has."
     }
   ],
   "environment": [
@@ -1648,12 +2970,17 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:19",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "dev/docs/development.md:83",
           "how": "literal"
         }
       ],
-      "what": "The environment name: production, local or testing."
+      "what": "The environment name: production, development, testing or demo; the development guide sets local. With demo the application refuses some changes and hides the IP addresses."
     },
     {
       "name": "APP_DEBUG",
@@ -1675,7 +3002,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:20",
           "how": "literal"
         }
@@ -1707,9 +3034,19 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:26",
           "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "dev/docs/development.md:83",
+          "how": "literal"
+        },
+        {
+          "at": "tests/Unit/ConfigTest.php:219",
+          "where": "test",
+          "how": "empty"
         }
       ],
       "what": "The key of everything the application encrypts; key:generate writes one."
@@ -1744,8 +3081,33 @@
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:24",
+          "how": "literal"
+        },
+        {
+          "at": "tests/Entity/PageContentFilteringTest.php:503",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/Search/EntitySearchTest.php:39",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "tests/SecurityHeaderTest.php:30",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "tests/Unit/ConfigTest.php:135",
+          "where": "test",
+          "how": "empty"
+        },
+        {
+          "at": "tests/UrlTest.php:11",
+          "where": "test",
           "how": "literal"
         }
       ],
@@ -1771,7 +3133,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:21",
           "how": "literal"
         }
@@ -1798,7 +3160,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:23",
           "how": "literal"
         }
@@ -1826,7 +3188,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:25",
           "how": "literal"
         },
@@ -1858,7 +3220,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:27",
           "how": "literal"
         }
@@ -1886,9 +3248,19 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:22",
           "how": "literal"
+        },
+        {
+          "at": "tests/TestCase.php:188",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/Theme/LogicalThemeTest.php:19",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "The folder of the active theme."
@@ -1934,7 +3306,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:36",
           "how": "literal"
         }
@@ -1969,6 +3341,11 @@
           "where": "compose",
           "at": "docker-compose.yml:25",
           "how": "literal"
+        },
+        {
+          "at": "tests/Unit/ConfigTest.php:189",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "The database host, with an optional port."
@@ -2180,6 +3557,16 @@
           "how": "literal"
         },
         {
+          "where": "ci",
+          "at": ".forgejo/workflows/test-migrations.yml:73",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".forgejo/workflows/test-migrations.yml:79",
+          "how": "literal"
+        },
+        {
           "where": "script",
           "at": "dev/docker/db-testing/run.sh:67",
           "how": "literal"
@@ -2200,7 +3587,7 @@
         "starts",
         "tests"
       ],
-      "read_in": "docker-compose.yml:11",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -2215,7 +3602,7 @@
           "how": "literal"
         }
       ],
-      "what": "The database the MySQL container creates."
+      "what": "The database the MySQL container creates. The mysql image reads it."
     },
     {
       "name": "MYSQL_USER",
@@ -2225,7 +3612,8 @@
       ],
       "used_for": [
         "starts",
-        "tests"
+        "tests",
+        "prepares"
       ],
       "read_in": "app/Config/database.php:93",
       "required": false,
@@ -2252,7 +3640,8 @@
       ],
       "used_for": [
         "starts",
-        "tests"
+        "tests",
+        "prepares"
       ],
       "read_in": "app/Config/database.php:94",
       "required": false,
@@ -2278,7 +3667,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "docker-compose.yml:14",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -2288,7 +3677,7 @@
           "how": "literal"
         }
       ],
-      "what": "Asks the MySQL container for a random root password; a switch, not a password."
+      "what": "Asks the MySQL container for a random root password; a switch, not a password. The mysql image reads it."
     },
     {
       "name": "MYSQL_ROOT_PASSWORD",
@@ -2297,7 +3686,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": "dev/docker/db-testing/run.sh:63",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -2307,7 +3696,7 @@
           "how": "literal"
         }
       ],
-      "what": "The root password of the databases of the compatibility run."
+      "what": "The root password of the databases of the compatibility run. The MySQL and MariaDB images read it."
     },
     {
       "name": "MARIADB_USER",
@@ -2316,7 +3705,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".forgejo/workflows/test-migrations.yml:35",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -2326,7 +3715,7 @@
           "how": "literal"
         }
       ],
-      "what": "The user of the migration tests' MariaDB."
+      "what": "The user of the migration tests' MariaDB. The mariadb image reads it."
     },
     {
       "name": "MARIADB_PASSWORD",
@@ -2335,7 +3724,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".forgejo/workflows/test-migrations.yml:36",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -2345,7 +3734,7 @@
           "how": "literal"
         }
       ],
-      "what": "The password of the migration tests' MariaDB."
+      "what": "The password of the migration tests' MariaDB. The mariadb image reads it."
     },
     {
       "name": "MARIADB_DATABASE",
@@ -2354,7 +3743,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".forgejo/workflows/test-migrations.yml:37",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -2364,7 +3753,7 @@
           "how": "literal"
         }
       ],
-      "what": "The database of the migration tests' MariaDB."
+      "what": "The database of the migration tests' MariaDB. The mariadb image reads it."
     },
     {
       "name": "MARIADB_ROOT_PASSWORD",
@@ -2373,7 +3762,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".forgejo/workflows/test-migrations.yml:38",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -2383,7 +3772,7 @@
           "how": "literal"
         }
       ],
-      "what": "The root password of the migration tests' MariaDB."
+      "what": "The root password of the migration tests' MariaDB. The mariadb image reads it."
     },
     {
       "name": "MYSQL_ATTR_SSL_CA",
@@ -2438,8 +3827,8 @@
           "how": "literal"
         },
         {
-          "where": "script",
-          "at": "phpunit.xml:39",
+          "where": "test",
+          "at": "phpunit.xml:38",
           "how": "literal"
         }
       ],
@@ -2560,9 +3949,14 @@
           "how": "literal"
         },
         {
-          "where": "script",
-          "at": "phpunit.xml:40",
+          "where": "test",
+          "at": "phpunit.xml:39",
           "how": "literal"
+        },
+        {
+          "at": "tests/Unit/ConfigTest.php:165",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "The mail server's port."
@@ -2643,6 +4037,11 @@
           "where": "template",
           "at": ".env.example.complete:87",
           "how": "empty"
+        },
+        {
+          "at": "tests/Unit/ConfigTest.php:165",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "Requires TLS to the mail server."
@@ -2667,8 +4066,13 @@
           "how": "literal"
         },
         {
-          "where": "script",
-          "at": "phpunit.xml:41",
+          "where": "test",
+          "at": "phpunit.xml:40",
+          "how": "literal"
+        },
+        {
+          "at": "tests/Unit/ConfigTest.php:119",
+          "where": "test",
           "how": "literal"
         }
       ],
@@ -2730,7 +4134,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:33",
           "how": "literal"
         }
@@ -2837,7 +4241,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:35",
           "how": "literal"
         }
@@ -2864,7 +4268,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:34",
           "how": "literal"
         }
@@ -2948,7 +4352,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:53",
           "how": "literal"
         }
@@ -2980,8 +4384,13 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:54",
+          "how": "literal"
+        },
+        {
+          "at": "tests/Unit/ConfigTest.php:21",
+          "where": "test",
           "how": "literal"
         }
       ],
@@ -3007,7 +4416,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:56",
           "how": "literal"
         }
@@ -3034,7 +4443,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:55",
           "how": "literal"
         }
@@ -3192,12 +4601,12 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:42",
           "how": "literal"
         }
       ],
-      "what": "The sign-in method: standard, ldap, saml2 or oidc."
+      "what": "The sign-in method: standard, ldap, saml2 or oidc; phpunit.xml:67 also sets SAML2_ENABLED, which no code reads."
     },
     {
       "name": "AUTH_AUTO_INITIATE",
@@ -3219,7 +4628,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:43",
           "how": "literal"
         }
@@ -3527,7 +4936,7 @@
           "how": "empty"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:57",
           "how": "literal"
         }
@@ -3555,7 +4964,7 @@
           "how": "empty"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:58",
           "how": "literal"
         }
@@ -3582,7 +4991,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:59",
           "how": "empty"
         }
@@ -3609,7 +5018,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:60",
           "how": "empty"
         }
@@ -3745,7 +5154,7 @@
           "how": "empty"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:61",
           "how": "literal"
         }
@@ -3773,7 +5182,7 @@
           "how": "empty"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:62",
           "how": "literal"
         }
@@ -3800,7 +5209,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:65",
           "how": "empty"
         }
@@ -3827,7 +5236,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:63",
           "how": "empty"
         }
@@ -3854,7 +5263,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:64",
           "how": "empty"
         }
@@ -4356,7 +5765,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:50",
           "how": "literal"
         }
@@ -4383,7 +5792,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:49",
           "how": "literal"
         }
@@ -4558,7 +5967,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:51",
           "how": "literal"
         }
@@ -4649,7 +6058,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:52",
           "how": "literal"
         }
@@ -5421,7 +6830,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:44",
           "how": "literal"
         }
@@ -5448,7 +6857,7 @@
           "how": "empty"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:48",
           "how": "empty"
         }
@@ -5559,7 +6968,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:73",
           "how": "literal"
         }
@@ -5671,7 +7080,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:72",
           "how": "literal"
         }
@@ -5720,7 +7129,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:71",
           "how": "literal"
         }
@@ -5747,8 +7156,13 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:47",
+          "how": "literal"
+        },
+        {
+          "at": "tests/Unit/ConfigTest.php:212",
+          "where": "test",
           "how": "literal"
         }
       ],
@@ -5771,9 +7185,14 @@
           "where": "template",
           "at": ".env.example.complete:371",
           "how": "literal"
+        },
+        {
+          "at": "tests/Unit/ConfigTest.php:205",
+          "where": "test",
+          "how": "empty"
         }
       ],
-      "what": "What is filtered out of the pages' content."
+      "what": "What is filtered out of the pages' content; phpunit.xml:46 sets the name CONTENT_FILTERING instead, which no code reads, so the tests run with the default."
     },
     {
       "name": "ALLOW_ROBOTS",
@@ -5816,7 +7235,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:45",
           "how": "literal"
         }
@@ -5843,9 +7262,14 @@
           "how": "empty"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:30",
           "how": "empty"
+        },
+        {
+          "at": "tests/SecurityHeaderTest.php:20",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "The sites that may show the instance in a frame."
@@ -5870,7 +7294,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:31",
           "how": "literal"
         }
@@ -5897,7 +7321,7 @@
           "how": "empty"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:28",
           "how": "empty"
         }
@@ -5924,7 +7348,7 @@
           "how": "empty"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:29",
           "how": "empty"
         }
@@ -5951,7 +7375,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:32",
           "how": "literal"
         }
@@ -6020,7 +7444,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:68",
           "how": "literal"
         }
@@ -6042,7 +7466,7 @@
       "default_in": "app/Config/logging.php:23",
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:41",
           "how": "literal"
         }
@@ -6070,7 +7494,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:69",
           "how": "empty"
         }
@@ -6097,7 +7521,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:70",
           "how": "literal"
         }
@@ -6124,7 +7548,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:74",
           "how": "literal"
         }
@@ -6146,7 +7570,7 @@
       "default_in": "app/Config/hashing.php:24",
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:37",
           "how": "literal"
         }
@@ -6184,7 +7608,7 @@
       "default_in": "app/Config/debugbar.php:17",
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:66",
           "how": "literal"
         }
@@ -6268,6 +7692,48 @@
       "what": "The branch the database compatibility image clones."
     },
     {
+      "name": "phpextensions",
+      "secret": false,
+      "units": [
+        "bookstackapp/bookstack"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": ".forgejo/workflows/test-php.yml:48",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".forgejo/workflows/test-php.yml:24",
+          "how": "literal"
+        }
+      ],
+      "what": "The PHP extensions the CI job of the tests installs."
+    },
+    {
+      "name": "phpextensioncachekey",
+      "secret": false,
+      "units": [
+        "bookstackapp/bookstack"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": ".forgejo/workflows/test-php.yml:35",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".forgejo/workflows/test-php.yml:25",
+          "how": "literal"
+        }
+      ],
+      "what": "The key of the CI cache of the PHP extensions."
+    },
+    {
       "name": "COMPOSER_AUTH",
       "secret": true,
       "units": [
@@ -6276,7 +7742,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": ".forgejo/workflows/test-php.yml:65",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6296,7 +7762,7 @@
           "how": "secret"
         }
       ],
-      "what": "Composer's token for GitHub downloads, from the secret GH_TOKEN."
+      "what": "Composer's token for GitHub downloads, from the secret GH_TOKEN. Composer reads it."
     },
     {
       "name": "CROWDIN_PROJECT_ID",
@@ -6359,6 +7825,72 @@
         }
       ],
       "what": "The token for Snyk."
+    },
+    {
+      "name": "GITHUB_OUTPUT",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": [
+        ".forgejo/workflows/test-php.yml:53",
+        ".forgejo/workflows/test-migrations.yml:51",
+        ".forgejo/workflows/analyse-php.yml:30"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "File of the runner where a step writes Composer's cache folder for the cache step; set by the runner."
+    },
+    {
+      "name": "USER",
+      "secret": false,
+      "units": [
+        ".@npm"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "package.json:14",
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "The user who gets the written folders back with npm run permissions; set by the operating system."
+    },
+    {
+      "name": "PHP_INI_DIR",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "dev/docker/Dockerfile:36",
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "The folder of PHP's configuration in the image; set by the base image php:8.5-apache."
+    },
+    {
+      "name": "SHELL",
+      "secret": false,
+      "units": [
+        ".@npm"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "dev/docker/entrypoint.node.sh:8",
+          "how": "literal"
+        }
+      ],
+      "what": "The shell given to npm run watch in the node container; no file of the repository reads it."
     }
   ],
   "logins": [
@@ -6377,13 +7909,13 @@
         "documented_in": "dev/docs/development.md:87"
       },
       "needed_for": [
-        "starts of bookstackapp/bookstack",
         "Sign-in with e-mail and password",
         "Page creation",
         "Settings change",
         "User invitation"
       ],
-      "what": "The e-mail and password form, with the administrator that the first migration creates."
+      "what": "The e-mail and password form, with the administrator that the first migration creates.",
+      "note": "Command context · starts of bookstackapp/bookstack."
     },
     {
       "interface": "Website",
@@ -6398,9 +7930,10 @@
         "at": "app/Console/Commands/CreateAdminCommand.php:74"
       },
       "needed_for": [
-        "starts of bookstackapp/bookstack"
+        "Sign-in with e-mail and password"
       ],
-      "what": "The e-mail and password form, with an administrator made by bookstack:create-admin, whose options give the e-mail and the password."
+      "what": "The e-mail and password form, with an administrator made by bookstack:create-admin, whose options give the e-mail and the password.",
+      "note": "Command context · starts of bookstackapp/bookstack."
     },
     {
       "interface": "Website",
@@ -6415,9 +7948,10 @@
         "at": "database/seeders/DummyContentSeeder.php:29"
       },
       "needed_for": [
-        "tests of bookstackapp/bookstack"
+        "Sign-in with e-mail and password"
       ],
-      "what": "The editor and the viewer of the sample data, with generated e-mails; the tests act as them without the form."
+      "what": "The editor and the viewer of the sample data, with generated e-mails; the tests act as them without the form.",
+      "note": "Command context · tests of bookstackapp/bookstack."
     },
     {
       "interface": "Website",
@@ -6435,6 +7969,74 @@
         "Registration with e-mail confirmation"
       ],
       "what": "A person registers, when the setting registration-enabled is on and the method is standard."
+    },
+    {
+      "interface": "Website",
+      "unit": "bookstackapp/bookstack",
+      "method": "form",
+      "at": "resources/views/auth/invite-set-password.blade.php:10",
+      "has": "/register/invite/",
+      "checked_at": "app/Access/Controllers/UserInviteController.php:64",
+      "account": {
+        "from": "registration",
+        "env": [],
+        "at": "app/Users/UserRepo.php:114"
+      },
+      "needed_for": [
+        "User invitation"
+      ],
+      "what": "A person an administrator invited opens the link of the e-mail and chooses the first password, then signs in with the e-mail and password form."
+    },
+    {
+      "interface": "Website",
+      "unit": "bookstackapp/bookstack",
+      "method": "form",
+      "at": "resources/views/auth/passwords/reset.blade.php:9",
+      "has": "/password/reset",
+      "checked_at": "app/Access/Controllers/ResetPasswordController.php:53",
+      "account": {
+        "from": "registration",
+        "env": [],
+        "at": "app/Access/RegistrationService.php:97"
+      },
+      "needed_for": [
+        "Password reset"
+      ],
+      "what": "A person with an account opens the link of the reset e-mail and chooses a new password, which also signs the person in."
+    },
+    {
+      "interface": "Website",
+      "unit": "bookstackapp/bookstack",
+      "method": "form",
+      "at": "resources/views/mfa/parts/verify-totp.blade.php:5",
+      "has": "/mfa/totp/verify",
+      "checked_at": "app/Access/Controllers/MfaTotpController.php:103",
+      "account": {
+        "from": "registration",
+        "env": [],
+        "at": "app/Access/Controllers/MfaTotpController.php:70"
+      },
+      "needed_for": [
+        "Multi-factor verification"
+      ],
+      "what": "Second step of any sign-in for an account that set up an authenticator app: the code of the app. No seeded account has one."
+    },
+    {
+      "interface": "Website",
+      "unit": "bookstackapp/bookstack",
+      "method": "form",
+      "at": "resources/views/mfa/parts/verify-backup_codes.blade.php:5",
+      "has": "/mfa/backup_codes/verify",
+      "checked_at": "app/Access/Controllers/MfaBackupCodesController.php:92",
+      "account": {
+        "from": "registration",
+        "env": [],
+        "at": "app/Access/Controllers/MfaBackupCodesController.php:58"
+      },
+      "needed_for": [
+        "Multi-factor verification"
+      ],
+      "what": "Second step of any sign-in with one of the backup codes of the account, each good for one use."
     },
     {
       "interface": "Website",
@@ -6671,7 +8273,7 @@
       "what": "Sign-in with Discord, when DISCORD_APP_ID and DISCORD_APP_SECRET are set."
     },
     {
-      "interface": null,
+      "interface": "REST API",
       "unit": "bookstackapp/bookstack",
       "method": "api key",
       "at": "app/Api/ApiTokenGuard.php:81",
@@ -6680,17 +8282,17 @@
       "account": {
         "from": "seed",
         "env": [],
-        "at": "database/seeders/DummyContentSeeder.php:70"
+        "at": "database/seeders/DummyContentSeeder.php:73"
       },
       "needed_for": [
-        "tests of bookstackapp/bookstack",
         "Page creation through the API",
         "Search through the API"
       ],
-      "what": "The id and secret of an API token in the Authorization header, with the token of the sample data's editor."
+      "what": "The id and secret of an API token in the Authorization header, with the token of the sample data's editor.",
+      "note": "Command context · tests of bookstackapp/bookstack."
     },
     {
-      "interface": null,
+      "interface": "REST API",
       "unit": "bookstackapp/bookstack",
       "method": "api key",
       "at": "app/Api/ApiTokenGuard.php:81",
@@ -6704,7 +8306,7 @@
       "needed_for": [
         "Page creation through the API"
       ],
-      "what": "An API token that a signed-in user with the access-api permission creates on the website."
+      "what": "An API token that a signed-in user with the access-api permission creates on the website. A browser already signed in can also read the API with its session, with GET only (app/Http/Middleware/ApiAuthenticate.php:42)."
     }
   ],
   "gaps": [
@@ -6721,30 +8323,6 @@
       "why": "no file of the project names it; Laravel's default is also the port of the esbuild live reload"
     },
     {
-      "class": "other_kind",
-      "unit": "bookstackapp/bookstack",
-      "what": "check-static (phpstan), format (phpcbf), lint (phpcs), build-licenses, and the pre-install removal of bootstrap/cache/services.php; in CI composer check-static and composer lint; in docs composer lint -- -s",
-      "why": "static analysis, format, lint, licence lists"
-    },
-    {
-      "class": "other_kind",
-      "unit": ".@npm",
-      "what": "lint and fix (eslint), ts:lint (tsc --noEmit); in CI npm run lint and npm run ts:lint",
-      "why": "lint and type check"
-    },
-    {
-      "class": "other_kind",
-      "unit": "bookstackapp/bookstack",
-      "what": "the maintenance commands bookstack:* (16, listed in graph.json) other than create-admin",
-      "why": "administration of a running instance"
-    },
-    {
-      "class": "other_kind",
-      "unit": null,
-      "what": "the workflows sync-translations (Crowdin) and update-snyk",
-      "why": "translation exchange and dependency monitoring"
-    },
-    {
       "class": "secret_in_source",
       "unit": "bookstackapp/bookstack",
       "what": "database passwords of the development containers: docker-compose.yml lines 13, 29, 30",
@@ -6759,13 +8337,13 @@
     {
       "class": "secret_in_source",
       "unit": "bookstackapp/bookstack",
-      "what": "phpunit.xml lines 26, 58 and 62 hold an application key and two OAuth secrets for the tests",
+      "what": "phpunit.xml lines 26, 58 and 62 hold an application key and two OAuth secrets for the tests; tests/Helpers/OidcJwtHelper.php:92 holds the private key that signs the OpenID Connect tokens of the tests",
       "why": "fixed values for tests"
     },
     {
       "class": "secret_in_source",
       "unit": "bookstackapp/bookstack",
-      "what": "the password of the first administrator is in database/migrations/2014_10_12_000000_create_users_table.php:29, and written in dev/docs/development.md:87 and tests/Auth/AuthTest.php:21; the secret of the sample API token is in database/seeders/DummyContentSeeder.php:77 and tests/Api/TestsApi.php",
+      "what": "the password of the first administrator is in database/migrations/2014_10_12_000000_create_users_table.php:29, and written in dev/docs/development.md:87 and tests/Auth/AuthTest.php:21; the secret of the sample API token is in database/seeders/DummyContentSeeder.php:77 and tests/Api/TestsApi.php:10",
       "why": "a default to be changed at the first sign-in, and sample data"
     },
     {
@@ -6777,32 +8355,26 @@
     {
       "class": "outside_repository",
       "unit": "bookstackapp/bookstack",
-      "what": "the release steps are a script of another repository",
-      "why": "dev/docs/release-process.md:24"
-    },
-    {
-      "class": "outside_repository",
-      "unit": "bookstackapp/bookstack",
-      "what": "bookstack-system-cli has its own commands, which are not listed",
-      "why": "a built archive whose source is not here"
+      "what": "the release: the merge into the release branch, the commit of the built CSS and JavaScript, the tag, and the vendor archive on files.bookstackapp.com",
+      "why": "dev/docs/release-process.md:23 and dev/docs/development.md:4 describe it in words; the script with the commands is in the devops repository that dev/docs/release-process.md:24 names, and none of the eight workflows here publishes"
     },
     {
       "class": "not_established",
       "unit": "bookstackapp/bookstack",
       "what": "how a queue worker is started when QUEUE_CONNECTION is database or redis",
-      "why": "no file of the project starts one"
+      "why": "searched queue:work, queue:listen and supervisor in the tracked files outside lang: no file starts one, and the default sync needs none"
     },
     {
       "class": "not_established",
       "unit": "bookstackapp/bookstack",
       "what": "a production start: no file of the repository deploys the application",
-      "why": "the only containers are for development and tests"
+      "why": "searched the containers, the workflows, the scripts and the guides: the only containers are for development and tests, and bookstack-system-cli init ends by saying that the web server is still to be configured"
     },
     {
       "class": "not_established",
       "unit": ".@npm",
       "what": "whether npm rebuild node-sass in the node container's script still succeeds",
-      "why": "package.json has sass and not node-sass, and nothing was run"
+      "why": "neither package.json nor package-lock.json names node-sass, so there is nothing to rebuild; whether npm then ends with an error, which would stop the script (set -e, dev/docker/entrypoint.node.sh:3), only a run tells"
     }
   ]
 }

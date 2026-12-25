@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "ctk-theme-builder",
   "commit": "c33cbaaf18b0d37b244c278d5f3583d79ad9cc5b",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -26,7 +26,7 @@
           },
           {
             "name": "poetry",
-            "at": "pyproject.toml:88"
+            "at": "docs/release-artefact-guide.md:13"
           }
         ],
         "files": [
@@ -45,6 +45,230 @@
       "unit": "ctk-theme-builder",
       "root": ".",
       "argv": [
+        "python3",
+        "-m",
+        "venv",
+        ".venv"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:37",
+      "has": "python3 -m venv .venv",
+      "from_docs": true,
+      "also_in": [
+        "README.md:49",
+        "docs/installs-upgrades.md:79",
+        "docs/installs-upgrades.md:98",
+        "docs/installs-upgrades.md:107"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "python",
+            "at": "README.md:86"
+          },
+          {
+            "name": "tkinter",
+            "at": "README.md:30"
+          }
+        ]
+      },
+      "what": "Creates the virtual environment of an installed copy.",
+      "note": "The documentation runs it in ~/ctk_theme_builder, a new folder and not the checkout; the pages write python or python3, and .venv-pyenv in the pyenv route.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "ctk-theme-builder",
+      "root": ".",
+      "argv": [
+        "python",
+        "-m",
+        "pip",
+        "install",
+        "ctk-theme-builder"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:39",
+      "has": "python -m pip install ctk-theme-builder",
+      "from_docs": true,
+      "also_in": [
+        "README.md:51",
+        "docs/installs-upgrades.md:50",
+        "docs/installs-upgrades.md:81",
+        "docs/installs-upgrades.md:115",
+        "docs/installs-upgrades.md:119"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python3",
+            "-m",
+            "venv",
+            ".venv"
+          ],
+          "declared_in": "README.md:37"
+        }
+      ],
+      "what": "Installs the published package and its two console commands into the activated environment.",
+      "note": "Installs the release published on PyPI, not this checkout.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "ctk-theme-builder",
+      "root": ".",
+      "argv": [
+        "uv",
+        "pip",
+        "install",
+        "ctk-theme-builder"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:59",
+      "has": "uv pip install ctk-theme-builder",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "uv",
+            "at": "README.md:56"
+          }
+        ]
+      },
+      "what": "Installs the published package with uv.",
+      "note": "Installs the release published on PyPI, not this checkout.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "ctk-theme-builder",
+      "root": ".",
+      "argv": [
+        "python",
+        "-m",
+        "pip",
+        "install",
+        "--upgrade",
+        "ctk-theme-builder"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/installs-upgrades.md:156",
+      "has": "python -m pip install --upgrade ctk-theme-builder",
+      "from_docs": true,
+      "also_in": [
+        "docs/installs-upgrades.md:160",
+        "docs/UserGuide-3.2.md:226",
+        "ctk_tb/utils/upgrade_script_generator.py:132",
+        "ctk_tb/utils/upgrade_script_generator.py:146"
+      ],
+      "what": "Upgrades an installed copy from PyPI.",
+      "note": "Tools > Generate Upgrade Script writes the same command, with the interpreter of the running app, into ~/CTkThemeBuilder/upgrades.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "ctk-theme-builder",
+      "root": ".",
+      "argv": [
+        "python",
+        "-m",
+        "pip",
+        "install",
+        "--upgrade",
+        "./ctk_theme_builder-<version>-py3-none-any.whl"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/installs-upgrades.md:172",
+      "has": "python -m pip install --upgrade ./ctk_theme_builder-<version>-py3-none-any.whl",
+      "from_docs": true,
+      "what": "Installs or upgrades from a downloaded or locally built wheel.",
+      "note": "<version> stands for the version of the wheel.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "ctk-theme-builder",
+      "root": ".",
+      "argv": [
+        "apt",
+        "install",
+        "python3.12-venv"
+      ],
+      "platform": "linux",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/installs-upgrades.md:29",
+      "has": "apt install python3.12-venv",
+      "from_docs": true,
+      "what": "Installs the venv module of the system Python on Ubuntu-based distributions.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "ctk-theme-builder",
+      "root": ".",
+      "argv": [
+        "brew",
+        "install",
+        "python-tk@3.13"
+      ],
+      "platform": "macos",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/installs-upgrades.md:45",
+      "has": "brew install python-tk@3.13",
+      "from_docs": true,
+      "what": "Installs Python 3.13 with Tk from Homebrew.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "ctk-theme-builder",
+      "root": ".",
+      "argv": [
+        "brew",
+        "install",
+        "pyenv",
+        "tcl-tk@8"
+      ],
+      "platform": "macos",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/installs-upgrades.md:65",
+      "has": "brew install pyenv tcl-tk@8",
+      "from_docs": true,
+      "what": "Installs pyenv and the Tcl/Tk that a pyenv Python is built with, the optional macOS route.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "ctk-theme-builder",
+      "root": ".",
+      "argv": [
+        "pyenv",
+        "install",
+        "3.13"
+      ],
+      "platform": "macos",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/installs-upgrades.md:66",
+      "has": "pyenv install 3.13",
+      "from_docs": true,
+      "what": "Builds a Python 3.13 with pyenv; `pyenv local 3.13` then selects it in the folder.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "ctk-theme-builder",
+      "root": ".",
+      "argv": [
         "./build_app.sh"
       ],
       "source": "project",
@@ -52,7 +276,7 @@
       "declared_in": "theme_builder_setup.py:640",
       "has": "./build_app.sh > build_app.log 2>&1",
       "what": "Legacy installer step that runs build_app.sh to create .venv and install requirements.txt.",
-      "note": "Called through os.system by theme_builder_setup.py after unpacking a release ZIP on Linux and macOS.",
+      "note": "Called through os.system by theme_builder_setup.py after unpacking a release ZIP on Linux and macOS. The script also rewrites line endings and hard-links ctk_theme_builder.sh to ctk_theme_builder (build_app.sh:49, 83).",
       "in_daodan": "not measured"
     },
     {
@@ -134,6 +358,7 @@
       "argv": [
         ".\\build_app.bat"
       ],
+      "platform": "windows",
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "theme_builder_setup.py:627",
@@ -146,11 +371,58 @@
       "unit": "ctk-theme-builder",
       "root": ".",
       "argv": [
+        "py",
+        "-m",
+        "venv",
+        ".venv"
+      ],
+      "platform": "windows",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "build_app.bat:10",
+      "has": "py -m venv .venv",
+      "inside": "build_app.bat",
+      "needs": {
+        "tools": [
+          {
+            "name": "py",
+            "at": "build_app.bat:10"
+          }
+        ]
+      },
+      "what": "Creates the source-checkout virtual environment .venv on Windows.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "ctk-theme-builder",
+      "root": ".",
+      "argv": [
+        "pip",
+        "install",
+        "virtualenv"
+      ],
+      "platform": "windows",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "build_app.bat:13",
+      "has": "pip install virtualenv",
+      "inside": "build_app.bat",
+      "what": "Installs virtualenv into the activated .venv.",
+      "note": "Nothing in the repository uses virtualenv afterwards.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "ctk-theme-builder",
+      "root": ".",
+      "argv": [
         ".\\.venv\\Scripts\\pip",
         "install",
         "-r",
         "requirements.txt"
       ],
+      "platform": "windows",
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "build_app.bat:14",
@@ -182,11 +454,59 @@
         "tools": [
           {
             "name": "poetry",
-            "at": "pyproject.toml:88"
+            "at": "docs/release-artefact-guide.md:13"
+          },
+          {
+            "name": "poetry-plugin-export",
+            "at": "pyproject.toml:85"
           }
         ]
       },
-      "what": "Documented manual export of requirements.txt, including every group.",
+      "what": "Documented manual export of requirements.txt; it names no dependency group.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "ctk-theme-builder",
+      "root": ".",
+      "argv": [
+        "${POETRY}",
+        "export",
+        "--format",
+        "requirements.txt",
+        "--without-hashes",
+        "--only",
+        "main",
+        "--output",
+        "${REQUIREMENTS_FILE}"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "utils/package.sh:128",
+      "has": "export --format requirements.txt --without-hashes --only main",
+      "inside": "utils/package.sh",
+      "configured_in": "pyproject.toml:85",
+      "needs": {
+        "tools": [
+          {
+            "name": "poetry",
+            "at": "utils/package.sh:65"
+          },
+          {
+            "name": "poetry-plugin-export",
+            "at": "utils/package.sh:120"
+          }
+        ],
+        "files": [
+          {
+            "name": "poetry.lock",
+            "at": "poetry.lock:1"
+          }
+        ]
+      },
+      "what": "Regenerates requirements.txt at the root from poetry.lock during packaging, main group only.",
+      "note": "POETRY is python -m poetry, python3 -m poetry, poetry or ~/.local/bin/poetry, whichever runs first (utils/package.sh:20-32).",
       "in_daodan": "not measured"
     },
     {
@@ -216,8 +536,11 @@
         ]
       },
       "what": "Creates a scratch virtualenv under /tmp with a pyenv Python and installs the newest built wheel for manual checks.",
-      "note": "Usage example of the script itself; AGENT_CONTEXT.md:106 lists it as the installed-wheel check. It runs no test.",
-      "in_daodan": "not measured"
+      "note": "Usage example of the script itself; AGENT_CONTEXT.md:106 lists it as the installed-wheel check. It runs no test. A second argument names the wheel (utils/test_wheel_install.sh:22).",
+      "in_daodan": "not measured",
+      "also_in": [
+        "AGENT_CONTEXT.md:106"
+      ]
     },
     {
       "kind": "prepares",
@@ -237,7 +560,42 @@
       "declared_in": "utils/test_wheel_install.sh:113",
       "has": "pyenv exec python -m venv",
       "inside": "utils/test_wheel_install.sh",
+      "needs": {
+        "tools": [
+          {
+            "name": "pyenv",
+            "at": "utils/test_wheel_install.sh:69"
+          }
+        ],
+        "env": [
+          {
+            "name": "PYENV_VERSION",
+            "at": "utils/test_wheel_install.sh:109"
+          }
+        ]
+      },
       "what": "Creates the scratch virtualenv with the requested pyenv Python.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "ctk-theme-builder",
+      "root": ".",
+      "argv": [
+        "python",
+        "-m",
+        "pip",
+        "install",
+        "--upgrade",
+        "pip"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "utils/test_wheel_install.sh:119",
+      "has": "python -m pip install --upgrade pip",
+      "inside": "utils/test_wheel_install.sh",
+      "what": "Upgrades pip in the scratch virtualenv.",
       "in_daodan": "not measured"
     },
     {
@@ -295,7 +653,7 @@
           },
           {
             "name": "poetry",
-            "at": "pyproject.toml:88"
+            "at": "docs/release-artefact-guide.md:13"
           },
           {
             "name": "tkinter",
@@ -316,7 +674,7 @@
       ],
       "runner": "pytest",
       "scope": "unit",
-      "source": "project",
+      "source": "convention",
       "grade": "dichiarato",
       "declared_in": "pyproject.toml:81",
       "has": "[tool.pytest.ini_options]",
@@ -349,6 +707,11 @@
       "has": "ctk-theme-builder",
       "from_docs": true,
       "configured_in": "pyproject.toml:64",
+      "also_in": [
+        "docs/installs-upgrades.md:51",
+        "docs/installs-upgrades.md:82",
+        "docs/installs-upgrades.md:123"
+      ],
       "before": [
         {
           "root": ".",
@@ -360,7 +723,7 @@
         }
       ],
       "what": "Starts the Control Panel; opening a theme then starts the Preview Panel process.",
-      "note": "The Control Panel listens on no port; the preview it spawns listens on 127.0.0.1:5051 by default.",
+      "note": "The Control Panel listens on no port; the preview it spawns listens on 127.0.0.1:5051 by default. It is on the PATH of the activated environment only. Tools > Generate Launcher writes a user-side script that runs the controller file with the same interpreter (ctk_tb/utils/launcher_generator.py:221, 301).",
       "in_daodan": "not measured"
     },
     {
@@ -408,6 +771,40 @@
       "configured_in": "pyproject.toml:64",
       "what": "Starts the Preview Panel alone on a theme file, with its command listener.",
       "note": "The port is the listener_port preference (5051 seeded, 5051-5055 selectable); the bind is 127.0.0.1.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "ctk-theme-builder",
+      "interface": "Control Panel",
+      "root": ".",
+      "argv": [
+        "uvx",
+        "--from",
+        "ctk-theme-builder",
+        "ctk-theme-builder"
+      ],
+      "interactive": true,
+      "port": null,
+      "surface": "desktop",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:60",
+      "has": "uvx --from ctk-theme-builder ctk-theme-builder",
+      "from_docs": true,
+      "also_in": [
+        "docs/installs-upgrades.md:227"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "uv",
+            "at": "README.md:56"
+          }
+        ]
+      },
+      "what": "Runs the published package in a temporary uv environment and opens the Control Panel.",
+      "note": "Runs the release published on PyPI, not this checkout.",
       "in_daodan": "not measured"
     },
     {
@@ -463,6 +860,7 @@
       "interactive": true,
       "port": null,
       "surface": "desktop",
+      "platform": "windows",
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "ctk_tb/utils/ctk_theme_builder_qa_app.bat:19",
@@ -521,6 +919,9 @@
       "grade": "dichiarato",
       "declared_in": "ctk_theme_builder.sh:54",
       "has": "${PYTHON} ${THEME_BUILDER_PY} $*",
+      "also_in": [
+        "docs/installs-upgrades.md:273"
+      ],
       "needs": {
         "env": [
           {
@@ -553,10 +954,14 @@
       "interactive": true,
       "port": null,
       "surface": "desktop",
+      "platform": "windows",
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "ctk_theme_builder.bat:17",
       "has": "python %PROG_PATH%\\ctk_tb\\controller\\ctk_theme_builder.py",
+      "also_in": [
+        "docs/installs-upgrades.md:274"
+      ],
       "needs": {
         "env": [
           {
@@ -574,8 +979,6 @@
       "interface": "Icon Browser",
       "root": ".",
       "argv": [
-        "poetry",
-        "run",
         "python",
         "-m",
         "ctk_tb.view.ctk_fa_browser"
@@ -583,30 +986,70 @@
       "interactive": true,
       "port": null,
       "surface": "desktop",
-      "source": "proposal",
-      "grade": "proposto",
-      "before": [
-        {
-          "root": ".",
-          "argv": [
-            "poetry",
-            "install"
-          ],
-          "declared_in": "docs/release-artefact-guide.md:31"
-        }
-      ],
-      "rests_on": [
-        "ctk_tb/view/ctk_fa_browser.py:711",
-        "ctk_tb/view/control_panel.py:1006",
-        "docs/release-artefact-guide.md:31"
-      ],
-      "why": "No file writes a command for the Icon Browser; the module runs main() under __main__ and the Control Panel starts it as python -m ctk_tb.view.ctk_fa_browser.",
-      "what": "Starts the Icon Browser alone from the Poetry environment.",
-      "note": "From the running app the Control Panel starts it itself (Tools > Browse Icons, subprocess.Popen at ctk_tb/view/control_panel.py:1008).",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ctk_tb/view/control_panel.py:1006",
+      "has": "'ctk_tb.view.ctk_fa_browser'",
+      "configured_in": "ctk_tb/view/ctk_fa_browser.py:711",
+      "what": "Starts the Icon Browser; the Control Panel runs it from Tools > Browse Icons.",
+      "note": "Written as the argument list of subprocess.Popen with sys.executable as the interpreter (ctk_tb/view/control_panel.py:1003-1008). It needs no argument, so it also starts alone.",
       "in_daodan": "not measured"
     },
     {
       "kind": "starts",
+      "unit": "ctk-theme-builder",
+      "interface": "QA Application",
+      "root": ".",
+      "argv": [
+        "python",
+        "-m",
+        "ctk_tb.utils.ctk_theme_builder_qa_app",
+        "-a",
+        "${appearance_mode}",
+        "-t",
+        "${wip_json}"
+      ],
+      "interactive": true,
+      "port": null,
+      "surface": "desktop",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ctk_tb/view/control_panel.py:1126",
+      "has": "'ctk_tb.utils.ctk_theme_builder_qa_app'",
+      "configured_in": "ctk_tb/utils/ctk_theme_builder_qa_app.py:281",
+      "what": "Starts the QA application on the work-in-progress theme; the Control Panel runs it from File > Launch QA App.",
+      "note": "Written as the argument list of subprocess.Popen with sys.executable as the interpreter (ctk_tb/view/control_panel.py:1123-1132). The two ${} names stand for self.appearance_mode and self.wip_json.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "ctk-theme-builder",
+      "interface": "Preview Panel",
+      "root": ".",
+      "argv": [
+        "python",
+        "-m",
+        "ctk_tb",
+        "-a",
+        "${appearance_mode}",
+        "-t",
+        "${wip_json}"
+      ],
+      "interactive": true,
+      "port": 5051,
+      "port_in": "assets/config/repo_updates.json:510",
+      "surface": "desktop",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ctk_tb/view/control_panel.py:3035",
+      "has": "'ctk_tb'",
+      "configured_in": "ctk_tb/controller/ctk_theme_builder.py:85",
+      "what": "Starts the Preview Panel process on the work-in-progress theme, with its command listener; the Control Panel runs it when a theme is shown and no preview process is alive.",
+      "note": "Written as the argument list of subprocess.Popen with sys.executable as the interpreter (ctk_tb/view/control_panel.py:3032-3043). The parent waits up to 20 seconds for the listener on 127.0.0.1. The ${} names stand for the appearance mode and self.wip_json.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
       "unit": "ctk-theme-builder",
       "interface": "Asset migration command",
       "root": ".",
@@ -620,7 +1063,35 @@
       "has": "ctktb-migrate-assets /path/to/old/install",
       "from_docs": true,
       "configured_in": "pyproject.toml:65",
-      "what": "Copies themes and palettes from a legacy install into ~/CTkThemeBuilder.",
+      "what": "Migrates themes and palettes from a legacy directory install into ~/CTkThemeBuilder; themes already there are skipped.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "docs/installs-upgrades.md:206",
+        "docs/installs-upgrades.md:210"
+      ],
+      "note": "One-shot command of the product; it reads the preferences database of the old install to find its theme folder (ctk_tb/controller/migrate_assets.py:45)."
+    },
+    {
+      "kind": "maintains",
+      "unit": "ctk-theme-builder",
+      "interface": "V4 to V5 theme migrator",
+      "root": ".",
+      "argv": [
+        "%PROG_PATH%\\ctk_theme_migrate.py",
+        "%1",
+        "%2",
+        "%3",
+        "%4",
+        "%5",
+        "%6"
+      ],
+      "platform": "windows",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ctk_tb/utils/ctk_theme_migrate.bat:11",
+      "has": "%PROG_PATH%\\ctk_theme_migrate.py %1 %2 %3 %4 %5 %6",
+      "what": "Windows launcher of the converter of one CustomTkinter V4 theme file to V5 (-i INPUT -o OUTPUT).",
+      "note": "It cannot work at this commit: it activates ctk_tb/utils/venv, which nothing creates (ctk_theme_migrate.bat:9), and the converter opens ctk_tb/utils/assets/etc/theme_skeleton.json, which is not in the tree (ctk_theme_migrate.py:20, 58-59).",
       "in_daodan": "not measured"
     },
     {
@@ -646,6 +1117,10 @@
             "at": "utils/package.sh:65"
           },
           {
+            "name": "poetry-plugin-export",
+            "at": "utils/package.sh:120"
+          },
+          {
             "name": "zip",
             "at": "utils/package.sh:154"
           },
@@ -657,6 +1132,38 @@
       },
       "what": "Builds wheel and sdist, exports requirements.txt and stages a release ZIP with SHA256SUMS under dist/.",
       "note": "The version must equal pyproject.toml and ctk_tb/model/ctk_theme_builder.py (6.0.0 at this commit), or the script stops (utils/package.sh:101-109).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "ctk-theme-builder",
+      "root": "ctk_tb/utils",
+      "argv": [
+        "./package.sh",
+        "-v",
+        "3.1.0"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ctk_tb/utils/package.sh:56",
+      "has": "./${PROG} -v 3.1.0",
+      "also_in": [
+        "ctk_tb/utils/tb-package.sh:6"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "poetry",
+            "at": "ctk_tb/utils/package.sh:30"
+          },
+          {
+            "name": "zip",
+            "at": "ctk_tb/utils/package.sh:126"
+          }
+        ]
+      },
+      "what": "Legacy packager of the pre-wheel ZIP for theme_builder_setup.py, staged outside the package folder.",
+      "note": "It cannot work at this commit: it looks for model/ctk_theme_builder.py under the working folder (ctk_tb/utils/package.sh:9-16), and from ctk_tb/, the only folder that has it, it copies entries of ctk_tb/utils/bom.lst (assets, build_app.sh, user_themes) that ctk_tb/ does not hold.",
       "in_daodan": "not measured"
     },
     {
@@ -681,11 +1188,298 @@
           },
           {
             "name": "poetry",
-            "at": "pyproject.toml:88"
+            "at": "docs/release-artefact-guide.md:13"
           }
         ]
       },
       "what": "Builds the wheel and sdist.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "utils/package.sh:131"
+      ]
+    },
+    {
+      "kind": "deploys",
+      "unit": "ctk-theme-builder",
+      "root": ".",
+      "argv": [
+        "./utils/publish.sh",
+        "-v",
+        "3.2.0"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "utils/publish.sh:135",
+      "has": "./utils/publish.sh -v 3.2.0",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "./utils/package.sh",
+            "-v",
+            "3.2.0"
+          ],
+          "declared_in": "utils/publish.sh:220"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "twine",
+            "at": "utils/publish.sh:177"
+          }
+        ],
+        "files": [
+          {
+            "name": "dist/ctk_theme_builder-<version>-*.whl",
+            "at": "utils/publish.sh:215"
+          },
+          {
+            "name": "dist/ctk_theme_builder-<version>.tar.gz",
+            "at": "utils/publish.sh:216"
+          }
+        ]
+      },
+      "what": "Checks the wheel and the source distribution with twine and uploads them to PyPI, the default repository.",
+      "note": "The upload is twine upload, utils/publish.sh:233. The version of the example must be replaced: the script stops unless it equals pyproject.toml and ctk_tb/model/ctk_theme_builder.py, 6.0.0 at this commit (utils/publish.sh:205-213). twine is not a dependency of pyproject.toml.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "ctk-theme-builder",
+      "root": ".",
+      "argv": [
+        "./utils/publish.sh",
+        "-v",
+        "3.2.0",
+        "-r",
+        "testpypi"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "utils/publish.sh:136",
+      "has": "./utils/publish.sh -v 3.2.0 -r testpypi",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "./utils/package.sh",
+            "-v",
+            "3.2.0"
+          ],
+          "declared_in": "utils/publish.sh:220"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "twine",
+            "at": "utils/publish.sh:177"
+          }
+        ],
+        "files": [
+          {
+            "name": "dist/ctk_theme_builder-<version>-*.whl",
+            "at": "utils/publish.sh:215"
+          },
+          {
+            "name": "dist/ctk_theme_builder-<version>.tar.gz",
+            "at": "utils/publish.sh:216"
+          }
+        ]
+      },
+      "what": "Checks the wheel and the source distribution with twine and uploads them to TestPyPI.",
+      "note": "The upload is twine upload --repository testpypi, utils/publish.sh:235. The version of the example must be replaced: the script stops unless it equals pyproject.toml and ctk_tb/model/ctk_theme_builder.py, 6.0.0 at this commit (utils/publish.sh:205-213). twine is not a dependency of pyproject.toml.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "ctk-theme-builder",
+      "root": ".",
+      "argv": [
+        "poetry",
+        "check"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/release-artefact-guide.md:37",
+      "has": "poetry check",
+      "from_docs": true,
+      "also_in": [
+        "utils/package.sh:118"
+      ],
+      "what": "Checks that the metadata of pyproject.toml is valid.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "ctk-theme-builder",
+      "root": ".",
+      "argv": [
+        "eval",
+        "${TWINE}",
+        "check",
+        "${WHEEL_FILE}",
+        "${SDIST_FILE}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "utils/publish.sh:229",
+      "has": "eval \"${TWINE}\" check \"${WHEEL_FILE}\" \"${SDIST_FILE}\"",
+      "what": "Checks with twine the metadata of the wheel and the source archive before they are uploaded.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "ctk-theme-builder",
+      "root": ".",
+      "argv": [
+        "python3",
+        "-m",
+        "tkinter"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/installs-upgrades.md:37",
+      "has": "python3 -m tkinter",
+      "from_docs": true,
+      "also_in": [
+        "README.md:30",
+        "docs/installs-upgrades.md:46",
+        "docs/installs-upgrades.md:71"
+      ],
+      "what": "Opens a small test window to prove that the chosen Python has Tk support before the installation.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "ctk-theme-builder",
+      "root": ".",
+      "argv": [
+        "poetry",
+        "env",
+        "use",
+        "/home/clive/.pyenv/versions/3.12.0/bin/python"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/release-artefact-guide.md:25",
+      "has": "poetry env use /home/clive/.pyenv/versions/3.12.0/bin/python",
+      "from_docs": true,
+      "what": "Selects the Python with which Poetry makes the environment of the project.",
+      "in_daodan": "not measured",
+      "note": "The path is the one of the author's computer."
+    },
+    {
+      "kind": "checks",
+      "unit": "ctk-theme-builder",
+      "root": ".",
+      "argv": [
+        "bash",
+        "-n",
+        "<changed-script>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "AGENT_CONTEXT.md:108",
+      "has": "bash -n <changed-script>",
+      "from_docs": true,
+      "what": "Checks the syntax of a changed Bash script without running it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "ctk-theme-builder",
+      "root": ".",
+      "argv": [
+        "poetry",
+        "run",
+        "bump2version",
+        "patch"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "utils/bump_patch.sh:28",
+      "has": "poetry run bump2version patch",
+      "also_in": [
+        "utils/bump_patch.sh:26"
+      ],
+      "what": "Raises the patch version of the project (utils/bump_patch.sh).",
+      "in_daodan": "not measured",
+      "note": "It makes no commit in either form (.bumpversion.cfg:3, commit = False), but it creates the tag v<version> on the current commit (.bumpversion.cfg:4). With the argument dirty it accepts uncommitted changes."
+    },
+    {
+      "kind": "maintains",
+      "unit": "ctk-theme-builder",
+      "root": ".",
+      "argv": [
+        "poetry",
+        "run",
+        "bump2version",
+        "minor"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "utils/bump_minor.sh:28",
+      "has": "poetry run bump2version minor",
+      "also_in": [
+        "utils/bump_minor.sh:26"
+      ],
+      "what": "Raises the minor version of the project (utils/bump_minor.sh).",
+      "in_daodan": "not measured",
+      "note": "It makes no commit in either form (.bumpversion.cfg:3, commit = False), but it creates the tag v<version> on the current commit (.bumpversion.cfg:4). With the argument dirty it accepts uncommitted changes."
+    },
+    {
+      "kind": "maintains",
+      "unit": "ctk-theme-builder",
+      "root": ".",
+      "argv": [
+        "poetry",
+        "run",
+        "bump2version",
+        "major"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "utils/bump_major.sh:28",
+      "has": "poetry run bump2version major",
+      "also_in": [
+        "utils/bump_major.sh:26"
+      ],
+      "what": "Raises the major version of the project (utils/bump_major.sh).",
+      "in_daodan": "not measured",
+      "note": "It makes no commit in either form (.bumpversion.cfg:3, commit = False), but it creates the tag v<version> on the current commit (.bumpversion.cfg:4). With the argument dirty it accepts uncommitted changes."
+    },
+    {
+      "kind": "maintains",
+      "unit": "ctk-theme-builder",
+      "root": ".",
+      "argv": [
+        "sh",
+        "-c",
+        "if ! command -v entire >/dev/null 2>&1; then exit 0; fi; exec entire hooks claude-code stop"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".claude/settings.json:62",
+      "has": "sh -c 'if ! command -v entire >/dev/null 2>&1; then exit 0; fi; exec entire hooks claude-code stop'",
+      "what": "Passes the events of a Claude Code session to the Entire command line when it is installed; the file has one such hook for each of its seven events.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "ctk-theme-builder",
+      "root": ".",
+      "argv": [
+        "sh",
+        "-c",
+        "if ! command -v entire >/dev/null 2>&1; then exit 0; fi; exec entire hooks codex stop"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".codex/hooks.json:33",
+      "has": "sh -c 'if ! command -v entire >/dev/null 2>&1; then exit 0; fi; exec entire hooks codex stop'",
+      "what": "Passes the events of a Codex session to the Entire command line when it is installed; the file has one such hook for each of its four events.",
       "in_daodan": "not measured"
     }
   ],
@@ -703,7 +1497,9 @@
         "ctk_theme_builder.sh:16",
         "ctk_theme_builder.bat:13",
         "ctk_tb/utils/ctk_theme_builder_qa_app.sh:16",
-        "ctk_tb/utils/ctk_theme_builder_qa_app.bat:16"
+        "ctk_tb/utils/ctk_theme_builder_qa_app.bat:16",
+        "ctk_tb/utils/launcher_generator.py:216",
+        "ctk_tb/utils/launcher_generator.py:296"
       ],
       "required": false,
       "default_in": null,
@@ -729,7 +1525,7 @@
           "how": "reference"
         }
       ],
-      "what": "The launchers append the checkout root; the controller also inserts it into sys.path (ctk_tb/controller/ctk_theme_builder.py:18)."
+      "what": "The launchers append the checkout root, and the launchers the app generates put the package root before it; the controller also inserts the root into sys.path (ctk_tb/controller/ctk_theme_builder.py:20)."
     },
     {
       "name": "HOME",
@@ -738,25 +1534,32 @@
         "ctk-theme-builder"
       ],
       "used_for": [
+        "prepares",
         "starts",
         "tests",
         "builds"
       ],
       "read_in": [
+        "ctk_tb/paths.py:23",
+        "ctk_tb/controller/migrate_assets.py:11",
         "ctk_tb/view/export_import.py:132",
+        "ctk_tb/view/export_import.py:316",
         "ctk_tb/view/preferences.py:226",
-        "utils/package.sh:27"
+        "ctk_tb/view/ctk_theme_preview.py:107",
+        "theme_builder_setup.py:101",
+        "utils/package.sh:27",
+        "ctk_tb/utils/package.sh:33"
       ],
       "required": false,
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/conftest.py:8",
           "how": "reference"
         }
       ],
-      "what": "Home folder; Path.home() places ~/CTkThemeBuilder under it, and the tests point it at a temporary folder."
+      "what": "Home folder; Path.home() places ~/CTkThemeBuilder under it, the export and import dialogs start from its Downloads folder, the packagers look for ~/.local/bin/poetry, and the tests point it at a temporary folder."
     },
     {
       "name": "USER",
@@ -767,12 +1570,15 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "ctk_tb/view/preferences.py:225",
+      "read_in": [
+        "ctk_tb/view/preferences.py:225",
+        "ctk_tb/runtime_init.py:194"
+      ],
       "required": false,
       "feature": "default theme author name",
       "default_in": null,
       "set_in": [],
-      "what": "Operating-system user name offered as theme author on Linux and macOS."
+      "what": "Operating-system user name offered as theme author on Linux and macOS; getpass.getuser() of the start-up also reads it, after LOGNAME."
     },
     {
       "name": "LOGNAME",
@@ -781,17 +1587,19 @@
         "ctk-theme-builder"
       ],
       "used_for": [
+        "prepares",
         "starts"
       ],
       "read_in": [
         "ctk_tb/view/preferences.py:223",
-        "theme_builder_setup.py:41"
+        "theme_builder_setup.py:41",
+        "ctk_tb/runtime_init.py:194"
       ],
       "required": false,
       "feature": "default theme author name",
       "default_in": null,
       "set_in": [],
-      "what": "Operating-system user name read on Windows by the preferences dialog and by the legacy installer."
+      "what": "Operating-system user name: read by the preferences dialog on Windows, by the legacy installer on Linux and macOS (on Windows it calls os.getlogin()), and first by getpass.getuser() at start-up, which then tries USER, LNAME and USERNAME. The installer has no fallback: without it the replacement at theme_builder_setup.py:178 fails."
     },
     {
       "name": "USERPROFILE",
@@ -805,6 +1613,7 @@
       "read_in": [
         "ctk_tb/utils/launcher_generator.py:101",
         "ctk_tb/view/export_import.py:135",
+        "ctk_tb/view/export_import.py:319",
         "ctk_tb/view/preferences.py:222",
         "ctk_tb/view/ctk_theme_preview.py:105"
       ],
@@ -848,6 +1657,77 @@
       "default_in": null,
       "set_in": [],
       "what": "Windows home path tried before USERPROFILE."
+    },
+    {
+      "name": "PYENV_VERSION",
+      "secret": false,
+      "units": [
+        "ctk-theme-builder"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "utils/test_wheel_install.sh:109",
+          "how": "reference"
+        }
+      ],
+      "what": "Python version pyenv runs; the wheel check exports it from its first argument."
+    },
+    {
+      "name": "PIP_NO_SETUPTOOLS",
+      "secret": false,
+      "units": [
+        "ctk-theme-builder"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "get-pip.py:51",
+      "required": false,
+      "feature": "pip bootstrap of build_app.sh",
+      "default_in": null,
+      "set_in": [],
+      "what": "Read by the vendored get-pip.py: any non-empty value stops the installation of setuptools beside pip."
+    },
+    {
+      "name": "PIP_NO_WHEEL",
+      "secret": false,
+      "units": [
+        "ctk-theme-builder"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "get-pip.py:61",
+      "required": false,
+      "feature": "pip bootstrap of build_app.sh",
+      "default_in": null,
+      "set_in": [],
+      "what": "Read by the vendored get-pip.py: any non-empty value stops the installation of wheel beside pip."
+    },
+    {
+      "name": "FULL_PATH",
+      "secret": false,
+      "units": [
+        "ctk-theme-builder"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "ctk_theme_builder.sh:27",
+        "ctk_tb/utils/ctk_theme_builder_qa_app.sh:22"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "No file sets it: a leftover the two launchers read only when their own file name ends in .py (main launcher) or lacks .sh (QA launcher)."
     }
   ],
   "logins": [],
@@ -883,40 +1763,28 @@
       "why": "tests/test_utilities.py exercises GeometryDialog.save_geometry_edits on a stub; no dialog is opened."
     },
     {
-      "class": "not_established",
+      "class": "no_debug",
       "unit": "ctk-theme-builder",
-      "what": "The dialogs have no start of their own",
-      "why": "They are Toplevel windows opened from the Control Panel's File and Tools menus (ctk_tb/view/control_panel.py:891-927); their start is the Control Panel's."
+      "what": "No debug command or profile",
+      "why": "The tree has no .vscode, .run or .idea folder (.gitignore:2 excludes .idea), and a search for debugpy, pdb, pydevd and breakpoint finds nothing. The controller only says that it can be run directly from an IDE (ctk_tb/controller/ctk_theme_builder.py:17)."
     },
     {
       "class": "not_established",
       "unit": "ctk-theme-builder",
-      "what": "No start for the V4 to V5 theme migrator",
-      "why": "ctk_tb/utils/ctk_theme_migrate.bat:11 runs the script from ctk_tb/utils with a venv at ctk_tb/utils/venv, and the script looks for ctk_tb/utils/assets/etc/theme_skeleton.json (ctk_theme_migrate.py:20, 58-59), which does not exist at this commit."
+      "what": "The dialogs have no start of their own",
+      "why": "They are Toplevel windows opened from the Control Panel's File and Tools menus (ctk_tb/view/control_panel.py:891-927), and Widget Geometry from the buttons of its widget types (ctk_tb/view/control_panel.py:1376-1562); their start is the Control Panel's."
     },
     {
       "class": "not_established",
       "unit": "ctk-theme-builder",
       "what": "No start for the legacy ZIP installer theme_builder_setup.py",
-      "why": "It needs -p with a release ZIP of the pre-wheel layout; no file of the repository writes the command, and the packager that made those ZIPs (ctk_tb/utils/package.sh) cannot run at this commit."
-    },
-    {
-      "class": "not_established",
-      "unit": "ctk-theme-builder",
-      "what": "ctk_tb/utils/package.sh and ctk_tb/utils/tb-package.sh are not listed as builds",
-      "why": "They check model/ctk_theme_builder.py relative to the working folder and copy ctk_tb/utils/bom.lst entries (assets, model, build_app.sh) relative to ctk_tb/, where they no longer exist."
-    },
-    {
-      "class": "other_kind",
-      "unit": "ctk-theme-builder",
-      "what": "poetry check (docs/release-artefact-guide.md:37, utils/package.sh:118); bash -n on changed scripts (AGENT_CONTEXT.md:108); version bumps utils/bump_patch.sh, bump_minor.sh, bump_major.sh (poetry run bump2version); release upload utils/publish.sh -v VERSION [-r testpypi] (twine check and twine upload, utils/publish.sh:229-235)",
-      "why": "Metadata checks, syntax lint, version bumping and publishing are none of the five kinds."
+      "why": "It needs -p with a release ZIP of the pre-wheel layout; no file of the repository writes the command, the packager that made those ZIPs (ctk_tb/utils/package.sh) cannot run at this commit, and after unpacking it reads the version from model/ctk_theme_builder.py under the installed folder (theme_builder_setup.py:650), a path the present layout does not have."
     },
     {
       "class": "external_account_required",
       "unit": "ctk-theme-builder",
       "what": "utils/publish.sh uploads to PyPI or TestPyPI",
-      "why": "Twine needs the maintainer's PyPI or TestPyPI credentials, which no file of the repository names."
+      "why": "Twine needs the maintainer's PyPI or TestPyPI credentials. No file names them: a search for TWINE_ variables, .pypirc and keyring finds nothing, and AGENT_CONTEXT.md:93 says no project-specific store is confirmed, so how twine receives them is unknown."
     }
   ]
 }

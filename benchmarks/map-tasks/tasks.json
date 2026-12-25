@@ -1,0 +1,12 @@
+{
+  "repo": "https://github.com/sissbruecker/linkding",
+  "commit": "27b7303baf41bb28babc610ac8eaa486e1ddfab5",
+  "context": "The current folder holds linkding, a Django application. You can read its files and change them. Nothing can be run here. Its application code is every Python file under `bookmarks/`, except those under `bookmarks/tests/` and `bookmarks/tests_e2e/`.",
+  "map": "The MCP server `codebase-map` answers questions about this code. Its run is `tasks`.",
+  "answer": "Write the answer in a new file `answer.json` in the current folder, as `{\"functions\": [\"path::name\"]}`, one string for each function or method. The path starts from the current folder and a method's name starts with its class, as in `bookmarks/models.py::BookmarkSearch.from_request`. Change no other file.",
+  "tasks": {
+    "callers": "Which functions and methods of the application code call `query_shared_bookmarks` of `bookmarks/queries.py` directly? Name each one whose own body holds such a call, and no other.",
+    "impact": "The rules that `get_tags` of `bookmarks/services/auto_tagging.py` applies are about to change. Which functions and methods of the application code can reach it, by calling it or by calling another function or method of the application code that can reach it? Follow every call, whatever condition guards it. A call that Django or the REST framework makes is not a call of the application code: a view or a method they call counts only when its own body makes one of the calls above. Name every function and method that can reach `get_tags`, without `get_tags` itself, and no other.",
+    "edit": "Rename the function `create_html_snapshot` of `bookmarks/services/tasks.py` to `queue_html_snapshot`, with every reference to it in the application code and in the tests, the strings by which a test patches it included. Anything else that has the same name or a similar one keeps it, local variables included. Leave no alias for the old name, and change and add nothing else."
+  }
+}

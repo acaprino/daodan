@@ -1,0 +1,1918 @@
+{
+  "case": "katrain",
+  "root": "katrain-b124f2ad-git",
+  "scope": "sistema",
+  "commit": "b124f2ad6e08e73948c9faaacd07c0c09b5734e3",
+  "made": "2026-12-25",
+  "nodes": [
+    {
+      "name": "KaTrain desktop app",
+      "type": "applicazione",
+      "what": "Kivy desktop Go playing, review and teaching application. Loads themes and .kv layouts, runs a background game message loop, manages local or remote KataGo engines, and coordinates board UI, popups, audio and storage.",
+      "proof": [
+        {
+          "at": "katrain/__main__.py:998",
+          "has": "def run_app():"
+        },
+        {
+          "at": "katrain/__main__.py:1017",
+          "has": "app.run()"
+        }
+      ],
+      "members": [
+        "katrain/__main__.py",
+        "katrain.py",
+        "katrain/core/constants.py",
+        "katrain/core/utils.py",
+        "katrain/gui/theme.py",
+        "katrain/gui/widgets/__init__.py",
+        "katrain/gui/widgets/base.py",
+        "katrain/gui/widgets/buttons.py",
+        "katrain/gui/widgets/drawing.py",
+        "katrain/gui/widgets/inputs.py",
+        "katrain/gui/widgets/labels.py",
+        "katrain/gui/widgets/selection_slider.py",
+        "katrain/gui/widgets/material"
+      ]
+    },
+    {
+      "name": "Desktop player",
+      "type": "attore",
+      "what": "Plays Go against AI, reviews SGF/GIB/NGF games, inspects KataGo analysis, adjusts settings, downloads models/binaries, and optionally contributes self-play games.",
+      "proof": [
+        {
+          "at": "katrain/gui/badukpan.py:169",
+          "has": "def on_touch_up(self, touch):"
+        }
+      ],
+      "position": "external"
+    },
+    {
+      "name": "Developer",
+      "type": "attore",
+      "what": "Installs dependencies with uv, runs pytest and ruff checks, updates gettext locales with i18n.py, and triggers CI releases.",
+      "proof": [
+        {
+          "at": "INSTALL.md:123",
+          "has": "uv sync"
+        }
+      ],
+      "position": "external"
+    },
+    {
+      "name": "Go board and controls UI",
+      "type": "schermata",
+      "what": "Main Kivy screen combining the interactive Go board (stones, hints, territory, PV animation, region selection), top analysis toggles, bottom navigation bar, right-hand timer/move tree/score graph/stats/notes panel, and hamburger navigation drawer.",
+      "proof": [
+        {
+          "at": "katrain/gui.kv:1137",
+          "has": "<KaTrainGui>:"
+        },
+        {
+          "at": "katrain/gui/badukpan.py:40",
+          "has": "class BadukPanWidget(Widget):"
+        }
+      ],
+      "inside": "KaTrain desktop app",
+      "members": [
+        "katrain/gui.kv",
+        "katrain/gui/badukpan.py",
+        "katrain/gui/controlspanel.py",
+        "katrain/gui/widgets/graph.py",
+        "katrain/gui/widgets/movetree.py",
+        "katrain/gui/widgets/panels.py"
+      ]
+    },
+    {
+      "name": "Settings and dialogs UI",
+      "type": "schermata",
+      "what": "Kivy modal popups for new/edit game, general and engine settings (local/remote/custom tabs and downloads), AI/teacher/timer settings, distributed contribution login/settings, SGF load/save browser, game report, re-analysis, tsumego frame and engine recovery.",
+      "proof": [
+        {
+          "at": "katrain/popups.kv:81",
+          "has": "<ConfigPopup>:"
+        },
+        {
+          "at": "katrain/gui/popups.py:793",
+          "has": "class ConfigPopup(BaseConfigPopup):"
+        }
+      ],
+      "inside": "KaTrain desktop app",
+      "members": [
+        "katrain/popups.kv",
+        "katrain/gui/popups.py",
+        "katrain/gui/widgets/filebrowser.py"
+      ]
+    },
+    {
+      "name": "Game and SGF logic",
+      "type": "funzionalità",
+      "what": "Maintains the Go board chains, captures, ko/suicide rules, move tree, shortcuts, SGF/GIB/NGF parsing and serialization via pysgf, cached analysis packing, teaching auto-undo, self-play setup and tsumego framing.",
+      "proof": [
+        {
+          "at": "katrain/core/game.py:44",
+          "has": "class BaseGame:"
+        },
+        {
+          "at": "katrain/core/game_node.py:42",
+          "has": "class GameNode(BaseGoNode[\"GameNode\"]):"
+        }
+      ],
+      "inside": "KaTrain desktop app",
+      "members": [
+        "katrain/core/game.py",
+        "katrain/core/game_node.py",
+        "katrain/core/tsumego_frame.py"
+      ]
+    },
+    {
+      "name": "AI strategy engine",
+      "type": "funzionalità",
+      "what": "Implements 16 AI playing styles (default KataGo, handicap PDA, antimirror, jigo, score-loss, policy-weighted/pick/local/tenuki/influence/territory/calibrated-rank, simple ownership, human-like and historical pro), rank estimation and game performance reports.",
+      "proof": [
+        {
+          "at": "katrain/core/ai.py:1739",
+          "has": "def generate_ai_move(game: Game, ai_mode: str, ai_settings: Dict)"
+        },
+        {
+          "at": "katrain/core/ai.py:110",
+          "has": "def game_report(game, thresholds, depth_filter=None):"
+        }
+      ],
+      "inside": "KaTrain desktop app",
+      "members": [
+        "katrain/core/ai.py"
+      ]
+    },
+    {
+      "name": "KataGo analysis client",
+      "type": "funzionalità",
+      "what": "Manages analysis engine lifecycle and query queues: spawns local or custom-command KataGo subprocesses over stdin/stdout JSON lines, or connects over WebSocket to a remote KataGo server with automatic reconnect and query replay.",
+      "proof": [
+        {
+          "at": "katrain/core/engine.py:110",
+          "has": "class KataGoEngine(BaseEngine):"
+        },
+        {
+          "at": "katrain/core/remote_engine.py:32",
+          "has": "class RemoteKataGoEngine(KataGoEngine):"
+        }
+      ],
+      "inside": "KaTrain desktop app",
+      "members": [
+        "katrain/core/engine.py",
+        "katrain/core/remote_engine.py"
+      ]
+    },
+    {
+      "name": "Distributed contribution runner",
+      "type": "funzionalità",
+      "what": "Spawns KataGo in contribute mode with katagotraining.org credentials and CA bundle, streams self-play JSON game updates onto the board, forwards pause/resume/quit stdin commands, and optionally saves finished SGFs.",
+      "proof": [
+        {
+          "at": "katrain/core/contribute_engine.py:19",
+          "has": "class KataGoContributeEngine(BaseEngine):"
+        },
+        {
+          "at": "katrain/core/contribute_engine.py:158",
+          "has": "self.katago_process = subprocess.Popen("
+        }
+      ],
+      "inside": "KaTrain desktop app",
+      "members": [
+        "katrain/core/contribute_engine.py"
+      ]
+    },
+    {
+      "name": "Model and binary downloader",
+      "type": "funzionalità",
+      "what": "Fetches distributed model metadata via urllib3 and downloads neural network models and KataGo ZIP archives asynchronously via Kivy UrlRequest with progress indicators, extracting executables and DLLs into ~/.katrain.",
+      "proof": [
+        {
+          "at": "katrain/gui/widgets/progress_loader.py:39",
+          "has": "class ProgressLoader(BoxLayout):"
+        },
+        {
+          "at": "katrain/gui/widgets/progress_loader.py:86",
+          "has": "self.request = UrlRequest("
+        }
+      ],
+      "inside": "KaTrain desktop app",
+      "members": [
+        "katrain/gui/widgets/progress_loader.py"
+      ]
+    },
+    {
+      "name": "Sound player",
+      "type": "funzionalità",
+      "what": "Probes audio availability in a short-lived Python subprocess on Linux/macOS to avoid SDL2 deadlocks, preloads bundled WAV effects, and plays stone, capture, countdown and mistake sounds.",
+      "proof": [
+        {
+          "at": "katrain/gui/sound.py:15",
+          "has": "def preload_sounds(sound_dir):"
+        },
+        {
+          "at": "katrain/gui/sound.py:58",
+          "has": "def play_sound(file, volume=1, cache=True):"
+        }
+      ],
+      "inside": "KaTrain desktop app",
+      "members": [
+        "katrain/gui/sound.py"
+      ]
+    },
+    {
+      "name": "Localization and i18n",
+      "type": "funzionalità",
+      "what": "Runtime gettext language switcher with Kivy Observable bindings and per-language font switching, plus the i18n.py catalog checker and .po-to-.mo compiler.",
+      "proof": [
+        {
+          "at": "katrain/core/lang.py:48",
+          "has": "def switch_lang(self, lang):"
+        },
+        {
+          "at": "i18n.py:107",
+          "has": "po[lang].save_as_mofile(mofile)"
+        }
+      ],
+      "inside": "KaTrain desktop app",
+      "members": [
+        "katrain/core/lang.py",
+        "i18n.py"
+      ]
+    },
+    {
+      "name": "Packaging and release tooling",
+      "type": "funzionalità",
+      "what": "PyInstaller specs (Windows exe/zip + debug console build, macOS .app, Linux onedir), Windows VSVersionInfo generator, and Linux AppImage bundler that unpacks nested KataGo AppImages.",
+      "proof": [
+        {
+          "at": "spec/KaTrain.spec:86",
+          "has": "a = Analysis("
+        },
+        {
+          "at": "spec/build_appimage.sh:82",
+          "has": "\"${APPIMAGETOOL}\" --no-appstream"
+        }
+      ],
+      "inside": "KaTrain desktop app",
+      "members": [
+        "spec/KaTrain.spec",
+        "spec/build_appimage.sh",
+        "spec/file_version.py",
+        "test_katrain.spec"
+      ]
+    },
+    {
+      "name": "Pytest suite",
+      "type": "funzionalità",
+      "what": "Automated tests covering Go board rules, SGF/GIB parsing, engine concurrency and locking, WebSocket reconnect/failover, AI strategy ordering/ranks, theme contrast, PlayerInfo KV hook and version consistency.",
+      "proof": [
+        {
+          "at": ".github/workflows/test_and_build.yaml:56",
+          "has": "uv run pytest tests"
+        }
+      ],
+      "inside": "KaTrain desktop app",
+      "members": [
+        "tests"
+      ]
+    },
+    {
+      "name": "Configuration store",
+      "type": "filesystem",
+      "what": "User JSON configuration at ~/.katrain/config.json (or CLI-supplied *config.json), initialized and version-migrated from packaged katrain/config.json via Kivy JsonStore; stores engine, AI, trainer, timer, UI state and katagotraining.org credentials.",
+      "proof": [
+        {
+          "at": "katrain/core/base_katrain.py:65",
+          "has": "USER_CONFIG_FILE = os.path.expanduser(os.path.join(DATA_FOLDER, \"config.json\"))"
+        },
+        {
+          "at": "katrain/core/base_katrain.py:144",
+          "has": "self._config_store = JsonStore(config_file, indent=4)"
+        }
+      ],
+      "inside": "KaTrain desktop app",
+      "members": [
+        "store:Configuration store",
+        "katrain/core/base_katrain.py",
+        "katrain/config.json"
+      ]
+    },
+    {
+      "name": "SGF game files",
+      "type": "filesystem",
+      "what": "Local SGF, GIB and NGF Go game records loaded via file browser, drag-and-drop or CLI arguments, and saved with optional evaluation comments, marks and compressed KT analysis payloads (plus distributed self-play SGFs in ./dist_sgf/).",
+      "proof": [
+        {
+          "at": "katrain/core/game.py:430",
+          "has": "with open(filename, \"w\", encoding=\"utf-8\") as f:"
+        },
+        {
+          "at": "katrain/__main__.py:589",
+          "has": "move_tree = KaTrainSGF.parse_file(file)"
+        }
+      ],
+      "inside": "KaTrain desktop app",
+      "members": [
+        "store:SGF game files"
+      ]
+    },
+    {
+      "name": "Models and binaries storage",
+      "type": "filesystem",
+      "what": "Bundled and downloaded KataGo neural network models (*.bin.gz, *.txt.gz), KataGo executables/DLLs, config files (analysis_config.cfg, contribute_config.cfg) and CA certificates in katrain/models/, katrain/KataGo/ and ~/.katrain/.",
+      "proof": [
+        {
+          "at": "katrain/gui/popups.py:684",
+          "has": "savepath = os.path.expanduser(os.path.join(DATA_FOLDER, filename))"
+        },
+        {
+          "at": "katrain/gui/popups.py:731",
+          "has": "with open(path, \"wb\") as fout:"
+        }
+      ],
+      "inside": "KaTrain desktop app",
+      "members": [
+        "store:Models and binaries storage",
+        "katrain/KataGo",
+        "katrain/models"
+      ]
+    },
+    {
+      "name": "Theme and media assets",
+      "type": "filesystem",
+      "what": "Packaged fonts, images, sounds, theme archives, and user override theme*.json and resource files in ~/.katrain/.",
+      "proof": [
+        {
+          "at": "katrain/__main__.py:905",
+          "has": "theme_files = glob.glob(os.path.join(os.path.expanduser(DATA_FOLDER), \"theme*.json\"))"
+        }
+      ],
+      "inside": "KaTrain desktop app",
+      "members": [
+        "store:Theme and media assets",
+        "katrain/fonts",
+        "katrain/img",
+        "katrain/sounds",
+        "themes"
+      ]
+    },
+    {
+      "name": "Translation catalogs",
+      "type": "filesystem",
+      "what": "Gettext .po source files and compiled .mo binary catalogs across 11 locales under katrain/i18n/locales/.",
+      "proof": [
+        {
+          "at": "katrain/core/lang.py:56",
+          "has": "locales = gettext.translation(\"katrain\", locale_dir"
+        }
+      ],
+      "inside": "KaTrain desktop app",
+      "members": [
+        "store:Translation catalogs",
+        "katrain/i18n"
+      ]
+    },
+    {
+      "name": "KataGo engine",
+      "type": "applicazione",
+      "what": "External KataGo C++ binary (bundled for Windows/Linux, built from source on macOS CI, or user-configured) run as a subprocess for JSON-line analysis or distributed training contribution.",
+      "proof": [
+        {
+          "at": "katrain/core/engine.py:176",
+          "has": "self.katago_process = subprocess.Popen("
+        },
+        {
+          "at": "katrain/core/contribute_engine.py:158",
+          "has": "self.katago_process = subprocess.Popen("
+        }
+      ],
+      "position": "external",
+      "role": "Local Go neural-network analysis and self-play engine",
+      "mode": "subprocess over stdin/stdout/stderr pipes",
+      "family": "provider"
+    },
+    {
+      "name": "Remote KataGo server",
+      "type": "servizio o API",
+      "what": "User-configured remote KataGo Analysis Engine endpoint (ws:// or wss://) accepting JSON analysis queries and returning streaming results over WebSocket.",
+      "proof": [
+        {
+          "at": "katrain/core/remote_engine.py:99",
+          "has": "return create_connection("
+        }
+      ],
+      "position": "external",
+      "role": "Remote Go position analysis service",
+      "mode": "WebSocket (websocket-client with certifi TLS CA bundle)",
+      "family": "piattaforma di integrazione"
+    },
+    {
+      "name": "KataGo distributed training server",
+      "type": "servizio o API",
+      "what": "katagotraining.org API and media host providing latest/strongest distributed model metadata and files, user account registration, and self-play upload endpoint used by KataGo contribute.",
+      "proof": [
+        {
+          "at": "katrain/gui/popups.py:482",
+          "has": "https://katagotraining.org/api/networks/newest_training/"
+        },
+        {
+          "at": "katrain/KataGo/contribute_config.cfg:2",
+          "has": "serverUrl = https://katagotraining.org/"
+        }
+      ],
+      "position": "external",
+      "role": "Distributed training network registry, downloads and self-play backend",
+      "mode": "HTTPS REST (urllib3/UrlRequest) and KataGo subprocess HTTPS",
+      "family": "piattaforma di integrazione"
+    },
+    {
+      "name": "GitHub",
+      "type": "servizio o API",
+      "what": "Hosts the KaTrain repository and draft releases, KataGo source and prebuilt binary/model release assets, and appimagetool releases.",
+      "proof": [
+        {
+          "at": "katrain/gui/popups.py:503",
+          "has": "https://github.com/lightvector/KataGo/releases/download/"
+        },
+        {
+          "at": ".github/workflows/test_and_build.yaml:296",
+          "has": "softprops/action-gh-release@v3"
+        }
+      ],
+      "position": "external",
+      "registry": "github",
+      "role": "Source hosting, release publishing and binary/model downloads",
+      "mode": "HTTPS downloads, git clone and GitHub Actions release API",
+      "family": "provider"
+    },
+    {
+      "name": "PyPI",
+      "type": "servizio o API",
+      "what": "Python package index supplying dependencies in uv.lock and receiving KaTrain wheels/sdists published via uv publish.",
+      "proof": [
+        {
+          "at": ".github/workflows/test_and_build.yaml:278",
+          "has": "uv publish --verbose"
+        }
+      ],
+      "position": "external",
+      "registry": "pypi",
+      "role": "Python package registry",
+      "mode": "HTTPS via uv sync and uv publish",
+      "family": "provider"
+    },
+    {
+      "name": "Github Actions",
+      "type": "servizio o API",
+      "what": "Runs matrix tests, i18n validation, sdist/wheel builds, Windows/macOS/Linux native packaging, AppImage smoke testing, PyPI publishing, draft GitHub releases and stale issue cleanup.",
+      "proof": [
+        {
+          "at": ".github/workflows/test_and_build.yaml:3",
+          "has": "name: Test, Build, and Release"
+        },
+        {
+          "at": ".github/workflows/stale.yml:1",
+          "has": "name: \"Close stale issues and PRs\""
+        }
+      ],
+      "position": "external",
+      "registry": "github.actions",
+      "role": "Continuous integration, packaging and release automation",
+      "mode": "GitHub Actions workflows",
+      "family": "provider"
+    },
+    {
+      "name": "System clipboard",
+      "type": "servizio o API",
+      "what": "Operating system clipboard accessed through Kivy Clipboard to copy and paste SGF game text or SGF URLs.",
+      "proof": [
+        {
+          "at": "katrain/__main__.py:658",
+          "has": "clipboard = Clipboard.paste()"
+        },
+        {
+          "at": "katrain/__main__.py:816",
+          "has": "Clipboard.copy(self.game.root.sgf())"
+        }
+      ],
+      "position": "external",
+      "role": "Clipboard exchange for SGF text and URLs",
+      "mode": "Kivy Clipboard provider (OS API / xclip on Linux)",
+      "family": "provider"
+    },
+    {
+      "name": "Default web browser",
+      "type": "applicazione",
+      "what": "User's default OS browser opened via Python webbrowser for manual, support, engine troubleshooting and katagotraining.org signup links.",
+      "proof": [
+        {
+          "at": "katrain/__main__.py:968",
+          "has": "webbrowser.open(websites[site_key])"
+        }
+      ],
+      "position": "external",
+      "role": "Opens documentation and signup pages",
+      "mode": "Python stdlib webbrowser",
+      "family": "provider"
+    },
+    {
+      "name": "SGF URL host",
+      "type": "servizio o API",
+      "what": "Arbitrary HTTP/HTTPS server fetched when the user presses Ctrl-V with a URL in the clipboard.",
+      "proof": [
+        {
+          "at": "katrain/__main__.py:667",
+          "has": "response = http.request(\"GET\", url_match.group())"
+        }
+      ],
+      "position": "external",
+      "role": "Remote SGF game file source",
+      "mode": "HTTP/HTTPS GET via urllib3",
+      "family": "piattaforma di integrazione"
+    },
+    {
+      "name": "Homebrew",
+      "type": "altro",
+      "what": "macOS package manager used in CI to install KataGo and SDL2 build libraries and documented for installing katago, pipx and the katrain cask.",
+      "proof": [
+        {
+          "at": ".github/workflows/test_and_build.yaml:133",
+          "has": "HOMEBREW_NO_AUTO_UPDATE=1 brew install libzip ninja protobuf abseil"
+        }
+      ],
+      "position": "external",
+      "role": "macOS native library and formula/cask distribution",
+      "mode": "brew CLI",
+      "family": "provider"
+    }
+  ],
+  "flows": [
+    {
+      "name": "Start the application and initialize the workspace",
+      "area": "funzioni principali",
+      "types": [
+        "operativo",
+        "ui_ux"
+      ],
+      "nodes": [
+        "Desktop player",
+        "KaTrain desktop app",
+        "Configuration store",
+        "Theme and media assets",
+        "Translation catalogs",
+        "Sound player",
+        "Localization and i18n",
+        "Go board and controls UI",
+        "Game and SGF logic",
+        "KataGo analysis client",
+        "KataGo engine",
+        "Remote KataGo server",
+        "SGF game files"
+      ],
+      "entries": [
+        {
+          "node": "Desktop player",
+          "kind": "comando",
+          "what": "Launches katrain (CLI script, uv run katrain, or packaged binary), optionally passing a *config.json or .sgf/.ngf/.gib path."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Go board and controls UI",
+          "what": "Shows the main Go board window with restored size, theme, locale and initial or loaded game."
+        },
+        {
+          "node": "KataGo engine",
+          "what": "Local KataGo subprocess is running and analyzing the initial position (when backend is local/custom)."
+        },
+        {
+          "node": "Remote KataGo server",
+          "what": "WebSocket connection is established to the remote KataGo server (when backend is remote)."
+        }
+      ],
+      "arrows": [
+        {
+          "id": "launch",
+          "from": "Desktop player",
+          "to": "KaTrain desktop app",
+          "kind": "attiva",
+          "data": "CLI invocation and optional config or SGF arguments",
+          "cite": "katrain/__main__.py:998",
+          "has": "def run_app():",
+          "next": [
+            {
+              "to": "preload_audio",
+              "cite": "katrain/__main__.py:42",
+              "has": "preload_sounds(PATHS[\"PACKAGE\"] + \"/sounds\")"
+            }
+          ]
+        },
+        {
+          "id": "preload_audio",
+          "from": "KaTrain desktop app",
+          "to": "Sound player",
+          "kind": "chiama",
+          "data": "Preload bundled WAV effects before SDL2 window creation",
+          "cite": "katrain/__main__.py:42",
+          "has": "preload_sounds(PATHS[\"PACKAGE\"] + \"/sounds\")",
+          "next": [
+            {
+              "to": "read_themes",
+              "cite": "katrain/__main__.py:905",
+              "has": "theme_files = glob.glob("
+            }
+          ]
+        },
+        {
+          "id": "read_themes",
+          "from": "Theme and media assets",
+          "to": "KaTrain desktop app",
+          "kind": "legge",
+          "data": "theme*.json overrides and font/image/sound resource paths",
+          "cite": "katrain/__main__.py:908",
+          "has": "with open(theme_file) as f:",
+          "next": [
+            {
+              "to": "load_config",
+              "cite": "katrain/__main__.py:921",
+              "has": "self.gui = KaTrainGui()"
+            }
+          ]
+        },
+        {
+          "id": "load_config",
+          "from": "Configuration store",
+          "to": "KaTrain desktop app",
+          "kind": "legge",
+          "data": "User or package JSON configuration (creating or migrating ~/.katrain/config.json if needed)",
+          "cite": "katrain/core/base_katrain.py:144",
+          "has": "self._config_store = JsonStore(config_file, indent=4)",
+          "next": [
+            {
+              "to": "switch_locale",
+              "cite": "katrain/__main__.py:971",
+              "has": "self.language = self.gui.config(\"general/lang\")"
+            }
+          ]
+        },
+        {
+          "id": "switch_locale",
+          "from": "KaTrain desktop app",
+          "to": "Localization and i18n",
+          "kind": "chiama",
+          "data": "Configured language code",
+          "cite": "katrain/__main__.py:953",
+          "has": "i18n.switch_lang(language)",
+          "next": [
+            {
+              "to": "read_mo",
+              "cite": "katrain/core/lang.py:56",
+              "has": "locales = gettext.translation(\"katrain\", locale_dir"
+            }
+          ]
+        },
+        {
+          "id": "read_mo",
+          "from": "Translation catalogs",
+          "to": "Localization and i18n",
+          "kind": "legge",
+          "data": "Compiled gettext catalog for active language",
+          "cite": "katrain/core/lang.py:56",
+          "has": "locales = gettext.translation(\"katrain\", locale_dir",
+          "next": [
+            {
+              "to": "make_engine",
+              "cite": "katrain/__main__.py:204",
+              "has": "self.engine = make_engine(self, self.config(\"engine\"))"
+            }
+          ]
+        },
+        {
+          "id": "make_engine",
+          "from": "KaTrain desktop app",
+          "to": "KataGo analysis client",
+          "kind": "chiama",
+          "data": "Engine configuration section",
+          "cite": "katrain/__main__.py:204",
+          "has": "self.engine = make_engine(self, self.config(\"engine\"))",
+          "next": [
+            {
+              "to": "connect_remote",
+              "when": "resolved backend is remote",
+              "cite": "katrain/core/remote_engine.py:526",
+              "has": "if resolve_engine_backend(config) == \"remote\":"
+            },
+            {
+              "to": "spawn_local",
+              "else": true,
+              "cite": "katrain/core/remote_engine.py:528",
+              "has": "return KataGoEngine(katrain, config)"
+            }
+          ]
+        },
+        {
+          "id": "connect_remote",
+          "from": "KataGo analysis client",
+          "to": "Remote KataGo server",
+          "kind": "chiama",
+          "data": "WebSocket handshake to configured ws:// or wss:// URL",
+          "cite": "katrain/core/remote_engine.py:99",
+          "has": "return create_connection(",
+          "next": [
+            {
+              "to": "load_cli_sgf",
+              "when": "CLI arguments include an SGF/NGF/GIB file",
+              "cite": "katrain/__main__.py:211",
+              "has": "if sgf_args:"
+            },
+            {
+              "to": "create_new_game",
+              "else": true,
+              "cite": "katrain/__main__.py:214",
+              "has": "self._do_new_game()"
+            }
+          ]
+        },
+        {
+          "id": "spawn_local",
+          "from": "KataGo analysis client",
+          "to": "KataGo engine",
+          "kind": "attiva",
+          "data": "katago analysis subprocess (or custom altcommand)",
+          "cite": "katrain/core/engine.py:176",
+          "has": "self.katago_process = subprocess.Popen(",
+          "next": [
+            {
+              "to": "load_cli_sgf",
+              "when": "CLI arguments include an SGF/NGF/GIB file",
+              "cite": "katrain/__main__.py:211",
+              "has": "if sgf_args:"
+            },
+            {
+              "to": "create_new_game",
+              "else": true,
+              "cite": "katrain/__main__.py:214",
+              "has": "self._do_new_game()"
+            }
+          ]
+        },
+        {
+          "id": "load_cli_sgf",
+          "from": "SGF game files",
+          "to": "Game and SGF logic",
+          "kind": "legge",
+          "data": "Initial game tree from CLI file path",
+          "cite": "katrain/__main__.py:589",
+          "has": "move_tree = KaTrainSGF.parse_file(file)",
+          "next": [
+            {
+              "to": "create_new_game",
+              "cite": "katrain/__main__.py:593",
+              "has": "self._do_new_game(move_tree=move_tree"
+            }
+          ]
+        },
+        {
+          "id": "create_new_game",
+          "from": "KaTrain desktop app",
+          "to": "Game and SGF logic",
+          "kind": "chiama",
+          "data": "Create Game object and queue initial position analysis",
+          "cite": "katrain/__main__.py:388",
+          "has": "self.game = Game(",
+          "next": [
+            {
+              "to": "render_ui",
+              "cite": "katrain/__main__.py:403",
+              "has": "self.update_state(redraw_board=True)"
+            }
+          ]
+        },
+        {
+          "id": "render_ui",
+          "from": "KaTrain desktop app",
+          "to": "Go board and controls UI",
+          "kind": "invia",
+          "data": "Initial board state, player info, score graph and move tree",
+          "cite": "katrain/__main__.py:265",
+          "has": "self.board_gui.redraw_board_contents_trigger()",
+          "next": []
+        }
+      ]
+    },
+    {
+      "name": "Play a move with live analysis and AI reply",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "ui_ux"
+      ],
+      "nodes": [
+        "Desktop player",
+        "Go board and controls UI",
+        "KaTrain desktop app",
+        "Game and SGF logic",
+        "Sound player",
+        "KataGo analysis client",
+        "KataGo engine",
+        "Remote KataGo server",
+        "AI strategy engine"
+      ],
+      "entries": [
+        {
+          "node": "Desktop player",
+          "kind": "controllo dell'interfaccia",
+          "what": "Clicks a board intersection (or Pass) to place a stone."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Go board and controls UI",
+          "what": "Board, evaluation dots, top moves, score graph, move tree and timer reflect the move, KataGo evaluation, optional teaching undo and AI response."
+        }
+      ],
+      "arrows": [
+        {
+          "id": "click_board",
+          "from": "Desktop player",
+          "to": "Go board and controls UI",
+          "kind": "attiva",
+          "data": "Board intersection tap/click coordinates",
+          "cite": "katrain/gui/badukpan.py:169",
+          "has": "def on_touch_up(self, touch):",
+          "next": [
+            {
+              "to": "queue_play",
+              "cite": "katrain/gui/badukpan.py:192",
+              "has": "katrain(\"play\", self.ghost_stone)"
+            }
+          ]
+        },
+        {
+          "id": "queue_play",
+          "from": "Go board and controls UI",
+          "to": "KaTrain desktop app",
+          "kind": "invia",
+          "data": "play message with move coordinates onto message_queue",
+          "cite": "katrain/gui/badukpan.py:192",
+          "has": "katrain(\"play\", self.ghost_stone)",
+          "next": [
+            {
+              "to": "apply_move",
+              "cite": "katrain/__main__.py:468",
+              "has": "self.game.play(Move(coords, player=self.next_player_info.player))"
+            }
+          ]
+        },
+        {
+          "id": "apply_move",
+          "from": "KaTrain desktop app",
+          "to": "Game and SGF logic",
+          "kind": "chiama",
+          "data": "Validate rules, update stone chains/prisoners and append GameNode",
+          "cite": "katrain/__main__.py:468",
+          "has": "self.game.play(Move(coords, player=self.next_player_info.player))",
+          "next": [
+            {
+              "to": "play_sfx",
+              "cite": "katrain/__main__.py:470",
+              "has": "play_sound(Theme.CAPTURING_SOUND)"
+            },
+            {
+              "to": "request_eval",
+              "cite": "katrain/core/game.py:564",
+              "has": "played_node.analyze(self.engines[played_node.next_player])"
+            }
+          ]
+        },
+        {
+          "id": "play_sfx",
+          "from": "KaTrain desktop app",
+          "to": "Sound player",
+          "kind": "chiama",
+          "data": "Stone placement or capture sound effect",
+          "cite": "katrain/__main__.py:470",
+          "has": "play_sound(Theme.CAPTURING_SOUND)",
+          "next": []
+        },
+        {
+          "id": "request_eval",
+          "from": "Game and SGF logic",
+          "to": "KataGo analysis client",
+          "kind": "chiama",
+          "data": "JSON analysis query with moves, rules, komi and visits",
+          "cite": "katrain/core/game_node.py:199",
+          "has": "engine.request_analysis(",
+          "next": [
+            {
+              "to": "send_local",
+              "when": "engine is local or custom subprocess",
+              "cite": "katrain/core/engine.py:429",
+              "has": "process.stdin.write(payload)"
+            },
+            {
+              "to": "send_remote",
+              "when": "engine is remote WebSocket",
+              "cite": "katrain/core/remote_engine.py:367",
+              "has": "ws.send(payload)"
+            }
+          ]
+        },
+        {
+          "id": "send_local",
+          "from": "KataGo analysis client",
+          "to": "KataGo engine",
+          "kind": "invia",
+          "data": "Newline-delimited JSON analysis query on stdin",
+          "cite": "katrain/core/engine.py:429",
+          "has": "process.stdin.write(payload)",
+          "next": [
+            {
+              "to": "recv_local",
+              "cite": "katrain/core/engine.py:322",
+              "has": "line = process.stdout.readline().strip()"
+            }
+          ]
+        },
+        {
+          "id": "recv_local",
+          "from": "KataGo engine",
+          "to": "KataGo analysis client",
+          "kind": "riceve",
+          "data": "JSON analysis response (rootInfo, moveInfos, ownership, policy) on stdout",
+          "cite": "katrain/core/engine.py:322",
+          "has": "line = process.stdout.readline().strip()",
+          "next": [
+            {
+              "to": "store_eval",
+              "cite": "katrain/core/engine.py:376",
+              "has": "callback(analysis, partial_result)"
+            }
+          ]
+        },
+        {
+          "id": "send_remote",
+          "from": "KataGo analysis client",
+          "to": "Remote KataGo server",
+          "kind": "invia",
+          "data": "JSON analysis query over WebSocket",
+          "cite": "katrain/core/remote_engine.py:367",
+          "has": "ws.send(payload)",
+          "next": [
+            {
+              "to": "recv_remote",
+              "cite": "katrain/core/remote_engine.py:385",
+              "has": "opcode, data = ws.recv_data(control_frame=True)"
+            }
+          ]
+        },
+        {
+          "id": "recv_remote",
+          "from": "Remote KataGo server",
+          "to": "KataGo analysis client",
+          "kind": "riceve",
+          "data": "JSON analysis response frame over WebSocket",
+          "cite": "katrain/core/remote_engine.py:385",
+          "has": "opcode, data = ws.recv_data(control_frame=True)",
+          "next": [
+            {
+              "to": "store_eval",
+              "cite": "katrain/core/remote_engine.py:505",
+              "has": "callback(analysis, partial_result)"
+            }
+          ]
+        },
+        {
+          "id": "store_eval",
+          "from": "KataGo analysis client",
+          "to": "Game and SGF logic",
+          "kind": "chiama",
+          "data": "Populate GameNode evaluation, candidate moves, policy and ownership",
+          "cite": "katrain/core/game_node.py:201",
+          "has": "callback=lambda result, partial_result: self.set_analysis(",
+          "next": [
+            {
+              "to": "notify_state",
+              "cite": "katrain/core/engine.py:381",
+              "has": "self.katrain.update_state()"
+            }
+          ]
+        },
+        {
+          "id": "notify_state",
+          "from": "KataGo analysis client",
+          "to": "KaTrain desktop app",
+          "kind": "chiama",
+          "data": "Trigger state update after analysis arrives",
+          "cite": "katrain/core/engine.py:381",
+          "has": "self.katrain.update_state()",
+          "next": [
+            {
+              "to": "ai_reply",
+              "when": "play mode and next player is AI with analysis complete",
+              "cite": "katrain/__main__.py:304",
+              "has": "and next_player.ai"
+            },
+            {
+              "to": "redraw_board",
+              "cite": "katrain/__main__.py:317",
+              "has": "Clock.schedule_once(lambda _dt: self.update_gui("
+            }
+          ]
+        },
+        {
+          "id": "ai_reply",
+          "from": "KaTrain desktop app",
+          "to": "AI strategy engine",
+          "kind": "chiama",
+          "data": "Current Game, strategy mode and AI settings",
+          "cite": "katrain/__main__.py:428",
+          "has": "generate_ai_move(self.game, mode, settings)",
+          "next": [
+            {
+              "to": "ai_play",
+              "cite": "katrain/core/ai.py:1755",
+              "has": "played_node = game.play(move, expected_node=strategy.cn)"
+            }
+          ]
+        },
+        {
+          "id": "ai_play",
+          "from": "AI strategy engine",
+          "to": "Game and SGF logic",
+          "kind": "chiama",
+          "data": "Chosen AI move and explanation thoughts",
+          "cite": "katrain/core/ai.py:1755",
+          "has": "played_node = game.play(move, expected_node=strategy.cn)",
+          "next": [
+            {
+              "to": "redraw_board",
+              "cite": "katrain/__main__.py:317",
+              "has": "Clock.schedule_once(lambda _dt: self.update_gui("
+            }
+          ]
+        },
+        {
+          "id": "redraw_board",
+          "from": "KaTrain desktop app",
+          "to": "Go board and controls UI",
+          "kind": "invia",
+          "data": "Updated stones, evaluation dots, candidate hints, score graph and move tree",
+          "cite": "katrain/__main__.py:265",
+          "has": "self.board_gui.redraw_board_contents_trigger()",
+          "next": []
+        }
+      ]
+    },
+    {
+      "name": "Load, import from clipboard, and save SGF games",
+      "area": "dati dell'utente",
+      "types": [
+        "funzionale",
+        "dati"
+      ],
+      "nodes": [
+        "Desktop player",
+        "Settings and dialogs UI",
+        "KaTrain desktop app",
+        "System clipboard",
+        "SGF URL host",
+        "SGF game files",
+        "Game and SGF logic",
+        "Configuration store"
+      ],
+      "entries": [
+        {
+          "node": "Desktop player",
+          "kind": "controllo dell'interfaccia",
+          "what": "Opens Load/Save SGF dialogs (Ctrl-L/Ctrl-S/Ctrl-D), drops a game file onto the window, or copies/pastes SGF via Ctrl-C/Ctrl-V."
+        }
+      ],
+      "effects": [
+        {
+          "node": "SGF game files",
+          "what": "Written SGF file contains moves, player metadata, optional teaching comments/marks and optional compressed KT analysis."
+        },
+        {
+          "node": "System clipboard",
+          "what": "Receives serialized SGF text when the player presses Ctrl-C."
+        }
+      ],
+      "arrows": [
+        {
+          "id": "choose_sgf",
+          "from": "Desktop player",
+          "to": "Settings and dialogs UI",
+          "kind": "attiva",
+          "data": "Selected SGF/GIB/NGF file path and load options",
+          "cite": "katrain/__main__.py:604",
+          "has": "filename = popup_contents.filesel.filename",
+          "next": [
+            {
+              "to": "save_load_dir",
+              "cite": "katrain/__main__.py:611",
+              "has": "self.save_config(\"general\")"
+            },
+            {
+              "to": "read_sgf",
+              "when": "opening an existing game file",
+              "cite": "katrain/__main__.py:612",
+              "has": "self.load_sgf_file(filename,"
+            },
+            {
+              "to": "save_sgf",
+              "when": "saving the current game file",
+              "cite": "katrain/__main__.py:651",
+              "has": "self._do_save_game(os.path.join(path, file))"
+            }
+          ]
+        },
+        {
+          "id": "save_load_dir",
+          "from": "KaTrain desktop app",
+          "to": "Configuration store",
+          "kind": "scrive",
+          "data": "Updated general/sgf_load or general/sgf_save directory and load flags",
+          "cite": "katrain/core/base_katrain.py:156",
+          "has": "self._config_store.put(key, **self._config[key])",
+          "next": []
+        },
+        {
+          "id": "read_sgf",
+          "from": "SGF game files",
+          "to": "Game and SGF logic",
+          "kind": "legge",
+          "data": "Parsed SGF, GIB or NGF move tree via KaTrainSGF.parse_file",
+          "cite": "katrain/__main__.py:589",
+          "has": "move_tree = KaTrainSGF.parse_file(file)",
+          "next": []
+        },
+        {
+          "id": "clipboard_shortcut",
+          "from": "Desktop player",
+          "to": "KaTrain desktop app",
+          "kind": "attiva",
+          "data": "Ctrl-C or Ctrl-V keyboard shortcut",
+          "cite": "katrain/__main__.py:815",
+          "has": "elif keycode[1] == Theme.KEY_COPY and ctrl_pressed:",
+          "next": [
+            {
+              "to": "copy_clipboard",
+              "when": "Ctrl-C is pressed",
+              "cite": "katrain/__main__.py:816",
+              "has": "Clipboard.copy(self.game.root.sgf())"
+            },
+            {
+              "to": "paste_clipboard",
+              "when": "Ctrl-V is pressed",
+              "cite": "katrain/__main__.py:819",
+              "has": "self.load_sgf_from_clipboard()"
+            }
+          ]
+        },
+        {
+          "id": "paste_clipboard",
+          "from": "System clipboard",
+          "to": "KaTrain desktop app",
+          "kind": "legge",
+          "data": "Clipboard text (SGF string or http/https URL)",
+          "cite": "katrain/__main__.py:658",
+          "has": "clipboard = Clipboard.paste()",
+          "next": [
+            {
+              "to": "fetch_url",
+              "when": "clipboard starts with http:// or https://",
+              "cite": "katrain/__main__.py:664",
+              "has": "if url_match:"
+            },
+            {
+              "to": "parse_clipboard",
+              "else": true,
+              "cite": "katrain/__main__.py:671",
+              "has": "move_tree = KaTrainSGF.parse_sgf(clipboard)"
+            }
+          ]
+        },
+        {
+          "id": "fetch_url",
+          "from": "KaTrain desktop app",
+          "to": "SGF URL host",
+          "kind": "chiama",
+          "data": "HTTP GET for pasted SGF URL",
+          "cite": "katrain/__main__.py:667",
+          "has": "response = http.request(\"GET\", url_match.group())",
+          "next": [
+            {
+              "to": "parse_clipboard",
+              "cite": "katrain/__main__.py:671",
+              "has": "move_tree = KaTrainSGF.parse_sgf(clipboard)"
+            }
+          ]
+        },
+        {
+          "id": "parse_clipboard",
+          "from": "KaTrain desktop app",
+          "to": "Game and SGF logic",
+          "kind": "chiama",
+          "data": "Parse clipboard SGF string into move tree",
+          "cite": "katrain/__main__.py:671",
+          "has": "move_tree = KaTrainSGF.parse_sgf(clipboard)",
+          "next": []
+        },
+        {
+          "id": "copy_clipboard",
+          "from": "KaTrain desktop app",
+          "to": "System clipboard",
+          "kind": "scrive",
+          "data": "Serialized SGF text of current game tree",
+          "cite": "katrain/__main__.py:816",
+          "has": "Clipboard.copy(self.game.root.sgf())",
+          "next": []
+        },
+        {
+          "id": "save_sgf",
+          "from": "Game and SGF logic",
+          "to": "SGF game files",
+          "kind": "scrive",
+          "data": "UTF-8 SGF with comments, marks and optional KT analysis",
+          "cite": "katrain/core/game.py:430",
+          "has": "with open(filename, \"w\", encoding=\"utf-8\") as f:",
+          "next": []
+        }
+      ]
+    },
+    {
+      "name": "Download KataGo models and binaries from settings",
+      "area": "integrazioni esterne",
+      "types": [
+        "operativo",
+        "dati"
+      ],
+      "nodes": [
+        "Desktop player",
+        "Settings and dialogs UI",
+        "KataGo distributed training server",
+        "Configuration store",
+        "Model and binary downloader",
+        "GitHub",
+        "Models and binaries storage",
+        "KataGo analysis client"
+      ],
+      "entries": [
+        {
+          "node": "Desktop player",
+          "kind": "controllo dell'interfaccia",
+          "what": "Clicks Download models or Download KataGo versions in General & Engine Settings (F8), then saves updated settings."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Models and binaries storage",
+          "what": "Downloaded neural network files and extracted KataGo binaries/DLLs are stored in ~/.katrain."
+        },
+        {
+          "node": "Configuration store",
+          "what": "dist_models metadata and updated engine paths/backend are persisted in ~/.katrain/config.json."
+        }
+      ],
+      "arrows": [
+        {
+          "id": "trigger_dl",
+          "from": "Desktop player",
+          "to": "Settings and dialogs UI",
+          "kind": "attiva",
+          "data": "Click Download models or Download KataGo versions",
+          "cite": "katrain/popups.kv:205",
+          "has": "on_press: root.download_models()",
+          "next": [
+            {
+              "to": "query_dist_api",
+              "when": "downloading models",
+              "cite": "katrain/gui/popups.py:665",
+              "has": "for name, url in self.MODEL_ENDPOINTS.items():"
+            },
+            {
+              "to": "dl_katago_zip",
+              "when": "downloading KataGo binaries",
+              "cite": "katrain/gui/popups.py:765",
+              "has": "ProgressLoader("
+            }
+          ]
+        },
+        {
+          "id": "query_dist_api",
+          "from": "Settings and dialogs UI",
+          "to": "KataGo distributed training server",
+          "kind": "chiama",
+          "data": "GET newest_training and get_strongest model metadata JSON",
+          "cite": "katrain/gui/popups.py:668",
+          "has": "response = http.request(\"GET\", url)",
+          "next": [
+            {
+              "to": "save_dist_models",
+              "cite": "katrain/gui/popups.py:677",
+              "has": "self.katrain.save_config(key=\"dist_models\")"
+            },
+            {
+              "to": "dl_model_file",
+              "cite": "katrain/gui/popups.py:688",
+              "has": "ProgressLoader("
+            }
+          ]
+        },
+        {
+          "id": "save_dist_models",
+          "from": "Settings and dialogs UI",
+          "to": "Configuration store",
+          "kind": "scrive",
+          "data": "Resolved distributed model URLs under dist_models",
+          "cite": "katrain/gui/popups.py:677",
+          "has": "self.katrain.save_config(key=\"dist_models\")",
+          "next": []
+        },
+        {
+          "id": "dl_model_file",
+          "from": "Settings and dialogs UI",
+          "to": "Model and binary downloader",
+          "kind": "chiama",
+          "data": "Start asynchronous download of model archives",
+          "cite": "katrain/gui/popups.py:688",
+          "has": "ProgressLoader(",
+          "next": [
+            {
+              "to": "fetch_model_gh",
+              "when": "model URL points to GitHub releases",
+              "cite": "katrain/gui/widgets/progress_loader.py:86",
+              "has": "self.request = UrlRequest("
+            },
+            {
+              "to": "fetch_model_kt",
+              "when": "model URL points to katagotraining.org media",
+              "cite": "katrain/gui/widgets/progress_loader.py:86",
+              "has": "self.request = UrlRequest("
+            }
+          ]
+        },
+        {
+          "id": "fetch_model_gh",
+          "from": "Model and binary downloader",
+          "to": "GitHub",
+          "kind": "chiama",
+          "data": "HTTPS GET KataGo model release file",
+          "cite": "katrain/gui/widgets/progress_loader.py:86",
+          "has": "self.request = UrlRequest(",
+          "next": [
+            {
+              "to": "save_asset",
+              "cite": "katrain/gui/popups.py:649",
+              "has": "os.rename(tmp_path, path)"
+            }
+          ]
+        },
+        {
+          "id": "fetch_model_kt",
+          "from": "Model and binary downloader",
+          "to": "KataGo distributed training server",
+          "kind": "chiama",
+          "data": "HTTPS GET distributed network model file",
+          "cite": "katrain/gui/widgets/progress_loader.py:86",
+          "has": "self.request = UrlRequest(",
+          "next": [
+            {
+              "to": "save_asset",
+              "cite": "katrain/gui/popups.py:649",
+              "has": "os.rename(tmp_path, path)"
+            }
+          ]
+        },
+        {
+          "id": "dl_katago_zip",
+          "from": "Settings and dialogs UI",
+          "to": "Model and binary downloader",
+          "kind": "chiama",
+          "data": "Start asynchronous download of platform KataGo ZIP archives",
+          "cite": "katrain/gui/popups.py:765",
+          "has": "ProgressLoader(",
+          "next": [
+            {
+              "to": "fetch_katago_gh",
+              "cite": "katrain/gui/widgets/progress_loader.py:86",
+              "has": "self.request = UrlRequest("
+            }
+          ]
+        },
+        {
+          "id": "fetch_katago_gh",
+          "from": "Model and binary downloader",
+          "to": "GitHub",
+          "kind": "chiama",
+          "data": "HTTPS GET KataGo v1.18.1 release ZIP",
+          "cite": "katrain/gui/popups.py:503",
+          "has": "https://github.com/lightvector/KataGo/releases/download/v1.18.1/",
+          "next": [
+            {
+              "to": "save_asset",
+              "cite": "katrain/gui/popups.py:731",
+              "has": "with open(path, \"wb\") as fout:"
+            }
+          ]
+        },
+        {
+          "id": "save_asset",
+          "from": "Model and binary downloader",
+          "to": "Models and binaries storage",
+          "kind": "scrive",
+          "data": "Model file or extracted executable/DLLs in ~/.katrain",
+          "cite": "katrain/gui/popups.py:731",
+          "has": "with open(path, \"wb\") as fout:",
+          "next": [
+            {
+              "to": "restart_after_cfg",
+              "when": "user saves changed engine path or backend",
+              "cite": "katrain/gui/popups.py:820",
+              "has": "if detected_restart:"
+            }
+          ]
+        },
+        {
+          "id": "restart_after_cfg",
+          "from": "Settings and dialogs UI",
+          "to": "KataGo analysis client",
+          "kind": "attiva",
+          "data": "Restart engine with newly configured binary/model/backend",
+          "cite": "katrain/gui/popups.py:824",
+          "has": "self.katrain.restart_engine()",
+          "next": []
+        }
+      ]
+    },
+    {
+      "name": "Contribute self-play games to distributed training",
+      "area": "integrazioni esterne",
+      "types": [
+        "funzionale",
+        "operativo"
+      ],
+      "nodes": [
+        "Desktop player",
+        "Settings and dialogs UI",
+        "Default web browser",
+        "Configuration store",
+        "Distributed contribution runner",
+        "Models and binaries storage",
+        "KataGo engine",
+        "KataGo distributed training server",
+        "Go board and controls UI",
+        "SGF game files"
+      ],
+      "entries": [
+        {
+          "node": "Desktop player",
+          "kind": "controllo dell'interfaccia",
+          "what": "Opens Distributed Training dialog (F9), enters katagotraining.org username/password (or clicks Register) and clicks Start Contributing."
+        }
+      ],
+      "effects": [
+        {
+          "node": "KataGo distributed training server",
+          "what": "Receives completed self-play games uploaded by the KataGo contribute subprocess."
+        },
+        {
+          "node": "Go board and controls UI",
+          "what": "Displays live self-play games and upload/visit statistics while locking normal play actions."
+        },
+        {
+          "node": "SGF game files",
+          "what": "Saves completed self-play SGFs under ./dist_sgf/ when savesgf is enabled."
+        }
+      ],
+      "arrows": [
+        {
+          "id": "open_signup",
+          "from": "Settings and dialogs UI",
+          "to": "Default web browser",
+          "kind": "attiva",
+          "data": "Open katagotraining.org account registration page",
+          "cite": "katrain/popups.kv:540",
+          "has": "on_press: app.webbrowser('contribute:signup')",
+          "next": []
+        },
+        {
+          "id": "submit_contrib",
+          "from": "Desktop player",
+          "to": "Settings and dialogs UI",
+          "kind": "attiva",
+          "data": "katagotraining.org username, password and contribution settings",
+          "cite": "katrain/gui/popups.py:835",
+          "has": "def start_contributing(self):",
+          "next": [
+            {
+              "to": "save_contrib_cfg",
+              "cite": "katrain/gui/popups.py:836",
+              "has": "self.update_config(True, close_popup=False)"
+            },
+            {
+              "to": "start_runner",
+              "when": "username and password are non-empty",
+              "cite": "katrain/gui/popups.py:844",
+              "has": "self.katrain(\"katago-contribute\")"
+            }
+          ]
+        },
+        {
+          "id": "save_contrib_cfg",
+          "from": "Settings and dialogs UI",
+          "to": "Configuration store",
+          "kind": "scrive",
+          "data": "Saved contribute section including username and password in ~/.katrain/config.json",
+          "cite": "katrain/gui/popups.py:836",
+          "has": "self.update_config(True, close_popup=False)",
+          "next": []
+        },
+        {
+          "id": "start_runner",
+          "from": "Settings and dialogs UI",
+          "to": "Distributed contribution runner",
+          "kind": "attiva",
+          "data": "katago-contribute message shutting down analysis engine and starting KataGoContributeEngine",
+          "cite": "katrain/__main__.py:415",
+          "has": "self.engine = KataGoContributeEngine(self)",
+          "next": [
+            {
+              "to": "copy_cacert",
+              "cite": "katrain/core/contribute_engine.py:60",
+              "has": "shutil.copyfile(find_package_resource(\"katrain/KataGo/cacert.pem\"), cacert_path)"
+            },
+            {
+              "to": "spawn_contrib",
+              "cite": "katrain/core/contribute_engine.py:158",
+              "has": "self.katago_process = subprocess.Popen("
+            }
+          ]
+        },
+        {
+          "id": "copy_cacert",
+          "from": "Distributed contribution runner",
+          "to": "Models and binaries storage",
+          "kind": "scrive",
+          "data": "Ensure cacert.pem exists next to the KataGo executable",
+          "cite": "katrain/core/contribute_engine.py:60",
+          "has": "shutil.copyfile(find_package_resource(\"katrain/KataGo/cacert.pem\"), cacert_path)",
+          "next": []
+        },
+        {
+          "id": "spawn_contrib",
+          "from": "Distributed contribution runner",
+          "to": "KataGo engine",
+          "kind": "attiva",
+          "data": "katago contribute subprocess with contribute_config.cfg and credential overrides",
+          "cite": "katrain/core/contribute_engine.py:158",
+          "has": "self.katago_process = subprocess.Popen(",
+          "next": [
+            {
+              "to": "upload_games",
+              "cite": "katrain/KataGo/contribute_config.cfg:2",
+              "has": "serverUrl = https://katagotraining.org/"
+            },
+            {
+              "to": "stream_games",
+              "cite": "katrain/core/contribute_engine.py:253",
+              "has": "line = self.katago_process.stdout.readline()"
+            }
+          ]
+        },
+        {
+          "id": "upload_games",
+          "from": "KataGo engine",
+          "to": "KataGo distributed training server",
+          "kind": "invia",
+          "data": "Authenticated self-play games and training data over HTTPS",
+          "cite": "katrain/KataGo/contribute_config.cfg:2",
+          "has": "serverUrl = https://katagotraining.org/",
+          "next": []
+        },
+        {
+          "id": "stream_games",
+          "from": "KataGo engine",
+          "to": "Distributed contribution runner",
+          "kind": "riceve",
+          "data": "JSON game move stream and uploaded sgf status lines on stdout",
+          "cite": "katrain/core/contribute_engine.py:258",
+          "has": "analysis = json.loads(line)",
+          "next": [
+            {
+              "to": "show_contrib",
+              "cite": "katrain/core/contribute_engine.py:301",
+              "has": "self.katrain(\"update-state\")"
+            },
+            {
+              "to": "save_contrib_sgf",
+              "when": "game ends and savesgf option is enabled",
+              "cite": "katrain/core/contribute_engine.py:106",
+              "has": "if self.save_sgf:"
+            }
+          ]
+        },
+        {
+          "id": "show_contrib",
+          "from": "Distributed contribution runner",
+          "to": "Go board and controls UI",
+          "kind": "invia",
+          "data": "Live self-play board updates and contribution metrics",
+          "cite": "katrain/core/contribute_engine.py:137",
+          "has": "self.katrain(\"update-state\", redraw_board=True)",
+          "next": []
+        },
+        {
+          "id": "save_contrib_sgf",
+          "from": "Distributed contribution runner",
+          "to": "SGF game files",
+          "kind": "scrive",
+          "data": "Finished self-play SGF saved under savepath (default ./dist_sgf/)",
+          "cite": "katrain/core/contribute_engine.py:108",
+          "has": "current_game.write_sgf(filename,",
+          "next": []
+        }
+      ]
+    },
+    {
+      "name": "Test, package, and release across platforms",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Developer",
+        "GitHub",
+        "Github Actions",
+        "Pytest suite",
+        "Localization and i18n",
+        "Translation catalogs",
+        "Packaging and release tooling",
+        "Homebrew",
+        "PyPI"
+      ],
+      "entries": [
+        {
+          "node": "GitHub",
+          "kind": "evento del repository",
+          "what": "Pull request or manual workflow_dispatch (optionally setting create_release and/or publish_pypi)."
+        },
+        {
+          "node": "Developer",
+          "kind": "comando",
+          "what": "Triggers Test, Build, and Release via PR or workflow_dispatch, or runs uv run pytest tests locally."
+        }
+      ],
+      "effects": [
+        {
+          "node": "GitHub",
+          "what": "Draft release holds Windows .exe/.zip, macOS arm64/x86_64 .dmg and standalone KataGo binaries, and Linux x86_64 AppImage."
+        },
+        {
+          "node": "PyPI",
+          "what": "Receives newly built sdist and wheel when publish_pypi=true."
+        }
+      ],
+      "arrows": [
+        {
+          "id": "push_pr",
+          "from": "Developer",
+          "to": "GitHub",
+          "kind": "invia",
+          "data": "Pull request or manual workflow dispatch inputs",
+          "cite": ".github/workflows/test_and_build.yaml:6",
+          "has": "pull_request:",
+          "next": [
+            {
+              "to": "trigger_ci",
+              "cite": ".github/workflows/test_and_build.yaml:38",
+              "has": "test:"
+            }
+          ]
+        },
+        {
+          "id": "trigger_ci",
+          "from": "GitHub",
+          "to": "Github Actions",
+          "kind": "attiva",
+          "data": "Test, Build, and Release workflow",
+          "cite": ".github/workflows/test_and_build.yaml:3",
+          "has": "name: Test, Build, and Release",
+          "next": [
+            {
+              "to": "run_pytest",
+              "cite": ".github/workflows/test_and_build.yaml:56",
+              "has": "uv run pytest tests"
+            },
+            {
+              "to": "run_i18n",
+              "cite": ".github/workflows/test_and_build.yaml:59",
+              "has": "uv run python i18n.py -todo"
+            }
+          ]
+        },
+        {
+          "id": "run_pytest",
+          "from": "Github Actions",
+          "to": "Pytest suite",
+          "kind": "attiva",
+          "data": "Run test suite across Python 3.11, 3.12 and 3.13",
+          "cite": ".github/workflows/test_and_build.yaml:56",
+          "has": "uv run pytest tests",
+          "next": [
+            {
+              "to": "install_brew",
+              "when": "macOS packaging jobs run after tests pass",
+              "cite": ".github/workflows/test_and_build.yaml:133",
+              "has": "HOMEBREW_NO_AUTO_UPDATE=1 brew install libzip ninja protobuf abseil"
+            },
+            {
+              "to": "build_bundles",
+              "cite": ".github/workflows/test_and_build.yaml:209",
+              "has": "xvfb-run -a uv run pyinstaller spec/KaTrain.spec --clean --noconfirm"
+            },
+            {
+              "to": "publish_pypi",
+              "when": "workflow_dispatch with publish_pypi=true",
+              "cite": ".github/workflows/test_and_build.yaml:260",
+              "has": "github.event.inputs.publish_pypi == 'true'"
+            }
+          ]
+        },
+        {
+          "id": "run_i18n",
+          "from": "Github Actions",
+          "to": "Localization and i18n",
+          "kind": "attiva",
+          "data": "Check i18n keys and compile .po to .mo catalogs",
+          "cite": ".github/workflows/test_and_build.yaml:59",
+          "has": "uv run python i18n.py -todo",
+          "next": [
+            {
+              "to": "write_mo",
+              "cite": "i18n.py:107",
+              "has": "po[lang].save_as_mofile(mofile)"
+            }
+          ]
+        },
+        {
+          "id": "write_mo",
+          "from": "Localization and i18n",
+          "to": "Translation catalogs",
+          "kind": "scrive",
+          "data": "Updated .po and compiled .mo files",
+          "cite": "i18n.py:107",
+          "has": "po[lang].save_as_mofile(mofile)",
+          "next": []
+        },
+        {
+          "id": "install_brew",
+          "from": "Github Actions",
+          "to": "Homebrew",
+          "kind": "chiama",
+          "data": "Install libzip, ninja, protobuf, abseil and SDL2 libraries for macOS build",
+          "cite": ".github/workflows/test_and_build.yaml:133",
+          "has": "HOMEBREW_NO_AUTO_UPDATE=1 brew install libzip ninja protobuf abseil",
+          "next": [
+            {
+              "to": "build_bundles",
+              "cite": ".github/workflows/test_and_build.yaml:156",
+              "has": "uv run pyinstaller spec/katrain.spec --clean --noconfirm"
+            }
+          ]
+        },
+        {
+          "id": "build_bundles",
+          "from": "Github Actions",
+          "to": "Packaging and release tooling",
+          "kind": "attiva",
+          "data": "Build Windows exe/zip, macOS .app/.dmg and Linux AppImage (with smoke test)",
+          "cite": ".github/workflows/test_and_build.yaml:218",
+          "has": "spec/build_appimage.sh \"${{ env.KATRAIN_VERSION }}\" ./appimagetool",
+          "next": [
+            {
+              "to": "draft_release",
+              "when": "workflow_dispatch with create_release=true",
+              "cite": ".github/workflows/test_and_build.yaml:284",
+              "has": "github.event.inputs.create_release == 'true'"
+            }
+          ]
+        },
+        {
+          "id": "draft_release",
+          "from": "Github Actions",
+          "to": "GitHub",
+          "kind": "invia",
+          "data": "Draft GitHub release with all platform artifacts",
+          "cite": ".github/workflows/test_and_build.yaml:296",
+          "has": "softprops/action-gh-release@v3",
+          "next": []
+        },
+        {
+          "id": "publish_pypi",
+          "from": "Github Actions",
+          "to": "PyPI",
+          "kind": "invia",
+          "data": "Built KaTrain sdist and wheel via uv publish",
+          "cite": ".github/workflows/test_and_build.yaml:278",
+          "has": "uv publish --verbose",
+          "next": []
+        }
+      ]
+    },
+    {
+      "name": "Close stale issues and pull requests",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Github Actions",
+        "GitHub"
+      ],
+      "entries": [
+        {
+          "node": "Github Actions",
+          "kind": "orario",
+          "what": "Runs daily at 01:30 UTC (cron 30 1 * * *)."
+        }
+      ],
+      "effects": [
+        {
+          "node": "GitHub",
+          "what": "Marks issues and PRs inactive for 90 days as stale and closes them after 30 more days."
+        }
+      ],
+      "arrows": [
+        {
+          "id": "mark_stale",
+          "from": "Github Actions",
+          "to": "GitHub",
+          "kind": "chiama",
+          "data": "Mark and close inactive issues and pull requests",
+          "cite": ".github/workflows/stale.yml:13",
+          "has": "actions/stale@v8",
+          "next": []
+        }
+      ]
+    }
+  ],
+  "areas": [
+    {
+      "name": "accesso e identità",
+      "present": false
+    },
+    {
+      "name": "funzioni principali",
+      "present": true
+    },
+    {
+      "name": "pagamenti e abbonamenti",
+      "present": false
+    },
+    {
+      "name": "dati dell'utente",
+      "present": true
+    },
+    {
+      "name": "integrazioni esterne",
+      "present": true
+    },
+    {
+      "name": "comunicazioni",
+      "present": false
+    },
+    {
+      "name": "amministrazione",
+      "present": false
+    },
+    {
+      "name": "esercizio",
+      "present": true
+    }
+  ],
+  "packages": [
+    {
+      "path": ".",
+      "manifest": "pyproject.toml",
+      "kind": "python-project"
+    }
+  ],
+  "gaps": [
+    {
+      "what": "Behavior of the bundled KataGo C++ engine internals and OpenCL/Metal/Eigen hardware backends",
+      "why": "KataGo is distributed as prebuilt binaries in katrain/KataGo/ (or built from https://github.com/lightvector/KataGo on macOS CI); its C++ source lives outside this repository."
+    },
+    {
+      "what": "Server-side behavior of remote WebSocket KataGo endpoints and katagotraining.org",
+      "why": "RemoteKataGoEngine connects to any user-supplied ws:///wss:// URL (katrain/core/remote_engine.py:99), and distributed training uploads/metadata belong to katagotraining.org, outside this repository."
+    },
+    {
+      "what": "Whether the Homebrew cask formula for katrain is maintained automatically",
+      "why": "README.md:65 and INSTALL.md:20 document `brew install katrain`, noting it can lag behind GitHub releases; no workflow in this checkout updates Homebrew."
+    }
+  ]
+}

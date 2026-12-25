@@ -13,22 +13,264 @@
       ],
       "technologies": [
         "setuptools",
+        "setuptools-scm",
         "tox",
         "pytest",
-        "IPython",
+        "pytest-cov",
+        "jupyter",
         "ipywidgets",
-        "Matplotlib",
-        "Tkinter"
+        "matplotlib",
+        "tkinter",
+        "rich",
+        "pandas",
+        "numpy",
+        "keras",
+        "tensorflow",
+        "dask",
+        "requests",
+        "slack-sdk",
+        "colorama",
+        "envwrap",
+        "asv",
+        "nbval",
+        "pre-commit",
+        "github.actions",
+        "docker",
+        "twine",
+        "snapcraft"
       ],
       "runnable": true,
       "description": "Fast, extensible progress meter: a Python library with the tqdm console command that reports the progress of a pipe.",
       "category": "module",
       "kind": "cli",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "Python",
+          "version": ">=3.8",
+          "declared_in": "pyproject.toml:22"
+        },
+        {
+          "tool": "Python",
+          "version": "3.8 to 3.14 in CI",
+          "declared_in": ".github/workflows/test.yml:14"
+        },
+        {
+          "tool": "tox",
+          "version": ">=4",
+          "declared_in": "pyproject.toml:137"
+        },
+        {
+          "tool": "Python",
+          "version": "3.14 (python:3.14-alpine image)",
+          "declared_in": "Makefile:109"
+        }
+      ]
     }
   ],
   "module_edges": [],
-  "externals": [],
+  "externals": [
+    {
+      "name": "Slack",
+      "registry": "slack",
+      "type": "servizio o API",
+      "declared_in": [
+        "pyproject.toml:85"
+      ],
+      "used_by": [
+        "tqdm/contrib/slack.py::SlackIO"
+      ]
+    },
+    {
+      "name": "Telegram",
+      "registry": "telegram",
+      "type": "servizio o API",
+      "url": "https://api.telegram.org/bot",
+      "declared_in": [
+        "tqdm/contrib/telegram.py:26"
+      ],
+      "used_by": [
+        "tqdm/contrib/telegram.py::TelegramIO"
+      ]
+    },
+    {
+      "name": "Discord",
+      "registry": "discord",
+      "type": "servizio o API",
+      "url": "https://discord.com/api/v10",
+      "declared_in": [
+        "tqdm/contrib/discord.py:28"
+      ],
+      "used_by": [
+        "tqdm/contrib/discord.py::DiscordIO"
+      ]
+    },
+    {
+      "name": "GitHub",
+      "registry": "github",
+      "type": "servizio o API",
+      "url": "https://github.com/tqdm/tqdm",
+      "declared_in": [
+        "pyproject.toml:12"
+      ],
+      "used_by": [
+        ".github/workflows/test.yml:107",
+        ".github/workflows/check.yml:62",
+        ".github/workflows/post-release.yml:38",
+        ".github/workflows/comment-bot.yml:15"
+      ]
+    },
+    {
+      "name": "Github Actions",
+      "registry": "github.actions",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/test.yml:1",
+        ".github/workflows/check.yml:1",
+        ".github/workflows/post-release.yml:1",
+        ".github/workflows/comment-bot.yml:1"
+      ],
+      "used_by": [
+        ".github/workflows/test.yml:35",
+        ".github/workflows/check.yml:20"
+      ]
+    },
+    {
+      "name": "Github Pages",
+      "registry": "github.pages",
+      "type": "servizio o API",
+      "url": "https://tqdm.github.io",
+      "declared_in": [
+        "CONTRIBUTING.md:314"
+      ],
+      "used_by": [
+        ".github/workflows/check.yml:62",
+        ".github/workflows/post-release.yml:41"
+      ]
+    },
+    {
+      "name": "PyPI",
+      "registry": "pypi",
+      "type": "servizio o API",
+      "url": "https://pypi.org/project/tqdm",
+      "declared_in": [
+        "README.rst:90"
+      ],
+      "used_by": [
+        ".github/workflows/test.yml:85",
+        "Makefile:162"
+      ]
+    },
+    {
+      "name": "conda-forge",
+      "type": "servizio o API",
+      "url": "https://anaconda.org/conda-forge/tqdm",
+      "declared_in": [
+        "README.rst:110",
+        "environment.yml:4"
+      ],
+      "used_by": [
+        "Makefile:142",
+        "CONTRIBUTING.md:362"
+      ]
+    },
+    {
+      "name": "Docker Hub",
+      "registry": "docker-hub",
+      "type": "servizio o API",
+      "url": "https://hub.docker.com/r/tqdm/tqdm",
+      "declared_in": [
+        "CONTRIBUTING.md:260"
+      ],
+      "used_by": [
+        ".github/workflows/test.yml:120",
+        "CONTRIBUTING.md:267"
+      ]
+    },
+    {
+      "name": "GitHub Packages Docker registry",
+      "type": "servizio o API",
+      "url": "https://docker.pkg.github.com",
+      "declared_in": [
+        ".github/workflows/test.yml:134"
+      ],
+      "used_by": [
+        ".github/workflows/test.yml:128"
+      ]
+    },
+    {
+      "name": "Snap Store",
+      "type": "servizio o API",
+      "declared_in": [
+        "README.rst:121"
+      ],
+      "used_by": [
+        ".github/workflows/test.yml:113",
+        "CONTRIBUTING.md:277"
+      ]
+    },
+    {
+      "name": "Coveralls",
+      "registry": "coveralls",
+      "type": "servizio o API",
+      "declared_in": [
+        "pyproject.toml:163"
+      ],
+      "used_by": [
+        ".github/workflows/test.yml:58",
+        "pyproject.toml:163"
+      ]
+    },
+    {
+      "name": "Codecov",
+      "registry": "codecov",
+      "type": "servizio o API",
+      "declared_in": [
+        "pyproject.toml:164",
+        ".github/codecov.yml:1"
+      ],
+      "used_by": [
+        "pyproject.toml:164"
+      ]
+    },
+    {
+      "name": "Codacy",
+      "type": "servizio o API",
+      "declared_in": [
+        "pyproject.toml:165"
+      ],
+      "used_by": [
+        ".github/workflows/test.yml:32",
+        ".github/workflows/test.yml:63",
+        ".github/workflows/test.yml:64",
+        "pyproject.toml:165"
+      ],
+      "url": "https://coverage.codacy.com/get.sh"
+    },
+    {
+      "name": "Example file host",
+      "type": "servizio o API",
+      "url": "https://cgi.cdcl.ml",
+      "declared_in": [
+        "examples/tqdm_requests.py:12",
+        "examples/tqdm_wget.py:18"
+      ],
+      "used_by": [
+        "examples/tqdm_requests.py:30",
+        "examples/tqdm_wget.py:100"
+      ]
+    },
+    {
+      "name": "Pandoc",
+      "type": "altro",
+      "declared_in": [
+        ".meta/mkdocs.py:96"
+      ],
+      "used_by": [
+        ".meta/mkdocs.py:96"
+      ]
+    }
+  ],
   "entry_points": {
     "main": [
       {
@@ -49,11 +291,6 @@
       },
       {
         "module": "tqdm",
-        "at": "tqdm/gui.py:24",
-        "name": "Experimental Matplotlib window"
-      },
-      {
-        "module": "tqdm",
         "at": "tqdm/tk.py:22",
         "name": "Experimental Tk widget"
       }
@@ -61,13 +298,494 @@
     "test": [
       {
         "module": "tqdm",
-        "at": "tests/tests_main.py:20"
+        "at": "tests/tests_main.py:20",
+        "symbol": "tests/tests_main.py::test_pipes"
+      },
+      {
+        "module": "tqdm",
+        "at": "tests/tests_asyncio.py:32"
+      },
+      {
+        "module": "tqdm",
+        "at": "tests/tests_concurrent.py:14"
+      },
+      {
+        "module": "tqdm",
+        "at": "tests/tests_contrib.py:8"
+      },
+      {
+        "module": "tqdm",
+        "at": "tests/tests_contrib_logging.py:48"
+      },
+      {
+        "module": "tqdm",
+        "at": "tests/tests_dask.py:8"
+      },
+      {
+        "module": "tqdm",
+        "at": "tests/tests_gui.py:4"
+      },
+      {
+        "module": "tqdm",
+        "at": "tests/tests_itertools.py:15"
+      },
+      {
+        "module": "tqdm",
+        "at": "tests/tests_keras.py:7"
+      },
+      {
+        "module": "tqdm",
+        "at": "tests/tests_notebook.py:4"
+      },
+      {
+        "module": "tqdm",
+        "at": "tests/tests_pandas.py:14"
+      },
+      {
+        "module": "tqdm",
+        "at": "tests/tests_perf.py:146"
+      },
+      {
+        "module": "tqdm",
+        "at": "tests/tests_rich.py:6"
+      },
+      {
+        "module": "tqdm",
+        "at": "tests/tests_rlock.py:7"
+      },
+      {
+        "module": "tqdm",
+        "at": "tests/tests_synchronisation.py:90"
+      },
+      {
+        "module": "tqdm",
+        "at": "tests/tests_tk.py:4"
+      },
+      {
+        "module": "tqdm",
+        "at": "tests/tests_tqdm.py:151"
+      },
+      {
+        "module": "tqdm",
+        "at": "tests/tests_utils.py:10"
+      },
+      {
+        "module": "tqdm",
+        "at": "tests/tests_version.py:5"
+      },
+      {
+        "module": "tqdm",
+        "at": "tests_notebook.ipynb:1"
+      }
+    ],
+    "library": [
+      {
+        "module": "tqdm",
+        "symbol": "tqdm/std.py::tqdm",
+        "at": "tqdm/std.py:242",
+        "what": "Console meter: iterate, update(), write()."
+      },
+      {
+        "module": "tqdm",
+        "symbol": "tqdm/std.py::trange",
+        "at": "tqdm/std.py:1530",
+        "what": "Shortcut for tqdm(range())."
+      },
+      {
+        "module": "tqdm",
+        "symbol": "tqdm/std.py::tqdm.pandas",
+        "at": "tqdm/std.py:774",
+        "what": "Registers progress_apply and its variants in pandas."
+      },
+      {
+        "module": "tqdm",
+        "symbol": "tqdm/std.py::tqdm.wrapattr",
+        "at": "tqdm/std.py:1509",
+        "what": "Counts the bytes read from or written to a file-like object."
+      },
+      {
+        "module": "tqdm",
+        "symbol": "tqdm/asyncio.py::tqdm_asyncio",
+        "at": "tqdm/asyncio.py:19",
+        "what": "async for, as_completed() and gather() with a bar."
+      },
+      {
+        "module": "tqdm",
+        "symbol": "tqdm/auto.py",
+        "at": "tqdm/auto.py:21",
+        "what": "Picks the notebook or the console bar and adds the asynchronous methods."
+      },
+      {
+        "module": "tqdm",
+        "symbol": "tqdm/autonotebook.py",
+        "at": "tqdm/autonotebook.py:33",
+        "what": "Picks the notebook or the console bar."
+      },
+      {
+        "module": "tqdm",
+        "symbol": "tqdm/rich.py::tqdm_rich",
+        "at": "tqdm/rich.py:75",
+        "what": "Experimental rich.progress display."
+      },
+      {
+        "module": "tqdm",
+        "symbol": "tqdm/dask.py::TqdmCallback",
+        "at": "tqdm/dask.py:11",
+        "what": "Dask scheduler callback."
+      },
+      {
+        "module": "tqdm",
+        "symbol": "tqdm/keras.py::TqdmCallback",
+        "at": "tqdm/keras.py:17",
+        "what": "Keras training callback."
+      },
+      {
+        "module": "tqdm",
+        "symbol": "tqdm/contrib/concurrent.py::thread_map",
+        "at": "tqdm/contrib/concurrent.py:167",
+        "what": "Map over a thread pool with a bar."
+      },
+      {
+        "module": "tqdm",
+        "symbol": "tqdm/contrib/concurrent.py::interpreter_map",
+        "at": "tqdm/contrib/concurrent.py:194",
+        "what": "Map over a pool of Python 3.14 interpreters with a bar."
+      },
+      {
+        "module": "tqdm",
+        "symbol": "tqdm/contrib/concurrent.py::process_map",
+        "at": "tqdm/contrib/concurrent.py:219",
+        "what": "Map over a process pool with a bar."
+      },
+      {
+        "module": "tqdm",
+        "symbol": "tqdm/contrib/logging.py::logging_redirect_tqdm",
+        "at": "tqdm/contrib/logging.py:47",
+        "what": "Sends console log records through tqdm.write()."
+      },
+      {
+        "module": "tqdm",
+        "symbol": "tqdm/contrib/logging.py::tqdm_logging_redirect",
+        "at": "tqdm/contrib/logging.py:102",
+        "what": "Opens a bar and the log redirect together."
+      },
+      {
+        "module": "tqdm",
+        "symbol": "tqdm/contrib/__init__.py::DummyTqdmFile",
+        "at": "tqdm/contrib/__init__.py:16",
+        "what": "File object that prints through tqdm.write()."
+      },
+      {
+        "module": "tqdm",
+        "symbol": "tqdm/contrib/__init__.py::tenumerate",
+        "at": "tqdm/contrib/__init__.py:50",
+        "what": "enumerate with a bar. tzip and tmap follow it in the same file."
+      },
+      {
+        "module": "tqdm",
+        "symbol": "tqdm/contrib/itertools.py::product",
+        "at": "tqdm/contrib/itertools.py:24",
+        "what": "itertools.product with a bar. The other itertools wrappers are in the same file."
+      },
+      {
+        "module": "tqdm",
+        "symbol": "tqdm/contrib/slack.py::tqdm_slack",
+        "at": "tqdm/contrib/slack.py:59",
+        "what": "Bar that also edits a Slack message."
+      },
+      {
+        "module": "tqdm",
+        "symbol": "tqdm/contrib/telegram.py::tqdm_telegram",
+        "at": "tqdm/contrib/telegram.py:91",
+        "what": "Bar that also edits a Telegram message."
+      },
+      {
+        "module": "tqdm",
+        "symbol": "tqdm/contrib/discord.py::tqdm_discord",
+        "at": "tqdm/contrib/discord.py:96",
+        "what": "Bar that also edits a Discord message."
+      },
+      {
+        "module": "tqdm",
+        "symbol": "tqdm/contrib/bells.py",
+        "at": "tqdm/contrib/bells.py:17",
+        "what": "Picks the chat bar whose variables are set."
+      },
+      {
+        "module": "tqdm",
+        "symbol": "tqdm/utils.py::envwrap",
+        "at": "tqdm/utils.py:34",
+        "what": "Decorator that takes parameter defaults from the environment."
+      },
+      {
+        "module": "tqdm",
+        "at": "tqdm/gui.py:24",
+        "name": "Experimental Matplotlib window",
+        "symbol": "tqdm/gui.py::tqdm_gui"
+      }
+    ],
+    "cli": [
+      {
+        "module": "tqdm",
+        "command": "tqdm",
+        "role": "Counts and passes on the data of a pipe.",
+        "handler": "tqdm/cli.py::main",
+        "at": "pyproject.toml:90"
+      }
+    ],
+    "scheduled": [
+      {
+        "module": "tqdm",
+        "what": "Test workflow",
+        "at": ".github/workflows/test.yml:5",
+        "schedule": "Saturday at 01:02 UTC"
+      },
+      {
+        "module": "tqdm",
+        "what": "Check workflow, with the benchmark history",
+        "at": ".github/workflows/check.yml:6",
+        "schedule": "Sunday at 01:36 UTC"
+      },
+      {
+        "module": "tqdm",
+        "what": "Monitor thread that redraws stalled bars",
+        "at": "tqdm/_monitor.py:69",
+        "schedule": "every 10 seconds after the first bar"
+      }
+    ],
+    "workflow": [
+      {
+        "module": "tqdm",
+        "name": "Test",
+        "at": ".github/workflows/test.yml:1",
+        "triggers": [
+          "push",
+          "pull_request",
+          "schedule",
+          "workflow_dispatch"
+        ]
+      },
+      {
+        "module": "tqdm",
+        "name": "Check",
+        "at": ".github/workflows/check.yml:1",
+        "triggers": [
+          "push",
+          "pull_request",
+          "schedule"
+        ]
+      },
+      {
+        "module": "tqdm",
+        "name": "Comment Bot",
+        "at": ".github/workflows/comment-bot.yml:1",
+        "triggers": [
+          "issue_comment",
+          "pull_request_review_comment"
+        ]
+      },
+      {
+        "module": "tqdm",
+        "name": "Post Release",
+        "at": ".github/workflows/post-release.yml:1",
+        "triggers": [
+          "release published",
+          "workflow_dispatch"
+        ]
+      }
+    ],
+    "benchmark": [
+      {
+        "module": "tqdm",
+        "at": "benchmarks/benchmarks.py:71",
+        "what": "asv timings of the meter and of three other libraries."
+      }
+    ],
+    "example": [
+      {
+        "module": "tqdm",
+        "at": "examples/7zx.py:116"
+      },
+      {
+        "module": "tqdm",
+        "at": "examples/async_coroutines.py:35"
+      },
+      {
+        "module": "tqdm",
+        "at": "examples/coroutine_pipe.py:65"
+      },
+      {
+        "module": "tqdm",
+        "at": "examples/include_no_requirements.py:1"
+      },
+      {
+        "module": "tqdm",
+        "at": "examples/pandas_progress_apply.py:1"
+      },
+      {
+        "module": "tqdm",
+        "at": "examples/parallel_bars.py:30"
+      },
+      {
+        "module": "tqdm",
+        "at": "examples/redirect_print.py:1"
+      },
+      {
+        "module": "tqdm",
+        "at": "examples/simple_examples.py:1"
+      },
+      {
+        "module": "tqdm",
+        "at": "examples/tqdm_requests.py:1"
+      },
+      {
+        "module": "tqdm",
+        "at": "examples/tqdm_wget.py:1"
+      },
+      {
+        "module": "tqdm",
+        "at": "examples/wrapping_generators.py:1"
       }
     ]
   },
   "routes": [],
-  "external_calls": [],
-  "stores": {},
+  "external_calls": [
+    {
+      "kind": "http",
+      "method": "POST",
+      "url": "chat.postMessage",
+      "caller": "tqdm/contrib/slack.py::SlackIO.__init__",
+      "at": "tqdm/contrib/slack.py:34",
+      "to": "Slack",
+      "what": "Creates the message of the bar through slack-sdk."
+    },
+    {
+      "kind": "http",
+      "method": "POST",
+      "url": "chat.update",
+      "caller": "tqdm/contrib/slack.py::SlackIO.write",
+      "at": "tqdm/contrib/slack.py:51",
+      "to": "Slack",
+      "what": "Edits the message of the bar through slack-sdk, from the worker thread."
+    },
+    {
+      "kind": "http",
+      "method": "POST",
+      "url": "https://api.telegram.org/bot{token}/sendMessage",
+      "caller": "tqdm/contrib/telegram.py::TelegramIO.message_id",
+      "at": "tqdm/contrib/telegram.py:42",
+      "to": "Telegram",
+      "what": "Creates the message of the bar."
+    },
+    {
+      "kind": "http",
+      "method": "POST",
+      "url": "https://api.telegram.org/bot{token}/editMessageText",
+      "caller": "tqdm/contrib/telegram.py::TelegramIO.write",
+      "at": "tqdm/contrib/telegram.py:70",
+      "to": "Telegram",
+      "what": "Edits the message of the bar, from the worker thread."
+    },
+    {
+      "kind": "http",
+      "method": "POST",
+      "url": "{self.API}{self.token}/deleteMessage",
+      "caller": "tqdm/contrib/telegram.py::TelegramIO.delete",
+      "at": "tqdm/contrib/telegram.py:83",
+      "to": "Telegram",
+      "what": "Meant to delete the message. The address lacks the f prefix, so the literal text is sent and the call cannot reach Telegram."
+    },
+    {
+      "kind": "http",
+      "method": "POST",
+      "url": "https://discord.com/api/v10/channels/{channel_id}/messages",
+      "caller": "tqdm/contrib/discord.py::DiscordIO.message_id",
+      "at": "tqdm/contrib/discord.py:45",
+      "to": "Discord",
+      "what": "Creates the message of the bar."
+    },
+    {
+      "kind": "http",
+      "method": "PATCH",
+      "url": "https://discord.com/api/v10/channels/{channel_id}/messages/{message_id}",
+      "caller": "tqdm/contrib/discord.py::DiscordIO.write",
+      "at": "tqdm/contrib/discord.py:74",
+      "to": "Discord",
+      "what": "Edits the message of the bar, from the worker thread."
+    },
+    {
+      "kind": "http",
+      "method": "DELETE",
+      "url": "https://discord.com/api/v10/channels/{channel_id}/messages/{message_id}",
+      "caller": "tqdm/contrib/discord.py::DiscordIO.delete",
+      "at": "tqdm/contrib/discord.py:87",
+      "to": "Discord",
+      "what": "Deletes the message of the bar, from the worker thread."
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "https://cgi.cdcl.ml/matryoshka.zip",
+      "caller": "examples/tqdm_requests.py:30",
+      "at": "examples/tqdm_requests.py:30",
+      "to": "Example file host",
+      "what": "Downloads the sample file in blocks. The address can be changed with --url."
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "https://cgi.cdcl.ml/matryoshka.zip",
+      "caller": "examples/tqdm_wget.py:100",
+      "at": "examples/tqdm_wget.py:100",
+      "to": "Example file host",
+      "what": "Downloads the sample file with urllib. The address can be changed with --url."
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "https://cgi.cdcl.ml/matryoshka.zip",
+      "caller": "examples/tqdm_wget.py:105",
+      "at": "examples/tqdm_wget.py:105",
+      "to": "Example file host",
+      "what": "Downloads the same file again, to show the bar around the writes to the output file."
+    },
+    {
+      "kind": "process",
+      "caller": ".meta/mkdocs.py:96",
+      "at": ".meta/mkdocs.py:96",
+      "to": "Pandoc",
+      "what": "Starts pandoc and gives it the Markdown of the man page. When the program is missing the man page is skipped."
+    }
+  ],
+  "stores": {
+    "Generated documents": {
+      "kind": "filesystem",
+      "declared_in": "Makefile:93",
+      "writes": [
+        ".meta/mkdocs.py:104",
+        ".meta/mkdocs.py:106",
+        ".meta/mkcompletion.py:59"
+      ],
+      "reads": [
+        "tqdm/cli.py:269"
+      ]
+    },
+    "Benchmark results": {
+      "kind": "filesystem",
+      "declared_in": "asv.conf.json:17",
+      "writes": [
+        ".github/workflows/check.yml:56",
+        ".github/workflows/check.yml:90",
+        "Makefile:81",
+        "Makefile:86"
+      ],
+      "reads": [
+        ".github/workflows/check.yml:61",
+        ".github/workflows/check.yml:91",
+        "Makefile:90"
+      ]
+    }
+  },
   "config": [
     {
       "name": "Installed tqdm launcher",
@@ -75,13 +793,284 @@
     },
     {
       "name": "Stream delimiter and buffer defaults",
-      "at": "tqdm/cli.py:55"
+      "at": "tqdm/cli.py:246"
+    },
+    {
+      "name": "Monitor interval of 10 seconds",
+      "at": "tqdm/std.py:363"
+    },
+    {
+      "name": "Defaults overridden by TQDM_ variables",
+      "at": "tqdm/std.py:958"
+    },
+    {
+      "name": "Pytest options",
+      "at": "pyproject.toml:113"
+    },
+    {
+      "name": "Tox environments",
+      "at": "pyproject.toml:138"
+    },
+    {
+      "name": "asv benchmark settings",
+      "at": "asv.conf.json:15"
+    },
+    {
+      "name": "Pre-commit hooks",
+      "at": ".pre-commit-config.yaml:30"
+    },
+    {
+      "name": "Codecov comment settings",
+      "at": ".github/codecov.yml:1"
+    },
+    {
+      "key": "GPG_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/test.yml:87"
+      ],
+      "reads": [
+        ".github/workflows/test.yml:87"
+      ]
+    },
+    {
+      "key": "GH_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/test.yml:109"
+      ],
+      "reads": [
+        ".github/workflows/test.yml:76",
+        ".github/workflows/check.yml:38",
+        ".github/workflows/post-release.yml:21",
+        ".github/workflows/comment-bot.yml:14",
+        ".github/workflows/comment-bot.yml:17"
+      ]
+    },
+    {
+      "key": "SNAP_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/test.yml:118"
+      ],
+      "reads": [
+        ".github/workflows/test.yml:118"
+      ]
+    },
+    {
+      "key": "DOCKER_PWD",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/test.yml:124"
+      ],
+      "reads": [
+        ".github/workflows/test.yml:124"
+      ]
+    },
+    {
+      "key": "DOCKER_USR",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/test.yml:125"
+      ],
+      "reads": [
+        ".github/workflows/test.yml:125"
+      ]
+    },
+    {
+      "key": "TQDM_SLACK_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        "tqdm/contrib/bells.py:17"
+      ],
+      "reads": [
+        "tqdm/contrib/bells.py:17"
+      ]
+    },
+    {
+      "key": "TQDM_SLACK_CHANNEL",
+      "kind": "environment variable",
+      "declared_in": [
+        "tqdm/contrib/bells.py:17"
+      ],
+      "reads": [
+        "tqdm/contrib/bells.py:17"
+      ]
+    },
+    {
+      "key": "TQDM_TELEGRAM_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        "tqdm/contrib/bells.py:19"
+      ],
+      "reads": [
+        "tqdm/contrib/bells.py:19"
+      ]
+    },
+    {
+      "key": "TQDM_TELEGRAM_CHAT_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        "tqdm/contrib/bells.py:19"
+      ],
+      "reads": [
+        "tqdm/contrib/bells.py:19"
+      ]
+    },
+    {
+      "key": "TQDM_DISCORD_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        "tqdm/contrib/bells.py:21"
+      ],
+      "reads": [
+        "tqdm/contrib/bells.py:21"
+      ]
+    },
+    {
+      "key": "TQDM_DISCORD_CHANNEL_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        "tqdm/contrib/bells.py:21"
+      ],
+      "reads": [
+        "tqdm/contrib/bells.py:21"
+      ]
+    },
+    {
+      "key": "QT_API",
+      "kind": "environment variable",
+      "declared_in": [
+        "tqdm/autonotebook.py:15"
+      ],
+      "reads": [
+        "tqdm/autonotebook.py:15"
+      ]
+    },
+    {
+      "key": "GIT_AUTHOR_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/check.yml:64",
+        ".github/workflows/post-release.yml:31"
+      ],
+      "reads": [
+        ".github/workflows/check.yml:60",
+        ".github/workflows/post-release.yml:29"
+      ]
+    },
+    {
+      "key": "GIT_AUTHOR_EMAIL",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/check.yml:65",
+        ".github/workflows/post-release.yml:32"
+      ],
+      "reads": [
+        ".github/workflows/check.yml:59",
+        ".github/workflows/post-release.yml:28"
+      ]
+    },
+    {
+      "key": "SNAPCRAFT_PART_BUILD",
+      "kind": "environment variable",
+      "declared_in": [
+        ".meta/mksnap.py:57"
+      ],
+      "reads": [
+        ".meta/mksnap.py:57"
+      ]
+    },
+    {
+      "key": "SNAPCRAFT_PART_INSTALL",
+      "kind": "environment variable",
+      "declared_in": [
+        ".meta/mksnap.py:57"
+      ],
+      "reads": [
+        ".meta/mksnap.py:57"
+      ]
+    },
+    {
+      "key": "GITHUB_REF",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/test.yml:92"
+      ],
+      "reads": [
+        ".github/workflows/test.yml:92",
+        ".github/workflows/test.yml:93",
+        ".github/workflows/test.yml:95",
+        ".github/workflows/test.yml:98",
+        ".github/workflows/test.yml:106",
+        ".github/workflows/post-release.yml:37"
+      ]
+    },
+    {
+      "key": "GITHUB_OUTPUT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/test.yml:93"
+      ],
+      "reads": [
+        ".github/workflows/test.yml:93",
+        ".github/workflows/test.yml:94",
+        ".github/workflows/test.yml:96",
+        ".github/workflows/test.yml:97",
+        ".github/workflows/test.yml:99",
+        ".github/workflows/test.yml:100"
+      ]
+    },
+    {
+      "key": "GITHUB_PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/test.yml:34"
+      ],
+      "reads": [
+        ".github/workflows/test.yml:34"
+      ]
+    },
+    {
+      "key": "GITHUB_STEP_SUMMARY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/check.yml:92"
+      ],
+      "reads": [
+        ".github/workflows/check.yml:92"
+      ]
+    },
+    {
+      "key": "HOME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/test.yml:31"
+      ],
+      "reads": [
+        ".github/workflows/test.yml:31",
+        ".github/workflows/test.yml:32",
+        ".github/workflows/test.yml:33",
+        ".github/workflows/test.yml:34"
+      ]
     }
   ],
   "gaps": [
     {
-      "what": "Application server startup",
-      "why": "The project exposes a library, a command-line stream filter and notebook widgets."
+      "what": "Behaviour of the envwrap package.",
+      "why": "tqdm/utils.py:80 prefers the envwrap package, when installed, to the built-in decorator. Its code, which also reads configuration files, is outside the repository."
+    },
+    {
+      "what": "Repository that receives the documentation site.",
+      "why": ".github/workflows/post-release.yml:41 hands the built site to casperdcl/push-dir without naming a repository. The action's code is outside this one."
+    },
+    {
+      "what": "Runs of the hosted service pre-commit.ci.",
+      "why": ".pre-commit-config.yaml:83 sets the monthly schedule that this service reads to update the hooks. No workflow calls it and no file links to it. Only the settings of the GitHub repository say whether it is on."
+    },
+    {
+      "what": "Archive of the releases on Zenodo.",
+      "why": ".zenodo.json holds the metadata that Zenodo reads when it archives a GitHub release, and README.rst:1508 shows the DOI. No workflow sends anything to it. Only the settings of the GitHub repository say whether the link is on."
     }
   ]
 }

@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "devtoys",
   "commit": "2dbbc8aa594978d11165a0e8112243c96a277dbc",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "tests",
@@ -23,6 +23,7 @@
         ".github/workflows/ci.yml:38",
         ".github/workflows/ci.yml:57"
       ],
+      "configured_in": "src/build/Build.cs:114",
       "needs": {
         "tools": [
           {
@@ -30,12 +31,16 @@
             "at": "global.json:3"
           },
           {
+            "name": "node",
+            "at": "src/app/dev/DevToys.Blazor/DevToys.Blazor.csproj:117"
+          },
+          {
             "name": "xcode",
             "at": ".github/workflows/ci.yml:47"
           }
         ]
       },
-      "what": "Runs the NUKE Clean, Restore, CompileGenerators, Compile, and RunTests pipeline across Windows, Ubuntu, and macOS in GitHub Actions.",
+      "what": "Runs the NUKE Clean, Restore, CompileGenerators, Compile and RunTests targets on Windows, Ubuntu and macOS runners for each pull request into main; nothing is uploaded or published.",
       "note": "On macOS, ci.yml selects Xcode 26.1.1 before invoking ./build.cmd RunTests (a cross-platform polyglot script that delegates to build.ps1 on Windows and build.sh on Unix).",
       "in_daodan": "not measured"
     },
@@ -46,7 +51,11 @@
       "argv": [
         "dotnet",
         "test",
-        "src/app/tests/DevToys.UnitTests/DevToys.UnitTests.csproj"
+        "src/app/tests/DevToys.UnitTests/DevToys.UnitTests.csproj",
+        "--configuration",
+        "${Configuration}",
+        "--verbosity",
+        "minimal"
       ],
       "runner": "xunit",
       "scope": "unit",
@@ -84,6 +93,7 @@
         ]
       },
       "what": "Executes the xUnit test suite inside NUKE's RunTests target after compiling generators and the OS solution.",
+      "note": "One dotnet test for each **/*Tests.csproj (src/build/Build.cs:119), today only this one. Configuration is Debug on a local machine and Release on a CI server (src/build/Build.cs:30). The solution built before it is the one of the operating system, src/DevToys-Linux.sln or src/DevToys-MacOS.sln elsewhere (.nuke/parameters.json:3).",
       "in_daodan": "not measured",
       "targets": [
         "DevToys.Api",
@@ -107,6 +117,17 @@
       "declared_in": "src/app/tests/DevToys.UnitTests/DevToys.UnitTests.csproj:6",
       "has": "<IsTestProject>true</IsTestProject>",
       "evidence": "src/app/tests/DevToys.UnitTests/Core/AppHelperTests.cs:1",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "build",
+            "src/generators/ResxHelperGenerator/ResxHelperGenerator.csproj"
+          ],
+          "declared_in": "src/build/Build.cs:76"
+        }
+      ],
       "needs": {
         "tools": [
           {
@@ -122,7 +143,8 @@
         "DevToys.Blazor",
         "DevToys.Core",
         "DevToys.CLI"
-      ]
+      ],
+      "note": "DevToys.Localization loads the generator from its built DLL (DevToys.Localization.csproj:87), so the generator is built first."
     },
     {
       "kind": "starts",
@@ -137,6 +159,7 @@
       ],
       "surface": "windows",
       "port": null,
+      "platform": "windows",
       "source": "project",
       "grade": "dichiarato",
       "declared_in": ".vscode/tasks.json:119",
@@ -148,6 +171,15 @@
             ".\\init.ps1"
           ],
           "declared_in": "CONTRIBUTING.md:31"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "build",
+            "src/generators/ResxHelperGenerator/ResxHelperGenerator.csproj"
+          ],
+          "declared_in": "src/build/Build.cs:76"
         }
       ],
       "needs": {
@@ -155,11 +187,15 @@
           {
             "name": "dotnet",
             "at": "global.json:3"
+          },
+          {
+            "name": "node",
+            "at": "src/app/dev/DevToys.Blazor/DevToys.Blazor.csproj:117"
           }
         ]
       },
       "what": "Starts the Windows WPF and WebView2 DevToys desktop application.",
-      "note": "Desktop GUI shell without a network listening port; loads optional external extensions if EXTRAPLUGIN is set.",
+      "note": "Desktop GUI shell without a network listening port; loads optional external extensions if EXTRAPLUGIN is set. DevToys.Localization loads the generator from its built DLL (DevToys.Localization.csproj:87), so the generator is built first.",
       "in_daodan": "not measured"
     },
     {
@@ -175,6 +211,7 @@
       ],
       "surface": "desktop",
       "port": null,
+      "platform": "macos",
       "source": "project",
       "grade": "dichiarato",
       "declared_in": ".vscode/tasks.json:104",
@@ -187,6 +224,15 @@
             "init.sh"
           ],
           "declared_in": "CONTRIBUTING.md:65"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "build",
+            "src/generators/ResxHelperGenerator/ResxHelperGenerator.csproj"
+          ],
+          "declared_in": "src/build/Build.cs:76"
         }
       ],
       "needs": {
@@ -197,12 +243,16 @@
           },
           {
             "name": "xcode",
-            "at": ".github/workflows/ci.yml:47"
+            "at": "CONTRIBUTING.md:44"
+          },
+          {
+            "name": "node",
+            "at": "src/app/dev/DevToys.Blazor/DevToys.Blazor.csproj:117"
           }
         ]
       },
       "what": "Starts the macOS AppKit and WKWebView DevToys desktop application.",
-      "note": "Desktop GUI shell without a network listening port; requires macOS 12+ and the dotnet macos workload.",
+      "note": "Desktop GUI shell without a network listening port; requires macOS 12+ and the dotnet macos workload. DevToys.Localization loads the generator from its built DLL (DevToys.Localization.csproj:87), so the generator is built first.",
       "in_daodan": "not measured"
     },
     {
@@ -218,6 +268,7 @@
       ],
       "surface": "desktop",
       "port": null,
+      "platform": "linux",
       "source": "project",
       "grade": "dichiarato",
       "declared_in": ".vscode/tasks.json:89",
@@ -230,6 +281,15 @@
             "init.sh"
           ],
           "declared_in": "CONTRIBUTING.md:107"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "build",
+            "src/generators/ResxHelperGenerator/ResxHelperGenerator.csproj"
+          ],
+          "declared_in": "src/build/Build.cs:76"
         }
       ],
       "needs": {
@@ -237,11 +297,60 @@
           {
             "name": "dotnet",
             "at": "global.json:3"
+          },
+          {
+            "name": "node",
+            "at": "src/app/dev/DevToys.Blazor/DevToys.Blazor.csproj:117"
+          },
+          {
+            "name": "GTK4 and WebKitGTK",
+            "at": "CONTRIBUTING.md:89"
           }
         ]
       },
       "what": "Starts the Linux GTK4 and WebKitGTK DevToys desktop application.",
-      "note": "Desktop GUI shell without a network listening port; requires GTK4 and WebKitGTK 6.0 system libraries.",
+      "note": "Desktop GUI shell without a network listening port; requires GTK4 and WebKitGTK 6.0 system libraries. DevToys.Localization loads the generator from its built DLL (DevToys.Localization.csproj:87), so the generator is built first.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "DevToys.MacOS",
+      "interface": "macOS desktop shell",
+      "root": ".",
+      "argv": [
+        "./bin/Debug/AnyCPU/DevToys.MacOS/net8.0-macos/osx-arm64/DevToys.app/Contents/MacOS/DevToys"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CONTRIBUTING.md:147",
+      "has": "./bin/Debug/AnyCPU/DevToys.MacOS/net8.0-macos/osx-arm64/DevToys.app",
+      "surface": "desktop",
+      "port": null,
+      "platform": "macos",
+      "from_docs": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "build",
+            "src/DevToys-MacOS.sln",
+            "-c:${input:configuration}",
+            "/consoleloggerparameters:NoSummary"
+          ],
+          "declared_in": ".vscode/tasks.json:35"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "EXTRAPLUGIN",
+            "at": "CONTRIBUTING.md:146"
+          }
+        ]
+      },
+      "note": "DevToys.Tools is another repository, cloned beside this one and built with its own dotnet build (CONTRIBUTING.md:139-141).",
+      "what": "Starts the built Apple silicon bundle with the default tools of a DevToys.Tools checkout loaded through EXTRAPLUGIN.",
       "in_daodan": "not measured"
     },
     {
@@ -258,6 +367,7 @@
         "$BuildArguments"
       ],
       "shell": true,
+      "platform": "windows",
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "build.ps1:27",
@@ -359,7 +469,8 @@
     },
     {
       "kind": "prepares",
-      "unit": "_build",
+      "unit": null,
+      "whole_system": true,
       "targets": [
         "DevToys.Windows",
         "DevToys.Blazor",
@@ -369,8 +480,10 @@
         "DevToys.Business",
         "DevToys.Api",
         "DevToys.Localization",
+        "ResxHelperGenerator",
         "DevToys.UnitTests"
       ],
+      "platform": "windows",
       "root": ".",
       "argv": [
         ".\\init.ps1"
@@ -379,14 +492,18 @@
       "grade": "dichiarato",
       "declared_in": "CONTRIBUTING.md:31",
       "has": ".\\init.ps1",
+      "also_in": [
+        "src/build/Restore/RestoreTask.cs:29"
+      ],
       "from_docs": true,
       "configured_in": "init.ps1:17",
-      "what": "Bootstraps .NET 8 SDK, restores NuGet and npm dependencies for DevToys-Windows.sln, and downloads Monaco Editor on Windows.",
+      "what": "Installs the .NET SDK when the one of global.json is missing, restores the NuGet and npm dependencies of DevToys-Windows.sln and downloads Monaco Editor. The NUKE Restore target runs it too.",
       "in_daodan": "not measured"
     },
     {
       "kind": "prepares",
-      "unit": "_build",
+      "unit": null,
+      "whole_system": true,
       "targets": [
         "DevToys.Windows",
         "DevToys.Blazor",
@@ -396,8 +513,10 @@
         "DevToys.Business",
         "DevToys.Api",
         "DevToys.Localization",
+        "ResxHelperGenerator",
         "DevToys.UnitTests"
       ],
+      "platform": "windows",
       "root": ".",
       "argv": [
         "$env:DOTNET_EXE",
@@ -426,10 +545,10 @@
     },
     {
       "kind": "prepares",
-      "unit": "_build",
+      "unit": null,
+      "whole_system": true,
       "targets": [
         "DevToys.Linux",
-        "DevToys.MacOS",
         "DevToys.Blazor",
         "devtoys",
         "DevToys.CLI",
@@ -437,8 +556,10 @@
         "DevToys.Business",
         "DevToys.Api",
         "DevToys.Localization",
+        "ResxHelperGenerator",
         "DevToys.UnitTests"
       ],
+      "platform": "linux",
       "root": ".",
       "argv": [
         "bash",
@@ -449,16 +570,51 @@
       "declared_in": "CONTRIBUTING.md:107",
       "has": "bash init.sh",
       "also_in": [
-        "CONTRIBUTING.md:65"
+        "src/build/Restore/RestoreTask.cs:39"
       ],
       "from_docs": true,
       "configured_in": "init.sh:15",
-      "what": "Bootstraps .NET 8 SDK, installs macOS workload on Darwin, restores NuGet/npm packages, and downloads Monaco Editor on Linux/macOS.",
+      "what": "Installs the .NET SDK when the one of global.json is missing, restores the NuGet and npm dependencies of DevToys-Linux.sln and downloads Monaco Editor. The NUKE Restore target runs it too.",
       "in_daodan": "not measured"
     },
     {
       "kind": "prepares",
-      "unit": "_build",
+      "unit": null,
+      "whole_system": true,
+      "targets": [
+        "DevToys.MacOS",
+        "DevToys.Blazor",
+        "devtoys",
+        "DevToys.CLI",
+        "DevToys.Core",
+        "DevToys.Business",
+        "DevToys.Api",
+        "DevToys.Localization",
+        "ResxHelperGenerator",
+        "DevToys.UnitTests"
+      ],
+      "platform": "macos",
+      "root": ".",
+      "argv": [
+        "sh",
+        "init.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CONTRIBUTING.md:65",
+      "has": "sh init.sh",
+      "also_in": [
+        "src/build/Restore/RestoreTask.cs:39"
+      ],
+      "from_docs": true,
+      "configured_in": "init.sh:15",
+      "what": "Clears the extended attributes of src, installs the .NET SDK when missing and the macos workload, restores the NuGet and npm dependencies of DevToys-MacOS.sln and downloads Monaco Editor.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
       "targets": [
         "DevToys.Linux",
         "DevToys.MacOS",
@@ -469,6 +625,7 @@
         "DevToys.Business",
         "DevToys.Api",
         "DevToys.Localization",
+        "ResxHelperGenerator",
         "DevToys.UnitTests"
       ],
       "root": ".",
@@ -500,6 +657,7 @@
       "kind": "prepares",
       "unit": "DevToys.MacOS",
       "root": ".",
+      "platform": "macos",
       "argv": [
         "sudo",
         "dotnet",
@@ -554,12 +712,14 @@
         ]
       },
       "what": "Installs Gulp, Rollup, Sass, TypeScript, and runtime frontend npm packages for DevToys.Blazor when RestoreNpm=true.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "Runs only when the restore has RestoreNpm=true (DevToys.Blazor.csproj:115), which init.ps1 and init.sh pass."
     },
     {
       "kind": "prepares",
       "unit": "DevToys.Blazor",
       "root": ".",
+      "platform": "windows",
       "argv": [
         "&",
         "$PSScriptRoot\\tools\\Restore-MonacoEditor.ps1",
@@ -633,9 +793,164 @@
       "in_daodan": "not measured"
     },
     {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "targets": [
+        "DevToys.Windows",
+        "DevToys.Blazor",
+        "devtoys",
+        "DevToys.CLI",
+        "DevToys.Core",
+        "DevToys.Business",
+        "DevToys.Api",
+        "DevToys.Localization",
+        "ResxHelperGenerator",
+        "DevToys.UnitTests"
+      ],
+      "root": ".",
+      "argv": [
+        "init.cmd"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "init.cmd:2",
+      "has": "powershell.exe -ExecutionPolicy bypass",
+      "platform": "windows",
+      "configured_in": "init.ps1:17",
+      "what": "Runs init.ps1 from a Windows command prompt without the script execution policy.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "&",
+        "$PSScriptRoot\\tools\\Install-DotNet.ps1",
+        "-RootFolder",
+        "$PSScriptRoot"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "init.ps1:17",
+      "has": "tools\\Install-DotNet.ps1 -RootFolder $PSScriptRoot",
+      "platform": "windows",
+      "shell": true,
+      "inside": "init.ps1",
+      "also_in": [
+        "build.ps1:16"
+      ],
+      "configured_in": "tools/Install-DotNet.ps1:65",
+      "what": "Uses the installed dotnet when it satisfies global.json, otherwise downloads dotnet-install.ps1 from dot.net and installs SDK 8.0.100 into .nuke/temp/dotnet-win.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        ".",
+        "\"$SCRIPT_DIR/tools/Install-DotNet.sh\"",
+        "\"$SCRIPT_DIR\""
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "init.sh:15",
+      "has": "tools/Install-DotNet.sh",
+      "shell": true,
+      "inside": "init.sh",
+      "also_in": [
+        "build.sh:7"
+      ],
+      "configured_in": "tools/Install-DotNet.sh:58",
+      "needs": {
+        "tools": [
+          {
+            "name": "perl",
+            "at": "tools/Install-DotNet.sh:32"
+          },
+          {
+            "name": "curl",
+            "at": "tools/Install-DotNet.sh:42"
+          }
+        ]
+      },
+      "what": "Uses the installed dotnet when it satisfies global.json, otherwise downloads dotnet-install.sh from dot.net and installs SDK 8.0.100 into .nuke/temp/dotnet-unix.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "DevToys.MacOS",
+      "root": ".",
+      "argv": [
+        "softwareupdate",
+        "--install-rosetta"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CONTRIBUTING.md:53",
+      "has": "softwareupdate --install-rosetta",
+      "platform": "macos",
+      "from_docs": true,
+      "what": "Installs Rosetta 2, a prerequisite documented for Macs with Apple silicon.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "tools/enable-long-paths.reg"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "init.ps1:13",
+      "has": "tools/enable-long-paths.reg",
+      "platform": "windows",
+      "configured_in": "tools/enable-long-paths.reg:4",
+      "needs": {
+        "files": [
+          {
+            "name": "tools/enable-long-paths.reg",
+            "at": "tools/enable-long-paths.reg"
+          }
+        ]
+      },
+      "note": "Optional: both places only print a warning. It writes under HKEY_LOCAL_MACHINE, so it asks for an administrator.",
+      "what": "Sets LongPathsEnabled in the Windows registry; init.ps1 and Directory.Build.targets advise it when builds fail on long paths.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": "chocolatey/DevToys",
+      "argv": [
+        "choco",
+        "apikey",
+        "--key",
+        "<api key>",
+        "--source",
+        "https://push.chocolatey.org/"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "chocolatey/README.md:16",
+      "has": "choco apikey --key",
+      "platform": "windows",
+      "from_docs": true,
+      "what": "Registers the API key of a maintainer for the Chocolatey push source, before choco push.",
+      "in_daodan": "not measured"
+    },
+    {
       "kind": "builds",
       "unit": "_build",
       "root": ".",
+      "platform": "windows",
       "argv": [
         "$env:DOTNET_EXE",
         "build",
@@ -703,7 +1018,11 @@
       "argv": [
         "dotnet",
         "build",
-        "src/generators/ResxHelperGenerator/ResxHelperGenerator.csproj"
+        "src/generators/ResxHelperGenerator/ResxHelperGenerator.csproj",
+        "--configuration",
+        "${Configuration}",
+        "--verbosity",
+        "quiet"
       ],
       "source": "project",
       "grade": "dichiarato",
@@ -711,12 +1030,26 @@
       "has": "DotNetBuild(",
       "inside": "src/build/Build.cs",
       "what": "Compiles the Roslyn ResxHelperGenerator analyzer DLL required before building DevToys.Localization.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "The target also sets self-contained to true and PublishTrimmed to false (src/build/Build.cs:79-80), one build for each project under generators/."
     },
     {
       "kind": "builds",
       "unit": "DevToys.Windows",
+      "targets": [
+        "DevToys.Windows",
+        "DevToys.Blazor",
+        "devtoys",
+        "DevToys.CLI",
+        "DevToys.Core",
+        "DevToys.Business",
+        "DevToys.Api",
+        "DevToys.Localization",
+        "ResxHelperGenerator",
+        "DevToys.UnitTests"
+      ],
       "root": ".",
+      "platform": "windows",
       "argv": [
         "dotnet",
         "build",
@@ -729,12 +1062,37 @@
       "declared_in": ".vscode/tasks.json:53",
       "has": "\"label\": \"Build DevToys Windows\"",
       "what": "Builds the Windows solution including DevToys.Windows, DevToys.Blazor, DevToys.CLI, and shared libraries.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "dotnet",
+            "at": "global.json:3"
+          },
+          {
+            "name": "node",
+            "at": "src/app/dev/DevToys.Blazor/DevToys.Blazor.csproj:117"
+          }
+        ]
+      }
     },
     {
       "kind": "builds",
       "unit": "DevToys.MacOS",
+      "targets": [
+        "DevToys.MacOS",
+        "DevToys.Blazor",
+        "devtoys",
+        "DevToys.CLI",
+        "DevToys.Core",
+        "DevToys.Business",
+        "DevToys.Api",
+        "DevToys.Localization",
+        "ResxHelperGenerator",
+        "DevToys.UnitTests"
+      ],
       "root": ".",
+      "platform": "macos",
       "argv": [
         "dotnet",
         "build",
@@ -747,12 +1105,37 @@
       "declared_in": ".vscode/tasks.json:35",
       "has": "\"label\": \"Build DevToys MacOS\"",
       "what": "Builds the macOS solution including DevToys.MacOS, DevToys.Blazor, DevToys.CLI, and shared libraries.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "dotnet",
+            "at": "global.json:3"
+          },
+          {
+            "name": "node",
+            "at": "src/app/dev/DevToys.Blazor/DevToys.Blazor.csproj:117"
+          }
+        ]
+      }
     },
     {
       "kind": "builds",
       "unit": "DevToys.Linux",
+      "targets": [
+        "DevToys.Linux",
+        "DevToys.Blazor",
+        "devtoys",
+        "DevToys.CLI",
+        "DevToys.Core",
+        "DevToys.Business",
+        "DevToys.Api",
+        "DevToys.Localization",
+        "ResxHelperGenerator",
+        "DevToys.UnitTests"
+      ],
       "root": ".",
+      "platform": "linux",
       "argv": [
         "dotnet",
         "build",
@@ -765,7 +1148,19 @@
       "declared_in": ".vscode/tasks.json:71",
       "has": "\"label\": \"Build DevToys Linux\"",
       "what": "Builds the Linux solution including DevToys.Linux, DevToys.Blazor, DevToys.CLI, and shared libraries.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "dotnet",
+            "at": "global.json:3"
+          },
+          {
+            "name": "node",
+            "at": "src/app/dev/DevToys.Blazor/DevToys.Blazor.csproj:117"
+          }
+        ]
+      }
     },
     {
       "kind": "builds",
@@ -782,6 +1177,17 @@
       "grade": "dichiarato",
       "declared_in": ".vscode/tasks.json:17",
       "has": "\"label\": \"Build DevToys CLI\"",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "build",
+            "src/generators/ResxHelperGenerator/ResxHelperGenerator.csproj"
+          ],
+          "declared_in": "src/build/Build.cs:76"
+        }
+      ],
       "what": "Builds the DevToys.CLI executable project.",
       "in_daodan": "not measured"
     },
@@ -797,6 +1203,7 @@
       "grade": "dichiarato",
       "declared_in": "src/app/dev/DevToys.Blazor/DevToys.Blazor.csproj:139",
       "has": "Command=\"node_modules\\.bin\\gulp devtoysJavaScript\"",
+      "configured_in": "src/app/dev/DevToys.Blazor/gulpfile.js:93",
       "needs": {
         "commands": [
           {
@@ -820,6 +1227,7 @@
       "grade": "dichiarato",
       "declared_in": "src/app/dev/DevToys.Blazor/DevToys.Blazor.csproj:140",
       "has": "Command=\"node_modules\\.bin\\gulp devtoysSass\"",
+      "configured_in": "src/app/dev/DevToys.Blazor/gulpfile.js:91",
       "needs": {
         "commands": [
           {
@@ -840,12 +1248,20 @@
         "gulp",
         "devtoysJavaScript"
       ],
-      "source": "project",
+      "source": "convention",
       "grade": "dichiarato",
       "declared_in": "src/app/dev/DevToys.Blazor/gulpfile.js:93",
       "has": "exports.devtoysJavaScript = devtoysJavascript;",
-      "what": "Exports the Gulp JavaScript Rollup bundle task from gulpfile.js.",
-      "in_daodan": "not measured"
+      "what": "Bundles the JavaScript into wwwroot/js/devtoys.g.js with the Gulp task alone, outside MSBuild.",
+      "in_daodan": "not measured",
+      "needs": {
+        "commands": [
+          {
+            "name": "npm install",
+            "at": "src/app/dev/DevToys.Blazor/DevToys.Blazor.csproj:124"
+          }
+        ]
+      }
     },
     {
       "kind": "builds",
@@ -856,12 +1272,20 @@
         "gulp",
         "devtoysSass"
       ],
-      "source": "project",
+      "source": "convention",
       "grade": "dichiarato",
       "declared_in": "src/app/dev/DevToys.Blazor/gulpfile.js:91",
       "has": "exports.devtoysSass = devtoysSass;",
-      "what": "Exports the Gulp Sass compilation and clean-css task from gulpfile.js.",
-      "in_daodan": "not measured"
+      "what": "Compiles and minifies the Sass into wwwroot/css/devtoys.g.css with the Gulp task alone, outside MSBuild.",
+      "in_daodan": "not measured",
+      "needs": {
+        "commands": [
+          {
+            "name": "npm install",
+            "at": "src/app/dev/DevToys.Blazor/DevToys.Blazor.csproj:124"
+          }
+        ]
+      }
     },
     {
       "kind": "builds",
@@ -870,15 +1294,33 @@
       "argv": [
         "dotnet",
         "pack",
-        "src/app/dev/DevToys.Api/DevToys.Api.csproj"
+        "src/app/dev/DevToys.Api/DevToys.Api.csproj",
+        "--configuration",
+        "${Configuration}",
+        "--verbosity",
+        "quiet",
+        "--output",
+        "publish/Sdk"
       ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "src/build/Build.cs:136",
       "has": "DotNetPack(",
       "inside": "src/build/Build.cs",
-      "what": "Packs the DevToys.Api extension SDK into a NuGet package under publish/Sdk.",
-      "in_daodan": "not measured"
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "build",
+            "src/generators/ResxHelperGenerator/ResxHelperGenerator.csproj"
+          ],
+          "declared_in": "src/build/Build.cs:76"
+        }
+      ],
+      "what": "NUKE target GenerateSdkNuGet: packs the DevToys.Api extension SDK into a NuGet package under publish/Sdk. It does not push it.",
+      "in_daodan": "not measured",
+      "note": "Any build of the project writes a package too, because GeneratePackageOnBuild is true (DevToys.Api.csproj:9). SetVersion writes the version first, only in Release (src/build/Build.cs:62)."
     },
     {
       "kind": "builds",
@@ -892,6 +1334,17 @@
       "grade": "dichiarato",
       "declared_in": "src/app/dev/DevToys.Core/DevToys.Core.csproj:1",
       "has": "<Project Sdk=\"Microsoft.NET.Sdk\">",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "build",
+            "src/generators/ResxHelperGenerator/ResxHelperGenerator.csproj"
+          ],
+          "declared_in": "src/build/Build.cs:76"
+        }
+      ],
       "what": "Builds the DevToys.Core library via standard .NET CLI convention.",
       "in_daodan": "not measured"
     },
@@ -933,7 +1386,337 @@
       "grade": "dichiarato",
       "declared_in": "src/app/dev/DevToys.Business/DevToys.Business.csproj:1",
       "has": "<Project Sdk=\"Microsoft.NET.Sdk\">",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "build",
+            "src/generators/ResxHelperGenerator/ResxHelperGenerator.csproj"
+          ],
+          "declared_in": "src/build/Build.cs:76"
+        }
+      ],
       "what": "Builds the DevToys.Business view-model library via standard .NET CLI convention.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "build",
+        "src/DevToys-Linux.sln",
+        "--configuration",
+        "${Configuration}",
+        "--verbosity",
+        "quiet"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/build/Build.cs:108",
+      "has": "DotNetBuild(",
+      "inside": "src/build/Build.cs",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "build",
+            "src/generators/ResxHelperGenerator/ResxHelperGenerator.csproj"
+          ],
+          "declared_in": "src/build/Build.cs:76"
+        }
+      ],
+      "note": "src/DevToys-Windows.sln on Windows and src/DevToys-MacOS.sln on macOS (src/build/Build.cs:91-102, .nuke/parameters.json:3-5).",
+      "what": "NUKE target Compile: builds the solution of the operating system after the generators.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "DevToys.Windows",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "publish",
+        "src/app/dev/platforms/desktop/DevToys.Windows/DevToys.Windows.csproj",
+        "--configuration",
+        "${Configuration}",
+        "--framework",
+        "net8.0-windows",
+        "--runtime",
+        "${RuntimeIdentifier}",
+        "--verbosity",
+        "quiet",
+        "--output",
+        "publish/${OutputPath}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/build/Build.cs:174",
+      "has": "DotNetPublish(",
+      "inside": "src/build/Build.cs",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "build",
+            "src/generators/ResxHelperGenerator/ResxHelperGenerator.csproj"
+          ],
+          "declared_in": "src/build/Build.cs:76"
+        }
+      ],
+      "note": "Framework-dependent and portable (self-contained) output for each runtime identifier. win-arm64, win-x64 and win-x86 (src/build/Build.cs:321-327).",
+      "platform": "windows",
+      "what": "NUKE target PublishApp on Windows: writes the published Windows app into publish/. It uploads nothing.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "DevToys.MacOS",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "build",
+        "src/app/dev/platforms/desktop/DevToys.MacOS/DevToys.MacOS.csproj",
+        "--configuration",
+        "${Configuration}",
+        "--framework",
+        "net8.0-macos",
+        "--runtime",
+        "${RuntimeIdentifier}",
+        "--verbosity",
+        "quiet",
+        "--output",
+        "publish/${OutputPath}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/build/Build.cs:199",
+      "has": "DotNetBuild(",
+      "inside": "src/build/Build.cs",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "build",
+            "src/generators/ResxHelperGenerator/ResxHelperGenerator.csproj"
+          ],
+          "declared_in": "src/build/Build.cs:76"
+        }
+      ],
+      "note": "osx-arm64 and osx-x64 (src/build/Build.cs:369-370). Signing is not configured: the csproj has it only in comments and skips the signature check (DevToys.MacOS.csproj:39-59, 101-105).",
+      "platform": "macos",
+      "what": "NUKE target PublishApp on macOS: builds the self-contained app and, with CreatePackage=True, an installable .pkg into publish/. It uploads nothing.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "DevToys.Linux",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "publish",
+        "src/app/dev/platforms/desktop/DevToys.Linux/DevToys.Linux.csproj",
+        "--configuration",
+        "${Configuration}",
+        "--framework",
+        "net8.0",
+        "--runtime",
+        "${RuntimeIdentifier}",
+        "--verbosity",
+        "quiet",
+        "--output",
+        "publish/${OutputPath}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/build/Build.cs:224",
+      "has": "DotNetPublish(",
+      "inside": "src/build/Build.cs",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "build",
+            "src/generators/ResxHelperGenerator/ResxHelperGenerator.csproj"
+          ],
+          "declared_in": "src/build/Build.cs:76"
+        }
+      ],
+      "note": "Framework-dependent and portable (self-contained) output for each runtime identifier. linux-arm and linux-x64 (src/build/Build.cs:346-350).",
+      "platform": "linux",
+      "what": "NUKE target PublishApp on Linux: writes the published Linux app into publish/. It uploads nothing.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "DevToys.CLI",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "publish",
+        "src/app/dev/platforms/desktop/DevToys.CLI/DevToys.CLI.csproj",
+        "--configuration",
+        "${Configuration}",
+        "--framework",
+        "net8.0",
+        "--runtime",
+        "${RuntimeIdentifier}",
+        "--verbosity",
+        "quiet",
+        "--output",
+        "publish/${OutputPath}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/build/Build.cs:249",
+      "has": "DotNetPublish(",
+      "inside": "src/build/Build.cs",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "build",
+            "src/generators/ResxHelperGenerator/ResxHelperGenerator.csproj"
+          ],
+          "declared_in": "src/build/Build.cs:76"
+        }
+      ],
+      "note": "Framework-dependent and portable (self-contained) output for each runtime identifier. The portable one is a single file (src/build/Build.cs:255). Identifiers: osx-x64 and osx-arm64, win-x64, win-arm64 and win-x86, linux-arm and linux-x64 (src/build/Build.cs:275-306).",
+      "what": "NUKE target PublishApp on every system: writes the published command line into publish/. It uploads nothing.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "devtoys",
+      "root": "src/app/dev/DevToys.Blazor",
+      "argv": [
+        "npx",
+        "gulp",
+        "watchDevtoysSass"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "src/app/dev/DevToys.Blazor/gulpfile.js:92",
+      "has": "exports.watchDevtoysSass = watchDevtoysSass;",
+      "needs": {
+        "commands": [
+          {
+            "name": "npm install",
+            "at": "src/app/dev/DevToys.Blazor/DevToys.Blazor.csproj:124"
+          }
+        ]
+      },
+      "note": "The binding at gulpfile.js:1 asks Visual Studio to start it when the project opens.",
+      "what": "Watches the .scss files and compiles the Sass bundle again at each change.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "devtoys",
+      "root": "src/app/dev/DevToys.Blazor",
+      "argv": [
+        "npx",
+        "gulp",
+        "watchDevtoysJavaScript"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "src/app/dev/DevToys.Blazor/gulpfile.js:94",
+      "has": "exports.watchDevtoysJavaScript = watchDevtoysJavaScript;",
+      "needs": {
+        "commands": [
+          {
+            "name": "npm install",
+            "at": "src/app/dev/DevToys.Blazor/DevToys.Blazor.csproj:124"
+          }
+        ]
+      },
+      "note": "The binding at gulpfile.js:1 asks Visual Studio to start it when the project opens.",
+      "what": "Watches Assets/javascript and bundles the JavaScript again at each change.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "whole_system": true,
+      "root": "chocolatey/DevToys",
+      "argv": [
+        ".\\update.ps1"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "chocolatey/README.md:7",
+      "has": "launch ```update.ps1```",
+      "platform": "windows",
+      "from_docs": true,
+      "configured_in": "chocolatey/DevToys/update.ps1:24",
+      "needs": {
+        "tools": [
+          {
+            "name": "au, the Chocolatey Automatic Package Updater PowerShell module",
+            "at": "chocolatey/DevToys/update.ps1:1"
+          }
+        ],
+        "files": [
+          {
+            "name": "chocolatey/DevToys/devtoys.nuspec",
+            "at": "chocolatey/DevToys/devtoys.nuspec:4"
+          }
+        ]
+      },
+      "note": "The package installs an MSIX bundle of DevToys 1 (chocolateyinstall.ps1:3 names v1.0.9.0). The document asks to take the .msixbundle out of the package by hand before the push.",
+      "what": "Reads the newest .msixbundle of the GitHub releases, writes its address and checksum into chocolateyinstall.ps1 and packs the .nupkg.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": "chocolatey/DevToys",
+      "argv": [
+        "choco",
+        "push",
+        ".\\DevToys.versiongenerated.nupkg",
+        "--source",
+        "https://push.chocolatey.org/"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "chocolatey/README.md:18",
+      "has": "choco push .\\DevToys.versiongenerated.nupkg --source https://push.chocolatey.org/",
+      "platform": "windows",
+      "from_docs": true,
+      "before": [
+        {
+          "root": "chocolatey/DevToys",
+          "argv": [
+            ".\\update.ps1"
+          ],
+          "declared_in": "chocolatey/README.md:7"
+        },
+        {
+          "root": "chocolatey/DevToys",
+          "argv": [
+            "choco",
+            "apikey",
+            "--key",
+            "<api key>",
+            "--source",
+            "https://push.chocolatey.org/"
+          ],
+          "declared_in": "chocolatey/README.md:16"
+        }
+      ],
+      "note": "The document does not say the working folder: chocolatey/DevToys is where update.ps1 leaves the package.",
+      "what": "Publishes the devtoys package on the Chocolatey Community repository, by hand, from a maintainer's computer.",
       "in_daodan": "not measured"
     },
     {
@@ -977,7 +1760,9 @@
       "declared_in": ".vscode/launch.json:39",
       "has": "\"name\": \"DevToys Windows\"",
       "what": "Launches DevToys.Windows under the VS Code .NET debugger with WebView2 DevTools enabled in Debug.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "F12 opens the developer tools of WebView2 (CONTRIBUTING.md:38), enabled in Debug (MainWindow.xaml.cs:159).",
+      "platform": "windows"
     },
     {
       "kind": "debug",
@@ -999,7 +1784,8 @@
       "declared_in": ".vscode/launch.json:15",
       "has": "\"name\": \"DevToys MacOS arm64\"",
       "what": "Launches the Apple Silicon (osx-arm64) DevToys.app bundle under VS Code coreclr debugger.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "platform": "macos"
     },
     {
       "kind": "debug",
@@ -1021,7 +1807,8 @@
       "declared_in": ".vscode/launch.json:27",
       "has": "\"name\": \"DevToys MacOS x64\"",
       "what": "Launches the Intel (osx-x64) DevToys.app bundle under VS Code coreclr debugger.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "platform": "macos"
     },
     {
       "kind": "debug",
@@ -1043,7 +1830,8 @@
       "declared_in": ".vscode/launch.json:46",
       "has": "\"name\": \"DevToys Linux\"",
       "what": "Launches DevToys.Linux under the VS Code .NET debugger with WebKitGTK inspector enabled in Debug.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "platform": "linux"
     },
     {
       "kind": "starts",
@@ -1057,6 +1845,17 @@
       "source": "convention",
       "declared_in": "src/app/dev/platforms/desktop/DevToys.CLI/DevToys.CLI.csproj:4",
       "has": "<OutputType>Exe</OutputType>",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "build",
+            "src/generators/ResxHelperGenerator/ResxHelperGenerator.csproj"
+          ],
+          "declared_in": "src/build/Build.cs:76"
+        }
+      ],
       "needs": {
         "tools": [
           {
@@ -1066,7 +1865,257 @@
         ]
       },
       "what": "Runs the DevToys command line from source with the .NET CLI.",
+      "note": "No VS Code task runs it. DevToys.Localization loads the generator from its built DLL (DevToys.Localization.csproj:87), so the generator is built first. Without a plugin in the Plugins folder or in EXTRAPLUGIN the root command has no tool.",
       "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "DevToys.CLI",
+      "root": "src/app/dev/platforms/desktop/DevToys.CLI",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/app/dev/platforms/desktop/DevToys.CLI/Properties/launchSettings.json:3",
+      "has": "\"DevToys.CLI\"",
+      "what": "Launches the DevToys CLI using its project profile.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "launchSettings.json",
+        "type": "Project",
+        "request": "DevToys.CLI"
+      },
+      "interface": "CLI application"
+    },
+    {
+      "kind": "debug",
+      "unit": "_build",
+      "root": "src/build",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/build/Properties/launchSettings.json:3",
+      "has": "\"_build\"",
+      "what": "Launches the NUKE build project under the .NET debugger.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "launchSettings.json",
+        "type": "Project",
+        "request": "_build"
+      }
+    },
+    {
+      "kind": "debug",
+      "unit": "DevToys.Windows",
+      "targets": [
+        "DevToys.Windows",
+        "DevToys.CLI"
+      ],
+      "root": ".",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CONTRIBUTING.md:36",
+      "has": "as startup project",
+      "platform": "windows",
+      "from_docs": true,
+      "launcher": {
+        "tool": "Visual Studio",
+        "type": "startup project, F5",
+        "request": "DevToys.Windows",
+        "solution": "src/DevToys-Windows.sln"
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            ".\\init.ps1"
+          ],
+          "declared_in": "CONTRIBUTING.md:31"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Visual Studio 2022 17.3 or later",
+            "at": "CONTRIBUTING.md:16"
+          },
+          {
+            "name": "node",
+            "at": "CONTRIBUTING.md:20"
+          }
+        ]
+      },
+      "what": "Builds and debugs DevToys.Windows or DevToys.CLI from Visual Studio with F5.",
+      "in_daodan": "not measured",
+      "interface": "Windows desktop shell"
+    },
+    {
+      "kind": "debug",
+      "unit": "DevToys.MacOS",
+      "targets": [
+        "DevToys.MacOS",
+        "DevToys.CLI"
+      ],
+      "root": ".",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CONTRIBUTING.md:71",
+      "has": "as startup project",
+      "platform": "macos",
+      "from_docs": true,
+      "launcher": {
+        "tool": "JetBrains Rider",
+        "type": "startup project",
+        "request": "DevToys.MacOS",
+        "solution": "src/DevToys-MacOS.sln"
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "sh",
+            "init.sh"
+          ],
+          "declared_in": "CONTRIBUTING.md:65"
+        }
+      ],
+      "what": "Builds and runs DevToys.MacOS or DevToys.CLI from JetBrains Rider.",
+      "in_daodan": "not measured",
+      "interface": "macOS desktop shell"
+    },
+    {
+      "kind": "debug",
+      "unit": "DevToys.Linux",
+      "targets": [
+        "DevToys.Linux",
+        "DevToys.CLI"
+      ],
+      "root": ".",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CONTRIBUTING.md:113",
+      "has": "as startup project",
+      "platform": "linux",
+      "from_docs": true,
+      "launcher": {
+        "tool": "JetBrains Rider",
+        "type": "startup project",
+        "request": "DevToys.Linux",
+        "solution": "src/DevToys-Linux.sln"
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "bash",
+            "init.sh"
+          ],
+          "declared_in": "CONTRIBUTING.md:107"
+        }
+      ],
+      "what": "Builds and runs DevToys.Linux or DevToys.CLI from JetBrains Rider.",
+      "in_daodan": "not measured",
+      "interface": "Linux desktop shell"
+    },
+    {
+      "kind": "debug",
+      "unit": "DevToys.MacOS",
+      "targets": [
+        "DevToys.Blazor"
+      ],
+      "interface": "Blazor WebView UI",
+      "root": ".",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CONTRIBUTING.md:83",
+      "has": "select Develop >",
+      "platform": "macos",
+      "from_docs": true,
+      "launcher": {
+        "tool": "Safari Web Inspector",
+        "type": "attach",
+        "request": "BlazorWebView"
+      },
+      "needs": {
+        "commands": [
+          {
+            "name": "DevToys.MacOS running in the Debug configuration",
+            "at": "CONTRIBUTING.md:82"
+          }
+        ]
+      },
+      "what": "Attaches the Safari Web Inspector to the web view of the running app, for its HTML, CSS and JavaScript.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "_build",
+      "root": ".",
+      "argv": [
+        "./build.cmd",
+        "Clean"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/build/Build.cs:41",
+      "has": "Target Clean",
+      "what": "Empties the bin, obj, packages and publish folders with the NUKE target Clean.",
+      "in_daodan": "not measured",
+      "note": "The target Restore depends on it, so every build starts with it."
+    },
+    {
+      "kind": "prepares",
+      "unit": "_build",
+      "root": ".",
+      "argv": [
+        "./build.cmd",
+        "SetVersion",
+        "--configuration",
+        "Release"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/build/Build.cs:60",
+      "has": "Target SetVersion",
+      "what": "Writes the version of the application, kept in tools/app-version-number.txt, into the sources before the packages are made.",
+      "in_daodan": "not measured",
+      "note": "NUKE runs it before the packaging of the SDK, and only in the Release configuration."
+    },
+    {
+      "kind": "maintains",
+      "unit": "devtoys",
+      "root": "src/app/dev/DevToys.Blazor",
+      "argv": [
+        "npx",
+        "gulp",
+        "devtoysCleanup"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/app/dev/DevToys.Blazor/gulpfile.js:95",
+      "has": "exports.devtoysCleanup = devtoysCleanup;",
+      "what": "Deletes the generated style sheets and scripts of the shared interface.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "redhat-plumbers-in-action/advanced-issue-labeler@v3"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/issue_labeler.yml:31",
+      "has": "redhat-plumbers-in-action/advanced-issue-labeler@v3",
+      "what": "Labels a new bug report with the component chosen in the issue form, which the step before it reads.",
       "in_daodan": "not measured"
     }
   ],
@@ -1096,7 +2145,7 @@
           "how": "literal"
         }
       ],
-      "what": "Absolute path to an extra plugin directory scanned by MefComposer at startup."
+      "what": "Absolute path to an extra plugin directory scanned by MefComposer at startup. A folder that does not exist is ignored (MefComposer.cs:169)."
     },
     {
       "name": "XDG_DATA_HOME",
@@ -1105,7 +2154,8 @@
         "DevToys.Linux"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "debug"
       ],
       "read_in": "src/app/dev/platforms/desktop/DevToys.Linux/Core/Constants.cs:19",
       "required": false,
@@ -1122,7 +2172,8 @@
       "used_for": [
         "prepares",
         "builds",
-        "tests"
+        "tests",
+        "starts"
       ],
       "read_in": [
         "build.ps1:22",
@@ -1130,7 +2181,9 @@
         "build.sh:13",
         "build.sh:18",
         "init.ps1:24",
-        "init.sh:34"
+        "init.sh:34",
+        "tools/Install-DotNet.ps1:70",
+        "tools/Install-DotNet.sh:63"
       ],
       "required": false,
       "default_in": "tools/Install-DotNet.ps1:43",
@@ -1142,7 +2195,17 @@
         },
         {
           "where": "script",
+          "at": "tools/Install-DotNet.ps1:67",
+          "how": "reference"
+        },
+        {
+          "where": "script",
           "at": "tools/Install-DotNet.sh:37",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "tools/Install-DotNet.sh:60",
           "how": "reference"
         }
       ],
@@ -1159,10 +2222,7 @@
         "builds",
         "tests"
       ],
-      "read_in": [
-        "tools/Install-DotNet.ps1:27",
-        "tools/Install-DotNet.sh:24"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": "tools/Install-DotNet.ps1:27",
       "set_in": [
@@ -1177,7 +2237,7 @@
           "how": "literal"
         }
       ],
-      "what": "Suppresses .NET SDK first-time welcome experience during scripted restore and build."
+      "what": "Suppresses .NET SDK first-time welcome experience during scripted restore and build. The scripts set it for the dotnet processes they start; no file of the repository reads it."
     },
     {
       "name": "DOTNET_CLI_TELEMETRY_OPTOUT",
@@ -1190,10 +2250,7 @@
         "builds",
         "tests"
       ],
-      "read_in": [
-        "tools/Install-DotNet.ps1:28",
-        "tools/Install-DotNet.sh:23"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": "tools/Install-DotNet.ps1:28",
       "set_in": [
@@ -1208,7 +2265,7 @@
           "how": "literal"
         }
       ],
-      "what": "Disables .NET CLI telemetry during scripted restore and build."
+      "what": "Disables .NET CLI telemetry during scripted restore and build. The scripts set it for the dotnet processes they start; no file of the repository reads it."
     },
     {
       "name": "DOTNET_MULTILEVEL_LOOKUP",
@@ -1221,10 +2278,7 @@
         "builds",
         "tests"
       ],
-      "read_in": [
-        "tools/Install-DotNet.ps1:29",
-        "tools/Install-DotNet.sh:25"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": "tools/Install-DotNet.ps1:29",
       "set_in": [
@@ -1239,14 +2293,14 @@
           "how": "literal"
         }
       ],
-      "what": "Disables multi-level .NET SDK lookup so the local .nuke/temp SDK is isolated."
+      "what": "Disables multi-level .NET SDK lookup so the local .nuke/temp SDK is isolated. The scripts set it for the dotnet processes they start; no file of the repository reads it."
     },
     {
       "name": "GITHUB_TOKEN",
       "secret": true,
       "units": [],
       "used_for": [
-        "release"
+        "maintains"
       ],
       "read_in": ".github/workflows/issue_labeler.yml:35",
       "required": true,
@@ -1285,15 +2339,53 @@
       "default_in": null,
       "set_in": [],
       "what": "Chocolatey --force flag triggering removal of an existing MSIX package before reinstalling."
+    },
+    {
+      "name": "OSTYPE",
+      "secret": false,
+      "units": [
+        "DevToys.MacOS",
+        "DevToys.Linux"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": [
+        "init.sh:9",
+        "init.sh:18",
+        "init.sh:25"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Set by bash itself. A value that starts with darwin makes init.sh install the macos workload and restore the macOS solution instead of the Linux one."
     }
   ],
-  "logins": [],
+  "logins": [
+    {
+      "interface": null,
+      "unit": null,
+      "external": "Chocolatey",
+      "method": "api key",
+      "at": "chocolatey/README.md:16",
+      "has": "choco apikey",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": "chocolatey/README.md:14"
+      },
+      "needed_for": [
+        "Chocolatey package update and push"
+      ],
+      "what": "The maintainer registers the API key of a Chocolatey Community account in the choco client before the push. The document holds only a placeholder and no variable carries the key."
+    }
+  ],
   "gaps": [
     {
       "class": "no_login",
       "unit": null,
       "what": "DevToys has no user accounts, authentication, or sign-in flow.",
-      "why": "It is a local offline desktop and CLI developer tool host with no backend server or user identity layer."
+      "why": "A local desktop and CLI host with no backend. Its only HTTP client sends a User-Agent and no credential (src/app/dev/DevToys.Core/Web/WebClientService.cs:15), and a search for login, token, Authorization and API key finds only editor tokens and the password input offered to extensions."
     },
     {
       "class": "no_tests",
@@ -1305,19 +2397,37 @@
       "class": "no_tests",
       "unit": "DevToys.MacOS",
       "what": "DevToys.MacOS has no unit or UI tests of its own.",
-      "why": "Platform shell code is excluded from DevToys.UnitTests."
+      "why": "DevToys.UnitTests does not reference it (DevToys.UnitTests.csproj:25-29) and no other test project exists."
     },
     {
       "class": "no_tests",
       "unit": "DevToys.Linux",
       "what": "DevToys.Linux has no unit or UI tests of its own.",
-      "why": "Platform shell code is excluded from DevToys.UnitTests."
+      "why": "DevToys.UnitTests does not reference it (DevToys.UnitTests.csproj:25-29) and no other test project exists."
     },
     {
       "class": "no_tests",
       "unit": "ResxHelperGenerator",
       "what": "ResxHelperGenerator has no test project.",
-      "why": "Only DevToys.UnitTests exists under src/app/tests."
+      "why": "DevToys.UnitTests is the only test project and does not reference it (DevToys.UnitTests.csproj:25-29)."
+    },
+    {
+      "class": "no_tests",
+      "unit": "DevToys.Business",
+      "what": "DevToys.Business has no test of its own.",
+      "why": "DevToys.UnitTests.csproj:27 references it, but no test file uses a DevToys.Business namespace."
+    },
+    {
+      "class": "no_tests",
+      "unit": "DevToys.Localization",
+      "what": "DevToys.Localization has no test of its own.",
+      "why": "DevToys.UnitTests does not reference it and no test file uses a DevToys.Localization namespace."
+    },
+    {
+      "class": "no_tests",
+      "unit": "devtoys",
+      "what": "The npm package has no test: its test script is the npm placeholder.",
+      "why": "src/app/dev/DevToys.Blazor/package.json:7 prints that no test is specified and exits with 1."
     },
     {
       "class": "no_ui_tests",
@@ -1327,27 +2437,27 @@
     },
     {
       "class": "other_kind",
-      "unit": "_build",
-      "what": "NUKE declares non-core lifecycle targets Clean, SetVersion, and PublishApp in src/build/Build.cs (lines 41, 60, 146) and chocolatey/DevToys/update.ps1 updates legacy MSIX releases.",
-      "why": "Cleaning, version stamping, and multi-RID release publishing are outside tests/starts/builds/prepares/debug."
-    },
-    {
-      "class": "other_kind",
       "unit": "devtoys",
-      "what": "gulpfile.js exports watchDevtoysSass, watchDevtoysJavaScript, and devtoysCleanup (lines 92, 94, 95) and .eslintrc.json configures ESLint.",
-      "why": "File watchers, cleanup, and linting are outside tests/starts/builds/prepares/debug."
-    },
-    {
-      "class": "secret_in_source",
-      "unit": "DevToys.MacOS",
-      "what": "Commented-out macOS signing blocks in src/app/dev/platforms/desktop/DevToys.MacOS/DevToys.MacOS.csproj (lines 42, 55, 57) contain literal Apple Developer/Installer signing identity names.",
-      "why": "Lines were detected by the masking scan and left unread; no literal signing identity values are copied here."
+      "what": "The ESLint configuration of the shared interface (.eslintrc.json).",
+      "why": "No script, workflow or page of the project runs ESLint, so there is no command."
     },
     {
       "class": "outside_repository",
       "unit": null,
       "what": "Default DevToys utility plugins (DevToys.Tools) and the DevToys GUI debug launch profile live in the separate DevToys-app/DevToys.Tools repository.",
-      "why": "CONTRIBUTING.md lines 124-154 explain cloning and building DevToys.Tools alongside this repository and passing it via EXTRAPLUGIN."
+      "why": "CONTRIBUTING.md:124-153 explain how to clone and build DevToys.Tools beside this repository, pass it through EXTRAPLUGIN and use its DevToys GUI profile, which reads DevToysGuiDebugEntryPoint there."
+    },
+    {
+      "class": "outside_repository",
+      "unit": null,
+      "what": "How DevToys 2 and the DevToys.Api package are published: GitHub Releases, the Microsoft Store and NuGet.",
+      "why": "ci.yml only tests, and PublishApp and GenerateSdkNuGet stop at publish/. A search for nuget push, gh release, store, winget, Homebrew and signing commands finds nothing; the only declared publication is the Chocolatey package of DevToys 1. The app reads the releases (AppHelper.cs:90), which shows that they exist."
+    },
+    {
+      "class": "external_account_required",
+      "unit": null,
+      "what": "choco push needs a maintainer's Chocolatey Community account and its API key.",
+      "why": "chocolatey/README.md:14 sends the maintainer to community.chocolatey.org for the key; the repository holds only a placeholder and reads it from no variable."
     }
   ]
 }

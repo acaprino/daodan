@@ -1,7 +1,7 @@
 # Declare scip-clang's `extern "C"` gap instead of building a patched indexer
 
 - **Status:** Accepted
-- **Date:** 2026-11-16 (rechecked 2026-12-09)
+- **Date:** 2026-11-16
 
 ## Context
 
@@ -28,8 +28,9 @@ is 2.02 GB, the build takes about 20 GB of disk and 40 to 70 minutes on 8 cores.
 ## Consequences
 
 - C library calls from C++ stay holes with a stated cause.
-- The owner's rule of 2026-12-10 (AGENTS.md, «Strumenti ufficiali con un difetto») puts a fix in a fork released at a
-  pinned commit; a fork release built once, rather than a build per user, has not been evaluated for scip-clang.
+- The owner's rule of 2026-12-10 on official tools with a defect ([upstream register](../upstream-gaps.md)) puts a fix
+  in a fork released at a pinned commit; a fork release built once, rather than a build per user, has not been evaluated
+  for scip-clang.
 
 ## Evidence
 

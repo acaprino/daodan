@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "dialect",
   "commit": "d237666bec2f364ba341c54fb27d9798204897ad",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -18,6 +18,63 @@
       "declared_in": "CONTRIBUTING.md:5",
       "has": "uv sync",
       "what": "Creates the uv virtual environment with the Python runtime and dev dependencies (gtts, beautifulsoup4, pygobject-stubs, ruff, ty) for editing and linting.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "Dialect",
+      "root": ".",
+      "argv": [
+        "uv",
+        "export",
+        "--no-emit-workspace",
+        "--no-dev",
+        "--no-annotate",
+        "--no-hashes",
+        "--output-file",
+        "requirements.txt"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "requirements.txt:2",
+      "has": "uv export --no-emit-workspace --no-dev",
+      "what": "Writes requirements.txt from uv.lock, without the development group.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "dialect",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "dnf",
+        "install",
+        "dialect"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:43",
+      "has": "sudo dnf install dialect",
+      "what": "Installs the packaged app on Fedora 33 or later, not this checkout.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "dialect",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "apt-get",
+        "install",
+        "dialect"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:51",
+      "has": "sudo apt-get install dialect",
+      "what": "Installs the packaged app on Debian 12 or later, not this checkout.",
       "in_daodan": "not measured"
     },
     {
@@ -101,7 +158,19 @@
       "declared_in": "README.md:91",
       "has": "meson builddir",
       "what": "Configures a Meson build directory for a local developer install.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "meson",
+            "at": "README.md:66"
+          },
+          {
+            "name": "blueprint-compiler",
+            "at": "dialect/meson.build:17"
+          }
+        ]
+      }
     },
     {
       "kind": "prepares",
@@ -120,7 +189,25 @@
       "declared_in": "README.md:92",
       "has": "meson configure builddir -Dprefix=$(pwd)/builddir/testdir",
       "what": "Points the install prefix inside the build directory so the app can run without a system install.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "meson",
+            "at": "README.md:66"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "meson",
+            "builddir"
+          ],
+          "declared_in": "README.md:91"
+        }
+      ]
     },
     {
       "kind": "prepares",
@@ -214,7 +301,23 @@
         }
       ],
       "what": "Builds the Blueprint UI, GResource and configured scripts and installs Dialect system-wide.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "ninja",
+            "at": "README.md:67"
+          },
+          {
+            "name": "meson",
+            "at": "README.md:66"
+          },
+          {
+            "name": "blueprint-compiler",
+            "at": "dialect/meson.build:17"
+          }
+        ]
+      }
     },
     {
       "kind": "builds",
@@ -252,6 +355,71 @@
         }
       ],
       "what": "Builds and installs Dialect into builddir/testdir for a local run.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "ninja",
+            "at": "README.md:67"
+          },
+          {
+            "name": "meson",
+            "at": "README.md:66"
+          },
+          {
+            "name": "blueprint-compiler",
+            "at": "dialect/meson.build:17"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "dialect",
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/CI.yml:22",
+      "has": "flatpak-github-actions/flatpak-builder@v6",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "bilelmoussaoui/flatpak-github-actions/flatpak-builder@v6",
+        "job": "flatpak-builder",
+        "step": 2
+      },
+      "configured_in": "build-aux/flatpak/app.drey.Dialect.Devel.json:2",
+      "also_in": [
+        ".github/workflows/CI.yml:24",
+        ".github/workflows/CI.yml:25"
+      ],
+      "what": "Builds the Devel manifest into the bundle dialect-devel.flatpak on a push to main or on a pull request; the workflow has no publication step.",
+      "note": "The job runs in the container bilelmoussaoui/flatpak-github-actions:gnome-nightly (.github/workflows/CI.yml:16).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "dialect",
+      "root": ".",
+      "argv": [
+        "flatpak-builder",
+        "build-dir",
+        "build-aux/flatpak/app.drey.Dialect.json"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "build-aux/flatpak/app.drey.Dialect.json:2",
+      "has": "\"id\": \"app.drey.Dialect\"",
+      "needs": {
+        "tools": [
+          {
+            "name": "org.gnome.Sdk 48",
+            "at": "build-aux/flatpak/app.drey.Dialect.json:5"
+          }
+        ]
+      },
+      "what": "Builds the release Flatpak of Dialect from its manifest.",
+      "note": "No document or workflow of the repository gives this command; the output folder is the one .gitignore:13 leaves out.",
       "in_daodan": "not measured"
     },
     {
@@ -304,24 +472,15 @@
         }
       ],
       "what": "Starts the Dialect window through the Meson run target from the local install.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "starts",
-      "unit": "dialect",
-      "interface": "Translation app",
-      "surface": "desktop",
-      "root": ".",
-      "argv": [
-        "dialect"
-      ],
-      "port": null,
-      "source": "project",
-      "grade": "dichiarato",
-      "declared_in": "data/app.drey.Dialect.desktop.in.in:8",
-      "has": "Exec=dialect",
-      "what": "Starts the installed Dialect app from its desktop entry.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "ninja",
+            "at": "README.md:67"
+          }
+        ]
+      }
     },
     {
       "kind": "starts",
@@ -355,7 +514,8 @@
       "declared_in": "dialect/search_provider/app.drey.Dialect.SearchProvider.service.in:3",
       "has": "Exec=@pkgdatadir@/search_provider",
       "what": "D-Bus activation of the GNOME Shell search provider service app.drey.Dialect.SearchProvider.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "At this commit the constructor reads self.translator before anything assigns it (dialect/search_provider/search_provider.in:93), so the process should stop with AttributeError; only a run can confirm it."
     },
     {
       "kind": "starts",
@@ -369,20 +529,57 @@
         "app.drey.Dialect"
       ],
       "port": null,
-      "source": "proposal",
-      "grade": "proposto",
-      "rests_on": [
-        "build-aux/flatpak/app.drey.Dialect.json:2",
-        "build-aux/flatpak/app.drey.Dialect.json:6"
-      ],
-      "why": "The manifest declares the Flatpak id app.drey.Dialect and the command dialect; flatpak run starts that command.",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "build-aux/flatpak/app.drey.Dialect.json:6",
+      "has": "\"command\": \"dialect\"",
       "what": "Starts the installed Flatpak build of Dialect.",
-      "in_daodan": "not measured"
+      "note": "Flatpak runs the command of the manifest whose id is given (line 2).",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "org.gnome.Platform 48",
+            "at": "build-aux/flatpak/app.drey.Dialect.json:4"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "unit": "dialect",
+      "interface": "Translation app",
+      "surface": "desktop",
+      "root": ".",
+      "argv": [
+        "flatpak",
+        "run",
+        "app.drey.Dialect.Devel"
+      ],
+      "port": null,
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "build-aux/flatpak/app.drey.Dialect.Devel.json:6",
+      "has": "\"command\": \"dialect\"",
+      "what": "Starts the development Flatpak build of Dialect, made with profile=development.",
+      "note": "Flatpak runs the command of the manifest whose id is given (line 2).",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "org.gnome.Platform master",
+            "at": "build-aux/flatpak/app.drey.Dialect.Devel.json:4"
+          }
+        ]
+      }
     },
     {
       "kind": "starts",
       "unit": null,
       "whole_system": true,
+      "targets": [
+        "dialect"
+      ],
       "interface": "Translation app",
       "surface": "desktop",
       "root": ".",
@@ -390,15 +587,10 @@
         "dialect"
       ],
       "port": null,
-      "source": "proposal",
-      "grade": "proposto",
-      "rests_on": [
-        "README.md:82",
-        "README.md:83",
-        "data/app.drey.Dialect.desktop.in.in:8",
-        "dialect/search_provider/meson.build:1",
-        "dialect/search_provider/app.drey.Dialect.SearchProvider.service.in:3"
-      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "data/app.drey.Dialect.desktop.in.in:8",
+      "has": "Exec=dialect",
       "before": [
         {
           "root": ".",
@@ -421,8 +613,8 @@
           "declared_in": "README.md:83"
         }
       ],
-      "why": "The system is one desktop app plus a search provider that the session bus activates on demand from its service file; only the system install of README.md:82-83 puts that file and the search provider where the session bus and GNOME Shell look, which the local testdir prefix of the run target does not, so the whole system is the installed dialect command.",
       "what": "Starts the whole system: the Dialect window, with the search provider activated by D-Bus when GNOME Shell searches.",
+      "note": "The system is one desktop app plus a search provider that the session bus activates on demand from its service file; only the system install of README.md:82-83 puts that file and the search provider where the session bus and GNOME Shell look, which the local testdir prefix of the run target does not, so the whole system is the installed dialect command.",
       "in_daodan": "not measured"
     },
     {
@@ -456,6 +648,82 @@
         }
       ],
       "what": "Runs the three Meson tests that validate the desktop file, the AppStream metainfo and the GSettings schema.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "desktop-file-validate",
+            "at": "data/meson.build:16"
+          },
+          {
+            "name": "appstreamcli",
+            "at": "data/meson.build:38"
+          },
+          {
+            "name": "glib-compile-schemas",
+            "at": "data/meson.build:56"
+          }
+        ]
+      },
+      "note": "Each test is registered only when Meson finds its tool, so a missing tool drops the test without an error."
+    },
+    {
+      "kind": "tests",
+      "unit": "dialect",
+      "root": ".",
+      "argv": [],
+      "runner": "flatpak-builder",
+      "scope": "integration",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/CI.yml:26",
+      "has": "run-tests: \"true\"",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "bilelmoussaoui/flatpak-github-actions/flatpak-builder@v6",
+        "job": "flatpak-builder",
+        "step": 2
+      },
+      "configured_in": "build-aux/flatpak/app.drey.Dialect.Devel.json:44",
+      "what": "The same CI step asks flatpak-builder to run the tests of the Dialect module, the three Meson validation tests.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "Dialect",
+      "root": ".",
+      "argv": [
+        "ruff",
+        "check",
+        "--select",
+        "I",
+        "--fix",
+        "&&",
+        "ruff",
+        "format"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CONTRIBUTING.md:14",
+      "has": "ruff check --select I --fix && ruff format",
+      "from_docs": true,
+      "what": "Sorts the imports and formats the Python sources.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "Dialect",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "codespell-project/actions-codespell@master"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/CI.yml:11",
+      "has": "codespell-project/actions-codespell@master",
+      "what": "Looks for spelling mistakes in the files of the repository.",
       "in_daodan": "not measured"
     }
   ],
@@ -490,7 +758,7 @@
       "feature": "running from the build directory",
       "default_in": null,
       "set_in": [],
-      "what": "Source directory added to the Python path when the launcher runs from the build tree."
+      "what": "Source directory added to the Python path when the launcher runs from the build tree. It is read without a default once MESON_BUILD_ROOT is set, so the launcher stops with KeyError when only that one is set."
     },
     {
       "name": "XDG_DATA_DIRS",
@@ -505,7 +773,13 @@
       "required": false,
       "feature": null,
       "default_in": "dialect/dialect.in:20",
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "script",
+          "at": "dialect/dialect.in:20",
+          "how": "reference"
+        }
+      ],
       "what": "Data directories the launcher extends so GSettings schemas and icons are found."
     },
     {
@@ -560,7 +834,9 @@
       },
       "needed_for": [
         "Provider API key setup",
-        "API character usage"
+        "API character usage",
+        "Text translation with DeepL",
+        "Translator loading and API key check"
       ],
       "what": "A DeepL API key, kept in the keyring, is required to translate with DeepL."
     },
@@ -568,7 +844,7 @@
       "interface": "Provider Preferences",
       "unit": null,
       "external": "Kagi Translate",
-      "method": "api key",
+      "method": "token",
       "at": "dialect/widgets/provider_preferences.blp:51",
       "has": "Adw.PasswordEntryRow api_key_entry",
       "checked_at": "dialect/widgets/provider_preferences.py:179",
@@ -578,9 +854,11 @@
         "at": null
       },
       "needed_for": [
-        "Provider API key setup"
+        "Provider API key setup",
+        "Text translation with Kagi",
+        "Translator loading and API key check"
       ],
-      "what": "A Kagi API key, kept in the keyring, is required to translate with Kagi Translate."
+      "what": "The session token of a Kagi account, entered as the API key and kept in the keyring, is required to translate with Kagi Translate (README.md:14)."
     },
     {
       "interface": "Provider Preferences",
@@ -596,7 +874,9 @@
         "at": null
       },
       "needed_for": [
-        "Provider API key setup"
+        "Provider API key setup",
+        "Text translation with LibreTranslate",
+        "Translator loading and API key check"
       ],
       "what": "An API key of the chosen LibreTranslate instance, asked only when that instance requires one."
     }
@@ -618,18 +898,12 @@
       "class": "no_debug",
       "unit": "dialect",
       "what": "no debug command for the app or the search provider",
-      "why": "neither the README, Meson nor the Flatpak manifests declare one, and none can be proposed from a file of the project"
-    },
-    {
-      "class": "other_kind",
-      "unit": "Dialect",
-      "what": "ruff check --select I --fix && ruff format (CONTRIBUTING.md:14); codespell (.github/workflows/CI.yml:11); uv export --no-emit-workspace --no-dev --no-annotate --no-hashes --output-file requirements.txt (requirements.txt:2)",
-      "why": "lint, import sorting, formatting and dependency export are none of the five kinds"
+      "why": "the README, CONTRIBUTING.md, Meson and the Flatpak manifests declare none, .zed/settings.json holds only file types, and there is no .vscode, .run or .idea folder"
     },
     {
       "class": "outside_repository",
       "unit": "dialect",
-      "what": "the CI Flatpak build and its tests run inside bilelmoussaoui/flatpak-github-actions/flatpak-builder@v6 (.github/workflows/CI.yml:22)",
+      "what": "the command lines that bilelmoussaoui/flatpak-github-actions/flatpak-builder@v6 runs for the CI build and its tests (.github/workflows/CI.yml:22)",
       "why": "the action's commands live in another repository; the workflow only passes the Devel manifest and run-tests"
     },
     {
@@ -642,7 +916,13 @@
       "class": "external_account_required",
       "unit": "dialect",
       "what": "translations with DeepL and Kagi Translate",
-      "why": "both providers require a real API key of the external service; Google, Bing, Yandex, Lingva and the default LibreTranslate instance need none"
+      "why": "DeepL requires an API key and Kagi the session token of an account; the code of Google, Bing, Yandex and Lingva sends no key, and a LibreTranslate instance says only at run time whether it wants one (dialect/providers/modules/libretrans.py:94-97)"
+    },
+    {
+      "class": "outside_repository",
+      "unit": "dialect",
+      "what": "how a release reaches Flathub, Arch Linux, Fedora and Debian (README.md:32, :36, :40, :48)",
+      "why": "the only workflow has no publication step and no tag trigger, and no script or document of the repository publishes: the packaging lives in the repositories of the distributions"
     }
   ]
 }

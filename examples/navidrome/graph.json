@@ -32,7 +32,6 @@
     }
    ],
    "technologies": [
-    "go-chi",
     "viper",
     "goose",
     "go-sqlite3",
@@ -45,7 +44,18 @@
     "prometheus-client",
     "jwtauth",
     "oapi-codegen",
-    "reflex"
+    "reflex",
+    "chi",
+    "cobra",
+    "testify",
+    "gorilla-websocket",
+    "logrus",
+    "robfig-cron",
+    "jwx",
+    "kin-openapi",
+    "httprate",
+    "kardianos-service",
+    "golangcilint"
    ],
    "start": {
     "command": "go tool reflex -d none -c reflex.conf",
@@ -97,7 +107,17 @@
     "testing-library",
     "eslint",
     "prettier",
-    "react-ga"
+    "react-ga",
+    "dompurify",
+    "react-dom",
+    "reactrouterdom",
+    "jsdom",
+    "typescript",
+    "react-redux",
+    "redux-saga",
+    "react-dnd",
+    "jsonforms",
+    "workbox"
    ],
    "start": {
     "command": "npm start",
@@ -133,7 +153,8 @@
     }
    ],
    "technologies": [
-    "ginkgo"
+    "ginkgo",
+    "gomega"
    ],
    "start": null,
    "test": {
@@ -163,7 +184,8 @@
     }
    ],
    "technologies": [
-    "extism-go-pdk"
+    "extism-go-pdk",
+    "testify"
    ],
    "start": null,
    "test": null,
@@ -199,8 +221,8 @@
    },
    "runnable": false,
    "description": "Analyzer for the custom golangci-lint that reports calls to a function whose context-taking variant exists.",
-   "category": "module",
-   "kind": "plugin",
+   "category": "support",
+   "kind": "tooling",
    "surfaces": []
   },
   {
@@ -229,8 +251,30 @@
    },
    "runnable": false,
    "description": "Analyzer for the custom golangci-lint that reports runtime strings turned into SQL text.",
-   "category": "module",
-   "kind": "plugin",
+   "category": "support",
+   "kind": "tooling",
+   "surfaces": []
+  },
+  {
+   "name": null,
+   "root": "release/wix",
+   "tool": "docker",
+   "manifest": "release/wix/msitools.dockerfile",
+   "lockfile": null,
+   "languages": [
+    "dockerfile",
+    "shell"
+   ],
+   "toolchains": [],
+   "technologies": [
+    "docker"
+   ],
+   "start": null,
+   "test": null,
+   "runnable": false,
+   "description": "Image with msitools and jq and the script that packs the Windows binaries and FFmpeg into MSI installers.",
+   "category": "support",
+   "kind": "tooling",
    "surfaces": []
   },
   {
@@ -331,7 +375,10 @@
     }
    ],
    "technologies": [
-    "nd-pdk"
+    "nd-pdk",
+    "serde",
+    "serde-json",
+    "extism-pdk"
    ],
    "start": null,
    "test": null,
@@ -358,7 +405,8 @@
     }
    ],
    "technologies": [
-    "nd-pdk"
+    "nd-pdk",
+    "extism-pdk"
    ],
    "start": null,
    "test": null,
@@ -385,7 +433,8 @@
     }
    ],
    "technologies": [
-    "nd-pdk"
+    "nd-pdk",
+    "extism-pdk"
    ],
    "start": null,
    "test": null,
@@ -481,7 +530,10 @@
     }
    ],
    "technologies": [
-    "extism-pdk"
+    "extism-pdk",
+    "serde",
+    "serde-json",
+    "base64"
    ],
    "start": null,
    "test": null,
@@ -508,7 +560,9 @@
     }
    ],
    "technologies": [
-    "serde"
+    "serde",
+    "serde-json",
+    "extism-pdk"
    ],
    "start": null,
    "test": null,
@@ -535,7 +589,9 @@
     }
    ],
    "technologies": [
-    "extism-pdk"
+    "extism-pdk",
+    "serde",
+    "base64"
    ],
    "start": null,
    "test": null,
@@ -562,7 +618,10 @@
     }
    ],
    "technologies": [
-    "nd-pdk"
+    "nd-pdk",
+    "serde",
+    "serde-json",
+    "extism-pdk"
    ],
    "start": null,
    "test": null,
@@ -1119,134 +1178,134 @@
    "from": "partial-metadata-agent",
    "to": "github.com/navidrome/navidrome/plugins/pdk/go",
    "kind": "project-reference",
-   "declared_in": "plugins/testdata/test-scrobbler/go.mod:16",
-   "via": "the same replace line 16 in each of the 19 Go test plugins"
+   "declared_in": "plugins/testdata/partial-metadata-agent/go.mod:16",
+   "via": "local replace"
   },
   {
    "from": "test-artwork",
    "to": "github.com/navidrome/navidrome/plugins/pdk/go",
    "kind": "project-reference",
-   "declared_in": "plugins/testdata/test-scrobbler/go.mod:16",
-   "via": "the same replace line 16 in each of the 19 Go test plugins"
+   "declared_in": "plugins/testdata/test-artwork/go.mod:16",
+   "via": "local replace"
   },
   {
    "from": "test-cache-plugin",
    "to": "github.com/navidrome/navidrome/plugins/pdk/go",
    "kind": "project-reference",
-   "declared_in": "plugins/testdata/test-scrobbler/go.mod:16",
-   "via": "the same replace line 16 in each of the 19 Go test plugins"
+   "declared_in": "plugins/testdata/test-cache-plugin/go.mod:16",
+   "via": "local replace"
   },
   {
    "from": "test-config",
    "to": "github.com/navidrome/navidrome/plugins/pdk/go",
    "kind": "project-reference",
-   "declared_in": "plugins/testdata/test-scrobbler/go.mod:16",
-   "via": "the same replace line 16 in each of the 19 Go test plugins"
+   "declared_in": "plugins/testdata/test-config/go.mod:16",
+   "via": "local replace"
   },
   {
    "from": "test-kvstore",
    "to": "github.com/navidrome/navidrome/plugins/pdk/go",
    "kind": "project-reference",
-   "declared_in": "plugins/testdata/test-scrobbler/go.mod:16",
-   "via": "the same replace line 16 in each of the 19 Go test plugins"
+   "declared_in": "plugins/testdata/test-kvstore/go.mod:16",
+   "via": "local replace"
   },
   {
    "from": "test-library",
    "to": "github.com/navidrome/navidrome/plugins/pdk/go",
    "kind": "project-reference",
-   "declared_in": "plugins/testdata/test-scrobbler/go.mod:16",
-   "via": "the same replace line 16 in each of the 19 Go test plugins"
+   "declared_in": "plugins/testdata/test-library/go.mod:16",
+   "via": "local replace"
   },
   {
    "from": "test-lyrics",
    "to": "github.com/navidrome/navidrome/plugins/pdk/go",
    "kind": "project-reference",
-   "declared_in": "plugins/testdata/test-scrobbler/go.mod:16",
-   "via": "the same replace line 16 in each of the 19 Go test plugins"
+   "declared_in": "plugins/testdata/test-lyrics/go.mod:16",
+   "via": "local replace"
   },
   {
    "from": "test-matcher",
    "to": "github.com/navidrome/navidrome/plugins/pdk/go",
    "kind": "project-reference",
-   "declared_in": "plugins/testdata/test-scrobbler/go.mod:16",
-   "via": "the same replace line 16 in each of the 19 Go test plugins"
+   "declared_in": "plugins/testdata/test-matcher/go.mod:16",
+   "via": "local replace"
   },
   {
    "from": "test-metadata-agent",
    "to": "github.com/navidrome/navidrome/plugins/pdk/go",
    "kind": "project-reference",
-   "declared_in": "plugins/testdata/test-scrobbler/go.mod:16",
-   "via": "the same replace line 16 in each of the 19 Go test plugins"
+   "declared_in": "plugins/testdata/test-metadata-agent/go.mod:16",
+   "via": "local replace"
   },
   {
    "from": "test-scheduler",
    "to": "github.com/navidrome/navidrome/plugins/pdk/go",
    "kind": "project-reference",
-   "declared_in": "plugins/testdata/test-scrobbler/go.mod:16",
-   "via": "the same replace line 16 in each of the 19 Go test plugins"
+   "declared_in": "plugins/testdata/test-scheduler/go.mod:16",
+   "via": "local replace"
   },
   {
    "from": "test-scrobble-retriever",
    "to": "github.com/navidrome/navidrome/plugins/pdk/go",
    "kind": "project-reference",
-   "declared_in": "plugins/testdata/test-scrobbler/go.mod:16",
-   "via": "the same replace line 16 in each of the 19 Go test plugins"
+   "declared_in": "plugins/testdata/test-scrobble-retriever/go.mod:16",
+   "via": "local replace"
   },
   {
    "from": "test-scrobbler",
    "to": "github.com/navidrome/navidrome/plugins/pdk/go",
    "kind": "project-reference",
    "declared_in": "plugins/testdata/test-scrobbler/go.mod:16",
-   "via": "the same replace line 16 in each of the 19 Go test plugins"
+   "via": "local replace"
   },
   {
    "from": "test-sonic-similarity",
    "to": "github.com/navidrome/navidrome/plugins/pdk/go",
    "kind": "project-reference",
-   "declared_in": "plugins/testdata/test-scrobbler/go.mod:16",
-   "via": "the same replace line 16 in each of the 19 Go test plugins"
+   "declared_in": "plugins/testdata/test-sonic-similarity/go.mod:16",
+   "via": "local replace"
   },
   {
    "from": "test-storage-plugin",
    "to": "github.com/navidrome/navidrome/plugins/pdk/go",
    "kind": "project-reference",
-   "declared_in": "plugins/testdata/test-scrobbler/go.mod:16",
-   "via": "the same replace line 16 in each of the 19 Go test plugins"
+   "declared_in": "plugins/testdata/test-storage-plugin/go.mod:16",
+   "via": "local replace"
   },
   {
    "from": "test-streams",
    "to": "github.com/navidrome/navidrome/plugins/pdk/go",
    "kind": "project-reference",
-   "declared_in": "plugins/testdata/test-scrobbler/go.mod:16",
-   "via": "the same replace line 16 in each of the 19 Go test plugins"
+   "declared_in": "plugins/testdata/test-streams/go.mod:16",
+   "via": "local replace"
   },
   {
    "from": "test-subsonicapi-plugin",
    "to": "github.com/navidrome/navidrome/plugins/pdk/go",
    "kind": "project-reference",
-   "declared_in": "plugins/testdata/test-scrobbler/go.mod:16",
-   "via": "the same replace line 16 in each of the 19 Go test plugins"
+   "declared_in": "plugins/testdata/test-subsonicapi-plugin/go.mod:16",
+   "via": "local replace"
   },
   {
    "from": "test-taskqueue",
    "to": "github.com/navidrome/navidrome/plugins/pdk/go",
    "kind": "project-reference",
-   "declared_in": "plugins/testdata/test-scrobbler/go.mod:16",
-   "via": "the same replace line 16 in each of the 19 Go test plugins"
+   "declared_in": "plugins/testdata/test-taskqueue/go.mod:16",
+   "via": "local replace"
   },
   {
    "from": "test-users",
    "to": "github.com/navidrome/navidrome/plugins/pdk/go",
    "kind": "project-reference",
-   "declared_in": "plugins/testdata/test-scrobbler/go.mod:16",
-   "via": "the same replace line 16 in each of the 19 Go test plugins"
+   "declared_in": "plugins/testdata/test-users/go.mod:16",
+   "via": "local replace"
   },
   {
    "from": "test-websocket",
    "to": "github.com/navidrome/navidrome/plugins/pdk/go",
    "kind": "project-reference",
-   "declared_in": "plugins/testdata/test-scrobbler/go.mod:16",
-   "via": "the same replace line 16 in each of the 19 Go test plugins"
+   "declared_in": "plugins/testdata/test-websocket/go.mod:16",
+   "via": "local replace"
   },
   {
    "from": "discord-rich-presence-rs",
@@ -1322,141 +1381,253 @@
    "from": ".",
    "to": "test-streams-rs",
    "kind": "tests",
-   "at": "plugins/testdata_builder_test.go:77",
-   "via": "the plugin test suite compiles every test plugin to WebAssembly with go build (and cargo for test-streams-rs)"
+   "at": "plugins/stream_integration_test.go:190",
+   "via": "the stream integration test compiles the crate to WebAssembly with cargo build"
   },
   {
    "from": ".",
    "to": "partial-metadata-agent",
    "kind": "tests",
    "at": "plugins/testdata_builder_test.go:77",
-   "via": "the plugin test suite compiles every test plugin to WebAssembly with go build (and cargo for test-streams-rs)"
+   "via": "the plugin test suite compiles every Go test plugin to WebAssembly with go build"
   },
   {
    "from": ".",
    "to": "test-artwork",
    "kind": "tests",
    "at": "plugins/testdata_builder_test.go:77",
-   "via": "the plugin test suite compiles every test plugin to WebAssembly with go build (and cargo for test-streams-rs)"
+   "via": "the plugin test suite compiles every Go test plugin to WebAssembly with go build"
   },
   {
    "from": ".",
    "to": "test-cache-plugin",
    "kind": "tests",
    "at": "plugins/testdata_builder_test.go:77",
-   "via": "the plugin test suite compiles every test plugin to WebAssembly with go build (and cargo for test-streams-rs)"
+   "via": "the plugin test suite compiles every Go test plugin to WebAssembly with go build"
   },
   {
    "from": ".",
    "to": "test-config",
    "kind": "tests",
    "at": "plugins/testdata_builder_test.go:77",
-   "via": "the plugin test suite compiles every test plugin to WebAssembly with go build (and cargo for test-streams-rs)"
+   "via": "the plugin test suite compiles every Go test plugin to WebAssembly with go build"
   },
   {
    "from": ".",
    "to": "test-kvstore",
    "kind": "tests",
    "at": "plugins/testdata_builder_test.go:77",
-   "via": "the plugin test suite compiles every test plugin to WebAssembly with go build (and cargo for test-streams-rs)"
+   "via": "the plugin test suite compiles every Go test plugin to WebAssembly with go build"
   },
   {
    "from": ".",
    "to": "test-library",
    "kind": "tests",
    "at": "plugins/testdata_builder_test.go:77",
-   "via": "the plugin test suite compiles every test plugin to WebAssembly with go build (and cargo for test-streams-rs)"
+   "via": "the plugin test suite compiles every Go test plugin to WebAssembly with go build"
   },
   {
    "from": ".",
    "to": "test-lyrics",
    "kind": "tests",
    "at": "plugins/testdata_builder_test.go:77",
-   "via": "the plugin test suite compiles every test plugin to WebAssembly with go build (and cargo for test-streams-rs)"
+   "via": "the plugin test suite compiles every Go test plugin to WebAssembly with go build"
   },
   {
    "from": ".",
    "to": "test-matcher",
    "kind": "tests",
    "at": "plugins/testdata_builder_test.go:77",
-   "via": "the plugin test suite compiles every test plugin to WebAssembly with go build (and cargo for test-streams-rs)"
+   "via": "the plugin test suite compiles every Go test plugin to WebAssembly with go build"
   },
   {
    "from": ".",
    "to": "test-metadata-agent",
    "kind": "tests",
    "at": "plugins/testdata_builder_test.go:77",
-   "via": "the plugin test suite compiles every test plugin to WebAssembly with go build (and cargo for test-streams-rs)"
+   "via": "the plugin test suite compiles every Go test plugin to WebAssembly with go build"
   },
   {
    "from": ".",
    "to": "test-scheduler",
    "kind": "tests",
    "at": "plugins/testdata_builder_test.go:77",
-   "via": "the plugin test suite compiles every test plugin to WebAssembly with go build (and cargo for test-streams-rs)"
+   "via": "the plugin test suite compiles every Go test plugin to WebAssembly with go build"
   },
   {
    "from": ".",
    "to": "test-scrobble-retriever",
    "kind": "tests",
    "at": "plugins/testdata_builder_test.go:77",
-   "via": "the plugin test suite compiles every test plugin to WebAssembly with go build (and cargo for test-streams-rs)"
+   "via": "the plugin test suite compiles every Go test plugin to WebAssembly with go build"
   },
   {
    "from": ".",
    "to": "test-scrobbler",
    "kind": "tests",
    "at": "plugins/testdata_builder_test.go:77",
-   "via": "the plugin test suite compiles every test plugin to WebAssembly with go build (and cargo for test-streams-rs)"
+   "via": "the plugin test suite compiles every Go test plugin to WebAssembly with go build"
   },
   {
    "from": ".",
    "to": "test-sonic-similarity",
    "kind": "tests",
    "at": "plugins/testdata_builder_test.go:77",
-   "via": "the plugin test suite compiles every test plugin to WebAssembly with go build (and cargo for test-streams-rs)"
+   "via": "the plugin test suite compiles every Go test plugin to WebAssembly with go build"
   },
   {
    "from": ".",
    "to": "test-storage-plugin",
    "kind": "tests",
    "at": "plugins/testdata_builder_test.go:77",
-   "via": "the plugin test suite compiles every test plugin to WebAssembly with go build (and cargo for test-streams-rs)"
+   "via": "the plugin test suite compiles every Go test plugin to WebAssembly with go build"
   },
   {
    "from": ".",
    "to": "test-streams",
    "kind": "tests",
    "at": "plugins/testdata_builder_test.go:77",
-   "via": "the plugin test suite compiles every test plugin to WebAssembly with go build (and cargo for test-streams-rs)"
+   "via": "the plugin test suite compiles every Go test plugin to WebAssembly with go build"
   },
   {
    "from": ".",
    "to": "test-subsonicapi-plugin",
    "kind": "tests",
    "at": "plugins/testdata_builder_test.go:77",
-   "via": "the plugin test suite compiles every test plugin to WebAssembly with go build (and cargo for test-streams-rs)"
+   "via": "the plugin test suite compiles every Go test plugin to WebAssembly with go build"
   },
   {
    "from": ".",
    "to": "test-taskqueue",
    "kind": "tests",
    "at": "plugins/testdata_builder_test.go:77",
-   "via": "the plugin test suite compiles every test plugin to WebAssembly with go build (and cargo for test-streams-rs)"
+   "via": "the plugin test suite compiles every Go test plugin to WebAssembly with go build"
   },
   {
    "from": ".",
    "to": "test-users",
    "kind": "tests",
    "at": "plugins/testdata_builder_test.go:77",
-   "via": "the plugin test suite compiles every test plugin to WebAssembly with go build (and cargo for test-streams-rs)"
+   "via": "the plugin test suite compiles every Go test plugin to WebAssembly with go build"
   },
   {
    "from": ".",
    "to": "test-websocket",
    "kind": "tests",
    "at": "plugins/testdata_builder_test.go:77",
-   "via": "the plugin test suite compiles every test plugin to WebAssembly with go build (and cargo for test-streams-rs)"
+   "via": "the plugin test suite compiles every Go test plugin to WebAssembly with go build"
+  },
+  {
+   "from": "ui",
+   "to": ".",
+   "kind": "http",
+   "at": "ui/src/dataProvider/wrapperDataProvider.js:5",
+   "via": "the web interface calls the native API, the Subsonic API and the login routes of the server that embeds it"
+  },
+  {
+   "from": "github.com/navidrome/navidrome/plugins/cmd/ndpgen",
+   "to": "github.com/navidrome/navidrome/plugins/pdk/go",
+   "kind": "codegen",
+   "at": "Makefile:158",
+   "via": "make gen writes the Go host clients, shared types and capability wrappers"
+  },
+  {
+   "from": "github.com/navidrome/navidrome/plugins/cmd/ndpgen",
+   "to": "nd-pdk-host",
+   "kind": "codegen",
+   "at": "Makefile:158",
+   "via": "make gen writes the Rust host function clients"
+  },
+  {
+   "from": "github.com/navidrome/navidrome/plugins/cmd/ndpgen",
+   "to": "nd-pdk-types",
+   "kind": "codegen",
+   "at": "Makefile:156",
+   "via": "make gen writes the shared Rust types"
+  },
+  {
+   "from": "github.com/navidrome/navidrome/plugins/cmd/ndpgen",
+   "to": "nd-pdk-capabilities",
+   "kind": "codegen",
+   "at": "Makefile:159",
+   "via": "make gen writes the Rust capability wrappers"
+  },
+  {
+   "from": "github.com/navidrome/navidrome/plugins/cmd/ndpgen",
+   "to": ".",
+   "kind": "codegen",
+   "at": "Makefile:157",
+   "via": "make gen writes the host function wrappers of plugins/host and the capability schemas"
+  },
+  {
+   "from": "github.com/navidrome/navidrome/plugins/cmd/ndpgen",
+   "to": "test-streams",
+   "kind": "codegen",
+   "at": "plugins/internal/streamtest/generate.sh:9",
+   "via": "generate.sh writes its Go stream host client"
+  },
+  {
+   "from": "github.com/navidrome/navidrome/plugins/cmd/ndpgen",
+   "to": "test-streams-rs",
+   "kind": "codegen",
+   "at": "plugins/internal/streamtest/generate.sh:10",
+   "via": "generate.sh writes src/streamtest.rs"
+  },
+  {
+   "from": "github.com/navidrome/navidrome/plugins/cmd/ndpgen",
+   "to": "github.com/navidrome/navidrome/plugins/pdk/go",
+   "kind": "tests",
+   "at": "plugins/cmd/ndpgen/integration_test.go:384",
+   "via": "the integration test copies the stream package of the PDK to compile the generated client"
+  },
+  {
+   "from": ".",
+   "to": "github.com/navidrome/navidrome/tools/ctxvariant",
+   "kind": "config",
+   "at": ".custom-gcl.yml:6",
+   "via": "analyzer compiled into the custom golangci-lint that make lint and CI run on the server"
+  },
+  {
+   "from": ".",
+   "to": "github.com/navidrome/navidrome/tools/sqltext",
+   "kind": "config",
+   "at": ".custom-gcl.yml:8",
+   "via": "analyzer compiled into the custom golangci-lint that make lint and CI run on the server"
+  },
+  {
+   "from": "github.com/navidrome/navidrome/plugins/pdk/go",
+   "to": ".",
+   "kind": "ipc",
+   "at": "plugins/pdk/go/host/nd_host_scheduler.go:19",
+   "via": "WebAssembly imports of extism:host/user, provided by the plugin host of the server"
+  },
+  {
+   "from": "nd-pdk-host",
+   "to": ".",
+   "kind": "ipc",
+   "at": "plugins/pdk/rust/nd-pdk-host/src/nd_host_scheduler.rs:56",
+   "via": "WebAssembly imports of extism:host/user, provided by the plugin host of the server"
+  },
+  {
+   "from": "plugins/examples/coverartarchive-py",
+   "to": ".",
+   "kind": "ipc",
+   "at": "plugins/examples/coverartarchive-py/plugin/__init__.py:14",
+   "via": "extism:host/user import of the HTTP host service"
+  },
+  {
+   "from": "plugins/examples/nowplaying-py",
+   "to": ".",
+   "kind": "ipc",
+   "at": "plugins/examples/nowplaying-py/plugin/__init__.py:28",
+   "via": "extism:host/user imports of the Scheduler and Subsonic API host services"
+  },
+  {
+   "from": "release/wix",
+   "to": ".",
+   "kind": "build-dependency",
+   "at": "release/wix/build_msi.sh:33",
+   "via": "build_msi.sh packs the Windows binary of the server into the MSI installer"
   }
  ],
  "externals": [
@@ -1470,7 +1641,9 @@
    ],
    "used_by": [
     "db/db.go::Db",
-    "plugins/host_kvstore.go:65"
+    "db/backup.go:39",
+    "plugins/host_kvstore.go:65",
+    "plugins/host_taskqueue.go:94"
    ]
   },
   {
@@ -1481,7 +1654,10 @@
     ".devcontainer/Dockerfile:14"
    ],
    "used_by": [
-    "core/ffmpeg/ffmpeg.go:160"
+    "core/ffmpeg/ffmpeg.go:160",
+    "core/ffmpeg/ffmpeg.go:328",
+    "core/ffmpeg/ffmpeg.go:364",
+    "core/ffmpeg/ffmpeg.go:652"
    ]
   },
   {
@@ -1491,7 +1667,9 @@
     "Dockerfile:190"
    ],
    "used_by": [
-    "core/playback/mpv/mpv.go:48"
+    "core/playback/mpv/mpv.go:48",
+    "core/playback/mpv/mpv.go:117",
+    "core/playback/mpv/track.go:56"
    ]
   },
   {
@@ -1503,7 +1681,8 @@
    "used_by": [
     "adapters/lastfm/client.go:232",
     "adapters/lastfm/auth_router.go:133",
-    "ui/src/personal/LastfmScrobbleToggle.jsx:110"
+    "ui/src/personal/LastfmScrobbleToggle.jsx:110",
+    "adapters/lastfm/agent.go:261"
    ]
   },
   {
@@ -1511,20 +1690,27 @@
    "type": "servizio o API",
    "declared_in": [
     "consts/consts.go:113",
-    "adapters/listenbrainz/agent.go:34"
+    "adapters/listenbrainz/agent.go:34",
+    "adapters/listenbrainz/client.go:22"
    ],
    "used_by": [
-    "adapters/listenbrainz/client.go:181"
+    "adapters/listenbrainz/client.go:181",
+    "adapters/listenbrainz/client.go:222",
+    "adapters/listenbrainz/client.go:325",
+    "adapters/listenbrainz/client.go:364"
    ]
   },
   {
    "name": "Deezer API",
    "type": "servizio o API",
    "declared_in": [
-    "adapters/deezer/client.go:20"
+    "adapters/deezer/client.go:20",
+    "adapters/deezer/client.go:148"
    ],
    "used_by": [
-    "adapters/deezer/client.go:77"
+    "adapters/deezer/client.go:77",
+    "adapters/deezer/client.go:187",
+    "adapters/deezer/client_auth.go:52"
    ]
   },
   {
@@ -1545,7 +1731,8 @@
     "ui/package.json:45"
    ],
    "used_by": [
-    "ui/src/App.jsx:57"
+    "ui/src/App.jsx:57",
+    "ui/src/audioplayer/Player.jsx:308"
    ]
   },
   {
@@ -1555,29 +1742,8 @@
     "go.mod:47"
    ],
    "used_by": [
-    "core/metrics/prometheus.go:17",
+    "core/metrics/prometheus.go:102",
     "cmd/root.go:147"
-   ]
-  },
-  {
-   "registry": "extism",
-   "type": "altro",
-   "declared_in": [
-    "go.mod:19"
-   ],
-   "used_by": [
-    "plugins/manager_loader.go:402"
-   ]
-  },
-  {
-   "registry": "wazero",
-   "type": "altro",
-   "declared_in": [
-    "go.mod:56"
-   ],
-   "used_by": [
-    "plugins/manager.go:176",
-    "plugins/manager_loader.go:393"
    ]
   },
   {
@@ -1598,7 +1764,8 @@
     "server/backgrounds/handler.go:24"
    ],
    "used_by": [
-    "server/backgrounds/handler.go:59"
+    "server/backgrounds/handler.go:84",
+    "server/backgrounds/handler.go:117"
    ]
   },
   {
@@ -1610,7 +1777,10 @@
    ],
    "used_by": [
     ".github/workflows/update-translations.sh:15",
-    ".github/workflows/push-translations.sh:15"
+    ".github/workflows/push-translations.sh:15",
+    ".github/workflows/update-translations.sh:41",
+    ".github/workflows/push-translations.sh:37",
+    ".github/workflows/push-translations.sh:71"
    ]
   },
   {
@@ -1627,21 +1797,129 @@
    "registry": "docker-hub",
    "type": "altro",
    "declared_in": [
-    ".github/workflows/pipeline.yml:526"
+    ".github/workflows/pipeline.yml:526",
+    "contrib/docker-compose/docker-compose.yml:10"
    ],
    "used_by": [
-    ".github/workflows/pipeline.yml:556"
+    ".github/workflows/pipeline.yml:471",
+    ".github/workflows/pipeline.yml:566"
    ]
   },
   {
    "registry": "github",
    "type": "servizio o API",
    "declared_in": [
-    ".github/workflows/pipeline.yml:490",
     ".github/workflows/pipeline.yml:645"
    ],
    "used_by": [
-    ".github/workflows/pipeline.yml:650"
+    ".github/workflows/pipeline.yml:648",
+    ".github/workflows/pipeline.yml:291",
+    "release/wix/build_msi.sh:44"
+   ]
+  },
+  {
+   "name": "GitHub Container Registry",
+   "type": "servizio o API",
+   "declared_in": [
+    ".github/workflows/pipeline.yml:499",
+    "contrib/k8s/manifest.yml:40"
+   ],
+   "used_by": [
+    ".github/workflows/pipeline.yml:472",
+    ".github/workflows/pipeline.yml:519"
+   ]
+  },
+  {
+   "registry": "discord",
+   "type": "servizio o API",
+   "declared_in": [
+    "plugins/examples/discord-rich-presence-rs/src/rpc.rs:379"
+   ],
+   "used_by": [
+    "plugins/examples/discord-rich-presence-rs/src/rpc.rs:379",
+    "plugins/examples/discord-rich-presence-rs/src/rpc.rs:205",
+    "plugins/examples/discord-rich-presence-rs/src/rpc.rs:499"
+   ]
+  },
+  {
+   "registry": "coinbase",
+   "type": "servizio o API",
+   "declared_in": [
+    "plugins/examples/crypto-ticker/main.go:21"
+   ],
+   "used_by": [
+    "plugins/examples/crypto-ticker/main.go:151"
+   ]
+  },
+  {
+   "name": "Wikidata",
+   "type": "servizio o API",
+   "declared_in": [
+    "plugins/examples/wikimedia/main.go:38"
+   ],
+   "used_by": [
+    "plugins/examples/wikimedia/main.go:83"
+   ]
+  },
+  {
+   "name": "DBpedia",
+   "type": "servizio o API",
+   "declared_in": [
+    "plugins/examples/wikimedia/main.go:39"
+   ],
+   "used_by": [
+    "plugins/examples/wikimedia/main.go:83"
+   ]
+  },
+  {
+   "registry": "wikipedia",
+   "type": "servizio o API",
+   "declared_in": [
+    "plugins/examples/wikimedia/main.go:40"
+   ],
+   "used_by": [
+    "plugins/examples/wikimedia/main.go:115"
+   ]
+  },
+  {
+   "name": "Cover Art Archive",
+   "type": "servizio o API",
+   "declared_in": [
+    "plugins/examples/coverartarchive-py/plugin/__init__.py:39"
+   ],
+   "used_by": [
+    "plugins/examples/coverartarchive-py/plugin/__init__.py:21"
+   ]
+  },
+  {
+   "name": "Navidrome demo server",
+   "type": "servizio o API",
+   "declared_in": [
+    "Makefile:265"
+   ],
+   "used_by": [
+    "Makefile:265"
+   ]
+  },
+  {
+   "registry": "caddy",
+   "type": "gateway",
+   "declared_in": [
+    "contrib/docker-compose/docker-compose-caddy.yml:11"
+   ],
+   "used_by": [
+    "contrib/docker-compose/Caddyfile:2"
+   ]
+  },
+  {
+   "registry": "traefik",
+   "type": "gateway",
+   "declared_in": [
+    "contrib/docker-compose/docker-compose-traefik.yml:11",
+    "contrib/k8s/manifest.yml:95"
+   ],
+   "used_by": [
+    "contrib/docker-compose/docker-compose-traefik.yml:51"
    ]
   }
  ],
@@ -1661,6 +1939,11 @@
     "module": "github.com/navidrome/navidrome/plugins/cmd/ndpgen",
     "symbol": "plugins/cmd/ndpgen/main.go",
     "how": "code generator run by make gen"
+   },
+   {
+    "module": "github.com/navidrome/navidrome",
+    "symbol": "cmd/scan.go",
+    "how": "navidrome scan --subprocess, the child process that scanner/external.go:71 starts for a scan"
    }
   ],
   "scheduled": [
@@ -1690,14 +1973,84 @@
     "what": "requeue entities missing artwork",
     "symbol": "cmd/root.go::scheduleArtworkHousekeeping",
     "at": "cmd/root.go:415",
-    "every": "consts.ArtworkEnqueueMissingSchedule"
+    "every": "@every 1h (consts.ArtworkEnqueueMissingSchedule)"
    },
    {
     "module": "github.com/navidrome/navidrome",
     "what": "prune the artwork store",
     "symbol": "cmd/root.go::scheduleArtworkHousekeeping",
     "at": "cmd/root.go:421",
-    "every": "consts.ArtworkPruneSchedule"
+    "every": "@daily (consts.ArtworkPruneSchedule)"
+   },
+   {
+    "module": "github.com/navidrome/navidrome",
+    "what": "send the anonymous usage report",
+    "symbol": "core/metrics/insights.go::Run",
+    "at": "core/metrics/insights.go:83",
+    "every": "consts.InsightsUpdateInterval (24h), after DevInsightsInitialDelay"
+   },
+   {
+    "module": "github.com/navidrome/navidrome",
+    "what": "drain the artwork queue",
+    "symbol": "core/artwork/worker.go::runPool",
+    "at": "core/artwork/worker.go:114",
+    "every": "workerPollInterval (5s), or when woken"
+   },
+   {
+    "module": "github.com/navidrome/navidrome",
+    "what": "send the buffered scrobbles again",
+    "symbol": "core/scrobbler/buffered_scrobbler.go::run",
+    "at": "core/scrobbler/buffered_scrobbler.go:125",
+    "every": "when a play is queued, then with an increasing delay after a failure"
+   },
+   {
+    "module": "github.com/navidrome/navidrome",
+    "what": "recurring schedules asked by plugins",
+    "symbol": "plugins/host_scheduler.go::ScheduleRecurring",
+    "at": "plugins/host_scheduler.go:112",
+    "every": "cron expression given by the plugin"
+   },
+   {
+    "module": "github.com/navidrome/navidrome",
+    "what": "poll the task queues of plugins",
+    "symbol": "plugins/host_taskqueue.go::worker",
+    "at": "plugins/host_taskqueue.go:376",
+    "every": "pollInterval (5s)"
+   },
+   {
+    "module": "github.com/navidrome/navidrome",
+    "what": "remove the finished tasks of plugins",
+    "symbol": "plugins/host_taskqueue.go::cleanupLoop",
+    "at": "plugins/host_taskqueue.go:548",
+    "every": "taskCleanupInterval (5m)"
+   },
+   {
+    "module": "github.com/navidrome/navidrome",
+    "what": "remove the expired keys of plugins",
+    "symbol": "plugins/host_kvstore.go::cleanupLoop",
+    "at": "plugins/host_kvstore.go:343",
+    "every": "cleanupInterval (1h)"
+   },
+   {
+    "module": "github.com/navidrome/navidrome",
+    "what": "keepalive event to the connected web clients",
+    "symbol": "server/events/sse.go::listen",
+    "at": "server/events/sse.go:215",
+    "every": "keepAliveFrequency (15s)"
+   },
+   {
+    "module": "github.com/navidrome/navidrome",
+    "what": "GitHub Actions workflow that closes stale issues",
+    "symbol": ".github/workflows/stale.yml",
+    "at": ".github/workflows/stale.yml:5",
+    "every": "30 1 * * *"
+   },
+   {
+    "module": "github.com/navidrome/navidrome",
+    "what": "GitHub Actions workflow that imports the POEditor translations",
+    "symbol": ".github/workflows/update-translations.yml",
+    "at": ".github/workflows/update-translations.yml:5",
+    "every": "0 10 * * *"
    }
   ],
   "test": [
@@ -1730,6 +2083,46 @@
     "module": "ui",
     "at": "ui/src/album/AlbumActions.test.jsx",
     "runner": "vitest"
+   },
+   {
+    "module": "github.com/navidrome/navidrome",
+    "at": "server/subsonic/e2e/e2e_suite_test.go:50",
+    "runner": "ginkgo"
+   },
+   {
+    "module": "github.com/navidrome/navidrome",
+    "at": "server/jellyfin/e2e/e2e_suite_test.go:72",
+    "runner": "ginkgo"
+   },
+   {
+    "module": "github.com/navidrome/navidrome",
+    "at": "persistence/e2e/e2e_suite_test.go:32",
+    "runner": "ginkgo"
+   },
+   {
+    "module": "github.com/navidrome/navidrome",
+    "at": "core/artwork/e2e/e2e_suite_test.go:30",
+    "runner": "ginkgo"
+   },
+   {
+    "module": "github.com/navidrome/navidrome/tools/ctxvariant",
+    "at": "tools/ctxvariant/ctxvariant_test.go:11",
+    "runner": "go test"
+   },
+   {
+    "module": "github.com/navidrome/navidrome/tools/sqltext",
+    "at": "tools/sqltext/sqltext_test.go:11",
+    "runner": "go test"
+   },
+   {
+    "module": "github.com/navidrome/navidrome/plugins/pdk/go",
+    "at": "plugins/pdk/go/host/mock_nil_returns_test.go:13",
+    "runner": "go test"
+   },
+   {
+    "module": "github.com/navidrome/navidrome/plugins/pdk/go",
+    "at": "plugins/pdk/go/pdk/example_test.go:39",
+    "runner": "go test"
    }
   ],
   "route": [
@@ -1760,10 +2153,26 @@
    {
     "module": "github.com/navidrome/navidrome",
     "method": "GET",
-    "path": "/app/*",
+    "path": "/app/",
     "literal": "Index(s.ds, ui.BuildAssets())",
     "handler": "server/serve_index.go::Index",
     "at": "server/server.go:241"
+   },
+   {
+    "module": "github.com/navidrome/navidrome",
+    "method": "*",
+    "path": "/app/*",
+    "literal": "\"/*\"",
+    "handler": "server/server.go::frontendAssetsHandler",
+    "at": "server/server.go:242"
+   },
+   {
+    "module": "github.com/navidrome/navidrome",
+    "method": "*",
+    "path": "/robots.txt",
+    "literal": "robotsTXT(",
+    "handler": "server/middlewares.go::robotsTXT",
+    "at": "server/server.go:181"
    },
    {
     "module": "github.com/navidrome/navidrome",
@@ -4243,6 +4652,132 @@
    "path": "/(auth|api|rest|backgrounds)/*",
    "handler": "server/server.go",
    "note": "development proxy from Vite on PORT to the Go server on PORT+100"
+  },
+  {
+   "caller": "ui/src/dataProvider/wrapperDataProvider.js:245",
+   "module": "ui",
+   "method": "POST",
+   "path": "/api/artist/{id}/image",
+   "handler": "server/nativeapi/artists.go::uploadArtistImage"
+  },
+  {
+   "caller": "ui/src/dataProvider/wrapperDataProvider.js:252",
+   "module": "ui",
+   "method": "DELETE",
+   "path": "/api/artist/{id}/image",
+   "handler": "server/nativeapi/artists.go::deleteArtistImage"
+  },
+  {
+   "caller": "ui/src/dataProvider/wrapperDataProvider.js:245",
+   "module": "ui",
+   "method": "POST",
+   "path": "/api/playlist/{id}/image",
+   "handler": "server/nativeapi/playlists.go::uploadPlaylistImage"
+  },
+  {
+   "caller": "ui/src/dataProvider/wrapperDataProvider.js:252",
+   "module": "ui",
+   "method": "DELETE",
+   "path": "/api/playlist/{id}/image",
+   "handler": "server/nativeapi/playlists.go::deletePlaylistImage"
+  },
+  {
+   "caller": "ui/src/dataProvider/wrapperDataProvider.js:245",
+   "module": "ui",
+   "method": "POST",
+   "path": "/api/radio/{id}/image",
+   "handler": "server/nativeapi/radios.go::uploadRadioImage"
+  },
+  {
+   "caller": "ui/src/dataProvider/wrapperDataProvider.js:252",
+   "module": "ui",
+   "method": "DELETE",
+   "path": "/api/radio/{id}/image",
+   "handler": "server/nativeapi/radios.go::deleteRadioImage"
+  },
+  {
+   "caller": "ui/src/dataProvider/wrapperDataProvider.js:94",
+   "module": "ui",
+   "method": "DELETE",
+   "path": "/api/playlist/{playlistId}/tracks",
+   "handler": "server/nativeapi/playlists.go::deleteFromPlaylist"
+  },
+  {
+   "caller": "ui/src/dataProvider/wrapperDataProvider.js:94",
+   "module": "ui",
+   "method": "DELETE",
+   "path": "/api/missing",
+   "handler": "server/nativeapi/missing.go::deleteMissingFiles"
+  },
+  {
+   "caller": "ui/src/audioplayer/Player.jsx:362",
+   "module": "ui",
+   "method": "GET",
+   "path": "/api/keepalive/*",
+   "handler": "server/nativeapi/native_api.go::addKeepAliveRoute"
+  },
+  {
+   "caller": "ui/src/dialogs/AboutDialog.jsx:437",
+   "module": "ui",
+   "method": "GET",
+   "path": "/api/insights/*",
+   "handler": "server/nativeapi/native_api.go::addInsightsRoute"
+  },
+  {
+   "caller": "ui/src/dialogs/AboutDialog.jsx:444",
+   "module": "ui",
+   "method": "GET",
+   "path": "/api/config/*",
+   "handler": "server/nativeapi/config.go::getConfig"
+  },
+  {
+   "caller": "ui/src/i18n/provider.js:21",
+   "module": "ui",
+   "method": "GET",
+   "path": "/api/translation/{id}",
+   "handler": "server/nativeapi/translations.go::newTranslationRepository"
+  },
+  {
+   "caller": "ui/src/personal/LastfmScrobbleToggle.jsx:107",
+   "module": "ui",
+   "method": "GET",
+   "path": "/api/lastfm/link/callback",
+   "handler": "adapters/lastfm/auth_router.go::callback"
+  },
+  {
+   "caller": "ui/src/utils/urls.js:22",
+   "module": "ui",
+   "method": "GET",
+   "path": "/share/{id}",
+   "handler": "server/public/handle_shares.go::handleShares"
+  },
+  {
+   "caller": "ui/src/utils/urls.js:29",
+   "module": "ui",
+   "method": "GET",
+   "path": "/share/s/{id}",
+   "handler": "server/public/handle_streams.go::handleStream"
+  },
+  {
+   "caller": "ui/src/utils/urls.js:33",
+   "module": "ui",
+   "method": "GET",
+   "path": "/share/d/{id}",
+   "handler": "server/public/handle_downloads.go::handleDownloads"
+  },
+  {
+   "caller": "ui/src/utils/urls.js:39",
+   "module": "ui",
+   "method": "GET",
+   "path": "/share/img/{id}",
+   "handler": "server/public/handle_images.go::handleImages"
+  },
+  {
+   "caller": "ui/src/layout/Login.jsx:37",
+   "module": "ui",
+   "method": "GET",
+   "path": "/backgrounds/*",
+   "handler": "server/backgrounds/handler.go"
   }
  ],
  "external_calls": [
@@ -4300,6 +4835,186 @@
    "caller": ".github/workflows/push-translations.sh:15",
    "to": "POEditor",
    "what": "list of languages before pushing changed terms"
+  },
+  {
+   "caller": "db/backup.go:39",
+   "to": "sqlite",
+   "what": "opens a backup file as a SQLite database, to write or restore it"
+  },
+  {
+   "caller": "plugins/host_taskqueue.go:94",
+   "to": "sqlite",
+   "what": "opens a plugin's taskqueue.db"
+  },
+  {
+   "caller": "core/ffmpeg/ffmpeg.go:328",
+   "to": "ffmpeg",
+   "what": "runs ffmpeg -version to check it is installed"
+  },
+  {
+   "caller": "core/ffmpeg/ffmpeg.go:364",
+   "to": "ffmpeg",
+   "what": "spawns ffmpeg and streams its output"
+  },
+  {
+   "caller": "core/ffmpeg/ffmpeg.go:652",
+   "to": "ffmpeg",
+   "what": "lists the available encoders"
+  },
+  {
+   "caller": "core/playback/mpv/mpv.go:117",
+   "to": "mpv",
+   "what": "runs mpv --version to check it is installed"
+  },
+  {
+   "caller": "core/playback/mpv/track.go:56",
+   "to": "mpv",
+   "what": "opens the IPC socket that controls the running player"
+  },
+  {
+   "caller": "adapters/lastfm/agent.go:261",
+   "to": "lastfm",
+   "what": "reads the artist page of the Last.fm site to find an image"
+  },
+  {
+   "caller": "ui/src/personal/LastfmScrobbleToggle.jsx:110",
+   "to": "lastfm",
+   "what": "opens the Last.fm authorization page in a browser tab"
+  },
+  {
+   "caller": "adapters/listenbrainz/client.go:222",
+   "to": "listenbrainz",
+   "what": "unauthenticated GET request to the ListenBrainz API"
+  },
+  {
+   "caller": "adapters/listenbrainz/client.go:325",
+   "to": "listenbrainz",
+   "what": "similar artists from the ListenBrainz labs service"
+  },
+  {
+   "caller": "adapters/listenbrainz/client.go:364",
+   "to": "listenbrainz",
+   "what": "similar recordings from the ListenBrainz labs service"
+  },
+  {
+   "caller": "adapters/deezer/client.go:187",
+   "to": "Deezer API",
+   "what": "GraphQL request for the artist biography"
+  },
+  {
+   "caller": "adapters/deezer/client_auth.go:52",
+   "to": "Deezer API",
+   "what": "requests an anonymous session"
+  },
+  {
+   "caller": "server/auth.go:77",
+   "to": "gravatar",
+   "what": "puts the avatar address of the user in the login response; the browser downloads it"
+  },
+  {
+   "caller": "server/subsonic/media_retrieval.go:44",
+   "to": "gravatar",
+   "what": "redirects getAvatar to the avatar address"
+  },
+  {
+   "caller": "server/backgrounds/handler.go:84",
+   "to": "Navidrome background images",
+   "what": "downloads the chosen background image"
+  },
+  {
+   "caller": "server/backgrounds/handler.go:117",
+   "to": "Navidrome background images",
+   "what": "downloads the list of background images"
+  },
+  {
+   "caller": "ui/src/audioplayer/Player.jsx:308",
+   "to": "google.analytics",
+   "what": "sends a play event when a tracking id is configured"
+  },
+  {
+   "caller": ".github/workflows/push-translations.sh:37",
+   "to": "POEditor",
+   "what": "export of the current terms before the comparison"
+  },
+  {
+   "caller": ".github/workflows/push-translations.sh:71",
+   "to": "POEditor",
+   "what": "updates the changed terms of a language"
+  },
+  {
+   "caller": ".github/workflows/update-translations.sh:41",
+   "to": "POEditor",
+   "what": "list of the languages of the project"
+  },
+  {
+   "caller": ".github/workflows/pipeline.yml:566",
+   "to": "docker-hub",
+   "what": "publishes the multi-platform manifest"
+  },
+  {
+   "caller": ".github/workflows/pipeline.yml:519",
+   "to": "GitHub Container Registry",
+   "what": "publishes the multi-platform manifest"
+  },
+  {
+   "caller": ".github/workflows/pipeline.yml:648",
+   "to": "github",
+   "what": "GoReleaser publishes the GitHub release"
+  },
+  {
+   "caller": ".github/workflows/pipeline.yml:291",
+   "to": "github",
+   "what": "downloads the ffmpeg build used by the Go tests on Windows"
+  },
+  {
+   "caller": "release/wix/build_msi.sh:44",
+   "to": "github",
+   "what": "downloads the ffmpeg build bundled in the Windows installer"
+  },
+  {
+   "caller": "Makefile:265",
+   "to": "Navidrome demo server",
+   "what": "make get-music downloads sample albums"
+  },
+  {
+   "caller": "plugins/examples/discord-rich-presence-rs/src/rpc.rs:379",
+   "to": "discord",
+   "what": "asks the address of the Discord gateway, through the HTTP host service"
+  },
+  {
+   "caller": "plugins/examples/discord-rich-presence-rs/src/rpc.rs:205",
+   "to": "discord",
+   "what": "opens the gateway connection, through the WebSocket host service"
+  },
+  {
+   "caller": "plugins/examples/discord-rich-presence-rs/src/rpc.rs:499",
+   "to": "discord",
+   "what": "registers an external image for the presence"
+  },
+  {
+   "caller": "plugins/examples/crypto-ticker/main.go:151",
+   "to": "coinbase",
+   "what": "opens the ticker feed, through the WebSocket host service"
+  },
+  {
+   "caller": "plugins/examples/wikimedia/main.go:83",
+   "to": "Wikidata",
+   "what": "SPARQL query for the artist"
+  },
+  {
+   "caller": "plugins/examples/wikimedia/main.go:83",
+   "to": "DBpedia",
+   "what": "SPARQL query for the biography"
+  },
+  {
+   "caller": "plugins/examples/wikimedia/main.go:115",
+   "to": "wikipedia",
+   "what": "MediaWiki API request for the page text"
+  },
+  {
+   "caller": "plugins/examples/coverartarchive-py/plugin/__init__.py:21",
+   "to": "Cover Art Archive",
+   "what": "release images, through the HTTP host service"
   }
  ],
  "stores": {
@@ -4370,10 +5085,12 @@
     "persistence/folder_repository.go:83"
    ],
    "writes": [
-    "scanner/phase_1_folders.go:393"
+    "scanner/phase_1_folders.go:393",
+    "scanner/phase_1_folders.go:541"
    ],
    "reads": [
-    "persistence/folder_repository.go"
+    "scanner/phase_1_folders.go:68",
+    "core/artwork/folders_album.go:39"
    ]
   },
   "sqlite/annotation": {
@@ -4385,10 +5102,12 @@
    "writes": [
     "core/scrobbler/play_tracker.go:514",
     "server/subsonic/media_annotation.go::SetRating",
-    "server/subsonic/media_annotation.go::Star"
+    "server/subsonic/media_annotation.go::Star",
+    "server/jellyfin/annotations.go:91",
+    "server/jellyfin/annotations.go:98"
    ],
    "reads": [
-    "persistence/sql_annotations.go"
+    "persistence/sql_annotations.go::withAnnotation"
    ]
   },
   "sqlite/scrobble_buffer": {
@@ -4442,7 +5161,8 @@
     "core/share.go:115"
    ],
    "reads": [
-    "server/public/handle_shares.go:36"
+    "server/public/handle_shares.go:36",
+    "server/public/handle_streams.go:29"
    ]
   },
   "sqlite/player": {
@@ -4465,11 +5185,15 @@
     "persistence/radio_repository.go:23"
    ],
    "writes": [
-    "persistence/radio_repository.go:85",
-    "server/nativeapi/radios.go:51"
+    "server/nativeapi/radios.go:51",
+    "server/subsonic/radio.go:35",
+    "server/subsonic/radio.go:122",
+    "server/subsonic/radio.go:50"
    ],
    "reads": [
-    "server/nativeapi/radios.go:38"
+    "server/nativeapi/radios.go:38",
+    "server/subsonic/radio.go:59",
+    "server/jellyfin/livetv.go:21"
    ]
   },
   "sqlite/library": {
@@ -4479,7 +5203,10 @@
     "persistence/library_repository.go:40"
    ],
    "writes": [
-    "persistence/library_repository.go:94"
+    "server/initial_setup.go:20",
+    "scanner/scanner.go:230",
+    "scanner/scanner.go:351",
+    "core/library.go:260"
    ],
    "reads": [
     "scanner/scanner.go:83"
@@ -4492,10 +5219,12 @@
     "persistence/plugin_repository.go:20"
    ],
    "writes": [
-    "plugins/manager.go:367"
+    "plugins/manager.go:367",
+    "plugins/manager_loader.go:247"
    ],
    "reads": [
-    "persistence/plugin_repository.go"
+    "plugins/manager_loader.go:211",
+    "cmd/plugin.go:333"
    ]
   },
   "sqlite/property": {
@@ -4509,7 +5238,9 @@
     "server/initial_setup.go:33"
    ],
    "reads": [
-    "persistence/property_repository.go"
+    "core/auth/auth.go:50",
+    "cmd/root.go:213",
+    "scanner/controller.go:129"
    ]
   },
   "sqlite/api_grant": {
@@ -4519,10 +5250,13 @@
     "persistence/grant_repository.go:19"
    ],
    "writes": [
-    "core/apiauth/service.go:109"
+    "core/apiauth/service.go:109",
+    "core/apiauth/service.go:184",
+    "core/apiauth/service.go:201"
    ],
    "reads": [
-    "persistence/grant_repository.go"
+    "core/apiauth/service.go:116",
+    "core/apiauth/service.go:192"
    ]
   },
   "sqlite/artwork_queue": {
@@ -4532,23 +5266,13 @@
     "persistence/artwork_queue_repository.go:28"
    ],
    "writes": [
-    "core/artwork/worker.go::EnqueueMissingAll"
+    "core/artwork/worker.go::EnqueueMissingAll",
+    "scanner/scanner.go:305",
+    "core/artwork/housekeeping.go:169",
+    "core/artwork/artwork.go:345"
    ],
    "reads": [
     "core/artwork/worker.go:160"
-   ]
-  },
-  "sqlite/kvstore": {
-   "node_type": "filesystem",
-   "kind": "per-plugin SQLite file kvstore.db",
-   "declared_in": [
-    "plugins/host_kvstore.go:64"
-   ],
-   "writes": [
-    "plugins/host_kvstore.go"
-   ],
-   "reads": [
-    "plugins/host_kvstore.go"
    ]
   },
   "files/music": {
@@ -4558,7 +5282,11 @@
     "conf/configuration.go:985"
    ],
    "writes": [],
-   "reads": []
+   "reads": [
+    "scanner/walk_dir_tree.go:122",
+    "adapters/gotaglib/gotaglib.go:129",
+    "core/stream/media_streamer.go:91"
+   ]
   },
   "files/data": {
    "node_type": "filesystem",
@@ -4566,8 +5294,13 @@
    "declared_in": [
     "conf/configuration.go:394"
    ],
-   "writes": [],
-   "reads": []
+   "writes": [
+    "db/db.go:86",
+    "conf/configuration.go:402"
+   ],
+   "reads": [
+    "db/db.go:86"
+   ]
   },
   "files/data/cache": {
    "node_type": "filesystem",
@@ -4575,8 +5308,14 @@
    "declared_in": [
     "conf/configuration.go:381"
    ],
-   "writes": [],
-   "reads": []
+   "writes": [
+    "utils/cache/file_caches.go:319",
+    "plugins/manager.go:176"
+   ],
+   "reads": [
+    "core/stream/media_streamer.go:112",
+    "server/backgrounds/handler.go:59"
+   ]
   },
   "files/data/plugins": {
    "node_type": "filesystem",
@@ -4585,16 +5324,30 @@
     "conf/configuration.go:386"
    ],
    "writes": [],
-   "reads": []
+   "reads": [
+    "plugins/manager_sync.go:150",
+    "plugins/manager_sync.go:46",
+    "plugins/package.go:54"
+   ]
   },
   "files/data/plugins/kvstore.db": {
    "node_type": "filesystem",
-   "kind": "filesystem",
+   "kind": "per-plugin SQLite file kvstore.db",
    "declared_in": [
     "plugins/host_kvstore.go:64"
    ],
-   "writes": [],
-   "reads": []
+   "writes": [
+    "plugins/host_kvstore.go:167",
+    "plugins/host_kvstore.go:214",
+    "plugins/host_kvstore.go:287",
+    "plugins/host_kvstore.go:357"
+   ],
+   "reads": [
+    "plugins/host_kvstore.go:200",
+    "plugins/host_kvstore.go:226",
+    "plugins/host_kvstore.go:240",
+    "plugins/host_kvstore.go:314"
+   ]
   },
   "files/backup": {
    "node_type": "filesystem",
@@ -4602,8 +5355,404 @@
    "declared_in": [
     "db/backup.go:32"
    ],
-   "writes": [],
-   "reads": []
+   "writes": [
+    "db/backup.go:148"
+   ],
+   "reads": [
+    "db/backup.go:168"
+   ]
+  },
+  "sqlite/scrobbles": {
+   "node_type": "entità",
+   "kind": "SQLite table (goose migrations)",
+   "declared_in": [
+    "persistence/scrobble_repository.go:35"
+   ],
+   "writes": [
+    "core/scrobbler/play_tracker.go:529"
+   ],
+   "reads": [
+    "plugins/host_scrobbleretriever.go:44",
+    "plugins/host_scrobbleretriever.go:83",
+    "server/nativeapi/native_api.go:80"
+   ]
+  },
+  "sqlite/playqueue": {
+   "node_type": "entità",
+   "kind": "SQLite table (goose migrations)",
+   "declared_in": [
+    "persistence/playqueue_repository.go:23"
+   ],
+   "writes": [
+    "server/nativeapi/queue.go:160",
+    "server/nativeapi/queue.go:286",
+    "server/subsonic/bookmarks.go:145"
+   ],
+   "reads": [
+    "server/nativeapi/queue.go:64",
+    "server/nativeapi/queue.go:119",
+    "server/subsonic/bookmarks.go::GetPlayQueue"
+   ]
+  },
+  "sqlite/playlist_tracks": {
+   "node_type": "entità",
+   "kind": "SQLite table (goose migrations)",
+   "declared_in": [
+    "persistence/playlist_track_repository.go:49"
+   ],
+   "writes": [
+    "core/playlists/playlists.go:302",
+    "core/playlists/playlists.go:347",
+    "persistence/playlist_repository.go:289"
+   ],
+   "reads": [
+    "persistence/playlist_repository.go:160"
+   ]
+  },
+  "sqlite/transcoding": {
+   "node_type": "entità",
+   "kind": "SQLite table (goose migrations)",
+   "declared_in": [
+    "persistence/transcoding_repository.go:18"
+   ],
+   "writes": [
+    "server/nativeapi/native_api.go:77",
+    "db/migrations/20200706231659_add_default_transcodings.go:27"
+   ],
+   "reads": [
+    "core/players.go:90",
+    "core/stream/decider.go:317",
+    "core/stream/decider.go:332"
+   ]
+  },
+  "sqlite/tag": {
+   "node_type": "entità",
+   "kind": "SQLite table (goose migrations)",
+   "declared_in": [
+    "persistence/sql_tags.go:164"
+   ],
+   "writes": [
+    "scanner/phase_1_folders.go:399",
+    "scanner/scanner.go:335"
+   ],
+   "reads": [
+    "server/jellyfin/browsing.go:81",
+    "server/nativeapi/native_api.go:79"
+   ]
+  },
+  "sqlite/artwork": {
+   "node_type": "entità",
+   "kind": "SQLite table (goose migrations)",
+   "declared_in": [
+    "persistence/artwork_repository.go:26"
+   ],
+   "writes": [
+    "core/artwork/processor.go:200"
+   ],
+   "reads": [
+    "core/artwork/artwork.go:176"
+   ]
+  },
+  "sqlite/item_artwork": {
+   "node_type": "entità",
+   "kind": "SQLite table (goose migrations)",
+   "declared_in": [
+    "persistence/artwork_repository.go:14"
+   ],
+   "writes": [
+    "core/artwork/processor.go:215",
+    "core/artwork/worker.go:312",
+    "core/artwork/housekeeping.go:165"
+   ],
+   "reads": [
+    "core/artwork/artwork.go:122"
+   ]
+  },
+  "sqlite/bookmark": {
+   "node_type": "entità",
+   "kind": "SQLite table (goose migrations)",
+   "declared_in": [
+    "persistence/sql_bookmarks.go:16"
+   ],
+   "writes": [
+    "server/subsonic/bookmarks.go:59",
+    "server/subsonic/bookmarks.go:74"
+   ],
+   "reads": [
+    "server/subsonic/bookmarks.go:19"
+   ]
+  },
+  "sqlite/user_library": {
+   "node_type": "entità",
+   "kind": "SQLite table (goose migrations)",
+   "declared_in": [
+    "persistence/user_repository.go:492"
+   ],
+   "writes": [
+    "core/library.go:98",
+    "persistence/library_repository.go:141"
+   ],
+   "reads": [
+    "core/library.go:70",
+    "server/subsonic/library_scanning.go:56"
+   ]
+  },
+  "sqlite/library_artist": {
+   "node_type": "entità",
+   "kind": "SQLite table (goose migrations)",
+   "declared_in": [
+    "persistence/library_repository.go:192"
+   ],
+   "writes": [
+    "scanner/phase_1_folders.go:411",
+    "persistence/artist_repository.go:541"
+   ],
+   "reads": [
+    "persistence/artist_repository.go:190"
+   ]
+  },
+  "sqlite/library_tag": {
+   "node_type": "entità",
+   "kind": "SQLite table (goose migrations)",
+   "declared_in": [
+    "persistence/tag_repository.go:38"
+   ],
+   "writes": [
+    "scanner/phase_1_folders.go:399"
+   ],
+   "reads": [
+    "persistence/sql_tags.go:178"
+   ]
+  },
+  "sqlite/media_file_artists": {
+   "node_type": "entità",
+   "kind": "SQLite table (goose migrations)",
+   "declared_in": [
+    "persistence/sql_participations.go:113"
+   ],
+   "writes": [
+    "persistence/mediafile_repository.go:179"
+   ],
+   "reads": [
+    "persistence/artist_repository.go:494",
+    "persistence/criteria_sql.go:476"
+   ]
+  },
+  "sqlite/album_artists": {
+   "node_type": "entità",
+   "kind": "SQLite table (goose migrations)",
+   "declared_in": [
+    "persistence/sql_participations.go:113"
+   ],
+   "writes": [
+    "persistence/album_repository.go:213"
+   ],
+   "reads": [
+    "persistence/artist_repository.go:419",
+    "persistence/sql_tags.go:113"
+   ]
+  },
+  "sqlite/media_file_tags": {
+   "node_type": "entità",
+   "kind": "SQLite table (goose migrations)",
+   "declared_in": [
+    "db/migrations/20260811023338_add_item_genre_tag_indexes.sql:2"
+   ],
+   "writes": [
+    "persistence/mediafile_repository.go:182"
+   ],
+   "reads": [
+    "persistence/sql_tags.go:92"
+   ]
+  },
+  "sqlite/album_tags": {
+   "node_type": "entità",
+   "kind": "SQLite table (goose migrations)",
+   "declared_in": [
+    "db/migrations/20260811023338_add_item_genre_tag_indexes.sql:11"
+   ],
+   "writes": [
+    "persistence/album_repository.go:216"
+   ],
+   "reads": [
+    "persistence/sql_tags.go:93"
+   ]
+  },
+  "sqlite/media_file_fts": {
+   "node_type": "entità",
+   "kind": "SQLite FTS5 table filled by triggers",
+   "declared_in": [
+    "db/migrations/20260220173400_add_fts5_search.go:117"
+   ],
+   "writes": [
+    "db/migrations/20260220173400_add_fts5_search.go:193"
+   ],
+   "reads": [
+    "persistence/sql_search_fts.go:369"
+   ]
+  },
+  "sqlite/album_fts": {
+   "node_type": "entità",
+   "kind": "SQLite FTS5 table filled by triggers",
+   "declared_in": [
+    "db/migrations/20260220173400_add_fts5_search.go:130"
+   ],
+   "writes": [
+    "db/migrations/20260220173400_add_fts5_search.go:259"
+   ],
+   "reads": [
+    "persistence/sql_search_fts.go:369"
+   ]
+  },
+  "sqlite/artist_fts": {
+   "node_type": "entità",
+   "kind": "SQLite FTS5 table filled by triggers",
+   "declared_in": [
+    "db/migrations/20260220173400_add_fts5_search.go:142"
+   ],
+   "writes": [
+    "db/migrations/20260220173400_add_fts5_search.go:326"
+   ],
+   "reads": [
+    "persistence/sql_search_fts.go:369"
+   ]
+  },
+  "files/data/plugins/taskqueue.db": {
+   "node_type": "filesystem",
+   "kind": "per-plugin SQLite file taskqueue.db",
+   "declared_in": [
+    "plugins/host_taskqueue.go:93"
+   ],
+   "writes": [
+    "plugins/host_taskqueue.go:223",
+    "plugins/host_taskqueue.go:282"
+   ],
+   "reads": [
+    "plugins/host_taskqueue.go:298",
+    "plugins/host_taskqueue.go:404"
+   ]
+  },
+  "files/data/plugins/storage": {
+   "node_type": "filesystem",
+   "kind": "per-plugin folder of the Storage host service",
+   "declared_in": [
+    "plugins/host_storage.go:21"
+   ],
+   "writes": [
+    "plugins/host_storage.go::Create"
+   ],
+   "reads": [
+    "plugins/host_storage.go:45"
+   ]
+  },
+  "files/data/artwork": {
+   "node_type": "filesystem",
+   "kind": "filesystem",
+   "declared_in": [
+    "core/artwork/image_store.go:30"
+   ],
+   "writes": [
+    "core/artwork/image_store.go:104",
+    "core/artwork/uploader.go:71"
+   ],
+   "reads": [
+    "core/artwork/image_store.go:111"
+   ]
+  },
+  "localStorage/session": {
+   "node_type": "filesystem",
+   "kind": "browser localStorage: login token and user data",
+   "declared_in": [
+    "ui/src/authProvider.js:17"
+   ],
+   "writes": [
+    "ui/src/authProvider.js:17"
+   ],
+   "reads": [
+    "ui/src/authProvider.js:95"
+   ]
+  },
+  "localStorage/preferences": {
+   "node_type": "filesystem",
+   "kind": "browser localStorage: player queue, theme, selected library and settings (key state), language, date format, default view, replay gain and page size",
+   "declared_in": [
+    "ui/src/store/persistState.js:16"
+   ],
+   "writes": [
+    "ui/src/store/persistState.js:16",
+    "ui/src/personal/SelectLanguage.jsx:33",
+    "ui/src/i18n/provider.js:22",
+    "ui/src/personal/SelectDateFormat.jsx:18",
+    "ui/src/personal/SelectDefaultView.jsx:18",
+    "ui/src/reducers/replayGainReducer.js:28",
+    "ui/src/common/perPageStore.js:11"
+   ],
+   "reads": [
+    "ui/src/store/persistState.js:3",
+    "ui/src/dataProvider/wrapperDataProvider.js:16",
+    "ui/src/i18n/provider.js:8",
+    "ui/src/i18n/useDateLocale.js:4",
+    "ui/src/personal/defaultViews.js:20",
+    "ui/src/common/perPageStore.js:6"
+   ]
+  },
+  "localStorage/locale": {
+   "node_type": "entità",
+   "kind": "Browser localStorage entry accessed under a literal key.",
+   "declared_in": [
+    "ui/src/App.jsx:100"
+   ],
+   "writes": [
+    "ui/src/App.jsx:100",
+    "ui/src/personal/SelectLanguage.jsx:33"
+   ],
+   "reads": [
+    "ui/src/App.jsx:96",
+    "ui/src/App.jsx:192",
+    "ui/src/i18n/provider.js:8"
+   ]
+  },
+  "localStorage/name": {
+   "node_type": "entità",
+   "kind": "Browser localStorage entry accessed under a literal key.",
+   "declared_in": [
+    "ui/src/authProvider.js:19"
+   ],
+   "writes": [
+    "ui/src/authProvider.js:19",
+    "ui/src/authProvider.js:105"
+   ],
+   "reads": [
+    "ui/src/authProvider.js:96"
+   ]
+  },
+  "localStorage/avatar": {
+   "node_type": "entità",
+   "kind": "Browser localStorage entry accessed under a literal key.",
+   "declared_in": [
+    "ui/src/authProvider.js:21"
+   ],
+   "writes": [
+    "ui/src/authProvider.js:21",
+    "ui/src/authProvider.js:107"
+   ],
+   "reads": [
+    "ui/src/authProvider.js:97"
+   ]
+  },
+  "localStorage/translation": {
+   "node_type": "entità",
+   "kind": "Browser localStorage entry accessed under a literal key.",
+   "declared_in": [
+    "ui/src/i18n/provider.js:22"
+   ],
+   "writes": [
+    "ui/src/i18n/provider.js:22"
+   ],
+   "reads": [
+    "ui/src/i18n/provider.js:9",
+    "ui/src/i18n/provider.js:60"
+   ]
   }
  },
  "config": [
@@ -4644,7 +5793,8 @@
     ".devcontainer/devcontainer.json:60"
    ],
    "reads": [
-    "conf/configuration.go:1202"
+    "persistence/library_repository.go:161",
+    "cmd/svc.go:138"
    ]
   },
   {
@@ -4655,17 +5805,20 @@
     ".devcontainer/devcontainer.json:61"
    ],
    "reads": [
-    "conf/configuration.go:394"
+    "conf/configuration.go:394",
+    "db/db.go:83",
+    "core/artwork/image_store.go:30"
    ]
   },
   {
    "key": "CacheFolder",
    "declared_in": [
-    "conf/configuration.go:41"
+    "conf/configuration.go:986"
    ],
    "reads": [
     "conf/configuration.go:381",
-    "plugins/manager.go:120"
+    "plugins/manager.go:120",
+    "utils/cache/file_caches.go:309"
    ]
   },
   {
@@ -4771,7 +5924,8 @@
     "conf/configuration.go:1064"
    ],
    "reads": [
-    "server/auth.go:185"
+    "server/auth.go:205",
+    "server/auth.go:197"
    ]
   },
   {
@@ -4798,7 +5952,7 @@
    "key": "ListenBrainz.Enabled / ListenBrainz.BaseURL",
    "declared_in": [
     "conf/configuration.go:1105",
-    "consts/consts.go:113"
+    "conf/configuration.go:1106"
    ],
    "reads": [
     "cmd/root.go:134",
@@ -4862,6 +6016,2034 @@
     "ui/vite.config.js:30",
     "ui/vite.config.js:32"
    ]
+  },
+  {
+   "key": "LogLevel",
+   "declared_in": [
+    "conf/configuration.go:988"
+   ],
+   "reads": [
+    "plugins/manager.go:169"
+   ]
+  },
+  {
+   "key": "LogFile",
+   "declared_in": [
+    "conf/configuration.go:989"
+   ],
+   "reads": [
+    "cmd/svc.go:86",
+    "cmd/svc.go:140",
+    "cmd/svc.go:141"
+   ]
+  },
+  {
+   "key": "UnixSocketPerm",
+   "declared_in": [
+    "conf/configuration.go:992"
+   ],
+   "reads": [
+    "server/server.go:87"
+   ]
+  },
+  {
+   "key": "EnforceNonRootUser",
+   "declared_in": [
+    "conf/configuration.go:993"
+   ],
+   "reads": [
+    "conf/configuration.go:883"
+   ]
+  },
+  {
+   "key": "SessionTimeout",
+   "declared_in": [
+    "conf/configuration.go:994"
+   ],
+   "reads": [
+    "core/auth/auth.go:42",
+    "core/auth/auth.go:110"
+   ]
+  },
+  {
+   "key": "BaseURL",
+   "declared_in": [
+    "conf/configuration.go:995"
+   ],
+   "reads": [
+    "conf/configuration.go:461",
+    "conf/configuration.go:462"
+   ]
+  },
+  {
+   "key": "TLSCert",
+   "declared_in": [
+    "conf/configuration.go:996"
+   ],
+   "reads": [
+    "cmd/root.go:155"
+   ]
+  },
+  {
+   "key": "TLSKey",
+   "declared_in": [
+    "conf/configuration.go:997"
+   ],
+   "reads": [
+    "cmd/root.go:155"
+   ]
+  },
+  {
+   "key": "UIWelcomeMessage",
+   "declared_in": [
+    "conf/configuration.go:999"
+   ],
+   "reads": [
+    "server/serve_index.go:49"
+   ]
+  },
+  {
+   "key": "MaxSidebarPlaylists",
+   "declared_in": [
+    "conf/configuration.go:1000"
+   ],
+   "reads": [
+    "server/serve_index.go:50"
+   ]
+  },
+  {
+   "key": "EnableTranscodingConfig",
+   "declared_in": [
+    "conf/configuration.go:1001"
+   ],
+   "reads": [
+    "server/nativeapi/native_api.go:77",
+    "server/serve_index.go:51"
+   ]
+  },
+  {
+   "key": "TranscodingCacheSize",
+   "declared_in": [
+    "conf/configuration.go:1002"
+   ],
+   "reads": [
+    "core/stream/media_streamer.go:271"
+   ]
+  },
+  {
+   "key": "ImageCacheSize",
+   "declared_in": [
+    "conf/configuration.go:1003"
+   ],
+   "reads": [
+    "core/artwork/image_cache.go:29"
+   ]
+  },
+  {
+   "key": "AlbumPlayCountMode",
+   "declared_in": [
+    "conf/configuration.go:1004"
+   ],
+   "reads": [
+    "persistence/criteria_sql.go:143",
+    "persistence/sql_annotations.go:79"
+   ]
+  },
+  {
+   "key": "EnableArtworkPrecache",
+   "declared_in": [
+    "conf/configuration.go:1005"
+   ],
+   "reads": [
+    "core/artwork/worker.go:329"
+   ]
+  },
+  {
+   "key": "AutoImportPlaylists",
+   "declared_in": [
+    "conf/configuration.go:1006"
+   ],
+   "reads": [
+    "scanner/phase_4_playlists.go:48"
+   ]
+  },
+  {
+   "key": "DefaultPlaylistPublicVisibility",
+   "declared_in": [
+    "conf/configuration.go:1007"
+   ],
+   "reads": [
+    "core/playlists/import.go:255",
+    "core/playlists/parse_nsp.go:78"
+   ]
+  },
+  {
+   "key": "PlaylistsPath",
+   "declared_in": [
+    "conf/configuration.go:1008"
+   ],
+   "reads": [
+    "core/playlists/playlists.go:100",
+    "core/playlists/playlists.go:104"
+   ]
+  },
+  {
+   "key": "SmartPlaylistRefreshDelay",
+   "declared_in": [
+    "conf/configuration.go:1009"
+   ],
+   "reads": [
+    "model/criteria/criteria.go:26",
+    "model/playlist.go:62"
+   ]
+  },
+  {
+   "key": "EnableDownloads",
+   "declared_in": [
+    "conf/configuration.go:1010"
+   ],
+   "reads": [
+    "server/public/public.go:50",
+    "server/serve_index.go:52",
+    "server/subsonic/sharing.go:65"
+   ]
+  },
+  {
+   "key": "EnableExternalServices",
+   "declared_in": [
+    "conf/configuration.go:1011"
+   ],
+   "reads": [
+    "core/artwork/housekeeping.go:57",
+    "server/initial_setup.go:76",
+    "server/serve_index.go:80"
+   ]
+  },
+  {
+   "key": "EnableM3UExternalAlbumArt",
+   "declared_in": [
+    "conf/configuration.go:1012"
+   ],
+   "reads": [
+    "core/artwork/housekeeping.go:58",
+    "core/artwork/resolve.go:132",
+    "core/artwork/resolve.go:163"
+   ]
+  },
+  {
+   "key": "EnableMediaFileCoverArt",
+   "declared_in": [
+    "conf/configuration.go:1013"
+   ],
+   "reads": [
+    "cmd/artwork.go:820",
+    "core/artwork/artwork.go:266",
+    "core/artwork/artwork.go:290"
+   ]
+  },
+  {
+   "key": "AutoTranscodeDownload",
+   "declared_in": [
+    "conf/configuration.go:1014"
+   ],
+   "reads": [
+    "server/subsonic/stream.go:78"
+   ]
+  },
+  {
+   "key": "DefaultDownsamplingFormat",
+   "declared_in": [
+    "conf/configuration.go:1015"
+   ],
+   "reads": [
+    "core/stream/legacy_client.go:23",
+    "core/stream/legacy_client.go:24",
+    "core/stream/legacy_client.go:25"
+   ]
+  },
+  {
+   "key": "Search.FullString",
+   "declared_in": [
+    "conf/configuration.go:1016"
+   ],
+   "reads": [
+    "persistence/sql_search.go:44",
+    "persistence/sql_search_like.go:60"
+   ]
+  },
+  {
+   "key": "Search.Backend",
+   "declared_in": [
+    "conf/configuration.go:1017"
+   ],
+   "reads": [
+    "persistence/sql_search.go:44"
+   ]
+  },
+  {
+   "key": "Matcher.PreferStarred",
+   "declared_in": [
+    "conf/configuration.go:1018"
+   ],
+   "reads": [
+    "core/matcher/matcher.go:571"
+   ]
+  },
+  {
+   "key": "Matcher.FuzzyThreshold",
+   "declared_in": [
+    "conf/configuration.go:1019"
+   ],
+   "reads": [
+    "core/matcher/matcher.go:342"
+   ]
+  },
+  {
+   "key": "RecentlyAddedBy",
+   "declared_in": [
+    "conf/configuration.go:1020"
+   ],
+   "reads": [
+    "model/mediafile.go:472",
+    "persistence/helpers.go:52"
+   ]
+  },
+  {
+   "key": "PreferSortTags",
+   "declared_in": [
+    "conf/configuration.go:1021"
+   ],
+   "reads": [
+    "persistence/artist_repository.go:303",
+    "persistence/helpers.go:67",
+    "persistence/sql_base_repository.go:120"
+   ]
+  },
+  {
+   "key": "EnableNaturalSorting",
+   "declared_in": [
+    "conf/configuration.go:1022"
+   ],
+   "reads": [
+    "persistence/helpers.go:43",
+    "persistence/helpers.go:71",
+    "persistence/sql_base_repository.go:120"
+   ]
+  },
+  {
+   "key": "IgnoredArticles",
+   "declared_in": [
+    "conf/configuration.go:1023"
+   ],
+   "reads": [
+    "server/subsonic/browsing.go:69",
+    "server/subsonic/browsing.go:88",
+    "utils/str/sanitize_strings.go:82"
+   ]
+  },
+  {
+   "key": "IndexGroups",
+   "declared_in": [
+    "conf/configuration.go:1024"
+   ],
+   "reads": [
+    "persistence/artist_repository.go:129"
+   ]
+  },
+  {
+   "key": "FFmpegPath",
+   "declared_in": [
+    "conf/configuration.go:1025"
+   ],
+   "reads": [
+    "core/ffmpeg/ffmpeg.go:606",
+    "core/ffmpeg/ffmpeg.go:607"
+   ]
+  },
+  {
+   "key": "MPVPath",
+   "declared_in": [
+    "conf/configuration.go:1026"
+   ],
+   "reads": [
+    "core/playback/mpv/mpv.go:131",
+    "core/playback/mpv/mpv.go:132"
+   ]
+  },
+  {
+   "key": "MPVCmdTemplate",
+   "declared_in": [
+    "conf/configuration.go:1027"
+   ],
+   "reads": [
+    "core/playback/mpv/mpv.go:78",
+    "core/playback/mpv/mpv.go:80"
+   ]
+  },
+  {
+   "key": "CoverArtPriority",
+   "declared_in": [
+    "conf/configuration.go:1028"
+   ],
+   "reads": [
+    "cmd/artwork.go:816",
+    "core/artwork/housekeeping.go:53",
+    "core/artwork/resolve.go:130"
+   ]
+  },
+  {
+   "key": "CoverArtQuality",
+   "declared_in": [
+    "conf/configuration.go:1029"
+   ],
+   "reads": [
+    "core/artwork/resize.go:51",
+    "core/artwork/resize.go:121",
+    "core/artwork/resize.go:125"
+   ]
+  },
+  {
+   "key": "EnableWebPEncoding",
+   "declared_in": [
+    "conf/configuration.go:1030"
+   ],
+   "reads": [
+    "core/artwork/resize.go:120",
+    "core/artwork/resize.go:140"
+   ]
+  },
+  {
+   "key": "ArtistArtPriority",
+   "declared_in": [
+    "conf/configuration.go:1031"
+   ],
+   "reads": [
+    "cmd/artwork.go:814",
+    "core/artwork/housekeeping.go:54",
+    "core/artwork/resolve.go:128"
+   ]
+  },
+  {
+   "key": "ArtistImageFolder",
+   "declared_in": [
+    "conf/configuration.go:1032"
+   ],
+   "reads": [
+    "core/artwork/housekeeping.go:55",
+    "core/artwork/resolve.go:564"
+   ]
+  },
+  {
+   "key": "DiscArtPriority",
+   "declared_in": [
+    "conf/configuration.go:1033"
+   ],
+   "reads": [
+    "cmd/artwork.go:818",
+    "core/artwork/artwork.go:320",
+    "core/artwork/artwork.go:326"
+   ]
+  },
+  {
+   "key": "LyricsPriority",
+   "declared_in": [
+    "conf/configuration.go:1034"
+   ],
+   "reads": [
+    "core/lyrics/lyrics.go:163"
+   ]
+  },
+  {
+   "key": "EnableFavourites",
+   "declared_in": [
+    "conf/configuration.go:1036"
+   ],
+   "reads": [
+    "server/serve_index.go:53"
+   ]
+  },
+  {
+   "key": "EnableStarRating",
+   "declared_in": [
+    "conf/configuration.go:1037"
+   ],
+   "reads": [
+    "server/serve_index.go:54"
+   ]
+  },
+  {
+   "key": "EnableUserEditing",
+   "declared_in": [
+    "conf/configuration.go:1038"
+   ],
+   "reads": [
+    "core/apiauth/service.go:63",
+    "persistence/user_repository.go:272",
+    "server/serve_index.go:69"
+   ]
+  },
+  {
+   "key": "DefaultTheme",
+   "declared_in": [
+    "conf/configuration.go:1039"
+   ],
+   "reads": [
+    "server/serve_index.go:55"
+   ]
+  },
+  {
+   "key": "DefaultLanguage",
+   "declared_in": [
+    "conf/configuration.go:1040"
+   ],
+   "reads": [
+    "server/serve_index.go:56"
+   ]
+  },
+  {
+   "key": "DefaultUIVolume",
+   "declared_in": [
+    "conf/configuration.go:1041"
+   ],
+   "reads": [
+    "server/serve_index.go:57"
+   ]
+  },
+  {
+   "key": "UISearchDebounceMs",
+   "declared_in": [
+    "conf/configuration.go:1042"
+   ],
+   "reads": [
+    "server/serve_index.go:58"
+   ]
+  },
+  {
+   "key": "UICoverArtSize",
+   "declared_in": [
+    "conf/configuration.go:1043"
+   ],
+   "reads": [
+    "core/artwork/worker.go:337",
+    "core/artwork/worker.go:350",
+    "server/public/handle_shares.go:85"
+   ]
+  },
+  {
+   "key": "UIAppendRemixers",
+   "declared_in": [
+    "conf/configuration.go:1044"
+   ],
+   "reads": [
+    "server/serve_index.go:60"
+   ]
+  },
+  {
+   "key": "EnableReplayGain",
+   "declared_in": [
+    "conf/configuration.go:1045"
+   ],
+   "reads": [
+    "server/serve_index.go:81"
+   ]
+  },
+  {
+   "key": "EnableCoverAnimation",
+   "declared_in": [
+    "conf/configuration.go:1046"
+   ],
+   "reads": [
+    "server/serve_index.go:61"
+   ]
+  },
+  {
+   "key": "EnableNowPlaying",
+   "declared_in": [
+    "conf/configuration.go:1047"
+   ],
+   "reads": [
+    "core/scrobbler/play_tracker.go:144",
+    "core/scrobbler/play_tracker.go:432",
+    "server/serve_index.go:64"
+   ]
+  },
+  {
+   "key": "UIPlaybackReportInterval",
+   "declared_in": [
+    "conf/configuration.go:1048"
+   ],
+   "reads": [
+    "server/serve_index.go:65"
+   ]
+  },
+  {
+   "key": "EnableArtworkUpload",
+   "declared_in": [
+    "conf/configuration.go:1049"
+   ],
+   "reads": [
+    "server/jellyfin/images.go:117",
+    "server/nativeapi/image_upload.go:26",
+    "server/serve_index.go:70"
+   ]
+  },
+  {
+   "key": "MaxImageUploadSize",
+   "declared_in": [
+    "conf/configuration.go:1050"
+   ],
+   "reads": [
+    "core/artwork/uploader.go:20"
+   ]
+  },
+  {
+   "key": "MaxImageSize",
+   "declared_in": [
+    "conf/configuration.go:1051"
+   ],
+   "reads": [
+    "core/artwork/processor.go:61"
+   ]
+  },
+  {
+   "key": "ShareURL",
+   "declared_in": [
+    "conf/configuration.go:1053"
+   ],
+   "reads": [
+    "core/publicurl/publicurl.go:44",
+    "core/publicurl/publicurl.go:47",
+    "server/serve_index.go:72"
+   ]
+  },
+  {
+   "key": "DefaultShareExpiration",
+   "declared_in": [
+    "conf/configuration.go:1054"
+   ],
+   "reads": [
+    "core/share.go:95"
+   ]
+  },
+  {
+   "key": "DefaultDownloadableShare",
+   "declared_in": [
+    "conf/configuration.go:1055"
+   ],
+   "reads": [
+    "server/serve_index.go:73",
+    "server/subsonic/sharing.go:65"
+   ]
+  },
+  {
+   "key": "GATrackingID",
+   "declared_in": [
+    "conf/configuration.go:1056"
+   ],
+   "reads": [
+    "server/serve_index.go:66"
+   ]
+  },
+  {
+   "key": "EnableLogRedacting",
+   "declared_in": [
+    "conf/configuration.go:1059"
+   ],
+   "reads": [
+    "conf/configuration.go:418",
+    "conf/configuration.go:485"
+   ]
+  },
+  {
+   "key": "AuthRequestLimit",
+   "declared_in": [
+    "conf/configuration.go:1060"
+   ],
+   "reads": [
+    "server/jellyfin/api.go:75",
+    "server/jellyfin/api.go:76",
+    "server/jellyfin/api.go:112"
+   ]
+  },
+  {
+   "key": "AuthWindowLength",
+   "declared_in": [
+    "conf/configuration.go:1061"
+   ],
+   "reads": [
+    "server/jellyfin/api.go:76",
+    "server/jellyfin/api.go:113",
+    "server/nativeapi/quickconnect.go:30"
+   ]
+  },
+  {
+   "key": "PasswordEncryptionKey",
+   "declared_in": [
+    "conf/configuration.go:1062"
+   ],
+   "reads": [
+    "core/auth/auth.go:200",
+    "persistence/user_repository.go:388",
+    "persistence/user_repository.go:392"
+   ]
+  },
+  {
+   "key": "ExtAuth.LogoutURL",
+   "declared_in": [
+    "conf/configuration.go:1065"
+   ],
+   "reads": [
+    "server/serve_index.go:87"
+   ]
+  },
+  {
+   "key": "Prometheus.Password",
+   "declared_in": [
+    "conf/configuration.go:1068"
+   ],
+   "reads": [
+    "core/metrics/prometheus.go:94",
+    "core/metrics/prometheus.go:96"
+   ]
+  },
+  {
+   "key": "Jukebox.Devices",
+   "declared_in": [
+    "conf/configuration.go:1070"
+   ],
+   "reads": [
+    "core/playback/playbackserver.go:39"
+   ]
+  },
+  {
+   "key": "Jukebox.Default",
+   "declared_in": [
+    "conf/configuration.go:1071"
+   ],
+   "reads": [
+    "core/playback/playbackserver.go:39"
+   ]
+  },
+  {
+   "key": "Jukebox.AdminOnly",
+   "declared_in": [
+    "conf/configuration.go:1072"
+   ],
+   "reads": [
+    "server/subsonic/jukebox.go:38",
+    "server/subsonic/users.go:30"
+   ]
+  },
+  {
+   "key": "Scanner.Enabled",
+   "declared_in": [
+    "conf/configuration.go:1073"
+   ],
+   "reads": [
+    "cmd/root.go:100",
+    "cmd/root.go:225"
+   ]
+  },
+  {
+   "key": "Scanner.Extractor",
+   "declared_in": [
+    "conf/configuration.go:1075"
+   ],
+   "reads": [
+    "core/storage/local/local.go:31",
+    "core/storage/local/local.go:33",
+    "core/storage/local/local.go:34"
+   ]
+  },
+  {
+   "key": "Scanner.WatcherWait",
+   "declared_in": [
+    "conf/configuration.go:1076"
+   ],
+   "reads": [
+    "cmd/root.go:258",
+    "scanner/watcher.go:51"
+   ]
+  },
+  {
+   "key": "Scanner.ScanOnStartup",
+   "declared_in": [
+    "conf/configuration.go:1077"
+   ],
+   "reads": [
+    "cmd/root.go:225"
+   ]
+  },
+  {
+   "key": "Scanner.ArtistJoiner",
+   "declared_in": [
+    "conf/configuration.go:1078"
+   ],
+   "reads": [
+    "model/metadata/map_participants.go:220",
+    "model/metadata/map_participants.go:221"
+   ]
+  },
+  {
+   "key": "Scanner.ArtistSplitExceptions",
+   "declared_in": [
+    "conf/configuration.go:1079"
+   ],
+   "reads": [
+    "model/tag_mappings.go:146"
+   ]
+  },
+  {
+   "key": "Scanner.GenreSeparators",
+   "declared_in": [
+    "conf/configuration.go:1080"
+   ],
+   "reads": [
+    "model/tag_mappings.go:341",
+    "model/tag_mappings.go:343"
+   ]
+  },
+  {
+   "key": "Scanner.GroupAlbumReleases",
+   "declared_in": [
+    "conf/configuration.go:1081"
+   ],
+   "reads": [
+    "model/metadata/legacy_ids.go:30"
+   ]
+  },
+  {
+   "key": "Scanner.FollowSymlinks",
+   "declared_in": [
+    "conf/configuration.go:1082"
+   ],
+   "reads": [
+    "scanner/walk_dir_tree.go:50",
+    "scanner/walk_dir_tree.go:227",
+    "scanner/walk_dir_tree.go:261"
+   ]
+  },
+  {
+   "key": "Scanner.IgnoreDotFolders",
+   "declared_in": [
+    "conf/configuration.go:1083"
+   ],
+   "reads": [
+    "scanner/walk_dir_tree.go:339"
+   ]
+  },
+  {
+   "key": "Scanner.RespectNoMedia",
+   "declared_in": [
+    "conf/configuration.go:1084"
+   ],
+   "reads": [
+    "scanner/ignore_checker.go:128"
+   ]
+  },
+  {
+   "key": "Scanner.PurgeMissing",
+   "declared_in": [
+    "conf/configuration.go:1085"
+   ],
+   "reads": [
+    "scanner/phase_2_missing_tracks.go:350"
+   ]
+  },
+  {
+   "key": "Subsonic.AppendSubtitle",
+   "declared_in": [
+    "conf/configuration.go:1086"
+   ],
+   "reads": [
+    "model/mediafile.go:112"
+   ]
+  },
+  {
+   "key": "Subsonic.AppendAlbumVersion",
+   "declared_in": [
+    "conf/configuration.go:1087"
+   ],
+   "reads": [
+    "model/album.go:87",
+    "model/mediafile.go:119"
+   ]
+  },
+  {
+   "key": "Subsonic.ArtistParticipations",
+   "declared_in": [
+    "conf/configuration.go:1088"
+   ],
+   "reads": [
+    "server/filter/filters.go:51",
+    "server/subsonic/helpers.go:88"
+   ]
+  },
+  {
+   "key": "Subsonic.DefaultReportRealPath",
+   "declared_in": [
+    "conf/configuration.go:1089"
+   ],
+   "reads": [
+    "core/players.go:56"
+   ]
+  },
+  {
+   "key": "Subsonic.EnableAverageRating",
+   "declared_in": [
+    "conf/configuration.go:1090"
+   ],
+   "reads": [
+    "server/subsonic/browsing.go:417",
+    "server/subsonic/browsing.go:457",
+    "server/subsonic/helpers.go:116"
+   ]
+  },
+  {
+   "key": "Subsonic.LegacyClients",
+   "declared_in": [
+    "conf/configuration.go:1091"
+   ],
+   "reads": [
+    "server/subsonic/helpers.go:148",
+    "server/subsonic/helpers.go:257",
+    "server/subsonic/helpers.go:372"
+   ]
+  },
+  {
+   "key": "Subsonic.MinimalClients",
+   "declared_in": [
+    "conf/configuration.go:1092"
+   ],
+   "reads": [
+    "server/subsonic/helpers.go:209",
+    "server/subsonic/playlists.go:152"
+   ]
+  },
+  {
+   "key": "Transcoding.MaxConcurrent",
+   "declared_in": [
+    "conf/configuration.go:1093"
+   ],
+   "reads": [
+    "core/stream/media_streamer.go:36",
+    "core/stream/media_streamer.go:285"
+   ]
+  },
+  {
+   "key": "Transcoding.MaxConcurrentPerUser",
+   "declared_in": [
+    "conf/configuration.go:1094"
+   ],
+   "reads": [
+    "core/stream/media_streamer.go:36",
+    "core/stream/media_streamer.go:286"
+   ]
+  },
+  {
+   "key": "Transcoding.EnableCancellation",
+   "declared_in": [
+    "conf/configuration.go:1095"
+   ],
+   "reads": [
+    "core/stream/media_streamer.go:303"
+   ]
+  },
+  {
+   "key": "LastFM.Language",
+   "declared_in": [
+    "conf/configuration.go:1098"
+   ],
+   "reads": [
+    "conf/configuration.go:500"
+   ]
+  },
+  {
+   "key": "LastFM.ScrobbleFirstArtistOnly",
+   "declared_in": [
+    "conf/configuration.go:1101"
+   ],
+   "reads": [
+    "adapters/lastfm/agent.go:358"
+   ]
+  },
+  {
+   "key": "LastFM.MinScrobbleDuration",
+   "declared_in": [
+    "conf/configuration.go:1102"
+   ],
+   "reads": [
+    "adapters/lastfm/agent.go:413"
+   ]
+  },
+  {
+   "key": "Deezer.Enabled",
+   "declared_in": [
+    "conf/configuration.go:1103"
+   ],
+   "reads": [
+    "adapters/deezer/deezer.go:195"
+   ]
+  },
+  {
+   "key": "Deezer.Language",
+   "declared_in": [
+    "conf/configuration.go:1104"
+   ],
+   "reads": [
+    "conf/configuration.go:503"
+   ]
+  },
+  {
+   "key": "ListenBrainz.ArtistAlgorithm",
+   "declared_in": [
+    "conf/configuration.go:1107"
+   ],
+   "reads": [
+    "adapters/listenbrainz/client.go:321"
+   ]
+  },
+  {
+   "key": "ListenBrainz.TrackAlgorithm",
+   "declared_in": [
+    "conf/configuration.go:1108"
+   ],
+   "reads": [
+    "adapters/listenbrainz/client.go:360"
+   ]
+  },
+  {
+   "key": "Jellyfin.ServerName",
+   "declared_in": [
+    "conf/configuration.go:1110"
+   ],
+   "reads": [
+    "server/jellyfin/system.go:28",
+    "server/jellyfin/system.go:29"
+   ]
+  },
+  {
+   "key": "Jellyfin.AutoDiscovery",
+   "declared_in": [
+    "conf/configuration.go:1111"
+   ],
+   "reads": [
+    "cmd/root.go:361"
+   ]
+  },
+  {
+   "key": "Jellyfin.QuickConnect",
+   "declared_in": [
+    "conf/configuration.go:1112"
+   ],
+   "reads": [
+    "core/quickconnect/quickconnect.go:88",
+    "server/jellyfin/quickconnect.go:18",
+    "server/jellyfin/quickconnect.go:27"
+   ]
+  },
+  {
+   "key": "EnableScrobbleHistory",
+   "declared_in": [
+    "conf/configuration.go:1113"
+   ],
+   "reads": [
+    "core/scrobbler/play_tracker.go:528"
+   ]
+  },
+  {
+   "key": "HTTPHeaders.FrameOptions",
+   "declared_in": [
+    "conf/configuration.go:1114"
+   ],
+   "reads": [
+    "server/middlewares.go:114"
+   ]
+  },
+  {
+   "key": "Backup.Count",
+   "declared_in": [
+    "conf/configuration.go:1117"
+   ],
+   "reads": [
+    "cmd/backup.go:103",
+    "db/backup.go:204",
+    "db/backup.go:215"
+   ]
+  },
+  {
+   "key": "PID.Track",
+   "declared_in": [
+    "conf/configuration.go:1118"
+   ],
+   "reads": [
+    "model/library.go:49",
+    "server/serve_index.go:63"
+   ]
+  },
+  {
+   "key": "PID.Album",
+   "declared_in": [
+    "conf/configuration.go:1119"
+   ],
+   "reads": [
+    "model/library.go:50",
+    "server/serve_index.go:62"
+   ]
+  },
+  {
+   "key": "Inspect.Enabled",
+   "declared_in": [
+    "conf/configuration.go:1120"
+   ],
+   "reads": [
+    "server/nativeapi/native_api.go:216",
+    "server/serve_index.go:85"
+   ]
+  },
+  {
+   "key": "Inspect.MaxRequests",
+   "declared_in": [
+    "conf/configuration.go:1121"
+   ],
+   "reads": [
+    "server/nativeapi/native_api.go:218",
+    "server/nativeapi/native_api.go:219",
+    "server/nativeapi/native_api.go:222"
+   ]
+  },
+  {
+   "key": "Inspect.BacklogLimit",
+   "declared_in": [
+    "conf/configuration.go:1122"
+   ],
+   "reads": [
+    "server/nativeapi/native_api.go:220",
+    "server/nativeapi/native_api.go:222"
+   ]
+  },
+  {
+   "key": "Inspect.BacklogTimeout",
+   "declared_in": [
+    "conf/configuration.go:1123"
+   ],
+   "reads": [
+    "server/nativeapi/native_api.go:221",
+    "server/nativeapi/native_api.go:222"
+   ]
+  },
+  {
+   "key": "Plugins.CacheSize",
+   "declared_in": [
+    "conf/configuration.go:1126"
+   ],
+   "reads": [
+    "plugins/manager.go:121"
+   ]
+  },
+  {
+   "key": "Plugins.AutoReload",
+   "declared_in": [
+    "conf/configuration.go:1127"
+   ],
+   "reads": [
+    "plugins/manager.go:155"
+   ]
+  },
+  {
+   "key": "Plugins.LogLevel",
+   "declared_in": [
+    "conf/configuration.go:1128"
+   ],
+   "reads": [
+    "plugins/manager.go:167"
+   ]
+  },
+  {
+   "key": "Plugins.MaxTaskDuration",
+   "declared_in": [
+    "conf/configuration.go:1129"
+   ],
+   "reads": [
+    "plugins/host_taskqueue.go:506"
+   ]
+  },
+  {
+   "key": "DevLogSourceLine",
+   "declared_in": [
+    "conf/configuration.go:1132"
+   ],
+   "reads": [
+    "conf/configuration.go:417"
+   ]
+  },
+  {
+   "key": "DevAutoLoginUsername",
+   "declared_in": [
+    "conf/configuration.go:1135"
+   ],
+   "reads": [
+    "server/auth.go:236"
+   ]
+  },
+  {
+   "key": "DevActivityPanel",
+   "declared_in": [
+    "conf/configuration.go:1136"
+   ],
+   "reads": [
+    "server/serve_index.go:68",
+    "server/server.go:190"
+   ]
+  },
+  {
+   "key": "DevActivityPanelUpdateRate",
+   "declared_in": [
+    "conf/configuration.go:1137"
+   ],
+   "reads": [
+    "scanner/controller.go:42"
+   ]
+  },
+  {
+   "key": "DevSidebarPlaylists",
+   "declared_in": [
+    "conf/configuration.go:1138"
+   ],
+   "reads": [
+    "server/serve_index.go:74"
+   ]
+  },
+  {
+   "key": "DevShowArtistPage",
+   "declared_in": [
+    "conf/configuration.go:1139"
+   ],
+   "reads": [
+    "server/serve_index.go:76"
+   ]
+  },
+  {
+   "key": "DevUIShowConfig",
+   "declared_in": [
+    "conf/configuration.go:1140"
+   ],
+   "reads": [
+    "server/nativeapi/native_api.go:230",
+    "server/serve_index.go:77"
+   ]
+  },
+  {
+   "key": "DevNewEventStream",
+   "declared_in": [
+    "conf/configuration.go:1141"
+   ],
+   "reads": [
+    "server/serve_index.go:78"
+   ]
+  },
+  {
+   "key": "DevOffsetOptimize",
+   "declared_in": [
+    "conf/configuration.go:1143"
+   ],
+   "reads": [
+    "persistence/sql_base_repository.go:438"
+   ]
+  },
+  {
+   "key": "DevMaxPlaylistTracksPerRequest",
+   "declared_in": [
+    "conf/configuration.go:1144"
+   ],
+   "reads": [
+    "core/playlists/playlists.go:24"
+   ]
+  },
+  {
+   "key": "Jellyfin.MaxConcurrentStreams",
+   "declared_in": [
+    "conf/configuration.go:1147"
+   ],
+   "reads": [
+    "server/jellyfin/api.go:122"
+   ]
+  },
+  {
+   "key": "DevArtworkMaxRequests",
+   "declared_in": [
+    "conf/configuration.go:1148"
+   ],
+   "reads": [
+    "server/jellyfin/api.go:90",
+    "server/public/public.go:44",
+    "server/subsonic/api.go:194"
+   ]
+  },
+  {
+   "key": "DevArtworkThrottleBacklogLimit",
+   "declared_in": [
+    "conf/configuration.go:1149"
+   ],
+   "reads": [
+    "server/jellyfin/api.go:90",
+    "server/public/public.go:44",
+    "server/subsonic/api.go:194"
+   ]
+  },
+  {
+   "key": "DevArtworkThrottleBacklogTimeout",
+   "declared_in": [
+    "conf/configuration.go:1150"
+   ],
+   "reads": [
+    "server/jellyfin/api.go:91",
+    "server/public/public.go:45",
+    "server/subsonic/api.go:195"
+   ]
+  },
+  {
+   "key": "DevArtworkThrottleBuffered",
+   "declared_in": [
+    "conf/configuration.go:1151"
+   ],
+   "reads": [
+    "server/throttle_backlog.go:41"
+   ]
+  },
+  {
+   "key": "DevArtworkWorkerConcurrency",
+   "declared_in": [
+    "conf/configuration.go:1154"
+   ],
+   "reads": [
+    "core/artwork/worker.go:77"
+   ]
+  },
+  {
+   "key": "DevArtworkExternalMaxRPS",
+   "declared_in": [
+    "conf/configuration.go:1157"
+   ],
+   "reads": [
+    "core/artwork/gate.go:78",
+    "core/artwork/worker.go:79"
+   ]
+  },
+  {
+   "key": "DevArtistInfoTimeToLive",
+   "declared_in": [
+    "conf/configuration.go:1158"
+   ],
+   "reads": [
+    "core/external/provider.go:241"
+   ]
+  },
+  {
+   "key": "DevAlbumInfoTimeToLive",
+   "declared_in": [
+    "conf/configuration.go:1159"
+   ],
+   "reads": [
+    "core/external/provider.go:137"
+   ]
+  },
+  {
+   "key": "DevExternalScanner",
+   "declared_in": [
+    "conf/configuration.go:1160"
+   ],
+   "reads": [
+    "scanner/controller.go:39"
+   ]
+  },
+  {
+   "key": "DevScannerThreads",
+   "declared_in": [
+    "conf/configuration.go:1161"
+   ],
+   "reads": [
+    "scanner/phase_1_folders.go:220"
+   ]
+  },
+  {
+   "key": "DevSelectiveWatcher",
+   "declared_in": [
+    "conf/configuration.go:1162"
+   ],
+   "reads": [
+    "scanner/watcher.go:104"
+   ]
+  },
+  {
+   "key": "DevInsightsInitialDelay",
+   "declared_in": [
+    "conf/configuration.go:1163"
+   ],
+   "reads": [
+    "cmd/root.go:348"
+   ]
+  },
+  {
+   "key": "DevEnablePlayerInsights",
+   "declared_in": [
+    "conf/configuration.go:1164"
+   ],
+   "reads": [
+    "core/metrics/insights.go:383"
+   ]
+  },
+  {
+   "key": "DevEnablePluginsInsights",
+   "declared_in": [
+    "conf/configuration.go:1165"
+   ],
+   "reads": [
+    "core/metrics/insights.go:378"
+   ]
+  },
+  {
+   "key": "DevPluginCompilationTimeout",
+   "declared_in": [
+    "conf/configuration.go:1166"
+   ],
+   "reads": [
+    "conf/configuration.go:432"
+   ]
+  },
+  {
+   "key": "DevExternalArtistFetchMultiplier",
+   "declared_in": [
+    "conf/configuration.go:1167"
+   ],
+   "reads": [
+    "core/agents/agents.go:268",
+    "core/agents/agents.go:328"
+   ]
+  },
+  {
+   "key": "DevPreserveUnicodeInExternalCalls",
+   "declared_in": [
+    "conf/configuration.go:1168"
+   ],
+   "reads": [
+    "core/artwork/agent_images.go:19",
+    "core/external/provider.go:57",
+    "core/external/provider.go:70"
+   ]
+  },
+  {
+   "key": "DevEnableMediaFileProbe",
+   "declared_in": [
+    "conf/configuration.go:1169"
+   ],
+   "reads": [
+    "core/stream/decider.go:444"
+   ]
+  },
+  {
+   "key": "DevMatchEstimatedContentLength",
+   "declared_in": [
+    "conf/configuration.go:1170"
+   ],
+   "reads": [
+    "core/stream/media_streamer.go:181"
+   ]
+  },
+  {
+   "key": "Jellyfin.ExposedPublicUsers",
+   "declared_in": [
+    "conf/configuration.go:243"
+   ],
+   "reads": [
+    "server/jellyfin/users.go:56"
+   ]
+  },
+  {
+   "key": "ND_SYSTEMD_PRIORITY_LOGGING / JOURNAL_STREAM",
+   "declared_in": [
+    "conf/configuration.go:407"
+   ],
+   "reads": [
+    "conf/configuration.go:407"
+   ]
+  },
+  {
+   "key": "PORT",
+   "kind": "environment variable",
+   "declared_in": [
+    "ui/vite.config.js:5"
+   ],
+   "reads": [
+    "ui/vite.config.js:5"
+   ]
+  },
+  {
+   "key": "ND_CONFIGFILE",
+   "kind": "environment variable",
+   "declared_in": [
+    "Dockerfile:208"
+   ],
+   "reads": [
+    "conf/configuration.go:1217"
+   ]
+  },
+  {
+   "key": "ND_SYSTEMD_PRIORITY_LOGGING",
+   "kind": "environment variable",
+   "declared_in": [
+    "cmd/svc.go:257"
+   ],
+   "reads": [
+    "conf/configuration.go:407"
+   ]
+  },
+  {
+   "key": "JOURNAL_STREAM",
+   "kind": "environment variable",
+   "declared_in": [
+    "conf/configuration.go:407"
+   ],
+   "reads": [
+    "conf/configuration.go:407"
+   ]
+  },
+  {
+   "key": "NOLOG",
+   "kind": "environment variable",
+   "declared_in": [
+    "tests/init_tests.go:32"
+   ],
+   "reads": [
+    "tests/init_tests.go:32"
+   ]
+  },
+  {
+   "key": "UPDATE_SNAPSHOTS",
+   "kind": "environment variable",
+   "declared_in": [
+    "Makefile:165"
+   ],
+   "reads": [
+    "server/subsonic/responses/responses_suite_test.go:43"
+   ]
+  },
+  {
+   "key": "GIT_TAG",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/pipeline.yml:404",
+    ".github/workflows/pipeline.yml:434",
+    ".github/workflows/pipeline.yml:606",
+    ".github/workflows/pipeline.yml:469"
+   ],
+   "reads": [
+    "release/wix/build_msi.sh:8"
+   ]
+  },
+  {
+   "key": "BASE_REF",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/pipeline.yml:148",
+    ".github/workflows/nolint-gate.yml:30"
+   ],
+   "reads": [
+    ".github/workflows/check-new-nolint.sh:7",
+    ".github/workflows/validate-migrations.sh:24"
+   ]
+  },
+  {
+   "key": "DOCKER_HUB_USERNAME",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/pipeline.yml:389",
+    ".github/workflows/pipeline.yml:420",
+    ".github/workflows/pipeline.yml:555"
+   ],
+   "reads": [
+    ".github/workflows/pipeline.yml:389",
+    ".github/workflows/pipeline.yml:420",
+    ".github/workflows/pipeline.yml:555"
+   ]
+  },
+  {
+   "key": "DOCKER_HUB_PASSWORD",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/pipeline.yml:421",
+    ".github/workflows/pipeline.yml:556"
+   ],
+   "reads": [
+    ".github/workflows/pipeline.yml:421",
+    ".github/workflows/pipeline.yml:556"
+   ]
+  },
+  {
+   "key": "DOCKER_HUB_REPO",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/pipeline.yml:419",
+    ".github/workflows/pipeline.yml:538",
+    ".github/actions/prepare-docker/action.yml:50"
+   ],
+   "reads": [
+    ".github/actions/prepare-docker/action.yml:35"
+   ]
+  },
+  {
+   "key": "POEDITOR_APIKEY",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/update-translations.yml:16",
+    ".github/workflows/push-translations.yml:29"
+   ],
+   "reads": [
+    ".github/workflows/update-translations.sh:42",
+    ".github/workflows/push-translations.sh:38"
+   ]
+  },
+  {
+   "key": "GITHUB_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/pipeline.yml:418",
+    ".github/workflows/pipeline.yml:514",
+    ".github/workflows/pipeline.yml:553",
+    ".github/workflows/pipeline.yml:650"
+   ],
+   "reads": [
+    ".github/workflows/pipeline.yml:418",
+    ".github/workflows/pipeline.yml:514",
+    ".github/workflows/pipeline.yml:553",
+    ".github/workflows/pipeline.yml:650"
+   ]
+  },
+  {
+   "key": "IS_RELEASE",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/pipeline.yml:17"
+   ],
+   "reads": [
+    ".github/workflows/pipeline.yml:641"
+   ]
+  },
+  {
+   "key": "COVERAGE_COMMENT",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/pipeline.yml:223",
+    ".github/workflows/coverage-on-pr.yml:16"
+   ],
+   "reads": [
+    ".octocov.yml:19",
+    ".octocov.yml:37"
+   ]
+  },
+  {
+   "key": "FFMPEG_VERSION",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/pipeline.yml:259"
+   ],
+   "reads": [
+    ".github/workflows/pipeline.yml:284"
+   ]
+  },
+  {
+   "key": "IS_LINUX",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/pipeline.yml:399"
+   ],
+   "reads": [
+    ".github/workflows/pipeline.yml:437",
+    ".github/workflows/pipeline.yml:444",
+    ".github/workflows/pipeline.yml:460"
+   ]
+  },
+  {
+   "key": "IS_ARMV5",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/pipeline.yml:400"
+   ],
+   "reads": [
+    ".github/workflows/pipeline.yml:460"
+   ]
+  },
+  {
+   "key": "IS_DOCKER_PUSH_CONFIGURED",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/pipeline.yml:401"
+   ],
+   "reads": [
+    ".github/workflows/pipeline.yml:460"
+   ]
+  },
+  {
+   "key": "REGISTRY_IMAGE",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/pipeline.yml:499"
+   ],
+   "reads": [
+    ".github/workflows/pipeline.yml:520",
+    ".github/workflows/pipeline.yml:524"
+   ]
+  },
+  {
+   "key": "RELEASE_FLAGS",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/pipeline.yml:642"
+   ],
+   "reads": [
+    ".github/workflows/pipeline.yml:648"
+   ]
+  },
+  {
+   "key": "HEAD_SHA",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/coverage-on-pr.yml:40"
+   ],
+   "reads": [
+    ".github/workflows/coverage-on-pr.yml:47"
+   ]
+  },
+  {
+   "key": "POEDITOR_PROJECTID",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/update-translations.yml:15",
+    ".github/workflows/push-translations.yml:30"
+   ],
+   "reads": [
+    ".github/workflows/update-translations.sh:43",
+    ".github/workflows/push-translations.sh:39"
+   ]
+  },
+  {
+   "key": "PAT",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/update-translations.yml:29"
+   ],
+   "reads": [
+    ".github/workflows/update-translations.yml:29"
+   ]
+  },
+  {
+   "key": "GORACE",
+   "kind": "environment variable",
+   "declared_in": [
+    "tests/fakeproc/fakeproc.go:71"
+   ],
+   "reads": [
+    "tests/fakeproc/fakeproc.go:71"
+   ]
+  },
+  {
+   "key": "NODE_ENV",
+   "kind": "environment variable",
+   "declared_in": [
+    "ui/src/store/createAdminStore.js:34"
+   ],
+   "reads": [
+    "ui/src/store/createAdminStore.js:34"
+   ]
+  },
+  {
+   "key": "EN_FILE",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/validate-translations.sh:34"
+   ],
+   "reads": [
+    ".github/workflows/validate-translations.sh:34"
+   ]
+  },
+  {
+   "key": "TRANSLATION_DIR",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/validate-translations.sh:35"
+   ],
+   "reads": [
+    ".github/workflows/validate-translations.sh:35"
+   ]
+  },
+  {
+   "key": "GITHUB_ACTIONS",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/validate-migrations.sh:40"
+   ],
+   "reads": [
+    ".github/workflows/validate-migrations.sh:40"
+   ]
+  },
+  {
+   "key": "GOOS",
+   "kind": "environment variable",
+   "declared_in": [
+    "plugins/examples/Makefile:78",
+    "plugins/testdata/Makefile:35",
+    "plugins/testdata_builder_test.go:79",
+    "plugins/cmd/ndpgen/integration_test.go:401"
+   ],
+   "reads": [
+    "release/xxgo:10"
+   ]
+  },
+  {
+   "key": "GOARCH",
+   "kind": "environment variable",
+   "declared_in": [
+    "plugins/examples/Makefile:78",
+    "plugins/testdata/Makefile:35",
+    "plugins/testdata_builder_test.go:79",
+    "plugins/cmd/ndpgen/integration_test.go:401"
+   ],
+   "reads": [
+    "release/xxgo:10"
+   ]
+  },
+  {
+   "key": "GOARM",
+   "kind": "environment variable",
+   "declared_in": [
+    "release/xxgo:12"
+   ],
+   "reads": [
+    "release/xxgo:12"
+   ]
+  },
+  {
+   "key": "WORKBOX_DIR",
+   "kind": "environment variable",
+   "declared_in": [
+    "ui/bin/update-workbox.sh:5"
+   ],
+   "reads": [
+    "ui/bin/update-workbox.sh:7"
+   ]
+  },
+  {
+   "key": "VARIANT",
+   "kind": "environment variable",
+   "declared_in": [
+    ".devcontainer/devcontainer.json:7"
+   ],
+   "reads": [
+    ".devcontainer/Dockerfile:5"
+   ]
+  },
+  {
+   "key": "INSTALL_NODE",
+   "kind": "environment variable",
+   "declared_in": [
+    ".devcontainer/devcontainer.json:9"
+   ],
+   "reads": [
+    ".devcontainer/Dockerfile:10"
+   ]
+  },
+  {
+   "key": "NODE_VERSION",
+   "kind": "environment variable",
+   "declared_in": [
+    ".devcontainer/devcontainer.json:10"
+   ],
+   "reads": [
+    ".devcontainer/Dockerfile:10"
+   ]
+  },
+  {
+   "key": "BUILDPLATFORM",
+   "kind": "environment variable",
+   "declared_in": [
+    "Dockerfile:46"
+   ],
+   "reads": [
+    "Dockerfile:46",
+    "Dockerfile:93"
+   ]
+  },
+  {
+   "key": "PLATFORM",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/pipeline.yml:410"
+   ],
+   "reads": [
+    ".github/workflows/pipeline.yml:430",
+    ".github/workflows/pipeline.yml:446"
+   ]
+  },
+  {
+   "key": "DOCKER_HUB_ENABLED",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/actions/prepare-docker/action.yml:51",
+    ".github/actions/prepare-docker/action.yml:48"
+   ],
+   "reads": [
+    ".github/actions/prepare-docker/action.yml:38"
+   ]
+  },
+  {
+   "key": "DOCKER_METADATA_OUTPUT_JSON",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/pipeline.yml:519"
+   ],
+   "reads": [
+    ".github/workflows/pipeline.yml:519",
+    ".github/workflows/pipeline.yml:566"
+   ]
+  },
+  {
+   "key": "SECRET_INTERNAL_DOMAIN_NAME",
+   "kind": "environment variable",
+   "declared_in": [
+    "contrib/k8s/manifest.yml:98"
+   ],
+   "reads": [
+    "contrib/k8s/manifest.yml:98",
+    "contrib/k8s/manifest.yml:110"
+   ]
+  },
+  {
+   "key": "GITHUB_WORKSPACE",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/pipeline.yml:609"
+   ],
+   "reads": [
+    ".github/workflows/pipeline.yml:609",
+    ".github/workflows/pipeline.yml:610"
+   ]
+  },
+  {
+   "key": "GITHUB_REF",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/pipeline.yml:45"
+   ],
+   "reads": [
+    ".github/workflows/pipeline.yml:45",
+    ".github/workflows/pipeline.yml:37"
+   ]
+  },
+  {
+   "key": "GITHUB_EVENT_PATH",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/pipeline.yml:51"
+   ],
+   "reads": [
+    ".github/workflows/pipeline.yml:51"
+   ]
+  },
+  {
+   "key": "GITHUB_REPOSITORY",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/coverage-on-pr.yml:46"
+   ],
+   "reads": [
+    ".github/workflows/coverage-on-pr.yml:46",
+    ".octocov.yml:33"
+   ]
+  },
+  {
+   "key": "XX_VERSION",
+   "kind": "environment variable",
+   "declared_in": [
+    "Dockerfile:8"
+   ],
+   "reads": [
+    "Dockerfile:13"
+   ]
+  },
+  {
+   "key": "RC_SVCNAME",
+   "kind": "environment variable",
+   "declared_in": [
+    "contrib/navidrome:3"
+   ],
+   "reads": [
+    "contrib/navidrome:3"
+   ]
+  },
+  {
+   "key": "LD_EXTRA",
+   "kind": "environment variable",
+   "declared_in": [
+    "Dockerfile:126",
+    "Dockerfile:134"
+   ],
+   "reads": [
+    "Dockerfile:141"
+   ]
+  },
+  {
+   "key": "EXT",
+   "kind": "environment variable",
+   "declared_in": [
+    "Dockerfile:137"
+   ],
+   "reads": [
+    "Dockerfile:144"
+   ]
+  },
+  {
+   "key": "GITHUB_ENV",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/actions/prepare-docker/action.yml:47"
+   ],
+   "reads": [
+    ".github/actions/prepare-docker/action.yml:47",
+    ".github/actions/prepare-docker/action.yml:48",
+    ".github/actions/prepare-docker/action.yml:50",
+    ".github/actions/prepare-docker/action.yml:51",
+    ".github/workflows/pipeline.yml:410",
+    ".github/workflows/pipeline.yml:642"
+   ]
+  },
+  {
+   "key": "GITHUB_OUTPUT",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/coverage-on-pr.yml:51"
+   ],
+   "reads": [
+    ".github/workflows/coverage-on-pr.yml:51",
+    ".github/workflows/pipeline.yml:48",
+    ".github/workflows/pipeline.yml:56",
+    ".github/workflows/pipeline.yml:75",
+    ".github/workflows/pipeline.yml:101",
+    ".github/workflows/pipeline.yml:389",
+    ".github/workflows/pipeline.yml:670",
+    ".github/workflows/push-translations.yml:23",
+    ".github/workflows/update-translations.yml:20"
+   ]
+  },
+  {
+   "key": "GITHUB_PATH",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/pipeline.yml:277"
+   ],
+   "reads": [
+    ".github/workflows/pipeline.yml:277",
+    ".github/workflows/pipeline.yml:300"
+   ]
   }
  ],
  "gaps": [
@@ -4874,24 +8056,28 @@
    "class": "framework_routing"
   },
   {
-   "what": "The react-admin data provider calls /api/<resource> generically (ui/src/dataProvider/wrapperDataProvider.js:5), and image upload and delete go to /api/<resource>/<id>/image for artist, playlist and radio (wrapperDataProvider.js:245, 252), so callers of those routes are not bound to one line per route. Subsonic and Jellyfin client apps are outside the repository, so the routes they call have no caller here",
+   "what": "The react-admin data provider calls /api/<resource> generically (ui/src/dataProvider/wrapperDataProvider.js:5), so the list, read, create, update and delete calls of each resource have one row for all of them and no line of their own. Subsonic and Jellyfin client apps are outside the repository, so the routes they call have no caller here",
    "class": "framework_routing"
   },
   {
-   "what": "178 configuration keys are set with viper.SetDefault in conf/configuration.go:985-1170 and read through AutomaticEnv with the ND_ prefix; 26 are listed",
-   "class": "large_surface_not_enumerated"
-  },
-  {
-   "what": "Tables scrobbles, playqueue, playlist_tracks, transcoding, tag, artwork and their readers are declared in persistence/*_repository.go and db/migrations but not listed as stores",
-   "class": "large_surface_not_enumerated"
-  },
-  {
-   "what": "The plugin host services (kvstore, cache, storage, scheduler, task queue, websocket, Subsonic API, users, library, artwork) expose functions to WebAssembly plugins through Extism; not enumerated as routes",
+   "what": "The plugin host gives WebAssembly plugins 14 services as Extism host functions: Config, Subsonic API, Scheduler, WebSocket, Artwork, Cache, Library, KVStore, Users, Matcher, HTTP, Task, Storage and ScrobbleRetriever (plugins/manager_loader.go:42-176). Their functions are not enumerated as routes",
    "class": "large_surface_not_enumerated"
   },
   {
    "what": "Jellyfin client discovery listens on UDP port 7359 (server/jellyfin/discovery.go:21) when Jellyfin is enabled",
    "class": "other"
+  },
+  {
+   "what": "Some outbound hosts are chosen at run time, so they are not listed as external systems: artwork addresses found in tags or metadata (core/artwork/sources.go:160), and the HTTP requests and WebSocket connections of plugins (plugins/host_httpclient.go:110, plugins/host_websocket.go:120); the plugin manifest can declare the allowed hosts",
+   "class": "external_system"
+  },
+  {
+   "what": "Only part of the tests is listed: 88 Go files start a Ginkgo suite with RunSpecs and 98 files of ui are Vitest tests. The end to end suites are all listed",
+   "class": "large_surface_not_enumerated"
+  },
+  {
+   "what": "The events sent to the web client on /api/events (scan status, keepalive, server start, resource refresh, now playing count; server/events/events.go:43-74) are not listed one by one",
+   "class": "large_surface_not_enumerated"
   }
  ]
 }

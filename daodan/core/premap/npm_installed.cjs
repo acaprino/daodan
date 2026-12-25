@@ -21,7 +21,13 @@ function publicTarball(value) {
 
 function request(edge) {
   try {
-    const spec = npa.resolve(edge.name, edge.spec)
+    // An override that names no package makes npm throw here.
+    const written = edge.spec
+    // npm's parser refuses the protocols of pnpm, Yarn and Bun. The range of a `catalog:` is in a file of the workspace,
+    // and the manager has already applied it: the package that stands there is the one it selected.
+    if (written.startsWith('catalog:')) return { catalog: true }
+    if (written.startsWith('workspace:')) return { member: true }
+    const spec = npa.resolve(edge.name, written)
     return spec.subSpec || spec
   } catch {
     return null
@@ -39,30 +45,37 @@ function inventory(root, owner, queries) {
   function getChildren(parent) {
     const children = []
     for (const edge of parent.edgesOut.values()) {
+      if (parent !== owner && edge.dev) continue
       const spec = request(edge)
-      if (!spec?.registry || (parent !== owner && edge.dev)) continue
       const node = edge.to?.target
-      if (node?.isWorkspace) continue
+      // A copy of a member (pnpm's injected packages) is listed as the member. Only the project itself asks for one.
+      if (node?.isWorkspace || (parent === owner && spec?.member)) continue
       if (!node) {
-        if (!edge.optional) missing++
+        if ((spec?.registry || spec?.catalog) && !edge.optional) missing++
         continue
       }
       const location = path.relative(process.cwd(), node.realpath)
       if (location.startsWith('..') || !location.split(path.sep).includes('node_modules')) continue
+      // Git or an archive gives it: neither it nor what it brings is listed.
+      if (!spec?.registry && !spec?.catalog) {
+        missing++
+        continue
+      }
       if (node.resolved && !publicTarball(node.resolved)) {
         missing++
         continue
       }
       const name = node.package.name
       const version = node.version
-      if (name !== spec.name || !semver.valid(version)) {
+      if ((!spec.catalog && name !== spec.name) || !semver.valid(version)) {
         missing++
         continue
       }
       const direct = owner === parent
-      if (!direct && locations.has(location)) continue
+      const firstVisit = !locations.has(location)
+      if (!direct && !firstVisit) continue
       locations.add(location)
-      children.push(node)
+      if (firstVisit) children.push(node)
       const row = { name, version, location, direct }
       if (edge.name !== name) row.alias = edge.name
       installed.push(row)

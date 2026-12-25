@@ -48,7 +48,6 @@
         "actix-files",
         "actix-web-httpauth",
         "askama",
-        "askama-filters",
         "clap",
         "rusqlite",
         "sqlite",
@@ -72,14 +71,13 @@
         "env_logger",
         "log",
         "lazy_static",
-        "once_cell",
         "futures",
         "rand",
         "mime_guess",
-        "sanitize-filename",
         "html-escape",
         "percent-encoding",
         "bytes",
+        "water.css",
         "highlight.js",
         "aes-js",
         "jszip",
@@ -87,7 +85,8 @@
         "docker-compose",
         "distroless",
         "github.actions",
-        "clippy"
+        "clippy",
+        "cross"
       ],
       "start": {
         "command": "/usr/bin/microbin",
@@ -158,11 +157,13 @@
       "declared_in": [
         ".github/workflows/release.yml:137",
         "docker-setup.sh:19",
-        "docker-setup.sh:20"
+        "docker-setup.sh:20",
+        "README.md:25"
       ],
       "used_by": [
         ".github/workflows/release.yml",
-        "docker-setup.sh"
+        "docker-setup.sh",
+        "README.md"
       ]
     },
     {
@@ -187,6 +188,32 @@
         "Dockerfile",
         "compose.yaml",
         ".github/workflows/release.yml"
+      ]
+    },
+    {
+      "registry": "google-container-registry",
+      "type": "altro",
+      "declared_in": [
+        "Dockerfile:17"
+      ],
+      "used_by": [
+        "Dockerfile"
+      ]
+    },
+    {
+      "registry": "crates-io",
+      "type": "servizio o API",
+      "declared_in": [
+        "README.md:21",
+        "README.md:24",
+        "Cargo.lock:8"
+      ],
+      "used_by": [
+        "Dockerfile",
+        ".github/workflows/rust.yml",
+        ".github/workflows/rust-clippy.yml",
+        ".github/workflows/release.yml",
+        "README.md:24"
       ]
     }
   ],
@@ -1375,15 +1402,32 @@
       "path": "/remove/{id}",
       "handler": "src/endpoints/remove.rs::post_remove",
       "in": "src/endpoints/auth_upload.rs:343"
+    },
+    {
+      "caller": "templates/admin.html:151",
+      "module": "microbin",
+      "method": "GET",
+      "path": "/edit/{id}",
+      "handler": "src/endpoints/edit.rs::get_edit"
+    },
+    {
+      "caller": "templates/admin.html:259",
+      "module": "microbin",
+      "method": "GET",
+      "path": "/edit/{id}",
+      "handler": "src/endpoints/edit.rs::get_edit"
     }
   ],
   "external_calls": [
     {
       "caller": "src/util/db_sqlite.rs:15",
       "to": "sqlite",
-      "what": "rusqlite connection to {data_dir}/database.sqlite to rewrite the pasta table",
+      "what": "rusqlite connections to {data_dir}/database.sqlite: rewrite of the pasta table, load at start, insert, update and delete of a row",
       "used_by": [
-        "src/util/db_sqlite.rs:103"
+        "src/util/db_sqlite.rs:103",
+        "src/util/db_sqlite.rs:184",
+        "src/util/db_sqlite.rs:262",
+        "src/util/db_sqlite.rs:310"
       ]
     },
     {
@@ -1435,6 +1479,31 @@
       "caller": "docker-setup.sh:20",
       "to": "github",
       "what": "raw download of compose.yaml from the master branch"
+    },
+    {
+      "caller": "README.md:25",
+      "to": "github",
+      "what": "documented raw download of .env from the master branch"
+    },
+    {
+      "caller": "Dockerfile:17",
+      "to": "google-container-registry",
+      "what": "pull of the gcr.io/distroless/cc-debian12 runtime image"
+    },
+    {
+      "caller": "README.md:24",
+      "to": "crates-io",
+      "what": "cargo install of the published microbin crate"
+    },
+    {
+      "caller": "Dockerfile:12",
+      "to": "crates-io",
+      "what": "download of the locked crates by cargo build; the same happens in the CI builds"
+    },
+    {
+      "caller": ".github/workflows/rust-clippy.yml:41",
+      "to": "crates-io",
+      "what": "cargo install of clippy-sarif and sarif-fmt"
     }
   ],
   "stores": {
@@ -1443,7 +1512,8 @@
       "kind": "SQLite table",
       "declared_in": [
         "src/util/db_sqlite.rs:28",
-        "src/util/db_sqlite.rs:108"
+        "src/util/db_sqlite.rs:108",
+        "src/util/db_sqlite.rs:189"
       ],
       "writes": [
         "src/util/db_sqlite.rs::insert",
@@ -1477,7 +1547,17 @@
         "src/util/db_json.rs::save_to_file",
         "src/util/db.rs::insert",
         "src/util/db.rs::update",
-        "src/util/db.rs::delete"
+        "src/util/db.rs::delete",
+        "src/endpoints/create.rs::create",
+        "src/endpoints/pasta.rs::pastaresponse",
+        "src/endpoints/pasta.rs::urlresponse",
+        "src/endpoints/pasta.rs::getrawpasta",
+        "src/endpoints/pasta.rs::postrawpasta",
+        "src/endpoints/edit.rs::post_edit",
+        "src/endpoints/edit.rs::post_edit_private",
+        "src/endpoints/edit.rs::post_submit_edit_private",
+        "src/endpoints/remove.rs::remove",
+        "src/endpoints/remove.rs::post_remove"
       ],
       "reads": [
         "src/util/db_json.rs::load_from_file",
@@ -1502,7 +1582,8 @@
         "src/endpoints/file.rs::get_file",
         "src/endpoints/file.rs::post_secure_file",
         "src/endpoints/archive.rs::get_archive",
-        "src/util/misc.rs::encrypt_file"
+        "src/util/misc.rs::encrypt_file",
+        "src/util/misc.rs::remove_expired"
       ]
     },
     "memory/pastas": {
@@ -1553,7 +1634,9 @@
         "src/endpoints/auth_upload.rs::auth_file",
         "src/endpoints/auth_upload.rs::auth_file_with_status",
         "src/endpoints/auth_upload.rs::auth_remove_private",
-        "src/endpoints/auth_upload.rs::auth_remove_private_with_status"
+        "src/endpoints/auth_upload.rs::auth_remove_private_with_status",
+        "src/endpoints/create.rs::create",
+        "src/util/misc.rs::remove_expired"
       ]
     }
   },
@@ -1565,7 +1648,8 @@
         "compose.yaml:16"
       ],
       "reads": [
-        "src/main.rs:143"
+        "src/main.rs:143",
+        "src/util/auth.rs:15"
       ]
     },
     {
@@ -1656,7 +1740,8 @@
         "compose.yaml:25"
       ],
       "reads": [
-        "src/endpoints/list.rs:18"
+        "src/endpoints/list.rs:18",
+        "templates/header.html:50"
       ]
     },
     {
@@ -1666,7 +1751,9 @@
         "compose.yaml:26"
       ],
       "reads": [
-        "templates/guide.html:24"
+        "templates/guide.html:24",
+        "templates/index.html:169",
+        "templates/upload.html:89"
       ]
     },
     {
@@ -1696,7 +1783,8 @@
         "compose.yaml:28"
       ],
       "reads": [
-        "templates/index.html:211"
+        "templates/index.html:211",
+        "templates/index.html:217"
       ]
     },
     {
@@ -1706,7 +1794,13 @@
         "compose.yaml:29"
       ],
       "reads": [
-        "templates/header.html:16"
+        "templates/header.html:16",
+        "templates/admin.html:51",
+        "templates/auth_admin.html:16",
+        "templates/auth_upload.html:107",
+        "templates/index.html:670",
+        "templates/list.html:13",
+        "templates/upload.html:615"
       ]
     },
     {
@@ -1769,7 +1863,8 @@
         "compose.yaml:36"
       ],
       "reads": [
-        "templates/upload.html:199"
+        "templates/upload.html:199",
+        "templates/admin.html:140"
       ]
     },
     {
@@ -1809,7 +1904,8 @@
         "compose.yaml:40"
       ],
       "reads": [
-        "templates/guide.html:14"
+        "templates/guide.html:14",
+        "templates/index.html:123"
       ]
     },
     {
@@ -1849,7 +1945,8 @@
         "compose.yaml:44"
       ],
       "reads": [
-        "src/endpoints/create.rs:93"
+        "src/endpoints/create.rs:93",
+        "templates/index.html:114"
       ]
     },
     {
@@ -1859,7 +1956,8 @@
         "compose.yaml:45"
       ],
       "reads": [
-        "src/endpoints/create.rs:174"
+        "src/endpoints/create.rs:174",
+        "templates/index.html:211"
       ]
     },
     {
@@ -1869,7 +1967,8 @@
         "compose.yaml:46"
       ],
       "reads": [
-        "src/endpoints/create.rs:140"
+        "src/endpoints/create.rs:140",
+        "templates/index.html:10"
       ]
     },
     {
@@ -1878,7 +1977,8 @@
         "src/args.rs:110"
       ],
       "reads": [
-        "src/endpoints/create.rs:207"
+        "src/endpoints/create.rs:207",
+        "src/args.rs:199"
       ]
     },
     {
@@ -1889,7 +1989,12 @@
       ],
       "reads": [
         "src/main.rs:81",
-        "src/util/db_sqlite.rs:15"
+        "src/util/db_sqlite.rs:15",
+        "src/endpoints/archive.rs:68",
+        "src/endpoints/create.rs:277",
+        "src/endpoints/file.rs:81",
+        "src/endpoints/remove.rs:42",
+        "src/util/misc.rs:45"
       ]
     },
     {
@@ -1899,7 +2004,8 @@
         "compose.yaml:47"
       ],
       "reads": [
-        "src/endpoints/create.rs:255"
+        "src/endpoints/create.rs:255",
+        "templates/index.html:254"
       ]
     },
     {
@@ -1919,7 +2025,15 @@
         "compose.yaml:49"
       ],
       "reads": [
-        "src/endpoints/create.rs:387"
+        "src/endpoints/create.rs:387",
+        "src/endpoints/archive.rs:21",
+        "src/endpoints/auth_upload.rs:28",
+        "src/endpoints/edit.rs:28",
+        "src/endpoints/file.rs:26",
+        "src/endpoints/pasta.rs:33",
+        "src/endpoints/qr.rs:24",
+        "src/endpoints/remove.rs:20",
+        "src/pasta.rs:97"
       ]
     },
     {
@@ -1959,7 +2073,8 @@
         "compose.yaml:50"
       ],
       "reads": [
-        "templates/index.html:211"
+        "templates/index.html:211",
+        "templates/index.html:231"
       ]
     },
     {
@@ -1969,7 +2084,8 @@
         "compose.yaml:51"
       ],
       "reads": [
-        "templates/index.html:211"
+        "templates/index.html:211",
+        "templates/index.html:228"
       ]
     },
     {
@@ -2000,7 +2116,8 @@
         "compose.yaml:54"
       ],
       "reads": [
-        "src/endpoints/create.rs:299"
+        "src/endpoints/create.rs:299",
+        "templates/index.html:434"
       ]
     },
     {
@@ -2011,6 +2128,77 @@
       "reads": [
         "src/args.rs:249"
       ]
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:144"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:144"
+      ]
+    },
+    {
+      "key": "DOCKERHUB_REPO",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:156"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:156"
+      ]
+    },
+    {
+      "key": "DOCKERHUB_USERNAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:170"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:170"
+      ]
+    },
+    {
+      "key": "DOCKERHUB_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:171"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:171"
+      ]
+    },
+    {
+      "key": "GITHUB_REF",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:65"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:65"
+      ]
+    },
+    {
+      "key": "GITHUB_REPOSITORY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:112"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:112"
+      ]
+    },
+    {
+      "key": "RUNNER_OS",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:118"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:118",
+        ".github/workflows/release.yml:126"
+      ]
     }
   ],
   "gaps": [
@@ -2019,7 +2207,7 @@
       "class": "unused_setting"
     },
     {
-      "what": "the JSON store path pasta_data/database.json is hard-coded relative to the working directory (src/util/db_json.rs:7), not under MICROBIN_DATA_DIR; the image only creates /app/microbin_data and no code creates the pasta_data folder, so the first save (File::create of database.json.tmp, src/util/db_json.rs:23) fails where the folder is missing",
+      "what": "the JSON store path pasta_data/database.json is hard-coded relative to the working directory (src/util/db_json.rs:7), not under MICROBIN_DATA_DIR; the image only creates /app/microbin_data and no code creates the pasta_data folder, so with MICROBIN_JSON_DB the load at start (src/main.rs:97), which writes an empty list when the file is missing (src/util/db_json.rs:46), panics at File::create (src/util/db_json.rs:23) and the server does not start where the folder is missing",
       "class": "configuration_mismatch"
     },
     {
@@ -2039,8 +2227,52 @@
       "class": "no_caller_in_repository"
     },
     {
-      "what": "templates/upload.html:473 fetches each file of a client-encrypted upload with a url built in script; the exact route was not joined",
-      "class": "not_established"
+      "what": "the script of the Download all button of a secret upload (templates/upload.html:455-494) fetches the elements of class download-link, but those links are rendered only for uploads without client-side encryption (templates/upload.html:172 and 185, templates/assets/file_card.html:29), so the loop at templates/upload.html:473 finds none and calls no route",
+      "class": "unreached_code"
+    },
+    {
+      "what": "askama-filters, once_cell and sanitize-filename are declared in Cargo.toml (lines 22, 35 and 49) but no file of src or templates uses them",
+      "class": "unused_dependency"
+    },
+    {
+      "what": "the card of a private file (templates/assets/file_card.html:30) has href=\"#\" and keeps the /secure_file address in data-url, which no script reads; the list view of the same upload goes to /file/{id}?fname=, and the redirect to /auth_file/{id} (src/endpoints/file.rs:182) drops fname, so only the primary file of a private upload can be downloaded from the pages",
+      "class": "unreached_code"
+    },
+    {
+      "what": "with MICROBIN_JSON_DB the cleanup of expired uploads calls delete(None, ...) (src/util/misc.rs:39) while the JSON branch of delete expects the whole list (src/util/db.rs:63), so the first expired upload makes the request panic; the panic happens while the list is locked, which poisons the Mutex of src/main.rs:57, so every later handler that calls lock().unwrap() panics too",
+      "class": "behaviour"
+    },
+    {
+      "what": "the read-only branch of post_submit_edit_private changes the text only in memory (src/endpoints/edit.rs:262-267), without the update call of the private branch (src/endpoints/edit.rs:283); no page leads a read-only upload there, because the edit form posts to /submit_edit_private only for server-encrypted uploads (src/endpoints/edit.rs:44 and 193), and a read-only upload is not one (src/endpoints/create.rs:173-185)",
+      "class": "behaviour"
+    },
+    {
+      "what": "update_all of src/util/db.rs:49 has no caller, so the SQLite rewrite of the whole table (src/util/db_sqlite.rs:14) is never run",
+      "class": "dead_code"
+    },
+    {
+      "what": "the release workflow passes the build arguments REPO and VER (.github/workflows/release.yml:176-177), which no ARG of the Dockerfile declares",
+      "class": "configuration_mismatch"
+    },
+    {
+      "what": "the logo link of the header is the public path alone (templates/header.html:41): it reaches GET / when MICROBIN_PUBLIC_PATH is set and reloads the current page when it is not, so it is not joined to a route",
+      "class": "dynamic_url"
+    },
+    {
+      "what": "the SQLite table is created with attachments before pasta_type (src/util/db_sqlite.rs:125-126), but SELECT * is read by position with pasta_type at 16 and attachments at 17 (src/util/db_sqlite.rs:136 and 169-170), the order of an older table that got attachments by ALTER TABLE (src/util/db_sqlite.rs:133); in a database created by this version the two values are swapped at each start: stored uploads lose the type text or url and the files after the first, so they are missing from the lists (templates/list.html:41 and 131, templates/admin.html:87 and 197) and short URLs show the error page (src/endpoints/pasta.rs:233), and the next saved read count writes the loss in the row",
+      "class": "behaviour"
+    },
+    {
+      "what": "docker-setup.sh:31 writes the public path given by the operator in the MICROBIN_PUBLIC_PATH line of .env, but that line is commented out (.env:109) and the replacement keeps the comment sign, so the answer does not reach the container",
+      "class": "configuration_mismatch"
+    },
+    {
+      "what": "compose.yaml does not pass MICROBIN_MAX_EXPIRY and MICROBIN_DEFAULT_VIEW, so the MICROBIN_MAX_EXPIRY of .env has no effect under Compose; the settings that .env leaves commented out are passed as empty texts, which src/main.rs:144 and templates/header.html:17 expect for the basic auth username and the stylesheet, while src/endpoints/qr.rs:47-52 takes an empty MICROBIN_SHORT_PATH as set and would encode /p/{id} without a host; the last effect rests on how Compose and clap treat an empty value and was not run",
+      "class": "configuration_mismatch"
+    },
+    {
+      "what": "reads of config gives the first line of each file that uses a setting; the settings table of the admin page (templates/admin.html:285-420) and the copy for telemetry (src/args.rs:202-251), which read nearly every setting, are not repeated for each key",
+      "class": "not_enumerated"
     }
   ]
 }

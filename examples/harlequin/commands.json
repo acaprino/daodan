@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "harlequin",
   "commit": "96c2b011247b1a9a011b21c3cb7afe9e358353e5",
-  "made": "2026-12-01",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -148,7 +148,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "harlequin",
       "root": ".",
       "argv": [
@@ -174,10 +174,14 @@
         ]
       },
       "what": "Regenerates the committed base JSON config schema at src/harlequin/schemas/config-v1.json.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "docs/cli-options.md:105"
+      ],
+      "note": "The workflow then runs git diff --exit-code (publish-artifacts.yml:83) and stops when the committed file is not what the generator writes."
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "harlequin",
       "root": ".",
       "argv": [
@@ -203,7 +207,11 @@
         ]
       },
       "what": "Regenerates the committed hsql CLI reference markdown at docs/generated/hsql-reference.md.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "docs/cli-options.md:106"
+      ],
+      "note": "The workflow then runs git diff --exit-code (publish-artifacts.yml:83) and stops when the committed file is not what the generator writes."
     },
     {
       "kind": "prepares",
@@ -313,6 +321,570 @@
       "from_docs": true,
       "what": "Generates the en_US.UTF-8 locale required on bare Linux containers by the autouse test fixture.",
       "note": "tests/conftest.py sets en_US.UTF-8 at session start; without it every test errors in setup on minimal Linux images.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "harlequin",
+      "root": ".",
+      "argv": [
+        "uv",
+        "version",
+        "${{ github.event.inputs.newVersion }}"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "uv",
+            "at": ".github/workflows/release.yml:29"
+          }
+        ]
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:44",
+      "has": "uv version ${{ github.event.inputs.newVersion }}",
+      "what": "Writes the version of the release into pyproject.toml, on the release/v* branch the workflow has just pushed.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "hsql",
+      "root": ".",
+      "argv": [
+        "uv",
+        "version",
+        "--project",
+        "packaging/hsql",
+        "--frozen",
+        "${{ github.event.inputs.newVersion }}"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "uv",
+            "at": ".github/workflows/release.yml:29"
+          }
+        ]
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:45",
+      "has": "uv version --project packaging/hsql --frozen",
+      "what": "Writes the same version into the hsql metapackage, with no resolution because that release does not exist yet.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "hsql",
+      "root": ".",
+      "argv": [
+        "uv",
+        "add",
+        "--project",
+        "packaging/hsql",
+        "--frozen",
+        "\"harlequin==${{ github.event.inputs.newVersion }}\""
+      ],
+      "shell": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "uv",
+            "at": ".github/workflows/release.yml:29"
+          }
+        ]
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:46",
+      "has": "uv add --project packaging/hsql --frozen",
+      "what": "Pins the hsql metapackage to exactly this release of harlequin.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "harlequin",
+      "root": ".",
+      "argv": [
+        "python",
+        "scripts/bump_versions.py",
+        "${{ github.event.inputs.newVersion }}"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "python",
+            "at": ".github/workflows/release.yml:24"
+          }
+        ]
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:52",
+      "has": "python scripts/bump_versions.py",
+      "what": "Writes the version into the plugin manifest of the Agent Skill and into the VERSION constant of the warm session protocol.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "harlequin",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "--with",
+        "'harlequin==2.14.0'",
+        "--no-project",
+        "python",
+        "scripts/write_legacy_cache.py"
+      ],
+      "shell": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "uv",
+            "at": "scripts/write_legacy_cache.py:8"
+          }
+        ]
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/write_legacy_cache.py:8",
+      "has": "uv run --with 'harlequin==2.14.0' --no-project python scripts/write_legacy_cache.py",
+      "what": "Rewrites the committed test fixture tests/data/catalog-cache-2.pickle with the released Harlequin 2.14.0, the last format it must be able to migrate.",
+      "note": "Declared in the docstring of the script, which refuses to run against a Harlequin whose cache version is not 2.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "harlequin",
+      "root": ".",
+      "argv": [
+        "uv",
+        "pip",
+        "install",
+        "dist/$(ls dist/ | grep \".whl\")"
+      ],
+      "shell": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "build",
+            "--all-packages"
+          ],
+          "declared_in": ".github/workflows/test-build.yml:53"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "venv",
+            ".testwhl"
+          ],
+          "declared_in": ".github/workflows/test-build.yml:59"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "uv",
+            "at": ".github/workflows/test-build.yml:47"
+          }
+        ]
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test-build.yml:61",
+      "has": "uv pip install dist/$(ls dist/ | grep \".whl\")",
+      "what": "Installs the wheel just built into the empty environment .testwhl, to check that the package can be installed.",
+      "note": "Runs only on the Linux and macOS runners, for every Python from 3.10 to 3.14, each day and on pull requests and pushes to main; line 60 activates the environment first.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "harlequin",
+      "root": ".",
+      "argv": [
+        "uv",
+        "pip",
+        "install",
+        "dist/$(ls dist/ | grep \".tar.gz\")"
+      ],
+      "shell": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "build",
+            "--all-packages"
+          ],
+          "declared_in": ".github/workflows/test-build.yml:53"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "venv",
+            ".testsdist"
+          ],
+          "declared_in": ".github/workflows/test-build.yml:68"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "uv",
+            "at": ".github/workflows/test-build.yml:47"
+          }
+        ]
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test-build.yml:70",
+      "has": "uv pip install dist/$(ls dist/ | grep \".tar.gz\")",
+      "what": "Installs the source archive just built into the empty environment .testsdist, to check that the package can be installed.",
+      "note": "Runs only on the Linux and macOS runners, for every Python from 3.10 to 3.14, each day and on pull requests and pushes to main; line 69 activates the environment first.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "harlequin",
+      "root": ".",
+      "argv": [
+        "uv",
+        "pip",
+        "install",
+        "(Get-Item dist\\*.whl).FullName"
+      ],
+      "shell": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "build",
+            "--all-packages"
+          ],
+          "declared_in": ".github/workflows/test-build.yml:53"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "venv",
+            ".testwhl"
+          ],
+          "declared_in": ".github/workflows/test-build.yml:77"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "uv",
+            "at": ".github/workflows/test-build.yml:47"
+          }
+        ]
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test-build.yml:79",
+      "has": "uv pip install (Get-Item dist\\*.whl).FullName",
+      "what": "Installs the wheel just built into the empty environment .testwhl, to check that the package can be installed.",
+      "note": "Runs only on the Windows runners, for every Python from 3.10 to 3.14, each day and on pull requests and pushes to main; line 78 activates the environment first. The shell is pwsh.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "harlequin",
+      "root": ".",
+      "argv": [
+        "uv",
+        "pip",
+        "install",
+        "(Get-Item dist\\*.tar.gz).FullName"
+      ],
+      "shell": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "build",
+            "--all-packages"
+          ],
+          "declared_in": ".github/workflows/test-build.yml:53"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "venv",
+            ".testsdist"
+          ],
+          "declared_in": ".github/workflows/test-build.yml:86"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "uv",
+            "at": ".github/workflows/test-build.yml:47"
+          }
+        ]
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test-build.yml:88",
+      "has": "uv pip install (Get-Item dist\\*.tar.gz).FullName",
+      "what": "Installs the source archive just built into the empty environment .testsdist, to check that the package can be installed.",
+      "note": "Runs only on the Windows runners, for every Python from 3.10 to 3.14, each day and on pull requests and pushes to main; line 87 activates the environment first. The shell is pwsh.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "harlequin",
+      "root": ".",
+      "argv": [
+        "curl",
+        "-LsSf",
+        "https://astral.sh/uv/install.sh",
+        "|",
+        "sh"
+      ],
+      "shell": true,
+      "also_in": [
+        "packaging/hsql/README.md:23"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:23",
+      "has": "curl -LsSf https://astral.sh/uv/install.sh | sh",
+      "from_docs": true,
+      "what": "Installs uv, the recommended way to install Harlequin, from a POSIX shell.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "harlequin",
+      "root": ".",
+      "argv": [
+        "powershell",
+        "-ExecutionPolicy",
+        "ByPass",
+        "-c",
+        "\"irm https://astral.sh/uv/install.ps1 | iex\""
+      ],
+      "shell": true,
+      "also_in": [
+        "packaging/hsql/README.md:29"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:29",
+      "has": "powershell -ExecutionPolicy ByPass -c \"irm https://astral.sh/uv/install.ps1 | iex\"",
+      "from_docs": true,
+      "what": "Installs uv on Windows.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "harlequin",
+      "root": ".",
+      "argv": [
+        "uv",
+        "tool",
+        "install",
+        "harlequin"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "uv",
+            "at": "README.md:23"
+          }
+        ]
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:35",
+      "has": "uv tool install harlequin",
+      "from_docs": true,
+      "what": "Installs the published harlequin release from PyPI in its own environment, with the harlequin and hsql commands on the PATH.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "harlequin",
+      "root": ".",
+      "argv": [
+        "uv",
+        "tool",
+        "install",
+        "'harlequin[postgres,mysql,s3]'"
+      ],
+      "shell": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "uv",
+            "at": "README.md:23"
+          }
+        ]
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:69",
+      "has": "uv tool install 'harlequin[postgres,mysql,s3]'",
+      "from_docs": true,
+      "what": "Installs the published release with extras: the PostgreSQL and MySQL adapters of their own packages, and boto3 for the S3 catalog.",
+      "in_daodan": "not measured",
+      "note": "README.md:63 shows the separate PostgreSQL-only variant."
+    },
+    {
+      "kind": "prepares",
+      "unit": "harlequin",
+      "root": ".",
+      "argv": [
+        "pip",
+        "install",
+        "harlequin"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "python",
+            "at": "README.md:42"
+          }
+        ]
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:45",
+      "has": "pip install harlequin",
+      "from_docs": true,
+      "what": "Installs the published harlequin release with pip.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "harlequin",
+      "root": ".",
+      "argv": [
+        "brew",
+        "install",
+        "harlequin"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "brew",
+            "at": "README.md:48"
+          }
+        ]
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:51",
+      "has": "brew install harlequin",
+      "from_docs": true,
+      "what": "Installs Harlequin from the Homebrew formula, which the community maintains and which brings several adapters.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "hsql",
+      "root": ".",
+      "argv": [
+        "uv",
+        "tool",
+        "install",
+        "hsql"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "uv",
+            "at": "packaging/hsql/README.md:23"
+          }
+        ]
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packaging/hsql/README.md:35",
+      "has": "uv tool install hsql",
+      "from_docs": true,
+      "what": "Installs the published hsql metapackage from PyPI, which brings the same release of harlequin.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "hsql",
+      "root": ".",
+      "argv": [
+        "uv",
+        "tool",
+        "install",
+        "hsql",
+        "--with",
+        "harlequin-postgres",
+        "--with",
+        "harlequin-mysql"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "uv",
+            "at": "packaging/hsql/README.md:23"
+          }
+        ]
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packaging/hsql/README.md:55",
+      "has": "uv tool install hsql --with harlequin-postgres --with harlequin-mysql",
+      "from_docs": true,
+      "what": "Installs hsql together with adapter packages for other databases.",
+      "in_daodan": "not measured",
+      "note": "packaging/hsql/README.md:49 shows the separate single-adapter installation."
+    },
+    {
+      "kind": "prepares",
+      "unit": "harlequin",
+      "interface": "hsql Command",
+      "root": ".",
+      "argv": [
+        "hsql",
+        "--skill",
+        "-o",
+        "~/.claude/skills/hsql/"
+      ],
+      "shell": true,
+      "also_in": [
+        "packaging/hsql/README.md:391"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "tool",
+            "install",
+            "hsql"
+          ],
+          "declared_in": "packaging/hsql/README.md:35"
+        }
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packaging/hsql/README.md:390",
+      "has": "hsql --skill -o ~/.claude/skills/hsql/",
+      "from_docs": true,
+      "what": "Writes the packaged Agent Skill and its references into the skills folder of the user, with no network.",
+      "note": "In Claude Code the same skill installs as a plugin with the slash commands /plugin marketplace add tconbeer/harlequin and /plugin install hsql@harlequin (packaging/hsql/README.md:400).",
       "in_daodan": "not measured"
     },
     {
@@ -518,11 +1090,26 @@
         ]
       },
       "what": "Runs Python 3.12+ tests (SQLite autocommit transaction mode adapter tests and Textual pilot UI tests) locally.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "sync",
+            "--group",
+            "test",
+            "--group",
+            "static"
+          ],
+          "declared_in": "Makefile:7"
+        }
+      ]
     },
     {
       "kind": "tests",
       "unit": "harlequin",
+      "interface": "Terminal IDE",
       "root": ".",
       "argv": [
         "uv",
@@ -533,7 +1120,7 @@
       ],
       "shell": true,
       "runner": "pytest",
-      "scope": "integration",
+      "scope": "ui",
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "AGENTS.md:40",
@@ -541,7 +1128,8 @@
       "from_docs": true,
       "configured_in": "pyproject.toml:225",
       "what": "Standard documented local pytest invocation covering unit, adapter, and functional tests offline.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "surface": "tui"
     },
     {
       "kind": "tests",
@@ -589,6 +1177,275 @@
       "in_daodan": "not measured"
     },
     {
+      "kind": "tests",
+      "unit": "harlequin",
+      "interface": "Terminal IDE",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "pytest",
+        "--snapshot-update"
+      ],
+      "runner": "pytest",
+      "scope": "ui",
+      "surface": "tui",
+      "configured_in": "pyproject.toml:225",
+      "also_in": [
+        "tests/conftest.py:61"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "AGENTS.md:64",
+      "has": "uv run pytest --snapshot-update",
+      "from_docs": true,
+      "what": "Runs the suite and rewrites the committed SVG and output snapshots that changed; it must run on Python 3.10.",
+      "note": "tests/conftest.py:59 refuses the update on another Python version. This command selects online tests too.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "harlequin",
+      "interface": "Terminal IDE",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "--python",
+        "3.12",
+        "--group",
+        "test",
+        "pytest",
+        "-m",
+        "'py12 and not online'",
+        "--snapshot-update"
+      ],
+      "shell": true,
+      "runner": "pytest",
+      "scope": "ui",
+      "surface": "tui",
+      "configured_in": "pyproject.toml:225",
+      "also_in": [
+        "tests/conftest.py:64"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "AGENTS.md:65",
+      "has": "uv run --python 3.12 --group test pytest -m 'py12 and not online' --snapshot-update",
+      "from_docs": true,
+      "what": "Runs only the tests of Python 3.12 and later and rewrites the snapshots that only they take.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "harlequin",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "python",
+        "scripts/cold_start.py"
+      ],
+      "runner": "scripts/cold_start.py",
+      "inside": "Makefile",
+      "also_in": [
+        "AGENTS.md:87"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "sync",
+            "--group",
+            "test",
+            "--group",
+            "static"
+          ],
+          "declared_in": "Makefile:26"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "uv",
+            "at": "Makefile:27"
+          }
+        ]
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:27",
+      "has": "uv run python scripts/cold_start.py",
+      "what": "Benchmark: measures the import time and the number of modules of each step of a cold start, in separate interpreters.",
+      "note": "--runs and --json change the repetitions and the output (scripts/cold_start.py:92).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "harlequin",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "--no-sync",
+        "python",
+        "scripts/cold_start.py"
+      ],
+      "runner": "scripts/cold_start.py",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "sync",
+            "--locked",
+            "--group",
+            "static",
+            "--group",
+            "test"
+          ],
+          "declared_in": ".github/workflows/static.yml:32"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "uv",
+            "at": ".github/workflows/static.yml:21"
+          }
+        ],
+        "env": [
+          {
+            "name": "GITHUB_STEP_SUMMARY",
+            "at": ".github/workflows/static.yml:52"
+          }
+        ]
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/static.yml:50",
+      "has": "uv run --no-sync python scripts/cold_start.py",
+      "what": "Benchmark: writes the cold start table into the summary of the static analysis job; it is informational and sets no threshold.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "harlequin",
+      "interface": "Terminal IDE",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "python",
+        "scripts/catalog_lag.py",
+        "--profile",
+        "my-big-mysql"
+      ],
+      "interactive": true,
+      "runner": "scripts/catalog_lag.py",
+      "also_in": [
+        "scripts/catalog_lag.py:7"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/catalog_lag.py:8",
+      "has": "uv run python scripts/catalog_lag.py --profile my-big-mysql",
+      "what": "Benchmark: runs the IDE against a real database while a person browses the catalog, and prints the event loop lag on exit.",
+      "note": "Declared in the docstring of the script. The profile is an example name: it needs a database of the user, and the script passes its arguments to the harlequin command.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "harlequin",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "pyinstrument",
+        "-r",
+        "html",
+        "-o",
+        ".profiles/buffers.html",
+        "\"src/scripts/profile_buffers.py\""
+      ],
+      "shell": true,
+      "runner": "pyinstrument",
+      "inside": "Makefile",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "sync",
+            "--group",
+            "dev"
+          ],
+          "declared_in": "Makefile:60"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "uv",
+            "at": "Makefile:61"
+          }
+        ]
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:61",
+      "has": "uv run pyinstrument -r html -o .profiles/buffers.html \"src/scripts/profile_buffers.py\"",
+      "what": "Benchmark: profiles the start of the IDE with ten cached editor buffers with pyinstrument and writes an HTML report.",
+      "note": "At this commit the script is scripts/profile_buffers.py: the path src/scripts/ that the recipe names does not exist, so the target cannot work as written.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "harlequin",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "pyinstrument",
+        "-r",
+        "html",
+        "-o",
+        ".profiles/fast_query.html",
+        "\"src/scripts/profile_fast_query.py\""
+      ],
+      "shell": true,
+      "runner": "pyinstrument",
+      "inside": "Makefile",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "sync",
+            "--group",
+            "dev"
+          ],
+          "declared_in": "Makefile:64"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "uv",
+            "at": "Makefile:65"
+          }
+        ]
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:65",
+      "has": "uv run pyinstrument -r html -o .profiles/fast_query.html \"src/scripts/profile_fast_query.py\"",
+      "what": "Benchmark: profiles a short query from the editor to the results table with pyinstrument and writes an HTML report.",
+      "note": "At this commit the script is scripts/profile_fast_query.py: the path src/scripts/ that the recipe names does not exist, so the target cannot work as written.",
+      "in_daodan": "not measured"
+    },
+    {
       "kind": "builds",
       "unit": "harlequin",
       "root": ".",
@@ -618,7 +1475,8 @@
         ]
       },
       "what": "Builds wheel and sdist distributions for harlequin via hatchling.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "The root pyproject.toml declares no uv workspace, so --all-packages builds only harlequin; the hsql metapackage has its own build command."
     },
     {
       "kind": "builds",
@@ -758,6 +1616,44 @@
       "in_daodan": "not measured"
     },
     {
+      "kind": "builds",
+      "unit": "harlequin",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "scripts/export_screenshots.py"
+      ],
+      "inside": "Makefile",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "sync",
+            "--group",
+            "dev"
+          ],
+          "declared_in": "Makefile:54"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "uv",
+            "at": "Makefile:55"
+          }
+        ]
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:55",
+      "has": "uv run scripts/export_screenshots.py",
+      "what": "Renders one SVG screenshot of the IDE for each theme into static/themes/, for the documentation (make marketing).",
+      "note": "It opens a local f1.db with the tables drivers, driver_standings and races (scripts/export_screenshots.py:35), which the repository does not track.",
+      "in_daodan": "not measured"
+    },
+    {
       "kind": "starts",
       "unit": "harlequin",
       "interface": "Terminal IDE",
@@ -853,7 +1749,7 @@
         ]
       },
       "what": "Starts the Harlequin Terminal IDE in Textual dev mode with the sqlite profile.",
-      "note": "The TUI listens on no network port.",
+      "note": "The profile sqlite is a local configuration not tracked in the repository (.gitignore ignores .harlequin.toml). The TUI listens on no network port.",
       "in_daodan": "not measured"
     },
     {
@@ -928,26 +1824,287 @@
     {
       "kind": "starts",
       "unit": "harlequin",
+      "interface": "Terminal IDE",
+      "root": ".",
+      "argv": [
+        "harlequin"
+      ],
+      "interactive": true,
+      "port": null,
+      "surface": "tui",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "tool",
+            "install",
+            "harlequin"
+          ],
+          "declared_in": "README.md:35"
+        }
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:93",
+      "has": "harlequin",
+      "from_docs": true,
+      "what": "Starts the installed Terminal IDE on an in-memory DuckDB database.",
+      "note": "The TUI listens on no network port.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "harlequin",
+      "interface": "Terminal IDE",
+      "root": ".",
+      "argv": [
+        "harlequin",
+        "\"path/to/duck.db\"",
+        "\"another_duck.db\""
+      ],
+      "interactive": true,
+      "port": null,
+      "surface": "tui",
+      "shell": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "tool",
+            "install",
+            "harlequin"
+          ],
+          "declared_in": "README.md:35"
+        }
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:99",
+      "has": "harlequin \"path/to/duck.db\" \"another_duck.db\"",
+      "from_docs": true,
+      "what": "Starts the installed Terminal IDE on one or more DuckDB files, which DuckDB creates when they do not exist.",
+      "note": "The paths are examples of the documentation.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "harlequin",
+      "interface": "Terminal IDE",
+      "root": ".",
+      "argv": [
+        "harlequin",
+        "--adapter",
+        "sqlite"
+      ],
+      "interactive": true,
+      "port": null,
+      "surface": "tui",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "tool",
+            "install",
+            "harlequin"
+          ],
+          "declared_in": "README.md:35"
+        }
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:107",
+      "has": "harlequin --adapter sqlite",
+      "from_docs": true,
+      "what": "Starts the installed Terminal IDE with the SQLite adapter on an in-memory database.",
+      "note": "With file paths it opens those SQLite databases (README.md:113).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "harlequin",
+      "interface": "Terminal IDE",
+      "root": ".",
+      "argv": [
+        "python",
+        "-m",
+        "harlequin"
+      ],
+      "interactive": true,
+      "port": null,
+      "surface": "tui",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "src/harlequin/__main__.py:3",
+      "has": "harlequin()",
+      "what": "Starts the same Terminal IDE command as a Python module.",
+      "note": "The interpreter must be the one of an environment where harlequin is installed.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "harlequin",
       "interface": "Config Wizard",
       "root": ".",
       "argv": [
-        "uv",
-        "run",
         "harlequin",
         "--config"
       ],
       "interactive": true,
       "port": null,
       "surface": "tui",
-      "source": "proposal",
-      "grade": "proposto",
-      "rests_on": [
-        "pyproject.toml:135",
-        "src/harlequin/core_options.py:980",
-        "src/harlequin/cli.py:258"
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "tool",
+            "install",
+            "harlequin"
+          ],
+          "declared_in": "README.md:35"
+        }
       ],
-      "why": "The --config flag launches the interactive Questionary configuration wizard and no Makefile target wraps it.",
-      "what": "Starts the interactive configuration wizard in the terminal.",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "AGENTS.md:183",
+      "has": "`harlequin --config`, which prompts",
+      "from_docs": true,
+      "what": "Starts the interactive configuration wizard, which writes a profile into a TOML config file.",
+      "note": "From a checkout the same command runs as uv run harlequin --config (AGENTS.md:44).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "harlequin",
+      "interface": "hsql Command",
+      "root": ".",
+      "argv": [
+        "hsql",
+        "-c",
+        "\"select 1\""
+      ],
+      "port": null,
+      "shell": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "tool",
+            "install",
+            "hsql"
+          ],
+          "declared_in": "packaging/hsql/README.md:35"
+        }
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packaging/hsql/README.md:79",
+      "has": "hsql -c \"select 1\"",
+      "from_docs": true,
+      "what": "Runs one SQL query on an in-memory DuckDB database and prints the result as a table.",
+      "note": "-P NAME reads a profile and a path or -a NAME chooses another database (packaging/hsql/README.md:89, 98, 133). It ends with the query and listens on nothing.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "harlequin",
+      "interface": "hsql Command",
+      "root": ".",
+      "argv": [
+        "hsql",
+        "\"path/to/duck.db\"",
+        "--catalog"
+      ],
+      "port": null,
+      "shell": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "tool",
+            "install",
+            "hsql"
+          ],
+          "declared_in": "packaging/hsql/README.md:35"
+        }
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packaging/hsql/README.md:209",
+      "has": "hsql \"path/to/duck.db\" --catalog",
+      "from_docs": true,
+      "what": "Lists the first level of the catalog of a database without running SQL.",
+      "note": "--path goes one level down and --catalog-search TERM searches every level. The path is an example of the documentation. The distinct --path and --catalog-search examples are in packaging/hsql/README.md:219 and :258.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "harlequin",
+      "interface": "hsql Command",
+      "root": ".",
+      "argv": [
+        "hsql",
+        "--config",
+        "show"
+      ],
+      "port": null,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "tool",
+            "install",
+            "hsql"
+          ],
+          "declared_in": "packaging/hsql/README.md:35"
+        }
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packaging/hsql/README.md:166",
+      "has": "hsql --config show",
+      "from_docs": true,
+      "what": "Prints the merged configuration with the file of each value and its secrets masked, with no database connection.",
+      "note": "The other modes are list-profiles, validate, schema and init.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "harlequin",
+      "interface": "hsql Command",
+      "root": ".",
+      "argv": [
+        "hsql",
+        "--info",
+        "-a",
+        "sqlite"
+      ],
+      "port": null,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "tool",
+            "install",
+            "hsql"
+          ],
+          "declared_in": "packaging/hsql/README.md:35"
+        }
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packaging/hsql/README.md:369",
+      "has": "hsql --info -a sqlite",
+      "from_docs": true,
+      "what": "Prints as JSON the installation and what the adapter supports, with no database connection.",
+      "note": "The documentation pipes the output to jq.",
       "in_daodan": "not measured"
     },
     {
@@ -956,23 +2113,505 @@
       "interface": "Warm Session Server",
       "root": ".",
       "argv": [
-        "uv",
-        "run",
         "hsql",
         "--serve",
+        "scratch",
+        "\":memory:\""
+      ],
+      "port": null,
+      "shell": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "tool",
+            "install",
+            "hsql"
+          ],
+          "declared_in": "packaging/hsql/README.md:35"
+        }
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/harlequin/hsql/skill/references/sessions.md:50",
+      "has": "hsql --serve scratch \":memory:\"",
+      "from_docs": true,
+      "what": "Starts a warm session server in the foreground that holds an in-memory DuckDB database open for later invocations.",
+      "note": "POSIX only. It listens on the Unix socket $XDG_RUNTIME_DIR/hsql/scratch.sock, or $TMPDIR/hsql-<uid>/scratch.sock, and on no TCP port (src/harlequin/hsql/session.py:174-177).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "harlequin",
+      "interface": "Warm Session Server",
+      "root": ".",
+      "argv": [
+        "hsql",
+        "--serve",
+        "dev",
+        "-P",
         "dev"
       ],
       "port": null,
-      "source": "proposal",
-      "grade": "proposto",
-      "rests_on": [
-        "pyproject.toml:136",
-        "src/harlequin/hsql/client.py:116",
-        "src/harlequin/hsql/server.py:464"
+      "also_in": [
+        "packaging/hsql/README.md:326"
       ],
-      "why": "hsql --serve NAME starts the long-lived Unix-socket warm session daemon holding a database connection open; no Makefile target starts one.",
-      "what": "Starts a POSIX warm session server named dev listening on a user-private AF_UNIX socket.",
-      "note": "POSIX only (AF_UNIX); listens on $XDG_RUNTIME_DIR/hsql/dev.sock or $TMPDIR/hsql-<uid>/dev.sock rather than a TCP port.",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "tool",
+            "install",
+            "hsql"
+          ],
+          "declared_in": "packaging/hsql/README.md:35"
+        }
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/harlequin/hsql/skill/references/sessions.md:16",
+      "has": "hsql --serve dev -P dev",
+      "from_docs": true,
+      "what": "Starts a warm session server named dev that holds the database connection of the profile dev open.",
+      "note": "POSIX only, on a Unix socket. The profile dev is one the user writes; the server stops after 30 minutes with no request or 8 hours of life unless --idle-timeout and --max-lifetime say otherwise.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "harlequin",
+      "interface": "Warm Session Client",
+      "root": ".",
+      "argv": [
+        "hsql",
+        "--session",
+        "dev",
+        "-c",
+        "\"select count(*) from orders\""
+      ],
+      "port": null,
+      "shell": true,
+      "also_in": [
+        "packaging/hsql/README.md:327"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "hsql",
+            "--serve",
+            "dev",
+            "-P",
+            "dev"
+          ],
+          "declared_in": "src/harlequin/hsql/skill/references/sessions.md:16"
+        }
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/harlequin/hsql/skill/references/sessions.md:34",
+      "has": "hsql --session dev -c \"select count(*) from orders\"",
+      "from_docs": true,
+      "what": "Sends one query to the running warm session dev and prints its answer.",
+      "note": "--session-status and --session-reset ask the state of the session and reopen its connection (sessions.md:57-58). With HSQL_SESSION=dev every invocation goes to it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "targets": [
+        "harlequin",
+        "hsql"
+      ],
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "pypa/gh-action-pypi-publish@release/v1",
+        "job": "publish-package",
+        "step": 8,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish.yml:60",
+      "has": "pypa/gh-action-pypi-publish@release/v1",
+      "what": "Uploads the wheels and source archives of the two distributions, harlequin and hsql, to PyPI, only when a pull request from a release/v* branch is merged into main (publish.yml:18). It signs in with the OpenID Connect token of the job (publish.yml:22), so no secret is passed.",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "build",
+            "--all-packages"
+          ],
+          "declared_in": ".github/workflows/publish.yml:45"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "build",
+            "packaging/hsql",
+            "--out-dir",
+            "dist"
+          ],
+          "declared_in": ".github/workflows/publish.yml:48"
+        }
+      ],
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "targets": [
+        "harlequin",
+        "hsql"
+      ],
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "softprops/action-gh-release@v3",
+        "job": "publish-package",
+        "step": 9,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish.yml:63",
+      "has": "softprops/action-gh-release@v3",
+      "what": "Creates the v<version> tag and its GitHub Release on main, with CHANGELOG.md as notes and the licence, wheels and source archives of harlequin and hsql as files.",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "build",
+            "--all-packages"
+          ],
+          "declared_in": ".github/workflows/publish.yml:45"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "build",
+            "packaging/hsql",
+            "--out-dir",
+            "dist"
+          ],
+          "declared_in": ".github/workflows/publish.yml:48"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "HARLEQUIN_RELEASE_TOKEN",
+            "at": ".github/workflows/publish.yml:67"
+          }
+        ]
+      },
+      "in_daodan": "not measured",
+      "note": "The publish job runs only for a merged release/v* pull request into main (.github/workflows/publish.yml:12 and :18)."
+    },
+    {
+      "kind": "deploys",
+      "unit": "harlequin",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "thomaseizinger/create-pull-request@1.4.0",
+        "job": "publish-artifacts",
+        "step": 12,
+        "conditional": true
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "run",
+            "python",
+            "scripts/publish_artifacts.py",
+            "--output",
+            "\"$STAGED_DIR\""
+          ],
+          "declared_in": ".github/workflows/publish-artifacts.yml:89"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "SITE_TOKEN",
+            "at": ".github/workflows/publish-artifacts.yml:95"
+          },
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/publish-artifacts.yml:134"
+          },
+          {
+            "name": "SITE_REPO",
+            "at": ".github/workflows/publish-artifacts.yml:136"
+          },
+          {
+            "name": "SITE_ARTIFACTS_DIR",
+            "at": ".github/workflows/publish-artifacts.yml:111"
+          }
+        ]
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish-artifacts.yml:132",
+      "has": "thomaseizinger/create-pull-request@1.4.0",
+      "also_in": [
+        ".github/workflows/publish.yml:81",
+        ".github/workflows/publish-artifacts.yml:108"
+      ],
+      "what": "Opens a pull request into tconbeer/harlequin-web with the config schema, the hsql CLI reference and the Agent Skill of this release, after a commit action pushes them to the branch artifacts/harlequin-v<version>.",
+      "note": "publish.yml calls the workflow after the PyPI job; it also runs by hand for any ref (publish-artifacts.yml:21). The step is skipped when nothing changed or a pull request of the branch is already open. A person merges it (publish-artifacts.yml:7), so harlequin.sh itself is deployed from the other repository.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "harlequin",
+      "root": ".",
+      "argv": [
+        "make",
+        "lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:17",
+      "has": "lint:",
+      "what": "Installs the tools, then formats the code and fixes its lint with Ruff, checks the types with mypy and checks the import rules.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "harlequin",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "ruff",
+        "format",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:19",
+      "has": "uv run ruff format .",
+      "also_in": [
+        "Makefile:8"
+      ],
+      "what": "Formats the Python code with Ruff.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "harlequin",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "ruff",
+        "check",
+        ".",
+        "--fix"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:20",
+      "has": "uv run ruff check . --fix",
+      "also_in": [
+        "Makefile:9"
+      ],
+      "what": "Lints the Python code with Ruff and fixes what it can.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "harlequin",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "mypy"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:21",
+      "has": "uv run mypy",
+      "also_in": [
+        "Makefile:13",
+        ".github/workflows/static.yml:38"
+      ],
+      "what": "Checks the types with mypy.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "harlequin",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "lint-imports"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:22",
+      "has": "uv run lint-imports",
+      "also_in": [
+        "Makefile:14",
+        ".github/workflows/static.yml:39"
+      ],
+      "what": "Checks the import contracts of the package with import-linter.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "harlequin",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "--no-sync",
+        "ruff",
+        "format",
+        ".",
+        "--diff"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/static.yml:36",
+      "has": "uv run --no-sync ruff format . --diff",
+      "what": "Checks the format of the Python code with Ruff.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "harlequin",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "--no-sync",
+        "ruff",
+        "check",
+        "."
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/static.yml:37",
+      "has": "uv run --no-sync ruff check .",
+      "what": "Lints the Python code with Ruff without changing it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "harlequin",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "pre-commit",
+        "type": "https://github.com/astral-sh/ruff-pre-commit"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".pre-commit-config.yaml:2",
+      "has": "https://github.com/astral-sh/ruff-pre-commit",
+      "what": "The Git pre-commit hooks that format and lint the staged Python files with Ruff.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "harlequin",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "pre-commit",
+        "type": "https://github.com/pre-commit/mirrors-mypy"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".pre-commit-config.yaml:8",
+      "has": "https://github.com/pre-commit/mirrors-mypy",
+      "what": "The Git pre-commit hook that checks the types with mypy.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "git",
+        "push",
+        "--set-upstream",
+        "origin",
+        "release/v${{ github.event.inputs.newVersion }}"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:36",
+      "has": "git push --set-upstream origin release/v${{ github.event.inputs.newVersion }}",
+      "what": "Makes and pushes the branch of a new release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "harlequin",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "thomaseizinger/keep-a-changelog-new-release@v3"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:60",
+      "has": "thomaseizinger/keep-a-changelog-new-release@v3",
+      "what": "Moves the unreleased entries of CHANGELOG.md under the new version.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "stefanzweifel/git-auto-commit-action@v7"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:65",
+      "has": "stefanzweifel/git-auto-commit-action@v7",
+      "what": "Commits the new version and the changelog on the release branch.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "thomaseizinger/create-pull-request@1.4.0"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:70",
+      "has": "thomaseizinger/create-pull-request@1.4.0",
+      "what": "Opens the pull request of the release into main.",
       "in_daodan": "not measured"
     }
   ],
@@ -985,8 +2624,7 @@
       ],
       "used_for": [
         "starts",
-        "tests",
-        "debug"
+        "tests"
       ],
       "read_in": [
         "src/harlequin/core_options.py:525",
@@ -1026,8 +2664,7 @@
       ],
       "used_for": [
         "starts",
-        "tests",
-        "debug"
+        "tests"
       ],
       "read_in": [
         "src/harlequin/colors.py:54",
@@ -1056,7 +2693,18 @@
       "required": false,
       "feature": "external SQL buffer editor",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "tests/unit_tests/test_external.py:50",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "tests/unit_tests/test_external.py:61",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Preferred external editor command invoked when editing the current SQL buffer outside Harlequin."
     },
     {
@@ -1075,7 +2723,28 @@
       "required": false,
       "feature": "external SQL buffer editor fallback",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "tests/functional_tests/test_query_editor.py:680",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "tests/functional_tests/test_query_editor.py:769",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/unit_tests/test_external.py:51",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "tests/unit_tests/test_external.py:67",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Fallback external editor command used when VISUAL is unset."
     },
     {
@@ -1136,7 +2805,7 @@
           "how": "secret"
         }
       ],
-      "what": "MotherDuck service token read by DuckDB when connecting to md: URIs without --md-token."
+      "what": "MotherDuck service token that DuckDB reads when it connects to md: URIs without --md_token. In CI it comes from the repository secret HARLEQUIN_MOTHERDUCK_TOKEN."
     },
     {
       "name": "TERM",
@@ -1145,8 +2814,7 @@
         "harlequin"
       ],
       "used_for": [
-        "starts",
-        "debug"
+        "starts"
       ],
       "read_in": "src/harlequin/environment.py:61",
       "required": false,
@@ -1162,8 +2830,7 @@
         "harlequin"
       ],
       "used_for": [
-        "starts",
-        "debug"
+        "starts"
       ],
       "read_in": "src/harlequin/environment.py:62",
       "required": false,
@@ -1179,8 +2846,7 @@
         "harlequin"
       ],
       "used_for": [
-        "starts",
-        "debug"
+        "starts"
       ],
       "read_in": "src/harlequin/environment.py:63",
       "required": false,
@@ -1196,8 +2862,7 @@
         "harlequin"
       ],
       "used_for": [
-        "starts",
-        "debug"
+        "starts"
       ],
       "read_in": "src/harlequin/environment.py:64",
       "required": false,
@@ -1213,8 +2878,7 @@
         "harlequin"
       ],
       "used_for": [
-        "starts",
-        "debug"
+        "starts"
       ],
       "read_in": "src/harlequin/environment.py:65",
       "required": false,
@@ -1230,8 +2894,7 @@
         "harlequin"
       ],
       "used_for": [
-        "starts",
-        "debug"
+        "starts"
       ],
       "read_in": "src/harlequin/environment.py:65",
       "required": false,
@@ -1247,8 +2910,7 @@
         "harlequin"
       ],
       "used_for": [
-        "starts",
-        "debug"
+        "starts"
       ],
       "read_in": "src/harlequin/environment.py:66",
       "required": false,
@@ -1264,14 +2926,19 @@
         "harlequin"
       ],
       "used_for": [
-        "starts",
-        "debug"
+        "starts"
       ],
       "read_in": "src/harlequin/environment.py:67",
       "required": false,
       "feature": "remote SSH session flag in diagnostics",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "tests/unit_tests/test_environment.py:36",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Checked only for presence (boolean) to note whether Harlequin runs inside an SSH session."
     },
     {
@@ -1281,8 +2948,7 @@
         "harlequin"
       ],
       "used_for": [
-        "starts",
-        "debug"
+        "starts"
       ],
       "read_in": "src/harlequin/environment.py:67",
       "required": false,
@@ -1305,7 +2971,13 @@
       "required": false,
       "feature": "locating the ssh client executable",
       "default_in": "src/harlequin/ssh.py:970",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "tests/unit_tests/test_ssh.py:204",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
       "what": "Searched directly (ignoring cwd) to locate the system ssh binary for SSH tunneling."
     },
     {
@@ -1340,7 +3012,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/unit_tests/test_plugin.py:168",
           "how": "reference"
         }
@@ -1355,8 +3027,10 @@
         "release"
       ],
       "read_in": [
-        ".github/workflows/publish-artifacts.yml:40",
-        ".github/workflows/publish-artifacts.yml:95"
+        ".github/workflows/publish-artifacts.yml:50",
+        ".github/workflows/publish-artifacts.yml:95",
+        ".github/workflows/publish-artifacts.yml:125",
+        ".github/workflows/publish-artifacts.yml:134"
       ],
       "required": true,
       "default_in": null,
@@ -1367,7 +3041,7 @@
           "how": "secret"
         }
       ],
-      "what": "Fine-grained GitHub PAT scoped to tconbeer/harlequin-web for pushing the vendored artifacts branch and opening the PR."
+      "what": "Fine-grained GitHub token for tconbeer/harlequin-web, from the repository secret HARLEQUIN_WEB_TOKEN. It pushes the branch of the vendored artifacts and opens the pull request; the first step stops the workflow when it is empty."
     },
     {
       "name": "GH_TOKEN",
@@ -1376,7 +3050,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/publish-artifacts.yml:125",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -1386,7 +3060,7 @@
           "how": "reference"
         }
       ],
-      "what": "Token passed to gh pr list (sourced from SITE_TOKEN) to check for an existing artifact PR on harlequin-web."
+      "what": "Token passed to gh pr list (sourced from SITE_TOKEN) to check for an existing artifact PR on harlequin-web. gh itself reads it."
     },
     {
       "name": "HARLEQUIN_RELEASE_TOKEN",
@@ -1432,7 +3106,7 @@
           "how": "reference"
         }
       ],
-      "what": "GitHub Actions token used to create release PRs and site artifact PRs."
+      "what": "Step-level credential used by the PR action. The release PR receives the repository workflow credential. The site PR receives the separate site credential via SITE_TOKEN."
     },
     {
       "name": "SITE_REPO",
@@ -1441,7 +3115,11 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/publish-artifacts.yml:41",
+      "read_in": [
+        ".github/workflows/publish-artifacts.yml:94",
+        ".github/workflows/publish-artifacts.yml:127",
+        ".github/workflows/publish-artifacts.yml:136"
+      ],
       "required": false,
       "default_in": ".github/workflows/publish-artifacts.yml:41",
       "set_in": [
@@ -1460,7 +3138,10 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/publish-artifacts.yml:42",
+      "read_in": [
+        ".github/workflows/publish-artifacts.yml:102",
+        ".github/workflows/publish-artifacts.yml:111"
+      ],
       "required": false,
       "default_in": ".github/workflows/publish-artifacts.yml:42",
       "set_in": [
@@ -1481,8 +3162,8 @@
         "release"
       ],
       "read_in": [
-        ".github/workflows/publish-artifacts.yml:43",
-        ".github/workflows/publish-artifacts.yml:89"
+        ".github/workflows/publish-artifacts.yml:89",
+        ".github/workflows/publish-artifacts.yml:104"
       ],
       "required": false,
       "default_in": ".github/workflows/publish-artifacts.yml:43",
@@ -1494,33 +3175,689 @@
         }
       ],
       "what": "Staging directory path passed to scripts/publish_artifacts.py --output in CI."
+    },
+    {
+      "name": "GITHUB_OUTPUT",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/publish.yml:42",
+        ".github/workflows/publish-artifacts.yml:74",
+        ".github/workflows/publish-artifacts.yml:75",
+        ".github/workflows/publish-artifacts.yml:128"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "File of the runner where the steps write the version, the branch name and the number of an open pull request for the later steps."
+    },
+    {
+      "name": "GITHUB_STEP_SUMMARY",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": ".github/workflows/static.yml:52",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "File of the runner where the static analysis job writes the cold start table."
+    },
+    {
+      "name": "HOME",
+      "secret": false,
+      "units": [
+        "harlequin"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "src/harlequin/config.py:762",
+        "src/harlequin_duckdb/adapter.py:505",
+        "src/harlequin_sqlite/adapter.py:446"
+      ],
+      "required": false,
+      "feature": "user configuration and init scripts",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "test",
+          "at": "tests/unit_tests/conftest.py:49",
+          "how": "reference"
+        },
+        {
+          "at": "tests/unit_tests/test_config.py:1265",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
+      "what": "Home folder on POSIX systems, where harlequin looks for harlequin.toml, .harlequin.toml, .duckdbrc and .sqliterc through Path.home()."
+    },
+    {
+      "name": "USERPROFILE",
+      "secret": false,
+      "units": [
+        "harlequin"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "src/harlequin/config.py:762",
+        "src/harlequin_duckdb/adapter.py:505",
+        "src/harlequin_sqlite/adapter.py:446"
+      ],
+      "required": false,
+      "feature": "user configuration and init scripts on Windows",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "test",
+          "at": "tests/unit_tests/conftest.py:50",
+          "how": "reference"
+        }
+      ],
+      "what": "Home folder on Windows, read by Path.home() for the same files as HOME."
+    },
+    {
+      "name": "XDG_CONFIG_HOME",
+      "secret": false,
+      "units": [
+        "harlequin"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": "src/harlequin/config.py:759",
+      "required": false,
+      "feature": "configuration folder elsewhere",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "test",
+          "at": "tests/unit_tests/conftest.py:51",
+          "how": "reference"
+        }
+      ],
+      "what": "Root of the user configuration folder on Linux, read by platformdirs to find harlequin/*.toml."
+    },
+    {
+      "name": "XDG_STATE_HOME",
+      "secret": false,
+      "units": [
+        "harlequin"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": "src/harlequin/query_log.py:157",
+      "required": false,
+      "feature": "query history elsewhere",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "test",
+          "at": "tests/unit_tests/conftest.py:57",
+          "how": "reference"
+        }
+      ],
+      "what": "Root of the folder of the query history database on Linux, read by platformdirs."
+    },
+    {
+      "name": "APPDATA",
+      "secret": false,
+      "units": [
+        "harlequin"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "src/harlequin/config.py:759",
+      "required": false,
+      "feature": "user folders on Windows",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "test",
+          "at": "tests/unit_tests/conftest.py:52",
+          "how": "reference"
+        }
+      ],
+      "what": "Roaming data folder of Windows, given to child processes of the tests so that they find no configuration of the developer."
+    },
+    {
+      "name": "LOCALAPPDATA",
+      "secret": false,
+      "units": [
+        "harlequin"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "src/harlequin/config.py:759",
+        "src/harlequin/query_log.py:157"
+      ],
+      "required": false,
+      "feature": "user folders on Windows",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "test",
+          "at": "tests/unit_tests/conftest.py:53",
+          "how": "reference"
+        }
+      ],
+      "what": "Local data folder of Windows, given to child processes of the tests so that they find no configuration of the developer."
+    },
+    {
+      "name": "WIN_PD_OVERRIDE_LOCAL_APPDATA",
+      "secret": false,
+      "units": [
+        "harlequin"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "src/harlequin/query_log.py:157",
+      "required": false,
+      "feature": "isolating child processes of the tests on Windows",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "test",
+          "at": "tests/unit_tests/conftest.py:58",
+          "how": "reference"
+        }
+      ],
+      "what": "Override of platformdirs for the local data folder of Windows; the tests set it to keep the query history out of the real folder."
+    },
+    {
+      "name": "WIN_PD_OVERRIDE_APPDATA",
+      "secret": false,
+      "units": [
+        "harlequin"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "src/harlequin/config.py:759",
+      "required": false,
+      "feature": "isolating child processes of the tests on Windows",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "test",
+          "at": "tests/unit_tests/conftest.py:59",
+          "how": "reference"
+        }
+      ],
+      "what": "Override of platformdirs for the roaming data folder of Windows; the tests set it for their child processes."
+    },
+    {
+      "name": "FAKE_SSH_ARGV",
+      "secret": false,
+      "units": [
+        "harlequin"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "tests/data/unit_tests/ssh/ssh:82",
+      "required": false,
+      "feature": "SSH tunnel tests with no SSH server",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "test",
+          "at": "tests/unit_tests/test_ssh.py:738",
+          "how": "reference"
+        },
+        {
+          "at": "tests/unit_tests/test_ssh.py:1106",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
+      "what": "File to which the fake ssh client of the tests appends the arguments of each call."
+    },
+    {
+      "name": "FAKE_SSH_FORWARD",
+      "secret": false,
+      "units": [
+        "harlequin"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "tests/data/unit_tests/ssh/ssh:92",
+      "required": false,
+      "feature": "SSH tunnel tests with no SSH server",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "test",
+          "at": "tests/unit_tests/test_ssh.py:282",
+          "how": "literal"
+        },
+        {
+          "at": "tests/unit_tests/test_ssh.py:310",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
+      "what": "Port forward that the fake ssh client reports as if it came from the ssh configuration."
+    },
+    {
+      "name": "FAKE_SSH_STDERR",
+      "secret": false,
+      "units": [
+        "harlequin"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "tests/data/unit_tests/ssh/ssh:100",
+        "tests/data/unit_tests/ssh/ssh:117"
+      ],
+      "required": false,
+      "feature": "SSH tunnel tests with no SSH server",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "test",
+          "at": "tests/functional_tests/test_ssh_recovery.py:224",
+          "how": "literal"
+        },
+        {
+          "at": "tests/unit_tests/test_ssh.py:262",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
+      "what": "Text the fake ssh client writes to standard error."
+    },
+    {
+      "name": "FAKE_SSH_STDERR_PARTIAL",
+      "secret": false,
+      "units": [
+        "harlequin"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "tests/data/unit_tests/ssh/ssh:123",
+      "required": false,
+      "feature": "SSH tunnel tests with no SSH server",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "test",
+          "at": "tests/unit_tests/test_ssh.py:463",
+          "how": "literal"
+        }
+      ],
+      "what": "Text the fake ssh client writes to standard error without a final newline, as a prompt does."
+    },
+    {
+      "name": "FAKE_SSH_STDOUT",
+      "secret": false,
+      "units": [
+        "harlequin"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "tests/data/unit_tests/ssh/ssh:120",
+      "required": false,
+      "feature": "SSH tunnel tests with no SSH server",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "test",
+          "at": "tests/unit_tests/test_ssh.py:448",
+          "how": "literal"
+        }
+      ],
+      "what": "Text the fake ssh client writes to standard output."
+    },
+    {
+      "name": "FAKE_SSH_EXIT",
+      "secret": false,
+      "units": [
+        "harlequin"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "tests/data/unit_tests/ssh/ssh:128",
+      "required": false,
+      "feature": "SSH tunnel tests with no SSH server",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "test",
+          "at": "tests/functional_tests/test_ssh_recovery.py:225",
+          "how": "literal"
+        },
+        {
+          "at": "tests/unit_tests/test_ssh.py:366",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
+      "what": "Exit code with which the fake ssh client stops instead of opening the tunnel."
+    },
+    {
+      "name": "FAKE_SSH_HANG",
+      "secret": false,
+      "units": [
+        "harlequin"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "tests/data/unit_tests/ssh/ssh:134",
+      "required": false,
+      "feature": "SSH tunnel tests with no SSH server",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "test",
+          "at": "tests/unit_tests/test_ssh.py:355",
+          "how": "literal"
+        },
+        {
+          "at": "tests/unit_tests/test_ssh.py:404",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
+      "what": "When set, the fake ssh client opens nothing and waits."
+    },
+    {
+      "name": "FAKE_SSH_DELAY",
+      "secret": false,
+      "units": [
+        "harlequin"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "tests/data/unit_tests/ssh/ssh:132",
+      "required": false,
+      "feature": "SSH tunnel tests with no SSH server",
+      "default_in": "tests/data/unit_tests/ssh/ssh:132",
+      "set_in": [
+        {
+          "where": "test",
+          "at": "tests/unit_tests/test_ssh.py:344",
+          "how": "literal"
+        },
+        {
+          "at": "tests/unit_tests/test_ssh.py:381",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
+      "what": "Seconds the fake ssh client waits before it opens the forwards."
+    },
+    {
+      "name": "FAKE_SSH_DROP_WHEN",
+      "secret": false,
+      "units": [
+        "harlequin"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "tests/data/unit_tests/ssh/ssh:147",
+      "required": false,
+      "feature": "SSH tunnel tests with no SSH server",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "test",
+          "at": "tests/conftest.py:167",
+          "how": "reference"
+        }
+      ],
+      "what": "Path whose appearance makes the fake ssh client drop its forwards."
+    },
+    {
+      "name": "FAKE_SSH_PROBE_EXIT",
+      "secret": false,
+      "units": [
+        "harlequin"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "tests/data/unit_tests/ssh/ssh:97",
+      "required": false,
+      "feature": "SSH tunnel tests with no SSH server",
+      "default_in": "tests/data/unit_tests/ssh/ssh:97",
+      "set_in": [
+        {
+          "where": "test",
+          "at": "tests/unit_tests/test_ssh.py:261",
+          "how": "literal"
+        }
+      ],
+      "what": "Exit code of the fake ssh client for ssh -G."
+    },
+    {
+      "name": "FAKE_SSH_PROBE_TEXT",
+      "secret": false,
+      "units": [
+        "harlequin"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "tests/data/unit_tests/ssh/ssh:104",
+      "required": false,
+      "feature": "SSH tunnel tests with no SSH server",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "test",
+          "at": "tests/unit_tests/test_ssh.py:322",
+          "how": "literal"
+        },
+        {
+          "at": "tests/unit_tests/test_ssh.py:625",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
+      "what": "Text the fake ssh client prints for ssh -G in place of a resolved configuration."
+    },
+    {
+      "name": "FAKE_SSH_ALIVE_INTERVAL",
+      "secret": false,
+      "units": [
+        "harlequin"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "tests/data/unit_tests/ssh/ssh:111",
+      "required": false,
+      "feature": "SSH tunnel tests with no SSH server",
+      "default_in": "tests/data/unit_tests/ssh/ssh:111",
+      "set_in": [
+        {
+          "where": "test",
+          "at": "tests/unit_tests/test_ssh.py:608",
+          "how": "literal"
+        },
+        {
+          "at": "tests/unit_tests/test_ssh.py:617",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
+      "what": "Value of ServerAliveInterval that the fake ssh client reports."
     }
   ],
-  "logins": [],
+  "logins": [
+    {
+      "interface": null,
+      "unit": "harlequin",
+      "external": "MotherDuck",
+      "method": "token",
+      "at": "src/harlequin_duckdb/adapter.py:539",
+      "has": "database=f\"{primary_db}{token}{saas}\"",
+      "account": {
+        "from": "external",
+        "env": [
+          "motherduck_token"
+        ],
+        "at": null
+      },
+      "needed_for": [
+        "MotherDuck connection and DuckDB extension install"
+      ],
+      "what": "For an md: address the DuckDB adapter adds the service token of --md_token to the address; without the option DuckDB reads the variable motherduck_token itself."
+    },
+    {
+      "interface": null,
+      "unit": "harlequin",
+      "external": "AWS S3",
+      "method": "api key",
+      "at": "src/harlequin/components/data_catalog/s3_tree.py:163",
+      "has": "boto3.resource(\"s3\", endpoint_url=self.endpoint_url)",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": null
+      },
+      "needed_for": [
+        "Cloud storage catalog browsing"
+      ],
+      "what": "The S3 catalog passes no credentials: boto3 finds them with its own chain (variables, shared files, roles). The same call serves Google Cloud Storage and other S3 compatible addresses."
+    },
+    {
+      "interface": null,
+      "unit": "harlequin",
+      "external": "OpenSSH Client",
+      "method": "external provider",
+      "at": "src/harlequin/ssh.py:589",
+      "has": "process = subprocess.Popen(",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": null
+      },
+      "needed_for": [
+        "SSH tunnel setup and automatic reconnection"
+      ],
+      "what": "The ssh client of the system signs in to the bastion with its own keys, agent and configuration, and asks for a passphrase on the terminal. --ssh-batch-mode makes it fail instead of asking."
+    },
+    {
+      "interface": null,
+      "unit": null,
+      "external": "PyPI",
+      "method": "external provider",
+      "at": ".github/workflows/publish.yml:22",
+      "has": "id-token: write",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": null
+      },
+      "needed_for": [
+        "Package release and site artifact publication"
+      ],
+      "what": "Trusted publishing: the job signs in to PyPI with its GitHub OpenID Connect token, registered for publish.yml and the environment publish (publish.yml:5-6, 20)."
+    },
+    {
+      "interface": null,
+      "unit": null,
+      "external": "GitHub",
+      "method": "token",
+      "at": ".github/workflows/publish.yml:67",
+      "has": "token:",
+      "account": {
+        "from": "external",
+        "env": [
+          "HARLEQUIN_RELEASE_TOKEN"
+        ],
+        "at": ".github/workflows/publish.yml:67"
+      },
+      "needed_for": [
+        "Package release and site artifact publication"
+      ],
+      "what": "The release step creates the tag and the GitHub Release with a personal token kept in the repository secrets."
+    },
+    {
+      "interface": null,
+      "unit": null,
+      "external": "GitHub",
+      "method": "token",
+      "at": ".github/workflows/publish-artifacts.yml:95",
+      "has": "token:",
+      "account": {
+        "from": "external",
+        "env": [
+          "SITE_TOKEN"
+        ],
+        "at": ".github/workflows/publish-artifacts.yml:95"
+      },
+      "needed_for": [
+        "Package release and site artifact publication"
+      ],
+      "what": "The site job checks out tconbeer/harlequin-web, pushes its branch and opens the pull request with a token of that repository; the same token is passed to gh at line 125 and to the pull request action at line 134."
+    },
+    {
+      "interface": null,
+      "unit": null,
+      "external": "GitHub",
+      "method": "token",
+      "at": ".github/workflows/release.yml:72",
+      "has": "GITHUB_TOKEN:",
+      "account": {
+        "from": "external",
+        "env": [
+          "GITHUB_TOKEN"
+        ],
+        "at": ".github/workflows/release.yml:72"
+      },
+      "needed_for": [
+        "Prepare a release branch and pull request"
+      ],
+      "what": "The release preparation opens the pull request into main with the token GitHub gives to the workflow run."
+    }
+  ],
   "gaps": [
     {
       "class": "no_login",
       "unit": "harlequin",
       "what": "Harlequin and hsql have no application login or user account system",
-      "why": "Harlequin is a local terminal IDE and headless SQL CLI; database or cloud credentials belong to external target systems (MotherDuck, AWS S3, SSH, or third-party adapters)"
+      "why": "Harlequin is a local terminal IDE and headless SQL CLI. Credentials belong to the external systems it connects to (the logins of this file, and those of adapters outside the repository). The warm session socket asks for nothing either: the server only refuses a peer of another user (src/harlequin/hsql/server.py:722)."
     },
     {
       "class": "external_account_required",
       "unit": "harlequin",
       "what": "online MotherDuck tests (@pytest.mark.online) and live AWS S3/GCS catalog browsing",
-      "why": "test_connect_motherduck requires a real MotherDuck token in motherduck_token, and live S3Tree browsing requires AWS/GCS credentials configured for boto3; both are deselected or mocked in offline runs"
+      "why": "test_connect_motherduck (tests/adapter_tests/test_duckdb.py:64) needs a real token in motherduck_token, and the test runs of CI and of the Makefile deselect it with \"not online\"; the S3 tests replace boto3 with a mock (tests/functional_tests/conftest.py:238), so real browsing needs an account of AWS or Google Cloud."
     },
     {
       "class": "no_ui_tests",
       "unit": "harlequin",
-      "what": "Config Wizard has no live interactive terminal UI tests",
-      "why": "tests/unit_tests/test_config_wizard.py mocks Questionary prompts rather than driving a live PTY"
-    },
-    {
-      "class": "other_kind",
-      "unit": "harlequin",
-      "what": "lint, format, type-check, import-linter, benchmark, profiling, screenshot, fixture, and release commands (ruff format/check, mypy, lint-imports, scripts/cold_start.py, scripts/catalog_lag.py, scripts/export_screenshots.py, scripts/profile_buffers.py, scripts/profile_fast_query.py, scripts/write_legacy_cache.py, scripts/bump_versions.py, release.yml, publish.yml, publish-artifacts.yml)",
-      "why": "static verification, benchmarking, marketing asset generation, and release publishing are outside the five command kinds"
+      "what": "Config Wizard has no test that drives it in a terminal",
+      "why": "tests/unit_tests/test_config_wizard.py:28 replaces every Questionary prompt with an answer from a dictionary; no other test runs harlequin --config"
     },
     {
       "class": "outside_repository",
@@ -1531,8 +3868,32 @@
     {
       "class": "not_established",
       "unit": "harlequin",
-      "what": "arbitrary ${VAR} environment variables interpolated from user TOML profiles and the untracked local f1.db database",
-      "why": "src/harlequin/config.py:920 resolves whatever ${VAR} names a user writes in their TOML config file at runtime, and Makefile:39 references a local f1.db file and dev profile that are not tracked in git"
+      "what": "Names of the environment variables that a config file reads as ${VAR}",
+      "why": "src/harlequin/config.py:920 reads whatever name the user writes in a TOML profile. The documentation and the tests use examples only: MYHOST, MYPASSWORD, PGPASSWORD, MYOPTIONS, HARLEQUIN_TEST_DB, HARLEQUIN_TEST_TOKEN, HARLEQUIN_TEST_VAR."
+    },
+    {
+      "class": "no_debug",
+      "unit": "harlequin",
+      "what": "No debug or attach command",
+      "why": "There is no launch configuration, debugpy, breakpoint setting or inspector flag in the tracked files. AGENTS.md:47 only says to pass -n0 to pytest when a debugger is used, and textual run --dev (Makefile:39) is a start that prints full tracebacks."
+    },
+    {
+      "class": "environment_file",
+      "unit": "harlequin",
+      "what": "The local f1.db database and the profiles dev and sqlite that make serve, make sqlite and scripts/export_screenshots.py use",
+      "why": "Makefile:39, Makefile:44 and scripts/export_screenshots.py:35 name them; .gitignore excludes *.db* and .harlequin.toml, and no file says how to create them. A missing profile stops the start; a missing f1.db is created empty."
+    },
+    {
+      "class": "not_established",
+      "unit": "harlequin",
+      "what": "Other variables that move the cache, data and log folders",
+      "why": "src/harlequin/catalog_cache.py:101, src/harlequin/editor_cache.py:59, src/harlequin/windows_timezone.py:19 and src/harlequin/crash.py:49 ask platformdirs, which reads variables such as XDG_CACHE_HOME and XDG_DATA_HOME; the repository names only those listed here. boto3 and the DuckDB extensions read variables of their own in the same way."
+    },
+    {
+      "class": "not_established",
+      "unit": "harlequin",
+      "what": "The command that runs the trigger evaluation of the Agent Skill",
+      "why": "tests/skill_evals/README.md:6 describes a loop of the external skill-creator skill that needs the claude CLI and gives no command line."
     }
   ]
 }

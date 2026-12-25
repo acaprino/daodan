@@ -9,7 +9,14 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-const MUKADE_TAG = 'v0.1.19'; // `MUKADE_VERSION` of `daodan/core/engines.py`
+function readMukadeTag() {
+  const src = fs.readFileSync(new URL('../../daodan/core/engines.py', import.meta.url), 'utf8');
+  const match = /^MUKADE_VERSION\s*=\s*"([^"]+)"/m.exec(src);
+  if (!match) throw new Error('MUKADE_VERSION not found in daodan/core/engines.py');
+  return `v${match[1]}`;
+}
+
+const MUKADE_TAG = readMukadeTag();
 
 function scratchEnv(scratch) {
   return {
@@ -113,6 +120,7 @@ async function downloadAsset(asset, destPath) {
       fs.writeFileSync(destPath, Buffer.from(await apiRes.arrayBuffer()));
       return;
     }
+    console.warn(`authenticated asset API download returned HTTP ${apiRes.status} for ${asset.name}; falling back to browser_download_url`);
   }
   const res = await fetch(asset.browser_download_url, {
     headers: { 'User-Agent': 'daodan-release-bundle-tools', Accept: 'application/octet-stream' },
@@ -160,11 +168,12 @@ async function fetchRelease(tool, scratch, index) {
   const zipPath = path.join(scratch, asset.name);
   await downloadAsset(asset, zipPath);
   const actualZipSha = sha256File(zipPath);
-  if (typeof asset.digest === 'string' && asset.digest.startsWith('sha256:')) {
-    const expected = asset.digest.slice('sha256:'.length).toLowerCase();
-    if (actualZipSha !== expected) {
-      throw new Error(`${asset.name}: SHA-256 mismatch (got ${actualZipSha}, expected ${expected})`);
-    }
+  if (typeof asset.digest !== 'string' || !asset.digest.startsWith('sha256:')) {
+    throw new Error(`${asset.name}: missing sha256 digest in release metadata`);
+  }
+  const expected = asset.digest.slice('sha256:'.length).toLowerCase();
+  if (actualZipSha !== expected) {
+    throw new Error(`${asset.name}: SHA-256 mismatch (got ${actualZipSha}, expected ${expected})`);
   }
   const extractDir = path.join(scratch, `release-${index}`);
   expandZip(zipPath, extractDir);

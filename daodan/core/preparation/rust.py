@@ -97,3 +97,18 @@ def toolchain_at(stated: Sequence[dict], root: str) -> list[dict]:
 def toolchains(record: dict, one: dict) -> list[dict]:
     crates = crates_root(one)
     return toolchain_at(record.get("toolchains") or (), crates) if crates is not None else []
+
+
+def version_lines(one: dict, number: int, own: dict) -> list[str]:
+    """Emit `DAODAN-VERSION` probes for `rustc` and `cargo` in `one`'s Cargo root."""
+    crates = crates_root(one)
+    if crates is None:
+        return []
+    from .base import folder
+    cwd = folder(crates)
+    return [
+        f"( cd {cwd} && v=$(rustc -V 2>/dev/null | awk '{{print $2}}')"
+        f' && [ -n "$v" ] && printf "DAODAN-VERSION {number} rustc %s\\n" "$v" || true )',
+        f"( cd {cwd} && v=$(cargo -V 2>/dev/null | awk '{{print $2}}')"
+        f' && [ -n "$v" ] && printf "DAODAN-VERSION {number} cargo %s\\n" "$v" || true )',
+    ]

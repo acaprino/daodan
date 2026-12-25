@@ -1,411 +1,2878 @@
 {
- "case": "gum",
- "root": "gum",
- "scope": "sistema",
- "commit": "b4a8eceee6552a61d683934ff736b998e3d4c80b",
- "made": "2026-12-02",
- "nodes": [
-  {
-   "name": "Gum",
-   "type": "altro",
-   "members": [
-    "."
-   ],
-   "what": "CLI toolkit for interactive shell script components.",
-   "proof": [
+  "case": "gum",
+  "root": "gum",
+  "scope": "sistema",
+  "commit": "b4a8eceee6552a61d683934ff736b998e3d4c80b",
+  "made": "2026-12-23",
+  "nodes": [
     {
-     "at": "main.go:75",
-     "has": "ctx.Run()"
-    }
-   ]
-  },
-  {
-   "name": "Gum command dispatcher",
-   "type": "applicazione",
-   "what": "Reads CLI arguments and dispatches subcommands with Kong.",
-   "proof": [
-    {
-     "at": "main.go:75",
-     "has": "ctx.Run()"
-    }
-   ],
-   "members": [
-    "main.go",
-    "gum.go"
-   ],
-   "inside": "Gum"
-  },
-  {
-   "name": "Choice and input prompts",
-   "type": "funzionalità",
-   "what": "Provides interactive choice and input prompts using Bubble Tea.",
-   "proof": [
-    {
-     "at": "input/command.go:65",
-     "has": "tea.NewProgram("
-    }
-   ],
-   "inside": "Gum command dispatcher",
-   "members": [
-    "choose",
-    "input"
-   ]
-  },
-  {
-   "name": "Shell result output",
-   "type": "funzionalità",
-   "what": "Reports submitted values or formatted text on stdout for shell scripts.",
-   "proof": [
-    {
-     "at": "input/command.go:79",
-     "has": "fmt.Println(m.textinput.Value())"
-    }
-   ],
-   "inside": "Gum command dispatcher",
-   "members": [
-    "input/command.go",
-    "choose/command.go",
-    "format/command.go"
-   ]
-  },
-  {
-   "name": "Spinner execution",
-   "type": "funzionalità",
-   "what": "Displays progress during execution of a caller-selected program.",
-   "proof": [
-    {
-     "at": "spin/command.go:40",
-     "has": "tea.NewProgram("
-    }
-   ],
-   "inside": "Gum command dispatcher",
-   "members": [
-    "spin"
-   ]
-  },
-  {
-   "name": "Text formatting",
-   "type": "funzionalità",
-   "what": "Formats Markdown, code, templates and emoji as terminal output.",
-   "proof": [
-    {
-     "at": "format/command.go:22",
-     "has": "func (o Options) Run()"
-    }
-   ],
-   "inside": "Gum command dispatcher",
-   "members": [
-    "format"
-   ]
-  },
-  {
-   "name": "Script user",
-   "type": "attore",
-   "what": "Invokes commands in scripts or directly in a shell.",
-   "proof": [
-    {
-     "at": "README.md:188",
-     "has": "gum input"
-    }
-   ],
-   "position": "external"
-  },
-  {
-   "name": "Interactive terminal",
-   "type": "dispositivo",
-   "what": "Shows the UI, while shell stdout carries the result.",
-   "proof": [
-    {
-     "at": "input/command.go:67",
-     "has": "tea.WithOutput(os.Stderr)"
-    }
-   ],
-   "position": "external"
-  },
-  {
-   "name": "Caller-selected child command",
-   "type": "servizio o API",
-   "what": "Program provided explicitly by the caller to the spinner.",
-   "proof": [
-    {
-     "at": "spin/spin.go:75",
-     "has": "exec.CommandContext"
-    }
-   ],
-   "position": "external",
-   "family": "provider",
-   "role": "local subprocess",
-   "mode": "child process"
-  },
-  {
-   "name": "Github Actions",
-   "type": "servizio o API",
-   "what": "Runs the project build through a reusable workflow.",
-   "proof": [
-    {
-     "at": ".github/workflows/build.yml:11",
-     "has": "uses: charmbracelet/meta/.github/workflows/build.yml"
-    }
-   ],
-   "position": "external",
-   "registry": "github.actions",
-   "family": "provider",
-   "role": "continuous integration",
-   "mode": "repository events"
-  },
-  {
-   "name": "Build automation",
-   "type": "altro",
-   "members": [
-    ".github/workflows"
-   ],
-   "what": "Delegates the build to the shared GitHub Actions workflow.",
-   "proof": [
-    {
-     "at": ".github/workflows/build.yml:11",
-     "has": "uses: charmbracelet/meta/.github/workflows/build.yml"
-    }
-   ],
-   "inside": "Gum"
-  }
- ],
- "flows": [
-  {
-   "name": "Prompt for a shell value",
-   "area": "funzioni principali",
-   "types": [
-    "funzionale"
-   ],
-   "nodes": [
-    "Script user",
-    "Gum command dispatcher",
-    "Choice and input prompts",
-    "Interactive terminal",
-    "Shell result output"
-   ],
-   "entries": [
-    {
-     "node": "Script user",
-     "kind": "comando",
-     "what": "Invokes an interactive choice or input subcommand."
-    }
-   ],
-   "arrows": [
-    {
-     "from": "Script user",
-     "to": "Gum command dispatcher",
-     "kind": "attiva",
-     "data": "Subcommand and options",
-     "cite": "main.go:45",
-     "has": "kong.Parse("
+      "name": "Gum",
+      "type": "altro",
+      "members": [
+        "."
+      ],
+      "what": "CLI toolkit for interactive shell script components.",
+      "proof": [
+        {
+          "at": "main.go:75",
+          "has": "ctx.Run()"
+        }
+      ]
     },
     {
-     "from": "Gum command dispatcher",
-     "to": "Choice and input prompts",
-     "kind": "chiama",
-     "data": "Interactive input handler",
-     "cite": "input/command.go:19",
-     "has": "func (o Options) Run()"
+      "name": "Gum command dispatcher",
+      "type": "applicazione",
+      "what": "Reads CLI arguments and dispatches subcommands with Kong.",
+      "proof": [
+        {
+          "at": "main.go:75",
+          "has": "ctx.Run()"
+        }
+      ],
+      "members": [
+        "main.go",
+        "gum.go"
+      ],
+      "inside": "Gum"
     },
     {
-     "from": "Choice and input prompts",
-     "to": "Interactive terminal",
-     "kind": "scrive",
-     "data": "Prompt UI on stderr",
-     "cite": "input/command.go:67",
-     "has": "tea.WithOutput(os.Stderr)"
+      "name": "Option list prompt",
+      "type": "funzionalità",
+      "what": "Shows a paginated list and returns the options the person selects, one or more.",
+      "proof": [
+        {
+          "at": "choose/command.go:149",
+          "has": "tea.NewProgram("
+        }
+      ],
+      "inside": "Gum command dispatcher",
+      "members": [
+        "choose"
+      ]
     },
     {
-     "from": "Choice and input prompts",
-     "to": "Shell result output",
-     "kind": "trasferisce",
-     "data": "Submitted input",
-     "cite": "input/command.go:79",
-     "has": "fmt.Println(m.textinput.Value())"
-    }
-   ],
-   "effects": [
-    {
-     "node": "Shell result output",
-     "what": "Emits the selected or typed value for the caller."
-    }
-   ]
-  },
-  {
-   "name": "Show progress for a command",
-   "area": "funzioni principali",
-   "types": [
-    "funzionale"
-   ],
-   "nodes": [
-    "Script user",
-    "Spinner execution",
-    "Caller-selected child command",
-    "Interactive terminal"
-   ],
-   "entries": [
-    {
-     "node": "Script user",
-     "kind": "comando",
-     "what": "Invokes gum spin with the intended command."
-    }
-   ],
-   "arrows": [
-    {
-     "from": "Script user",
-     "to": "Spinner execution",
-     "kind": "attiva",
-     "data": "Spinner command",
-     "cite": "README.md:293",
-     "has": "gum spin --spinner dot"
+      "name": "Text input prompt",
+      "type": "funzionalità",
+      "what": "Asks for one line of text, with an optional mask for passwords.",
+      "proof": [
+        {
+          "at": "input/command.go:65",
+          "has": "tea.NewProgram("
+        }
+      ],
+      "inside": "Gum command dispatcher",
+      "members": [
+        "input"
+      ]
     },
     {
-     "from": "Spinner execution",
-     "to": "Caller-selected child command",
-     "kind": "attiva",
-     "data": "Caller-selected program and arguments",
-     "cite": "spin/spin.go:75",
-     "has": "exec.CommandContext"
+      "name": "Long text prompt",
+      "type": "funzionalità",
+      "what": "Asks for text of more than one line and can hand it to the text editor of the person.",
+      "proof": [
+        {
+          "at": "write/command.go:72",
+          "has": "tea.NewProgram("
+        }
+      ],
+      "inside": "Gum command dispatcher",
+      "members": [
+        "write"
+      ]
     },
     {
-     "from": "Spinner execution",
-     "to": "Interactive terminal",
-     "kind": "scrive",
-     "data": "Spinner frame stream",
-     "cite": "spin/command.go:42",
-     "has": "tea.WithOutput(os.Stderr)"
-    }
-   ],
-   "effects": [
-    {
-     "node": "Interactive terminal",
-     "what": "Shows progress and passes through output as configured."
-    }
-   ]
-  },
-  {
-   "name": "Format a short Markdown document",
-   "area": "funzioni principali",
-   "types": [
-    "funzionale"
-   ],
-   "nodes": [
-    "Script user",
-    "Text formatting",
-    "Shell result output"
-   ],
-   "entries": [
-    {
-     "node": "Script user",
-     "kind": "comando",
-     "what": "Provides text as arguments or from stdin."
-    }
-   ],
-   "arrows": [
-    {
-     "from": "Script user",
-     "to": "Text formatting",
-     "kind": "attiva",
-     "data": "Formatting command and input",
-     "cite": "README.md:351",
-     "has": "gum format --"
+      "name": "Filter prompt",
+      "type": "funzionalità",
+      "what": "Narrows a list while the person types, with fuzzy or exact matching. Without a list it offers the files of the current folder.",
+      "proof": [
+        {
+          "at": "filter/command.go:147",
+          "has": "tea.NewProgram("
+        }
+      ],
+      "inside": "Gum command dispatcher",
+      "members": [
+        "filter",
+        "internal/files"
+      ]
     },
     {
-     "from": "Text formatting",
-     "to": "Shell result output",
-     "kind": "scrive",
-     "data": "Result on standard output",
-     "cite": "format/command.go:45",
-     "has": "tty.Writer()"
-    }
-   ],
-   "effects": [
+      "name": "Confirmation prompt",
+      "type": "funzionalità",
+      "what": "Asks for a yes or no answer and returns it as the exit code.",
+      "proof": [
+        {
+          "at": "confirm/command.go:48",
+          "has": "tea.NewProgram("
+        }
+      ],
+      "inside": "Gum command dispatcher",
+      "members": [
+        "confirm"
+      ]
+    },
     {
-     "node": "Shell result output",
-     "what": "Receives the formatted document."
-    }
-   ]
-  },
-  {
-   "name": "Trigger the reusable build workflow",
-   "area": "esercizio",
-   "types": [
-    "devops"
-   ],
-   "nodes": [
-    "Github Actions",
-    "Build automation"
-   ],
-   "entries": [
+      "name": "File picker",
+      "type": "funzionalità",
+      "what": "Lets the person walk the folders and pick a file or a folder.",
+      "proof": [
+        {
+          "at": "file/command.go:64",
+          "has": "tea.NewProgram("
+        }
+      ],
+      "inside": "Gum command dispatcher",
+      "members": [
+        "file"
+      ]
+    },
     {
-     "node": "Github Actions",
-     "kind": "evento del repository",
-     "what": "Runs the CI build workflow."
-    }
-   ],
-   "arrows": [
+      "name": "CSV table",
+      "type": "funzionalità",
+      "what": "Reads CSV data and lets the person select a row, or prints the table without interaction.",
+      "proof": [
+        {
+          "at": "table/command.go:40",
+          "has": "csv.NewReader("
+        }
+      ],
+      "inside": "Gum command dispatcher",
+      "members": [
+        "table"
+      ]
+    },
     {
-     "from": "Github Actions",
-     "to": "Build automation",
-     "kind": "attiva",
-     "data": "Calls the shared build workflow",
-     "cite": ".github/workflows/build.yml:11",
-     "has": "uses: charmbracelet/meta/.github/workflows/build.yml"
-    }
-   ],
-   "effects": [
+      "name": "Terminal pager",
+      "type": "funzionalità",
+      "what": "Scrolls text on the alternate screen, with line numbers and a search by regular expression.",
+      "proof": [
+        {
+          "at": "pager/command.go:50",
+          "has": "tea.NewProgram("
+        }
+      ],
+      "inside": "Gum command dispatcher",
+      "members": [
+        "pager"
+      ]
+    },
     {
-     "node": "Build automation",
-     "what": "Build targets are selected by the reusable workflow."
+      "name": "Spinner execution",
+      "type": "funzionalità",
+      "what": "Displays progress during execution of a caller-selected program.",
+      "proof": [
+        {
+          "at": "spin/command.go:40",
+          "has": "tea.NewProgram("
+        }
+      ],
+      "inside": "Gum command dispatcher",
+      "members": [
+        "spin"
+      ]
+    },
+    {
+      "name": "Text formatting",
+      "type": "funzionalità",
+      "what": "Formats Markdown, code, templates and emoji as terminal output.",
+      "proof": [
+        {
+          "at": "format/command.go:22",
+          "has": "func (o Options) Run()"
+        }
+      ],
+      "inside": "Gum command dispatcher",
+      "members": [
+        "format"
+      ]
+    },
+    {
+      "name": "Text styling and joining",
+      "type": "funzionalità",
+      "what": "Applies colours, borders and spacing to text, and joins blocks of text side by side or one above the other.",
+      "proof": [
+        {
+          "at": "style/command.go:35",
+          "has": "o.Style.ToLipgloss().Render(text)"
+        }
+      ],
+      "inside": "Gum command dispatcher",
+      "members": [
+        "style",
+        "join"
+      ]
+    },
+    {
+      "name": "Message logging",
+      "type": "funzionalità",
+      "what": "Writes a levelled log message as text, JSON or logfmt on stderr or at the end of a file.",
+      "proof": [
+        {
+          "at": "log/command.go:17",
+          "has": "log.New(os.Stderr)"
+        }
+      ],
+      "inside": "Gum command dispatcher",
+      "members": [
+        "log"
+      ]
+    },
+    {
+      "name": "Version check",
+      "type": "funzionalità",
+      "what": "Compares the version of the program with a semantic version constraint.",
+      "proof": [
+        {
+          "at": "version/command.go:22",
+          "has": "c.Check(v)"
+        }
+      ],
+      "inside": "Gum command dispatcher",
+      "members": [
+        "version"
+      ]
+    },
+    {
+      "name": "Shell completion scripts",
+      "type": "funzionalità",
+      "what": "Generates the completion scripts for bash, zsh and fish from the command model.",
+      "proof": [
+        {
+          "at": "completion/command.go:14",
+          "has": "Bash Bash"
+        }
+      ],
+      "inside": "Gum command dispatcher",
+      "members": [
+        "completion"
+      ]
+    },
+    {
+      "name": "Man page",
+      "type": "funzionalità",
+      "what": "Generates the manual page from the command model.",
+      "proof": [
+        {
+          "at": "man/command.go:19",
+          "has": "mangokong.NewManPage("
+        }
+      ],
+      "inside": "Gum command dispatcher",
+      "members": [
+        "man"
+      ]
+    },
+    {
+      "name": "Standard input reader",
+      "type": "funzionalità",
+      "what": "Reads piped input and can strip its ANSI sequences.",
+      "proof": [
+        {
+          "at": "internal/stdin/stdin.go:47",
+          "has": "bufio.NewReader(os.Stdin)"
+        }
+      ],
+      "inside": "Gum command dispatcher",
+      "members": [
+        "internal/stdin"
+      ]
+    },
+    {
+      "name": "Terminal-aware output",
+      "type": "funzionalità",
+      "what": "Writes on stdout and lowers or strips the colours that the terminal or the environment does not accept.",
+      "proof": [
+        {
+          "at": "internal/tty/tty.go:14",
+          "has": "colorprofile.NewWriter("
+        }
+      ],
+      "inside": "Gum command dispatcher",
+      "members": [
+        "internal/tty"
+      ]
+    },
+    {
+      "name": "Time limit and exit codes",
+      "type": "funzionalità",
+      "what": "Expires a prompt after its timeout and gives scripts distinct exit codes for a timeout and an interrupt.",
+      "proof": [
+        {
+          "at": "internal/timeout/context.go:15",
+          "has": "context.WithTimeout("
+        }
+      ],
+      "inside": "Gum command dispatcher",
+      "members": [
+        "internal/timeout",
+        "internal/exit"
+      ]
+    },
+    {
+      "name": "Example scripts",
+      "type": "funzionalità",
+      "what": "Sample shell, Python, Ruby and Node.js programs that call the installed gum.",
+      "proof": [
+        {
+          "at": "examples/commit.sh:17",
+          "has": "gum choose"
+        }
+      ],
+      "inside": "Gum",
+      "members": [
+        "examples"
+      ]
+    },
+    {
+      "name": "Build automation",
+      "type": "altro",
+      "members": [
+        ".github/workflows/build.yml",
+        ".github/workflows/lint.yml"
+      ],
+      "what": "Delegates the build and the lint of the repository to the shared workflows.",
+      "proof": [
+        {
+          "at": ".github/workflows/build.yml:11",
+          "has": "uses: charmbracelet/meta/.github/workflows/build.yml"
+        }
+      ],
+      "inside": "Gum"
+    },
+    {
+      "name": "Release publishing",
+      "type": "altro",
+      "what": "Hands a version tag or a push to main to the shared GoReleaser workflows, with the release settings and the image definition of the project.",
+      "proof": [
+        {
+          "at": ".github/workflows/goreleaser.yml:16",
+          "has": "uses: charmbracelet/meta/.github/workflows/goreleaser.yml@main"
+        }
+      ],
+      "inside": "Gum",
+      "members": [
+        ".github/workflows/goreleaser.yml",
+        ".github/workflows/nightly.yml",
+        ".goreleaser.yml",
+        "Dockerfile"
+      ]
+    },
+    {
+      "name": "Weekly settings sync",
+      "type": "lavoro a orario",
+      "what": "Runs the shared jobs that sync the Dependabot and lint settings, every Sunday at midnight.",
+      "proof": [
+        {
+          "at": ".github/workflows/dependabot-sync.yml:4",
+          "has": "cron:"
+        }
+      ],
+      "inside": "Gum",
+      "members": [
+        ".github/workflows/dependabot-sync.yml",
+        ".github/workflows/lint-sync.yml"
+      ]
+    },
+    {
+      "name": "Nix package",
+      "type": "altro",
+      "what": "Flake and derivation that build gum with Nix and offer it as a package and an overlay.",
+      "proof": [
+        {
+          "at": "flake.nix:13",
+          "has": "packages.default"
+        }
+      ],
+      "inside": "Gum",
+      "members": [
+        "flake.nix",
+        "default.nix"
+      ]
+    },
+    {
+      "name": "Script user",
+      "type": "attore",
+      "what": "Invokes commands in scripts or directly in a shell.",
+      "proof": [
+        {
+          "at": "README.md:188",
+          "has": "gum input"
+        }
+      ],
+      "position": "external"
+    },
+    {
+      "name": "Interactive terminal",
+      "type": "dispositivo",
+      "what": "Shows the prompts and sends the keys. Every prompt except the pager draws on stderr, so stdout stays free for the result.",
+      "proof": [
+        {
+          "at": "input/command.go:67",
+          "has": "tea.WithOutput(os.Stderr)"
+        }
+      ],
+      "position": "external"
+    },
+    {
+      "name": "Shell pipeline",
+      "type": "dispositivo",
+      "what": "The piped input, the standard output and the exit code of a gum command, as the calling script sees them.",
+      "proof": [
+        {
+          "at": "input/command.go:79",
+          "has": "fmt.Println(m.textinput.Value())"
+        }
+      ],
+      "position": "external"
+    },
+    {
+      "name": "Local filesystem",
+      "type": "filesystem",
+      "what": "Folders the person browses, CSV files, the log file and the temporary file of the editor.",
+      "proof": [
+        {
+          "at": "table/command.go:27",
+          "has": "os.Open(o.File)"
+        }
+      ],
+      "position": "external"
+    },
+    {
+      "name": "Caller-selected child command",
+      "type": "servizio o API",
+      "what": "Program provided explicitly by the caller to the spinner.",
+      "proof": [
+        {
+          "at": "spin/spin.go:75",
+          "has": "exec.CommandContext"
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "local subprocess",
+      "mode": "child process"
+    },
+    {
+      "name": "Text editor",
+      "type": "servizio o API",
+      "what": "Editor program of the person, opened on a temporary file with Ctrl+E.",
+      "proof": [
+        {
+          "at": "write/write.go:203",
+          "has": "tea.ExecProcess(cmd, cb)"
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "edits the text of the long text prompt",
+      "mode": "child process that takes over the terminal"
+    },
+    {
+      "name": "Git",
+      "type": "servizio o API",
+      "what": "The git program that the example scripts call for commits, staging and branches.",
+      "proof": [
+        {
+          "at": "examples/commit.sh:28",
+          "has": "git commit -m \"$SUMMARY\""
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "version control client of the examples",
+      "mode": "child process"
+    },
+    {
+      "name": "Maintainer",
+      "type": "attore",
+      "what": "Pushes to the repository and creates the version tags that start a release.",
+      "proof": [
+        {
+          "at": ".github/workflows/goreleaser.yml:8",
+          "has": "v*.*.*"
+        }
+      ],
+      "position": "external"
+    },
+    {
+      "name": "Github Actions",
+      "type": "servizio o API",
+      "what": "Runs the build, lint, nightly, release and weekly sync workflows, each through a reusable workflow of charmbracelet/meta.",
+      "proof": [
+        {
+          "at": ".github/workflows/build.yml:11",
+          "has": "uses: charmbracelet/meta/.github/workflows/build.yml"
+        }
+      ],
+      "position": "external",
+      "registry": "github.actions",
+      "family": "provider",
+      "role": "continuous integration and delivery",
+      "mode": "repository events"
+    },
+    {
+      "name": "Shared Charm workflows",
+      "type": "altro",
+      "position": "unseen",
+      "where": "the repository charmbracelet/meta: its reusable workflows and goreleaser-full.yaml, both followed at main",
+      "what": "Holds the steps that build, lint, package and publish gum and the other Charm programs.",
+      "proof": [
+        {
+          "at": ".github/workflows/goreleaser.yml:16",
+          "has": "uses: charmbracelet/meta"
+        },
+        {
+          "at": ".goreleaser.yml:9",
+          "has": "charmbracelet/meta/main/goreleaser-full.yaml"
+        }
+      ],
+      "inside": "Gum"
+    },
+    {
+      "name": "GitHub",
+      "type": "servizio o API",
+      "what": "Holds the repository, the shared release settings, the milestones that a release closes and the inputs of the Nix flake.",
+      "proof": [
+        {
+          "at": ".goreleaser.yml:21",
+          "has": "close: true"
+        }
+      ],
+      "position": "external",
+      "registry": "github",
+      "family": "provider",
+      "role": "repository host and releases",
+      "mode": "release tool, workflows and flake inputs"
+    },
+    {
+      "name": "Docker Hub",
+      "type": "servizio o API",
+      "what": "Registry whose credentials the release and nightly workflows receive.",
+      "proof": [
+        {
+          "at": ".github/workflows/goreleaser.yml:18",
+          "has": "docker_username:"
+        }
+      ],
+      "position": "external",
+      "registry": "docker-hub",
+      "family": "provider",
+      "role": "container image registry",
+      "mode": "image push by the shared workflow"
+    },
+    {
+      "name": "Google Container Registry",
+      "type": "servizio o API",
+      "what": "Serves the distroless static image under the gum image.",
+      "proof": [
+        {
+          "at": "Dockerfile:1",
+          "has": "gcr.io/distroless/static"
+        }
+      ],
+      "position": "external",
+      "registry": "google-container-registry",
+      "family": "provider",
+      "role": "base image registry",
+      "mode": "image pull"
+    },
+    {
+      "name": "Gemfury",
+      "type": "servizio o API",
+      "what": "Package host whose token the release workflow receives.",
+      "proof": [
+        {
+          "at": ".github/workflows/goreleaser.yml:22",
+          "has": "fury_token:"
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "Linux package repository",
+      "mode": "package upload by the shared workflow"
+    },
+    {
+      "name": "Apple",
+      "type": "servizio o API",
+      "what": "Notary service whose key signs off the macOS binaries of the release and nightly builds.",
+      "proof": [
+        {
+          "at": ".github/workflows/goreleaser.yml:29",
+          "has": "macos_notary_key:"
+        }
+      ],
+      "position": "external",
+      "registry": "apple",
+      "family": "provider",
+      "role": "macOS notarization",
+      "mode": "submission by the shared workflow"
+    },
+    {
+      "name": "Dependabot",
+      "type": "servizio o API",
+      "what": "Opens grouped monthly updates of the Go modules, the actions and the base image.",
+      "proof": [
+        {
+          "at": ".github/dependabot.yml:4",
+          "has": "package-ecosystem: \"gomod\""
+        }
+      ],
+      "position": "external",
+      "registry": "dependabot",
+      "family": "provider",
+      "role": "dependency updates",
+      "mode": "schedule of .github/dependabot.yml"
     }
-   ]
-  }
- ],
- "areas": [
-  {
-   "name": "accesso e identità",
-   "present": false
-  },
-  {
-   "name": "funzioni principali",
-   "present": true
-  },
-  {
-   "name": "pagamenti e abbonamenti",
-   "present": false
-  },
-  {
-   "name": "dati dell'utente",
-   "present": false
-  },
-  {
-   "name": "integrazioni esterne",
-   "present": false
-  },
-  {
-   "name": "comunicazioni",
-   "present": false
-  },
-  {
-   "name": "amministrazione",
-   "present": false
-  },
-  {
-   "name": "esercizio",
-   "present": true
-  }
- ],
- "packages": [
-  {
-   "name": "charm.land/gum/v2",
-   "path": ".",
-   "manifest": "go.mod"
-  }
- ],
- "gaps": [
-  {
-   "what": "The map focuses on representative input, selection, formatting and spinner commands.",
-   "why": "Other handler packages are listed as subcommands in gum.go."
-  }
- ]
+  ],
+  "flows": [
+    {
+      "name": "Choose options from a list",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Script user",
+        "Gum command dispatcher",
+        "Option list prompt",
+        "Standard input reader",
+        "Shell pipeline",
+        "Interactive terminal",
+        "Terminal-aware output"
+      ],
+      "entries": [
+        {
+          "node": "Script user",
+          "kind": "comando",
+          "what": "Runs gum choose."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Shell pipeline",
+          "what": "Receives the selected options, joined by the output delimiter."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Script user",
+          "to": "Gum command dispatcher",
+          "kind": "attiva",
+          "data": "gum choose with its arguments and flags",
+          "cite": "main.go:46",
+          "has": "kong.Parse("
+        },
+        {
+          "from": "Gum command dispatcher",
+          "to": "Option list prompt",
+          "kind": "chiama",
+          "data": "Parsed options of gum choose",
+          "cite": "main.go:75",
+          "has": "ctx.Run()"
+        },
+        {
+          "from": "Option list prompt",
+          "to": "Standard input reader",
+          "kind": "chiama",
+          "data": "Request for the piped text",
+          "cite": "choose/command.go:24",
+          "has": "stdin.Read(stdin.StripANSI"
+        },
+        {
+          "from": "Shell pipeline",
+          "to": "Standard input reader",
+          "kind": "legge",
+          "data": "Text piped by the script",
+          "cite": "internal/stdin/stdin.go:62",
+          "has": "reader.ReadRune()"
+        },
+        {
+          "from": "Option list prompt",
+          "to": "Interactive terminal",
+          "kind": "scrive",
+          "data": "Prompt drawn on stderr",
+          "cite": "choose/command.go:151",
+          "has": "tea.WithOutput(os.Stderr)"
+        },
+        {
+          "from": "Interactive terminal",
+          "to": "Option list prompt",
+          "kind": "invia",
+          "data": "Keys that move, toggle and submit",
+          "cite": "choose/choose.go:192",
+          "has": "key.Matches(msg, km.Toggle)"
+        },
+        {
+          "from": "Option list prompt",
+          "to": "Terminal-aware output",
+          "kind": "chiama",
+          "data": "Values of the selected options",
+          "cite": "choose/command.go:176",
+          "has": "tty.Println(strings.Join(out"
+        },
+        {
+          "from": "Terminal-aware output",
+          "to": "Shell pipeline",
+          "kind": "scrive",
+          "data": "Selected options",
+          "cite": "internal/tty/tty.go:26",
+          "has": "fmt.Fprintln(stdout(), s)"
+        }
+      ]
+    },
+    {
+      "name": "Ask for a line of text",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Script user",
+        "Gum command dispatcher",
+        "Text input prompt",
+        "Standard input reader",
+        "Shell pipeline",
+        "Interactive terminal"
+      ],
+      "entries": [
+        {
+          "node": "Script user",
+          "kind": "comando",
+          "what": "Runs gum input."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Shell pipeline",
+          "what": "Receives the submitted line. Leaving with Esc ends with the error \"not submitted\" and no output."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Script user",
+          "to": "Gum command dispatcher",
+          "kind": "attiva",
+          "data": "gum input with its arguments and flags",
+          "cite": "main.go:46",
+          "has": "kong.Parse("
+        },
+        {
+          "from": "Gum command dispatcher",
+          "to": "Text input prompt",
+          "kind": "chiama",
+          "data": "Parsed options of gum input",
+          "cite": "main.go:75",
+          "has": "ctx.Run()"
+        },
+        {
+          "from": "Text input prompt",
+          "to": "Standard input reader",
+          "kind": "chiama",
+          "data": "Request for a piped initial value",
+          "cite": "input/command.go:21",
+          "has": "stdin.Read(stdin.StripANSI"
+        },
+        {
+          "from": "Shell pipeline",
+          "to": "Standard input reader",
+          "kind": "legge",
+          "data": "Text piped by the script",
+          "cite": "internal/stdin/stdin.go:62",
+          "has": "reader.ReadRune()"
+        },
+        {
+          "from": "Text input prompt",
+          "to": "Interactive terminal",
+          "kind": "scrive",
+          "data": "Prompt drawn on stderr",
+          "cite": "input/command.go:67",
+          "has": "tea.WithOutput(os.Stderr)"
+        },
+        {
+          "from": "Interactive terminal",
+          "to": "Text input prompt",
+          "kind": "invia",
+          "data": "Typed text and Enter",
+          "cite": "input/input.go:94",
+          "has": "m.submitted = true"
+        },
+        {
+          "from": "Text input prompt",
+          "to": "Shell pipeline",
+          "kind": "scrive",
+          "data": "Submitted line",
+          "cite": "input/command.go:79",
+          "has": "fmt.Println(m.textinput.Value())"
+        }
+      ]
+    },
+    {
+      "name": "Ask for long text",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Script user",
+        "Gum command dispatcher",
+        "Long text prompt",
+        "Standard input reader",
+        "Shell pipeline",
+        "Interactive terminal"
+      ],
+      "entries": [
+        {
+          "node": "Script user",
+          "kind": "comando",
+          "what": "Runs gum write."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Shell pipeline",
+          "what": "Receives the submitted text."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Script user",
+          "to": "Gum command dispatcher",
+          "kind": "attiva",
+          "data": "gum write with its arguments and flags",
+          "cite": "main.go:46",
+          "has": "kong.Parse("
+        },
+        {
+          "from": "Gum command dispatcher",
+          "to": "Long text prompt",
+          "kind": "chiama",
+          "data": "Parsed options of gum write",
+          "cite": "main.go:75",
+          "has": "ctx.Run()"
+        },
+        {
+          "from": "Long text prompt",
+          "to": "Standard input reader",
+          "kind": "chiama",
+          "data": "Request for a piped initial text",
+          "cite": "write/command.go:21",
+          "has": "stdin.Read(stdin.StripANSI"
+        },
+        {
+          "from": "Shell pipeline",
+          "to": "Standard input reader",
+          "kind": "legge",
+          "data": "Text piped by the script",
+          "cite": "internal/stdin/stdin.go:62",
+          "has": "reader.ReadRune()"
+        },
+        {
+          "from": "Long text prompt",
+          "to": "Interactive terminal",
+          "kind": "scrive",
+          "data": "Prompt drawn on stderr",
+          "cite": "write/command.go:74",
+          "has": "tea.WithOutput(os.Stderr)"
+        },
+        {
+          "from": "Interactive terminal",
+          "to": "Long text prompt",
+          "kind": "invia",
+          "data": "Typed text, Ctrl+J for a new line and Enter to submit",
+          "cite": "write/write.go:137",
+          "has": "key.Matches(msg, km.Submit)"
+        },
+        {
+          "from": "Long text prompt",
+          "to": "Shell pipeline",
+          "kind": "scrive",
+          "data": "Submitted text",
+          "cite": "write/command.go:85",
+          "has": "fmt.Println(m.textarea.Value())"
+        }
+      ]
+    },
+    {
+      "name": "Edit long text in the text editor",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Interactive terminal",
+        "Long text prompt",
+        "Local filesystem",
+        "Text editor"
+      ],
+      "entries": [
+        {
+          "node": "Interactive terminal",
+          "kind": "controllo dell'interfaccia",
+          "what": "The person presses Ctrl+E inside gum write."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Long text prompt",
+          "what": "Continues with the text saved in the editor. An error of the editor ends the command as interrupted."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Interactive terminal",
+          "to": "Long text prompt",
+          "kind": "invia",
+          "data": "Ctrl+E",
+          "cite": "write/write.go:141",
+          "has": "key.Matches(msg, km.OpenInEditor)"
+        },
+        {
+          "from": "Long text prompt",
+          "to": "Local filesystem",
+          "kind": "scrive",
+          "data": "Current text in a temporary Markdown file",
+          "cite": "write/write.go:167",
+          "has": "io.WriteString(f, content)"
+        },
+        {
+          "from": "Long text prompt",
+          "to": "Text editor",
+          "kind": "attiva",
+          "data": "Path and line of the temporary file",
+          "cite": "write/write.go:203",
+          "has": "tea.ExecProcess(cmd, cb)"
+        },
+        {
+          "from": "Local filesystem",
+          "to": "Long text prompt",
+          "kind": "legge",
+          "data": "Text saved by the editor",
+          "cite": "write/write.go:186",
+          "has": "os.ReadFile(path)"
+        },
+        {
+          "from": "Long text prompt",
+          "to": "Long text prompt",
+          "kind": "trasforma",
+          "data": "Replaces the text of the prompt",
+          "cite": "write/write.go:127",
+          "has": "m.textarea.SetValue(msg.content)"
+        }
+      ]
+    },
+    {
+      "name": "Filter a list while typing",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Script user",
+        "Gum command dispatcher",
+        "Filter prompt",
+        "Standard input reader",
+        "Shell pipeline",
+        "Local filesystem",
+        "Interactive terminal",
+        "Terminal-aware output"
+      ],
+      "entries": [
+        {
+          "node": "Script user",
+          "kind": "comando",
+          "what": "Runs gum filter."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Shell pipeline",
+          "what": "Receives the matched option under the cursor or the selected ones."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Script user",
+          "to": "Gum command dispatcher",
+          "kind": "attiva",
+          "data": "gum filter with its arguments and flags",
+          "cite": "main.go:46",
+          "has": "kong.Parse("
+        },
+        {
+          "from": "Gum command dispatcher",
+          "to": "Filter prompt",
+          "kind": "chiama",
+          "data": "Parsed options of gum filter",
+          "cite": "main.go:75",
+          "has": "ctx.Run()"
+        },
+        {
+          "from": "Filter prompt",
+          "to": "Standard input reader",
+          "kind": "chiama",
+          "data": "Request for the piped options",
+          "cite": "filter/command.go:43",
+          "has": "stdin.Read(stdin.StripANSI"
+        },
+        {
+          "from": "Shell pipeline",
+          "to": "Standard input reader",
+          "kind": "legge",
+          "data": "Text piped by the script",
+          "cite": "internal/stdin/stdin.go:62",
+          "has": "reader.ReadRune()"
+        },
+        {
+          "from": "Local filesystem",
+          "to": "Filter prompt",
+          "kind": "legge",
+          "data": "Files under the current folder, when no option is given",
+          "cite": "internal/files/files.go:14",
+          "has": "filepath.Walk("
+        },
+        {
+          "from": "Filter prompt",
+          "to": "Interactive terminal",
+          "kind": "scrive",
+          "data": "Prompt drawn on stderr",
+          "cite": "filter/command.go:58",
+          "has": "tea.WithOutput(os.Stderr)"
+        },
+        {
+          "from": "Interactive terminal",
+          "to": "Filter prompt",
+          "kind": "invia",
+          "data": "Search text and selection keys",
+          "cite": "filter/filter.go:286",
+          "has": "m.textinput.Update(msg)"
+        },
+        {
+          "from": "Filter prompt",
+          "to": "Filter prompt",
+          "kind": "trasforma",
+          "data": "Options matched and sorted by the fuzzy score",
+          "cite": "filter/filter.go:378",
+          "has": "fuzzy.Find(m.textinput.Value(), choices)"
+        },
+        {
+          "from": "Filter prompt",
+          "to": "Terminal-aware output",
+          "kind": "chiama",
+          "data": "Selected options",
+          "cite": "filter/command.go:166",
+          "has": "tty.Println(m.matches[m.cursor].Str)"
+        },
+        {
+          "from": "Terminal-aware output",
+          "to": "Shell pipeline",
+          "kind": "scrive",
+          "data": "Selected options",
+          "cite": "internal/tty/tty.go:26",
+          "has": "fmt.Fprintln(stdout(), s)"
+        }
+      ]
+    },
+    {
+      "name": "Confirm an action",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Script user",
+        "Gum command dispatcher",
+        "Confirmation prompt",
+        "Standard input reader",
+        "Shell pipeline",
+        "Time limit and exit codes",
+        "Interactive terminal"
+      ],
+      "entries": [
+        {
+          "node": "Script user",
+          "kind": "comando",
+          "what": "Runs gum confirm."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Shell pipeline",
+          "what": "The exit code is 0 for the affirmative answer and 1 for the negative one. A timeout returns the answer selected at that moment, the default one if the person changed nothing."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Script user",
+          "to": "Gum command dispatcher",
+          "kind": "attiva",
+          "data": "gum confirm with its arguments and flags",
+          "cite": "main.go:46",
+          "has": "kong.Parse("
+        },
+        {
+          "from": "Gum command dispatcher",
+          "to": "Confirmation prompt",
+          "kind": "chiama",
+          "data": "Parsed options of gum confirm",
+          "cite": "main.go:75",
+          "has": "ctx.Run()"
+        },
+        {
+          "from": "Confirmation prompt",
+          "to": "Standard input reader",
+          "kind": "chiama",
+          "data": "Request for a piped answer: y or yes accepts, any other line refuses, and both skip the prompt",
+          "cite": "confirm/command.go:19",
+          "has": "stdin.Read(stdin.SingleLine(true))"
+        },
+        {
+          "from": "Shell pipeline",
+          "to": "Standard input reader",
+          "kind": "legge",
+          "data": "First line piped by the script",
+          "cite": "internal/stdin/stdin.go:51",
+          "has": "reader.ReadLine()"
+        },
+        {
+          "from": "Confirmation prompt",
+          "to": "Time limit and exit codes",
+          "kind": "chiama",
+          "data": "Timeout of the prompt",
+          "cite": "confirm/command.go:29",
+          "has": "timeout.Context(o.Timeout)"
+        },
+        {
+          "from": "Confirmation prompt",
+          "to": "Interactive terminal",
+          "kind": "scrive",
+          "data": "Prompt drawn on stderr",
+          "cite": "confirm/command.go:50",
+          "has": "tea.WithOutput(os.Stderr)"
+        },
+        {
+          "from": "Interactive terminal",
+          "to": "Confirmation prompt",
+          "kind": "invia",
+          "data": "Keys that toggle, accept or refuse",
+          "cite": "confirm/confirm.go:124",
+          "has": "key.Matches(msg, m.keys.Affirmative)"
+        },
+        {
+          "from": "Confirmation prompt",
+          "to": "Gum command dispatcher",
+          "kind": "trasferisce",
+          "data": "No error, or exit status 1",
+          "cite": "confirm/command.go:70",
+          "has": "return exit.ErrExit(1)"
+        },
+        {
+          "from": "Gum command dispatcher",
+          "to": "Shell pipeline",
+          "kind": "trasferisce",
+          "data": "Exit code of the answer",
+          "cite": "main.go:78",
+          "has": "os.Exit(int(ex))"
+        }
+      ]
+    },
+    {
+      "name": "Pick a file",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Script user",
+        "Gum command dispatcher",
+        "File picker",
+        "Local filesystem",
+        "Interactive terminal",
+        "Shell pipeline"
+      ],
+      "entries": [
+        {
+          "node": "Script user",
+          "kind": "comando",
+          "what": "Runs gum file."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Shell pipeline",
+          "what": "Receives the path of the file or folder."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Script user",
+          "to": "Gum command dispatcher",
+          "kind": "attiva",
+          "data": "gum file with its arguments and flags",
+          "cite": "main.go:46",
+          "has": "kong.Parse("
+        },
+        {
+          "from": "Gum command dispatcher",
+          "to": "File picker",
+          "kind": "chiama",
+          "data": "Parsed options of gum file",
+          "cite": "main.go:75",
+          "has": "ctx.Run()"
+        },
+        {
+          "from": "Local filesystem",
+          "to": "File picker",
+          "kind": "legge",
+          "data": "Entries of the folder, read by the filepicker of Bubbles",
+          "cite": "file/file.go:67",
+          "has": "m.filepicker.Init()"
+        },
+        {
+          "from": "File picker",
+          "to": "Interactive terminal",
+          "kind": "scrive",
+          "data": "Prompt drawn on stderr",
+          "cite": "file/command.go:66",
+          "has": "tea.WithOutput(os.Stderr)"
+        },
+        {
+          "from": "Interactive terminal",
+          "to": "File picker",
+          "kind": "invia",
+          "data": "Keys that move between folders and select",
+          "cite": "file/file.go:89",
+          "has": "m.filepicker.DidSelectFile(msg)"
+        },
+        {
+          "from": "File picker",
+          "to": "Shell pipeline",
+          "kind": "scrive",
+          "data": "Selected path",
+          "cite": "file/command.go:77",
+          "has": "fmt.Println(m.selectedPath)"
+        }
+      ]
+    },
+    {
+      "name": "Select a row of a CSV table",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Script user",
+        "Gum command dispatcher",
+        "CSV table",
+        "Local filesystem",
+        "Shell pipeline",
+        "Interactive terminal"
+      ],
+      "entries": [
+        {
+          "node": "Script user",
+          "kind": "comando",
+          "what": "Runs gum table."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Shell pipeline",
+          "what": "Receives the selected row as CSV, or one column of it."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Script user",
+          "to": "Gum command dispatcher",
+          "kind": "attiva",
+          "data": "gum table with its arguments and flags",
+          "cite": "main.go:46",
+          "has": "kong.Parse("
+        },
+        {
+          "from": "Gum command dispatcher",
+          "to": "CSV table",
+          "kind": "chiama",
+          "data": "Parsed options of gum table",
+          "cite": "main.go:75",
+          "has": "ctx.Run()"
+        },
+        {
+          "from": "Local filesystem",
+          "to": "CSV table",
+          "kind": "legge",
+          "data": "CSV file named with --file",
+          "cite": "table/command.go:27",
+          "has": "os.Open(o.File)"
+        },
+        {
+          "from": "Shell pipeline",
+          "to": "CSV table",
+          "kind": "legge",
+          "data": "CSV piped by the script",
+          "cite": "table/command.go:35",
+          "has": "input = os.Stdin"
+        },
+        {
+          "from": "CSV table",
+          "to": "CSV table",
+          "kind": "trasforma",
+          "data": "Byte order mark handled, records split into columns and rows",
+          "cite": "table/command.go:65",
+          "has": "reader.ReadAll()"
+        },
+        {
+          "from": "CSV table",
+          "to": "Interactive terminal",
+          "kind": "scrive",
+          "data": "Prompt drawn on stderr",
+          "cite": "table/command.go:156",
+          "has": "tea.WithOutput(os.Stderr)"
+        },
+        {
+          "from": "Interactive terminal",
+          "to": "CSV table",
+          "kind": "invia",
+          "data": "Keys that move and select a row",
+          "cite": "table/table.go:103",
+          "has": "m.table.SelectedRow()"
+        },
+        {
+          "from": "CSV table",
+          "to": "Shell pipeline",
+          "kind": "scrive",
+          "data": "Selected row",
+          "cite": "table/command.go:173",
+          "has": "writer.Write([]string(m.selected))"
+        }
+      ]
+    },
+    {
+      "name": "Print a CSV table",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Script user",
+        "Gum command dispatcher",
+        "CSV table",
+        "Local filesystem",
+        "Shell pipeline",
+        "Terminal-aware output"
+      ],
+      "entries": [
+        {
+          "node": "Script user",
+          "kind": "comando",
+          "what": "Runs gum table --print."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Shell pipeline",
+          "what": "Receives the whole table with its borders."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Script user",
+          "to": "Gum command dispatcher",
+          "kind": "attiva",
+          "data": "gum table --print with its arguments and flags",
+          "cite": "main.go:46",
+          "has": "kong.Parse("
+        },
+        {
+          "from": "Gum command dispatcher",
+          "to": "CSV table",
+          "kind": "chiama",
+          "data": "Parsed options of gum table --print",
+          "cite": "main.go:75",
+          "has": "ctx.Run()"
+        },
+        {
+          "from": "Local filesystem",
+          "to": "CSV table",
+          "kind": "legge",
+          "data": "CSV file named with --file",
+          "cite": "table/command.go:27",
+          "has": "os.Open(o.File)"
+        },
+        {
+          "from": "Shell pipeline",
+          "to": "CSV table",
+          "kind": "legge",
+          "data": "CSV piped by the script",
+          "cite": "table/command.go:35",
+          "has": "input = os.Stdin"
+        },
+        {
+          "from": "CSV table",
+          "to": "Terminal-aware output",
+          "kind": "chiama",
+          "data": "Rendered table",
+          "cite": "table/command.go:127",
+          "has": "tty.Println(table.Render())"
+        },
+        {
+          "from": "Terminal-aware output",
+          "to": "Shell pipeline",
+          "kind": "scrive",
+          "data": "Table text",
+          "cite": "internal/tty/tty.go:26",
+          "has": "fmt.Fprintln(stdout(), s)"
+        }
+      ]
+    },
+    {
+      "name": "Read and search text in the pager",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Script user",
+        "Gum command dispatcher",
+        "Terminal pager",
+        "Standard input reader",
+        "Shell pipeline",
+        "Interactive terminal"
+      ],
+      "entries": [
+        {
+          "node": "Script user",
+          "kind": "comando",
+          "what": "Runs gum pager."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Interactive terminal",
+          "what": "Shows the text on the alternate screen and moves to each match of the search."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Script user",
+          "to": "Gum command dispatcher",
+          "kind": "attiva",
+          "data": "gum pager with its arguments and flags",
+          "cite": "main.go:46",
+          "has": "kong.Parse("
+        },
+        {
+          "from": "Gum command dispatcher",
+          "to": "Terminal pager",
+          "kind": "chiama",
+          "data": "Parsed options of gum pager",
+          "cite": "main.go:75",
+          "has": "ctx.Run()"
+        },
+        {
+          "from": "Terminal pager",
+          "to": "Standard input reader",
+          "kind": "chiama",
+          "data": "Request for the piped text",
+          "cite": "pager/command.go:21",
+          "has": "stdin.Read()"
+        },
+        {
+          "from": "Shell pipeline",
+          "to": "Standard input reader",
+          "kind": "legge",
+          "data": "Text piped by the script",
+          "cite": "internal/stdin/stdin.go:62",
+          "has": "reader.ReadRune()"
+        },
+        {
+          "from": "Interactive terminal",
+          "to": "Terminal pager",
+          "kind": "invia",
+          "data": "Keys that scroll and the search expression",
+          "cite": "pager/pager.go:181",
+          "has": "key.Matches(msg, km.ConfirmSearch)"
+        },
+        {
+          "from": "Terminal pager",
+          "to": "Terminal pager",
+          "kind": "trasforma",
+          "data": "Matches of the regular expression highlighted",
+          "cite": "pager/search.go:54",
+          "has": "query.ReplaceAllString("
+        },
+        {
+          "from": "Terminal pager",
+          "to": "Interactive terminal",
+          "kind": "scrive",
+          "data": "Text, matches and key help",
+          "cite": "pager/pager.go:232",
+          "has": "v.SetContent(m.viewport.View() + \"\\n\" + m.helpView())"
+        }
+      ]
+    },
+    {
+      "name": "Show progress for a command",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Script user",
+        "Gum command dispatcher",
+        "Spinner execution",
+        "Caller-selected child command",
+        "Interactive terminal",
+        "Shell pipeline"
+      ],
+      "entries": [
+        {
+          "node": "Script user",
+          "kind": "comando",
+          "what": "Runs gum spin with the program to wait for."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Interactive terminal",
+          "what": "Shows the spinner until the program ends."
+        },
+        {
+          "node": "Shell pipeline",
+          "what": "Receives the output of the program, as the flags ask, and its exit code."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Script user",
+          "to": "Gum command dispatcher",
+          "kind": "attiva",
+          "data": "gum spin with its arguments and flags",
+          "cite": "main.go:46",
+          "has": "kong.Parse("
+        },
+        {
+          "from": "Gum command dispatcher",
+          "to": "Spinner execution",
+          "kind": "chiama",
+          "data": "Parsed options of gum spin",
+          "cite": "main.go:75",
+          "has": "ctx.Run()"
+        },
+        {
+          "from": "Spinner execution",
+          "to": "Caller-selected child command",
+          "kind": "attiva",
+          "data": "Program and arguments, on pseudo terminals when stdout is a terminal",
+          "cite": "spin/spin.go:111",
+          "has": "stdoutPty.Start(executing)"
+        },
+        {
+          "from": "Spinner execution",
+          "to": "Interactive terminal",
+          "kind": "scrive",
+          "data": "Spinner frames and title on stderr",
+          "cite": "spin/command.go:42",
+          "has": "tea.WithOutput(os.Stderr)"
+        },
+        {
+          "from": "Caller-selected child command",
+          "to": "Spinner execution",
+          "kind": "trasferisce",
+          "data": "Output captured from the pseudo terminals",
+          "cite": "spin/spin.go:108",
+          "has": "go io.Copy(io.MultiWriter(&bothbuf, &outbuf), stdoutPty)"
+        },
+        {
+          "from": "Caller-selected child command",
+          "to": "Shell pipeline",
+          "kind": "scrive",
+          "data": "Output written straight to stdout when it is not a terminal",
+          "cite": "spin/spin.go:116",
+          "has": "executing.Stdout = os.Stdout"
+        },
+        {
+          "from": "Spinner execution",
+          "to": "Shell pipeline",
+          "kind": "scrive",
+          "data": "Captured output, with --show-output, --show-stdout or --show-stderr. After a failure only --show-error prints it",
+          "cite": "spin/command.go:69",
+          "has": "os.Stdout.WriteString(output)"
+        },
+        {
+          "from": "Spinner execution",
+          "to": "Gum command dispatcher",
+          "kind": "trasferisce",
+          "data": "Exit status of the program",
+          "cite": "spin/command.go:81",
+          "has": "return exit.ErrExit(m.status)"
+        },
+        {
+          "from": "Gum command dispatcher",
+          "to": "Shell pipeline",
+          "kind": "trasferisce",
+          "data": "Exit code",
+          "cite": "main.go:78",
+          "has": "os.Exit(int(ex))"
+        }
+      ]
+    },
+    {
+      "name": "Format Markdown, code, a template or emoji",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Script user",
+        "Gum command dispatcher",
+        "Text formatting",
+        "Standard input reader",
+        "Shell pipeline",
+        "Terminal-aware output"
+      ],
+      "entries": [
+        {
+          "node": "Script user",
+          "kind": "comando",
+          "what": "Runs gum format."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Shell pipeline",
+          "what": "Receives the formatted text."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Script user",
+          "to": "Gum command dispatcher",
+          "kind": "attiva",
+          "data": "gum format with its arguments and flags",
+          "cite": "main.go:46",
+          "has": "kong.Parse("
+        },
+        {
+          "from": "Gum command dispatcher",
+          "to": "Text formatting",
+          "kind": "chiama",
+          "data": "Parsed options of gum format",
+          "cite": "main.go:75",
+          "has": "ctx.Run()"
+        },
+        {
+          "from": "Text formatting",
+          "to": "Standard input reader",
+          "kind": "chiama",
+          "data": "Request for the piped text",
+          "cite": "format/command.go:28",
+          "has": "stdin.Read(stdin.StripANSI"
+        },
+        {
+          "from": "Shell pipeline",
+          "to": "Standard input reader",
+          "kind": "legge",
+          "data": "Text piped by the script",
+          "cite": "internal/stdin/stdin.go:62",
+          "has": "reader.ReadRune()"
+        },
+        {
+          "from": "Text formatting",
+          "to": "Text formatting",
+          "kind": "trasforma",
+          "data": "Text rendered by the chosen type, Markdown by default",
+          "cite": "format/command.go:39",
+          "has": "markdown(input, o.Theme)"
+        },
+        {
+          "from": "Text formatting",
+          "to": "Terminal-aware output",
+          "kind": "chiama",
+          "data": "Rendered text",
+          "cite": "format/command.go:45",
+          "has": "fmt.Fprint(tty.Writer(), output)"
+        },
+        {
+          "from": "Terminal-aware output",
+          "to": "Shell pipeline",
+          "kind": "scrive",
+          "data": "Text with the colours the terminal accepts",
+          "cite": "internal/tty/tty.go:14",
+          "has": "colorprofile.NewWriter("
+        }
+      ]
+    },
+    {
+      "name": "Style a text",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Script user",
+        "Gum command dispatcher",
+        "Text styling and joining",
+        "Standard input reader",
+        "Shell pipeline",
+        "Terminal-aware output"
+      ],
+      "entries": [
+        {
+          "node": "Script user",
+          "kind": "comando",
+          "what": "Runs gum style."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Shell pipeline",
+          "what": "Receives the styled text."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Script user",
+          "to": "Gum command dispatcher",
+          "kind": "attiva",
+          "data": "gum style with its arguments and flags",
+          "cite": "main.go:46",
+          "has": "kong.Parse("
+        },
+        {
+          "from": "Gum command dispatcher",
+          "to": "Text styling and joining",
+          "kind": "chiama",
+          "data": "Parsed options of gum style",
+          "cite": "main.go:75",
+          "has": "ctx.Run()"
+        },
+        {
+          "from": "Text styling and joining",
+          "to": "Standard input reader",
+          "kind": "chiama",
+          "data": "Request for the piped text",
+          "cite": "style/command.go:23",
+          "has": "stdin.Read(stdin.StripANSI"
+        },
+        {
+          "from": "Shell pipeline",
+          "to": "Standard input reader",
+          "kind": "legge",
+          "data": "Text piped by the script",
+          "cite": "internal/stdin/stdin.go:62",
+          "has": "reader.ReadRune()"
+        },
+        {
+          "from": "Text styling and joining",
+          "to": "Terminal-aware output",
+          "kind": "chiama",
+          "data": "Text with colours, border and spacing",
+          "cite": "style/command.go:35",
+          "has": "o.Style.ToLipgloss().Render(text)"
+        },
+        {
+          "from": "Terminal-aware output",
+          "to": "Shell pipeline",
+          "kind": "scrive",
+          "data": "Styled text",
+          "cite": "internal/tty/tty.go:26",
+          "has": "fmt.Fprintln(stdout(), s)"
+        }
+      ]
+    },
+    {
+      "name": "Join blocks of text",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Script user",
+        "Gum command dispatcher",
+        "Text styling and joining",
+        "Terminal-aware output",
+        "Shell pipeline"
+      ],
+      "entries": [
+        {
+          "node": "Script user",
+          "kind": "comando",
+          "what": "Runs gum join."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Shell pipeline",
+          "what": "Receives one block that holds the others side by side or one above the other."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Script user",
+          "to": "Gum command dispatcher",
+          "kind": "attiva",
+          "data": "gum join with its arguments and flags",
+          "cite": "main.go:46",
+          "has": "kong.Parse("
+        },
+        {
+          "from": "Gum command dispatcher",
+          "to": "Text styling and joining",
+          "kind": "chiama",
+          "data": "Parsed options of gum join",
+          "cite": "main.go:75",
+          "has": "ctx.Run()"
+        },
+        {
+          "from": "Text styling and joining",
+          "to": "Terminal-aware output",
+          "kind": "chiama",
+          "data": "Joined and aligned blocks",
+          "cite": "join/command.go:31",
+          "has": "tty.Println(join("
+        },
+        {
+          "from": "Terminal-aware output",
+          "to": "Shell pipeline",
+          "kind": "scrive",
+          "data": "Joined text",
+          "cite": "internal/tty/tty.go:26",
+          "has": "fmt.Fprintln(stdout(), s)"
+        }
+      ]
+    },
+    {
+      "name": "Log a message",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Script user",
+        "Gum command dispatcher",
+        "Message logging",
+        "Interactive terminal",
+        "Local filesystem"
+      ],
+      "entries": [
+        {
+          "node": "Script user",
+          "kind": "comando",
+          "what": "Runs gum log."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Interactive terminal",
+          "what": "Shows the message on stderr."
+        },
+        {
+          "node": "Local filesystem",
+          "what": "Holds the message at the end of the file, when --file is given."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Script user",
+          "to": "Gum command dispatcher",
+          "kind": "attiva",
+          "data": "gum log with its arguments and flags",
+          "cite": "main.go:46",
+          "has": "kong.Parse("
+        },
+        {
+          "from": "Gum command dispatcher",
+          "to": "Message logging",
+          "kind": "chiama",
+          "data": "Parsed options of gum log",
+          "cite": "main.go:75",
+          "has": "ctx.Run()"
+        },
+        {
+          "from": "Message logging",
+          "to": "Message logging",
+          "kind": "trasforma",
+          "data": "Message with level, time, prefix and the chosen formatter",
+          "cite": "log/command.go:97",
+          "has": "l.SetFormatter(log.JSONFormatter)"
+        },
+        {
+          "from": "Message logging",
+          "to": "Interactive terminal",
+          "kind": "scrive",
+          "data": "Log line on stderr",
+          "cite": "log/command.go:17",
+          "has": "log.New(os.Stderr)"
+        },
+        {
+          "from": "Message logging",
+          "to": "Local filesystem",
+          "kind": "scrive",
+          "data": "Log line appended to the file",
+          "cite": "log/command.go:26",
+          "has": "l.SetOutput(f)"
+        }
+      ]
+    },
+    {
+      "name": "Check the installed version",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Script user",
+        "Gum command dispatcher",
+        "Version check",
+        "Shell pipeline"
+      ],
+      "entries": [
+        {
+          "node": "Script user",
+          "kind": "comando",
+          "what": "Runs gum version-check."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Shell pipeline",
+          "what": "The exit code is 0 when the version meets the constraint and 1 otherwise."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Script user",
+          "to": "Gum command dispatcher",
+          "kind": "attiva",
+          "data": "gum version-check with its arguments and flags",
+          "cite": "main.go:46",
+          "has": "kong.Parse("
+        },
+        {
+          "from": "Gum command dispatcher",
+          "to": "Version check",
+          "kind": "chiama",
+          "data": "Parsed options of gum version-check",
+          "cite": "main.go:75",
+          "has": "ctx.Run()"
+        },
+        {
+          "from": "Version check",
+          "to": "Version check",
+          "kind": "trasforma",
+          "data": "Version of the binary compared with the constraint",
+          "cite": "version/command.go:22",
+          "has": "c.Check(v)"
+        },
+        {
+          "from": "Version check",
+          "to": "Gum command dispatcher",
+          "kind": "trasferisce",
+          "data": "Error when the version is out of range or is not a semantic version",
+          "cite": "version/command.go:23",
+          "has": "is not within given range"
+        },
+        {
+          "from": "Gum command dispatcher",
+          "to": "Shell pipeline",
+          "kind": "trasferisce",
+          "data": "Exit code 1",
+          "cite": "main.go:88",
+          "has": "os.Exit(1)"
+        }
+      ]
+    },
+    {
+      "name": "Generate a shell completion script",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Script user",
+        "Gum command dispatcher",
+        "Shell completion scripts",
+        "Shell pipeline"
+      ],
+      "entries": [
+        {
+          "node": "Script user",
+          "kind": "comando",
+          "what": "Runs gum completion bash, zsh or fish."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Shell pipeline",
+          "what": "Receives the completion script."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Script user",
+          "to": "Gum command dispatcher",
+          "kind": "attiva",
+          "data": "gum completion with its arguments and flags",
+          "cite": "main.go:46",
+          "has": "kong.Parse("
+        },
+        {
+          "from": "Gum command dispatcher",
+          "to": "Shell completion scripts",
+          "kind": "chiama",
+          "data": "Parsed options of gum completion",
+          "cite": "main.go:75",
+          "has": "ctx.Run()"
+        },
+        {
+          "from": "Shell completion scripts",
+          "to": "Shell completion scripts",
+          "kind": "trasforma",
+          "data": "Script built from the commands and flags",
+          "cite": "completion/bash.go:22",
+          "has": "b.gen(buf, ctx.Model.Node)"
+        },
+        {
+          "from": "Shell completion scripts",
+          "to": "Shell pipeline",
+          "kind": "scrive",
+          "data": "Completion script",
+          "cite": "completion/bash.go:25",
+          "has": "fmt.Fprint(ctx.Stdout, buf.String())"
+        }
+      ]
+    },
+    {
+      "name": "Generate the man page",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Script user",
+        "Gum command dispatcher",
+        "Man page",
+        "Shell pipeline"
+      ],
+      "entries": [
+        {
+          "node": "Script user",
+          "kind": "comando",
+          "what": "Runs gum man."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Shell pipeline",
+          "what": "Receives the manual page in roff."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Script user",
+          "to": "Gum command dispatcher",
+          "kind": "attiva",
+          "data": "gum man",
+          "cite": "main.go:46",
+          "has": "kong.Parse("
+        },
+        {
+          "from": "Gum command dispatcher",
+          "to": "Man page",
+          "kind": "chiama",
+          "data": "Command model, from a hook that runs during the parsing",
+          "cite": "man/command.go:16",
+          "has": "BeforeApply(ctx *kong.Context)"
+        },
+        {
+          "from": "Man page",
+          "to": "Shell pipeline",
+          "kind": "scrive",
+          "data": "Manual page",
+          "cite": "man/command.go:22",
+          "has": "man.Build(roff.NewDocument())"
+        }
+      ]
+    },
+    {
+      "name": "End a prompt on a timeout or Ctrl+C",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Script user",
+        "Gum command dispatcher",
+        "Option list prompt",
+        "Time limit and exit codes",
+        "Interactive terminal",
+        "Shell pipeline"
+      ],
+      "entries": [
+        {
+          "node": "Script user",
+          "kind": "comando",
+          "what": "Runs a prompt with --timeout, or interrupts it. The option list stands for the other prompts, which share the same path. gum confirm answers with its selection on a timeout."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Shell pipeline",
+          "what": "Receives exit code 124 after a timeout and 130 after an interrupt, with no result."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Script user",
+          "to": "Gum command dispatcher",
+          "kind": "attiva",
+          "data": "gum choose --timeout with its arguments and flags",
+          "cite": "main.go:46",
+          "has": "kong.Parse("
+        },
+        {
+          "from": "Gum command dispatcher",
+          "to": "Option list prompt",
+          "kind": "chiama",
+          "data": "Parsed options of gum choose --timeout",
+          "cite": "main.go:75",
+          "has": "ctx.Run()"
+        },
+        {
+          "from": "Option list prompt",
+          "to": "Time limit and exit codes",
+          "kind": "chiama",
+          "data": "Timeout of the prompt",
+          "cite": "choose/command.go:145",
+          "has": "timeout.Context(o.Timeout)"
+        },
+        {
+          "from": "Time limit and exit codes",
+          "to": "Option list prompt",
+          "kind": "trasferisce",
+          "data": "Context that expires",
+          "cite": "internal/timeout/context.go:15",
+          "has": "context.WithTimeout("
+        },
+        {
+          "from": "Interactive terminal",
+          "to": "Option list prompt",
+          "kind": "invia",
+          "data": "Ctrl+C",
+          "cite": "choose/choose.go:191",
+          "has": "return m, tea.Interrupt"
+        },
+        {
+          "from": "Option list prompt",
+          "to": "Gum command dispatcher",
+          "kind": "trasferisce",
+          "data": "Error of the stopped or interrupted program",
+          "cite": "choose/command.go:155",
+          "has": "unable to pick selection"
+        },
+        {
+          "from": "Gum command dispatcher",
+          "to": "Shell pipeline",
+          "kind": "trasferisce",
+          "data": "Exit code 124 or 130",
+          "cite": "main.go:85",
+          "has": "os.Exit(exit.StatusTimeout)"
+        }
+      ]
+    },
+    {
+      "name": "Write a conventional commit with the example script",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Script user",
+        "Example scripts",
+        "Gum command dispatcher",
+        "Git"
+      ],
+      "entries": [
+        {
+          "node": "Script user",
+          "kind": "comando",
+          "what": "Runs examples/commit.sh in a git repository."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Git",
+          "what": "Creates the commit when the person confirms."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Script user",
+          "to": "Example scripts",
+          "kind": "attiva",
+          "data": "examples/commit.sh",
+          "cite": "README.md:58",
+          "has": "Running the ./examples/commit.sh script"
+        },
+        {
+          "from": "Example scripts",
+          "to": "Gum command dispatcher",
+          "kind": "attiva",
+          "data": "gum choose for the type, gum input for scope and summary, gum write for the details",
+          "cite": "examples/commit.sh:17",
+          "has": "TYPE=$(gum choose"
+        },
+        {
+          "from": "Gum command dispatcher",
+          "to": "Example scripts",
+          "kind": "trasferisce",
+          "data": "Answers on stdout, then the exit code of gum confirm",
+          "cite": "examples/commit.sh:24",
+          "has": "SUMMARY=$(gum input"
+        },
+        {
+          "from": "Example scripts",
+          "to": "Git",
+          "kind": "attiva",
+          "data": "Commit with the summary and the description",
+          "cite": "examples/commit.sh:28",
+          "has": "git commit -m \"$SUMMARY\""
+        }
+      ]
+    },
+    {
+      "name": "Stage or restore files with the example script",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Script user",
+        "Example scripts",
+        "Gum command dispatcher",
+        "Git"
+      ],
+      "entries": [
+        {
+          "node": "Script user",
+          "kind": "comando",
+          "what": "Runs examples/git-stage.sh in a git repository."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Script user",
+          "to": "Example scripts",
+          "kind": "attiva",
+          "data": "examples/git-stage.sh",
+          "cite": "examples/git-stage.sh:1",
+          "has": "#!/bin/bash"
+        },
+        {
+          "from": "Example scripts",
+          "to": "Gum command dispatcher",
+          "kind": "attiva",
+          "data": "gum choose between Add and Reset",
+          "cite": "examples/git-stage.sh:6",
+          "has": "gum choose \"$ADD\" \"$RESET\""
+        },
+        {
+          "from": "Git",
+          "to": "Example scripts",
+          "kind": "legge",
+          "data": "Changed files",
+          "cite": "examples/git-stage.sh:9",
+          "has": "git status --short"
+        },
+        {
+          "from": "Example scripts",
+          "to": "Gum command dispatcher",
+          "kind": "attiva",
+          "data": "gum choose --no-limit over the changed files",
+          "cite": "examples/git-stage.sh:9",
+          "has": "gum choose --no-limit"
+        },
+        {
+          "from": "Example scripts",
+          "to": "Git",
+          "kind": "attiva",
+          "data": "Chosen files to stage",
+          "cite": "examples/git-stage.sh:9",
+          "has": "xargs git add"
+        },
+        {
+          "from": "Example scripts",
+          "to": "Git",
+          "kind": "attiva",
+          "data": "Chosen files to restore",
+          "cite": "examples/git-stage.sh:11",
+          "has": "xargs git restore"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Git",
+          "what": "Stages the chosen files, or restores them."
+        }
+      ]
+    },
+    {
+      "name": "Manage git branches with the example script",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Script user",
+        "Example scripts",
+        "Gum command dispatcher",
+        "Git"
+      ],
+      "entries": [
+        {
+          "node": "Script user",
+          "kind": "comando",
+          "what": "Runs examples/git-branch-manager.sh. Outside a git repository the script stops with exit code 1."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Script user",
+          "to": "Example scripts",
+          "kind": "attiva",
+          "data": "examples/git-branch-manager.sh",
+          "cite": "examples/git-branch-manager.sh:1",
+          "has": "#! /bin/sh"
+        },
+        {
+          "from": "Example scripts",
+          "to": "Git",
+          "kind": "attiva",
+          "data": "Check that the folder is a git repository",
+          "cite": "examples/git-branch-manager.sh:24",
+          "has": "git rev-parse --git-dir"
+        },
+        {
+          "from": "Git",
+          "to": "Example scripts",
+          "kind": "legge",
+          "data": "Names of the local branches",
+          "cite": "examples/git-branch-manager.sh:20",
+          "has": "git branch --format="
+        },
+        {
+          "from": "Example scripts",
+          "to": "Gum command dispatcher",
+          "kind": "attiva",
+          "data": "gum choose --no-limit over the branches",
+          "cite": "examples/git-branch-manager.sh:20",
+          "has": "gum choose --selected.foreground="
+        },
+        {
+          "from": "Example scripts",
+          "to": "Gum command dispatcher",
+          "kind": "attiva",
+          "data": "gum choose between rebase, delete and update",
+          "cite": "examples/git-branch-manager.sh:44",
+          "has": "rebase delete update"
+        },
+        {
+          "from": "Example scripts",
+          "to": "Git",
+          "kind": "attiva",
+          "data": "Rebase on the base branch of origin, after a fetch",
+          "cite": "examples/git-branch-manager.sh:54",
+          "has": "git rebase \"origin/$base_branch\""
+        },
+        {
+          "from": "Example scripts",
+          "to": "Git",
+          "kind": "attiva",
+          "data": "Forced deletion of the branch",
+          "cite": "examples/git-branch-manager.sh:57",
+          "has": "git branch -D \"$branch\""
+        },
+        {
+          "from": "Example scripts",
+          "to": "Git",
+          "kind": "attiva",
+          "data": "Fast-forward pull of the branch",
+          "cite": "examples/git-branch-manager.sh:61",
+          "has": "git pull --ff-only"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Git",
+          "what": "Rebases the chosen branches on the remote base branch, deletes them or pulls them."
+        }
+      ]
+    },
+    {
+      "name": "Build and lint the pushed code",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Maintainer",
+        "Github Actions",
+        "Build automation",
+        "Shared Charm workflows"
+      ],
+      "entries": [
+        {
+          "node": "Maintainer",
+          "kind": "evento del repository",
+          "what": "A push to main or a pull request starts the build. Every push also starts the lint."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Shared Charm workflows",
+          "what": "Runs the build and the lint steps, which the checkout does not hold."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Maintainer",
+          "to": "Github Actions",
+          "kind": "attiva",
+          "data": "Push to main or pull request",
+          "cite": ".github/workflows/build.yml:7",
+          "has": "pull_request:"
+        },
+        {
+          "from": "Github Actions",
+          "to": "Build automation",
+          "kind": "attiva",
+          "data": "Build job",
+          "cite": ".github/workflows/build.yml:9",
+          "has": "jobs:"
+        },
+        {
+          "from": "Build automation",
+          "to": "Shared Charm workflows",
+          "kind": "attiva",
+          "data": "Reusable build workflow",
+          "cite": ".github/workflows/build.yml:11",
+          "has": "uses: charmbracelet/meta"
+        },
+        {
+          "from": "Build automation",
+          "to": "Shared Charm workflows",
+          "kind": "attiva",
+          "data": "Reusable lint workflow",
+          "cite": ".github/workflows/lint.yml:8",
+          "has": "uses: charmbracelet/meta"
+        }
+      ]
+    },
+    {
+      "name": "Publish a tagged release",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Maintainer",
+        "Github Actions",
+        "Release publishing",
+        "Shared Charm workflows",
+        "GitHub",
+        "Google Container Registry",
+        "Apple",
+        "Docker Hub",
+        "Gemfury"
+      ],
+      "entries": [
+        {
+          "node": "Maintainer",
+          "kind": "evento del repository",
+          "what": "Pushes a tag such as v2.0.0."
+        }
+      ],
+      "effects": [
+        {
+          "node": "GitHub",
+          "what": "Holds the release and closes its milestone."
+        },
+        {
+          "node": "Docker Hub",
+          "what": "Receives the image."
+        },
+        {
+          "node": "Gemfury",
+          "what": "Receives the Linux packages."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Maintainer",
+          "to": "Github Actions",
+          "kind": "attiva",
+          "data": "Version tag",
+          "cite": ".github/workflows/goreleaser.yml:8",
+          "has": "v*.*.*"
+        },
+        {
+          "from": "Github Actions",
+          "to": "Release publishing",
+          "kind": "attiva",
+          "data": "Release job",
+          "cite": ".github/workflows/goreleaser.yml:14",
+          "has": "jobs:"
+        },
+        {
+          "from": "Release publishing",
+          "to": "Shared Charm workflows",
+          "kind": "attiva",
+          "data": "Reusable workflow with the release credentials",
+          "cite": ".github/workflows/goreleaser.yml:16",
+          "has": "uses: charmbracelet/meta"
+        },
+        {
+          "from": "GitHub",
+          "to": "Shared Charm workflows",
+          "kind": "legge",
+          "data": "Shared GoReleaser settings, included by address",
+          "cite": ".goreleaser.yml:9",
+          "has": "goreleaser-full.yaml"
+        },
+        {
+          "from": "Google Container Registry",
+          "to": "Shared Charm workflows",
+          "kind": "legge",
+          "data": "Base image of the gum image",
+          "cite": "Dockerfile:1",
+          "has": "gcr.io/distroless/static"
+        },
+        {
+          "from": "Shared Charm workflows",
+          "to": "Apple",
+          "kind": "invia",
+          "data": "macOS binaries to notarize, with the notary key",
+          "cite": ".github/workflows/goreleaser.yml:29",
+          "has": "macos_notary_key:"
+        },
+        {
+          "from": "Shared Charm workflows",
+          "to": "Docker Hub",
+          "kind": "invia",
+          "data": "Container image, with the account of the registry",
+          "cite": ".github/workflows/goreleaser.yml:19",
+          "has": "docker_token:"
+        },
+        {
+          "from": "Shared Charm workflows",
+          "to": "Gemfury",
+          "kind": "invia",
+          "data": "Linux packages, with the token of the repository",
+          "cite": ".github/workflows/goreleaser.yml:22",
+          "has": "fury_token:"
+        },
+        {
+          "from": "Shared Charm workflows",
+          "to": "GitHub",
+          "kind": "scrive",
+          "data": "Release of the tag and closed milestone",
+          "cite": ".goreleaser.yml:21",
+          "has": "close: true"
+        }
+      ]
+    },
+    {
+      "name": "Publish the nightly build",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Maintainer",
+        "Github Actions",
+        "Release publishing",
+        "Shared Charm workflows",
+        "GitHub",
+        "Google Container Registry",
+        "Apple",
+        "Docker Hub"
+      ],
+      "entries": [
+        {
+          "node": "Maintainer",
+          "kind": "evento del repository",
+          "what": "Pushes to main."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Docker Hub",
+          "what": "Receives the nightly image."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Maintainer",
+          "to": "Github Actions",
+          "kind": "attiva",
+          "data": "Push to main",
+          "cite": ".github/workflows/nightly.yml:6",
+          "has": "- main"
+        },
+        {
+          "from": "Github Actions",
+          "to": "Release publishing",
+          "kind": "attiva",
+          "data": "Nightly job",
+          "cite": ".github/workflows/nightly.yml:8",
+          "has": "jobs:"
+        },
+        {
+          "from": "Release publishing",
+          "to": "Shared Charm workflows",
+          "kind": "attiva",
+          "data": "Reusable workflow with the release credentials",
+          "cite": ".github/workflows/nightly.yml:10",
+          "has": "uses: charmbracelet/meta"
+        },
+        {
+          "from": "GitHub",
+          "to": "Shared Charm workflows",
+          "kind": "legge",
+          "data": "Shared GoReleaser settings, included by address",
+          "cite": ".goreleaser.yml:9",
+          "has": "goreleaser-full.yaml"
+        },
+        {
+          "from": "Google Container Registry",
+          "to": "Shared Charm workflows",
+          "kind": "legge",
+          "data": "Base image of the gum image",
+          "cite": "Dockerfile:1",
+          "has": "gcr.io/distroless/static"
+        },
+        {
+          "from": "Shared Charm workflows",
+          "to": "Apple",
+          "kind": "invia",
+          "data": "macOS binaries to notarize, with the notary key",
+          "cite": ".github/workflows/nightly.yml:19",
+          "has": "macos_notary_key:"
+        },
+        {
+          "from": "Shared Charm workflows",
+          "to": "Docker Hub",
+          "kind": "invia",
+          "data": "Container image, with the account of the registry",
+          "cite": ".github/workflows/nightly.yml:13",
+          "has": "docker_token:"
+        }
+      ]
+    },
+    {
+      "name": "Sync the shared repository settings every week",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Github Actions",
+        "Weekly settings sync",
+        "Shared Charm workflows",
+        "GitHub"
+      ],
+      "entries": [
+        {
+          "node": "Github Actions",
+          "kind": "orario",
+          "what": "Sunday at midnight, or by hand."
+        }
+      ],
+      "effects": [
+        {
+          "node": "GitHub",
+          "what": "May receive commits and pull requests with the synced settings."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Github Actions",
+          "to": "Weekly settings sync",
+          "kind": "attiva",
+          "data": "Weekly schedule",
+          "cite": ".github/workflows/dependabot-sync.yml:4",
+          "has": "cron:"
+        },
+        {
+          "from": "Weekly settings sync",
+          "to": "Shared Charm workflows",
+          "kind": "attiva",
+          "data": "Reusable Dependabot sync",
+          "cite": ".github/workflows/dependabot-sync.yml:13",
+          "has": "uses: charmbracelet/meta"
+        },
+        {
+          "from": "Weekly settings sync",
+          "to": "Shared Charm workflows",
+          "kind": "attiva",
+          "data": "Reusable lint sync",
+          "cite": ".github/workflows/lint-sync.yml:14",
+          "has": "uses: charmbracelet/meta"
+        },
+        {
+          "from": "Shared Charm workflows",
+          "to": "GitHub",
+          "kind": "scrive",
+          "data": "Commits and pull requests the job is allowed to write",
+          "cite": ".github/workflows/dependabot-sync.yml:9",
+          "has": "pull-requests: write"
+        }
+      ]
+    },
+    {
+      "name": "Propose dependency updates",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "GitHub",
+        "Dependabot"
+      ],
+      "entries": [
+        {
+          "node": "Dependabot",
+          "kind": "orario",
+          "what": "Every month."
+        }
+      ],
+      "effects": [
+        {
+          "node": "GitHub",
+          "what": "Shows the grouped update pull requests."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "GitHub",
+          "to": "Dependabot",
+          "kind": "legge",
+          "data": "Go modules, actions and base image to watch",
+          "cite": ".github/dependabot.yml:4",
+          "has": "package-ecosystem: \"gomod\""
+        },
+        {
+          "from": "Dependabot",
+          "to": "GitHub",
+          "kind": "scrive",
+          "data": "One grouped pull request for each ecosystem",
+          "cite": ".github/dependabot.yml:13",
+          "has": "groups:"
+        }
+      ]
+    },
+    {
+      "name": "Build gum with Nix",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Script user",
+        "Nix package",
+        "GitHub"
+      ],
+      "entries": [
+        {
+          "node": "Script user",
+          "kind": "comando",
+          "what": "Builds the default package of the flake."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Nix package",
+          "what": "Holds the gum binary built from the checkout."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Script user",
+          "to": "Nix package",
+          "kind": "attiva",
+          "data": "Default package of the flake",
+          "cite": "flake.nix:13",
+          "has": "packages.default"
+        },
+        {
+          "from": "GitHub",
+          "to": "Nix package",
+          "kind": "legge",
+          "data": "nixpkgs and flake-utils at the locked revisions",
+          "cite": "flake.nix:5",
+          "has": "nixpkgs.url"
+        },
+        {
+          "from": "Nix package",
+          "to": "Nix package",
+          "kind": "trasforma",
+          "data": "Source compiled with buildGoModule",
+          "cite": "default.nix:3",
+          "has": "pkgs.buildGoModule"
+        }
+      ]
+    }
+  ],
+  "areas": [
+    {
+      "name": "accesso e identità",
+      "present": false
+    },
+    {
+      "name": "funzioni principali",
+      "present": true
+    },
+    {
+      "name": "pagamenti e abbonamenti",
+      "present": false
+    },
+    {
+      "name": "dati dell'utente",
+      "present": false
+    },
+    {
+      "name": "integrazioni esterne",
+      "present": false
+    },
+    {
+      "name": "comunicazioni",
+      "present": false
+    },
+    {
+      "name": "amministrazione",
+      "present": false
+    },
+    {
+      "name": "esercizio",
+      "present": true
+    }
+  ],
+  "packages": [
+    {
+      "name": "charm.land/gum/v2",
+      "path": ".",
+      "manifest": "go.mod"
+    }
+  ],
+  "gaps": [
+    {
+      "what": "What the shared workflows do is not known: the build and lint steps, the packages, the image names and the package managers that a release updates.",
+      "why": "Every workflow of .github/workflows calls charmbracelet/meta at main, and .goreleaser.yml:9 includes goreleaser-full.yaml from the same repository. Neither is in the checkout. The arrows to Docker Hub, Gemfury and Apple rest on the credentials that goreleaser.yml and nightly.yml hand over."
+    },
+    {
+      "what": "Which editor Ctrl+E opens, and with what fallback, is not visible.",
+      "why": "write/write.go:194 asks the package github.com/charmbracelet/x/editor for the command, and its source is not in the checkout."
+    }
+  ]
 }

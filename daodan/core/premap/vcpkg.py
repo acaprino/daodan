@@ -20,19 +20,45 @@ ECOSYSTEM = "vcpkg"
 VERSIONS = ("version", "version-semver", "version-date", "version-string")  # an override's, by vcpkg's schemes
 
 
+def _override_version(item: dict) -> str | None:
+    version = next((str(item[key]) for key in VERSIONS if item.get(key)), None)
+    port = item.get("port-version")
+    if version and isinstance(port, int) and not isinstance(port, bool) and port > 0:
+        return f"{version}#{port}"
+    return version
+
+
+def _collect(items, overrides: dict[str, str | None], found: list[tuple[str, str | None]], seen: set[str]) -> None:
+    if items is None:
+        return
+    if not isinstance(items, list):
+        raise ValueError("vcpkg dependencies must be a JSON array")
+    for item in items:
+        name = item if isinstance(item, str) else item.get("name") if isinstance(item, dict) else None
+        if isinstance(name, str) and name and name not in seen:
+            seen.add(name)
+            written = item.get("version>=") if isinstance(item, dict) else None
+            found.append((name, overrides.get(name) or (str(written) if written else None)))
+
+
 def declared(text: str) -> list[tuple[str, str | None]]:
     """The ports a manifest's text declares, each with the version it writes for it."""
     data = json.loads(text)
     if not isinstance(data, dict):
         raise ValueError("a vcpkg manifest is a JSON object")
-    overrides = {item["name"]: next((str(item[key]) for key in VERSIONS if item.get(key)), None)
-                 for item in data.get("overrides") or () if isinstance(item, dict) and isinstance(item.get("name"), str)}
-    found = []
-    for item in data.get("dependencies") or ():
-        name = item if isinstance(item, str) else item.get("name") if isinstance(item, dict) else None
-        if isinstance(name, str) and name:
-            written = item.get("version>=") if isinstance(item, dict) else None
-            found.append((name, overrides.get(name) or (str(written) if written else None)))
+    raw_overrides = data.get("overrides")
+    if raw_overrides is not None and not isinstance(raw_overrides, list):
+        raise ValueError("vcpkg overrides must be a JSON array")
+    overrides = {item["name"]: _override_version(item)
+                 for item in raw_overrides or () if isinstance(item, dict) and isinstance(item.get("name"), str)}
+    found: list[tuple[str, str | None]] = []
+    seen: set[str] = set()
+    _collect(data.get("dependencies"), overrides, found, seen)
+    features = data.get("features")
+    if isinstance(features, dict):
+        for feature in features.values():
+            if isinstance(feature, dict):
+                _collect(feature.get("dependencies"), overrides, found, seen)
     return found
 
 

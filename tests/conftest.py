@@ -51,6 +51,16 @@ def _forgotten_answers(tmp_path, monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def _own_vault():
+    """The values a test gives to a command stay in this process: no test makes a vault or asks for its password,
+    unless it tests that (`tests/test_vault.py`)."""
+    from daodan.core import vault
+    vault.only_here()
+    yield
+    vault.close()
+
+
+@pytest.fixture(autouse=True)
 def _forgotten_commands():
     """The commands and the choice a project with no project file keeps in the process (`commands.HELD`) are not
     carried from one test to the next."""
@@ -109,6 +119,16 @@ def real_stack():
         patch.setattr(stack_analyser, "cli", cli)
         patch.setattr(stack_analyser, "node", lambda project: Path(program))
         yield
+
+
+@pytest.fixture
+def node_registry(monkeypatch):
+    """Allow just the Node resolver hosts for recorded framework commands with a fake engine."""
+    from daodan.core import egress, preparation
+    hosts = preparation.toolchains([], required=["node"])["hosts"]
+    decide = egress.decide
+    monkeypatch.setattr(egress, "decide", lambda host, project, state, session=None: "allow" if host in hosts
+                        else decide(host, project, state, session))
 
 
 @pytest.fixture

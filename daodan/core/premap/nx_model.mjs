@@ -6,7 +6,7 @@ import { join } from 'node:path';
 
 const cli = './node_modules/.bin/nx';
 const options = { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 60_000, maxBuffer: 16 * 1024 ** 2 };
-const detail = (error) => String(error.stderr?.trim() || error.message).slice(-400);
+const detail = (error) => String(error.stderr?.trim() || error.message);
 
 function pickTarget(spec) {
   if (!spec || typeof spec !== 'object') return {};

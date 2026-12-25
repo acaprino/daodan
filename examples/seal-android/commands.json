@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "seal-android",
   "commit": "5a4f5fb920e668424b4ffffa321d36f269c2e019",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -37,6 +37,11 @@
     {
       "kind": "builds",
       "unit": ":",
+      "targets": [
+        ":app",
+        ":color",
+        ":buildSrc"
+      ],
       "root": ".",
       "argv": [
         "./gradlew",
@@ -79,12 +84,17 @@
           }
         ]
       },
-      "what": "Builds and checks the genericRelease variant (including :app, :color, and :buildSrc) in pull-request CI.",
+      "what": "Builds the release variant of the generic flavor of :app, with :color and :buildSrc, on each pull request into main. The output is neither signed nor kept.",
       "in_daodan": "not measured"
     },
     {
       "kind": "builds",
       "unit": ":",
+      "targets": [
+        ":app",
+        ":color",
+        ":buildSrc"
+      ],
       "root": ".",
       "argv": [
         "gradle",
@@ -110,8 +120,56 @@
           }
         ]
       },
-      "what": "Assembles release APKs for all product flavors (generic, githubPreview, fdroid) in the manual release workflow before APK signing.",
-      "note": "The subsequent CI step signs app/build/outputs/apk/release using ilharp/sign-android-release@nightly with GitHub secrets SIGNING_KEY, ALIAS, KEY_STORE_PASSWORD, and KEY_PASSWORD.",
+      "what": "Assembles the unsigned release APKs of all product flavors (generic, githubPreview, fdroid) in the workflow started by hand.",
+      "note": "It runs the Gradle found on the runner, not the 8.10.2 of the wrapper: setup-gradle is given no gradle-version (.github/workflows/android.yml:24).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": ":app",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "ilharp/sign-android-release@nightly",
+        "job": "build",
+        "step": 6
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/android.yml:30",
+      "has": "ilharp/sign-android-release@nightly",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "gradle",
+            "assembleRelease"
+          ],
+          "declared_in": ".github/workflows/android.yml:26"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "SIGNING_KEY",
+            "at": ".github/workflows/android.yml:33"
+          },
+          {
+            "name": "ALIAS",
+            "at": ".github/workflows/android.yml:34"
+          },
+          {
+            "name": "KEY_STORE_PASSWORD",
+            "at": ".github/workflows/android.yml:35"
+          },
+          {
+            "name": "KEY_PASSWORD",
+            "at": ".github/workflows/android.yml:36"
+          }
+        ]
+      },
+      "what": "Signs the release APKs with the keystore of the repository secrets. The next step keeps the signed arm64-v8a APK for 20 days as the CI artifact signed-apks (.github/workflows/android.yml:39); nothing is published.",
       "in_daodan": "not measured"
     },
     {
@@ -233,6 +291,7 @@
         ]
       },
       "what": "Runs local JVM JUnit4 unit tests for the :app genericDebug variant.",
+      "note": "No workflow runs the tests: .github/workflows/android_ci.yml:29 only builds.",
       "in_daodan": "not measured"
     },
     {
@@ -271,11 +330,15 @@
           {
             "name": "gradle",
             "at": "gradle/wrapper/gradle-wrapper.properties:4"
+          },
+          {
+            "name": "Android device or emulator",
+            "at": "app/src/androidTest/java/com/junkfood/seal/ExampleInstrumentedTest.kt:10"
           }
         ]
       },
       "what": "Runs AndroidJUnit4 instrumented tests on a connected Android device or emulator.",
-      "note": "ExampleInstrumentedTest.kt:20 asserts packageName == \"com.junkfood.Seal\", whereas app/build.gradle.kts sets applicationId = \"com.junkfood.seal\" plus \".debug\" for debug builds.",
+      "note": "ExampleInstrumentedTest.kt:20 expects the package name \"com.junkfood.Seal\", whereas app/build.gradle.kts:47 sets applicationId \"com.junkfood.seal\" and line 111 adds \".debug\": as written the test cannot pass. No workflow runs it.",
       "in_daodan": "not measured"
     },
     {
@@ -318,6 +381,10 @@
           {
             "name": "adb",
             "at": "app/src/main/AndroidManifest.xml:81"
+          },
+          {
+            "name": "Android device or emulator",
+            "at": ".idea/deploymentTargetSelector.xml:10"
           }
         ]
       },
@@ -325,9 +392,10 @@
         "app/build.gradle.kts:47",
         "app/build.gradle.kts:111",
         "app/build.gradle.kts:120",
-        "app/src/main/AndroidManifest.xml:81"
+        "app/src/main/AndroidManifest.xml:81",
+        ".idea/deploymentTargetSelector.xml:5"
       ],
-      "why": "No start command is declared in the repository; installing the default genericDebug APK via Gradle and starting MainActivity via adb is the standard Android launch sequence.",
+      "why": "The tree holds no run configuration: .idea keeps only the device chosen for one named app (.idea/deploymentTargetSelector.xml:5), workspace.xml is ignored (.gitignore:7) and CONTRIBUTING.md:52 only says to compile with Android Studio. Installing the default genericDebug APK with Gradle and starting MainActivity with adb is the usual Android start.",
       "what": "Installs the Seal genericDebug APK onto an Android device or emulator and launches MainActivity.",
       "in_daodan": "not measured"
     },
@@ -372,6 +440,10 @@
           {
             "name": "adb",
             "at": "app/src/main/AndroidManifest.xml:81"
+          },
+          {
+            "name": "Android device or emulator",
+            "at": ".idea/deploymentTargetSelector.xml:10"
           }
         ]
       },
@@ -425,17 +497,117 @@
           {
             "name": "adb",
             "at": "app/src/main/AndroidManifest.xml:81"
+          },
+          {
+            "name": "Android device or emulator",
+            "at": ".idea/deploymentTargetSelector.xml:10"
           }
         ]
       },
       "rests_on": [
         "app/build.gradle.kts:47",
         "app/build.gradle.kts:111",
-        "app/src/main/AndroidManifest.xml:81"
+        "app/src/main/AndroidManifest.xml:81",
+        ".idea/deploymentTargetSelector.xml:5"
       ],
-      "why": "No debug command or launch file is declared; launching the debuggable genericDebug APK with adb am start -D pauses startup for a JDWP/Android Studio debugger attachment.",
+      "why": "The tree holds no run configuration: .idea keeps only the device chosen for one named app (.idea/deploymentTargetSelector.xml:5), workspace.xml is ignored (.gitignore:7) and CONTRIBUTING.md:52 only says to compile with Android Studio. adb am start -D holds the debuggable genericDebug APK at its start until a JDWP debugger attaches.",
       "what": "Launches Seal genericDebug waiting for a JDWP debugger attachment on an Android device or emulator.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": ":",
+      "root": ".",
+      "argv": [
+        "./gradlew",
+        "clean"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "build.gradle.kts:18",
+      "has": "tasks.register(\"clean\", Delete::class)",
+      "what": "Deletes the build folders of the root project and of its modules, app and color.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": ":",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "JamesIves/github-sponsors-readme-action@v1"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/sponsor.yml:16",
+      "has": "JamesIves/github-sponsors-readme-action@v1",
+      "what": "Writes the list of the sponsors in README.md every month; the next step commits it to main.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": ":",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/stale@v9"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/close-stale-issues.yml:10",
+      "has": "actions/stale@v9",
+      "what": "Marks as stale every month the issues and pull requests with no activity for 90 days and closes them 30 days later.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": ":",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/github-script@v7"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/Issue-Handler.yaml:30",
+      "has": "actions/github-script@v7",
+      "what": "Closes as a duplicate a new issue that names one of the known problems, and points to the issue that follows them.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": ":app",
+      "root": ".",
+      "argv": [
+        "./gradlew",
+        ":app:ktfmtFormat"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "app/build.gradle.kts:157",
+      "has": "ktfmt { kotlinLangStyle() }",
+      "what": "Formats the Kotlin code of the app with ktfmt, in the style of the Kotlin language.",
+      "in_daodan": "not measured",
+      "note": "The task of the ktfmt plugin; no script, workflow or page names it. ktfmtCheck only checks."
+    },
+    {
+      "kind": "checks",
+      "unit": ":app",
+      "root": ".",
+      "argv": [
+        "./gradlew",
+        ":app:lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "app/build.gradle.kts:137",
+      "has": "lint { disable.addAll(",
+      "what": "Runs Android Lint on the app, without its rules on missing and extra translations and on missing quantities.",
+      "in_daodan": "not measured",
+      "note": "The task of the Android plugin; no script, workflow or page names it."
     }
   ],
   "environment": [
@@ -477,6 +649,74 @@
       "what": "Optional Gradle project property (-PnoSplits) disabling per-ABI APK splits."
     },
     {
+      "name": "keyAlias",
+      "secret": false,
+      "units": [
+        ":app"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": "app/build.gradle.kts:36",
+      "required": false,
+      "feature": "signing of a local build",
+      "default_in": null,
+      "set_in": [],
+      "what": "Key of the untracked file keystore.properties in the root folder (not a process variable): alias of the signing key. Read only when the file exists (app/build.gradle.kts:31); the file then needs all its four keys, and the release and debug builds are signed with them."
+    },
+    {
+      "name": "keyPassword",
+      "secret": true,
+      "units": [
+        ":app"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": "app/build.gradle.kts:37",
+      "required": false,
+      "feature": "signing of a local build",
+      "default_in": null,
+      "set_in": [],
+      "what": "Key of the untracked file keystore.properties in the root folder (not a process variable): password of the signing key. Read only when the file exists (app/build.gradle.kts:31); the file then needs all its four keys, and the release and debug builds are signed with them."
+    },
+    {
+      "name": "storeFile",
+      "secret": false,
+      "units": [
+        ":app"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": "app/build.gradle.kts:38",
+      "required": false,
+      "feature": "signing of a local build",
+      "default_in": null,
+      "set_in": [],
+      "what": "Key of the untracked file keystore.properties in the root folder (not a process variable): path of the keystore. Read only when the file exists (app/build.gradle.kts:31); the file then needs all its four keys, and the release and debug builds are signed with them."
+    },
+    {
+      "name": "storePassword",
+      "secret": true,
+      "units": [
+        ":app"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": "app/build.gradle.kts:39",
+      "required": false,
+      "feature": "signing of a local build",
+      "default_in": null,
+      "set_in": [],
+      "what": "Key of the untracked file keystore.properties in the root folder (not a process variable): password of the keystore. Read only when the file exists (app/build.gradle.kts:31); the file then needs all its four keys, and the release and debug builds are signed with them."
+    },
+    {
       "name": "SIGNING_KEY",
       "secret": true,
       "units": [
@@ -495,7 +735,7 @@
           "how": "secret"
         }
       ],
-      "what": "Base64-encoded Android release signing keystore passed to ilharp/sign-android-release in the manual release workflow."
+      "what": "Signing keystore given to ilharp/sign-android-release, as its input signingKey, in the release workflow started by hand."
     },
     {
       "name": "ALIAS",
@@ -567,7 +807,7 @@
         ":"
       ],
       "used_for": [
-        "release"
+        "maintains"
       ],
       "read_in": [
         ".github/workflows/sponsor.yml:18",
@@ -587,7 +827,7 @@
           "how": "secret"
         }
       ],
-      "what": "GitHub personal access token used by the scheduled sponsor.yml workflow to query GitHub Sponsors and push README updates."
+      "what": "GitHub personal access token of sponsor.yml: reads the sponsors of the maintainer and pushes the regenerated README.md to main. Repository upkeep, outside every command kind."
     },
     {
       "name": "GITHUB_TOKEN",
@@ -596,7 +836,7 @@
         ":"
       ],
       "used_for": [
-        "release"
+        "maintains"
       ],
       "read_in": ".github/workflows/Issue-Handler.yaml:32",
       "required": true,
@@ -608,22 +848,255 @@
           "how": "secret"
         }
       ],
-      "what": "GitHub Actions token used by Issue-Handler.yaml to comment on and triage opened repository issues."
+      "what": "Token of the workflow run, with which Issue-Handler.yaml closes, labels and comments on a new issue that repeats a known problem. Repository upkeep, outside every command kind."
+    },
+    {
+      "name": "JAVA_HOME",
+      "secret": false,
+      "units": [
+        ":",
+        ":app",
+        ":color",
+        ":buildSrc"
+      ],
+      "used_for": [
+        "tests",
+        "builds",
+        "starts",
+        "debug"
+      ],
+      "read_in": [
+        "gradlew:87",
+        "gradlew.bat:39"
+      ],
+      "required": false,
+      "default_in": [
+        "gradlew:101",
+        "gradlew.bat:41"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/android_ci.yml:16",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/android.yml:15",
+          "how": "reference"
+        }
+      ],
+      "what": "JDK folder used by gradlew and gradlew.bat, which fall back to the java of the PATH. In CI the setup-java action sets it to JDK 21."
+    },
+    {
+      "name": "JAVA_OPTS",
+      "secret": false,
+      "units": [
+        ":",
+        ":app",
+        ":color",
+        ":buildSrc"
+      ],
+      "used_for": [
+        "tests",
+        "builds",
+        "starts",
+        "debug"
+      ],
+      "read_in": [
+        "gradlew:183",
+        "gradlew.bat:74"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Optional JVM flags of the process of the Gradle wrapper."
+    },
+    {
+      "name": "GRADLE_OPTS",
+      "secret": false,
+      "units": [
+        ":",
+        ":app",
+        ":color",
+        ":buildSrc"
+      ],
+      "used_for": [
+        "tests",
+        "builds",
+        "starts",
+        "debug"
+      ],
+      "read_in": [
+        "gradlew:183",
+        "gradlew.bat:74"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Optional JVM flags for Gradle passed by the wrapper."
+    },
+    {
+      "name": "GRADLE_USER_HOME",
+      "secret": false,
+      "units": [
+        ":",
+        ":app",
+        ":color",
+        ":buildSrc"
+      ],
+      "used_for": [
+        "tests",
+        "builds",
+        "starts",
+        "debug"
+      ],
+      "read_in": [
+        "gradle/wrapper/gradle-wrapper.properties:2",
+        "gradle/wrapper/gradle-wrapper.properties:5"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Folder where the Gradle wrapper keeps the distribution it downloads."
+    },
+    {
+      "name": "GRADLE_CYGPATTERN",
+      "secret": false,
+      "units": [
+        ":",
+        ":app",
+        ":color",
+        ":buildSrc"
+      ],
+      "used_for": [
+        "tests",
+        "builds",
+        "starts",
+        "debug"
+      ],
+      "read_in": "gradlew:145",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Optional pattern of more arguments whose paths the wrapper converts on Cygwin and MSYS."
+    },
+    {
+      "name": "DEBUG",
+      "secret": false,
+      "units": [
+        ":",
+        ":app",
+        ":color",
+        ":buildSrc"
+      ],
+      "used_for": [
+        "tests",
+        "builds",
+        "starts",
+        "debug"
+      ],
+      "read_in": "gradlew.bat:17",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Controls command echo in the Windows wrapper."
+    },
+    {
+      "name": "OS",
+      "secret": false,
+      "units": [
+        ":",
+        ":app",
+        ":color",
+        ":buildSrc"
+      ],
+      "used_for": [
+        "tests",
+        "builds",
+        "starts",
+        "debug"
+      ],
+      "read_in": [
+        "gradlew.bat:25",
+        "gradlew.bat:87"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The Windows wrapper keeps its variables local on Windows NT."
+    },
+    {
+      "name": "GRADLE_EXIT_CONSOLE",
+      "secret": false,
+      "units": [
+        ":",
+        ":app",
+        ":color",
+        ":buildSrc"
+      ],
+      "used_for": [
+        "tests",
+        "builds",
+        "starts",
+        "debug"
+      ],
+      "read_in": "gradlew.bat:83",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "On failure the Windows wrapper can exit the command interpreter instead of returning to the calling script."
     }
   ],
-  "logins": [],
+  "logins": [
+    {
+      "interface": "Cookie sign-in WebView",
+      "unit": null,
+      "external": "Media hosting platforms",
+      "method": "form",
+      "at": "app/src/main/java/com/junkfood/seal/ui/page/settings/network/WebViewPage.kt:129",
+      "has": "WebView(",
+      "checked_at": "app/src/main/java/com/junkfood/seal/util/DownloadUtil.kt:362",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": null
+      },
+      "needed_for": [
+        "WebView cookie capture and export"
+      ],
+      "what": "Optional sign-in on the page of the media site itself, opened in a WebView. The session cookies stay in Android's cookie store, are written to cookies.txt (App.kt:95, CookieProfilesPage.kt:139) and are given to yt-dlp with --cookies when the person turns cookies on. The site checks the account: Seal does not."
+    },
+    {
+      "interface": "Sponsors screen",
+      "unit": null,
+      "external": "GitHub",
+      "method": "token",
+      "at": "app/src/main/java/com/junkfood/seal/util/SponsorUtil.kt:33",
+      "has": "\"Authorization\"",
+      "account": {
+        "from": "fixture",
+        "env": [],
+        "at": "app/src/main/java/com/junkfood/seal/util/SponsorUtil.kt:19"
+      },
+      "needed_for": [
+        "GitHub Sponsors directory fetch and contribution link"
+      ],
+      "what": "The app authenticates to the GraphQL API of GitHub with a token fixed in the code, the same for every installation. The person signs in to nothing. The requests for the releases of Seal are anonymous (UpdateUtil.kt:49)."
+    }
+  ],
   "gaps": [
     {
       "class": "no_login",
       "unit": ":app",
-      "what": "Seal has no built-in user authentication or login flow",
-      "why": "The app runs locally on an Android device without Seal accounts; Cookie sign-in WebView only opens third-party media sites so users can optionally capture external session cookies for yt-dlp."
+      "what": "Seal has no account, sign-in or session of its own",
+      "why": "No screen, route or class of the app checks an identity: the person signs in only to media sites, in the WebView, as the first entry of logins says."
     },
     {
       "class": "secret_in_source",
       "unit": ":app",
-      "what": "Obfuscated GitHub bearer token embedded in app/src/main/java/com/junkfood/seal/util/SponsorUtil.kt:14-21 and sent as Authorization header at line 33",
-      "why": "SponsorUtil decodes three Base64 string constants into a GitHub token to query https://api.github.com/graphql instead of reading a secret from configuration; value is omitted."
+      "what": "A GitHub bearer token is written in the code, in base64 and cut in three constants (app/src/main/java/com/junkfood/seal/util/SponsorUtil.kt:14-16), and sent at line 33",
+      "why": "SponsorUtil joins and decodes the constants instead of reading a configuration, so every published APK carries the token. Its value was not copied; whether GitHub still accepts it is known only by calling the service."
     },
     {
       "class": "no_tests",
@@ -632,22 +1105,46 @@
       "why": "color/src contains only main sources and no test or androidTest source sets."
     },
     {
-      "class": "other_kind",
-      "unit": ":",
-      "what": "Root build declares clean task (build.gradle.kts:18) and non-build maintenance workflows (sponsor.yml, close-stale-issues.yml, Issue-Handler.yaml)",
-      "why": "Cleanup, README sponsor syncing, and issue triage are outside the five command kinds."
+      "class": "no_tests",
+      "unit": ":buildSrc",
+      "what": "The build code :buildSrc has no tests",
+      "why": "buildSrc holds only src/main/kotlin/Version.kt and its build file, with no test dependency."
     },
     {
-      "class": "other_kind",
+      "class": "no_ui_tests",
       "unit": ":app",
-      "what": "Module :app applies com.ncorti.ktfmt.gradle formatting plugin (app/build.gradle.kts:14,157) and CI runs APK release signing (android.yml:30)",
-      "why": "Code formatting and release signing are outside the five command kinds."
+      "what": "No test drives the screens of the app",
+      "why": "The only instrumented test compares the package name (ExampleInstrumentedTest.kt:17-21), and no module depends on androidx-compose-ui-test, which the version catalog only declares (gradle/libs.versions.toml:74)."
     },
     {
       "class": "not_established",
       "unit": ":app",
-      "what": "Local release signing configuration reads optional root keystore.properties (app/build.gradle.kts:17,31-39)",
-      "why": "keystore.properties is gitignored and absent from the checkout; when absent, debug and release builds skip the githubPublish signingConfig."
+      "what": "Which task ./gradlew buildGenericRelease of android_ci.yml:29 runs",
+      "why": "No file of the repository declares a task of this name, and assembleGenericRelease would be the assemble task of the variant. Gradle may complete a shortened name to a task of the Android plugin: only the evaluation of the build tells which."
+    },
+    {
+      "class": "not_established",
+      "unit": ":app",
+      "what": "Whether the signing step of android.yml finds the APKs",
+      "why": "The step looks in app/build/outputs/apk/release (.github/workflows/android.yml:32) while the app has three flavors (app/build.gradle.kts:117-135), and the Android plugin usually writes the APKs of a flavor under a folder of its name. No file moves them: only a run of the workflow tells."
+    },
+    {
+      "class": "not_established",
+      "unit": ":app",
+      "what": "The location of the Android SDK a local build needs",
+      "why": "local.properties is ignored by git (.gitignore:17) and no tracked file names a variable of the SDK; CI installs it with android-actions/setup-android."
+    },
+    {
+      "class": "outside_repository",
+      "unit": ":app",
+      "what": "How a release reaches GitHub Releases and F-Droid",
+      "why": "README.md:105 and :108 name them as the two sources of the app, but the only release workflow ends with a CI artifact (.github/workflows/android.yml:39), fastlane holds only store texts and images with no Fastfile, and no Gradle publication plugin is applied. Only the fdroid flavor (app/build.gradle.kts:131) points to the store."
+    },
+    {
+      "unit": ":app",
+      "class": "no_debug",
+      "what": "An explicit debugger launch or attach command.",
+      "why": "The review included app/build.gradle.kts, the tracked IDE configurations, scripts and workflow steps. No debugger profile or invocation was confirmed. The suggested command remains a proposal."
     }
   ]
 }

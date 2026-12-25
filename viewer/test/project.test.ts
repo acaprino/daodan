@@ -4,7 +4,7 @@ import { createModel } from '../app/model.ts';
 import {
   analysisNameOf, answerLogRow, answerRow, commandLogRow, answersKey, canReleaseName, confirmAnswersBody, confirmedAnswersWords, editBody, fieldKey, fieldQuery, fieldRow, historyOf, KEEPS, objectQuery, objectRow, openConflicts, pathError,
   confirmable, fieldLabel, provenanceText, recordDraft, recordedText, recordEditBody, recordFacts, recordFields, recordMatches, recordName, recordsQuery,
-  recordValue, releaseBody, revisionRow, sentValue, valueText,
+  recordValue, referenceFacts, referenceSection, releaseBody, revisionRow, sentValue, valueText,
 } from '../app/project.ts';
 import type { Conflict, ProjectRecord, FieldEntry, NetworkAnswer, ObjectEntry, Project, Revision } from '../app/project.ts';
 import { openedRevision } from '../app/snapshot.ts';
@@ -78,6 +78,22 @@ const node: ProjectRecord = {
   id: 'o11', kind: 'map_node', key: 'map_node:n1', provenance: 'model', sources: {}, fields: {},
   payload: { id: 'n1', name: 'Pagamenti', type: 'funzionalità', members: [], present: true, arrows: [{ from: 'a' }] },
 };
+
+test('the example registers keep each command, nested source and entry point searchable without a command choice', () => {
+  const record = { ...card, kind: 'reference', key: 'reference:commands', payload: { section: 'commands', items: [
+    { kind: 'deploys', grade: 'dichiarato', argv: ['npm', 'publish'] }, { kind: 'debug', launcher: { tool: 'IDE' } },
+  ] } };
+  assert.equal(recordsQuery('reference'), '/api/app/project/records?kind=reference');
+  assert.equal(referenceSection(record, 'Comandi').rows.length, 2);
+  assert.equal(referenceSection(record, 'ide').rows.length, 1);
+  const found = referenceSection(record, 'PUBLISH');
+  assert.equal(found.total, 2);
+  assert.equal(found.rows.length, 1);
+  assert.deepEqual(referenceFacts(found.rows[0]!).at(-1), { name: 'Argomenti', value: 'npm publish' });
+  assert.deepEqual(referenceSection({ ...record, payload: { section: 'entry_points', items: { route: [{ at: 'app.py:3' }] } } },
+    'app.py').rows, [{ group: 'route', at: 'app.py:3' }]);
+  assert.equal(referenceSection({ ...record, payload: { section: 'gaps', items: [] } }, '').total, 0);
+});
 
 test('a record says what the assistant wrote, who wrote it and who confirmed or wrote each field, beside it', () => {
   assert.deepEqual([recordName(card), recordName(review), recordName(node)], ['run · src/a.py', 'v2-abc', 'Pagamenti']);
@@ -184,6 +200,9 @@ test('the logs keep removed answers and commands readable apart from pending app
   assert.deepEqual(answerLogRow({ ...received[0], answer: 'forget' }), {
     name: 'git.example.com', about: 'Risposta rimossa · bob · 2026-11-28 09:00:00 UTC',
   });
+  assert.deepEqual(answerLogRow({ ...received[0], answer: 'other' as never }), {
+    name: 'git.example.com', about: 'other · bob · 2026-11-28 09:00:00 UTC',
+  });
   const command = { kind: 'tests' as const, root: 'api', runner: 'pytest', argv: ['pytest', '-q'], by: 'user' as const,
     author: 'ada', stated_at: '2026-12-01T10:00:00+00:00' };
   assert.deepEqual(commandLogRow({ ...command, action: 'remove' }), {
@@ -260,6 +279,7 @@ test('the project is read with the graph, and a change made by hand is sent with
     },
     stream: () => { const source = new Source(); sources.push(source); return source as never; },
     storage: () => ({ getItem: key => (key === STORAGE ? JSON.stringify({ screen: 'graph' }) : null), setItem() {} }),
+    session: () => ({ getItem: () => null, setItem() {} }),
   });
   model.start(text => { notices.push(text); });
   const context = { repository: { owner: 'demo', name: 'shop' }, branch: 'main', commit: '1'.repeat(40), run_id: 'r1' };
@@ -367,6 +387,7 @@ test('uploading a .daodan file activates its context, switches to the graph and 
     },
     stream: () => { const source = new Source(); sources.push(source); return source as never; },
     storage: () => ({ getItem: () => null, setItem() {} }),
+    session: () => ({ getItem: () => null, setItem() {} }),
   });
   model.start(text => { notices.push(text); });
   sources[0].send('app', { context: null, job: { state: 'idle' }, run: null, engine: { engine: null, engines: [] } });
@@ -391,4 +412,48 @@ test('uploading a .daodan file activates its context, switches to the graph and 
   for (let i = 0; i < 5; i++) await turn();
   assert.equal(calls.filter(call => call.path === '/api/app/graph').length, graphsBefore + 1);
   assert.equal(calls.filter(call => call.path === '/api/app/project/history').length, historiesBefore + 1);
+});
+
+test('a protected file waits for its password without touching what is shown, and a copy is protected only when asked', async () => {
+  const calls: { path: string; body: unknown }[] = [], sources: Source[] = [], notices: string[] = [];
+  const before = { context: null, job: { state: 'idle' }, run: null, engine: { engine: null, engines: [] }, locked_file: null };
+  const waiting = { ...before, locked_file: 'shop.daodan' };
+  const shown = { ...before, job: { state: 'ready' }, project: { state: 'done', rev: 1 },
+    context: { repository: { owner: 'demo', name: 'shop' }, branch: '', commit: '1'.repeat(40), run_id: 'file-abc', opened_file: 'shop.daodan', protected: true } };
+  const model = createModel({
+    token: 't',
+    fetch: async (address, init) => {
+      const { pathname: path } = new URL(address, 'http://daodan.test'), body = typeof init?.body === 'string' ? JSON.parse(init.body) : null;
+      calls.push({ path, body });
+      const wrong = path === '/api/app/project/unlock' && body.password === 'sbagliata';
+      const answer = wrong ? { error: 'La password non apre questo file.' } : path === '/api/app/project/upload' ? { state: waiting }
+        : path === '/api/app/project/unlock' ? (body.forget ? before : shown) : {};
+      return { status: wrong ? 400 : 200, ok: !wrong, json: async () => answer } as Response;
+    },
+    stream: () => { const source = new Source(); sources.push(source); return source as never; },
+    storage: () => ({ getItem: () => null, setItem() {} }),
+    session: () => ({ getItem: () => null, setItem() {} }),
+  });
+  model.start(text => { notices.push(text); });
+  sources[0].send('app', before);
+  await turn();
+  const screen = model.snapshot().kept.screen, sent = (path: string) => calls.filter(call => call.path === path).map(call => call.body);
+  const upload = () => model.uploadProject(new File([new Uint8Array([1])], 'shop.daodan'));
+  assert.equal(await upload(), true);
+  assert.deepEqual([model.snapshot().server?.locked_file, model.snapshot().kept.screen, model.snapshot().projectBusy, notices], ['shop.daodan', screen, '', []]);
+  await model.leaveFile();
+  assert.equal(model.snapshot().server?.locked_file, null);
+  assert.equal(await model.unlockFile('una password'), '');  // no file waits: nothing is sent
+  await upload();
+  assert.equal(await model.unlockFile('sbagliata'), 'La password non apre questo file.');
+  assert.deepEqual([model.snapshot().server?.locked_file, model.snapshot().projectBusy, notices], ['shop.daodan', '', []]);
+  assert.equal(await model.unlockFile('quella giusta'), '');
+  assert.deepEqual([model.snapshot().server?.context?.protected, model.snapshot().kept.screen, notices], [true, 'overview', ['File di progetto aperto: shop.daodan.']]);
+  assert.deepEqual(sent('/api/app/project/unlock'), [{ forget: true }, { password: 'sbagliata' }, { password: 'quella giusta' }]);
+  await model.saveProject('/tmp/a.daodan', false, 'dimenticata nel campo');
+  await model.saveProject('/tmp/b.daodan', true, '');
+  await model.saveProject('/tmp/c.daodan', true, 'un’altra password');
+  assert.deepEqual(sent('/api/app/project/save'), [{ path: '/tmp/a.daodan', protect: false }, { path: '/tmp/b.daodan', protect: true },
+    { path: '/tmp/c.daodan', protect: true, password: 'un’altra password' }]);
+  assert.deepEqual(notices.filter(text => text.startsWith('Copia')), ['Copia del file di progetto salvata in /tmp/a.daodan.', 'Copia protetta da password salvata in /tmp/b.daodan.', 'Copia protetta da password salvata in /tmp/c.daodan.']);
 });

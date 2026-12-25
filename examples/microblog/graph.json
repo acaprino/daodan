@@ -19,7 +19,7 @@
         {
           "tool": "python",
           "version": "slim (image tag without a version)",
-          "declared_in": "Dockerfile"
+          "declared_in": "Dockerfile:1"
         }
       ],
       "technologies": [
@@ -55,14 +55,11 @@
         "cryptography",
         "gunicorn",
         "bootstrap",
-        "httpie",
-        "aiosmtpd",
         "unittest",
         "sqlite",
         "postgresql",
         "mysql",
         "gravatar",
-        "pybabel",
         "docker",
         "bash",
         "nginx",
@@ -72,7 +69,7 @@
       ],
       "start": {
         "command": "./boot.sh",
-        "declared_in": "Dockerfile",
+        "declared_in": "Dockerfile:16",
         "port": 5000
       },
       "test": {
@@ -193,6 +190,7 @@
     },
     {
       "name": "jsDelivr",
+      "registry": "jsdelivr",
       "type": "servizio o API",
       "url": "https://cdn.jsdelivr.net",
       "declared_in": [
@@ -207,9 +205,11 @@
       "registry": "nginx",
       "type": "gateway",
       "declared_in": [
-        "deployment/nginx/microblog"
+        "deployment/nginx/microblog:12"
       ],
-      "used_by": []
+      "used_by": [
+        "deployment/nginx/microblog:25"
+      ]
     },
     {
       "registry": "docker-hub",
@@ -218,18 +218,30 @@
         "Dockerfile:1"
       ],
       "used_by": [
-        "Dockerfile"
+        "Dockerfile:1"
       ]
     },
     {
       "name": "PyPI",
+      "registry": "pypi",
       "type": "servizio o API",
       "declared_in": [
         "Dockerfile:4",
         "Dockerfile:5"
       ],
       "used_by": [
-        "Dockerfile"
+        "Dockerfile:4",
+        "Dockerfile:5"
+      ]
+    },
+    {
+      "name": "Vagrant Cloud",
+      "type": "servizio o API",
+      "declared_in": [
+        "Vagrantfile:2"
+      ],
+      "used_by": [
+        "Vagrantfile:2"
       ]
     }
   ],
@@ -1820,6 +1832,11 @@
       ]
     },
     {
+      "caller": "app/__init__.py:41",
+      "to": "elasticsearch",
+      "what": "client of ELASTICSEARCH_URL, made only when the variable is set"
+    },
+    {
       "caller": "app/__init__.py:43",
       "to": "redis",
       "what": "client of REDIS_URL for the queue and the jobs"
@@ -1908,6 +1925,11 @@
       "caller": "Dockerfile:5",
       "to": "PyPI",
       "what": "gunicorn, pymysql and cryptography, at build"
+    },
+    {
+      "caller": "Vagrantfile:2",
+      "to": "Vagrant Cloud",
+      "what": "the ubuntu/jammy64 box, downloaded when the machine is created: a box named owner/name without an address"
     }
   ],
   "stores": {
@@ -2011,7 +2033,14 @@
         "app/main/routes.py::explore",
         "app/main/routes.py::user",
         "app/tasks.py::export_posts"
-      ]
+      ],
+      "through": {
+        "reads": [
+          "app/main/routes.py::search",
+          "app/models.py::User.to_dict",
+          "app/api/users.py::get_users"
+        ]
+      }
     },
     "database/message": {
       "node_type": "entità",
@@ -2225,7 +2254,8 @@
       ],
       "reads": [
         "app/models.py:184",
-        "app/models.py:189"
+        "app/models.py:189",
+        "config.py:9"
       ],
       "note": "also read by Flask for the session and by Flask-WTF for the CSRF token"
     },
@@ -2234,7 +2264,9 @@
       "declared_in": [
         "config.py:10"
       ],
-      "reads": [],
+      "reads": [
+        "config.py:10"
+      ],
       "note": "read by Flask itself"
     },
     {
@@ -2243,7 +2275,8 @@
         "config.py:11"
       ],
       "reads": [
-        "migrations/env.py:22"
+        "migrations/env.py:22",
+        "config.py:11"
       ],
       "note": "becomes SQLALCHEMY_DATABASE_URI, also read by Flask-SQLAlchemy; default the file app.db"
     },
@@ -2253,7 +2286,8 @@
         "config.py:14"
       ],
       "reads": [
-        "app/__init__.py:78"
+        "app/__init__.py:78",
+        "config.py:14"
       ]
     },
     {
@@ -2264,7 +2298,8 @@
       "reads": [
         "app/__init__.py:62",
         "app/__init__.py:71",
-        "app/__init__.py:72"
+        "app/__init__.py:72",
+        "config.py:15"
       ],
       "note": "also read by Flask-Mail, as the other MAIL_ keys"
     },
@@ -2274,7 +2309,8 @@
         "config.py:16"
       ],
       "reads": [
-        "app/__init__.py:71"
+        "app/__init__.py:71",
+        "config.py:16"
       ],
       "value": 25
     },
@@ -2284,7 +2320,8 @@
         "config.py:17"
       ],
       "reads": [
-        "app/__init__.py:68"
+        "app/__init__.py:68",
+        "config.py:17"
       ]
     },
     {
@@ -2294,7 +2331,8 @@
       ],
       "reads": [
         "app/__init__.py:64",
-        "app/__init__.py:65"
+        "app/__init__.py:65",
+        "config.py:18"
       ]
     },
     {
@@ -2304,7 +2342,8 @@
       ],
       "reads": [
         "app/__init__.py:64",
-        "app/__init__.py:66"
+        "app/__init__.py:66",
+        "config.py:19"
       ]
     },
     {
@@ -2315,7 +2354,8 @@
       "reads": [
         "app/translate.py:7",
         "app/translate.py:8",
-        "app/translate.py:11"
+        "app/translate.py:11",
+        "config.py:22"
       ]
     },
     {
@@ -2325,7 +2365,8 @@
       ],
       "reads": [
         "app/__init__.py:41",
-        "app/__init__.py:42"
+        "app/__init__.py:42",
+        "config.py:23"
       ]
     },
     {
@@ -2334,7 +2375,8 @@
         "config.py:24"
       ],
       "reads": [
-        "app/__init__.py:43"
+        "app/__init__.py:43",
+        "config.py:24"
       ],
       "value": "redis://"
     },
@@ -2395,20 +2437,22 @@
       "key": "FLASK_APP",
       "kind": "environment key of the flask command",
       "declared_in": [
-        ".flaskenv",
+        ".flaskenv:1",
         "Dockerfile:12"
       ],
-      "reads": []
+      "reads": [],
+      "value": "microblog.py"
     },
     {
       "key": "FLASK_DEBUG",
       "kind": "environment key of the flask command",
       "declared_in": [
-        ".flaskenv"
+        ".flaskenv:2"
       ],
       "reads": [
         "app/__init__.py:61"
-      ]
+      ],
+      "value": "1"
     },
     {
       "key": ".env",
@@ -2425,7 +2469,7 @@
       "class": "prefix_elsewhere"
     },
     {
-      "what": "a link names its route by endpoint (url_for('main.user')), not by path: the join is endpoint to handler; for main.index Flask builds /index, the rule nearest to the function, so / has no caller but the form posted to the address the page was opened with",
+      "what": "a link names its route by endpoint (url_for('main.user')), not by path: the join is endpoint to handler; for main.index Flask builds /index, the rule the inner decorator registers first (app/main/routes.py:26; the order is that of the library and was not checked by running), so / has no caller but the form posted to the address the page was opened with",
       "class": "reverse_routing"
     },
     {
@@ -2465,7 +2509,7 @@
       "class": "dependency_outside_manifest"
     },
     {
-      "what": "langdetect, requests, redis, rq, PyJWT, psycopg2-binary, httpie and aiosmtpd are pinned in one list with the transitive packages: which are direct is known from the imports; httpie and aiosmtpd are imported by nothing (tools of the developer)",
+      "what": "langdetect, requests, redis, rq, PyJWT, psycopg2-binary, httpie and aiosmtpd are pinned in one list with the transitive packages: which are direct is known from the imports; httpie and aiosmtpd are imported by nothing (tools of the developer, so they are not among the technologies of the unit)",
       "class": "direct_and_transitive_together"
     },
     {
@@ -2489,10 +2533,6 @@
       "class": "dynamic_url"
     },
     {
-      "what": "the address of url_for('main.index') was not checked by running: /index is the rule the inner decorator registers first (app/main/routes.py:26)",
-      "class": "dynamic_url"
-    },
-    {
       "what": "POST /api/users has no authentication decorator (app/api/users.py:45), alone among the routes of the API",
       "class": "note"
     },
@@ -2503,10 +2543,6 @@
     {
       "what": "observing every flow needs services no file starts: Redis and a worker for the export, a mail server for the e-mails, Elasticsearch for the search, a Microsoft Translator key for the translation",
       "class": "needs_live_service"
-    },
-    {
-      "what": "the values of .flaskenv were not read, only its names",
-      "class": "environment_file"
     }
   ]
 }

@@ -231,7 +231,6 @@
     "pika",
     "rabbitmq",
     "prometheus-client",
-    "opentracing",
     "instana",
     "pip",
     "docker"
@@ -367,7 +366,7 @@
     "command": null,
     "declared_in": "mongo/Dockerfile",
     "port": 27017,
-    "note": "no CMD and no ENTRYPOINT: the container runs the command of its base image mongo:5"
+    "note": "no CMD and no ENTRYPOINT: the container runs the command of its base image mongo:5; port 27017 is declared by K8s/helm/templates/mongodb-service.yaml:10, mongodb-deployment.yaml:25 and DCOS/manifest/mongodb.json:10"
    },
    "test": null,
    "runnable": true,
@@ -402,6 +401,35 @@
    "description": "MySQL image of the shop, loaded at first start with the cities dump and the ratings schema.",
    "category": "module",
    "kind": "service",
+   "surfaces": []
+  },
+  {
+   "name": null,
+   "root": "fluentd",
+   "tool": "docker",
+   "manifest": "fluentd/Dockerfile",
+   "lockfile": null,
+   "languages": [
+    "shell"
+   ],
+   "toolchains": [],
+   "technologies": [
+    "fluentd",
+    "elasticsearch",
+    "kubernetes",
+    "docker"
+   ],
+   "start": {
+    "command": null,
+    "declared_in": "fluentd/Dockerfile",
+    "port": 24224,
+    "note": "no CMD and no ENTRYPOINT: the container runs the command of its base image fluentd; port 24224 is published by fluentd/Docker-Compose/run.sh:9"
+   },
+   "test": null,
+   "runnable": false,
+   "description": "Fluentd image with the Elasticsearch output, and its two configurations for Docker Compose and Kubernetes: the optional shipper of the containers' logs.",
+   "category": "support",
+   "kind": "config",
    "surfaces": []
   },
   {
@@ -508,7 +536,7 @@
    "from": "ratings/html",
    "to": "catalogue",
    "kind": "http",
-   "at": "ratings/html/src/Service/CatalogueService.php:27",
+   "at": "ratings/html/src/Service/CatalogueService.php:35",
    "via": "CATALOGUE_URL, http://catalogue:8080 by default",
    "declared_in": [
     "ratings/html/src/Kernel.php:76"
@@ -519,7 +547,7 @@
    "to": "user",
    "kind": "http",
    "at": "payment/payment.py:64",
-   "via": "USER_HOST, user by default, port 8080 written in the call",
+   "via": "USER_HOST, user by default, port 8080 written in the call; GET /check/{id} here and POST /order/{id} at line 106",
    "declared_in": [
     "payment/payment.py:25"
    ]
@@ -538,7 +566,7 @@
    "from": "com.instana:shipping",
    "to": "cart",
    "kind": "http",
-   "at": "shipping/src/main/java/com/instana/robotshop/shipping/CartHelper.java:40",
+   "at": "shipping/src/main/java/com/instana/robotshop/shipping/CartHelper.java:44",
    "via": "CART_ENDPOINT=cart:8080 in the image; the default in code is cart with no port",
    "declared_in": [
     "shipping/Dockerfile:24",
@@ -572,11 +600,12 @@
    "from": "com.instana:shipping",
    "to": "mysql",
    "kind": "database",
-   "at": "shipping/src/main/java/com/instana/robotshop/shipping/JpaConfig.java:16",
+   "at": "shipping/src/main/java/com/instana/robotshop/shipping/RetryableDataSource.java:21",
    "via": "DB_HOST=mysql in the image and by default; JDBC, database cities",
    "declared_in": [
     "shipping/Dockerfile:25",
-    "DCOS/manifest/shipping.json:27"
+    "DCOS/manifest/shipping.json:27",
+    "shipping/src/main/java/com/instana/robotshop/shipping/JpaConfig.java:16"
    ]
   },
   {
@@ -605,12 +634,13 @@
    "from": "load-gen",
    "to": "web",
    "kind": "http",
-   "at": "load-gen/entrypoint.sh:43",
+   "at": "load-gen/robot-shop.py:49",
    "via": "HOST=http://web:8080 with Compose; http://localhost:8080/ in the image",
    "declared_in": [
     "docker-compose-load.yaml:8",
     "load-gen/Dockerfile:4",
-    "K8s/load-deployment.yaml:20"
+    "K8s/load-deployment.yaml:20",
+    "load-gen/entrypoint.sh:43"
    ]
   },
   {
@@ -776,7 +806,9 @@
     "dispatch/main.go::main",
     "shipping/src/main/java/com/instana/robotshop/shipping/ShippingServiceApplication.java::ShippingServiceApplication.InstanaDatacenterTagInterceptor",
     "ratings/html/src/EventListener/InstanaDataCenterListener.php::InstanaDataCenterListener",
-    "web/default.conf.template:2"
+    "web/default.conf.template:2",
+    "web/Dockerfile",
+    "Swarm/instana-agent.sh:12"
    ]
   },
   {
@@ -793,7 +825,9 @@
     "web/static/js/controller.js:62",
     "web/static/js/controller.js:138",
     "web/static/js/controller.js:155",
-    "web/static/index.html:4"
+    "web/static/index.html:4",
+    "web/entrypoint.sh",
+    "web/static/eum-tmpl.html"
    ]
   },
   {
@@ -804,7 +838,10 @@
     "web/static/index.html:66",
     "web/static/index.html:67"
    ],
-   "used_by": []
+   "used_by": [
+    "web/static/index.html:66",
+    "web/static/index.html:67"
+   ]
   },
   {
    "name": "Google Fonts",
@@ -813,7 +850,9 @@
    "declared_in": [
     "web/static/index.html:8"
    ],
-   "used_by": []
+   "used_by": [
+    "web/static/index.html:8"
+   ]
   },
   {
    "registry": "nginx",
@@ -834,7 +873,11 @@
     "fluentd/Docker-Compose/run.sh",
     "fluentd/Kubernetes/fluentd.yaml:119"
    ],
-   "used_by": []
+   "used_by": [
+    "fluentd/build.sh:6",
+    "fluentd/Docker-Compose/run.sh:5",
+    "fluentd/Kubernetes/fluentd.yaml:119"
+   ]
   },
   {
    "registry": "humio",
@@ -844,7 +887,10 @@
     "fluentd/Kubernetes/fluentd.yaml:82",
     "fluentd/README.md:3"
    ],
-   "used_by": []
+   "used_by": [
+    "fluentd/Docker-Compose/fluent.conf:16",
+    "fluentd/Kubernetes/fluentd.yaml:82"
+   ]
   },
   {
    "registry": "elasticsearch",
@@ -854,7 +900,10 @@
     "fluentd/Docker-Compose/fluent.conf:15",
     "fluentd/Kubernetes/fluentd.yaml:81"
    ],
-   "used_by": []
+   "used_by": [
+    "fluentd/Docker-Compose/fluent.conf:15",
+    "fluentd/Kubernetes/fluentd.yaml:81"
+   ]
   },
   {
    "registry": "kubernetes",
@@ -866,7 +915,11 @@
     "K8s/autoscale.sh:8",
     "fluentd/Kubernetes/fluentd.yaml"
    ],
-   "used_by": []
+   "used_by": [
+    "K8s/autoscale.sh:8",
+    "K8s/README.md:19",
+    "fluentd/Kubernetes/fluentd.yaml:65"
+   ]
   },
   {
    "registry": "helm",
@@ -875,7 +928,10 @@
     "K8s/helm/Chart.yaml",
     "K8s/helm/values.yaml"
    ],
-   "used_by": []
+   "used_by": [
+    "K8s/README.md:11",
+    "OpenShift/README.md:19"
+   ]
   },
   {
    "registry": "istio",
@@ -885,7 +941,9 @@
     "K8s/Istio/canary.yaml",
     "K8s/Istio/payment-deployment-fix.yaml"
    ],
-   "used_by": []
+   "used_by": [
+    "K8s/README.md:31"
+   ]
   },
   {
    "registry": "red-hat-openshift",
@@ -896,7 +954,9 @@
     "K8s/helm/templates/web-service.yaml:21",
     "K8s/helm/templates/redis-statefulset.yaml:55"
    ],
-   "used_by": []
+   "used_by": [
+    "OpenShift/setup.sh:6"
+   ]
   },
   {
    "registry": "docker-swarm",
@@ -905,7 +965,10 @@
     "Swarm/create-swarm.sh:49",
     "Swarm/deploy.sh:15"
    ],
-   "used_by": []
+   "used_by": [
+    "Swarm/create-swarm.sh:49",
+    "Swarm/deploy.sh:15"
+   ]
   },
   {
    "name": "DC/OS (Marathon)",
@@ -915,7 +978,10 @@
     "DCOS/destroy.sh",
     "DCOS/manifest/web.json"
    ],
-   "used_by": []
+   "used_by": [
+    "DCOS/deploy.sh:4",
+    "DCOS/destroy.sh:3"
+   ]
   },
   {
    "registry": "docker-compose",
@@ -926,7 +992,10 @@
     "payment/docker-compose.yaml",
     "dispatch/docker-compose.yaml"
    ],
-   "used_by": []
+   "used_by": [
+    ".github/workflows/push.yml:19",
+    "README.md:57"
+   ]
   },
   {
    "registry": "docker-hub",
@@ -938,7 +1007,12 @@
     "load-gen/build.sh:14",
     "fluentd/build.sh:10"
    ],
-   "used_by": []
+   "used_by": [
+    "pullbaseimages.sh:9",
+    "load-gen/build.sh:14",
+    "fluentd/build.sh:10",
+    "README.md:42"
+   ]
   },
   {
    "registry": "github.actions",
@@ -946,7 +1020,9 @@
    "declared_in": [
     ".github/workflows/push.yml"
    ],
-   "used_by": []
+   "used_by": [
+    ".github/workflows/push.yml:15"
+   ]
   },
   {
    "registry": "aws.ec2",
@@ -954,7 +1030,9 @@
    "declared_in": [
     "Swarm/create-swarm.sh:15"
    ],
-   "used_by": []
+   "used_by": [
+    "Swarm/create-swarm.sh:32"
+   ]
   }
  ],
  "entry_points": {
@@ -1473,7 +1551,7 @@
     "label": "Register",
     "in": "web/static/login.html",
     "at": "web/static/login.html:40",
-    "does": "POST /api/user/register, after the check that the two passwords match",
+    "does": "POST /api/user/register; the page compares the two passwords only when all four fields are filled, otherwise the request leaves as it is and the service answers 400",
     "handler": "web/static/js/controller.js:506"
    },
    {
@@ -1742,6 +1820,16 @@
     "module": "mysql",
     "symbol": "mysql/convert.sh",
     "how": "developer tool, run by hand: turns a CSV of cities into INSERT statements"
+   },
+   {
+    "module": "fluentd",
+    "symbol": "fluentd/build.sh",
+    "how": "host script: builds the image robotshop/fluentd:elastic and, with the argument push, publishes it"
+   },
+   {
+    "module": "fluentd",
+    "symbol": "fluentd/Docker-Compose/run.sh",
+    "how": "host script: docker run of the Fluentd image with fluent.conf mounted, on port 24224"
    }
   ],
   "scheduled": [
@@ -2657,9 +2745,9 @@
    "what": "docker stack deploy of docker-compose.yaml"
   },
   {
-   "caller": "Swarm/create-swarm.sh:27",
+   "caller": "Swarm/create-swarm.sh:32",
    "to": "aws.ec2",
-   "what": "docker-machine create with the amazonec2 driver, t2.medium"
+   "what": "docker-machine create with the amazonec2 driver, three times; the branch at line 27 with t2.medium never runs, because line 25 compares DRIVER with aws and line 15 has set it to amazonec2"
   },
   {
    "caller": "DCOS/deploy.sh:4",
@@ -2675,6 +2763,21 @@
    "caller": "OpenShift/setup.sh:6",
    "to": "red-hat-openshift",
    "what": "oc adm new-project robot-shop and the security context constraints"
+  },
+  {
+   "caller": "fluentd/Kubernetes/fluentd.yaml:65",
+   "to": "kubernetes",
+   "what": "the kubernetes_metadata filter of Fluentd reads pods and namespaces, with the ClusterRole of lines 13-27"
+  },
+  {
+   "caller": "README.md:42",
+   "to": "docker-hub",
+   "what": "docker-compose push of the images, to the registry of REPO"
+  },
+  {
+   "caller": "README.md:51",
+   "to": "docker-hub",
+   "what": "docker-compose pull of the published images"
   }
  ],
  "stores": {
@@ -2748,7 +2851,7 @@
   },
   "mysql/cities.cities": {
    "node_type": "entità",
-   "kind": "MySQL table of the database cities, loaded from the compressed dump",
+   "kind": "MySQL table of the database cities, created and loaded by the compressed dump: uuid, country_code, city, name, region, latitude, longitude; full-text index on city",
    "declared_in": [
     "shipping/src/main/java/com/instana/robotshop/shipping/City.java:14",
     "mysql/convert.sh:16",
@@ -2766,11 +2869,14 @@
   },
   "mysql/cities.codes": {
    "node_type": "entità",
-   "kind": "MySQL table of the database cities: country codes and names",
+   "kind": "MySQL table of the database cities, created and loaded by the compressed dump: uuid, unique two-letter code and name of each country",
    "declared_in": [
-    "shipping/src/main/java/com/instana/robotshop/shipping/Code.java:13"
+    "shipping/src/main/java/com/instana/robotshop/shipping/Code.java:13",
+    "mysql/scripts/10-dump.sql.gz"
    ],
-   "writes": [],
+   "writes": [
+    "mysql/scripts/10-dump.sql.gz"
+   ],
    "reads": [
     "shipping/src/main/java/com/instana/robotshop/shipping/Controller.java::Controller.codes"
    ]
@@ -2822,7 +2928,9 @@
    "writes": [
     "user/server.js:72"
    ],
-   "reads": []
+   "reads": [
+    "user/server.js:72"
+   ]
   },
   "rabbitmq/orders": {
    "node_type": "coda",
@@ -2931,6 +3039,66 @@
     "shipping/src/main/java/com/instana/robotshop/shipping/Controller.java::Controller.memory",
     "shipping/src/main/java/com/instana/robotshop/shipping/Controller.java::Controller.free"
    ],
+   "reads": []
+  },
+  "cart memory/items_added": {
+   "node_type": "entità",
+   "kind": "Prometheus counter in the process: items added to the carts; lost at restart",
+   "declared_in": [
+    "cart/server.js:20"
+   ],
+   "writes": [
+    "cart/server.js:198"
+   ],
+   "reads": [
+    "cart/server.js:79"
+   ]
+  },
+  "payment memory/PromMetrics": {
+   "node_type": "entità",
+   "kind": "Prometheus metrics in the process: counter sold_count, histograms units_sold and cart_value; lost at restart",
+   "declared_in": [
+    "payment/payment.py:29"
+   ],
+   "writes": [
+    "payment/payment.py:95",
+    "payment/payment.py:96",
+    "payment/payment.py:97"
+   ],
+   "reads": [
+    "payment/payment.py:49"
+   ]
+  },
+  "nginx conf/nginx.conf": {
+   "node_type": "filesystem",
+   "kind": "file /etc/nginx/nginx.conf, rewritten at start with the tracing module and its variables when the module is in the image",
+   "declared_in": [
+    "web/entrypoint.sh:49"
+   ],
+   "writes": [
+    "web/entrypoint.sh:61"
+   ],
+   "reads": [
+    "web/entrypoint.sh:49"
+   ]
+  },
+  "fluentd host/fluentd-containers.log.pos": {
+   "node_type": "filesystem",
+   "kind": "file /var/log/fluentd-containers.log.pos on each Kubernetes node: how far Fluentd has read the containers' logs",
+   "declared_in": [
+    "fluentd/Kubernetes/fluentd.yaml:56"
+   ],
+   "writes": [],
+   "reads": []
+  },
+  "redis volume/data": {
+   "node_type": "filesystem",
+   "kind": "persistent volume data of 1Gi of the Helm chart, mounted at /mnt/redis",
+   "declared_in": [
+    "K8s/helm/templates/redis-statefulset.yaml:29",
+    "K8s/helm/templates/redis-statefulset.yaml:52"
+   ],
+   "writes": [],
    "reads": []
   }
  },
@@ -3098,13 +3266,12 @@
    "key": "PAYMENT_GATEWAY",
    "default": "https://paypal.com/",
    "declared_in": [
-    "K8s/helm/templates/payment-deployment.yaml:34",
-    "docker-compose.yaml:129"
+    "K8s/helm/templates/payment-deployment.yaml:34"
    ],
    "reads": [
     "payment/payment.py:26"
    ],
-   "note": "the Compose line is commented out; the Helm variable is set only when payment.gateway has a value"
+   "note": "set by no Compose file: docker-compose.yaml:129 is commented out; the Helm variable is set only when payment.gateway has a value"
   },
   {
    "key": "PAYMENT_DELAY_MS",
@@ -3227,31 +3394,57 @@
   {
    "key": "INSTANA_EUM_KEY",
    "declared_in": [
-    "K8s/helm/templates/web-deployment.yaml:26",
-    "docker-compose.yaml:165"
+    "K8s/helm/templates/web-deployment.yaml:26"
    ],
    "reads": [
     "web/entrypoint.sh:15"
    ],
-   "note": "a key of the Instana account: the name only; the Compose line is commented out"
+   "note": "a key of the Instana account: the name only; docker-compose.yaml:165 is commented out"
   },
   {
    "key": "INSTANA_EUM_REPORTING_URL",
    "declared_in": [
-    "K8s/helm/templates/web-deployment.yaml:28",
-    "docker-compose.yaml:166"
+    "K8s/helm/templates/web-deployment.yaml:28"
    ],
    "reads": [
     "web/entrypoint.sh:15"
-   ]
+   ],
+   "note": "docker-compose.yaml:166 is commented out"
   },
   {
    "key": "INSTANA_AGENT_KEY",
-   "declared_in": [],
+   "declared_in": [
+    "Swarm/instana-agent.sh:24"
+   ],
    "reads": [
     "docker-compose.yaml:147"
    ],
-   "note": "a key of the Instana account: the name only; passed as the build argument KEY of the web image (web/Dockerfile:2)"
+   "note": "a key of the Instana account: the name only; passed as the build argument KEY of the web image (web/Dockerfile:2); the Swarm script gives it to the agent container"
+  },
+  {
+   "key": "KEY",
+   "declared_in": [
+    "docker-compose.yaml:147",
+    "web/Dockerfile:2"
+   ],
+   "reads": [
+    "web/Dockerfile:10",
+    "web/Dockerfile:11",
+    "web/Dockerfile:15"
+   ],
+   "note": "build argument of the web image, filled with INSTANA_AGENT_KEY: the name only; empty, the image has no tracing module"
+  },
+  {
+   "key": "ARTI_PATH",
+   "default": "artifact-public.instana.io/artifactory/shared/com/instana/nginx_tracing/",
+   "declared_in": [
+    "web/Dockerfile:8"
+   ],
+   "reads": [
+    "web/Dockerfile:11",
+    "web/Dockerfile:15"
+   ],
+   "note": "used only while the web image is built"
   },
   {
    "key": "INSTANA_AGENT_HOST",
@@ -3309,28 +3502,67 @@
    "reads": []
   },
   {
+   "key": "INSTANA_AGENT_ENDPOINT",
+   "declared_in": [
+    "Swarm/instana-agent.sh:25"
+   ],
+   "reads": [],
+   "note": "given to the container of the Instana agent, which reads it with no line of the project; the address is a placeholder to edit at line 5"
+  },
+  {
+   "key": "INSTANA_AGENT_ENDPOINT_PORT",
+   "default": "443",
+   "declared_in": [
+    "Swarm/instana-agent.sh:26"
+   ],
+   "reads": [],
+   "note": "given to the container of the Instana agent, which reads it with no line of the project"
+  },
+  {
+   "key": "INSTANA_AGENT_ZONE",
+   "default": "Stans-Robot-Shop",
+   "declared_in": [
+    "Swarm/instana-agent.sh:27"
+   ],
+   "reads": [],
+   "note": "given to the container of the Instana agent, which reads it with no line of the project"
+  },
+  {
+   "key": "INSTANA_AGENT_HTTP_LISTEN",
+   "default": "*",
+   "declared_in": [
+    "Swarm/instana-agent.sh:28"
+   ],
+   "reads": [],
+   "note": "given to the container of the Instana agent, which reads it with no line of the project"
+  },
+  {
    "key": "REPO",
-   "declared_in": [],
+   "default": "robotshop",
+   "declared_in": [
+    ".env:2"
+   ],
    "reads": [
     "docker-compose.yaml:6",
     "docker-compose-load.yaml:4",
     "load-gen/build.sh:4",
     "load-gen/load-gen.sh:40",
     "Swarm/deploy.sh:7"
-   ],
-   "note": "set in the file .env of the root, which is not a template: its name was read there, its value was not"
+   ]
   },
   {
    "key": "TAG",
-   "declared_in": [],
+   "default": "2.1.0",
+   "declared_in": [
+    ".env:3"
+   ],
    "reads": [
     "docker-compose.yaml:6",
     "docker-compose-load.yaml:4",
     "load-gen/build.sh:4",
     "load-gen/load-gen.sh:40",
     "Swarm/deploy.sh:7"
-   ],
-   "note": "set in the file .env of the root, which is not a template: its name was read there, its value was not"
+   ]
   },
   {
    "key": "MYSQL_DATABASE",
@@ -3338,7 +3570,31 @@
     "mysql/Dockerfile:6"
    ],
    "reads": [],
-   "note": "read by the entrypoint of the base image, with MYSQL_ALLOW_EMPTY_PASSWORD, MYSQL_USER and MYSQL_PASSWORD beside it"
+   "note": "read by the entrypoint of the base image"
+  },
+  {
+   "key": "MYSQL_ALLOW_EMPTY_PASSWORD",
+   "declared_in": [
+    "mysql/Dockerfile:5"
+   ],
+   "reads": [],
+   "note": "read by the entrypoint of the base image: it lets root have no password"
+  },
+  {
+   "key": "MYSQL_USER",
+   "declared_in": [
+    "mysql/Dockerfile:7"
+   ],
+   "reads": [],
+   "note": "read by the entrypoint of the base image: the user the shipping service signs in with"
+  },
+  {
+   "key": "MYSQL_PASSWORD",
+   "declared_in": [
+    "mysql/Dockerfile:8"
+   ],
+   "reads": [],
+   "note": "read by the entrypoint of the base image: a password written in the Dockerfile, the name only"
   },
   {
    "key": "image.repo",
@@ -3360,6 +3616,18 @@
    ],
    "reads": [
     "K8s/helm/templates/web-deployment.yaml:22"
+   ]
+  },
+  {
+   "key": "image.pullPolicy",
+   "kind": "Helm value",
+   "default": "IfNotPresent",
+   "declared_in": [
+    "K8s/helm/values.yaml:6"
+   ],
+   "reads": [
+    "K8s/helm/templates/cart-deployment.yaml:23",
+    "K8s/helm/templates/redis-statefulset.yaml:24"
    ]
   },
   {
@@ -3450,11 +3718,52 @@
    "reads": [
     "K8s/helm/templates/redis-statefulset.yaml:56"
    ]
+  },
+  {
+   "key": "<workload>.affinity",
+   "kind": "Helm value",
+   "declared_in": [
+    "K8s/helm/values.yaml:36"
+   ],
+   "reads": [
+    "K8s/helm/templates/cart-deployment.yaml:39"
+   ],
+   "note": "one value for each workload of the chart, empty by default; the example is cart"
+  },
+  {
+   "key": "<workload>.nodeSelector",
+   "kind": "Helm value",
+   "declared_in": [
+    "K8s/helm/values.yaml:36"
+   ],
+   "reads": [
+    "K8s/helm/templates/cart-deployment.yaml:43"
+   ],
+   "note": "one value for each workload of the chart, empty by default; the example is cart"
+  },
+  {
+   "key": "<workload>.tolerations",
+   "kind": "Helm value",
+   "declared_in": [
+    "K8s/helm/values.yaml:36"
+   ],
+   "reads": [
+    "K8s/helm/templates/cart-deployment.yaml:47"
+   ],
+   "note": "one value for each workload of the chart, empty by default; the example is cart"
+  },
+  {
+   "key": "KUBECONFIG",
+   "declared_in": [
+    "OpenShift/README.md:39"
+   ],
+   "reads": [],
+   "note": "exported by hand for OpenShift 4: oc and helm read it, no line of the project does"
   }
  ],
  "gaps": [
   {
-   "what": "seven modules have no project name (ratings/html, payment, load-gen, dispatch, web, mongo, mysql): their name is null and everything that names them (module, from, to) uses their root",
+   "what": "eight modules have no project name (ratings/html, payment, load-gen, dispatch, web, mongo, mysql, fluentd): their name is null and everything that names them (module, from, to) uses their root",
    "class": "unit_no_name"
   },
   {
@@ -3472,14 +3781,6 @@
   {
    "what": "no test file anywhere: the test script of the three package.json files is npm's placeholder that fails, shipping declares spring-boot-starter-test and has no src/test, and the CI job named test only builds the images",
    "class": "no_tests"
-  },
-  {
-   "what": "the values of REPO and TAG are in the file .env of the root, a tracked file of values that is not a template: only the names of its variables were read, so image names and the registry are known only as ${REPO}/rs-<service>:${TAG}",
-   "class": "not_read"
-  },
-  {
-   "what": "the schema of the database cities (tables cities and codes) is only in mysql/scripts/10-dump.sql.gz, a binary dump that was not read: columns come from City.java, Code.java and convert.sh, and nothing readable says who creates codes",
-   "class": "binary"
   },
   {
    "what": "the Symfony routes are annotations read by the framework's loader (Kernel.php:134): the full list with its prefixes comes from the framework at run time, there is no bin/console in the repository; here the three routes are read from the annotations",
@@ -3526,12 +3827,24 @@
    "class": "note"
   },
   {
-   "what": "the images of ratings, mongo and mysql set no CMD and no ENTRYPOINT: what starts them is the command of their base image, which no file of the project writes",
+   "what": "the images of ratings, mongo, mysql and fluentd set no CMD and no ENTRYPOINT: what starts them is the command of their base image, which no file of the project writes",
    "class": "start_from_base_image"
   },
   {
-   "what": "fluentd/ (a Dockerfile, a build script, a run script and two configurations for an optional log shipper) is not a module: it has no package manifest and neither Docker Compose nor the Helm chart builds or includes it; it is a node of system.json",
-   "class": "not_modelled"
+   "what": "no edge touches fluentd: Docker Compose logs with json-file and reaches Fluentd only after the edit by hand of fluentd/Docker-Compose/README.md:9, and on Kubernetes the DaemonSet reads the log files of every container on the node; its three gems are installed without a version (fluentd/Dockerfile:6-8)",
+   "class": "note"
+  },
+  {
+   "what": "no Elasticsearch host is configured: both Fluentd configurations use the Elasticsearch output towards cloud.humio.com, and an instance of one's own is an alternative the READMEs leave to an edit by hand",
+   "class": "note"
+  },
+  {
+   "what": "the Helm chart mounts the volume of Redis at /mnt/redis, and no file of the project tells Redis to write there: whether the carts survive a restart of the pod is known only by running it",
+   "class": "note"
+  },
+  {
+   "what": "the Helm Service of dispatch is headless on port 55555 with target port 0 (K8s/helm/templates/dispatch-service.yaml:13): dispatch opens no port, so nothing answers there",
+   "class": "note"
   }
  ]
 }

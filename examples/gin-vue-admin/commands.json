@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "gin-vue-admin",
   "commit": "0592a692884bc0ed78f5172ab2f597abb5aa7cb6",
-  "made": "2026-11-29",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -650,7 +650,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/flipped-aurora/gin-vue-admin/server",
       "root": ".",
       "argv": [
@@ -665,7 +665,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/flipped-aurora/gin-vue-admin/server",
       "root": "server",
       "argv": [
@@ -1542,6 +1542,482 @@
       "has": "Both (Backend & Frontend)",
       "what": "Starts the API server and the dev server together under VS Code.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "google-github-actions/release-please-action@v3",
+        "job": "release-please",
+        "step": 1,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yaml:177",
+      "has": "google-github-actions/release-please-action@v3",
+      "what": "Create the GitHub release with Release Please.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "docker push",
+        "job": "docker",
+        "step": 3,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yaml:269",
+      "has": "docker push",
+      "what": "Push the container image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "docker push",
+        "job": "docker",
+        "step": 3,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yaml:270",
+      "has": "docker push",
+      "what": "Push the container image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "docker push",
+        "job": "docker",
+        "step": 3,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yaml:271",
+      "has": "docker push",
+      "what": "Push the container image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "docker push",
+        "job": "docker",
+        "step": 3,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yaml:272",
+      "has": "docker push",
+      "what": "Push the container image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yaml:128",
+      "has": "scp",
+      "what": "Transfer the deployment files over SSH and restart the test service in this workflow step.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "job": "devops-test",
+        "step": 7,
+        "conditional": true,
+        "command": "scp"
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yaml:237",
+      "has": "scp",
+      "what": "Transfer the deployment files over SSH and restart the production service in this workflow step.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "job": "devops-prod",
+        "step": 8,
+        "conditional": true,
+        "command": "scp"
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "make",
+        "plugin"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:71",
+      "has": "plugin:",
+      "what": "Package the selected server and web plugin directories in a ZIP file. The target recreates the .plugin staging directory.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "Makefile:71"
+          },
+          {
+            "name": "zip",
+            "at": "Makefile:71"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "gin-vue-admin",
+      "root": "web",
+      "argv": [
+        "npm",
+        "run",
+        "fix-memory-limit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "web/package.json:12",
+      "has": "\"fix-memory-limit\"",
+      "what": "Set the memory limit for the increase-memory-limit helper.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "npm",
+            "at": "web/package.json:12"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "sed",
+        "-i",
+        "s/${PROD}/${TESTING}/g",
+        "web/.env.production"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yaml:102",
+      "has": "sed -i \"s/${PROD}/${TESTING}/g\" web/.env.production",
+      "what": "Puts the address of the test server in the settings of the web app before its deployment build.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "sed",
+        "-i",
+        "s/${basePath}:${basePort}/${basePath}/g",
+        "web/src/view/systemTools/formCreate/index.vue"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yaml:103",
+      "has": "sed -i 's/${basePath}:${basePort}/${basePath}/g' web/src/view/systemTools/formCreate/index.vue",
+      "also_in": [
+        ".github/workflows/ci.yaml:212"
+      ],
+      "what": "Removes the port from an address in the form builder page before a deployment build.",
+      "in_daodan": "not measured",
+      "note": "The page no longer holds this address, so it changes nothing now."
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "sed",
+        "-i",
+        "s/当前版本.*`$/当前版本:v${GVA_VERSION##v}`/",
+        "web/src/core/config.js"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yaml:145",
+      "has": "sed -i 's/当前版本.*`$/当前版本:v'${GVA_VERSION##v}'`/' web/src/core/config.js",
+      "what": "Writes the new version in the start message of the web app.",
+      "in_daodan": "not measured",
+      "note": "The text it looks for no longer ends the line, so it changes nothing now."
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "sed",
+        "-i",
+        "s/当前版本.*$/当前版本:v${GVA_VERSION##v}/",
+        "server/core/server.go"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yaml:146",
+      "has": "sed -i 's/当前版本.*$/当前版本:v'${GVA_VERSION##v}'/' server/core/server.go",
+      "what": "Writes the new version in the start message of the server.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "sed",
+        "-i",
+        "s/当前版本.*$/当前版本:v${GVA_VERSION##v}/",
+        "web/src/core/gin-vue-admin.js"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yaml:147",
+      "has": "sed -i 's/当前版本.*$/当前版本:v'${GVA_VERSION##v}'/' web/src/core/gin-vue-admin.js",
+      "what": "Writes the new version in the message of the web plugin.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "sed",
+        "-i",
+        "s/\"version\": \".*\",$/\"version\": \"${GVA_VERSION##v}\",/",
+        "web/package.json"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yaml:148",
+      "has": "sed -i 's/\"version\": \".*\",$/\"version\": \"'${GVA_VERSION##v}'\",/' web/package.json",
+      "what": "Writes the new version in the manifest of the web app.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "git",
+        "add",
+        ".",
+        "&&",
+        "git",
+        "commit",
+        "-m",
+        "release: v${GVA_VERSION##v}"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yaml:151",
+      "has": "git add . && git commit -m \"release: v${GVA_VERSION##v}\"",
+      "what": "Commits the new version.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "ad-m/github-push-action@881a6320fdb16eb5318c5054f31c218aec2b324c"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yaml:153",
+      "has": "ad-m/github-push-action@881a6320fdb16eb5318c5054f31c218aec2b324c",
+      "what": "Pushes the commit of the new version to the branch.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "google-github-actions/release-please-action@v3"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yaml:157",
+      "has": "google-github-actions/release-please-action@v3",
+      "what": "Opens or updates the pull request of the next release, with its changelog.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/login-action@v3"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yaml:254",
+      "has": "docker/login-action@v3",
+      "what": "Logs in to the Aliyun registry before the images are built and pushed.",
+      "in_daodan": "not measured",
+      "note": "The job runs only on a branch named stop-stop-stop."
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "sed",
+        "-i",
+        "56c\\        && yarn install && yarn build",
+        "Makefile"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yaml:262",
+      "has": "sed  -i 56c\"\\        && yarn install && yarn build\" Makefile",
+      "what": "Replaces a line of the Makefile before the images are built.",
+      "in_daodan": "not measured",
+      "note": "Line 56 of the Makefile is now the Go build, no longer the web build this text was written for."
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "sed",
+        "-i",
+        "s#./entrypoint.sh\"#./entrypoint.sh\",\"actions\"#g",
+        "deploy/docker/Dockerfile"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yaml:264",
+      "has": "sed -i 's#./entrypoint.sh\"#./entrypoint.sh\",\"actions\"#g' deploy/docker/Dockerfile",
+      "what": "Makes the all-in-one image start its entry script with the argument actions.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "sed",
+        "-i",
+        "s#COPY build/ /usr/share/nginx/html/#COPY . /opt/gva#g",
+        "deploy/docker/Dockerfile"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yaml:265",
+      "has": "sed -i \"s#COPY build/ /usr/share/nginx/html/#COPY . /opt/gva#g\" deploy/docker/Dockerfile",
+      "what": "Makes the all-in-one image copy the whole repository instead of the built pages.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "sed",
+        "-i",
+        "16c\\    && cd /opt/gva/server/ && go mod tidy && cd /opt/gva/web/ && yarn",
+        "deploy/docker/Dockerfile"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yaml:266",
+      "has": "sed -i 16c\"\\    && cd /opt/gva/server/ && go mod tidy && cd /opt/gva/web/ && yarn\" deploy/docker/Dockerfile",
+      "what": "Makes the all-in-one image install the dependencies of the server and of the web app.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "sed",
+        "-i",
+        "s#open: true#open: false#g",
+        "web/vite.config.js"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yaml:267",
+      "has": "sed -i \"s#open: true#open: false#g\" web/vite.config.js",
+      "what": "Stops the development server from opening a browser inside the image.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -1589,7 +2065,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "server/mcp/standalone_manager.go:174",
           "how": "reference"
         }
@@ -1622,7 +2098,7 @@
         "prepares",
         "builds"
       ],
-      "read_in": "server/main.go:11",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1640,9 +2116,19 @@
           "where": "script",
           "at": "server/main.go:11",
           "how": "literal"
+        },
+        {
+          "at": "deploy/docker/Dockerfile:15",
+          "where": "dockerfile",
+          "how": "literal"
+        },
+        {
+          "at": "README-en.md:146",
+          "where": "docs",
+          "how": "literal"
         }
       ],
-      "what": "Go's module mode, set with go env -w."
+      "what": "Go's module mode, set with go env -w. The go command reads it."
     },
     {
       "name": "GOPROXY",
@@ -1654,7 +2140,7 @@
         "prepares",
         "builds"
       ],
-      "read_in": "server/main.go:12",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1672,9 +2158,24 @@
           "where": "script",
           "at": "server/main.go:12",
           "how": "literal"
+        },
+        {
+          "at": "deploy/docker/Dockerfile:15",
+          "where": "dockerfile",
+          "how": "literal"
+        },
+        {
+          "at": "README-en.md:148",
+          "where": "docs",
+          "how": "literal"
+        },
+        {
+          "at": "gin-vue-admin.code-workspace:18",
+          "where": "config",
+          "how": "literal"
         }
       ],
-      "what": "The proxy Go downloads modules from, set with go env -w."
+      "what": "The proxy Go downloads modules from, set with go env -w. The go command reads it."
     },
     {
       "name": "CGO_ENABLED",
@@ -1685,7 +2186,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": ".github/workflows/ci.yaml:117",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1703,9 +2204,14 @@
           "where": "script",
           "at": "Makefile:55",
           "how": "literal"
+        },
+        {
+          "at": ".github/workflows/ci.yaml:226",
+          "where": "ci",
+          "how": "literal"
         }
       ],
-      "what": "Whether Go links C code."
+      "what": "Whether Go links C code. The go command reads it."
     },
     {
       "name": "TZ",
@@ -1718,7 +2224,7 @@
       ],
       "read_in": "server/Dockerfile:19",
       "required": false,
-      "default_in": "server/Dockerfile:17",
+      "default_in": null,
       "set_in": [
         {
           "where": "dockerfile",
@@ -1735,9 +2241,9 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "deploy/docker/Dockerfile:3",
+      "read_in": null,
       "required": false,
-      "default_in": "deploy/docker/Dockerfile:3",
+      "default_in": null,
       "set_in": [
         {
           "where": "dockerfile",
@@ -1745,7 +2251,7 @@
           "how": "literal"
         }
       ],
-      "what": "The language of the all-in-one image."
+      "what": "The language of the all-in-one image. The C library of the programs in the image reads it, no line of the project does."
     },
     {
       "name": "VITE_CLI_PORT",
@@ -1929,7 +2435,7 @@
       ],
       "read_in": "web/Dockerfile:7",
       "required": false,
-      "default_in": "web/Dockerfile:6",
+      "default_in": null,
       "set_in": [
         {
           "where": "dockerfile",
@@ -1981,9 +2487,9 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "deploy/docker-compose/docker-compose.yaml:61",
+      "read_in": null,
       "required": false,
-      "default_in": "deploy/docker-compose/docker-compose.yaml:61",
+      "default_in": null,
       "set_in": [
         {
           "where": "compose",
@@ -1991,7 +2497,7 @@
           "how": "literal"
         }
       ],
-      "what": "The database the MySQL container creates."
+      "what": "The database the MySQL container creates. The image reads it."
     },
     {
       "name": "MYSQL_USER",
@@ -2000,9 +2506,9 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "deploy/docker-compose/docker-compose.yaml:62",
+      "read_in": null,
       "required": false,
-      "default_in": "deploy/docker-compose/docker-compose.yaml:62",
+      "default_in": null,
       "set_in": [
         {
           "where": "compose",
@@ -2010,7 +2516,7 @@
           "how": "literal"
         }
       ],
-      "what": "The user the MySQL container creates."
+      "what": "The user the MySQL container creates. The image reads it."
     },
     {
       "name": "MYSQL_PASSWORD",
@@ -2019,9 +2525,9 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "deploy/docker-compose/docker-compose.yaml:63",
+      "read_in": null,
       "required": true,
-      "default_in": "deploy/docker-compose/docker-compose.yaml:63",
+      "default_in": null,
       "set_in": [
         {
           "where": "compose",
@@ -2029,7 +2535,7 @@
           "how": "literal"
         }
       ],
-      "what": "The password of that user."
+      "what": "The password of that user. The image reads it."
     },
     {
       "name": "GVA_VERSION",
@@ -2297,6 +2803,86 @@
         }
       ],
       "what": "The password of the image registry."
+    },
+    {
+      "name": "DEV",
+      "secret": false,
+      "required": false,
+      "read_in": "web/src/utils/env.js:1",
+      "default_in": null,
+      "what": "Build or development mode selected by the frontend toolchain.",
+      "used_for": [
+        "builds",
+        "starts"
+      ],
+      "units": [
+        "gin-vue-admin"
+      ],
+      "set_in": []
+    },
+    {
+      "name": "MODE",
+      "secret": false,
+      "required": false,
+      "read_in": "web/src/core/global.js:51",
+      "default_in": null,
+      "what": "Build or development mode selected by the frontend toolchain.",
+      "used_for": [
+        "builds",
+        "starts"
+      ],
+      "units": [
+        "gin-vue-admin"
+      ],
+      "set_in": []
+    },
+    {
+      "name": "PATH",
+      "secret": false,
+      "required": false,
+      "read_in": "web/Dockerfile:7",
+      "default_in": null,
+      "units": [
+        "gin-vue-admin"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "what": "Docker prepends the package manager directory to the inherited search path.",
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "web/Dockerfile:7",
+          "how": "variable"
+        }
+      ]
+    },
+    {
+      "name": "ENV",
+      "secret": false,
+      "units": [
+        "gin-vue-admin"
+      ],
+      "used_for": [
+        "starts",
+        "builds"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "web/.env.development:1",
+          "where": "env file",
+          "how": "literal"
+        },
+        {
+          "at": "web/.env.production:1",
+          "where": "env file",
+          "how": "literal"
+        }
+      ],
+      "what": "The name of the environment in the two files of values of the web app. Nothing reads it: the code asks Vite for DEV, PROD and MODE and for the names that start with VITE_."
     }
   ],
   "logins": [
@@ -2419,19 +3005,7 @@
       "class": "environment_file",
       "unit": "gin-vue-admin",
       "what": "web/.env.development and web/.env.production are tracked files of values: their names were read, their values were not",
-      "why": "the first sets the seven VITE names, the second VITE_BASE_API, VITE_FILE_API and VITE_BASE_PATH; both also set ENV, which no code of the project reads and which is not listed"
-    },
-    {
-      "class": "other_kind",
-      "unit": "gin-vue-admin",
-      "what": "the script fix-memory-limit",
-      "why": "it edits the installed tools to raise Node's memory limit and is called by limit-build"
-    },
-    {
-      "class": "other_kind",
-      "unit": null,
-      "what": "make plugin (Makefile:71), and the release steps of the CI: the sed edits of the sources, the push, the release pull request, the release, the copies over SSH with the restart, the docker login and the docker push",
-      "why": "they pack, release or deploy"
+      "why": "the first sets the seven VITE names, the second VITE_BASE_API, VITE_FILE_API and VITE_BASE_PATH; both also set ENV"
     },
     {
       "class": "outside_repository",

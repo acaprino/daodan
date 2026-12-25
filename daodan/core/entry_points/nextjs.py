@@ -14,6 +14,7 @@ from __future__ import annotations
 import posixpath
 from pathlib import PurePosixPath
 
+from daodan.core import versions
 from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand, quoted
 
 from daodan.core.entry_points import frameworks
@@ -24,6 +25,7 @@ PACKAGES = ("next",)  # the package a folder's `package.json` declares: the sour
 SCRIPTS = ("typescript", "javascript")  # the snapshot's languages of the files a `.js` import names: `.ts`, `.tsx`, `.js`, `.jsx`
 TYPES = ".next/types"
 VALIDATOR = f"{TYPES}/validator.ts"
+TYPEGEN_SINCE = "15.5.0"  # `packages/next/src/bin/next.ts` added `typegen` in Next.js 15.5.0
 
 
 def commands(context: FactContext) -> list[NativeCommand] | None:
@@ -71,6 +73,28 @@ def _tail(result: dict) -> str:
     return quoted(result["stderr"] or result["stdout"])[-400:]
 
 
+def _supports_typegen(version_spec: str | None) -> bool | None:
+    """Whether `version_spec` permits any Next.js release >= `TYPEGEN_SINCE` (None when unparseable)."""
+    if not version_spec:
+        return None
+    try:
+        return versions.requirement("npm", version_spec).intersects(
+            lower=versions.parse_version("npm", TYPEGEN_SINCE))
+    except (ValueError, TypeError, OverflowError):
+        return None
+
+
+def _missing_typegen_output(output: str) -> bool:
+    """Next.js < 15.5 treats `next typegen` as `next dev ./typegen` and reports `no such directory: .../typegen`."""
+    lowered = output.lower()
+    idx = lowered.find("no such directory:")
+    if idx < 0:
+        return False
+    rest = lowered[idx + len("no such directory:"):].strip()
+    token = rest.split()[0].rstrip(".,;:'\"") if rest else ""
+    return token == "typegen" or token.endswith(("/typegen", "\\typegen"))
+
+
 def read(context: FactContext, commands: list[NativeCommand], results: list[CommandResult]) -> FactResult | None:
     from daodan.core import entries
     from daodan.core import flows
@@ -84,11 +108,25 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
     for command, generated, printed in zip(commands[::2], results[::2], results[1::2]):
         folder = command["cwd"]
         if generated["returncode"] != 0:
-            gaps.append({"kind": "model_failed", "path": folder,
-                         "detail": f"next typegen exited with {generated['returncode']}: {_tail(generated)}"})
+            tail = _tail(generated)
+            declared = frameworks.package_version(context, folder, PACKAGES)
+            if declared and "://" in declared:
+                declared = quoted(declared)
+            missing_command = _missing_typegen_output(tail) or _supports_typegen(declared) is False
+            if missing_command:
+                version_note = (f" (declared next {declared}; requires >= {TYPEGEN_SINCE})"
+                                if declared else f" (requires next >= {TYPEGEN_SINCE})")
+                detail = (f"next typegen command is unavailable{version_note}; "
+                          f"next typegen exited with {generated['returncode']}: {tail}")
+            else:
+                detail = f"next typegen exited with {generated['returncode']}: {tail}"
+            gaps.append({"kind": "model_failed", "path": folder, "stage": "typegen", "exit": generated["returncode"],
+                         **({"version": declared} if declared else {}),
+                         **({"command_available": False} if missing_command else {}),
+                         "detail": detail})
             continue
         if printed["returncode"] != 0:
-            gaps.append({"kind": "model_failed", "path": folder,
+            gaps.append({"kind": "model_failed", "path": folder, "stage": "validator", "exit": printed["returncode"],
                          "detail": f"next typegen exited with 0 and wrote no {VALIDATOR}: its distDir is not .next, "
                                    "or this Next.js has no typegen command"})
             continue

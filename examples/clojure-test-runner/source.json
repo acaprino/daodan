@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/cognitect-labs/test-runner",
+  "commit": "3f288f1f16d167723ad87cc35b1dfee3c1681e10",
+  "licence": "EPL-2.0",
+  "why": "Cognitect Labs' lightweight Clojure deps.edn test runner (cognitect.test-runner CLI -M:test and cognitect.test-runner.api/test exec -X:test), parsing options with clojure.tools.cli, discovering namespaces via clojure.tools.namespace.find, temporarily mutating var :test metadata before invoking clojure.test/run-tests, and providing a second independent Clojure CLI deps.edn case beside biff."
+}

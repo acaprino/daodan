@@ -163,7 +163,10 @@
       "used_by": [
         "backend/mediaprovider/subsonic/subsonicmediaprovider.go",
         "backend/mediaprovider/subsonic/subsonicserver.go",
-        "backend/mediaprovider/subsonic/jukebox.go"
+        "backend/mediaprovider/subsonic/jukebox.go",
+        "backend/mediaprovider/subsonic/searchall.go::SearchAll",
+        "backend/audiocache.go::cacheFile",
+        "backend/player/dlna/dlnaplayer.go::handleRequest"
       ]
     },
     {
@@ -224,7 +227,8 @@
         "backend/playbackmanager.go:257"
       ],
       "used_by": [
-        "backend/player/dlna/dlnaplayer.go"
+        "backend/player/dlna/dlnaplayer.go",
+        "backend/playbackmanager.go::scanRemotePlayers"
       ]
     },
     {
@@ -1706,6 +1710,103 @@
       "keys": [
         "VNC_RESOLUTION",
         "APPIMAGE_EXTRACT_AND_RUN"
+      ]
+    },
+    {
+      "key": "XDG_RUNTIME_DIR",
+      "declared_in": [],
+      "reads": [
+        "backend/ipc/conn_other.go:30"
+      ]
+    },
+    {
+      "key": "XCURSOR_THEME",
+      "declared_in": [],
+      "reads": [
+        "ui/cursortheme_linux.go:21"
+      ]
+    },
+    {
+      "key": "XCURSOR_SIZE",
+      "declared_in": [],
+      "reads": [
+        "ui/cursortheme_linux.go:28"
+      ]
+    },
+    {
+      "key": "C_INCLUDE_PATH",
+      "declared_in": [
+        ".github/workflows/ci.yml:104",
+        ".github/workflows/release.yml:84"
+      ],
+      "reads": [
+        ".github/workflows/ci.yml:104"
+      ]
+    },
+    {
+      "key": "LIBRARY_PATH",
+      "declared_in": [
+        ".github/workflows/ci.yml:104",
+        ".github/workflows/release.yml:84"
+      ],
+      "reads": [
+        ".github/workflows/ci.yml:104"
+      ]
+    },
+    {
+      "key": "VNC_RESOLUTION",
+      "declared_in": [
+        ".devcontainer/devcontainer.json:15"
+      ],
+      "reads": [
+        ".devcontainer/devcontainer.json:15"
+      ]
+    },
+    {
+      "key": "APPIMAGE_EXTRACT_AND_RUN",
+      "declared_in": [
+        ".devcontainer/devcontainer.json:16"
+      ],
+      "reads": [
+        ".devcontainer/devcontainer.json:16"
+      ]
+    },
+    {
+      "key": "GH_TOKEN",
+      "declared_in": [
+        ".github/workflows/release.yml:255"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:255"
+      ]
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "declared_in": [
+        ".github/workflows/release.yml:255"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:255"
+      ]
+    },
+    {
+      "key": "FYNE_SCALE",
+      "declared_in": [
+        "main.go:65",
+        "main.go:67"
+      ],
+      "reads": [
+        "main.go:65",
+        "main.go:67"
+      ]
+    },
+    {
+      "key": "FYNE_DISABLE_DPI_DETECTION",
+      "declared_in": [
+        "main.go:71"
+      ],
+      "reads": [
+        "main.go:71"
       ]
     }
   ],

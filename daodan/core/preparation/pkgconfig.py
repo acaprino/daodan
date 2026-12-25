@@ -36,7 +36,7 @@ set -f
 for word in "$@"; do
   case $word in -*) continue ;; esac
   for name in $word; do {IMAGE_PKG_CONFIG} --exists "$name" 2>/dev/null || echo "$name"; done
-done 2>/dev/null >> {OUT}/{RECORD}
+done 2>/dev/null >> "${{DAODAN_PKG_CONFIG_MISSING:-{OUT}/{RECORD}}}"
 exit $code
 """
 SETUP = (f"[ ! -x {IMAGE_PKG_CONFIG} ] || {{ mkdir -p {T}/bin && printf '%s' {shlex.quote(WRAPPER)}"

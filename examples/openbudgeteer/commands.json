@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "openbudgeteer",
   "commit": "48eba0855d637f75364007f4e7912708b700e4d2",
-  "made": "2026-11-29",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "tests",
@@ -20,12 +20,6 @@
       "declared_in": ".github/workflows/test.yml:62",
       "has": "dotnet test OpenBudgeteer.Core.Test",
       "needs": {
-        "services": [
-          {
-            "name": "MariaDB",
-            "at": ".github/workflows/test.yml:24"
-          }
-        ],
         "tools": [
           {
             "name": "dotnet 10.0.x",
@@ -56,12 +50,14 @@
           "declared_in": ".github/workflows/test.yml:52"
         }
       ],
-      "what": "Runs the xUnit tests of the repositories and of the view models.",
-      "note": "The workflow starts MariaDB and sets six CONNECTION_ variables, but the code that read them is commented out (OpenBudgeteer.Core.Test/Tests/Database/BaseDatabaseTest.cs:13): the tests use an in-memory database and mocks, so the service and the variables are not needed.",
+      "what": "Runs the xUnit tests of the repositories and of the view models, on mocks and on the in-memory provider of Entity Framework Core.",
+      "note": "The workflow starts MariaDB (.github/workflows/test.yml:24) and sets six CONNECTION_ variables (:56-:61), but the code that read them is commented out (OpenBudgeteer.Core.Test/Tests/Database/BaseDatabaseTest.cs:13): the tests use an in-memory database (:39) and mocks, so neither is needed. Of OpenBudgeteer.Core.Data.Services only the Generic classes are run, through the mocks that extend them.",
       "in_daodan": "not measured",
       "targets": [
         "OpenBudgeteer.Core",
-        "OpenBudgeteer.Core.Data.Repository"
+        "OpenBudgeteer.Core.Data.Repository",
+        "OpenBudgeteer.Core.Data.Services",
+        "OpenBudgeteer.Core.Data.Entities"
       ]
     },
     {
@@ -139,7 +135,18 @@
         ]
       },
       "what": "Installs the packages of the web app and of the projects it refers to.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "OpenBudgeteer.Blazor",
+        "OpenBudgeteer.Core",
+        "OpenBudgeteer.Core.Data",
+        "OpenBudgeteer.Core.Data.Contracts",
+        "OpenBudgeteer.Core.Data.Entities",
+        "OpenBudgeteer.Core.Data.Repository",
+        "OpenBudgeteer.Core.Data.Services",
+        "OpenBudgeteer.Core.Data.MySql.Migrations",
+        "OpenBudgeteer.Core.Data.Postgres.Migrations"
+      ]
     },
     {
       "kind": "prepares",
@@ -185,7 +192,8 @@
         ]
       },
       "what": "Installs the packages of the twelve projects of the solution, in the image build of the web app.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "Runs in /src of the image, where the whole repository is copied; it restores OpenBudgeteer.sln, which leaves OpenBudgeteer.Core.Data.Sqlite.Migrations out."
     },
     {
       "kind": "prepares",
@@ -231,7 +239,8 @@
         ]
       },
       "what": "Installs the packages of the twelve projects of the solution, in the image build of the API.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "Runs in /src of the image, where the whole repository is copied; it restores OpenBudgeteer.sln, which leaves OpenBudgeteer.Core.Data.Sqlite.Migrations out."
     },
     {
       "kind": "prepares",
@@ -249,7 +258,8 @@
       "declared_in": "API.Dockerfile:6",
       "has": "apk add --no-cache icu-libs icu-data-full",
       "what": "Installs the globalization libraries in the image of the API.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "Runs in /api of the image, whose base is Alpine; the web app image is not Alpine and has no such step."
     },
     {
       "kind": "builds",
@@ -287,7 +297,18 @@
         }
       ],
       "what": "Builds the web app and the projects it refers to.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "OpenBudgeteer.Blazor",
+        "OpenBudgeteer.Core",
+        "OpenBudgeteer.Core.Data",
+        "OpenBudgeteer.Core.Data.Contracts",
+        "OpenBudgeteer.Core.Data.Entities",
+        "OpenBudgeteer.Core.Data.Repository",
+        "OpenBudgeteer.Core.Data.Services",
+        "OpenBudgeteer.Core.Data.MySql.Migrations",
+        "OpenBudgeteer.Core.Data.Postgres.Migrations"
+      ]
     },
     {
       "kind": "builds",
@@ -337,7 +358,19 @@
         }
       ],
       "what": "Publishes the web app for its image.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "OpenBudgeteer.Blazor",
+        "OpenBudgeteer.Core",
+        "OpenBudgeteer.Core.Data",
+        "OpenBudgeteer.Core.Data.Contracts",
+        "OpenBudgeteer.Core.Data.Entities",
+        "OpenBudgeteer.Core.Data.Repository",
+        "OpenBudgeteer.Core.Data.Services",
+        "OpenBudgeteer.Core.Data.MySql.Migrations",
+        "OpenBudgeteer.Core.Data.Postgres.Migrations"
+      ],
+      "note": "Runs in /src/OpenBudgeteer.Blazor of the image."
     },
     {
       "kind": "builds",
@@ -387,6 +420,141 @@
         }
       ],
       "what": "Publishes the API for its image.",
+      "in_daodan": "not measured",
+      "targets": [
+        "OpenBudgeteer.API",
+        "OpenBudgeteer.Core.Data",
+        "OpenBudgeteer.Core.Data.Contracts",
+        "OpenBudgeteer.Core.Data.Entities",
+        "OpenBudgeteer.Core.Data.Repository",
+        "OpenBudgeteer.Core.Data.Services",
+        "OpenBudgeteer.Core.Data.MySql.Migrations",
+        "OpenBudgeteer.Core.Data.Postgres.Migrations"
+      ],
+      "note": "Runs in /src/OpenBudgeteer.API of the image."
+    },
+    {
+      "kind": "builds",
+      "unit": "OpenBudgeteer.Blazor",
+      "root": ".",
+      "argv": [
+        "docker",
+        "build",
+        "."
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:1",
+      "has": "FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker with BuildKit",
+            "at": "Dockerfile:8"
+          }
+        ]
+      },
+      "what": "Builds the image of the web app on the local machine.",
+      "note": "The same file and context the release workflows give docker/build-push-action. No file of the repository runs this command.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "OpenBudgeteer.API",
+      "root": ".",
+      "argv": [
+        "docker",
+        "build",
+        "-f",
+        "API.Dockerfile",
+        "."
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "API.Dockerfile:1",
+      "has": "FROM mcr.microsoft.com/dotnet/aspnet:10.0-alpine AS base",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker with BuildKit",
+            "at": "API.Dockerfile:8"
+          }
+        ]
+      },
+      "what": "Builds the image of the API on the local machine.",
+      "note": "The same file and context the release workflows give docker/build-push-action. No file of the repository runs this command.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "OpenBudgeteer.Core.Data.MySql.Migrations",
+      "root": "OpenBudgeteer.Core.Data",
+      "argv": [
+        "dotnet",
+        "ef",
+        "migrations",
+        "add",
+        "__MigrationName__",
+        "--project",
+        "../OpenBudgeteer.Core.Data.MySql.Migrations/OpenBudgeteer.Core.Data.MySql.Migrations.csproj"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "OpenBudgeteer.Core.Data/README.md:10",
+      "has": "dotnet ef migrations add __MigrationName__ --project",
+      "from_docs": true,
+      "needs": {
+        "services": [
+          {
+            "name": "a running MySQL server",
+            "at": "OpenBudgeteer.Core.Data/README.md:5"
+          }
+        ],
+        "tools": [
+          {
+            "name": "dotnet-ef",
+            "at": "OpenBudgeteer.Core.Data/README.md:10"
+          }
+        ]
+      },
+      "what": "Generates a new migration of MySQL and MariaDB after a change of the entities.",
+      "note": "A task of the developer: the existing migrations are applied by the web app when it starts. See the gap on its design-time context.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "OpenBudgeteer.Core.Data.Postgres.Migrations",
+      "root": "OpenBudgeteer.Core.Data",
+      "argv": [
+        "dotnet",
+        "ef",
+        "migrations",
+        "add",
+        "__MigrationName__",
+        "--project",
+        "../OpenBudgeteer.Core.Data.Postgres.Migrations/OpenBudgeteer.Core.Data.Postgres.Migrations.csproj"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "OpenBudgeteer.Core.Data/README.md:15",
+      "has": "dotnet ef migrations add __MigrationName__ --project",
+      "from_docs": true,
+      "needs": {
+        "services": [
+          {
+            "name": "a running PostgreSQL server",
+            "at": "OpenBudgeteer.Core.Data/README.md:5"
+          }
+        ],
+        "tools": [
+          {
+            "name": "dotnet-ef",
+            "at": "OpenBudgeteer.Core.Data/README.md:15"
+          }
+        ]
+      },
+      "what": "Generates a new migration of PostgreSQL after a change of the entities.",
+      "note": "A task of the developer: the existing migrations are applied by the web app when it starts. See the gap on its design-time context.",
       "in_daodan": "not measured"
     },
     {
@@ -448,7 +616,7 @@
         }
       ],
       "what": "Starts the published web app in its image.",
-      "note": "Runs in /app of the image. The start migrates the database. The image also exposes 8081, for which no file configures HTTPS.",
+      "note": "Runs in /app of the image. Before listening it waits for Redis and applies the migrations of the database (OpenBudgeteer.Blazor/Common/Services/DatabaseMigratorService.cs:27). The image also exposes 8081, for which no file configures HTTPS.",
       "in_daodan": "not measured"
     },
     {
@@ -493,7 +661,7 @@
         ]
       },
       "what": "Starts the web app from source with the launch profile OpenBudgeteer.Blazor, on HTTPS 5001 and HTTP 5000.",
-      "note": "The first launch profile with commandName Project is the one dotnet run takes. A .env file found upwards from the working folder also gives the variables (OpenBudgeteer.Blazor/Program.cs:24). The start migrates the database.",
+      "note": "The first launch profile with commandName Project is the one dotnet run takes. A .env file found upwards from the working folder also gives the variables, and the host configuration wins over it (OpenBudgeteer.Blazor/Program.cs:24); in Development the user secrets named at OpenBudgeteer.Blazor/OpenBudgeteer.Blazor.csproj:5 are part of that configuration. The start migrates the database.",
       "in_daodan": "not measured"
     },
     {
@@ -517,7 +685,8 @@
         "OpenBudgeteer.Core.Data/Initialization/DatabaseInitializationExtensions.cs:22",
         "OpenBudgeteer.Core.Data/Connection/MariaDbConnector.cs:17",
         "OpenBudgeteer.Blazor/Common/Extensions/RedisInitializationExtension.cs:16",
-        "OpenBudgeteer.Blazor/Properties/launchSettings.json:25"
+        "OpenBudgeteer.Blazor/Properties/launchSettings.json:25",
+        "examples/example.env:1"
       ],
       "why": "The provider is the only variable without a default; server, port 3306, database and user have one, and Redis is looked for on localhost 6379.",
       "needs": {
@@ -796,7 +965,7 @@
         ]
       },
       "what": "Starts the web app with MariaDB and phpMyAdmin.",
-      "note": "The file has no Redis and maps 8081 to port 80 of the container while the image exposes 8080; the API is not part of it. See the gaps.",
+      "note": "The file is older than the code of this commit: it has no Redis, which the web app requires since 1.10 (CHANGELOG.md:116) and looks for on localhost inside its own container, stopping when nothing answers (OpenBudgeteer.Blazor/Common/Extensions/RedisInitializationExtension.cs:26); and it maps 8081 to port 80 of the container, while the image listens on 8080 (CHANGELOG.md:188). The network app-global must exist before. The API is not part of it.",
       "in_daodan": "not measured"
     },
     {
@@ -856,7 +1025,7 @@
         ]
       },
       "what": "Starts the web app with MySQL and phpMyAdmin.",
-      "note": "The file has no Redis and maps 8081 to port 80 of the container while the image exposes 8080; the API is not part of it. See the gaps.",
+      "note": "The file is older than the code of this commit: it has no Redis, which the web app requires since 1.10 (CHANGELOG.md:116) and looks for on localhost inside its own container, stopping when nothing answers (OpenBudgeteer.Blazor/Common/Extensions/RedisInitializationExtension.cs:26); and it maps 8081 to port 80 of the container, while the image listens on 8080 (CHANGELOG.md:188). The network app-global must exist before. The API is not part of it.",
       "in_daodan": "not measured"
     },
     {
@@ -916,7 +1085,7 @@
         ]
       },
       "what": "Starts the web app with PostgreSQL and Adminer.",
-      "note": "The file has no Redis and maps 8081 to port 80 of the container while the image exposes 8080; the API is not part of it. See the gaps.",
+      "note": "The file is older than the code of this commit: it has no Redis, which the web app requires since 1.10 (CHANGELOG.md:116) and looks for on localhost inside its own container, stopping when nothing answers (OpenBudgeteer.Blazor/Common/Extensions/RedisInitializationExtension.cs:26); and it maps 8081 to port 80 of the container, while the image listens on 8080 (CHANGELOG.md:188). The network app-global must exist before. The API is not part of it.",
       "in_daodan": "not measured"
     },
     {
@@ -1004,8 +1173,26 @@
       "has": "\"OpenBudgeteer.Blazor\": {",
       "port": 5000,
       "port_in": "OpenBudgeteer.Blazor/Properties/launchSettings.json:25",
-      "what": "Launch profile of an editor that runs the web app from source.",
-      "in_daodan": "not measured"
+      "what": "Launch profile of an editor that runs the web app from source, on HTTPS 5001 and HTTP 5000.",
+      "in_daodan": "not measured",
+      "needs": {
+        "services": [
+          {
+            "name": "MariaDB, MySQL or Postgres",
+            "at": "OpenBudgeteer.Core.Data/Initialization/DatabaseInitializationExtensions.cs:44"
+          },
+          {
+            "name": "Redis",
+            "at": "OpenBudgeteer.Blazor/Common/Extensions/RedisInitializationExtension.cs:23"
+          }
+        ],
+        "env": [
+          {
+            "name": "CONNECTION_PROVIDER",
+            "at": "OpenBudgeteer.Core.Data/Initialization/DatabaseInitializationExtensions.cs:17"
+          }
+        ]
+      }
     },
     {
       "kind": "debug",
@@ -1025,8 +1212,26 @@
       "has": "\"IIS Express\": {",
       "port": 53450,
       "port_in": "OpenBudgeteer.Blazor/Properties/launchSettings.json:6",
-      "what": "Launch profile of an editor that runs the web app under IIS Express, on Windows.",
-      "in_daodan": "not measured"
+      "what": "Launch profile of an editor that runs the web app under IIS Express, on Windows, on HTTP 53450 and HTTPS 44339.",
+      "in_daodan": "not measured",
+      "needs": {
+        "services": [
+          {
+            "name": "MariaDB, MySQL or Postgres",
+            "at": "OpenBudgeteer.Core.Data/Initialization/DatabaseInitializationExtensions.cs:44"
+          },
+          {
+            "name": "Redis",
+            "at": "OpenBudgeteer.Blazor/Common/Extensions/RedisInitializationExtension.cs:23"
+          }
+        ],
+        "env": [
+          {
+            "name": "CONNECTION_PROVIDER",
+            "at": "OpenBudgeteer.Core.Data/Initialization/DatabaseInitializationExtensions.cs:17"
+          }
+        ]
+      }
     },
     {
       "kind": "debug",
@@ -1046,7 +1251,25 @@
       "has": "\"Docker\": {",
       "port": null,
       "what": "Launch profile of an editor that runs the web app in a container, with every port published.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "services": [
+          {
+            "name": "MariaDB, MySQL or Postgres",
+            "at": "OpenBudgeteer.Core.Data/Initialization/DatabaseInitializationExtensions.cs:44"
+          },
+          {
+            "name": "Redis",
+            "at": "OpenBudgeteer.Blazor/Common/Extensions/RedisInitializationExtension.cs:23"
+          }
+        ],
+        "env": [
+          {
+            "name": "CONNECTION_PROVIDER",
+            "at": "OpenBudgeteer.Core.Data/Initialization/DatabaseInitializationExtensions.cs:17"
+          }
+        ]
+      }
     },
     {
       "kind": "debug",
@@ -1066,7 +1289,21 @@
       "port": 5243,
       "port_in": "OpenBudgeteer.API/Properties/launchSettings.json:15",
       "what": "Launch profile of an editor that runs the API from source on HTTP.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "services": [
+          {
+            "name": "MariaDB, MySQL or Postgres",
+            "at": "OpenBudgeteer.Core.Data/Initialization/DatabaseInitializationExtensions.cs:44"
+          }
+        ],
+        "env": [
+          {
+            "name": "CONNECTION_PROVIDER",
+            "at": "OpenBudgeteer.Core.Data/Initialization/DatabaseInitializationExtensions.cs:17"
+          }
+        ]
+      }
     },
     {
       "kind": "debug",
@@ -1085,8 +1322,22 @@
       "has": "\"https\": {",
       "port": 7070,
       "port_in": "OpenBudgeteer.API/Properties/launchSettings.json:25",
-      "what": "Launch profile of an editor that runs the API from source on HTTPS and opens its reference.",
-      "in_daodan": "not measured"
+      "what": "Launch profile of an editor that runs the API from source on HTTPS 7070 and HTTP 5243 and opens its reference.",
+      "in_daodan": "not measured",
+      "needs": {
+        "services": [
+          {
+            "name": "MariaDB, MySQL or Postgres",
+            "at": "OpenBudgeteer.Core.Data/Initialization/DatabaseInitializationExtensions.cs:44"
+          }
+        ],
+        "env": [
+          {
+            "name": "CONNECTION_PROVIDER",
+            "at": "OpenBudgeteer.Core.Data/Initialization/DatabaseInitializationExtensions.cs:17"
+          }
+        ]
+      }
     },
     {
       "kind": "debug",
@@ -1105,7 +1356,292 @@
       "has": "\"IIS Express\": {",
       "port": 27997,
       "port_in": "OpenBudgeteer.API/Properties/launchSettings.json:6",
-      "what": "Launch profile of an editor that runs the API under IIS Express, on Windows.",
+      "what": "Launch profile of an editor that runs the API under IIS Express, on Windows, on HTTP 27997 and HTTPS 44305.",
+      "in_daodan": "not measured",
+      "needs": {
+        "services": [
+          {
+            "name": "MariaDB, MySQL or Postgres",
+            "at": "OpenBudgeteer.Core.Data/Initialization/DatabaseInitializationExtensions.cs:44"
+          }
+        ],
+        "env": [
+          {
+            "name": "CONNECTION_PROVIDER",
+            "at": "OpenBudgeteer.Core.Data/Initialization/DatabaseInitializationExtensions.cs:17"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": "OpenBudgeteer.Blazor",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@v7",
+        "job": "deploy-docker-app",
+        "step": 5,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docker-image-pre-release.yml:43",
+      "has": "docker/build-push-action@v7",
+      "what": "Builds the image of the web app for arm64 and amd64 and pushes it to Docker Hub as axelander/openbudgeteer:pre-release.",
+      "in_daodan": "not measured",
+      "configured_in": "Dockerfile:1",
+      "needs": {
+        "env": [
+          {
+            "name": "DOCKERHUB_USERNAME",
+            "at": ".github/workflows/docker-image-pre-release.yml:33"
+          },
+          {
+            "name": "DOCKERHUB_TOKEN",
+            "at": ".github/workflows/docker-image-pre-release.yml:34"
+          }
+        ]
+      },
+      "note": "Runs on every push to main and by hand (lines 3 to 6), after the test workflow passes (line 24)."
+    },
+    {
+      "kind": "deploys",
+      "unit": "OpenBudgeteer.API",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@v7",
+        "job": "deploy-docker-api",
+        "step": 5,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docker-image-pre-release.yml:72",
+      "has": "docker/build-push-action@v7",
+      "what": "Builds the image of the API for arm64 and amd64 and pushes it to Docker Hub as axelander/openbudgeteer-api:pre-release.",
+      "in_daodan": "not measured",
+      "configured_in": "API.Dockerfile:1",
+      "needs": {
+        "env": [
+          {
+            "name": "DOCKERHUB_USERNAME",
+            "at": ".github/workflows/docker-image-pre-release.yml:62"
+          },
+          {
+            "name": "DOCKERHUB_TOKEN",
+            "at": ".github/workflows/docker-image-pre-release.yml:63"
+          }
+        ]
+      },
+      "note": "Runs on every push to main and by hand (lines 3 to 6), after the test workflow passes (line 53)."
+    },
+    {
+      "kind": "deploys",
+      "unit": "OpenBudgeteer.Blazor",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@v7",
+        "job": "deploy-docker-app",
+        "step": 5,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docker-image-release.yml:80",
+      "has": "docker/build-push-action@v7",
+      "what": "Builds the image of the web app for arm64 and amd64 and pushes it to Docker Hub as axelander/openbudgeteer with the version as tag, and also latest when the version is the highest one.",
+      "in_daodan": "not measured",
+      "configured_in": "Dockerfile:1",
+      "needs": {
+        "env": [
+          {
+            "name": "DOCKERHUB_USERNAME",
+            "at": ".github/workflows/docker-image-release.yml:70"
+          },
+          {
+            "name": "DOCKERHUB_TOKEN",
+            "at": ".github/workflows/docker-image-release.yml:71"
+          }
+        ]
+      },
+      "note": "Runs on a version tag (lines 3 to 7), after the check of the version and the test workflow (line 61)."
+    },
+    {
+      "kind": "deploys",
+      "unit": "OpenBudgeteer.API",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@v7",
+        "job": "deploy-docker-api",
+        "step": 5,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docker-image-release.yml:111",
+      "has": "docker/build-push-action@v7",
+      "what": "Builds the image of the API for arm64 and amd64 and pushes it to Docker Hub as axelander/openbudgeteer-api:latest; it gets no version tag.",
+      "in_daodan": "not measured",
+      "configured_in": "API.Dockerfile:1",
+      "needs": {
+        "env": [
+          {
+            "name": "DOCKERHUB_USERNAME",
+            "at": ".github/workflows/docker-image-release.yml:101"
+          },
+          {
+            "name": "DOCKERHUB_TOKEN",
+            "at": ".github/workflows/docker-image-release.yml:102"
+          }
+        ]
+      },
+      "note": "Runs on a version tag, after the check of the version and the test workflow, and only when the version is the highest one (line 93)."
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gh",
+        "release",
+        "create",
+        "${VERSION}",
+        "--verify-tag",
+        "--title",
+        "${VERSION}",
+        "--notes-file",
+        "release-notes.md",
+        "--latest=${IS_LATEST}"
+      ],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "gh release create",
+        "job": "github-release",
+        "step": 2,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docker-image-release.yml:143",
+      "has": "gh release create",
+      "what": "Creates the GitHub release of the version tag, with its section of CHANGELOG.md as notes.",
+      "in_daodan": "not measured",
+      "shell": true,
+      "needs": {
+        "env": [
+          {
+            "name": "GH_TOKEN",
+            "at": ".github/workflows/docker-image-release.yml:132"
+          },
+          {
+            "name": "VERSION",
+            "at": ".github/workflows/docker-image-release.yml:133"
+          },
+          {
+            "name": "IS_LATEST",
+            "at": ".github/workflows/docker-image-release.yml:134"
+          }
+        ],
+        "files": [
+          {
+            "name": "release-notes.md, cut from CHANGELOG.md by awk in the same step",
+            "at": ".github/workflows/docker-image-release.yml:141"
+          }
+        ]
+      },
+      "note": "Runs after the image of the web app is published (line 122); the step ends without doing anything when the release already exists (line 136)."
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "grep",
+        "-qF",
+        "Version: ${VERSION} (",
+        "OpenBudgeteer.Blazor/Shared/MainLayout.razor"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docker-image-release.yml:35",
+      "has": "grep -qF \"Version: ${VERSION} (\" OpenBudgeteer.Blazor/Shared/MainLayout.razor",
+      "what": "Checks that the layout of the web app shows the version of the tag.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "awk",
+        "-v",
+        "ver=${VERSION}",
+        "/^## / && $2 == ver { found=1 } END { exit !found }",
+        "CHANGELOG.md"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docker-image-release.yml:40",
+      "has": "awk -v ver=\"${VERSION}\" '/^## / && $2 == ver { found=1 } END { exit !found }' CHANGELOG.md",
+      "what": "Checks that CHANGELOG.md has a section for the version of the tag.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "git",
+        "tag",
+        "-l",
+        "|",
+        "grep",
+        "-E",
+        "^[0-9]+\\.[0-9]+(\\.[0-9]+)?$",
+        "|",
+        "sort",
+        "-V",
+        "|",
+        "tail",
+        "-n",
+        "1"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docker-image-release.yml:46",
+      "has": "git tag -l",
+      "what": "Finds the highest release tag, to decide whether the images of this version also get the tag latest.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gh",
+        "release",
+        "view",
+        "${VERSION}"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docker-image-release.yml:136",
+      "has": "gh release view \"${VERSION}\"",
+      "what": "Looks whether the GitHub release of the version exists already, so that the workflow does not create it again.",
       "in_daodan": "not measured"
     }
   ],
@@ -1164,7 +1700,10 @@
       ],
       "read_in": "OpenBudgeteer.Core.Data/Connection/BaseDatabaseConnector.cs:22",
       "required": false,
-      "default_in": "OpenBudgeteer.Core.Data/Connection/MariaDbConnector.cs:16",
+      "default_in": [
+        "OpenBudgeteer.Core.Data/Connection/MariaDbConnector.cs:16",
+        "OpenBudgeteer.Core.Data/Connection/PostgresConnector.cs:16"
+      ],
       "set_in": [
         {
           "where": "template",
@@ -1206,7 +1745,10 @@
       ],
       "read_in": "OpenBudgeteer.Core.Data/Connection/BaseDatabaseConnector.cs:23",
       "required": false,
-      "default_in": "OpenBudgeteer.Core.Data/Connection/MariaDbConnector.cs:17",
+      "default_in": [
+        "OpenBudgeteer.Core.Data/Connection/MariaDbConnector.cs:17",
+        "OpenBudgeteer.Core.Data/Connection/PostgresConnector.cs:17"
+      ],
       "set_in": [
         {
           "where": "template",
@@ -1229,7 +1771,7 @@
           "how": "literal"
         }
       ],
-      "what": "Port of the database server, 3306 or 5432 by default."
+      "what": "Port of the database server; by default 3306 with MariaDB and MySQL, 5432 with PostgreSQL."
     },
     {
       "name": "CONNECTION_DATABASE",
@@ -1243,7 +1785,10 @@
       ],
       "read_in": "OpenBudgeteer.Core.Data/Connection/BaseDatabaseConnector.cs:24",
       "required": false,
-      "default_in": "OpenBudgeteer.Core.Data/Connection/MariaDbConnector.cs:19",
+      "default_in": [
+        "OpenBudgeteer.Core.Data/Connection/MariaDbConnector.cs:19",
+        "OpenBudgeteer.Core.Data/Connection/PostgresConnector.cs:19"
+      ],
       "set_in": [
         {
           "where": "template",
@@ -1271,7 +1816,7 @@
           "how": "literal"
         }
       ],
-      "what": "Name of the database, openbudgeteer or postgres by default."
+      "what": "Name of the database; by default openbudgeteer with MariaDB and MySQL, postgres with PostgreSQL. A name outside the accepted characters stops the start."
     },
     {
       "name": "CONNECTION_USER",
@@ -1285,7 +1830,10 @@
       ],
       "read_in": "OpenBudgeteer.Core.Data/Connection/BaseDatabaseConnector.cs:25",
       "required": false,
-      "default_in": "OpenBudgeteer.Core.Data/Connection/MariaDbConnector.cs:25",
+      "default_in": [
+        "OpenBudgeteer.Core.Data/Connection/MariaDbConnector.cs:25",
+        "OpenBudgeteer.Core.Data/Connection/PostgresConnector.cs:23"
+      ],
       "set_in": [
         {
           "where": "template",
@@ -1313,7 +1861,7 @@
           "how": "literal"
         }
       ],
-      "what": "User of the database, the name of the database by default."
+      "what": "User of the database, the name of the database by default; a name outside the accepted characters stops the start."
     },
     {
       "name": "CONNECTION_PASSWORD",
@@ -1355,7 +1903,7 @@
           "how": "literal"
         }
       ],
-      "what": "Password of the database user; empty by default, which a server with a password refuses."
+      "what": "Password of the database user; empty by default, which a server with a password refuses. With PostgreSQL a quote, a backslash, a semicolon or a control character stops the start (OpenBudgeteer.Core.Data/Connection/PostgresConnector.cs:27)."
     },
     {
       "name": "CONNECTION_ROOT_PASSWORD",
@@ -1391,7 +1939,7 @@
           "how": "literal"
         }
       ],
-      "what": "Password of root or postgres, used to create the database and its user."
+      "what": "Password of root (MariaDB, MySQL) or postgres; when it is set, the start creates the database and its user with that account, otherwise both must exist."
     },
     {
       "name": "CONNECTION_REDIS_SERVER",
@@ -1547,7 +2095,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "examples/compose-mariadb.yaml:24",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1567,7 +2115,7 @@
           "how": "literal"
         }
       ],
-      "what": "A theme name of earlier versions: no code reads it, the theme is chosen in the settings page."
+      "what": "A theme name of earlier versions: no code reads it, the theme is chosen in the settings page. The constant with its name holds the name of APPSETTINGS_CULTURE (OpenBudgeteer.Core.Data/ConfigurationKeyConstants.cs:20) and is used nowhere."
     },
     {
       "name": "APPSETTINGS_AUTH_ENABLED",
@@ -1622,7 +2170,7 @@
           "how": "literal"
         }
       ],
-      "what": "Name of the one user who can sign in."
+      "what": "Name of the one user who can sign in. With the login on and no name, the start goes on and every sign-in is refused (OpenBudgeteer.Blazor/Common/Services/AppAuthenticationService.cs:41)."
     },
     {
       "name": "APPSETTINGS_AUTH_PASSWORD",
@@ -1645,7 +2193,7 @@
           "how": "literal"
         }
       ],
-      "what": "Password of the one user who can sign in."
+      "what": "Password of the one user who can sign in; a changed value takes effect at the next start and revokes the sessions. With the login on and no password, the start logs an error and goes on, and every sign-in is refused (OpenBudgeteer.Blazor/Common/Services/AppAuthenticationService.cs:168, :63)."
     },
     {
       "name": "APPSETTINGS_AUTH_SESSION_DAYS",
@@ -1712,7 +2260,7 @@
       "default_in": "OpenBudgeteer.Blazor/appsettings.json:4",
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": "OpenBudgeteer.Blazor/Properties/launchSettings.json:23",
           "how": "literal"
         }
@@ -1735,27 +2283,27 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": "OpenBudgeteer.Blazor/Properties/launchSettings.json:15",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "OpenBudgeteer.Blazor/Properties/launchSettings.json:22",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "OpenBudgeteer.API/Properties/launchSettings.json:17",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "OpenBudgeteer.API/Properties/launchSettings.json:27",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "OpenBudgeteer.API/Properties/launchSettings.json:34",
           "how": "literal"
         }
@@ -1770,7 +2318,7 @@
         "starts",
         "tests"
       ],
-      "read_in": "examples/compose-mariadb.yaml:35",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -1785,7 +2333,7 @@
           "how": "literal"
         }
       ],
-      "what": "Password of root of the MariaDB container."
+      "what": "Password of root of the MariaDB container. The image reads it."
     },
     {
       "name": "MARIADB_DATABASE",
@@ -1794,7 +2342,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/test.yml:29",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1804,7 +2352,7 @@
           "how": "literal"
         }
       ],
-      "what": "Database of the MariaDB container of the test workflow."
+      "what": "Database of the MariaDB container of the test workflow. The image reads it."
     },
     {
       "name": "MARIADB_USER",
@@ -1813,7 +2361,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/test.yml:30",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1823,7 +2371,7 @@
           "how": "literal"
         }
       ],
-      "what": "User of the MariaDB container of the test workflow."
+      "what": "User of the MariaDB container of the test workflow. The image reads it."
     },
     {
       "name": "MARIADB_PASSWORD",
@@ -1832,7 +2380,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/test.yml:31",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1842,7 +2390,7 @@
           "how": "literal"
         }
       ],
-      "what": "Password of the user of the MariaDB container of the test workflow."
+      "what": "Password of the user of the MariaDB container of the test workflow. The image reads it."
     },
     {
       "name": "MYSQL_ROOT_PASSWORD",
@@ -1851,7 +2399,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "examples/compose-mysql.yaml:35",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -1861,7 +2409,7 @@
           "how": "literal"
         }
       ],
-      "what": "Password of root of the MySQL container."
+      "what": "Password of root of the MySQL container. The image reads it."
     },
     {
       "name": "POSTGRES_USER",
@@ -1870,7 +2418,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "examples/compose-postgres.yaml:33",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1880,7 +2428,7 @@
           "how": "literal"
         }
       ],
-      "what": "User of the PostgreSQL container."
+      "what": "User of the PostgreSQL container. The image reads it."
     },
     {
       "name": "POSTGRES_PASSWORD",
@@ -1889,7 +2437,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "examples/compose-postgres.yaml:34",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -1899,7 +2447,7 @@
           "how": "literal"
         }
       ],
-      "what": "Password of the user of the PostgreSQL container."
+      "what": "Password of the user of the PostgreSQL container. The image reads it."
     },
     {
       "name": "POSTGRES_DB",
@@ -1908,7 +2456,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "examples/compose-postgres.yaml:35",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1918,7 +2466,7 @@
           "how": "literal"
         }
       ],
-      "what": "Database of the PostgreSQL container."
+      "what": "Database of the PostgreSQL container. The image reads it."
     },
     {
       "name": "TARGETARCH",
@@ -1987,7 +2535,7 @@
         "builds",
         "starts"
       ],
-      "read_in": "Dockerfile:4",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2021,7 +2569,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "API.Dockerfile:4",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2031,7 +2579,7 @@
           "how": "literal"
         }
       ],
-      "what": "Tells the .NET runtime that it is in a container; read by the runtime, not by the project."
+      "what": "Says that the program runs in a container. The Data Protection library of ASP.NET Core can read it, no line of the project does."
     },
     {
       "name": "DOTNET_SYSTEM_GLOBALIZATION_INVARIANT",
@@ -2040,7 +2588,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "API.Dockerfile:5",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2158,10 +2706,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": [
-        ".github/workflows/docker-image-release.yml:136",
-        ".github/workflows/docker-image-release.yml:143"
-      ],
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -2171,7 +2716,7 @@
           "how": "reference"
         }
       ],
-      "what": "Token of the workflow for the gh command."
+      "what": "Token of the workflow for the gh command. gh reads it itself."
     },
     {
       "name": "VERSION",
@@ -2182,6 +2727,7 @@
       ],
       "read_in": [
         ".github/workflows/docker-image-release.yml:136",
+        ".github/workflows/docker-image-release.yml:137",
         ".github/workflows/docker-image-release.yml:141",
         ".github/workflows/docker-image-release.yml:143",
         ".github/workflows/docker-image-release.yml:145"
@@ -2236,7 +2782,10 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/docker-image-release.yml:50",
+      "read_in": [
+        ".github/workflows/docker-image-release.yml:50",
+        ".github/workflows/docker-image-release.yml:51"
+      ],
       "required": true,
       "default_in": null,
       "set_in": [],
@@ -2267,7 +2816,7 @@
         "Session check of a request",
         "Session revalidation of open pages"
       ],
-      "what": "The one user of the web app, named by the configuration; asked only with APPSETTINGS_AUTH_ENABLED, off by default."
+      "what": "The one user of the web app, named by the configuration; asked only with APPSETTINGS_AUTH_ENABLED, off by default. With it on, every page but the login and error pages asks for it ([Authorize], as at OpenBudgeteer.Blazor/Pages/Index.razor:2)."
     },
     {
       "interface": null,
@@ -2283,7 +2832,7 @@
         "user": "localadmin"
       },
       "needed_for": [
-        "tests of OpenBudgeteer.Blazor.Test"
+        "Tests of a pull request"
       ],
       "what": "The user the authentication tests configure on their test host."
     }
@@ -2299,25 +2848,13 @@
       "class": "no_tests",
       "unit": "OpenBudgeteer.Core.Data",
       "what": "The module has no test files of its own.",
-      "why": "OpenBudgeteer.Core.Test refers to it, and the code that used its connector is commented out."
+      "why": "OpenBudgeteer.Core.Test refers to it, and the code that used its connector is commented out; OpenBudgeteer.Blazor.Test uses only its names of the variables."
     },
     {
       "class": "no_tests",
       "unit": "OpenBudgeteer.Core.Data.Contracts",
       "what": "The module has no tests.",
       "why": "It holds interfaces only, and one record of figures."
-    },
-    {
-      "class": "no_tests",
-      "unit": "OpenBudgeteer.Core.Data.Entities",
-      "what": "The module has no test files of its own.",
-      "why": "It is used by OpenBudgeteer.Core.Test on an in-memory database."
-    },
-    {
-      "class": "no_tests",
-      "unit": "OpenBudgeteer.Core.Data.Services",
-      "what": "The module has no test files of its own.",
-      "why": "Its generic services are used by the mocks of OpenBudgeteer.Core.Test."
     },
     {
       "class": "no_tests",
@@ -2353,97 +2890,55 @@
       "class": "port_not_declared",
       "unit": "OpenBudgeteer.API",
       "what": "The port of the API in its image.",
-      "why": "API.Dockerfile exposes no port; the default of the base image is named by no file."
+      "why": "API.Dockerfile exposes no port and no file of the repository sets ASPNETCORE_URLS, ASPNETCORE_HTTP_PORTS or an address in code; the default of the base image is named only for the web app (CHANGELOG.md:188)."
     },
     {
       "class": "port_not_declared",
       "unit": "OpenBudgeteer.Blazor",
       "what": "The port of the launch profile Docker.",
-      "why": "The profile publishes every port and names none."
-    },
-    {
-      "class": "other_kind",
-      "unit": "OpenBudgeteer.Core.Data",
-      "what": "dotnet ef migrations add __MigrationName__ --project ../OpenBudgeteer.Core.Data.MySql.Migrations/OpenBudgeteer.Core.Data.MySql.Migrations.csproj, and the same for the Postgres project.",
-      "why": "OpenBudgeteer.Core.Data/README.md:10 and :15 document how a developer writes a new migration; it is not run before a start or the tests, and no file declares the dotnet-ef tool."
-    },
-    {
-      "class": "other_kind",
-      "unit": "OpenBudgeteer.Blazor",
-      "what": "The build and push of the app image by docker/build-push-action, the check of the version and the creation of the GitHub release (gh release view, gh release create).",
-      "why": "Release steps of .github/workflows/docker-image-pre-release.yml and .github/workflows/docker-image-release.yml; the action has no command words."
-    },
-    {
-      "class": "other_kind",
-      "unit": "OpenBudgeteer.API",
-      "what": "The build and push of the API image by docker/build-push-action.",
-      "why": "Release steps of .github/workflows/docker-image-pre-release.yml and .github/workflows/docker-image-release.yml; the action has no command words."
-    },
-    {
-      "class": "secret_in_source",
-      "unit": null,
-      "what": "Passwords of the database containers and of the connection written in the compose examples: examples/compose-mariadb.yaml:21, :22 and :35, examples/compose-mysql.yaml:21, :22 and :35, examples/compose-postgres.yaml:20 and :34.",
-      "why": "The files write literal values instead of taking them from a variable."
-    },
-    {
-      "class": "secret_in_source",
-      "unit": null,
-      "what": "Passwords of the MariaDB service of the test workflow: .github/workflows/test.yml:31, :32 and :60.",
-      "why": "The workflow writes literal values for its own throwaway container."
-    },
-    {
-      "class": "secret_in_source",
-      "unit": null,
-      "what": "Passwords in the example of the environment file: examples/example.env:6, :7, :12 and :18.",
-      "why": "The template gives values instead of leaving them empty; the values were masked while it was read."
-    },
-    {
-      "class": "secret_in_source",
-      "unit": "OpenBudgeteer.Blazor.Test",
-      "what": "The password of the user of the authentication tests: OpenBudgeteer.Blazor.Test/AuthenticationTests.cs:24 and :140.",
-      "why": "The test fixture writes it as a constant."
-    },
-    {
-      "class": "secret_in_source",
-      "unit": "OpenBudgeteer.Core.Test",
-      "what": "A default password of a test database in commented code: OpenBudgeteer.Core.Test/Tests/Database/BaseDatabaseTest.cs:24.",
-      "why": "The code that read it is commented out."
+      "why": "The profile publishes every port and names none (OpenBudgeteer.Blazor/Properties/launchSettings.json:31)."
     },
     {
       "class": "not_established",
       "unit": null,
-      "what": "Whether the compose examples start the web app.",
-      "why": "None of the three files has a Redis service or a CONNECTION_REDIS_ variable, and the web app throws when Redis does not answer (OpenBudgeteer.Blazor/Common/Extensions/RedisInitializationExtension.cs:26); nothing was run."
-    },
-    {
-      "class": "not_established",
-      "unit": null,
-      "what": "Whether the web app answers on the port the compose examples publish.",
-      "why": "They map 8081 to port 80 of the container, while Dockerfile:5 exposes 8080 and CHANGELOG.md:188 says that the image listens on 8080."
-    },
-    {
-      "class": "not_established",
-      "unit": null,
-      "what": "How the image openbudgeteer:pre-release of the compose examples is built.",
-      "why": "The published image is axelander/openbudgeteer; no file builds one with the short name."
-    },
-    {
-      "class": "not_established",
-      "unit": "OpenBudgeteer.Blazor",
-      "what": "The login when the web app starts with APPSETTINGS_AUTH_ENABLED and without user or password.",
-      "why": "The error is logged and the start goes on (OpenBudgeteer.Blazor/Common/Services/AppAuthenticationService.cs:159), and no credentials can then be accepted."
+      "what": "Which image openbudgeteer:pre-release of the compose examples is, and so whether they work as written.",
+      "why": "The published image is axelander/openbudgeteer (.github/workflows/docker-image-pre-release.yml:47) and no file builds or tags one with the short name. One built from this commit cannot work in them, for the lack of Redis and for port 80: the changelog puts the port change in 1.8 (CHANGELOG.md:188) and the need of Redis in 1.10 (:116)."
     },
     {
       "class": "not_established",
       "unit": "OpenBudgeteer.Core.Data.Sqlite.Migrations",
       "what": "Whether the module still builds.",
-      "why": "It targets net8.0 and refers to OpenBudgeteer.Core.Data.Entities, which targets net10.0; nothing was run."
+      "why": "It targets net8.0 and refers to OpenBudgeteer.Core.Data.Entities, which targets net10.0, a pair the package restore is expected to refuse; it is not in OpenBudgeteer.sln, no workflow or image builds it and SQLite was dropped (CHANGELOG.md:161). Nothing was run."
     },
     {
       "class": "outside_repository",
       "unit": null,
       "what": "The quick start and the list of the settings.",
-      "why": "README.md points to the documentation site theaxelander.github.io, which is in another repository."
+      "why": "README.md:23 and :27 point to the documentation site theaxelander.github.io, which is in another repository; here the settings are known only from the code and from examples/."
+    },
+    {
+      "class": "no_login",
+      "unit": "OpenBudgeteer.API",
+      "what": "The API asks nobody to sign in.",
+      "why": "OpenBudgeteer.API/Program.cs registers no authentication and no authorization, so every route that reads, writes or deletes is open to whoever reaches it; SECURITY.md calls the API experimental and not supported."
+    },
+    {
+      "class": "not_established",
+      "unit": "OpenBudgeteer.Core.Data",
+      "what": "Whether the two documented dotnet ef commands work at this commit.",
+      "why": "They name no startup project, so the tool starts from OpenBudgeteer.Core.Data, where no class builds the context at design time: no IDesignTimeDbContextFactory and no OnConfiguring exist in the repository, and the context has only a constructor with options (OpenBudgeteer.Core.Data.Entities/DatabaseContext.cs:20). The connection the README asks to write in appsettings.json is read by no code, and no file declares the version of dotnet-ef."
+    },
+    {
+      "class": "not_established",
+      "unit": "OpenBudgeteer.Blazor",
+      "what": "Whether the launch profile Docker still starts the web app.",
+      "why": "The container tools of the editor look for a Dockerfile beside the project, while Dockerfile is at the root and OpenBudgeteer.Blazor.csproj names neither its path nor the package of those tools."
+    },
+    {
+      "class": "not_established",
+      "unit": null,
+      "what": "Whether phpMyAdmin answers on the port 8080 that two compose examples publish.",
+      "why": "examples/compose-mariadb.yaml:47 and examples/compose-mysql.yaml:47 map 8080 to 8080 of the container; the port of the image phpmyadmin is stated by no file of the repository."
     }
   ]
 }

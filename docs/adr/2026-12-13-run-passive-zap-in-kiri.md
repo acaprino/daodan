@@ -156,4 +156,4 @@ can be read independently of permission to launch a new exploration.
 
 - [Run the analysed project's code only in Daodan's container](2026-12-11-run-project-code-only-in-daodans-container.md)
 - [Use only Daodan's own pinned Kiri as the container engine](2026-12-07-use-only-daodans-own-kiri-as-the-container-engine.md)
-- [Run project commands for observation only when the person asks](2026-12-13-run-project-commands-for-observation-only-when-the-person-asks.md)
+- [Verify only selected suites before application starts](2026-12-21-verify-only-selected-suites-before-application-starts.md)

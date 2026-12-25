@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "screentogif",
   "commit": "a4d0a67c2131cd048ceec86cd40afc2f1a06f2fd",
-  "made": "2026-12-01",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -40,8 +40,8 @@
         ],
         "tools": [
           {
-            "name": "dotnet",
-            "at": "ScreenToGif/ScreenToGif.csproj:1"
+            "name": ".NET 9 SDK or newer",
+            "at": "ScreenToGif/Readme.md:5"
           }
         ]
       },
@@ -52,6 +52,15 @@
       "kind": "builds",
       "unit": null,
       "whole_system": true,
+      "targets": [
+        "ScreenToGif",
+        "ScreenToGif.Domain",
+        "ScreenToGif.Native",
+        "ScreenToGif.Util",
+        "ScreenToGif.ViewModel",
+        "ScreenToGif.Test",
+        "Translator"
+      ],
       "root": ".",
       "argv": [
         "dotnet",
@@ -82,13 +91,13 @@
         ],
         "tools": [
           {
-            "name": "dotnet",
-            "at": "ScreenToGif/ScreenToGif.csproj:3"
+            "name": ".NET 9 SDK or newer",
+            "at": "ScreenToGif/Readme.md:5"
           }
         ]
       },
-      "what": "Builds all seven .NET projects in GifRecorder.sln (six net9.0-windows7.0 projects and one net8.0-windows project).",
-      "note": "ScreenToGif.csproj defines an AfterBuild target copying binaries to ../ScreenToGif.UWP/win32/ and an optional PostBuildEvent calling editbin when Visual Studio DevEnvDir is set; building Windows Desktop targets on non-Windows requires EnableWindowsTargeting=true and cannot run WPF executables.",
+      "what": "Builds all seven .NET projects of GifRecorder.sln in its Debug configuration (six net9.0-windows7.0 projects and one net8.0-windows project).",
+      "note": "With the platforms ARM64, x64 and x86 the solution leaves Translator out in Debug and Release (GifRecorder.sln:82-85 and 87-89 have no Build.0 line). ScreenToGif.csproj:139-154 declares an AfterBuild copy and an editbin step after the build. A build on another system needs EnableWindowsTargeting=true, which no file sets, and cannot run the WPF programs.",
       "in_daodan": "not measured"
     },
     {
@@ -259,6 +268,269 @@
       "in_daodan": "not measured"
     },
     {
+      "kind": "builds",
+      "unit": null,
+      "whole_system": true,
+      "targets": [
+        "ScreenToGif",
+        "ScreenToGif.Domain",
+        "ScreenToGif.Native",
+        "ScreenToGif.Util",
+        "ScreenToGif.ViewModel",
+        "ScreenToGif.Test",
+        "Translator"
+      ],
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "build",
+        "GifRecorder.sln",
+        "-c",
+        "Debug (Store)"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "GifRecorder.sln:34",
+      "has": "Debug (Store)|Any CPU = Debug (Store)|Any CPU",
+      "configured_in": "ScreenToGif/ScreenToGif.csproj:48",
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 9 SDK or newer",
+            "at": "ScreenToGif/Readme.md:5"
+          }
+        ]
+      },
+      "what": "Builds the solution as the Microsoft Store variant: the constant FULL_MULTI_MSIX_STORE leaves out the updater, the automatic plugin downloads and the custom commands after an export.",
+      "note": "The constant is set in ScreenToGif.csproj and ScreenToGif.ViewModel.csproj:29, not in ScreenToGif.Util.csproj. No MSIX package is made.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "ScreenToGif",
+      "root": "ScreenToGif",
+      "argv": [
+        "dotnet",
+        "publish",
+        "/p:PublishProfile=Publish as x64 (light)"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "ScreenToGif/Properties/PublishProfiles/Publish as x64 (light).pubxml:9",
+      "has": "<PublishDir>bin\\Publish\\Dependent\\x64</PublishDir>",
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 9 SDK or newer",
+            "at": "ScreenToGif/Readme.md:5"
+          }
+        ]
+      },
+      "what": "Publishes the desktop app for win-x64 as one file that needs the .NET 9 Desktop Runtime on the computer, into ScreenToGif/bin/Publish/Dependent/x64.",
+      "note": "Visual Studio publish profile of the FileSystem kind (line 10): it writes to a local folder and releases nothing.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "ScreenToGif",
+      "root": "ScreenToGif",
+      "argv": [
+        "dotnet",
+        "publish",
+        "/p:PublishProfile=Publish as x64"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "ScreenToGif/Properties/PublishProfiles/Publish as x64.pubxml:9",
+      "has": "<PublishDir>bin\\Publish\\Full-Single\\x64</PublishDir>",
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 9 SDK or newer",
+            "at": "ScreenToGif/Readme.md:5"
+          }
+        ]
+      },
+      "what": "Publishes the desktop app for win-x64 as one file with the .NET runtime inside, into ScreenToGif/bin/Publish/Full-Single/x64.",
+      "note": "Visual Studio publish profile of the FileSystem kind (line 10): it writes to a local folder and releases nothing.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "ScreenToGif",
+      "root": "ScreenToGif",
+      "argv": [
+        "dotnet",
+        "publish",
+        "/p:PublishProfile=Publish as x64 (self-contained)"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "ScreenToGif/Properties/PublishProfiles/Publish as x64 (self-contained).pubxml:9",
+      "has": "<PublishDir>bin\\Publish\\Full\\x64</PublishDir>",
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 9 SDK or newer",
+            "at": "ScreenToGif/Readme.md:5"
+          }
+        ]
+      },
+      "what": "Publishes the desktop app for win-x64 as a folder of files with the .NET runtime, into ScreenToGif/bin/Publish/Full/x64.",
+      "note": "Visual Studio publish profile of the FileSystem kind (line 10): it writes to a local folder and releases nothing.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "ScreenToGif",
+      "root": "ScreenToGif",
+      "argv": [
+        "dotnet",
+        "publish",
+        "/p:PublishProfile=Publish as x86 (light)"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "ScreenToGif/Properties/PublishProfiles/Publish as x86 (light).pubxml:9",
+      "has": "<PublishDir>bin\\Publish\\Dependent\\x86</PublishDir>",
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 9 SDK or newer",
+            "at": "ScreenToGif/Readme.md:5"
+          }
+        ]
+      },
+      "what": "Publishes the desktop app for win-x86 as one file that needs the .NET 9 Desktop Runtime on the computer, into ScreenToGif/bin/Publish/Dependent/x86.",
+      "note": "Visual Studio publish profile of the FileSystem kind (line 10): it writes to a local folder and releases nothing.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "ScreenToGif",
+      "root": "ScreenToGif",
+      "argv": [
+        "dotnet",
+        "publish",
+        "/p:PublishProfile=Publish as x86"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "ScreenToGif/Properties/PublishProfiles/Publish as x86.pubxml:9",
+      "has": "<PublishDir>bin\\Publish\\Full-Single\\x86</PublishDir>",
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 9 SDK or newer",
+            "at": "ScreenToGif/Readme.md:5"
+          }
+        ]
+      },
+      "what": "Publishes the desktop app for win-x86 as one file with the .NET runtime inside, into ScreenToGif/bin/Publish/Full-Single/x86.",
+      "note": "Visual Studio publish profile of the FileSystem kind (line 10): it writes to a local folder and releases nothing.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "ScreenToGif",
+      "root": "ScreenToGif",
+      "argv": [
+        "dotnet",
+        "publish",
+        "/p:PublishProfile=Publish as x86 (self-contained)"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "ScreenToGif/Properties/PublishProfiles/Publish as x86 (self-contained).pubxml:9",
+      "has": "<PublishDir>bin\\Publish\\Full\\x86</PublishDir>",
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 9 SDK or newer",
+            "at": "ScreenToGif/Readme.md:5"
+          }
+        ]
+      },
+      "what": "Publishes the desktop app for win-x86 as a folder of files with the .NET runtime, into ScreenToGif/bin/Publish/Full/x86.",
+      "note": "Visual Studio publish profile of the FileSystem kind (line 10): it writes to a local folder and releases nothing.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "ScreenToGif",
+      "root": "ScreenToGif",
+      "argv": [
+        "dotnet",
+        "publish",
+        "/p:PublishProfile=Publish as ARM64 (light)"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "ScreenToGif/Properties/PublishProfiles/Publish as ARM64 (light).pubxml:9",
+      "has": "<PublishDir>bin\\Publish\\Dependent\\ARM64</PublishDir>",
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 9 SDK or newer",
+            "at": "ScreenToGif/Readme.md:5"
+          }
+        ]
+      },
+      "what": "Publishes the desktop app for win-arm64 as one file that needs the .NET 9 Desktop Runtime on the computer, into ScreenToGif/bin/Publish/Dependent/ARM64.",
+      "note": "Visual Studio publish profile of the FileSystem kind (line 10): it writes to a local folder and releases nothing.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "ScreenToGif",
+      "root": "ScreenToGif",
+      "argv": [
+        "dotnet",
+        "publish",
+        "/p:PublishProfile=Publish as ARM64"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "ScreenToGif/Properties/PublishProfiles/Publish as ARM64.pubxml:9",
+      "has": "<PublishDir>bin\\Publish\\Full-Single\\ARM64</PublishDir>",
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 9 SDK or newer",
+            "at": "ScreenToGif/Readme.md:5"
+          }
+        ]
+      },
+      "what": "Publishes the desktop app for win-arm64 as one file with the .NET runtime inside, into ScreenToGif/bin/Publish/Full-Single/ARM64.",
+      "note": "Visual Studio publish profile of the FileSystem kind (line 10): it writes to a local folder and releases nothing.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "ScreenToGif",
+      "root": "ScreenToGif",
+      "argv": [
+        "dotnet",
+        "publish",
+        "/p:PublishProfile=Publish as ARM64 (self-contained)"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "ScreenToGif/Properties/PublishProfiles/Publish as ARM64 (self-contained).pubxml:9",
+      "has": "<PublishDir>bin\\Publish\\Full\\ARM64</PublishDir>",
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 9 SDK or newer",
+            "at": "ScreenToGif/Readme.md:5"
+          }
+        ]
+      },
+      "what": "Publishes the desktop app for win-arm64 as a folder of files with the .NET runtime, into ScreenToGif/bin/Publish/Full/ARM64.",
+      "note": "Visual Studio publish profile of the FileSystem kind (line 10): it writes to a local folder and releases nothing.",
+      "in_daodan": "not measured"
+    },
+    {
       "kind": "starts",
       "unit": "ScreenToGif",
       "interface": "Desktop app",
@@ -300,8 +572,9 @@
         ]
       },
       "what": "Starts the ScreenToGif Windows WPF desktop application.",
-      "note": "Native Windows-only WPF GUI (net9.0-windows7.0); listens on no network port. Accepts optional CLI flags (-open, -region, -framerate, -limit, -capture, -download, -settings, -new, -lang, -softmode, -hardmode) or media file paths.",
-      "in_daodan": "not measured"
+      "note": "It listens on no network port. ScreenToGif.Util/Arguments.cs:93-300 reads the switches -open, -region, -framerate, -limit, -capture, -new, -lang, -softmode and -hardmode, -download gifski|ffmpeg PATH (downloads one file and exits), -settings (the elevated copy that saves the settings), and takes any other argument as a file to import.",
+      "in_daodan": "not measured",
+      "platform": "windows"
     },
     {
       "kind": "starts",
@@ -328,7 +601,8 @@
       },
       "what": "Starts the standalone ScreenToGif Translator WPF desktop utility.",
       "note": "Native Windows-only WPF GUI (net8.0-windows); listens on no network port.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "platform": "windows"
     },
     {
       "kind": "tests",
@@ -347,7 +621,8 @@
       "evidence": [
         "ScreenToGif.Test/A11Y/ThemeContrastTests.cs:66",
         "ScreenToGif.Test/Facts/ImageComparison.cs:8",
-        "ScreenToGif.Test/Facts/YandexUpload.cs:15"
+        "ScreenToGif.Test/Facts/YandexUpload.cs:15",
+        "ScreenToGif.Test/Facts/YandexUpload.cs:38"
       ],
       "needs": {
         "tools": [
@@ -358,12 +633,13 @@
         ]
       },
       "what": "Runs the xUnit test suite covering WPF theme WCAG contrast, bitmap frame difference, and Yandex.Disk upload.",
-      "note": "Requires Windows Desktop runtime for WPF ResourceDictionary loading in ThemeContrastTests; YandexUpload tests make live HTTPS requests against cloud-api.yandex.net.",
+      "note": "ThemeContrastTests loads WPF dictionaries, four folders above the output folder: it finds them with the default bin/Debug/<framework> layout. YandexUpload calls cloud-api.yandex.net; CanUploadFile needs a valid token written in the source. As tracked, two tests cannot find their files: ImageComparison opens ./Data/b1.bmp and b2.bmp (ScreenToGif.Test/Facts/ImageComparison.cs:13 and 19) and CanUploadFile opens ./Data/Test.txt (YandexUpload.cs:25), while the bitmaps are in Data/ImageComparison and are not copied, and the text is copied to Data/Upload (ScreenToGif.Test.csproj:31).",
       "in_daodan": "not measured",
       "targets": [
         "ScreenToGif",
         "ScreenToGif.ViewModel"
-      ]
+      ],
+      "platform": "windows"
     },
     {
       "kind": "tests",
@@ -392,7 +668,29 @@
           }
         ]
       },
-      "what": "Runs the solution test suite via GifRecorder.sln.",
+      "what": "Runs the tests of the solution, which are those of ScreenToGif.Test, after a build of all seven projects.",
+      "in_daodan": "not measured",
+      "platform": "windows",
+      "targets": [
+        "ScreenToGif",
+        "ScreenToGif.ViewModel"
+      ]
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "nhevia/discord-styled-releases@main"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/discord-releases.yml:26",
+      "has": "nhevia/discord-styled-releases@main",
+      "what": "Announces a published release in a Discord channel with its notes; it also starts by hand.",
       "in_daodan": "not measured"
     }
   ],
@@ -439,16 +737,23 @@
       "name": "TEMP",
       "secret": false,
       "units": [
-        "ScreenToGif.Util"
+        "ScreenToGif.Util",
+        "ScreenToGif"
       ],
       "used_for": [
         "starts"
       ],
-      "read_in": "ScreenToGif.Util/Settings/UserSettings.cs:1470",
+      "read_in": [
+        "ScreenToGif.Util/Settings/UserSettings.cs:1470",
+        "ScreenToGif.Util/LocalizationHelper.cs:357",
+        "ScreenToGif/Util/EncodingManager.cs:501",
+        "ScreenToGif/Util/EncodingManager.cs:1426",
+        "ScreenToGif/Windows/Other/Downloader.xaml.cs:51"
+      ],
       "required": false,
-      "default_in": "ScreenToGif.Util/Settings/UserSettings.cs:1468",
+      "default_in": null,
       "set_in": [],
-      "what": "Windows temporary folder variable expanded from default %temp% TemporaryFolder for recording, update, localization, download, and feedback caches."
+      "what": "Windows temporary folder. The setting TemporaryFolder is %temp% when it is empty (UserSettings.cs:1468) and holds the recordings, updates, downloads and feedback. The other places ask Path.GetTempPath, which reads TMP before TEMP."
     },
     {
       "name": "APPDATA",
@@ -520,7 +825,7 @@
       "feature": "running editbin /largeaddressaware in PostBuildEvent",
       "default_in": null,
       "set_in": [],
-      "what": "Visual Studio IDE directory checked by PostBuildEvent to invoke vsvars32.bat and editbin."
+      "what": "Folder of the Visual Studio program, given by Visual Studio to the build. The post-build event looks from it for vsvars32.bat, to run editbin; without it the step does nothing."
     }
   ],
   "logins": [
@@ -558,10 +863,66 @@
       },
       "needed_for": [
         "Yandex.Disk OAuth authorization",
-        "Cloud upload to Yandex.Disk",
-        "tests of ScreenToGif.Test"
+        "Cloud upload to Yandex.Disk"
       ],
       "what": "Optional Yandex.Disk OAuth token sign-in configured in Options -> Cloud -> Upload Service for cloud uploads (and required by the YandexUpload live integration test)."
+    },
+    {
+      "interface": null,
+      "unit": "ScreenToGif",
+      "external": "Imgur",
+      "method": "api key",
+      "at": "ScreenToGif/Cloud/Imgur.cs:47",
+      "has": "\"Client-ID \" + Secret.ImgurId",
+      "checked_at": "ScreenToGif/Cloud/Imgur.cs:164",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": "ScreenToGif.Util/Secret.cs:16"
+      },
+      "needed_for": [
+        "Cloud upload to Imgur"
+      ],
+      "what": "An anonymous upload carries the client id of the application, compiled into the program and empty in the public source."
+    },
+    {
+      "interface": "Options",
+      "unit": "ScreenToGif",
+      "method": "basic",
+      "at": "ScreenToGif/Views/Settings/UploadSettings.xaml.cs:153",
+      "has": "WebHelper.Protect(ProxyPasswordBox.Password)",
+      "checked_at": "ScreenToGif.Util/WebHelper.cs:301",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": null
+      },
+      "needed_for": [
+        "Cloud upload to Imgur",
+        "Cloud upload to Yandex.Disk",
+        "Plugin download and installation",
+        "Automatic update check and installation",
+        "Live localization update and customization"
+      ],
+      "what": "Optional user name and password of a manual network proxy, typed in the upload settings. The password is saved encrypted for the Windows user (DPAPI, WebHelper.cs:24). Needed only on a network whose proxy asks for them."
+    },
+    {
+      "interface": "Feedback",
+      "unit": "ScreenToGif",
+      "external": "SMTP mail server",
+      "method": "basic",
+      "at": "ScreenToGif/Util/FeedbackHelper.cs:48",
+      "has": "new NetworkCredential(Secret.Email, pass)",
+      "checked_at": "ScreenToGif/Util/FeedbackHelper.cs:70",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": "ScreenToGif.Util/Secret.cs:7"
+      },
+      "needed_for": [
+        "User feedback submission"
+      ],
+      "what": "The app signs in to the mail server of the author with an account compiled into the program, when the feedback server is not set, refuses the message or cannot be reached. Its address and password are empty in the public source."
     }
   ],
   "gaps": [
@@ -605,19 +966,19 @@
       "class": "no_debug",
       "unit": "ScreenToGif",
       "what": "no declared debug launch configuration for ScreenToGif",
-      "why": "no .vscode/launch.json or Properties/launchSettings.json exists; debugging attaches via Visual Studio or vsdbg using embedded PDBs"
+      "why": "no launchSettings.json, .vscode, .idea or .run file is tracked and no page explains debugging; the solution has the Debug and Debug (Store) configurations, and ScreenToGif/Readme.md:5 only asks for Visual Studio 2022"
     },
     {
       "class": "no_debug",
       "unit": "Translator",
       "what": "no declared debug launch configuration for Translator",
-      "why": "no .vscode/launch.json or Properties/launchSettings.json exists"
+      "why": "no launchSettings.json, .vscode, .idea or .run file is tracked and no page explains debugging"
     },
     {
       "class": "secret_in_source",
       "unit": "ScreenToGif.Test",
-      "what": "hardcoded Yandex.Disk test OAuthToken literal at ScreenToGif.Test/Facts/YandexUpload.cs:21 (and invalid token literal at line 44)",
-      "why": "credential literal committed directly in test source instead of read from an environment variable; value was masked and not read"
+      "what": "the OAuth token of Yandex.Disk at ScreenToGif.Test/Facts/YandexUpload.cs:21 is a literal of the test",
+      "why": "the comment of the line asks for a personal test token in its place and no environment variable is read; whether Yandex accepts the literal can only be told by a call. The place is in secrets.json"
     },
     {
       "class": "external_account_required",
@@ -634,20 +995,20 @@
     {
       "class": "outside_repository",
       "unit": "ScreenToGif",
-      "what": "UWP/MSIX packaging project at ../ScreenToGif.UWP/win32/ and MSI/Chocolatey release scripts",
-      "why": "referenced by ScreenToGif/ScreenToGif.csproj:141 AfterBuild target and README.md but absent from this repository"
-    },
-    {
-      "class": "other_kind",
-      "unit": "ScreenToGif",
-      "what": "nine Visual Studio release PublishProfiles under ScreenToGif/Properties/PublishProfiles/*.pubxml (x64, x86, ARM64 in light, self-contained, and single-file variants) and .github/workflows/discord-releases.yml",
-      "why": "release packaging profiles and release announcement automation are outside the five command kinds"
+      "what": "the UWP/MSIX packaging project ScreenToGif.UWP, the MSI installer project and the scripts that publish a release",
+      "why": ".gitignore:15 leaves ScreenToGif.UWP out and only ScreenToGif/ScreenToGif.csproj:141 names it; README.md:131-133 lists Chocolatey, FossHub and the Microsoft Store and ScreenToGif/ViewModel/ApplicationViewModel.cs:1092 the .msi names, but no tracked file makes or uploads a package"
     },
     {
       "class": "not_established",
-      "unit": "ScreenToGif.Test",
-      "what": "whether ImageComparison.CanCalculateDifference resolves ./Data/b1.bmp and ./Data/b2.bmp at test runtime",
-      "why": "the tracked bitmaps live at ScreenToGif.Test/Data/ImageComparison/b1.bmp and b2.bmp and ScreenToGif.Test.csproj only copies Data/Upload/Test.txt to the output directory"
+      "unit": "ScreenToGif",
+      "what": "how the released builds get the constants FULL_SINGLE, DEPENDANT_SINGLE and FULL_MULTI_MSIX",
+      "why": "ScreenToGif.Util/IdentityHelper.cs:11-20 reads them to tell the variant of the program, which decides the update file and the Chocolatey check, and no project, props file or publish profile defines them"
+    },
+    {
+      "class": "not_established",
+      "unit": "ScreenToGif",
+      "what": "whether the AfterBuild target of ScreenToGif/ScreenToGif.csproj:139 runs and copies the output to ScreenToGif.UWP/win32",
+      "why": "in an SDK-style project the common targets are imported after the body of the file and define an AfterBuild of their own, so the one written here may be replaced; only a build log shows it"
     }
   ]
 }

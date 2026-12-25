@@ -48,7 +48,11 @@ WINDOW = ("xauth", "python3-xlib", "dbus-daemon", "at-spi2-core", "python3-gi", 
 # of `libraries` cannot find them. Python: Tk, a module of the system interpreter, and that interpreter's `python` name
 # (a script with no environment of its own runs with it). The libraries of a toolkit's wheels, Qt's among them, come
 # from the scan (`benchmarks/module-runtime/README.md`, «Decision rule», system libraries).
-DESKTOP = {"python": ("python3-tk", "python-is-python3")}
+DESKTOP = {
+    "python": ("python3-tk", "python-is-python3"),
+    # Native window runtimes load X11, keyboard and software rendering libraries dynamically.
+    "cargo": ("libx11-xcb1", "libxcursor1", "libxi6", "libxkbcommon-x11-0", "libegl1", "libgl1", "libgl1-mesa-dri"),
+}
 # Where a desktop start's shared objects are: the project, the Python environments its restores made (uv's and pip's in
 # `VENVS`, Poetry's under `HOME`), and the interpreters uv downloads (under `HOME`).
 SCANNED = ("/work", VENVS, HOME)
@@ -83,32 +87,41 @@ def unprepared(entry: dict, _toolchains: list[dict]) -> str | None:
 
 
 def plan(project: Path, planned: dict, **_kwargs) -> PreparationPlan:
-    """Open Ubuntu package archives, retain root for `apt-get` in preparation, set Electron's proxy flag, and give a
-    desktop start the table of `libraries`."""
+    """Open Ubuntu package archives, retain root for `apt-get` in preparation, and give a desktop start the table of
+    `libraries`."""
     piloted = [one for one in planned.get("apps") or () if used(one)]
     if not piloted:
         return {}
-    env = {"ELECTRON_GET_USE_PROXY": "1"} if any(one.get("pilot") == "electron" for one in piloted) else {}
     table = {libraries.TABLE.name: libraries.TABLE} if any(desktop(one) for one in piloted) else {}
-    return {"hosts": ARCHIVES, "keep_root": True, **({"env": env} if env else {}), **({"inputs": table} if table else {})}
+    if any(desktop(one) and one.get("family") == "python" for one in piloted):
+        table[libraries.WHEELS.name] = libraries.WHEELS
+    return {"hosts": ARCHIVES, "keep_root": True, **({"inputs": table} if table else {})}
 
 
-def after_prepare(apps: Sequence[dict]) -> list[str]:
+def after_prepare(apps: Sequence[dict], own: dict | None = None) -> list[str]:
     """Install `xvfb`, toolkit system packages, and Electron's binary after package restores finish; then, for a desktop
     start, the libraries its shared objects need (`libraries.lines`)."""
     piloted = [one for one in apps if used(one)]
     if not piloted:
         return []
-    apt = 'apt-get -o Acquire::http::Proxy="$HTTP_PROXY" -o Acquire::Languages=none'
-    pkgs = " ".join(dict.fromkeys([
+    python = (own or {}).get("interpreters", {})
+    # Resolve selected environments only. A shell expression (e.g. a Poetry lookup) is never an input path.
+    interpreters = sorted({python[one["root"]] for one in piloted if desktop(one) and one.get("family") == "python"
+                           and python.get(one["root"], "").startswith(VENVS + "/")})
+    from . import system_packages
+
+    apt = "apt-get -o Acquire::Languages=none"
+    pkg_list = list(dict.fromkeys([
         "xvfb",
+        *(["python3-xlib"] if any(one.get("pilot") in SCREEN["packages"] for one in piloted) else ()),
+        *(["python3-apt"] if interpreters else []),
         *(WINDOW if any(desktop(one) for one in piloted) else ()),
         *(name for one in piloted if desktop(one) for name in DESKTOP.get(one.get("family"), ())),
         *(name for one in piloted for name in SCREEN["packages"].get(one.get("pilot"), ())),
     ]))
     lines = [
-        f"{{ export DEBIAN_FRONTEND=noninteractive && {apt} -qq update && {apt} -q install -y --no-install-recommends"
-        f" {pkgs} ; }} >&2"
+        f"{{ export DEBIAN_FRONTEND=noninteractive && {system_packages.UPDATE}"
+        f" && {system_packages.checked_install(pkg_list, recommends=False)} ; }} >&2"
         " || echo 'DAODAN-MISSING xvfb@ubuntu the X server or its libraries did not install (prepare.log)' >&2"
     ]
     find = "node -p \"require.resolve('electron/install.js', { paths: [process.cwd()] })\""
@@ -117,7 +130,16 @@ def after_prepare(apps: Sequence[dict]) -> list[str]:
         " || echo 'DAODAN-MISSING electron@project its binary did not install (prepare.log)' >&2"
         for one in piloted if one.get("pilot") == "electron"
     ] + (libraries.lines(SCANNED, f"DEBIAN_FRONTEND=noninteractive {apt} -q install -y --no-install-recommends",
-                         f"{IN}/{libraries.TABLE.name}") if any(desktop(one) for one in piloted) else [])
+                         f"{IN}/{libraries.TABLE.name}", interpreters) if any(desktop(one) for one in piloted) else [])
+
+
+def module_lines(one: dict) -> list[str]:
+    """Disable Electron's Chromium sandbox inside Kiri's root execution container.
+
+    Electron reads `ELECTRON_DISABLE_SANDBOX` before its `getuid() == 0` fatal check
+    (`shell/app/electron_main_delegate.cc`) and appends Chromium's `--no-sandbox` switch, matching `explore.cjs`.
+    """
+    return ["export ELECTRON_DISABLE_SANDBOX=1"] if one.get("pilot") == "electron" else []
 
 
 def execute_lines(apps: Sequence[dict]) -> list[str]:
@@ -125,8 +147,12 @@ def execute_lines(apps: Sequence[dict]) -> list[str]:
     if not any(one.get("pilot") in SCREEN["packages"] for one in apps):
         return []
     display = SCREEN["display"]
+    sock = f"/tmp/.X11-unix/X{display[1:]}"
     return [
         f"Xvfb {display} {GEOMETRY} > {OUT}/xvfb.log 2>&1 &",
+        "DAODAN_XVFB_PID=$!",
+        'trap \'kill "$DAODAN_XVFB_PID" 2>/dev/null || true\' EXIT INT TERM',
         f"export DISPLAY={display}",
-        f"for i in $(seq 50); do [ -e /tmp/.X11-unix/X{display[1:]} ] && break; sleep 0.1; done",
+        f"for i in $(seq 50); do [ -e {sock} ] && break; sleep 0.1; done",
+        f"[ -e {sock} ] || echo 'DAODAN-MISSING xvfb@display Xvfb socket {sock} did not appear' >&2",
     ]

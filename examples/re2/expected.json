@@ -1,0 +1,622 @@
+{
+  "languages": [
+    {
+      "path": "re2/re2.h",
+      "language": "C++"
+    },
+    {
+      "path": "re2/re2.cc",
+      "language": "C++"
+    },
+    {
+      "path": "re2/set.h",
+      "language": "C++"
+    },
+    {
+      "path": "re2/set.cc",
+      "language": "C++"
+    },
+    {
+      "path": "re2/filtered_re2.h",
+      "language": "C++"
+    },
+    {
+      "path": "re2/filtered_re2.cc",
+      "language": "C++"
+    },
+    {
+      "path": "re2/stringpiece.h",
+      "language": "C++"
+    },
+    {
+      "path": "re2/parse.cc",
+      "language": "C++"
+    },
+    {
+      "path": "re2/compile.cc",
+      "language": "C++"
+    },
+    {
+      "path": "re2/dfa.cc",
+      "language": "C++"
+    },
+    {
+      "path": "re2/nfa.cc",
+      "language": "C++"
+    },
+    {
+      "path": "re2/onepass.cc",
+      "language": "C++"
+    },
+    {
+      "path": "re2/bitstate.cc",
+      "language": "C++"
+    },
+    {
+      "path": "util/rune.cc",
+      "language": "C++"
+    },
+    {
+      "path": "util/pcre.cc",
+      "language": "C++"
+    },
+    {
+      "path": "re2/fuzzing/re2_fuzzer.cc",
+      "language": "C++"
+    },
+    {
+      "path": "testinstall.cc",
+      "language": "C++"
+    },
+    {
+      "path": "MODULE.bazel",
+      "language": "Starlark"
+    },
+    {
+      "path": "BUILD.bazel",
+      "language": "Starlark"
+    },
+    {
+      "path": "WORKSPACE.bazel",
+      "language": "Starlark"
+    },
+    {
+      "path": "CMakeLists.txt",
+      "language": "CMake"
+    },
+    {
+      "path": "re2Config.cmake.in",
+      "language": "CMake"
+    },
+    {
+      "path": "Makefile",
+      "language": "Makefile"
+    },
+    {
+      "path": "python/BUILD.bazel",
+      "language": "Starlark"
+    },
+    {
+      "path": "python/_re2.cc",
+      "language": "C++"
+    },
+    {
+      "path": "python/re2.py",
+      "language": "Python"
+    },
+    {
+      "path": "python/re2_test.py",
+      "language": "Python"
+    },
+    {
+      "path": "python/setup.py",
+      "language": "Python"
+    },
+    {
+      "path": "python/toolchains/generate.py",
+      "language": "Python"
+    },
+    {
+      "path": "app/BUILD.bazel",
+      "language": "Starlark"
+    },
+    {
+      "path": "app/_re2.cc",
+      "language": "C++"
+    },
+    {
+      "path": "app/app.ts",
+      "language": "TypeScript"
+    },
+    {
+      "path": "app/_re2.d.ts",
+      "language": "TypeScript"
+    },
+    {
+      "path": "app/rollup.config.js",
+      "language": "JavaScript"
+    },
+    {
+      "path": "app/index.html",
+      "language": "HTML"
+    },
+    {
+      "path": "app/package.json",
+      "language": "JSON"
+    },
+    {
+      "path": "app/build.sh",
+      "language": "Shell"
+    },
+    {
+      "path": "re2/make_perl_groups.pl",
+      "language": "Perl"
+    },
+    {
+      "path": "re2/make_unicode_casefold.py",
+      "language": "Python"
+    },
+    {
+      "path": "re2/make_unicode_groups.py",
+      "language": "Python"
+    },
+    {
+      "path": "re2/unicode.py",
+      "language": "Python"
+    },
+    {
+      "path": "benchlog/benchplot.py",
+      "language": "Python"
+    },
+    {
+      "path": "benchlog/mktable",
+      "language": "Perl"
+    },
+    {
+      "path": "runtests",
+      "language": "Shell"
+    },
+    {
+      "path": ".github/bazel.sh",
+      "language": "Shell"
+    },
+    {
+      "path": ".github/cmake.sh",
+      "language": "Shell"
+    },
+    {
+      "path": ".github/workflows/ci-bazel.yml",
+      "language": "YAML"
+    }
+  ],
+  "excluded": [
+    {
+      "path": "doc/syntax.html",
+      "why": "generated documentation"
+    },
+    {
+      "path": "benchlog/benchlog.c2",
+      "why": "historical benchmark data"
+    },
+    {
+      "path": "benchlog/benchlog.mini",
+      "why": "historical benchmark data"
+    },
+    {
+      "path": "benchlog/benchlog.r70",
+      "why": "historical benchmark data"
+    },
+    {
+      "path": "benchlog/benchlog.wreck",
+      "why": "historical benchmark data"
+    },
+    {
+      "path": "ucs2.diff",
+      "why": "historical archived patch"
+    }
+  ],
+  "units": [
+    {
+      "name": "re2",
+      "kind": "bazel-module",
+      "root": ".",
+      "manifest": "MODULE.bazel",
+      "source_roots": [
+        "re2",
+        "util"
+      ],
+      "depends_on": [],
+      "config": {
+        "type": "cc_library + 20 cc_test + regexp_benchmark",
+        "version": "2026-12-08",
+        "cxx_standard": "17",
+        "build_file": "BUILD.bazel",
+        "workspace_files": [
+          "WORKSPACE.bazel",
+          "WORKSPACE.bzlmod"
+        ]
+      }
+    },
+    {
+      "name": "RE2",
+      "kind": "cmake-project",
+      "root": ".",
+      "manifest": "CMakeLists.txt",
+      "source_roots": [
+        "re2",
+        "util"
+      ],
+      "depends_on": [],
+      "config": {
+        "type": "library + optional testing/benchmark targets",
+        "soname": "11",
+        "cxx_standard": "17",
+        "options": [
+          "BUILD_SHARED_LIBS",
+          "RE2_USE_ICU",
+          "USEPCRE",
+          "RE2_BUILD_FRAMEWORK",
+          "RE2_TEST",
+          "RE2_BENCHMARK",
+          "RE2_BUILD_TESTING",
+          "RE2_INSTALL"
+        ]
+      }
+    },
+    {
+      "name": "libre2",
+      "kind": "make-project",
+      "root": ".",
+      "manifest": "Makefile",
+      "source_roots": [
+        "re2",
+        "util"
+      ],
+      "depends_on": [],
+      "config": {
+        "type": "static + shared libraries, tests, benchmark, fuzzer",
+        "soname": "11",
+        "cxx_standard": "17",
+        "targets": [
+          "all",
+          "static",
+          "shared",
+          "test",
+          "debug-test",
+          "static-test",
+          "shared-test",
+          "debug-bigtest",
+          "static-bigtest",
+          "shared-bigtest",
+          "benchmark",
+          "fuzz",
+          "install",
+          "testinstall"
+        ]
+      }
+    },
+    {
+      "name": "google-re2",
+      "kind": "python-package",
+      "root": "python",
+      "manifest": "python/setup.py",
+      "source_roots": [
+        "python"
+      ],
+      "depends_on": [
+        "re2"
+      ],
+      "config": {
+        "type": "pybind11 extension + Python drop-in re wrapper",
+        "version": "1.1.20261208",
+        "python_requires": "~=3.11",
+        "bazel_manifest": "python/BUILD.bazel",
+        "targets": [
+          "_re2",
+          "re2",
+          "re2_test"
+        ]
+      }
+    },
+    {
+      "name": "re2-dev",
+      "kind": "npm-package",
+      "root": "app",
+      "manifest": "app/package.json",
+      "source_roots": [
+        "app"
+      ],
+      "depends_on": [
+        "re2"
+      ],
+      "config": {
+        "type": "Lit + TypeScript + Rollup + Emscripten WebAssembly web app",
+        "bazel_manifest": "app/BUILD.bazel",
+        "targets": [
+          "_re2.js"
+        ],
+        "build_script": "app/build.sh"
+      }
+    }
+  ],
+  "workspace": {
+    "tool": "bazel",
+    "root": ".",
+    "manifest": "MODULE.bazel",
+    "members": [
+      ".",
+      "python",
+      "app"
+    ]
+  },
+  "toolchains": [
+    {
+      "tool": "c++",
+      "version": "17",
+      "declared_in": "CMakeLists.txt#RE2_CXX_VERSION"
+    },
+    {
+      "tool": "bazel",
+      "version": "7.x, 8.x",
+      "declared_in": ".bcr/presubmit.yml#matrix.bazel"
+    },
+    {
+      "tool": "bazelisk",
+      "version": "1.x",
+      "declared_in": ".github/workflows/ci-bazel.yml#bazelisk-version"
+    },
+    {
+      "tool": "cmake",
+      "version": "3.22",
+      "declared_in": "CMakeLists.txt#cmake_minimum_required"
+    },
+    {
+      "tool": "make",
+      "version": null,
+      "declared_in": "Makefile#all"
+    },
+    {
+      "tool": "pkg-config",
+      "version": null,
+      "declared_in": "Makefile#PKG_CONFIG"
+    },
+    {
+      "tool": "python",
+      "version": "~=3.11 (CI 3.11..3.15)",
+      "declared_in": "python/setup.py#python_requires"
+    },
+    {
+      "tool": "emscripten",
+      "version": "7.0.3",
+      "declared_in": ".github/workflows/pages.yml#jobs.build.container.image"
+    },
+    {
+      "tool": "clang",
+      "version": "20, 21, 22, 23 (CI Linux); AppleClang C++17/C++20",
+      "declared_in": ".github/workflows/ci.yml#jobs.build-clang.strategy.matrix.ver"
+    },
+    {
+      "tool": "gcc",
+      "version": "13, 14, 15, 16 (CI Linux)",
+      "declared_in": ".github/workflows/ci.yml#jobs.build-gcc.strategy.matrix.ver"
+    },
+    {
+      "tool": "msvc",
+      "version": ">= 1920 (Visual Studio 2019)",
+      "declared_in": "CMakeLists.txt#MSVC_VERSION"
+    },
+    {
+      "tool": "nodejs",
+      "version": null,
+      "declared_in": "app/build.sh#npm install"
+    },
+    {
+      "tool": "typescript",
+      "version": "*",
+      "declared_in": "app/package.json#devDependencies.typescript"
+    },
+    {
+      "tool": "rollup",
+      "version": "~2",
+      "declared_in": "app/package.json#devDependencies.rollup"
+    },
+    {
+      "tool": "perl",
+      "version": null,
+      "declared_in": "re2/make_perl_groups.pl#shebang"
+    }
+  ],
+  "dependencies": [
+    {
+      "unit": "re2",
+      "name": "abseil-cpp",
+      "declared": "20250814.1",
+      "resolved": "20250814.1",
+      "scope": "runtime",
+      "declared_in": "MODULE.bazel"
+    },
+    {
+      "unit": "re2",
+      "name": "platforms",
+      "declared": "1.0.0",
+      "resolved": "1.0.0",
+      "scope": "build",
+      "declared_in": "MODULE.bazel"
+    },
+    {
+      "unit": "re2",
+      "name": "apple_support",
+      "declared": "1.24.2",
+      "resolved": "1.24.2",
+      "scope": "build",
+      "declared_in": "MODULE.bazel"
+    },
+    {
+      "unit": "re2",
+      "name": "rules_cc",
+      "declared": "0.2.14",
+      "resolved": "0.2.14",
+      "scope": "build",
+      "declared_in": "MODULE.bazel"
+    },
+    {
+      "unit": "re2",
+      "name": "rules_python",
+      "declared": "1.7.0",
+      "resolved": "1.7.0",
+      "scope": "build",
+      "declared_in": "MODULE.bazel"
+    },
+    {
+      "unit": "re2",
+      "name": "pybind11_bazel",
+      "declared": "3.0.0",
+      "resolved": "3.0.0",
+      "scope": "build",
+      "declared_in": "MODULE.bazel"
+    },
+    {
+      "unit": "re2",
+      "name": "googletest",
+      "declared": "1.17.0.bcr.2",
+      "resolved": "1.17.0.bcr.2",
+      "scope": "test",
+      "declared_in": "MODULE.bazel"
+    },
+    {
+      "unit": "re2",
+      "name": "google_benchmark",
+      "declared": "1.9.4",
+      "resolved": "1.9.4",
+      "scope": "dev",
+      "declared_in": "MODULE.bazel"
+    },
+    {
+      "unit": "re2",
+      "name": "abseil-py",
+      "declared": "2.1.0",
+      "resolved": "2.1.0",
+      "scope": "test",
+      "declared_in": "MODULE.bazel"
+    },
+    {
+      "unit": "RE2",
+      "name": "ICU (icu-uc)",
+      "declared": null,
+      "resolved": null,
+      "scope": "optional",
+      "declared_in": "CMakeLists.txt"
+    },
+    {
+      "unit": "RE2",
+      "name": "PCRE (pcre)",
+      "declared": null,
+      "resolved": null,
+      "scope": "optional",
+      "declared_in": "CMakeLists.txt"
+    },
+    {
+      "unit": "google-re2",
+      "name": "pybind11",
+      "declared": null,
+      "resolved": null,
+      "scope": "build",
+      "declared_in": "python/setup.py"
+    },
+    {
+      "unit": "google-re2",
+      "name": "absl-py",
+      "declared": null,
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "python/re2_test.py"
+    },
+    {
+      "unit": "re2-dev",
+      "name": "lit",
+      "declared": "*",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "app/package.json"
+    },
+    {
+      "unit": "re2-dev",
+      "name": "rollup",
+      "declared": "~2",
+      "resolved": null,
+      "scope": "dev",
+      "declared_in": "app/package.json"
+    },
+    {
+      "unit": "re2-dev",
+      "name": "typescript",
+      "declared": "*",
+      "resolved": null,
+      "scope": "dev",
+      "declared_in": "app/package.json"
+    }
+  ],
+  "frameworks": [
+    {
+      "name": "GoogleTest",
+      "unit": "re2",
+      "evidence": "BUILD.bazel#L140"
+    },
+    {
+      "name": "Google Benchmark",
+      "unit": "re2",
+      "evidence": "BUILD.bazel#L427"
+    },
+    {
+      "name": "pybind11",
+      "unit": "google-re2",
+      "evidence": "python/_re2.cc#L17"
+    },
+    {
+      "name": "absltest",
+      "unit": "google-re2",
+      "evidence": "python/re2_test.py#L10"
+    },
+    {
+      "name": "Lit",
+      "unit": "re2-dev",
+      "evidence": "app/app.ts#L5"
+    },
+    {
+      "name": "Emscripten Embind",
+      "unit": "re2-dev",
+      "evidence": "app/_re2.cc#L8"
+    }
+  ],
+  "services": [],
+  "needs": {
+    "container": true,
+    "reason": "configuring and building C++17 targets with Bazel Bzlmod, CMake, or GNU Make, building the pybind11 Python extension, and compiling the Emscripten/Wasm Lit web app all run project build code; Daodan runs builds only in a container"
+  },
+  "traps": [
+    "three parallel root build systems describe the same C++17 library (MODULE.bazel + BUILD.bazel + WORKSPACE.bazel/WORKSPACE.bzlmod, CMakeLists.txt, and Makefile), with version drift across manifests: MODULE.bazel:9 declares version '2026-12-08', python/setup.py:132 declares '1.1.20261208', and CMakeLists.txt:43 / Makefile:95 declare SONAME 11 (11.0.0)",
+    "python/setup.py behaves completely differently in GitHub Actions vs locally: when GITHUB_ACTIONS is set in os.environ (python/setup.py:48), BuildExt invokes bazel build --extra_toolchains=//python/toolchains:all --compilation_mode=opt -- :all and copies ../bazel-bin/python/_re2.so, whereas locally it delegates to setuptools build_ext linking system -lre2 and pybind11; it also dynamically creates and deletes a temporary python/re2/ package directory around setuptools.setup() unless PKG-INFO exists",
+    "python/toolchains/BUILD.bazel is NOT committed in the repository: python/toolchains/generate.py must be executed first to copy host Python headers/libs and emit python/toolchains/BUILD.bazel before any Bazel command passing --extra_toolchains=//python/toolchains:all (.github/bazel.sh:12, python/setup.py:69) can succeed",
+    "app/ is a hybrid Bazel + npm/Rollup/TypeScript + Emscripten Embind web app whose package.json has no name, version, or scripts fields, no lockfile, and wildcard '*' dependency ranges (lit, typescript, Rollup plugins); app/BUILD.bazel marks cc_binary _re2.js as testonly = 1 so it can link //:testing (which exposes private headers re2/prog.h and re2/regexp.h) and omits a load('@rules_cc//cc:cc_binary.bzl', 'cc_binary') statement despite Bzlmod",
+    "app/build.sh copies app/_re2.js, app.ts, index.html, _re2.d.ts, package.json, rollup.config.js, and tsconfig.json into a temporary directory, runs npm install, npx tsc, and npx rollup -c rollup.config.js -d deploy, and writes a redirect index.html to app/deploy/index.html while placing the bundled app under app/deploy/app/; no dev server or automated test suite exists for app/",
+    "RE2_USE_ICU (re2/parse.cc:38, CMakeLists.txt:16, Makefile:32 commented out) and USEPCRE (util/pcre.cc:41, CMakeLists.txt:19, Makefile:44 commented out) are compile-time feature macros disabled by default; Makefile tests and benchmarks depend on pkg-config locating absl_*, gtest, gtest_main, and benchmark",
+    "re2/fuzzing/re2_fuzzer.cc is wired only into Makefile (target fuzz -> obj/test/re2_fuzzer at Makefile:272, 326), not BUILD.bazel or CMakeLists.txt, and requires libFuzzer headers (<fuzzer/FuzzedDataProvider.h>) and link flags via CXXFLAGS/LDFLAGS",
+    "checked-in generated tables re2/perl_groups.cc, re2/unicode_casefold.cc, and re2/unicode_groups.cc are only regenerated by Makefile when REBUILD_TABLES=1 (uncommented or passed to make), which fetches Unicode 15.1.0 UCD files over HTTPS from https://www.unicode.org/Public/15.1.0/ucd via re2/unicode.py:16",
+    "doc/mksyntaxgo, doc/mksyntaxhtml, and doc/mksyntaxwiki invoke the Plan 9 sam editor (`sam -d`) and doc/mksyntaxgo writes into $GOROOT/src/regexp/syntax/doc.go; benchlog/mktable invokes jgraph and gs (Ghostscript) and benchlog/benchplot.py invokes gnuplot",
+    "python/LICENSE is a relative symlink/path stub pointing to ../LICENSE, and ci-bazel.yml:34 plus python/setup.py:114-127 contain TODO comments for mypy/pyi typing stubs (mypy is installed by CI in ci-bazel.yml:29 and python.yml:59 but never executed)"
+  ],
+  "cases": [
+    "shared-root",
+    "targets-as-units",
+    "nested-module",
+    "file-in-several-units",
+    "build-variants",
+    "version-matrix",
+    "no-lockfile",
+    "codegen",
+    "cross-language-ffi",
+    "wasm-web-app",
+    "needs-build",
+    "dot-folder-facts"
+  ]
+}

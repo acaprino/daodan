@@ -6,6 +6,9 @@ share; each card keeps only its tool's differences. Every one of them runs proje
 build definition), so each runs only in Daodan's container
 ([ADR](../../../adr/2026-12-11-run-project-code-only-in-daodans-container.md)).
 
+The problems met with these tools, the rule that holds today and the tests to run when one changes are in the
+[tool playbook](../../tool-playbook.md#jvm).
+
 ## Recognition
 
 Step 3 (`recognize_stack`) names the build tools of the stack. `daodan/data/build-tools.json` maps a stack id to the
@@ -25,7 +28,7 @@ when the stack found its tool; a source it does not name runs on every project t
   `.tool-versions`, `mise.toml`, `.mise.toml`, the daemon properties; `jvm_build`).
 - **A declared JDK is installed by mise.** The preparation installs the chosen JDK with mise, by vendor and version
   (`JDK_VENDORS`, `mise_version`); see the
-  [ADR](../../../adr/2026-12-12-install-the-most-specific-declared-toolchain-version-with-mise.md). A range, or a vendor mise does not
+  [ADR](../../../adr/2026-12-23-resolve-project-toolchains-and-use-the-latest-stable-by-default.md). A range, or a vendor mise does not
   carry, is a `toolchain_unavailable` gap and the build runs on the image's JDK.
 - **Other Gradle toolchains.** Each other JDK a Gradle script asks for (major 8 or above) is installed the same way.
   Gradle finds its toolchains among the image's JDK and the installed ones and downloads none: the scripts write
@@ -37,13 +40,13 @@ when the stack found its tool; a source it does not name runs on every project t
 ## Official distributions and wrappers
 
 Gradle and Maven come only from verified official distributions
-([ADR](../../../adr/2026-12-11-take-gradle-and-maven-only-from-verified-official-distributions.md)).
+([ADR](../../../adr/2026-12-23-verify-gradle-and-maven-wrappers-and-resolve-unwrapped-builds.md)).
 
-- Step 4 always runs the pinned versions (`TOOLS` in `daodan/core/container_runner.py`).
+- Step 4 uses detected declarations or the latest stable release.
 - Steps 5 and 7 follow the wrapper (`wanted`, `builders` in `daodan/core/preparation/jvm.py`): the `distributionUrl`
   of `gradle/wrapper/gradle-wrapper.properties` or `.mvn/wrapper/maven-wrapper.properties`, read with the properties
-  grammar as `java.util.Properties` reads it; without a wrapper, the pinned version. A wrapper whose
-  `distributionUrl` the grammar does not read is a gap, never the pinned version.
+  grammar as `java.util.Properties` reads it; without a wrapper, use the project request or latest stable release. A wrapper whose
+  `distributionUrl` the grammar does not read is a gap.
 - A Gradle URL must be `https://services.gradle.org/distributions/gradle-<version>-(bin|all).zip`; a Maven URL must be
   `apache-maven-<version>-bin.zip` on `repo.maven.apache.org` or `repo1.maven.org`. Any other site raises a gap and
   nothing is fetched from it.
@@ -58,8 +61,8 @@ sbt, Ant and the Clojure CLI are pinned archives with a SHA-256 each (`ARCHIVE` 
 ## Step 4: the model
 
 Each tool has a model source in `daodan/core/premap/` that asks the tool itself (see its card). All run through
-`daodan/core/container_runner.py`: the tool's setup first, then each command wrapped with `UNPACK_JDK` and
-`JAVA_PROXY`, with a time limit of 1,800 s.
+`daodan/core/container_runner.py`: the tool's setup first, then each command with `-Duser.home=$HOME` added to
+`JAVA_TOOL_OPTIONS` (`JAVA_USER_HOME`), with a time limit of 1,800 s.
 
 `premap/jvm_files.py` (source `jvm-files`) reads, without running anything, what the files of a Gradle or Maven
 build declare: the wrapper and its version, the Java levels and the `kotlin-maven-plugin` version of a pom, the JDK of
@@ -78,20 +81,22 @@ catalog, a helper such as `kotlin("test")`) is one `manifest_partial` gap per sc
 Gradle's model states only the platforms among a project's dependencies. An interpolated version is read as no
 version.
 
-## Restore and proxy
+## Restore and network
 
-- `JAVA_PROXY` (`preparation/base.py`) turns the run's `HTTPS_PROXY` into the JVM's proxy properties in
-  `JAVA_TOOL_OPTIONS` and into `~/.m2/settings.xml`.
+- The JVM gets no proxy property and Maven no proxy in its settings: a Java tool reaches the run's proxy like any
+  program, with nothing set ([Container and egress](../../../architecture/services/container-and-egress.md#forwarding-rules)).
+- `JAVA_USER_HOME` (`preparation/base.py`) adds `-Duser.home=$HOME` to `JAVA_TOOL_OPTIONS`. The JVM takes `user.home`
+  from the password database, where the run's user has no entry, so without it Maven's repository and Gradle's home
+  would not follow `HOME`.
 - `RESTORES` in `preparation/jvm.py` holds the restore commands of Gradle, Maven and the Clojure CLI. The sbt and
   Clojure specialists build the restore line of a module themselves (`restores`). Ant has no restore.
 - Registries opened without asking: `READ_ONLY` (`repo1.maven.org`, `repo.maven.apache.org`, `dl.google.com`,
   `maven.google.com`, `jcenter.bintray.com`), plus Gradle's plugin portal for a Gradle build. A host beyond the
   registries passes `egress.preflight`: one nobody decided stops the run until the person answers
   ([ADR](../../../adr/2026-11-27-open-only-package-registries-and-toolchain-hosts-without-asking.md)).
-- Both phases of a run are behind the same proxy. In step 5 and in the observed tests of step 7 the execution does
-  not set the JVM's proxy properties, and the test commands carry the tool's offline option (Gradle's `--offline`,
-  Maven's `-o`): it reads the caches the preparation filled. A command of the step 7 runner (`jvm_started`) sets
-  the proxy properties again.
+- Both phases of a run are behind the same proxy. In the observed tests of step 7 the test commands of Gradle and
+  Maven carry the tool's offline option (`--offline`, `-o`): the execution reads the caches the preparation filled.
+  A command of the step 7 runner (`jvm_started`) carries no offline option.
 
 ## Step 5: analyzers
 
@@ -131,9 +136,9 @@ recorder is a Java agent (`daodan/core/dynamic/jvm_record/`), built in the prepa
 - Counts come from the JUnit XML reports the run wrote (`TEST-*.xml`).
 
 **Builds and starts.** `daodan/core/dynamic/runner.py` runs a module's build, start and declared tests. A Gradle or
-Maven command is wrapped by `jvm_started` (the chosen JDK, the proxy, `-Dorg.gradle.daemon=false`); sbt and Clojure
-commands get their specialist's environment line (`ENV`). Ant has none: its setup links `ant` into the tools' `bin`
-folder.
+Maven command is wrapped by `jvm_started` (the chosen JDK, the build tools on `PATH`, `-Dorg.gradle.daemon=false`);
+sbt and Clojure commands get their specialist's environment line (`ENV`). Ant has none: its setup links `ant` into
+the tools' `bin` folder.
 
 ## Shared gaps
 

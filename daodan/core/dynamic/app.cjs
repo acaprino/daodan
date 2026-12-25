@@ -14,6 +14,7 @@ const fs = require('node:fs');
 const http = require('node:http');
 const https = require('node:https');
 const net = require('node:net');
+const { signals } = require('node:os').constants;
 const path = require('node:path');
 const { execFile, spawn } = require('node:child_process');
 
@@ -89,7 +90,8 @@ async function readWindow(limit, ask = askReader) {
   const bus = await ask([String(limit)], limit, WINDOW_READERS.atspi);
   const has = Array.isArray(bus.controls);
   if (answered && !(has && bus.controls.length)) return tk;
-  return tk.failed && has ? { ...bus, tk_failed: String(tk.failed).slice(0, 400) } : bus;
+  // The host shortens it after its mask: here it only stays under the half of what `WINDOW_READING` accepts.
+  return tk.failed && has ? { ...bus, tk_failed: String(tk.failed).slice(0, 1024) } : bus;
 }
 
 // Keep the app's calls between two marks. Even an uncertain dispatch closes the interval.
@@ -104,12 +106,17 @@ async function interval(recorder, dispatch, entry, gaps) {
   finally { closing = await recorder?.mark(); }
   const complete = mark => mark?.ok === true && !mark.unanswered && Array.isArray(mark.sites);
   const recorded = complete(opening) && complete(closing);
-  if (hit && recorded && closing.sites.length) {
-    entry.server_sites = closing.sites;
-    if (closing.node) entry.server_node = closing.node;
-    if (closing.python) entry.server_python = closing.python;
-  } else if (hit && recorded && gaps) {
-    entry.server_sites = [];
+  if (hit && recorded) {
+    if (Array.isArray(closing.protocol_events) && closing.protocol_events.length) {
+      entry.server_protocol = closing.protocol_events;
+    }
+    if (closing.sites.length) {
+      entry.server_sites = closing.sites;
+      if (closing.node) entry.server_node = closing.node;
+      if (closing.python) entry.server_python = closing.python;
+    } else if (gaps) {
+      entry.server_sites = [];
+    }
   } else if (hit && gaps) {
     gaps.push({ kind: 'call_tree_not_recorded',
       detail: 'No complete interval with recorded calls for the guided press of "' + entry.name + '".' });
@@ -120,21 +127,39 @@ async function interval(recorder, dispatch, entry, gaps) {
 // Presses the controls of a reading, in the tree's order, each between two marks of the recorder: the calls of the
 // interval are what the press ran (`server_sites`, as a page's press has them). The result is one page of an
 // exploration (`app.EXPLORATION`), `window:/`, so the host places it as it places a page's.
-// shortcut for the batch: one start and one reading. A press that ends the app leaves the controls after it unpressed, and what a
-// press reveals (a dialog, a second window) is not read again; restart and read again when a measure asks for it.
+// The batch has one reading. Stop using it as soon as the original window is no longer the sole visible target.
+const LOST_WINDOW = {
+  multiple_windows: 'more than one window is visible',
+  window_unavailable: 'the current window could not be verified',
+  window_changed: 'a different window is visible',
+};
 async function pressWindow(reading, recorder, app, title, ask = askReader, guide, windowId) {
   const controls = [], seen = new Map(), hit = new Set(), gaps = [], started = Date.now();
-  let presses = 0, closedBy = null, silent = 0;
+  let presses = 0, closedBy = null, silent = 0, lost = null;
   async function press(control, proof, dispatch) {
     if (!dispatch && !WINDOW_ROLES.has(control.role)) return false;
     const key = `${control.role}\0${control.name}`, occurrence = guide && !dispatch ? 0 : seen.get(key) || 0;
     seen.set(key, occurrence + 1);
     const entry = { role: control.role, name: control.name, occurrence, state: 'failed' };
     controls.push(entry);
+    if (!dispatch && control.states && (control.states.enabled === 'no' || control.states.showing === 'no')) {
+      Object.assign(entry, { state: 'skipped', reason: 'not_operable', delivery: 'not_delivered' });
+      return false;
+    }
     if (app.ended) { Object.assign(entry, { state: 'skipped', reason: 'app_closed' }); return false; }
     const spent = presses >= WINDOW_LIMITS.presses;
     if (spent || (Date.now() - started) / 1000 > WINDOW_LIMITS.seconds) {
       hit.add(spent ? 'presses' : 'seconds'); Object.assign(entry, { state: 'skipped', reason: 'cap' }); return false;
+    }
+    if (!guide && presses && !lost) {
+      const current = windowId && await ask(['--current'], 1, 'window_probe.py');
+      if (current?.multiple) lost = 'multiple_windows';
+      else if (!current?.id) lost = 'window_unavailable';
+      else if (current.id !== windowId) lost = 'window_changed';
+    }
+    if (lost) {
+      Object.assign(entry, { state: 'skipped', reason: lost, delivery: 'not_delivered' });
+      return false;
     }
     presses += 1;
     const reader = WINDOW_READERS[reading.by] || WINDOW_READERS.atspi;
@@ -148,7 +173,9 @@ async function pressWindow(reading, recorder, app, title, ask = askReader, guide
       const said = await ask(['press', JSON.stringify({ path: control.path, role: control.role, name: control.name })], 10, reader);
       entry.delivery = DELIVERIES.has(said.delivery) ? said.delivery : said.pressed === true ? 'delivered' : 'uncertain';
       if (said.pressed !== true) {
-        Object.assign(entry, { state: 'failed', reason: String(said.reason || said.failed || 'no answer').slice(0, 320) });
+        if (guide && entry.delivery === 'not_delivered') proof.refused?.();
+        // whole: the host shortens it after its mask (`app._exploration`); the bound is above any message
+        Object.assign(entry, { state: 'failed', reason: String(said.reason || said.failed || 'no answer').slice(0, 20000) });
         return false;
       }
       if (EFFECTS[said.ended]) entry.effect = EFFECTS[said.ended];
@@ -182,6 +209,11 @@ async function pressWindow(reading, recorder, app, title, ask = askReader, guide
     for (const control of reading.controls) await press(control);
   }
   const count = state => controls.filter(c => c.state === state).length;
+  if (lost) {
+    const skipped = controls.filter(c => c.state === 'skipped' && c.reason === lost).length;
+    gaps.push({ kind: 'window_not_explored', controls: skipped,
+      detail: `Pressed ${count('pressed')} of ${controls.length} eligible controls. Skipped ${skipped} because ${LOST_WINDOW[lost]}.` });
+  }
   const unpressed = controls.filter(c => c.reason === 'app_closed').length;
   if (closedBy && unpressed) gaps.push({ kind: 'window_not_explored', controls: unpressed,
     detail: `the press of "${closedBy.name}" (${closedBy.role}) ended the app: the ${unpressed} controls after it were not pressed` });
@@ -205,7 +237,7 @@ function appEnv() {
 function startApp(cwd, command, more = {}) {
   const extra = { ...appEnv(), ...more };
   const env = { ...process.env, FORCE_COLOR: '0', NO_COLOR: '1', CI: '1', BROWSER: 'none', ...extra };
-  for (const key of ['DAODAN_SERVE', 'DAODAN_SERVE_SECONDS']) delete env[key]; // the driver's, never the app's
+  for (const key of ['DAODAN_SERVE', 'DAODAN_SERVE_SECONDS', 'DAODAN_LOGIN_USER', 'DAODAN_LOGIN_PASSWORD']) delete env[key]; // the driver's
   for (const [key, sep] of [['NODE_OPTIONS', ' '], ['PYTHONPATH', path.delimiter]]) {
     if (extra[key] && process.env[key]) env[key] = `${extra[key]}${sep}${process.env[key]}`;
   }
@@ -214,7 +246,11 @@ function startApp(cwd, command, more = {}) {
   const line = env.DYN_INTERVAL_DIR ? `trap '' USR2\n${command}` : command;
   const child = spawn('sh', ['-c', line], { cwd, env, detached: true, stdio: ['ignore', 'pipe', 'pipe'] });
   const app = { child, text: '', ended: null };
-  for (const stream of [child.stdout, child.stderr]) stream.on('data', chunk => { app.text += chunk; });
+  const LOG_CAP = 512 * 1024;
+  for (const stream of [child.stdout, child.stderr]) stream.on('data', chunk => {
+    app.text += chunk;
+    if (app.text.length > LOG_CAP) app.text = `${app.text.slice(0, 65536)}\n...\n${app.text.slice(-262144)}`;
+  });
   child.on('exit', (code, signal) => { app.ended = { code, signal }; });
   child.on('error', error => { app.text += `${error.message}\n`; app.ended = { code: null, signal: null }; });
   return app;
@@ -230,32 +266,42 @@ function canConnect(port) { // `localhost` may be IPv4 or IPv6: either answers
   return Promise.all([one('127.0.0.1'), one('::1')]).then(found => found.some(Boolean));
 }
 
-function httpReady(address) {
+// RFC 9110 15.6.3–5: a gateway may answer while its backend is still starting.
+function serving(probe) {
+  return probe && ![502, 503, 504].includes(probe.status);
+}
+
+function httpProbe(address) {
   const parsed = new URL(address);
   const client = parsed.protocol === 'https:' ? https : http;
   const hosts = parsed.hostname === 'localhost' ? ['127.0.0.1', '::1'] : [parsed.hostname.replace(/^\[|\]$/g, '')];
   return Promise.all(hosts.map(hostname => new Promise(resolve => {
     const request = client.get({ hostname, port: parsed.port, path: parsed.pathname, timeout: 500 }, response => {
       response.destroy();
-      // Any answer is a process that serves HTTP, a 500 from a backend out of reach included; 502, 503 and 504 say the
-      // answering server has nothing behind it yet (RFC 9110, 15.6.3 to 15.6.5).
-      resolve(![502, 503, 504].includes(response.statusCode));
+      resolve({ status: response.statusCode, path: parsed.pathname });
     });
     request.on('timeout', () => request.destroy());
     request.on('error', () => resolve(false));
-  }))).then(results => results.some(Boolean));
+  }))).then(results => results.find(serving) || results.find(Boolean));
+}
+
+function printedAddresses(text) {
+  const clean = text.replace(COLOR, '');
+  const found = [];
+  for (const match of clean.matchAll(new RegExp(PRINTED.source, 'gi'))) {
+    try { found.push({ url: new URL(match[0]), text: match[0] }); } catch (error) { /* ignore malformed */ }
+  }
+  return found;
 }
 
 function printedAddress(text) {
-  const found = PRINTED.exec(text.replace(COLOR, ''));
-  if (!found) return null;
-  try { return { url: new URL(found[0]), text: found[0] }; } catch (error) { return null; }
+  return printedAddresses(text)[0] || null;
 }
 
 // procfs identifies LISTEN sockets by inode. A port in a log or a declaration
 // selects among the group's listeners. It never grants access to a neighbour.
-function listenerPort(pid, selected = null) {
-  if (!pid) return null;
+function listenerPorts(pid, selected = null) {
+  if (!pid) return [];
   const owned = new Set();
   for (const member of members(pid, entry => entry)) {
     const dir = `/proc/${member}/fd`;
@@ -274,68 +320,104 @@ function listenerPort(pid, selected = null) {
       if (fields[3] !== '0A') continue;
       const [address, port] = fields[1].split(':');
       if (!['00000000', '0100007F', '00000000000000000000000000000000',
-            '00000000000000000000000001000000'].includes(address)) continue;
+            '00000000000000000000000001000000', '0000000000000000FFFF00000100007F',
+            '0000000000000000FFFF000000000000'].includes(address.toUpperCase())) continue;
       const number = parseInt(port, 16);
       if (selected && number !== selected) continue;
       (owned.has(`socket:[${fields[9]}]`) ? ports : other).add(number);
     }
   }
-  const [port] = ports;
-  return ports.size === 1 && !other.has(port) ? port : null;
+  return [...ports].filter(port => !other.has(port)).sort((a, b) => a - b);
+}
+
+function listenerPort(pid, selected = null) {
+  const ports = listenerPorts(pid, selected);
+  return ports.length === 1 ? ports[0] : null;
 }
 
 // Keep the address of the last probe so an unhealthy service remains distinguishable from an unknown port.
 async function waitReady(app, declared, limit, requireHttp = false) {
   const deadline = Date.now() + limit * 1000;
-  let printed = null;
   let lastProbe = null;
   let answered = null;
   while (Date.now() < deadline) {
-    if (app.ended) return { state: 'exited' };
-    if (!declared || requireHttp) printed = printed || printedAddress(app.text);
-    const reportedPort = printed && Number(printed.url.port || (printed.url.protocol === 'https:' ? 443 : 80));
-    const selected = declared || reportedPort;
+    if (app.ended) return { state: 'exited', ...lastProbe };
     // Image starts (--pod) have no process here. Kiri owns their lifecycle.
-    const verifyOwner = requireHttp && app.child !== null;
-    const owned = verifyOwner && listenerPort(app.child?.pid, selected);
+    const verifyOwner = app.child !== null;
+    const allOwned = verifyOwner ? listenerPorts(app.child?.pid, declared) : [];
+    const candidates = (!declared || requireHttp) ? printedAddresses(app.text) : [];
+    const portOf = item => Number(item.url.port || (item.url.protocol === 'https:' ? 443 : 80));
+    const matchedPrinted = verifyOwner ? candidates.find(item => allOwned.includes(portOf(item))) : null;
+    let owned = null;
+    if (verifyOwner) {
+      if (declared) owned = allOwned.includes(declared) ? declared : null;
+      else if (matchedPrinted) owned = portOf(matchedPrinted);
+      else if (allOwned.length === 1) owned = allOwned[0];
+    }
+    // Never let an unowned outbound URL logged by the app (e.g. Eureka or an upstream service) mask the port the
+    // process actually owns; keep unowned printed URLs only when the start owns no listener yet.
+    const fallbackPrinted = (!verifyOwner || (declared ? !owned : !allOwned.length))
+      ? candidates[candidates.length - 1] || null : null;
+    const printed = matchedPrinted || fallbackPrinted;
+    const reportedPort = printed && portOf(printed);
+    const selected = declared || (matchedPrinted || !allOwned.length ? reportedPort : null);
     const port = selected || owned;
     if (port) {
       const address = reportedPort === port ? printed.text : `http://localhost:${port}/`;
       lastProbe = { address, port, ...(!selected ? { port_source: 'process' } : {}) };
       if (verifyOwner && owned !== port) lastProbe.unverified_listener = true;
-      else if (await (requireHttp ? httpReady(address) : canConnect(port))) {
-        if (app.ended) return { state: 'exited' };
-        if (verifyOwner && listenerPort(app.child.pid, port) !== port) lastProbe.unverified_listener = true;
-        else {
-          if (!requireHttp || answered === address) return { state: 'ready', ...lastProbe };
-          answered = address;
-          await sleep(HTTP_CONFIRM_MS);
-          continue;
+      else {
+        const probe = requireHttp && await httpProbe(address);
+        if (probe) lastProbe.probe = probe;
+        if (requireHttp ? serving(probe) : await canConnect(port)) {
+          if (app.ended) return { state: 'exited', ...lastProbe };
+          if (verifyOwner && !listenerPorts(app.child.pid, port).includes(port)) lastProbe.unverified_listener = true;
+          else {
+            if (!requireHttp || answered === address) return { state: 'ready', ...lastProbe };
+            answered = address;
+            await sleep(HTTP_CONFIRM_MS);
+            continue;
+          }
         }
       }
     }
     answered = null;
     await sleep(200);
   }
-  if (app.ended) return { state: 'exited' };
+  if (app.ended) return { state: 'exited', ...lastProbe };
   return lastProbe ? { state: 'not_ready', ...lastProbe } : { state: 'no_address' };
 }
 
-// The live members of the app's session, from /proc (Linux, the container's; no `ps` to depend on): a zombie is gone,
-// not alive. The start is `detached`, so its shell leads a session of its own (setsid). A process may leave the shell's
-// group (pnpm 12 gives a script one when it has no terminal: `process_group(0)` in its executor's process_tracker.rs)
-// but not the session, short of a setsid of its own. `pid (name) state ppid pgrp session ...`: the name may hold spaces
-// and parentheses, so read after its last `)`.
+// The live members of the app's start, from /proc (Linux, the container's; no `ps` to depend on): a zombie is gone,
+// not alive. The start is `detached`, so its shell leads a session of its own (setsid). A process may leave the
+// shell's group (pnpm 12 gives a script one when it has no terminal: `process_group(0)` in process_tracker.rs) or start
+// a session of its own (`setsid` / Node `detached: true`): taking the closure over both `session` and `ppid` keeps
+// every live descendant and session member inside the start without ever reaching an unrelated neighbour.
+// `pid (name) state ppid pgrp session ...`: the name may hold spaces and parentheses, so read after its last `)`.
 function members(pid, about = entry => `${entry} ${fs.readFileSync(`/proc/${entry}/cmdline`, 'utf8').split('\0').join(' ').trim()}`) {
-  const found = [];
+  const root = String(pid);
+  const procs = [];
   for (const entry of fs.readdirSync('/proc')) {
     if (!/^\d+$/.test(entry)) continue; // a process folder's name: not a source text
     try {
       const stat = fs.readFileSync(`/proc/${entry}/stat`, 'utf8');
-      const [state, , , session] = stat.slice(stat.lastIndexOf(')') + 2).split(' ');
-      if (session !== String(pid) || state === 'Z') continue;
-      found.push(about(entry, stat));
+      const [state, ppid, , session] = stat.slice(stat.lastIndexOf(')') + 2).split(' ');
+      if (state === 'Z') continue;
+      procs.push({ entry, stat, ppid, session });
     } catch (error) { /* it ended while we looked */ }
+  }
+  const owned = new Set([root]);
+  for (let grew = true; grew;) {
+    grew = false;
+    for (const proc of procs) {
+      if (owned.has(proc.entry)) continue;
+      if (owned.has(proc.session) || owned.has(proc.ppid)) { owned.add(proc.entry); grew = true; }
+    }
+  }
+  const found = [];
+  for (const proc of procs) {
+    if (!owned.has(proc.entry)) continue;
+    try { found.push(about(proc.entry, proc.stat)); } catch (error) { /* it ended while we looked */ }
   }
   return found;
 }
@@ -364,7 +446,8 @@ async function stopApp(app, port) {
     if (members(pid).length) {
       stopped = 'kill';
       signal(pid, 'SIGKILL');
-      await sleep(1000);
+      const killUntil = Date.now() + 1000;
+      while (members(pid).length && Date.now() < killUntil) await sleep(50);
     }
   }
   const left = members(pid);
@@ -385,7 +468,17 @@ function failureDetail(text) {
   return error && !end.includes(error.trim()) ? `${error.trim()} | ${end}` : end;
 }
 
-// Signals the app's processes (SIGUSR2) before and after each press so its recorder writes that interval's sites
+// An exec can keep a PID and its ready file while dropping the handler. On Linux, SigCgt
+// reports caught signals, with signal 1 in the lowest bit. Never signal on missing evidence.
+function catchesMark(pid) {
+  const status = fs.readFileSync(`/proc/${pid}/status`, 'utf8');
+  const field = status.split('\n').find(line => line.startsWith('SigCgt:'));
+  if (!field) return false;
+  const caught = BigInt('0x' + field.slice('SigCgt:'.length).trim());
+  return (caught & (1n << BigInt(signals.SIGUSR2 - 1))) !== 0n;
+}
+
+// Signals the app's registered recorders (SIGUSR2) before and after each press so its recorder writes that interval's sites
 // to a numbered file (`interval-<seq>-<pid>*.json`). A recorder that fails to answer leaves `call_tree_not_recorded`;
 // a recorded process that does not answer while another does is counted (`unanswered`).
 function makeRecorder(running, dir) {
@@ -411,7 +504,7 @@ function makeRecorder(running, dir) {
     return files.sort();
   };
   const mergeSites = files => {
-    const merged = new Map();
+    const merged = new Map(), protocol = new Map();
     let nodeVersion = null, pythonVersion = null;
     for (const file of files) {
       let data;
@@ -425,9 +518,13 @@ function makeRecorder(running, dir) {
         if (!entry) { entry = { ...site, role, callees: new Map() }; merged.set(key, entry); }
         for (const callee of site.callees || []) entry.callees.set(JSON.stringify(callee), callee);
       }
+      for (const ev of data.protocol_events || []) {
+        if (ev && typeof ev === 'object') protocol.set(JSON.stringify(ev), ev);
+      }
     }
     return {
       sites: [...merged.values()].map(entry => ({ ...entry, callees: [...entry.callees.values()] })),
+      ...(protocol.size ? { protocol_events: [...protocol.values()] } : {}),
       ...(nodeVersion ? { node: nodeVersion } : {}),
       ...(pythonVersion ? { python: pythonVersion } : {}),
     };
@@ -442,28 +539,25 @@ function makeRecorder(running, dir) {
         fs.renameSync(path.join(dir, 'seq.tmp'), path.join(dir, 'seq'));
       } catch (error) { missed += 1; return { ok: false, sites: [] }; }
       const expected = [...new Set(liveReady())];
-      if (expected.length) {
-        // Signal only the live recorded PIDs of the session so intermediate shells (`sh -c vite`) are never killed.
-        let sent = 0;
-        for (const target of expected) {
-          try { process.kill(Number(target), 'SIGUSR2'); sent += 1; } catch (error) { /* ended */ }
-        }
-        if (!sent) { missed += 1; return { ok: false, sites: [] }; }
-      } else {
-        if (!signal(pid, 'SIGUSR2')) { missed += 1; return { ok: false, sites: [] }; }
+      // SIGUSR2 terminates an uninstrumented server. Never broadcast to the process group.
+      let sent = 0;
+      for (const target of expected) {
+        try {
+          if (!catchesMark(target)) continue;
+          process.kill(Number(target), 'SIGUSR2');
+          sent += 1;
+        } catch (error) { /* gone or unverifiable */ }
       }
-      // the long `wait` only where a recorder said it was ready; none answers once its processes are gone
-      const until = Date.now() + (expected.length ? (wait || 2000) : 500);
+      if (!sent) { missed += 1; return { ok: false, sites: [] }; }
+      const until = Date.now() + (wait || 2000);
       let files = [], got = new Set();
       for (;;) {
         files = readInterval(id);
         got = new Set(files.map(name => name.slice(`interval-${id}-`.length).split(/[-.]/)[0]));
-        if (expected.length ? expected.every(one => got.has(one)) : files.length > 0) break;
+        if (expected.every(one => got.has(one))) break;
         if (Date.now() >= until || running.ended) break;
-        if (expected.length) {
-          const group = new Set(members(pid, entry => entry));
-          if (!expected.some(one => group.has(one) && !got.has(one))) break;
-        }
+        const group = new Set(members(pid, entry => entry));
+        if (!expected.some(one => group.has(one) && !got.has(one))) break;
         await sleep(25);
       }
       if (!files.length) { missed += 1; return { ok: false, sites: [] }; }
@@ -512,7 +606,7 @@ async function serve(argv) {
         if (!asked) { socket.destroy(); return; }
         turn = turn.then(async () => {
           const said = recorder ? await recorder.mark() : { ok: false, sites: [] };
-          socket.end(`${JSON.stringify({ id: asked[1], ...said, ...(asked[2] && said.ok ? { sites: [] } : {}) })}\n`);
+          socket.end(`${JSON.stringify({ id: asked[1], ...said, ...(asked[2] && said.ok ? { sites: [], protocol_events: [] } : {}) })}\n`);
         }).catch(() => socket.destroy());
       });
     });
@@ -538,41 +632,52 @@ async function run([out, name, cwd, port, limit, command], between, hide = text 
     return;
   }
   const app = external ? { child: null, text: '', ended: null } : startApp(cwd, command);
-  // Behind ZAP's router the app's port is not on this loopback: the launcher checked it through Kiri and gives its address.
-  const given = external && port !== '-' && process.env.DAODAN_READY_ADDRESS;
-  const ready = given ? { state: 'ready', address: given, port: Number(port) }
-    : process.env.DAODAN_READY_WINDOW === '1' ? await waitWindow(app, Number(limit))
-    : await waitReady(app, port === '-' ? null : Number(port), Number(limit), requireHttp);
-  const record = { ...ready, address: ready.address || null, port: ready.port || null };
-  if (ready.state === 'exited') Object.assign(record, { exit: app.ended.code, signal: app.ended.signal });
-  if (ready.state === 'ready' && between) {
-    try { await between(ready, out, name, external ? null : app); } catch (error) { record.between_error = hide(String(error && error.stack || error)); }
-  } else if (ready.state === 'ready' && process.env.DAODAN_READY_WINDOW === '1') {
-    // A window that runs under a recorder: the calls of its start, until it showed (`app._window_recorded`). The
-    // recorder writes them all at once, which takes long for a large start: it has the time the window had.
-    const recorder = makeRecorder(app, appEnv().DYN_INTERVAL_DIR || null);
-    if (recorder) {
-      const asked = Date.now();
-      const marked = await recorder.mark(Number(limit) * 1000);
-      fs.writeFileSync(`${out}/startup-${name}.json`, JSON.stringify(
-        { sites: marked.ok ? marked.sites : [], answered: marked.ok, waited: Math.round((Date.now() - asked) / 1000),
-          unanswered: marked.unanswered || 0 }));
+  const onSignal = sig => {
+    if (app.child && app.child.pid && !app.ended) signal(app.child.pid, 'SIGKILL');
+    process.exit(sig === 'SIGINT' ? 130 : 143);
+  };
+  process.once('SIGTERM', onSignal);
+  process.once('SIGINT', onSignal);
+  try {
+    // Behind ZAP's router the app's port is not on this loopback: the launcher checked it through Kiri and gives its address.
+    const given = external && port !== '-' && process.env.DAODAN_READY_ADDRESS;
+    const ready = given ? { state: 'ready', address: given, port: Number(port) }
+      : process.env.DAODAN_READY_WINDOW === '1' ? await waitWindow(app, Number(limit))
+      : await waitReady(app, port === '-' ? null : Number(port), Number(limit), requireHttp);
+    const record = { ...ready, address: ready.address || null, port: ready.port || null };
+    if (ready.state === 'exited') Object.assign(record, { exit: app.ended.code, signal: app.ended.signal });
+    if (ready.state === 'ready' && between) {
+      try { await between(ready, out, name, external ? null : app); } catch (error) { record.between_error = hide(String(error && error.stack || error)); }
+    } else if (ready.state === 'ready' && process.env.DAODAN_READY_WINDOW === '1') {
+      // A window that runs under a recorder: the calls of its start, until it showed (`app._window_recorded`). The
+      // recorder writes them all at once, which takes long for a large start: it has the time the window had.
+      const recorder = makeRecorder(app, appEnv().DYN_INTERVAL_DIR || null);
+      if (recorder) {
+        const asked = Date.now();
+        const marked = await recorder.mark(Number(limit) * 1000);
+        fs.writeFileSync(`${out}/startup-${name}.json`, JSON.stringify(
+          { sites: marked.ok ? marked.sites : [], answered: marked.ok, waited: Math.round((Date.now() - asked) / 1000),
+            unanswered: marked.unanswered || 0 }));
+      }
+      // After the start's calls, so that the reader's questions are none of them: the controls the window shows.
+      const reading = await readWindow(WINDOW_READ);
+      fs.writeFileSync(`${out}/window-${name}.json`, JSON.stringify(reading));
+      if (recorder && process.env.DAODAN_PRESS_WINDOW === '1' && Array.isArray(reading.controls)
+          && (reading.controls.length || onWindow?.empty)) {
+        fs.writeFileSync(`${out}/explore-${name}.json`, JSON.stringify(
+          await pressWindow(reading, recorder, app, ready.window?.title, askReader, onWindow, ready.window?.id),
+          (key, value) => typeof value === 'string' ? hide(value) : value));
+      }
     }
-    // After the start's calls, so that the reader's questions are none of them: the controls the window shows.
-    const reading = await readWindow(WINDOW_READ);
-    fs.writeFileSync(`${out}/window-${name}.json`, JSON.stringify(reading));
-    if (recorder && process.env.DAODAN_PRESS_WINDOW === '1' && Array.isArray(reading.controls)
-        && (reading.controls.length || onWindow?.empty)) {
-      fs.writeFileSync(`${out}/explore-${name}.json`, JSON.stringify(
-        await pressWindow(reading, recorder, app, ready.window?.title, askReader, onWindow, ready.window?.id),
-        (key, value) => typeof value === 'string' ? hide(value) : value));
-    }
+    record.seconds = Math.round((Date.now() - started) / 1000);
+    Object.assign(record, external ? { stopped: 'external', left: [] } : await stopApp(app, ready.unverified_listener ? null : record.port),
+      ready.state === 'ready' ? {} : { tail: failureDetail(app.text) });
+    fs.writeFileSync(`${out}/app-${name}.log`, hide(app.text));
+    fs.writeFileSync(`${out}/app-${name}.json`, JSON.stringify(record));
+  } finally {
+    process.removeListener('SIGTERM', onSignal);
+    process.removeListener('SIGINT', onSignal);
   }
-  record.seconds = Math.round((Date.now() - started) / 1000);
-  Object.assign(record, external ? { stopped: 'external', left: [] } : await stopApp(app, ready.unverified_listener ? null : record.port),
-    ready.state === 'ready' ? {} : { tail: failureDetail(app.text) });
-  fs.writeFileSync(`${out}/app-${name}.log`, hide(app.text));
-  fs.writeFileSync(`${out}/app-${name}.json`, JSON.stringify(record));
 }
 
 // The app's pipes may outlive its group: the driver ends by itself once it has written its record.

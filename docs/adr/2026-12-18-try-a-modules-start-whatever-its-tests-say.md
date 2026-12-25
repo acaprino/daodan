@@ -10,7 +10,7 @@ test stopped the start, and a module whose start is an image was not started at 
 because the image cannot run it (`module_tests_need_image_runner`).
 
 The pilot of `benchmarks/module-runtime` on 18 December 2026
-([run 50343247474](https://github.com/acaprino/daodan/actions/runs/50343247474), develop `e161e0ad`, five projects,
+([run 50343247474](https://github.com/acaprino/daodan/actions/runs/50343247474), five projects,
 three repetitions of the base and of two models) shows what the rule costs:
 
 - **Healthchecks.** The base starts its Compose image and it is ready, in every repetition. The larger model finds
@@ -62,8 +62,8 @@ is not `not_run`). Whether they become ready is the measure, not the rule.
   run before, in the phase that does not have them (`before_start`), and a failed build still stops the start.
 - The correction of the benchmark still ends only where every test passed (`correction.py`): a module that is
   `not_verified` goes back to the model.
-- The App says «Avvio non riuscito» for every state but `ready` (`viewer/app/notices.ts`), so a module that started
-  not verified reads as not started there. Its pages are built files: the change waits for a rebuild.
+- The App says «Avviato, ma i suoi test non lo confermano» for a module that started not verified
+  (`viewer/app/notices.ts`).
 - Not measured yet: the pilot costs, and starts only by hand.
 
 ## Evidence
@@ -76,5 +76,5 @@ is not `not_run`). Whether they become ready is the measure, not the rule.
 ## Related
 
 - [Module preparation and start](../specs/module-preparation-and-start.md)
-- [Let the model plan each module's environment and start, and correct the plan from Kiri's report](2026-12-18-let-the-model-plan-each-modules-environment-and-start-and-correct-it-from-kiris-report.md)
+- [Plan module commands with the model and resolve tool versions in preparation](2026-12-23-plan-module-commands-with-the-model-and-resolve-tool-versions-in-preparation.md)
 - [Take programmatic commands from four sources, and give launch files to the model as command nodes](2026-12-18-take-programmatic-commands-from-four-sources.md)

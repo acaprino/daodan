@@ -1,6 +1,6 @@
 # Record a confirmation as its own edit that holds, and never let it replace who wrote the value
 
-- **Status:** Accepted; the producer of a confirmed value of the analysis is changed by [Follow every field of an object](2026-12-18-follow-every-field-of-an-object-and-tell-its-history-with-the-analyses.md)
+- **Status:** Accepted
 - **Date:** 2026-12-12
 
 ## Context
@@ -19,10 +19,13 @@ were signed with the person's label of the computer.
 - **A third action, `confirm`.** It is a choice that holds as a `set` does: the next analysis keeps the value, and
   another value is a conflict. It changes neither the value nor who wrote it, and it opens no version.
 - **The edit names whose value it confirms.** `manual_edits.value_of` points at the `set` whose value is confirmed.
-  With none, the value is the analysis's, and its producer is the one `version_fields` gives the field at the
-  revision of the confirmation. Who confirmed is the author of that revision.
+  With none, the value is the analysis's, and its producer is the one the object's version names for the field at
+  the revision read (`project_file._field_producer`), as [Follow every field of an
+  object](2026-12-18-follow-every-field-of-an-object-and-tell-its-history-with-the-analyses.md) decides. Who
+  confirmed is the author of the confirmation's revision.
 - **Keeping a value in a conflict is a confirmation.** `resolve` writes a `confirm` for `manual` and for `incoming`:
-  the value kept by hand stays of who set it, the incoming one of the analysis that brought it.
+  the value kept by hand stays of who set it, the incoming one of the analysis that brought it. Agreeing that the
+  analysis took the object away ends the choice with a `release`: no value is left to hold.
 - **One history by field.** `project_file.field_history` reads the versions, the edits and the conflicts of one field
   and tells its value, who wrote it and who confirmed it at each revision. The App serves it at
   `/api/app/project/field`. Nothing is stored for it.
@@ -40,9 +43,10 @@ were signed with the person's label of the computer.
 
 ## Consequences
 
-- The schema changes, so the format is version 3 and the reference corpus is written again.
+- The schema gains `manual_edits.value_of`, so the format's version rises and the reference corpus is written again.
 - A confirmed value the model writes again with other words raises a conflict at each analysis that changes it.
-- The App and the map do not show confirmations yet, beyond the history of revisions.
+- The App confirms a field and shows its history. The map shows who confirmed a name or a description
+  (`viewer/src/words.ts`) and confirms nothing.
 
 ## Evidence
 
@@ -56,4 +60,5 @@ were signed with the person's label of the computer.
 
 - [Name the producer of each field once, and keep an object's origin under manual edits](2026-12-12-name-the-producer-of-each-field-once-and-keep-an-objects-origin-under-manual-edits.md)
 - [Change the `.daodan` format in place, without migrations, and raise its version at each change](2026-12-12-change-the-daodan-format-in-place-without-migrations-and-raise-its-version-at-each-change.md)
-- [Let code gather the facts, the model judge, and only a person confirm](2026-12-05-let-code-gather-facts-the-model-judge-and-only-a-person-confirm.md)
+- [Follow every field of an object, and tell its history with the analyses' changes](2026-12-18-follow-every-field-of-an-object-and-tell-its-history-with-the-analyses.md)
+- [Separate a model proposal from permission to run it](2026-12-22-separate-a-model-proposal-from-permission-to-run-it.md)

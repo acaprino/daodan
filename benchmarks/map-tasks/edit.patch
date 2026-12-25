@@ -1,0 +1,93 @@
+diff --git a/bookmarks/services/bookmarks.py b/bookmarks/services/bookmarks.py
+index bcf038950ea9..2352c87b1ad0 100644
+--- a/bookmarks/services/bookmarks.py
++++ b/bookmarks/services/bookmarks.py
+@@ -49,3 +49,3 @@ def create_bookmark(
+     ):
+-        tasks.create_html_snapshot(bookmark)
++        tasks.queue_html_snapshot(bookmark)
+ 
+diff --git a/bookmarks/services/tasks.py b/bookmarks/services/tasks.py
+index 0e25fba0e5cc..8ff1939239f4 100644
+--- a/bookmarks/services/tasks.py
++++ b/bookmarks/services/tasks.py
+@@ -249,3 +249,3 @@ def is_html_snapshot_feature_active() -> bool:
+ 
+-def create_html_snapshot(bookmark: Bookmark):
++def queue_html_snapshot(bookmark: Bookmark):
+     if not is_html_snapshot_feature_active():
+diff --git a/bookmarks/tests/test_bookmarks_service.py b/bookmarks/tests/test_bookmarks_service.py
+index 86ff6e5b6472..daf81e2d993e 100644
+--- a/bookmarks/tests/test_bookmarks_service.py
++++ b/bookmarks/tests/test_bookmarks_service.py
+@@ -191,3 +191,3 @@ class BookmarkServiceTestCase(TestCase, BookmarkFactoryMixin):
+     def test_create_should_load_html_snapshot(self):
+-        with patch.object(tasks, "create_html_snapshot") as mock_create_html_snapshot:
++        with patch.object(tasks, "queue_html_snapshot") as mock_create_html_snapshot:
+             bookmark_data = Bookmark(url="https://example.com")
+@@ -198,3 +198,3 @@ class BookmarkServiceTestCase(TestCase, BookmarkFactoryMixin):
+     def test_create_should_not_load_html_snapshot_when_disabled(self):
+-        with patch.object(tasks, "create_html_snapshot") as mock_create_html_snapshot:
++        with patch.object(tasks, "queue_html_snapshot") as mock_create_html_snapshot:
+             bookmark_data = Bookmark(url="https://example.com")
+@@ -211,3 +211,3 @@ class BookmarkServiceTestCase(TestCase, BookmarkFactoryMixin):
+ 
+-        with patch.object(tasks, "create_html_snapshot") as mock_create_html_snapshot:
++        with patch.object(tasks, "queue_html_snapshot") as mock_create_html_snapshot:
+             bookmark_data = Bookmark(url="https://example.com")
+@@ -326,3 +326,3 @@ class BookmarkServiceTestCase(TestCase, BookmarkFactoryMixin):
+     def test_update_should_not_create_html_snapshot(self):
+-        with patch.object(tasks, "create_html_snapshot") as mock_create_html_snapshot:
++        with patch.object(tasks, "queue_html_snapshot") as mock_create_html_snapshot:
+             bookmark = self.setup_bookmark()
+diff --git a/bookmarks/tests/test_bookmarks_tasks.py b/bookmarks/tests/test_bookmarks_tasks.py
+index 4d4d54db7d40..12c15136069c 100644
+--- a/bookmarks/tests/test_bookmarks_tasks.py
++++ b/bookmarks/tests/test_bookmarks_tasks.py
+@@ -484,6 +484,6 @@ class BookmarkTasksTestCase(TestCase, BookmarkFactoryMixin):
+         with mock.patch("bookmarks.services.tasks._process_html_snapshots_task"):
+-            tasks.create_html_snapshot(bookmark)
++            tasks.queue_html_snapshot(bookmark)
+             self.assertEqual(BookmarkAsset.objects.count(), 1)
+ 
+-            tasks.create_html_snapshot(bookmark)
++            tasks.queue_html_snapshot(bookmark)
+             self.assertEqual(BookmarkAsset.objects.count(), 2)
+@@ -507,3 +507,3 @@ class BookmarkTasksTestCase(TestCase, BookmarkFactoryMixin):
+         ) as mock_process_html_snapshots_task:
+-            tasks.create_html_snapshot(bookmark)
++            tasks.queue_html_snapshot(bookmark)
+ 
+@@ -533,3 +533,3 @@ class BookmarkTasksTestCase(TestCase, BookmarkFactoryMixin):
+         ):
+-            tasks.create_html_snapshot(bookmark)
++            tasks.queue_html_snapshot(bookmark)
+ 
+@@ -558,5 +558,5 @@ class BookmarkTasksTestCase(TestCase, BookmarkFactoryMixin):
+         with mock.patch("bookmarks.services.tasks._process_html_snapshots_task"):
+-            tasks.create_html_snapshot(bookmark)
+-            tasks.create_html_snapshot(bookmark)
+-            tasks.create_html_snapshot(bookmark)
++            tasks.queue_html_snapshot(bookmark)
++            tasks.queue_html_snapshot(bookmark)
++            tasks.queue_html_snapshot(bookmark)
+ 
+@@ -700,3 +700,3 @@ class BookmarkTasksTestCase(TestCase, BookmarkFactoryMixin):
+         bookmark = self.setup_bookmark()
+-        tasks.create_html_snapshot(bookmark)
++        tasks.queue_html_snapshot(bookmark)
+ 
+@@ -709,3 +709,3 @@ class BookmarkTasksTestCase(TestCase, BookmarkFactoryMixin):
+         bookmark = self.setup_bookmark()
+-        tasks.create_html_snapshot(bookmark)
++        tasks.queue_html_snapshot(bookmark)
+ 
+diff --git a/bookmarks/views/bookmarks.py b/bookmarks/views/bookmarks.py
+index 4be166058000..81247bcf0c9c 100644
+--- a/bookmarks/views/bookmarks.py
++++ b/bookmarks/views/bookmarks.py
+@@ -283,3 +283,3 @@ def create_html_snapshot(request: HttpRequest, bookmark_id: int | str):
+     bookmark = access.bookmark_write(request, bookmark_id)
+-    tasks.create_html_snapshot(bookmark)
++    tasks.queue_html_snapshot(bookmark)
+ 

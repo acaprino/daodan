@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "axum",
   "commit": "216d1aebdd00e94fcd0ca0af8561dcdc42a899de",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -88,7 +88,7 @@
     },
     {
       "kind": "prepares",
-      "unit": "examples",
+      "unit": "auto-reload",
       "root": "examples/auto-reload",
       "argv": [
         "cargo",
@@ -168,7 +168,7 @@
     },
     {
       "kind": "builds",
-      "unit": "examples",
+      "unit": "example-simple-router-wasm",
       "root": ".",
       "argv": [
         "cargo",
@@ -536,11 +536,68 @@
         "examples/compression/src/tests.rs:15"
       ],
       "what": "Run unit tests across the examples Cargo workspace.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "example-anyhow-error-response",
+        "auto-reload",
+        "example-chat",
+        "example-compression",
+        "example-consume-body-in-extractor-or-middleware",
+        "example-cors",
+        "example-customize-extractor-error",
+        "example-customize-path-rejection",
+        "example-dependency-injection",
+        "example-diesel-async-postgres",
+        "example-diesel-postgres",
+        "example-error-handling",
+        "example-form",
+        "example-global-404-handler",
+        "example-graceful-shutdown",
+        "example-handle-head-request",
+        "example-hello-world",
+        "example-http-proxy",
+        "example-jwt",
+        "example-key-value-store",
+        "example-low-level-native-tls",
+        "example-low-level-openssl",
+        "example-low-level-rustls",
+        "example-mongodb",
+        "example-multipart-form",
+        "example-oauth",
+        "example-parse-body-based-on-content-type",
+        "example-print-request-response",
+        "example-prometheus-metrics",
+        "example-readme",
+        "example-request-id",
+        "example-reqwest-response",
+        "example-reverse-proxy",
+        "example-routes-and-handlers-close-together",
+        "example-serve-with-hyper",
+        "example-simple-router-wasm",
+        "example-sqlx-postgres",
+        "example-sse",
+        "example-static-file-server",
+        "example-stream-to-file",
+        "example-templates",
+        "example-templates-minijinja",
+        "example-testing",
+        "example-testing-websockets",
+        "example-tls-graceful-shutdown",
+        "example-tls-rustls",
+        "example-todos",
+        "example-tokio-postgres",
+        "example-tokio-redis",
+        "example-tracing-aka-logging",
+        "example-unix-domain-socket",
+        "example-validator",
+        "example-versioning",
+        "example-websockets",
+        "example-websockets-http2"
+      ]
     },
     {
       "kind": "starts",
-      "unit": "examples",
+      "unit": "example-compression",
       "root": "examples",
       "argv": [
         "cargo",
@@ -561,7 +618,7 @@
     },
     {
       "kind": "starts",
-      "unit": "examples",
+      "unit": "example-customize-extractor-error",
       "root": "examples",
       "argv": [
         "cargo",
@@ -585,7 +642,7 @@
     },
     {
       "kind": "starts",
-      "unit": "examples",
+      "unit": "auto-reload",
       "root": "examples/auto-reload",
       "argv": [
         "systemfd",
@@ -623,7 +680,7 @@
     },
     {
       "kind": "starts",
-      "unit": "examples",
+      "unit": "example-anyhow-error-response",
       "root": "examples",
       "argv": [
         "cargo",
@@ -644,7 +701,7 @@
     },
     {
       "kind": "starts",
-      "unit": "examples",
+      "unit": "auto-reload",
       "root": "examples",
       "argv": [
         "cargo",
@@ -665,7 +722,7 @@
     },
     {
       "kind": "starts",
-      "unit": "examples",
+      "unit": "example-chat",
       "root": "examples",
       "argv": [
         "cargo",
@@ -686,7 +743,7 @@
     },
     {
       "kind": "starts",
-      "unit": "examples",
+      "unit": "example-consume-body-in-extractor-or-middleware",
       "root": "examples",
       "argv": [
         "cargo",
@@ -707,7 +764,7 @@
     },
     {
       "kind": "starts",
-      "unit": "examples",
+      "unit": "example-cors",
       "root": "examples",
       "argv": [
         "cargo",
@@ -731,7 +788,7 @@
     },
     {
       "kind": "starts",
-      "unit": "examples",
+      "unit": "example-customize-path-rejection",
       "root": "examples",
       "argv": [
         "cargo",
@@ -752,7 +809,7 @@
     },
     {
       "kind": "starts",
-      "unit": "examples",
+      "unit": "example-dependency-injection",
       "root": "examples",
       "argv": [
         "cargo",
@@ -773,7 +830,7 @@
     },
     {
       "kind": "starts",
-      "unit": "examples",
+      "unit": "example-diesel-async-postgres",
       "root": "examples",
       "argv": [
         "cargo",
@@ -808,7 +865,7 @@
     },
     {
       "kind": "starts",
-      "unit": "examples",
+      "unit": "example-diesel-postgres",
       "root": "examples",
       "argv": [
         "cargo",
@@ -843,7 +900,7 @@
     },
     {
       "kind": "starts",
-      "unit": "examples",
+      "unit": "example-error-handling",
       "root": "examples",
       "argv": [
         "cargo",
@@ -864,7 +921,7 @@
     },
     {
       "kind": "starts",
-      "unit": "examples",
+      "unit": "example-form",
       "root": "examples",
       "argv": [
         "cargo",
@@ -885,7 +942,7 @@
     },
     {
       "kind": "starts",
-      "unit": "examples",
+      "unit": "example-global-404-handler",
       "root": "examples",
       "argv": [
         "cargo",
@@ -906,7 +963,7 @@
     },
     {
       "kind": "starts",
-      "unit": "examples",
+      "unit": "example-graceful-shutdown",
       "root": "examples",
       "argv": [
         "cargo",
@@ -927,7 +984,7 @@
     },
     {
       "kind": "starts",
-      "unit": "examples",
+      "unit": "example-handle-head-request",
       "root": "examples",
       "argv": [
         "cargo",
@@ -948,7 +1005,7 @@
     },
     {
       "kind": "starts",
-      "unit": "examples",
+      "unit": "example-hello-world",
       "root": "examples",
       "argv": [
         "cargo",
@@ -969,7 +1026,7 @@
     },
     {
       "kind": "starts",
-      "unit": "examples",
+      "unit": "example-http-proxy",
       "root": "examples",
       "argv": [
         "cargo",
@@ -990,7 +1047,7 @@
     },
     {
       "kind": "starts",
-      "unit": "examples",
+      "unit": "example-jwt",
       "root": "examples",
       "argv": [
         "cargo",
@@ -1019,7 +1076,7 @@
     },
     {
       "kind": "starts",
-      "unit": "examples",
+      "unit": "example-key-value-store",
       "root": "examples",
       "argv": [
         "cargo",
@@ -1040,7 +1097,7 @@
     },
     {
       "kind": "starts",
-      "unit": "examples",
+      "unit": "example-low-level-native-tls",
       "root": "examples",
       "argv": [
         "cargo",
@@ -1061,7 +1118,7 @@
     },
     {
       "kind": "starts",
-      "unit": "examples",
+      "unit": "example-low-level-openssl",
       "root": "examples",
       "argv": [
         "cargo",
@@ -1082,7 +1139,7 @@
     },
     {
       "kind": "starts",
-      "unit": "examples",
+      "unit": "example-low-level-rustls",
       "root": "examples",
       "argv": [
         "cargo",
@@ -1103,7 +1160,7 @@
     },
     {
       "kind": "starts",
-      "unit": "examples",
+      "unit": "example-mongodb",
       "root": "examples",
       "argv": [
         "cargo",
@@ -1132,7 +1189,7 @@
     },
     {
       "kind": "starts",
-      "unit": "examples",
+      "unit": "example-multipart-form",
       "root": "examples",
       "argv": [
         "cargo",
@@ -1153,7 +1210,7 @@
     },
     {
       "kind": "starts",
-      "unit": "examples",
+      "unit": "example-oauth",
       "root": "examples",
       "argv": [
         "cargo",
@@ -1192,7 +1249,7 @@
     },
     {
       "kind": "starts",
-      "unit": "examples",
+      "unit": "example-parse-body-based-on-content-type",
       "root": "examples",
       "argv": [
         "cargo",
@@ -1213,7 +1270,7 @@
     },
     {
       "kind": "starts",
-      "unit": "examples",
+      "unit": "example-print-request-response",
       "root": "examples",
       "argv": [
         "cargo",
@@ -1234,7 +1291,7 @@
     },
     {
       "kind": "starts",
-      "unit": "examples",
+      "unit": "example-prometheus-metrics",
       "root": "examples",
       "argv": [
         "cargo",
@@ -1258,7 +1315,7 @@
     },
     {
       "kind": "starts",
-      "unit": "examples",
+      "unit": "example-readme",
       "root": "examples",
       "argv": [
         "cargo",
@@ -1279,7 +1336,7 @@
     },
     {
       "kind": "starts",
-      "unit": "examples",
+      "unit": "example-request-id",
       "root": "examples",
       "argv": [
         "cargo",
@@ -1300,7 +1357,7 @@
     },
     {
       "kind": "starts",
-      "unit": "examples",
+      "unit": "example-reqwest-response",
       "root": "examples",
       "argv": [
         "cargo",
@@ -1321,7 +1378,7 @@
     },
     {
       "kind": "starts",
-      "unit": "examples",
+      "unit": "example-reverse-proxy",
       "root": "examples",
       "argv": [
         "cargo",
@@ -1345,7 +1402,7 @@
     },
     {
       "kind": "starts",
-      "unit": "examples",
+      "unit": "example-routes-and-handlers-close-together",
       "root": "examples",
       "argv": [
         "cargo",
@@ -1366,7 +1423,7 @@
     },
     {
       "kind": "starts",
-      "unit": "examples",
+      "unit": "example-serve-with-hyper",
       "root": "examples",
       "argv": [
         "cargo",
@@ -1390,7 +1447,7 @@
     },
     {
       "kind": "starts",
-      "unit": "examples",
+      "unit": "example-simple-router-wasm",
       "root": "examples",
       "argv": [
         "cargo",
@@ -1409,7 +1466,7 @@
     },
     {
       "kind": "starts",
-      "unit": "examples",
+      "unit": "example-sqlx-postgres",
       "root": "examples",
       "argv": [
         "cargo",
@@ -1438,7 +1495,7 @@
     },
     {
       "kind": "starts",
-      "unit": "examples",
+      "unit": "example-sse",
       "root": "examples",
       "argv": [
         "cargo",
@@ -1459,7 +1516,7 @@
     },
     {
       "kind": "tests",
-      "unit": "examples",
+      "unit": "example-sse",
       "root": "examples",
       "argv": [
         "cargo",
@@ -1478,7 +1535,7 @@
     },
     {
       "kind": "starts",
-      "unit": "examples",
+      "unit": "example-static-file-server",
       "root": "examples",
       "argv": [
         "cargo",
@@ -1507,7 +1564,7 @@
     },
     {
       "kind": "starts",
-      "unit": "examples",
+      "unit": "example-stream-to-file",
       "root": "examples",
       "argv": [
         "cargo",
@@ -1528,7 +1585,7 @@
     },
     {
       "kind": "starts",
-      "unit": "examples",
+      "unit": "example-templates-minijinja",
       "root": "examples",
       "argv": [
         "cargo",
@@ -1549,7 +1606,7 @@
     },
     {
       "kind": "starts",
-      "unit": "examples",
+      "unit": "example-templates",
       "root": "examples",
       "argv": [
         "cargo",
@@ -1570,7 +1627,7 @@
     },
     {
       "kind": "tests",
-      "unit": "examples",
+      "unit": "example-testing-websockets",
       "root": "examples",
       "argv": [
         "cargo",
@@ -1589,7 +1646,7 @@
     },
     {
       "kind": "tests",
-      "unit": "examples",
+      "unit": "example-testing",
       "root": "examples",
       "argv": [
         "cargo",
@@ -1608,7 +1665,7 @@
     },
     {
       "kind": "starts",
-      "unit": "examples",
+      "unit": "example-tls-graceful-shutdown",
       "root": "examples",
       "argv": [
         "cargo",
@@ -1632,7 +1689,7 @@
     },
     {
       "kind": "starts",
-      "unit": "examples",
+      "unit": "example-tls-rustls",
       "root": "examples",
       "argv": [
         "cargo",
@@ -1656,7 +1713,7 @@
     },
     {
       "kind": "starts",
-      "unit": "examples",
+      "unit": "example-todos",
       "root": "examples",
       "argv": [
         "cargo",
@@ -1677,7 +1734,7 @@
     },
     {
       "kind": "starts",
-      "unit": "examples",
+      "unit": "example-tokio-postgres",
       "root": "examples",
       "argv": [
         "cargo",
@@ -1706,7 +1763,7 @@
     },
     {
       "kind": "starts",
-      "unit": "examples",
+      "unit": "example-tokio-redis",
       "root": "examples",
       "argv": [
         "cargo",
@@ -1735,7 +1792,7 @@
     },
     {
       "kind": "starts",
-      "unit": "examples",
+      "unit": "example-tracing-aka-logging",
       "root": "examples",
       "argv": [
         "cargo",
@@ -1756,7 +1813,7 @@
     },
     {
       "kind": "starts",
-      "unit": "examples",
+      "unit": "example-unix-domain-socket",
       "root": "examples",
       "argv": [
         "cargo",
@@ -1775,7 +1832,7 @@
     },
     {
       "kind": "starts",
-      "unit": "examples",
+      "unit": "example-validator",
       "root": "examples",
       "argv": [
         "cargo",
@@ -1796,7 +1853,7 @@
     },
     {
       "kind": "starts",
-      "unit": "examples",
+      "unit": "example-versioning",
       "root": "examples",
       "argv": [
         "cargo",
@@ -1817,7 +1874,7 @@
     },
     {
       "kind": "starts",
-      "unit": "examples",
+      "unit": "example-websockets-http2",
       "root": "examples",
       "argv": [
         "cargo",
@@ -1838,7 +1895,7 @@
     },
     {
       "kind": "starts",
-      "unit": "examples",
+      "unit": "example-websockets",
       "root": "examples",
       "argv": [
         "cargo",
@@ -1861,7 +1918,7 @@
     },
     {
       "kind": "starts",
-      "unit": "examples",
+      "unit": "example-websockets",
       "root": "examples",
       "argv": [
         "cargo",
@@ -1879,6 +1936,174 @@
       "what": "Run the WebSocket client for the example server.",
       "in_daodan": "not measured",
       "interface": "Example applications"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "release-plz/action@66b324fd6c72d05d2a08568492ecdd62bfb8a62b",
+        "job": "release-plz-release",
+        "step": 3,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release-plz.yml:32",
+      "has": "release-plz/action@66b324fd6c72d05d2a08568492ecdd62bfb8a62b",
+      "what": "Run the Release-plz release job for changed packages.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "axum",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "bench",
+        "-p",
+        "axum",
+        "--bench",
+        "benches"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "axum/Cargo.toml:252",
+      "has": "[[bench]]",
+      "what": "Run the declared HTTP server benchmark harness.",
+      "in_daodan": "not measured",
+      "runner": "cargo bench",
+      "needs": {
+        "tools": [
+          {
+            "name": "cargo",
+            "at": "axum/Cargo.toml:252"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "clippy",
+        "--locked",
+        "--manifest-path",
+        "${{ matrix.workspace }}/Cargo.toml",
+        "--workspace",
+        "--all-targets",
+        "--all-features",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/CI.yml:30",
+      "has": "cargo clippy --locked --manifest-path ${{ matrix.workspace }}/Cargo.toml --workspace --all-targets --all-features -- -D warnings",
+      "what": "Lints the crates and the examples, with every warning an error.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "fmt",
+        "--all",
+        "--check",
+        "--manifest-path",
+        "${{ matrix.workspace }}/Cargo.toml"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/CI.yml:32",
+      "has": "cargo fmt --all --check --manifest-path ${{ matrix.workspace }}/Cargo.toml",
+      "what": "Checks that the code of the crates and of the examples is formatted.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "hack",
+        "--no-private",
+        "--exclude",
+        "axum-macros",
+        "check-external-types",
+        "--all-features"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/CI.yml:83",
+      "has": "cargo hack --no-private --exclude axum-macros check-external-types --all-features",
+      "what": "Checks that the public interface of the crates shows only the types of other crates that are allowed.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "axum",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "EmbarkStudios/cargo-deny-action@v2"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/CI.yml:160",
+      "has": "EmbarkStudios/cargo-deny-action@v2",
+      "what": "Checks the dependencies of axum: known vulnerabilities, banned crates, licences and sources.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "cargo-sort",
+        "--workspace",
+        "--grouped",
+        "--check"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/CI.yml:210",
+      "has": "cargo-sort --workspace --grouped --check",
+      "also_in": [
+        ".github/workflows/CI.yml:212"
+      ],
+      "what": "Checks that the dependencies are written in alphabetical order in the crates and in the examples.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "crate-ci/typos@v1.52.2"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/CI.yml:221",
+      "has": "crate-ci/typos@v1.52.2",
+      "what": "Checks the spelling in the files of the repository.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -1940,7 +2165,7 @@
         "tests",
         "builds"
       ],
-      "read_in": ".github/workflows/CI.yml:4",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1950,7 +2175,7 @@
           "how": "literal"
         }
       ],
-      "what": "Forces colored Cargo terminal output in GitHub Actions CI logs."
+      "what": "Forces colored Cargo terminal output in GitHub Actions CI logs. Cargo itself reads it."
     },
     {
       "name": "MSRV",
@@ -1981,7 +2206,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": ".github/workflows/CI.yml:51",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1991,7 +2216,7 @@
           "how": "literal"
         }
       ],
-      "what": "Configures rustdoc lint flags (-D rustdoc::all -A rustdoc::private-doc-tests) during CI doc checks."
+      "what": "Configures rustdoc lint flags (-D rustdoc::all -A rustdoc::private-doc-tests) during CI doc checks. Cargo reads it and gives the flags to rustdoc."
     },
     {
       "name": "RUSTFLAGS",
@@ -2000,7 +2225,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": ".github/workflows/CI.yml:57",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2010,7 +2235,7 @@
           "how": "literal"
         }
       ],
-      "what": "Denies rustc warnings during the CI cargo-hack feature-matrix check."
+      "what": "Denies rustc warnings during the CI cargo-hack feature-matrix check. Cargo reads it and gives the flags to rustc."
     },
     {
       "name": "CC",
@@ -2019,7 +2244,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": ".github/workflows/CI.yml:179",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2029,7 +2254,7 @@
           "how": "literal"
         }
       ],
-      "what": "Selects clang as the C cross-compiler for the CI armv5te-unknown-linux-musleabi check."
+      "what": "Selects clang as the C cross-compiler for the CI armv5te-unknown-linux-musleabi check. The cc crate, in the build scripts of the dependencies, reads it."
     },
     {
       "name": "GITHUB_TOKEN",
@@ -2519,12 +2744,6 @@
       "unit": "tower-serve",
       "what": "No debug launcher is declared for tower-serve",
       "why": "tower-serve is a pure Rust library crate without a debug configuration."
-    },
-    {
-      "class": "other_kind",
-      "unit": "axum",
-      "what": "Linting, formatting, rustdoc, external-type auditing, dependency sorting/denying, spell-checking, benchmarks, and release automation outside the 5 command kinds: cargo clippy (.github/workflows/CI.yml:30), cargo fmt --all --check (.github/workflows/CI.yml:32), cargo doc (.github/workflows/CI.yml:43-49), cargo hack check-external-types (.github/workflows/CI.yml:83), cargo-deny (.github/workflows/CI.yml:162), cargo-sort (.github/workflows/CI.yml:210), typos (.github/workflows/CI.yml:221), release-plz (.github/workflows/release-plz.yml:34,55), and cargo bench (axum/benches/benches.rs:15)",
-      "why": "Static checks, documentation builds, dependency audits, benchmarks, and crate publishing fall outside tests, starts, builds, prepares, and debug."
     }
   ]
 }

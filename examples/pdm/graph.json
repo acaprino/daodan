@@ -1,0 +1,1323 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "pdm",
+  "modules": [
+    {
+      "name": "pdm",
+      "root": ".",
+      "tool": "pdm",
+      "manifest": "pyproject.toml",
+      "lockfile": "pdm.lock",
+      "languages": [
+        "python",
+        "shell",
+        "powershell",
+        "toml",
+        "yaml",
+        "ini",
+        "markdown",
+        "css",
+        "javascript",
+        "html"
+      ],
+      "toolchains": [
+        {
+          "tool": "python",
+          "version": ">=3.10",
+          "declared_in": "pyproject.toml:14"
+        },
+        {
+          "tool": "python",
+          "version": "3.10, 3.11, 3.12, 3.13, 3.14, 3.15",
+          "declared_in": ".github/workflows/ci.yml:35"
+        },
+        {
+          "tool": "python",
+          "version": "pypy-3.11",
+          "declared_in": ".github/workflows/ci.yml:42"
+        },
+        {
+          "tool": "python",
+          "version": "3.11",
+          "declared_in": ".github/workflows/release.yml:26"
+        },
+        {
+          "tool": "python",
+          "version": "3.12",
+          "declared_in": ".readthedocs.yaml:11"
+        },
+        {
+          "tool": "python",
+          "version": "3.10, 3.11, 3.12, 3.13, 3.14",
+          "declared_in": "tox.ini:3"
+        }
+      ],
+      "technologies": [
+        "python",
+        "pdm",
+        "pdm-backend",
+        "pdm-build-locked",
+        "uv",
+        "pip",
+        "tox",
+        "tox-pdm",
+        "pytest",
+        "pytest-cov",
+        "pytest-xdist",
+        "pytest-mock",
+        "pytest-rerunfailures",
+        "pytest-httpserver",
+        "ruff",
+        "mypy",
+        "codespell",
+        "pre-commit",
+        "prek",
+        "zensical",
+        "mkdocstrings",
+        "towncrier",
+        "parver",
+        "setuptools",
+        "virtualenv",
+        "conda",
+        "rich",
+        "httpx2",
+        "hishel",
+        "sqlite",
+        "tomlkit",
+        "blinker",
+        "argcomplete",
+        "platformdirs",
+        "packaging",
+        "resolvelib",
+        "unearth",
+        "installer",
+        "findpython",
+        "pbs-installer",
+        "keyring",
+        "copier",
+        "cookiecutter",
+        "python-dotenv",
+        "truststore",
+        "certifi",
+        "filelock",
+        "shellingham",
+        "pyproject-hooks",
+        "id",
+        "dep-logic",
+        "bash",
+        "powershell",
+        "github.actions",
+        "dependabot",
+        "readthedocs",
+        "codecov",
+        "rust",
+        "cargo"
+      ],
+      "cli": {
+        "command": "pdm",
+        "symbol": "src/pdm/core.py::main",
+        "declared_in": "pyproject.toml:76"
+      },
+      "test": {
+        "command": "pdm run pytest -n auto --cov=pdm --cov-config=pyproject.toml --cov-report=xml tests",
+        "declared_in": ".github/workflows/ci.yml:92",
+        "runner": "pytest",
+        "source": "ci"
+      },
+      "build": {
+        "command": "pipx run build",
+        "declared_in": ".github/workflows/release.yml:40"
+      },
+      "runnable": true,
+      "description": "PDM, a PEP 517/621/735 Python package and dependency manager CLI (pdm) with resolver, installer, PEP 517 build frontend, publisher, pytest plugin, standalone installers, Zensical documentation site, and CI/release workflows.",
+      "category": "module",
+      "kind": "cli",
+      "surfaces": []
+    }
+  ],
+  "module_edges": [],
+  "externals": [
+    {
+      "registry": "pypi",
+      "type": "servizio o API",
+      "url": "https://pypi.org/simple",
+      "declared_in": [
+        "src/pdm/project/config.py:78",
+        "src/pdm/project/config.py:23",
+        ".github/workflows/release.yml:56"
+      ],
+      "used_by": [
+        "src/pdm/models/repositories/pypi.py",
+        "src/pdm/cli/commands/publish/repository.py",
+        "src/pdm/cli/actions.py",
+        "install-pdm.py",
+        ".github/workflows/release.yml"
+      ]
+    },
+    {
+      "name": "TestPyPI",
+      "type": "servizio o API",
+      "url": "https://test.pypi.org/legacy/",
+      "declared_in": [
+        "src/pdm/project/config.py:24",
+        "src/pdm/cli/commands/publish/repository.py:134"
+      ],
+      "used_by": [
+        "src/pdm/cli/commands/publish/repository.py"
+      ]
+    },
+    {
+      "name": "PyOven search API",
+      "type": "servizio o API",
+      "url": "https://pyoven.org/api/search",
+      "declared_in": [
+        "src/pdm/models/repositories/pypi.py:33"
+      ],
+      "used_by": [
+        "src/pdm/models/repositories/pypi.py"
+      ]
+    },
+    {
+      "registry": "github",
+      "type": "servizio o API",
+      "url": "https://github.com/pdm-project/pdm",
+      "declared_in": [
+        "install-pdm.sh:104",
+        "install-pdm.ps1:133",
+        "src/pdm/cli/templates/__init__.py:113",
+        "src/pdm/cli/commands/self_cmd.py:18",
+        ".github/workflows/release.yml:64"
+      ],
+      "used_by": [
+        "install-pdm.sh",
+        "install-pdm.ps1",
+        "install-pdm.py",
+        "src/pdm/cli/templates/__init__.py",
+        "src/pdm/cli/commands/self_cmd.py",
+        "src/pdm/cli/commands/python.py",
+        "tasks/release.py",
+        ".github/workflows/release.yml"
+      ]
+    },
+    {
+      "registry": "github.actions",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/ci.yml:1",
+        ".github/workflows/release.yml:1"
+      ],
+      "used_by": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release.yml"
+      ]
+    },
+    {
+      "registry": "codecov",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/ci.yml:95",
+        "codecov.yml:1"
+      ],
+      "used_by": [
+        ".github/workflows/ci.yml",
+        "codecov.yml"
+      ]
+    },
+    {
+      "registry": "readthedocs",
+      "type": "servizio o API",
+      "declared_in": [
+        ".readthedocs.yaml:5"
+      ],
+      "used_by": [
+        ".readthedocs.yaml"
+      ]
+    },
+    {
+      "registry": "dependabot",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/dependabot.yml:4"
+      ],
+      "used_by": [
+        ".github/dependabot.yml"
+      ]
+    },
+    {
+      "registry": "google.analytics",
+      "type": "servizio o API",
+      "declared_in": [
+        "mkdocs.yml:105"
+      ],
+      "used_by": [
+        "mkdocs.yml"
+      ]
+    },
+    {
+      "name": "PyPA virtualenv bootstrap",
+      "type": "servizio o API",
+      "url": "https://bootstrap.pypa.io/virtualenv/",
+      "declared_in": [
+        "install-pdm.py:236"
+      ],
+      "used_by": [
+        "install-pdm.py"
+      ]
+    },
+    {
+      "name": "Python.org downloads",
+      "type": "servizio o API",
+      "url": "https://python.org/downloads/",
+      "declared_in": [
+        "tasks/max_versions.py:40"
+      ],
+      "used_by": [
+        "tasks/max_versions.py"
+      ]
+    },
+    {
+      "name": "PDM expansions API",
+      "type": "servizio o API",
+      "url": "https://expansion.pdm-project.org/api/sample",
+      "declared_in": [
+        "docs/assets/extra.js:26"
+      ],
+      "used_by": [
+        "docs/assets/extra.js"
+      ]
+    }
+  ],
+  "entry_points": {
+    "route": [],
+    "main": [
+      {
+        "module": "pdm",
+        "symbol": "src/pdm/core.py::main",
+        "at": "src/pdm/core.py:444",
+        "declared_in": "pyproject.toml:76",
+        "how": "console script pdm = pdm.core:main"
+      },
+      {
+        "module": "pdm",
+        "symbol": "src/pdm/__main__.py::main",
+        "at": "src/pdm/__main__.py:4",
+        "how": "python -m pdm module execution"
+      },
+      {
+        "module": "pdm",
+        "symbol": "install-pdm.py::main",
+        "at": "install-pdm.py:398",
+        "how": "standalone Python installer script"
+      },
+      {
+        "module": "pdm",
+        "at": "install-pdm.sh:406",
+        "how": "standalone Bash binary installer script"
+      },
+      {
+        "module": "pdm",
+        "at": "install-pdm.ps1:320",
+        "how": "standalone PowerShell binary installer script"
+      },
+      {
+        "module": "pdm",
+        "symbol": "tasks/render_reference_docs.py::main",
+        "at": "tasks/render_reference_docs.py:147",
+        "declared_in": "pyproject.toml:254",
+        "how": "reference docs generator (pdm run pre_doc)"
+      },
+      {
+        "module": "pdm",
+        "symbol": "tasks/release.py::release",
+        "at": "tasks/release.py:56",
+        "declared_in": "pyproject.toml:243",
+        "how": "release tagging and Towncrier script (pdm run release)"
+      },
+      {
+        "module": "pdm",
+        "symbol": "tasks/max_versions.py::dump_python_version_module",
+        "at": "tasks/max_versions.py:39",
+        "declared_in": "pyproject.toml:242",
+        "how": "Python max-version scraper (pdm run pre_release)"
+      },
+      {
+        "module": "pdm",
+        "symbol": "tasks/complete.py::main",
+        "at": "tasks/complete.py:8",
+        "declared_in": "pyproject.toml:258",
+        "how": "argcomplete completion script generator (pdm run complete)"
+      }
+    ],
+    "command": [
+      {
+        "module": "pdm",
+        "what": "pdm add",
+        "symbol": "src/pdm/cli/commands/add.py::Command",
+        "at": "src/pdm/cli/commands/add.py:32",
+        "handler": "src/pdm/cli/commands/add.py::Command.handle"
+      },
+      {
+        "module": "pdm",
+        "what": "pdm build",
+        "symbol": "src/pdm/cli/commands/build.py::Command",
+        "at": "src/pdm/cli/commands/build.py:25",
+        "handler": "src/pdm/cli/commands/build.py::Command.handle"
+      },
+      {
+        "module": "pdm",
+        "what": "pdm cache (clear, remove, list, info)",
+        "symbol": "src/pdm/cli/commands/cache.py::Command",
+        "at": "src/pdm/cli/commands/cache.py:13",
+        "handler": "src/pdm/cli/commands/cache.py::Command.handle"
+      },
+      {
+        "module": "pdm",
+        "what": "pdm completion",
+        "symbol": "src/pdm/cli/commands/completion.py::Command",
+        "at": "src/pdm/cli/commands/completion.py:12",
+        "handler": "src/pdm/cli/commands/completion.py::Command.handle"
+      },
+      {
+        "module": "pdm",
+        "what": "pdm config",
+        "symbol": "src/pdm/cli/commands/config.py::Command",
+        "at": "src/pdm/cli/commands/config.py:15",
+        "handler": "src/pdm/cli/commands/config.py::Command.handle"
+      },
+      {
+        "module": "pdm",
+        "what": "pdm export",
+        "symbol": "src/pdm/cli/commands/export.py::Command",
+        "at": "src/pdm/cli/commands/export.py:22",
+        "handler": "src/pdm/cli/commands/export.py::Command.handle"
+      },
+      {
+        "module": "pdm",
+        "what": "pdm fix",
+        "symbol": "src/pdm/cli/commands/fix/__init__.py::Command",
+        "at": "src/pdm/cli/commands/fix/__init__.py:12",
+        "handler": "src/pdm/cli/commands/fix/__init__.py::Command.handle"
+      },
+      {
+        "module": "pdm",
+        "what": "pdm import",
+        "symbol": "src/pdm/cli/commands/import_cmd.py::Command",
+        "at": "src/pdm/cli/commands/import_cmd.py:12",
+        "handler": "src/pdm/cli/commands/import_cmd.py::Command.handle"
+      },
+      {
+        "module": "pdm",
+        "what": "pdm info",
+        "symbol": "src/pdm/cli/commands/info.py::Command",
+        "at": "src/pdm/cli/commands/info.py:12",
+        "handler": "src/pdm/cli/commands/info.py::Command.handle"
+      },
+      {
+        "module": "pdm",
+        "what": "pdm init",
+        "symbol": "src/pdm/cli/commands/init.py::Command",
+        "at": "src/pdm/cli/commands/init.py:26",
+        "handler": "src/pdm/cli/commands/init.py::Command.handle"
+      },
+      {
+        "module": "pdm",
+        "what": "pdm install",
+        "symbol": "src/pdm/cli/commands/install.py::Command",
+        "at": "src/pdm/cli/commands/install.py:22",
+        "handler": "src/pdm/cli/commands/install.py::Command.handle"
+      },
+      {
+        "module": "pdm",
+        "what": "pdm list",
+        "symbol": "src/pdm/cli/commands/list.py::Command",
+        "at": "src/pdm/cli/commands/list.py:33",
+        "handler": "src/pdm/cli/commands/list.py::Command.handle"
+      },
+      {
+        "module": "pdm",
+        "what": "pdm lock",
+        "symbol": "src/pdm/cli/commands/lock.py::Command",
+        "at": "src/pdm/cli/commands/lock.py:39",
+        "handler": "src/pdm/cli/commands/lock.py::Command.handle"
+      },
+      {
+        "module": "pdm",
+        "what": "pdm new",
+        "symbol": "src/pdm/cli/commands/new.py::Command",
+        "at": "src/pdm/cli/commands/new.py:9",
+        "handler": "src/pdm/cli/commands/new.py::Command.handle"
+      },
+      {
+        "module": "pdm",
+        "what": "pdm outdated",
+        "symbol": "src/pdm/cli/commands/outdated.py::Command",
+        "at": "src/pdm/cli/commands/outdated.py:45",
+        "handler": "src/pdm/cli/commands/outdated.py::Command.handle"
+      },
+      {
+        "module": "pdm",
+        "what": "pdm publish",
+        "symbol": "src/pdm/cli/commands/publish/__init__.py::Command",
+        "at": "src/pdm/cli/commands/publish/__init__.py:22",
+        "handler": "src/pdm/cli/commands/publish/__init__.py::Command.handle"
+      },
+      {
+        "module": "pdm",
+        "what": "pdm python (list, remove, install, link, find)",
+        "symbol": "src/pdm/cli/commands/python.py::Command",
+        "at": "src/pdm/cli/commands/python.py:24",
+        "handler": "src/pdm/cli/commands/python.py::Command.handle"
+      },
+      {
+        "module": "pdm",
+        "what": "pdm remove",
+        "symbol": "src/pdm/cli/commands/remove.py::Command",
+        "at": "src/pdm/cli/commands/remove.py:27",
+        "handler": "src/pdm/cli/commands/remove.py::Command.handle"
+      },
+      {
+        "module": "pdm",
+        "what": "pdm run",
+        "symbol": "src/pdm/cli/commands/run.py::Command",
+        "at": "src/pdm/cli/commands/run.py:532",
+        "handler": "src/pdm/cli/commands/run.py::Command.handle"
+      },
+      {
+        "module": "pdm",
+        "what": "pdm search",
+        "symbol": "src/pdm/cli/commands/search.py::Command",
+        "at": "src/pdm/cli/commands/search.py:48",
+        "handler": "src/pdm/cli/commands/search.py::Command.handle"
+      },
+      {
+        "module": "pdm",
+        "what": "pdm self (list, add, remove, update)",
+        "symbol": "src/pdm/cli/commands/self_cmd.py::Command",
+        "at": "src/pdm/cli/commands/self_cmd.py:59",
+        "handler": "src/pdm/cli/commands/self_cmd.py::Command.handle"
+      },
+      {
+        "module": "pdm",
+        "what": "pdm show",
+        "symbol": "src/pdm/cli/commands/show.py::Command",
+        "at": "src/pdm/cli/commands/show.py:24",
+        "handler": "src/pdm/cli/commands/show.py::Command.handle"
+      },
+      {
+        "module": "pdm",
+        "what": "pdm sync",
+        "symbol": "src/pdm/cli/commands/sync.py::Command",
+        "at": "src/pdm/cli/commands/sync.py:18",
+        "handler": "src/pdm/cli/commands/sync.py::Command.handle"
+      },
+      {
+        "module": "pdm",
+        "what": "pdm update",
+        "symbol": "src/pdm/cli/commands/update.py::Command",
+        "at": "src/pdm/cli/commands/update.py:32",
+        "handler": "src/pdm/cli/commands/update.py::Command.handle"
+      },
+      {
+        "module": "pdm",
+        "what": "pdm use",
+        "symbol": "src/pdm/cli/commands/use.py::Command",
+        "at": "src/pdm/cli/commands/use.py:18",
+        "handler": "src/pdm/cli/commands/use.py::Command.handle"
+      },
+      {
+        "module": "pdm",
+        "what": "pdm venv (activate, create, list, purge, remove)",
+        "symbol": "src/pdm/cli/commands/venv/__init__.py::Command",
+        "at": "src/pdm/cli/commands/venv/__init__.py:19",
+        "handler": "src/pdm/cli/commands/venv/__init__.py::Command.handle"
+      }
+    ],
+    "library_api": [
+      {
+        "module": "pdm",
+        "symbol": "src/pdm/core.py::Core",
+        "at": "src/pdm/core.py:104",
+        "what": "Application container passed to plugins to register commands, config items, and project/repository overrides"
+      },
+      {
+        "module": "pdm",
+        "symbol": "src/pdm/project/core.py::Project",
+        "at": "src/pdm/project/core.py:65",
+        "what": "Core project state, manifest, lockfile, workspace, and interpreter resolution API"
+      },
+      {
+        "module": "pdm",
+        "symbol": "src/pdm/cli/commands/base.py::BaseCommand",
+        "at": "src/pdm/cli/commands/base.py:16",
+        "what": "Base class for built-in and plugin CLI subcommands"
+      },
+      {
+        "module": "pdm",
+        "symbol": "src/pdm/project/config.py::Config",
+        "at": "src/pdm/project/config.py:107",
+        "what": "Layered configuration mapping and ConfigItem registration API"
+      },
+      {
+        "module": "pdm",
+        "symbol": "src/pdm/signals.py::pdm_signals",
+        "at": "src/pdm/signals.py:21",
+        "what": "Blinker lifecycle signal namespace (post_init, pre/post_lock, pre/post_install, pre/post_build, pre/post_publish, pre/post_run, pre/post_script, post_use, pre_invoke)"
+      },
+      {
+        "module": "pdm",
+        "symbol": "src/pdm/pytest.py::project",
+        "at": "src/pdm/pytest.py:422",
+        "what": "Public pytest plugin providing reusable PDM test fixtures (pdm.pytest)"
+      },
+      {
+        "module": "pdm",
+        "symbol": "src/pdm/pep582/sitecustomize.py::main",
+        "at": "src/pdm/pep582/sitecustomize.py:109",
+        "what": "PEP 582 sitecustomize hook loaded via PYTHONPATH into user Python processes"
+      },
+      {
+        "module": "pdm",
+        "at": ".pre-commit-hooks.yaml:1",
+        "what": "Exported pre-commit hooks: pdm-lock-check, pdm-export, and pdm-sync"
+      }
+    ],
+    "scheduled": [
+      {
+        "module": "pdm",
+        "what": "Dependabot monthly GitHub Actions version updates",
+        "at": ".github/dependabot.yml:7",
+        "every": "monthly"
+      },
+      {
+        "module": "pdm",
+        "what": "pre-commit.ci monthly hook autoupdate",
+        "at": ".pre-commit-config.yaml:2",
+        "every": "monthly"
+      }
+    ],
+    "test": [
+      {
+        "module": "pdm",
+        "at": "tests/cli/test_actions.py:9",
+        "symbol": "tests/cli/test_actions.py::test_get_latest_pdm_version_success",
+        "runner": "pytest",
+        "tests_in_file": 2
+      },
+      {
+        "module": "pdm",
+        "at": "tests/cli/test_add.py:32",
+        "symbol": "tests/cli/test_add.py::test_add_package",
+        "runner": "pytest",
+        "tests_in_file": 42
+      },
+      {
+        "module": "pdm",
+        "at": "tests/cli/test_build.py:23",
+        "symbol": "tests/cli/test_build.py::test_build_command",
+        "runner": "pytest",
+        "tests_in_file": 13
+      },
+      {
+        "module": "pdm",
+        "at": "tests/cli/test_cache.py:35",
+        "symbol": "tests/cli/test_cache.py::test_cache_list",
+        "runner": "pytest",
+        "tests_in_file": 9
+      },
+      {
+        "module": "pdm",
+        "at": "tests/cli/test_completion.py:62",
+        "symbol": "tests/cli/test_completion.py::test_completion_bash",
+        "runner": "pytest",
+        "tests_in_file": 14
+      },
+      {
+        "module": "pdm",
+        "at": "tests/cli/test_config.py:8",
+        "symbol": "tests/cli/test_config.py::test_config_command",
+        "runner": "pytest",
+        "tests_in_file": 25
+      },
+      {
+        "module": "pdm",
+        "at": "tests/cli/test_fix.py:14",
+        "symbol": "tests/cli/test_fix.py::test_fix_non_existing_problem",
+        "runner": "pytest",
+        "tests_in_file": 4
+      },
+      {
+        "module": "pdm",
+        "at": "tests/cli/test_hooks.py:15",
+        "symbol": "tests/cli/test_hooks.py::test_pre_script_fail_fast",
+        "runner": "pytest",
+        "tests_in_file": 10
+      },
+      {
+        "module": "pdm",
+        "at": "tests/cli/test_info.py:6",
+        "symbol": "tests/cli/test_info.py::test_info_command_packages_option",
+        "runner": "pytest",
+        "tests_in_file": 9
+      },
+      {
+        "module": "pdm",
+        "at": "tests/cli/test_init.py:24",
+        "symbol": "tests/cli/test_init.py::test_init_validate_python_requires",
+        "runner": "pytest",
+        "tests_in_file": 26
+      },
+      {
+        "module": "pdm",
+        "at": "tests/cli/test_install.py:9",
+        "symbol": "tests/cli/test_install.py::test_sync_packages_with_group_all",
+        "runner": "pytest",
+        "tests_in_file": 38
+      },
+      {
+        "module": "pdm",
+        "at": "tests/cli/test_list.py:15",
+        "symbol": "tests/cli/test_list.py::test_list_command",
+        "runner": "pytest",
+        "tests_in_file": 36
+      },
+      {
+        "module": "pdm",
+        "at": "tests/cli/test_lock.py:20",
+        "symbol": "tests/cli/test_lock.py::test_lock_command",
+        "runner": "pytest",
+        "tests_in_file": 83
+      },
+      {
+        "module": "pdm",
+        "at": "tests/cli/test_lock_extra_markers.py:32",
+        "symbol": "tests/cli/test_lock_extra_markers.py::test_lock_preserves_extra_markers",
+        "runner": "pytest",
+        "tests_in_file": 10
+      },
+      {
+        "module": "pdm",
+        "at": "tests/cli/test_others.py:12",
+        "symbol": "tests/cli/test_others.py::test_build_distributions",
+        "runner": "pytest",
+        "tests_in_file": 33
+      },
+      {
+        "module": "pdm",
+        "at": "tests/cli/test_outdated.py:10",
+        "symbol": "tests/cli/test_outdated.py::test_outdated",
+        "runner": "pytest",
+        "tests_in_file": 5
+      },
+      {
+        "module": "pdm",
+        "at": "tests/cli/test_pep582.py:17",
+        "symbol": "tests/cli/test_pep582.py::test_pep582_bash_setup_preserves_installation_path",
+        "runner": "pytest",
+        "tests_in_file": 2
+      },
+      {
+        "module": "pdm",
+        "at": "tests/cli/test_pep582_preservation.py:24",
+        "symbol": "tests/cli/test_pep582_preservation.py::test_pep582_setup_preserves_literals_order_and_repeated_exports",
+        "runner": "pytest",
+        "tests_in_file": 1
+      },
+      {
+        "module": "pdm",
+        "at": "tests/cli/test_publish.py:23",
+        "symbol": "tests/cli/test_publish.py::test_package_parse_metadata",
+        "runner": "pytest",
+        "tests_in_file": 21
+      },
+      {
+        "module": "pdm",
+        "at": "tests/cli/test_python.py:65",
+        "symbol": "tests/cli/test_python.py::test_install_python",
+        "runner": "pytest",
+        "tests_in_file": 13
+      },
+      {
+        "module": "pdm",
+        "at": "tests/cli/test_remove.py:22",
+        "symbol": "tests/cli/test_remove.py::test_remove_command",
+        "runner": "pytest",
+        "tests_in_file": 17
+      },
+      {
+        "module": "pdm",
+        "at": "tests/cli/test_run.py:33",
+        "symbol": "tests/cli/test_run.py::test_pep582_launcher_for_python_interpreter",
+        "runner": "pytest",
+        "tests_in_file": 88
+      },
+      {
+        "module": "pdm",
+        "at": "tests/cli/test_run_paths.py:15",
+        "symbol": "tests/cli/test_run_paths.py::test_named_python_script_from_subdirectory",
+        "runner": "pytest",
+        "tests_in_file": 3
+      },
+      {
+        "module": "pdm",
+        "at": "tests/cli/test_run_shell_placeholder.py:14",
+        "symbol": "tests/cli/test_run_shell_placeholder.py::test_pdm_placeholder_quotes_interpreter_for_target_shell",
+        "runner": "pytest",
+        "tests_in_file": 2
+      },
+      {
+        "module": "pdm",
+        "at": "tests/cli/test_search.py:9",
+        "symbol": "tests/cli/test_search.py::test_print_results_empty_hits",
+        "runner": "pytest",
+        "tests_in_file": 8
+      },
+      {
+        "module": "pdm",
+        "at": "tests/cli/test_self_command.py:41",
+        "symbol": "tests/cli/test_self_command.py::test_self_list",
+        "runner": "pytest",
+        "tests_in_file": 16
+      },
+      {
+        "module": "pdm",
+        "at": "tests/cli/test_show.py:12",
+        "symbol": "tests/cli/test_show.py::test_filter_stable_with_stable_version",
+        "runner": "pytest",
+        "tests_in_file": 10
+      },
+      {
+        "module": "pdm",
+        "at": "tests/cli/test_template.py:23",
+        "symbol": "tests/cli/test_template.py::test_split_git_branch",
+        "runner": "pytest",
+        "tests_in_file": 5
+      },
+      {
+        "module": "pdm",
+        "at": "tests/cli/test_update.py:20",
+        "symbol": "tests/cli/test_update.py::test_update_packages_with_top",
+        "runner": "pytest",
+        "tests_in_file": 23
+      },
+      {
+        "module": "pdm",
+        "at": "tests/cli/test_use.py:13",
+        "symbol": "tests/cli/test_use.py::test_use_command",
+        "runner": "pytest",
+        "tests_in_file": 7
+      },
+      {
+        "module": "pdm",
+        "at": "tests/cli/test_utils.py:11",
+        "symbol": "tests/cli/test_utils.py::test_help_with_unknown_arguments",
+        "runner": "pytest",
+        "tests_in_file": 4
+      },
+      {
+        "module": "pdm",
+        "at": "tests/cli/test_venv.py:35",
+        "symbol": "tests/cli/test_venv.py::test_core_registration_does_not_import_runtime_helpers",
+        "runner": "pytest",
+        "tests_in_file": 26
+      },
+      {
+        "module": "pdm",
+        "at": "tests/environments/test_environment.py:24",
+        "symbol": "tests/environments/test_environment.py::test_packages_path_compat_suffix_32",
+        "runner": "pytest",
+        "tests_in_file": 14
+      },
+      {
+        "module": "pdm",
+        "at": "tests/environments/test_shebangs.py:20",
+        "symbol": "tests/environments/test_shebangs.py::test_get_shebang_path",
+        "runner": "pytest",
+        "tests_in_file": 9
+      },
+      {
+        "module": "pdm",
+        "at": "tests/models/test_auth.py:11",
+        "symbol": "tests/models/test_auth.py::test_auth_selects_closest_source",
+        "runner": "pytest",
+        "tests_in_file": 9
+      },
+      {
+        "module": "pdm",
+        "at": "tests/models/test_backends.py:30",
+        "symbol": "tests/models/test_backends.py::test_project_backend",
+        "runner": "pytest",
+        "tests_in_file": 4
+      },
+      {
+        "module": "pdm",
+        "at": "tests/models/test_caches.py:11",
+        "symbol": "tests/models/test_caches.py::test_package_cache_can_retry_after_unpacking_failure",
+        "runner": "pytest",
+        "tests_in_file": 1
+      },
+      {
+        "module": "pdm",
+        "at": "tests/models/test_candidates.py:27",
+        "symbol": "tests/models/test_candidates.py::test_parse_local_directory_metadata",
+        "runner": "pytest",
+        "tests_in_file": 31
+      },
+      {
+        "module": "pdm",
+        "at": "tests/models/test_locked_repository.py:35",
+        "symbol": "tests/models/test_locked_repository.py::test_get_dependencies_populates_candidate_metadata",
+        "runner": "pytest",
+        "tests_in_file": 24
+      },
+      {
+        "module": "pdm",
+        "at": "tests/models/test_marker.py:34",
+        "symbol": "tests/models/test_marker.py::test_split_pyspec",
+        "runner": "pytest",
+        "tests_in_file": 4
+      },
+      {
+        "module": "pdm",
+        "at": "tests/models/test_requirements.py:85",
+        "symbol": "tests/models/test_requirements.py::test_convert_req_dict_to_req_line",
+        "runner": "pytest",
+        "tests_in_file": 14
+      },
+      {
+        "module": "pdm",
+        "at": "tests/models/test_session.py:18",
+        "symbol": "tests/models/test_session.py::test_session_sources_all_proxy",
+        "runner": "pytest",
+        "tests_in_file": 11
+      },
+      {
+        "module": "pdm",
+        "at": "tests/models/test_setup_parsing.py:41",
+        "symbol": "tests/models/test_setup_parsing.py::test_parse_setup_cfg",
+        "runner": "pytest",
+        "tests_in_file": 3
+      },
+      {
+        "module": "pdm",
+        "at": "tests/models/test_setup_parsing_extra.py:11",
+        "symbol": "tests/models/test_setup_parsing_extra.py::test_setup_update_truthiness_semantics",
+        "runner": "pytest",
+        "tests_in_file": 25
+      },
+      {
+        "module": "pdm",
+        "at": "tests/models/test_specifiers.py:29",
+        "symbol": "tests/models/test_specifiers.py::test_normalize_pyspec",
+        "runner": "pytest",
+        "tests_in_file": 13
+      },
+      {
+        "module": "pdm",
+        "at": "tests/models/test_versions.py:8",
+        "symbol": "tests/models/test_versions.py::test_unsupported_post_version",
+        "runner": "pytest",
+        "tests_in_file": 12
+      },
+      {
+        "module": "pdm",
+        "at": "tests/models/test_working_set.py:12",
+        "symbol": "tests/models/test_working_set.py::test_egglink_finder_reads_link_target",
+        "runner": "pytest",
+        "tests_in_file": 5
+      },
+      {
+        "module": "pdm",
+        "at": "tests/resolver/test_graph.py:6",
+        "symbol": "tests/resolver/test_graph.py::test_ordered_set",
+        "runner": "pytest",
+        "tests_in_file": 1
+      },
+      {
+        "module": "pdm",
+        "at": "tests/resolver/test_providers.py:23",
+        "symbol": "tests/resolver/test_providers.py::test_narrow_requirement_selection_promotes_repeated_conflicts",
+        "runner": "pytest",
+        "tests_in_file": 2
+      },
+      {
+        "module": "pdm",
+        "at": "tests/resolver/test_resolve.py:65",
+        "symbol": "tests/resolver/test_resolve.py::test_resolve_named_requirement",
+        "runner": "pytest",
+        "tests_in_file": 35
+      },
+      {
+        "module": "pdm",
+        "at": "tests/resolver/test_uv_exclude_newer.py:6",
+        "symbol": "tests/resolver/test_uv_exclude_newer.py::test_uv_exclude_newer_overrides",
+        "runner": "pytest",
+        "tests_in_file": 1
+      },
+      {
+        "module": "pdm",
+        "at": "tests/resolver/test_uv_git_subdirectories.py:25",
+        "symbol": "tests/resolver/test_uv_git_subdirectories.py::test_uv_pyproject_keeps_git_subdirectory",
+        "runner": "pytest",
+        "tests_in_file": 3
+      },
+      {
+        "module": "pdm",
+        "at": "tests/resolver/test_uv_resolver.py:31",
+        "symbol": "tests/resolver/test_uv_resolver.py::test_resolve_requirements",
+        "runner": "pytest",
+        "tests_in_file": 7
+      },
+      {
+        "module": "pdm",
+        "at": "tests/test_doc_generation.py:6",
+        "symbol": "tests/test_doc_generation.py::test_cli_reference_includes_command_notes",
+        "runner": "pytest",
+        "tests_in_file": 1
+      },
+      {
+        "module": "pdm",
+        "at": "tests/test_formats.py:36",
+        "symbol": "tests/test_formats.py::test_convert_pipfile",
+        "runner": "pytest",
+        "tests_in_file": 77
+      },
+      {
+        "module": "pdm",
+        "at": "tests/test_installer.py:58",
+        "symbol": "tests/test_installer.py::test_install_wheel_with_inconsistent_dist_info",
+        "runner": "pytest",
+        "tests_in_file": 12
+      },
+      {
+        "module": "pdm",
+        "at": "tests/test_installer_manager.py:9",
+        "symbol": "tests/test_installer_manager.py::test_install_passes_candidate_options",
+        "runner": "pytest",
+        "tests_in_file": 7
+      },
+      {
+        "module": "pdm",
+        "at": "tests/test_integration.py:31",
+        "symbol": "tests/test_integration.py::test_basic_integration",
+        "runner": "pytest",
+        "tests_in_file": 8
+      },
+      {
+        "module": "pdm",
+        "at": "tests/test_plugin.py:41",
+        "symbol": "tests/test_plugin.py::test_plugin_new_command",
+        "runner": "pytest",
+        "tests_in_file": 7
+      },
+      {
+        "module": "pdm",
+        "at": "tests/test_project.py:38",
+        "symbol": "tests/test_project.py::test_project_toml_files_are_written_atomically",
+        "runner": "pytest",
+        "tests_in_file": 67
+      },
+      {
+        "module": "pdm",
+        "at": "tests/test_requirements_export_relative.py:8",
+        "symbol": "tests/test_requirements_export_relative.py::test_export_editable_local_path_as_relative",
+        "runner": "pytest",
+        "tests_in_file": 2
+      },
+      {
+        "module": "pdm",
+        "at": "tests/test_signals.py:12",
+        "symbol": "tests/test_signals.py::test_post_init_signal",
+        "runner": "pytest",
+        "tests_in_file": 5
+      },
+      {
+        "module": "pdm",
+        "at": "tests/test_synchronizer_base.py:24",
+        "symbol": "tests/test_synchronizer_base.py::test_editables_candidate",
+        "runner": "pytest",
+        "tests_in_file": 11
+      },
+      {
+        "module": "pdm",
+        "at": "tests/test_utils.py:36",
+        "symbol": "tests/test_utils.py::test_create_tracked_tempdir",
+        "runner": "pytest",
+        "tests_in_file": 36
+      }
+    ]
+  },
+  "routes": [],
+  "external_calls": [
+    {
+      "caller": "src/pdm/models/repositories/pypi.py:64",
+      "to": "pypi",
+      "what": "fetches package dependency metadata from the PyPI JSON API when pypi.json_api is enabled"
+    },
+    {
+      "caller": "src/pdm/models/repositories/pypi.py:96",
+      "to": "pypi",
+      "what": "queries Simple API package listings and downloads distributions via unearth PackageFinder"
+    },
+    {
+      "caller": "src/pdm/models/repositories/pypi.py:108",
+      "to": "PyOven search API",
+      "what": "queries https://pyoven.org/api/search for pdm search"
+    },
+    {
+      "caller": "src/pdm/cli/actions.py:419",
+      "to": "pypi",
+      "what": "queries the default PyPI source for the latest PDM version during check_update and self update"
+    },
+    {
+      "caller": "src/pdm/cli/commands/publish/repository.py:86",
+      "to": "pypi",
+      "what": "requests /_/oidc/audience and /_/oidc/mint-token for PyPI OIDC Trusted Publishing"
+    },
+    {
+      "caller": "src/pdm/cli/commands/publish/repository.py:171",
+      "to": "pypi",
+      "what": "uploads sdist/wheel distributions via multipart POST to https://upload.pypi.org/legacy/"
+    },
+    {
+      "caller": "src/pdm/cli/commands/publish/repository.py:134",
+      "to": "TestPyPI",
+      "what": "uploads pre-release distributions to https://test.pypi.org/legacy/ when --repository testpypi is selected"
+    },
+    {
+      "caller": "src/pdm/cli/commands/python.py:169",
+      "to": "github",
+      "what": "downloads python-build-standalone archives via pbs_installer"
+    },
+    {
+      "caller": "src/pdm/cli/templates/__init__.py:113",
+      "to": "github",
+      "what": "clones named project templates from https://github.com/pdm-project/template-<name>"
+    },
+    {
+      "caller": "src/pdm/cli/commands/self_cmd.py:251",
+      "to": "github",
+      "what": "installs PDM from git+https://github.com/pdm-project/pdm@main when running pdm self update --head"
+    },
+    {
+      "caller": "install-pdm.sh:111",
+      "to": "github",
+      "what": "queries GitHub Releases API and downloads release binary archive and SHA-256 checksum"
+    },
+    {
+      "caller": "install-pdm.ps1:138",
+      "to": "github",
+      "what": "queries GitHub Releases API via Invoke-RestMethod and downloads Windows binary zip and checksum"
+    },
+    {
+      "caller": "install-pdm.py:239",
+      "to": "PyPA virtualenv bootstrap",
+      "what": "downloads virtualenv.pyz when venv and virtualenv are absent"
+    },
+    {
+      "caller": "install-pdm.py:283",
+      "to": "pypi",
+      "what": "installs pdm[locked] from PyPI (or git+GitHub on --version HEAD) into the isolated installer venv"
+    },
+    {
+      "caller": "tasks/max_versions.py:40",
+      "to": "Python.org downloads",
+      "what": "scrapes https://python.org/downloads/ to update src/pdm/models/python_max_versions.json"
+    },
+    {
+      "caller": "docs/assets/extra.js:31",
+      "to": "PDM expansions API",
+      "what": "fetches random PDM acronym expansions for the documentation banner"
+    },
+    {
+      "caller": ".github/workflows/ci.yml:95",
+      "to": "codecov",
+      "what": "uploads coverage.xml from CI test runs via codecov/codecov-action"
+    },
+    {
+      "caller": ".github/workflows/release.yml:56",
+      "to": "pypi",
+      "what": "publishes built PDM sdist and wheel to PyPI via OIDC Trusted Publishing"
+    },
+    {
+      "caller": ".github/workflows/release.yml:64",
+      "to": "github",
+      "what": "creates GitHub Release, dispatches frostming/scoop-frostming, downloads ofek/pyapp, and uploads PyApp binary archives"
+    }
+  ],
+  "stores": {
+    "pyproject-toml": {
+      "kind": "file",
+      "declared_in": "src/pdm/project/project_file.py:23",
+      "reads": [
+        "src/pdm/project/toml_file.py:28",
+        "src/pdm/project/project_file.py:26"
+      ],
+      "writes": [
+        "src/pdm/project/project_file.py:52",
+        "src/pdm/project/toml_file.py:62"
+      ],
+      "what": "Project pyproject.toml file storing PEP 621 metadata, dependencies, PEP 735 dependency-groups, and [tool.pdm.*] configuration."
+    },
+    "lockfile": {
+      "kind": "file",
+      "declared_in": "src/pdm/project/lockfile/base.py:42",
+      "reads": [
+        "src/pdm/project/core.py:224",
+        "src/pdm/project/toml_file.py:28"
+      ],
+      "writes": [
+        "src/pdm/project/lockfile/base.py:111",
+        "src/pdm/project/lockfile/pdmlock.py:86",
+        "src/pdm/project/lockfile/pylock.py:58"
+      ],
+      "what": "Project lockfile (pdm.lock or PEP 751 pylock.toml) storing resolved packages, hashes, groups, markers, and lock targets."
+    },
+    "pdm-config": {
+      "kind": "file",
+      "declared_in": "src/pdm/project/config.py:107",
+      "reads": [
+        "src/pdm/project/config.py:39",
+        "src/pdm/project/core.py:94"
+      ],
+      "writes": [
+        "src/pdm/project/config.py:375"
+      ],
+      "what": "Site config.toml, global user config.toml, and project-local pdm.toml configuration files."
+    },
+    "saved-python": {
+      "kind": "file",
+      "declared_in": "src/pdm/project/core.py:293",
+      "reads": [
+        "src/pdm/project/core.py:297"
+      ],
+      "writes": [
+        "src/pdm/project/core.py:310"
+      ],
+      "what": "Project-local .pdm-python file recording the absolute path of the selected Python interpreter."
+    },
+    "http-cache": {
+      "kind": "sqlite",
+      "declared_in": "src/pdm/models/session.py:93",
+      "reads": [
+        "src/pdm/models/session.py:115",
+        "src/pdm/models/session.py:171"
+      ],
+      "writes": [
+        "src/pdm/models/session.py:115",
+        "src/pdm/models/session.py:174"
+      ],
+      "what": "Thread-safe SQLite HTTP response cache managed by hishel at <cache_dir>/http/.cache/hishel."
+    },
+    "package-caches": {
+      "kind": "file",
+      "declared_in": "src/pdm/models/caches.py:33",
+      "reads": [
+        "src/pdm/models/caches.py:40",
+        "src/pdm/models/caches.py:161",
+        "src/pdm/models/caches.py:238"
+      ],
+      "writes": [
+        "src/pdm/models/caches.py:50",
+        "src/pdm/models/caches.py:167",
+        "src/pdm/models/caches.py:285",
+        "src/pdm/cli/actions.py:428"
+      ],
+      "what": "File caches under cache_dir: metadata JSON, SHA-256 artifact hashes, built wheels, unpacked packages, project plugins, and self-check state."
+    },
+    "project-environment": {
+      "kind": "file",
+      "declared_in": "src/pdm/environments/base.py:37",
+      "reads": [
+        "src/pdm/environments/base.py:232"
+      ],
+      "writes": [
+        "src/pdm/installers/installers.py:138",
+        "src/pdm/cli/commands/venv/backends.py:131"
+      ],
+      "what": "Project virtual environment (.venv, centralized venv, conda prefix) or PEP 582 __pypackages__ directory."
+    },
+    "managed-pythons": {
+      "kind": "file",
+      "declared_in": "src/pdm/project/config.py:224",
+      "reads": [
+        "src/pdm/cli/commands/python.py:46"
+      ],
+      "writes": [
+        "src/pdm/cli/commands/python.py:175"
+      ],
+      "what": "Standalone Python interpreter installations managed under python.install_root (<user_data_dir>/pdm/python)."
+    },
+    "os-keyring": {
+      "kind": "keyring",
+      "declared_in": "src/pdm/models/auth.py:82",
+      "reads": [
+        "src/pdm/models/auth.py:88"
+      ],
+      "writes": [
+        "src/pdm/models/auth.py:100",
+        "src/pdm/models/auth.py:113"
+      ],
+      "what": "Optional OS keyring storing index and publish repository passwords under pdm-pypi-<name> and pdm-repository-<name>."
+    }
+  },
+  "config": [
+    {
+      "at": "pyproject.toml:1",
+      "what": "PEP 621 package metadata, dependencies, optional-dependencies, PEP 735 dependency-groups, pdm-backend/pdm-build-locked config, ruff/mypy/pytest/coverage/towncrier settings, and [tool.pdm.scripts]"
+    },
+    {
+      "at": "pdm.lock:1",
+      "what": "PDM 4.5.1 lockfile pinning 94 packages across groups default, all, doc, keyring, pytest, test, tox, and workflow"
+    },
+    {
+      "at": "tox.ini:1",
+      "what": "tox-pdm multi-Python test matrix (py310-py314)"
+    },
+    {
+      "at": "mkdocs.yml:1",
+      "what": "Zensical / mkdocstrings documentation site navigation, theme, analytics, and watch config"
+    },
+    {
+      "at": ".readthedocs.yaml:5",
+      "what": "Read the Docs v2 build specification using install-pdm.py and Zensical"
+    },
+    {
+      "at": ".pre-commit-config.yaml:1",
+      "what": "Pre-commit hooks for ruff, ruff-format, codespell, and mypy (run via prek)"
+    },
+    {
+      "at": ".pre-commit-hooks.yaml:1",
+      "what": "Downstream pre-commit hook definitions exported by PDM (pdm-lock-check, pdm-export, pdm-sync)"
+    },
+    {
+      "at": "codecov.yml:1",
+      "what": "Codecov notification threshold (after_n_builds: 12)"
+    },
+    {
+      "at": ".github/dependabot.yml:1",
+      "what": "Monthly Dependabot updates for GitHub Actions"
+    },
+    {
+      "at": "src/pdm/project/config.py:107",
+      "what": "Declarative registry of all built-in PDM configuration keys, defaults, coercions, and PDM_* environment variable bindings"
+    },
+    {
+      "at": "src/pdm/models/python_max_versions.json:1",
+      "what": "Generated table of maximum known CPython patch versions per major/minor series"
+    }
+  ],
+  "gaps": [
+    {
+      "what": "All 1066 pytest test functions across 64 files are summarized as one entry per test file in entry_points.test (with tests_in_file counts).",
+      "why": "Keeps the graph reference concise while citing every test module and its first test symbol."
+    },
+    {
+      "what": "Runtime PDM plugins loaded via importlib.metadata entry points (groups 'pdm' and 'pdm.plugin') or cache_dir/plugins.",
+      "why": "Plugin packages are external to this repository and only discovered at runtime."
+    },
+    {
+      "what": "22 nested fixture projects under tests/fixtures/projects/ plus tests/fixtures/pyproject.toml, tests/fixtures/Pipfile, and src/pdm/cli/templates/{default,minimal}/pyproject.toml are excluded from modules.",
+      "why": "They are test fixtures copied into temporary directories by tests/conftest.py or scaffolding templates copied by pdm init/new, not build units of this repository."
+    }
+  ]
+}

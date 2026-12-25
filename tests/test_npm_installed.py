@@ -77,6 +77,25 @@ def test_public_dist_tag_is_independent_of_installed_version(tmp_path):
     assert not (fresh / "executed").exists()
 
 
+def test_a_catalog_gives_the_package_that_stands_there_and_a_git_package_is_counted_as_missing(tmp_path):
+    """npm's parser refuses `catalog:` and `workspace:`. Neither a linked folder nor pnpm's copy of a member is missing. A
+    published package can still ask for `workspace:*`, and npm throws for an override that names no package."""
+    write(tmp_path, ".", name="project", dependencies={
+        "kit": "catalog:", "pretty": "catalog:tools", "absent": "catalog:", "fork": "git+https://git.example/fork.git",
+        "local": "file:lib", "member": "workspace:*", "plain": "^1"}, overrides={"ghost": "$ghost"})
+    write(tmp_path, "lib", name="local", version="1.0.0")
+    for place, name, asks in (
+            ("kit", "kit", {"helper": "^2", "stray": "workspace:*", "ghost": "^1"}), ("pretty", "plain", {}),
+            ("fork", "fork", {"hidden": "^1"}), ("member", "member", {}), ("plain", "plain", {}),
+            ("helper", "helper", {}), ("hidden", "hidden", {}), ("stray", "stray", {})):
+        write(tmp_path, f"node_modules/{place}", name=name, version="1.0.0" if name != "helper" else "2.1.0", dependencies=asks)
+    (tmp_path / "node_modules/local").symlink_to(tmp_path / "lib", target_is_directory=True)
+    result = observe(tmp_path, ["."])["."]
+    assert {(item["name"], item.get("alias"), item["direct"]) for item in result["installed"]} == {
+        ("kit", None, True), ("helper", None, False), ("plain", "pretty", True), ("plain", None, True)}
+    assert result["missing"] == 3  # `absent`, `fork` and `stray`
+
+
 def test_reader_rejects_bad_rows_and_keeps_actual_when_registry_fails():
     commands = [{"inputs": {source.ROOTS: '[".", "web"]'}}]
     row = {"name": "lib-ciao", "version": "20.1.7", "location": "node_modules/lib-ciao",

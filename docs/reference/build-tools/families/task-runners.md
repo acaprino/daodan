@@ -8,6 +8,9 @@ A task runner restores no dependencies and no analyzer of [step 5](../../../arch
 reads its files. Make's second role, building C and C++ under Bear for the compilation database, belongs to
 [C and C++](c-cpp.md).
 
+The problems met with these tools, the rule that holds today and the tests to run when one changes are in the
+[tool playbook](../../tool-playbook.md#ci-steps-apt-and-task-runners).
+
 ## How the family is recognised
 
 The four model sources (`make`, `just`, `mise`, `task`) are not named in `daodan/data/build-tools.json`, so
@@ -72,11 +75,11 @@ No analyzer reads a task runner's file. See [C and C++](c-cpp.md) for Make targe
 
 A start, build or test whose runner is `make`, `just`, `task` or `mise` belongs to the family of that name
 (`dynamic/runner.py`, `TASK_RUNNERS`; the tuple also holds `tox`, described in [tox](../tox.md)). The person chooses
-what runs ([Run project commands for observation only when the person asks](../../../adr/2026-12-13-run-project-commands-for-observation-only-when-the-person-asks.md)).
+what runs ([Verify only selected suites before application starts](../../../adr/2026-12-21-verify-only-selected-suites-before-application-starts.md)).
 
 - **Preparation.** Just, Task and mise are unpacked onto `PATH` from the pins of `preparation.NEEDS`, the same pins
   step 4 uses. Make is the image's. Toolchains the project declares are installed by mise
-  ([mise](../mise.md#installer-of-declared-toolchains)).
+  ([mise](../mise.md#project-toolchains)).
 - **Execution.** The node's `call` runs in its `root` as written, under `timeout -k 30 900` for a build. A start runs
   under Daodan's driver, which waits up to 90 seconds for the port. A test has 900 seconds.
 - What the recipe itself runs (a compiler, a package manager) is the recipe's: Daodan restores nothing for it.

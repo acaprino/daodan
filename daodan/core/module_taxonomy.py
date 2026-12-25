@@ -7,6 +7,7 @@ Standard library only (plus `SURFACES` from `registry_build`); zero regular expr
 """
 from __future__ import annotations
 
+from collections import Counter
 import posixpath
 from collections.abc import Mapping, Sequence
 
@@ -188,6 +189,49 @@ def validate_module_classification(record: Mapping[str, object]) -> list[str]:
     return errors
 
 
+def _unit_key_index(
+    all_units: Sequence[Mapping[str, object]],
+) -> tuple[Counter[str], Counter[tuple[str, str]], Counter[str], set[str]]:
+    name_or_unnamed_root: Counter[str] = Counter()
+    name_root_counts: Counter[tuple[str, str]] = Counter()
+    root_counts: Counter[str] = Counter()
+    named_set: set[str] = set()
+    for item in all_units:
+        peer_name = _clean_text(item.get("name"))
+        peer_root = norm_root(item.get("root"))
+        root_counts[peer_root] += 1
+        if peer_name is not None:
+            name_or_unnamed_root[peer_name] += 1
+            name_root_counts[(peer_name, peer_root)] += 1
+            named_set.add(peer_name)
+        else:
+            name_or_unnamed_root[peer_root] += 1
+    return name_or_unnamed_root, name_root_counts, root_counts, named_set
+
+
+def _unit_key_from_index(
+    name: str | None,
+    root: str,
+    tool: str | None,
+    index: tuple[Counter[str], Counter[tuple[str, str]], Counter[str], set[str]],
+) -> str:
+    clean_name = _clean_text(name)
+    clean_root = norm_root(root)
+    clean_tool = _clean_text(tool)
+    name_or_unnamed_root, name_root_counts, root_counts, named_set = index
+
+    if clean_name is not None:
+        if name_or_unnamed_root[clean_name] <= 1:
+            return clean_name
+        if name_root_counts[(clean_name, clean_root)] <= 1:
+            return f"{clean_name}@{clean_root}"
+        return f"{clean_name}@{clean_root}@{clean_tool}" if clean_tool else f"{clean_name}@{clean_root}"
+
+    if root_counts[clean_root] <= 1 and clean_root not in named_set:
+        return clean_root
+    return f"{clean_root}@{clean_tool}" if clean_tool else clean_root
+
+
 def unit_key(
     name: str | None,
     root: str,
@@ -202,38 +246,7 @@ def unit_key(
     - Duplicate `(name, root)` across ecosystems returns `f"{name}@{root}@{tool}"`.
     - Unnamed units (`name is None`) return `root` when unique at that root, else `f"{root}@{tool}"`.
     """
-    clean_name = _clean_text(name)
-    clean_root = norm_root(root)
-    clean_tool = _clean_text(tool)
-
-    if clean_name is not None:
-        name_peers = 0
-        name_root_peers = 0
-        for item in all_units:
-            peer_name = _clean_text(item.get("name"))
-            peer_root = norm_root(item.get("root"))
-            if peer_name == clean_name or (peer_name is None and peer_root == clean_name):
-                name_peers += 1
-            if peer_name == clean_name and peer_root == clean_root:
-                name_root_peers += 1
-        if name_peers <= 1:
-            return clean_name
-        if name_root_peers <= 1:
-            return f"{clean_name}@{clean_root}"
-        return f"{clean_name}@{clean_root}@{clean_tool}" if clean_tool else f"{clean_name}@{clean_root}"
-
-    root_peers = 0
-    root_name_clash = False
-    for item in all_units:
-        peer_name = _clean_text(item.get("name"))
-        peer_root = norm_root(item.get("root"))
-        if peer_root == clean_root:
-            root_peers += 1
-        if peer_name == clean_root:
-            root_name_clash = True
-    if root_peers <= 1 and not root_name_clash:
-        return clean_root
-    return f"{clean_root}@{clean_tool}" if clean_tool else clean_root
+    return _unit_key_from_index(name, root, tool, _unit_key_index(all_units))
 
 
 def duplicate_unit_identities(units: Sequence[Mapping[str, object]]) -> list[str]:
@@ -242,6 +255,7 @@ def duplicate_unit_identities(units: Sequence[Mapping[str, object]]) -> list[str
     seen_eco: dict[tuple[str, str, str | None], int] = {}
     seen_root_eco: dict[tuple[str, str], list[tuple[int, str | None]]] = {}
     seen_keys: dict[str, int] = {}
+    index = _unit_key_index(units)
 
     for idx, item in enumerate(units):
         name = _clean_text(item.get("name"))
@@ -272,7 +286,7 @@ def duplicate_unit_identities(units: Sequence[Mapping[str, object]]) -> list[str
                 seen_eco[sig] = idx
             peers.append((idx, name))
 
-        key = unit_key(name, root, tool, all_units=units)
+        key = _unit_key_from_index(name, root, tool, index)
         if key in seen_keys:
             errors.append(f"unit_key collision {key!r} (entries {seen_keys[key]} and {idx})")
         else:

@@ -3,12 +3,12 @@
   "root": "normcap",
   "scope": "sistema",
   "commit": "acaccb7604d548a56d80a91209647026ec1a9165",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "nodes": [
     {
       "name": "NormCap desktop app",
       "type": "applicazione",
-      "what": "Runs the Qt application and tray lifecycle.",
+      "what": "Qt program that lives in the overlay windows and, if chosen, in the system tray. It prepares the environment, allows one running copy, coordinates capture, recognition and result, and leaves when the work is done.",
       "proof": [
         {
           "at": "normcap/app.py:47",
@@ -17,13 +17,18 @@
       ],
       "members": [
         "normcap/gui",
-        "normcap/app.py"
+        "normcap/app.py",
+        "normcap/__main__.py",
+        "normcap/argparser.py",
+        "normcap/environment.py",
+        "normcap/logger_config.py",
+        "normcap/system"
       ]
     },
     {
       "name": "Desktop user",
       "type": "attore",
-      "what": "Selects an area of the desktop and uses the resulting text.",
+      "what": "Starts NormCap, selects an area of the desktop, changes the options and uses the resulting text.",
       "proof": [
         {
           "at": "normcap/gui/window.py:350",
@@ -35,7 +40,7 @@
     {
       "name": "Screen selection overlay",
       "type": "schermata",
-      "what": "Qt overlay emits a rectangle with its screen index.",
+      "what": "Full-screen window on each screen that shows the screenshot and emits the rectangle drawn by the user with its screen index. Esc cancels.",
       "proof": [
         {
           "at": "normcap/gui/window.py:350",
@@ -50,7 +55,7 @@
     {
       "name": "Screen capture adapters",
       "type": "funzionalità",
-      "what": "Dispatches screenshots to the explicitly selected or compatible backend.",
+      "what": "Takes one picture per screen with the method asked for or with the first of Qt, grim, gnome-screenshot, spectacle and the desktop portal that works.",
       "proof": [
         {
           "at": "normcap/gui/application.py:425",
@@ -65,8 +70,12 @@
     {
       "name": "Text and code detector",
       "type": "funzionalità",
-      "what": "Looks for codes and optionally performs text OCR.",
+      "what": "Looks for QR and bar codes with ZXing first and stops there when it finds one. Otherwise it runs the text OCR and formats the text by its type.",
       "proof": [
+        {
+          "at": "normcap/detection/detector.py:31",
+          "has": "Codes detected, skipping OCR."
+        },
         {
           "at": "normcap/detection/detector.py:36",
           "has": "ocr.recognize.get_text_from_image"
@@ -80,7 +89,7 @@
     {
       "name": "Tesseract OCR",
       "type": "servizio o API",
-      "what": "Local Tesseract executable called via subprocess.",
+      "what": "Tesseract executable, bundled in the native packages or installed on the system, started as a process for each recognition and to list the languages.",
       "proof": [
         {
           "at": "normcap/detection/ocr/tesseract.py:66",
@@ -100,6 +109,10 @@
         {
           "at": "normcap/clipboard/handlers/qtclipboard.py:25",
           "has": "cb.setText(text)"
+        },
+        {
+          "at": "normcap/clipboard/handlers/windll.py:183",
+          "has": "safeSetClipboardData"
         }
       ],
       "position": "external",
@@ -110,7 +123,7 @@
     {
       "name": "Developer",
       "type": "attore",
-      "what": "Prepares the checkout, starts the app or builds a native bundle.",
+      "what": "Prepares the checkout, starts and tests the app, updates the translations, builds the packages and tags the releases.",
       "proof": [
         {
           "at": "README.md:170",
@@ -122,17 +135,738 @@
     {
       "name": "Packaging workflow",
       "type": "funzionalità",
-      "what": "Compiles translations and invokes the package builder.",
+      "what": "Builds the Windows installer and portable archive, the macOS disk image and the Linux AppImage with Briefcase, after downloading Tesseract, OpenSSL and the English language file.",
       "proof": [
         {
           "at": "pyproject.toml:130",
           "has": "python bundle/build.py"
+        },
+        {
+          "at": "bundle/platforms/utils.py:83",
+          "has": "self.run_framework()"
         }
       ],
       "inside": "NormCap desktop app",
       "members": [
-        "bundle"
+        "bundle/build.py",
+        "bundle/platforms",
+        "bundle/imgs",
+        "bundle/scripts",
+        "bundle/flatpak"
       ]
+    },
+    {
+      "name": "Clipboard handlers",
+      "type": "funzionalità",
+      "what": "Copies the text with the method asked for or with the first that works on the system: Win32, pbcopy, Qt, xsel, a Qt window on Wayland, xclip or wl-copy.",
+      "proof": [
+        {
+          "at": "normcap/clipboard/main.py:74",
+          "has": "for handler in get_available_handlers():"
+        }
+      ],
+      "inside": "NormCap desktop app",
+      "members": [
+        "normcap/clipboard"
+      ]
+    },
+    {
+      "name": "Notification sender",
+      "type": "funzionalità",
+      "what": "Shows the result through the desktop portal, notify-send or the Qt tray and carries out the action of a portal notification. A notification of notify-send reports no click, and the click on the Qt message ends in an error.",
+      "proof": [
+        {
+          "at": "normcap/notification/main.py:100",
+          "has": "for handler in handlers:"
+        },
+        {
+          "at": "normcap/gui/notification_utils.py:58",
+          "has": "def perform_action("
+        }
+      ],
+      "inside": "NormCap desktop app",
+      "members": [
+        "normcap/notification",
+        "normcap/gui/notification_utils.py"
+      ]
+    },
+    {
+      "name": "D-Bus application service",
+      "type": "servizio o API",
+      "what": "Publishes org.freedesktop.Application on the session bus so that the desktop can pass the action of a notification to the app.",
+      "proof": [
+        {
+          "at": "normcap/gui/dbus_application_service.py:54",
+          "has": "registerService(SERVICE_NAME)"
+        },
+        {
+          "at": "normcap/gui/dbus_application_service.py:164",
+          "has": "def ActivateAction("
+        }
+      ],
+      "inside": "NormCap desktop app",
+      "members": [
+        "normcap/gui/dbus_application_service.py"
+      ]
+    },
+    {
+      "name": "Single instance socket",
+      "type": "funzionalità",
+      "what": "Local socket that allows one running copy. A second start sends it the word capture and leaves.",
+      "proof": [
+        {
+          "at": "normcap/gui/socket_server.py:58",
+          "has": "self._server.listen(self._name)"
+        },
+        {
+          "at": "normcap/gui/socket_server.py:33",
+          "has": "b\"capture\""
+        }
+      ],
+      "inside": "NormCap desktop app",
+      "members": [
+        "normcap/gui/socket_server.py"
+      ]
+    },
+    {
+      "name": "System tray icon",
+      "type": "schermata",
+      "what": "Tray icon with the entries Capture and Exit. It shows for a moment that the recognition is complete.",
+      "proof": [
+        {
+          "at": "normcap/gui/tray.py:35",
+          "has": "class SystemTray("
+        }
+      ],
+      "inside": "NormCap desktop app",
+      "members": [
+        "normcap/gui/tray.py"
+      ]
+    },
+    {
+      "name": "Settings menu",
+      "type": "schermata",
+      "what": "Button of the overlay with the options, the languages, the help pages and the entry that closes the app.",
+      "proof": [
+        {
+          "at": "normcap/gui/menu_button.py:79",
+          "has": "class MenuButton("
+        }
+      ],
+      "inside": "NormCap desktop app",
+      "members": [
+        "normcap/gui/menu_button.py"
+      ]
+    },
+    {
+      "name": "Language manager",
+      "type": "schermata",
+      "what": "Dialog of the packaged apps that downloads and deletes the languages for the OCR.",
+      "proof": [
+        {
+          "at": "normcap/gui/language_manager.py:24",
+          "has": "class LanguageManager("
+        }
+      ],
+      "inside": "NormCap desktop app",
+      "members": [
+        "normcap/gui/language_manager.py"
+      ]
+    },
+    {
+      "name": "Background downloader",
+      "type": "funzionalità",
+      "what": "Reads a web address on a worker thread and reports the content or the error.",
+      "proof": [
+        {
+          "at": "normcap/gui/downloader.py:47",
+          "has": "with urlopen("
+        },
+        {
+          "at": "normcap/gui/downloader.py:84",
+          "has": "self.threadpool.start(self.worker)"
+        }
+      ],
+      "inside": "NormCap desktop app",
+      "members": [
+        "normcap/gui/downloader.py"
+      ]
+    },
+    {
+      "name": "Screenshot permission check",
+      "type": "funzionalità",
+      "what": "Finds out whether the app may read the screen on macOS and through the desktop portal, asks for the permission and explains what to do when it is missing.",
+      "proof": [
+        {
+          "at": "normcap/screenshot/permissions.py:145",
+          "has": "def has_screenshot_permission("
+        },
+        {
+          "at": "normcap/gui/permissions_dialog.py:67",
+          "has": "class RequestDbusPermissionDialog("
+        }
+      ],
+      "inside": "NormCap desktop app",
+      "members": [
+        "normcap/screenshot/permissions.py",
+        "normcap/gui/permissions_dialog.py"
+      ]
+    },
+    {
+      "name": "Introduction window",
+      "type": "schermata",
+      "what": "Window with the basic use, shown at the start until the user turns it off.",
+      "proof": [
+        {
+          "at": "normcap/gui/introduction.py:41",
+          "has": "class IntroductionDialog("
+        }
+      ],
+      "inside": "NormCap desktop app",
+      "members": [
+        "normcap/gui/introduction.py"
+      ]
+    },
+    {
+      "name": "Update check",
+      "type": "funzionalità",
+      "what": "Compares the installed version with the newest published one and offers to open its page. The app starts it only when the option is on and the last check is less than seven days old, so a new installation never runs it.",
+      "proof": [
+        {
+          "at": "normcap/gui/update_check.py:51",
+          "has": "self.downloader.get(self.url, timeout=10)"
+        },
+        {
+          "at": "normcap/gui/application.py:281",
+          "has": "return last_check_date_str > cutoff_date_str"
+        }
+      ],
+      "inside": "NormCap desktop app",
+      "members": [
+        "normcap/gui/update_check.py"
+      ]
+    },
+    {
+      "name": "Overlay positioning",
+      "type": "funzionalità",
+      "what": "Moves each overlay to its screen on Wayland, where a window cannot place itself.",
+      "proof": [
+        {
+          "at": "normcap/positioning/main.py:102",
+          "has": "for handler in get_available_handlers():"
+        }
+      ],
+      "inside": "NormCap desktop app",
+      "members": [
+        "normcap/positioning"
+      ]
+    },
+    {
+      "name": "Settings",
+      "type": "filesystem",
+      "what": "Options and state of the user in the Qt settings of the system, or in settings.ini beside the portable Windows app.",
+      "proof": [
+        {
+          "at": "normcap/gui/settings.py:181",
+          "has": "super().__init__(organization, application=application"
+        },
+        {
+          "at": "normcap/gui/settings.py:179",
+          "has": "IniFormat"
+        }
+      ],
+      "inside": "NormCap desktop app",
+      "members": [
+        "store:Settings",
+        "normcap/gui/settings.py"
+      ]
+    },
+    {
+      "name": "Tesseract language files",
+      "type": "filesystem",
+      "what": "Trained data of the installed languages, in the user configuration of the packaged apps.",
+      "proof": [
+        {
+          "at": "normcap/system/info.py:200",
+          "has": "config_directory / \"tessdata\""
+        }
+      ],
+      "inside": "NormCap desktop app",
+      "members": [
+        "store:Tesseract language files"
+      ]
+    },
+    {
+      "name": "Application log",
+      "type": "filesystem",
+      "what": "Log file, written when --log-file is given or, on Windows, at a detailed level.",
+      "proof": [
+        {
+          "at": "normcap/logger_config.py:57",
+          "has": "logging.FileHandler(log_file"
+        }
+      ],
+      "inside": "NormCap desktop app",
+      "members": [
+        "store:Application log"
+      ]
+    },
+    {
+      "name": "Debug images",
+      "type": "filesystem",
+      "what": "Pictures of each step of a recognition, saved in the temporary folder only at debug level.",
+      "proof": [
+        {
+          "at": "normcap/gui/utils.py:35",
+          "has": "image.save("
+        }
+      ],
+      "inside": "NormCap desktop app",
+      "members": [
+        "store:Debug images"
+      ]
+    },
+    {
+      "name": "Notification result files",
+      "type": "filesystem",
+      "what": "Contact, calendar or text file with the last result, made to open it in a program.",
+      "proof": [
+        {
+          "at": "normcap/gui/notification_utils.py:90",
+          "has": "temp_file.write_text(line_sep.join(texts))"
+        }
+      ],
+      "inside": "NormCap desktop app",
+      "members": [
+        "store:Notification result files"
+      ]
+    },
+    {
+      "name": "Interface translations",
+      "type": "filesystem",
+      "what": "Gettext catalogue of each language of the interface.",
+      "proof": [
+        {
+          "at": "normcap/gui/localization.py:8",
+          "has": "\"locales\""
+        }
+      ],
+      "inside": "NormCap desktop app",
+      "members": [
+        "normcap/resources/locales",
+        "store:Interface translations"
+      ]
+    },
+    {
+      "name": "Native packages",
+      "type": "filesystem",
+      "what": "Installer, archive, disk image and AppImage of a version, in the bundle folder of the build.",
+      "proof": [
+        {
+          "at": "bundle/platforms/utils.py:60",
+          "has": "shutil.move(source, target)"
+        }
+      ],
+      "inside": "NormCap desktop app",
+      "members": [
+        "store:Native packages"
+      ]
+    },
+    {
+      "name": "Translation tool",
+      "type": "funzionalità",
+      "what": "Extracts the texts of the interface, updates the catalogues, compiles them and writes the progress table.",
+      "proof": [
+        {
+          "at": "bundle/l10n.py:83",
+          "has": "CommandLineInterface().run("
+        }
+      ],
+      "inside": "NormCap desktop app",
+      "members": [
+        "bundle/l10n.py"
+      ]
+    },
+    {
+      "name": "Documentation pages",
+      "type": "filesystem",
+      "what": "Pages of the website, built with Zensical.",
+      "proof": [
+        {
+          "at": "pyproject.toml:106",
+          "has": "zensical build"
+        }
+      ],
+      "inside": "NormCap desktop app",
+      "members": [
+        "docs",
+        "mkdocs.yml"
+      ]
+    },
+    {
+      "name": "Pytest suite",
+      "type": "funzionalità",
+      "what": "Unit, interface and integration tests, with recognitions of prepared pictures.",
+      "proof": [
+        {
+          "at": "pyproject.toml:109",
+          "has": "pytest"
+        }
+      ],
+      "inside": "NormCap desktop app",
+      "members": [
+        "tests"
+      ]
+    },
+    {
+      "name": "Test machine setup",
+      "type": "funzionalità",
+      "what": "Installs the system libraries of a Linux distribution on a fresh machine, to try the packages.",
+      "proof": [
+        {
+          "at": "bundle/deps.py:82",
+          "has": "def main()"
+        }
+      ],
+      "inside": "NormCap desktop app",
+      "members": [
+        "bundle/deps.py"
+      ]
+    },
+    {
+      "name": "XDG desktop portal",
+      "type": "servizio o API",
+      "what": "Service of Linux desktops that takes screenshots with the permission of the user, shows notifications and returns their actions.",
+      "proof": [
+        {
+          "at": "normcap/screenshot/handlers/dbus_portal.py:97",
+          "has": "interface.call("
+        },
+        {
+          "at": "normcap/notification/handlers/dbus_portal.py:127",
+          "has": "proxy.add_notification("
+        }
+      ],
+      "position": "external",
+      "role": "Screenshots and notifications in a Linux session",
+      "mode": "D-Bus session bus, Qt D-Bus and jeepney",
+      "family": "provider"
+    },
+    {
+      "name": "Linux screenshot programs",
+      "type": "applicazione",
+      "what": "gnome-screenshot, grim and spectacle, used when installed on the desktop they fit.",
+      "proof": [
+        {
+          "at": "normcap/screenshot/handlers/grim.py:38",
+          "has": "\"grim\""
+        },
+        {
+          "at": "normcap/screenshot/handlers/spectacle.py:40",
+          "has": "\"spectacle\""
+        },
+        {
+          "at": "normcap/screenshot/handlers/gnome_screenshot.py:51",
+          "has": "\"gnome-screenshot\""
+        }
+      ],
+      "position": "external",
+      "role": "Alternative screenshot methods",
+      "mode": "subprocess",
+      "family": "provider"
+    },
+    {
+      "name": "Desktop notification area",
+      "type": "servizio o API",
+      "what": "Notifications of the operating system reached with notify-send or the Qt tray icon.",
+      "proof": [
+        {
+          "at": "normcap/notification/handlers/qt.py:69",
+          "has": "tray.showMessage("
+        },
+        {
+          "at": "normcap/notification/handlers/notify_send.py:55",
+          "has": "\"notify-send\""
+        }
+      ],
+      "position": "external",
+      "role": "Messages with the result",
+      "mode": "subprocess and Qt",
+      "family": "provider"
+    },
+    {
+      "name": "Wayland window managers",
+      "type": "servizio o API",
+      "what": "GNOME Shell with the Window Calls extension and KWin of Plasma, which move windows on request.",
+      "proof": [
+        {
+          "at": "normcap/positioning/handlers/window_calls.py:118",
+          "has": "proxy.move_resize("
+        },
+        {
+          "at": "normcap/positioning/handlers/kscript.py:147",
+          "has": "proxy.load_script("
+        }
+      ],
+      "position": "external",
+      "role": "Position of the overlay",
+      "mode": "D-Bus session bus",
+      "family": "provider"
+    },
+    {
+      "name": "macOS privacy control",
+      "type": "servizio o API",
+      "what": "Screen recording permission of macOS.",
+      "proof": [
+        {
+          "at": "normcap/screenshot/permissions.py:41",
+          "has": "CGPreflightScreenCaptureAccess()"
+        },
+        {
+          "at": "normcap/screenshot/permissions.py:99",
+          "has": "\"tccutil\""
+        }
+      ],
+      "position": "external",
+      "role": "Permission to read the screen",
+      "mode": "CoreGraphics library and tccutil",
+      "family": "provider"
+    },
+    {
+      "name": "Default desktop programs",
+      "type": "applicazione",
+      "what": "Browser, mail, phone, contacts, calendar and text programs chosen by the user in the system.",
+      "proof": [
+        {
+          "at": "normcap/gui/notification_utils.py:42",
+          "has": "QtGui.QDesktopServices.openUrl("
+        }
+      ],
+      "position": "external",
+      "role": "Opens links and result files",
+      "mode": "Qt desktop services",
+      "family": "provider"
+    },
+    {
+      "name": "GitHub",
+      "type": "servizio o API",
+      "what": "Hosts the code, the releases and their feed, the language files of Tesseract and the Flatpak recipe.",
+      "proof": [
+        {
+          "at": "normcap/gui/constants.py:26",
+          "has": "https://github.com/tesseract-ocr/tessdata_fast"
+        },
+        {
+          "at": ".github/actions/draft-release/action.yaml:54",
+          "has": "gh release create"
+        }
+      ],
+      "position": "external",
+      "registry": "github",
+      "role": "Code, releases and language downloads",
+      "mode": "HTTPS downloads, git and the gh command",
+      "family": "provider"
+    },
+    {
+      "name": "PyPI",
+      "type": "servizio o API",
+      "what": "Provides the dependencies, tells the published version to Python installations and distributes the NormCap package.",
+      "proof": [
+        {
+          "at": "normcap/gui/constants.py:12",
+          "has": "https://pypi.org/pypi/normcap"
+        },
+        {
+          "at": ".github/workflows/cicd.yaml:366",
+          "has": "pypa/gh-action-pypi-publish"
+        }
+      ],
+      "position": "external",
+      "registry": "pypi",
+      "role": "Python package index",
+      "mode": "HTTPS; the release uses the identity of the workflow",
+      "family": "provider"
+    },
+    {
+      "name": "Github Actions",
+      "type": "servizio o API",
+      "what": "Runs the checks, the test packages, the releases, the website and the weekly update of the actions.",
+      "proof": [
+        {
+          "at": ".github/workflows/cicd.yaml:4",
+          "has": "name: CI/CD"
+        },
+        {
+          "at": ".github/workflows/action-updater.yaml:1",
+          "has": "name: GitHub Actions Version Updater"
+        }
+      ],
+      "position": "external",
+      "registry": "github.actions",
+      "role": "Continuous integration and delivery",
+      "mode": "GitHub Actions workflows",
+      "family": "provider"
+    },
+    {
+      "name": "GitHub CodeQL",
+      "type": "servizio o API",
+      "what": "Security analysis of the Python code.",
+      "proof": [
+        {
+          "at": ".github/workflows/cicd.yaml:289",
+          "has": "github/codeql-action/analyze"
+        }
+      ],
+      "position": "external",
+      "registry": "github.codeql",
+      "role": "Code scanning",
+      "mode": "GitHub action",
+      "family": "provider"
+    },
+    {
+      "name": "Github Pages",
+      "type": "servizio o API",
+      "what": "Serves the website from the gh-pages branch.",
+      "proof": [
+        {
+          "at": ".github/workflows/cicd.yaml:393",
+          "has": "peaceiris/actions-gh-pages"
+        }
+      ],
+      "position": "external",
+      "registry": "github.pages",
+      "role": "Website hosting",
+      "mode": "Push of the built site",
+      "family": "provider"
+    },
+    {
+      "name": "Coveralls",
+      "type": "servizio o API",
+      "what": "Collects the test coverage of the six systems of the check.",
+      "proof": [
+        {
+          "at": ".github/workflows/cicd.yaml:117",
+          "has": "coverallsapp/github-action"
+        }
+      ],
+      "position": "external",
+      "registry": "coveralls",
+      "role": "Coverage report",
+      "mode": "GitHub action",
+      "family": "provider"
+    },
+    {
+      "name": "Flathub",
+      "type": "servizio o API",
+      "what": "Repository of Flatpak runtimes and apps, used by the test build.",
+      "proof": [
+        {
+          "at": ".github/workflows/cicd.yaml:161",
+          "has": "https://dl.flathub.org/repo/flathub.flatpakrepo"
+        }
+      ],
+      "position": "external",
+      "role": "Runtimes of the Flatpak build",
+      "mode": "flatpak remote",
+      "family": "provider"
+    },
+    {
+      "name": "NormCap FTPS server",
+      "type": "servizio o API",
+      "what": "Server that receives the Windows packages of a release.",
+      "proof": [
+        {
+          "at": ".github/workflows/cicd.yaml:331",
+          "has": "SamKirkland/FTP-Deploy-Action"
+        }
+      ],
+      "position": "external",
+      "role": "Second download place of the Windows packages",
+      "mode": "FTPS with an account in the repository secrets",
+      "family": "provider"
+    },
+    {
+      "name": "picnico.de build mirror",
+      "type": "servizio o API",
+      "what": "Site with copies of the Tesseract installer for Windows and of the RPM packages for the AppImage.",
+      "proof": [
+        {
+          "at": "bundle/platforms/utils.py:219",
+          "has": "https://picnico.de/"
+        },
+        {
+          "at": "pyproject.toml:334",
+          "has": "https://picnico.de/tesseract-5.3.0"
+        }
+      ],
+      "position": "external",
+      "role": "Tesseract for the packages",
+      "mode": "HTTPS download",
+      "family": "provider"
+    },
+    {
+      "name": "Overbyte OpenSSL downloads",
+      "type": "servizio o API",
+      "what": "Site with the OpenSSL libraries for the Windows package.",
+      "proof": [
+        {
+          "at": "bundle/platforms/windows_briefcase.py:24",
+          "has": "https://wiki.overbyte.eu/arch/"
+        }
+      ],
+      "position": "external",
+      "role": "OpenSSL for the Windows package",
+      "mode": "HTTPS download",
+      "family": "provider"
+    },
+    {
+      "name": "Homebrew",
+      "type": "altro",
+      "what": "Package manager that installs Tesseract and dylibbundler on the macOS build machines.",
+      "proof": [
+        {
+          "at": "bundle/platforms/macos_briefcase.py:92",
+          "has": "brew install tesseract"
+        }
+      ],
+      "position": "external",
+      "role": "Tesseract for macOS",
+      "mode": "brew command",
+      "family": "provider"
+    },
+    {
+      "name": "UB Mannheim Tesseract downloads",
+      "type": "servizio o API",
+      "what": "Site of the Tesseract installers for Windows, used by the test job.",
+      "proof": [
+        {
+          "at": ".github/workflows/cicd.yaml:90",
+          "has": "https://digi.bib.uni-mannheim.de/tesseract/"
+        }
+      ],
+      "position": "external",
+      "role": "Tesseract for the Windows tests",
+      "mode": "HTTPS download",
+      "family": "provider"
+    },
+    {
+      "name": "Weblate",
+      "type": "servizio o API",
+      "what": "Hosted translation project whose exports are the catalogues of most languages.",
+      "proof": [
+        {
+          "at": "README.md:181",
+          "has": "https://hosted.weblate.org/projects/normcap/ui/"
+        },
+        {
+          "at": "normcap/resources/locales/it_IT/LC_MESSAGES/messages.po:19",
+          "has": "Weblate 5.12-dev"
+        }
+      ],
+      "position": "external",
+      "role": "Translation of the interface",
+      "mode": "Generated .po files in the repository",
+      "family": "provider"
     }
   ],
   "flows": [
@@ -144,7 +878,10 @@
       ],
       "nodes": [
         "Developer",
-        "NormCap desktop app"
+        "PyPI",
+        "NormCap desktop app",
+        "Settings",
+        "Interface translations"
       ],
       "entries": [
         {
@@ -162,11 +899,95 @@
       "arrows": [
         {
           "from": "Developer",
+          "to": "PyPI",
+          "kind": "chiama",
+          "data": "Install the locked dependencies",
+          "cite": "README.md:170",
+          "has": "uv sync"
+        },
+        {
+          "from": "Developer",
           "to": "NormCap desktop app",
           "kind": "attiva",
           "data": "Start the module through uv",
           "cite": "README.md:176",
           "has": "uv run python -m normcap"
+        },
+        {
+          "from": "NormCap desktop app",
+          "to": "NormCap desktop app",
+          "kind": "trasforma",
+          "data": "Adapt the environment to the session",
+          "cite": "normcap/app.py:32",
+          "has": "environment.prepare()"
+        },
+        {
+          "from": "NormCap desktop app",
+          "to": "Settings",
+          "kind": "scrive",
+          "data": "Write the default of each missing option",
+          "cite": "normcap/gui/settings.py:217",
+          "has": "self.setValue(key, value)"
+        },
+        {
+          "from": "Interface translations",
+          "to": "NormCap desktop app",
+          "kind": "legge",
+          "data": "Texts in the language of the system",
+          "cite": "normcap/gui/localization.py:6",
+          "has": "gettext.translation("
+        }
+      ]
+    },
+    {
+      "name": "Provide the language files to a packaged app",
+      "area": "esercizio",
+      "types": [
+        "operativo",
+        "dati"
+      ],
+      "nodes": [
+        "Desktop user",
+        "NormCap desktop app",
+        "Tesseract language files"
+      ],
+      "entries": [
+        {
+          "node": "Desktop user",
+          "kind": "avvio di un processo",
+          "what": "Opens the installed app for the first time."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Tesseract language files",
+          "what": "The user folder holds the languages delivered with the package. Existing files are kept."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Desktop user",
+          "to": "NormCap desktop app",
+          "kind": "attiva",
+          "data": "Open the app from the menu of the desktop",
+          "cite": "bundle/flatpak/com.github.dynobo.normcap.desktop:8",
+          "has": "Exec=normcap"
+        },
+        {
+          "from": "Tesseract language files",
+          "to": "NormCap desktop app",
+          "kind": "legge",
+          "data": "Look for languages already present",
+          "cite": "normcap/environment.py:64",
+          "has": "target_dir.glob(\"*.traineddata\")"
+        },
+        {
+          "from": "NormCap desktop app",
+          "to": "Tesseract language files",
+          "kind": "scrive",
+          "data": "Copy the files of the package",
+          "cite": "normcap/environment.py:76",
+          "has": "shutil.copy(file_, target_dir / file_.name)"
         }
       ]
     },
@@ -174,11 +995,16 @@
       "name": "Capture desktop and select a region",
       "area": "funzioni principali",
       "types": [
-        "funzionale"
+        "funzionale",
+        "ui_ux"
       ],
       "nodes": [
         "Desktop user",
+        "NormCap desktop app",
         "Screen capture adapters",
+        "Linux screenshot programs",
+        "XDG desktop portal",
+        "Settings",
         "Screen selection overlay"
       ],
       "entries": [
@@ -192,24 +1018,108 @@
         {
           "node": "Screen selection overlay",
           "what": "Emits the selected capture coordinates."
+        },
+        {
+          "node": "NormCap desktop app",
+          "what": "Esc closes the overlay without a result. With no picture the app forgets the permission and stops with an error."
         }
       ],
       "arrows": [
         {
           "from": "Desktop user",
-          "to": "Screen capture adapters",
+          "to": "NormCap desktop app",
           "kind": "attiva",
-          "data": "Use the platform screenshot backend",
+          "data": "Start with an immediate capture",
+          "cite": "normcap/gui/application.py:131",
+          "has": "self._show_windows(delay_screenshot=delay_screenshot)"
+        },
+        {
+          "from": "NormCap desktop app",
+          "to": "Screen capture adapters",
+          "kind": "chiama",
+          "data": "Ask for one picture per screen",
           "cite": "normcap/gui/application.py:425",
           "has": "screens = screenshot.capture()"
         },
         {
           "from": "Screen capture adapters",
-          "to": "Screen selection overlay",
+          "to": "Screen capture adapters",
+          "kind": "trasforma",
+          "data": "Picture of each screen with Qt, on Windows, macOS and X11",
+          "cite": "normcap/screenshot/handlers/qt.py:31",
+          "has": "QtGui.QScreen.grabWindow("
+        },
+        {
+          "from": "Screen capture adapters",
+          "to": "Linux screenshot programs",
+          "kind": "chiama",
+          "data": "Take the picture with a program of the desktop",
+          "cite": "normcap/screenshot/handlers/grim.py:38",
+          "has": "\"grim\", str(image_path.resolve())"
+        },
+        {
+          "from": "Screen capture adapters",
+          "to": "XDG desktop portal",
+          "kind": "chiama",
+          "data": "Ask the portal for a picture of the desktop",
+          "cite": "normcap/screenshot/handlers/dbus_portal.py:97",
+          "has": "interface.call("
+        },
+        {
+          "from": "XDG desktop portal",
+          "to": "Screen capture adapters",
+          "kind": "trasferisce",
+          "data": "Picture file of the portal, read and then deleted",
+          "cite": "normcap/screenshot/handlers/dbus_portal.py:224",
+          "has": "QtGui.QImage(image_path)"
+        },
+        {
+          "from": "NormCap desktop app",
+          "to": "Settings",
           "kind": "scrive",
-          "data": "Build the overlay with that screen's capture",
-          "cite": "normcap/gui/application.py:215",
-          "has": "screen=self.display_screens[index]"
+          "data": "Forget the permission when no picture was taken",
+          "cite": "normcap/gui/application.py:428",
+          "has": "\"has-screenshot-permission\", False"
+        },
+        {
+          "from": "NormCap desktop app",
+          "to": "Screen selection overlay",
+          "kind": "trasferisce",
+          "data": "Picture of the screen",
+          "cite": "normcap/gui/application.py:251",
+          "has": "self.display_screens[idx].screenshot = image"
+        },
+        {
+          "from": "NormCap desktop app",
+          "to": "Screen selection overlay",
+          "kind": "attiva",
+          "data": "Open the window on the whole screen",
+          "cite": "normcap/gui/application.py:239",
+          "has": "window.set_fullscreen()"
+        },
+        {
+          "from": "Desktop user",
+          "to": "Screen selection overlay",
+          "kind": "attiva",
+          "data": "Drag the rectangle and release the mouse",
+          "cite": "normcap/gui/window.py:333",
+          "has": "def mouseReleaseEvent("
+        },
+        {
+          "from": "Screen selection overlay",
+          "to": "NormCap desktop app",
+          "kind": "invia",
+          "data": "Rectangle in pixels of the picture and screen index",
+          "cite": "normcap/gui/window.py:350",
+          "has": "self.com.on_region_selected.emit("
+        },
+        {
+          "from": "Screen selection overlay",
+          "to": "NormCap desktop app",
+          "kind": "invia",
+          "data": "Cancel with Esc",
+          "cite": "normcap/gui/window.py:305",
+          "has": "self.com.on_esc_key_pressed.emit()"
         }
       ]
     },
@@ -221,9 +1131,14 @@
       ],
       "nodes": [
         "Screen selection overlay",
+        "NormCap desktop app",
+        "Settings",
         "Text and code detector",
         "Tesseract OCR",
-        "System clipboard"
+        "Tesseract language files",
+        "Clipboard handlers",
+        "System clipboard",
+        "System tray icon"
       ],
       "entries": [
         {
@@ -236,16 +1151,52 @@
         {
           "node": "System clipboard",
           "what": "Places recognized content on the system clipboard outside CLI mode."
+        },
+        {
+          "node": "NormCap desktop app",
+          "what": "Leaves, or stays in the tray when the option is on. A selection smaller than 100 pixels or without a result copies nothing."
         }
       ],
       "arrows": [
         {
           "from": "Screen selection overlay",
+          "to": "NormCap desktop app",
+          "kind": "invia",
+          "data": "Rectangle in pixels of the picture and screen index",
+          "cite": "normcap/gui/window.py:350",
+          "has": "self.com.on_region_selected.emit("
+        },
+        {
+          "from": "NormCap desktop app",
+          "to": "NormCap desktop app",
+          "kind": "trasforma",
+          "data": "Crop the picture to the rectangle",
+          "cite": "normcap/gui/application.py:322",
+          "has": "utils.crop_image("
+        },
+        {
+          "from": "Settings",
+          "to": "NormCap desktop app",
+          "kind": "legge",
+          "data": "Detection options",
+          "cite": "normcap/gui/application.py:342",
+          "has": "\"detect-codes\""
+        },
+        {
+          "from": "NormCap desktop app",
           "to": "Text and code detector",
           "kind": "chiama",
-          "data": "Detect codes and text in the cropped screenshot",
+          "data": "Cropped picture with languages and detection options",
           "cite": "normcap/gui/application.py:347",
           "has": "results = detector.detect("
+        },
+        {
+          "from": "Text and code detector",
+          "to": "Text and code detector",
+          "kind": "trasforma",
+          "data": "Read QR and bar codes",
+          "cite": "normcap/detection/codes/detector.py:71",
+          "has": "zxingcpp.read_barcodes(image)"
         },
         {
           "from": "Text and code detector",
@@ -256,12 +1207,1339 @@
           "has": "proc = subprocess.run("
         },
         {
+          "from": "Tesseract language files",
+          "to": "Tesseract OCR",
+          "kind": "legge",
+          "data": "Trained data of the languages in a packaged app",
+          "cite": "normcap/detection/ocr/models.py:70",
+          "has": "--tessdata-dir"
+        },
+        {
+          "from": "Tesseract OCR",
+          "to": "Text and code detector",
+          "kind": "trasferisce",
+          "data": "Words with position and confidence in a TSV file",
+          "cite": "normcap/detection/ocr/tesseract.py:159",
+          "has": ".tsv\").open("
+        },
+        {
           "from": "Text and code detector",
+          "to": "Text and code detector",
+          "kind": "trasforma",
+          "data": "Format the text by its most likely type",
+          "cite": "normcap/detection/ocr/transformer.py:35",
+          "has": "best_transformer.transform(ocr_result)"
+        },
+        {
+          "from": "NormCap desktop app",
+          "to": "Clipboard handlers",
+          "kind": "chiama",
+          "data": "Text to copy",
+          "cite": "normcap/gui/application.py:383",
+          "has": "clipboard.copy(text=text)"
+        },
+        {
+          "from": "Clipboard handlers",
           "to": "System clipboard",
           "kind": "scrive",
           "data": "Copy the aggregated recognition result",
-          "cite": "normcap/gui/application.py:361",
-          "has": "self._copy_to_clipboard(text=result_text)"
+          "cite": "normcap/clipboard/handlers/qtclipboard.py:25",
+          "has": "cb.setText(text)"
+        },
+        {
+          "from": "NormCap desktop app",
+          "to": "System tray icon",
+          "kind": "chiama",
+          "data": "Show that the recognition is complete",
+          "cite": "normcap/gui/application.py:369",
+          "has": "self.tray.show_completion_icon()"
+        }
+      ]
+    },
+    {
+      "name": "Print the recognized text in the terminal",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Desktop user",
+        "Screen selection overlay",
+        "NormCap desktop app",
+        "Text and code detector"
+      ],
+      "entries": [
+        {
+          "node": "Desktop user",
+          "kind": "comando",
+          "what": "Runs normcap --cli-mode and selects a region."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Desktop user",
+          "what": "The text is on the standard output. The clipboard stays unchanged and the app leaves."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Desktop user",
+          "to": "NormCap desktop app",
+          "kind": "attiva",
+          "data": "Start in CLI mode",
+          "cite": "normcap/argparser.py:96",
+          "has": "--cli-mode"
+        },
+        {
+          "from": "Screen selection overlay",
+          "to": "NormCap desktop app",
+          "kind": "invia",
+          "data": "Rectangle in pixels of the picture and screen index",
+          "cite": "normcap/gui/window.py:350",
+          "has": "self.com.on_region_selected.emit("
+        },
+        {
+          "from": "NormCap desktop app",
+          "to": "Text and code detector",
+          "kind": "chiama",
+          "data": "Cropped picture with languages and detection options",
+          "cite": "normcap/gui/application.py:347",
+          "has": "results = detector.detect("
+        },
+        {
+          "from": "NormCap desktop app",
+          "to": "Desktop user",
+          "kind": "invia",
+          "data": "Text on the standard output",
+          "cite": "normcap/gui/application.py:390",
+          "has": "print(text, file=sys.stdout)"
+        }
+      ]
+    },
+    {
+      "name": "Show the result in a notification",
+      "area": "comunicazioni",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Settings",
+        "NormCap desktop app",
+        "Notification sender",
+        "XDG desktop portal",
+        "Desktop notification area"
+      ],
+      "entries": [
+        {
+          "node": "NormCap desktop app",
+          "kind": "cambio di un dato",
+          "what": "A recognition has ended and the notification option is on."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Desktop notification area",
+          "what": "A message shows the kind of result and its text, or that nothing was found."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Settings",
+          "to": "NormCap desktop app",
+          "kind": "legge",
+          "data": "Notification option",
+          "cite": "normcap/gui/application.py:365",
+          "has": "\"notification\""
+        },
+        {
+          "from": "NormCap desktop app",
+          "to": "Notification sender",
+          "kind": "chiama",
+          "data": "Title, text and actions of the result",
+          "cite": "normcap/gui/application.py:401",
+          "has": "notification.notify("
+        },
+        {
+          "from": "Notification sender",
+          "to": "XDG desktop portal",
+          "kind": "invia",
+          "data": "Notification with action buttons",
+          "cite": "normcap/notification/handlers/dbus_portal.py:127",
+          "has": "proxy.add_notification(app_id, notification_data)"
+        },
+        {
+          "from": "Notification sender",
+          "to": "Desktop notification area",
+          "kind": "invia",
+          "data": "Message of the Qt tray icon",
+          "cite": "normcap/notification/handlers/qt.py:69",
+          "has": "tray.showMessage(title, message"
+        },
+        {
+          "from": "Notification sender",
+          "to": "Desktop notification area",
+          "kind": "invia",
+          "data": "Message of notify-send",
+          "cite": "normcap/notification/handlers/notify_send.py:55",
+          "has": "\"notify-send\""
+        }
+      ]
+    },
+    {
+      "name": "Open the result from its notification",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "XDG desktop portal",
+        "NormCap desktop app",
+        "D-Bus application service",
+        "Desktop notification area",
+        "Notification sender",
+        "Notification result files",
+        "Default desktop programs",
+        "Application log"
+      ],
+      "entries": [
+        {
+          "node": "XDG desktop portal",
+          "kind": "evento del sistema operativo",
+          "what": "The user presses the button of the notification."
+        },
+        {
+          "node": "Desktop notification area",
+          "kind": "evento del sistema operativo",
+          "what": "The user clicks the message of the Qt tray icon, as on Windows and macOS. This path ends in an error."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Default desktop programs",
+          "what": "A link, a mail, a call, a contact, an event or a text file is open."
+        },
+        {
+          "node": "Application log",
+          "what": "A click on the Qt message opens nothing: the program calls its action with one argument where two are needed, records the error and asks to end."
+        },
+        {
+          "node": "NormCap desktop app",
+          "what": "A copy started only for the action leaves after it, or after one second."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "XDG desktop portal",
+          "to": "NormCap desktop app",
+          "kind": "attiva",
+          "data": "Start the Flatpak when it is not running",
+          "cite": "bundle/flatpak/com.github.dynobo.normcap.service:3",
+          "has": "normcap --dbus-activation"
+        },
+        {
+          "from": "XDG desktop portal",
+          "to": "D-Bus application service",
+          "kind": "chiama",
+          "data": "Action of the button with the texts and their types",
+          "cite": "normcap/gui/dbus_application_service.py:164",
+          "has": "def ActivateAction("
+        },
+        {
+          "from": "D-Bus application service",
+          "to": "NormCap desktop app",
+          "kind": "invia",
+          "data": "Name and parameters of the action",
+          "cite": "normcap/gui/dbus_application_service.py:183",
+          "has": "self.action_activated.emit(action_name, params)"
+        },
+        {
+          "from": "Desktop notification area",
+          "to": "NormCap desktop app",
+          "kind": "invia",
+          "data": "Click on the message, passed on with one argument instead of two",
+          "cite": "normcap/notification/handlers/qt.py:66",
+          "has": "tray.messageClicked.connect("
+        },
+        {
+          "from": "NormCap desktop app",
+          "to": "Application log",
+          "kind": "scrive",
+          "data": "Error of the failed click",
+          "cite": "normcap/logger_config.py:78",
+          "has": "Uncaught exception!"
+        },
+        {
+          "from": "NormCap desktop app",
+          "to": "Notification sender",
+          "kind": "chiama",
+          "data": "Texts and types to open",
+          "cite": "normcap/gui/application.py:198",
+          "has": "notification_utils.perform_action("
+        },
+        {
+          "from": "Notification sender",
+          "to": "Notification result files",
+          "kind": "scrive",
+          "data": "Contact, event or plain text as a file",
+          "cite": "normcap/gui/notification_utils.py:90",
+          "has": "temp_file.write_text(line_sep.join(texts))"
+        },
+        {
+          "from": "Notification sender",
+          "to": "Default desktop programs",
+          "kind": "attiva",
+          "data": "Address of the link or of the file",
+          "cite": "normcap/gui/notification_utils.py:42",
+          "has": "QtGui.QDesktopServices.openUrl("
+        }
+      ]
+    },
+    {
+      "name": "Capture through the copy already running",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Desktop user",
+        "NormCap desktop app",
+        "Single instance socket",
+        "Screen capture adapters"
+      ],
+      "entries": [
+        {
+          "node": "Desktop user",
+          "kind": "avvio di un processo",
+          "what": "Starts NormCap while a copy is in the tray."
+        }
+      ],
+      "effects": [
+        {
+          "node": "NormCap desktop app",
+          "what": "The running copy opens the overlay and the second one leaves."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Desktop user",
+          "to": "NormCap desktop app",
+          "kind": "attiva",
+          "data": "Start a second copy",
+          "cite": "normcap/app.py:47",
+          "has": "_init_normcap().exec()"
+        },
+        {
+          "from": "NormCap desktop app",
+          "to": "Single instance socket",
+          "kind": "chiama",
+          "data": "Look for a running copy",
+          "cite": "normcap/gui/application.py:93",
+          "has": "SocketServer()"
+        },
+        {
+          "from": "Single instance socket",
+          "to": "Single instance socket",
+          "kind": "trasferisce",
+          "data": "Word capture from the second copy to the first",
+          "cite": "normcap/gui/socket_server.py:33",
+          "has": "self._out.write(b\"capture\")"
+        },
+        {
+          "from": "Single instance socket",
+          "to": "NormCap desktop app",
+          "kind": "invia",
+          "data": "Request to capture in the first copy",
+          "cite": "normcap/gui/socket_server.py:81",
+          "has": "self.com.on_capture_message.emit()"
+        },
+        {
+          "from": "NormCap desktop app",
+          "to": "Screen capture adapters",
+          "kind": "chiama",
+          "data": "Ask for one picture per screen",
+          "cite": "normcap/gui/application.py:425",
+          "has": "screens = screenshot.capture()"
+        }
+      ]
+    },
+    {
+      "name": "Capture again or leave from the tray icon",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "ui_ux"
+      ],
+      "nodes": [
+        "Settings",
+        "NormCap desktop app",
+        "Desktop user",
+        "System tray icon",
+        "Screen capture adapters"
+      ],
+      "entries": [
+        {
+          "node": "Desktop user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Clicks the tray icon or one of its entries."
+        }
+      ],
+      "effects": [
+        {
+          "node": "NormCap desktop app",
+          "what": "A new overlay opens, or the program ends."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Settings",
+          "to": "NormCap desktop app",
+          "kind": "legge",
+          "data": "Option to stay in the tray",
+          "cite": "normcap/gui/application.py:135",
+          "has": "\"tray\""
+        },
+        {
+          "from": "Desktop user",
+          "to": "System tray icon",
+          "kind": "attiva",
+          "data": "Click on the icon",
+          "cite": "normcap/gui/tray.py:65",
+          "has": "def _handle_activated("
+        },
+        {
+          "from": "System tray icon",
+          "to": "NormCap desktop app",
+          "kind": "invia",
+          "data": "Request to capture",
+          "cite": "normcap/gui/tray.py:73",
+          "has": "self.com.on_tray_clicked.emit()"
+        },
+        {
+          "from": "System tray icon",
+          "to": "NormCap desktop app",
+          "kind": "invia",
+          "data": "Request to leave",
+          "cite": "normcap/gui/tray.py:93",
+          "has": "on_menu_exit_clicked.emit"
+        },
+        {
+          "from": "NormCap desktop app",
+          "to": "Screen capture adapters",
+          "kind": "chiama",
+          "data": "Ask for one picture per screen",
+          "cite": "normcap/gui/application.py:425",
+          "has": "screens = screenshot.capture()"
+        }
+      ]
+    },
+    {
+      "name": "Obtain the permission to read the screen",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "tecnico"
+      ],
+      "nodes": [
+        "Settings",
+        "NormCap desktop app",
+        "Screenshot permission check",
+        "macOS privacy control",
+        "Screen capture adapters",
+        "XDG desktop portal",
+        "Desktop user"
+      ],
+      "entries": [
+        {
+          "node": "NormCap desktop app",
+          "kind": "avvio di un processo",
+          "what": "Starts without a stored permission, as after an update."
+        },
+        {
+          "node": "Desktop user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Agrees to the request in the window that explains it, on Linux with the portal."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Settings",
+          "what": "The confirmed permission is stored and not asked again for this version."
+        },
+        {
+          "node": "NormCap desktop app",
+          "what": "Without the permission a window explains the steps and the app leaves."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Settings",
+          "to": "NormCap desktop app",
+          "kind": "legge",
+          "data": "Stored permission",
+          "cite": "normcap/gui/application.py:202",
+          "has": "\"has-screenshot-permission\""
+        },
+        {
+          "from": "NormCap desktop app",
+          "to": "Screenshot permission check",
+          "kind": "chiama",
+          "data": "Check the permission",
+          "cite": "normcap/gui/application.py:203",
+          "has": "screenshot.has_screenshot_permission("
+        },
+        {
+          "from": "Screenshot permission check",
+          "to": "macOS privacy control",
+          "kind": "chiama",
+          "data": "Read the permission of the app",
+          "cite": "normcap/screenshot/permissions.py:41",
+          "has": "CGPreflightScreenCaptureAccess()"
+        },
+        {
+          "from": "Screenshot permission check",
+          "to": "macOS privacy control",
+          "kind": "chiama",
+          "data": "Reset the permission of an older version",
+          "cite": "normcap/screenshot/permissions.py:99",
+          "has": "\"tccutil\", \"reset\", \"ScreenCapture\""
+        },
+        {
+          "from": "Screenshot permission check",
+          "to": "macOS privacy control",
+          "kind": "chiama",
+          "data": "Request the permission",
+          "cite": "normcap/screenshot/permissions.py:72",
+          "has": "CGRequestScreenCaptureAccess()"
+        },
+        {
+          "from": "Screenshot permission check",
+          "to": "Screen capture adapters",
+          "kind": "chiama",
+          "data": "Trial picture through the portal",
+          "cite": "normcap/screenshot/permissions.py:129",
+          "has": "dbus_portal.capture()"
+        },
+        {
+          "from": "Screen capture adapters",
+          "to": "XDG desktop portal",
+          "kind": "chiama",
+          "data": "Screenshot that makes the desktop ask the user",
+          "cite": "normcap/screenshot/handlers/dbus_portal.py:97",
+          "has": "interface.call("
+        },
+        {
+          "from": "Desktop user",
+          "to": "Screenshot permission check",
+          "kind": "attiva",
+          "data": "Agree to the request",
+          "cite": "normcap/gui/permissions_dialog.py:111",
+          "has": "clicked.connect(self.accept_button_pressed)"
+        },
+        {
+          "from": "NormCap desktop app",
+          "to": "Settings",
+          "kind": "scrive",
+          "data": "Store the permission",
+          "cite": "normcap/gui/application.py:208",
+          "has": "\"has-screenshot-permission\", True"
+        },
+        {
+          "from": "NormCap desktop app",
+          "to": "Screenshot permission check",
+          "kind": "chiama",
+          "data": "Explain the missing permission",
+          "cite": "normcap/gui/application.py:180",
+          "has": "permissions_dialog.MissingPermissionDialog(text=text).exec()"
+        }
+      ]
+    },
+    {
+      "name": "Show the introduction",
+      "area": "funzioni principali",
+      "types": [
+        "ui_ux"
+      ],
+      "nodes": [
+        "Settings",
+        "NormCap desktop app",
+        "Settings menu",
+        "Introduction window",
+        "Desktop user"
+      ],
+      "entries": [
+        {
+          "node": "NormCap desktop app",
+          "kind": "avvio di un processo",
+          "what": "Starts with the introduction option on."
+        },
+        {
+          "node": "Settings menu",
+          "kind": "controllo dell'interfaccia",
+          "what": "The user picks the introduction in the menu."
+        },
+        {
+          "node": "Desktop user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Closes the introduction."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Settings",
+          "what": "The choice to show it again at the start is stored."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Settings",
+          "to": "NormCap desktop app",
+          "kind": "legge",
+          "data": "Introduction option",
+          "cite": "normcap/gui/application.py:122",
+          "has": "\"show-introduction\""
+        },
+        {
+          "from": "Settings menu",
+          "to": "NormCap desktop app",
+          "kind": "invia",
+          "data": "Request to open the introduction",
+          "cite": "normcap/gui/menu_button.py:159",
+          "has": "self.com.on_show_introduction.emit()"
+        },
+        {
+          "from": "NormCap desktop app",
+          "to": "Introduction window",
+          "kind": "attiva",
+          "data": "Open the window",
+          "cite": "normcap/gui/application.py:155",
+          "has": "introduction.IntroductionDialog("
+        },
+        {
+          "from": "Desktop user",
+          "to": "Introduction window",
+          "kind": "attiva",
+          "data": "Close it with or without the choice to show it again",
+          "cite": "normcap/gui/introduction.py:60",
+          "has": "self.ok_button.clicked.connect("
+        },
+        {
+          "from": "NormCap desktop app",
+          "to": "Settings",
+          "kind": "scrive",
+          "data": "Do not show it at the next start",
+          "cite": "normcap/gui/application.py:163",
+          "has": "\"show-introduction\", False"
+        }
+      ]
+    },
+    {
+      "name": "Change the options in the overlay",
+      "area": "dati dell'utente",
+      "types": [
+        "funzionale",
+        "ui_ux"
+      ],
+      "nodes": [
+        "Desktop user",
+        "Settings menu",
+        "Settings",
+        "System tray icon",
+        "NormCap desktop app"
+      ],
+      "entries": [
+        {
+          "node": "Desktop user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Opens the menu of the overlay and picks an entry."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Settings",
+          "what": "The option is stored and applies to the next recognition. At least one detection method and one language stay selected."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Desktop user",
+          "to": "Settings menu",
+          "kind": "attiva",
+          "data": "Pick an option",
+          "cite": "normcap/gui/menu_button.py:134",
+          "has": "def on_item_click("
+        },
+        {
+          "from": "Settings menu",
+          "to": "Settings",
+          "kind": "scrive",
+          "data": "Notification, tray, update or format option",
+          "cite": "normcap/gui/menu_button.py:167",
+          "has": "self.settings.setValue(action_name, action.isChecked())"
+        },
+        {
+          "from": "Settings menu",
+          "to": "Settings",
+          "kind": "scrive",
+          "data": "Languages of the recognition",
+          "cite": "normcap/gui/menu_button.py:183",
+          "has": "self.settings.setValue(\"language\", languages)"
+        },
+        {
+          "from": "Settings",
+          "to": "System tray icon",
+          "kind": "invia",
+          "data": "Changed option for the tray",
+          "cite": "normcap/gui/application.py:146",
+          "has": "self.tray.apply_setting_change"
+        },
+        {
+          "from": "Settings",
+          "to": "NormCap desktop app",
+          "kind": "legge",
+          "data": "Languages used by the next recognition",
+          "cite": "normcap/gui/application.py:351",
+          "has": "self.settings.value(\"language\")"
+        }
+      ]
+    },
+    {
+      "name": "Restore the default options",
+      "area": "dati dell'utente",
+      "types": [
+        "funzionale",
+        "dati"
+      ],
+      "nodes": [
+        "Desktop user",
+        "NormCap desktop app",
+        "Settings"
+      ],
+      "entries": [
+        {
+          "node": "Desktop user",
+          "kind": "comando",
+          "what": "Runs normcap --reset."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Settings",
+          "what": "Every stored value is removed and the defaults are written again."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Desktop user",
+          "to": "NormCap desktop app",
+          "kind": "attiva",
+          "data": "Start with a reset",
+          "cite": "normcap/argparser.py:71",
+          "has": "--reset"
+        },
+        {
+          "from": "NormCap desktop app",
+          "to": "Settings",
+          "kind": "attiva",
+          "data": "Remove the stored values",
+          "cite": "normcap/gui/application.py:105",
+          "has": "self.settings.reset()"
+        },
+        {
+          "from": "Settings",
+          "to": "Settings",
+          "kind": "trasforma",
+          "data": "Delete each key, then write the defaults",
+          "cite": "normcap/gui/settings.py:268",
+          "has": "self.remove(key)"
+        }
+      ]
+    },
+    {
+      "name": "Carry the options over to a new version",
+      "area": "dati dell'utente",
+      "types": [
+        "funzionale",
+        "dati"
+      ],
+      "nodes": [
+        "Desktop user",
+        "NormCap desktop app",
+        "Settings"
+      ],
+      "entries": [
+        {
+          "node": "Desktop user",
+          "kind": "avvio di un processo",
+          "what": "Starts a new version for the first time."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Settings",
+          "what": "The options stay. The old mode becomes parse-text, the version is stored and the screenshot permission is checked again."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Desktop user",
+          "to": "NormCap desktop app",
+          "kind": "attiva",
+          "data": "Start the new version",
+          "cite": "normcap/app.py:47",
+          "has": "_init_normcap().exec()"
+        },
+        {
+          "from": "Settings",
+          "to": "NormCap desktop app",
+          "kind": "legge",
+          "data": "Version of the last start",
+          "cite": "normcap/gui/settings.py:246",
+          "has": "self.value(\"current-version\", \"\")"
+        },
+        {
+          "from": "NormCap desktop app",
+          "to": "Settings",
+          "kind": "scrive",
+          "data": "Old option mode stored as parse-text",
+          "cite": "normcap/gui/settings.py:206",
+          "has": "self.setValue(\"parse-text\", parse_text)"
+        },
+        {
+          "from": "NormCap desktop app",
+          "to": "Settings",
+          "kind": "scrive",
+          "data": "Forget the confirmed permission",
+          "cite": "normcap/gui/settings.py:250",
+          "has": "\"has-screenshot-permission\", False"
+        },
+        {
+          "from": "NormCap desktop app",
+          "to": "Settings",
+          "kind": "scrive",
+          "data": "Version now in use",
+          "cite": "normcap/gui/settings.py:253",
+          "has": "\"current-version\", __version__"
+        }
+      ]
+    },
+    {
+      "name": "Install a recognition language",
+      "area": "integrazioni esterne",
+      "types": [
+        "funzionale",
+        "dati"
+      ],
+      "nodes": [
+        "Settings menu",
+        "NormCap desktop app",
+        "Language manager",
+        "Desktop user",
+        "Background downloader",
+        "GitHub",
+        "Tesseract language files",
+        "Text and code detector",
+        "Tesseract OCR"
+      ],
+      "entries": [
+        {
+          "node": "Desktop user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Opens the language manager of a packaged app and picks a language."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Tesseract language files",
+          "what": "The file of the language is in the user folder."
+        },
+        {
+          "node": "Language manager",
+          "what": "After an error in all the sources a message shows its reason."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Settings menu",
+          "to": "NormCap desktop app",
+          "kind": "invia",
+          "data": "Request to manage the languages",
+          "cite": "normcap/gui/menu_button.py:155",
+          "has": "self.com.on_manage_languages.emit()"
+        },
+        {
+          "from": "NormCap desktop app",
+          "to": "Language manager",
+          "kind": "attiva",
+          "data": "Open the dialog",
+          "cite": "normcap/gui/application.py:469",
+          "has": "self.language_window.exec()"
+        },
+        {
+          "from": "Desktop user",
+          "to": "Language manager",
+          "kind": "attiva",
+          "data": "Download the chosen language",
+          "cite": "normcap/gui/language_manager.py:132",
+          "has": "def _on_download_btn_clicked("
+        },
+        {
+          "from": "Language manager",
+          "to": "Background downloader",
+          "kind": "chiama",
+          "data": "Address of the fast model",
+          "cite": "normcap/gui/language_manager.py:138",
+          "has": "constants.TESSDATA_FAST_BASE_URL + language"
+        },
+        {
+          "from": "Background downloader",
+          "to": "GitHub",
+          "kind": "chiama",
+          "data": "Download the trained data",
+          "cite": "normcap/gui/downloader.py:47",
+          "has": "with urlopen("
+        },
+        {
+          "from": "Background downloader",
+          "to": "Language manager",
+          "kind": "invia",
+          "data": "Content of the file",
+          "cite": "normcap/gui/downloader.py:62",
+          "has": "self.com.on_download_finished.emit(raw_data, self.url)"
+        },
+        {
+          "from": "Language manager",
+          "to": "Background downloader",
+          "kind": "chiama",
+          "data": "Try the standard and then the best model after a 404",
+          "cite": "normcap/gui/language_manager.py:110",
+          "has": "self.downloader.get(fallback_url)"
+        },
+        {
+          "from": "Language manager",
+          "to": "Tesseract language files",
+          "kind": "scrive",
+          "data": "Save the trained data",
+          "cite": "normcap/gui/language_manager.py:127",
+          "has": "fh.write(data)"
+        },
+        {
+          "from": "Language manager",
+          "to": "NormCap desktop app",
+          "kind": "invia",
+          "data": "List of the languages changed",
+          "cite": "normcap/gui/language_manager.py:178",
+          "has": "self.com.on_languages_changed.emit(installed)"
+        },
+        {
+          "from": "NormCap desktop app",
+          "to": "Text and code detector",
+          "kind": "chiama",
+          "data": "Read the languages again",
+          "cite": "normcap/gui/application.py:446",
+          "has": "ocr.tesseract.get_languages("
+        },
+        {
+          "from": "Text and code detector",
+          "to": "Tesseract OCR",
+          "kind": "chiama",
+          "data": "List the installed languages",
+          "cite": "normcap/detection/ocr/tesseract.py:86",
+          "has": "\"--list-langs\""
+        }
+      ]
+    },
+    {
+      "name": "Remove a recognition language",
+      "area": "dati dell'utente",
+      "types": [
+        "funzionale",
+        "dati"
+      ],
+      "nodes": [
+        "Desktop user",
+        "Language manager",
+        "Tesseract language files",
+        "NormCap desktop app",
+        "Settings"
+      ],
+      "entries": [
+        {
+          "node": "Desktop user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Selects an installed language and deletes it."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Tesseract language files",
+          "what": "The file is deleted. The last language cannot be removed."
+        },
+        {
+          "node": "Settings",
+          "what": "A removed language is no longer selected."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Desktop user",
+          "to": "Language manager",
+          "kind": "attiva",
+          "data": "Delete the chosen language",
+          "cite": "normcap/gui/language_manager.py:142",
+          "has": "def _on_delete_btn_clicked("
+        },
+        {
+          "from": "Tesseract language files",
+          "to": "Language manager",
+          "kind": "legge",
+          "data": "Installed languages",
+          "cite": "normcap/gui/language_manager.py:181",
+          "has": "self.tessdata_path.glob(\"*.traineddata\")"
+        },
+        {
+          "from": "Language manager",
+          "to": "Tesseract language files",
+          "kind": "scrive",
+          "data": "Delete the trained data",
+          "cite": "normcap/gui/language_manager.py:163",
+          "has": ".traineddata\").unlink()"
+        },
+        {
+          "from": "Language manager",
+          "to": "NormCap desktop app",
+          "kind": "invia",
+          "data": "List of the languages changed",
+          "cite": "normcap/gui/language_manager.py:178",
+          "has": "self.com.on_languages_changed.emit(installed)"
+        },
+        {
+          "from": "NormCap desktop app",
+          "to": "Settings",
+          "kind": "scrive",
+          "data": "Keep only the installed languages",
+          "cite": "normcap/gui/application.py:487",
+          "has": "self.settings.setValue(\"language\", active_languages)"
+        }
+      ]
+    },
+    {
+      "name": "Look for a new version",
+      "area": "integrazioni esterne",
+      "types": [
+        "funzionale",
+        "operativo"
+      ],
+      "nodes": [
+        "Settings",
+        "NormCap desktop app",
+        "Update check",
+        "Background downloader",
+        "GitHub",
+        "PyPI",
+        "Default desktop programs"
+      ],
+      "entries": [
+        {
+          "node": "NormCap desktop app",
+          "kind": "avvio di un processo",
+          "what": "Starts with the update option on and a last check less than seven days old."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Update check",
+          "what": "A message offers the page of the newer version."
+        },
+        {
+          "node": "Settings",
+          "what": "The day of the check is stored."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Settings",
+          "to": "NormCap desktop app",
+          "kind": "legge",
+          "data": "Update option",
+          "cite": "normcap/gui/application.py:284",
+          "has": "\"update\""
+        },
+        {
+          "from": "Settings",
+          "to": "NormCap desktop app",
+          "kind": "legge",
+          "data": "Day of the last check",
+          "cite": "normcap/gui/application.py:279",
+          "has": "\"last-update-check\""
+        },
+        {
+          "from": "NormCap desktop app",
+          "to": "Update check",
+          "kind": "chiama",
+          "data": "Start the check",
+          "cite": "normcap/gui/application.py:294",
+          "has": "self.checker.check_for_updates"
+        },
+        {
+          "from": "Update check",
+          "to": "Background downloader",
+          "kind": "chiama",
+          "data": "Address of the release feed or of the package data",
+          "cite": "normcap/gui/update_check.py:51",
+          "has": "self.downloader.get(self.url, timeout=10)"
+        },
+        {
+          "from": "Background downloader",
+          "to": "GitHub",
+          "kind": "chiama",
+          "data": "Release feed, in a packaged app",
+          "cite": "normcap/gui/downloader.py:47",
+          "has": "with urlopen("
+        },
+        {
+          "from": "Background downloader",
+          "to": "PyPI",
+          "kind": "chiama",
+          "data": "Package data, in a Python installation",
+          "cite": "normcap/gui/downloader.py:47",
+          "has": "with urlopen("
+        },
+        {
+          "from": "Background downloader",
+          "to": "Update check",
+          "kind": "invia",
+          "data": "Answer of the server",
+          "cite": "normcap/gui/downloader.py:62",
+          "has": "self.com.on_download_finished.emit(raw_data, self.url)"
+        },
+        {
+          "from": "Update check",
+          "to": "NormCap desktop app",
+          "kind": "invia",
+          "data": "Newest version found",
+          "cite": "normcap/gui/update_check.py:70",
+          "has": "self.com.on_version_checked.emit(fetched_version)"
+        },
+        {
+          "from": "NormCap desktop app",
+          "to": "Settings",
+          "kind": "scrive",
+          "data": "Day of the check",
+          "cite": "normcap/gui/application.py:299",
+          "has": "\"last-update-check\", today"
+        },
+        {
+          "from": "Update check",
+          "to": "NormCap desktop app",
+          "kind": "invia",
+          "data": "Page to open when the user agrees",
+          "cite": "normcap/gui/update_check.py:105",
+          "has": "self.com.on_click_get_new_version.emit(update_url)"
+        },
+        {
+          "from": "NormCap desktop app",
+          "to": "Default desktop programs",
+          "kind": "attiva",
+          "data": "Open the releases or the changelog",
+          "cite": "normcap/gui/application.py:305",
+          "has": "QtGui.QDesktopServices.openUrl("
+        }
+      ]
+    },
+    {
+      "name": "Open a help page of the project",
+      "area": "funzioni principali",
+      "types": [
+        "ui_ux"
+      ],
+      "nodes": [
+        "Desktop user",
+        "Settings menu",
+        "NormCap desktop app",
+        "Default desktop programs"
+      ],
+      "entries": [
+        {
+          "node": "Desktop user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Picks the website, the questions, the code, the releases, the problem report or the donation in the menu."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Default desktop programs",
+          "what": "The browser shows the page and the overlay closes."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Desktop user",
+          "to": "Settings menu",
+          "kind": "attiva",
+          "data": "Pick a page",
+          "cite": "normcap/gui/menu_button.py:134",
+          "has": "def on_item_click("
+        },
+        {
+          "from": "Settings menu",
+          "to": "NormCap desktop app",
+          "kind": "invia",
+          "data": "Address of the page",
+          "cite": "normcap/gui/menu_button.py:163",
+          "has": "self.com.on_open_url.emit(action_name)"
+        },
+        {
+          "from": "NormCap desktop app",
+          "to": "Default desktop programs",
+          "kind": "attiva",
+          "data": "Open the page",
+          "cite": "normcap/gui/application.py:305",
+          "has": "QtGui.QDesktopServices.openUrl("
+        }
+      ]
+    },
+    {
+      "name": "Move the overlay to its screen on Wayland",
+      "area": "funzioni principali",
+      "types": [
+        "tecnico"
+      ],
+      "nodes": [
+        "Screen selection overlay",
+        "Overlay positioning",
+        "Wayland window managers"
+      ],
+      "entries": [
+        {
+          "node": "Screen selection overlay",
+          "kind": "evento del sistema operativo",
+          "what": "The window is shown in a Wayland session."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Wayland window managers",
+          "what": "The window covers its own screen. On other desktops it stays where the compositor put it."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Screen selection overlay",
+          "to": "Overlay positioning",
+          "kind": "chiama",
+          "data": "Window and target screen",
+          "cite": "normcap/gui/window.py:287",
+          "has": "positioning.move(window=self, screen=self.screen_)"
+        },
+        {
+          "from": "Wayland window managers",
+          "to": "Overlay positioning",
+          "kind": "legge",
+          "data": "Windows of the process in GNOME",
+          "cite": "normcap/positioning/handlers/window_calls.py:109",
+          "has": "proxy.list_()"
+        },
+        {
+          "from": "Overlay positioning",
+          "to": "Wayland window managers",
+          "kind": "chiama",
+          "data": "New position and size in GNOME",
+          "cite": "normcap/positioning/handlers/window_calls.py:118",
+          "has": "proxy.move_resize("
+        },
+        {
+          "from": "Overlay positioning",
+          "to": "Wayland window managers",
+          "kind": "chiama",
+          "data": "Script that moves the window in Plasma",
+          "cite": "normcap/positioning/handlers/kscript.py:147",
+          "has": "proxy.load_script("
+        }
+      ]
+    },
+    {
+      "name": "Record what the program does and its errors",
+      "area": "esercizio",
+      "types": [
+        "operativo"
+      ],
+      "nodes": [
+        "Desktop user",
+        "NormCap desktop app",
+        "Application log",
+        "Debug images",
+        "Text and code detector"
+      ],
+      "entries": [
+        {
+          "node": "Desktop user",
+          "kind": "comando",
+          "what": "Starts with --verbosity or --log-file."
+        },
+        {
+          "node": "NormCap desktop app",
+          "kind": "cambio di un dato",
+          "what": "An error reaches the top of the program."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Application log",
+          "what": "Holds the messages, and after a crash the traceback, the system data and the address for the report."
+        },
+        {
+          "node": "Debug images",
+          "what": "At debug level each picture of the recognition is saved."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Desktop user",
+          "to": "NormCap desktop app",
+          "kind": "attiva",
+          "data": "Choose the level of the log",
+          "cite": "normcap/argparser.py:78",
+          "has": "--verbosity"
+        },
+        {
+          "from": "NormCap desktop app",
+          "to": "Application log",
+          "kind": "scrive",
+          "data": "Messages of the app and of Qt",
+          "cite": "normcap/logger_config.py:57",
+          "has": "logging.FileHandler(log_file"
+        },
+        {
+          "from": "NormCap desktop app",
+          "to": "Application log",
+          "kind": "scrive",
+          "data": "Traceback of an unexpected error",
+          "cite": "normcap/logger_config.py:78",
+          "has": "Uncaught exception!"
+        },
+        {
+          "from": "NormCap desktop app",
+          "to": "Debug images",
+          "kind": "scrive",
+          "data": "Raw pictures of the screens",
+          "cite": "normcap/gui/utils.py:35",
+          "has": "image.save("
+        },
+        {
+          "from": "NormCap desktop app",
+          "to": "Text and code detector",
+          "kind": "chiama",
+          "data": "Picture to recognize",
+          "cite": "normcap/gui/application.py:347",
+          "has": "results = detector.detect("
+        },
+        {
+          "from": "Text and code detector",
+          "to": "Debug images",
+          "kind": "scrive",
+          "data": "Prepared picture and pictures of Tesseract",
+          "cite": "normcap/detection/ocr/recognize.py:32",
+          "has": "image.save("
         }
       ]
     },
@@ -269,11 +2547,18 @@
       "name": "Build a native bundle",
       "area": "esercizio",
       "types": [
-        "funzionale"
+        "devops"
       ],
       "nodes": [
         "Developer",
-        "Packaging workflow"
+        "Packaging workflow",
+        "GitHub",
+        "picnico.de build mirror",
+        "Overbyte OpenSSL downloads",
+        "Homebrew",
+        "Translation tool",
+        "Interface translations",
+        "Native packages"
       ],
       "entries": [
         {
@@ -286,6 +2571,10 @@
         {
           "node": "Packaging workflow",
           "what": "Builds a native package after compiling translations."
+        },
+        {
+          "node": "Native packages",
+          "what": "The package of the current system is in the bundle folder."
         }
       ],
       "arrows": [
@@ -296,13 +2585,773 @@
           "data": "Invoke the packaging task",
           "cite": "pyproject.toml:130",
           "has": "python bundle/build.py"
+        },
+        {
+          "from": "Packaging workflow",
+          "to": "GitHub",
+          "kind": "chiama",
+          "data": "Download the English language file",
+          "cite": "bundle/platforms/utils.py:140",
+          "has": "urllib.request.urlretrieve("
+        },
+        {
+          "from": "Packaging workflow",
+          "to": "picnico.de build mirror",
+          "kind": "chiama",
+          "data": "Download Tesseract for Windows",
+          "cite": "bundle/platforms/utils.py:222",
+          "has": "urllib.request.urlretrieve(url, installer_path)"
+        },
+        {
+          "from": "Packaging workflow",
+          "to": "picnico.de build mirror",
+          "kind": "chiama",
+          "data": "Tesseract packages of the AppImage",
+          "cite": "pyproject.toml:334",
+          "has": "RUN wget https://picnico.de/"
+        },
+        {
+          "from": "Packaging workflow",
+          "to": "GitHub",
+          "kind": "chiama",
+          "data": "Source of wl-clipboard for the AppImage",
+          "cite": "pyproject.toml:348",
+          "has": "RUN git clone https://github.com/bugaevc/wl-clipboard.git"
+        },
+        {
+          "from": "Packaging workflow",
+          "to": "Overbyte OpenSSL downloads",
+          "kind": "chiama",
+          "data": "Download OpenSSL for Windows",
+          "cite": "bundle/platforms/windows_briefcase.py:28",
+          "has": "urllib.request.urlretrieve(openssl_url, zip_path)"
+        },
+        {
+          "from": "Packaging workflow",
+          "to": "Homebrew",
+          "kind": "chiama",
+          "data": "Install Tesseract on macOS",
+          "cite": "bundle/platforms/macos_briefcase.py:92",
+          "has": "brew install tesseract"
+        },
+        {
+          "from": "Packaging workflow",
+          "to": "Translation tool",
+          "kind": "attiva",
+          "data": "Compile the translations",
+          "cite": "bundle/platforms/utils.py:66",
+          "has": "python bundle/l10n.py"
+        },
+        {
+          "from": "Translation tool",
+          "to": "Interface translations",
+          "kind": "scrive",
+          "data": "Compiled catalogues",
+          "cite": "bundle/l10n.py:86",
+          "has": "\"compile\""
+        },
+        {
+          "from": "Packaging workflow",
+          "to": "Packaging workflow",
+          "kind": "trasforma",
+          "data": "Package the app with Briefcase",
+          "cite": "bundle/platforms/linux_briefcase.py:78",
+          "has": "briefcase package linux appimage"
+        },
+        {
+          "from": "Packaging workflow",
+          "to": "Native packages",
+          "kind": "scrive",
+          "data": "Move the package under its final name",
+          "cite": "bundle/platforms/utils.py:60",
+          "has": "shutil.move(source, target)"
+        }
+      ]
+    },
+    {
+      "name": "Update the translations of the interface",
+      "area": "esercizio",
+      "types": [
+        "operativo"
+      ],
+      "nodes": [
+        "Developer",
+        "Translation tool",
+        "Interface translations",
+        "Weblate"
+      ],
+      "entries": [
+        {
+          "node": "Developer",
+          "kind": "comando",
+          "what": "Runs poe locales-update, or locales-create for a new language."
+        },
+        {
+          "node": "Weblate",
+          "kind": "evento del repository",
+          "what": "The community translates the texts on the site and the catalogues reach the repository."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Interface translations",
+          "what": "The catalogues hold the new texts and the progress table is updated."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "Translation tool",
+          "kind": "attiva",
+          "data": "Extract and update the texts",
+          "cite": "pyproject.toml:90",
+          "has": "python bundle/l10n.py --update-all"
+        },
+        {
+          "from": "Translation tool",
+          "to": "Interface translations",
+          "kind": "scrive",
+          "data": "New texts in each catalogue",
+          "cite": "bundle/l10n.py:117",
+          "has": "\"update\""
+        },
+        {
+          "from": "Translation tool",
+          "to": "Interface translations",
+          "kind": "scrive",
+          "data": "Progress of each language",
+          "cite": "bundle/l10n.py:71",
+          "has": "md_file.write_text(md_text"
+        },
+        {
+          "from": "Weblate",
+          "to": "Interface translations",
+          "kind": "scrive",
+          "data": "Texts translated by the community",
+          "cite": "normcap/resources/locales/it_IT/LC_MESSAGES/messages.po:19",
+          "has": "Weblate 5.12-dev"
+        }
+      ]
+    },
+    {
+      "name": "Run the local checks and tests",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Developer",
+        "Pytest suite",
+        "NormCap desktop app"
+      ],
+      "entries": [
+        {
+          "node": "Developer",
+          "kind": "comando",
+          "what": "Runs poe test in the checkout."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Pytest suite",
+          "what": "Reports the failures and writes the coverage files."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "Pytest suite",
+          "kind": "attiva",
+          "data": "Run pytest",
+          "cite": "pyproject.toml:109",
+          "has": "pytest"
+        },
+        {
+          "from": "Pytest suite",
+          "to": "NormCap desktop app",
+          "kind": "usa",
+          "data": "Whole recognition on prepared pictures",
+          "cite": "tests/integration/test_normcap.py:26",
+          "has": "qapp._show_windows(delay_screenshot=False)"
+        }
+      ]
+    },
+    {
+      "name": "Prepare a machine to try the packages",
+      "area": "esercizio",
+      "types": [
+        "operativo"
+      ],
+      "nodes": [
+        "Developer",
+        "Test machine setup",
+        "Default desktop programs"
+      ],
+      "entries": [
+        {
+          "node": "Developer",
+          "kind": "comando",
+          "what": "Runs bundle/deps.py on a fresh Linux machine."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Test machine setup",
+          "what": "The system libraries for the package are installed."
+        },
+        {
+          "node": "Default desktop programs",
+          "what": "The browser shows the releases."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "Test machine setup",
+          "kind": "attiva",
+          "data": "Run the script",
+          "cite": "bundle/deps.py:4",
+          "has": "python deps.py"
+        },
+        {
+          "from": "Test machine setup",
+          "to": "Test machine setup",
+          "kind": "trasforma",
+          "data": "Recognize the distribution and install its libraries",
+          "cite": "bundle/deps.py:84",
+          "has": "install_deps(system=system)"
+        },
+        {
+          "from": "Test machine setup",
+          "to": "Default desktop programs",
+          "kind": "attiva",
+          "data": "Open the page of the releases",
+          "cite": "bundle/deps.py:85",
+          "has": "xdg-open https://github.com/dynobo/normcap/releases"
+        }
+      ]
+    },
+    {
+      "name": "Check a change with lint and tests",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Developer",
+        "GitHub",
+        "Github Actions",
+        "PyPI",
+        "Homebrew",
+        "UB Mannheim Tesseract downloads",
+        "Pytest suite",
+        "Coveralls"
+      ],
+      "entries": [
+        {
+          "node": "GitHub",
+          "kind": "evento del repository",
+          "what": "A pull request, a push to main or a version tag."
+        },
+        {
+          "node": "Developer",
+          "kind": "comando",
+          "what": "Starts the workflow by hand and names the branch, tag or commit to build."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Github Actions",
+          "what": "Reports the result on six versions of macOS, Windows and Ubuntu."
+        },
+        {
+          "node": "Coveralls",
+          "what": "Shows the coverage of the change."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "GitHub",
+          "to": "Github Actions",
+          "kind": "attiva",
+          "data": "Pull request or push",
+          "cite": ".github/workflows/cicd.yaml:7",
+          "has": "pull_request:"
+        },
+        {
+          "from": "Developer",
+          "to": "Github Actions",
+          "kind": "attiva",
+          "data": "Manual start",
+          "cite": ".github/workflows/cicd.yaml:11",
+          "has": "workflow_dispatch:"
+        },
+        {
+          "from": "Github Actions",
+          "to": "PyPI",
+          "kind": "chiama",
+          "data": "Install the locked dependencies",
+          "cite": ".github/actions/setup-python-uv/action.yaml:19",
+          "has": "uv sync"
+        },
+        {
+          "from": "Github Actions",
+          "to": "Homebrew",
+          "kind": "chiama",
+          "data": "Install Tesseract on macOS",
+          "cite": ".github/workflows/cicd.yaml:84",
+          "has": "brew install tesseract"
+        },
+        {
+          "from": "Github Actions",
+          "to": "UB Mannheim Tesseract downloads",
+          "kind": "chiama",
+          "data": "Install Tesseract on Windows",
+          "cite": ".github/workflows/cicd.yaml:91",
+          "has": "Invoke-WebRequest -Uri $url"
+        },
+        {
+          "from": "Github Actions",
+          "to": "GitHub",
+          "kind": "chiama",
+          "data": "Download the language files of the tests",
+          "cite": ".github/workflows/cicd.yaml:95",
+          "has": "Invoke-WebRequest -Uri $chi_sim_url"
+        },
+        {
+          "from": "Github Actions",
+          "to": "Pytest suite",
+          "kind": "attiva",
+          "data": "Format, lint, security checks and tests",
+          "cite": ".github/workflows/cicd.yaml:111",
+          "has": "uv run poe cicd-check"
+        },
+        {
+          "from": "Github Actions",
+          "to": "Coveralls",
+          "kind": "invia",
+          "data": "Coverage of each system",
+          "cite": ".github/workflows/cicd.yaml:121",
+          "has": "path-to-lcov: coverage.lcov"
+        },
+        {
+          "from": "Github Actions",
+          "to": "Coveralls",
+          "kind": "invia",
+          "data": "End of the parallel jobs",
+          "cite": ".github/workflows/cicd.yaml:263",
+          "has": "parallel-finished: true"
+        }
+      ]
+    },
+    {
+      "name": "Scan the code for security problems",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Developer",
+        "GitHub",
+        "Github Actions",
+        "GitHub CodeQL"
+      ],
+      "entries": [
+        {
+          "node": "GitHub",
+          "kind": "evento del repository",
+          "what": "A pull request, a push to main or a version tag."
+        },
+        {
+          "node": "Developer",
+          "kind": "comando",
+          "what": "Starts the workflow by hand on a branch."
+        }
+      ],
+      "effects": [
+        {
+          "node": "GitHub CodeQL",
+          "what": "Holds the findings for the Python code."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "GitHub",
+          "to": "Github Actions",
+          "kind": "attiva",
+          "data": "Pull request or push",
+          "cite": ".github/workflows/cicd.yaml:7",
+          "has": "pull_request:"
+        },
+        {
+          "from": "Developer",
+          "to": "Github Actions",
+          "kind": "attiva",
+          "data": "Manual start",
+          "cite": ".github/workflows/cicd.yaml:11",
+          "has": "workflow_dispatch:"
+        },
+        {
+          "from": "Github Actions",
+          "to": "GitHub CodeQL",
+          "kind": "invia",
+          "data": "Result of the extended queries",
+          "cite": ".github/workflows/cicd.yaml:289",
+          "has": "github/codeql-action/analyze"
+        }
+      ]
+    },
+    {
+      "name": "Build test packages for a change",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Developer",
+        "GitHub",
+        "Github Actions",
+        "Packaging workflow",
+        "Native packages",
+        "Flathub"
+      ],
+      "entries": [
+        {
+          "node": "GitHub",
+          "kind": "evento del repository",
+          "what": "A pull request, a push to main or a version tag."
+        },
+        {
+          "node": "Developer",
+          "kind": "comando",
+          "what": "Starts the workflow by hand and names the branch, tag or commit to build."
+        }
+      ],
+      "effects": [
+        {
+          "node": "GitHub",
+          "what": "The internal draft release holds the packages of the last run, in the main repository only."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "GitHub",
+          "to": "Github Actions",
+          "kind": "attiva",
+          "data": "Pull request or push",
+          "cite": ".github/workflows/cicd.yaml:7",
+          "has": "pull_request:"
+        },
+        {
+          "from": "Developer",
+          "to": "Github Actions",
+          "kind": "attiva",
+          "data": "Manual start",
+          "cite": ".github/workflows/cicd.yaml:11",
+          "has": "workflow_dispatch:"
+        },
+        {
+          "from": "Github Actions",
+          "to": "Packaging workflow",
+          "kind": "attiva",
+          "data": "Build the development packages",
+          "cite": ".github/workflows/cicd.yaml:210",
+          "has": "uv run poe bundle-dev"
+        },
+        {
+          "from": "Packaging workflow",
+          "to": "Native packages",
+          "kind": "scrive",
+          "data": "Packages with version 0.0.1",
+          "cite": "bundle/platforms/utils.py:60",
+          "has": "shutil.move(source, target)"
+        },
+        {
+          "from": "Github Actions",
+          "to": "Flathub",
+          "kind": "chiama",
+          "data": "Register the source of the runtimes",
+          "cite": ".github/workflows/cicd.yaml:161",
+          "has": "flatpak remote-add --user --if-not-exists flathub"
+        },
+        {
+          "from": "Github Actions",
+          "to": "GitHub",
+          "kind": "chiama",
+          "data": "Clone the recipe of the Flatpak",
+          "cite": ".github/workflows/cicd.yaml:165",
+          "has": "git clone https://github.com/flathub/com.github.dynobo.normcap.git"
+        },
+        {
+          "from": "Github Actions",
+          "to": "Github Actions",
+          "kind": "trasforma",
+          "data": "Build the Flatpak of the commit",
+          "cite": ".github/workflows/cicd.yaml:175",
+          "has": "python update.py --keep --bundle"
+        },
+        {
+          "from": "Native packages",
+          "to": "Github Actions",
+          "kind": "legge",
+          "data": "Packages to upload",
+          "cite": ".github/actions/draft-release/action.yaml:64",
+          "has": "assets=( $ARTIFACTS )"
+        },
+        {
+          "from": "Github Actions",
+          "to": "GitHub",
+          "kind": "invia",
+          "data": "Packages for the draft",
+          "cite": ".github/actions/draft-release/action.yaml:66",
+          "has": "gh release upload"
+        }
+      ]
+    },
+    {
+      "name": "Draft a release for a version tag",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Developer",
+        "GitHub",
+        "Github Actions",
+        "Packaging workflow",
+        "Native packages",
+        "NormCap FTPS server"
+      ],
+      "entries": [
+        {
+          "node": "Developer",
+          "kind": "comando",
+          "what": "Runs poe version, which bumps the version and tags it."
+        },
+        {
+          "node": "GitHub",
+          "kind": "evento del repository",
+          "what": "A v* tag in the main repository."
+        }
+      ],
+      "effects": [
+        {
+          "node": "GitHub",
+          "what": "A draft release holds the packages of the three systems. No workflow here publishes the draft."
+        },
+        {
+          "node": "NormCap FTPS server",
+          "what": "Holds the Windows packages."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "GitHub",
+          "kind": "invia",
+          "data": "Version tag",
+          "cite": "pyproject.toml:380",
+          "has": "tag_template"
+        },
+        {
+          "from": "GitHub",
+          "to": "Github Actions",
+          "kind": "attiva",
+          "data": "Version tag",
+          "cite": ".github/workflows/cicd.yaml:302",
+          "has": "refs/tags/v"
+        },
+        {
+          "from": "Github Actions",
+          "to": "Packaging workflow",
+          "kind": "attiva",
+          "data": "Build the packages after all the checks",
+          "cite": ".github/workflows/cicd.yaml:318",
+          "has": "uv run poe bundle"
+        },
+        {
+          "from": "Packaging workflow",
+          "to": "Native packages",
+          "kind": "scrive",
+          "data": "Packages of the version",
+          "cite": "bundle/platforms/utils.py:60",
+          "has": "shutil.move(source, target)"
+        },
+        {
+          "from": "Github Actions",
+          "to": "GitHub",
+          "kind": "chiama",
+          "data": "Create the draft with its notes",
+          "cite": ".github/actions/draft-release/action.yaml:54",
+          "has": "gh release create"
+        },
+        {
+          "from": "Native packages",
+          "to": "Github Actions",
+          "kind": "legge",
+          "data": "Packages to upload",
+          "cite": ".github/actions/draft-release/action.yaml:64",
+          "has": "assets=( $ARTIFACTS )"
+        },
+        {
+          "from": "Github Actions",
+          "to": "GitHub",
+          "kind": "invia",
+          "data": "Packages for the release",
+          "cite": ".github/actions/draft-release/action.yaml:66",
+          "has": "gh release upload"
+        },
+        {
+          "from": "Github Actions",
+          "to": "NormCap FTPS server",
+          "kind": "invia",
+          "data": "Windows packages",
+          "cite": ".github/workflows/cicd.yaml:331",
+          "has": "SamKirkland/FTP-Deploy-Action"
+        }
+      ]
+    },
+    {
+      "name": "Publish the Python package",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "GitHub",
+        "Github Actions",
+        "PyPI"
+      ],
+      "entries": [
+        {
+          "node": "GitHub",
+          "kind": "evento del repository",
+          "what": "A v* tag, after the native packages are built."
+        }
+      ],
+      "effects": [
+        {
+          "node": "PyPI",
+          "what": "The new version can be installed with pip."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "GitHub",
+          "to": "Github Actions",
+          "kind": "attiva",
+          "data": "Version tag",
+          "cite": ".github/workflows/cicd.yaml:302",
+          "has": "refs/tags/v"
+        },
+        {
+          "from": "Github Actions",
+          "to": "Github Actions",
+          "kind": "trasforma",
+          "data": "Build the wheel and the source archive",
+          "cite": ".github/workflows/cicd.yaml:364",
+          "has": "uv build"
+        },
+        {
+          "from": "Github Actions",
+          "to": "PyPI",
+          "kind": "invia",
+          "data": "Package files",
+          "cite": ".github/workflows/cicd.yaml:366",
+          "has": "pypa/gh-action-pypi-publish"
+        }
+      ]
+    },
+    {
+      "name": "Publish the website",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "GitHub",
+        "Github Actions",
+        "Documentation pages",
+        "Github Pages"
+      ],
+      "entries": [
+        {
+          "node": "GitHub",
+          "kind": "evento del repository",
+          "what": "A push to main or a v* tag, after the tests."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Github Pages",
+          "what": "The website shows the pages of the commit."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "GitHub",
+          "to": "Github Actions",
+          "kind": "attiva",
+          "data": "Push to main or version tag",
+          "cite": ".github/workflows/cicd.yaml:380",
+          "has": "github.ref == 'refs/heads/main'"
+        },
+        {
+          "from": "Documentation pages",
+          "to": "Github Actions",
+          "kind": "legge",
+          "data": "Pages to build",
+          "cite": ".github/workflows/cicd.yaml:391",
+          "has": "uv run poe docs-build"
+        },
+        {
+          "from": "Github Actions",
+          "to": "Github Pages",
+          "kind": "invia",
+          "data": "Built site",
+          "cite": ".github/workflows/cicd.yaml:393",
+          "has": "peaceiris/actions-gh-pages"
+        }
+      ]
+    },
+    {
+      "name": "Update the versions of the workflow actions",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Github Actions",
+        "GitHub"
+      ],
+      "entries": [
+        {
+          "node": "Github Actions",
+          "kind": "orario",
+          "what": "Every Sunday at midnight UTC."
+        }
+      ],
+      "effects": [
+        {
+          "node": "GitHub",
+          "what": "The new versions are pushed to the repository when there are any. The action, not this code, decides how they are proposed."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Github Actions",
+          "to": "GitHub",
+          "kind": "chiama",
+          "data": "Compare and update the pinned actions",
+          "cite": ".github/workflows/action-updater.yaml:24",
+          "has": "saadmk11/github-actions-version-updater"
         }
       ]
     }
   ],
   "areas": [
     {
-      "name": "accesso e identitÃ ",
+      "name": "accesso e identità",
       "present": false
     },
     {
@@ -315,15 +3364,15 @@
     },
     {
       "name": "dati dell'utente",
-      "present": false
+      "present": true
     },
     {
       "name": "integrazioni esterne",
-      "present": false
+      "present": true
     },
     {
       "name": "comunicazioni",
-      "present": false
+      "present": true
     },
     {
       "name": "amministrazione",
@@ -343,8 +3392,12 @@
   ],
   "gaps": [
     {
-      "what": "Capture and clipboard behavior depend on the desktop session.",
-      "why": "Screen-capture and clipboard handlers are chosen per platform. Screen-recording permissions and language data are external prerequisites."
+      "what": "How the user is asked for the permission to read the screen, and what each desktop answers.",
+      "why": "The question belongs to macOS or to the portal of the Linux desktop. The code only calls them (normcap/screenshot/permissions.py:72, normcap/screenshot/handlers/dbus_portal.py:97) and waits up to ten seconds for the portal. Only a run on that desktop shows it."
+    },
+    {
+      "what": "How a version reaches the users of Flathub.",
+      "why": "The README tells Linux users to install from Flathub, but the workflows here only make a test build with the recipe of another repository (.github/workflows/cicd.yaml:165). Its publication is not in this checkout."
     }
   ]
 }

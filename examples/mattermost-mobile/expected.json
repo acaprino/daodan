@@ -85,7 +85,7 @@
   {
    "name": "Mattermost Server",
    "kind": "api",
-   "evidence": "app/client/rest/base.ts#L12"
+   "evidence": "app/client/rest/tracking.ts#L69"
   },
   {
    "name": "Sentry",
@@ -120,7 +120,7 @@
   {
    "name": "Google Play",
    "kind": "hosting",
-   "evidence": "fastlane/Fastfile#L1189"
+   "evidence": "fastlane/Fastfile#L1203"
   },
   {
    "name": "Amazon S3",
@@ -163,7 +163,13 @@
    "source_roots": [
     "."
    ],
-   "depends_on": []
+   "depends_on": [
+    "@mattermost/calls-native",
+    "@mattermost/rnshare",
+    "@mattermost/rnutils",
+    "@mattermost/secure-pdf-viewer",
+    "mattermost-hardware-keyboard"
+   ]
   },
   {
    "name": "mattermost-mobile-e2e",

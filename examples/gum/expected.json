@@ -19,6 +19,26 @@
     {
       "path": "README.md",
       "language": "Markdown"
+    },
+    {
+      "path": "default.nix",
+      "language": "Nix"
+    },
+    {
+      "path": "examples/commit.sh",
+      "language": "Shell"
+    },
+    {
+      "path": "examples/gum.py",
+      "language": "Python"
+    },
+    {
+      "path": "examples/gum.rb",
+      "language": "Ruby"
+    },
+    {
+      "path": "examples/gum.js",
+      "language": "JavaScript"
     }
   ],
   "excluded": [
@@ -40,10 +60,23 @@
       "source_roots": [
         ".",
         "choose",
-        "input",
-        "spin",
+        "completion",
+        "confirm",
+        "cursor",
+        "file",
+        "filter",
         "format",
-        "filter"
+        "input",
+        "internal",
+        "join",
+        "log",
+        "man",
+        "pager",
+        "spin",
+        "style",
+        "table",
+        "version",
+        "write"
       ],
       "depends_on": [],
       "config": {
@@ -209,24 +242,67 @@
   ],
   "frameworks": [
     {
-      "name": "Kong",
+      "name": "Kong (Go command-line parser)",
       "unit": "charm.land/gum/v2",
-      "evidence": "go.mod#L12"
+      "evidence": "main.go#L46"
     },
     {
       "name": "Bubble Tea",
       "unit": "charm.land/gum/v2",
-      "evidence": "go.mod#L7"
+      "evidence": "input/command.go#L65"
     }
   ],
-  "services": [],
+  "services": [
+    {
+      "name": "Docker Hub",
+      "kind": "registry",
+      "evidence": ".github/workflows/goreleaser.yml#L18"
+    },
+    {
+      "name": "Gemfury",
+      "kind": "registry",
+      "evidence": ".github/workflows/goreleaser.yml#L22"
+    },
+    {
+      "name": "Apple",
+      "kind": "notarization",
+      "evidence": ".github/workflows/goreleaser.yml#L29"
+    },
+    {
+      "name": "Github Actions",
+      "kind": "ci",
+      "evidence": ".github/workflows/build.yml#L11"
+    },
+    {
+      "name": "GitHub",
+      "kind": "code hosting and releases",
+      "evidence": ".goreleaser.yml#L21"
+    },
+    {
+      "name": "Google Container Registry",
+      "kind": "registry",
+      "evidence": "Dockerfile#L1"
+    },
+    {
+      "name": "Dependabot",
+      "kind": "dependency updates",
+      "evidence": ".github/dependabot.yml#L4"
+    }
+  ],
   "needs": {
     "container": false,
     "reason": "The CLI is locally executable and does not depend on a server."
   },
   "traps": [
-    "Interactive rendering uses stderr, with the selected value written to stdout.",
+    "Every prompt draws on stderr and writes the selected value to stdout. The pager is the exception: it draws on stdout and returns no value.",
     "The Dockerfile copies a previously built executable.",
-    "The CI build and release steps delegate to external reusable workflows."
+    "The CI build and release steps delegate to external reusable workflows.",
+    "Kong is the Go command-line parser github.com/alecthomas/kong, not the API gateway of the same name.",
+    "go build ./... compiles the packages and writes no binary. go build . writes gum.",
+    "README.md:206 says that Ctrl+D completes the text of gum write. The code submits with Enter and adds a line with Ctrl+J (write/write.go:45-66).",
+    "gum style reads variables without a prefix, such as BORDER and WIDTH. The other commands add their GUM_ prefix to the same names.",
+    "examples/ is not a module: it holds sample scripts, data and VHS recordings with no manifest. examples/test.sh asserts nothing.",
+    "The temporary Markdown file of gum write (write/write.go:163) stays on the disk: no code of the project removes it.",
+    "flake.lock pins a nixpkgs of January 2025, while go.mod asks for Go 1.26.7, and default.nix still says version 0.15.2."
   ]
 }

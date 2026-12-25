@@ -15,7 +15,9 @@ Decisions this page rests on:
 | [Detect login walls from standard signals, without a model or word lists](../../adr/2026-11-30-detect-login-walls-from-standard-signals-without-a-model.md) | Accepted |
 | [Model UI navigation as `attiva` edges between existing species](../../adr/2026-12-09-model-ui-navigation-as-attiva-edges-between-existing-species.md) | Accepted |
 | [Take a flow step's verb from the kind of the edge it crosses](../../adr/2026-12-09-take-a-flow-steps-verb-from-the-kind-of-its-edge.md) | Accepted |
-| [Pass access barriers the project's way first, then with test credentials kept in the system keyring](../../adr/2026-11-29-pass-access-barriers-the-projects-way-first-then-with-test-credentials-in-the-keyring.md) | Proposed |
+| [Ask in the conversation for what a start needs, and give the answer to no model](../../adr/2026-12-24-ask-in-the-conversation-for-what-a-start-needs.md) | Accepted |
+| [Keep what a person gives in one file their password opens](../../adr/2026-12-24-keep-what-a-person-gives-in-one-file-their-password-opens.md) | Accepted |
+| [Reuse the session the project's own tests create before asking for a login](../../adr/2026-11-29-reuse-the-session-the-projects-tests-create-before-asking-for-a-login.md) | Proposed |
 | [Recognise access barriers only from protocol signals, official parsers and servers' structured logs](../../adr/2026-12-09-recognize-access-barriers-from-protocol-signals-and-structured-logs.md) | Proposed |
 | [Explore programmatically first, and let a model act only on the gaps through a closed-schema channel](../../adr/2026-12-09-explore-programmatically-first-and-let-a-model-act-only-on-the-gaps.md) | Proposed |
 
@@ -30,12 +32,14 @@ Described elsewhere; listed here only to mark the boundary of the proposal.
 | The family of an edge derived from its kind (`EDGE_FAMILY`) | [Map model](../../concepts/map-model.md) |
 | `applicazione` (application) and `schermata` (screen) nodes for each folder the browser explored, the `dispositivo` (device) node of the surface an application runs on, and the observed `attiva` (triggers) edge from a screen to the screen a press navigated to | [Map model](../../concepts/map-model.md) |
 | The login wall of a web page read from standard signals, and the gap `login_not_passed` | [Step 7](../../architecture/steps/07-run-and-observe.md) |
+| The question to the person for a variable a start lacks and for a web login, the login typed by the browser's driver, the vault that keeps the answers | [Step 7](../../architecture/steps/07-run-and-observe.md), [the vault](../../reference/configuration.md#the-vault) |
 | The measure that gates this proposal | [`benchmarks/ui-flows-auth`](../../../benchmarks/ui-flows-auth/README.md) |
 
 ## Problem
 
-1. The exploration stops at the login. It fills every form with one generic value per HTML field type, so a multi-step
-   form or a form with domain rules is not passed either.
+1. The exploration passes a login only with the person's account, and only when it is one form with one password or the
+   login of the HTTP protocol. It fills every other form with one generic value per HTML field type, so a multi-step
+   form or a form with domain rules is not passed.
 2. An access refused to a test, a backend, a database or a CI job has no record of its own: the cause stays in a log
    line or in a generic gap, and the map has no `autenticazione` (authentication) node for what protects an API or a
    store.
@@ -139,17 +143,15 @@ beside it. With no such code the failure stays the generic gap.
 
 ### 2. The person
 
-- The request opens when an action ends, not in the middle of a process: variables and storage state are injected when
-  a process starts. The action takes the state `awaiting_credential`, with the names and descriptions of the gaps only.
-  Through MCP or the CLI, where nobody answers, the request stays a gap and nothing blocks.
-- The App lists, per module, the cause from the gap and one input typed by `asks`. Per entry the person enters a value,
-  skips once, or says not to be asked for this project. A fixed notice says to use test accounts and keys only.
-- Values live only in the system keyring, keyed by repository and name. The "do not ask" answers, without any value,
-  live in a table `credential_answers(scope, name, answer, author, answered_at)` of the
-  [project file](../project-file.md).
-- On resume, variables go into the environment of the resumed module's container only, and are added to the masks
-  before any output leaves the container. UI credentials fill only the fields `asks` names; the page is judged again and
-  the result is a saved session or `login_rejected`.
+Variables and web logins are [in the product](#already-in-the-product). The rest is proposed:
+
+- The conversation asks for the other accesses too: one question for each gap above that asks for a credential, with the
+  cause from the gap and one input typed by `asks`. As today it asks between two runs, says to use test accounts and keys
+  only, and keeps the values in the vault.
+- The person can say not to be asked again for this project. These answers, without any value, live in a table
+  `credential_answers(scope, name, answer, author, answered_at)` of the [project file](../project-file.md).
+- The person is asked for a login only when the session of the project's tests does not pass it. After the login the
+  page is judged again, and the result is a saved session or `login_rejected`.
 - A remote identity host is first approved through the egress request; the credential request names that host.
 
 ## Exploration passes
@@ -224,7 +226,4 @@ turns in a row change neither the URL nor the tree, and when masking fails.
 
 1. With a credential given by the person for a real remote service: one tab with an explicit warning about real
    presses, or read-only navigation?
-2. Does the rule "only test data and credentials the project's CI already prepares" become "the project first, then
-   test credentials given by the person"?
-3. Are credentials kept in the keyring until the person removes them, or deleted when the analysis ends?
-4. Is `login_not_tested` a finding of the review or only a gap of the dynamic step?
+2. Is `login_not_tested` a finding of the review or only a gap of the dynamic step?

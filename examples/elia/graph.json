@@ -41,7 +41,6 @@
         "greenlet",
         "pydantic",
         "litellm",
-        "google-generativeai",
         "humanize",
         "xdg-base-dirs",
         "pyperclip",
@@ -99,7 +98,7 @@
       "type": "servizio o API",
       "declared_in": [
         "elia_chat/config.py:121",
-        "pyproject.toml:17"
+        "pyproject.toml:19"
       ],
       "used_by": [
         "elia_chat/widgets/chat.py::Chat.stream_agent_response"
@@ -151,6 +150,18 @@
         ".pre-commit-config.yaml",
         "elia_chat/widgets/welcome.py::Welcome._action_open_repo",
         "elia_chat/widgets/welcome.py::Welcome._action_open_issues"
+      ]
+    },
+    {
+      "registry": "pypi",
+      "type": "servizio o API",
+      "declared_in": [
+        "uv.lock:93",
+        "README.md:22"
+      ],
+      "used_by": [
+        "uv.lock",
+        "README.md"
       ]
     }
   ],
@@ -260,6 +271,13 @@
       },
       {
         "module": "elia_chat",
+        "label": "Options (click on the model name)",
+        "in": "elia_chat/widgets/app_header.py",
+        "at": "elia_chat/widgets/app_header.py:56",
+        "handler": "elia_chat/screens/home_screen.py::HomeScreen.action_options"
+      },
+      {
+        "module": "elia_chat",
         "label": "New chat from the home prompt",
         "in": "elia_chat/screens/home_screen.py",
         "at": "elia_chat/screens/home_screen.py:94",
@@ -278,6 +296,13 @@
         "in": "elia_chat/widgets/chat_list.py",
         "at": "elia_chat/widgets/chat_list.py:70",
         "handler": "elia_chat/widgets/chat_list.py::ChatList.action_archive_chat"
+      },
+      {
+        "module": "elia_chat",
+        "label": "Submit the prompt (ctrl+j, alt+enter in a prompt)",
+        "in": "elia_chat/widgets/prompt_input.py",
+        "at": "elia_chat/widgets/prompt_input.py:24",
+        "handler": "elia_chat/widgets/prompt_input.py::PromptInput.action_submit_prompt"
       },
       {
         "module": "elia_chat",
@@ -320,6 +345,83 @@
         "in": "elia_chat/widgets/chat_options.py",
         "at": "elia_chat/widgets/chat_options.py:107",
         "handler": "elia_chat/widgets/chat_options.py::OptionsModal.update_state"
+      },
+      {
+        "module": "elia_chat",
+        "label": "Toggle select mode (enter)",
+        "in": "elia_chat/widgets/chatbox.py",
+        "at": "elia_chat/widgets/chatbox.py:222",
+        "handler": "elia_chat/widgets/chatbox.py::Chatbox.action_select"
+      },
+      {
+        "module": "elia_chat",
+        "label": "Copy selection (y, c in select mode)",
+        "in": "elia_chat/widgets/chatbox.py",
+        "at": "elia_chat/widgets/chatbox.py:81",
+        "handler": "elia_chat/widgets/chatbox.py::SelectionTextArea.action_copy_to_clipboard"
+      },
+      {
+        "module": "elia_chat",
+        "label": "Toggle visual select (v)",
+        "in": "elia_chat/widgets/chatbox.py",
+        "at": "elia_chat/widgets/chatbox.py:43",
+        "handler": "elia_chat/widgets/chatbox.py::SelectionTextArea.action_toggle_visual_mode"
+      },
+      {
+        "module": "elia_chat",
+        "label": "Next code block (u)",
+        "in": "elia_chat/widgets/chatbox.py",
+        "at": "elia_chat/widgets/chatbox.py:88",
+        "handler": "elia_chat/widgets/chatbox.py::SelectionTextArea.action_next_code_block"
+      },
+      {
+        "module": "elia_chat",
+        "label": "Exit selection mode (esc)",
+        "in": "elia_chat/widgets/chatbox.py",
+        "at": "elia_chat/widgets/chatbox.py:37",
+        "handler": "elia_chat/widgets/chatbox.py::SelectionTextArea.action_leave_selection_mode"
+      },
+      {
+        "module": "elia_chat",
+        "label": "Rename (click on the title)",
+        "in": "elia_chat/widgets/chat_header.py",
+        "at": "elia_chat/widgets/chat_header.py:85",
+        "handler": "elia_chat/widgets/chat_header.py::TitleStatic.action_rename_chat"
+      },
+      {
+        "module": "elia_chat",
+        "label": "Save the new title (enter)",
+        "in": "elia_chat/screens/rename_chat_screen.py",
+        "at": "elia_chat/screens/rename_chat_screen.py:23",
+        "handler": "elia_chat/screens/rename_chat_screen.py::RenameChat.close_screen"
+      },
+      {
+        "module": "elia_chat",
+        "label": "Open the repository page",
+        "in": "elia_chat/widgets/welcome.py",
+        "at": "elia_chat/widgets/welcome.py:22",
+        "handler": "elia_chat/widgets/welcome.py::Welcome._action_open_repo"
+      },
+      {
+        "module": "elia_chat",
+        "label": "Open the issues page",
+        "in": "elia_chat/widgets/welcome.py",
+        "at": "elia_chat/widgets/welcome.py:18",
+        "handler": "elia_chat/widgets/welcome.py::Welcome._action_open_issues"
+      },
+      {
+        "module": "elia_chat",
+        "label": "First message (g)",
+        "in": "elia_chat/widgets/chat.py",
+        "at": "elia_chat/widgets/chat.py:47",
+        "handler": "elia_chat/widgets/chat.py::Chat.action_focus_first_message"
+      },
+      {
+        "module": "elia_chat",
+        "label": "Latest message (G)",
+        "in": "elia_chat/widgets/chat.py",
+        "at": "elia_chat/widgets/chat.py:54",
+        "handler": "elia_chat/widgets/chat.py::Chat.action_focus_latest_message"
       }
     ],
     "event": [
@@ -364,6 +466,55 @@
         "kind": "textual_signal",
         "at": "elia_chat/widgets/app_header.py:39",
         "handler": "elia_chat/widgets/app_header.py::AppHeader.on_mount"
+      },
+      {
+        "module": "elia_chat",
+        "name": "ChatList.on_mount",
+        "kind": "textual_lifecycle",
+        "at": "elia_chat/widgets/chat_list.py:95",
+        "handler": "elia_chat/widgets/chat_list.py::ChatList.on_mount"
+      },
+      {
+        "module": "elia_chat",
+        "name": "ChatList.ChatOpened",
+        "kind": "textual_message",
+        "at": "elia_chat/screens/home_screen.py:83",
+        "handler": "elia_chat/screens/home_screen.py::HomeScreen.open_chat_screen"
+      },
+      {
+        "module": "elia_chat",
+        "name": "Chat.NewUserMessage",
+        "kind": "textual_message",
+        "at": "elia_chat/screens/chat_screen.py:37",
+        "handler": "elia_chat/screens/chat_screen.py::ChatScreen.new_user_message"
+      },
+      {
+        "module": "elia_chat",
+        "name": "agent_response worker",
+        "kind": "textual_worker",
+        "at": "elia_chat/widgets/chat.py:156",
+        "handler": "elia_chat/widgets/chat.py::Chat.stream_agent_response"
+      },
+      {
+        "module": "elia_chat",
+        "name": "Chat.AgentResponseStarted",
+        "kind": "textual_message",
+        "at": "elia_chat/screens/chat_screen.py:45",
+        "handler": "elia_chat/screens/chat_screen.py::ChatScreen.start_awaiting_response"
+      },
+      {
+        "module": "elia_chat",
+        "name": "Chat.AgentResponseComplete in the chat",
+        "kind": "textual_message",
+        "at": "elia_chat/widgets/chat.py:264",
+        "handler": "elia_chat/widgets/chat.py::Chat.agent_finished_responding"
+      },
+      {
+        "module": "elia_chat",
+        "name": "Chat.AgentResponseFailed",
+        "kind": "textual_message",
+        "at": "elia_chat/widgets/chat.py:120",
+        "handler": "elia_chat/widgets/chat.py::Chat.restore_state_on_agent_failure"
       }
     ]
   },
@@ -428,7 +579,8 @@
         "elia_chat/database/models.py::ChatDao.all",
         "elia_chat/database/models.py::ChatDao.from_id",
         "elia_chat/chats_manager.py::ChatsManager.get_messages",
-        "elia_chat/chats_manager.py::ChatsManager.add_message_to_chat"
+        "elia_chat/chats_manager.py::ChatsManager.add_message_to_chat",
+        "elia_chat/chats_manager.py::ChatsManager.archive_chat"
       ],
       "through": {
         "writes": [
@@ -457,7 +609,8 @@
       "reads": [
         "elia_chat/database/models.py::ChatDao.all",
         "elia_chat/database/models.py::ChatDao.from_id",
-        "elia_chat/chats_manager.py::ChatsManager.get_messages"
+        "elia_chat/chats_manager.py::ChatsManager.get_messages",
+        "elia_chat/chats_manager.py::ChatsManager.add_message_to_chat"
       ],
       "through": {
         "writes": [
@@ -612,12 +765,16 @@
       "class": "no_tests"
     },
     {
-      "what": "elia_chat/widgets/token_analysis.py, elia_chat/time_display.py and elia_chat/launch_args.py are imported by no other module",
+      "what": "elia_chat/widgets/token_analysis.py, elia_chat/time_display.py and elia_chat/launch_args.py are imported by no other module; ChatsManager.get_messages, ChatList.create_chat, Chat.action_close, LaunchConfig.get_current and SystemPromptsDao have no caller; Chat.agent_started_responding (elia_chat/widgets/chat.py:253) looks for an #awaiting-reply label that no code creates",
       "class": "dead_code"
     },
     {
-      "what": "rich, sqlalchemy, yaml and tiktoken are imported directly but only installed as transitive dependencies",
+      "what": "rich, sqlalchemy, yaml and tiktoken are imported directly but only installed as transitive dependencies; google-generativeai is the opposite case: declared at pyproject.toml:17 and imported by no file, so it is not listed as a technology",
       "class": "transitive_import"
+    },
+    {
+      "what": "44 of the 60 key bindings are not listed one by one in entry_points: they only move a cursor, a selection, the focus or the scroll position, close a screen or quit (SelectionTextArea, ChatList, Chat, Chatbox, app.pop_screen, app.quit). The same holds for the Textual messages that only move the focus or change the look of a widget (the CursorEscaping messages, LeaveSelectionMode, VisualModeToggled, the changed text of the prompt, the highlighted option of the chat list)",
+      "class": "not_enumerated"
     }
   ]
 }

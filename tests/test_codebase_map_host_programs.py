@@ -20,6 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 from daodan.core import code_graph  # noqa: E402
 from daodan.core import container  # noqa: E402
 from daodan.core import engine_pass  # noqa: E402
+from daodan.core import engine_tools  # noqa: E402
 from daodan.core import tree_scope  # noqa: E402
 from daodan.core import usage_finder  # noqa: E402
 
@@ -93,18 +94,66 @@ def test_the_memory_probe_imports_nothing_from_the_folder_it_runs_in(tmp_path):
     assert not marker.exists() and run["returncode"] == 0 and run["peak_mb"] is not None
 
 
+def test_python_children_start_outside_the_analysed_folder(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+    from daodan.core import embedding_worker, mcp_service
+
+    project, marker = tmp_path / "checkout", tmp_path / "imported"
+    project.mkdir()
+    for module in ("argparse", "json", "pathlib"):
+        (project / f"{module}.py").write_text(f"open({str(marker)!r}, 'a').close()\nraise SystemExit(3)\n")
+    monkeypatch.chdir(project)
+    monkeypatch.setenv("PYTHONPATH", str(ROOT))
+    # MCP invokes the real snapshot CLI. The inventory includes all three inert files.
+    assert mcp_service.MapService(project)._command("scope", project)["files"] == 3
+    with pytest.raises(ValueError, match="local model"):
+        embedding_worker.ProcessProvider(sys.executable, tmp_path / "missing", tmp_path)
+
+    # Use a minimal stage report to exercise both launch paths without running an indexer.
+    def command(path):
+        return [sys.executable, "-B", "-c",
+                "import json, pathlib, sys\n"
+                "pathlib.Path(sys.argv[1]).write_text(json.dumps({'available': True, 'cwd': str(pathlib.Path.cwd())}))",
+                str(path)]
+
+    report = tmp_path / "detached.json"
+    with (tmp_path / "child.log").open("wb") as log:
+        child = engine_pass._spawn_detached(command(report), log)
+        assert child.wait(timeout=30) == 0
+    assert Path(json.loads(report.read_bytes())["cwd"]) == ROOT
+    monkeypatch.setattr(engine_pass, "stage_command", lambda spec, manifest, report: command(report))
+    spec = SimpleNamespace(name="probe", needs_container=False)
+    state, _, _, stage = engine_pass._launch(spec, ["python"], tmp_path / "manifest.sqlite")
+    assert state is None and Path(stage["cwd"]) == ROOT
+    assert not marker.exists()
+
+
 # ------------------------------------------------------------------ a program named without its folder
 
-# The stand-in programs are files that say they started: a file is a program by its mode only where modes count.
-marked = pytest.mark.skipif(os.name == "nt", reason="the stand-in programs are shell scripts")
+def _program(folder: Path, name: str, source: str) -> Path:
+    """A program named `name` in `folder` that runs `source` in this Python, isolated: on Windows a real `.exe`, by
+    the launcher pip writes for a console script, so that a name without a folder finds it as it finds any other."""
+    if os.name == "nt":
+        from pip._vendor.distlib.scripts import ScriptMaker
+        script = folder.parent / f"{folder.name}-scripts" / name.removesuffix(".exe")
+        script.parent.mkdir(exist_ok=True)
+        script.write_text(f"#!python -I\n{source}", encoding="utf-8")
+        maker = ScriptMaker(str(script.parent), str(folder))
+        maker.executable = sys.executable
+        return Path(maker.make(script.name)[0])
+    path = folder / name
+    path.write_text(f"#!{sys.executable} -I\n{source}", encoding="utf-8")
+    path.chmod(0o755)
+    return path
 
 
 def _marked(folder: Path, name: str, mark: Path, code: int = 0) -> Path:
     """A program named `name` in `folder` that says in `mark` that it started and with what, then ends with `code`."""
-    path = folder / name
-    path.write_text(f'#!/bin/sh\necho "$0 $*" >> "{mark}"\nexit {code}\n', encoding="utf-8")
-    path.chmod(0o755)
-    return path
+    return _program(folder, name, f"""import sys
+with open({str(mark)!r}, "a", encoding="utf-8") as said:
+    said.write(" ".join(sys.argv) + "\\n")
+sys.exit({code})
+""")
 
 
 @pytest.fixture
@@ -120,7 +169,90 @@ def searched(tmp_path, monkeypatch):
     return project, tools, tmp_path / "the-project-s-ran", tmp_path / "the-path-s-ran"
 
 
-@marked
+def test_clone_saved_runs_and_review_use_only_the_trusted_git(searched, tmp_path):
+    from daodan.core import repository, review_experience, run_store
+
+    project, tools, ran, own = searched
+    _marked(project, "git", ran)
+    _marked(tools, "git", own, code=1)
+    with pytest.raises(ValueError, match="checkout failed"):
+        repository._clone("https://github.com/example/sample", "main", tmp_path / "copy", tmp_path / "git-work")
+    assert run_store.tracked(project) is None
+    assert review_experience.checkout_home(project) == project
+    clone, saved, review = own.read_text().splitlines()
+    assert "clone " in clone and "--template=" in clone and "--no-recurse-submodules" in clone
+    assert "--git-path index" in saved
+    assert "--git-common-dir" in review
+    for line in (clone, saved, review):
+        assert "core.fsmonitor=false" in line and "core.hooksPath=/dev/null" in line
+    assert not ran.exists()
+
+
+def test_compose_env_sees_only_generated_services_and_staged_files(searched, monkeypatch):
+    from daodan.core import compose_env
+
+    project, tools, ran, own = searched
+    _marked(project, "docker-compose", ran)
+    (project / "compose.yaml").write_text("services: {local: {image: unused}}")
+    monkeypatch.setenv("COMPOSE_FILE", str(project / "compose.yaml"))
+    binary = _program(tools, "docker-compose", f"""import json, os, sys
+from pathlib import Path
+config = json.load(sys.stdin)
+assert not os.getenv('COMPOSE_FILE') and Path.cwd() != Path({str(project)!r})
+assert config == {{'services': {{'reader-0': {{'image': 'scratch', 'env_file': ['vars-0.env']}}}}}}
+assert Path('vars-0.env').read_bytes() == b'PORT=5000'
+assert not Path('empty').read_bytes()
+Path({str(own)!r}).touch()
+print(json.dumps({{'services': {{'reader-0': {{'environment': {{'PORT': '5000'}}}}}}}}))
+""")
+    assert compose_env.read(binary, {"example.env": b"PORT=5000"}) == {"example.env": {"PORT": "5000"}}
+    assert own.exists() and not ran.exists()
+
+
+def test_uv_setup_runs_outside_the_checkout_with_configuration_disabled(searched, tmp_path, monkeypatch):
+    import subprocess
+    from daodan.core import engine_tools
+
+    project, tools, ran, own = searched
+    (project / "uv.toml").write_text("offline = true")
+    _marked(project, "uv", ran)
+    uv = _program(tools, "uv", f"""import sys
+from pathlib import Path
+Path({str(own)!r}).write_text(" ".join([str(Path.cwd()), *sys.argv[1:]]))
+sys.exit(1)
+""")
+    monkeypatch.setattr(engine_tools, "uv_binary", lambda: uv)
+    monkeypatch.setattr(engine_tools, "shared_cache_dir", lambda: tmp_path / "cache")
+    monkeypatch.setattr(engine_tools, "ENVIRONMENT_MIN_FREE", 0)
+    with pytest.raises(subprocess.SubprocessError, match="uv could not provide"):
+        engine_tools.python_environment("3.13")
+    command = own.read_text()
+    assert command.startswith(f"{tmp_path / 'cache' / 'python'} venv ") and "--no-config" in command
+    assert not ran.exists()
+
+
+def test_library_table_uses_the_docker_of_an_absolute_path_only(searched, monkeypatch):
+    import subprocess
+    from daodan.core.preparation import libraries
+
+    project, tools, ran, own = searched
+    _marked(project, "docker", ran)
+    trusted = _marked(tools, "docker", own, code=1)
+    run = subprocess.run
+
+    def checked(argv, **kwargs):
+        assert Path(argv[0]) == trusted
+        return run(argv, **kwargs)
+
+    monkeypatch.setattr(subprocess, "run", checked)
+    with pytest.raises(subprocess.CalledProcessError):
+        libraries.build("fixture")
+    assert "run --rm fixture" in own.read_text() and not ran.exists()
+    trusted.unlink()
+    with pytest.raises(FileNotFoundError, match="docker"):
+        libraries.build("fixture")
+
+
 def test_a_pass_is_ended_by_the_taskkill_of_the_path_never_by_the_project_s(searched, monkeypatch):
     project, tools, ran, own = searched
     for name in ("taskkill", "taskkill.exe"):
@@ -136,9 +268,23 @@ def test_a_pass_is_ended_by_the_taskkill_of_the_path_never_by_the_project_s(sear
     assert own.read_text(encoding="utf-8").split() == [str(tools / "taskkill.exe"), "/PID", "4242", "/T", "/F"]
 
 
-@marked
-def test_without_wsl_nothing_named_wsl_is_started(searched):
-    project, _tools, ran, _own = searched
+def test_the_memory_of_wsl_is_read_by_the_tasklist_of_the_path_never_by_the_project_s(searched, monkeypatch):
+    project, tools, ran, own = searched
+    for name in ("tasklist", "tasklist.exe"):
+        _marked(project, name, ran)
+    _marked(tools, "tasklist.exe", own)
+    with monkeypatch.context() as windows:
+        windows.setattr(os, "name", "nt")  # the branch of Windows, on the programs above
+        assert engine_tools._wsl_machine() == 0  # it printed no row
+        (tools / "tasklist.exe").unlink()
+        assert engine_tools._wsl_machine() == 0  # no name without a folder is tried instead
+    assert not ran.exists(), ran.read_text(encoding="utf-8")
+    assert own.read_text(encoding="utf-8").split()[0] == str(tools / "tasklist.exe")
+
+
+def test_without_wsl_nothing_named_wsl_is_started(searched, monkeypatch):
+    project, tools, ran, _own = searched
+    monkeypatch.setenv("SystemRoot", str(tools))  # nor the wsl.exe of the system
     _marked(project, "wsl.exe", ran)
     assert container.wsl_executable() is None
     for start in (lambda: container.wsl("--status"), container.distro_argv):
@@ -148,7 +294,7 @@ def test_without_wsl_nothing_named_wsl_is_started(searched):
     assert not ran.exists(), ran.read_text(encoding="utf-8")
 
 
-@marked
+@pytest.mark.skipif(os.name == "nt", reason="unshare and nsenter are Linux programs")
 def test_without_unshare_or_nsenter_on_absolute_path_nothing_of_the_project_is_started(searched):
     """Host namespace tools (`unshare`, `nsenter`) for Linux Kiri are resolved only from absolute PATH entries,
     never from the analyzed project's working directory (AGENTS.md inviolable rule)."""
@@ -163,7 +309,6 @@ def test_without_unshare_or_nsenter_on_absolute_path_nothing_of_the_project_is_s
     assert not ran.exists(), ran.read_text(encoding="utf-8")
 
 
-@marked
 def test_usages_are_searched_by_a_tool_of_the_path_or_by_python_never_by_the_project_s(searched):
     """A project's own `rg` or `grep` would also choose the answer: here each says there is no match."""
     project, tools, ran, own = searched
@@ -172,9 +317,9 @@ def test_usages_are_searched_by_a_tool_of_the_path_or_by_python_never_by_the_pro
         _marked(project, name, ran, code=1)
     found = usage_finder.find_usages_with_grep("Engine", [project])
     assert {usage.line_number for usage in found} == {1, 5}  # no tool on the PATH: Python's own search
-    _marked(tools, "rg", own, code=1)
+    trusted = _marked(tools, "rg", own, code=1)
     assert usage_finder.find_usages_with_grep("Engine", [project]) == []  # the PATH's tool answers
-    assert own.read_text(encoding="utf-8").startswith(f"{tools / 'rg'} -n --with-filename -F -e Engine -- ")
+    assert own.read_text(encoding="utf-8").startswith(f"{trusted} -n --with-filename -F -e Engine -- ")
     assert not ran.exists(), ran.read_text(encoding="utf-8")
 
 
@@ -233,7 +378,6 @@ def test_model_engines_resolve_only_from_absolute_path_and_boxes_pass_empty_temp
     assert not box_cwd.exists()
 
 
-@marked
 def test_model_engines_run_nothing_planted_in_the_project_and_start_outside_it(searched):
     """Project-planted `claude`, `codex`, `ollama`, `vago`, or `mukade` binaries never run on the host."""
     from daodan.core import engines
@@ -311,7 +455,7 @@ def test_vago_and_mukade_resolve_safely_and_never_start_project_planted_binaries
     assert engines.vago_executable({"PATH": ""}) == str(iso_vago)
 
 
-@marked
+@pytest.mark.skipif(os.name == "nt", reason="the stand-in CLIs are scripts that answer with POSIX paths")
 def test_vago_and_mukade_end_to_end_with_fake_clis_never_run_project_code(searched, tmp_path):
     """Vago discovery, Mukade model listing, Mukade harness/remote asks, MCP isolation, and App routes all use
     the resolved suite CLIs outside the project and never execute project-planted `vago`/`mukade`."""
@@ -515,7 +659,8 @@ def test_vago_and_mukade_end_to_end_with_fake_clis_never_run_project_code(search
     assert "--no-tools" in remote_ask["argv"]
     remote_mcp_call = next(c for c in mukade_calls if c["argv"][:2] == ["ask", "remote"] and "--mcp" in c["argv"])
     assert "--no-tools" not in remote_mcp_call["argv"] and "--max-tool-rounds" in remote_mcp_call["argv"]
-    assert "--vision" not in remote_mcp_call["argv"]  # Enabling MCP alone must never authorize image transmission.
+    # No analysis sends pixels: enabling MCP alone must never authorize image transmission.
+    assert all("--vision" not in c["argv"] for c in mukade_calls)
     assert remote_mcp_call["schema_cfg"] == schema_obj
     daodan_mcp_args = remote_mcp_call["mcp_cfg"]["mcpServers"]["daodan"]["args"]
     assert daodan_mcp_args[-2:] == ["--allow-tools", "codebase_map_read"]

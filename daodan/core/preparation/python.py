@@ -12,6 +12,7 @@ from packaging.utils import canonicalize_name
 
 from daodan.core import versions
 from daodan.core.paths import inside
+from daodan.core.python_manifests import is_requirements, requirements_home
 from daodan.core.test_runners import PYTHON_RUNNERS
 
 from .base import (
@@ -126,12 +127,18 @@ def _venv_line(env: str) -> str:
 
 
 UV_ENV = "export UV_PYTHON_DOWNLOADS=never UV_NO_PROGRESS=1"
-UV_SYNC = 'UV_PYTHON_DOWNLOADS=automatic UV_PROJECT_ENVIRONMENT="$v"'
+# uv 0.11.28 rejects --locked with UV_FROZEN. Check the lock in our own syncs
+# and keep the caller's setting for project commands (including uv run).
+UV_LOCKED_SYNC = "/usr/bin/env -u UV_FROZEN uv sync --locked"
+UV_RESTORE = (f'UV_PYTHON_DOWNLOADS=automatic UV_PROJECT_ENVIRONMENT="$v" {UV_LOCKED_SYNC}'
+              " --all-packages --no-install-project")
 UV_CAUSES = "^ *[×│├╰]|^ *Caused by"
 PYTHON_LOCAL = ("pyproject.toml", "uv.lock", "poetry.lock")
+# What a folder's pip environment is restored from: `$r`, the first of these it holds, then every other requirements file.
 PIP_FILES = (
-    'r=requirements.txt; [ -f $r ] || r=pyproject.toml; [ -f $r ] || [ ! -f setup.py ] || r=setup.py; a="-r $r"; for x in *requirements*.txt'
-    ' requirements/*.txt; do [ -f "$x" ] && [ "$x" != "$r" ] && a="$a -r $x"; done'
+    'for r in requirements.txt pyproject.toml setup.py *requirements*.txt requirements/*.txt; do [ ! -f "$r" ] || break;'
+    ' done; set -- -r "$r"; for x in *requirements*.txt requirements/*.txt; do [ -f "$x" ] && [ "$x" != "$r" ]'
+    ' && set -- "$@" -r "$x"; done'
 )
 
 
@@ -151,14 +158,19 @@ POETRY_PYTHON = (
 )
 
 
+ALONE = "DAODAN-ALONE"  # led by it, the line of a restore's log that says which requirements files are left out
+
+
 def _pip_restore(make: str) -> str:
     return (
         f'{PIP_FILES}; {make} "$v"'
-        ' && { uv pip install -q --python "$v" $a || { [ "$a" != "-r $r" ]'
-        ' && uv pip install -q --python "$v" -r "$r"; }; }'
+        ' && { uv pip install -q --python "$v" "$@" || { [ $# -gt 2 ]'
+        f' && uv pip install -q --python "$v" -r "$r" && echo "{ALONE} $r is installed alone, these did not install'
+        ' together: $*"; }; }'
     )
 
 
+PROJECT_MANAGERS = frozenset({"uv", "poetry"})
 RESTORES = {
     "uv": {
         "marks": PYTHON,
@@ -169,11 +181,8 @@ RESTORES = {
         "error": f"^error|needs to be updated|No solution|{UV_CAUSES}",
         "hosts": ("releases.astral.sh",),
         "each": _venv_line,
-        "line": f"{UV_SYNC} uv sync --locked --all-packages --no-install-project",
-        "without": (
-            f"{UV_SYNC} uv sync --locked --all-packages --no-install-project"
-            f" $(sed 's/ .*//; s/^/--no-install-package /' {WITHOUT})"
-        ),
+        "line": UV_RESTORE,
+        "without": f"{UV_RESTORE} $(sed 's/ .*//; s/^/--no-install-package /' {WITHOUT})",
     },
     "poetry": {
         "marks": PYTHON,
@@ -196,12 +205,16 @@ RESTORES = {
         "each": _venv_line,
         "line": _pip_restore("uv venv -q --python python3"),
         "project_line": _pip_restore("UV_PYTHON_DOWNLOADS=automatic uv venv -q --seed"),
-        "without": f'{PIP_FILES}; uv pip install -q --python "$v" $a --overrides {WITHOUT}',
+        "partial": ALONE,
+        "without": f'{PIP_FILES}; uv pip install -q --python "$v" "$@" --overrides {WITHOUT}',
     },
 }
 
 
-PYTHON_PROGRAMS = ("python", "python3", "pip3", *(runner for runner in PYTHON_RUNNERS if runner != "tox"))
+PYTHON_PROGRAMS = (
+    "python", "python3", "pip3", "django-admin",
+    *(runner for runner in PYTHON_RUNNERS if runner != "tox" and " " not in runner),
+)
 # The newest final CPython of uv's list on stdin (`uv python list --output-format json`, `PrintData` in uv's
 # `crates/uv/src/commands/python/list.rs`), which uv has already filtered by the specifier; none is said as
 # `DAODAN-MISSING` with its cause. uv lists pre-releases with every request, so a final release is one whose
@@ -244,8 +257,16 @@ def newest(_tool: str, ranges: list[str], said: str, mise: str, *, named=None) -
                   f" | python3 -I -c {shlex.quote(NEWEST)} {shlex.quote(said)} {' '.join(requests)}")
 
 
-def used(one: dict) -> bool:
+def _direct(one: dict) -> bool:
     return one.get("family") == "python" or any(invocations(one, name) for name in (*RESTORES, *PYTHON_PROGRAMS))
+
+
+def _playwright_verify(one: dict) -> bool:
+    return not one.get("image") and any(run.get("runner") == "playwright" for run in one.get("verify") or ())
+
+
+def used(one: dict) -> bool:
+    return _direct(one) or _playwright_verify(one)
 
 
 def family(entry: dict, _record: dict) -> str | None:
@@ -273,14 +294,24 @@ def python_locks(files, exists) -> list[str]:
     return sorted(lock for lock in locks - set(files) if exists(lock))
 
 
-def python_environments(files, exists=None) -> dict[str, str]:
+def python_environments(files) -> dict[str, str]:
     """`{folder: manager}` of the Python virtual environments restored across `files`."""
-    all_files = [*files, *(python_locks(files, exists) if exists else ())]
     return {
         env_folder: manager
-        for manager, folders in restores_for(RESTORES, all_files).items()
+        for manager, folders in restores_for(RESTORES, requirements_only(files)).items()
         for env_folder in folders
     }
+
+
+def requirements_only(files) -> list[str]:
+    """`files`; where no folder of theirs has a mark (`PYTHON`), each that a requirements file of another name speaks
+    for (`requirements-dev.txt`, `requirements/base.txt`: `python_manifests.requirements_home`) has one too.
+    shortcut: a project with one marked folder keeps today's environments; read each folder apart when a case has both."""
+    files = list(files)
+    if any(posixpath.basename(rel) in PYTHON for rel in files):
+        return files
+    homes = {requirements_home(rel) for rel in files if rel.endswith(".txt") and is_requirements(rel)}
+    return [*files, *(posixpath.normpath(f"{home}/requirements.txt") for home in sorted(homes))]
 
 
 def python_environment(held, target_folder: str) -> str | None:
@@ -296,8 +327,58 @@ def python_interpreter(env: str, manager: str, workdir: str) -> str:
     return shlex.quote(f"{venv(env)}/bin/python")
 
 
+TOX_ONLY = re.compile(r"\{|^[!\w,.-]+:\s")  # a tox substitution, or a factor's condition: Daodan evaluates neither
+
+
+def suite_installs(env: str | None, manager: str | None, deps: dict, python: str) -> list[tuple[str, str]]:
+    """`(folder, command)` of what installs a run's `deps` in its environment. In a folder uv restores, its
+    groups and extras are uv sync's, from the lock and the workspace; the rest is `uv pip install`'s, from the
+    folder of the file that declares them, where its relative paths start: an option line split as a shell would,
+    a requirement as written, the extras with the project, the groups by name. A line `TOX_ONLY` stays out."""
+    found = []
+    named = [word for key, flag in (("groups", "--group"), ("extras", "--extra")) for name in deps.get(key, ())
+             for word in (flag, name)]
+    if manager == "uv" and env is not None and named:
+        environment = shlex.quote(venv(env))
+        found.append((env, f"UV_PROJECT_ENVIRONMENT={environment} {UV_LOCKED_SYNC} -q --inexact --all-packages"
+                           f" --no-install-project {shlex.join(named)}"))
+        deps = {"declared_in": deps["declared_in"], "requirements": deps.get("requirements", ())}
+    words = [word for line in deps.get("requirements", ()) if not TOX_ONLY.search(line)
+             for word in (shlex.split(line) if line.startswith("-") else [line])]
+    words += ["-e", f".[{','.join(deps['extras'])}]"] if deps.get("extras") else []
+    words += [word for group in deps.get("groups", ()) for word in ("--group", group)]
+    if words:
+        found.append((posixpath.dirname(deps["declared_in"].split("#", 1)[0]) or ".",
+                      f"uv pip install -q --python {python} {shlex.join(words)}"))
+    return found
+
+
+def activate(python: str, directory: str) -> str:
+    """Activate the restored interpreter in one process scope. Both arguments are shell words."""
+    return (f'_daodan_py={python}\n'
+            'export VIRTUAL_ENV="${_daodan_py%/bin/*}"\n'
+            'export PATH="$VIRTUAL_ENV/bin:$PATH"\n'
+            'export UV_PROJECT_ENVIRONMENT="$VIRTUAL_ENV"\n'
+            f'if [ -f {directory}/uv.lock ]; then export UV_FROZEN=1; fi\n')
+
+
 def pip_prefix(words):
     return next((p for p in PIP if tuple(words[:len(p)]) == p), None)
+
+
+def _locked_uv(words) -> bool:
+    if len(words) < 2 or posixpath.basename(str(words[0])) != "uv":
+        return False
+    end = words.index("--", 1) if "--" in words[1:] else len(words)
+    return "--locked" in words[1:end]
+
+
+def command_argv(entry: dict) -> list[str] | None:
+    """Clear `UV_FROZEN` for explicit `uv ... --locked` invocations (`uv` 0.11.28 rejects both together)."""
+    argv = entry.get("argv") or ()
+    if _locked_uv(argv):
+        return ["/usr/bin/env", "-u", "UV_FROZEN", *argv]
+    return None
 
 
 def _installers(script):
@@ -312,40 +393,57 @@ def _installers(script):
 
 def install_steps(steps, interpreters: dict[str, str]) -> list[dict]:
     """Target the interpreter chosen by the restore. Keep the arguments and shell control flow of linked CI steps."""
-    unique = set(interpreters.values())
+    from daodan.core.premap import shell
+
+    norm_interpreters = {posixpath.normpath(key or "."): value for key, value in interpreters.items()}
+    unique = set(norm_interpreters.values())
     fallback = next(iter(unique)) if len(unique) == 1 else None
 
     def bind(step):
         script = step.get("run")
-        root = step.get("root") or step.get("cwd") or "."
-        python = interpreters.get(root, fallback)
-        if not script or not python:
+        root = posixpath.normpath(step.get("cwd") or ".")
+        if not script:
             return step
         commands = list(_installers(script))
-        if not commands:
+        python = norm_interpreters.get(root, fallback if commands else None)
+        if not python:
             return step
-        text = script.encode()
-        for node, prefix in reversed(commands):
+        edits: list[tuple[int, int, bytes]] = []
+        for node, prefix in commands:
             if prefix:
                 # Replace through the 'install' argument only. Preserve quotes, expansions and continuations.
                 end = node.children_by_field_name("argument")[len(prefix) - 2].end_byte
-                text = text[:node.start_byte] + b"uv pip install" + text[end:]
-        # python_interpreter returns a shell word, including Poetry's environment lookup.
-        setup = (f'_daodan_py={python}\n'
-                 'export VIRTUAL_ENV="${_daodan_py%/bin/*}"\n'
-                 'export UV_PROJECT_ENVIRONMENT="$VIRTUAL_ENV"\n')
-        return {**step, "run": setup + text.decode()}
+                edits.append((node.start_byte, end, b"uv pip install"))
+        for group in shell.direct_commands(script):
+            for node, words in group:
+                if _locked_uv(words):
+                    edits.append((node.start_byte, node.start_byte, b"/usr/bin/env -u UV_FROZEN "))
+        text = script.encode()
+        for start, end, replacement in sorted(edits, key=lambda item: item[0], reverse=True):
+            text = text[:start] + replacement + text[end:]
+        return {**step, "run": activate(python, folder(root)) + text.decode()}
 
     return [bind(step) for step in steps]
 
 
 def packaged(project: Path, rel_folder: str) -> bool:
     """Whether `rel_folder` declares a PEP 518 `[build-system]` or `setup.py`."""
-    if (project / rel_folder / "setup.py").is_file():
-        return True
+    from daodan.core import confinement, source_files
+
+    project_root = Path(project).resolve()
     try:
-        return "build-system" in tomllib.loads((project / rel_folder / "pyproject.toml").read_text(encoding="utf-8"))
-    except (OSError, ValueError):
+        setup_py = confinement.safe_subpath(project_root, posixpath.join(rel_folder, "setup.py"))
+        if setup_py.is_file():
+            return True
+    except confinement.ConfinementError:
+        pass
+    try:
+        pyproject = confinement.safe_subpath(project_root, posixpath.join(rel_folder, "pyproject.toml"))
+        loaded = confinement.read_source(project_root, pyproject, source_files.MAX_PARSE_BYTES)
+        if loaded is None:
+            return False
+        return "build-system" in tomllib.loads(loaded[1].decode("utf-8"))
+    except (OSError, ValueError, confinement.ConfinementError):
         return False
 
 
@@ -503,54 +601,87 @@ def plan(
         return {}
     files = perimeter_files(project)
     held = python_environments(files)
-    resolved: list[tuple[dict, str, str | None]] = []
+    resolved: list[tuple[dict, str, str | None, bool]] = []
     required: set[tuple[str, str]] = set()
+    marked = any(posixpath.basename(rel) in PYTHON for rel in files)
     for one in py_apps:
         root = posixpath.normpath(one.get("root") or ".")
+        direct = _direct(one)
         env = python_environment(held, root)
+        if not direct:
+            if env is None and len(held) == 1:
+                env = next(iter(held))
+            if env is not None:
+                resolved.append((one, env, held[env], False))
+            continue
+        installs_itself = any((step.get("cwd") or ".") == root and next(_installers(step["run"]), None)
+                              for step in (planned.get("beside") or {}).get("steps", ()) if step.get("run"))
         if env is None:
             # A script without a manifest still needs a private environment for selected pip installs.
-            if any((step.get("cwd") or ".") == root and next(_installers(step["run"]), None)
-                   for step in (planned.get("beside") or {}).get("steps", ()) if step.get("run")):
-                resolved.append((one, root, None))
+            if installs_itself:
+                resolved.append((one, root, None, True))
             continue
-        resolved.append((one, env, held[env]))
-        if "verify" in one:
+        resolved.append((one, env, held[env], True))
+        # With requirements files of other names alone, the project's own step says which of them a suite needs.
+        if "verify" in one and (marked or not installs_itself):
             required.add((held[env], env))
     if not resolved:
         return {}
 
     restores: dict[str, list[str]] = {}
     installs: list[str] = []
-    paths: dict[str, str] = {}
+    test_setup: list[tuple[str, str | None, str, str]] = []
     checks_map: dict[str, str] = {}
     interpreters: dict[str, str] = {}
+    module_setup: dict[str, str] = {}
+    aux_roots = {posixpath.normpath(one.get("root") or ".") for one, _, _, direct in resolved if not direct}
     empty = set()
     extras: dict[str, set[str]] = {}
     target_log = restore_log()
-    for one, env, manager in resolved:
+    for one, env, manager, direct in resolved:
+        raw_root = one["root"]
+        norm_root = posixpath.normpath(raw_root or ".")
         python_bin = python_interpreter(env, manager or "pip", "/work")
-        interpreters[one["root"]] = python_bin
-        paths[one["root"]] = f'"$(dirname {python_bin})"'
-        if manager is None:
-            empty.add(env)
-            checks_map[one["root"]] = f"test -x {python_bin}"
-            continue
-        if "verify" in one:
-            marker = failure_marker(manager, env)
-            checks_map[one["root"]] = f"test ! -f {marker} && test -x {python_bin}"
-        if one.get("extras") and packaged(project, env):
-            extras.setdefault(env, set()).update(one["extras"])
+        setup_cmd = activate(python_bin, folder(env))
+        module_setup[raw_root] = setup_cmd
+        if norm_root != raw_root:
+            module_setup.setdefault(norm_root, setup_cmd)
+        if direct:
+            interpreters[raw_root] = python_bin
+            if norm_root != raw_root:
+                interpreters.setdefault(norm_root, python_bin)
+            for check in one.get("verify") or ():
+                if deps := check.get("deps"):
+                    test_setup.extend((env, manager, cwd, cmd) for cwd, cmd in suite_installs(env, manager, deps, python_bin))
+            if manager is None:
+                empty.add(env)
+                checks_map[raw_root] = f"test -x {python_bin}"
+                if norm_root != raw_root:
+                    checks_map.setdefault(norm_root, checks_map[raw_root])
+                continue
+            if "verify" in one:
+                marker = failure_marker(manager, env)
+                checks_map[raw_root] = f"test ! -f {marker} && test -x {python_bin}"
+                if norm_root != raw_root:
+                    checks_map.setdefault(norm_root, checks_map[raw_root])
+            if one.get("extras") and packaged(project, env):
+                extras.setdefault(env, set()).update(one["extras"])
+        elif env not in aux_roots:
+            interpreters.setdefault(env, python_bin)
         folders = restores.setdefault(manager, [])
         if env not in folders:
             folders.append(env)
-            if packaged(project, env):
-                mark = f"touch {failure_marker(manager, env)}; " if (manager, env) in required else ""
-                installs.append(
-                    f"uv pip install -q --python {python_bin} --no-deps -e {folder(env)}"
-                    f" > {target_log} 2>&1 || {{ {mark}printf 'DAODAN-RESTORE-FAILED uv %s\\n'"
-                    f" {shlex.quote(env)}; tail -n 30 {target_log}; echo DAODAN-RESTORE-END; }} >&2"
-                )
+    for manager, folders in restores.items():
+        for env in folders:
+            if env in extras or not packaged(project, env):
+                continue
+            python_bin = python_interpreter(env, manager, "/work")
+            mark = f"touch {failure_marker(manager, env)}; " if (manager, env) in required else ""
+            installs.append(
+                f"uv pip install -q --python {python_bin} --no-deps -e {folder(env)}"
+                f" > {target_log} 2>&1 || {{ {mark}printf 'DAODAN-RESTORE-FAILED uv %s\\n'"
+                f" {shlex.quote(env)}; tail -n 30 {target_log}; echo DAODAN-RESTORE-END; }} >&2"
+            )
     for env, names in sorted(extras.items()):
         manager = held[env]
         python_bin = python_interpreter(env, manager, "/work")
@@ -566,17 +697,28 @@ def plan(
     for manager, folders in restores.items():
         entries = [(env, (manager, env) in required) for env in folders]
         restore_lines.extend(restore_manager_folders(build_restore, manager, entries, project_python=True))
-    needs = [need for manager in restores for need in RESTORES[manager].get("needs", ()) if need not in mised]
+    # A project lock chooses its manager. For plain pip installs uv is Daodan's own helper.
+    managers = sorted(restores.keys() & PROJECT_MANAGERS)
+    needs = ["uv"] if "uv" not in mised and "uv" not in managers else []
     if empty:
-        needs.append("uv")
         restore_lines.extend(f"uv venv -q --python python3 {shlex.quote(venv(env))}" for env in sorted(empty))
+    seen_test_setup: dict[tuple[str, str], tuple[str, str | None]] = {}
+    for env, manager, cwd, command in test_setup:
+        seen_test_setup.setdefault((cwd, command), (env, manager))
+    for (cwd, command), (env, manager) in seen_test_setup.items():
+        mark = f"touch {failure_marker(manager, env)}; " if manager and (manager, env) in required else ""
+        restore_lines.append(
+            f"( cd {folder(cwd)} && {command} ) > {target_log} 2>&1 || {{"
+            f" {mark}printf 'DAODAN-RESTORE-FAILED uv %s\\n' {shlex.quote(cwd)};"
+            f" tail -n 30 {target_log}; echo DAODAN-RESTORE-END; }} >&2"
+        )
     hosts = (
         *(RESTORES["uv"]["hosts"] if any("project_line" in RESTORES[manager] for manager in restores) else ()),
         *(host for manager in restores for host in RESTORES[manager]["hosts"]),
     )
     declaring: dict[str, set[str]] = {}  # the environments that declare each distribution of SOURCE_BUILDS
     for one in planned.get("source_builds") or ():
-        for _, env, _ in resolved:
+        for _, env, _, _ in resolved:
             if inside(folder_of(one["declared_in"].split("#", 1)[0]), env):
                 declaring.setdefault(one["name"], set()).add(env)
     built = sorted(declaring)
@@ -591,16 +733,17 @@ def plan(
         system = {"keep_root": True, "setup": [
             *(f"echo {shlex.quote(f'DAODAN-LIBRARIES {name} is in no single package of the table')} >&2"
               for name in unknown),
-            f"{{ export DEBIAN_FRONTEND=noninteractive && {system_packages.UPDATE} && {system_packages.install(names)}"
+            f"{{ export DEBIAN_FRONTEND=noninteractive && {system_packages.UPDATE} && {system_packages.checked_install(names)}"
             f" ; }} >&2 || echo 'DAODAN-MISSING {'+'.join(built)}@ubuntu the system packages of its source build did"
             " not install (prepare.log)' >&2"]}
         hosts = (*hosts, *system_packages.ARCHIVES)
     return {
         **system,
         "needs": needs,
+        "project_tools": managers,
         "lines": [f"mkdir -p {VENVS}", *restore_lines, *installs],
         "hosts": hosts,
-        "paths": paths,
+        "module_setup": module_setup,
         "checks": checks_map,
         "interpreters": interpreters,
     }
@@ -608,13 +751,15 @@ def plan(
 
 def checks(one: dict, own: dict | None = None) -> list[str]:
     """Verify that `one`'s Python virtual environment restored cleanly and holds an executable interpreter."""
-    check = ((own or {}).get("checks") or {}).get(one["root"])
+    checks_map = (own or {}).get("checks") or {}
+    check = checks_map.get(one["root"]) or checks_map.get(posixpath.normpath(one.get("root") or "."))
     return [check] if check else []
 
 
 def version_lines(one: dict, number: int, own: dict) -> list[str]:
-    """Emit `DAODAN-VERSION` probes for `python` and `pip` in `one`'s prepared virtual environment."""
-    python_bin = (own.get("interpreters") or {}).get(one["root"])
+    """Emit `DAODAN-VERSION` probes for `python`, `pip`, and `uv` in `one`'s prepared virtual environment."""
+    interpreters = own.get("interpreters") or {}
+    python_bin = interpreters.get(one["root"]) or interpreters.get(posixpath.normpath(one.get("root") or "."))
     if not python_bin:
         return []
     return [
@@ -622,4 +767,6 @@ def version_lines(one: dict, number: int, own: dict) -> list[str]:
         f' && printf "DAODAN-VERSION {number} python %s\\n" "$v"',
         f"""v=$({python_bin} -I -c 'from importlib.metadata import version; print(version("pip"))' 2>/dev/null)"""
         f' && printf "DAODAN-VERSION {number} pip %s\\n" "$v"',
+        """v=$(uv --version 2>/dev/null | awk '{print $2}')"""
+        f' && [ -n "$v" ] && printf "DAODAN-VERSION {number} uv %s\\n" "$v" || true',
     ]

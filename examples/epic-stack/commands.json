@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "epic-stack",
   "commit": "893610db76127fb5a5f1ffa786bee6b050637429",
-  "made": "2026-11-29",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "tests",
@@ -1410,7 +1410,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "epic-stack-template",
       "root": ".",
       "argv": [
@@ -1568,7 +1568,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "epic-stack-template",
       "root": ".",
       "argv": [
@@ -1887,6 +1887,316 @@
       },
       "what": "Starts the development server with Node's inspector open.",
       "in_daodan": "not measured"
+    },
+    {
+      "unit": "epic-stack-template",
+      "kind": "deploys",
+      "root": ".",
+      "argv": [
+        "flyctl",
+        "deploy",
+        "--image",
+        "registry.fly.io/${{ steps.app_name.outputs.value }}:${{ github.sha }}"
+      ],
+      "declared_in": ".github/workflows/deploy.yml:226",
+      "has": "flyctl deploy",
+      "source": "ci",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "what": "Deploy the image for the pushed commit on main to production."
+    },
+    {
+      "unit": "epic-stack-template",
+      "kind": "deploys",
+      "root": ".",
+      "argv": [
+        "flyctl",
+        "deploy",
+        "--image",
+        "registry.fly.io/${{ steps.app_name.outputs.value }}-staging:${{ github.sha }}",
+        "--app",
+        "${{ steps.app_name.outputs.value }}-staging"
+      ],
+      "declared_in": ".github/workflows/deploy.yml:217",
+      "has": "flyctl deploy",
+      "source": "ci",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "what": "Deploy the image for the pushed commit on dev to staging."
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "flyctl deploy",
+        "job": "container",
+        "step": 4,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/deploy.yml:170",
+      "has": "flyctl deploy",
+      "what": "Deploy the application to Fly.io.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "flyctl deploy",
+        "job": "container",
+        "step": 5,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/deploy.yml:182",
+      "has": "flyctl deploy",
+      "what": "Deploy the application to Fly.io.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "epic-stack-template",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "validate"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:29",
+      "has": "\"validate\"",
+      "what": "Run Vitest, lint, type checking and Playwright in parallel. The pretest hook builds the application before browser tests.",
+      "in_daodan": "not measured",
+      "runner": "Vitest and Playwright",
+      "needs": {
+        "tools": [
+          {
+            "name": "npm",
+            "at": "package.json:29"
+          },
+          {
+            "name": "node",
+            "at": "package.json:29"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "checks",
+      "unit": "epic-stack-template",
+      "root": ".",
+      "argv": [
+        "eslint",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:17",
+      "has": "eslint .",
+      "what": "Lints the project with ESLint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "epic-stack-template",
+      "root": ".",
+      "argv": [
+        "react-router",
+        "typegen",
+        "&&",
+        "tsc"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:28",
+      "has": "react-router typegen && tsc",
+      "what": "Generates the types of the routes and checks the types of the project.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "epic-stack-template",
+      "root": ".",
+      "argv": [
+        "prettier",
+        "--write",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:16",
+      "has": "prettier --write .",
+      "what": "Formats the project with Prettier.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "remix.init",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "format",
+        "--",
+        "--log-level",
+        "warn"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "remix.init/index.mjs:104",
+      "has": "npm run format -- --log-level warn",
+      "what": "Formats the files of a new project at the end of its creation, unless SKIP_FORMAT is set.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "remix.init",
+      "root": ".",
+      "argv": [
+        "fly",
+        "apps",
+        "create",
+        "${APP_NAME}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "remix.init/index.mjs:197",
+      "has": "fly apps create ${APP_NAME}",
+      "also_in": [
+        "remix.init/index.mjs:195"
+      ],
+      "what": "Creates the app of a new project on Fly, and a second one for staging when the person asks for it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "remix.init",
+      "root": ".",
+      "argv": [
+        "fly",
+        "secrets",
+        "set",
+        "SESSION_SECRET=${getRandomString32()}",
+        "INTERNAL_COMMAND_TOKEN=${getRandomString32()}",
+        "HONEYPOT_SECRET=${getRandomString32()}",
+        "--app",
+        "${APP_NAME}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "remix.init/index.mjs:203",
+      "has": "fly secrets set",
+      "also_in": [
+        "remix.init/index.mjs:201"
+      ],
+      "what": "Gives the Fly app its random secrets.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "remix.init",
+      "root": ".",
+      "argv": [
+        "fly",
+        "volumes",
+        "create",
+        "data",
+        "--region",
+        "${primaryRegion}",
+        "--size",
+        "1",
+        "--yes",
+        "--app",
+        "${APP_NAME}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "remix.init/index.mjs:209",
+      "has": "fly volumes create data --region ${primaryRegion} --size 1 --yes --app ${APP_NAME}",
+      "also_in": [
+        "remix.init/index.mjs:207"
+      ],
+      "what": "Creates the volume that holds the database of the Fly app.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "remix.init",
+      "root": ".",
+      "argv": [
+        "fly",
+        "consul",
+        "attach",
+        "--app",
+        "${APP_NAME}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "remix.init/index.mjs:215",
+      "has": "fly consul attach --app ${APP_NAME}",
+      "also_in": [
+        "remix.init/index.mjs:213"
+      ],
+      "what": "Connects the Fly app to Consul, which chooses the primary instance.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "remix.init",
+      "root": ".",
+      "argv": [
+        "fly",
+        "storage",
+        "create",
+        "--yes",
+        "--app",
+        "${APP_NAME}",
+        "--name",
+        "epic-stack-${APP_NAME}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "remix.init/index.mjs:222",
+      "has": "fly storage create --yes --app ${APP_NAME} --name epic-stack-${APP_NAME}",
+      "also_in": [
+        "remix.init/index.mjs:220"
+      ],
+      "what": "Creates the object storage of the Fly app.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "remix.init",
+      "root": ".",
+      "argv": [
+        "fly",
+        "deploy",
+        "--app",
+        "${APP_NAME}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "remix.init/index.mjs:241",
+      "has": "fly deploy --app ${APP_NAME}",
+      "also_in": [
+        "remix.init/index.mjs:237"
+      ],
+      "what": "Publishes a new project on Fly for the first time, after staging and when the person agrees.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -1948,7 +2258,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "playwright.config.ts:39",
           "how": "literal"
         }
@@ -2010,7 +2320,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "playwright.config.ts:38",
           "how": "reference"
         }
@@ -2149,12 +2459,12 @@
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/setup/db-setup.ts:9",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/setup/global-setup.ts:33",
           "how": "literal"
         }
@@ -2211,7 +2521,7 @@
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/setup/db-setup.ts:18",
           "how": "reference"
         }
@@ -2239,7 +2549,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "other/Dockerfile:68",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2260,12 +2570,12 @@
       "used_for": [
         "tests"
       ],
-      "read_in": "tests/setup/global-setup.ts:35",
+      "read_in": null,
       "required": false,
       "default_in": "tests/setup/global-setup.ts:35",
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/setup/global-setup.ts:35",
           "how": "literal"
         }
@@ -2489,7 +2799,8 @@
         "epic-stack-template"
       ],
       "used_for": [
-        "builds"
+        "builds",
+        "release"
       ],
       "read_in": [
         "vite.config.ts:72",
@@ -2710,6 +3021,21 @@
           "where": "docs",
           "at": "docs/deployment.md:85",
           "how": "secret"
+        },
+        {
+          "at": "app/routes/_auth/forgot-password.test.ts:51",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "app/routes/_auth/forgot-password.test.ts:71",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "app/routes/_auth/forgot-password.test.ts:99",
+          "where": "test",
+          "how": "empty"
         }
       ],
       "what": "The host names links may use, beside the Fly.io one and localhost; commented out in the template (.env.example line 23)."
@@ -2896,7 +3222,13 @@
       "required": false,
       "feature": "the fly.dev host in links and the address an instance advertises to LiteFS",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "app/routes/_auth/forgot-password.test.ts:100",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "The name of the app, given by Fly.io to its machines."
     },
     {
@@ -3146,6 +3478,37 @@
         }
       ],
       "what": "Skips the questions on Fly.io in a new project."
+    },
+    {
+      "name": "FLY",
+      "secret": false,
+      "units": [
+        "epic-stack-template"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "other/Dockerfile:57",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/deployment.md:210",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/skills/epic-deployment/SKILL.md:413",
+          "how": "literal"
+        }
+      ],
+      "what": "Says that the image runs on Fly.io; the guides set it to false for a run elsewhere. No line of the project reads it, and no file names a program that does."
     }
   ],
   "logins": [
@@ -3362,18 +3725,6 @@
   ],
   "gaps": [
     {
-      "class": "other_kind",
-      "unit": "epic-stack-template",
-      "what": "npm run lint (package.json:17), npm run typecheck (package.json:28, in CI with --if-present), npm run format (package.json:16), npm run validate (package.json:29, which runs together the Vitest script, lint, typecheck and test:e2e:run), flyctl deploy --image for staging and production (.github/workflows/deploy.yml:217 and 226).",
-      "why": "Lint, type check, format and release are none of the five kinds; validate mixes them with tests that have their own entries."
-    },
-    {
-      "class": "other_kind",
-      "unit": "remix.init",
-      "what": "npm run format (remix.init/index.mjs:104) and the fly commands that create apps, secrets, volumes, storage and the first deployment (remix.init/index.mjs:195 to 241).",
-      "why": "Format and release of a new project."
-    },
-    {
       "class": "no_ui_tests",
       "unit": "epic-stack-template",
       "what": "No end-to-end test opens Cache Admin, the Connections settings, the About, Privacy, Support and Terms pages, Create Password, the page that disables two-factor authentication or the theme button.",
@@ -3430,12 +3781,6 @@
     {
       "class": "not_established",
       "unit": "epic-stack-template",
-      "what": "Who reads the variable FLY.",
-      "why": "other/Dockerfile:57 and docs/deployment.md:210 set it and no line of the project reads it."
-    },
-    {
-      "class": "not_established",
-      "unit": "epic-stack-template",
       "what": "Whether the app treats itself as the primary outside Fly.io, where LITEFS_DIR does not exist.",
       "why": "It is decided inside litefs-js (app/utils/litefs.server.ts:14)."
     },
@@ -3444,6 +3789,11 @@
       "unit": "epic-stack-template",
       "what": "How a Secure session cookie behaves in the end-to-end run in production mode over http://localhost.",
       "why": "It depends on Chromium: the project runs that way in CI (playwright.config.ts:31, app/utils/session.server.ts:10)."
+    },
+    {
+      "what": "No declared debugger launch or attach command.",
+      "why": "The package scripts and CI workflow contain no declared inspector or attach command. The existing debug entry is a proposal.",
+      "class": "no_debug"
     }
   ]
 }

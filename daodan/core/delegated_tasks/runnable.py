@@ -157,8 +157,22 @@ def _rows(manifest: Path, graph: dict, premap_record: dict, nodes: list[dict] | 
     for node in nodes:
         for owner in owners_of(graph, ownership_file(node)):
             declared.setdefault(names.get(owner), {})[node["name"]] = None
+    by_id = {one["id"]: one for one in found}
     inner = {one.get("name") for one in found}
-    uses = {one["id"]: sorted((set(one.get("dependencies") or ()) & inner) - {one.get("name")}) for one in found}
+    declared_edges: dict[str, set[str]] = {}
+    for edge in graph.get("edges") or ():
+        if edge.get("kind") == "declares" and edge.get("source") in by_id and edge.get("target") in by_id:
+            target_name = by_id[edge["target"]].get("name")
+            if target_name and target_name != by_id[edge["source"]].get("name"):
+                declared_edges.setdefault(edge["source"], set()).add(target_name)
+    uses = {
+        one["id"]: sorted(
+            (((set(one.get("dependencies") or ()) - set(one.get("external") or ())) & inner)
+             | declared_edges.get(one["id"], set()))
+            - {one.get("name")}
+        )
+        for one in found
+    }
     rows, seen = [], set()
     for one in found:
         unit = names[one["id"]]

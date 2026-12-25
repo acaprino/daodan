@@ -3,7 +3,7 @@
   "root": "fd",
   "scope": "sistema",
   "commit": "c74413f5015d0f99006592321321e96521e5168b",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "nodes": [
     {
       "name": "fd",
@@ -24,12 +24,14 @@
     {
       "name": "Command and matching",
       "type": "funzionalità",
-      "what": "Parses options, resolves starting paths, and builds the smart-case pattern matcher.",
+      "what": "Parses options, resolves starting paths, refuses a pattern that cannot match, and builds the smart-case pattern matcher and the search configuration.",
       "inside": "fd",
       "members": [
         "src/main.rs",
         "src/cli.rs",
-        "src/patterns.rs"
+        "src/patterns.rs",
+        "src/regex_helper.rs",
+        "src/config.rs"
       ],
       "proof": [
         {
@@ -41,11 +43,14 @@
     {
       "name": "Parallel traversal",
       "type": "funzionalità",
-      "what": "Walks directories concurrently and filters entries using ignore rules and search configuration.",
+      "what": "Walks directories concurrently, keeps the entries that pass the ignore rules, the pattern and the filters, sorts the results of a fast search and streams those of a longer one.",
       "inside": "fd",
       "members": [
         "src/walk.rs",
-        "src/filter"
+        "src/filter",
+        "src/filetypes.rs",
+        "src/dir_entry.rs",
+        "src/filesystem.rs"
       ],
       "proof": [
         {
@@ -57,11 +62,13 @@
     {
       "name": "Result formatter",
       "type": "funzionalità",
-      "what": "Streams paths with optional custom format, colors, hyperlinks, and NUL separators.",
+      "what": "Writes paths with optional custom format, colors, hyperlinks, and NUL separators, and escapes control characters for a terminal.",
       "inside": "fd",
       "members": [
         "src/output.rs",
-        "src/fmt"
+        "src/fmt",
+        "src/hyperlink.rs",
+        "src/sanitize.rs"
       ],
       "proof": [
         {
@@ -86,9 +93,78 @@
       ]
     },
     {
+      "name": "Exit status and error messages",
+      "type": "funzionalità",
+      "what": "Prints sanitized errors on standard error and ends the process with code 0, 1 or an interrupt.",
+      "inside": "fd",
+      "members": [
+        "src/exit_codes.rs",
+        "src/error.rs"
+      ],
+      "proof": [
+        {
+          "at": "src/exit_codes.rs:31",
+          "has": "pub fn exit(self)"
+        }
+      ]
+    },
+    {
+      "name": "Completion generator",
+      "type": "funzionalità",
+      "what": "Prints the completion script of a shell from the declared options. The zsh and fdfind scripts are written by hand.",
+      "inside": "fd",
+      "members": [
+        "src/main.rs::print_completions",
+        "contrib/completion"
+      ],
+      "proof": [
+        {
+          "at": "src/main.rs:134",
+          "has": "clap_complete::generate("
+        }
+      ]
+    },
+    {
+      "name": "Release packaging",
+      "type": "altro",
+      "what": "Collects binary, manual page, licences and completions in a tar.gz or zip archive and in a Debian package.",
+      "inside": "fd",
+      "members": [
+        "scripts/create-archive.sh",
+        "scripts/create-deb.sh"
+      ],
+      "proof": [
+        {
+          "at": "scripts/create-archive.sh:59",
+          "has": "tar czf"
+        },
+        {
+          "at": "scripts/create-deb.sh:135",
+          "has": "dpkg-deb --build"
+        }
+      ]
+    },
+    {
+      "name": "Release preparation",
+      "type": "altro",
+      "what": "Checklist and scripts that bump the version, close the changelog section and refresh the help text of the README.",
+      "inside": "fd",
+      "members": [
+        "scripts/version-bump.sh",
+        "scripts/update-help.awk",
+        "doc/release-checklist.md"
+      ],
+      "proof": [
+        {
+          "at": "doc/release-checklist.md:8",
+          "has": "scripts/version-bump.sh"
+        }
+      ]
+    },
+    {
       "name": "Build and test automation",
       "type": "altro",
-      "what": "Cargo CI checks the minimum Rust version and builds and tests the cross-platform release targets.",
+      "what": "CI jobs and make targets that check format, lints and the minimum Rust version, build, test, package and install fd, and publish the packages of a version tag.",
       "inside": "fd",
       "members": [
         ".github/workflows/CICD.yml",
@@ -117,7 +193,7 @@
     {
       "name": "Local filesystem",
       "type": "filesystem",
-      "what": "Searchable paths and directory metadata, Git ignore files, local .fdignore, and the optional per-user fd ignore file.",
+      "what": "Searchable paths and directory metadata, Git ignore files, local .fdignore, the optional per-user fd ignore file, and the folders where make install puts fd.",
       "position": "external",
       "proof": [
         {
@@ -129,12 +205,12 @@
     {
       "name": "Terminal or pipe",
       "type": "dispositivo",
-      "what": "Receives paths or command output on standard output.",
+      "what": "Receives paths or command output on standard output and messages on standard error.",
       "position": "external",
       "proof": [
         {
-          "at": "src/output.rs:41",
-          "has": "writeln!(stdout)"
+          "at": "src/walk.rs:433",
+          "has": "io::stdout().lock()"
         }
       ]
     },
@@ -146,7 +222,7 @@
       "proof": [
         {
           "at": "src/exec/command.rs:72",
-          "has": "let output = if enable_output_buffering"
+          "has": "cmd.output()"
         }
       ],
       "family": "provider",
@@ -156,19 +232,124 @@
     {
       "name": "Github Actions",
       "type": "servizio o API",
-      "what": "Runs Cargo build and test jobs for declared CI triggers.",
+      "what": "Runs the Cargo checks, the matrix build and test jobs, the release publication and the WinGet submission.",
       "registry": "github.actions",
       "position": "external",
       "family": "provider",
-      "role": "continuous integration",
+      "role": "continuous integration and release publication",
       "mode": "repository events",
       "evidence": [
         ".github/workflows/CICD.yml:1"
       ],
       "proof": [
         {
-          "at": ".github/workflows/CICD.yml:1",
-          "has": "name: CICD"
+          "at": ".github/workflows/CICD.yml:88",
+          "has": "runs-on: ${{ matrix.job.os }}"
+        }
+      ]
+    },
+    {
+      "name": "Maintainer",
+      "type": "attore",
+      "what": "Prepares a version, pushes its tag and publishes the crate.",
+      "position": "external",
+      "proof": [
+        {
+          "at": "doc/release-checklist.md:38",
+          "has": "git push origin tag"
+        }
+      ]
+    },
+    {
+      "name": "GitHub",
+      "type": "servizio o API",
+      "what": "Hosts the repository and its events, the releases with the packages and their attestations, and the cross release the CI downloads.",
+      "registry": "github",
+      "position": "external",
+      "family": "provider",
+      "role": "repository host, release and attestation host",
+      "mode": "repository events, release actions and gh release download",
+      "proof": [
+        {
+          "at": ".github/workflows/CICD.yml:280",
+          "has": "softprops/action-gh-release"
+        }
+      ]
+    },
+    {
+      "name": "crates.io",
+      "type": "servizio o API",
+      "what": "Serves the crates the build locks and receives the fd-find crate.",
+      "registry": "crates-io",
+      "position": "external",
+      "family": "provider",
+      "role": "Rust package registry",
+      "mode": "Cargo downloads and cargo publish",
+      "proof": [
+        {
+          "at": "Cargo.lock:8",
+          "has": "crates.io-index"
+        }
+      ]
+    },
+    {
+      "name": "WinGet",
+      "type": "servizio o API",
+      "what": "Receives the new version of sharkdp.fd with the MSVC zip archives.",
+      "position": "external",
+      "family": "provider",
+      "role": "Windows package distribution",
+      "mode": "winget-releaser action on a version tag",
+      "proof": [
+        {
+          "at": ".github/workflows/CICD.yml:295",
+          "has": "winget-releaser"
+        }
+      ]
+    },
+    {
+      "name": "Dependabot",
+      "type": "servizio o API",
+      "what": "Looks for new versions of the crates every month and of the actions every day.",
+      "registry": "dependabot",
+      "position": "external",
+      "family": "provider",
+      "role": "dependency updates",
+      "mode": "schedule of .github/dependabot.yml",
+      "proof": [
+        {
+          "at": ".github/dependabot.yml:3",
+          "has": "package-ecosystem: \"cargo\""
+        }
+      ]
+    },
+    {
+      "name": "User and group database",
+      "type": "database",
+      "what": "Accounts of the operating system that give the ids of an owner filter.",
+      "position": "external",
+      "family": "provider",
+      "role": "resolves user and group names",
+      "mode": "system lookup through the nix crate",
+      "proof": [
+        {
+          "at": "src/filter/owner.rs:42",
+          "has": "User::from_name(s)"
+        }
+      ]
+    },
+    {
+      "name": "ls program",
+      "type": "servizio o API",
+      "what": "GNU or BSD ls of the computer, which lists the results in long format.",
+      "position": "external",
+      "family": "provider",
+      "role": "long listing of the results",
+      "mode": "local subprocess",
+      "proof": [
+        {
+          "at": "src/main.rs:408",
+          "has": "gnu_ls(\"ls\")"
         }
       ]
     }
@@ -195,6 +376,12 @@
           "what": "Supplies a pattern or filters to fd."
         }
       ],
+      "effects": [
+        {
+          "node": "Terminal or pipe",
+          "what": "Receives the matching paths."
+        }
+      ],
       "arrows": [
         {
           "from": "Terminal user",
@@ -216,9 +403,33 @@
           "from": "Local filesystem",
           "to": "Parallel traversal",
           "kind": "legge",
-          "data": "Directory entries and ignore rules",
-          "cite": "src/walk.rs:350",
-          "has": "WalkBuilder::new(first_path)"
+          "data": "Rules of the .fdignore, Git, global and custom ignore files",
+          "cite": "src/walk.rs:366",
+          "has": "add_custom_ignore_filename(\".fdignore\")"
+        },
+        {
+          "from": "Local filesystem",
+          "to": "Parallel traversal",
+          "kind": "legge",
+          "data": "Directory entries",
+          "cite": "src/walk.rs:442",
+          "has": "walker.run(||"
+        },
+        {
+          "from": "Parallel traversal",
+          "to": "Parallel traversal",
+          "kind": "trasforma",
+          "data": "Entries kept by pattern, extension, type, size and time",
+          "cite": "src/walk.rs:507",
+          "has": "patterns.matches_path(&search_str)"
+        },
+        {
+          "from": "Parallel traversal",
+          "to": "Parallel traversal",
+          "kind": "trasforma",
+          "data": "Results sorted when the search ends within the buffer time (100 ms by default) and 1000 results, streamed as found otherwise",
+          "cite": "src/walk.rs:282",
+          "has": "self.buffer.sort()"
         },
         {
           "from": "Parallel traversal",
@@ -232,15 +443,9 @@
           "from": "Result formatter",
           "to": "Terminal or pipe",
           "kind": "scrive",
-          "data": "Formatted output with record separator",
-          "cite": "src/output.rs:41",
-          "has": "writeln!(stdout)"
-        }
-      ],
-      "effects": [
-        {
-          "node": "Terminal or pipe",
-          "what": "Receives the matching paths."
+          "data": "Path, with its control characters escaped on a terminal and colored there by default",
+          "cite": "src/output.rs:189",
+          "has": "write!(stdout, \"{safe}\")"
         }
       ]
     },
@@ -254,14 +459,31 @@
         "Terminal user",
         "Command and matching",
         "Parallel traversal",
+        "Local filesystem",
         "Command runner",
-        "User-selected child command"
+        "User-selected child command",
+        "Terminal or pipe",
+        "Exit status and error messages"
       ],
       "entries": [
         {
           "node": "Terminal user",
           "kind": "comando",
-          "what": "Supplies search options together with a command to run on matching paths."
+          "what": "Supplies search options together with a command to run for each matching path."
+        }
+      ],
+      "effects": [
+        {
+          "node": "User-selected child command",
+          "what": "Runs once for each matching path."
+        },
+        {
+          "node": "Terminal or pipe",
+          "what": "Receives the output of the commands."
+        },
+        {
+          "node": "Terminal user",
+          "what": "Gets exit code 1 when a command failed, while the other results are still handled."
         }
       ],
       "arrows": [
@@ -269,9 +491,9 @@
           "from": "Terminal user",
           "to": "Command and matching",
           "kind": "attiva",
-          "data": "Search and optional exec flags",
-          "cite": "src/cli.rs:36",
-          "has": "args(&[\"exec\", \"exec_batch\", \"list_details\"])"
+          "data": "Search options and the --exec command",
+          "cite": "src/cli.rs:888",
+          "has": "get_occurrences::<String>(\"exec\")"
         },
         {
           "from": "Command and matching",
@@ -282,10 +504,18 @@
           "has": "walk::scan(&search_paths, matcher, config)"
         },
         {
+          "from": "Local filesystem",
+          "to": "Parallel traversal",
+          "kind": "legge",
+          "data": "Directory entries",
+          "cite": "src/walk.rs:442",
+          "has": "walker.run(||"
+        },
+        {
           "from": "Parallel traversal",
           "to": "Command runner",
           "kind": "chiama",
-          "data": "Matches forwarded to command job",
+          "data": "Matches shared by a pool of threads",
           "cite": "src/walk.rs:423",
           "has": "exec::job"
         },
@@ -293,15 +523,890 @@
           "from": "Command runner",
           "to": "User-selected child command",
           "kind": "attiva",
-          "data": "Command execution with substituted result paths",
-          "cite": "src/exec/command.rs:76",
-          "has": "cmd.spawn()"
+          "data": "Command with the path of one result",
+          "cite": "src/exec/command.rs:72",
+          "has": "cmd.output()"
+        },
+        {
+          "from": "User-selected child command",
+          "to": "Command runner",
+          "kind": "trasferisce",
+          "data": "Captured output and exit status",
+          "cite": "src/exec/command.rs:83",
+          "has": "output_buffer.push(output.stdout, output.stderr)"
+        },
+        {
+          "from": "Command runner",
+          "to": "Terminal or pipe",
+          "kind": "scrive",
+          "data": "Output of the commands of one result, without interleaving",
+          "cite": "src/exec/command.rs:47",
+          "has": "stdout.write_all(&output.stdout)"
+        },
+        {
+          "from": "Command runner",
+          "to": "Exit status and error messages",
+          "kind": "chiama",
+          "data": "Exit codes of the commands, merged to 1 when one fails or is not found",
+          "cite": "src/exec/job.rs:39",
+          "has": "merge_exitcodes([ret, code])"
+        },
+        {
+          "from": "Exit status and error messages",
+          "to": "Terminal user",
+          "kind": "trasferisce",
+          "data": "Exit code of the process",
+          "cite": "src/exit_codes.rs:42",
+          "has": "process::exit(self.into())"
+        }
+      ]
+    },
+    {
+      "name": "Run one command on many results",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Terminal user",
+        "Command and matching",
+        "Parallel traversal",
+        "Local filesystem",
+        "Command runner",
+        "User-selected child command",
+        "Terminal or pipe",
+        "Exit status and error messages"
+      ],
+      "entries": [
+        {
+          "node": "Terminal user",
+          "kind": "comando",
+          "what": "Supplies search options and an --exec-batch command."
         }
       ],
       "effects": [
         {
           "node": "User-selected child command",
-          "what": "Runs with the matched paths according to the selected command mode."
+          "what": "Runs with many matching paths as arguments."
+        },
+        {
+          "node": "Terminal or pipe",
+          "what": "Receives the output of the command."
+        },
+        {
+          "node": "Terminal user",
+          "what": "Gets exit code 1 when a run of the command failed."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Terminal user",
+          "to": "Command and matching",
+          "kind": "attiva",
+          "data": "Search options and the --exec-batch command",
+          "cite": "src/cli.rs:892",
+          "has": "get_occurrences::<String>(\"exec_batch\")"
+        },
+        {
+          "from": "Command and matching",
+          "to": "Parallel traversal",
+          "kind": "chiama",
+          "data": "Search configuration including command mode",
+          "cite": "src/main.rs:118",
+          "has": "walk::scan(&search_paths, matcher, config)"
+        },
+        {
+          "from": "Local filesystem",
+          "to": "Parallel traversal",
+          "kind": "legge",
+          "data": "Directory entries",
+          "cite": "src/walk.rs:442",
+          "has": "walker.run(||"
+        },
+        {
+          "from": "Parallel traversal",
+          "to": "Command runner",
+          "kind": "chiama",
+          "data": "All the matches",
+          "cite": "src/walk.rs:412",
+          "has": "exec::batch"
+        },
+        {
+          "from": "Command runner",
+          "to": "Command runner",
+          "kind": "trasforma",
+          "data": "Groups of paths within the batch size and the limit of the system",
+          "cite": "src/exec/mod.rs:174",
+          "has": "self.count >= self.limit"
+        },
+        {
+          "from": "Command runner",
+          "to": "User-selected child command",
+          "kind": "attiva",
+          "data": "Command with the paths of a group",
+          "cite": "src/exec/mod.rs:194",
+          "has": "self.cmd.status()"
+        },
+        {
+          "from": "User-selected child command",
+          "to": "Terminal or pipe",
+          "kind": "scrive",
+          "data": "Output of the command on the inherited standard output",
+          "cite": "src/exec/mod.rs:167",
+          "has": "cmd.stdout(Stdio::inherit())"
+        },
+        {
+          "from": "Command runner",
+          "to": "Exit status and error messages",
+          "kind": "chiama",
+          "data": "Exit codes of the groups, merged to 1 when one fails",
+          "cite": "src/exec/mod.rs:116",
+          "has": "merge_exitcodes(builders.iter()"
+        },
+        {
+          "from": "Exit status and error messages",
+          "to": "Terminal user",
+          "kind": "trasferisce",
+          "data": "Exit code of the process",
+          "cite": "src/exit_codes.rs:42",
+          "has": "process::exit(self.into())"
+        }
+      ]
+    },
+    {
+      "name": "List results with file details",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Terminal user",
+        "Command and matching",
+        "ls program",
+        "Parallel traversal",
+        "Local filesystem",
+        "Command runner",
+        "Terminal or pipe"
+      ],
+      "entries": [
+        {
+          "node": "Terminal user",
+          "kind": "comando",
+          "what": "Asks for the long format with --list-details."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal or pipe",
+          "what": "Receives the long listing of the matching paths."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Terminal user",
+          "to": "Command and matching",
+          "kind": "attiva",
+          "data": "Search options with --list-details",
+          "cite": "src/main.rs:84",
+          "has": "Opts::parse()"
+        },
+        {
+          "from": "Command and matching",
+          "to": "ls program",
+          "kind": "usa",
+          "data": "Check that GNU ls exists, on macOS, the BSDs and Windows",
+          "cite": "src/main.rs:414",
+          "has": "Command::new(\"gls\")"
+        },
+        {
+          "from": "Command and matching",
+          "to": "Parallel traversal",
+          "kind": "chiama",
+          "data": "Search configuration with the ls command",
+          "cite": "src/main.rs:118",
+          "has": "walk::scan(&search_paths, matcher, config)"
+        },
+        {
+          "from": "Local filesystem",
+          "to": "Parallel traversal",
+          "kind": "legge",
+          "data": "Directory entries",
+          "cite": "src/walk.rs:442",
+          "has": "walker.run(||"
+        },
+        {
+          "from": "Parallel traversal",
+          "to": "Command runner",
+          "kind": "chiama",
+          "data": "All the matches",
+          "cite": "src/walk.rs:412",
+          "has": "exec::batch"
+        },
+        {
+          "from": "Command runner",
+          "to": "ls program",
+          "kind": "attiva",
+          "data": "ls -l -h -d with the paths of a group",
+          "cite": "src/exec/mod.rs:194",
+          "has": "self.cmd.status()"
+        },
+        {
+          "from": "ls program",
+          "to": "Terminal or pipe",
+          "kind": "scrive",
+          "data": "Long listing on the inherited standard output",
+          "cite": "src/exec/mod.rs:167",
+          "has": "cmd.stdout(Stdio::inherit())"
+        }
+      ]
+    },
+    {
+      "name": "Check whether a match exists",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Terminal user",
+        "Command and matching",
+        "Parallel traversal",
+        "Local filesystem",
+        "Exit status and error messages"
+      ],
+      "entries": [
+        {
+          "node": "Terminal user",
+          "kind": "comando",
+          "what": "Runs a search with --quiet."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal user",
+          "what": "Gets exit code 0 when there is a match, 1 otherwise, with nothing printed."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Terminal user",
+          "to": "Command and matching",
+          "kind": "attiva",
+          "data": "Search options with --quiet",
+          "cite": "src/main.rs:84",
+          "has": "Opts::parse()"
+        },
+        {
+          "from": "Command and matching",
+          "to": "Parallel traversal",
+          "kind": "chiama",
+          "data": "Search configuration with quiet set",
+          "cite": "src/main.rs:118",
+          "has": "walk::scan(&search_paths, matcher, config)"
+        },
+        {
+          "from": "Local filesystem",
+          "to": "Parallel traversal",
+          "kind": "legge",
+          "data": "Directory entries",
+          "cite": "src/walk.rs:442",
+          "has": "walker.run(||"
+        },
+        {
+          "from": "Parallel traversal",
+          "to": "Exit status and error messages",
+          "kind": "chiama",
+          "data": "First match found",
+          "cite": "src/walk.rs:203",
+          "has": "ExitCode::HasResults(true)"
+        },
+        {
+          "from": "Exit status and error messages",
+          "to": "Terminal user",
+          "kind": "trasferisce",
+          "data": "Exit code of the process",
+          "cite": "src/exit_codes.rs:42",
+          "has": "process::exit(self.into())"
+        }
+      ]
+    },
+    {
+      "name": "Filter results by owner",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Terminal user",
+        "Command and matching",
+        "Parallel traversal",
+        "User and group database",
+        "Local filesystem",
+        "Result formatter",
+        "Terminal or pipe"
+      ],
+      "entries": [
+        {
+          "node": "Terminal user",
+          "kind": "comando",
+          "what": "Supplies a user, a group or both with --owner, on Unix."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal or pipe",
+          "what": "Receives the matching paths of that owner."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Terminal user",
+          "to": "Command and matching",
+          "kind": "attiva",
+          "data": "Search options with --owner",
+          "cite": "src/main.rs:84",
+          "has": "Opts::parse()"
+        },
+        {
+          "from": "Command and matching",
+          "to": "Parallel traversal",
+          "kind": "chiama",
+          "data": "Text of the owner filter",
+          "cite": "src/cli.rs:489",
+          "has": "OwnerFilter::from_string"
+        },
+        {
+          "from": "User and group database",
+          "to": "Parallel traversal",
+          "kind": "legge",
+          "data": "Ids of the named user and group",
+          "cite": "src/filter/owner.rs:42",
+          "has": "User::from_name(s)"
+        },
+        {
+          "from": "Local filesystem",
+          "to": "Parallel traversal",
+          "kind": "legge",
+          "data": "Metadata of the entry",
+          "cite": "src/walk.rs:532",
+          "has": "entry.metadata()"
+        },
+        {
+          "from": "Parallel traversal",
+          "to": "Parallel traversal",
+          "kind": "trasforma",
+          "data": "Entries whose owner matches the filter",
+          "cite": "src/walk.rs:533",
+          "has": "owner_constraint.matches(metadata)"
+        },
+        {
+          "from": "Parallel traversal",
+          "to": "Result formatter",
+          "kind": "chiama",
+          "data": "Matching directory entry",
+          "cite": "src/walk.rs:251",
+          "has": "output::print_entry"
+        },
+        {
+          "from": "Result formatter",
+          "to": "Terminal or pipe",
+          "kind": "scrive",
+          "data": "Path, with its control characters escaped on a terminal and colored there by default",
+          "cite": "src/output.rs:189",
+          "has": "write!(stdout, \"{safe}\")"
+        }
+      ]
+    },
+    {
+      "name": "Print results with a template",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Terminal user",
+        "Command and matching",
+        "Parallel traversal",
+        "Local filesystem",
+        "Result formatter",
+        "Terminal or pipe"
+      ],
+      "entries": [
+        {
+          "node": "Terminal user",
+          "kind": "comando",
+          "what": "Supplies a template such as {/} with --format."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal or pipe",
+          "what": "Receives one line of the chosen form for each result."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Terminal user",
+          "to": "Command and matching",
+          "kind": "attiva",
+          "data": "Search options with --format",
+          "cite": "src/main.rs:84",
+          "has": "Opts::parse()"
+        },
+        {
+          "from": "Command and matching",
+          "to": "Result formatter",
+          "kind": "chiama",
+          "data": "Text of the template",
+          "cite": "src/main.rs:346",
+          "has": "FormatTemplate::parse"
+        },
+        {
+          "from": "Command and matching",
+          "to": "Parallel traversal",
+          "kind": "chiama",
+          "data": "Paths, matcher, and configuration",
+          "cite": "src/main.rs:118",
+          "has": "walk::scan(&search_paths, matcher, config)"
+        },
+        {
+          "from": "Local filesystem",
+          "to": "Parallel traversal",
+          "kind": "legge",
+          "data": "Directory entries",
+          "cite": "src/walk.rs:442",
+          "has": "walker.run(||"
+        },
+        {
+          "from": "Parallel traversal",
+          "to": "Result formatter",
+          "kind": "chiama",
+          "data": "Matching directory entry",
+          "cite": "src/walk.rs:251",
+          "has": "output::print_entry"
+        },
+        {
+          "from": "Result formatter",
+          "to": "Result formatter",
+          "kind": "trasforma",
+          "data": "Placeholders replaced by the path, its name, its parent folder or the path without extension",
+          "cite": "src/output.rs:75",
+          "has": "format.generate("
+        },
+        {
+          "from": "Result formatter",
+          "to": "Terminal or pipe",
+          "kind": "scrive",
+          "data": "Text of each result, as raw bytes when the output is not a terminal",
+          "cite": "src/output.rs:91",
+          "has": "stdout.write_all(output.as_os_str().as_bytes())"
+        }
+      ]
+    },
+    {
+      "name": "Link results to their files",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Terminal user",
+        "Command and matching",
+        "Parallel traversal",
+        "Local filesystem",
+        "Result formatter",
+        "Terminal or pipe"
+      ],
+      "entries": [
+        {
+          "node": "Terminal user",
+          "kind": "comando",
+          "what": "Asks for links with --hyperlink."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal or pipe",
+          "what": "Receives paths that a terminal opens as links."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Terminal user",
+          "to": "Command and matching",
+          "kind": "attiva",
+          "data": "Search options with --hyperlink",
+          "cite": "src/main.rs:84",
+          "has": "Opts::parse()"
+        },
+        {
+          "from": "Command and matching",
+          "to": "Parallel traversal",
+          "kind": "chiama",
+          "data": "Paths, matcher, and configuration",
+          "cite": "src/main.rs:118",
+          "has": "walk::scan(&search_paths, matcher, config)"
+        },
+        {
+          "from": "Local filesystem",
+          "to": "Parallel traversal",
+          "kind": "legge",
+          "data": "Directory entries",
+          "cite": "src/walk.rs:442",
+          "has": "walker.run(||"
+        },
+        {
+          "from": "Parallel traversal",
+          "to": "Result formatter",
+          "kind": "chiama",
+          "data": "Matching directory entry",
+          "cite": "src/walk.rs:251",
+          "has": "output::print_entry"
+        },
+        {
+          "from": "Result formatter",
+          "to": "Result formatter",
+          "kind": "trasforma",
+          "data": "Absolute path turned into a file:// address with the host name",
+          "cite": "src/hyperlink.rs:15",
+          "has": "\"file://{}\", host()"
+        },
+        {
+          "from": "Result formatter",
+          "to": "Terminal or pipe",
+          "kind": "scrive",
+          "data": "Terminal link sequence around the path",
+          "cite": "src/output.rs:22",
+          "has": "]8;;{url}"
+        }
+      ]
+    },
+    {
+      "name": "Stop a running search with Ctrl-C",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "tecnico"
+      ],
+      "nodes": [
+        "Terminal user",
+        "Parallel traversal",
+        "Exit status and error messages"
+      ],
+      "entries": [
+        {
+          "node": "Terminal user",
+          "kind": "evento del sistema operativo",
+          "what": "Presses Ctrl-C while fd prints colored results."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal user",
+          "what": "Gets the prompt back and a process ended by SIGINT."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Terminal user",
+          "to": "Parallel traversal",
+          "kind": "attiva",
+          "data": "Interrupt signal",
+          "cite": "src/walk.rs:610",
+          "has": "ctrlc::set_handler"
+        },
+        {
+          "from": "Parallel traversal",
+          "to": "Exit status and error messages",
+          "kind": "chiama",
+          "data": "Search interrupted by the first press",
+          "cite": "src/walk.rs:634",
+          "has": "Ok(ExitCode::KilledBySigint)"
+        },
+        {
+          "from": "Parallel traversal",
+          "to": "Exit status and error messages",
+          "kind": "chiama",
+          "data": "Immediate exit on a second press",
+          "cite": "src/walk.rs:615",
+          "has": "ExitCode::KilledBySigint.exit()"
+        },
+        {
+          "from": "Exit status and error messages",
+          "to": "Terminal user",
+          "kind": "trasferisce",
+          "data": "SIGINT raised again with the default handler, on Unix",
+          "cite": "src/exit_codes.rs:37",
+          "has": "raise(Signal::SIGINT)"
+        }
+      ]
+    },
+    {
+      "name": "Refuse an invalid search",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Terminal user",
+        "Command and matching",
+        "Terminal or pipe",
+        "Exit status and error messages"
+      ],
+      "entries": [
+        {
+          "node": "Terminal user",
+          "kind": "comando",
+          "what": "Supplies a path as the pattern, a malformed pattern or no valid search path."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal or pipe",
+          "what": "Receives the message with a suggestion."
+        },
+        {
+          "node": "Terminal user",
+          "what": "Gets exit code 1."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Terminal user",
+          "to": "Command and matching",
+          "kind": "attiva",
+          "data": "Command arguments",
+          "cite": "src/main.rs:84",
+          "has": "Opts::parse()"
+        },
+        {
+          "from": "Command and matching",
+          "to": "Command and matching",
+          "kind": "trasforma",
+          "data": "Arguments checked before the search",
+          "cite": "src/main.rs:97",
+          "has": "ensure_search_pattern_is_not_a_path(&opts)?"
+        },
+        {
+          "from": "Command and matching",
+          "to": "Terminal or pipe",
+          "kind": "scrive",
+          "data": "Error message on standard error",
+          "cite": "src/main.rs:77",
+          "has": "eprintln!(\"[fd error]"
+        },
+        {
+          "from": "Command and matching",
+          "to": "Exit status and error messages",
+          "kind": "chiama",
+          "data": "General error",
+          "cite": "src/main.rs:78",
+          "has": "ExitCode::GeneralError.exit()"
+        },
+        {
+          "from": "Exit status and error messages",
+          "to": "Terminal user",
+          "kind": "trasferisce",
+          "data": "Exit code of the process",
+          "cite": "src/exit_codes.rs:42",
+          "has": "process::exit(self.into())"
+        }
+      ]
+    },
+    {
+      "name": "Show filesystem errors of a search",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Terminal user",
+        "Command and matching",
+        "Parallel traversal",
+        "Local filesystem",
+        "Exit status and error messages",
+        "Terminal or pipe"
+      ],
+      "entries": [
+        {
+          "node": "Terminal user",
+          "kind": "comando",
+          "what": "Runs a search with --show-errors."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal or pipe",
+          "what": "Receives the unreadable paths on standard error while the search goes on."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Terminal user",
+          "to": "Command and matching",
+          "kind": "attiva",
+          "data": "Search options with --show-errors",
+          "cite": "src/main.rs:84",
+          "has": "Opts::parse()"
+        },
+        {
+          "from": "Command and matching",
+          "to": "Parallel traversal",
+          "kind": "chiama",
+          "data": "Search configuration with errors shown",
+          "cite": "src/main.rs:118",
+          "has": "walk::scan(&search_paths, matcher, config)"
+        },
+        {
+          "from": "Local filesystem",
+          "to": "Parallel traversal",
+          "kind": "legge",
+          "data": "Directory entries",
+          "cite": "src/walk.rs:442",
+          "has": "walker.run(||"
+        },
+        {
+          "from": "Parallel traversal",
+          "to": "Parallel traversal",
+          "kind": "trasforma",
+          "data": "Broken links kept as results, other errors passed on",
+          "cite": "src/walk.rs:485",
+          "has": "broken_symlink_from_err(err)"
+        },
+        {
+          "from": "Parallel traversal",
+          "to": "Exit status and error messages",
+          "kind": "chiama",
+          "data": "Filesystem error",
+          "cite": "src/walk.rs:227",
+          "has": "print_error!(\"{}\", err)"
+        },
+        {
+          "from": "Exit status and error messages",
+          "to": "Terminal or pipe",
+          "kind": "scrive",
+          "data": "Sanitized error line",
+          "cite": "src/error.rs:9",
+          "has": "eprintln!(concat!(\"[fd error]: \""
+        }
+      ]
+    },
+    {
+      "name": "Generate shell completions",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Terminal user",
+        "Command and matching",
+        "Completion generator",
+        "Terminal or pipe"
+      ],
+      "entries": [
+        {
+          "node": "Terminal user",
+          "kind": "comando",
+          "what": "Runs fd --gen-completions with a shell, or with none to take it from the environment."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal or pipe",
+          "what": "Receives the completion script."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Terminal user",
+          "to": "Command and matching",
+          "kind": "attiva",
+          "data": "--gen-completions and the shell",
+          "cite": "src/main.rs:84",
+          "has": "Opts::parse()"
+        },
+        {
+          "from": "Command and matching",
+          "to": "Completion generator",
+          "kind": "chiama",
+          "data": "Shell",
+          "cite": "src/main.rs:88",
+          "has": "print_completions(shell)"
+        },
+        {
+          "from": "Completion generator",
+          "to": "Terminal or pipe",
+          "kind": "scrive",
+          "data": "Completion script",
+          "cite": "src/main.rs:134",
+          "has": "clap_complete::generate("
+        }
+      ]
+    },
+    {
+      "name": "Check the code of a change",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "GitHub",
+        "Github Actions",
+        "Build and test automation",
+        "fd"
+      ],
+      "entries": [
+        {
+          "node": "GitHub",
+          "kind": "evento del repository",
+          "what": "Pull request, push to master, tag or manual start."
+        }
+      ],
+      "effects": [
+        {
+          "node": "fd",
+          "what": "Is checked for format and lints, and tested on the minimum supported Rust version."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "GitHub",
+          "to": "Github Actions",
+          "kind": "attiva",
+          "data": "Repository event",
+          "cite": ".github/workflows/CICD.yml:9",
+          "has": "pull_request:"
+        },
+        {
+          "from": "Github Actions",
+          "to": "Build and test automation",
+          "kind": "attiva",
+          "data": "Minimum supported Rust version read from Cargo.toml",
+          "cite": ".github/workflows/CICD.yml:79",
+          "has": "needs.crate_metadata.outputs.msrv"
+        },
+        {
+          "from": "Build and test automation",
+          "to": "fd",
+          "kind": "usa",
+          "data": "Format check of the source",
+          "cite": ".github/workflows/CICD.yml:52",
+          "has": "cargo fmt -- --check"
+        },
+        {
+          "from": "Build and test automation",
+          "to": "fd",
+          "kind": "usa",
+          "data": "Lint check, where a warning is an error",
+          "cite": ".github/workflows/CICD.yml:64",
+          "has": "cargo clippy --all-targets --all-features -- -Dwarnings"
+        },
+        {
+          "from": "Build and test automation",
+          "to": "fd",
+          "kind": "attiva",
+          "data": "Tests with all the features on the minimum Rust version",
+          "cite": ".github/workflows/CICD.yml:84",
+          "has": "cargo test --locked"
         }
       ]
     },
@@ -312,18 +1417,150 @@
         "devops"
       ],
       "nodes": [
+        "GitHub",
         "Github Actions",
         "Build and test automation",
-        "fd"
+        "crates.io",
+        "fd",
+        "Completion generator",
+        "Release packaging"
       ],
       "entries": [
         {
-          "node": "Github Actions",
+          "node": "GitHub",
           "kind": "evento del repository",
-          "what": "Starts the declared build and test matrix for a repository event."
+          "what": "Pull request, push to master, tag or manual start."
+        }
+      ],
+      "effects": [
+        {
+          "node": "fd",
+          "what": "Gets a target build and test result."
+        },
+        {
+          "node": "Github Actions",
+          "what": "Keeps the archive and the Debian package of each target as artifacts of the run."
         }
       ],
       "arrows": [
+        {
+          "from": "GitHub",
+          "to": "Github Actions",
+          "kind": "attiva",
+          "data": "Repository event",
+          "cite": ".github/workflows/CICD.yml:9",
+          "has": "pull_request:"
+        },
+        {
+          "from": "Github Actions",
+          "to": "Build and test automation",
+          "kind": "attiva",
+          "data": "Build matrix target",
+          "cite": ".github/workflows/CICD.yml:184",
+          "has": "build --locked --release"
+        },
+        {
+          "from": "GitHub",
+          "to": "Build and test automation",
+          "kind": "trasferisce",
+          "data": "cross release archive, for the Linux targets",
+          "cite": ".github/workflows/CICD.yml:167",
+          "has": "gh release download --repo cross-rs/cross"
+        },
+        {
+          "from": "crates.io",
+          "to": "Build and test automation",
+          "kind": "legge",
+          "data": "Crates pinned by Cargo.lock",
+          "cite": "Cargo.lock:8",
+          "has": "crates.io-index"
+        },
+        {
+          "from": "Build and test automation",
+          "to": "fd",
+          "kind": "attiva",
+          "data": "Target-specific test execution",
+          "cite": ".github/workflows/CICD.yml:220",
+          "has": "test --locked --target"
+        },
+        {
+          "from": "Build and test automation",
+          "to": "Completion generator",
+          "kind": "chiama",
+          "data": "Completion scripts of bash, fish and PowerShell",
+          "cite": ".github/workflows/CICD.yml:225",
+          "has": "make completions"
+        },
+        {
+          "from": "Build and test automation",
+          "to": "Release packaging",
+          "kind": "chiama",
+          "data": "Binary and completions for the archive",
+          "cite": ".github/workflows/CICD.yml:230",
+          "has": "bash scripts/create-archive.sh"
+        },
+        {
+          "from": "Build and test automation",
+          "to": "Release packaging",
+          "kind": "chiama",
+          "data": "Binary and completions for the Debian package, on the Linux targets",
+          "cite": ".github/workflows/CICD.yml:241",
+          "has": "bash scripts/create-deb.sh"
+        },
+        {
+          "from": "Build and test automation",
+          "to": "Github Actions",
+          "kind": "invia",
+          "data": "Archive and Debian package as artifacts of the run",
+          "cite": ".github/workflows/CICD.yml:249",
+          "has": "actions/upload-artifact"
+        }
+      ]
+    },
+    {
+      "name": "Publish a release on GitHub",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Maintainer",
+        "GitHub",
+        "Github Actions",
+        "Build and test automation",
+        "Completion generator",
+        "Release packaging"
+      ],
+      "entries": [
+        {
+          "node": "Maintainer",
+          "kind": "comando",
+          "what": "Pushes the tag of the version."
+        }
+      ],
+      "effects": [
+        {
+          "node": "GitHub",
+          "what": "Holds the release with archives, Debian packages and attestations."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Maintainer",
+          "to": "GitHub",
+          "kind": "invia",
+          "data": "Version tag",
+          "cite": "doc/release-checklist.md:38",
+          "has": "git push origin tag"
+        },
+        {
+          "from": "GitHub",
+          "to": "Github Actions",
+          "kind": "attiva",
+          "data": "Tag event",
+          "cite": ".github/workflows/CICD.yml:13",
+          "has": "tags:"
+        },
         {
           "from": "Github Actions",
           "to": "Build and test automation",
@@ -334,17 +1571,347 @@
         },
         {
           "from": "Build and test automation",
-          "to": "fd",
+          "to": "Completion generator",
+          "kind": "chiama",
+          "data": "Completion scripts of bash, fish and PowerShell",
+          "cite": ".github/workflows/CICD.yml:225",
+          "has": "make completions"
+        },
+        {
+          "from": "Build and test automation",
+          "to": "Release packaging",
+          "kind": "chiama",
+          "data": "Binary and completions for the archive",
+          "cite": ".github/workflows/CICD.yml:230",
+          "has": "bash scripts/create-archive.sh"
+        },
+        {
+          "from": "Build and test automation",
+          "to": "Release packaging",
+          "kind": "chiama",
+          "data": "Binary and completions for the Debian package, on the Linux targets",
+          "cite": ".github/workflows/CICD.yml:241",
+          "has": "bash scripts/create-deb.sh"
+        },
+        {
+          "from": "Release packaging",
+          "to": "Build and test automation",
+          "kind": "trasferisce",
+          "data": "Name and path of the package",
+          "cite": "scripts/create-archive.sh:66",
+          "has": "PKG_PATH="
+        },
+        {
+          "from": "Build and test automation",
+          "to": "GitHub",
+          "kind": "invia",
+          "data": "Provenance attestation of the packages",
+          "cite": ".github/workflows/CICD.yml:272",
+          "has": "actions/attest"
+        },
+        {
+          "from": "Build and test automation",
+          "to": "GitHub",
+          "kind": "invia",
+          "data": "Archives and Debian packages",
+          "cite": ".github/workflows/CICD.yml:280",
+          "has": "softprops/action-gh-release"
+        },
+        {
+          "from": "Maintainer",
+          "to": "GitHub",
+          "kind": "invia",
+          "data": "Release made by hand with the notes of the changelog",
+          "cite": "doc/release-checklist.md:42",
+          "has": "releases/new"
+        }
+      ]
+    },
+    {
+      "name": "Submit a release to WinGet",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Github Actions",
+        "Build and test automation",
+        "GitHub",
+        "WinGet"
+      ],
+      "entries": [
+        {
+          "node": "Github Actions",
+          "kind": "evento del repository",
+          "what": "Starts the winget job on a version tag, after the matrix build."
+        }
+      ],
+      "effects": [
+        {
+          "node": "WinGet",
+          "what": "Receives the new version of sharkdp.fd."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Github Actions",
+          "to": "Build and test automation",
           "kind": "attiva",
-          "data": "Target-specific test execution",
-          "cite": ".github/workflows/CICD.yml:220",
-          "has": "test --locked --target"
+          "data": "Version tag, after the build job",
+          "cite": ".github/workflows/CICD.yml:293",
+          "has": "startsWith(github.ref, 'refs/tags/v')"
+        },
+        {
+          "from": "GitHub",
+          "to": "Build and test automation",
+          "kind": "legge",
+          "data": "MSVC zip archives of the release",
+          "cite": ".github/workflows/CICD.yml:298",
+          "has": "installers-regex:"
+        },
+        {
+          "from": "Build and test automation",
+          "to": "WinGet",
+          "kind": "invia",
+          "data": "New package version",
+          "cite": ".github/workflows/CICD.yml:295",
+          "has": "winget-releaser"
+        }
+      ]
+    },
+    {
+      "name": "Prepare a version for release",
+      "area": "esercizio",
+      "types": [
+        "devops",
+        "operativo"
+      ],
+      "nodes": [
+        "Maintainer",
+        "Release preparation",
+        "fd"
+      ],
+      "entries": [
+        {
+          "node": "Maintainer",
+          "kind": "comando",
+          "what": "Runs the version script with the new version."
         }
       ],
       "effects": [
         {
           "node": "fd",
-          "what": "Gets a target build and test result."
+          "what": "Carries the new version in Cargo.toml."
+        },
+        {
+          "node": "Release preparation",
+          "what": "Has renewed the heading of the changelog and the help text of the README."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Maintainer",
+          "to": "Release preparation",
+          "kind": "attiva",
+          "data": "New version",
+          "cite": "scripts/version-bump.sh:7",
+          "has": "version=\"$1\""
+        },
+        {
+          "from": "Release preparation",
+          "to": "fd",
+          "kind": "scrive",
+          "data": "Version in Cargo.toml",
+          "cite": "scripts/version-bump.sh:15",
+          "has": "Cargo.toml"
+        },
+        {
+          "from": "Release preparation",
+          "to": "Release preparation",
+          "kind": "trasforma",
+          "data": "Upcoming release heading of the changelog replaced by the version",
+          "cite": "scripts/version-bump.sh:21",
+          "has": "CHANGELOG.md"
+        },
+        {
+          "from": "Release preparation",
+          "to": "fd",
+          "kind": "attiva",
+          "data": "fd -h",
+          "cite": "scripts/update-help.awk:20",
+          "has": "cargo run --release --quiet -- -h"
+        },
+        {
+          "from": "fd",
+          "to": "Release preparation",
+          "kind": "trasferisce",
+          "data": "Help text for the README",
+          "cite": "scripts/update-help.awk:23",
+          "has": "getline line"
+        },
+        {
+          "from": "Release preparation",
+          "to": "Release preparation",
+          "kind": "trasforma",
+          "data": "Help text of the README replaced",
+          "cite": "scripts/update-help.awk:29",
+          "has": "print line"
+        }
+      ]
+    },
+    {
+      "name": "Publish the crate on crates.io",
+      "area": "esercizio",
+      "types": [
+        "devops",
+        "operativo"
+      ],
+      "nodes": [
+        "Maintainer",
+        "crates.io"
+      ],
+      "entries": [
+        {
+          "node": "Maintainer",
+          "kind": "comando",
+          "what": "Runs cargo publish by hand after the GitHub release."
+        }
+      ],
+      "effects": [
+        {
+          "node": "crates.io",
+          "what": "Holds the new version of fd-find."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Maintainer",
+          "to": "crates.io",
+          "kind": "invia",
+          "data": "fd-find crate",
+          "cite": "doc/release-checklist.md:49",
+          "has": "cargo publish"
+        }
+      ]
+    },
+    {
+      "name": "Propose dependency updates",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "crates.io",
+        "Dependabot",
+        "GitHub",
+        "Github Actions"
+      ],
+      "entries": [
+        {
+          "node": "Dependabot",
+          "kind": "orario",
+          "what": "Every month for the crates, every day for the actions."
+        }
+      ],
+      "effects": [
+        {
+          "node": "GitHub",
+          "what": "Receives a pull request with the new versions."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "crates.io",
+          "to": "Dependabot",
+          "kind": "legge",
+          "data": "Published versions of the crates",
+          "cite": ".github/dependabot.yml:3",
+          "has": "package-ecosystem: \"cargo\""
+        },
+        {
+          "from": "GitHub",
+          "to": "Dependabot",
+          "kind": "legge",
+          "data": "Published versions of the actions",
+          "cite": ".github/dependabot.yml:9",
+          "has": "package-ecosystem: \"github-actions\""
+        },
+        {
+          "from": "Dependabot",
+          "to": "GitHub",
+          "kind": "invia",
+          "data": "Pull request",
+          "cite": ".github/dependabot.yml:6",
+          "has": "interval: \"monthly\""
+        },
+        {
+          "from": "GitHub",
+          "to": "Github Actions",
+          "kind": "attiva",
+          "data": "Pull request event",
+          "cite": ".github/workflows/CICD.yml:9",
+          "has": "pull_request:"
+        }
+      ]
+    },
+    {
+      "name": "Install fd with make",
+      "area": "esercizio",
+      "types": [
+        "operativo"
+      ],
+      "nodes": [
+        "Terminal user",
+        "Build and test automation",
+        "Completion generator",
+        "fd",
+        "Local filesystem"
+      ],
+      "entries": [
+        {
+          "node": "Terminal user",
+          "kind": "comando",
+          "what": "Runs make install in a checkout."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Local filesystem",
+          "what": "Holds the binary, the manual page and the completions under the prefix."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Terminal user",
+          "to": "Build and test automation",
+          "kind": "attiva",
+          "data": "Install target, with an optional prefix and DESTDIR",
+          "cite": "Makefile:56",
+          "has": "install: $(EXE) completions"
+        },
+        {
+          "from": "Build and test automation",
+          "to": "fd",
+          "kind": "chiama",
+          "data": "Locked build of the binary",
+          "cite": "Makefile:16",
+          "has": "cargo build --profile $(PROFILE) --locked"
+        },
+        {
+          "from": "Build and test automation",
+          "to": "Completion generator",
+          "kind": "chiama",
+          "data": "Completion script of a shell",
+          "cite": "Makefile:25",
+          "has": "--gen-completions bash"
+        },
+        {
+          "from": "Build and test automation",
+          "to": "Local filesystem",
+          "kind": "scrive",
+          "data": "Binary, manual page and completions",
+          "cite": "Makefile:57",
+          "has": "install -Dm755 $(EXE)"
         }
       ]
     }
@@ -392,8 +1959,16 @@
   ],
   "gaps": [
     {
-      "what": "OS and toolchain matrix behavior was not run.",
-      "why": "The case is a static reference to the checked-in source and pipeline."
+      "what": "The result of the tests and builds on each of the 15 matrix targets was not observed.",
+      "why": "The matrix (.github/workflows/CICD.yml:97-112) shows only what is run. Whether each target passes needs a CI run."
+    },
+    {
+      "what": "Who creates the GitHub release first, the maintainer or the workflow, is not established.",
+      "why": "The checklist asks for a release made by hand (doc/release-checklist.md:42) and the workflow creates or updates it for the same tag (.github/workflows/CICD.yml:280). The order depends on the moment."
+    },
+    {
+      "what": "Which packages of other distributors follow a release is not on the map.",
+      "why": "README.md:555-735 only names how to install them (apt, dnf, brew, npm and others). No file of the repository publishes there: only GitHub Releases, WinGet and crates.io have a declared publication."
     }
   ]
 }

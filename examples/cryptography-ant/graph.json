@@ -1,0 +1,1102 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "cryptography-ant",
+  "modules": [
+    {
+      "name": "Cryptography",
+      "root": ".",
+      "tool": "ant",
+      "manifest": "build.xml",
+      "lockfile": null,
+      "targets": [
+        "init",
+        "clean",
+        "cleanall",
+        "build",
+        "build-subprojects",
+        "build-project",
+        "build-refprojects",
+        "Cryptography",
+        "TestRunner",
+        "JunitTestSuite",
+        "Ciphers",
+        "junitreport"
+      ],
+      "languages": [
+        "java",
+        "javascript",
+        "xml",
+        "yaml"
+      ],
+      "toolchains": [
+        {
+          "tool": "java",
+          "version": "1.8",
+          "declared_in": "build.xml:6"
+        },
+        {
+          "tool": "java",
+          "version": "1.7",
+          "declared_in": ".classpath:20"
+        },
+        {
+          "tool": "java",
+          "version": "11 (adopt)",
+          "declared_in": ".github/workflows/Tests.yml:14"
+        },
+        {
+          "tool": "ant",
+          "version": null,
+          "declared_in": ".github/workflows/Tests.yml:17"
+        }
+      ],
+      "technologies": [
+        "java",
+        "javascript",
+        "ant",
+        "junit",
+        "github.actions",
+        "jackson",
+        "bouncycastle",
+        "spongycastle",
+        "commons-codec",
+        "jacksum",
+        "java-jwt",
+        "hamcrest-core",
+        "javax.crypto",
+        "java.security",
+        "eclipse-jdt"
+      ],
+      "build": {
+        "command": "ant build",
+        "declared_in": "build.xml:42"
+      },
+      "test": {
+        "command": "ant -noinput -buildfile build.xml",
+        "declared_in": ".github/workflows/Tests.yml:17",
+        "runner": "junit",
+        "source": "ci",
+        "also": [
+          "ant JunitTestSuite",
+          "ant Cryptography",
+          "ant TestRunner"
+        ]
+      },
+      "start": {
+        "command": "ant Ciphers",
+        "declared_in": "build.xml:113"
+      },
+      "runnable": true,
+      "description": "Educational Java cryptography sample collection (ciphers, converters, encodings, hashes, padding, random generators, X.509 certificates, and ECDSA JWT signatures) with runnable console drivers and a JUnit 4 suite built with Apache Ant and 15 vendored JARs.",
+      "category": "module",
+      "kind": "cli",
+      "surfaces": []
+    }
+  ],
+  "module_edges": [],
+  "externals": [
+    {
+      "registry": "github",
+      "type": "servizio o API",
+      "declared_in": [
+        "README.md:49",
+        ".github/workflows/Tests.yml:10"
+      ],
+      "used_by": [
+        ".github/workflows/Tests.yml:10",
+        ".github/workflows/Tests.yml:3"
+      ]
+    },
+    {
+      "registry": "github.actions",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/Tests.yml:1"
+      ],
+      "used_by": [
+        ".github/workflows/Tests.yml"
+      ]
+    }
+  ],
+  "entry_points": {
+    "main": [
+      {
+        "module": "Cryptography",
+        "symbol": "src/cryptography/Ciphers.java::Ciphers.main",
+        "at": "src/cryptography/Ciphers.java:42",
+        "what": "Console showcase driver invoked by Ant target Ciphers (build.xml:113); sets crypto.policy=unlimited and prints encrypt/decrypt samples for 27 ciphers"
+      },
+      {
+        "module": "Cryptography",
+        "symbol": "src/cryptography/Converters.java::Converters.main",
+        "at": "src/cryptography/Converters.java:14",
+        "what": "Console showcase driver printing sample binary/decimal/hex/integer/text and complement conversions"
+      },
+      {
+        "module": "Cryptography",
+        "symbol": "src/cryptography/Encoding.java::Encoding.main",
+        "at": "src/cryptography/Encoding.java:24",
+        "what": "Console showcase driver printing sample Base16/32/58/64/85/91, A1z26, Morse, Huffman, AdaptiveHuffman, RLE, Koblitz, and VICSequencing outputs"
+      },
+      {
+        "module": "Cryptography",
+        "symbol": "src/cryptography/Hashes.java::Hashes.main",
+        "at": "src/cryptography/Hashes.java:29",
+        "what": "Console showcase driver setting crypto.policy=unlimited and printing digests across 20 hash families"
+      },
+      {
+        "module": "Cryptography",
+        "symbol": "src/cryptography/Random.java::Random.main",
+        "at": "src/cryptography/Random.java:13",
+        "what": "Console showcase driver printing dummy, SHA1PRNG, and strong SecureRandom byte arrays"
+      },
+      {
+        "module": "Cryptography",
+        "symbol": "src/cryptography/TestRunner.java::TestRunner.main",
+        "at": "src/cryptography/TestRunner.java:13",
+        "what": "Programmatic JUnit 4 suite runner invoked by Ant target TestRunner (build.xml:99) and documented for Eclipse (README.md:190)"
+      },
+      {
+        "module": "Cryptography",
+        "symbol": "src/cryptography/ciphers/ec/ECTesting.java::ECTesting.main",
+        "at": "src/cryptography/ciphers/ec/ECTesting.java:14",
+        "what": "Standalone console demo generating a prime256v1 EC key pair and self-signed X.509 certificate in PEM format"
+      },
+      {
+        "module": "Cryptography",
+        "symbol": "src/cryptography/signatures/jwt/JWTTesting.java::JWTTesting.main",
+        "at": "src/cryptography/signatures/jwt/JWTTesting.java:14",
+        "what": "Standalone console demo creating and verifying an ECDSA256 JWT using a freshly generated EC key pair"
+      },
+      {
+        "module": "Cryptography",
+        "symbol": "src/cryptography/ciphers/anubis/Anubis.java::Anubis.main",
+        "at": "src/cryptography/ciphers/anubis/Anubis.java:458",
+        "what": "NESSIE reference test-vector generator for the Anubis block cipher"
+      },
+      {
+        "module": "Cryptography",
+        "symbol": "src/cryptography/ciphers/khazad/Khazad.java::Khazad.main",
+        "at": "src/cryptography/ciphers/khazad/Khazad.java:319",
+        "what": "NESSIE reference test-vector generator for the Khazad block cipher (blocks on System.in.read() before exit)"
+      },
+      {
+        "module": "Cryptography",
+        "symbol": "src/cryptography/other/hmac/IPM.js::hmac",
+        "at": "src/cryptography/other/hmac/IPM.js:163",
+        "what": "Standalone JavaScript Eaton IPM SHA-1/HMAC reference script with a top-level console.log demo call"
+      }
+    ],
+    "public_api": [
+      {
+        "module": "Cryptography",
+        "symbol": "src/cryptography/Mode.java::Mode",
+        "at": "src/cryptography/Mode.java:3",
+        "what": "Shared direction enum (ENCRYPT, DECRYPT, ENCODE, DECODE) used across ciphers, converters, and encodings"
+      },
+      {
+        "module": "Cryptography",
+        "symbol": "src/cryptography/Logging.java::Logging",
+        "at": "src/cryptography/Logging.java:3",
+        "what": "Shared logging toggle enum (ENABLED, DISABLED) used by Elgamal"
+      },
+      {
+        "module": "Cryptography",
+        "symbol": "src/cryptography/ciphers/aes/AES.java::AES",
+        "at": "src/cryptography/ciphers/aes/AES.java:23",
+        "what": "AES-128/192/256 CBC encryption/decryption and PBKDF2-SHA256 key derivation via Spongy Castle"
+      },
+      {
+        "module": "Cryptography",
+        "symbol": "src/cryptography/ciphers/ec/EC.java::EC",
+        "at": "src/cryptography/ciphers/ec/EC.java:12",
+        "what": "prime256v1 ECDSA key pair generator using Bouncy Castle"
+      },
+      {
+        "module": "Cryptography",
+        "symbol": "src/cryptography/ciphers/elgamal/Elgamal.java::Elgamal",
+        "at": "src/cryptography/ciphers/elgamal/Elgamal.java:43",
+        "what": "Hybrid ElGamal + AES/CTR encryption using Bouncy Castle and Commons Codec Base64"
+      },
+      {
+        "module": "Cryptography",
+        "symbol": "src/cryptography/ciphers/ellipticCurve/EllipticCurve.java::EllipticCurve",
+        "at": "src/cryptography/ciphers/ellipticCurve/EllipticCurve.java:9",
+        "what": "Educational elliptic-curve encryption/decryption paired with Koblitz point encoding and EC_Util"
+      },
+      {
+        "module": "Cryptography",
+        "symbol": "src/cryptography/ciphers/aria/ARIA.java::ARIA",
+        "at": "src/cryptography/ciphers/aria/ARIA.java:14",
+        "what": "ARIA symmetric cipher wrapper using Bouncy Castle and Commons Codec Base64"
+      },
+      {
+        "module": "Cryptography",
+        "symbol": "src/cryptography/ciphers/idea/IDEA.java::IDEA",
+        "at": "src/cryptography/ciphers/idea/IDEA.java:13",
+        "what": "IDEA symmetric cipher wrapper using Bouncy Castle and Commons Codec Base64"
+      },
+      {
+        "module": "Cryptography",
+        "symbol": "src/cryptography/ciphers/blowfish/Blowfish.java::Blowfish",
+        "at": "src/cryptography/ciphers/blowfish/Blowfish.java:8",
+        "what": "Blowfish cipher wrapper using JCA javax.crypto.Cipher and Commons Codec Base64"
+      },
+      {
+        "module": "Cryptography",
+        "symbol": "src/cryptography/ciphers/cast/CAST.java::CAST",
+        "at": "src/cryptography/ciphers/cast/CAST.java:17",
+        "what": "CAST5 and CAST6 CBC cipher implementation using Spongy Castle"
+      },
+      {
+        "module": "Cryptography",
+        "symbol": "src/cryptography/ciphers/rc/RC.java::RC",
+        "at": "src/cryptography/ciphers/rc/RC.java:26",
+        "what": "RC2, RC4, and RC6 cipher implementation using Spongy Castle"
+      },
+      {
+        "module": "Cryptography",
+        "symbol": "src/cryptography/ciphers/anubis/AnubisMethod.java::AnubisMethod",
+        "at": "src/cryptography/ciphers/anubis/AnubisMethod.java:9",
+        "what": "Anubis-320 block cipher wrapper around Anubis with Commons Codec Base64"
+      },
+      {
+        "module": "Cryptography",
+        "symbol": "src/cryptography/ciphers/khazad/KhazadMethod.java::KhazadMethod",
+        "at": "src/cryptography/ciphers/khazad/KhazadMethod.java:9",
+        "what": "Khazad-128 block cipher wrapper around Khazad with Commons Codec Base64"
+      },
+      {
+        "module": "Cryptography",
+        "symbol": "src/cryptography/ciphers/adfgvx/Adfgvx.java::Adfgvx",
+        "at": "src/cryptography/ciphers/adfgvx/Adfgvx.java:8",
+        "what": "ADFGVX Polybius square and columnar transposition cipher delegating key numbering to VICSequencing"
+      },
+      {
+        "module": "Cryptography",
+        "symbol": "src/cryptography/ciphers/vic/VIC.java::VIC",
+        "at": "src/cryptography/ciphers/vic/VIC.java:6",
+        "what": "VIC cipher key schedule and straddling checkerboard delegating sequential numbering to VICSequencing"
+      },
+      {
+        "module": "Cryptography",
+        "symbol": "src/cryptography/ciphers/navajo/Navajo.java::Navajo",
+        "at": "src/cryptography/ciphers/navajo/Navajo.java:9",
+        "what": "Navajo code-talker substitution cipher selecting code words via RandomInt"
+      },
+      {
+        "module": "Cryptography",
+        "symbol": "src/cryptography/ciphers/lc4/LC4.java::LC4",
+        "at": "src/cryptography/ciphers/lc4/LC4.java:8",
+        "what": "LC4 / LS47 authenticated stream cipher state machine"
+      },
+      {
+        "module": "Cryptography",
+        "symbol": "src/cryptography/converters/binaryInteger/BinaryInteger.java::BinaryInteger",
+        "at": "src/cryptography/converters/binaryInteger/BinaryInteger.java:9",
+        "what": "32-bit two's-complement integer converter using Pad.to32 and Compliment"
+      },
+      {
+        "module": "Cryptography",
+        "symbol": "src/cryptography/encoding/base64/Base64.java::Base64",
+        "at": "src/cryptography/encoding/base64/Base64.java:5",
+        "what": "Base64 encode/decode wrapper over Apache Commons Codec"
+      },
+      {
+        "module": "Cryptography",
+        "symbol": "src/cryptography/encoding/koblitz/Koblitz.java::Koblitz",
+        "at": "src/cryptography/encoding/koblitz/Koblitz.java:10",
+        "what": "Koblitz text-to-elliptic-curve-point encoder/decoder"
+      },
+      {
+        "module": "Cryptography",
+        "symbol": "src/cryptography/encoding/pem/PEM.java::PEM",
+        "at": "src/cryptography/encoding/pem/PEM.java:9",
+        "what": "PEM armor formatter for EC private keys, public keys, and X.509 certificates"
+      },
+      {
+        "module": "Cryptography",
+        "symbol": "src/cryptography/encoding/vicSequencing/VICSequencing.java::VICSequencing",
+        "at": "src/cryptography/encoding/vicSequencing/VICSequencing.java:4",
+        "what": "Sequential alphabetical digit-ranking helper shared by VIC and Adfgvx"
+      },
+      {
+        "module": "Cryptography",
+        "symbol": "src/cryptography/hashes/pbkdf2/PBKDF2.java::PBKDF2",
+        "at": "src/cryptography/hashes/pbkdf2/PBKDF2.java:10",
+        "what": "PBKDF2-HMAC-SHA1/256/384/512 key derivation via JCA SecretKeyFactory"
+      },
+      {
+        "module": "Cryptography",
+        "symbol": "src/cryptography/hashes/blake2b/Blake2b.java::Blake2b",
+        "at": "src/cryptography/hashes/blake2b/Blake2b.java:6",
+        "what": "BLAKE2b-160/256/384/512 digest wrapper over Spongy Castle"
+      },
+      {
+        "module": "Cryptography",
+        "symbol": "src/cryptography/hashes/sha/SHA.java::SHA",
+        "at": "src/cryptography/hashes/sha/SHA.java:7",
+        "what": "SHA-0/1/224/256/384/512 digest wrapper over JacksumAPI"
+      },
+      {
+        "module": "Cryptography",
+        "symbol": "src/cryptography/hashes/sha2/SHA2.java::SHA2",
+        "at": "src/cryptography/hashes/sha2/SHA2.java:10",
+        "what": "SHA2-224/256/384/512 digest wrapper over Spongy Castle"
+      },
+      {
+        "module": "Cryptography",
+        "symbol": "src/cryptography/hashes/sha3/SHA3.java::SHA3",
+        "at": "src/cryptography/hashes/sha3/SHA3.java:6",
+        "what": "SHA3-224/256/384/512 digest wrapper over Spongy Castle"
+      },
+      {
+        "module": "Cryptography",
+        "symbol": "src/cryptography/padding/pad/Pad.java::Pad",
+        "at": "src/cryptography/padding/pad/Pad.java:3",
+        "what": "Binary string zero-padding helpers (to4, to8, to16, to32, toCustomLength)"
+      },
+      {
+        "module": "Cryptography",
+        "symbol": "src/cryptography/random/secureRandom/SecureRandom.java::SecureRandom",
+        "at": "src/cryptography/random/secureRandom/SecureRandom.java:5",
+        "what": "Cryptographically strong and SHA1PRNG random byte generator wrapper"
+      },
+      {
+        "module": "Cryptography",
+        "symbol": "src/cryptography/random/randomInt/RandomInt.java::RandomInt",
+        "at": "src/cryptography/random/randomInt/RandomInt.java:5",
+        "what": "Bounded pseudorandom integer helper used by Navajo"
+      },
+      {
+        "module": "Cryptography",
+        "symbol": "src/cryptography/certificates/X509.java::X509",
+        "at": "src/cryptography/certificates/X509.java:22",
+        "what": "Self-signed X.509 v3 certificate generator built on Bouncy Castle PKIX"
+      },
+      {
+        "module": "Cryptography",
+        "symbol": "src/cryptography/signatures/jwt/JWT.java::JWT",
+        "at": "src/cryptography/signatures/jwt/JWT.java:15",
+        "what": "ECDSA256 JWT creation and verification built on Auth0 java-jwt and PEMToKey"
+      },
+      {
+        "module": "Cryptography",
+        "symbol": "src/cryptography/other/fileTools/PEMToKey.java::PEMToKey",
+        "at": "src/cryptography/other/fileTools/PEMToKey.java:14",
+        "what": "PEM string to Java PrivateKey (PKCS#8) and PublicKey (X.509) decoder using Spongy Castle"
+      },
+      {
+        "module": "Cryptography",
+        "symbol": "src/cryptography/other/hmac/EatonHMAC.java::EatonHMAC",
+        "at": "src/cryptography/other/hmac/EatonHMAC.java:6",
+        "what": "Custom SHA-1 and Eaton IPM HMAC implementation ported from IPM.js"
+      }
+    ],
+    "test": [
+      {
+        "module": "Cryptography",
+        "at": "src/cryptography/JunitTestSuite.java:180",
+        "symbol": "src/cryptography/JunitTestSuite.java::JunitTestSuite",
+        "runner": "junit",
+        "kind": "JUnit 4 @RunWith(Suite.class) aggregating all 73 *Test classes (80 @Test methods)"
+      },
+      {
+        "module": "Cryptography",
+        "at": "src/cryptography/ciphers/adfgvx/AdfgvxTest.java:11",
+        "symbol": "src/cryptography/ciphers/adfgvx/AdfgvxTest.java::AdfgvxTest",
+        "runner": "junit",
+        "tests": 1
+      },
+      {
+        "module": "Cryptography",
+        "at": "src/cryptography/ciphers/aes/AESTest.java:9",
+        "symbol": "src/cryptography/ciphers/aes/AESTest.java::AESTest",
+        "runner": "junit",
+        "tests": 1
+      },
+      {
+        "module": "Cryptography",
+        "at": "src/cryptography/ciphers/anubis/AnubisTest.java:9",
+        "symbol": "src/cryptography/ciphers/anubis/AnubisTest.java::AnubisTest",
+        "runner": "junit",
+        "tests": 1
+      },
+      {
+        "module": "Cryptography",
+        "at": "src/cryptography/ciphers/aria/ARIATest.java:7",
+        "symbol": "src/cryptography/ciphers/aria/ARIATest.java::ARIATest",
+        "runner": "junit",
+        "tests": 1
+      },
+      {
+        "module": "Cryptography",
+        "at": "src/cryptography/ciphers/atbash/AtbashTest.java:7",
+        "symbol": "src/cryptography/ciphers/atbash/AtbashTest.java::AtbashTest",
+        "runner": "junit",
+        "tests": 1
+      },
+      {
+        "module": "Cryptography",
+        "at": "src/cryptography/ciphers/autokey/AutokeyTest.java:10",
+        "symbol": "src/cryptography/ciphers/autokey/AutokeyTest.java::AutokeyTest",
+        "runner": "junit",
+        "tests": 1
+      },
+      {
+        "module": "Cryptography",
+        "at": "src/cryptography/ciphers/bacon/BaconTest.java:10",
+        "symbol": "src/cryptography/ciphers/bacon/BaconTest.java::BaconTest",
+        "runner": "junit",
+        "tests": 1
+      },
+      {
+        "module": "Cryptography",
+        "at": "src/cryptography/ciphers/beaufort/BeaufortTest.java:9",
+        "symbol": "src/cryptography/ciphers/beaufort/BeaufortTest.java::BeaufortTest",
+        "runner": "junit",
+        "tests": 1
+      },
+      {
+        "module": "Cryptography",
+        "at": "src/cryptography/ciphers/blowfish/BlowfishTest.java:8",
+        "symbol": "src/cryptography/ciphers/blowfish/BlowfishTest.java::BlowfishTest",
+        "runner": "junit",
+        "tests": 1
+      },
+      {
+        "module": "Cryptography",
+        "at": "src/cryptography/ciphers/caesar/CaesarTest.java:10",
+        "symbol": "src/cryptography/ciphers/caesar/CaesarTest.java::CaesarTest",
+        "runner": "junit",
+        "tests": 1
+      },
+      {
+        "module": "Cryptography",
+        "at": "src/cryptography/ciphers/cast/CASTTest.java:7",
+        "symbol": "src/cryptography/ciphers/cast/CASTTest.java::CASTTest",
+        "runner": "junit",
+        "tests": 1
+      },
+      {
+        "module": "Cryptography",
+        "at": "src/cryptography/ciphers/chaocipher/ChaocipherTest.java:10",
+        "symbol": "src/cryptography/ciphers/chaocipher/ChaocipherTest.java::ChaocipherTest",
+        "runner": "junit",
+        "tests": 1
+      },
+      {
+        "module": "Cryptography",
+        "at": "src/cryptography/ciphers/ec/ECTest.java:12",
+        "symbol": "src/cryptography/ciphers/ec/ECTest.java::ECTest",
+        "runner": "junit",
+        "tests": 1
+      },
+      {
+        "module": "Cryptography",
+        "at": "src/cryptography/ciphers/elgamal/ElgamalTest.java:12",
+        "symbol": "src/cryptography/ciphers/elgamal/ElgamalTest.java::ElgamalTest",
+        "runner": "junit",
+        "tests": 1
+      },
+      {
+        "module": "Cryptography",
+        "at": "src/cryptography/ciphers/ellipticCurve/EllipticCurveTest.java:13",
+        "symbol": "src/cryptography/ciphers/ellipticCurve/EllipticCurveTest.java::EllipticCurveTest",
+        "runner": "junit",
+        "tests": 1
+      },
+      {
+        "module": "Cryptography",
+        "at": "src/cryptography/ciphers/gronsfeld/GronsfeldTest.java:10",
+        "symbol": "src/cryptography/ciphers/gronsfeld/GronsfeldTest.java::GronsfeldTest",
+        "runner": "junit",
+        "tests": 1
+      },
+      {
+        "module": "Cryptography",
+        "at": "src/cryptography/ciphers/idea/IDEATest.java:7",
+        "symbol": "src/cryptography/ciphers/idea/IDEATest.java::IDEATest",
+        "runner": "junit",
+        "tests": 1
+      },
+      {
+        "module": "Cryptography",
+        "at": "src/cryptography/ciphers/keyword/KeywordTest.java:10",
+        "symbol": "src/cryptography/ciphers/keyword/KeywordTest.java::KeywordTest",
+        "runner": "junit",
+        "tests": 1
+      },
+      {
+        "module": "Cryptography",
+        "at": "src/cryptography/ciphers/khazad/KhazadTest.java:9",
+        "symbol": "src/cryptography/ciphers/khazad/KhazadTest.java::KhazadTest",
+        "runner": "junit",
+        "tests": 1
+      },
+      {
+        "module": "Cryptography",
+        "at": "src/cryptography/ciphers/lc4/LC4Test.java:7",
+        "symbol": "src/cryptography/ciphers/lc4/LC4Test.java::LC4Test",
+        "runner": "junit",
+        "tests": 7
+      },
+      {
+        "module": "Cryptography",
+        "at": "src/cryptography/ciphers/navajo/NavajoTest.java:8",
+        "symbol": "src/cryptography/ciphers/navajo/NavajoTest.java::NavajoTest",
+        "runner": "junit",
+        "tests": 1
+      },
+      {
+        "module": "Cryptography",
+        "at": "src/cryptography/ciphers/onetimepad/OneTimePadTest.java:10",
+        "symbol": "src/cryptography/ciphers/onetimepad/OneTimePadTest.java::OneTimePadTest",
+        "runner": "junit",
+        "tests": 1
+      },
+      {
+        "module": "Cryptography",
+        "at": "src/cryptography/ciphers/playfair/PlayfairTest.java:10",
+        "symbol": "src/cryptography/ciphers/playfair/PlayfairTest.java::PlayfairTest",
+        "runner": "junit",
+        "tests": 1
+      },
+      {
+        "module": "Cryptography",
+        "at": "src/cryptography/ciphers/porta/PortaTest.java:6",
+        "symbol": "src/cryptography/ciphers/porta/PortaTest.java::PortaTest",
+        "runner": "junit",
+        "tests": 1
+      },
+      {
+        "module": "Cryptography",
+        "at": "src/cryptography/ciphers/railfence/RailFenceTest.java:7",
+        "symbol": "src/cryptography/ciphers/railfence/RailFenceTest.java::RailFenceTest",
+        "runner": "junit",
+        "tests": 1
+      },
+      {
+        "module": "Cryptography",
+        "at": "src/cryptography/ciphers/rc/RCTest.java:7",
+        "symbol": "src/cryptography/ciphers/rc/RCTest.java::RCTest",
+        "runner": "junit",
+        "tests": 1
+      },
+      {
+        "module": "Cryptography",
+        "at": "src/cryptography/ciphers/scytale/ScytaleTest.java:10",
+        "symbol": "src/cryptography/ciphers/scytale/ScytaleTest.java::ScytaleTest",
+        "runner": "junit",
+        "tests": 1
+      },
+      {
+        "module": "Cryptography",
+        "at": "src/cryptography/ciphers/vic/VICTest.java:8",
+        "symbol": "src/cryptography/ciphers/vic/VICTest.java::VICTest",
+        "runner": "junit",
+        "tests": 1
+      },
+      {
+        "module": "Cryptography",
+        "at": "src/cryptography/ciphers/vigenere/VigenereTest.java:10",
+        "symbol": "src/cryptography/ciphers/vigenere/VigenereTest.java::VigenereTest",
+        "runner": "junit",
+        "tests": 1
+      },
+      {
+        "module": "Cryptography",
+        "at": "src/cryptography/converters/binaryDecimal/BinaryDecimalTest.java:11",
+        "symbol": "src/cryptography/converters/binaryDecimal/BinaryDecimalTest.java::BinaryDecimalTest",
+        "runner": "junit",
+        "tests": 1
+      },
+      {
+        "module": "Cryptography",
+        "at": "src/cryptography/converters/binaryHex/BinaryHexTest.java:12",
+        "symbol": "src/cryptography/converters/binaryHex/BinaryHexTest.java::BinaryHexTest",
+        "runner": "junit",
+        "tests": 1
+      },
+      {
+        "module": "Cryptography",
+        "at": "src/cryptography/converters/binaryInteger/BinaryIntegerTest.java:11",
+        "symbol": "src/cryptography/converters/binaryInteger/BinaryIntegerTest.java::BinaryIntegerTest",
+        "runner": "junit",
+        "tests": 1
+      },
+      {
+        "module": "Cryptography",
+        "at": "src/cryptography/converters/binaryText/BinaryTextTest.java:12",
+        "symbol": "src/cryptography/converters/binaryText/BinaryTextTest.java::BinaryTextTest",
+        "runner": "junit",
+        "tests": 1
+      },
+      {
+        "module": "Cryptography",
+        "at": "src/cryptography/converters/compliment/ComplimentTest.java:10",
+        "symbol": "src/cryptography/converters/compliment/ComplimentTest.java::ComplimentTest",
+        "runner": "junit",
+        "tests": 1
+      },
+      {
+        "module": "Cryptography",
+        "at": "src/cryptography/encoding/a1z26/A1z26Test.java:10",
+        "symbol": "src/cryptography/encoding/a1z26/A1z26Test.java::A1z26Test",
+        "runner": "junit",
+        "tests": 1
+      },
+      {
+        "module": "Cryptography",
+        "at": "src/cryptography/encoding/adaptiveHuffman/AdaptiveHuffmanTest.java:7",
+        "symbol": "src/cryptography/encoding/adaptiveHuffman/AdaptiveHuffmanTest.java::AdaptiveHuffmanTest",
+        "runner": "junit",
+        "tests": 1
+      },
+      {
+        "module": "Cryptography",
+        "at": "src/cryptography/encoding/base16/Base16Test.java:10",
+        "symbol": "src/cryptography/encoding/base16/Base16Test.java::Base16Test",
+        "runner": "junit",
+        "tests": 1
+      },
+      {
+        "module": "Cryptography",
+        "at": "src/cryptography/encoding/base32/Base32Test.java:10",
+        "symbol": "src/cryptography/encoding/base32/Base32Test.java::Base32Test",
+        "runner": "junit",
+        "tests": 1
+      },
+      {
+        "module": "Cryptography",
+        "at": "src/cryptography/encoding/base58/Base58Test.java:7",
+        "symbol": "src/cryptography/encoding/base58/Base58Test.java::Base58Test",
+        "runner": "junit",
+        "tests": 1
+      },
+      {
+        "module": "Cryptography",
+        "at": "src/cryptography/encoding/base64/Base64Test.java:10",
+        "symbol": "src/cryptography/encoding/base64/Base64Test.java::Base64Test",
+        "runner": "junit",
+        "tests": 1
+      },
+      {
+        "module": "Cryptography",
+        "at": "src/cryptography/encoding/base85/Base85Test.java:10",
+        "symbol": "src/cryptography/encoding/base85/Base85Test.java::Base85Test",
+        "runner": "junit",
+        "tests": 1
+      },
+      {
+        "module": "Cryptography",
+        "at": "src/cryptography/encoding/base91/Base91Test.java:10",
+        "symbol": "src/cryptography/encoding/base91/Base91Test.java::Base91Test",
+        "runner": "junit",
+        "tests": 1
+      },
+      {
+        "module": "Cryptography",
+        "at": "src/cryptography/encoding/huffman/HuffmanTest.java:10",
+        "symbol": "src/cryptography/encoding/huffman/HuffmanTest.java::HuffmanTest",
+        "runner": "junit",
+        "tests": 1
+      },
+      {
+        "module": "Cryptography",
+        "at": "src/cryptography/encoding/koblitz/KoblitzTest.java:8",
+        "symbol": "src/cryptography/encoding/koblitz/KoblitzTest.java::KoblitzTest",
+        "runner": "junit",
+        "tests": 1
+      },
+      {
+        "module": "Cryptography",
+        "at": "src/cryptography/encoding/morse/MorseTest.java:10",
+        "symbol": "src/cryptography/encoding/morse/MorseTest.java::MorseTest",
+        "runner": "junit",
+        "tests": 1
+      },
+      {
+        "module": "Cryptography",
+        "at": "src/cryptography/encoding/pem/PEMTest.java:14",
+        "symbol": "src/cryptography/encoding/pem/PEMTest.java::PEMTest",
+        "runner": "junit",
+        "tests": 2
+      },
+      {
+        "module": "Cryptography",
+        "at": "src/cryptography/encoding/pigLatin/PigLatinTest.java:10",
+        "symbol": "src/cryptography/encoding/pigLatin/PigLatinTest.java::PigLatinTest",
+        "runner": "junit",
+        "tests": 1
+      },
+      {
+        "module": "Cryptography",
+        "at": "src/cryptography/encoding/rle/RleTest.java:10",
+        "symbol": "src/cryptography/encoding/rle/RleTest.java::RleTest",
+        "runner": "junit",
+        "tests": 1
+      },
+      {
+        "module": "Cryptography",
+        "at": "src/cryptography/encoding/vicSequencing/VICSequencingTest.java:7",
+        "symbol": "src/cryptography/encoding/vicSequencing/VICSequencingTest.java::VICSequencingTest",
+        "runner": "junit",
+        "tests": 1
+      },
+      {
+        "module": "Cryptography",
+        "at": "src/cryptography/hashes/adler/AdlerTest.java:9",
+        "symbol": "src/cryptography/hashes/adler/AdlerTest.java::AdlerTest",
+        "runner": "junit",
+        "tests": 1
+      },
+      {
+        "module": "Cryptography",
+        "at": "src/cryptography/hashes/blake2b/Blake2bTest.java:9",
+        "symbol": "src/cryptography/hashes/blake2b/Blake2bTest.java::Blake2bTest",
+        "runner": "junit",
+        "tests": 1
+      },
+      {
+        "module": "Cryptography",
+        "at": "src/cryptography/hashes/crc/CRCTest.java:9",
+        "symbol": "src/cryptography/hashes/crc/CRCTest.java::CRCTest",
+        "runner": "junit",
+        "tests": 1
+      },
+      {
+        "module": "Cryptography",
+        "at": "src/cryptography/hashes/elf/ELFTest.java:9",
+        "symbol": "src/cryptography/hashes/elf/ELFTest.java::ELFTest",
+        "runner": "junit",
+        "tests": 1
+      },
+      {
+        "module": "Cryptography",
+        "at": "src/cryptography/hashes/fcs/FCSTest.java:9",
+        "symbol": "src/cryptography/hashes/fcs/FCSTest.java::FCSTest",
+        "runner": "junit",
+        "tests": 1
+      },
+      {
+        "module": "Cryptography",
+        "at": "src/cryptography/hashes/has/HASTest.java:9",
+        "symbol": "src/cryptography/hashes/has/HASTest.java::HASTest",
+        "runner": "junit",
+        "tests": 1
+      },
+      {
+        "module": "Cryptography",
+        "at": "src/cryptography/hashes/keccak/KeccakTest.java:9",
+        "symbol": "src/cryptography/hashes/keccak/KeccakTest.java::KeccakTest",
+        "runner": "junit",
+        "tests": 1
+      },
+      {
+        "module": "Cryptography",
+        "at": "src/cryptography/hashes/kupyna/KupynaTest.java:10",
+        "symbol": "src/cryptography/hashes/kupyna/KupynaTest.java::KupynaTest",
+        "runner": "junit",
+        "tests": 1
+      },
+      {
+        "module": "Cryptography",
+        "at": "src/cryptography/hashes/md/MDTest.java:9",
+        "symbol": "src/cryptography/hashes/md/MDTest.java::MDTest",
+        "runner": "junit",
+        "tests": 1
+      },
+      {
+        "module": "Cryptography",
+        "at": "src/cryptography/hashes/pbkdf2/PBKDF2Test.java:14",
+        "symbol": "src/cryptography/hashes/pbkdf2/PBKDF2Test.java::PBKDF2Test",
+        "runner": "junit",
+        "tests": 1
+      },
+      {
+        "module": "Cryptography",
+        "at": "src/cryptography/hashes/ripemd/RIPEMDTest.java:9",
+        "symbol": "src/cryptography/hashes/ripemd/RIPEMDTest.java::RIPEMDTest",
+        "runner": "junit",
+        "tests": 1
+      },
+      {
+        "module": "Cryptography",
+        "at": "src/cryptography/hashes/sha/SHATest.java:9",
+        "symbol": "src/cryptography/hashes/sha/SHATest.java::SHATest",
+        "runner": "junit",
+        "tests": 1
+      },
+      {
+        "module": "Cryptography",
+        "at": "src/cryptography/hashes/sha2/SHA2Test.java:9",
+        "symbol": "src/cryptography/hashes/sha2/SHA2Test.java::SHA2Test",
+        "runner": "junit",
+        "tests": 1
+      },
+      {
+        "module": "Cryptography",
+        "at": "src/cryptography/hashes/sha3/SHA3Test.java:9",
+        "symbol": "src/cryptography/hashes/sha3/SHA3Test.java::SHA3Test",
+        "runner": "junit",
+        "tests": 1
+      },
+      {
+        "module": "Cryptography",
+        "at": "src/cryptography/hashes/skein/SkeinTest.java:9",
+        "symbol": "src/cryptography/hashes/skein/SkeinTest.java::SkeinTest",
+        "runner": "junit",
+        "tests": 1
+      },
+      {
+        "module": "Cryptography",
+        "at": "src/cryptography/hashes/sm3/SM3Test.java:9",
+        "symbol": "src/cryptography/hashes/sm3/SM3Test.java::SM3Test",
+        "runner": "junit",
+        "tests": 1
+      },
+      {
+        "module": "Cryptography",
+        "at": "src/cryptography/hashes/sum/SUMTest.java:9",
+        "symbol": "src/cryptography/hashes/sum/SUMTest.java::SUMTest",
+        "runner": "junit",
+        "tests": 1
+      },
+      {
+        "module": "Cryptography",
+        "at": "src/cryptography/hashes/tiger/TigerTest.java:9",
+        "symbol": "src/cryptography/hashes/tiger/TigerTest.java::TigerTest",
+        "runner": "junit",
+        "tests": 1
+      },
+      {
+        "module": "Cryptography",
+        "at": "src/cryptography/hashes/whirlpool/WhirlpoolTest.java:9",
+        "symbol": "src/cryptography/hashes/whirlpool/WhirlpoolTest.java::WhirlpoolTest",
+        "runner": "junit",
+        "tests": 1
+      },
+      {
+        "module": "Cryptography",
+        "at": "src/cryptography/hashes/xor/XorTest.java:9",
+        "symbol": "src/cryptography/hashes/xor/XorTest.java::XorTest",
+        "runner": "junit",
+        "tests": 1
+      },
+      {
+        "module": "Cryptography",
+        "at": "src/cryptography/padding/pad/PadTest.java:9",
+        "symbol": "src/cryptography/padding/pad/PadTest.java::PadTest",
+        "runner": "junit",
+        "tests": 1
+      },
+      {
+        "module": "Cryptography",
+        "at": "src/cryptography/random/dummy/DummyTest.java:10",
+        "symbol": "src/cryptography/random/dummy/DummyTest.java::DummyTest",
+        "runner": "junit",
+        "tests": 1
+      },
+      {
+        "module": "Cryptography",
+        "at": "src/cryptography/random/secureRandom/SecureRandomTest.java:13",
+        "symbol": "src/cryptography/random/secureRandom/SecureRandomTest.java::SecureRandomTest",
+        "runner": "junit",
+        "tests": 1
+      },
+      {
+        "module": "Cryptography",
+        "at": "src/cryptography/signatures/jwt/JWTTest.java:16",
+        "symbol": "src/cryptography/signatures/jwt/JWTTest.java::JWTTest",
+        "runner": "junit",
+        "tests": 1
+      }
+    ],
+    "workflow": [
+      {
+        "module": "Cryptography",
+        "at": ".github/workflows/Tests.yml:1",
+        "name": "Tests",
+        "triggers": [
+          "push"
+        ],
+        "what": "GitHub Actions build and JUnit test workflow executing ant -noinput -buildfile build.xml on ubuntu-latest with AdoptOpenJDK 11"
+      }
+    ]
+  },
+  "routes": [],
+  "external_calls": [
+    {
+      "caller": ".github/workflows/Tests.yml:10",
+      "to": "github",
+      "what": "checks out repository sources via actions/checkout@v4.0.0"
+    },
+    {
+      "caller": ".github/workflows/Tests.yml:12",
+      "to": "github.actions",
+      "what": "installs AdoptOpenJDK 11 on the GitHub Actions runner via actions/setup-java@v3.12.0"
+    }
+  ],
+  "stores": {
+    "filesystem/compiled-classes": {
+      "node_type": "filesystem",
+      "kind": "Compiled Java bytecode (.class) and copied non-.java resources (including IPM.js) written into bin/ by Ant init and build-project targets and deleted by clean",
+      "declared_in": [
+        "build.xml:13",
+        "build.xml:30",
+        "build.xml:46",
+        ".classpath:21",
+        ".gitignore:4"
+      ],
+      "writes": [
+        "build.xml:30",
+        "build.xml:31",
+        "build.xml:46"
+      ],
+      "reads": [
+        "build.xml:13",
+        "build.xml:95",
+        "build.xml:101",
+        "build.xml:110",
+        "build.xml:115"
+      ]
+    },
+    "filesystem/junit-reports": {
+      "node_type": "filesystem",
+      "kind": "JUnit XML test reports (TEST-*.xml) emitted by Ant Cryptography and JunitTestSuite targets and HTML frames reports rendered by junitreport into junit/",
+      "declared_in": [
+        "build.xml:4",
+        "build.xml:54",
+        "build.xml:105",
+        "build.xml:119",
+        ".gitignore:14"
+      ],
+      "writes": [
+        "build.xml:56",
+        "build.xml:107",
+        "build.xml:123"
+      ],
+      "reads": [
+        "build.xml:120"
+      ]
+    }
+  },
+  "config": [
+    {
+      "key": "env",
+      "kind": "Ant environment property prefix",
+      "declared_in": [
+        "build.xml:3"
+      ],
+      "reads": [],
+      "note": "Loads OS environment variables into Ant properties under prefix env., though no ${env.*} property is referenced in build.xml."
+    },
+    {
+      "key": "junit.output.dir",
+      "kind": "Ant build property",
+      "value": "junit",
+      "declared_in": [
+        "build.xml:4"
+      ],
+      "reads": [
+        "build.xml:54",
+        "build.xml:56",
+        "build.xml:105",
+        "build.xml:107",
+        "build.xml:119",
+        "build.xml:120",
+        "build.xml:123"
+      ]
+    },
+    {
+      "key": "debuglevel",
+      "kind": "Ant javac debuglevel property",
+      "value": "source,lines,vars",
+      "declared_in": [
+        "build.xml:5"
+      ],
+      "reads": [
+        "build.xml:46"
+      ]
+    },
+    {
+      "key": "target",
+      "kind": "Ant javac target bytecode level",
+      "value": "1.8",
+      "declared_in": [
+        "build.xml:6"
+      ],
+      "reads": [
+        "build.xml:46"
+      ]
+    },
+    {
+      "key": "source",
+      "kind": "Ant javac source language level",
+      "value": "1.8",
+      "declared_in": [
+        "build.xml:7"
+      ],
+      "reads": [
+        "build.xml:46"
+      ]
+    },
+    {
+      "key": "crypto.policy",
+      "kind": "JVM java.security.Security property",
+      "value": "unlimited",
+      "declared_in": [
+        "src/cryptography/Ciphers.java:45",
+        "src/cryptography/Hashes.java:32",
+        "src/cryptography/TestRunner.java:16",
+        "README.md:258"
+      ],
+      "reads": []
+    },
+    {
+      "key": "line.separator",
+      "kind": "JVM system property",
+      "declared_in": [
+        "src/cryptography/encoding/pem/PEM.java:11"
+      ],
+      "reads": [
+        "src/cryptography/encoding/pem/PEM.java:11"
+      ]
+    },
+    {
+      "key": ".editorconfig",
+      "kind": "Editor formatting configuration (LF, final newline, tab width 4)",
+      "declared_in": [
+        ".editorconfig:7"
+      ],
+      "reads": []
+    }
+  ],
+  "gaps": [
+    {
+      "class": "empty_stub_mains",
+      "what": "54 individual algorithm classes under src/cryptography/{ciphers,converters,encoding,hashes,other,random} declare empty `public static void main(String[] args) {}` stubs that are omitted from entry_points.main; only the 10 non-empty Java main() entry points plus src/cryptography/other/hmac/IPM.js are listed."
+    },
+    {
+      "class": "grouped_public_api",
+      "what": "entry_points.public_api highlights 34 key shared, cross-referenced, and library-backed classes rather than enumerating all 86 individual algorithm and helper classes across ciphers, converters, encoding, hashes, padding, random, certificates, signatures, and other."
+    },
+    {
+      "class": "no_lockfile",
+      "what": "All 15 third-party JARs are committed directly under jar/ and referenced by path in build.xml:12-28 and .classpath:5-19 with no Maven/Ivy lockfile or repository resolution; build.xml:9-10 also retains stale Eclipse p2 plugin paths (../../.p2/pool/plugins/...)."
+    },
+    {
+      "class": "conflicting_java_versions",
+      "what": ".classpath:20 declares JavaSE-1.7, build.xml:6-7 sets javac source=1.8 and target=1.8 (required by java.time in X509.java and java.util.Base64 in PEM.java/PEMToKey.java), and .github/workflows/Tests.yml:14 provisions AdoptOpenJDK 11."
+    },
+    {
+      "class": "untested_packages_and_scripts",
+      "what": "JunitTestSuite.java:83,167 notes that cryptography.certificates (X509.java) and cryptography.other (EatonHMAC.java, IPM.js) have no JUnit test cases (PEMToKey is exercised indirectly via PEMTest and JWTTest), and LC4Test.java:77 comments out one @Test method (EncryptLS47Message)."
+    },
+    {
+      "class": "unreferenced_assets",
+      "what": "dict/dictionary (26 domain terms) and img/*.png are not read by any Java or JavaScript source file; bcpg-jdk15on-1.58.0.0.jar and bcpkix-jdk15on-1.58.0.0.jar are on the classpath without direct references in src/."
+    }
+  ]
+}

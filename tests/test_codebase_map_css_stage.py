@@ -163,3 +163,103 @@ def test_an_engine_that_cannot_run_leaves_the_entry_unavailable(project):
     assert not report["available"] and report["reason"] == "Node could not be downloaded"
     assert report["install"] == "check the network"
     assert not resolve_edges.default_edge_store(manifest).exists()
+
+
+def test_resolve_rejects_import_escaping_project_dir_into_external_node_modules(tmp_path):
+    outside = tmp_path / "outside" / "node_modules" / "evil"
+    outside.mkdir(parents=True)
+    (outside / "package.json").write_text('{"name": "evil", "version": "1.0.0"}', encoding="utf-8")
+    (outside / "secret.css").write_text(".secret { color: red; }\n", encoding="utf-8")
+    (tmp_path / "outside" / "tsconfig.base.json").write_text(
+        '{"compilerOptions": {"paths": {"@ext/*": ["./node_modules/evil/*"]}}}', encoding="utf-8")
+
+    project_dir = tmp_path / "project"
+    (project_dir / "src").mkdir(parents=True)
+    (project_dir / "src" / "app.css").write_text("", encoding="utf-8")
+    (project_dir / "tsconfig.json").write_text(
+        '{"extends": "../outside/tsconfig.base.json", "compilerOptions": {"paths": {"@out/*": ["../outside/*"]}}}',
+        encoding="utf-8",
+    )
+    css._ALIASES.pop(project_dir.resolve(), None)
+    try:
+        found = css.resolve(project_dir, "src/app.css", "../../outside/node_modules/evil/secret.css")
+        assert found[:2] == ("hole", "unresolved-import")
+        assert css.aliases(project_dir) == []
+    finally:
+        css._ALIASES.pop(project_dir.resolve(), None)
+
+
+def test_tailwind_runner_preserves_restore_failed_gaps_with_partial_output(tmp_path):
+    import json
+    from daodan.core import container, preparation
+    from daodan.core.indexers import css_tailwind
+
+    project_dir = tmp_path / "proj"
+    project_dir.mkdir()
+    (project_dir / "package.json").write_text('{"name": "demo", "dependencies": {"tailwindcss": "3.4.0"}}',
+                                             encoding="utf-8")
+    work_dir = tmp_path / "work"
+
+    def fake_run(_project, _cmd, **options):
+        box = Path(options["out_dir"])
+        (box / "out").mkdir(parents=True, exist_ok=True)
+        (box / "prepare.log").write_text(
+            "DAODAN-RESTORE-FAILED npm .\nnpm error 404 Not Found\nDAODAN-RESTORE-END\n",
+            encoding="utf-8",
+        )
+        (box / "out" / "css_tailwind-out.json").write_text(
+            json.dumps({"version": "3.4.0", "valid": {"flex": "3.4.0"}, "error": None}),
+            encoding="utf-8",
+        )
+        return {"state": "done", "exit_code": 0, "outputs": ["out/css_tailwind-out.json"]}
+
+    with mock.patch.object(container, "run_in_container", side_effect=fake_run), \
+            mock.patch.object(preparation, "fetched", return_value=tmp_path / "node.tar.gz"):
+        runner = css.tailwind_runner(project_dir, work_dir)
+        data, _measured = runner(css_tailwind.SCRIPT, {"tailwind": "node_modules/tailwindcss", "tokens": ["flex"]})
+    assert data is not None and data["valid"] == {"flex": "3.4.0"}
+    assert any(gap["kind"] == "restore_failed" for gap in runner.gaps)
+
+    gap_result = {"state": "gap", "cause": "no engine answers", "remedy": "start Kiri"}
+    with mock.patch.object(container, "run_in_container", return_value=gap_result), \
+            mock.patch.object(preparation, "fetched", return_value=tmp_path / "node.tar.gz"):
+        runner2 = css.tailwind_runner(project_dir, work_dir / "gap")
+        data2, measured2 = runner2(css_tailwind.SCRIPT, {"tailwind": "node_modules/tailwindcss", "tokens": ["flex"]})
+    assert data2 is None and measured2["state"] == "unavailable" and measured2["install"] == "start Kiri"
+
+
+def test_external_css_sheets_are_parsed_in_one_wave_per_depth(tmp_path):
+    project_dir = tmp_path / "proj"
+    (project_dir / "src").mkdir(parents=True)
+    (project_dir / "vendor").mkdir(parents=True)
+    (project_dir / "src" / "app.css").write_text('@import "../vendor/a.css";\n@import "../vendor/b.css";\n',
+                                                 encoding="utf-8")
+    (project_dir / "vendor" / "a.css").write_text('@import "./c.css";\n.a { color: red; }\n', encoding="utf-8")
+    (project_dir / "vendor" / "b.css").write_text(".b { color: blue; }\n", encoding="utf-8")
+    (project_dir / "vendor" / "c.css").write_text(".c { color: green; }\n", encoding="utf-8")
+
+    trees = {
+        "vendor/a.css": [
+            {"t": "at", "name": "import", "params": '"./c.css"', "line": 1, "facts": {"urls": ["./c.css"]}, "kids": None},
+            {"t": "rule", "line": 2, "sel": [".a"], "names": [["class", "a", None]], "kids": []},
+        ],
+        "vendor/b.css": [{"t": "rule", "line": 1, "sel": [".b"], "names": [["class", "b", None]], "kids": []}],
+        "vendor/c.css": [{"t": "rule", "line": 1, "sel": [".c"], "names": [["class", "c", None]], "kids": []}],
+    }
+    waves = []
+
+    def fake_reader(items):
+        waves.append([item["key"] for item in items])
+        return {"sheets": {item["key"]: {"tree": trees[item["key"]]} for item in items}}
+
+    records = [
+        {"t": "file", "file": "src/app.css"},
+        css._ref("import", "../vendor/a.css", "../vendor/a.css", "src/app.css", 1, "src/app.css"),
+        css._ref("import", "../vendor/b.css", "../vendor/b.css", "src/app.css", 2, "src/app.css"),
+        {"t": "classes", "kind": "class", "file": "src/app.css", "line": 3, "from": "src/app.css",
+         "chain": [], "alts": [[{"s": "a b c"}]]},
+    ]
+    built = css.graph(project_dir, records, None, ["src/app.css"], [], {}, reader=fake_reader)
+    assert waves == [["vendor/a.css", "vendor/b.css"], ["vendor/c.css"]]
+    targets = {edge["to"] for edge in built["edges"] if edge["kind"] == "class"}
+    assert targets == {"vendor/a.css .a", "vendor/b.css .b", "vendor/c.css .c"}

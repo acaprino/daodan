@@ -36,8 +36,8 @@
     {"path": "po/", "why": "submodule"}
   ],
   "units": [
-    {"name": "Dialect", "kind": "python-project", "root": ".", "manifest": "pyproject.toml", "source_roots": ["dialect"], "depends_on": [],
-     "config": {"entry_files": ["dialect/dialect.in", "dialect/main.py", "dialect/search_provider/search_provider.in"], "packages": ["dialect"]}},
+    {"name": "Dialect", "kind": "python-project", "root": ".", "manifest": "pyproject.toml", "source_roots": [], "depends_on": [],
+     "config": {}},
     {"name": "dialect", "kind": "meson-target", "root": ".", "manifest": "meson.build", "source_roots": ["dialect", "data"], "depends_on": [],
      "config": {"entry_files": ["dialect/dialect.in", "dialect/search_provider/search_provider.in"], "build_tags": ["profile=development"]}}
   ],
@@ -62,8 +62,10 @@
     {"unit": "dialect", "name": "libsoup-3.0", "declared": null, "resolved": null, "scope": "runtime", "declared_in": "meson.build#L62"},
     {"unit": "dialect", "name": "libspelling-1", "declared": null, "resolved": null, "scope": "runtime", "declared_in": "meson.build#L63"},
     {"unit": "dialect", "name": "pygobject-3.0", "declared": ">= 3.51", "resolved": null, "scope": "runtime", "declared_in": "meson.build#L64"},
-    {"unit": "Dialect", "name": "Secret (libsecret GI namespace)", "declared": "1", "resolved": null, "scope": "runtime", "declared_in": "dialect/main.py#L19"},
-    {"unit": "Dialect", "name": "GtkSource (GtkSourceView GI namespace)", "declared": "5", "resolved": null, "scope": "runtime", "declared_in": "dialect/main.py#L22"},
+    {"unit": "dialect", "name": "Secret (libsecret GI namespace)", "declared": "1", "resolved": null, "scope": "runtime", "declared_in": "dialect/main.py#L19"},
+    {"unit": "dialect", "name": "GtkSource (GtkSourceView GI namespace)", "declared": "5", "resolved": null, "scope": "runtime", "declared_in": "dialect/main.py#L22"},
+    {"unit": "dialect", "name": "beautifulsoup4", "declared": "4.14.3", "resolved": "4.14.3", "scope": "runtime", "declared_in": "build-aux/flatpak/pypi-dependencies.json#L15"},
+    {"unit": "dialect", "name": "gtts", "declared": "2.5.4", "resolved": "2.5.4", "scope": "runtime", "declared_in": "build-aux/flatpak/pypi-dependencies.json#L54"},
     {"unit": "dialect", "name": "blueprint-compiler", "declared": "v0.16.0", "resolved": null, "scope": "build", "declared_in": "subprojects/blueprint-compiler.wrap#L4"},
     {"unit": "dialect", "name": "https://github.com/dialect-app/po", "declared": null, "resolved": "366f2ad81ddfc5af1f75075436a3da6cadf4ca08", "scope": "runtime", "declared_in": ".gitmodules#submodule.po"}
   ],
@@ -83,7 +85,13 @@
     {"name": "Kagi Translate", "kind": "saas", "evidence": "dialect/providers/modules/kagi.py#L36"},
     {"name": "LibreTranslate", "kind": "saas", "evidence": "dialect/providers/modules/libretrans.py#L29"},
     {"name": "Lingva Translate", "kind": "saas", "evidence": "dialect/providers/modules/lingva.py#L29"},
-    {"name": "Secret Service keyring", "kind": "keyring", "evidence": "dialect/providers/settings.py#L12"}
+    {"name": "Secret Service keyring", "kind": "keyring", "evidence": "dialect/providers/settings.py#L12"},
+    {"name": "GNOME Shell", "kind": "desktop-shell", "evidence": "dialect/search_provider/app.drey.Dialect.SearchProvider.ini#L1"},
+    {"name": "GitHub Actions", "kind": "ci", "evidence": ".github/workflows/CI.yml#L1"},
+    {"name": "GitHub", "kind": "vcs", "evidence": ".gitmodules#L3"},
+    {"name": "GitLab (gitlab.gnome.org)", "kind": "vcs", "evidence": "subprojects/blueprint-compiler.wrap#L3"},
+    {"name": "PyPI", "kind": "registry", "evidence": "build-aux/flatpak/pypi-dependencies.json#L15"},
+    {"name": "Docker Hub", "kind": "registry", "evidence": ".github/workflows/CI.yml#L16"}
   ],
   "needs": {"container": true, "reason": "window.ui, shortcuts.ui and widgets/*.ui come from blueprint-compiler, the GResource bundle, define.py and the dialect and search_provider scripts are configured by Meson, and the po submodule is absent: the complete app exists only after a Meson or Flatpak build."},
   "traps": [
@@ -93,7 +101,7 @@
     "The window, shortcuts and widget UI files are Blueprint (.blp) compiled to .ui at build time; preferences.ui is the only hand-written GtkBuilder file",
     "The application version disagrees: meson.build and the metainfo say 2.6.1, pyproject.toml says 2.6.0; the Meson project is named dialect, the pyproject project Dialect and the Flatpak app app.drey.Dialect (app.drey.Dialect.Devel with the development profile)",
     "blueprint-compiler is pinned twice and differently: v0.16.0 in subprojects/blueprint-compiler.wrap (jwestman repository) and tag 0.18.0 in the Flatpak manifest (GNOME repository); the Devel manifest follows branch main",
-    "The GI namespaces Secret 1 and GtkSource 5 are declared only in source by gi.require_version (dialect/main.py:19, :22), not by any Meson dependency(); they come from the GNOME Flatpak runtime",
+    "The GI namespaces Secret 1 and GtkSource 5 are declared only in source by gi.require_version (dialect/main.py:19, :22), not by any Meson dependency() (README.md:63 lists libsecret, nothing lists GtkSourceView); they come from the GNOME Flatpak runtime",
     "requirements.txt is generated by uv export and build-aux/flatpak/pypi-dependencies.json pins wheels whose versions differ from uv.lock (certifi, charset-normalizer, idna, requests, urllib3, soupsieve)",
     "Provider modules are loaded at run time with pkgutil.iter_modules over dialect/providers/modules, and the search provider is a second process activated over D-Bus",
     "The po submodule is absent but meson.build calls subdir('po') and data/meson.build reads ../po/ui"

@@ -35,6 +35,11 @@
           "tool": "composer",
           "version": "latest",
           "declared_in": "docker/php/Dockerfile"
+        },
+        {
+          "tool": "composer",
+          "version": "2.2",
+          "declared_in": ".github/workflows/upload-release-package.yml"
         }
       ],
       "technologies": [
@@ -104,7 +109,8 @@
         "javascript",
         "scss",
         "eslint",
-        "stylelint"
+        "stylelint",
+        "postcss"
       ],
       "start": null,
       "test": null,
@@ -201,12 +207,33 @@
     {
       "from": "wallabag",
       "to": "wallabag/wallabag",
-      "kind": "dependency",
+      "kind": "http",
       "at": "assets/controllers/shortcuts_controller.js:15",
-      "via": "Routing.generate of FOSJsRoutingBundle",
+      "via": "pages opened at the address given by Routing.generate of FOSJsRoutingBundle",
       "declared_in": [
         "app/config/config.yml:437",
         "templates/base.html.twig:44"
+      ]
+    },
+    {
+      "from": "wallabag/wallabag",
+      "to": "wallabag",
+      "kind": "build-dependency",
+      "at": "scripts/release.sh:14",
+      "via": "yarn builds web/build before the PHP application is packaged, tested or used",
+      "declared_in": [
+        "Makefile:71",
+        ".github/workflows/continuous-integration.yml:96"
+      ]
+    },
+    {
+      "from": "github.com/wallabag/wallabag/doc",
+      "to": "wallabag/wallabag",
+      "kind": "docs",
+      "at": "doc/content/admin/parameters.md:126",
+      "via": "the site documents the settings, the commands and the use of the application",
+      "declared_in": [
+        "doc/content/admin/asynchronous.md:59"
       ]
     }
   ],
@@ -230,36 +257,39 @@
       "type": "database",
       "declared_in": [
         "src/Command/InstallCommand.php:223",
-        "docker/php/Dockerfile:54"
+        "docker/php/Dockerfile:54",
+        ".github/workflows/continuous-integration.yml:27"
       ],
       "used_by": [
         "app/config/config.yml:78",
         "src/Event/Subscriber/SchemaAdapterSubscriber.php::SchemaAdapterSubscriber"
       ],
-      "note": "documented alternative"
+      "note": "documented alternative and engine of the CI matrix"
     },
     {
       "name": "MariaDB",
       "registry": "mariadb",
       "type": "database",
       "declared_in": [
-        "compose.yaml:61"
+        "doc/content/admin/parameters.md:126"
       ],
-      "used_by": [],
-      "note": "documented alternative, commented service"
+      "used_by": [
+        "app/config/config.yml:78"
+      ],
+      "note": "documented alternative, chosen by DATABASE_URL; the service of compose.yaml is commented"
     },
     {
       "name": "Postgres",
       "registry": "postgresql",
       "type": "database",
       "declared_in": [
-        "compose.yaml:49",
-        "src/Command/InstallCommand.php:224"
+        "src/Command/InstallCommand.php:224",
+        ".github/workflows/continuous-integration.yml:28"
       ],
       "used_by": [
         "app/config/config.yml:78"
       ],
-      "note": "documented alternative, commented service"
+      "note": "documented alternative and engine of the CI matrix; the service of compose.yaml is commented"
     },
     {
       "name": "Redis",
@@ -282,12 +312,14 @@
       "type": "coda",
       "declared_in": [
         "app/config/config.yml:250",
-        "compose.yaml:70"
+        ".github/workflows/continuous-integration.yml:32"
       ],
       "used_by": [
         "src/Import/AbstractImport.php::parseEntriesForProducer",
         "src/Consumer/AMQPEntryConsumer.php::execute",
-        "src/Consumer/RabbitMQConsumerTotalProxy.php::getTotalMessage"
+        "src/Consumer/RabbitMQConsumerTotalProxy.php::getTotalMessage",
+        "src/Import/BrowserImport.php",
+        "src/Import/HtmlImport.php"
       ],
       "note": "import queues, when import_with_rabbitmq is on"
     },
@@ -308,9 +340,12 @@
       "registry": "google.gmail",
       "type": "servizio o API",
       "declared_in": [
-        "composer.json:139"
+        "composer.json:139",
+        "doc/content/admin/mailer.md:10"
       ],
-      "used_by": [],
+      "used_by": [
+        "app/config/config.yml:42"
+      ],
       "note": "a transport of the mailer, chosen by MAILER_DSN"
     },
     {
@@ -322,7 +357,8 @@
         "composer.json"
       ],
       "used_by": [
-        "app/AppKernel.php:69"
+        "app/AppKernel.php:69",
+        "app/config/config_prod.yml"
       ]
     },
     {
@@ -356,7 +392,10 @@
       "used_by": [
         "src/HttpClient/WallabagClient.php::request",
         "src/Helper/DownloadImages.php::processSingleImage",
-        "src/SiteConfig/LoginFormAuthenticator.php::login"
+        "src/SiteConfig/LoginFormAuthenticator.php::login",
+        "src/Helper/ContentProxy.php",
+        "src/ExpressionLanguage/AuthenticatorProvider.php",
+        "src/Helper/EntriesExport.php"
       ],
       "note": "any site a user saves a page of"
     },
@@ -543,7 +582,9 @@
       ],
       "used_by": [
         "scripts/release.sh:12",
-        "scripts/update.sh:47"
+        "scripts/update.sh:47",
+        ".github/workflows/upload-release-package.yml:45",
+        ".github/workflows/dependabot-automerge-js.yml:22"
       ],
       "note": "development"
     },
@@ -559,7 +600,10 @@
         ".github/workflows/git.yml",
         ".github/workflows/dependabot-automerge-js.yml"
       ],
-      "used_by": [],
+      "used_by": [
+        ".github/workflows/continuous-integration.yml:24",
+        ".github/workflows/upload-release-package.yml:42"
+      ],
       "note": "development"
     },
     {
@@ -571,7 +615,8 @@
         ".github/workflows/continuous-integration.yml:126"
       ],
       "used_by": [
-        "webpack.config.js:35"
+        "webpack.config.js:35",
+        ".github/workflows/continuous-integration.yml:126"
       ],
       "note": "development"
     },
@@ -582,7 +627,9 @@
       "declared_in": [
         ".github/dependabot.yml"
       ],
-      "used_by": [],
+      "used_by": [
+        ".github/workflows/dependabot-automerge-js.yml:11"
+      ],
       "note": "development"
     },
     {
@@ -592,8 +639,40 @@
       "declared_in": [
         "doc/netlify.toml"
       ],
-      "used_by": [],
+      "used_by": [
+        "doc/netlify.toml:10"
+      ],
       "note": "documentation hosting"
+    },
+    {
+      "name": "Blackfire",
+      "registry": "blackfire",
+      "type": "servizio o API",
+      "declared_in": [
+        "docker/php/Dockerfile:71",
+        "docker/php/Dockerfile:80"
+      ],
+      "used_by": [
+        "docker/php/Dockerfile"
+      ],
+      "note": "development; the agent service of compose.yaml is commented"
+    },
+    {
+      "name": "Docker Hub",
+      "registry": "docker-hub",
+      "type": "altro",
+      "declared_in": [
+        "docker/php/Dockerfile:1",
+        "docker/php/Dockerfile:10",
+        "compose.yaml:75",
+        ".github/workflows/continuous-integration.yml:32"
+      ],
+      "used_by": [
+        "docker/php/Dockerfile",
+        "compose.yaml",
+        ".github/workflows/continuous-integration.yml"
+      ],
+      "note": "development; the image names carry no other registry"
     }
   ],
   "entry_points": {
@@ -5382,6 +5461,22 @@
       "what": "one image of the entry"
     },
     {
+      "caller": "src/ExpressionLanguage/AuthenticatorProvider.php:35",
+      "to": "Article web site",
+      "method": "GET",
+      "what": "a page the extra fields of a login form need, when the site configuration calls request_html"
+    },
+    {
+      "caller": "src/Helper/EntriesExport.php:206",
+      "to": "Article web site",
+      "what": "the preview picture, cover of the EPUB of one entry"
+    },
+    {
+      "caller": "src/Helper/EntriesExport.php:245",
+      "to": "Article web site",
+      "what": "the pictures of the content, added to the EPUB by PHPePub"
+    },
+    {
       "caller": "src/Mailer/AuthCodeMailer.php:61",
       "to": "SMTP server",
       "what": "the sign-in code"
@@ -5437,7 +5532,7 @@
       "what": "publish of one bookmark of an HTML file (Redis when that producer is set)"
     },
     {
-      "caller": "src/Consumer/RabbitMQConsumerTotalProxy.php:87",
+      "caller": "src/Consumer/RabbitMQConsumerTotalProxy.php:85",
       "to": "RabbitMQ",
       "what": "basic_get, to count the messages"
     },
@@ -5480,6 +5575,33 @@
       "caller": "webpack.config.js:35",
       "to": "Codecov",
       "what": "bundle analysis, when the upload token is set"
+    },
+    {
+      "caller": ".github/workflows/continuous-integration.yml:126",
+      "to": "Codecov",
+      "what": "upload of coverage and test results, repeated for each suite and job"
+    },
+    {
+      "caller": ".github/workflows/upload-release-package.yml:45",
+      "to": "GitHub",
+      "what": "upload of the package to the release"
+    },
+    {
+      "caller": ".github/workflows/dependabot-automerge-js.yml:22",
+      "to": "GitHub",
+      "what": "automatic merge of an approved pull request of Dependabot"
+    },
+    {
+      "caller": "docker/php/Dockerfile:71",
+      "to": "Blackfire",
+      "method": "GET",
+      "what": "download of the PHP probe while the development image is built"
+    },
+    {
+      "caller": "docker/php/Dockerfile:80",
+      "to": "Blackfire",
+      "method": "GET",
+      "what": "download of the command line while the development image is built"
     }
   ],
   "stores": {
@@ -5536,7 +5658,9 @@
         "src/Controller/OpdsController.php::shelfAction",
         "src/Controller/Api/EntryRestController.php::getEntriesAction",
         "src/Controller/Api/SearchRestController.php::getSearchAction",
-        "src/Twig/WallabagExtension.php::countEntries"
+        "src/Twig/WallabagExtension.php::countEntries",
+        "src/Controller/EntryController.php:117",
+        "src/Command/Import/UrlCommand.php:79"
       ]
     },
     "database/entry_tag": {
@@ -5939,6 +6063,30 @@
         "src/Controller/EntryController.php::deleteEntryAction"
       ]
     },
+    "files/var/logs": {
+      "node_type": "filesystem",
+      "kind": "log file of the environment",
+      "declared_in": [
+        "app/AppKernel.php:99",
+        "app/config/config_prod.yml:18"
+      ],
+      "writes": [
+        "src/Event/Listener/AuthenticationFailureListener.php::onAuthenticationFailure",
+        "src/Consumer/AbstractConsumer.php::handleMessage"
+      ],
+      "reads": []
+    },
+    "files/var/cache": {
+      "node_type": "filesystem",
+      "kind": "compiled container, templates and settings of the environment",
+      "declared_in": [
+        "app/AppKernel.php:94"
+      ],
+      "writes": [
+        "scripts/update.sh:46"
+      ],
+      "reads": []
+    },
     "files/export": {
       "node_type": "filesystem",
       "kind": "JSON file of the export command",
@@ -6291,6 +6439,62 @@
       ]
     },
     {
+      "key": "PHP_MEMORY_LIMIT",
+      "declared_in": [
+        "docker/php/config/wallabag-php.ini:1"
+      ],
+      "reads": [
+        "docker/php/config/wallabag-php.ini:1"
+      ],
+      "note": "written in the php.ini of the development image by envsubst (docker/php/entrypoint.sh:3), with its default"
+    },
+    {
+      "key": "PHP_MAX_EXECUTION_TIME",
+      "declared_in": [
+        "docker/php/config/wallabag-php.ini:3"
+      ],
+      "reads": [
+        "docker/php/config/wallabag-php.ini:3"
+      ]
+    },
+    {
+      "key": "PHP_TIMEZONE",
+      "declared_in": [
+        "docker/php/config/wallabag-php.ini:5"
+      ],
+      "reads": [
+        "docker/php/config/wallabag-php.ini:5"
+      ]
+    },
+    {
+      "key": "PHP_SESSION_HANDLER",
+      "declared_in": [
+        "docker/php/config/wallabag-php.ini:7",
+        "docker/php/env.example:4"
+      ],
+      "reads": [
+        "docker/php/config/wallabag-php.ini:7"
+      ]
+    },
+    {
+      "key": "PHP_SESSION_SAVE_PATH",
+      "declared_in": [
+        "docker/php/config/wallabag-php.ini:8",
+        "docker/php/env.example:3"
+      ],
+      "reads": [
+        "docker/php/config/wallabag-php.ini:8"
+      ]
+    },
+    {
+      "key": "TRUSTED_PROXIES",
+      "declared_in": [
+        "docker/php/env.example:5"
+      ],
+      "reads": [],
+      "note": "only the example of the container environment names it: no file of the project reads it"
+    },
+    {
       "key": "app/config/parameters.yml",
       "kind": "optional legacy file, deprecated",
       "declared_in": [
@@ -6309,6 +6513,86 @@
       ],
       "reads": [
         "src/Command/InstallCommand.php::setupConfig"
+      ]
+    },
+    {
+      "key": "WALLABAG_SYMFONY_DEPRECATIONS_HELPER_BASE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/continuous-integration.yml:14"
+      ],
+      "reads": [
+        ".github/workflows/continuous-integration.yml:103"
+      ]
+    },
+    {
+      "key": "DEPLOY_PRIME_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        "doc/netlify.toml:13"
+      ],
+      "reads": [
+        "doc/netlify.toml:13"
+      ]
+    },
+    {
+      "key": "CACHED_COMMIT_REF",
+      "kind": "environment variable",
+      "declared_in": [
+        "doc/netlify.toml:2"
+      ],
+      "reads": [
+        "doc/netlify.toml:2"
+      ]
+    },
+    {
+      "key": "COMMIT_REF",
+      "kind": "environment variable",
+      "declared_in": [
+        "doc/netlify.toml:2"
+      ],
+      "reads": [
+        "doc/netlify.toml:2"
+      ]
+    },
+    {
+      "key": "ENVSUBST_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        "docker/php/Dockerfile:3"
+      ],
+      "reads": [
+        "docker/php/Dockerfile:8"
+      ]
+    },
+    {
+      "key": "NODE_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        "docker/php/Dockerfile:13"
+      ],
+      "reads": [
+        "docker/php/Dockerfile:23"
+      ]
+    },
+    {
+      "key": "USER_UID",
+      "kind": "environment variable",
+      "declared_in": [
+        "docker/php/Dockerfile:105"
+      ],
+      "reads": [
+        "docker/php/Dockerfile:109"
+      ]
+    },
+    {
+      "key": "PR_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/dependabot-automerge-js.yml:24"
+      ],
+      "reads": [
+        ".github/workflows/dependabot-automerge-js.yml:21"
       ]
     }
   ],
@@ -6350,7 +6634,7 @@
       "class": "not_enumerated"
     },
     {
-      "what": "the REST API has no caller in the project: its clients are other repositories; the development tooling bar (_wdt, _profiler, _error of app/config/routing_dev.yml) is left out",
+      "what": "Production REST clients are outside this map. The functional tests include internal callers such as tests/functional/Controller/Api/EntryRestControllerTest.php:24 for /api/entries. The development toolbar routes in app/config/routing_dev.yml are also omitted.",
       "class": "callers_outside"
     },
     {
@@ -6370,15 +6654,11 @@
       "class": "stale_file"
     },
     {
-      "what": "LoginFormAuthenticator.getExtraFields and the request_html function of AuthenticatorProvider are not called by any code found: login posts only the name and the password",
-      "class": "unreached_code"
-    },
-    {
       "what": "the search and new-entry forms are controllers rendered inside the layout (render(controller(...))): they are listed as fragments, not as routes called",
       "class": "fragment"
     },
     {
-      "what": ".composer-auth.json is a file of credentials by its name: it was not opened, and no file of the project names it",
+      "what": ".composer-auth.json holds one GitHub entry for Composer (key github-oauth, github.com); no script, workflow or document of the project names the file, so who uses it, and whether its credential is still valid, is not known",
       "class": "file_of_secrets"
     }
   ]

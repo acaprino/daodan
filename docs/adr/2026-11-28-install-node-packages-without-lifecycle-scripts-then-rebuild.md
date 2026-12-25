@@ -26,14 +26,14 @@ and the scripts ran as one step.
 - pnpm gets `--config.strict-dep-builds=false` on the install and on the rebuild. pnpm 11 and later fail an install
   whose dependency builds were skipped, and here the skip is intended.
 - A script that fails is a `generation_failed` gap (`preparation.generation_gaps`). Bun has no rebuild, so its
-  packages' scripts do not run, and the gap `lifecycle_scripts_not_run` says so. On 29 November 2026 it was decided,
-  on delegation, that Bun's scripts stay off like the other managers'.
+  packages' scripts do not run, and the gap `lifecycle_scripts_not_run` says so. Bun's scripts stay off like the
+  other managers' (decided on delegation).
 
 ## Alternatives considered
 
-- Install with the scripts, in one step: replaced on 2026-11-28.
-- The same rebuild with `--network none`: this was the first form on 2026-11-28. It was replaced the same day,
-  when every phase went behind the proxy ([Approve every other host in the App, holding the connection, or for one analysis by an explicit command-line flag](2026-12-12-approve-other-hosts-in-the-app-holding-the-connection-or-for-one-analysis-by-a-flag.md)).
+- Install with the scripts, in one step: rejected. The scripts are code of the project and of its dependencies, and
+  run in a phase of their own.
+- The same rebuild with `--network none`: rejected. Every phase runs behind the proxy ([Scope host decisions and waiting to one analysis](2026-12-22-scope-host-decisions-and-waiting-to-one-analysis.md)).
 - Skip the scripts altogether: not chosen. The files they generate are what the compiler reads, as in a CI's install.
 
 ## Consequences
@@ -52,5 +52,5 @@ and the scripts ran as one step.
 ## Related
 
 - [Run the analysed project's code only in Daodan's container](2026-12-11-run-project-code-only-in-daodans-container.md)
-- [Approve every other host in the App, holding the connection, or for one analysis by an explicit command-line flag](2026-12-12-approve-other-hosts-in-the-app-holding-the-connection-or-for-one-analysis-by-a-flag.md)
+- [Scope host decisions and waiting to one analysis](2026-12-22-scope-host-decisions-and-waiting-to-one-analysis.md)
 - [Resolve calls through one evidence model over SCIP indexes from the official compilers](2026-11-27-resolve-calls-through-one-evidence-model-over-scip-indexes.md)

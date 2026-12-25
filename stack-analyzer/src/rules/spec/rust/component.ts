@@ -5,6 +5,7 @@ import { parse as parseToml } from 'smol-toml';
 import { l } from '../../../common/log.js';
 import { Payload } from '../../../payload/index.js';
 import { detectLicense } from '../licenses/index.js';
+import { sourceText } from '../manifestTokens.js';
 import { insideProject, isRecord } from '../packageManifest.js';
 import { tomlKeyLines } from '../tomlSites.js';
 
@@ -84,6 +85,27 @@ async function sharedTable(
   } catch {
     // A malformed parent does not identify an inherited package.
     return {};
+  }
+}
+
+// Cargo records the canonical source even when the transport is sparse. A mirror, download
+// URL or the mere presence of Cargo.toml does not establish a registry declaration.
+function usesCratesIo(text: string): boolean {
+  try {
+    const lock = parseToml(text);
+    return (
+      Array.isArray(lock.package) &&
+      lock.package.some(
+        (pkg: unknown) =>
+          isRecord(pkg) &&
+          typeof pkg.name === 'string' &&
+          typeof pkg.version === 'string' &&
+          (pkg.source === 'registry+https://github.com/rust-lang/crates.io-index' ||
+            pkg.source === 'sparse+https://index.crates.io/')
+      )
+    );
+  } catch {
+    return false;
   }
 }
 
@@ -204,6 +226,16 @@ export const detectRustComponent: ComponentMatcher = async (files, provider) => 
       reason: ['matched file: Cargo.toml'],
       evidence: [{ kind: 'file', value: file.name, path: file.fp }],
     });
+    const lock = files.find((item) => item.type === 'file' && item.name === 'Cargo.lock');
+    if (lock) {
+      const text = await sourceText(provider, lock.fp);
+      if (text && usesCratesIo(text)) {
+        pl.addTech('crates-io', {
+          reason: ['crates.io source in Cargo.lock'],
+          evidence: [{ kind: 'file', value: 'crates.io', path: lock.fp }],
+        });
+      }
+    }
     pl.dependencies = dependencies;
 
     if (typeof json.package?.license === 'string') {

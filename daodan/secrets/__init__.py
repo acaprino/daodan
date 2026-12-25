@@ -41,7 +41,6 @@ import fnmatch
 import http.client
 import json
 from pathlib import Path, PurePosixPath
-import shlex
 import sys
 from typing import TextIO
 
@@ -163,12 +162,6 @@ def filter_env_paths(paths: Iterable[str]) -> list[tuple[str, bool]]:
     return out
 
 
-def find_env_shell(root: str) -> str:
-    """The POSIX `find` command that lists environment files under `root`, for a container's shell."""
-    names = " -o ".join(f"-iname {shlex.quote(pattern)}" for pattern in ENV_PATTERNS)
-    return f"find {shlex.quote(root)} -type f \\( {names} \\)"
-
-
 def check() -> list[str]:
     """Validate the catalogue and core classification invariants; returns problem lines (empty when healthy)."""
     problems: list[str] = []
@@ -274,7 +267,6 @@ __all__ = [
     "check",
     "classify",
     "filter_env_paths",
-    "find_env_shell",
     "is_env_example",
     "is_env_file",
     "main",

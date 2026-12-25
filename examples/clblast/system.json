@@ -1,0 +1,1176 @@
+{
+  "case": "clblast",
+  "root": "clblast-e040b54e-git",
+  "scope": "sistema",
+  "commit": "e040b54eb94db94d22131658d96ccbe0711ec5aa",
+  "made": "2026-12-25",
+  "nodes": [
+    {
+      "name": "CLBlast",
+      "type": "altro",
+      "members": ["."],
+      "what": "Tuned OpenCL and CUDA C++11 BLAS library with C/C++/Netlib/CUDA/Python APIs, in-memory kernel caches, compiled-in tuning database, CLI and API auto-tuners, correctness tests, performance clients, database and benchmarking scripts, CMake/vcpkg build definitions, and CI workflows.",
+      "proof": [
+        {"at": "README.md:2", "has": "CLBlast: The tuned OpenCL BLAS library"},
+        {"at": "CMakeLists.txt:22", "has": "project(\"clblast\" C CXX)"}
+      ]
+    },
+    {
+      "name": "Core BLAS library",
+      "type": "funzionalità",
+      "inside": "CLBlast",
+      "members": [
+        "include",
+        "src/clblast.cpp",
+        "src/clblast_c.cpp",
+        "src/clblast_cuda.cpp",
+        "src/clblast_netlib_c.cpp",
+        "src/api_common.cpp",
+        "src/routine.hpp",
+        "src/routine.cpp",
+        "src/routines",
+        "src/kernels",
+        "src/kernel_preprocessor.hpp",
+        "src/kernel_preprocessor.cpp",
+        "src/utilities",
+        "src/clpp11.hpp",
+        "src/cupp11.hpp",
+        "src/cxpp11_common.hpp"
+      ],
+      "what": "Core C++11 BLAS library (libclblast) implementing Level-1, Level-2, Level-3, batched, and Level-X routines, OpenCL/CUDA kernel compilation, preprocessing, and public API entry points.",
+      "proof": [
+        {"at": "CMakeLists.txt:330", "has": "add_library(clblast SHARED ${SOURCES} ${HEADERS})"},
+        {"at": "include/clblast.h:53", "has": "namespace clblast {"}
+      ]
+    },
+    {
+      "name": "Public API facades",
+      "type": "funzionalità",
+      "inside": "Core BLAS library",
+      "members": [
+        "include/clblast.h",
+        "include/clblast_c.h",
+        "include/clblast_cuda.h",
+        "include/clblast_netlib_c.h",
+        "include/clblast_half.h",
+        "src/clblast.cpp",
+        "src/clblast_c.cpp",
+        "src/clblast_cuda.cpp",
+        "src/clblast_netlib_c.cpp",
+        "src/api_common.cpp"
+      ],
+      "what": "Public OpenCL C++ (clblast.h), OpenCL C (clblast_c.h), CUDA C++ (clblast_cuda.h), Netlib CBLAS host-buffer C (clblast_netlib_c.h), FP16 conversion (clblast_half.h), and cache/parameter control APIs.",
+      "proof": [
+        {"at": "src/clblast.cpp:1067", "has": "StatusCode Gemm("},
+        {"at": "src/clblast_c.cpp:1800", "has": "CLBlastStatusCode CLBlastSgemm("},
+        {"at": "src/clblast_netlib_c.cpp:2718", "has": "void cblas_sgemm("},
+        {"at": "src/api_common.cpp:25", "has": "StatusCode ClearCache()"}
+      ]
+    },
+    {
+      "name": "BLAS routines and kernels",
+      "type": "funzionalità",
+      "inside": "Core BLAS library",
+      "members": [
+        "src/routine.hpp",
+        "src/routine.cpp",
+        "src/routines",
+        "src/kernels"
+      ],
+      "what": "Base Routine lifecycle and typed Level-1/2/3/X routine classes with embedded OpenCL C kernel sources and the OpenCL-to-CUDA translation header.",
+      "proof": [
+        {"at": "src/routine.cpp:60", "has": "Routine::Routine("},
+        {"at": "src/routines/level3/xgemm.cpp:58", "has": "void Xgemm<T>::DoGemm("}
+      ]
+    },
+    {
+      "name": "Kernel compiler and backend runtime",
+      "type": "funzionalità",
+      "inside": "Core BLAS library",
+      "members": [
+        "src/utilities/compile.hpp",
+        "src/utilities/compile.cpp",
+        "src/kernel_preprocessor.hpp",
+        "src/kernel_preprocessor.cpp",
+        "src/clpp11.hpp",
+        "src/cupp11.hpp",
+        "src/cxpp11_common.hpp",
+        "src/utilities/backend.hpp",
+        "src/utilities/utilities.cpp",
+        "src/utilities/utilities.hpp",
+        "src/utilities/clblast_exceptions.cpp",
+        "src/utilities/clblast_exceptions.hpp",
+        "src/utilities/timing.cpp",
+        "src/utilities/timing.hpp",
+        "src/utilities/device_mapping.hpp",
+        "src/utilities/buffer_test.hpp",
+        "src/utilities/android.hpp",
+        "src/utilities/msvc.hpp"
+      ],
+      "what": "Runtime kernel source assembly, vendor-specific compiler defines, built-in loop-unrolling preprocessor (ARM Mali), and C++11 OpenCL/CUDA-NVRTC wrapper layer (CLCudaAPI).",
+      "proof": [
+        {"at": "src/utilities/compile.cpp:24", "has": "std::shared_ptr<Program> CompileFromSource("},
+        {"at": "src/kernel_preprocessor.cpp:655", "has": "std::string PreprocessKernelSource("},
+        {"at": "src/clpp11.hpp:506", "has": "clBuildProgram(program_"},
+        {"at": "src/cupp11.hpp:442", "has": "nvrtcCompileProgram(*program_"}
+      ]
+    },
+    {
+      "name": "Kernel and parameter caches",
+      "type": "database",
+      "inside": "CLBlast",
+      "members": [
+        "src/cache.hpp",
+        "src/cache.cpp",
+        "store:memory/kernel-caches"
+      ],
+      "what": "Process-wide thread-safe singleton caches holding compiled OpenCL/CUDA programs (ProgramCache), compiled IR/binaries (BinaryCache), and resolved device parameter databases (DatabaseCache).",
+      "proof": [
+        {"at": "src/cache.hpp:74", "has": "typedef Cache<BinaryKey, std::string> BinaryCache;"},
+        {"at": "src/cache.hpp:86", "has": "typedef Cache<ProgramKey, std::shared_ptr<Program>> ProgramCache;"},
+        {"at": "src/cache.hpp:100", "has": "typedef Cache<DatabaseKey, Database> DatabaseCache;"}
+      ]
+    },
+    {
+      "name": "Tuning parameter database",
+      "type": "database",
+      "inside": "CLBlast",
+      "members": [
+        "src/database",
+        "store:memory/tuning-database",
+        "store:files/generated-database-headers"
+      ],
+      "what": "Compiled-in hierarchical tuning parameter database (vendor, device type, architecture, device name, precision, plus Apple CPU fallback) generated into C++ headers under src/database/kernels/.",
+      "proof": [
+        {"at": "src/database/database.cpp:57", "has": "Database::Database("},
+        {"at": "src/database/database.cpp:216", "has": "Database::Search("},
+        {"at": "src/database/apple_cpu_fallback.hpp:21", "has": "const DatabaseEntry XaxpyApple = {"}
+      ]
+    },
+    {
+      "name": "Auto-tuner engine and CLIs",
+      "type": "funzionalità",
+      "inside": "CLBlast",
+      "members": [
+        "src/tuning",
+        "store:files/tuner-json-results"
+      ],
+      "what": "Auto-tuning engine (parallel compilation, execution timing, correctness checks, resumable JSON logging via nlohmann::json), 12 kernel CLI tuners, 2 routine CLI tuners, and programmatic Tune* C++ APIs.",
+      "proof": [
+        {"at": "src/tuning/tuning.cpp:211", "has": "void Tuner("},
+        {"at": "src/tuning/json_logging.hpp:30", "has": "class JSONLogger {"},
+        {"at": "src/tuning/tuning_api.cpp:45", "has": "StatusCode TuneXaxpy("}
+      ]
+    },
+    {
+      "name": "PyCLBlast Python bindings",
+      "type": "funzionalità",
+      "inside": "CLBlast",
+      "members": ["src/pyclblast"],
+      "on": ["PyPI"],
+      "what": "Standalone Python/Cython extension package (pyclblast) built with scikit-build-core and CMake, wrapping CLBlast C routines over PyOpenCL arrays and NumPy.",
+      "proof": [
+        {"at": "src/pyclblast/pyproject.toml:6", "has": "name = \"pyclblast\""},
+        {"at": "src/pyclblast/CMakeLists.txt:25", "has": "Python3_add_library(pyclblast MODULE WITH_SOABI"},
+        {"at": "src/pyclblast/src/pyclblast.pyx:1891", "has": "def gemm("}
+      ]
+    },
+    {
+      "name": "Database maintenance scripts",
+      "type": "altro",
+      "inside": "CLBlast",
+      "members": [
+        "scripts/database",
+        "store:files/tuning-database-archive"
+      ],
+      "what": "Python database tooling that downloads database.json.gz from CNugteren/CLBlast-database, merges local JSON tuning results, computes vendor/architecture/global defaults, and regenerates src/database/kernels/.",
+      "proof": [
+        {"at": "scripts/database/database.py:21", "has": "DATABASE_SERVER_URL = \"https://raw.githubusercontent.com/CNugteren/CLBlast-database/master/database.json.gz\""},
+        {"at": "scripts/database/database/clblast.py:152", "has": "def print_cpp_database(database, output_dir):"}
+      ]
+    },
+    {
+      "name": "Benchmarking and plotting scripts",
+      "type": "altro",
+      "inside": "CLBlast",
+      "members": [
+        "scripts/benchmark",
+        "store:files/benchmark-outputs"
+      ],
+      "what": "Python scripts orchestrating clblast_client_* performance executables across predefined matrix/vector sweeps, persisting JSON metrics, and plotting comparison PDFs with Matplotlib.",
+      "proof": [
+        {"at": "scripts/benchmark/benchmark.py:36", "has": "def run_benchmark("},
+        {"at": "scripts/benchmark/plot.py:24", "has": "def plot_graphs("}
+      ]
+    },
+    {
+      "name": "Correctness tests, clients, and diagnostics",
+      "type": "altro",
+      "inside": "CLBlast",
+      "members": ["test"],
+      "what": "CTest correctness suite (50 routine testers and 3 miscellaneous testers comparing against clBLAS, CBLAS/OpenBLAS, or Intel MKL), 50 performance benchmark clients, and clblast_test_diagnostics.",
+      "proof": [
+        {"at": "test/correctness/tester.cpp:85", "has": "Tester<T, U>::Tester("},
+        {"at": "test/performance/client.cpp:293", "has": "void Client<T, U>::PerformanceTest("},
+        {"at": "test/diagnostics.cpp:21", "has": "void OpenCLDiagnostics("}
+      ]
+    },
+    {
+      "name": "Example programs",
+      "type": "altro",
+      "inside": "CLBlast",
+      "members": ["samples"],
+      "what": "Standalone C and C++ sample executables demonstrating OpenCL C/C++, CUDA, Netlib CBLAS, half-precision, cache control, batched GEMM, and runtime tuning APIs.",
+      "proof": [
+        {"at": "samples/sgemm.cpp:35", "has": "int main() {"},
+        {"at": "samples/dgemv.c:27", "has": "int main(void) {"},
+        {"at": "samples/sgemm_netlib.c:25", "has": "int main(void) {"}
+      ]
+    },
+    {
+      "name": "Build and packaging definitions",
+      "type": "altro",
+      "inside": "CLBlast",
+      "members": [
+        "CMakeLists.txt",
+        "vcpkg.json",
+        "clblast.pc.in",
+        "cmake",
+        ".clang-format",
+        ".clang-format-ignore",
+        ".clang-tidy",
+        ".clangd",
+        "store:files/install-prefix"
+      ],
+      "what": "Root CMake build system, vcpkg manifest pinning OpenCL for Windows, pkg-config template, custom Find*.cmake modules, MSVC /MT flag overrides, and clang-format/clang-tidy/clangd linter configurations.",
+      "proof": [
+        {"at": "CMakeLists.txt:12", "has": "cmake_minimum_required(VERSION 3.14)"},
+        {"at": "vcpkg.json:2", "has": "\"dependencies\": [ \"opencl\" ],"},
+        {"at": "clblast.pc.in:6", "has": "Name: CLBlast"}
+      ]
+    },
+    {
+      "name": "Repository automation",
+      "type": "altro",
+      "inside": "CLBlast",
+      "members": [".github", ".appveyor.yml"],
+      "what": "GitHub Actions workflows for build/test, C++ linting, and release packaging, plus AppVeyor Windows MSVC build configuration and GitHub Sponsors metadata.",
+      "proof": [
+        {"at": ".github/workflows/build_and_test.yml:1", "has": "name: CLBlast build"},
+        {"at": ".appveyor.yml:1", "has": "environment:"}
+      ]
+    },
+    {
+      "name": "GitHub Actions workflows",
+      "type": "altro",
+      "inside": "Repository automation",
+      "members": [
+        ".github/workflows/build_and_test.yml",
+        ".github/workflows/lint.yml",
+        ".github/workflows/release.yml"
+      ],
+      "on": ["GitHub Actions"],
+      "what": "Three GitHub Actions workflows: cross-platform CMake build and macOS test execution, clang-format/clang-tidy linting via cpp-linter-action, and manual release archive building.",
+      "proof": [
+        {"at": ".github/workflows/build_and_test.yml:18", "has": "runs-on: ${{ matrix.config.os }}"},
+        {"at": ".github/workflows/lint.yml:31", "has": "uses: cpp-linter/cpp-linter-action@v2"},
+        {"at": ".github/workflows/release.yml:1", "has": "name: CLBlast release"}
+      ]
+    },
+    {
+      "name": "AppVeyor Windows CI",
+      "type": "altro",
+      "inside": "Repository automation",
+      "members": [".appveyor.yml"],
+      "on": ["AppVeyor"],
+      "what": "AppVeyor Windows x64 MSVC 14.0 pipeline compiling Khronos OpenCL-ICD-Loader from source, building CLBlast with NMake and NETLIB=ON, and publishing a release ZIP archive.",
+      "proof": [
+        {"at": ".appveyor.yml:50", "has": "cmake -G \"NMake Makefiles\""},
+        {"at": ".appveyor.yml:58", "has": "7z a CLBlast-1.7.0-Windows-x64.zip"}
+      ]
+    },
+    {
+      "name": "Project documentation",
+      "type": "altro",
+      "inside": "CLBlast",
+      "members": ["README.md", "CONTRIBUTING.md", "CHANGELOG", "doc"],
+      "on": ["GitHub Pages"],
+      "what": "Markdown documentation covering installation, API reference, supported routines, tuning, testing, benchmarking, language bindings, GEMM/convolution internals, and FAQ.",
+      "proof": [
+        {"at": "README.md:10", "has": "https://cnugteren.github.io/clblast"},
+        {"at": "doc/installation.md:1", "has": "CLBlast: Building and installing"}
+      ]
+    },
+    {
+      "name": "Developer",
+      "type": "attore",
+      "position": "external",
+      "evidence": ["README.md:47", "doc/tuning.md:350", "CONTRIBUTING.md:19", "src/pyclblast/README.md:34"],
+      "what": "Developer or maintainer who builds, tests, benchmarks, tunes kernels for new devices, updates the tuning database, formats sources, or publishes releases.",
+      "proof": [
+        {"at": "README.md:47", "has": "cmake .."},
+        {"at": "doc/tuning.md:353", "has": "python ../scripts/database/database.py . .."}
+      ]
+    },
+    {
+      "name": "Calling program",
+      "type": "applicazione",
+      "position": "external",
+      "family": "piattaforma di integrazione",
+      "role": "C, C++, or Python host program that links libclblast or imports pyclblast to execute BLAS routines on a compute device",
+      "mode": "in-process C++ (clblast.h / clblast_cuda.h), C (clblast_c.h / clblast_netlib_c.h), or Python/Cython (pyclblast) API calls",
+      "evidence": ["samples/sgemm_netlib.c:51", "samples/sgemm.cpp:100", "src/pyclblast/samples/sgemm.py:37"],
+      "what": "Any native C/C++ or Python application linking CLBlast or importing PyCLBlast to run tuned BLAS operations, manage kernel caches, or override tuning parameters.",
+      "proof": [
+        {"at": "samples/sgemm.cpp:100", "has": "clblast::Gemm("},
+        {"at": "src/pyclblast/samples/sgemm.py:37", "has": "pyclblast.gemm("}
+      ]
+    },
+    {
+      "name": "OpenCL or CUDA device",
+      "type": "dispositivo",
+      "position": "external",
+      "evidence": ["src/clpp11.hpp:506", "src/clpp11.hpp:854", "src/cupp11.hpp:442", "src/cupp11.hpp:775"],
+      "what": "GPU, CPU, or accelerator hardware accessed through the OpenCL 1.1+ runtime/driver or NVIDIA CUDA Driver + NVRTC compiler to compile and execute BLAS kernels.",
+      "proof": [
+        {"at": "src/clpp11.hpp:506", "has": "clBuildProgram(program_"},
+        {"at": "src/cupp11.hpp:775", "has": "cuLaunchKernel(kernel_"}
+      ]
+    },
+    {
+      "name": "Install prefix",
+      "type": "filesystem",
+      "position": "external",
+      "evidence": ["CMakeLists.txt:355", "CMakeLists.txt:372", ".github/workflows/release.yml:48", "src/pyclblast/CMakeLists.txt:45"],
+      "what": "Target directory receiving libclblast, public headers, CLBlastConfig.cmake, clblast.pc, and optional binaries, later read by downstream CMake builds such as pyclblast.",
+      "proof": [
+        {"at": "CMakeLists.txt:355", "has": "install(TARGETS clblast EXPORT CLBlast"},
+        {"at": "src/pyclblast/CMakeLists.txt:45", "has": "find_package(CLBlast CONFIG REQUIRED HINTS ${CLBLAST_HINTS})"}
+      ]
+    },
+    {
+      "name": "Local tuning and benchmark files",
+      "type": "filesystem",
+      "position": "external",
+      "evidence": ["src/tuning/tuning.cpp:385", "scripts/database/database.py:102", "scripts/benchmark/benchmark.py:121", "scripts/benchmark/benchmark.py:148"],
+      "what": "Local disk files written and read by tuners, routine tuners, performance clients, database scripts, and benchmark scripts (clblast_*.json, database.json.gz, database_best.json, *_benchmarks.json, *_plot*.pdf).",
+      "proof": [
+        {"at": "src/tuning/tuning.cpp:385", "has": "JSONLogger logger{\"clblast_\""},
+        {"at": "scripts/benchmark/benchmark.py:143", "has": "json.dump(results, f, sort_keys=True, indent=4)"}
+      ]
+    },
+    {
+      "name": "GitHub",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github",
+      "family": "provider",
+      "role": "hosts the CLBlast repository, external build-time headers and libraries (OpenCL-CLHPP, nlohmann/json, OpenBLAS, clBLAS, OpenCL-ICD-Loader, OpenCL-Headers), and the CNugteren/CLBlast-database archive",
+      "mode": "HTTPS downloads during CMake configure, CI workflows, AppVeyor, and scripts/database/database.py runs",
+      "evidence": ["CMakeLists.txt:389", "CMakeLists.txt:416", "scripts/database/database.py:21", ".github/workflows/build_and_test.yml:80", ".github/workflows/lint.yml:26", ".appveyor.yml:21"],
+      "what": "Hosts the CLBlast repository, tuning database archive repository (CNugteren/CLBlast-database), and upstream GitHub releases/raw headers fetched during configure and CI.",
+      "proof": [
+        {"at": "CMakeLists.txt:389", "has": "file(DOWNLOAD https://raw.githubusercontent.com/KhronosGroup/OpenCL-CLHPP"},
+        {"at": "CMakeLists.txt:416", "has": "URL https://github.com/nlohmann/json/releases/download/v3.12.0/json.hpp"},
+        {"at": "scripts/database/database.py:21", "has": "https://raw.githubusercontent.com/CNugteren/CLBlast-database/master/database.json.gz"}
+      ]
+    },
+    {
+      "name": "GitHub Actions",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github.actions",
+      "family": "provider",
+      "role": "CI build, test, linting, and release archive runner",
+      "mode": "workflow YAML files triggered by push, pull_request, and manual workflow_dispatch",
+      "evidence": [".github/workflows/build_and_test.yml:18", ".github/workflows/lint.yml:10", ".github/workflows/release.yml:52"],
+      "what": "Executes cross-platform CMake builds (Ubuntu, macOS, Windows), macOS test suites, cpp-linter checks, and manual release tarball/7z packaging.",
+      "proof": [
+        {"at": ".github/workflows/build_and_test.yml:18", "has": "runs-on: ${{ matrix.config.os }}"},
+        {"at": ".github/workflows/release.yml:52", "has": "uses: actions/upload-artifact@v7"}
+      ]
+    },
+    {
+      "name": "GitHub Pages",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github.pages",
+      "family": "provider",
+      "role": "static hosting for CLBlast website and device performance benchmark reports",
+      "mode": "external HTTPS website referenced from project documentation",
+      "evidence": ["README.md:10", "doc/benchmarking.md:20", "src/pyclblast/README.md:7"],
+      "what": "Hosts the CLBlast website and published device benchmark reports at https://cnugteren.github.io/clblast.",
+      "proof": [
+        {"at": "README.md:10", "has": "https://cnugteren.github.io/clblast"},
+        {"at": "doc/benchmarking.md:20", "has": "https://cnugteren.github.io/clblast"}
+      ]
+    },
+    {
+      "name": "AppVeyor",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "appveyor",
+      "family": "provider",
+      "role": "Windows MSVC continuous integration and release ZIP artifact builder",
+      "mode": ".appveyor.yml pipeline triggered by repository commits",
+      "evidence": [".appveyor.yml:1", ".appveyor.yml:61", "README.md:7"],
+      "what": "Runs Windows x64 MSVC 14.0 builds with NMake and publishes CLBlast-1.7.0-Windows-x64.zip release artifacts.",
+      "proof": [
+        {"at": ".appveyor.yml:61", "has": "artifacts:"},
+        {"at": "README.md:7", "has": "https://ci.appveyor.com/project/CNugteren/clblast"}
+      ]
+    },
+    {
+      "name": "PyPI",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "pypi",
+      "family": "provider",
+      "role": "Python package registry hosting published pyclblast releases",
+      "mode": "manual twine upload and pip install of pyclblast",
+      "evidence": ["src/pyclblast/README.md:24", "src/pyclblast/README.md:67", "doc/bindings.md:20"],
+      "what": "Distributes published pyclblast packages installed via pip and uploaded by maintainers via twine.",
+      "proof": [
+        {"at": "src/pyclblast/README.md:24", "has": "pip install --user pyclblast"},
+        {"at": "src/pyclblast/README.md:67", "has": "python3 -m twine upload --repository pypi dist/pyclblast-1.4.0.tar.gz"}
+      ]
+    },
+    {
+      "name": "vcpkg",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "C/C++ package registry supplying the pinned OpenCL package on Windows CI",
+      "mode": "vcpkg manifest mode reading vcpkg.json (builtin-baseline and opencl 2024.10.24 override)",
+      "evidence": ["vcpkg.json:2", ".github/workflows/build_and_test.yml:87", ".github/workflows/release.yml:78"],
+      "what": "Resolves and installs the opencl 2024.10.24 package declared in vcpkg.json for Windows x64 builds in GitHub Actions.",
+      "proof": [
+        {"at": "vcpkg.json:5", "has": "{ \"name\": \"opencl\", \"version\": \"2024.10.24\" }"},
+        {"at": ".github/workflows/build_and_test.yml:87", "has": "vcpkg.exe --triplet=${{ matrix.config.arch }}-windows install"}
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "name": "BLAS routine execution and kernel compilation",
+      "area": "funzioni principali",
+      "types": ["funzionale", "hardware"],
+      "nodes": [
+        "Calling program",
+        "Public API facades",
+        "BLAS routines and kernels",
+        "Kernel and parameter caches",
+        "Tuning parameter database",
+        "Kernel compiler and backend runtime",
+        "OpenCL or CUDA device"
+      ],
+      "arrows": [
+        {
+          "from": "Calling program",
+          "to": "Public API facades",
+          "data": "BLAS dimensions, scalars, device buffer handles, and OpenCL command queue or CUDA context/device",
+          "kind": "chiama",
+          "cite": "samples/sgemm.cpp:100",
+          "has": "clblast::Gemm("
+        },
+        {
+          "from": "Public API facades",
+          "to": "BLAS routines and kernels",
+          "data": "typed routine instantiation (e.g. Xgemm<T>) and DoGemm execution request",
+          "kind": "chiama",
+          "cite": "src/clblast.cpp:1074",
+          "has": "auto routine = Xgemm<T>(queue_cpp, event);"
+        },
+        {
+          "from": "Kernel and parameter caches",
+          "to": "BLAS routines and kernels",
+          "data": "cached device parameter Database, compiled IR Binary, or context-bound Program",
+          "kind": "legge",
+          "cite": "src/routine.cpp:86",
+          "has": "ProgramCache::Instance().Get("
+        },
+        {
+          "from": "Tuning parameter database",
+          "to": "BLAS routines and kernels",
+          "data": "device/vendor/architecture/precision tuning parameters resolved on DatabaseCache miss",
+          "kind": "legge",
+          "cite": "src/routine.hpp:47",
+          "has": "Database(device, kernel_name, precision, userDatabase)"
+        },
+        {
+          "from": "BLAS routines and kernels",
+          "to": "Kernel compiler and backend runtime",
+          "data": "parameter #define directives, embedded OpenCL kernel sources, precision, and optional CLBLAST_BUILD_OPTIONS on cache miss",
+          "kind": "chiama",
+          "cite": "src/routine.cpp:139",
+          "has": "CompileFromSource(source_string, precision_, routine_name_, device_, context_, options, 0)"
+        },
+        {
+          "from": "Kernel compiler and backend runtime",
+          "to": "OpenCL or CUDA device",
+          "data": "preprocessed OpenCL C or translated CUDA kernel source compiled via clBuildProgram or nvrtcCompileProgram",
+          "kind": "chiama",
+          "cite": "src/clpp11.hpp:506",
+          "has": "clBuildProgram(program_"
+        },
+        {
+          "from": "BLAS routines and kernels",
+          "to": "Kernel and parameter caches",
+          "data": "newly resolved Database, compiled IR binary, and Program handle stored for subsequent calls",
+          "kind": "scrive",
+          "cite": "src/routine.cpp:142",
+          "has": "BinaryCache::Instance().Store("
+        },
+        {
+          "from": "BLAS routines and kernels",
+          "to": "OpenCL or CUDA device",
+          "data": "enqueued BLAS kernel work-group launches operating on device buffers",
+          "kind": "chiama",
+          "cite": "src/clpp11.hpp:854",
+          "has": "clEnqueueNDRangeKernel(queue(), *kernel_"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Public API facades",
+          "kind": "comando",
+          "what": "clblast::Gemm / CLBlastSgemm / CUDA clblast::Gemm or any Level-1, Level-2, Level-3, batched, or Level-X routine call"
+        }
+      ],
+      "effects": [
+        {
+          "node": "OpenCL or CUDA device",
+          "kind": "state change",
+          "what": "BLAS computation executed on device memory buffers and StatusCode returned to caller"
+        },
+        {
+          "node": "Kernel and parameter caches",
+          "kind": "state change",
+          "what": "resolved database entry, binary IR, and compiled program cached in memory"
+        }
+      ]
+    },
+    {
+      "name": "Netlib CBLAS host-buffer execution",
+      "area": "funzioni principali",
+      "types": ["funzionale", "hardware"],
+      "nodes": [
+        "Calling program",
+        "Public API facades",
+        "Kernel compiler and backend runtime",
+        "BLAS routines and kernels",
+        "OpenCL or CUDA device"
+      ],
+      "arrows": [
+        {
+          "from": "Calling program",
+          "to": "Public API facades",
+          "data": "standard CBLAS call with host-memory array pointers",
+          "kind": "chiama",
+          "cite": "samples/sgemm_netlib.c:51",
+          "has": "cblas_sgemm("
+        },
+        {
+          "from": "Public API facades",
+          "to": "Kernel compiler and backend runtime",
+          "data": "CLBLAST_PLATFORM and CLBLAST_DEVICE lookup, OpenCL context/queue setup, and temporary device buffer allocation",
+          "kind": "chiama",
+          "cite": "src/clblast_netlib_c.cpp:34",
+          "has": "std::getenv(\"CLBLAST_PLATFORM\")"
+        },
+        {
+          "from": "Kernel compiler and backend runtime",
+          "to": "OpenCL or CUDA device",
+          "data": "host input matrices/vectors copied into temporary OpenCL device buffers",
+          "kind": "scrive",
+          "cite": "src/clblast_netlib_c.cpp:2739",
+          "has": "a_buffer.Write(queue, a_size"
+        },
+        {
+          "from": "Public API facades",
+          "to": "BLAS routines and kernels",
+          "data": "delegated clblast::Gemm (or corresponding BLAS routine) call over temporary device buffers",
+          "kind": "chiama",
+          "cite": "src/clblast_netlib_c.cpp:2743",
+          "has": "clblast::Gemm("
+        },
+        {
+          "from": "OpenCL or CUDA device",
+          "to": "Public API facades",
+          "data": "computed result buffer copied back from device into caller's host memory",
+          "kind": "legge",
+          "cite": "src/clblast_netlib_c.cpp:2749",
+          "has": "c_buffer.Read(queue, c_size"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Public API facades",
+          "kind": "comando",
+          "what": "cblas_* Netlib CBLAS function call when CLBlast is compiled with -DNETLIB=ON"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Calling program",
+          "kind": "state change",
+          "what": "host output vector or matrix updated in-place from the OpenCL device"
+        }
+      ]
+    },
+    {
+      "name": "Runtime cache and tuning parameter control",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "Calling program",
+        "Public API facades",
+        "Tuning parameter database",
+        "Kernel and parameter caches",
+        "BLAS routines and kernels"
+      ],
+      "arrows": [
+        {
+          "from": "Calling program",
+          "to": "Public API facades",
+          "data": "cache invalidation, pre-fill, parameter retrieval, or parameter override call",
+          "kind": "chiama",
+          "cite": "samples/cache.c:57",
+          "has": "CLBlastClearCache();"
+        },
+        {
+          "from": "Public API facades",
+          "to": "Kernel and parameter caches",
+          "data": "invalidation of ProgramCache and BinaryCache during ClearCache",
+          "kind": "scrive",
+          "cite": "src/api_common.cpp:27",
+          "has": "ProgramCache::Instance().Invalidate();"
+        },
+        {
+          "from": "Public API facades",
+          "to": "BLAS routines and kernels",
+          "data": "pre-compilation of routines across half, single, double, and complex precisions during FillCache",
+          "kind": "chiama",
+          "cite": "src/api_common.cpp:128",
+          "has": "FillCacheForPrecision<float, float2>(queue);"
+        },
+        {
+          "from": "Tuning parameter database",
+          "to": "Public API facades",
+          "data": "existing kernel parameter names and values queried for RetrieveParameters or OverrideParameters validation",
+          "kind": "legge",
+          "cite": "src/api_common.cpp:154",
+          "has": "Database(device_cpp, kernel_name, precision, {})"
+        },
+        {
+          "from": "Public API facades",
+          "to": "Kernel and parameter caches",
+          "data": "custom override Database entry replacing the previous DatabaseCache entry",
+          "kind": "scrive",
+          "cite": "src/api_common.cpp:215",
+          "has": "DatabaseCache::Instance().Store("
+        }
+      ],
+      "entries": [
+        {
+          "node": "Public API facades",
+          "kind": "comando",
+          "what": "ClearCache, FillCache, RetrieveParameters, or OverrideParameters (and C equivalents)"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Kernel and parameter caches",
+          "kind": "state change",
+          "what": "compiled binary/program caches cleared or pre-filled, or DatabaseCache updated with caller-supplied tuning parameters"
+        }
+      ]
+    },
+    {
+      "name": "PyCLBlast Python routine execution",
+      "area": "funzioni principali",
+      "types": ["funzionale", "hardware"],
+      "nodes": [
+        "Calling program",
+        "PyCLBlast Python bindings",
+        "Public API facades",
+        "OpenCL or CUDA device"
+      ],
+      "arrows": [
+        {
+          "from": "Calling program",
+          "to": "PyCLBlast Python bindings",
+          "data": "PyOpenCL command queue, PyOpenCL Array objects, dimensions, and scalars",
+          "kind": "chiama",
+          "cite": "src/pyclblast/samples/sgemm.py:37",
+          "has": "pyclblast.gemm(queue, m, n, k, cla, clb, clc"
+        },
+        {
+          "from": "PyCLBlast Python bindings",
+          "to": "Public API facades",
+          "data": "validated raw cl_mem and cl_command_queue pointers passed to CLBlast C API functions",
+          "kind": "chiama",
+          "cite": "src/pyclblast/src/pyclblast.pyx:1912",
+          "has": "CLBlastSgemm(CLBlastLayoutRowMajor"
+        },
+        {
+          "from": "Public API facades",
+          "to": "OpenCL or CUDA device",
+          "data": "OpenCL BLAS kernel enqueued on the caller's command queue with returned cl_event",
+          "kind": "chiama",
+          "cite": "src/clblast_c.cpp:1800",
+          "has": "CLBlastStatusCode CLBlastSgemm("
+        }
+      ],
+      "entries": [
+        {
+          "node": "PyCLBlast Python bindings",
+          "kind": "comando",
+          "what": "pyclblast.* routine or override_parameters call from Python"
+        }
+      ],
+      "effects": [
+        {
+          "node": "OpenCL or CUDA device",
+          "kind": "state change",
+          "what": "PyOpenCL output device array updated and pyopencl.Event returned to Python caller"
+        }
+      ]
+    },
+    {
+      "name": "Kernel and routine auto-tuning",
+      "area": "funzioni principali",
+      "types": ["funzionale", "hardware"],
+      "nodes": [
+        "Developer",
+        "Auto-tuner engine and CLIs",
+        "Kernel compiler and backend runtime",
+        "OpenCL or CUDA device",
+        "Local tuning and benchmark files"
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "Auto-tuner engine and CLIs",
+          "data": "CLI tuner invocation (clblast_tuner_*, clblast_tuner_routine_*, make alltuners) or Tune* API parameters",
+          "kind": "attiva",
+          "cite": "doc/tuning.md:247",
+          "has": "./clblast_tuner_xaxpy --precision 64 --device 0 --platform 0"
+        },
+        {
+          "from": "Local tuning and benchmark files",
+          "to": "Auto-tuner engine and CLIs",
+          "data": "previously tested configurations reloaded with -resume 1 or kernel JSON files loaded by routine tuners",
+          "kind": "legge",
+          "cite": "src/tuning/json_logging.hpp:44",
+          "has": "old_json = nlohmann::ordered_json::parse(file_);"
+        },
+        {
+          "from": "Auto-tuner engine and CLIs",
+          "to": "Kernel compiler and backend runtime",
+          "data": "candidate parameter combinations compiled in parallel worker threads via CompileFromSource",
+          "kind": "chiama",
+          "cite": "src/tuning/tuning.cpp:184",
+          "has": "const auto program = CompileFromSource("
+        },
+        {
+          "from": "Kernel compiler and backend runtime",
+          "to": "OpenCL or CUDA device",
+          "data": "candidate kernels timed and verified against reference outputs on the selected OpenCL/CUDA device",
+          "kind": "chiama",
+          "cite": "src/tuning/tuning.cpp:515",
+          "has": "const auto time_ms = TimeKernel("
+        },
+        {
+          "from": "Auto-tuner engine and CLIs",
+          "to": "Local tuning and benchmark files",
+          "data": "measured timings, device metadata, and best parameter set written to clblast_<family>_<precision>.json",
+          "kind": "scrive",
+          "cite": "src/tuning/json_logging.hpp:151",
+          "has": "file_ << s;"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Auto-tuner engine and CLIs",
+          "kind": "comando",
+          "what": "clblast_tuner_<kernel>, clblast_tuner_routine_<routine>, make alltuners, or clblast::Tune* API"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Local tuning and benchmark files",
+          "kind": "state change",
+          "what": "JSON tuning result file written with per-configuration execution times and best parameters"
+        }
+      ]
+    },
+    {
+      "name": "Tuning database synchronization and C++ header generation",
+      "area": "esercizio",
+      "types": ["operativo", "dati"],
+      "nodes": [
+        "Developer",
+        "Database maintenance scripts",
+        "GitHub",
+        "Local tuning and benchmark files",
+        "Tuning parameter database"
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "Database maintenance scripts",
+          "data": "folder of tuner JSON results and CLBlast repository root path",
+          "kind": "attiva",
+          "cite": "doc/tuning.md:353",
+          "has": "python ../scripts/database/database.py . .."
+        },
+        {
+          "from": "GitHub",
+          "to": "Database maintenance scripts",
+          "data": "upstream database.json.gz downloaded from CNugteren/CLBlast-database when absent locally",
+          "kind": "legge",
+          "cite": "scripts/database/database.py:117",
+          "has": "io.download_database(database_filename, DATABASE_SERVER_URL)"
+        },
+        {
+          "from": "Local tuning and benchmark files",
+          "to": "Database maintenance scripts",
+          "data": "existing scripts/database/database.json.gz and newly collected *.json tuner result files",
+          "kind": "legge",
+          "cite": "scripts/database/database.py:128",
+          "has": "imported_data = io.load_tuning_results(file_json)"
+        },
+        {
+          "from": "Database maintenance scripts",
+          "to": "Local tuning and benchmark files",
+          "data": "merged compressed database.json.gz and optional verbose database_best.json",
+          "kind": "scrive",
+          "cite": "scripts/database/database.py:144",
+          "has": "io.save_database(database, database_filename)"
+        },
+        {
+          "from": "Database maintenance scripts",
+          "to": "Tuning parameter database",
+          "data": "regenerated C++ header and source files under src/database/kernels/ with per-device bests and vendor/architecture/global defaults",
+          "kind": "scrive",
+          "cite": "scripts/database/database.py:179",
+          "has": "clblast.print_cpp_database(database_best_results, cpp_database_path)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Database maintenance scripts",
+          "kind": "comando",
+          "what": "python scripts/database/database.py <source_folder> <clblast_root>"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Tuning parameter database",
+          "kind": "state change",
+          "what": "C++ tuning database files under src/database/kernels/ regenerated for compilation into libclblast"
+        },
+        {
+          "node": "Local tuning and benchmark files",
+          "kind": "state change",
+          "what": "updated scripts/database/database.json.gz archive saved on disk"
+        }
+      ]
+    },
+    {
+      "name": "Correctness verification and performance benchmarking",
+      "area": "esercizio",
+      "types": ["operativo"],
+      "nodes": [
+        "Developer",
+        "Benchmarking and plotting scripts",
+        "Correctness tests, clients, and diagnostics",
+        "Public API facades",
+        "OpenCL or CUDA device",
+        "Local tuning and benchmark files"
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "Correctness tests, clients, and diagnostics",
+          "data": "ctest, make alltests, clblast_test_*, clblast_test_diagnostics, or clblast_client_* invocation",
+          "kind": "attiva",
+          "cite": "doc/testing.md:28",
+          "has": "make alltests"
+        },
+        {
+          "from": "Developer",
+          "to": "Benchmarking and plotting scripts",
+          "data": "benchmark suite name, precision, platform/device IDs, and comparison libraries",
+          "kind": "attiva",
+          "cite": "doc/benchmarking.md:22",
+          "has": "python ../scripts/benchmark/benchmark.py --platform 0 --device 1 --benchmark gemm"
+        },
+        {
+          "from": "Benchmarking and plotting scripts",
+          "to": "Correctness tests, clients, and diagnostics",
+          "data": "subprocess calls to ./clblast_client_x<name> collecting semicolon-delimited GFLOPS and GB/s metrics",
+          "kind": "attiva",
+          "cite": "scripts/benchmark/benchmark.py:57",
+          "has": "benchmark_output = utils.run_binary(binary, all_arguments)"
+        },
+        {
+          "from": "Local tuning and benchmark files",
+          "to": "Correctness tests, clients, and diagnostics",
+          "data": "optional tuning override JSON files supplied via -tuner_files",
+          "kind": "legge",
+          "cite": "test/performance/client.cpp:310",
+          "has": "OverrideParametersFromJSONFiles(args.tuner_files, device(), args.precision);"
+        },
+        {
+          "from": "Correctness tests, clients, and diagnostics",
+          "to": "Public API facades",
+          "data": "CLBlast routine calls verified against reference clBLAS, CBLAS/OpenBLAS/MKL, or timed against cuBLAS",
+          "kind": "chiama",
+          "cite": "test/correctness/routines/level3/xgemm.cpp:15",
+          "has": "clblast::RunTests<clblast::TestXgemm<1, float>, float, float>"
+        },
+        {
+          "from": "Public API facades",
+          "to": "OpenCL or CUDA device",
+          "data": "kernel execution and OpenCL/CUDA device queries during tests, benchmarks, and diagnostics",
+          "kind": "chiama",
+          "cite": "test/diagnostics.cpp:34",
+          "has": "const auto device = Device(platform, device_id);"
+        },
+        {
+          "from": "Benchmarking and plotting scripts",
+          "to": "Local tuning and benchmark files",
+          "data": "saved *_benchmarks.json metrics and Matplotlib *_plot[_tight].pdf charts",
+          "kind": "scrive",
+          "cite": "scripts/benchmark/benchmark.py:143",
+          "has": "json.dump(results, f, sort_keys=True, indent=4)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Correctness tests, clients, and diagnostics",
+          "kind": "comando",
+          "what": "ctest / make alltests / clblast_test_* / clblast_client_* / clblast_test_diagnostics"
+        },
+        {
+          "node": "Benchmarking and plotting scripts",
+          "kind": "comando",
+          "what": "python scripts/benchmark/benchmark.py or benchmark_all.py"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Local tuning and benchmark files",
+          "kind": "state change",
+          "what": "JSON benchmark logs and PDF comparison plots written to output folder"
+        }
+      ]
+    },
+    {
+      "name": "CI build, lint, test, and release packaging",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": [
+        "Developer",
+        "GitHub Actions workflows",
+        "AppVeyor Windows CI",
+        "Build and packaging definitions",
+        "GitHub",
+        "vcpkg",
+        "GitHub Actions",
+        "AppVeyor",
+        "Install prefix"
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "GitHub Actions workflows",
+          "data": "git push to master/main, pull request, or manual workflow_dispatch release trigger",
+          "kind": "attiva",
+          "cite": ".github/workflows/build_and_test.yml:4",
+          "has": "pull_request: {}"
+        },
+        {
+          "from": "Developer",
+          "to": "AppVeyor Windows CI",
+          "data": "repository commit triggering Windows x64 MSVC 14.0 build",
+          "kind": "attiva",
+          "cite": ".appveyor.yml:9",
+          "has": "configuration:"
+        },
+        {
+          "from": "GitHub Actions workflows",
+          "to": "GitHub Actions",
+          "data": "matrix builds on Ubuntu, macOS, and Windows, cpp-linter checks, and release archive jobs",
+          "kind": "usa",
+          "cite": ".github/workflows/build_and_test.yml:18",
+          "has": "runs-on: ${{ matrix.config.os }}"
+        },
+        {
+          "from": "vcpkg",
+          "to": "GitHub Actions workflows",
+          "data": "pinned opencl 2024.10.24 package installed from vcpkg.json on Windows runners",
+          "kind": "legge",
+          "cite": ".github/workflows/build_and_test.yml:87",
+          "has": "vcpkg.exe --triplet=${{ matrix.config.arch }}-windows install"
+        },
+        {
+          "from": "GitHub Actions workflows",
+          "to": "Build and packaging definitions",
+          "data": "CMake configure and build invocations for tests, clients, samples, tuners, lint compile_commands.json, and release installs",
+          "kind": "chiama",
+          "cite": ".github/workflows/build_and_test.yml:36",
+          "has": "cmake -S . -B build -G Ninja -DTESTS=ON -DCLIENTS=ON -DSAMPLES=ON"
+        },
+        {
+          "from": "GitHub",
+          "to": "Build and packaging definitions",
+          "data": "configure-time downloads of Khronos opencl.hpp (SAMPLES=ON) and nlohmann/json v3.12.0 (TUNERS=ON)",
+          "kind": "legge",
+          "cite": "CMakeLists.txt:389",
+          "has": "file(DOWNLOAD https://raw.githubusercontent.com/KhronosGroup/OpenCL-CLHPP"
+        },
+        {
+          "from": "AppVeyor Windows CI",
+          "to": "AppVeyor",
+          "data": "NMake MSVC build with NETLIB=ON and uploaded CLBlast-1.7.0-Windows-x64.zip artifact",
+          "kind": "usa",
+          "cite": ".appveyor.yml:50",
+          "has": "cmake -G \"NMake Makefiles\""
+        },
+        {
+          "from": "Build and packaging definitions",
+          "to": "Install prefix",
+          "data": "installed libclblast, headers, CLBlastConfig.cmake, clblast.pc, and optional binaries",
+          "kind": "scrive",
+          "cite": ".github/workflows/release.yml:48",
+          "has": "cmake --build build --target install"
+        },
+        {
+          "from": "GitHub Actions workflows",
+          "to": "GitHub Actions",
+          "data": "uploaded Linux/macOS .tar.gz and Windows .7z release archive artifacts",
+          "kind": "scrive",
+          "cite": ".github/workflows/release.yml:52",
+          "has": "uses: actions/upload-artifact@v7"
+        }
+      ],
+      "entries": [
+        {
+          "node": "GitHub Actions workflows",
+          "kind": "evento del repository",
+          "what": "push, pull_request, or manual workflow_dispatch on build_and_test.yml, lint.yml, and release.yml"
+        },
+        {
+          "node": "AppVeyor Windows CI",
+          "kind": "evento del repository",
+          "what": "commit trigger running .appveyor.yml"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Install prefix",
+          "kind": "state change",
+          "what": "staged release directory installed prior to archiving"
+        },
+        {
+          "node": "GitHub Actions",
+          "kind": "shown value",
+          "what": "CI test/lint status and downloadable .tar.gz / .7z release artifacts"
+        },
+        {
+          "node": "AppVeyor",
+          "kind": "shown value",
+          "what": "published CLBlast-1.7.0-Windows-x64.zip release artifact"
+        }
+      ]
+    },
+    {
+      "name": "PyCLBlast build, test, and PyPI release",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": [
+        "Developer",
+        "PyCLBlast Python bindings",
+        "Install prefix",
+        "PyPI"
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "PyCLBlast Python bindings",
+          "data": "pip install ., unittest discovery, python3 -m build, or twine upload command",
+          "kind": "attiva",
+          "cite": "src/pyclblast/README.md:34",
+          "has": "pip install ."
+        },
+        {
+          "from": "Install prefix",
+          "to": "PyCLBlast Python bindings",
+          "data": "installed CLBlastConfig.cmake, libclblast (and clblast.dll on Windows) located via find_package(CLBlast CONFIG REQUIRED)",
+          "kind": "legge",
+          "cite": "src/pyclblast/CMakeLists.txt:45",
+          "has": "find_package(CLBlast CONFIG REQUIRED HINTS ${CLBLAST_HINTS})"
+        },
+        {
+          "from": "Developer",
+          "to": "PyPI",
+          "data": "built pyclblast source archive uploaded via twine with maintainer PyPI token",
+          "kind": "scrive",
+          "cite": "src/pyclblast/README.md:67",
+          "has": "python3 -m twine upload --repository pypi dist/pyclblast-1.4.0.tar.gz"
+        }
+      ],
+      "entries": [
+        {
+          "node": "PyCLBlast Python bindings",
+          "kind": "comando",
+          "what": "pip install . / python -m unittest discover / python3 -m build / python3 -m twine upload"
+        }
+      ],
+      "effects": [
+        {
+          "node": "PyPI",
+          "kind": "state change",
+          "what": "published pyclblast Python distribution on PyPI"
+        }
+      ]
+    }
+  ],
+  "areas": [
+    {"name": "accesso e identità", "present": false},
+    {"name": "funzioni principali", "present": true},
+    {"name": "pagamenti e abbonamenti", "present": false},
+    {"name": "dati dell'utente", "present": false},
+    {"name": "integrazioni esterne", "present": false},
+    {"name": "comunicazioni", "present": false},
+    {"name": "amministrazione", "present": false},
+    {"name": "esercizio", "present": true}
+  ],
+  "packages": [
+    {"path": ".", "manifest": "CMakeLists.txt", "kind": "cmake-project"},
+    {"path": ".", "manifest": "vcpkg.json", "kind": "vcpkg-manifest"},
+    {"path": "src/pyclblast", "manifest": "src/pyclblast/pyproject.toml", "kind": "python-package"},
+    {"path": "src/pyclblast", "manifest": "src/pyclblast/CMakeLists.txt", "kind": "cmake-project"}
+  ],
+  "gaps": [
+    {
+      "what": "Downstream applications linking libclblast or importing pyclblast are external and represented generically by Calling program.",
+      "why": "This repository contains only the library, Python bindings, samples, tests, clients, and tuners; third-party Java, Nim, and Julia bindings referenced in doc/bindings.md live in separate repositories."
+    },
+    {
+      "what": "Exact OpenCL/CUDA driver behavior and whether every build variant (CUDA backend, Netlib API, Android NDK, PyCLBlast) compiles and passes tests on hardware is not verified.",
+      "why": "No project code was compiled or executed; GitHub Actions build_and_test.yml runs tests only on macos-15-intel and never builds CUDA or src/pyclblast."
+    },
+    {
+      "what": "Source and publishing workflow for https://cnugteren.github.io/clblast and OS distribution packages (Debian/Ubuntu, Homebrew, AUR, Launchpad PPA) are outside this repository.",
+      "why": "README.md:10 and doc/installation.md:36-51 link to the GitHub Pages site and third-party/distro packages, but no workflow or site source in this checkout builds or publishes them."
+    },
+    {
+      "what": "How GitHub Actions release.yml artifacts reach GitHub Releases is manual and unscripted.",
+      "why": ".github/workflows/release.yml uploads .tar.gz and .7z build artifacts via actions/upload-artifact@v7 on manual workflow_dispatch without creating a GitHub Release or git tag."
+    }
+  ]
+}

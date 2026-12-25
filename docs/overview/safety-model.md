@@ -60,6 +60,10 @@ Everything that executes the project runs through Daodan's container module (`co
 `container.build_image` for a project's Dockerfile): the build tools' own commands, dependency restores, route
 scanners, the SCIP indexers, and the project's tests and app.
 
+**Example.** A test deletes the whole folder of the shop and looks for the `API_TOKEN` that you set on your computer.
+It deletes only the copy, and your files stay as they are. It finds no token, because Daodan does not pass the
+variables of your computer to the container.
+
 - **Daodan's own engine.** The engine is always Daodan's pinned Kiri, never the user's Docker, Podman or Kiri
   ([ADR](../adr/2026-12-07-use-only-daodans-own-kiri-as-the-container-engine.md)).
 - **A copy, no host folder.** The container gets a copy of the files Git tracks and the perimeter walks. The project
@@ -97,9 +101,20 @@ contacts advisory providers. An installed package does not establish that the pr
 ## Network
 
 Every phase that runs project code sits on an internal network whose only way out is Daodan's egress proxy
-([ADR](../adr/2026-11-27-use-daodans-own-zero-dependency-egress-proxy.md)). The proxy opens TLS tunnels on port 443 to
-allowed hosts, and only when the host resolves to a public address, so a name cannot lead to the local network. A
-refused request gets `403 Forbidden` and its host name is not resolved.
+([ADR](../adr/2026-12-24-make-the-runs-proxy-the-transparent-gateway-of-its-network.md)). No
+program is told about the proxy, and none needs a setting for it: every outside name resolves to the proxy, which
+reads the host a connection names in its TLS greeting at port 443 and relays the connection without looking inside.
+It opens an allowed host at that port, and only when the host resolves to a public address, so a name cannot lead to
+the local network. Plain HTTP at port 80 stays closed, also for an allowed host: only the files of an `apt` archive
+pass there. A refused connection gets a TLS alert or `403 Forbidden`, and its host name is not looked up outside.
+[Nothing else leaves the network](../architecture/services/container-and-egress.md#what-does-not-pass).
+
+**Example.** A test calls `192.168.1.10`, a printer in your office. The run's network has no route to that address,
+and the proxy connects a name only to public addresses, so the test does not reach the printer, by its address or by
+a name that leads to it. Even if you allow it, it stays closed.
+
+[Container and egress](../architecture/services/container-and-egress.md#forwarding-rules) follows a program that was told nothing, a host you refused and a plain
+HTTP request.
 
 **Open without asking.** One catalogue, [`daodan/data/package-managers.json`](../../daodan/data/package-managers.json),
 is the only fixed allowlist ([ADR](../adr/2026-11-27-open-only-package-registries-and-toolchain-hosts-without-asking.md)):
@@ -115,11 +130,15 @@ are not in the catalogue. They ask like any other host.
 **Any other host needs an answer.** The four answers are `always` and `block`, kept for the project, and `once` and
 `no`, which last for one analysis.
 
+**Example.** The build of the shop downloads a font from `fonts.example.org`. In the App the connection waits up to
+ten minutes for your answer, and with `once` it goes on. When you start the analysis from the command line, nobody can
+answer. The host is refused at once, and `daodan egress` lists the request.
+
 | Surface | Who answers | An unanswered host |
 |---|---|---|
-| The App | The person, in the App. The proxy holds the connection, with no time limit, until the answer arrives ([ADR](../adr/2026-12-12-approve-other-hosts-in-the-app-holding-the-connection-or-for-one-analysis-by-a-flag.md)) | Waits |
-| The MCP server and the command line | Nobody | Refused at once. The step records an `approval_required` gap and the request stays pending for the App |
-| The command line with `--dangerously-allow-all-hosts` | The flag, for that one analysis: `once` for every public host, `no` for a literal private, loopback, link-local or cloud-metadata address, and the proxy refuses a name that resolves to one ([ADR](../adr/2026-12-12-approve-other-hosts-in-the-app-holding-the-connection-or-for-one-analysis-by-a-flag.md)) | Does not occur: each request is answered at once |
+| The App | The person, in the App. Each host waits up to ten minutes from its own first request, in this analysis. An unanswered request grants no access ([ADR](../adr/2026-12-22-scope-host-decisions-and-waiting-to-one-analysis.md)) | Waits |
+| The MCP server and the command line | Nobody | Refused at once, and `daodan egress` lists the request. A step that fails without the host records an `approval_required` gap |
+| The command line with `--dangerously-allow-all-hosts` | The flag, for that one analysis: `once` for every public host, `no` for a literal private, loopback, link-local or cloud-metadata address, and the proxy refuses a name that resolves to one ([ADR](../adr/2026-12-22-scope-host-decisions-and-waiting-to-one-analysis.md)) | Does not occur: each request is answered at once |
 
 The flag exists on `daodan snapshot write` and `daodan resolve_edges MANIFEST --pass` only. No App setting, MCP tool
 argument or environment variable sets it. It writes nothing to the kept answers or to the open list, its answers end
@@ -134,7 +153,7 @@ recorded author is the person running Daodan apply
 
 Opening a saved map starts no analysis. During a new analysis, [step 7](../architecture/steps/07-run-and-observe.md)
 uses your saved local selection. Where there is no selection it uses eligible commands from the project.
-An explicitly empty selection stays empty. The [amended decision](../adr/2026-12-13-run-project-commands-for-observation-only-when-the-person-asks.md#amendment-of-16-december)
+An explicitly empty selection stays empty. The [execution decision](../adr/2026-12-21-verify-only-selected-suites-before-application-starts.md#decision)
 explains the default.
 
 | Interface | Skip tests and app launches |
@@ -147,10 +166,14 @@ This skips observation. [Command discovery](../architecture/steps/07-run-and-obs
 can still use a configured model. Other steps can still run builds, restores, route scanners and indexers in Kiri.
 On the CLI and over MCP, `preselected` overrides saved choices for that pass.
 
+**Example.** You turn off the tests and the app of the shop. Daodan still installs the packages and runs the build
+tools in the container, because it reads the code with their help. No test starts, but code of the project can still
+run there.
+
 ## What runs only when asked
 
 - **Unconfirmed commands.** An assistant's proposal (`proposto`) stays out of preselection.
-  A person must [select or confirm it](../adr/2026-12-05-let-code-gather-facts-the-model-judge-and-only-a-person-confirm.md) in the App.
+  A person must [select or confirm it](../adr/2026-12-22-separate-a-model-proposal-from-permission-to-run-it.md) in the App.
 - **Models.** With no engine configured, Daodan's own code calls no language model. An `OPENAI_API_KEY` in the
   environment alone selects nothing
   ([ADR](../adr/2026-12-11-leave-ui-detection-a-stub-until-a-person-configures-an-engine.md)).
@@ -167,8 +190,16 @@ Daodan treats the two uses separately.
   [selected keys in the file or the process](../reference/configuration.md#project-settings-in-kiri).
   Each module with private start inputs gets its own copy after preparation. Services and Dockerfile build
   arguments use their own declared references. The project's files on disk stay unchanged.
-- **When a run prints a value.** In a private run Daodan replaces known values, including short PINs, with
-  references such as `[.env:DATABASE_URL]`. The secret check reads what every run says, its log, record, result and
+- **What you give Daodan.** The values, logins and files you give for a start are in
+  [one file that only your password opens](../reference/configuration.md#the-vault). Daodan gives a value to the program
+  in Kiri, and a login to the browser that explores its pages. No model receives them. The program itself can still print or
+  show what it received ([examples](../adr/2026-12-24-ask-in-the-conversation-for-what-a-start-needs.md)).
+- **When you pass a project file on.** Whoever has a `.daodan` reads the whole map. As you save the copy, **Proteggi con una
+  password** makes it open only with the password you choose
+  ([example](../adr/2026-12-24-protect-a-saved-copy-of-the-project-file-with-a-password.md#decision)). The project on your PC stays
+  as readable as before.
+- **When a run prints a value.** In a private run Daodan replaces the values of variables and environment files, including
+  short PINs, and what a file the person supplied keeps private, with references such as `[.env:DATABASE_URL]`. The secret check reads what every run says, its log, record, result and
   gaps, before Daodan keeps or shows it, and a private run's files too. Another run brings its files back as printed,
   because Daodan's readers parse them: what a reader states from them reaches a model only through the checks
   below, and the pre-map and the entry points check the gaps they keep. A failed check leaves an `output_withheld`
@@ -185,6 +216,9 @@ Daodan treats the two uses separately.
 
 - Use test credentials. The secret check can miss an unknown password. Encoding a known value or printing it
   in separate pieces can defeat literal matching. A short PIN can also hide unrelated digits.
+  Of a file the person supplied for a start, short pieces, files that are not text and, where a ConfigMap names it,
+  whatever Daodan does not recognise as a credential
+  [stay readable](../architecture/services/secrets-and-masking.md#known-secret-holes).
 - Other project files can still be indexed on disk without a full secret scan.
 - The review page shows the environment-file lines a finding cites as the project wrote them, masked only by the
   secret check: a short chosen password stays readable there.
@@ -193,6 +227,10 @@ Daodan treats the two uses separately.
 - The local embedding model, explorer HTTP routes, some command-line outputs, on-disk journals and exported
   `.daodan` files lack a complete secret check.
 - A coding assistant's own file tools are outside Daodan.
+
+**Example.** The last risk. `config.yml` holds a key. When an assistant asks Daodan for that file, the key comes back
+as asterisks. When it opens the same file with its own tool, outside a `senior-review` session, it reads the whole
+key.
 
 The full list is in [Known secret holes](../architecture/services/secrets-and-masking.md#known-secret-holes).
 
@@ -229,7 +267,7 @@ Daodan downloads its own tools on first use. The ones that run on the host are p
 SHA-256 before use: the Kiri engine and the base of its WSL distribution, Node and uv. Stack Analyzer comes inside
 Daodan's package and is checked the same way before it is unpacked. A file whose hash differs is not used. Daodan's own container images are named by digest. Gradle and Maven
 come only from verified official distributions
-([ADR](../adr/2026-12-11-take-gradle-and-maven-only-from-verified-official-distributions.md)), and long command
+([ADR](../adr/2026-12-23-verify-gradle-and-maven-wrappers-and-resolve-unwrapped-builds.md)), and long command
 scripts enter the container as SHA-256-verified files
 ([ADR](../adr/2026-12-11-stage-long-command-scripts-as-sha-256-verified-files.md)).
 
@@ -244,9 +282,21 @@ The host boundary is never an accepted limit: a case that reaches the host is fi
 container is a gap, recorded with its smallest fix and reopened on a concrete case
 ([ADR](../adr/2026-12-09-accept-hardening-gaps-inside-the-perimeter-never-at-the-host-boundary.md)). The main ones:
 
-- **TLS is relayed blind.** The proxy does not look inside a tunnel, and a registry such as `registry.npmjs.org` also
-  accepts uploads. Project code in the container can send what it reads there to an allowed host
+- **TLS is relayed blind.** The proxy does not look inside a TLS connection, and a registry such as
+  `registry.npmjs.org` also accepts uploads. Project code in the container can send what it reads there to an
+  allowed host
   ([ADR](../adr/2026-12-09-relay-tls-tunnels-without-interception.md)).
+- **Only port 443 leaves, and an `apt` archive's files at port 80.** Any other plain HTTP request is refused and
+  recorded. A connection to another port, over UDP or to a literal address fails inside the container: it never
+  reaches the proxy, so no request and no gap names the host
+  ([what does not pass](../architecture/services/container-and-egress.md#what-does-not-pass)).
+- **One connection can serve a second host.** Every outside name resolves to the proxy's one address, and the proxy
+  decides once per connection. Over HTTP/2 a program may send requests for a second host on the connection opened
+  for an allowed one, when that host's certificate also names the second and its server answers for it. Not measured
+  ([ADR, with an example](../adr/2026-12-24-make-the-runs-proxy-the-transparent-gateway-of-its-network.md#consequences)).
+- **A program that refuses private addresses may refuse every host.** One that checks where a name resolves before
+  it connects finds the proxy's private address for every public name. Not measured on a project
+  ([ADR, with an example](../adr/2026-12-24-make-the-runs-proxy-the-transparent-gateway-of-its-network.md#consequences)).
 - **Image pulls bypass the proxy.** The engine pulls service images, base images and the BuildKit image with its own
   network, without approval.
 - **Restores run build logic.** Only Node restores turn lifecycle scripts off
@@ -259,13 +309,21 @@ container is a gap, recorded with its smallest fix and reopened on a concrete ca
 - **The flag opens every public host.** The proxy is what stops analysed code from sending data out. With
   `--dangerously-allow-all-hosts` a malicious install script, build or test reaches any public host for that analysis.
   The flag is for corpora and benchmarks of known projects, not for a repository that is not trusted
-  ([ADR](../adr/2026-12-12-approve-other-hosts-in-the-app-holding-the-connection-or-for-one-analysis-by-a-flag.md)).
+  ([ADR](../adr/2026-12-22-scope-host-decisions-and-waiting-to-one-analysis.md)).
 - **Approvals are plain files** writable by any process of the same user. The author of a kept answer is a label,
   not a signature.
 - **MCP callers start runs without a prompt.** The MCP tools start container runs on request, and a caller can ask for
   the preselected tests and starts. Daodan does not check that a person was asked.
-- **Not measured.** DNS, UDP and ICMP from inside a run, Linux without root, and Linux with AppArmor enabled or SELinux
-  enforcing.
+- **Not measured.** UDP and ICMP from inside a run, the proxy's resolver in a container that joins a run's pod
+  ([ADR](../adr/2026-12-24-make-the-runs-proxy-the-transparent-gateway-of-its-network.md#evidence)), Linux without
+  root, and Linux with AppArmor enabled or SELinux enforcing.
+
+**Example.** The first limit. A hostile test packs the files of the shop and publishes them as a package on a registry
+that is open without asking. Daodan sees only an encrypted connection to an allowed host, and lets it pass.
+
+**Example.** Image pulls. The shop's tests need a database, and `compose.yaml` takes its image from
+`images.example.org`. The engine downloads the image without asking you. If a test calls that same host, the call needs
+your answer.
 
 The complete tables, with severity and the smallest fix for each gap, are
 [Isolation gaps and limits](../architecture/services/container-and-egress.md#isolation-gaps-and-limits) and

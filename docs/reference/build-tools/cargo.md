@@ -3,6 +3,9 @@
 Cargo is Rust's official build tool and package manager (`Cargo.toml`, `Cargo.lock`). It belongs to no family page:
 this card is complete by itself ([index of the cards](README.md)).
 
+The problems met with it, the rule that holds today and the tests to run when it changes are in the
+[tool playbook](../tool-playbook.md#rust-go-net-and-zig).
+
 ## At a glance
 
 | Field | Value |
@@ -10,8 +13,8 @@ this card is complete by itself ([index of the cards](README.md)).
 | Support level | 5/5 ([scale](README.md#support-scale)) |
 | Capabilities | Read on host: yes. Model: yes. Command nodes: partial (no `command_files`; the model states `starts`, `builds` and `tests`). Restore: yes. Index: yes. Run and test: yes |
 | Official site | [doc.rust-lang.org/cargo](https://doc.rust-lang.org/cargo/) |
-| Pinned version | Rust and Cargo `1.99.1` (`VERSION` in `daodan/core/preparation/rust.py`; the same in `daodan/core/premap/cargo.py`), rust-analyzer `2026-11-09` (`RUST_ANALYZER_RELEASE` in `daodan/core/engine_tools.py`), Valgrind `3.22.0` (`VALGRIND_VERSION` in `daodan/core/dynamic/callgrind.py`) |
-| Trigger files | `Cargo.toml` (model, restore), `Cargo.lock` (locked restore), `rust-toolchain`, `rust-toolchain.toml` (toolchain) |
+| Bundled tools | Rust and Cargo `1.99.1` (`VERSION` in `daodan/core/preparation/rust.py`; the same in `daodan/core/premap/cargo.py`), rust-analyzer `2026-11-09` (`RUST_ANALYZER_RELEASE` in `daodan/core/engine_tools.py`), Valgrind `3.22.0` (`VALGRIND_VERSION` in `daodan/core/dynamic/callgrind.py`) |
+| Trigger files | `Cargo.toml` (model, restore), `Cargo.lock` (locked restore), `rust-toolchain`, `rust-toolchain.toml` (toolchain), `*.service` (the subcommand of a second start) |
 | Gate | `"cargo": ["cargo"]` in `daodan/data/build-tools.json`: the model source runs when [step 3](../../architecture/steps/03-recognize-stack.md) names `cargo` |
 
 ## In the pipeline
@@ -21,19 +24,19 @@ Every command of Cargo runs in Daodan's container
 
 | Step | Where it runs | What Daodan uses it for | What it produces |
 | --- | --- | --- | --- |
-| [4 `find_modules`](../../architecture/steps/04-find-modules.md) | Host (literal version constraints via `tomllib`), then container (`cargo metadata`) | The workspace members with their targets, edition, features and build script, the path dependencies, the resolved package graph and its registries. No build script runs | `units` (`cargo-crate`), `workspace`, `toolchains`, `package_graphs` (ecosystem `crates`), a `starts` entry for each `bin` target and one `builds` entry for each member that has one; one `tests` entry per workspace |
+| [4 `find_modules`](../../architecture/steps/04-find-modules.md) | Host (literal version constraints via `tomllib`), then container (`cargo metadata`) | The workspace members with their targets, edition, features and build script, the path dependencies, the resolved package graph and its registries. No build script runs | `units` (`cargo-crate`), `workspace`, `toolchains`, `package_graphs` (ecosystem `crates`), a `starts` entry for each `bin` target, a second one with the subcommand its systemd service gives, and one `builds` entry for each member that has a `bin`; one `tests` entry per workspace |
 | [5 `link_calls`](../../architecture/steps/05-link-calls.md) | Container (analyzer `scip-rust`, `NEEDS_CONTAINER = True`) | In each workspace root and each crate outside one: `cargo check` through rust-analyzer's compiler wrapper, which builds only build scripts and procedural macros, then `rust-analyzer scip` | One SCIP index per root, with a `.cfg.json` beside it that says whether the build scripts ran and the cfgs they set |
-| [7 `run_and_observe`](../../architecture/steps/07-run-and-observe.md) | Container (observer `dynamic-callgrind-rust`; `dynamic/runner.py` for builds and starts) | `cargo test` with each test executable under Valgrind's Callgrind; `cargo build` and `cargo run --bin <name>` for a start | Observed call sites; the start of a binary |
+| [7 `run_and_observe`](../../architecture/steps/07-run-and-observe.md) | Container (observer `dynamic-callgrind-rust`; `dynamic/runner.py` for builds and starts) | `cargo test` with each test executable under Valgrind's Callgrind; `cargo build` and `cargo run --bin <name> [-- <word>]` for a start | Observed call sites; the start of a binary |
 
 The restore is `cargo fetch`, in the preparation of each run
 ([Restore dependencies in the preparation](../../adr/2026-11-28-restore-dependencies-in-the-preparation-and-run-from-what-it-restored.md)).
 The execution runs with `CARGO_NET_OFFLINE=true`. For a Tauri desktop app the restored crate is its `src-tauri` folder
 (`crates_root`).
 
-The toolchain is the pin. A `rust-toolchain` or `rust-toolchain.toml` that names a whole or partial version or a channel (`stable`, `beta`,
+Without a declaration mise installs the current stable Rust release. A `rust-toolchain` or `rust-toolchain.toml` that names a whole or partial version or a channel (`stable`, `beta`,
 `nightly`, `nightly-2026-08-13`) is installed by mise
 (the nearest file covering the root, `toolchain_at`)
-([Install the most specific version of each declared toolchain, with mise, in the container](../../adr/2026-12-12-install-the-most-specific-declared-toolchain-version-with-mise.md)).
+([Resolve project toolchains in Kiri and use the latest stable release by default](../../adr/2026-12-23-resolve-project-toolchains-and-use-the-latest-stable-by-default.md)).
 A `rust-version` in `Cargo.toml` is a minimum and is never installed.
 
 ## Commands Daodan runs
@@ -76,8 +79,16 @@ CARGO_PROFILE_TEST_DEBUG=line-tables-only` and
 ```sh
 cargo test --workspace --no-fail-fast    # or the command a `tests` entry of the pre-map declares
 cargo build                              # the build of a start
-cargo run --bin <name>                   # the start
+cargo run --bin <name> [-- <word>]       # the start
 ```
+
+**Example.** `shopd` is a binary of the workspace, and the project's `packaging/shopd.service` holds
+`ExecStart=/usr/bin/shopd serve --config /etc/shopd.toml`. Daodan runs `cargo run --bin shopd -- serve`, and the App
+also offers `cargo run --bin shopd`. The option stays out: that file exists only where the shop is installed. With a
+second service that runs `shopd worker`, only the start without a word is left.
+
+Cargo knows no program's arguments. The `<word>` is the subcommand that the project's systemd services agree on
+([decision](../../adr/2026-12-24-start-a-cargo-binary-with-the-subcommand-its-systemd-service-gives.md)).
 
 ## CPU and memory in the container
 
@@ -129,6 +140,8 @@ cargo run --bin <name>                   # the start
 - Step 7 does not observe a doctest's calls, a closure the standard library calls, or a closure made a function
   pointer. A root whose crates hold no test is `no_tests`; the other outcomes are `tests_not_started`, `tests_failed`,
   `tests_timeout` and `tests_killed`.
+- A binary that needs a subcommand which no systemd service of the project gives ends with its usage: the gap of the
+  start is `app_not_started`, with what the program printed.
 - A toolchain that is a range, or that no installer has, is `toolchain_unavailable`; a failed `cargo fetch` is
   `restore_failed`.
 - A registry or git host outside the package registries opens only after the person approves it
@@ -136,6 +149,7 @@ cargo run --bin <name>                   # the start
 
 ## Tests
 
+- [`tests/test_codebase_map_premap.py`](../../../tests/test_codebase_map_premap.py)
 - [`tests/test_cargo_resolution.py`](../../../tests/test_cargo_resolution.py)
 - [`tests/test_codebase_map_indexers_rust.py`](../../../tests/test_codebase_map_indexers_rust.py)
 - [`tests/test_codebase_map_dynamic_rust.py`](../../../tests/test_codebase_map_dynamic_rust.py)

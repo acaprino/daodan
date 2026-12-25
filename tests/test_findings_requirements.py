@@ -12,7 +12,9 @@ The projects (each one a Git repository written here):
   b3_zbar_docker as b1, the APT install only in the Dockerfile (no CI)
   c_nltk_script  NLTK's `stopwords` data, downloaded by `scripts/fetch_data.sh`, which the README cites
   c2_nltk_ci     as c, the CI runs `python -m nltk.downloader stopwords` before `pytest`
-  d_zbar_desktop a Tk desktop app that imports pyzbar (the `ldd` scan of the libraries, desktop starts only)
+  local_fixture  a documented script that creates test data in the project's isolated copy
+  d_zbar_desktop a Tk desktop app importing pyzbar, with a native dependency absent from the linkage scan
+  d_enchant_desktop a Tk desktop app using the spelling library through pyenchant
 
 The project's code runs only in Daodan's Kiri on a Modal VM, the pre-map and the Python observer as the product runs
 them:
@@ -83,6 +85,10 @@ PROJECTS = {
         "FROM python:3.12-slim\nRUN apt-get update && apt-get install -y --no-install-recommends libzbar0\n"
         "WORKDIR /app\nCOPY . /app\nRUN pip install -r requirements.txt\nCMD [\"pytest\", \"-q\"]\n")},
     "c_nltk_script": dict(NLTK_FILES),
+    "local_fixture": {"requirements.txt": "pytest\n", "README.md": "# Setup\n\n```sh\nbash fixtures/create.sh\n```\n",
+                      "fixtures/create.sh": "echo prepared > fixture.txt\n",
+                      "test_fixture.py": ("from pathlib import Path\n\ndef test_ready():\n"
+                                          "    assert Path('fixture.txt').read_text().strip() == 'prepared'\n")},
     "c2_nltk_ci": {**NLTK_FILES, ".github/workflows/ci.yml": """name: ci
 on: [push]
 jobs:
@@ -97,6 +103,10 @@ jobs:
       - run: python -m nltk.downloader stopwords
       - run: pytest -q
 """},
+    "d_enchant_desktop": {"requirements.txt": "pyenchant==3.2.2\n", "README.md": "# Spell\n\nRun `python app.py`.\n",
+                          "app.py": ("import tkinter as tk\nimport enchant\n\nroot = tk.Tk()\n"
+                                     "root.title('Spelling')\ntk.Label(root, text=str(enchant.list_languages())).pack()\n"
+                                     "root.mainloop()\n")},
     "d_zbar_desktop": {"requirements.txt": "pyzbar==0.1.9\n", "README.md": "# scanner\n\nRun `python app.py`.\n",
                        "app.py": ("import tkinter as tk\nfrom pyzbar import pyzbar\n\nroot = tk.Tk()\n"
                                   "root.title('Scanner')\ntk.Label(root, text='zbar %s' % pyzbar.ZBarSymbol.QRCODE)"
@@ -142,12 +152,12 @@ def discover(base: Path, name: str) -> dict:
             "found_prepares": commands.declared(record).get("prepares", [])}
 
 
-def observe(base: Path, found: dict) -> dict:
-    """The Python observer on the default plan (no choice of the person), in Kiri, with the default steps beside."""
+def observe(base: Path, found: dict, choices=None) -> dict:
+    """The Python observer in Kiri with the default steps, unless the test explicitly selects an offer."""
     project, record, planned = found["project"], found["record"], found["python_plan"]
     if not planned["runs"]:
         return {"state": "no_runs", "plan_gaps": planned.get("gaps")}
-    context, _ = dynamic._test_context(record, project, planned["runs"][0], None, {}, {})
+    context, _ = dynamic._test_context(record, project, planned["runs"][0], choices, {}, {})
     out = base / f"{found['name']}-observed"
     with egress.analysis(str(project), allow_all_hosts=True):
         try:
@@ -210,13 +220,11 @@ def test_real_kiri_a_ci_apt_install_behind_a_make_wrapper_is_preselected_for_the
     assert default == ["libzbar0"] or told, {"default": default, "offered": offered, "told": told}
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "An APT install declared only in the Dockerfile reaches neither the found preparations nor the offered steps "
-    "(F2, R4-GEN-5)"))
 def test_real_kiri_an_apt_install_declared_only_in_the_dockerfile_reaches_the_plan(world):
     """b3_zbar_docker: the only declaration of `libzbar0` is a `RUN apt-get install` of the Dockerfile. Correct: Daodan
     finds it and offers it, at least as a proposed installation (as it does for a CI step not linked to the suite)."""
     found = need(world, "b3_zbar_docker")
+    assert "libzbar0" not in apt(s for d in found["defaults"] for s in d["steps"])
     offered = apt(s for d in found["defaults"] for s in d["offered"])
     declared = sorted({word for p in found["found_prepares"] for word in p.get("argv", [])[2:]
                        if p.get("argv", [])[:2] == ["apt-get", "install"]})
@@ -233,9 +241,6 @@ def test_real_kiri_a_red_test_for_an_executable_named_only_in_the_readme_names_i
     assert "ffmpeg" in json.dumps([seen.get("gaps"), seen.get("runs")]), seen
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "A data download script cited by the README (`sh scripts/fetch_data.sh`) is neither found nor offered as a "
-    "preparation (F11, R4-GEN-3)"))
 def test_real_kiri_a_data_package_in_a_script_cited_by_the_readme_is_offered(world):
     """c_nltk_script: the `stopwords` data come from `scripts/fetch_data.sh`, which the README cites. Correct: Daodan
     finds the script (a project file that writes a command) and the person sees at least a proposed preparation."""
@@ -245,9 +250,18 @@ def test_real_kiri_a_data_package_in_a_script_cited_by_the_readme_is_offered(wor
                                                 "observed": (found.get("observed") or {}).get("gaps")}
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "A CI step `python -m nltk.downloader` before `pytest` runs without the module's Python environment (`python: "
-    "command not found`), so the data are missing and the suite fails (F4, R4-GEN-1)"))
+def test_real_kiri_a_chosen_documented_script_prepares_only_the_copy(tmp_path):
+    found = discover(tmp_path, "local_fixture")
+    [run] = found["python_plan"]["runs"]
+    [step] = found["record"]["ci_steps"]
+    assert not found["defaults"][0]["steps"] and step["optional"]
+    choices = [{"kind": "tests", "root": run["root"], "runner": run["runner"], "declared_in": run.get("declared_in"),
+                "ci_steps": [step["declared_in"]]}]
+    seen = observe(tmp_path, found, choices)
+    assert seen["steps_given"] and seen["runs"] and seen["runs"][0].get("exit_code") == 0, seen
+    assert not (found["project"] / "fixture.txt").exists()
+
+
 def test_real_kiri_a_data_download_in_ci_before_pytest_is_replayed_and_the_suite_passes(world):
     """c2_nltk_ci: the CI runs `python -m nltk.downloader stopwords` before `pytest`. Correct: the step is linked to the
     suite, taken by default, run in the preparation (its network allowed once) with the module's Python, and the data
@@ -260,9 +274,6 @@ def test_real_kiri_a_data_download_in_ci_before_pytest_is_replayed_and_the_suite
     assert seen.get("runs") and seen["runs"][0].get("exit_code") == 0, seen
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "The model's proposals for a data download (`python -m nltk.downloader`, `sh scripts/fetch_data.sh`) are "
-    "dropped by validation, which accepts only APT and a fixed list of package installers (F11, R4-GEN-3)"))
 def test_real_kiri_a_model_proposal_for_a_data_package_survives_validation(world):
     """c_nltk_script, with a model's answer written here and true citations: `python -m nltk.downloader stopwords`
     citing the script, and `sh scripts/fetch_data.sh` citing the README. Correct: at least one reaches the person as a
@@ -281,17 +292,16 @@ def test_real_kiri_a_model_proposal_for_a_data_package_survives_validation(world
     kept, gaps = commands.check({"found": commands.declared(found["record"])}, answer, commands.project(found["project"]))
     merged = commands.merged(found["record"], {"state": "ran", "output": kept})
     proposals = [s for s in merged.get("ci_steps") or () if s.get("proposed_by") == commands.PROPOSED_BY]
-    assert proposals, {"kept": kept["commands"], "gaps": gaps}
+    assert len(proposals) == 1 and len(gaps) == 2, {"kept": kept["commands"], "gaps": gaps}
+    assert proposals[0]["optional"] and proposals[0]["run"] == "sh scripts/fetch_data.sh"
+    assert len(merged["ci_steps"]) == len(found["record"]["ci_steps"])
+    assert not dynamic.ci_steps(merged, merged["tests"])["steps"]
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "The `ldd` library scan of desktop starts does not see a library loaded with ctypes (`libzbar.so.0` via pyzbar), "
-    "so it is not installed and the app does not start (F11, R4-GEN-4)"))
-def test_real_kiri_the_library_scan_installs_a_library_loaded_with_ctypes_for_a_desktop_start(tmp_path):
-    """d_zbar_desktop: a Tk desktop app that imports pyzbar (a pure Python wheel: zbar is loaded with ctypes). The
-    `ldd` scan of `libraries.lines` runs for desktop starts as the generic mechanism for native libraries. Correct:
-    `libzbar0` (which its table knows: `libzbar.so.0`) is installed and the app starts."""
-    project = repository(tmp_path, "d_zbar_desktop")
+@pytest.mark.parametrize("case", ["d_zbar_desktop", "d_enchant_desktop"])
+def test_real_kiri_the_library_scan_installs_a_library_loaded_with_ctypes_for_a_desktop_start(tmp_path, case):
+    """Two pure Python wheels with different shared libraries, neither linked by a native extension."""
+    project = repository(tmp_path, case)
     manifest = tmp_path / "d-map" / "manifest.sqlite"
     snapshot.read_project(project, manifest)
     out = tmp_path / "runs"
@@ -303,7 +313,7 @@ def test_real_kiri_the_library_scan_installs_a_library_loaded_with_ctypes_for_a_
             planned = app.plan({**record, "starts": [start]}, project=project)
             seen = app.observe(project, planned, out)
         finally:
-            print("network_decisions", "d_zbar_desktop", egress.answered(str(project)), flush=True)
+            print("network_decisions", case, egress.answered(str(project)), flush=True)
     logs = {p.name: p.read_text(errors="replace") for p in out.rglob("*.log")}
     libraries = [line for text in logs.values() for line in text.splitlines() if "DAODAN-LIBRARIES" in line]
     [observed] = seen["apps"]

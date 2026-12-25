@@ -118,7 +118,7 @@ class ExperienceTest(unittest.TestCase):
     def test_facts_of_another_review_basis_are_not_offered(self):
         self.form_fact()
         result = experience.brief(self.project, {**prepared(), "review_basis": "content"})
-        self.assertEqual([member["facts"] for job in result["jobs"] for member in job["members"]], [[], []])
+        self.assertEqual([member["facts"] for job in result["jobs"] for member in job["members"]], [[], [], []])
 
     def test_record_persists_verified_outcome_of_bound_job(self):
         review = prepared()

@@ -13,7 +13,7 @@ is known, what the plan holds and how the App follows it. It states what the cod
 An analysis has many parts: listing files, reading code, recognizing technologies, finding modules and entry points,
 resolving calls, running tests, assembling a graph and checking dependencies. When two parts establish the same fact, their answers diverge
 and nobody knows which one holds. The contract gives each fact one owner and a fixed order
-([Run the analysis as nine steps with one owner per fact](../adr/2026-12-13-run-the-analysis-as-nine-steps-with-one-owner-per-fact.md)).
+([Run independent checks within the selected analysis steps](../adr/2026-12-22-run-independent-checks-within-the-selected-analysis-steps.md)).
 
 ## Principles
 
@@ -104,7 +104,8 @@ is generated from the code's declarations (`daodan/core/pipeline_tree.py`).
 - Every input of a step other than the snapshot is the output of a step before it.
 - `link_calls` is the first step that needs the files read: a store that holds only its inventory stops it.
 - `find_entry_points` uses current edges for desktop handlers. Routes need no edges. When `link_calls` fails,
-  `find_entry_points` still runs if it is in the slice, and the run then stops.
+  `find_entry_points` and `check_dependencies` still run if selected. A blocking failure in
+  steps 6–8 also preserves the selected dependency check. An interruption stops all work.
 
 ### Failure
 
@@ -113,7 +114,7 @@ is generated from the code's declarations (`daodan/core/pipeline_tree.py`).
 | `list_files`, `read_code` | Yes | A snapshot that cannot be read stops the run at the first step that opens it, and the plan shows `list_files` `failed`. A store that holds only its inventory shows `read_code` `pending` and stops the run at `link_calls` |
 | `recognize_stack` | No | The run goes on; every source of steps 4 and 6 runs |
 | `find_modules` | Yes | The run stops |
-| `link_calls` | Yes | `find_entry_points` runs if selected, then the run stops |
+| `link_calls` | Yes | Run the selected entry point and dependency checks. Skip observation and assembly. Propagate unexpected errors after the checks. |
 | `find_entry_points` | No | The run goes on without routes |
 | `run_and_observe` | No | The run goes on; the graph is the static one |
 | `assemble_graph` | No | Record the assembly failure and run step 9 if selected. Propagate unexpected assembly errors after the check. |
@@ -130,9 +131,11 @@ can follow a failed assembly. Cancellation and an explicit stop at step 8 always
   A cached build model does not imply a current security catalog.
 - `run_and_observe` uses the saved selection by default, or the preselection where no selection exists.
   With `run_commands` set to `none` it plans, runs nothing and records `step.skipped` with the cause
-  ([decision and amendment](../adr/2026-12-13-run-project-commands-for-observation-only-when-the-person-asks.md)).
+  ([execution decision](../adr/2026-12-21-verify-only-selected-suites-before-application-starts.md)).
   Yes runs every eligible command. The worker uses `preselected` for defaults or `chosen` for locally approved
-  alternatives. Each named Dockerfile test stage is independent.
+  alternatives. Each named Dockerfile test stage is independent. A retry leaves new defaults unselected.
+  Module verification may only repeat selected suites. A failed check leaves the module unverified and
+  permits the start attempt.
 
 The plan and the analysis revision include the same sources, including file readers, in their step and action
 results. `state` records progress, `reused`
@@ -234,7 +237,8 @@ Rules:
   The summary omits the local report path and retains at most five alerts.
 - An action's `target` is counts and names (languages, files, a folder), never a list of paths.
 - An `observe` or `explore` action carries `alternatives`, the commands that can run in its slots, each with
-  `preselected` and `chosen`; `none_chosen`, the slots the person chose to leave empty; and `variables`, the
+  `preselected` and `chosen` (a start also has `readiness`, its state and reasons before the approval, and `given_port`,
+  the port the person gave); `none_chosen`, the slots the person chose to leave empty; and `variables`, the
   environment variables of each slot. The plan reads the alternatives the last run of `run_and_observe` wrote and
   plans none itself; an `explore` action without them shows the starts of the fresh pre-map.
 - A `resolve` or `observe` action carries `needs`, the ids of the actions it waits for. A node does not start for a

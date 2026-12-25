@@ -3,7 +3,7 @@
  "root": "htop-b9dc8aae-git",
  "scope": "sistema",
  "commit": "b9dc8aae875cfe2f6f21131bd86c56b8b4c8ef6d",
- "made": "2026-12-01",
+ "made": "2026-12-23",
  "nodes": [
   {
    "name": "htop",
@@ -400,6 +400,42 @@
     {
      "at": "Action.c:766",
      "has": "static Htop_Reaction actionHelp(State* st)"
+    }
+   ]
+  },
+  {
+   "name": "Sort by panel",
+   "type": "schermata",
+   "inside": "htop TUI",
+   "on": [
+    "Terminal"
+   ],
+   "members": [
+    "Action.c::actionSetSortColumn"
+   ],
+   "what": "F6 or > . < , side panel listing the columns of the active screen, whose choice becomes the sort key.",
+   "proof": [
+    {
+     "at": "Action.c:180",
+     "has": "Panel_setHeader(sortPanel, \"Sort by\")"
+    }
+   ]
+  },
+  {
+   "name": "User filter panel",
+   "type": "schermata",
+   "inside": "htop TUI",
+   "on": [
+    "Terminal"
+   ],
+   "members": [
+    "Action.c::actionFilterByUser"
+   ],
+   "what": "Key u side panel listing the known users plus All users, whose choice restricts the process list to one owner.",
+   "proof": [
+    {
+     "at": "Action.c:553",
+     "has": "\"Show processes of:\""
     }
    ]
   },
@@ -817,7 +853,7 @@
     "pcp/meters",
     "pcp/screens"
    ],
-   "what": "INI-style configuration files defining dynamic PCP columns, meters, and screens, bundled in pcp/ and loaded from PCP_HTOP_DIR, XDG config, system sysconf, and share directories.",
+   "what": "INI-style configuration files defining dynamic PCP columns, meters, and screens, kept in pcp/ and read at run time from PCP_HTOP_DIR, XDG config, system sysconf, and share directories.",
    "proof": [
     {
      "at": "pcp/PCPDynamicColumn.c:210",
@@ -908,7 +944,7 @@
     ".github/workflows/ci.yml",
     ".github/workflows/htoprc"
    ],
-   "what": "GitHub Actions CI building and distchecking htop across Linux, macOS, BSDs, and Solaris, running clang-analyzer and ASan/UBSan smoke runs, and linting whitespace and PCP config style.",
+   "what": "GitHub Actions CI building htop on Linux, macOS, DragonFlyBSD, FreeBSD, OpenBSD, and Solaris, with distcheck in five Linux jobs and one macOS job, running clang-analyzer and ASan/UBSan smoke runs, and linting whitespace and PCP config style. The NetBSD job is switched off with if: false.",
    "proof": [
     {
      "at": ".github/workflows/ci.yml:14",
@@ -917,6 +953,10 @@
     {
      "at": ".github/workflows/ci.yml:238",
      "has": "./htop -n 5"
+    },
+    {
+     "at": ".github/workflows/ci.yml:336",
+     "has": "if: false"
     }
    ]
   },
@@ -1151,26 +1191,43 @@
    ]
   },
   {
-   "name": "Local diagnostic utilities (lsof, strace, truss)",
+   "name": "lsof",
    "type": "servizio o API",
    "position": "external",
    "family": "provider",
-   "role": "external process open-file and syscall inspection tools",
-   "mode": "fork and execlp subprocess with stdout/stderr pipe capture",
+   "role": "local tool that lists the open files of a process",
+   "mode": "fork and execlp subprocess, output read from a pipe",
    "evidence": [
-    "OpenFilesScreen.c:134",
-    "TraceScreen.c:96",
-    "TraceScreen.c:102"
+    "OpenFilesScreen.c:134"
    ],
-   "what": "External OS binaries (lsof, strace on Linux, truss on BSD/Solaris) spawned on demand to populate Open files and System call trace screens.",
+   "what": "External program, not part of htop, started on demand to fill the Open files screen.",
    "proof": [
     {
      "at": "OpenFilesScreen.c:134",
      "has": "execlp(\"lsof\""
-    },
+    }
+   ]
+  },
+  {
+   "name": "strace / truss",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "local tool that traces the system calls of a process",
+   "mode": "fork and execlp subprocess, output read from a pipe, stopped with SIGTERM",
+   "evidence": [
+    "TraceScreen.c:96",
+    "TraceScreen.c:102"
+   ],
+   "what": "External programs, strace on Linux and truss on the BSDs and Solaris, started on demand to fill the System call trace screen.",
+   "proof": [
     {
      "at": "TraceScreen.c:102",
      "has": "execlp(\"strace\""
+    },
+    {
+     "at": "TraceScreen.c:96",
+     "has": "execlp(\"truss\""
     }
    ]
   },
@@ -1244,13 +1301,33 @@
    "role": "source hosting and release asset distribution",
    "mode": "release webhook trigger and upload-release-asset API",
    "evidence": [
-    ".github/workflows/build_release.yml:34"
+    ".github/workflows/build_release.yml:34",
+    ".github/workflows/ci.yml:277"
    ],
-   "what": "Hosts the htop-dev/htop repository and stores published release tarballs and SHA-256 checksums.",
+   "what": "Hosts the htop-dev/htop repository, stores published release tarballs and SHA-256 checksums, and serves the Performance Co-Pilot release image that the macOS PCP job downloads.",
    "proof": [
     {
      "at": ".github/workflows/build_release.yml:34",
      "has": "actions/upload-release-asset@v1"
+    }
+   ]
+  },
+  {
+   "name": "LLVM APT repository",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "Debian package repository of the clang 22 toolchain used in CI",
+   "mode": "HTTPS key download and apt package source",
+   "evidence": [
+    ".github/workflows/ci.yml:51",
+    ".github/workflows/ci.yml:52"
+   ],
+   "what": "Serves the clang 22, clang-tools and llvm packages that four Ubuntu jobs of the CI workflow install.",
+   "proof": [
+    {
+     "at": ".github/workflows/ci.yml:51",
+     "has": "https://apt.llvm.org/llvm-snapshot.gpg.key"
     }
    ]
   },
@@ -1311,7 +1388,8 @@
     "Process and system monitor",
     "Linux backend",
     "BSD, macOS and Solaris backends",
-    "Host operating system"
+    "Host operating system",
+    "Terminal"
    ],
    "arrows": [
     {
@@ -1339,12 +1417,36 @@
      "has": "Settings_read(this, this->filename"
     },
     {
+     "from": "htoprc configuration file",
+     "to": "Settings and history manager",
+     "data": "system-wide htoprc, when neither the user's file nor ~/.htoprc can be read",
+     "kind": "legge",
+     "cite": "Settings.c:1143",
+     "has": "Settings_read(this, SYSCONFDIR \"/htoprc\""
+    },
+    {
      "from": "Settings and history manager",
      "to": "User settings",
      "data": "parsed screen, meter, and display settings",
      "kind": "scrive",
-     "cite": "Settings.c:1147",
-     "has": "Settings_defaultScreens(this)"
+     "cite": "Settings.c:462",
+     "has": "this->hideKernelThreads = atoi(option[1])"
+    },
+    {
+     "from": "Settings and history manager",
+     "to": "User settings",
+     "data": "built-in meters and screens when no htoprc can be read",
+     "kind": "scrive",
+     "cite": "Settings.c:1146",
+     "has": "Settings_defaultMeters(this, host)"
+    },
+    {
+     "from": "Settings and history manager",
+     "to": "Terminal",
+     "data": "warning that the htoprc has a newer format, which is not read and is replaced on exit",
+     "kind": "scrive",
+     "cite": "Settings.c:418",
+     "has": "specifies configuration format"
     },
     {
      "from": "User settings",
@@ -1353,6 +1455,14 @@
      "kind": "legge",
      "cite": "CommandLine.c:475",
      "has": "CRT_init(settings"
+    },
+    {
+     "from": "CLI entry and runtime loop",
+     "to": "Terminal",
+     "data": "curses screen, keyboard, and signal setup",
+     "kind": "usa",
+     "cite": "CRT.c:1187",
+     "has": "initscr();"
     },
     {
      "from": "CLI entry and runtime loop",
@@ -1373,26 +1483,34 @@
     {
      "from": "Process and system monitor",
      "to": "Linux backend",
-     "data": "Linux host and process scan call",
+     "data": "process scan of the backend compiled in (Linux)",
      "kind": "chiama",
-     "cite": "linux/LinuxMachine.c:864",
-     "has": "void Machine_scan(Machine* super)"
+     "cite": "ProcessTable.c:59",
+     "has": "ProcessTable_goThroughEntries(this)"
     },
     {
      "from": "Host operating system",
      "to": "Linux backend",
-     "data": "procfs, sysfs, GPU fdinfo, Netlink taskstats, and sensor readings",
+     "data": "procfs process entries",
      "kind": "legge",
      "cite": "linux/LinuxProcessTable.c:1891",
      "has": "LinuxProcessTable_recurseProcTree("
     },
     {
+     "from": "Host operating system",
+     "to": "Linux backend",
+     "data": "memory, CPU, swap, and hugepage counters from /proc and /sys",
+     "kind": "legge",
+     "cite": "linux/LinuxMachine.c:499",
+     "has": "fopen(PROCSTATFILE, \"r\")"
+    },
+    {
      "from": "Process and system monitor",
      "to": "BSD, macOS and Solaris backends",
-     "data": "BSD, Darwin, or Solaris host and process scan call",
+     "data": "process scan of the backend compiled in (BSD, Darwin, or Solaris)",
      "kind": "chiama",
-     "cite": "freebsd/FreeBSDMachine.c:397",
-     "has": "FreeBSDMachine_scanMemoryInfo(super)"
+     "cite": "ProcessTable.c:59",
+     "has": "ProcessTable_goThroughEntries(this)"
     },
     {
      "from": "Host operating system",
@@ -1405,18 +1523,18 @@
     {
      "from": "Linux backend",
      "to": "Process and system monitor",
-     "data": "updated Linux process rows and host counters",
+     "data": "new and updated Linux process rows",
      "kind": "trasferisce",
-     "cite": "linux/LinuxMachine.c:872",
-     "has": "LinuxMachine_scanCPUTime(this)"
+     "cite": "linux/LinuxProcessTable.c:1703",
+     "has": "ProcessTable_add(pt, proc)"
     },
     {
      "from": "BSD, macOS and Solaris backends",
      "to": "Process and system monitor",
-     "data": "updated BSD/macOS/Solaris process rows and counters",
+     "data": "new and updated BSD, macOS, or Solaris process rows",
      "kind": "trasferisce",
-     "cite": "solaris/SolarisMachine.c:287",
-     "has": "SolarisMachine_scanCPUTime(this)"
+     "cite": "freebsd/FreeBSDProcessTable.c:194",
+     "has": "ProcessTable_add(super, proc)"
     },
     {
      "from": "Process and system monitor",
@@ -1433,6 +1551,14 @@
      "kind": "trasferisce",
      "cite": "ScreenManager.c:271",
      "has": "ScreenManager_drawPanels(this, focus, force_redraw)"
+    },
+    {
+     "from": "Terminal",
+     "to": "Main screen",
+     "data": "key presses and mouse events, or a timeout that triggers the next scan",
+     "kind": "trasferisce",
+     "cite": "ScreenManager.c:282",
+     "has": "ch = Panel_getCh(panelFocus)"
     }
    ],
    "entries": [
@@ -1499,8 +1625,8 @@
      "to": "Main screen",
      "data": "history navigation suggestions on Up/Down keys",
      "kind": "legge",
-     "cite": "History.c:180",
-     "has": "History_navigate("
+     "cite": "IncSet.c:203",
+     "has": "History_navigate(this->history, &mode->editor, true)"
     },
     {
      "from": "Main screen",
@@ -1513,18 +1639,18 @@
     {
      "from": "Settings and history manager",
      "to": "Search and filter history file",
-     "data": "deduplicated history lines written with mode 0600",
+     "data": "deduplicated history lines written with mode 0600 when Enter confirms the text",
      "kind": "scrive",
-     "cite": "IncSet.c:238",
-     "has": "History_save(this->history)"
+     "cite": "History.c:142",
+     "has": "fprintf(fp, \"%s\\n\", this->entries[i])"
     },
     {
      "from": "Main screen",
      "to": "System administrator",
      "data": "highlighted match or filtered process list",
      "kind": "trasferisce",
-     "cite": "Action.c:318",
-     "has": "host->activeTable->incFilter = IncSet_filter(inc)"
+     "cite": "MainPanel.c:113",
+     "has": "host->activeTable->incFilter = IncSet_filter(this->inc)"
     }
    ],
    "entries": [
@@ -1618,7 +1744,7 @@
    ]
   },
   {
-   "name": "Process priority, affinity, I/O priority and scheduling adjustment",
+   "name": "Process and autogroup nice value change",
    "area": "funzioni principali",
    "types": [
     "funzionale"
@@ -1626,19 +1752,32 @@
    "nodes": [
     "System administrator",
     "Main screen",
-    "Process tuning panels",
     "Process and system monitor",
-    "Linux backend",
-    "Host operating system"
+    "Host operating system",
+    "Linux backend"
+   ],
+   "entries": [
+    {
+     "node": "Main screen",
+     "kind": "controllo dell'interfaccia",
+     "what": "F7, F8, [, or ] keybinding, and { or } for the Linux autogroup"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Host operating system",
+     "kind": "state change",
+     "what": "new nice value of the processes or of their autogroup (does nothing under --readonly)"
+    }
    ],
    "arrows": [
     {
      "from": "System administrator",
      "to": "Main screen",
-     "data": "F7/F8 nice, a affinity, Y scheduler, i I/O priority, or {/} autogroup keys",
+     "data": "F7 or ] for a higher priority, F8 or [ for a lower one",
      "kind": "attiva",
-     "cite": "Action.c:998",
-     "has": "keys['a'] = actionSetAffinity"
+     "cite": "Action.c:1021",
+     "has": "keys[KEY_F(7)] = actionHigherPriority"
     },
     {
      "from": "Main screen",
@@ -1649,36 +1788,20 @@
      "has": "Process_rowChangePriorityBy"
     },
     {
-     "from": "Main screen",
-     "to": "Process tuning panels",
-     "data": "open CPU affinity, scheduling policy, or I/O priority picker",
-     "kind": "chiama",
-     "cite": "Action.c:464",
-     "has": "AffinityPanel_new(host, affinity1"
-    },
-    {
-     "from": "Process tuning panels",
-     "to": "Process and system monitor",
-     "data": "chosen CPU affinity mask or scheduling policy and priority",
-     "kind": "chiama",
-     "cite": "Action.c:470",
-     "has": "Affinity_rowSet"
-    },
-    {
      "from": "Process and system monitor",
      "to": "Host operating system",
-     "data": "setpriority, sched_setaffinity/hwloc_set_proc_cpubind, or sched_setscheduler syscall",
+     "data": "new nice value",
      "kind": "chiama",
-     "cite": "Scheduling.c:117",
-     "has": "sched_setscheduler(Process_getPid(p)"
+     "cite": "Process.c:913",
+     "has": "setpriority(PRIO_PROCESS"
     },
     {
-     "from": "Process tuning panels",
-     "to": "Linux backend",
-     "data": "chosen Linux I/O scheduling class and priority",
-     "kind": "chiama",
-     "cite": "linux/Platform.c:186",
-     "has": "LinuxProcess_rowSetIOPriority"
+     "from": "System administrator",
+     "to": "Main screen",
+     "data": "{ or } keypress for the autogroup, on Linux",
+     "kind": "attiva",
+     "cite": "linux/Platform.c:225",
+     "has": "keys['{'] = Platform_actionLowerAutogroupPriority"
     },
     {
      "from": "Main screen",
@@ -1691,29 +1814,209 @@
     {
      "from": "Linux backend",
      "to": "Host operating system",
-     "data": "ioprio_set syscall or write to /proc/<pid>/autogroup",
+     "data": "new nice value of the autogroup, written to /proc/<pid>/autogroup",
      "kind": "scrive",
-     "cite": "linux/LinuxProcess.c:171",
-     "has": "syscall(SYS_ioprio_set"
+     "cite": "linux/LinuxProcess.c:204",
+     "has": "fputs(buffer, file)"
     }
+   ]
+  },
+  {
+   "name": "CPU affinity change",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "System administrator",
+    "Main screen",
+    "Process tuning panels",
+    "Process and system monitor",
+    "Host operating system"
    ],
    "entries": [
     {
      "node": "Main screen",
      "kind": "controllo dell'interfaccia",
-     "what": "F7/F8, a, Y, i, or {/} process tuning keys"
+     "what": "a keybinding, on a machine with more than one CPU"
     }
    ],
    "effects": [
     {
      "node": "Host operating system",
      "kind": "state change",
-     "what": "kernel priority, CPU mask, scheduling policy, I/O priority, or autogroup nice updated for target processes"
+     "what": "CPUs on which the processes may run (does nothing under --readonly)"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "System administrator",
+     "to": "Main screen",
+     "data": "a keypress",
+     "kind": "attiva",
+     "cite": "Action.c:998",
+     "has": "keys['a'] = actionSetAffinity"
+    },
+    {
+     "from": "Main screen",
+     "to": "Process tuning panels",
+     "data": "CPU list with the current affinity of the selected process",
+     "kind": "chiama",
+     "cite": "Action.c:464",
+     "has": "AffinityPanel_new(host, affinity1"
+    },
+    {
+     "from": "Process tuning panels",
+     "to": "Process and system monitor",
+     "data": "chosen CPUs for the selected or tagged processes",
+     "kind": "chiama",
+     "cite": "Action.c:470",
+     "has": "Affinity_rowSet"
+    },
+    {
+     "from": "Process and system monitor",
+     "to": "Host operating system",
+     "data": "CPU mask, through sched_setaffinity or hwloc",
+     "kind": "chiama",
+     "cite": "Affinity.c:112",
+     "has": "sched_setaffinity(Process_getPid(p)"
     }
    ]
   },
   {
-   "name": "Open files and system call tracing",
+   "name": "Scheduling policy change",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "System administrator",
+    "Main screen",
+    "Process tuning panels",
+    "Process and system monitor",
+    "Host operating system"
+   ],
+   "entries": [
+    {
+     "node": "Main screen",
+     "kind": "controllo dell'interfaccia",
+     "what": "Y keybinding"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Host operating system",
+     "kind": "state change",
+     "what": "scheduling policy and static priority of the processes (does nothing under --readonly)"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "System administrator",
+     "to": "Main screen",
+     "data": "Y keypress",
+     "kind": "attiva",
+     "cite": "Action.c:991",
+     "has": "keys['Y'] = actionSetSchedPolicy"
+    },
+    {
+     "from": "Main screen",
+     "to": "Process tuning panels",
+     "data": "list of the scheduling policies",
+     "kind": "chiama",
+     "cite": "Action.c:490",
+     "has": "Scheduling_newPolicyPanel(preSelectedPolicy)"
+    },
+    {
+     "from": "Main screen",
+     "to": "Process tuning panels",
+     "data": "list of the static priorities, for the policies that have one",
+     "kind": "chiama",
+     "cite": "Action.c:505",
+     "has": "Scheduling_newPriorityPanel(policy->key"
+    },
+    {
+     "from": "Process tuning panels",
+     "to": "Process and system monitor",
+     "data": "chosen policy and priority for the selected or tagged processes",
+     "kind": "chiama",
+     "cite": "Action.c:516",
+     "has": "Scheduling_rowSetPolicy"
+    },
+    {
+     "from": "Process and system monitor",
+     "to": "Host operating system",
+     "data": "scheduling policy and static priority",
+     "kind": "chiama",
+     "cite": "Scheduling.c:117",
+     "has": "sched_setscheduler(Process_getPid(p)"
+    }
+   ]
+  },
+  {
+   "name": "I/O priority change on Linux",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "System administrator",
+    "Main screen",
+    "Process tuning panels",
+    "Linux backend",
+    "Host operating system"
+   ],
+   "entries": [
+    {
+     "node": "Main screen",
+     "kind": "controllo dell'interfaccia",
+     "what": "i keybinding, on Linux"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Host operating system",
+     "kind": "state change",
+     "what": "I/O scheduling class and level of the processes (does nothing under --readonly)"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "System administrator",
+     "to": "Main screen",
+     "data": "i keypress",
+     "kind": "attiva",
+     "cite": "linux/Platform.c:224",
+     "has": "keys['i'] = Platform_actionSetIOPriority"
+    },
+    {
+     "from": "Main screen",
+     "to": "Process tuning panels",
+     "data": "list of the I/O classes and levels",
+     "kind": "chiama",
+     "cite": "linux/Platform.c:182",
+     "has": "IOPriorityPanel_new(ioprio1)"
+    },
+    {
+     "from": "Process tuning panels",
+     "to": "Linux backend",
+     "data": "chosen Linux I/O scheduling class and priority",
+     "kind": "chiama",
+     "cite": "linux/Platform.c:186",
+     "has": "LinuxProcess_rowSetIOPriority"
+    },
+    {
+     "from": "Linux backend",
+     "to": "Host operating system",
+     "data": "I/O class and level set with ioprio_set",
+     "kind": "chiama",
+     "cite": "linux/LinuxProcess.c:171",
+     "has": "syscall(SYS_ioprio_set"
+    }
+   ]
+  },
+  {
+   "name": "Open files inspection with lsof",
    "area": "integrazioni esterne",
    "types": [
     "funzionale"
@@ -1722,14 +2025,13 @@
     "System administrator",
     "Main screen",
     "Open files screen",
-    "System call trace screen",
-    "Local diagnostic utilities (lsof, strace, truss)"
+    "lsof"
    ],
    "arrows": [
     {
      "from": "System administrator",
      "to": "Main screen",
-     "data": "l (open files) or s (trace syscalls) keypress on selected process",
+     "data": "l keypress on the selected process",
      "kind": "attiva",
      "cite": "Action.c:1006",
      "has": "keys['l'] = actionLsof"
@@ -1744,14 +2046,14 @@
     },
     {
      "from": "Open files screen",
-     "to": "Local diagnostic utilities (lsof, strace, truss)",
+     "to": "lsof",
      "data": "fork and execlp lsof -P -o -p <pid> -F",
      "kind": "chiama",
      "cite": "OpenFilesScreen.c:134",
      "has": "execlp(\"lsof\""
     },
     {
-     "from": "Local diagnostic utilities (lsof, strace, truss)",
+     "from": "lsof",
      "to": "Open files screen",
      "data": "parsed file descriptor records over pipe",
      "kind": "trasferisce",
@@ -1765,6 +2067,57 @@
      "kind": "trasferisce",
      "cite": "OpenFilesScreen.c:96",
      "has": "Snapshot of files open in process"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Main screen",
+     "kind": "controllo dell'interfaccia",
+     "what": "l keybinding (disabled under --readonly)"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Open files screen",
+     "kind": "shown value",
+     "what": "open file descriptors of target process, or a message when lsof is missing"
+    }
+   ]
+  },
+  {
+   "name": "System call tracing with strace or truss",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "System administrator",
+    "Main screen",
+    "System call trace screen",
+    "strace / truss"
+   ],
+   "entries": [
+    {
+     "node": "Main screen",
+     "kind": "controllo dell'interfaccia",
+     "what": "s keybinding (disabled under --readonly)"
+    }
+   ],
+   "effects": [
+    {
+     "node": "System call trace screen",
+     "kind": "shown value",
+     "what": "live system call trace stream (terminated with SIGTERM on exit)"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "System administrator",
+     "to": "Main screen",
+     "data": "s keypress on the selected process",
+     "kind": "attiva",
+     "cite": "Action.c:1010",
+     "has": "keys['s'] = actionStrace"
     },
     {
      "from": "Main screen",
@@ -1776,14 +2129,22 @@
     },
     {
      "from": "System call trace screen",
-     "to": "Local diagnostic utilities (lsof, strace, truss)",
-     "data": "fork and execlp strace or truss attached to PID",
+     "to": "strace / truss",
+     "data": "strace attach to the PID on Linux",
      "kind": "chiama",
      "cite": "TraceScreen.c:102",
      "has": "execlp(\"strace\""
     },
     {
-     "from": "Local diagnostic utilities (lsof, strace, truss)",
+     "from": "System call trace screen",
+     "to": "strace / truss",
+     "data": "truss attach to the PID on the BSDs and Solaris",
+     "kind": "chiama",
+     "cite": "TraceScreen.c:96",
+     "has": "execlp(\"truss\""
+    },
+    {
+     "from": "strace / truss",
      "to": "System call trace screen",
      "data": "non-blocking stream of traced syscall lines",
      "kind": "trasferisce",
@@ -1797,30 +2158,19 @@
      "kind": "trasferisce",
      "cite": "TraceScreen.c:64",
      "has": "Trace of process %d"
-    }
-   ],
-   "entries": [
-    {
-     "node": "Main screen",
-     "kind": "controllo dell'interfaccia",
-     "what": "l (lsof) or s (strace/truss) keybinding"
-    }
-   ],
-   "effects": [
-    {
-     "node": "Open files screen",
-     "kind": "shown value",
-     "what": "open file descriptors of target process"
     },
     {
-     "node": "System call trace screen",
-     "kind": "shown value",
-     "what": "live system call trace stream (terminated with SIGTERM on exit)"
+     "from": "System call trace screen",
+     "to": "strace / truss",
+     "data": "SIGTERM to the tracer when the screen closes",
+     "kind": "invia",
+     "cite": "TraceScreen.c:51",
+     "has": "kill(this->child, SIGTERM)"
     }
    ]
   },
   {
-   "name": "Process locks, environment, command and backtrace inspection",
+   "name": "File locks inspection",
    "area": "funzioni principali",
    "types": [
     "funzionale"
@@ -1829,21 +2179,17 @@
     "System administrator",
     "Main screen",
     "File locks screen",
-    "Process environment screen",
-    "Process command screen",
-    "Process backtrace screen",
     "Linux backend",
-    "Shared platform helpers",
     "Host operating system"
    ],
    "arrows": [
     {
      "from": "System administrator",
      "to": "Main screen",
-     "data": "x (locks), e (env), w (command), or b (backtrace) keypress",
+     "data": "x keypress on the selected process",
      "kind": "attiva",
-     "cite": "Action.c:1003",
-     "has": "keys['e'] = actionShowEnvScreen"
+     "cite": "Action.c:1014",
+     "has": "keys['x'] = actionShowLocks"
     },
     {
      "from": "Main screen",
@@ -1864,18 +2210,18 @@
     {
      "from": "Host operating system",
      "to": "Linux backend",
-     "data": "/proc/<pid>/fdinfo/ lock entries and /proc/<pid>/environ bytes",
+     "data": "lock lines of /proc/<pid>/fdinfo",
      "kind": "legge",
-     "cite": "linux/Platform.c:524",
-     "has": "%s/%\"PRIi64\"/environ"
+     "cite": "linux/Platform.c:610",
+     "has": "fgets(buffer, sizeof(buffer), fp)"
     },
     {
      "from": "Linux backend",
      "to": "File locks screen",
      "data": "parsed file lock entries",
      "kind": "trasferisce",
-     "cite": "linux/Platform.c:571",
-     "has": "Platform_getProcessLocks(pid_t pid)"
+     "cite": "linux/Platform.c:652",
+     "has": "return pdata;"
     },
     {
      "from": "File locks screen",
@@ -1884,6 +2230,58 @@
      "kind": "trasferisce",
      "cite": "ProcessLocksScreen.c:39",
      "has": "Snapshot of file locks of process"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Main screen",
+     "kind": "controllo dell'interfaccia",
+     "what": "x keybinding"
+    }
+   ],
+   "effects": [
+    {
+     "node": "File locks screen",
+     "kind": "shown value",
+     "what": "active file locks for the process on Linux; the other platforms show that the feature is not supported"
+    }
+   ]
+  },
+  {
+   "name": "Process environment inspection",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "System administrator",
+    "Main screen",
+    "Process environment screen",
+    "Linux backend",
+    "Host operating system"
+   ],
+   "entries": [
+    {
+     "node": "Main screen",
+     "kind": "controllo dell'interfaccia",
+     "what": "e keybinding"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Process environment screen",
+     "kind": "shown value",
+     "what": "environment variables of the process"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "System administrator",
+     "to": "Main screen",
+     "data": "e keypress on the selected process",
+     "kind": "attiva",
+     "cite": "Action.c:1003",
+     "has": "keys['e'] = actionShowEnvScreen"
     },
     {
      "from": "Main screen",
@@ -1902,20 +2300,64 @@
      "has": "Platform_getProcessEnv("
     },
     {
+     "from": "Host operating system",
+     "to": "Linux backend",
+     "data": "NUL separated variables of /proc/<pid>/environ",
+     "kind": "legge",
+     "cite": "linux/Platform.c:541",
+     "has": "read(fd, env + size, capacity - size)"
+    },
+    {
      "from": "Linux backend",
      "to": "Process environment screen",
      "data": "NUL-separated environment variables",
      "kind": "trasferisce",
-     "cite": "linux/Platform.c:522",
-     "has": "Platform_getProcessEnv(pid_t pid)"
+     "cite": "linux/Platform.c:568",
+     "has": "return env;"
     },
     {
      "from": "Process environment screen",
      "to": "System administrator",
      "data": "process environment variables",
      "kind": "trasferisce",
-     "cite": "Action.c:937",
-     "has": "InfoScreen_run((InfoScreen*)es)"
+     "cite": "EnvScreen.c:36",
+     "has": "InfoScreen_drawTitled(this, \"Environment of process"
+    }
+   ]
+  },
+  {
+   "name": "Full command line display",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "System administrator",
+    "Main screen",
+    "Process command screen"
+   ],
+   "entries": [
+    {
+     "node": "Main screen",
+     "kind": "controllo dell'interfaccia",
+     "what": "w keybinding"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Process command screen",
+     "kind": "shown value",
+     "what": "wrapped full command line"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "System administrator",
+     "to": "Main screen",
+     "data": "w keypress on the selected process",
+     "kind": "attiva",
+     "cite": "Action.c:1013",
+     "has": "keys['w'] = actionShowCommandScreen"
     },
     {
      "from": "Main screen",
@@ -1932,6 +2374,44 @@
      "kind": "trasferisce",
      "cite": "Action.c:955",
      "has": "InfoScreen_run((InfoScreen*)cmdScr)"
+    }
+   ]
+  },
+  {
+   "name": "Process backtrace inspection",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "System administrator",
+    "Main screen",
+    "Process backtrace screen",
+    "Shared platform helpers",
+    "Host operating system"
+   ],
+   "entries": [
+    {
+     "node": "Main screen",
+     "kind": "controllo dell'interfaccia",
+     "what": "b keybinding, present when built with --enable-backtrace and not blocked by --readonly"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Process backtrace screen",
+     "kind": "shown value",
+     "what": "stack frames for the process and its threads, or the ptrace or libunwind error"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "System administrator",
+     "to": "Main screen",
+     "data": "b keypress on the selected process",
+     "kind": "attiva",
+     "cite": "Action.c:1000",
+     "has": "keys['b'] = actionBacktrace"
     },
     {
      "from": "Main screen",
@@ -1950,20 +2430,36 @@
      "has": "UnwindPtrace_makeBacktrace("
     },
     {
-     "from": "Host operating system",
-     "to": "Shared platform helpers",
-     "data": "target thread registers and stack via ptrace attach",
-     "kind": "legge",
+     "from": "Shared platform helpers",
+     "to": "Host operating system",
+     "data": "ptrace attach that stops the thread",
+     "kind": "chiama",
      "cite": "generic/UnwindPtrace.c:34",
      "has": "ptrace(PTRACE_ATTACH"
     },
     {
+     "from": "Host operating system",
+     "to": "Shared platform helpers",
+     "data": "program counter, symbol, and object of each frame, read with libunwind",
+     "kind": "legge",
+     "cite": "generic/UnwindPtrace.c:107",
+     "has": "unw_get_reg(&cursor, UNW_REG_IP, &pc)"
+    },
+    {
+     "from": "Shared platform helpers",
+     "to": "Host operating system",
+     "data": "ptrace detach that lets the thread run again",
+     "kind": "chiama",
+     "cite": "generic/UnwindPtrace.c:45",
+     "has": "ptrace(PTRACE_DETACH"
+    },
+    {
      "from": "Shared platform helpers",
      "to": "Process backtrace screen",
-     "data": "unwound and optionally demangled stack frames",
+     "data": "frames with demangled names when demangling is built in",
      "kind": "trasferisce",
-     "cite": "generic/Demangle.c:31",
-     "has": "cplus_demangle(mangled, options)"
+     "cite": "generic/UnwindPtrace.c:133",
+     "has": "Vector_add(frames"
     },
     {
      "from": "Process backtrace screen",
@@ -1972,35 +2468,6 @@
      "kind": "trasferisce",
      "cite": "Action.c:646",
      "has": "ScreenManager_run(screenManager"
-    }
-   ],
-   "entries": [
-    {
-     "node": "Main screen",
-     "kind": "controllo dell'interfaccia",
-     "what": "x, e, w, or b process inspection keybinding"
-    }
-   ],
-   "effects": [
-    {
-     "node": "File locks screen",
-     "kind": "shown value",
-     "what": "active file locks for the process"
-    },
-    {
-     "node": "Process environment screen",
-     "kind": "shown value",
-     "what": "environment variables of the process"
-    },
-    {
-     "node": "Process command screen",
-     "kind": "shown value",
-     "what": "wrapped full command line"
-    },
-    {
-     "node": "Process backtrace screen",
-     "kind": "shown value",
-     "what": "stack frames for the process and its threads"
     }
    ]
   },
@@ -2018,7 +2485,8 @@
     "User settings",
     "CLI entry and runtime loop",
     "Settings and history manager",
-    "htoprc configuration file"
+    "htoprc configuration file",
+    "Terminal"
    ],
    "arrows": [
     {
@@ -2048,7 +2516,15 @@
     {
      "from": "Setup screen",
      "to": "User settings",
-     "data": "updated settings and changed flag",
+     "data": "changed display option and the mark that the settings must be saved",
+     "kind": "scrive",
+     "cite": "DisplayOptionsPanel.c:229",
+     "has": "this->settings->changed = true"
+    },
+    {
+     "from": "Setup screen",
+     "to": "User settings",
+     "data": "meters and header layout written back when Setup closes",
      "kind": "scrive",
      "cite": "Action.c:110",
      "has": "Header_writeBackToSettings(st->header)"
@@ -2092,6 +2568,14 @@
      "kind": "scrive",
      "cite": "Settings.c:911",
      "has": "rename(tmpFilename, this->filename)"
+    },
+    {
+     "from": "CLI entry and runtime loop",
+     "to": "Terminal",
+     "data": "error message when the file cannot be written",
+     "kind": "scrive",
+     "cite": "CommandLine.c:529",
+     "has": "Cannot save configuration to"
     }
    ],
    "entries": [
@@ -2105,7 +2589,7 @@
     {
      "node": "htoprc configuration file",
      "kind": "state change",
-     "what": "updated htoprc saved on clean exit"
+     "what": "updated htoprc saved on clean exit, and left alone when it is not a regular file that the user owns and can write (Settings.c:376)"
     }
    ]
   },
@@ -2127,18 +2611,34 @@
     {
      "from": "System administrator",
      "to": "PCP PMAPI client",
-     "data": "pcp-htop invocation with --host/--hostzone/--timezone flags and PCP environment variables (e.g. archive context)",
+     "data": "pcp-htop start, with the options libpcp takes from the environment only, such as an archive to replay",
      "kind": "attiva",
      "cite": "pcp-htop.c:31",
      "has": "pmGetOptions(argc, argv, &opts)"
     },
     {
+     "from": "System administrator",
+     "to": "PCP PMAPI client",
+     "data": "--host address of the remote pmcd (--hostzone and --timezone are read beside it)",
+     "kind": "attiva",
+     "cite": "pcp/Platform.c:890",
+     "has": "__pmAddOptHost(&opts, optarg)"
+    },
+    {
      "from": "PCP PMAPI client",
      "to": "Performance Co-Pilot pmcd",
-     "data": "open PMAPI host, archive, or local context and lookup metric descriptors",
+     "data": "open PMAPI host, archive, or local context",
      "kind": "chiama",
      "cite": "pcp/Platform.c:374",
      "has": "pmNewContext(opts.context, source)"
+    },
+    {
+     "from": "PCP PMAPI client",
+     "to": "Performance Co-Pilot pmcd",
+     "data": "second try with a local context when no host was asked for and the local pmcd does not answer",
+     "kind": "chiama",
+     "cite": "pcp/Platform.c:378",
+     "has": "pmNewContext(opts.context, NULL)"
     },
     {
      "from": "PCP PMAPI client",
@@ -2161,8 +2661,32 @@
      "to": "PCP PMAPI client",
      "data": "registered custom PCP metric names",
      "kind": "trasferisce",
+     "cite": "pcp/PCPDynamicColumn.c:47",
+     "has": "Platform_addMetric(metric, metricName)"
+    },
+    {
+     "from": "PCP PMAPI client",
+     "to": "Performance Co-Pilot pmcd",
+     "data": "metric name lookup",
+     "kind": "chiama",
      "cite": "pcp/Platform.c:418",
      "has": "pmLookupName(total, pcp->names, pcp->pmids)"
+    },
+    {
+     "from": "PCP PMAPI client",
+     "to": "Performance Co-Pilot pmcd",
+     "data": "metric descriptor lookup",
+     "kind": "chiama",
+     "cite": "pcp/Platform.c:425",
+     "has": "pmLookupDescs(total, pcp->pmids, pcp->descs)"
+    },
+    {
+     "from": "PCP PMAPI client",
+     "to": "Performance Co-Pilot pmcd",
+     "data": "proc.control.perclient.threads set to 1 for this client",
+     "kind": "chiama",
+     "cite": "pcp/Metric.c:221",
+     "has": "pmStore(result)"
     },
     {
      "from": "PCP PMAPI client",
@@ -2228,17 +2752,25 @@
    ],
    "arrows": [
     {
+     "from": "Main screen",
+     "to": "Process and system monitor",
+     "data": "meter refresh on every update interval",
+     "kind": "chiama",
+     "cite": "ScreenManager.c:153",
+     "has": "Header_updateData(this->header)"
+    },
+    {
      "from": "Process and system monitor",
      "to": "Linux backend",
      "data": "header meter refresh tick for Systemd and OpenRC meters",
      "kind": "chiama",
-     "cite": "Header.c:232",
-     "has": "bool Header_updateData(Header* this)"
+     "cite": "Header.c:238",
+     "has": "Meter_updateValues(meter)"
     },
     {
      "from": "Linux backend",
      "to": "systemd",
-     "data": "D-Bus property query via libsystemd or systemctl show fallback",
+     "data": "D-Bus property query via libsystemd",
      "kind": "chiama",
      "cite": "linux/SystemdMeter.c:141",
      "has": "sym_sd_bus_get_property_string("
@@ -2246,7 +2778,23 @@
     {
      "from": "systemd",
      "to": "Linux backend",
-     "data": "SystemState, NFailedUnits, NNames, NJobs, and NInstalledJobs",
+     "data": "SystemState and unit and job counters over D-Bus",
+     "kind": "trasferisce",
+     "cite": "linux/SystemdMeter.c:147",
+     "has": "&ctx->systemState"
+    },
+    {
+     "from": "Linux backend",
+     "to": "systemd",
+     "data": "systemctl show subprocess when the D-Bus query fails, skipped under --readonly",
+     "kind": "chiama",
+     "cite": "linux/SystemdMeter.c:243",
+     "has": "\"systemctl\""
+    },
+    {
+     "from": "systemd",
+     "to": "Linux backend",
+     "data": "SystemState, NFailedUnits, NNames, NJobs, and NInstalledJobs printed by systemctl",
      "kind": "trasferisce",
      "cite": "linux/SystemdMeter.c:270",
      "has": "fgets(lineBuffer, sizeof(lineBuffer), commandOutput)"
@@ -2254,17 +2802,33 @@
     {
      "from": "Linux backend",
      "to": "OpenRC",
-     "data": "rc-status -C runlevel and INI service status invocation",
+     "data": "rc-status runlevel query",
      "kind": "chiama",
-     "cite": "linux/OpenRCMeter.c:76",
-     "has": "execlp(\"rc-status\""
+     "cite": "linux/OpenRCMeter.c:84",
+     "has": "\"rc-status\", \"-C\", \"-r\""
+    },
+    {
+     "from": "Linux backend",
+     "to": "OpenRC",
+     "data": "rc-status service status in INI form",
+     "kind": "chiama",
+     "cite": "linux/OpenRCMeter.c:82",
+     "has": "\"rc-status\", \"-C\", \"-f\", \"ini\""
     },
     {
      "from": "OpenRC",
      "to": "Linux backend",
-     "data": "runlevel name and started/stopped service counts",
+     "data": "runlevel name",
      "kind": "trasferisce",
      "cite": "linux/OpenRCMeter.c:119",
+     "has": "fgets(lineBuffer, sizeof(lineBuffer), commandOutput)"
+    },
+    {
+     "from": "OpenRC",
+     "to": "Linux backend",
+     "data": "started and stopped service counts",
+     "kind": "trasferisce",
+     "cite": "linux/OpenRCMeter.c:146",
      "has": "fgets(lineBuffer, sizeof(lineBuffer), commandOutput)"
     },
     {
@@ -2272,13 +2836,13 @@
      "to": "Main screen",
      "data": "formatted service manager health lines in header",
      "kind": "trasferisce",
-     "cite": "Header.c:205",
-     "has": "void Header_draw(const Header* this)"
+     "cite": "Header.c:224",
+     "has": "meter->draw(meter, colDims.x1, y, drawWidth)"
     }
    ],
    "entries": [
     {
-     "node": "Process and system monitor",
+     "node": "Main screen",
      "kind": "orario",
      "what": "periodic header meter update loop"
     }
@@ -2316,8 +2880,8 @@
      "to": "Help screen",
      "data": "open online help screen",
      "kind": "chiama",
-     "cite": "Action.c:1015",
-     "has": "keys[KEY_F(1)] = actionHelp"
+     "cite": "MainPanel.c:138",
+     "has": "(this->keys[ch])(this->state)"
     },
     {
      "from": "Help screen",
@@ -2352,13 +2916,14 @@
    "nodes": [
     "Host operating system",
     "CLI entry and runtime loop",
-    "Settings and history manager"
+    "Settings and history manager",
+    "Terminal"
    ],
    "arrows": [
     {
      "from": "Host operating system",
      "to": "CLI entry and runtime loop",
-     "data": "fatal signal (SIGSEGV, SIGFPE, SIGILL, SIGBUS, SIGPIPE, SIGSYS, SIGABRT)",
+     "data": "fatal signal (SIGSEGV, SIGFPE, SIGILL, SIGBUS, SIGSYS, SIGABRT, and SIGPIPE except in pcp-htop)",
      "kind": "attiva",
      "cite": "CRT.c:1089",
      "has": "act.sa_handler = CRT_handleSIGSEGV"
@@ -2370,6 +2935,30 @@
      "kind": "chiama",
      "cite": "CRT.c:1478",
      "has": "Settings_write(CRT_settings, true)"
+    },
+    {
+     "from": "CLI entry and runtime loop",
+     "to": "Terminal",
+     "data": "curses mode ended before anything is printed",
+     "kind": "usa",
+     "cite": "CRT.c:1437",
+     "has": "CRT_done()"
+    },
+    {
+     "from": "CLI entry and runtime loop",
+     "to": "Terminal",
+     "data": "error report, stack trace when built in, and disassembly hint on stderr",
+     "kind": "scrive",
+     "cite": "CRT.c:1452",
+     "has": "full_write_str(STDERR_FILENO, err_buf)"
+    },
+    {
+     "from": "Settings and history manager",
+     "to": "Terminal",
+     "data": "active settings on stderr, separated by semicolons",
+     "kind": "scrive",
+     "cite": "Settings.c:773",
+     "has": "fp = stderr;"
     }
    ],
    "entries": [
@@ -2404,7 +2993,9 @@
     "CI workflow",
     "Build and test suite",
     "htop TUI",
-    "pcp-htop"
+    "pcp-htop",
+    "LLVM APT repository",
+    "GitHub"
    ],
    "arrows": [
     {
@@ -2418,23 +3009,55 @@
     {
      "from": "Github Actions",
      "to": "CI workflow",
-     "data": "dispatch Linux, macOS, BSD, Solaris, and lint jobs",
+     "data": "dispatch Linux, macOS, BSD, Solaris, and lint jobs (the NetBSD job is disabled)",
      "kind": "chiama",
      "cite": ".github/workflows/ci.yml:14",
      "has": "build-ubuntu-latest-minimal-gcc:"
     },
     {
      "from": "CI workflow",
+     "to": "LLVM APT repository",
+     "data": "download request for the package signing key",
+     "kind": "chiama",
+     "cite": ".github/workflows/ci.yml:51",
+     "has": "wget -qO - https://apt.llvm.org"
+    },
+    {
+     "from": "LLVM APT repository",
+     "to": "CI workflow",
+     "data": "clang 22 packages signing key and package source",
+     "kind": "trasferisce",
+     "cite": ".github/workflows/ci.yml:51",
+     "has": "https://apt.llvm.org/llvm-snapshot.gpg.key"
+    },
+    {
+     "from": "CI workflow",
+     "to": "GitHub",
+     "data": "download request for the PCP release",
+     "kind": "chiama",
+     "cite": ".github/workflows/ci.yml:277",
+     "has": "curl -f -L -O"
+    },
+    {
+     "from": "GitHub",
+     "to": "CI workflow",
+     "data": "Performance Co-Pilot disk image for the macOS PCP job",
+     "kind": "trasferisce",
+     "cite": ".github/workflows/ci.yml:277",
+     "has": "https://github.com/performancecopilot/pcp/releases/download/"
+    },
+    {
+     "from": "CI workflow",
      "to": "Build and test suite",
-     "data": "run autogen.sh, configure, make, distcheck, and check-pcp-style.sh",
+     "data": "run autogen.sh, configure, make, and distcheck",
      "kind": "chiama",
      "cite": ".github/workflows/ci.yml:25",
      "has": "run: ./autogen.sh"
     },
     {
-     "from": "Build and test suite",
+     "from": "CI workflow",
      "to": "htop TUI",
-     "data": "compile htop and execute ASan/UBSan smoke runs (-h, -n 5, -n 5 -t, -d 1 -n 50)",
+     "data": "ASan/UBSan smoke runs of the built program (-h, -n 5, -n 5 -t, -d 1 -n 50)",
      "kind": "chiama",
      "cite": ".github/workflows/ci.yml:238",
      "has": "run: ./htop -n 5"
@@ -2446,6 +3069,14 @@
      "kind": "chiama",
      "cite": ".github/workflows/ci.yml:154",
      "has": "--enable-pcp"
+    },
+    {
+     "from": "CI workflow",
+     "to": "Build and test suite",
+     "data": "style check of the bundled PCP configuration files",
+     "kind": "chiama",
+     "cite": ".github/workflows/ci.yml:436",
+     "has": "./check-pcp-style.sh"
     }
    ],
    "entries": [
@@ -2469,27 +3100,42 @@
    ]
   },
   {
-   "name": "Scheduled static security and quality scans",
+   "name": "CodeQL security analysis",
    "area": "esercizio",
    "types": [
-    "operativo",
     "devops"
    ],
    "nodes": [
+    "Developer",
     "Github Actions",
     "CodeQL analysis",
-    "GitHub CodeQL",
-    "Coverity scan workflow",
-    "Coverity Scan"
+    "Build and test suite",
+    "GitHub CodeQL"
    ],
    "arrows": [
     {
+     "from": "Developer",
+     "to": "Github Actions",
+     "data": "push or pull request on the main branch",
+     "kind": "attiva",
+     "cite": ".github/workflows/codeql-analysis.yml:4",
+     "has": "push:"
+    },
+    {
      "from": "Github Actions",
      "to": "CodeQL analysis",
-     "data": "weekly Sunday 01:00 UTC schedule or main push/PR",
+     "data": "weekly schedule, Sunday 01:00 UTC",
      "kind": "attiva",
      "cite": ".github/workflows/codeql-analysis.yml:9",
      "has": "cron: '0 1 * * 0'"
+    },
+    {
+     "from": "CodeQL analysis",
+     "to": "Build and test suite",
+     "data": "htop build observed by CodeQL",
+     "kind": "chiama",
+     "cite": ".github/workflows/codeql-analysis.yml:48",
+     "has": "run: make"
     },
     {
      "from": "CodeQL analysis",
@@ -2498,7 +3144,42 @@
      "kind": "chiama",
      "cite": ".github/workflows/codeql-analysis.yml:51",
      "has": "github/codeql-action/analyze@v4"
+    }
+   ],
+   "entries": [
+    {
+     "node": "CodeQL analysis",
+     "kind": "orario",
+     "what": "Every Sunday at 01:00 UTC."
     },
+    {
+     "node": "CodeQL analysis",
+     "kind": "evento del repository",
+     "what": "A push or pull request targets main."
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub CodeQL",
+     "kind": "state change",
+     "what": "CodeQL security alerts updated"
+    }
+   ]
+  },
+  {
+   "name": "Daily Coverity defect scan",
+   "area": "esercizio",
+   "types": [
+    "operativo",
+    "devops"
+   ],
+   "nodes": [
+    "Github Actions",
+    "Coverity scan workflow",
+    "Coverity Scan",
+    "Build and test suite"
+   ],
+   "arrows": [
     {
      "from": "Github Actions",
      "to": "Coverity scan workflow",
@@ -2506,6 +3187,30 @@
      "kind": "attiva",
      "cite": ".github/workflows/coverity.yml:4",
      "has": "cron:  '0 1 * * *'"
+    },
+    {
+     "from": "Coverity scan workflow",
+     "to": "Coverity Scan",
+     "data": "download request with the project name and COVERITY_TOKEN",
+     "kind": "chiama",
+     "cite": ".github/workflows/coverity.yml:19",
+     "has": "--post-data"
+    },
+    {
+     "from": "Coverity Scan",
+     "to": "Coverity scan workflow",
+     "data": "Coverity build tool archive, unpacked for the build",
+     "kind": "trasferisce",
+     "cite": ".github/workflows/coverity.yml:21",
+     "has": "tar xzf coverity_tool.tgz"
+    },
+    {
+     "from": "Coverity scan workflow",
+     "to": "Build and test suite",
+     "data": "htop build under cov-build",
+     "kind": "chiama",
+     "cite": ".github/workflows/coverity.yml:33",
+     "has": "cov-build --dir cov-int make"
     },
     {
      "from": "Coverity scan workflow",
@@ -2518,22 +3223,12 @@
    ],
    "entries": [
     {
-     "node": "CodeQL analysis",
-     "kind": "orario",
-     "what": "weekly cron 0 1 * * 0 (and push/PR to main)"
-    },
-    {
      "node": "Coverity scan workflow",
      "kind": "orario",
      "what": "daily cron 0 1 * * *"
     }
    ],
    "effects": [
-    {
-     "node": "GitHub CodeQL",
-     "kind": "state change",
-     "what": "CodeQL security alerts updated"
-    },
     {
      "node": "Coverity Scan",
      "kind": "state change",
@@ -2590,9 +3285,17 @@
     {
      "from": "Release archive workflow",
      "to": "GitHub",
-     "data": "uploaded htop-<version>.tar.xz and .sha256 release assets",
+     "data": "uploaded htop-<version>.tar.xz release asset",
      "kind": "scrive",
      "cite": ".github/workflows/build_release.yml:34",
+     "has": "actions/upload-release-asset@v1"
+    },
+    {
+     "from": "Release archive workflow",
+     "to": "GitHub",
+     "data": "uploaded .tar.xz.sha256 checksum asset",
+     "kind": "scrive",
+     "cite": ".github/workflows/build_release.yml:44",
      "has": "actions/upload-release-asset@v1"
     }
    ],
@@ -2613,6 +3316,1338 @@
      "node": "GitHub",
      "kind": "state change",
      "what": "source tarball and SHA-256 checksum attached to the release"
+    }
+   ]
+  },
+  {
+   "name": "Process list sorting and tree view",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "System administrator",
+    "Main screen",
+    "User settings",
+    "Sort by panel",
+    "Process and system monitor"
+   ],
+   "entries": [
+    {
+     "node": "Main screen",
+     "kind": "controllo dell'interfaccia",
+     "what": "F6, N, P, M, T, I, F5, or t keybinding, or a click on a column title"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Main screen",
+     "kind": "shown value",
+     "what": "process list in the chosen order or as a tree"
+    },
+    {
+     "node": "User settings",
+     "kind": "state change",
+     "what": "sort key, direction, and tree view of the active screen changed and saved on exit"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "System administrator",
+     "to": "Main screen",
+     "data": "F6 sort panel request",
+     "kind": "attiva",
+     "cite": "Action.c:1020",
+     "has": "keys[KEY_F(6)] = actionSetSortColumn"
+    },
+    {
+     "from": "User settings",
+     "to": "Sort by panel",
+     "data": "columns of the active screen",
+     "kind": "legge",
+     "cite": "Action.c:183",
+     "has": "settings->ss->fields"
+    },
+    {
+     "from": "Main screen",
+     "to": "Sort by panel",
+     "data": "open the column picker",
+     "kind": "chiama",
+     "cite": "Action.c:201",
+     "has": "Action_pickFromVector(st, sortPanel, 14, false)"
+    },
+    {
+     "from": "Sort by panel",
+     "to": "User settings",
+     "data": "chosen sort column",
+     "kind": "scrive",
+     "cite": "Action.c:203",
+     "has": "Action_setSortKey(settings, field->key)"
+    },
+    {
+     "from": "Main screen",
+     "to": "User settings",
+     "data": "tree view switched on or off",
+     "kind": "scrive",
+     "cite": "Action.c:285",
+     "has": "ss->treeView = !ss->treeView"
+    },
+    {
+     "from": "Main screen",
+     "to": "User settings",
+     "data": "mark that the settings must be saved on exit",
+     "kind": "scrive",
+     "cite": "MainPanel.c:168",
+     "has": "host->settings->changed = true"
+    },
+    {
+     "from": "Main screen",
+     "to": "Process and system monitor",
+     "data": "rebuild of the displayed rows",
+     "kind": "chiama",
+     "cite": "ScreenManager.c:166",
+     "has": "Table_rebuildPanel(host->activeTable)"
+    },
+    {
+     "from": "Process and system monitor",
+     "to": "Main screen",
+     "data": "rows in the new order",
+     "kind": "trasferisce",
+     "cite": "Table.c:336",
+     "has": "Panel_set(this->panel, idx, (Object*)row)"
+    },
+    {
+     "from": "Main screen",
+     "to": "System administrator",
+     "data": "redrawn process list",
+     "kind": "trasferisce",
+     "cite": "ScreenManager.c:271",
+     "has": "ScreenManager_drawPanels(this, focus, force_redraw)"
+    }
+   ]
+  },
+  {
+   "name": "Process filtering by user",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "System administrator",
+    "Main screen",
+    "Process and system monitor",
+    "User filter panel"
+   ],
+   "entries": [
+    {
+     "node": "Main screen",
+     "kind": "controllo dell'interfaccia",
+     "what": "u keybinding"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Main screen",
+     "kind": "shown value",
+     "what": "only the processes of the chosen user, or all of them"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "System administrator",
+     "to": "Main screen",
+     "data": "u keypress",
+     "kind": "attiva",
+     "cite": "Action.c:1012",
+     "has": "keys['u'] = actionFilterByUser"
+    },
+    {
+     "from": "Process and system monitor",
+     "to": "User filter panel",
+     "data": "users seen among the scanned processes",
+     "kind": "legge",
+     "cite": "Action.c:555",
+     "has": "UsersTable_foreach(host->usersTable"
+    },
+    {
+     "from": "Main screen",
+     "to": "User filter panel",
+     "data": "open the user picker",
+     "kind": "chiama",
+     "cite": "Action.c:559",
+     "has": "Action_pickFromVector(st, usersPanel, 19, false)"
+    },
+    {
+     "from": "User filter panel",
+     "to": "Process and system monitor",
+     "data": "chosen user id",
+     "kind": "scrive",
+     "cite": "Action.c:564",
+     "has": "Action_setUserOnly(ListItem_getRef(picked), &host->userId)"
+    },
+    {
+     "from": "Process and system monitor",
+     "to": "Main screen",
+     "data": "rows whose owner matches",
+     "kind": "trasferisce",
+     "cite": "Table.c:333",
+     "has": "Row_matchesFilter(row, this)"
+    },
+    {
+     "from": "Main screen",
+     "to": "System administrator",
+     "data": "redrawn process list",
+     "kind": "trasferisce",
+     "cite": "ScreenManager.c:271",
+     "has": "ScreenManager_drawPanels(this, focus, force_redraw)"
+    }
+   ]
+  },
+  {
+   "name": "Thread and container process visibility toggling",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "System administrator",
+    "Main screen",
+    "User settings",
+    "Process and system monitor",
+    "Linux backend"
+   ],
+   "entries": [
+    {
+     "node": "Main screen",
+     "kind": "controllo dell'interfaccia",
+     "what": "H, K, or O keybinding, or a click on the thread counts of the Tasks meter"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Main screen",
+     "kind": "shown value",
+     "what": "user threads, kernel threads, or container processes shown or hidden"
+    },
+    {
+     "node": "User settings",
+     "kind": "state change",
+     "what": "display options changed and saved on exit"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "System administrator",
+     "to": "Main screen",
+     "data": "K, H, or O keypress",
+     "kind": "attiva",
+     "cite": "Action.c:982",
+     "has": "keys['K'] = actionToggleKernelThreads"
+    },
+    {
+     "from": "Main screen",
+     "to": "User settings",
+     "data": "hide kernel threads option inverted",
+     "kind": "scrive",
+     "cite": "Action.c:234",
+     "has": "settings->hideKernelThreads = !settings->hideKernelThreads"
+    },
+    {
+     "from": "Main screen",
+     "to": "User settings",
+     "data": "hide user threads option inverted",
+     "kind": "scrive",
+     "cite": "Action.c:246",
+     "has": "settings->hideUserlandThreads = !settings->hideUserlandThreads"
+    },
+    {
+     "from": "Main screen",
+     "to": "User settings",
+     "data": "hide container processes option inverted",
+     "kind": "scrive",
+     "cite": "Action.c:258",
+     "has": "settings->hideRunningInContainer = !settings->hideRunningInContainer"
+    },
+    {
+     "from": "Main screen",
+     "to": "Process and system monitor",
+     "data": "immediate process rescan",
+     "kind": "chiama",
+     "cite": "Action.c:239",
+     "has": "Machine_scanTables(st->host)"
+    },
+    {
+     "from": "Process and system monitor",
+     "to": "Linux backend",
+     "data": "process scan",
+     "kind": "chiama",
+     "cite": "ProcessTable.c:59",
+     "has": "ProcessTable_goThroughEntries(this)"
+    },
+    {
+     "from": "User settings",
+     "to": "Linux backend",
+     "data": "hide options applied to every scanned process",
+     "kind": "legge",
+     "cite": "linux/LinuxProcessTable.c:1526",
+     "has": "settings->hideKernelThreads"
+    },
+    {
+     "from": "Linux backend",
+     "to": "Main screen",
+     "data": "show flag of each row",
+     "kind": "trasferisce",
+     "cite": "linux/LinuxProcessTable.c:1824",
+     "has": "proc->super.show = !"
+    },
+    {
+     "from": "Main screen",
+     "to": "System administrator",
+     "data": "redrawn process list",
+     "kind": "trasferisce",
+     "cite": "ScreenManager.c:271",
+     "has": "ScreenManager_drawPanels(this, focus, force_redraw)"
+    }
+   ]
+  },
+  {
+   "name": "Screen tab switching",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "System administrator",
+    "Main screen",
+    "User settings",
+    "Process and system monitor"
+   ],
+   "entries": [
+    {
+     "node": "Main screen",
+     "kind": "controllo dell'interfaccia",
+     "what": "Tab or Shift-Tab keybinding, or a click on a tab"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Main screen",
+     "kind": "shown value",
+     "what": "columns, order, and rows of the chosen screen tab"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "System administrator",
+     "to": "Main screen",
+     "data": "Tab keypress",
+     "kind": "attiva",
+     "cite": "Action.c:1028",
+     "has": "keys['\\t'] = actionNextScreen"
+    },
+    {
+     "from": "User settings",
+     "to": "Main screen",
+     "data": "layout of the chosen screen",
+     "kind": "legge",
+     "cite": "Action.c:371",
+     "has": "settings->ss = settings->screens[ssIdx]"
+    },
+    {
+     "from": "Main screen",
+     "to": "Process and system monitor",
+     "data": "table of the chosen screen made active",
+     "kind": "scrive",
+     "cite": "Action.c:374",
+     "has": "host->activeTable = settings->ss->table"
+    },
+    {
+     "from": "Main screen",
+     "to": "System administrator",
+     "data": "redrawn tab, column titles, and rows",
+     "kind": "trasferisce",
+     "cite": "ScreenManager.c:271",
+     "has": "ScreenManager_drawPanels(this, focus, force_redraw)"
+    }
+   ]
+  },
+  {
+   "name": "Process tagging for group actions",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "System administrator",
+    "Main screen",
+    "Process and system monitor"
+   ],
+   "arrows": [
+    {
+     "from": "System administrator",
+     "to": "Main screen",
+     "data": "Space, c (with the children), or U (none) keypress",
+     "kind": "attiva",
+     "cite": "Action.c:963",
+     "has": "keys[' '] = actionTag"
+    },
+    {
+     "from": "Main screen",
+     "to": "Process and system monitor",
+     "data": "tag of the selected row switched on or off",
+     "kind": "scrive",
+     "cite": "Action.c:685",
+     "has": "Row_toggleTag(r)"
+    },
+    {
+     "from": "Main screen",
+     "to": "Process and system monitor",
+     "data": "tag on the selected row and on all its children",
+     "kind": "scrive",
+     "cite": "Action.c:922",
+     "has": "tagAllChildren("
+    },
+    {
+     "from": "Main screen",
+     "to": "Process and system monitor",
+     "data": "every tag cleared",
+     "kind": "scrive",
+     "cite": "Action.c:912",
+     "has": "row->tag = false"
+    },
+    {
+     "from": "Process and system monitor",
+     "to": "Main screen",
+     "data": "tagged rows as the targets of the next action, or the selected row when there are none",
+     "kind": "legge",
+     "cite": "MainPanel.c:190",
+     "has": "if (row->tag)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Main screen",
+     "kind": "controllo dell'interfaccia",
+     "what": "Space, c, or U keybinding"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Process and system monitor",
+     "kind": "state change",
+     "what": "tagged rows, on which kill, nice, affinity, scheduling, and I/O priority act together"
+    }
+   ]
+  },
+  {
+   "name": "Process following",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "System administrator",
+    "Main screen",
+    "Process and system monitor"
+   ],
+   "arrows": [
+    {
+     "from": "System administrator",
+     "to": "Main screen",
+     "data": "F keypress on the selected process",
+     "kind": "attiva",
+     "cite": "Action.c:979",
+     "has": "keys['F'] = Action_follow"
+    },
+    {
+     "from": "Main screen",
+     "to": "Process and system monitor",
+     "data": "identifier of the followed row",
+     "kind": "scrive",
+     "cite": "Action.c:579",
+     "has": "following = selectedRow"
+    },
+    {
+     "from": "Process and system monitor",
+     "to": "Main screen",
+     "data": "selection moved to the followed row at every rebuild of the list",
+     "kind": "trasferisce",
+     "cite": "Table.c:345",
+     "has": "Panel_setSelected(this->panel, idx)"
+    },
+    {
+     "from": "Main screen",
+     "to": "System administrator",
+     "data": "redrawn process list with the followed row highlighted",
+     "kind": "trasferisce",
+     "cite": "ScreenManager.c:271",
+     "has": "ScreenManager_drawPanels(this, focus, force_redraw)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Main screen",
+     "kind": "controllo dell'interfaccia",
+     "what": "F keybinding"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Main screen",
+     "kind": "shown value",
+     "what": "selection that stays on the same process while the list is sorted again, until the process ends"
+    }
+   ]
+  },
+  {
+   "name": "Process update pause and resume",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "System administrator",
+    "Main screen",
+    "Process and system monitor"
+   ],
+   "entries": [
+    {
+     "node": "Main screen",
+     "kind": "controllo dell'interfaccia",
+     "what": "Z keybinding"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Main screen",
+     "kind": "shown value",
+     "what": "PAUSED in the function bar and a still process list while the header meters keep updating"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "System administrator",
+     "to": "Main screen",
+     "data": "Z keypress",
+     "kind": "attiva",
+     "cite": "Action.c:993",
+     "has": "keys['Z'] = actionTogglePauseUpdate"
+    },
+    {
+     "from": "Main screen",
+     "to": "Process and system monitor",
+     "data": "host metrics scan that goes on during the pause, without the process scan",
+     "kind": "chiama",
+     "cite": "ScreenManager.c:147",
+     "has": "Machine_scan(host)"
+    },
+    {
+     "from": "Main screen",
+     "to": "System administrator",
+     "data": "PAUSED label",
+     "kind": "trasferisce",
+     "cite": "MainPanel.c:217",
+     "has": "FunctionBar_append(\"PAUSED\""
+    }
+   ]
+  },
+  {
+   "name": "Read-only session start",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "tecnico"
+   ],
+   "nodes": [
+    "System administrator",
+    "CLI entry and runtime loop",
+    "Settings and history manager",
+    "Main screen",
+    "Process and system monitor",
+    "Linux backend"
+   ],
+   "entries": [
+    {
+     "node": "CLI entry and runtime loop",
+     "kind": "avvio di un processo",
+     "what": "htop started with --readonly"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Main screen",
+     "kind": "shown value",
+     "what": "function bar without the process-changing keys, whose actions do nothing"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "System administrator",
+     "to": "CLI entry and runtime loop",
+     "data": "--readonly option",
+     "kind": "attiva",
+     "cite": "CommandLine.c:355",
+     "has": "flags->readonly = true"
+    },
+    {
+     "from": "CLI entry and runtime loop",
+     "to": "Settings and history manager",
+     "data": "read-only flag for the whole process",
+     "kind": "chiama",
+     "cite": "CommandLine.c:425",
+     "has": "Settings_enableReadonly()"
+    },
+    {
+     "from": "Settings and history manager",
+     "to": "Main screen",
+     "data": "read-only state that refuses kill, nice, affinity, scheduling, lsof, and strace",
+     "kind": "trasferisce",
+     "cite": "Action.c:168",
+     "has": "Settings_isReadonly()"
+    },
+    {
+     "from": "Settings and history manager",
+     "to": "Process and system monitor",
+     "data": "read-only state that refuses a new nice value",
+     "kind": "trasferisce",
+     "cite": "Process.c:909",
+     "has": "Settings_isReadonly()"
+    },
+    {
+     "from": "Settings and history manager",
+     "to": "Linux backend",
+     "data": "read-only state that skips I/O priority and autogroup changes and the systemctl and rc-status subprocesses",
+     "kind": "trasferisce",
+     "cite": "linux/SystemdMeter.c:217",
+     "has": "Settings_isReadonly()"
+    },
+    {
+     "from": "Main screen",
+     "to": "System administrator",
+     "data": "read-only function bar",
+     "kind": "trasferisce",
+     "cite": "MainPanel.c:245",
+     "has": "this->readonlyBar"
+    }
+   ]
+  },
+  {
+   "name": "Linux capability dropping at startup",
+   "area": "esercizio",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "CLI entry and runtime loop",
+    "Linux backend",
+    "Host operating system"
+   ],
+   "entries": [
+    {
+     "node": "CLI entry and runtime loop",
+     "kind": "avvio di un processo",
+     "what": "htop start on Linux when built with libcap"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Host operating system",
+     "kind": "state change",
+     "what": "process left with only the capabilities that the chosen mode keeps"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "CLI entry and runtime loop",
+     "to": "Linux backend",
+     "data": "platform initialization",
+     "kind": "chiama",
+     "cite": "CommandLine.c:427",
+     "has": "Platform_init()"
+    },
+    {
+     "from": "Host operating system",
+     "to": "Linux backend",
+     "data": "current capabilities of the process",
+     "kind": "legge",
+     "cite": "linux/Platform.c:1095",
+     "has": "cap_get_proc()"
+    },
+    {
+     "from": "Linux backend",
+     "to": "Host operating system",
+     "data": "reduced capability set (basic by default, strict or off with --drop-capabilities)",
+     "kind": "chiama",
+     "cite": "linux/Platform.c:1132",
+     "has": "cap_set_proc(caps)"
+    }
+   ]
+  },
+  {
+   "name": "Legacy settings and history file migration",
+   "area": "dati dell'utente",
+   "types": [
+    "dati",
+    "tecnico"
+   ],
+   "nodes": [
+    "CLI entry and runtime loop",
+    "Settings and history manager",
+    "htoprc configuration file",
+    "Search and filter history file"
+   ],
+   "entries": [
+    {
+     "node": "CLI entry and runtime loop",
+     "kind": "avvio di un processo",
+     "what": "start while only the old files exist"
+    }
+   ],
+   "effects": [
+    {
+     "node": "htoprc configuration file",
+     "kind": "state change",
+     "what": "settings rewritten at the XDG path and ~/.htoprc deleted"
+    },
+    {
+     "node": "Search and filter history file",
+     "kind": "state change",
+     "what": "history copied to the XDG state directory and the old copy deleted"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "CLI entry and runtime loop",
+     "to": "Settings and history manager",
+     "data": "settings initialization request",
+     "kind": "chiama",
+     "cite": "CommandLine.c:437",
+     "has": "Settings_new(host, dm, dc, ds)"
+    },
+    {
+     "from": "htoprc configuration file",
+     "to": "Settings and history manager",
+     "data": "settings of ~/.htoprc",
+     "kind": "legge",
+     "cite": "Settings.c:1131",
+     "has": "Settings_read(this, legacyDotfile, host, this->writeConfig)"
+    },
+    {
+     "from": "Settings and history manager",
+     "to": "htoprc configuration file",
+     "data": "the same settings at the new path",
+     "kind": "scrive",
+     "cite": "Settings.c:1134",
+     "has": "Settings_write(this, false)"
+    },
+    {
+     "from": "Settings and history manager",
+     "to": "htoprc configuration file",
+     "data": "deletion of ~/.htoprc after a successful write",
+     "kind": "scrive",
+     "cite": "Settings.c:1135",
+     "has": "unlink(legacyDotfile)"
+    },
+    {
+     "from": "CLI entry and runtime loop",
+     "to": "Settings and history manager",
+     "data": "history path request",
+     "kind": "chiama",
+     "cite": "CommandLine.c:503",
+     "has": "Settings_getHistoryFile(settings->filename)"
+    },
+    {
+     "from": "Search and filter history file",
+     "to": "Settings and history manager",
+     "data": "history kept beside the configuration file",
+     "kind": "legge",
+     "cite": "Settings.c:971",
+     "has": "read(fromFd, buf, sizeof(buf))"
+    },
+    {
+     "from": "Settings and history manager",
+     "to": "Search and filter history file",
+     "data": "copy in the state directory, never over an existing file",
+     "kind": "scrive",
+     "cite": "Settings.c:980",
+     "has": "full_write(toFd, buf, (size_t)n)"
+    },
+    {
+     "from": "Settings and history manager",
+     "to": "Search and filter history file",
+     "data": "deletion of the old history file",
+     "kind": "scrive",
+     "cite": "Settings.c:995",
+     "has": "unlink(fromPath)"
+    }
+   ]
+  },
+  {
+   "name": "Per-process delay accounting over netlink",
+   "area": "funzioni principali",
+   "types": [
+    "tecnico",
+    "dati"
+   ],
+   "nodes": [
+    "Main screen",
+    "Process and system monitor",
+    "Linux backend",
+    "Host operating system"
+   ],
+   "entries": [
+    {
+     "node": "Main screen",
+     "kind": "orario",
+     "what": "periodic scan while a delay accounting column is on the active screen"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Main screen",
+     "kind": "shown value",
+     "what": "CPU, I/O, and swap delay columns, N/A when libnl or the permission is missing"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Main screen",
+     "to": "Process and system monitor",
+     "data": "process scan on every update interval",
+     "kind": "chiama",
+     "cite": "ScreenManager.c:149",
+     "has": "Machine_scanTables(host)"
+    },
+    {
+     "from": "Process and system monitor",
+     "to": "Linux backend",
+     "data": "process scan",
+     "kind": "chiama",
+     "cite": "ProcessTable.c:59",
+     "has": "ProcessTable_goThroughEntries(this)"
+    },
+    {
+     "from": "Linux backend",
+     "to": "Host operating system",
+     "data": "generic netlink connection",
+     "kind": "chiama",
+     "cite": "linux/LibNl.c:143",
+     "has": "sym_nl_connect(this->netlink_socket, NETLINK_GENERIC)"
+    },
+    {
+     "from": "Linux backend",
+     "to": "Host operating system",
+     "data": "TASKSTATS_CMD_GET request for one PID",
+     "kind": "invia",
+     "cite": "linux/LibNl.c:225",
+     "has": "sym_nl_send_sync(this->netlink_socket, msg)"
+    },
+    {
+     "from": "Host operating system",
+     "to": "Linux backend",
+     "data": "taskstats answer with the CPU, block I/O, and swap-in delays",
+     "kind": "trasferisce",
+     "cite": "linux/LibNl.c:229",
+     "has": "sym_nl_recvmsgs_default(this->netlink_socket)"
+    },
+    {
+     "from": "Linux backend",
+     "to": "Main screen",
+     "data": "delay percentages in the process row",
+     "kind": "trasferisce",
+     "cite": "linux/LinuxProcess.c:316",
+     "has": "Row_printPercentage(lp->cpu_delay_percent"
+    }
+   ]
+  },
+  {
+   "name": "Per-process GPU usage sampling",
+   "area": "funzioni principali",
+   "types": [
+    "tecnico",
+    "dati"
+   ],
+   "nodes": [
+    "Main screen",
+    "Process and system monitor",
+    "Linux backend",
+    "Host operating system"
+   ],
+   "entries": [
+    {
+     "node": "Main screen",
+     "kind": "orario",
+     "what": "periodic scan while a GPU column or meter is active"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Main screen",
+     "kind": "shown value",
+     "what": "GPU usage per process"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Main screen",
+     "to": "Process and system monitor",
+     "data": "process scan on every update interval",
+     "kind": "chiama",
+     "cite": "ScreenManager.c:149",
+     "has": "Machine_scanTables(host)"
+    },
+    {
+     "from": "Process and system monitor",
+     "to": "Linux backend",
+     "data": "process scan",
+     "kind": "chiama",
+     "cite": "ProcessTable.c:59",
+     "has": "ProcessTable_goThroughEntries(this)"
+    },
+    {
+     "from": "Host operating system",
+     "to": "Linux backend",
+     "data": "DRM engine times of /proc/<pid>/fdinfo",
+     "kind": "legge",
+     "cite": "linux/GPU.c:124",
+     "has": "Compat_readfileat(dirfd(fdinfoDir)"
+    },
+    {
+     "from": "Linux backend",
+     "to": "Main screen",
+     "data": "GPU share of the process",
+     "kind": "trasferisce",
+     "cite": "linux/LinuxProcess.c:244",
+     "has": "Row_printPercentage(lp->gpu_percent"
+    }
+   ]
+  },
+  {
+   "name": "CPU temperature sampling with libsensors",
+   "area": "funzioni principali",
+   "types": [
+    "tecnico",
+    "dati"
+   ],
+   "nodes": [
+    "Main screen",
+    "Linux backend",
+    "User settings",
+    "Host operating system"
+   ],
+   "entries": [
+    {
+     "node": "Main screen",
+     "kind": "orario",
+     "what": "periodic scan while the CPU temperature option is on"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Main screen",
+     "kind": "shown value",
+     "what": "temperature beside each CPU meter"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Main screen",
+     "to": "Linux backend",
+     "data": "host scan on every update interval",
+     "kind": "chiama",
+     "cite": "ScreenManager.c:147",
+     "has": "Machine_scan(host)"
+    },
+    {
+     "from": "User settings",
+     "to": "Linux backend",
+     "data": "show CPU temperature option",
+     "kind": "legge",
+     "cite": "linux/LinuxMachine.c:883",
+     "has": "settings->showCPUTemperature"
+    },
+    {
+     "from": "Host operating system",
+     "to": "Linux backend",
+     "data": "temperature chips and values read through libsensors",
+     "kind": "legge",
+     "cite": "linux/LibSensors.c:235",
+     "has": "sym_sensors_get_detected_chips(NULL, &n)"
+    },
+    {
+     "from": "Linux backend",
+     "to": "Main screen",
+     "data": "CPU meters drawn with the temperatures",
+     "kind": "trasferisce",
+     "cite": "Header.c:224",
+     "has": "meter->draw(meter, colDims.x1, y, drawWidth)"
+    }
+   ]
+  },
+  {
+   "name": "PCP collector outage and reconnection",
+   "area": "integrazioni esterne",
+   "types": [
+    "tecnico",
+    "operativo"
+   ],
+   "nodes": [
+    "PCP PMAPI client",
+    "Performance Co-Pilot pmcd",
+    "Main screen",
+    "System administrator"
+   ],
+   "entries": [
+    {
+     "node": "PCP PMAPI client",
+     "kind": "orario",
+     "what": "periodic fetch that fails"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Main screen",
+     "kind": "shown value",
+     "what": "PMCD DOWN in the function bar until the context is connected again"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "PCP PMAPI client",
+     "to": "Performance Co-Pilot pmcd",
+     "data": "metric fetch, tried up to three times on an IPC error",
+     "kind": "chiama",
+     "cite": "pcp/Metric.c:241",
+     "has": "pmFetch(total, pcp->fetch, &pcp->result)"
+    },
+    {
+     "from": "PCP PMAPI client",
+     "to": "Main screen",
+     "data": "failed state of the last update",
+     "kind": "trasferisce",
+     "cite": "ScreenManager.c:150",
+     "has": "Platform_getFailedState()"
+    },
+    {
+     "from": "Main screen",
+     "to": "System administrator",
+     "data": "PMCD DOWN label",
+     "kind": "trasferisce",
+     "cite": "MainPanel.c:219",
+     "has": "FunctionBar_append(this->state->failedUpdate"
+    },
+    {
+     "from": "PCP PMAPI client",
+     "to": "Performance Co-Pilot pmcd",
+     "data": "reconnection before the next fetch",
+     "kind": "chiama",
+     "cite": "pcp/Metric.c:234",
+     "has": "pmReconnectContext(pcp->context)"
+    }
+   ]
+  },
+  {
+   "name": "Termination by signal without saving settings",
+   "area": "esercizio",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Host operating system",
+    "CLI entry and runtime loop",
+    "Terminal",
+    "User settings"
+   ],
+   "entries": [
+    {
+     "node": "CLI entry and runtime loop",
+     "kind": "evento del sistema operativo",
+     "what": "SIGINT, SIGTERM, or SIGQUIT delivered to htop"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Terminal",
+     "kind": "state change",
+     "what": "terminal back to its normal mode"
+    },
+    {
+     "node": "Terminal",
+     "kind": "shown value",
+     "what": "warning on stderr that changed settings were not saved"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Host operating system",
+     "to": "CLI entry and runtime loop",
+     "data": "termination signal",
+     "kind": "attiva",
+     "cite": "CRT.c:1104",
+     "has": "signal(SIGTERM, CRT_handleSIGTERM)"
+    },
+    {
+     "from": "CLI entry and runtime loop",
+     "to": "Terminal",
+     "data": "curses mode ended",
+     "kind": "usa",
+     "cite": "CRT.c:969",
+     "has": "CRT_done()"
+    },
+    {
+     "from": "User settings",
+     "to": "CLI entry and runtime loop",
+     "data": "whether the settings changed",
+     "kind": "legge",
+     "cite": "CRT.c:971",
+     "has": "CRT_settings->changed"
+    },
+    {
+     "from": "CLI entry and runtime loop",
+     "to": "Terminal",
+     "data": "exiting without persisting settings message",
+     "kind": "scrive",
+     "cite": "CRT.c:982",
+     "has": "full_write_str(STDERR_FILENO, err_buf)"
+    }
+   ]
+  },
+  {
+   "name": "Local build and installation from source",
+   "area": "esercizio",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Developer",
+    "Build and test suite",
+    "Platform backends",
+    "htop TUI",
+    "Host operating system"
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Build and test suite",
+     "data": "documented build command",
+     "kind": "attiva",
+     "cite": "README.md:100",
+     "has": "./autogen.sh && ./configure && make"
+    },
+    {
+     "from": "Build and test suite",
+     "to": "Build and test suite",
+     "data": "configure.ac turned into the configure script",
+     "kind": "trasforma",
+     "cite": "autogen.sh:2",
+     "has": "autoreconf --force --install"
+    },
+    {
+     "from": "Build and test suite",
+     "to": "Platform backends",
+     "data": "choice of the backend from the system of the machine",
+     "kind": "usa",
+     "cite": "configure.ac:34",
+     "has": "case \"$host_os\" in"
+    },
+    {
+     "from": "Build and test suite",
+     "to": "Build and test suite",
+     "data": "Makefile and manual page written by configure",
+     "kind": "trasforma",
+     "cite": "configure.ac:1803",
+     "has": "AC_CONFIG_FILES([Makefile htop.1])"
+    },
+    {
+     "from": "Build and test suite",
+     "to": "htop TUI",
+     "data": "common sources and the chosen backend compiled and linked by make",
+     "kind": "chiama",
+     "cite": "Makefile.am:514",
+     "has": "htop_SOURCES = $(myhtopplatprogram)"
+    },
+    {
+     "from": "Build and test suite",
+     "to": "Host operating system",
+     "data": "files copied by make install",
+     "kind": "scrive",
+     "cite": "README.md:104",
+     "has": "make install"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Build and test suite",
+     "kind": "comando",
+     "what": "./autogen.sh && ./configure && make, then make install"
+    }
+   ],
+   "effects": [
+    {
+     "node": "htop TUI",
+     "kind": "returned value",
+     "what": "htop program compiled for the platform of the machine"
+    },
+    {
+     "node": "Host operating system",
+     "kind": "state change",
+     "what": "program, manual page, desktop entry, and icons installed, by default under /usr/local"
+    }
+   ]
+  },
+  {
+   "name": "Local terminal test suite",
+   "area": "esercizio",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Developer",
+    "Build and test suite",
+    "htop TUI"
+   ],
+   "entries": [
+    {
+     "node": "Build and test suite",
+     "kind": "comando",
+     "what": "busted test_spec.lua"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Build and test suite",
+     "kind": "returned value",
+     "what": "test results and a coverage report made with lcov"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Build and test suite",
+     "data": "busted run of test_spec.lua, not wired to make or CI",
+     "kind": "attiva",
+     "cite": "test_spec.lua:193",
+     "has": "describe(\"htop test suite\""
+    },
+    {
+     "from": "Build and test suite",
+     "to": "htop TUI",
+     "data": "coverage build of htop",
+     "kind": "chiama",
+     "cite": "test_spec.lua:28",
+     "has": "os.execute(\"make coverage\")"
+    },
+    {
+     "from": "Build and test suite",
+     "to": "htop TUI",
+     "data": "htop started in a pseudo terminal and driven with keys",
+     "kind": "chiama",
+     "cite": "test_spec.lua:36",
+     "has": "rt:forkPty("
+    },
+    {
+     "from": "htop TUI",
+     "to": "Build and test suite",
+     "data": "screen contents compared by the tests",
+     "kind": "trasferisce",
+     "cite": "test_spec.lua:66",
+     "has": "rt:update()"
+    }
+   ]
+  },
+  {
+   "name": "Weekly workflow dependency updates",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Dependabot and legacy Travis CI",
+    "Dependabot",
+    "GitHub"
+   ],
+   "entries": [
+    {
+     "node": "Dependabot",
+     "kind": "orario",
+     "what": "weekly interval"
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "kind": "state change",
+     "what": "updates of the GitHub Actions versions proposed on the repository"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Dependabot and legacy Travis CI",
+     "to": "Dependabot",
+     "data": "ecosystem, folder, and weekly schedule",
+     "kind": "legge",
+     "cite": ".github/dependabot.yml:6",
+     "has": "package-ecosystem: github-actions"
+    },
+    {
+     "from": "Dependabot",
+     "to": "GitHub",
+     "data": "version updates of the actions used by the workflows",
+     "kind": "invia",
+     "cite": ".github/dependabot.yml:5",
+     "has": "updates:"
+    }
+   ]
+  },
+  {
+   "name": "Legacy FreeBSD build on Travis CI",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Dependabot and legacy Travis CI",
+    "TravisCI",
+    "Build and test suite"
+   ],
+   "entries": [
+    {
+     "node": "TravisCI",
+     "kind": "evento del repository",
+     "what": "repository build event, the default of Travis CI since the file sets no condition"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Build and test suite",
+     "kind": "returned value",
+     "what": "build, distcheck, install, and installcheck result with clang and gcc on FreeBSD"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Dependabot and legacy Travis CI",
+     "to": "TravisCI",
+     "data": "compiler and operating system matrix",
+     "kind": "legge",
+     "cite": ".travis.yml:8",
+     "has": "freebsd"
+    },
+    {
+     "from": "TravisCI",
+     "to": "Build and test suite",
+     "data": "autogen.sh, configure, make, and distcheck",
+     "kind": "chiama",
+     "cite": ".travis.yml:11",
+     "has": "./autogen.sh"
+    },
+    {
+     "from": "TravisCI",
+     "to": "Build and test suite",
+     "data": "installation and installcheck",
+     "kind": "chiama",
+     "cite": ".travis.yml:16",
+     "has": "make installcheck"
     }
    ]
   }
@@ -2670,11 +4705,15 @@
   },
   {
    "what": "Non-Linux platform-specific inspection details across FreeBSD, DragonFlyBSD, NetBSD, OpenBSD, Darwin, and Solaris",
-   "why": "Only one platform directory is compiled per configure invocation; BSD, macOS, and Solaris backends are grouped into a single node rather than duplicating per-OS monitoring flows"
+   "why": "Only one platform directory is compiled per configure invocation; the BSD, macOS, and Solaris backends are one node, and their flows cite FreeBSD, Darwin, or Solaris as the example. The process environment also exists there (freebsd/Platform.c:281, netbsd/Platform.c:306, openbsd/Platform.c:265, darwin/Platform.c:480, solaris/Platform.c:300), and in pcp-htop (pcp/Platform.c:792), while the DragonFly BSD backend returns nothing (dragonflybsd/Platform.c:264). File locks return no data outside Linux."
   },
   {
-   "what": "Runtime optional shared libraries (libsensors, libnl-3/libnl-genl-3, libsystemd)",
-   "why": "Loaded dynamically via dlopen at runtime when present on Linux; absence degrades gracefully to hidden sensors/delayacct or systemctl fallback"
+   "what": "Travis CI: whether the service still builds the repository",
+   "why": ".travis.yml is in the checkout, but the switch that connects a repository to Travis CI lives on its site; no other file of the checkout names Travis, so a build result can only be seen there."
+  },
+  {
+   "what": "Installation of the bundled PCP definitions (pcp/columns, pcp/meters, pcp/screens)",
+   "why": "Makefile.am has no install or EXTRA_DIST rule for the three folders, while pcp-htop looks for them under the PCP share and sysconf directories (pcp/PCPDynamicColumn.c:207); whoever packages pcp-htop must copy them, and the source does not say who."
   }
  ]
 }

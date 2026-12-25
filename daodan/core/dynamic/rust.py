@@ -20,14 +20,20 @@ callee, the call site's position) in an unprivileged container (no ptrace, perf 
   exact one.
 
 `plan` reads the pre-map alone: `cargo test --workspace --no-fail-fast` at the root of each Cargo workspace,
-and of each crate outside one, whose crates hold a test (a `#[test]`-like attribute, or a file in `tests/`); the
+and of each crate outside one, whose crates hold a test (a `#[test]`-like attribute, or a file in `tests/`).
+Explicit member suites keep their working directory and arguments alongside the workspace run. It uses the
 Rust a `rust-toolchain` file names, else Daodan's (`rust-version` is a minimum, never installed). `observe` is
 one container run (`IMAGE`). The preparation, with the registries: Rust (preparation's rustc and cargo, and the
 standard library they compile against, `RUST_STD`), Valgrind unpacked, `cargo fetch` in each root. The
 execution, behind the run's proxy: Cargo runs each test executable under Callgrind (its runner,
 `CARGO_TARGET_<triple>_RUNNER`, which `cargo test` applies to the executables it runs, never to build scripts),
 with line tables in every build (`ENV`), each root stopped after `LIMIT` seconds; Valgrind writes its trace
-when the process ends, a stopped one included. Then the traces are read in the container (`callgrind.symbolize`).
+when the process ends, a stopped one included. The runner removes its own Cargo setting before the test sees it.
+Callgrind follows child processes itself. The traces are read in the container (`callgrind.symbolize`).
+
+`preparation.resources` uses Kiri's CPU grant for RUST_TEST_THREADS and caps CARGO_BUILD_JOBS overrides.
+Cargo's default follows available parallelism. The build and tests share the container's memory limit.
+`callgrind.stopped` reports a killed process as tests_killed with the run's memory allowance.
 
 A crate's root is the folder the pre-map names, `.` or the empty path for the project's. Not observed, beside
 what `callgrind.py` says: a doctest's calls (its code is in a doc comment, where no call expression is read); a
@@ -50,29 +56,29 @@ from daodan.core.dynamic import callgrind
 from daodan.core.container_runner import IMAGE  # Ubuntu 24.04: gcc for linking, dpkg, python3
 from daodan.core.paths import inside
 from daodan.core.preparation import pkgconfig
-from daodan.core.preparation.rust import RUST_STD, STD_SETUP, toolchain_at as _toolchain
+from daodan.core.preparation.rust import toolchain_at as _toolchain
 
 # The observer this module is (`dynamic.observers`): its entry, its recorder's version, the languages it observes.
-NAME, VERSION, LANGUAGES = "dynamic-callgrind-rust", f"{callgrind.VALGRIND_VERSION}+1", ("rust",)
+NAME, VERSION, LANGUAGES = "dynamic-callgrind-rust", f"{callgrind.VALGRIND_VERSION}+3", ("rust",)
 UNIT_KINDS = frozenset({"cargo-crate"})
-from daodan.core.test_runners import RUST_RUNNER as RUNNER
+from daodan.core.test_runners import RUST_RUNNER as RUNNER, cargo_target
 ARGV = ["cargo", "test", "--workspace", "--no-fail-fast"]
 ENV = {"CARGO_NET_OFFLINE": "true", "CARGO_TERM_COLOR": "never", "CARGO_PROFILE_DEV_DEBUG": "line-tables-only",
        "CARGO_PROFILE_TEST_DEBUG": "line-tables-only"}  # the execution's: Callgrind's columns need line tables
 RUNNER_VARIABLE = "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUNNER"
-_TEST_ATTR = re.compile(rb"^#\[\s*[\w:]*test\b")
 
 
 def _has_rust_test(text: str) -> bool:
-    """True when the Rust syntax tree has a `#[...test]` attribute item (ignores comments and strings)."""
-    if "#[" not in text or "test" not in text:
-        return False
-    from daodan.core.languages._treesitter import get_parser, nodes_of_types
+    """Look for test-like attributes on functions, using the same Rust paths as the language adapter."""
+    from daodan.core.languages._treesitter import get_parser, node_text, nodes_of_types
+    from daodan.core.languages.semantic import rust_attributes
     loaded = get_parser("rust")
     if loaded is None:
         return False
-    root = loaded[0].parse(text.encode("utf-8", errors="replace")).root_node
-    return any(_TEST_ATTR.match(attr.text) for attr in nodes_of_types(root, ("attribute_item",)))
+    source = text.encode("utf-8", errors="replace")
+    root = loaded[0].parse(source).root_node
+    return any(path.endswith("test") for item in nodes_of_types("rust", root, ("function_item",))
+               for path, _ in rust_attributes(item, lambda node: node_text(node, source)))
 MEMORY = 6 * 2**30
 LIMIT = 3600  # the seconds one root's build and tests under Callgrind may take
 BUILD = 600  # the seconds the execution's own lines may take beside the runs
@@ -111,39 +117,60 @@ def plan(record: dict, files: list[str], read) -> ObservationPlan:
     runs, gaps, chains = [], [], []
     for root, members in sorted(roots.items()):
         if any(tested(crate) for crate in members):
-            chosen = dynamic.declared(record, RUNNER, root)
+            untargeted = [
+                test for test in record.get("tests") or ()
+                if isinstance(test.get("argv"), list)
+                and dynamic.slot(test) == (root, RUNNER)
+                and cargo_target(test["argv"], root) is None
+            ]
+            chosen = min(untargeted, key=dynamic.rank, default=None)
             runs.append({"root": root, "runner": RUNNER, "argv": chosen["argv"], "declared_in": chosen["declared_in"]}
                         if chosen else {"root": root, "runner": RUNNER, "argv": ARGV})
-            chains += [item for item in _toolchain(record.get("toolchains") or [], root) if item not in chains]
         else:
             gaps.append({"kind": "no_tests", "path": root, "detail": f"the crates of {root} hold no test (no "
                          "#[test] attribute, no file in tests/): no test runs their code"})
-    for run in dynamic.scripted(record, {*roots, *crates}):  # Cargo reads the runner's variable in any process
-        runs.append(run)
-        chains += [item for item in _toolchain(record.get("toolchains") or [], run["root"]) if item not in chains]
+    # Cargo metadata supplies membership. A member or package-targeted CI suite can test a different feature set
+    # from the workspace. Only an explicit invocation belongs here. The workspace already owns the convention.
+    member_roots = {crate for crate in crates if homes.get(crate, crate) != crate}
+    cargo_roots = {*roots, *crates}
+    held_runs = {(run["root"], run.get("declared_in"), tuple(run["argv"])) for run in runs}
+    for test in record.get("tests") or ():
+        root, runner = dynamic.slot(test)
+        argv = test.get("argv")
+        if (runner == RUNNER and test.get("declared_in") and isinstance(argv, list) and argv
+                and (root in member_roots or (root in cargo_roots and cargo_target(argv, root) is not None))):
+            key = (root, test["declared_in"], tuple(argv))
+            if key not in held_runs:
+                held_runs.add(key)
+                runs.append({"root": root, "runner": RUNNER, "argv": argv, "declared_in": test["declared_in"]})
+    runs.extend(dynamic.scripted(record, {*roots, *crates}))  # Cargo reads the runner's variable in any process
+    for root in dict.fromkeys(run["root"] for run in runs):
+        chains += [item for item in _toolchain(record.get("toolchains") or [], root) if item not in chains]
     return {"runs": runs, "gaps": gaps, "toolchains": chains}
 
 
 def scripts(planned: dict) -> tuple[str, str, dict]:
     """The preparation's script, the execution's, and what the preparation needs beside them (`{files, hosts,
     gaps, tools}`: the downloads the copy carries, the hosts beside the registries, the toolchains no installer has,
-    Daodan's Rust, installed as root before the preparation, which runs as `container.NOBODY`)."""
+    and an empty privileged tool phase. The project installs Rust during preparation as `container.NOBODY`)."""
     roots = list(dict.fromkeys(run["root"] for run in planned["runs"]))
-    chains = preparation.toolchains(planned.get("toolchains") or [])
-    needs = preparation.setup(["rust"])  # Daodan's Rust runs the tests where no rustup file names one
+    chains = preparation.toolchains(planned.get("toolchains") or [], required=("rust",))
     prepare = ["# dynamic-rust prepare", "set -u", f"mkdir -p {preparation.T}/bin {preparation.ENV['HOME']}",
-               pkgconfig.SETUP, STD_SETUP, callgrind.SETUP, *chains["lines"], preparation.restore("cargo", roots)]
-    runner = " ".join([callgrind.VALGRIND_BIN, *callgrind.OPTIONS])
+               pkgconfig.SETUP, callgrind.SETUP, *chains["lines"], preparation.restore("cargo", roots)]
+    # Test helpers also read Cargo's runner to start child binaries. A second Valgrind would change their command.
+    runner = " ".join(["/usr/bin/env", "-u", RUNNER_VARIABLE, callgrind.VALGRIND_BIN, *callgrind.OPTIONS])
     execute = ["# dynamic-rust execute", "set -u", *(f"export {key}={value}" for key, value in ENV.items()),
                f"export {RUNNER_VARIABLE}={shlex.quote(runner)}", f"OUT={OUT}", "mkdir -p $OUT",
+               f'export DAODAN_PKG_CONFIG_MISSING="$OUT/{pkgconfig.RECORD}"',
+               'rustc -V 2>/dev/null | awk \'NF>=2{print "rustc " $2}\' > $OUT/versions.txt || true',
+               'cargo -V 2>/dev/null | awk \'NF>=2{print "cargo " $2}\' >> $OUT/versions.txt || true',
                *callgrind.recorder("$OUT"), 'if [ "$(cat $OUT/recorder.code)" = 0 ]; then']
     for number, run in enumerate(planned["runs"]):
         folder = shlex.quote(posixpath.normpath(f"{WORK}/{run['root']}"))
         execute += callgrind.timed(number, f"( cd {folder} && exec timeout -k 30 {LIMIT} {shlex.join(run['argv'])} )")
     execute += [f"  {line}" for line in callgrind.symbolize("$OUT")]
     return ("\n".join([*prepare, "exit 0"]) + "\n", "\n".join([*execute, "fi", "exit 0"]) + "\n",
-            {"files": [*needs["files"], RUST_STD, *chains["files"]], "hosts": (*needs["hosts"], *chains["hosts"]),
-             "gaps": chains["gaps"], "tools": {"lines": needs["lines"], "caps": needs["caps"]}})
+            {**chains, "tools": {"lines": [], "caps": []}})
 
 
 def _text(path: Path) -> str:
@@ -179,8 +206,10 @@ def _outcome(run: dict, code: str, log: str, ended: str, memory: int = MEMORY) -
         return entry, [gap("no_tests", f"{command} built no test executable to run")]
     entry["state"] = "ran"
     if entry["exit_code"]:
-        return entry, [gap("tests_failed", f"{command}: {tests['failed']} tests failed, and a test that fails may "
-                                           f"stop before its calls: {tail}")]
+        return entry, [gap("tests_failed", f"{command}: recorded run exited {entry['exit_code']} "
+                                           f"with {tests['failed']} reported test failures. "
+                                           f"Callgrind slows execution and can affect timeouts. "
+                                           f"Calls before the failure are retained: {tail}")]
     return entry, []
 
 
@@ -205,17 +234,20 @@ def observe(project: Path, planned: ObservationPlan, out_dir: Path, engine=None)
                 **{f"{preparation.IN}/{name}": preparation.fetched(url, digest, name)
                    for url, digest, name in needs["files"]}}
 
-    result = container.run_in_container(
-        project, ["sh", "-c", execute], image=IMAGE, out_dir=out_dir,
-        prepare=["sh", "-c", prepare], outputs=[OUT],
-        **preparation.resources(preparation.rust, project=project, least=MEMORY),
-        timeout=BUILD + callgrind.SYMBOLIZE + len(runs) * (LIMIT + 60),
-        engine=engine, inputs=inputs, tools=needs["tools"],
-        registries=container.REGISTRIES + tuple(dict.fromkeys(  # with the hosts the project declares (`dynamic.run`)
-            [*needs["hosts"], *(planned.get("declared") or {}).get("hosts", ())])))
+    codes: dict[str, str] = {}
+    with container.phase_reporting(None, read_status=lambda text: dynamic.capture_codes(codes, text)):
+        result = container.run_in_container(
+            project, ["sh", "-c", execute], image=IMAGE, out_dir=out_dir,
+            prepare=["sh", "-c", prepare], outputs=[OUT],
+            **preparation.resources(preparation.rust, project=project, least=MEMORY),
+            timeout=BUILD + callgrind.SYMBOLIZE + len(runs) * (LIMIT + 60),
+            engine=engine, inputs=inputs, tools=needs["tools"],
+            registries=container.REGISTRIES + tuple(dict.fromkeys(  # with the hosts the project declares (`dynamic.run`)
+                [*needs["hosts"], *(planned.get("declared") or {}).get("hosts", ())])))
 
     def stopped() -> bool:  # a run's command exited with an error
-        return any(_text(back / f"tests-{number}.code").split()[:1] not in ([], ["0"]) for number in range(len(runs)))
+        return any(dynamic.read_code(back / f"tests-{number}.code", codes).split()[:1] not in ([], ["0"])
+                   for number in range(len(runs)))
 
     package_gaps = pkgconfig.gaps(back) if result["state"] == "done" and stopped() else []
     if result["state"] == "gap":
@@ -228,15 +260,22 @@ def observe(project: Path, planned: ObservationPlan, out_dir: Path, engine=None)
         return {"state": "failed", "cause": result.get("cause") or "the container run failed",
                 "remedy": f"see prepare.log and execute.log in {out_dir}", "sites": [], "runs": [], "gaps": gaps,
                 "facts": {}}
-    failed = callgrind.recorder_failed(back, result["state"])
+    failed = callgrind.recorder_failed(back, result["state"], codes)
     if failed:
         return {"state": "ran", "sites": [], "runs": [], "gaps": [*gaps, failed], "facts": {}}
     entries = []
+    tool_versions = {
+        words[0]: words[1]
+        for line in _text(back / "versions.txt").splitlines()
+        if len(words := line.split()) == 2 and words[0] in ("rustc", "cargo")
+    }
     for number, run in enumerate(runs):
-        entry, own = _outcome(run, _text(back / f"tests-{number}.code"), _text(back / f"tests-{number}.log"),
-                              result["state"],
+        entry, own = _outcome(run, dynamic.read_code(back / f"tests-{number}.code", codes),
+                              _text(back / f"tests-{number}.log"), result["state"],
                               result.get("memory", MEMORY))
+        if tool_versions:
+            entry["versions"] = dict(tool_versions)
         entries.append(entry)
         gaps += own
     sites, facts = callgrind.read(back, project)
-    return {"state": "ran", "sites": sites, "runs": entries, "gaps": [*gaps, *callgrind.gaps(back)], "facts": facts}
+    return {"state": "ran", "sites": sites, "runs": entries, "gaps": [*gaps, *callgrind.gaps(back, codes)], "facts": facts}

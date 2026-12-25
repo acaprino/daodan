@@ -1,0 +1,152 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "clojure-test-runner",
+  "commit": "3f288f1f16d167723ad87cc35b1dfee3c1681e10",
+  "made": "2026-12-25",
+  "commands": [
+    {
+      "kind": "starts",
+      "unit": ".",
+      "interface": "CLI entry point",
+      "root": ".",
+      "argv": [
+        "clj",
+        "-M:test"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "deps.edn:7",
+      "has": ":main-opts [\"-m\" \"cognitect.test-runner\"]",
+      "also_in": [
+        "readme.md:82"
+      ],
+      "port": null,
+      "needs": {
+        "tools": [
+          {
+            "name": "clojure",
+            "at": "deps.edn:4"
+          }
+        ]
+      },
+      "what": "Starts the cognitect.test-runner CLI via clojure.main using the :test alias; accepts -d/-n/-r/-v/-i/-e/-H flags, runs discovered tests, and exits 0 or 1.",
+      "note": "One-shot CLI tool listening on no network port. Running without extra arguments also executes this repository's own test/ suite.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": ".",
+      "interface": "Exec API adapter",
+      "root": ".",
+      "argv": [
+        "clj",
+        "-X:test"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "deps.edn:8",
+      "has": ":exec-fn cognitect.test-runner.api/test",
+      "also_in": [
+        "readme.md:48"
+      ],
+      "port": null,
+      "needs": {
+        "tools": [
+          {
+            "name": "clojure",
+            "at": "deps.edn:4"
+          }
+        ]
+      },
+      "what": "Starts the cognitect.test-runner.api/test exec entry point via clj -X using the :test alias; accepts EDN key-value arguments (:dirs, :nses, :patterns, :vars, :includes, :excludes) and throws on failures or errors.",
+      "note": "One-shot CLI exec invocation listening on no network port. Running without extra arguments also executes this repository's own test/ suite.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "clj",
+        "-X:test"
+      ],
+      "runner": "cognitect.test-runner",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "deps.edn:8",
+      "has": ":exec-fn cognitect.test-runner.api/test",
+      "also_in": [
+        "readme.md:48",
+        "readme.md:120",
+        "readme.md:127"
+      ],
+      "configured_in": "deps.edn:5",
+      "needs": {
+        "tools": [
+          {
+            "name": "clojure",
+            "at": "deps.edn:4"
+          }
+        ]
+      },
+      "what": "Runs the project's own test suite under test/ (ns-filters, math-works, test-i, and the test.check property spec) via the clj -X:test exec alias.",
+      "note": "Supports metadata filtering such as clj -X:test :includes '[:integration]' (readme.md:120) or :excludes '[:integration]' (readme.md:127).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "clj",
+        "-M:test"
+      ],
+      "runner": "cognitect.test-runner",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "deps.edn:7",
+      "has": ":main-opts [\"-m\" \"cognitect.test-runner\"]",
+      "also_in": [
+        "readme.md:82",
+        "readme.md:121",
+        "readme.md:128"
+      ],
+      "configured_in": "deps.edn:5",
+      "needs": {
+        "tools": [
+          {
+            "name": "clojure",
+            "at": "deps.edn:4"
+          }
+        ]
+      },
+      "what": "Runs the project's own test suite under test/ via the older clj -M:test clojure.main invocation.",
+      "note": "Supports flags such as -i :integration (readme.md:121), -e :integration (readme.md:128), and -H / --test-help (src/cognitect/test_runner.clj:105).",
+      "in_daodan": "not measured"
+    }
+  ],
+  "environment": [],
+  "logins": [],
+  "gaps": [
+    {
+      "class": "no_debug",
+      "unit": ".",
+      "what": "No debugger, nREPL, or REBL launch command is declared.",
+      "why": ".gitignore:2-6 ignores .rebl, .rebl.sh, and .nrepl-port, but neither deps.edn nor readme.md declares an nREPL, REBL, or JVM debug alias or command."
+    },
+    {
+      "class": "no_login",
+      "unit": ".",
+      "what": "No authentication or login flow exists.",
+      "why": "test-runner is a local command-line test runner with no user accounts, network endpoints, or credentials."
+    },
+    {
+      "class": "other_kind",
+      "unit": ".",
+      "what": "No standalone build, lint, format, or deploy command is declared in the repository.",
+      "why": "Clojure deps.edn libraries consumed as git coordinates (:git/tag and :git/sha in readme.md:34-35) require no JAR build step, and no CI workflow, tools.build script, clj-kondo, or cljfmt configuration is present in the 11 tracked files."
+    }
+  ]
+}

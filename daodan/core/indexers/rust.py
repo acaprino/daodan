@@ -20,6 +20,11 @@ snapshot declares there). A module several crates include (`mod util;` in each t
 with one crate's symbols, and the other crates name its items with symbols defined nowhere; `mod name;` loads
 `name.rs` or `name/mod.rs`, and the document of that file defines the module under another crate's symbol:
 those names lead there, tagged `rust:module-file`.
+
+Container runs receive the memory and CPU budget `preparation.resources(preparation.rust, ...)` grants (with
+`DAODAN_CPUS`, `CARGO_BUILD_JOBS`, `RAYON_NUM_THREADS` and taskset affinity so cargo and rust-analyzer follow the
+container's shape rather than the host's core count). Past the container's cgroup limit the kernel kills the process
+(`memory_limit_reached`, reported in the run's failure).
 """
 from __future__ import annotations
 
@@ -48,11 +53,6 @@ MODELS = ("cargo",)  # the pre-map source of UNIT_KINDS
 BOXED = {"cargo": {"features": "all"}}  # rust-analyzer's defaults, build scripts and proc macros, all features
 OUT = "/daodan/out/rust-analyzer"
 ANALYZER = f"{preparation.IN}/rust-analyzer"
-RUST_SRC = ("https://static.rust-lang.org/dist/2026-10-15/rust-src-1.99.1.tar.xz",
-            "e485a88c45db546b73571df7bebfcb4454ba4fb552c492e25fc5b00eeb5bf22d", "rust-src.tar.xz")  # its manifest's
-SRC_SETUP = (f"{{ mkdir -p {preparation.T}/x && tar -xJf {preparation.IN}/rust-src.tar.xz -C {preparation.T}/x"
-             f" && cp -R {preparation.T}/x/rust-src-*/rust-src/. {preparation.T}/rust/ && rm -rf {preparation.T}/x"
-             f" ; }} >&2 || echo 'DAODAN-MISSING rust-src@{preparation.NEEDS['rust']['version']}' >&2")
 # What rust-analyzer's check runs (project-model's build_command), its compiler wrapper building only the build
 # scripts and procedural macros; `--keep-going` is stable from Cargo 1.74, an older toolchain runs without it.
 CHECK = "cargo check --quiet --workspace --message-format=json --all-features --keep-going --all-targets"
@@ -268,9 +268,14 @@ def _configuration(index, rel: str) -> tuple[str, object, list[str]]:
     if not owners:
         return HOST, False, []
     _prefix, path = max(owners, key=lambda item: len(item[0]))
-    try:
-        said = json.loads(path.with_suffix(".cfg.json").read_text(encoding="utf-8"))
-    except (OSError, ValueError):
+    cache = index.__dict__.setdefault("_rust_cfg", {})
+    if path not in cache:
+        try:
+            cache[path] = json.loads(path.with_suffix(".cfg.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            cache[path] = None
+    said = cache[path]
+    if not isinstance(said, dict):
         return HOST, False, []
     where = said.get("target") or HOST
     if any(inside(rel, folder) for folder in said.get("failed") or ()):
@@ -358,15 +363,11 @@ def scripts(boxes: list[str], toolchains: list[dict]) -> tuple[str, str, dict]:
     `container.NOBODY`) with its standard library and sources, else the one a rustup file names with its
     sources; each root's crates fetched; then, in the execution, each root's check and index."""
     from daodan.core import container
-    from daodan.core.preparation import rust as rust_prep
-    chains = preparation.toolchains(toolchains)
-    needs = preparation.setup(["rust"])
-    versions = [item["version"] for item in toolchains if item.get("tool") == "rust"][:1]
-    sources = [f"{{ rustup component add rust-src --toolchain {version} >&2 ; }} || "
-               f"echo 'DAODAN-MISSING rust-src@{version}' >&2" for version in versions if chains["lines"]]
+    chains = preparation.toolchains(toolchains, required=("rust",))
+    sources = ('rustup component add rust-src >&2 || echo "DAODAN-MISSING rust-src@$(rustc --version)" >&2')
     prepare = ["# rust-analyzer prepare", "set -u", f"mkdir -p {preparation.T}/bin {preparation.ENV['HOME']}",
                f"chmod 755 {ANALYZER}",  # the copy carries a file's bytes, not its mode
-               rust_prep.STD_SETUP, SRC_SETUP, *chains["lines"], *sources,
+               *chains["lines"], sources,
                preparation.restore("cargo", boxes)]
     check = f"env RUSTC_WRAPPER={ANALYZER} RA_RUSTC_WRAPPER=1 timeout -k 30 {LIMIT} {CHECK}"
     older = check.replace(" --keep-going", "")
@@ -385,9 +386,7 @@ def scripts(boxes: list[str], toolchains: list[dict]) -> tuple[str, str, dict]:
             f" --config-path $OUT/config.json > $OUT/scip-{n}.log 2>&1 ); echo $? > $OUT/scip-{n}.code;"
             f" echo $(( $(date +%s) - s )) > $OUT/scip-{n}.seconds"]
     return ("\n".join([*prepare, "exit 0"]) + "\n", "\n".join([*execute, "exit 0"]) + "\n",
-            {"files": [*needs["files"], rust_prep.RUST_STD, RUST_SRC, *chains["files"]],
-             "hosts": (*needs["hosts"], *chains["hosts"]), "gaps": chains["gaps"],
-             "tools": {"lines": needs["lines"], "caps": needs["caps"]}})
+            {**chains, "tools": {"lines": [], "caps": []}})
 
 
 FAILED_SCRIPT = re.compile(r"^error: failed to run custom build command for `(\S+) v(\S+)(?: \((.+)\))?`", re.M)

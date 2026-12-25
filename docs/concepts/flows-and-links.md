@@ -119,6 +119,9 @@ place the shape occurs. Daodan's own table classifies the shapes it knows (sourc
 listed in `events` are `controllo dell'interfaccia`, and `known_shapes` names a few more. A model classifies the
 others, one closed question per shape (source `modello`); it chooses a kind and never looks for entries itself.
 
+The same start read twice is [one entry point](../architecture/steps/06-find-entry-points.md#mechanics): a route that a
+tool and a syntax reader both find, or a control that a rule names where a reader has already read it.
+
 ## Connection points
 
 A connection point is where code leaves its own module without calling a symbol: it asks for an address, leaves a
@@ -165,19 +168,65 @@ each emitter to each listener of the same name on the other side of the bridge.
 ### How a link is assembled from two ends
 
 1. **The offering end.** Routes come from step 6's record (service `*`) and from `offre` rules. A store's writers come
-   from `scrive` rules.
+   from `scrive` rules, from deduced shared in-memory containers (`daodan/core/memory_stores.py`), from static
+   standard-protocol boundaries (`daodan/core/protocol_stores.py` and `daodan/data/protocol-stores.json`: ANSI SQL
+   `CREATE TABLE`, `INSERT`, `UPDATE`, `DELETE` and `MERGE` statements in `.sql` files or standard-library database calls
+   parsed by `sqlglot`, W3C Web Storage `Storage.setItem` / `removeItem`, and standard HTTP cookie setters), and from
+   observed runtime protocol boundaries recorded in the container (`run_and_observe`: masked PEP 249 and JDBC SQL
+   queries, persistent project file writes observed via `sys.addaudithook("open")`, W3C `Storage` / `CookieStore` /
+   `document.cookie` key writes in `explore.cjs`, and `Set-Cookie` names on matched declared routes).
 2. **The asking end.** The call-resolution engine resolves a call down to a function listed in
    `daodan/data/http-clients.json` (`fetch`, the functions of `requests`, and so on); that table says which argument
    holds the URL and where the method is read. A project function that wraps such a client is *proven* a wrapper from
-   the engine's data, not from its name (`daodan/core/http_wrappers.py`), and its callers then ask too. `rotta` and
-   `legge` rules add the rest. See the
-   [ADR](../adr/2026-11-27-list-http-client-functions-in-a-data-table.md).
+   the engine's data, not from its name (`daodan/core/http_wrappers.py`), and its callers then ask too. WHATWG HTML5
+   `<form action method>` and submit `<button|input formaction formmethod>` elements read from the markup syntax tree
+   (`daodan/core/languages/markup.py`) also ask for `GET` or `POST` routes. Constant folding (`Facts.literal`) resolves
+   constant template holes, `+` of constant strings, single-assignment string-keyed entries on a resolved project object
+   or map, and unanimous URL constants declared in `premap.json` environments or ConfigMaps. Standard-protocol static
+   and runtime readers add `legge` links on `store:sql/<table>`, `store:files/<path>`, `store:localStorage/<key>`,
+   `store:sessionStorage/<key>` and `store:cookies/<key>`, while shared in-memory containers whose non-local
+   `project-value` symbol is both mutated and read across product callables add `scrive` and `legge` links on
+   `store:memory/<file>/<qualified_name>`. When a runtime observation hits the same `(symbol, link, store, key)` already
+   proven statically, the link stays one edge upgraded to `grades: ["confirmed", "observed"]`. `rotta` and `legge` rules
+   add the rest. See the [HTTP client table ADR](../adr/2026-11-27-list-http-client-functions-in-a-data-table.md),
+   the [shared in-memory store ADR](../adr/2026-12-23-deduce-shared-in-memory-stores-from-non-local-scip-project-values.md),
+   the [standard protocol boundaries ADR](../adr/2026-12-23-link-standard-protocol-boundaries-from-html-sql-and-stdlib-scip-tables.md)
+   and the [runtime protocol frontiers ADR](../adr/2026-12-23-observe-standard-runtime-protocol-frontiers-in-existing-recorders.md).
 3. **The join.** `link_types.join` finds the best matches for each request. One match gives a link. When several
    tie, deployment profiles can select one link per profile. An unresolved tie leaves a gap with `candidates`
    (`route ...: several handlers`). No match leaves a gap with the reason `route ...: no handler`.
 
+**Example.** In the shop's payments service, a module map or controller field `processedRequests` caches recent request
+IDs: `submitPayment` checks `processedRequests.get(requestId)` and later runs `processedRequests.put(requestId, reply)`.
+Daodan resolves both sites to the same non-local SCIP `project-value` symbol and links `submitPayment` to
+`store:memory/<file>/<qualified_name>` with `legge` and `scrive`, without naming the cache library or requiring a rule.
+
+**Example.** The shop's checkout template contains `<form action="/orders/{{ order.id }}/cancel" method="post">`, while
+its preferences script calls `localStorage.setItem("shop.currency", chosen)` and `db/schema.sql` declares
+`CREATE TABLE orders (...)` read by `cursor.execute("SELECT id FROM orders WHERE id = ?", (order_id,))`. Daodan links
+the template to `POST /orders/{}/cancel`, records `scrive` on `store:localStorage/shop.currency` without storing
+`chosen`, and joins the schema and query on `store:sql/orders`. A server template helper such as
+`action="{% url 'orders:cancel' %}"` cannot be resolved from HTML alone and becomes an explicit gap instead of matching
+`/{}`.
+
+**Example.** During `run_and_observe`, the shop's ORM builds a query at run time in `orders/repo.py` and passes it to a
+PEP 249 cursor, writes an invoice archive to `data/exports/invoice.zip`, and answers `POST /login` with
+`Set-Cookie: shop_session=secret-token; HttpOnly`. Daodan strips every literal value in memory before writing the trace,
+parses the masked SQL skeleton with `sqlglot` to link `orders/repo.py` to `store:sql/orders` (`origin: "osservato"`),
+records `scrive` on `store:files/data/exports/invoice.zip`, and links the `POST /login` handler to
+`store:cookies/shop_session` without ever storing `secret-token`.
+
+**Example.** The shop runs from `/tmp/shop` and writes `data/exports/invoice.zip`. Its map can attribute
+the new file to `data/exports` when the snapshot already contains a file there. A folder absent from
+the inventory stays unverified. Files in the shop's configured temporary directory stay out of the trace.
+
+**Example.** The invoice query reads `[line items]`. If the default SQLGlot parser rejects SQL containing
+square brackets or backticks, Daodan retries with SQLGlot's SQLite grammar. A malformed query that
+fails both attempts supplies no table link.
+
 The links are computed when step 8 assembles the graph, and cached beside the snapshot as `flow-links.json`. See
-[08 · Graph assembly](../architecture/steps/08-assemble-graph.md).
+[08 · Graph assembly](../architecture/steps/08-assemble-graph.md). Beside `edges` and `gaps`, `undecided` lists the
+[calls the analysis leaves open](../adr/2026-12-21-keep-the-destinations-a-call-leaves-open-beside-the-links.md).
 
 ## Link rules
 
@@ -189,7 +238,7 @@ A rule says *where*, with exactly one of:
 
 - `callee`: `file::name`, a project function the call resolves to;
 - `written`: the callee as written, dotted, for calls through a library object (`router.post`, `db.*.find`), with
-  `in` to restrict it to folders;
+  `in` to restrict it to folders or files (a list, or one path as a text);
 - `attribute`: a markup attribute bound to a handler; such a rule is always an `attiva` link.
 
 And *what*, with `link` and the fields that link needs: `store` and `key` for `scrive` and `legge`; `route` (exactly
@@ -206,6 +255,21 @@ the previous section are stored in the same file as `ingresso` rules with `reade
 field, no *where* or more than one, a missing field, a `route` with other keys, the reserved service `*`, an unknown
 entry kind, a `node_type` outside the closed list or on a rule that is not a store rule, two classifications of one
 shape that disagree. A supplied classification must carry source `modello`.
+
+<a id="a-rule-that-matches-nothing"></a>**A rule that matches nothing.** The tool answers with the rules that met no
+call and no markup attribute, in `unmet_rules`. Such a rule links nothing: the model corrects it or drops it. A usual
+cause is `|`, which separates alternatives of *one part* of the callee. Daodan does not guess that whole callees were
+meant, because `a.b|c.d` is also a valid callee of three parts.
+
+**Example.** The shop saves an order with `order.save()` and deletes it with `order.delete()`. The model writes one rule,
+`order.save|order.delete`, which Daodan reads as `order`, then `save` or `order`, then `delete`: no call looks like that.
+The answer lists the rule in `unmet_rules`. Written as `order.save|delete`, or as two rules, it finds both writes.
+
+**Example.** The model writes a rule for the Java annotation `@PostMapping`. An annotation is not among the calls Daodan
+reads, so no spelling can match and the rule comes back. It can be dropped: step 6 already gives that route.
+
+A rule that meets a call and cannot read its key is not in this list: it leaves a [gap](gaps.md) at that call. One case
+still says nothing: a `holder` rule on a call whose receiver is not a handle of that store.
 
 **What a rule cannot do.** A rule only points at code. Daodan applies it by reading the call from the syntax tree, so
 the same snapshot and rules always give the same links, and a value the tree does not hold as a literal is a gap. With
@@ -251,7 +315,7 @@ combining evidence on the map, weakest first (`node_model.STATUSES`).
 
 | `status` | When |
 | --- | --- |
-| `uncertain` | Several routes tie for the best match. The map can show each candidate. |
+| `uncertain` | Several routes tie for the best match. The map can show each candidate. The candidates of a call the analysis leaves open are in the flow's gaps. |
 | `declared` | A project file states the link. |
 | `observed` | A run supplies the evidence, such as a browser request matched to a route. |
 | `inferred` | A registry or UI detection supplies the relation or one of its endpoints. |
@@ -292,6 +356,8 @@ has no conflict.
 | --- | --- | --- |
 | A store connects a writer to a reader | `from` stops at the reader, as in the weekly report. `to` stops at a store the function writes. | None by itself |
 | Several routes tie and profiles cannot separate them | The join records a gap with `candidates`. There is no link to follow at that site. | `false` |
+| The analysis leaves a call open: several bodies implement the contract it goes through, or several functions answer its name | The trace follows the link to the declaration, when one is proved, and lists the call in `gaps` with its `candidates`. It enters none of them. A run that saw one adds an `observed` link to it, and the gap stays. | `false` |
+| No analyzer answers a call: a [hole](gaps.md#gap-and-hole), such as a function held in a variable | There is no link and no gap at that site: the language's coverage counts the hole. | None. Read the coverage beside it. |
 | A call has conflicting destinations | `edge_view.uncertainty` checks `conflict`. The trace lists the edge and puts the reason in `gaps` without crossing it. | `false` |
 | A link leaves the requested scope | The trace lists it in `outside_boundary` and skips it. | `false` |
 | The next edge would exceed `max_edges` (default 5,000) | The search stops with `stopped: "budget"` and records `stopped_at`. | `false` |

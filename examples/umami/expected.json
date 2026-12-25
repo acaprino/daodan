@@ -93,6 +93,36 @@
    "evidence": "src/lib/constants.ts#L25"
   },
   {
+   "name": "GitHub",
+   "kind": "api",
+   "evidence": "scripts/build-geo.js#L31"
+  },
+  {
+   "name": "Google Fonts",
+   "kind": "cdn",
+   "evidence": "src/app/layout.tsx#L3"
+  },
+  {
+   "name": "Github Actions",
+   "kind": "ci",
+   "evidence": ".github/workflows/ci.yml#L3"
+  },
+  {
+   "name": "Docker Hub",
+   "kind": "registry",
+   "evidence": ".github/workflows/cd.yml#L47"
+  },
+  {
+   "name": "GitHub Container Registry",
+   "kind": "registry",
+   "evidence": ".github/workflows/cd.yml#L39"
+  },
+  {
+   "name": "npm",
+   "kind": "registry",
+   "evidence": "scripts/bump-components.js#L39"
+  },
+  {
    "name": "Heroku",
    "kind": "hosting",
    "evidence": "app.json#L7"
@@ -106,6 +136,26 @@
    "name": "Vercel",
    "kind": "hosting",
    "evidence": "vercel.json#L2"
+  },
+  {
+   "name": "Umami Cloud",
+   "kind": "api",
+   "evidence": "packages/api-client/src/http.ts#L5"
+  },
+  {
+   "name": "Umami update service",
+   "kind": "api",
+   "evidence": "src/lib/constants.ts#L23"
+  },
+  {
+   "name": "Umami telemetry",
+   "kind": "api",
+   "evidence": "src/lib/constants.ts#L24"
+  },
+  {
+   "name": "Blacksmith",
+   "kind": "ci",
+   "evidence": ".github/workflows/ci.yml#L16"
   }
  ],
  "unknown": [
@@ -125,7 +175,8 @@
   "ClickHouse appears only in docker-compose.test.yml and as CLICKHOUSE_URL; Redis and Kafka only as REDIS_URL, KAFKA_URL and their client packages; the deployable compose file starts PostgreSQL alone",
   "the Prisma schema writes its client to src/generated/prisma, which the sources import and the repository does not hold",
   "Heroku, Netlify and Vercel are deployment targets named only by app.json, netlify.toml and vercel.json",
-  "only frameworks and services are measured; the other facets are in unknown"
+  "only frameworks and services are measured; the other facets are in unknown, also units and workspace, which are filled",
+  "packages/mcp declares @umami/api-client with a range, not workspace:*, and the lockfile resolves it from the registry: it is still a dependency on a unit of the repository by name"
  ],
  "cases": [
   "service-in-infra",
@@ -143,7 +194,10 @@
    "source_roots": [
     "."
    ],
-   "depends_on": []
+   "depends_on": [
+    "@umami/api-client",
+    "@umami/mcp"
+   ]
   },
   {
    "name": "@umami/api-client",
@@ -163,7 +217,18 @@
    "source_roots": [
     "packages/mcp"
    ],
-   "depends_on": []
+   "depends_on": [
+    "@umami/api-client"
+   ]
   }
- ]
+ ],
+ "workspace": {
+  "tool": "pnpm",
+  "root": ".",
+  "manifest": "pnpm-workspace.yaml",
+  "members": [
+   "packages/api-client",
+   "packages/mcp"
+  ]
+ }
 }

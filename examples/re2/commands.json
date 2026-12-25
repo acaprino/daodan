@@ -1,0 +1,1929 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "re2",
+  "commit": "f8d59480c652c6ced3de7de5a54f43769c6feb1a",
+  "made": "2026-12-25",
+  "commands": [
+    {
+      "kind": "prepares",
+      "unit": "google-re2",
+      "targets": [
+        "re2"
+      ],
+      "root": ".",
+      "argv": [
+        "python",
+        "-m",
+        "pip",
+        "install",
+        "--upgrade",
+        "absl-py",
+        "mypy"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci-bazel.yml:29",
+      "has": "python -m pip install --upgrade absl-py mypy",
+      "also_in": [
+        ".github/workflows/python.yml:59",
+        ".github/workflows/python.yml:122",
+        ".github/workflows/python.yml:186"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "python",
+            "at": ".github/workflows/ci-bazel.yml:29"
+          },
+          {
+            "name": "pip",
+            "at": ".github/workflows/ci-bazel.yml:29"
+          }
+        ]
+      },
+      "what": "Installs absl-py (needed by python/re2_test.py) and mypy (installed ahead of a pending TODO at ci-bazel.yml:34) into the Python CI environment.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "google-re2",
+      "targets": [
+        "re2"
+      ],
+      "root": ".",
+      "argv": [
+        "python",
+        "python/toolchains/generate.py"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci-bazel.yml:30",
+      "has": "python python/toolchains/generate.py",
+      "also_in": [
+        ".github/workflows/python.yml:60",
+        ".github/workflows/python.yml:123",
+        ".github/workflows/python.yml:187"
+      ],
+      "configured_in": "python/toolchains/generate.py:12",
+      "needs": {
+        "tools": [
+          {
+            "name": "python",
+            "at": ".github/workflows/ci-bazel.yml:30"
+          }
+        ]
+      },
+      "what": "Copies host Python headers/libs and generates python/toolchains/BUILD.bazel required by --extra_toolchains=//python/toolchains:all.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "re2",
+      "targets": [
+        "google-re2"
+      ],
+      "root": ".",
+      "argv": [
+        "bazel",
+        "build",
+        "--extra_toolchains=//python/toolchains:all",
+        "--compilation_mode=${compilation_mode}",
+        "--",
+        "//:re2",
+        "//python:re2"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/bazel.sh:11",
+      "has": "bazel build \\",
+      "also_in": [
+        ".github/workflows/ci-bazel.yml:32"
+      ],
+      "configured_in": "MODULE.bazel:7",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "python/toolchains/generate.py"
+          ],
+          "declared_in": ".github/workflows/ci-bazel.yml:30"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "MSYS_NO_PATHCONV",
+            "at": ".github/bazel.sh:5"
+          },
+          {
+            "name": "MSYS2_ARG_CONV_EXCL",
+            "at": ".github/bazel.sh:6"
+          }
+        ],
+        "tools": [
+          {
+            "name": "bazel",
+            "at": ".github/bazel.sh:11"
+          }
+        ]
+      },
+      "what": "Builds the C++ library //:re2 and Python wrapper //python:re2 in dbg and opt compilation modes via Bazel Bzlmod.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "re2",
+      "targets": [
+        "google-re2"
+      ],
+      "root": ".",
+      "argv": [
+        "bazel",
+        "test",
+        "--extra_toolchains=//python/toolchains:all",
+        "--compilation_mode=${compilation_mode}",
+        "--",
+        "//:small_tests",
+        "//python:all"
+      ],
+      "shell": true,
+      "runner": "bazel",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/bazel.sh:16",
+      "has": "bazel test \\",
+      "also_in": [
+        ".github/workflows/ci-bazel.yml:32"
+      ],
+      "configured_in": "BUILD.bazel:444",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "python/toolchains/generate.py"
+          ],
+          "declared_in": ".github/workflows/ci-bazel.yml:30"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "MSYS_NO_PATHCONV",
+            "at": ".github/bazel.sh:5"
+          },
+          {
+            "name": "MSYS2_ARG_CONV_EXCL",
+            "at": ".github/bazel.sh:6"
+          }
+        ],
+        "tools": [
+          {
+            "name": "bazel",
+            "at": ".github/bazel.sh:16"
+          }
+        ]
+      },
+      "what": "Runs the 14 small C++ GoogleTest targets (//:small_tests) and the Python absltest target (//python:re2_test) in dbg and opt modes.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "re2",
+      "targets": [
+        "google-re2",
+        "re2-dev"
+      ],
+      "root": ".",
+      "argv": [
+        "bazelisk",
+        "build",
+        ":all"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:216",
+      "has": "bazelisk build :all",
+      "configured_in": "BUILD.bazel:15",
+      "needs": {
+        "tools": [
+          {
+            "name": "bazelisk",
+            "at": "README.md:216"
+          }
+        ]
+      },
+      "what": "Builds all root Bazel targets (re2, testing, 20 test binaries, regexp_benchmark) via Bazelisk.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "re2",
+      "root": ".",
+      "argv": [
+        "bazelisk",
+        "test",
+        ":all"
+      ],
+      "runner": "bazel",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:217",
+      "has": "bazelisk test :all",
+      "configured_in": "BUILD.bazel:144",
+      "needs": {
+        "tools": [
+          {
+            "name": "bazelisk",
+            "at": "README.md:217"
+          }
+        ]
+      },
+      "what": "Runs all 20 root C++ Bazel cc_test targets (small and large exhaustive/random/dfa tests) via Bazelisk.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "re2",
+      "root": ".",
+      "argv": [
+        "vcpkg",
+        "install",
+        "abseil",
+        "gtest",
+        "benchmark"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci-cmake.yml:22",
+      "has": "vcpkg install abseil gtest benchmark",
+      "also_in": [
+        ".github/workflows/ci-cmake.yml:55",
+        ".github/workflows/ci.yml:65",
+        ".github/workflows/ci.yml:93",
+        "README.md:173"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "vcpkg",
+            "at": ".github/workflows/ci-cmake.yml:22"
+          }
+        ]
+      },
+      "what": "Installs Abseil, GoogleTest, and Google Benchmark dependencies via vcpkg on Linux and Windows CI runners.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "re2",
+      "root": ".",
+      "argv": [
+        "brew",
+        "install",
+        "abseil",
+        "googletest",
+        "google-benchmark"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci-cmake.yml:41",
+      "has": "brew install abseil googletest google-benchmark",
+      "also_in": [
+        ".github/workflows/ci.yml:29",
+        "README.md:172"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "brew",
+            "at": ".github/workflows/ci-cmake.yml:41"
+          }
+        ]
+      },
+      "what": "Installs Abseil, GoogleTest, and Google Benchmark dependencies via Homebrew on macOS CI runners.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "re2",
+      "root": ".",
+      "argv": [
+        "apt",
+        "install",
+        "libabsl-dev",
+        "libgtest-dev",
+        "libbenchmark-dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:170",
+      "has": "apt install libabsl-dev libgtest-dev libbenchmark-dev",
+      "needs": {
+        "tools": [
+          {
+            "name": "apt",
+            "at": "README.md:170"
+          }
+        ]
+      },
+      "what": "Installs Debian/Ubuntu development packages for Abseil, GoogleTest, and Google Benchmark as documented for local Linux builds.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "re2",
+      "root": ".",
+      "argv": [
+        "cmake",
+        ".",
+        "-D",
+        "CMAKE_BUILD_TYPE=${CMAKE_BUILD_TYPE}",
+        "-D",
+        "RE2_BUILD_TESTING=ON"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/cmake.sh:6",
+      "has": "cmake . -D CMAKE_BUILD_TYPE=${CMAKE_BUILD_TYPE} -D RE2_BUILD_TESTING=ON \"$@\"",
+      "also_in": [
+        ".github/workflows/ci-cmake.yml:25",
+        "README.md:180"
+      ],
+      "configured_in": "CMakeLists.txt:8",
+      "needs": {
+        "tools": [
+          {
+            "name": "cmake",
+            "at": ".github/cmake.sh:6"
+          }
+        ]
+      },
+      "what": "Configures CMake for Debug or Release with RE2_BUILD_TESTING=ON (and BUILD_SHARED_LIBS=OFF/ON plus vcpkg toolchain file in CI).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "re2",
+      "root": ".",
+      "argv": [
+        "cmake",
+        "--build",
+        ".",
+        "--config",
+        "${CMAKE_BUILD_TYPE}",
+        "--clean-first"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/cmake.sh:7",
+      "has": "cmake --build . --config ${CMAKE_BUILD_TYPE} --clean-first",
+      "configured_in": "CMakeLists.txt:145",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cmake",
+            ".",
+            "-D",
+            "CMAKE_BUILD_TYPE=${CMAKE_BUILD_TYPE}",
+            "-D",
+            "RE2_BUILD_TESTING=ON"
+          ],
+          "declared_in": ".github/cmake.sh:6"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "cmake",
+            "at": ".github/cmake.sh:7"
+          }
+        ]
+      },
+      "what": "Builds the RE2 library, testing library, 20 GoogleTest executables, and regexp_benchmark via CMake.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "re2",
+      "root": ".",
+      "argv": [
+        "ctest",
+        "-C",
+        "${CMAKE_BUILD_TYPE}",
+        "--output-on-failure",
+        "-E",
+        "dfa|exhaustive|random"
+      ],
+      "shell": true,
+      "runner": "ctest",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/cmake.sh:8",
+      "has": "ctest -C ${CMAKE_BUILD_TYPE} --output-on-failure -E 'dfa|exhaustive|random'",
+      "configured_in": "CMakeLists.txt:231",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cmake",
+            "--build",
+            ".",
+            "--config",
+            "${CMAKE_BUILD_TYPE}",
+            "--clean-first"
+          ],
+          "declared_in": ".github/cmake.sh:7"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "ctest",
+            "at": ".github/cmake.sh:8"
+          }
+        ]
+      },
+      "what": "Runs the 14 small C++ GoogleTest targets via CTest, excluding slow dfa/exhaustive/random suites.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "re2",
+      "root": ".",
+      "argv": [
+        "make"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:31",
+      "has": "- run: make && make test",
+      "also_in": [
+        ".github/workflows/ci.yml:67",
+        ".github/workflows/ci.yml:95",
+        "Makefile:120",
+        "README.md:158"
+      ],
+      "configured_in": "Makefile:120",
+      "needs": {
+        "env": [
+          {
+            "name": "CXX",
+            "at": "Makefile:47"
+          },
+          {
+            "name": "CXXFLAGS",
+            "at": "Makefile:49"
+          },
+          {
+            "name": "PKG_CONFIG_PATH",
+            "at": ".github/workflows/ci.yml:44"
+          }
+        ],
+        "tools": [
+          {
+            "name": "make",
+            "at": ".github/workflows/ci.yml:31"
+          },
+          {
+            "name": "pkg-config",
+            "at": "Makefile:23"
+          }
+        ]
+      },
+      "what": "Builds both static (obj/libre2.a) and shared (obj/so/libre2.so / .dylib) RE2 libraries using GNU Make.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "re2",
+      "root": ".",
+      "argv": [
+        "make",
+        "test"
+      ],
+      "runner": "googletest",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:31",
+      "has": "- run: make && make test",
+      "also_in": [
+        ".github/workflows/ci.yml:67",
+        ".github/workflows/ci.yml:95",
+        "Makefile:299",
+        "README.md:159"
+      ],
+      "configured_in": "Makefile:299",
+      "needs": {
+        "env": [
+          {
+            "name": "CXX",
+            "at": "Makefile:47"
+          },
+          {
+            "name": "PKG_CONFIG_PATH",
+            "at": ".github/workflows/ci.yml:44"
+          }
+        ],
+        "tools": [
+          {
+            "name": "make",
+            "at": ".github/workflows/ci.yml:31"
+          }
+        ]
+      },
+      "what": "Compiles and runs all 14 small GoogleTest binaries in debug, static, and shared configurations via ./runtests.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "re2",
+      "root": ".",
+      "argv": [
+        "make",
+        "static-bigtest"
+      ],
+      "runner": "googletest",
+      "scope": "integration",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:315",
+      "has": "static-bigtest: $(TESTS) $(BIGTESTS)",
+      "configured_in": "Makefile:315",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "Makefile:315"
+          }
+        ]
+      },
+      "what": "Builds and runs all 20 GoogleTest suites including exhaustive, dfa, and random tests against obj/libre2.a via ./runtests (with debug-bigtest and shared-bigtest siblings).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "re2",
+      "root": ".",
+      "argv": [
+        "make",
+        "benchmark"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:323",
+      "has": "benchmark: obj/test/regexp_benchmark",
+      "also_in": [
+        "README.md:160"
+      ],
+      "configured_in": "Makefile:268",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "Makefile:323"
+          }
+        ]
+      },
+      "what": "Builds the Google Benchmark executable obj/test/regexp_benchmark.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "re2",
+      "root": ".",
+      "argv": [
+        "make",
+        "fuzz"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:326",
+      "has": "fuzz: obj/test/re2_fuzzer",
+      "configured_in": "Makefile:272",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "Makefile:326"
+          }
+        ]
+      },
+      "what": "Builds the libFuzzer binary obj/test/re2_fuzzer from re2/fuzzing/re2_fuzzer.cc (requires libFuzzer compiler/linker flags in CXXFLAGS/LDFLAGS).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "re2",
+      "root": ".",
+      "argv": [
+        "make",
+        "install"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:329",
+      "has": "install: static-install shared-install",
+      "also_in": [
+        "README.md:161"
+      ],
+      "configured_in": "Makefile:329",
+      "needs": {
+        "env": [
+          {
+            "name": "DESTDIR",
+            "at": "Makefile:339"
+          }
+        ],
+        "tools": [
+          {
+            "name": "make",
+            "at": "Makefile:329"
+          }
+        ]
+      },
+      "what": "Installs headers, re2.pc, static libre2.a, and versioned shared libre2 library into $(DESTDIR)$(prefix).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "re2",
+      "root": ".",
+      "argv": [
+        "make",
+        "testinstall"
+      ],
+      "runner": "custom",
+      "scope": "integration",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:361",
+      "has": "testinstall: static-testinstall shared-testinstall",
+      "also_in": [
+        "README.md:162"
+      ],
+      "configured_in": "Makefile:367",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "make",
+            "install"
+          ],
+          "declared_in": "Makefile:329"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "DESTDIR",
+            "at": "Makefile:375"
+          },
+          {
+            "name": "PKG_CONFIG_PATH",
+            "at": "Makefile:375"
+          }
+        ],
+        "tools": [
+          {
+            "name": "make",
+            "at": "Makefile:361"
+          },
+          {
+            "name": "pkg-config",
+            "at": "Makefile:377"
+          }
+        ]
+      },
+      "what": "Compiles and executes testinstall.cc against installed static and shared libre2 using pkg-config.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "re2",
+      "root": ".",
+      "argv": [
+        "make",
+        "clean"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:291",
+      "has": "clean:",
+      "configured_in": "Makefile:291",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "Makefile:291"
+          }
+        ]
+      },
+      "what": "Deletes build output directory obj/ and compiled Python bytecode re2/*.pyc.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "re2",
+      "root": ".",
+      "argv": [
+        "make",
+        "distclean"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:287",
+      "has": "distclean: clean",
+      "configured_in": "Makefile:287",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "Makefile:287"
+          }
+        ]
+      },
+      "what": "Runs clean and deletes the checked-in generated table files re2/perl_groups.cc, re2/unicode_casefold.cc, and re2/unicode_groups.cc.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "re2",
+      "root": ".",
+      "argv": [
+        "make",
+        "REBUILD_TABLES=1",
+        "re2/perl_groups.cc",
+        "re2/unicode_casefold.cc",
+        "re2/unicode_groups.cc"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:276",
+      "has": "ifdef REBUILD_TABLES",
+      "configured_in": "Makefile:277",
+      "needs": {
+        "env": [
+          {
+            "name": "REBUILD_TABLES",
+            "at": "Makefile:276"
+          }
+        ],
+        "tools": [
+          {
+            "name": "make",
+            "at": "Makefile:276"
+          },
+          {
+            "name": "perl",
+            "at": "Makefile:279"
+          },
+          {
+            "name": "python3",
+            "at": "Makefile:283"
+          }
+        ]
+      },
+      "what": "Regenerates checked-in Perl/POSIX and Unicode 15.1.0 casefold/group C++ table files (fetching Unicode UCD over HTTPS).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "re2",
+      "root": ".",
+      "argv": [
+        "make",
+        "benchlog"
+      ],
+      "runner": "google-benchmark",
+      "scope": "integration",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:397",
+      "has": "benchlog: obj/test/regexp_benchmark",
+      "configured_in": "Makefile:397",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "Makefile:397"
+          }
+        ]
+      },
+      "what": "Runs obj/test/regexp_benchmark 'PCRE|RE2' and appends system metadata and benchmark results to benchlog.<hostname>.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "google-re2",
+      "root": ".",
+      "argv": [
+        "python",
+        "-m",
+        "pip",
+        "install",
+        "--upgrade",
+        "setuptools",
+        "build",
+        "wheel",
+        "auditwheel"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/python.yml:58",
+      "has": "\"${PYTHON}\" -m pip install --upgrade setuptools build wheel auditwheel",
+      "also_in": [
+        ".github/workflows/python.yml:121",
+        ".github/workflows/python.yml:185"
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "PYTHON",
+            "at": ".github/workflows/python.yml:58"
+          }
+        ],
+        "tools": [
+          {
+            "name": "python",
+            "at": ".github/workflows/python.yml:58"
+          },
+          {
+            "name": "pip",
+            "at": ".github/workflows/python.yml:58"
+          }
+        ]
+      },
+      "what": "Installs Python wheel build and repair tooling (auditwheel on Linux, delocate on macOS, delvewheel on Windows).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "google-re2",
+      "root": "python",
+      "argv": [
+        "python",
+        "-m",
+        "build",
+        "--wheel"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/python.yml:65",
+      "has": "\"${PYTHON}\" -m build --wheel",
+      "also_in": [
+        ".github/workflows/python.yml:129",
+        ".github/workflows/python.yml:193"
+      ],
+      "configured_in": "python/setup.py:130",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "python/toolchains/generate.py"
+          ],
+          "declared_in": ".github/workflows/python.yml:60"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "SOURCE_DATE_EPOCH",
+            "at": ".github/workflows/python.yml:63"
+          },
+          {
+            "name": "GITHUB_ACTIONS",
+            "at": "python/setup.py:48"
+          },
+          {
+            "name": "BAZEL_CPU",
+            "at": "python/setup.py:53"
+          },
+          {
+            "name": "PLAT_NAME",
+            "at": "python/setup.py:85"
+          },
+          {
+            "name": "MACOSX_DEPLOYMENT_TARGET",
+            "at": "python/setup.py:64"
+          },
+          {
+            "name": "BAZELISK_GITHUB_TOKEN",
+            "at": ".github/workflows/python.yml:42"
+          },
+          {
+            "name": "USER",
+            "at": ".github/workflows/python.yml:45"
+          }
+        ],
+        "tools": [
+          {
+            "name": "python",
+            "at": ".github/workflows/python.yml:65"
+          },
+          {
+            "name": "bazel",
+            "at": "python/setup.py:51"
+          }
+        ]
+      },
+      "what": "Builds a google-re2 Python wheel (delegating to Bazel inside GITHUB_ACTIONS or local setuptools/system libre2 otherwise), followed in CI by auditwheel/delocate/delvewheel repair.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "google-re2",
+      "root": "python",
+      "argv": [
+        "python",
+        "-m",
+        "build",
+        "--sdist"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/python.yml:240",
+      "has": "python -m build --sdist",
+      "configured_in": "python/setup.py:130",
+      "needs": {
+        "env": [
+          {
+            "name": "SOURCE_DATE_EPOCH",
+            "at": ".github/workflows/python.yml:238"
+          }
+        ],
+        "tools": [
+          {
+            "name": "python",
+            "at": ".github/workflows/python.yml:240"
+          }
+        ]
+      },
+      "what": "Builds the google-re2 source distribution tarball in the publish job of python.yml.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "google-re2",
+      "root": "python",
+      "argv": [
+        "python",
+        "re2_test.py"
+      ],
+      "runner": "absltest",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/python.yml:76",
+      "has": "\"${PYTHON}\" re2_test.py",
+      "also_in": [
+        ".github/workflows/python.yml:141",
+        ".github/workflows/python.yml:204",
+        "python/re2_test.py:495"
+      ],
+      "configured_in": "python/re2_test.py:494",
+      "before": [
+        {
+          "root": "python",
+          "argv": [
+            "python",
+            "-m",
+            "build",
+            "--wheel"
+          ],
+          "declared_in": ".github/workflows/python.yml:65"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "SYSTEM_VERSION_COMPAT",
+            "at": ".github/workflows/python.yml:105"
+          }
+        ],
+        "tools": [
+          {
+            "name": "python",
+            "at": ".github/workflows/python.yml:76"
+          }
+        ]
+      },
+      "what": "Runs the Python absltest suite against an installed google_re2 wheel (copied into a temp directory to avoid importing from source).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "google-re2",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "type": "github-action",
+        "action": "pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/python.yml:258",
+      "has": "uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3",
+      "what": "Publishes built google-re2 wheels (stamped with inputs.build) and sdist from python/dist to PyPI via OIDC trusted publishing when inputs.build >= 1.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "re2-dev",
+      "targets": [
+        "re2"
+      ],
+      "root": ".",
+      "argv": [
+        "app/build.sh"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/pages.yml:24",
+      "has": "- run: app/build.sh",
+      "also_in": [
+        "app/build.sh:1"
+      ],
+      "configured_in": "app/BUILD.bazel:7",
+      "needs": {
+        "env": [
+          {
+            "name": "BAZELISK_GITHUB_TOKEN",
+            "at": ".github/workflows/pages.yml:16"
+          },
+          {
+            "name": "USER",
+            "at": ".github/workflows/pages.yml:18"
+          },
+          {
+            "name": "AR",
+            "at": "app/build.sh:9"
+          },
+          {
+            "name": "CC",
+            "at": "app/build.sh:9"
+          }
+        ],
+        "tools": [
+          {
+            "name": "bazel",
+            "at": "app/build.sh:10"
+          },
+          {
+            "name": "emcc",
+            "at": "app/build.sh:9"
+          },
+          {
+            "name": "npm",
+            "at": "app/build.sh:19"
+          },
+          {
+            "name": "npx",
+            "at": "app/build.sh:20"
+          }
+        ]
+      },
+      "what": "Compiles app/_re2.cc to single-file Emscripten Wasm module _re2.js via Bazel (AR=emar CC=emcc), installs npm deps, runs tsc and Rollup, and writes static bundle into app/deploy/app/ plus redirect app/deploy/index.html.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "re2-dev",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "type": "github-action",
+        "action": "actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/pages.yml:41",
+      "has": "uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4.0.5",
+      "what": "Deploys the uploaded app/deploy static artifact of the RE2 Dev Wasm web app to GitHub Pages.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "re2-dev",
+      "interface": "RE2 Dev web app",
+      "surface": "web",
+      "port": 8000,
+      "root": "app/deploy/app",
+      "argv": [
+        "python3",
+        "-m",
+        "http.server",
+        "8000"
+      ],
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": [
+        "app/build.sh:28",
+        "app/index.html:5",
+        "app/package.json:1",
+        "app/rollup.config.js:10"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "app/build.sh"
+          ],
+          "declared_in": "app/build.sh:1"
+        }
+      ],
+      "why": "app/package.json defines no dev server or start script; after app/build.sh produces the self-contained ES module bundle in app/deploy/app/, serving that directory over static HTTP loads index.html, app.js, and the embedded Emscripten Wasm module.",
+      "what": "Serves the built static RE2 Dev web inspector bundle from app/deploy/app/ on localhost port 8000.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "re2",
+      "root": ".",
+      "argv": [
+        "gh",
+        "release",
+        "upload",
+        "${TAG_NAME}",
+        "*.tar.gz",
+        "*.zip",
+        "*.sigstore*",
+        "--repo",
+        "${GITHUB_REPOSITORY}"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:44",
+      "has": "gh release upload \"${TAG_NAME}\"",
+      "needs": {
+        "env": [
+          {
+            "name": "GH_TOKEN",
+            "at": ".github/workflows/release.yml:23"
+          },
+          {
+            "name": "TAG_NAME",
+            "at": ".github/workflows/release.yml:24"
+          }
+        ],
+        "tools": [
+          {
+            "name": "gh",
+            "at": ".github/workflows/release.yml:44"
+          }
+        ]
+      },
+      "what": "Creates a GitHub Release for a yyyy-mm-dd tag, signs source .tar.gz and .zip archives with Sigstore, and uploads archives plus .sigstore bundles.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "re2",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "type": "github-workflow",
+        "workflow": "bazel-contrib/publish-to-bcr/.github/workflows/publish.yaml@096e4724c760aa0024916fe772701c06926f4c49"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release-bazel.yml:21",
+      "has": "uses: bazel-contrib/publish-to-bcr/.github/workflows/publish.yaml@096e4724c760aa0024916fe772701c06926f4c49 # v0.2.2",
+      "needs": {
+        "env": [
+          {
+            "name": "BCR_PUBLISH_TOKEN",
+            "at": ".github/workflows/release-bazel.yml:42"
+          }
+        ]
+      },
+      "what": "Publishes the tagged RE2 Bzlmod release to Bazel Central Registry via the re2-machine/bazel-central-registry fork.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "re2",
+      "root": "doc",
+      "argv": [
+        "./mksyntaxhtml"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "doc/mksyntaxhtml:1",
+      "has": "#!/bin/sh",
+      "needs": {
+        "tools": [
+          {
+            "name": "sam",
+            "at": "doc/mksyntaxhtml:4"
+          }
+        ]
+      },
+      "what": "Regenerates doc/syntax.html from doc/syntax.txt using the Plan 9 sam editor (alongside sibling scripts doc/mksyntaxgo and doc/mksyntaxwiki).",
+      "in_daodan": "not measured"
+    }
+  ],
+  "environment": [
+    {
+      "name": "CXX",
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "builds",
+        "tests"
+      ],
+      "read_in": [
+        "Makefile:47",
+        "Makefile:55",
+        "Makefile:224"
+      ],
+      "default_in": "Makefile:47",
+      "set_in": [
+        {
+          "at": ".github/workflows/ci.yml:16",
+          "where": "ci",
+          "how": "literal"
+        },
+        {
+          "at": ".github/workflows/ci.yml:43",
+          "where": "ci",
+          "how": "reference"
+        },
+        {
+          "at": ".github/workflows/ci.yml:78",
+          "where": "ci",
+          "how": "reference"
+        }
+      ],
+      "units": [
+        "re2"
+      ],
+      "what": "C++ compiler invoked by Makefile (defaults to g++; overridden to clang++, clang++-N, or g++-N in ci.yml)."
+    },
+    {
+      "name": "CC",
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "builds",
+        "tests"
+      ],
+      "read_in": [
+        ".github/workflows/ci.yml:50",
+        ".github/workflows/ci.yml:84"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".github/workflows/ci.yml:15",
+          "where": "ci",
+          "how": "literal"
+        },
+        {
+          "at": ".github/workflows/ci.yml:42",
+          "where": "ci",
+          "how": "reference"
+        },
+        {
+          "at": ".github/workflows/ci.yml:77",
+          "where": "ci",
+          "how": "reference"
+        },
+        {
+          "at": "app/build.sh:9",
+          "where": "script",
+          "how": "literal"
+        }
+      ],
+      "units": [
+        "re2",
+        "re2-dev"
+      ],
+      "what": "C/C++ compiler variable checked by ci.yml installer steps and set to emcc by app/build.sh for Bazel Emscripten builds."
+    },
+    {
+      "name": "AR",
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "Makefile:64",
+        "Makefile:239"
+      ],
+      "default_in": "Makefile:64",
+      "set_in": [
+        {
+          "at": "app/build.sh:9",
+          "where": "script",
+          "how": "literal"
+        }
+      ],
+      "units": [
+        "re2",
+        "re2-dev"
+      ],
+      "what": "Archiver tool used by Makefile (defaults to ar) and set to emar by app/build.sh for Bazel Emscripten builds."
+    },
+    {
+      "name": "CXXFLAGS",
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "builds",
+        "tests"
+      ],
+      "read_in": [
+        "Makefile:49",
+        "Makefile:224"
+      ],
+      "default_in": "Makefile:49",
+      "set_in": [
+        {
+          "at": ".github/workflows/ci.yml:22",
+          "where": "ci",
+          "how": "reference"
+        }
+      ],
+      "units": [
+        "re2"
+      ],
+      "what": "User-overridable C++ compiler flags for Makefile (default -O3 -g; set to -O3 -g -std=c++17/20 on AppleClang CI)."
+    },
+    {
+      "name": "LDFLAGS",
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "builds",
+        "tests"
+      ],
+      "read_in": [
+        "Makefile:50",
+        "Makefile:249"
+      ],
+      "default_in": "Makefile:50",
+      "set_in": [],
+      "units": [
+        "re2"
+      ],
+      "what": "Extra linker flags appended by Makefile rules (empty by default)."
+    },
+    {
+      "name": "PKG_CONFIG_PATH",
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "builds",
+        "tests"
+      ],
+      "read_in": null,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".github/workflows/ci.yml:44",
+          "where": "ci",
+          "how": "literal"
+        },
+        {
+          "at": ".github/workflows/ci.yml:79",
+          "where": "ci",
+          "how": "literal"
+        },
+        {
+          "at": "Makefile:375",
+          "where": "script",
+          "how": "variable"
+        },
+        {
+          "at": "Makefile:386",
+          "where": "script",
+          "how": "variable"
+        }
+      ],
+      "units": [
+        "re2"
+      ],
+      "what": "Read by pkg-config to locate vcpkg-installed Abseil/GTest/Benchmark .pc files on Ubuntu CI and installed re2.pc during make testinstall."
+    },
+    {
+      "name": "DESTDIR",
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "builds",
+        "tests"
+      ],
+      "read_in": [
+        "Makefile:339",
+        "Makefile:352",
+        "Makefile:375"
+      ],
+      "default_in": null,
+      "set_in": [],
+      "units": [
+        "re2"
+      ],
+      "what": "Optional staging root prefix prepended to install paths by Makefile install and testinstall targets."
+    },
+    {
+      "name": "REBUILD_TABLES",
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "maintains"
+      ],
+      "read_in": [
+        "Makefile:276"
+      ],
+      "default_in": null,
+      "set_in": [],
+      "documented_in": "Makefile:99",
+      "units": [
+        "re2"
+      ],
+      "what": "When defined for GNU Make, enables rules regenerating re2/perl_groups.cc, re2/unicode_casefold.cc, and re2/unicode_groups.cc."
+    },
+    {
+      "name": "LD_LIBRARY_PATH",
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "runtests:10",
+        "Makefile:393"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "runtests:10",
+          "where": "script",
+          "how": "variable"
+        },
+        {
+          "at": "Makefile:393",
+          "where": "script",
+          "how": "variable"
+        }
+      ],
+      "units": [
+        "re2"
+      ],
+      "what": "Dynamic linker search path extended by ./runtests -shared-library-path and make shared-testinstall on Linux/Unix."
+    },
+    {
+      "name": "DYLD_LIBRARY_PATH",
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "runtests:7",
+        "Makefile:391"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "runtests:7",
+          "where": "script",
+          "how": "variable"
+        },
+        {
+          "at": "Makefile:391",
+          "where": "script",
+          "how": "variable"
+        }
+      ],
+      "units": [
+        "re2"
+      ],
+      "what": "macOS dynamic linker search path extended by ./runtests -shared-library-path and make shared-testinstall on Darwin."
+    },
+    {
+      "name": "MSYS_NO_PATHCONV",
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "builds",
+        "tests"
+      ],
+      "read_in": null,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".github/bazel.sh:5",
+          "where": "script",
+          "how": "literal"
+        }
+      ],
+      "units": [
+        "re2",
+        "google-re2"
+      ],
+      "what": "Read by MSYS/Git Bash on Windows to disable POSIX-to-Windows path conversion for Bazel target labels like //:re2."
+    },
+    {
+      "name": "MSYS2_ARG_CONV_EXCL",
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "builds",
+        "tests"
+      ],
+      "read_in": null,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".github/bazel.sh:6",
+          "where": "script",
+          "how": "literal"
+        }
+      ],
+      "units": [
+        "re2",
+        "google-re2"
+      ],
+      "what": "Read by MSYS2 on Windows to prevent argument path conversion when invoking Bazel."
+    },
+    {
+      "name": "GITHUB_ACTIONS",
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "python/setup.py:48"
+      ],
+      "default_in": null,
+      "set_in": [],
+      "units": [
+        "google-re2"
+      ],
+      "what": "Platform variable set by GitHub Actions runners; when present, python/setup.py BuildExt switches from setuptools C++ compilation to bazel build."
+    },
+    {
+      "name": "BAZEL_CPU",
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "python/setup.py:53"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".github/workflows/python.yml:99",
+          "where": "ci",
+          "how": "reference"
+        },
+        {
+          "at": ".github/workflows/python.yml:162",
+          "where": "ci",
+          "how": "reference"
+        }
+      ],
+      "units": [
+        "google-re2"
+      ],
+      "what": "Target Bazel CPU/platform suffix (darwin_x86_64, darwin_arm64, x64_x86_windows, x64_windows, arm64_windows) read by python/setup.py during GitHub Actions wheel builds."
+    },
+    {
+      "name": "PLAT_NAME",
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "python/setup.py:85"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".github/workflows/python.yml:100",
+          "where": "ci",
+          "how": "reference"
+        },
+        {
+          "at": ".github/workflows/python.yml:163",
+          "where": "ci",
+          "how": "reference"
+        }
+      ],
+      "units": [
+        "google-re2"
+      ],
+      "what": "Explicit bdist_wheel platform tag (macosx-*, win32, win_amd64, win_arm64) read by python/setup.py."
+    },
+    {
+      "name": "MACOSX_DEPLOYMENT_TARGET",
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "python/setup.py:64"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".github/workflows/python.yml:103",
+          "where": "ci",
+          "how": "reference"
+        }
+      ],
+      "units": [
+        "google-re2"
+      ],
+      "what": "macOS minimum deployment version forwarded by python/setup.py to Bazel --macos_minimum_os and read by delocate."
+    },
+    {
+      "name": "SYSTEM_VERSION_COMPAT",
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "tests"
+      ],
+      "read_in": null,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".github/workflows/python.yml:105",
+          "where": "ci",
+          "how": "literal"
+        }
+      ],
+      "units": [
+        "google-re2"
+      ],
+      "what": "Read by macOS runtime / pip so macOS reports its real major version instead of 10.x when installing built wheels in python.yml."
+    },
+    {
+      "name": "SOURCE_DATE_EPOCH",
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": null,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".github/workflows/python.yml:63",
+          "where": "ci",
+          "how": "reference"
+        },
+        {
+          "at": ".github/workflows/python.yml:127",
+          "where": "ci",
+          "how": "reference"
+        },
+        {
+          "at": ".github/workflows/python.yml:191",
+          "where": "ci",
+          "how": "reference"
+        },
+        {
+          "at": ".github/workflows/python.yml:238",
+          "where": "ci",
+          "how": "reference"
+        },
+        {
+          "at": ".github/workflows/python.yml:247",
+          "where": "ci",
+          "how": "reference"
+        }
+      ],
+      "units": [
+        "google-re2"
+      ],
+      "what": "Read by Python build/wheel tools to stamp reproducible archive timestamps from the commit timestamp."
+    },
+    {
+      "name": "PYTHON",
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "prepares",
+        "builds",
+        "tests"
+      ],
+      "read_in": [
+        ".github/workflows/python.yml:57",
+        ".github/workflows/python.yml:65",
+        ".github/workflows/python.yml:71"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".github/workflows/python.yml:43",
+          "where": "ci",
+          "how": "reference"
+        }
+      ],
+      "units": [
+        "google-re2"
+      ],
+      "what": "Path to the versioned Python interpreter (/usr/local/bin/python3.11..3.15) inside manylinux_2_28 containers in python.yml."
+    },
+    {
+      "name": "USER",
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "builds"
+      ],
+      "read_in": null,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".github/workflows/pages.yml:18",
+          "where": "ci",
+          "how": "literal"
+        },
+        {
+          "at": ".github/workflows/python.yml:45",
+          "where": "ci",
+          "how": "literal"
+        }
+      ],
+      "units": [
+        "google-re2",
+        "re2-dev"
+      ],
+      "what": "Read by Bazel inside non-root container jobs (pages.yml and python.yml) where uid 1001 has no passwd entry."
+    },
+    {
+      "name": "BAZELISK_GITHUB_TOKEN",
+      "secret": true,
+      "required": false,
+      "used_for": [
+        "builds"
+      ],
+      "read_in": null,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".github/workflows/pages.yml:16",
+          "where": "ci",
+          "how": "secret"
+        },
+        {
+          "at": ".github/workflows/python.yml:42",
+          "where": "ci",
+          "how": "secret"
+        },
+        {
+          "at": ".github/workflows/python.yml:98",
+          "where": "ci",
+          "how": "secret"
+        },
+        {
+          "at": ".github/workflows/python.yml:161",
+          "where": "ci",
+          "how": "secret"
+        }
+      ],
+      "units": [
+        "google-re2",
+        "re2-dev"
+      ],
+      "what": "Read by Bazelisk to authenticate GitHub API requests when downloading Bazel releases in CI."
+    },
+    {
+      "name": "GH_TOKEN",
+      "secret": true,
+      "required": true,
+      "used_for": [
+        "release"
+      ],
+      "read_in": null,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".github/workflows/release.yml:23",
+          "where": "ci",
+          "how": "secret"
+        }
+      ],
+      "units": [
+        "re2"
+      ],
+      "what": "Read by GitHub CLI (gh) in release.yml to create releases, download source archives, and upload Sigstore bundles."
+    },
+    {
+      "name": "TAG_NAME",
+      "secret": false,
+      "required": true,
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/release.yml:28",
+        ".github/workflows/release.yml:44"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".github/workflows/release.yml:24",
+          "where": "ci",
+          "how": "reference"
+        }
+      ],
+      "units": [
+        "re2"
+      ],
+      "what": "Release tag name (yyyy-mm-dd) passed to gh release commands in .github/workflows/release.yml."
+    },
+    {
+      "name": "BCR_PUBLISH_TOKEN",
+      "secret": true,
+      "required": true,
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/release-bazel.yml:42"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".github/workflows/release.yml:59",
+          "where": "ci",
+          "how": "secret"
+        }
+      ],
+      "units": [
+        "re2"
+      ],
+      "what": "GitHub Actions repository secret passed as publish_token to bazel-contrib/publish-to-bcr to push to re2-machine/bazel-central-registry."
+    },
+    {
+      "name": "GOROOT",
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "maintains"
+      ],
+      "read_in": [
+        "doc/mksyntaxgo:4"
+      ],
+      "default_in": null,
+      "set_in": [],
+      "units": [
+        "re2"
+      ],
+      "what": "Go source tree root read by doc/mksyntaxgo to write $GOROOT/src/regexp/syntax/doc.go from doc/syntax.txt."
+    }
+  ],
+  "logins": [],
+  "gaps": [
+    {
+      "class": "no_tests",
+      "unit": "re2-dev",
+      "what": "The RE2 Dev web app (app/) has no automated unit, integration, or browser tests.",
+      "why": "app/ contains only _re2.cc, _re2.d.ts, app.ts, index.html, package.json (no scripts), rollup.config.js, tsconfig.json, BUILD.bazel, and build.sh; pages.yml builds and deploys app/deploy without running tests."
+    },
+    {
+      "class": "other_kind",
+      "unit": "google-re2",
+      "what": "mypy is installed in ci-bazel.yml:29 and python.yml:59,122,186 but no mypy type-check command is declared or executed.",
+      "why": ".github/workflows/ci-bazel.yml:34 has an unresolved TODO comment referencing issue #496, and python/setup.py:114-127 has commented-out .pyi/py.typed packaging."
+    },
+    {
+      "class": "port_not_declared",
+      "unit": "re2-dev",
+      "what": "No local development server or TCP port is declared for app/ (re2-dev).",
+      "why": "app/build.sh emits static files for GitHub Pages into app/deploy/app/ and app/package.json defines no start/dev script; the proposed python3 -m http.server 8000 start uses a conventional port."
+    },
+    {
+      "class": "not_established",
+      "unit": "re2",
+      "what": "GNU Make build and test targets require system-installed pkg-config libraries (abseil, gtest, benchmark) and optional ICU/PCRE/libFuzzer flags not fetched automatically.",
+      "why": "Unlike Bazel Bzlmod (which resolves abseil-cpp, googletest, and google_benchmark via MODULE.bazel), Makefile queries pkg-config for 15 absl_* modules plus gtest/benchmark, and CI installs them via vcpkg or Homebrew first."
+    }
+  ]
+}

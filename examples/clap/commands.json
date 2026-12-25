@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "clap",
   "commit": "275db34ea9ac56b0f07bba784ab77a535bb492cc",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "builds",
@@ -1533,6 +1533,288 @@
       "what": "Compiles the proc-macro crate; it has no tests of its own.",
       "grade": "dichiarato",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gh",
+        "release",
+        "create",
+        "$TAG",
+        "--verify-tag",
+        "--draft",
+        "--title",
+        "$TAG",
+        "--notes-file",
+        "notes-${TAG}.md"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/post-release.yml:38",
+      "has": "gh release create",
+      "what": "Create the GitHub release as a draft.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "gh",
+            "at": ".github/workflows/post-release.yml:38"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "gh",
+        "release",
+        "edit",
+        "${NEEDS_CREATE_RELEASE_OUTPUTS_TAG}",
+        "--draft=false"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/post-release.yml:55",
+      "has": "gh release edit",
+      "what": "Publish the draft once the create-release job has completed.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "gh",
+            "at": ".github/workflows/post-release.yml:55"
+          }
+        ]
+      },
+      "whole_system": true
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "clippy",
+        "${_FEATURES_${@:clippy-%=%}}",
+        "${ARGS}",
+        "--all-targets",
+        "--",
+        "-D",
+        "warnings",
+        "-A",
+        "deprecated"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:37",
+      "has": "cargo clippy ${_FEATURES_${@:clippy-%=%}} ${ARGS} --all-targets -- -D warnings -A deprecated",
+      "also_in": [
+        ".github/workflows/ci.yml:259",
+        ".github/workflows/ci.yml:261",
+        ".github/workflows/ci.yml:263",
+        ".github/workflows/ci.yml:265",
+        "CONTRIBUTING.md:82"
+      ],
+      "what": "Lints the crates with Clippy for a set of features: minimal, full or release.",
+      "in_daodan": "not measured",
+      "note": "Run as make clippy-minimal, make clippy-full or make clippy-release."
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "fmt",
+        "--check"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:243",
+      "has": "cargo fmt --check",
+      "what": "Checks the format of the Rust sources without changing them.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "update",
+        "--workspace",
+        "--locked"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:211",
+      "has": "cargo update --workspace --locked",
+      "what": "Checks that the lockfile agrees with the manifests of the workspace.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "citation-file-format/cffconvert-github-action@4cf11baa70a673bfdf9dad0acc7ee33b3f4b6084"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:301",
+      "has": "citation-file-format/cffconvert-github-action@4cf11baa70a673bfdf9dad0acc7ee33b3f4b6084",
+      "what": "Checks that the citation file of the repository is valid.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/audit.yml:50",
+      "has": "EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa",
+      "also_in": [
+        ".github/workflows/audit.yml:70"
+      ],
+      "what": "Checks the dependencies with cargo-deny: known vulnerabilities, bans, licences and sources.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/audit.yml:87",
+      "has": "zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1",
+      "what": "Checks the security of the GitHub workflows with zizmor.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "j178/prek-action@7b101f8338a08d2bd6fdb3625e4e7692428763a3"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/pre-commit.yml:30",
+      "has": "j178/prek-action@7b101f8338a08d2bd6fdb3625e4e7692428763a3",
+      "what": "Runs the pre-commit hooks of the repository in CI.",
+      "in_daodan": "not measured",
+      "note": "Some of the hooks rewrite the files, such as typos."
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "crate-ci/committed@02af07ed1d11ad69a96ab75f08c9831a4e2c00da"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/committed.yml:30",
+      "has": "crate-ci/committed@02af07ed1d11ad69a96ab75f08c9831a4e2c00da",
+      "what": "Checks that the messages of the commits follow the rules of the project.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "crate-ci/typos@276087d9a4f06398b3e04825487805e2d7375888"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/spelling.yml:27",
+      "has": "crate-ci/typos@276087d9a4f06398b3e04825487805e2d7375888",
+      "what": "Checks the spelling of the repository with typos.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "./.github/workflows/release-notes.py",
+        "--tag",
+        "${TAG}",
+        "--output",
+        "notes-${TAG}.md"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/post-release.yml:33",
+      "has": "./.github/workflows/release-notes.py --tag ${TAG} --output notes-${TAG}.md",
+      "what": "Writes the notes of a release, which the GitHub release then takes.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "git",
+        "checkout",
+        "-b",
+        "template-update",
+        "&&",
+        "git",
+        "merge",
+        "template/${{ env.TEMPLATE_BRANCH }}",
+        "-m",
+        "chore: Update from template"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/template.yml:42",
+      "has": "git checkout -b template-update && git merge template/${{ env.TEMPLATE_BRANCH }} -m 'chore: Update from template'",
+      "also_in": [
+        ".github/workflows/template.yml:40",
+        ".github/workflows/template.yml:44",
+        ".github/workflows/template.yml:49",
+        ".github/workflows/template.yml:53",
+        ".github/workflows/template.yml:57"
+      ],
+      "what": "Merges the changes of the template repository on a branch, pushes it, opens the pull request and has it merged by itself.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -1544,7 +1826,7 @@
         "tests",
         "builds"
       ],
-      "read_in": ".github/workflows/ci.yml:13",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1559,7 +1841,7 @@
           "how": "literal"
         }
       ],
-      "what": "Prints backtraces of panics in the CI jobs."
+      "what": "Prints backtraces of panics in the CI jobs. The standard library of Rust reads it."
     },
     {
       "name": "CARGO_TERM_COLOR",
@@ -1569,7 +1851,7 @@
         "tests",
         "builds"
       ],
-      "read_in": ".github/workflows/ci.yml:14",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1579,7 +1861,7 @@
           "how": "literal"
         }
       ],
-      "what": "Forces colored cargo output in CI."
+      "what": "Forces colored cargo output in CI. Cargo reads it."
     },
     {
       "name": "CLICOLOR",
@@ -1589,7 +1871,10 @@
         "tests",
         "builds"
       ],
-      "read_in": ".github/workflows/ci.yml:15",
+      "read_in": [
+        "clap_builder/src/output/fmt.rs:47",
+        "clap_builder/src/output/fmt.rs:51"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1599,7 +1884,7 @@
           "how": "literal"
         }
       ],
-      "what": "Enables colored output of tools that honour CLICOLOR in CI."
+      "what": "Enables colored output of tools that honour CLICOLOR in CI. clap honours it too: the anstream library reads it when clap prints with automatic colours."
     },
     {
       "name": "CARGO_INCREMENTAL",
@@ -1609,7 +1894,7 @@
         "tests",
         "builds"
       ],
-      "read_in": ".github/workflows/ci.yml:16",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1619,7 +1904,7 @@
           "how": "literal"
         }
       ],
-      "what": "Turns off incremental compilation in CI."
+      "what": "Turns off incremental compilation in CI. Cargo reads it."
     },
     {
       "name": "RUST_TOOLCHAIN_STABLE",
@@ -1652,7 +1937,7 @@
         "tests",
         "builds"
       ],
-      "read_in": ".github/workflows/ci.yml:69",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1667,7 +1952,7 @@
           "how": "literal"
         }
       ],
-      "what": "Limits debug info to line tables in the test jobs to shrink the cache."
+      "what": "Limits debug info to line tables in the test jobs to shrink the cache. Cargo reads it."
     },
     {
       "name": "TOOLCHAIN_TARGET",
@@ -1695,7 +1980,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": ".github/workflows/ci.yml:226",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1705,7 +1990,7 @@
           "how": "literal"
         }
       ],
-      "what": "Turns warnings into errors for the documentation build."
+      "what": "Turns warnings into errors for the documentation build. Cargo reads it."
     },
     {
       "name": "CARGO_RESOLVER_INCOMPATIBLE_RUST_VERSIONS",
@@ -1715,7 +2000,7 @@
         "prepares",
         "tests"
       ],
-      "read_in": ".github/workflows/rust-next.yml:99",
+      "read_in": null,
       "required": false,
       "default_in": ".cargo/config.toml:2",
       "set_in": [
@@ -1725,7 +2010,7 @@
           "how": "literal"
         }
       ],
-      "what": "Lets cargo update pick dependency versions newer than the MSRV allows (overrides fallback in .cargo/config.toml)."
+      "what": "Lets cargo update pick dependency versions newer than the MSRV allows (overrides fallback in .cargo/config.toml). Cargo reads it."
     },
     {
       "name": "CI",
@@ -1774,7 +2059,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": "examples/pacman.md:94",
+      "read_in": "examples/pacman.rs:121",
       "required": false,
       "feature": "overwriting snapshot files",
       "default_in": null,
@@ -1785,7 +2070,7 @@
           "how": "literal"
         }
       ],
-      "what": "SNAPSHOTS=overwrite makes snapbox and trycmd rewrite the expected outputs."
+      "what": "SNAPSHOTS=overwrite makes snapbox and trycmd rewrite the expected outputs. The snapbox library reads it when a test compares an output."
     },
     {
       "name": "ENV_ARG",
@@ -1823,9 +2108,14 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "clap_complete/tests/testsuite/common.rs:379",
           "how": "variable"
+        },
+        {
+          "at": "clap_complete/src/env/mod.rs:53",
+          "where": "docs",
+          "how": "literal"
         }
       ],
       "what": "Names the shell when a CompleteEnv program such as the dynamic example is called for completion."
@@ -1968,12 +2258,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": [
-        ".github/workflows/post-release.yml:38",
-        ".github/workflows/post-release.yml:55",
-        ".github/workflows/template.yml:53",
-        ".github/workflows/template.yml:57"
-      ],
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -2040,6 +2325,655 @@
         }
       ],
       "what": "Tag output of the create-release job, used to publish the draft release."
+    },
+    {
+      "name": "GITHUB_ENV",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/post-release.yml:27"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Path of the runner file for environment updates in later steps."
+    },
+    {
+      "name": "GITHUB_ACTOR",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        ".github/workflows/template.yml:37"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Name of the account initiating the workflow."
+    },
+    {
+      "name": "GITHUB_REF_NAME",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/post-release.yml:27"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Short name of the triggering branch or tag."
+    },
+    {
+      "name": "CARGO_CRATE_NAME",
+      "secret": false,
+      "units": [
+        "clap"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "examples/multicall-busybox.rs:14",
+        "examples/multicall-hostname.rs:4"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Environment input used by multicall-busybox.rs for compilation."
+    },
+    {
+      "name": "CARGO_MANIFEST_DIR",
+      "secret": false,
+      "units": [
+        "clap_complete",
+        "clap_complete_nushell"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "clap_complete/tests/testsuite/common.rs:354",
+        "clap_complete/tests/testsuite/common.rs:360",
+        "clap_complete/tests/testsuite/common.rs:409",
+        "clap_complete/tests/testsuite/common.rs:420",
+        "clap_complete_nushell/tests/common.rs:352",
+        "clap_complete_nushell/tests/common.rs:358",
+        "clap_complete_nushell/tests/common.rs:402",
+        "clap_complete_nushell/tests/common.rs:413"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Crate directory supplied by Cargo."
+    },
+    {
+      "name": "CARGO_PKG_AUTHORS",
+      "secret": false,
+      "units": [
+        "clap_builder"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "clap_builder/src/macros.rs:45",
+        "clap_builder/src/macros.rs:56"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Environment input used by macros.rs for compilation."
+    },
+    {
+      "name": "CARGO_PKG_DESCRIPTION",
+      "secret": false,
+      "units": [
+        "clap_builder"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "clap_builder/src/macros.rs:76"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Environment input used by macros.rs for compilation."
+    },
+    {
+      "name": "CARGO_PKG_NAME",
+      "secret": false,
+      "units": [
+        "clap_builder",
+        "clap_derive"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "clap_builder/src/macros.rs:105",
+        "clap_derive/src/derives/parser.rs:31",
+        "clap_derive/src/derives/parser.rs:37"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Package name supplied by Cargo during compilation."
+    },
+    {
+      "name": "CARGO_PKG_VERSION",
+      "secret": false,
+      "units": [
+        "clap_builder",
+        "clap"
+      ],
+      "used_for": [
+        "builds",
+        "tests"
+      ],
+      "read_in": [
+        "clap_builder/src/macros.rs:18",
+        "tests/builder/cargo.rs:22",
+        "tests/builder/command.rs:28"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Package version supplied by Cargo during compilation."
+    },
+    {
+      "name": "OUT_DIR",
+      "secret": false,
+      "units": [
+        "clap_mangen"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "clap_mangen/README.md:36"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Location of output files produced by the Rust build."
+    },
+    {
+      "name": "SHELL",
+      "secret": false,
+      "units": [
+        "clap_complete"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "clap_complete/src/aot/shells/shell.rs:140"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Shell executable selected by the user environment."
+    },
+    {
+      "name": "CLP_TEST_ENV",
+      "secret": false,
+      "units": [
+        "clap"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "tests/builder/env.rs:18"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "tests/builder/env.rs:12",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
+      "what": "Environment-backed argument exercised by the parser tests."
+    },
+    {
+      "name": "CLP_TEST_FLAG_TRUE",
+      "secret": false,
+      "units": [
+        "clap"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "tests/builder/env.rs:48"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "tests/builder/env.rs:40",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
+      "what": "Environment-backed argument exercised by the parser tests."
+    },
+    {
+      "name": "CLP_TEST_FLAG_FALSE",
+      "secret": false,
+      "units": [
+        "clap"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "tests/builder/env.rs:55"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "tests/builder/env.rs:41",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
+      "what": "Environment-backed argument exercised by the parser tests."
+    },
+    {
+      "name": "CLP_TEST_FLAG_ABSENT",
+      "secret": false,
+      "units": [
+        "clap"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "tests/builder/env.rs:62"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Environment-backed argument exercised by the parser tests."
+    },
+    {
+      "name": "CLP_TEST_ENV_NONE",
+      "secret": false,
+      "units": [
+        "clap"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "tests/builder/env.rs:111",
+        "tests/builder/env.rs:133"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Environment-backed argument exercised by the parser tests."
+    },
+    {
+      "name": "CLP_TEST_ENV_WD",
+      "secret": false,
+      "units": [
+        "clap"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "tests/builder/env.rs:153"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "tests/builder/env.rs:147",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
+      "what": "Environment-backed argument exercised by the parser tests."
+    },
+    {
+      "name": "CLP_TEST_ENV_OR",
+      "secret": false,
+      "units": [
+        "clap"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "tests/builder/env.rs:182"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "tests/builder/env.rs:176",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
+      "what": "Environment-backed argument exercised by the parser tests."
+    },
+    {
+      "name": "CLP_TEST_ENV_P",
+      "secret": false,
+      "units": [
+        "clap"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "tests/builder/env.rs:218"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "tests/builder/env.rs:212",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
+      "what": "Environment-backed argument exercised by the parser tests."
+    },
+    {
+      "name": "CLP_TEST_ENV_POR",
+      "secret": false,
+      "units": [
+        "clap"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "tests/builder/env.rs:246"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "tests/builder/env.rs:240",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
+      "what": "Environment-backed argument exercised by the parser tests."
+    },
+    {
+      "name": "CLP_TEST_ENV_MO",
+      "secret": false,
+      "units": [
+        "clap"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "tests/builder/env.rs:282"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "tests/builder/env.rs:276",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
+      "what": "Environment-backed argument exercised by the parser tests."
+    },
+    {
+      "name": "CLP_TEST_ENV_MULTI1",
+      "secret": false,
+      "units": [
+        "clap"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "tests/builder/env.rs:311"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "tests/builder/env.rs:305",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
+      "what": "Environment-backed argument exercised by the parser tests."
+    },
+    {
+      "name": "CLP_TEST_ENV_MULTI2",
+      "secret": false,
+      "units": [
+        "clap"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "tests/builder/env.rs:340"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "tests/builder/env.rs:334",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
+      "what": "Environment-backed argument exercised by the parser tests."
+    },
+    {
+      "name": "CLP_TEST_ENV_PV",
+      "secret": false,
+      "units": [
+        "clap"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "tests/builder/env.rs:368"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "tests/builder/env.rs:362",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
+      "what": "Environment-backed argument exercised by the parser tests."
+    },
+    {
+      "name": "CLP_TEST_ENV_NPV",
+      "secret": false,
+      "units": [
+        "clap"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "tests/builder/env.rs:393"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "tests/builder/env.rs:387",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
+      "what": "Environment-backed argument exercised by the parser tests."
+    },
+    {
+      "name": "CLP_TEST_ENV_VDOR",
+      "secret": false,
+      "units": [
+        "clap"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "tests/builder/env.rs:412"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "tests/builder/env.rs:406",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
+      "what": "Environment-backed argument exercised by the parser tests."
+    },
+    {
+      "name": "CLP_TEST_ENV_VO",
+      "secret": false,
+      "units": [
+        "clap"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "tests/builder/env.rs:443"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "tests/builder/env.rs:437",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
+      "what": "Environment-backed argument exercised by the parser tests."
+    },
+    {
+      "name": "CLP_TEST_ENV_IV",
+      "secret": false,
+      "units": [
+        "clap"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "tests/builder/env.rs:463"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "tests/builder/env.rs:457",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
+      "what": "Environment-backed argument exercised by the parser tests."
+    },
+    {
+      "name": "GLOBAL_OVERRIDES_ENV",
+      "secret": false,
+      "units": [
+        "clap"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "tests/builder/global_args.rs:186"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "tests/builder/global_args.rs:177",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
+      "what": "Environment-backed argument exercised by the parser tests."
+    },
+    {
+      "name": "ENVVAR",
+      "secret": false,
+      "units": [
+        "clap"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "tests/builder/help_env.rs:94",
+        "tests/builder/help_env.rs:114",
+        "tests/builder/help_env.rs:135",
+        "tests/builder/help_env.rs:155",
+        "tests/builder/help_env.rs:176",
+        "tests/builder/help_env.rs:195",
+        "tests/builder/help_env.rs:215",
+        "tests/builder/help_env.rs:234"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "tests/builder/help_env.rs:85",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
+      "what": "Environment-backed argument exercised by the parser tests."
+    },
+    {
+      "name": "VERBOSE",
+      "secret": false,
+      "units": [
+        "clap"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "tests/builder/multiple_occurrences.rs:90",
+        "tests/builder/multiple_occurrences.rs:125"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Environment-backed argument exercised by the parser tests."
     }
   ],
   "logins": [],
@@ -2103,12 +3037,6 @@
       "unit": "clap_mangen",
       "what": "no debug command for the man example",
       "why": "No launch configuration; the debug feature of clap_mangen (clap_mangen/Cargo.toml:52) only forwards clap's debug messages."
-    },
-    {
-      "class": "other_kind",
-      "unit": "clap",
-      "what": "lint and release commands: make clippy-minimal, clippy-full, clippy-release (.github/workflows/ci.yml:259-265, Makefile:37), cargo fmt --check (.github/workflows/ci.yml:243), cargo update --workspace --locked lockfile check (.github/workflows/ci.yml:211), cffconvert --validate (.github/workflows/ci.yml:301), cargo-deny checks and zizmor (.github/workflows/audit.yml:50, 70, 87), prek, committed and typos (pre-commit.yml:30, committed.yml:30, spelling.yml:27), make clippy-full (CONTRIBUTING.md:82), release-notes.py and gh release create/edit (.github/workflows/post-release.yml:33, 38, 55), template merge with git and gh (.github/workflows/template.yml:40-57)",
-      "why": "Lint, format, audit, release and repository-maintenance steps are none of the five kinds."
     },
     {
       "class": "outside_repository",

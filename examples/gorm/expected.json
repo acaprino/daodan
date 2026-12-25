@@ -59,7 +59,11 @@
         "clause",
         "schema",
         "migrator",
-        "logger"
+        "logger",
+        "internal/lru",
+        "internal/stmt_store",
+        "utils",
+        "utils/tests"
       ],
       "depends_on": [],
       "config": {
@@ -68,7 +72,12 @@
           "gorm.io/gorm/callbacks",
           "gorm.io/gorm/schema",
           "gorm.io/gorm/clause",
-          "gorm.io/gorm/migrator"
+          "gorm.io/gorm/migrator",
+          "gorm.io/gorm/logger",
+          "gorm.io/gorm/utils",
+          "gorm.io/gorm/utils/tests",
+          "gorm.io/gorm/internal/lru",
+          "gorm.io/gorm/internal/stmt_store"
         ]
       }
     },
@@ -111,6 +120,11 @@
       "tool": "go",
       "version": "oldstable",
       "declared_in": ".github/workflows/tests.yml#jobs.sqlite.strategy.matrix.go"
+    },
+    {
+      "tool": "golangci-lint",
+      "version": "v2.15.0",
+      "declared_in": ".github/workflows/golangci-lint.yml#jobs.golangci.steps.golangci-lint.with.version"
     }
   ],
   "dependencies": [
@@ -119,7 +133,7 @@
       "name": "github.com/jinzhu/inflection",
       "scope": "runtime",
       "declared": "v1.0.0",
-      "resolved": null,
+      "resolved": "v1.0.0",
       "declared_in": "go.mod"
     },
     {
@@ -127,7 +141,7 @@
       "name": "github.com/jinzhu/now",
       "scope": "runtime",
       "declared": "v1.1.5",
-      "resolved": null,
+      "resolved": "v1.1.5",
       "declared_in": "go.mod"
     },
     {
@@ -135,7 +149,7 @@
       "name": "golang.org/x/text",
       "scope": "runtime",
       "declared": "v0.20.0",
-      "resolved": null,
+      "resolved": "v0.20.0",
       "declared_in": "go.mod"
     },
     {
@@ -143,7 +157,7 @@
       "name": "github.com/mattn/go-sqlite3",
       "scope": "test",
       "declared": "v1.14.22",
-      "resolved": null,
+      "resolved": "v1.14.22",
       "declared_in": "go.mod"
     },
     {
@@ -151,7 +165,7 @@
       "name": "gorm.io/driver/sqlite",
       "scope": "test",
       "declared": "v1.6.0",
-      "resolved": null,
+      "resolved": "v1.6.0",
       "declared_in": "go.mod"
     },
     {
@@ -301,6 +315,9 @@
     "The tests module names GORM v1.31.0 in require but replaces it with the local parent checkout; tests exercise the pinned local source.",
     "The test script runs go get -u -t and go mod tidy in the tests module before executing tests. It can change dependency selections.",
     "SQLite is embedded. The remaining jobs need service provisioning; MariaDB uses the mysql dialect and TiDB also uses the mysql driver.",
-    "Driver packages, connection strings and SQL database implementations are outside the root ORM library module. CI data source credentials are not part of this reference."
+    "Driver packages, connection strings and SQL database implementations are outside the root ORM library module. Test credentials are named, never copied, in secrets.json.",
+    "The root go.mod marks gorm.io/driver/sqlite and go-sqlite3 as indirect, but the root test generics_withresult_test.go imports the driver directly, so the root suite does not compile without it.",
+    "tests/tests_all.sh goes up to the repository root only when the current path contains gorm/tests. Started from the tests folder of a checkout with another name, it finds no tests folder, so it neither starts the containers nor runs the root suite.",
+    "tests/README.md starts the databases with docker-compose up, but the mssql image comes from MSSQL_IMAGE, which only tests/tests_all.sh sets."
   ]
 }

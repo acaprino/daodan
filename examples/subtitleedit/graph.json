@@ -43,7 +43,8 @@
         "nuget",
         "communitytoolkit.mvvm",
         "harfbuzz",
-        "hunspell"
+        "hunspell",
+        "skiasharp"
       ],
       "target_frameworks": [
         "net10.0"
@@ -68,7 +69,8 @@
         "dotnet",
         "nuget",
         "spectre.console",
-        "skiasharp"
+        "skiasharp",
+        "spectre.console.cli"
       ],
       "target_frameworks": [
         "net10.0"
@@ -95,7 +97,19 @@
         "avalonia",
         "ffmpeg",
         "mpv",
-        "skiasharp"
+        "libvlc",
+        "skiasharp",
+        "communitytoolkit.mvvm",
+        "harfbuzz",
+        "ffmpeg.autogen",
+        "google.cloud.texttospeech.v1",
+        "microsoft.extensions.dependencyinjection",
+        "microsoft.extensions.http",
+        "optris.icons.avalonia",
+        "sharpcompress",
+        "svg.controls.skia.avalonia",
+        "taglibsharp",
+        "tmds.dbus.protocol"
       ],
       "target_frameworks": [
         "net10.0"
@@ -122,7 +136,8 @@
         "dotnet",
         "nuget",
         "xunit",
-        "avalonia.headless"
+        "avalonia.headless",
+        "coverlet"
       ],
       "target_frameworks": [
         "net10.0"
@@ -171,7 +186,8 @@
       "technologies": [
         "dotnet",
         "nuget",
-        "xunit"
+        "xunit",
+        "coverlet"
       ],
       "target_frameworks": [
         "net10.0"
@@ -195,7 +211,8 @@
       "technologies": [
         "dotnet",
         "nuget",
-        "xunit"
+        "xunit",
+        "coverlet"
       ],
       "target_frameworks": [
         "net10.0"
@@ -219,7 +236,8 @@
       "technologies": [
         "dotnet",
         "nuget",
-        "xunit"
+        "xunit",
+        "coverlet"
       ],
       "target_frameworks": [
         "net10.0"
@@ -229,6 +247,56 @@
       "category": "support",
       "kind": "test",
       "surfaces": []
+    },
+    {
+      "name": "SubtitleEdit.sln",
+      "root": ".",
+      "manifest": "SubtitleEdit.sln",
+      "tool": "dotnet",
+      "lockfile": null,
+      "languages": [
+        "xml",
+        "yaml",
+        "bash",
+        "python"
+      ],
+      "technologies": [
+        "dotnet",
+        "nuget"
+      ],
+      "runnable": false,
+      "description": "Solution that groups eight of the nine projects, with the shared build property, the zipped asset folders, the installers and the workflows of the root folder. The benchmarks are not a member.",
+      "category": "support",
+      "kind": "workspace",
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "10.0.x",
+          "declared_in": ".github/workflows/tests.yml:67"
+        }
+      ]
+    },
+    {
+      "name": "docs",
+      "root": "docs",
+      "manifest": "docs/_config.yml",
+      "tool": "jekyll",
+      "lockfile": null,
+      "languages": [
+        "markdown",
+        "html",
+        "yaml"
+      ],
+      "technologies": [
+        "jekyll",
+        "jekyll-seo-tag"
+      ],
+      "runnable": false,
+      "description": "Jekyll documentation site published on GitHub Pages. Its feature pages also feed the Help search of the macOS editor.",
+      "category": "support",
+      "kind": "docs",
+      "surfaces": []
     }
   ],
   "module_edges": [
@@ -236,67 +304,129 @@
       "from": "LibUiLogic",
       "to": "LibSE",
       "kind": "project-reference",
-      "at": "src/libuilogic/LibUiLogic.csproj"
+      "at": "src/libuilogic/LibUiLogic.csproj:22"
     },
     {
       "from": "SeConv",
       "to": "LibSE",
       "kind": "project-reference",
-      "at": "src/seconv/SeConv.csproj"
+      "at": "src/seconv/SeConv.csproj:36"
     },
     {
       "from": "SeConv",
       "to": "LibUiLogic",
       "kind": "project-reference",
-      "at": "src/seconv/SeConv.csproj"
+      "at": "src/seconv/SeConv.csproj:37"
     },
     {
       "from": "UI",
       "to": "LibSE",
       "kind": "project-reference",
-      "at": "src/ui/UI.csproj"
+      "at": "src/ui/UI.csproj:93"
     },
     {
       "from": "UI",
       "to": "LibUiLogic",
       "kind": "project-reference",
-      "at": "src/ui/UI.csproj"
+      "at": "src/ui/UI.csproj:94"
     },
     {
       "from": "UITests",
       "to": "UI",
       "kind": "project-reference",
-      "at": "tests/UI/UITests.csproj"
+      "at": "tests/UI/UITests.csproj:27"
     },
     {
       "from": "UiBenchmarks",
       "to": "LibSE",
       "kind": "project-reference",
-      "at": "tests/benchmarks/UiBenchmarks.csproj"
+      "at": "tests/benchmarks/UiBenchmarks.csproj:29"
     },
     {
       "from": "UiBenchmarks",
       "to": "UI",
       "kind": "project-reference",
-      "at": "tests/benchmarks/UiBenchmarks.csproj"
+      "at": "tests/benchmarks/UiBenchmarks.csproj:30"
     },
     {
       "from": "LibSETests",
       "to": "LibSE",
       "kind": "project-reference",
-      "at": "tests/libse/LibSETests.csproj"
+      "at": "tests/libse/LibSETests.csproj:221"
     },
     {
       "from": "LibUiLogicTests",
       "to": "LibUiLogic",
       "kind": "project-reference",
-      "at": "tests/libuilogic/LibUiLogicTests.csproj"
+      "at": "tests/libuilogic/LibUiLogicTests.csproj:36"
     },
     {
       "from": "SeConvTests",
       "to": "SeConv",
       "kind": "project-reference",
-      "at": "tests/seconv/SeConvTests.csproj"
+      "at": "tests/seconv/SeConvTests.csproj:25"
+    },
+    {
+      "from": "SubtitleEdit.sln",
+      "to": "LibSE",
+      "kind": "workspace-member",
+      "at": "SubtitleEdit.sln:30"
+    },
+    {
+      "from": "SubtitleEdit.sln",
+      "to": "LibUiLogic",
+      "kind": "workspace-member",
+      "at": "SubtitleEdit.sln:153"
+    },
+    {
+      "from": "SubtitleEdit.sln",
+      "to": "SeConv",
+      "kind": "workspace-member",
+      "at": "SubtitleEdit.sln:34"
+    },
+    {
+      "from": "SubtitleEdit.sln",
+      "to": "UI",
+      "kind": "workspace-member",
+      "at": "SubtitleEdit.sln:6"
+    },
+    {
+      "from": "SubtitleEdit.sln",
+      "to": "UITests",
+      "kind": "workspace-member",
+      "at": "SubtitleEdit.sln:111"
+    },
+    {
+      "from": "SubtitleEdit.sln",
+      "to": "LibSETests",
+      "kind": "workspace-member",
+      "at": "SubtitleEdit.sln:32"
+    },
+    {
+      "from": "SubtitleEdit.sln",
+      "to": "LibUiLogicTests",
+      "kind": "workspace-member",
+      "at": "SubtitleEdit.sln:155"
+    },
+    {
+      "from": "SubtitleEdit.sln",
+      "to": "SeConvTests",
+      "kind": "workspace-member",
+      "at": "SubtitleEdit.sln:151"
+    },
+    {
+      "from": "UI",
+      "to": "docs",
+      "kind": "embeds",
+      "at": "src/ui/UI.csproj:88",
+      "what": "Embeds the feature pages and the FAQ as the search index of the macOS Help menu"
+    },
+    {
+      "from": "UITests",
+      "to": "LibSETests",
+      "kind": "assets",
+      "at": "tests/UI/UITests.csproj:44",
+      "what": "Links three sample files of the library tests"
     }
   ],
   "externals": [
@@ -307,7 +437,889 @@
       "used_by": [
         ".github/workflows/tests.yml:1",
         ".github/workflows/build-ui.yml:1",
-        ".github/workflows/build-seconv.yml:1"
+        ".github/workflows/build-seconv.yml:1",
+        ".github/workflows/build-flatpak.yml:1",
+        ".github/workflows/deploy-docs.yml:1",
+        ".github/workflows/publish-nuget.yml:1",
+        ".github/workflows/stale.yml:1"
+      ]
+    },
+    {
+      "name": "Mistral AI OCR",
+      "registry": "mistralai",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/ui/Features/Ocr/Engines/MistralOcr.cs:55"
+      ],
+      "used_by": [
+        "src/ui/Features/Ocr/Engines/MistralOcr.cs:55"
+      ]
+    },
+    {
+      "name": "Crisp Embed OCR",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/ui/Features/Ocr/Engines/CrispEmbedOcr.cs:128"
+      ],
+      "used_by": [
+        "src/ui/Features/Ocr/Engines/CrispEmbedOcr.cs:201",
+        "src/ui/Features/Ocr/Engines/CrispEmbedOcr.cs:158"
+      ]
+    },
+    {
+      "name": "llama.cpp server",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/libuilogic/LlamaCpp/LlamaCppServerManager.cs:1069"
+      ],
+      "used_by": [
+        "src/libuilogic/LlamaCpp/LlamaCppServerManager.cs:1283",
+        "src/libuilogic/AutoTranslate/LlamaCppTranslate.cs:110",
+        "src/ui/Features/Ocr/Engines/LlamaCppOcr.cs:69",
+        "src/seconv/Core/LlamaCppOcrEngine.cs:156"
+      ]
+    },
+    {
+      "name": "Openai API",
+      "registry": "openai",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/libse/Settings/ToolsSettings.cs:152",
+        "src/ui/Features/Video/TextToSpeech/Engines/OpenAiCompatibleSpeech.cs:37"
+      ],
+      "used_by": [
+        "src/libuilogic/AutoTranslate/ChatGptTranslate.cs:261",
+        "src/ui/Logic/Download/TtsDownloadService.cs:888"
+      ]
+    },
+    {
+      "name": "Anthropic",
+      "registry": "anthropic",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/libse/Settings/ToolsSettings.cs:187"
+      ],
+      "used_by": [
+        "src/libuilogic/AutoTranslate/AnthropicTranslate.cs:95"
+      ]
+    },
+    {
+      "name": "Gemini AI",
+      "registry": "geminiai",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/libuilogic/AutoTranslate/GeminiTranslate.cs:77"
+      ],
+      "used_by": [
+        "src/libuilogic/AutoTranslate/GeminiTranslate.cs:99"
+      ]
+    },
+    {
+      "name": "DeepL",
+      "registry": "deepl",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/libse/Settings/ToolsSettings.cs:148"
+      ],
+      "used_by": [
+        "src/libuilogic/AutoTranslate/DeepLTranslate.cs:239"
+      ]
+    },
+    {
+      "name": "Deepseek",
+      "registry": "deepseek",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/libse/Settings/ToolsSettings.cs:162"
+      ],
+      "used_by": [
+        "src/libuilogic/AutoTranslate/DeepSeekTranslate.cs:96"
+      ]
+    },
+    {
+      "name": "Mistral AI",
+      "registry": "mistralai",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/libse/Settings/ToolsSettings.cs:149",
+        "src/ui/Logic/Download/TtsDownloadService.cs:781",
+        "src/ui/Logic/Download/TtsDownloadService.cs:811"
+      ],
+      "used_by": [
+        "src/libuilogic/AutoTranslate/MistralTranslate.cs:99",
+        "src/ui/Logic/Download/TtsDownloadService.cs:788",
+        "src/ui/Logic/Download/TtsDownloadService.cs:825"
+      ]
+    },
+    {
+      "name": "Groq",
+      "registry": "groq",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/libse/Settings/ToolsSettings.cs:159"
+      ],
+      "used_by": [
+        "src/libuilogic/AutoTranslate/GroqTranslate.cs:121"
+      ]
+    },
+    {
+      "name": "Perplexity AI",
+      "registry": "perplexityai",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/libuilogic/AutoTranslate/PerplexityTranslate.cs:58"
+      ],
+      "used_by": [
+        "src/libuilogic/AutoTranslate/PerplexityTranslate.cs:143"
+      ]
+    },
+    {
+      "name": "OpenRouter",
+      "registry": "openrouter",
+      "type": "gateway",
+      "declared_in": [
+        "src/libse/Settings/ToolsSettings.cs:174",
+        "src/ui/Features/Video/SpeechToText/OpenRouter/OpenRouterSttService.cs:40",
+        "src/ui/Logic/Download/TtsDownloadService.cs:853"
+      ],
+      "used_by": [
+        "src/libuilogic/AutoTranslate/OpenRouterTranslate.cs:135",
+        "src/ui/Features/Video/SpeechToText/OpenRouter/OpenRouterSttService.cs:159",
+        "src/ui/Logic/Download/TtsDownloadService.cs:858",
+        "src/ui/Logic/Download/TtsDownloadService.cs:888"
+      ]
+    },
+    {
+      "name": "NVIDIA NIM API",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/libse/Settings/ToolsSettings.cs:165"
+      ],
+      "used_by": [
+        "src/libuilogic/AutoTranslate/NvidiaTranslate.cs:152"
+      ]
+    },
+    {
+      "name": "Opper",
+      "type": "gateway",
+      "declared_in": [
+        "src/libse/Settings/ToolsSettings.cs:171"
+      ],
+      "used_by": [
+        "src/libuilogic/AutoTranslate/OpperTranslate.cs:104"
+      ]
+    },
+    {
+      "name": "API Route",
+      "type": "gateway",
+      "declared_in": [
+        "src/libse/Settings/ToolsSettings.cs:168"
+      ],
+      "used_by": [
+        "src/libuilogic/AutoTranslate/ApiRouteTranslate.cs:117"
+      ]
+    },
+    {
+      "name": "OpenCode Go",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/libuilogic/AutoTranslate/OpenCodeGoTranslate.cs:9"
+      ],
+      "used_by": [
+        "src/libuilogic/AutoTranslate/OpenAiCompatibleTranslate.cs:169"
+      ]
+    },
+    {
+      "name": "Google Translate",
+      "registry": "gcp.translate",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/libuilogic/AutoTranslate/GoogleTranslateV1.cs:41",
+        "src/libuilogic/AutoTranslate/GoogleTranslateV2.cs:30"
+      ],
+      "used_by": [
+        "src/libuilogic/AutoTranslate/GoogleTranslateV1.cs:79",
+        "src/libuilogic/AutoTranslate/GoogleTranslateV1.cs:195",
+        "src/libuilogic/AutoTranslate/GoogleTranslateV2.cs:266"
+      ]
+    },
+    {
+      "name": "Microsoft Translator",
+      "registry": "microsoft",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/libuilogic/AutoTranslate/MicrosoftTranslator.cs:146"
+      ],
+      "used_by": [
+        "src/libuilogic/AutoTranslate/MicrosoftTranslator.cs:99",
+        "src/libuilogic/AutoTranslate/MicrosoftTranslator.cs:162",
+        "src/libuilogic/AutoTranslate/MicrosoftTranslator.cs:198"
+      ]
+    },
+    {
+      "name": "Baidu Translate",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/libse/Settings/ToolsSettings.cs:190"
+      ],
+      "used_by": [
+        "src/libuilogic/AutoTranslate/BaiduTranslate.cs:86"
+      ]
+    },
+    {
+      "name": "Papago",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/libuilogic/AutoTranslate/PapagoTranslate.cs:35"
+      ],
+      "used_by": [
+        "src/libuilogic/AutoTranslate/PapagoTranslate.cs:60"
+      ]
+    },
+    {
+      "name": "Lara Translate",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/libuilogic/AutoTranslate/LaraTranslate.cs:32"
+      ],
+      "used_by": [
+        "src/libuilogic/AutoTranslate/LaraTranslate.cs:80"
+      ]
+    },
+    {
+      "name": "MyMemory",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/libuilogic/AutoTranslate/MyMemoryApi.cs:26"
+      ],
+      "used_by": [
+        "src/libuilogic/AutoTranslate/MyMemoryApi.cs:220"
+      ]
+    },
+    {
+      "name": "LibreTranslate",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/libse/Settings/ToolsSettings.cs:145"
+      ],
+      "used_by": [
+        "src/libuilogic/AutoTranslate/LibreTranslate.cs:62"
+      ]
+    },
+    {
+      "name": "NLLB server",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/libse/Settings/ToolsSettings.cs:143",
+        "src/libse/Settings/ToolsSettings.cs:144"
+      ],
+      "used_by": [
+        "src/libuilogic/AutoTranslate/NoLanguageLeftBehindServe.cs:63",
+        "src/libuilogic/AutoTranslate/NoLanguageLeftBehindApi.cs:54"
+      ]
+    },
+    {
+      "name": "LM Studio",
+      "registry": "lm-studio",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/libuilogic/AutoTranslate/LmStudioTranslate.cs:25"
+      ],
+      "used_by": [
+        "src/libuilogic/AutoTranslate/LmStudioTranslate.cs:72"
+      ]
+    },
+    {
+      "name": "Ollama",
+      "registry": "ollama",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/libse/Settings/ToolsSettings.cs:184"
+      ],
+      "used_by": [
+        "src/libuilogic/AutoTranslate/OllamaTranslate.cs:78",
+        "src/ui/Features/Ocr/Engines/OllamaOcr.cs:73",
+        "src/ui/Features/Ocr/PickOllamaModelViewModel.cs:178",
+        "src/ui/Features/Ocr/PickOllamaModelViewModel.cs:204",
+        "src/seconv/Core/OllamaOcrEngine.cs:89"
+      ]
+    },
+    {
+      "name": "OpenAI-compatible server",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/libse/Settings/ToolsSettings.cs:155"
+      ],
+      "used_by": [
+        "src/libuilogic/AutoTranslate/OpenAiCompatibleTranslate.cs:169",
+        "src/libuilogic/AutoTranslate/OpenAiModelList.cs:71",
+        "src/libuilogic/Translate/LlamaCppAdvanced/LlamaCppAdvancedClient.cs:469",
+        "src/ui/Features/Tools/AiReview/AiReviewClient.cs:326",
+        "src/ui/Features/Video/SpeechToText/OpenAiCompatible/OpenAiSttService.cs:236",
+        "src/ui/Features/Video/SpeechToText/SpeechToTextViewModel.cs:1538",
+        "src/ui/Logic/Download/TtsDownloadService.cs:888"
+      ]
+    },
+    {
+      "name": "Cloud Vision (Google)",
+      "registry": "gcp.vision",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/ui/Features/Ocr/Engines/GoogleVisionOcr.cs:28"
+      ],
+      "used_by": [
+        "src/ui/Features/Ocr/Engines/GoogleVisionOcr.cs:164"
+      ]
+    },
+    {
+      "name": "Google Lens",
+      "registry": "google",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/ui/Logic/Ocr/GoogleLens/Constants.cs:7",
+        "src/ui/Logic/Ocr/GoogleLens/Constants.cs:10"
+      ],
+      "used_by": [
+        "src/ui/Logic/Ocr/GoogleLens/LensCore.cs:448"
+      ]
+    },
+    {
+      "name": "Z.ai GLM",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/ui/Features/Ocr/Engines/GlmOcr.cs:21"
+      ],
+      "used_by": [
+        "src/ui/Features/Ocr/Engines/GlmOcr.cs:75"
+      ]
+    },
+    {
+      "name": "Cloud Speech (Google)",
+      "registry": "gcp.speech",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/ui/Features/Video/SpeechToText/GoogleCloud/GoogleCloudSttService.cs:512"
+      ],
+      "used_by": [
+        "src/ui/Features/Video/SpeechToText/GoogleCloud/GoogleCloudSttService.cs:424"
+      ]
+    },
+    {
+      "name": "Cloud Storage (Google)",
+      "registry": "gcp.gcs",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/ui/Features/Video/SpeechToText/GoogleCloud/GoogleCloudSttService.cs:62",
+        "src/ui/Features/Video/SpeechToText/GoogleCloud/GoogleCloudSttService.cs:63"
+      ],
+      "used_by": [
+        "src/ui/Features/Video/SpeechToText/GoogleCloud/GoogleCloudSttService.cs:447",
+        "src/ui/Features/Video/SpeechToText/GoogleCloud/GoogleCloudSttService.cs:135",
+        "src/ui/Features/Video/SpeechToText/GoogleCloud/GoogleCloudSttService.cs:501"
+      ]
+    },
+    {
+      "name": "Alibaba Cloud DashScope",
+      "registry": "alibabacloud",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/ui/Features/Video/SpeechToText/DashScope/DashScopeSttService.cs:30",
+        "src/ui/Features/Video/SpeechToText/DashScope/DashScopeSttService.cs:31"
+      ],
+      "used_by": [
+        "src/ui/Features/Video/SpeechToText/DashScope/DashScopeSttService.cs:117",
+        "src/ui/Features/Video/SpeechToText/DashScope/DashScopeSttService.cs:180",
+        "src/ui/Features/Video/SpeechToText/DashScope/DashScopeSttService.cs:203",
+        "src/ui/Features/Video/SpeechToText/DashScope/DashScopeSttService.cs:233",
+        "src/ui/Features/Video/SpeechToText/DashScope/DashScopeSttService.cs:91"
+      ]
+    },
+    {
+      "name": "AllTalk TTS server",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/ui/Logic/Download/TtsDownloadService.cs:172"
+      ],
+      "used_by": [
+        "src/ui/Logic/Download/TtsDownloadService.cs:172",
+        "src/ui/Logic/Download/TtsDownloadService.cs:211",
+        "src/ui/Logic/Download/TtsDownloadService.cs:146"
+      ]
+    },
+    {
+      "name": "Elevenlabs",
+      "registry": "elevenlabs",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/ui/Logic/Download/TtsDownloadService.cs:222",
+        "src/ui/Logic/Download/TtsDownloadService.cs:307",
+        "src/ui/Logic/Download/TtsDownloadService.cs:456"
+      ],
+      "used_by": [
+        "src/ui/Logic/Download/TtsDownloadService.cs:233",
+        "src/ui/Logic/Download/TtsDownloadService.cs:390"
+      ]
+    },
+    {
+      "name": "Murf",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/ui/Logic/Download/TtsDownloadService.cs:251",
+        "src/ui/Logic/Download/TtsDownloadService.cs:569"
+      ],
+      "used_by": [
+        "src/ui/Logic/Download/TtsDownloadService.cs:258",
+        "src/ui/Logic/Download/TtsDownloadService.cs:601",
+        "src/ui/Logic/Download/TtsDownloadService.cs:622"
+      ]
+    },
+    {
+      "name": "Azure Speech",
+      "registry": "azure",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/ui/Logic/Download/TtsDownloadService.cs:284",
+        "src/ui/Logic/Download/TtsDownloadService.cs:531"
+      ],
+      "used_by": [
+        "src/ui/Logic/Download/TtsDownloadService.cs:287",
+        "src/ui/Logic/Download/TtsDownloadService.cs:549"
+      ]
+    },
+    {
+      "name": "Google Cloud Text-to-Speech",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/ui/UI.csproj:35"
+      ],
+      "used_by": [
+        "src/ui/Logic/Download/TtsDownloadService.cs:669",
+        "src/ui/Logic/Download/TtsDownloadService.cs:748"
+      ]
+    },
+    {
+      "name": "CrispASR speech server",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/ui/Features/Video/TextToSpeech/Engines/CrispAsrTtsServer.cs:59",
+        "src/ui/Features/Video/TextToSpeech/Engines/ChatterboxTtsCpp.cs:709"
+      ],
+      "used_by": [
+        "src/ui/Features/Video/TextToSpeech/Engines/Confucius4TtsCrispAsr.cs:456",
+        "src/ui/Features/Video/TextToSpeech/Engines/CosyVoice3CrispAsr.cs:643",
+        "src/ui/Features/Video/TextToSpeech/Engines/DotsTtsCrispAsr.cs:441",
+        "src/ui/Features/Video/TextToSpeech/Engines/F5TtsCrispAsr.cs:401",
+        "src/ui/Features/Video/TextToSpeech/Engines/IndexTtsCrispAsr.cs:403",
+        "src/ui/Features/Video/TextToSpeech/Engines/MossTtsCrispAsr.cs:508",
+        "src/ui/Features/Video/TextToSpeech/Engines/OmniVoiceCrispAsr.cs:446",
+        "src/ui/Features/Video/TextToSpeech/Engines/PocketTtsCrispAsr.cs:525",
+        "src/ui/Features/Video/TextToSpeech/Engines/Qwen3TtsCrispAsr.cs:1046",
+        "src/ui/Features/Video/TextToSpeech/Engines/SupertonicCrispAsr.cs:289",
+        "src/ui/Features/Video/TextToSpeech/Engines/VibeVoiceCrispAsr.cs:434",
+        "src/ui/Features/Video/TextToSpeech/Engines/VoxCPM2CrispAsr.cs:481",
+        "src/ui/Features/Video/TextToSpeech/Engines/ZonosTtsCrispAsr.cs:277",
+        "src/ui/Features/Video/TextToSpeech/Engines/IrodoriTtsCrispAsr.cs:142",
+        "src/ui/Features/Video/TextToSpeech/Engines/ChatterboxTtsCpp.cs:401"
+      ]
+    },
+    {
+      "name": "audio.cpp speech server",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/ui/Features/Video/TextToSpeech/Engines/AudioCppServer.cs:129"
+      ],
+      "used_by": [
+        "src/ui/Features/Video/TextToSpeech/Engines/BreezeTtsAudioCpp.cs:389",
+        "src/ui/Features/Video/TextToSpeech/Engines/FireRedTts3AudioCpp.cs:390",
+        "src/ui/Features/Video/TextToSpeech/Engines/FishTtsAudioCpp.cs:412",
+        "src/ui/Features/Video/TextToSpeech/Engines/HiggsTtsAudioCpp.cs:403",
+        "src/ui/Features/Video/TextToSpeech/Engines/IndexTts25AudioCpp.cs:383",
+        "src/ui/Features/Video/TextToSpeech/Engines/KugelAudioAudioCpp.cs:363",
+        "src/ui/Features/Video/TextToSpeech/Engines/VoxtralTtsAudioCpp.cs:261"
+      ]
+    },
+    {
+      "name": "qwen3-tts.cpp server",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/ui/Features/Video/TextToSpeech/Engines/Qwen3TtsCpp.cs:378"
+      ],
+      "used_by": [
+        "src/ui/Features/Video/TextToSpeech/Engines/Qwen3TtsCpp.cs:295",
+        "src/ui/Features/Video/TextToSpeech/Engines/Qwen3TtsCpp.cs:310"
+      ]
+    },
+    {
+      "name": "kokoro.cpp server",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/ui/Features/Video/TextToSpeech/Engines/KokoroTtsCpp.cs:323"
+      ],
+      "used_by": [
+        "src/ui/Features/Video/TextToSpeech/Engines/KokoroTtsCpp.cs:190",
+        "src/ui/Features/Video/TextToSpeech/Engines/KokoroTtsCpp.cs:245"
+      ]
+    },
+    {
+      "name": "GitHub",
+      "registry": "github",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/ui/Features/Help/CheckForUpdates/AutoUpdateService.cs:68",
+        "src/ui/Features/Help/CheckForUpdates/AutoUpdateService.cs:69",
+        "src/ui/Features/Help/CheckForUpdates/UpdateCheckService.cs:29",
+        "src/ui/Logic/Plugins/PluginConstants.cs:16",
+        "src/libuilogic/Ocr/TesseractDictionary.cs:10",
+        "src/ui/Assets/HunspellDictionaries.json:6"
+      ],
+      "used_by": [
+        "src/ui/Features/Help/CheckForUpdates/UpdateCheckService.cs:144",
+        "src/ui/Features/Help/CheckForUpdates/AutoUpdateService.cs:288",
+        "src/ui/Features/Help/CheckForUpdates/AutoUpdateService.cs:219",
+        "src/ui/Logic/Plugins/PluginDownloadService.cs:29",
+        "src/ui/Logic/Plugins/PluginDownloadService.cs:51",
+        "src/ui/Logic/Download/FfmpegDownloadService.cs:71",
+        "src/ui/Logic/Download/FfmpegLibsDownloadService.cs:28",
+        "src/ui/Logic/Download/LibMpvDownloadService .cs:61",
+        "src/ui/Logic/Download/LibVlcDownloadService.cs:40",
+        "src/ui/Logic/Download/YtDlpDownloadService.cs:244",
+        "src/ui/Logic/Download/TesseractDownloadService.cs:48",
+        "src/ui/Logic/Download/TesseractDownloadService.cs:53",
+        "src/ui/Logic/Download/SpellCheckDictionaryDownloadService.cs:25",
+        "src/ui/Logic/Download/GoogleLensOcrDownloadService.cs:25",
+        "src/ui/Logic/Download/CrispEmbedDownloadService.cs:44",
+        "src/ui/Logic/Download/CrispAsrDownloadService.cs:96",
+        "src/ui/Logic/Download/LlamaCppDownloadService.cs:39",
+        "src/ui/Logic/Download/WhisperDownloadService.cs:83",
+        "src/ui/Logic/Download/WhisperDownloadService.cs:115",
+        "src/ui/Logic/Download/WhisperDownloadService.cs:125",
+        "src/ui/Logic/Download/WhisperDownloadService.cs:133",
+        "src/ui/Logic/Download/Qwen3AsrCppDownloadService.cs:71",
+        "src/ui/Logic/Download/Qwen3TtsCppDownloadService.cs:64",
+        "src/ui/Logic/Download/KokoroTtsCppDownloadService.cs:43",
+        "src/ui/Logic/Download/OmniVoiceDownloadService.cs:78",
+        "src/ui/Logic/Download/IndexTts25AudioCppDownloadService.cs:106",
+        "src/ui/Logic/Download/TtsDownloadService.cs:116",
+        "src/ui/Logic/Download/VoicePackDownloadService.cs:31",
+        "src/ui/Features/Ocr/Download/DownloadPaddleOcrViewModel.cs:416",
+        "src/ui/Features/Video/RemoveBurnedIn/ProPainterPackage.cs:60",
+        ".github/workflows/build-ui.yml:993",
+        ".github/workflows/build-seconv.yml:330",
+        ".github/workflows/build-ui.yml:407",
+        ".github/workflows/stale.yml:16",
+        ".github/workflows/build-ui.yml:409",
+        ".github/workflows/build-ui.yml:492",
+        ".github/workflows/build-ui.yml:639",
+        ".github/workflows/build-ui.yml:668",
+        ".github/workflows/build-ui.yml:677"
+      ]
+    },
+    {
+      "name": "Hugging Face",
+      "registry": "huggingface",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/ui/Logic/Download/TtsDownloadService.cs:134"
+      ],
+      "used_by": [
+        "src/ui/Logic/Download/TtsDownloadService.cs:135",
+        "src/ui/Logic/Download/TtsDownloadService.cs:128",
+        "src/ui/Logic/Download/WhisperDownloadService.cs:78",
+        "src/ui/Logic/Download/LlamaCppDownloadService.cs:84",
+        "src/ui/Logic/Download/CrispEmbedDownloadService.cs:69",
+        "src/ui/Logic/Download/ChatterboxTtsCppDownloadService.cs:169",
+        "src/ui/Logic/Download/Confucius4TtsCrispAsrDownloadService.cs:105",
+        "src/ui/Logic/Download/CosyVoice3CrispAsrDownloadService.cs:98",
+        "src/ui/Logic/Download/DotsTtsCrispAsrDownloadService.cs:95",
+        "src/ui/Logic/Download/F5TtsCrispAsrDownloadService.cs:69",
+        "src/ui/Logic/Download/IndexTtsCrispAsrDownloadService.cs:90",
+        "src/ui/Logic/Download/IrodoriTtsCrispAsrDownloadService.cs:43",
+        "src/ui/Logic/Download/MossTtsCrispAsrDownloadService.cs:88",
+        "src/ui/Logic/Download/OmniVoiceCrispAsrDownloadService.cs:89",
+        "src/ui/Logic/Download/OmniVoiceDownloadService.cs:66",
+        "src/ui/Logic/Download/PocketTtsCrispAsrDownloadService.cs:83",
+        "src/ui/Logic/Download/Qwen3TtsCppDownloadService.cs:119",
+        "src/ui/Logic/Download/Qwen3TtsCrispAsrDownloadService.cs:109",
+        "src/ui/Logic/Download/SupertonicCrispAsrDownloadService.cs:63",
+        "src/ui/Logic/Download/VibeVoiceCrispAsrDownloadService.cs:74",
+        "src/ui/Logic/Download/VoxCPM2CrispAsrDownloadService.cs:87",
+        "src/ui/Logic/Download/ZonosTtsCrispAsrDownloadService.cs:97",
+        "src/ui/Features/Video/TextToSpeech/VoiceManager/VoicePacks/build_mls_packs.py:27"
+      ]
+    },
+    {
+      "name": "VideoLAN download server",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/ui/Logic/Download/LibVlcDownloadService.cs:19"
+      ],
+      "used_by": [
+        "src/ui/Logic/Download/LibVlcDownloadService.cs:40"
+      ]
+    },
+    {
+      "name": "OpenAI Whisper model storage",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/libuilogic/AudioToText/WhisperModel.cs:57"
+      ],
+      "used_by": [
+        "src/ui/Logic/Download/WhisperDownloadService.cs:78"
+      ]
+    },
+    {
+      "name": "FFmpeg",
+      "registry": "ffmpeg",
+      "type": "altro",
+      "declared_in": [
+        "src/ui/Logic/Media/MicrophoneRecorder.cs:67"
+      ],
+      "used_by": [
+        "src/ui/Logic/Media/MicrophoneRecorder.cs:67",
+        "src/ui/Logic/Media/FfmpegGenerator.cs:676",
+        "src/ui/Features/Video/BurnIn/BurnInViewModel.cs:1260",
+        "src/ui/Features/Video/CutVideo/CutVideoViewModel.cs:671",
+        "src/ui/Features/Video/ReEncodeVideo/ReEncodeVideoViewModel.cs:344",
+        "src/ui/Features/Video/RemuxVideo/RemuxVideoViewModel.cs:1370",
+        "src/ui/Features/Video/ShotChanges/ShotChangesViewModel.cs:184",
+        "src/ui/Features/Video/SpeechToText/SpeechToTextViewModel.cs:5213",
+        "src/libuilogic/Media/FfmpegMediaInfo.cs:231",
+        "src/seconv/Core/BurnInRunner.cs:294"
+      ]
+    },
+    {
+      "name": "Tesseract",
+      "type": "altro",
+      "declared_in": [
+        "src/ui/Features/Ocr/Engines/TesseractOcr.cs:282"
+      ],
+      "used_by": [
+        "src/ui/Features/Ocr/Engines/TesseractOcr.cs:282",
+        "src/seconv/Core/TesseractOcrEngine.cs:90"
+      ]
+    },
+    {
+      "name": "PaddleOCR",
+      "type": "altro",
+      "declared_in": [
+        "src/ui/Features/Ocr/Engines/PaddleOcr.cs:355"
+      ],
+      "used_by": [
+        "src/ui/Features/Ocr/Engines/PaddleOcr.cs:355",
+        "src/seconv/Core/PaddleOcrEngine.cs:226"
+      ]
+    },
+    {
+      "name": "Chrome-Lens-OCR",
+      "type": "altro",
+      "declared_in": [
+        "src/ui/Features/Ocr/Engines/GoogleLensOcr.cs:182"
+      ],
+      "used_by": [
+        "src/ui/Features/Ocr/Engines/GoogleLensOcr.cs:182"
+      ]
+    },
+    {
+      "name": "Speech recognition engine",
+      "type": "altro",
+      "declared_in": [
+        "src/ui/Features/Video/SpeechToText/SpeechToTextViewModel.cs:5074"
+      ],
+      "used_by": [
+        "src/ui/Features/Video/SpeechToText/SpeechToTextViewModel.cs:5074"
+      ]
+    },
+    {
+      "name": "CrispASR command line",
+      "type": "altro",
+      "declared_in": [
+        "src/libuilogic/AutoTranslate/CrispAsrMadladTranslate.cs:184"
+      ],
+      "used_by": [
+        "src/libuilogic/AutoTranslate/CrispAsrMadladTranslate.cs:184",
+        "src/ui/Features/Files/ImportPlainText/CrispAsrAlignOnlyRunner.cs:73",
+        "src/ui/Features/Tools/ImproveTimeCodes/CrispAsrWordTranscriber.cs:95"
+      ]
+    },
+    {
+      "name": "yt-dlp",
+      "type": "altro",
+      "declared_in": [
+        "src/ui/Logic/Download/YtDlpDownloadService.cs:408"
+      ],
+      "used_by": [
+        "src/ui/Logic/Download/YtDlpDownloadService.cs:408"
+      ]
+    },
+    {
+      "name": "Piper",
+      "type": "altro",
+      "declared_in": [
+        "src/ui/Features/Video/TextToSpeech/Engines/Piper.cs:355"
+      ],
+      "used_by": [
+        "src/ui/Features/Video/TextToSpeech/Engines/Piper.cs:355"
+      ]
+    },
+    {
+      "name": "omnivoice-tts",
+      "type": "altro",
+      "declared_in": [
+        "src/ui/Features/Video/TextToSpeech/Engines/OmniVoiceTtsCpp.cs:383"
+      ],
+      "used_by": [
+        "src/ui/Features/Video/TextToSpeech/Engines/OmniVoiceTtsCpp.cs:383"
+      ]
+    },
+    {
+      "name": "edge-tts",
+      "type": "altro",
+      "declared_in": [
+        "src/ui/Features/Video/TextToSpeech/Engines/EdgeTts.cs:310"
+      ],
+      "used_by": [
+        "src/ui/Features/Video/TextToSpeech/Engines/EdgeTts.cs:310"
+      ]
+    },
+    {
+      "name": "Installed plugin",
+      "type": "altro",
+      "declared_in": [
+        "src/ui/Logic/Plugins/PluginRunner.cs:60"
+      ],
+      "used_by": [
+        "src/ui/Logic/Plugins/PluginRunner.cs:60"
+      ]
+    },
+    {
+      "name": "Desktop portal (D-Bus)",
+      "type": "altro",
+      "declared_in": [
+        "src/ui/Logic/SleepInhibitor.cs:167"
+      ],
+      "used_by": [
+        "src/ui/Logic/SleepInhibitor.cs:167"
+      ]
+    },
+    {
+      "name": "NuGet",
+      "registry": "nuget",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/publish-nuget.yml:71"
+      ],
+      "used_by": [
+        ".github/workflows/publish-nuget.yml:62",
+        ".github/workflows/publish-nuget.yml:69",
+        ".github/workflows/tests.yml:70",
+        "installer/flatpak/generate-nuget-sources.sh:190"
+      ]
+    },
+    {
+      "name": "Github Pages",
+      "registry": "github.pages",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/deploy-docs.yml:36"
+      ],
+      "used_by": [
+        ".github/workflows/deploy-docs.yml:36"
+      ]
+    },
+    {
+      "name": "Google Fonts",
+      "registry": "googlefonts",
+      "type": "servizio o API",
+      "declared_in": [
+        "docs/_layouts/default.html:22"
+      ],
+      "used_by": [
+        "docs/_layouts/default.html:22"
+      ]
+    },
+    {
+      "name": "Flathub",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/build-ui.yml:121"
+      ],
+      "used_by": [
+        ".github/workflows/build-ui.yml:121",
+        ".github/workflows/build-ui.yml:249"
+      ]
+    },
+    {
+      "name": "GitHub Container Registry",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/build-flatpak.yml:61"
+      ],
+      "used_by": [
+        ".github/workflows/build-flatpak.yml:61",
+        ".github/workflows/build-ui.yml:152",
+        ".github/workflows/build-ui.yml:324"
+      ]
+    },
+    {
+      "name": "Apple notary service",
+      "registry": "apple",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/build-ui.yml:826"
+      ],
+      "used_by": [
+        ".github/workflows/build-ui.yml:826"
+      ]
+    },
+    {
+      "name": "OSXExperts",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/build-ui.yml:560",
+        ".github/workflows/build-ui.yml:569"
+      ],
+      "used_by": [
+        ".github/workflows/build-ui.yml:615"
+      ]
+    },
+    {
+      "name": "LibreOffice Extensions",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/ui/Assets/HunspellDictionaries.json:59"
+      ],
+      "used_by": [
+        "src/ui/Logic/Download/SpellCheckDictionaryDownloadService.cs:25"
+      ]
+    },
+    {
+      "name": "SourceForge",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/ui/Assets/HunspellDictionaries.json:499"
+      ],
+      "used_by": [
+        "src/ui/Logic/Download/SpellCheckDictionaryDownloadService.cs:25"
+      ]
+    },
+    {
+      "name": "ACE-Step engine",
+      "type": "altro",
+      "declared_in": [
+        "src/ui/Features/Video/BackgroundMusic/AceStepAudioCpp.cs:240"
+      ],
+      "used_by": [
+        "src/ui/Features/Video/BackgroundMusic/AceStepAudioCpp.cs:240"
+      ]
+    },
+    {
+      "name": "Inpainting engine",
+      "type": "altro",
+      "declared_in": [
+        "src/ui/Features/Video/RemoveBurnedIn/BurnedInSubtitleRemover.cs:564"
+      ],
+      "used_by": [
+        "src/ui/Features/Video/RemoveBurnedIn/BurnedInSubtitleRemover.cs:564"
       ]
     }
   ],
@@ -324,6 +1336,11 @@
         "at": "src/seconv/Program.cs:11",
         "name": "SeConv converter",
         "symbol": "src/seconv/Program.cs::Main"
+      },
+      {
+        "module": "UiBenchmarks",
+        "at": "tests/benchmarks/Program.cs:3",
+        "name": "Benchmark runner"
       }
     ],
     "test": [
@@ -338,11 +1355,1445 @@
       {
         "module": "UITests",
         "at": "tests/UI/Features/Main/SubtitleOpenEncodingPresetTests.cs:106"
+      },
+      {
+        "module": "LibUiLogicTests",
+        "at": "tests/libuilogic/BugHunt14Tests.cs:13"
+      }
+    ],
+    "cli": [
+      {
+        "module": "UI",
+        "name": "<subtitle file>",
+        "at": "src/ui/Program.cs:734",
+        "what": "Open a subtitle file in the editor"
+      },
+      {
+        "module": "UI",
+        "name": "--video, /video:",
+        "at": "src/ui/Program.cs:722",
+        "what": "Open a video next to the subtitle"
+      },
+      {
+        "module": "UI",
+        "name": "--batchconvertui",
+        "at": "src/ui/Program.cs:755",
+        "what": "Start with the batch convert window alone"
+      },
+      {
+        "module": "SeConv",
+        "name": "<pattern> <format>",
+        "at": "src/seconv/Program.cs:138",
+        "what": "Convert the matching subtitle files, the default command"
+      },
+      {
+        "module": "SeConv",
+        "name": "formats",
+        "at": "src/seconv/Program.cs:74",
+        "what": "List the subtitle formats"
+      },
+      {
+        "module": "SeConv",
+        "name": "list-encodings",
+        "at": "src/seconv/Program.cs:85",
+        "what": "List the text encodings"
+      },
+      {
+        "module": "SeConv",
+        "name": "list-pac-codepages",
+        "at": "src/seconv/Program.cs:90",
+        "what": "List the PAC code pages"
+      },
+      {
+        "module": "SeConv",
+        "name": "list-ocr-engines",
+        "at": "src/seconv/Program.cs:95",
+        "what": "List the OCR engines"
+      },
+      {
+        "module": "SeConv",
+        "name": "list-fce-rules",
+        "at": "src/seconv/Program.cs:100",
+        "what": "List the rules of fix common errors"
+      },
+      {
+        "module": "SeConv",
+        "name": "list-rf-rules",
+        "at": "src/seconv/Program.cs:105",
+        "what": "List the rules of remove formatting"
+      },
+      {
+        "module": "SeConv",
+        "name": "dump-settings",
+        "at": "src/seconv/Program.cs:111",
+        "what": "Print the default settings as JSON"
+      },
+      {
+        "module": "SeConv",
+        "name": "info",
+        "at": "src/seconv/Program.cs:123",
+        "what": "Describe subtitle files"
+      },
+      {
+        "module": "SeConv",
+        "name": "lint",
+        "at": "src/seconv/Program.cs:127",
+        "what": "Check subtitle files"
+      },
+      {
+        "module": "SeConv",
+        "name": "optimize-nocr",
+        "at": "src/seconv/Program.cs:35",
+        "what": "Optimize an nOCR database"
+      },
+      {
+        "module": "SeConv",
+        "name": "--help-json",
+        "at": "src/seconv/Program.cs:56",
+        "what": "Print the command line schema as JSON"
+      }
+    ],
+    "script": [
+      {
+        "module": "SubtitleEdit.sln",
+        "name": "Translation post-processing",
+        "at": "tools/translation-postprocess/postprocess.py:160",
+        "what": "Preview or apply short cue rules to aligned SubRip files"
+      },
+      {
+        "module": "UI",
+        "name": "MLS voice packs",
+        "at": "src/ui/Features/Video/TextToSpeech/VoiceManager/VoicePacks/build_mls_packs.py:136",
+        "what": "Maintainer script that builds the downloadable voice packs"
+      },
+      {
+        "module": "SubtitleEdit.sln",
+        "name": "Flatpak NuGet sources",
+        "at": "installer/flatpak/generate-nuget-sources.sh:35",
+        "what": "Regenerate the offline package list of the Flatpak build"
+      }
+    ],
+    "event": [
+      {
+        "module": "UI",
+        "name": "File opened from Finder or the Dock",
+        "at": "src/ui/Program.cs:591",
+        "what": "macOS sends the file or the reopen request to the running program"
+      }
+    ],
+    "scheduled": [
+      {
+        "module": "UI",
+        "name": "Automatic backup",
+        "at": "src/ui/Logic/AutoBackupService.cs:67",
+        "schedule": "every AutoBackupIntervalMinutes, at least one minute",
+        "what": "Save a copy of the open subtitle when automatic backup is on"
+      },
+      {
+        "module": "UI",
+        "name": "Update check",
+        "at": "src/ui/Features/Main/MainViewModel.cs:1351",
+        "schedule": "at start",
+        "what": "Look for a newer version, unless the option is off or a store manages the program"
+      },
+      {
+        "module": "SubtitleEdit.sln",
+        "name": "Close stale issues",
+        "at": ".github/workflows/stale.yml:4",
+        "schedule": "Tuesday at 00:00 UTC",
+        "what": "Mark and close stale issues"
+      }
+    ],
+    "workflow": [
+      {
+        "module": "SubtitleEdit.sln",
+        "name": "Tests",
+        "at": ".github/workflows/tests.yml:24",
+        "what": "Push to main, pull request or by hand: build and test in four parallel jobs"
+      },
+      {
+        "module": "UI",
+        "name": "Build and release UI",
+        "at": ".github/workflows/build-ui.yml:4",
+        "what": "By hand: package the editor for Windows, macOS, Linux and Flatpak and create the release"
+      },
+      {
+        "module": "SeConv",
+        "name": "Build and release SeConv",
+        "at": ".github/workflows/build-seconv.yml:4",
+        "what": "By hand: package the converter for each platform and create the release"
+      },
+      {
+        "module": "UI",
+        "name": "Build Flatpak",
+        "at": ".github/workflows/build-flatpak.yml:4",
+        "what": "By hand: build the Flatpak bundle"
+      },
+      {
+        "module": "LibSE",
+        "name": "Publish libse NuGet package",
+        "at": ".github/workflows/publish-nuget.yml:4",
+        "what": "By hand: pack and publish the library"
+      },
+      {
+        "module": "docs",
+        "name": "Manual Docs Deploy",
+        "at": ".github/workflows/deploy-docs.yml:4",
+        "what": "By hand: build the site and publish it"
       }
     ]
   },
   "routes": [],
-  "external_calls": [],
+  "external_calls": [
+    {
+      "caller": "src/ui/Features/Ocr/Engines/MistralOcr.cs:55",
+      "to": "Mistral AI OCR",
+      "kind": "http",
+      "what": "Submit subtitle images for optical character recognition"
+    },
+    {
+      "caller": "src/ui/Features/Ocr/Engines/CrispEmbedOcr.cs:201",
+      "to": "Crisp Embed OCR",
+      "kind": "http",
+      "what": "Send an OCR request to the loopback server"
+    },
+    {
+      "caller": "src/libuilogic/LlamaCpp/LlamaCppServerManager.cs:1283",
+      "to": "llama.cpp server",
+      "kind": "http",
+      "what": "Probe the health of the local llama.cpp server"
+    },
+    {
+      "caller": "src/libuilogic/AutoTranslate/ChatGptTranslate.cs:261",
+      "to": "Openai API",
+      "kind": "http",
+      "what": "Translate a block of subtitle text"
+    },
+    {
+      "caller": "src/libuilogic/AutoTranslate/AnthropicTranslate.cs:95",
+      "to": "Anthropic",
+      "kind": "http",
+      "what": "Translate a block of subtitle text"
+    },
+    {
+      "caller": "src/libuilogic/AutoTranslate/GeminiTranslate.cs:99",
+      "to": "Gemini AI",
+      "kind": "http",
+      "what": "Translate a block of subtitle text"
+    },
+    {
+      "caller": "src/libuilogic/AutoTranslate/DeepLTranslate.cs:239",
+      "to": "DeepL",
+      "kind": "http",
+      "what": "Translate a block of subtitle text"
+    },
+    {
+      "caller": "src/libuilogic/AutoTranslate/DeepSeekTranslate.cs:96",
+      "to": "Deepseek",
+      "kind": "http",
+      "what": "Translate a block of subtitle text"
+    },
+    {
+      "caller": "src/libuilogic/AutoTranslate/MistralTranslate.cs:99",
+      "to": "Mistral AI",
+      "kind": "http",
+      "what": "Translate a block of subtitle text"
+    },
+    {
+      "caller": "src/libuilogic/AutoTranslate/GroqTranslate.cs:121",
+      "to": "Groq",
+      "kind": "http",
+      "what": "Translate a block of subtitle text"
+    },
+    {
+      "caller": "src/libuilogic/AutoTranslate/PerplexityTranslate.cs:143",
+      "to": "Perplexity AI",
+      "kind": "http",
+      "what": "Translate a block of subtitle text"
+    },
+    {
+      "caller": "src/libuilogic/AutoTranslate/OpenRouterTranslate.cs:135",
+      "to": "OpenRouter",
+      "kind": "http",
+      "what": "Translate a block of subtitle text"
+    },
+    {
+      "caller": "src/libuilogic/AutoTranslate/NvidiaTranslate.cs:152",
+      "to": "NVIDIA NIM API",
+      "kind": "http",
+      "what": "Translate a block of subtitle text"
+    },
+    {
+      "caller": "src/libuilogic/AutoTranslate/OpperTranslate.cs:104",
+      "to": "Opper",
+      "kind": "http",
+      "what": "Translate a block of subtitle text"
+    },
+    {
+      "caller": "src/libuilogic/AutoTranslate/ApiRouteTranslate.cs:117",
+      "to": "API Route",
+      "kind": "http",
+      "what": "Translate a block of subtitle text"
+    },
+    {
+      "caller": "src/libuilogic/AutoTranslate/OpenAiCompatibleTranslate.cs:169",
+      "to": "OpenCode Go",
+      "kind": "http",
+      "what": "Translate a block of subtitle text, through the endpoint that OpenCodeGoTranslate gives to its base class"
+    },
+    {
+      "caller": "src/libuilogic/AutoTranslate/GoogleTranslateV1.cs:79",
+      "to": "Google Translate",
+      "kind": "http",
+      "what": "Translate text without a key"
+    },
+    {
+      "caller": "src/libuilogic/AutoTranslate/GoogleTranslateV1.cs:195",
+      "to": "Google Translate",
+      "kind": "http",
+      "what": "Translate text without a key, second request form"
+    },
+    {
+      "caller": "src/libuilogic/AutoTranslate/GoogleTranslateV2.cs:266",
+      "to": "Google Translate",
+      "kind": "http",
+      "what": "Translate text with the Cloud Translation v2 API and a key"
+    },
+    {
+      "caller": "src/libuilogic/AutoTranslate/MicrosoftTranslator.cs:99",
+      "to": "Microsoft Translator",
+      "kind": "http",
+      "what": "Translate a block of subtitle text"
+    },
+    {
+      "caller": "src/libuilogic/AutoTranslate/MicrosoftTranslator.cs:162",
+      "to": "Microsoft Translator",
+      "kind": "http",
+      "what": "Exchange the subscription key for an access token"
+    },
+    {
+      "caller": "src/libuilogic/AutoTranslate/MicrosoftTranslator.cs:198",
+      "to": "Microsoft Translator",
+      "kind": "http",
+      "what": "Read the supported languages"
+    },
+    {
+      "caller": "src/libuilogic/AutoTranslate/BaiduTranslate.cs:86",
+      "to": "Baidu Translate",
+      "kind": "http",
+      "what": "Translate a block of subtitle text"
+    },
+    {
+      "caller": "src/libuilogic/AutoTranslate/PapagoTranslate.cs:60",
+      "to": "Papago",
+      "kind": "http",
+      "what": "Translate a block of subtitle text"
+    },
+    {
+      "caller": "src/libuilogic/AutoTranslate/LaraTranslate.cs:80",
+      "to": "Lara Translate",
+      "kind": "http",
+      "what": "Translate a block of subtitle text"
+    },
+    {
+      "caller": "src/libuilogic/AutoTranslate/MyMemoryApi.cs:220",
+      "to": "MyMemory",
+      "kind": "http",
+      "what": "Translate a block of subtitle text"
+    },
+    {
+      "caller": "src/libuilogic/AutoTranslate/LibreTranslate.cs:62",
+      "to": "LibreTranslate",
+      "kind": "http",
+      "what": "Translate a block of subtitle text"
+    },
+    {
+      "caller": "src/libuilogic/AutoTranslate/NoLanguageLeftBehindServe.cs:63",
+      "to": "NLLB server",
+      "kind": "http",
+      "what": "Translate text through nllb-serve"
+    },
+    {
+      "caller": "src/libuilogic/AutoTranslate/NoLanguageLeftBehindApi.cs:54",
+      "to": "NLLB server",
+      "kind": "http",
+      "what": "Translate text through winstxnhdw-nllb-api"
+    },
+    {
+      "caller": "src/libuilogic/AutoTranslate/LmStudioTranslate.cs:72",
+      "to": "LM Studio",
+      "kind": "http",
+      "what": "Translate a block of subtitle text"
+    },
+    {
+      "caller": "src/libuilogic/AutoTranslate/OllamaTranslate.cs:78",
+      "to": "Ollama",
+      "kind": "http",
+      "what": "Translate a block of subtitle text"
+    },
+    {
+      "caller": "src/libuilogic/AutoTranslate/OpenAiCompatibleTranslate.cs:169",
+      "to": "OpenAI-compatible server",
+      "kind": "http",
+      "what": "Translate a block of subtitle text at the address the user configured"
+    },
+    {
+      "caller": "src/libuilogic/AutoTranslate/OpenAiModelList.cs:71",
+      "to": "OpenAI-compatible server",
+      "kind": "http",
+      "what": "List the models of the configured endpoint"
+    },
+    {
+      "caller": "src/libuilogic/Translate/LlamaCppAdvanced/LlamaCppAdvancedClient.cs:469",
+      "to": "OpenAI-compatible server",
+      "kind": "http",
+      "what": "Stream an advanced translation (also used for llama.cpp, LM Studio and Ollama)"
+    },
+    {
+      "caller": "src/ui/Features/Tools/AiReview/AiReviewClient.cs:326",
+      "to": "OpenAI-compatible server",
+      "kind": "http",
+      "what": "Send subtitle lines to the engine chosen for the AI review"
+    },
+    {
+      "caller": "src/ui/Features/Ocr/Engines/OllamaOcr.cs:73",
+      "to": "Ollama",
+      "kind": "http",
+      "what": "Recognize the text of a subtitle image"
+    },
+    {
+      "caller": "src/ui/Features/Ocr/PickOllamaModelViewModel.cs:178",
+      "to": "Ollama",
+      "kind": "http",
+      "what": "List the installed models"
+    },
+    {
+      "caller": "src/ui/Features/Ocr/PickOllamaModelViewModel.cs:204",
+      "to": "Ollama",
+      "kind": "http",
+      "what": "Ask whether a model reads images"
+    },
+    {
+      "caller": "src/seconv/Core/OllamaOcrEngine.cs:89",
+      "to": "Ollama",
+      "kind": "http",
+      "what": "Recognize the text of a subtitle image in SeConv"
+    },
+    {
+      "caller": "src/ui/Features/Ocr/Engines/GoogleVisionOcr.cs:164",
+      "to": "Cloud Vision (Google)",
+      "kind": "http",
+      "what": "Recognize the text of a subtitle image"
+    },
+    {
+      "caller": "src/ui/Logic/Ocr/GoogleLens/LensCore.cs:448",
+      "to": "Google Lens",
+      "kind": "http",
+      "what": "Recognize the text of a subtitle image through the protobuf endpoint"
+    },
+    {
+      "caller": "src/ui/Features/Ocr/Engines/GlmOcr.cs:75",
+      "to": "Z.ai GLM",
+      "kind": "http",
+      "what": "Recognize the text of a subtitle image"
+    },
+    {
+      "caller": "src/ui/Features/Video/SpeechToText/GoogleCloud/GoogleCloudSttService.cs:424",
+      "to": "Cloud Speech (Google)",
+      "kind": "http",
+      "what": "Start a batch transcription and poll its operation"
+    },
+    {
+      "caller": "src/ui/Features/Video/SpeechToText/GoogleCloud/GoogleCloudSttService.cs:447",
+      "to": "Cloud Storage (Google)",
+      "kind": "http",
+      "what": "Look for the bucket of the audio"
+    },
+    {
+      "caller": "src/ui/Features/Video/SpeechToText/GoogleCloud/GoogleCloudSttService.cs:135",
+      "to": "Cloud Storage (Google)",
+      "kind": "http",
+      "what": "Upload the audio before the transcription"
+    },
+    {
+      "caller": "src/ui/Features/Video/SpeechToText/GoogleCloud/GoogleCloudSttService.cs:501",
+      "to": "Cloud Storage (Google)",
+      "kind": "http",
+      "what": "Delete the uploaded audio"
+    },
+    {
+      "caller": "src/ui/Features/Video/SpeechToText/DashScope/DashScopeSttService.cs:117",
+      "to": "Alibaba Cloud DashScope",
+      "kind": "http",
+      "what": "Ask for the upload policy of the audio"
+    },
+    {
+      "caller": "src/ui/Features/Video/SpeechToText/DashScope/DashScopeSttService.cs:180",
+      "to": "Alibaba Cloud DashScope",
+      "kind": "http",
+      "what": "Upload the audio to the host the policy names"
+    },
+    {
+      "caller": "src/ui/Features/Video/SpeechToText/DashScope/DashScopeSttService.cs:203",
+      "to": "Alibaba Cloud DashScope",
+      "kind": "http",
+      "what": "Submit the transcription task"
+    },
+    {
+      "caller": "src/ui/Features/Video/SpeechToText/DashScope/DashScopeSttService.cs:233",
+      "to": "Alibaba Cloud DashScope",
+      "kind": "http",
+      "what": "Poll the transcription task"
+    },
+    {
+      "caller": "src/ui/Features/Video/SpeechToText/DashScope/DashScopeSttService.cs:91",
+      "to": "Alibaba Cloud DashScope",
+      "kind": "http",
+      "what": "Download the transcription result"
+    },
+    {
+      "caller": "src/ui/Features/Video/SpeechToText/OpenRouter/OpenRouterSttService.cs:159",
+      "to": "OpenRouter",
+      "kind": "http",
+      "what": "Transcribe the audio of a video"
+    },
+    {
+      "caller": "src/ui/Logic/Download/TtsDownloadService.cs:858",
+      "to": "OpenRouter",
+      "kind": "http",
+      "what": "List the speech models"
+    },
+    {
+      "caller": "src/ui/Features/Video/SpeechToText/OpenAiCompatible/OpenAiSttService.cs:236",
+      "to": "OpenAI-compatible server",
+      "kind": "http",
+      "what": "Transcribe the audio of a video at the configured address"
+    },
+    {
+      "caller": "src/ui/Features/Video/SpeechToText/SpeechToTextViewModel.cs:1538",
+      "to": "OpenAI-compatible server",
+      "kind": "http",
+      "what": "Probe the configured transcription server"
+    },
+    {
+      "caller": "src/ui/Logic/Download/TtsDownloadService.cs:888",
+      "to": "OpenAI-compatible server",
+      "kind": "http",
+      "what": "Generate speech at the configured address"
+    },
+    {
+      "caller": "src/ui/Logic/Download/TtsDownloadService.cs:888",
+      "to": "Openai API",
+      "kind": "http",
+      "what": "Generate speech, api.openai.com being a preset of the engine"
+    },
+    {
+      "caller": "src/ui/Logic/Download/TtsDownloadService.cs:172",
+      "to": "AllTalk TTS server",
+      "kind": "http",
+      "what": "Generate speech"
+    },
+    {
+      "caller": "src/ui/Logic/Download/TtsDownloadService.cs:211",
+      "to": "AllTalk TTS server",
+      "kind": "http",
+      "what": "Check that the local server answers"
+    },
+    {
+      "caller": "src/ui/Logic/Download/TtsDownloadService.cs:146",
+      "to": "AllTalk TTS server",
+      "kind": "http",
+      "what": "List the voices"
+    },
+    {
+      "caller": "src/ui/Logic/Download/TtsDownloadService.cs:233",
+      "to": "Elevenlabs",
+      "kind": "http",
+      "what": "List the voices"
+    },
+    {
+      "caller": "src/ui/Logic/Download/TtsDownloadService.cs:390",
+      "to": "Elevenlabs",
+      "kind": "http",
+      "what": "Generate speech or dialogue"
+    },
+    {
+      "caller": "src/ui/Logic/Download/TtsDownloadService.cs:258",
+      "to": "Murf",
+      "kind": "http",
+      "what": "List the voices"
+    },
+    {
+      "caller": "src/ui/Logic/Download/TtsDownloadService.cs:601",
+      "to": "Murf",
+      "kind": "http",
+      "what": "Generate speech"
+    },
+    {
+      "caller": "src/ui/Logic/Download/TtsDownloadService.cs:622",
+      "to": "Murf",
+      "kind": "http",
+      "what": "Download the generated audio"
+    },
+    {
+      "caller": "src/ui/Logic/Download/TtsDownloadService.cs:287",
+      "to": "Azure Speech",
+      "kind": "http",
+      "what": "List the voices"
+    },
+    {
+      "caller": "src/ui/Logic/Download/TtsDownloadService.cs:549",
+      "to": "Azure Speech",
+      "kind": "http",
+      "what": "Generate speech"
+    },
+    {
+      "caller": "src/ui/Logic/Download/TtsDownloadService.cs:669",
+      "to": "Google Cloud Text-to-Speech",
+      "kind": "gRPC SDK",
+      "what": "List the voices"
+    },
+    {
+      "caller": "src/ui/Logic/Download/TtsDownloadService.cs:748",
+      "to": "Google Cloud Text-to-Speech",
+      "kind": "gRPC SDK",
+      "what": "Generate speech"
+    },
+    {
+      "caller": "src/ui/Logic/Download/TtsDownloadService.cs:788",
+      "to": "Mistral AI",
+      "kind": "http",
+      "what": "List the voices"
+    },
+    {
+      "caller": "src/ui/Logic/Download/TtsDownloadService.cs:825",
+      "to": "Mistral AI",
+      "kind": "http",
+      "what": "Generate speech"
+    },
+    {
+      "caller": "src/ui/Features/Video/TextToSpeech/Engines/BreezeTtsAudioCpp.cs:389",
+      "to": "audio.cpp speech server",
+      "kind": "http",
+      "what": "Generate speech with the BreezeTtsAudioCpp engine"
+    },
+    {
+      "caller": "src/ui/Features/Video/TextToSpeech/Engines/Confucius4TtsCrispAsr.cs:456",
+      "to": "CrispASR speech server",
+      "kind": "http",
+      "what": "Generate speech with the Confucius4TtsCrispAsr engine"
+    },
+    {
+      "caller": "src/ui/Features/Video/TextToSpeech/Engines/CosyVoice3CrispAsr.cs:643",
+      "to": "CrispASR speech server",
+      "kind": "http",
+      "what": "Generate speech with the CosyVoice3CrispAsr engine"
+    },
+    {
+      "caller": "src/ui/Features/Video/TextToSpeech/Engines/DotsTtsCrispAsr.cs:441",
+      "to": "CrispASR speech server",
+      "kind": "http",
+      "what": "Generate speech with the DotsTtsCrispAsr engine"
+    },
+    {
+      "caller": "src/ui/Features/Video/TextToSpeech/Engines/F5TtsCrispAsr.cs:401",
+      "to": "CrispASR speech server",
+      "kind": "http",
+      "what": "Generate speech with the F5TtsCrispAsr engine"
+    },
+    {
+      "caller": "src/ui/Features/Video/TextToSpeech/Engines/FireRedTts3AudioCpp.cs:390",
+      "to": "audio.cpp speech server",
+      "kind": "http",
+      "what": "Generate speech with the FireRedTts3AudioCpp engine"
+    },
+    {
+      "caller": "src/ui/Features/Video/TextToSpeech/Engines/FishTtsAudioCpp.cs:412",
+      "to": "audio.cpp speech server",
+      "kind": "http",
+      "what": "Generate speech with the FishTtsAudioCpp engine"
+    },
+    {
+      "caller": "src/ui/Features/Video/TextToSpeech/Engines/HiggsTtsAudioCpp.cs:403",
+      "to": "audio.cpp speech server",
+      "kind": "http",
+      "what": "Generate speech with the HiggsTtsAudioCpp engine"
+    },
+    {
+      "caller": "src/ui/Features/Video/TextToSpeech/Engines/IndexTts25AudioCpp.cs:383",
+      "to": "audio.cpp speech server",
+      "kind": "http",
+      "what": "Generate speech with the IndexTts25AudioCpp engine"
+    },
+    {
+      "caller": "src/ui/Features/Video/TextToSpeech/Engines/IndexTtsCrispAsr.cs:403",
+      "to": "CrispASR speech server",
+      "kind": "http",
+      "what": "Generate speech with the IndexTtsCrispAsr engine"
+    },
+    {
+      "caller": "src/ui/Features/Video/TextToSpeech/Engines/KugelAudioAudioCpp.cs:363",
+      "to": "audio.cpp speech server",
+      "kind": "http",
+      "what": "Generate speech with the KugelAudioAudioCpp engine"
+    },
+    {
+      "caller": "src/ui/Features/Video/TextToSpeech/Engines/MossTtsCrispAsr.cs:508",
+      "to": "CrispASR speech server",
+      "kind": "http",
+      "what": "Generate speech with the MossTtsCrispAsr engine"
+    },
+    {
+      "caller": "src/ui/Features/Video/TextToSpeech/Engines/OmniVoiceCrispAsr.cs:446",
+      "to": "CrispASR speech server",
+      "kind": "http",
+      "what": "Generate speech with the OmniVoiceCrispAsr engine"
+    },
+    {
+      "caller": "src/ui/Features/Video/TextToSpeech/Engines/PocketTtsCrispAsr.cs:525",
+      "to": "CrispASR speech server",
+      "kind": "http",
+      "what": "Generate speech with the PocketTtsCrispAsr engine"
+    },
+    {
+      "caller": "src/ui/Features/Video/TextToSpeech/Engines/Qwen3TtsCrispAsr.cs:1046",
+      "to": "CrispASR speech server",
+      "kind": "http",
+      "what": "Generate speech with the Qwen3TtsCrispAsr engine"
+    },
+    {
+      "caller": "src/ui/Features/Video/TextToSpeech/Engines/SupertonicCrispAsr.cs:289",
+      "to": "CrispASR speech server",
+      "kind": "http",
+      "what": "Generate speech with the SupertonicCrispAsr engine"
+    },
+    {
+      "caller": "src/ui/Features/Video/TextToSpeech/Engines/VibeVoiceCrispAsr.cs:434",
+      "to": "CrispASR speech server",
+      "kind": "http",
+      "what": "Generate speech with the VibeVoiceCrispAsr engine"
+    },
+    {
+      "caller": "src/ui/Features/Video/TextToSpeech/Engines/VoxCPM2CrispAsr.cs:481",
+      "to": "CrispASR speech server",
+      "kind": "http",
+      "what": "Generate speech with the VoxCPM2CrispAsr engine"
+    },
+    {
+      "caller": "src/ui/Features/Video/TextToSpeech/Engines/VoxtralTtsAudioCpp.cs:261",
+      "to": "audio.cpp speech server",
+      "kind": "http",
+      "what": "Generate speech with the VoxtralTtsAudioCpp engine"
+    },
+    {
+      "caller": "src/ui/Features/Video/TextToSpeech/Engines/ZonosTtsCrispAsr.cs:277",
+      "to": "CrispASR speech server",
+      "kind": "http",
+      "what": "Generate speech with the ZonosTtsCrispAsr engine"
+    },
+    {
+      "caller": "src/ui/Features/Video/TextToSpeech/Engines/IrodoriTtsCrispAsr.cs:142",
+      "to": "CrispASR speech server",
+      "kind": "http",
+      "what": "Generate speech with the IrodoriTtsCrispAsr engine"
+    },
+    {
+      "caller": "src/ui/Features/Video/TextToSpeech/Engines/ChatterboxTtsCpp.cs:401",
+      "to": "CrispASR speech server",
+      "kind": "http",
+      "what": "Generate speech with the ChatterboxTtsCpp engine"
+    },
+    {
+      "caller": "src/ui/Features/Video/TextToSpeech/Engines/Qwen3TtsCpp.cs:295",
+      "to": "qwen3-tts.cpp server",
+      "kind": "http",
+      "what": "Generate speech"
+    },
+    {
+      "caller": "src/ui/Features/Video/TextToSpeech/Engines/Qwen3TtsCpp.cs:310",
+      "to": "qwen3-tts.cpp server",
+      "kind": "http",
+      "what": "Generate speech with a reference voice"
+    },
+    {
+      "caller": "src/ui/Features/Video/TextToSpeech/Engines/KokoroTtsCpp.cs:190",
+      "to": "kokoro.cpp server",
+      "kind": "http",
+      "what": "List the speakers"
+    },
+    {
+      "caller": "src/ui/Features/Video/TextToSpeech/Engines/KokoroTtsCpp.cs:245",
+      "to": "kokoro.cpp server",
+      "kind": "http",
+      "what": "Generate speech"
+    },
+    {
+      "caller": "src/ui/Features/Help/CheckForUpdates/UpdateCheckService.cs:144",
+      "to": "GitHub",
+      "kind": "http",
+      "what": "Read the change log of the main branch to find a newer version"
+    },
+    {
+      "caller": "src/ui/Features/Help/CheckForUpdates/AutoUpdateService.cs:288",
+      "to": "GitHub",
+      "kind": "http",
+      "what": "Read the release and the digest of its asset"
+    },
+    {
+      "caller": "src/ui/Features/Help/CheckForUpdates/AutoUpdateService.cs:219",
+      "to": "GitHub",
+      "kind": "http",
+      "what": "Download the new version"
+    },
+    {
+      "caller": "src/ui/Logic/Plugins/PluginDownloadService.cs:29",
+      "to": "GitHub",
+      "kind": "http",
+      "what": "Read the index of the plugins"
+    },
+    {
+      "caller": "src/ui/Logic/Plugins/PluginDownloadService.cs:51",
+      "to": "GitHub",
+      "kind": "http",
+      "what": "Download a plugin archive"
+    },
+    {
+      "caller": "src/ui/Logic/Download/FfmpegDownloadService.cs:71",
+      "to": "GitHub",
+      "kind": "http",
+      "what": "Download ffmpeg"
+    },
+    {
+      "caller": "src/ui/Logic/Download/FfmpegLibsDownloadService.cs:28",
+      "to": "GitHub",
+      "kind": "http",
+      "what": "Download the shared FFmpeg libraries"
+    },
+    {
+      "caller": "src/ui/Logic/Download/LibMpvDownloadService .cs:61",
+      "to": "GitHub",
+      "kind": "http",
+      "what": "Download libmpv"
+    },
+    {
+      "caller": "src/ui/Logic/Download/LibVlcDownloadService.cs:40",
+      "to": "GitHub",
+      "kind": "http",
+      "what": "Download libVLC, from the support files or from VideoLAN by platform"
+    },
+    {
+      "caller": "src/ui/Logic/Download/YtDlpDownloadService.cs:244",
+      "to": "GitHub",
+      "kind": "http",
+      "what": "Download yt-dlp"
+    },
+    {
+      "caller": "src/ui/Logic/Download/TesseractDownloadService.cs:48",
+      "to": "GitHub",
+      "kind": "http",
+      "what": "Download Tesseract"
+    },
+    {
+      "caller": "src/ui/Logic/Download/TesseractDownloadService.cs:53",
+      "to": "GitHub",
+      "kind": "http",
+      "what": "Download a Tesseract language model"
+    },
+    {
+      "caller": "src/ui/Logic/Download/SpellCheckDictionaryDownloadService.cs:25",
+      "to": "GitHub",
+      "kind": "http",
+      "what": "Download a spelling dictionary"
+    },
+    {
+      "caller": "src/ui/Logic/Download/GoogleLensOcrDownloadService.cs:25",
+      "to": "GitHub",
+      "kind": "http",
+      "what": "Download Chrome-Lens-OCR"
+    },
+    {
+      "caller": "src/ui/Logic/Download/CrispEmbedDownloadService.cs:44",
+      "to": "GitHub",
+      "kind": "http",
+      "what": "Download CrispEmbed"
+    },
+    {
+      "caller": "src/ui/Logic/Download/CrispAsrDownloadService.cs:96",
+      "to": "GitHub",
+      "kind": "http",
+      "what": "Download CrispASR"
+    },
+    {
+      "caller": "src/ui/Logic/Download/LlamaCppDownloadService.cs:39",
+      "to": "GitHub",
+      "kind": "http",
+      "what": "Download llama.cpp"
+    },
+    {
+      "caller": "src/ui/Logic/Download/WhisperDownloadService.cs:83",
+      "to": "GitHub",
+      "kind": "http",
+      "what": "Download whisper.cpp"
+    },
+    {
+      "caller": "src/ui/Logic/Download/WhisperDownloadService.cs:115",
+      "to": "GitHub",
+      "kind": "http",
+      "what": "Download Faster-Whisper-XXL"
+    },
+    {
+      "caller": "src/ui/Logic/Download/WhisperDownloadService.cs:125",
+      "to": "GitHub",
+      "kind": "http",
+      "what": "Download whisper-ctranslate2"
+    },
+    {
+      "caller": "src/ui/Logic/Download/WhisperDownloadService.cs:133",
+      "to": "GitHub",
+      "kind": "http",
+      "what": "Download WhisperX"
+    },
+    {
+      "caller": "src/ui/Logic/Download/Qwen3AsrCppDownloadService.cs:71",
+      "to": "GitHub",
+      "kind": "http",
+      "what": "Download qwen3-asr.cpp"
+    },
+    {
+      "caller": "src/ui/Logic/Download/Qwen3TtsCppDownloadService.cs:64",
+      "to": "GitHub",
+      "kind": "http",
+      "what": "Download qwen3-tts.cpp"
+    },
+    {
+      "caller": "src/ui/Logic/Download/KokoroTtsCppDownloadService.cs:43",
+      "to": "GitHub",
+      "kind": "http",
+      "what": "Download kokoro.cpp"
+    },
+    {
+      "caller": "src/ui/Logic/Download/OmniVoiceDownloadService.cs:78",
+      "to": "GitHub",
+      "kind": "http",
+      "what": "Download omnivoice.cpp"
+    },
+    {
+      "caller": "src/ui/Logic/Download/IndexTts25AudioCppDownloadService.cs:106",
+      "to": "GitHub",
+      "kind": "http",
+      "what": "Download audio.cpp"
+    },
+    {
+      "caller": "src/ui/Logic/Download/TtsDownloadService.cs:116",
+      "to": "GitHub",
+      "kind": "http",
+      "what": "Download Piper"
+    },
+    {
+      "caller": "src/ui/Logic/Download/VoicePackDownloadService.cs:31",
+      "to": "GitHub",
+      "kind": "http",
+      "what": "Download a voice pack"
+    },
+    {
+      "caller": "src/ui/Features/Ocr/Download/DownloadPaddleOcrViewModel.cs:416",
+      "to": "GitHub",
+      "kind": "http",
+      "what": "Download PaddleOCR and its models"
+    },
+    {
+      "caller": "src/ui/Features/Video/RemoveBurnedIn/ProPainterPackage.cs:60",
+      "to": "GitHub",
+      "kind": "http",
+      "what": "Download the ProPainter package"
+    },
+    {
+      "caller": "src/ui/Logic/Download/TtsDownloadService.cs:135",
+      "to": "Hugging Face",
+      "kind": "http",
+      "what": "Download the list of the Piper voices"
+    },
+    {
+      "caller": "src/ui/Logic/Download/TtsDownloadService.cs:128",
+      "to": "Hugging Face",
+      "kind": "http",
+      "what": "Download a Piper voice model"
+    },
+    {
+      "caller": "src/ui/Logic/Download/WhisperDownloadService.cs:78",
+      "to": "Hugging Face",
+      "kind": "http",
+      "what": "Download a speech recognition model"
+    },
+    {
+      "caller": "src/ui/Logic/Download/LlamaCppDownloadService.cs:84",
+      "to": "Hugging Face",
+      "kind": "http",
+      "what": "Download a llama.cpp model"
+    },
+    {
+      "caller": "src/ui/Logic/Download/CrispEmbedDownloadService.cs:69",
+      "to": "Hugging Face",
+      "kind": "http",
+      "what": "Download a CrispEmbed model"
+    },
+    {
+      "caller": "src/ui/Logic/Download/ChatterboxTtsCppDownloadService.cs:169",
+      "to": "Hugging Face",
+      "kind": "http",
+      "what": "Download the model files of ChatterboxTtsCpp"
+    },
+    {
+      "caller": "src/ui/Logic/Download/Confucius4TtsCrispAsrDownloadService.cs:105",
+      "to": "Hugging Face",
+      "kind": "http",
+      "what": "Download the model files of Confucius4TtsCrispAsr"
+    },
+    {
+      "caller": "src/ui/Logic/Download/CosyVoice3CrispAsrDownloadService.cs:98",
+      "to": "Hugging Face",
+      "kind": "http",
+      "what": "Download the model files of CosyVoice3CrispAsr"
+    },
+    {
+      "caller": "src/ui/Logic/Download/DotsTtsCrispAsrDownloadService.cs:95",
+      "to": "Hugging Face",
+      "kind": "http",
+      "what": "Download the model files of DotsTtsCrispAsr"
+    },
+    {
+      "caller": "src/ui/Logic/Download/F5TtsCrispAsrDownloadService.cs:69",
+      "to": "Hugging Face",
+      "kind": "http",
+      "what": "Download the model files of F5TtsCrispAsr"
+    },
+    {
+      "caller": "src/ui/Logic/Download/IndexTtsCrispAsrDownloadService.cs:90",
+      "to": "Hugging Face",
+      "kind": "http",
+      "what": "Download the model files of IndexTtsCrispAsr"
+    },
+    {
+      "caller": "src/ui/Logic/Download/IrodoriTtsCrispAsrDownloadService.cs:43",
+      "to": "Hugging Face",
+      "kind": "http",
+      "what": "Download the model files of IrodoriTtsCrispAsr"
+    },
+    {
+      "caller": "src/ui/Logic/Download/MossTtsCrispAsrDownloadService.cs:88",
+      "to": "Hugging Face",
+      "kind": "http",
+      "what": "Download the model files of MossTtsCrispAsr"
+    },
+    {
+      "caller": "src/ui/Logic/Download/OmniVoiceCrispAsrDownloadService.cs:89",
+      "to": "Hugging Face",
+      "kind": "http",
+      "what": "Download the model files of OmniVoiceCrispAsr"
+    },
+    {
+      "caller": "src/ui/Logic/Download/OmniVoiceDownloadService.cs:66",
+      "to": "Hugging Face",
+      "kind": "http",
+      "what": "Download the model files of OmniVoice"
+    },
+    {
+      "caller": "src/ui/Logic/Download/PocketTtsCrispAsrDownloadService.cs:83",
+      "to": "Hugging Face",
+      "kind": "http",
+      "what": "Download the model files of PocketTtsCrispAsr"
+    },
+    {
+      "caller": "src/ui/Logic/Download/Qwen3TtsCppDownloadService.cs:119",
+      "to": "Hugging Face",
+      "kind": "http",
+      "what": "Download the model files of Qwen3TtsCpp"
+    },
+    {
+      "caller": "src/ui/Logic/Download/Qwen3TtsCrispAsrDownloadService.cs:109",
+      "to": "Hugging Face",
+      "kind": "http",
+      "what": "Download the model files of Qwen3TtsCrispAsr"
+    },
+    {
+      "caller": "src/ui/Logic/Download/SupertonicCrispAsrDownloadService.cs:63",
+      "to": "Hugging Face",
+      "kind": "http",
+      "what": "Download the model files of SupertonicCrispAsr"
+    },
+    {
+      "caller": "src/ui/Logic/Download/VibeVoiceCrispAsrDownloadService.cs:74",
+      "to": "Hugging Face",
+      "kind": "http",
+      "what": "Download the model files of VibeVoiceCrispAsr"
+    },
+    {
+      "caller": "src/ui/Logic/Download/VoxCPM2CrispAsrDownloadService.cs:87",
+      "to": "Hugging Face",
+      "kind": "http",
+      "what": "Download the model files of VoxCPM2CrispAsr"
+    },
+    {
+      "caller": "src/ui/Logic/Download/ZonosTtsCrispAsrDownloadService.cs:97",
+      "to": "Hugging Face",
+      "kind": "http",
+      "what": "Download the model files of ZonosTtsCrispAsr"
+    },
+    {
+      "caller": "src/ui/Logic/Download/LibVlcDownloadService.cs:40",
+      "to": "VideoLAN download server",
+      "kind": "http",
+      "what": "Download libVLC for Windows"
+    },
+    {
+      "caller": "src/ui/Logic/Download/WhisperDownloadService.cs:78",
+      "to": "OpenAI Whisper model storage",
+      "kind": "http",
+      "what": "Download a model of the original Whisper engine"
+    },
+    {
+      "caller": "src/ui/Logic/Media/MicrophoneRecorder.cs:67",
+      "to": "FFmpeg",
+      "kind": "process",
+      "what": "Record from the microphone"
+    },
+    {
+      "caller": "src/ui/Logic/Media/FfmpegGenerator.cs:676",
+      "to": "FFmpeg",
+      "kind": "process",
+      "what": "Process audio"
+    },
+    {
+      "caller": "src/ui/Features/Video/BurnIn/BurnInViewModel.cs:1260",
+      "to": "FFmpeg",
+      "kind": "process",
+      "what": "Burn subtitles into a video"
+    },
+    {
+      "caller": "src/ui/Features/Video/CutVideo/CutVideoViewModel.cs:671",
+      "to": "FFmpeg",
+      "kind": "process",
+      "what": "Cut a video"
+    },
+    {
+      "caller": "src/ui/Features/Video/ReEncodeVideo/ReEncodeVideoViewModel.cs:344",
+      "to": "FFmpeg",
+      "kind": "process",
+      "what": "Re-encode a video"
+    },
+    {
+      "caller": "src/ui/Features/Video/RemuxVideo/RemuxVideoViewModel.cs:1370",
+      "to": "FFmpeg",
+      "kind": "process",
+      "what": "Remux a video"
+    },
+    {
+      "caller": "src/ui/Features/Video/ShotChanges/ShotChangesViewModel.cs:184",
+      "to": "FFmpeg",
+      "kind": "process",
+      "what": "Find the shot changes"
+    },
+    {
+      "caller": "src/ui/Features/Video/SpeechToText/SpeechToTextViewModel.cs:5213",
+      "to": "FFmpeg",
+      "kind": "process",
+      "what": "Extract the audio to transcribe"
+    },
+    {
+      "caller": "src/libuilogic/Media/FfmpegMediaInfo.cs:231",
+      "to": "FFmpeg",
+      "kind": "process",
+      "what": "Read the tracks of a media file"
+    },
+    {
+      "caller": "src/seconv/Core/BurnInRunner.cs:294",
+      "to": "FFmpeg",
+      "kind": "process",
+      "what": "Burn subtitles into a video from SeConv"
+    },
+    {
+      "caller": "src/ui/Features/Ocr/Engines/TesseractOcr.cs:282",
+      "to": "Tesseract",
+      "kind": "process",
+      "what": "Recognize the text of a subtitle image"
+    },
+    {
+      "caller": "src/seconv/Core/TesseractOcrEngine.cs:90",
+      "to": "Tesseract",
+      "kind": "process",
+      "what": "Recognize the text of a subtitle image in SeConv"
+    },
+    {
+      "caller": "src/ui/Features/Ocr/Engines/PaddleOcr.cs:355",
+      "to": "PaddleOCR",
+      "kind": "process",
+      "what": "Recognize the text of subtitle images"
+    },
+    {
+      "caller": "src/seconv/Core/PaddleOcrEngine.cs:226",
+      "to": "PaddleOCR",
+      "kind": "process",
+      "what": "Recognize the text of a subtitle image in SeConv"
+    },
+    {
+      "caller": "src/ui/Features/Ocr/Engines/GoogleLensOcr.cs:182",
+      "to": "Chrome-Lens-OCR",
+      "kind": "process",
+      "what": "Recognize the text of subtitle images through Google Lens"
+    },
+    {
+      "caller": "src/ui/Features/Video/SpeechToText/SpeechToTextViewModel.cs:5074",
+      "to": "Speech recognition engine",
+      "kind": "process",
+      "what": "Transcribe audio with the chosen Whisper, CrispASR or qwen3-asr.cpp program"
+    },
+    {
+      "caller": "src/libuilogic/AutoTranslate/CrispAsrMadladTranslate.cs:184",
+      "to": "CrispASR command line",
+      "kind": "process",
+      "what": "Translate text with the MADLAD model"
+    },
+    {
+      "caller": "src/ui/Features/Files/ImportPlainText/CrispAsrAlignOnlyRunner.cs:73",
+      "to": "CrispASR command line",
+      "kind": "process",
+      "what": "Align plain text with audio"
+    },
+    {
+      "caller": "src/ui/Features/Tools/ImproveTimeCodes/CrispAsrWordTranscriber.cs:95",
+      "to": "CrispASR command line",
+      "kind": "process",
+      "what": "Time each word of the audio"
+    },
+    {
+      "caller": "src/ui/Logic/Download/YtDlpDownloadService.cs:408",
+      "to": "yt-dlp",
+      "kind": "process",
+      "what": "Read or download an online video"
+    },
+    {
+      "caller": "src/ui/Features/Video/TextToSpeech/Engines/Piper.cs:355",
+      "to": "Piper",
+      "kind": "process",
+      "what": "Generate speech"
+    },
+    {
+      "caller": "src/ui/Features/Video/TextToSpeech/Engines/OmniVoiceTtsCpp.cs:383",
+      "to": "omnivoice-tts",
+      "kind": "process",
+      "what": "Generate speech"
+    },
+    {
+      "caller": "src/ui/Features/Video/TextToSpeech/Engines/EdgeTts.cs:310",
+      "to": "edge-tts",
+      "kind": "process",
+      "what": "Generate speech with the voices of Microsoft Edge"
+    },
+    {
+      "caller": "src/ui/Logic/Plugins/PluginRunner.cs:60",
+      "to": "Installed plugin",
+      "kind": "process",
+      "what": "Run a plugin, which reads request.json and writes response.json"
+    },
+    {
+      "caller": "src/ui/Logic/SleepInhibitor.cs:167",
+      "to": "Desktop portal (D-Bus)",
+      "kind": "D-Bus",
+      "what": "Keep Linux awake during a long job"
+    },
+    {
+      "caller": ".github/workflows/publish-nuget.yml:62",
+      "to": "NuGet",
+      "kind": "GitHub Action",
+      "what": "Exchange the OIDC token for a short-lived key"
+    },
+    {
+      "caller": ".github/workflows/publish-nuget.yml:69",
+      "to": "NuGet",
+      "kind": "command",
+      "what": "Publish the libse package"
+    },
+    {
+      "caller": ".github/workflows/tests.yml:70",
+      "to": "NuGet",
+      "kind": "command",
+      "what": "Restore the packages"
+    },
+    {
+      "caller": ".github/workflows/build-ui.yml:993",
+      "to": "GitHub",
+      "kind": "GitHub Action",
+      "what": "Create the release of the editor"
+    },
+    {
+      "caller": ".github/workflows/build-seconv.yml:330",
+      "to": "GitHub",
+      "kind": "GitHub Action",
+      "what": "Create the release of SeConv"
+    },
+    {
+      "caller": ".github/workflows/build-ui.yml:407",
+      "to": "GitHub",
+      "kind": "http",
+      "what": "Download libmpv for the Windows package"
+    },
+    {
+      "caller": ".github/workflows/stale.yml:16",
+      "to": "GitHub",
+      "kind": "GitHub Action",
+      "what": "Mark and close stale issues"
+    },
+    {
+      "caller": ".github/workflows/deploy-docs.yml:36",
+      "to": "Github Pages",
+      "kind": "GitHub Action",
+      "what": "Publish the documentation site"
+    },
+    {
+      "caller": "docs/_layouts/default.html:22",
+      "to": "Google Fonts",
+      "kind": "http",
+      "what": "Load the fonts of the documentation site"
+    },
+    {
+      "caller": ".github/workflows/build-ui.yml:121",
+      "to": "Flathub",
+      "kind": "command",
+      "what": "Add the remote that holds the runtime of the x64 bundle"
+    },
+    {
+      "caller": ".github/workflows/build-ui.yml:249",
+      "to": "Flathub",
+      "kind": "command",
+      "what": "Add the remote that holds the runtime of the ARM64 bundle"
+    },
+    {
+      "caller": ".github/workflows/build-flatpak.yml:61",
+      "to": "GitHub Container Registry",
+      "kind": "container image",
+      "what": "Pull the image that builds the Flatpak"
+    },
+    {
+      "caller": ".github/workflows/build-ui.yml:152",
+      "to": "GitHub Container Registry",
+      "kind": "container image",
+      "what": "Pull the image that builds the Flatpak"
+    },
+    {
+      "caller": ".github/workflows/build-ui.yml:324",
+      "to": "GitHub Container Registry",
+      "kind": "container image",
+      "what": "Pull the image that builds the ARM64 Flatpak"
+    },
+    {
+      "caller": ".github/workflows/build-ui.yml:826",
+      "to": "Apple notary service",
+      "kind": "command",
+      "what": "Notarize the macOS disk image"
+    },
+    {
+      "caller": ".github/workflows/build-ui.yml:615",
+      "to": "OSXExperts",
+      "kind": "command",
+      "what": "Download ffmpeg for the macOS package"
+    },
+    {
+      "caller": "src/ui/Features/Ocr/Engines/CrispEmbedOcr.cs:158",
+      "to": "Crisp Embed OCR",
+      "kind": "http",
+      "what": "Wait until the local server is ready"
+    },
+    {
+      "caller": "src/libuilogic/AutoTranslate/LlamaCppTranslate.cs:110",
+      "to": "llama.cpp server",
+      "kind": "http",
+      "what": "Translate a block of subtitle text"
+    },
+    {
+      "caller": "src/ui/Features/Ocr/Engines/LlamaCppOcr.cs:69",
+      "to": "llama.cpp server",
+      "kind": "http",
+      "what": "Recognize the text of a subtitle image"
+    },
+    {
+      "caller": "src/seconv/Core/LlamaCppOcrEngine.cs:156",
+      "to": "llama.cpp server",
+      "kind": "http",
+      "what": "Recognize the text of a subtitle image in SeConv"
+    },
+    {
+      "caller": "src/ui/Logic/Download/SpellCheckDictionaryDownloadService.cs:25",
+      "to": "LibreOffice Extensions",
+      "kind": "http",
+      "what": "Download a spelling dictionary"
+    },
+    {
+      "caller": "src/ui/Logic/Download/SpellCheckDictionaryDownloadService.cs:25",
+      "to": "SourceForge",
+      "kind": "http",
+      "what": "Download a spelling dictionary"
+    },
+    {
+      "caller": "src/ui/Features/Video/BackgroundMusic/AceStepAudioCpp.cs:240",
+      "to": "ACE-Step engine",
+      "kind": "process",
+      "what": "Generate background music"
+    },
+    {
+      "caller": "src/ui/Features/Video/RemoveBurnedIn/BurnedInSubtitleRemover.cs:564",
+      "to": "Inpainting engine",
+      "kind": "process",
+      "what": "Fill the area of the burned-in subtitles"
+    },
+    {
+      "caller": "src/ui/Features/Video/TextToSpeech/VoiceManager/VoicePacks/build_mls_packs.py:27",
+      "to": "Hugging Face",
+      "kind": "http",
+      "what": "Read the rows of a speech dataset to build the voice packs"
+    },
+    {
+      "caller": "installer/flatpak/generate-nuget-sources.sh:190",
+      "to": "NuGet",
+      "kind": "http",
+      "what": "Download a package to compute its checksum for the Flatpak build"
+    },
+    {
+      "caller": ".github/workflows/build-ui.yml:409",
+      "to": "GitHub",
+      "kind": "http",
+      "what": "Download libmpv for the Windows ARM64 package"
+    },
+    {
+      "caller": ".github/workflows/build-ui.yml:492",
+      "to": "GitHub",
+      "kind": "http",
+      "what": "Download the Inno Setup compiler"
+    },
+    {
+      "caller": ".github/workflows/build-ui.yml:639",
+      "to": "GitHub",
+      "kind": "http",
+      "what": "Download IINA to take its libmpv for the macOS package"
+    },
+    {
+      "caller": ".github/workflows/build-ui.yml:668",
+      "to": "GitHub",
+      "kind": "http",
+      "what": "Download libvoikko for the macOS package"
+    },
+    {
+      "caller": ".github/workflows/build-ui.yml:677",
+      "to": "GitHub",
+      "kind": "http",
+      "what": "Download the Finnish dictionary of libvoikko"
+    },
+    {
+      "caller": "src/ui/Logic/Download/TtsDownloadService.cs:888",
+      "to": "OpenRouter",
+      "kind": "http",
+      "what": "Generate speech with OpenRouter"
+    }
+  ],
   "stores": {
     "Subtitle documents": {
       "kind": "local text and subtitle formats",
@@ -352,7 +2803,11 @@
       ],
       "writes": [
         "src/ui/Features/Main/MainViewModel.cs:30314",
-        "src/seconv/Core/AtomicFileWriter.cs:19"
+        "src/seconv/Core/AtomicFileWriter.cs:19",
+        "src/ui/Features/Main/MainViewModel.cs:30310",
+        "src/ui/Features/Main/MainViewModel.cs:30318",
+        "src/ui/Features/Main/MainViewModel.cs:30402",
+        "src/ui/Features/Tools/BatchConvert/BatchConverter.cs:805"
       ]
     },
     "Desktop preferences": {
@@ -363,6 +2818,181 @@
       ],
       "writes": [
         "src/ui/Logic/Config/Se.cs:806"
+      ]
+    },
+    "Subtitle backups": {
+      "kind": "local text files",
+      "declared_in": "src/ui/Logic/Config/Se.cs:209",
+      "reads": [
+        "src/ui/Logic/AutoBackupService.cs:176"
+      ],
+      "writes": [
+        "src/ui/Logic/AutoBackupService.cs:162"
+      ],
+      "holds": "AutoBackup of the data folder: timed copies of the open subtitle"
+    },
+    "Settings backups": {
+      "kind": "local JSON copies",
+      "declared_in": "src/ui/Logic/Config/Se.cs:215",
+      "reads": [
+        "src/ui/Logic/AutoBackupService.cs:311"
+      ],
+      "writes": [
+        "src/ui/Logic/AutoBackupService.cs:251"
+      ],
+      "holds": "AutoBackup/Settings: daily copies of Settings.json"
+    },
+    "Waveform peaks": {
+      "kind": "local binary cache",
+      "declared_in": "src/ui/Logic/Config/Se.cs:228",
+      "reads": [
+        "src/ui/Logic/Media/WaveToVisualizer2.cs:758"
+      ],
+      "writes": [
+        "src/ui/Logic/Media/WaveToVisualizer2.cs:907",
+        "src/ui/Logic/Media/WaveToVisualizer2.cs:936"
+      ],
+      "holds": "Waveforms: audio peaks of each opened video"
+    },
+    "Spectrograms": {
+      "kind": "local binary cache",
+      "declared_in": "src/ui/Logic/Config/Se.cs:229",
+      "reads": [
+        "src/ui/Logic/Media/WaveToVisualizer2.cs:566"
+      ],
+      "writes": [
+        "src/ui/Logic/Media/WaveToVisualizer2.cs:685"
+      ],
+      "holds": "Spectrograms: spectrogram data of each opened video"
+    },
+    "Shot changes": {
+      "kind": "local text files",
+      "declared_in": "src/ui/Logic/Config/Se.cs:230",
+      "reads": [
+        "src/ui/Logic/Media/ShotChangesHelper.cs:106"
+      ],
+      "writes": [
+        "src/ui/Logic/Media/ShotChangesHelper.cs:154"
+      ],
+      "holds": "ShotChanges: times of the shot changes of a video"
+    },
+    "Video time codes": {
+      "kind": "local text files",
+      "declared_in": "src/ui/Logic/Config/Se.cs:231",
+      "reads": [
+        "src/ui/Logic/Media/TimeCodesHelper.cs:41"
+      ],
+      "writes": [
+        "src/ui/Logic/Media/TimeCodesHelper.cs:64"
+      ],
+      "holds": "TimeCodes: frame times of a video"
+    },
+    "Chapters": {
+      "kind": "local Matroska XML",
+      "declared_in": "src/ui/Logic/Config/Se.cs:232",
+      "reads": [
+        "src/ui/Logic/Media/ChaptersHelper.cs:57"
+      ],
+      "writes": [
+        "src/ui/Logic/Media/ChaptersHelper.cs:74"
+      ],
+      "holds": "Chapters: chapters of a video"
+    },
+    "Dictionaries and word lists": {
+      "kind": "local Hunspell and XML files",
+      "declared_in": "src/ui/Logic/Config/Se.cs:201",
+      "reads": [
+        "src/ui/Logic/Dictionaries/UserWordsHelper.cs:163",
+        "src/ui/Logic/Dictionaries/SeNamesList.cs:226"
+      ],
+      "writes": [
+        "src/ui/Features/SpellCheck/GetDictionaries/GetDictionariesViewModel.cs:228",
+        "src/ui/Logic/Dictionaries/UserWordsHelper.cs:177",
+        "src/ui/Logic/Dictionaries/SeNamesList.cs:169",
+        "src/ui/Logic/Dictionaries/SeNamesList.cs:204"
+      ],
+      "holds": "Dictionaries: spelling dictionaries, user words, names and correction lists"
+    },
+    "OCR databases": {
+      "kind": "local compressed files",
+      "declared_in": "src/ui/Logic/Config/Se.cs:238",
+      "reads": [
+        "src/libuilogic/Ocr/NOcrDb.cs:173",
+        "src/libuilogic/Ocr/BinaryOcrDb.cs:90"
+      ],
+      "writes": [
+        "src/libuilogic/Ocr/NOcrDb.cs:130",
+        "src/libuilogic/Ocr/BinaryOcrDb.cs:44"
+      ],
+      "holds": "OCR: character shapes learned by nOCR and binary image compare"
+    },
+    "Bookmarks": {
+      "kind": "local JSON sidecar",
+      "declared_in": "src/libuilogic/Common/SubtitleMarksPersistence.cs:47",
+      "reads": [
+        "src/libuilogic/Common/SubtitleMarksPersistence.cs:154"
+      ],
+      "writes": [
+        "src/libuilogic/Common/SubtitleMarksPersistence.cs:67"
+      ],
+      "holds": "Bookmarks and marks of the lines, in a file beside the subtitle"
+    },
+    "Installed plugins": {
+      "kind": "local folders",
+      "declared_in": "src/ui/Logic/Config/Se.cs:233",
+      "reads": [
+        "src/ui/Logic/Plugins/PluginCatalog.cs:30"
+      ],
+      "writes": [
+        "src/ui/Logic/Plugins/PluginDownloadService.cs:60"
+      ],
+      "holds": "Plugins: one folder with a manifest for each plugin"
+    },
+    "Downloaded engines and models": {
+      "kind": "local programs and model files",
+      "declared_in": "src/ui/Logic/Config/Se.cs:221",
+      "reads": [
+        "src/ui/Features/Video/SpeechToText/SpeechToTextViewModel.cs:5074"
+      ],
+      "writes": [
+        "src/ui/Logic/Download/DownloadHelper.cs:18"
+      ],
+      "holds": "Folders of the data folder such as SpeechToText, TextToSpeech, CrispASR, llama.cpp, audio.cpp, ffmpeg and OCR"
+    },
+    "Logs": {
+      "kind": "local text files",
+      "declared_in": "src/ui/Logic/Config/Se.cs:1586",
+      "reads": [],
+      "writes": [
+        "src/ui/Logic/Config/Se.cs:1614",
+        "src/ui/Logic/Config/Se.cs:1652"
+      ],
+      "holds": "error-log.txt and tools-log.txt of the data folder"
+    },
+    "localStorage/se-ocr-html-theme": {
+      "node_type": "entità",
+      "kind": "Browser localStorage entry accessed under a literal key.",
+      "declared_in": [
+        "src/ui/Features/Ocr/OcrHtmlExporter.cs:314"
+      ],
+      "writes": [
+        "src/ui/Features/Ocr/OcrHtmlExporter.cs:314"
+      ],
+      "reads": [
+        "src/ui/Features/Ocr/OcrHtmlExporter.cs:333"
+      ]
+    },
+    "localStorage/se-ocr-html-shot": {
+      "node_type": "entità",
+      "kind": "Browser localStorage entry accessed under a literal key.",
+      "declared_in": [
+        "src/ui/Features/Ocr/OcrHtmlExporter.cs:326"
+      ],
+      "writes": [
+        "src/ui/Features/Ocr/OcrHtmlExporter.cs:326"
+      ],
+      "reads": [
+        "src/ui/Features/Ocr/OcrHtmlExporter.cs:334"
       ]
     }
   },
@@ -385,13 +3015,338 @@
     },
     {
       "name": "CI test grouping",
-      "at": ".github/workflows/tests.yml:37"
+      "at": ".github/workflows/tests.yml:38"
+    },
+    {
+      "name": "Default addresses and models of the translation engines",
+      "at": "src/libse/Settings/ToolsSettings.cs:143"
+    },
+    {
+      "name": "Data folder selection, portable or per user",
+      "at": "src/ui/Logic/Config/Se.cs:195"
+    },
+    {
+      "name": "HTTP proxy of every request",
+      "at": "src/libuilogic/Http/HttpClientFactoryWithProxy.cs:10"
+    },
+    {
+      "name": "Service registration of the editor",
+      "at": "src/ui/DependencyInjectionExtensions.cs:274"
+    },
+    {
+      "name": "Pinned hashes of the downloads",
+      "at": "src/ui/Logic/Download/DownloadHashManager.cs:524"
+    },
+    {
+      "name": "Zipped asset folders",
+      "at": "src/AssetZips.targets:26"
+    },
+    {
+      "name": "Windows shadow stack opt-out",
+      "at": "Directory.Build.props:10"
+    },
+    {
+      "name": "Switch that disables the HarfBuzz fix (SE_DISABLE_HARFBUZZ_FIX)",
+      "at": "src/libuilogic/HarfBuzzNativeFix.cs:38"
+    },
+    {
+      "name": "Switch that disables the fontconfig guard (SE_DISABLE_FONTCONFIG_GUARD)",
+      "at": "src/ui/Logic/FontconfigFamilyGuard.cs:70"
+    },
+    {
+      "name": "Flatpak manifest",
+      "at": "installer/flatpak/dk.nikse.subtitleedit.yaml:1"
+    },
+    {
+      "name": "Windows installer",
+      "at": "installer/WindowsInno/Subtitle_Edit_Installer.iss:34"
+    },
+    {
+      "name": "Test parallelism of xUnit",
+      "at": "tests/xunit.runner.json"
+    },
+    {
+      "name": "Documentation site",
+      "at": "docs/_config.yml:2"
+    },
+    {
+      "key": "APP_VER_FULL",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-ui.yml:392",
+        ".github/workflows/build-ui.yml:602",
+        ".github/workflows/build-ui.yml:874",
+        ".github/workflows/build-seconv.yml:80",
+        ".github/workflows/build-seconv.yml:156",
+        ".github/workflows/build-seconv.yml:230"
+      ],
+      "reads": [
+        ".github/workflows/build-ui.yml:708",
+        ".github/workflows/build-ui.yml:893",
+        ".github/workflows/build-ui.yml:908",
+        ".github/workflows/build-seconv.yml:168",
+        ".github/workflows/build-seconv.yml:178",
+        ".github/workflows/build-seconv.yml:244",
+        ".github/workflows/build-seconv.yml:253"
+      ]
+    },
+    {
+      "key": "APP_VER_DISPLAY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-ui.yml:391",
+        ".github/workflows/build-ui.yml:601",
+        ".github/workflows/build-ui.yml:873",
+        ".github/workflows/build-seconv.yml:79",
+        ".github/workflows/build-seconv.yml:155",
+        ".github/workflows/build-seconv.yml:229"
+      ],
+      "reads": [
+        ".github/workflows/build-ui.yml:710",
+        ".github/workflows/build-ui.yml:895",
+        ".github/workflows/build-ui.yml:910",
+        ".github/workflows/build-seconv.yml:170",
+        ".github/workflows/build-seconv.yml:180",
+        ".github/workflows/build-seconv.yml:246",
+        ".github/workflows/build-seconv.yml:255"
+      ]
+    },
+    {
+      "key": "PROJECTS",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/tests.yml:58"
+      ],
+      "reads": [
+        ".github/workflows/tests.yml:81",
+        ".github/workflows/tests.yml:98"
+      ]
+    },
+    {
+      "key": "FILTER",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/tests.yml:59"
+      ],
+      "reads": [
+        ".github/workflows/tests.yml:82",
+        ".github/workflows/tests.yml:99"
+      ]
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-seconv.yml:333",
+        ".github/workflows/build-ui.yml:996",
+        ".github/workflows/stale.yml:18"
+      ],
+      "reads": [
+        ".github/workflows/build-seconv.yml:333",
+        ".github/workflows/build-ui.yml:996",
+        ".github/workflows/stale.yml:18"
+      ]
+    },
+    {
+      "key": "MACOS_CERTIFICATE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-ui.yml:686"
+      ],
+      "reads": [
+        ".github/workflows/build-ui.yml:686",
+        ".github/workflows/build-ui.yml:688"
+      ]
+    },
+    {
+      "key": "MACOS_CERTIFICATE_PASSWORD",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-ui.yml:689"
+      ],
+      "reads": [
+        ".github/workflows/build-ui.yml:689",
+        ".github/workflows/build-ui.yml:691",
+        ".github/workflows/build-ui.yml:692",
+        ".github/workflows/build-ui.yml:693"
+      ]
+    },
+    {
+      "key": "MACOS_CERTIFICATE_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-ui.yml:768"
+      ],
+      "reads": [
+        ".github/workflows/build-ui.yml:768",
+        ".github/workflows/build-ui.yml:822"
+      ]
+    },
+    {
+      "key": "APPLE_ID_USER",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-ui.yml:686"
+      ],
+      "reads": [
+        ".github/workflows/build-ui.yml:686",
+        ".github/workflows/build-ui.yml:826"
+      ]
+    },
+    {
+      "key": "APPLE_APP_SPECIFIC_PASSWORD",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-ui.yml:826"
+      ],
+      "reads": [
+        ".github/workflows/build-ui.yml:826"
+      ]
+    },
+    {
+      "key": "APPLE_TEAM_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-ui.yml:826"
+      ],
+      "reads": [
+        ".github/workflows/build-ui.yml:826"
+      ]
+    },
+    {
+      "key": "SIGNING_AVAILABLE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-ui.yml:695",
+        ".github/workflows/build-ui.yml:698"
+      ],
+      "reads": [
+        ".github/workflows/build-ui.yml:767",
+        ".github/workflows/build-ui.yml:797",
+        ".github/workflows/build-ui.yml:820",
+        ".github/workflows/build-ui.yml:834"
+      ]
+    },
+    {
+      "key": "IINA_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-ui.yml:37"
+      ],
+      "reads": [
+        ".github/workflows/build-ui.yml:639"
+      ]
+    },
+    {
+      "key": "IINA_SHA256",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-ui.yml:38"
+      ],
+      "reads": [
+        ".github/workflows/build-ui.yml:640"
+      ]
+    },
+    {
+      "key": "DOTNET_RUNTIME_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-flatpak.yml:26"
+      ],
+      "reads": [
+        "installer/flatpak/generate-nuget-sources.sh:104",
+        "installer/flatpak/generate-nuget-sources.sh:106"
+      ]
+    },
+    {
+      "key": "RUNTIME",
+      "kind": "environment variable",
+      "declared_in": [
+        "installer/flatpak/dk.nikse.subtitleedit.yaml:444",
+        "installer/flatpak/dk.nikse.subtitleedit.yaml:447"
+      ],
+      "reads": [
+        "installer/flatpak/dk.nikse.subtitleedit.yaml:456",
+        "installer/flatpak/flathub/dk.nikse.subtitleedit.yaml:456"
+      ]
+    },
+    {
+      "key": "GITHUB_ENV",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-ui.yml:601"
+      ],
+      "reads": [
+        ".github/workflows/build-ui.yml:601",
+        ".github/workflows/build-ui.yml:602",
+        ".github/workflows/build-ui.yml:695",
+        ".github/workflows/build-ui.yml:698",
+        ".github/workflows/build-ui.yml:873",
+        ".github/workflows/build-ui.yml:874",
+        ".github/workflows/build-seconv.yml:155",
+        ".github/workflows/build-seconv.yml:156",
+        ".github/workflows/build-seconv.yml:229",
+        ".github/workflows/build-seconv.yml:230"
+      ]
+    },
+    {
+      "key": "GITHUB_OUTPUT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-ui.yml:961"
+      ],
+      "reads": [
+        ".github/workflows/build-ui.yml:961",
+        ".github/workflows/build-ui.yml:964",
+        ".github/workflows/build-ui.yml:990",
+        ".github/workflows/build-seconv.yml:294",
+        ".github/workflows/build-seconv.yml:297"
+      ]
+    },
+    {
+      "key": "FLATPAK_BUILDER_N_JOBS",
+      "kind": "environment variable",
+      "declared_in": [
+        "installer/flatpak/dk.nikse.subtitleedit.yaml:390"
+      ],
+      "reads": [
+        "installer/flatpak/dk.nikse.subtitleedit.yaml:390",
+        "installer/flatpak/flathub/dk.nikse.subtitleedit.yaml:390"
+      ]
     }
   ],
   "gaps": [
     {
-      "what": "No public application server routes in the local editing workflow",
-      "why": "The editor and converter read and write subtitle files locally. The source also provides separately configured integrations that this local workflow does not require."
+      "what": "No HTTP routes of its own",
+      "why": "No file of src opens an HTTP listener. The loopback servers for speech, OCR and translation are separate programs that the application downloads and starts, and they are listed in externals. The TcpListener uses only look for a free port (src/libuilogic/Common/LocalServerHelper.cs:73, src/ui/Features/Ocr/Engines/CrispEmbedOcr.cs:539)."
+    },
+    {
+      "what": "Downloads are represented by service, not call by call",
+      "why": "92 lines of src download a file through DownloadHelper and external_calls cites 50 of them. Several calls take the address as a parameter, so one line can reach GitHub, Hugging Face or another host by engine and platform."
+    },
+    {
+      "what": "Local programs are represented by purpose",
+      "why": "147 lines of src start a process, most of them ffmpeg, and external_calls cites 26 of them, one for each program and main purpose. Helpers of the operating system such as xclip, wl-copy, osascript, xdg-open and explorer are not listed. The audio.cpp run that cleans a voice sample (src/ui/Features/Video/TextToSpeech/CloneReferenceCleaning/SidonAudioCpp.cs:167) is not listed either."
+    },
+    {
+      "what": "Native libraries loaded in the process are not externals",
+      "why": "libmpv, libVLC, the shared FFmpeg libraries, libvoikko, PulseAudio, Apple Vision and the Windows API are reached with P/Invoke or an Objective-C bridge. They have no process or address of their own. The players are in the technologies of UI. Microsoft Word, the Windows registry, the clipboard and the video site chosen by the person are drawn only in system.json."
+    },
+    {
+      "what": "Web pages opened in the browser are not externals",
+      "why": "Help, licence, search and donation links only open an address in the browser of the user (src/ui/Logic/UiUtil.cs:3527)."
+    },
+    {
+      "what": "Files that belong to no build unit",
+      "why": "OcrFixItalicSpacingTests.cs and OcrFixSlashMisreadAsLTests.cs of the root are compiled by no project. tools/translation-postprocess holds Python scripts without a manifest, and LibUiLogic embeds their dictionaries (src/libuilogic/LibUiLogic.csproj:23). installer/Product.wxs has no active build step, because the WiX steps are commented out (.github/workflows/build-ui.yml:447)."
+    },
+    {
+      "what": "Whether AppVeyor still builds the project",
+      "why": "Only a comment names it (.github/workflows/tests.yml:7). No AppVeyor file is in the repository, so the service is not an external."
+    },
+    {
+      "what": "Screens are not listed as entry points",
+      "why": "The windows of the editor are opened by commands of the main window. The entry points keep the programs, the command line, the events, the timers, the scripts and the workflows."
     }
   ]
 }

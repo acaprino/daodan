@@ -28,6 +28,12 @@ The lexical search index `retrieval.sqlite` is not written by this step: the cal
 ([ADR](../../adr/2026-10-27-search-lexically-by-default-and-keep-embeddings-and-the-static-packet-optional.md)). A
 failed index leaves the snapshot usable: `mcp_service` emits `index_failed`.
 
+A line over 10,000 characters is indexed once, in the document of its file. The symbols on it keep their name, path
+and signature in the index, without that line as their text.
+
+**Example.** `web/vendor/chart.js` is a library squeezed into one line that holds 3,000 functions. Search for a word
+written inside it and you get the file. Search for the name of one of its functions and you get that function.
+
 ### Contract departures
 
 None: the step matches [`pipeline-contract.md`](../../specs/pipeline-contract.md#the-nine-steps).
@@ -79,6 +85,10 @@ None: the step matches [`pipeline-contract.md`](../../specs/pipeline-contract.md
      and say so in their notes.
    - SQL and PL/SQL: declared regex readers (`sql.py`, `plsql.py`). `sqlglot`, when installed, adds the tables and
      CTEs a SQL statement references.
+
+     **Example.** The shop declares a standalone procedure and a package procedure both named `post`.
+     SQL records the position of the standalone name. PL/SQL keeps the first procedure in the package
+     and lists the standalone one once, even if its `CREATE` spans two lines.
 7. **Status.** Each file entry ends as `parsed`, `file-level`, `parse-error` or `parse-skipped`.
 8. **Resolution.** `semantic_store._Resolver.reference` binds a reference when one declaration is in its lexical
    scope (reason `unique-lexical-binding`), through an import with one internal target (`direct-internal-import`), or
@@ -86,6 +96,10 @@ None: the step matches [`pipeline-contract.md`](../../specs/pipeline-contract.md
    project bases (`instance_method`), a Python module attribute (`module_attribute`), a C or C++ function with one
    external definition (`included_definition`). No rule infers a type; the rest stays unresolved with a reason
    ([ADR](../../adr/2026-12-11-resolve-references-lexically-only-when-unambiguous.md)).
+
+   **Example.** `api/orders.py` imports `save_order` and calls it. The import leads to one function, so this step
+   links the call. The next line calls `order.save()`. This step does not work out what `order` is, so it leaves that
+   call open, with the reason, and step 5 asks the type checker.
 
 ## Gaps
 
@@ -107,7 +121,15 @@ What a file's reading could not do is not a gap record: it is the entry's `statu
 | Parser exception, or bytes that are not UTF-8 | `parse-error` | `lexical` |
 | Python syntax error: the definitions closed before the error are kept as symbols, no semantic fact | `parse-error` | `lexical` |
 | Tree-sitter syntax error: every fact outside the `ERROR` nodes is kept, with the unread line ranges | `parse-error` | `partial` (`syntax-error`) |
-| Stylesheet with a line over `MAX_STYLESHEET_LINE` (10,000 characters): no rule symbols | `file-level` | |
+| Stylesheet with a line over `MAX_STYLESHEET_LINE` (10,000 characters): no rule symbols | `file-level` | `lexical` |
+
+**Example.** In `web/cart.ts` and in `api/cart.py` somebody left a line `total =` with nothing after the sign. From
+the TypeScript file Daodan keeps the functions above and below that line, and gives its number. From the Python file
+it keeps only functions that surely ended above it, and nothing below.
+
+**Example.** `web/catalog.ts` is a list of products, 2.5 MB of code. Daodan records the file and does not parse it, so
+its status is `parse-skipped`. You see a file with no functions, which does not mean that it has none. In the same
+way, a stylesheet squeezed into one very long line shows no rules.
 
 A reference with no lexical caller never proves dead code: Steps 5 and 7 supply compiler and runtime evidence.
 

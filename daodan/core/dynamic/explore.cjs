@@ -54,7 +54,29 @@ const zapGet = address => new Promise((resolve, reject) => {
   }).on('error', reject);
 });
 
-const LIMITS = { pages: 25, presses: 300, seconds: 900, settle: 400, click: 3000, render: 3000, depth: 3, workers: 4, revealed: 30, revealedPresses: 100 };
+// The user and the password the person gave for the app's login (`start_dialogue.py`), taken out of the environment before the app
+// starts. What the run brings back is masked by its launcher. The rules of the pair, in `explorePages`:
+// - Where it is typed: in a login, before a session exists, by the control that sends the form, and no more once a press with it asked
+//   the server something. A login is a form that asks for one password and sets none, on the app's origin, on a page that other pages
+//   are sent to, or with the tokens of a sign-in (`login_wall.marked`); with neither, the first one met, once every page was seen as a
+//   visitor. Every other form gets the values of `VALUES`.
+// - What the press gave: its requests are waited for (`pending`), then a page that had been sent to the login, else the login's own
+//   address, is opened with the cookies and the `localStorage` the press left (`opens`). Only that page says whether the pair got in:
+//   an arrival without a login is also what a refusal in words looks like, and one with a password field what a first page inside can.
+// - The session: the later visits start from that state; one that ends at the login again (a «Log out» was pressed) has the same
+//   press made once more (`renew`), `LIMITS.signIns` times a run.
+// Declared limits: a form with no submit button gives the pair to its first button that asks the server something; a login no page is
+// sent to, which shows its form to who is inside too, is not known to be passed (what follows it is explored, the gap stays and says
+// `unverified`, and a session that ends is not had again); a session kept only in `sessionStorage`, in IndexedDB or in memory ends
+// with its page, and from here looks like a refused pair; the login that a press shows, in a page that shows none when it loads, is not
+// known again after a «Log out».
+const LOGIN = process.env.DAODAN_LOGIN_PASSWORD ? { user: process.env.DAODAN_LOGIN_USER || '', password: process.env.DAODAN_LOGIN_PASSWORD } : null;
+delete process.env.DAODAN_LOGIN_USER;
+delete process.env.DAODAN_LOGIN_PASSWORD;
+
+const LIMITS = { pages: 25, presses: 300, seconds: 900, settle: 400, click: 3000, login: 30000, signIns: 3, proofs: 3, render: 3000, depth: 3, workers: 4,
+  revealed: 30, revealedPresses: 100 };
+const SCRIPTED = ['fetch', 'xhr', 'ping']; // the requests a script makes
 const PRESS = new Set(['button', 'link', 'tab', 'menuitem', 'menuitemcheckbox', 'menuitemradio', 'switch', 'checkbox', 'radio']);
 const VALUE = new Set(['textbox', 'combobox', 'searchbox', 'spinbutton', 'slider']); // they ask for a value: not pressed
 const LIBRARY = /\/node_modules\/|\/@vite\/|\/@react-refresh|\/@id\//; // a dependency's or the dev server's own script
@@ -68,6 +90,9 @@ const DECLARED = ['a control a press reveals is read after the press and pressed
   'and its failed requests: Chromium can fetch without such an event (a worker updating its own script) and a cache hit ' +
   'inside a worker counts as network, so the counts never establish that every exchange was seen'];
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+// A text of the app or of Playwright is written whole: the host shortens it after its mask (`app._exploration`), and a value cut here
+// would no longer be the one the mask looks for. `FAR` only bounds the file: it is above any message.
+const FAR = 20000;
 
 // Where an app's pages are: its HTTP origin; a window that shows a file, or a scheme of the app's own, has none (`null`): the scheme
 // and the host.
@@ -152,31 +177,87 @@ function align(a, b) {
 const VALUES = { email: 'test@example.com', password: 'Test-password-1', url: 'https://example.com/', tel: '0123456789', search: 'test',
   date: '2000-01-01', time: '12:00', 'datetime-local': '2000-01-01T12:00', month: '2000-01', week: '2000-W01' };
 
-async function fillForm(page, locator) {
-  const fields = await locator.evaluate(button => {
-    if (!button.form) return [];
+// The person's values by the number of the field that takes each, whole or not at all, for a form that asks for one password and sets
+// none: the password, and the user in the field the page marks (`autocomplete`), else in the only one of text. A form with no field of
+// text is a login of a password alone; one whose fields of text do not say which is the user's gets nothing of the pair.
+function credentials(fields) {
+  const passwords = fields.filter(field => field.type === 'password');
+  if (passwords.length !== 1 || passwords[0].tokens.includes('new-password')) return new Map();
+  const texts = fields.filter(field => ['text', 'email', 'tel'].includes(field.type));
+  const user = texts.find(field => field.tokens.includes('username')) || (texts.length === 1 ? texts[0] : null);
+  if (texts.length && !(user && LOGIN.user)) return new Map();
+  return new Map([[passwords[0].i, LOGIN.password], ...(user ? [[user.i, LOGIN.user]] : [])]);
+}
+
+// The form a press of `locator` sends, read in the button's own frame: the fields of its `form`; with none, the fields that have none
+// either in the nearest element around the button that holds a visible password field (a login that a script sends). `sends`: the
+// control is the one that sends the form, its default button (HTML, «implicit submission»: the first submit button of the form) or,
+// where the form has none, any. `own`: the frame is a page of the app.
+async function formOf(page, locator, origin) {
+  // WebKit's window (`webkit.cjs`) has one document and no element handles
+  const frame = locator.elementHandle && await (await locator.elementHandle({ timeout: LIMITS.click })).ownerFrame() || page;
+  const read = await locator.evaluate(button => {
     const skipped = ['hidden', 'submit', 'button', 'reset', 'image', 'file', 'color'];
-    return [...button.form.elements].filter(f => ['INPUT', 'TEXTAREA', 'SELECT'].includes(f.tagName) && !f.disabled && f !== button && !skipped.includes(f.type))
-      .map((f, i) => { f.setAttribute('data-daodan-field', String(i));
-        const label = f.getAttribute('aria-label') || (f.labels && f.labels[0] && f.labels[0].textContent.trim()) || f.name || f.id || '';
-        return { i, type: f.type, name: label, min: f.min, options: f.tagName === 'SELECT' ? [...f.options].map(o => o.value) : [] }; });
+    const visible = f => (f.checkVisibility
+      ? f.checkVisibility({ visibilityProperty: true, opacityProperty: true })
+      : (f.offsetWidth > 0 || f.offsetHeight > 0));
+    let around = button.form ? null : button.parentElement;
+    while (around && ![...around.querySelectorAll('input[type=password]')].some(visible)) around = around.parentElement;
+    const own = button.form ? [...button.form.elements] : around ? [...around.querySelectorAll('input, textarea, select')].filter(f => !f.form) : [];
+    const submits = button.form ? [...button.ownerDocument.querySelectorAll('button, input')]
+      .filter(f => f.form === button.form && ['submit', 'image'].includes(f.type)) : [];
+    for (const marked of button.ownerDocument.querySelectorAll('[data-daodan-field]')) marked.removeAttribute('data-daodan-field'); // an earlier press's
+    return { sends: submits.length ? submits[0] === button : true,
+      fields: own.filter(f => ['INPUT', 'TEXTAREA', 'SELECT'].includes(f.tagName) && !f.disabled && f !== button && !skipped.includes(f.type) && visible(f))
+        .map((f, i) => { f.setAttribute('data-daodan-field', String(i));
+          const label = f.getAttribute('aria-label') || (f.labels && f.labels[0] && f.labels[0].textContent.trim()) || f.name || f.id || '';
+          return { i, type: f.type, name: label, tokens: (f.getAttribute('autocomplete') || '').toLowerCase().split(/\s+/), min: f.min, options: f.tagName === 'SELECT' ? [...f.options].map(o => o.value) : [] }; }) };
   });
+  return { ...read, frame, own: !!where(frame.url(), origin) };
+}
+
+// Fills the form `formOf` read, with `given` (the person's values, by field) where it has them and a value of `VALUES` elsewhere.
+// `typed`: every value of `given` was written.
+async function fillForm({ frame, fields }, locator, given = new Map()) {
   const filled = [];
   for (const field of fields) {
-    const target = page.locator(`[data-daodan-field="${field.i}"]`);
+    const target = frame.locator(`[data-daodan-field="${field.i}"]`);
     try {
       if (field.type === 'checkbox' || field.type === 'radio') await target.check({ timeout: LIMITS.click });
       else if (field.type.startsWith('select')) await target.selectOption(field.options.find(value => value) || { index: 0 }, { timeout: LIMITS.click });
-      else await target.fill(field.type === 'number' || field.type === 'range' ? (field.min || '1') : (VALUES[field.type] || 'test'), { timeout: LIMITS.click });
+      else await target.fill(field.type === 'number' || field.type === 'range' ? (field.min || '1') : (given.get(field.i) ?? VALUES[field.type] ?? 'test'), { timeout: LIMITS.click });
       filled.push({ type: field.type, name: field.name });
-    } catch (error) { filled.push({ type: field.type, name: field.name, error: hide(String(error.message).split('\n')[0]).slice(0, 160) }); }
+    } catch (error) { filled.push({ type: field.type, name: field.name, error: hide(String(error.message).split('\n')[0]).slice(0, FAR) }); }
   }
   const { submit, invalid } = await locator.evaluate(button => ({
     submit: !!button.form && ['submit', 'image'].includes(button.type),
     invalid: button.form ? [...button.form.elements].filter(f => f.willValidate && !f.checkValidity())
       .map(f => ({ name: f.getAttribute('aria-label') || (f.labels && f.labels[0] && f.labels[0].textContent.trim()) || f.name || f.id || '', message: f.validationMessage })) : [],
   }));
-  return { filled, invalid, passwordSubmit: submit && !invalid.length && filled.some(f => f.type === 'password' && !f.error) };
+  return { filled, invalid, typed: given.size > 0 && [...given.keys()].every(i => !filled[fields.findIndex(field => field.i === i)].error),
+    passwordSubmit: submit && !invalid.length && filled.some(f => f.type === 'password' && !f.error) };
+}
+
+// The requests a page starts from now on: `settled(ms)` waits, `ms` at most, until each has an answer or has failed and a settle passed
+// with no other. `networkidle` cannot say it: it is already true when a script sends its request after the press.
+// `sent` says whether one was a page's or a script's, in whatever frame: an icon a press draws sends nothing of the form.
+function pending(page) {
+  const open = new Set();
+  let sent = false;
+  const asked = request => { open.add(request); sent ||= request.isNavigationRequest() || SCRIPTED.includes(request.resourceType()); };
+  const answered = response => open.delete(response.request()), failed = request => open.delete(request);
+  page.on('request', asked); page.on('response', answered); page.on('requestfailed', failed);
+  return {
+    sent: () => sent,
+    async settled(ms) {
+      for (const until = Date.now() + ms; Date.now() < until;) {
+        if (open.size) { await sleep(100); continue; }
+        await sleep(LIMITS.settle);
+        if (!open.size) return;
+      }
+    },
+    stop() { page.off('request', asked); page.off('response', answered); page.off('requestfailed', failed); },
+  };
 }
 
 // Reading the current tab retains even in-memory state. Reopening its URL can lose it or repeat a server action.
@@ -225,7 +306,9 @@ function scriptReader(api, origin) {
       const file = origin === 'file://' && ownScript(url, origin);
       try {
         text = await get(url);
-        const comment = /\/\/# sourceMappingURL=(\S+)\s*$/m.exec(text);
+        // Source Map v3: when multiple comments exist in a bundle, the last directive governs the file.
+        const comments = [...text.matchAll(/\/\/# sourceMappingURL=(\S+)\s*$/gm)];
+        const comment = comments.length ? comments[comments.length - 1] : null;
         if (comment) {
           const inline = /^data:application\/json[^,]*;base64,(.+)$/.exec(comment[1]);
           const payload = inline ? Buffer.from(inline[1], 'base64').toString('utf8')
@@ -268,14 +351,25 @@ async function ran(cdp, read, origin, unmapped) {
   return found;
 }
 
+// A new profile fetches the spelling dictionary of its language (with the spell checker off too) from a Google CDN, at a host of
+// another name each time, which nobody could answer for once: the run's gateway would hold each for the person. Chromium's own
+// resolver rule (`--host-resolver-rules`, a hostname mapped to a NOTFOUND error) gives those names no address: the fetch goes
+// nowhere, and asks nothing. Everything else resolves as the container does. shortcut: not measured on a real Electron, the old
+// `--proxy-bypass-list` was; measure it at the next corpus run that has an Electron app.
+const UNRESOLVED_GVT1 = '--host-resolver-rules=MAP *.gvt1.com ~NOTFOUND';
+
 // A pilot opens the app's page for one visit, with nothing of the visits before: `visit()` gives `{page, context, close}`; `first` is
-// the page a visit meets by itself (None for a browser, which is sent to a URL). The browser's is a context of its own.
+// the page a visit meets by itself (None for a browser, which is sent to a URL). The browser's is a context of its own, which starts
+// from `session`, the cookies and the local storage left by the person's login, once there is one, and answers an HTTP login of the
+// app's origin. `keeps`: the pilot takes a session. A token kept only in `sessionStorage`, in IndexedDB or in memory is lost with its page.
 async function browserPilot() {
-  const browser = await chromium.launch({ headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage'],
+  const browser = await chromium.launch({ headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage', UNRESOLVED_GVT1],
     ...(ZAP ? { proxy: { server: ZAP.server, bypass: ZAP.bypass } } : {}) });
   return { first: null, close: () => browser.close(), left: () => [],
-    visit: async () => {
-      const context = await browser.newContext();
+    keeps: true,
+    visit: async (origin, session) => {
+      const context = await browser.newContext({ ...(session ? { storageState: session } : {}),
+        ...(LOGIN && web(origin) ? { httpCredentials: { username: LOGIN.user, password: LOGIN.password, origin } } : {}) });
       return { context, page: await context.newPage(), close: () => context.close(), counted: true };
     } };
 }
@@ -283,24 +377,30 @@ async function browserPilot() {
 // Electron's: the project's own binary (its `electron` package's path) on the app's folder, with a profile of its own, so that an app
 // that allows one instance is not refused the next. A window that does not close in 5 s (a native dialog holds it) is killed.
 async function electronPilot(dir, seconds) {
-  const executablePath = require(require.resolve('electron', { paths: [dir] })), launched = [];
-  // A new profile fetches the spelling dictionary of its language (with the spell checker off too) from a Google CDN, at a host of
-  // another name each time, which nobody could answer for once. Electron's own switches keep it off the run's proxy, the only way out:
-  // it goes nowhere, and asks nothing. Everything else goes through the proxy, as the environment says.
-  const proxied = process.env.HTTPS_PROXY ? [`--proxy-server=${process.env.HTTPS_PROXY}`, '--proxy-bypass-list=*.gvt1.com'] : [];
+  const executablePath = require(require.resolve('electron', { paths: [dir] })), launched = [], activeVisits = new Set();
   const visit = async () => {
     const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'daodan-electron-'));
     const electron = await _electron.launch({ executablePath, cwd: dir, timeout: seconds * 1000,
-      args: ['--no-sandbox', '--disable-dev-shm-usage', `--user-data-dir=${profile}`, ...proxied, dir] });
+      args: ['--no-sandbox', '--disable-dev-shm-usage', `--user-data-dir=${profile}`, UNRESOLVED_GVT1, dir] });
     const child = electron.process();
     let said = '';
     for (const stream of [child.stdout, child.stderr]) if (stream) stream.on('data', chunk => { said = (said + chunk).slice(-4000); });
     launched.push(child);
+    let closed = false;
     const close = async () => {
+      if (closed) return;
+      closed = true;
+      activeVisits.delete(close);
       await Promise.race([electron.close().catch(() => {}), sleep(5000)]);
-      try { child.kill('SIGKILL'); } catch (error) { /* it is gone */ }
+      if (child.exitCode === null && child.signalCode === null) {
+        try { process.kill(-child.pid, 'SIGKILL'); } catch (error) {
+          try { child.kill('SIGKILL'); } catch (inner) { /* it is gone */ }
+        }
+        await Promise.race([new Promise(resolve => child.once('exit', resolve)), sleep(1000)]);
+      }
       fs.rmSync(profile, { recursive: true, force: true, maxRetries: 3 });
     };
+    activeVisits.add(close);
     try {
       const page = await electron.firstWindow({ timeout: seconds * 1000 });
       await page.waitForLoadState('load', { timeout: 15000 });
@@ -310,7 +410,8 @@ async function electronPilot(dir, seconds) {
   const one = await visit(); // what it opens by itself, and whether it opens at all
   const first = one.page.url();
   await one.close();
-  return { first, visit, close: async () => {},
+  return { first, visit,
+    close: async () => { await Promise.all([...activeVisits].map(fn => fn().catch(() => {}))); },
     left: () => launched.filter(child => child.exitCode === null && child.signalCode === null).map(child => `electron ${child.pid}`) };
 }
 
@@ -321,12 +422,29 @@ async function electronPilot(dir, seconds) {
 // own variables).
 async function tauriPilot(dir, seconds, command) {
   const { windowOf, listed } = require('./webkit.cjs');
-  const launched = [], until = Date.now() + seconds * 1000;
-  const free = () => new Promise(resolve => { const server = net.createServer(); server.listen(0, '127.0.0.1', () => { const { port } = server.address(); server.close(() => resolve(port)); }); });
+  const launched = [], activeVisits = new Set(), reserved = new Set(), until = Date.now() + seconds * 1000;
+  let portLock = Promise.resolve();
+  const free = () => {
+    const task = portLock.then(async () => {
+      for (let attempt = 0; attempt < 32; attempt += 1) {
+        const chosen = await new Promise(resolve => {
+          const server = net.createServer();
+          server.listen(0, '127.0.0.1', () => { const { port } = server.address(); server.close(() => resolve(port)); });
+        });
+        if (!reserved.has(chosen)) { reserved.add(chosen); return chosen; }
+      }
+      throw new Error('could not reserve an unused WebKit inspector port');
+    });
+    portLock = task.catch(() => {});
+    return task;
+  };
   const inspector = port => ({ WEBKIT_INSPECTOR_HTTP_SERVER: `127.0.0.1:${port}` });
   const port = await free(), served = app.startApp(dir, command, { ...inspector(port), CARGO_PROFILE_DEV_DEBUG: '0', CARGO_INCREMENTAL: '0',
     CARGO_TERM_PROGRESS_WHEN: 'never' });
-  const stop = async () => { if (!served.stopped) served.stopped = await app.stopApp(served, null); };
+  const stop = async () => {
+    await Promise.all([...activeVisits].map(fn => fn().catch(() => {})));
+    if (!served.stopped) served.stopped = await app.stopApp(served, null);
+  };
   try {
     while (!await listed(port)) {
       if (served.ended) throw new Error('it ended before a window opened');
@@ -348,10 +466,19 @@ async function tauriPilot(dir, seconds, command) {
       for (const stream of [child.stdout, child.stderr]) stream.on('data', chunk => { said = (said + chunk).slice(-4000); });
       child.on('error', error => { said += error.message; });
       launched.push(child);
+      let ended = false;
       const end = async () => {
-        try { process.kill(-child.pid, 'SIGKILL'); } catch (error) { /* it is gone */ }
+        if (ended) return;
+        ended = true;
+        activeVisits.delete(end);
+        if (child.exitCode === null && child.signalCode === null) {
+          try { process.kill(-child.pid, 'SIGKILL'); } catch (error) { /* it is gone */ }
+          await Promise.race([new Promise(resolve => child.once('exit', resolve)), sleep(1000)]);
+        }
+        reserved.delete(own);
         fs.rmSync(profile, { recursive: true, force: true, maxRetries: 3 });
       };
+      activeVisits.add(end);
       try {
         const { page, context, close } = await windowOf(own, 30);
         return { page, context, close: async () => { close(); await end(); } };
@@ -376,6 +503,8 @@ const reported = (address, base) => {
   } catch { return null; }
 };
 
+const web = address => { try { return ['http:', 'https:'].includes(new URL(address).protocol); } catch { return false; } };
+
 // What one visit's browser context exchanged with the app's origin, from the context's own events (its pages, popups
 // and the service workers Playwright reports) and Chromium's cache events for its page (`Network.requestServedFromCache`,
 // `fromDiskCache`): responses by source, failed requests by Chromium's error, requests to another origin. It adds no
@@ -383,7 +512,6 @@ const reported = (address, base) => {
 // A pilot whose context has no events (Tauri's WebKit window) says `counted: false` by leaving it out: no counts.
 async function exchangesOf(context, cdp, origin) {
   const counts = { network: 0, worker: 0, failed: {}, other_origin: 0 }, own = new Map(), cached = new Set(), rows = [];
-  const web = address => { try { return ['http:', 'https:'].includes(new URL(address).protocol); } catch { return false; } };
   context.on('request', request => { if (web(request.url()) && !ownScript(request.url(), origin)) counts.other_origin += 1; });
   context.on('response', response => {
     if (!ownScript(response.url(), origin)) return;
@@ -475,7 +603,8 @@ async function explore(ready, out, name, seeds, pilot, running) {
   try {
     if (recorder) await recorder.mark(); // clear startup sites and verify the recorder responds
     pilot = pilot || await browserPilot();
-    api = await apiRequest.newContext();
+    // the scripts and source maps of an app behind an HTTP login are read with the pair the browser answers it with, on its origin alone
+    api = await apiRequest.newContext(LOGIN && web(origin) ? { httpCredentials: { username: LOGIN.user, password: LOGIN.password, origin } } : {});
     await explorePages({ out, name, seeds, pilot, recorder, api, origin, started });
   } finally {
     try { await api?.dispose(); } finally {
@@ -484,24 +613,211 @@ async function explore(ready, out, name, seeds, pilot, running) {
   }
 }
 
+function cookieNameOf(rawHeader) {
+  const first = String(rawHeader || '').split(';', 1)[0];
+  const eq = first.indexOf('=');
+  if (eq <= 0) return '';
+  const name = first.slice(0, eq).trim();
+  return name.length > 0 && name.length <= 128
+    && /^[\x21\x23-\x27\x2a\x2b\x2d\x2e\x30-\x39\x41-\x5a\x5e-\x7a\x7c\x7e]+$/.test(name)
+    ? name : '';
+}
+
+function installStorageProbe() {
+  const sym = Symbol.for('daodan.store_keys');
+  if (window[sym]) return;
+  const seen = new Set(), items = [];
+  const push = (store, link, rawKey) => {
+    if (items.length >= 64 || typeof rawKey !== 'string') return;
+    const key = rawKey.trim();
+    if (!key || key.length > 128) return;
+    const tag = `${store}\0${link}\0${key}`;
+    if (seen.has(tag)) return;
+    seen.add(tag);
+    items.push({ store, link, key });
+  };
+  const storeOf = target => {
+    try {
+      if (target === window.localStorage) return 'localStorage';
+      if (target === window.sessionStorage) return 'sessionStorage';
+    } catch {}
+    return null;
+  };
+  if (typeof Storage === 'function' && Storage.prototype) {
+    const origGet = Storage.prototype.getItem;
+    const origSet = Storage.prototype.setItem;
+    const origRemove = Storage.prototype.removeItem;
+    if (typeof origGet === 'function') {
+      Storage.prototype.getItem = function (key) {
+        const st = storeOf(this);
+        if (st && arguments.length > 0) push(st, 'legge', String(key));
+        return origGet.apply(this, arguments);
+      };
+    }
+    if (typeof origSet === 'function') {
+      Storage.prototype.setItem = function (key) {
+        const st = storeOf(this);
+        if (st && arguments.length > 0) push(st, 'scrive', String(key));
+        return origSet.apply(this, arguments);
+      };
+    }
+    if (typeof origRemove === 'function') {
+      Storage.prototype.removeItem = function (key) {
+        const st = storeOf(this);
+        if (st && arguments.length > 0) push(st, 'scrive', String(key));
+        return origRemove.apply(this, arguments);
+      };
+    }
+  }
+  if (typeof Document === 'function' && Document.prototype) {
+    const desc = Object.getOwnPropertyDescriptor(Document.prototype, 'cookie');
+    if (desc && typeof desc.set === 'function') {
+      Object.defineProperty(Document.prototype, 'cookie', {
+        ...desc,
+        set(val) {
+          const head = String(val ?? '').split(';', 1)[0];
+          const eq = head.indexOf('=');
+          if (eq > 0) push('cookies', 'scrive', head.slice(0, eq));
+          return desc.set.call(this, val);
+        },
+      });
+    }
+  }
+  if (typeof CookieStore === 'function' && CookieStore.prototype) {
+    const keyFromArg = arg => (typeof arg === 'string' ? arg : arg && typeof arg.name === 'string' ? arg.name : '');
+    for (const [method, link] of [['get', 'legge'], ['set', 'scrive'], ['delete', 'scrive']]) {
+      const orig = CookieStore.prototype[method];
+      if (typeof orig === 'function') {
+        CookieStore.prototype[method] = function (first) {
+          const name = keyFromArg(first);
+          if (name) push('cookies', link, name);
+          return orig.apply(this, arguments);
+        };
+      }
+    }
+  }
+  Object.defineProperty(window, sym, {
+    value: () => { seen.clear(); return items.splice(0); },
+    configurable: false,
+    enumerable: false,
+  });
+}
+
+const VALID_CLIENT_STORES = new Set(['localStorage', 'sessionStorage', 'cookies']);
+const VALID_STORE_LINKS = new Set(['scrive', 'legge']);
+async function drainStorageKeys(page, origin) {
+  if (!page || typeof page.evaluate !== 'function' || !ownScript(page.url(), origin)) return [];
+  const raw = await page.evaluate(() => window[Symbol.for('daodan.store_keys')]?.() || []).catch(() => []);
+  if (!Array.isArray(raw)) return [];
+  const clean = [], seen = new Set();
+  for (const item of raw) {
+    if (!item || typeof item !== 'object') continue;
+    const { store, link, key } = item;
+    if (!VALID_CLIENT_STORES.has(store) || !VALID_STORE_LINKS.has(link) || typeof key !== 'string') continue;
+    const trimmed = key.trim();
+    if (!trimmed || trimmed.length > 128) continue;
+    const tag = `${store}\0${link}\0${trimmed}`;
+    if (seen.has(tag)) continue;
+    seen.add(tag);
+    clean.push({ store, link, key: trimmed });
+  }
+  return clean;
+}
+
+// One sequence per exploration. A new page owns its listeners, so a late event from a closed
+// page cannot enter another visit. Only one press runs at a time in each page.
+function pressJournal(origin) {
+  const run = crypto.randomUUID();
+  let pressNumber = 0;
+  return (page, wall) => {
+    let requests = null, omitted = 0, pendingHeaders = [];
+    // Browser request identity survives concurrent requests to the same URL. Only the active press owns a map.
+    page.on('request', request => {
+      if (!requests) return;
+      // Native form submissions are document navigations. Follow only the app's main document.
+      if (!SCRIPTED.includes(request.resourceType())
+          && !(wall.mainDocument(request) && web(request.url()) && ownScript(request.url(), origin))) return;
+      const url = reported(request.url());
+      if (!url) return;
+      if (requests.size >= 10) { omitted += 1; return; }
+      const parsed = new URL(url);
+      requests.set(request, { method: request.method(), url, status: 'unanswered',
+        path: ['http:', 'https:'].includes(parsed.protocol) ? parsed.pathname : url });
+    });
+    page.on('response', response => {
+      const row = requests?.get(response.request());
+      if (!row) return;
+      row.status = response.status();
+      if (ownScript(response.url(), origin)) {
+        const collectCookies = values => {
+          const names = [...new Set(values.flatMap(v => String(v).split('\n')).map(cookieNameOf).filter(Boolean))];
+          if (names.length) row.cookies_set = names;
+        };
+        if (typeof response.headerValues === 'function') {
+          pendingHeaders.push(
+            response.headerValues('set-cookie').then(collectCookies, () => {
+              const rawSetCookie = (typeof response.headers === 'function' ? response.headers() : {})['set-cookie'];
+              if (rawSetCookie) collectCookies([rawSetCookie]);
+            }),
+          );
+        } else {
+          const rawSetCookie = (typeof response.headers === 'function' ? response.headers() : {})['set-cookie'];
+          if (rawSetCookie) collectCookies([rawSetCookie]);
+        }
+      }
+    });
+    page.on('requestfailed', request => {
+      const row = requests?.get(request);
+      if (row) row.failed = true;
+    });
+
+    return async (recorder, entry, dispatch, gaps) => {
+      try {
+        const result = await app.interval(recorder, () => {
+          requests = new Map();
+          omitted = 0;
+          pendingHeaders = [];
+          entry.run_id = run;
+          entry.press_id = ++pressNumber;
+          return dispatch();
+        }, entry, gaps);
+        if (pendingHeaders.length) await Promise.allSettled(pendingHeaders);
+        if (result.hit) {
+          entry.requests = [...requests.values()];
+          if (omitted) entry.requests_omitted = omitted;
+        }
+        return result;
+      } finally { requests = null; pendingHeaders = []; }
+    };
+  };
+}
+
 async function explorePages({ out, name, seeds, pilot, recorder, api, origin, started }) {
+  const watch = pressJournal(origin);
   const hit = new Set(), cut = [], visits = { opened: 0, closed: 0 };
   const read = scriptReader(api, origin), unmapped = new Set();
   // A tab is one browser context of its own with its CDP session and what the page did: a press runs in one, from a first visit. The
   // presses of a page are independent, so `LIMITS.workers` tabs take them from the worklist at once.
-  const makeTab = () => {
-    const tab = { state: { requests: [], dialogs: [], popups: [], errors: [], frame: null }, session: null, page: null, cdp: null, wall: null,
-      exchanges: null };
+  // `given`: the state its visits start from, where it is not the session's (null: a first visit's).
+  const makeTab = given => {
+    const tab = { state: { dialogs: [], popups: [], errors: [], frame: null }, session: null, page: null, cdp: null, wall: null,
+      exchanges: null, from: null };
     // what this visit exchanged so far (`exchangesOf`), on the record or the control it is the visit of
     tab.count = into => { if (tab.exchanges) into.exchanges = tab.exchanges(); };
     const { state } = tab;
     tab.open = async () => { // a clean context: what a first visit meets
       await tab.close();
       Object.assign(tab, { page: null, cdp: null, wall: null, exchanges: null }); // a visit that does not open leaves nothing to read
-      const { context, page, counted } = tab.session = await pilot.visit();
+      tab.from = given === undefined ? session : given;
+      const { context, page, counted } = tab.session = await pilot.visit(origin, tab.from);
       visits.opened += 1;
       tab.page = page;
+      if (typeof page.addInitScript === 'function') await page.addInitScript(installStorageProbe).catch(() => {});
       tab.wall = loginWall.observe(page, origin);
+      tab.frames = 0; // the socket frames with the password: a login can go through one, and a page's own heartbeat is none
+      if (LOGIN) page.on('websocket', socket => socket.on('framesent', ({ payload }) => {
+        if ([LOGIN.password, JSON.stringify(LOGIN.password).slice(1, -1)].some(value => String(payload).includes(value))) tab.frames += 1;
+      }));
       const cdp = tab.cdp = await context.newCDPSession(page);
       const scripts = new Map(); // a call frame's `url` is empty in recent Chromium: its script's url comes from `scriptParsed`
       cdp.on('Debugger.scriptParsed', event => scripts.set(event.scriptId, event.url)); // before `enable`, which says those already there
@@ -516,23 +832,19 @@ async function explorePages({ out, name, seeds, pilot, recorder, api, origin, st
       await cdp.send('Debugger.setBlackboxPatterns', { patterns: [LIBRARY.source] });
       // a context sees its popups' requests too; Tauri's window has no context events, and no popup
       (counted ? context : page).on('request', request => sent(request.url()));
-      page.on('request', request => {
-        if (!['fetch', 'xhr'].includes(request.resourceType())) return;
-        const url = reported(request.url());
-        if (!url) return;
-        const parsed = new URL(url);
-        state.requests.push({ method: request.method(), url, path: ['http:', 'https:'].includes(parsed.protocol) ? parsed.pathname : url });
-      });
+      tab.press = watch(page, tab.wall);
       page.on('dialog', dialog => { state.dialogs.push(dialog.type()); dialog.dismiss().catch(() => {}); });
-      page.on('pageerror', error => state.errors.push(hide(error.message).slice(0, 200)));
+      page.on('pageerror', error => state.errors.push(hide(error.message).slice(0, FAR)));
       context.on('page', popup => { if (popup !== page) { state.popups.push(reported(popup.url())); popup.close().catch(() => {}); } });
     };
     tab.load = async url => {
       sent(url);
       await tab.open();
-      if (where(tab.page.url(), origin) !== url) await tab.page.goto(url, { waitUntil: 'load', timeout: 15000 });
+      const response = where(tab.page.url(), origin) === url ? null
+        : await tab.page.goto(url, { waitUntil: 'load', timeout: 15000 });
       await tab.page.waitForLoadState('networkidle', { timeout: 3000 }).catch(() => {});
       await tab.cdp.send('Profiler.startPreciseCoverage', { callCount: true, detailed: true });
+      return typeof response?.status === 'function' ? response.status() : null;
     };
     tab.close = async () => {
       if (ZAP && tab.session && tab.exchanges) ZAP.seen.push(...tab.exchanges().digest);
@@ -549,24 +861,142 @@ async function explorePages({ out, name, seeds, pilot, recorder, api, origin, st
   const queue = [where(pilot.first || '/', origin), ...seeds.map(seed => where(seed, origin))].filter(Boolean);
   const visited = new Set(), pages = [], gaps = [];
   let presses = 0, revealedUsed = 0, handedOff = false;
-  while (queue.length) {
+  // The person's login (the rules are beside `LOGIN`). `arrived`: the press that got past it, until its page is explored; `session`:
+  // the state the later visits start from, and `how` the press that gave it, where a page proved that it got in; `tried`: a press
+  // with the pair asked the server something, and whether it was `typed` whole and all its requests went `unanswered`; `doubtful`:
+  // the logins no token marks and no page is sent to, and `chosen` the one of them that takes the pair. `passed` holds the records
+  // of the logins got past.
+  let session = null, arrived = null, how = null, tried = null, chosen = null, renewing = null, signIns = 0;
+  let turn = Promise.resolve(); // the presses that may carry the pair, one at a time
+  const take = () => { let free; const before = turn; turn = new Promise(resolve => { free = resolve; }); return before.then(() => free); };
+  const signable = () => !!(LOGIN && pilot.keeps && !session && !arrived && !tried);
+  const passed = new Set(), sentTo = new Map(), reopened = new Map(), seen = new Map(), doubtful = new Set(), renewed = new Set();
+  const metAt = new Map(); // the login a press of a password form ended at, by its entry
+  // A login is one page whatever its address carries (`/login?next=/orders`): the pages sent to its path.
+  const pathOf = address => new URL(address).pathname;
+  const sendersOf = url => [...sentTo].filter(([to]) => pathOf(to) === pathOf(url)).flatMap(([, sent]) => sent);
+  const again = address => { // a page to read as who is inside sees it: the visitor's record of it goes
+    const record = seen.get(address);
+    if (record) { pages.splice(pages.indexOf(record), 1); seen.delete(address); }
+    visited.delete(address);
+  };
+  // Whether `state` gets past the login at `url`: a page that had been sent to it (one of the first `proofs`: a page can ask for more
+  // than this user has), else its own address, opened with the state, no longer ends at a login. One password field that no token
+  // marks, at another address, is not the login again (a first page inside that asks for an API key). The login's own address proves
+  // nothing where it showed no login before the press (`own` false): a login in a dialog over a public page.
+  const opens = async (state, url, own) => {
+    const sent = sendersOf(url).slice(0, LIMITS.proofs);
+    for (const one of sent.length ? sent : own ? [url] : []) {
+      const tab = makeTab(state);
+      try {
+        await tab.load(one);
+        await sleep(2 * LIMITS.settle); // no earlier than the visit that saw the page sent to its login
+        await controlsAfter(tab.page, still); // an app sends to its login a while after the load
+        const shown = await tab.login(), landed = where(tab.page.url(), origin);
+        if (landed && (!shown || (shown.kind === 'form' && !shown.marked && pathOf(landed) !== pathOf(url)))) return true;
+      } catch (error) { /* a page that does not load proves nothing */ } finally { await tab.close(); }
+    }
+    return false;
+  };
+  // After the person's login: the addresses that had sent to the page of the login are opened again, and so are that page, where the
+  // app shows what follows at the same address, and the page the press arrived at, where a visitor had seen it. A login that is not
+  // `proven` passed stays among those of the gap.
+  const enter = (url, record, landed, proven) => {
+    const sent = sendersOf(url);
+    for (const to of [...sentTo.keys()].filter(to => pathOf(to) === pathOf(url))) { visited.add(to); sentTo.delete(to); }
+    sent.forEach(again);
+    if (landed === url) { visited.delete(url); reopened.set(url, record); delete record.login; } else {
+      if (proven) passed.add(record);
+      again(landed);
+    }
+    queue.unshift(...sent, landed);
+  };
+  const sameAs = wanted => c => c.role === wanted.role && c.name === wanted.name && c.occurrence === wanted.occurrence;
+  // The presses that show a control (`path`), on a page just loaded, each of a form filled as the press that showed it was; false
+  // where the page is no longer the app's: nothing is filled or pressed on another site.
+  const replay = async (page, path) => {
+    for (const step of path) {
+      if (!where(page.url(), origin)) return false;
+      const shown = (await controlsAfter(page, found => found.some(sameAs(step)))).find(sameAs(step));
+      if (!shown) throw new Error('not_found_again');
+      await fillForm(await formOf(page, page.getByRef(shown.ref), origin), page.getByRef(shown.ref));
+      await page.getByRef(shown.ref).click({ timeout: LIMITS.click });
+      await page.waitForLoadState('networkidle', { timeout: 1500 }).catch(() => {});
+      await sleep(LIMITS.settle);
+    }
+    return !!where(page.url(), origin);
+  };
+  // A visit made with the session that ends at the login it passed, and shows one: the session is over.
+  const lost = async tab => {
+    const at = how && where(tab.page.url(), origin);
+    return !!(at && pathOf(at) === pathOf(how.url) && await tab.login());
+  };
+  // The session again, for a tab that lost it: the press that got in is made once more from a first visit, by one tab at a time. A
+  // tab that started from an older state than the session's only has to load again. False where the run has no sign-in left.
+  const renew = tab => {
+    if (tab.from !== session) return true;
+    return renewing ||= (async () => {
+      if (signIns >= LIMITS.signIns) return false;
+      signIns += 1;
+      const clean = makeTab(null);
+      try {
+        await clean.load(how.url);
+        if (!await replay(clean.page, how.path)) return false;
+        const found = (await controlsAfter(clean.page, (list, before, calm) => list.some(sameAs(how.control)) && still(list, before, calm))).find(sameAs(how.control));
+        if (!found) return false;
+        const locator = clean.page.getByRef(found.ref), asks = await formOf(clean.page, locator, origin);
+        if (!asks.own || !(await fillForm(asks, locator, credentials(asks.fields))).typed) return false;
+        const open = pending(clean.page);
+        try { await locator.click({ timeout: LIMITS.login }); await open.settled(LIMITS.login); } finally { open.stop(); }
+        session = await clean.session.context.storageState();
+        return true;
+      } catch (error) { return false; } finally { await clean.close(); renewing = null; }
+    })();
+  };
+  // A login that no token marks and no page is sent to takes the pair last, once every page was seen as a visitor and no other login
+  // took it: the first one met is opened again (a sign-up reached before the login does not get the pair).
+  const last = () => {
+    const [first] = doubtful;
+    if (!first || chosen || !signable()) return false;
+    chosen = first;
+    again(first);
+    queue.push(first);
+    return true;
+  };
+  while (queue.length || last()) {
     const url = queue.shift();
     if (visited.has(url)) continue;
     if (visited.size >= LIMITS.pages) { hit.add('pages'); break; }
     if ((Date.now() - started) / 1000 > LIMITS.seconds) { hit.add('seconds'); break; }
     visited.add(url);
-    const record = { url: reported(url), controls: [], errors: [] };
-    pages.push(record);
+    const record = reopened.get(url) || { url: reported(url), controls: [], errors: [] };
+    if (!reopened.delete(url)) { pages.push(record); seen.set(url, record); }
     const main = makeTab();
     try {
-      await main.load(url);
+      const status = await main.load(url);
+      if (Number.isInteger(status)) record.status = status;
+      if (status >= 400) gaps.push({ kind: 'explore_page_failed', path: record.url,
+        detail: `${record.url} returned HTTP ${status}` });
       await main.cdp.send('Profiler.takePreciseCoverage'); await sleep(LIMITS.settle); // a still page's own runs
       const idle = await ran(main.cdp, read, origin, unmapped);
       const controls = await controlsAfter(main.page, still);
       const login = await main.login(), landed = where(main.page.url(), origin);
+      if (!renewed.has(url) && await lost(main)) { // once a page: one that ends at the login again is counted in the gap
+        renewed.add(url);
+        if (await renew(main)) {
+          await main.close();
+          visited.delete(url);
+          reopened.set(url, record);
+          queue.unshift(url);
+          continue;
+        }
+      }
       if (landed !== url) { // sent elsewhere: an address without its query, which may carry a token
         Object.assign(record, landed ? { redirected: reported(landed) } : { left_the_app: true, ...(login ? { login } : {}) });
-        if (landed) queue.push(landed);
+        if (landed) {
+          queue.push(landed);
+          sentTo.set(landed, [...(sentTo.get(landed) || []), url]);
+        }
         main.count(record);
         await main.close();
         continue;
@@ -574,8 +1004,9 @@ async function explorePages({ out, name, seeds, pilot, recorder, api, origin, st
       if (login) record.login = login;
       record.errors = main.state.errors.slice(0, 5);
       if (!controls.length) { // nothing to press: say why (its error, what it shows), not a silence
-        const shown = (await main.page.ariaSnapshot().catch(() => '')).replace(/\s+/g, ' ').trim().slice(0, 300);
-        gaps.push({ kind: 'page_without_controls', path: record.url, errors: record.errors, detail: `${record.url} shows no control to press ` +
+        // `shows` and the first error are parts of the detail: the host shortens them there too
+        const shown = (await main.page.ariaSnapshot().catch(() => '')).replace(/\s+/g, ' ').trim().slice(0, FAR);
+        gaps.push({ kind: 'page_without_controls', path: record.url, errors: record.errors, shows: shown, detail: `${record.url} shows no control to press ` +
           `(title "${await main.page.title().catch(() => '')}"): ${record.errors.length ? `its first error: ${record.errors[0]}` : 'no page error'}; ` +
           `it shows: ${shown || 'nothing'}` });
       }
@@ -583,7 +1014,6 @@ async function explorePages({ out, name, seeds, pilot, recorder, api, origin, st
       await main.close();
       // A worklist: the page's own controls, then the ones a press reveals (a menu, a dialog), each pressed after the
       // presses that show it, from a page loaded again.
-      const sameAs = wanted => c => c.role === wanted.role && c.name === wanted.name && c.occurrence === wanted.occurrence;
       const keyOf = c => `${c.role}\0${c.name}\0${c.occurrence}`;
       const work = controls.map(control => ({ control, path: [], owner: record.controls }));
       const press = async (tab, { control, path, owner }) => {
@@ -601,47 +1031,70 @@ async function explorePages({ out, name, seeds, pilot, recorder, api, origin, st
           hit.add(spent ? (path.length ? 'revealed' : 'presses') : 'seconds'); Object.assign(entry, { state: 'skipped', reason: 'cap' }); return;
         }
         if (path.length) revealedUsed += 1; else presses += 1;
-        let loaded = false;
+        let loaded = false, free = null, carries = false, marked = false, sentPair = false;
         try {
           loaded = true;
           await tab.load(url);
+          if (await lost(tab) && await renew(tab)) await tab.load(url);
           const { page, cdp, state } = tab;
-          for (const step of path) { // the presses that show this control
-            const shown = (await controlsAfter(page, found => found.some(sameAs(step)))).find(sameAs(step));
-            if (!shown) throw new Error('not_found_again');
-            await fillForm(page, page.getByRef(shown.ref)); // the press that showed it was of a filled form
-            await page.getByRef(shown.ref).click({ timeout: LIMITS.click });
-            await page.waitForLoadState('networkidle', { timeout: 1500 }).catch(() => {});
-            await sleep(LIMITS.settle);
-          }
+          if (!await replay(page, path)) { Object.assign(entry, { state: 'skipped', reason: 'leaves_the_app' }); return; }
           const before = await controlsAfter(page, (found, prev, calm) => found.some(sameAs(control)) && still(found, prev, calm));
           const now = before.find(sameAs(control));
           if (!now) { Object.assign(entry, { state: 'failed', reason: 'not_found_again' }); return; }
           const locator = page.getByRef(now.ref);
-          if (!await locator.isVisible() || !await locator.isEnabled()) { Object.assign(entry, { state: 'skipped', reason: 'not_operable' }); return; }
-          const form = await fillForm(page, locator); // before the state is reset: what filling runs is not the press's
+          if (!await locator.isVisible()) { Object.assign(entry, { state: 'skipped', reason: 'not_operable' }); return; }
+          const formAction = await locator.evaluate(el => (
+            el.form && ['submit', 'image'].includes(el.type)
+              ? (el.getAttribute('formaction') || el.form.getAttribute('action') || '')
+              : ''
+          )).catch(() => '');
+          if (formAction && !where(formAction, origin) && !formAction.startsWith('#') && !formAction.startsWith('javascript:')) {
+            const there = loginWall.provider(formAction, origin);
+            Object.assign(entry, { state: 'skipped', reason: 'leaves_the_app', ...(there && there.protocol ? { login: { kind: 'external', ...there } } : {}) });
+            return;
+          }
+          const asks = await formOf(page, locator, origin);
+          let given = new Map();
+          if (signable() && asks.own && asks.sends && control.role === 'button' && credentials(asks.fields).size) {
+            marked = loginWall.marked(asks.fields.map(field => ({ password: field.type === 'password', tokens: field.tokens })));
+            if (!marked && !sendersOf(url).length && chosen !== url) doubtful.add(url);
+            else {
+              free = await take();
+              if (signable()) given = credentials(asks.fields);
+            }
+          }
+          const form = await fillForm(asks, locator, given); // before the state is reset: what filling runs is not the press's
           if (form.filled.length) Object.assign(entry, { filled: form.filled, invalid: form.invalid });
+          // a button can wait for its fields; a pair that was not written whole is not sent
+          if (!await locator.isEnabled() || (given.size && !form.typed)) { Object.assign(entry, { state: 'skipped', reason: 'not_operable' }); return; }
+          carries = form.typed;
           // One tab and one observer for both the scripted press and each native gesture that follows.
-          const measure = async (entry, from, dispatch, guided = false) => {
-            Object.assign(state, { requests: [], dialogs: [], popups: [], frame: null });
+          const measure = async (entry, from, dispatch, guided = false, pageIdle = idle) => {
+            Object.assign(state, { dialogs: [], popups: [], frame: null });
             tab.wall.forget();
+            await drainStorageKeys(page, origin);
             for (const eventName of ['click', 'submit']) await cdp.send('DOMDebugger.setEventListenerBreakpoint', { eventName });
             await cdp.send('Profiler.takePreciseCoverage');
-            const { hit } = await app.interval(recorder, async () => {
+            const { hit } = await tab.press(recorder, entry, async () => {
               let delivered;
               try { delivered = await dispatch(); }
               finally {
-                for (const eventName of ['click', 'submit']) await cdp.send('DOMDebugger.removeEventListenerBreakpoint', { eventName }).catch(() => {});
+                // the browser gives no answer while a page's own document waits for a server that gives none
+                await Promise.race([sleep(LIMITS.click), Promise.all(['click', 'submit'].map(eventName =>
+                  cdp.send('DOMDebugger.removeEventListenerBreakpoint', { eventName }).catch(() => {})))]);
               }
               await page.waitForLoadState('networkidle', { timeout: 1500 }).catch(() => {});
               await sleep(LIMITS.settle);
               return delivered;
-            }, entry, guided && gaps);
+            }, guided && gaps);
             if (!hit) return null;
+            const clientStores = await drainStorageKeys(page, origin);
             const after = await ran(cdp, read, origin, unmapped);
-            const calls = [...after].filter(([key]) => !idle.has(key)).map(([, fn]) => fn);
+            const calls = [...after].filter(([key]) => !pageIdle.has(key)).map(([, fn]) => fn);
             const landed = where(page.url(), origin), there = tab.wall.exit(); // a provider asked, even one that has not answered yet
-            Object.assign(entry, { state: 'pressed', ...(state.frame ? { handler: await handlerOf(read, state.frame.frame, state.frame.url) } : {}), calls, requests: state.requests.slice(0, 10),
+            Object.assign(entry, { state: 'pressed', ...(state.frame ? { handler: await handlerOf(read, state.frame.frame, state.frame.url) } : {}), calls,
+              ...(clientStores.length ? { client_stores: clientStores } : {}),
+              effect: !landed ? 'left_app' : landed !== from ? 'navigated' : 'same_page',
               ...(landed && landed !== from ? { navigated: reported(landed) } : {}),
               ...(!landed ? { left_the_app: reported(page.url()) || true } : {}),
               ...(there && there.protocol ? { login: { kind: 'external', ...there } } : {}),
@@ -649,15 +1102,31 @@ async function explorePages({ out, name, seeds, pilot, recorder, api, origin, st
             return { landed, there };
           };
           const { landed, there } = await measure(entry, url, async () => {
-            await locator.click({ timeout: LIMITS.click });
+            // the press with the pair is read from its answer: a server takes its time to check a password
+            const open = carries ? pending(page) : null, frames = tab.frames;
+            try {
+              await locator.click({ timeout: carries ? LIMITS.login : LIMITS.click });
+              await open?.settled(LIMITS.login);
+            } finally { sentPair = !!open && (open.sent() || tab.frames > frames); open?.stop(); }
             return true;
           });
-          if (form.passwordSubmit) {
+          if (form.passwordSubmit || carries) { // a button that is no submit sends a login too
             // Neither a fresh GET nor replaying the form for each new control is a safe observation.
             if (landed && !there?.protocol) {
               const arrival = await observeArrival(tab, origin, landed).catch(() => null);
+              if (carries) {
+                const state = await tab.session.context.storageState();
+                if (await opens(state, url, !!record.login)) arrived = { state, landed, how: { url, path, control } };
+                // Where no page was sent to the login and the app shows it to who is inside too, no page can say: what follows a press
+                // that arrived at no login is read with what it left, and the gap says that nothing proved it. After a marked login,
+                // one field that no token marks at another address is no login (`opens`).
+                else if (!sendersOf(url).length && arrival && (!arrival.login
+                  || (marked && pathOf(landed) !== pathOf(url) && (await tab.login())?.marked === false))) arrived = { state, landed };
+              }
               if (arrival) {
                 entry.arrival = arrival;
+                const met = arrival.login ? await tab.login() : null;
+                if (met) metAt.set(entry, met);
                 // Library pilots can resume this tab after the scripted measurement closes. The CLI has no pilot
                 // with this callback. Keep later events out of the form's exchanges and its successful press.
                 if (!arrival.login && pilot.onArrival && !handedOff) {
@@ -665,7 +1134,8 @@ async function explorePages({ out, name, seeds, pilot, recorder, api, origin, st
                   tab.count(entry);
                   loaded = false;
                   // Never enqueue a guided press: the worklist replays the path, including the form.
-                  const opened = [...path.map(step => step.name), entry.name], rested = new Set([url]);
+                  const opened = [...path.map(step => step.name), entry.name];
+                  const idleByPage = new Map([[url, new Map(idle)]]);
                   const guidedPress = async ({ role, name, occurrence }, dispatch, onBrowserCalls) => {
                     if (revealedUsed >= LIMITS.revealedPresses || (Date.now() - started) / 1000 > LIMITS.seconds) {
                       hit.add(revealedUsed >= LIMITS.revealedPresses ? 'revealed' : 'seconds');
@@ -677,14 +1147,14 @@ async function explorePages({ out, name, seeds, pilot, recorder, api, origin, st
                     // A previous guided press may already have left the form's arrival page.
                     const from = where(page.url(), origin);
                     if (!from) return false;
-                    // `idle` was read on the form's page. On a page a guided press reached, what runs at rest
-                    // (a timer, a poll) is read once before the first press there, or it would count as that press's.
-                    if (!rested.has(from)) {
-                      rested.add(from);
+                    // Isolate idle baseline per visited page so timers on a navigated page never pollute the caller's map.
+                    let activeIdle = idleByPage.get(from);
+                    if (!activeIdle) {
                       await cdp.send('Profiler.takePreciseCoverage'); await sleep(LIMITS.settle);
-                      for (const [key, fn] of await ran(cdp, read, origin, unmapped)) idle.set(key, fn);
+                      activeIdle = new Map(await ran(cdp, read, origin, unmapped));
+                      idleByPage.set(from, activeIdle);
                     }
-                    if (!await measure(child, from, dispatch, true)) return false;
+                    if (!await measure(child, from, dispatch, true, activeIdle)) return false;
                     delete child.reason;
                     opened.push(name);
                     // Send the pilot only a copy of the idle-filtered browser locations and, when the app's recorder
@@ -698,8 +1168,13 @@ async function explorePages({ out, name, seeds, pilot, recorder, api, origin, st
                   catch { gaps.push({ kind: 'explore_page_failed', path: arrival.url,
                     detail: 'The guided visit stopped after the form press.' }); }
                 }
-              } else gaps.push({ kind: 'explore_page_failed', path: entry.navigated || record.url,
+              } else if (!arrived) gaps.push({ kind: 'explore_page_failed', path: entry.navigated || record.url,
                 detail: 'The page changed or could not be read after the password form press. The press was not repeated.' });
+            }
+            // A press that asked nothing (a control that only shows the password) leaves the pair to the next one.
+            const asked = entry.requests || [];
+            if (carries && (arrived || sentPair || !landed)) {
+              tried = { typed: true, ...(asked.length && asked.every(row => row.status === 'unanswered' || row.failed) ? { unanswered: true } : {}) };
             }
             return;
           }
@@ -734,8 +1209,14 @@ async function explorePages({ out, name, seeds, pilot, recorder, api, origin, st
           // Playwright's call log says why a click waited (`<div id=banner> intercepts pointer events`): keep that line too
           const lines = String(error.message).split('\n').map(line => line.trim()).filter(Boolean);
           const why = lines.find(line => /intercepts pointer events|is not visible|outside of the viewport|is not stable|not enabled/.test(line));
-          Object.assign(entry, { state: 'failed', reason: hide(lines[0] + (why ? ` — ${why}` : '')).slice(0, 320) });
-        } finally { if (loaded) tab.count(entry); }
+          Object.assign(entry, { state: 'failed', reason: hide(lines[0] + (why ? ` — ${why}` : '')).slice(0, FAR) });
+          // A press with the pair is not made again. Playwright's log says whether the click was made: it then waited in vain for the
+          // page that follows; else nothing was sent, whatever the page asked by itself meanwhile.
+          if (carries) tried ||= /performing click action/.test(error.message) ? { typed: true, unanswered: true } : { typed: false };
+        } finally {
+          if (free) free();
+          if (loaded) tab.count(entry);
+        }
       };
       let active = 0;
       const worker = async () => {
@@ -750,6 +1231,10 @@ async function explorePages({ out, name, seeds, pilot, recorder, api, origin, st
         } finally { await tab.close(); }
       };
       await Promise.all(Array.from({ length: recorder ? 1 : LIMITS.workers }, worker));
+      if (arrived && !session) { // the page of the login is seen as a first visit sees it: only now does the session begin
+        ({ state: session, how = null } = arrived);
+        enter(url, record, arrived.landed, !!how);
+      }
     } catch (error) {
       const login = main.page ? await main.login() : null; // a page sent to a provider the run cannot reach does not load
       if (login) record.login = login;
@@ -767,20 +1252,39 @@ async function explorePages({ out, name, seeds, pilot, recorder, api, origin, st
     (cut.length ? `; not looked at: ${cut.slice(0, 5).join(', ')}` : '') });
   const flat = list => list.flatMap(c => [c, ...flat(c.revealed || [])]);
   const all = flat(pages.flatMap(item => item.controls));
-  const logins = pages.filter(item => item.login), providers = all.filter(c => c.login);
-  if (logins.length || providers.length) {
-    const kinds = [...new Set([...logins.map(item => item.login.kind), ...providers.map(() => 'external')])].sort();
-    const shown = new Set(logins.map(item => item.url));
+  // A login can open on a page that shows none when it loads (a dialog): the press of its form ended at one.
+  for (const item of pages) {
+    const met = item.login ? null : flat(item.controls).map(c => metAt.get(c)).find(Boolean);
+    if (met) item.login = met;
+  }
+  const logins = pages.filter(item => item.login && !passed.has(item)), providers = all.filter(c => c.login);
+  // a login got past still counts the pages that are sent to it: the session does not open them, or ended and was not had again
+  const closed = [...passed].filter(one => pages.some(item => item.redirected === one.url));
+  if (logins.length || providers.length || closed.length) {
+    const kinds = [...new Set([...logins, ...closed].map(item => item.login?.kind || 'form').concat(providers.map(() => 'external')))].sort();
+    const shown = new Set([...logins, ...closed].map(item => item.url));
     const sent = pages.filter(item => shown.has(item.redirected)).length;
     const unmarked = logins.filter(item => item.login.marked === false).length;
     const arrivals = all.filter(c => c.arrival && !c.arrival.login).length;
+    // the forms of the logins, as they were filled: none with a field of text is a login of a password alone
+    const forms = logins.flatMap(item => flat(item.controls)).filter(c => (c.filled || []).some(field => field.type === 'password'));
+    const alone = forms.length > 0 && kinds.join() === 'form' && !forms.some(c => c.filled.some(field => ['text', 'email', 'tel'].includes(field.type)));
     gaps.push({ kind: 'login_not_passed', pages: logins.length, of: pages.length, unmarked, redirected: sent, controls: providers.length,
-      kinds, examples: [...shown].slice(0, 5),
+      kinds, examples: [...shown].slice(0, 5), ...(how ? { signed_in: true } : session ? { unverified: true } : {}),
+      ...(logins.some(item => item.login.kind === 'http' && loginWall.answerable(item.login.challenge || '')) ? { answerable: true } : {}),
+      // with the pair given and never typed: no form of these logins could be filled, and the chat does not blame the pair
+      ...(alone ? { user: false } : {}), ...(tried || (LOGIN && kinds.includes('form') ? { typed: false } : {})),
       detail: `${logins.length} of the ${pages.length} pages reached show a login (${unmarked} by one password field that no token ` +
         `marks as a sign-in: it may be another secret's), ${sent} routes are sent to one and ${providers.length} controls lead to an ` +
         `identity provider (${kinds.join(', ')}): ` +
         (arrivals ? `no login was visible after ${arrivals} password form presses in the same tab. Access was not verified` :
-          logins.length + sent === pages.length ? 'nothing beyond the login is explored' : 'what only a signed-in user sees is not explored') });
+          logins.length + sent === pages.length ? 'nothing beyond the login is explored' : 'what only a signed-in user sees is not explored') +
+        (!tried || how ? '' : session ? '; the press with the given user and password arrived at a page without a login, and no page ' +
+          'that the login kept out could say whether it got in: what follows was read with what the press left'
+          : tried.unanswered ? '; the press with the given user and password got no answer to what it asked'
+          : tried.typed ? '; after the press with the given user and password the login still stands where it stood: the pair was refused, ' +
+            'or the session is kept where a visit cannot take it from (sessionStorage, IndexedDB, memory)'
+            : '; the press with the given user and password failed') });
   }
   if (recorder) {
     const { missed, answered } = recorder.stats();
@@ -804,17 +1308,27 @@ async function launched([out, name, cwd, , limit, command], seeds, kind) {
   fs.mkdirSync(out, { recursive: true });
   const started = Date.now(), record = { state: 'not_launched', address: null, port: null };
   let pilot = null, text = '';
+  const onSignal = sig => {
+    Promise.resolve(pilot ? pilot.close().catch(() => {}) : null).finally(() => process.exit(sig === 'SIGINT' ? 130 : 143));
+  };
+  process.once('SIGTERM', onSignal);
+  process.once('SIGINT', onSignal);
   try {
-    pilot = await PILOTS[kind](cwd, Number(limit), command);
-    Object.assign(record, { state: 'ready', address: pilot.first });
-    try { await explore({ address: pilot.first }, out, name, seeds, pilot); }
-    catch (error) { record.between_error = hide(String(error && error.stack || error)).slice(0, 800); }
-  } catch (error) { text = hide(String(error && error.message || error)); }
-  if (pilot) await pilot.close().catch(() => {}); // an exploration that threw did not
-  Object.assign(record, { seconds: Math.round((Date.now() - started) / 1000), stopped: 'exited', left: pilot ? pilot.left() : [],
-    tail: app.tail(text) });
-  fs.writeFileSync(`${out}/app-${name}.log`, text);
-  fs.writeFileSync(`${out}/app-${name}.json`, JSON.stringify(record));
+    try {
+      pilot = await PILOTS[kind](cwd, Number(limit), command);
+      Object.assign(record, { state: 'ready', address: pilot.first });
+      try { await explore({ address: pilot.first }, out, name, seeds, pilot); }
+      catch (error) { record.between_error = hide(String(error && error.stack || error)).slice(0, FAR); }
+    } catch (error) { text = hide(String(error && error.message || error)); }
+    if (pilot) await pilot.close().catch(() => {}); // an exploration that threw did not
+    Object.assign(record, { seconds: Math.round((Date.now() - started) / 1000), stopped: 'exited', left: pilot ? pilot.left() : [],
+      tail: app.tail(text) });
+    fs.writeFileSync(`${out}/app-${name}.log`, text);
+    fs.writeFileSync(`${out}/app-${name}.json`, JSON.stringify(record));
+  } finally {
+    process.removeListener('SIGTERM', onSignal);
+    process.removeListener('SIGINT', onSignal);
+  }
 }
 
 if (require.main === module) {
@@ -823,4 +1337,4 @@ if (require.main === module) {
     : app.run(argv.slice(0, 6), (ready, out, name, running) => explore(ready, out, name, seeds, null, running), hide))
     .then(() => process.exit(0), error => { console.error('DRIVER FAILED', hide(error && error.stack || error)); process.exit(1); });
 }
-module.exports = { explore, browserPilot, controlsOf, where, originOf, scriptReader };
+module.exports = { explore, pressJournal, browserPilot, controlsOf, where, originOf, scriptReader, cookieNameOf, installStorageProbe };

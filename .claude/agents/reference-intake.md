@@ -49,7 +49,9 @@ When the job, the commit or the case name is missing, ask for it and stop.
 Read every place a project declares what to run: CI workflows, the package manager's scripts, Makefiles and task
 runners, container and compose files, deployment manifests, the documentation of setup. For each module of the graph
 that runs, find what builds, tests and starts it, the port it listens on and the interface it opens, and every
-environment variable those commands read, with where it is read, defaulted and set.
+environment variable those commands read, with where it is read, defaulted and set. A line that only sets a variable is not
+where it is read: `read_in` is null when an outside program reads it, and `what` names that program.
+The commands that check the sources or maintain what exists are entries too, with their own kinds: a gap does not list them.
 
 ### Secrets (`secrets.json`)
 
@@ -73,7 +75,7 @@ Run these from the repository root, with the checkout of the case at its commit,
 python tests/references/reference.py check examples/<case>/system.json <checkout>
 python tests/references/real_references.py <case> <checkout>
 python tests/references/project_files.py <case>
-python tests/references/verify_corpus.py --cases <case> --layers 1,2,3,4
+python tests/references/verify_corpus.py --cases <case> --layers 1,2,3,4,5
 python tests/references/case_pages.py
 ```
 

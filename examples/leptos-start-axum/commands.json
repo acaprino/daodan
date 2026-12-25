@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "leptos-start-axum",
   "commit": "6de10e4e89c80fea5121a95ed163a2b7da1b51dd",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -81,6 +81,14 @@
       "declared_in": "README.md:43",
       "has": "rustup toolchain install nightly --allow-downgrade",
       "configured_in": "rust-toolchain.toml:2",
+      "needs": {
+        "tools": [
+          {
+            "name": "rustup",
+            "at": "README.md:43"
+          }
+        ]
+      },
       "what": "Installs the nightly Rust toolchain.",
       "note": "rust-toolchain.toml asks for nightly, but cargo-generate.toml:4-5 removes that file when the generated project answers No (the default) to the nightly prompt.",
       "in_daodan": "not measured"
@@ -100,6 +108,14 @@
       "from_docs": true,
       "declared_in": "README.md:44",
       "has": "rustup target add wasm32-unknown-unknown",
+      "needs": {
+        "tools": [
+          {
+            "name": "rustup",
+            "at": "README.md:44"
+          }
+        ]
+      },
       "what": "Adds the WebAssembly compilation target needed to build the hydrate lib target.",
       "in_daodan": "not measured"
     },
@@ -117,6 +133,14 @@
       "from_docs": true,
       "declared_in": "README.md:45",
       "has": "cargo install cargo-generate",
+      "needs": {
+        "tools": [
+          {
+            "name": "cargo",
+            "at": "README.md:45"
+          }
+        ]
+      },
       "what": "Installs cargo-generate, which cargo leptos new uses to instantiate the template.",
       "in_daodan": "not measured"
     },
@@ -136,6 +160,14 @@
       "declared_in": "README.md:46",
       "has": "npm install -g sass",
       "configured_in": "Cargo.toml:54",
+      "needs": {
+        "tools": [
+          {
+            "name": "npm",
+            "at": "README.md:46"
+          }
+        ]
+      },
       "what": "Installs dart-sass globally, used to compile style/main.scss.",
       "note": "README.md:46 calls it optional in future; Cargo.toml:53 says a .scss style file is compiled by dart-sass.",
       "in_daodan": "not measured"
@@ -226,65 +258,64 @@
         ]
       },
       "what": "Builds the ssr server and the hydrate WASM client, serves the site on 127.0.0.1:3000 and rebuilds on change with live reload on port 3001.",
-      "note": "Starts the whole system (server and browser client of the one crate). Reload port at Cargo.toml:65; env DEV at Cargo.toml:77.",
+      "note": "Starts the whole system: the server and the browser client are two builds of the one crate (Cargo.toml:82, :92); end2end/ is a test package and is not started. Reload port at Cargo.toml:65; env DEV at Cargo.toml:77.",
       "in_daodan": "not measured"
     },
     {
       "kind": "starts",
-      "unit": null,
-      "whole_system": true,
+      "unit": ".",
       "interface": "Web application",
       "root": ".",
       "argv": [
-        "cargo",
-        "leptos",
-        "watch"
+        "./{{project-name}}"
       ],
       "source": "project",
       "grade": "dichiarato",
       "from_docs": true,
-      "declared_in": "README.md:36",
-      "has": "cargo leptos watch",
-      "configured_in": "Cargo.toml:42",
+      "declared_in": "README.md:87",
+      "has": "run the server binary",
+      "configured_in": "README.md:76",
       "port": 3000,
-      "port_in": "Cargo.toml:62",
-      "ports": [
-        {
-          "service": "site",
-          "port": 3000,
-          "port_in": "Cargo.toml:62"
-        },
-        {
-          "service": "live-reload",
-          "port": 3001,
-          "port_in": "Cargo.toml:65"
-        }
-      ],
+      "port_in": "README.md:84",
       "surface": "web",
       "needs": {
-        "tools": [
-          {
-            "name": "cargo-leptos",
-            "at": "README.md:15"
-          },
-          {
-            "name": "wasm32-unknown-unknown",
-            "at": "README.md:44"
-          },
-          {
-            "name": "sass",
-            "at": "README.md:46"
-          }
-        ],
         "commands": [
           {
-            "name": "cargo leptos new --git https://github.com/leptos-rs/start-axum",
-            "at": "README.md:20"
+            "name": "cargo leptos build --release",
+            "at": "README.md:69"
+          }
+        ],
+        "files": [
+          {
+            "name": "site/",
+            "at": "README.md:77"
+          }
+        ],
+        "env": [
+          {
+            "name": "LEPTOS_OUTPUT_NAME",
+            "at": "README.md:81"
+          },
+          {
+            "name": "LEPTOS_SITE_ROOT",
+            "at": "README.md:82"
+          },
+          {
+            "name": "LEPTOS_SITE_PKG_DIR",
+            "at": "README.md:83"
+          },
+          {
+            "name": "LEPTOS_SITE_ADDR",
+            "at": "README.md:84"
+          },
+          {
+            "name": "LEPTOS_RELOAD_PORT",
+            "at": "README.md:85"
           }
         ]
       },
-      "what": "Starts the whole system: the ssr Axum server and the hydrate WASM client built from the one crate, served on 127.0.0.1:3000 with live reload on port 3001.",
-      "note": "The same declared command as the start of the crate: the system is one crate whose two builds (bin-features ssr, lib-features hydrate, Cargo.toml:82, :92) cargo-leptos builds and serves together; end2end/ is a test package and is not started.",
+      "what": "Runs the release server binary on a remote machine without the Rust toolchain, serving the copied site folder.",
+      "note": "README.md:87 states the step in words. {{project-name}} is the name given when the project is generated; the binary and site/ are copied side by side into a folder of the remote machine (README.md:74-78), which is the folder the command runs in.",
       "in_daodan": "not measured"
     },
     {
@@ -315,6 +346,10 @@
           {
             "name": "wasm32-unknown-unknown",
             "at": "README.md:44"
+          },
+          {
+            "name": "sass",
+            "at": "README.md:46"
           }
         ],
         "commands": [
@@ -354,6 +389,18 @@
           {
             "name": "cargo-leptos",
             "at": "README.md:15"
+          },
+          {
+            "name": "wasm32-unknown-unknown",
+            "at": "README.md:44"
+          },
+          {
+            "name": "sass",
+            "at": "README.md:46"
+          },
+          {
+            "name": "npx",
+            "at": "Cargo.toml:70"
           }
         ],
         "commands": [
@@ -364,6 +411,12 @@
           {
             "name": "npm install",
             "at": "README.md:47"
+          }
+        ],
+        "env": [
+          {
+            "name": "CI",
+            "at": "end2end/playwright.config.ts:27"
           }
         ]
       },
@@ -398,6 +451,18 @@
           {
             "name": "cargo-leptos",
             "at": "README.md:15"
+          },
+          {
+            "name": "wasm32-unknown-unknown",
+            "at": "README.md:44"
+          },
+          {
+            "name": "sass",
+            "at": "README.md:46"
+          },
+          {
+            "name": "npx",
+            "at": "Cargo.toml:70"
           }
         ],
         "commands": [
@@ -408,6 +473,12 @@
           {
             "name": "npm install",
             "at": "README.md:47"
+          }
+        ],
+        "env": [
+          {
+            "name": "CI",
+            "at": "end2end/playwright.config.ts:27"
           }
         ]
       },
@@ -436,6 +507,12 @@
       "port_in": "end2end/tests/example.spec.ts:4",
       "surface": "web",
       "needs": {
+        "tools": [
+          {
+            "name": "npx",
+            "at": "Cargo.toml:69"
+          }
+        ],
         "commands": [
           {
             "name": "npm install",
@@ -459,6 +536,22 @@
       "targets": [
         "."
       ]
+    },
+    {
+      "kind": "maintains",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "update"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:31",
+      "has": "cargo update",
+      "from_docs": true,
+      "what": "Moves the Rust dependencies to newer versions within the limits of Cargo.toml.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -627,14 +720,32 @@
     {
       "class": "not_established",
       "unit": ".",
-      "what": "how the release server binary is started and whether it needs the LEPTOS_* variables",
-      "why": "README.md:87 says only to run the server binary, README.md:54 puts it in target/release and README.md:71 in target/server/release; the binary name is the {{project-name}} placeholder, and get_configuration(None) (src/main.rs:11) reads the configuration inside the leptos library, outside the checkout"
+      "what": "the folder cargo leptos build --release leaves the server binary in, and what the binary does when a LEPTOS_* variable is missing",
+      "why": "README.md:54 says target/release and README.md:71 says target/server/release; get_configuration(None) (src/main.rs:11) reads the variables and their defaults inside the leptos library, outside the checkout"
+    },
+    {
+      "class": "outside_repository",
+      "unit": ".",
+      "what": "other LEPTOS_* variables that cargo-leptos and the leptos library read, for instance one for the env setting (Cargo.toml:77), are not listed",
+      "why": "the 17 files name six of them (README.md:81-85 and Cargo.toml:58); the full list is in the two tools, outside the checkout"
     },
     {
       "class": "not_established",
       "unit": ".",
-      "what": "the crate's start, build and end-to-end commands (cargo leptos watch, build --release, end-to-end) need a project generated from the template first; the tool installs and npm install in end2end/ do not",
-      "why": "the tracked Cargo.toml (Liquid tags at lines 10-11, placeholders at lines 2 and 44) and src/main.rs:9 ({{crate_name}}) do not parse until cargo leptos new or cargo generate substitutes them (README.md:20)"
+      "what": "whether cargo leptos end-to-end itself starts the site before the tests",
+      "why": "README.md:56-65 gives it as the only step to run the tests and names no separate start, the test hard-codes http://localhost:3000/ (end2end/tests/example.spec.ts:4) and Playwright's own webServer is commented out (end2end/playwright.config.ts:101-104), so the entry says it does; the behaviour is in cargo-leptos, outside the checkout"
+    },
+    {
+      "class": "not_established",
+      "unit": "end2end",
+      "what": "how the Chromium, Firefox and WebKit builds that the tests drive get installed",
+      "why": "end2end/playwright.config.ts:46-67 needs the three browsers, but no file holds playwright install: README.md:47 only asks for npm install, and end2end/package.json:6 has no scripts"
+    },
+    {
+      "class": "not_established",
+      "unit": ".",
+      "what": "a command that publishes or deploys the application",
+      "why": "there is no workflow, container or hosting file; README.md:68-87 describes a copy by hand to a remote server and gives no command for the copy"
     }
   ]
 }

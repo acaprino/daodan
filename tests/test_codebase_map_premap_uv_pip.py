@@ -1,7 +1,7 @@
 """pip's requirements files: uv's resolution of a unit's files (`uv pip compile`) as a package graph, and every
 requirements file the pre-map names in the analyzer's environment and in the dynamic step's restore.
 
-The answer here is in the shape uv 0.11 prints it (`uv pip compile --universal --no-header`); the run on a real
+The answer here is in the shape uv 0.11 prints it (`uv_pip.COMPILE`); the run on a real
 project is on Modal (`tests/test_real_package_build_tools.py`).
 """
 from __future__ import annotations
@@ -72,6 +72,24 @@ def test_a_resolution_that_fails_is_a_model_failed_gap_with_uv_s_words(tmp_path)
     assert "package_graphs" not in record
     [gap] = [g for g in record["gaps"] if g["kind"] == "model_failed"]
     assert gap["path"] == "." and "No solution" in gap["detail"]
+
+
+def test_uv_says_where_it_took_each_package_from(tmp_path):
+    """The index of each package, and the URL of one that a requirement or a dependency names, which has no version."""
+    manifest = project(tmp_path, {"requirements.txt": "-r base.txt\nrequests\n", "base.txt": "corp-lib\nidna\n"})
+    compiled = ("corp-lib==1.0\n    # via -r base.txt\n    # from https://user:token@corp.example/simple\n"
+                "idna==3.21\n    # via\n    #   -r base.txt\n    #   requests\n    # from https://pypi.org/simple\n"
+                "requests==2.32.3\n    # via -r requirements.txt\n    # from https://pypi.org/simple\n"
+                "tool @ git+https://git.example/tool.git@0123456789012345678901234567890123456789\n    # via corp-lib\n")
+    record = premap.write(manifest, sources=(requirements, uv_pip), runner=lambda commands, **_: [
+        {"returncode": 0, "stdout": compiled, "stderr": "", "root": "/work"} for _ in commands])
+    [graph] = record["package_graphs"]
+    assert [(node["name"], node["version"]) for node in graph["nodes"][1:]] == [
+        ("corp-lib", "1.0"), ("idna", "3.21"), ("requests", "2.32.3"), ("tool", None)]
+    assert {row["path"]: row["origins"] for row in record["package_origins"]} == {
+        "requirements.txt": {"==": "https://pypi.org", "corp-lib": "https://corp.example", "tool": "https://git.example"},
+        "base.txt": {"corp-lib": "https://corp.example", "idna": "https://pypi.org"}}
+    assert "token" not in str(record)
 
 
 def test_a_parent_whose_name_starts_with_via_keeps_its_edge():
@@ -174,7 +192,7 @@ def test_included_requirements_keep_their_site_and_share_the_indexers_environmen
 def test_a_new_resolution_of_the_same_requirements_invalidates_the_edges_and_the_index(tmp_path, monkeypatch):
     """Replay uv and SCIP. A second package first appears in the index, outside the requirements graph."""
     from contextlib import nullcontext
-    from daodan.core import edge_view, engine_pass, sandbox_factory
+    from daodan.core import container, edge_view, engine_pass
     from test_codebase_map_code_graph import document, occurrence
 
     manifest = project(tmp_path, {"requirements.txt": "idna>=3\n", "app.py":
@@ -190,7 +208,7 @@ def test_a_new_resolution_of_the_same_requirements_invalidates_the_edges_and_the
             occurrence(3, 9, 12, "scip-python python requests 2.32.3 `requests.api`/get().")]))
         return {"indexes": [[str(path), ""]], "runs": [], "indexer": {"name": python.NAME, "version": python.VERSION}}
 
-    monkeypatch.setattr(sandbox_factory.ContainerRuntimeFactory, "acquire", lambda: nullcontext("fixture"))
+    monkeypatch.setattr(container, "lease", lambda engine=None: nullcontext("fixture"))
     monkeypatch.setattr(python, "index", index)
     monkeypatch.setattr(premap, "SOURCES", (requirements, uv_pip))
     for version in ("3.10", "3.10", "3.11"):
@@ -220,7 +238,7 @@ def test_every_requirements_file_the_pre_map_names_is_read_and_restored(tmp_path
                                                                "setup.py"]
     line = preparation.restore("pip", ["."])
     # the root file, the project's own dependencies, always; every other requirements file beside it
-    assert 'a="-r $r"; for x in *requirements*.txt requirements/*.txt' in line and "$a --overrides" in line
+    assert 'set -- -r "$r"; for x in *requirements*.txt requirements/*.txt' in line and '"$@" --overrides' in line
 
 
 def test_python_index_uses_pips_parsed_requirements_without_reading_the_files_again(tmp_path, monkeypatch):

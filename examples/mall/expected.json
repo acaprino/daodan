@@ -212,7 +212,9 @@
    "source_roots": [
     "mall-mbg"
    ],
-   "depends_on": []
+   "depends_on": [
+    "com.macro.mall:mall-common"
+   ]
   },
   {
    "name": "com.macro.mall:mall-security",
@@ -222,7 +224,9 @@
    "source_roots": [
     "mall-security"
    ],
-   "depends_on": []
+   "depends_on": [
+    "com.macro.mall:mall-common"
+   ]
   },
   {
    "name": "com.macro.mall:mall-demo",
@@ -232,7 +236,9 @@
    "source_roots": [
     "mall-demo"
    ],
-   "depends_on": []
+   "depends_on": [
+    "com.macro.mall:mall-mbg"
+   ]
   },
   {
    "name": "com.macro.mall:mall-admin",
@@ -242,7 +248,10 @@
    "source_roots": [
     "mall-admin"
    ],
-   "depends_on": []
+   "depends_on": [
+    "com.macro.mall:mall-mbg",
+    "com.macro.mall:mall-security"
+   ]
   },
   {
    "name": "com.macro.mall:mall-search",
@@ -252,7 +261,9 @@
    "source_roots": [
     "mall-search"
    ],
-   "depends_on": []
+   "depends_on": [
+    "com.macro.mall:mall-mbg"
+   ]
   },
   {
    "name": "com.macro.mall:mall-portal",
@@ -262,7 +273,10 @@
    "source_roots": [
     "mall-portal"
    ],
-   "depends_on": []
+   "depends_on": [
+    "com.macro.mall:mall-mbg",
+    "com.macro.mall:mall-security"
+   ]
   }
  ]
 }

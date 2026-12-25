@@ -1,0 +1,338 @@
+{
+  "languages": [
+    {
+      "path": "katrain/__main__.py",
+      "language": "Python"
+    },
+    {
+      "path": "katrain/core/engine.py",
+      "language": "Python"
+    },
+    {
+      "path": "katrain/core/remote_engine.py",
+      "language": "Python"
+    },
+    {
+      "path": "katrain/gui/badukpan.py",
+      "language": "Python"
+    },
+    {
+      "path": "katrain/gui.kv",
+      "language": "KvLang"
+    },
+    {
+      "path": "katrain/popups.kv",
+      "language": "KvLang"
+    },
+    {
+      "path": "i18n.py",
+      "language": "Python"
+    },
+    {
+      "path": "spec/build_appimage.sh",
+      "language": "Shell"
+    },
+    {
+      "path": ".github/workflows/test_and_build.yaml",
+      "language": "YAML"
+    },
+    {
+      "path": "pyproject.toml",
+      "language": "TOML"
+    },
+    {
+      "path": "uv.lock",
+      "language": "TOML"
+    },
+    {
+      "path": "katrain/config.json",
+      "language": "JSON"
+    },
+    {
+      "path": "tests/test_remote_engine.py",
+      "language": "Python"
+    },
+    {
+      "path": "README.md",
+      "language": "Markdown"
+    }
+  ],
+  "excluded": [
+    {
+      "path": "README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "INSTALL.md",
+      "why": "documentation"
+    },
+    {
+      "path": "ENGINE.md",
+      "why": "documentation"
+    },
+    {
+      "path": "THEMES.md",
+      "why": "documentation"
+    },
+    {
+      "path": "CONTRIBUTIONS.md",
+      "why": "documentation"
+    },
+    {
+      "path": "LICENSE",
+      "why": "documentation"
+    }
+  ],
+  "units": [
+    {
+      "name": "KaTrain",
+      "kind": "python-project",
+      "root": ".",
+      "manifest": "pyproject.toml",
+      "source_roots": [
+        "katrain"
+      ],
+      "depends_on": [],
+      "config": {
+        "entry_files": [
+          "katrain/__main__.py",
+          "katrain.py",
+          "i18n.py"
+        ]
+      }
+    }
+  ],
+  "workspace": null,
+  "toolchains": [
+    {
+      "tool": "Python",
+      "version": ">=3.11,<3.14",
+      "declared_in": "pyproject.toml"
+    },
+    {
+      "tool": "Python",
+      "version": "3.12",
+      "declared_in": ".python_version"
+    },
+    {
+      "tool": "Python",
+      "version": "3.11",
+      "declared_in": ".github/actions/setup-python-uv/action.yml"
+    },
+    {
+      "tool": "uv",
+      "version": "0.11.17",
+      "declared_in": ".github/actions/setup-python-uv/action.yml"
+    },
+    {
+      "tool": "Kivy",
+      "version": ">=2.3.1",
+      "declared_in": "pyproject.toml"
+    }
+  ],
+  "dependencies": [
+    {
+      "unit": "KaTrain",
+      "name": "pygame",
+      "declared": "~=2.0",
+      "resolved": "2.6.1",
+      "scope": "runtime",
+      "declared_in": "pyproject.toml"
+    },
+    {
+      "unit": "KaTrain",
+      "name": "screeninfo",
+      "declared": ">=0.8.1,<0.9",
+      "resolved": "0.8.1",
+      "scope": "runtime",
+      "declared_in": "pyproject.toml"
+    },
+    {
+      "unit": "KaTrain",
+      "name": "chardet",
+      "declared": ">=5.2.0,<6",
+      "resolved": "5.2.0",
+      "scope": "runtime",
+      "declared_in": "pyproject.toml"
+    },
+    {
+      "unit": "KaTrain",
+      "name": "docutils",
+      "declared": ">=0.21.2",
+      "resolved": "0.23.1",
+      "scope": "runtime",
+      "declared_in": "pyproject.toml"
+    },
+    {
+      "unit": "KaTrain",
+      "name": "ffpyplayer",
+      "declared": ">=4.5.1",
+      "resolved": "4.5.4",
+      "scope": "runtime",
+      "declared_in": "pyproject.toml"
+    },
+    {
+      "unit": "KaTrain",
+      "name": "urllib3",
+      "declared": ">=2.2.2",
+      "resolved": "2.8.0",
+      "scope": "runtime",
+      "declared_in": "pyproject.toml"
+    },
+    {
+      "unit": "KaTrain",
+      "name": "kivy",
+      "declared": ">=2.3.1",
+      "resolved": "2.3.2",
+      "scope": "runtime",
+      "declared_in": "pyproject.toml"
+    },
+    {
+      "unit": "KaTrain",
+      "name": "websocket-client",
+      "declared": ">=1.9.0",
+      "resolved": "1.9.2",
+      "scope": "runtime",
+      "declared_in": "pyproject.toml"
+    },
+    {
+      "unit": "KaTrain",
+      "name": "certifi",
+      "declared": ">=2026.2.25",
+      "resolved": "2026.11.20",
+      "scope": "runtime",
+      "declared_in": "pyproject.toml"
+    },
+    {
+      "unit": "KaTrain",
+      "name": "pysgf",
+      "declared": ">=1.0.0,<2",
+      "resolved": "1.0.0",
+      "scope": "runtime",
+      "declared_in": "pyproject.toml"
+    },
+    {
+      "unit": "KaTrain",
+      "name": "hatchling",
+      "declared": "*",
+      "resolved": null,
+      "scope": "build",
+      "declared_in": "pyproject.toml#build-system.requires"
+    },
+    {
+      "unit": "KaTrain",
+      "name": "polib",
+      "declared": ">=1.2.0,<2",
+      "resolved": "1.2.0",
+      "scope": "dev",
+      "declared_in": "pyproject.toml#dependency-groups.dev"
+    },
+    {
+      "unit": "KaTrain",
+      "name": "pyinstaller",
+      "declared": ">=6.14.1",
+      "resolved": "6.22.3",
+      "scope": "dev",
+      "declared_in": "pyproject.toml#dependency-groups.dev"
+    },
+    {
+      "unit": "KaTrain",
+      "name": "pytest",
+      "declared": ">=8.3.2",
+      "resolved": "9.2.0",
+      "scope": "dev",
+      "declared_in": "pyproject.toml#dependency-groups.dev"
+    },
+    {
+      "unit": "KaTrain",
+      "name": "ruff",
+      "declared": ">=0.15.8",
+      "resolved": "0.17.6",
+      "scope": "dev",
+      "declared_in": "pyproject.toml#dependency-groups.dev"
+    },
+    {
+      "unit": "KaTrain",
+      "name": "tomli",
+      "declared": ">=1.2.0",
+      "resolved": null,
+      "scope": "dev",
+      "declared_in": "pyproject.toml#dependency-groups.dev"
+    }
+  ],
+  "frameworks": [
+    {
+      "name": "Kivy",
+      "unit": "KaTrain",
+      "evidence": "katrain/__main__.py#L64"
+    }
+  ],
+  "services": [
+    {
+      "name": "KataGo engine",
+      "kind": "local process",
+      "evidence": "katrain/core/engine.py#L176"
+    },
+    {
+      "name": "Remote KataGo server",
+      "kind": "WebSocket",
+      "evidence": "katrain/core/remote_engine.py#L99"
+    },
+    {
+      "name": "KataGo distributed training server",
+      "kind": "HTTPS",
+      "evidence": "katrain/gui/popups.py#L482"
+    },
+    {
+      "name": "GitHub",
+      "kind": "HTTPS",
+      "evidence": "katrain/gui/popups.py#L486"
+    },
+    {
+      "name": "PyPI",
+      "kind": "HTTPS",
+      "evidence": ".github/workflows/test_and_build.yaml#L278"
+    },
+    {
+      "name": "Github Actions",
+      "kind": "CI",
+      "evidence": ".github/workflows/test_and_build.yaml#L3"
+    },
+    {
+      "name": "System clipboard",
+      "kind": "desktop API",
+      "evidence": "katrain/__main__.py#L658"
+    },
+    {
+      "name": "Default web browser",
+      "kind": "desktop API",
+      "evidence": "katrain/__main__.py#L968"
+    },
+    {
+      "name": "SGF URL host",
+      "kind": "HTTPS",
+      "evidence": "katrain/__main__.py#L667"
+    },
+    {
+      "name": "Homebrew",
+      "kind": "package manager",
+      "evidence": ".github/workflows/test_and_build.yaml#L133"
+    }
+  ],
+  "needs": {
+    "container": false,
+    "reason": "Kivy desktop GUI requires a graphical display (or Xvfb on Linux) and OpenCL/CPU KataGo binary; tests run headless with mocked engines except test_ai_strategies which skips when CI=true."
+  },
+  "traps": [
+    "spec/KaTrain.spec has capital K and T, while .github/workflows/test_and_build.yaml:77 and :156 invoke spec/katrain.spec (works on case-insensitive Windows/macOS; Linux line 209 uses spec/KaTrain.spec).",
+    "katrain/KataGo/katago is a Type 2 AppImage on Linux; spec/build_appimage.sh:32 unpacks it inside the outer AppImage to avoid nested FUSE mounts.",
+    "The repository tracks .python_version (underscore) with 3.12 rather than standard .python-version (hyphen), while .github/actions/setup-python-uv/action.yml defaults to Python 3.11 and pyproject.toml requires >=3.11,<3.14.",
+    "katrain/__main__.py:829 imports optional yappi profiler on F10/F11 when debug_level >= 2, though yappi is not declared in pyproject.toml.",
+    "katrain/KataGo/contribute_config.cfg:3-4 ships placeholder username = x and password = x that KataGoContributeEngine overrides from ~/.katrain/config.json via -override-config.",
+    "i18n.py:19 skips the Spanish locale (INACTIVE_LANGS = ['es']), and katrain/gui.kv:1049 comments out the Spanish flag button.",
+    "test_katrain.spec at the repository root is a standalone PyInstaller spec that bundles no data files and is not invoked by CI.",
+    "katrain/gui/sound.py:39 spawns a Python subprocess probe on non-Windows non-frozen builds before SDL2 window creation because Kivy SoundLoader.load() deadlocks without an audio device.",
+    "katrain/__main__.py:667 fetches arbitrary http(s) URLs pasted into the clipboard via urllib3 before parsing as SGF.",
+    "katrain/config.json:33 has general.version = 1.20.0 (matching CONFIG_MIN_VERSION), while pyproject.toml:3 and katrain/core/constants.py:2 declare VERSION = 1.20.1."
+  ]
+}

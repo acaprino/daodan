@@ -1,7 +1,7 @@
 {
   "name": "stack-analyzer-daodan",
   "private": true,
-  "version": "1.27.6-daodan.25",
+  "version": "1.27.6-daodan.26",
   "description": "Static detection of the technologies a repository uses, with evidence for each one. Derived from Specfy's stack-analyser (MIT).",
   "main": "./dist/index.js",
   "bin": {
@@ -76,6 +76,8 @@
     "nanoid": "5.1.5",
     "npm-package-arg": "13.0.2",
     "ora": "8.2.0",
+    "properties-file": "5.0.8",
+    "rork-xcode": "0.13.0",
     "saxes": "6.0.0",
     "smol-toml": "1.9.1",
     "spdx-expression-parse": "4.0.0",
@@ -113,6 +115,8 @@
     "nanoid",
     "npm-package-arg",
     "ora",
+    "properties-file",
+    "rork-xcode",
     "saxes",
     "smol-toml",
     "spdx-expression-parse",

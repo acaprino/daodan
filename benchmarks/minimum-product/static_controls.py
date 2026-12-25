@@ -6,12 +6,12 @@ import sys
 import tempfile
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE))
+sys.path[:0] = [str(HERE), str(HERE.parents[1])]
 
-from inventory import git, pinned_checkout, put, table  # noqa: E402
+from _meter import CheckoutCache, load_pins, load_tsv, open_verified_snapshot, put  # noqa: E402
 from calls import labelled_site  # noqa: E402
-from entry_measure import compare  # noqa: E402
-from daodan.core import code_graph, entries, snapshot  # noqa: E402
+from entry_measure import compare, site  # noqa: E402
+from daodan.core import code_graph, edge_view, entries, snapshot  # noqa: E402
 from daodan.core.snapshot_store import open_snapshot  # noqa: E402
 
 
@@ -24,10 +24,12 @@ def call_control(manifest, row):
         if len(sites) != 1:
             return {"result": "ambiguous-site" if sites else "missing-site"}
         identity, span = sites[0]
-        if row["scenario"] != "no-document":
-            return {"result": "located", "span": span}
         index = code_graph.Index(snap.root)
         _, absent = code_graph.build(index, snap, language, {}, {})
+        if row["scenario"] != "no-document":
+            ref = absent[identity]
+            return {"result": "located", "span": span, "lexical": ref["resolution"],
+                    "empty_index": {"reason": ref["hole"], "targets": len(ref["ends"])}}
         index.documents[path] = []
         _, empty = code_graph.build(index, snap, language, {}, {})
         first, second = absent[identity], empty[identity]
@@ -58,32 +60,73 @@ def paired_events():
             yield {"kind": "probe", "case": name, **compare(labels, events, events)}
 
 
-def measure(directory):
-    pins = {row["case"]: row["commit"] for row in table("cases.tsv") if row["languages"] != "-"}
-    for row in table("calls.tsv"):
-        kind = "omission" if row["scenario"] == "no-document" else "site"
+def interface_controls(cache, pins):
+    """Classify declarations and concrete bodies separately at the pinned locations in `interfaces.tsv`."""
+    for row in load_tsv("interfaces.tsv"):
         case, path = row["case"], row["file"]
-        checkout = pinned_checkout(directory, case, pins[case])
+        commit = pins[case]
         with tempfile.TemporaryDirectory() as work:
             root = Path(work) / "source"
-            put(root, path, git(checkout, "show", f"{pins[case]}:{path}"))
+            put(root, path, cache.blob(case, commit, path))
             manifest = root.parent / "manifest.sqlite"
             snapshot.read_project(root, manifest)
-            yield {"kind": kind, **row, "commit": pins[case], **call_control(manifest, row)}
+            with open_snapshot(manifest) as store:
+                [(identity,)] = store.connection.execute(
+                    "SELECT id FROM sem_declarations WHERE file=? AND name=? AND l0=?",
+                    (path, row["method"], int(row["line"])))
+                result = edge_view.classify_target_kind(store, identity)
+            yield {"kind": "interface", **row, "commit": commit, "result": result}
 
-    labels = [r for r in table("entries.tsv") if r["kind"] == "event"]
+
+def flow_citations(cache, pins):
+    """D08.1. Each step of a flow quotes its line exactly at the pinned commit."""
+    for row in load_tsv("flows.tsv"):
+        case, (path, line) = row["case"], site(row["site"])
+        commit = pins[case]
+        source = cache.blob(case, commit, path).decode()
+        if row["has"] not in source.splitlines()[line - 1]:
+            raise ValueError(f"{case}: {row['site']} does not hold {row['has']}")
+        yield {"kind": "flow", "case": case, "commit": commit, "step": row["step"], "turn": row["turn"],
+               "file": path, "line": line, "result": "located"}
+
+
+def measure(directory):
+    pins = load_pins()
+    cache = CheckoutCache(directory)
+    yield from flow_citations(cache, pins)
+    yield from interface_controls(cache, pins)
+    for row in load_tsv("calls.tsv"):
+        kind = "omission" if row["scenario"] == "no-document" else "site"
+        case, path = row["case"], row["file"]
+        commit = pins[case]
+        with tempfile.TemporaryDirectory() as work:
+            root = Path(work) / "source"
+            source = cache.blob(case, commit, path)
+            put(root, path, source)
+            manifest = root.parent / "manifest.sqlite"
+            snapshot.read_project(root, manifest)
+            result = call_control(manifest, row)
+            if kind == "site":
+                # Shift the site without changing its expression. Use a fresh manifest so that
+                # a stale byte position cannot pass by reusing the old store.
+                put(root, path, b"\n" + source)
+                edited = root.parent / "after.sqlite"
+                snapshot.read_project(root, edited)
+                result["edited"] = call_control(edited, {**row, "line": int(row["line"]) + 1})
+            yield {"kind": kind, **row, "commit": commit, **result}
+
+    labels = [r for r in load_tsv("entries.tsv") if r["kind"] == "event"]
     for case in sorted({row["case"] for row in labels}):
-        checkout = pinned_checkout(directory, case, pins[case])
+        commit = pins[case]
+        checkout = cache.checkout(case, commit)
         with tempfile.TemporaryDirectory() as work:
             manifest = Path(work) / "manifest.sqlite"
             snapshot.read_project(checkout, manifest)
-            with open_snapshot(manifest) as store:
-                revision = store.get("git") or {}
-                if revision.get("commit") != pins[case][:12] or revision.get("dirty") is not False:
-                    raise ValueError(f"{case}: need the clean reference at {pins[case]}")
+            with open_verified_snapshot(manifest, commit, dirty=False):
+                pass
             events = [row for row in entries._stored_rows(manifest) if row.get("event")]
             sample = [row for row in labels if row["case"] == case]
-            yield {"kind": "events", "case": case, "commit": pins[case], **compare(sample, events, events)}
+            yield {"kind": "events", "case": case, "commit": commit, **compare(sample, events, events)}
 
 
 if __name__ == "__main__":

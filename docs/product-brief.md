@@ -7,6 +7,30 @@
 Daodan collega il codice alle azioni dell'utente e alle chiamate registrate. La stessa mappa aiuta
 le persone a capire il progetto e gli agenti AI a risparmiare token.
 
+## Strumenti e IA lavorano insieme
+
+Daodan raccoglie i comandi di build, test e avvio dalle dichiarazioni del progetto e dai suoi
+strumenti ufficiali. Se attivi l’IA, il modello parte da questi dati e usa il contesto per
+proporre altri comandi o completare quelli trovati.
+
+Per esempio, Daodan può trovare uno script di avvio. Solo il README spiega quale parametro
+passargli per avviare il servizio che ti interessa. L’IA può proporti il comando completo
+citando quel passaggio. Tu scegli se eseguirlo in Kiri e puoi verificare se il servizio risponde.
+
+**Le versioni degli strumenti le determina Daodan.** Il modello può usare le versioni già rilevate
+per spiegare un errore. La ricerca e la scelta spettano agli strumenti di preparazione, anche dopo
+un errore. Vale il vincolo del progetto. Quando il progetto richiede uno strumento senza indicare una
+versione, [la preparazione](adr/2026-12-23-resolve-project-toolchains-and-use-the-latest-stable-by-default.md) installa l’ultima stabile disponibile in Kiri.
+Se la ricerca o il download fallisce, Daodan segnala quale strumento manca.
+
+**Esempio.** Il negozio richiede Node 22. Daodan cerca la versione più recente di quella serie.
+Se la build fallisce, l’IA può suggerire un comando diverso. La serie resta 22.
+Per il catalogo, che non dichiara alcuna versione di Node, Daodan installa la stabile più recente.
+
+**È normale che senza IA Daodan trovi meno comandi.** Il valore della collaborazione si misura
+su ciò che riesci a verificare nel progetto. Se tre comandi avviano tutti lo stesso servizio,
+hai verificato un solo obiettivo.
+
 ## Per chi
 
 | Chi | Domanda | Da dove parte |
@@ -91,6 +115,8 @@ i [limiti del mascheramento](overview/safety-model.md#remaining-risks) prima di 
 
 Gli [esperimenti sul recupero del contesto](../benchmarks/context-retrieval/README.md) hanno studiato
 quale codice fornire all'agente. Resta da misurare il risparmio complessivo sul compito.
+I [compiti con e senza mappa](../benchmarks/map-tasks/README.md) fissano progetto, modelli, soluzioni di
+riferimento e regola di decisione del primo confronto, ancora da eseguire.
 
 ## Come si misura se Daodan ha ragione
 
@@ -103,4 +129,3 @@ un'osservazione durante un test rispondono a domande diverse.
 
 - Quale compito mettere al centro della prima esperienza per una persona e per un agente?
 - Quali misure del corpus rappresentano meglio ciascun pilastro?
-- Quali compiti e modelli includere nel primo confronto riproducibile sui token?

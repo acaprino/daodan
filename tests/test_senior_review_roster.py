@@ -15,7 +15,7 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = REPO_ROOT / "daodan/core"
 
-from daodan.core import review_roster  # noqa: E402
+from daodan.core import composition, review_roster  # noqa: E402
 
 
 def diff_of(path):
@@ -206,6 +206,23 @@ class RigorTest(unittest.TestCase):
             roster = compute(diff_of(non_ui))
             self.assertNotIn(role, roster["roster"], non_ui)
             self.assertFalse(roster["signals"]["content"]["ui_coherence"], non_ui)
+
+    def test_a_changed_view_or_style_is_read_for_accessibility_and_layers_in_one_job(self):
+        """The file is enough: a word that names a layer is not needed, and adds no second job."""
+        entries = {row["id"]: row for row in composition.load_catalog(composition.DEFAULT_ROOT)["entries"]}
+        role = "senior-review:accessibility-auditor"
+        self.assertIn("senior-review:ui-layering-auditor", composition.leaf_roles(role, entries))
+        for shape in ("branch", "light"):
+            for path in ("src/Drawer.tsx", "src/Cart.jsx", "app/Menu.vue", "app/Row.svelte", "web/theme.css",
+                         "web/theme.scss", "web/theme.less", "templates/page.html.j2"):
+                for line in ("+x = 2", "+.menu { position: fixed; z-index: 40; }"):
+                    roster = compute(diff_of(path).replace("+x = 2", line), shape=shape)
+                    required = [row["specialist_id"] for row in roster["required_specialists"]]
+                    self.assertIn(role, required, (shape, path, line))
+                    self.assertNotIn("senior-review:ui-layering-auditor", required, (shape, path, line))
+            for path in ("src/rows.ts", "tests/Drawer.test.tsx", "docs/layers.md"):
+                roster = compute(diff_of(path), shape=shape)
+                self.assertNotIn(role, [row["specialist_id"] for row in roster["required_specialists"]], (shape, path))
 
     def test_trace_limits_and_outdated_sources_remain_visible_to_selection(self):
         facts = {"complete": False, "source_gaps": [{"kind": "observations_stale", "remedy": "repeat"}],

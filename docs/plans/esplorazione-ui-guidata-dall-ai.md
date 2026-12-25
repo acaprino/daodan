@@ -297,7 +297,7 @@ Un blocco può emergere dalla schermata, da `login_wall.cjs`, dal proxy o da `ui
 
 1. Daodan cerca una via già predisposta dal progetto e autorizzata per quel destinatario. Un valore di esempio non è una credenziale.
 2. `ui_need` può indicare `login`, `credential`, `otp`, `input`, `choice`, `file` o `blocked`. La sessione correla la richiesta ad analisi, app, finestra, obiettivo e campo verificato. Al modello restituisce soltanto `available`, `asked`, `declined` o `not_passable`.
-3. Per una richiesta ammessa si propone `awaiting_input` nel piano. Risponde la persona nell’App. Il modello non concede consensi. Le decisioni sugli host restano nel [canale di rete esistente](../adr/2026-12-12-approve-other-hosts-in-the-app-holding-the-connection-or-for-one-analysis-by-a-flag.md). Senza App, dopo un rifiuto o a tempo scaduto rimane la lacuna.
+3. Per una richiesta ammessa si propone `awaiting_input` nel piano. Risponde la persona nell’App. Il modello non concede consensi. Le decisioni sugli host restano nel [canale di rete esistente](../adr/2026-12-22-scope-host-decisions-and-waiting-to-one-analysis.md). Senza App, dopo un rifiuto o a tempo scaduto rimane la lacuna.
 4. Si sospende il percorso bloccato. Si possono seguire solo obiettivi indipendenti e sicuri. Alla ripresa si riconfermano schermata e destinatario, si aggiornano le maschere prima dell’uso e si chiede una nuova lettura. Una risposta tardiva a un’altra sessione si scarta.
 
 CAPTCHA, SMS, WebAuthn e host negati fermano l’automazione. Resta da valutare un accesso manuale alla pagina nel container. L’eventuale supporto MCP a [elicitation](https://modelcontextprotocol.io/specification/2025-11-25/client/elicitation) non autorizza mai a raccogliere password o token in modalità form. Il disegno mantiene il canale dell’App.
@@ -310,13 +310,13 @@ Si propone di raccogliere insieme le variabili mancanti e gli host previsti prim
 
 | Richiesta | Da dove la prevede Daodan prima del run | Oggi |
 | --- | --- | --- |
-| Variabili d’ambiente senza valore | `variables_of` elenca per ogni comando le variabili della CI, degli esempi `.env` tracciati, dei `.env` privati usati da Compose o Dockerfile e i valori già dati (`dynamic/__init__.py:970-1135`) | In parte. La scelta dei comandi chiede già i valori prima del passo 7 (`app.py:402-428`). I segreti della CI (`${{ secrets.X }}`) e i valori calcolati vengono saltati e restano testo di una lacuna |
+| Variabili d’ambiente senza valore | `variables_of` elenca per ogni comando le variabili della CI, degli esempi `.env` tracciati, dei `.env` privati usati da Compose o Dockerfile e i valori già dati (`dynamic/__init__.py:970-1135`) | In parte. La scelta dei comandi chiede già i valori prima del passo 7 (`app.py:402-428`) e la [conversazione](../adr/2026-12-24-ask-in-the-conversation-for-what-a-start-needs.md) quelli che mancano ancora a un avvio. I segreti della CI (`${{ secrets.X }}`) e i valori calcolati vengono saltati e restano testo di una lacuna |
 | Host esterni | Registri, feed e repository dichiarati dal progetto (`preparation/__init__.py:509-521`) | In parte. `egress.preflight` li chiede al primo passo che li usa, e «una volta» vale per l’analisi. L’esplorazione chiede a corsa avviata. Gli host scritti nel codice non arrivano a `egress`. Si approvano solo le porte 443 e 80 |
-| Login e credenziali | Al primo giro, da nessuna parte. Un login visto in un’analisi precedente è già scritto nel registro dell’esplorazione (`explore.cjs:546-548`), ma nessuno lo rilegge | No. Si scopre solo esplorando e diventa la lacuna `login_not_passed` |
+| Login e credenziali | Al primo giro, da nessuna parte. Un login visto in un’analisi precedente è già scritto nel registro dell’esplorazione (`explore.cjs:546-548`), ma nessuno lo rilegge | No. Si scopre solo esplorando. La [conversazione](../adr/2026-12-24-ask-in-the-conversation-for-what-a-start-needs.md) chiede allora utente e password e l’esplorazione si ripete. Un login che non si passa così resta la lacuna `login_not_passed` |
 | Consenso per effetti reali | Perimetro del progetto e azione a rischio, da definire nella decisione 4 | Questione aperta nella spec proposta |
 | OTP e CAPTCHA | Emergono sulla pagina | Restano blocchi con la causa |
 
-Con la [scelta salvata dal 16 dicembre](../adr/2026-12-13-run-project-commands-for-observation-only-when-the-person-asks.md) la pausa andrebbe prima del passo 7, quando il passo 4 ha reso disponibili le variabili. Si possono riusare `egress.collect` per gli host previsti e `variables_of` per i nomi noti, conservando anche quelli dei segreti CI mancanti. Le variabili citate soltanto nel codice restano fuori. I valori di prova richiedono il keyring. Oggi `env_values` sta in un JSON nella cache locale (`commands.py:375-385`).
+Con la [scelta salvata dal 16 dicembre](../adr/2026-12-21-verify-only-selected-suites-before-application-starts.md) la pausa andrebbe prima del passo 7, quando il passo 4 ha reso disponibili le variabili. Si possono riusare `egress.collect` per gli host previsti e `variables_of` per i nomi noti, conservando anche quelli dei segreti CI mancanti. Le variabili citate soltanto nel codice restano fuori. I valori di prova stanno nella [cassaforte](../reference/configuration.md#the-vault).
 
 ## Segreti
 
@@ -325,7 +325,7 @@ Il modello indica un nome. Daodan risolve il valore soltanto per un campo verifi
 - Usare solo account e dati di prova. Mascherare prima di esporre testo, URL, errori, diagnostica, log e registri, comprese le forme codificate note. Rimuovere query sensibili e credenziali dagli indirizzi. [`secret_mask.tool_result`](../../daodan/core/secret_mask.py) può trattenere una risposta ambigua. Si restituisce una causa sicura, senza ripescare il contenuto originale.
 - L’opzione `--secrets` di Playwright aiuta a sostituire i valori. La CLI carica il dotenv alla configurazione. Il percorso in processo con mappa in memoria aggiornabile è da provare. La sicurezza richiede comunque controlli della sessione e del driver.
 - Tenere credenziali e storage di sessione fuori dalle directory caricabili. Un upload accetta solo un ID risolto da Daodan in un file di prova consentito. Lo storage resta confinato alla corsa e viene eliminato alla fine.
-- Le maschere testuali non proteggono i pixel. Se la cattura è incerta, si scarta prima di inviarla. La traccia, il file `.daodan` e i log non conservano immagini o valori.
+- Le maschere testuali non proteggono i pixel. Se la cattura è incerta, si scarta prima di inviarla. La traccia, il file `.daodan` e i log non conservano immagini o valori. Fa eccezione la foto delle schermate nella mappa del flusso, decisa il 25 dicembre: le sue regole le scrive [D29.2](prodotto-minimo/piano.md#100--d292--costruire-la-mappa-del-flusso-dalle-esplorazioni).
 
 ## Validazione, registro, replay, copertura
 
@@ -423,8 +423,8 @@ Anche con esito positivo di questi casi restano da provare la chiusura per memor
 | Documento | Cosa si conserva | Cosa richiede una decisione |
 | --- | --- | --- |
 | [Esplorazione in due passaggi](../adr/2026-12-09-explore-programmatically-first-and-let-a-model-act-only-on-the-gaps.md), proposta | Giro scritto prima dell’AI, canale chiuso, limiti per lacuna e per app | Estensione dei sei comandi originari, immagini e cambio di pilota dopo la prima vista. Un eventuale modello dal primo gesto si misura a parte. |
-| [Accessi](../adr/2026-11-29-pass-access-barriers-the-projects-way-first-then-with-test-credentials-in-the-keyring.md) e [spec proposta](../specs/proposed/access-and-credentials.md) | Via predisposta dal progetto, account di prova e keyring | Consentire richieste per campi di form durante la corsa. Oggi la proposta le colloca alla fine dell’azione. Nessuna registrazione automatica su servizi reali. |
-| [Isolamento](../adr/2026-12-11-run-project-code-only-in-daodans-container.md) e [approvazioni](../adr/2026-12-12-approve-other-hosts-in-the-app-holding-the-connection-or-for-one-analysis-by-a-flag.md) | Progetto confinato in Kiri, decisioni dell’utente sul proprio computer | Una VM per eseguibili Windows esige una modifica esplicita della regola di isolamento. |
+| [Domande nella conversazione](../adr/2026-12-24-ask-in-the-conversation-for-what-a-start-needs.md), [cassaforte](../adr/2026-12-24-keep-what-a-person-gives-in-one-file-their-password-opens.md) e [spec sugli accessi](../specs/proposed/access-and-credentials.md) | Account di prova, valori in un file cifrato e, nella proposta, prima la via predisposta dal progetto | Consentire richieste per campi di form durante la corsa. Oggi Daodan le fa fra un giro e l’altro. Nessuna registrazione automatica su servizi reali. |
+| [Isolamento](../adr/2026-12-11-run-project-code-only-in-daodans-container.md) e [approvazioni](../adr/2026-12-22-scope-host-decisions-and-waiting-to-one-analysis.md) | Progetto confinato in Kiri, decisioni dell’utente sul proprio computer | Una VM per eseguibili Windows esige una modifica esplicita della regola di isolamento. |
 | [Configurazione](../reference/configuration.md), [desktop](../architecture/services/desktop-windows.md) e [passo 7](../architecture/steps/07-run-and-observe.md) | Descrivono il prodotto attuale | Aggiornare le istruzioni operative insieme all’implementazione misurata. |
 
 ## Decisioni per Alfio
@@ -432,7 +432,7 @@ Anche con esito positivo di questi casi restano da provare la chiusura per memor
 Le raccomandazioni seguenti restano aperte.
 
 1. **Senza motore.** Conservare il giro scritto e il replay. Valutare il ritiro del solo pilota esaustivo di `explore.cjs` dopo il confronto, separatamente dalla strumentazione web condivisa.
-2. **Credenziali durante il giro.** Consentire nell’App la pausa per i soli campi del form con valori di prova nel keyring. Le variabili di processo richiedono un avvio compatibile.
+2. **Credenziali durante il giro.** Consentire nell’App la pausa per i soli campi del form con valori di prova nella cassaforte. Le variabili di processo richiedono un avvio compatibile.
 3. **Toolkit senza albero.** Mantenere il lettore Tk e misurare prima la sola visione. Valutare l’input per punto con un protocollo distinto. Fino alla decisione resta `window_not_explored` quando mancano azioni sicure.
 4. **Effetti remoti reali.** Richiedere account di prova e consenso esplicito per progetto e azione a rischio. Se il perimetro non è controllabile, saltare l’azione e documentare la causa.
 5. **Piattaforme future.** Decidere se ammettere una VM Windows come ambiente isolato di Daodan. Per il mobile scegliere il ponte dopo una prova degli strumenti ufficiali.

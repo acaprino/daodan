@@ -1,0 +1,470 @@
+{
+  "modes": {
+    "full": {
+      "cases": {
+        "actual": {
+          "commit": "9f046e7d638b0e775d678af3c15380fa43a2f3d3",
+          "deviations": {
+            "extra": [
+              {
+                "families": [
+                  "docker-compose"
+                ],
+                "manifests": [
+                  "docker-compose.yml"
+                ],
+                "name": "actual-development",
+                "root": ".",
+                "runs": 3
+              }
+            ],
+            "files": [
+              {
+                "count": 13,
+                "detected": "mobile-client",
+                "expected": "packages/mobile-client/ios/App",
+                "in_scope": false,
+                "runs": 3,
+                "sample": [
+                  "packages/mobile-client/ios/App/App.xcodeproj/project.pbxproj",
+                  "packages/mobile-client/ios/App/App.xcworkspace/xcshareddata/IDEWorkspaceChecks.plist",
+                  "packages/mobile-client/ios/App/App/AppDelegate.swift"
+                ]
+              }
+            ],
+            "missing": [
+              {
+                "family": "cocoapods",
+                "gaps": [],
+                "in_scope": false,
+                "manifest": "packages/mobile-client/ios/App/Podfile",
+                "root": "packages/mobile-client/ios/App",
+                "runs": 3,
+                "unit": "packages/mobile-client/ios/App"
+              }
+            ]
+          },
+          "groups": [
+            "node",
+            "jvm",
+            "monorepo"
+          ],
+          "repeatability": {
+            "differing": [],
+            "identical": true,
+            "ran": 3,
+            "runs": 3
+          },
+          "runs": [
+            {
+              "daodan": "7644a811707b3f514157a405698642a738bbd42d",
+              "deviation_counts": {
+                "duplicate": 0,
+                "edges_extra": 0,
+                "edges_extra_unexpected_end": 0,
+                "edges_missing_end_absent": 0,
+                "edges_missing_ends_found": 0,
+                "edges_other_relation": 0,
+                "extra": 1,
+                "missing": 1,
+                "missing_in_scope": 0,
+                "renamed": 0
+              },
+              "edges": {
+                "correct": 31,
+                "detected": 31,
+                "expected": 31,
+                "from_code_not_asked": 1,
+                "precision": 1.0,
+                "recall": 1.0,
+                "recall_ends_found": 1.0
+              },
+              "files": {
+                "accuracy": 0.996,
+                "correct": 2920,
+                "files": 2933,
+                "shared": 0,
+                "wrong": 13,
+                "wrong_outside_scope": 13
+              },
+              "network": [
+                {
+                  "answer": "once",
+                  "by": "flag",
+                  "host": "github.com",
+                  "port": "443",
+                  "tool": "tsc"
+                },
+                {
+                  "answer": "once",
+                  "by": "flag",
+                  "host": "codeload.github.com",
+                  "port": "443",
+                  "tool": "tsc"
+                },
+                {
+                  "answer": "once",
+                  "by": "flag",
+                  "host": "objects.githubusercontent.com",
+                  "port": "443",
+                  "tool": "tsc"
+                },
+                {
+                  "answer": "once",
+                  "by": "flag",
+                  "host": "release-assets.githubusercontent.com",
+                  "port": "443",
+                  "tool": "tsc"
+                }
+              ],
+              "run": 1,
+              "seconds": {
+                "snapshot": 46.5,
+                "total": 258.9
+              },
+              "signature": {
+                "edges": "4c9e09e5f50dacd7",
+                "files": "ef7282aa5d830908",
+                "units": "a6220fb05745315f"
+              },
+              "sources_not_ran": [],
+              "state": "ran",
+              "units": {
+                "correct": 17,
+                "detected": 18,
+                "duplicate": 0,
+                "expected": 18,
+                "expected_in_scope": 17,
+                "extra": 1,
+                "missing": 1,
+                "precision": 0.944,
+                "recall": 0.944,
+                "recall_in_scope": 1.0,
+                "virtual": []
+              },
+              "vm_seconds": null
+            },
+            {
+              "daodan": "7644a811707b3f514157a405698642a738bbd42d",
+              "deviation_counts": {
+                "duplicate": 0,
+                "edges_extra": 0,
+                "edges_extra_unexpected_end": 0,
+                "edges_missing_end_absent": 0,
+                "edges_missing_ends_found": 0,
+                "edges_other_relation": 0,
+                "extra": 1,
+                "missing": 1,
+                "missing_in_scope": 0,
+                "renamed": 0
+              },
+              "edges": {
+                "correct": 31,
+                "detected": 31,
+                "expected": 31,
+                "from_code_not_asked": 1,
+                "precision": 1.0,
+                "recall": 1.0,
+                "recall_ends_found": 1.0
+              },
+              "files": {
+                "accuracy": 0.996,
+                "correct": 2920,
+                "files": 2933,
+                "shared": 0,
+                "wrong": 13,
+                "wrong_outside_scope": 13
+              },
+              "network": [
+                {
+                  "answer": "once",
+                  "by": "flag",
+                  "host": "github.com",
+                  "port": "443",
+                  "tool": "tsc"
+                },
+                {
+                  "answer": "once",
+                  "by": "flag",
+                  "host": "codeload.github.com",
+                  "port": "443",
+                  "tool": "tsc"
+                },
+                {
+                  "answer": "once",
+                  "by": "flag",
+                  "host": "objects.githubusercontent.com",
+                  "port": "443",
+                  "tool": "tsc"
+                },
+                {
+                  "answer": "once",
+                  "by": "flag",
+                  "host": "release-assets.githubusercontent.com",
+                  "port": "443",
+                  "tool": "tsc"
+                }
+              ],
+              "run": 2,
+              "seconds": {
+                "snapshot": 32.0,
+                "total": 178.7
+              },
+              "signature": {
+                "edges": "4c9e09e5f50dacd7",
+                "files": "ef7282aa5d830908",
+                "units": "a6220fb05745315f"
+              },
+              "sources_not_ran": [],
+              "state": "ran",
+              "units": {
+                "correct": 17,
+                "detected": 18,
+                "duplicate": 0,
+                "expected": 18,
+                "expected_in_scope": 17,
+                "extra": 1,
+                "missing": 1,
+                "precision": 0.944,
+                "recall": 0.944,
+                "recall_in_scope": 1.0,
+                "virtual": []
+              },
+              "vm_seconds": null
+            },
+            {
+              "daodan": "7644a811707b3f514157a405698642a738bbd42d",
+              "deviation_counts": {
+                "duplicate": 0,
+                "edges_extra": 0,
+                "edges_extra_unexpected_end": 0,
+                "edges_missing_end_absent": 0,
+                "edges_missing_ends_found": 0,
+                "edges_other_relation": 0,
+                "extra": 1,
+                "missing": 1,
+                "missing_in_scope": 0,
+                "renamed": 0
+              },
+              "edges": {
+                "correct": 31,
+                "detected": 31,
+                "expected": 31,
+                "from_code_not_asked": 1,
+                "precision": 1.0,
+                "recall": 1.0,
+                "recall_ends_found": 1.0
+              },
+              "files": {
+                "accuracy": 0.996,
+                "correct": 2920,
+                "files": 2933,
+                "shared": 0,
+                "wrong": 13,
+                "wrong_outside_scope": 13
+              },
+              "network": [
+                {
+                  "answer": "once",
+                  "by": "flag",
+                  "host": "github.com",
+                  "port": "443",
+                  "tool": "tsc"
+                },
+                {
+                  "answer": "once",
+                  "by": "flag",
+                  "host": "codeload.github.com",
+                  "port": "443",
+                  "tool": "tsc"
+                },
+                {
+                  "answer": "once",
+                  "by": "flag",
+                  "host": "objects.githubusercontent.com",
+                  "port": "443",
+                  "tool": "tsc"
+                },
+                {
+                  "answer": "once",
+                  "by": "flag",
+                  "host": "release-assets.githubusercontent.com",
+                  "port": "443",
+                  "tool": "tsc"
+                }
+              ],
+              "run": 3,
+              "seconds": {
+                "snapshot": 36.6,
+                "total": 257.3
+              },
+              "signature": {
+                "edges": "4c9e09e5f50dacd7",
+                "files": "ef7282aa5d830908",
+                "units": "a6220fb05745315f"
+              },
+              "sources_not_ran": [],
+              "state": "ran",
+              "units": {
+                "correct": 17,
+                "detected": 18,
+                "duplicate": 0,
+                "expected": 18,
+                "expected_in_scope": 17,
+                "extra": 1,
+                "missing": 1,
+                "precision": 0.944,
+                "recall": 0.944,
+                "recall_in_scope": 1.0,
+                "virtual": []
+              },
+              "vm_seconds": null
+            }
+          ]
+        }
+      },
+      "groups": {
+        "jvm": {
+          "edges": {
+            "correct": 93,
+            "detected": 93,
+            "expected": 93,
+            "precision": 1.0,
+            "recall": 1.0
+          },
+          "files": {
+            "accuracy": 0.996,
+            "correct": 8760,
+            "files": 8799,
+            "wrong": 39
+          },
+          "runs": 3,
+          "units": {
+            "correct": 51,
+            "detected": 54,
+            "duplicate": 0,
+            "expected": 54,
+            "extra": 3,
+            "missing": 3,
+            "precision": 0.944,
+            "recall": 0.944
+          }
+        },
+        "monorepo": {
+          "edges": {
+            "correct": 93,
+            "detected": 93,
+            "expected": 93,
+            "precision": 1.0,
+            "recall": 1.0
+          },
+          "files": {
+            "accuracy": 0.996,
+            "correct": 8760,
+            "files": 8799,
+            "wrong": 39
+          },
+          "runs": 3,
+          "units": {
+            "correct": 51,
+            "detected": 54,
+            "duplicate": 0,
+            "expected": 54,
+            "extra": 3,
+            "missing": 3,
+            "precision": 0.944,
+            "recall": 0.944
+          }
+        },
+        "node": {
+          "edges": {
+            "correct": 93,
+            "detected": 93,
+            "expected": 93,
+            "precision": 1.0,
+            "recall": 1.0
+          },
+          "files": {
+            "accuracy": 0.996,
+            "correct": 8760,
+            "files": 8799,
+            "wrong": 39
+          },
+          "runs": 3,
+          "units": {
+            "correct": 51,
+            "detected": 54,
+            "duplicate": 0,
+            "expected": 54,
+            "extra": 3,
+            "missing": 3,
+            "precision": 0.944,
+            "recall": 0.944
+          }
+        }
+      },
+      "totals": {
+        "edges": {
+          "correct": 93,
+          "detected": 93,
+          "expected": 93,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "files": {
+          "accuracy": 0.996,
+          "correct": 8760,
+          "files": 8799,
+          "wrong": 39
+        },
+        "runs": 3,
+        "units": {
+          "correct": 51,
+          "detected": 54,
+          "duplicate": 0,
+          "expected": 54,
+          "extra": 3,
+          "missing": 3,
+          "precision": 0.944,
+          "recall": 0.944
+        }
+      }
+    }
+  },
+  "scope_families": [
+    "ant",
+    "autotools",
+    "bazel",
+    "buf",
+    "bundler",
+    "cabal",
+    "cargo",
+    "clojure",
+    "cmake",
+    "composer",
+    "deno",
+    "docker-compose",
+    "dotnet",
+    "dune",
+    "go",
+    "gradle",
+    "julia",
+    "make",
+    "maven",
+    "meson",
+    "mix",
+    "npm",
+    "pub",
+    "python",
+    "sbt",
+    "swiftpm",
+    "terraform",
+    "zig"
+  ],
+  "meta": {
+    "daodan": "7644a811707b3f514157a405698642a738bbd42d",
+    "merged_head": "b01b7dc808f6efe834c13daac330abe941b22fcf",
+    "run": "https://modal.com/apps/alfio-caprino/main/ap-USwujhjMlwymCuMqP4rXZf",
+    "date": "2026-12-25"
+  }
+}

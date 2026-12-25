@@ -1,6 +1,10 @@
 // Measures the committed map page (`daodan/assets/viewer`) served by `visual.make_server` + `export_routes`
 // on the 80,001-entity scale envelope (`T2.D.11`). Reads the page by roles, names and Italian copy.
-// Usage: NODE_PATH=/opt/playwright/node_modules node measure.js <url>
+// Usage: NODE_PATH=/opt/playwright/node_modules node measure.js <url> [graph [<group>...]]
+// `graph` measures any export: its first graph, then with each named group opened too, and for a layout the page
+// stopped the time the same worker needs without the page's budget.
+// `part` opens the named groups, presses «Mostra una parte del grafo» where the layout was stopped, and goes from thing to
+// thing: the time to the drawing and to the details of each, in the same document.
 'use strict';
 
 const { chromium } = require('playwright-core');
@@ -8,6 +12,7 @@ const { chromium } = require('playwright-core');
 const VIEWPORT = { width: 1440, height: 900 };
 const PAINT_TIMEOUT_MS = 30000;
 const SELECTION_COUNT = 20;
+const UNBOUNDED_MS = 60000;
 
 function summarizeSelections(times) {
   if (!times.length) return null;
@@ -37,6 +42,7 @@ function workerInitScript(keptState) {
     constructor(...args) {
       super(...args);
       this.__pending = new Map();
+      window.__layoutWorker = [NativeWorker, args];
       this.addEventListener('message', event => {
         const data = event.data || {};
         const entry = this.__pending.get(data.id);
@@ -55,6 +61,7 @@ function workerInitScript(keptState) {
     }
     postMessage(message, ...rest) {
       if (message && typeof message === 'object' && 'id' in message && message.graph) {
+        window.__layoutAsked = message;
         this.__pending.set(message.id, {
           started: performance.now(),
           nodes: Array.isArray(message.graph.nodes) ? message.graph.nodes.length : 0,
@@ -329,7 +336,10 @@ async function measureSidebarAction(page, tracker, buttonName) {
   const beforeLayouts = await page.evaluate(() => window.__layouts.length);
   const originTimeMs = await page.evaluate(() => performance.now());
   await btn.click();
-  const viewRes = await tracker.waitForNext(beforeViews);
+  return settledCase(page, await tracker.waitForNext(beforeViews), originTimeMs, beforeLayouts);
+}
+
+async function settledCase(page, viewRes, originTimeMs, beforeLayouts) {
   const settled = await waitForSettled(page, viewRes.nodes, originTimeMs);
   const layouts = await page.evaluate(from => window.__layouts.slice(from), beforeLayouts);
   const selectionMs = settled.status === 'painted' ? await measureSelections(page) : null;
@@ -400,6 +410,101 @@ async function measureOpenCases(browser, url) {
   return { openOne, wideGroup, moreBlock };
 }
 
+// The time the last layout needs with no budget, in a worker of its own; null when it passes UNBOUNDED_MS too.
+function unboundedLayout(page) {
+  return page.evaluate(limit => new Promise(resolve => {
+    const [NativeWorker, args] = window.__layoutWorker;
+    const worker = new NativeWorker(...args);
+    const started = performance.now();
+    const timer = setTimeout(() => { worker.terminate(); resolve({ ms: null, over_ms: limit }); }, limit);
+    worker.onmessage = event => {
+      clearTimeout(timer);
+      worker.terminate();
+      resolve({ ms: Math.round(performance.now() - started), error: event.data.error || null });
+    };
+    worker.postMessage(window.__layoutAsked);
+  }), UNBOUNDED_MS);
+}
+
+async function addUnbounded(page, result) {
+  if (result.status === 'layout_timeout') result.unbounded = await unboundedLayout(page);
+}
+
+async function measureGraph(browser, url, groups) {
+  const context = await browser.newContext({ viewport: VIEWPORT });
+  const page = await context.newPage();
+  const pageErrors = [];
+  page.on('pageerror', err => pageErrors.push(err.message));
+  await page.addInitScript(workerInitScript, null);
+  const tracker = attachViewTracker(page);
+  const cases = {};
+  try {
+    await page.goto(url, { waitUntil: 'domcontentloaded' });
+    cases['primo grafo'] = await settledCase(page, await tracker.waitForNext(0), 0, 0);
+    await addUnbounded(page, cases['primo grafo']);
+    for (const group of groups) {
+      cases[`+ ${group}`] = await measureSidebarAction(page, tracker, `Apri ${group}`);
+      await addUnbounded(page, cases[`+ ${group}`]);
+    }
+    return { cases, page_errors: pageErrors };
+  } finally {
+    await context.close();
+  }
+}
+
+const WALK = 10;
+
+async function measurePart(browser, url, groups) {
+  const context = await browser.newContext({ viewport: VIEWPORT });
+  const page = await context.newPage();
+  const pageErrors = [];
+  let documents = 0;
+  page.on('pageerror', err => pageErrors.push(err.message));
+  page.on('domcontentloaded', () => { documents += 1; });
+  await page.addInitScript(workerInitScript, null);
+  const tracker = attachViewTracker(page);
+  try {
+    await page.goto(url, { waitUntil: 'domcontentloaded' });
+    let whole = await settledCase(page, await tracker.waitForNext(0), 0, 0);
+    for (const group of groups) whole = await measureSidebarAction(page, tracker, `Apri ${group}`);
+    const result = { whole: whole.status, nodes: whole.nodes, edges: whole.edges, documents, page_errors: pageErrors };
+    if (whole.status !== 'layout_timeout') return result;
+    const settledFrom = async (origin, before) => {
+      const settled = await waitForSettled(page, null, origin);
+      const layouts = await page.evaluate(from => window.__layouts.slice(from), before);
+      const said = await page.locator('main [role="status"]').filter({ hasText: 'intorno a' }).first().textContent({ timeout: 2000 }).catch(() => '');
+      const [, nodes, edges, around] = said.match(/^([\d.]+) nod[oi] · ([\d.]+) relazion[ei] .*intorno a (.+)$/) ?? [];
+      return { status: settled.status, error: settled.error, ms: settled.painted_ms, layout_ms: layouts.at(-1)?.ms ?? null, nodes: Number(nodes), edges: Number(edges), around };
+    };
+    const now = () => page.evaluate(() => [performance.now(), window.__layouts.length]);
+    let [origin, before] = await now();
+    await page.getByRole('button', { name: 'Mostra una parte del grafo', exact: true }).click();
+    const first = await settledFrom(origin, before);
+    const walk = [];
+    let thing = null;
+    for (let step = 0; step < WALK && first.status === 'painted'; step += 1) {
+      [origin, before] = await now();
+      const label = await page.evaluate(([at, before]) => {
+        const things = [...document.querySelectorAll('[role="group"][aria-label="Naviga il grafo"] [data-slot="graph-node"]')]
+          .map(el => (el.getAttribute('role') === 'button' ? el : el.querySelector(':scope > [role="button"][aria-label]')))
+          .filter(el => el && el.getAttribute('aria-label') && !/^(Apri|Chiudi) /.test(el.getAttribute('aria-label')) && el.getAttribute('aria-label') !== before);
+        const thing = things[at % things.length];
+        thing.click();
+        return thing.getAttribute('aria-label');
+      }, [step * 37 + 1, thing]);
+      thing = label;
+      await page.waitForFunction(wanted => {
+        const said = document.querySelector('aside[aria-label="Dettaglio"] [aria-live="polite"]')?.textContent?.trim();
+        return said && (wanted === said || wanted.startsWith(`${said},`));
+      }, label, { timeout: 8000 });
+      walk.push(await settledFrom(origin, before));
+    }
+    return { ...result, first, walk, documents };
+  } finally {
+    await context.close();
+  }
+}
+
 async function checkFps(browser) {
   const context = await browser.newContext({ viewport: VIEWPORT });
   const page = await context.newPage();
@@ -427,6 +532,11 @@ async function main() {
   const browser = await chromium.launch({ headless: true });
   try {
     const env = await checkFps(browser);
+    if (process.argv[3] === 'graph' || process.argv[3] === 'part') {
+      const graph = await (process.argv[3] === 'part' ? measurePart : measureGraph)(browser, url, process.argv.slice(4));
+      process.stdout.write(`${JSON.stringify({ browser: `${browser.version()} headless`, ...env, ...graph }, null, 2)}\n`);
+      return;
+    }
     const primo = await measureDirectCase(browser, url, null);
     const { openOne, wideGroup, moreBlock } = await measureOpenCases(browser, url);
     const filtroHide = await measureDirectCase(browser, url, { natures: ['logico'], natureMode: 'hide', compact: false });

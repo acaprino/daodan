@@ -13,7 +13,7 @@ step 7 build, test and record calls with them in the container?
 - Cards: [C and C++ family](../../docs/reference/build-tools/families/c-cpp.md),
   [Go](../../docs/reference/build-tools/go.md), [Cargo](../../docs/reference/build-tools/cargo.md).
 
-Decisions: [Model CMake with a recent CMake and build with Ubuntu's](../../docs/adr/2026-12-11-model-cmake-with-a-recent-cmake-and-build-with-ubuntus.md),
+Decisions: [Model CMake with a recent CMake and build with Ubuntu's](../../docs/adr/2026-12-23-use-the-projects-cmake-requirement-or-the-latest-stable-release.md),
 [Configure Meson without downloading wraps](../../docs/adr/2026-12-11-configure-meson-without-downloading-wraps.md),
 [Restore Conan and vcpkg dependencies only for CMake consumers](../../docs/adr/2026-12-11-restore-conan-and-vcpkg-dependencies-only-for-cmake-consumers.md),
 [Restore dependencies in the preparation](../../docs/adr/2026-11-28-restore-dependencies-in-the-preparation-and-run-from-what-it-restored.md).

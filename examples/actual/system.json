@@ -3,7 +3,7 @@
   "root": "stack-actual-9f046e7d",
   "commit": "9f046e7d638b0e775d678af3c15380fa43a2f3d3",
   "scope": "sistema",
-  "made": "2026-11-29",
+  "made": "2026-12-23",
   "nodes": [
     {
       "name": "Actual",
@@ -393,6 +393,24 @@
         {
           "at": ".github/workflows/check.yml:116",
           "has": "yarn test"
+        }
+      ]
+    },
+    {
+      "name": "autofix.ci",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "commits the formatted code and the rebuilt news feed to a pull request",
+      "mode": "action that hands the changed files to its app",
+      "evidence": [
+        ".github/workflows/autofix.yml:31"
+      ],
+      "what": "The app that pushes the automatic fixes of a pull request.",
+      "proof": [
+        {
+          "at": ".github/workflows/autofix.yml:31",
+          "has": "autofix-ci/action"
         }
       ]
     },
@@ -1669,6 +1687,7 @@
       "type": "filesystem",
       "inside": "Desktop app",
       "members": [
+        "store:global-store.json",
         "packages/desktop-electron/index.ts::getGlobalPrefsPath",
         "packages/loot-core/src/platform/server/asyncStorage/index.electron.ts"
       ],
@@ -1685,6 +1704,7 @@
       "type": "filesystem",
       "inside": "Desktop app",
       "members": [
+        "store:window.json",
         "packages/desktop-electron/window-state.ts"
       ],
       "what": "window.json: size and position of the window.",
@@ -1753,6 +1773,7 @@
       "type": "filesystem",
       "inside": "Mobile app",
       "members": [
+        "store:share cache",
         "packages/desktop-client/src/util/saveFileInNativeApp.ts"
       ],
       "what": "The app's cache folder, where an export is written before the system share sheet takes it.",
@@ -1999,6 +2020,10 @@
         {
           "at": "packages/loot-core/src/server/preferences/app.ts:41",
           "has": "save-global-prefs"
+        },
+        {
+          "at": "packages/loot-core/src/server/preferences/app.ts:227",
+          "has": "prefsToSet.budgetName && cloudFileId"
         }
       ]
     },
@@ -2087,6 +2112,7 @@
       "type": "filesystem",
       "inside": "Core",
       "members": [
+        "store:budget folder",
         "packages/loot-core/src/platform/server/fs/shared.ts::getBudgetDir"
       ],
       "what": "One folder per budget, with db.sqlite and metadata.json; in the browser a folder of the virtual file system.",
@@ -2102,6 +2128,7 @@
       "type": "filesystem",
       "inside": "Core",
       "members": [
+        "store:backups folder",
         "packages/loot-core/src/server/budgetfiles/backups.ts::makeBackup"
       ],
       "on": [
@@ -2120,13 +2147,21 @@
       "type": "filesystem",
       "inside": "Core",
       "members": [
+        "store:indexeddb/asyncStorage",
+        "store:indexeddb/files",
+        "store:opfs",
+        "store:localStorage/enablebanking_auth_state",
+        "store:localStorage/actual:storage-backend",
+        "store:localStorage/SharedArrayBufferOverride",
+        "store:localStorage/<budgetId>-<preference>",
+        "store:sessionStorage/report",
         "packages/loot-core/src/platform/server/indexeddb",
         "packages/loot-core/src/platform/server/sqlite/storage"
       ],
       "on": [
         "Browser"
       ],
-      "what": "IndexedDB (key-value and files) and the origin private file system, where the browser keeps budgets and the session.",
+      "what": "IndexedDB (key-value and files), the origin private file system and the web storage keys, where the browser keeps budgets, the session and the choices of the device.",
       "proof": [
         {
           "at": "packages/loot-core/src/platform/server/indexeddb/index.ts:9",
@@ -2139,6 +2174,10 @@
       "type": "database",
       "inside": "Actual",
       "members": [
+        "store:budget/__migrations__",
+        "store:budget/__meta__",
+        "store:budget/kvcache",
+        "store:budget/kvcache_key",
         "packages/loot-core/migrations",
         "packages/loot-core/src/server/sql",
         "packages/loot-core/src/server/aql/schema"
@@ -2161,6 +2200,7 @@
       "inside": "Budget database",
       "members": [
         "store:budget/accounts",
+        "store:budget/banks",
         "packages/loot-core/src/server/sql/init.sql"
       ],
       "on": [
@@ -2218,6 +2258,8 @@
       "inside": "Budget database",
       "members": [
         "store:budget/categories",
+        "store:budget/category_mapping",
+        "store:budget/cleanup_groups",
         "packages/loot-core/src/server/sql/init.sql"
       ],
       "on": [
@@ -2317,6 +2359,7 @@
       "members": [
         "store:budget/schedules",
         "store:budget/schedules_next_date",
+        "store:budget/schedules_json_paths",
         "packages/loot-core/migrations/1618975177358_schedules.sql"
       ],
       "on": [
@@ -2472,6 +2515,7 @@
       "members": [
         "store:budget/messages_crdt",
         "store:budget/messages_clock",
+        "store:budget/messages_pending",
         "packages/loot-core/src/server/sql/init.sql"
       ],
       "on": [
@@ -2837,6 +2881,7 @@
       "type": "funzionalità",
       "inside": "Sync server",
       "members": [
+        "store:server .migrate",
         "packages/sync-server/migrations",
         "packages/sync-server/src/migrations.ts",
         "packages/sync-server/app.ts"
@@ -2870,6 +2915,7 @@
       "type": "filesystem",
       "inside": "Sync server",
       "members": [
+        "store:server-files",
         "packages/sync-server/src/account-db.js::getAccountDb"
       ],
       "on": [
@@ -2888,6 +2934,7 @@
       "type": "filesystem",
       "inside": "Sync server",
       "members": [
+        "store:user-files",
         "packages/sync-server/src/util/paths.ts"
       ],
       "on": [
@@ -3208,6 +3255,8 @@
       "type": "filesystem",
       "inside": "Command line",
       "members": [
+        "store:cli state",
+        "store:cli lock",
         "packages/cli/src/cache.ts::getMetaDir",
         "packages/cli/src/lock.ts::lockfilePath"
       ],
@@ -3473,8 +3522,8 @@
           "to": "Server set-up",
           "data": "first password",
           "kind": "usa",
-          "cite": "packages/desktop-client/src/components/manager/subscribe/Bootstrap.tsx:49",
-          "has": "onSetPassword"
+          "cite": "packages/desktop-client/src/components/manager/subscribe/Bootstrap.tsx:117",
+          "has": "onSetPassword={onSetPassword}"
         },
         {
           "from": "Server set-up",
@@ -3599,6 +3648,67 @@
           "kind": "scrive",
           "cite": "packages/loot-core/src/server/auth/app.ts:296",
           "has": "user-token"
+        }
+      ]
+    },
+    {
+      "name": "Sign-in through a trusted proxy",
+      "area": "accesso e identità",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Sign in",
+        "Sign-in requests",
+        "Account routes",
+        "Login method",
+        "Session"
+      ],
+      "entries": [
+        {
+          "node": "Sign in",
+          "kind": "avvio di un processo",
+          "what": "the page opens and the server uses the header method"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Session",
+          "what": "a session opened"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Sign in",
+          "to": "Sign-in requests",
+          "data": "sign-in with the header method",
+          "kind": "chiama",
+          "cite": "packages/desktop-client/src/components/manager/subscribe/Login.tsx:343",
+          "has": "loginMethod: method"
+        },
+        {
+          "from": "Sign-in requests",
+          "to": "Account routes",
+          "data": "sign-in; a proxy in front adds the header",
+          "kind": "chiama",
+          "cite": "packages/loot-core/src/server/auth/app.ts:277",
+          "has": "SIGNUP_SERVER + '/login', loginInfo"
+        },
+        {
+          "from": "Login method",
+          "to": "Account routes",
+          "data": "password hash",
+          "kind": "legge",
+          "cite": "packages/sync-server/src/accounts/password.js:80",
+          "has": "SELECT extra_data FROM auth"
+        },
+        {
+          "from": "Account routes",
+          "to": "Session",
+          "data": "new session, when the proxy is trusted",
+          "kind": "scrive",
+          "cite": "packages/sync-server/src/accounts/password.js:148",
+          "has": "INSERT INTO sessions"
         }
       ]
     },
@@ -3995,8 +4105,8 @@
           "to": "Change password",
           "data": "old and new password",
           "kind": "usa",
-          "cite": "packages/desktop-client/src/components/manager/subscribe/ChangePassword.tsx:17",
-          "has": "ChangePassword"
+          "cite": "packages/desktop-client/src/components/manager/subscribe/ChangePassword.tsx:130",
+          "has": "onSetPassword={onSetPassword}"
         },
         {
           "from": "Change password",
@@ -4053,7 +4163,8 @@
         "OpenID routes",
         "OpenID provider",
         "Login method",
-        "Session"
+        "Session",
+        "API key"
       ],
       "entries": [
         {
@@ -4074,8 +4185,8 @@
           "to": "Authentication method",
           "data": "configuration of the provider",
           "kind": "usa",
-          "cite": "packages/desktop-client/src/components/settings/AuthSettings.tsx:33",
-          "has": "Authentication method"
+          "cite": "packages/desktop-client/src/components/settings/AuthSettings.tsx:48",
+          "has": "Start using OpenID"
         },
         {
           "from": "Authentication method",
@@ -4116,6 +4227,75 @@
           "kind": "scrive",
           "cite": "packages/sync-server/src/account-db.js:168",
           "has": "DELETE FROM sessions"
+        },
+        {
+          "from": "OpenID routes",
+          "to": "API key",
+          "data": "keys to revoke",
+          "kind": "scrive",
+          "cite": "packages/sync-server/src/account-db.js:169",
+          "has": "DELETE FROM api_keys"
+        }
+      ]
+    },
+    {
+      "name": "OpenID set-up from the configuration",
+      "area": "amministrazione",
+      "types": [
+        "operativo"
+      ],
+      "nodes": [
+        "Sync server",
+        "Account routes",
+        "OpenID routes",
+        "OpenID provider",
+        "Login method"
+      ],
+      "entries": [
+        {
+          "node": "Sync server",
+          "kind": "avvio di un processo",
+          "what": "the server starts with an OpenID configuration"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Login method",
+          "what": "OpenID is the active method"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Sync server",
+          "to": "Account routes",
+          "data": "OpenID configuration of the file or of the environment",
+          "kind": "chiama",
+          "cite": "packages/sync-server/src/app.ts:215",
+          "has": "await bootstrap({ openId: openIdConfig }, true)"
+        },
+        {
+          "from": "Account routes",
+          "to": "OpenID routes",
+          "data": "OpenID configuration",
+          "kind": "chiama",
+          "cite": "packages/sync-server/src/account-db.js:134",
+          "has": "bootstrapOpenId(loginSettings.openId)"
+        },
+        {
+          "from": "OpenID routes",
+          "to": "OpenID provider",
+          "data": "discovery of its endpoints",
+          "kind": "chiama",
+          "cite": "packages/sync-server/src/accounts/openid.ts:85",
+          "has": "Issuer.discover"
+        },
+        {
+          "from": "OpenID routes",
+          "to": "Login method",
+          "data": "OpenID configuration",
+          "kind": "scrive",
+          "cite": "packages/sync-server/src/accounts/openid.ts:69",
+          "has": "INSERT INTO auth"
         }
       ]
     },
@@ -4130,7 +4310,11 @@
         "Sign-in requests",
         "OpenID routes",
         "Login method",
-        "Server user"
+        "Server user",
+        "Server administrator",
+        "Session",
+        "API key",
+        "Budget access"
       ],
       "entries": [
         {
@@ -4146,6 +4330,14 @@
         }
       ],
       "arrows": [
+        {
+          "from": "Server administrator",
+          "to": "Authentication method",
+          "data": "server password",
+          "kind": "usa",
+          "cite": "packages/desktop-client/src/components/settings/AuthSettings.tsx:61",
+          "has": "Disable OpenID"
+        },
         {
           "from": "Authentication method",
           "to": "Sign-in requests",
@@ -4177,6 +4369,30 @@
           "kind": "scrive",
           "cite": "packages/sync-server/src/account-db.js:216",
           "has": "DELETE FROM users"
+        },
+        {
+          "from": "OpenID routes",
+          "to": "Session",
+          "data": "sessions to end",
+          "kind": "scrive",
+          "cite": "packages/sync-server/src/account-db.js:205",
+          "has": "DELETE FROM sessions"
+        },
+        {
+          "from": "OpenID routes",
+          "to": "API key",
+          "data": "keys to revoke",
+          "kind": "scrive",
+          "cite": "packages/sync-server/src/account-db.js:206",
+          "has": "DELETE FROM api_keys"
+        },
+        {
+          "from": "OpenID routes",
+          "to": "Budget access",
+          "data": "rights of the named users removed",
+          "kind": "scrive",
+          "cite": "packages/sync-server/src/account-db.js:208",
+          "has": "DELETE FROM user_access"
         }
       ]
     },
@@ -4212,8 +4428,8 @@
           "to": "User Directory",
           "data": "name and role of a user",
           "kind": "usa",
-          "cite": "packages/desktop-client/src/components/modals/EditUser.tsx:196",
-          "has": "user-add"
+          "cite": "packages/desktop-client/src/components/modals/EditUser.tsx:323",
+          "has": "onPress={onSave}"
         },
         {
           "from": "User Directory",
@@ -4252,7 +4468,8 @@
         "User administration requests",
         "Administration routes",
         "Server user",
-        "Budget file record"
+        "Budget file record",
+        "Budget access"
       ],
       "entries": [
         {
@@ -4283,6 +4500,14 @@
           "kind": "chiama",
           "cite": "packages/loot-core/src/server/admin/app.ts:69",
           "has": "/admin/users"
+        },
+        {
+          "from": "Administration routes",
+          "to": "Budget access",
+          "data": "rights of the users removed",
+          "kind": "scrive",
+          "cite": "packages/sync-server/src/app-admin.js:168",
+          "has": "UserService.deleteUserAccess(item)"
         },
         {
           "from": "Administration routes",
@@ -4351,6 +4576,58 @@
           "kind": "scrive",
           "cite": "packages/sync-server/src/app-admin.js:275",
           "has": "addUserAccess"
+        }
+      ]
+    },
+    {
+      "name": "End of budget sharing",
+      "area": "amministrazione",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "User Access",
+        "User administration requests",
+        "Administration routes",
+        "Budget access"
+      ],
+      "entries": [
+        {
+          "node": "User Access",
+          "kind": "controllo dell'interfaccia",
+          "what": "untick of a user"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Budget access",
+          "what": "the user no longer opens the budget"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "User Access",
+          "to": "User administration requests",
+          "data": "user and budget",
+          "kind": "chiama",
+          "cite": "packages/desktop-client/src/components/admin/UserAccess/UserAccessRow.tsx:47",
+          "has": "send('access-delete-all'"
+        },
+        {
+          "from": "User administration requests",
+          "to": "Administration routes",
+          "data": "users and budget",
+          "kind": "chiama",
+          "cite": "packages/loot-core/src/server/admin/app.ts:162",
+          "has": "/admin/access?fileId="
+        },
+        {
+          "from": "Administration routes",
+          "to": "Budget access",
+          "data": "rights removed",
+          "kind": "scrive",
+          "cite": "packages/sync-server/src/app-admin.js:312",
+          "has": "deleteUserAccessByFileId("
         }
       ]
     },
@@ -4472,6 +4749,154 @@
           "kind": "trasferisce",
           "cite": "packages/sync-server/src/app-api-keys.ts:68",
           "has": "createdAt, key"
+        }
+      ]
+    },
+    {
+      "name": "API key revocation",
+      "area": "accesso e identità",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "API keys",
+        "Sign-in requests",
+        "API key routes",
+        "API key"
+      ],
+      "entries": [
+        {
+          "node": "API keys",
+          "kind": "controllo dell'interfaccia",
+          "what": "Revoke"
+        }
+      ],
+      "effects": [
+        {
+          "node": "API key",
+          "what": "the key opens nothing"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "API keys",
+          "to": "Sign-in requests",
+          "data": "key to revoke",
+          "kind": "chiama",
+          "cite": "packages/desktop-client/src/components/modals/ApiKeyModal.tsx:29",
+          "has": "sendCatch('api-keys-revoke'"
+        },
+        {
+          "from": "Sign-in requests",
+          "to": "API key routes",
+          "data": "key to revoke",
+          "kind": "chiama",
+          "cite": "packages/loot-core/src/server/auth/api-keys.ts:48",
+          "has": "'DELETE'"
+        },
+        {
+          "from": "API key routes",
+          "to": "API key",
+          "data": "key removed",
+          "kind": "scrive",
+          "cite": "packages/sync-server/src/app-api-keys.ts:95",
+          "has": "DELETE FROM api_keys"
+        }
+      ]
+    },
+    {
+      "name": "Request with an API key",
+      "area": "accesso e identità",
+      "types": [
+        "tecnico"
+      ],
+      "nodes": [
+        "API library",
+        "Sign-in requests",
+        "Account routes",
+        "API key",
+        "Automation requests",
+        "Budget file requests",
+        "Sync routes",
+        "Budget access"
+      ],
+      "entries": [
+        {
+          "node": "API library",
+          "kind": "comando",
+          "what": "init() with an API key in place of a session"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Sync routes",
+          "what": "the caller reaches only the budgets of the key"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "API library",
+          "to": "Sign-in requests",
+          "data": "key given as session token",
+          "kind": "chiama",
+          "cite": "packages/loot-core/src/server/main.ts:351",
+          "has": "token: config.sessionToken"
+        },
+        {
+          "from": "Sign-in requests",
+          "to": "Account routes",
+          "data": "key to check",
+          "kind": "chiama",
+          "cite": "packages/loot-core/src/server/auth/app.ts:170",
+          "has": "/validate"
+        },
+        {
+          "from": "API key",
+          "to": "Account routes",
+          "data": "digest of the key",
+          "kind": "legge",
+          "cite": "packages/sync-server/src/app-account.js:215",
+          "has": "validateBudgetSession(req, res)"
+        },
+        {
+          "from": "API library",
+          "to": "Automation requests",
+          "data": "budget wanted",
+          "kind": "chiama",
+          "cite": "packages/api/methods.ts:51",
+          "has": "api/download-budget"
+        },
+        {
+          "from": "Automation requests",
+          "to": "Budget file requests",
+          "data": "budget wanted",
+          "kind": "chiama",
+          "cite": "packages/loot-core/src/server/api.ts:322",
+          "has": "handlers['download-budget']"
+        },
+        {
+          "from": "Budget file requests",
+          "to": "Sync routes",
+          "data": "key, with the file wanted",
+          "kind": "chiama",
+          "cite": "packages/loot-core/src/server/cloud-storage.ts:457",
+          "has": "/download-user-file"
+        },
+        {
+          "from": "API key",
+          "to": "Sync routes",
+          "data": "digest, user and budgets of the key",
+          "kind": "legge",
+          "cite": "packages/sync-server/src/util/validate-budget-session.ts:23",
+          "has": "WHERE api_keys.key_hash"
+        },
+        {
+          "from": "Budget access",
+          "to": "Sync routes",
+          "data": "right of the user to the budgets",
+          "kind": "legge",
+          "cite": "packages/sync-server/src/util/validate-budget-session.ts:40",
+          "has": ".filter(fileId => canAccessActiveFile"
         }
       ]
     },
@@ -4912,12 +5337,28 @@
           "has": "create-budget"
         },
         {
-          "from": "Budget folder",
-          "to": "Budget importers",
-          "data": "database (Actual export)",
-          "kind": "legge",
-          "cite": "packages/loot-core/src/server/importers/actual.ts:30",
-          "has": "db.sqlite"
+          "from": "Budget importers",
+          "to": "Budget file requests",
+          "data": "exported zip (Actual export)",
+          "kind": "chiama",
+          "cite": "packages/loot-core/src/server/importers/actual.ts:16",
+          "has": "cloudStorage.importBuffer("
+        },
+        {
+          "from": "Budget file requests",
+          "to": "Budget folder",
+          "data": "database and metadata of the export",
+          "kind": "scrive",
+          "cite": "packages/loot-core/src/server/cloud-storage.ts:292",
+          "has": "'db.sqlite'), dbContent"
+        },
+        {
+          "from": "Budget importers",
+          "to": "Budget folder",
+          "data": "cached cells to clear (Actual export)",
+          "kind": "scrive",
+          "cite": "packages/loot-core/src/server/importers/actual.ts:35",
+          "has": "DELETE FROM kvcache;"
         }
       ]
     },
@@ -4952,8 +5393,8 @@
           "to": "Export",
           "data": "wish for an export",
           "kind": "usa",
-          "cite": "packages/desktop-client/src/components/settings/Export.tsx:22",
-          "has": "onExport"
+          "cite": "packages/desktop-client/src/components/settings/Export.tsx:75",
+          "has": "onPress={onExport}"
         },
         {
           "from": "Export",
@@ -5014,8 +5455,8 @@
           "to": "Accounts",
           "data": "new or changed transaction",
           "kind": "usa",
-          "cite": "packages/desktop-client/src/components/FinancesApp.tsx:531",
-          "has": "/accounts/:id"
+          "cite": "packages/desktop-client/src/components/transactions/TransactionList.tsx:536",
+          "has": "onAdd={onAdd}"
         },
         {
           "from": "Accounts",
@@ -5082,8 +5523,8 @@
           "to": "Transaction entry",
           "data": "new transaction",
           "kind": "usa",
-          "cite": "packages/desktop-client/src/components/mobile/transactions/AddTransactionButton.tsx:16",
-          "has": "/transactions/new"
+          "cite": "packages/desktop-client/src/components/mobile/transactions/TransactionEdit.tsx:376",
+          "has": "onPress={onAdd}"
         },
         {
           "from": "Transaction entry",
@@ -5114,7 +5555,8 @@
         "Transaction entry",
         "Location sensor",
         "Rule, payee, tag and note requests",
-        "Payee location"
+        "Payee location",
+        "Budget user"
       ],
       "entries": [
         {
@@ -5130,6 +5572,14 @@
         }
       ],
       "arrows": [
+        {
+          "from": "Budget user",
+          "to": "Transaction entry",
+          "data": "transaction made in a place",
+          "kind": "usa",
+          "cite": "packages/desktop-client/src/components/mobile/transactions/TransactionEdit.tsx:376",
+          "has": "onPress={onAdd}"
+        },
         {
           "from": "Location sensor",
           "to": "Transaction entry",
@@ -5153,6 +5603,22 @@
           "kind": "scrive",
           "cite": "packages/loot-core/src/server/payees/app.ts:171",
           "has": "payee_locations"
+        },
+        {
+          "from": "Transaction entry",
+          "to": "Rule, payee, tag and note requests",
+          "data": "position, for the payees around it",
+          "kind": "chiama",
+          "cite": "packages/desktop-client/src/payees/location-adapters.ts:90",
+          "has": "send('payees-get-nearby'"
+        },
+        {
+          "from": "Payee location",
+          "to": "Rule, payee, tag and note requests",
+          "data": "known places and their distance",
+          "kind": "legge",
+          "cite": "packages/loot-core/src/server/payees/app.ts:282",
+          "has": "FROM payee_locations pl"
         }
       ]
     },
@@ -5223,6 +5689,57 @@
           "kind": "scrive",
           "cite": "packages/loot-core/src/server/accounts/sync.ts:1101",
           "has": "db.insertTransaction"
+        }
+      ]
+    },
+    {
+      "name": "Transaction export",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Accounts",
+        "Transaction requests",
+        "Transaction"
+      ],
+      "entries": [
+        {
+          "node": "Accounts",
+          "kind": "controllo dell'interfaccia",
+          "what": "Export"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Accounts",
+          "what": "a CSV file saved by the user"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Accounts",
+          "to": "Transaction requests",
+          "data": "query of the account",
+          "kind": "chiama",
+          "cite": "packages/desktop-client/src/components/accounts/Account.tsx:710",
+          "has": "send('transactions-export-query'"
+        },
+        {
+          "from": "Transaction",
+          "to": "Transaction requests",
+          "data": "transactions of the query",
+          "kind": "legge",
+          "cite": "packages/loot-core/src/server/transactions/export/export-to-csv.ts:70",
+          "has": "await aqlQuery("
+        },
+        {
+          "from": "Transaction requests",
+          "to": "Accounts",
+          "data": "CSV text",
+          "kind": "trasferisce",
+          "cite": "packages/loot-core/src/server/transactions/app.ts:128",
+          "has": "exportQueryToCSV(new Query(queryState))"
         }
       ]
     },
@@ -5301,6 +5818,49 @@
       ]
     },
     {
+      "name": "Transactions of a category",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Category transactions",
+        "Query requests",
+        "Transaction"
+      ],
+      "entries": [
+        {
+          "node": "Category transactions",
+          "kind": "controllo dell'interfaccia",
+          "what": "touch on the spent amount of a category"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Category transactions",
+          "what": "the transactions of the month"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Category transactions",
+          "to": "Query requests",
+          "data": "category and month",
+          "kind": "chiama",
+          "cite": "packages/desktop-client/src/components/mobile/budget/CategoryTransactions.tsx:50",
+          "has": "q('transactions')"
+        },
+        {
+          "from": "Transaction",
+          "to": "Query requests",
+          "data": "transactions",
+          "kind": "legge",
+          "cite": "packages/loot-core/src/server/main.ts:75",
+          "has": "aqlQuery(query)"
+        }
+      ]
+    },
+    {
       "name": "Budget templates",
       "area": "funzioni principali",
       "types": [
@@ -5347,8 +5907,116 @@
           "to": "Budget requests",
           "data": "templates written in the notes",
           "kind": "legge",
-          "cite": "packages/loot-core/src/server/budget/statements.ts:34",
-          "has": "getCategoriesWithTemplateNotes"
+          "cite": "packages/loot-core/src/server/budget/statements.ts:46",
+          "has": "FROM notes n"
+        }
+      ]
+    },
+    {
+      "name": "Money moved between categories",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Budget",
+        "Budget requests",
+        "Budgeted amount",
+        "Note"
+      ],
+      "entries": [
+        {
+          "node": "Budget",
+          "kind": "controllo dell'interfaccia",
+          "what": "Transfer to another category"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Budgeted amount",
+          "what": "the two amounts changed"
+        },
+        {
+          "node": "Note",
+          "what": "the move written in the note of the month"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Budget",
+          "to": "Budget requests",
+          "data": "amount and the two categories",
+          "kind": "chiama",
+          "cite": "packages/desktop-client/src/budget/mutations.ts:850",
+          "has": "'budget/transfer-category'"
+        },
+        {
+          "from": "Budget requests",
+          "to": "Budgeted amount",
+          "data": "amount of each category",
+          "kind": "scrive",
+          "cite": "packages/loot-core/src/server/budget/actions.ts:717",
+          "has": "setBudget({ category: from"
+        },
+        {
+          "from": "Budget requests",
+          "to": "Note",
+          "data": "line on the move",
+          "kind": "scrive",
+          "cite": "packages/loot-core/src/server/budget/actions.ts:831",
+          "has": "db.update('notes'"
+        }
+      ]
+    },
+    {
+      "name": "End of month cleanup",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Budget",
+        "Budget requests",
+        "Note",
+        "Budgeted amount"
+      ],
+      "entries": [
+        {
+          "node": "Budget",
+          "kind": "controllo dell'interfaccia",
+          "what": "End of month cleanup"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Budgeted amount",
+          "what": "what was left goes to the chosen categories"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Budget",
+          "to": "Budget requests",
+          "data": "month to clean up",
+          "kind": "chiama",
+          "cite": "packages/desktop-client/src/budget/mutations.ts:815",
+          "has": "'budget/cleanup-goal-template'"
+        },
+        {
+          "from": "Note",
+          "to": "Budget requests",
+          "data": "cleanup lines written in the notes",
+          "kind": "legge",
+          "cite": "packages/loot-core/src/server/budget/cleanup-template-notes.ts:140",
+          "has": "JOIN notes n"
+        },
+        {
+          "from": "Budget requests",
+          "to": "Budgeted amount",
+          "data": "amounts taken and given",
+          "kind": "scrive",
+          "cite": "packages/loot-core/src/server/budget/cleanup-template.ts:62",
+          "has": "await setBudget({"
         }
       ]
     },
@@ -5390,8 +6058,103 @@
           "to": "Category",
           "data": "category",
           "kind": "scrive",
-          "cite": "packages/loot-core/src/server/budget/app.ts:149",
-          "has": "createCategory"
+          "cite": "packages/loot-core/src/server/budget/app.ts:324",
+          "has": "db.insertCategory("
+        }
+      ]
+    },
+    {
+      "name": "Category deletion",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Budget",
+        "Budget requests",
+        "Budgeted amount",
+        "Category"
+      ],
+      "entries": [
+        {
+          "node": "Budget",
+          "kind": "controllo dell'interfaccia",
+          "what": "Delete on a category"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Category",
+          "what": "the category gone, its transactions follow the one chosen"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Budget",
+          "to": "Budget requests",
+          "data": "category and the one that takes its place",
+          "kind": "chiama",
+          "cite": "packages/desktop-client/src/budget/mutations.ts:266",
+          "has": "'category-delete'"
+        },
+        {
+          "from": "Budget requests",
+          "to": "Budgeted amount",
+          "data": "balances added to the other category",
+          "kind": "scrive",
+          "cite": "packages/loot-core/src/server/budget/app.ts:435",
+          "has": "budget.doTransfer([id], transferId)"
+        },
+        {
+          "from": "Budget requests",
+          "to": "Category",
+          "data": "category to delete and where it points",
+          "kind": "scrive",
+          "cite": "packages/loot-core/src/server/budget/app.ts:439",
+          "has": "db.deleteCategory({ id }, transferId)"
+        }
+      ]
+    },
+    {
+      "name": "Category group creation",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Budget",
+        "Budget requests",
+        "Category group"
+      ],
+      "entries": [
+        {
+          "node": "Budget",
+          "kind": "controllo dell'interfaccia",
+          "what": "Add group"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Category group",
+          "what": "the group exists"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Budget",
+          "to": "Budget requests",
+          "data": "name of the group",
+          "kind": "chiama",
+          "cite": "packages/desktop-client/src/budget/mutations.ts:389",
+          "has": "send('category-group-create'"
+        },
+        {
+          "from": "Budget requests",
+          "to": "Category group",
+          "data": "group",
+          "kind": "scrive",
+          "cite": "packages/loot-core/src/server/budget/app.ts:467",
+          "has": "db.insertCategoryGroup("
         }
       ]
     },
@@ -5453,6 +6216,101 @@
           "kind": "scrive",
           "cite": "packages/loot-core/src/server/accounts/app.ts:582",
           "has": "db.insertTransaction"
+        }
+      ]
+    },
+    {
+      "name": "Account closing",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Accounts",
+        "Account requests",
+        "Account",
+        "Transaction"
+      ],
+      "entries": [
+        {
+          "node": "Accounts",
+          "kind": "controllo dell'interfaccia",
+          "what": "Close account"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Account",
+          "what": "the account closed or deleted"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Accounts",
+          "to": "Account requests",
+          "data": "account and where its balance goes",
+          "kind": "chiama",
+          "cite": "packages/desktop-client/src/accounts/mutations.ts:110",
+          "has": "send('account-close'"
+        },
+        {
+          "from": "Account requests",
+          "to": "Account",
+          "data": "closed mark",
+          "kind": "scrive",
+          "cite": "packages/loot-core/src/server/accounts/app.ts:678",
+          "has": "db.update('accounts', { id, closed: 1 })"
+        },
+        {
+          "from": "Account requests",
+          "to": "Transaction",
+          "data": "transfer of the balance",
+          "kind": "scrive",
+          "cite": "packages/loot-core/src/server/accounts/app.ts:694",
+          "has": "handlers['transaction-add']"
+        }
+      ]
+    },
+    {
+      "name": "Account grouping",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Accounts",
+        "Account requests",
+        "Account group"
+      ],
+      "entries": [
+        {
+          "node": "Accounts",
+          "kind": "controllo dell'interfaccia",
+          "what": "new account group"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Account group",
+          "what": "the group exists"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Accounts",
+          "to": "Account requests",
+          "data": "name of the group",
+          "kind": "chiama",
+          "cite": "packages/desktop-client/src/account-groups/mutations.ts:50",
+          "has": "send('account-group-create'"
+        },
+        {
+          "from": "Account requests",
+          "to": "Account group",
+          "data": "group",
+          "kind": "scrive",
+          "cite": "packages/loot-core/src/server/account-groups/app.ts:34",
+          "has": "db.insertAccountGroup("
         }
       ]
     },
@@ -5530,8 +6388,8 @@
           "to": "Schedules",
           "data": "payee, amount and date",
           "kind": "usa",
-          "cite": "packages/desktop-client/src/components/schedules/ScheduleEditForm.tsx:130",
-          "has": "Schedule Name"
+          "cite": "packages/desktop-client/src/components/schedules/ScheduleEditModal.tsx:260",
+          "has": "onPress={() => onSave("
         },
         {
           "from": "Schedules",
@@ -5546,8 +6404,89 @@
           "to": "Schedule",
           "data": "schedule and its rule",
           "kind": "scrive",
-          "cite": "packages/loot-core/src/server/schedules/app.ts:852",
-          "has": "createSchedule"
+          "cite": "packages/loot-core/src/server/schedules/app.ts:391",
+          "has": "db.insertWithSchema('schedules'"
+        }
+      ]
+    },
+    {
+      "name": "Schedule discovery",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Schedules",
+        "Schedule requests",
+        "Transaction",
+        "Schedule",
+        "Transaction requests"
+      ],
+      "entries": [
+        {
+          "node": "Schedules",
+          "kind": "controllo dell'interfaccia",
+          "what": "Find schedules"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Schedule",
+          "what": "the chosen schedules exist"
+        },
+        {
+          "node": "Transaction",
+          "what": "their past transactions are linked"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Schedules",
+          "to": "Schedule requests",
+          "data": "search for repeated transactions",
+          "kind": "chiama",
+          "cite": "packages/desktop-client/src/components/schedules/DiscoverSchedules.tsx:152",
+          "has": "'schedule/discover'"
+        },
+        {
+          "from": "Transaction",
+          "to": "Schedule requests",
+          "data": "transactions with the same payee and rhythm",
+          "kind": "legge",
+          "cite": "packages/loot-core/src/server/schedules/find-schedules.ts:297",
+          "has": "q('transactions').filter("
+        },
+        {
+          "from": "Schedules",
+          "to": "Schedule requests",
+          "data": "chosen schedules",
+          "kind": "chiama",
+          "cite": "packages/desktop-client/src/components/schedules/DiscoverSchedules.tsx:169",
+          "has": "send('schedule/create'"
+        },
+        {
+          "from": "Schedule requests",
+          "to": "Schedule",
+          "data": "schedule and its rule",
+          "kind": "scrive",
+          "cite": "packages/loot-core/src/server/schedules/app.ts:391",
+          "has": "db.insertWithSchema('schedules'"
+        },
+        {
+          "from": "Schedules",
+          "to": "Transaction requests",
+          "data": "link of the matching transactions",
+          "kind": "chiama",
+          "cite": "packages/desktop-client/src/components/schedules/DiscoverSchedules.tsx:184",
+          "has": "send('transactions-batch-update'"
+        },
+        {
+          "from": "Transaction requests",
+          "to": "Transaction",
+          "data": "schedule of the transaction",
+          "kind": "scrive",
+          "cite": "packages/loot-core/src/server/transactions/index.ts:124",
+          "has": "await db.updateTransaction(t)"
         }
       ]
     },
@@ -5625,7 +6564,7 @@
           "to": "Budget metadata",
           "data": "day of the last run",
           "kind": "scrive",
-          "cite": "packages/loot-core/src/server/schedules/app.ts:886",
+          "cite": "packages/loot-core/src/server/schedules/app.ts:887",
           "has": "lastScheduleRun"
         }
       ]
@@ -5683,6 +6622,49 @@
       ]
     },
     {
+      "name": "Filter saving",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Accounts",
+        "Rule, payee, tag and note requests",
+        "Saved filter"
+      ],
+      "entries": [
+        {
+          "node": "Accounts",
+          "kind": "controllo dell'interfaccia",
+          "what": "Save new filter"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Saved filter",
+          "what": "the filter can be used again"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Accounts",
+          "to": "Rule, payee, tag and note requests",
+          "data": "name and conditions",
+          "kind": "chiama",
+          "cite": "packages/desktop-client/src/components/filters/SavedFilterMenuButton.tsx:123",
+          "has": "sendCatch('filter-create'"
+        },
+        {
+          "from": "Rule, payee, tag and note requests",
+          "to": "Saved filter",
+          "data": "filter",
+          "kind": "scrive",
+          "cite": "packages/loot-core/src/server/filters/app.ts:142",
+          "has": "db.insertWithSchema('transaction_filters'"
+        }
+      ]
+    },
+    {
       "name": "Payee merge",
       "area": "funzioni principali",
       "types": [
@@ -5720,8 +6702,8 @@
           "to": "Payee",
           "data": "merged payee",
           "kind": "scrive",
-          "cite": "packages/loot-core/src/server/payees/app.ts:92",
-          "has": "mergePayees"
+          "cite": "packages/loot-core/src/server/payees/app.ts:99",
+          "has": "db.mergePayees("
         }
       ]
     },
@@ -5855,8 +6837,8 @@
           "to": "Net Worth",
           "data": "period and filters",
           "kind": "usa",
-          "cite": "packages/desktop-client/src/components/reports/ReportRouter.tsx:46",
-          "has": "/net-worth"
+          "cite": "packages/desktop-client/src/components/reports/reports/NetWorth.tsx:330",
+          "has": "onChangeDates={onChangeDates}"
         },
         {
           "from": "Net Worth",
@@ -5873,6 +6855,273 @@
           "kind": "legge",
           "cite": "packages/loot-core/src/server/main.ts:75",
           "has": "aqlQuery(query)"
+        }
+      ]
+    },
+    {
+      "name": "Cash flow report",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Cash Flow",
+        "Query requests",
+        "Transaction"
+      ],
+      "entries": [
+        {
+          "node": "Cash Flow",
+          "kind": "controllo dell'interfaccia",
+          "what": "opening of the report"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Cash Flow",
+          "what": "income and expenses by month"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Cash Flow",
+          "to": "Query requests",
+          "data": "sums by month or day",
+          "kind": "chiama",
+          "cite": "packages/desktop-client/src/components/reports/spreadsheets/cash-flow-spreadsheet.tsx:129",
+          "has": "return runAll("
+        },
+        {
+          "from": "Transaction",
+          "to": "Query requests",
+          "data": "transactions",
+          "kind": "legge",
+          "cite": "packages/loot-core/src/server/main.ts:75",
+          "has": "aqlQuery(query)"
+        }
+      ]
+    },
+    {
+      "name": "Spending comparison",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Spending Analysis",
+        "Query requests",
+        "Transaction"
+      ],
+      "entries": [
+        {
+          "node": "Spending Analysis",
+          "kind": "controllo dell'interfaccia",
+          "what": "opening of the report"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Spending Analysis",
+          "what": "the two periods side by side"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Spending Analysis",
+          "to": "Query requests",
+          "data": "expenses and refunds by day",
+          "kind": "chiama",
+          "cite": "packages/desktop-client/src/components/reports/spreadsheets/spending-spreadsheet.ts:122",
+          "has": "aqlQuery("
+        },
+        {
+          "from": "Transaction",
+          "to": "Query requests",
+          "data": "transactions",
+          "kind": "legge",
+          "cite": "packages/loot-core/src/server/main.ts:75",
+          "has": "aqlQuery(query)"
+        }
+      ]
+    },
+    {
+      "name": "Summary figure",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Summary",
+        "Query requests",
+        "Transaction"
+      ],
+      "entries": [
+        {
+          "node": "Summary",
+          "kind": "controllo dell'interfaccia",
+          "what": "opening of the report"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Summary",
+          "what": "the figure"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Summary",
+          "to": "Query requests",
+          "data": "sum of the chosen transactions",
+          "kind": "chiama",
+          "cite": "packages/desktop-client/src/components/reports/spreadsheets/summary-spreadsheet.ts:122",
+          "has": "data = await aqlQuery(query)"
+        },
+        {
+          "from": "Transaction",
+          "to": "Query requests",
+          "data": "transactions",
+          "kind": "legge",
+          "cite": "packages/loot-core/src/server/main.ts:75",
+          "has": "aqlQuery(query)"
+        }
+      ]
+    },
+    {
+      "name": "Calendar report",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Calendar",
+        "Query requests",
+        "Transaction"
+      ],
+      "entries": [
+        {
+          "node": "Calendar",
+          "kind": "controllo dell'interfaccia",
+          "what": "opening of the report"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Calendar",
+          "what": "income and expenses of each day"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Calendar",
+          "to": "Query requests",
+          "data": "sums by day",
+          "kind": "chiama",
+          "cite": "packages/desktop-client/src/components/reports/spreadsheets/calendar-spreadsheet.ts:93",
+          "has": "expenseData = await aqlQuery("
+        },
+        {
+          "from": "Transaction",
+          "to": "Query requests",
+          "data": "transactions",
+          "kind": "legge",
+          "cite": "packages/loot-core/src/server/main.ts:75",
+          "has": "aqlQuery(query)"
+        }
+      ]
+    },
+    {
+      "name": "Formula result",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Formula",
+        "Query requests",
+        "Transaction"
+      ],
+      "entries": [
+        {
+          "node": "Formula",
+          "kind": "controllo dell'interfaccia",
+          "what": "a formula typed over named queries"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Formula",
+          "what": "the result"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Formula",
+          "to": "Query requests",
+          "data": "queries named in the formula",
+          "kind": "chiama",
+          "cite": "packages/desktop-client/src/hooks/useFormulaExecution.ts:431",
+          "has": "send('query', summedQuery"
+        },
+        {
+          "from": "Transaction",
+          "to": "Query requests",
+          "data": "transactions",
+          "kind": "legge",
+          "cite": "packages/loot-core/src/server/main.ts:75",
+          "has": "aqlQuery(query)"
+        }
+      ]
+    },
+    {
+      "name": "Crossover and other analyses",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Analysis reports",
+        "Query requests",
+        "Transaction",
+        "Budget requests"
+      ],
+      "entries": [
+        {
+          "node": "Analysis reports",
+          "kind": "controllo dell'interfaccia",
+          "what": "opening of a report"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Analysis reports",
+          "what": "the analysis"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Analysis reports",
+          "to": "Query requests",
+          "data": "expenses and balances by month",
+          "kind": "chiama",
+          "cite": "packages/desktop-client/src/components/reports/spreadsheets/crossover-spreadsheet.ts:143",
+          "has": "const { data } = await aqlQuery(query)"
+        },
+        {
+          "from": "Transaction",
+          "to": "Query requests",
+          "data": "transactions",
+          "kind": "legge",
+          "cite": "packages/loot-core/src/server/main.ts:75",
+          "has": "aqlQuery(query)"
+        },
+        {
+          "from": "Analysis reports",
+          "to": "Budget requests",
+          "data": "budget of each month",
+          "kind": "chiama",
+          "cite": "packages/desktop-client/src/components/reports/spreadsheets/budget-analysis-spreadsheet.ts:345",
+          "has": "send('envelope-budget-mon"
         }
       ]
     },
@@ -5970,7 +7219,9 @@
       ],
       "nodes": [
         "Balance Forecast",
-        "Report requests"
+        "Report requests",
+        "Transaction",
+        "Schedule"
       ],
       "entries": [
         {
@@ -5995,12 +7246,28 @@
           "has": "forecast/generate"
         },
         {
+          "from": "Transaction",
+          "to": "Report requests",
+          "data": "transactions and balances of the accounts",
+          "kind": "legge",
+          "cite": "packages/loot-core/src/server/forecast/forecast-filters.ts:80",
+          "has": "q('transactions')"
+        },
+        {
+          "from": "Schedule",
+          "to": "Report requests",
+          "data": "schedules still to come",
+          "kind": "legge",
+          "cite": "packages/loot-core/src/server/forecast/forecast-schedules.ts:80",
+          "has": "q('schedules')"
+        },
+        {
           "from": "Report requests",
           "to": "Balance Forecast",
           "data": "future balances",
           "kind": "trasferisce",
-          "cite": "packages/loot-core/src/server/forecast/app.ts:58",
-          "has": "generateForecast"
+          "cite": "packages/loot-core/src/server/forecast/app.ts:166",
+          "has": "dataPoints,"
         }
       ]
     },
@@ -6087,8 +7354,8 @@
           "to": "Bank Sync",
           "data": "credentials of a provider",
           "kind": "usa",
-          "cite": "packages/desktop-client/src/components/modals/GoCardlessInitialiseModal.tsx:53",
-          "has": "secret-set"
+          "cite": "packages/desktop-client/src/components/modals/GoCardlessInitialiseModal.tsx:144",
+          "has": "void onSubmit(() => state.close())"
         },
         {
           "from": "Bank Sync",
@@ -6189,7 +7456,8 @@
         "Account requests",
         "GoCardless routes",
         "GoCardless Bank Account Data",
-        "Account"
+        "Account",
+        "Bank credential"
       ],
       "entries": [
         {
@@ -6212,6 +7480,22 @@
           "kind": "usa",
           "cite": "packages/desktop-client/src/gocardless.ts:25",
           "has": "onMoveExternal"
+        },
+        {
+          "from": "Link bank account",
+          "to": "Account requests",
+          "data": "country, for its list of banks",
+          "kind": "chiama",
+          "cite": "packages/desktop-client/src/components/modals/GoCardlessExternalMsgModal.tsx:53",
+          "has": "gocardless-get-banks"
+        },
+        {
+          "from": "Account requests",
+          "to": "GoCardless routes",
+          "data": "country, for its list of banks",
+          "kind": "chiama",
+          "cite": "packages/loot-core/src/server/accounts/app.ts:1244",
+          "has": "/get-banks"
         },
         {
           "from": "Link bank account",
@@ -6276,6 +7560,14 @@
           "kind": "scrive",
           "cite": "packages/loot-core/src/server/accounts/app.ts:205",
           "has": "insertWithUUID('accounts'"
+        },
+        {
+          "from": "Bank credential",
+          "to": "GoCardless routes",
+          "data": "identifier and key of the server",
+          "kind": "legge",
+          "cite": "packages/sync-server/src/app-gocardless/services/gocardless-service.ts:51",
+          "has": "SecretName.gocardless_secretId"
         }
       ]
     },
@@ -6291,7 +7583,9 @@
         "Enable Banking routes",
         "Enable Banking",
         "Bank authorization return",
-        "Account"
+        "Account",
+        "Budget user",
+        "Bank credential"
       ],
       "entries": [
         {
@@ -6307,6 +7601,14 @@
         }
       ],
       "arrows": [
+        {
+          "from": "Budget user",
+          "to": "Link bank account",
+          "data": "country and bank",
+          "kind": "usa",
+          "cite": "packages/desktop-client/src/components/modals/EnableBankingExternalMsgModal.tsx:63",
+          "has": "country.toUpperCase()"
+        },
         {
           "from": "Link bank account",
           "to": "Account requests",
@@ -6386,6 +7688,22 @@
           "kind": "scrive",
           "cite": "packages/loot-core/src/server/accounts/app.ts:518",
           "has": "insertWithUUID('accounts'"
+        },
+        {
+          "from": "Bank credential",
+          "to": "Enable Banking routes",
+          "data": "application and key",
+          "kind": "legge",
+          "cite": "packages/sync-server/src/app-enablebanking/services/enablebanking-service.ts:108",
+          "has": "SecretName.enablebanking_secretKey"
+        },
+        {
+          "from": "Account requests",
+          "to": "Enable Banking routes",
+          "data": "polling for the accounts",
+          "kind": "chiama",
+          "cite": "packages/loot-core/src/server/accounts/app.ts:1187",
+          "has": "/poll-auth"
         }
       ]
     },
@@ -6464,6 +7782,22 @@
           "kind": "scrive",
           "cite": "packages/loot-core/src/server/accounts/app.ts:283",
           "has": "insertWithUUID('accounts'"
+        },
+        {
+          "from": "Bank credential",
+          "to": "SimpleFIN routes",
+          "data": "set-up token, or access key already claimed",
+          "kind": "legge",
+          "cite": "packages/sync-server/src/app-simplefin/app-simplefin.js:86",
+          "has": "let accessKey = secretsService.get("
+        },
+        {
+          "from": "SimpleFIN routes",
+          "to": "SimpleFIN Bridge",
+          "data": "accounts",
+          "kind": "chiama",
+          "cite": "packages/sync-server/src/app-simplefin/app-simplefin.js:136",
+          "has": "await getAccounts("
         }
       ]
     },
@@ -6478,7 +7812,8 @@
         "Account requests",
         "Pluggy routes",
         "Pluggy",
-        "Account"
+        "Account",
+        "Bank credential"
       ],
       "entries": [
         {
@@ -6525,6 +7860,22 @@
           "kind": "scrive",
           "cite": "packages/loot-core/src/server/accounts/app.ts:362",
           "has": "insertWithUUID('accounts'"
+        },
+        {
+          "from": "Bank credential",
+          "to": "Pluggy routes",
+          "data": "client and items",
+          "kind": "legge",
+          "cite": "packages/sync-server/src/app-pluggyai/app-pluggyai.js:106",
+          "has": "SecretName.pluggyai_itemIds"
+        },
+        {
+          "from": "Link bank account",
+          "to": "Account requests",
+          "data": "accounts to link",
+          "kind": "chiama",
+          "cite": "packages/desktop-client/src/accounts/mutations.ts:485",
+          "has": "send('pluggyai-accounts-link'"
         }
       ]
     },
@@ -6539,7 +7890,8 @@
         "Account requests",
         "Akahu routes",
         "Akahu",
-        "Account"
+        "Account",
+        "Bank credential"
       ],
       "entries": [
         {
@@ -6586,6 +7938,22 @@
           "kind": "scrive",
           "cite": "packages/loot-core/src/server/accounts/app.ts:437",
           "has": "insertWithUUID('accounts'"
+        },
+        {
+          "from": "Bank credential",
+          "to": "Akahu routes",
+          "data": "tokens of the user and of the application",
+          "kind": "legge",
+          "cite": "packages/sync-server/src/app-akahu/app-akahu.ts:77",
+          "has": "SecretName.akahu_userToken"
+        },
+        {
+          "from": "Link bank account",
+          "to": "Account requests",
+          "data": "accounts to link",
+          "kind": "chiama",
+          "cite": "packages/desktop-client/src/accounts/mutations.ts:527",
+          "has": "send('akahu-accounts-link'"
         }
       ]
     },
@@ -6613,7 +7981,8 @@
         "Enable Banking",
         "Transaction",
         "Account",
-        "Live views"
+        "Live views",
+        "Bank credential"
       ],
       "entries": [
         {
@@ -6761,6 +8130,46 @@
           "kind": "trasferisce",
           "cite": "packages/loot-core/src/server/accounts/app.ts:1522",
           "has": "sync-event"
+        },
+        {
+          "from": "Bank credential",
+          "to": "GoCardless routes",
+          "data": "identifier and key of the server",
+          "kind": "legge",
+          "cite": "packages/sync-server/src/app-gocardless/services/gocardless-service.ts:51",
+          "has": "SecretName.gocardless_secretId"
+        },
+        {
+          "from": "Bank credential",
+          "to": "SimpleFIN routes",
+          "data": "access key",
+          "kind": "legge",
+          "cite": "packages/sync-server/src/app-simplefin/app-simplefin.js:156",
+          "has": "const accessKey = secretsService.get("
+        },
+        {
+          "from": "Bank credential",
+          "to": "Pluggy routes",
+          "data": "client identifier and secret",
+          "kind": "legge",
+          "cite": "packages/sync-server/src/app-pluggyai/pluggyai-service.js:31",
+          "has": "const clientId = secretsService.get("
+        },
+        {
+          "from": "Bank credential",
+          "to": "Akahu routes",
+          "data": "tokens of the user and of the application",
+          "kind": "legge",
+          "cite": "packages/sync-server/src/app-akahu/app-akahu.ts:128",
+          "has": "SecretName.akahu_userToken"
+        },
+        {
+          "from": "Bank credential",
+          "to": "Enable Banking routes",
+          "data": "application and key",
+          "kind": "legge",
+          "cite": "packages/sync-server/src/app-enablebanking/services/enablebanking-service.ts:108",
+          "has": "SecretName.enablebanking_secretKey"
         }
       ]
     },
@@ -6841,7 +8250,8 @@
         "Budget file record",
         "Synced message",
         "Budget database",
-        "Live views"
+        "Live views",
+        "Group database"
       ],
       "entries": [
         {
@@ -6937,6 +8347,14 @@
           "kind": "trasferisce",
           "cite": "packages/loot-core/src/server/main-app.ts:11",
           "has": "sync-event"
+        },
+        {
+          "from": "Sync routes",
+          "to": "Group database",
+          "data": "database of the sync group, made when missing",
+          "kind": "usa",
+          "cite": "packages/sync-server/src/sync-simple.js:91",
+          "has": "const db = getGroupDb(groupId)"
         }
       ]
     },
@@ -6949,13 +8367,31 @@
       "nodes": [
         "Application window",
         "Web client",
-        "Sync engine"
+        "Sync engine",
+        "Browser",
+        "Android app",
+        "iOS app"
       ],
       "entries": [
         {
           "node": "Application window",
           "kind": "evento del sistema operativo",
           "what": "focus"
+        },
+        {
+          "node": "Browser",
+          "kind": "evento del sistema operativo",
+          "what": "the tab comes back into view"
+        },
+        {
+          "node": "Android app",
+          "kind": "evento del sistema operativo",
+          "what": "the app returns to the foreground"
+        },
+        {
+          "node": "iOS app",
+          "kind": "evento del sistema operativo",
+          "what": "the app returns to the foreground"
         }
       ],
       "effects": [
@@ -6980,6 +8416,38 @@
           "kind": "chiama",
           "cite": "packages/desktop-client/src/index.tsx:58",
           "has": "app-focused"
+        },
+        {
+          "from": "Browser",
+          "to": "Web client",
+          "data": "page visible again",
+          "kind": "attiva",
+          "cite": "packages/desktop-client/src/hooks/useOnVisible.ts:48",
+          "has": "addEventListener('visibilitychange'"
+        },
+        {
+          "from": "Android app",
+          "to": "Web client",
+          "data": "app active again",
+          "kind": "attiva",
+          "cite": "packages/desktop-client/src/hooks/useOnVisible.ts:53",
+          "has": "addListener('appStateChange'"
+        },
+        {
+          "from": "iOS app",
+          "to": "Web client",
+          "data": "app active again",
+          "kind": "attiva",
+          "cite": "packages/desktop-client/src/hooks/useOnVisible.ts:53",
+          "has": "addListener('appStateChange'"
+        },
+        {
+          "from": "Web client",
+          "to": "Sync engine",
+          "data": "wish to sync, when the page or the app is visible again",
+          "kind": "chiama",
+          "cite": "packages/desktop-client/src/components/App.tsx:193",
+          "has": "await dispatch(sync())"
         }
       ]
     },
@@ -7071,8 +8539,8 @@
           "to": "End-to-end encryption",
           "data": "encryption password",
           "kind": "usa",
-          "cite": "packages/desktop-client/src/components/modals/CreateEncryptionKeyModal.tsx:37",
-          "has": "CreateEncryptionKeyModal"
+          "cite": "packages/desktop-client/src/components/modals/CreateEncryptionKeyModal.tsx:174",
+          "has": "onSubmit={e => {"
         },
         {
           "from": "End-to-end encryption",
@@ -7137,6 +8605,76 @@
           "kind": "scrive",
           "cite": "packages/sync-server/src/app-sync.ts:396",
           "has": "atomicWriteFile"
+        }
+      ]
+    },
+    {
+      "name": "Encryption key on another device",
+      "area": "dati dell'utente",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Budget user",
+        "End-to-end encryption",
+        "Encryption requests",
+        "Sync routes",
+        "Budget file record",
+        "Browser storage"
+      ],
+      "entries": [
+        {
+          "node": "End-to-end encryption",
+          "kind": "controllo dell'interfaccia",
+          "what": "password of an encrypted budget"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Browser storage",
+          "what": "the key kept on the device"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Budget user",
+          "to": "End-to-end encryption",
+          "data": "encryption password",
+          "kind": "usa",
+          "cite": "packages/desktop-client/src/components/modals/FixEncryptionKeyModal.tsx:111",
+          "has": "onSubmit={e => {"
+        },
+        {
+          "from": "End-to-end encryption",
+          "to": "Encryption requests",
+          "data": "encryption password",
+          "kind": "chiama",
+          "cite": "packages/desktop-client/src/components/modals/FixEncryptionKeyModal.tsx:49",
+          "has": "send('key-test'"
+        },
+        {
+          "from": "Encryption requests",
+          "to": "Sync routes",
+          "data": "budget whose key is wanted",
+          "kind": "chiama",
+          "cite": "packages/loot-core/src/server/encryption/app.ts:81",
+          "has": "/user-get-key"
+        },
+        {
+          "from": "Budget file record",
+          "to": "Sync routes",
+          "data": "identifier, salt and test of the key",
+          "kind": "legge",
+          "cite": "packages/sync-server/src/app-sync.ts:255",
+          "has": "salt: file.encryptSalt"
+        },
+        {
+          "from": "Encryption requests",
+          "to": "Browser storage",
+          "data": "key that opened the test",
+          "kind": "scrive",
+          "cite": "packages/loot-core/src/server/encryption/app.ts:123",
+          "has": "setItem('encrypt-keys'"
         }
       ]
     },
@@ -7207,6 +8745,100 @@
           "kind": "scrive",
           "cite": "packages/loot-core/src/server/sync/reset.ts:53",
           "has": "DELETE FROM messages_crdt"
+        }
+      ]
+    },
+    {
+      "name": "Sync repair",
+      "area": "dati dell'utente",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Live views",
+        "Sync engine",
+        "Change message"
+      ],
+      "entries": [
+        {
+          "node": "Live views",
+          "kind": "controllo dell'interfaccia",
+          "what": "Repair in the notice of an out-of-sync budget"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Change message",
+          "what": "the clock rebuilt from the log"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Live views",
+          "to": "Sync engine",
+          "data": "wish to repair",
+          "kind": "chiama",
+          "cite": "packages/desktop-client/src/sync-events.ts:231",
+          "has": "send('sync-repair')"
+        },
+        {
+          "from": "Change message",
+          "to": "Sync engine",
+          "data": "timestamps of the log",
+          "kind": "legge",
+          "cite": "packages/loot-core/src/server/sync/repair.ts:11",
+          "has": "SELECT timestamp FROM messages_crdt"
+        },
+        {
+          "from": "Sync engine",
+          "to": "Change message",
+          "data": "clock with the new trie",
+          "kind": "scrive",
+          "cite": "packages/loot-core/src/server/sync/repair.ts:36",
+          "has": "INSERT OR REPLACE INTO messages_clock"
+        }
+      ]
+    },
+    {
+      "name": "Budget cache reset",
+      "area": "dati dell'utente",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Reset sync",
+        "Budget file requests",
+        "Query requests"
+      ],
+      "entries": [
+        {
+          "node": "Reset sync",
+          "kind": "controllo dell'interfaccia",
+          "what": "Reset budget cache"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Query requests",
+          "what": "every cell recomputed"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Reset sync",
+          "to": "Budget file requests",
+          "data": "wish to recompute the budget",
+          "kind": "chiama",
+          "cite": "packages/desktop-client/src/components/settings/Reset.tsx:19",
+          "has": "send('reset-budget-cache')"
+        },
+        {
+          "from": "Budget file requests",
+          "to": "Query requests",
+          "data": "cells to clear and load again",
+          "kind": "chiama",
+          "cite": "packages/loot-core/src/server/budgetfiles/app.ts:165",
+          "has": "sheet.clearCache()"
         }
       ]
     },
@@ -7306,6 +8938,58 @@
       ]
     },
     {
+      "name": "Backup on request",
+      "area": "dati dell'utente",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Backups",
+        "Backup job",
+        "Budget folder",
+        "Backups folder"
+      ],
+      "entries": [
+        {
+          "node": "Backups",
+          "kind": "controllo dell'interfaccia",
+          "what": "Back up now"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Backups folder",
+          "what": "a new backup"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Backups",
+          "to": "Backup job",
+          "data": "open budget",
+          "kind": "chiama",
+          "cite": "packages/desktop-client/src/budgetfiles/budgetfilesSlice.ts:413",
+          "has": "send('backup-make'"
+        },
+        {
+          "from": "Budget folder",
+          "to": "Backup job",
+          "data": "copy of the database",
+          "kind": "legge",
+          "cite": "packages/loot-core/src/server/budgetfiles/backups.ts:130",
+          "has": "fs.copyFile("
+        },
+        {
+          "from": "Backup job",
+          "to": "Backups folder",
+          "data": "zip of the budget",
+          "kind": "scrive",
+          "cite": "packages/loot-core/src/server/budgetfiles/backups.ts:149",
+          "has": "fs.writeFile(backupPath"
+        }
+      ]
+    },
+    {
       "name": "Backup restore",
       "area": "dati dell'utente",
       "types": [
@@ -7337,8 +9021,8 @@
           "to": "Backups",
           "data": "choice of a backup",
           "kind": "usa",
-          "cite": "packages/desktop-client/src/components/modals/LoadBackupModal.tsx:52",
-          "has": "LoadBackupModal"
+          "cite": "packages/desktop-client/src/components/modals/LoadBackupModal.tsx:33",
+          "has": "onSelect(backup.id)"
         },
         {
           "from": "Backups",
@@ -7457,7 +9141,7 @@
           "to": "Browser storage",
           "data": "preference, in a browser",
           "kind": "scrive",
-          "cite": "packages/loot-core/src/platform/server/asyncStorage/index.ts:33",
+          "cite": "packages/loot-core/src/platform/server/asyncStorage/index.ts:32",
           "has": "objectStore.put"
         },
         {
@@ -7465,8 +9149,51 @@
           "to": "Global preferences file",
           "data": "preference, on the desktop",
           "kind": "scrive",
-          "cite": "packages/loot-core/src/platform/server/asyncStorage/index.electron.ts:11",
-          "has": "global-store.json"
+          "cite": "packages/loot-core/src/platform/server/asyncStorage/index.electron.ts:145",
+          "has": "rename(tmpPath, storePath)"
+        }
+      ]
+    },
+    {
+      "name": "Budget preferences",
+      "area": "dati dell'utente",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Settings",
+        "Preference requests",
+        "Synced preference"
+      ],
+      "entries": [
+        {
+          "node": "Settings",
+          "kind": "controllo dell'interfaccia",
+          "what": "change of a format or of a feature"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Synced preference",
+          "what": "the preference on every device of the budget"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Settings",
+          "to": "Preference requests",
+          "data": "preference",
+          "kind": "chiama",
+          "cite": "packages/desktop-client/src/prefs/prefsSlice.ts:140",
+          "has": "send('preferences/save'"
+        },
+        {
+          "from": "Preference requests",
+          "to": "Synced preference",
+          "data": "preference",
+          "kind": "scrive",
+          "cite": "packages/loot-core/src/server/preferences/app.ts:58",
+          "has": "db.update('preferences'"
         }
       ]
     },
@@ -7569,8 +9296,8 @@
           "to": "Themes",
           "data": "choice of a theme",
           "kind": "usa",
-          "cite": "packages/desktop-client/src/components/settings/ThemeInstaller.tsx:46",
-          "has": "ThemeInstaller"
+          "cite": "packages/desktop-client/src/components/settings/ThemeInstaller.tsx:300",
+          "has": "handleCatalogThemeClick(theme)"
         },
         {
           "from": "GitHub",
@@ -8064,6 +9791,135 @@
       ]
     },
     {
+      "name": "Browser storage save",
+      "area": "esercizio",
+      "types": [
+        "tecnico"
+      ],
+      "nodes": [
+        "Live views",
+        "Storage adapters",
+        "Browser storage"
+      ],
+      "entries": [
+        {
+          "node": "Live views",
+          "kind": "cambio di un dato",
+          "what": "the tab is hidden"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Browser storage",
+          "what": "the budget written to disk"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Live views",
+          "to": "Storage adapters",
+          "data": "request to write what is held in memory",
+          "kind": "chiama",
+          "cite": "packages/desktop-client/src/global-events.ts:280",
+          "has": "send('storage-flush').catch"
+        },
+        {
+          "from": "Storage adapters",
+          "to": "Browser storage",
+          "data": "budget held in memory",
+          "kind": "scrive",
+          "cite": "packages/loot-core/src/server/storage/app.ts:28",
+          "has": "await sqlite.flushSqliteStorage()"
+        }
+      ]
+    },
+    {
+      "name": "Browser storage engine switch",
+      "area": "dati dell'utente",
+      "types": [
+        "funzionale",
+        "tecnico"
+      ],
+      "nodes": [
+        "Budget user",
+        "Settings",
+        "Browser storage",
+        "Storage adapters",
+        "Live views"
+      ],
+      "entries": [
+        {
+          "node": "Settings",
+          "kind": "controllo dell'interfaccia",
+          "what": "New browser storage engine"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Browser storage",
+          "what": "the budgets in the storage chosen"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Budget user",
+          "to": "Settings",
+          "data": "choice of the storage engine",
+          "kind": "usa",
+          "cite": "packages/desktop-client/src/components/settings/StorageBackendToggle.tsx:113",
+          "has": "onChange={() => void toggle()}"
+        },
+        {
+          "from": "Settings",
+          "to": "Browser storage",
+          "data": "engine to use from the next load",
+          "kind": "scrive",
+          "cite": "packages/desktop-client/src/components/settings/StorageBackendToggle.tsx:77",
+          "has": "setStoredStorageBackend('opfs')"
+        },
+        {
+          "from": "Settings",
+          "to": "Storage adapters",
+          "data": "wish to go back to the old engine",
+          "kind": "chiama",
+          "cite": "packages/desktop-client/src/components/settings/StorageBackendToggle.tsx:55",
+          "has": "send('storage-revert')"
+        },
+        {
+          "from": "Storage adapters",
+          "to": "Browser storage",
+          "data": "budgets put back in the old layout",
+          "kind": "scrive",
+          "cite": "packages/loot-core/src/server/storage/app.ts:77",
+          "has": "sqlite.revertSqliteStorageToLegacy()"
+        },
+        {
+          "from": "Browser storage",
+          "to": "Storage adapters",
+          "data": "budget in the old layout, when it is opened",
+          "kind": "legge",
+          "cite": "packages/loot-core/src/platform/server/sqlite/storage/opfs-sahpool.ts:270",
+          "has": "await openLegacyDatabaseContents("
+        },
+        {
+          "from": "Storage adapters",
+          "to": "Browser storage",
+          "data": "budget in the private file system",
+          "kind": "scrive",
+          "cite": "packages/loot-core/src/platform/server/sqlite/storage/opfs-sahpool.ts:277",
+          "has": "pool.util.importDb(fileName, contents.read)"
+        },
+        {
+          "from": "Storage adapters",
+          "to": "Live views",
+          "data": "progress of the move",
+          "kind": "trasferisce",
+          "cite": "packages/loot-core/src/platform/server/sqlite/storage/index.ts:17",
+          "has": "connection.send('storage-migration'"
+        }
+      ]
+    },
+    {
       "name": "Embedded server start",
       "area": "esercizio",
       "types": [
@@ -8074,13 +9930,19 @@
         "Connect to a server",
         "Application window",
         "Embedded sync server",
-        "Sync server"
+        "Sync server",
+        "Desktop app"
       ],
       "entries": [
         {
           "node": "Connect to a server",
           "kind": "controllo dell'interfaccia",
           "what": "Start using the local server"
+        },
+        {
+          "node": "Desktop app",
+          "kind": "avvio di un processo",
+          "what": "the app starts and the server is set to start with it"
         }
       ],
       "effects": [
@@ -8129,6 +9991,14 @@
           "kind": "trasferisce",
           "cite": "packages/sync-server/src/app.ts:200",
           "has": "server-started"
+        },
+        {
+          "from": "Desktop app",
+          "to": "Embedded sync server",
+          "data": "start with the app, when it is set so",
+          "kind": "attiva",
+          "cite": "packages/desktop-electron/index.ts:637",
+          "has": "globalPrefs.syncServerConfig?.autoStart"
         }
       ]
     },
@@ -8141,7 +10011,8 @@
       "nodes": [
         "Web client",
         "Application window",
-        "Budget folder"
+        "Budget folder",
+        "Budget user"
       ],
       "entries": [
         {
@@ -8158,11 +10029,19 @@
       ],
       "arrows": [
         {
+          "from": "Budget user",
+          "to": "Web client",
+          "data": "new folder",
+          "kind": "usa",
+          "cite": "packages/desktop-client/src/components/modals/manager/ConfirmChangeDocumentDir.tsx:50",
+          "has": "setDocumentDirPref(newDirectory)"
+        },
+        {
           "from": "Web client",
           "to": "Application window",
           "data": "old and new folder",
           "kind": "chiama",
-          "cite": "packages/desktop-electron/preload.ts:97",
+          "cite": "packages/desktop-electron/preload.ts:98",
           "has": "move-budget-directory"
         },
         {
@@ -8172,6 +10051,49 @@
           "kind": "scrive",
           "cite": "packages/desktop-electron/index.ts:905",
           "has": "cp(currentBudgetDirectory"
+        }
+      ]
+    },
+    {
+      "name": "Choice of another data folder at start",
+      "area": "dati dell'utente",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Web client",
+        "Application window",
+        "Global preferences file"
+      ],
+      "entries": [
+        {
+          "node": "Web client",
+          "kind": "controllo dell'interfaccia",
+          "what": "choice of a folder on the start error page"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Global preferences file",
+          "what": "the folder used from the next start"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Web client",
+          "to": "Application window",
+          "data": "folder",
+          "kind": "chiama",
+          "cite": "packages/desktop-client/src/components/FatalError.tsx:209",
+          "has": "window.Actual.setDocumentDir("
+        },
+        {
+          "from": "Application window",
+          "to": "Global preferences file",
+          "data": "folder",
+          "kind": "scrive",
+          "cite": "packages/desktop-electron/index.ts:790",
+          "has": "'document-dir': directory"
         }
       ]
     },
@@ -8479,6 +10401,57 @@
       ]
     },
     {
+      "name": "OpenID switch from the command line",
+      "area": "amministrazione",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Server administrator",
+        "Server administration commands",
+        "Login method"
+      ],
+      "entries": [
+        {
+          "node": "Server administration commands",
+          "kind": "comando",
+          "what": "the enable-openid.js and disable-openid.js scripts"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Login method",
+          "what": "the login method changes"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Server administrator",
+          "to": "Server administration commands",
+          "data": "wish to switch, with the password to go back",
+          "kind": "usa",
+          "cite": "packages/sync-server/package.json:87",
+          "has": "\"disable-openid\""
+        },
+        {
+          "from": "Server administration commands",
+          "to": "Login method",
+          "data": "OpenID method, from the configuration",
+          "kind": "scrive",
+          "cite": "packages/sync-server/src/scripts/enable-openid.js:24",
+          "has": "enableOpenID(config.getProperties())"
+        },
+        {
+          "from": "Server administration commands",
+          "to": "Login method",
+          "data": "OpenID method to remove",
+          "kind": "scrive",
+          "cite": "packages/sync-server/src/scripts/disable-openid.js:24",
+          "has": "disableOpenID({ password })"
+        }
+      ]
+    },
+    {
       "name": "Documentation reading",
       "area": "comunicazioni",
       "types": [
@@ -8531,6 +10504,49 @@
       ]
     },
     {
+      "name": "Component browsing",
+      "area": "esercizio",
+      "types": [
+        "ui_ux"
+      ],
+      "nodes": [
+        "Maintainer",
+        "Component catalogue",
+        "Component library"
+      ],
+      "entries": [
+        {
+          "node": "Component catalogue",
+          "kind": "comando",
+          "what": "yarn start:storybook"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Component catalogue",
+          "what": "the stories in the browser"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Maintainer",
+          "to": "Component catalogue",
+          "data": "component wanted",
+          "kind": "usa",
+          "cite": "packages/component-library/package.json:57",
+          "has": "storybook dev -p 6006"
+        },
+        {
+          "from": "Component library",
+          "to": "Component catalogue",
+          "data": "stories of the components",
+          "kind": "legge",
+          "cite": "packages/component-library/.storybook/main.ts:25",
+          "has": "*.stories.@("
+        }
+      ]
+    },
+    {
       "name": "Budget name",
       "area": "dati dell'utente",
       "types": [
@@ -8552,25 +10568,45 @@
       "effects": [
         {
           "node": "Budget file record",
-          "what": "the same name on the server"
+          "what": "The server record receives the same name when the budget is linked and the update succeeds."
+        },
+        {
+          "node": "Budget metadata",
+          "what": "The name is also saved for a local-only budget."
         }
       ],
       "arrows": [
         {
           "from": "Budget metadata",
           "to": "Budget file record",
-          "data": "name of the budget",
+          "data": "Budget name sent for the linked cloud file",
           "kind": "stessa informazione",
-          "cite": "packages/loot-core/src/server/preferences/app.ts:226",
-          "has": "Need to sync the budget name"
+          "cite": "packages/loot-core/src/server/preferences/app.ts:238",
+          "has": "name: prefsToSet.budgetName"
         },
         {
           "from": "Preference requests",
           "to": "Sync routes",
-          "data": "new name",
+          "data": "Request a server rename when the budget has a cloud file ID",
           "kind": "chiama",
           "cite": "packages/loot-core/src/server/preferences/app.ts:235",
           "has": "/update-user-filename"
+        },
+        {
+          "from": "Sync routes",
+          "to": "Budget file record",
+          "kind": "scrive",
+          "data": "Update the file name after checking access",
+          "cite": "packages/sync-server/src/app-sync.ts:507",
+          "has": "filesService.update(file.id, new FileUpdate({ name }))"
+        },
+        {
+          "from": "Preference requests",
+          "to": "Budget metadata",
+          "kind": "scrive",
+          "data": "Save the local budget preferences",
+          "cite": "packages/loot-core/src/server/preferences/app.ts:242",
+          "has": "_saveMetadataPrefs(prefsToSet)"
         }
       ]
     },
@@ -8704,6 +10740,251 @@
       ]
     },
     {
+      "name": "Visual baseline update",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Maintainer",
+        "Github Actions",
+        "Web client",
+        "GitHub"
+      ],
+      "entries": [
+        {
+          "node": "Github Actions",
+          "kind": "evento del repository",
+          "what": "comment /update-vrt on a pull request"
+        }
+      ],
+      "effects": [
+        {
+          "node": "GitHub",
+          "what": "the new screenshots on the branch"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Maintainer",
+          "to": "Github Actions",
+          "data": "comment on the pull request",
+          "kind": "attiva",
+          "cite": ".github/workflows/vrt-update-generate.yml:24",
+          "has": "'/update-vrt'"
+        },
+        {
+          "from": "Github Actions",
+          "to": "Web client",
+          "data": "visual tests that rewrite the screenshots",
+          "kind": "attiva",
+          "cite": ".github/workflows/vrt-update-generate.yml:131",
+          "has": "yarn vrt --update-snapshots"
+        },
+        {
+          "from": "Github Actions",
+          "to": "GitHub",
+          "data": "commit with the screenshots",
+          "kind": "scrive",
+          "cite": ".github/workflows/vrt-update-apply.yml:139",
+          "has": "git push origin"
+        }
+      ]
+    },
+    {
+      "name": "Bundle size comparison",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Github Actions",
+        "Repository automation",
+        "GitHub"
+      ],
+      "entries": [
+        {
+          "node": "Github Actions",
+          "kind": "evento del repository",
+          "what": "pull request that changes a package"
+        }
+      ],
+      "effects": [
+        {
+          "node": "GitHub",
+          "what": "the difference in the text of the pull request"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Github Actions",
+          "to": "Repository automation",
+          "data": "statistics of the two builds",
+          "kind": "attiva",
+          "cite": ".github/workflows/size-compare.yml:170",
+          "has": "bin/bundle-stats-comment.mjs"
+        },
+        {
+          "from": "Repository automation",
+          "to": "GitHub",
+          "data": "table of the sizes",
+          "kind": "scrive",
+          "cite": ".github/workflows/size-compare.yml:189",
+          "has": "bin/update-bundle-stats-comment.mjs"
+        }
+      ]
+    },
+    {
+      "name": "Code scanning",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Github Actions",
+        "GitHub"
+      ],
+      "entries": [
+        {
+          "node": "Github Actions",
+          "kind": "evento del repository",
+          "what": "pull request or push to master"
+        },
+        {
+          "node": "Github Actions",
+          "kind": "orario",
+          "what": "every Saturday at 11:23 UTC"
+        }
+      ],
+      "effects": [
+        {
+          "node": "GitHub",
+          "what": "the findings of CodeQL in the repository"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Github Actions",
+          "to": "GitHub",
+          "data": "findings of CodeQL on the JavaScript code",
+          "kind": "trasferisce",
+          "cite": ".github/workflows/codeql.yml:35",
+          "has": "codeql-action/analyze"
+        }
+      ]
+    },
+    {
+      "name": "Feature request triage",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Github Actions",
+        "GitHub"
+      ],
+      "entries": [
+        {
+          "node": "Github Actions",
+          "kind": "evento del repository",
+          "what": "an issue gets the type Feature"
+        }
+      ],
+      "effects": [
+        {
+          "node": "GitHub",
+          "what": "the request labelled for votes and closed"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Github Actions",
+          "to": "GitHub",
+          "data": "label, comment and closing",
+          "kind": "scrive",
+          "cite": ".github/workflows/issues-close-feature-requests.yml:40",
+          "has": "gh issue close"
+        }
+      ]
+    },
+    {
+      "name": "Stale pull request closing",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Github Actions",
+        "GitHub"
+      ],
+      "entries": [
+        {
+          "node": "Github Actions",
+          "kind": "orario",
+          "what": "every day at 01:30 UTC"
+        }
+      ],
+      "effects": [
+        {
+          "node": "GitHub",
+          "what": "stale pull requests and unanswered issues closed"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Github Actions",
+          "to": "GitHub",
+          "data": "notice, label and closing",
+          "kind": "scrive",
+          "cite": ".github/workflows/stale.yml:14",
+          "has": "actions/stale"
+        }
+      ]
+    },
+    {
+      "name": "Contributor points count",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Github Actions",
+        "Repository automation",
+        "GitHub"
+      ],
+      "entries": [
+        {
+          "node": "Github Actions",
+          "kind": "orario",
+          "what": "the first of each month at 00:00 UTC"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Repository automation",
+          "what": "the points of each contributor in the log"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Github Actions",
+          "to": "Repository automation",
+          "data": "period to count",
+          "kind": "attiva",
+          "cite": ".github/workflows/count-points.yml:35",
+          "has": "count-points.mjs"
+        },
+        {
+          "from": "GitHub",
+          "to": "Repository automation",
+          "data": "pull requests and reviews of the period",
+          "kind": "legge",
+          "cite": ".github/scripts/count-points.mjs:209",
+          "has": "octokit.paginate("
+        }
+      ]
+    },
+    {
       "name": "Web release",
       "area": "esercizio",
       "types": [
@@ -8772,7 +11053,7 @@
         {
           "node": "Github Actions",
           "kind": "evento del repository",
-          "what": "version tag, or push to master for the nightly"
+          "what": "version tag"
         }
       ],
       "effects": [
@@ -8801,18 +11082,83 @@
         {
           "from": "Github Actions",
           "to": "Docker Hub",
-          "data": "image",
+          "data": "Ubuntu and Alpine images",
           "kind": "trasferisce",
-          "cite": ".github/workflows/docker-release.yml:114",
-          "has": "steps.meta.outputs.tags"
+          "cite": ".github/workflows/docker-release.yml:111",
+          "has": "push: true"
         },
         {
           "from": "Github Actions",
           "to": "GitHub Container Registry",
-          "data": "image",
+          "data": "Ubuntu and Alpine images",
           "kind": "trasferisce",
-          "cite": ".github/workflows/docker-release.yml:15",
-          "has": "ghcr.io/actualbudget"
+          "cite": ".github/workflows/docker-release.yml:76",
+          "has": "registry: ghcr.io"
+        }
+      ]
+    },
+    {
+      "name": "Nightly server image",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Maintainer",
+        "Github Actions",
+        "Sync server",
+        "Docker Hub",
+        "GitHub Container Registry"
+      ],
+      "entries": [
+        {
+          "node": "Github Actions",
+          "kind": "evento del repository",
+          "what": "push to master"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Docker Hub",
+          "what": "the nightly and edge images"
+        },
+        {
+          "node": "GitHub Container Registry",
+          "what": "the same images"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Maintainer",
+          "to": "Github Actions",
+          "data": "push to master",
+          "kind": "attiva",
+          "cite": ".github/workflows/docker-nightly.yml:7",
+          "has": "- master"
+        },
+        {
+          "from": "Github Actions",
+          "to": "Sync server",
+          "data": "build, and a start of the image with its health check",
+          "kind": "attiva",
+          "cite": ".github/workflows/docker-nightly.yml:84",
+          "has": "yarn build:server"
+        },
+        {
+          "from": "Github Actions",
+          "to": "Docker Hub",
+          "data": "Ubuntu and Alpine images",
+          "kind": "trasferisce",
+          "cite": ".github/workflows/docker-nightly.yml:112",
+          "has": "push: ${{ github.event_name != 'pull_request' }}"
+        },
+        {
+          "from": "Github Actions",
+          "to": "GitHub Container Registry",
+          "data": "Ubuntu and Alpine images",
+          "kind": "trasferisce",
+          "cite": ".github/workflows/docker-nightly.yml:72",
+          "has": "registry: ghcr.io"
         }
       ]
     },
@@ -8827,7 +11173,9 @@
         "Core",
         "API library",
         "Command line",
-        "npm"
+        "npm",
+        "Web client",
+        "Sync server"
       ],
       "entries": [
         {
@@ -8879,6 +11227,22 @@
           "kind": "trasferisce",
           "cite": ".github/workflows/publish-npm-packages.yml:122",
           "has": "npm publish"
+        },
+        {
+          "from": "Github Actions",
+          "to": "Web client",
+          "data": "build and pack",
+          "kind": "attiva",
+          "cite": ".github/workflows/publish-npm-packages.yml:63",
+          "has": "@actual-app/web pack"
+        },
+        {
+          "from": "Github Actions",
+          "to": "Sync server",
+          "data": "build and pack",
+          "kind": "attiva",
+          "cite": ".github/workflows/publish-npm-packages.yml:64",
+          "has": "@actual-app/sync-server pack"
         }
       ]
     },
@@ -8961,6 +11325,14 @@
         },
         {
           "from": "Github Actions",
+          "to": "GitHub",
+          "data": "draft release",
+          "kind": "scrive",
+          "cite": ".github/workflows/electron-master.yml:48",
+          "has": "gh release create"
+        },
+        {
+          "from": "Github Actions",
           "to": "Desktop app",
           "data": "build for three systems",
           "kind": "attiva",
@@ -9028,7 +11400,8 @@
       ],
       "nodes": [
         "Github Actions",
-        "Flathub"
+        "Flathub",
+        "GitHub"
       ],
       "entries": [
         {
@@ -9044,6 +11417,14 @@
         }
       ],
       "arrows": [
+        {
+          "from": "GitHub",
+          "to": "Github Actions",
+          "data": "AppImages of the release and their digests",
+          "kind": "legge",
+          "cite": ".github/workflows/publish-flathub.yml:89",
+          "has": "Actual-linux-x86_64.AppImage\" | sha256sum"
+        },
         {
           "from": "Github Actions",
           "to": "Flathub",
@@ -9108,6 +11489,14 @@
           "kind": "trasferisce",
           "cite": ".github/workflows/publish-ios.yml:146",
           "has": "app-store-connect-publish"
+        },
+        {
+          "from": "Github Actions",
+          "to": "App Store",
+          "data": "text and screenshots of the listing, for a release",
+          "kind": "trasferisce",
+          "cite": ".github/workflows/publish-ios.yml:141",
+          "has": "fastlane\" deliver"
         }
       ]
     },
@@ -9199,6 +11588,14 @@
           "kind": "scrive",
           "cite": ".github/workflows/publish-nightly-electron.yml:88",
           "has": "--workspace=desktop-electron"
+        },
+        {
+          "from": "Github Actions",
+          "to": "Desktop app",
+          "data": "build for three systems, kept as artifacts of the run",
+          "kind": "attiva",
+          "cite": ".github/workflows/publish-nightly-electron.yml:102",
+          "has": "./bin/package-electron"
         }
       ]
     },
@@ -9211,7 +11608,8 @@
       "nodes": [
         "Github Actions",
         "Web client",
-        "Weblate"
+        "Weblate",
+        "GitHub"
       ],
       "entries": [
         {
@@ -9228,6 +11626,14 @@
       ],
       "arrows": [
         {
+          "from": "GitHub",
+          "to": "Github Actions",
+          "data": "translations repository",
+          "kind": "legge",
+          "cite": ".github/workflows/i18n-string-extract-master.yml:70",
+          "has": "repository: actualbudget/translations"
+        },
+        {
           "from": "Web client",
           "to": "Github Actions",
           "data": "strings of the interface",
@@ -9237,11 +11643,62 @@
         },
         {
           "from": "Github Actions",
+          "to": "GitHub",
+          "data": "new source strings",
+          "kind": "scrive",
+          "cite": ".github/workflows/i18n-string-extract-master.yml:90",
+          "has": "git push"
+        },
+        {
+          "from": "Github Actions",
           "to": "Weblate",
-          "data": "new strings",
-          "kind": "trasferisce",
-          "cite": ".github/workflows/i18n-string-extract-master.yml:97",
-          "has": "hosted.weblate.org"
+          "data": "request to read the new strings from the translations repository",
+          "kind": "chiama",
+          "cite": ".github/workflows/i18n-string-extract-master.yml:98",
+          "has": "pull"
+        }
+      ]
+    },
+    {
+      "name": "Translations download",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "GitHub",
+        "Release tooling",
+        "Web client"
+      ],
+      "entries": [
+        {
+          "node": "Release tooling",
+          "kind": "comando",
+          "what": "a build of the web client"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Web client",
+          "what": "the languages in the build"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "GitHub",
+          "to": "Release tooling",
+          "data": "translations repository",
+          "kind": "legge",
+          "cite": "bin/package-browser:30",
+          "has": "git clone https://github.com/actualbudget/translations"
+        },
+        {
+          "from": "Release tooling",
+          "to": "Web client",
+          "data": "build with the languages",
+          "kind": "attiva",
+          "cite": "bin/package-browser:39",
+          "has": "lage \"$TASK\" --to=@actual-app/web"
         }
       ]
     },
@@ -9254,7 +11711,9 @@
       "nodes": [
         "Github Actions",
         "Repository automation",
-        "Notifications"
+        "Notifications",
+        "autofix.ci",
+        "Blog"
       ],
       "entries": [
         {
@@ -9285,6 +11744,22 @@
           "kind": "scrive",
           "cite": "packages/ci-actions/bin/generate-news-feed.ts:69",
           "has": "fs.writeFile(outputPath"
+        },
+        {
+          "from": "Github Actions",
+          "to": "autofix.ci",
+          "data": "changed files to commit to the pull request",
+          "kind": "trasferisce",
+          "cite": ".github/workflows/autofix.yml:31",
+          "has": "autofix-ci/action"
+        },
+        {
+          "from": "Blog",
+          "to": "Repository automation",
+          "data": "posts marked for the app",
+          "kind": "legge",
+          "cite": "packages/ci-actions/bin/generate-news-feed.ts:39",
+          "has": "await fs.readFile(join(blogDir, filename)"
         }
       ]
     },
@@ -9413,6 +11888,82 @@
           "data": "release branch",
           "kind": "scrive",
           "cite": ".github/workflows/cut-release-branch.yml:132",
+          "has": "git push origin"
+        },
+        {
+          "from": "Github Actions",
+          "to": "GitHub",
+          "data": "pull request of the release notes",
+          "kind": "scrive",
+          "cite": ".github/workflows/cut-release-branch.yml:105",
+          "has": "create-pull-request"
+        },
+        {
+          "from": "Github Actions",
+          "to": "GitHub",
+          "data": "pull request on the release branch",
+          "kind": "scrive",
+          "cite": ".github/workflows/cut-release-branch.yml:173",
+          "has": "gh pr create"
+        }
+      ]
+    },
+    {
+      "name": "Release notes generation",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Github Actions",
+        "Repository automation",
+        "GitHub",
+        "Blog"
+      ],
+      "entries": [
+        {
+          "node": "Github Actions",
+          "kind": "evento del repository",
+          "what": "push to the release branch"
+        }
+      ],
+      "effects": [
+        {
+          "node": "GitHub",
+          "what": "the notes and the post on the release-notes branch"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Github Actions",
+          "to": "Repository automation",
+          "data": "version and branches",
+          "kind": "attiva",
+          "cite": ".github/workflows/release-notes.yml:111",
+          "has": "./.github/actions/release-notes/generate"
+        },
+        {
+          "from": "GitHub",
+          "to": "Repository automation",
+          "data": "pull request of the notes branch and its date",
+          "kind": "legge",
+          "cite": "packages/ci-actions/bin/release-notes-generate.mjs:27",
+          "has": "api.github.com/graphql"
+        },
+        {
+          "from": "Repository automation",
+          "to": "Blog",
+          "data": "post of the release",
+          "kind": "scrive",
+          "cite": "packages/ci-actions/bin/release-notes-generate.mjs:165",
+          "has": "'packages/docs/blog'"
+        },
+        {
+          "from": "Repository automation",
+          "to": "GitHub",
+          "data": "commit on the notes branch",
+          "kind": "scrive",
+          "cite": "packages/ci-actions/bin/release-notes-generate.mjs:300",
           "has": "git push origin"
         }
       ]
@@ -9546,7 +12097,7 @@
   ],
   "gaps": [
     {
-      "what": "packages/docs holds 696 tracked files that are content (docs, blog, images); only its pages, documentation and blog are nodes.",
+      "what": "packages/docs holds 705 tracked files, 680 of them content (docs, blog and static); only its pages, documentation and blog are nodes.",
       "why": "Documentation: no flow of the product crosses it."
     },
     {
@@ -9574,20 +12125,32 @@
       "why": "In production the server's route shadows the page of the client, in development the page of the client answers; the code holds both."
     },
     {
-      "what": "The header login method is offered by the server and no page of the client sends it.",
-      "why": "packages/sync-server/src/app-account.js:85 reads the header; it is meant for a trusted proxy in front of the server."
-    },
-    {
       "what": "GET /admin/access, GET /mode and GET /metrics have no caller in the repository.",
-      "why": "Searched in core, client, api, cli and desktop."
+      "why": "Searched in core, client, api, cli and desktop: core calls /admin/access only with POST and DELETE (packages/loot-core/src/server/admin/app.ts:136 and 162). /metrics and /mode are made for whoever runs the server."
     },
     {
       "what": "Where the documentation site is deployed.",
-      "why": "docusaurus.netlify-config.js and static/_redirects point to Netlify and package.json has docusaurus deploy; no workflow deploys it."
+      "why": "yarn deploy pushes to actualbudget.github.io (packages/docs/docusaurus.config.js:25), while docusaurus.netlify-config.js and static/_redirects are made for Netlify; no workflow deploys the site."
     },
     {
       "what": "Pikapods and Fly.io, named as hosting options, are not nodes.",
       "why": "Only the README and one build variable name them; nothing binds to them."
+    },
+    {
+      "what": "The notarization of the Mac app by Apple is not a node.",
+      "why": ".github/workflows/electron-master.yml:114 passes the Apple credentials to the build and packages/desktop-electron names no notarization step: the call is inside electron-builder, whose settings do not mention it."
+    },
+    {
+      "what": "Windows PC, Mac, Linux PC and Computer with Node.js are touched by no arrow.",
+      "why": "They are the machines the desktop app, the command line and the library run on: the field on of those nodes joins them, and no code of the project calls them."
+    },
+    {
+      "what": "Actual, Reports, Mobile app and Documentation site are in no flow of their own.",
+      "why": "They only group other nodes, and the flows name the screens, shells and pages inside them. The plugin service worker is in none because nothing registers it."
+    },
+    {
+      "what": "Small workflows with no flow: labels and welcome comments on pull requests, comments with test and migration warnings, tech-support and help-wanted issues, spelling, dependency review and version checks.",
+      "why": "They only check or comment on a pull request or an issue; the flows show one case of each kind (Checks of a change, Feature request triage, Bundle size comparison)."
     }
   ]
 }

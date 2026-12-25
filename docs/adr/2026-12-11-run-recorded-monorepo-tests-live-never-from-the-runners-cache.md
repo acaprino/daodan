@@ -15,8 +15,9 @@ instead of running it, and Nx also has a daemon and a cloud cache. A replayed ta
   `TURBO_ENV_MODE=loose TURBO_FORCE=true TURBO_TELEMETRY_DISABLED=1 NX_DAEMON=false NX_NO_CLOUD=true
   NX_SKIP_NX_CACHE=true`.
 - The observer also sets `CI=true` before an Nx test script.
-- The module runner's starts, builds and verified test suites (`dynamic/runner.py`) export only `TURBO_ENV`, which
-  turns telemetry off, and `NX_ENV`, which turns the daemon and the cloud off (`preparation/node.execute_lines`).
+- The module runner's starts, builds and verified test suites (`dynamic/runner.py`) export only `TURBO_ENV`, which turns
+  telemetry off and sets `TURBO_ENV_MODE=loose`, and `NX_ENV`, which turns the daemon and the cloud off
+  (`preparation/node.execute_lines`).
 
 ## Alternatives considered
 

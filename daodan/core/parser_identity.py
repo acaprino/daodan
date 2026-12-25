@@ -20,7 +20,8 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 # call-resolution pass runs with exactly these versions (`resolve_edges.py`).
 PARSER_PACKAGES = ("tree-sitter", "tree-sitter-language-pack", "tree-sitter-java",
                    "tree-sitter-javascript", "tree-sitter-typescript", "tree-sitter-rust",
-                   "tree-sitter-go", "sqlglot")
+                   "tree-sitter-go", "tree-sitter-c", "tree-sitter-cpp", "tree-sitter-c-sharp",
+                   "tree-sitter-kotlin", "sqlglot")
 
 
 # The languages read without tree-sitter. `stylesheet` gives no syntax tree: its files are `lexical` once read.
@@ -90,6 +91,14 @@ def _versions(language) -> dict:
     return found
 
 
+def _grammar_status(name: str) -> dict:
+    """Grammar availability and version for an auxiliary tree-sitter grammar."""
+    from daodan.core.languages._treesitter import get_parser, load_failure
+    loaded = get_parser(name)
+    return {"grammar": name, **(_versions(loaded[1]) if loaded else {
+        "reason": load_failure(name) or "no tree-sitter grammar installed"})}
+
+
 _UNSET = object()
 
 
@@ -111,10 +120,11 @@ def parser_profile(path: Path, language: str | None = _UNSET) -> dict:
             return {"language": language, "backend": "unavailable", "grammar": grammar,
                     "reason": load_failure(grammar) or "no tree-sitter grammar installed"}
         profile = {"language": language, "backend": "tree-sitter", "grammar": grammar, **_versions(loaded[1])}
-        if language in {"vue", "svelte"}:  # the template's own grammar (`languages/sfc.py`)
-            from daodan.core.languages._treesitter import load_failure
-            template = get_parser(language)
-            profile["template"] = {"grammar": language, **(_versions(template[1]) if template else {
-                "reason": load_failure(language) or "no tree-sitter grammar installed"})}
+        if language in {"vue", "svelte", "astro"}:  # the SFC's markup/template and JS script grammars (`languages/sfc.py`)
+            profile["template"] = _grammar_status(language)
+            profile["javascript"] = _grammar_status("javascript")
+            profile["html"] = _grammar_status("html")
         return profile
+    if language == "markup":
+        return {"language": language, "backend": BACKENDS[language], "html": _grammar_status("html")}
     return {"language": language, "backend": BACKENDS.get(language, "file-level")}

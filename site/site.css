@@ -116,12 +116,11 @@ main:focus { outline: none; }
 .btn:focus-visible { border-radius: var(--r2); }
 .btn__icon { display: inline-flex; }
 .cta .i-check, .cta .i-alert, .cta[data-state] .i-copy { display: none; }
-.cta[data-state="copied"] .i-check, .cta[data-state="error"] .i-alert { display: block; }
+.cta[data-state="copied"] .i-check, .cta[data-state="failed"] .i-alert { display: block; }
 .cta__cmd { flex: 1 1 260px; min-width: 0; min-height: 44px; display: flex; align-items: center; padding: 12px 16px; border-radius: var(--r2); background: var(--sheet); box-shadow: var(--e-xs); color: var(--text); font-size: 0.8125rem; line-height: 1.45; user-select: all; }
-.cta__status { flex: 1 0 100%; font-size: 0.875rem; font-weight: 500; color: var(--accent); }
-.cta__status:empty { margin-block: -6px; }
-.cta[data-state="error"] .cta__status { color: var(--text); }
-.cta__risk { flex: 1 0 100%; font-size: 1rem; color: var(--muted); }
+/* For a screen reader alone: the button shows the outcome. */
+.cta .cta__status { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.cta__risk { flex: 1 0 100%; margin-top: 12px; font-size: 1rem; color: var(--muted); }
 
 /* ------------------------------------------------------------ ledger */
 .ledger { padding-bottom: clamp(32px, 4vw, 64px); }
@@ -220,8 +219,6 @@ main:focus { outline: none; }
 .card code { background: var(--stone); color: var(--stone-text); }
 .card .cta { flex-direction: column; align-items: flex-start; gap: 8px; margin: 12px 0 16px; }
 .card .cta__cmd { order: -1; flex: auto; width: 100%; font-size: 1rem; box-shadow: none; }
-.card .cta__status { flex: auto; margin: 0; color: var(--accent-light); }
-.card .cta__status:empty { position: absolute; }
 .card .cta .btn { color: var(--stone); background: var(--stone-text); }
 
 /* ------------------------------------------------------------ proof, faq, final, closing */

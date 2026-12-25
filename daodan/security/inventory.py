@@ -1,12 +1,14 @@
 """Project selections and requests, grouped only within their own evidence sites."""
 from collections import defaultdict
 from dataclasses import dataclass, field
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from string import ascii_letters, digits
 
 from daodan.core import ecosystems, versions
+from daodan.core.premap import node_workspaces, origins
 from daodan.security import catalog
 
+OBSERVED = ("installed", "referenced")  # the sites that do not say which file selects the package
 STDLIB = {"pypi": {"python-stdlib"}, "go": {"std"}}
 CONDITIONS = ("marker", "group", "target", "alias", "catalog", "context")
 
@@ -26,6 +28,17 @@ def _request(row, **site):
         site["alias"] = name
         name = target
     return row["ecosystem"], name, row.get("version"), {"kind": "declared", **site, **_site(row)}
+
+
+def _asks(row, path):
+    """The line of a pnpm or Yarn catalog asks for nothing: the files that take their version from it do, each
+    package.json and the catalog's own file when its `overrides` do."""
+    return not row.get("catalog") or PurePosixPath(path or "").name == "package.json" or path in row.get("used_in", ())
+
+
+def _place(site):
+    """Where a request stands. The file of its catalog can be above the project, and says nothing of its registries."""
+    return site.get("path"), None if site.get("catalog") else site.get("declared_in"), site.get("alias")
 
 
 def _remaining(facts, projected, represented, observed):
@@ -62,7 +75,7 @@ def _remaining(facts, projected, represented, observed):
             yield "docker", name, reference, {"kind": "declared", "path": path, "line": line}
 
     for eco, name, path, line, row in service_registry.package_declarations(facts.get("packages")):
-        if eco == "docker" and (name, path) in images:
+        if not _asks(row, path) or eco == "docker" and (name, path) in images:
             continue
         if service_registry._is_excluded(path, excluded):
             continue
@@ -85,8 +98,8 @@ def inventory(stack, facts, environment, gaps, references=()):
     locks = set()
     for unit in facts.get("node_declarations", ()):
         for row in unit.get("locked", ()):
-            path = Path(row["path"]).with_name("package.json").as_posix()
-            selected[path, row["location"].removeprefix("node_modules/")].append(row)
+            if slot := versions.npm_lock_slot(row):
+                selected[slot].append(row)
             locks.add((row["path"], row["location"], row["name"], row.get("version")))
     for tree in facts.get("node_installations", ()):
         if tree.get("partial"):
@@ -133,6 +146,8 @@ def inventory(stack, facts, environment, gaps, references=()):
                 "kind": "resolved", "module": module["id"],
                 **{k: row[k] for k in ("path", "direct") if k in row}, **_site(row)}
         for row in module.get("libraries", ()):
+            if not _asks(row, row.get("path")):
+                continue
             represented.add(_declaration(row, row.get("path")))
             if observed(row["ecosystem"], row["name"], row.get("path"), row):
                 continue
@@ -150,12 +165,144 @@ def inventory(stack, facts, environment, gaps, references=()):
         for row in declaration.get("locked", ()):
             local = row["location"].rsplit("node_modules/", 1)[-1]
             yield "npm", row["name"], row.get("version"), {
-                "kind": "locked", "path": row["path"], "location": row["location"],
+                "kind": "locked", "path": row["path"], "location": row["location"], **_site(row),
                 **({"alias": local} if local != row["name"] else {})}
         gaps["ignored_lock_entries"] += declaration.get("ignored_lock_entries", 0)
     for root, packages in python.items():
         for name, version in packages.items():
             yield "pypi", name, version, {"kind": "installed", "root": root, "source": environment["source"]}
+
+
+def _places(path):
+    """Where something can be said of a site: its path and the folders above it, nearest first."""
+    place = PurePosixPath(path)  # `pyproject.toml#dev` is a part of a file
+    yield str(place.with_name(place.name.partition("#")[0] or place.name) if place.name else place)
+    yield from map(str, place.parents)
+
+
+class Origins:
+    """Where a site's package comes from, as the facts `package_origins` say. None: the public registry, or no word."""
+
+    def __init__(self, sites, facts, environment):
+        self.stated = {(row["ecosystem"], row["path"]): {
+            ecosystems.key(row["ecosystem"], name): url for name, url in row["origins"].items()}
+            for row in facts.get("package_origins", ())}
+        # The (path, declared_in, alias) of the declarations, resolutions and lock entries of a package, by folder and by
+        # the root of the installation they are part of: a Python environment, or a Node tree. Under None, all of them.
+        self.selections, self.installed = defaultdict(lambda: defaultdict(set)), defaultdict(set)
+        self.files = defaultdict(set)  # by root, the files a Python environment installs
+        # By the folder of a package.json, the root of its npm project: the one that a manager stated, else the topmost
+        # folder whose `node_modules` it takes packages from, else itself when it has a lockfile. Folders above come first.
+        self.managers = {row["root"]: row["manager"] for row in facts.get("node_declarations", ()) if row.get("manager")}
+        self.trees = {root: root for root in self.managers}
+        for tree in sorted(facts.get("node_installations", ()), key=lambda tree: tree["root"]):
+            owners = {row["location"].partition("node_modules")[0].rstrip("/") or "." for row in tree["installed"]}
+            if owners:  # an installation that failed, or gave only private packages, says nothing of the root
+                root = [tree["root"], *(place for place in _places(tree["root"]) if place in owners)][-1]
+                self.trees[tree["root"]] = self.trees.setdefault(root, root)
+        for space in facts.get("workspace", ()):
+            if space["tool"] in ("npm", *node_workspaces.PROBES):
+                self.trees.update(dict.fromkeys((space["root"], *space.get("members", ())), space["root"]))
+        # The npm projects whose packages are known: one that is not among them is not in the project. `listed`: not even
+        # as a package that the reader of the installed ones left out.
+        locked = {self._root(row["root"]) for row in facts.get("node_declarations", ())
+                  if row.get("manager") == "npm" and row.get("locked")}
+        rows = [(self._root(row["root"]), row) for row in facts.get("node_installations", ())]
+        self.known = locked | {root for root, row in rows if row["installed"]}
+        self.listed = locked | self.known - {root for root, row in rows if row.get("partial")}
+        self.answers = {}
+        if not self.stated:
+            return
+        from daodan.core import service_registry
+        from daodan.core.technologies import python_environments
+        environments = python_environments(facts) if (environment or {}).get("packages") and facts.get("units") else {}
+        for path, root in environments.items():
+            self.files[root].add(path)
+        # A declaration that an installed package answers is not in `sites`.
+        declared = [_request(row, path=path) for _, _, path, _, row
+                    in service_registry.package_declarations(facts.get("packages")) if _asks(row, path)]
+        for manager, name, _, site in [*declared, *sites]:
+            if site["kind"] not in OBSERVED:
+                eco = ecosystems.canonical(manager)
+                package, row = (eco, ecosystems.key(eco, name)), _place(site)
+                for path in filter(None, row[:2]):
+                    folder = PurePosixPath(path).parent.as_posix()
+                    self.selections[package][folder].add(row)
+                    self.installed[*package, self._root(folder) if eco == "npm" else environments.get(path)].add(row)
+                    self.installed[*package, None].add(row)
+            elif manager == "npm" and site["kind"] == "installed":  # its tree holds it, even if no file selects it
+                self.installed.setdefault(("npm", ecosystems.key("npm", name), self._root(site["root"])), set())
+
+    def _roots(self, path):
+        """The roots of the npm projects around a path, nearest first: the members of a workspace share theirs."""
+        return (self.trees[place] for place in _places(path) if place in self.trees)
+
+    def _root(self, path):
+        return next(self._roots(path), None)
+
+    def _said(self, eco, name, *paths, alias=None):
+        """(origin, does a lockfile say it is the public registry?). The nearest place that names the package, or whose
+        lockfile holds it, decides, unless a nearer one sets a registry that is not public for its scope or for all.
+        Above the root of an npm project only the settings hold, and not for one that npm or Bun locked: Yarn reads them
+        there, and pnpm in the folder of its workspace."""
+        scope = every = None
+        for path in [path for path in paths if path] or ["."]:
+            root, own = self._root(path) if eco == "npm" else None, True
+            for place in _places(path):
+                said = self.stated.get((eco, place), {})
+                url = own and (said.get(name) or said.get(alias))
+                if url and url != origins.UNSAID:
+                    return url, False
+                if own and origins.LOCKED in said and not url:
+                    return said[origins.LOCKED], True
+                scope, every = scope or said.get(name.partition("/")[0] + "/"), every or said.get(origins.EVERY)
+                if (url := scope or every) and not origins.public(eco, url):
+                    return url, False
+                own = own and place != root
+                if not own and self.managers.get(root) in ("npm", "bun"):
+                    break
+        return None, False
+
+    def of(self, eco, name, site):
+        if not self.stated:
+            return None
+        if site["kind"] not in OBSERVED:
+            return self._first(eco, name, [_place(site)])
+        if site.get("direct") and site.get("alias"):  # the package.json that gives it this other name asks for it
+            return self._first(eco, name, [((PurePosixPath(site["root"]) / "package.json").as_posix(), None, site["alias"])])
+        # Installed and imported packages do not say which file selects them. A Python environment's: one of its files.
+        # Else the nearest folder where one does, else any of the same installation: no npm package manager reads what
+        # another project says. A dependency of another package: what holds for all. Node finds a package that the
+        # nearest project is known not to have in the `node_modules` of one above. When they are all known not to have
+        # it, the code comes to it through a file of another project (a link, a relative import): any that has it.
+        here = site.get("root") or PurePosixPath(site.get("path") or ".").parent.as_posix()
+        root, files, folders = None, (), self.selections.get((eco, name), {})
+        if eco == "npm":
+            root = near = self._root(here)
+            if near in self.known:
+                around = list(self._roots(here))
+                root = next((root for root in around if (eco, name, root) in self.installed
+                             or name in self.stated.get((eco, root), ())),  # its lockfile names one that no row has
+                            None if self.listed.issuperset(around) else near)
+            here = here if root in (near, None) else root
+        elif eco == "pypi":
+            root = next((place for place in _places(here) if place in self.files), None)
+            files = self.files.get(root, ())
+        place = None
+        if site["kind"] == "referenced" or not files:
+            above = PurePosixPath(root).parents if eco == "npm" and root else ()
+            place = next((place for place in _places(here) if place in folders and PurePosixPath(place) not in above), None)
+        rows = folders[place] if place else self.installed.get((eco, name, root))
+        key = (eco, name, place, root) if rows else (eco, name, None if files else here, root, site.get("alias"))
+        if key not in self.answers:
+            self.answers[key] = self._first(eco, name, rows or [(path, None, site.get("alias")) for path in files or [here]])
+        return self.answers[key]
+
+    def _first(self, eco, name, rows):
+        """A lockfile's word that it is the public registry comes first, then an origin that is not."""
+        said = [self._said(eco, name, path, declared_in, alias=alias) for path, declared_in, alias in rows]
+        return None if any(locked for _, locked in said) else min(
+            (url for url, _ in said if url and not origins.public(eco, url)), default=None)
 
 
 # This is a display allowlist, not a version parser. Preserve epochs, revisions and
@@ -184,6 +331,7 @@ class Component:
     value: str | None
     requested: bool
     comparable: bool
+    origin: str | None = None
     evidence: list[dict] = field(default_factory=list)
 
     def describe(self):
@@ -191,13 +339,17 @@ class Component:
                 "category": ecosystems.describe(self.ecosystem).category}
         if value := _display(self.value, self.ecosystem):
             item["requirement" if self.requested else "version"] = value
+        if self.origin:
+            item["origin"] = self.origin
         return item
 
 
 def components(stack, facts, environment, gaps, references=()):
-    """One coordinate per release or unresolved request, retaining all of its evidence sites."""
+    """One coordinate per release or unresolved request and origin, retaining all of its evidence sites."""
     grouped = {}
-    for manager, name, value, site in inventory(stack, facts, environment, gaps, references):
+    rows = list(inventory(stack, facts, environment, gaps, references))
+    sources = Origins(rows, facts, environment)
+    for manager, name, value, site in rows:
         eco = ecosystems.canonical(manager)
         name = ecosystems.key(eco, name)
         requested = site["kind"] in ("declared", "toolchain")
@@ -211,11 +363,12 @@ def components(stack, facts, environment, gaps, references=()):
                 pass  # The scanner reports this unresolved selection explicitly.
         if manager != eco:
             site.setdefault("manager", manager)
-        key = eco, name, requested, identity
+        origin = sources.of(eco, name, site)
+        key = eco, name, requested, identity, origin
         if key not in grouped:
-            grouped[key] = Component(eco, name, value, requested, comparable)
+            grouped[key] = Component(eco, name, value, requested, comparable, origin)
         component = grouped[key]
         if site["kind"] == "installed":
             component.value = value
         component.evidence.append(site)
-    return sorted(grouped.values(), key=lambda c: (c.ecosystem, c.name, c.requested, c.value or ""))
+    return sorted(grouped.values(), key=lambda c: (c.ecosystem, c.name, c.requested, c.value or "", c.origin or ""))

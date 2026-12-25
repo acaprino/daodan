@@ -1,0 +1,4 @@
+{"repository": "vuejs/core", "commit": "ea9e52cae8bf2cff3ea2c0163df772100d487ecd", "importers": 18, "requests": 33, "matched": 33, "other_links": 0, "unsupported": 0, "missing": [], "gaps": 0, "without_resolutions": 0}
+{"repository": "vitejs/vite", "commit": "52ae00d49dfed4435783c44792503f85e5b84f6a", "importers": 301, "requests": 11, "unavailable": "name collision"}
+{"repository": "vitest-dev/vitest", "commit": "75932fb5f4aa915720852f1fda5272961ddefc70", "importers": 43, "requests": 83, "unavailable": "name collision"}
+{"repository": "withastro/astro", "commit": "d4236dfaa5378df5fa37b51df188ce3292aa9dc2", "importers": 620, "requests": 1116, "matched": 1116, "other_links": 63, "unsupported": 0, "missing": [], "gaps": 0, "without_resolutions": 0}

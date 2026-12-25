@@ -56,6 +56,11 @@
    "evidence": "packages/component-library/package.json#L86"
   },
   {
+   "name": "Testing Library",
+   "unit": "@actual-app/components",
+   "evidence": "packages/component-library/package.json#L76"
+  },
+  {
    "name": "Protocol Buffers",
    "unit": "@actual-app/crdt",
    "evidence": "packages/crdt/package.json#L42"
@@ -99,6 +104,21 @@
    "name": "Playwright",
    "unit": "@actual-app/web",
    "evidence": "packages/desktop-client/package.json#L170"
+  },
+  {
+   "name": "TanStack Query",
+   "unit": "@actual-app/web",
+   "evidence": "packages/desktop-client/package.json#L175"
+  },
+  {
+   "name": "Redux Toolkit",
+   "unit": "@actual-app/web",
+   "evidence": "packages/desktop-client/package.json#L172"
+  },
+  {
+   "name": "Testing Library",
+   "unit": "@actual-app/web",
+   "evidence": "packages/desktop-client/package.json#L178"
   },
   {
    "name": "Electron",
@@ -169,6 +189,26 @@
    "name": "Vite",
    "unit": "@actual-app/vite-plugin-peggy",
    "evidence": "packages/vite-plugin-peggy/package.json#L13"
+  },
+  {
+   "name": "Capacitor",
+   "unit": "app",
+   "evidence": "packages/mobile-client/android/app/build.gradle#L38"
+  },
+  {
+   "name": "JUnit",
+   "unit": "app",
+   "evidence": "packages/mobile-client/android/app/build.gradle#L39"
+  },
+  {
+   "name": "Espresso",
+   "unit": "app",
+   "evidence": "packages/mobile-client/android/app/build.gradle#L41"
+  },
+  {
+   "name": "Capacitor",
+   "unit": "packages/mobile-client/ios/App",
+   "evidence": "packages/mobile-client/ios/App/Podfile#L12"
   }
  ],
  "services": [
@@ -222,7 +262,7 @@
   "@actual-app/web declares every dependency, React and React Router included, as a devDependency because Vite bundles them",
   "Capacitor is declared by both @actual-app/web (core and plugins) and mobile-client (the android and ios platforms)",
   "the root package actual declares Vitest for the workspace-wide test run; lage runs the per-package scripts",
-  "the bank-sync services (GoCardless Bank Account Data, Enable Banking, SimpleFIN Bridge, Akahu, Pluggy) live in packages/sync-server/src/app-*: two have an SDK, the others are plain base URLs",
+  "the bank-sync services (GoCardless Bank Account Data, Enable Banking, SimpleFIN Bridge, Akahu, Pluggy) live in packages/sync-server/src/app-*: Akahu and Pluggy have an SDK, GoCardless and Enable Banking a base URL, SimpleFIN the address that its own token gives",
   "SQLite is the store of both the client (sql.js, absurd-sql, better-sqlite3 in loot-core) and the sync server; the compose files start only Actual's own containers",
   "packages/docs/static/fly.toml is a downloadable example for users, not this repository's deployment",
   "only frameworks and services are measured; the other facets are in unknown"
@@ -251,7 +291,11 @@
    "source_roots": [
     "packages/api"
    ],
-   "depends_on": []
+   "depends_on": [
+    "@actual-app/core",
+    "@actual-app/crdt",
+    "@actual-app/vite-plugin-peggy"
+   ]
   },
   {
    "name": "@actual-app/ci-actions",
@@ -271,7 +315,9 @@
    "source_roots": [
     "packages/cli"
    ],
-   "depends_on": []
+   "depends_on": [
+    "@actual-app/api"
+   ]
   },
   {
    "name": "@actual-app/components",
@@ -301,7 +347,11 @@
    "source_roots": [
     "packages/desktop-client"
    ],
-   "depends_on": []
+   "depends_on": [
+    "@actual-app/components",
+    "@actual-app/core",
+    "plugins-service"
+   ]
   },
   {
    "name": "desktop-electron",
@@ -311,7 +361,11 @@
    "source_roots": [
     "packages/desktop-electron"
    ],
-   "depends_on": []
+   "depends_on": [
+    "@actual-app/sync-server",
+    "@actual-app/core",
+    "@actual-app/web"
+   ]
   },
   {
    "name": "docs",
@@ -321,7 +375,9 @@
    "source_roots": [
     "packages/docs"
    ],
-   "depends_on": []
+   "depends_on": [
+    "@actual-app/ci-actions"
+   ]
   },
   {
    "name": "eslint-plugin-actual",
@@ -341,7 +397,10 @@
    "source_roots": [
     "packages/loot-core"
    ],
-   "depends_on": []
+   "depends_on": [
+    "@actual-app/crdt",
+    "@actual-app/vite-plugin-peggy"
+   ]
   },
   {
    "name": "mobile-client",
@@ -351,7 +410,9 @@
    "source_roots": [
     "packages/mobile-client"
    ],
-   "depends_on": []
+   "depends_on": [
+    "@actual-app/web"
+   ]
   },
   {
    "name": "packages/mobile-client/android",
@@ -401,7 +462,10 @@
    "source_roots": [
     "packages/sync-server"
    ],
-   "depends_on": []
+   "depends_on": [
+    "@actual-app/crdt",
+    "@actual-app/web"
+   ]
   },
   {
    "name": "@actual-app/vite-plugin-peggy",

@@ -224,11 +224,12 @@
   "traps": [
     "The app is client-side rendered (CSR), not SSR: index.js is a Cloudflare Workers static asset server using @cloudflare/kv-asset-handler with serveSinglePageApp.",
     "@cloudflare/kv-asset-handler is declared under devDependencies in package.json even though it is imported at runtime by index.js.",
-    "worker/script.js is a stale pre-bundled webpack worker artifact from an older Wrangler v1 setup; wrangler.toml now sets main = 'index.js'.",
+    "worker/script.js is a minified webpack bundle of the same asset handler and nothing loads it; wrangler.toml sets main = 'index.js'.",
     "public/404.html is a vendored rafgraph/spa-github-pages redirect script and public/sw.js is an inactive service worker whose registration in src/index.jsx is commented out.",
     "public/index.html is not tracked in git: it is generated at build time by @open-wc/rollup-plugin-html inside rollup.config.js.",
     "src/lib/api.js calls two public external Hacker News APIs (node-hnapi.herokuapp.com and hacker-news.firebaseio.com/v0), which are third-party data sources rather than project-owned Heroku or Firebase infrastructure.",
-    "package.json declares \"test\": \"test\" with no test files or test runner, and README.md mentions port 5000 while package.json start/serve scripts pass -l 3000."
+    "package.json declares \"test\": \"test\" with no test files or test runner, and README.md mentions port 5000 while package.json start/serve scripts pass -l 3000.",
+    "rollup.config.js names the Babel plugin @babel/plugin-proposal-optional-chaining, which is neither in package.json nor in pnpm-lock.yaml. @babel/syntax-dynamic-import, named on the same line, is locked only as a dependency of another package."
   ],
   "cases": [
     "generated-file",

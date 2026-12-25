@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "mall",
   "commit": "dcaa93b3150352e5044708d7211b5bed0af4509f",
-  "made": "2026-11-29",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "tests",
@@ -15,15 +15,11 @@
       ],
       "runner": "junit-jupiter",
       "scope": "integration",
-      "source": "proposal",
-      "grade": "proposto",
-      "rests_on": [
-        "pom.xml:35",
-        "pom.xml:71",
-        "mall-portal/src/test/java/com/macro/mall/portal/MallPortalApplicationTests.java:9",
-        "mall-portal/src/test/java/com/macro/mall/portal/PortalProductDaoTests.java:22"
-      ],
-      "why": "The property skipTests of the root pom turns the tests off, and a property given on the command line wins over it.",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "pom.xml:71",
+      "has": "spring-boot-starter-test",
+      "configured_in": "pom.xml:35",
       "needs": {
         "services": [
           {
@@ -57,7 +53,7 @@
         ]
       },
       "what": "Runs the two tests of the Portal API against the running services.",
-      "note": "Both classes start the whole Spring context; PortalProductDaoTests expects the four products 26 to 29 of the sample data.",
+      "note": "The property skipTests of the root pom (pom.xml:35) turns the tests off, and the one given on the command line wins over it. Both classes start the whole Spring context; PortalProductDaoTests expects the four products 26 to 29 of the sample data.",
       "in_daodan": "not measured"
     },
     {
@@ -71,14 +67,11 @@
       ],
       "runner": "junit-jupiter",
       "scope": "integration",
-      "source": "proposal",
-      "grade": "proposto",
-      "rests_on": [
-        "pom.xml:35",
-        "pom.xml:71",
-        "mall-search/src/test/java/com/macro/mall/search/MallSearchApplicationTests.java:21"
-      ],
-      "why": "The property skipTests of the root pom turns the tests off, and a property given on the command line wins over it.",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "pom.xml:71",
+      "has": "spring-boot-starter-test",
+      "configured_in": "pom.xml:35",
       "needs": {
         "services": [
           {
@@ -110,7 +103,7 @@
         ]
       },
       "what": "Runs the three tests of the Search API against the running services.",
-      "note": "The test class starts the whole Spring context; testEsProductMapping writes the mapping of the index pms.",
+      "note": "The property skipTests of the root pom (pom.xml:35) turns the tests off, and the one given on the command line wins over it. The test class starts the whole Spring context; testEsProductMapping writes the mapping of the index pms.",
       "in_daodan": "not measured"
     },
     {
@@ -236,8 +229,9 @@
             "root",
             "-p",
             "-e",
-            "create database mall character set utf8mb4"
-          ]
+            "create database mall character set utf8"
+          ],
+          "declared_in": "document/reference/mysql.md:63"
         }
       ],
       "needs": {
@@ -249,7 +243,7 @@
         ]
       },
       "what": "Creates the tables and loads the sample data, with the administrators and the members.",
-      "note": "The file holds no statement that creates the database. The client asks for the password of root.",
+      "note": "The file holds no statement that creates the database: the statement comes from the MySQL notes (document/reference/mysql.md:63). The client asks for the password of root.",
       "in_daodan": "not measured"
     },
     {
@@ -290,14 +284,39 @@
           "port_in": "document/docker/docker-compose-env.yml:39"
         },
         {
+          "service": "rabbitmq",
+          "port": 15672,
+          "port_in": "document/docker/docker-compose-env.yml:40"
+        },
+        {
           "service": "elasticsearch",
           "port": 9200,
           "port_in": "document/docker/docker-compose-env.yml:52"
         },
         {
+          "service": "elasticsearch",
+          "port": 9300,
+          "port_in": "document/docker/docker-compose-env.yml:53"
+        },
+        {
           "service": "logstash",
           "port": 4560,
           "port_in": "document/docker/docker-compose-env.yml:66"
+        },
+        {
+          "service": "logstash",
+          "port": 4561,
+          "port_in": "document/docker/docker-compose-env.yml:67"
+        },
+        {
+          "service": "logstash",
+          "port": 4562,
+          "port_in": "document/docker/docker-compose-env.yml:68"
+        },
+        {
+          "service": "logstash",
+          "port": 4563,
+          "port_in": "document/docker/docker-compose-env.yml:69"
         },
         {
           "service": "kibana",
@@ -313,6 +332,11 @@
           "service": "minio",
           "port": 9090,
           "port_in": "document/docker/docker-compose-env.yml:98"
+        },
+        {
+          "service": "minio",
+          "port": 9001,
+          "port_in": "document/docker/docker-compose-env.yml:99"
         }
       ],
       "needs": {
@@ -324,6 +348,10 @@
           {
             "name": "/mydata/logstash/logstash.conf on the host",
             "at": "document/docker/docker-compose-env.yml:60"
+          },
+          {
+            "name": "the ik analysis plugin in /mydata/elasticsearch/plugins on the host",
+            "at": "document/docker/docker-compose-env.yml:49"
           }
         ],
         "tools": [
@@ -331,10 +359,44 @@
             "name": "docker",
             "at": "document/docker/docker-compose-env.yml:4"
           }
+        ],
+        "env": [
+          {
+            "name": "MYSQL_ROOT_PASSWORD",
+            "at": "document/docker/docker-compose-env.yml:9"
+          },
+          {
+            "name": "MINIO_ROOT_USER",
+            "at": "document/docker/docker-compose-env.yml:95"
+          },
+          {
+            "name": "MINIO_ROOT_PASSWORD",
+            "at": "document/docker/docker-compose-env.yml:96"
+          },
+          {
+            "name": "cluster.name",
+            "at": "document/docker/docker-compose-env.yml:45"
+          },
+          {
+            "name": "discovery.type",
+            "at": "document/docker/docker-compose-env.yml:46"
+          },
+          {
+            "name": "ES_JAVA_OPTS",
+            "at": "document/docker/docker-compose-env.yml:47"
+          },
+          {
+            "name": "elasticsearch.hosts",
+            "at": "document/docker/docker-compose-env.yml:78"
+          },
+          {
+            "name": "TZ",
+            "at": "document/docker/docker-compose-env.yml:58"
+          }
         ]
       },
       "what": "Starts the nine services the servers use.",
-      "note": "MinIO is published on 9090, while the development profile of mall-admin looks for it on 9000 (application-dev.yml:24). The mounted folders hide the default configuration of Nginx and MySQL when they are empty.",
+      "note": "MinIO is published on 9090, as the production profile of mall-admin expects (application-prod.yml:24), while the development profile looks for it on 9000 (application-dev.yml:24). The mounted folders hide the default configuration of Nginx and MySQL when they are empty. The pages of RabbitMQ are on 15672, those of MinIO on 9001.",
       "in_daodan": "not measured"
     },
     {
@@ -627,7 +689,8 @@
         ]
       },
       "what": "Starts the Admin API in the container built from the Dockerfile.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "The port is the default of Spring Boot. run.sh gives this container the production profile through an environment variable (document/sh/run.sh:23); without it the development profile of application.yml:5 applies."
     },
     {
       "kind": "starts",
@@ -654,15 +717,12 @@
           {
             "name": "Redis",
             "at": "mall-admin/src/main/resources/application-prod.yml:17"
-          },
-          {
-            "name": "MinIO",
-            "at": "mall-admin/src/main/resources/application-prod.yml:24"
           }
         ]
       },
       "what": "Starts the Admin API in the image the Maven plugin builds, with the production profile.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "MySQL and Redis are enough for this module (README.md:185): the MinIO client is created at each upload (MinioController.java:47), so MinIO is needed only by the routes of the files."
     },
     {
       "kind": "starts",
@@ -1388,7 +1448,15 @@
       "has": "<module>mall-mbg</module>",
       "what": "Compiles and packages the generated model and mappers; it has no tests.",
       "grade": "dichiarato",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "commands": [
+          {
+            "name": "mvn install",
+            "at": "mall-mbg/pom.xml:24"
+          }
+        ]
+      }
     },
     {
       "kind": "builds",
@@ -1405,6 +1473,482 @@
       "has": "<module>mall-security</module>",
       "what": "Compiles and packages the security library; it has no tests and no start.",
       "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "needs": {
+        "commands": [
+          {
+            "name": "mvn install",
+            "at": "mall-security/pom.xml:22"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "tests",
+      "unit": "com.macro.mall:mall-demo",
+      "root": "mall-demo",
+      "argv": [
+        "mvn",
+        "test",
+        "-DskipTests=false"
+      ],
+      "runner": "junit-jupiter",
+      "scope": "integration",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "pom.xml:71",
+      "has": "spring-boot-starter-test",
+      "configured_in": "pom.xml:35",
+      "needs": {
+        "services": [
+          {
+            "name": "MySQL",
+            "at": "mall-demo/src/main/resources/application.yml:8"
+          }
+        ],
+        "commands": [
+          {
+            "name": "mvn install",
+            "at": "mall-demo/pom.xml:22"
+          }
+        ]
+      },
+      "what": "Runs the two tests of the demo application: the start of the whole Spring context and two log lines.",
+      "note": "The property skipTests of the root pom (pom.xml:35) turns the tests off, and the one given on the command line wins over it. The tests are contextLoads and testLogStash (mall-demo/src/test/java/com/macro/mall/demo/MallDemoApplicationTests.java:14 and 18); neither asserts anything.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "com.macro.mall:mall",
+      "targets": [
+        "com.macro.mall:mall-admin",
+        "com.macro.mall:mall-search",
+        "com.macro.mall:mall-portal"
+      ],
+      "root": ".",
+      "argv": [
+        "mvn",
+        "clean",
+        "package",
+        "docker:build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "document/reference/docker.md:55",
+      "has": "mvn clean package docker:build",
+      "from_docs": true,
+      "configured_in": "pom.xml:220",
+      "needs": {
+        "tools": [
+          {
+            "name": "JDK 17",
+            "at": "pom.xml:32"
+          },
+          {
+            "name": "a Docker daemon at the address of docker.host",
+            "at": "pom.xml:36"
+          }
+        ]
+      },
+      "what": "Builds the jars and asks the Maven plugin for the images of the servers, on the Docker daemon of docker.host.",
+      "note": "The notes tell to open the remote API of that daemon (document/reference/docker.md:57). The package phase already builds the images of the three servers (pom.xml:226). What the goal does in the modules that do not name the plugin is not measured.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "com.macro.mall:mall-admin",
+      "interface": "Admin API documentation",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "IntelliJ IDEA or Eclipse",
+        "type": "main class",
+        "name": "com.macro.mall.MallAdminApplication"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "document/reference/deploy-windows.md:92",
+      "has": "com.macro.mall.MallAdminApplication",
+      "from_docs": true,
+      "port": 8080,
+      "port_in": "document/reference/deploy-windows.md:93",
+      "needs": {
+        "services": [
+          {
+            "name": "MySQL",
+            "at": "mall-admin/src/main/resources/application-dev.yml:3"
+          },
+          {
+            "name": "Redis",
+            "at": "mall-admin/src/main/resources/application-dev.yml:17"
+          }
+        ],
+        "files": [
+          {
+            "name": "document/sql/mall.sql, imported",
+            "at": "document/sql/mall.sql:1085"
+          }
+        ],
+        "tools": [
+          {
+            "name": "the Lombok plugin of the IDE",
+            "at": "document/reference/deploy-windows.md:6"
+          }
+        ]
+      },
+      "what": "Starts the Admin API from its main method in the IDE, with the development profile.",
+      "also_in": [
+        "document/reference/deploy-windows.md:16"
+      ],
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "com.macro.mall:mall-search",
+      "interface": "Search API documentation",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "IntelliJ IDEA or Eclipse",
+        "type": "main class",
+        "name": "com.macro.mall.search.MallSearchApplication"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "document/reference/deploy-windows.md:97",
+      "has": "com.macro.mall.search.MallSearchApplication",
+      "from_docs": true,
+      "port": 8081,
+      "port_in": "mall-search/src/main/resources/application.yml:11",
+      "needs": {
+        "services": [
+          {
+            "name": "MySQL",
+            "at": "mall-search/src/main/resources/application-dev.yml:3"
+          },
+          {
+            "name": "Elasticsearch",
+            "at": "mall-search/src/main/resources/application-dev.yml:20"
+          }
+        ],
+        "tools": [
+          {
+            "name": "the ik analysis plugin of Elasticsearch",
+            "at": "mall-search/src/main/java/com/macro/mall/search/domain/EsProduct.java:36"
+          },
+          {
+            "name": "the Lombok plugin of the IDE",
+            "at": "document/reference/deploy-windows.md:6"
+          }
+        ]
+      },
+      "what": "Starts the Search API from its main method in the IDE, with the development profile.",
+      "note": "The notes import the products after it, through /esProduct/importAll (deploy-windows.md:99).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "com.macro.mall:mall-portal",
+      "interface": "Portal API documentation",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "IntelliJ IDEA or Eclipse",
+        "type": "main class",
+        "name": "com.macro.mall.portal.MallPortalApplication"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "document/reference/deploy-windows.md:104",
+      "has": "com.macro.mall.portal.MallPortalApplication",
+      "from_docs": true,
+      "port": 8085,
+      "port_in": "mall-portal/src/main/resources/application-dev.yml:2",
+      "needs": {
+        "services": [
+          {
+            "name": "MySQL",
+            "at": "mall-portal/src/main/resources/application-dev.yml:6"
+          },
+          {
+            "name": "MongoDB",
+            "at": "mall-portal/src/main/resources/application-dev.yml:20"
+          },
+          {
+            "name": "Redis",
+            "at": "mall-portal/src/main/resources/application-dev.yml:24"
+          },
+          {
+            "name": "RabbitMQ with the virtual host /mall and its account",
+            "at": "mall-portal/src/main/resources/application-dev.yml:32"
+          }
+        ],
+        "files": [
+          {
+            "name": "document/sql/mall.sql, imported",
+            "at": "document/sql/mall.sql:1085"
+          }
+        ],
+        "tools": [
+          {
+            "name": "the Lombok plugin of the IDE",
+            "at": "document/reference/deploy-windows.md:6"
+          }
+        ]
+      },
+      "what": "Starts the Portal API from its main method in the IDE, with the development profile.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "com.macro.mall:mall-search",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "HTTP client",
+        "type": "http",
+        "request": "POST http://localhost:8081/esProduct/importAll"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "document/reference/deploy-windows.md:99",
+      "has": "http://localhost:8081/esProduct/importAll",
+      "from_docs": true,
+      "configured_in": "mall-search/src/main/java/com/macro/mall/search/controller/EsProductController.java:32",
+      "needs": {
+        "commands": [
+          {
+            "name": "the Search API started",
+            "at": "document/reference/deploy-windows.md:97"
+          }
+        ],
+        "services": [
+          {
+            "name": "MySQL",
+            "at": "mall-search/src/main/resources/application-dev.yml:3"
+          },
+          {
+            "name": "Elasticsearch",
+            "at": "mall-search/src/main/resources/application-dev.yml:20"
+          }
+        ]
+      },
+      "what": "Fills the search index with the products of the database, once the Search API runs.",
+      "note": "The notes give the address without a method; the route accepts only POST, so opening it in a browser is refused.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "redis-server.exe",
+        "redis.windows.conf"
+      ],
+      "platform": "windows",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "document/reference/deploy-windows.md:28",
+      "has": "redis-server.exe redis.windows.conf",
+      "from_docs": true,
+      "what": "Starts Redis by hand on Windows, for the Admin and the Portal API.",
+      "note": "It runs in the folder of Redis.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "com.macro.mall:mall-search",
+      "root": ".",
+      "argv": [
+        "elasticsearch-6.2.2\\bin\\elasticsearch.bat"
+      ],
+      "platform": "windows",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "document/reference/deploy-windows.md:39",
+      "has": "elasticsearch-6.2.2\\bin\\elasticsearch.bat",
+      "from_docs": true,
+      "what": "Starts Elasticsearch by hand on Windows, for the Search API.",
+      "note": "Version 6.2.2 of the notes is not the 7.17.3 of README.md:176 and of the compose file.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "bin\\kibana.bat"
+      ],
+      "platform": "windows",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "document/reference/deploy-windows.md:35",
+      "has": "bin\\kibana.bat",
+      "from_docs": true,
+      "port": 5601,
+      "port_in": "document/reference/deploy-windows.md:35",
+      "what": "Starts Kibana by hand on Windows, to look at Elasticsearch in a browser.",
+      "note": "No server needs it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "com.macro.mall:mall-portal",
+      "root": ".",
+      "argv": [
+        "C:\\mongodb\\bin\\mongod.exe",
+        "--config",
+        "C:\\mongodb\\mongod.cfg",
+        "--install"
+      ],
+      "platform": "windows",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "document/reference/deploy-windows.md:57",
+      "has": "mongod.exe --config",
+      "from_docs": true,
+      "what": "Installs MongoDB as a Windows service, for the Portal API.",
+      "note": "It asks for the rights of an administrator; the notes write the configuration file at deploy-windows.md:49-56.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "com.macro.mall:mall-portal",
+      "root": ".",
+      "argv": [
+        "net",
+        "start",
+        "MongoDB"
+      ],
+      "platform": "windows",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "document/reference/deploy-windows.md:58",
+      "has": "net start MongoDB",
+      "from_docs": true,
+      "what": "Starts the MongoDB service on Windows.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "com.macro.mall:mall-portal",
+      "root": ".",
+      "argv": [
+        "rabbitmq-plugins",
+        "enable",
+        "rabbitmq_delayed_message_exchange"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "document/reference/deploy-windows.md:81",
+      "has": "rabbitmq-plugins enable rabbitmq_delayed_message_exchange",
+      "from_docs": true,
+      "what": "Turns on the plugin of the delayed messages of RabbitMQ, which the notes call optional.",
+      "note": "The code does not use it: the delay of an order comes from a queue whose expired messages pass to another exchange (RabbitMqConfig.java:51).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": "document/sh",
+      "argv": [
+        "docker",
+        "rm",
+        "${app_name}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "document/sh/run.sh:13",
+      "has": "docker rm ${app_name}",
+      "also_in": [
+        "document/sh/run.sh:11",
+        "document/sh/run.sh:15"
+      ],
+      "what": "Removes the container of the version before, between the line that stops it and the one that deletes its image; the script then builds and starts the new one.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": "document/sh",
+      "argv": [
+        "docker",
+        "rm",
+        "${app_name}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "document/sh/mall-admin.sh:5",
+      "has": "docker rm ${app_name}",
+      "also_in": [
+        "document/sh/mall-admin.sh:3",
+        "document/sh/mall-search.sh:3",
+        "document/sh/mall-search.sh:5",
+        "document/sh/mall-portal.sh:3",
+        "document/sh/mall-portal.sh:5"
+      ],
+      "what": "Removes the container of the version before, after the line that stops it and before the one that starts the new one; the scripts of the Search and the Portal API do the same.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": "document/sh",
+      "argv": [
+        "docker",
+        "rmi",
+        "`docker images | grep none | awk {print $3}`"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "document/sh/mall-admin.sh:7",
+      "has": "docker rmi `docker images | grep none | awk '{print $3}'`",
+      "also_in": [
+        "document/sh/mall-search.sh:7",
+        "document/sh/mall-portal.sh:7"
+      ],
+      "what": "Deletes the images without a name that the builds before left on the machine.",
+      "in_daodan": "not measured",
+      "note": "It deletes every such image of the machine, not only the ones of the project."
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "net",
+        "stop",
+        "MongoDB"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "document/reference/deploy-windows.md:59",
+      "has": "net stop MongoDB",
+      "from_docs": true,
+      "what": "Stops the MongoDB service on Windows.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "C:\\mongodb\\bin\\mongod.exe",
+        "--remove"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "document/reference/deploy-windows.md:60",
+      "has": "C:\\mongodb\\bin\\mongod.exe --remove",
+      "from_docs": true,
+      "what": "Removes the MongoDB service from Windows.",
       "in_daodan": "not measured"
     }
   ],
@@ -1416,7 +1960,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "document/docker/docker-compose-env.yml:9",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -1426,7 +1970,7 @@
           "how": "literal"
         }
       ],
-      "what": "Password of the root account of the MySQL container."
+      "what": "Password of the root account of the MySQL container. The image reads it."
     },
     {
       "name": "MINIO_ROOT_USER",
@@ -1435,7 +1979,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "document/docker/docker-compose-env.yml:95",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1445,7 +1989,7 @@
           "how": "literal"
         }
       ],
-      "what": "Name of the root account of the MinIO container, also its access key."
+      "what": "Name of the root account of the MinIO container, also its access key. The MinIO server reads it."
     },
     {
       "name": "MINIO_ROOT_PASSWORD",
@@ -1454,7 +1998,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "document/docker/docker-compose-env.yml:96",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1464,7 +2008,7 @@
           "how": "literal"
         }
       ],
-      "what": "Password of the root account of the MinIO container, also its secret key."
+      "what": "Password of the root account of the MinIO container, also its secret key. The MinIO server reads it."
     },
     {
       "name": "cluster.name",
@@ -1473,7 +2017,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "document/docker/docker-compose-env.yml:45",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1483,7 +2027,7 @@
           "how": "literal"
         }
       ],
-      "what": "Name of the Elasticsearch cluster."
+      "what": "Name of the Elasticsearch cluster. Elasticsearch reads it."
     },
     {
       "name": "discovery.type",
@@ -1492,7 +2036,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "document/docker/docker-compose-env.yml:46",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -1502,7 +2046,7 @@
           "how": "literal"
         }
       ],
-      "what": "Makes Elasticsearch start as a single node."
+      "what": "Makes Elasticsearch start as a single node. Elasticsearch reads it."
     },
     {
       "name": "ES_JAVA_OPTS",
@@ -1511,7 +2055,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "document/docker/docker-compose-env.yml:47",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1521,7 +2065,7 @@
           "how": "literal"
         }
       ],
-      "what": "Memory of the Elasticsearch process."
+      "what": "Memory of the Elasticsearch process. The start script of the Elasticsearch image reads it."
     },
     {
       "name": "elasticsearch.hosts",
@@ -1530,7 +2074,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "document/docker/docker-compose-env.yml:78",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "feature": "reading the logs in Kibana",
@@ -1541,7 +2085,7 @@
           "how": "literal"
         }
       ],
-      "what": "Address of Elasticsearch for Kibana."
+      "what": "Address of Elasticsearch for Kibana. The Kibana image reads it."
     },
     {
       "name": "TZ",
@@ -1551,7 +2095,7 @@
         "starts",
         "prepares"
       ],
-      "read_in": "document/docker/docker-compose-app.yml:12",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1596,7 +2140,7 @@
           "how": "literal"
         }
       ],
-      "what": "Time zone of the containers."
+      "what": "Time zone of the containers. In docker-compose-app.yml the quotes are part of the value. The system library and the Java runtime of each container read it."
     },
     {
       "name": "spring.profiles.active",
@@ -1611,7 +2155,11 @@
         "tests",
         "debug"
       ],
-      "read_in": "mall-admin/src/main/resources/application.yml:5",
+      "read_in": [
+        "mall-admin/src/main/java/com/macro/mall/MallAdminApplication.java:13",
+        "mall-portal/src/main/java/com/macro/mall/portal/MallPortalApplication.java:10",
+        "mall-search/src/main/java/com/macro/mall/search/MallSearchApplication.java:10"
+      ],
       "required": false,
       "default_in": "mall-admin/src/main/resources/application.yml:5",
       "set_in": [
@@ -1621,7 +2169,7 @@
           "how": "reference"
         }
       ],
-      "what": "Chooses the development or the production profile of a server; the images set it as a Java property instead (pom.xml:254)."
+      "what": "Chooses the development or the production profile of a server; the images set it as a Java property instead (pom.xml:254). Spring Boot reads it when the server starts."
     },
     {
       "name": "LOG_FILE",
@@ -1651,7 +2199,7 @@
       "required": false,
       "default_in": "mall-common/src/main/resources/logback-spring.xml:13",
       "set_in": [],
-      "what": "Parent folder of the log files; Spring Boot fills it from logging.file.path, which the production profiles set."
+      "what": "Parent folder of the log files; Spring Boot fills it from logging.file.path, which the production profiles set (mall-admin application-prod.yml:31)."
     },
     {
       "name": "LOG_TEMP",
@@ -1710,8 +2258,8 @@
       "account": {
         "from": "seed",
         "env": [],
-        "at": "document/sql/mall.sql:2174",
-        "user": "admin",
+        "at": "document/sql/mall.sql:2173",
+        "user": "test",
         "documented_in": "document/postman/mall-admin.postman_collection.json:75"
       },
       "needed_for": [
@@ -1722,7 +2270,7 @@
         "Coupon creation",
         "Staff role assignment"
       ],
-      "what": "An administrator of the sample data signs in with user name and password and receives a bearer token; the stored password is a hash."
+      "what": "An administrator of the sample data signs in with user name and password and receives a bearer token; the stored password is a hash. The sign-in request of the collection names admin, but its password is the one of test, who has the same role of super administrator (mall.sql:2645)."
     },
     {
       "interface": "Admin web",
@@ -1753,7 +2301,7 @@
         "env": [],
         "at": "document/sql/mall.sql:2740",
         "user": "test",
-        "documented_in": "document/postman/mall-portal.postman_collection.json:27"
+        "documented_in": "document/postman/mall-admin.postman_collection.json:75"
       },
       "needed_for": [
         "Member sign-in",
@@ -1762,7 +2310,7 @@
         "Order placement",
         "Coupon claim"
       ],
-      "what": "A member of the sample data signs in with user name and password and receives a bearer token; the request collection names the account."
+      "what": "A member of the sample data signs in with user name and password and receives a bearer token. The members' collection names the account test (mall-portal.postman_collection.json:27) with a password that is not the seeded one; the seeded one is in the sign-in request of the administrators' collection."
     },
     {
       "interface": "Mobile mall app",
@@ -1787,14 +2335,15 @@
       "interface": "Admin API documentation",
       "unit": "com.macro.mall:mall-admin",
       "method": "token",
-      "at": "mall-admin/src/main/java/com/macro/mall/config/SpringDocConfig.java:28",
-      "has": "new Info().title(",
+      "at": "mall-admin/src/main/java/com/macro/mall/config/SpringDocConfig.java:42",
+      "has": ".scheme(\"bearer\")",
       "checked_at": "mall-security/src/main/java/com/macro/mall/security/component/JwtAuthenticationTokenFilter.java:47",
       "account": {
         "from": "seed",
         "env": [],
-        "at": "document/sql/mall.sql:2174",
-        "user": "admin"
+        "at": "document/sql/mall.sql:2173",
+        "user": "test",
+        "documented_in": "document/postman/mall-admin.postman_collection.json:75"
       },
       "needed_for": [
         "API documentation view",
@@ -1807,8 +2356,8 @@
       "interface": "Portal API documentation",
       "unit": "com.macro.mall:mall-portal",
       "method": "token",
-      "at": "mall-portal/src/main/java/com/macro/mall/portal/config/SpringDocConfig.java:27",
-      "has": "new Info().title(",
+      "at": "mall-portal/src/main/java/com/macro/mall/portal/config/SpringDocConfig.java:41",
+      "has": ".scheme(\"bearer\")",
       "checked_at": "mall-security/src/main/java/com/macro/mall/security/component/JwtAuthenticationTokenFilter.java:47",
       "account": {
         "from": "registration",
@@ -1820,6 +2369,41 @@
         "Order placement"
       ],
       "what": "The page opens without a login, but a route outside the white list tried from it needs the bearer token of a signed-in member."
+    },
+    {
+      "interface": null,
+      "unit": null,
+      "external": "RabbitMQ",
+      "method": "form",
+      "at": "document/reference/deploy-windows.md:71",
+      "has": "输入账号密码登录",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": "document/reference/deploy-windows.md:71"
+      },
+      "needed_for": [
+        "Order placement"
+      ],
+      "what": "The pages of RabbitMQ on port 15672 open with the account the broker brings; from there the notes create the account and the virtual host of the Portal API."
+    },
+    {
+      "interface": null,
+      "unit": null,
+      "external": "MinIO",
+      "method": "form",
+      "at": "document/docker/docker-compose-env.yml:91",
+      "has": "--console-address",
+      "account": {
+        "from": "external",
+        "env": [
+          "MINIO_ROOT_USER",
+          "MINIO_ROOT_PASSWORD"
+        ],
+        "at": "document/docker/docker-compose-env.yml:95"
+      },
+      "needed_for": [],
+      "what": "The pages of MinIO on port 9001 open with the root account the compose file sets; the Admin API uses the same pair as its keys, so no flow needs this login."
     }
   ],
   "gaps": [
@@ -1846,24 +2430,6 @@
       "unit": "com.macro.mall:mall-admin",
       "what": "No test is ever built: PmsDaoTests, with two tests, is in src/test/com instead of src/test/java.",
       "why": "Maven compiles tests only from src/test/java and no configuration adds another folder."
-    },
-    {
-      "class": "other_kind",
-      "unit": "com.macro.mall:mall-admin",
-      "what": "docker stop, docker rm and docker rmi in mall-admin.sh and run.sh.",
-      "why": "They clean up before a new container and are none of the five kinds."
-    },
-    {
-      "class": "other_kind",
-      "unit": "com.macro.mall:mall-portal",
-      "what": "docker stop, docker rm and docker rmi in mall-portal.sh.",
-      "why": "They clean up before a new container and are none of the five kinds."
-    },
-    {
-      "class": "other_kind",
-      "unit": "com.macro.mall:mall-search",
-      "what": "docker stop, docker rm and docker rmi in mall-search.sh.",
-      "why": "They clean up before a new container and are none of the five kinds."
     },
     {
       "class": "secret_in_source",
@@ -1898,14 +2464,14 @@
     {
       "class": "secret_in_source",
       "unit": null,
-      "what": "Root passwords of MySQL and MinIO: document/docker/docker-compose-env.yml lines 9 and 96; the RabbitMQ accounts of the notes: document/reference/deploy-windows.md lines 71 and 72; hashed passwords of the sample accounts: document/sql/mall.sql lines 2173 to 2180 and 2740 to 2749; the sign-in requests of the Postman collections, at document/postman/mall-admin.postman_collection.json:75 and mall-portal.postman_collection.json:33.",
+      "what": "Root passwords of MySQL and MinIO: document/docker/docker-compose-env.yml lines 9 and 96; the RabbitMQ accounts of the notes: document/reference/deploy-windows.md lines 71 and 72; hashed passwords of the sample accounts: document/sql/mall.sql lines 2173 to 2180 and 2740 to 2749; the sign-in requests of the Postman collections, at document/postman/mall-admin.postman_collection.json:75 and mall-portal.postman_collection.json:33, with five expired bearer tokens in the first (lines 89, 106, 144, 161 and 178).",
       "why": "They are written in the compose file, the notes, the seed and the collections."
     },
     {
       "class": "not_established",
       "unit": "com.macro.mall:mall-admin",
-      "what": "Which seeded administrator the sign-in request of the Postman collection names, and whether its password is the one of the seed.",
-      "why": "The body of the request (document/postman/mall-admin.postman_collection.json:75) holds a password and was not read, and the seed holds hashes."
+      "what": "The password of the seeded administrator admin, and of the administrator macro and the members guest and member.",
+      "why": "The seed holds only their bcrypt hashes (document/sql/mall.sql lines 2174, 2175, 2748 and 2749). The passwords of the two Postman collections were compared with every hash, without writing them: the one of the administrators' collection belongs to the other six administrators and eight members, the one of the members' collection to nobody."
     },
     {
       "class": "external_account_required",
@@ -1929,7 +2495,7 @@
       "class": "outside_repository",
       "unit": null,
       "what": "A build pipeline on Jenkins.",
-      "why": "README.md names it and links a page outside the repository; no workflow or Jenkins file is tracked, so no command has the source ci."
+      "why": "README.md:195 names it and links a page outside the repository; no workflow or Jenkins file is tracked, so no command has the source ci."
     },
     {
       "class": "not_established",
@@ -1954,6 +2520,30 @@
       "unit": null,
       "what": "The login of the Druid pages.",
       "why": "User name and password are configured (mall-admin application-dev.yml lines 13 and 14, and the same in mall-portal and mall-search), but no file turns the pages on, and the default of the starter is not in the repository."
+    },
+    {
+      "class": "not_established",
+      "unit": null,
+      "what": "The publication of the images to a private registry: document/reference/docker.md:60 gives mvn clean package docker:build -DpushImage.",
+      "why": "It is not recorded as a deployment because it does not match this project: the notes speak of an <imageName> element (docker.md:62) that pom.xml does not have, the plugin of pom.xml:219 is io.fabric8 and names its images with <name> (pom.xml:238), and no registry or credential is configured. The images stay on the Docker daemon of docker.host."
+    },
+    {
+      "class": "no_debug",
+      "unit": null,
+      "what": "No debug configuration is declared.",
+      "why": "No launch.json, .run or .idea folder is tracked (.gitignore excludes .idea), and no script, image or note has a JDWP option; the three debug commands are proposals."
+    },
+    {
+      "class": "no_login",
+      "unit": "com.macro.mall:mall-search",
+      "what": "The Search API has no login.",
+      "why": "mall-search depends on neither mall-security nor spring-boot-starter-security (mall-search/pom.xml:20-35), so every route is open, the import and the deletions included."
+    },
+    {
+      "class": "no_login",
+      "unit": "com.macro.mall:mall-demo",
+      "what": "The demo application asks for no login.",
+      "why": "Its filter chain permits every path (mall-demo/src/main/java/com/macro/mall/demo/config/SecurityConfig.java:35); it reads the administrators of the database but configures no sign-in form."
     }
   ]
 }

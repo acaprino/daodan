@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/google/re2",
+  "commit": "f8d59480c652c6ced3de7de5a54f43769c6feb1a",
+  "licence": "BSD-3-Clause",
+  "why": "Google's linear-time C++17 regular expression library built across three parallel root build systems (Bazel Bzlmod with MODULE.bazel/BUILD.bazel/WORKSPACE.bazel, CMakeLists.txt, and GNU Makefile), plus a pybind11 Python extension package (python/) and an Emscripten/WebAssembly Lit developer web app (app/), exercising multi-ecosystem Bazel Bzlmod subpackages, cross-compilation wheel pipelines, and multi-engine automata execution."
+}

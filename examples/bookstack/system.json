@@ -3,7 +3,7 @@
  "root": "stack-bookstack-0b6b667e",
  "scope": "sistema",
  "commit": "0b6b667e0d84ebb3406de6de9fadbf4230c29c0b",
- "made": "2026-11-29",
+ "made": "2026-12-23",
  "nodes": [
   {
    "name": "BookStack",
@@ -146,6 +146,21 @@
    ]
   },
   {
+   "name": "Web server error log",
+   "type": "filesystem",
+   "position": "external",
+   "evidence": [
+    "app/Config/logging.php:121"
+   ],
+   "what": "The PHP error log of the web server, where failed sign-ins go when LOG_FAILED_LOGIN_MESSAGE is set.",
+   "proof": [
+    {
+     "at": "app/Config/logging.php:121",
+     "has": "errorlog_plain_webserver"
+    }
+   ]
+  },
+  {
    "name": "Mysql",
    "type": "database",
    "position": "external",
@@ -163,6 +178,26 @@
     {
      "at": "app/Config/database.php:66",
      "has": "'mysql'"
+    }
+   ]
+  },
+  {
+   "name": "MariaDB",
+   "type": "database",
+   "position": "external",
+   "registry": "mariadb",
+   "evidence": [
+    ".forgejo/workflows/test-migrations.yml:25",
+    "dev/docker/db-testing/run.sh:44"
+   ],
+   "what": "The MariaDB servers the migrations and the tests are tried on, through the application's MySQL connection.",
+   "family": "provider",
+   "role": "database server of the tests",
+   "mode": "SQL connection through PDO",
+   "proof": [
+    {
+     "at": ".forgejo/workflows/test-migrations.yml:25",
+     "has": "mariadb"
     }
    ]
   },
@@ -618,6 +653,83 @@
    ]
   },
   {
+   "name": "BookStack source host",
+   "type": "servizio o API",
+   "position": "external",
+   "evidence": [
+    "readme.md:10",
+    "bookstack-system-cli:300",
+    "bookstack-system-cli:302"
+   ],
+   "what": "The project's own Git server (source.bookstackapp.com) the system CLI clones a new installation from; an update pulls from the origin of the installation.",
+   "family": "provider",
+   "role": "source of the released code",
+   "mode": "git clone of the release branch",
+   "proof": [
+    {
+     "at": "readme.md:10",
+     "has": "source.bookstackapp.com"
+    }
+   ]
+  },
+  {
+   "name": "BookStack files host",
+   "type": "servizio o API",
+   "position": "external",
+   "evidence": [
+    "bookstack-system-cli:308"
+   ],
+   "what": "The project's file server (files.bookstackapp.com) the system CLI downloads the PHP dependencies of a version from, as one ZIP checked against dev/checksums/vendor.",
+   "family": "provider",
+   "role": "source of the packed PHP dependencies",
+   "mode": "HTTPS download of a ZIP",
+   "proof": [
+    {
+     "at": "bookstack-system-cli:308",
+     "has": "src/Services/VendorDownloader.php"
+    }
+   ]
+  },
+  {
+   "name": "Configured PDF command",
+   "type": "altro",
+   "position": "external",
+   "evidence": [
+    "app/Config/exports.php:30",
+    "app/Exports/PdfGenerator.php:145"
+   ],
+   "what": "The optional command of EXPORT_PDF_COMMAND, run on the server to make the PDF in place of the built-in dompdf.",
+   "family": "provider",
+   "role": "optional PDF engine",
+   "mode": "local process given the paths of the HTML and of the PDF",
+   "proof": [
+    {
+     "at": "app/Exports/PdfGenerator.php:145",
+     "has": "Process::fromShellCommandline"
+    }
+   ]
+  },
+  {
+   "name": "wkhtmltopdf",
+   "type": "altro",
+   "position": "external",
+   "evidence": [
+    "app/Config/exports.php:38",
+    "app/Exports/PdfGenerator.php:52",
+    "app/Exports/PdfGenerator.php:182"
+   ],
+   "what": "The optional wkhtmltopdf program of the server, at WKHTMLTOPDF or in the root folder, used where the server may fetch untrusted addresses.",
+   "family": "provider",
+   "role": "optional PDF engine",
+   "mode": "local process started by knp-snappy",
+   "proof": [
+    {
+     "at": "app/Exports/PdfGenerator.php:182",
+     "has": "SnappyPdf"
+    }
+   ]
+  },
+  {
    "name": "Codeberg",
    "type": "servizio o API",
    "position": "external",
@@ -672,6 +784,85 @@
     {
      "at": ".forgejo/workflows/update-snyk.yml:26",
      "has": "snyk monitor"
+    }
+   ]
+  },
+  {
+   "name": "GitHub",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "github",
+   "evidence": [
+    ".forgejo/workflows/test-php.yml:45",
+    ".forgejo/workflows/test-php.yml:65",
+    "dev/docker/db-testing/Containerfile:23"
+   ],
+   "what": "The host of the workflow actions that set up PHP, exchange translations and call Snyk, of the PHP packages Composer downloads and of Composer's pinned installer.",
+   "family": "provider",
+   "role": "source of actions and packages",
+   "mode": "download over HTTPS, with a token for Composer",
+   "proof": [
+    {
+     "at": ".forgejo/workflows/test-php.yml:45",
+     "has": "github.com"
+    }
+   ]
+  },
+  {
+   "name": "code.forgejo.org",
+   "type": "servizio o API",
+   "position": "external",
+   "evidence": [
+    ".forgejo/workflows/test-php.yml:27",
+    ".forgejo/workflows/test-php.yml:38"
+   ],
+   "what": "The host of the checkout and cache actions of the workflows.",
+   "family": "provider",
+   "role": "source of actions",
+   "mode": "download over HTTPS",
+   "proof": [
+    {
+     "at": ".forgejo/workflows/test-php.yml:27",
+     "has": "code.forgejo.org"
+    }
+   ]
+  },
+  {
+   "name": "Docker Hub",
+   "type": "altro",
+   "position": "external",
+   "registry": "docker-hub",
+   "evidence": [
+    "docker-compose.yml:9",
+    "dev/docker/Dockerfile:1",
+    ".forgejo/workflows/test-php.yml:19"
+   ],
+   "what": "The registry of the images of the development containers, the database tests and the workflow jobs.",
+   "family": "provider",
+   "role": "source of container images",
+   "mode": "image pull",
+   "proof": [
+    {
+     "at": "docker-compose.yml:9",
+     "has": "mysql:8.4"
+    }
+   ]
+  },
+  {
+   "name": "getcomposer.org",
+   "type": "servizio o API",
+   "position": "external",
+   "evidence": [
+    "dev/docker/Dockerfile:28"
+   ],
+   "what": "The site the development image downloads Composer's installer from.",
+   "family": "provider",
+   "role": "source of Composer",
+   "mode": "download over HTTPS",
+   "proof": [
+    {
+     "at": "dev/docker/Dockerfile:28",
+     "has": "getcomposer.org"
     }
    ]
   },
@@ -3225,6 +3416,24 @@
    ]
   },
   {
+   "name": "Backups folder",
+   "type": "filesystem",
+   "inside": "BookStack",
+   "on": [
+    "Server host"
+   ],
+   "members": [
+    "storage/backups"
+   ],
+   "what": "The default place of the backup ZIP files the system CLI writes; empty in the repository.",
+   "proof": [
+    {
+     "at": "storage/backups/.gitignore:2",
+     "has": "!.gitignore"
+    }
+   ]
+  },
+  {
    "name": "REST API",
    "type": "servizio o API",
    "inside": "BookStack",
@@ -3572,11 +3781,11 @@
    "members": [
     "bookstack-system-cli"
    ],
-   "what": "A built PHP archive shipped in the root, whose source is not in this repository.",
+   "what": "A PHP archive built elsewhere and kept in the root, with the commands init, update, backup, restore and download-vendor for an installation.",
    "proof": [
     {
-     "at": "bookstack-system-cli:6",
-     "has": "phar"
+     "at": "bookstack-system-cli:302",
+     "has": "src/Commands/UpdateCommand.php"
     }
    ]
   },
@@ -4473,7 +4682,9 @@
     "User",
     "Session",
     "Activity log",
-    "Activity"
+    "Activity",
+    "Cache and session files",
+    "Web server error log"
    ],
    "entries": [
     {
@@ -4490,6 +4701,14 @@
     {
      "node": "Activity",
      "what": "the sign-in recorded"
+    },
+    {
+     "node": "Cache and session files",
+     "what": "a failed attempt counted"
+    },
+    {
+     "node": "Web server error log",
+     "what": "a failed attempt logged, where configured"
     }
    ],
    "arrows": [
@@ -4540,6 +4759,38 @@
      "kind": "scrive",
      "cite": "app/Activity/Tools/ActivityLogger.php:39",
      "has": "activity->save"
+    },
+    {
+     "from": "Log in routes",
+     "to": "Cache and session files",
+     "data": "the count of failed attempts, which stops the sign-in for a while after too many",
+     "kind": "scrive",
+     "cite": "app/Access/Controllers/LoginController.php:85",
+     "has": "incrementLoginAttempts"
+    },
+    {
+     "from": "Log in routes",
+     "to": "Activity log",
+     "data": "a failed attempt",
+     "kind": "chiama",
+     "cite": "app/Access/Controllers/LoginController.php:86",
+     "has": "logFailedLogin"
+    },
+    {
+     "from": "Activity log",
+     "to": "Web server error log",
+     "data": "the failed attempt, where a message is configured",
+     "kind": "scrive",
+     "cite": "app/Activity/Tools/ActivityLogger.php:113",
+     "has": "warning($message)"
+    },
+    {
+     "from": "Log in routes",
+     "to": "Session",
+     "data": "the sign-in kept waiting, where a second factor or the e-mail confirmation is missing",
+     "kind": "scrive",
+     "cite": "app/Access/LoginService.php:122",
+     "has": "session()->put"
     }
    ]
   },
@@ -4557,7 +4808,8 @@
     "User",
     "Group synchronisation",
     "Role",
-    "Session"
+    "Session",
+    "User avatars"
    ],
    "entries": [
     {
@@ -4644,6 +4896,22 @@
      "kind": "scrive",
      "cite": "app/Access/Guards/LdapSessionGuard.php:100",
      "has": "this->login"
+    },
+    {
+     "from": "Log in routes",
+     "to": "User avatars",
+     "data": "the directory's thumbnail, where the person has no avatar",
+     "kind": "chiama",
+     "cite": "app/Access/Guards/LdapSessionGuard.php:97",
+     "has": "saveAndAttachAvatar"
+    },
+    {
+     "from": "User avatars",
+     "to": "User",
+     "data": "the avatar",
+     "kind": "scrive",
+     "cite": "app/Uploads/UserAvatars.php:51",
+     "has": "user->save"
     }
    ]
   },
@@ -4762,6 +5030,22 @@
      "kind": "scrive",
      "cite": "app/Access/Saml2Service.php:378",
      "has": "login($user, 'saml2')"
+    },
+    {
+     "from": "SAML 2.0 routes",
+     "to": "SAML 2.0 identity provider",
+     "data": "the request of the provider's metadata, where its loading is on",
+     "kind": "chiama",
+     "cite": "app/Access/Saml2Service.php:190",
+     "has": "parseRemoteXML"
+    },
+    {
+     "from": "Cache and session files",
+     "to": "SAML 2.0 routes",
+     "data": "the kept response, taken back once",
+     "kind": "legge",
+     "cite": "app/Access/Controllers/Saml2Controller.php:108",
+     "has": "cache()->pull"
     }
    ]
   },
@@ -4780,7 +5064,8 @@
     "User avatars",
     "Group synchronisation",
     "Role",
-    "Session"
+    "Session",
+    "Cache and session files"
    ],
    "entries": [
     {
@@ -4896,6 +5181,22 @@
      "kind": "scrive",
      "cite": "app/Access/Oidc/OidcService.php:240",
      "has": "login($user, 'oidc')"
+    },
+    {
+     "from": "OpenID Connect routes",
+     "to": "OpenID Connect provider",
+     "data": "the discovery request, where it is on",
+     "kind": "chiama",
+     "cite": "app/Access/Oidc/OidcProviderSettings.php:118",
+     "has": "sendRequest"
+    },
+    {
+     "from": "OpenID Connect routes",
+     "to": "Cache and session files",
+     "data": "the discovered settings and keys",
+     "kind": "scrive",
+     "cite": "app/Access/Oidc/OidcProviderSettings.php:101",
+     "has": "cache->remember"
     }
    ]
   },
@@ -5067,7 +5368,7 @@
     {
      "from": "Google OAuth",
      "to": "Social sign-in routes",
-     "data": "the person's identity",
+     "data": "the authorization code, which Socialite exchanges for the person's profile",
      "kind": "chiama",
      "cite": "app/Config/services.php:37",
      "has": "google/callback"
@@ -5075,7 +5376,7 @@
     {
      "from": "GitHub OAuth",
      "to": "Social sign-in routes",
-     "data": "the person's identity",
+     "data": "the authorization code, which Socialite exchanges for the person's profile",
      "kind": "chiama",
      "cite": "app/Config/services.php:28",
      "has": "github/callback"
@@ -5083,7 +5384,7 @@
     {
      "from": "Facebook sign-in",
      "to": "Social sign-in routes",
-     "data": "the person's identity",
+     "data": "the authorization code, which Socialite exchanges for the person's profile",
      "kind": "chiama",
      "cite": "app/Config/services.php:56",
      "has": "facebook/callback"
@@ -5091,7 +5392,7 @@
     {
      "from": "Slack sign-in",
      "to": "Social sign-in routes",
-     "data": "the person's identity",
+     "data": "the authorization code, which Socialite exchanges for the person's profile",
      "kind": "chiama",
      "cite": "app/Config/services.php:47",
      "has": "slack/callback"
@@ -5099,7 +5400,7 @@
     {
      "from": "X (Twitter) sign-in",
      "to": "Social sign-in routes",
-     "data": "the person's identity",
+     "data": "the authorization code, which Socialite exchanges for the person's profile",
      "kind": "chiama",
      "cite": "app/Config/services.php:65",
      "has": "twitter/callback"
@@ -5107,7 +5408,7 @@
     {
      "from": "Microsoft Entra ID OAuth",
      "to": "Social sign-in routes",
-     "data": "the person's identity",
+     "data": "the authorization code, which Socialite exchanges for the person's profile",
      "kind": "chiama",
      "cite": "app/Config/services.php:75",
      "has": "azure/callback"
@@ -5115,7 +5416,7 @@
     {
      "from": "Okta OAuth",
      "to": "Social sign-in routes",
-     "data": "the person's identity",
+     "data": "the authorization code, which Socialite exchanges for the person's profile",
      "kind": "chiama",
      "cite": "app/Config/services.php:84",
      "has": "okta/callback"
@@ -5123,7 +5424,7 @@
     {
      "from": "GitLab OAuth",
      "to": "Social sign-in routes",
-     "data": "the person's identity",
+     "data": "the authorization code, which Socialite exchanges for the person's profile",
      "kind": "chiama",
      "cite": "app/Config/services.php:94",
      "has": "gitlab/callback"
@@ -5131,7 +5432,7 @@
     {
      "from": "Twitch OAuth",
      "to": "Social sign-in routes",
-     "data": "the person's identity",
+     "data": "the authorization code, which Socialite exchanges for the person's profile",
      "kind": "chiama",
      "cite": "app/Config/services.php:104",
      "has": "twitch/callback"
@@ -5139,7 +5440,7 @@
     {
      "from": "Discord OAuth",
      "to": "Social sign-in routes",
-     "data": "the person's identity",
+     "data": "the authorization code, which Socialite exchanges for the person's profile",
      "kind": "chiama",
      "cite": "app/Config/services.php:113",
      "has": "discord/callback"
@@ -5236,7 +5537,9 @@
     "E-mailed access link",
     "Notification e-mails",
     "SMTP server",
-    "E-mail confirmation screens"
+    "E-mail confirmation screens",
+    "Activity log",
+    "Activity"
    ],
    "entries": [
     {
@@ -5258,6 +5561,10 @@
     {
      "node": "SMTP server",
      "what": "the confirmation e-mail sent"
+    },
+    {
+     "node": "Activity",
+     "what": "the registration recorded"
     }
    ],
    "arrows": [
@@ -5332,6 +5639,30 @@
      "kind": "scrive",
      "cite": "app/Access/Controllers/ConfirmEmailController.php:85",
      "has": "email_confirmed = true"
+    },
+    {
+     "from": "E-mailed access link",
+     "to": "Registration routes",
+     "data": "the link checked",
+     "kind": "legge",
+     "cite": "app/Access/Controllers/ConfirmEmailController.php:71",
+     "has": "checkTokenAndGetUserId"
+    },
+    {
+     "from": "Registration routes",
+     "to": "Activity log",
+     "data": "the registration",
+     "kind": "chiama",
+     "cite": "app/Access/RegistrationService.php:105",
+     "has": "AUTH_REGISTER"
+    },
+    {
+     "from": "Activity log",
+     "to": "Activity",
+     "data": "the registration record",
+     "kind": "scrive",
+     "cite": "app/Activity/Tools/ActivityLogger.php:39",
+     "has": "activity->save"
     }
    ]
   },
@@ -5347,7 +5678,12 @@
     "Password reset routes",
     "Notification e-mails",
     "SMTP server",
-    "User"
+    "User",
+    "E-mailed access link",
+    "Log in routes",
+    "Session",
+    "Activity log",
+    "Activity"
    ],
    "entries": [
     {
@@ -5364,6 +5700,14 @@
     {
      "node": "SMTP server",
      "what": "the reset e-mail sent"
+    },
+    {
+     "node": "Session",
+     "what": "a signed-in session"
+    },
+    {
+     "node": "Activity",
+     "what": "the reset recorded"
     }
    ],
    "arrows": [
@@ -5414,6 +5758,54 @@
      "kind": "scrive",
      "cite": "app/Access/Controllers/ResetPasswordController.php:56",
      "has": "user->save"
+    },
+    {
+     "from": "Password reset routes",
+     "to": "E-mailed access link",
+     "data": "the reset link",
+     "kind": "scrive",
+     "cite": "app/Access/Controllers/ForgotPasswordController.php:43",
+     "has": "sendResetLink"
+    },
+    {
+     "from": "E-mailed access link",
+     "to": "Password reset routes",
+     "data": "the link checked, then removed",
+     "kind": "legge",
+     "cite": "app/Access/Controllers/ResetPasswordController.php:53",
+     "has": "broker()->reset"
+    },
+    {
+     "from": "Password reset routes",
+     "to": "Log in routes",
+     "data": "the user to sign in",
+     "kind": "chiama",
+     "cite": "app/Access/Controllers/ResetPasswordController.php:58",
+     "has": "loginService->login"
+    },
+    {
+     "from": "Log in routes",
+     "to": "Session",
+     "data": "the signed-in user",
+     "kind": "scrive",
+     "cite": "app/Access/LoginService.php:51",
+     "has": "auth()->login"
+    },
+    {
+     "from": "Password reset routes",
+     "to": "Activity log",
+     "data": "the request of the reset, then the new password",
+     "kind": "chiama",
+     "cite": "app/Access/Controllers/ResetPasswordController.php:75",
+     "has": "AUTH_PASSWORD_RESET_UPDATE"
+    },
+    {
+     "from": "Activity log",
+     "to": "Activity",
+     "data": "the reset record",
+     "kind": "scrive",
+     "cite": "app/Activity/Tools/ActivityLogger.php:39",
+     "has": "activity->save"
     }
    ]
   },
@@ -5626,7 +6018,8 @@
     "Multi-factor routes",
     "Multi-factor value",
     "Log in routes",
-    "Session"
+    "Session",
+    "Cache and session files"
    ],
    "entries": [
     {
@@ -5639,6 +6032,14 @@
     {
      "node": "Session",
      "what": "a signed-in session"
+    },
+    {
+     "node": "Multi-factor value",
+     "what": "a used backup code removed"
+    },
+    {
+     "node": "Cache and session files",
+     "what": "the attempt counted"
     }
    ],
    "arrows": [
@@ -5681,6 +6082,38 @@
      "kind": "scrive",
      "cite": "app/Access/LoginService.php:51",
      "has": "auth()->login"
+    },
+    {
+     "from": "Verify Access screen",
+     "to": "Multi-factor routes",
+     "data": "a backup code",
+     "kind": "chiama",
+     "cite": "resources/views/mfa/parts/verify-backup_codes.blade.php:5",
+     "has": "/mfa/backup_codes/verify"
+    },
+    {
+     "from": "Multi-factor routes",
+     "to": "Cache and session files",
+     "data": "the count of attempts of the user and of the address, which stops the verification after too many",
+     "kind": "scrive",
+     "cite": "app/Access/Controllers/MfaTotpController.php:91",
+     "has": "incrementAttempts"
+    },
+    {
+     "from": "Multi-factor routes",
+     "to": "Multi-factor value",
+     "data": "the backup codes left, without the used one",
+     "kind": "scrive",
+     "cite": "app/Access/Controllers/MfaBackupCodesController.php:100",
+     "has": "upsertWithValue"
+    },
+    {
+     "from": "Session",
+     "to": "Log in routes",
+     "data": "the sign-in kept waiting",
+     "kind": "legge",
+     "cite": "app/Access/LoginService.php:99",
+     "has": "session()->get"
     }
    ]
   },
@@ -5810,7 +6243,8 @@
     "Page rendering",
     "Comment",
     "View",
-    "Page screen"
+    "Page screen",
+    "Old address"
    ],
    "entries": [
     {
@@ -5890,6 +6324,363 @@
      "kind": "trasferisce",
      "cite": "resources/views/pages/show.blade.php:23",
      "has": "page-display"
+    },
+    {
+     "from": "Old address",
+     "to": "Page routes",
+     "data": "the page a former address belongs to, answered with a redirect",
+     "kind": "legge",
+     "cite": "app/Entities/Tools/SlugHistory.php:84",
+     "has": "orderBy('created_at', 'desc')->first()"
+    }
+   ]
+  },
+  {
+   "name": "Home page reading",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Reader",
+    "Home route",
+    "Setting",
+    "Book",
+    "Activity",
+    "Page",
+    "Favourite",
+    "View",
+    "Home screen"
+   ],
+   "entries": [
+    {
+     "node": "Home route",
+     "kind": "rotta",
+     "what": "GET /"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Home screen",
+     "what": "the start page shown"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Reader",
+     "to": "Home route",
+     "data": "the request of the start page",
+     "kind": "chiama",
+     "cite": "routes/web.php:228",
+     "has": "HomeController"
+    },
+    {
+     "from": "Setting",
+     "to": "Home route",
+     "data": "the kind of start page chosen by the administrator",
+     "kind": "legge",
+     "cite": "app/App/HomeController.php:25",
+     "has": "app-homepage-type"
+    },
+    {
+     "from": "Book",
+     "to": "Home route",
+     "data": "the visible books, when they are the start page",
+     "kind": "legge",
+     "cite": "app/App/HomeController.php:60",
+     "has": "visibleForListWithCover"
+    },
+    {
+     "from": "Activity",
+     "to": "Home route",
+     "data": "the latest activities",
+     "kind": "legge",
+     "cite": "app/View/ViewBlocks/HomeRecentActivity.php:36",
+     "has": "activityQueries->latest"
+    },
+    {
+     "from": "Page",
+     "to": "Home route",
+     "data": "the pages updated last",
+     "kind": "legge",
+     "cite": "app/View/ViewBlocks/HomeRecentlyUpdatedPages.php:36",
+     "has": "visibleForList"
+    },
+    {
+     "from": "Favourite",
+     "to": "Home route",
+     "data": "the reader's favourites",
+     "kind": "legge",
+     "cite": "app/View/ViewBlocks/HomeTopFavourites.php:36",
+     "has": "topFavourites->run"
+    },
+    {
+     "from": "View",
+     "to": "Home route",
+     "data": "what the reader viewed last",
+     "kind": "legge",
+     "cite": "app/View/ViewBlocks/HomeRecentlyViewedOrRecentBooks.php:45",
+     "has": "recentlyViewed->run"
+    },
+    {
+     "from": "Home route",
+     "to": "Home screen",
+     "data": "the start page",
+     "kind": "trasferisce",
+     "cite": "app/App/HomeController.php:79",
+     "has": "home.default"
+    }
+   ]
+  },
+  {
+   "name": "Recently updated page listing",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Reader",
+    "Home screen",
+    "Page routes",
+    "Page",
+    "Recently Updated Pages screen"
+   ],
+   "entries": [
+    {
+     "node": "Home screen",
+     "kind": "controllo dell'interfaccia",
+     "what": "View all, under the recently updated pages"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Recently Updated Pages screen",
+     "what": "the pages shown"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Reader",
+     "to": "Home screen",
+     "data": "the request of the list",
+     "kind": "attiva",
+     "cite": "resources/views/home/parts/default-card-recently-updated-pages.blade.php:14",
+     "has": "/pages/recently-updated"
+    },
+    {
+     "from": "Home screen",
+     "to": "Page routes",
+     "data": "the request of the list",
+     "kind": "chiama",
+     "cite": "resources/views/home/parts/default-card-recently-updated-pages.blade.php:14",
+     "has": "/pages/recently-updated"
+    },
+    {
+     "from": "Page",
+     "to": "Page routes",
+     "data": "the visible pages, last updated first",
+     "kind": "legge",
+     "cite": "app/Entities/Controllers/PageController.php:374",
+     "has": "orderBy('updated_at', 'desc')"
+    },
+    {
+     "from": "Page routes",
+     "to": "Recently Updated Pages screen",
+     "data": "the pages",
+     "kind": "trasferisce",
+     "cite": "app/Entities/Controllers/PageController.php:380",
+     "has": "detailed-listing-paginated"
+    }
+   ]
+  },
+  {
+   "name": "Reference listing",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Reader",
+    "Page screen",
+    "Reference routes",
+    "Reference index",
+    "Reference",
+    "References screens"
+   ],
+   "entries": [
+    {
+     "node": "Page screen",
+     "kind": "controllo dell'interfaccia",
+     "what": "the count of references in the details"
+    }
+   ],
+   "effects": [
+    {
+     "node": "References screens",
+     "what": "the items that link to the page shown"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Reader",
+     "to": "Page screen",
+     "data": "the page whose links are wanted",
+     "kind": "attiva",
+     "cite": "resources/views/entities/meta.blade.php:64",
+     "has": "/references"
+    },
+    {
+     "from": "Page screen",
+     "to": "Reference routes",
+     "data": "the page",
+     "kind": "chiama",
+     "cite": "resources/views/entities/meta.blade.php:64",
+     "has": "/references"
+    },
+    {
+     "from": "Reference routes",
+     "to": "Reference index",
+     "data": "the page",
+     "kind": "chiama",
+     "cite": "app/References/ReferenceController.php:22",
+     "has": "getReferencesToEntity"
+    },
+    {
+     "from": "Reference",
+     "to": "Reference index",
+     "data": "the visible items that link to it",
+     "kind": "legge",
+     "cite": "app/References/ReferenceFetcher.php:46",
+     "has": "Reference::query()"
+    },
+    {
+     "from": "Reference routes",
+     "to": "References screens",
+     "data": "the items",
+     "kind": "trasferisce",
+     "cite": "app/References/ReferenceController.php:24",
+     "has": "pages.references"
+    }
+   ]
+  },
+  {
+   "name": "Tag listing",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Reader",
+    "Books screens",
+    "Tag routes",
+    "Tag",
+    "Tags screen"
+   ],
+   "entries": [
+    {
+     "node": "Books screens",
+     "kind": "controllo dell'interfaccia",
+     "what": "View tags"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Tags screen",
+     "what": "the tags with their counts"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Reader",
+     "to": "Books screens",
+     "data": "the request of the tags",
+     "kind": "attiva",
+     "cite": "resources/views/books/parts/index-sidebar-section-actions.blade.php:13",
+     "has": "/tags"
+    },
+    {
+     "from": "Books screens",
+     "to": "Tag routes",
+     "data": "the request of the tags",
+     "kind": "chiama",
+     "cite": "resources/views/books/parts/index-sidebar-section-actions.blade.php:13",
+     "has": "/tags"
+    },
+    {
+     "from": "Tag",
+     "to": "Tag routes",
+     "data": "the names and values in use, with their totals",
+     "kind": "legge",
+     "cite": "app/Activity/TagRepo.php:50",
+     "has": "Tag::query()"
+    },
+    {
+     "from": "Tag routes",
+     "to": "Tags screen",
+     "data": "the tags",
+     "kind": "trasferisce",
+     "cite": "app/Activity/Controllers/TagController.php:37",
+     "has": "tags.index"
+    }
+   ]
+  },
+  {
+   "name": "Tag suggestion",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Editor",
+    "Editor toolbox",
+    "Tag routes",
+    "Tag"
+   ],
+   "entries": [
+    {
+     "node": "Editor toolbox",
+     "kind": "controllo dell'interfaccia",
+     "what": "the name and value fields of a tag"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Editor toolbox",
+     "what": "the names or values already in use offered"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Editor",
+     "to": "Editor toolbox",
+     "data": "the letters typed in a tag field",
+     "kind": "attiva",
+     "cite": "resources/views/entities/tag-manager-list.blade.php:6",
+     "has": "/ajax/tags/suggest/"
+    },
+    {
+     "from": "Editor toolbox",
+     "to": "Tag routes",
+     "data": "the letters typed, and the tag's name for a value",
+     "kind": "chiama",
+     "cite": "resources/js/components/auto-suggest.js:100",
+     "has": "$http.get"
+    },
+    {
+     "from": "Tag",
+     "to": "Tag routes",
+     "data": "the names in use",
+     "kind": "legge",
+     "cite": "app/Activity/TagRepo.php:87",
+     "has": "Tag::query()"
+    },
+    {
+     "from": "Tag routes",
+     "to": "Editor toolbox",
+     "data": "the suggestions",
+     "kind": "trasferisce",
+     "cite": "app/Activity/Controllers/TagController.php:52",
+     "has": "json($suggestions)"
     }
    ]
   },
@@ -6105,7 +6896,8 @@
     "Reference index",
     "Reference",
     "Activity log",
-    "Activity"
+    "Activity",
+    "Old address"
    ],
    "entries": [
     {
@@ -6143,6 +6935,10 @@
     {
      "node": "Activity",
      "what": "the change recorded"
+    },
+    {
+     "node": "Old address",
+     "what": "the former address kept"
     }
    ],
    "arrows": [
@@ -6265,6 +7061,14 @@
      "kind": "scrive",
      "cite": "app/Activity/Tools/ActivityLogger.php:39",
      "has": "activity->save"
+    },
+    {
+     "from": "Content store",
+     "to": "Old address",
+     "data": "the address the page had, where its name changes",
+     "kind": "scrive",
+     "cite": "app/Entities/Tools/SlugHistory.php:48",
+     "has": "entry->save"
     }
    ]
   },
@@ -6280,7 +7084,8 @@
     "Page routes",
     "Content store",
     "Page draft",
-    "Browser storage"
+    "Browser storage",
+    "Page"
    ],
    "entries": [
     {
@@ -6297,6 +7102,10 @@
     {
      "node": "Browser storage",
      "what": "the content kept in the browser when the save fails"
+    },
+    {
+     "node": "Page",
+     "what": "a page never published keeps its draft content"
     }
    ],
    "arrows": [
@@ -6331,6 +7140,14 @@
      "kind": "scrive",
      "cite": "resources/js/components/page-editor.js:155",
      "has": "localStorage.setItem"
+    },
+    {
+     "from": "Content store",
+     "to": "Page",
+     "data": "the content of a page never published, kept in the page itself",
+     "kind": "scrive",
+     "cite": "app/Entities/Repos/PageRepo.php:194",
+     "has": "page->save"
     }
    ]
   },
@@ -6431,6 +7248,148 @@
    ]
   },
   {
+   "name": "Revision comparison",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Editor",
+    "Page revisions screens",
+    "Revision routes",
+    "Page revision"
+   ],
+   "entries": [
+    {
+     "node": "Page revisions screens",
+     "kind": "controllo dell'interfaccia",
+     "what": "Changes"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Page revisions screens",
+     "what": "the differences from the revision before"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Editor",
+     "to": "Page revisions screens",
+     "data": "the revision",
+     "kind": "attiva",
+     "cite": "resources/views/pages/parts/revisions-index-row.blade.php:31",
+     "has": "pages_revisions_changes"
+    },
+    {
+     "from": "Page revisions screens",
+     "to": "Revision routes",
+     "data": "the revision",
+     "kind": "chiama",
+     "cite": "resources/views/pages/parts/revisions-index-row.blade.php:31",
+     "has": "getUrl('changes')"
+    },
+    {
+     "from": "Page revision",
+     "to": "Revision routes",
+     "data": "the revision and the one before it",
+     "kind": "legge",
+     "cite": "app/Entities/Controllers/PageRevisionController.php:145",
+     "has": "getPreviousRevision"
+    },
+    {
+     "from": "Revision routes",
+     "to": "Revision routes",
+     "data": "the two contents into their filtered differences",
+     "kind": "trasforma",
+     "cite": "app/Entities/Controllers/PageRevisionController.php:149",
+     "has": "Diff::excecute"
+    },
+    {
+     "from": "Revision routes",
+     "to": "Page revisions screens",
+     "data": "the differences",
+     "kind": "trasferisce",
+     "cite": "app/Entities/Controllers/PageRevisionController.php:158",
+     "has": "pages.revision"
+    }
+   ]
+  },
+  {
+   "name": "Revision deletion",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Editor",
+    "Page revisions screens",
+    "Revision routes",
+    "Page revision",
+    "Activity log",
+    "Activity"
+   ],
+   "entries": [
+    {
+     "node": "Page revisions screens",
+     "kind": "controllo dell'interfaccia",
+     "what": "Delete"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Page revision",
+     "what": "the revision removed; the current one cannot be"
+    },
+    {
+     "node": "Activity",
+     "what": "the deletion recorded"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Editor",
+     "to": "Page revisions screens",
+     "data": "the revision",
+     "kind": "attiva",
+     "cite": "resources/views/pages/parts/revisions-index-row.blade.php:71",
+     "has": "type=\"submit\""
+    },
+    {
+     "from": "Page revisions screens",
+     "to": "Revision routes",
+     "data": "the revision",
+     "kind": "chiama",
+     "cite": "resources/views/pages/parts/revisions-index-row.blade.php:68",
+     "has": "/delete/"
+    },
+    {
+     "from": "Revision routes",
+     "to": "Page revision",
+     "data": "the revision removed",
+     "kind": "scrive",
+     "cite": "app/Entities/Controllers/PageRevisionController.php:206",
+     "has": "revision->delete"
+    },
+    {
+     "from": "Revision routes",
+     "to": "Activity log",
+     "data": "the deletion",
+     "kind": "chiama",
+     "cite": "app/Entities/Controllers/PageRevisionController.php:207",
+     "has": "REVISION_DELETE"
+    },
+    {
+     "from": "Activity log",
+     "to": "Activity",
+     "data": "the deletion record",
+     "kind": "scrive",
+     "cite": "app/Activity/Tools/ActivityLogger.php:39",
+     "has": "activity->save"
+    }
+   ]
+  },
+  {
    "name": "Book creation",
    "area": "funzioni principali",
    "types": [
@@ -6502,8 +7461,8 @@
      "to": "Book",
      "data": "the book",
      "kind": "scrive",
-     "cite": "app/Entities/Repos/BookRepo.php:33",
-     "has": "new Book()"
+     "cite": "app/Entities/Repos/BaseRepo.php:57",
+     "has": "entity->save"
     },
     {
      "from": "Content store",
@@ -6635,7 +7594,8 @@
     "Content store",
     "Shelf",
     "Activity log",
-    "Activity"
+    "Activity",
+    "Image"
    ],
    "entries": [
     {
@@ -6652,6 +7612,10 @@
     {
      "node": "Activity",
      "what": "the creation recorded"
+    },
+    {
+     "node": "Image",
+     "what": "its cover"
     }
    ],
    "arrows": [
@@ -6682,10 +7646,10 @@
     {
      "from": "Content store",
      "to": "Shelf",
-     "data": "the shelf with its books",
+     "data": "the shelf",
      "kind": "scrive",
-     "cite": "app/Entities/Repos/BookshelfRepo.php:28",
-     "has": "new Bookshelf()"
+     "cite": "app/Entities/Repos/BaseRepo.php:57",
+     "has": "entity->save"
     },
     {
      "from": "Content store",
@@ -6702,6 +7666,14 @@
      "kind": "scrive",
      "cite": "app/Activity/Tools/ActivityLogger.php:39",
      "has": "activity->save"
+    },
+    {
+     "from": "Content store",
+     "to": "Image",
+     "data": "the cover",
+     "kind": "scrive",
+     "cite": "app/Entities/Repos/BaseRepo.php:121",
+     "has": "imageRepo->saveNew"
     }
    ]
   },
@@ -6898,8 +7870,8 @@
      "to": "Page",
      "data": "the new book or chapter",
      "kind": "scrive",
-     "cite": "app/Entities/Repos/PageRepo.php:281",
-     "has": "function move"
+     "cite": "app/Entities/Tools/ParentChanger.php:27",
+     "has": "child->save"
     },
     {
      "from": "Content store",
@@ -7164,8 +8136,8 @@
      "to": "Content store",
      "data": "the book",
      "kind": "chiama",
-     "cite": "app/Entities/Controllers/BookController.php:261",
-     "has": "HierarchyTransformer $transformer"
+     "cite": "app/Entities/Controllers/BookController.php:270",
+     "has": "transformBookToShelf"
     },
     {
      "from": "Content store",
@@ -7497,16 +8469,16 @@
      "to": "Secure uploads folder",
      "data": "the image and its thumbnails, with secure local storage",
      "kind": "scrive",
-     "cite": "app/Uploads/ImageStorage.php:86",
-     "has": "local_secure_images"
+     "cite": "app/Uploads/ImageService.php:90",
+     "has": "disk->put"
     },
     {
      "from": "Upload storage",
      "to": "AWS S3",
      "data": "the image and its thumbnails, with S3 storage",
      "kind": "scrive",
-     "cite": "app/Config/filesystems.php:54",
-     "has": "'s3'"
+     "cite": "app/Uploads/ImageService.php:90",
+     "has": "disk->put"
     },
     {
      "from": "Upload storage",
@@ -7515,6 +8487,276 @@
      "kind": "scrive",
      "cite": "app/Uploads/ImageService.php:112",
      "has": "image->save"
+    }
+   ]
+  },
+  {
+   "name": "Image replacement",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Editor",
+    "Image manager",
+    "Image routes",
+    "Upload storage",
+    "Public uploads folder",
+    "Image",
+    "Secure uploads folder",
+    "AWS S3"
+   ],
+   "entries": [
+    {
+     "node": "Image manager",
+     "kind": "controllo dell'interfaccia",
+     "what": "Replace Image"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Public uploads folder",
+     "what": "the new file at the same address"
+    },
+    {
+     "node": "Image",
+     "what": "the record touched"
+    },
+    {
+     "node": "Secure uploads folder",
+     "what": "the new file at the same address"
+    },
+    {
+     "node": "AWS S3",
+     "what": "the new file at the same address"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Editor",
+     "to": "Image manager",
+     "data": "the new file of the same type",
+     "kind": "attiva",
+     "cite": "resources/views/pages/parts/image-manager-form.blade.php:55",
+     "has": "image_replace"
+    },
+    {
+     "from": "Image manager",
+     "to": "Image routes",
+     "data": "the new file",
+     "kind": "chiama",
+     "cite": "resources/views/pages/parts/image-manager-form.blade.php:2",
+     "has": "/file"
+    },
+    {
+     "from": "Image routes",
+     "to": "Upload storage",
+     "data": "the image and the new file",
+     "kind": "chiama",
+     "cite": "app/Uploads/Controllers/ImageController.php:83",
+     "has": "updateImageFile"
+    },
+    {
+     "from": "Upload storage",
+     "to": "Public uploads folder",
+     "data": "the file at its old path, with local storage",
+     "kind": "scrive",
+     "cite": "app/Uploads/ImageService.php:124",
+     "has": "disk->put"
+    },
+    {
+     "from": "Upload storage",
+     "to": "Image",
+     "data": "who changed it and when",
+     "kind": "scrive",
+     "cite": "app/Uploads/ImageRepo.php:189",
+     "has": "image->save"
+    },
+    {
+     "from": "Upload storage",
+     "to": "Secure uploads folder",
+     "data": "the file at its old path, with secure local storage",
+     "kind": "scrive",
+     "cite": "app/Uploads/ImageService.php:124",
+     "has": "disk->put"
+    },
+    {
+     "from": "Upload storage",
+     "to": "AWS S3",
+     "data": "the file at its old path, with S3 storage",
+     "kind": "scrive",
+     "cite": "app/Uploads/ImageService.php:124",
+     "has": "disk->put"
+    }
+   ]
+  },
+  {
+   "name": "Image deletion",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Editor",
+    "Image manager",
+    "Image routes",
+    "Upload storage",
+    "Public uploads folder",
+    "Image",
+    "Secure uploads folder",
+    "AWS S3"
+   ],
+   "entries": [
+    {
+     "node": "Image manager",
+     "kind": "controllo dell'interfaccia",
+     "what": "Delete, then the confirmation"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Public uploads folder",
+     "what": "no file and no thumbnails"
+    },
+    {
+     "node": "Image",
+     "what": "no record"
+    },
+    {
+     "node": "Secure uploads folder",
+     "what": "no file and no thumbnails"
+    },
+    {
+     "node": "AWS S3",
+     "what": "no file and no thumbnails"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Editor",
+     "to": "Image manager",
+     "data": "the image, after the list of the pages that use it",
+     "kind": "attiva",
+     "cite": "resources/views/pages/parts/image-manager-form.blade.php:89",
+     "has": "type=\"submit\""
+    },
+    {
+     "from": "Image manager",
+     "to": "Image routes",
+     "data": "the image",
+     "kind": "chiama",
+     "cite": "resources/views/pages/parts/image-manager-form.blade.php:88",
+     "has": "images/"
+    },
+    {
+     "from": "Image routes",
+     "to": "Upload storage",
+     "data": "the image",
+     "kind": "chiama",
+     "cite": "app/Uploads/Controllers/ImageController.php:132",
+     "has": "destroyImage"
+    },
+    {
+     "from": "Upload storage",
+     "to": "Public uploads folder",
+     "data": "the file and its thumbnails removed, with local storage",
+     "kind": "scrive",
+     "cite": "app/Uploads/ImageStorageDisk.php:120",
+     "has": "filesystem->delete"
+    },
+    {
+     "from": "Upload storage",
+     "to": "Image",
+     "data": "the record removed",
+     "kind": "scrive",
+     "cite": "app/Uploads/ImageService.php:160",
+     "has": "image->delete"
+    },
+    {
+     "from": "Upload storage",
+     "to": "Secure uploads folder",
+     "data": "the file and its thumbnails removed, with secure local storage",
+     "kind": "scrive",
+     "cite": "app/Uploads/ImageStorageDisk.php:120",
+     "has": "filesystem->delete"
+    },
+    {
+     "from": "Upload storage",
+     "to": "AWS S3",
+     "data": "the file and its thumbnails removed, with S3 storage",
+     "kind": "scrive",
+     "cite": "app/Uploads/ImageStorageDisk.php:120",
+     "has": "filesystem->delete"
+    }
+   ]
+  },
+  {
+   "name": "Secure image reading",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "tecnico"
+   ],
+   "nodes": [
+    "Browser",
+    "Image routes",
+    "Upload storage",
+    "Page",
+    "Secure uploads folder"
+   ],
+   "entries": [
+    {
+     "node": "Image routes",
+     "kind": "rotta",
+     "what": "GET /uploads/images/{path}"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Browser",
+     "what": "the image, only to who may see it"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Browser",
+     "to": "Image routes",
+     "data": "the address of an image in a page",
+     "kind": "chiama",
+     "cite": "routes/web.php:37",
+     "has": "/uploads/images/{path}"
+    },
+    {
+     "from": "Image routes",
+     "to": "Upload storage",
+     "data": "the path to check",
+     "kind": "chiama",
+     "cite": "app/Uploads/Controllers/ImageController.php:34",
+     "has": "pathAccessibleInLocalSecure"
+    },
+    {
+     "from": "Page",
+     "to": "Upload storage",
+     "data": "whether the person may see the item the image belongs to, with restricted images",
+     "kind": "legge",
+     "cite": "app/Uploads/ImageService.php:274",
+     "has": "checkUserHasAccessToRelationOfImageAtPath"
+    },
+    {
+     "from": "Secure uploads folder",
+     "to": "Upload storage",
+     "data": "the image file",
+     "kind": "legge",
+     "cite": "app/Uploads/ImageService.php:382",
+     "has": "disk->stream"
+    },
+    {
+     "from": "Upload storage",
+     "to": "Browser",
+     "data": "the image",
+     "kind": "trasferisce",
+     "cite": "app/Uploads/ImageService.php:386",
+     "has": "streamedInline"
     }
    ]
   },
@@ -7752,8 +8994,8 @@
      "to": "AWS S3",
      "data": "the file, with S3 storage",
      "kind": "scrive",
-     "cite": "app/Uploads/FileStorage.php:78",
-     "has": "'s3'"
+     "cite": "app/Uploads/FileStorage.php:63",
+     "has": "writeStream"
     },
     {
      "from": "Attachment routes",
@@ -7815,8 +9057,8 @@
      "to": "Attachment routes",
      "data": "its record",
      "kind": "legge",
-     "cite": "app/Uploads/Controllers/AttachmentController.php:214",
-     "has": "function get"
+     "cite": "app/Uploads/Controllers/AttachmentController.php:217",
+     "has": "findOrFail"
     },
     {
      "from": "Attachment routes",
@@ -7849,6 +9091,93 @@
      "kind": "trasferisce",
      "cite": "app/Uploads/Controllers/AttachmentController.php:238",
      "has": "streamedDirectly"
+    }
+   ]
+  },
+  {
+   "name": "Attachment deletion",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Editor",
+    "Editor toolbox",
+    "Attachment routes",
+    "Upload storage",
+    "Secure uploads folder",
+    "AWS S3",
+    "Attachment"
+   ],
+   "entries": [
+    {
+     "node": "Editor toolbox",
+     "kind": "controllo dell'interfaccia",
+     "what": "Delete of an attachment, then Confirm"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Secure uploads folder",
+     "what": "no file"
+    },
+    {
+     "node": "AWS S3",
+     "what": "no file"
+    },
+    {
+     "node": "Attachment",
+     "what": "no record"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Editor",
+     "to": "Editor toolbox",
+     "data": "the attachment and the confirmation",
+     "kind": "attiva",
+     "cite": "resources/views/attachments/manager-list.blade.php:35",
+     "has": "common.confirm"
+    },
+    {
+     "from": "Editor toolbox",
+     "to": "Attachment routes",
+     "data": "the attachment",
+     "kind": "chiama",
+     "cite": "resources/js/components/ajax-delete-row.ts:22",
+     "has": "$http.delete"
+    },
+    {
+     "from": "Attachment routes",
+     "to": "Upload storage",
+     "data": "the path of the file, unless the attachment is a link",
+     "kind": "chiama",
+     "cite": "app/Uploads/AttachmentService.php:158",
+     "has": "storage->delete"
+    },
+    {
+     "from": "Upload storage",
+     "to": "Secure uploads folder",
+     "data": "the file removed, with local storage",
+     "kind": "scrive",
+     "cite": "app/Uploads/FileStorage.php:40",
+     "has": "delete"
+    },
+    {
+     "from": "Upload storage",
+     "to": "AWS S3",
+     "data": "the file removed, with S3 storage",
+     "kind": "scrive",
+     "cite": "app/Uploads/FileStorage.php:40",
+     "has": "delete"
+    },
+    {
+     "from": "Attachment routes",
+     "to": "Attachment",
+     "data": "the record removed",
+     "kind": "scrive",
+     "cite": "app/Uploads/AttachmentService.php:149",
+     "has": "attachment->delete"
     }
    ]
   },
@@ -7927,6 +9256,112 @@
    ]
   },
   {
+   "name": "Comment update",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Reader",
+    "Page screen",
+    "Comment routes",
+    "Comment",
+    "Activity log",
+    "Activity"
+   ],
+   "entries": [
+    {
+     "node": "Page screen",
+     "kind": "controllo dell'interfaccia",
+     "what": "Edit, Archive or Delete of a comment"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Comment",
+     "what": "the comment changed, archived or removed"
+    },
+    {
+     "node": "Activity",
+     "what": "the change recorded"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Reader",
+     "to": "Page screen",
+     "data": "the comment to edit, archive or delete",
+     "kind": "attiva",
+     "cite": "resources/views/comments/comment.blade.php:49",
+     "has": "edit-button"
+    },
+    {
+     "from": "Page screen",
+     "to": "Comment routes",
+     "data": "the new text",
+     "kind": "chiama",
+     "cite": "resources/js/components/page-comment.ts:126",
+     "has": "$http.put"
+    },
+    {
+     "from": "Page screen",
+     "to": "Comment routes",
+     "data": "the archiving or its undoing",
+     "kind": "chiama",
+     "cite": "resources/js/components/page-comment.ts:163",
+     "has": "/comment/"
+    },
+    {
+     "from": "Page screen",
+     "to": "Comment routes",
+     "data": "the deletion",
+     "kind": "chiama",
+     "cite": "resources/js/components/page-comment.ts:143",
+     "has": "$http.delete"
+    },
+    {
+     "from": "Comment routes",
+     "to": "Comment",
+     "data": "the filtered new text",
+     "kind": "scrive",
+     "cite": "app/Activity/CommentRepo.php:88",
+     "has": "comment->save"
+    },
+    {
+     "from": "Comment routes",
+     "to": "Comment",
+     "data": "the archived state",
+     "kind": "scrive",
+     "cite": "app/Activity/CommentRepo.php:106",
+     "has": "comment->save"
+    },
+    {
+     "from": "Comment routes",
+     "to": "Comment",
+     "data": "the comment removed",
+     "kind": "scrive",
+     "cite": "app/Activity/CommentRepo.php:139",
+     "has": "comment->delete"
+    },
+    {
+     "from": "Comment routes",
+     "to": "Activity log",
+     "data": "the change",
+     "kind": "chiama",
+     "cite": "app/Activity/CommentRepo.php:90",
+     "has": "COMMENT_UPDATE"
+    },
+    {
+     "from": "Activity log",
+     "to": "Activity",
+     "data": "the change record",
+     "kind": "scrive",
+     "cite": "app/Activity/Tools/ActivityLogger.php:39",
+     "has": "activity->save"
+    }
+   ]
+  },
+  {
    "name": "Favourite change",
    "area": "funzioni principali",
    "types": [
@@ -7975,6 +9410,151 @@
      "kind": "scrive",
      "cite": "app/Activity/Controllers/FavouriteController.php:44",
      "has": "firstOrCreate"
+    }
+   ]
+  },
+  {
+   "name": "Favourite listing",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Reader",
+    "Page header",
+    "Favourite routes",
+    "Favourite",
+    "My Favourites screen"
+   ],
+   "entries": [
+    {
+     "node": "Page header",
+     "kind": "controllo dell'interfaccia",
+     "what": "My Favourites"
+    }
+   ],
+   "effects": [
+    {
+     "node": "My Favourites screen",
+     "what": "the favourites shown"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Reader",
+     "to": "Page header",
+     "data": "the request of the list",
+     "kind": "attiva",
+     "cite": "resources/views/layouts/parts/header-user-menu.blade.php:11",
+     "has": "/favourites"
+    },
+    {
+     "from": "Page header",
+     "to": "Favourite routes",
+     "data": "the request of the list",
+     "kind": "chiama",
+     "cite": "resources/views/layouts/parts/header-user-menu.blade.php:11",
+     "has": "/favourites"
+    },
+    {
+     "from": "Favourite",
+     "to": "Favourite routes",
+     "data": "the visible items the person marked",
+     "kind": "legge",
+     "cite": "app/Entities/Queries/QueryTopFavourites.php:28",
+     "has": "Favourite::query()"
+    },
+    {
+     "from": "Favourite routes",
+     "to": "My Favourites screen",
+     "data": "the items",
+     "kind": "trasferisce",
+     "cite": "app/Activity/Controllers/FavouriteController.php:30",
+     "has": "detailed-listing-with-more"
+    }
+   ]
+  },
+  {
+   "name": "User profile reading",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Reader",
+    "Page header",
+    "My account routes",
+    "User",
+    "Activity",
+    "Page",
+    "User profile screen"
+   ],
+   "entries": [
+    {
+     "node": "Page header",
+     "kind": "controllo dell'interfaccia",
+     "what": "View Profile"
+    },
+    {
+     "node": "My account routes",
+     "kind": "rotta",
+     "what": "GET /user/{slug}"
+    }
+   ],
+   "effects": [
+    {
+     "node": "User profile screen",
+     "what": "the activity and content of a user shown"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Reader",
+     "to": "Page header",
+     "data": "the profile",
+     "kind": "attiva",
+     "cite": "resources/views/layouts/parts/header-user-menu.blade.php:20",
+     "has": "getProfileUrl"
+    },
+    {
+     "from": "Page header",
+     "to": "My account routes",
+     "data": "the user's address",
+     "kind": "chiama",
+     "cite": "resources/views/layouts/parts/header-user-menu.blade.php:20",
+     "has": "getProfileUrl"
+    },
+    {
+     "from": "User",
+     "to": "My account routes",
+     "data": "the user of the address",
+     "kind": "legge",
+     "cite": "app/Users/Controllers/UserProfileController.php:27",
+     "has": "getBySlug"
+    },
+    {
+     "from": "Activity",
+     "to": "My account routes",
+     "data": "the user's latest activities",
+     "kind": "legge",
+     "cite": "app/Activity/ActivityQueries.php:90",
+     "has": "Activity::query()"
+    },
+    {
+     "from": "Page",
+     "to": "My account routes",
+     "data": "how many pages the user created",
+     "kind": "legge",
+     "cite": "app/Users/Queries/UserContentCounts.php:27",
+     "has": "queries->pages"
+    },
+    {
+     "from": "My account routes",
+     "to": "User profile screen",
+     "data": "the profile",
+     "kind": "trasferisce",
+     "cite": "app/Users/Controllers/UserProfileController.php:35",
+     "has": "users.profile"
     }
    ]
   },
@@ -8043,7 +9623,9 @@
     "Export and import tools",
     "Page rendering",
     "PDF fonts folder",
-    "Temporary files"
+    "Temporary files",
+    "Configured PDF command",
+    "wkhtmltopdf"
    ],
    "entries": [
     {
@@ -8112,8 +9694,32 @@
      "to": "Page screen",
      "data": "the PDF file",
      "kind": "trasferisce",
-     "cite": "app/Exports/Controllers/PageExportController.php:31",
-     "has": "function pdf"
+     "cite": "app/Exports/Controllers/PageExportController.php:37",
+     "has": "directly($pdfContent"
+    },
+    {
+     "from": "Export and import tools",
+     "to": "Configured PDF command",
+     "data": "the HTML, where a command is configured",
+     "kind": "attiva",
+     "cite": "app/Exports/PdfGenerator.php:157",
+     "has": "process->run"
+    },
+    {
+     "from": "Temporary files",
+     "to": "Export and import tools",
+     "data": "the PDF the command made",
+     "kind": "legge",
+     "cite": "app/Exports/PdfGenerator.php:168",
+     "has": "file_get_contents($outputPdf)"
+    },
+    {
+     "from": "Export and import tools",
+     "to": "wkhtmltopdf",
+     "data": "the HTML, where wkhtmltopdf is set and server fetching is allowed",
+     "kind": "attiva",
+     "cite": "app/Exports/PdfGenerator.php:184",
+     "has": "getOutputFromHtml"
     }
    ]
   },
@@ -8181,8 +9787,8 @@
      "to": "Page screen",
      "data": "the file",
      "kind": "trasferisce",
-     "cite": "app/Exports/Controllers/PageExportController.php:46",
-     "has": "function html"
+     "cite": "app/Exports/Controllers/PageExportController.php:52",
+     "has": "directly($containedHtml"
     }
    ]
   },
@@ -8246,16 +9852,16 @@
      "to": "Temporary files",
      "data": "the ZIP with data, images and attachments",
      "kind": "scrive",
-     "cite": "app/Exports/ZipExports/ZipExportBuilder.php:77",
-     "has": "tempnam"
+     "cite": "app/Exports/ZipExports/ZipExportBuilder.php:84",
+     "has": "addFromString"
     },
     {
      "from": "Export routes",
      "to": "Page screen",
      "data": "the ZIP file",
      "kind": "trasferisce",
-     "cite": "app/Exports/Controllers/PageExportController.php:85",
-     "has": "function zip"
+     "cite": "app/Exports/Controllers/PageExportController.php:90",
+     "has": "streamedFileDirectly"
     }
    ]
   },
@@ -8277,7 +9883,8 @@
     "Attachment",
     "Image",
     "Activity log",
-    "Activity"
+    "Activity",
+    "Upload storage"
    ],
    "entries": [
     {
@@ -8382,8 +9989,8 @@
      "to": "Book",
      "data": "the imported content",
      "kind": "scrive",
-     "cite": "app/Entities/Repos/BookRepo.php:33",
-     "has": "new Book()"
+     "cite": "app/Entities/Repos/BaseRepo.php:57",
+     "has": "entity->save"
     },
     {
      "from": "Export and import tools",
@@ -8416,6 +10023,22 @@
      "kind": "scrive",
      "cite": "app/Activity/Tools/ActivityLogger.php:39",
      "has": "activity->save"
+    },
+    {
+     "from": "Export and import tools",
+     "to": "Pending import",
+     "data": "the entry removed after the run",
+     "kind": "scrive",
+     "cite": "app/Exports/ImportRepo.php:148",
+     "has": "import->delete"
+    },
+    {
+     "from": "Export and import tools",
+     "to": "Upload storage",
+     "data": "the stored files to remove when the import fails and its data is rolled back",
+     "kind": "chiama",
+     "cite": "app/Exports/ZipExports/ZipImportRunner.php:106",
+     "has": "destroyFileAtPath"
     }
    ]
   },
@@ -8467,8 +10090,8 @@
      "to": "Template routes",
      "data": "the template page's content",
      "kind": "legge",
-     "cite": "app/Entities/Controllers/PageTemplateController.php:54",
-     "has": "function get"
+     "cite": "app/Entities/Controllers/PageTemplateController.php:56",
+     "has": "findVisibleByIdOrFail"
     },
     {
      "from": "Editor toolbox",
@@ -9110,8 +10733,68 @@
      "to": "API client",
      "data": "the results",
      "kind": "trasferisce",
-     "cite": "app/Search/SearchApiController.php:50",
-     "has": "JsonResponse"
+     "cite": "app/Search/SearchApiController.php:57",
+     "has": "resultsResponse"
+    }
+   ]
+  },
+  {
+   "name": "Page export through the API",
+   "area": "integrazioni esterne",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "API client",
+    "API access check",
+    "Export and import endpoints",
+    "Export and import tools"
+   ],
+   "entries": [
+    {
+     "node": "API access check",
+     "kind": "rotta",
+     "what": "GET /api/pages/{id}/export/pdf"
+    }
+   ],
+   "effects": [
+    {
+     "node": "API client",
+     "what": "the exported file"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "API client",
+     "to": "API access check",
+     "data": "the token and the page",
+     "kind": "chiama",
+     "cite": "app/Api/ApiTokenGuard.php:81",
+     "has": "Authorization"
+    },
+    {
+     "from": "API access check",
+     "to": "Export and import endpoints",
+     "data": "the request of the token's user",
+     "kind": "attiva",
+     "cite": "app/Http/Middleware/ApiAuthenticate.php:22",
+     "has": "$next($request)"
+    },
+    {
+     "from": "Export and import endpoints",
+     "to": "Export and import tools",
+     "data": "the page",
+     "kind": "chiama",
+     "cite": "app/Exports/Controllers/PageExportApiController.php:29",
+     "has": "pageToPdf"
+    },
+    {
+     "from": "Export and import endpoints",
+     "to": "API client",
+     "data": "the PDF file",
+     "kind": "trasferisce",
+     "cite": "app/Exports/Controllers/PageExportApiController.php:31",
+     "has": "directly($pdfContent"
     }
    ]
   },
@@ -9164,8 +10847,8 @@
      "to": "Export and import tools",
      "data": "the import to run",
      "kind": "chiama",
-     "cite": "app/Exports/Controllers/ImportApiController.php:85",
-     "has": "function run"
+     "cite": "app/Exports/Controllers/ImportApiController.php:99",
+     "has": "runImport"
     },
     {
      "from": "Export and import tools",
@@ -9180,8 +10863,8 @@
      "to": "Book",
      "data": "the imported content",
      "kind": "scrive",
-     "cite": "app/Entities/Repos/BookRepo.php:33",
-     "has": "new Book()"
+     "cite": "app/Entities/Repos/BaseRepo.php:57",
+     "has": "entity->save"
     }
    ]
   },
@@ -9248,7 +10931,8 @@
     "Webhook",
     "Job queue",
     "Webhook calls",
-    "Webhook receiver"
+    "Webhook receiver",
+    "Application log file"
    ],
    "entries": [
     {
@@ -9265,6 +10949,10 @@
     {
      "node": "Webhook",
      "what": "the result of the call"
+    },
+    {
+     "node": "Application log file",
+     "what": "a failed call logged; it is not tried again"
     }
    ],
    "arrows": [
@@ -9307,6 +10995,14 @@
      "kind": "scrive",
      "cite": "app/Activity/DispatchWebhookJob.php:82",
      "has": "webhook->save"
+    },
+    {
+     "from": "Webhook calls",
+     "to": "Application log file",
+     "data": "the failed call, by status or by error",
+     "kind": "scrive",
+     "cite": "app/Activity/DispatchWebhookJob.php:69",
+     "has": "Log::error"
     }
    ]
   },
@@ -9418,7 +11114,8 @@
     "Watch",
     "User",
     "Job queue",
-    "SMTP server"
+    "SMTP server",
+    "Application log file"
    ],
    "entries": [
     {
@@ -9431,6 +11128,10 @@
     {
      "node": "SMTP server",
      "what": "the e-mails sent"
+    },
+    {
+     "node": "Application log file",
+     "what": "a failed message logged"
     }
    ],
    "arrows": [
@@ -9473,6 +11174,14 @@
      "kind": "trasferisce",
      "cite": "app/Config/mail.php:34",
      "has": "'smtp'"
+    },
+    {
+     "from": "Notification e-mails",
+     "to": "Application log file",
+     "data": "the message that could not be sent",
+     "kind": "scrive",
+     "cite": "app/Activity/Notifications/Handlers/BaseNotificationHandler.php:45",
+     "has": "Log::error"
     }
    ]
   },
@@ -9820,8 +11529,8 @@
      "to": "Role",
      "data": "the user's roles",
      "kind": "scrive",
-     "cite": "app/Users/UserRepo.php:308",
-     "has": "setUserRoles"
+     "cite": "app/Users/UserRepo.php:316",
+     "has": "roles()->sync"
     },
     {
      "from": "User routes",
@@ -9843,6 +11552,93 @@
      "from": "Activity log",
      "to": "Activity",
      "data": "the change record",
+     "kind": "scrive",
+     "cite": "app/Activity/Tools/ActivityLogger.php:39",
+     "has": "activity->save"
+    }
+   ]
+  },
+  {
+   "name": "User deletion",
+   "area": "amministrazione",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Administrator",
+    "Users screens",
+    "User routes",
+    "User",
+    "Page",
+    "Activity log",
+    "Activity"
+   ],
+   "entries": [
+    {
+     "node": "Users screens",
+     "kind": "controllo dell'interfaccia",
+     "what": "Delete User, then Confirm"
+    }
+   ],
+   "effects": [
+    {
+     "node": "User",
+     "what": "no account"
+    },
+    {
+     "node": "Page",
+     "what": "the content given to the new owner, or left without one"
+    },
+    {
+     "node": "Activity",
+     "what": "the deletion recorded"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Administrator",
+     "to": "Users screens",
+     "data": "the user and the new owner of the content",
+     "kind": "attiva",
+     "cite": "resources/views/users/delete.blade.php:35",
+     "has": "common.confirm"
+    },
+    {
+     "from": "Users screens",
+     "to": "User routes",
+     "data": "the user and the new owner of the content",
+     "kind": "chiama",
+     "cite": "resources/views/users/delete.blade.php:8",
+     "has": "/settings/users/"
+    },
+    {
+     "from": "User routes",
+     "to": "User",
+     "data": "the account removed with its tokens, favourites, watches and connections",
+     "kind": "scrive",
+     "cite": "app/Users/UserRepo.php:193",
+     "has": "user->delete"
+    },
+    {
+     "from": "User routes",
+     "to": "Page",
+     "data": "the new owner of the content",
+     "kind": "scrive",
+     "cite": "app/Users/UserRepo.php:270",
+     "has": "owned_by"
+    },
+    {
+     "from": "User routes",
+     "to": "Activity log",
+     "data": "the deletion",
+     "kind": "chiama",
+     "cite": "app/Users/UserRepo.php:208",
+     "has": "USER_DELETE"
+    },
+    {
+     "from": "Activity log",
+     "to": "Activity",
+     "data": "the deletion record",
      "kind": "scrive",
      "cite": "app/Activity/Tools/ActivityLogger.php:39",
      "has": "activity->save"
@@ -10046,6 +11842,112 @@
      "kind": "scrive",
      "cite": "app/Activity/Tools/ActivityLogger.php:39",
      "has": "activity->save"
+    }
+   ]
+  },
+  {
+   "name": "Shelf permission copy to its books",
+   "area": "amministrazione",
+   "types": [
+    "funzionale",
+    "operativo"
+   ],
+   "nodes": [
+    "Editor",
+    "Permissions screens",
+    "Content permission routes",
+    "Administrator",
+    "Content commands",
+    "Content permission",
+    "Permission engine",
+    "Joint permission"
+   ],
+   "entries": [
+    {
+     "node": "Permissions screens",
+     "kind": "controllo dell'interfaccia",
+     "what": "Copy Permissions"
+    },
+    {
+     "node": "Content commands",
+     "kind": "comando",
+     "what": "bookstack:copy-shelf-permissions"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Content permission",
+     "what": "each book has the shelf's permissions"
+    },
+    {
+     "node": "Joint permission",
+     "what": "the visibility computed"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Editor",
+     "to": "Permissions screens",
+     "data": "the shelf",
+     "kind": "attiva",
+     "cite": "resources/views/shelves/permissions.blade.php:28",
+     "has": "shelves_copy_permissions"
+    },
+    {
+     "from": "Permissions screens",
+     "to": "Content permission routes",
+     "data": "the shelf",
+     "kind": "chiama",
+     "cite": "resources/views/shelves/permissions.blade.php:26",
+     "has": "/copy-permissions"
+    },
+    {
+     "from": "Administrator",
+     "to": "Content commands",
+     "data": "one shelf, or all",
+     "kind": "attiva",
+     "cite": "app/Console/Commands/CopyShelfPermissionsCommand.php:16",
+     "has": "bookstack:copy-shelf-permissions"
+    },
+    {
+     "from": "Content commands",
+     "to": "Content permission routes",
+     "data": "each shelf, by the same updater",
+     "kind": "chiama",
+     "cite": "app/Console/Commands/CopyShelfPermissionsCommand.php:68",
+     "has": "updateBookPermissionsFromShelf"
+    },
+    {
+     "from": "Content permission",
+     "to": "Content permission routes",
+     "data": "the shelf's permissions",
+     "kind": "legge",
+     "cite": "app/Entities/Tools/PermissionsUpdater.php:146",
+     "has": "shelf->permissions()->get"
+    },
+    {
+     "from": "Content permission routes",
+     "to": "Content permission",
+     "data": "the same permissions on each book",
+     "kind": "scrive",
+     "cite": "app/Entities/Tools/PermissionsUpdater.php:156",
+     "has": "createMany"
+    },
+    {
+     "from": "Content permission routes",
+     "to": "Permission engine",
+     "data": "each book to compute",
+     "kind": "chiama",
+     "cite": "app/Entities/Tools/PermissionsUpdater.php:157",
+     "has": "rebuildPermissions"
+    },
+    {
+     "from": "Permission engine",
+     "to": "Joint permission",
+     "data": "its visibility for each role",
+     "kind": "scrive",
+     "cite": "app/Permissions/JointPermissionBuilder.php:233",
+     "has": "joint_permissions"
     }
    ]
   },
@@ -10484,6 +12386,70 @@
    ]
   },
   {
+   "name": "Automatic clearing of the recycle bin",
+   "area": "esercizio",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Content store",
+    "Recycle bin",
+    "Deletion",
+    "Page"
+   ],
+   "entries": [
+    {
+     "node": "Content store",
+     "kind": "cambio di un dato",
+     "what": "a page, chapter, book or shelf deleted"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Deletion",
+     "what": "no entry older than RECYCLE_BIN_LIFETIME days"
+    },
+    {
+     "node": "Page",
+     "what": "the old deleted content destroyed"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Content store",
+     "to": "Recycle bin",
+     "data": "the old entries to clear",
+     "kind": "chiama",
+     "cite": "app/Entities/Repos/PageRepo.php:229",
+     "has": "autoClearOld"
+    },
+    {
+     "from": "Deletion",
+     "to": "Recycle bin",
+     "data": "the entries older than the configured days",
+     "kind": "legge",
+     "cite": "app/Entities/Tools/TrashCan.php:328",
+     "has": "Deletion::query()"
+    },
+    {
+     "from": "Recycle bin",
+     "to": "Page",
+     "data": "the content destroyed",
+     "kind": "scrive",
+     "cite": "app/Entities/Tools/TrashCan.php:228",
+     "has": "forceDelete"
+    },
+    {
+     "from": "Recycle bin",
+     "to": "Deletion",
+     "data": "the entry removed",
+     "kind": "scrive",
+     "cite": "app/Entities/Tools/TrashCan.php:280",
+     "has": "deletion->delete"
+    }
+   ]
+  },
+  {
    "name": "Unused image cleanup",
    "area": "esercizio",
    "types": [
@@ -10590,6 +12556,162 @@
      "kind": "scrive",
      "cite": "app/Uploads/ImageService.php:210",
      "has": "this->destroy"
+    }
+   ]
+  },
+  {
+   "name": "Clearing of activity, revisions and views",
+   "area": "esercizio",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Administrator",
+    "Content commands",
+    "Activity",
+    "Page revision",
+    "Page draft",
+    "View"
+   ],
+   "entries": [
+    {
+     "node": "Content commands",
+     "kind": "comando",
+     "what": "bookstack:clear-activity, clear-revisions or clear-views"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Activity",
+     "what": "no recorded activity, with clear-activity"
+    },
+    {
+     "node": "Page revision",
+     "what": "no revisions, with clear-revisions"
+    },
+    {
+     "node": "Page draft",
+     "what": "no drafts either, with its option all"
+    },
+    {
+     "node": "View",
+     "what": "no views, with clear-views"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Administrator",
+     "to": "Content commands",
+     "data": "the command",
+     "kind": "attiva",
+     "cite": "app/Console/Commands/ClearRevisionsCommand.php:16",
+     "has": "bookstack:clear-revisions"
+    },
+    {
+     "from": "Content commands",
+     "to": "Activity",
+     "data": "all the records removed",
+     "kind": "scrive",
+     "cite": "app/Console/Commands/ClearActivityCommand.php:29",
+     "has": "truncate"
+    },
+    {
+     "from": "Content commands",
+     "to": "Page revision",
+     "data": "all the revisions removed",
+     "kind": "scrive",
+     "cite": "app/Console/Commands/ClearRevisionsCommand.php:32",
+     "has": "PageRevision::query()->delete"
+    },
+    {
+     "from": "Content commands",
+     "to": "Page draft",
+     "data": "all the drafts removed, with the option all",
+     "kind": "scrive",
+     "cite": "app/Console/Commands/ClearRevisionsCommand.php:34",
+     "has": "PageUpdateDraft::query()->delete"
+    },
+    {
+     "from": "Content commands",
+     "to": "View",
+     "data": "all the counts removed",
+     "kind": "scrive",
+     "cite": "app/Console/Commands/ClearViewsCommand.php:29",
+     "has": "truncate"
+    }
+   ]
+  },
+  {
+   "name": "Sort rule assignment by command",
+   "area": "esercizio",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Administrator",
+    "Content commands",
+    "Sort rule",
+    "Book",
+    "Book sort routes",
+    "Page"
+   ],
+   "entries": [
+    {
+     "node": "Content commands",
+     "kind": "comando",
+     "what": "bookstack:assign-sort-rule"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Book",
+     "what": "the rule given to the chosen books"
+    },
+    {
+     "node": "Page",
+     "what": "the content sorted"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Administrator",
+     "to": "Content commands",
+     "data": "the rule and the books to give it to",
+     "kind": "attiva",
+     "cite": "app/Console/Commands/AssignSortRuleCommand.php:17",
+     "has": "bookstack:assign-sort-rule"
+    },
+    {
+     "from": "Sort rule",
+     "to": "Content commands",
+     "data": "the rule",
+     "kind": "legge",
+     "cite": "app/Console/Commands/AssignSortRuleCommand.php:40",
+     "has": "SortRule::query()"
+    },
+    {
+     "from": "Content commands",
+     "to": "Book",
+     "data": "the rule",
+     "kind": "scrive",
+     "cite": "app/Console/Commands/AssignSortRuleCommand.php:76",
+     "has": "book->save"
+    },
+    {
+     "from": "Content commands",
+     "to": "Book sort routes",
+     "data": "each book to sort, by the same sorter",
+     "kind": "chiama",
+     "cite": "app/Console/Commands/AssignSortRuleCommand.php:77",
+     "has": "runBookAutoSort"
+    },
+    {
+     "from": "Book sort routes",
+     "to": "Page",
+     "data": "the new order",
+     "kind": "scrive",
+     "cite": "app/Sorting/BookSorter.php:74",
+     "has": "page->save"
     }
    ]
   },
@@ -10777,6 +12899,161 @@
    ]
   },
   {
+   "name": "User deletion by command",
+   "area": "esercizio",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Administrator",
+    "User commands",
+    "User"
+   ],
+   "entries": [
+    {
+     "node": "User commands",
+     "kind": "comando",
+     "what": "bookstack:delete-users"
+    }
+   ],
+   "effects": [
+    {
+     "node": "User",
+     "what": "only administrators and system users left"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Administrator",
+     "to": "User commands",
+     "data": "the command and its confirmation",
+     "kind": "attiva",
+     "cite": "app/Console/Commands/DeleteUsersCommand.php:16",
+     "has": "bookstack:delete-users"
+    },
+    {
+     "from": "User",
+     "to": "User commands",
+     "data": "the users that are not system users",
+     "kind": "legge",
+     "cite": "app/Console/Commands/DeleteUsersCommand.php:39",
+     "has": "User::query()"
+    },
+    {
+     "from": "User commands",
+     "to": "User",
+     "data": "every account that is not an administrator removed",
+     "kind": "scrive",
+     "cite": "app/Console/Commands/DeleteUsersCommand.php:46",
+     "has": "userRepo->destroy"
+    }
+   ]
+  },
+  {
+   "name": "Multi-factor reset by command",
+   "area": "esercizio",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Administrator",
+    "User commands",
+    "Multi-factor value"
+   ],
+   "entries": [
+    {
+     "node": "User commands",
+     "kind": "comando",
+     "what": "bookstack:reset-mfa"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Multi-factor value",
+     "what": "no method left for the user"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Administrator",
+     "to": "User commands",
+     "data": "the user's id or e-mail",
+     "kind": "attiva",
+     "cite": "app/Console/Commands/ResetMfaCommand.php:17",
+     "has": "bookstack:reset-mfa"
+    },
+    {
+     "from": "User commands",
+     "to": "Multi-factor value",
+     "data": "the user's methods removed",
+     "kind": "scrive",
+     "cite": "app/Console/Commands/ResetMfaCommand.php:48",
+     "has": "mfaValues()->delete"
+    }
+   ]
+  },
+  {
+   "name": "Avatar refresh by command",
+   "area": "esercizio",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Administrator",
+    "User commands",
+    "User avatars",
+    "Gravatar",
+    "User"
+   ],
+   "entries": [
+    {
+     "node": "User commands",
+     "kind": "comando",
+     "what": "bookstack:refresh-avatar"
+    }
+   ],
+   "effects": [
+    {
+     "node": "User",
+     "what": "a new avatar"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Administrator",
+     "to": "User commands",
+     "data": "the users to refresh",
+     "kind": "attiva",
+     "cite": "app/Console/Commands/RefreshAvatarCommand.php:19",
+     "has": "bookstack:refresh-avatar"
+    },
+    {
+     "from": "User commands",
+     "to": "User avatars",
+     "data": "each user",
+     "kind": "chiama",
+     "cite": "app/Console/Commands/RefreshAvatarCommand.php:110",
+     "has": "fetchAndAssignToUser"
+    },
+    {
+     "from": "User avatars",
+     "to": "Gravatar",
+     "data": "the hash of the e-mail",
+     "kind": "chiama",
+     "cite": "app/Uploads/UserAvatars.php:147",
+     "has": "sendRequest"
+    },
+    {
+     "from": "User avatars",
+     "to": "User",
+     "data": "the avatar of the account",
+     "kind": "scrive",
+     "cite": "app/Uploads/UserAvatars.php:36",
+     "has": "user->save"
+    }
+   ]
+  },
+  {
    "name": "Address replacement",
    "area": "esercizio",
    "types": [
@@ -10957,8 +13234,8 @@
      "to": "Temporary files",
      "data": "the ZIP file",
      "kind": "scrive",
-     "cite": "app/Console/Commands/InstallModuleCommand.php:244",
-     "has": "tempnam"
+     "cite": "app/Console/Commands/InstallModuleCommand.php:251",
+     "has": "fwrite"
     },
     {
      "from": "Module install command",
@@ -11108,6 +13385,14 @@
      "kind": "scrive",
      "cite": "app/Config/cache.php:41",
      "has": "'database'"
+    },
+    {
+     "from": "Cache and session files",
+     "to": "Page rendering",
+     "data": "the kept HTML, by default",
+     "kind": "legge",
+     "cite": "app/Entities/Tools/PageContent.php:338",
+     "has": "cache()->get"
     }
    ]
   },
@@ -11119,7 +13404,7 @@
    ],
    "nodes": [
     "Notification e-mails",
-    "Webhook calls",
+    "Activity log",
     "Job queue",
     "Queued job",
     "Redis"
@@ -11131,7 +13416,7 @@
      "what": "an e-mail to send"
     },
     {
-     "node": "Webhook calls",
+     "node": "Activity log",
      "kind": "messaggio",
      "what": "a webhook to call"
     }
@@ -11156,7 +13441,7 @@
      "has": "ShouldQueue"
     },
     {
-     "from": "Webhook calls",
+     "from": "Activity log",
      "to": "Job queue",
      "data": "a call to make",
      "kind": "scrive",
@@ -11223,8 +13508,8 @@
      "to": "Error screens",
      "data": "the error as a page",
      "kind": "trasferisce",
-     "cite": "app/Exceptions/Handler.php:70",
-     "has": "function render"
+     "cite": "app/Exceptions/Handler.php:87",
+     "has": "parent::render"
     }
    ]
   },
@@ -11237,7 +13522,8 @@
    "nodes": [
     "Status and meta routes",
     "Database",
-    "Cache and session files"
+    "Cache and session files",
+    "Session"
    ],
    "entries": [
     {
@@ -11268,6 +13554,14 @@
      "kind": "scrive",
      "cite": "app/Settings/StatusController.php:25",
      "has": "Cache::add"
+    },
+    {
+     "from": "Status and meta routes",
+     "to": "Session",
+     "data": "a value written and read back",
+     "kind": "scrive",
+     "cite": "app/Settings/StatusController.php:31",
+     "has": "Session::put"
     }
    ]
   },
@@ -11389,8 +13683,8 @@
      "to": "Search term",
      "data": "the words of the content",
      "kind": "stessa informazione",
-     "cite": "app/Search/SearchIndex.php:37",
-     "has": "deleteEntityTerms"
+     "cite": "app/Search/SearchIndex.php:114",
+     "has": "insert"
     },
     {
      "from": "Page",
@@ -11445,16 +13739,16 @@
      "to": "Joint permission",
      "data": "the rights on one item",
      "kind": "stessa informazione",
-     "cite": "app/Permissions/JointPermissionBuilder.php:54",
-     "has": "rebuildForEntity"
+     "cite": "app/Permissions/JointPermissionBuilder.php:82",
+     "has": "buildJointPermissionsForEntities"
     },
     {
      "from": "Role",
      "to": "Joint permission",
      "data": "the rights of one role",
      "kind": "stessa informazione",
-     "cite": "app/Permissions/JointPermissionBuilder.php:88",
-     "has": "rebuildForRole"
+     "cite": "app/Permissions/JointPermissionBuilder.php:96",
+     "has": "buildJointPermissionsForBooks"
     }
    ]
   },
@@ -11469,7 +13763,9 @@
     "Development containers",
     "Database",
     "Front-end build",
-    "Application server"
+    "Application server",
+    "Docker Hub",
+    "getcomposer.org"
    ],
    "entries": [
     {
@@ -11500,6 +13796,22 @@
      "kind": "attiva",
      "cite": "dev/docs/development.md:86",
      "has": "docker-compose up"
+    },
+    {
+     "from": "Docker Hub",
+     "to": "Development containers",
+     "data": "the images of MySQL, Node, MailHog and PHP",
+     "kind": "legge",
+     "cite": "docker-compose.yml:9",
+     "has": "mysql:8.4"
+    },
+    {
+     "from": "getcomposer.org",
+     "to": "Development containers",
+     "data": "Composer's installer, at the build of the image",
+     "kind": "legge",
+     "cite": "dev/docker/Dockerfile:28",
+     "has": "getcomposer.org"
     },
     {
      "from": "Development containers",
@@ -11571,6 +13883,65 @@
    ]
   },
   {
+   "name": "Rebuild and page reload in development",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Developer",
+    "Front-end build",
+    "Website"
+   ],
+   "entries": [
+    {
+     "node": "Front-end build",
+     "kind": "comando",
+     "what": "npm run dev"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Website",
+     "what": "the changed style replaced, or the page reloaded"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Front-end build",
+     "data": "the watch command",
+     "kind": "attiva",
+     "cite": "package.json:12",
+     "has": "build:*:watch"
+    },
+    {
+     "from": "Front-end build",
+     "to": "Website",
+     "data": "the bundles built again at every change, with the reload code in them",
+     "kind": "scrive",
+     "cite": "dev/build/esbuild.mjs:69",
+     "has": "ctx.watch"
+    },
+    {
+     "from": "Website",
+     "to": "Front-end build",
+     "data": "the subscription to the changes, from the open page",
+     "kind": "chiama",
+     "cite": "dev/build/livereload.js:9",
+     "has": "EventSource"
+    },
+    {
+     "from": "Front-end build",
+     "to": "Website",
+     "data": "the changed files",
+     "kind": "trasferisce",
+     "cite": "dev/build/livereload.js:10",
+     "has": "e.data"
+    }
+   ]
+  },
+  {
    "name": "Server tests on push",
    "area": "esercizio",
    "types": [
@@ -11583,7 +13954,12 @@
     "Sample data seeders",
     "Test suites",
     "Migration tests workflow",
-    "Database"
+    "Database",
+    "Docker Hub",
+    "code.forgejo.org",
+    "GitHub",
+    "MariaDB",
+    "Code checks workflows"
    ],
    "entries": [
     {
@@ -11600,6 +13976,10 @@
     {
      "node": "Database",
      "what": "the migrations proved"
+    },
+    {
+     "node": "Code checks workflows",
+     "what": "the findings of PHP_CodeSniffer and PHPStan"
     }
    ],
    "arrows": [
@@ -11618,6 +13998,30 @@
      "kind": "attiva",
      "cite": ".forgejo/workflows/test-php.yml:5",
      "has": "push:"
+    },
+    {
+     "from": "Docker Hub",
+     "to": "PHP tests workflow",
+     "data": "the job's image",
+     "kind": "legge",
+     "cite": ".forgejo/workflows/test-php.yml:19",
+     "has": "docker.io"
+    },
+    {
+     "from": "code.forgejo.org",
+     "to": "PHP tests workflow",
+     "data": "the checkout and cache actions",
+     "kind": "legge",
+     "cite": ".forgejo/workflows/test-php.yml:27",
+     "has": "code.forgejo.org"
+    },
+    {
+     "from": "GitHub",
+     "to": "PHP tests workflow",
+     "data": "the PHP set-up action",
+     "kind": "legge",
+     "cite": ".forgejo/workflows/test-php.yml:45",
+     "has": "github.com"
     },
     {
      "from": "PHP tests workflow",
@@ -11658,6 +14062,46 @@
      "kind": "scrive",
      "cite": ".forgejo/workflows/test-migrations.yml:75",
      "has": "migrate:rollback"
+    },
+    {
+     "from": "PHP tests workflow",
+     "to": "Database",
+     "data": "the migrations",
+     "kind": "scrive",
+     "cite": ".forgejo/workflows/test-php.yml:82",
+     "has": "artisan migrate"
+    },
+    {
+     "from": "Migration tests workflow",
+     "to": "MariaDB",
+     "data": "the statements of the migrations",
+     "kind": "chiama",
+     "cite": ".forgejo/workflows/test-migrations.yml:69",
+     "has": "artisan migrate"
+    },
+    {
+     "from": "Codeberg",
+     "to": "Code checks workflows",
+     "data": "the push or pull request that touches PHP files",
+     "kind": "attiva",
+     "cite": ".forgejo/workflows/analyse-php.yml:5",
+     "has": "push:"
+    },
+    {
+     "from": "Code checks workflows",
+     "to": "Code checks workflows",
+     "data": "the PHP code into style findings",
+     "kind": "trasforma",
+     "cite": ".forgejo/workflows/lint-php.yml:28",
+     "has": "composer lint"
+    },
+    {
+     "from": "Code checks workflows",
+     "to": "Code checks workflows",
+     "data": "the PHP code into static analysis findings",
+     "kind": "trasforma",
+     "cite": ".forgejo/workflows/analyse-php.yml:45",
+     "has": "composer check-static"
     }
    ]
   },
@@ -11673,7 +14117,8 @@
     "JavaScript tests workflow",
     "Test suites",
     "Code checks workflows",
-    "Front-end build"
+    "Front-end build",
+    "code.forgejo.org"
    ],
    "entries": [
     {
@@ -11708,6 +14153,14 @@
      "kind": "attiva",
      "cite": ".forgejo/workflows/test-js.yml:5",
      "has": "push:"
+    },
+    {
+     "from": "code.forgejo.org",
+     "to": "JavaScript tests workflow",
+     "data": "the checkout action",
+     "kind": "legge",
+     "cite": ".forgejo/workflows/test-js.yml:23",
+     "has": "code.forgejo.org"
     },
     {
      "from": "JavaScript tests workflow",
@@ -11848,6 +14301,58 @@
    ]
   },
   {
+   "name": "Release of a version",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Developer",
+    "Front-end build",
+    "Codeberg",
+    "Dependency monitoring workflow"
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "comando",
+     "what": "the release steps of dev/docs/release-process.md"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Codeberg",
+     "what": "the release branch holds the new version with its built assets"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Front-end build",
+     "data": "the build of the release-only assets",
+     "kind": "attiva",
+     "cite": "dev/docs/release-process.md:23",
+     "has": "building & committing any release-only assets"
+    },
+    {
+     "from": "Developer",
+     "to": "Codeberg",
+     "data": "development merged into the release branch, with the built assets",
+     "kind": "trasferisce",
+     "cite": "dev/docs/release-process.md:23",
+     "has": "merging the development branch into the release branch"
+    },
+    {
+     "from": "Codeberg",
+     "to": "Dependency monitoring workflow",
+     "data": "the push to the release branch",
+     "kind": "attiva",
+     "cite": ".forgejo/workflows/update-snyk.yml:5",
+     "has": "push:"
+    }
+   ]
+  },
+  {
    "name": "Licence lists",
    "area": "esercizio",
    "types": [
@@ -11910,7 +14415,11 @@
     "Development containers",
     "Mysql",
     "Sample data seeders",
-    "Test suites"
+    "Test suites",
+    "Docker Hub",
+    "Codeberg",
+    "GitHub",
+    "MariaDB"
    ],
    "entries": [
     {
@@ -11931,6 +14440,10 @@
     {
      "node": "Sample data seeders",
      "what": "the sample data"
+    },
+    {
+     "node": "MariaDB",
+     "what": "a database for each version"
     }
    ],
    "arrows": [
@@ -11943,9 +14456,33 @@
      "has": "build --no-cache"
     },
     {
+     "from": "Docker Hub",
+     "to": "Development containers",
+     "data": "the images of each database version",
+     "kind": "legge",
+     "cite": "dev/docker/db-testing/run.sh:41",
+     "has": "docker.io"
+    },
+    {
+     "from": "Codeberg",
+     "to": "Development containers",
+     "data": "the code of the chosen branch",
+     "kind": "legge",
+     "cite": "dev/docker/db-testing/Containerfile:21",
+     "has": "git clone"
+    },
+    {
+     "from": "GitHub",
+     "to": "Development containers",
+     "data": "Composer's pinned installer",
+     "kind": "legge",
+     "cite": "dev/docker/db-testing/Containerfile:23",
+     "has": "raw.githubusercontent.com"
+    },
+    {
      "from": "Development containers",
      "to": "Mysql",
-     "data": "each MySQL and MariaDB version in turn",
+     "data": "each MySQL version in turn",
      "kind": "attiva",
      "cite": "dev/docker/db-testing/run.sh:59",
      "has": "bs-dbtest-db"
@@ -11965,6 +14502,352 @@
      "kind": "chiama",
      "cite": "dev/docker/db-testing/run.sh:70",
      "has": "vendor/bin/phpunit"
+    },
+    {
+     "from": "Development containers",
+     "to": "MariaDB",
+     "data": "each MariaDB version in turn",
+     "kind": "attiva",
+     "cite": "dev/docker/db-testing/run.sh:59",
+     "has": "bs-dbtest-db"
+    }
+   ]
+  },
+  {
+   "name": "Installation with the system CLI",
+   "area": "esercizio",
+   "types": [
+    "operativo",
+    "devops"
+   ],
+   "nodes": [
+    "Administrator",
+    "System CLI",
+    "BookStack source host",
+    "BookStack files host",
+    "Application server"
+   ],
+   "entries": [
+    {
+     "node": "System CLI",
+     "kind": "comando",
+     "what": "init"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Application server",
+     "what": "the released code, its dependencies and a .env file with a new key"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Administrator",
+     "to": "System CLI",
+     "data": "the empty folder to install into",
+     "kind": "attiva",
+     "cite": "bookstack-system-cli:300",
+     "has": "src/Commands/InitCommand.php"
+    },
+    {
+     "from": "System CLI",
+     "to": "BookStack source host",
+     "data": "the git clone of the release branch",
+     "kind": "chiama",
+     "cite": "bookstack-system-cli:300",
+     "has": "src/Commands/InitCommand.php"
+    },
+    {
+     "from": "System CLI",
+     "to": "BookStack files host",
+     "data": "the dependencies of the version",
+     "kind": "chiama",
+     "cite": "bookstack-system-cli:308",
+     "has": "src/Services/VendorDownloader.php"
+    },
+    {
+     "from": "BookStack files host",
+     "to": "System CLI",
+     "data": "the ZIP, refused when its checksum differs",
+     "kind": "trasferisce",
+     "cite": "bookstack-system-cli:308",
+     "has": "src/Services/VendorDownloader.php"
+    },
+    {
+     "from": "System CLI",
+     "to": "Application server",
+     "data": "the code, the vendor folder and the .env file made from .env.example",
+     "kind": "scrive",
+     "cite": "bookstack-system-cli:300",
+     "has": "src/Commands/InitCommand.php"
+    }
+   ]
+  },
+  {
+   "name": "Update with the system CLI",
+   "area": "esercizio",
+   "types": [
+    "operativo",
+    "devops"
+   ],
+   "nodes": [
+    "Administrator",
+    "System CLI",
+    "Application server",
+    "BookStack files host",
+    "Database",
+    "Cache and session files"
+   ],
+   "entries": [
+    {
+     "node": "System CLI",
+     "kind": "comando",
+     "what": "update"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Application server",
+     "what": "the newest released code"
+    },
+    {
+     "node": "Database",
+     "what": "the new migrations applied"
+    },
+    {
+     "node": "Cache and session files",
+     "what": "emptied"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Administrator",
+     "to": "System CLI",
+     "data": "the folder of the installation",
+     "kind": "attiva",
+     "cite": "bookstack-system-cli:302",
+     "has": "src/Commands/UpdateCommand.php"
+    },
+    {
+     "from": "System CLI",
+     "to": "Application server",
+     "data": "the code pulled by git from the release branch of the origin",
+     "kind": "scrive",
+     "cite": "bookstack-system-cli:302",
+     "has": "src/Commands/UpdateCommand.php"
+    },
+    {
+     "from": "System CLI",
+     "to": "BookStack files host",
+     "data": "the dependencies of the version",
+     "kind": "chiama",
+     "cite": "bookstack-system-cli:308",
+     "has": "src/Services/VendorDownloader.php"
+    },
+    {
+     "from": "BookStack files host",
+     "to": "System CLI",
+     "data": "the ZIP, refused when its checksum differs",
+     "kind": "trasferisce",
+     "cite": "bookstack-system-cli:308",
+     "has": "src/Services/VendorDownloader.php"
+    },
+    {
+     "from": "System CLI",
+     "to": "Database",
+     "data": "the migrations, by artisan",
+     "kind": "scrive",
+     "cite": "bookstack-system-cli:303",
+     "has": "src/Services/ArtisanRunner.php"
+    },
+    {
+     "from": "System CLI",
+     "to": "Cache and session files",
+     "data": "the caches cleared, by artisan",
+     "kind": "scrive",
+     "cite": "bookstack-system-cli:303",
+     "has": "src/Services/ArtisanRunner.php"
+    }
+   ]
+  },
+  {
+   "name": "Backup with the system CLI",
+   "area": "esercizio",
+   "types": [
+    "operativo",
+    "dati"
+   ],
+   "nodes": [
+    "Administrator",
+    "System CLI",
+    "Database",
+    "Public uploads folder",
+    "Secure uploads folder",
+    "Themes folder",
+    "Backups folder"
+   ],
+   "entries": [
+    {
+     "node": "System CLI",
+     "kind": "comando",
+     "what": "backup"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Backups folder",
+     "what": "one ZIP with the database, the files, the themes and .env"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Administrator",
+     "to": "System CLI",
+     "data": "the folder and what to leave out",
+     "kind": "attiva",
+     "cite": "bookstack-system-cli:296",
+     "has": "src/Commands/BackupCommand.php"
+    },
+    {
+     "from": "Database",
+     "to": "System CLI",
+     "data": "the whole database, by mysqldump",
+     "kind": "legge",
+     "cite": "bookstack-system-cli:308",
+     "has": "src/Services/MySqlRunner.php"
+    },
+    {
+     "from": "Public uploads folder",
+     "to": "System CLI",
+     "data": "the uploaded images",
+     "kind": "legge",
+     "cite": "bookstack-system-cli:296",
+     "has": "src/Commands/BackupCommand.php"
+    },
+    {
+     "from": "Secure uploads folder",
+     "to": "System CLI",
+     "data": "the attachments",
+     "kind": "legge",
+     "cite": "bookstack-system-cli:296",
+     "has": "src/Commands/BackupCommand.php"
+    },
+    {
+     "from": "Themes folder",
+     "to": "System CLI",
+     "data": "the themes",
+     "kind": "legge",
+     "cite": "bookstack-system-cli:296",
+     "has": "src/Commands/BackupCommand.php"
+    },
+    {
+     "from": "System CLI",
+     "to": "Backups folder",
+     "data": "the ZIP, by default here",
+     "kind": "scrive",
+     "cite": "bookstack-system-cli:296",
+     "has": "src/Commands/BackupCommand.php"
+    }
+   ]
+  },
+  {
+   "name": "Restore with the system CLI",
+   "area": "esercizio",
+   "types": [
+    "operativo",
+    "dati"
+   ],
+   "nodes": [
+    "Administrator",
+    "System CLI",
+    "Backups folder",
+    "Public uploads folder",
+    "Secure uploads folder",
+    "Themes folder",
+    "Database",
+    "Database commands"
+   ],
+   "entries": [
+    {
+     "node": "System CLI",
+     "kind": "comando",
+     "what": "restore"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Database",
+     "what": "the tables of the backup, migrated"
+    },
+    {
+     "node": "Public uploads folder",
+     "what": "the images of the backup"
+    },
+    {
+     "node": "Secure uploads folder",
+     "what": "the attachments of the backup"
+    },
+    {
+     "node": "Themes folder",
+     "what": "the themes of the backup"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Administrator",
+     "to": "System CLI",
+     "data": "the backup and the confirmation",
+     "kind": "attiva",
+     "cite": "bookstack-system-cli:300",
+     "has": "src/Commands/RestoreCommand.php"
+    },
+    {
+     "from": "Backups folder",
+     "to": "System CLI",
+     "data": "the ZIP the administrator names",
+     "kind": "legge",
+     "cite": "bookstack-system-cli:303",
+     "has": "src/Services/BackupZip.php"
+    },
+    {
+     "from": "System CLI",
+     "to": "Public uploads folder",
+     "data": "the images",
+     "kind": "scrive",
+     "cite": "bookstack-system-cli:300",
+     "has": "src/Commands/RestoreCommand.php"
+    },
+    {
+     "from": "System CLI",
+     "to": "Secure uploads folder",
+     "data": "the attachments",
+     "kind": "scrive",
+     "cite": "bookstack-system-cli:300",
+     "has": "src/Commands/RestoreCommand.php"
+    },
+    {
+     "from": "System CLI",
+     "to": "Themes folder",
+     "data": "the themes",
+     "kind": "scrive",
+     "cite": "bookstack-system-cli:300",
+     "has": "src/Commands/RestoreCommand.php"
+    },
+    {
+     "from": "System CLI",
+     "to": "Database",
+     "data": "the tables dropped, then the dump imported and migrated",
+     "kind": "scrive",
+     "cite": "bookstack-system-cli:308",
+     "has": "src/Services/MySqlRunner.php"
+    },
+    {
+     "from": "System CLI",
+     "to": "Database commands",
+     "data": "the old and the new address, where the address changes",
+     "kind": "chiama",
+     "cite": "bookstack-system-cli:303",
+     "has": "src/Services/ArtisanRunner.php"
     }
    ]
   }
@@ -12021,12 +14904,12 @@
    "why": "a theme is added by each instance"
   },
   {
-   "what": "bookstack-system-cli is a built PHP archive: what its commands do is not drawn",
-   "why": "its source is not in this repository and the archive was not opened"
+   "what": "the flows of bookstack-system-cli cite the archive's table of contents (the name of the file that does the step), not the line of code",
+   "why": "its PHP files are compressed inside the archive, so no line of the repository holds them; they were read by inflating the archive, without running it"
   },
   {
-   "what": "the release process: merging into the release branch and committing the built assets",
-   "why": "its script is in another repository, which dev/docs/release-process.md names"
+   "what": "the steps between the merge into the release branch and the published version: tag, release notes, the ZIP of files.bookstackapp.com and its checksum",
+   "why": "their script is in the devops repository dev/docs/release-process.md names; no workflow of this repository publishes"
   },
   {
    "what": "who runs the queue worker when QUEUE_CONNECTION is database or redis, and who runs Laravel's scheduler",
@@ -12037,7 +14920,7 @@
    "why": "the same content store serves the four kinds"
   },
   {
-   "what": "the read-only endpoints of the REST API, its exports, comments, tags, roles, permissions, recycle bin and audit log are nodes with their routes, without a flow each",
+   "what": "the REST API's comments, tags, roles, content permissions, recycle bin, audit log and read-only endpoints are nodes with their routes, without a flow each",
    "why": "each repeats the access check and calls the same services as the website's flows"
   },
   {
@@ -12057,7 +14940,7 @@
    "why": "tests"
   },
   {
-   "what": "dev/docs, dev/checksums, the .forgejo templates, .github, readme.md, LICENSE, version and the images of public are documentation and assets without a node of their own; storage/app, storage/backups and storage/clockwork hold only a .gitignore",
+   "what": "dev/docs, the .forgejo templates, .github, readme.md, LICENSE, version and the images of public are documentation and assets without a node of their own; dev/checksums/vendor is read by the system CLI; storage/app and storage/clockwork hold only a .gitignore",
    "why": "documentation, assets and empty folders"
   },
   {
@@ -12067,6 +14950,10 @@
   {
    "what": "tests/DebugViewTest and Clockwork, a development profiler whose data would go to storage/clockwork, are not drawn",
    "why": "a development dependency, off by default"
+  },
+  {
+   "what": "bookstack:upgrade-db-encoding has no flow",
+   "why": "it only prints the SQL that would change the encoding and writes nothing (app/Console/Commands/UpgradeDatabaseEncodingCommand.php:39)"
   }
  ]
 }

@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "lldap",
   "commit": "99c510a7a603df1cdaca00a9ffff95ec73b296eb",
-  "made": "2026-11-29",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "tests",
@@ -2126,7 +2126,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": ".",
       "targets": [
         "lldap",
@@ -2151,7 +2151,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "lldap",
       "targets": [
         "lldap",
@@ -2294,6 +2294,236 @@
       "has": "docker compose exec lldap /bootstrap/bootstrap.sh",
       "what": "Runs the bootstrap script in a running container.",
       "note": "The compose file is a snippet of the same document.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@v7",
+        "job": "build-docker-image",
+        "step": 7
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docker-build-static.yml:539",
+      "has": "docker/build-push-action@v7",
+      "what": "Build and push the container image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@v7",
+        "job": "build-docker-image",
+        "step": 12
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docker-build-static.yml:641",
+      "has": "docker/build-push-action@v7",
+      "what": "Build and push the container image when the workflow enables publishing.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@v7",
+        "job": "build-docker-image",
+        "step": 13
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docker-build-static.yml:655",
+      "has": "docker/build-push-action@v7",
+      "what": "Build and push the container image when the workflow enables publishing.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "ncipollo/release-action@v1",
+        "job": "create-release-artifacts",
+        "step": 9,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docker-build-static.yml:759",
+      "has": "ncipollo/release-action@v1",
+      "what": "Create or update a GitHub release as a draft.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "+${{steps.toolchain.outputs.name}}",
+        "clippy",
+        "--tests",
+        "--workspace",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/rust.yml:69",
+      "has": "cargo +${{steps.toolchain.outputs.name}} clippy --tests --workspace -- -D warnings",
+      "what": "Lints the whole workspace, tests included, with clippy; a warning is an error.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "+${{steps.toolchain.outputs.name}}",
+        "fmt",
+        "--check",
+        "--all"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/rust.yml:86",
+      "has": "cargo +${{steps.toolchain.outputs.name}} fmt --check --all",
+      "what": "Checks the format of the Rust code.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "llvm-cov",
+        "--no-run",
+        "--lcov",
+        "--output-path",
+        "lcov.info"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/rust.yml:109",
+      "has": "cargo llvm-cov --no-run --lcov --output-path lcov.info",
+      "what": "Writes the coverage report of the test run before it, which the next step uploads to Codecov.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "tar",
+        "-czvf",
+        "aarch64-lldap.tar.gz",
+        "aarch64-lldap/"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docker-build-static.yml:753",
+      "has": "tar -czvf aarch64-lldap.tar.gz aarch64-lldap/",
+      "what": "Packs the server, its two tools and the web interface in the release archive for aarch64; the next two lines make those for amd64 and armhf.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "lldap",
+      "root": ".",
+      "argv": [
+        "diff",
+        "schema.graphql",
+        "generated_schema.graphql"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/rust.yml:51",
+      "has": "diff schema.graphql generated_schema.graphql",
+      "what": "Checks that schema.graphql is up to date, against the schema that the step before exports from the code.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "lldap",
+      "root": ".",
+      "argv": [
+        "/app/lldap",
+        "healthcheck",
+        "--config-file",
+        "/data/lldap_config.toml"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:98",
+      "has": "\"/app/lldap\", \"healthcheck\"",
+      "also_in": [
+        ".github/workflows/Dockerfile.ci.debian-base:84",
+        ".github/workflows/Dockerfile.ci.alpine-base:84",
+        "server/src/cli.rs:95"
+      ],
+      "what": "Asks a running server whether its LDAP and web ports answer; the images run it as the health check of the container.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "lldap",
+      "root": ".",
+      "argv": [
+        "lldap",
+        "send_test_email"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "server/src/cli.rs:98",
+      "has": "name = \"send_test_email\"",
+      "what": "Sends a test email with the mail settings of the server.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "lldap",
+      "root": ".",
+      "argv": [
+        "bash",
+        "./scripts/sqlite_dump_commands.sh",
+        "|",
+        "sqlite3",
+        "./users.db",
+        ">",
+        "./dump.sql"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docker-build-static.yml:365",
+      "has": "bash ./scripts/sqlite_dump_commands.sh | sqlite3 ./users.db > ./dump.sql",
+      "also_in": [
+        ".github/workflows/docker-build-static.yml:384",
+        ".github/workflows/docker-build-static.yml:404",
+        "docs/database_migration.md:38"
+      ],
+      "what": "Exports the SQLite database to a dump that the next commands rewrite with sed and import in PostgreSQL, MariaDB and MySQL, in the CI test of the change of database.",
       "in_daodan": "not measured"
     }
   ],
@@ -2567,7 +2797,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "server/tests/common/fixture.rs:236",
           "how": "literal"
         },
@@ -2575,6 +2805,11 @@
           "where": "docs",
           "at": "docs/install.md:69",
           "how": "empty"
+        },
+        {
+          "at": "server/src/configuration.rs:733",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Secret the tokens are signed with; the configuration file can give it as jwt_secret."
@@ -2718,7 +2953,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "server/tests/common/fixture.rs:237",
           "how": "literal"
         },
@@ -2869,7 +3104,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "server/tests/common/fixture.rs:234",
           "how": "reference"
         },
@@ -2961,7 +3196,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "server/tests/common/fixture.rs:235",
           "how": "literal"
         },
@@ -2969,6 +3204,11 @@
           "where": "docs",
           "at": "docs/install.md:70",
           "how": "empty"
+        },
+        {
+          "at": "server/src/configuration.rs:732",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Seed of the private key; without it the key file is used. The container's template sets key_seed."
@@ -3468,7 +3708,7 @@
       "default_in": "scripts/bootstrap.sh:6",
       "set_in": [
         {
-          "where": "deployment",
+          "where": "docs",
           "at": "example_configs/podman-quadlets/lldap.container:63",
           "how": "literal"
         },
@@ -3519,7 +3759,7 @@
       "default_in": "scripts/bootstrap.sh:7",
       "set_in": [
         {
-          "where": "deployment",
+          "where": "docs",
           "at": "example_configs/podman-quadlets/lldap.container:64",
           "how": "literal"
         },
@@ -3601,7 +3841,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "deployment",
+          "where": "docs",
           "at": "example_configs/podman-quadlets/lldap.container:65",
           "how": "literal"
         },
@@ -3825,7 +4065,7 @@
       ],
       "read_in": "docker-entrypoint.sh:25",
       "required": false,
-      "default_in": ".github/workflows/Dockerfile.ci.alpine-base:67",
+      "default_in": null,
       "set_in": [
         {
           "where": "dockerfile",
@@ -3861,7 +4101,7 @@
       ],
       "read_in": "docker-entrypoint.sh:25",
       "required": true,
-      "default_in": ".github/workflows/Dockerfile.ci.alpine-base:68",
+      "default_in": null,
       "set_in": [
         {
           "where": "dockerfile",
@@ -3895,7 +4135,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "docs/install.md:68",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3903,6 +4143,11 @@
           "where": "docs",
           "at": "docs/install.md:68",
           "how": "empty"
+        },
+        {
+          "at": "example_configs/mailserver.md:20",
+          "where": "docs",
+          "how": "literal"
         }
       ],
       "what": "Time zone of the container, read by the system library (tzdata is installed)."
@@ -3918,7 +4163,7 @@
       ],
       "read_in": "Dockerfile:94",
       "required": false,
-      "default_in": "Dockerfile:91",
+      "default_in": null,
       "set_in": [
         {
           "where": "dockerfile",
@@ -3939,7 +4184,7 @@
       ],
       "read_in": "Dockerfile:94",
       "required": false,
-      "default_in": "Dockerfile:92",
+      "default_in": null,
       "set_in": [
         {
           "where": "dockerfile",
@@ -3960,7 +4205,7 @@
       ],
       "read_in": "Dockerfile:57",
       "required": false,
-      "default_in": "Dockerfile:46",
+      "default_in": null,
       "set_in": [
         {
           "where": "dockerfile",
@@ -3991,7 +4236,7 @@
       ],
       "read_in": ".github/workflows/Dockerfile.ci.alpine-base:82",
       "required": false,
-      "default_in": ".github/workflows/Dockerfile.ci.alpine-base:69",
+      "default_in": null,
       "set_in": [
         {
           "where": "dockerfile",
@@ -4059,7 +4304,7 @@
       ],
       "read_in": ".github/workflows/rust.yml:42",
       "required": false,
-      "default_in": ".github/workflows/rust.yml:11",
+      "default_in": null,
       "set_in": [
         {
           "where": "ci",
@@ -4084,7 +4329,7 @@
         "tests",
         "builds"
       ],
-      "read_in": ".github/workflows/rust.yml:10",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4109,7 +4354,7 @@
           "how": "literal"
         }
       ],
-      "what": "Colours of cargo's output."
+      "what": "Colours of cargo's output. cargo reads it."
     },
     {
       "name": "RUSTFLAGS",
@@ -4121,7 +4366,7 @@
         "builds",
         "prepares"
       ],
-      "read_in": ".github/workflows/docker-build-static.yml:135",
+      "read_in": null,
       "required": false,
       "default_in": "config.toml:2",
       "set_in": [
@@ -4157,7 +4402,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": ".github/workflows/docker-build-static.yml:136",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4172,7 +4417,7 @@
           "how": "literal"
         }
       ],
-      "what": "Folder of cargo's registry and programs."
+      "what": "Folder of cargo's registry and programs. cargo reads it."
     },
     {
       "name": "RUST_BACKTRACE",
@@ -4184,7 +4429,7 @@
         "tests",
         "starts"
       ],
-      "read_in": "flake.nix:75",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4205,7 +4450,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": ".github/workflows/Dockerfile.dev:12",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4220,7 +4465,7 @@
           "how": "reference"
         }
       ],
-      "what": "Linker of the x86_64 static build."
+      "what": "Linker of the x86_64 static build. cargo reads it."
     },
     {
       "name": "CARGO_TARGET_AARCH64_UNKNOWN_LINUX_MUSL_LINKER",
@@ -4231,7 +4476,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": ".github/workflows/Dockerfile.dev:11",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4246,7 +4491,7 @@
           "how": "reference"
         }
       ],
-      "what": "Linker of the aarch64 static build."
+      "what": "Linker of the aarch64 static build. cargo reads it."
     },
     {
       "name": "CARGO_TARGET_ARMV7_UNKNOWN_LINUX_MUSLEABIHF_LINKER",
@@ -4257,7 +4502,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": ".github/workflows/Dockerfile.dev:10",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4272,7 +4517,7 @@
           "how": "reference"
         }
       ],
-      "what": "Linker of the armv7 static build."
+      "what": "Linker of the armv7 static build. cargo reads it."
     },
     {
       "name": "CC_armv7_unknown_linux_musleabihf",
@@ -4283,7 +4528,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": ".github/workflows/Dockerfile.dev:13",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4293,7 +4538,7 @@
           "how": "literal"
         }
       ],
-      "what": "C compiler of the armv7 build."
+      "what": "C compiler of the armv7 build. The cc crate reads it in the build scripts of the dependencies."
     },
     {
       "name": "CC_x86_64_unknown_linux_musl",
@@ -4304,7 +4549,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": ".github/workflows/Dockerfile.dev:14",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4314,7 +4559,7 @@
           "how": "literal"
         }
       ],
-      "what": "C compiler of the x86_64 build."
+      "what": "C compiler of the x86_64 build. The cc crate reads it in the build scripts of the dependencies."
     },
     {
       "name": "CC_aarch64_unknown_linux_musl",
@@ -4325,7 +4570,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": ".github/workflows/Dockerfile.dev:15",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4335,7 +4580,7 @@
           "how": "literal"
         }
       ],
-      "what": "C compiler of the aarch64 build."
+      "what": "C compiler of the aarch64 build. The cc crate reads it in the build scripts of the dependencies."
     },
     {
       "name": "CARGO_REGISTRIES_CRATES_IO_PROTOCOL",
@@ -4346,7 +4591,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": ".github/workflows/Dockerfile.dev:8",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4356,7 +4601,7 @@
           "how": "literal"
         }
       ],
-      "what": "Protocol of the crates.io index in the build image."
+      "what": "Protocol of the crates.io index in the build image, read by Cargo."
     },
     {
       "name": "CARGO_NET_GIT_FETCH_WITH_CLI",
@@ -4367,7 +4612,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": ".github/workflows/Dockerfile.dev:9",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4386,7 +4631,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/docker-build-static.yml:200",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -4406,7 +4651,7 @@
           "how": "literal"
         }
       ],
-      "what": "User of the PostgreSQL container."
+      "what": "User of the PostgreSQL container. The image reads it."
     },
     {
       "name": "POSTGRES_PASSWORD",
@@ -4415,7 +4660,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/docker-build-static.yml:201",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -4435,7 +4680,7 @@
           "how": "literal"
         }
       ],
-      "what": "Password of the PostgreSQL container."
+      "what": "Password of the PostgreSQL container. The image reads it."
     },
     {
       "name": "POSTGRES_DB",
@@ -4444,7 +4689,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/docker-build-static.yml:202",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -4464,7 +4709,7 @@
           "how": "literal"
         }
       ],
-      "what": "Database of the PostgreSQL container."
+      "what": "Database of the PostgreSQL container. The image reads it."
     },
     {
       "name": "MARIADB_USER",
@@ -4473,7 +4718,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/docker-build-static.yml:187",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -4488,7 +4733,7 @@
           "how": "literal"
         }
       ],
-      "what": "User of the MariaDB container."
+      "what": "User of the MariaDB container. The image reads it."
     },
     {
       "name": "MARIADB_PASSWORD",
@@ -4497,7 +4742,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/docker-build-static.yml:188",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -4512,7 +4757,7 @@
           "how": "literal"
         }
       ],
-      "what": "Password of the MariaDB container."
+      "what": "Password of the MariaDB container. The image reads it."
     },
     {
       "name": "MARIADB_DATABASE",
@@ -4521,7 +4766,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/docker-build-static.yml:189",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -4536,7 +4781,7 @@
           "how": "literal"
         }
       ],
-      "what": "Database of the MariaDB container."
+      "what": "Database of the MariaDB container. The image reads it."
     },
     {
       "name": "MARIADB_ALLOW_EMPTY_ROOT_PASSWORD",
@@ -4545,7 +4790,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/docker-build-static.yml:190",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -4560,7 +4805,7 @@
           "how": "literal"
         }
       ],
-      "what": "Lets the root user of the MariaDB container have no password."
+      "what": "Lets the root user of the MariaDB container have no password. The image reads it."
     },
     {
       "name": "MYSQL_USER",
@@ -4569,7 +4814,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/docker-build-static.yml:302",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -4579,7 +4824,7 @@
           "how": "literal"
         }
       ],
-      "what": "User of the MySQL container."
+      "what": "User of the MySQL container. The image reads it."
     },
     {
       "name": "MYSQL_PASSWORD",
@@ -4588,7 +4833,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/docker-build-static.yml:303",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -4598,7 +4843,7 @@
           "how": "literal"
         }
       ],
-      "what": "Password of the MySQL container."
+      "what": "Password of the MySQL container. The image reads it."
     },
     {
       "name": "MYSQL_DATABASE",
@@ -4607,7 +4852,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/docker-build-static.yml:304",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -4617,7 +4862,7 @@
           "how": "literal"
         }
       ],
-      "what": "Database of the MySQL container."
+      "what": "Database of the MySQL container. The image reads it."
     },
     {
       "name": "MYSQL_ALLOW_EMPTY_PASSWORD",
@@ -4626,7 +4871,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/docker-build-static.yml:305",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -4636,7 +4881,7 @@
           "how": "literal"
         }
       ],
-      "what": "Lets the root user of the MySQL container have no password."
+      "what": "Lets the root user of the MySQL container have no password. The image reads it."
     },
     {
       "name": "DOCKERHUB_USERNAME",
@@ -4772,6 +5017,42 @@
         }
       ],
       "what": "Token of the coverage upload, which fails the job when it fails."
+    },
+    {
+      "name": "GITHUB_WORKSPACE",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        ".github/workflows/docker-build-static.yml:136"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Working directory assigned to the checked-out project by the runner."
+    },
+    {
+      "name": "CARGO_PKG_VERSION",
+      "secret": false,
+      "units": [
+        "lldap_app",
+        "lldap_ldap",
+        "lldap"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "app/src/components/app.rs:295",
+        "crates/ldap/src/search.rs:131",
+        "server/src/main.rs:130"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Package version supplied by Cargo during compilation."
     }
   ],
   "logins": [
@@ -4882,9 +5163,7 @@
         "at": "server/tests/common/fixture.rs:237",
         "user": "admin"
       },
-      "needed_for": [
-        "tests of lldap"
-      ],
+      "needed_for": [],
       "what": "The plain login of the HTTP API, as the integration tests use it: their fixture starts the server with the administrator's password, and the client reads the two variables with its own defaults."
     },
     {
@@ -4911,8 +5190,7 @@
         "LDAP schema discovery",
         "LDAP entry creation",
         "LDAP entry deletion",
-        "LDAP password change",
-        "tests of lldap"
+        "LDAP password change"
       ],
       "what": "The simple bind of the LDAP port, with the administrator; anonymous and SASL binds are refused."
     },
@@ -5099,18 +5377,6 @@
       "unit": "lldap_set_password",
       "what": "no debug command",
       "why": "as for the server"
-    },
-    {
-      "class": "other_kind",
-      "unit": ".",
-      "what": "clippy (.github/workflows/rust.yml:69), fmt (.github/workflows/rust.yml:86), the coverage report cargo llvm-cov --no-run --lcov (.github/workflows/rust.yml:109), the images built by docker/build-push-action and the release archives (.github/workflows/docker-build-static.yml)",
-      "why": "lint, format, report and release"
-    },
-    {
-      "class": "other_kind",
-      "unit": "lldap",
-      "what": "the check of schema.graphql in the pipeline (cargo run -- export_graphql_schema -o generated_schema.graphql, then diff, .github/workflows/rust.yml:49 and 51), the HEALTHCHECK of the images (Dockerfile:98), the healthcheck and send_test_email subcommands, and the conversion of the SQLite dump (.github/workflows/docker-build-static.yml:365, 384 and 404)",
-      "why": "a check of a generated file, a probe of the container, operation of a running server and a move of data"
     },
     {
       "class": "secret_in_source",

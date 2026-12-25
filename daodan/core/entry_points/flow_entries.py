@@ -10,7 +10,7 @@ from daodan.core.paths import inside
 from daodan.core.snapshot_store import open_snapshot
 
 
-def service_and_workflow_entries(report):
+def service_and_workflow_entries(report, declared=()):
     """Recorded activation conditions identify the declaration even when no source handler is established."""
     rows = []
     def append(shape, label, declared_in, kind):
@@ -28,6 +28,13 @@ def service_and_workflow_entries(report):
         append(f"github.on.{name}", trigger["label"], trigger["declared_in"], kind)
     for item in report.get("configured_services", ()):
         append("compose.services", item["name"], item["declared_in"], "avvio di un processo")
+    known = {row["declared_in"] for row in (*declared, *rows)}
+    for start in report.get("starts", ()):
+        place = start.get("declared_in")
+        if place and place not in known:
+            label = start.get("mode") or start.get("runner") or "start"
+            append("start", label, place, "avvio di un processo")
+            known.add(place)
     return rows
 
 
@@ -103,10 +110,10 @@ def declarations(units, store):
 def evidence(manifest):
     """Load and validate the pre-map and the record of the entry points once for all of their flow-entry readers."""
     from daodan.core import entry_points, premap
-    from daodan.core.entry_points import FRAMEWORK_SOURCES, noir
-    from daodan.core.premap import module_graph, python_build, renovate
+    from daodan.core.entry_points import noir
     manifest = Path(manifest)
     try:
+        # `load_record` validates schema and snapshot binding while still accepting caller-selected source subsets and legacy records.
         report = premap.load_record(manifest)
     except (OSError, KeyError, TypeError, ValueError) as error:
         return [], [noir.unavailable(error), {"kind": "declared_entries_unavailable", "source": "manifesto",
@@ -116,15 +123,29 @@ def evidence(manifest):
     except (OSError, KeyError, TypeError, ValueError) as error:
         routes, gaps = [], [noir.unavailable(error)]
     else:
-        routes, gaps = entry_points.rows(found)
+        if "declared_entries" in found and found["binding"].get("premap") == entry_points._premap_inputs(report):
+            return entry_points.rows(found)
+        routes, gaps = entry_points.rows({**found, "declared_entries": [], "declaration_gaps": []})
+    # Compatibility with snapshots made before step 6 persisted the manifest rows.
+    with open_snapshot(manifest) as store:
+        rows, missing = from_premap(report, store)
+    return routes + rows, gaps + missing
+
+
+def from_premap(report, store):
+    """Consume only step 4 facts and the snapshot. Never launch or copy a command here."""
+    from daodan.core.entry_points import FRAMEWORK_SOURCES
+    from daodan.core.premap import module_graph, python_build, renovate
+    gaps = []
     for source in FRAMEWORK_SOURCES:  # what a source tells from the pre-map alone, with no command (`react_router.stated_gaps`)
         gaps += source.stated_gaps(report) if hasattr(source, "stated_gaps") else []
     rows = report.get("declared_entries")
     if rows is None:
         # Cargo targets in older reports already identify the path. No need for another Cargo run.
-        with open_snapshot(manifest) as store:
-            rows = declarations(report.get("units", ()), store)
-    sources = {s["source"]: s for s in report["sources"]}
+        rows = declarations(report.get("units", ()), store)
+    else:
+        rows = [dict(row) for row in rows]
+    sources = {s["source"]: s for s in report.get("sources", ())}
     unavailable = {"source_unavailable", "source_failed", "model_not_run"}
     for gap in report.get("gaps", ()):
         source = gap.get("source", "").partition("@")[0]
@@ -147,4 +168,4 @@ def evidence(manifest):
             if row["shape"] in {"project.scripts", "project.gui-scripts"}:
                 file = row["declared_in"].partition("#")[0]
                 row.update(site=file, symbol=f"{file}::<module>", gap=detail)
-    return routes + rows + service_and_workflow_entries(report), gaps
+    return rows + service_and_workflow_entries(report, rows), gaps

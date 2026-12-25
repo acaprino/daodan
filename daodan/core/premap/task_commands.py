@@ -11,14 +11,11 @@ from dataclasses import dataclass
 import json
 import posixpath
 
-from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
+from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand, quoted
 
 from daodan.core import preparation
 from daodan.core.paths import inside
 from daodan.core.premap import command_nodes
-
-
-JUST, TASK = preparation.JUST, preparation.TASK  # the pins the dynamic step's runners share (`preparation.NEEDS`)
 
 
 @dataclass(frozen=True)
@@ -52,7 +49,7 @@ def _mise(document: list) -> Iterator[Listed]:
 
 
 def _task(document: dict) -> Iterator[Listed]:
-    for task in document["tasks"]:
+    for task in document.get("tasks") or ():
         location = task["location"]
         yield Listed(task["task"], location["taskfile"], line=location["line"])
 
@@ -100,7 +97,7 @@ class Source:
                 argv = [self.NAME, *([self.option, name] if self.option else []), *self.listing]
                 commands.append({"tool": self.NAME, "cwd": folder, "argv": argv, "phase": "execute",
                                  **({"env": self.environment()} if self.environment else {})})
-        return commands
+        return commands or None
 
     def _entry(self, inventory, command: dict) -> str:
         cwd = command["cwd"]
@@ -180,8 +177,9 @@ class Source:
         for command, result in zip(commands, results):
             entry = self._entry(context.inventory, command)
             if result["returncode"] != 0:
-                gaps.append({"kind": "model_failed", "path": entry,
-                             "detail": f"{self.NAME} listing exited with status {result['returncode']}"})
+                said = quoted(result.get("stderr"))[-300:]
+                detail = f"{self.NAME} listing exited with status {result['returncode']}" + (f": {said}" if said else "")
+                gaps.append({"kind": "model_failed", "path": entry, "detail": detail})
                 continue
             try:
                 nodes, missing = self._nodes(context.inventory, entry, result["stdout"] or "")

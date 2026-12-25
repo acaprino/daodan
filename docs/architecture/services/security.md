@@ -153,6 +153,11 @@ WantedBy=default.target
 
 ## Before an npm restore
 
+**Example.** The npm lockfile in `web/` takes `widget` 3.0.1 from the public registry, and an advisory names that
+release as malware. Daodan installs no package of `web/`, because an install script can do harm before any report
+exists. The gap `malicious_dependency_refused` names the file, the release and the advisory. The other folders install
+as usual.
+
 Kiri's Node preparation reads the effective npm lockfile of each npm root before scheduling its restore and
 lifecycle scripts (`preparation/node.py`, `npm_refusal`). It passes the exact releases resolved from the public npm
 registry to [`refuse`](../../../daodan/security/preflight.py), which decides on the local catalog alone and reads
@@ -168,6 +173,10 @@ gap whose `reason_code` names the cause: `catalog_missing`, `catalog_unreadable`
 read). A refused member of a legacy Lerna monorepo is still installed by the root's `lerna bootstrap`. Keep the updater running and inspect `daodan security status` before
 relying on coverage. No new Kiri egress permission is needed. See the
 [decision](../../adr/2026-12-19-refuse-known-malicious-releases-through-the-producer-before-dependency-code-runs.md).
+
+**Example.** Nobody has downloaded the catalog of advisories on this computer. Daodan cannot tell whether `widget` 3.0.1
+is malware, so it installs it in the container all the same. The gap `dependency_check_unavailable` with
+`catalog_missing` means that nobody checked the package, not that it is safe.
 
 ## What the inventory covers
 
@@ -191,7 +200,11 @@ The four disjoint buckets in `coverage` sum to `total`.
 | `checked` | A comparable release with a current advisory feed for its ecosystem |
 | `uncertain` | An unresolved request or unreadable release in a supported ecosystem |
 | `unsupported` | No advisory adapter, including unknown namespaces and toolchain requests |
-| `incomplete` | A missing or degraded feed or an advisory the matcher could not compare |
+| `incomplete` | A missing or degraded feed, an advisory the matcher could not compare or a package from another source |
+
+**Example.** The npm lockfile holds `widget` 2.1.0, so it is `checked`. `gadget` stands only in a `package.json`, as
+`^1.0`, so it is `uncertain`. A Maven library is `unsupported`. If you last downloaded the npm advisories two days ago,
+`widget` becomes `incomplete`, even when an advisory names it.
 
 `coverage.affected` counts components with at least one match, including matches from older data.
 `coverage.malware` counts those with a malware advisory. The top-level `checked` remains the number
@@ -199,16 +212,117 @@ of release lookups, including lookups with incomplete coverage. A failed reader 
 entirely, so always read the gaps too. No catalog leaves the verdict unavailable. A current snapshot
 still supplies inventory rows. A stale snapshot requires a new analysis.
 
+### Packages from another source
+
+A private package can have the name and the version of a public one, and an advisory speaks of the public one.
+
+**Example.** An advisory says that `widget` 1.2 has a flaw, and the project uses `widget` 1.2 from its own fork, where
+the flaw is fixed. A match by name and version alone would raise a false alarm, so the report says that the package
+comes from another source and was not checked. It does not say that the package is safe.
+
+The scanner takes the origin from step 4's `package_origins`. It looks in the file of each evidence site, in its folder
+and in the folders above it, nearest first. In each place, the first of these that is there answers:
+
+1. the origin of the package itself. For a `catalog:` request, the one that the entry of that catalog asks for. The
+   nearest folder that holds a catalog says which manager reads it: `packageManager` comes before the lockfile. The
+   entry is the nearest one that this manager has. Another manager's is read only when it has none;
+2. the word of a lockfile that writes where its packages come from: the public registry gives every one it does not name
+   (`==`). For a package that an npm lockfile holds without an address (`?`) the settings answer;
+3. the registry of the package's npm scope, then the one of every package (`*`), if it is not public. A public one only
+   replaces the registries set above: a lockfile above can still name the package.
+
+npm, PyPI and crates.io are the public registries, with the hosts in
+[`package-managers.json`](../../../daodan/data/package-managers.json).
+
+An installed or a referenced package does not say which file selects it. For an installed Python package the files that
+its environment installs decide. For the others the nearest folder where a file selects the package decides, then the
+files of the same installation. When no file selects it, it is the dependency of another package, and what those files
+say of any package holds. If one of the files stands under a lockfile that takes the package from the public registry,
+it is public. Otherwise an origin that is not public wins.
+
+Two npm projects in one repository do not answer for each other. The members of a workspace share one project, as the
+package manager lists them (`workspace`). Where it lists none, the place of the installed packages says which project
+installed them, and a folder with a lockfile is a project of its own even when nothing is installed. From the folders
+above a project only the settings hold, and not when its own lockfile is of npm or Bun: Yarn reads them there, and pnpm
+in the folder of its workspace, where each member can have its own lockfile. When the installed packages or an npm
+lockfile show that a project does not have a package its code imports, the package is the one of the nearest project
+above that has it, where Node finds it. If none of them has it, the code reaches it through a file of another project,
+such as a linked folder, and the files of any project that select it decide. A list of installed packages that is not
+complete does not show this.
+
+The line of a pnpm or Yarn catalog asks for nothing by itself: the `package.json` files that take their version from it
+ask for the package, and only they are among its sites. The catalog's own file is one too when its `overrides` take the
+version. When a folder above has another catalog with the same package, Renovate can tie the request to that one as
+well: its range is then one more uncertain request. A package installed under another name comes from where the request
+with that name takes it.
+
+**Example.** The project uses pnpm, and its catalog takes `widget` from a fork. The folder `tools/` is a Bun project of
+its own, with a `bun.lock` and a catalog that asks for `widget` 2.1.0. The `widget` of `tools/` is the public one, so it
+is checked. The one of the other folders is the fork, so it is not.
+
+With another origin the component has the state `unsupported_source` and the `origin`, without credentials or path.
+It has no finding, candidate or support cycle, and each site is in `coverage_gaps`. The same release taken from the
+public registry in another module is a separate component and is checked. Where nothing states an origin, the package
+counts as public.
+
+The rule prefers a gap to a wrong verdict, so it also withholds these:
+
+- a package from a private mirror of the public registry, whose content nothing recorded can prove;
+- every package that a pip run selects beside a second index or a local one (`--find-links`), when uv did not resolve
+  the file: pip does not record which source answered. A file that two services include has the indexes of both, and one
+  that includes a compiled file, or takes it as a constraint, has the indexes of the `.in` files it was compiled from;
+- an installed Python package that no file declares, when a file of its environment sets another index and no lockfile
+  answers for it;
+- every release of a package name that one lockfile takes from two origins;
+- a public package installed under another name, when the same `package.json` takes the package's own name from another
+  source;
+- the packages of an npm project without a lockfile, or of a pnpm project, below a folder whose `.npmrc` sets a registry:
+  nothing says that it is no member of that folder's workspace;
+- a package that a requirements file asks without an index, when the uv or Poetry project of a folder above takes that
+  name from another source and uv did not resolve the file.
+
+**Example.** A `requirements.txt` adds the company's index for its own `widget` and also asks for the public `gadget`.
+When uv can read both indexes, it says where each package comes from, and `gadget` is checked. When the company's index
+refuses Daodan, the two cannot be told apart, and the report says that neither was checked.
+
+A source that nothing records leaves its packages public. These are not recorded:
+
+- an index or a registry set outside the project, in the user's or the system's configuration, or only by an
+  environment variable, and one that a Dockerfile, a script or a pipeline gives on the command line;
+- the registries of `.npmrc` when the container does not run, because npm reads them there, and a change inside
+  `.npmrc` alone, until another file of the snapshot changes or a new analysis starts;
+- the registries of `uv.toml` and `Pipfile`, and those of `.yarnrc` or `bunfig.toml` where no text lockfile writes them;
+- the package that a requirement gives only as a URL, when uv did not resolve the file, and an npm package that Git
+  gives under another key, without an npm lockfile, or that a catalog asks only as `owner/repository`;
+- the entry that a catalog takes from another one with YAML's merge key (`<<`);
+- what a `package.yaml` or a `package.json5` asks for: pnpm accepts them in place of `package.json`, and Daodan does not
+  read them;
+- the index of a requirements file for what the project beside it requests, when one pip run installs both;
+- the index of the `.in` file behind a compiled file that was moved to another folder afterwards: the header still names
+  the place where it was, which is a gap when no file is there.
+
+**Example.** The address of the company's index stands only in a developer's own pip configuration, not in the
+project. Daodan takes the company's `widget` 1.2 for the public package of that name. It can then report a flaw that
+the company has already fixed.
+
 ## How to read an alert
 
 Version matching currently covers npm, PyPI and crates.io. A declaration from another ecosystem contributes
 to `gaps.unsupported_ecosystem` even if a build module has yet to claim it. This makes coverage partial.
 A zero finding count with partial coverage leaves those dependencies unverified.
 
-A match describes a package name, ecosystem and selected version. Verify the origin for mirrors, forks and
-private packages. Review the condition and the referenced code before concluding that a vulnerability is
+**Example.** A project has npm packages and one Maven library, and the report has no alert. The state is `partial` and
+`daodan security scan` exits with 2. Zero alerts means that nothing was found among the npm packages. It says nothing
+about the Maven library.
+
+A match describes a package name, ecosystem and selected version. Verify the origin where the project does not
+state it, as with a registry set on the machine. Review the condition and the referenced code before concluding that a vulnerability is
 reachable. A malicious dependency can have effects during installation. A matching version alone cannot
 establish whether an incident occurred. Check the original advisory before choosing an upgrade.
+
+**Example.** An advisory says that one function of `widget` 2.1.0 is unsafe, and the shop never calls that function.
+Daodan reports the package all the same, because it compares names and versions, not calls. The alert says that the
+release is affected, not that somebody can attack the shop.
 
 | Evidence | Coverage |
 | --- | --- |
@@ -216,8 +330,12 @@ establish whether an incident occurred. Check the original advisory before choos
 | `installed` | Python distributions reported by the indexer and packages observed in Kiri’s restored Node tree, with their environment root |
 | `referenced` | External package coordinates bound to a reference by a current indexer, with file and source. Uncertain references are excluded. |
 | `tags` | The npm registry response at observation time. For a different target, `tags[].findings` gives its advisories separately. |
-| `locked` | npm v2/v3 packages table in npm-shrinkwrap.json or package-lock.json, in that order. Linked workspaces and entries with a non-public registry URL are skipped. A missing registry URL leaves origin unverified. |
+| `locked` | npm v2/v3 packages table in npm-shrinkwrap.json or package-lock.json, in that order. An entry from [another source](#packages-from-another-source) stays in the inventory with its origin. Linked workspaces are skipped. A missing registry URL leaves origin unverified. |
 | `releases` | Numeric support cycles for exact package URLs and exact three-part Node and Python toolchain declarations. A newer release need not be a security fix. |
+
+**Example.** The `releases` row. The project asks for Node 18.20.4, whose support has ended. The report lists it among
+the releases and not among the findings, because the end of support is not a vulnerability. A project that asks only
+for `18` gets no such notice.
 
 Suppose the only affected release is `lib-ciao@20.1.7` on npm.
 
@@ -255,6 +373,10 @@ translates OSV events into these bounds. `tool_request` classifies mise inputs f
 
 ### Installed versions and moving tags
 
+**Example.** There is no lockfile, and `package.json` asks for `widget` `^2.1.0`. In the container npm installs 2.1.4,
+the newest release that fits, while the server in production still runs 2.1.0 from last month. The report speaks of
+2.1.4, because Daodan does not see the server.
+
 During a full analysis Kiri restores Node dependencies using the project's manager and lockfiles.
 The `npm-installed` reader uses npm's Arborist to read the actual package files, ignoring the hidden lockfile.
 It follows direct and transitive dependencies per workspace. The module's `libraries` retain the request and
@@ -265,8 +387,15 @@ that analysis environment. A production deployment may have different platform c
 For direct registry tags such as `latest`, `next` or `beta`, npm-package-arg identifies the request, including
 aliases. Kiri asks for dist-tags only for a package with a recorded public npm tarball, through the existing
 proxy. It shares a lookup between workspaces, with up to four concurrent requests. A missing reply keeps
-the installed evidence and reports a gap. Local links, private registries and layouts without readable
-`node_modules` such as Yarn Plug’n’Play can leave coverage incomplete.
+the installed evidence and reports a gap. A tag that stands in a catalog is not looked up.
+
+For a dependency that takes its range from a catalog (`catalog:` in pnpm, Yarn and Bun), which npm's parser refuses,
+the package that stands in `node_modules` is the one the manager selected. When the catalog's entry asks for Git or an
+archive, the package is listed with that source, which no public advisory describes. A package that the project asks of
+Git or an archive directly is not listed, nor is what only it brings: the list is reported as incomplete. npm refuses
+the whole tree when `overrides` in the root's `package.json` names a package that the root asks with `catalog:`: no
+installed package is listed then, which is a gap. Local links, private registries and layouts without readable
+`node_modules` such as Yarn Plug’n’Play can leave coverage incomplete too.
 
 A new full analysis refreshes Node observations after 15 minutes. Fast scans, viewing a saved stack and
 `security scan --watch` use the recorded evidence offline. The watcher can see new advisories between
@@ -274,6 +403,10 @@ analyses. Moving a tag alone cannot change a recorded installation. Registry-onl
 from the scan exit code for affected versions.
 
 ### Toolchains
+
+**Example.** `.nvmrc` asks for Node 20 and `package.json` asks for `>=22`. No release satisfies both, and Daodan does
+not pick one of the two. It installs nothing for that project, and the gap says that Node 20 is incompatible with
+`>=22`. Make the two files agree.
 
 Kiri preparation uses the same comparisons for Node, Bun and Python toolchain requests. A narrower range
 can constrain a series. A conflicting pin produces a toolchain gap. In the container, npm's semver and uv
@@ -300,7 +433,7 @@ before offering a paid mirror. Enabling access controls alone grants no redistri
 
 ## Verification
 
-Run the focused tests on Modal with `modal run tests/modal_pytest.py --args "tests/test_security.py tests/test_security_transport.py tests/test_versions.py tests/test_npm_installed.py -q"`.
+Run the focused tests on Modal with `modal run tests/modal_pytest.py --args "tests/test_security.py tests/test_security_sources.py tests/test_security_transport.py tests/test_versions.py tests/test_npm_installed.py -q"`.
 The live source and signed transfer test opts in through `DAODAN_SECURITY_LIVE=1` inside the test container.
 It only downloads public data and transfers the resulting feeds to a second cache over loopback.
 

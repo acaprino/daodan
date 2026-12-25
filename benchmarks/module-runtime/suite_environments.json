@@ -1,0 +1,14 @@
+{
+  "wger": {
+    "commit": "d4cc7d7769e6d77354242510a08cac89e8704c69",
+    "suite": 1,
+    "job": ".github/workflows/ci.yml#jobs.ci-job",
+    "values": {"DJANGO_SETTINGS_MODULE": "settings.ci", "DJANGO_MEDIA_ROOT": "/tmp/wger-test"}
+  },
+  "bakerydemo": {
+    "commit": "890285b95dcf980215ab9e9942d64ed2b47c48c3",
+    "suite": 1,
+    "job": ".github/workflows/ci.yml#jobs.test-server",
+    "values": {"DJANGO_SETTINGS_MODULE": "bakerydemo.settings.test"}
+  }
+}

@@ -42,6 +42,7 @@
     "django",
     "django-rest-framework",
     "drf-spectacular",
+    "drf-spectacular-sidecar",
     "strawberry-graphql",
     "strawberry-graphql-django",
     "rq",
@@ -92,6 +93,8 @@
     "pre-commit",
     "coverage",
     "tblib",
+    "build",
+    "packaging",
     "twine",
     "uv"
    ],
@@ -197,7 +200,8 @@
     "react",
     "graphiql",
     "graphql",
-    "js-cookie"
+    "js-cookie",
+    "react-dom"
    ],
    "start": null,
    "test": null,
@@ -247,7 +251,7 @@
   {
    "from": "netbox",
    "to": "netbox/project-static",
-   "kind": "dependency",
+   "kind": "build-dependency",
    "at": "pyproject.toml:127",
    "via": "package: dist is included in the wheel"
   },
@@ -318,7 +322,7 @@
     "pyproject.toml:32"
    ],
    "used_by": [
-    "netbox/netbox/settings.py:363"
+    "netbox/netbox/settings.py:361"
    ],
    "optional": true
   },
@@ -340,12 +344,16 @@
    "type": "servizio o API",
    "url": "https://api.github.com/repos/netbox-community/netbox/releases",
    "declared_in": [
-    "netbox/netbox/configuration_example.py:213"
+    "netbox/netbox/configuration_example.py:213",
+    ".github/workflows/claude-issue-triage.yml:41"
    ],
    "used_by": [
-    "netbox/core/jobs.py::SystemHousekeepingJob.check_for_new_releases"
-   ],
-   "optional": true
+    "netbox/core/jobs.py::SystemHousekeepingJob.check_for_new_releases",
+    ".github/scripts/triage_issue.py::_search",
+    ".github/workflows/claude-issue-triage.yml:214",
+    ".github/workflows/enforce-issue-labels.yml:29",
+    ".github/workflows/enforce-milestone.yml:36"
+   ]
   },
   {
    "registry": "gcp.maps",
@@ -364,7 +372,12 @@
    "declared_in": [
     ".github/workflows"
    ],
-   "used_by": []
+   "used_by": [
+    ".github/workflows/ci.yml",
+    ".github/workflows/release.yml",
+    ".github/workflows/codeql.yml",
+    ".github/workflows/update-translation-strings.yml"
+   ]
   },
   {
    "registry": "github.codeql",
@@ -372,7 +385,9 @@
    "declared_in": [
     ".github/workflows/codeql.yml:34"
    ],
-   "used_by": []
+   "used_by": [
+    ".github/workflows/codeql.yml:41"
+   ]
   },
   {
    "registry": "readthedocs",
@@ -380,7 +395,10 @@
    "declared_in": [
     ".readthedocs.yaml:8"
    ],
-   "used_by": []
+   "used_by": [
+    ".readthedocs.yaml:7",
+    ".readthedocs.yaml:8"
+   ]
   },
   {
    "registry": "anthropic",
@@ -489,20 +507,25 @@
    "type": "servizio o API",
    "url": "the feed URL of each widget, in the dashboard",
    "declared_in": [
-    "netbox/extras/dashboard/widgets.py::RSSFeedWidget"
+    "netbox/extras/dashboard/widgets.py::RSSFeedWidget",
+    "netbox/extras/constants.py:150"
    ],
    "used_by": [
     "netbox/extras/dashboard/widgets.py::RSSFeedWidget.get_feed"
    ]
   },
   {
+   "registry": "pypi",
    "name": "PyPI",
    "type": "servizio o API",
    "declared_in": [
     ".github/workflows/release.yml:370",
     ".github/workflows/release.yml:353"
    ],
-   "used_by": []
+   "used_by": [
+    ".github/workflows/release.yml:351",
+    ".github/workflows/release.yml:385"
+   ]
   },
   {
    "name": "Transifex",
@@ -510,7 +533,9 @@
    "declared_in": [
     ".tx/config:2"
    ],
-   "used_by": []
+   "used_by": [
+    "docs/development/release-checklist.md:143"
+   ]
   }
  ],
  "entry_points": {
@@ -768,11 +793,29 @@
    {
     "module": "netbox",
     "method": "GET|POST",
+    "path": "/circuits/providers/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/circuits/views.py::ProviderView",
+    "at": "netbox/circuits/urls.py:10",
+    "literal": "providers/<int:pk>/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
     "path": "/circuits/provider-accounts/",
     "kind": "model",
     "handler": "netbox/circuits/views.py::ProviderAccountListView",
     "at": "netbox/circuits/urls.py:12",
     "literal": "provider-accounts/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
+    "path": "/circuits/provider-accounts/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/circuits/views.py::ProviderAccountView",
+    "at": "netbox/circuits/urls.py:13",
+    "literal": "provider-accounts/<int:pk>/"
    },
    {
     "module": "netbox",
@@ -786,11 +829,29 @@
    {
     "module": "netbox",
     "method": "GET|POST",
+    "path": "/circuits/provider-networks/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/circuits/views.py::ProviderNetworkView",
+    "at": "netbox/circuits/urls.py:16",
+    "literal": "provider-networks/<int:pk>/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
     "path": "/circuits/circuit-types/",
     "kind": "model",
     "handler": "netbox/circuits/views.py::CircuitTypeListView",
     "at": "netbox/circuits/urls.py:18",
     "literal": "circuit-types/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
+    "path": "/circuits/circuit-types/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/circuits/views.py::CircuitTypeView",
+    "at": "netbox/circuits/urls.py:19",
+    "literal": "circuit-types/<int:pk>/"
    },
    {
     "module": "netbox",
@@ -804,11 +865,29 @@
    {
     "module": "netbox",
     "method": "GET|POST",
+    "path": "/circuits/circuits/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/circuits/views.py::CircuitView",
+    "at": "netbox/circuits/urls.py:22",
+    "literal": "circuits/<int:pk>/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
     "path": "/circuits/circuit-terminations/",
     "kind": "model",
     "handler": "netbox/circuits/views.py::CircuitTerminationListView",
     "at": "netbox/circuits/urls.py:24",
     "literal": "circuit-terminations/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
+    "path": "/circuits/circuit-terminations/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/circuits/views.py::CircuitTerminationView",
+    "at": "netbox/circuits/urls.py:25",
+    "literal": "circuit-terminations/<int:pk>/"
    },
    {
     "module": "netbox",
@@ -822,11 +901,29 @@
    {
     "module": "netbox",
     "method": "GET|POST",
+    "path": "/circuits/circuit-groups/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/circuits/views.py::CircuitGroupView",
+    "at": "netbox/circuits/urls.py:28",
+    "literal": "circuit-groups/<int:pk>/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
     "path": "/circuits/circuit-group-assignments/",
     "kind": "model",
     "handler": "netbox/circuits/views.py::CircuitGroupAssignmentListView",
     "at": "netbox/circuits/urls.py:30",
     "literal": "circuit-group-assignments/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
+    "path": "/circuits/circuit-group-assignments/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/circuits/views.py::CircuitGroupAssignmentView",
+    "at": "netbox/circuits/urls.py:31",
+    "literal": "circuit-group-assignments/<int:pk>/"
    },
    {
     "module": "netbox",
@@ -840,11 +937,29 @@
    {
     "module": "netbox",
     "method": "GET|POST",
+    "path": "/circuits/virtual-circuits/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/circuits/views.py::VirtualCircuitView",
+    "at": "netbox/circuits/urls.py:35",
+    "literal": "virtual-circuits/<int:pk>/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
     "path": "/circuits/virtual-circuit-types/",
     "kind": "model",
     "handler": "netbox/circuits/views.py::VirtualCircuitTypeListView",
     "at": "netbox/circuits/urls.py:37",
     "literal": "virtual-circuit-types/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
+    "path": "/circuits/virtual-circuit-types/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/circuits/views.py::VirtualCircuitTypeView",
+    "at": "netbox/circuits/urls.py:38",
+    "literal": "virtual-circuit-types/<int:pk>/"
    },
    {
     "module": "netbox",
@@ -907,11 +1022,29 @@
    {
     "module": "netbox",
     "method": "GET|POST",
+    "path": "/core/data-sources/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/core/views.py::DataSourceView",
+    "at": "netbox/core/urls.py:11",
+    "literal": "data-sources/<int:pk>/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
     "path": "/core/data-files/",
     "kind": "model",
     "handler": "netbox/core/views.py::DataFileListView",
     "at": "netbox/core/urls.py:13",
     "literal": "data-files/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
+    "path": "/core/data-files/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/core/views.py::DataFileView",
+    "at": "netbox/core/urls.py:14",
+    "literal": "data-files/<int:pk>/"
    },
    {
     "module": "netbox",
@@ -924,12 +1057,30 @@
    },
    {
     "module": "netbox",
+    "method": "GET|POST",
+    "path": "/core/jobs/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/core/views.py::JobView",
+    "at": "netbox/core/urls.py:17",
+    "literal": "jobs/<int:pk>/"
+   },
+   {
+    "module": "netbox",
     "method": "GET",
     "path": "/core/changelog/",
     "kind": "model",
     "handler": "netbox/core/views.py::ObjectChangeListView",
     "at": "netbox/core/urls.py:19",
     "literal": "changelog/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET",
+    "path": "/core/changelog/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/core/views.py::ObjectChangeView",
+    "at": "netbox/core/urls.py:20",
+    "literal": "changelog/<int:pk>/"
    },
    {
     "module": "netbox",
@@ -1014,6 +1165,15 @@
    },
    {
     "module": "netbox",
+    "method": "GET|POST",
+    "path": "/core/config-revisions/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/core/views.py::ConfigRevisionView",
+    "at": "netbox/core/urls.py:50",
+    "literal": "config-revisions/<int:pk>/"
+   },
+   {
+    "module": "netbox",
     "method": "GET",
     "path": "/core/system/",
     "handler": "netbox/core/views.py::SystemView",
@@ -1056,11 +1216,29 @@
    {
     "module": "netbox",
     "method": "GET|POST",
+    "path": "/dcim/regions/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/dcim/views.py::RegionView",
+    "at": "netbox/dcim/urls.py:11",
+    "literal": "regions/<int:pk>/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
     "path": "/dcim/site-groups/",
     "kind": "model",
     "handler": "netbox/dcim/views.py::SiteGroupListView",
     "at": "netbox/dcim/urls.py:13",
     "literal": "site-groups/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
+    "path": "/dcim/site-groups/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/dcim/views.py::SiteGroupView",
+    "at": "netbox/dcim/urls.py:14",
+    "literal": "site-groups/<int:pk>/"
    },
    {
     "module": "netbox",
@@ -1074,11 +1252,29 @@
    {
     "module": "netbox",
     "method": "GET|POST",
+    "path": "/dcim/sites/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/dcim/views.py::SiteView",
+    "at": "netbox/dcim/urls.py:17",
+    "literal": "sites/<int:pk>/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
     "path": "/dcim/locations/",
     "kind": "model",
     "handler": "netbox/dcim/views.py::LocationListView",
     "at": "netbox/dcim/urls.py:19",
     "literal": "locations/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
+    "path": "/dcim/locations/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/dcim/views.py::LocationView",
+    "at": "netbox/dcim/urls.py:20",
+    "literal": "locations/<int:pk>/"
    },
    {
     "module": "netbox",
@@ -1092,11 +1288,29 @@
    {
     "module": "netbox",
     "method": "GET|POST",
+    "path": "/dcim/rack-groups/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/dcim/views.py::RackGroupView",
+    "at": "netbox/dcim/urls.py:23",
+    "literal": "rack-groups/<int:pk>/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
     "path": "/dcim/rack-roles/",
     "kind": "model",
     "handler": "netbox/dcim/views.py::RackRoleListView",
     "at": "netbox/dcim/urls.py:25",
     "literal": "rack-roles/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
+    "path": "/dcim/rack-roles/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/dcim/views.py::RackRoleView",
+    "at": "netbox/dcim/urls.py:26",
+    "literal": "rack-roles/<int:pk>/"
    },
    {
     "module": "netbox",
@@ -1110,11 +1324,29 @@
    {
     "module": "netbox",
     "method": "GET|POST",
+    "path": "/dcim/rack-reservations/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/dcim/views.py::RackReservationView",
+    "at": "netbox/dcim/urls.py:29",
+    "literal": "rack-reservations/<int:pk>/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
     "path": "/dcim/racks/",
     "kind": "model",
     "handler": "netbox/dcim/views.py::RackListView",
     "at": "netbox/dcim/urls.py:31",
     "literal": "racks/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
+    "path": "/dcim/racks/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/dcim/views.py::RackView",
+    "at": "netbox/dcim/urls.py:32",
+    "literal": "racks/<int:pk>/"
    },
    {
     "module": "netbox",
@@ -1136,11 +1368,29 @@
    {
     "module": "netbox",
     "method": "GET|POST",
+    "path": "/dcim/rack-types/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/dcim/views.py::RackTypeView",
+    "at": "netbox/dcim/urls.py:36",
+    "literal": "rack-types/<int:pk>/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
     "path": "/dcim/manufacturers/",
     "kind": "model",
     "handler": "netbox/dcim/views.py::ManufacturerListView",
     "at": "netbox/dcim/urls.py:38",
     "literal": "manufacturers/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
+    "path": "/dcim/manufacturers/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/dcim/views.py::ManufacturerView",
+    "at": "netbox/dcim/urls.py:39",
+    "literal": "manufacturers/<int:pk>/"
    },
    {
     "module": "netbox",
@@ -1154,11 +1404,29 @@
    {
     "module": "netbox",
     "method": "GET|POST",
+    "path": "/dcim/device-types/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/dcim/views.py::DeviceTypeView",
+    "at": "netbox/dcim/urls.py:42",
+    "literal": "device-types/<int:pk>/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
     "path": "/dcim/module-bay-types/",
     "kind": "model",
     "handler": "netbox/dcim/views.py::ModuleBayTypeListView",
     "at": "netbox/dcim/urls.py:44",
     "literal": "module-bay-types/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
+    "path": "/dcim/module-bay-types/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/dcim/views.py::ModuleBayTypeView",
+    "at": "netbox/dcim/urls.py:45",
+    "literal": "module-bay-types/<int:pk>/"
    },
    {
     "module": "netbox",
@@ -1172,11 +1440,29 @@
    {
     "module": "netbox",
     "method": "GET|POST",
+    "path": "/dcim/module-type-profiles/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/dcim/views.py::ModuleTypeProfileView",
+    "at": "netbox/dcim/urls.py:48",
+    "literal": "module-type-profiles/<int:pk>/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
     "path": "/dcim/module-types/",
     "kind": "model",
     "handler": "netbox/dcim/views.py::ModuleTypeListView",
     "at": "netbox/dcim/urls.py:50",
     "literal": "module-types/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
+    "path": "/dcim/module-types/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/dcim/views.py::ModuleTypeView",
+    "at": "netbox/dcim/urls.py:51",
+    "literal": "module-types/<int:pk>/"
    },
    {
     "module": "netbox",
@@ -1190,11 +1476,29 @@
    {
     "module": "netbox",
     "method": "GET|POST",
+    "path": "/dcim/console-port-templates/<int:pk>/",
+    "kind": "model without a page",
+    "handler": "netbox/dcim/views.py::ConsolePortTemplateEditView",
+    "at": "netbox/dcim/urls.py:54",
+    "literal": "console-port-templates/<int:pk>/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
     "path": "/dcim/console-server-port-templates/",
     "kind": "model without a list",
     "handler": "netbox/dcim/views.py::ConsoleServerPortTemplateCreateView",
     "at": "netbox/dcim/urls.py:56",
     "literal": "console-server-port-templates/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
+    "path": "/dcim/console-server-port-templates/<int:pk>/",
+    "kind": "model without a page",
+    "handler": "netbox/dcim/views.py::ConsoleServerPortTemplateEditView",
+    "at": "netbox/dcim/urls.py:57",
+    "literal": "console-server-port-templates/<int:pk>/"
    },
    {
     "module": "netbox",
@@ -1208,11 +1512,29 @@
    {
     "module": "netbox",
     "method": "GET|POST",
+    "path": "/dcim/power-port-templates/<int:pk>/",
+    "kind": "model without a page",
+    "handler": "netbox/dcim/views.py::PowerPortTemplateEditView",
+    "at": "netbox/dcim/urls.py:60",
+    "literal": "power-port-templates/<int:pk>/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
     "path": "/dcim/power-outlet-templates/",
     "kind": "model without a list",
     "handler": "netbox/dcim/views.py::PowerOutletTemplateCreateView",
     "at": "netbox/dcim/urls.py:62",
     "literal": "power-outlet-templates/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
+    "path": "/dcim/power-outlet-templates/<int:pk>/",
+    "kind": "model without a page",
+    "handler": "netbox/dcim/views.py::PowerOutletTemplateEditView",
+    "at": "netbox/dcim/urls.py:63",
+    "literal": "power-outlet-templates/<int:pk>/"
    },
    {
     "module": "netbox",
@@ -1226,11 +1548,29 @@
    {
     "module": "netbox",
     "method": "GET|POST",
+    "path": "/dcim/cooling-intake-templates/<int:pk>/",
+    "kind": "model without a page",
+    "handler": "netbox/dcim/views.py::CoolingIntakeTemplateEditView",
+    "at": "netbox/dcim/urls.py:66",
+    "literal": "cooling-intake-templates/<int:pk>/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
     "path": "/dcim/cooling-outflow-templates/",
     "kind": "model without a list",
     "handler": "netbox/dcim/views.py::CoolingOutflowTemplateCreateView",
     "at": "netbox/dcim/urls.py:68",
     "literal": "cooling-outflow-templates/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
+    "path": "/dcim/cooling-outflow-templates/<int:pk>/",
+    "kind": "model without a page",
+    "handler": "netbox/dcim/views.py::CoolingOutflowTemplateEditView",
+    "at": "netbox/dcim/urls.py:69",
+    "literal": "cooling-outflow-templates/<int:pk>/"
    },
    {
     "module": "netbox",
@@ -1244,11 +1584,29 @@
    {
     "module": "netbox",
     "method": "GET|POST",
+    "path": "/dcim/interface-templates/<int:pk>/",
+    "kind": "model without a page",
+    "handler": "netbox/dcim/views.py::InterfaceTemplateEditView",
+    "at": "netbox/dcim/urls.py:72",
+    "literal": "interface-templates/<int:pk>/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
     "path": "/dcim/front-port-templates/",
     "kind": "model without a list",
     "handler": "netbox/dcim/views.py::FrontPortTemplateCreateView",
     "at": "netbox/dcim/urls.py:74",
     "literal": "front-port-templates/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
+    "path": "/dcim/front-port-templates/<int:pk>/",
+    "kind": "model without a page",
+    "handler": "netbox/dcim/views.py::FrontPortTemplateEditView",
+    "at": "netbox/dcim/urls.py:75",
+    "literal": "front-port-templates/<int:pk>/"
    },
    {
     "module": "netbox",
@@ -1262,11 +1620,29 @@
    {
     "module": "netbox",
     "method": "GET|POST",
+    "path": "/dcim/rear-port-templates/<int:pk>/",
+    "kind": "model without a page",
+    "handler": "netbox/dcim/views.py::RearPortTemplateEditView",
+    "at": "netbox/dcim/urls.py:78",
+    "literal": "rear-port-templates/<int:pk>/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
     "path": "/dcim/device-bay-templates/",
     "kind": "model without a list",
     "handler": "netbox/dcim/views.py::DeviceBayTemplateCreateView",
     "at": "netbox/dcim/urls.py:80",
     "literal": "device-bay-templates/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
+    "path": "/dcim/device-bay-templates/<int:pk>/",
+    "kind": "model without a page",
+    "handler": "netbox/dcim/views.py::DeviceBayTemplateEditView",
+    "at": "netbox/dcim/urls.py:81",
+    "literal": "device-bay-templates/<int:pk>/"
    },
    {
     "module": "netbox",
@@ -1280,11 +1656,29 @@
    {
     "module": "netbox",
     "method": "GET|POST",
+    "path": "/dcim/module-bay-templates/<int:pk>/",
+    "kind": "model without a page",
+    "handler": "netbox/dcim/views.py::ModuleBayTemplateEditView",
+    "at": "netbox/dcim/urls.py:84",
+    "literal": "module-bay-templates/<int:pk>/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
     "path": "/dcim/inventory-item-templates/",
     "kind": "model without a list",
     "handler": "netbox/dcim/views.py::InventoryItemTemplateCreateView",
     "at": "netbox/dcim/urls.py:86",
     "literal": "inventory-item-templates/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
+    "path": "/dcim/inventory-item-templates/<int:pk>/",
+    "kind": "model without a page",
+    "handler": "netbox/dcim/views.py::InventoryItemTemplateEditView",
+    "at": "netbox/dcim/urls.py:87",
+    "literal": "inventory-item-templates/<int:pk>/"
    },
    {
     "module": "netbox",
@@ -1298,11 +1692,29 @@
    {
     "module": "netbox",
     "method": "GET|POST",
+    "path": "/dcim/device-roles/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/dcim/views.py::DeviceRoleView",
+    "at": "netbox/dcim/urls.py:90",
+    "literal": "device-roles/<int:pk>/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
     "path": "/dcim/platforms/",
     "kind": "model",
     "handler": "netbox/dcim/views.py::PlatformListView",
     "at": "netbox/dcim/urls.py:92",
     "literal": "platforms/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
+    "path": "/dcim/platforms/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/dcim/views.py::PlatformView",
+    "at": "netbox/dcim/urls.py:93",
+    "literal": "platforms/<int:pk>/"
    },
    {
     "module": "netbox",
@@ -1316,11 +1728,29 @@
    {
     "module": "netbox",
     "method": "GET|POST",
+    "path": "/dcim/devices/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/dcim/views.py::DeviceView",
+    "at": "netbox/dcim/urls.py:96",
+    "literal": "devices/<int:pk>/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
     "path": "/dcim/virtual-device-contexts/",
     "kind": "model",
     "handler": "netbox/dcim/views.py::VirtualDeviceContextListView",
     "at": "netbox/dcim/urls.py:98",
     "literal": "virtual-device-contexts/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
+    "path": "/dcim/virtual-device-contexts/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/dcim/views.py::VirtualDeviceContextView",
+    "at": "netbox/dcim/urls.py:99",
+    "literal": "virtual-device-contexts/<int:pk>/"
    },
    {
     "module": "netbox",
@@ -1334,11 +1764,29 @@
    {
     "module": "netbox",
     "method": "GET|POST",
+    "path": "/dcim/modules/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/dcim/views.py::ModuleView",
+    "at": "netbox/dcim/urls.py:102",
+    "literal": "modules/<int:pk>/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
     "path": "/dcim/console-ports/",
     "kind": "model",
     "handler": "netbox/dcim/views.py::ConsolePortListView",
     "at": "netbox/dcim/urls.py:104",
     "literal": "console-ports/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
+    "path": "/dcim/console-ports/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/dcim/views.py::ConsolePortView",
+    "at": "netbox/dcim/urls.py:105",
+    "literal": "console-ports/<int:pk>/"
    },
    {
     "module": "netbox",
@@ -1359,6 +1807,15 @@
    },
    {
     "module": "netbox",
+    "method": "GET|POST",
+    "path": "/dcim/console-server-ports/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/dcim/views.py::ConsoleServerPortView",
+    "at": "netbox/dcim/urls.py:113",
+    "literal": "console-server-ports/<int:pk>/"
+   },
+   {
+    "module": "netbox",
     "method": "POST",
     "path": "/dcim/devices/console-server-ports/add/",
     "handler": "netbox/dcim/views.py::DeviceBulkAddConsoleServerPortView",
@@ -1373,6 +1830,15 @@
     "handler": "netbox/dcim/views.py::PowerPortListView",
     "at": "netbox/dcim/urls.py:120",
     "literal": "power-ports/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
+    "path": "/dcim/power-ports/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/dcim/views.py::PowerPortView",
+    "at": "netbox/dcim/urls.py:121",
+    "literal": "power-ports/<int:pk>/"
    },
    {
     "module": "netbox",
@@ -1393,6 +1859,15 @@
    },
    {
     "module": "netbox",
+    "method": "GET|POST",
+    "path": "/dcim/power-outlets/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/dcim/views.py::PowerOutletView",
+    "at": "netbox/dcim/urls.py:125",
+    "literal": "power-outlets/<int:pk>/"
+   },
+   {
+    "module": "netbox",
     "method": "POST",
     "path": "/dcim/devices/power-outlets/add/",
     "handler": "netbox/dcim/views.py::DeviceBulkAddPowerOutletView",
@@ -1407,6 +1882,15 @@
     "handler": "netbox/dcim/views.py::CoolingIntakeListView",
     "at": "netbox/dcim/urls.py:132",
     "literal": "cooling-intakes/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
+    "path": "/dcim/cooling-intakes/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/dcim/views.py::CoolingIntakeView",
+    "at": "netbox/dcim/urls.py:133",
+    "literal": "cooling-intakes/<int:pk>/"
    },
    {
     "module": "netbox",
@@ -1427,6 +1911,15 @@
    },
    {
     "module": "netbox",
+    "method": "GET|POST",
+    "path": "/dcim/cooling-outflows/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/dcim/views.py::CoolingOutflowView",
+    "at": "netbox/dcim/urls.py:141",
+    "literal": "cooling-outflows/<int:pk>/"
+   },
+   {
+    "module": "netbox",
     "method": "POST",
     "path": "/dcim/devices/cooling-outflows/add/",
     "handler": "netbox/dcim/views.py::DeviceBulkAddCoolingOutflowView",
@@ -1441,6 +1934,15 @@
     "handler": "netbox/dcim/views.py::InterfaceListView",
     "at": "netbox/dcim/urls.py:148",
     "literal": "interfaces/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
+    "path": "/dcim/interfaces/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/dcim/views.py::InterfaceView",
+    "at": "netbox/dcim/urls.py:149",
+    "literal": "interfaces/<int:pk>/"
    },
    {
     "module": "netbox",
@@ -1462,11 +1964,29 @@
    {
     "module": "netbox",
     "method": "GET|POST",
+    "path": "/dcim/front-ports/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/dcim/views.py::FrontPortView",
+    "at": "netbox/dcim/urls.py:153",
+    "literal": "front-ports/<int:pk>/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
     "path": "/dcim/rear-ports/",
     "kind": "model",
     "handler": "netbox/dcim/views.py::RearPortListView",
     "at": "netbox/dcim/urls.py:155",
     "literal": "rear-ports/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
+    "path": "/dcim/rear-ports/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/dcim/views.py::RearPortView",
+    "at": "netbox/dcim/urls.py:156",
+    "literal": "rear-ports/<int:pk>/"
    },
    {
     "module": "netbox",
@@ -1487,6 +2007,15 @@
    },
    {
     "module": "netbox",
+    "method": "GET|POST",
+    "path": "/dcim/module-bays/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/dcim/views.py::ModuleBayView",
+    "at": "netbox/dcim/urls.py:160",
+    "literal": "module-bays/<int:pk>/"
+   },
+   {
+    "module": "netbox",
     "method": "POST",
     "path": "/dcim/devices/module-bays/add/",
     "handler": "netbox/dcim/views.py::DeviceBulkAddModuleBayView",
@@ -1504,6 +2033,15 @@
    },
    {
     "module": "netbox",
+    "method": "GET|POST",
+    "path": "/dcim/device-bays/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/dcim/views.py::DeviceBayView",
+    "at": "netbox/dcim/urls.py:164",
+    "literal": "device-bays/<int:pk>/"
+   },
+   {
+    "module": "netbox",
     "method": "POST",
     "path": "/dcim/devices/device-bays/add/",
     "handler": "netbox/dcim/views.py::DeviceBulkAddDeviceBayView",
@@ -1518,6 +2056,15 @@
     "handler": "netbox/dcim/views.py::InventoryItemListView",
     "at": "netbox/dcim/urls.py:167",
     "literal": "inventory-items/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
+    "path": "/dcim/inventory-items/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/dcim/views.py::InventoryItemView",
+    "at": "netbox/dcim/urls.py:168",
+    "literal": "inventory-items/<int:pk>/"
    },
    {
     "module": "netbox",
@@ -1539,6 +2086,15 @@
    {
     "module": "netbox",
     "method": "GET|POST",
+    "path": "/dcim/inventory-item-roles/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/dcim/views.py::InventoryItemRoleView",
+    "at": "netbox/dcim/urls.py:176",
+    "literal": "inventory-item-roles/<int:pk>/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
     "path": "/dcim/cables/",
     "kind": "model",
     "handler": "netbox/dcim/views.py::CableListView",
@@ -1548,11 +2104,29 @@
    {
     "module": "netbox",
     "method": "GET|POST",
+    "path": "/dcim/cables/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/dcim/views.py::CableView",
+    "at": "netbox/dcim/urls.py:179",
+    "literal": "cables/<int:pk>/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
     "path": "/dcim/cable-bundles/",
     "kind": "model",
     "handler": "netbox/dcim/views.py::CableBundleListView",
     "at": "netbox/dcim/urls.py:181",
     "literal": "cable-bundles/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
+    "path": "/dcim/cable-bundles/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/dcim/views.py::CableBundleView",
+    "at": "netbox/dcim/urls.py:182",
+    "literal": "cable-bundles/<int:pk>/"
    },
    {
     "module": "netbox",
@@ -1590,6 +2164,15 @@
    {
     "module": "netbox",
     "method": "GET|POST",
+    "path": "/dcim/virtual-chassis/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/dcim/views.py::VirtualChassisView",
+    "at": "netbox/dcim/urls.py:190",
+    "literal": "virtual-chassis/<int:pk>/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
     "path": "/dcim/virtual-chassis-members/<int:pk>/delete/",
     "handler": "netbox/dcim/views.py::VirtualChassisRemoveMemberView",
     "at": "netbox/dcim/urls.py:192",
@@ -1607,11 +2190,29 @@
    {
     "module": "netbox",
     "method": "GET|POST",
+    "path": "/dcim/power-panels/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/dcim/views.py::PowerPanelView",
+    "at": "netbox/dcim/urls.py:198",
+    "literal": "power-panels/<int:pk>/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
     "path": "/dcim/power-feeds/",
     "kind": "model",
     "handler": "netbox/dcim/views.py::PowerFeedListView",
     "at": "netbox/dcim/urls.py:200",
     "literal": "power-feeds/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
+    "path": "/dcim/power-feeds/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/dcim/views.py::PowerFeedView",
+    "at": "netbox/dcim/urls.py:201",
+    "literal": "power-feeds/<int:pk>/"
    },
    {
     "module": "netbox",
@@ -1625,11 +2226,29 @@
    {
     "module": "netbox",
     "method": "GET|POST",
+    "path": "/dcim/cooling-sources/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/dcim/views.py::CoolingSourceView",
+    "at": "netbox/dcim/urls.py:204",
+    "literal": "cooling-sources/<int:pk>/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
     "path": "/dcim/cooling-feeds/",
     "kind": "model",
     "handler": "netbox/dcim/views.py::CoolingFeedListView",
     "at": "netbox/dcim/urls.py:206",
     "literal": "cooling-feeds/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
+    "path": "/dcim/cooling-feeds/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/dcim/views.py::CoolingFeedView",
+    "at": "netbox/dcim/urls.py:207",
+    "literal": "cooling-feeds/<int:pk>/"
    },
    {
     "module": "netbox",
@@ -1643,11 +2262,29 @@
    {
     "module": "netbox",
     "method": "GET|POST",
+    "path": "/dcim/mac-addresses/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/dcim/views.py::MACAddressView",
+    "at": "netbox/dcim/urls.py:210",
+    "literal": "mac-addresses/<int:pk>/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
     "path": "/extras/custom-fields/",
     "kind": "model",
     "handler": "netbox/extras/views.py::CustomFieldListView",
     "at": "netbox/extras/urls.py:9",
     "literal": "custom-fields/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
+    "path": "/extras/custom-fields/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/extras/views.py::CustomFieldView",
+    "at": "netbox/extras/urls.py:10",
+    "literal": "custom-fields/<int:pk>/"
    },
    {
     "module": "netbox",
@@ -1661,11 +2298,29 @@
    {
     "module": "netbox",
     "method": "GET|POST",
+    "path": "/extras/custom-field-choices/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/extras/views.py::CustomFieldChoiceSetView",
+    "at": "netbox/extras/urls.py:13",
+    "literal": "custom-field-choices/<int:pk>/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
     "path": "/extras/custom-links/",
     "kind": "model",
     "handler": "netbox/extras/views.py::CustomLinkListView",
     "at": "netbox/extras/urls.py:15",
     "literal": "custom-links/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
+    "path": "/extras/custom-links/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/extras/views.py::CustomLinkView",
+    "at": "netbox/extras/urls.py:16",
+    "literal": "custom-links/<int:pk>/"
    },
    {
     "module": "netbox",
@@ -1679,11 +2334,29 @@
    {
     "module": "netbox",
     "method": "GET|POST",
+    "path": "/extras/export-templates/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/extras/views.py::ExportTemplateView",
+    "at": "netbox/extras/urls.py:19",
+    "literal": "export-templates/<int:pk>/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
     "path": "/extras/table-configs/",
     "kind": "model",
     "handler": "netbox/extras/views.py::TableConfigListView",
     "at": "netbox/extras/urls.py:21",
     "literal": "table-configs/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
+    "path": "/extras/table-configs/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/extras/views.py::TableConfigView",
+    "at": "netbox/extras/urls.py:22",
+    "literal": "table-configs/<int:pk>/"
    },
    {
     "module": "netbox",
@@ -1697,11 +2370,29 @@
    {
     "module": "netbox",
     "method": "GET|POST",
+    "path": "/extras/saved-filters/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/extras/views.py::SavedFilterView",
+    "at": "netbox/extras/urls.py:25",
+    "literal": "saved-filters/<int:pk>/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
     "path": "/extras/bookmarks/",
     "kind": "model without a list",
     "handler": "netbox/extras/views.py::BookmarkCreateView",
     "at": "netbox/extras/urls.py:27",
     "literal": "bookmarks/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
+    "path": "/extras/bookmarks/<int:pk>/",
+    "kind": "model without a page",
+    "handler": "netbox/extras/views.py::BookmarkDeleteView",
+    "at": "netbox/extras/urls.py:28",
+    "literal": "bookmarks/<int:pk>/"
    },
    {
     "module": "netbox",
@@ -1714,10 +2405,28 @@
    },
    {
     "module": "netbox",
+    "method": "GET|POST",
+    "path": "/extras/notification-groups/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/extras/views.py::NotificationGroupView",
+    "at": "netbox/extras/urls.py:31",
+    "literal": "notification-groups/<int:pk>/"
+   },
+   {
+    "module": "netbox",
     "method": "GET",
     "path": "/extras/notifications/",
     "handler": "netbox/extras/views.py::NotificationsView",
     "at": "netbox/extras/urls.py:33",
+    "literal": "notifications/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
+    "path": "/extras/notifications/",
+    "kind": "model without a list",
+    "handler": "netbox/extras/views.py::NotificationDismissAllView",
+    "at": "netbox/extras/urls.py:34",
     "literal": "notifications/"
    },
    {
@@ -1741,11 +2450,29 @@
    {
     "module": "netbox",
     "method": "GET|POST",
+    "path": "/extras/subscriptions/<int:pk>/",
+    "kind": "model without a page",
+    "handler": "netbox/extras/views.py::SubscriptionDeleteView",
+    "at": "netbox/extras/urls.py:38",
+    "literal": "subscriptions/<int:pk>/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
     "path": "/extras/webhooks/",
     "kind": "model",
     "handler": "netbox/extras/views.py::WebhookListView",
     "at": "netbox/extras/urls.py:40",
     "literal": "webhooks/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
+    "path": "/extras/webhooks/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/extras/views.py::WebhookView",
+    "at": "netbox/extras/urls.py:41",
+    "literal": "webhooks/<int:pk>/"
    },
    {
     "module": "netbox",
@@ -1759,11 +2486,29 @@
    {
     "module": "netbox",
     "method": "GET|POST",
+    "path": "/extras/event-rules/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/extras/views.py::EventRuleView",
+    "at": "netbox/extras/urls.py:44",
+    "literal": "event-rules/<int:pk>/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
     "path": "/extras/tags/",
     "kind": "model",
     "handler": "netbox/extras/views.py::TagListView",
     "at": "netbox/extras/urls.py:46",
     "literal": "tags/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
+    "path": "/extras/tags/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/extras/views.py::TagView",
+    "at": "netbox/extras/urls.py:47",
+    "literal": "tags/<int:pk>/"
    },
    {
     "module": "netbox",
@@ -1777,11 +2522,29 @@
    {
     "module": "netbox",
     "method": "GET|POST",
+    "path": "/extras/config-context-profiles/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/extras/views.py::ConfigContextProfileView",
+    "at": "netbox/extras/urls.py:50",
+    "literal": "config-context-profiles/<int:pk>/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
     "path": "/extras/config-contexts/",
     "kind": "model",
     "handler": "netbox/extras/views.py::ConfigContextListView",
     "at": "netbox/extras/urls.py:52",
     "literal": "config-contexts/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
+    "path": "/extras/config-contexts/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/extras/views.py::ConfigContextView",
+    "at": "netbox/extras/urls.py:53",
+    "literal": "config-contexts/<int:pk>/"
    },
    {
     "module": "netbox",
@@ -1795,6 +2558,15 @@
    {
     "module": "netbox",
     "method": "GET|POST",
+    "path": "/extras/config-templates/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/extras/views.py::ConfigTemplateView",
+    "at": "netbox/extras/urls.py:56",
+    "literal": "config-templates/<int:pk>/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
     "path": "/extras/image-attachments/",
     "kind": "model",
     "handler": "netbox/extras/views.py::ImageAttachmentListView",
@@ -1804,11 +2576,29 @@
    {
     "module": "netbox",
     "method": "GET|POST",
+    "path": "/extras/image-attachments/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/extras/views.py::ImageAttachmentView",
+    "at": "netbox/extras/urls.py:59",
+    "literal": "image-attachments/<int:pk>/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
     "path": "/extras/journal-entries/",
     "kind": "model",
     "handler": "netbox/extras/views.py::JournalEntryListView",
     "at": "netbox/extras/urls.py:61",
     "literal": "journal-entries/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
+    "path": "/extras/journal-entries/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/extras/views.py::JournalEntryView",
+    "at": "netbox/extras/urls.py:62",
+    "literal": "journal-entries/<int:pk>/"
    },
    {
     "module": "netbox",
@@ -1943,11 +2733,29 @@
    {
     "module": "netbox",
     "method": "GET|POST",
+    "path": "/ipam/asn-ranges/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/ipam/views.py::ASNRangeView",
+    "at": "netbox/ipam/urls.py:11",
+    "literal": "asn-ranges/<int:pk>/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
     "path": "/ipam/asns/",
     "kind": "model",
     "handler": "netbox/ipam/views.py::ASNListView",
     "at": "netbox/ipam/urls.py:13",
     "literal": "asns/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
+    "path": "/ipam/asns/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/ipam/views.py::ASNView",
+    "at": "netbox/ipam/urls.py:14",
+    "literal": "asns/<int:pk>/"
    },
    {
     "module": "netbox",
@@ -1961,11 +2769,29 @@
    {
     "module": "netbox",
     "method": "GET|POST",
+    "path": "/ipam/vrfs/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/ipam/views.py::VRFView",
+    "at": "netbox/ipam/urls.py:17",
+    "literal": "vrfs/<int:pk>/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
     "path": "/ipam/route-targets/",
     "kind": "model",
     "handler": "netbox/ipam/views.py::RouteTargetListView",
     "at": "netbox/ipam/urls.py:19",
     "literal": "route-targets/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
+    "path": "/ipam/route-targets/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/ipam/views.py::RouteTargetView",
+    "at": "netbox/ipam/urls.py:20",
+    "literal": "route-targets/<int:pk>/"
    },
    {
     "module": "netbox",
@@ -1979,11 +2805,29 @@
    {
     "module": "netbox",
     "method": "GET|POST",
+    "path": "/ipam/rirs/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/ipam/views.py::RIRView",
+    "at": "netbox/ipam/urls.py:23",
+    "literal": "rirs/<int:pk>/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
     "path": "/ipam/aggregates/",
     "kind": "model",
     "handler": "netbox/ipam/views.py::AggregateListView",
     "at": "netbox/ipam/urls.py:25",
     "literal": "aggregates/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
+    "path": "/ipam/aggregates/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/ipam/views.py::AggregateView",
+    "at": "netbox/ipam/urls.py:26",
+    "literal": "aggregates/<int:pk>/"
    },
    {
     "module": "netbox",
@@ -1997,11 +2841,29 @@
    {
     "module": "netbox",
     "method": "GET|POST",
+    "path": "/ipam/roles/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/ipam/views.py::RoleView",
+    "at": "netbox/ipam/urls.py:29",
+    "literal": "roles/<int:pk>/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
     "path": "/ipam/prefixes/",
     "kind": "model",
     "handler": "netbox/ipam/views.py::PrefixListView",
     "at": "netbox/ipam/urls.py:31",
     "literal": "prefixes/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
+    "path": "/ipam/prefixes/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/ipam/views.py::PrefixView",
+    "at": "netbox/ipam/urls.py:32",
+    "literal": "prefixes/<int:pk>/"
    },
    {
     "module": "netbox",
@@ -2015,11 +2877,29 @@
    {
     "module": "netbox",
     "method": "GET|POST",
+    "path": "/ipam/ip-ranges/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/ipam/views.py::IPRangeView",
+    "at": "netbox/ipam/urls.py:35",
+    "literal": "ip-ranges/<int:pk>/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
     "path": "/ipam/ip-addresses/",
     "kind": "model",
     "handler": "netbox/ipam/views.py::IPAddressListView",
     "at": "netbox/ipam/urls.py:37",
     "literal": "ip-addresses/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
+    "path": "/ipam/ip-addresses/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/ipam/views.py::IPAddressView",
+    "at": "netbox/ipam/urls.py:38",
+    "literal": "ip-addresses/<int:pk>/"
    },
    {
     "module": "netbox",
@@ -2033,11 +2913,29 @@
    {
     "module": "netbox",
     "method": "GET|POST",
+    "path": "/ipam/fhrp-groups/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/ipam/views.py::FHRPGroupView",
+    "at": "netbox/ipam/urls.py:41",
+    "literal": "fhrp-groups/<int:pk>/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
     "path": "/ipam/fhrp-group-assignments/",
     "kind": "model without a list",
     "handler": "netbox/ipam/views.py::FHRPGroupAssignmentEditView",
     "at": "netbox/ipam/urls.py:43",
     "literal": "fhrp-group-assignments/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
+    "path": "/ipam/fhrp-group-assignments/<int:pk>/",
+    "kind": "model without a page",
+    "handler": "netbox/ipam/views.py::FHRPGroupAssignmentEditView",
+    "at": "netbox/ipam/urls.py:44",
+    "literal": "fhrp-group-assignments/<int:pk>/"
    },
    {
     "module": "netbox",
@@ -2051,11 +2949,29 @@
    {
     "module": "netbox",
     "method": "GET|POST",
+    "path": "/ipam/vlan-groups/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/ipam/views.py::VLANGroupView",
+    "at": "netbox/ipam/urls.py:47",
+    "literal": "vlan-groups/<int:pk>/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
     "path": "/ipam/vlans/",
     "kind": "model",
     "handler": "netbox/ipam/views.py::VLANListView",
     "at": "netbox/ipam/urls.py:49",
     "literal": "vlans/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
+    "path": "/ipam/vlans/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/ipam/views.py::VLANView",
+    "at": "netbox/ipam/urls.py:50",
+    "literal": "vlans/<int:pk>/"
    },
    {
     "module": "netbox",
@@ -2069,11 +2985,29 @@
    {
     "module": "netbox",
     "method": "GET|POST",
+    "path": "/ipam/vlan-translation-policies/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/ipam/views.py::VLANTranslationPolicyView",
+    "at": "netbox/ipam/urls.py:53",
+    "literal": "vlan-translation-policies/<int:pk>/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
     "path": "/ipam/vlan-translation-rules/",
     "kind": "model",
     "handler": "netbox/ipam/views.py::VLANTranslationRuleListView",
     "at": "netbox/ipam/urls.py:55",
     "literal": "vlan-translation-rules/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
+    "path": "/ipam/vlan-translation-rules/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/ipam/views.py::VLANTranslationRuleView",
+    "at": "netbox/ipam/urls.py:56",
+    "literal": "vlan-translation-rules/<int:pk>/"
    },
    {
     "module": "netbox",
@@ -2087,11 +3021,29 @@
    {
     "module": "netbox",
     "method": "GET|POST",
+    "path": "/ipam/service-templates/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/ipam/views.py::ServiceTemplateView",
+    "at": "netbox/ipam/urls.py:59",
+    "literal": "service-templates/<int:pk>/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
     "path": "/ipam/services/",
     "kind": "model",
     "handler": "netbox/ipam/views.py::ServiceListView",
     "at": "netbox/ipam/urls.py:61",
     "literal": "services/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
+    "path": "/ipam/services/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/ipam/views.py::ServiceView",
+    "at": "netbox/ipam/urls.py:62",
+    "literal": "services/<int:pk>/"
    },
    {
     "module": "netbox",
@@ -2105,11 +3057,29 @@
    {
     "module": "netbox",
     "method": "GET|POST",
+    "path": "/tenancy/tenant-groups/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/tenancy/views.py::TenantGroupView",
+    "at": "netbox/tenancy/urls.py:11",
+    "literal": "tenant-groups/<int:pk>/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
     "path": "/tenancy/tenants/",
     "kind": "model",
     "handler": "netbox/tenancy/views.py::TenantListView",
     "at": "netbox/tenancy/urls.py:13",
     "literal": "tenants/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
+    "path": "/tenancy/tenants/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/tenancy/views.py::TenantView",
+    "at": "netbox/tenancy/urls.py:14",
+    "literal": "tenants/<int:pk>/"
    },
    {
     "module": "netbox",
@@ -2123,11 +3093,29 @@
    {
     "module": "netbox",
     "method": "GET|POST",
+    "path": "/tenancy/contact-groups/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/tenancy/views.py::ContactGroupView",
+    "at": "netbox/tenancy/urls.py:17",
+    "literal": "contact-groups/<int:pk>/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
     "path": "/tenancy/contact-roles/",
     "kind": "model",
     "handler": "netbox/tenancy/views.py::ContactRoleListView",
     "at": "netbox/tenancy/urls.py:19",
     "literal": "contact-roles/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
+    "path": "/tenancy/contact-roles/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/tenancy/views.py::ContactRoleView",
+    "at": "netbox/tenancy/urls.py:20",
+    "literal": "contact-roles/<int:pk>/"
    },
    {
     "module": "netbox",
@@ -2141,11 +3129,29 @@
    {
     "module": "netbox",
     "method": "GET|POST",
+    "path": "/tenancy/contacts/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/tenancy/views.py::ContactView",
+    "at": "netbox/tenancy/urls.py:23",
+    "literal": "contacts/<int:pk>/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
     "path": "/tenancy/contact-assignments/",
     "kind": "model",
     "handler": "netbox/tenancy/views.py::ContactAssignmentListView",
     "at": "netbox/tenancy/urls.py:25",
     "literal": "contact-assignments/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
+    "path": "/tenancy/contact-assignments/<int:pk>/",
+    "kind": "model without a page",
+    "handler": "netbox/tenancy/views.py::ContactAssignmentEditView",
+    "at": "netbox/tenancy/urls.py:26",
+    "literal": "contact-assignments/<int:pk>/"
    },
    {
     "module": "netbox",
@@ -2159,11 +3165,29 @@
    {
     "module": "netbox",
     "method": "GET|POST",
+    "path": "/users/tokens/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/users/views.py::TokenView",
+    "at": "netbox/users/urls.py:11",
+    "literal": "tokens/<int:pk>/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
     "path": "/users/users/",
     "kind": "model",
     "handler": "netbox/users/views.py::UserListView",
     "at": "netbox/users/urls.py:13",
     "literal": "users/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
+    "path": "/users/users/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/users/views.py::UserView",
+    "at": "netbox/users/urls.py:14",
+    "literal": "users/<int:pk>/"
    },
    {
     "module": "netbox",
@@ -2177,11 +3201,29 @@
    {
     "module": "netbox",
     "method": "GET|POST",
+    "path": "/users/groups/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/users/views.py::GroupView",
+    "at": "netbox/users/urls.py:17",
+    "literal": "groups/<int:pk>/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
     "path": "/users/permissions/",
     "kind": "model",
     "handler": "netbox/users/views.py::ObjectPermissionListView",
     "at": "netbox/users/urls.py:19",
     "literal": "permissions/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
+    "path": "/users/permissions/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/users/views.py::ObjectPermissionView",
+    "at": "netbox/users/urls.py:20",
+    "literal": "permissions/<int:pk>/"
    },
    {
     "module": "netbox",
@@ -2195,11 +3237,29 @@
    {
     "module": "netbox",
     "method": "GET|POST",
+    "path": "/users/owner-groups/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/users/views.py::OwnerGroupView",
+    "at": "netbox/users/urls.py:23",
+    "literal": "owner-groups/<int:pk>/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
     "path": "/users/owners/",
     "kind": "model",
     "handler": "netbox/users/views.py::OwnerListView",
     "at": "netbox/users/urls.py:25",
     "literal": "owners/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
+    "path": "/users/owners/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/users/views.py::OwnerView",
+    "at": "netbox/users/urls.py:26",
+    "literal": "owners/<int:pk>/"
    },
    {
     "module": "netbox",
@@ -2213,11 +3273,29 @@
    {
     "module": "netbox",
     "method": "GET|POST",
+    "path": "/virtualization/cluster-types/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/virtualization/views.py::ClusterTypeView",
+    "at": "netbox/virtualization/urls.py:11",
+    "literal": "cluster-types/<int:pk>/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
     "path": "/virtualization/cluster-groups/",
     "kind": "model",
     "handler": "netbox/virtualization/views.py::ClusterGroupListView",
     "at": "netbox/virtualization/urls.py:13",
     "literal": "cluster-groups/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
+    "path": "/virtualization/cluster-groups/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/virtualization/views.py::ClusterGroupView",
+    "at": "netbox/virtualization/urls.py:14",
+    "literal": "cluster-groups/<int:pk>/"
    },
    {
     "module": "netbox",
@@ -2231,11 +3309,29 @@
    {
     "module": "netbox",
     "method": "GET|POST",
+    "path": "/virtualization/clusters/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/virtualization/views.py::ClusterView",
+    "at": "netbox/virtualization/urls.py:17",
+    "literal": "clusters/<int:pk>/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
     "path": "/virtualization/virtual-machine-types/",
     "kind": "model",
     "handler": "netbox/virtualization/views.py::VirtualMachineTypeListView",
     "at": "netbox/virtualization/urls.py:19",
     "literal": "virtual-machine-types/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
+    "path": "/virtualization/virtual-machine-types/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/virtualization/views.py::VirtualMachineTypeView",
+    "at": "netbox/virtualization/urls.py:20",
+    "literal": "virtual-machine-types/<int:pk>/"
    },
    {
     "module": "netbox",
@@ -2249,11 +3345,29 @@
    {
     "module": "netbox",
     "method": "GET|POST",
+    "path": "/virtualization/virtual-machines/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/virtualization/views.py::VirtualMachineView",
+    "at": "netbox/virtualization/urls.py:23",
+    "literal": "virtual-machines/<int:pk>/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
     "path": "/virtualization/interfaces/",
     "kind": "model",
     "handler": "netbox/virtualization/views.py::VMInterfaceListView",
     "at": "netbox/virtualization/urls.py:25",
     "literal": "interfaces/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
+    "path": "/virtualization/interfaces/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/virtualization/views.py::VMInterfaceView",
+    "at": "netbox/virtualization/urls.py:26",
+    "literal": "interfaces/<int:pk>/"
    },
    {
     "module": "netbox",
@@ -2271,6 +3385,15 @@
     "handler": "netbox/virtualization/views.py::VirtualDiskListView",
     "at": "netbox/virtualization/urls.py:33",
     "literal": "virtual-disks/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
+    "path": "/virtualization/virtual-disks/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/virtualization/views.py::VirtualDiskView",
+    "at": "netbox/virtualization/urls.py:34",
+    "literal": "virtual-disks/<int:pk>/"
    },
    {
     "module": "netbox",
@@ -2292,11 +3415,29 @@
    {
     "module": "netbox",
     "method": "GET|POST",
+    "path": "/vpn/tunnel-groups/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/vpn/views.py::TunnelGroupView",
+    "at": "netbox/vpn/urls.py:11",
+    "literal": "tunnel-groups/<int:pk>/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
     "path": "/vpn/tunnels/",
     "kind": "model",
     "handler": "netbox/vpn/views.py::TunnelListView",
     "at": "netbox/vpn/urls.py:13",
     "literal": "tunnels/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
+    "path": "/vpn/tunnels/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/vpn/views.py::TunnelView",
+    "at": "netbox/vpn/urls.py:14",
+    "literal": "tunnels/<int:pk>/"
    },
    {
     "module": "netbox",
@@ -2310,11 +3451,29 @@
    {
     "module": "netbox",
     "method": "GET|POST",
+    "path": "/vpn/tunnel-terminations/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/vpn/views.py::TunnelTerminationView",
+    "at": "netbox/vpn/urls.py:17",
+    "literal": "tunnel-terminations/<int:pk>/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
     "path": "/vpn/ike-proposals/",
     "kind": "model",
     "handler": "netbox/vpn/views.py::IKEProposalListView",
     "at": "netbox/vpn/urls.py:19",
     "literal": "ike-proposals/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
+    "path": "/vpn/ike-proposals/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/vpn/views.py::IKEProposalView",
+    "at": "netbox/vpn/urls.py:20",
+    "literal": "ike-proposals/<int:pk>/"
    },
    {
     "module": "netbox",
@@ -2328,11 +3487,29 @@
    {
     "module": "netbox",
     "method": "GET|POST",
+    "path": "/vpn/ike-policies/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/vpn/views.py::IKEPolicyView",
+    "at": "netbox/vpn/urls.py:23",
+    "literal": "ike-policies/<int:pk>/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
     "path": "/vpn/ipsec-proposals/",
     "kind": "model",
     "handler": "netbox/vpn/views.py::IPSecProposalListView",
     "at": "netbox/vpn/urls.py:25",
     "literal": "ipsec-proposals/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
+    "path": "/vpn/ipsec-proposals/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/vpn/views.py::IPSecProposalView",
+    "at": "netbox/vpn/urls.py:26",
+    "literal": "ipsec-proposals/<int:pk>/"
    },
    {
     "module": "netbox",
@@ -2346,11 +3523,29 @@
    {
     "module": "netbox",
     "method": "GET|POST",
+    "path": "/vpn/ipsec-policies/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/vpn/views.py::IPSecPolicyView",
+    "at": "netbox/vpn/urls.py:29",
+    "literal": "ipsec-policies/<int:pk>/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
     "path": "/vpn/ipsec-profiles/",
     "kind": "model",
     "handler": "netbox/vpn/views.py::IPSecProfileListView",
     "at": "netbox/vpn/urls.py:31",
     "literal": "ipsec-profiles/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
+    "path": "/vpn/ipsec-profiles/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/vpn/views.py::IPSecProfileView",
+    "at": "netbox/vpn/urls.py:32",
+    "literal": "ipsec-profiles/<int:pk>/"
    },
    {
     "module": "netbox",
@@ -2364,11 +3559,29 @@
    {
     "module": "netbox",
     "method": "GET|POST",
+    "path": "/vpn/l2vpns/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/vpn/views.py::L2VPNView",
+    "at": "netbox/vpn/urls.py:35",
+    "literal": "l2vpns/<int:pk>/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
     "path": "/vpn/l2vpn-terminations/",
     "kind": "model",
     "handler": "netbox/vpn/views.py::L2VPNTerminationListView",
     "at": "netbox/vpn/urls.py:37",
     "literal": "l2vpn-terminations/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
+    "path": "/vpn/l2vpn-terminations/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/vpn/views.py::L2VPNTerminationView",
+    "at": "netbox/vpn/urls.py:38",
+    "literal": "l2vpn-terminations/<int:pk>/"
    },
    {
     "module": "netbox",
@@ -2382,6 +3595,15 @@
    {
     "module": "netbox",
     "method": "GET|POST",
+    "path": "/wireless/wireless-lan-groups/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/wireless/views.py::WirelessLANGroupView",
+    "at": "netbox/wireless/urls.py:11",
+    "literal": "wireless-lan-groups/<int:pk>/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
     "path": "/wireless/wireless-lans/",
     "kind": "model",
     "handler": "netbox/wireless/views.py::WirelessLANListView",
@@ -2391,11 +3613,29 @@
    {
     "module": "netbox",
     "method": "GET|POST",
+    "path": "/wireless/wireless-lans/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/wireless/views.py::WirelessLANView",
+    "at": "netbox/wireless/urls.py:14",
+    "literal": "wireless-lans/<int:pk>/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
     "path": "/wireless/wireless-links/",
     "kind": "model",
     "handler": "netbox/wireless/views.py::WirelessLinkListView",
     "at": "netbox/wireless/urls.py:16",
     "literal": "wireless-links/"
+   },
+   {
+    "module": "netbox",
+    "method": "GET|POST",
+    "path": "/wireless/wireless-links/<int:pk>/",
+    "kind": "model",
+    "handler": "netbox/wireless/views.py::WirelessLinkView",
+    "at": "netbox/wireless/urls.py:17",
+    "literal": "wireless-links/<int:pk>/"
    },
    {
     "module": "netbox",
@@ -3355,6 +4595,15 @@
     "handler": "netbox/extras/api/views.py::ConfigTemplateViewSet.render",
     "at": "netbox/extras/api/views.py:269",
     "literal": "render"
+   },
+   {
+    "module": "netbox",
+    "method": "POST",
+    "path": "/api/extras/config-templates/<int:pk>/sync/",
+    "kind": "router action, also on export templates, config contexts and config context profiles",
+    "handler": "netbox/netbox/api/features.py::SyncedDataMixin.sync",
+    "at": "netbox/netbox/api/features.py:20",
+    "literal": "sync"
    },
    {
     "module": "netbox",
@@ -4508,6 +5757,31 @@
     "module": "netbox",
     "symbol": ".github/scripts/triage_issue.py::main",
     "how": "run by the issue triage workflow"
+   },
+   {
+    "module": "netbox",
+    "symbol": "scripts/verify_dependencies.py::main",
+    "how": "run by the release workflow: compares requirements.txt with base_requirements.txt"
+   },
+   {
+    "module": "netbox",
+    "symbol": "scripts/verify_release_tag.py::main",
+    "how": "run by the release workflow: compares the tag with the version of the wheel"
+   },
+   {
+    "module": "netbox",
+    "symbol": "scripts/verify_sdist_contents.py::main",
+    "how": "run by the release workflow: checks the files of the source distribution"
+   },
+   {
+    "module": "netbox",
+    "symbol": "scripts/verify_wheel_contents.py::main",
+    "how": "run by the release workflow: checks the files of the wheel"
+   },
+   {
+    "module": "netbox",
+    "symbol": "scripts/verify_wheel_metadata.py::main",
+    "how": "run by the release workflow: checks the metadata of the wheel"
    }
   ],
   "command": [
@@ -4829,6 +6103,282 @@
     "symbol": "netbox/users/signals.py::create_userconfig",
     "at": "netbox/users/signals.py:57",
     "runs": "after a user is created"
+   },
+   {
+    "module": "netbox",
+    "symbol": "netbox/netbox/middleware.py::CommonMiddleware",
+    "at": "netbox/netbox/settings.py:536",
+    "runs": "on every request: no redirect to the address with a final slash for a write to the REST API"
+   },
+   {
+    "module": "netbox",
+    "symbol": "netbox/netbox/middleware.py::PrometheusAfterMiddleware",
+    "at": "netbox/netbox/settings.py:560",
+    "runs": "after every response, when metrics are enabled"
+   },
+   {
+    "module": "netbox",
+    "symbol": "netbox/core/signals.py::update_object_types",
+    "at": "netbox/core/signals.py:58",
+    "runs": "after the migrations of an app: records its object types"
+   },
+   {
+    "module": "netbox",
+    "symbol": "netbox/core/signals.py::snapshot_unsnapshotted_object",
+    "at": "netbox/core/signals.py:93",
+    "runs": "before an object saved without a snapshot is written"
+   },
+   {
+    "module": "netbox",
+    "symbol": "netbox/core/signals.py::clear_signal_history",
+    "at": "netbox/core/signals.py:289",
+    "runs": "at the end of every request"
+   },
+   {
+    "module": "netbox",
+    "symbol": "netbox/core/signals.py::clear_events_queue",
+    "at": "netbox/core/signals.py:297",
+    "runs": "when a change is aborted: drops the queued events"
+   },
+   {
+    "module": "netbox",
+    "symbol": "netbox/extras/signals.py::handle_cf_renamed",
+    "at": "netbox/extras/signals.py:102",
+    "runs": "after a custom field is saved: renames its data on the objects"
+   },
+   {
+    "module": "netbox",
+    "symbol": "netbox/extras/signals.py::handle_cf_deleted",
+    "at": "netbox/extras/signals.py:103",
+    "runs": "before a custom field is deleted: removes its data from the objects"
+   },
+   {
+    "module": "netbox",
+    "symbol": "netbox/extras/signals.py::handle_cf_object_types_changed",
+    "at": "netbox/extras/signals.py:104",
+    "runs": "when a custom field is assigned to object types or removed from them"
+   },
+   {
+    "module": "netbox",
+    "symbol": "netbox/extras/signals.py::handle_cf_cache_invalidation",
+    "at": "netbox/extras/signals.py:106",
+    "runs": "after a custom field is saved, deleted or assigned: clears the fields cached for the request"
+   },
+   {
+    "module": "netbox",
+    "symbol": "netbox/extras/signals.py::run_save_validators",
+    "at": "netbox/extras/signals.py:115",
+    "runs": "when an object is validated: runs the custom validators"
+   },
+   {
+    "module": "netbox",
+    "symbol": "netbox/extras/signals.py::validate_assigned_tags",
+    "at": "netbox/extras/signals.py:130",
+    "runs": "before a tag is assigned to an object"
+   },
+   {
+    "module": "netbox",
+    "symbol": "netbox/extras/signals.py::invalidate_on_configcontext_save",
+    "at": "netbox/extras/signals.py:148",
+    "runs": "after a config context is saved"
+   },
+   {
+    "module": "netbox",
+    "symbol": "netbox/extras/signals.py::invalidate_on_configcontext_delete",
+    "at": "netbox/extras/signals.py:158",
+    "runs": "before a config context is deleted"
+   },
+   {
+    "module": "netbox",
+    "symbol": "netbox/extras/signals.py::invalidate_on_configcontext_m2m_change",
+    "at": "netbox/extras/signals.py:213",
+    "runs": "when the scope of a config context changes"
+   },
+   {
+    "module": "netbox",
+    "symbol": "netbox/extras/signals.py::_make_object_save_handler",
+    "at": "netbox/extras/signals.py:255",
+    "runs": "after a device or a virtual machine is saved: marks its config context for rendering"
+   },
+   {
+    "module": "netbox",
+    "symbol": "netbox/extras/signals.py::invalidate_on_device_vm_tag_change",
+    "at": "netbox/extras/signals.py:261",
+    "runs": "when the tags of a device or a virtual machine change"
+   },
+   {
+    "module": "netbox",
+    "symbol": "netbox/extras/signals.py::_make_direct_upstream_handler",
+    "at": "netbox/extras/signals.py:360",
+    "runs": "after a site, location, cluster or tenant is saved: invalidates the config contexts of its devices"
+   },
+   {
+    "module": "netbox",
+    "symbol": "netbox/extras/signals.py::_make_reparent_handler",
+    "at": "netbox/extras/signals.py:376",
+    "runs": "after a region, site group, role, platform or location is saved: invalidates the config contexts below it"
+   },
+   {
+    "module": "netbox",
+    "symbol": "netbox/extras/signals.py::_make_upstream_delete_handler",
+    "at": "netbox/extras/signals.py:424",
+    "runs": "before a platform, region, site group, cluster or tenant group is deleted"
+   },
+   {
+    "module": "netbox",
+    "symbol": "netbox/dcim/signals.py::cache_presave_scope_fields",
+    "at": "netbox/dcim/signals.py:77",
+    "runs": "before a location or a rack is saved: keeps the old site and location"
+   },
+   {
+    "module": "netbox",
+    "symbol": "netbox/dcim/signals.py::handle_location_site_change",
+    "at": "netbox/dcim/signals.py:153",
+    "runs": "after a location is saved: moves its racks, devices and power panels to the new site"
+   },
+   {
+    "module": "netbox",
+    "symbol": "netbox/dcim/signals.py::handle_rack_site_change",
+    "at": "netbox/dcim/signals.py:195",
+    "runs": "after a rack is saved: moves its devices to the new site and location"
+   },
+   {
+    "module": "netbox",
+    "symbol": "netbox/dcim/signals.py::assign_virtualchassis_master",
+    "at": "netbox/dcim/signals.py:229",
+    "runs": "after a virtual chassis is created"
+   },
+   {
+    "module": "netbox",
+    "symbol": "netbox/dcim/signals.py::update_virtualchassis_member_search_cache",
+    "at": "netbox/dcim/signals.py:242",
+    "runs": "after a virtual chassis is renamed"
+   },
+   {
+    "module": "netbox",
+    "symbol": "netbox/dcim/signals.py::update_passthrough_port_paths",
+    "at": "netbox/dcim/signals.py:310",
+    "runs": "after a port mapping is saved or deleted"
+   },
+   {
+    "module": "netbox",
+    "symbol": "netbox/dcim/signals.py::nullify_connected_endpoints",
+    "at": "netbox/dcim/signals.py:324",
+    "runs": "after a cable termination is deleted"
+   },
+   {
+    "module": "netbox",
+    "symbol": "netbox/dcim/signals.py::update_channelized_cable_paths",
+    "at": "netbox/dcim/signals.py:406",
+    "runs": "after an interface is saved"
+   },
+   {
+    "module": "netbox",
+    "symbol": "netbox/dcim/signals.py::cleanup_channel_subinterface_paths",
+    "at": "netbox/dcim/signals.py:483",
+    "runs": "after an interface is deleted"
+   },
+   {
+    "module": "netbox",
+    "symbol": "netbox/dcim/signals.py::update_mac_address_interface",
+    "at": "netbox/dcim/signals.py:496",
+    "runs": "after an interface of a device or a virtual machine is saved"
+   },
+   {
+    "module": "netbox",
+    "symbol": "netbox/ipam/signals.py::handle_prefix_saved",
+    "at": "netbox/ipam/signals.py:30",
+    "runs": "after a prefix is saved: recounts the hierarchy around it"
+   },
+   {
+    "module": "netbox",
+    "symbol": "netbox/ipam/signals.py::handle_prefix_deleted",
+    "at": "netbox/ipam/signals.py:48",
+    "runs": "after a prefix is deleted: recounts the hierarchy around it"
+   },
+   {
+    "module": "netbox",
+    "symbol": "netbox/ipam/signals.py::clear_primary_ip",
+    "at": "netbox/ipam/signals.py:55",
+    "runs": "before an IP address is deleted: saves the devices and virtual machines that had it as primary"
+   },
+   {
+    "module": "netbox",
+    "symbol": "netbox/ipam/signals.py::clear_oob_ip",
+    "at": "netbox/ipam/signals.py:71",
+    "runs": "before an IP address is deleted: saves the devices that had it as out-of-band address"
+   },
+   {
+    "module": "netbox",
+    "symbol": "netbox/circuits/signals.py::rebuild_cablepaths",
+    "at": "netbox/circuits/signals.py:9",
+    "runs": "after a circuit termination is saved or deleted"
+   },
+   {
+    "module": "netbox",
+    "symbol": "netbox/virtualization/signals.py::update_virtualmachine_disk",
+    "at": "netbox/virtualization/signals.py:10",
+    "runs": "after a virtual disk is saved or deleted"
+   },
+   {
+    "module": "netbox",
+    "symbol": "netbox/virtualization/signals.py::update_virtualmachine_site",
+    "at": "netbox/virtualization/signals.py:21",
+    "runs": "after a cluster is saved"
+   },
+   {
+    "module": "netbox",
+    "symbol": "netbox/wireless/signals.py::update_connected_interfaces",
+    "at": "netbox/wireless/signals.py:18",
+    "runs": "after a wireless link is saved"
+   },
+   {
+    "module": "netbox",
+    "symbol": "netbox/wireless/signals.py::nullify_connected_interfaces",
+    "at": "netbox/wireless/signals.py:54",
+    "runs": "after a wireless link is deleted"
+   },
+   {
+    "module": "netbox",
+    "symbol": "netbox/users/signals.py::log_user_login_failed",
+    "at": "netbox/users/signals.py:14",
+    "runs": "when a sign-in fails"
+   },
+   {
+    "module": "netbox",
+    "symbol": "netbox/users/signals.py::update_last_login",
+    "at": "netbox/users/signals.py:32",
+    "runs": "after a sign-in, unless maintenance mode is on"
+   },
+   {
+    "module": "netbox",
+    "symbol": "netbox/users/signals.py::set_language_on_login",
+    "at": "netbox/users/signals.py:45",
+    "runs": "after a sign-in: applies the language of the user"
+   },
+   {
+    "module": "netbox",
+    "symbol": "netbox/utilities/counters.py::post_save_receiver",
+    "at": "netbox/utilities/counters.py:154",
+    "runs": "after an object counted by a parent is saved: updates the counter"
+   },
+   {
+    "module": "netbox",
+    "symbol": "netbox/utilities/counters.py::pre_delete_receiver",
+    "at": "netbox/utilities/counters.py:160",
+    "runs": "before an object counted by a parent is deleted"
+   },
+   {
+    "module": "netbox",
+    "symbol": "netbox/utilities/counters.py::post_delete_receiver",
+    "at": "netbox/utilities/counters.py:166",
+    "runs": "after an object counted by a parent is deleted: updates the counter"
+   },
+   {
+    "module": "netbox",
+    "symbol": "scripts/packaging/hatch_metadata.py::NetBoxMetadataHook",
+    "at": "pyproject.toml:91",
+    "runs": "when Hatch builds the package: computes the version and reads the dependencies"
    }
   ],
   "event": [
@@ -4876,6 +6426,48 @@
     "what": "Vouch - Manage by discussion, when a discussion is commented",
     "at": ".github/workflows/vouch-manage-by-discussion.yml:6",
     "runs_in": "Github Actions"
+   },
+   {
+    "module": "netbox",
+    "what": "object created: starts the event rules that name it",
+    "symbol": "netbox/core/events.py::OBJECT_CREATED",
+    "at": "netbox/core/apps.py:53"
+   },
+   {
+    "module": "netbox",
+    "what": "object updated: starts the event rules that name it",
+    "symbol": "netbox/core/events.py::OBJECT_UPDATED",
+    "at": "netbox/core/apps.py:54"
+   },
+   {
+    "module": "netbox",
+    "what": "object deleted: starts the event rules that name it",
+    "symbol": "netbox/core/events.py::OBJECT_DELETED",
+    "at": "netbox/core/apps.py:55"
+   },
+   {
+    "module": "netbox",
+    "what": "job started: starts the event rules that name it",
+    "symbol": "netbox/core/events.py::JOB_STARTED",
+    "at": "netbox/core/apps.py:56"
+   },
+   {
+    "module": "netbox",
+    "what": "job completed: starts the event rules that name it",
+    "symbol": "netbox/core/events.py::JOB_COMPLETED",
+    "at": "netbox/core/apps.py:57"
+   },
+   {
+    "module": "netbox",
+    "what": "job failed: starts the event rules that name it",
+    "symbol": "netbox/core/events.py::JOB_FAILED",
+    "at": "netbox/core/apps.py:58"
+   },
+   {
+    "module": "netbox",
+    "what": "job errored: starts the event rules that name it",
+    "symbol": "netbox/core/events.py::JOB_ERRORED",
+    "at": "netbox/core/apps.py:59"
    }
   ],
   "test": [
@@ -5257,6 +6849,27 @@
    "to": "anthropic",
    "method": "POST",
    "what": "messages of the issue triage"
+  },
+  {
+   "caller": ".github/scripts/triage_issue.py:169",
+   "to": "github",
+   "method": "GET",
+   "what": "search of similar issues with the gh command, in the issue triage"
+  },
+  {
+   "caller": ".github/workflows/claude-issue-triage.yml:214",
+   "to": "github",
+   "what": "the comment with the result of the triage"
+  },
+  {
+   "caller": ".github/workflows/release.yml:351",
+   "to": "pypi",
+   "what": "upload of the distributions to Test PyPI"
+  },
+  {
+   "caller": ".github/workflows/release.yml:385",
+   "to": "pypi",
+   "what": "upload of the distributions to PyPI"
   }
  ],
  "stores": {
@@ -5275,7 +6888,117 @@
     "netbox/dcim/views.py::SiteListView",
     "netbox/dcim/views.py::SiteView",
     "netbox/dcim/api/views.py::SiteViewSet",
-    "netbox/dcim/graphql/schema.py::DCIMQuery"
+    "netbox/dcim/graphql/schema.py::DCIMQuery",
+    "netbox/circuits/filtersets.py:67",
+    "netbox/circuits/filtersets.py:72",
+    "netbox/circuits/filtersets.py:253",
+    "netbox/circuits/filtersets.py:258",
+    "netbox/circuits/filtersets.py:336",
+    "netbox/circuits/filtersets.py:343",
+    "netbox/circuits/forms/filtersets.py:57",
+    "netbox/circuits/forms/filtersets.py:185",
+    "netbox/circuits/forms/filtersets.py:247",
+    "netbox/dcim/base_filtersets.py:46",
+    "netbox/dcim/base_filtersets.py:53",
+    "netbox/dcim/filtersets.py:274",
+    "netbox/dcim/filtersets.py:280",
+    "netbox/dcim/filtersets.py:420",
+    "netbox/dcim/filtersets.py:426",
+    "netbox/dcim/filtersets.py:545",
+    "netbox/dcim/filtersets.py:551",
+    "netbox/dcim/filtersets.py:1469",
+    "netbox/dcim/filtersets.py:1475",
+    "netbox/dcim/filtersets.py:1834",
+    "netbox/dcim/filtersets.py:1840",
+    "netbox/dcim/filtersets.py:1941",
+    "netbox/dcim/filtersets.py:1947",
+    "netbox/dcim/filtersets.py:2801",
+    "netbox/dcim/filtersets.py:2807",
+    "netbox/dcim/filtersets.py:3148",
+    "netbox/dcim/filtersets.py:3154",
+    "netbox/dcim/filtersets.py:3210",
+    "netbox/dcim/filtersets.py:3216",
+    "netbox/dcim/filtersets.py:3299",
+    "netbox/dcim/filtersets.py:3305",
+    "netbox/dcim/filtersets.py:3386",
+    "netbox/dcim/filtersets.py:3392",
+    "netbox/dcim/forms/bulk_edit.py:187",
+    "netbox/dcim/forms/bulk_edit.py:361",
+    "netbox/dcim/forms/bulk_edit.py:786",
+    "netbox/dcim/forms/bulk_edit.py:1001",
+    "netbox/dcim/forms/bulk_edit.py:1112",
+    "netbox/dcim/forms/bulk_import.py:161",
+    "netbox/dcim/forms/bulk_import.py:274",
+    "netbox/dcim/forms/bulk_import.py:389",
+    "netbox/dcim/forms/bulk_import.py:701",
+    "netbox/dcim/forms/bulk_import.py:1718",
+    "netbox/dcim/forms/bulk_import.py:1766",
+    "netbox/dcim/forms/bulk_import.py:2174",
+    "netbox/dcim/forms/bulk_import.py:2202",
+    "netbox/dcim/forms/bulk_import.py:2284",
+    "netbox/dcim/forms/bulk_import.py:2331",
+    "netbox/dcim/forms/filtersets.py:114",
+    "netbox/dcim/forms/filtersets.py:264",
+    "netbox/dcim/forms/filtersets.py:409",
+    "netbox/dcim/forms/filtersets.py:518",
+    "netbox/dcim/forms/filtersets.py:974",
+    "netbox/dcim/forms/filtersets.py:1201",
+    "netbox/dcim/forms/filtersets.py:1282",
+    "netbox/dcim/forms/filtersets.py:1320",
+    "netbox/dcim/forms/filtersets.py:1420",
+    "netbox/dcim/forms/filtersets.py:1461",
+    "netbox/dcim/forms/filtersets.py:1551",
+    "netbox/dcim/forms/filtersets.py:1613",
+    "netbox/dcim/forms/filtersets.py:2502",
+    "netbox/dcim/forms/filtersets.py:2526",
+    "netbox/dcim/forms/filtersets.py:2550",
+    "netbox/dcim/forms/model_forms.py:236",
+    "netbox/dcim/forms/model_forms.py:359",
+    "netbox/dcim/forms/model_forms.py:783",
+    "netbox/dcim/forms/model_forms.py:1094",
+    "netbox/dcim/forms/model_forms.py:1175",
+    "netbox/dcim/forms/object_create.py:340",
+    "netbox/dcim/models/sites.py:89",
+    "netbox/dcim/models/sites.py:160",
+    "netbox/extras/api/serializers_/configcontexts.py:67",
+    "netbox/extras/filtersets.py:750",
+    "netbox/extras/filtersets.py:755",
+    "netbox/extras/forms/filtersets.py:482",
+    "netbox/extras/forms/model_forms.py:756",
+    "netbox/ipam/api/serializers_/asns.py:67",
+    "netbox/ipam/filtersets.py:274",
+    "netbox/ipam/filtersets.py:279",
+    "netbox/ipam/filtersets.py:1028",
+    "netbox/ipam/filtersets.py:1034",
+    "netbox/ipam/filtersets.py:1040",
+    "netbox/ipam/filtersets.py:1047",
+    "netbox/ipam/filtersets.py:1082",
+    "netbox/ipam/forms/bulk_edit.py:115",
+    "netbox/ipam/forms/bulk_edit.py:399",
+    "netbox/ipam/forms/bulk_import.py:196",
+    "netbox/ipam/forms/bulk_import.py:516",
+    "netbox/ipam/forms/filtersets.py:174",
+    "netbox/ipam/forms/filtersets.py:254",
+    "netbox/ipam/forms/filtersets.py:485",
+    "netbox/ipam/forms/filtersets.py:588",
+    "netbox/ipam/forms/filtersets.py:597",
+    "netbox/ipam/forms/model_forms.py:164",
+    "netbox/ipam/forms/model_forms.py:724",
+    "netbox/virtualization/filtersets.py:246",
+    "netbox/virtualization/filtersets.py:252",
+    "netbox/virtualization/forms/bulk_edit.py:136",
+    "netbox/virtualization/forms/bulk_import.py:63",
+    "netbox/virtualization/forms/bulk_import.py:125",
+    "netbox/virtualization/forms/filtersets.py:79",
+    "netbox/virtualization/forms/filtersets.py:211",
+    "netbox/virtualization/forms/model_forms.py:121",
+    "netbox/virtualization/forms/model_forms.py:243",
+    "netbox/vpn/forms/filtersets.py:282",
+    "netbox/wireless/forms/bulk_import.py:90",
+    "netbox/wireless/forms/bulk_import.py:111",
+    "netbox/wireless/forms/filtersets.py:87",
+    "netbox/wireless/forms/model_forms.py:119",
+    "netbox/wireless/forms/model_forms.py:161"
    ]
   },
   "postgres/dcim_rack": {
@@ -5291,7 +7014,36 @@
    "reads": [
     "netbox/dcim/views.py::RackListView",
     "netbox/dcim/views.py::RackElevationListView",
-    "netbox/dcim/api/views.py::RackViewSet.elevation"
+    "netbox/dcim/api/views.py::RackViewSet.elevation",
+    "netbox/dcim/filtersets.py:539",
+    "netbox/dcim/filtersets.py:1495",
+    "netbox/dcim/filtersets.py:1860",
+    "netbox/dcim/filtersets.py:1866",
+    "netbox/dcim/filtersets.py:1967",
+    "netbox/dcim/filtersets.py:1973",
+    "netbox/dcim/filtersets.py:3241",
+    "netbox/dcim/filtersets.py:3404",
+    "netbox/dcim/forms/bulk_edit.py:1032",
+    "netbox/dcim/forms/bulk_edit.py:1169",
+    "netbox/dcim/forms/bulk_import.py:402",
+    "netbox/dcim/forms/bulk_import.py:714",
+    "netbox/dcim/forms/bulk_import.py:2221",
+    "netbox/dcim/forms/bulk_import.py:2350",
+    "netbox/dcim/forms/filtersets.py:131",
+    "netbox/dcim/forms/filtersets.py:488",
+    "netbox/dcim/forms/filtersets.py:542",
+    "netbox/dcim/forms/filtersets.py:992",
+    "netbox/dcim/forms/filtersets.py:1218",
+    "netbox/dcim/forms/filtersets.py:1337",
+    "netbox/dcim/forms/filtersets.py:1486",
+    "netbox/dcim/forms/filtersets.py:1630",
+    "netbox/dcim/forms/model_forms.py:464",
+    "netbox/dcim/forms/model_forms.py:799",
+    "netbox/dcim/forms/model_forms.py:1146",
+    "netbox/dcim/forms/model_forms.py:1209",
+    "netbox/dcim/forms/object_create.py:349",
+    "netbox/ipam/forms/filtersets.py:500",
+    "netbox/virtualization/forms/model_forms.py:130"
    ]
   },
   "postgres/dcim_device": {
@@ -5311,7 +7063,114 @@
     "netbox/dcim/views.py::DeviceListView",
     "netbox/dcim/views.py::DeviceView",
     "netbox/dcim/views.py::DeviceRenderConfigView",
-    "netbox/dcim/api/views.py::DeviceViewSet"
+    "netbox/dcim/api/views.py::DeviceViewSet",
+    "netbox/dcim/filtersets.py:2305",
+    "netbox/dcim/filtersets.py:1426",
+    "netbox/dcim/filtersets.py:1710",
+    "netbox/dcim/filtersets.py:1716",
+    "netbox/dcim/filtersets.py:1872",
+    "netbox/dcim/filtersets.py:1878",
+    "netbox/dcim/filtersets.py:1979",
+    "netbox/dcim/filtersets.py:1985",
+    "netbox/dcim/filtersets.py:2568",
+    "netbox/dcim/filtersets.py:2675",
+    "netbox/dcim/filtersets.py:2681",
+    "netbox/dcim/filtersets.py:2762",
+    "netbox/dcim/filtersets.py:2768",
+    "netbox/dcim/forms/bulk_create.py:35",
+    "netbox/dcim/forms/bulk_edit.py:1694",
+    "netbox/dcim/forms/bulk_edit.py:2194",
+    "netbox/dcim/forms/bulk_edit.py:2248",
+    "netbox/dcim/forms/bulk_edit.py:1715",
+    "netbox/dcim/forms/bulk_edit.py:1799",
+    "netbox/dcim/forms/bulk_edit.py:1864",
+    "netbox/dcim/forms/bulk_import.py:727",
+    "netbox/dcim/forms/bulk_import.py:810",
+    "netbox/dcim/forms/bulk_import.py:871",
+    "netbox/dcim/forms/bulk_import.py:897",
+    "netbox/dcim/forms/bulk_import.py:923",
+    "netbox/dcim/forms/bulk_import.py:944",
+    "netbox/dcim/forms/bulk_import.py:1000",
+    "netbox/dcim/forms/bulk_import.py:1023",
+    "netbox/dcim/forms/bulk_import.py:1081",
+    "netbox/dcim/forms/bulk_import.py:1137",
+    "netbox/dcim/forms/bulk_import.py:1294",
+    "netbox/dcim/forms/bulk_import.py:1400",
+    "netbox/dcim/forms/bulk_import.py:1419",
+    "netbox/dcim/forms/bulk_import.py:1437",
+    "netbox/dcim/forms/bulk_import.py:1442",
+    "netbox/dcim/forms/bulk_import.py:1491",
+    "netbox/dcim/forms/bulk_import.py:1508",
+    "netbox/dcim/forms/bulk_import.py:1613",
+    "netbox/dcim/forms/bulk_import.py:1725",
+    "netbox/dcim/forms/bulk_import.py:1773",
+    "netbox/dcim/forms/bulk_import.py:2156",
+    "netbox/dcim/forms/bulk_import.py:2405",
+    "netbox/dcim/forms/bulk_import.py:1471",
+    "netbox/dcim/forms/connections.py:34",
+    "netbox/dcim/forms/filtersets.py:160",
+    "netbox/dcim/forms/filtersets.py:1149",
+    "netbox/dcim/forms/filtersets.py:1181",
+    "netbox/dcim/forms/filtersets.py:1347",
+    "netbox/dcim/forms/filtersets.py:2465",
+    "netbox/dcim/forms/filtersets.py:2510",
+    "netbox/dcim/forms/filtersets.py:2534",
+    "netbox/dcim/forms/filtersets.py:2558",
+    "netbox/dcim/forms/model_forms.py:1257",
+    "netbox/dcim/forms/model_forms.py:968",
+    "netbox/dcim/forms/model_forms.py:1243",
+    "netbox/dcim/forms/model_forms.py:1289",
+    "netbox/dcim/forms/model_forms.py:1304",
+    "netbox/dcim/forms/model_forms.py:1841",
+    "netbox/dcim/forms/model_forms.py:2283",
+    "netbox/dcim/forms/model_forms.py:2472",
+    "netbox/dcim/forms/model_forms.py:2291",
+    "netbox/dcim/forms/object_create.py:253",
+    "netbox/dcim/forms/object_create.py:358",
+    "netbox/dcim/models/devices.py:1176",
+    "netbox/dcim/models/devices.py:1255",
+    "netbox/dcim/models/devices.py:344",
+    "netbox/dcim/models/devices.py:361",
+    "netbox/dcim/models/devices.py:1023",
+    "netbox/dcim/models/racks.py:443",
+    "netbox/dcim/models/racks.py:538",
+    "netbox/dcim/signals.py:235",
+    "netbox/dcim/signals.py:254",
+    "netbox/ipam/filtersets.py:794",
+    "netbox/ipam/filtersets.py:924",
+    "netbox/ipam/filtersets.py:1455",
+    "netbox/ipam/filtersets.py:1092",
+    "netbox/ipam/forms/bulk_import.py:317",
+    "netbox/ipam/forms/bulk_import.py:639",
+    "netbox/ipam/forms/bulk_import.py:668",
+    "netbox/ipam/forms/filtersets.py:392",
+    "netbox/ipam/forms/filtersets.py:685",
+    "netbox/ipam/graphql/filters.py:170",
+    "netbox/ipam/signals.py:61",
+    "netbox/ipam/signals.py:76",
+    "netbox/virtualization/filtersets.py:208",
+    "netbox/virtualization/filtersets.py:214",
+    "netbox/virtualization/forms/bulk_edit.py:149",
+    "netbox/virtualization/forms/bulk_import.py:139",
+    "netbox/virtualization/forms/filtersets.py:196",
+    "netbox/virtualization/forms/model_forms.py:139",
+    "netbox/virtualization/forms/model_forms.py:187",
+    "netbox/virtualization/forms/model_forms.py:262",
+    "netbox/virtualization/models/clusters.py:140",
+    "netbox/virtualization/models/clusters.py:147",
+    "netbox/virtualization/views.py:377",
+    "netbox/vpn/filtersets.py:426",
+    "netbox/vpn/filtersets.py:432",
+    "netbox/vpn/forms/bulk_import.py:86",
+    "netbox/vpn/forms/bulk_import.py:289",
+    "netbox/vpn/forms/filtersets.py:291",
+    "netbox/vpn/forms/model_forms.py:100",
+    "netbox/vpn/forms/model_forms.py:135",
+    "netbox/vpn/forms/model_forms.py:252",
+    "netbox/wireless/forms/bulk_import.py:97",
+    "netbox/wireless/forms/bulk_import.py:118",
+    "netbox/wireless/forms/model_forms.py:138",
+    "netbox/wireless/forms/model_forms.py:180"
    ]
   },
   "postgres/dcim_cable": {
@@ -5326,7 +7185,12 @@
    ],
    "reads": [
     "netbox/dcim/views.py::CableListView",
-    "netbox/dcim/signals.py::update_connected_endpoints"
+    "netbox/dcim/signals.py::update_connected_endpoints",
+    "netbox/dcim/api/views.py:611",
+    "netbox/dcim/filtersets.py:2072",
+    "netbox/dcim/filtersets.py:3048",
+    "netbox/dcim/models/cables.py:1344",
+    "netbox/dcim/models/devices.py:1249"
    ]
   },
   "postgres/dcim_cablepath": {
@@ -5342,7 +7206,22 @@
    ],
    "reads": [
     "netbox/dcim/views.py::PathTraceView",
-    "netbox/dcim/api/views.py::PassThroughPortMixin.paths"
+    "netbox/dcim/api/views.py::PassThroughPortMixin.paths",
+    "netbox/dcim/management/commands/trace_paths.py:61",
+    "netbox/dcim/management/commands/trace_paths.py:77",
+    "netbox/dcim/models/device_components.py:1449",
+    "netbox/dcim/signals.py:306",
+    "netbox/dcim/signals.py:318",
+    "netbox/dcim/signals.py:392",
+    "netbox/dcim/signals.py:459",
+    "netbox/dcim/signals.py:296",
+    "netbox/dcim/utils.py:198",
+    "netbox/dcim/utils.py:377",
+    "netbox/dcim/utils.py:437",
+    "netbox/dcim/utils.py:455",
+    "netbox/dcim/utils.py:470",
+    "netbox/dcim/utils.py:440",
+    "netbox/wireless/signals.py:69"
    ]
   },
   "postgres/ipam_prefix": {
@@ -5354,11 +7233,27 @@
    "writes": [
     "netbox/netbox/views/generic/object_views.py::ObjectEditView",
     "netbox/ipam/api/views.py::AvailablePrefixesView",
-    "netbox/ipam/management/commands/rebuild_prefixes.py::Command"
+    "netbox/ipam/management/commands/rebuild_prefixes.py::Command",
+    "netbox/ipam/utils.py:274",
+    "netbox/ipam/utils.py:262"
    ],
    "reads": [
     "netbox/ipam/views.py::PrefixListView",
-    "netbox/ipam/api/views.py::PrefixAvailableIPAddressesView"
+    "netbox/ipam/api/views.py::PrefixAvailableIPAddressesView",
+    "netbox/ipam/management/commands/rebuild_prefixes.py:15",
+    "netbox/ipam/management/commands/rebuild_prefixes.py:18",
+    "netbox/ipam/management/commands/rebuild_prefixes.py:12",
+    "netbox/ipam/management/commands/rebuild_prefixes.py:24",
+    "netbox/ipam/models/ip.py:181",
+    "netbox/ipam/models/ip.py:187",
+    "netbox/ipam/models/ip.py:401",
+    "netbox/ipam/models/ip.py:411",
+    "netbox/ipam/models/ip.py:426",
+    "netbox/ipam/models/ip.py:425",
+    "netbox/ipam/models/ip.py:603",
+    "netbox/ipam/models/ip.py:46",
+    "netbox/ipam/models/ip.py:417",
+    "netbox/ipam/utils.py:219"
    ]
   },
   "postgres/ipam_ipaddress": {
@@ -5373,7 +7268,42 @@
    ],
    "reads": [
     "netbox/ipam/views.py::IPAddressListView",
-    "netbox/ipam/views.py::PrefixIPAddressesView"
+    "netbox/ipam/views.py::PrefixIPAddressesView",
+    "netbox/dcim/filtersets.py:1605",
+    "netbox/dcim/forms/bulk_import.py:2422",
+    "netbox/dcim/forms/bulk_import.py:2429",
+    "netbox/dcim/forms/model_forms.py:2476",
+    "netbox/dcim/forms/model_forms.py:2485",
+    "netbox/dcim/forms/model_forms.py:912",
+    "netbox/dcim/forms/model_forms.py:922",
+    "netbox/ipam/api/serializers_/services.py:144",
+    "netbox/ipam/api/views.py:107",
+    "netbox/ipam/api/views.py:410",
+    "netbox/ipam/filtersets.py:734",
+    "netbox/ipam/filtersets.py:850",
+    "netbox/ipam/filtersets.py:1434",
+    "netbox/ipam/filtersets.py:1439",
+    "netbox/ipam/filtersets.py:1488",
+    "netbox/ipam/filtersets.py:1494",
+    "netbox/ipam/filtersets.py:1501",
+    "netbox/ipam/filtersets.py:1507",
+    "netbox/ipam/forms/bulk_import.py:649",
+    "netbox/ipam/forms/filtersets.py:402",
+    "netbox/ipam/forms/model_forms.py:363",
+    "netbox/ipam/forms/model_forms.py:844",
+    "netbox/ipam/models/ip.py:501",
+    "netbox/ipam/models/ip.py:871",
+    "netbox/ipam/models/ip.py:500",
+    "netbox/ipam/models/ip.py:1055",
+    "netbox/ipam/models/ip.py:1084",
+    "netbox/ipam/models/ip.py:1070",
+    "netbox/virtualization/forms/model_forms.py:344",
+    "netbox/virtualization/forms/model_forms.py:353",
+    "netbox/vpn/filtersets.py:137",
+    "netbox/vpn/forms/bulk_import.py:107",
+    "netbox/vpn/forms/model_forms.py:114",
+    "netbox/vpn/forms/model_forms.py:149",
+    "netbox/vpn/forms/model_forms.py:264"
    ]
   },
   "postgres/ipam_vlan": {
@@ -5387,7 +7317,51 @@
     "netbox/ipam/api/views.py::AvailableVLANsView"
    ],
    "reads": [
-    "netbox/ipam/views.py::VLANListView"
+    "netbox/ipam/views.py::VLANListView",
+    "netbox/dcim/api/serializers_/device_components.py:319",
+    "netbox/dcim/forms/bulk_edit.py:1958",
+    "netbox/dcim/forms/bulk_edit.py:1967",
+    "netbox/dcim/forms/bulk_edit.py:1977",
+    "netbox/dcim/forms/bulk_edit.py:1986",
+    "netbox/dcim/forms/bulk_edit.py:1994",
+    "netbox/dcim/forms/bulk_import.py:1207",
+    "netbox/dcim/forms/bulk_import.py:1214",
+    "netbox/dcim/forms/bulk_import.py:1227",
+    "netbox/dcim/forms/model_forms.py:2112",
+    "netbox/dcim/forms/model_forms.py:2121",
+    "netbox/dcim/forms/model_forms.py:2130",
+    "netbox/ipam/api/views.py:153",
+    "netbox/ipam/api/views.py:467",
+    "netbox/ipam/filtersets.py:411",
+    "netbox/ipam/filtersets.py:1106",
+    "netbox/ipam/forms/bulk_edit.py:184",
+    "netbox/ipam/forms/bulk_edit.py:436",
+    "netbox/ipam/forms/bulk_import.py:203",
+    "netbox/ipam/forms/bulk_import.py:555",
+    "netbox/ipam/forms/filtersets.py:289",
+    "netbox/ipam/forms/filtersets.py:631",
+    "netbox/ipam/forms/model_forms.py:220",
+    "netbox/ipam/forms/model_forms.py:745",
+    "netbox/ipam/models/vlans.py:184",
+    "netbox/ipam/models/vlans.py:167",
+    "netbox/virtualization/api/serializers_/virtualmachines.py:114",
+    "netbox/virtualization/forms/bulk_edit.py:262",
+    "netbox/virtualization/forms/bulk_edit.py:270",
+    "netbox/virtualization/forms/bulk_import.py:219",
+    "netbox/virtualization/forms/bulk_import.py:226",
+    "netbox/virtualization/forms/bulk_import.py:239",
+    "netbox/virtualization/forms/model_forms.py:456",
+    "netbox/virtualization/forms/model_forms.py:465",
+    "netbox/virtualization/forms/model_forms.py:474",
+    "netbox/vpn/filtersets.py:470",
+    "netbox/vpn/filtersets.py:480",
+    "netbox/vpn/forms/bulk_import.py:310",
+    "netbox/vpn/forms/filtersets.py:300",
+    "netbox/vpn/forms/model_forms.py:492",
+    "netbox/wireless/filtersets.py:70",
+    "netbox/wireless/forms/bulk_edit.py:50",
+    "netbox/wireless/forms/bulk_import.py:50",
+    "netbox/wireless/forms/model_forms.py:70"
    ]
   },
   "postgres/users_user": {
@@ -5404,7 +7378,65 @@
    "reads": [
     "netbox/account/views.py::LoginView",
     "netbox/users/api/serializers_/tokens.py::TokenProvisionSerializer.validate",
-    "netbox/netbox/jobs.py::AsyncAPIJob.run"
+    "netbox/netbox/jobs.py::AsyncAPIJob.run",
+    "netbox/core/filtersets.py:159",
+    "netbox/core/filtersets.py:165",
+    "netbox/core/filtersets.py:227",
+    "netbox/core/filtersets.py:233",
+    "netbox/core/forms/filtersets.py:140",
+    "netbox/core/forms/filtersets.py:179",
+    "netbox/dcim/filtersets.py:614",
+    "netbox/dcim/filtersets.py:620",
+    "netbox/dcim/forms/bulk_edit.py:515",
+    "netbox/dcim/forms/filtersets.py:557",
+    "netbox/dcim/forms/model_forms.py:474",
+    "netbox/extras/api/serializers_/journaling.py:25",
+    "netbox/extras/api/serializers_/notifications.py:41",
+    "netbox/extras/filtersets.py:351",
+    "netbox/extras/filtersets.py:357",
+    "netbox/extras/filtersets.py:407",
+    "netbox/extras/filtersets.py:413",
+    "netbox/extras/filtersets.py:455",
+    "netbox/extras/filtersets.py:461",
+    "netbox/extras/filtersets.py:480",
+    "netbox/extras/filtersets.py:485",
+    "netbox/extras/filtersets.py:549",
+    "netbox/extras/filtersets.py:555",
+    "netbox/extras/forms/bulk_import.py:450",
+    "netbox/extras/forms/filtersets.py:623",
+    "netbox/extras/forms/filtersets.py:643",
+    "netbox/extras/forms/model_forms.py:545",
+    "netbox/extras/management/commands/runscript.py:48",
+    "netbox/extras/management/commands/runscript.py:52",
+    "netbox/extras/management/commands/runscript.py:50",
+    "netbox/extras/models/notifications.py:175",
+    "netbox/users/api/serializers_/owners.py:36",
+    "netbox/users/api/serializers_/permissions.py:26",
+    "netbox/users/filtersets.py:30",
+    "netbox/users/filtersets.py:133",
+    "netbox/users/filtersets.py:139",
+    "netbox/users/filtersets.py:216",
+    "netbox/users/filtersets.py:221",
+    "netbox/users/filtersets.py:307",
+    "netbox/users/filtersets.py:312",
+    "netbox/users/forms/bulk_edit.py:25",
+    "netbox/users/forms/bulk_import.py:82",
+    "netbox/users/forms/filtersets.py:79",
+    "netbox/users/forms/filtersets.py:124",
+    "netbox/users/forms/filtersets.py:179",
+    "netbox/users/forms/model_forms.py:173",
+    "netbox/users/forms/model_forms.py:277",
+    "netbox/users/forms/model_forms.py:364",
+    "netbox/users/forms/model_forms.py:574",
+    "netbox/users/utils.py:68",
+    "netbox/users/views.py:121",
+    "netbox/users/views.py:129",
+    "netbox/users/views.py:178",
+    "netbox/users/views.py:184",
+    "netbox/users/views.py:189",
+    "netbox/users/views.py:195",
+    "netbox/users/views.py:203",
+    "netbox/users/views.py:210"
    ]
   },
   "postgres/users_token": {
@@ -5420,7 +7452,16 @@
    ],
    "reads": [
     "netbox/netbox/api/authentication.py::TokenAuthentication.authenticate",
-    "netbox/account/views.py::UserTokenListView"
+    "netbox/account/views.py::UserTokenListView",
+    "netbox/users/api/views.py:51",
+    "netbox/users/forms/bulk_edit.py:99",
+    "netbox/users/views.py:33",
+    "netbox/users/views.py:42",
+    "netbox/users/views.py:65",
+    "netbox/users/views.py:84",
+    "netbox/users/views.py:89",
+    "netbox/users/views.py:104",
+    "netbox/users/views.py:111"
    ]
   },
   "postgres/users_objectpermission": {
@@ -5434,7 +7475,22 @@
     "netbox/users/api/views.py::ObjectPermissionViewSet"
    ],
    "reads": [
-    "netbox/netbox/authentication/__init__.py::ObjectPermissionMixin.get_object_permissions"
+    "netbox/netbox/authentication/__init__.py::ObjectPermissionMixin.get_object_permissions",
+    "netbox/users/api/serializers_/users.py:22",
+    "netbox/users/api/serializers_/users.py:45",
+    "netbox/users/api/views.py:89",
+    "netbox/users/filtersets.py:46",
+    "netbox/users/filtersets.py:98",
+    "netbox/users/forms/bulk_edit.py:76",
+    "netbox/users/forms/model_forms.py:227",
+    "netbox/users/forms/model_forms.py:282",
+    "netbox/users/views.py:296",
+    "netbox/users/views.py:305",
+    "netbox/users/views.py:327",
+    "netbox/users/views.py:333",
+    "netbox/users/views.py:339",
+    "netbox/users/views.py:347",
+    "netbox/users/views.py:352"
    ]
   },
   "postgres/users_userconfig": {
@@ -5484,7 +7540,25 @@
    ],
    "reads": [
     "netbox/core/jobs.py::SyncDataSourceJob.run",
-    "netbox/core/views.py::DataSourceListView"
+    "netbox/core/views.py::DataSourceListView",
+    "netbox/core/api/views.py:39",
+    "netbox/core/filtersets.py:62",
+    "netbox/core/filtersets.py:68",
+    "netbox/core/forms/filtersets.py:68",
+    "netbox/core/forms/mixins.py:14",
+    "netbox/core/management/commands/syncdatasource.py:21",
+    "netbox/core/management/commands/syncdatasource.py:23",
+    "netbox/core/management/commands/syncdatasource.py:42",
+    "netbox/extras/filtersets.py:310",
+    "netbox/extras/filtersets.py:682",
+    "netbox/extras/filtersets.py:858",
+    "netbox/extras/filtersets.py:889",
+    "netbox/extras/forms/bulk_import.py:189",
+    "netbox/extras/forms/bulk_import.py:246",
+    "netbox/extras/forms/filtersets.py:204",
+    "netbox/extras/forms/filtersets.py:427",
+    "netbox/extras/forms/filtersets.py:459",
+    "netbox/extras/forms/filtersets.py:547"
    ]
   },
   "postgres/core_datafile": {
@@ -5499,7 +7573,20 @@
    "reads": [
     "netbox/core/views.py::DataFileListView",
     "netbox/core/models/files.py::ManagedFile.sync_data",
-    "netbox/extras/models/configs.py::ConfigTemplate.sync_data"
+    "netbox/extras/models/configs.py::ConfigTemplate.sync_data",
+    "netbox/core/forms/mixins.py:19",
+    "netbox/extras/filtersets.py:315",
+    "netbox/extras/filtersets.py:687",
+    "netbox/extras/filtersets.py:863",
+    "netbox/extras/filtersets.py:894",
+    "netbox/extras/forms/bulk_import.py:196",
+    "netbox/extras/forms/bulk_import.py:253",
+    "netbox/extras/forms/filtersets.py:209",
+    "netbox/extras/forms/filtersets.py:432",
+    "netbox/extras/forms/filtersets.py:464",
+    "netbox/extras/forms/filtersets.py:552",
+    "netbox/netbox/models/features.py:691",
+    "netbox/utilities/jinja2.py:81"
    ]
   },
   "postgres/core_job": {
@@ -5517,7 +7604,9 @@
    "reads": [
     "netbox/core/views.py::JobListView",
     "netbox/extras/views.py::ScriptResultView",
-    "netbox/netbox/jobs.py::JobRunner.get_jobs"
+    "netbox/netbox/jobs.py::JobRunner.get_jobs",
+    "netbox/core/api/views.py:81",
+    "netbox/core/jobs.py:191"
    ]
   },
   "postgres/core_objectchange": {
@@ -5533,7 +7622,15 @@
    ],
    "reads": [
     "netbox/core/views.py::ObjectChangeListView",
-    "netbox/account/views.py::ProfileView"
+    "netbox/account/views.py::ProfileView",
+    "netbox/core/api/views.py:91",
+    "netbox/core/graphql/mixins.py:25",
+    "netbox/core/jobs.py:139",
+    "netbox/core/jobs.py:146",
+    "netbox/core/jobs.py:154",
+    "netbox/core/jobs.py:162",
+    "netbox/core/signals.py:155",
+    "netbox/netbox/filtersets.py:332"
    ]
   },
   "postgres/core_configrevision": {
@@ -5578,7 +7675,12 @@
    ],
    "reads": [
     "netbox/netbox/search/backends.py::CachedValueSearchBackend.cache",
-    "netbox/extras/views.py::CustomFieldListView"
+    "netbox/extras/views.py::CustomFieldListView",
+    "netbox/extras/api/views.py:71",
+    "netbox/extras/forms/bulk_edit.py:35",
+    "netbox/extras/jobs.py:157",
+    "netbox/extras/jobs.py:170",
+    "netbox/extras/jobs.py:197"
    ]
   },
   "postgres/extras_eventrule": {
@@ -5593,7 +7695,17 @@
    ],
    "reads": [
     "netbox/extras/events.py::process_event_queue",
-    "netbox/extras/signals.py::process_job_end_event_rules"
+    "netbox/extras/signals.py::process_job_end_event_rules",
+    "netbox/extras/api/views.py:49",
+    "netbox/extras/forms/bulk_edit.py:296",
+    "netbox/extras/views.py:833",
+    "netbox/extras/views.py:841",
+    "netbox/extras/views.py:861",
+    "netbox/extras/views.py:867",
+    "netbox/extras/views.py:872",
+    "netbox/extras/views.py:878",
+    "netbox/extras/views.py:886",
+    "netbox/extras/views.py:892"
    ]
   },
   "postgres/extras_webhook": {
@@ -5607,7 +7719,18 @@
     "netbox/extras/api/views.py::WebhookViewSet"
    ],
    "reads": [
-    "netbox/extras/webhooks.py::send_webhook"
+    "netbox/extras/webhooks.py::send_webhook",
+    "netbox/extras/api/views.py:60",
+    "netbox/extras/event_rules.py:59",
+    "netbox/extras/forms/bulk_edit.py:252",
+    "netbox/extras/views.py:763",
+    "netbox/extras/views.py:771",
+    "netbox/extras/views.py:791",
+    "netbox/extras/views.py:797",
+    "netbox/extras/views.py:802",
+    "netbox/extras/views.py:808",
+    "netbox/extras/views.py:816",
+    "netbox/extras/views.py:822"
    ]
   },
   "postgres/extras_notification": {
@@ -5623,7 +7746,11 @@
    ],
    "reads": [
     "netbox/extras/views.py::NotificationsView",
-    "netbox/account/views.py::NotificationListView"
+    "netbox/account/views.py::NotificationListView",
+    "netbox/core/models/jobs.py:289",
+    "netbox/extras/api/views.py:166",
+    "netbox/extras/models/notifications.py:183",
+    "netbox/extras/signals.py:505"
    ]
   },
   "postgres/extras_subscription": {
@@ -5637,7 +7764,12 @@
    ],
    "reads": [
     "netbox/extras/signals.py::notify_object_changed",
-    "netbox/account/views.py::SubscriptionListView"
+    "netbox/account/views.py::SubscriptionListView",
+    "netbox/extras/api/views.py:177",
+    "netbox/extras/views.py:735",
+    "netbox/extras/views.py:746",
+    "netbox/extras/views.py:754",
+    "netbox/utilities/templatetags/buttons.py:79"
    ]
   },
   "postgres/extras_script": {
@@ -5651,7 +7783,8 @@
    ],
    "reads": [
     "netbox/extras/views.py::ScriptView",
-    "netbox/extras/jobs.py::ScriptJob.run"
+    "netbox/extras/jobs.py::ScriptJob.run",
+    "netbox/extras/api/views.py:317"
    ]
   },
   "postgres/extras_configcontext": {
@@ -5665,7 +7798,18 @@
     "netbox/extras/models/configs.py::ConfigContext.sync_data"
    ],
    "reads": [
-    "netbox/extras/models/configs.py::ConfigContextModel.render_config_context"
+    "netbox/extras/models/configs.py::ConfigContextModel.render_config_context",
+    "netbox/extras/api/views.py:232",
+    "netbox/extras/forms/bulk_edit.py:360",
+    "netbox/extras/querysets.py:119",
+    "netbox/extras/views.py:1072",
+    "netbox/extras/views.py:1082",
+    "netbox/extras/views.py:1132",
+    "netbox/extras/views.py:1138",
+    "netbox/extras/views.py:1143",
+    "netbox/extras/views.py:1151",
+    "netbox/extras/views.py:1157",
+    "netbox/extras/views.py:1164"
    ]
   },
   "postgres/extras_configtemplate": {
@@ -5680,7 +7824,29 @@
    ],
    "reads": [
     "netbox/extras/views.py::ObjectRenderConfigView",
-    "netbox/extras/api/mixins.py::render_config"
+    "netbox/extras/api/mixins.py::render_config",
+    "netbox/dcim/filtersets.py:1279",
+    "netbox/dcim/filtersets.py:1360",
+    "netbox/dcim/filtersets.py:1567",
+    "netbox/dcim/forms/bulk_edit.py:727",
+    "netbox/dcim/forms/bulk_edit.py:751",
+    "netbox/dcim/forms/bulk_edit.py:829",
+    "netbox/dcim/forms/bulk_import.py:585",
+    "netbox/dcim/forms/bulk_import.py:618",
+    "netbox/dcim/forms/bulk_import.py:753",
+    "netbox/dcim/forms/filtersets.py:897",
+    "netbox/dcim/forms/filtersets.py:928",
+    "netbox/dcim/forms/filtersets.py:1053",
+    "netbox/dcim/forms/model_forms.py:712",
+    "netbox/dcim/forms/model_forms.py:749",
+    "netbox/dcim/forms/model_forms.py:884",
+    "netbox/extras/api/views.py:242",
+    "netbox/extras/forms/bulk_edit.py:391",
+    "netbox/virtualization/filtersets.py:294",
+    "netbox/virtualization/forms/bulk_edit.py:189",
+    "netbox/virtualization/forms/bulk_import.py:168",
+    "netbox/virtualization/forms/filtersets.py:261",
+    "netbox/virtualization/forms/model_forms.py:294"
    ]
   },
   "postgres/extras_exporttemplate": {
@@ -5693,7 +7859,18 @@
     "netbox/extras/views.py::ExportTemplateEditView"
    ],
    "reads": [
-    "netbox/netbox/views/generic/bulk_views.py::ObjectListView.get"
+    "netbox/netbox/views/generic/bulk_views.py::ObjectListView.get",
+    "netbox/extras/api/views.py:122",
+    "netbox/extras/forms/bulk_edit.py:161",
+    "netbox/extras/views.py:308",
+    "netbox/extras/views.py:318",
+    "netbox/extras/views.py:338",
+    "netbox/extras/views.py:344",
+    "netbox/extras/views.py:349",
+    "netbox/extras/views.py:355",
+    "netbox/extras/views.py:363",
+    "netbox/extras/views.py:369",
+    "netbox/extras/views.py:376"
    ]
   },
   "postgres/extras_imageattachment": {
@@ -5703,11 +7880,17 @@
     "netbox/extras/models/models.py::ImageAttachment"
    ],
    "writes": [
-    "netbox/extras/views.py::ImageAttachmentEditView"
+    "netbox/extras/views.py::ImageAttachmentEditView",
+    "netbox/extras/management/commands/populate_image_sizes.py:54",
+    "netbox/extras/management/commands/populate_image_sizes.py:44"
    ],
    "reads": [
     "netbox/netbox/views/misc.py::MediaView.get",
-    "netbox/extras/views.py::ImageAttachmentListView"
+    "netbox/extras/views.py::ImageAttachmentListView",
+    "netbox/extras/api/views.py:205",
+    "netbox/extras/forms/bulk_edit.py:433",
+    "netbox/extras/graphql/mixins.py:59",
+    "netbox/extras/management/commands/populate_image_sizes.py:17"
    ]
   },
   "postgres/extras_dashboard": {
@@ -5723,7 +7906,9 @@
    ],
    "reads": [
     "netbox/netbox/views/misc.py::HomeView.get",
-    "netbox/extras/api/views.py::DashboardView.get_object"
+    "netbox/extras/api/views.py::DashboardView.get_object",
+    "netbox/extras/views.py:1500",
+    "netbox/extras/views.py:1509"
    ]
   },
   "postgres/extras_cachedvalue": {
@@ -5850,6 +8035,7 @@
    ],
    "writes": [
     "netbox/extras/forms/scripts.py::ScriptFileForm.save",
+    "netbox/extras/api/serializers_/scripts.py::ScriptModuleSerializer.create",
     "netbox/core/models/files.py::ManagedFile.sync_data"
    ],
    "reads": [
@@ -5917,8 +8103,98 @@
    "declared_in": [
     "netbox/dcim/models/sites.py:28"
    ],
-   "writes": [],
-   "reads": []
+   "writes": [
+    "netbox/dcim/views.py::RegionEditView",
+    "netbox/dcim/api/views.py::RegionViewSet"
+   ],
+   "reads": [
+    "netbox/dcim/views.py::RegionListView",
+    "netbox/dcim/api/views.py::RegionViewSet",
+    "netbox/circuits/filtersets.py:40",
+    "netbox/circuits/filtersets.py:46",
+    "netbox/circuits/filtersets.py:226",
+    "netbox/circuits/filtersets.py:232",
+    "netbox/circuits/filtersets.py:310",
+    "netbox/circuits/filtersets.py:316",
+    "netbox/circuits/forms/filtersets.py:47",
+    "netbox/circuits/forms/filtersets.py:175",
+    "netbox/circuits/forms/filtersets.py:237",
+    "netbox/dcim/base_filtersets.py:20",
+    "netbox/dcim/base_filtersets.py:26",
+    "netbox/dcim/filtersets.py:116",
+    "netbox/dcim/filtersets.py:122",
+    "netbox/dcim/filtersets.py:128",
+    "netbox/dcim/filtersets.py:134",
+    "netbox/dcim/filtersets.py:187",
+    "netbox/dcim/filtersets.py:193",
+    "netbox/dcim/filtersets.py:248",
+    "netbox/dcim/filtersets.py:254",
+    "netbox/dcim/filtersets.py:394",
+    "netbox/dcim/filtersets.py:400",
+    "netbox/dcim/filtersets.py:557",
+    "netbox/dcim/filtersets.py:563",
+    "netbox/dcim/filtersets.py:1443",
+    "netbox/dcim/filtersets.py:1449",
+    "netbox/dcim/filtersets.py:1807",
+    "netbox/dcim/filtersets.py:1813",
+    "netbox/dcim/filtersets.py:1914",
+    "netbox/dcim/filtersets.py:1920",
+    "netbox/dcim/filtersets.py:2774",
+    "netbox/dcim/filtersets.py:2780",
+    "netbox/dcim/filtersets.py:3122",
+    "netbox/dcim/filtersets.py:3128",
+    "netbox/dcim/filtersets.py:3183",
+    "netbox/dcim/filtersets.py:3189",
+    "netbox/dcim/filtersets.py:3273",
+    "netbox/dcim/filtersets.py:3279",
+    "netbox/dcim/filtersets.py:3359",
+    "netbox/dcim/filtersets.py:3365",
+    "netbox/dcim/forms/bulk_edit.py:98",
+    "netbox/dcim/forms/bulk_edit.py:132",
+    "netbox/dcim/forms/bulk_edit.py:345",
+    "netbox/dcim/forms/bulk_edit.py:985",
+    "netbox/dcim/forms/bulk_edit.py:1096",
+    "netbox/dcim/forms/bulk_import.py:90",
+    "netbox/dcim/forms/bulk_import.py:123",
+    "netbox/dcim/forms/filtersets.py:104",
+    "netbox/dcim/forms/filtersets.py:188",
+    "netbox/dcim/forms/filtersets.py:227",
+    "netbox/dcim/forms/filtersets.py:254",
+    "netbox/dcim/forms/filtersets.py:404",
+    "netbox/dcim/forms/filtersets.py:508",
+    "netbox/dcim/forms/filtersets.py:964",
+    "netbox/dcim/forms/filtersets.py:1191",
+    "netbox/dcim/forms/filtersets.py:1272",
+    "netbox/dcim/forms/filtersets.py:1315",
+    "netbox/dcim/forms/filtersets.py:1410",
+    "netbox/dcim/forms/filtersets.py:1451",
+    "netbox/dcim/forms/filtersets.py:1541",
+    "netbox/dcim/forms/filtersets.py:1603",
+    "netbox/dcim/forms/filtersets.py:2497",
+    "netbox/dcim/forms/filtersets.py:2521",
+    "netbox/dcim/forms/filtersets.py:2545",
+    "netbox/dcim/forms/model_forms.py:110",
+    "netbox/dcim/forms/model_forms.py:151",
+    "netbox/dcim/forms/object_create.py:324",
+    "netbox/extras/api/serializers_/configcontexts.py:53",
+    "netbox/extras/filtersets.py:728",
+    "netbox/extras/filtersets.py:733",
+    "netbox/extras/forms/filtersets.py:472",
+    "netbox/extras/forms/model_forms.py:746",
+    "netbox/ipam/filtersets.py:1002",
+    "netbox/ipam/filtersets.py:1008",
+    "netbox/ipam/forms/bulk_edit.py:389",
+    "netbox/ipam/forms/filtersets.py:244",
+    "netbox/ipam/forms/filtersets.py:475",
+    "netbox/ipam/forms/filtersets.py:578",
+    "netbox/virtualization/filtersets.py:220",
+    "netbox/virtualization/filtersets.py:226",
+    "netbox/virtualization/forms/filtersets.py:69",
+    "netbox/virtualization/forms/filtersets.py:201",
+    "netbox/virtualization/forms/model_forms.py:109",
+    "netbox/vpn/forms/filtersets.py:277",
+    "netbox/wireless/forms/filtersets.py:77"
+   ]
   },
   "postgres/dcim_location": {
    "node_type": "entità",
@@ -5926,8 +8202,79 @@
    "declared_in": [
     "netbox/dcim/models/sites.py:301"
    ],
-   "writes": [],
-   "reads": []
+   "writes": [
+    "netbox/dcim/views.py::LocationEditView",
+    "netbox/dcim/api/views.py::LocationViewSet"
+   ],
+   "reads": [
+    "netbox/dcim/views.py::LocationListView",
+    "netbox/dcim/api/views.py::LocationViewSet",
+    "netbox/circuits/filtersets.py:265",
+    "netbox/circuits/filtersets.py:349",
+    "netbox/circuits/filtersets.py:355",
+    "netbox/circuits/forms/filtersets.py:194",
+    "netbox/circuits/forms/filtersets.py:252",
+    "netbox/dcim/base_filtersets.py:59",
+    "netbox/dcim/base_filtersets.py:65",
+    "netbox/dcim/filtersets.py:286",
+    "netbox/dcim/filtersets.py:292",
+    "netbox/dcim/filtersets.py:298",
+    "netbox/dcim/filtersets.py:304",
+    "netbox/dcim/filtersets.py:432",
+    "netbox/dcim/filtersets.py:438",
+    "netbox/dcim/filtersets.py:583",
+    "netbox/dcim/filtersets.py:589",
+    "netbox/dcim/filtersets.py:1481",
+    "netbox/dcim/filtersets.py:1487",
+    "netbox/dcim/filtersets.py:1847",
+    "netbox/dcim/filtersets.py:1853",
+    "netbox/dcim/filtersets.py:1954",
+    "netbox/dcim/filtersets.py:1960",
+    "netbox/dcim/filtersets.py:3160",
+    "netbox/dcim/filtersets.py:3222",
+    "netbox/dcim/filtersets.py:3228",
+    "netbox/dcim/filtersets.py:3311",
+    "netbox/dcim/filtersets.py:3317",
+    "netbox/dcim/forms/bulk_edit.py:192",
+    "netbox/dcim/forms/bulk_edit.py:370",
+    "netbox/dcim/forms/bulk_edit.py:791",
+    "netbox/dcim/forms/bulk_edit.py:1010",
+    "netbox/dcim/forms/bulk_edit.py:1121",
+    "netbox/dcim/forms/bulk_import.py:167",
+    "netbox/dcim/forms/bulk_import.py:279",
+    "netbox/dcim/forms/bulk_import.py:395",
+    "netbox/dcim/forms/bulk_import.py:707",
+    "netbox/dcim/forms/bulk_import.py:2180",
+    "netbox/dcim/forms/bulk_import.py:2214",
+    "netbox/dcim/forms/bulk_import.py:2290",
+    "netbox/dcim/forms/bulk_import.py:2343",
+    "netbox/dcim/forms/filtersets.py:123",
+    "netbox/dcim/forms/filtersets.py:273",
+    "netbox/dcim/forms/filtersets.py:422",
+    "netbox/dcim/forms/filtersets.py:527",
+    "netbox/dcim/forms/filtersets.py:983",
+    "netbox/dcim/forms/filtersets.py:1210",
+    "netbox/dcim/forms/filtersets.py:1328",
+    "netbox/dcim/forms/filtersets.py:1429",
+    "netbox/dcim/forms/filtersets.py:1469",
+    "netbox/dcim/forms/filtersets.py:1560",
+    "netbox/dcim/forms/model_forms.py:241",
+    "netbox/dcim/forms/model_forms.py:364",
+    "netbox/dcim/forms/model_forms.py:788",
+    "netbox/dcim/forms/model_forms.py:1099",
+    "netbox/dcim/forms/model_forms.py:1180",
+    "netbox/extras/api/serializers_/configcontexts.py:74",
+    "netbox/extras/filtersets.py:761",
+    "netbox/extras/filtersets.py:766",
+    "netbox/extras/forms/filtersets.py:487",
+    "netbox/extras/forms/model_forms.py:761",
+    "netbox/ipam/forms/filtersets.py:259",
+    "netbox/ipam/forms/filtersets.py:490",
+    "netbox/virtualization/forms/filtersets.py:89",
+    "netbox/wireless/forms/filtersets.py:97",
+    "netbox/wireless/forms/model_forms.py:127",
+    "netbox/wireless/forms/model_forms.py:169"
+   ]
   },
   "postgres/dcim_devicetype": {
    "node_type": "entità",
@@ -5935,8 +8282,37 @@
    "declared_in": [
     "netbox/dcim/models/devices.py:66"
    ],
-   "writes": [],
-   "reads": []
+   "writes": [
+    "netbox/dcim/views.py::DeviceTypeEditView",
+    "netbox/dcim/api/views.py::DeviceTypeViewSet"
+   ],
+   "reads": [
+    "netbox/dcim/views.py::DeviceTypeListView",
+    "netbox/dcim/api/views.py::DeviceTypeViewSet",
+    "netbox/dcim/filtersets.py:1012",
+    "netbox/dcim/filtersets.py:1355",
+    "netbox/dcim/filtersets.py:1401",
+    "netbox/dcim/filtersets.py:1407",
+    "netbox/dcim/filtersets.py:1524",
+    "netbox/dcim/filtersets.py:1992",
+    "netbox/dcim/filtersets.py:1998",
+    "netbox/dcim/forms/bulk_edit.py:770",
+    "netbox/dcim/forms/bulk_edit.py:1309",
+    "netbox/dcim/forms/bulk_edit.py:1418",
+    "netbox/dcim/forms/bulk_edit.py:1350",
+    "netbox/dcim/forms/bulk_edit.py:1469",
+    "netbox/dcim/forms/bulk_import.py:653",
+    "netbox/dcim/forms/filtersets.py:145",
+    "netbox/dcim/forms/filtersets.py:1012",
+    "netbox/dcim/forms/filtersets.py:1665",
+    "netbox/dcim/forms/model_forms.py:829",
+    "netbox/dcim/forms/model_forms.py:1327",
+    "netbox/dcim/forms/model_forms.py:1344",
+    "netbox/extras/api/serializers_/configcontexts.py:81",
+    "netbox/extras/filtersets.py:772",
+    "netbox/extras/forms/filtersets.py:492",
+    "netbox/extras/forms/model_forms.py:766"
+   ]
   },
   "postgres/dcim_module": {
    "node_type": "entità",
@@ -5944,8 +8320,25 @@
    "declared_in": [
     "netbox/dcim/models/modules.py:374"
    ],
-   "writes": [],
-   "reads": []
+   "writes": [
+    "netbox/dcim/views.py::ModuleEditView",
+    "netbox/dcim/api/views.py::ModuleViewSet"
+   ],
+   "reads": [
+    "netbox/dcim/views.py::ModuleListView",
+    "netbox/dcim/api/views.py::ModuleViewSet",
+    "netbox/dcim/filtersets.py:2064",
+    "netbox/dcim/filtersets.py:2650",
+    "netbox/dcim/forms/bulk_edit.py:1701",
+    "netbox/dcim/forms/bulk_edit.py:1716",
+    "netbox/dcim/forms/model_forms.py:1856",
+    "netbox/dcim/models/devices.py:1267",
+    "netbox/dcim/models/modules.py:286",
+    "netbox/dcim/models/modules.py:482",
+    "netbox/dcim/models/modules.py:464",
+    "netbox/dcim/models/modules.py:472",
+    "netbox/dcim/models/racks.py:713"
+   ]
   },
   "postgres/dcim_interface": {
    "node_type": "entità",
@@ -5953,35 +8346,149 @@
    "declared_in": [
     "netbox/dcim/models/device_components.py:998"
    ],
-   "writes": [],
-   "reads": []
+   "writes": [
+    "netbox/dcim/views.py::InterfaceEditView",
+    "netbox/dcim/api/views.py::InterfaceViewSet"
+   ],
+   "reads": [
+    "netbox/dcim/views.py::InterfaceListView",
+    "netbox/dcim/api/views.py::InterfaceViewSet",
+    "netbox/circuits/filtersets.py:658",
+    "netbox/circuits/forms/bulk_import.py:259",
+    "netbox/circuits/forms/model_forms.py:350",
+    "netbox/dcim/filtersets.py:1722",
+    "netbox/dcim/filtersets.py:2262",
+    "netbox/dcim/filtersets.py:2268",
+    "netbox/dcim/filtersets.py:2456",
+    "netbox/dcim/filtersets.py:2462",
+    "netbox/dcim/filtersets.py:2468",
+    "netbox/dcim/filtersets.py:2336",
+    "netbox/dcim/forms/bulk_edit.py:1886",
+    "netbox/dcim/forms/bulk_edit.py:1894",
+    "netbox/dcim/forms/bulk_edit.py:1901",
+    "netbox/dcim/forms/bulk_edit.py:2055",
+    "netbox/dcim/forms/bulk_import.py:1142",
+    "netbox/dcim/forms/bulk_import.py:1149",
+    "netbox/dcim/forms/bulk_import.py:1156",
+    "netbox/dcim/forms/bulk_import.py:1652",
+    "netbox/dcim/forms/model_forms.py:2068",
+    "netbox/dcim/forms/model_forms.py:2076",
+    "netbox/dcim/forms/model_forms.py:2084",
+    "netbox/dcim/forms/model_forms.py:2351",
+    "netbox/dcim/forms/model_forms.py:2521",
+    "netbox/dcim/models/device_components.py:1446",
+    "netbox/dcim/models/device_components.py:1439",
+    "netbox/dcim/models/devices.py:1233",
+    "netbox/dcim/models/devices.py:1032",
+    "netbox/dcim/models/devices.py:1033",
+    "netbox/dcim/models/devices.py:1333",
+    "netbox/dcim/models/module_moves.py:480",
+    "netbox/dcim/models/module_moves.py:485",
+    "netbox/dcim/models/module_moves.py:472",
+    "netbox/dcim/signals.py:441",
+    "netbox/dcim/signals.py:490",
+    "netbox/dcim/signals.py:382",
+    "netbox/dcim/signals.py:455",
+    "netbox/dcim/utils.py:485",
+    "netbox/dcim/utils.py:487",
+    "netbox/dcim/utils.py:503",
+    "netbox/dcim/utils.py:510",
+    "netbox/ipam/api/views.py:113",
+    "netbox/ipam/filtersets.py:685",
+    "netbox/ipam/filtersets.py:691",
+    "netbox/ipam/filtersets.py:1126",
+    "netbox/ipam/forms/bulk_import.py:368",
+    "netbox/ipam/forms/model_forms.py:334",
+    "netbox/ipam/models/vlans.py:365",
+    "netbox/ipam/views.py:1209",
+    "netbox/vpn/filtersets.py:115",
+    "netbox/vpn/filtersets.py:121",
+    "netbox/vpn/filtersets.py:448",
+    "netbox/vpn/filtersets.py:454",
+    "netbox/vpn/forms/bulk_import.py:125",
+    "netbox/vpn/forms/bulk_import.py:327",
+    "netbox/vpn/forms/model_forms.py:106",
+    "netbox/vpn/forms/model_forms.py:141",
+    "netbox/vpn/forms/model_forms.py:257",
+    "netbox/vpn/forms/model_forms.py:499",
+    "netbox/wireless/filtersets.py:74",
+    "netbox/wireless/filtersets.py:103",
+    "netbox/wireless/filtersets.py:107",
+    "netbox/wireless/forms/bulk_import.py:103",
+    "netbox/wireless/forms/bulk_import.py:124",
+    "netbox/wireless/forms/model_forms.py:150",
+    "netbox/wireless/forms/model_forms.py:192",
+    "netbox/wireless/models.py:233",
+    "netbox/wireless/signals.py:63",
+    "netbox/wireless/signals.py:66"
+   ]
   },
   "postgres/dcim_consoleport": {
    "node_type": "entità",
    "kind": "postgres table",
    "declared_in": [
-    "netbox/dcim/models/device_components.py:998"
+    "netbox/dcim/models/device_components.py:446"
    ],
-   "writes": [],
-   "reads": []
+   "writes": [
+    "netbox/dcim/views.py::ConsolePortEditView",
+    "netbox/dcim/api/views.py::ConsolePortViewSet"
+   ],
+   "reads": [
+    "netbox/dcim/views.py::ConsolePortListView",
+    "netbox/dcim/api/views.py::ConsolePortViewSet",
+    "netbox/dcim/forms/model_forms.py:2327"
+   ]
   },
   "postgres/dcim_powerport": {
    "node_type": "entità",
    "kind": "postgres table",
    "declared_in": [
-    "netbox/dcim/models/device_components.py:998"
+    "netbox/dcim/models/device_components.py:504"
    ],
-   "writes": [],
-   "reads": []
+   "writes": [
+    "netbox/dcim/views.py::PowerPortEditView",
+    "netbox/dcim/api/views.py::PowerPortViewSet"
+   ],
+   "reads": [
+    "netbox/dcim/views.py::PowerPortListView",
+    "netbox/dcim/api/views.py::PowerPortViewSet",
+    "netbox/dcim/filtersets.py:2161",
+    "netbox/dcim/forms/bulk_edit.py:1800",
+    "netbox/dcim/forms/bulk_import.py:955",
+    "netbox/dcim/forms/bulk_import.py:990",
+    "netbox/dcim/forms/model_forms.py:1946",
+    "netbox/dcim/forms/model_forms.py:2367",
+    "netbox/dcim/models/device_component_templates.py:419",
+    "netbox/dcim/models/device_components.py:573"
+   ]
   },
   "postgres/dcim_cabletermination": {
    "node_type": "entità",
    "kind": "postgres table",
    "declared_in": [
-    "netbox/dcim/models/cables.py:96"
+    "netbox/dcim/models/cables.py:647"
    ],
-   "writes": [],
-   "reads": []
+   "writes": [
+    "netbox/dcim/models/cables.py::Cable.update_terminations"
+   ],
+   "reads": [
+    "netbox/dcim/cable_profiles.py::BaseCableProfile.get_peer_termination",
+    "netbox/dcim/api/views.py::CableTerminationViewSet",
+    "netbox/dcim/filtersets.py:3011",
+    "netbox/dcim/models/cables.py:522",
+    "netbox/dcim/models/cables.py:751",
+    "netbox/dcim/models/cables.py:554",
+    "netbox/dcim/models/cables.py:539",
+    "netbox/dcim/models/cables.py:1145",
+    "netbox/dcim/models/cables.py:275",
+    "netbox/dcim/models/cables.py:1159",
+    "netbox/dcim/models/device_components.py:1442",
+    "netbox/dcim/signals.py:279",
+    "netbox/dcim/utils.py:349",
+    "netbox/dcim/utils.py:428",
+    "netbox/dcim/utils.py:315",
+    "netbox/dcim/utils.py:227"
+   ]
   },
   "postgres/dcim_powerfeed": {
    "node_type": "entità",
@@ -5989,8 +8496,15 @@
    "declared_in": [
     "netbox/dcim/models/power.py:73"
    ],
-   "writes": [],
-   "reads": []
+   "writes": [
+    "netbox/dcim/views.py::PowerFeedEditView",
+    "netbox/dcim/api/views.py::PowerFeedViewSet"
+   ],
+   "reads": [
+    "netbox/dcim/views.py::PowerFeedListView",
+    "netbox/dcim/api/views.py::PowerFeedViewSet",
+    "netbox/dcim/models/racks.py:688"
+   ]
   },
   "postgres/dcim_coolingfeed": {
    "node_type": "entità",
@@ -5998,8 +8512,14 @@
    "declared_in": [
     "netbox/dcim/models/cooling.py:103"
    ],
-   "writes": [],
-   "reads": []
+   "writes": [
+    "netbox/dcim/views.py::CoolingFeedEditView",
+    "netbox/dcim/api/views.py::CoolingFeedViewSet"
+   ],
+   "reads": [
+    "netbox/dcim/views.py::CoolingFeedListView",
+    "netbox/dcim/api/views.py::CoolingFeedViewSet"
+   ]
   },
   "postgres/ipam_iprange": {
    "node_type": "entità",
@@ -6007,8 +8527,17 @@
    "declared_in": [
     "netbox/ipam/models/ip.py:648"
    ],
-   "writes": [],
-   "reads": []
+   "writes": [
+    "netbox/ipam/views.py::IPRangeEditView",
+    "netbox/ipam/api/views.py::IPRangeViewSet"
+   ],
+   "reads": [
+    "netbox/ipam/views.py::IPRangeListView",
+    "netbox/ipam/api/views.py::IPRangeViewSet",
+    "netbox/ipam/models/ip.py:481",
+    "netbox/ipam/models/ip.py:1134",
+    "netbox/ipam/models/ip.py:757"
+   ]
   },
   "postgres/ipam_vrf": {
    "node_type": "entità",
@@ -6016,8 +8545,58 @@
    "declared_in": [
     "netbox/ipam/models/vrfs.py:13"
    ],
-   "writes": [],
-   "reads": []
+   "writes": [
+    "netbox/ipam/views.py::VRFEditView",
+    "netbox/ipam/api/views.py::VRFViewSet"
+   ],
+   "reads": [
+    "netbox/ipam/views.py::VRFListView",
+    "netbox/ipam/api/views.py::VRFViewSet",
+    "netbox/dcim/filtersets.py:2366",
+    "netbox/dcim/filtersets.py:2372",
+    "netbox/dcim/forms/bulk_edit.py:2004",
+    "netbox/dcim/forms/bulk_import.py:1234",
+    "netbox/dcim/forms/filtersets.py:2138",
+    "netbox/dcim/forms/model_forms.py:2140",
+    "netbox/ipam/filtersets.py:103",
+    "netbox/ipam/filtersets.py:108",
+    "netbox/ipam/filtersets.py:114",
+    "netbox/ipam/filtersets.py:119",
+    "netbox/ipam/filtersets.py:372",
+    "netbox/ipam/filtersets.py:378",
+    "netbox/ipam/filtersets.py:384",
+    "netbox/ipam/filtersets.py:390",
+    "netbox/ipam/filtersets.py:530",
+    "netbox/ipam/filtersets.py:536",
+    "netbox/ipam/filtersets.py:638",
+    "netbox/ipam/filtersets.py:644",
+    "netbox/ipam/filtersets.py:650",
+    "netbox/ipam/filtersets.py:656",
+    "netbox/ipam/forms/bulk_edit.py:192",
+    "netbox/ipam/forms/bulk_edit.py:242",
+    "netbox/ipam/forms/bulk_edit.py:283",
+    "netbox/ipam/forms/bulk_import.py:175",
+    "netbox/ipam/forms/bulk_import.py:256",
+    "netbox/ipam/forms/bulk_import.py:292",
+    "netbox/ipam/forms/filtersets.py:75",
+    "netbox/ipam/forms/filtersets.py:80",
+    "netbox/ipam/forms/filtersets.py:228",
+    "netbox/ipam/forms/filtersets.py:234",
+    "netbox/ipam/forms/filtersets.py:312",
+    "netbox/ipam/forms/filtersets.py:381",
+    "netbox/ipam/forms/filtersets.py:387",
+    "netbox/ipam/forms/model_forms.py:215",
+    "netbox/ipam/forms/model_forms.py:293",
+    "netbox/ipam/forms/model_forms.py:358",
+    "netbox/ipam/forms/model_forms.py:533",
+    "netbox/ipam/forms/model_forms.py:553",
+    "netbox/ipam/forms/model_forms.py:576",
+    "netbox/ipam/management/commands/rebuild_prefixes.py:23",
+    "netbox/virtualization/forms/bulk_edit.py:278",
+    "netbox/virtualization/forms/bulk_import.py:246",
+    "netbox/virtualization/forms/filtersets.py:304",
+    "netbox/virtualization/forms/model_forms.py:484"
+   ]
   },
   "postgres/ipam_asn": {
    "node_type": "entità",
@@ -6025,8 +8604,32 @@
    "declared_in": [
     "netbox/ipam/models/asns.py:123"
    ],
-   "writes": [],
-   "reads": []
+   "writes": [
+    "netbox/ipam/views.py::ASNEditView",
+    "netbox/ipam/api/views.py::ASNViewSet"
+   ],
+   "reads": [
+    "netbox/ipam/views.py::ASNListView",
+    "netbox/ipam/api/views.py::ASNViewSet",
+    "netbox/circuits/api/serializers_/providers.py:26",
+    "netbox/circuits/filtersets.py:78",
+    "netbox/circuits/filtersets.py:83",
+    "netbox/circuits/forms/bulk_edit.py:45",
+    "netbox/circuits/forms/filtersets.py:66",
+    "netbox/circuits/forms/model_forms.py:50",
+    "netbox/circuits/forms/model_forms.py:55",
+    "netbox/circuits/forms/model_forms.py:60",
+    "netbox/dcim/api/serializers_/sites.py:57",
+    "netbox/dcim/filtersets.py:212",
+    "netbox/dcim/filtersets.py:218",
+    "netbox/dcim/forms/bulk_edit.py:151",
+    "netbox/dcim/forms/filtersets.py:237",
+    "netbox/dcim/forms/model_forms.py:162",
+    "netbox/dcim/forms/model_forms.py:167",
+    "netbox/dcim/forms/model_forms.py:172",
+    "netbox/ipam/models/asns.py:107",
+    "netbox/ipam/querysets.py:60"
+   ]
   },
   "postgres/ipam_service": {
    "node_type": "entità",
@@ -6034,8 +8637,15 @@
    "declared_in": [
     "netbox/ipam/models/services.py:157"
    ],
-   "writes": [],
-   "reads": []
+   "writes": [
+    "netbox/ipam/views.py::ServiceEditView",
+    "netbox/ipam/api/views.py::ServiceViewSet"
+   ],
+   "reads": [
+    "netbox/ipam/views.py::ServiceListView",
+    "netbox/ipam/api/views.py::ServiceViewSet",
+    "netbox/ipam/filtersets.py:729"
+   ]
   },
   "postgres/circuits_circuit": {
    "node_type": "entità",
@@ -6043,8 +8653,23 @@
    "declared_in": [
     "netbox/circuits/models/circuits.py:48"
    ],
-   "writes": [],
-   "reads": []
+   "writes": [
+    "netbox/circuits/views.py::CircuitEditView",
+    "netbox/circuits/api/views.py::CircuitViewSet"
+   ],
+   "reads": [
+    "netbox/circuits/views.py::CircuitListView",
+    "netbox/circuits/api/views.py::CircuitViewSet",
+    "netbox/circuits/filtersets.py:483",
+    "netbox/circuits/filtersets.py:508",
+    "netbox/circuits/filtersets.py:304",
+    "netbox/circuits/forms/bulk_edit.py:233",
+    "netbox/circuits/forms/bulk_import.py:129",
+    "netbox/circuits/forms/filtersets.py:257",
+    "netbox/circuits/forms/filtersets.py:304",
+    "netbox/circuits/forms/model_forms.py:209",
+    "netbox/dcim/forms/connections.py:85"
+   ]
   },
   "postgres/circuits_provider": {
    "node_type": "entità",
@@ -6052,8 +8677,45 @@
    "declared_in": [
     "netbox/circuits/models/providers.py:15"
    ],
-   "writes": [],
-   "reads": []
+   "writes": [
+    "netbox/circuits/views.py::ProviderEditView",
+    "netbox/circuits/api/views.py::ProviderViewSet"
+   ],
+   "reads": [
+    "netbox/circuits/views.py::ProviderListView",
+    "netbox/circuits/api/views.py::ProviderViewSet",
+    "netbox/circuits/filtersets.py:505",
+    "netbox/circuits/filtersets.py:105",
+    "netbox/circuits/filtersets.py:111",
+    "netbox/circuits/filtersets.py:135",
+    "netbox/circuits/filtersets.py:141",
+    "netbox/circuits/filtersets.py:173",
+    "netbox/circuits/filtersets.py:179",
+    "netbox/circuits/filtersets.py:376",
+    "netbox/circuits/filtersets.py:382",
+    "netbox/circuits/filtersets.py:534",
+    "netbox/circuits/filtersets.py:540",
+    "netbox/circuits/filtersets.py:620",
+    "netbox/circuits/filtersets.py:626",
+    "netbox/circuits/forms/bulk_edit.py:62",
+    "netbox/circuits/forms/bulk_edit.py:78",
+    "netbox/circuits/forms/bulk_edit.py:117",
+    "netbox/circuits/forms/bulk_import.py:44",
+    "netbox/circuits/forms/bulk_import.py:59",
+    "netbox/circuits/forms/bulk_import.py:82",
+    "netbox/circuits/forms/filtersets.py:82",
+    "netbox/circuits/forms/filtersets.py:101",
+    "netbox/circuits/forms/filtersets.py:149",
+    "netbox/circuits/forms/filtersets.py:275",
+    "netbox/circuits/forms/filtersets.py:299",
+    "netbox/circuits/forms/filtersets.py:347",
+    "netbox/circuits/forms/filtersets.py:406",
+    "netbox/circuits/forms/model_forms.py:94",
+    "netbox/circuits/forms/model_forms.py:113",
+    "netbox/circuits/forms/model_forms.py:154",
+    "netbox/ipam/filtersets.py:285",
+    "netbox/ipam/filtersets.py:290"
+   ]
   },
   "postgres/circuits_virtualcircuit": {
    "node_type": "entità",
@@ -6061,8 +8723,21 @@
    "declared_in": [
     "netbox/circuits/models/virtual_circuits.py:33"
    ],
-   "writes": [],
-   "reads": []
+   "writes": [
+    "netbox/circuits/views.py::VirtualCircuitEditView",
+    "netbox/circuits/api/views.py::VirtualCircuitViewSet"
+   ],
+   "reads": [
+    "netbox/circuits/views.py::VirtualCircuitListView",
+    "netbox/circuits/api/views.py::VirtualCircuitViewSet",
+    "netbox/circuits/filtersets.py:494",
+    "netbox/circuits/filtersets.py:509",
+    "netbox/circuits/filtersets.py:609",
+    "netbox/circuits/forms/bulk_import.py:249",
+    "netbox/circuits/forms/filtersets.py:388",
+    "netbox/circuits/forms/model_forms.py:341",
+    "netbox/dcim/filtersets.py:2545"
+   ]
   },
   "postgres/tenancy_tenant": {
    "node_type": "entità",
@@ -6070,8 +8745,85 @@
    "declared_in": [
     "netbox/tenancy/models/tenants.py:60"
    ],
-   "writes": [],
-   "reads": []
+   "writes": [
+    "netbox/tenancy/views.py::TenantEditView",
+    "netbox/tenancy/api/views.py::TenantViewSet"
+   ],
+   "reads": [
+    "netbox/tenancy/views.py::TenantListView",
+    "netbox/tenancy/api/views.py::TenantViewSet",
+    "netbox/circuits/forms/bulk_edit.py:136",
+    "netbox/circuits/forms/bulk_edit.py:220",
+    "netbox/circuits/forms/bulk_edit.py:286",
+    "netbox/circuits/forms/bulk_import.py:112",
+    "netbox/circuits/forms/bulk_import.py:171",
+    "netbox/circuits/forms/bulk_import.py:232",
+    "netbox/dcim/filtersets.py:2036",
+    "netbox/dcim/filtersets.py:2042",
+    "netbox/dcim/filtersets.py:2814",
+    "netbox/dcim/filtersets.py:2820",
+    "netbox/dcim/forms/bulk_edit.py:142",
+    "netbox/dcim/forms/bulk_edit.py:206",
+    "netbox/dcim/forms/bulk_edit.py:383",
+    "netbox/dcim/forms/bulk_edit.py:520",
+    "netbox/dcim/forms/bulk_edit.py:799",
+    "netbox/dcim/forms/bulk_edit.py:929",
+    "netbox/dcim/forms/bulk_edit.py:1077",
+    "netbox/dcim/forms/bulk_edit.py:1195",
+    "netbox/dcim/forms/bulk_edit.py:2258",
+    "netbox/dcim/forms/bulk_import.py:137",
+    "netbox/dcim/forms/bulk_import.py:182",
+    "netbox/dcim/forms/bulk_import.py:285",
+    "netbox/dcim/forms/bulk_import.py:419",
+    "netbox/dcim/forms/bulk_import.py:640",
+    "netbox/dcim/forms/bulk_import.py:1832",
+    "netbox/dcim/forms/bulk_import.py:2227",
+    "netbox/dcim/forms/bulk_import.py:2356",
+    "netbox/dcim/forms/bulk_import.py:2411",
+    "netbox/dcim/forms/filtersets.py:155",
+    "netbox/extras/api/serializers_/configcontexts.py:130",
+    "netbox/extras/filtersets.py:837",
+    "netbox/extras/filtersets.py:842",
+    "netbox/extras/forms/filtersets.py:527",
+    "netbox/extras/forms/model_forms.py:801",
+    "netbox/ipam/forms/bulk_edit.py:49",
+    "netbox/ipam/forms/bulk_edit.py:68",
+    "netbox/ipam/forms/bulk_edit.py:101",
+    "netbox/ipam/forms/bulk_edit.py:130",
+    "netbox/ipam/forms/bulk_edit.py:149",
+    "netbox/ipam/forms/bulk_edit.py:204",
+    "netbox/ipam/forms/bulk_edit.py:248",
+    "netbox/ipam/forms/bulk_edit.py:295",
+    "netbox/ipam/forms/bulk_edit.py:373",
+    "netbox/ipam/forms/bulk_edit.py:416",
+    "netbox/ipam/forms/bulk_import.py:50",
+    "netbox/ipam/forms/bulk_import.py:79",
+    "netbox/ipam/forms/bulk_import.py:107",
+    "netbox/ipam/forms/bulk_import.py:127",
+    "netbox/ipam/forms/bulk_import.py:154",
+    "netbox/ipam/forms/bulk_import.py:182",
+    "netbox/ipam/forms/bulk_import.py:263",
+    "netbox/ipam/forms/bulk_import.py:299",
+    "netbox/ipam/forms/bulk_import.py:496",
+    "netbox/ipam/forms/bulk_import.py:530",
+    "netbox/tenancy/filtersets.py:269",
+    "netbox/tenancy/filtersets.py:274",
+    "netbox/tenancy/forms/forms.py:27",
+    "netbox/tenancy/forms/forms.py:44",
+    "netbox/tenancy/models/tenants.py:43",
+    "netbox/virtualization/forms/bulk_edit.py:69",
+    "netbox/virtualization/forms/bulk_edit.py:168",
+    "netbox/virtualization/forms/bulk_import.py:70",
+    "netbox/virtualization/forms/bulk_import.py:155",
+    "netbox/vpn/forms/bulk_edit.py:54",
+    "netbox/vpn/forms/bulk_edit.py:232",
+    "netbox/vpn/forms/bulk_import.py:59",
+    "netbox/vpn/forms/bulk_import.py:258",
+    "netbox/wireless/forms/bulk_edit.py:61",
+    "netbox/wireless/forms/bulk_edit.py:103",
+    "netbox/wireless/forms/bulk_import.py:57",
+    "netbox/wireless/forms/bulk_import.py:137"
+   ]
   },
   "postgres/tenancy_contact": {
    "node_type": "entità",
@@ -6079,17 +8831,38 @@
    "declared_in": [
     "netbox/tenancy/models/contacts.py:75"
    ],
-   "writes": [],
-   "reads": []
+   "writes": [
+    "netbox/tenancy/views.py::ContactEditView",
+    "netbox/tenancy/api/views.py::ContactViewSet"
+   ],
+   "reads": [
+    "netbox/tenancy/views.py::ContactListView",
+    "netbox/tenancy/api/views.py::ContactViewSet",
+    "netbox/tenancy/filtersets.py:61",
+    "netbox/tenancy/filtersets.py:121",
+    "netbox/tenancy/filtersets.py:167",
+    "netbox/tenancy/forms/bulk_edit.py:132",
+    "netbox/tenancy/forms/bulk_import.py:109",
+    "netbox/tenancy/forms/filtersets.py:129",
+    "netbox/tenancy/forms/forms.py:56",
+    "netbox/tenancy/forms/model_forms.py:143"
+   ]
   },
   "postgres/tenancy_contactassignment": {
    "node_type": "entità",
    "kind": "postgres table",
    "declared_in": [
-    "netbox/tenancy/models/contacts.py:75"
+    "netbox/tenancy/models/contacts.py:130"
    ],
-   "writes": [],
-   "reads": []
+   "writes": [
+    "netbox/tenancy/views.py::ContactAssignmentEditView",
+    "netbox/tenancy/api/views.py::ContactAssignmentViewSet"
+   ],
+   "reads": [
+    "netbox/tenancy/views.py::ContactAssignmentListView",
+    "netbox/tenancy/api/views.py::ContactAssignmentViewSet",
+    "netbox/netbox/models/features.py:456"
+   ]
   },
   "postgres/virtualization_cluster": {
    "node_type": "entità",
@@ -6097,8 +8870,37 @@
    "declared_in": [
     "netbox/virtualization/models/clusters.py:47"
    ],
-   "writes": [],
-   "reads": []
+   "writes": [
+    "netbox/virtualization/views.py::ClusterEditView",
+    "netbox/virtualization/api/views.py::ClusterViewSet"
+   ],
+   "reads": [
+    "netbox/virtualization/views.py::ClusterListView",
+    "netbox/virtualization/api/views.py::ClusterViewSet",
+    "netbox/dcim/filtersets.py:1505",
+    "netbox/dcim/forms/bulk_edit.py:834",
+    "netbox/dcim/forms/bulk_import.py:678",
+    "netbox/dcim/forms/filtersets.py:1128",
+    "netbox/dcim/forms/model_forms.py:851",
+    "netbox/dcim/graphql/types.py:676",
+    "netbox/dcim/graphql/types.py:1113",
+    "netbox/dcim/graphql/types.py:1155",
+    "netbox/dcim/graphql/types.py:1190",
+    "netbox/extras/api/serializers_/configcontexts.py:116",
+    "netbox/extras/filtersets.py:821",
+    "netbox/extras/forms/filtersets.py:517",
+    "netbox/extras/forms/model_forms.py:791",
+    "netbox/ipam/forms/filtersets.py:505",
+    "netbox/virtualization/filtersets.py:196",
+    "netbox/virtualization/filtersets.py:202",
+    "netbox/virtualization/filtersets.py:337",
+    "netbox/virtualization/filtersets.py:343",
+    "netbox/virtualization/forms/bulk_edit.py:141",
+    "netbox/virtualization/forms/bulk_import.py:132",
+    "netbox/virtualization/forms/filtersets.py:191",
+    "netbox/virtualization/forms/filtersets.py:280",
+    "netbox/virtualization/forms/model_forms.py:252"
+   ]
   },
   "postgres/virtualization_virtualmachine": {
    "node_type": "entità",
@@ -6106,8 +8908,47 @@
    "declared_in": [
     "netbox/virtualization/models/virtualmachines.py:101"
    ],
-   "writes": [],
-   "reads": []
+   "writes": [
+    "netbox/virtualization/views.py::VirtualMachineEditView",
+    "netbox/virtualization/api/views.py::VirtualMachineViewSet"
+   ],
+   "reads": [
+    "netbox/virtualization/views.py::VirtualMachineListView",
+    "netbox/virtualization/api/views.py::VirtualMachineViewSet",
+    "netbox/dcim/filtersets.py:2316",
+    "netbox/dcim/forms/bulk_import.py:1620",
+    "netbox/dcim/forms/filtersets.py:2470",
+    "netbox/dcim/views.py:3286",
+    "netbox/ipam/filtersets.py:805",
+    "netbox/ipam/filtersets.py:935",
+    "netbox/ipam/filtersets.py:1473",
+    "netbox/ipam/filtersets.py:1097",
+    "netbox/ipam/forms/bulk_import.py:324",
+    "netbox/ipam/forms/bulk_import.py:672",
+    "netbox/ipam/forms/filtersets.py:397",
+    "netbox/ipam/forms/filtersets.py:690",
+    "netbox/ipam/signals.py:65",
+    "netbox/virtualization/filtersets.py:350",
+    "netbox/virtualization/filtersets.py:356",
+    "netbox/virtualization/filtersets.py:408",
+    "netbox/virtualization/filtersets.py:414",
+    "netbox/virtualization/forms/bulk_create.py:17",
+    "netbox/virtualization/forms/bulk_edit.py:220",
+    "netbox/virtualization/forms/bulk_edit.py:355",
+    "netbox/virtualization/forms/bulk_import.py:187",
+    "netbox/virtualization/forms/bulk_import.py:286",
+    "netbox/virtualization/forms/filtersets.py:285",
+    "netbox/virtualization/forms/filtersets.py:335",
+    "netbox/virtualization/forms/model_forms.py:407",
+    "netbox/vpn/filtersets.py:437",
+    "netbox/vpn/filtersets.py:443",
+    "netbox/vpn/forms/bulk_import.py:93",
+    "netbox/vpn/forms/bulk_import.py:296",
+    "netbox/vpn/forms/filtersets.py:309",
+    "netbox/vpn/forms/model_forms.py:174",
+    "netbox/vpn/forms/model_forms.py:185",
+    "netbox/vpn/forms/model_forms.py:295"
+   ]
   },
   "postgres/vpn_tunnel": {
    "node_type": "entità",
@@ -6115,8 +8956,19 @@
    "declared_in": [
     "netbox/vpn/models/tunnels.py:29"
    ],
-   "writes": [],
-   "reads": []
+   "writes": [
+    "netbox/vpn/views.py::TunnelEditView",
+    "netbox/vpn/api/views.py::TunnelViewSet"
+   ],
+   "reads": [
+    "netbox/vpn/views.py::TunnelListView",
+    "netbox/vpn/api/views.py::TunnelViewSet",
+    "netbox/vpn/filtersets.py:97",
+    "netbox/vpn/filtersets.py:103",
+    "netbox/vpn/forms/bulk_import.py:76",
+    "netbox/vpn/forms/filtersets.py:90",
+    "netbox/vpn/forms/model_forms.py:244"
+   ]
   },
   "postgres/vpn_l2vpn": {
    "node_type": "entità",
@@ -6124,8 +8976,30 @@
    "declared_in": [
     "netbox/vpn/models/l2vpn.py:18"
    ],
-   "writes": [],
-   "reads": []
+   "writes": [
+    "netbox/vpn/views.py::L2VPNEditView",
+    "netbox/vpn/api/views.py::L2VPNViewSet"
+   ],
+   "reads": [
+    "netbox/vpn/views.py::L2VPNListView",
+    "netbox/vpn/api/views.py::L2VPNViewSet",
+    "netbox/dcim/filtersets.py:2379",
+    "netbox/dcim/filtersets.py:2384",
+    "netbox/dcim/forms/filtersets.py:2143",
+    "netbox/ipam/filtersets.py:125",
+    "netbox/ipam/filtersets.py:130",
+    "netbox/ipam/filtersets.py:136",
+    "netbox/ipam/filtersets.py:141",
+    "netbox/ipam/filtersets.py:1116",
+    "netbox/ipam/filtersets.py:1121",
+    "netbox/ipam/forms/filtersets.py:637",
+    "netbox/virtualization/forms/filtersets.py:309",
+    "netbox/vpn/filtersets.py:393",
+    "netbox/vpn/filtersets.py:399",
+    "netbox/vpn/forms/bulk_import.py:282",
+    "netbox/vpn/forms/filtersets.py:266",
+    "netbox/vpn/forms/model_forms.py:486"
+   ]
   },
   "postgres/wireless_wirelesslan": {
    "node_type": "entità",
@@ -6133,8 +9007,18 @@
    "declared_in": [
     "netbox/wireless/models.py:78"
    ],
-   "writes": [],
-   "reads": []
+   "writes": [
+    "netbox/wireless/views.py::WirelessLANEditView",
+    "netbox/wireless/api/views.py::WirelessLANViewSet"
+   ],
+   "reads": [
+    "netbox/wireless/views.py::WirelessLANListView",
+    "netbox/wireless/api/views.py::WirelessLANViewSet",
+    "netbox/dcim/api/serializers_/device_components.py:331",
+    "netbox/dcim/filtersets.py:2535",
+    "netbox/dcim/forms/bulk_edit.py:2014",
+    "netbox/dcim/forms/model_forms.py:2098"
+   ]
   },
   "postgres/wireless_wirelesslink": {
    "node_type": "entità",
@@ -6142,17 +9026,30 @@
    "declared_in": [
     "netbox/wireless/models.py:132"
    ],
-   "writes": [],
-   "reads": []
+   "writes": [
+    "netbox/wireless/views.py::WirelessLinkEditView",
+    "netbox/wireless/api/views.py::WirelessLinkViewSet"
+   ],
+   "reads": [
+    "netbox/wireless/views.py::WirelessLinkListView",
+    "netbox/wireless/api/views.py::WirelessLinkViewSet",
+    "netbox/dcim/filtersets.py:2539"
+   ]
   },
   "postgres/users_group": {
    "node_type": "entità",
    "kind": "postgres table",
    "declared_in": [
-    "netbox/users/models/users.py:113"
+    "netbox/users/models/users.py:34"
    ],
-   "writes": [],
-   "reads": []
+   "writes": [
+    "netbox/users/views.py::GroupEditView",
+    "netbox/users/api/views.py::GroupViewSet"
+   ],
+   "reads": [
+    "netbox/users/views.py::GroupListView",
+    "netbox/users/api/views.py::GroupViewSet"
+   ]
   },
   "postgres/users_owner": {
    "node_type": "entità",
@@ -6160,26 +9057,63 @@
    "declared_in": [
     "netbox/users/models/owners.py:36"
    ],
-   "writes": [],
-   "reads": []
+   "writes": [
+    "netbox/users/views.py::OwnerEditView",
+    "netbox/users/api/views.py::OwnerViewSet"
+   ],
+   "reads": [
+    "netbox/users/views.py::OwnerListView",
+    "netbox/users/api/views.py::OwnerViewSet",
+    "netbox/netbox/forms/bulk_import.py:102",
+    "netbox/netbox/forms/mixins.py:163",
+    "netbox/netbox/forms/mixins.py:185",
+    "netbox/users/filterset_mixins.py:29",
+    "netbox/users/filterset_mixins.py:35",
+    "netbox/users/filtersets.py:35",
+    "netbox/users/filtersets.py:40",
+    "netbox/users/filtersets.py:87",
+    "netbox/users/filtersets.py:92",
+    "netbox/users/forms/bulk_edit.py:157"
+   ]
   },
   "postgres/core_autosyncrecord": {
    "node_type": "entità",
    "kind": "postgres table",
    "declared_in": [
-    "netbox/core/models/data.py:300"
+    "netbox/core/models/data.py:398"
    ],
-   "writes": [],
-   "reads": []
+   "writes": [
+    "netbox/netbox/models/features.py::SyncedDataMixin.save",
+    "netbox/netbox/models/features.py::SyncedDataMixin.delete"
+   ],
+   "reads": [
+    "netbox/core/signals.py::auto_sync",
+    "netbox/netbox/models/features.py:657",
+    "netbox/netbox/models/features.py:675",
+    "netbox/netbox/models/features.py:663"
+   ]
   },
   "postgres/extras_customfieldchoiceset": {
    "node_type": "entità",
    "kind": "postgres table",
    "declared_in": [
-    "netbox/extras/models/customfields.py:143"
+    "netbox/extras/models/customfields.py:1259"
    ],
-   "writes": [],
-   "reads": []
+   "writes": [
+    "netbox/extras/views.py::CustomFieldChoiceSetEditView",
+    "netbox/extras/api/views.py::CustomFieldChoiceSetViewSet"
+   ],
+   "reads": [
+    "netbox/extras/views.py::CustomFieldChoiceSetListView",
+    "netbox/extras/api/views.py::CustomFieldChoiceSetViewSet",
+    "netbox/extras/filtersets.py:181",
+    "netbox/extras/filtersets.py:186",
+    "netbox/extras/forms/bulk_edit.py:61",
+    "netbox/extras/forms/bulk_edit.py:115",
+    "netbox/extras/forms/bulk_import.py:61",
+    "netbox/extras/forms/filtersets.py:100",
+    "netbox/extras/forms/model_forms.py:108"
+   ]
   },
   "postgres/extras_tag": {
    "node_type": "entità",
@@ -6187,8 +9121,32 @@
    "declared_in": [
     "netbox/extras/models/tags.py:25"
    ],
-   "writes": [],
-   "reads": []
+   "writes": [
+    "netbox/extras/views.py::TagEditView",
+    "netbox/extras/api/views.py::TagViewSet"
+   ],
+   "reads": [
+    "netbox/extras/views.py::TagListView",
+    "netbox/extras/api/views.py::TagViewSet",
+    "netbox/dcim/forms/bulk_create.py:45",
+    "netbox/extras/api/serializers_/configcontexts.py:137",
+    "netbox/extras/filters.py:118",
+    "netbox/extras/filters.py:133",
+    "netbox/extras/filtersets.py:651",
+    "netbox/extras/filtersets.py:656",
+    "netbox/extras/filtersets.py:848",
+    "netbox/extras/filtersets.py:853",
+    "netbox/extras/forms/bulk_edit.py:325",
+    "netbox/extras/forms/filtersets.py:532",
+    "netbox/extras/forms/model_forms.py:721",
+    "netbox/extras/forms/model_forms.py:806",
+    "netbox/extras/forms/model_forms.py:858",
+    "netbox/netbox/forms/bulk_edit.py:37",
+    "netbox/netbox/forms/bulk_edit.py:42",
+    "netbox/netbox/forms/bulk_import.py:29",
+    "netbox/netbox/forms/mixins.py:133",
+    "netbox/utilities/serialization.py:70"
+   ]
   },
   "postgres/extras_savedfilter": {
    "node_type": "entità",
@@ -6196,17 +9154,46 @@
    "declared_in": [
     "netbox/extras/models/models.py:584"
    ],
-   "writes": [],
-   "reads": []
+   "writes": [
+    "netbox/extras/views.py::SavedFilterEditView",
+    "netbox/extras/api/views.py::SavedFilterViewSet"
+   ],
+   "reads": [
+    "netbox/extras/views.py::SavedFilterListView",
+    "netbox/extras/api/views.py::SavedFilterViewSet",
+    "netbox/extras/forms/bulk_edit.py:194",
+    "netbox/netbox/forms/mixins.py:101"
+   ]
   },
   "postgres/extras_tableconfig": {
    "node_type": "entità",
    "kind": "postgres table",
    "declared_in": [
-    "netbox/extras/models/models.py:584"
+    "netbox/extras/models/models.py:669"
    ],
-   "writes": [],
-   "reads": []
+   "writes": [
+    "netbox/extras/views.py::TableConfigEditView",
+    "netbox/extras/api/views.py::TableConfigViewSet"
+   ],
+   "reads": [
+    "netbox/extras/views.py::TableConfigListView",
+    "netbox/extras/api/views.py::TableConfigViewSet",
+    "netbox/extras/forms/bulk_edit.py:222",
+    "netbox/utilities/tables.py:23"
+   ]
+  },
+  "localStorage/netbox-color-mode": {
+   "node_type": "entità",
+   "kind": "Browser localStorage entry accessed under a literal key.",
+   "declared_in": [
+    "netbox/project-static/js/setmode.js:8"
+   ],
+   "writes": [
+    "netbox/project-static/js/setmode.js:8"
+   ],
+   "reads": [
+    "netbox/project-static/js/setmode.js:17"
+   ]
   }
  },
  "config": [
@@ -6241,7 +9228,8 @@
     "netbox/netbox/cli.py:92"
    ],
    "reads": [
-    "netbox/netbox/wsgi.py:8"
+    "netbox/netbox/wsgi.py:8",
+    "netbox/netbox/wsgi.py:6"
    ]
   },
   {
@@ -6525,6 +9513,480 @@
    "reads": [
     "netbox/netbox/ui/attrs.py:51"
    ]
+  },
+  {
+   "key": "PYTHON",
+   "kind": "environment variable",
+   "declared_in": [
+    "upgrade.sh:33"
+   ],
+   "reads": [
+    "upgrade.sh:22"
+   ]
+  },
+  {
+   "key": "NETBOX_SMOKETEST_BASE",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/release.yml:306"
+   ],
+   "reads": [
+    "scripts/smoketest_configuration.py:6"
+   ]
+  },
+  {
+   "key": "NETBOX_SMOKETEST_API_TOKEN_PEPPER",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts/smoketest_configuration.py:11"
+   ],
+   "reads": [
+    "scripts/smoketest_configuration.py:11"
+   ]
+  },
+  {
+   "key": "NETBOX_SMOKETEST_SECRET_KEY",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts/smoketest_configuration.py:13"
+   ],
+   "reads": [
+    "scripts/smoketest_configuration.py:13"
+   ]
+  },
+  {
+   "key": "POSTGRES_DB",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/release.yml:245",
+    ".github/workflows/release.yml:267"
+   ],
+   "reads": [
+    "scripts/smoketest_configuration.py:17"
+   ]
+  },
+  {
+   "key": "POSTGRES_USER",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/ci.yml:119",
+    ".github/workflows/release.yml:246",
+    ".github/workflows/release.yml:268"
+   ],
+   "reads": [
+    "scripts/smoketest_configuration.py:18"
+   ]
+  },
+  {
+   "key": "POSTGRES_PASSWORD",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/ci.yml:120",
+    ".github/workflows/release.yml:247",
+    ".github/workflows/release.yml:269"
+   ],
+   "reads": [
+    "scripts/smoketest_configuration.py:19"
+   ]
+  },
+  {
+   "key": "POSTGRES_HOST",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/release.yml:270"
+   ],
+   "reads": [
+    "scripts/smoketest_configuration.py:20"
+   ]
+  },
+  {
+   "key": "POSTGRES_PORT",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/release.yml:271"
+   ],
+   "reads": [
+    "scripts/smoketest_configuration.py:21"
+   ]
+  },
+  {
+   "key": "REDIS_HOST",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/release.yml:272"
+   ],
+   "reads": [
+    "scripts/smoketest_configuration.py:26"
+   ]
+  },
+  {
+   "key": "REDIS_PORT",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/release.yml:273"
+   ],
+   "reads": [
+    "scripts/smoketest_configuration.py:27"
+   ]
+  },
+  {
+   "key": "REDIS_PASSWORD",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts/smoketest_configuration.py:32"
+   ],
+   "reads": [
+    "scripts/smoketest_configuration.py:32"
+   ]
+  },
+  {
+   "key": "REDIS_TASKS_DATABASE",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts/smoketest_configuration.py:33"
+   ],
+   "reads": [
+    "scripts/smoketest_configuration.py:33"
+   ]
+  },
+  {
+   "key": "REDIS_CACHING_DATABASE",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts/smoketest_configuration.py:40"
+   ],
+   "reads": [
+    "scripts/smoketest_configuration.py:40"
+   ]
+  },
+  {
+   "key": "POSTGRES_CONTAINER",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/ci.yml:204",
+    ".github/workflows/ci.yml:212"
+   ],
+   "reads": [
+    ".github/workflows/ci.yml:207"
+   ]
+  },
+  {
+   "key": "RELEASE_PR",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/ci.yml:102"
+   ],
+   "reads": [
+    ".github/workflows/ci.yml:144"
+   ]
+  },
+  {
+   "key": "RUNNER_TEMP",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/ci.yml:207"
+   ],
+   "reads": [
+    ".github/workflows/ci.yml:207",
+    ".github/workflows/ci.yml:216",
+    ".github/workflows/claude-issue-triage.yml:39",
+    ".github/workflows/claude-issue-triage.yml:40",
+    ".github/workflows/claude-issue-triage.yml:42",
+    ".github/workflows/release.yml:212",
+    ".github/workflows/release.yml:213",
+    ".github/workflows/release.yml:217",
+    ".github/workflows/release.yml:218",
+    ".github/workflows/release.yml:219",
+    ".github/workflows/release.yml:220",
+    ".github/workflows/release.yml:224",
+    ".github/workflows/release.yml:225",
+    ".github/workflows/release.yml:229",
+    ".github/workflows/release.yml:298",
+    ".github/workflows/release.yml:299",
+    ".github/workflows/release.yml:300",
+    ".github/workflows/release.yml:309",
+    ".github/workflows/release.yml:310",
+    ".github/workflows/release.yml:316",
+    ".github/workflows/release.yml:317",
+    ".github/workflows/release.yml:319"
+   ]
+  },
+  {
+   "key": "LOCALE",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/update-translation-strings.yml:12"
+   ],
+   "reads": [
+    ".github/workflows/update-translation-strings.yml:48"
+   ]
+  },
+  {
+   "key": "EXPECTED_TWINE_VERSION",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/release.yml:36"
+   ],
+   "reads": [
+    ".github/workflows/release.yml:70"
+   ]
+  },
+  {
+   "key": "EXPECTED_PACKAGING_VERSION",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/release.yml:37"
+   ],
+   "reads": [
+    ".github/workflows/release.yml:71"
+   ]
+  },
+  {
+   "key": "TAG",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/release.yml:102"
+   ],
+   "reads": [
+    ".github/workflows/release.yml:104"
+   ]
+  },
+  {
+   "key": "READTHEDOCS_OUTPUT",
+   "kind": "environment variable",
+   "declared_in": [
+    ".readthedocs.yaml:9"
+   ],
+   "reads": [
+    ".readthedocs.yaml:9"
+   ]
+  },
+  {
+   "key": "HOUSEKEEPING_SECRET_KEY",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/update-translation-strings.yml:27",
+    ".github/workflows/vouch-manage-by-discussion.yml:30"
+   ],
+   "reads": [
+    ".github/workflows/update-translation-strings.yml:27"
+   ]
+  },
+  {
+   "key": "ANTHROPIC_API_KEY",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/claude-issue-triage.yml:47",
+    ".github/workflows/claude.yml:38"
+   ],
+   "reads": [
+    ".github/scripts/triage_issue.py:207"
+   ]
+  },
+  {
+   "key": "ANTHROPIC_MODEL",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/claude-issue-triage.yml:48"
+   ],
+   "reads": [
+    ".github/scripts/triage_issue.py:37"
+   ]
+  },
+  {
+   "key": "GITHUB_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/vouch-check-pr.yml:32",
+    ".github/workflows/vouch-manage-by-discussion.yml:49"
+   ],
+   "reads": [
+    ".github/workflows/vouch-check-pr.yml:32"
+   ]
+  },
+  {
+   "key": "QUERY_PROMPT",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/claude-issue-triage.yml:55"
+   ],
+   "reads": [
+    ".github/scripts/triage_issue.py:143"
+   ]
+  },
+  {
+   "key": "TRIAGE_PROMPT",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/claude-issue-triage.yml:74"
+   ],
+   "reads": [
+    ".github/scripts/triage_issue.py:210"
+   ]
+  },
+  {
+   "key": "TEMPLATES_PATH",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/claude-issue-triage.yml:51"
+   ],
+   "reads": [
+    ".github/scripts/triage_issue.py:232"
+   ]
+  },
+  {
+   "key": "RELEASES_PATH",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/claude-issue-triage.yml:52"
+   ],
+   "reads": [
+    ".github/scripts/triage_issue.py:233"
+   ]
+  },
+  {
+   "key": "GITHUB_REPOSITORY",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/scripts/triage_issue.py:168"
+   ],
+   "reads": [
+    ".github/scripts/triage_issue.py:168",
+    ".github/workflows/claude-issue-triage.yml:41",
+    ".github/workflows/claude-issue-triage.yml:214"
+   ]
+  },
+  {
+   "key": "GITHUB_EVENT_PATH",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/scripts/triage_issue.py:73"
+   ],
+   "reads": [
+    ".github/scripts/triage_issue.py:73"
+   ]
+  },
+  {
+   "key": "NUMBER",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/enforce-issue-labels.yml:22"
+   ],
+   "reads": [
+    ".github/workflows/enforce-issue-labels.yml:29"
+   ]
+  },
+  {
+   "key": "COMMENT",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/enforce-issue-labels.yml:23"
+   ],
+   "reads": [
+    ".github/workflows/enforce-issue-labels.yml:29"
+   ]
+  },
+  {
+   "key": "ISSUE",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/enforce-milestone.yml:22"
+   ],
+   "reads": [
+    ".github/workflows/enforce-milestone.yml:28"
+   ]
+  },
+  {
+   "key": "ISSUE_NUMBER",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/claude-issue-triage.yml:208"
+   ],
+   "reads": [
+    ".github/workflows/claude-issue-triage.yml:214"
+   ]
+  },
+  {
+   "key": "VERDICT_JSON",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/claude-issue-triage.yml:209"
+   ],
+   "reads": [
+    ".github/workflows/claude-issue-triage.yml:212"
+   ]
+  },
+  {
+   "key": "GITHUB_ENV",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/ci.yml:145"
+   ],
+   "reads": [
+    ".github/workflows/ci.yml:145",
+    ".github/workflows/ci.yml:151"
+   ]
+  },
+  {
+   "key": "GITHUB_OUTPUT",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/ci.yml:187"
+   ],
+   "reads": [
+    ".github/workflows/ci.yml:187",
+    ".github/workflows/claude-issue-triage.yml:193"
+   ]
+  },
+  {
+   "key": "AWS_STORAGE_BUCKET_NAME",
+   "kind": "environment variable",
+   "declared_in": [
+    "docs/configuration/system.md:391"
+   ],
+   "reads": [
+    "docs/configuration/system.md:391"
+   ]
+  },
+  {
+   "key": "AWS_S3_ACCESS_KEY_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    "docs/configuration/system.md:392"
+   ],
+   "reads": [
+    "docs/configuration/system.md:392"
+   ]
+  },
+  {
+   "key": "AWS_S3_SECRET_ACCESS_KEY",
+   "kind": "environment variable",
+   "declared_in": [
+    "docs/configuration/system.md:393"
+   ],
+   "reads": [
+    "docs/configuration/system.md:393"
+   ]
+  },
+  {
+   "key": "AWS_S3_REGION_NAME",
+   "kind": "environment variable",
+   "declared_in": [
+    "docs/configuration/system.md:394"
+   ],
+   "reads": [
+    "docs/configuration/system.md:394"
+   ]
+  },
+  {
+   "key": "AWS_S3_ENDPOINT_URL",
+   "kind": "environment variable",
+   "declared_in": [
+    "docs/configuration/system.md:395"
+   ],
+   "reads": [
+    "docs/configuration/system.md:395"
+   ]
   }
  ],
  "gaps": [
@@ -6537,11 +9999,11 @@
    "class": "dynamic_dependencies"
   },
   {
-   "what": "every object has one entry for its collection line of urls.py (kind model): get_model_urls() turns it, and the <int:pk>/ line just below it, into the views registered with register_model_view; 1,203 registrations (dcim 479, ipam 166, extras 148, circuits 91, vpn 88, virtualization 70, tenancy 52, users 52, core 27, wireless 27, account 3) are not enumerated. A registered name gives the path: list is the empty path, add, import, edit, rename and delete follow it, and the tabs of an object (changelog, journal, jobs, contacts, trace, render-config) are registered too, some by a mixin of the model's features",
+   "what": "every object has two entries, for the collection line and the <int:pk>/ line of urls.py (kind model): get_model_urls() turns each into the views registered with register_model_view; of the 1,203 decorated registrations (dcim 479, ipam 166, extras 148, circuits 91, vpn 88, virtualization 70, tenancy 52, users 52, core 27, wireless 27, account 3) only the view of the line itself is named, the others (add, import, edit, rename, delete, the tabs of an object) are not enumerated. Nine trace pages are registered by a call and the changelog, journal, jobs, contacts, image and sync tabs by the features of the model (netbox/netbox/models/features.py)",
    "class": "registered_routes"
   },
   {
-   "what": "every REST resource has one entry (kind router): DRF's router adds /{id}/ with GET, PUT, PATCH and DELETE, and NetBoxRouter adds PUT, PATCH and DELETE on the list; the read-only resources are written with GET only. The trace action exists on six endpoint resources and paths on four pass-through resources (two of them in circuits), each written once; render-config also on virtual machines",
+   "what": "every REST resource has one entry (kind router): DRF's router adds /{id}/ with GET, PUT, PATCH and DELETE, and NetBoxRouter adds PUT, PATCH and DELETE on the list; the read-only resources are written with GET only. The trace action exists on six endpoint resources and paths on four pass-through resources (two of them in circuits), each written once; render-config also on virtual machines; the sync action of SyncedDataMixin on four resources of extras is written once",
    "class": "registered_routes"
   },
   {
@@ -6565,7 +10027,7 @@
    "class": "actions_not_enumerated"
   },
   {
-   "what": "of about 148 tables, 31 have their writers and readers; the others are written by the same generic views and view sets and read by the same lists, through the queryset of each view",
+   "what": "of the 148 tables declared by the models, 63 are listed with their main writers and readers, next to the session table of Django; the other 85 (component templates, roles, types, groups and other secondary objects) and the many-to-many tables are written and read by the same generic views and view sets, through the queryset of each view",
    "class": "generic_access"
   },
   {
@@ -6581,7 +10043,7 @@
    "class": "dynamic_import"
   },
   {
-   "what": "the Django signals connect receivers to every model: the link from a save to the change log, the search index and the notifications is not in the code that saves",
+   "what": "the Django signals connect receivers to every model: the link from a save to the change log, the search index and the notifications is not in the code that saves; the receivers are listed as hooks",
    "class": "signal_link"
   },
   {
@@ -6595,6 +10057,10 @@
   {
    "what": "the two test plugins under netbox/netbox/tests are loaded only with the test configuration; their routes are not listed",
    "class": "test_only"
+  },
+  {
+   "what": "settings.py reads 97 parameters of configuration.py: 22 are listed, the ones that choose a service, a store, a secret or a way to sign in; the others (CORS, cookies, logging, formats, limits) and 23 of the 24 dynamic parameters of netbox/netbox/config/parameters.py, which an administrator changes at run time, are not",
+   "class": "parameters_not_enumerated"
   }
  ]
 }

@@ -18,7 +18,7 @@ the language is `unavailable`, with the gap's cause and remedy.
   `unavailable`, and nothing is fetched from it. In the container the wrapper only calls that tool, so no build
   downloads a distribution.
 - Preparation, on a network that reaches only `registries` through the operation's proxy: the steps of
-  `preparation` (its proxy for the JVM, a JDK the pre-map states above the image's installed by mise, the Android
+  `preparation` (the JVM's home at `HOME`, a JDK the pre-map states above the image's installed by mise, the Android
   SDK packages it states installed by Google's sdkmanager after its licences are accepted as a CI accepts them,
   `ANDROID_HOME` in both phases, the restore of the dependencies with Gradle's or Maven's own command), then the
   build and `scip-java index`. The build
@@ -32,6 +32,12 @@ the language is `unavailable`, with the gap's cause and remedy.
 
 A phase is one bash script (`script`). Each step prints `DAODAN_STEP` lines into the phase log, read back by
 `steps` as the runs of the contract, with the container's memory peak (cgroup `memory.peak`).
+
+Container runs receive the memory and CPU budget `preparation.resources(preparation.jvm, ...)` grants (`pids=PIDS`);
+`preparation.jvm.HEAD` configures HotSpot with `-XX:MaxRAMPercentage=80.0 -XX:+UseContainerSupport` and, when
+`DAODAN_CPUS` is set, `-XX:ActiveProcessorCount=$DAODAN_CPUS -Dorg.gradle.workers.max=$DAODAN_CPUS` so heap and
+worker pools follow the container's shape. Past its heap the JVM fails with `OutOfMemoryError`; past the cgroup limit
+the kernel kills it (`memory_limit_reached`).
 """
 from __future__ import annotations
 
@@ -366,7 +372,7 @@ fetched = jvm_prep.fetched
 
 
 def wanted(project_dir: Path) -> list[tuple[str, str, str | None, str]]:
-    return jvm_prep.wanted(project_dir, gradle=GRADLE, maven=MAVEN)
+    return jvm_prep.wanted(project_dir)
 
 
 def maven_jars(folder: str, pinned) -> dict[str, Path]:
@@ -389,7 +395,7 @@ def tools(project_dir: Path) -> dict[str, Path]:
 
 
 def builders(project_dir: Path, only: str | None = None) -> dict[str, Path]:
-    return jvm_prep.builders(project_dir, only, fetch_tool=fetched, gradle=GRADLE, maven=MAVEN)
+    return jvm_prep.builders(project_dir, only, fetch_tool=fetched)
 
 
 def _newer(text: str, used: int = JDK, has=None) -> tuple[int, str, str | None] | None:
@@ -442,19 +448,55 @@ def _errors(line: str) -> str | None:
     return line[line.find(" ERROR ") + 7:][:200] if " ERROR " in line else None
 
 
-def steps(text: str, phase: str) -> list[dict]:
+def _parse_float(value: str) -> float | None:
+    try:
+        return float(value)
+    except ValueError:
+        return None
+
+
+def _parse_int(value: str) -> int | None:
+    return int(value) if value.lstrip("-").isdigit() else None
+
+
+def steps(text: str, phase: str, *, unmasked: str = "") -> list[dict]:
     """The runs a phase log records: one per step, with its exit code, seconds, output tail and `ERROR` lines;
     `peak_mb` is the container's memory peak over the phase. A step cut off (time limit) has no exit code."""
     runs, current, tail, errors, peak, patched = [], None, collections.deque(maxlen=80), [], None, None
     raised = []
+    # Pre-masked `DAODAN_STEP` / `DAODAN_PEAK` lines captured before private-digit redaction, keyed by occurrence order.
+    raw_steps: collections.deque[tuple[str, int | None, float | None]] = collections.deque()
+    raw_begins: dict[str, float | None] = {}
+    for line in unmasked.splitlines():
+        if line.startswith("DAODAN_STEP "):
+            words = line.split()
+            if len(words) >= 4 and words[1] == "begin":
+                raw_begins[words[2]] = _parse_float(words[3])
+            elif len(words) >= 5 and words[1] == "end":
+                started = raw_begins.pop(words[2], None)
+                ended = _parse_float(words[4])
+                secs = round(ended - started, 1) if started is not None and ended is not None else None
+                raw_steps.append((words[2], _parse_int(words[3]), secs))
+        elif line.startswith("DAODAN_PEAK "):
+            parts = line.split()
+            if len(parts) >= 2 and parts[1].isdigit():
+                peak = round(int(parts[1]) / 2**20)
 
     def close(code, ended):
         output = "\n".join(tail)
-        run = {"step": current[0], "phase": phase, "returncode": code,
-               "seconds": round(ended - current[1], 1) if ended is not None else None, "peak_mb": None,
+        step_name, started_at = current
+        seconds = round(ended - started_at, 1) if started_at is not None and ended is not None else None
+        if raw_steps and raw_steps[0][0] == step_name:
+            _, raw_code, raw_seconds = raw_steps.popleft()
+            if code is None:
+                code = raw_code
+            if seconds is None:
+                seconds = raw_seconds
+        run = {"step": step_name, "phase": phase, "returncode": code,
+               "seconds": seconds, "peak_mb": None,
                "stderr_tail": output[-2500:], "stderr_errors": len(errors),
                "stderr_error_examples": list(dict.fromkeys(errors))[:5]}
-        if patched is not None and current[0] == "plain-javac":
+        if patched is not None and step_name == "plain-javac":
             run["patched_pom_removed"] = patched
         if raised:
             run["build_raised"] = list(dict.fromkeys(raised))
@@ -463,15 +505,16 @@ def steps(text: str, phase: str) -> list[dict]:
     for line in text.splitlines():
         if line.startswith("DAODAN_STEP "):
             words = line.split()
-            if words[1] == "begin":
-                current, tail, errors, patched = (words[2], float(words[3])), collections.deque(maxlen=80), [], None
+            if len(words) >= 4 and words[1] == "begin":
+                current, tail, errors, patched = (words[2], _parse_float(words[3])), collections.deque(maxlen=80), [], None
                 raised = []
-            elif current is not None:
-                close(int(words[3]), float(words[4]))
+            elif current is not None and len(words) >= 5:
+                close(_parse_int(words[3]), _parse_float(words[4]))
                 current = None
         elif line.startswith("DAODAN_PEAK "):
-            value = line.split()[1]
-            peak = round(int(value) / 2**20) if value.isdigit() else None
+            parts = line.split()
+            if len(parts) >= 2 and parts[1].isdigit():
+                peak = round(int(parts[1]) / 2**20)
         elif current is not None:
             if line.startswith("DAODAN_PATCHED "):
                 import json
@@ -511,7 +554,8 @@ def failed(result: dict, runs: list[dict]) -> dict:
 def run(project_dir: Path, work_dir: Path, prepare: str, execute: str, *, memory: int, engine=None,
         toolchains=(), prepare_timeout: float = 1800, timeout: float = 600,
         inputs: dict[str, Path] | Callable[[], dict[str, Path]] | None = None, jdk: dict | None = None, hosts=(),
-        checkout: Path | None = None, tried: dict | None = None) -> tuple[dict, list[dict], Path]:
+        checkout: Path | None = None, tried: dict | None = None, builder: str | None = None,
+        on_status: Callable[[str], None] | None = None) -> tuple[dict, list[dict], Path]:
     """Both phases in one container run over a copy of `checkout` (`project_dir`'s when not given: a build reads
     what lies outside its folder as it does in a checkout) and the `tools` it needs, the steps in the build's
     folder `project_dir`; the preparation's steps before `prepare` (the JDK it runs on, `jdk` or the newest of
@@ -532,7 +576,8 @@ def run(project_dir: Path, work_dir: Path, prepare: str, execute: str, *, memory
     root = Path(project_dir).relative_to(checkout).as_posix().removeprefix(".")
     toolchains = applying(toolchains, root)
     jdk = jdk or wanted_jdk(toolchains)
-    chains = jdks(jdk, toolchains)
+    chains = jdks(jdk, toolchains, jvm_prep.unwrapped(Path(project_dir), builder))
+    java = "latest" if not jdk and jvm_prep.default_java(toolchains) == "latest" else ""
     sdk = preparation.android(toolchains)
     setup = "".join(f"{line}\n" for line in chains["lines"] + sdk["lines"])
     used = _major(jdk["version"]) if jdk else JDK
@@ -546,25 +591,39 @@ def run(project_dir: Path, work_dir: Path, prepare: str, execute: str, *, memory
         given.update((extra() if callable(extra) else extra) or {})  # a function: downloaded once an engine answers
         return given
 
-    result = container.run_in_container(
-        checkout, ["bash", "-c", script("execute", execute, jdk=used, root=root)], image=IMAGE, out_dir=out_dir,
-        prepare=["bash", "-c", script("prepare", restore_lines(project_dir) + prepare, setup=setup, jdk=used,
-                                      root=root)],
-        outputs=[OUT], **preparation.resources(preparation.jvm, project=checkout, least=memory, env=ENV),
-        timeout=timeout, prepare_timeout=prepare_timeout, pids=PIDS,
-        registries=tuple(dict.fromkeys(registries(project_dir) + chains["hosts"] + sdk["hosts"] + tuple(hosts))),
-        engine=engine, inputs=inputs, **({"keep_engine": True} if isinstance(engine, container.Engine) else {}))
+    unmasked_logs: list[str] = []
+
+    def read_status(log_text: str) -> None:
+        if on_status is not None:
+            on_status(log_text)
+        unmasked_logs.append("\n".join(
+            line for line in log_text.splitlines() if line.startswith(("DAODAN_STEP ", "DAODAN_PEAK "))
+        ))
+
+    with container.phase_reporting(None, read_status=read_status, status_phases=("prepare", "execute")):
+        result = container.run_in_container(
+            checkout, ["bash", "-c", script("execute", execute, jdk=used, root=root, java=java)], image=IMAGE, out_dir=out_dir,
+            prepare=["bash", "-c", script("prepare", restore_lines(project_dir) + prepare, setup=setup, jdk=used,
+                                          root=root, java=java)],
+            outputs=[OUT], **preparation.resources(preparation.jvm, project=checkout, least=memory, env=ENV),
+            timeout=timeout, prepare_timeout=prepare_timeout, pids=PIDS,
+            registries=tuple(dict.fromkeys(registries(project_dir) + chains["hosts"] + sdk["hosts"] + tuple(hosts))),
+            engine=engine, inputs=inputs, **({"keep_engine": True} if isinstance(engine, container.Engine) else {}))
     runs, prepared = [], ""
-    for phase in ("prepare", "execute"):
+    for index, phase in enumerate(("prepare", "execute")):
         log = out_dir / f"{phase}.log"
         if log.is_file():
             text = log.read_text(encoding="utf-8", errors="replace")
             prepared = text if phase == "prepare" else prepared
-            runs += steps(text, phase)
+            raw = unmasked_logs[index] if index < len(unmasked_logs) else ""
+            runs += steps(text, phase, unmasked=raw)
     said = preparation.log_gaps(prepared)
+    if java:
+        used = next((int(line.split()[1]) for line in prepared.splitlines()
+                     if line.startswith("DAODAN-JDK ") and line.removeprefix("DAODAN-JDK ").isdigit()), used)
     # The JDK that was to run the build did not install (mise failed, or has none of the vendor): the head took
     # the image's.
-    left =bool(jdk) and any(gap.get("tool") == "java" and gap["version"] in (jdk["version"], preparation.mise_version(jdk))
+    left = bool(jdk) and any(gap.get("tool") == "java" and gap["version"] in (jdk["version"], preparation.mise_version(jdk))
                              for gap in [*said, *chains["gaps"]])
     used = JDK if left else used
     has = None if left or not jdk else jdk.get("vendor")  # the vendor of the JDK the build ran on
@@ -586,7 +645,8 @@ def run(project_dir: Path, work_dir: Path, prepare: str, execute: str, *, memory
             kind(jdk) if jdk else None):
         again, more, out = run(project_dir, work_dir, prepare, execute, memory=memory, engine=engine,
                                toolchains=toolchains, prepare_timeout=prepare_timeout, timeout=timeout,
-                               inputs=inputs_given, jdk=asked[0], hosts=hosts, checkout=checkout, tried=asked[0])
+                               inputs=inputs_given, jdk=asked[0], hosts=hosts, checkout=checkout, tried=asked[0],
+                               builder=builder, on_status=on_status)
         said = [{**asked[1], "path": root or "."}] if asked[1] else []
         return {**again, "gaps": [*said, *again.get("gaps", ())]}, runs + more, out
     why = ungenerated(Path(project_dir), checkout, runs)

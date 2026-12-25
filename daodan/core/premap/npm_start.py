@@ -34,10 +34,11 @@ import posixpath
 from pathlib import Path, PurePosixPath
 
 from daodan.core.analysis_services import FactContext, FactResult
+from daodan.core.module_inventory import _join
 
 from daodan.core.premap import npm_lock, shell
 
-NAME, VERSION, RANK = "npm-start", "daodan/premap/v7", "reader"
+NAME, VERSION, RANK = "npm-start", "daodan/premap/v8", "reader"
 MODES = ("dev", "start")
 LOCKFILES = (("pnpm-lock.yaml", "pnpm"), ("yarn.lock", "yarn"), ("bun.lock", "bun"), ("bun.lockb", "bun"),
              ("package-lock.json", "npm"), ("npm-shrinkwrap.json", "npm"))
@@ -149,21 +150,34 @@ def _port(commands) -> int | None:
     return None
 
 
-def runner(root: str, inventory, named: dict[str, str]) -> str:
+def locked_manager(folder: str, inventory) -> str | None:
+    """Some locks, notably yarn.lock and bun.lockb, may be absent from the source snapshot."""
+    for lockfile, name in LOCKFILES:
+        rel = _join(folder, lockfile)
+        if rel in inventory.headers or (folder in inventory.directories and (Path(inventory.root) / rel).is_file()):
+            return name
+    return None
+
+
+def scope(root: str, inventory, named: dict[str, str]) -> tuple[str, str]:
     """The lockfile's executor, else the manager `named` (folder -> the one its `packageManager` names) gives, in the
     folder or the nearest above it; the snapshot holds no `yarn.lock` or `bun.lockb`, so each is looked for on disk, in
     a folder the snapshot holds."""
     folder = root
     while True:
-        for lockfile, name in LOCKFILES:
-            rel = lockfile if folder == "." else f"{folder}/{lockfile}"
-            if rel in inventory.headers or (folder in inventory.directories and (Path(inventory.root) / rel).is_file()):
-                return name
+        if manager := locked_manager(folder, inventory):
+            return folder, manager
+        if _join(folder, "pnpm-workspace.yaml") in inventory.headers:
+            return folder, "pnpm"
         if folder in named:
-            return named[folder]
+            return folder, named[folder]
         if folder == ".":
-            return "npm"
+            return ".", "npm"
         folder = PurePosixPath(folder).parent.as_posix()
+
+
+def runner(root: str, inventory, named: dict[str, str]) -> str:
+    return scope(root, inventory, named)[1]
 
 
 def named(manifests: dict[str, dict]) -> dict[str, str]:
@@ -179,6 +193,10 @@ def run(context: FactContext) -> FactResult | None:
     for root, manifest in manifests.items():
         rel = "package.json" if root == "." else f"{root}/package.json"
         manager = runner(root, context.inventory, managers)
+        if manager not in ("npm", "yarn", "pnpm", "bun"):
+            gaps.append({"kind": "model_partial", "path": rel,
+                         "detail": "Unsupported packageManager. Workspace membership remains unverified."})
+            continue
         electron = _electron(root, rel, manifest, manager, context)
         starts += [electron] if electron else []
         scripts = manifest.get("scripts")

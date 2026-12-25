@@ -1,0 +1,497 @@
+{
+  "languages": [
+    {
+      "path": "include/clblast.h",
+      "language": "C++"
+    },
+    {
+      "path": "include/clblast_c.h",
+      "language": "C"
+    },
+    {
+      "path": "include/clblast_cuda.h",
+      "language": "C++"
+    },
+    {
+      "path": "include/clblast_half.h",
+      "language": "C"
+    },
+    {
+      "path": "include/clblast_netlib_c.h",
+      "language": "C"
+    },
+    {
+      "path": "src/clblast.cpp",
+      "language": "C++"
+    },
+    {
+      "path": "src/routine.cpp",
+      "language": "C++"
+    },
+    {
+      "path": "src/kernels/common.opencl",
+      "language": "OpenCL"
+    },
+    {
+      "path": "src/kernels/opencl_to_cuda.h",
+      "language": "C++"
+    },
+    {
+      "path": "samples/sgemm.cpp",
+      "language": "C++"
+    },
+    {
+      "path": "samples/dgemv.c",
+      "language": "C"
+    },
+    {
+      "path": "test/diagnostics.cpp",
+      "language": "C++"
+    },
+    {
+      "path": "CMakeLists.txt",
+      "language": "CMake"
+    },
+    {
+      "path": "cmake/Modules/FindOpenCL.cmake",
+      "language": "CMake"
+    },
+    {
+      "path": "vcpkg.json",
+      "language": "JSON"
+    },
+    {
+      "path": "scripts/database/database.py",
+      "language": "Python"
+    },
+    {
+      "path": "scripts/benchmark/benchmark.py",
+      "language": "Python"
+    },
+    {
+      "path": "src/pyclblast/pyproject.toml",
+      "language": "TOML"
+    },
+    {
+      "path": "src/pyclblast/CMakeLists.txt",
+      "language": "CMake"
+    },
+    {
+      "path": "src/pyclblast/src/pyclblast.pyx",
+      "language": "Cython"
+    },
+    {
+      "path": "src/pyclblast/test/test_pyclblast.py",
+      "language": "Python"
+    },
+    {
+      "path": ".github/workflows/build_and_test.yml",
+      "language": "YAML"
+    },
+    {
+      "path": ".appveyor.yml",
+      "language": "YAML"
+    }
+  ],
+  "excluded": [
+    {
+      "path": "doc/",
+      "why": "documentation"
+    },
+    {
+      "path": "src/database/kernels/",
+      "why": "generated"
+    }
+  ],
+  "units": [
+    {
+      "name": "clblast",
+      "kind": "cmake-target",
+      "root": ".",
+      "manifest": "CMakeLists.txt",
+      "source_roots": [
+        "src",
+        "include"
+      ],
+      "depends_on": [],
+      "config": {
+        "type": "library",
+        "include_dirs": [
+          "include",
+          "src"
+        ],
+        "build_tags": [
+          "OPENCL_API",
+          "CUDA_API",
+          "NETLIB_PERSISTENT_OPENCL",
+          "AMD_SI_EMPTY_KERNEL_WORKAROUND",
+          "VERBOSE",
+          "CLBLAST_DLL",
+          "COMPILING_DLL=1",
+          "_CRT_SECURE_NO_WARNINGS"
+        ]
+      }
+    },
+    {
+      "name": "clblast_tuner_xdot",
+      "kind": "cmake-target",
+      "root": ".",
+      "manifest": "CMakeLists.txt",
+      "source_roots": [
+        "src/tuning"
+      ],
+      "depends_on": [],
+      "config": {
+        "type": "executable",
+        "sources": [
+          "src/tuning/kernels/xdot.cpp"
+        ],
+        "entry_files": [
+          "src/tuning/kernels/xdot.cpp"
+        ]
+      }
+    },
+    {
+      "name": "clblast_tuner_routine_xgemm",
+      "kind": "cmake-target",
+      "root": ".",
+      "manifest": "CMakeLists.txt",
+      "source_roots": [
+        "src/tuning"
+      ],
+      "depends_on": [
+        "clblast"
+      ],
+      "config": {
+        "type": "executable",
+        "sources": [
+          "src/tuning/routines/xgemm.cpp",
+          "test/test_utilities.cpp"
+        ],
+        "entry_files": [
+          "src/tuning/routines/xgemm.cpp"
+        ]
+      }
+    },
+    {
+      "name": "clblast_sample_dgemv_c",
+      "kind": "cmake-target",
+      "root": ".",
+      "manifest": "CMakeLists.txt",
+      "source_roots": [
+        "samples"
+      ],
+      "depends_on": [
+        "clblast"
+      ],
+      "config": {
+        "type": "executable",
+        "sources": [
+          "samples/dgemv.c"
+        ],
+        "entry_files": [
+          "samples/dgemv.c"
+        ]
+      }
+    },
+    {
+      "name": "clblast_client_xgemm",
+      "kind": "cmake-target",
+      "root": ".",
+      "manifest": "CMakeLists.txt",
+      "source_roots": [
+        "test/performance"
+      ],
+      "depends_on": [
+        "clblast"
+      ],
+      "config": {
+        "type": "executable",
+        "sources": [
+          "test/performance/routines/level3/xgemm.cpp"
+        ],
+        "entry_files": [
+          "test/performance/routines/level3/xgemm.cpp"
+        ]
+      }
+    },
+    {
+      "name": "clblast_test_xgemm",
+      "kind": "cmake-target",
+      "root": ".",
+      "manifest": "CMakeLists.txt",
+      "source_roots": [
+        "test/correctness"
+      ],
+      "depends_on": [
+        "clblast"
+      ],
+      "config": {
+        "type": "executable",
+        "sources": [
+          "test/correctness/routines/level3/xgemm.cpp"
+        ],
+        "entry_files": [
+          "test/correctness/routines/level3/xgemm.cpp"
+        ]
+      }
+    },
+    {
+      "name": "clblast_test_diagnostics",
+      "kind": "cmake-target",
+      "root": ".",
+      "manifest": "CMakeLists.txt",
+      "source_roots": [
+        "test"
+      ],
+      "depends_on": [
+        "clblast"
+      ],
+      "config": {
+        "type": "executable",
+        "sources": [
+          "test/diagnostics.cpp"
+        ],
+        "entry_files": [
+          "test/diagnostics.cpp"
+        ]
+      }
+    },
+    {
+      "name": "pyclblast",
+      "kind": "python-package",
+      "root": "src/pyclblast",
+      "manifest": "src/pyclblast/pyproject.toml",
+      "source_roots": [
+        "src/pyclblast/src"
+      ],
+      "depends_on": [
+        "clblast"
+      ],
+      "config": {
+        "type": "library",
+        "build_backend": "scikit_build_core.build"
+      }
+    },
+    {
+      "name": "pyclblast",
+      "kind": "cmake-target",
+      "root": "src/pyclblast",
+      "manifest": "src/pyclblast/CMakeLists.txt",
+      "source_roots": [
+        "src/pyclblast/src"
+      ],
+      "depends_on": [
+        "clblast"
+      ],
+      "config": {
+        "type": "library",
+        "sources": [
+          "src/pyclblast/src/pyclblast.pyx"
+        ]
+      }
+    }
+  ],
+  "workspace": null,
+  "toolchains": [
+    {
+      "tool": "cmake",
+      "version": "3.14",
+      "declared_in": "CMakeLists.txt#cmake_minimum_required"
+    },
+    {
+      "tool": "c++",
+      "version": "11",
+      "declared_in": "CMakeLists.txt#CMAKE_CXX_FLAGS"
+    },
+    {
+      "tool": "c",
+      "version": "99",
+      "declared_in": "CMakeLists.txt#CMAKE_C_FLAGS"
+    },
+    {
+      "tool": "vcpkg",
+      "version": null,
+      "declared_in": "vcpkg.json#builtin-baseline"
+    },
+    {
+      "tool": "ninja",
+      "version": null,
+      "declared_in": ".github/workflows/build_and_test.yml#jobs.build_and_test_linux_and_macos.steps"
+    },
+    {
+      "tool": "gcc",
+      "version": ">= 4.7",
+      "declared_in": "CMakeLists.txt#CMAKE_CXX_COMPILER_ID"
+    },
+    {
+      "tool": "clang",
+      "version": ">= 3.3",
+      "declared_in": "CMakeLists.txt#CMAKE_CXX_COMPILER_ID"
+    },
+    {
+      "tool": "msvc",
+      "version": ">= 18.0",
+      "declared_in": "CMakeLists.txt#MSVC"
+    },
+    {
+      "tool": "cmake",
+      "version": "3.20",
+      "declared_in": "src/pyclblast/CMakeLists.txt#cmake_minimum_required"
+    },
+    {
+      "tool": "python",
+      "version": "3",
+      "declared_in": "src/pyclblast/CMakeLists.txt#find_package"
+    },
+    {
+      "tool": "cython",
+      "version": null,
+      "declared_in": "src/pyclblast/pyproject.toml#build-system.requires"
+    }
+  ],
+  "dependencies": [
+    {
+      "unit": "clblast",
+      "name": "opencl",
+      "declared": "2024.10.24",
+      "resolved": "2024.10.24",
+      "scope": "runtime",
+      "declared_in": "vcpkg.json"
+    },
+    {
+      "unit": "clblast",
+      "name": "OpenCL",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "CMakeLists.txt"
+    },
+    {
+      "unit": "clblast",
+      "name": "CUDA",
+      "declared": null,
+      "resolved": null,
+      "scope": "optional",
+      "declared_in": "CMakeLists.txt"
+    },
+    {
+      "unit": "clblast",
+      "name": "nlohmann_json",
+      "declared": "3.12.0",
+      "resolved": "3.12.0",
+      "scope": "optional",
+      "declared_in": "CMakeLists.txt"
+    },
+    {
+      "unit": "clblast",
+      "name": "OpenCL-CLHPP",
+      "declared": "v2026.05.29",
+      "resolved": "v2026.05.29",
+      "scope": "optional",
+      "declared_in": "CMakeLists.txt"
+    },
+    {
+      "unit": "clblast",
+      "name": "CBLAS",
+      "declared": null,
+      "resolved": null,
+      "scope": "dev",
+      "declared_in": "CMakeLists.txt"
+    },
+    {
+      "unit": "clblast",
+      "name": "MKL",
+      "declared": null,
+      "resolved": null,
+      "scope": "dev",
+      "declared_in": "CMakeLists.txt"
+    },
+    {
+      "unit": "clblast",
+      "name": "clBLAS",
+      "declared": null,
+      "resolved": null,
+      "scope": "dev",
+      "declared_in": "CMakeLists.txt"
+    },
+    {
+      "unit": "clblast",
+      "name": "cuBLAS",
+      "declared": null,
+      "resolved": null,
+      "scope": "dev",
+      "declared_in": "CMakeLists.txt"
+    },
+    {
+      "unit": "pyclblast",
+      "name": "numpy",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "src/pyclblast/pyproject.toml"
+    },
+    {
+      "unit": "pyclblast",
+      "name": "pyopencl",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "src/pyclblast/pyproject.toml"
+    },
+    {
+      "unit": "pyclblast",
+      "name": "scikit-build-core",
+      "declared": null,
+      "resolved": null,
+      "scope": "build",
+      "declared_in": "src/pyclblast/pyproject.toml"
+    },
+    {
+      "unit": "pyclblast",
+      "name": "cython",
+      "declared": null,
+      "resolved": null,
+      "scope": "build",
+      "declared_in": "src/pyclblast/pyproject.toml"
+    },
+    {
+      "unit": "pyclblast",
+      "name": "CLBlast",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "src/pyclblast/CMakeLists.txt"
+    }
+  ],
+  "frameworks": [],
+  "services": [],
+  "needs": {
+    "container": true,
+    "reason": "CMake configure runs project scripts, downloads OpenCL-CLHPP (when SAMPLES=ON) and nlohmann_json (when TUNERS=ON), and builds C++/OpenCL/Cython binaries; Daodan runs builds only in a container"
+  },
+  "traps": [
+    "vcpkg.json at the repository root has no package name or source targets: it is a vcpkg manifest-mode dependency file pinning opencl 2024.10.24 via builtin-baseline, consumed by vcpkg.exe on Windows CI before CMakeLists.txt configures clblast",
+    "CMakeLists.txt dynamically generates over 120 targets via foreach loops from lists of KERNELS (12 tuners + 2 routine tuners when TUNERS=ON, default ON), ROUTINES (50 clients when CLIENTS=ON, 50 correctness tests + 2-3 misc tests + clblast_test_diagnostics when TESTS=ON), and SAMPLE_PROGRAMS (10-11 OpenCL or 2 CUDA samples when SAMPLES=ON)",
+    "OPENCL (default ON) and CUDA (default OFF) are mutually exclusive CMake options; selecting both or neither triggers a CMake FATAL_ERROR, and enabling CUDA swaps src/clblast.cpp + src/clblast_c.cpp + src/tuning/tuning_api.cpp for src/clblast_cuda.cpp and requires CUDA + NVRTC instead of OpenCL",
+    "CMakeLists.txt performs network downloads at configure time: FetchContent downloads nlohmann/json v3.12.0 when TUNERS=ON (the default), and file(DOWNLOAD) writes Khronos OpenCL-CLHPP v2026.05.29 into the source tree at samples/opencl.hpp when SAMPLES=ON and OPENCL=ON",
+    "TESTS=ON silently disables itself (set(TESTS OFF)) during CMake configure if none of clBLAS, CBLAS (OpenBLAS/BLIS/Accelerate), or Intel MKL is found, or when cross-compiling for Android",
+    "OpenCL kernel sources in src/kernels/**/*.opencl are embedded into C++ translation units via #include of raw string literals rather than compiled as standalone files",
+    "src/database/kernels/*/*.hpp and *.cpp (112 files) are auto-generated by scripts/database/database.py from CNugteren/CLBlast-database (database.json.gz) and excluded from clang-format via .clang-format-ignore",
+    "src/pyclblast is a nested standalone Python/Cython extension package built with scikit-build-core and its own CMakeLists.txt (cmake_minimum_required 3.20) that locates an already-installed CLBlast via find_package(CLBlast CONFIG REQUIRED) and still declares version 1.4.0 while root CMakeLists.txt is 1.7.0",
+    ".github/workflows/build_and_test.yml compiles tests, clients, samples, and tuners on Linux, macOS, and Windows, but executes diagnostics, client, sample, tuner, and ctest only on macos-15-intel",
+    ".github/workflows/lint.yml exports CC=${{ matrix.config.c_compiler }} and CXX=${{ matrix.config.cpp_compiler }} even though the lint job declares no strategy matrix, and downloads clBLAS.h and clBLAS-complex.h into include/ before invoking cpp-linter-action",
+    "include/clblast.h and include/clblast_cuda.h are C++ headers using .h extension, whereas include/clblast_c.h, include/clblast_half.h, and include/clblast_netlib_c.h are C-compatible headers"
+  ],
+  "cases": [
+    "nested-module",
+    "shared-root",
+    "targets-as-units",
+    "build-variants",
+    "generated-code",
+    "ambiguous-extension",
+    "needs-build",
+    "configure-time-download",
+    "vcpkg-manifest"
+  ]
+}

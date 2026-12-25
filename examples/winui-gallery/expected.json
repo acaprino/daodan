@@ -107,6 +107,17 @@
       ],
       "depends_on": [],
       "config": {}
+    },
+    {
+      "name": "WinUIGallery.slnx",
+      "kind": "dotnet-solution",
+      "root": ".",
+      "manifest": "WinUIGallery.slnx",
+      "source_roots": [
+        "."
+      ],
+      "depends_on": [],
+      "config": {}
     }
   ],
   "workspace": {
@@ -137,6 +148,78 @@
       "resolved": null,
       "scope": "runtime",
       "declared_in": "standalone.props"
+    },
+    {
+      "unit": "WinUIGallery",
+      "name": "ColorCode.WinUI",
+      "declared": "2.0.15",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "standalone.props"
+    },
+    {
+      "unit": "WinUIGallery",
+      "name": "CommunityToolkit.WinUI.Controls.SettingsControls",
+      "declared": "8.2.251219",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "standalone.props"
+    },
+    {
+      "unit": "WinUIGallery",
+      "name": "CommunityToolkit.WinUI.Converters",
+      "declared": "8.2.251219",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "standalone.props"
+    },
+    {
+      "unit": "WinUIGallery",
+      "name": "CommunityToolkit.WinUI.Animations",
+      "declared": "8.2.251219",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "standalone.props"
+    },
+    {
+      "unit": "WinUIGallery",
+      "name": "CommunityToolkit.WinUI.Controls.Primitives",
+      "declared": "8.2.251219",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "standalone.props"
+    },
+    {
+      "unit": "WinUIGallery",
+      "name": "Microsoft.Graphics.Win2D",
+      "declared": "1.4.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "standalone.props"
+    },
+    {
+      "unit": "WinUIGallery",
+      "name": "Microsoft.Windows.CsWinRT",
+      "declared": "2.2.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "standalone.props"
+    },
+    {
+      "unit": "WinUIGallery",
+      "name": "Microsoft.Windows.CsWin32",
+      "declared": "0.3.269",
+      "resolved": null,
+      "scope": "build",
+      "declared_in": "WinUIGallery/WinUIGallery.csproj"
+    },
+    {
+      "unit": "WinUIGallery",
+      "name": "Microsoft.Windows.SDK.BuildTools.MSIX",
+      "declared": "1.7.260316102",
+      "resolved": null,
+      "scope": "build",
+      "declared_in": "WinUIGallery/WinUIGallery.csproj"
     },
     {
       "unit": "WinUIGallery.SourceGenerator",
@@ -193,6 +276,30 @@
       "resolved": null,
       "scope": "test",
       "declared_in": "tests/WinUIGallery.CatalogExporter.Tests/WinUIGallery.CatalogExporter.Tests.csproj"
+    },
+    {
+      "unit": "WinUIGallery.UnitTests",
+      "name": "Microsoft.WindowsAppSDK",
+      "declared": "2.6.6-experimental",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "standalone.props"
+    },
+    {
+      "unit": "WinUIGallery.UnitTests",
+      "name": "Microsoft.Windows.SDK.BuildTools",
+      "declared": "10.0.26100.4948",
+      "resolved": null,
+      "scope": "build",
+      "declared_in": "Directory.Build.props"
+    },
+    {
+      "unit": "WinUIGallery.UnitTests",
+      "name": "Microsoft.Windows.SDK.BuildTools.MSIX",
+      "declared": "1.7.260316102",
+      "resolved": null,
+      "scope": "build",
+      "declared_in": "tests/WinUIGallery.UnitTests/WinUIGallery.UnitTests.csproj"
     },
     {
       "unit": "WinUIGallery.UnitTests",
@@ -263,10 +370,71 @@
     {
       "name": "WinUI 3",
       "unit": "WinUIGallery",
-      "evidence": "WinUIGallery/WinUIGallery.csproj"
+      "evidence": "WinUIGallery/WinUIGallery.csproj#L10"
+    },
+    {
+      "name": "WinUI 3",
+      "unit": "WinUIGallery.UnitTests",
+      "evidence": "tests/WinUIGallery.UnitTests/WinUIGallery.UnitTests.csproj#L18"
+    },
+    {
+      "name": "MSTest",
+      "unit": "WinUIGallery.UnitTests",
+      "evidence": "tests/WinUIGallery.UnitTests/WinUIGallery.UnitTests.csproj#L49"
+    },
+    {
+      "name": "MSTest",
+      "unit": "WinUIGallery.CatalogExporter.Tests",
+      "evidence": "tests/WinUIGallery.CatalogExporter.Tests/WinUIGallery.CatalogExporter.Tests.csproj#L20"
+    },
+    {
+      "name": "MSTest",
+      "unit": "WinUIGallery.UITests",
+      "evidence": "tests/WinUIGallery.UITests/WinUIGallery.UITests.csproj#L20"
     }
   ],
-  "services": [],
+  "services": [
+    {
+      "name": "Azure Pipelines",
+      "kind": "ci",
+      "evidence": ".pipelines/azure-pipelines.yml#L1"
+    },
+    {
+      "name": "MUX-Dependencies package feed",
+      "kind": "package-registry",
+      "evidence": "nuget.config#L11"
+    },
+    {
+      "name": "Windows Application Driver",
+      "kind": "http",
+      "evidence": "tests/WinUIGallery.UITests/SessionManager.cs#L204"
+    },
+    {
+      "name": "GitHub",
+      "kind": "http",
+      "evidence": "WinUIGallery/Pages/SettingsPage.xaml.cs#L158"
+    },
+    {
+      "name": "Azure Maps",
+      "kind": "http",
+      "evidence": "WinUIGallery/Samples/MapControl/MapControlPage.xaml.cs#L50"
+    },
+    {
+      "name": "Microsoft Learn",
+      "kind": "http",
+      "evidence": "WinUIGallery/Samples/WebView2/WebView2Page.xaml#L41"
+    },
+    {
+      "name": "Microsoft Partner Center",
+      "kind": "store-submission",
+      "evidence": ".pipelines/WinUI-Gallery-Store-Release.yml#L235"
+    },
+    {
+      "name": "WinUI Gallery internal mirror",
+      "kind": "git",
+      "evidence": ".pipelines/WinUI-Gallery-SyncMirror.yml#L69"
+    }
+  ],
   "needs": {
     "container": false,
     "reason": "The desktop app and its UI suite require Windows and the configured .NET and Windows App SDK tooling."
@@ -274,6 +442,11 @@
   "traps": [
     "The Windows App SDK runtime is bundled and its experimental version pinned in standalone.props.",
     "The gallery reads ControlInfoData.json, while the generated sample catalog is intended for other tooling.",
-    "Azure publishes and installs the package before UI tests. Its sample-unit-test block is commented out."
+    "azure-pipelines.yml publishes and installs the package before the UI tests and has its unit test step commented out. The unit tests run in WinUI-Gallery-OneBranch-Official.yml.",
+    "The project names two versions of some packages: the versionless references are for the build inside the WinUI repository, and standalone.props gives the versions of the standalone build.",
+    "ColorCode.Core is referenced at WinUIGallery.csproj:137 and removed at line 154 in the standalone build, which uses ColorCode.WinUI.",
+    "The map from sample id to page type is generated at build time: NavigationPageMappings has no source file in the repository.",
+    "SuspensionManager and the root frame keyboard helper look like running features, but nothing registers or constructs them.",
+    "The scripts Get-LatestAddedSamples.ps1 and Get-LatestUpdatedSamples.ps1 look for a ControlPages folder that no longer exists."
   ]
 }

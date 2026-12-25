@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "pywebview-lib",
   "commit": "dbc7ad94f3985ed689771bdf9a3c69f3a07e5316",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -626,6 +626,217 @@
       "why": "No debug launcher is declared; Python's documented debugpy attachment runs src/backend/main.py under a debugger.",
       "what": "Start the Flask desktop example app with Python debugpy listening on port 5678.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "pypa/gh-action-pypi-publish@release/v1",
+        "job": "publish",
+        "step": 2,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:72",
+      "has": "pypa/gh-action-pypi-publish@release/v1",
+      "what": "Publish the Python distributions to a package index.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "twine",
+        "upload",
+        "dist/*"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/contributing/release.md:79",
+      "has": "twine upload dist/*",
+      "what": "Upload the release distributions.",
+      "in_daodan": "not measured",
+      "from_docs": true
+    },
+    {
+      "kind": "checks",
+      "unit": "pywebview",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "pre-commit",
+        "run",
+        "--all-files",
+        "--show-diff-on-failure"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:32",
+      "has": "uv run pre-commit run --all-files --show-diff-on-failure",
+      "also_in": [
+        "docs/contributing/development.md:105"
+      ],
+      "what": "Runs the lint and format hooks of pre-commit on all the files.",
+      "in_daodan": "not measured",
+      "note": "Some hooks rewrite the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "pywebview",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "python",
+        "-m",
+        "compileall",
+        "-q",
+        "examples",
+        "tests"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:36",
+      "has": "uv run python -m compileall -q examples tests",
+      "what": "Compiles the examples and the tests to bytecode, to find syntax errors.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "pywebview",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "--no-dev",
+        "--with",
+        "mypy",
+        "mypy",
+        "webview"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:115",
+      "has": "uv run --no-dev --with mypy mypy webview",
+      "what": "Checks the types of the package with mypy.",
+      "in_daodan": "not measured",
+      "note": "It is advisory: continue-on-error is on, so its errors do not stop the workflow."
+    },
+    {
+      "kind": "checks",
+      "unit": "pywebview",
+      "root": ".",
+      "argv": [
+        "pip-audit",
+        "--strict",
+        "--desc=auto",
+        "."
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:296",
+      "has": "pip-audit --strict --desc=auto .",
+      "what": "Looks for known vulnerabilities in the dependencies with pip-audit.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "pywebview",
+      "root": ".",
+      "argv": [
+        "twine",
+        "check",
+        "--strict",
+        "dist/*"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:35",
+      "has": "twine check --strict dist/*",
+      "what": "Checks the metadata of the built packages before the publication.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "pywebview",
+      "root": ".",
+      "argv": [
+        "ruff",
+        "check",
+        "--fix",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/contributing/development.md:103",
+      "has": "ruff check --fix .",
+      "from_docs": true,
+      "what": "Lints the Python sources with Ruff and corrects what it can.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "pywebview",
+      "root": ".",
+      "argv": [
+        "ruff",
+        "format",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/contributing/development.md:104",
+      "has": "ruff format .",
+      "from_docs": true,
+      "what": "Formats the Python sources with Ruff.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "pywebview",
+      "root": ".",
+      "argv": [
+        "git",
+        "push",
+        "origin",
+        "docs"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docs.yaml:29",
+      "has": "git push origin docs",
+      "what": "Merges the master branch into the docs branch when a release is created, and pushes it.",
+      "in_daodan": "not measured",
+      "note": "The workflow does not say what publishes the docs branch."
+    },
+    {
+      "kind": "maintains",
+      "unit": "pywebview",
+      "root": ".",
+      "argv": [
+        "curl",
+        "-sfL",
+        "https://www.nuget.org/api/v2/package/Microsoft.Web.WebView2/${version}",
+        "-o",
+        "${workdir}/webview2.nupkg"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/update-webview2.yml:45",
+      "has": "curl -sfL \"https://www.nuget.org/api/v2/package/Microsoft.Web.WebView2/${version}\"",
+      "also_in": [
+        ".github/workflows/update-webview2.yml:129"
+      ],
+      "what": "Downloads the latest WebView2 package every week; the workflow then replaces the binaries in webview/lib, notes it in the changelog and opens a pull request.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -657,13 +868,23 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/run_qt.py:6",
           "how": "literal"
         },
         {
           "where": "docs",
           "at": "docs/contributing/development.md:149",
+          "how": "literal"
+        },
+        {
+          "at": "tests/test_util.py:1136",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_util.py:1149",
+          "where": "test",
           "how": "literal"
         }
       ],
@@ -724,7 +945,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/conftest.py:21",
           "how": "literal"
         }
@@ -747,7 +968,13 @@
       "required": false,
       "feature": "auto-selecting Qt backend on KDE desktops",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "tests/test_util.py:1138",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Detects a KDE desktop session so Linux defaults to the Qt backend instead of GTK."
     },
     {
@@ -768,7 +995,28 @@
       "required": false,
       "feature": "selecting coreclr or netfx .NET runtime on Windows",
       "default_in": "webview/util.py:246",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "tests/test_clr_runtime.py:77",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "tests/test_clr_runtime.py:103",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "webview/util.py:210",
+          "where": "code",
+          "how": "variable"
+        },
+        {
+          "at": "webview/util.py:246",
+          "where": "code",
+          "how": "literal"
+        }
+      ],
       "what": "Chooses whether pythonnet loads .NET Core (coreclr) or .NET Framework (netfx) on Windows."
     },
     {
@@ -787,7 +1035,13 @@
       "required": false,
       "feature": "custom CoreCLR runtimeconfig.json path",
       "default_in": "webview/util.py:197",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "tests/test_clr_runtime.py:149",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Points pythonnet CoreCLR to webview/lib/pywebview-runtimeconfig.json unless overridden."
     },
     {
@@ -806,7 +1060,13 @@
       "required": false,
       "feature": "locating x64 .NET runtime on Windows ARM64",
       "default_in": "webview/util.py:205",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "tests/test_clr_runtime.py:180",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Overrides the .NET runtime directory used by pythonnet CoreCLR."
     },
     {
@@ -825,7 +1085,13 @@
       "required": false,
       "feature": "locating x64 .NET runtime under emulation on Windows",
       "default_in": "webview/util.py:206",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "tests/test_clr_runtime.py:181",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Overrides the x64 .NET runtime directory used by pythonnet CoreCLR."
     },
     {
@@ -895,7 +1161,8 @@
         "starts"
       ],
       "read_in": [
-        ".github/workflows/ci.yml:158"
+        "webview/platforms/gtk.py:117",
+        "webview/platforms/qt.py:1118"
       ],
       "required": false,
       "feature": "X11 display server for Linux GTK and Qt GUI windows",
@@ -919,7 +1186,7 @@
         "tests"
       ],
       "read_in": [
-        ".github/workflows/ci.yml:159"
+        "webview/platforms/qt.py:1118"
       ],
       "required": false,
       "feature": "headless Qt platform plugin",
@@ -959,9 +1226,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": [
-        ".github/workflows/ci.yml:448"
-      ],
+      "read_in": null,
       "required": false,
       "feature": "overriding Buildozer Android target ABIs",
       "default_in": "tests/android/buildozer.spec:43",
@@ -970,9 +1235,14 @@
           "where": "ci",
           "at": ".github/workflows/ci.yml:448",
           "how": "literal"
+        },
+        {
+          "at": "tests/android/README.md:21",
+          "where": "docs",
+          "how": "literal"
         }
       ],
-      "what": "Overrides [app] android.archs in tests/android/buildozer.spec to build only x86_64 in CI."
+      "what": "Overrides [app] android.archs in tests/android/buildozer.spec to build only x86_64 in CI. Buildozer reads it."
     },
     {
       "name": "PYWEBVIEW_ANDROID_TEST_TIMEOUT",
@@ -1027,6 +1297,203 @@
       "default_in": "tests/android/ci_check.sh:14",
       "set_in": [],
       "what": "File path where tests/android/ci_check.sh writes the Markdown run summary (default summary.md)."
+    },
+    {
+      "name": "GITHUB_WORKSPACE",
+      "secret": false,
+      "required": false,
+      "read_in": ".github/workflows/ci.yml:84",
+      "default_in": null,
+      "what": "GitHub Actions runner variable used by workflow steps.",
+      "used_for": [
+        "prepares",
+        "tests",
+        "builds"
+      ],
+      "units": [],
+      "set_in": []
+    },
+    {
+      "name": "GITHUB_STEP_SUMMARY",
+      "secret": false,
+      "required": false,
+      "read_in": ".github/workflows/ci.yml:478",
+      "default_in": null,
+      "what": "GitHub Actions runner variable used by workflow steps.",
+      "used_for": [
+        "prepares",
+        "tests",
+        "builds"
+      ],
+      "units": [],
+      "set_in": []
+    },
+    {
+      "name": "GITHUB_OUTPUT",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/update-webview2.yml:36",
+        ".github/workflows/update-webview2.yml:49",
+        ".github/workflows/update-webview2.yml:74",
+        ".github/workflows/update-webview2.yml:77"
+      ],
+      "default_in": null,
+      "what": "GitHub Actions runner variable used by workflow steps.",
+      "used_for": [
+        "maintains"
+      ],
+      "units": [],
+      "set_in": []
+    },
+    {
+      "name": "APPDATA",
+      "secret": false,
+      "required": false,
+      "read_in": "webview/platforms/winui3.py:1556",
+      "default_in": null,
+      "what": "Runtime configuration used by webview/platforms/winui3.py.",
+      "used_for": [
+        "starts"
+      ],
+      "units": [],
+      "set_in": []
+    },
+    {
+      "name": "APPVEYOR",
+      "secret": false,
+      "required": false,
+      "read_in": "tests/test_user_agent.py:16",
+      "default_in": null,
+      "what": "Environment setting for the test process.",
+      "used_for": [
+        "tests"
+      ],
+      "units": [],
+      "set_in": []
+    },
+    {
+      "name": "EGL_LOG_LEVEL",
+      "secret": false,
+      "required": false,
+      "read_in": null,
+      "default_in": null,
+      "what": "Log level of the EGL library, set to fatal when the GTK backend is loaded. The EGL implementation of Mesa reads it, no line of the project does.",
+      "used_for": [
+        "starts"
+      ],
+      "units": [],
+      "set_in": [
+        {
+          "at": "webview/platforms/gtk.py:27",
+          "where": "code",
+          "how": "literal"
+        }
+      ]
+    },
+    {
+      "name": "HOMEDRIVE",
+      "secret": false,
+      "required": false,
+      "read_in": "webview/platforms/winforms.py:924",
+      "default_in": null,
+      "what": "Runtime configuration used by webview/platforms/winforms.py.",
+      "used_for": [
+        "starts"
+      ],
+      "units": [],
+      "set_in": []
+    },
+    {
+      "name": "HOMEPATH",
+      "secret": false,
+      "required": false,
+      "read_in": "webview/platforms/winforms.py:924",
+      "default_in": null,
+      "what": "Runtime configuration used by webview/platforms/winforms.py.",
+      "used_for": [
+        "starts"
+      ],
+      "units": [],
+      "set_in": []
+    },
+    {
+      "name": "PYWEBVIEW_APP",
+      "secret": false,
+      "required": false,
+      "read_in": "tests/test_single_instance.py:22",
+      "default_in": null,
+      "what": "Environment setting for the test process.",
+      "used_for": [
+        "tests"
+      ],
+      "units": [],
+      "set_in": []
+    },
+    {
+      "name": "QTWEBENGINE_REMOTE_DEBUGGING",
+      "secret": false,
+      "required": false,
+      "read_in": null,
+      "default_in": null,
+      "what": "Port of the remote web inspector, set by the Qt backend for the first window when debug is on. Qt WebEngine reads it, no line of the project does.",
+      "used_for": [
+        "starts"
+      ],
+      "units": [],
+      "set_in": [
+        {
+          "at": "webview/platforms/qt.py:527",
+          "where": "code",
+          "how": "reference"
+        }
+      ]
+    },
+    {
+      "name": "QT_STYLE_OVERRIDE",
+      "secret": false,
+      "required": false,
+      "read_in": null,
+      "default_in": null,
+      "what": "Widget style forced on Qt, emptied when the Qt backend is loaded to avoid an error about an invalid style on some Linux distributions. Qt reads it, no line of the project does.",
+      "used_for": [
+        "starts"
+      ],
+      "units": [],
+      "set_in": [
+        {
+          "at": "webview/platforms/qt.py:97",
+          "where": "code",
+          "how": "empty"
+        }
+      ]
+    },
+    {
+      "name": "USERPROFILE",
+      "secret": false,
+      "required": false,
+      "read_in": "webview/platforms/winforms.py:923",
+      "default_in": null,
+      "what": "Runtime configuration used by webview/platforms/winforms.py.",
+      "used_for": [
+        "starts"
+      ],
+      "units": [],
+      "set_in": []
+    },
+    {
+      "name": "PYTEST_CURRENT_TEST",
+      "secret": false,
+      "required": true,
+      "read_in": "tests/util.py:137",
+      "default_in": null,
+      "units": [
+        "pywebview"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Name of the active test supplied by pytest. The helper splits it to identify the current test."
     }
   ],
   "logins": [],
@@ -1048,12 +1515,6 @@
       "unit": "pywebview",
       "what": "no fixed HTTP port declared for tests/smoke_test/main.py",
       "why": "tests/smoke_test/main.py passes a Bottle WSGI app to webview.create_window() without http_port, so Window._create_server() binds an OS-assigned ephemeral loopback port rather than a fixed port."
-    },
-    {
-      "class": "other_kind",
-      "unit": "pywebview",
-      "what": "lint, format, type-check, compile-check, security audit, and release commands declared in CI and docs",
-      "why": "uv run pre-commit run --all-files --show-diff-on-failure (.github/workflows/ci.yml:32), uv run python -m compileall -q examples tests (.github/workflows/ci.yml:36), uv run --no-dev --with mypy mypy webview (.github/workflows/ci.yml:115), pip-audit --strict --desc=auto . (.github/workflows/ci.yml:296), twine check --strict dist/* (.github/workflows/release.yml:35), ruff check --fix . / ruff format . (docs/contributing/development.md:103-104), and PyPI/docs/WebView2 release workflows are outside the five command kinds."
     },
     {
       "class": "no_tests",

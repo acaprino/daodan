@@ -885,6 +885,9 @@ def test_an_explore_action_lists_the_starts_of_its_folder(tmp_path, shared, monk
         ("starts", "project", ["npm", "run", "start"], "start", web, True, False)]
     assert (shown[0]["grade"], shown[2]["declared_in"], shown[2]["surface"]) == (
         "proposto", "web/package.json#scripts.start", "web")
+    # every start says what it lacks before it is approved, the proposal and the one not preselected included
+    assert [(one["readiness"]["state"], [why["kind"] for why in one["readiness"]["reasons"]]) for one in shown] == [
+        ("to_verify", [why]) for why in ("served_address", "process_port", "process_port")]
     (tmp_path / dynamic.RUNS).mkdir()
     (tmp_path / dynamic.RUNS / dynamic.OFFERED).write_text(json.dumps({dynamic.APP: [
         {"kind": "starts", "root": "web", "runner": "npm", "source": "project", "argv": ["npm", "run", "start"],
@@ -896,6 +899,12 @@ def test_an_explore_action_lists_the_starts_of_its_folder(tmp_path, shared, monk
     for held in ("{", "[]"):  # one that cannot be read, or that holds no plan: the same
         (tmp_path / dynamic.RUNS / dynamic.BASE).write_text(held, encoding="utf-8")
         assert dynamic.base_of(manifest) is None
+    # the port the person gave the folder stands beside the one each start declares, and settles what its state says
+    commands.choose(key, [{"kind": "starts", "root": "web", "source": "project", "argv": ["npm", "run", "start"],
+                           "declared_in": "web/package.json#scripts.start", "port": 4173}])
+    [action] = planning._found(manifest, {}, {}, [], lambda tools, hosts=(): None, key)["explore"]
+    assert [(one.get("port"), one["given_port"], one["chosen"], one["readiness"]) for one in action["alternatives"]] == [
+        (None, 4173, True, {"state": "ready", "reasons": []})]
 
 
 def test_tauri_mobile_targets_keep_an_active_desktop_action_runnable_and_defer_a_mobile_only_folder(tmp_path, monkeypatch):
@@ -947,6 +956,27 @@ def test_plan_retries_only_the_timed_out_example(tmp_path, shared, monkeypatch):
     dynamic.prepare_examples(str(tmp_path))
     dynamic.prepare_examples(str(tmp_path))
     assert calls == ["OK=demo", "LATE=123", "LATE=123"]
+
+
+def test_plan_does_not_mark_no_ui_when_ui_record_ran_with_zero_targets():
+    """DR-D23: an empty `ran` `ui.json` never marks folders `no_ui` in `app.plan` or `plan._alternatives`,
+    and `app.plan` records an explicit `ui_no_targets` gap."""
+    from daodan.core.dynamic import app
+
+    planning = _planning()
+    start = {"kind": "starts", "root": "web", "mode": "start", "runner": "npm", "source": "project",
+             "argv": ["npm", "run", "start"], "declared_in": "web/package.json#scripts.start",
+             "port": 3000, "needs_build": False}
+    ran_empty = {"schema": "daodan/ui/v1", "state": "ran", "targets": [], "gaps": []}
+
+    planned = app.plan({"starts": [start]}, explore=True, ui_record=ran_empty)
+    assert "no_ui" not in planned
+    assert [one["root"] for one in planned["apps"]] == ["web"]
+    assert any(g["kind"] == app.UI_NO_TARGETS_GAP for g in planned["gaps"])
+
+    [shown] = planning._alternatives([start], [], None, ui_record=ran_empty)
+    assert shown["surface"] == "web"
+
 
 
 def test_plan_lists_command_variables_with_all_sources_hides_secrets_and_never_preselects_other_folders(tmp_path, shared, monkeypatch):
@@ -1004,12 +1034,24 @@ def test_plan_lists_command_variables_with_all_sources_hides_secrets_and_never_p
     assert "super-secret-value" not in (shared / dynamic.example_store(key)).read_text(encoding="utf-8")
     with patch.object(container, "parse_dotenv", side_effect=AssertionError("status launched Compose")):
         found = planning._found(manifest, {}, {}, [], lambda *_: None, key)
+        # the same is said of what the person picks and types and did not send: nothing is kept, and a value stays in the page
+        choice = {"kind": "starts", "root": ".", "source": "project", "declared_in": "package.json#scripts.dev",
+                  "argv": ["npm", "run", "dev"], "env": {"SECRET_TOKEN": "user", "USER_SECRET": None}}
+        for typed, said in (([], ("incomplete", [("value_missing", "SECRET_TOKEN")])),
+                            ([{"root": ".", "names": ["SECRET_TOKEN"]}], ("ready", []))):
+            [one] = planning.foresee(manifest, key, [choice], typed)
+            assert (one["root"], one["state"], [(why["kind"], why["about"]) for why in one["reasons"]]) == (".", *said)
+        assert commands.chosen(key) is None and [*commands.env_values(key).values()] == [{"USER_SECRET": "top-secret-42"}]
         (project / ".env.example").write_text("CHANGED=value\n", encoding="utf-8")
         stale = planning._env_context(manifest, key)
         changed = planning._found(manifest, {}, {}, [], lambda *_: None, key, env_ctx=stale)
         assert stale["gaps"][0]["remedy"] and "placeholder.invalid" not in json.dumps(changed)
     [explore_action] = found["explore"]
     [bundle] = explore_action["variables"]
+    # said with the examples already checked: the live plan launches nothing (`parse_dotenv` above)
+    assert explore_action["alternatives"][0]["readiness"] == {"state": "to_verify", "reasons": [
+        {"kind": "variable_not_selected", "state": "to_verify", "about": name, "settled_by": "start_without_it"}
+        for name in ("SECRET_TOKEN", "USER_SECRET")]}
     # Exact-folder CI has no values (backend/ is another folder), so default profile is `example`.
     assert bundle["default_profile"] == "example" and bundle["profile"] == "example"
     by_name = {item["name"]: item for item in bundle["items"]}

@@ -1,0 +1,448 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "tap-adql-sandbox",
+  "commit": "f5e16ddc4a1908ae5d303fac7a822fab1e73315a",
+  "made": "2026-12-25",
+  "commands": [
+    {
+      "kind": "prepares",
+      "unit": "tap-adql-sandbox",
+      "root": ".",
+      "argv": [
+        "pip",
+        "install",
+        "./"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:50",
+      "has": "$ pip install ./",
+      "from_docs": true,
+      "configured_in": "setup.cfg:32",
+      "also_in": [
+        "CLAUDE.md:16"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "python",
+            "at": "setup.cfg:31"
+          },
+          {
+            "name": "pip",
+            "at": "README.md:50"
+          }
+        ]
+      },
+      "what": "Installs the package from the source checkout and its runtime dependencies declared in setup.cfg.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "tap-adql-sandbox",
+      "root": ".",
+      "argv": [
+        "pip",
+        "install",
+        "tap-adql-sandbox"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:43",
+      "has": "$ pip install tap-adql-sandbox",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "pip",
+            "at": "README.md:43"
+          }
+        ]
+      },
+      "what": "Installs the published release of tap-adql-sandbox from PyPI.",
+      "note": "Installs the published package from PyPI rather than the local checkout.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "tap-adql-sandbox",
+      "root": ".",
+      "argv": [
+        "pip",
+        "install",
+        "./dist/tap_adql_sandbox-VERSION-py3-none-any.whl"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:58",
+      "has": "$ pip install ./dist/tap_adql_sandbox-VERSION-py3-none-any.whl",
+      "from_docs": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "-m",
+            "build"
+          ],
+          "declared_in": "README.md:57"
+        }
+      ],
+      "what": "Installs the locally built wheel from dist/.",
+      "note": "VERSION stands for the built package version.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "tap-adql-sandbox",
+      "root": ".",
+      "argv": [
+        "python",
+        "-m",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:57",
+      "has": "$ python -m build",
+      "from_docs": true,
+      "configured_in": "pyproject.toml:5",
+      "also_in": [
+        "CLAUDE.md:16"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "python",
+            "at": "setup.cfg:31"
+          },
+          {
+            "name": "setuptools",
+            "at": "pyproject.toml:3"
+          }
+        ]
+      },
+      "what": "Builds the source distribution and wheel into dist/ using setuptools.build_meta.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "tap-adql-sandbox",
+      "root": ".",
+      "argv": [
+        "uv",
+        "build",
+        "--out-dir",
+        "<scratchpad>/dist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CLAUDE.md:16",
+      "has": "uv build --out-dir <scratchpad>/dist",
+      "from_docs": true,
+      "configured_in": "pyproject.toml:5",
+      "needs": {
+        "tools": [
+          {
+            "name": "uv",
+            "at": "CLAUDE.md:16"
+          },
+          {
+            "name": "setuptools",
+            "at": "pyproject.toml:3"
+          }
+        ]
+      },
+      "what": "Builds sdist and wheel with uv into an external output directory without touching the gitignored dist/ folder.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "tap-adql-sandbox",
+      "interface": "Main query window",
+      "root": ".",
+      "argv": [
+        "tap-adql-sandbox"
+      ],
+      "interactive": true,
+      "port": null,
+      "surface": "desktop",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:64",
+      "has": "$ tap-adql-sandbox",
+      "from_docs": true,
+      "configured_in": "setup.cfg:45",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pip",
+            "install",
+            "./"
+          ],
+          "declared_in": "README.md:50"
+        }
+      ],
+      "what": "Launches the Dear PyGui desktop application via the console_scripts entry point.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "tap-adql-sandbox",
+      "interface": "Main query window",
+      "root": ".",
+      "argv": [
+        "tap-adql-sandbox",
+        "--ui-scale",
+        "1.5"
+      ],
+      "interactive": true,
+      "port": null,
+      "surface": "desktop",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:70",
+      "has": "$ tap-adql-sandbox --ui-scale 1.5",
+      "from_docs": true,
+      "configured_in": "src/tap_adql_sandbox/__main__.py:409",
+      "what": "Launches the desktop application with an explicit UI scaling factor.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "tap-adql-sandbox",
+      "interface": "Main query window",
+      "root": ".",
+      "argv": [
+        "python",
+        "-m",
+        "tap_adql_sandbox"
+      ],
+      "interactive": true,
+      "port": null,
+      "surface": "desktop",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "src/tap_adql_sandbox/__main__.py:825",
+      "has": "if __name__ == \"__main__\":",
+      "what": "Launches the desktop application via Python's package __main__ module.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "tap-adql-sandbox",
+      "interface": "Main query window",
+      "root": ".",
+      "argv": [
+        "tap-adql-sandbox",
+        "--debug"
+      ],
+      "interactive": true,
+      "port": null,
+      "surface": "desktop",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "src/tap_adql_sandbox/__main__.py:392",
+      "has": "\"--debug\",",
+      "also_in": [
+        "CLAUDE.md:79"
+      ],
+      "what": "Launches the desktop application in debug/dev mode with DEBUG stdout logging, tabulate query output, stderr tracebacks, the Dev menu, and a prefilled SIMBAD query.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "tap-adql-sandbox",
+      "root": ".",
+      "argv": [
+        "ruff",
+        "check"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CLAUDE.md:13",
+      "has": "Lint: `ruff check`, run from the repo root.",
+      "from_docs": true,
+      "configured_in": "pyproject.toml:7",
+      "also_in": [
+        ".claude/notes/tooling.md:14"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "ruff",
+            "at": "pyproject.toml:7"
+          }
+        ]
+      },
+      "what": "Lints the repository with Ruff using [tool.ruff] in pyproject.toml.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "tap-adql-sandbox",
+      "root": ".",
+      "argv": [
+        "ty",
+        "check"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CLAUDE.md:15",
+      "has": "Type check: `ty check`, run from the repo root.",
+      "from_docs": true,
+      "configured_in": "pyproject.toml:18",
+      "also_in": [
+        ".claude/notes/tooling.md:22"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "ty",
+            "at": "pyproject.toml:18"
+          }
+        ]
+      },
+      "what": "Type-checks the repository with ty using [tool.ty] in pyproject.toml.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "tap-adql-sandbox",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "--isolated",
+        "--no-project",
+        "--with",
+        "<built .whl>",
+        "tap-adql-sandbox",
+        "--version"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CLAUDE.md:18",
+      "has": "uv run --isolated --no-project --with <built .whl> tap-adql-sandbox --version",
+      "from_docs": true,
+      "also_in": [
+        ".claude/notes/tooling.md:35"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "uv",
+            "at": "CLAUDE.md:18"
+          }
+        ]
+      },
+      "what": "Smoke-checks imports and CLI entrypoint of a built wheel in an isolated uv environment without opening a window.",
+      "in_daodan": "not measured"
+    }
+  ],
+  "environment": [
+    {
+      "name": "DISPLAY",
+      "secret": false,
+      "units": [
+        "tap-adql-sandbox"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "documented_in": [
+        ".claude/notes/tooling.md:37"
+      ],
+      "required": false,
+      "feature": "X11 graphical display on GNU/Linux",
+      "default_in": null,
+      "set_in": [],
+      "what": "X11 display address read by GLFW/libX11 inside Dear PyGui (and scaling.py's ctypes GLFW probe) on GNU/Linux; not read directly by Python code."
+    },
+    {
+      "name": "PYTHONPATH",
+      "secret": false,
+      "units": [
+        "tap-adql-sandbox"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "documented_in": [
+        ".claude/notes/dearpygui.md:163"
+      ],
+      "required": false,
+      "feature": "running the src-layout package directly from checkout without installing",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "docs",
+          "at": ".claude/notes/dearpygui.md:163",
+          "how": "literal"
+        }
+      ],
+      "what": "Read by Python when running directly from src/ without installing the package (the Xvfb harness note documents PYTHONPATH=/workspace/src)."
+    },
+    {
+      "name": "LP_NUM_THREADS",
+      "secret": false,
+      "units": [
+        "tap-adql-sandbox"
+      ],
+      "used_for": [
+        "debug"
+      ],
+      "read_in": null,
+      "documented_in": [
+        ".claude/notes/dearpygui.md:283"
+      ],
+      "required": false,
+      "feature": "Mesa llvmpipe software rendering thread count under Xvfb measurements",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "docs",
+          "at": ".claude/notes/dearpygui.md:283",
+          "how": "literal"
+        }
+      ],
+      "what": "Read by Mesa's llvmpipe software rasterizer (not project code); documented in .claude/notes/dearpygui.md for single-threaded CPU measurement under Xvfb."
+    }
+  ],
+  "logins": [],
+  "gaps": [
+    {
+      "class": "no_tests",
+      "unit": "tap-adql-sandbox",
+      "what": "No automated test suite",
+      "why": "CLAUDE.md:7 explicitly states there are no tests, and the repository contains no test files or test runner configuration."
+    },
+    {
+      "class": "no_login",
+      "unit": null,
+      "what": "No user login or authentication",
+      "why": "Desktop client querying public IVOA TAP and SIMBAD astronomy services with no authentication flow."
+    },
+    {
+      "class": "other_kind",
+      "unit": "tap-adql-sandbox",
+      "what": "Help output command (tap-adql-sandbox --help) and ad-hoc dependency update (pip install astropy -U)",
+      "why": "README.md:76 documents --help (help text only) and README.md:125 documents pip install astropy -U as a troubleshooting workaround for older Astropy versions."
+    },
+    {
+      "class": "external_account_required",
+      "unit": "tap-adql-sandbox",
+      "what": "Local PyPI release upload with twine",
+      "why": "CLAUDE.md:17 and .claude/notes/tooling.md:55 describe uploading dist/* to PyPI manually with twine using the maintainer's own credentials, with no upload command or token configuration committed in the repository."
+    },
+    {
+      "class": "not_established",
+      "unit": "tap-adql-sandbox",
+      "what": "Secondary windows (SIMBAD IDs, Save file dialog, Donation, About) have no standalone start command",
+      "why": "All secondary windows and dialogs are opened from menus inside the main Dear PyGui viewport created by tap-adql-sandbox."
+    }
+  ]
+}

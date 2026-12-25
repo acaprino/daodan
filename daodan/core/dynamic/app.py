@@ -14,10 +14,11 @@ CPU and memory: every build and start of a run, a Python window under the record
 (`python_record.py`) sizes no pool and needs no parameter, it keeps only the calls it sees. A start killed for
 memory is the gap `memory_limit_reached` (`runner.memory_gap`), with the limit, in place of its own.
 
-When `ui.json` has `state == "ran"`, folders without a UI target (and without an explicit user-stated
-surface) are classified `no_ui`: browser exploration skips them and Playwright/Chromium is never
-installed or carried in when no planned process needs browser exploration. While `ui.json` is in
-`state == "stub"` or missing, existing behavior is preserved unchanged.
+When `ui.json` has `state == "ran"` with at least one valid UI target, folders without a UI target (and without an
+explicit user-stated surface) are classified `no_ui`: browser exploration skips them and Playwright/Chromium is never
+installed or carried in when no planned process needs browser exploration. While `ui.json` is in `state == "stub"`,
+missing, or `state == "ran"` with zero valid targets (`DR-D23`), no folder is classified `no_ui` (and an empty `ran`
+answer records a `ui_no_targets` gap).
 """
 from __future__ import annotations
 
@@ -32,7 +33,7 @@ from daodan.core.analysis_services import AppResult, Observer, control_observers
 from daodan.core import dynamic, preparation
 from daodan.core.dynamic import javascript
 from daodan.core.dynamic import python as python_tests
-from daodan.core.dynamic import module_runtime, passive_run, runner, zap
+from daodan.core.dynamic import module_runtime, passive_run, recipe, runner, zap
 from daodan.core.preparation import node_runtime
 from daodan.core.indexers import typescript
 from daodan.core.paths import inside
@@ -59,7 +60,6 @@ family = runner.family
 _unprepared = runner.unprepared
 _jvm = runner.jvm_build
 _stated = runner.stated_toolchains
-_beside = runner.beside
 _command = runner.command_text
 _crates = runner.crates_root
 _chains = runner.chains
@@ -73,7 +73,6 @@ _jvm_started = runner.jvm_started
 _text = runner.read_text
 _marks = runner.marks
 _tail = runner.tail
-_examples = runner.examples
 _image_service = runner.image_service
 _merge_services = runner.merge_services
 
@@ -132,6 +131,7 @@ WINDOW_FAILED = {
 }
 UNRECORDED = "call_tree_not_recorded"  # a recorder that did not answer (`explore.cjs`, `app.cjs`)
 FRONTIERS_GAP = "frontiers_not_observed"  # non-HTTP runtime frontiers are not auto-instrumented (`benchmarks/frontiers/README.md`)
+UI_NO_TARGETS_GAP = "ui_no_targets"  # `ui.json` ran with zero valid targets: decides nothing (DR-D23)
 REMEDY = (
     "where the project also starts the folder on web or webview, set that command for the folder in the app: it "
     "runs instead"
@@ -142,8 +142,18 @@ STATED_REMEDY = (
 )
 
 
+def _ui_empty(ui_record: dict | None) -> bool:
+    """Whether `ui.json` ran without reporting any valid UI target (DR-D23: decides nothing, leaves a gap)."""
+    return (
+        isinstance(ui_record, dict)
+        and ui_record.get("state") == "ran"
+        and not any(isinstance(t, dict) and t.get("surface") for t in ui_record.get("targets") or ())
+    )
+
+
 def ui_targets_by_root(ui_record: dict | None) -> dict[str, list[dict]] | None:
-    """Group `ui.json` targets by normalized root when `state == 'ran'`, else None (stub/missing)."""
+    """Group `ui.json` targets by normalized root when `state == 'ran'` with at least one valid target,
+    else None (stub, missing, or empty answer per DR-D23)."""
     if not isinstance(ui_record, dict) or ui_record.get("state") != "ran":
         return None
     grouped: dict[str, list[dict]] = {}
@@ -151,27 +161,20 @@ def ui_targets_by_root(ui_record: dict | None) -> dict[str, list[dict]] | None:
         if isinstance(target, dict) and target.get("surface"):
             root = posixpath.normpath(str(target.get("root") or "."))
             grouped.setdefault(root, []).append(target)
-    return grouped
+    return grouped or None
 
 
 def ui_roots(ui_record: dict | None) -> set[str] | None:
-    """Set of normalized UI folders when `ui.json` has `state == 'ran'`, else None."""
+    """Set of normalized UI folders when `ui.json` has `state == 'ran'` with at least one valid target, else None."""
     grouped = ui_targets_by_root(ui_record)
     return None if grouped is None else set(grouped)
 
 
 def chosen(record: dict) -> dict[str, dict]:
-    """The start the exploration runs in each folder of `record['starts']`: user then project, `start` before `dev`/`run`
-    before `image`, never `proposto`."""
-    from daodan.core.commands import GRADES
-    from daodan.core.dynamic import _start_priority, rank
-    found: dict[str, dict] = {}
-    for entry in sorted(
-        (entry for entry in record.get("starts", []) if entry.get("grade") != GRADES["assistant"]),
-        key=lambda entry: (rank(entry), _start_priority(entry)),
-    ):
-        found.setdefault(entry["root"], entry)
-    return found
+    """The start that runs in each folder of `record['starts']` where the person chose none, by the rule of the App's
+    preselection (`dynamic._defaults`)."""
+    from daodan.core.dynamic import _defaults, slot
+    return {one["root"]: one for one in _defaults((slot(one)[0], one) for one in record.get("starts") or ()).values()}
 
 
 def builds_of(record: dict) -> dict[str, dict]:
@@ -192,6 +195,9 @@ def _picked(record: dict, picked: list[dict]) -> dict[str, dict]:
     """The `starts` entry of each folder whose alternative (`dynamic.offered`) is among `picked`."""
     from daodan.core.dynamic import _same, slot, source
     found: dict[str, dict] = {}
+    by_folder: dict[str, list[dict]] = {}
+    for one in picked:
+        by_folder.setdefault(one["root"], []).append(one)
     for entry in record.get("starts", []):
         named = {
             "kind": "starts",
@@ -202,7 +208,7 @@ def _picked(record: dict, picked: list[dict]) -> dict[str, dict]:
             "argv": entry.get("argv"),
             **({"proposed_by": entry["proposed_by"]} if "proposed_by" in entry else {}),
         }
-        if any(_same(one, named) for one in picked):
+        if any(_same(one, named) for one in by_folder.get(named["root"], ())):
             found.setdefault(entry["root"], entry)
     return found
 
@@ -401,16 +407,19 @@ def plan(
     choices: list[dict] | None = None,
     ui_record: dict | None = None,
     verify: bool = False,
+    checks: list[dict] | None = None,
+    needs: recipe.Needs | None = None,
 ) -> dict:
     """Plan container process starts and optional browser exploration from `record`, `units`, and optional `ui_record`.
 
-    When `ui_record` has `state == 'ran'`, folders without a UI target (and without an explicit start surface)
-    are treated as `no_ui`: skipped when `explore=True` (never triggering Chromium/Playwright), or planned
-    with `explore=False, surface=None, ui_status='no_ui'` when `explore=False`.
+    When `ui_record` has `state == 'ran'` with at least one valid target, folders without a UI target (and without an
+    explicit start surface) are treated as `no_ui`: skipped when `explore=True` (never triggering Chromium/Playwright),
+    or planned with `explore=False, surface=None, ui_status='no_ui'` when `explore=False`. An empty `ran` answer
+    decides nothing and records a `ui_no_targets` gap (`DR-D23`).
     """
     from daodan.core import premap
     from daodan.core.commands import GRADES
-    from daodan.core.dynamic import passive_requested
+    from daodan.core.dynamic import deployment, given_port, passive_requested
 
     builds = builds_of(record)
     preselected = chosen(record)
@@ -426,6 +435,14 @@ def plan(
 
     apps: list[dict] = []
     gaps: list[dict] = []
+    if _ui_empty(ui_record):
+        gaps.append({
+            "kind": UI_NO_TARGETS_GAP,
+            "detail": (
+                "The UI detection model ran and returned no valid UI target; Daodan did not classify any folder "
+                "as no_ui and kept the planned starts as declared."
+            ),
+        })
     no_ui_roots: list[str] = []
     has_passive_request = False
     zap_supported = zap.platform()
@@ -490,8 +507,15 @@ def plan(
                 {"ui_status": "no_ui", "explore": False} if is_no_ui else
                 ({"ui_status": "app_ui", "explore": bool(explore)} if ui_by_root is not None else {})
             )
+            # the port the person gave wins: the only one an image that declares none can have before it is built
+            port = given_port(entry, choices)
+            deployed = None if port else deployment.port(record, entry)
             planned_entry = {
-                **entry, "surface": on, "family": kind, **({"build": build} if build else {}),
+                **entry, **({"port": port} if port else {}),
+                **({"port": deployed[0], "port_declared_in": deployed[1]} if deployed else {}),
+                "surface": on, "family": kind, **({"build": build} if build else {}),
+                # A web probe is the default even for an unknown CLI. Only an actual web target requires HTTP.
+                **({("requires_http" if own or held.get(norm_root) else "surface_defaulted"): True} if on == WEB else {}),
                 "seeds": _pages(pages, root),
                 **({"services": unit_services[norm_root]} if norm_root in unit_services else {}),
                 **({"jvm": _jvm(record, root, kind)} if kind in JVM.values() else {}),
@@ -500,7 +524,8 @@ def plan(
             }
             _attach_docker_stages(planned_entry, record)
             if verify:
-                planned_entry["verify"] = module_runtime.tests(record, planned_entry, project, choices)
+                planned_entry["verify"] = module_runtime.tests(
+                    record, planned_entry, project, choices if checks is None else checks)
                 planned_entry["technologies"] = sorted({
                     technology for unit in units if unit_root(unit) == norm_root
                     for technology in unit.get("technologies") or ()
@@ -533,7 +558,10 @@ def plan(
     } | left_out
     gaps += _deferred(units, quiet) + _declared_deferred(record, units, left_out)
     gaps += _ui_deferred(ui_by_root, quiet, gaps)
-    beside = _beside(record, apps, project=project, choices=choices)
+    needs = needs or recipe.Needs(record, project, choices)
+    if project is not None or choices is not None:
+        apps = [needs.deployed(one) for one in apps]
+    beside = needs.together(apps)
     node = any(one["family"] == "node" for one in apps)
     return {
         "apps": apps,
@@ -577,26 +605,30 @@ def _window_extra_outcome(one: dict, number: int, _found: dict, back: Path, aske
         read["explored"] = totals
     if totals and totals.get("pressed"):
         said = None  # the driver's own gaps say what the presses left out
-    elif reading and (reading.get("by") == "tk" or reading["controls"] or reading["nodes"] > reading["apps"]):
-        why = (f"none of the {totals.get('controls', 0)} a press is the use of was pressed" if totals else
-               "none was pressed: the driver gave no result of the presses" if _window_recorded(one) else
-               "none is pressed: a press runs only under the call recorder of a Python app")
-        gave = "Tk" if reading.get("by") == "tk" else "the accessibility bus"
-        said = f"{gave} gave {reading['nodes']} elements of it, {len(reading['controls'])} with an action, and {why}"
     elif reading:
-        no_tk = reading.get("tk_failed", "").strip()[:300]
-        said = ((f"the Tk reader gave no reading ({no_tk})" if no_tk else "no Tk application answered for it") +
-                " and its toolkit put no element of it on the accessibility bus (Kivy and Dear PyGui put none): the "
-                "window is not explored")
+        tk = reading.get("by") == "tk"
+        source = "Tk" if tk else "AT-SPI"
+        elements = "element" if read["read"] == 1 else "elements"
+        said = f"{source} returned {read['read']} {elements}, {read['controls']} with an action."
+        if not reading["controls"]:
+            if not tk:
+                failure = reading.get("tk_failed", "").strip()[:300]
+                said += f" The Tk reader failed ({failure})." if failure else " No Tk application answered."
+        elif totals:
+            said += " The driver pressed no control." if totals.get("controls") else " No control qualified for a press."
+        elif _window_recorded(one):
+            said += " The driver returned no result for the presses."
+        else:
+            said += " Presses require a Python app under the call recorder."
     else:
         failed = runner.checked_json(window_file, WINDOW_FAILED)
         detail = failed["failed"].strip()[:300] if failed and failed["failed"].strip() else ""
         why_no_reading = f" ({detail})" if detail else ""
-        said = f"the window reader gave no reading of it{why_no_reading}: the window is not explored"
+        said = f"The window reader returned no result{why_no_reading}."
     gaps = [{
         "kind": WINDOW_GAP,
         "path": one["declared_in"],
-        "detail": f"{_command(one)} in {one['root']} opened its window on the desktop surface; {said}",
+        "detail": f"{_command(one)} in {one['root']} opened its window on the desktop surface. {said}",
     }] if asked and said else []
     gaps += [{"path": one["declared_in"], **item} for item in (explored or {}).get("gaps", ())]
     if not _window_recorded(one):
@@ -651,6 +683,25 @@ def _needs_browser(planned: dict) -> bool:
     return any(_app_explore(planned, one) for one in planned.get("apps") or ())
 
 
+def _playwright_verify_runs(planned: dict) -> list[dict]:
+    """Playwright verification suites across non-image planned starts (`playwright_prepare.cjs` inputs)."""
+    runs = []
+    for one in planned.get("apps") or ():
+        if one.get("image"):
+            continue
+        for test in one.get("verify") or ():
+            if test.get("runner") != "playwright":
+                continue
+            args = list(test.get("browser_args") or ())
+            runs.append({
+                "index": len(runs),
+                "root": test.get("root") or one["root"],
+                "args": args,
+                "projects": [value for flag, value in zip(args, args[1:]) if flag == "--project"],
+            })
+    return runs
+
+
 def _recorded(one: dict) -> str | None:
     """Which interval call recorder wraps an explored app: `javascript` for non-Bun Node, `python` for Python."""
     if one.get("pilot"):
@@ -701,10 +752,10 @@ def scripts(planned: dict, restores: list[str], own: dict | None = None) -> tupl
     need_browser = _needs_browser(planned)
     recorders = {_recorded(one) for one in planned["apps"] if _app_explore(planned, one)} - {None}
 
-    def per_process(_idx: int, number: int, one: dict, _own: dict, path_prefix: str) -> dict:
+    def per_process(_idx: int, number: int, one: dict, _own: dict) -> dict:
         rec = _recorded(one)
         pre_lines = (
-            [f"{path_prefix}python3 {IN}/{python_tests.RECORDER.name} site {PY_SITE} >/dev/null 2>&1 || true"]
+            [f"python3 {IN}/{python_tests.RECORDER.name} site {PY_SITE} >/dev/null 2>&1 || true"]
             if rec == "python" else []
         )
         app_env = f"DAODAN_APP_ENV={shlex.quote(json.dumps(_recorder_env(rec, number)))} " if rec else ""
@@ -723,11 +774,17 @@ def scripts(planned: dict, restores: list[str], own: dict | None = None) -> tupl
             "extra_timeout": EXPLORE,
         }
 
+    verify_browsers = _playwright_verify_runs(planned)
     return runner.build_scripts(
         planned,
         restores,
         own,
         extra_prepare=_browser_prepare(recorders) if need_browser else (),
+        extra_after_prepare=(
+            [f"{T}/node/bin/node {IN}/{javascript.PLAYWRIGHT_PREPARE.name}"
+             f" {shlex.quote(json.dumps(verify_browsers))} >&2"]
+            if verify_browsers else ()
+        ),
         extra_execute=[f"export DAODAN_PLAYWRIGHT={T}/npm/lib/node_modules/playwright-core"] if need_browser else (),
         per_process=per_process,
     )
@@ -735,6 +792,21 @@ def scripts(planned: dict, restores: list[str], own: dict | None = None) -> tupl
 
 _TEXT, _TEXTS = {"type": "string"}, {"type": "array", "items": {"type": "string"}}
 _LINE = {"type": ["integer", "null"]}
+# The keys `explore.cjs`, `login_wall.cjs` and a window's presses (`app.cjs`) write beside those of `EXPLORATION`, which
+# no reader's check needs. The host's mask leaves them whole in the record, as it does the schema's
+# (`container._driver_names`): a short private value is a part of them (`us` of `status`, `it` of `limits`, `de` of
+# `detail`). The tests that run the driver fail for a key that neither they nor the schema name.
+EXPLORATION_WORDS = frozenset((
+    "visits", "origin", "limits", "click", "closed", "declared", "depth", "opened", "presses", "proofs", "render",
+    "revealedPresses", "seconds", "settle", "signIns", "workers", "passive", "digest", "reads",  # the run and its bounds
+    "pressed", "skipped", "failed", "recorded",  # totals
+    "status", "exchanges", "cache", "network", "other_origin", "worker", "count",  # pages, requests and calls
+    "reason", "ref", "message", "dialogs", "popups", "left_the_app", "filled", "invalid", "type",
+    "structure", "before", "after", "common", "redrawn", "renamed",  # controls
+    "asks", "marked", "challenge", "refused", "protocol", "host",  # a page's login
+    "detail", "examples", "files", "kinds", "of", "shows", "caps", "missed", "answered", "unmarked", "signed_in",
+    "unverified", "answerable", "user", "typed", "unanswered",  # gaps
+))
 # What `explore.cjs` writes, as far as the readers of the pages index or iterate it (`observed_entries.candidates`,
 # `_join_control_calls`, `flows`, `visual`). `joined` and `handler_id` are the host's own (`_join_control_calls`):
 # a driver file that carries them is no exploration.
@@ -752,6 +824,8 @@ EXPLORATION = {
         "control": {"type": "object", "required": ["role", "name"], "not": {"anyOf": [
             {"required": ["joined"]}, {"required": ["handler_id"]}]}, "properties": {
             "role": _TEXT, "name": _TEXT, "state": _TEXT, "occurrence": {"type": "integer"},
+            "run_id": _TEXT, "press_id": {"type": "integer", "minimum": 1},
+            "requests_omitted": {"type": "integer", "minimum": 1},
             # a window's press (`app.cjs`): whether it reached the app, and what its reader's wait heard of the GUI
             "delivery": _TEXT, "effect": _TEXT,
             "url": {"type": ["string", "null"]}, "navigated": _TEXT, "opened_by": _TEXTS,
@@ -762,7 +836,9 @@ EXPLORATION = {
                                        "controls": {"type": "array", "items": {"$ref": "#/$defs/seen"}}}},
             "server_node": _TEXT, "server_python": _TEXT,
             "requests": {"type": "array", "items": {"type": "object", "required": ["method", "url"], "properties": {
-                "method": _TEXT, "url": _TEXT, "path": _TEXT}}},
+                "method": _TEXT, "url": _TEXT, "path": _TEXT, "cookies_set": _TEXTS}}},
+            "client_stores": {"type": "array", "items": {"type": "object", "required": ["store", "link", "key"],
+                                                         "properties": {"store": _TEXT, "link": _TEXT, "key": _TEXT}}},
             "calls": {"type": "array", "items": {"type": "object", "required": ["name"], "properties": {
                 "name": _TEXT, "line": _LINE, "source": {"type": ["string", "null"]}, "url": _TEXT}}},
             "handler": {"type": "object", "required": ["name", "url", "line"], "properties": {
@@ -770,6 +846,7 @@ EXPLORATION = {
                 "start": {"type": "object", "properties": {"line": _LINE, "column": _LINE}}}},
             # each site meets the recorder's contract or is left out (`_join_control_calls`): one cannot void a file
             "server_sites": {"type": "array", "items": {"type": "object"}},
+            "server_protocol": {"type": "array", "items": {"type": "object"}},
             "revealed": {"type": "array", "items": {"$ref": "#/$defs/control"}}}},
         "seen": {"type": "object", "required": ["role", "name", "occurrence"], "additionalProperties": False,
                  "properties": {"role": _TEXT, "name": _TEXT, "occurrence": {"type": "integer", "minimum": 0}}},
@@ -779,25 +856,104 @@ EXPLORATION = {
 
 def _exploration(back: Path, number: int) -> dict | None:
     """A missing, partial or malformed browser result is no result: it must not erase a separate planning gap."""
-    return runner.checked_json(back / f"explore-{number}.json", EXPLORATION)
+    from daodan.core import observed_entries
+
+    explored = runner.checked_json(back / f"explore-{number}.json", EXPLORATION)
+    if explored:
+        # The driver writes these texts whole and the run masks the file: only here are they shortened, so that a
+        # private value is never cut before the mask looks for it.
+        def short(holder, key, limit):
+            value = holder.get(key) if isinstance(holder, dict) else None
+            if isinstance(value, str):
+                holder[key] = value[:limit]
+            elif isinstance(value, list):
+                holder[key] = [one[:limit] if isinstance(one, str) else one for one in value]
+
+        for gap in explored.get("gaps", []):
+            if gap["kind"] == "page_without_controls" and isinstance(gap.get("detail"), str):
+                errors = gap.get("errors")
+                first = errors[0] if isinstance(errors, list) and errors else None
+                for part, limit in ((first, 200), (gap.get("shows"), 300)):  # the two texts the detail quotes
+                    if isinstance(part, str) and len(part) > limit:
+                        gap["detail"] = gap["detail"].replace(part, part[:limit])
+                short(gap, "errors", 200)
+                short(gap, "shows", 300)
+        for page in explored["pages"]:
+            short(page, "errors", 200)
+            short(page.get("login"), "challenge", 80)
+            for control in observed_entries._walk(page.get("controls", [])):
+                short(control, "reason", 320)
+                for field in control.get("filled") or ():
+                    short(field, "error", 160)
+                for request in control.get("requests", []):
+                    status = request.get("status")
+                    if "status" in request and status != "unanswered" and not (type(status) is int and 100 <= status <= 599):
+                        request["status"] = "withheld"
+                        explored.setdefault("gaps", []).append({
+                            "kind": "output_withheld", "detail": "A request response code is unavailable."})
+                    if type(request.get("failed")) is not bool:
+                        request.pop("failed", None)
+                    if "cookies_set" in request:
+                        clean_cookies = [
+                            name.strip() for name in request.get("cookies_set") or ()
+                            if isinstance(name, str) and 1 <= len(name.strip()) <= 128 and "=" not in name
+                        ]
+                        if clean_cookies:
+                            request["cookies_set"] = list(dict.fromkeys(clean_cookies))
+                        else:
+                            request.pop("cookies_set", None)
+                if "client_stores" in control:
+                    clean_stores = [
+                        {"store": item["store"], "link": item["link"], "key": item["key"].strip()}
+                        for item in control.get("client_stores") or ()
+                        if isinstance(item, dict)
+                        and item.get("store") in ("localStorage", "sessionStorage", "cookies")
+                        and item.get("link") in ("scrive", "legge")
+                        and isinstance(item.get("key"), str) and 1 <= len(item["key"].strip()) <= 128
+                    ]
+                    if clean_stores:
+                        control["client_stores"] = clean_stores
+                    else:
+                        control.pop("client_stores", None)
+                if "server_protocol" in control:
+                    clean_proto = [
+                        ev for ev in control.get("server_protocol") or ()
+                        if dynamic.well_formed_protocol_event(ev)
+                    ]
+                    if clean_proto:
+                        control["server_protocol"] = clean_proto
+                    else:
+                        control.pop("server_protocol", None)
+            code = page.get("status")
+            if "status" in page and not (isinstance(code, int) and 100 <= code <= 599):
+                del page["status"]
+                explored.setdefault("gaps", []).append({
+                    "kind": "output_withheld", "detail": "The page response code is unavailable."})
+    return explored
 
 
 def _explore_extra_outcome(one: dict, number: int, found: dict, back: Path) -> tuple[dict, list[dict]]:
     command = f"{_command(one)} in {one['root']}"
     explored = _exploration(back, number)
     if explored is None or not isinstance(explored.get("totals"), dict):
+        record = f"explore-{number}.json"
+        # where the driver said nothing, what the host found of its record
+        # the host withholds a record it cannot check (`output_withheld`, beside this gap): not always the driver's doing
+        unread = f"{record} is not a record the driver writes" if (back / record).is_file() else f"no {record} came back"
         return {}, [{
             "kind": "explore_failed",
             "path": one["declared_in"],
             "detail": (
                 f"{command} is up and the exploration produced no usable result: "
-                f"{found.get('between_error') or _tail(_text(back / f'driver-{number}.log'))}"
+                f"{found.get('between_error') or _tail(_text(back / f'driver-{number}.log')) or unread}"
             ),
         }]
-    return (
-        {"explored": explored["totals"]},
-        [{"path": one["declared_in"], **item} for item in explored.get("gaps", [])],
-    )
+    gaps = [{"path": one["declared_in"], **item} for item in explored.get("gaps", [])]
+    receipt = {"explored": explored["totals"]}
+    # A page gap names its URL. Associate it with the launch here, before merging gaps across modules.
+    if any(item["kind"] in ("explore_page_failed", "output_withheld") for item in gaps):
+        receipt["exploration_incomplete"] = True
+    return receipt, gaps
 
 
 def _outcome(
@@ -827,7 +983,7 @@ def _ordinary_outputs(run_plan: dict) -> list[str]:
                 names.append(f"startup-{number}.json")
                 if _window_pressed(run_plan, one):
                     names.append(f"explore-{number}.json")
-            if runner.by_window(one):
+            if not _app_explore(run_plan, one) and runner.by_window(one):
                 names.append(f"window-{number}.json")
         if one.get("build") and not one.get("image"):
             names.append(f"build-{number}.log")
@@ -837,29 +993,37 @@ def _ordinary_outputs(run_plan: dict) -> list[str]:
 
 def _browser_run_options(run_plan: dict) -> dict:
     need_browser = _needs_browser(run_plan)
+    verify_browsers = bool(_playwright_verify_runs(run_plan))
     recorders = {_recorded(one) for one in run_plan["apps"] if _app_explore(run_plan, one)} - {None}
 
     windows = any(_window_recorded(one) for one in run_plan["apps"])
 
     def browser_inputs() -> dict:
-        python = ({f"{IN}/{python_tests.RECORDER.name}": python_tests.RECORDER}
-                  if "python" in recorders or windows else {})
+        extra = {
+            **({f"{IN}/{python_tests.RECORDER.name}": python_tests.RECORDER}
+               if "python" in recorders or windows else {}),
+            **({f"{IN}/{javascript.PLAYWRIGHT_PREPARE.name}": javascript.PLAYWRIGHT_PREPARE}
+               if verify_browsers else {}),
+        }
         if not need_browser:
-            return python
+            return extra
         return {
             **{f"{IN}/{path.name}": path for path in DRIVERS},
             f"{IN}/{BROWSER[2]}": preparation.fetched(*BROWSER),
             **({f"{IN}/{javascript.RECORDER.name}": javascript.RECORDER} if "javascript" in recorders else {}),
-            **python,
+            **extra,
         }
 
     return {
         "inputs": browser_inputs,
         "env": {"PLAYWRIGHT_BROWSERS_PATH": BROWSERS} if need_browser else {},
-        "registries": javascript.ARCHIVES if need_browser else (),
+        "registries": tuple(dict.fromkeys([
+            *(javascript.ARCHIVES if need_browser else ()),
+            *(javascript.BROWSER_HOSTS if verify_browsers else ()),
+        ])),
         "extra_timeout": (EXPLORE if need_browser else 0) + (READY if windows else 0)
         + (WINDOW_PRESS if any(_window_pressed(run_plan, one) for one in run_plan["apps"]) else 0),
-        "keep_root": need_browser,
+        "keep_root": need_browser or verify_browsers,
         **({"outputs": {OUT: _ordinary_outputs(run_plan)}}
            if run_plan.get("passive_requested") or run_plan.get("_private") else {}),
         **({"replay_execution": False} if run_plan.get("passive_requested") else {}),
@@ -914,6 +1078,14 @@ def observe(project: Path, planned: dict, out_dir: Path, engine=None, *, report=
         extra_outcome=extra_outcome,
         report=report,
     )
+    # Process launches have separate lifetimes. Pod services can actually be up together.
+    processes = {one["declared_in"] for one in planned["apps"] if not one.get("image")}
+    servers = [one["root"] for one in result["apps"] if one.get("port") and one["declared_in"] in processes
+               and one["state"] in module_runtime.STARTED]
+    if len(servers) > 1 and planned.get("explore"):
+        result["gaps"].append({"kind": "sequential_starts", "roots": servers,
+                               "detail": f"These servers were not running together during exploration: {', '.join(servers)}. "
+                                         "Requests between them may have failed."})
     # a folder's `sites`, even empty, where its recorder answered: they replace the calls that start gave before
     return {**result, "sites": sites} if sites else result
 
@@ -981,10 +1153,11 @@ def _join_control_calls(manifest: Path, pages: list[dict], declared_in: str, fam
             server = dynamic.control_calls(snapshot, observer, controls) if observer else {}
             by_caller = {}
             for edge in edges:
-                if edge.get("reference_id") is not None and edge.get("caller"):
+                if (edge.get("reference_id") is not None and edge.get("caller")
+                        and edge.get("verdict") != "dead-end" and edge.get("confidence") != "uncertain"):
                     by_caller.setdefault(edge["caller"], []).append(edge)
             for number, control in enumerate(controls):
-                rows = server.get(number, [])
+                rows = list(server.get(number, []))
                 caught = control.get("handler") or {}
                 handler_id = decl_at(
                     caught.get("source") or caught.get("url"),
@@ -1001,7 +1174,9 @@ def _join_control_calls(manifest: Path, pages: list[dict], declared_in: str, fam
                         ran_ids.add(handler_id)
                     for caller in sorted(ran_ids):
                         for edge in by_caller.get(caller, ()):
-                            if edge.get("target_id") in ran_ids or edge.get("verdict") == "external":
+                            # Only project callees whose body also ran during this press belong to the interval;
+                            # static `external` edges on unexecuted branches are never attributed to a click.
+                            if edge.get("target_id") in ran_ids:
                                 rows.append(edge)
                 joined = {}
                 for row in rows:
@@ -1013,6 +1188,8 @@ def _join_control_calls(manifest: Path, pages: list[dict], declared_in: str, fam
                         **({"callee_name": decl_names[callee]} if callee in decl_names else {}),
                         "reference_id": row["reference_id"], "file": row["file"], "line": row["l0"],
                         "verdict": row["verdict"], "resolver": row["resolver"],
+                        **({"confidence": row["confidence"]} if row.get("confidence") else {}),
+                        **({"conflict": True} if (row.get("payload") or {}).get("conflict") else {}),
                     }
                     joined.setdefault((caller, callee, item["reference_id"]), item)
                 if joined:
@@ -1039,19 +1216,19 @@ def _passive_verdict(back: Path, number: int) -> dict:
         return {"passive_gap": passive_run.NOT_STARTED}
 
 
-def record(manifest: Path, planned: dict, out_dir: Path, digest: str, read: bool = True) -> int:
+def record(manifest: Path, planned: dict, out_dir: Path, digest: str, read: bool = True, again: bool = False) -> int:
     """Keep explored pages beside `manifest` (`observed_entries.write`), one app per folder with snapshot `digest`.
-    `read` is False for a run that failed (a refused copy): what it left in `out_dir` is not kept."""
+    `read` is False for a run that failed (a refused copy): what it left in `out_dir` is not kept. `again` is True for
+    a run that follows an answer of the person in the same analysis (`start_dialogue`): the pages of a start it planned
+    and did not explore stay as the run before left them."""
     from daodan.core import observed_entries
     file = Path(manifest).with_name(observed_entries.FILE)
     held = observed_entries.stored(manifest)
     started = {posixpath.normpath(one["root"] or ".") for one in planned["apps"]}
     roots = started | {posixpath.normpath(r or ".") for r in planned.get("no_ui") or ()}
     # Keep ordinary observations for unselected apps, never an old scan verdict (nor the empty row it came with).
-    apps = [
-        observed_entries.ordinary(one) for one in held
-        if one.get("digest") == digest and one.get("root") not in roots and one.get("pages")
-    ]
+    before = [observed_entries.ordinary(one) for one in held if one.get("digest") == digest and one.get("pages")]
+    apps = [one for one in before if one.get("root") not in roots]
     unavailable = {gap["root"]: gap for gap in planned.get("gaps", ())
                    if gap.get("kind") in ("passive_scan_not_started", "passive_scan_not_piloted")}
     # A requested start the plan could not start (a deferred surface, a missing build) keeps its decision too.
@@ -1085,6 +1262,9 @@ def record(manifest: Path, planned: dict, out_dir: Path, digest: str, read: bool
             **({"passive_gap": unavailable[root]["kind"]} if root in unavailable else {}),
             **(_passive_verdict(folder / Path(OUT).name, number) if read and one.get("passive") else {}),
         })
+    if again:
+        rows = {one["root"] for one in apps}
+        apps += [one for one in before if one.get("root") not in rows]
     apps.sort(key=lambda one: one["root"])
     if apps == held:
         return kept
@@ -1107,11 +1287,16 @@ def explore(
     choices: list[dict] | None = None,
     report=None,
     graphs: dict | None = None,
+    checks: list[dict] | None = None,
+    again: bool = False,
 ) -> AppResult:
-    """Plan UI exploration from `record_`, `technologies`, and cached `ui.json`, run in container, cache on `digest`."""
-    from daodan.core import commands, edge_store, observed_entries, technologies, ui_context
+    """Plan UI exploration from `record_`, `technologies`, and cached `ui.json`, run in container, cache on `digest`.
+    `again` is True for a run that follows an answer of the person in the same analysis (`record`)."""
+    from daodan.core import (commands, edge_store, egress, egress_proxy, node_preparation,
+                             observed_entries, technologies, ui_context)
     from daodan.core.dynamic import execution_cache
 
+    needs = recipe.Needs(record_, project, choices)
     planned = plan(
         record_,
         explore=True,
@@ -1122,19 +1307,37 @@ def explore(
         choices=choices,
         ui_record=ui_context.recorded(manifest),
         verify=picked is not None or choices is not None,
+        checks=checks,
+        needs=needs,
     )
+    attempts = recipe.predict(folder, record_, planned, project, picked, choices, digest, needs)
     cache = Path(folder) / "explore.json"
     drivers = hashlib.sha256()
     prep_files = sorted(Path(runner.preparation.__file__).resolve().parent.glob("*.py"))
     for path in (Path(__file__), Path(runner.__file__), Path(runner.container.__file__), Path(module_runtime.__file__),
+                 Path(node_preparation.__file__), Path(passive_run.__file__), Path(zap.__file__),
+                 Path(egress.__file__), Path(egress_proxy.__file__),
                  *prep_files,
-                 *DRIVERS, runner.WINDOW_PROBE, runner.WINDOW_READER, runner.WINDOW_TK, javascript.RECORDER, python_tests.RECORDER,
+                 *DRIVERS, runner.WINDOW_PROBE, runner.WINDOW_READER, runner.WINDOW_TK, javascript.RECORDER,
+                 javascript.PLAYWRIGHT_PREPARE, python_tests.RECORDER,
                  runner.preparation.libraries.TABLE):
         drivers.update(hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).digest())
+    per_app = planned["beside"].get("per_app")
+    beside_entries = [planned["beside"], *(per_app.values() if isinstance(per_app, dict) else (per_app or ()))]
+    user_vars = []
     secret_hashes = {}
-    if planned["beside"].get("user_vars"):
+    for beside in beside_entries:
+        if not isinstance(beside, dict):
+            continue
+        user_vars.extend(beside.get("user_vars") or ())
+        if beside.get("user_files"):
+            supplied = commands.start_files(str(Path(project).resolve()))
+            for root, path, _ in beside["user_files"]:
+                if data := (supplied.get(commands.env_slot_key("starts", root)) or {}).get(path):
+                    secret_hashes[f"{root}:{path}"] = hashlib.sha256(data).hexdigest()
+    if user_vars:
         all_user = commands.env_values(str(Path(project).resolve()))
-        for root, var_name in planned["beside"]["user_vars"]:
+        for root, var_name in dict.fromkeys(tuple(item) for item in user_vars):
             val = (all_user.get(commands.env_slot_key("starts", root)) or {}).get(var_name)
             if val is not None:
                 secret_hashes[f"{root}:{var_name}"] = hashlib.sha256(val.encode("utf-8")).hexdigest()
@@ -1154,16 +1357,19 @@ def explore(
     try:
         kept = json.loads(cache.read_text(encoding="utf-8"))
         if choices is None and graph_key is not None and kept["key"] == key and planned["apps"]:
-            return {**kept["result"], "reused": True}
+            again = {**kept["result"], "reused": True}
+            recipe.ended(folder, attempts, planned, again)
+            return again
     except (OSError, ValueError, KeyError, TypeError):
         pass
     cache.unlink(missing_ok=True)
-    seen = observe(project, planned, folder, engine, **({"report": report} if report else {}))
+    seen = recipe.recorded(folder, attempts, planned, lambda: observe(
+        project, planned, folder, engine, **({"report": report} if report else {})))
     if isinstance(seen.get("sites"), dict):  # each start's calls replace only those it gave before
         seen["sites"] = startup(folder, digest, seen["sites"])
-    seen["kept"] = record(manifest, planned, folder, digest, read=seen["state"] != "failed")
+    seen["kept"] = record(manifest, planned, folder, digest, read=seen["state"] != "failed", again=again)
     if (choices is None and graph_key is not None and seen["state"] == "ran" and planned["apps"]
             and execution_cache.reusable(seen["gaps"], planned["gaps"])):
         Path(folder).mkdir(parents=True, exist_ok=True)
-        cache.write_text(json.dumps({"key": key, "result": seen}), encoding="utf-8")
+        execution_cache._write_json_atomic(cache, {"key": key, "result": seen})
     return seen

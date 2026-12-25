@@ -61,6 +61,12 @@ runs with Daodan's unprivileged flags.
   daodan-dockerfile <Dockerfile> '{}'
   ```
 
+  Compose can keep `build.args` as a list in the model read with `--no-interpolate`.
+  The helper uses [Compose's own mapping](https://github.com/compose-spec/compose-go/blob/v2.16.1/types/mapping.go)
+  to match entries with the resolved model. A bare name, an empty value and a value containing
+  `=` stay distinct. Tracked environment values stay symbolic. A name that depends on a tracked
+  variable leaves a gap for that service. See the [two project checks](../../../benchmarks/tool-coverage/task-runners-and-containers.md#compose-build-arguments).
+
   A service only a profile starts is a build and no start of its own: its `profiles` fact holds it, as in
   [Docker Compose](docker-compose.md). A CI build that names no stage is an image start with the step's context and
   arguments, once where two steps build it. The helper reads a context's ignore file once for all the services that
@@ -72,12 +78,15 @@ runs with Daodan's unprivileged flags.
   buildkitd --addr tcp://0.0.0.0:1234 --oci-worker-no-process-sandbox
   buildctl --addr tcp://<daemon>:1234 build --progress=plain --frontend dockerfile.v0 \
     --local context=<context> --local dockerfile=<folder> --opt filename=<name> \
-    --opt build-arg:HTTP_PROXY=<proxy> --opt build-arg:HTTPS_PROXY=<proxy> \
-    --opt build-arg:http_proxy=<proxy> --opt build-arg:https_proxy=<proxy> \
-    --opt build-arg:NO_PROXY=localhost,127.0.0.1 --opt build-arg:no_proxy=localhost,127.0.0.1 \
     [--opt target=<stage>] [--opt build-arg:<name>=<value>]... \
     --output type=docker,name=<tag>
   ```
+
+  Both containers mount the run's resolver over `/etc/resolv.conf`
+  ([the run's firewall](../../architecture/services/container-and-egress.md#one-run-run_once)), and the build gets
+  no proxy argument. BuildKit gives each `RUN` the nameservers of the daemon's `resolv.conf` that are not loopback
+  addresses, so a `RUN` and a base-image pull ask the run's proxy. `<daemon>` is the daemon's address: the run's
+  resolver answers no name of one label.
 
 ## Code
 
@@ -142,7 +151,14 @@ runs with Daodan's unprivileged flags.
   them, and the module is `not_verified`.
 - **`tests_failed`, `tests_not_started`** (stage a CI names). A `RUN` of the stage failed, at its line; or the
   build could not start. The stage runs with no recorder: it gives an outcome and no observed call.
-- **Egress.** Base image registries and the hosts a build reaches go through the run's proxy and its approvals.
+- **Egress.** Base image registries and the hosts a build reaches go through the run's proxy and its approvals,
+  whatever program of a `RUN` asks: none needs a proxy setting
+  ([example](../../architecture/services/container-and-egress.md#forwarding-rules)). A `RUN` that downloads over
+  plain HTTP anything but an apt archive's file is refused (`403`), also from an allowed host. One that asks for
+  another port than 443 and 80, or rewrites `/etc/resolv.conf`, fails at its line
+  ([what does not pass](../../architecture/services/container-and-egress.md#what-does-not-pass)). A base-image
+  pull and a `RUN` that installs with apt and pip have run through the proxy on a real Kiri
+  ([ADR](../../adr/2026-12-24-make-the-runs-proxy-the-transparent-gateway-of-its-network.md#evidence)).
 
 ### CPU and memory
 

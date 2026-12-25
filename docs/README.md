@@ -124,7 +124,7 @@ To check the shop example, compare the [relation's status](specs/visual-envelope
 | Investigate a gap | [Gap kinds](reference/gap-kinds.md) · [Upstream gaps](upstream-gaps.md) |
 | Maintain local guidance | [Local agents](development.md#local-agents) · [Repository startup skills](reference/startup-skills.md) |
 | Check technology support | [Coverage and open work](technology-support.md) · [Stack Analyzer and UI catalog](reference/stack-catalog.md) · [UI readers](architecture/services/ui-agent/lettori.md) |
-| Maintain a technology integration | [Languages and tools](reference/languages.md) · [Build tools](reference/build-tools/README.md) · [Service registry](reference/service-registry.md) · [Planner cards](reference/planner-cards.md) |
+| Maintain a technology integration | [Tool playbook](reference/tool-playbook.md) · [Languages and tools](reference/languages.md) · [Build tools](reference/build-tools/README.md) · [Service registry](reference/service-registry.md) · [Planner cards](reference/planner-cards.md) |
 | Trace the tools Daodan reuses | [Upstream repositories](reference/upstream-repositories.md) · Stack Analyzer, GUI exploration, Kiri, ZAP, secret detection and review sources |
 | Compare the map with a real project | [Reference corpus](reference/reference-corpus.md) · [Real cases](real-cases/README.md) |
 | Read a module's own guide | [Formats](../daodan/formats/README.md) · [Secrets](../daodan/secrets/README.md) · [UI detection](../daodan/ui/README.md) · [UI agent](architecture/services/ui-agent/README.md) · [Delegated tasks](../daodan/core/delegated_tasks/README.md) · [Registry notices](../daodan/data/REGISTRY-NOTICES.md) |
@@ -144,32 +144,15 @@ and [which other connection points were studied](research/flow-connection-points
 | How much context does an agent need? | [Context retrieval study](../benchmarks/context-retrieval/README.md) | Historical experiments on code selection. [Token savings per task](product-brief.md#come-misurare-il-risparmio-di-token) remain unmeasured. |
 | Which secrets can Daodan detect? | [Credential probes](../benchmarks/secret-detection/README.md#stack-analyzer-credential-probes) | Offline detection cases and [limits of masking](overview/safety-model.md#remaining-risks). |
 | Does model review improve stack detection? | [Step 4 review](specs/proposed/stack-review.md) | Neither variant met the [benchmark criteria](../benchmarks/stack-review/README.md#result). Proposed corrections are stored separately. |
-| Does a dependency change reach the right reviewer? | [Reviewer selection](../benchmarks/review-dependencies/README.md) | Selection for manifest changes. [Recall on known defects](../benchmarks/review-recall/README.md) remains unmeasured. |
+| Does a dependency change reach the right reviewer? | [Reviewer selection](../benchmarks/review-dependencies/README.md) | Selection for manifest changes. [Recall on known defects](../benchmarks/review-recall/README.md) is measured only for [interface layers](../benchmarks/review-recall/interface-layers.md). |
 | Can a click be traced to a function? | [Step 7 drivers](architecture/steps/07-run-and-observe.md#active-surfaces) · [Tested controls](architecture/services/ui-agent/lettori.md) | The [guided Kiri experiment](../benchmarks/ui-vision/step7.md#results) linked presses to Python calls on web and Tk using a simulated model. |
-
-**Guided UI exploration.** Ordinary analyses use scripts. Follow the [proposed design](plans/esplorazione-ui-guidata-dall-ai.md#in-breve)
-from [what Daodan can reuse](plans/esplorazione-ui-guidata-dall-ai/intake.md) through
-[state-graph memory](plans/esplorazione-ui-guidata-dall-ai/memoria-e-stati.md) to
-[one decision on a partly accessible screen](plans/esplorazione-ui-guidata-dall-ai/turno-guidato.md).
-For the implemented benchmark, follow [one session](architecture/services/ui-agent/sessione.md)
-through the [private MCP tools](architecture/services/ui-agent/contratto-mcp.md) and
-[web and desktop adapters](architecture/services/ui-agent/adattatore.md). Compare the
-[live results](../benchmarks/ui-vision/agent.md#live-results) with the
-[separate Midscene experiments](research/prompt-ui-tools.md#misure-di-daodan).
-The [integration plan](plans/esplorazione-ui-guidata-dall-ai.md#dal-benchmark-al-passo-7) covers the work
-needed to bring guided exploration into ordinary analyses.
+| How would a model guide the UI exploration? | [Proposed design](plans/esplorazione-ui-guidata-dall-ai.md#in-breve) · [UI agent](architecture/services/ui-agent/README.md) | Ordinary analyses use scripts. The benchmark's [live results](../benchmarks/ui-vision/agent.md#live-results) stand beside the [separate Midscene experiments](research/prompt-ui-tools.md#misure-di-daodan); the [integration plan](plans/esplorazione-ui-guidata-dall-ai.md#dal-benchmark-al-passo-7) covers what ordinary analyses still need. |
 
 ## Roadmap
 
-**For LLM investigations.** [Investigating uncertain paths](specs/proposed/uncertain-paths.md)
-uses the shop to show how an LLM could explore both candidate handlers when a trace stops. The extractor is
-`flows.investigate`, and `codebase_map_trace` returns it with `uncertain=true`.
-
-The [product brief](product-brief.md) lists what Daodan promises, to whom and on what evidence.
-The [roadmap](roadmap.md) includes the [dependency coverage plan](plans/copertura-dipendenze.md).
-Proposals cover [review by property](specs/proposed/review-by-property.md),
-[access and credentials](specs/proposed/access-and-credentials.md) and
-[ZAP passive scanning](specs/proposed/zap-passive-scan.md). Daodan can display saved ZAP evidence.
-Live capture is confined to isolated tests. See the [implementation plan](plans/zap-passive-scan.md).
+The [roadmap](roadmap.md) is the one place that gives the state of each stream of work, with its specification,
+plan and decision. The [product brief](product-brief.md) lists what Daodan promises, to whom and on what evidence.
+[Proposals](specs/README.md#proposed) describe behaviour that is not in the product yet, and the
+[backlog](backlog.md) holds what is deferred or retired.
 
 [↑ Back to the reading guide](#reading-guide)

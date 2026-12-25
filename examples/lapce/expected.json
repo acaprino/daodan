@@ -284,7 +284,12 @@
     {"name": "GitHub", "kind": "api", "evidence": "lapce-app/src/update.rs#L28"},
     {"name": "Lapce Plugin Registry", "kind": "api", "evidence": "lapce-app/src/plugin.rs#L472"},
     {"name": "Github Actions", "kind": "ci", "evidence": ".github/workflows/ci.yml#L1"},
-    {"name": "Apple", "kind": "signing", "evidence": ".github/workflows/release.yml#L294"}
+    {"name": "Apple", "kind": "signing", "evidence": ".github/workflows/release.yml#L294"},
+    {"name": "Docker", "kind": "container-runtime", "evidence": ".github/workflows/release.yml#L121"},
+    {"name": "Docker Hub", "kind": "registry", "evidence": "extra/linux/docker/debian/Dockerfile#L8"},
+    {"name": "GitHub Container Registry", "kind": "registry", "evidence": "extra/linux/docker/fedora/Dockerfile#L7"},
+    {"name": "crates.io", "kind": "registry", "evidence": ".github/workflows/ci.yml#L53"},
+    {"name": "rustup", "kind": "installer", "evidence": "extra/linux/docker/ubuntu/Dockerfile#L48"}
   ],
   "connections": [
     {

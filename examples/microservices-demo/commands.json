@@ -1,0 +1,4028 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "microservices-demo",
+  "commit": "097f332bca595d1fa12c1550cf993467bbf5dab3",
+  "made": "2026-12-25",
+  "commands": [
+    {
+      "kind": "tests",
+      "unit": "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+      "root": "src/frontend",
+      "argv": [
+        "go",
+        "test",
+        "./..."
+      ],
+      "runner": "go test",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci-pr.yaml:85",
+      "has": "go test ./...",
+      "also_in": [
+        ".github/workflows/ci-main.yaml:79"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "go",
+            "at": ".github/workflows/ci-pr.yaml:69"
+          }
+        ]
+      },
+      "what": "Runs Go unit tests for frontend money arithmetic and checkout/cart payload validators.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "github.com/GoogleCloudPlatform/microservices-demo/src/checkoutservice",
+      "root": "src/checkoutservice",
+      "argv": [
+        "go",
+        "test",
+        "./..."
+      ],
+      "runner": "go test",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci-pr.yaml:85",
+      "has": "go test ./...",
+      "also_in": [
+        ".github/workflows/ci-main.yaml:79"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "go",
+            "at": ".github/workflows/ci-pr.yaml:69"
+          }
+        ]
+      },
+      "what": "Runs Go unit tests for checkoutservice money arithmetic helpers.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "github.com/GoogleCloudPlatform/microservices-demo/src/productcatalogservice",
+      "root": "src/productcatalogservice",
+      "argv": [
+        "go",
+        "test",
+        "./..."
+      ],
+      "runner": "go test",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci-pr.yaml:85",
+      "has": "go test ./...",
+      "also_in": [
+        ".github/workflows/ci-main.yaml:79"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "go",
+            "at": ".github/workflows/ci-pr.yaml:69"
+          }
+        ]
+      },
+      "what": "Runs Go gRPC server unit tests for productcatalogservice ListProducts, GetProduct, and SearchProducts.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "github.com/GoogleCloudPlatform/microservices-demo/src/shippingservice",
+      "root": "src/shippingservice",
+      "argv": [
+        "go",
+        "test",
+        "./..."
+      ],
+      "runner": "go test",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci-pr.yaml:85",
+      "has": "go test ./...",
+      "also_in": [
+        ".github/workflows/ci-main.yaml:79",
+        "src/shippingservice/README.md:22"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "go",
+            "at": ".github/workflows/ci-pr.yaml:69"
+          }
+        ]
+      },
+      "what": "Runs Go unit tests for shippingservice quote calculation and tracking ID generation.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "cartservice-sln",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "test",
+        "src/cartservice/"
+      ],
+      "runner": "xunit",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci-pr.yaml:107",
+      "has": "dotnet test src/cartservice/",
+      "also_in": [
+        ".github/workflows/ci-main.yaml:85"
+      ],
+      "targets": [
+        "cartservice",
+        "cartservice.tests"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "dotnet",
+            "at": ".github/workflows/ci-pr.yaml:90"
+          }
+        ]
+      },
+      "what": "Runs xUnit v3 gRPC tests in cartservice.tests against an in-memory ASP.NET Core TestServer hosting cartservice.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Web frontend",
+      "surface": "web",
+      "port": 80,
+      "port_in": "kubernetes-manifests/frontend.yaml:120",
+      "root": ".",
+      "argv": [
+        "kubectl",
+        "logs",
+        "-l",
+        "app=loadgenerator",
+        "-c",
+        "main"
+      ],
+      "runner": "locust",
+      "scope": "integration",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci-main.yaml:187",
+      "has": "kubectl logs -l app=loadgenerator -c main",
+      "also_in": [
+        ".github/workflows/deploy-pr.yaml:245"
+      ],
+      "needs": {
+        "services": [
+          {
+            "name": "frontend",
+            "at": "kubernetes-manifests/loadgenerator.yaml:90"
+          },
+          {
+            "name": "loadgenerator",
+            "at": ".github/workflows/ci-main.yaml:182"
+          }
+        ],
+        "tools": [
+          {
+            "name": "kubectl",
+            "at": ".github/workflows/ci-main.yaml:182"
+          }
+        ]
+      },
+      "what": "Smoke-tests the deployed GKE namespace by restarting loadgenerator and asserting Aggregated Locust requests succeed with zero errors.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "terraform",
+      "root": ".",
+      "argv": [
+        ".deploystack/test"
+      ],
+      "runner": "deploystack",
+      "scope": "integration",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".deploystack/test.yaml:25",
+      "has": "args: [ '.deploystack/test' ]",
+      "needs": {
+        "env": [
+          {
+            "name": "CREDS",
+            "at": ".deploystack/test.yaml:22"
+          },
+          {
+            "name": "BA",
+            "at": ".deploystack/test.yaml:26"
+          }
+        ],
+        "tools": [
+          {
+            "name": "terraform",
+            "at": ".deploystack/test:140"
+          },
+          {
+            "name": "gcloud",
+            "at": ".deploystack/test:105"
+          },
+          {
+            "name": "kubectl",
+            "at": ".deploystack/test:154"
+          }
+        ]
+      },
+      "what": "Runs DeployStack end-to-end verification provisioning and destroying the Terraform GKE stack and checking HTTP 200 on frontend-external.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Web frontend",
+      "surface": "web",
+      "ports": [
+        {
+          "service": "frontend",
+          "port": 80,
+          "port_in": "kubernetes-manifests/frontend.yaml:120"
+        },
+        {
+          "service": "cartservice",
+          "port": 7070,
+          "port_in": "kubernetes-manifests/cartservice.yaml:81"
+        },
+        {
+          "service": "checkoutservice",
+          "port": 5050,
+          "port_in": "kubernetes-manifests/checkoutservice.yaml:89"
+        },
+        {
+          "service": "currencyservice",
+          "port": 7000,
+          "port_in": "kubernetes-manifests/currencyservice.yaml:81"
+        },
+        {
+          "service": "emailservice",
+          "port": 5000,
+          "port_in": "kubernetes-manifests/emailservice.yaml:82"
+        },
+        {
+          "service": "paymentservice",
+          "port": 50051,
+          "port_in": "kubernetes-manifests/paymentservice.yaml:80"
+        },
+        {
+          "service": "productcatalogservice",
+          "port": 3550,
+          "port_in": "kubernetes-manifests/productcatalogservice.yaml:80"
+        },
+        {
+          "service": "recommendationservice",
+          "port": 8080,
+          "port_in": "kubernetes-manifests/recommendationservice.yaml:84"
+        },
+        {
+          "service": "shippingservice",
+          "port": 50051,
+          "port_in": "kubernetes-manifests/shippingservice.yaml:80"
+        },
+        {
+          "service": "adservice",
+          "port": 9555,
+          "port_in": "kubernetes-manifests/adservice.yaml:82"
+        },
+        {
+          "service": "redis-cart",
+          "port": 6379,
+          "port_in": "kubernetes-manifests/cartservice.yaml:155"
+        }
+      ],
+      "root": ".",
+      "argv": [
+        "skaffold",
+        "dev"
+      ],
+      "from_docs": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/development-guide.md:114",
+      "has": "skaffold dev",
+      "needs": {
+        "tools": [
+          {
+            "name": "skaffold",
+            "at": "docs/development-guide.md:9"
+          },
+          {
+            "name": "kubectl",
+            "at": "docs/development-guide.md:8"
+          },
+          {
+            "name": "docker",
+            "at": "docs/development-guide.md:7"
+          }
+        ]
+      },
+      "what": "Continuously builds and deploys the Online Boutique stack on a local or remote Kubernetes cluster with file-watch rebuilds.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "skaffold",
+        "debug"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "skaffold.yaml:81",
+      "has": "skaffold debug",
+      "needs": {
+        "tools": [
+          {
+            "name": "skaffold",
+            "at": "skaffold.yaml:81"
+          }
+        ]
+      },
+      "what": "Activates the skaffold.yaml debug profile intended to swap cartservice to Dockerfile.debug.",
+      "note": "skaffold.yaml:87 patches /build/artifacts/7/docker/dockerfile, which currently points to currencyservice rather than cartservice (index 8).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Web frontend",
+      "surface": "web",
+      "port": 80,
+      "port_in": "kubernetes-manifests/frontend.yaml:120",
+      "root": ".",
+      "argv": [
+        "skaffold",
+        "run"
+      ],
+      "from_docs": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/development-guide.md:112",
+      "has": "skaffold run",
+      "also_in": [
+        "docs/development-guide.md:60",
+        "cloudbuild.yaml:36",
+        ".github/workflows/ci-main.yaml:154",
+        ".github/workflows/deploy-pr.yaml:210"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "skaffold",
+            "at": "docs/development-guide.md:9"
+          },
+          {
+            "name": "kubectl",
+            "at": "docs/development-guide.md:8"
+          },
+          {
+            "name": "docker",
+            "at": "docs/development-guide.md:7"
+          }
+        ]
+      },
+      "what": "Builds all service images and deploys Online Boutique once to the active Kubernetes cluster.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Web frontend",
+      "surface": "web",
+      "port": 80,
+      "port_in": "kubernetes-manifests/frontend.yaml:120",
+      "root": ".",
+      "argv": [
+        "skaffold",
+        "run",
+        "-p",
+        "gcb"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "skaffold.yaml:70",
+      "has": "skaffold run -p gcb",
+      "also_in": [
+        "docs/development-guide.md:76"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "skaffold",
+            "at": "skaffold.yaml:70"
+          }
+        ]
+      },
+      "what": "Builds all images remotely in Google Cloud Build using the gcb Skaffold profile and deploys to Kubernetes.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Web frontend",
+      "surface": "web",
+      "port": 80,
+      "port_in": "kubernetes-manifests/frontend.yaml:120",
+      "root": ".",
+      "argv": [
+        "kubectl",
+        "apply",
+        "-f",
+        "./release/kubernetes-manifests.yaml"
+      ],
+      "from_docs": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:84",
+      "has": "kubectl apply -f ./release/kubernetes-manifests.yaml",
+      "also_in": [
+        "docs/releasing/README.md:114"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "kubectl",
+            "at": "README.md:49"
+          }
+        ]
+      },
+      "what": "Deploys pre-built release images of Online Boutique directly to a Kubernetes cluster.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Web frontend",
+      "surface": "web",
+      "port": 80,
+      "port_in": "kubernetes-manifests/frontend.yaml:120",
+      "root": "kustomize",
+      "argv": [
+        "kubectl",
+        "apply",
+        "-k",
+        "."
+      ],
+      "from_docs": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "kustomize/README.md:32",
+      "has": "kubectl apply -k .",
+      "also_in": [
+        "terraform/main.tf:79"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "kubectl",
+            "at": "kustomize/README.md:32"
+          }
+        ]
+      },
+      "what": "Applies Kustomize base and any enabled variation components (Cymbal branding, AlloyDB, Spanner, Memorystore, Istio, Cloud Operations, shopping assistant, network policies).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "onlineboutique",
+      "interface": "Web frontend",
+      "surface": "web",
+      "port": 80,
+      "port_in": "kubernetes-manifests/frontend.yaml:120",
+      "root": ".",
+      "argv": [
+        "helm",
+        "upgrade",
+        "onlineboutique",
+        "oci://us-docker.pkg.dev/online-boutique-ci/charts/onlineboutique",
+        "--install"
+      ],
+      "from_docs": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "helm-chart/README.md:9",
+      "has": "helm upgrade onlineboutique oci://us-docker.pkg.dev/online-boutique-ci/charts/onlineboutique",
+      "needs": {
+        "tools": [
+          {
+            "name": "helm",
+            "at": "helm-chart/README.md:9"
+          }
+        ]
+      },
+      "what": "Installs or upgrades Online Boutique from the published OCI Helm chart.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "terraform",
+      "root": "terraform",
+      "argv": [
+        "terraform",
+        "apply"
+      ],
+      "from_docs": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "terraform/README.md:56",
+      "has": "terraform apply",
+      "before": [
+        {
+          "root": "terraform",
+          "argv": [
+            "terraform",
+            "init"
+          ],
+          "declared_in": "terraform/README.md:44"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "terraform",
+            "at": "terraform/README.md:44"
+          },
+          {
+            "name": "gcloud",
+            "at": "terraform/main.tf:69"
+          },
+          {
+            "name": "kubectl",
+            "at": "terraform/main.tf:79"
+          }
+        ]
+      },
+      "what": "Provisions the GKE Autopilot cluster and optional Memorystore Redis instance, then applies Kustomize manifests.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": ".github/terraform",
+      "root": ".github/terraform",
+      "argv": [
+        "terraform",
+        "apply",
+        "-var",
+        "project_id=${PROJECT_ID}"
+      ],
+      "shell": true,
+      "from_docs": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".github/terraform/README.md:11",
+      "has": "terraform apply -var project_id=${PROJECT_ID}",
+      "before": [
+        {
+          "root": ".github/terraform",
+          "argv": [
+            "terraform",
+            "init"
+          ],
+          "declared_in": ".github/terraform/README.md:10"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "PROJECT_ID",
+            "at": ".github/terraform/README.md:9"
+          }
+        ],
+        "tools": [
+          {
+            "name": "terraform",
+            "at": ".github/terraform/README.md:10"
+          }
+        ]
+      },
+      "what": "Applies CI/CD PR cluster, IAM service account, and GCS state bucket Terraform definitions.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gcloud",
+        "builds",
+        "submit",
+        "--config=cloudbuild.yaml",
+        "--substitutions=_ZONE=us-central1-b,_CLUSTER=demo-app-staging",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "cloudbuild.yaml:26",
+      "has": "gcloud builds submit --config=cloudbuild.yaml",
+      "needs": {
+        "env": [
+          {
+            "name": "_ZONE",
+            "at": "cloudbuild.yaml:35"
+          },
+          {
+            "name": "_CLUSTER",
+            "at": "cloudbuild.yaml:35"
+          },
+          {
+            "name": "PROJECT_ID",
+            "at": "cloudbuild.yaml:36"
+          }
+        ],
+        "tools": [
+          {
+            "name": "gcloud",
+            "at": "cloudbuild.yaml:26"
+          },
+          {
+            "name": "skaffold",
+            "at": "cloudbuild.yaml:36"
+          }
+        ]
+      },
+      "what": "Runs Cloud Build to authenticate against a GKE cluster and deploy via skaffold run.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "bash",
+        "./docs/releasing/make-release.sh"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/make-release.yaml:108",
+      "has": "bash ./docs/releasing/make-release.sh",
+      "also_in": [
+        "docs/releasing/README.md:70"
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "TAG",
+            "at": "docs/releasing/make-release.sh:31"
+          },
+          {
+            "name": "REPO_PREFIX",
+            "at": "docs/releasing/make-release.sh:32"
+          },
+          {
+            "name": "PROJECT_ID",
+            "at": "docs/releasing/make-release.sh:33"
+          }
+        ],
+        "tools": [
+          {
+            "name": "gcloud",
+            "at": "docs/releasing/make-docker-images.sh:50"
+          },
+          {
+            "name": "helm",
+            "at": "docs/releasing/make-helm-chart.sh:41"
+          },
+          {
+            "name": "git",
+            "at": "docs/releasing/make-release.sh:69"
+          }
+        ]
+      },
+      "what": "Builds and tags all 12 service images in Cloud Build, regenerates release and Kustomize base manifests, pushes the OCI Helm chart, and pushes a release/vX.Y.Z branch.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "onlineboutique",
+      "root": "helm-chart",
+      "argv": [
+        "helm",
+        "lint",
+        ".",
+        "--strict"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/helm-chart-ci.yaml:40",
+      "has": "helm lint . --strict",
+      "needs": {
+        "tools": [
+          {
+            "name": "helm",
+            "at": ".github/workflows/helm-chart-ci.yaml:40"
+          }
+        ]
+      },
+      "what": "Strictly lints the onlineboutique Helm chart.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "onlineboutique",
+      "root": "helm-chart",
+      "argv": [
+        "helm",
+        "template",
+        "."
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/helm-chart-ci.yaml:44",
+      "has": "helm template .",
+      "needs": {
+        "tools": [
+          {
+            "name": "helm",
+            "at": ".github/workflows/helm-chart-ci.yaml:44"
+          },
+          {
+            "name": "kustomize",
+            "at": ".github/workflows/helm-chart-ci.yaml:47"
+          }
+        ]
+      },
+      "what": "Renders Helm templates across default, gRPC probe, Spanner, ASM, and Memorystore Istio TLS configurations and validates YAML with kustomize build.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "microservices-demo",
+      "root": "kustomize",
+      "argv": [
+        "kubectl",
+        "kustomize",
+        "."
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/kustomize-build-ci.yaml:40",
+      "has": "kubectl kustomize .",
+      "also_in": [
+        "kustomize/README.md:26"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "kubectl",
+            "at": ".github/workflows/kustomize-build-ci.yaml:40"
+          }
+        ]
+      },
+      "what": "Renders the base Kustomize manifest tree to verify valid Kubernetes YAML.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "microservices-demo",
+      "root": "kustomize/tests",
+      "argv": [
+        "kustomize",
+        "build",
+        "$test"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/kustomize-build-ci.yaml:49",
+      "has": "kustomize build $test",
+      "needs": {
+        "tools": [
+          {
+            "name": "kustomize",
+            "at": ".github/workflows/kustomize-build-ci.yaml:49"
+          }
+        ]
+      },
+      "what": "Builds all component combination fixtures under kustomize/tests.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "terraform",
+      "root": "terraform",
+      "argv": [
+        "terraform",
+        "validate"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/terraform-validate-ci.yaml:42",
+      "has": "terraform validate",
+      "before": [
+        {
+          "root": "terraform",
+          "argv": [
+            "terraform",
+            "init",
+            "-backend=false"
+          ],
+          "declared_in": ".github/workflows/terraform-validate-ci.yaml:41"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "terraform",
+            "at": ".github/workflows/terraform-validate-ci.yaml:37"
+          }
+        ]
+      },
+      "what": "Validates the root terraform/ module configuration in CI without a backend.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "microservices-demo",
+      "root": ".",
+      "argv": [
+        "./kustomize/components/shopping-assistant/scripts/1_deploy_alloydb_infra.sh"
+      ],
+      "from_docs": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "kustomize/components/shopping-assistant/README.md:58",
+      "has": "./kustomize/components/shopping-assistant/scripts/1_deploy_alloydb_infra.sh",
+      "needs": {
+        "env": [
+          {
+            "name": "PROJECT_ID",
+            "at": "kustomize/components/shopping-assistant/scripts/1_deploy_alloydb_infra.sh:21"
+          },
+          {
+            "name": "PGPASSWORD",
+            "at": "kustomize/components/shopping-assistant/scripts/1_deploy_alloydb_infra.sh:23"
+          }
+        ],
+        "tools": [
+          {
+            "name": "gcloud",
+            "at": "kustomize/components/shopping-assistant/scripts/1_deploy_alloydb_infra.sh:41"
+          }
+        ]
+      },
+      "what": "Provisions AlloyDB cluster, instances, Secret Manager secret, Workload Identity IAM bindings, and substitutes placeholders in AlloyDB and shopping-assistant Kustomize files.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "microservices-demo",
+      "root": "kustomize/components/shopping-assistant/scripts",
+      "argv": [
+        "./2_create_populate_alloydb_tables.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "kustomize/components/shopping-assistant/scripts/2_create_populate_alloydb_tables.sh:32",
+      "has": "CREATE DATABASE ${ALLOYDB_CARTS_DATABASE_NAME}",
+      "needs": {
+        "env": [
+          {
+            "name": "PGPASSWORD",
+            "at": "kustomize/components/shopping-assistant/README.md:13"
+          }
+        ],
+        "tools": [
+          {
+            "name": "gcloud",
+            "at": "kustomize/components/shopping-assistant/scripts/2_create_populate_alloydb_tables.sh:29"
+          },
+          {
+            "name": "psql",
+            "at": "kustomize/components/shopping-assistant/scripts/2_create_populate_alloydb_tables.sh:32"
+          },
+          {
+            "name": "python3",
+            "at": "kustomize/components/shopping-assistant/scripts/2_create_populate_alloydb_tables.sh:44"
+          }
+        ]
+      },
+      "what": "Creates AlloyDB carts and products databases/tables, loads SQL from products.json, and computes Vertex AI vector embeddings.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "microservices-demo",
+      "root": ".",
+      "argv": [
+        "kubectl",
+        "delete",
+        "namespace",
+        "$NAMESPACE",
+        "--ignore-not-found"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/cleanup.yaml:66",
+      "has": "kubectl delete namespace \"$NAMESPACE\" --ignore-not-found",
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/cleanup.yaml:46"
+          },
+          {
+            "name": "PROJECT_ID",
+            "at": ".github/workflows/cleanup.yaml:47"
+          },
+          {
+            "name": "PR_CLUSTER",
+            "at": ".github/workflows/cleanup.yaml:48"
+          },
+          {
+            "name": "REGION",
+            "at": ".github/workflows/cleanup.yaml:49"
+          }
+        ],
+        "tools": [
+          {
+            "name": "gcloud",
+            "at": ".github/workflows/cleanup.yaml:51"
+          },
+          {
+            "name": "kubectl",
+            "at": ".github/workflows/cleanup.yaml:54"
+          },
+          {
+            "name": "gh",
+            "at": ".github/workflows/cleanup.yaml:62"
+          }
+        ]
+      },
+      "what": "Hourly CI job deleting GKE staging namespaces corresponding to closed or merged pull requests.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+      "root": "src/frontend",
+      "argv": [
+        "go",
+        "mod",
+        "download"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/frontend/Dockerfile:25",
+      "has": "RUN go mod download",
+      "needs": {
+        "tools": [
+          {
+            "name": "go",
+            "at": "src/frontend/Dockerfile:18"
+          }
+        ]
+      },
+      "what": "Downloads Go module dependencies for frontend.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+      "root": "src/frontend",
+      "argv": [
+        "go",
+        "build",
+        "-ldflags=-s -w",
+        "-gcflags=${SKAFFOLD_GO_GCFLAGS}",
+        "-o",
+        "/go/bin/frontend",
+        "."
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/frontend/Dockerfile:30",
+      "has": "go build -ldflags=\"-s -w\" -gcflags=\"${SKAFFOLD_GO_GCFLAGS}\" -o /go/bin/frontend .",
+      "needs": {
+        "env": [
+          {
+            "name": "SKAFFOLD_GO_GCFLAGS",
+            "at": "src/frontend/Dockerfile:30"
+          }
+        ],
+        "tools": [
+          {
+            "name": "go",
+            "at": "src/frontend/Dockerfile:18"
+          }
+        ]
+      },
+      "what": "Compiles the static Go binary for frontend.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+      "interface": "Web frontend",
+      "surface": "web",
+      "port": 8080,
+      "port_in": "kubernetes-manifests/frontend.yaml:49",
+      "root": "src/frontend",
+      "argv": [
+        "/src/server"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/frontend/Dockerfile:44",
+      "has": "ENTRYPOINT [\"/src/server\"]",
+      "needs": {
+        "services": [
+          {
+            "name": "productcatalogservice",
+            "at": "src/frontend/main.go:132"
+          },
+          {
+            "name": "currencyservice",
+            "at": "src/frontend/main.go:133"
+          },
+          {
+            "name": "cartservice",
+            "at": "src/frontend/main.go:134"
+          },
+          {
+            "name": "recommendationservice",
+            "at": "src/frontend/main.go:135"
+          },
+          {
+            "name": "checkoutservice",
+            "at": "src/frontend/main.go:136"
+          },
+          {
+            "name": "shippingservice",
+            "at": "src/frontend/main.go:137"
+          },
+          {
+            "name": "adservice",
+            "at": "src/frontend/main.go:138"
+          }
+        ],
+        "env": [
+          {
+            "name": "PRODUCT_CATALOG_SERVICE_ADDR",
+            "at": "src/frontend/main.go:132"
+          },
+          {
+            "name": "CURRENCY_SERVICE_ADDR",
+            "at": "src/frontend/main.go:133"
+          },
+          {
+            "name": "CART_SERVICE_ADDR",
+            "at": "src/frontend/main.go:134"
+          },
+          {
+            "name": "RECOMMENDATION_SERVICE_ADDR",
+            "at": "src/frontend/main.go:135"
+          },
+          {
+            "name": "CHECKOUT_SERVICE_ADDR",
+            "at": "src/frontend/main.go:136"
+          },
+          {
+            "name": "SHIPPING_SERVICE_ADDR",
+            "at": "src/frontend/main.go:137"
+          },
+          {
+            "name": "AD_SERVICE_ADDR",
+            "at": "src/frontend/main.go:138"
+          },
+          {
+            "name": "SHOPPING_ASSISTANT_SERVICE_ADDR",
+            "at": "src/frontend/main.go:139"
+          }
+        ]
+      },
+      "what": "Starts the compiled frontend HTTP storefront server inside its container.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+      "root": "src/frontend",
+      "argv": [
+        "./genproto.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/frontend/genproto.sh:23",
+      "has": "protoc --proto_path=$protodir",
+      "needs": {
+        "tools": [
+          {
+            "name": "protoc",
+            "at": "src/frontend/genproto.sh:23"
+          }
+        ]
+      },
+      "what": "Regenerates Go protobuf and gRPC client stubs for frontend from protos/demo.proto.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/GoogleCloudPlatform/microservices-demo/src/checkoutservice",
+      "root": "src/checkoutservice",
+      "argv": [
+        "go",
+        "mod",
+        "download"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/checkoutservice/Dockerfile:25",
+      "has": "RUN go mod download",
+      "needs": {
+        "tools": [
+          {
+            "name": "go",
+            "at": "src/checkoutservice/Dockerfile:18"
+          }
+        ]
+      },
+      "what": "Downloads Go module dependencies for checkoutservice.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/GoogleCloudPlatform/microservices-demo/src/checkoutservice",
+      "root": "src/checkoutservice",
+      "argv": [
+        "go",
+        "build",
+        "-ldflags=-s -w",
+        "-gcflags=${SKAFFOLD_GO_GCFLAGS}",
+        "-o",
+        "/checkoutservice",
+        "."
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/checkoutservice/Dockerfile:31",
+      "has": "go build -ldflags=\"-s -w\" -gcflags=\"${SKAFFOLD_GO_GCFLAGS}\" -o /checkoutservice .",
+      "needs": {
+        "env": [
+          {
+            "name": "SKAFFOLD_GO_GCFLAGS",
+            "at": "src/checkoutservice/Dockerfile:31"
+          }
+        ],
+        "tools": [
+          {
+            "name": "go",
+            "at": "src/checkoutservice/Dockerfile:18"
+          }
+        ]
+      },
+      "what": "Compiles the static Go binary for checkoutservice.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/GoogleCloudPlatform/microservices-demo/src/checkoutservice",
+      "interface": "Checkout service",
+      "port": 5050,
+      "port_in": "kubernetes-manifests/checkoutservice.yaml:47",
+      "root": "src/checkoutservice",
+      "argv": [
+        "/src/checkoutservice"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/checkoutservice/Dockerfile:44",
+      "has": "ENTRYPOINT [\"/src/checkoutservice\"]",
+      "needs": {
+        "services": [
+          {
+            "name": "shippingservice",
+            "at": "src/checkoutservice/main.go:111"
+          },
+          {
+            "name": "productcatalogservice",
+            "at": "src/checkoutservice/main.go:112"
+          },
+          {
+            "name": "cartservice",
+            "at": "src/checkoutservice/main.go:113"
+          },
+          {
+            "name": "currencyservice",
+            "at": "src/checkoutservice/main.go:114"
+          },
+          {
+            "name": "emailservice",
+            "at": "src/checkoutservice/main.go:115"
+          },
+          {
+            "name": "paymentservice",
+            "at": "src/checkoutservice/main.go:116"
+          }
+        ],
+        "env": [
+          {
+            "name": "SHIPPING_SERVICE_ADDR",
+            "at": "src/checkoutservice/main.go:111"
+          },
+          {
+            "name": "PRODUCT_CATALOG_SERVICE_ADDR",
+            "at": "src/checkoutservice/main.go:112"
+          },
+          {
+            "name": "CART_SERVICE_ADDR",
+            "at": "src/checkoutservice/main.go:113"
+          },
+          {
+            "name": "CURRENCY_SERVICE_ADDR",
+            "at": "src/checkoutservice/main.go:114"
+          },
+          {
+            "name": "EMAIL_SERVICE_ADDR",
+            "at": "src/checkoutservice/main.go:115"
+          },
+          {
+            "name": "PAYMENT_SERVICE_ADDR",
+            "at": "src/checkoutservice/main.go:116"
+          }
+        ]
+      },
+      "what": "Starts the compiled checkoutservice gRPC server inside its container.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/GoogleCloudPlatform/microservices-demo/src/checkoutservice",
+      "root": "src/checkoutservice",
+      "argv": [
+        "./genproto.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/checkoutservice/genproto.sh:23",
+      "has": "protoc --proto_path=$protodir",
+      "needs": {
+        "tools": [
+          {
+            "name": "protoc",
+            "at": "src/checkoutservice/genproto.sh:23"
+          }
+        ]
+      },
+      "what": "Regenerates Go protobuf and gRPC stubs for checkoutservice from protos/demo.proto.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/GoogleCloudPlatform/microservices-demo/src/productcatalogservice",
+      "root": "src/productcatalogservice",
+      "argv": [
+        "go",
+        "mod",
+        "download"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/productcatalogservice/Dockerfile:25",
+      "has": "RUN go mod download",
+      "needs": {
+        "tools": [
+          {
+            "name": "go",
+            "at": "src/productcatalogservice/Dockerfile:18"
+          }
+        ]
+      },
+      "what": "Downloads Go module dependencies for productcatalogservice.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/GoogleCloudPlatform/microservices-demo/src/productcatalogservice",
+      "root": "src/productcatalogservice",
+      "argv": [
+        "go",
+        "build",
+        "-ldflags=-s -w",
+        "-gcflags=${SKAFFOLD_GO_GCFLAGS}",
+        "-o",
+        "/productcatalogservice",
+        "."
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/productcatalogservice/Dockerfile:30",
+      "has": "go build -ldflags=\"-s -w\" -gcflags=\"${SKAFFOLD_GO_GCFLAGS}\" -o /productcatalogservice .",
+      "needs": {
+        "env": [
+          {
+            "name": "SKAFFOLD_GO_GCFLAGS",
+            "at": "src/productcatalogservice/Dockerfile:30"
+          }
+        ],
+        "tools": [
+          {
+            "name": "go",
+            "at": "src/productcatalogservice/Dockerfile:18"
+          }
+        ]
+      },
+      "what": "Compiles the static Go binary for productcatalogservice.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/GoogleCloudPlatform/microservices-demo/src/productcatalogservice",
+      "interface": "Product catalog service",
+      "port": 3550,
+      "port_in": "kubernetes-manifests/productcatalogservice.yaml:48",
+      "root": "src/productcatalogservice",
+      "argv": [
+        "/src/server"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/productcatalogservice/Dockerfile:44",
+      "has": "ENTRYPOINT [\"/src/server\"]",
+      "needs": {
+        "files": [
+          {
+            "name": "src/productcatalogservice/products.json",
+            "at": "src/productcatalogservice/catalog_loader.go:47"
+          }
+        ]
+      },
+      "what": "Starts the compiled productcatalogservice gRPC server inside its container.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/GoogleCloudPlatform/microservices-demo/src/productcatalogservice",
+      "root": "src/productcatalogservice",
+      "argv": [
+        "./genproto.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/productcatalogservice/genproto.sh:23",
+      "has": "protoc --proto_path=$protodir",
+      "needs": {
+        "tools": [
+          {
+            "name": "protoc",
+            "at": "src/productcatalogservice/genproto.sh:23"
+          }
+        ]
+      },
+      "what": "Regenerates Go protobuf and gRPC stubs for productcatalogservice from protos/demo.proto.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/GoogleCloudPlatform/microservices-demo/src/shippingservice",
+      "root": "src/shippingservice",
+      "argv": [
+        "go",
+        "mod",
+        "download"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/shippingservice/Dockerfile:25",
+      "has": "RUN go mod download",
+      "needs": {
+        "tools": [
+          {
+            "name": "go",
+            "at": "src/shippingservice/Dockerfile:18"
+          }
+        ]
+      },
+      "what": "Downloads Go module dependencies for shippingservice.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/GoogleCloudPlatform/microservices-demo/src/shippingservice",
+      "root": "src/shippingservice",
+      "argv": [
+        "go",
+        "build",
+        "-ldflags=-s -w",
+        "-gcflags=${SKAFFOLD_GO_GCFLAGS}",
+        "-o",
+        "/go/bin/shippingservice",
+        "."
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/shippingservice/Dockerfile:30",
+      "has": "go build -ldflags=\"-s -w\" -gcflags=\"${SKAFFOLD_GO_GCFLAGS}\" -o /go/bin/shippingservice .",
+      "needs": {
+        "env": [
+          {
+            "name": "SKAFFOLD_GO_GCFLAGS",
+            "at": "src/shippingservice/Dockerfile:30"
+          }
+        ],
+        "tools": [
+          {
+            "name": "go",
+            "at": "src/shippingservice/Dockerfile:18"
+          }
+        ]
+      },
+      "what": "Compiles the static Go binary for shippingservice.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/GoogleCloudPlatform/microservices-demo/src/shippingservice",
+      "interface": "Shipping service",
+      "port": 50051,
+      "port_in": "kubernetes-manifests/shippingservice.yaml:47",
+      "root": "src/shippingservice",
+      "argv": [
+        "/src/shippingservice"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/shippingservice/Dockerfile:44",
+      "has": "ENTRYPOINT [\"/src/shippingservice\"]",
+      "what": "Starts the compiled shippingservice gRPC server inside its container.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/GoogleCloudPlatform/microservices-demo/src/shippingservice",
+      "root": "src/shippingservice",
+      "argv": [
+        "./genproto.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/shippingservice/genproto.sh:23",
+      "has": "protoc --proto_path=$protodir",
+      "needs": {
+        "tools": [
+          {
+            "name": "protoc",
+            "at": "src/shippingservice/genproto.sh:23"
+          }
+        ]
+      },
+      "what": "Regenerates Go protobuf and gRPC stubs for shippingservice from protos/demo.proto.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "cartservice",
+      "root": "src/cartservice/src",
+      "argv": [
+        "dotnet",
+        "restore",
+        "cartservice.csproj"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/cartservice/src/Dockerfile:25",
+      "has": "RUN dotnet restore cartservice.csproj",
+      "also_in": [
+        "src/cartservice/src/Dockerfile.debug:18"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "dotnet",
+            "at": "src/cartservice/src/Dockerfile:21"
+          }
+        ]
+      },
+      "what": "Restores NuGet dependencies for cartservice.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "cartservice",
+      "root": "src/cartservice/src",
+      "argv": [
+        "dotnet",
+        "publish",
+        "cartservice.csproj",
+        "-p:PublishSingleFile=true",
+        "--self-contained",
+        "true",
+        "-p:PublishTrimmed=true",
+        "-p:TrimMode=full",
+        "-c",
+        "release",
+        "-o",
+        "/cartservice"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/cartservice/src/Dockerfile:28",
+      "has": "RUN dotnet publish cartservice.csproj",
+      "needs": {
+        "tools": [
+          {
+            "name": "dotnet",
+            "at": "src/cartservice/src/Dockerfile:21"
+          }
+        ]
+      },
+      "what": "Publishes the self-contained trimmed .NET 11 single-file binary for cartservice.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "cartservice",
+      "interface": "Cart service",
+      "port": 7070,
+      "port_in": "kubernetes-manifests/cartservice.yaml:48",
+      "root": "src/cartservice/src",
+      "argv": [
+        "/app/cartservice"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/cartservice/src/Dockerfile:46",
+      "has": "ENTRYPOINT [\"/app/cartservice\"]",
+      "needs": {
+        "env": [
+          {
+            "name": "ASPNETCORE_HTTP_PORTS",
+            "at": "src/cartservice/src/Dockerfile:44"
+          }
+        ]
+      },
+      "what": "Starts the published cartservice ASP.NET Core gRPC binary inside its container (falls back to in-memory cache if REDIS_ADDR, SPANNER_*, and ALLOYDB_PRIMARY_IP are unset).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "cartservice",
+      "interface": "Cart service",
+      "port": 7070,
+      "port_in": "src/cartservice/src/Dockerfile.debug:31",
+      "root": "src/cartservice/src",
+      "argv": [
+        "dotnet",
+        "cartservice.dll"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/cartservice/src/Dockerfile.debug:33",
+      "has": "ENTRYPOINT [\"dotnet\", \"cartservice.dll\"]",
+      "needs": {
+        "tools": [
+          {
+            "name": "dotnet",
+            "at": "src/cartservice/src/Dockerfile.debug:15"
+          }
+        ],
+        "env": [
+          {
+            "name": "ASPNETCORE_HTTP_PORTS",
+            "at": "src/cartservice/src/Dockerfile.debug:31"
+          }
+        ]
+      },
+      "what": "Starts the Debug-configuration cartservice DLL in the debug container image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "adservice:hipstershop",
+      "root": "src/adservice",
+      "argv": [
+        "./gradlew",
+        "downloadRepos"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/adservice/Dockerfile:25",
+      "has": "RUN ./gradlew downloadRepos",
+      "needs": {
+        "tools": [
+          {
+            "name": "java",
+            "at": "src/adservice/Dockerfile:18"
+          }
+        ]
+      },
+      "what": "Pre-downloads Gradle compile/runtime dependencies for adservice.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "adservice:hipstershop",
+      "root": "src/adservice",
+      "argv": [
+        "./gradlew",
+        "installDist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/adservice/Dockerfile:29",
+      "has": "RUN ./gradlew installDist",
+      "also_in": [
+        "src/adservice/README.md:10"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "java",
+            "at": "src/adservice/Dockerfile:18"
+          }
+        ]
+      },
+      "what": "Generates protobuf Java classes, compiles adservice, and installs AdService and AdServiceClient start scripts under build/install/hipstershop/.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "adservice:hipstershop",
+      "interface": "Ad service",
+      "port": 9555,
+      "port_in": "kubernetes-manifests/adservice.yaml:48",
+      "root": "src/adservice",
+      "argv": [
+        "/app/bin/AdService"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/adservice/Dockerfile:44",
+      "has": "ENTRYPOINT [\"/app/bin/AdService\"]",
+      "needs": {
+        "tools": [
+          {
+            "name": "java",
+            "at": "src/adservice/Dockerfile:31"
+          }
+        ]
+      },
+      "what": "Starts the AdService Java gRPC server from the Gradle-installed distribution.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "grpc-currency-service",
+      "root": "src/currencyservice",
+      "argv": [
+        "npm",
+        "install",
+        "--only=production"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/currencyservice/Dockerfile:28",
+      "has": "RUN npm install --only=production",
+      "needs": {
+        "tools": [
+          {
+            "name": "npm",
+            "at": "src/currencyservice/Dockerfile:15"
+          },
+          {
+            "name": "python3",
+            "at": "src/currencyservice/Dockerfile:20"
+          },
+          {
+            "name": "make",
+            "at": "src/currencyservice/Dockerfile:21"
+          },
+          {
+            "name": "g++",
+            "at": "src/currencyservice/Dockerfile:22"
+          }
+        ]
+      },
+      "what": "Installs production npm dependencies (including native @google-cloud/profiler bindings) for currencyservice.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "grpc-currency-service",
+      "interface": "Currency service",
+      "port": 7000,
+      "port_in": "kubernetes-manifests/currencyservice.yaml:49",
+      "root": "src/currencyservice",
+      "argv": [
+        "node",
+        "server.js"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/currencyservice/Dockerfile:45",
+      "has": "ENTRYPOINT [ \"node\", \"server.js\" ]",
+      "needs": {
+        "tools": [
+          {
+            "name": "node",
+            "at": "src/currencyservice/Dockerfile:32"
+          }
+        ],
+        "env": [
+          {
+            "name": "PORT",
+            "at": "src/currencyservice/server.js:83"
+          }
+        ]
+      },
+      "what": "Starts the currencyservice Node.js gRPC server on PORT.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "paymentservice",
+      "root": "src/paymentservice",
+      "argv": [
+        "npm",
+        "install",
+        "--only=production"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/paymentservice/Dockerfile:28",
+      "has": "RUN npm install --only=production",
+      "needs": {
+        "tools": [
+          {
+            "name": "npm",
+            "at": "src/paymentservice/Dockerfile:15"
+          },
+          {
+            "name": "python3",
+            "at": "src/paymentservice/Dockerfile:20"
+          },
+          {
+            "name": "make",
+            "at": "src/paymentservice/Dockerfile:21"
+          },
+          {
+            "name": "g++",
+            "at": "src/paymentservice/Dockerfile:22"
+          }
+        ]
+      },
+      "what": "Installs production npm dependencies (including native @google-cloud/profiler bindings) for paymentservice.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "paymentservice",
+      "interface": "Payment service",
+      "port": 50051,
+      "port_in": "kubernetes-manifests/paymentservice.yaml:48",
+      "root": "src/paymentservice",
+      "argv": [
+        "node",
+        "index.js"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/paymentservice/Dockerfile:45",
+      "has": "ENTRYPOINT [ \"node\", \"index.js\" ]",
+      "needs": {
+        "tools": [
+          {
+            "name": "node",
+            "at": "src/paymentservice/Dockerfile:32"
+          }
+        ],
+        "env": [
+          {
+            "name": "PORT",
+            "at": "src/paymentservice/index.js:70"
+          }
+        ]
+      },
+      "what": "Starts the paymentservice Node.js gRPC server on PORT.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "emailservice",
+      "root": "src/emailservice",
+      "argv": [
+        "pip",
+        "install",
+        "-r",
+        "requirements.txt"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/emailservice/Dockerfile:28",
+      "has": "RUN pip install -r requirements.txt",
+      "needs": {
+        "tools": [
+          {
+            "name": "pip",
+            "at": "src/emailservice/Dockerfile:28"
+          },
+          {
+            "name": "g++",
+            "at": "src/emailservice/Dockerfile:23"
+          }
+        ]
+      },
+      "what": "Installs locked Python dependencies for emailservice.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "emailservice",
+      "interface": "Email service",
+      "port": 8080,
+      "port_in": "kubernetes-manifests/emailservice.yaml:48",
+      "root": "src/emailservice",
+      "argv": [
+        "python",
+        "email_server.py"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/emailservice/Dockerfile:51",
+      "has": "ENTRYPOINT [ \"python\", \"email_server.py\" ]",
+      "needs": {
+        "tools": [
+          {
+            "name": "python",
+            "at": "src/emailservice/Dockerfile:15"
+          }
+        ]
+      },
+      "what": "Starts the emailservice Python gRPC server in dummy logging mode on PORT (default 8080).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "emailservice",
+      "root": "src/emailservice",
+      "argv": [
+        "./genproto.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/emailservice/genproto.sh:19",
+      "has": "python -m grpc_tools.protoc",
+      "needs": {
+        "tools": [
+          {
+            "name": "python",
+            "at": "src/emailservice/genproto.sh:19"
+          }
+        ]
+      },
+      "what": "Regenerates Python protobuf/gRPC stubs for emailservice from protos/demo.proto.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "recommendationservice",
+      "root": "src/recommendationservice",
+      "argv": [
+        "pip",
+        "install",
+        "-r",
+        "requirements.txt"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/recommendationservice/Dockerfile:28",
+      "has": "RUN pip install -r requirements.txt",
+      "needs": {
+        "tools": [
+          {
+            "name": "pip",
+            "at": "src/recommendationservice/Dockerfile:28"
+          },
+          {
+            "name": "g++",
+            "at": "src/recommendationservice/Dockerfile:23"
+          }
+        ]
+      },
+      "what": "Installs locked Python dependencies for recommendationservice.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "recommendationservice",
+      "interface": "Recommendation service",
+      "port": 8080,
+      "port_in": "kubernetes-manifests/recommendationservice.yaml:48",
+      "root": "src/recommendationservice",
+      "argv": [
+        "python",
+        "recommendation_server.py"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/recommendationservice/Dockerfile:52",
+      "has": "ENTRYPOINT [\"python\", \"recommendation_server.py\"]",
+      "needs": {
+        "services": [
+          {
+            "name": "productcatalogservice",
+            "at": "src/recommendationservice/recommendation_server.py:131"
+          }
+        ],
+        "env": [
+          {
+            "name": "PRODUCT_CATALOG_SERVICE_ADDR",
+            "at": "src/recommendationservice/recommendation_server.py:131"
+          }
+        ],
+        "tools": [
+          {
+            "name": "python",
+            "at": "src/recommendationservice/Dockerfile:15"
+          }
+        ]
+      },
+      "what": "Starts the recommendationservice Python gRPC server on PORT (default 8080).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "recommendationservice",
+      "root": "src/recommendationservice",
+      "argv": [
+        "./genproto.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/recommendationservice/genproto.sh:24",
+      "has": "python -m grpc_tools.protoc",
+      "needs": {
+        "tools": [
+          {
+            "name": "python",
+            "at": "src/recommendationservice/genproto.sh:24"
+          }
+        ]
+      },
+      "what": "Regenerates Python protobuf/gRPC stubs for recommendationservice from protos/demo.proto.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "loadgenerator",
+      "root": "src/loadgenerator",
+      "argv": [
+        "pip",
+        "install",
+        "--prefix=/install",
+        "-r",
+        "requirements.txt"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/loadgenerator/Dockerfile:28",
+      "has": "RUN pip install --prefix=\"/install\" -r requirements.txt",
+      "needs": {
+        "tools": [
+          {
+            "name": "pip",
+            "at": "src/loadgenerator/Dockerfile:28"
+          },
+          {
+            "name": "g++",
+            "at": "src/loadgenerator/Dockerfile:23"
+          }
+        ]
+      },
+      "what": "Installs locked Locust and Faker Python dependencies for loadgenerator.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "loadgenerator",
+      "interface": "Load generator",
+      "root": "src/loadgenerator",
+      "argv": [
+        "locust",
+        "--host=http://${FRONTEND_ADDR}",
+        "--headless",
+        "-u",
+        "${USERS:-10}",
+        "-r",
+        "${RATE:-1}"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/loadgenerator/Dockerfile:49",
+      "has": "ENTRYPOINT locust --host=\"http://${FRONTEND_ADDR}\" --headless -u \"${USERS:-10}\" -r \"${RATE:-1}\" 2>&1",
+      "needs": {
+        "services": [
+          {
+            "name": "frontend",
+            "at": "kubernetes-manifests/loadgenerator.yaml:90"
+          }
+        ],
+        "env": [
+          {
+            "name": "FRONTEND_ADDR",
+            "at": "src/loadgenerator/Dockerfile:49"
+          },
+          {
+            "name": "USERS",
+            "at": "src/loadgenerator/Dockerfile:49"
+          },
+          {
+            "name": "RATE",
+            "at": "src/loadgenerator/Dockerfile:49"
+          }
+        ],
+        "tools": [
+          {
+            "name": "locust",
+            "at": "src/loadgenerator/Dockerfile:49"
+          }
+        ]
+      },
+      "what": "Runs Locust headlessly generating continuous synthetic shopper traffic against FRONTEND_ADDR.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "shoppingassistantservice",
+      "root": "src/shoppingassistantservice",
+      "argv": [
+        "pip",
+        "install",
+        "-r",
+        "requirements.txt"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/shoppingassistantservice/Dockerfile:25",
+      "has": "RUN pip install -r requirements.txt",
+      "needs": {
+        "tools": [
+          {
+            "name": "pip",
+            "at": "src/shoppingassistantservice/Dockerfile:25"
+          },
+          {
+            "name": "g++",
+            "at": "src/shoppingassistantservice/Dockerfile:20"
+          }
+        ]
+      },
+      "what": "Installs Flask, LangChain, Gemini, AlloyDB, and Secret Manager Python dependencies for shoppingassistantservice.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "shoppingassistantservice",
+      "interface": "Shopping assistant service",
+      "port": 8080,
+      "port_in": "kustomize/components/shopping-assistant/shoppingassistantservice.yaml:49",
+      "root": "src/shoppingassistantservice",
+      "argv": [
+        "python",
+        "shoppingassistantservice.py"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/shoppingassistantservice/Dockerfile:44",
+      "has": "ENTRYPOINT [\"python\", \"shoppingassistantservice.py\"]",
+      "needs": {
+        "env": [
+          {
+            "name": "PROJECT_ID",
+            "at": "src/shoppingassistantservice/shoppingassistantservice.py:27"
+          },
+          {
+            "name": "REGION",
+            "at": "src/shoppingassistantservice/shoppingassistantservice.py:28"
+          },
+          {
+            "name": "ALLOYDB_DATABASE_NAME",
+            "at": "src/shoppingassistantservice/shoppingassistantservice.py:29"
+          },
+          {
+            "name": "ALLOYDB_TABLE_NAME",
+            "at": "src/shoppingassistantservice/shoppingassistantservice.py:30"
+          },
+          {
+            "name": "ALLOYDB_CLUSTER_NAME",
+            "at": "src/shoppingassistantservice/shoppingassistantservice.py:31"
+          },
+          {
+            "name": "ALLOYDB_INSTANCE_NAME",
+            "at": "src/shoppingassistantservice/shoppingassistantservice.py:32"
+          },
+          {
+            "name": "ALLOYDB_SECRET_NAME",
+            "at": "src/shoppingassistantservice/shoppingassistantservice.py:33"
+          },
+          {
+            "name": "GOOGLE_API_KEY",
+            "at": "kustomize/components/shopping-assistant/shoppingassistantservice.yaml:51"
+          }
+        ],
+        "tools": [
+          {
+            "name": "python",
+            "at": "src/shoppingassistantservice/Dockerfile:15"
+          }
+        ]
+      },
+      "what": "Starts the optional Flask + LangChain RAG shopping assistant HTTP server on port 8080.",
+      "in_daodan": "not measured"
+    }
+  ],
+  "environment": [
+    {
+      "name": "PORT",
+      "secret": false,
+      "required": true,
+      "units": [
+        "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+        "github.com/GoogleCloudPlatform/microservices-demo/src/checkoutservice",
+        "github.com/GoogleCloudPlatform/microservices-demo/src/productcatalogservice",
+        "github.com/GoogleCloudPlatform/microservices-demo/src/shippingservice",
+        "grpc-currency-service",
+        "paymentservice",
+        "emailservice",
+        "recommendationservice",
+        "adservice:hipstershop",
+        "shoppingassistantservice"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "src/frontend/main.go:128",
+        "src/checkoutservice/main.go:106",
+        "src/productcatalogservice/server.go:115",
+        "src/shippingservice/main.go:73",
+        "src/currencyservice/server.js:83",
+        "src/paymentservice/index.js:70",
+        "src/emailservice/email_server.py:129",
+        "src/recommendationservice/recommendation_server.py:130",
+        "src/adservice/src/main/java/hipstershop/AdService.java:52"
+      ],
+      "default_in": [
+        "src/frontend/main.go:39",
+        "src/checkoutservice/main.go:46",
+        "src/productcatalogservice/server.go:49",
+        "src/shippingservice/main.go:37",
+        "src/emailservice/email_server.py:129",
+        "src/recommendationservice/recommendation_server.py:130",
+        "src/adservice/src/main/java/hipstershop/AdService.java:52"
+      ],
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "kubernetes-manifests/currencyservice.yaml:51",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "kubernetes-manifests/paymentservice.yaml:50",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "kubernetes-manifests/frontend.yaml:67",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "src/shoppingassistantservice/Dockerfile:41",
+          "how": "literal"
+        }
+      ],
+      "what": "TCP listening port for HTTP/gRPC services (required without fallback in currencyservice and paymentservice; defaulted in Go, Python, and Java services)."
+    },
+    {
+      "name": "ASPNETCORE_HTTP_PORTS",
+      "secret": false,
+      "required": false,
+      "units": [
+        "cartservice"
+      ],
+      "used_for": [
+        "starts",
+        "debug"
+      ],
+      "read_in": null,
+      "default_in": "src/cartservice/src/Dockerfile:44",
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "src/cartservice/src/Dockerfile:44",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "src/cartservice/src/Dockerfile.debug:31",
+          "how": "literal"
+        }
+      ],
+      "what": "ASP.NET Core Kestrel HTTP/2 listening port for cartservice (7070)."
+    },
+    {
+      "name": "LISTEN_ADDR",
+      "secret": false,
+      "required": false,
+      "units": [
+        "github.com/GoogleCloudPlatform/microservices-demo/src/frontend"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "src/frontend/main.go:131"
+      ],
+      "default_in": null,
+      "set_in": [],
+      "what": "Optional bind interface address for frontend HTTP server (defaults to empty string, binding all interfaces)."
+    },
+    {
+      "name": "BASE_URL",
+      "secret": false,
+      "required": false,
+      "units": [
+        "github.com/GoogleCloudPlatform/microservices-demo/src/frontend"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "src/frontend/main.go:111"
+      ],
+      "default_in": "src/frontend/main.go:58",
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "kustomize/components/custom-base-url/kustomization.yaml:25",
+          "how": "literal"
+        }
+      ],
+      "what": "Optional URL path prefix (for example /online-boutique) prepended to all frontend routes and static asset links.",
+      "feature": "custom base URL overlay"
+    },
+    {
+      "name": "PRODUCT_CATALOG_SERVICE_ADDR",
+      "secret": false,
+      "required": true,
+      "units": [
+        "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+        "github.com/GoogleCloudPlatform/microservices-demo/src/checkoutservice",
+        "recommendationservice"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "src/frontend/main.go:132",
+        "src/checkoutservice/main.go:112",
+        "src/recommendationservice/recommendation_server.py:131"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "kubernetes-manifests/frontend.yaml:69",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "kubernetes-manifests/checkoutservice.yaml:57",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "kubernetes-manifests/recommendationservice.yaml:60",
+          "how": "literal"
+        }
+      ],
+      "what": "gRPC host:port address of productcatalogservice."
+    },
+    {
+      "name": "CURRENCY_SERVICE_ADDR",
+      "secret": false,
+      "required": true,
+      "units": [
+        "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+        "github.com/GoogleCloudPlatform/microservices-demo/src/checkoutservice"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "src/frontend/main.go:133",
+        "src/checkoutservice/main.go:114"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "kubernetes-manifests/frontend.yaml:71",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "kubernetes-manifests/checkoutservice.yaml:65",
+          "how": "literal"
+        }
+      ],
+      "what": "gRPC host:port address of currencyservice."
+    },
+    {
+      "name": "CART_SERVICE_ADDR",
+      "secret": false,
+      "required": true,
+      "units": [
+        "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+        "github.com/GoogleCloudPlatform/microservices-demo/src/checkoutservice"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "src/frontend/main.go:134",
+        "src/checkoutservice/main.go:113"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "kubernetes-manifests/frontend.yaml:73",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "kubernetes-manifests/checkoutservice.yaml:67",
+          "how": "literal"
+        }
+      ],
+      "what": "gRPC host:port address of cartservice."
+    },
+    {
+      "name": "RECOMMENDATION_SERVICE_ADDR",
+      "secret": false,
+      "required": true,
+      "units": [
+        "github.com/GoogleCloudPlatform/microservices-demo/src/frontend"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "src/frontend/main.go:135"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "kubernetes-manifests/frontend.yaml:75",
+          "how": "literal"
+        }
+      ],
+      "what": "gRPC host:port address of recommendationservice."
+    },
+    {
+      "name": "CHECKOUT_SERVICE_ADDR",
+      "secret": false,
+      "required": true,
+      "units": [
+        "github.com/GoogleCloudPlatform/microservices-demo/src/frontend"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "src/frontend/main.go:136"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "kubernetes-manifests/frontend.yaml:79",
+          "how": "literal"
+        }
+      ],
+      "what": "gRPC host:port address of checkoutservice."
+    },
+    {
+      "name": "SHIPPING_SERVICE_ADDR",
+      "secret": false,
+      "required": true,
+      "units": [
+        "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+        "github.com/GoogleCloudPlatform/microservices-demo/src/checkoutservice"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "src/frontend/main.go:137",
+        "src/checkoutservice/main.go:111"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "kubernetes-manifests/frontend.yaml:77",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "kubernetes-manifests/checkoutservice.yaml:59",
+          "how": "literal"
+        }
+      ],
+      "what": "gRPC host:port address of shippingservice."
+    },
+    {
+      "name": "AD_SERVICE_ADDR",
+      "secret": false,
+      "required": true,
+      "units": [
+        "github.com/GoogleCloudPlatform/microservices-demo/src/frontend"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "src/frontend/main.go:138"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "kubernetes-manifests/frontend.yaml:81",
+          "how": "literal"
+        }
+      ],
+      "what": "gRPC host:port address of adservice."
+    },
+    {
+      "name": "SHOPPING_ASSISTANT_SERVICE_ADDR",
+      "secret": false,
+      "required": true,
+      "units": [
+        "github.com/GoogleCloudPlatform/microservices-demo/src/frontend"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "src/frontend/main.go:139"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "kubernetes-manifests/frontend.yaml:83",
+          "how": "literal"
+        }
+      ],
+      "what": "HTTP host:port address of shoppingassistantservice (validated by mustMapEnv at frontend startup even when ENABLE_ASSISTANT is false)."
+    },
+    {
+      "name": "PAYMENT_SERVICE_ADDR",
+      "secret": false,
+      "required": true,
+      "units": [
+        "github.com/GoogleCloudPlatform/microservices-demo/src/checkoutservice"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "src/checkoutservice/main.go:116"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "kubernetes-manifests/checkoutservice.yaml:61",
+          "how": "literal"
+        }
+      ],
+      "what": "gRPC host:port address of paymentservice."
+    },
+    {
+      "name": "EMAIL_SERVICE_ADDR",
+      "secret": false,
+      "required": true,
+      "units": [
+        "github.com/GoogleCloudPlatform/microservices-demo/src/checkoutservice"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "src/checkoutservice/main.go:115"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "kubernetes-manifests/checkoutservice.yaml:63",
+          "how": "literal"
+        }
+      ],
+      "what": "gRPC host:port address of emailservice."
+    },
+    {
+      "name": "FRONTEND_ADDR",
+      "secret": false,
+      "required": true,
+      "units": [
+        "loadgenerator"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "src/loadgenerator/Dockerfile:49"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "kubernetes-manifests/loadgenerator.yaml:89",
+          "how": "literal"
+        }
+      ],
+      "what": "Target frontend host:port polled by loadgenerator init container and targeted by Locust."
+    },
+    {
+      "name": "USERS",
+      "secret": false,
+      "required": false,
+      "units": [
+        "loadgenerator"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "src/loadgenerator/Dockerfile:49"
+      ],
+      "default_in": "src/loadgenerator/Dockerfile:49",
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "kubernetes-manifests/loadgenerator.yaml:91",
+          "how": "literal"
+        }
+      ],
+      "what": "Number of concurrent simulated Locust shoppers (defaults to 10)."
+    },
+    {
+      "name": "RATE",
+      "secret": false,
+      "required": false,
+      "units": [
+        "loadgenerator"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "src/loadgenerator/Dockerfile:49"
+      ],
+      "default_in": "src/loadgenerator/Dockerfile:49",
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "kubernetes-manifests/loadgenerator.yaml:93",
+          "how": "literal"
+        }
+      ],
+      "what": "Locust user spawn rate per second (defaults to 1)."
+    },
+    {
+      "name": "REDIS_ADDR",
+      "secret": false,
+      "required": false,
+      "units": [
+        "cartservice"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "src/cartservice/src/Startup.cs:29"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "kubernetes-manifests/cartservice.yaml:50",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "kustomize/components/memorystore/kustomization.yaml:30",
+          "how": "literal"
+        }
+      ],
+      "what": "Redis host:port address for cartservice (in-cluster redis-cart:6379 or Cloud Memorystore; falls back to in-memory cache if unset along with Spanner/AlloyDB)."
+    },
+    {
+      "name": "SPANNER_CONNECTION_STRING",
+      "secret": false,
+      "required": false,
+      "units": [
+        "cartservice"
+      ],
+      "used_for": [
+        "starts",
+        "checks"
+      ],
+      "read_in": [
+        "src/cartservice/src/Startup.cs:31",
+        "src/cartservice/src/cartstore/SpannerCartStore.cs:35"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "kustomize/components/spanner/kustomization.yaml:32",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/helm-chart-ci.yaml:63",
+          "how": "literal"
+        }
+      ],
+      "what": "Full Cloud Spanner database path projects/<project>/instances/<instance>/databases/<database> for cartservice.",
+      "feature": "Spanner cart backend"
+    },
+    {
+      "name": "SPANNER_PROJECT",
+      "secret": false,
+      "required": false,
+      "units": [
+        "cartservice"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "src/cartservice/src/Startup.cs:30",
+        "src/cartservice/src/cartstore/SpannerCartStore.cs:32"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "kustomize/components/spanner/README.md:100",
+          "how": "variable"
+        }
+      ],
+      "what": "GCP project ID used to build a Cloud Spanner connection string when SPANNER_CONNECTION_STRING is unset.",
+      "feature": "Spanner cart backend"
+    },
+    {
+      "name": "SPANNER_INSTANCE",
+      "secret": false,
+      "required": false,
+      "units": [
+        "cartservice"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "src/cartservice/src/cartstore/SpannerCartStore.cs:33"
+      ],
+      "default_in": "src/cartservice/src/cartstore/SpannerCartStore.cs:26",
+      "set_in": [],
+      "what": "Cloud Spanner instance ID (defaults to onlineboutique).",
+      "feature": "Spanner cart backend"
+    },
+    {
+      "name": "SPANNER_DATABASE",
+      "secret": false,
+      "required": false,
+      "units": [
+        "cartservice"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "src/cartservice/src/cartstore/SpannerCartStore.cs:34"
+      ],
+      "default_in": "src/cartservice/src/cartstore/SpannerCartStore.cs:27",
+      "set_in": [],
+      "what": "Cloud Spanner database name (defaults to carts).",
+      "feature": "Spanner cart backend"
+    },
+    {
+      "name": "ALLOYDB_PRIMARY_IP",
+      "secret": false,
+      "required": false,
+      "units": [
+        "cartservice"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "src/cartservice/src/Startup.cs:32",
+        "src/cartservice/src/cartstore/AlloyDBCartStore.cs:48"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "kustomize/components/alloydb/kustomization.yaml:34",
+          "how": "literal"
+        }
+      ],
+      "what": "AlloyDB primary instance private IP address for cartservice Npgsql connections.",
+      "feature": "AlloyDB cart backend"
+    },
+    {
+      "name": "ALLOYDB_CLUSTER_NAME",
+      "secret": false,
+      "required": true,
+      "units": [
+        "github.com/GoogleCloudPlatform/microservices-demo/src/productcatalogservice",
+        "shoppingassistantservice"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "src/productcatalogservice/catalog_loader.go:37",
+        "src/productcatalogservice/catalog_loader.go:90",
+        "src/shoppingassistantservice/shoppingassistantservice.py:31"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "kustomize/components/alloydb/kustomization.yaml:64",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "kustomize/components/shopping-assistant/shoppingassistantservice.yaml:53",
+          "how": "literal"
+        }
+      ],
+      "what": "AlloyDB cluster name (optional trigger for AlloyDB mode in productcatalogservice; required at import time by shoppingassistantservice)."
+    },
+    {
+      "name": "ALLOYDB_INSTANCE_NAME",
+      "secret": false,
+      "required": true,
+      "units": [
+        "github.com/GoogleCloudPlatform/microservices-demo/src/productcatalogservice",
+        "shoppingassistantservice"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "src/productcatalogservice/catalog_loader.go:91",
+        "src/shoppingassistantservice/shoppingassistantservice.py:32"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "kustomize/components/alloydb/kustomization.yaml:66",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "kustomize/components/shopping-assistant/shoppingassistantservice.yaml:55",
+          "how": "literal"
+        }
+      ],
+      "what": "AlloyDB instance name (required by shoppingassistantservice and by productcatalogservice in AlloyDB mode)."
+    },
+    {
+      "name": "ALLOYDB_DATABASE_NAME",
+      "secret": false,
+      "required": true,
+      "units": [
+        "cartservice",
+        "github.com/GoogleCloudPlatform/microservices-demo/src/productcatalogservice",
+        "shoppingassistantservice"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "src/cartservice/src/cartstore/AlloyDBCartStore.cs:45",
+        "src/productcatalogservice/catalog_loader.go:92",
+        "src/shoppingassistantservice/shoppingassistantservice.py:29"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "kustomize/components/alloydb/kustomization.yaml:36",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "kustomize/components/shopping-assistant/shoppingassistantservice.yaml:57",
+          "how": "literal"
+        }
+      ],
+      "what": "AlloyDB database name (carts for cartservice; products for productcatalogservice and shoppingassistantservice)."
+    },
+    {
+      "name": "ALLOYDB_TABLE_NAME",
+      "secret": false,
+      "required": true,
+      "units": [
+        "cartservice",
+        "github.com/GoogleCloudPlatform/microservices-demo/src/productcatalogservice",
+        "shoppingassistantservice"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "src/cartservice/src/cartstore/AlloyDBCartStore.cs:58",
+        "src/productcatalogservice/catalog_loader.go:93",
+        "src/shoppingassistantservice/shoppingassistantservice.py:30"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "kustomize/components/alloydb/kustomization.yaml:38",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "kustomize/components/shopping-assistant/shoppingassistantservice.yaml:59",
+          "how": "literal"
+        }
+      ],
+      "what": "AlloyDB SQL table name (cart_items for cartservice; catalog_items for productcatalogservice and shoppingassistantservice)."
+    },
+    {
+      "name": "ALLOYDB_SECRET_NAME",
+      "secret": false,
+      "required": true,
+      "units": [
+        "cartservice",
+        "github.com/GoogleCloudPlatform/microservices-demo/src/productcatalogservice",
+        "shoppingassistantservice"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "src/cartservice/src/cartstore/AlloyDBCartStore.cs:35",
+        "src/productcatalogservice/catalog_loader.go:94",
+        "src/shoppingassistantservice/shoppingassistantservice.py:33"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "kustomize/components/alloydb/kustomization.yaml:40",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "kustomize/components/shopping-assistant/shoppingassistantservice.yaml:61",
+          "how": "literal"
+        }
+      ],
+      "what": "Name of the Google Cloud Secret Manager secret holding the AlloyDB postgres password."
+    },
+    {
+      "name": "PROJECT_ID",
+      "secret": false,
+      "required": true,
+      "units": [
+        "microservices-demo",
+        "cartservice",
+        "github.com/GoogleCloudPlatform/microservices-demo/src/productcatalogservice",
+        "shoppingassistantservice",
+        ".github/terraform"
+      ],
+      "used_for": [
+        "starts",
+        "release",
+        "maintains"
+      ],
+      "read_in": [
+        "src/cartservice/src/cartstore/AlloyDBCartStore.cs:34",
+        "src/productcatalogservice/catalog_loader.go:88",
+        "src/shoppingassistantservice/shoppingassistantservice.py:27",
+        "docs/releasing/make-release.sh:33",
+        "kustomize/components/shopping-assistant/scripts/1_deploy_alloydb_infra.sh:21"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "kustomize/components/shopping-assistant/shoppingassistantservice.yaml:63",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci-main.yaml:37",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/make-release.yaml:100",
+          "how": "variable"
+        }
+      ],
+      "what": "Google Cloud project ID for Secret Manager, AlloyDB, Cloud Build, Artifact Registry, GKE, and Terraform."
+    },
+    {
+      "name": "REGION",
+      "secret": false,
+      "required": true,
+      "units": [
+        "microservices-demo",
+        "github.com/GoogleCloudPlatform/microservices-demo/src/productcatalogservice",
+        "shoppingassistantservice"
+      ],
+      "used_for": [
+        "starts",
+        "maintains"
+      ],
+      "read_in": [
+        "src/productcatalogservice/catalog_loader.go:89",
+        "src/shoppingassistantservice/shoppingassistantservice.py:28",
+        ".github/workflows/cleanup.yaml:52"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "kustomize/components/shopping-assistant/shoppingassistantservice.yaml:65",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci-main.yaml:39",
+          "how": "literal"
+        }
+      ],
+      "what": "Google Cloud region for AlloyDB instances and GKE clusters."
+    },
+    {
+      "name": "GOOGLE_API_KEY",
+      "secret": true,
+      "required": true,
+      "units": [
+        "shoppingassistantservice"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "kustomize/components/shopping-assistant/shoppingassistantservice.yaml:51",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "kustomize/components/shopping-assistant/README.md:113",
+          "how": "literal"
+        }
+      ],
+      "what": "Google Generative Language (Gemini) API key consumed implicitly by langchain-google-genai inside shoppingassistantservice.",
+      "feature": "AI shopping assistant"
+    },
+    {
+      "name": "PGPASSWORD",
+      "secret": true,
+      "required": false,
+      "units": [
+        "microservices-demo"
+      ],
+      "used_for": [
+        "maintains"
+      ],
+      "read_in": [
+        "kustomize/components/shopping-assistant/scripts/1_deploy_alloydb_infra.sh:23"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "kustomize/components/shopping-assistant/README.md:13",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "kustomize/components/alloydb/README.md:39",
+          "how": "literal"
+        }
+      ],
+      "what": "PostgreSQL password used during manual AlloyDB provisioning and psql schema setup.",
+      "feature": "AlloyDB and shopping assistant setup"
+    },
+    {
+      "name": "REDIS_CERT",
+      "secret": false,
+      "required": false,
+      "units": [
+        "onlineboutique"
+      ],
+      "used_for": [
+        "checks"
+      ],
+      "read_in": [
+        ".github/workflows/helm-chart-ci.yaml:106"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/helm-chart-ci.yaml:101",
+          "how": "literal"
+        }
+      ],
+      "what": "Dummy placeholder CA certificate string passed to helm template in helm-chart-ci to exercise external Redis Istio TLS origination."
+    },
+    {
+      "name": "ENABLE_ASSISTANT",
+      "secret": false,
+      "required": false,
+      "units": [
+        "github.com/GoogleCloudPlatform/microservices-demo/src/frontend"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "src/frontend/handlers.go:48"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "kustomize/components/shopping-assistant/kustomization.yaml:31",
+          "how": "literal"
+        }
+      ],
+      "what": "Enables the /assistant navigation button in the storefront header when set to true.",
+      "feature": "AI shopping assistant"
+    },
+    {
+      "name": "CYMBAL_BRANDING",
+      "secret": false,
+      "required": false,
+      "units": [
+        "github.com/GoogleCloudPlatform/microservices-demo/src/frontend"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "src/frontend/handlers.go:47"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "kustomize/components/cymbal-branding/kustomization.yaml:29",
+          "how": "literal"
+        }
+      ],
+      "what": "Switches storefront branding and favicon from Online Boutique to Cymbal Shops when set to true.",
+      "feature": "Cymbal branding overlay"
+    },
+    {
+      "name": "ENABLE_SINGLE_SHARED_SESSION",
+      "secret": false,
+      "required": false,
+      "units": [
+        "github.com/GoogleCloudPlatform/microservices-demo/src/frontend"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "src/frontend/middleware.go:90"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "kustomize/components/single-shared-session/kustomization.yaml:30",
+          "how": "literal"
+        }
+      ],
+      "what": "Assigns a fixed shared session cookie ID to all shoppers when set to true.",
+      "feature": "single shared session overlay"
+    },
+    {
+      "name": "ENV_PLATFORM",
+      "secret": false,
+      "required": false,
+      "units": [
+        "github.com/GoogleCloudPlatform/microservices-demo/src/frontend"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "src/frontend/handlers.go:93"
+      ],
+      "default_in": "src/frontend/handlers.go:97",
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "helm-chart/values.yaml:131",
+          "how": "literal"
+        }
+      ],
+      "what": "Platform badge shown on the storefront (local, gcp, aws, azure, onprem, alibaba); overridden by GCP metadata DNS detection."
+    },
+    {
+      "name": "FRONTEND_MESSAGE",
+      "secret": false,
+      "required": false,
+      "units": [
+        "github.com/GoogleCloudPlatform/microservices-demo/src/frontend"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "src/frontend/handlers.go:46"
+      ],
+      "default_in": null,
+      "set_in": [],
+      "what": "Optional announcement banner text rendered in the storefront header."
+    },
+    {
+      "name": "BANNER_COLOR",
+      "secret": false,
+      "required": false,
+      "units": [
+        "github.com/GoogleCloudPlatform/microservices-demo/src/frontend"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "src/frontend/handlers.go:115"
+      ],
+      "default_in": null,
+      "set_in": [],
+      "what": "Optional CSS color override for the storefront banner to illustrate canary deployments."
+    },
+    {
+      "name": "PACKAGING_SERVICE_URL",
+      "secret": false,
+      "required": false,
+      "units": [
+        "github.com/GoogleCloudPlatform/microservices-demo/src/frontend"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "src/frontend/packaging_info.go:43"
+      ],
+      "default_in": null,
+      "set_in": [],
+      "what": "Optional base URL of an external packaging info microservice queried on product detail pages.",
+      "feature": "external packaging info"
+    },
+    {
+      "name": "EXTRA_LATENCY",
+      "secret": false,
+      "required": false,
+      "units": [
+        "github.com/GoogleCloudPlatform/microservices-demo/src/productcatalogservice"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "src/productcatalogservice/server.go:88"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "src/productcatalogservice/README.md:38",
+          "how": "literal"
+        }
+      ],
+      "what": "Optional Go time.Duration injected as artificial sleep on every productcatalogservice RPC."
+    },
+    {
+      "name": "ENABLE_TRACING",
+      "secret": false,
+      "required": false,
+      "units": [
+        "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+        "github.com/GoogleCloudPlatform/microservices-demo/src/checkoutservice",
+        "github.com/GoogleCloudPlatform/microservices-demo/src/productcatalogservice",
+        "grpc-currency-service",
+        "paymentservice",
+        "emailservice",
+        "recommendationservice"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "src/frontend/main.go:113",
+        "src/checkoutservice/main.go:90",
+        "src/productcatalogservice/server.go:69",
+        "src/currencyservice/server.js:50",
+        "src/paymentservice/index.js:34",
+        "src/emailservice/email_server.py:181",
+        "src/recommendationservice/recommendation_server.py:114"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "kustomize/components/google-cloud-operations/kustomization.yaml:37",
+          "how": "literal"
+        }
+      ],
+      "what": "Enables OpenTelemetry OTLP gRPC trace export when set to 1.",
+      "feature": "Google Cloud Operations tracing"
+    },
+    {
+      "name": "COLLECTOR_SERVICE_ADDR",
+      "secret": false,
+      "required": false,
+      "units": [
+        "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+        "github.com/GoogleCloudPlatform/microservices-demo/src/checkoutservice",
+        "github.com/GoogleCloudPlatform/microservices-demo/src/productcatalogservice",
+        "grpc-currency-service",
+        "paymentservice",
+        "emailservice",
+        "recommendationservice"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "src/frontend/main.go:178",
+        "src/checkoutservice/main.go:164",
+        "src/productcatalogservice/server.go:163",
+        "src/currencyservice/server.js:61",
+        "src/paymentservice/index.js:47",
+        "src/emailservice/email_server.py:182",
+        "src/recommendationservice/recommendation_server.py:116"
+      ],
+      "default_in": [
+        "src/emailservice/email_server.py:182",
+        "src/recommendationservice/recommendation_server.py:116"
+      ],
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "kustomize/components/google-cloud-operations/kustomization.yaml:33",
+          "how": "literal"
+        }
+      ],
+      "what": "OTLP gRPC endpoint of opentelemetrycollector:4317 used when ENABLE_TRACING=1.",
+      "feature": "Google Cloud Operations tracing"
+    },
+    {
+      "name": "OTEL_SERVICE_NAME",
+      "secret": false,
+      "required": false,
+      "units": [
+        "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+        "github.com/GoogleCloudPlatform/microservices-demo/src/checkoutservice",
+        "github.com/GoogleCloudPlatform/microservices-demo/src/productcatalogservice",
+        "grpc-currency-service",
+        "paymentservice",
+        "emailservice",
+        "recommendationservice"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "src/currencyservice/server.js:65",
+        "src/paymentservice/index.js:52"
+      ],
+      "default_in": [
+        "src/currencyservice/server.js:65",
+        "src/paymentservice/index.js:52"
+      ],
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "kustomize/components/google-cloud-operations/kustomization.yaml:35",
+          "how": "literal"
+        }
+      ],
+      "what": "OpenTelemetry service.name resource attribute set by the google-cloud-operations overlay.",
+      "feature": "Google Cloud Operations tracing"
+    },
+    {
+      "name": "ENABLE_PROFILER",
+      "secret": false,
+      "required": false,
+      "units": [
+        "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+        "github.com/GoogleCloudPlatform/microservices-demo/src/checkoutservice",
+        "emailservice"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "src/frontend/main.go:120",
+        "src/checkoutservice/main.go:98"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "kubernetes-manifests/frontend.yaml:89",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "src/emailservice/Dockerfile:36",
+          "how": "literal"
+        }
+      ],
+      "what": "Enables Google Cloud Profiler in frontend and checkoutservice when set to 1."
+    },
+    {
+      "name": "DISABLE_PROFILER",
+      "secret": false,
+      "required": false,
+      "units": [
+        "github.com/GoogleCloudPlatform/microservices-demo/src/productcatalogservice",
+        "github.com/GoogleCloudPlatform/microservices-demo/src/shippingservice",
+        "grpc-currency-service",
+        "paymentservice",
+        "emailservice",
+        "recommendationservice"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "src/productcatalogservice/server.go:78",
+        "src/shippingservice/main.go:65",
+        "src/currencyservice/server.js:28",
+        "src/paymentservice/index.js:21",
+        "src/emailservice/email_server.py:171",
+        "src/recommendationservice/recommendation_server.py:101"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "kubernetes-manifests/currencyservice.yaml:53",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "kubernetes-manifests/shippingservice.yaml:51",
+          "how": "literal"
+        }
+      ],
+      "what": "Disables Google Cloud Profiler when set (any non-empty value)."
+    },
+    {
+      "name": "DISABLE_TRACING",
+      "secret": false,
+      "required": false,
+      "units": [
+        "github.com/GoogleCloudPlatform/microservices-demo/src/shippingservice",
+        "adservice:hipstershop"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "src/shippingservice/main.go:57",
+        "src/adservice/src/main/java/hipstershop/AdService.java:206"
+      ],
+      "default_in": null,
+      "set_in": [],
+      "what": "Guard variable in shippingservice and adservice around stubbed tracing setup."
+    },
+    {
+      "name": "DISABLE_STATS",
+      "secret": false,
+      "required": false,
+      "units": [
+        "github.com/GoogleCloudPlatform/microservices-demo/src/shippingservice",
+        "adservice:hipstershop"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "src/shippingservice/main.go:84",
+        "src/adservice/src/main/java/hipstershop/AdService.java:192"
+      ],
+      "default_in": null,
+      "set_in": [],
+      "what": "Guard variable in shippingservice and adservice around stubbed stats setup."
+    },
+    {
+      "name": "GCP_PROJECT_ID",
+      "secret": false,
+      "required": false,
+      "units": [
+        "emailservice",
+        "recommendationservice"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "src/emailservice/email_server.py:142",
+        "src/recommendationservice/recommendation_server.py:46"
+      ],
+      "default_in": null,
+      "set_in": [],
+      "what": "Optional GCP project ID read in Python profiler helper functions (currently no-op with googlecloudprofiler commented out)."
+    },
+    {
+      "name": "SKAFFOLD_GO_GCFLAGS",
+      "secret": false,
+      "required": false,
+      "units": [
+        "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+        "github.com/GoogleCloudPlatform/microservices-demo/src/checkoutservice",
+        "github.com/GoogleCloudPlatform/microservices-demo/src/productcatalogservice",
+        "github.com/GoogleCloudPlatform/microservices-demo/src/shippingservice"
+      ],
+      "used_for": [
+        "builds",
+        "debug"
+      ],
+      "read_in": [
+        "src/frontend/Dockerfile:30",
+        "src/checkoutservice/Dockerfile:31",
+        "src/productcatalogservice/Dockerfile:30",
+        "src/shippingservice/Dockerfile:30"
+      ],
+      "default_in": null,
+      "set_in": [],
+      "what": "Optional Go compiler gcflags injected by Skaffold during debug builds."
+    },
+    {
+      "name": "SKAFFOLD_VERSION",
+      "secret": false,
+      "required": false,
+      "units": [
+        "microservices-demo"
+      ],
+      "used_for": [
+        "tests",
+        "checks"
+      ],
+      "read_in": [
+        ".github/workflows/ci-main.yaml:125",
+        ".github/workflows/deploy-pr.yaml:177"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci-main.yaml:40",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/deploy-pr.yaml:34",
+          "how": "literal"
+        }
+      ],
+      "what": "Pinned Skaffold release version downloaded in CI workflows."
+    },
+    {
+      "name": "SKAFFOLD_SHA256",
+      "secret": false,
+      "required": false,
+      "units": [
+        "microservices-demo"
+      ],
+      "used_for": [
+        "tests",
+        "checks"
+      ],
+      "read_in": [
+        ".github/workflows/ci-main.yaml:128",
+        ".github/workflows/deploy-pr.yaml:181"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci-main.yaml:41",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/deploy-pr.yaml:35",
+          "how": "literal"
+        }
+      ],
+      "what": "Expected SHA-256 digest verified against the downloaded Skaffold Linux binary in CI."
+    },
+    {
+      "name": "PR_CLUSTER",
+      "secret": false,
+      "required": false,
+      "units": [
+        "microservices-demo"
+      ],
+      "used_for": [
+        "tests",
+        "maintains"
+      ],
+      "read_in": [
+        ".github/workflows/ci-main.yaml:106",
+        ".github/workflows/deploy-pr.yaml:156",
+        ".github/workflows/cleanup.yaml:51"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci-main.yaml:38",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cleanup.yaml:48",
+          "how": "literal"
+        }
+      ],
+      "what": "Name of the GKE staging cluster targeted by CI deployment and cleanup workflows."
+    },
+    {
+      "name": "_ZONE",
+      "secret": false,
+      "required": true,
+      "units": [
+        "microservices-demo"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        "cloudbuild.yaml:35"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "config",
+          "at": "cloudbuild.yaml:26",
+          "how": "literal"
+        }
+      ],
+      "what": "Cloud Build substitution specifying the GKE cluster zone."
+    },
+    {
+      "name": "_CLUSTER",
+      "secret": false,
+      "required": true,
+      "units": [
+        "microservices-demo"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        "cloudbuild.yaml:35"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "config",
+          "at": "cloudbuild.yaml:26",
+          "how": "literal"
+        }
+      ],
+      "what": "Cloud Build substitution specifying the target GKE cluster name."
+    },
+    {
+      "name": "TAG",
+      "secret": false,
+      "required": true,
+      "units": [
+        "microservices-demo",
+        "onlineboutique"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        "docs/releasing/make-release.sh:31",
+        "docs/releasing/make-docker-images.sh:26",
+        "docs/releasing/make-release-artifacts.sh:27",
+        "docs/releasing/make-helm-chart.sh:32"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/make-release.yaml:98",
+          "how": "variable"
+        }
+      ],
+      "what": "Semantic release tag (vX.Y.Z) used to tag images, manifests, Helm chart, and git release branch."
+    },
+    {
+      "name": "REPO_PREFIX",
+      "secret": false,
+      "required": true,
+      "units": [
+        "microservices-demo"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        "docs/releasing/make-release.sh:32",
+        "docs/releasing/make-docker-images.sh:27",
+        "docs/releasing/make-release-artifacts.sh:28"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/make-release.yaml:99",
+          "how": "variable"
+        }
+      ],
+      "what": "Artifact Registry image repository prefix for release container builds."
+    },
+    {
+      "name": "HELM_CHART_REPO",
+      "secret": false,
+      "required": false,
+      "units": [
+        "onlineboutique"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        "docs/releasing/make-helm-chart.sh:33"
+      ],
+      "default_in": "docs/releasing/make-helm-chart.sh:33",
+      "set_in": [],
+      "what": "OCI registry path where make-helm-chart.sh pushes the packaged onlineboutique chart."
+    },
+    {
+      "name": "GITHUB_TOKEN",
+      "secret": true,
+      "required": true,
+      "units": [
+        "microservices-demo"
+      ],
+      "used_for": [
+        "tests",
+        "release",
+        "maintains"
+      ],
+      "read_in": [
+        ".github/workflows/ci-pr.yaml:39",
+        ".github/workflows/deploy-pr.yaml:49",
+        ".github/workflows/cleanup.yaml:46",
+        ".github/workflows/make-release.yaml:50"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/deploy-pr.yaml:49",
+          "how": "secret"
+        }
+      ],
+      "what": "GitHub Actions token used for PR file queries, staging comments, commit statuses, and namespace cleanup."
+    },
+    {
+      "name": "RELEASE_PAT",
+      "secret": true,
+      "required": false,
+      "units": [
+        "microservices-demo"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/make-release.yaml:50",
+        ".github/workflows/make-release.yaml:112"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/make-release.yaml:112",
+          "how": "secret"
+        }
+      ],
+      "what": "Optional GitHub personal access token used by Manual Release Builder to open the release PR under a user account."
+    },
+    {
+      "name": "GCP_WORKLOAD_IDENTITY_PROVIDER",
+      "secret": true,
+      "required": false,
+      "units": [
+        "microservices-demo"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/make-release.yaml:79"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/make-release.yaml:79",
+          "how": "secret"
+        }
+      ],
+      "what": "Workload Identity Provider secret for Manual Release Builder GCP authentication."
+    },
+    {
+      "name": "GCP_SERVICE_ACCOUNT",
+      "secret": true,
+      "required": false,
+      "units": [
+        "microservices-demo"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/make-release.yaml:80"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/make-release.yaml:80",
+          "how": "secret"
+        }
+      ],
+      "what": "GCP service account secret for Manual Release Builder authentication."
+    },
+    {
+      "name": "GCP_CREDENTIALS_JSON",
+      "secret": true,
+      "required": false,
+      "units": [
+        "microservices-demo"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/make-release.yaml:81"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/make-release.yaml:81",
+          "how": "secret"
+        }
+      ],
+      "what": "Fallback GCP service account JSON key secret for Manual Release Builder."
+    },
+    {
+      "name": "CREDS",
+      "secret": true,
+      "required": true,
+      "units": [
+        "terraform"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        ".deploystack/test.yaml:21"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".deploystack/test.yaml:32",
+          "how": "secret"
+        }
+      ],
+      "what": "GCP service account key retrieved from Secret Manager by DeployStack Cloud Build test rig and written to .deploystack/creds.json."
+    },
+    {
+      "name": "BA",
+      "secret": true,
+      "required": true,
+      "units": [
+        "terraform"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        ".deploystack/test.yaml:26"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".deploystack/test.yaml:34",
+          "how": "secret"
+        }
+      ],
+      "what": "GCP billing account ID retrieved from Secret Manager for disposable DeployStack test projects."
+    }
+  ],
+  "logins": [
+    {
+      "interface": "Shopping assistant service",
+      "unit": "shoppingassistantservice",
+      "external": "Gemini AI",
+      "method": "api key",
+      "at": "kustomize/components/shopping-assistant/shoppingassistantservice.yaml:51",
+      "has": "- name: GOOGLE_API_KEY",
+      "account": {
+        "from": "external",
+        "env": [
+          "GOOGLE_API_KEY"
+        ],
+        "at": "kustomize/components/shopping-assistant/README.md:113"
+      },
+      "needed_for": [
+        "Get AI shopping assistant recommendations"
+      ],
+      "what": "Google Generative Language API key required by shoppingassistantservice to invoke Gemini models via langchain-google-genai."
+    },
+    {
+      "interface": "Github Actions",
+      "unit": null,
+      "external": "Cloud Artifact Registry",
+      "method": "external provider",
+      "at": ".github/workflows/make-release.yaml:76",
+      "has": "google-github-actions/auth@",
+      "account": {
+        "from": "external",
+        "env": [
+          "GCP_WORKLOAD_IDENTITY_PROVIDER",
+          "GCP_SERVICE_ACCOUNT",
+          "GCP_CREDENTIALS_JSON"
+        ],
+        "at": ".github/workflows/make-release.yaml:79"
+      },
+      "needed_for": [
+        "Manual release build, Helm chart publish, and auto-tagging"
+      ],
+      "what": "GitHub Actions authenticates to Google Cloud via Workload Identity Federation or JSON credentials to run Cloud Build and push release artifacts."
+    },
+    {
+      "interface": "Github Actions",
+      "unit": null,
+      "external": "Google Kubernetes",
+      "method": "external provider",
+      "at": ".github/workflows/ci-main.yaml:97",
+      "has": "google-github-actions/auth@",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": ".github/workflows/ci-main.yaml:99"
+      },
+      "needed_for": [
+        "Pull request CI, GKE staging, and namespace cleanup"
+      ],
+      "what": "GitHub Actions authenticates to Google Cloud via Workload Identity Federation to deploy and clean up staging namespaces on prs-gke-cluster."
+    }
+  ],
+  "gaps": [
+    {
+      "class": "no_login",
+      "unit": "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+      "what": "Web storefront has no user accounts, login form, or authentication.",
+      "why": "src/frontend/middleware.go:85 assigns an anonymous UUID (or shared ID) in the shop_session-id cookie; GET /logout merely clears cookies and redirects to /."
+    },
+    {
+      "class": "no_tests",
+      "unit": "adservice:hipstershop",
+      "what": "adservice has no automated test suite.",
+      "why": "src/adservice has no src/test directory and build.gradle declares no test dependencies or tasks; only manual AdServiceClient exists."
+    },
+    {
+      "class": "no_tests",
+      "unit": "grpc-currency-service",
+      "what": "grpc-currency-service has no automated test suite.",
+      "why": "src/currencyservice/package.json:7 defines only the default npm stub 'echo \"Error: no test specified\" && exit 1' and only manual client.js exists."
+    },
+    {
+      "class": "no_tests",
+      "unit": "paymentservice",
+      "what": "paymentservice has no automated test suite.",
+      "why": "src/paymentservice/package.json:8 defines only the default npm stub 'echo \"Error: no test specified\" && exit 1'."
+    },
+    {
+      "class": "no_tests",
+      "unit": "emailservice",
+      "what": "emailservice has no automated test suite.",
+      "why": "src/emailservice contains no test files; only manual email_client.py exists."
+    },
+    {
+      "class": "no_tests",
+      "unit": "recommendationservice",
+      "what": "recommendationservice has no automated test suite.",
+      "why": "src/recommendationservice contains no test files; only manual client.py exists."
+    },
+    {
+      "class": "no_tests",
+      "unit": "loadgenerator",
+      "what": "loadgenerator has no unit test suite of its own.",
+      "why": "src/loadgenerator contains only locustfile.py and container files; it is itself used as an integration smoke test against frontend."
+    },
+    {
+      "class": "no_tests",
+      "unit": "shoppingassistantservice",
+      "what": "shoppingassistantservice has no automated test suite.",
+      "why": "src/shoppingassistantservice contains only shoppingassistantservice.py, requirements files, and its Dockerfile."
+    },
+    {
+      "class": "no_ui_tests",
+      "unit": "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+      "what": "No browser/UI test suite (such as Cypress or Playwright) is declared for frontend.",
+      "why": "CI only runs Go unit tests (money, validator) and headless HTTP loadgenerator smoke checks."
+    },
+    {
+      "class": "no_debug",
+      "unit": "microservices-demo",
+      "what": "skaffold.yaml debug profile currently targets the wrong artifact index.",
+      "why": "skaffold.yaml:87 patches /build/artifacts/7/docker/dockerfile (currencyservice) instead of cartservice at index 8."
+    },
+    {
+      "class": "external_account_required",
+      "unit": "shoppingassistantservice",
+      "what": "Starting shoppingassistantservice requires a live GCP project, AlloyDB cluster, Secret Manager secret, and Gemini GOOGLE_API_KEY.",
+      "why": "src/shoppingassistantservice/shoppingassistantservice.py:27-60 connects to Secret Manager and AlloyDB at module import time before Flask starts."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+      "what": "External packaging service referenced via PACKAGING_SERVICE_URL lives outside this repository.",
+      "why": "src/frontend/packaging_info.go:43 reads PACKAGING_SERVICE_URL, but no service implementation or manifest exists in the repository."
+    },
+    {
+      "class": "secret_in_source",
+      "unit": null,
+      "what": "Placeholder credentials and lookalike values (GOOGLE_API_KEY, PGPASSWORD, REDIS_CERT, prefilled checkout card/CVV, SRI hashes, SHA-256 checksums, Workload Identity IDs) are recorded in secrets.json.",
+      "why": "No real provider token or live credential is committed; placeholders and non-secret lookalikes are catalogued in secrets.json without writing values."
+    }
+  ]
+}

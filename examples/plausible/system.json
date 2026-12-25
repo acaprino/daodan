@@ -3,7 +3,7 @@
  "root": "stack-plausible-012522e4",
  "commit": "012522e4e6a4fe69b61a9d66c622be751aafd480",
  "scope": "sistema",
- "made": "2026-11-29",
+ "made": "2026-12-23",
  "nodes": [
   {
    "name": "Plausible",
@@ -14,7 +14,7 @@
    "what": "Web analytics: a tracker script sends events, a server stores them, a dashboard and an API show the statistics, with accounts, teams and billing around them; built as Community Edition or Enterprise Edition.",
    "proof": [
     {
-     "at": "mix.exs:8",
+     "at": "mix.exs:6",
      "has": "name: \"Plausible\""
     }
    ]
@@ -134,7 +134,7 @@
    "what": "A person who develops, releases or operates the project.",
    "proof": [
     {
-     "at": ".github/workflows/elixir.yml:4",
+     "at": ".github/workflows/elixir.yml:5",
      "has": "push:"
     }
    ]
@@ -199,7 +199,7 @@
    "type": "servizio o API",
    "position": "external",
    "evidence": [
-    "extra/lib/plausible/auth/sso/domain/verification.ex:121"
+    "extra/lib/plausible/auth/sso/domain/verification.ex:124"
    ],
    "family": "piattaforma di integrazione",
    "role": "website whose traffic is measured and whose domain is verified",
@@ -207,8 +207,8 @@
    "what": "The website of a customer: it embeds the tracker script and proves the ownership of an SSO domain.",
    "proof": [
     {
-     "at": "extra/lib/plausible/auth/sso/domain/verification.ex:121",
-     "has": "Req.request"
+     "at": "extra/lib/plausible/auth/sso/domain/verification.ex:124",
+     "has": "Plausible.SSRF.get(url"
     }
    ]
   },
@@ -524,9 +524,10 @@
    ]
   },
   {
-   "name": "OpenTelemetry",
+   "name": "OpenTelemetry Collector",
    "type": "servizio o API",
    "position": "external",
+   "registry": "otel-collector",
    "evidence": [
     "mix.exs:120",
     "config/runtime.exs:1018"
@@ -833,6 +834,24 @@
    ]
   },
   {
+   "name": "Plausible changelog",
+   "type": "servizio o API",
+   "position": "external",
+   "evidence": [
+    "assets/js/app.js:64"
+   ],
+   "family": "provider",
+   "role": "date of the last change of the product",
+   "mode": "HTTP call from the browser",
+   "what": "The file changes.txt of plausible.io, read to mark a new entry of the changelog (Enterprise Edition).",
+   "proof": [
+    {
+     "at": "assets/js/app.js:64",
+     "has": "https://plausible.io/changes.txt"
+    }
+   ]
+  },
+  {
    "name": "Checkly",
    "type": "servizio o API",
    "position": "external",
@@ -926,6 +945,27 @@
    ]
   },
   {
+   "name": "GitHub",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "github",
+   "evidence": [
+    ".github/workflows/hex-audit.yml:41",
+    ".github/workflows/tracker-script-update.yml:105",
+    ".github/workflows/comment-preview-url.yml:19"
+   ],
+   "family": "provider",
+   "role": "repository, pull requests and code scanning",
+   "mode": "commits, comments and reports of the workflows",
+   "what": "Keeps the repository; the workflows write commits, comments on pull requests and code scanning reports to it.",
+   "proof": [
+    {
+     "at": ".github/workflows/hex-audit.yml:41",
+     "has": "github/codeql-action/upload-sarif"
+    }
+   ]
+  },
+  {
    "name": "GitHub Container Registry",
    "type": "servizio o API",
    "position": "external",
@@ -997,6 +1037,63 @@
     {
      "at": "lib/mix/tasks/download_ip_registries.ex:16",
      "has": "iana.org"
+    }
+   ]
+  },
+  {
+   "name": "Team notification webhook",
+   "type": "servizio o API",
+   "position": "external",
+   "evidence": [
+    ".github/workflows/build-private-images-ghcr.yml:67",
+    ".github/workflows/tracker-script-npm-release.yml:70"
+   ],
+   "family": "provider",
+   "role": "messages to the team about builds, releases and checks",
+   "mode": "HTTP POST of the workflows",
+   "what": "Receives the outcome of the image builds, of the release of the tracker package and of the check of the address registries; its address is a secret.",
+   "proof": [
+    {
+     "at": ".github/workflows/build-private-images-ghcr.yml:67",
+     "has": "BUILD_NOTIFICATION_URL"
+    }
+   ]
+  },
+  {
+   "name": "Blacksmith",
+   "type": "servizio o API",
+   "position": "external",
+   "evidence": [
+    ".github/workflows/build-private-images-ghcr.yml:17",
+    ".github/workflows/elixir.yml:28"
+   ],
+   "family": "provider",
+   "role": "machines and image builder of the workflows",
+   "mode": "runner label and build actions",
+   "what": "The hosted runners of the server, dashboard and tracker checks, and the builder of the Enterprise Edition image.",
+   "proof": [
+    {
+     "at": ".github/workflows/build-private-images-ghcr.yml:17",
+     "has": "blacksmith-4vcpu"
+    }
+   ]
+  },
+  {
+   "name": "jsDelivr",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "jsdelivr",
+   "evidence": [
+    "mix.exs:244"
+   ],
+   "family": "provider",
+   "role": "script of the diagrams",
+   "mode": "script tag in the browser",
+   "what": "Serves the Mermaid script to the pages of the code documentation.",
+   "proof": [
+    {
+     "at": "mix.exs:244",
+     "has": "cdn.jsdelivr.net"
     }
    ]
   },
@@ -1251,7 +1348,7 @@
    "what": "The full table of a report, searched and paginated.",
    "proof": [
     {
-     "at": "assets/js/dashboard/router.tsx:63",
+     "at": "assets/js/dashboard/router.tsx:64",
      "has": "detailsPath"
     }
    ]
@@ -4712,6 +4809,24 @@
    ]
   },
   {
+   "name": "Browser storage",
+   "type": "database",
+   "inside": "Web app",
+   "on": [
+    "Browser"
+   ],
+   "members": [
+    "assets/js/dashboard/util/storage.js"
+   ],
+   "what": "What the pages keep in the localStorage of the browser: choices of the dashboard by site, dismissed notices and dates of the changelog; on a tracked website, the flag that excludes a visitor.",
+   "proof": [
+    {
+     "at": "assets/js/dashboard/util/storage.js:23",
+     "has": "localStorage.setItem"
+    }
+   ]
+  },
+  {
    "name": "Tests and tooling",
    "type": "altro",
    "inside": "Plausible",
@@ -5131,6 +5246,110 @@
    ]
   },
   {
+   "name": "Sign-out",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Team member",
+    "Web app",
+    "Session authentication",
+    "User session"
+   ],
+   "entries": [
+    {
+     "node": "Team member",
+     "kind": "controllo dell'interfaccia",
+     "what": "choice of Log out"
+    }
+   ],
+   "effects": [
+    {
+     "node": "User session",
+     "what": "session closed"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Team member",
+     "to": "Web app",
+     "data": "choice of the menu item",
+     "kind": "attiva",
+     "cite": "lib/plausible_web/components/layouts/header.html.heex:119",
+     "has": "href=\"/logout\""
+    },
+    {
+     "from": "Web app",
+     "to": "Session authentication",
+     "data": "session to close",
+     "kind": "chiama",
+     "cite": "lib/plausible_web/controllers/auth_controller.ex:612",
+     "has": "UserAuth.log_out_user()"
+    },
+    {
+     "from": "Session authentication",
+     "to": "User session",
+     "data": "removed session",
+     "kind": "scrive",
+     "cite": "lib/plausible/auth/user_sessions.ex:144",
+     "has": "Repo.delete_all"
+    }
+   ]
+  },
+  {
+   "name": "Closing of another session",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Team member",
+    "Security",
+    "Session authentication",
+    "User session"
+   ],
+   "entries": [
+    {
+     "node": "Team member",
+     "kind": "controllo dell'interfaccia",
+     "what": "log out of another device"
+    }
+   ],
+   "effects": [
+    {
+     "node": "User session",
+     "what": "session closed"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Team member",
+     "to": "Security",
+     "data": "session to close",
+     "kind": "attiva",
+     "cite": "lib/plausible_web/templates/settings/security.html.heex:137",
+     "has": "/settings/security/user-sessions/"
+    },
+    {
+     "from": "Security",
+     "to": "Session authentication",
+     "data": "session to close",
+     "kind": "chiama",
+     "cite": "lib/plausible_web/controllers/settings_controller.ex:451",
+     "has": "UserSessions.revoke_by_id"
+    },
+    {
+     "from": "Session authentication",
+     "to": "User session",
+     "data": "removed session",
+     "kind": "scrive",
+     "cite": "lib/plausible/auth/user_sessions.ex:165",
+     "has": "Repo.delete_all("
+    }
+   ]
+  },
+  {
    "name": "Setup of the second factor",
    "area": "accesso e identità",
    "types": [
@@ -5228,7 +5447,8 @@
     "Password reset",
     "Friendly Captcha",
     "Mailer",
-    "User"
+    "User",
+    "User session"
    ],
    "entries": [
     {
@@ -5249,6 +5469,10 @@
     {
      "node": "Friendly Captcha",
      "what": "answer checked"
+    },
+    {
+     "node": "User session",
+     "what": "every session closed"
     }
    ],
    "arrows": [
@@ -5283,6 +5507,14 @@
      "kind": "scrive",
      "cite": "lib/plausible_web/live/reset_password_form.ex:86",
      "has": "Repo.update(changeset)"
+    },
+    {
+     "from": "Password reset",
+     "to": "User session",
+     "data": "sessions closed",
+     "kind": "scrive",
+     "cite": "lib/plausible_web/live/reset_password_form.ex:97",
+     "has": "UserSessions.revoke_all(user)"
     }
    ]
   },
@@ -5525,8 +5757,8 @@
      "to": "Customer website",
      "data": "request of the verification file or page",
      "kind": "chiama",
-     "cite": "extra/lib/plausible/auth/sso/domain/verification.ex:121",
-     "has": "Req.request"
+     "cite": "extra/lib/plausible/auth/sso/domain/verification.ex:124",
+     "has": "Plausible.SSRF.get(url"
     },
     {
      "from": "SSO domain check",
@@ -5804,6 +6036,49 @@
    ]
   },
   {
+   "name": "Change of name or theme",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Team member",
+    "Preferences",
+    "User"
+   ],
+   "entries": [
+    {
+     "node": "Team member",
+     "kind": "controllo dell'interfaccia",
+     "what": "change on the Preferences page"
+    }
+   ],
+   "effects": [
+    {
+     "node": "User",
+     "what": "preferences stored"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Team member",
+     "to": "Preferences",
+     "data": "name or theme",
+     "kind": "attiva",
+     "cite": "lib/plausible_web/templates/settings/preferences.html.heex:8",
+     "has": "/settings/preferences/name"
+    },
+    {
+     "from": "Preferences",
+     "to": "User",
+     "data": "name or theme",
+     "kind": "scrive",
+     "cite": "lib/plausible_web/controllers/settings_controller.ex:308",
+     "has": "Repo.update(changeset)"
+    }
+   ]
+  },
+  {
    "name": "Recording of a visitor event",
    "area": "funzioni principali",
    "types": [
@@ -5823,7 +6098,8 @@
     "Session buffer",
     "Event buffer",
     "Visit",
-    "Event"
+    "Event",
+    "Browser storage"
    ],
    "entries": [
     {
@@ -5856,6 +6132,10 @@
     {
      "node": "Salt keeper",
      "what": "salts read"
+    },
+    {
+     "node": "Browser storage",
+     "what": "exclusion flag read"
     }
    ],
    "arrows": [
@@ -5866,6 +6146,14 @@
      "kind": "attiva",
      "cite": "tracker/src/track.js:9",
      "has": "export function track"
+    },
+    {
+     "from": "Browser storage",
+     "to": "Tracker script",
+     "data": "flag that excludes the visitor",
+     "kind": "legge",
+     "cite": "tracker/src/track.js:42",
+     "has": "plausible_ignore"
     },
     {
      "from": "Tracker script",
@@ -6026,6 +6314,40 @@
    ]
   },
   {
+   "name": "Measure of the app by its own script",
+   "area": "esercizio",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Web app",
+    "Tracker delivery"
+   ],
+   "entries": [
+    {
+     "node": "Web app",
+     "kind": "avvio di un processo",
+     "what": "load of a page of the app (Enterprise Edition)"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Tracker delivery",
+     "what": "script served, which then sends the events of the app"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Web app",
+     "to": "Tracker delivery",
+     "data": "request of the script kept for the app",
+     "kind": "chiama",
+     "cite": "lib/plausible_web/templates/layout/_tracking.html.heex:9",
+     "has": "script.src=scriptParams.script_url"
+    }
+   ]
+  },
+  {
    "name": "Opening of a dashboard",
    "area": "funzioni principali",
    "types": [
@@ -6037,7 +6359,8 @@
     "Dashboard page",
     "Session authentication",
     "Site",
-    "Visitors graph"
+    "Visitors graph",
+    "Browser storage"
    ],
    "entries": [
     {
@@ -6059,6 +6382,10 @@
     {
      "node": "Site",
      "what": "access checked"
+    },
+    {
+     "node": "Browser storage",
+     "what": "choices read"
     }
    ],
    "arrows": [
@@ -6101,6 +6428,14 @@
      "kind": "attiva",
      "cite": "assets/js/dashboard.tsx:36",
      "has": "parseSiteFromDataset"
+    },
+    {
+     "from": "Browser storage",
+     "to": "Dashboard page",
+     "data": "period chosen before for the site",
+     "kind": "legge",
+     "cite": "assets/js/dashboard/dashboard-time-periods.ts:145",
+     "has": "getItem(getPeriodStorageKey(domain))"
     }
    ]
   },
@@ -6648,10 +6983,10 @@
     {
      "from": "Dashboard statistics",
      "to": "Stats engine",
-     "data": "journey and query",
+     "data": "Fetch the next steps after checking the exploration rate limit and parsing the journey.",
      "kind": "chiama",
-     "cite": "lib/plausible_web/controllers/api/stats_controller.ex:131",
-     "has": "exploration_next_with_funnel"
+     "cite": "lib/plausible_web/controllers/api/stats_controller.ex:141",
+     "has": "Exploration.next_steps(site, query, journey"
     },
     {
      "from": "Event",
@@ -6709,10 +7044,10 @@
     {
      "from": "Dashboard statistics",
      "to": "Stats engine",
-     "data": "queries of the reports",
+     "data": "Request CSVs for the selected site and parameters before packaging them on success.",
      "kind": "chiama",
-     "cite": "lib/plausible_web/controllers/api/stats_controller.ex:40",
-     "has": "def csv_export"
+     "cite": "lib/plausible_web/controllers/api/stats_controller.ex:43",
+     "has": "CsvExport.get_csvs(site, params"
     },
     {
      "from": "Event",
@@ -6870,7 +7205,8 @@
     "Browserless",
     "Customer website",
     "Tracker delivery",
-    "Tracker configuration"
+    "Tracker configuration",
+    "Installation scripts"
    ],
    "entries": [
     {
@@ -6887,6 +7223,10 @@
     {
      "node": "Customer website",
      "what": "site examined"
+    },
+    {
+     "node": "Installation scripts",
+     "what": "detector read"
     }
    ],
    "arrows": [
@@ -6897,6 +7237,14 @@
      "kind": "attiva",
      "cite": "lib/plausible_web/live/installation.ex:411",
      "has": "\"submit\""
+    },
+    {
+     "from": "Installation scripts",
+     "to": "Installation",
+     "data": "detector script",
+     "kind": "legge",
+     "cite": "extra/lib/plausible/installation_support/checks/detection.ex:19",
+     "has": "installation_support/detector.js"
     },
     {
      "from": "Installation",
@@ -6944,7 +7292,8 @@
     "DNS resolver",
     "Browserless",
     "Customer website",
-    "Site"
+    "Site",
+    "Installation scripts"
    ],
    "entries": [
     {
@@ -6965,6 +7314,10 @@
     {
      "node": "DNS resolver",
      "what": "domain resolved"
+    },
+    {
+     "node": "Installation scripts",
+     "what": "verifier read"
     }
    ],
    "arrows": [
@@ -6975,6 +7328,14 @@
      "kind": "attiva",
      "cite": "extra/lib/plausible_web/live/verification.ex:98",
      "has": "launch-verification"
+    },
+    {
+     "from": "Installation scripts",
+     "to": "Installation verification",
+     "data": "verifier script",
+     "kind": "legge",
+     "cite": "extra/lib/plausible/installation_support/checks/verify_installation.ex:11",
+     "has": "installation_support/verifier.js"
     },
     {
      "from": "Installation verification",
@@ -7509,6 +7870,80 @@
    ]
   },
   {
+   "name": "Consolidated view of the sites of a team",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Team member",
+    "My sites",
+    "Site configuration",
+    "Site",
+    "Stats engine",
+    "Event"
+   ],
+   "entries": [
+    {
+     "node": "Team member",
+     "kind": "controllo dell'interfaccia",
+     "what": "opening of the list of the sites (Enterprise Edition)"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Site",
+     "what": "consolidated site created"
+    },
+    {
+     "node": "Event",
+     "what": "figures of the team shown"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Team member",
+     "to": "My sites",
+     "data": "team in use",
+     "kind": "attiva",
+     "cite": "lib/plausible_web/router.ex:637",
+     "has": "live \"/sites\", Sites"
+    },
+    {
+     "from": "My sites",
+     "to": "Site configuration",
+     "data": "team whose sites are put together",
+     "kind": "chiama",
+     "cite": "lib/plausible_web/live/sites.ex:1077",
+     "has": "ConsolidatedView.enable(team)"
+    },
+    {
+     "from": "Site configuration",
+     "to": "Site",
+     "data": "consolidated site of the team, the first time",
+     "kind": "scrive",
+     "cite": "extra/lib/plausible/consolidated_view.ex:182",
+     "has": "Repo.insert()"
+    },
+    {
+     "from": "My sites",
+     "to": "Stats engine",
+     "data": "consolidated site to draw",
+     "kind": "chiama",
+     "cite": "lib/plausible_web/live/sites.ex:1097",
+     "has": "Sparkline.safe_overview_24h"
+    },
+    {
+     "from": "Event",
+     "to": "Stats engine",
+     "data": "visitors of every site of the team",
+     "kind": "legge",
+     "cite": "lib/plausible/stats/query/runner.ex:147",
+     "has": "ClickhouseRepo.all"
+    }
+   ]
+  },
+  {
    "name": "Invitation to a site",
    "area": "funzioni principali",
    "types": [
@@ -7623,10 +8058,10 @@
     {
      "from": "Accounts and teams",
      "to": "Team invitation",
-     "data": "invitations",
+     "data": "Add the invitation insert to the multi-step operation.",
      "kind": "scrive",
-     "cite": "lib/plausible/teams/invitations.ex:404",
-     "has": "create_team_invitation"
+     "cite": "lib/plausible/teams/invitations.ex:417",
+     "has": "Ecto.Multi.insert("
     },
     {
      "from": "Accounts and teams",
@@ -7708,6 +8143,93 @@
      "data": "notice to the inviter",
      "kind": "chiama",
      "cite": "lib/plausible/teams/invitations.ex:557",
+     "has": "Plausible.Mailer.send"
+    }
+   ]
+  },
+  {
+   "name": "Rejection of an invitation",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Team member",
+    "My sites",
+    "Invitations",
+    "Accounts and teams",
+    "Team invitation",
+    "Site transfer",
+    "Mailer"
+   ],
+   "entries": [
+    {
+     "node": "Team member",
+     "kind": "controllo dell'interfaccia",
+     "what": "rejection of the invitation"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Team invitation",
+     "what": "invitation removed"
+    },
+    {
+     "node": "Site transfer",
+     "what": "transfer removed"
+    },
+    {
+     "node": "Mailer",
+     "what": "inviter informed"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Team member",
+     "to": "My sites",
+     "data": "rejection",
+     "kind": "attiva",
+     "cite": "lib/plausible_web/components/team/notice.ex:81",
+     "has": "/reject"
+    },
+    {
+     "from": "My sites",
+     "to": "Invitations",
+     "data": "id of the invitation or of the transfer",
+     "kind": "chiama",
+     "cite": "lib/plausible_web/components/team/notice.ex:81",
+     "has": "/reject"
+    },
+    {
+     "from": "Invitations",
+     "to": "Accounts and teams",
+     "data": "invitation and person",
+     "kind": "chiama",
+     "cite": "lib/plausible_web/controllers/invitation_controller.ex:84",
+     "has": "Reject.reject"
+    },
+    {
+     "from": "Accounts and teams",
+     "to": "Team invitation",
+     "data": "removed invitation",
+     "kind": "scrive",
+     "cite": "lib/plausible/teams/invitations.ex:224",
+     "has": "Repo.delete_all("
+    },
+    {
+     "from": "Accounts and teams",
+     "to": "Site transfer",
+     "data": "removed transfer",
+     "kind": "scrive",
+     "cite": "lib/plausible/teams/invitations.ex:244",
+     "has": "Repo.delete_all("
+    },
+    {
+     "from": "Accounts and teams",
+     "to": "Mailer",
+     "data": "notice to the inviter",
+     "kind": "chiama",
+     "cite": "lib/plausible/teams/invitations/reject.ex:50",
      "has": "Plausible.Mailer.send"
     }
    ]
@@ -7830,6 +8352,93 @@
    ]
   },
   {
+   "name": "Acceptance of a site transfer",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Team member",
+    "My sites",
+    "Invitations",
+    "Accounts and teams",
+    "Site",
+    "Site transfer",
+    "Mailer"
+   ],
+   "entries": [
+    {
+     "node": "Team member",
+     "kind": "controllo dell'interfaccia",
+     "what": "acceptance of the ownership"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Site",
+     "what": "site moved to the team"
+    },
+    {
+     "node": "Site transfer",
+     "what": "transfer completed"
+    },
+    {
+     "node": "Mailer",
+     "what": "previous owner informed"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Team member",
+     "to": "My sites",
+     "data": "acceptance",
+     "kind": "attiva",
+     "cite": "lib/plausible_web/components/team/notice.ex:172",
+     "has": "/accept"
+    },
+    {
+     "from": "My sites",
+     "to": "Invitations",
+     "data": "id of the transfer",
+     "kind": "chiama",
+     "cite": "lib/plausible_web/components/team/notice.ex:172",
+     "has": "/accept"
+    },
+    {
+     "from": "Invitations",
+     "to": "Accounts and teams",
+     "data": "transfer, person and team",
+     "kind": "chiama",
+     "cite": "lib/plausible_web/controllers/invitation_controller.ex:19",
+     "has": "Accept.accept"
+    },
+    {
+     "from": "Accounts and teams",
+     "to": "Site",
+     "data": "new team of the site",
+     "kind": "scrive",
+     "cite": "lib/plausible/teams/sites/transfer.ex:213",
+     "has": "change(team_id: team.id)"
+    },
+    {
+     "from": "Accounts and teams",
+     "to": "Site transfer",
+     "data": "removed transfer",
+     "kind": "scrive",
+     "cite": "lib/plausible/teams/sites/transfer.ex:193",
+     "has": "Repo.delete_all"
+    },
+    {
+     "from": "Accounts and teams",
+     "to": "Mailer",
+     "data": "notice to the previous owner",
+     "kind": "chiama",
+     "cite": "lib/plausible/teams/sites/transfer.ex:342",
+     "has": "Plausible.Mailer.send"
+    }
+   ]
+  },
+  {
    "name": "Statistics through the API",
    "area": "integrazioni esterne",
    "types": [
@@ -7846,7 +8455,7 @@
     {
      "node": "API client",
      "kind": "rotta",
-     "what": "POST /api/v2/query"
+     "what": "POST /api/v2/query, or GET /api/v1/stats/* of the legacy version"
     }
    ],
    "effects": [
@@ -8484,6 +9093,14 @@
      "kind": "chiama",
      "cite": "lib/workers/import_analytics.ex:106",
      "has": "Plausible.Mailer.send"
+    },
+    {
+     "from": "Imports and exports service",
+     "to": "Analytics import",
+     "data": "new job after 65 minutes when Google limits the requests or fails",
+     "kind": "attiva",
+     "cite": "lib/plausible/imported/google_analytics4.ex:118",
+     "has": "schedule_in: {65, :minutes}"
     }
    ]
   },
@@ -8541,8 +9158,8 @@
      "to": "AWS S3",
      "data": "CSV files through a presigned address",
      "kind": "scrive",
-     "cite": "lib/plausible_web/live/csv_import.ex:251",
-     "has": "import_presign_upload"
+     "cite": "assets/js/liveview/live_socket.js:66",
+     "has": "xhr.open('PUT', url, true)"
     },
     {
      "from": "Imports and exports",
@@ -8680,6 +9297,14 @@
      "kind": "chiama",
      "cite": "lib/plausible_web/controllers/api/paddle_classic_controller.ex:9",
      "has": "subscription_created"
+    },
+    {
+     "from": "Billing",
+     "to": "Paddle",
+     "data": "request of the subscription after a payment",
+     "kind": "chiama",
+     "cite": "lib/plausible/billing/paddle_classic/webhooks.ex:88",
+     "has": "PaddleClassic.api().get_subscription"
     },
     {
      "from": "Billing",
@@ -9377,7 +10002,9 @@
     "Deleted stats cleaning",
     "Pending stats deletion",
     "Event",
-    "Visit"
+    "Visit",
+    "Imported statistics",
+    "Ingest counter"
    ],
    "entries": [
     {
@@ -9398,13 +10025,21 @@
     {
      "node": "Pending stats deletion",
      "what": "registrations cleared"
+    },
+    {
+     "node": "Imported statistics",
+     "what": "figures removed"
+    },
+    {
+     "node": "Ingest counter",
+     "what": "counters removed"
     }
    ],
    "arrows": [
     {
      "from": "Pending stats deletion",
      "to": "Deleted stats cleaning",
-     "data": "sites to clean, then cleared",
+     "data": "sites to clean",
      "kind": "legge",
      "cite": "lib/workers/clickhouse_clean_sites.ex:54",
      "has": "PendingStatsDeletions.list"
@@ -9414,16 +10049,40 @@
      "to": "Event",
      "data": "removed events",
      "kind": "scrive",
-     "cite": "lib/workers/clickhouse_clean_sites.ex:131",
-     "has": "DeletionRepo.query!"
+     "cite": "lib/workers/clickhouse_clean_sites.ex:87",
+     "has": "clear_partitioned_table!(\"events_v2\""
     },
     {
      "from": "Deleted stats cleaning",
      "to": "Visit",
      "data": "removed visits",
      "kind": "scrive",
-     "cite": "lib/workers/clickhouse_clean_sites.ex:139",
-     "has": "DeletionRepo.query!"
+     "cite": "lib/workers/clickhouse_clean_sites.ex:93",
+     "has": "clear_partitioned_table!(\"sessions_v2\""
+    },
+    {
+     "from": "Deleted stats cleaning",
+     "to": "Imported statistics",
+     "data": "removed imported figures",
+     "kind": "scrive",
+     "cite": "lib/workers/clickhouse_clean_sites.ex:99",
+     "has": "clear_unpartitioned_table!(table, site_ids)"
+    },
+    {
+     "from": "Deleted stats cleaning",
+     "to": "Ingest counter",
+     "data": "removed counters",
+     "kind": "scrive",
+     "cite": "lib/workers/clickhouse_clean_sites.ex:105",
+     "has": "clear_table_via_mutation!(table, site_ids)"
+    },
+    {
+     "from": "Deleted stats cleaning",
+     "to": "Pending stats deletion",
+     "data": "cleaned sites taken off the list",
+     "kind": "scrive",
+     "cite": "lib/workers/clickhouse_clean_sites.ex:110",
+     "has": "PendingStatsDeletions.clear(site_ids)"
     }
    ]
   },
@@ -10523,6 +11182,49 @@
    ]
   },
   {
+   "name": "Reading of the audit log of a team",
+   "area": "amministrazione",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Super admin",
+    "Support team",
+    "Audit entry"
+   ],
+   "entries": [
+    {
+     "node": "Super admin",
+     "kind": "controllo dell'interfaccia",
+     "what": "opening of the Audit tab"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Audit entry",
+     "what": "changes shown"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Super admin",
+     "to": "Support team",
+     "data": "tab and page",
+     "kind": "attiva",
+     "cite": "extra/lib/plausible_web/live/customer_support/team.ex:154",
+     "has": "to=\"audit\""
+    },
+    {
+     "from": "Audit entry",
+     "to": "Support team",
+     "data": "entries of the team",
+     "kind": "legge",
+     "cite": "extra/lib/plausible_web/live/customer_support/team/components/audit.ex:9",
+     "has": "Audit.list_entries_paginated"
+    }
+   ]
+  },
+  {
    "name": "Change of a user by the support",
    "area": "amministrazione",
    "types": [
@@ -10868,6 +11570,123 @@
    ]
   },
   {
+   "name": "Exit from a shared site",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Guest",
+    "Guest sites",
+    "Accounts and teams",
+    "Team membership"
+   ],
+   "entries": [
+    {
+     "node": "Guest",
+     "kind": "controllo dell'interfaccia",
+     "what": "choice to leave the site"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Team membership",
+     "what": "access to the site removed"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Guest",
+     "to": "Guest sites",
+     "data": "site to leave",
+     "kind": "attiva",
+     "cite": "lib/plausible_web/templates/settings/guest_sites.html.heex:29",
+     "has": "/settings/guest-sites/"
+    },
+    {
+     "from": "Guest sites",
+     "to": "Accounts and teams",
+     "data": "site and person",
+     "kind": "chiama",
+     "cite": "lib/plausible_web/controllers/settings_controller.ex:152",
+     "has": "Teams.Memberships.remove"
+    },
+    {
+     "from": "Accounts and teams",
+     "to": "Team membership",
+     "data": "removed membership of the guest",
+     "kind": "scrive",
+     "cite": "lib/plausible/teams/memberships.ex:180",
+     "has": "Repo.delete!(guest_membership)"
+    }
+   ]
+  },
+  {
+   "name": "Exit from a team",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Team member",
+    "Team members",
+    "Accounts and teams",
+    "Team membership",
+    "Mailer"
+   ],
+   "entries": [
+    {
+     "node": "Team member",
+     "kind": "controllo dell'interfaccia",
+     "what": "choice to leave the team"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Team membership",
+     "what": "membership removed"
+    },
+    {
+     "node": "Mailer",
+     "what": "notice sent"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Team member",
+     "to": "Team members",
+     "data": "choice to leave",
+     "kind": "attiva",
+     "cite": "lib/plausible_web/templates/settings/team_general.html.heex:57",
+     "has": "/settings/team/leave"
+    },
+    {
+     "from": "Team members",
+     "to": "Accounts and teams",
+     "data": "team and person",
+     "kind": "chiama",
+     "cite": "lib/plausible_web/controllers/settings_controller.ex:111",
+     "has": "Memberships.Leave.leave"
+    },
+    {
+     "from": "Accounts and teams",
+     "to": "Team membership",
+     "data": "removed membership",
+     "kind": "scrive",
+     "cite": "lib/plausible/teams/memberships/leave.ex:48",
+     "has": "Repo.delete!(team_membership)"
+    },
+    {
+     "from": "Accounts and teams",
+     "to": "Mailer",
+     "data": "notice of the exit",
+     "kind": "chiama",
+     "cite": "lib/plausible/teams/memberships/leave.ex:70",
+     "has": "Plausible.Mailer.send"
+    }
+   ]
+  },
+  {
    "name": "Removal of an unused report from the dashboard",
    "area": "funzioni principali",
    "types": [
@@ -11067,6 +11886,49 @@
    ]
   },
   {
+   "name": "Diagnosis of the ClickHouse queries",
+   "area": "amministrazione",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Super admin",
+    "Web app",
+    "ClickHouse database"
+   ],
+   "entries": [
+    {
+     "node": "Super admin",
+     "kind": "rotta",
+     "what": "GET /debug/clickhouse"
+    }
+   ],
+   "effects": [
+    {
+     "node": "ClickHouse database",
+     "what": "query log shown"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Super admin",
+     "to": "Web app",
+     "data": "filters on the queries",
+     "kind": "attiva",
+     "cite": "lib/plausible_web/router.ex:724",
+     "has": "DebugController, :clickhouse"
+    },
+    {
+     "from": "ClickHouse database",
+     "to": "Web app",
+     "data": "log of the queries of the last 15 minutes",
+     "kind": "legge",
+     "cite": "lib/plausible_web/controllers/debug_controller.ex:37",
+     "has": "IngestRepo.all()"
+    }
+   ]
+  },
+  {
    "name": "List of trial prospects",
    "area": "amministrazione",
    "types": [
@@ -11149,6 +12011,53 @@
      "kind": "attiva",
      "cite": "lib/plausible_web/views/layout_view.ex:33",
      "has": "feedback.plausible.io/sso"
+    }
+   ]
+  },
+  {
+   "name": "Notice of a new changelog",
+   "area": "comunicazioni",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Web app",
+    "Plausible changelog",
+    "Browser storage"
+   ],
+   "entries": [
+    {
+     "node": "Web app",
+     "kind": "avvio di un processo",
+     "what": "load of a page with the header (Enterprise Edition)"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Plausible changelog",
+     "what": "date read"
+    },
+    {
+     "node": "Browser storage",
+     "what": "date kept"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Web app",
+     "to": "Plausible changelog",
+     "data": "request of the date of the last change",
+     "kind": "chiama",
+     "cite": "assets/js/app.js:64",
+     "has": "https://plausible.io/changes.txt"
+    },
+    {
+     "from": "Web app",
+     "to": "Browser storage",
+     "data": "date of the last change",
+     "kind": "scrive",
+     "cite": "assets/js/app.js:69",
+     "has": "localStorage.lastChangelogUpdate"
     }
    ]
   },
@@ -11241,7 +12150,9 @@
     "Site gate",
     "Site",
     "Shield rule cache",
-    "Shield rule"
+    "Shield rule",
+    "Tracker delivery",
+    "Tracker configuration"
    ],
    "entries": [
     {
@@ -11258,6 +12169,10 @@
     {
      "node": "Shield rule",
      "what": "rules in memory"
+    },
+    {
+     "node": "Tracker configuration",
+     "what": "scripts in memory"
     }
    ],
    "arrows": [
@@ -11272,10 +12187,10 @@
     {
      "from": "Site",
      "to": "Site gate",
-     "data": "configuration of the sites",
+     "data": "Build a query of regular sites with their associated configuration.",
      "kind": "legge",
-     "cite": "lib/plausible/site/cache.ex:47",
-     "has": "def base_db_query"
+     "cite": "lib/plausible/site/cache.ex:48",
+     "has": "from s in Site.regular()"
     },
     {
      "from": "Cache warmer",
@@ -11292,6 +12207,22 @@
      "kind": "legge",
      "cite": "lib/plausible/shields.ex:203",
      "has": "Repo.all("
+    },
+    {
+     "from": "Cache warmer",
+     "to": "Tracker delivery",
+     "data": "refresh of the scripts (Community Edition) or of their ids (Enterprise Edition)",
+     "kind": "attiva",
+     "cite": "lib/plausible/application.ex:196",
+     "has": "Plausible.Site.TrackerScriptCache.All"
+    },
+    {
+     "from": "Tracker configuration",
+     "to": "Tracker delivery",
+     "data": "Fetch the script configuration for the requested identifier.",
+     "kind": "legge",
+     "cite": "lib/plausible/site/tracker_script_cache.ex:36",
+     "has": "Tracker.get_tracker_script_configuration_by_id(id)"
     }
    ]
   },
@@ -11667,7 +12598,8 @@
    ],
    "nodes": [
     "Email suppression cleaning",
-    "Email suppression"
+    "Email suppression",
+    "Postmark"
    ],
    "entries": [
     {
@@ -11680,9 +12612,29 @@
     {
      "node": "Email suppression",
      "what": "removed"
+    },
+    {
+     "node": "Postmark",
+     "what": "suppressions deleted"
     }
    ],
    "arrows": [
+    {
+     "from": "Email suppression",
+     "to": "Email suppression cleaning",
+     "data": "suppressions without an account",
+     "kind": "legge",
+     "cite": "lib/workers/clean_email_suppressions.ex:23",
+     "has": "EmailSuppressions.list_orphaned"
+    },
+    {
+     "from": "Email suppression cleaning",
+     "to": "Postmark",
+     "data": "suppressions to delete",
+     "kind": "chiama",
+     "cite": "lib/workers/clean_email_suppressions.ex:28",
+     "has": "Plausible.Postmark.delete_suppressions()"
+    },
     {
      "from": "Email suppression cleaning",
      "to": "Email suppression",
@@ -11746,7 +12698,7 @@
     "Server runtime",
     "Telemetry",
     "Sentry",
-    "OpenTelemetry"
+    "OpenTelemetry Collector"
    ],
    "entries": [
     {
@@ -11761,7 +12713,7 @@
      "what": "error recorded"
     },
     {
-     "node": "OpenTelemetry",
+     "node": "OpenTelemetry Collector",
      "what": "trace recorded"
     }
    ],
@@ -11784,7 +12736,7 @@
     },
     {
      "from": "Telemetry",
-     "to": "OpenTelemetry",
+     "to": "OpenTelemetry Collector",
      "data": "traces and runtime metrics",
      "kind": "trasferisce",
      "cite": "config/runtime.exs:1018",
@@ -11846,7 +12798,9 @@
     "Postgres database",
     "ClickHouse database",
     "Pagerduty",
-    "Instatus"
+    "Instatus",
+    "Event endpoint",
+    "Tracker delivery"
    ],
    "entries": [
     {
@@ -11871,6 +12825,14 @@
     {
      "node": "Instatus",
      "what": "alert raised"
+    },
+    {
+     "node": "Event endpoint",
+     "what": "test event received"
+    },
+    {
+     "node": "Tracker delivery",
+     "what": "script served"
     }
    ],
    "arrows": [
@@ -11881,6 +12843,22 @@
      "kind": "chiama",
      "cite": "test/e2e/main.tf:62",
      "has": "/api/health"
+    },
+    {
+     "from": "Checkly",
+     "to": "Event endpoint",
+     "data": "test event",
+     "kind": "chiama",
+     "cite": "test/e2e/main.tf:178",
+     "has": "/api/event"
+    },
+    {
+     "from": "Checkly",
+     "to": "Tracker delivery",
+     "data": "request of the script",
+     "kind": "chiama",
+     "cite": "test/e2e/main.tf:233",
+     "has": "/js/"
     },
     {
      "from": "Postgres database",
@@ -11913,6 +12891,14 @@
      "kind": "trasferisce",
      "cite": "test/e2e/main.tf:57",
      "has": "instatus"
+    },
+    {
+     "from": "Checkly",
+     "to": "Instatus",
+     "data": "alert on the ingestion",
+     "kind": "trasferisce",
+     "cite": "test/e2e/main.tf:213",
+     "has": "instatus_ingestion"
     }
    ]
   },
@@ -12006,16 +12992,16 @@
      "to": "Let's Encrypt",
      "data": "certificate request",
      "kind": "chiama",
-     "cite": "config/runtime.exs:498",
-     "has": "directory_url: acme_directory_url"
+     "cite": "lib/plausible_web/endpoint.ex:198",
+     "has": "SiteEncrypt.configure"
     },
     {
      "from": "Server runtime",
      "to": "Data folder",
      "data": "certificate",
      "kind": "scrive",
-     "cite": "config/runtime.exs:485",
-     "has": "db_folder"
+     "cite": "lib/plausible_web/endpoint.ex:204",
+     "has": "db_folder: db_folder"
     }
    ]
   },
@@ -12029,13 +13015,19 @@
     "Sources",
     "Icons and pictures",
     "DuckDuckGo Icons",
-    "Gravatar"
+    "Gravatar",
+    "Web app"
    ],
    "entries": [
     {
      "node": "Sources",
      "kind": "rotta",
-     "what": "GET /favicon/sources/:name and GET /avatar/:hash"
+     "what": "GET /favicon/sources/:name"
+    },
+    {
+     "node": "Web app",
+     "kind": "rotta",
+     "what": "GET /avatar/:hash"
     }
    ],
    "effects": [
@@ -12056,6 +13048,14 @@
      "kind": "chiama",
      "cite": "assets/js/dashboard/stats/sources/source-favicon.tsx:19",
      "has": "/favicon/sources/"
+    },
+    {
+     "from": "Web app",
+     "to": "Icons and pictures",
+     "data": "hash of the e-mail of a person",
+     "kind": "chiama",
+     "cite": "lib/plausible_web/components/layouts/header.html.heex:54",
+     "has": "profile_img_url"
     },
     {
      "from": "Icons and pictures",
@@ -12189,7 +13189,9 @@
     "Workflows",
     "Tracker compiler",
     "Tracker npm package",
-    "npm"
+    "npm",
+    "GitHub",
+    "Team notification webhook"
    ],
    "entries": [
     {
@@ -12206,6 +13208,14 @@
     {
      "node": "Tracker npm package",
      "what": "version and module updated"
+    },
+    {
+     "node": "GitHub",
+     "what": "released version committed"
+    },
+    {
+     "node": "Team notification webhook",
+     "what": "team notified"
     }
    ],
    "arrows": [
@@ -12240,6 +13250,22 @@
      "kind": "trasferisce",
      "cite": ".github/workflows/tracker-script-npm-release.yml:55",
      "has": "npm publish"
+    },
+    {
+     "from": "Workflows",
+     "to": "GitHub",
+     "data": "commit of the released version",
+     "kind": "trasferisce",
+     "cite": ".github/workflows/tracker-script-npm-release.yml:59",
+     "has": "EndBug/add-and-commit"
+    },
+    {
+     "from": "Workflows",
+     "to": "Team notification webhook",
+     "data": "outcome of the release",
+     "kind": "trasferisce",
+     "cite": ".github/workflows/tracker-script-npm-release.yml:70",
+     "has": "BUILD_NOTIFICATION_URL"
     }
    ]
   },
@@ -12283,6 +13309,70 @@
      "kind": "chiama",
      "cite": ".github/workflows/tracker.yml:41",
      "has": "npm --prefix ./tracker test"
+    }
+   ]
+  },
+  {
+   "name": "Version of a changed tracker script",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Maintainer",
+    "Workflows",
+    "Tracker compiler",
+    "GitHub"
+   ],
+   "entries": [
+    {
+     "node": "Maintainer",
+     "kind": "evento del repository",
+     "what": "pull request that changes the sources of the tracker"
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "what": "version raised and sizes commented on the pull request"
+    },
+    {
+     "node": "Tracker compiler",
+     "what": "variants built"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Maintainer",
+     "to": "Workflows",
+     "data": "pull request on the script",
+     "kind": "attiva",
+     "cite": ".github/workflows/tracker-script-update.yml:6",
+     "has": "tracker/src/**"
+    },
+    {
+     "from": "Workflows",
+     "to": "Tracker compiler",
+     "data": "build of the two versions to compare",
+     "kind": "chiama",
+     "cite": ".github/workflows/tracker-script-update.yml:92",
+     "has": "node compile.js --suffix pr"
+    },
+    {
+     "from": "Workflows",
+     "to": "GitHub",
+     "data": "commit of the new script version",
+     "kind": "trasferisce",
+     "cite": ".github/workflows/tracker-script-update.yml:75",
+     "has": "EndBug/add-and-commit"
+    },
+    {
+     "from": "Workflows",
+     "to": "GitHub",
+     "data": "comment with the sizes of the script",
+     "kind": "trasferisce",
+     "cite": ".github/workflows/tracker-script-update.yml:105",
+     "has": "actions-comment-pull-request"
     }
    ]
   },
@@ -12352,6 +13442,119 @@
    ]
   },
   {
+   "name": "Check of a dashboard change",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Maintainer",
+    "Workflows",
+    "Dashboard",
+    "Tracker compiler"
+   ],
+   "entries": [
+    {
+     "node": "Maintainer",
+     "kind": "evento del repository",
+     "what": "push to master or stable, or pull request"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Dashboard",
+     "what": "unit tests run"
+    },
+    {
+     "node": "Tracker compiler",
+     "what": "build checked"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Maintainer",
+     "to": "Workflows",
+     "data": "push or pull request",
+     "kind": "attiva",
+     "cite": ".github/workflows/node.yml:6",
+     "has": "pull_request:"
+    },
+    {
+     "from": "Workflows",
+     "to": "Dashboard",
+     "data": "type check, lint and unit tests",
+     "kind": "chiama",
+     "cite": ".github/workflows/node.yml:42",
+     "has": "npm run test --prefix ./assets"
+    },
+    {
+     "from": "Workflows",
+     "to": "Tracker compiler",
+     "data": "build of the variants",
+     "kind": "chiama",
+     "cite": ".github/workflows/node.yml:46",
+     "has": "npm run deploy --prefix ./tracker"
+    }
+   ]
+  },
+  {
+   "name": "Audit of the server dependencies",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Github Actions",
+    "Workflows",
+    "Maintainer",
+    "GitHub"
+   ],
+   "entries": [
+    {
+     "node": "Github Actions",
+     "kind": "orario",
+     "what": "17 6 * * *"
+    },
+    {
+     "node": "Maintainer",
+     "kind": "evento del repository",
+     "what": "push to master or pull request"
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "what": "report in code scanning"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Github Actions",
+     "to": "Workflows",
+     "data": "daily schedule",
+     "kind": "attiva",
+     "cite": ".github/workflows/hex-audit.yml:9",
+     "has": "17 6 * * *"
+    },
+    {
+     "from": "Maintainer",
+     "to": "Workflows",
+     "data": "push or pull request",
+     "kind": "attiva",
+     "cite": ".github/workflows/hex-audit.yml:4",
+     "has": "pull_request:"
+    },
+    {
+     "from": "Workflows",
+     "to": "GitHub",
+     "data": "report of the advisories, for code scanning",
+     "kind": "trasferisce",
+     "cite": ".github/workflows/hex-audit.yml:41",
+     "has": "upload-sarif"
+    }
+   ]
+  },
+  {
    "name": "Publication of the container images",
    "area": "esercizio",
    "types": [
@@ -12361,13 +13564,15 @@
     "Maintainer",
     "Workflows",
     "Server runtime",
-    "GitHub Container Registry"
+    "GitHub Container Registry",
+    "Blacksmith",
+    "Team notification webhook"
    ],
    "entries": [
     {
      "node": "Maintainer",
      "kind": "evento del repository",
-     "what": "a version tag, or a push to master or stable"
+     "what": "a v* tag (Community Edition), or an r* tag or a push to master or stable (Enterprise Edition)"
     }
    ],
    "effects": [
@@ -12378,6 +13583,14 @@
     {
      "node": "Server runtime",
      "what": "release built"
+    },
+    {
+     "node": "Blacksmith",
+     "what": "image built"
+    },
+    {
+     "node": "Team notification webhook",
+     "what": "team notified"
     }
    ],
    "arrows": [
@@ -12400,10 +13613,98 @@
     {
      "from": "Workflows",
      "to": "GitHub Container Registry",
-     "data": "images of the two editions",
+     "data": "image of the Community Edition",
      "kind": "trasferisce",
      "cite": ".github/workflows/build-public-images-ghcr.yml:58",
      "has": "push=true"
+    },
+    {
+     "from": "Workflows",
+     "to": "GitHub Container Registry",
+     "data": "image of the Enterprise Edition",
+     "kind": "trasferisce",
+     "cite": ".github/workflows/build-private-images-ghcr.yml:53",
+     "has": "push: true"
+    },
+    {
+     "from": "Workflows",
+     "to": "Blacksmith",
+     "data": "build of the image of the Enterprise Edition",
+     "kind": "chiama",
+     "cite": ".github/workflows/build-private-images-ghcr.yml:51",
+     "has": "useblacksmith/build-push-action"
+    },
+    {
+     "from": "Workflows",
+     "to": "GitHub Container Registry",
+     "data": "manifest of the two platforms with the tags of the version",
+     "kind": "trasferisce",
+     "cite": ".github/workflows/build-public-images-ghcr.yml:124",
+     "has": "imagetools create"
+    },
+    {
+     "from": "Workflows",
+     "to": "Team notification webhook",
+     "data": "outcome of the build",
+     "kind": "trasferisce",
+     "cite": ".github/workflows/build-private-images-ghcr.yml:67",
+     "has": "BUILD_NOTIFICATION_URL"
+    }
+   ]
+  },
+  {
+   "name": "Preview of a pull request",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Maintainer",
+    "Workflows",
+    "GitHub Container Registry",
+    "GitHub"
+   ],
+   "entries": [
+    {
+     "node": "Maintainer",
+     "kind": "evento del repository",
+     "what": "the preview label is put on a pull request"
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub Container Registry",
+     "what": "image published"
+    },
+    {
+     "node": "GitHub",
+     "what": "address commented"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Maintainer",
+     "to": "Workflows",
+     "data": "label",
+     "kind": "attiva",
+     "cite": ".github/workflows/comment-preview-url.yml:5",
+     "has": "types: [labeled]"
+    },
+    {
+     "from": "Workflows",
+     "to": "GitHub Container Registry",
+     "data": "image of the pull request",
+     "kind": "trasferisce",
+     "cite": ".github/workflows/build-private-images-ghcr.yml:53",
+     "has": "push: true"
+    },
+    {
+     "from": "Workflows",
+     "to": "GitHub",
+     "data": "comment with the address of the preview",
+     "kind": "trasferisce",
+     "cite": ".github/workflows/comment-preview-url.yml:19",
+     "has": "actions-comment-pull-request"
     }
    ]
   },
@@ -12419,7 +13720,8 @@
     "DB-IP",
     "Geolocation database",
     "Tracker compiler",
-    "Compiled tracker scripts"
+    "Compiled tracker scripts",
+    "Dashboard"
    ],
    "entries": [
     {
@@ -12440,6 +13742,10 @@
     {
      "node": "DB-IP",
      "what": "database downloaded"
+    },
+    {
+     "node": "Dashboard",
+     "what": "bundle in the image"
     }
    ],
    "arrows": [
@@ -12482,6 +13788,14 @@
      "kind": "scrive",
      "cite": "lib/mix/tasks/download_country_database.ex:37",
      "has": "File.write!"
+    },
+    {
+     "from": "Server runtime",
+     "to": "Dashboard",
+     "data": "bundle of the pages and of the dashboard",
+     "kind": "chiama",
+     "cite": "Dockerfile:56",
+     "has": "mix assets.deploy"
     }
    ]
   },
@@ -12526,18 +13840,18 @@
     {
      "from": "Migrations",
      "to": "Postgres database",
-     "data": "tables",
+     "data": "Run the upward migration batch for the PostgreSQL repository when selected by the ordered migration sequence.",
      "kind": "scrive",
-     "cite": "lib/plausible_release.ex:63",
-     "has": "interweave_migrate"
+     "cite": "lib/plausible_release.ex:71",
+     "has": "Ecto.Migrator.with_repo(repo"
     },
     {
      "from": "Migrations",
      "to": "ClickHouse database",
-     "data": "tables",
+     "data": "Run the upward migration batch for the ClickHouse repository when selected by the ordered migration sequence.",
      "kind": "scrive",
-     "cite": "lib/plausible_release.ex:63",
-     "has": "interweave_migrate"
+     "cite": "lib/plausible_release.ex:71",
+     "has": "Ecto.Migrator.with_repo(repo"
     }
    ]
   },
@@ -12550,7 +13864,8 @@
    "nodes": [
     "Maintainer",
     "Workflows",
-    "Github Pages"
+    "Github Pages",
+    "jsDelivr"
    ],
    "entries": [
     {
@@ -12563,6 +13878,10 @@
     {
      "node": "Github Pages",
      "what": "documentation published"
+    },
+    {
+     "node": "jsDelivr",
+     "what": "script served"
     }
    ],
    "arrows": [
@@ -12581,6 +13900,14 @@
      "kind": "trasferisce",
      "cite": ".github/workflows/publish-docs.yml:59",
      "has": "publish_dir: ./doc"
+    },
+    {
+     "from": "Github Pages",
+     "to": "jsDelivr",
+     "data": "request of the Mermaid script, from the browser of the reader",
+     "kind": "chiama",
+     "cite": "mix.exs:244",
+     "has": "cdn.jsdelivr.net"
     }
    ]
   },
@@ -12595,13 +13922,14 @@
     "Workflows",
     "Reachability checks",
     "Terraform",
-    "Checkly"
+    "Checkly",
+    "GitHub"
    ],
    "entries": [
     {
      "node": "Maintainer",
      "kind": "evento del repository",
-     "what": "push to master that changes the checks"
+     "what": "push to master that changes the checks (applied), or pull request (planned only)"
     }
    ],
    "effects": [
@@ -12612,6 +13940,10 @@
     {
      "node": "Terraform",
      "what": "state updated"
+    },
+    {
+     "node": "GitHub",
+     "what": "plan commented"
     }
    ],
    "arrows": [
@@ -12646,6 +13978,14 @@
      "kind": "scrive",
      "cite": "test/e2e/main.tf:37",
      "has": "provider \"checkly\""
+    },
+    {
+     "from": "Workflows",
+     "to": "GitHub",
+     "data": "comment with the plan on the pull request",
+     "kind": "trasferisce",
+     "cite": ".github/workflows/terraform-e2e.yml:85",
+     "has": "github.rest.issues.createComment"
     }
    ]
   },
@@ -12657,11 +13997,13 @@
    ],
    "nodes": [
     "Workflows",
-    "IANA"
+    "IANA",
+    "Github Actions",
+    "Team notification webhook"
    ],
    "entries": [
     {
-     "node": "Workflows",
+     "node": "Github Actions",
      "kind": "orario",
      "what": "0 9 1 * *"
     }
@@ -12670,9 +14012,21 @@
     {
      "node": "IANA",
      "what": "registries compared with the committed ones"
+    },
+    {
+     "node": "Team notification webhook",
+     "what": "team notified"
     }
    ],
    "arrows": [
+    {
+     "from": "Github Actions",
+     "to": "Workflows",
+     "data": "monthly schedule",
+     "kind": "attiva",
+     "cite": ".github/workflows/iana-registry-check.yml:6",
+     "has": "0 9 1 * *"
+    },
     {
      "from": "Workflows",
      "to": "IANA",
@@ -12680,6 +14034,14 @@
      "kind": "chiama",
      "cite": ".github/workflows/iana-registry-check.yml:31",
      "has": "mix download_ip_registries"
+    },
+    {
+     "from": "Workflows",
+     "to": "Team notification webhook",
+     "data": "outcome of the comparison",
+     "kind": "trasferisce",
+     "cite": ".github/workflows/iana-registry-check.yml:47",
+     "has": "BUILD_NOTIFICATION_URL"
     }
    ]
   },
@@ -12923,8 +14285,8 @@
    "why": "extra/lib/plausible/api_request_log.ex defines record/1 and the buffer starts with the server, but no call of record/1 was found in lib or extra/lib."
   },
   {
-   "what": "The destination of the team notifications of the workflows.",
-   "why": "Its address is the secret BUILD_NOTIFICATION_URL."
+   "what": "The service behind the webhook of the team notifications.",
+   "why": "Its address is the secret BUILD_NOTIFICATION_URL; the workflows show only the POST and its text."
   },
   {
    "what": "The Paddle Billing API: use in the running product.",
@@ -12935,8 +14297,8 @@
    "why": "PromEx.Plug mounts it with the library's default path; no line of the project writes it."
   },
   {
-   "what": "The pages of plausible.io that the app links, and the tracking of the app by its own script (extra/lib/plausible_web/dogfood.ex).",
-   "why": "They belong to the website of the product, outside the repository."
+   "what": "The pages of plausible.io that the app links (documentation, contact, terms, changelog).",
+   "why": "They belong to the website of the product, outside the repository; only changes.txt is called, and it is a node."
   },
   {
    "what": "The one-off data migrations (lib/plausible/data_migration, priv/data_migrations) are one node with the migrations.",

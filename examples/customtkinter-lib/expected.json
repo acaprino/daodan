@@ -147,7 +147,7 @@
       "name": "darkdetect",
       "declared": "~=0.7.0",
       "resolved": null,
-      "scope": "dev",
+      "scope": "runtime",
       "declared_in": "requirements.txt"
     },
     {
@@ -155,7 +155,7 @@
       "name": "typing-extensions",
       "declared": "~=4.4.0",
       "resolved": null,
-      "scope": "dev",
+      "scope": "runtime",
       "declared_in": "requirements.txt"
     },
     {
@@ -163,7 +163,7 @@
       "name": "packaging",
       "declared": "*",
       "resolved": null,
-      "scope": "dev",
+      "scope": "runtime",
       "declared_in": "requirements.txt"
     },
     {
@@ -171,7 +171,7 @@
       "name": "setuptools",
       "declared": "*",
       "resolved": null,
-      "scope": "dev",
+      "scope": "build",
       "declared_in": "requirements.txt"
     }
   ],
@@ -187,18 +187,34 @@
       "evidence": "pyproject.toml#L3"
     }
   ],
-  "services": [],
+  "services": [
+    {
+      "name": "PyPI",
+      "kind": "registry",
+      "evidence": "dev-proces.md#L25"
+    },
+    {
+      "name": "GitHub",
+      "kind": "repository",
+      "evidence": "dev-proces.md#L16"
+    }
+  ],
   "needs": {
     "container": false,
     "reason": "The unit is a library with a local desktop display dependency and no managed network services."
   },
   "traps": [
     "pyproject.toml declares the setuptools build backend but setup.cfg names the project, lists packages and runtime dependencies, and sets Python >=3.7.",
-    "requirements.txt provides separate constraints. The setup.cfg runtime typing_extensions requirement applies only to Python 3.7 or earlier.",
-    "CTkImage and three examples import Pillow, which is not an install_requires dependency.",
+    "requirements.txt repeats the dependencies with limits for darkdetect and typing-extensions and adds setuptools; no file says when it is installed. The setup.cfg runtime typing_extensions requirement applies only to Python 3.7 or earlier.",
+    "CTkImage, three examples and test_images.py import Pillow, which is not an install_requires dependency.",
     "There is no standalone console script or __main__.py. The package exports run_showroom and Python example scripts supply desktop entry points.",
-    "The automated harness is a Tk event-loop script. The CTkEntry script is separate and opens its own window.",
-    "The MIT LICENSE and MIT classifier conflict with the Creative Commons Zero value in setup.cfg's license field; the bundled Roboto fonts carry Apache License 2.0 metadata."
+    "The automated harness is a Tk event-loop script. The CTkEntry script is separate and opens its own window. test_ctk_toplevel.py run alone never calls main() (line 109).",
+    "The MIT LICENSE and MIT classifier conflict with the Creative Commons Zero value in setup.cfg's license field; the bundled Roboto fonts carry Apache License 2.0 metadata.",
+    "The unit checks read attributes such as current_width and min_width (test_ctk.py:42), which the window classes hold only with a leading underscore.",
+    "test_images.py opens add_folder_dark.png and add_folder_light.png (lines 7 and 8), which are not in the tree.",
+    "Importing the package has effects: it loads the blue theme, reads the system appearance and, on Linux, copies three fonts into ~/.fonts.",
+    "ThemeManager.save_theme opens the file with mode \"r\" before writing (theme_manager.py:55), so it cannot save; no code calls it.",
+    "set_ctk_parent_class changes a name that the constructor uses, after the class CTk was already created on tkinter.Tk (ctk_tk.py:15, 18 and 40)."
   ],
   "cases": [
     "dot-folder-facts",

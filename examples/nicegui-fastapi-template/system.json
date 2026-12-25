@@ -3,7 +3,7 @@
   "root": "nicegui-fastapi-template",
   "scope": "sistema",
   "commit": "2fad9e80bd714dd44acbde2641f32e0ad6eb4612",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "nodes": [
     {
       "name": "NiceGUI and FastAPI application",
@@ -43,6 +43,14 @@
         {
           "at": "app.py:45",
           "has": "app.include_router(items.router"
+        },
+        {
+          "at": "src/backend/endpoints/users.py:16",
+          "has": "get_current_active_superuser"
+        },
+        {
+          "at": "app.py:44",
+          "has": "app.include_router(users.router"
         }
       ],
       "inside": "NiceGUI and FastAPI application",
@@ -58,6 +66,18 @@
         {
           "at": "src/repositories/item.py:103",
           "has": "db.add("
+        },
+        {
+          "at": "src/repositories/item.py:12",
+          "has": "current_user.is_superuser"
+        },
+        {
+          "at": "src/repositories/item.py:76",
+          "has": "item.owner_id != current_user.id"
+        },
+        {
+          "at": "src/repositories/user.py:28",
+          "has": "get_password_hash("
         }
       ],
       "inside": "NiceGUI and FastAPI application",
@@ -94,6 +114,22 @@
         }
       ],
       "position": "external"
+    },
+    {
+      "name": "NiceGUI user storage",
+      "type": "entità",
+      "position": "internal",
+      "what": "Keeps the authentication state and superuser flag for the browser session.",
+      "inside": "NiceGUI and FastAPI application",
+      "members": [
+        "src/frontend/state.py"
+      ],
+      "proof": [
+        {
+          "at": "src/frontend/state.py:26",
+          "has": "app.storage.user"
+        }
+      ]
     }
   ],
   "flows": [
@@ -101,7 +137,8 @@
       "name": "Start the shared web process",
       "area": "esercizio",
       "types": [
-        "funzionale"
+        "operativo",
+        "tecnico"
       ],
       "nodes": [
         "Browser or API user",
@@ -180,7 +217,7 @@
       "effects": [
         {
           "node": "NiceGUI pages",
-          "what": "Displays that user's stored items."
+          "what": "Displays items filtered by owner for ordinary users. Superusers can see items across owners."
         }
       ],
       "arrows": [
@@ -204,9 +241,17 @@
           "from": "Postgres database",
           "to": "Shared repositories",
           "kind": "legge",
-          "data": "Reads item records",
-          "cite": "src/repositories/item.py:84",
-          "has": "db.exec("
+          "data": "Read items for the signed-in owner",
+          "cite": "src/repositories/item.py:93",
+          "has": "Item.owner_id == owner_id"
+        },
+        {
+          "from": "Postgres database",
+          "to": "Shared repositories",
+          "kind": "legge",
+          "data": "Read across owners for a superuser",
+          "cite": "src/repositories/item.py:98",
+          "has": "db.exec(select(Item)"
         }
       ]
     },
@@ -214,7 +259,8 @@
       "name": "Create an item through the HTTP API",
       "area": "funzioni principali",
       "types": [
-        "funzionale"
+        "funzionale",
+        "dati"
       ],
       "nodes": [
         "Browser or API user",
@@ -226,7 +272,7 @@
         {
           "node": "Browser or API user",
           "kind": "rotta",
-          "what": "Posts an item through the application API with authorized identity."
+          "what": "POST /api/v1/item/ as an authenticated user."
         }
       ],
       "effects": [
@@ -272,7 +318,8 @@
         "Browser or API user",
         "NiceGUI pages",
         "Shared repositories",
-        "Postgres database"
+        "Postgres database",
+        "NiceGUI user storage"
       ],
       "entries": [
         {
@@ -311,6 +358,401 @@
           "data": "Looks up the account",
           "cite": "src/repositories/user.py:21",
           "has": "db.exec("
+        },
+        {
+          "from": "Shared repositories",
+          "to": "NiceGUI pages",
+          "kind": "trasferisce",
+          "data": "Use the authenticated account to establish session state",
+          "cite": "src/frontend/pages/login.py:61",
+          "has": "state.set_auth(auth_data)"
+        },
+        {
+          "from": "NiceGUI pages",
+          "to": "NiceGUI user storage",
+          "kind": "scrive",
+          "data": "Store authentication state on success.",
+          "cite": "src/frontend/state.py:26",
+          "has": "app.storage.user"
+        },
+        {
+          "from": "NiceGUI pages",
+          "to": "NiceGUI user storage",
+          "kind": "scrive",
+          "data": "Store the superuser flag.",
+          "cite": "src/frontend/pages/login.py:62",
+          "has": "is_superuser"
+        }
+      ]
+    },
+    {
+      "name": "List visible items through the HTTP API",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "dati"
+      ],
+      "nodes": [
+        "Browser or API user",
+        "FastAPI endpoints",
+        "Shared repositories",
+        "Postgres database"
+      ],
+      "entries": [
+        {
+          "node": "FastAPI endpoints",
+          "kind": "rotta",
+          "what": "GET /api/v1/items/"
+        }
+      ],
+      "effects": [
+        {
+          "node": "FastAPI endpoints",
+          "what": "Returns the items visible to the authenticated user."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Browser or API user",
+          "to": "FastAPI endpoints",
+          "kind": "chiama",
+          "data": "Request the items collection",
+          "cite": "src/backend/endpoints/items.py:11",
+          "has": "router.get(\"/items/\""
+        },
+        {
+          "from": "FastAPI endpoints",
+          "to": "Shared repositories",
+          "kind": "chiama",
+          "data": "Select items for the current user",
+          "cite": "src/backend/endpoints/items.py:17",
+          "has": "item_repo.get_for_user"
+        },
+        {
+          "from": "Postgres database",
+          "to": "Shared repositories",
+          "kind": "legge",
+          "data": "Read the current owner’s items",
+          "cite": "src/repositories/item.py:93",
+          "has": "Item.owner_id == owner_id"
+        },
+        {
+          "from": "Postgres database",
+          "to": "Shared repositories",
+          "kind": "legge",
+          "data": "Read across owners for a superuser",
+          "cite": "src/repositories/item.py:98",
+          "has": "db.exec(select(Item)"
+        },
+        {
+          "from": "Shared repositories",
+          "to": "FastAPI endpoints",
+          "kind": "trasferisce",
+          "data": "Return the visible item list",
+          "cite": "src/backend/endpoints/items.py:17",
+          "has": "return item_repo.get_for_user"
+        }
+      ]
+    },
+    {
+      "name": "Update an item through the HTTP API",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "dati"
+      ],
+      "nodes": [
+        "Browser or API user",
+        "FastAPI endpoints",
+        "Shared repositories",
+        "Postgres database"
+      ],
+      "entries": [
+        {
+          "node": "FastAPI endpoints",
+          "kind": "rotta",
+          "what": "PUT /api/v1/item/{item_id}"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Postgres database",
+          "what": "Persists the change for an existing item when the caller owns it or is a superuser."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Browser or API user",
+          "to": "FastAPI endpoints",
+          "kind": "chiama",
+          "data": "Update request with the item ID",
+          "cite": "src/backend/endpoints/items.py:31",
+          "has": "router.put(\"/item/{item_id}\""
+        },
+        {
+          "from": "FastAPI endpoints",
+          "to": "Shared repositories",
+          "kind": "chiama",
+          "data": "Check the item and the current user",
+          "cite": "src/backend/endpoints/items.py:40",
+          "has": "item_repo.update_for_user"
+        },
+        {
+          "from": "Postgres database",
+          "to": "Shared repositories",
+          "kind": "legge",
+          "data": "Retrieve the item for the ownership or superuser check",
+          "cite": "src/repositories/item.py:69",
+          "has": "db.get(Item, id)"
+        },
+        {
+          "from": "Shared repositories",
+          "to": "Postgres database",
+          "kind": "scrive",
+          "data": "Commit the update",
+          "cite": "src/repositories/item.py:119",
+          "has": "db.commit()"
+        }
+      ]
+    },
+    {
+      "name": "Delete an item through the HTTP API",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "dati"
+      ],
+      "nodes": [
+        "Browser or API user",
+        "FastAPI endpoints",
+        "Shared repositories",
+        "Postgres database"
+      ],
+      "entries": [
+        {
+          "node": "FastAPI endpoints",
+          "kind": "rotta",
+          "what": "DELETE /api/v1/item/{item_id}"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Postgres database",
+          "what": "Persists the change for an existing item when the caller owns it or is a superuser."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Browser or API user",
+          "to": "FastAPI endpoints",
+          "kind": "chiama",
+          "data": "Delete request with the item ID",
+          "cite": "src/backend/endpoints/items.py:45",
+          "has": "router.delete(\"/item/{item_id}\""
+        },
+        {
+          "from": "FastAPI endpoints",
+          "to": "Shared repositories",
+          "kind": "chiama",
+          "data": "Check the item and the current user",
+          "cite": "src/backend/endpoints/items.py:53",
+          "has": "item_repo.delete_for_user"
+        },
+        {
+          "from": "Postgres database",
+          "to": "Shared repositories",
+          "kind": "legge",
+          "data": "Retrieve the item for the ownership or superuser check",
+          "cite": "src/repositories/item.py:69",
+          "has": "db.get(Item, id)"
+        },
+        {
+          "from": "Shared repositories",
+          "to": "Postgres database",
+          "kind": "scrive",
+          "data": "Commit the deletion",
+          "cite": "src/repositories/item.py:127",
+          "has": "db.commit()"
+        }
+      ]
+    },
+    {
+      "name": "Create a user from the administration API",
+      "area": "amministrazione",
+      "types": [
+        "funzionale",
+        "dati"
+      ],
+      "nodes": [
+        "Browser or API user",
+        "FastAPI endpoints",
+        "Shared repositories",
+        "Postgres database"
+      ],
+      "entries": [
+        {
+          "node": "FastAPI endpoints",
+          "kind": "rotta",
+          "what": "POST /api/v1/user/ as a superuser."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Postgres database",
+          "what": "Stores a new account with a password hash when the email is available."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Browser or API user",
+          "to": "FastAPI endpoints",
+          "kind": "chiama",
+          "data": "Submit the new user to the protected endpoint",
+          "cite": "src/backend/endpoints/users.py:10",
+          "has": "router.post(\"/user/\""
+        },
+        {
+          "from": "FastAPI endpoints",
+          "to": "Shared repositories",
+          "kind": "chiama",
+          "data": "Register the user after the superuser dependency succeeds",
+          "cite": "src/backend/endpoints/users.py:21",
+          "has": "user_repo.register"
+        },
+        {
+          "from": "Postgres database",
+          "to": "Shared repositories",
+          "kind": "legge",
+          "data": "Check whether the email is already in use",
+          "cite": "src/repositories/user.py:21",
+          "has": "User.email == email"
+        },
+        {
+          "from": "Shared repositories",
+          "to": "Postgres database",
+          "kind": "scrive",
+          "data": "Commit the new user",
+          "cite": "src/repositories/user.py:33",
+          "has": "db.commit()"
+        }
+      ]
+    },
+    {
+      "name": "Obtain an API access token",
+      "area": "accesso e identità",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Browser or API user",
+        "FastAPI endpoints",
+        "Shared repositories",
+        "Postgres database"
+      ],
+      "entries": [
+        {
+          "node": "FastAPI endpoints",
+          "kind": "rotta",
+          "what": "POST /login/access-token"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Browser or API user",
+          "what": "Receives an access token when the account is active and the credentials are valid."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Browser or API user",
+          "to": "FastAPI endpoints",
+          "kind": "chiama",
+          "data": "Submit the OAuth2 login form",
+          "cite": "src/backend/endpoints/login.py:12",
+          "has": "router.post(\"/login/access-token\""
+        },
+        {
+          "from": "FastAPI endpoints",
+          "to": "Shared repositories",
+          "kind": "chiama",
+          "data": "Authenticate the supplied account",
+          "cite": "src/backend/endpoints/login.py:17",
+          "has": "user_repo.authenticate"
+        },
+        {
+          "from": "Postgres database",
+          "to": "Shared repositories",
+          "kind": "legge",
+          "data": "Find the user by email",
+          "cite": "src/repositories/user.py:21",
+          "has": "User.email == email"
+        },
+        {
+          "from": "Shared repositories",
+          "to": "FastAPI endpoints",
+          "kind": "trasferisce",
+          "data": "Return the active account after verification",
+          "cite": "src/repositories/user.py:44",
+          "has": "return user"
+        },
+        {
+          "from": "FastAPI endpoints",
+          "to": "Browser or API user",
+          "kind": "trasferisce",
+          "data": "Return an access token for the account ID",
+          "cite": "src/backend/endpoints/login.py:21",
+          "has": "security.create_access_token(user.id)"
+        }
+      ]
+    },
+    {
+      "name": "Sign out and clear the browser session",
+      "area": "accesso e identità",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Browser or API user",
+        "NiceGUI pages",
+        "NiceGUI user storage"
+      ],
+      "entries": [
+        {
+          "node": "Browser or API user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Choose Logout in the menu."
+        }
+      ],
+      "effects": [
+        {
+          "node": "NiceGUI pages",
+          "what": "Return to the sign-in page with the user state cleared."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Browser or API user",
+          "to": "NiceGUI pages",
+          "kind": "attiva",
+          "data": "Select Logout.",
+          "cite": "src/frontend/layouts/default.py:60",
+          "has": "on_click=handle_logout"
+        },
+        {
+          "from": "NiceGUI pages",
+          "to": "NiceGUI user storage",
+          "kind": "scrive",
+          "data": "Clear the user storage.",
+          "cite": "src/frontend/layouts/default.py:22",
+          "has": "app.storage.user.clear()"
+        },
+        {
+          "from": "NiceGUI pages",
+          "to": "Browser or API user",
+          "kind": "trasferisce",
+          "data": "Navigate to the sign-in page.",
+          "cite": "src/frontend/layouts/default.py:23",
+          "has": "ui.navigate.to(\"/login\")"
         }
       ]
     }
@@ -342,7 +784,7 @@
     },
     {
       "name": "amministrazione",
-      "present": false
+      "present": true
     },
     {
       "name": "esercizio",

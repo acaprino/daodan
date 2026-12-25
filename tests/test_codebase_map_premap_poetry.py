@@ -13,7 +13,7 @@ from packaging.requirements import Requirement
 
 from daodan.core import engine_tools, premap, snapshot
 from daodan.core.indexers import python_prep
-from daodan.core.premap import command_nodes, poetry
+from daodan.core.premap import command_nodes, poetry, python_build
 
 PYPROJECT = ('[tool.poetry]\nname = "svc"\nversion = "1.2.0"\n\n[tool.poetry.dependencies]\npython = "^3.11"\n'
              'requests = "^2.31"\n\n[tool.poetry.group.dev.dependencies]\npytest = "^8"\n\n'
@@ -67,6 +67,31 @@ def test_poetry_s_show_of_the_lock_is_the_package_graph_of_the_project(tmp_path)
     assert graph["nodes"][0]["manifest"] == "api/pyproject.toml"
 
 
+def test_the_lock_names_the_packages_pypi_does_not_give_and_pypi_for_the_others(tmp_path):
+    lock = LOCK + ('\n[[package]]\nname = "Corp_Lib"\nversion = "1.0"\n[package.source]\ntype = "legacy"\n'
+                   'url = "https://user:token@pypi.corp.example/simple"\nreference = "corp"\n'
+                   '\n[[package]]\nname = "near"\nversion = "1.0"\n[package.source]\ntype = "directory"\nurl = "../near"\n')
+    manifest = project(tmp_path, {"pyproject.toml": PYPROJECT, "poetry.lock": lock})
+    record = premap.write(manifest, sources=(python_build,))
+    [unit], [said] = record["units"], record["package_origins"]
+    assert unit["registries"] == ["https://example.org", "https://pypi.corp.example", "https://pypi.org"]
+    assert (said["path"], said["origins"]) == (unit["root"], {
+        "==": "https://pypi.org", "corp-lib": "https://pypi.corp.example", "near": "file:", "tool": "https://example.org"})
+
+
+def test_a_linked_lock_keeps_the_graphs_and_says_that_its_sources_are_not_known(tmp_path):
+    root = tmp_path / "proj"
+    (root / "b").mkdir(parents=True)
+    (root / "b/poetry.lock").symlink_to("../a/poetry.lock")
+    manifest = project(tmp_path, {"a/pyproject.toml": PYPROJECT, "a/poetry.lock": LOCK, "b/pyproject.toml": PYPROJECT})
+    record = premap.write(manifest, sources=(poetry, python_build), runner=lambda commands, **_: [
+        {"returncode": 0, "stdout": json.dumps(SHOWN[c["argv"][-1]]), "stderr": "", "root": "/work"} for c in commands])
+    assert [graph["path"] for graph in record["package_graphs"]] == ["a/poetry.lock", "b/poetry.lock"]
+    assert [said["path"] for said in record["package_origins"]] == ["a"]
+    [gap] = [gap for gap in record["gaps"] if gap["path"] == "b/poetry.lock"]
+    assert gap["kind"] == "manifest_unreadable" and gap["cause"] == "poetry.lock is a link" and str(tmp_path) not in json.dumps(gap)
+
+
 def test_a_show_that_fails_is_a_model_failed_gap_naming_poetry_s_words(tmp_path):
     manifest = project(tmp_path, {"pyproject.toml": PYPROJECT, "poetry.lock": LOCK})
     record = premap.write(manifest, sources=(poetry,), runner=lambda commands, **_: [
@@ -97,13 +122,14 @@ def test_the_lock_pins_every_group_with_its_markers_and_leaves_out_what_is_no_re
     expected = sorted(pins)
     assert python_prep._declared_requirements(tmp_path, ["poetry.lock"], "uv", {}) == expected
     (tmp_path / "pyproject.toml").write_text(PYPROJECT, encoding="utf-8")
-    assert engine_tools._declared_requirements(tmp_path, ["pyproject.toml"], "uv") == expected
+    assert python_prep._declared_requirements(
+        tmp_path, uv="uv", env={}, **engine_tools.python_inputs(tmp_path, ["pyproject.toml"])
+    ) == expected
     assert python_prep._declared_requirements(tmp_path, ["pyproject.toml"], "uv", {}) == expected
     (tmp_path / "poetry.lock").unlink()
-    # Without a lock, Poetry's constraints still bind both wheel environments.
+    # Without a lock, Poetry's constraints still bind the wheel environment.
     inputs = engine_tools.python_inputs(tmp_path, ["pyproject.toml"])
-    host = engine_tools._declared_requirements(tmp_path, ["pyproject.toml"], "uv")
-    assert host == python_prep._declared_requirements(tmp_path, uv="uv", env={}, **inputs)
+    host = python_prep._declared_requirements(tmp_path, uv="uv", env={}, **inputs)
     assert set(map(Requirement, host)) == {Requirement("pytest>=8,<9"), Requirement("requests>=2.31,<3.0")}
 
 
@@ -137,5 +163,7 @@ def test_a_lock_with_only_non_registry_packages_does_not_fall_back_to_project_de
     lock = "".join(f'[[package]]\nname = "pkg-{kind}"\nversion = "1"\n[package.source]\ntype = "{kind}"\n'
                    for kind in ("git", "directory", "file", "url", "legacy"))
     (tmp_path / "poetry.lock").write_text(lock, encoding="utf-8")
-    assert engine_tools._declared_requirements(tmp_path, ["pyproject.toml"], "uv") == []
+    assert python_prep._declared_requirements(
+        tmp_path, uv="uv", env={}, **engine_tools.python_inputs(tmp_path, ["pyproject.toml"])
+    ) == []
     assert python_prep._declared_requirements(tmp_path, ["pyproject.toml"], "uv", {}) == []

@@ -1,20 +1,23 @@
 """The Python observer: the project's tests under the exact recorder (`python_record.py`, sys.monitoring).
 
 `plan` reads the pre-map alone. The command is the one the project declares (its `tests` entries, from
-`premap/python_tests.py`): `python -m pytest` or `python -m unittest` with the arguments written, in the folder
+`premap/python_tests.py` and CI): `python -m pytest`, `python -m unittest` or Django's `manage.py test` /
+`django-admin test` with the arguments written, in the folder
 stated, pytest with its own `KEEP_GOING` so a module that does not import stops no other; a project that
-declares neither is a `no_test_command` gap, never a command of ours. A pytest entry
-inside the folders another one is given is collected by that one, and makes no run. Each run uses the
+declares none is a `no_test_command` gap, never a command of ours. A pytest entry
+inside the scope of another is reported without a separate run. Each run uses the
 environment of the Python folder that holds it (`preparation.restores`: the folder with the manifest, restored
 by uv, Poetry or pip as its lockfile says), else the project's only one (a manifest inside the test folders is
 a fixture's, not the tests'), else an empty one. The recorder needs
 sys.monitoring, Python 3.12 or later: a project that states an older Python (a version, or a range that ends
-below 3.12) is a `python_too_old` gap and its tests do not run. In a folder uv restores, uv picks the interpreter
-as `uv sync` does (a version file, else requires-python; downloaded when none installed has it), and a run whose
-request excludes the image's Python says it (`python_request`: a version file's, else the pyproject's) beside the
-version it ran on; elsewhere an exact version the image does not hold is installed by the preparation (mise,
-`preparation.toolchains`), and a range that excludes the image's Python and names no version is a
-`python_unavailable` gap.
+below 3.12) is a `python_too_old` gap and its tests do not run. The preparation installs the stated Python (mise,
+`preparation.toolchains`): the newest release that is the version a file names and lies in every stated range. The
+run says what it asks (`toolchains`), and runs that ask different Pythons go in containers of their own (`dynamic.run`).
+Statements no release satisfies together are a `python_unavailable` gap. A suite whose Python was not installed
+(`toolchain_unavailable`) does not start on the image's. In a folder uv restores, `uv sync` picks the interpreter, the
+first on the path that what it reads admits (`_uv_reads`): the preparation installs a release of that alone, or the
+latest where the pinned list has none, and uv passes over a Python it does not admit and downloads its own. A run whose
+request excludes the image's Python says it (`python_request`) beside the version it ran on.
 
 `observe` is one container run (`container.run_in_container`, `IMAGE`). The preparation, with the registries and
 the hosts the project declares (the plan's `declared`, which `dynamic.run` adds): the toolchain, uv, where the
@@ -40,19 +43,21 @@ import json
 import posixpath
 import re
 import shlex
+import tomllib
 from pathlib import Path
 
 from daodan.core.analysis_services import Observation, ObservationFailure, ObservationPlan
 
 from daodan.core import dynamic
-from daodan.core import preparation, versions
+from daodan.core import preparation, test_runners, versions
+from daodan.core.container import ANSI
 from daodan.core.versions import python_admits as admits
 from daodan.core.dynamic import python_record
 from daodan.core.indexers.python import IMAGE  # the image the Python analyzer runs in
 from daodan.core.paths import inside
 
 # The observer this module is (`dynamic.observers`): its entry, its recorder's version, the languages it observes.
-NAME, VERSION, LANGUAGES = "dynamic-record-python", python_record.VERSION, ("python",)
+NAME, VERSION, LANGUAGES = "dynamic-record-python", f"{python_record.VERSION}+2", ("python",)
 RECORDER = Path(python_record.__file__).resolve()
 from daodan.core.test_runners import PYTHON_RUNNERS as RUNNERS  # the runners of the pre-map's `tests` it starts, each as `python -m <runner>`
 # pytest's own option: a module that does not import (an optional dependency, a service) stops no other one.
@@ -71,17 +76,23 @@ MEMORY = 3 * 2**30
 LIMIT = 3600  # the seconds one run of the tests may take: the recorder costs 6 to 10 times the suite's time
 OUT, SITE = "/daodan/out", "/daodan/site"
 IN, VENVS = preparation.IN, preparation.VENVS
+# The last is the run's gateway refusing a host: the TLS alert access_denied, as Python's ssl names it.
 UNREACHABLE = re.compile(r"ConnectionRefusedError|Connection refused|Network is unreachable|"
-                         r"Temporary failure in name resolution|Name or service not known")
+                         r"Temporary failure in name resolution|Name or service not known|"
+                         r"TLSV1_ALERT_ACCESS_DENIED")
 MARK = re.compile(r"^DAODAN-DYNAMIC (\d+) (\S+) ?(.*)$", re.M)
 COLLECTING = re.compile(r"^_+ ERROR collecting (.+?) _+$", re.M)  # pytest's header of a module it could not collect
-SUMMARY = re.compile(r"^=*\s*((?:\d+ \w+, )*\d+ \w+) in [\d.]+s\b", re.M)  # pytest's last line: `1 failed, 2 passed`
-ANSI = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")  # a terminal's colours: pytest's with --color=yes or FORCE_COLOR
+# The runners' text logs can contain arbitrary project output. Bound counts before converting to integers.
+SUMMARY = re.compile(r"^=*[ \t]*((?:\d{1,10} \w+, )*\d{1,10} \w+) in [\d.]+s\b", re.M)  # pytest
+# A wrapper can invoke unittest.TextTestRunner in a subprocess. Its TestResult object stays there.
+# Use the runner's complete summary, including skips in the total, never the name of the script.
+UNITTEST = re.compile(r"^Ran ([1-9]\d{0,9}) tests? in \d+\.\d+s\r?\n\r?\n"
+                      r"(?:OK|FAILED)(?: \(([^()\r\n]+)\))?\r?$", re.M)
 RAN = ("passed", "failed", "xfailed", "xpassed")
 # what the preparation could not install for a run: the project, or its tests' dependencies; then the install's tail
 NOT_INSTALLED = re.compile(r"DAODAN-DYNAMIC (\d+) (not-installed|deps-failed)\n((?:.*\n)*?)DAODAN-DYNAMIC-END")
 VERSION_FILES = (".python-version", ".python-versions")  # what uv reads before a pyproject's requires-python
-TOX_ONLY = re.compile(r"\{|^[!\w,.-]+:\s")  # a tox substitution, or a factor's condition: Daodan evaluates neither
+TOX_ONLY = preparation.python.TOX_ONLY
 
 
 def _tox_env(argv: list[str]) -> str | None:
@@ -114,11 +125,11 @@ def _given(test: dict) -> list[str]:
     return [posixpath.normpath(f"{test['root']}/{arg}") for arg in test.get("args", ())] or [test["root"]]
 
 
-def _python(stated: list[dict], picked: bool = False) -> tuple[dict | None, dict | None]:
-    """`(gap, toolchain)` of the Pythons a run's folders state: the gap that keeps the run from starting, else
-    the exact version the preparation installs when the image's is not it. `picked`: uv picks the interpreter,
-    and only a Python older than the recorder's is a gap."""
-    install = None
+def _python(stated: list[dict]) -> tuple[dict | None, list[dict]]:
+    """`(gap, statements)` of the Pythons a run's folders state: the gap that keeps the run from starting, else what
+    the run's Python must satisfy, the version a file names in every range (one the image does not hold before one it
+    does), then the ranges."""
+    named, ranges = [], []
     for item in stated:
         version, where = str(item["version"]), item.get("declared_in")
         # A single PEP 440 equality such as ==3.13.* names a toolchain just like the version file's 3.13.
@@ -126,23 +137,32 @@ def _python(stated: list[dict], picked: bool = False) -> tuple[dict | None, dict
         admitted = admits(version, PYTHON)
         if bare:
             numbers = versions.numeric_release(bare)
-            if numbers is not None and numbers[:2] < MONITORING[:len(numbers[:2])]:
-                admitted = False
-            elif not admitted:
-                install = install or {**item, "version": bare}
+            if numbers is None or numbers[:2] >= MONITORING[:len(numbers[:2])]:
+                named.append({**item, "version": bare})
                 continue
-        if admitted is not False:
+        elif admitted is None:
             continue
         if bare or versions.python_at_least(version, MONITORING) is False:
             return {"kind": "python_too_old", "path": where,
                     "detail": f"the project states Python {version} ({where}): the recorder needs sys.monitoring, "
                               "Python 3.12 or later, and the tests are not run on a Python the project does not "
-                              "state"}, None
-        if not picked:
-            return {"kind": "python_unavailable", "path": where,
-                    "detail": f"the project states Python {version} ({where}): a range that excludes the image's "
-                              f"{'.'.join(map(str, PYTHON))} and names no version to install"}, None
-    return None, None if picked else install
+                              "state"}, []
+        ranges.append(item)
+    fits = [one for one in named if _clash([one], ranges) is None]
+    clash = _clash(ranges, ranges) or (None if fits else _clash(ranges, named))
+    if clash:
+        one, other = clash
+        return {"kind": "python_unavailable", "path": one["declared_in"],
+                "detail": f"the project states Python {one['version']} ({one['declared_in']}) and {other['version']} "
+                          f"({other['declared_in']}): no Python satisfies both"}, []
+    chosen = next((one for one in fits if not admits(one["version"], PYTHON)), fits[0] if fits else None)
+    return None, [*([chosen] if chosen else []), *ranges]
+
+
+def _clash(some: list[dict], others: list[dict]) -> tuple[dict, dict] | None:
+    """The first two statements, one of each list, that no Python satisfies together."""
+    return next(((one, other) for one in some for other in others
+                 if versions.python_disjoint(str(one["version"]), str(other["version"]))), None)
 
 
 def stated_python(stated: list[dict], env: str) -> dict | None:
@@ -156,30 +176,51 @@ def stated_python(stated: list[dict], env: str) -> dict | None:
     return {"version": item["version"], "declared_in": item["declared_in"]} if item else None
 
 
-def _request(stated: list[dict], env: str) -> dict | None:
-    """`stated_python` when the image's Python is not one it admits."""
-    item = stated_python(stated, env)
-    return item if item and admits(str(item["version"]), PYTHON) is False else None
+def _uv_reads(stated: list[dict], env: str, read) -> list[dict]:
+    """What `uv sync` reads to pick the Python of `env`, its project: the version file there, and the range uv wrote in
+    the lock, the one every member of the workspace admits."""
+    lock = posixpath.normpath(f"{env}/uv.lock")
+    try:
+        locked = tomllib.loads(read(lock) or "").get("requires-python")
+    except tomllib.TOMLDecodeError:  # uv says so itself, in the restore
+        locked = None
+    return [*(item for item in stated if posixpath.basename(item["declared_in"]) in VERSION_FILES
+              and (posixpath.dirname(item["declared_in"]) or ".") == env),
+            *([{"tool": "python", "version": locked, "declared_in": lock}] if isinstance(locked, str) else [])]
 
 
 def _runner_args(argv: list[str], runner: str) -> list[str] | None:
     """Arguments after `runner` when `argv` invokes `pytest` or `unittest` directly (or behind an environment's
     `run`, such as `uv run pytest -v`), else None (run `argv` as a script)."""
+    if runner not in ("pytest", "unittest"):
+        return None
     from daodan.core.premap import python_tests
-    words = list(argv)
-    if words[:2] in (["uv", "run"], ["poetry", "run"], ["pdm", "run"], ["pipenv", "run"], ["hatch", "run"]):
-        words = words[2:]
-    matched, rest = python_tests.runner(words)
+    matched, rest = python_tests.runner(list(argv))
     return list(rest) if matched == runner else None
 
 
+def invocation(test: dict) -> dict:
+    """The observer's words for a Python suite, also used to match a selection to its declaration."""
+    argv, runner = test.get("argv"), test["runner"]
+    if argv and not test.get("script") and runner == test_runners.DJANGO_RUNNER:
+        from daodan.core.premap import python_tests
+        if unwrapped := python_tests.unwrap_coverage_django(argv):
+            return {"argv": unwrapped}
+    parsed = _runner_args(argv, runner) if argv and not test.get("script") else None
+    if test.get("script") or (argv and parsed is None):
+        return {"argv": list(argv), "script": True}
+    args = parsed if parsed is not None else test.get("args", ())
+    return {"argv": ["-m", *runner.split(), *args, *([KEEP_GOING] if runner == "pytest" else [])]}
+
+
 def plan(record: dict, files: list[str], read, *, recorder: bool = True) -> ObservationPlan:
-    """`{runs, gaps, toolchains}` from the pre-map `record`, the snapshot's `files` and `read(rel)`, a file's
+    """`{runs, gaps, vcs}` from the pre-map `record`, the snapshot's `files` and `read(rel)`, a file's
     text: see the module's docstring. Without the `recorder` (the module's test gate runs the command, records
     nothing) the recorder's refusals of a Python (`_python`) do not drop a run. A run is `{root, runner, declared_in, argv, env, manager, install}`:
     `argv` follows the environment's Python, `env` is the folder whose environment it uses (None: an empty
     one), `manager` what restores it, `install` whether the folder's project is installed in it; `deps` are the
-    entry's, and `python_request` is said where uv picks the Python (`_request`)."""
+    entry's, `toolchains` the Python the preparation installs for it, and `python_request` the statement uv reads
+    where the image's Python is not one it admits."""
     from daodan.core import premap
     tests = sorted([*(test for test in record.get("tests", []) if test.get("runner") in RUNNERS),
                     *dynamic.scripted(record, [root or "." for root in premap.roots(record, ("python-project",))])],
@@ -188,18 +229,18 @@ def plan(record: dict, files: list[str], read, *, recorder: bool = True) -> Obse
     # explicitly selected tox; when pytest/unittest has TOX_ONLY deps and tox is present, let tox run instead.
     tox_roots = {t["root"] for t in tests if t.get("runner") == "tox"}
     clean_direct = {
-        t["root"] for t in tests if t.get("runner") in ("pytest", "unittest")
+        t["root"] for t in tests if t.get("runner") in ("pytest", "unittest", test_runners.DJANGO_RUNNER)
         and not any(TOX_ONLY.search(line) for line in (t.get("deps") or {}).get("requirements", ()))
     }
     tests = [
         t for t in tests
         if not (t.get("runner") == "tox" and t["root"] in clean_direct
                 and t.get("by") != "user" and t.get("source") != "user")
-        and not (t.get("runner") in ("pytest", "unittest") and t["root"] in tox_roots
+        and not (t.get("runner") in ("pytest", "unittest", test_runners.DJANGO_RUNNER) and t["root"] in tox_roots
                  and t["root"] not in clean_direct)
     ]
     if not tests:
-        return {"runs": [], "toolchains": [], "gaps": [{
+        return {"runs": [], "gaps": [{
             "kind": "no_test_command",
             "detail": "no file of the project declares how its Python tests run (a pytest configuration, a "
                       "conftest.py, pytest among the declared dependencies, a `python -m unittest` line in tox.ini "
@@ -207,13 +248,19 @@ def plan(record: dict, files: list[str], read, *, recorder: bool = True) -> Obse
     # The snapshot keeps no lockfile: the ones the checkout holds beside a manifest name the folder's manager.
     files = [*files, *preparation.python_locks(files, read)]
     held = preparation.python_environments(files)
-    files, runs, gaps, toolchains = set(files), [], [], []
+    files, runs, gaps = set(files), [], []
+    record_pythons = [item for item in record.get("toolchains", []) if item.get("tool") == "python"
+                      and item.get("version") and item.get("declared_in")]
+    uv_reads: dict[str, list[dict]] = {}  # one lock is read once for the suites of its environment
     for test in tests:
         root = test["root"]
-        # A folder inside what another pytest run is given is collected by that run: a fixture project, or a member.
+        # A parent can collect a nested suite, but its testpaths and ignore rules may also exclude it.
         if test["runner"] == "pytest" and any(
                 other is not test and other["runner"] == "pytest" and folder != root and inside(root, folder)
                 for other in tests for folder in _given(other)):
+            gaps.append({"kind": "not_planned", "root": root, "runner": "pytest", "path": test.get("declared_in"),
+                         "detail": f"{root}: no separate pytest run inside another suite's scope. "
+                                   "Collection by the parent has not been verified."})
             continue
         # Outside every Python folder: the project's only one, the manifests inside the test folders apart.
         apart = [folder for folder in held if test["runner"] != "pytest"
@@ -221,23 +268,29 @@ def plan(record: dict, files: list[str], read, *, recorder: bool = True) -> Obse
         env = preparation.python_environment(held, root)
         if env is None:
             env = apart[0] if len(apart) == 1 else None
-        stated = [item for item in record.get("toolchains", []) if item.get("tool") == "python"
-                  and item.get("version") and item.get("declared_in")
-                  and (_above(root, item["declared_in"]) or (env is not None and _above(env, item["declared_in"])))]
-        picked = held.get(env) == "uv"
-        gap, install = _python(stated, picked)
+        stated = [item for item in record_pythons if _above(root, item["declared_in"])
+                  or (env is not None and _above(env, item["declared_in"]))]
+        gap, asked = _python(stated)
+        request = None
+        if held.get(env) == "uv" and (gap is None or gap["kind"] != "python_too_old"):  # uv reads no other statement
+            if env not in uv_reads:
+                uv_reads[env] = _uv_reads(record_pythons, env, read)
+            gap, asked = _python(uv_reads[env])
+            request = {key: asked[0][key] for key in ("version", "declared_in")} if asked else None
         if gap and recorder:
             gaps.append(gap)
             continue
-        if install and install not in toolchains:
-            toolchains.append(install)
-        request = _request(stated, env) if picked else None
+        manager = "tox" if test["runner"] == "tox" else held.get(env)
+        if manager in preparation.python.PROJECT_MANAGERS or manager == "tox":
+            asked.extend(preparation.base.nearest_toolchains(record.get("toolchains", ()), root, {manager}))
+        wanted = {"toolchains": asked} if asked else {}
+        said = request and admits(str(request["version"]), PYTHON) is False
         deps = test.get("deps")
         if test["runner"] == "tox":
             argv = list(test.get("argv") or ["tox", "run"])
             runs.append({"root": root, "runner": "tox", "declared_in": test.get("declared_in"),
                          "argv": argv, "tox_env": _tox_env(argv), "env": None, "manager": None, "install": False,
-                         **({"deps": deps} if deps else {})})
+                         **({"deps": deps} if deps else {}), **wanted})
             continue
         unexpanded = [line for line in (deps or {}).get("requirements", ()) if TOX_ONLY.search(line)]
         if unexpanded:
@@ -248,19 +301,15 @@ def plan(record: dict, files: list[str], read, *, recorder: bool = True) -> Obse
         manifest = posixpath.normpath(f"{env}/pyproject.toml") if env is not None else None
         packaged = env is not None and (posixpath.normpath(f"{env}/setup.py") in files or (
             manifest in files and "[build-system]" in read(manifest)))
-        parsed = _runner_args(test["argv"], test["runner"]) if test.get("argv") and not test.get("script") else None
-        as_script = bool(test.get("script") or (test.get("argv") and parsed is None))
         runs.append({"root": root, "runner": test["runner"], "declared_in": test.get("declared_in"),
-                     **({"argv": list(test["argv"]), "script": True} if as_script else {"argv": [
-                         "-m", test["runner"], *(parsed if parsed is not None else test.get("args", ())), *(
-                             [KEEP_GOING] if test["runner"] == "pytest" else [])]}),
+                     **invocation(test),
                      "env": env, "manager": held.get(env), "install": bool(packaged),
-                     **({"deps": deps} if deps else {}), **({"python_request": request} if request else {})})
+                     **({"deps": deps} if deps else {}), **({"python_request": request} if said else {}), **wanted})
     # an environment whose restore would install a local dependency outside the copy is not made: its runs do not run
     local = preparation.local_dependencies(sorted(files), read, "python")
     blocked = preparation.refused({run["env"] for run in runs if run["env"] is not None}, local)
     runs = [run for run in runs if run["env"] not in blocked]
-    return {"runs": runs, "gaps": gaps + local, "toolchains": toolchains,
+    return {"runs": runs, "gaps": gaps + local,
             "vcs": preparation.python_vcs(sorted(files), read)}
 
 
@@ -271,47 +320,29 @@ def _interpreter(number: int, run: dict) -> str:
     return preparation.python_interpreter(run["env"], run["manager"], "/work")
 
 
-def _installs(run: dict, python: str) -> list[tuple[str, str]]:
-    """`(folder, command)` of what installs a run's `deps` in its environment. In a folder uv restores, its
-    groups and extras are uv sync's, from the lock and the workspace; the rest is `uv pip install`'s, from the
-    folder of the file that declares them, where its relative paths start: an option line split as a shell would,
-    a requirement as written, the extras with the project, the groups by name. A line `TOX_ONLY` stays out."""
-    deps, found = run.get("deps") or {}, []
-    named = [word for key, flag in (("groups", "--group"), ("extras", "--extra")) for name in deps.get(key, ())
-             for word in (flag, name)]
-    if run["manager"] == "uv" and named:
-        venv = shlex.quote(preparation.python.venv(run["env"]))
-        found.append((run["env"], f"UV_PROJECT_ENVIRONMENT={venv} uv sync -q --locked --inexact --all-packages"
-                                  f" --no-install-project {shlex.join(named)}"))
-        deps = {"requirements": deps.get("requirements", ())}
-    words = [word for line in deps.get("requirements", ()) if not TOX_ONLY.search(line)
-             for word in (shlex.split(line) if line.startswith("-") else [line])]
-    words += ["-e", f".[{','.join(deps['extras'])}]"] if deps.get("extras") else []
-    words += [word for group in deps.get("groups", ()) for word in ("--group", group)]
-    if words:
-        found.append((posixpath.dirname(run["deps"]["declared_in"].split("#", 1)[0]) or ".",
-                      f"uv pip install -q --python {python} {shlex.join(words)}"))
-    return found
-
-
 def scripts(planned: dict) -> tuple[str, str, dict]:
     """The preparation's script, the execution's, and what the preparation needs beside them (`{files, hosts,
     gaps, tools}`: the downloads the copy carries, the hosts beside the registries, the toolchains no installer has,
     the recipes of `preparation.NEEDS` installed as root before the preparation, which then runs as
     `container.NOBODY`; None where git, which apt installs into the image, keeps the preparation one, as root)."""
     runs = planned["runs"]
-    chains = preparation.toolchains(planned.get("toolchains") or [])
+    stated: list[dict] = []  # the runs of one container ask the same (`dynamic.run`)
+    for run in runs:
+        stated += [item for item in run.get("toolchains", ()) if item not in stated]
     restores: dict[str, list[str]] = {}
     for run in runs:
         if run["env"] is not None and run["env"] not in restores.setdefault(run["manager"], []):
             restores[run["manager"]].append(run["env"])
     vcs = planned.get("vcs") or {"names": [], "hosts": []}
     has_tox = any(run["runner"] == "tox" for run in runs)
-    needs = preparation.setup({"uv", *(["git"] if vcs["names"] or vcs["hosts"] else []),
-                               *(["tox"] if has_tox else ()),
-                               *(need for manager in restores
-                                 for need in preparation.RESTORES[manager].get("needs", ()))})
+    required = {"python", *(restores.keys() & preparation.python.PROJECT_MANAGERS)}
+    if has_tox:
+        required.add("tox")
+    # a range of a uv.lock is uv's to check: a latest release out of it stays unused on the path
+    locked = any(posixpath.basename(str(item.get("declared_in"))) == "uv.lock" for item in stated)
+    chains = preparation.toolchains(stated, required=required, checked={"python"} if locked else ())
     apart = not vcs["names"] and not vcs["hosts"]  # no git (`preparation.IMAGE_NEEDS`)
+    needs = preparation.setup(({"uv"} if apart else {"uv", "git"}) - required)
     prepare = ["set -u", f"mkdir -p {preparation.T}/bin {preparation.ENV['HOME']} {VENVS}", *chains["lines"],
                *([] if apart else needs["lines"]), preparation.UV_ENV, *([preparation.without(vcs["names"])] if vcs["names"] else []),
                *(preparation.restore(manager, folders) for manager, folders in restores.items())]
@@ -323,14 +354,15 @@ def scripts(planned: dict) -> tuple[str, str, dict]:
                 "sys.version_info[:3], int(hasattr(sys, \"monitoring\")))')\"",
                 "  \"$py\" -c 'import sys; sys.exit(not hasattr(sys, \"monitoring\"))' || return",
                 "  start=$(date +%s)",
-                f'  ( cd "/work/$folder" && exec env PYTHONPATH={SITE} DYN_ROOT=/work DYN_OUT={OUT}/observed-$n-%p.json'
+                '  ( cd "/work/$folder" || exit 1',
+                preparation.python.activate('"$py"', "."),
+                f'    exec env PYTHONPATH={SITE} DYN_ROOT=/work DYN_OUT={OUT}/observed-$n-%p.json'
                 f' timeout -s INT -k 30 {LIMIT} {command} ) > {OUT}/tests-$n.log 2>&1',
                 '  echo "DAODAN-DYNAMIC $n exit $? $(( $(date +%s) - start ))"', "}"]
 
     execute = ["set -u", f"mkdir -p {OUT}", f"{PYTHON3} {IN}/{RECORDER.name} site {SITE} || exit 70",
                *function("run", '"$py" "$@"'),
-               # an arbitrary command, its environment first on the path as an activated one is
-               *(function("script", 'env PATH="${py%/*}:$PATH" "$@"')
+               *(function("script", '"$@"')
                  if any(run.get("script") for run in runs) else ()),
                *(["toxrun() {", "  n=$1; folder=$2; work=$3; shift 3",
                   f'  vpy=$(ls "$work"/*/bin/python 2>/dev/null | head -n 1); vpy=${{vpy:-{PYTHON3}}}',
@@ -346,6 +378,12 @@ def scripts(planned: dict) -> tuple[str, str, dict]:
                   f' > {OUT}/tests-$n.log 2>&1',
                   '  echo "DAODAN-DYNAMIC $n exit $? $(( $(date +%s) - start ))"', "}"]
                  if has_tox else ())]
+
+    def started(number: int, run: dict, line: str) -> str:
+        # uv finds or downloads a Python by itself: its environment is there, or the run says it is not
+        return line if run["manager"] == "uv" or not run.get("toolchains") else (
+            f"if [ -x {preparation.T}/bin/python3 ]; then {line}; else echo 'DAODAN-DYNAMIC {number} no-python'; fi")
+
     for number, run in enumerate(runs):
         if run["runner"] == "tox":
             work = f"{preparation.tox.WORK}-{number}"  # one per run: `--notest` in prepare, offline in execute
@@ -354,13 +392,14 @@ def scripts(planned: dict) -> tuple[str, str, dict]:
                            f" {shlex.join([*env_flags, '--notest'])} ) > /tmp/daodan-tox-{number}.log 2>&1 || {{"
                            f" echo 'DAODAN-DYNAMIC {number} deps-failed'; tail -n 12 /tmp/daodan-tox-{number}.log;"
                            " echo DAODAN-DYNAMIC-END; } >&2")
-            execute.append(f"toxrun {number} {shlex.quote(run['root'])} {shlex.quote(work)}"
-                           + (f" {shlex.join(env_flags)}" if env_flags else ""))
+            execute.append(started(number, run, f"toxrun {number} {shlex.quote(run['root'])} {shlex.quote(work)}"
+                                   + (f" {shlex.join(env_flags)}" if env_flags else "")))
             continue
         python = _interpreter(number, run)
         if run["env"] is None:
             prepare.append(f"uv venv -q --python python3 {preparation.python.venv(f'.daodan-{number}')} >&2")
-        for folder, command in _installs(run, python):
+        setup = preparation.python.suite_installs(run["env"], run["manager"], run.get("deps") or {}, python)
+        for folder, command in setup:
             prepare.append(f"( cd {shlex.quote('/work/' + folder)} && {command} ) > /tmp/daodan-deps.log 2>&1 || {{"
                            f" echo 'DAODAN-DYNAMIC {number} deps-failed'; tail -n 8 /tmp/daodan-deps.log;"
                            " echo DAODAN-DYNAMIC-END; } >&2")
@@ -371,8 +410,8 @@ def scripts(planned: dict) -> tuple[str, str, dict]:
         if run["runner"] == "pytest":
             prepare.append(f"{python} -c 'import pytest' 2>/dev/null || {{ uv pip install -q --python {python}"
                            f" pytest=={PYTEST} >&2 && echo 'DAODAN-DYNAMIC {number} brought pytest {PYTEST}' >&2; }}")
-        execute.append(f"{'script' if run.get('script') else 'run'} {number} {shlex.quote(run['root'])} {python}"
-                       f" {shlex.join(run['argv'])}")
+        execute.append(started(number, run, f"{'script' if run.get('script') else 'run'} {number}"
+                                            f" {shlex.quote(run['root'])} {python} {shlex.join(run['argv'])}"))
     declared = (planned.get("declared") or {}).get("hosts", ())
     return ("\n".join([*prepare, "exit 0"]) + "\n", "\n".join([*execute, "exit 0"]) + "\n",
             {"files": [*chains["files"], *needs["files"]], "gaps": chains["gaps"],
@@ -404,6 +443,23 @@ def sites(folder: Path, run: int | None = None, pattern: str | None = None) -> l
     return merged(found)
 
 
+def protocol_events(folder: Path, run: int | None = None, pattern: str | None = None) -> list[dict]:
+    """Validated runtime protocol events (`sql`, `file`) across recorder output files in `folder`."""
+    held: dict[str, dict] = {}
+    for path in sorted(Path(folder).glob(pattern or f"observed-{'*' if run is None else run}-*.json")):
+        try:
+            data = dynamic.decoded(dynamic.recorded(path))
+        except (OSError, ValueError):
+            continue
+        listed = data.get("protocol_events") if isinstance(data, dict) else None
+        if not isinstance(listed, list):
+            continue
+        for item in listed:
+            if dynamic.well_formed_protocol_event(item):
+                held.setdefault(json.dumps(item, sort_keys=True), item)
+    return [held[k] for k in sorted(held)]
+
+
 def merged(found: list[dict]) -> list[dict]:
     """Each site of well-formed `found` once, with every callee seen there, in the order of their places."""
     held: dict = {}
@@ -429,24 +485,30 @@ def _uncollected(log: str) -> list[dict]:
     return found
 
 
-def _summaries(log: str) -> list[dict[str, int]]:
-    """What each pytest summary line of a log counts (`1 failed, 2 passed`), by outcome, its colours removed."""
-    return [{{"errors": "error"}.get(name, name): int(count) for count, name in re.findall(r"(\d+) (\w+)", summary)}
-            for summary in SUMMARY.findall(ANSI.sub("", log))]
-
-
-def summary_counts(log: str) -> dict[str, int]:
-    """What pytest's last summary line counts, by outcome; empty without one."""
-    summaries = _summaries(log)
-    return summaries[-1] if summaries else {}
+def _pytest_results(plain: str) -> tuple[dict[str, int], bool]:
+    """Last pytest counts and whether any session ran tests, including earlier tox environments."""
+    counts, ran = {}, False
+    for summary in SUMMARY.finditer(plain):
+        counts = {"error" if name == "errors" else name: int(count)
+                  for count, name in re.findall(r"(\d+) (\w+)", summary[1])}
+        ran = ran or any(counts.get(name) for name in RAN)
+    return counts, ran
 
 
 def ran_none(log: str) -> bool:
     """Whether pytest's summaries count outcomes and none of them a test that ran (`RAN`): all skipped or deselected.
     A log with several sessions (tox's environments, a script that runs pytest twice) ran none only if none of them
     did; without a summary line nothing is said."""
-    summaries = _summaries(log)
-    return bool(summaries) and not any(counts.get(name) for counts in summaries for name in RAN)
+    counts, ran = _pytest_results(ANSI.sub("", log))
+    return bool(counts) and not ran
+
+
+def _unittest_ran(plain: str) -> bool:
+    for match in UNITTEST.finditer(plain):
+        skipped = re.search(r"(?:^|, )skipped=(\d+)", match[2] or "")
+        if not skipped or (len(skipped[1]) <= 10 and int(match[1]) > int(skipped[1])):
+            return True
+    return False
 
 
 def _outcome(run: dict, marks: dict, log: str, processes: int, ended: str, memory: int = MEMORY) -> tuple[dict, list[dict]]:
@@ -457,7 +519,7 @@ def _outcome(run: dict, marks: dict, log: str, processes: int, ended: str, memor
     entry = {key: run[key] for key in ("root", "runner", "declared_in", "python_request") if key in run}
     version, _, monitored = marks.get("python", "").partition(" ")
     code, _, seconds = marks.get("exit", "").partition(" ")
-    entry.update(state="not_started", exit_code=int(code) if code else None,
+    entry.update(state="not_started", exit_code=int(code) if code.isdigit() else None,
                  seconds=int(seconds) if seconds.isdigit() else None, python=version or None, processes=processes)
     tail = " | ".join(line.strip() for line in log.strip().splitlines()[-8:])[-600:]
 
@@ -467,16 +529,22 @@ def _outcome(run: dict, marks: dict, log: str, processes: int, ended: str, memor
     command = f"{'' if run.get('script') or run['runner'] == 'tox' else 'python '}{' '.join(run['argv'])} in {run['root']}"
     if "no-python" in marks:
         return entry, [gap("tests_not_started", f"{command}: no Python environment to run it in (its restore "
-                                                "failed, or the manager made none)")]
+                                                "failed, the manager made none, or the stated Python was not "
+                                                "installed)")]
     if monitored == "0":
         return entry, [gap("python_too_old", f"{command}: its environment's Python is {version}, and the "
                                              "recorder needs sys.monitoring, Python 3.12 or later")]
-    if not code:
+    if entry["exit_code"] is None:
         return entry, [gap("tests_not_started", f"{command}: the run ended before the tests' exit ({ended})")]
     from daodan.core.dynamic import module_runtime
     from daodan.core.premap import python_tests
     # An arbitrary command's codes and log are its own, unless it is pytest's or unittest's own command.
+    # Django's `manage.py test` exits 1 on `django.setup()` errors too, so non-zero requires a unittest summary.
     said = python_tests.runner(run["argv"])[0] if run.get("script") else run["runner"]
+    wrapper = run.get("script") and said not in ("pytest", "unittest")
+    plain = ANSI.sub("", log)
+    counts, ran = _pytest_results(plain)
+    empty = bool(counts) and not ran
     gaps = []
     stop = dynamic.stopped(entry["exit_code"], entry["seconds"], LIMIT)
     if stop == "timeout":
@@ -489,20 +557,23 @@ def _outcome(run: dict, marks: dict, log: str, processes: int, ended: str, memor
     elif entry["exit_code"] == 5 and (not run.get("script") or said in module_runtime.QUIT_EMPTY):
         entry["state"] = "no_tests"
         gaps.append(gap("no_tests", f"{command} found no test to run: {tail}"))
-    elif entry["exit_code"] == 0 or (entry["exit_code"] == 1 and f"No module named {run['runner']}" not in log):
+    # A wrapper owns its exit codes. Require both a recorder and evidence of actual tests before keeping a red run.
+    elif (entry["exit_code"] == 0
+          or (entry["exit_code"] == 1 and not wrapper and f"No module named {run['runner']}" not in log)
+          or (run.get("script") and processes and (ran or _unittest_ran(plain)))):
         entry["state"] = "ran"
         uncollected = _uncollected(log) if run["runner"] == "pytest" else []
-        counts = summary_counts(log)
         beyond = counts.get("failed") or counts.get("error", 0) > len(uncollected)  # more than the modules' errors
         if entry["exit_code"] and (not uncollected or beyond):
-            gaps.append(gap("tests_failed", f"{command}: some tests failed, and a test that fails may stop before "
-                                            f"its calls: {tail}"))
-        if entry["exit_code"] == 0 and not uncollected and said in module_runtime.SUMMARISED and ran_none(log):
+            reason = (f"the wrapper exited with code {code} after running tests" if run.get("script") and said is None
+                      else "some tests failed, and a test that fails may stop before its calls")
+            gaps.append(gap("tests_failed", f"{command}: {reason}: {tail}"))
+        if entry["exit_code"] == 0 and not uncollected and said in module_runtime.SUMMARISED and empty:
             # Code 0 with no test run is not a pass: pytest's summary says what ran (`12 skipped`).
             entry["state"] = "no_tests"
             gaps.append(gap("no_tests", f"{command} ran no test: {tail}"))
         if uncollected:
-            if ran_none(log):
+            if empty:
                 entry["state"] = "not_started"
             said = "; ".join(f"{item['file']} ({item['error']})" for item in uncollected[:5])
             gaps.append({**gap("tests_not_collected",
@@ -510,14 +581,14 @@ def _outcome(run: dict, marks: dict, log: str, processes: int, ended: str, memor
                                f"not run{'' if entry['state'] == 'ran' else ', nor did any other'}: {said}"),
                          "count": len(uncollected), "modules": uncollected[:60]})
     else:
-        gaps.append(gap("tests_not_started", f"{command} exited with code {code}: {tail}"))
+        gaps.append(gap("tests_not_started", f"{command} exited with code {code} without evidence that tests ran: {tail}"))
     refused = sum(1 for line in log.splitlines() if UNREACHABLE.search(line))
     if refused:
         gaps.append(gap("services_unreachable",
                         f"{command}: {refused} lines of its log report a refused connection or an unreachable "
                         "network: the tests run behind the run's proxy, beside only the services the project's CI "
                         "declares"))
-    if version and versions.numeric_release(version)[:2] not in VERIFIED:
+    if version and (parts := versions.numeric_release(version)) and parts[:2] not in VERIFIED:
         gaps.append(gap("recorder_unverified",
                         f"{command} ran on Python {version}: the recorder is verified on CPython 3.12 and 3.13, and "
                         "may misplace a with block's exit on another"))
@@ -542,12 +613,18 @@ def observe(project: Path, planned: ObservationPlan, out_dir: Path, engine=None)
         return {f"{IN}/{RECORDER.name}": RECORDER,
                 **{f"{IN}/{name}": preparation.fetched(url, digest, name) for url, digest, name in needs["files"]}}
 
-    result = container.run_in_container(
-        project, ["sh", "-c", execute], image=IMAGE, out_dir=out_dir, prepare=["sh", "-c", prepare], outputs=[OUT],
-        **preparation.resources(preparation.python, project=project, least=MEMORY, env={**preparation.ENV, "LANG": "C.UTF-8"}),
-        timeout=len(runs) * (LIMIT + 120),
-        registries=container.REGISTRIES + tuple(dict.fromkeys(needs["hosts"])), engine=engine, inputs=inputs,
-        tools=needs["tools"], prepare_steps=lambda steps: preparation.python.install_steps(steps, interpreters))
+    status_lines: list[str] = []
+
+    def read_status(log_text: str) -> None:
+        status_lines.extend(line for line in log_text.splitlines() if MARK.match(line))
+
+    with container.phase_reporting(None, read_status=read_status, status_phases=("prepare", "execute")):
+        result = container.run_in_container(
+            project, ["sh", "-c", execute], image=IMAGE, out_dir=out_dir, prepare=["sh", "-c", prepare], outputs=[OUT],
+            **preparation.resources(preparation.python, project=project, least=MEMORY, env={**preparation.ENV, "LANG": "C.UTF-8"}),
+            timeout=len(runs) * (LIMIT + 120),
+            registries=container.REGISTRIES + tuple(dict.fromkeys(needs["hosts"])), engine=engine, inputs=inputs,
+            tools=needs["tools"], prepare_steps=lambda steps: preparation.python.install_steps(steps, interpreters))
     if result["state"] == "gap":
         return {"state": "gap", "cause": result["cause"], "remedy": result["remedy"], "sites": [], "runs": [],
                 "gaps": []}
@@ -573,12 +650,13 @@ def observe(project: Path, planned: ObservationPlan, out_dir: Path, engine=None)
                      "detail": "the project could not be installed in its environment, so tests that import it as "
                                f"installed fail: {said}"})
     marks: dict[int, dict] = {}
-    for number, mark, rest in MARK.findall(prepared + "\n" + _text(out_dir / "execute.log")):
+    mark_source = "\n".join(status_lines) if status_lines else (prepared + "\n" + _text(out_dir / "execute.log"))
+    for number, mark, rest in MARK.findall(mark_source):
         marks.setdefault(int(number), {})[mark] = rest.strip()
     back, entries = out_dir / Path(OUT).name, []
     for number, run in enumerate(runs):
         found = marks.get(number, {})
-        if "brought" in found:
+        if "brought" in found and "exit" in found:
             gaps.append({"kind": "runner_brought", "path": run["root"],
                          "detail": f"{run['declared_in']} declares pytest and the restored environment does not hold "
                                    f"it: Daodan's {found['brought']} ran the tests"})
@@ -587,4 +665,6 @@ def observe(project: Path, planned: ObservationPlan, out_dir: Path, engine=None)
                               result.get("memory", MEMORY))
         entries.append(entry)
         gaps += own
-    return {"state": "ran", "sites": sites(back), "runs": entries, "gaps": gaps}
+    events = protocol_events(back)
+    return {"state": "ran", "sites": sites(back), "runs": entries, "gaps": gaps,
+            **({"protocol_events": events} if events else {})}

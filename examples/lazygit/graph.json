@@ -7,10 +7,13 @@
       "root": ".",
       "manifest": "go.mod",
       "tool": "go",
-      "lockfile": null,
+      "lockfile": "go.sum",
       "languages": [
         "go",
-        "yaml"
+        "yaml",
+        "shell",
+        "nix",
+        "python"
       ],
       "toolchains": [
         {
@@ -22,16 +25,79 @@
           "tool": "go",
           "version": "1.26.x",
           "declared_in": ".github/workflows/ci.yml:4"
+        },
+        {
+          "tool": "go",
+          "version": "~1.27.4",
+          "declared_in": ".github/workflows/ci.yml:65"
+        },
+        {
+          "tool": "go",
+          "version": "1.26",
+          "declared_in": ".golangci.yml:3"
+        },
+        {
+          "tool": "go",
+          "version": "1.26",
+          "declared_in": "Dockerfile:5"
+        },
+        {
+          "tool": "go",
+          "version": "1-trixie",
+          "declared_in": ".devcontainer/Dockerfile:4"
+        },
+        {
+          "tool": "golangci-lint",
+          "version": "v2.15.0",
+          "declared_in": ".github/workflows/ci.yml:187"
+        },
+        {
+          "tool": "golangci-lint",
+          "version": "v2.15.0",
+          "declared_in": "scripts/golangci-lint-shim.sh:6"
+        },
+        {
+          "tool": "goreleaser",
+          "version": "v2",
+          "declared_in": ".github/workflows/release.yml:201"
+        },
+        {
+          "tool": "gofumpt",
+          "version": "v0.11.0",
+          "declared_in": "go.mod:76"
         }
       ],
       "technologies": [
         "Go",
         "tcell",
         "Git",
-        "just"
+        "just",
+        "testify",
+        "make",
+        "docker",
+        "nix",
+        "goreleaser",
+        "golangcilint",
+        "gofumpt",
+        "flaggy",
+        "go-gh",
+        "logrus",
+        "humanlog",
+        "go-yaml",
+        "afero",
+        "creack/pty",
+        "atotto/clipboard",
+        "git-todo-parser",
+        "lazycore",
+        "lo",
+        "gookit/color",
+        "go-deadlock",
+        "sahilm/fuzzy",
+        "mergo",
+        "jsonschema"
       ],
       "runnable": true,
-      "description": "Terminal user interface for Git, which runs local git commands for staging, committing, branching and rebasing.",
+      "description": "Terminal user interface for Git, which runs local git commands for staging, committing, branching and rebasing, syncs with remotes, and shows GitHub pull requests.",
       "category": "module",
       "kind": "app",
       "surfaces": [
@@ -44,13 +110,281 @@
     {
       "name": "Git CLI",
       "type": "servizio o API",
-      "declared_in": "pkg/app/entry_point.go:337"
+      "declared_in": "pkg/commands/git_commands/git_command_builder.go:182",
+      "note": "The git program of the machine, 2.32.0 or later (pkg/app/app.go:141). It owns the repository files and the network protocol of the remotes.",
+      "used_by": [
+        "pkg/commands/oscommands/cmd_obj_builder.go:48",
+        "pkg/app/entry_point.go:337",
+        "pkg/app/app.go:247",
+        "pkg/app/daemon/daemon.go:92",
+        "pkg/commands/git_config/get_key.go:58",
+        "pkg/commands/git_config/get_key.go:63",
+        "pkg/commands/git_cmd_obj_builder.go:62",
+        "pkg/gui/controllers/helpers/repos_helper.go:121",
+        "pkg/integration/components/shell.go:62",
+        "pkg/integration/components/runner.go:233",
+        "cmd/author_colors_repo/main.go:133",
+        "Dockerfile:13",
+        "pkg/commands/git_commands/working_tree.go:46",
+        "pkg/commands/git_commands/version.go:18",
+        "pkg/commands/git_commands/repo_paths.go:301",
+        "pkg/commands/git.go:203",
+        "pkg/commands/git_commands/file_loader.go:162",
+        "pkg/commands/git_commands/git_command_builder.go:206",
+        "pkg/commands/git_commands/commit.go:79",
+        "pkg/commands/git_commands/diff.go:78",
+        "pkg/commands/git_commands/commit_file_loader.go:26",
+        "pkg/commands/git_commands/patch.go:558",
+        "pkg/commands/git_commands/commit_loader.go:318",
+        "pkg/commands/git_commands/reflog_commit_loader.go:28",
+        "pkg/commands/git_commands/blame.go:25",
+        "pkg/commands/git_commands/rebase.go:231",
+        "pkg/commands/git_commands/sequencer.go:52",
+        "pkg/commands/git_commands/branch.go:28",
+        "pkg/commands/git_commands/branch_loader.go:236",
+        "pkg/commands/git_commands/ahead_behind.go:99",
+        "pkg/commands/git_commands/main_branches.go:73",
+        "pkg/commands/git_commands/status.go:177",
+        "pkg/commands/git_commands/remote.go:22",
+        "pkg/commands/git_commands/remote_loader.go:43",
+        "pkg/commands/git_commands/config.go:81",
+        "pkg/commands/git_commands/github.go:41",
+        "pkg/commands/git_commands/sync.go:120",
+        "pkg/commands/git_commands/tag.go:22",
+        "pkg/commands/git_commands/tag_loader.go:31",
+        "pkg/commands/git_commands/stash.go:29",
+        "pkg/commands/git_commands/stash_loader.go:35",
+        "pkg/commands/git_commands/bisect.go:109",
+        "pkg/commands/git_commands/submodule.go:274",
+        "pkg/commands/git_commands/worktree.go:37",
+        "pkg/commands/git_commands/worktree_loader.go:25",
+        "pkg/commands/git_commands/flow.go:40"
+      ]
+    },
+    {
+      "name": "Git remote host",
+      "type": "servizio o API",
+      "declared_in": "pkg/commands/git_commands/sync.go:40",
+      "note": "The hosts of the remotes the repository declares, chosen by the person. Lazygit reaches them only through the git command.",
+      "used_by": [
+        "pkg/commands/git_commands/sync.go:58",
+        "pkg/commands/git_commands/sync.go:78",
+        "pkg/commands/git_commands/sync.go:91",
+        "pkg/commands/git_commands/sync.go:126",
+        "pkg/commands/git_commands/sync.go:150",
+        "pkg/commands/git_commands/sync.go:158",
+        "pkg/commands/git_commands/remote.go:54",
+        "pkg/commands/git_commands/remote.go:63",
+        "pkg/commands/git_commands/tag.go:58"
+      ]
+    },
+    {
+      "name": "GitHub",
+      "type": "servizio o API",
+      "registry": "github",
+      "declared_in": "pkg/commands/git_commands/github.go:415",
+      "note": "GraphQL API for pull requests, releases of lazygit for the updater and for the release workflow. For a GitHub Enterprise Server remote the same query goes to that host (github.go:417).",
+      "used_by": [
+        "pkg/commands/git_commands/github.go:284",
+        "pkg/updates/updates.go:54",
+        "pkg/updates/updates.go:273",
+        "pkg/updates/updates.go:326",
+        ".github/workflows/release.yml:113",
+        ".github/workflows/release.yml:116",
+        ".github/workflows/release.yml:190",
+        ".github/workflows/release.yml:198",
+        ".github/workflows/sponsors.yml:16",
+        ".github/workflows/sponsors.yml:22",
+        ".github/workflows/close-issues.yml:32",
+        "demo/record_demo.sh:206",
+        "demo/record_demo.sh:214",
+        "demo/record_demo.sh:230",
+        "scripts/preview_release_notes.sh:6",
+        "scripts/update_docs_for_release.sh:31",
+        "flake.nix:5"
+      ]
+    },
+    {
+      "name": "GitHub CLI",
+      "type": "servizio o API",
+      "declared_in": "pkg/commands/git_commands/github.go:205",
+      "note": "Optional gh program, or the one GH_PATH names. Lazygit asks it for the token of the host.",
+      "used_by": [
+        "pkg/commands/git_commands/github.go:186",
+        ".github/workflows/release.yml:107",
+        "demo/record_demo.sh:206",
+        "scripts/preview_release_notes.sh:6"
+      ]
+    },
+    {
+      "name": "Git hosting web page",
+      "type": "servizio o API",
+      "declared_in": "pkg/commands/hosting_service/definitions.go:98",
+      "note": "Pages of GitHub, Bitbucket, GitLab, Azure DevOps, Bitbucket Server, Gitea and Codeberg that lazygit opens in the browser. It sends them no request of its own. The services setting adds domains.",
+      "used_by": [
+        "pkg/gui/controllers/branches_controller.go:849",
+        "pkg/gui/controllers/branches_controller.go:878",
+        "pkg/gui/controllers/basic_commits_controller.go:347",
+        "pkg/gui/controllers/local_commits_controller.go:765",
+        "pkg/gui/controllers/main_view_controller.go:1125"
+      ]
+    },
+    {
+      "name": "System opener",
+      "type": "altro",
+      "declared_in": "pkg/config/config_default_platform.go:8",
+      "note": "open on macOS, xdg-open or PowerShell under WSL on Linux (config_linux.go:24), start on Windows (config_windows.go:6), or the os.open and os.openLink settings.",
+      "used_by": [
+        "pkg/commands/oscommands/os.go:90",
+        "pkg/commands/oscommands/os.go:103"
+      ]
+    },
+    {
+      "name": "Text editor",
+      "type": "altro",
+      "declared_in": "pkg/config/editor_presets.go:72",
+      "note": "Preset chosen by os.editPreset or from the git and shell editor variables.",
+      "used_by": [
+        "pkg/gui/controllers/helpers/files_helper.go:57",
+        "pkg/gui/controllers/helpers/files_helper.go:74",
+        "pkg/gui/controllers/helpers/files_helper.go:78"
+      ]
+    },
+    {
+      "name": "Command shell",
+      "type": "altro",
+      "declared_in": "pkg/commands/oscommands/os_default_platform.go:32",
+      "used_by": [
+        "pkg/gui/controllers/shell_command_action.go:35",
+        "pkg/gui/services/custom_commands/handler_creator.go:182",
+        "pkg/gui/services/custom_commands/handler_creator.go:295"
+      ]
+    },
+    {
+      "name": "Diff renderer",
+      "type": "altro",
+      "declared_in": "pkg/config/user_config.go:322",
+      "note": "Optional programs of git.diffRenderers, such as a pager or an external diff command.",
+      "used_by": [
+        "pkg/gui/main_view_render.go:221",
+        "pkg/gui/pty.go:74"
+      ]
+    },
+    {
+      "name": "System clipboard",
+      "type": "altro",
+      "declared_in": "go.mod:14",
+      "used_by": [
+        "pkg/commands/oscommands/os.go:256",
+        "pkg/commands/oscommands/os.go:259",
+        "pkg/commands/oscommands/os.go:267",
+        "pkg/commands/oscommands/os.go:269"
+      ]
+    },
+    {
+      "name": "direnv",
+      "type": "altro",
+      "declared_in": "pkg/commands/direnv/direnv.go:37",
+      "note": "Optional. Nothing happens when the program is missing.",
+      "used_by": [
+        "pkg/app/app.go:180",
+        "pkg/gui/controllers/helpers/repos_helper.go:406",
+        "pkg/gui/controllers/helpers/repos_helper.go:459",
+        "pkg/gui/controllers/helpers/repos_helper.go:462",
+        "pkg/commands/direnv/direnv.go:41"
+      ]
+    },
+    {
+      "name": "tar",
+      "type": "altro",
+      "declared_in": "pkg/updates/updates.go:291",
+      "used_by": [
+        "pkg/updates/updates.go:291"
+      ]
+    },
+    {
+      "name": "tail",
+      "type": "altro",
+      "declared_in": "pkg/logs/tail/logs_default.go:14",
+      "used_by": [
+        "pkg/logs/tail/logs_default.go:14"
+      ]
     },
     {
       "name": "Github Actions",
       "type": "servizio o API",
       "declared_in": ".github/workflows/ci.yml:38",
-      "registry": "github.actions"
+      "registry": "github.actions",
+      "used_by": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release.yml",
+        ".github/workflows/sponsors.yml",
+        ".github/workflows/close-issues.yml",
+        ".github/workflows/check-required-label.yml"
+      ]
+    },
+    {
+      "name": "Dependabot",
+      "type": "servizio o API",
+      "registry": "dependabot",
+      "declared_in": ".github/dependabot.yml:3",
+      "used_by": [
+        ".github/dependabot.yml:3",
+        ".github/dependabot.yml:11"
+      ]
+    },
+    {
+      "name": "Docker Hub",
+      "type": "servizio o API",
+      "registry": "docker-hub",
+      "declared_in": "Dockerfile:5",
+      "used_by": [
+        "Dockerfile:5",
+        "Dockerfile:12",
+        ".devcontainer/Dockerfile:5"
+      ]
+    },
+    {
+      "name": "Dev Container features registry",
+      "type": "servizio o API",
+      "declared_in": ".devcontainer/devcontainer.json:8",
+      "note": "ghcr.io, for the common-utils, go and git features.",
+      "used_by": [
+        ".devcontainer/devcontainer.json:8",
+        ".devcontainer/devcontainer.json:15",
+        ".devcontainer/devcontainer.json:18"
+      ]
+    },
+    {
+      "name": "Go module proxy",
+      "type": "servizio o API",
+      "declared_in": "Dockerfile:8",
+      "note": "Go's default source, or the one GOPROXY names. Ordinary builds use vendor/ and need no download.",
+      "used_by": [
+        "Dockerfile:8",
+        ".devcontainer/Dockerfile:7",
+        ".github/workflows/ci.yml:155",
+        ".github/workflows/ci.yml:159",
+        "scripts/golangci-lint-shim.sh:8"
+      ]
+    },
+    {
+      "name": "Kernel.org Git archive",
+      "type": "servizio o API",
+      "declared_in": ".github/workflows/ci.yml:84",
+      "note": "Source of the older Git versions that the integration tests build.",
+      "used_by": [
+        ".github/workflows/ci.yml:84"
+      ]
+    },
+    {
+      "name": "FlakeHub",
+      "type": "servizio o API",
+      "declared_in": "flake.nix:8",
+      "note": "flake-compat, an input of the Nix flake.",
+      "used_by": [
+        "flake.nix:8"
+      ]
     }
   ],
   "entry_points": {
@@ -59,6 +393,274 @@
         "module": "github.com/jesseduffield/lazygit",
         "symbol": "main.go::main",
         "at": "main.go:15"
+      },
+      {
+        "module": "github.com/jesseduffield/lazygit",
+        "symbol": "pkg/app/entry_point.go::Start",
+        "at": "pkg/app/entry_point.go:53",
+        "what": "Reads the flags and the environment, loads the configuration and starts the interface."
+      },
+      {
+        "module": "github.com/jesseduffield/lazygit",
+        "at": "pkg/app/entry_point.go:105",
+        "what": "--version prints the build data and the version of git."
+      },
+      {
+        "module": "github.com/jesseduffield/lazygit",
+        "at": "pkg/app/entry_point.go:111",
+        "what": "--config prints the default configuration."
+      },
+      {
+        "module": "github.com/jesseduffield/lazygit",
+        "at": "pkg/app/entry_point.go:122",
+        "what": "--print-config-dir prints the configuration folder."
+      },
+      {
+        "module": "github.com/jesseduffield/lazygit",
+        "at": "pkg/app/entry_point.go:127",
+        "what": "--logs follows development.log of another session."
+      },
+      {
+        "module": "github.com/jesseduffield/lazygit",
+        "at": "Dockerfile:19",
+        "what": "Image entry point: lazygit on Alpine with git and xdg-utils."
+      }
+    ],
+    "main": [
+      {
+        "module": "github.com/jesseduffield/lazygit",
+        "symbol": "cmd/i18n/main.go::main",
+        "at": "cmd/i18n/main.go:21",
+        "what": "Writes the English texts to en.json for the translation service."
+      },
+      {
+        "module": "github.com/jesseduffield/lazygit",
+        "symbol": "cmd/author_colors_repo/main.go::main",
+        "at": "cmd/author_colors_repo/main.go:62",
+        "what": "Creates a sample repository to look at the colours of authors."
+      },
+      {
+        "module": "github.com/jesseduffield/lazygit",
+        "symbol": "pkg/integration/clients/injector/main.go::main",
+        "at": "pkg/integration/clients/injector/main.go:24",
+        "what": "Lazygit with one integration test injected. The test runner builds and starts it."
+      },
+      {
+        "module": "github.com/jesseduffield/lazygit",
+        "symbol": "pkg/jsonschema/generator.go::main",
+        "at": "pkg/jsonschema/generator.go:11",
+        "what": "go generate: JSON Schema of the configuration and the default section of docs-master/Config.md."
+      },
+      {
+        "module": "github.com/jesseduffield/lazygit",
+        "symbol": "pkg/cheatsheet/generator.go::main",
+        "at": "pkg/cheatsheet/generator.go:11",
+        "what": "go generate: key binding pages of docs-master/keybindings."
+      },
+      {
+        "module": "github.com/jesseduffield/lazygit",
+        "symbol": "pkg/integration/tests/test_list_generator.go::main",
+        "at": "pkg/integration/tests/test_list_generator.go:21",
+        "what": "go generate: list of the integration tests."
+      }
+    ],
+    "ipc": [
+      {
+        "module": "github.com/jesseduffield/lazygit",
+        "symbol": "pkg/app/daemon/daemon.go::Handle",
+        "at": "pkg/app/daemon/daemon.go:66",
+        "what": "Git starts the lazygit program again as its sequence editor. LAZYGIT_DAEMON_KIND and LAZYGIT_DAEMON_INSTRUCTION carry one of eight changes of the rebase todo file."
+      }
+    ],
+    "scheduled": [
+      {
+        "module": "github.com/jesseduffield/lazygit",
+        "symbol": "pkg/gui/background.go::startBackgroundFetch",
+        "at": "pkg/gui/background.go:146",
+        "what": "Fetches the remotes at startup and then every 60 seconds (refresher.fetchInterval, git.autoFetch)."
+      },
+      {
+        "module": "github.com/jesseduffield/lazygit",
+        "symbol": "pkg/gui/background.go::startBackgroundFilesRefresh",
+        "at": "pkg/gui/background.go:153",
+        "what": "Refreshes the files every 10 seconds (refresher.refreshInterval, git.autoRefresh)."
+      },
+      {
+        "module": "github.com/jesseduffield/lazygit",
+        "symbol": "pkg/gui/background.go::startBackgroundExternalChangeDetection",
+        "at": "pkg/gui/background.go:169",
+        "what": "Looks every 2 seconds for refs changed outside lazygit (refresher.externalChangeCheckInterval, git.autoDetectExternalChanges)."
+      },
+      {
+        "module": "github.com/jesseduffield/lazygit",
+        "at": "pkg/gui/background.go:84",
+        "what": "In debug mode writes the heap in use to the log every 10 seconds."
+      }
+    ],
+    "startup": [
+      {
+        "module": "github.com/jesseduffield/lazygit",
+        "at": "pkg/gui/layout.go:334",
+        "what": "Asks for an update check when the first views exist. Updater.skipUpdateCheck stops it unless the build source is buildBinary, and .goreleaser.yml:18 sets binaryRelease."
+      }
+    ],
+    "signal": [
+      {
+        "module": "github.com/jesseduffield/lazygit",
+        "at": "pkg/gui/controllers/helpers/signal_handling.go:51",
+        "what": "SIGCONT: redraws the interface after the program was suspended."
+      },
+      {
+        "module": "github.com/jesseduffield/lazygit",
+        "at": "pkg/gocui/gui_others.go:36",
+        "what": "SIGWINCH and SIGINT while the size of the terminal is read."
+      }
+    ],
+    "server": [
+      {
+        "module": "github.com/jesseduffield/lazygit",
+        "at": "pkg/app/entry_point.go:170",
+        "what": "With --profile serves the Go profiler on localhost:6060."
+      }
+    ],
+    "action": [
+      {
+        "module": "github.com/jesseduffield/lazygit",
+        "symbol": "pkg/gui/keybindings.go::GetInitialKeybindings",
+        "at": "pkg/gui/keybindings.go:78",
+        "what": "Bindings outside the controllers: recent repositories, scrolling, copying names, tabs and command log options."
+      },
+      {
+        "module": "github.com/jesseduffield/lazygit",
+        "symbol": "pkg/gui/controllers/global_controller.go::GetKeybindings",
+        "at": "pkg/gui/controllers/global_controller.go:25",
+        "what": "Shell command, custom patch, merge and rebase options, refresh, screen mode, diff renderer, filtering, diffing, whitespace, configuration, quit and suspend."
+      },
+      {
+        "module": "github.com/jesseduffield/lazygit",
+        "symbol": "pkg/gui/controllers/files_controller.go::GetKeybindings",
+        "at": "pkg/gui/controllers/files_controller.go:47",
+        "what": "Stage, commit, amend, find base commit for fixup, ignore, stash, discard, reset, fetch, difftool and merge conflict options."
+      },
+      {
+        "module": "github.com/jesseduffield/lazygit",
+        "symbol": "pkg/gui/controllers/main_view_controller.go::GetKeybindings",
+        "at": "pkg/gui/controllers/main_view_controller.go:55",
+        "what": "Stage or discard lines and hunks of a diff, edit a hunk, copy lines, move between hunks and files, commit."
+      },
+      {
+        "module": "github.com/jesseduffield/lazygit",
+        "symbol": "pkg/gui/controllers/merge_conflicts_controller.go::GetKeybindings",
+        "at": "pkg/gui/controllers/merge_conflicts_controller.go:28",
+        "what": "Pick one or both hunks of a conflict, undo, edit and open the file."
+      },
+      {
+        "module": "github.com/jesseduffield/lazygit",
+        "symbol": "pkg/gui/controllers/commit_message_controller.go::GetKeybindings",
+        "at": "pkg/gui/controllers/commit_message_controller.go:28",
+        "what": "Confirm or close the commit panel and walk the message history."
+      },
+      {
+        "module": "github.com/jesseduffield/lazygit",
+        "symbol": "pkg/gui/controllers/commit_description_controller.go::GetKeybindings",
+        "at": "pkg/gui/controllers/commit_description_controller.go:25",
+        "what": "Confirm, close and menu of the commit description."
+      },
+      {
+        "module": "github.com/jesseduffield/lazygit",
+        "symbol": "pkg/gui/controllers/branches_controller.go::GetKeybindings",
+        "at": "pkg/gui/controllers/branches_controller.go:41",
+        "what": "Checkout, create, delete, rename, merge, rebase and fast-forward a branch, upstream options, pull request pages."
+      },
+      {
+        "module": "github.com/jesseduffield/lazygit",
+        "symbol": "pkg/gui/controllers/remote_branches_controller.go::GetKeybindings",
+        "at": "pkg/gui/controllers/remote_branches_controller.go:35",
+        "what": "Checkout, merge, rebase, delete and reset to a remote branch, set it as upstream."
+      },
+      {
+        "module": "github.com/jesseduffield/lazygit",
+        "symbol": "pkg/gui/controllers/remotes_controller.go::GetKeybindings",
+        "at": "pkg/gui/controllers/remotes_controller.go:45",
+        "what": "Add, remove, edit and fetch a remote, add a fork remote."
+      },
+      {
+        "module": "github.com/jesseduffield/lazygit",
+        "symbol": "pkg/gui/controllers/sync_controller.go::GetKeybindings",
+        "at": "pkg/gui/controllers/sync_controller.go:34",
+        "what": "Push and pull."
+      },
+      {
+        "module": "github.com/jesseduffield/lazygit",
+        "symbol": "pkg/gui/controllers/tags_controller.go::GetKeybindings",
+        "at": "pkg/gui/controllers/tags_controller.go:40",
+        "what": "Create, checkout, delete, push and reset to a tag."
+      },
+      {
+        "module": "github.com/jesseduffield/lazygit",
+        "symbol": "pkg/gui/controllers/worktrees_controller.go::GetKeybindings",
+        "at": "pkg/gui/controllers/worktrees_controller.go:38",
+        "what": "Create, switch, open and remove a worktree."
+      },
+      {
+        "module": "github.com/jesseduffield/lazygit",
+        "symbol": "pkg/gui/controllers/submodules_controller.go::GetKeybindings",
+        "at": "pkg/gui/controllers/submodules_controller.go:41",
+        "what": "Enter, add, update, initialize, remove a submodule and bulk options."
+      },
+      {
+        "module": "github.com/jesseduffield/lazygit",
+        "symbol": "pkg/gui/controllers/local_commits_controller.go::GetKeybindings",
+        "at": "pkg/gui/controllers/local_commits_controller.go:535",
+        "what": "Squash, fixup, reword, drop, edit, move, amend, revert and tag commits, interactive rebase, paste copied commits."
+      },
+      {
+        "module": "github.com/jesseduffield/lazygit",
+        "symbol": "pkg/gui/controllers/basic_commits_controller.go::GetKeybindings",
+        "at": "pkg/gui/controllers/basic_commits_controller.go:51",
+        "what": "Checkout, copy, cherry-pick, new branch and reset from any list of commits, open the commit in the browser."
+      },
+      {
+        "module": "github.com/jesseduffield/lazygit",
+        "symbol": "pkg/gui/controllers/commits_files_controller.go::GetKeybindings",
+        "at": "pkg/gui/controllers/commits_files_controller.go:59",
+        "what": "Files of a commit: checkout, discard, edit, open and add to a custom patch."
+      },
+      {
+        "module": "github.com/jesseduffield/lazygit",
+        "symbol": "pkg/gui/controllers/bisect_controller.go::GetKeybindings",
+        "at": "pkg/gui/controllers/bisect_controller.go:51",
+        "what": "Start a bisect, mark a commit, skip and reset."
+      },
+      {
+        "module": "github.com/jesseduffield/lazygit",
+        "symbol": "pkg/gui/controllers/stash_controller.go::GetKeybindings",
+        "at": "pkg/gui/controllers/stash_controller.go:37",
+        "what": "Apply, pop, drop, rename a stash or make a branch of it."
+      },
+      {
+        "module": "github.com/jesseduffield/lazygit",
+        "symbol": "pkg/gui/controllers/undo_controller.go::GetKeybindings",
+        "at": "pkg/gui/controllers/undo_controller.go:53",
+        "what": "Undo and redo from the reflog."
+      },
+      {
+        "module": "github.com/jesseduffield/lazygit",
+        "symbol": "pkg/gui/controllers/git_flow_controller.go::GetKeybindings",
+        "at": "pkg/gui/controllers/git_flow_controller.go:35",
+        "what": "Start and finish git-flow branches."
+      },
+      {
+        "module": "github.com/jesseduffield/lazygit",
+        "symbol": "pkg/gui/controllers/status_controller.go::GetKeybindings",
+        "at": "pkg/gui/controllers/status_controller.go:31",
+        "what": "Edit the configuration, check for an update, switch repository, log graph of all branches."
+      },
+      {
+        "module": "github.com/jesseduffield/lazygit",
+        "symbol": "pkg/gui/services/custom_commands/client.go::GetCustomCommandKeybindings",
+        "at": "pkg/gui/services/custom_commands/client.go:39",
+        "what": "Custom commands of the configuration, bound to the keys the person chose."
       }
     ],
     "test": [
@@ -71,10 +673,65 @@
         "module": "github.com/jesseduffield/lazygit",
         "symbol": "cmd/integration_test/main.go::main",
         "at": "cmd/integration_test/main.go:52"
+      },
+      {
+        "module": "github.com/jesseduffield/lazygit",
+        "symbol": "pkg/commands/git_commands/ahead_behind_test.go::TestParseAheadBehindForEachRefOutput",
+        "at": "pkg/commands/git_commands/ahead_behind_test.go:9",
+        "runner": "go test",
+        "scope": "unit",
+        "what": "Git commands, loaders and parsers of the git output, with a fake runner. First of 31 test files under pkg/commands/git_commands/"
+      },
+      {
+        "module": "github.com/jesseduffield/lazygit",
+        "symbol": "pkg/commands/oscommands/cmd_obj_runner_test.go::TestProcessOutput",
+        "at": "pkg/commands/oscommands/cmd_obj_runner_test.go:31",
+        "runner": "go test",
+        "scope": "unit",
+        "what": "Processes, shells, quoting, clipboard and pseudo-terminals. First of 8 test files under pkg/commands/oscommands/"
+      },
+      {
+        "module": "github.com/jesseduffield/lazygit",
+        "symbol": "pkg/config/app_config_test.go::TestKeybindingPlatform",
+        "at": "pkg/config/app_config_test.go:10",
+        "runner": "go test",
+        "scope": "unit",
+        "what": "Reading, migration and validation of the configuration and of state.yml. First of 10 test files under pkg/config/"
+      },
+      {
+        "module": "github.com/jesseduffield/lazygit",
+        "symbol": "pkg/gocui/block_events_test.go::TestEventWithheldWhileBlocking",
+        "at": "pkg/gocui/block_events_test.go:9",
+        "runner": "go test",
+        "scope": "unit",
+        "what": "Views, text area, keys and screen of the terminal library kept in the repository. First of 21 test files under pkg/gocui/"
+      },
+      {
+        "module": "github.com/jesseduffield/lazygit",
+        "symbol": "pkg/gui/controllers/diff_paths_test.go::TestDiffPathsForNode",
+        "at": "pkg/gui/controllers/diff_paths_test.go:12",
+        "runner": "go test",
+        "scope": "unit",
+        "what": "Controllers and their helpers. First of 19 test files under pkg/gui/controllers/"
+      },
+      {
+        "module": "github.com/jesseduffield/lazygit",
+        "symbol": "pkg/utils/color_test.go::TestDecolorise",
+        "at": "pkg/utils/color_test.go:9",
+        "runner": "go test",
+        "scope": "unit",
+        "what": "Text, rebase todo, YAML and concurrency helpers. First of 17 test files under pkg/utils/"
       }
     ]
   },
-  "routes": [],
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/debug/pprof/",
+      "handler": "pkg/app/entry_point.go:170",
+      "what": "Profiler of Go's net/http/pprof on localhost:6060, only with --profile. The import at entry_point.go:8 registers /debug/pprof/ and its pages, and docs-master/dev/Profiling.md uses profile and heap."
+    }
+  ],
   "external_calls": [
     {
       "caller": "pkg/commands/git_commands/working_tree.go:46",
@@ -82,27 +739,1703 @@
       "to": "Git CLI",
       "kind": "local subprocess",
       "what": "Dispatches built Git commands such as git add for staging."
+    },
+    {
+      "caller": [
+        "pkg/commands/git_commands/version.go:18"
+      ],
+      "to": "Git CLI",
+      "kind": "child process",
+      "operation": "git --version",
+      "what": "Checks the installed version at startup."
+    },
+    {
+      "caller": [
+        "pkg/commands/git_commands/repo_paths.go:301",
+        "pkg/commands/git.go:203"
+      ],
+      "to": "Git CLI",
+      "kind": "child process",
+      "operation": "git rev-parse",
+      "what": "Finds the repository, worktree and git folders."
+    },
+    {
+      "caller": [
+        "pkg/commands/git_commands/file_loader.go:162",
+        "pkg/commands/git_commands/file_loader.go:247",
+        "pkg/commands/git_commands/file_loader.go:256",
+        "pkg/commands/git_commands/working_tree.go:587"
+      ],
+      "to": "Git CLI",
+      "kind": "child process",
+      "operation": "git status, diff --numstat, check-attr",
+      "what": "Reads the changed files, their line counts and conflict marker sizes."
+    },
+    {
+      "caller": [
+        "pkg/commands/git_commands/working_tree.go:57",
+        "pkg/commands/git_commands/working_tree.go:66",
+        "pkg/commands/git_commands/working_tree.go:80",
+        "pkg/commands/git_commands/working_tree.go:84",
+        "pkg/commands/git_commands/working_tree.go:149"
+      ],
+      "to": "Git CLI",
+      "kind": "child process",
+      "operation": "git add, reset, rm --cached",
+      "what": "Stages all files or conflict sides and unstages files."
+    },
+    {
+      "caller": [
+        "pkg/commands/git_commands/working_tree.go:143",
+        "pkg/commands/git_commands/working_tree.go:158",
+        "pkg/commands/git_commands/working_tree.go:165",
+        "pkg/commands/git_commands/working_tree.go:360",
+        "pkg/commands/git_commands/working_tree.go:495",
+        "pkg/commands/git_commands/working_tree.go:503",
+        "pkg/commands/git_commands/working_tree.go:511",
+        "pkg/commands/git_commands/working_tree.go:518",
+        "pkg/commands/git_commands/working_tree.go:526",
+        "pkg/commands/git_commands/git_command_builder.go:206"
+      ],
+      "to": "Git CLI",
+      "kind": "child process",
+      "operation": "git checkout, rm, reset, clean",
+      "what": "Discards changes of files, removes files and cleans untracked ones."
+    },
+    {
+      "caller": [
+        "pkg/commands/git_commands/working_tree.go:553",
+        "pkg/commands/git_commands/working_tree.go:561",
+        "pkg/commands/git_commands/working_tree.go:572",
+        "pkg/commands/git_commands/working_tree.go:604",
+        "pkg/commands/git_commands/commit.go:79"
+      ],
+      "to": "Git CLI",
+      "kind": "child process",
+      "operation": "git reset --hard, --soft, --mixed, --keep",
+      "what": "Moves the current branch to a ref."
+    },
+    {
+      "caller": [
+        "pkg/commands/git_commands/working_tree.go:404",
+        "pkg/commands/git_commands/working_tree.go:477",
+        "pkg/commands/git_commands/diff.go:78",
+        "pkg/commands/git_commands/diff.go:148",
+        "pkg/commands/git_commands/diff.go:169",
+        "pkg/commands/git_commands/diff.go:201",
+        "pkg/commands/git_commands/diff.go:238",
+        "pkg/commands/git_commands/diff.go:251",
+        "pkg/commands/git_commands/commit.go:178",
+        "pkg/commands/git_commands/commit.go:244",
+        "pkg/commands/git_commands/commit.go:262",
+        "pkg/commands/git_commands/commit_file_loader.go:26",
+        "pkg/commands/git_commands/patch.go:558"
+      ],
+      "to": "Git CLI",
+      "kind": "child process",
+      "operation": "git diff, show, diff-index, difftool",
+      "what": "Renders the diff of files, commits and custom patches, or opens the external diff tool."
+    },
+    {
+      "caller": [
+        "pkg/commands/git_commands/working_tree.go:423",
+        "pkg/commands/git_commands/working_tree.go:445",
+        "pkg/commands/git_commands/working_tree.go:457",
+        "pkg/commands/git_commands/working_tree.go:658"
+      ],
+      "to": "Git CLI",
+      "kind": "child process",
+      "operation": "git status, ls-files",
+      "what": "Lists the state of nested repositories, the untracked files of a folder and all files."
+    },
+    {
+      "caller": [
+        "pkg/commands/git_commands/working_tree.go:37",
+        "pkg/commands/git_commands/working_tree.go:611",
+        "pkg/commands/git_commands/working_tree.go:619",
+        "pkg/commands/git_commands/working_tree.go:632",
+        "pkg/commands/git_commands/working_tree.go:643"
+      ],
+      "to": "Git CLI",
+      "kind": "child process",
+      "operation": "git show, rev-parse, merge-file, mergetool",
+      "what": "Reads the sides of a conflict and resolves it with one side or both, or opens the merge tool."
+    },
+    {
+      "caller": [
+        "pkg/commands/git_commands/commit.go:25",
+        "pkg/commands/git_commands/commit.go:34",
+        "pkg/commands/git_commands/commit.go:50",
+        "pkg/commands/git_commands/commit.go:92",
+        "pkg/commands/git_commands/commit.go:102",
+        "pkg/commands/git_commands/commit.go:106",
+        "pkg/commands/git_commands/commit.go:111",
+        "pkg/commands/git_commands/commit.go:123",
+        "pkg/commands/git_commands/commit.go:143",
+        "pkg/commands/git_commands/commit.go:236",
+        "pkg/commands/git_commands/commit.go:286",
+        "pkg/commands/git_commands/commit.go:297"
+      ],
+      "to": "Git CLI",
+      "kind": "child process",
+      "operation": "git commit",
+      "what": "Creates, amends, rewords, signs off and changes the author of a commit, creates fixup and amend commits."
+    },
+    {
+      "caller": [
+        "pkg/commands/git_commands/commit_loader.go:318",
+        "pkg/commands/git_commands/commit_loader.go:562",
+        "pkg/commands/git_commands/commit_loader.go:587",
+        "pkg/commands/git_commands/commit.go:158",
+        "pkg/commands/git_commands/commit.go:168",
+        "pkg/commands/git_commands/commit.go:190",
+        "pkg/commands/git_commands/commit.go:213",
+        "pkg/commands/git_commands/commit.go:222",
+        "pkg/commands/git_commands/commit.go:308"
+      ],
+      "to": "Git CLI",
+      "kind": "child process",
+      "operation": "git log, show, rev-list",
+      "what": "Reads the commit list, messages, authors and reachable commits."
+    },
+    {
+      "caller": [
+        "pkg/commands/git_commands/reflog_commit_loader.go:28"
+      ],
+      "to": "Git CLI",
+      "kind": "child process",
+      "operation": "git log -g",
+      "what": "Reads the reflog."
+    },
+    {
+      "caller": [
+        "pkg/commands/git_commands/blame.go:25"
+      ],
+      "to": "Git CLI",
+      "kind": "child process",
+      "operation": "git blame",
+      "what": "Finds the commit that a fixup belongs to."
+    },
+    {
+      "caller": [
+        "pkg/commands/git_commands/commit.go:273",
+        "pkg/commands/git_commands/commit.go:280"
+      ],
+      "to": "Git CLI",
+      "kind": "child process",
+      "operation": "git revert",
+      "what": "Reverts commits and aborts a failed revert."
+    },
+    {
+      "caller": [
+        "pkg/commands/git_commands/rebase.go:231",
+        "pkg/commands/git_commands/rebase.go:278",
+        "pkg/commands/git_commands/rebase.go:411"
+      ],
+      "to": "Git CLI",
+      "kind": "child process",
+      "operation": "git rebase",
+      "what": "Interactive rebase, edit of its todo file, autosquash, with lazygit itself as sequence editor."
+    },
+    {
+      "caller": [
+        "pkg/commands/git_commands/rebase.go:488",
+        "pkg/commands/git_commands/rebase.go:501",
+        "pkg/commands/git_commands/rebase.go:503"
+      ],
+      "to": "Git CLI",
+      "kind": "child process",
+      "operation": "git merge, rebase, cherry-pick, revert --continue, --abort, --skip, commit, reset --merge",
+      "what": "Continues, skips or aborts the operation in progress. A squash merge ends with commit or reset --merge."
+    },
+    {
+      "caller": [
+        "pkg/commands/git_commands/rebase.go:656",
+        "pkg/commands/git_commands/rebase.go:665"
+      ],
+      "to": "Git CLI",
+      "kind": "child process",
+      "operation": "git cherry-pick",
+      "what": "Pastes copied commits and aborts a failed paste."
+    },
+    {
+      "caller": [
+        "pkg/commands/git_commands/rebase.go:306",
+        "pkg/commands/git_commands/rebase.go:624",
+        "pkg/commands/git_commands/sequencer.go:52"
+      ],
+      "to": "Git CLI",
+      "kind": "child process",
+      "operation": "git rev-parse, ls-tree",
+      "what": "Reads HEAD and the files of its parent during a rewrite."
+    },
+    {
+      "caller": [
+        "pkg/commands/git_commands/patch.go:125",
+        "pkg/commands/git_commands/patch.go:159"
+      ],
+      "to": "Git CLI",
+      "kind": "child process",
+      "operation": "git apply",
+      "what": "Applies a patch of selected lines or of a custom patch to the index or the working tree, or to the temporary files that show the custom patch."
+    },
+    {
+      "caller": [
+        "pkg/commands/git_commands/patch.go:477",
+        "pkg/commands/git_commands/patch.go:487",
+        "pkg/commands/git_commands/patch.go:493",
+        "pkg/commands/git_commands/patch.go:499",
+        "pkg/commands/git_commands/patch.go:516"
+      ],
+      "to": "Git CLI",
+      "kind": "child process",
+      "operation": "git read-tree, apply, write-tree, cat-file, hash-object",
+      "what": "Copies a commit with a patch in its parent, without touching the working tree."
+    },
+    {
+      "caller": [
+        "pkg/commands/git_commands/branch.go:28",
+        "pkg/commands/git_commands/branch.go:36",
+        "pkg/commands/git_commands/branch.go:46",
+        "pkg/commands/git_commands/branch.go:56",
+        "pkg/commands/git_commands/branch.go:140",
+        "pkg/commands/git_commands/branch.go:155",
+        "pkg/commands/git_commands/branch.go:187",
+        "pkg/commands/git_commands/branch.go:195",
+        "pkg/commands/git_commands/branch.go:204",
+        "pkg/commands/git_commands/branch.go:242",
+        "pkg/commands/git_commands/branch.go:461"
+      ],
+      "to": "Git CLI",
+      "kind": "child process",
+      "operation": "git branch, checkout, update-ref",
+      "what": "Creates, checks out, deletes, renames branches, sets their upstream and moves refs in bulk."
+    },
+    {
+      "caller": [
+        "pkg/commands/git_commands/branch.go:67",
+        "pkg/commands/git_commands/branch.go:80",
+        "pkg/commands/git_commands/branch.go:110",
+        "pkg/commands/git_commands/branch.go:125",
+        "pkg/commands/git_commands/branch.go:233",
+        "pkg/commands/git_commands/branch.go:319",
+        "pkg/commands/git_commands/branch.go:368",
+        "pkg/commands/git_commands/branch.go:401",
+        "pkg/commands/git_commands/branch.go:427",
+        "pkg/commands/git_commands/branch.go:445"
+      ],
+      "to": "Git CLI",
+      "kind": "child process",
+      "operation": "git branch, symbolic-ref, rev-parse, rev-list, merge-base, reflog",
+      "what": "Reads the current and previous branch, whether a branch is merged and what only exists locally."
+    },
+    {
+      "caller": [
+        "pkg/commands/git_commands/branch_loader.go:236",
+        "pkg/commands/git_commands/branch_loader.go:314",
+        "pkg/commands/git_commands/branch_loader.go:384",
+        "pkg/commands/git_commands/ahead_behind.go:99",
+        "pkg/commands/git_commands/main_branches.go:73",
+        "pkg/commands/git_commands/main_branches.go:92",
+        "pkg/commands/git_commands/main_branches.go:102",
+        "pkg/commands/git_commands/main_branches.go:113"
+      ],
+      "to": "Git CLI",
+      "kind": "child process",
+      "operation": "git for-each-ref, rev-list, merge-base",
+      "what": "Loads the branches with the commits ahead and behind their upstream and base branch."
+    },
+    {
+      "caller": [
+        "pkg/commands/git_commands/branch.go:274",
+        "pkg/commands/git_commands/branch.go:306"
+      ],
+      "to": "Git CLI",
+      "kind": "child process",
+      "operation": "git merge",
+      "what": "Merges a branch or fast-forwards to it."
+    },
+    {
+      "caller": [
+        "pkg/commands/git_commands/status.go:177",
+        "pkg/commands/git_commands/status.go:217",
+        "pkg/commands/git_commands/status.go:222"
+      ],
+      "to": "Git CLI",
+      "kind": "child process",
+      "operation": "git for-each-ref, symbolic-ref, rev-parse",
+      "what": "Snapshot of the refs and HEAD, compared in the background every 2 seconds."
+    },
+    {
+      "caller": [
+        "pkg/commands/git_commands/remote.go:22",
+        "pkg/commands/git_commands/remote.go:30",
+        "pkg/commands/git_commands/remote.go:38",
+        "pkg/commands/git_commands/remote.go:46"
+      ],
+      "to": "Git CLI",
+      "kind": "child process",
+      "operation": "git remote",
+      "what": "Adds, removes, renames a remote and changes its address."
+    },
+    {
+      "caller": [
+        "pkg/commands/git_commands/remote_loader.go:43",
+        "pkg/commands/git_commands/remote_loader.go:114",
+        "pkg/commands/git_commands/remote.go:73",
+        "pkg/commands/git_commands/remote.go:85"
+      ],
+      "to": "Git CLI",
+      "kind": "child process",
+      "operation": "git config, for-each-ref, show-ref, ls-remote --get-url",
+      "what": "Reads the remotes, their branches and their address. ls-remote --get-url sends nothing to the network."
+    },
+    {
+      "caller": [
+        "pkg/commands/git_commands/config.go:81",
+        "pkg/commands/git_commands/github.go:41",
+        "pkg/commands/git_commands/github.go:60"
+      ],
+      "to": "Git CLI",
+      "kind": "child process",
+      "operation": "git config --local",
+      "what": "Reads the branch sections, reads and writes remote.<name>.gh-resolved."
+    },
+    {
+      "caller": [
+        "pkg/commands/git_config/get_key.go:58",
+        "pkg/commands/git_config/get_key.go:63",
+        "pkg/app/daemon/daemon.go:92"
+      ],
+      "to": "Git CLI",
+      "kind": "child process",
+      "operation": "git config",
+      "what": "Reads and caches git settings."
+    },
+    {
+      "caller": [
+        "pkg/commands/git_commands/sync.go:120"
+      ],
+      "to": "Git CLI",
+      "kind": "child process",
+      "operation": "git rebase --continue",
+      "what": "Continues a pull stopped by a lock error."
+    },
+    {
+      "caller": [
+        "pkg/commands/git_commands/tag.go:22",
+        "pkg/commands/git_commands/tag.go:32",
+        "pkg/commands/git_commands/tag.go:42",
+        "pkg/commands/git_commands/tag.go:51",
+        "pkg/commands/git_commands/tag.go:74",
+        "pkg/commands/git_commands/tag.go:83",
+        "pkg/commands/git_commands/tag_loader.go:31"
+      ],
+      "to": "Git CLI",
+      "kind": "child process",
+      "operation": "git tag, show-ref, for-each-ref, cat-file",
+      "what": "Lists, creates, deletes tags and reads their annotation."
+    },
+    {
+      "caller": [
+        "pkg/commands/git_commands/stash.go:29",
+        "pkg/commands/git_commands/stash.go:35",
+        "pkg/commands/git_commands/stash.go:42",
+        "pkg/commands/git_commands/stash.go:49",
+        "pkg/commands/git_commands/stash.go:57",
+        "pkg/commands/git_commands/stash.go:66",
+        "pkg/commands/git_commands/stash.go:100",
+        "pkg/commands/git_commands/stash.go:108",
+        "pkg/commands/git_commands/stash.go:119",
+        "pkg/commands/git_commands/stash.go:129",
+        "pkg/commands/git_commands/stash.go:144",
+        "pkg/commands/git_commands/stash.go:154",
+        "pkg/commands/git_commands/stash.go:160",
+        "pkg/commands/git_commands/stash.go:161",
+        "pkg/commands/git_commands/stash.go:167",
+        "pkg/commands/git_commands/stash.go:191"
+      ],
+      "to": "Git CLI",
+      "kind": "child process",
+      "operation": "git stash push, pop, apply, drop, store, commit, reset, apply -R",
+      "what": "Stashes all, staged, unstaged or untracked changes, and applies, pops, drops or renames an entry. Two of the ways go through a temporary commit or a reversed patch."
+    },
+    {
+      "caller": [
+        "pkg/commands/git_commands/stash_loader.go:35",
+        "pkg/commands/git_commands/stash_loader.go:69",
+        "pkg/commands/git_commands/stash.go:75",
+        "pkg/commands/git_commands/stash.go:85"
+      ],
+      "to": "Git CLI",
+      "kind": "child process",
+      "operation": "git stash list, show, rev-parse",
+      "what": "Reads the stash entries."
+    },
+    {
+      "caller": [
+        "pkg/commands/git_commands/bisect.go:109",
+        "pkg/commands/git_commands/bisect.go:115",
+        "pkg/commands/git_commands/bisect.go:128",
+        "pkg/commands/git_commands/bisect.go:134",
+        "pkg/commands/git_commands/bisect.go:161",
+        "pkg/commands/git_commands/bisect.go:199",
+        "pkg/commands/git_commands/bisect.go:226",
+        "pkg/commands/git_commands/bisect.go:240"
+      ],
+      "to": "Git CLI",
+      "kind": "child process",
+      "operation": "git bisect, rev-list, merge-base",
+      "what": "Starts, marks and resets a bisect and reads its candidates."
+    },
+    {
+      "caller": [
+        "pkg/commands/git_commands/submodule.go:274",
+        "pkg/commands/git_commands/submodule.go:283",
+        "pkg/commands/git_commands/submodule.go:325",
+        "pkg/commands/git_commands/submodule.go:333",
+        "pkg/commands/git_commands/submodule.go:341",
+        "pkg/commands/git_commands/submodule.go:350",
+        "pkg/commands/git_commands/submodule.go:360",
+        "pkg/commands/git_commands/submodule.go:374",
+        "pkg/commands/git_commands/submodule.go:385",
+        "pkg/commands/git_commands/submodule.go:396",
+        "pkg/commands/git_commands/submodule.go:403",
+        "pkg/commands/git_commands/submodule.go:410",
+        "pkg/commands/git_commands/submodule.go:417",
+        "pkg/commands/git_commands/submodule.go:424",
+        "pkg/commands/git_commands/submodule.go:431",
+        "pkg/commands/git_commands/submodule.go:438"
+      ],
+      "to": "Git CLI",
+      "kind": "child process",
+      "operation": "git submodule, config, rm",
+      "what": "Adds, initializes, updates, moves to another address and removes submodules."
+    },
+    {
+      "caller": [
+        "pkg/commands/git_commands/submodule.go:177",
+        "pkg/commands/git_commands/submodule.go:196",
+        "pkg/commands/git_commands/submodule.go:226",
+        "pkg/commands/git_commands/submodule.go:241",
+        "pkg/commands/git_commands/submodule.go:250",
+        "pkg/commands/git_commands/submodule.go:265"
+      ],
+      "to": "Git CLI",
+      "kind": "child process",
+      "operation": "git submodule status, ls-files, log, checkout, stash",
+      "what": "Reads and resolves the state of one submodule, in its folder."
+    },
+    {
+      "caller": [
+        "pkg/commands/git_commands/worktree.go:37",
+        "pkg/commands/git_commands/worktree.go:46",
+        "pkg/commands/git_commands/worktree.go:52",
+        "pkg/commands/git_commands/worktree_loader.go:25"
+      ],
+      "to": "Git CLI",
+      "kind": "child process",
+      "operation": "git worktree",
+      "what": "Lists, adds, removes and detaches worktrees."
+    },
+    {
+      "caller": [
+        "pkg/commands/git_commands/flow.go:40",
+        "pkg/commands/git_commands/flow.go:46"
+      ],
+      "to": "Git CLI",
+      "kind": "child process",
+      "operation": "git flow",
+      "what": "Starts and finishes git-flow branches."
+    },
+    {
+      "caller": [
+        "pkg/gui/controllers/helpers/repos_helper.go:121"
+      ],
+      "to": "Git CLI",
+      "kind": "child process",
+      "operation": "git rev-parse and other reads in another folder",
+      "what": "Describes the entries of the recent repositories menu."
+    },
+    {
+      "caller": [
+        "pkg/app/app.go:247"
+      ],
+      "to": "Git CLI",
+      "kind": "child process",
+      "operation": "git init",
+      "what": "Creates a repository when lazygit starts outside one and the person or notARepository says so."
+    },
+    {
+      "caller": [
+        "pkg/app/entry_point.go:337"
+      ],
+      "to": "Git CLI",
+      "kind": "child process",
+      "operation": "git --version",
+      "what": "Version printed by --version."
+    },
+    {
+      "caller": "pkg/commands/git_commands/sync.go:40",
+      "to": "Git remote host",
+      "kind": "git",
+      "operation": "git push",
+      "what": "Pushes a branch. A credential request opens a prompt."
+    },
+    {
+      "caller": "pkg/commands/git_commands/sync.go:62",
+      "to": "Git remote host",
+      "kind": "git",
+      "operation": "git fetch",
+      "what": "Fetches all or one remote, from a key and from the background job, which fails on a credential request."
+    },
+    {
+      "caller": "pkg/commands/git_commands/sync.go:103",
+      "to": "Git remote host",
+      "kind": "git",
+      "operation": "git pull",
+      "what": "Pulls the branch."
+    },
+    {
+      "caller": [
+        "pkg/commands/git_commands/remote.go:54",
+        "pkg/commands/git_commands/remote.go:63"
+      ],
+      "to": "Git remote host",
+      "kind": "git",
+      "operation": "git push --delete",
+      "what": "Deletes branches and tags of the remote."
+    },
+    {
+      "caller": "pkg/commands/git_commands/tag.go:58",
+      "to": "Git remote host",
+      "kind": "git",
+      "operation": "git push <remote> tag",
+      "what": "Pushes tags."
+    },
+    {
+      "caller": "pkg/commands/git_commands/github.go:284",
+      "to": "GitHub",
+      "kind": "GraphQL",
+      "method": "POST",
+      "url": "https://api.github.com/graphql",
+      "what": "Reads the recent pull requests of the branches, in parallel chunks, with a timeout of 10 seconds and the token of the host."
+    },
+    {
+      "caller": "pkg/updates/updates.go:54",
+      "to": "GitHub",
+      "kind": "HTTPS",
+      "method": "GET",
+      "path": "/jesseduffield/lazygit/releases/latest",
+      "what": "Reads the tag of the latest release."
+    },
+    {
+      "caller": "pkg/updates/updates.go:326",
+      "to": "GitHub",
+      "kind": "HTTPS",
+      "method": "HEAD",
+      "path": "/jesseduffield/lazygit/releases/download/{version}/{archive}",
+      "what": "Checks that the archive for this system exists."
+    },
+    {
+      "caller": "pkg/updates/updates.go:273",
+      "to": "GitHub",
+      "kind": "HTTPS",
+      "method": "GET",
+      "path": "/jesseduffield/lazygit/releases/download/{version}/{archive}",
+      "what": "Downloads the archive that replaces the program."
+    },
+    {
+      "caller": ".github/workflows/release.yml:113",
+      "to": "GitHub",
+      "kind": "gh",
+      "operation": "gh issue list",
+      "what": "Lists the issues that block the release."
+    },
+    {
+      "caller": ".github/workflows/release.yml:116",
+      "to": "GitHub",
+      "kind": "gh",
+      "operation": "gh pr list",
+      "what": "Lists the pull requests that block the release."
+    },
+    {
+      "caller": ".github/workflows/release.yml:190",
+      "to": "GitHub",
+      "kind": "git",
+      "operation": "git push",
+      "what": "Pushes the tag of the release."
+    },
+    {
+      "caller": ".github/workflows/release.yml:198",
+      "to": "GitHub",
+      "kind": "GitHub Action",
+      "operation": "goreleaser release --clean",
+      "what": "GoReleaser builds the archives and publishes the release."
+    },
+    {
+      "caller": ".github/workflows/sponsors.yml:16",
+      "to": "GitHub",
+      "kind": "GitHub Action",
+      "what": "Reads the sponsors and writes them in README.md."
+    },
+    {
+      "caller": ".github/workflows/sponsors.yml:22",
+      "to": "GitHub",
+      "kind": "GitHub Action",
+      "what": "Opens a pull request with the new README.md."
+    },
+    {
+      "caller": ".github/workflows/close-issues.yml:32",
+      "to": "GitHub",
+      "kind": "GitHub Action",
+      "operation": "issues.update",
+      "what": "Closes an issue on a /close comment of a trusted user."
+    },
+    {
+      "caller": "demo/record_demo.sh:206",
+      "to": "GitHub",
+      "kind": "gh",
+      "operation": "gh api repos/{repo}",
+      "what": "Reads the id of the repository."
+    },
+    {
+      "caller": "demo/record_demo.sh:214",
+      "to": "GitHub",
+      "kind": "HTTPS",
+      "method": "POST",
+      "url": "https://uploads.github.com/user-attachments/assets",
+      "what": "Uploads the recorded demo as an attachment."
+    },
+    {
+      "caller": "demo/record_demo.sh:230",
+      "to": "GitHub",
+      "kind": "gh",
+      "operation": "gh api issue comment",
+      "what": "Posts a comment that makes the attachment public."
+    },
+    {
+      "caller": "scripts/preview_release_notes.sh:6",
+      "to": "GitHub",
+      "kind": "gh",
+      "method": "POST",
+      "path": "/repos/jesseduffield/lazygit/releases/generate-notes",
+      "what": "Previews the notes of the next release."
+    },
+    {
+      "caller": "pkg/commands/git_commands/github.go:186",
+      "to": "GitHub CLI",
+      "kind": "child process",
+      "operation": "gh auth token",
+      "what": "Asks gh for the token of a host. Without gh the go-gh library reads its variables and configuration (github.go:181)."
+    },
+    {
+      "caller": "pkg/gui/controllers/branches_controller.go:849",
+      "to": "Git hosting web page",
+      "kind": "browser",
+      "what": "Opens the page that creates a pull request."
+    },
+    {
+      "caller": [
+        "pkg/gui/controllers/branches_controller.go:878",
+        "pkg/gui/controllers/local_commits_controller.go:765"
+      ],
+      "to": "Git hosting web page",
+      "kind": "browser",
+      "what": "Opens an existing pull request."
+    },
+    {
+      "caller": "pkg/gui/controllers/main_view_controller.go:1125",
+      "to": "Git hosting web page",
+      "kind": "browser",
+      "what": "Opens the pull request at the selected diff line."
+    },
+    {
+      "caller": "pkg/gui/controllers/basic_commits_controller.go:347",
+      "to": "Git hosting web page",
+      "kind": "browser",
+      "what": "Opens a commit."
+    },
+    {
+      "caller": "pkg/commands/oscommands/os.go:90",
+      "to": "System opener",
+      "kind": "child process",
+      "what": "Opens a file with the program of the system."
+    },
+    {
+      "caller": "pkg/commands/oscommands/os.go:103",
+      "to": "System opener",
+      "kind": "child process",
+      "what": "Opens an address in the browser."
+    },
+    {
+      "caller": [
+        "pkg/gui/controllers/helpers/files_helper.go:57",
+        "pkg/gui/controllers/helpers/files_helper.go:74",
+        "pkg/gui/controllers/helpers/files_helper.go:78"
+      ],
+      "to": "Text editor",
+      "kind": "child process",
+      "what": "Edits files, at a line or as a folder, in the terminal or in a window of its own."
+    },
+    {
+      "caller": "pkg/gui/controllers/shell_command_action.go:35",
+      "to": "Command shell",
+      "kind": "child process",
+      "what": "Runs the command the person types."
+    },
+    {
+      "caller": [
+        "pkg/gui/services/custom_commands/handler_creator.go:182",
+        "pkg/gui/services/custom_commands/handler_creator.go:295"
+      ],
+      "to": "Command shell",
+      "kind": "child process",
+      "what": "Runs a custom command, or the command that fills one of its menus."
+    },
+    {
+      "caller": "pkg/gui/main_view_render.go:221",
+      "to": "Diff renderer",
+      "kind": "child process",
+      "what": "Pipes the diff through the filter the person configured."
+    },
+    {
+      "caller": "pkg/gui/pty.go:74",
+      "to": "Diff renderer",
+      "kind": "pseudo-terminal",
+      "what": "Runs git with the renderer as its pager."
+    },
+    {
+      "caller": [
+        "pkg/commands/oscommands/os.go:256",
+        "pkg/commands/oscommands/os.go:259"
+      ],
+      "to": "System clipboard",
+      "kind": "os_api",
+      "what": "Copies text, or runs os.copyToClipboardCmd."
+    },
+    {
+      "caller": [
+        "pkg/commands/oscommands/os.go:267",
+        "pkg/commands/oscommands/os.go:269"
+      ],
+      "to": "System clipboard",
+      "kind": "os_api",
+      "what": "Reads text for a commit message, or runs os.readFromClipboardCmd."
+    },
+    {
+      "caller": "pkg/commands/direnv/direnv.go:41",
+      "to": "direnv",
+      "kind": "child process",
+      "operation": "direnv export json",
+      "what": "Loads the variables of a repository after a switch."
+    },
+    {
+      "caller": "pkg/commands/direnv/direnv.go:77",
+      "to": "direnv",
+      "kind": "child process",
+      "operation": "direnv allow",
+      "what": "Approves a blocked .envrc file after a confirmation."
+    },
+    {
+      "caller": "pkg/commands/direnv/direnv.go:98",
+      "to": "direnv",
+      "kind": "child process",
+      "operation": "direnv status --json",
+      "what": "Finds the blocked .envrc file."
+    },
+    {
+      "caller": "pkg/updates/updates.go:291",
+      "to": "tar",
+      "kind": "child process",
+      "operation": "tar -zxf",
+      "what": "Extracts the program from the downloaded archive."
+    },
+    {
+      "caller": "pkg/logs/tail/logs_default.go:14",
+      "to": "tail",
+      "kind": "child process",
+      "operation": "tail -f",
+      "what": "Follows the log. Windows reads the file in Go (logs_windows.go)."
+    },
+    {
+      "caller": ".github/workflows/ci.yml:84",
+      "to": "Kernel.org Git archive",
+      "kind": "HTTPS",
+      "method": "GET",
+      "what": "Downloads the source of an older Git for the integration tests."
     }
   ],
-  "stores": {},
+  "stores": {
+    "config.yml": {
+      "kind": "YAML file",
+      "declared_in": "pkg/config/app_config.go:810",
+      "reads": [
+        "pkg/config/app_config.go:204"
+      ],
+      "writes": [
+        "pkg/config/app_config.go:185",
+        "pkg/config/app_config.go:264",
+        "pkg/config/app_config.go:836"
+      ],
+      "what": "User configuration, or the files of LG_CONFIG_FILE. Created empty when missing and rewritten when old keys are migrated. The write at line 836 serves the integration tests."
+    },
+    "Repository configuration": {
+      "kind": "YAML files",
+      "declared_in": "pkg/gui/gui.go:488",
+      "reads": [
+        "pkg/config/app_config.go:204"
+      ],
+      "writes": [
+        "pkg/config/app_config.go:264"
+      ],
+      "what": "lazygit.yml in the git folder and .lazygit.yml in the parent folders (gui.go:497), read over config.yml."
+    },
+    "state.yml": {
+      "kind": "YAML file",
+      "declared_in": "pkg/config/app_state.go:14",
+      "reads": [
+        "pkg/config/app_state.go:135"
+      ],
+      "writes": [
+        "pkg/config/app_state.go:158"
+      ],
+      "what": "Recent repositories, shell command history, last version and last update check. Replaced as a whole under the lock file state.yml.lock (app_state.go:99)."
+    },
+    "github_pull_requests.json": {
+      "kind": "JSON file",
+      "declared_in": "pkg/config/github_pull_request_cache.go:11",
+      "reads": [
+        "pkg/config/github_pull_request_cache.go:65"
+      ],
+      "writes": [
+        "pkg/config/github_pull_request_cache.go:119"
+      ],
+      "what": "Pull requests per repository, shown at the next start before the API answers."
+    },
+    "development.log": {
+      "kind": "JSON log file",
+      "declared_in": "pkg/config/app_config.go:847",
+      "reads": [
+        "pkg/logs/tail/logs_default.go:14"
+      ],
+      "writes": [
+        "pkg/logs/logs.go:48"
+      ],
+      "what": "Only with --debug, DEBUG=TRUE or LAZYGIT_LOG_PATH."
+    },
+    "LAZYGIT_PENDING_COMMIT": {
+      "kind": "text file in the git folder",
+      "declared_in": "pkg/gui/context/commit_message_context.go:14",
+      "reads": [
+        "pkg/gui/context/commit_message_context.go:92"
+      ],
+      "writes": [
+        "pkg/gui/context/commit_message_context.go:121",
+        "pkg/gui/context/commit_message_context.go:114"
+      ],
+      "what": "Commit message the person closed without committing. Removed after the commit."
+    },
+    "New directory file": {
+      "kind": "text file",
+      "declared_in": "pkg/gui/controllers/helpers/record_directory_helper.go:31",
+      "reads": [],
+      "writes": [
+        "pkg/gui/controllers/helpers/record_directory_helper.go:35"
+      ],
+      "what": "Path of LAZYGIT_NEW_DIR_FILE, written on exit and after a switch of repository. The shell function of the person reads it to change folder."
+    },
+    "Session temporary folder": {
+      "kind": "filesystem",
+      "declared_in": "pkg/app/entry_point.go:138",
+      "reads": [
+        "pkg/commands/git_commands/patch.go:125",
+        "pkg/commands/git_commands/patch.go:487"
+      ],
+      "writes": [
+        "pkg/commands/git.go:146",
+        "pkg/commands/git_commands/patch.go:173",
+        "pkg/commands/git_commands/patch.go:470",
+        "pkg/commands/git_commands/diff.go:107",
+        "pkg/commands/git_commands/diff.go:113",
+        "pkg/gui/controllers/helpers/commits_helper.go:128",
+        "pkg/gui/controllers/helpers/working_tree_helper.go:334"
+      ],
+      "what": "Patches, custom patch trees, a temporary index, commit messages for the editor and sides of a conflict. Removed on exit."
+    },
+    "Git repository": {
+      "kind": "git folder and working tree",
+      "declared_in": "pkg/commands/git_commands/repo_paths.go:301",
+      "reads": [
+        "pkg/commands/git_commands/status.go:79",
+        "pkg/commands/git_commands/status.go:100",
+        "pkg/commands/git_commands/status.go:122",
+        "pkg/commands/git_commands/status.go:208",
+        "pkg/commands/git_commands/status.go:234",
+        "pkg/commands/git_commands/bisect.go:47",
+        "pkg/commands/git_commands/bisect.go:56",
+        "pkg/commands/git_commands/bisect.go:78",
+        "pkg/commands/git_commands/bisect.go:97",
+        "pkg/commands/git_commands/sequencer.go:73",
+        "pkg/utils/rebase_todo.go:139"
+      ],
+      "writes": [
+        "pkg/utils/rebase_todo.go:120",
+        "pkg/utils/rebase_todo.go:145",
+        "pkg/app/daemon/daemon.go:328",
+        "pkg/commands/git_commands/sequencer.go:92",
+        "pkg/commands/git_commands/branch.go:294",
+        "pkg/commands/git_commands/working_tree.go:377",
+        "pkg/commands/git_commands/working_tree.go:387",
+        "pkg/gui/controllers/merge_conflicts_controller.go:213",
+        "pkg/gui/controllers/merge_conflicts_controller.go:301"
+      ],
+      "what": "Files lazygit opens by itself: rebase and sequencer todo, squash message, HEAD, bisect state, .gitignore, info/exclude and conflicted files. Everything else goes through git."
+    },
+    "Embedded translations": {
+      "kind": "JSON files in the program",
+      "declared_in": "pkg/i18n/i18n.go:69",
+      "reads": [
+        "pkg/i18n/i18n.go:85"
+      ],
+      "writes": [
+        "scripts/update_language_files.sh:33"
+      ],
+      "what": "Eight languages merged over the English texts of pkg/i18n/english.go. The script fills them from a Crowdin archive downloaded by hand."
+    },
+    "Downloaded update": {
+      "kind": "archive in the configuration folder",
+      "declared_in": "pkg/updates/updates.go:257",
+      "reads": [
+        "pkg/updates/updates.go:291"
+      ],
+      "writes": [
+        "pkg/updates/updates.go:285"
+      ],
+      "what": "temp_lazygit.tar.gz, or zip on Windows. The extracted program replaces the running one (updates.go:316)."
+    },
+    "Configuration schema and page": {
+      "kind": "generated files",
+      "declared_in": "pkg/jsonschema/generate.go:30",
+      "reads": [
+        "pkg/jsonschema/generate_config_docs.go:168"
+      ],
+      "writes": [
+        "pkg/jsonschema/generate.go:30",
+        "pkg/jsonschema/generate_config_docs.go:190",
+        "scripts/update_docs_for_release.sh:27"
+      ],
+      "what": "schema-master/config.json and docs-master/Config.md. A release copies them to schema and docs."
+    },
+    "Key binding pages": {
+      "kind": "generated Markdown files",
+      "declared_in": "pkg/cheatsheet/generate.go:52",
+      "reads": [],
+      "writes": [
+        "pkg/cheatsheet/generate.go:76"
+      ],
+      "what": "docs-master/keybindings, one page per language."
+    }
+  },
   "config": [
     {
       "at": "pkg/config/app_config.go:791",
       "what": "CONFIG_DIR optionally overrides the configuration directory."
     },
     {
-      "at": "go.mod:1",
-      "what": "Go module uses go.sum checksums for dependency verification."
+      "at": "go.mod:11",
+      "what": "36 direct modules with exact versions. Their code is in vendor/, and CI builds with -mod=vendor and checks that the folder is up to date (ci.yml:155)."
     },
     {
       "at": ".vscode/launch.json:5",
-      "what": "Go debugger launch with a dedicated configuration file."
+      "what": "Debug Lazygit: runs main.go with --debug and .vscode/debugger_config.yml. The file also has log tailing, the schema generator and two attach profiles."
+    },
+    {
+      "at": "pkg/app/entry_point.go:203",
+      "what": "Command line flags: path, filter, git-arg, version, debug, logs, profile, config, print-config-dir, use-config-dir, work-tree, git-dir, use-config-file and screen-mode."
+    },
+    {
+      "at": "pkg/config/app_config.go:91",
+      "what": "LG_CONFIG_FILE, or --use-config-file, replaces config.yml with a comma separated list of files that must exist."
+    },
+    {
+      "at": "pkg/config/app_config.go:796",
+      "what": "Without CONFIG_DIR the folder is jesseduffield/lazygit when it exists, then lazygit, in the XDG configuration folders."
+    },
+    {
+      "at": "pkg/config/app_config.go:222",
+      "what": "Every configuration file is validated after it is read over the defaults."
+    },
+    {
+      "at": "pkg/config/app_config.go:760",
+      "what": "Files changed on disk are read again while the program runs."
+    },
+    {
+      "at": "pkg/config/app_config.go:153",
+      "what": "LAZYGIT_KEYBINDING_PLATFORM chooses the default keys of darwin, linux or windows."
+    },
+    {
+      "at": "pkg/config/user_config.go:981",
+      "what": "Default background work: git.autoFetch, git.autoRefresh and git.autoDetectExternalChanges are on."
+    },
+    {
+      "at": "pkg/config/user_config.go:1002",
+      "what": "Default intervals: files 10 seconds, fetch 60, external changes 2."
+    },
+    {
+      "at": "pkg/config/user_config.go:1007",
+      "what": "update.method: prompt, background or never."
+    },
+    {
+      "at": "pkg/config/editor_presets.go:72",
+      "what": "Editor presets with the commands to edit, edit at a line and open a folder."
+    },
+    {
+      "at": "pkg/config/config_linux.go:17",
+      "what": "Under WSL files and links open through Windows. A container, known by its control group or by CONTAINER, keeps xdg-open."
+    },
+    {
+      "at": "pkg/logs/logs.go:68",
+      "what": "LOG_LEVEL sets the level of the development log, debug by default."
+    },
+    {
+      "at": "main.go:8",
+      "what": "commit, date, version and buildSource, set by the linker flags of the release."
+    },
+    {
+      "at": ".goreleaser.yml:3",
+      "what": "Release build for FreeBSD, Windows, macOS and Linux on amd64, arm, arm64 and 386, without cgo. Archives and checksums."
+    },
+    {
+      "at": ".golangci.yml:3",
+      "what": "Linters of golangci-lint, for Go 1.26."
+    },
+    {
+      "at": "flake.nix:40",
+      "what": "Nix package of lazygit, development shell and formatter."
+    },
+    {
+      "at": ".devcontainer/devcontainer.json:4",
+      "what": "Development container on the Go image, with gofumpt and git."
+    },
+    {
+      "at": "test/default_test_config/config.yml:3",
+      "what": "Configuration of the integration tests: no startup popups and no background git commands."
+    },
+    {
+      "at": "test/global_git_config:3",
+      "what": "Global git configuration of the integration tests: test author, file protocol allowed and maintenance off."
+    },
+    {
+      "key": "CONFIG_DIR",
+      "kind": "environment variable",
+      "declared_in": [
+        "docs-master/Config.md:1003"
+      ],
+      "reads": [
+        "pkg/config/app_config.go:791"
+      ]
+    },
+    {
+      "key": "LG_CONFIG_FILE",
+      "kind": "environment variable",
+      "declared_in": [
+        "docs-master/Config.md:1012"
+      ],
+      "reads": [
+        "pkg/config/app_config.go:91"
+      ]
+    },
+    {
+      "key": "LAZYGIT_KEYBINDING_PLATFORM",
+      "kind": "environment variable",
+      "declared_in": [
+        "docs-master/Config.md:1198"
+      ],
+      "reads": [
+        "pkg/config/app_config.go:153"
+      ]
+    },
+    {
+      "key": "LAZYGIT_NEW_DIR_FILE",
+      "kind": "environment variable",
+      "declared_in": [
+        "README.md:560"
+      ],
+      "reads": [
+        "pkg/gui/controllers/helpers/record_directory_helper.go:31"
+      ]
+    },
+    {
+      "key": "DEBUG",
+      "kind": "environment variable",
+      "declared_in": [
+        "pkg/app/entry_point.go:250"
+      ],
+      "reads": [
+        "pkg/app/entry_point.go:250"
+      ]
+    },
+    {
+      "key": "LOG_LEVEL",
+      "kind": "environment variable",
+      "declared_in": [
+        "pkg/logs/logs.go:68"
+      ],
+      "reads": [
+        "pkg/logs/logs.go:68"
+      ]
+    },
+    {
+      "key": "LAZYGIT_LOG_PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        "pkg/logs/logs.go:26"
+      ],
+      "reads": [
+        "pkg/logs/logs.go:26",
+        "pkg/config/app_config.go:843"
+      ]
+    },
+    {
+      "key": "LAZYGIT_SLOW_RENDER",
+      "kind": "environment variable",
+      "declared_in": [
+        "pkg/tasks/tasks.go:691"
+      ],
+      "reads": [
+        "pkg/tasks/tasks.go:691"
+      ]
+    },
+    {
+      "key": "SHOW_RECENT_REPOS",
+      "kind": "environment variable",
+      "declared_in": [
+        "pkg/app/app.go:130"
+      ],
+      "reads": [
+        "pkg/app/app.go:130"
+      ]
+    },
+    {
+      "key": "GIT_DIR",
+      "kind": "environment variable",
+      "declared_in": [
+        "pkg/app/entry_point.go:239"
+      ],
+      "reads": [
+        "pkg/app/entry_point.go:239"
+      ]
+    },
+    {
+      "key": "GIT_WORK_TREE",
+      "kind": "environment variable",
+      "declared_in": [
+        "pkg/app/entry_point.go:236"
+      ],
+      "reads": [
+        "pkg/app/entry_point.go:236"
+      ]
+    },
+    {
+      "key": "GIT_EDITOR",
+      "kind": "environment variable",
+      "declared_in": [
+        "pkg/commands/git_commands/file.go:84"
+      ],
+      "reads": [
+        "pkg/commands/git_commands/file.go:84"
+      ]
+    },
+    {
+      "key": "VISUAL",
+      "kind": "environment variable",
+      "declared_in": [
+        "pkg/commands/git_commands/file.go:87"
+      ],
+      "reads": [
+        "pkg/commands/git_commands/file.go:87"
+      ]
+    },
+    {
+      "key": "EDITOR",
+      "kind": "environment variable",
+      "declared_in": [
+        "pkg/commands/git_commands/file.go:90"
+      ],
+      "reads": [
+        "pkg/commands/git_commands/file.go:90"
+      ]
+    },
+    {
+      "key": "SHELL",
+      "kind": "environment variable",
+      "declared_in": [
+        "pkg/commands/oscommands/os_default_platform.go:32"
+      ],
+      "reads": [
+        "pkg/commands/oscommands/os_default_platform.go:32"
+      ]
+    },
+    {
+      "key": "FISH_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        "pkg/config/editor_presets.go:59"
+      ],
+      "reads": [
+        "pkg/config/editor_presets.go:59"
+      ]
+    },
+    {
+      "key": "NU_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        "pkg/config/editor_presets.go:63"
+      ],
+      "reads": [
+        "pkg/config/editor_presets.go:63"
+      ]
+    },
+    {
+      "key": "NVIM",
+      "kind": "environment variable",
+      "declared_in": [
+        "pkg/config/editor_presets.go:83"
+      ],
+      "reads": [
+        "pkg/config/editor_presets.go:83"
+      ]
+    },
+    {
+      "key": "CONTAINER",
+      "kind": "environment variable",
+      "declared_in": [
+        "pkg/config/config_linux.go:17"
+      ],
+      "reads": [
+        "pkg/config/config_linux.go:17"
+      ]
+    },
+    {
+      "key": "TERM",
+      "kind": "environment variable",
+      "declared_in": [
+        "pkg/gocui/color_scheme.go:120"
+      ],
+      "reads": [
+        "pkg/gocui/color_scheme.go:120",
+        "vendor/github.com/stefanhaller/tcell/v3/tscreen.go:445"
+      ]
+    },
+    {
+      "key": "TERM_PROGRAM",
+      "kind": "environment variable",
+      "declared_in": [
+        "pkg/gocui/color_scheme.go:121"
+      ],
+      "reads": [
+        "pkg/gocui/color_scheme.go:121"
+      ]
+    },
+    {
+      "key": "TCELL_NEGOTIATE",
+      "kind": "environment variable",
+      "declared_in": [
+        "pkg/gocui/color_scheme.go:122"
+      ],
+      "reads": [
+        "pkg/gocui/color_scheme.go:122",
+        "vendor/github.com/stefanhaller/tcell/v3/tscreen.go:391"
+      ]
+    },
+    {
+      "key": "GH_PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        "pkg/commands/git_commands/github.go:199"
+      ],
+      "reads": [
+        "pkg/commands/git_commands/github.go:199"
+      ]
+    },
+    {
+      "key": "LC_ALL",
+      "kind": "environment variable",
+      "declared_in": [
+        "vendor/github.com/cloudfoundry/jibber_jabber/jibber_jabber_unix.go:12"
+      ],
+      "reads": [
+        "vendor/github.com/cloudfoundry/jibber_jabber/jibber_jabber_unix.go:12"
+      ]
+    },
+    {
+      "key": "LANG",
+      "kind": "environment variable",
+      "declared_in": [
+        "vendor/github.com/cloudfoundry/jibber_jabber/jibber_jabber_unix.go:14"
+      ],
+      "reads": [
+        "vendor/github.com/cloudfoundry/jibber_jabber/jibber_jabber_unix.go:14"
+      ]
+    },
+    {
+      "key": "WAYLAND_DISPLAY",
+      "kind": "environment variable",
+      "declared_in": [
+        "vendor/github.com/atotto/clipboard/clipboard_unix.go:52"
+      ],
+      "reads": [
+        "vendor/github.com/atotto/clipboard/clipboard_unix.go:52"
+      ]
+    },
+    {
+      "key": "TEST_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        "pkg/integration/clients/injector/main.go:53"
+      ],
+      "reads": [
+        "pkg/integration/clients/injector/main.go:53"
+      ]
+    },
+    {
+      "key": "LAZYGIT_ROOT_DIR",
+      "kind": "environment variable",
+      "declared_in": [
+        "pkg/integration/clients/injector/main.go:61"
+      ],
+      "reads": [
+        "pkg/integration/clients/injector/main.go:61"
+      ]
+    },
+    {
+      "key": "SANDBOX",
+      "kind": "environment variable",
+      "declared_in": [
+        "pkg/gui/test_mode.go:22"
+      ],
+      "reads": [
+        "pkg/gui/test_mode.go:22",
+        "pkg/gui/gui.go:889"
+      ]
+    },
+    {
+      "key": "WAIT_FOR_DEBUGGER",
+      "kind": "environment variable",
+      "declared_in": [
+        "pkg/integration/clients/injector/main.go:34"
+      ],
+      "reads": [
+        "pkg/integration/clients/injector/main.go:34",
+        "pkg/gui/test_mode.go:48",
+        "pkg/gui/gui.go:1003"
+      ]
+    },
+    {
+      "key": "LAZYGIT_HEADLESS",
+      "kind": "environment variable",
+      "declared_in": [
+        "pkg/gui/test_mode.go:63"
+      ],
+      "reads": [
+        "pkg/gui/test_mode.go:63"
+      ]
+    },
+    {
+      "key": "INPUT_DELAY",
+      "kind": "environment variable",
+      "declared_in": [
+        "pkg/integration/clients/cli.go:28"
+      ],
+      "reads": [
+        "pkg/integration/clients/cli.go:28",
+        "pkg/integration/components/test.go:252"
+      ]
+    },
+    {
+      "key": "PARALLEL_TOTAL",
+      "kind": "environment variable",
+      "declared_in": [
+        "pkg/integration/clients/go_test.go:30"
+      ],
+      "reads": [
+        "pkg/integration/clients/go_test.go:30"
+      ]
+    },
+    {
+      "key": "PARALLEL_INDEX",
+      "kind": "environment variable",
+      "declared_in": [
+        "pkg/integration/clients/go_test.go:31"
+      ],
+      "reads": [
+        "pkg/integration/clients/go_test.go:31"
+      ]
+    },
+    {
+      "key": "LAZYGIT_RACE_DETECTOR",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yml:107"
+      ],
+      "reads": [
+        "pkg/integration/clients/go_test.go:32"
+      ]
+    },
+    {
+      "key": "LAZYGIT_TEST_TIMING",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yml:111"
+      ],
+      "reads": [
+        "pkg/integration/clients/go_test.go:33",
+        "scripts/run_integration_tests.sh:28"
+      ]
+    },
+    {
+      "key": "LAZYGIT_GOCOVERDIR",
+      "kind": "environment variable",
+      "declared_in": [
+        "pkg/integration/clients/go_test.go:37"
+      ],
+      "reads": [
+        "pkg/integration/clients/go_test.go:37",
+        "scripts/run_integration_tests.sh:6"
+      ]
+    },
+    {
+      "key": "GIT_COMMITTER_DATE",
+      "kind": "environment variable",
+      "declared_in": [
+        "pkg/integration/components/shell.go:330"
+      ],
+      "reads": [
+        "pkg/integration/components/shell.go:330"
+      ]
+    },
+    {
+      "key": "GIT_AUTHOR_DATE",
+      "kind": "environment variable",
+      "declared_in": [
+        "pkg/integration/components/shell.go:331"
+      ],
+      "reads": [
+        "pkg/integration/components/shell.go:331"
+      ]
+    },
+    {
+      "key": "PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        "pkg/integration/tests/misc/direnv_approves_envrc.go:18"
+      ],
+      "reads": [
+        "pkg/integration/tests/misc/direnv_approves_envrc.go:18"
+      ]
+    },
+    {
+      "key": "VARIANT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".devcontainer/Dockerfile:4"
+      ],
+      "reads": [
+        ".devcontainer/Dockerfile:5"
+      ]
+    },
+    {
+      "key": "GO_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yml:4"
+      ],
+      "reads": [
+        ".github/workflows/ci.yml:35",
+        ".github/workflows/ci.yml:100",
+        ".github/workflows/ci.yml:124",
+        ".github/workflows/ci.yml:151",
+        ".github/workflows/ci.yml:177"
+      ]
+    },
+    {
+      "key": "PR_FETCH_DEPTH",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yml:194"
+      ],
+      "reads": [
+        ".github/workflows/ci.yml:201"
+      ]
+    },
+    {
+      "key": "LAZYGIT_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        "README.md:350"
+      ],
+      "reads": [
+        "README.md:352"
+      ]
+    },
+    {
+      "key": "LAZYGIT_ARCH",
+      "kind": "environment variable",
+      "declared_in": [
+        "README.md:351"
+      ],
+      "reads": [
+        "README.md:352"
+      ]
+    },
+    {
+      "key": "LAZYGIT_RELEASE_PAT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:58",
+        ".github/workflows/release.yml:130",
+        ".github/workflows/release.yml:185",
+        ".github/workflows/release.yml:204"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:58",
+        ".github/workflows/release.yml:130",
+        ".github/workflows/release.yml:185",
+        ".github/workflows/release.yml:204"
+      ]
+    },
+    {
+      "key": "LATEST_TAG",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:87",
+        ".github/workflows/release.yml:134"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:89",
+        ".github/workflows/release.yml:139"
+      ]
+    },
+    {
+      "key": "EVENT_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:135"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:141"
+      ]
+    },
+    {
+      "key": "VERSION_BUMP",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:136"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:142"
+      ]
+    },
+    {
+      "key": "NEW_TAG",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:184"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:189",
+        ".github/workflows/release.yml:190"
+      ]
+    },
+    {
+      "key": "GITHUB_REPOSITORY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:65"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:65",
+        ".github/workflows/release.yml:69"
+      ]
+    },
+    {
+      "key": "GITHUB_WORKFLOW_SHA",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:65"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:65",
+        ".github/workflows/release.yml:67"
+      ]
+    },
+    {
+      "key": "SPONSORS_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/sponsors.yml:18"
+      ],
+      "reads": [
+        ".github/workflows/sponsors.yml:18"
+      ]
+    },
+    {
+      "key": "SPONSORS_PR_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/sponsors.yml:29"
+      ],
+      "reads": [
+        ".github/workflows/sponsors.yml:29"
+      ]
+    },
+    {
+      "key": "GITHUB_ENV",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yml:194"
+      ],
+      "reads": [
+        ".github/workflows/ci.yml:194",
+        ".github/workflows/release.yml:162",
+        ".github/workflows/release.yml:180",
+        ".github/workflows/release.yml:83"
+      ]
+    },
+    {
+      "key": "HOME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yml:84"
+      ],
+      "reads": [
+        ".github/workflows/ci.yml:84",
+        ".github/workflows/ci.yml:85",
+        ".github/workflows/ci.yml:90"
+      ]
     }
   ],
   "gaps": [
     {
-      "what": "Representative local Git staging flow",
-      "why": "Other actions, integrations and platform packaging are outside this map."
+      "what": "The keys are listed per panel, not one by one: 23 entries for the 378 key and mouse bindings of 38 files.",
+      "why": "A binding is a value of the configuration (keybinding) and of the context that has the focus. The 16 files left out (confirmation_controller.go, context_lines_controller.go, filter_controller.go, jump_to_side_window_controller.go, list_controller.go, menu_controller.go, prompt_controller.go, rename_similarity_threshold_controller.go, search_controller.go, search_prompt_controller.go, snake_controller.go, suggestions_controller.go, switch_to_diff_files_controller.go, switch_to_focused_main_view_controller.go, switch_to_sub_commits_controller.go, vertical_scroll_controller.go) move the selection, scroll, search, filter, open another view, change how a diff is shown or answer a popup."
+    },
+    {
+      "what": "The tests are represented by 8 entries.",
+      "why": "The checkout has 155 test files in 35 folders and 764 integration tests in pkg/integration/tests/test_list.go, which TestIntegration runs one by one."
+    },
+    {
+      "what": "Which remotes, editor, diff renderer, custom commands and hosting domains a session uses.",
+      "why": "They come from the git configuration of the repository and from config.yml. Both are data of the machine, and the source holds only the defaults."
+    },
+    {
+      "what": "Whether a published program ever checks for an update at startup.",
+      "why": "Updater.skipUpdateCheck (pkg/updates/updates.go:167) goes on only when the build source is buildBinary. The release sets binaryRelease (.goreleaser.yml:18) and Nix sets nix (flake.nix:63). No file of the checkout sets buildBinary, so only a build made elsewhere could. The check asked from the status panel does not pass through it."
+    },
+    {
+      "what": "How releases reach Homebrew, Scoop, winget and the other package channels of README.md.",
+      "why": ".goreleaser.yml publishes only to GitHub Releases, and no workflow of the checkout updates a package channel. The recipes are in other repositories."
     }
   ]
 }

@@ -329,6 +329,26 @@
           "ShareX/Program.cs"
         ]
       }
+    },
+    {
+      "name": "ShareX.sln",
+      "root": ".",
+      "manifest": "ShareX.sln",
+      "kind": "dotnet-solution",
+      "source_roots": [
+        "."
+      ],
+      "depends_on": []
+    },
+    {
+      "name": "ShareX.ImageEditor.sln",
+      "root": ".",
+      "manifest": "ShareX.ImageEditor.sln",
+      "kind": "dotnet-solution",
+      "source_roots": [
+        "."
+      ],
+      "depends_on": []
     }
   ],
   "workspace": [
@@ -374,6 +394,16 @@
       "tool": "dotnet",
       "version": "11.0.x",
       "declared_in": ".github/workflows/pr.yml#L43"
+    },
+    {
+      "tool": "dotnet",
+      "version": "11.0.x",
+      "declared_in": ".github/workflows/build.yml#L56"
+    },
+    {
+      "tool": "powershell",
+      "version": "7.2",
+      "declared_in": "Scripts/Test-ResxTools.ps1#L1"
     }
   ],
   "dependencies": [
@@ -872,17 +902,17 @@
     {
       "unit": "ShareX.ImageEditor",
       "name": "SkiaSharp",
-      "evidence": "ShareX.ImageEditor/ShareX.ImageEditor.csproj"
+      "evidence": "ShareX.ImageEditor/ShareX.ImageEditor.csproj#L51"
     },
     {
       "unit": "ShareX.OCR",
       "name": "ONNX Runtime",
-      "evidence": "ShareX.OCR/ShareX.OCR.csproj"
+      "evidence": "ShareX.OCR/ShareX.OCR.csproj#L11"
     },
     {
       "unit": "ShareX.ScreenCaptureLib",
       "name": "Direct3D 11",
-      "evidence": "ShareX.ScreenCaptureLib/ShareX.ScreenCaptureLib.csproj"
+      "evidence": "ShareX.ScreenCaptureLib/ShareX.ScreenCaptureLib.csproj#L8"
     },
     {
       "unit": "ShareX.ScreenRecordingLib",
@@ -893,6 +923,31 @@
       "unit": "ShareX",
       "name": "Avalonia",
       "evidence": "ShareX/Program.cs#L107"
+    },
+    {
+      "unit": "ShareX.ImageEditor.App",
+      "name": "Avalonia",
+      "evidence": "ShareX.ImageEditor.App/Program.cs#L43"
+    },
+    {
+      "unit": "ShareX.ImageEditor",
+      "name": "CommunityToolkit.Mvvm",
+      "evidence": "ShareX.ImageEditor/ShareX.ImageEditor.csproj#L49"
+    },
+    {
+      "unit": "ShareX.Tools",
+      "name": "ONNX Runtime",
+      "evidence": "ShareX.Tools/Tools/BackgroundRemover/BackgroundRemovalService.cs#L139"
+    },
+    {
+      "unit": "ShareX.Tools",
+      "name": "Avalonia",
+      "evidence": "ShareX.Tools/ShareX.Tools.csproj#L13"
+    },
+    {
+      "unit": "ShareX.Steam",
+      "name": ".NET Framework",
+      "evidence": "ShareX.Steam/ShareX.Steam.csproj#L3"
     }
   ],
   "services": [
@@ -900,6 +955,436 @@
       "name": "Imgur",
       "kind": "HTTPS",
       "evidence": "ShareX.UploadersLib/ImageUploaders/Imgur.cs#L309"
+    },
+    {
+      "name": "Box",
+      "kind": "HTTPS",
+      "evidence": "ShareX.UploadersLib/FileUploaders/Box.cs#L93"
+    },
+    {
+      "name": "Cloud Storage (Google)",
+      "kind": "HTTPS",
+      "evidence": "ShareX.UploadersLib/FileUploaders/GoogleCloudStorage.cs#L123"
+    },
+    {
+      "name": "Google Drive",
+      "kind": "HTTPS",
+      "evidence": "ShareX.UploadersLib/FileUploaders/GoogleDrive.cs#L253"
+    },
+    {
+      "name": "Hostr",
+      "kind": "HTTPS",
+      "evidence": "ShareX.UploadersLib/FileUploaders/Hostr.cs#L69"
+    },
+    {
+      "name": "LobFile",
+      "kind": "HTTPS",
+      "evidence": "ShareX.UploadersLib/FileUploaders/LobFile.cs#L67"
+    },
+    {
+      "name": "OneDrive",
+      "kind": "HTTPS",
+      "evidence": "ShareX.UploadersLib/FileUploaders/OneDrive.cs#L296"
+    },
+    {
+      "name": "transfer.sh",
+      "kind": "HTTPS",
+      "evidence": "ShareX.UploadersLib/FileUploaders/Transfersh.cs#L46"
+    },
+    {
+      "name": "Uguu",
+      "kind": "HTTPS",
+      "evidence": "ShareX.UploadersLib/FileUploaders/Uguu.cs#L46"
+    },
+    {
+      "name": "YouTube",
+      "kind": "HTTPS",
+      "evidence": "ShareX.UploadersLib/FileUploaders/YouTube.cs#L127"
+    },
+    {
+      "name": "vgy.me",
+      "kind": "HTTPS",
+      "evidence": "ShareX.UploadersLib/ImageUploaders/VgymeUploader.cs#L56"
+    },
+    {
+      "name": "GitHub OAuth",
+      "kind": "HTTPS",
+      "evidence": "ShareX.UploadersLib/TextUploaders/GitHubGist.cs#L90"
+    },
+    {
+      "name": "Paste2",
+      "kind": "HTTPS",
+      "evidence": "ShareX.UploadersLib/TextUploaders/Paste2.cs#L73"
+    },
+    {
+      "name": "Paste.ee",
+      "kind": "HTTPS",
+      "evidence": "ShareX.UploadersLib/TextUploaders/Paste_ee.cs#L100"
+    },
+    {
+      "name": "Pastebin",
+      "kind": "HTTPS",
+      "evidence": "ShareX.UploadersLib/TextUploaders/Pastebin.cs#L79"
+    },
+    {
+      "name": "Pastie",
+      "kind": "HTTP",
+      "evidence": "ShareX.UploadersLib/TextUploaders/Pastie.cs#L60"
+    },
+    {
+      "name": "Firebase Dynamic Links",
+      "kind": "HTTPS",
+      "evidence": "ShareX.UploadersLib/URLShorteners/FirebaseDynamicLinksURLShortener.cs#L109"
+    },
+    {
+      "name": "TinyURL",
+      "kind": "HTTP",
+      "evidence": "ShareX.UploadersLib/URLShorteners/TinyURLShortener.cs#L53"
+    },
+    {
+      "name": "turl.ca",
+      "kind": "HTTP",
+      "evidence": "ShareX.UploadersLib/URLShorteners/TurlURLShortener.cs#L53"
+    },
+    {
+      "name": "Dropbox",
+      "kind": "HTTPS",
+      "evidence": "ShareX.UploadersLib/FileUploaders/Dropbox.cs#L114"
+    },
+    {
+      "name": "FTP server",
+      "kind": "FTP or FTPS",
+      "evidence": "ShareX.UploadersLib/FileUploaders/FTP.cs#L210"
+    },
+    {
+      "name": "SFTP server",
+      "kind": "SFTP",
+      "evidence": "ShareX.UploadersLib/FileUploaders/SFTP.cs#L105"
+    },
+    {
+      "name": "Microsoft OAuth",
+      "kind": "HTTPS",
+      "evidence": "ShareX.UploadersLib/FileUploaders/OneDrive.cs#L106"
+    },
+    {
+      "name": "Google OAuth",
+      "kind": "HTTPS",
+      "evidence": "ShareX.UploadersLib/OAuth/GoogleOAuth2.cs#L74"
+    },
+    {
+      "name": "puush",
+      "kind": "HTTPS",
+      "evidence": "ShareX.UploadersLib/FileUploaders/Puush.cs#L80"
+    },
+    {
+      "name": "MEGA",
+      "kind": "HTTPS",
+      "evidence": "ShareX.UploadersLib/FileUploaders/Mega.cs#L423"
+    },
+    {
+      "name": "AWS S3 (Amazon S3)",
+      "kind": "HTTPS",
+      "evidence": "ShareX.UploadersLib/FileUploaders/AmazonS3.cs#L560"
+    },
+    {
+      "name": "Azure Storage",
+      "kind": "HTTPS",
+      "evidence": "ShareX.UploadersLib/FileUploaders/AzureStorage.cs#L117"
+    },
+    {
+      "name": "Backblaze B2",
+      "kind": "HTTPS",
+      "evidence": "ShareX.UploadersLib/FileUploaders/BackblazeB2.cs#L269"
+    },
+    {
+      "name": "Nextcloud or ownCloud server",
+      "kind": "HTTP to a user-configured host",
+      "evidence": "ShareX.UploadersLib/FileUploaders/OwnCloud.cs#L110"
+    },
+    {
+      "name": "Immich",
+      "kind": "HTTP to a user-configured host",
+      "evidence": "ShareX.UploadersLib/FileUploaders/Immich.cs#L87"
+    },
+    {
+      "name": "MediaFire",
+      "kind": "HTTPS",
+      "evidence": "ShareX.UploadersLib/FileUploaders/MediaFire.cs#L99"
+    },
+    {
+      "name": "Pushbullet",
+      "kind": "HTTPS",
+      "evidence": "ShareX.UploadersLib/FileUploaders/Pushbullet.cs#L76"
+    },
+    {
+      "name": "SendSpace",
+      "kind": "HTTP",
+      "evidence": "ShareX.UploadersLib/FileUploaders/SendSpace.cs#L293"
+    },
+    {
+      "name": "Lambda",
+      "kind": "HTTPS",
+      "evidence": "ShareX.UploadersLib/FileUploaders/Lambda.cs#L71"
+    },
+    {
+      "name": "img.fish",
+      "kind": "HTTPS",
+      "evidence": "ShareX.UploadersLib/FileUploaders/ImgFish.cs#L90"
+    },
+    {
+      "name": "Pomf-compatible host",
+      "kind": "HTTP to a user-configured host",
+      "evidence": "ShareX.UploadersLib/FileUploaders/Pomf.cs#L59"
+    },
+    {
+      "name": "Seafile",
+      "kind": "HTTP to a user-configured host",
+      "evidence": "ShareX.UploadersLib/FileUploaders/Seafile.cs#L309"
+    },
+    {
+      "name": "Streamable",
+      "kind": "HTTPS",
+      "evidence": "ShareX.UploadersLib/FileUploaders/Streamable.cs#L75"
+    },
+    {
+      "name": "s-ul",
+      "kind": "HTTPS",
+      "evidence": "ShareX.UploadersLib/FileUploaders/Sul.cs#L67"
+    },
+    {
+      "name": "Plik",
+      "kind": "HTTP to a user-configured host",
+      "evidence": "ShareX.UploadersLib/FileUploaders/Plik.cs#L93"
+    },
+    {
+      "name": "SMTP mail server",
+      "kind": "SMTP",
+      "evidence": "ShareX.UploadersLib/FileUploaders/Email.cs#L135"
+    },
+    {
+      "name": "Custom uploader endpoint",
+      "kind": "HTTP to a user-configured host",
+      "evidence": "ShareX.UploadersLib/FileUploaders/CustomFileUploader.cs#L81"
+    },
+    {
+      "name": "ImageShack",
+      "kind": "HTTPS",
+      "evidence": "ShareX.UploadersLib/ImageUploaders/ImageShackUploader.cs#L73"
+    },
+    {
+      "name": "Flickr",
+      "kind": "HTTPS",
+      "evidence": "ShareX.UploadersLib/ImageUploaders/FlickrUploader.cs#L71"
+    },
+    {
+      "name": "Photobucket",
+      "kind": "HTTP",
+      "evidence": "ShareX.UploadersLib/ImageUploaders/Photobucket.cs#L79"
+    },
+    {
+      "name": "Chevereto site",
+      "kind": "HTTP to a user-configured host",
+      "evidence": "ShareX.UploadersLib/ImageUploaders/Chevereto.cs#L71"
+    },
+    {
+      "name": "Slexy",
+      "kind": "HTTP",
+      "evidence": "ShareX.UploadersLib/TextUploaders/Slexy.cs#L83"
+    },
+    {
+      "name": "uPaste",
+      "kind": "HTTPS",
+      "evidence": "ShareX.UploadersLib/TextUploaders/Upaste.cs#L79"
+    },
+    {
+      "name": "Hastebin",
+      "kind": "HTTPS",
+      "evidence": "ShareX.UploadersLib/TextUploaders/Hastebin.cs#L72"
+    },
+    {
+      "name": "OneTimeSecret",
+      "kind": "HTTPS",
+      "evidence": "ShareX.UploadersLib/TextUploaders/OneTimeSecret.cs#L72"
+    },
+    {
+      "name": "PrivateBin",
+      "kind": "HTTPS",
+      "evidence": "ShareX.UploadersLib/TextUploaders/PrivateBin.cs#L91"
+    },
+    {
+      "name": "Bitly",
+      "kind": "HTTPS",
+      "evidence": "ShareX.UploadersLib/URLShorteners/BitlyURLShortener.cs#L89"
+    },
+    {
+      "name": "is.gd",
+      "kind": "HTTP",
+      "evidence": "ShareX.UploadersLib/URLShorteners/IsgdURLShortener.cs#L57"
+    },
+    {
+      "name": "v.gd",
+      "kind": "HTTP",
+      "evidence": "ShareX.UploadersLib/URLShorteners/IsgdURLShortener.cs#L57"
+    },
+    {
+      "name": "YOURLS site",
+      "kind": "HTTP to a user-configured host",
+      "evidence": "ShareX.UploadersLib/URLShorteners/YourlsURLShortener.cs#L88"
+    },
+    {
+      "name": "qr.net",
+      "kind": "HTTP",
+      "evidence": "ShareX.UploadersLib/URLShorteners/QRnetURLShortener.cs#L54"
+    },
+    {
+      "name": "vurl.com",
+      "kind": "HTTP",
+      "evidence": "ShareX.UploadersLib/URLShorteners/VURLShortener.cs#L53"
+    },
+    {
+      "name": "2.gp",
+      "kind": "HTTP",
+      "evidence": "ShareX.UploadersLib/URLShorteners/TwoGPURLShortener.cs#L54"
+    },
+    {
+      "name": "Polr site",
+      "kind": "HTTP to a user-configured host",
+      "evidence": "ShareX.UploadersLib/URLShorteners/PolrURLShortener.cs#L91"
+    },
+    {
+      "name": "Kutt",
+      "kind": "HTTPS",
+      "evidence": "ShareX.UploadersLib/URLShorteners/KuttURLShortener.cs#L90"
+    },
+    {
+      "name": "Zero Width Shortener",
+      "kind": "HTTPS",
+      "evidence": "ShareX.UploadersLib/URLShorteners/ZeroWidthURLShortener.cs#L81"
+    },
+    {
+      "name": "Facebook",
+      "kind": "browser page",
+      "evidence": "ShareX.UploadersLib/SharingServices/FacebookSharingService.cs#L32"
+    },
+    {
+      "name": "Reddit",
+      "kind": "browser page",
+      "evidence": "ShareX.UploadersLib/SharingServices/RedditSharingService.cs#L32"
+    },
+    {
+      "name": "Pinterest",
+      "kind": "browser page",
+      "evidence": "ShareX.UploadersLib/SharingServices/PinterestSharingService.cs#L32"
+    },
+    {
+      "name": "Tumblr",
+      "kind": "browser page",
+      "evidence": "ShareX.UploadersLib/SharingServices/TumblrSharingService.cs#L32"
+    },
+    {
+      "name": "LinkedIn",
+      "kind": "browser page",
+      "evidence": "ShareX.UploadersLib/SharingServices/LinkedInSharingService.cs#L32"
+    },
+    {
+      "name": "StumbleUpon",
+      "kind": "browser page",
+      "evidence": "ShareX.UploadersLib/SharingServices/StumbleUponSharingService.cs#L32"
+    },
+    {
+      "name": "Delicious",
+      "kind": "browser page",
+      "evidence": "ShareX.UploadersLib/SharingServices/DeliciousSharingService.cs#L32"
+    },
+    {
+      "name": "VK",
+      "kind": "browser page",
+      "evidence": "ShareX.UploadersLib/SharingServices/VkSharingService.cs#L32"
+    },
+    {
+      "name": "Google Lens",
+      "kind": "browser page",
+      "evidence": "ShareX.UploadersLib/SharingServices/GoogleLensSharingService.cs#L32"
+    },
+    {
+      "name": "Bing Visual Search",
+      "kind": "browser page",
+      "evidence": "ShareX.UploadersLib/SharingServices/BingVisualSearchSharingService.cs#L32"
+    },
+    {
+      "name": "Google Search and Translate pages",
+      "kind": "browser page",
+      "evidence": "ShareX.Tools/Tools/OCR/OCROptions.cs#L47"
+    },
+    {
+      "name": "Bing Search",
+      "kind": "browser page",
+      "evidence": "ShareX.Tools/Tools/OCR/OCROptions.cs#L49"
+    },
+    {
+      "name": "DuckDuckGo",
+      "kind": "browser page",
+      "evidence": "ShareX.Tools/Tools/OCR/OCROptions.cs#L50"
+    },
+    {
+      "name": "DeepL",
+      "kind": "browser page",
+      "evidence": "ShareX.Tools/Tools/OCR/OCROptions.cs#L51"
+    },
+    {
+      "name": "Openai",
+      "kind": "HTTPS",
+      "evidence": "ShareX.Tools/Tools/AnalyzeImage/OpenAIProvider.cs#L210"
+    },
+    {
+      "name": "Gemini AI",
+      "kind": "HTTPS",
+      "evidence": "ShareX.Tools/Tools/AnalyzeImage/GeminiProvider.cs#L82"
+    },
+    {
+      "name": "OpenRouter",
+      "kind": "HTTPS",
+      "evidence": "ShareX.Tools/Tools/AnalyzeImage/OpenRouterProvider.cs#L88"
+    },
+    {
+      "name": "GitHub",
+      "kind": "HTTPS",
+      "evidence": "ShareX.HelpersLib/UpdateChecker/GitHubUpdateChecker.cs#L95"
+    },
+    {
+      "name": "FFmpeg",
+      "kind": "process",
+      "evidence": "ShareX.HelpersLib/CLI/ExternalCLIManager.cs#L68"
+    },
+    {
+      "name": "Steam client",
+      "kind": "native library",
+      "evidence": "ShareX.Steam/Launcher.cs#L64"
+    },
+    {
+      "name": "ShareX browser extension",
+      "kind": "native messaging",
+      "evidence": "ShareX.NativeMessagingHost/Program.cs#L46"
+    },
+    {
+      "name": "User-supplied URL",
+      "kind": "HTTP to a user-configured host",
+      "evidence": "ShareX/WorkerTask.cs#L1079"
+    },
+    {
+      "name": "Monitored network hosts",
+      "kind": "ICMP",
+      "evidence": "ShareX.Tools/Tools/NetworkMonitor/NetworkMonitorProbe.cs#L85"
+    },
+    {
+      "name": "NuGet",
+      "kind": "HTTPS",
+      "evidence": ".github/workflows/build.yml#L101"
+    },
+    {
+      "name": "Azure Artifact Signing",
+      "kind": "GitHub Action",
+      "evidence": ".github/workflows/build.yml#L135"
     }
   ],
   "needs": {
@@ -911,6 +1396,8 @@
     "The primary solution builds several Windows app variants plus helpers. The focused editor solution is separately checked in.",
     "CI selects a Windows runtime per architecture and also restores/builds the x64 Setup helper when it needs to run on the Windows CI host.",
     "Capture and saving can be local. An outbound upload occurs only if the workflow is configured to perform an upload and upload is allowed.",
-    "Screenshots, app settings and optional SQLite history use the application personal data path, which supports alternate and portable locations."
+    "Screenshots, app settings and optional SQLite history use the application personal data path, which supports alternate and portable locations.",
+    "Eleven uploader classes of ShareX.UploadersLib (Copy, DropIO, FileBin, FileSonic, ShareCX, ImageBin, Img1Uploader, ImmioUploader, UploadScreenshot, Pastebin_ca, NlcmURLShortener) have no service class, no enum value and no caller. They are not destinations of the product.",
+    "FFmpegDownloader, FFmpegGitHubDownloader, SevenZipManager, XMLUpdateChecker and the AppVeyor download have no caller. FFmpeg comes with the package, downloaded by the release workflow."
   ]
 }

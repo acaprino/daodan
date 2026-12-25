@@ -3,7 +3,7 @@
   "root": "vaadin-crm",
   "scope": "sistema",
   "commit": "801f66514e12a946219b0b9de158166a0f74b307",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "nodes": [
     {
       "name": "Vaadin CRM",
@@ -284,7 +284,7 @@
         "src/main/java/com/example/application/data/CompanyRepository.java",
         "src/main/java/com/example/application/data/StatusRepository.java"
       ],
-      "what": "Spring service and Spring Data JPA repositories handling contact listing, case-insensitive name search, contact counting, contact persistence/deletion, and company/status lookups.",
+      "what": "Spring service and Spring Data JPA repositories handling contact listing, case-insensitive name search, contact counting, contact persistence/deletion, and company/status lookups. A null contact is reported on standard error and not saved.",
       "proof": [
         {
           "at": "src/main/java/com/example/application/services/CrmService.java:14",
@@ -426,7 +426,7 @@
       "members": [
         ".github/workflows/validation.yml"
       ],
-      "what": "GitHub Actions pull request workflow setting up Java 21, Maven 3.8.7, Node 24, and the Vaadin Pro license file, then running Maven verify with the it profile and uploading test reports.",
+      "what": "GitHub Actions pull request workflow setting up Java 21, Maven 3.8.7, Node 24, and the Vaadin Pro license file, then running Maven verify with the it profile and uploading test reports. A new push to the same branch cancels the run in progress.",
       "proof": [
         {
           "at": ".github/workflows/validation.yml:1",
@@ -454,6 +454,28 @@
         {
           "at": "Dockerfile:4",
           "has": "ENTRYPOINT [\"java\", \"-jar\", \"/app.jar\"]"
+        }
+      ]
+    },
+    {
+      "name": "Maven build",
+      "type": "altro",
+      "inside": "Vaadin CRM",
+      "members": [
+        "pom.xml",
+        "mvnw",
+        "mvnw.cmd",
+        ".mvn"
+      ],
+      "what": "Maven project and wrapper: compiles for Java 21, bundles the Vaadin frontend for production, packages the JAR and, with the it profile, starts the server and runs the browser tests.",
+      "proof": [
+        {
+          "at": "pom.xml:183",
+          "has": "<goal>build-frontend</goal>"
+        },
+        {
+          "at": "pom.xml:193",
+          "has": "<id>it</id>"
         }
       ]
     },
@@ -598,7 +620,7 @@
       "evidence": [
         ".github/workflows/validation.yml:39"
       ],
-      "what": "Local user-home license file (~/.vaadin/proKey) written in CI from the TB_LICENSE secret and read by Vaadin TestBench during E2E runs.",
+      "what": "License file in the home folder (~/.vaadin/proKey) that the CI step «Set TB License» writes from the TB_LICENSE secret before the tests.",
       "proof": [
         {
           "at": ".github/workflows/validation.yml:38",
@@ -607,6 +629,70 @@
         {
           "at": ".github/workflows/validation.yml:39",
           "has": "> ~/.vaadin/proKey"
+        }
+      ]
+    },
+    {
+      "name": "Maven Central",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "maven-central",
+      "family": "provider",
+      "role": "repository of the Java dependencies, of the Maven plugins and of the Maven distribution",
+      "mode": "HTTPS download at build time",
+      "evidence": [
+        "pom.xml:29",
+        "pom.xml:54",
+        ".mvn/wrapper/maven-wrapper.properties:1"
+      ],
+      "what": "The public Maven repository, declared first so that it is asked before those of Vaadin.",
+      "proof": [
+        {
+          "at": "pom.xml:29",
+          "has": "https://repo.maven.apache.org/maven2"
+        }
+      ]
+    },
+    {
+      "name": "Vaadin Maven repository",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "repository of Vaadin prereleases and add-ons",
+      "mode": "HTTPS download at build time",
+      "evidence": [
+        "pom.xml:37",
+        "pom.xml:43",
+        "pom.xml:62"
+      ],
+      "what": "The two repositories at maven.vaadin.com the build looks in after Maven Central.",
+      "proof": [
+        {
+          "at": "pom.xml:37",
+          "has": "https://maven.vaadin.com/vaadin-prereleases/"
+        },
+        {
+          "at": "pom.xml:43",
+          "has": "https://maven.vaadin.com/vaadin-addons"
+        }
+      ]
+    },
+    {
+      "name": "Docker Hub",
+      "type": "altro",
+      "position": "external",
+      "registry": "docker-hub",
+      "family": "provider",
+      "role": "registry of the base image",
+      "mode": "image pull by the Docker engine",
+      "evidence": [
+        "Dockerfile:1"
+      ],
+      "what": "The registry the image name eclipse-temurin:17-jre, written without a host, resolves to.",
+      "proof": [
+        {
+          "at": "Dockerfile:1",
+          "has": "FROM eclipse-temurin:17-jre"
         }
       ]
     }
@@ -631,16 +717,16 @@
           "to": "Login",
           "data": "username and password submitted in LoginForm",
           "kind": "attiva",
-          "cite": "src/main/java/com/example/application/views/LoginView.java:26",
-          "has": "login.setAction(\"login\");"
+          "cite": "src/main/java/com/example/application/views/LoginView.java:18",
+          "has": "LoginForm login = new LoginForm();"
         },
         {
           "from": "Login",
           "to": "Web authentication",
           "data": "POST /login form credentials",
           "kind": "chiama",
-          "cite": "src/main/java/com/example/application/security/SecurityConfig.java:28",
-          "has": "vaadin.loginView(LoginView.class)"
+          "cite": "src/main/java/com/example/application/views/LoginView.java:26",
+          "has": "login.setAction(\"login\");"
         },
         {
           "from": "In-memory user accounts",
@@ -653,10 +739,10 @@
         {
           "from": "Web authentication",
           "to": "Application shell",
-          "data": "authenticated session redirecting to protected MainLayout",
-          "kind": "attiva",
-          "cite": "src/main/java/com/example/application/views/MainLayout.java:16",
-          "has": "@PermitAll"
+          "data": "signed-in user, whose name the shell shows in the Log out button",
+          "kind": "trasferisce",
+          "cite": "src/main/java/com/example/application/views/MainLayout.java:32",
+          "has": "securityService.getAuthenticatedUser().getUsername()"
         },
         {
           "from": "Web authentication",
@@ -705,24 +791,24 @@
           "to": "Contacts",
           "data": "anonymous request to protected route /",
           "kind": "attiva",
-          "cite": "src/main/java/com/example/application/views/list/ListView.java:21",
-          "has": "@PermitAll"
+          "cite": "src/main/java/com/example/application/views/list/ListView.java:22",
+          "has": "@Route(value = \"\", layout = MainLayout.class)"
         },
         {
           "from": "Contacts",
           "to": "Web authentication",
-          "data": "route security check via VaadinSecurityConfigurer",
+          "data": "access rule of the view: any signed-in user, nobody else",
           "kind": "chiama",
-          "cite": "src/main/java/com/example/application/security/SecurityConfig.java:28",
-          "has": "http.with(vaadin(), vaadin -> vaadin.loginView(LoginView.class));"
+          "cite": "src/main/java/com/example/application/views/list/ListView.java:21",
+          "has": "@PermitAll"
         },
         {
           "from": "Web authentication",
           "to": "Login",
           "data": "redirect to /login for unauthenticated visitor",
           "kind": "attiva",
-          "cite": "src/main/java/com/example/application/views/LoginView.java:15",
-          "has": "@AnonymousAllowed"
+          "cite": "src/main/java/com/example/application/security/SecurityConfig.java:28",
+          "has": "vaadin.loginView(LoginView.class)"
         }
       ],
       "entries": [
@@ -801,7 +887,9 @@
       ],
       "nodes": [
         "CRM user",
+        "Application shell",
         "Contacts",
+        "Contact editor",
         "CRM service",
         "Contact",
         "Company",
@@ -810,8 +898,24 @@
       "arrows": [
         {
           "from": "CRM user",
+          "to": "Application shell",
+          "data": "click on List link in navigation drawer",
+          "kind": "attiva",
+          "cite": "src/main/java/com/example/application/views/MainLayout.java:50",
+          "has": "new RouterLink(\"List\", ListView.class)"
+        },
+        {
+          "from": "Application shell",
           "to": "Contacts",
-          "data": "page load or lazy text filter input",
+          "data": "navigation to / inside MainLayout, which reads the list the first time",
+          "kind": "attiva",
+          "cite": "src/main/java/com/example/application/views/list/ListView.java:22",
+          "has": "@Route(value = \"\", layout = MainLayout.class)"
+        },
+        {
+          "from": "CRM user",
+          "to": "Contacts",
+          "data": "text typed in the filter, sent lazily",
           "kind": "attiva",
           "cite": "src/main/java/com/example/application/views/list/ListView.java:87",
           "has": "filterText.addValueChangeListener(e -> updateList());"
@@ -819,7 +923,7 @@
         {
           "from": "Contacts",
           "to": "CRM service",
-          "data": "contact filter query plus company and status option requests",
+          "data": "text of the filter, empty at the first load",
           "kind": "chiama",
           "cite": "src/main/java/com/example/application/views/list/ListView.java:120",
           "has": "service.findAllContacts(filterText.getValue())"
@@ -827,15 +931,31 @@
         {
           "from": "Contact",
           "to": "CRM service",
-          "data": "matching Contact entities from findAll or JPQL search",
+          "data": "every contact with its company and status, when the filter is empty",
           "kind": "legge",
-          "cite": "src/main/java/com/example/application/data/ContactRepository.java:15",
-          "has": "List<Contact> search(@Param(\"searchTerm\") String searchTerm);"
+          "cite": "src/main/java/com/example/application/services/CrmService.java:30",
+          "has": "return contactRepository.findAll();"
+        },
+        {
+          "from": "Contact",
+          "to": "CRM service",
+          "data": "contacts whose first or last name holds the text, whatever the case",
+          "kind": "legge",
+          "cite": "src/main/java/com/example/application/services/CrmService.java:32",
+          "has": "return contactRepository.search(stringFilter);"
+        },
+        {
+          "from": "Contacts",
+          "to": "CRM service",
+          "data": "request for the companies and the statuses the editor offers",
+          "kind": "chiama",
+          "cite": "src/main/java/com/example/application/views/list/ListView.java:52",
+          "has": "service.findAllCompanies(), service.findAllStatuses()"
         },
         {
           "from": "Company",
           "to": "CRM service",
-          "data": "all Company entities for grid display and form combo box",
+          "data": "every company, for the combo box of the editor",
           "kind": "legge",
           "cite": "src/main/java/com/example/application/services/CrmService.java:53",
           "has": "return companyRepository.findAll();"
@@ -843,10 +963,18 @@
         {
           "from": "Status",
           "to": "CRM service",
-          "data": "all Status entities for grid display and form combo box",
+          "data": "every status, for the combo box of the editor",
           "kind": "legge",
           "cite": "src/main/java/com/example/application/services/CrmService.java:57",
           "has": "return statusRepository.findAll();"
+        },
+        {
+          "from": "CRM service",
+          "to": "Contact editor",
+          "data": "companies and statuses set as the items of the two combo boxes",
+          "kind": "trasferisce",
+          "cite": "src/main/java/com/example/application/views/list/ContactForm.java:40",
+          "has": "company.setItems(companies);"
         },
         {
           "from": "CRM service",
@@ -867,6 +995,11 @@
           "node": "Contacts",
           "kind": "controllo dell'interfaccia",
           "what": "Filter by name text field value change"
+        },
+        {
+          "node": "Application shell",
+          "kind": "controllo dell'interfaccia",
+          "what": "List RouterLink in MainLayout drawer"
         }
       ],
       "effects": [
@@ -874,6 +1007,11 @@
           "node": "Contacts",
           "kind": "shown value",
           "what": "Contact grid populated with matching contacts, statuses, and companies"
+        },
+        {
+          "node": "Contact editor",
+          "kind": "shown value",
+          "what": "Company and Status combo boxes filled once, when the screen is built"
         }
       ]
     },
@@ -1037,6 +1175,22 @@
           "kind": "scrive",
           "cite": "src/main/java/com/example/application/services/CrmService.java:49",
           "has": "contactRepository.save(contact);"
+        },
+        {
+          "from": "Contact",
+          "to": "CRM service",
+          "data": "contact list read again after the update",
+          "kind": "legge",
+          "cite": "src/main/java/com/example/application/services/CrmService.java:30",
+          "has": "return contactRepository.findAll();"
+        },
+        {
+          "from": "CRM service",
+          "to": "Contacts",
+          "data": "grid refreshed with the edited contact and editor closed",
+          "kind": "trasferisce",
+          "cite": "src/main/java/com/example/application/views/list/ListView.java:61",
+          "has": "updateList();"
         }
       ],
       "entries": [
@@ -1143,6 +1297,123 @@
       ]
     },
     {
+      "name": "Contact editing cancellation",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "CRM user",
+        "Contact editor",
+        "Contacts"
+      ],
+      "entries": [
+        {
+          "node": "Contact editor",
+          "kind": "controllo dell'interfaccia",
+          "what": "Cancel button or Escape key in ContactForm"
+        },
+        {
+          "node": "Contacts",
+          "kind": "controllo dell'interfaccia",
+          "what": "Click on the row already selected, which clears the selection"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Contacts",
+          "kind": "shown value",
+          "what": "Editor emptied and hidden, nothing written to the database"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "CRM user",
+          "to": "Contact editor",
+          "data": "click on Cancel, or Escape",
+          "kind": "attiva",
+          "cite": "src/main/java/com/example/application/views/list/ContactForm.java:63",
+          "has": "close.addClickListener(event -> fireEvent(new CloseEvent(this)));"
+        },
+        {
+          "from": "Contact editor",
+          "to": "Contacts",
+          "data": "CloseEvent without a contact",
+          "kind": "chiama",
+          "cite": "src/main/java/com/example/application/views/list/ListView.java:56",
+          "has": "form.addCloseListener(e -> closeEditor());"
+        },
+        {
+          "from": "CRM user",
+          "to": "Contacts",
+          "data": "selection of the grid cleared, so no contact is left to edit",
+          "kind": "attiva",
+          "cite": "src/main/java/com/example/application/views/list/ListView.java:98",
+          "has": "if (contact == null)"
+        },
+        {
+          "from": "Contacts",
+          "to": "Contact editor",
+          "data": "null contact that empties the form before it is hidden",
+          "kind": "chiama",
+          "cite": "src/main/java/com/example/application/views/list/ListView.java:108",
+          "has": "form.setContact(null);"
+        }
+      ]
+    },
+    {
+      "name": "Invalid contact rejection",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "CRM user",
+        "Contact editor",
+        "Contact"
+      ],
+      "entries": [
+        {
+          "node": "Contact editor",
+          "kind": "controllo dell'interfaccia",
+          "what": "Change of a field of ContactForm"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Contact editor",
+          "kind": "shown value",
+          "what": "Save button disabled while a field is not valid, so no SaveEvent leaves the form"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "CRM user",
+          "to": "Contact editor",
+          "data": "names, email, company or status typed or chosen",
+          "kind": "attiva",
+          "cite": "src/main/java/com/example/application/views/list/ContactForm.java:65",
+          "has": "binder.addStatusChangeListener"
+        },
+        {
+          "from": "Contact",
+          "to": "Contact editor",
+          "data": "validation annotations of the entity (not empty, not null, email)",
+          "kind": "legge",
+          "cite": "src/main/java/com/example/application/views/list/ContactForm.java:34",
+          "has": "BeanValidationBinder<>(Contact.class)"
+        },
+        {
+          "from": "Contact editor",
+          "to": "Contact editor",
+          "data": "validity of the fields turned into the state of the Save button",
+          "kind": "trasforma",
+          "cite": "src/main/java/com/example/application/views/list/ContactForm.java:65",
+          "has": "save.setEnabled(binder.isValid())"
+        }
+      ]
+    },
+    {
       "name": "Dashboard analytics display",
       "area": "funzioni principali",
       "types": [
@@ -1176,10 +1447,18 @@
         {
           "from": "Dashboard",
           "to": "CRM service",
-          "data": "requests for total contact count and company list",
+          "data": "request for the number of contacts",
           "kind": "chiama",
           "cite": "src/main/java/com/example/application/views/DashboardView.java:31",
           "has": "service.countContacts()"
+        },
+        {
+          "from": "Dashboard",
+          "to": "CRM service",
+          "data": "request for the companies of the pie chart",
+          "kind": "chiama",
+          "cite": "src/main/java/com/example/application/views/DashboardView.java:42",
+          "has": "service.findAllCompanies()"
         },
         {
           "from": "Contact",
@@ -1192,10 +1471,10 @@
         {
           "from": "Company",
           "to": "CRM service",
-          "data": "companies with Hibernate @Formula employeeCount subquery",
+          "data": "every company with its number of contacts, which @Formula counts in the query (Company.java:21)",
           "kind": "legge",
-          "cite": "src/main/java/com/example/application/data/Company.java:21",
-          "has": "@Formula(\"(select count(c.id) from Contact c where c.company_id = id)\")"
+          "cite": "src/main/java/com/example/application/services/CrmService.java:53",
+          "has": "return companyRepository.findAll();"
         },
         {
           "from": "CRM service",
@@ -1238,9 +1517,19 @@
         "Web application",
         "CRM database",
         "H2",
-        "In-memory user accounts"
+        "In-memory user accounts",
+        "Developer",
+        "Browser"
       ],
       "arrows": [
+        {
+          "from": "Developer",
+          "to": "Application bootstrap",
+          "data": "start with mvn or from the IDE",
+          "kind": "attiva",
+          "cite": "README.md:8",
+          "has": "using `mvn` or by running the `Application` class directly from your IDE"
+        },
         {
           "from": "Application bootstrap",
           "to": "Web application",
@@ -1272,6 +1561,14 @@
           "kind": "scrive",
           "cite": "src/main/java/com/example/application/security/SecurityConfig.java:45",
           "has": "return new InMemoryUserDetailsManager(user, admin);"
+        },
+        {
+          "from": "Application bootstrap",
+          "to": "Browser",
+          "data": "address of the application, in development mode only",
+          "kind": "attiva",
+          "cite": "src/main/resources/application.properties:6",
+          "has": "vaadin.launch-browser=true"
         }
       ],
       "entries": [
@@ -1279,6 +1576,11 @@
           "node": "Application bootstrap",
           "kind": "avvio di un processo",
           "what": "Application.main starting Spring Boot"
+        },
+        {
+          "node": "Application bootstrap",
+          "kind": "comando",
+          "what": "mvn (default goal spring-boot:run) or the Application class run from an IDE"
         }
       ],
       "effects": [
@@ -1291,6 +1593,11 @@
           "node": "In-memory user accounts",
           "kind": "state change",
           "what": "Demo user and admin accounts available for form login"
+        },
+        {
+          "node": "Browser",
+          "kind": "external message",
+          "what": "Default browser opened on the application when it starts in development mode"
         }
       ]
     },
@@ -1350,7 +1657,11 @@
         "Vaadin Pro license file",
         "Automated test suite",
         "Selenium",
-        "Login"
+        "Login",
+        "Maven build",
+        "Maven Central",
+        "Vaadin Maven repository",
+        "Application bootstrap"
       ],
       "arrows": [
         {
@@ -1379,24 +1690,56 @@
         },
         {
           "from": "CI validation workflow",
-          "to": "Automated test suite",
-          "data": "mvn -B -ntp verify -Pit with headless TestBench flags",
+          "to": "Maven build",
+          "data": "verify with the it profile, headless browser and at most two attempts for each test",
           "kind": "chiama",
           "cite": ".github/workflows/validation.yml:41",
           "has": "mvn -B -ntp verify -Pit"
         },
         {
-          "from": "Vaadin Pro license file",
+          "from": "Maven build",
+          "to": "Maven Central",
+          "data": "dependencies, plugins and parent POM",
+          "kind": "usa",
+          "cite": "pom.xml:29",
+          "has": "https://repo.maven.apache.org/maven2"
+        },
+        {
+          "from": "Maven build",
+          "to": "Vaadin Maven repository",
+          "data": "prereleases and add-ons not found in Maven Central",
+          "kind": "usa",
+          "cite": "pom.xml:37",
+          "has": "https://maven.vaadin.com/vaadin-prereleases/"
+        },
+        {
+          "from": "Maven build",
+          "to": "Application bootstrap",
+          "data": "server on port 8080 started before the integration tests and stopped after them; no test opens it",
+          "kind": "attiva",
+          "cite": "pom.xml:204",
+          "has": "<goal>start</goal>"
+        },
+        {
+          "from": "Maven build",
           "to": "Automated test suite",
-          "data": "Vaadin Pro license validation for TestBench execution",
-          "kind": "legge",
-          "cite": ".github/workflows/validation.yml:39",
-          "has": "~/.vaadin/proKey"
+          "data": "unit and Browserless tests with Surefire, then the browser test with Failsafe",
+          "kind": "chiama",
+          "cite": "pom.xml:224",
+          "has": "<goal>integration-test</goal>"
+        },
+        {
+          "from": "Automated test suite",
+          "to": "Application bootstrap",
+          "data": "second server, started by the browser test itself on a random port",
+          "kind": "attiva",
+          "cite": "src/test/java/com/example/application/it/LoginE2ETest.java:17",
+          "has": "SpringBootTest.WebEnvironment.RANDOM_PORT"
         },
         {
           "from": "Automated test suite",
           "to": "Selenium",
-          "data": "headless WebDriver navigation to local Spring Boot server",
+          "data": "navigation of the browser to the server the test itself starts on a random port",
           "kind": "chiama",
           "cite": "src/test/java/com/example/application/it/LoginE2ETest.java:30",
           "has": "getDriver().get(\"http://\""
@@ -1408,6 +1751,30 @@
           "kind": "attiva",
           "cite": "src/test/java/com/example/application/it/elements/LoginViewElement.java:20",
           "has": "form.getSubmitButton().click();"
+        },
+        {
+          "from": "Automated test suite",
+          "to": "CI validation workflow",
+          "data": "Failsafe XML reports",
+          "kind": "trasferisce",
+          "cite": ".github/workflows/validation.yml:46",
+          "has": "files: '**/failsafe-reports/TEST-*.xml'"
+        },
+        {
+          "from": "CI validation workflow",
+          "to": "Github Actions",
+          "data": "Failsafe results published on the pull request, whatever the outcome",
+          "kind": "invia",
+          "cite": ".github/workflows/validation.yml:44",
+          "has": "EnricoMi/publish-unit-test-result-action@v2"
+        },
+        {
+          "from": "CI validation workflow",
+          "to": "Github Actions",
+          "data": "Failsafe reports and error screenshots uploaded as an artifact, only on failure",
+          "kind": "invia",
+          "cite": ".github/workflows/validation.yml:49",
+          "has": "uses: actions/upload-artifact@v4"
         }
       ],
       "entries": [
@@ -1433,17 +1800,61 @@
       ],
       "nodes": [
         "Developer",
+        "Maven build",
+        "Maven Central",
+        "Vaadin Maven repository",
+        "Docker Hub",
         "Container image definition",
         "Application bootstrap"
       ],
       "arrows": [
         {
           "from": "Developer",
-          "to": "Container image definition",
-          "data": "packaged target/*.jar copied into eclipse-temurin:17-jre image",
+          "to": "Maven build",
+          "data": "package phase of the module",
           "kind": "attiva",
+          "cite": "pom.xml:10",
+          "has": "<packaging>jar</packaging>"
+        },
+        {
+          "from": "Maven build",
+          "to": "Maven Central",
+          "data": "dependencies, plugins and parent POM",
+          "kind": "usa",
+          "cite": "pom.xml:29",
+          "has": "https://repo.maven.apache.org/maven2"
+        },
+        {
+          "from": "Maven build",
+          "to": "Vaadin Maven repository",
+          "data": "prereleases and add-ons not found in Maven Central",
+          "kind": "usa",
+          "cite": "pom.xml:43",
+          "has": "https://maven.vaadin.com/vaadin-addons"
+        },
+        {
+          "from": "Maven build",
+          "to": "Maven build",
+          "data": "frontend bundled for production",
+          "kind": "trasforma",
+          "cite": "pom.xml:183",
+          "has": "<goal>build-frontend</goal>"
+        },
+        {
+          "from": "Maven build",
+          "to": "Container image definition",
+          "data": "packaged JAR of target/",
+          "kind": "trasferisce",
           "cite": "Dockerfile:2",
           "has": "COPY target/*.jar app.jar"
+        },
+        {
+          "from": "Docker Hub",
+          "to": "Container image definition",
+          "data": "base image eclipse-temurin:17-jre",
+          "kind": "trasferisce",
+          "cite": "Dockerfile:1",
+          "has": "FROM eclipse-temurin:17-jre"
         },
         {
           "from": "Container image definition",
@@ -1456,6 +1867,11 @@
       ],
       "entries": [
         {
+          "node": "Maven build",
+          "kind": "comando",
+          "what": "Maven package, which gives the JAR the image needs"
+        },
+        {
           "node": "Container image definition",
           "kind": "comando",
           "what": "Docker build and container run of /app.jar"
@@ -1463,9 +1879,14 @@
       ],
       "effects": [
         {
+          "node": "Container image definition",
+          "kind": "state change",
+          "what": "Image that holds the JAR on a Java 17 runtime and exposes port 8080"
+        },
+        {
           "node": "Application bootstrap",
           "kind": "state change",
-          "what": "Spring Boot Vaadin CRM server listening on container port 8080"
+          "what": "java -jar /app.jar run as the process of the container; the JAR is compiled for Java 21 while the image has Java 17 (see the gap)"
         }
       ]
     }
@@ -1513,8 +1934,8 @@
   ],
   "gaps": [
     {
-      "what": "Top-level documentation, license, git ignore, and vendored Maven wrapper files (README.md, LICENSE.md, .gitignore, mvnw, mvnw.cmd, .mvn/, src/main/frontend/views/README) are not runtime node members",
-      "why": "Documentation, public-domain legal notice, VCS ignore rules, placeholder README, and vendored Apache Maven Wrapper scripts/JAR rather than application code."
+      "what": "Top-level documentation, license, git ignore and the placeholder README of the frontend folder (README.md, LICENSE.md, .gitignore, src/main/frontend/views/README) are not members of a node",
+      "why": "Documentation, public-domain legal notice, VCS ignore rules and a one-line placeholder, not application code."
     },
     {
       "what": "ADMIN role defined in SecurityConfig.java:43 has no admin-only screen or flow",
@@ -1523,6 +1944,18 @@
     {
       "what": "Vaadin Flow client-server UIDL transport and generated frontend bundle (vite.generated.ts, src/main/frontend/generated/) are not present in git",
       "why": "Generated at build or development startup by vaadin-maven-plugin and excluded by .gitignore."
+    },
+    {
+      "what": "What reads ~/.vaadin/proKey is not in a flow: the file is only written",
+      "why": "No file of the project opens it. The step name «Set TB License» (.github/workflows/validation.yml:35) says it is for TestBench; the reader is inside the Vaadin libraries, and whether the production build with Charts reads it too needs a run."
+    },
+    {
+      "what": "Whether the container image can start the application",
+      "why": "pom.xml:13 compiles for Java 21 and Dockerfile:1 gives a Java 17 runtime, which refuses newer class files. No workflow or script builds or runs the image, so nothing in the project shows it working."
+    },
+    {
+      "what": "Where the live demo of README.md:5 runs and how it is updated",
+      "why": "The only workflow is the validation of pull requests; no deployment manifest, registry or hosting file is tracked."
     }
   ]
 }

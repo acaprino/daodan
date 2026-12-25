@@ -156,7 +156,10 @@
       "source_roots": [
         "project"
       ],
-      "depends_on": [],
+      "depends_on": [
+        "backend",
+        "ui"
+      ],
       "config": {}
     },
     {

@@ -271,7 +271,8 @@
    "category": "module",
    "kind": "app",
    "surfaces": [
-    "windows"
+    "windows",
+    "webview"
    ]
   },
   {
@@ -319,7 +320,8 @@
    "category": "module",
    "kind": "app",
    "surfaces": [
-    "desktop"
+    "desktop",
+    "webview"
    ]
   },
   {
@@ -362,7 +364,8 @@
    "category": "module",
    "kind": "app",
    "surfaces": [
-    "desktop"
+    "desktop",
+    "webview"
    ]
   },
   {
@@ -469,8 +472,8 @@
    ],
    "runnable": false,
    "description": "Roslyn source generator that writes strongly typed accessors for the .resx resources.",
-   "category": "module",
-   "kind": "plugin",
+   "category": "support",
+   "kind": "tooling",
    "surfaces": []
   },
   {
@@ -529,7 +532,7 @@
   {
    "from": "DevToys.Localization",
    "to": "ResxHelperGenerator",
-   "kind": "dependency",
+   "kind": "codegen",
    "declared_in": "src/app/dev/DevToys.Localization/DevToys.Localization.csproj:87",
    "via": "analyzer-assembly"
   },
@@ -579,7 +582,11 @@
    "from": "DevToys.Blazor",
    "to": "devtoys",
    "kind": "launches",
-   "declared_in": "src/app/dev/DevToys.Blazor/DevToys.Blazor.csproj:124",
+   "declared_in": [
+    "src/app/dev/DevToys.Blazor/DevToys.Blazor.csproj:124",
+    "src/app/dev/DevToys.Blazor/DevToys.Blazor.csproj:139",
+    "src/app/dev/DevToys.Blazor/DevToys.Blazor.csproj:140"
+   ],
    "via": "msbuild-exec"
   },
   {
@@ -609,7 +616,7 @@
   {
    "from": "DevToys.MacOS",
    "to": "DevToys.Windows",
-   "kind": "dependency",
+   "kind": "assets",
    "declared_in": "src/app/dev/platforms/desktop/DevToys.MacOS/DevToys.MacOS.csproj:75",
    "via": "linked-content"
   },
@@ -628,7 +635,7 @@
   {
    "from": "DevToys.Linux",
    "to": "DevToys.Windows",
-   "kind": "dependency",
+   "kind": "assets",
    "declared_in": "src/app/dev/platforms/desktop/DevToys.Linux/DevToys.Linux.csproj:29",
    "via": "linked-content"
   },
@@ -673,6 +680,55 @@
    "to": "DevToys.CLI",
    "kind": "project-reference",
    "declared_in": "src/app/tests/DevToys.UnitTests/DevToys.UnitTests.csproj:29"
+  },
+  {
+   "from": "_build",
+   "to": "ResxHelperGenerator",
+   "kind": "build-dependency",
+   "declared_in": "src/build/Build.cs:76",
+   "via": "nuke target CompileGenerators, dotnet build"
+  },
+  {
+   "from": "_build",
+   "to": "DevToys.UnitTests",
+   "kind": "tests",
+   "declared_in": "src/build/Build.cs:121",
+   "via": "nuke target RunTests, dotnet test"
+  },
+  {
+   "from": "_build",
+   "to": "DevToys.Api",
+   "kind": "build-dependency",
+   "declared_in": "src/build/Build.cs:136",
+   "via": "nuke target GenerateSdkNuGet, dotnet pack"
+  },
+  {
+   "from": "_build",
+   "to": "DevToys.Windows",
+   "kind": "build-dependency",
+   "declared_in": "src/build/Build.cs:174",
+   "via": "nuke target PublishApp on Windows, dotnet publish"
+  },
+  {
+   "from": "_build",
+   "to": "DevToys.MacOS",
+   "kind": "build-dependency",
+   "declared_in": "src/build/Build.cs:199",
+   "via": "nuke target PublishApp on macOS, dotnet build with CreatePackage"
+  },
+  {
+   "from": "_build",
+   "to": "DevToys.Linux",
+   "kind": "build-dependency",
+   "declared_in": "src/build/Build.cs:224",
+   "via": "nuke target PublishApp on Linux, dotnet publish"
+  },
+  {
+   "from": "_build",
+   "to": "DevToys.CLI",
+   "kind": "build-dependency",
+   "declared_in": "src/build/Build.cs:249",
+   "via": "nuke target PublishApp, dotnet publish"
   }
  ],
  "externals": [
@@ -681,11 +737,23 @@
    "type": "servizio o API",
    "declared_in": [
     "src/app/dev/DevToys.Core/AppHelper.cs:90",
-    "src/app/dev/DevToys.Blazor/Pages/Index.razor.cs:238"
+    "src/app/dev/DevToys.Blazor/Pages/Index.razor.cs:238",
+    "src/app/dev/DevToys.Blazor/BuiltInTools/Settings/SettingsGuiTool.cs:432",
+    "src/app/dev/DevToys.Blazor/Pages/SubPages/ToolGroup.razor.cs:82",
+    "src/app/dev/DevToys.Blazor/BuiltInTools/ExtensionsManager/ExtensionsManagerGuiTool.cs:335",
+    "chocolatey/DevToys/update.ps1:3",
+    "chocolatey/DevToys/tools/chocolateyinstall.ps1:3",
+    ".github/workflows/issue_labeler.yml:31"
    ],
    "used_by": [
     "src/app/dev/DevToys.Core/AppHelper.cs::AppHelper.CheckForUpdateAsync",
-    "src/app/dev/DevToys.Blazor/Pages/Index.razor.cs::Index.OnUpdateAvailableButtonClick"
+    "src/app/dev/DevToys.Blazor/Pages/Index.razor.cs::Index.OnUpdateAvailableButtonClick",
+    "chocolatey/DevToys/update.ps1",
+    "chocolatey/DevToys/tools/chocolateyinstall.ps1",
+    ".github/workflows/issue_labeler.yml",
+    "src/app/dev/DevToys.Blazor/BuiltInTools/Settings/SettingsGuiTool.cs",
+    "src/app/dev/DevToys.Blazor/Pages/SubPages/ToolGroup.razor.cs",
+    "src/app/dev/DevToys.Blazor/BuiltInTools/ExtensionsManager/ExtensionsManagerGuiTool.cs"
    ]
   },
   {
@@ -693,11 +761,15 @@
    "type": "servizio o API",
    "declared_in": [
     "src/app/dev/DevToys.Blazor/BuiltInTools/ExtensionsManager/ExtensionInstallationManager.cs:162",
-    "src/app/dev/DevToys.Blazor/BuiltInTools/ExtensionsManager/ExtensionsManagerGuiTool.cs:143"
+    "src/app/dev/DevToys.Blazor/BuiltInTools/ExtensionsManager/ExtensionsManagerGuiTool.cs:143",
+    "nuget.config:9",
+    "src/app/dev/DevToys.Blazor/BuiltInTools/ExtensionsManager/ExtensionsManagerGuiTool.cs:189"
    ],
    "used_by": [
     "src/app/dev/DevToys.Blazor/BuiltInTools/ExtensionsManager/ExtensionInstallationManager.cs::ExtensionInstallationManager.CheckForUpdateAsync",
-    "src/app/dev/DevToys.Blazor/BuiltInTools/ExtensionsManager/ExtensionsManagerGuiTool.cs::ExtensionsManagerGuiTool.OnFindMoreExtensionsOnlineButtonClick"
+    "src/app/dev/DevToys.Blazor/BuiltInTools/ExtensionsManager/ExtensionsManagerGuiTool.cs::ExtensionsManagerGuiTool.OnFindMoreExtensionsOnlineButtonClick",
+    "init.ps1",
+    "init.sh"
    ]
   },
   {
@@ -718,7 +790,7 @@
    "registry": "crowdin",
    "type": "servizio o API",
    "declared_in": [
-    "crowdin.yml:1",
+    "crowdin.yml:2",
     "src/app/dev/DevToys.Blazor/BuiltInTools/Settings/SettingsGuiTool.cs:311"
    ],
    "used_by": [
@@ -737,13 +809,38 @@
     ".github/workflows/ci.yml",
     ".github/workflows/issue_labeler.yml"
    ]
+  },
+  {
+   "name": "Chocolatey",
+   "type": "servizio o API",
+   "declared_in": [
+    "chocolatey/README.md:18",
+    "chocolatey/DevToys/devtoys.nuspec:4"
+   ],
+   "used_by": [
+    "chocolatey/README.md",
+    "chocolatey/DevToys/update.ps1",
+    "chocolatey/DevToys/tools/chocolateyinstall.ps1"
+   ]
+  },
+  {
+   "name": ".NET download site",
+   "type": "servizio o API",
+   "declared_in": [
+    "tools/Install-DotNet.sh:20",
+    "tools/Install-DotNet.ps1:24"
+   ],
+   "used_by": [
+    "tools/Install-DotNet.sh",
+    "tools/Install-DotNet.ps1"
+   ]
   }
  ],
  "entry_points": {
   "main": [
    {
     "module": "DevToys.Windows",
-    "at": "src/app/dev/platforms/desktop/DevToys.Windows/App.xaml:1",
+    "at": "src/app/dev/platforms/desktop/DevToys.Windows/App.xaml:4",
     "handler": "src/app/dev/platforms/desktop/DevToys.Windows/MainWindow.xaml.cs::MainWindow"
    },
    {
@@ -953,6 +1050,156 @@
     "module": "DevToys.UnitTests",
     "at": "src/app/tests/DevToys.UnitTests/Tool/GUI/Components/UIElementWithChildrenTests.cs:1"
    }
+  ],
+  "mef_data_type_detector": [
+   {
+    "module": "DevToys.Blazor",
+    "handler": "src/app/dev/DevToys.Blazor/BuiltInDataTypeDetectors/Base64ImageDataTypeDetector.cs::Base64ImageDataTypeDetector",
+    "at": "src/app/dev/DevToys.Blazor/BuiltInDataTypeDetectors/Base64ImageDataTypeDetector.cs:3"
+   },
+   {
+    "module": "DevToys.Blazor",
+    "handler": "src/app/dev/DevToys.Blazor/BuiltInDataTypeDetectors/Base64TextDataTypeDetector.cs::Base64TextDataTypeDetector",
+    "at": "src/app/dev/DevToys.Blazor/BuiltInDataTypeDetectors/Base64TextDataTypeDetector.cs:6"
+   },
+   {
+    "module": "DevToys.Blazor",
+    "handler": "src/app/dev/DevToys.Blazor/BuiltInDataTypeDetectors/DateDataTypeDetector.cs::DateDataTypeDetector",
+    "at": "src/app/dev/DevToys.Blazor/BuiltInDataTypeDetectors/DateDataTypeDetector.cs:3"
+   },
+   {
+    "module": "DevToys.Blazor",
+    "handler": "src/app/dev/DevToys.Blazor/BuiltInDataTypeDetectors/FileDataTypeDetector.cs::FileDataTypeDetector",
+    "at": "src/app/dev/DevToys.Blazor/BuiltInDataTypeDetectors/FileDataTypeDetector.cs:3"
+   },
+   {
+    "module": "DevToys.Blazor",
+    "handler": "src/app/dev/DevToys.Blazor/BuiltInDataTypeDetectors/FilesDataTypeDetector.cs::FilesDataTypeDetector",
+    "at": "src/app/dev/DevToys.Blazor/BuiltInDataTypeDetectors/FilesDataTypeDetector.cs:3"
+   },
+   {
+    "module": "DevToys.Blazor",
+    "handler": "src/app/dev/DevToys.Blazor/BuiltInDataTypeDetectors/GZipTextDataTypeDetector.cs::GZipTextDataTypeDetector",
+    "at": "src/app/dev/DevToys.Blazor/BuiltInDataTypeDetectors/GZipTextDataTypeDetector.cs:3"
+   },
+   {
+    "module": "DevToys.Blazor",
+    "handler": "src/app/dev/DevToys.Blazor/BuiltInDataTypeDetectors/ImageDataTypeDetector.cs::ImageDataTypeDetector",
+    "at": "src/app/dev/DevToys.Blazor/BuiltInDataTypeDetectors/ImageDataTypeDetector.cs:5"
+   },
+   {
+    "module": "DevToys.Blazor",
+    "handler": "src/app/dev/DevToys.Blazor/BuiltInDataTypeDetectors/ImageFileDataTypeDetector.cs::ImageFileDataTypeDetector",
+    "at": "src/app/dev/DevToys.Blazor/BuiltInDataTypeDetectors/ImageFileDataTypeDetector.cs:3"
+   },
+   {
+    "module": "DevToys.Blazor",
+    "handler": "src/app/dev/DevToys.Blazor/BuiltInDataTypeDetectors/JsonArrayDataTypeDetector.cs::JsonArrayDataTypeDetector",
+    "at": "src/app/dev/DevToys.Blazor/BuiltInDataTypeDetectors/JsonArrayDataTypeDetector.cs:8"
+   },
+   {
+    "module": "DevToys.Blazor",
+    "handler": "src/app/dev/DevToys.Blazor/BuiltInDataTypeDetectors/JsonDataTypeDetector.cs::JsonDataTypeDetector",
+    "at": "src/app/dev/DevToys.Blazor/BuiltInDataTypeDetectors/JsonDataTypeDetector.cs:7"
+   },
+   {
+    "module": "DevToys.Blazor",
+    "handler": "src/app/dev/DevToys.Blazor/BuiltInDataTypeDetectors/TextDataTypeDetector.cs::TextDataTypeDetector",
+    "at": "src/app/dev/DevToys.Blazor/BuiltInDataTypeDetectors/TextDataTypeDetector.cs:3"
+   },
+   {
+    "module": "DevToys.Blazor",
+    "handler": "src/app/dev/DevToys.Blazor/BuiltInDataTypeDetectors/XmlDataTypeDetector.cs::XmlDataTypeDetector",
+    "at": "src/app/dev/DevToys.Blazor/BuiltInDataTypeDetectors/XmlDataTypeDetector.cs:6"
+   },
+   {
+    "module": "DevToys.Blazor",
+    "handler": "src/app/dev/DevToys.Blazor/BuiltInDataTypeDetectors/XsdDataTypeDetector.cs::XsdDataTypeDetector",
+    "at": "src/app/dev/DevToys.Blazor/BuiltInDataTypeDetectors/XsdDataTypeDetector.cs:7"
+   }
+  ],
+  "mef_tool_group": [
+   {
+    "module": "DevToys.Blazor",
+    "handler": "src/app/dev/DevToys.Blazor/BuiltInGroups/ConvertersGroup.cs::ConvertersGroup",
+    "at": "src/app/dev/DevToys.Blazor/BuiltInGroups/ConvertersGroup.cs:3"
+   },
+   {
+    "module": "DevToys.Blazor",
+    "handler": "src/app/dev/DevToys.Blazor/BuiltInGroups/EncodersDecodersGroup.cs::EncodersDecodersGroup",
+    "at": "src/app/dev/DevToys.Blazor/BuiltInGroups/EncodersDecodersGroup.cs:3"
+   },
+   {
+    "module": "DevToys.Blazor",
+    "handler": "src/app/dev/DevToys.Blazor/BuiltInGroups/FormattersGroup.cs::FormattersGroup",
+    "at": "src/app/dev/DevToys.Blazor/BuiltInGroups/FormattersGroup.cs:3"
+   },
+   {
+    "module": "DevToys.Blazor",
+    "handler": "src/app/dev/DevToys.Blazor/BuiltInGroups/GeneratorsGroup.cs::GeneratorsGroup",
+    "at": "src/app/dev/DevToys.Blazor/BuiltInGroups/GeneratorsGroup.cs:3"
+   },
+   {
+    "module": "DevToys.Blazor",
+    "handler": "src/app/dev/DevToys.Blazor/BuiltInGroups/GraphicGroup.cs::GraphicGroup",
+    "at": "src/app/dev/DevToys.Blazor/BuiltInGroups/GraphicGroup.cs:3"
+   },
+   {
+    "module": "DevToys.Blazor",
+    "handler": "src/app/dev/DevToys.Blazor/BuiltInGroups/TestersGroup.cs::TestersGroup",
+    "at": "src/app/dev/DevToys.Blazor/BuiltInGroups/TestersGroup.cs:3"
+   },
+   {
+    "module": "DevToys.Blazor",
+    "handler": "src/app/dev/DevToys.Blazor/BuiltInGroups/TextGroup.cs::TextGroup",
+    "at": "src/app/dev/DevToys.Blazor/BuiltInGroups/TextGroup.cs:3"
+   }
+  ],
+  "mef_resource_assembly": [
+   {
+    "module": "DevToys.Blazor",
+    "handler": "src/app/dev/DevToys.Blazor/BuiltInTools/DevToysBlazorResourceManagerAssemblyIdentifier.cs::DevToysBlazorResourceManagerAssemblyIdentifier",
+    "at": "src/app/dev/DevToys.Blazor/BuiltInTools/DevToysBlazorResourceManagerAssemblyIdentifier.cs:5"
+   },
+   {
+    "module": "DevToys.Localization",
+    "handler": "src/app/dev/DevToys.Localization/DevToysLocalizationResourceManagerAssemblyIdentifier.cs::DevToysLocalizationResourceManagerAssemblyIdentifier",
+    "at": "src/app/dev/DevToys.Localization/DevToysLocalizationResourceManagerAssemblyIdentifier.cs:5"
+   }
+  ],
+  "workflow": [
+   {
+    "module": null,
+    "name": "windows-latest, ./build.cmd RunTests",
+    "at": ".github/workflows/ci.yml:9",
+    "triggers": [
+     "pull_request (main)"
+    ]
+   },
+   {
+    "module": null,
+    "name": "ubuntu-latest, ./build.cmd RunTests",
+    "at": ".github/workflows/ci.yml:24",
+    "triggers": [
+     "pull_request (main)"
+    ]
+   },
+   {
+    "module": null,
+    "name": "macos-latest, ./build.cmd RunTests",
+    "at": ".github/workflows/ci.yml:39",
+    "triggers": [
+     "pull_request (main)"
+    ]
+   },
+   {
+    "module": null,
+    "name": "label-component, labels a new bug report from its form",
+    "at": ".github/workflows/issue_labeler.yml:10",
+    "triggers": [
+     "issues (opened)"
+    ]
+   }
   ]
  },
  "routes": [
@@ -1074,6 +1321,86 @@
    "caller": "src/app/dev/DevToys.Blazor/DevToys.Blazor.csproj:124",
    "to": "npm",
    "what": "Runs npm install during MSBuild NodeJsRestoreTarget"
+  },
+  {
+   "caller": "src/app/dev/DevToys.Blazor/BuiltInTools/ExtensionsManager/ExtensionsManagerGuiTool.cs:189",
+   "to": "nuget",
+   "what": "Opens the NuGet gallery page of an installed extension in OS browser"
+  },
+  {
+   "caller": "init.ps1:24",
+   "to": "nuget",
+   "what": "dotnet restore of the solutions from https://api.nuget.org/v3/index.json, the only feed of nuget.config"
+  },
+  {
+   "caller": "init.sh:34",
+   "to": "nuget",
+   "what": "dotnet restore of the solutions from https://api.nuget.org/v3/index.json, the only feed of nuget.config"
+  },
+  {
+   "caller": "src/app/dev/DevToys.Blazor/Pages/SubPages/ToolGroup.razor.cs:82",
+   "to": "github",
+   "what": "Opens a new GitHub issue to suggest a tool idea in OS browser"
+  },
+  {
+   "caller": "src/app/dev/DevToys.Blazor/BuiltInTools/ExtensionsManager/ExtensionsManagerGuiTool.cs:335",
+   "to": "github",
+   "what": "Opens a GitHub page from the Extensions Manager in OS browser"
+  },
+  {
+   "caller": "chocolatey/DevToys/update.ps1:6",
+   "to": "github",
+   "what": "Downloads the releases page of veler/DevToys and picks the newest .msixbundle"
+  },
+  {
+   "caller": "chocolatey/DevToys/tools/chocolateyinstall.ps1:32",
+   "to": "github",
+   "what": "Downloads the DevToys 1.0.9.0 .Msixbundle release asset during a Chocolatey install"
+  },
+  {
+   "caller": ".github/workflows/issue_labeler.yml:31",
+   "to": "github",
+   "what": "Adds labels to a newly opened bug report issue"
+  },
+  {
+   "caller": "chocolatey/README.md:18",
+   "to": "Chocolatey",
+   "what": "Documented manual choco push of the generated .nupkg to https://push.chocolatey.org/"
+  },
+  {
+   "caller": "tools/Install-DotNet.sh:42",
+   "to": ".NET download site",
+   "what": "Downloads https://dot.net/v1/dotnet-install.sh when no matching .NET SDK is installed"
+  },
+  {
+   "caller": "tools/Install-DotNet.ps1:50",
+   "to": ".NET download site",
+   "what": "Downloads https://dot.net/v1/dotnet-install.ps1 when no matching .NET SDK is installed"
+  },
+  {
+   "caller": "src/app/dev/DevToys.Blazor/BuiltInTools/Settings/SettingsGuiTool.cs:432",
+   "to": "github",
+   "what": "Opens the source code page of the repository in OS browser"
+  },
+  {
+   "caller": "src/app/dev/DevToys.Blazor/BuiltInTools/Settings/SettingsGuiTool.cs:437",
+   "to": "github",
+   "what": "Opens the privacy policy page of the repository in OS browser"
+  },
+  {
+   "caller": "src/app/dev/DevToys.Blazor/BuiltInTools/Settings/SettingsGuiTool.cs:442",
+   "to": "github",
+   "what": "Opens the license page of the repository in OS browser"
+  },
+  {
+   "caller": "src/app/dev/DevToys.Blazor/BuiltInTools/Settings/SettingsGuiTool.cs:447",
+   "to": "github",
+   "what": "Opens the third-party notices page of the repository in OS browser"
+  },
+  {
+   "caller": "src/app/dev/DevToys.Blazor/BuiltInTools/Settings/SettingsGuiTool.cs:452",
+   "to": "github",
+   "what": "Opens the issues page of the repository in OS browser"
   }
  ],
  "stores": {
@@ -1205,7 +1532,9 @@
     "build.ps1:22",
     "build.sh:13",
     "init.ps1:24",
-    "init.sh:34"
+    "init.sh:34",
+    "build.sh:18",
+    "tools/Install-DotNet.sh:63"
    ]
   },
   {
@@ -1266,6 +1595,27 @@
    "reads": [
     "chocolatey/DevToys/tools/chocolateyinstall.ps1:35"
    ]
+  },
+  {
+   "key": "OSTYPE",
+   "declared_in": [
+    "init.sh:9"
+   ],
+   "reads": [
+    "init.sh:9",
+    "init.sh:18",
+    "init.sh:25"
+   ]
+  },
+  {
+   "key": "GITHUB_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/issue_labeler.yml:35"
+   ],
+   "reads": [
+    ".github/workflows/issue_labeler.yml:35"
+   ]
   }
  ],
  "gaps": [
@@ -1278,12 +1628,20 @@
    "class": "external_plugins"
   },
   {
-   "what": "C#-to-JS Blazor IJSRuntime calls (over 80 MonacoEditor.TextModel, DOM, popover, and component interop calls) are not individually enumerated as route entries; only the primary [JSInvokable] callbacks and Blazor root page route are joined.",
+   "what": "C#-to-JS calls are not enumerated one by one as routes: 150 lines in 22 C# files of DevToys.Blazor name a devtoys.* JavaScript function (Monaco editor and text model, DOM, popover and component helpers). The routes join the Blazor root page and the [JSInvokable] callbacks that TypeScript calls.",
    "class": "large_surface_not_enumerated"
   },
   {
    "what": "No NuGet lockfile (packages.lock.json) or npm lockfile (package-lock.json) is committed in the repository.",
    "class": "no_lockfile"
+  },
+  {
+   "what": "Two JavaScript callbacks have no C# receiver and one C# callback has no JavaScript caller in this repository: src/app/dev/DevToys.Blazor/Assets/javascript/monacoEditor.ts:251 invokes ActionCallback and src/app/dev/DevToys.Blazor/Assets/javascript/monacoEditor.ts:259 invokes CommandCallback, with no [JSInvokable] method of that name in any .cs file, while RicherMonacoEditorBase.ExecuteEditsCallback (src/app/dev/DevToys.Blazor/Components/Text/MonacoEditor/RicherMonacoEditorBase.cs:628) is never invoked from the TypeScript assets. No route is written for them.",
+   "class": "dangling_js_interop"
+  },
+  {
+   "what": "Four buttons only open a page of a site that is not in externals: two X (Twitter) profiles (src/app/dev/DevToys.Blazor/BuiltInTools/Settings/SettingsGuiTool.cs:422 and :427), devtoys.app/doc (src/app/dev/DevToys.Blazor/BuiltInTools/ExtensionsManager/ExtensionsManagerGuiTool.cs:148) and the address an installed extension declares in its own .nuspec (src/app/dev/DevToys.Blazor/BuiltInTools/ExtensionsManager/ExtensionsManagerGuiTool.cs:293), which is known only at run time.",
+   "class": "browser_links_not_modelled"
   }
  ]
 }

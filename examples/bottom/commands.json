@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "bottom",
   "commit": "7f0faeb32da8b77de15c0e26680fb7ab20bc9485",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "tests",
@@ -800,6 +800,256 @@
       "what": "Builds and runs the btm terminal monitor from source.",
       "grade": "dichiarato",
       "in_daodan": "not measured"
+    },
+    {
+      "unit": "bottom",
+      "kind": "deploys",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "publish"
+      ],
+      "declared_in": ".github/workflows/post_release.yml:98",
+      "has": "cargo publish",
+      "source": "ci",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "what": "Publish the crate after release."
+    },
+    {
+      "unit": "docs",
+      "kind": "deploys",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/deploy-pages@cd2ce8fcbc39b97be8ca5fce6e763baed58fa128"
+      },
+      "declared_in": ".github/workflows/publish_github_pages.yml:44",
+      "has": "actions/deploy-pages@cd2ce8fcbc39b97be8ca5fce6e763baed58fa128",
+      "source": "ci",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "what": "Deploy the documentation artifact to GitHub Pages."
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "gh release create",
+        "job": "upload-release",
+        "step": 6
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/deployment.yml:140",
+      "has": "gh release create",
+      "what": "Create the GitHub release as a draft.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "docs",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "mike deploy",
+        "job": "build-documentation",
+        "step": 5
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docs.yml:59",
+      "has": "mike deploy",
+      "what": "Publish the versioned documentation.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "docs",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "mike deploy",
+        "job": "build-documentation",
+        "step": 5
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docs.yml:61",
+      "has": "mike deploy",
+      "what": "Publish the versioned documentation.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "docs",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "mike deploy",
+        "job": "build-documentation",
+        "step": 5
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docs.yml:63",
+      "has": "mike deploy",
+      "what": "Publish the versioned documentation.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "gh release create",
+        "job": "upload-release",
+        "step": 6,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/nightly.yml:141",
+      "has": "gh release create",
+      "what": "Create the GitHub release as a draft (prerelease).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "publish"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/content/contribution/development/deploy_process.md:46",
+      "has": "cargo publish",
+      "what": "Publish the crate as documented in the release procedure.",
+      "in_daodan": "not measured",
+      "from_docs": true
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "gh",
+        "release",
+        "edit",
+        "$TAG_NAME",
+        "--draft=false"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/nightly.yml:147",
+      "has": "gh release edit",
+      "what": "Publish the nightly draft unless the workflow input isMock is true.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "gh",
+            "at": ".github/workflows/nightly.yml:147"
+          }
+        ]
+      },
+      "whole_system": true
+    },
+    {
+      "kind": "checks",
+      "unit": "bottom",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:105",
+      "has": "cargo fmt --all -- --check",
+      "also_in": [
+        ".github/workflows/ci.yml:311",
+        "scripts/hooks/pre-push:8"
+      ],
+      "what": "Checks the format of the Rust code; the optional push hook runs the same command.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "bottom",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "clippy",
+        "--all-targets",
+        "--workspace",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/hooks/pre-push:11",
+      "has": "cargo clippy --all-targets --workspace -- -D warnings",
+      "also_in": [
+        ".github/workflows/ci.yml:121",
+        ".github/workflows/ci.yml:368"
+      ],
+      "what": "Lints the Rust code with clippy and fails on any warning; the CI does the same through an action for the supported platforms, while on some others warnings do not fail it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "bottom",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "rustsec/audit-check@858dc40f52ca2b8570b7a997c1c4e35c6fc9a432"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/audit.yml:44",
+      "has": "rustsec/audit-check@858dc40f52ca2b8570b7a997c1c4e35c6fc9a432",
+      "what": "Looks for known vulnerabilities in the Rust dependencies.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "bottom",
+      "root": ".",
+      "argv": [
+        "zizmor",
+        "./"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/zizmor.yml:40",
+      "has": "zizmor ./",
+      "what": "Scans the GitHub workflows with zizmor.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -955,7 +1205,13 @@
       "read_in": "src/options.rs:185",
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "src/options.rs:1881",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "feature": "custom configuration directory lookup on macOS and Linux",
       "what": "Overrides the base configuration directory for locating bottom/bottom.toml (read via dirs on Linux and explicitly on macOS)."
     },
@@ -1018,10 +1274,7 @@
         "starts",
         "builds"
       ],
-      "read_in": [
-        "scripts/schema/nightly.sh:8",
-        "scripts/schema/generate.sh:9"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1037,7 +1290,7 @@
         }
       ],
       "feature": "sharing the root Cargo target directory when building schema_gen",
-      "what": "Points scripts/schema_gen builds to the repository root ./target directory."
+      "what": "Points scripts/schema_gen builds to the repository root ./target directory; Cargo reads it."
     },
     {
       "name": "RUST_BACKTRACE",
@@ -1167,8 +1420,8 @@
         "builds"
       ],
       "read_in": [
-        ".github/workflows/ci.yml:28",
-        ".github/workflows/build_releases.yml:31"
+        ".github/workflows/ci.yml:114",
+        ".github/workflows/build_releases.yml:492"
       ],
       "required": false,
       "default_in": null,
@@ -1223,7 +1476,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/post_release.yml:100",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -1234,6 +1487,202 @@
         }
       ],
       "what": "Short-lived crates.io OIDC publishing token from rust-lang/crates-io-auth-action (steps.auth.outputs.token) passed to cargo publish in post_release.yml."
+    },
+    {
+      "name": "GITHUB_ENV",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release",
+        "builds"
+      ],
+      "read_in": [
+        ".github/workflows/build_releases.yml:194",
+        ".github/workflows/build_releases.yml:221",
+        ".github/workflows/build_releases.yml:227",
+        ".github/workflows/build_releases.yml:289",
+        ".github/workflows/build_releases.yml:298",
+        ".github/workflows/build_releases.yml:385",
+        ".github/workflows/build_releases.yml:474",
+        ".github/workflows/build_releases.yml:587",
+        ".github/workflows/build_releases.yml:703",
+        ".github/workflows/ci.yml:87",
+        ".github/workflows/ci.yml:292",
+        ".github/workflows/ci.yml:352",
+        ".github/workflows/ci.yml:354",
+        ".github/workflows/ci.yml:359",
+        ".github/workflows/ci.yml:361",
+        ".github/workflows/coverage.yml:60",
+        ".github/workflows/deployment.yml:34",
+        ".github/workflows/deployment.yml:36",
+        ".github/workflows/deployment.yml:70",
+        ".github/workflows/deployment.yml:112",
+        ".github/workflows/nightly.yml:97",
+        ".github/workflows/nightly.yml:103",
+        ".github/workflows/post_release.yml:34",
+        ".github/workflows/post_release.yml:36",
+        ".github/workflows/post_release.yml:68"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Path of the runner file for environment updates in later steps."
+    },
+    {
+      "name": "GITHUB_OUTPUT",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release",
+        "builds"
+      ],
+      "read_in": [
+        ".github/workflows/build_releases.yml:253",
+        ".github/workflows/build_releases.yml:255",
+        ".github/workflows/build_releases.yml:538",
+        ".github/workflows/build_releases.yml:638",
+        ".github/workflows/nightly.yml:98"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Path the runner supplies for step outputs."
+    },
+    {
+      "name": "GITHUB_PATH",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/build_releases.yml:210"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Path the job uses to append directories to the runner search path."
+    },
+    {
+      "name": "GITHUB_REF",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/deployment.yml:36"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Git reference for the workflow event."
+    },
+    {
+      "name": "CARGO_PKG_VERSION",
+      "secret": false,
+      "units": [
+        "bottom"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "build.rs:92"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Package version supplied by Cargo during compilation."
+    },
+    {
+      "name": "GITHUB_SHA",
+      "secret": false,
+      "units": [
+        "bottom"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "build.rs:94"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Environment input used by build.rs for compilation."
+    },
+    {
+      "name": "CARGO_BIN_EXE_btm",
+      "secret": false,
+      "units": [
+        "bottom"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "tests/integration/util.rs:79"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Environment input used by util.rs for test setup."
+    },
+    {
+      "name": "GITHUB_EVENT_INPUTS_TAG",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/deployment.yml:32"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".github/workflows/deployment.yml:39",
+          "where": "ci",
+          "how": "variable"
+        }
+      ],
+      "what": "Tag chosen for a manually dispatched release."
+    },
+    {
+      "name": "GITHUB_EVENT_INPUTS_ISMOCK",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/nightly.yml:41"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".github/workflows/nightly.yml:49",
+          "where": "ci",
+          "how": "variable"
+        }
+      ],
+      "what": "Flag controlling whether the nightly run is a mock run."
+    },
+    {
+      "name": "GITHUB_EVENT_RELEASE_TAG_NAME",
+      "secret": false,
+      "required": false,
+      "read_in": ".github/workflows/post_release.yml:36",
+      "default_in": null,
+      "what": "GitHub Actions runner variable used by workflow steps.",
+      "used_for": [
+        "release"
+      ],
+      "units": [],
+      "set_in": []
     }
   ],
   "logins": [],
@@ -1257,28 +1706,10 @@
       "why": "docs/serve.sh:14 and docs/mike.sh:17 run mkdocs/mike serve without -a/--dev-addr, relying on MkDocs' built-in default port."
     },
     {
-      "class": "other_kind",
-      "unit": "bottom",
-      "what": "format, lint, security audit, release publication, and git hook commands",
-      "why": "cargo fmt --all -- --check (.github/workflows/ci.yml:105, scripts/hooks/pre-push:8) checks formatting; cargo clippy (.github/workflows/ci.yml:121, scripts/hooks/pre-push:11) lints; rustsec/audit-check (.github/workflows/audit.yml:44) and zizmor (.github/workflows/zizmor.yml:40) audit dependencies and workflows; gh release create/edit/delete (.github/workflows/deployment.yml:140, nightly.yml:141), curl choco-bottom dispatch (post_release.yml:77), and cargo publish (post_release.yml:98) perform release publication."
-    },
-    {
-      "class": "other_kind",
-      "unit": "docs",
-      "what": "versioned documentation deployment commands",
-      "why": "mike deploy --push (.github/workflows/docs.yml:59, :61, :63) and actions/deploy-pages (.github/workflows/publish_github_pages.yml:44) publish docs to GitHub Pages."
-    },
-    {
       "class": "not_established",
       "unit": null,
       "what": "no separate whole-system start beyond starting btm",
       "why": "bottom is a single interactive TUI binary; docs and schema_gen are auxiliary developer tools, not runtime services composed with btm."
-    },
-    {
-      "class": "not_established",
-      "unit": "bottom",
-      "what": "Cargo/GitHub built-in env vars and action-input tokens are excluded from environment",
-      "why": "CARGO_PKG_VERSION, CARGO_BIN_EXE_btm, and GITHUB_SHA are supplied by Cargo or GitHub Actions automatically, while Codecov, SignPath, and choco-bottom dispatch tokens are passed as masked GitHub Actions secrets/inputs rather than user-configured runtime env vars."
     }
   ]
 }

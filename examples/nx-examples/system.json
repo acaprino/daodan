@@ -3,7 +3,7 @@
   "root": "nx-examples",
   "scope": "sistema",
   "commit": "5be502c280a451cf73b790da688442cf755cd372",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "nodes": [
     {
       "name": "Nx Examples",
@@ -156,7 +156,7 @@
         ".circleci/config.yml:22",
         ".nx/workflows/agents.yaml:8"
       ],
-      "what": "Provides remote task caching (Ultracache) and distributes Nx affected tasks across linux-medium-js-dotnet agents.",
+      "what": "Provides remote task caching (Ultracache) and distributes Nx affected tasks across linux-medium-js-dotnet agents; nx.json points at the staging host (staging.nx.app).",
       "proof": [
         {
           "at": "nx.json:119",
@@ -165,6 +165,10 @@
         {
           "at": ".circleci/config.yml:22",
           "has": "npx nx-cloud start-ci-run --distribute-on=\"5 linux-medium-js-dotnet\""
+        },
+        {
+          "at": "nx.json:120",
+          "has": "\"nxCloudUrl\": \"https://staging.nx.app\""
         }
       ]
     },
@@ -208,6 +212,114 @@
         {
           "at": "libs/shared/header/src/lib/header/header.element.ts:60",
           "has": "githubLink.href = 'https://github.com/nrwl/nx-examples';"
+        }
+      ]
+    },
+    {
+      "name": "npm registry",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "npm",
+      "family": "provider",
+      "role": "package registry",
+      "mode": "yarn install in the CI job, on the agents and on a developer's computer",
+      "evidence": [
+        ".yarnrc.yml:8",
+        ".circleci/config.yml:36"
+      ],
+      "what": "Gives the JavaScript packages of yarn.lock; .yarnrc.yml accepts only versions published at least a day before, except those of Nx.",
+      "proof": [
+        {
+          "at": ".yarnrc.yml:8",
+          "has": "npmMinimalAgeGate: 1440"
+        },
+        {
+          "at": ".circleci/config.yml:36",
+          "has": "- node/install-packages:"
+        }
+      ]
+    },
+    {
+      "name": "NuGet",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "nuget",
+      "family": "provider",
+      "role": "package registry",
+      "mode": "dotnet restore in the CI job and on the agents",
+      "evidence": [
+        "apps/products-api/ProductsApi.csproj:11",
+        ".circleci/config.yml:53"
+      ],
+      "what": "Gives the two OpenAPI packages of the Products API.",
+      "proof": [
+        {
+          "at": ".circleci/config.yml:53",
+          "has": "dotnet restore apps/products-api/ProductsApi.csproj"
+        },
+        {
+          "at": ".nx/workflows/agents.yaml:67",
+          "has": "dotnet restore apps/products-api/ProductsApi.csproj"
+        }
+      ]
+    },
+    {
+      "name": "mise.run",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "download of the toolchain installer",
+      "mode": "curl piped to sh in the CI job",
+      "evidence": [
+        ".circleci/config.yml:28"
+      ],
+      "what": "Serves the installer of mise, which then installs Node, Corepack and the .NET SDK.",
+      "proof": [
+        {
+          "at": ".circleci/config.yml:28",
+          "has": "curl -fsSL https://mise.run"
+        }
+      ]
+    },
+    {
+      "name": "Docker Hub",
+      "type": "altro",
+      "position": "external",
+      "registry": "docker-hub",
+      "family": "provider",
+      "role": "container image registry",
+      "mode": "image pull by the CircleCI job",
+      "evidence": [
+        ".circleci/config.yml:13"
+      ],
+      "what": "Gives cimg/node:lts-browsers, the image of the CircleCI job, written without a registry and so taken from Docker Hub.",
+      "proof": [
+        {
+          "at": ".circleci/config.yml:13",
+          "has": "- image: cimg/node:lts-browsers"
+        }
+      ]
+    },
+    {
+      "name": "Ubuntu package archive",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "system package registry",
+      "mode": "apt-get on the Nx Cloud agents",
+      "evidence": [
+        ".nx/workflows/agents.yaml:11",
+        ".nx/workflows/agents.yaml:72"
+      ],
+      "what": "Gives xvfb and x11-utils, the virtual display of the Cypress tasks on the Ubuntu 22.04 agents.",
+      "proof": [
+        {
+          "at": ".nx/workflows/agents.yaml:72",
+          "has": "sudo apt-get install -y -qq xvfb x11-utils"
+        },
+        {
+          "at": ".nx/workflows/agents.yaml:11",
+          "has": "ubuntu22.04-node24.14-v1"
         }
       ]
     },
@@ -299,7 +411,7 @@
       "members": [
         "libs/products/product-detail-page/src"
       ],
-      "what": "Angular feature screen at /product/:productId displaying the selected book's image, title, and formatted price.",
+      "what": "Angular feature screen at /product/:productId displaying the selected book's image, title, and formatted price; an id that is not in the catalogue leaves the page empty.",
       "proof": [
         {
           "at": "libs/products/product-detail-page/src/lib/products-product-detail-page.module.ts:15",
@@ -308,6 +420,10 @@
         {
           "at": "libs/products/product-detail-page/src/lib/product-detail-page/product-detail-page.component.ts:27",
           "has": "this.store.pipe(select(getProductsState), select(getProduct, productId))"
+        },
+        {
+          "at": "libs/products/product-detail-page/src/lib/product-detail-page/product-detail-page.component.html:1",
+          "has": "@if (product | async; as product)"
         }
       ]
     },
@@ -400,7 +516,7 @@
       "members": [
         "apps/products-api"
       ],
-      "what": "ASP.NET Core 10 Minimal API exposing GET /products and a development OpenAPI endpoint, and emitting obj/ProductsApi.json at build time for TypeScript codegen.",
+      "what": "ASP.NET Core 10 Minimal API exposing GET /products, a fixed list of two books, and a development OpenAPI endpoint, and emitting obj/ProductsApi.json at build time for TypeScript codegen.",
       "proof": [
         {
           "at": "apps/products-api/Program.cs:23",
@@ -424,6 +540,10 @@
         {
           "at": "apps/products-api/ProductsApi.csproj:11",
           "has": "<PackageReference Include=\"Microsoft.AspNetCore.OpenApi\" Version=\"10.0.11\" />"
+        },
+        {
+          "at": "apps/products-api/ProductsApi.csproj:12",
+          "has": "<PackageReference Include=\"Microsoft.Extensions.ApiDescription.Server\""
         },
         {
           "at": "apps/products-api/Program.cs:20",
@@ -511,7 +631,7 @@
       "what": "Book cover images, GitHub icon, favicon, global SCSS styles, and JSXify custom element TypeScript helper.",
       "proof": [
         {
-          "at": "libs/shared/styles/src/lib/global.scss:25",
+          "at": "libs/shared/styles/src/lib/global.scss:26",
           "has": "background-image: url('/assets/icons/github.png');"
         },
         {
@@ -529,7 +649,7 @@
         "libs/shared/product/state",
         "libs/shared/cart/state"
       ],
-      "what": "In-memory client state reducers, selectors, NgRx feature modules, and static book catalog consumed by both Angular and React apps.",
+      "what": "In-memory client state reducers and selectors with the static book catalog: the Angular pages use the products NgRx feature module, the React cart page the framework-free ./react entries.",
       "proof": [
         {
           "at": "libs/shared/product/state/src/lib/+state/products.reducer.ts:6",
@@ -586,7 +706,7 @@
       "members": [
         "libs/shared/cart/state/src"
       ],
-      "what": "Cart reducer handling SetQuantity actions, item/total cost selectors, and NgRx SharedCartStateModule (with /react entrypoint).",
+      "what": "Cart reducer handling SetQuantity actions and item/total cost functions, used by the React cart page through the ./react entry. Its NgRx SharedCartStateModule is imported by no app.",
       "proof": [
         {
           "at": "libs/shared/cart/state/src/lib/+state/cart.reducer.ts:24",
@@ -612,7 +732,7 @@
         "libs/shared/product/data/src/lib/shared-product-data.ts",
         "store:products_state/products"
       ],
-      "what": "Book product record (id, name, price in cents, optional image path) defined in C# and generated into TypeScript for frontend state.",
+      "what": "Book product record (id, name, price in cents, optional image path) defined in C# and generated into TypeScript. The API holds its own list of two books, the apps show a static list of five.",
       "proof": [
         {
           "at": "apps/products-api/Program.cs:31",
@@ -621,6 +741,10 @@
         {
           "at": "libs/shared/product/data/src/lib/shared-product-data.ts:3",
           "has": "export const products: Product[] = ["
+        },
+        {
+          "at": "apps/products-api/Program.cs:39",
+          "has": "public static readonly IReadOnlyList<Product> All ="
         }
       ]
     },
@@ -836,7 +960,7 @@
         "tools/scripts/deploy.ts",
         "tools/tsconfig.tools.json"
       ],
-      "what": "TypeScript CLI script uploading built dist/apps/products or dist/apps/cart folders to Netlify using NETLIFY_AUTH_TOKEN.",
+      "what": "TypeScript CLI script uploading built dist/apps/products or dist/apps/cart folders to Netlify using NETLIFY_AUTH_TOKEN. It stops when the built folder is missing; any error of the Netlify calls is printed as an authentication failure and the script still ends with code 0.",
       "proof": [
         {
           "at": "tools/scripts/deploy.ts:20",
@@ -845,6 +969,10 @@
         {
           "at": "tools/scripts/deploy.ts:26",
           "has": "const deployResult = await netlifyClient.deploy(site.id, outDir);"
+        },
+        {
+          "at": "tools/scripts/deploy.ts:31",
+          "has": "console.error('Authentication Failure: Invalid Token');"
         }
       ]
     },
@@ -892,7 +1020,8 @@
         "Products store",
         "Product catalog data",
         "Product",
-        "Product price widget"
+        "Product price widget",
+        "Shared static assets and styles"
       ],
       "arrows": [
         {
@@ -950,6 +1079,22 @@
           "kind": "chiama",
           "cite": "libs/products/home-page/src/lib/home-page/home-page.component.html:10",
           "has": "<nx-example-product-price"
+        },
+        {
+          "from": "Shared static assets and styles",
+          "to": "Product catalog page",
+          "data": "cover image of each book, served from /assets/images",
+          "kind": "legge",
+          "cite": "libs/products/home-page/src/lib/home-page/home-page.component.html:6",
+          "has": "<img [src]=\"product.image\" />"
+        },
+        {
+          "from": "Shared static assets and styles",
+          "to": "Store header bar",
+          "data": "GitHub icon, drawn by the icon-github class of the global style sheet",
+          "kind": "legge",
+          "cite": "libs/shared/header/src/lib/header/header.element.ts:61",
+          "has": "icon.classList.add('icon', 'icon-github');"
         }
       ],
       "entries": [
@@ -985,7 +1130,8 @@
         "Product detail page",
         "Products store",
         "Product",
-        "Product price widget"
+        "Product price widget",
+        "Shared static assets and styles"
       ],
       "arrows": [
         {
@@ -1035,6 +1181,14 @@
           "kind": "chiama",
           "cite": "libs/products/product-detail-page/src/lib/product-detail-page/product-detail-page.component.html:10",
           "has": "<nx-example-product-price"
+        },
+        {
+          "from": "Shared static assets and styles",
+          "to": "Product detail page",
+          "data": "cover image of the book",
+          "kind": "legge",
+          "cite": "libs/products/product-detail-page/src/lib/product-detail-page/product-detail-page.component.html:4",
+          "has": "<img [src]=\"product.image\" />"
         }
       ],
       "entries": [
@@ -1049,6 +1203,11 @@
           "node": "Product detail page",
           "kind": "shown value",
           "what": "Selected book cover, heading, and formatted price rendered"
+        },
+        {
+          "node": "Product detail page",
+          "kind": "shown value",
+          "what": "Nothing under the header when the id is not in the catalogue"
         }
       ]
     },
@@ -1066,7 +1225,8 @@
         "Products store",
         "Cart store",
         "Cart item",
-        "Product price widget"
+        "Product price widget",
+        "Shared static assets and styles"
       ],
       "arrows": [
         {
@@ -1100,6 +1260,22 @@
           "kind": "legge",
           "cite": "libs/cart/cart-page/src/lib/cart-cart-page/cart-cart-page.tsx:84",
           "has": "const [productsState] = useReducer(productsReducer, initialState);"
+        },
+        {
+          "from": "Shopping cart page",
+          "to": "Cart item",
+          "data": "one item for each product of the catalogue, at quantity 1",
+          "kind": "scrive",
+          "cite": "libs/cart/cart-page/src/lib/cart-cart-page/cart-cart-page.tsx:87",
+          "has": "items: products.map((product) => ({"
+        },
+        {
+          "from": "Shared static assets and styles",
+          "to": "Shopping cart page",
+          "data": "cover image of each book",
+          "kind": "legge",
+          "cite": "libs/cart/cart-page/src/lib/cart-cart-page/cart-cart-page.tsx:99",
+          "has": "<img src={getProduct(productsState, item.productId).image} />"
         },
         {
           "from": "Shopper",
@@ -1184,7 +1360,7 @@
       ]
     },
     {
-      "name": "Cross-app micro-frontend redirect routing",
+      "name": "Opening the products site from the cart",
       "area": "funzioni principali",
       "types": [
         "funzionale",
@@ -1193,77 +1369,154 @@
       "nodes": [
         "Shopper",
         "Shopping cart page",
-        "Cart shell and router",
+        "Store header bar",
         "Netlify",
-        "Products shell and router"
+        "Products shell and router",
+        "Product detail page",
+        "Product catalog page"
       ],
       "arrows": [
         {
           "from": "Shopper",
           "to": "Shopping cart page",
-          "data": "click on product link /product/:productId inside Cart app",
+          "data": "click on the image or the title of a book",
           "kind": "attiva",
           "cite": "libs/cart/cart-page/src/lib/cart-cart-page/cart-cart-page.tsx:102",
           "has": "<a href={`/product/${item.productId}`} className=\"title\">"
         },
         {
+          "from": "Shopper",
+          "to": "Store header bar",
+          "data": "click on Nx Store in the header",
+          "kind": "attiva",
+          "cite": "libs/shared/header/src/lib/header/header.element.ts:46",
+          "has": "homeLink.href = '/';"
+        },
+        {
           "from": "Shopping cart page",
-          "to": "Cart shell and router",
-          "data": "full-page browser request outside /cart/*",
+          "to": "Netlify",
+          "data": "GET /product/:id on the cart site, a full page load",
           "kind": "chiama",
+          "cite": "libs/cart/cart-page/src/lib/cart-cart-page/cart-cart-page.tsx:97",
+          "has": "<a href={`/product/${item.productId}`}>"
+        },
+        {
+          "from": "Store header bar",
+          "to": "Netlify",
+          "data": "GET / on the cart site, a full page load",
+          "kind": "chiama",
+          "cite": "libs/shared/header/src/lib/header/header.element.ts:46",
+          "has": "homeLink.href = '/';"
+        },
+        {
+          "from": "Netlify",
+          "to": "Products shell and router",
+          "data": "301 to the same path on the products site, for the books and every other path outside /cart",
+          "kind": "trasferisce",
           "cite": "apps/cart/src/_redirects:3",
           "has": "*          https://nrwl-nx-examples-products.netlify.app/:splat 301"
         },
         {
-          "from": "Cart shell and router",
-          "to": "Netlify",
-          "data": "301 redirect rule forwarding non-cart paths to products site",
+          "from": "Netlify",
+          "to": "Products shell and router",
+          "data": "301 of / to the home of the products site",
           "kind": "trasferisce",
           "cite": "apps/cart/src/_redirects:2",
           "has": "/          https://nrwl-nx-examples-products.netlify.app/ 301"
         },
         {
-          "from": "Netlify",
-          "to": "Products shell and router",
-          "data": "redirected browser load on nrwl-nx-examples-products.netlify.app",
+          "from": "Products shell and router",
+          "to": "Product detail page",
+          "data": "route /product/:productId, after the products site answers index.html",
           "kind": "chiama",
-          "cite": "apps/products/src/_redirects:2",
-          "has": "/*    /index.html   200"
+          "cite": "apps/products/src/app/app.module.ts:23",
+          "has": "path: 'product'"
         },
         {
           "from": "Products shell and router",
-          "to": "Netlify",
-          "data": "301 redirect rule forwarding /cart to cart site",
-          "kind": "trasferisce",
-          "cite": "apps/products/src/_redirects:1",
-          "has": "/cart https://nrwl-nx-examples-cart.netlify.app/cart 301"
-        },
-        {
-          "from": "Netlify",
-          "to": "Cart shell and router",
-          "data": "redirected browser load on nrwl-nx-examples-cart.netlify.app/cart",
+          "to": "Product catalog page",
+          "data": "route /, after the redirect of the home link",
           "kind": "chiama",
-          "cite": "apps/cart/src/_redirects:1",
-          "has": "/cart/*    /index.html   200"
+          "cite": "apps/products/src/app/app.module.ts:15",
+          "has": "path: ''"
         }
       ],
       "entries": [
         {
           "node": "Shopping cart page",
           "kind": "controllo dell'interfaccia",
-          "what": "Click on product link or header home link pointing to / or /product/:id"
+          "what": "Click on a book of the cart"
+        },
+        {
+          "node": "Store header bar",
+          "kind": "controllo dell'interfaccia",
+          "what": "Click on the home link of the header in the cart app"
         }
       ],
       "effects": [
         {
-          "node": "Products shell and router",
+          "node": "Product detail page",
           "kind": "shown value",
-          "what": "Browser redirected to the Products micro-frontend hosted on Netlify"
+          "what": "The book opens on the products site; the quantities chosen in the cart are lost, since they live only in the page"
         },
         {
-          "node": "Cart shell and router",
+          "node": "Product catalog page",
           "kind": "shown value",
-          "what": "Browser redirected from Products /cart to the Cart micro-frontend hosted on Netlify"
+          "what": "The catalogue opens on the products site"
+        }
+      ]
+    },
+    {
+      "name": "Opening the cart from the products site",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "tecnico"
+      ],
+      "nodes": [
+        "Shopper",
+        "Netlify",
+        "Cart shell and router",
+        "Shopping cart page"
+      ],
+      "arrows": [
+        {
+          "from": "Shopper",
+          "to": "Netlify",
+          "data": "GET /cart typed on the products site, where no page links to it",
+          "kind": "attiva",
+          "cite": "apps/products/src/_redirects:1",
+          "has": "/cart https://nrwl-nx-examples-cart.netlify.app/cart 301"
+        },
+        {
+          "from": "Netlify",
+          "to": "Cart shell and router",
+          "data": "301 to the cart site, which answers /cart with index.html",
+          "kind": "trasferisce",
+          "cite": "apps/cart/src/_redirects:1",
+          "has": "/cart/*    /index.html   200"
+        },
+        {
+          "from": "Cart shell and router",
+          "to": "Shopping cart page",
+          "data": "route /cart",
+          "kind": "chiama",
+          "cite": "apps/cart/src/app/app.tsx:12",
+          "has": "<Route path=\"/cart\" element={<CartCartPage />} />"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Netlify",
+          "kind": "rotta",
+          "what": "GET /cart on the products site"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Shopping cart page",
+          "kind": "shown value",
+          "what": "The cart opens on its own site"
         }
       ]
     },
@@ -1318,19 +1571,10 @@
         "funzionale"
       ],
       "nodes": [
-        "Shopper",
         "Products API",
         "Product"
       ],
       "arrows": [
-        {
-          "from": "Shopper",
-          "to": "Products API",
-          "data": "HTTP GET /products request",
-          "kind": "attiva",
-          "cite": "apps/products-api/Program.cs:23",
-          "has": "app.MapGet(\"/products\", () => Products.All)"
-        },
         {
           "from": "Product",
           "to": "Products API",
@@ -1351,7 +1595,51 @@
         {
           "node": "Products API",
           "kind": "shown value",
-          "what": "JSON array of Product records returned to the caller"
+          "what": "JSON array of the two Product records of the API returned to the caller; no app of the repository calls it"
+        }
+      ]
+    },
+    {
+      "name": "OpenAPI document request in development",
+      "area": "esercizio",
+      "types": [
+        "tecnico"
+      ],
+      "nodes": [
+        "Products API",
+        "OpenAPI schema generator",
+        "Product"
+      ],
+      "arrows": [
+        {
+          "from": "Products API",
+          "to": "OpenAPI schema generator",
+          "data": "GET /openapi/v1.json, mapped only when the environment is Development",
+          "kind": "chiama",
+          "cite": "apps/products-api/Program.cs:20",
+          "has": "app.MapOpenApi();"
+        },
+        {
+          "from": "Product",
+          "to": "OpenAPI schema generator",
+          "data": "fields of the record and their descriptions",
+          "kind": "legge",
+          "cite": "apps/products-api/Program.cs:32",
+          "has": "[property: Description(\"Stable identifier.\")] string Id"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Products API",
+          "kind": "rotta",
+          "what": "GET /openapi/v1.json, the framework's default path"
+        }
+      ],
+      "effects": [
+        {
+          "node": "OpenAPI schema generator",
+          "kind": "shown value",
+          "what": "OpenAPI document of the API returned as JSON"
         }
       ]
     },
@@ -1459,6 +1747,73 @@
       ]
     },
     {
+      "name": "Starting an app for development",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Developer",
+        "Workspace orchestration and CI",
+        "OpenAPI contract codegen",
+        "Products web application",
+        "Cart web application"
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "Workspace orchestration and CI",
+          "data": "nx serve, for products when no project is named",
+          "kind": "attiva",
+          "cite": "package.json:12",
+          "has": "\"start\": \"nx serve\""
+        },
+        {
+          "from": "Workspace orchestration and CI",
+          "to": "OpenAPI contract codegen",
+          "data": "codegen of the libraries the app depends on, before the server",
+          "kind": "chiama",
+          "cite": "nx.json:96",
+          "has": "\"dependsOn\": [\"...\", \"^codegen\"]"
+        },
+        {
+          "from": "Workspace orchestration and CI",
+          "to": "Products web application",
+          "data": "Angular dev server, on port 4200",
+          "kind": "chiama",
+          "cite": "apps/products/project.json:84",
+          "has": "\"executor\": \"@angular/build:dev-server\""
+        },
+        {
+          "from": "Workspace orchestration and CI",
+          "to": "Cart web application",
+          "data": "Rsbuild dev server, on port 4201",
+          "kind": "chiama",
+          "cite": "apps/cart/rsbuild.config.ts:33",
+          "has": "port: 4201"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Workspace orchestration and CI",
+          "kind": "comando",
+          "what": "nx serve products or nx serve cart"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Products web application",
+          "kind": "shown value",
+          "what": "The products app answers on http://localhost:4200"
+        },
+        {
+          "node": "Cart web application",
+          "kind": "shown value",
+          "what": "The cart app answers on http://localhost:4201/cart"
+        }
+      ]
+    },
+    {
       "name": "Products E2E browser verification",
       "area": "esercizio",
       "types": [
@@ -1479,8 +1834,8 @@
           "to": "Products Cypress suite",
           "data": "nx e2e products-e2e invocation",
           "kind": "attiva",
-          "cite": "apps/products-e2e/cypress.config.ts:8",
-          "has": "default: 'nx serve products'"
+          "cite": "nx.json:132",
+          "has": "\"targetName\": \"e2e\""
         },
         {
           "from": "Products Cypress suite",
@@ -1515,9 +1870,9 @@
           "has": "getPage().get('li a').first().click();"
         },
         {
-          "from": "Product catalog page",
+          "from": "Products Cypress suite",
           "to": "Product detail page",
-          "data": "navigates browser URL to /product/1",
+          "data": "asserts that the address holds /product/1 after the click",
           "kind": "chiama",
           "cite": "apps/products-e2e/src/e2e/app.cy.ts:19",
           "has": "cy.url().should('include', '/product/1');"
@@ -1559,8 +1914,8 @@
           "to": "Cart Cypress suite",
           "data": "nx e2e cart-e2e invocation",
           "kind": "attiva",
-          "cite": "apps/cart-e2e/cypress.config.ts:8",
-          "has": "default: 'nx serve cart'"
+          "cite": "nx.json:132",
+          "has": "\"targetName\": \"e2e\""
         },
         {
           "from": "Cart Cypress suite",
@@ -1595,7 +1950,7 @@
           "has": "getPage().get('li select').first().select('3');"
         },
         {
-          "from": "Shopping cart page",
+          "from": "Cart Cypress suite",
           "to": "Product price widget",
           "data": "asserts updated total $700.00 rendered in last price widget",
           "kind": "chiama",
@@ -1632,7 +1987,12 @@
         "NX Cloud",
         "Nx Cloud agent templates",
         "Workspace orchestration and CI",
-        "Products API"
+        "Products API",
+        "mise.run",
+        "npm registry",
+        "NuGet",
+        "Docker Hub",
+        "Ubuntu package archive"
       ],
       "arrows": [
         {
@@ -1650,6 +2010,30 @@
           "kind": "chiama",
           "cite": ".circleci/config.yml:11",
           "has": "main:"
+        },
+        {
+          "from": "Docker Hub",
+          "to": "CircleCI",
+          "data": "cimg/node:lts-browsers, the image of the job",
+          "kind": "trasferisce",
+          "cite": ".circleci/config.yml:13",
+          "has": "- image: cimg/node:lts-browsers"
+        },
+        {
+          "from": "mise.run",
+          "to": "CircleCI pipeline",
+          "data": "installer of mise, which then installs Node, Corepack and the .NET SDK",
+          "kind": "trasferisce",
+          "cite": ".circleci/config.yml:28",
+          "has": "curl -fsSL https://mise.run"
+        },
+        {
+          "from": "npm registry",
+          "to": "CircleCI pipeline",
+          "data": "JavaScript packages of yarn.lock",
+          "kind": "trasferisce",
+          "cite": ".circleci/config.yml:36",
+          "has": "- node/install-packages:"
         },
         {
           "from": "CircleCI pipeline",
@@ -1676,12 +2060,44 @@
           "has": "dotnet restore apps/products-api/ProductsApi.csproj"
         },
         {
+          "from": "NuGet",
+          "to": "Nx Cloud agent templates",
+          "data": "packages of ProductsApi",
+          "kind": "trasferisce",
+          "cite": ".nx/workflows/agents.yaml:67",
+          "has": "dotnet restore apps/products-api/ProductsApi.csproj"
+        },
+        {
+          "from": "npm registry",
+          "to": "Nx Cloud agent templates",
+          "data": "JavaScript packages of yarn.lock, when the restored cache does not hold them",
+          "kind": "trasferisce",
+          "cite": ".nx/workflows/agents.yaml:55",
+          "has": "install-node-modules/main.yaml"
+        },
+        {
+          "from": "Ubuntu package archive",
+          "to": "Nx Cloud agent templates",
+          "data": "xvfb and x11-utils for the display the Cypress tasks share",
+          "kind": "trasferisce",
+          "cite": ".nx/workflows/agents.yaml:72",
+          "has": "sudo apt-get install -y -qq xvfb x11-utils"
+        },
+        {
           "from": "CircleCI pipeline",
           "to": "Workspace orchestration and CI",
           "data": "runs nx format:check and nx affected -t lint,test,build,typecheck,e2e-ci",
           "kind": "chiama",
           "cite": ".circleci/config.yml:44",
           "has": "yarn nx affected --base=$NX_BASE --head=$NX_HEAD -t lint,test,build,typecheck,e2e-ci --parallel 4"
+        },
+        {
+          "from": "Workspace orchestration and CI",
+          "to": "NX Cloud",
+          "data": "affected tasks to run on the agents, with their cached outputs back",
+          "kind": "chiama",
+          "cite": ".circleci/config.yml:44",
+          "has": "-t lint,test,build,typecheck,e2e-ci"
         }
       ],
       "entries": [
@@ -1711,9 +2127,19 @@
         "Workspace orchestration and CI",
         "Build and codegen artifacts",
         "Netlify deploy script",
-        "Netlify"
+        "Netlify",
+        "NuGet",
+        "CircleCI"
       ],
       "arrows": [
+        {
+          "from": "NuGet",
+          "to": "CircleCI pipeline",
+          "data": "packages of ProductsApi, restored again on the main job for the build behind the deploy",
+          "kind": "trasferisce",
+          "cite": ".circleci/config.yml:53",
+          "has": "dotnet restore apps/products-api/ProductsApi.csproj"
+        },
         {
           "from": "CircleCI pipeline",
           "to": "Workspace orchestration and CI",
@@ -1725,10 +2151,18 @@
         {
           "from": "Workspace orchestration and CI",
           "to": "Netlify deploy script",
-          "data": "invokes deploy.ts with --siteName and --outputPath for products and cart",
+          "data": "deploy.ts for the products site; the target does not depend on build and takes what the step before left in dist",
           "kind": "chiama",
           "cite": "apps/products/project.json:110",
           "has": "npx ts-node --project tools/tsconfig.tools.json tools/scripts/deploy --siteName nrwl-nx-examples-products --outputPath dist/apps/products"
+        },
+        {
+          "from": "Workspace orchestration and CI",
+          "to": "Netlify deploy script",
+          "data": "deploy.ts for the cart site, after its build",
+          "kind": "chiama",
+          "cite": "apps/cart/project.json:24",
+          "has": "tools/scripts/deploy --siteName nrwl-nx-examples-cart --outputPath dist/apps/cart"
         },
         {
           "from": "Build and codegen artifacts",
@@ -1739,9 +2173,17 @@
           "has": "if (!existsSync(outDir)) {"
         },
         {
+          "from": "Netlify",
+          "to": "Netlify deploy script",
+          "data": "sites of the account, searched by name",
+          "kind": "legge",
+          "cite": "tools/scripts/deploy.ts:20",
+          "has": "const sites = await netlifyClient.listSites();"
+        },
+        {
           "from": "Netlify deploy script",
           "to": "Netlify",
-          "data": "site lookup and bundle upload authenticated via NETLIFY_AUTH_TOKEN",
+          "data": "upload of the folder to the site found",
           "kind": "chiama",
           "cite": "tools/scripts/deploy.ts:26",
           "has": "const deployResult = await netlifyClient.deploy(site.id, outDir);"
@@ -1753,6 +2195,22 @@
           "kind": "scrive",
           "cite": ".circleci/config.yml:55",
           "has": "git rev-parse HEAD > dist/last-deploy.txt"
+        },
+        {
+          "from": "Build and codegen artifacts",
+          "to": "CircleCI",
+          "data": "last-deploy.txt saved in the CircleCI cache, under a key that never changes",
+          "kind": "trasferisce",
+          "cite": ".circleci/config.yml:59",
+          "has": "- dist/last-deploy.txt"
+        },
+        {
+          "from": "CircleCI",
+          "to": "Build and codegen artifacts",
+          "data": "last-deploy.txt of an earlier pipeline, restored at the start of the job; no step then reads it",
+          "kind": "trasferisce",
+          "cite": ".circleci/config.yml:40",
+          "has": "- restore_cache:"
         }
       ],
       "entries": [
@@ -1772,6 +2230,11 @@
           "node": "Build and codegen artifacts",
           "kind": "state change",
           "what": "dist/last-deploy.txt updated with deployed git HEAD SHA"
+        },
+        {
+          "node": "Netlify deploy script",
+          "kind": "shown value",
+          "what": "When the site is missing or the API refuses, an authentication failure is printed and the target still succeeds"
         }
       ]
     }
@@ -1914,11 +2377,19 @@
     },
     {
       "what": "No runtime HTTP call connects Products web application or Cart web application to Products API",
-      "why": "Frontend apps read static book data from libs/shared/product/data/src/lib/shared-product-data.ts; Products API currently connects to the frontend only at build time via OpenAPI schema emission and openapi-ts type generation."
+      "why": "Frontend apps read static book data from libs/shared/product/data/src/lib/shared-product-data.ts (five books, two in the API); no fetch, HttpClient or address of the API is in the apps. Products API connects to the frontend only at build time via OpenAPI schema emission and openapi-ts type generation."
     },
     {
       "what": "Generated TypeScript contract files under libs/shared/product/types/src/generated are absent from the git checkout",
       "why": "libs/shared/product/types/src/index.ts exports './generated', which is only produced when dotnet build on apps/products-api and nx codegen shared-product-types run."
+    },
+    {
+      "what": "Where the Products API runs outside a developer's computer",
+      "why": "No Dockerfile, deployment file, deploy target or CI step publishes or starts it: CI only builds it for its OpenAPI document."
+    },
+    {
+      "what": "Which Git host and which branches start the CircleCI workflow",
+      "why": ".circleci/config.yml has no branch filter, so the trigger and the project settings live in CircleCI, outside the repository; the deploy step has no condition of its own."
     }
   ]
 }

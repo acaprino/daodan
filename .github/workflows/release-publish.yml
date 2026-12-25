@@ -89,7 +89,7 @@ jobs:
               gh release edit $release.tag --repo $repo --draft=false --prerelease
               if ($LASTEXITCODE) { exit 1 }
             }
-          } elseif ("$existing" -eq 'release not found') {
+          } elseif ("$existing" -match '(?i)release not found|\(HTTP 404\)') {
             gh release create $release.tag @($files.FullName) @options --prerelease
             if ($LASTEXITCODE) { exit 1 }
           } else {

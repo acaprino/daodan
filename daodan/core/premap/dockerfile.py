@@ -47,11 +47,13 @@ from pathlib import PurePosixPath
 from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand, quoted
 
 from daodan.core import docker_build
-from daodan.core.premap import command_nodes, compose
+from daodan.core.paths import is_template_path
+from daodan.core.premap import command_nodes, compose, shell
+from daodan.core.preparation import system_packages
 from daodan.formats import detection
 
 NAME, VERSION, RANK = "buildkit", "v0.35.1", "model"  # github.com/moby/buildkit, released 2026-11-19: the one Buildx needs
-CACHE_KEYS = ("buildkit-stages-and-variables-v8",)
+CACHE_KEYS = ("buildkit-stages-and-variables-v10",)
 BUILDX = "v0.39.1"  # github.com/docker/buildx, released 2026-11-19: its `build` command reads a CI step's `docker build`
 COMMAND_NODES = True
 TOOL = "daodan-dockerfile"
@@ -71,7 +73,8 @@ def commands(context: FactContext) -> list[NativeCommand] | None:
                 for rel, files in [*((rel, [posixpath.basename(rel)]) for rel in compose._primary_files(context)),
                                    *sorted(secondary.items())]]
     alone = [{"tool": TOOL, "argv": [TOOL, rel, "{}"], "cwd": ".", "env": {}, "phase": "execute"}
-             for rel in sorted(files) if detection.linguist_name(PurePosixPath(rel)) == ["Dockerfile"]]
+             for rel in sorted(files)
+             if not is_template_path(rel) and detection.linguist_name(PurePosixPath(rel)) == ["Dockerfile"]]
     ci = [{"tool": TOOL, "argv": [TOOL, "--cli", *item["argv"]], "cwd": item["cwd"], "env": {}, "phase": "execute",
            "declared_in": item["declared_in"], **{key: item[key] for key in ("computed", "folder") if key in item}}
           for item in (getattr(context, "stated", None) or {}).get("ci_builds") or ()]
@@ -127,6 +130,26 @@ def external_stages(build: dict):
             yield stage
 
 
+def _apt_offers(build: dict):
+    """Offer literal RUN installs at the build context. A build stage proves no host requirement."""
+    for stage in build["stages"]:
+        for item in stage.get("commands", ()):
+            if item["kind"] != "RUN" or not item.get("cmd"):
+                continue
+            args = item["cmd"]
+            if item.get("shell"):
+                if len(args) != 1:
+                    continue
+                commands = (words for group in shell.direct_commands(args[0]) for _, words in group)
+            else:
+                commands = [args]
+            site = f"{build['dockerfile']}#L{item['line']}"
+            for words in commands:
+                if packages := system_packages.requested(words):
+                    yield system_packages.option(build["context"], ["apt-get", "install", *packages],
+                                                 site, source="Dockerfile")
+
+
 def read(context: FactContext, commands: list[NativeCommand], results: list[CommandResult]) -> FactResult | None:
     facts, starts, gaps, built, tests = [], [], [], set(), []
     stated = getattr(context, "stated", None) or {}
@@ -155,7 +178,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
             for build in answer["builds"]:
                 names = dict(build.get("dotenv") or {})  # the variables of tracked .env files it reads, by file
                 build = compose._named(build, names)
-                dockerfile = _under(folder, build["dockerfile"])
+                dockerfile = _under(folder, build.get("dockerfile") or "Dockerfile")
                 ctx = _under(folder, build["context"])
                 service = build["service"]
                 if not primary and (rel, service) not in services:
@@ -189,7 +212,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                                              **({"dotenv": names} if names else {})}})
             for error in answer.get("errors") or ():
                 error = compose._named(error, {})
-                dockerfile = _under(folder, error["dockerfile"])
+                dockerfile = _under(folder, error.get("dockerfile") or "Dockerfile")
                 if not primary and (rel, error["service"]) not in services:
                     continue
                 built.add(dockerfile)
@@ -213,17 +236,21 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                              "detail": f"{NAME}: `{line}` {said}: what it builds is not written, and Daodan does not "
                                        "read it"})
                 if answer and not command.get("folder"):  # the Dockerfile Buildx found: no build of Daodan's own
-                    built.add(_under(command["cwd"], answer["dockerfile"]))
+                    built.add(_under(command["cwd"], answer.get("dockerfile") or "Dockerfile"))
                 continue
             if answer is None:
                 gaps.append({"kind": "model_failed", "path": step,
                              "detail": f"{NAME}: `{line}`: {quoted(result['stderr'])[-400:]}"})
                 continue
-            dockerfile, ctx = _under(command["cwd"], answer["dockerfile"]), _under(command["cwd"], answer["context"])
+            dockerfile = _under(command["cwd"], answer.get("dockerfile") or "Dockerfile")
+            ctx = _under(command["cwd"], answer["context"])
+            target = answer.get("target") or ""
             built.add(dockerfile)
-            if not any(fact["dockerfile"] == dockerfile and fact["context"] == ctx for fact in facts):
+            if not any(fact["dockerfile"] == dockerfile and fact["context"] == ctx
+                       and (fact.get("target") or "") == target for fact in facts):
                 facts.append({"dockerfile": dockerfile, "context": ctx, "args": answer["args"],
                               "stages": answer["stages"], "declared_in": step,
+                              **({"target": target} if target else {}),
                               **_ignored(answer, "" if command["cwd"] == "." else command["cwd"])})
             # the image the step builds is a start, as a Compose service's build is: the CI states its context
             if not answer.get("target") and not any(start["image"].get("dockerfile") == dockerfile
@@ -279,7 +306,9 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                              "detail": f"BuildKit left the base image unresolved{said}",
                              "remedy": "Supply the missing build arguments in the build configuration; a platform "
                                        "argument (TARGETARCH and the like) takes its value from the machine that builds."})
+    offers, prepares = system_packages.installations([step for build in facts for step in _apt_offers(build) if step], [])
     out_facts = {**({"packages": list(packages.values())} if packages else {}),
+                 **({"ci_steps": offers, "prepares": prepares} if prepares else {}),
                  **({"docker_builds": facts} if facts else {}), **({"starts": starts} if starts else {}),
                  **({"tests": tests} if tests else {}),
                  **({"command_files": [{"path": path, "nodes": nodes, "partial": False}

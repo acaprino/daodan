@@ -3,7 +3,7 @@
  "root": "vaultwarden",
  "scope": "sistema",
  "commit": "2b31cea14776d398dffe37056c27d22393a31eb9",
- "made": "2026-12-02",
+ "made": "2026-12-23",
  "nodes": [
   {
    "name": "Vaultwarden",
@@ -79,7 +79,7 @@
    "members": [
     "src/api/identity.rs"
    ],
-   "what": "/identity routes: the token endpoint with password, refresh_token, client_credentials (API key), webauthn and SSO authorization_code grants, prelogin, account registration and the OpenID Connect redirects.",
+   "what": "/identity routes: the token endpoint with password, refresh_token, client_credentials (API key), webauthn, send_access and SSO authorization_code grants, prelogin, account registration and the OpenID Connect redirects.",
    "proof": [
     {
      "at": "src/api/identity.rs:66",
@@ -271,7 +271,7 @@
    "members": [
     "src/api/core/sends.rs"
    ],
-   "what": "/api/sends routes that create text or file Sends and let anyone with the link access them, with expiry, access count and optional password.",
+   "what": "/api/sends routes that create, change and delete text or file Sends, and let anyone who got a Send access token from the link open them, with expiry, access count and optional password.",
    "proof": [
     {
      "at": "src/api/core/sends.rs:220",
@@ -1065,9 +1065,11 @@
    "type": "filesystem",
    "inside": "Vaultwarden",
    "members": [
-    "store:files/data_folder"
+    "store:files/data_folder",
+    "store:files/tmp",
+    "store:files/templates"
    ],
-   "what": "DATA_FOLDER (default data, may be an s3:// URI) that holds the SQLite file, config.json, the RSA key and, by default, the attachments, sends, icon cache and tmp folders.",
+   "what": "DATA_FOLDER (default data, may be an s3:// URI) that holds the SQLite file, config.json, the RSA key and, by default, the attachments, sends, icon cache, tmp and templates folders; the server refuses to start when it is missing.",
    "proof": [
     {
      "at": "src/config.rs:559",
@@ -1270,8 +1272,8 @@
    "what": "Anyone with a Send link, signed in or not, who opens its text or downloads its file.",
    "proof": [
     {
-     "at": "src/api/core/sends.rs:394",
-     "has": "/sends/access"
+     "at": "src/api/identity.rs:115",
+     "has": "\"send_access\" =>"
     }
    ]
   },
@@ -1326,8 +1328,8 @@
    "what": "MySQL or MariaDB server holding the schema instead of SQLite.",
    "proof": [
     {
-     "at": "src/db/schema.rs:190",
-     "has": "users (uuid)"
+     "at": "src/db/mod.rs:209",
+     "has": "mysql_migrations::run_migrations(&db_url)"
     }
    ]
   },
@@ -1342,8 +1344,8 @@
    "what": "PostgreSQL server holding the schema instead of SQLite.",
    "proof": [
     {
-     "at": "src/db/schema.rs:190",
-     "has": "users (uuid)"
+     "at": "src/db/mod.rs:213",
+     "has": "postgresql_migrations::run_migrations(&db_url)"
     }
    ]
   },
@@ -1448,7 +1450,7 @@
   },
   {
    "name": "Bitwarden push relay",
-   "type": "autenticazione",
+   "type": "servizio o API",
    "position": "external",
    "registry": "bitwarden",
    "family": "provider",
@@ -1464,7 +1466,7 @@
   },
   {
    "name": "Bitwarden identity service",
-   "type": "autenticazione",
+   "type": "servizio o API",
    "position": "external",
    "registry": "bitwarden",
    "family": "provider",
@@ -1484,13 +1486,33 @@
    "position": "external",
    "registry": "github",
    "family": "provider",
-   "role": "latest release and commit lookup",
-   "mode": "HTTPS GET from the admin diagnostics page",
-   "what": "GitHub repositories of Vaultwarden and of the Web Vault builds, read for the latest versions.",
+   "role": "latest release and commit lookup, and code scanning results",
+   "mode": "HTTPS GET from the admin diagnostics page; SARIF upload from the Trivy workflow",
+   "what": "GitHub repositories of Vaultwarden and of the Web Vault builds, read for the latest versions; it also keeps the findings of the vulnerability scan.",
    "proof": [
     {
      "at": "src/api/admin.rs:712",
      "has": "api.github.com"
+    },
+    {
+     "at": ".github/workflows/trivy.yml:53",
+     "has": "upload-sarif@"
+    }
+   ]
+  },
+  {
+   "name": "Cloudflare",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "cloudflare",
+   "family": "provider",
+   "role": "reference clock of the diagnostics page",
+   "mode": "HTTPS GET of cloudflare.com/cdn-cgi/trace when the server has internet access",
+   "what": "Public trace page whose timestamp the admin diagnostics compare with the server and browser clocks.",
+   "proof": [
+    {
+     "at": "src/api/admin.rs:747",
+     "has": "https://cloudflare.com/cdn-cgi/trace"
     }
    ]
   },
@@ -1539,6 +1561,81 @@
      "has": "tools/sdk-live-tests/run.sh"
     }
    ]
+  },
+  {
+   "name": "Docker Hub",
+   "type": "altro",
+   "position": "external",
+   "registry": "docker-hub",
+   "family": "provider",
+   "role": "registry of the container images",
+   "mode": "image and manifest push from the release workflow when DOCKERHUB_REPO is set; source of the base and Web Vault images",
+   "what": "Registry that receives the Debian and Alpine release images and supplies the images the build starts from.",
+   "proof": [
+    {
+     "at": ".github/workflows/release.yml:367",
+     "has": "vars.DOCKERHUB_REPO != ''"
+    },
+    {
+     "at": "docker/Dockerfile.debian:30",
+     "has": "docker.io/vaultwarden/web-vault"
+    }
+   ]
+  },
+  {
+   "name": "GitHub Container Registry",
+   "type": "altro",
+   "position": "external",
+   "family": "provider",
+   "role": "registry of the container images and of the build cache",
+   "mode": "image, manifest and build cache push from the release workflow when GHCR_REPO is set; source of the Rust musl images that build the Alpine variant",
+   "what": "Second registry of the release images; it also keeps the buildx cache, emptied weekly by a workflow.",
+   "proof": [
+    {
+     "at": ".github/workflows/release.yml:126",
+     "has": "registry: ghcr.io"
+    },
+    {
+     "at": ".github/workflows/release.yml:163",
+     "has": "-buildcache:"
+    },
+    {
+     "at": "docker/Dockerfile.alpine:35",
+     "has": "ghcr.io/blackdex/rust-musl"
+    }
+   ]
+  },
+  {
+   "name": "Quay",
+   "type": "altro",
+   "position": "external",
+   "registry": "quay",
+   "family": "provider",
+   "role": "registry of the container images",
+   "mode": "image and manifest push from the release workflow when QUAY_REPO is set",
+   "what": "Third registry of the release images; the test stack also pulls the Keycloak image from it.",
+   "proof": [
+    {
+     "at": ".github/workflows/release.yml:142",
+     "has": "registry: quay.io"
+    }
+   ]
+  },
+  {
+   "name": "npm registry",
+   "type": "altro",
+   "position": "external",
+   "registry": "npm",
+   "family": "provider",
+   "role": "source of the Bitwarden SDK package used by the live tests",
+   "mode": "HTTPS GET of the package metadata and npm pack in the SDK live tests workflow",
+   "what": "Registry that gives the version, the source commit and the build of @bitwarden/sdk-internal.",
+   "proof": [
+    {
+     "at": ".github/workflows/sdk-live-tests.yml:76",
+     "has": "registry.npmjs.org"
+    }
+   ]
   }
  ],
  "flows": [
@@ -1558,7 +1655,9 @@
     "Devices",
     "Token and key handling",
     "Mail sender",
-    "Push relay client"
+    "Push relay client",
+    "Event log API",
+    "Event records"
    ],
    "arrows": [
     {
@@ -1640,6 +1739,22 @@
      "kind": "trasferisce",
      "cite": "src/api/identity.rs:700",
      "has": "async fn authenticated_response("
+    },
+    {
+     "from": "Identity endpoint",
+     "to": "Event log API",
+     "data": "successful or failed sign-in event",
+     "kind": "chiama",
+     "cite": "src/api/identity.rs:135",
+     "has": "log_user_event("
+    },
+    {
+     "from": "Event log API",
+     "to": "Event records",
+     "data": "event of the user, and one for each of their organizations, when events are on",
+     "kind": "scrive",
+     "cite": "src/api/core/events.rs:331",
+     "has": "Event::save_user_event"
     }
    ],
    "entries": [
@@ -1819,6 +1934,22 @@
      "has": "/connect/oidc-signin"
     },
     {
+     "from": "SSO records",
+     "to": "Identity endpoint",
+     "data": "pending sign-in state, checked against the binding cookie",
+     "kind": "legge",
+     "cite": "src/api/identity.rs:1438",
+     "has": "SsoAuth::find(&state, conn)"
+    },
+    {
+     "from": "Identity endpoint",
+     "to": "SSO records",
+     "data": "authorization code or error of the provider",
+     "kind": "scrive",
+     "cite": "src/api/identity.rs:1456",
+     "has": "sso_auth.save(conn)"
+    },
+    {
      "from": "Identity endpoint",
      "to": "Single sign-on",
      "data": "code to exchange",
@@ -1894,7 +2025,8 @@
     "Two-factor records",
     "Mail sender",
     "YubiCloud",
-    "Duo Security"
+    "Duo Security",
+    "Users"
    ],
    "arrows": [
     {
@@ -1976,13 +2108,53 @@
      "kind": "scrive",
      "cite": "src/api/core/two_factor/duo.rs:125",
      "has": "twofactor.save(&conn)"
+    },
+    {
+     "from": "Bitwarden clients",
+     "to": "Two-step login",
+     "data": "request for a WebAuthn key challenge",
+     "kind": "chiama",
+     "cite": "src/api/core/two_factor/webauthn.rs:151",
+     "has": "/two-factor/get-webauthn-challenge"
+    },
+    {
+     "from": "Two-step login",
+     "to": "Two-factor records",
+     "data": "challenge of the pending key registration",
+     "kind": "scrive",
+     "cite": "src/api/core/two_factor/webauthn.rs:177",
+     "has": "TwoFactor::new(user.uuid.clone(), type_"
+    },
+    {
+     "from": "Bitwarden clients",
+     "to": "Two-step login",
+     "data": "answer of the WebAuthn key and its name",
+     "kind": "chiama",
+     "cite": "src/api/core/two_factor/webauthn.rs:278",
+     "has": "/two-factor/webauthn"
+    },
+    {
+     "from": "Two-step login",
+     "to": "Two-factor records",
+     "data": "registered WebAuthn keys",
+     "kind": "scrive",
+     "cite": "src/api/core/two_factor/webauthn.rs:311",
+     "has": "TwoFactorType::Webauthn"
+    },
+    {
+     "from": "Two-step login",
+     "to": "Users",
+     "data": "recovery code, created with the first second factor",
+     "kind": "scrive",
+     "cite": "src/api/core/two_factor/mod.rs:121",
+     "has": "user.save(conn)"
     }
    ],
    "entries": [
     {
      "node": "Two-step login",
      "kind": "rotta",
-     "what": "POST /api/two-factor/authenticator, /send-email, /yubikey or /duo"
+     "what": "POST /api/two-factor/authenticator, /send-email, /yubikey, /duo or /webauthn"
     }
    ],
    "effects": [
@@ -1990,6 +2162,11 @@
      "node": "Two-factor records",
      "kind": "state change",
      "what": "a second factor enabled for the user"
+    },
+    {
+     "node": "Users",
+     "kind": "state change",
+     "what": "recovery code of the account"
     }
    ]
   },
@@ -2057,6 +2234,14 @@
      "kind": "legge",
      "cite": "src/api/core/ciphers.rs:166",
      "has": "OrgPolicy::find_confirmed_by_user"
+    },
+    {
+     "from": "Vault items API",
+     "to": "Bitwarden clients",
+     "data": "profile, folders, collections, policies, items and Sends in one answer",
+     "kind": "trasferisce",
+     "cite": "src/api/core/ciphers.rs:214",
+     "has": "Ok(Json(json!({"
     }
    ],
    "entries": [
@@ -2563,7 +2748,7 @@
    ]
   },
   {
-   "name": "Emergency access request",
+   "name": "Emergency access invitation and recovery",
    "area": "dati dell'utente",
    "types": [
     "funzionale"
@@ -2621,6 +2806,38 @@
     {
      "from": "Bitwarden clients",
      "to": "Emergency access API",
+     "data": "invitation accepted by the contact",
+     "kind": "chiama",
+     "cite": "src/api/core/emergency_access.rs:340",
+     "has": "/accept"
+    },
+    {
+     "from": "Emergency access API",
+     "to": "Emergency access records",
+     "data": "contact linked to the invitation",
+     "kind": "scrive",
+     "cite": "src/api/core/emergency_access.rs:383",
+     "has": "accept_invite("
+    },
+    {
+     "from": "Bitwarden clients",
+     "to": "Emergency access API",
+     "data": "confirmation by the grantor, with the key encrypted for the contact",
+     "kind": "chiama",
+     "cite": "src/api/core/emergency_access.rs:401",
+     "has": "/confirm"
+    },
+    {
+     "from": "Emergency access API",
+     "to": "Emergency access records",
+     "data": "confirmed contact and encrypted key",
+     "kind": "scrive",
+     "cite": "src/api/core/emergency_access.rs:439",
+     "has": "emergency_access.save(&conn)"
+    },
+    {
+     "from": "Bitwarden clients",
+     "to": "Emergency access API",
      "data": "access request by the grantee",
      "kind": "chiama",
      "cite": "src/api/core/emergency_access.rs:454",
@@ -2641,6 +2858,38 @@
      "kind": "chiama",
      "cite": "src/api/core/emergency_access.rs:494",
      "has": "mail::send_emergency_access_recovery_initiated("
+    },
+    {
+     "from": "Bitwarden clients",
+     "to": "Emergency access API",
+     "data": "approval by the grantor",
+     "kind": "chiama",
+     "cite": "src/api/core/emergency_access.rs:505",
+     "has": "/approve"
+    },
+    {
+     "from": "Emergency access API",
+     "to": "Emergency access records",
+     "data": "request approved",
+     "kind": "scrive",
+     "cite": "src/api/core/emergency_access.rs:535",
+     "has": "emergency_access.save(&conn)"
+    },
+    {
+     "from": "Bitwarden clients",
+     "to": "Emergency access API",
+     "data": "refusal by the grantor",
+     "kind": "chiama",
+     "cite": "src/api/core/emergency_access.rs:546",
+     "has": "/reject"
+    },
+    {
+     "from": "Emergency access API",
+     "to": "Emergency access records",
+     "data": "request refused, back to confirmed",
+     "kind": "scrive",
+     "cite": "src/api/core/emergency_access.rs:568",
+     "has": "emergency_access.save(&conn)"
     },
     {
      "from": "Vault items",
@@ -2773,7 +3022,9 @@
     "Send files",
     "Notifications hub",
     "Send recipient",
-    "Event log API"
+    "Event log API",
+    "Identity endpoint",
+    "Token and key handling"
    ],
    "arrows": [
     {
@@ -2818,11 +3069,59 @@
     },
     {
      "from": "Send recipient",
+     "to": "Identity endpoint",
+     "data": "Send id from the link and optional password hash (send_access grant)",
+     "kind": "chiama",
+     "cite": "src/api/identity.rs:115",
+     "has": "\"send_access\" =>"
+    },
+    {
+     "from": "Send records",
+     "to": "Token and key handling",
+     "data": "Send, its expiry, access count and password",
+     "kind": "legge",
+     "cite": "src/auth/send.rs:82",
+     "has": "Send::find_by_uuid(&send_id, conn)"
+    },
+    {
+     "from": "Identity endpoint",
+     "to": "Token and key handling",
+     "data": "request for a short-lived access token of the Send",
+     "kind": "chiama",
+     "cite": "src/api/identity.rs:120",
+     "has": "generate_tokens("
+    },
+    {
+     "from": "Send recipient",
      "to": "Send API",
-     "data": "access id and optional password",
+     "data": "access token of a text Send (POST /api/sends/access)",
      "kind": "chiama",
      "cite": "src/api/core/sends.rs:394",
      "has": "/sends/access"
+    },
+    {
+     "from": "Send API",
+     "to": "Send records",
+     "data": "access count increased",
+     "kind": "scrive",
+     "cite": "src/api/core/sends.rs:404",
+     "has": "send.register_access(&conn)"
+    },
+    {
+     "from": "Send API",
+     "to": "Send recipient",
+     "data": "encrypted text and options of the Send",
+     "kind": "trasferisce",
+     "cite": "src/api/core/sends.rs:422",
+     "has": "send.to_json_access(&conn)"
+    },
+    {
+     "from": "Send recipient",
+     "to": "Send API",
+     "data": "access token and file id of a file Send, for its download URL",
+     "kind": "chiama",
+     "cite": "src/api/core/sends.rs:425",
+     "has": "/sends/access/file/<file_id>"
     },
     {
      "from": "Send API",
@@ -2847,6 +3146,14 @@
      "kind": "chiama",
      "cite": "src/api/core/sends.rs:498",
      "has": "/sends/<send_id>/<file_id>"
+    },
+    {
+     "from": "Send files",
+     "to": "Send API",
+     "data": "encrypted file bytes",
+     "kind": "legge",
+     "cite": "src/api/core/sends.rs:503",
+     "has": "CONFIG.sends_folder()"
     }
    ],
    "entries": [
@@ -3202,8 +3509,8 @@
      "to": "Mail sender",
      "data": "test email",
      "kind": "chiama",
-     "cite": "src/api/admin.rs:344",
-     "has": "test_smtp"
+     "cite": "src/api/admin.rs:348",
+     "has": "mail::send_test(&data.email)"
     },
     {
      "from": "Mail sender",
@@ -3241,7 +3548,8 @@
     "Admin API",
     "Command line",
     "Database",
-    "SQLite"
+    "SQLite",
+    "Vaultwarden server"
    ],
    "arrows": [
     {
@@ -3277,6 +3585,14 @@
      "has": "db::backup_sqlite()"
     },
     {
+     "from": "Vaultwarden server",
+     "to": "Database",
+     "data": "the same backup when the process receives SIGUSR1",
+     "kind": "chiama",
+     "cite": "src/main.rs:615",
+     "has": "db::backup_sqlite()"
+    },
+    {
      "from": "Database",
      "to": "SQLite",
      "data": "copy of the database next to it",
@@ -3295,6 +3611,11 @@
      "node": "Command line",
      "kind": "comando",
      "what": "vaultwarden backup"
+    },
+    {
+     "node": "Vaultwarden server",
+     "kind": "evento del sistema operativo",
+     "what": "SIGUSR1 sent to the process"
     }
    ],
    "effects": [
@@ -3318,7 +3639,8 @@
     "Admin API",
     "GitHub API",
     "Settings and server info API",
-    "Notifications hub"
+    "Notifications hub",
+    "Cloudflare"
    ],
    "arrows": [
     {
@@ -3352,6 +3674,14 @@
      "kind": "chiama",
      "cite": "src/api/admin.rs:712",
      "has": "api.github.com"
+    },
+    {
+     "from": "Admin API",
+     "to": "Cloudflare",
+     "data": "current time, compared with the clocks of the server and of the browser",
+     "kind": "chiama",
+     "cite": "src/api/admin.rs:747",
+     "has": "https://cloudflare.com/cdn-cgi/trace"
     },
     {
      "from": "Admin diagnostics screen",
@@ -3411,8 +3741,8 @@
      "to": "Settings and server info API",
      "data": "HIBP_API_KEY",
      "kind": "legge",
-     "cite": "src/api/core/mod.rs:160",
-     "has": "api_key"
+     "cite": "src/api/core/mod.rs:155",
+     "has": "CONFIG.hibp_api_key()"
     },
     {
      "from": "Settings and server info API",
@@ -3421,6 +3751,14 @@
      "kind": "chiama",
      "cite": "src/api/core/mod.rs:157",
      "has": "haveibeenpwned.com"
+    },
+    {
+     "from": "Settings and server info API",
+     "to": "Bitwarden clients",
+     "data": "list of breaches of the address",
+     "kind": "trasferisce",
+     "cite": "src/api/core/mod.rs:168",
+     "has": "Ok(Json(value))"
     }
    ],
    "entries": [
@@ -3454,7 +3792,11 @@
     "RSA key file",
     "Web Vault folder",
     "Database",
-    "Job scheduler"
+    "Job scheduler",
+    "Data folder",
+    "SQLite",
+    "MySQL or MariaDB",
+    "Postgres"
    ],
    "arrows": [
     {
@@ -3472,6 +3814,14 @@
      "kind": "legge",
      "cite": "src/config.rs:276",
      "has": "operator.read(&CONFIG_FILENAME)"
+    },
+    {
+     "from": "Data folder",
+     "to": "Vaultwarden server",
+     "data": "presence of the data folder, or access to its S3 bucket",
+     "kind": "legge",
+     "cite": "src/main.rs:463",
+     "has": "if !path.exists()"
     },
     {
      "from": "Vaultwarden server",
@@ -3507,11 +3857,43 @@
     },
     {
      "from": "Vaultwarden server",
+     "to": "Data folder",
+     "data": "tmp folder for uploads",
+     "kind": "scrive",
+     "cite": "src/main.rs:88",
+     "has": "create_dir(&CONFIG.tmp_folder()"
+    },
+    {
+     "from": "Vaultwarden server",
      "to": "Database",
      "data": "connection pool and pending migrations",
      "kind": "usa",
      "cite": "src/main.rs:90",
      "has": "create_db_pool()"
+    },
+    {
+     "from": "Database",
+     "to": "SQLite",
+     "data": "pending migrations, when DATABASE_URL is a file path",
+     "kind": "scrive",
+     "cite": "src/db/mod.rs:217",
+     "has": "sqlite_migrations::run_migrations(&db_url)"
+    },
+    {
+     "from": "Database",
+     "to": "MySQL or MariaDB",
+     "data": "pending migrations, when DATABASE_URL starts with mysql:",
+     "kind": "scrive",
+     "cite": "src/db/mod.rs:209",
+     "has": "mysql_migrations::run_migrations(&db_url)"
+    },
+    {
+     "from": "Database",
+     "to": "Postgres",
+     "data": "pending migrations, when DATABASE_URL starts with postgresql: or postgres:",
+     "kind": "scrive",
+     "cite": "src/db/mod.rs:213",
+     "has": "postgresql_migrations::run_migrations(&db_url)"
     },
     {
      "from": "Vaultwarden server",
@@ -3885,9 +4267,18 @@
     "SDK live test runner",
     "Vaultwarden server",
     "Test seeder",
-    "Users"
+    "Users",
+    "npm registry"
    ],
    "arrows": [
+    {
+     "from": "Github Actions",
+     "to": "npm registry",
+     "data": "version and source commit of the SDK package to test",
+     "kind": "chiama",
+     "cite": ".github/workflows/sdk-live-tests.yml:76",
+     "has": "registry.npmjs.org"
+    },
     {
      "from": "Github Actions",
      "to": "SDK live test runner",
@@ -3913,6 +4304,14 @@
      "has": "BW_LIVE_SEEDER_URL"
     },
     {
+     "from": "SDK live test runner",
+     "to": "Test seeder",
+     "data": "user test vector of the SDK, when its tests do not seed by themselves",
+     "kind": "chiama",
+     "cite": "tools/sdk-live-tests/seed_vector.py:38",
+     "has": "/seed"
+    },
+    {
      "from": "Test seeder",
      "to": "Users",
      "data": "seeded test accounts",
@@ -3933,6 +4332,3068 @@
      "node": "Github Actions",
      "kind": "shown value",
      "what": "live test results and uploaded logs"
+    }
+   ]
+  },
+  {
+   "name": "Second factor check at sign-in",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Bitwarden clients",
+    "Identity endpoint",
+    "Two-factor records",
+    "Two-step login",
+    "Duo Security",
+    "YubiCloud"
+   ],
+   "arrows": [
+    {
+     "from": "Bitwarden clients",
+     "to": "Identity endpoint",
+     "data": "sign-in grant, with the second factor code when the user has it",
+     "kind": "chiama",
+     "cite": "src/api/identity.rs:60",
+     "has": "/connect/token"
+    },
+    {
+     "from": "Two-factor records",
+     "to": "Identity endpoint",
+     "data": "second factors of the user",
+     "kind": "legge",
+     "cite": "src/api/identity.rs:973",
+     "has": "TwoFactor::find_by_user"
+    },
+    {
+     "from": "Identity endpoint",
+     "to": "Two-factor records",
+     "data": "sign-in waiting for its second factor",
+     "kind": "scrive",
+     "cite": "src/api/identity.rs:981",
+     "has": "TwoFactorIncomplete::mark_incomplete"
+    },
+    {
+     "from": "Identity endpoint",
+     "to": "Two-step login",
+     "data": "request for the Duo prompt address, when Duo is a factor of the user",
+     "kind": "chiama",
+     "cite": "src/api/identity.rs:1126",
+     "has": "duo_oidc::get_duo_auth_url("
+    },
+    {
+     "from": "Two-step login",
+     "to": "Duo Security",
+     "data": "health check before the prompt",
+     "kind": "chiama",
+     "cite": "src/api/core/two_factor/duo_oidc.rs:161",
+     "has": "make_http_request(reqwest::Method::POST, &health_check_url)"
+    },
+    {
+     "from": "Two-step login",
+     "to": "Two-factor records",
+     "data": "state and nonce of the Duo prompt",
+     "kind": "scrive",
+     "cite": "src/api/core/two_factor/duo_oidc.rs:404",
+     "has": "TwoFactorDuoContext::save("
+    },
+    {
+     "from": "Identity endpoint",
+     "to": "Bitwarden clients",
+     "data": "second factors to choose from",
+     "kind": "trasferisce",
+     "cite": "src/api/identity.rs:1004",
+     "has": "json_err_twofactor("
+    },
+    {
+     "from": "Identity endpoint",
+     "to": "Two-step login",
+     "data": "YubiKey one-time password to check",
+     "kind": "chiama",
+     "cite": "src/api/identity.rs:1016",
+     "has": "yubikey::validate_yubikey_login("
+    },
+    {
+     "from": "Two-step login",
+     "to": "YubiCloud",
+     "data": "one-time password to validate",
+     "kind": "chiama",
+     "cite": "src/api/core/two_factor/yubikey.rs:49",
+     "has": "self.client.get(url)"
+    },
+    {
+     "from": "Identity endpoint",
+     "to": "Two-step login",
+     "data": "code returned by the Duo prompt",
+     "kind": "chiama",
+     "cite": "src/api/identity.rs:1018",
+     "has": "duo_oidc::validate_duo_login("
+    },
+    {
+     "from": "Two-step login",
+     "to": "Duo Security",
+     "data": "code to exchange for the result",
+     "kind": "chiama",
+     "cite": "src/api/core/two_factor/duo_oidc.rs:262",
+     "has": "make_http_request(reqwest::Method::POST, &token_url)"
+    },
+    {
+     "from": "Identity endpoint",
+     "to": "Two-factor records",
+     "data": "second factors removed when the recovery code is used",
+     "kind": "scrive",
+     "cite": "src/api/identity.rs:1066",
+     "has": "TwoFactor::delete_all_by_user"
+    },
+    {
+     "from": "Identity endpoint",
+     "to": "Two-factor records",
+     "data": "sign-in complete",
+     "kind": "scrive",
+     "cite": "src/api/identity.rs:1096",
+     "has": "TwoFactorIncomplete::mark_complete"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Identity endpoint",
+     "kind": "rotta",
+     "what": "POST /identity/connect/token for a user with a second factor"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Bitwarden clients",
+     "kind": "shown value",
+     "what": "list of the second factors to use, then the signed-in session"
+    },
+    {
+     "node": "Two-factor records",
+     "kind": "state change",
+     "what": "sign-in marked as complete"
+    }
+   ]
+  },
+  {
+   "name": "Session refresh",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale",
+    "tecnico"
+   ],
+   "nodes": [
+    "Bitwarden clients",
+    "Identity endpoint",
+    "Token and key handling",
+    "Devices",
+    "Users",
+    "Single sign-on",
+    "OpenID Connect provider"
+   ],
+   "arrows": [
+    {
+     "from": "Bitwarden clients",
+     "to": "Identity endpoint",
+     "data": "refresh token of the device",
+     "kind": "chiama",
+     "cite": "src/api/identity.rs:67",
+     "has": "\"refresh_token\" =>"
+    },
+    {
+     "from": "Identity endpoint",
+     "to": "Token and key handling",
+     "data": "refresh token to check and renew",
+     "kind": "chiama",
+     "cite": "src/api/identity.rs:171",
+     "has": "auth::refresh_tokens("
+    },
+    {
+     "from": "Devices",
+     "to": "Token and key handling",
+     "data": "device that owns the refresh token",
+     "kind": "legge",
+     "cite": "src/auth.rs:1563",
+     "has": "Device::find_by_refresh_token("
+    },
+    {
+     "from": "Token and key handling",
+     "to": "Devices",
+     "data": "date of the last use",
+     "kind": "scrive",
+     "cite": "src/auth.rs:1568",
+     "has": "device.save(true, conn)"
+    },
+    {
+     "from": "Users",
+     "to": "Token and key handling",
+     "data": "user of the device",
+     "kind": "legge",
+     "cite": "src/auth.rs:1570",
+     "has": "User::find_by_uuid(&device.user_uuid"
+    },
+    {
+     "from": "Token and key handling",
+     "to": "Single sign-on",
+     "data": "session of a single sign-on user to renew at the provider",
+     "kind": "chiama",
+     "cite": "src/auth.rs:1579",
+     "has": "sso::exchange_refresh_token("
+    },
+    {
+     "from": "Single sign-on",
+     "to": "OpenID Connect provider",
+     "data": "provider refresh token to exchange",
+     "kind": "chiama",
+     "cite": "src/sso_client.rs:332",
+     "has": "exchange_refresh_token(&rt)"
+    },
+    {
+     "from": "Identity endpoint",
+     "to": "Bitwarden clients",
+     "data": "new tokens and their expiry",
+     "kind": "trasferisce",
+     "cite": "src/api/identity.rs:190",
+     "has": "Ok(Json(result))"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Identity endpoint",
+     "kind": "rotta",
+     "what": "POST /identity/connect/token with grant_type refresh_token"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Bitwarden clients",
+     "kind": "shown value",
+     "what": "new access and refresh tokens"
+    },
+    {
+     "node": "Devices",
+     "kind": "state change",
+     "what": "last use of the device updated"
+    }
+   ]
+  },
+  {
+   "name": "API key sign-in",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Bitwarden clients",
+    "Identity endpoint",
+    "Users",
+    "Devices",
+    "Organization records",
+    "Token and key handling"
+   ],
+   "arrows": [
+    {
+     "from": "Bitwarden clients",
+     "to": "Identity endpoint",
+     "data": "client id and secret of a user or organization API key",
+     "kind": "chiama",
+     "cite": "src/api/identity.rs:84",
+     "has": "\"client_credentials\" =>"
+    },
+    {
+     "from": "Users",
+     "to": "Identity endpoint",
+     "data": "user named by the client id, checked against the API key",
+     "kind": "legge",
+     "cite": "src/api/identity.rs:820",
+     "has": "User::find_by_uuid(&client_user_id"
+    },
+    {
+     "from": "Identity endpoint",
+     "to": "Devices",
+     "data": "device of the user API key",
+     "kind": "scrive",
+     "cite": "src/api/identity.rs:868",
+     "has": "device.save(true, conn)"
+    },
+    {
+     "from": "Organization records",
+     "to": "Identity endpoint",
+     "data": "API key of the organization",
+     "kind": "legge",
+     "cite": "src/api/identity.rs:926",
+     "has": "OrganizationApiKey::find_by_org_uuid("
+    },
+    {
+     "from": "Identity endpoint",
+     "to": "Token and key handling",
+     "data": "claims limited to the organization import",
+     "kind": "chiama",
+     "cite": "src/api/identity.rs:936",
+     "has": "generate_organization_api_key_login_claims("
+    },
+    {
+     "from": "Identity endpoint",
+     "to": "Bitwarden clients",
+     "data": "access token without a refresh token",
+     "kind": "trasferisce",
+     "cite": "src/api/identity.rs:916",
+     "has": "Ok(Json(result))"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Identity endpoint",
+     "kind": "rotta",
+     "what": "POST /identity/connect/token with grant_type client_credentials"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Bitwarden clients",
+     "kind": "shown value",
+     "what": "access token of the user or of the organization"
+    }
+   ]
+  },
+  {
+   "name": "Passkey registration",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Bitwarden clients",
+    "Passkey sign-in API",
+    "Token and key handling",
+    "Passkey credentials"
+   ],
+   "arrows": [
+    {
+     "from": "Bitwarden clients",
+     "to": "Passkey sign-in API",
+     "data": "master password hash or one-time code, to get the creation options",
+     "kind": "chiama",
+     "cite": "src/api/core/webauthn_login.rs:257",
+     "has": "/webauthn/attestation-options"
+    },
+    {
+     "from": "Passkey sign-in API",
+     "to": "Token and key handling",
+     "data": "signed state of the pending registration",
+     "kind": "chiama",
+     "cite": "src/api/core/webauthn_login.rs:139",
+     "has": "auth::encode_jwt("
+    },
+    {
+     "from": "Bitwarden clients",
+     "to": "Passkey sign-in API",
+     "data": "new passkey and its encrypted keys (POST /api/webauthn)",
+     "kind": "chiama",
+     "cite": "src/api/core/webauthn_login.rs:320",
+     "has": "\"/webauthn\""
+    },
+    {
+     "from": "Passkey sign-in API",
+     "to": "Passkey credentials",
+     "data": "passkey",
+     "kind": "scrive",
+     "cite": "src/api/core/webauthn_login.rs:361",
+     "has": "credential.insert(&conn)"
+    },
+    {
+     "from": "Bitwarden clients",
+     "to": "Passkey sign-in API",
+     "data": "keys that let an existing passkey open the vault (PUT /api/webauthn)",
+     "kind": "chiama",
+     "cite": "src/api/core/webauthn_login.rs:377",
+     "has": "#[put(\"/webauthn\""
+    },
+    {
+     "from": "Passkey sign-in API",
+     "to": "Passkey credentials",
+     "data": "encrypted keys of the passkey",
+     "kind": "scrive",
+     "cite": "src/api/core/webauthn_login.rs:394",
+     "has": "credential.set_prf_keys("
+    },
+    {
+     "from": "Bitwarden clients",
+     "to": "Passkey sign-in API",
+     "data": "passkey to remove",
+     "kind": "chiama",
+     "cite": "src/api/core/webauthn_login.rs:397",
+     "has": "/webauthn/<id>/delete"
+    },
+    {
+     "from": "Passkey sign-in API",
+     "to": "Passkey credentials",
+     "data": "passkey deleted",
+     "kind": "scrive",
+     "cite": "src/api/core/webauthn_login.rs:408",
+     "has": "delete_by_uuid_and_user("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Passkey sign-in API",
+     "kind": "rotta",
+     "what": "POST /api/webauthn/attestation-options and POST /api/webauthn"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Passkey credentials",
+     "kind": "state change",
+     "what": "passkey added, updated or removed"
+    }
+   ]
+  },
+  {
+   "name": "Passkey sign-in",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Bitwarden clients",
+    "Identity endpoint",
+    "Passkey sign-in API",
+    "Token and key handling",
+    "Users",
+    "Passkey credentials"
+   ],
+   "arrows": [
+    {
+     "from": "Bitwarden clients",
+     "to": "Identity endpoint",
+     "data": "request for a passkey challenge",
+     "kind": "chiama",
+     "cite": "src/api/identity.rs:1373",
+     "has": "/accounts/webauthn/assertion-options"
+    },
+    {
+     "from": "Identity endpoint",
+     "to": "Passkey sign-in API",
+     "data": "challenge to prepare",
+     "kind": "chiama",
+     "cite": "src/api/identity.rs:1380",
+     "has": "webauthn_login::login_assertion_options()"
+    },
+    {
+     "from": "Passkey sign-in API",
+     "to": "Token and key handling",
+     "data": "signed state of the challenge",
+     "kind": "chiama",
+     "cite": "src/api/core/webauthn_login.rs:139",
+     "has": "auth::encode_jwt("
+    },
+    {
+     "from": "Bitwarden clients",
+     "to": "Identity endpoint",
+     "data": "passkey answer (webauthn grant)",
+     "kind": "chiama",
+     "cite": "src/api/identity.rs:113",
+     "has": "passkey_login(data"
+    },
+    {
+     "from": "Identity endpoint",
+     "to": "Passkey sign-in API",
+     "data": "passkey answer to check",
+     "kind": "chiama",
+     "cite": "src/api/identity.rs:530",
+     "has": "assert_login("
+    },
+    {
+     "from": "Users",
+     "to": "Passkey sign-in API",
+     "data": "user named by the passkey",
+     "kind": "legge",
+     "cite": "src/api/core/webauthn_login.rs:207",
+     "has": "User::find_by_uuid("
+    },
+    {
+     "from": "Passkey credentials",
+     "to": "Passkey sign-in API",
+     "data": "stored passkey",
+     "kind": "legge",
+     "cite": "src/api/core/webauthn_login.rs:211",
+     "has": "find_by_user_and_credential_id("
+    },
+    {
+     "from": "Passkey sign-in API",
+     "to": "Passkey credentials",
+     "data": "use of the challenge and passkey counter",
+     "kind": "scrive",
+     "cite": "src/api/core/webauthn_login.rs:223",
+     "has": "credential.use_challenge("
+    },
+    {
+     "from": "Identity endpoint",
+     "to": "Bitwarden clients",
+     "data": "access token, refresh token and encrypted keys",
+     "kind": "trasferisce",
+     "cite": "src/api/identity.rs:700",
+     "has": "async fn authenticated_response("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Identity endpoint",
+     "kind": "rotta",
+     "what": "GET /identity/accounts/webauthn/assertion-options, then the webauthn grant of POST /identity/connect/token"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Bitwarden clients",
+     "kind": "shown value",
+     "what": "tokens and encrypted keys of the account"
+    },
+    {
+     "node": "Passkey credentials",
+     "kind": "state change",
+     "what": "challenge used, so that it cannot be replayed"
+    }
+   ]
+  },
+  {
+   "name": "Login with another device",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Bitwarden clients",
+    "Accounts API",
+    "Auth requests",
+    "Notifications hub",
+    "Identity endpoint"
+   ],
+   "arrows": [
+    {
+     "from": "Bitwarden clients",
+     "to": "Accounts API",
+     "data": "login request with the public key and access code of the new device",
+     "kind": "chiama",
+     "cite": "src/api/core/accounts.rs:2483",
+     "has": "\"/auth-requests\""
+    },
+    {
+     "from": "Accounts API",
+     "to": "Auth requests",
+     "data": "pending request",
+     "kind": "scrive",
+     "cite": "src/api/core/accounts.rs:2512",
+     "has": "auth_request.save(&conn)"
+    },
+    {
+     "from": "Accounts API",
+     "to": "Notifications hub",
+     "data": "request to show on the signed-in devices",
+     "kind": "chiama",
+     "cite": "src/api/core/accounts.rs:2514",
+     "has": "nt.send_auth_request("
+    },
+    {
+     "from": "Notifications hub",
+     "to": "Bitwarden clients",
+     "data": "WebSocket message with the request",
+     "kind": "trasferisce",
+     "cite": "src/api/notifications.rs:387",
+     "has": "sender.send(Message::binary(data.clone()))"
+    },
+    {
+     "from": "Bitwarden clients",
+     "to": "Notifications hub",
+     "data": "anonymous WebSocket of the new device, waiting for the answer",
+     "kind": "chiama",
+     "cite": "src/api/notifications.rs:225",
+     "has": "/anonymous-hub?<token..>"
+    },
+    {
+     "from": "Bitwarden clients",
+     "to": "Accounts API",
+     "data": "answer of a signed-in device, with the encrypted user key",
+     "kind": "chiama",
+     "cite": "src/api/core/accounts.rs:2547",
+     "has": "/auth-requests/<auth_request_id>"
+    },
+    {
+     "from": "Accounts API",
+     "to": "Auth requests",
+     "data": "approval, encrypted key and responding device",
+     "kind": "scrive",
+     "cite": "src/api/core/accounts.rs:2578",
+     "has": "auth_request.save(&conn)"
+    },
+    {
+     "from": "Accounts API",
+     "to": "Notifications hub",
+     "data": "answer for the waiting device",
+     "kind": "chiama",
+     "cite": "src/api/core/accounts.rs:2580",
+     "has": "ant.send_auth_response("
+    },
+    {
+     "from": "Bitwarden clients",
+     "to": "Accounts API",
+     "data": "answer read with the access code",
+     "kind": "chiama",
+     "cite": "src/api/core/accounts.rs:2607",
+     "has": "/auth-requests/<auth_request_id>/response"
+    },
+    {
+     "from": "Bitwarden clients",
+     "to": "Identity endpoint",
+     "data": "password grant with the request id and the access code",
+     "kind": "chiama",
+     "cite": "src/api/identity.rs:60",
+     "has": "/connect/token"
+    },
+    {
+     "from": "Auth requests",
+     "to": "Identity endpoint",
+     "data": "approved request, checked for age, address and access code",
+     "kind": "legge",
+     "cite": "src/api/identity.rs:425",
+     "has": "AuthRequest::find_by_uuid_and_user("
+    },
+    {
+     "from": "Identity endpoint",
+     "to": "Auth requests",
+     "data": "request marked as used, valid for one login",
+     "kind": "scrive",
+     "cite": "src/api/identity.rs:500",
+     "has": "AuthRequest::set_authentication_date("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Accounts API",
+     "kind": "rotta",
+     "what": "POST /api/auth-requests"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Bitwarden clients",
+     "kind": "shown value",
+     "what": "approval on the requesting device, which then signs in"
+    },
+    {
+     "node": "Auth requests",
+     "kind": "state change",
+     "what": "request approved or refused, then marked as used"
+    }
+   ]
+  },
+  {
+   "name": "Master password change",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Bitwarden clients",
+    "Accounts API",
+    "Event log API",
+    "Users",
+    "Notifications hub"
+   ],
+   "arrows": [
+    {
+     "from": "Bitwarden clients",
+     "to": "Accounts API",
+     "data": "current and new master password hash with the re-encrypted key",
+     "kind": "chiama",
+     "cite": "src/api/core/accounts.rs:989",
+     "has": "/accounts/password"
+    },
+    {
+     "from": "Accounts API",
+     "to": "Event log API",
+     "data": "password changed event",
+     "kind": "chiama",
+     "cite": "src/api/core/accounts.rs:998",
+     "has": "log_user_event(EventType::UserChangedPassword"
+    },
+    {
+     "from": "Accounts API",
+     "to": "Users",
+     "data": "new password hash and key",
+     "kind": "scrive",
+     "cite": "src/api/core/accounts.rs:1039",
+     "has": "user.save(&conn)"
+    },
+    {
+     "from": "Accounts API",
+     "to": "Notifications hub",
+     "data": "logout of every device but the one in use",
+     "kind": "chiama",
+     "cite": "src/api/core/accounts.rs:1044",
+     "has": "nt.send_logout("
+    },
+    {
+     "from": "Notifications hub",
+     "to": "Bitwarden clients",
+     "data": "WebSocket logout message",
+     "kind": "trasferisce",
+     "cite": "src/api/notifications.rs:387",
+     "has": "sender.send(Message::binary(data.clone()))"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Accounts API",
+     "kind": "rotta",
+     "what": "POST /api/accounts/password"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Users",
+     "kind": "state change",
+     "what": "new password hash, key and security stamp"
+    },
+    {
+     "node": "Bitwarden clients",
+     "kind": "external message",
+     "what": "logout message to the other devices"
+    }
+   ]
+  },
+  {
+   "name": "Account key rotation",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Bitwarden clients",
+    "Accounts API",
+    "Folders",
+    "Emergency access records",
+    "Memberships",
+    "Passkey credentials",
+    "Send records",
+    "Vault items API",
+    "Users",
+    "Notifications hub",
+    "Vault items"
+   ],
+   "arrows": [
+    {
+     "from": "Bitwarden clients",
+     "to": "Accounts API",
+     "data": "vault data re-encrypted with the new key, with a new master password",
+     "kind": "chiama",
+     "cite": "src/api/core/accounts.rs:1590",
+     "has": "/accounts/key-management/rotate-user-account-keys"
+    },
+    {
+     "from": "Bitwarden clients",
+     "to": "Accounts API",
+     "data": "vault data re-encrypted with the new key, same master password",
+     "kind": "chiama",
+     "cite": "src/api/core/accounts.rs:1813",
+     "has": "/accounts/key-management/rotate-user-keys"
+    },
+    {
+     "from": "Accounts API",
+     "to": "Folders",
+     "data": "folder names",
+     "kind": "scrive",
+     "cite": "src/api/core/accounts.rs:1723",
+     "has": "saved_folder.save(&conn)"
+    },
+    {
+     "from": "Accounts API",
+     "to": "Emergency access records",
+     "data": "keys of the emergency contacts",
+     "kind": "scrive",
+     "cite": "src/api/core/accounts.rs:1733",
+     "has": "saved_emergency_access.save(&conn)"
+    },
+    {
+     "from": "Accounts API",
+     "to": "Memberships",
+     "data": "account recovery keys of the organizations",
+     "kind": "scrive",
+     "cite": "src/api/core/accounts.rs:1748",
+     "has": "membership.save(&conn)"
+    },
+    {
+     "from": "Accounts API",
+     "to": "Passkey credentials",
+     "data": "keys of the passkeys",
+     "kind": "scrive",
+     "cite": "src/api/core/accounts.rs:1753",
+     "has": "passkey.rotate_keys("
+    },
+    {
+     "from": "Accounts API",
+     "to": "Send records",
+     "data": "keys of the Sends",
+     "kind": "scrive",
+     "cite": "src/api/core/accounts.rs:1761",
+     "has": "send.save(&conn)"
+    },
+    {
+     "from": "Accounts API",
+     "to": "Vault items API",
+     "data": "items to replace",
+     "kind": "chiama",
+     "cite": "src/api/core/accounts.rs:1772",
+     "has": "rotate_cipher_data("
+    },
+    {
+     "from": "Accounts API",
+     "to": "Users",
+     "data": "new account keys",
+     "kind": "scrive",
+     "cite": "src/api/core/accounts.rs:1798",
+     "has": "user.save(&conn)"
+    },
+    {
+     "from": "Accounts API",
+     "to": "Notifications hub",
+     "data": "logout of the other devices",
+     "kind": "chiama",
+     "cite": "src/api/core/accounts.rs:1805",
+     "has": "nt.send_logout_with_reason("
+    },
+    {
+     "from": "Vault items API",
+     "to": "Vault items",
+     "data": "re-encrypted items",
+     "kind": "scrive",
+     "cite": "src/api/core/ciphers.rs:743",
+     "has": "cipher.save(conn)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Accounts API",
+     "kind": "rotta",
+     "what": "POST /api/accounts/key-management/rotate-user-account-keys or /rotate-user-keys"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Users",
+     "kind": "state change",
+     "what": "new user key"
+    },
+    {
+     "node": "Vault items",
+     "kind": "state change",
+     "what": "every item encrypted again with the new key"
+    }
+   ]
+  },
+  {
+   "name": "Account deletion",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Bitwarden clients",
+    "Accounts API",
+    "Mail sender",
+    "Mail server",
+    "Users",
+    "Notifications hub"
+   ],
+   "arrows": [
+    {
+     "from": "Bitwarden clients",
+     "to": "Accounts API",
+     "data": "deletion confirmed with the master password or a one-time code",
+     "kind": "chiama",
+     "cite": "src/api/core/accounts.rs:2151",
+     "has": "\"/accounts\""
+    },
+    {
+     "from": "Bitwarden clients",
+     "to": "Accounts API",
+     "data": "email address of an account whose password is lost",
+     "kind": "chiama",
+     "cite": "src/api/core/accounts.rs:2085",
+     "has": "/accounts/delete-recover"
+    },
+    {
+     "from": "Accounts API",
+     "to": "Mail sender",
+     "data": "deletion link with a signed token",
+     "kind": "chiama",
+     "cite": "src/api/core/accounts.rs:2093",
+     "has": "mail::send_delete_account("
+    },
+    {
+     "from": "Mail sender",
+     "to": "Mail server",
+     "data": "deletion email",
+     "kind": "trasferisce",
+     "cite": "src/mail.rs:702",
+     "has": "smtp_transport().send(email)"
+    },
+    {
+     "from": "Bitwarden clients",
+     "to": "Accounts API",
+     "data": "token of the emailed link",
+     "kind": "chiama",
+     "cite": "src/api/core/accounts.rs:2114",
+     "has": "/accounts/delete-recover-token"
+    },
+    {
+     "from": "Accounts API",
+     "to": "Users",
+     "data": "user deleted with vault, Sends, devices and memberships",
+     "kind": "scrive",
+     "cite": "src/api/core/accounts.rs:2160",
+     "has": "user.delete(&conn)"
+    },
+    {
+     "from": "Accounts API",
+     "to": "Notifications hub",
+     "data": "logout of every device",
+     "kind": "chiama",
+     "cite": "src/api/core/accounts.rs:2162",
+     "has": "nt.send_logout("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Accounts API",
+     "kind": "rotta",
+     "what": "DELETE /api/accounts, or POST /api/accounts/delete-recover and the emailed link"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Users",
+     "kind": "state change",
+     "what": "account and its data deleted"
+    }
+   ]
+  },
+  {
+   "name": "Realtime sync connection",
+   "area": "comunicazioni",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Bitwarden clients",
+    "Notifications hub",
+    "Token and key handling"
+   ],
+   "arrows": [
+    {
+     "from": "Bitwarden clients",
+     "to": "Notifications hub",
+     "data": "WebSocket request with the access token",
+     "kind": "chiama",
+     "cite": "src/api/notifications.rs:131",
+     "has": "/hub?<data..>"
+    },
+    {
+     "from": "Notifications hub",
+     "to": "Token and key handling",
+     "data": "access token to check",
+     "kind": "chiama",
+     "cite": "src/api/notifications.rs:148",
+     "has": "decode_login(&token)"
+    },
+    {
+     "from": "Notifications hub",
+     "to": "Bitwarden clients",
+     "data": "sync messages for the user",
+     "kind": "trasferisce",
+     "cite": "src/api/notifications.rs:387",
+     "has": "sender.send(Message::binary(data.clone()))"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Notifications hub",
+     "kind": "rotta",
+     "what": "GET /notifications/hub, upgraded to a WebSocket"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Bitwarden clients",
+     "kind": "external message",
+     "what": "sync, logout and login request messages while connected"
+    }
+   ]
+  },
+  {
+   "name": "Vault item deletion",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Bitwarden clients",
+    "Vault items API",
+    "Vault items",
+    "Attachment records",
+    "Attachment files",
+    "Notifications hub",
+    "Event log API"
+   ],
+   "arrows": [
+    {
+     "from": "Bitwarden clients",
+     "to": "Vault items API",
+     "data": "item to move to the trash",
+     "kind": "chiama",
+     "cite": "src/api/core/ciphers.rs:2102",
+     "has": "#[put(\"/ciphers/<cipher_id>/delete\")]"
+    },
+    {
+     "from": "Vault items API",
+     "to": "Vault items",
+     "data": "deletion date of the item in the trash",
+     "kind": "scrive",
+     "cite": "src/api/core/ciphers.rs:2487",
+     "has": "cipher.save(conn)"
+    },
+    {
+     "from": "Bitwarden clients",
+     "to": "Vault items API",
+     "data": "item to delete for good",
+     "kind": "chiama",
+     "cite": "src/api/core/ciphers.rs:2123",
+     "has": "#[delete(\"/ciphers/<cipher_id>\")]"
+    },
+    {
+     "from": "Vault items API",
+     "to": "Vault items",
+     "data": "item deleted",
+     "kind": "scrive",
+     "cite": "src/api/core/ciphers.rs:2500",
+     "has": "cipher.delete(conn)"
+    },
+    {
+     "from": "Vault items API",
+     "to": "Attachment records",
+     "data": "records of its attachments deleted",
+     "kind": "scrive",
+     "cite": "src/db/models/cipher.rs:592",
+     "has": "Attachment::delete_all_by_cipher("
+    },
+    {
+     "from": "Vault items API",
+     "to": "Attachment files",
+     "data": "encrypted files deleted",
+     "kind": "scrive",
+     "cite": "src/db/models/attachment.rs:137",
+     "has": "operator.delete(&file_path)"
+    },
+    {
+     "from": "Vault items API",
+     "to": "Notifications hub",
+     "data": "sync message for the affected users",
+     "kind": "chiama",
+     "cite": "src/api/core/ciphers.rs:2502",
+     "has": "nt.send_cipher_update("
+    },
+    {
+     "from": "Vault items API",
+     "to": "Event log API",
+     "data": "deletion event, for organization items",
+     "kind": "chiama",
+     "cite": "src/api/core/ciphers.rs:2523",
+     "has": "log_event(event_type"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Vault items API",
+     "kind": "rotta",
+     "what": "PUT /api/ciphers/<cipher_id>/delete for the trash, DELETE /api/ciphers/<cipher_id> for good"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Vault items",
+     "kind": "state change",
+     "what": "item in the trash or deleted"
+    },
+    {
+     "node": "Attachment files",
+     "kind": "state change",
+     "what": "files of a deleted item removed"
+    }
+   ]
+  },
+  {
+   "name": "Vault import",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Bitwarden clients",
+    "Vault items API",
+    "Folders",
+    "Vault items",
+    "Notifications hub"
+   ],
+   "arrows": [
+    {
+     "from": "Bitwarden clients",
+     "to": "Vault items API",
+     "data": "encrypted items, folders and their links",
+     "kind": "chiama",
+     "cite": "src/api/core/ciphers.rs:923",
+     "has": "/ciphers/import"
+    },
+    {
+     "from": "Vault items API",
+     "to": "Folders",
+     "data": "folders that do not exist yet",
+     "kind": "scrive",
+     "cite": "src/api/core/ciphers.rs:944",
+     "has": "new_folder.save(&conn)"
+    },
+    {
+     "from": "Vault items API",
+     "to": "Vault items",
+     "data": "each imported item",
+     "kind": "scrive",
+     "cite": "src/api/core/ciphers.rs:743",
+     "has": "cipher.save(conn)"
+    },
+    {
+     "from": "Vault items API",
+     "to": "Notifications hub",
+     "data": "full sync message",
+     "kind": "chiama",
+     "cite": "src/api/core/ciphers.rs:973",
+     "has": "nt.send_user_update(UpdateType::SyncVault"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Vault items API",
+     "kind": "rotta",
+     "what": "POST /api/ciphers/import"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Vault items",
+     "kind": "state change",
+     "what": "imported items stored in the personal vault"
+    }
+   ]
+  },
+  {
+   "name": "Organization vault import",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Bitwarden clients",
+    "Organizations API",
+    "Collections",
+    "Vault items API",
+    "Vault items"
+   ],
+   "arrows": [
+    {
+     "from": "Bitwarden clients",
+     "to": "Organizations API",
+     "data": "encrypted items, collections and their links",
+     "kind": "chiama",
+     "cite": "src/api/core/organizations.rs:2071",
+     "has": "/ciphers/import-organization"
+    },
+    {
+     "from": "Organizations API",
+     "to": "Collections",
+     "data": "collections that do not exist yet",
+     "kind": "scrive",
+     "cite": "src/api/core/organizations.rs:2130",
+     "has": "new_collection.save(&conn)"
+    },
+    {
+     "from": "Organizations API",
+     "to": "Vault items API",
+     "data": "each item to store",
+     "kind": "chiama",
+     "cite": "src/api/core/organizations.rs:2148",
+     "has": "update_cipher_from_data("
+    },
+    {
+     "from": "Vault items API",
+     "to": "Vault items",
+     "data": "item of the organization",
+     "kind": "scrive",
+     "cite": "src/api/core/ciphers.rs:743",
+     "has": "cipher.save(conn)"
+    },
+    {
+     "from": "Organizations API",
+     "to": "Vault items",
+     "data": "collections of the item",
+     "kind": "scrive",
+     "cite": "src/api/core/organizations.rs:2161",
+     "has": "CollectionCipher::save("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Organizations API",
+     "kind": "rotta",
+     "what": "POST /api/ciphers/import-organization"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Collections",
+     "kind": "state change",
+     "what": "new collections"
+    },
+    {
+     "node": "Vault items",
+     "kind": "state change",
+     "what": "imported items stored in the organization, all or none"
+    }
+   ]
+  },
+  {
+   "name": "Organization policy change",
+   "area": "amministrazione",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Bitwarden clients",
+    "Organizations API",
+    "Two-step login",
+    "Memberships",
+    "Mail sender",
+    "Policies",
+    "Event log API",
+    "Event records"
+   ],
+   "arrows": [
+    {
+     "from": "Bitwarden clients",
+     "to": "Organizations API",
+     "data": "policy type, state and options",
+     "kind": "chiama",
+     "cite": "src/api/core/organizations.rs:2470",
+     "has": "/policies/<pol_type>"
+    },
+    {
+     "from": "Organizations API",
+     "to": "Two-step login",
+     "data": "members without a second factor to revoke, when that policy is enabled",
+     "kind": "chiama",
+     "cite": "src/api/core/organizations.rs:2573",
+     "has": "two_factor::enforce_2fa_policy_for_org("
+    },
+    {
+     "from": "Two-step login",
+     "to": "Memberships",
+     "data": "membership revoked",
+     "kind": "scrive",
+     "cite": "src/api/core/two_factor/mod.rs:196",
+     "has": "member.save(conn)"
+    },
+    {
+     "from": "Two-step login",
+     "to": "Mail sender",
+     "data": "notice to the revoked member",
+     "kind": "chiama",
+     "cite": "src/api/core/two_factor/mod.rs:192",
+     "has": "mail::send_2fa_removed_from_org("
+    },
+    {
+     "from": "Organizations API",
+     "to": "Mail sender",
+     "data": "notice to a member of other organizations, for the single organization policy",
+     "kind": "chiama",
+     "cite": "src/api/core/organizations.rs:2635",
+     "has": "mail::send_single_org_removed_from_org("
+    },
+    {
+     "from": "Organizations API",
+     "to": "Memberships",
+     "data": "membership revoked for the single organization policy",
+     "kind": "scrive",
+     "cite": "src/api/core/organizations.rs:2650",
+     "has": "member.save(conn)"
+    },
+    {
+     "from": "Organizations API",
+     "to": "Policies",
+     "data": "policy",
+     "kind": "scrive",
+     "cite": "src/api/core/organizations.rs:2598",
+     "has": "policy.save(&conn)"
+    },
+    {
+     "from": "Organizations API",
+     "to": "Event log API",
+     "data": "policy updated event",
+     "kind": "chiama",
+     "cite": "src/api/core/organizations.rs:2600",
+     "has": "log_event("
+    },
+    {
+     "from": "Event log API",
+     "to": "Event records",
+     "data": "event with user, device and IP",
+     "kind": "scrive",
+     "cite": "src/api/core/events.rs:393",
+     "has": "event.save(conn)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Organizations API",
+     "kind": "rotta",
+     "what": "PUT /api/organizations/<org_id>/policies/<pol_type>"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Policies",
+     "kind": "state change",
+     "what": "policy enabled, disabled or changed"
+    },
+    {
+     "node": "Memberships",
+     "kind": "state change",
+     "what": "members that break a newly enabled policy revoked"
+    }
+   ]
+  },
+  {
+   "name": "Member account recovery",
+   "area": "amministrazione",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Bitwarden clients",
+    "Organizations API",
+    "Mail sender",
+    "Mail server",
+    "Two-factor records",
+    "Users",
+    "Notifications hub",
+    "Event log API"
+   ],
+   "arrows": [
+    {
+     "from": "Bitwarden clients",
+     "to": "Organizations API",
+     "data": "new master password data, second factor reset, or both",
+     "kind": "chiama",
+     "cite": "src/api/core/organizations.rs:3392",
+     "has": "/recover-account"
+    },
+    {
+     "from": "Organizations API",
+     "to": "Mail sender",
+     "data": "notice to the member, sent before any change",
+     "kind": "chiama",
+     "cite": "src/api/core/organizations.rs:3467",
+     "has": "mail::send_admin_account_recovery("
+    },
+    {
+     "from": "Mail sender",
+     "to": "Mail server",
+     "data": "recovery email",
+     "kind": "trasferisce",
+     "cite": "src/mail.rs:702",
+     "has": "smtp_transport().send(email)"
+    },
+    {
+     "from": "Organizations API",
+     "to": "Two-factor records",
+     "data": "second factors removed",
+     "kind": "scrive",
+     "cite": "src/api/core/organizations.rs:3485",
+     "has": "TwoFactor::delete_all_by_user("
+    },
+    {
+     "from": "Organizations API",
+     "to": "Users",
+     "data": "new password hash and key",
+     "kind": "scrive",
+     "cite": "src/api/core/organizations.rs:3500",
+     "has": "user.save(&conn)"
+    },
+    {
+     "from": "Organizations API",
+     "to": "Notifications hub",
+     "data": "logout of the member",
+     "kind": "chiama",
+     "cite": "src/api/core/organizations.rs:3502",
+     "has": "nt.send_logout("
+    },
+    {
+     "from": "Organizations API",
+     "to": "Event log API",
+     "data": "recovery event",
+     "kind": "chiama",
+     "cite": "src/api/core/organizations.rs:3509",
+     "has": "log_event(event_type"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Organizations API",
+     "kind": "rotta",
+     "what": "PUT /api/organizations/<org_id>/users/<member_id>/recover-account"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Users",
+     "kind": "state change",
+     "what": "new master password set by an organization administrator"
+    },
+    {
+     "node": "Two-factor records",
+     "kind": "state change",
+     "what": "second factors removed when asked"
+    },
+    {
+     "node": "Mail server",
+     "kind": "external message",
+     "what": "notice to the member"
+    }
+   ]
+  },
+  {
+   "name": "Organization event log reading",
+   "area": "amministrazione",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Bitwarden clients",
+    "Event log API",
+    "Event records"
+   ],
+   "arrows": [
+    {
+     "from": "Bitwarden clients",
+     "to": "Event log API",
+     "data": "organization and period",
+     "kind": "chiama",
+     "cite": "src/api/core/events.rs:45",
+     "has": "/organizations/<org_id>/events"
+    },
+    {
+     "from": "Event records",
+     "to": "Event log API",
+     "data": "events of the period, none when ORG_EVENTS_ENABLED is off",
+     "kind": "legge",
+     "cite": "src/api/core/events.rs:61",
+     "has": "Event::find_by_organization_uuid("
+    },
+    {
+     "from": "Event log API",
+     "to": "Bitwarden clients",
+     "data": "list of events",
+     "kind": "trasferisce",
+     "cite": "src/api/core/events.rs:70",
+     "has": "Ok(Json(json!({"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Event log API",
+     "kind": "rotta",
+     "what": "GET /api/organizations/<org_id>/events"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Bitwarden clients",
+     "kind": "shown value",
+     "what": "events of the organization in the chosen period"
+    }
+   ]
+  },
+  {
+   "name": "Admin organization deletion",
+   "area": "amministrazione",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Administrator",
+    "Admin organizations screen",
+    "Organization records",
+    "Admin API"
+   ],
+   "arrows": [
+    {
+     "from": "Administrator",
+     "to": "Admin organizations screen",
+     "data": "Organizations menu",
+     "kind": "attiva",
+     "cite": "src/static/templates/admin/base.hbs:46",
+     "has": "/admin/organizations/overview"
+    },
+    {
+     "from": "Organization records",
+     "to": "Admin API",
+     "data": "organizations with their counts",
+     "kind": "legge",
+     "cite": "src/api/admin.rs:649",
+     "has": "Organization::get_all(&conn)"
+    },
+    {
+     "from": "Admin organizations screen",
+     "to": "Admin API",
+     "data": "organization to delete",
+     "kind": "chiama",
+     "cite": "src/static/scripts/admin_organizations.js:21",
+     "has": "/admin/organizations/${org_uuid}/delete"
+    },
+    {
+     "from": "Admin API",
+     "to": "Organization records",
+     "data": "organization deleted with its items, collections and members",
+     "kind": "scrive",
+     "cite": "src/api/admin.rs:670",
+     "has": "org.delete(&conn)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Admin organizations screen",
+     "kind": "controllo dell'interfaccia",
+     "what": "Delete Organization button"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Organization records",
+     "kind": "state change",
+     "what": "organization and its data deleted"
+    }
+   ]
+  },
+  {
+   "name": "Admin token hash generation",
+   "area": "amministrazione",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Administrator",
+    "Command line"
+   ],
+   "arrows": [
+    {
+     "from": "Administrator",
+     "to": "Command line",
+     "data": "password typed twice, and the preset",
+     "kind": "attiva",
+     "cite": "src/main.rs:139",
+     "has": "command == \"hash\""
+    },
+    {
+     "from": "Command line",
+     "to": "Administrator",
+     "data": "Argon2id string and the time it took",
+     "kind": "trasferisce",
+     "cite": "src/main.rs:180",
+     "has": "Generation of the Argon2id PHC string took"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Command line",
+     "kind": "comando",
+     "what": "vaultwarden hash"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Administrator",
+     "kind": "shown value",
+     "what": "Argon2id string to use as ADMIN_TOKEN"
+    }
+   ]
+  },
+  {
+   "name": "Container health check",
+   "area": "esercizio",
+   "types": [
+    "operativo",
+    "tecnico"
+   ],
+   "nodes": [
+    "Container image",
+    "Container health check",
+    "Configuration file",
+    "Web routes",
+    "Database"
+   ],
+   "arrows": [
+    {
+     "from": "Container image",
+     "to": "Container health check",
+     "data": "check due every 60 seconds",
+     "kind": "attiva",
+     "cite": "docker/Dockerfile.debian:201",
+     "has": "HEALTHCHECK --interval=60s"
+    },
+    {
+     "from": "Configuration file",
+     "to": "Container health check",
+     "data": "domain saved in config.json, for the base path",
+     "kind": "legge",
+     "cite": "docker/healthcheck.sh:49",
+     "has": "get_config_val 'domain'"
+    },
+    {
+     "from": "Container health check",
+     "to": "Web routes",
+     "data": "GET /alive on the configured address and port",
+     "kind": "chiama",
+     "cite": "docker/healthcheck.sh:65",
+     "has": "/alive"
+    },
+    {
+     "from": "Web routes",
+     "to": "Database",
+     "data": "connection from the pool, so a lost database fails the check",
+     "kind": "usa",
+     "cite": "src/api/web.rs:242",
+     "has": "_conn: DbConn"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Container health check",
+     "kind": "orario",
+     "what": "HEALTHCHECK of the image, every 60 seconds"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Container image",
+     "kind": "state change",
+     "what": "container marked healthy or unhealthy"
+    }
+   ]
+  },
+  {
+   "name": "Container image release",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Github Actions",
+    "Container image",
+    "Docker Hub",
+    "GitHub Container Registry",
+    "Quay"
+   ],
+   "arrows": [
+    {
+     "from": "Github Actions",
+     "to": "Container image",
+     "data": "build of each platform and base image with buildx bake",
+     "kind": "attiva",
+     "cite": ".github/workflows/release.yml:188",
+     "has": "docker/bake-action@"
+    },
+    {
+     "from": "Docker Hub",
+     "to": "Container image",
+     "data": "Web Vault image copied into the server image",
+     "kind": "legge",
+     "cite": "docker/Dockerfile.debian:30",
+     "has": "docker.io/vaultwarden/web-vault"
+    },
+    {
+     "from": "GitHub Container Registry",
+     "to": "Container image",
+     "data": "Rust musl build images of the Alpine variant",
+     "kind": "legge",
+     "cite": "docker/Dockerfile.alpine:35",
+     "has": "ghcr.io/blackdex/rust-musl"
+    },
+    {
+     "from": "GitHub Container Registry",
+     "to": "Container image",
+     "data": "build cache of the previous releases",
+     "kind": "legge",
+     "cite": ".github/workflows/release.yml:163",
+     "has": "-buildcache:"
+    },
+    {
+     "from": "Container image",
+     "to": "Docker Hub",
+     "data": "image pushed by digest, then listed under the release tags",
+     "kind": "trasferisce",
+     "cite": ".github/workflows/release.yml:350",
+     "has": "docker buildx imagetools create"
+    },
+    {
+     "from": "Container image",
+     "to": "GitHub Container Registry",
+     "data": "image pushed by digest, then listed under the release tags",
+     "kind": "trasferisce",
+     "cite": ".github/workflows/release.yml:350",
+     "has": "docker buildx imagetools create"
+    },
+    {
+     "from": "Container image",
+     "to": "Quay",
+     "data": "image pushed by digest, then listed under the release tags",
+     "kind": "trasferisce",
+     "cite": ".github/workflows/release.yml:350",
+     "has": "docker buildx imagetools create"
+    },
+    {
+     "from": "Github Actions",
+     "to": "Docker Hub",
+     "data": "signed build attestation of the image",
+     "kind": "trasferisce",
+     "cite": ".github/workflows/release.yml:366",
+     "has": "Attest - docker.io"
+    },
+    {
+     "from": "Github Actions",
+     "to": "GitHub Container Registry",
+     "data": "signed build attestation of the image",
+     "kind": "trasferisce",
+     "cite": ".github/workflows/release.yml:374",
+     "has": "Attest - ghcr.io"
+    },
+    {
+     "from": "Github Actions",
+     "to": "Quay",
+     "data": "signed build attestation of the image",
+     "kind": "trasferisce",
+     "cite": ".github/workflows/release.yml:382",
+     "has": "Attest - quay.io"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Github Actions",
+     "kind": "evento del repository",
+     "what": "push to main or of a version tag, in the upstream repository only"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Docker Hub",
+     "kind": "state change",
+     "what": "multi-platform Debian and Alpine images published"
+    },
+    {
+     "node": "GitHub Container Registry",
+     "kind": "state change",
+     "what": "the same images, and the build cache"
+    },
+    {
+     "node": "Quay",
+     "kind": "state change",
+     "what": "the same images"
+    }
+   ]
+  },
+  {
+   "name": "Rust tests in CI",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Github Actions",
+    "Vaultwarden server"
+   ],
+   "arrows": [
+    {
+     "from": "Github Actions",
+     "to": "Vaultwarden server",
+     "data": "unit tests of the server with five feature sets",
+     "kind": "attiva",
+     "cite": ".github/workflows/build.yml:152",
+     "has": "cargo test --profile ci"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Github Actions",
+     "kind": "evento del repository",
+     "what": "push or pull request that touches the Rust code, the migrations or the image template"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Github Actions",
+     "kind": "shown value",
+     "what": "result of the tests, clippy and formatting for each toolchain"
+    }
+   ]
+  },
+  {
+   "name": "End-to-end test run",
+   "area": "esercizio",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Playwright scenarios",
+    "Container image",
+    "OpenID Connect provider",
+    "MySQL or MariaDB",
+    "Postgres",
+    "Vaultwarden server",
+    "Mail server",
+    "Web Vault",
+    "Identity endpoint"
+   ],
+   "arrows": [
+    {
+     "from": "Playwright scenarios",
+     "to": "Container image",
+     "data": "build of the server image from the checkout",
+     "kind": "attiva",
+     "cite": "playwright/global-setup.ts:12",
+     "has": "build VaultwardenPrebuild"
+    },
+    {
+     "from": "Playwright scenarios",
+     "to": "OpenID Connect provider",
+     "data": "start of the Keycloak container, for the single sign-on projects",
+     "kind": "attiva",
+     "cite": "playwright/tests/setups/sso-setup.ts:10",
+     "has": "--profile keycloak"
+    },
+    {
+     "from": "Playwright scenarios",
+     "to": "MySQL or MariaDB",
+     "data": "database dropped and created again",
+     "kind": "scrive",
+     "cite": "playwright/global-utils.ts:117",
+     "has": "DROP DATABASE"
+    },
+    {
+     "from": "Playwright scenarios",
+     "to": "Postgres",
+     "data": "database dropped and created again",
+     "kind": "scrive",
+     "cite": "playwright/global-utils.ts:145",
+     "has": "DROP DATABASE"
+    },
+    {
+     "from": "Playwright scenarios",
+     "to": "Vaultwarden server",
+     "data": "start of the server with the settings of the scenario",
+     "kind": "attiva",
+     "cite": "playwright/global-utils.ts:202",
+     "has": "up -d Vaultwarden"
+    },
+    {
+     "from": "Playwright scenarios",
+     "to": "Mail server",
+     "data": "start of a MailDev server inside the test process",
+     "kind": "attiva",
+     "cite": "playwright/tests/login.smtp.spec.ts:13",
+     "has": "new MailDev("
+    },
+    {
+     "from": "Playwright scenarios",
+     "to": "Web Vault",
+     "data": "sign-in, two-step login and organization steps in Firefox",
+     "kind": "usa",
+     "cite": "playwright/tests/login.spec.ts:28",
+     "has": "logUser(test, page, users.user1)"
+    },
+    {
+     "from": "Web Vault",
+     "to": "Identity endpoint",
+     "data": "sign-in of the test user",
+     "kind": "chiama",
+     "cite": "src/api/identity.rs:60",
+     "has": "/connect/token"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Playwright scenarios",
+     "kind": "comando",
+     "what": "npx playwright test, on the host or in the Playwright container"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Playwright scenarios",
+     "kind": "shown value",
+     "what": "report of the scenarios for each database and for single sign-on"
+    }
+   ]
+  },
+  {
+   "name": "Email address change",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Bitwarden clients",
+    "Accounts API",
+    "Mail sender",
+    "Mail server",
+    "Users",
+    "Notifications hub"
+   ],
+   "arrows": [
+    {
+     "from": "Bitwarden clients",
+     "to": "Accounts API",
+     "data": "new address and master password hash (POST /api/accounts/email-token)",
+     "kind": "chiama",
+     "cite": "src/api/core/accounts.rs:1915",
+     "has": "/accounts/email-token"
+    },
+    {
+     "from": "Accounts API",
+     "to": "Mail sender",
+     "data": "code sent to the new address, or a notice when the address is taken",
+     "kind": "chiama",
+     "cite": "src/api/core/accounts.rs:1954",
+     "has": "mail::send_change_email("
+    },
+    {
+     "from": "Mail sender",
+     "to": "Mail server",
+     "data": "email with the code",
+     "kind": "trasferisce",
+     "cite": "src/mail.rs:702",
+     "has": "smtp_transport().send(email)"
+    },
+    {
+     "from": "Accounts API",
+     "to": "Users",
+     "data": "address to confirm and its code",
+     "kind": "scrive",
+     "cite": "src/api/core/accounts.rs:1967",
+     "has": "user.save(&conn)"
+    },
+    {
+     "from": "Bitwarden clients",
+     "to": "Accounts API",
+     "data": "code, new master password hash and re-encrypted key (POST /api/accounts/email)",
+     "kind": "chiama",
+     "cite": "src/api/core/accounts.rs:1981",
+     "has": "\"/accounts/email\""
+    },
+    {
+     "from": "Accounts API",
+     "to": "Users",
+     "data": "new address, password hash and key",
+     "kind": "scrive",
+     "cite": "src/api/core/accounts.rs:2026",
+     "has": "user.save(&conn)"
+    },
+    {
+     "from": "Accounts API",
+     "to": "Notifications hub",
+     "data": "logout of every device",
+     "kind": "chiama",
+     "cite": "src/api/core/accounts.rs:2028",
+     "has": "nt.send_logout("
+    },
+    {
+     "from": "Notifications hub",
+     "to": "Bitwarden clients",
+     "data": "WebSocket logout message",
+     "kind": "trasferisce",
+     "cite": "src/api/notifications.rs:387",
+     "has": "sender.send(Message::binary(data.clone()))"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Accounts API",
+     "kind": "rotta",
+     "what": "POST /api/accounts/email-token, then POST /api/accounts/email, when EMAIL_CHANGE_ALLOWED"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Users",
+     "kind": "state change",
+     "what": "address of the account changed"
+    },
+    {
+     "node": "Mail server",
+     "kind": "external message",
+     "what": "code for the new address"
+    }
+   ]
+  },
+  {
+   "name": "Key derivation settings change",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Bitwarden clients",
+    "Accounts API",
+    "Users",
+    "Notifications hub"
+   ],
+   "arrows": [
+    {
+     "from": "Bitwarden clients",
+     "to": "Accounts API",
+     "data": "new KDF settings with the master password hash and key they produce",
+     "kind": "chiama",
+     "cite": "src/api/core/accounts.rs:1149",
+     "has": "/accounts/kdf"
+    },
+    {
+     "from": "Accounts API",
+     "to": "Users",
+     "data": "KDF settings, password hash and key",
+     "kind": "scrive",
+     "cite": "src/api/core/accounts.rs:1173",
+     "has": "user.save(&conn)"
+    },
+    {
+     "from": "Accounts API",
+     "to": "Notifications hub",
+     "data": "logout of the other devices",
+     "kind": "chiama",
+     "cite": "src/api/core/accounts.rs:1175",
+     "has": "nt.send_logout("
+    },
+    {
+     "from": "Notifications hub",
+     "to": "Bitwarden clients",
+     "data": "WebSocket logout message",
+     "kind": "trasferisce",
+     "cite": "src/api/notifications.rs:387",
+     "has": "sender.send(Message::binary(data.clone()))"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Accounts API",
+     "kind": "rotta",
+     "what": "POST /api/accounts/kdf"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Users",
+     "kind": "state change",
+     "what": "PBKDF2 or Argon2id settings of the account changed"
+    }
+   ]
+  },
+  {
+   "name": "Master password hint email",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Bitwarden clients",
+    "Accounts API",
+    "Users",
+    "Mail sender",
+    "Mail server"
+   ],
+   "arrows": [
+    {
+     "from": "Bitwarden clients",
+     "to": "Accounts API",
+     "data": "email address of the account",
+     "kind": "chiama",
+     "cite": "src/api/core/accounts.rs:2182",
+     "has": "/accounts/password-hint"
+    },
+    {
+     "from": "Users",
+     "to": "Accounts API",
+     "data": "hint of the account",
+     "kind": "legge",
+     "cite": "src/api/core/accounts.rs:2195",
+     "has": "User::find_by_mail(email, &conn)"
+    },
+    {
+     "from": "Accounts API",
+     "to": "Mail sender",
+     "data": "hint, or the notice that there is none",
+     "kind": "chiama",
+     "cite": "src/api/core/accounts.rs:2214",
+     "has": "mail::send_password_hint("
+    },
+    {
+     "from": "Mail sender",
+     "to": "Mail server",
+     "data": "hint email",
+     "kind": "trasferisce",
+     "cite": "src/mail.rs:702",
+     "has": "smtp_transport().send(email)"
+    },
+    {
+     "from": "Accounts API",
+     "to": "Bitwarden clients",
+     "data": "hint in the answer, when mail is off and SHOW_PASSWORD_HINT is on",
+     "kind": "trasferisce",
+     "cite": "src/api/core/accounts.rs:2217",
+     "has": "Your password hint is"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Accounts API",
+     "kind": "rotta",
+     "what": "POST /api/accounts/password-hint, when PASSWORD_HINTS_ALLOWED"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Mail server",
+     "kind": "external message",
+     "what": "email with the hint"
+    }
+   ]
+  },
+  {
+   "name": "One-time code for a protected action",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Bitwarden clients",
+    "Two-step login",
+    "Two-factor records",
+    "Mail sender",
+    "Mail server"
+   ],
+   "arrows": [
+    {
+     "from": "Bitwarden clients",
+     "to": "Two-step login",
+     "data": "request for a code in place of the master password",
+     "kind": "chiama",
+     "cite": "src/api/core/two_factor/protected_actions.rs:64",
+     "has": "/accounts/request-otp"
+    },
+    {
+     "from": "Two-step login",
+     "to": "Two-factor records",
+     "data": "code and number of attempts",
+     "kind": "scrive",
+     "cite": "src/api/core/two_factor/protected_actions.rs:91",
+     "has": "twofactor.save(&conn)"
+    },
+    {
+     "from": "Two-step login",
+     "to": "Mail sender",
+     "data": "code by email",
+     "kind": "chiama",
+     "cite": "src/api/core/two_factor/protected_actions.rs:93",
+     "has": "mail::send_protected_action_token("
+    },
+    {
+     "from": "Mail sender",
+     "to": "Mail server",
+     "data": "email with the code",
+     "kind": "trasferisce",
+     "cite": "src/mail.rs:702",
+     "has": "smtp_transport().send(email)"
+    },
+    {
+     "from": "Bitwarden clients",
+     "to": "Two-step login",
+     "data": "code to check",
+     "kind": "chiama",
+     "cite": "src/api/core/two_factor/protected_actions.rs:105",
+     "has": "/accounts/verify-otp"
+    },
+    {
+     "from": "Two-factor records",
+     "to": "Two-step login",
+     "data": "stored code, its age and attempts",
+     "kind": "legge",
+     "cite": "src/api/core/two_factor/protected_actions.rs:127",
+     "has": "TwoFactorType::ProtectedActions"
+    },
+    {
+     "from": "Two-step login",
+     "to": "Two-factor records",
+     "data": "code removed after a valid use",
+     "kind": "scrive",
+     "cite": "src/api/core/two_factor/protected_actions.rs:154",
+     "has": "pa.delete(conn)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Two-step login",
+     "kind": "rotta",
+     "what": "POST /api/accounts/request-otp, then POST /api/accounts/verify-otp"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Mail server",
+     "kind": "external message",
+     "what": "email with the code"
+    },
+    {
+     "node": "Two-factor records",
+     "kind": "state change",
+     "what": "code used once and removed"
+    }
+   ]
+  },
+  {
+   "name": "Mobile push registration",
+   "area": "comunicazioni",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Bitwarden clients",
+    "Accounts API",
+    "Devices",
+    "Push relay client",
+    "Bitwarden identity service",
+    "Bitwarden push relay"
+   ],
+   "arrows": [
+    {
+     "from": "Bitwarden clients",
+     "to": "Accounts API",
+     "data": "push token of the mobile app",
+     "kind": "chiama",
+     "cite": "src/api/core/accounts.rs:2407",
+     "has": "/devices/identifier/<device_id>/token"
+    },
+    {
+     "from": "Accounts API",
+     "to": "Devices",
+     "data": "push token of the device",
+     "kind": "scrive",
+     "cite": "src/api/core/accounts.rs:2425",
+     "has": "device.save(true, &conn)"
+    },
+    {
+     "from": "Accounts API",
+     "to": "Push relay client",
+     "data": "device to register",
+     "kind": "chiama",
+     "cite": "src/api/core/accounts.rs:2429",
+     "has": "register_push_device("
+    },
+    {
+     "from": "Push relay client",
+     "to": "Bitwarden identity service",
+     "data": "installation id and key for a token",
+     "kind": "chiama",
+     "cite": "src/api/push.rs:62",
+     "has": "/connect/token"
+    },
+    {
+     "from": "Push relay client",
+     "to": "Bitwarden push relay",
+     "data": "push token, device and user ids",
+     "kind": "chiama",
+     "cite": "src/api/push.rs:119",
+     "has": "/push/register"
+    },
+    {
+     "from": "Push relay client",
+     "to": "Devices",
+     "data": "id of the device at the relay",
+     "kind": "scrive",
+     "cite": "src/api/push.rs:131",
+     "has": "device.save(true, conn)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Accounts API",
+     "kind": "rotta",
+     "what": "PUT /api/devices/identifier/<device_id>/token"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Bitwarden push relay",
+     "kind": "external message",
+     "what": "device registered for push notifications, when PUSH_ENABLED"
+    },
+    {
+     "node": "Devices",
+     "kind": "state change",
+     "what": "push token and relay id of the device"
+    }
+   ]
+  },
+  {
+   "name": "Vault item sharing with an organization",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Bitwarden clients",
+    "Vault items API",
+    "Collections",
+    "Vault items",
+    "Event log API",
+    "Event records",
+    "Notifications hub"
+   ],
+   "arrows": [
+    {
+     "from": "Bitwarden clients",
+     "to": "Vault items API",
+     "data": "item encrypted with the organization key, and its collections",
+     "kind": "chiama",
+     "cite": "src/api/core/ciphers.rs:1361",
+     "has": "/ciphers/<cipher_id>/share"
+    },
+    {
+     "from": "Collections",
+     "to": "Vault items API",
+     "data": "chosen collections, checked for write access",
+     "kind": "legge",
+     "cite": "src/api/core/ciphers.rs:1566",
+     "has": "Collection::find_by_uuid_and_org("
+    },
+    {
+     "from": "Vault items API",
+     "to": "Vault items",
+     "data": "item that now belongs to the organization",
+     "kind": "scrive",
+     "cite": "src/api/core/ciphers.rs:743",
+     "has": "cipher.save(conn)"
+    },
+    {
+     "from": "Vault items API",
+     "to": "Vault items",
+     "data": "links of the item to the collections",
+     "kind": "scrive",
+     "cite": "src/api/core/ciphers.rs:1601",
+     "has": "CollectionCipher::save("
+    },
+    {
+     "from": "Vault items API",
+     "to": "Event log API",
+     "data": "item shared event",
+     "kind": "chiama",
+     "cite": "src/api/core/ciphers.rs:1616",
+     "has": "log_event(event_type"
+    },
+    {
+     "from": "Event log API",
+     "to": "Event records",
+     "data": "event with user, device and IP",
+     "kind": "scrive",
+     "cite": "src/api/core/events.rs:393",
+     "has": "event.save(conn)"
+    },
+    {
+     "from": "Vault items API",
+     "to": "Notifications hub",
+     "data": "sync message for the members who can see the item",
+     "kind": "chiama",
+     "cite": "src/api/core/ciphers.rs:1619",
+     "has": "nt.send_cipher_update("
+    },
+    {
+     "from": "Notifications hub",
+     "to": "Bitwarden clients",
+     "data": "WebSocket sync message",
+     "kind": "trasferisce",
+     "cite": "src/api/notifications.rs:387",
+     "has": "sender.send(Message::binary(data.clone()))"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Vault items API",
+     "kind": "rotta",
+     "what": "PUT /api/ciphers/<cipher_id>/share, or PUT /api/ciphers/share for several items"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Vault items",
+     "kind": "state change",
+     "what": "item moved from the personal vault to the organization"
+    }
+   ]
+  },
+  {
+   "name": "Vault item restore from the trash",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Bitwarden clients",
+    "Vault items API",
+    "Vault items",
+    "Notifications hub",
+    "Event log API",
+    "Event records"
+   ],
+   "arrows": [
+    {
+     "from": "Bitwarden clients",
+     "to": "Vault items API",
+     "data": "item to restore",
+     "kind": "chiama",
+     "cite": "src/api/core/ciphers.rs:2234",
+     "has": "/ciphers/<cipher_id>/restore"
+    },
+    {
+     "from": "Vault items API",
+     "to": "Vault items",
+     "data": "deletion date cleared",
+     "kind": "scrive",
+     "cite": "src/api/core/ciphers.rs:2575",
+     "has": "cipher.save(conn)"
+    },
+    {
+     "from": "Vault items API",
+     "to": "Notifications hub",
+     "data": "sync message for the affected users",
+     "kind": "chiama",
+     "cite": "src/api/core/ciphers.rs:2578",
+     "has": "nt.send_cipher_update("
+    },
+    {
+     "from": "Notifications hub",
+     "to": "Bitwarden clients",
+     "data": "WebSocket sync message",
+     "kind": "trasferisce",
+     "cite": "src/api/notifications.rs:387",
+     "has": "sender.send(Message::binary(data.clone()))"
+    },
+    {
+     "from": "Vault items API",
+     "to": "Event log API",
+     "data": "restore event, for organization items",
+     "kind": "chiama",
+     "cite": "src/api/core/ciphers.rs:2590",
+     "has": "log_event("
+    },
+    {
+     "from": "Event log API",
+     "to": "Event records",
+     "data": "event with user, device and IP",
+     "kind": "scrive",
+     "cite": "src/api/core/events.rs:393",
+     "has": "event.save(conn)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Vault items API",
+     "kind": "rotta",
+     "what": "PUT /api/ciphers/<cipher_id>/restore"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Vault items",
+     "kind": "state change",
+     "what": "item out of the trash"
+    }
+   ]
+  },
+  {
+   "name": "Vault item archiving",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Bitwarden clients",
+    "Vault items API",
+    "Vault items",
+    "Notifications hub"
+   ],
+   "arrows": [
+    {
+     "from": "Bitwarden clients",
+     "to": "Vault items API",
+     "data": "item to archive",
+     "kind": "chiama",
+     "cite": "src/api/core/ciphers.rs:2431",
+     "has": "/ciphers/<cipher_id>/archive"
+    },
+    {
+     "from": "Vault items API",
+     "to": "Vault items",
+     "data": "archive date of the item for this user",
+     "kind": "scrive",
+     "cite": "src/api/core/ciphers.rs:2699",
+     "has": "cipher.set_archived_at("
+    },
+    {
+     "from": "Bitwarden clients",
+     "to": "Vault items API",
+     "data": "item to take out of the archive",
+     "kind": "chiama",
+     "cite": "src/api/core/ciphers.rs:2446",
+     "has": "/ciphers/<cipher_id>/unarchive"
+    },
+    {
+     "from": "Vault items API",
+     "to": "Vault items",
+     "data": "archive date removed",
+     "kind": "scrive",
+     "cite": "src/api/core/ciphers.rs:2731",
+     "has": "cipher.unarchive("
+    },
+    {
+     "from": "Vault items API",
+     "to": "Notifications hub",
+     "data": "sync message",
+     "kind": "chiama",
+     "cite": "src/api/core/ciphers.rs:2702",
+     "has": "nt.send_cipher_update("
+    },
+    {
+     "from": "Notifications hub",
+     "to": "Bitwarden clients",
+     "data": "WebSocket sync message",
+     "kind": "trasferisce",
+     "cite": "src/api/notifications.rs:387",
+     "has": "sender.send(Message::binary(data.clone()))"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Vault items API",
+     "kind": "rotta",
+     "what": "PUT /api/ciphers/<cipher_id>/archive and PUT /api/ciphers/<cipher_id>/unarchive"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Vault items",
+     "kind": "state change",
+     "what": "item archived for one user, or back in the list"
+    }
+   ]
+  },
+  {
+   "name": "Equivalent domains change",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Bitwarden clients",
+    "Settings and server info API",
+    "Users",
+    "Notifications hub"
+   ],
+   "arrows": [
+    {
+     "from": "Bitwarden clients",
+     "to": "Settings and server info API",
+     "data": "own groups of domains and global groups to leave out",
+     "kind": "chiama",
+     "cite": "src/api/core/mod.rs:116",
+     "has": "/settings/domains"
+    },
+    {
+     "from": "Settings and server info API",
+     "to": "Users",
+     "data": "groups of domains of the user",
+     "kind": "scrive",
+     "cite": "src/api/core/mod.rs:135",
+     "has": "user.save(&conn)"
+    },
+    {
+     "from": "Settings and server info API",
+     "to": "Notifications hub",
+     "data": "settings sync message",
+     "kind": "chiama",
+     "cite": "src/api/core/mod.rs:137",
+     "has": "nt.send_user_update("
+    },
+    {
+     "from": "Notifications hub",
+     "to": "Bitwarden clients",
+     "data": "WebSocket sync message",
+     "kind": "trasferisce",
+     "cite": "src/api/notifications.rs:387",
+     "has": "sender.send(Message::binary(data.clone()))"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Settings and server info API",
+     "kind": "rotta",
+     "what": "POST or PUT /api/settings/domains"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Users",
+     "kind": "state change",
+     "what": "domains the clients treat as the same site"
+    }
+   ]
+  },
+  {
+   "name": "Collection creation",
+   "area": "amministrazione",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Bitwarden clients",
+    "Organizations API",
+    "Collections",
+    "Event log API",
+    "Event records"
+   ],
+   "arrows": [
+    {
+     "from": "Bitwarden clients",
+     "to": "Organizations API",
+     "data": "encrypted name, and the members and groups with access",
+     "kind": "chiama",
+     "cite": "src/api/core/organizations.rs:526",
+     "has": "/organizations/<org_id>/collections"
+    },
+    {
+     "from": "Organizations API",
+     "to": "Collections",
+     "data": "collection",
+     "kind": "scrive",
+     "cite": "src/api/core/organizations.rs:547",
+     "has": "collection.save(&conn)"
+    },
+    {
+     "from": "Organizations API",
+     "to": "Event log API",
+     "data": "collection created event",
+     "kind": "chiama",
+     "cite": "src/api/core/organizations.rs:549",
+     "has": "log_event("
+    },
+    {
+     "from": "Event log API",
+     "to": "Event records",
+     "data": "event with user, device and IP",
+     "kind": "scrive",
+     "cite": "src/api/core/events.rs:393",
+     "has": "event.save(conn)"
+    },
+    {
+     "from": "Organizations API",
+     "to": "Collections",
+     "data": "access of the groups",
+     "kind": "scrive",
+     "cite": "src/api/core/organizations.rs:561",
+     "has": "CollectionGroup::new("
+    },
+    {
+     "from": "Organizations API",
+     "to": "Collections",
+     "data": "access of the members",
+     "kind": "scrive",
+     "cite": "src/api/core/organizations.rs:575",
+     "has": "CollectionUser::save("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Organizations API",
+     "kind": "rotta",
+     "what": "POST /api/organizations/<org_id>/collections"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Collections",
+     "kind": "state change",
+     "what": "a new collection with its access rights"
+    }
+   ]
+  },
+  {
+   "name": "Group creation and change",
+   "area": "amministrazione",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Bitwarden clients",
+    "Organizations API",
+    "Collections",
+    "Groups",
+    "Event log API",
+    "Event records"
+   ],
+   "arrows": [
+    {
+     "from": "Bitwarden clients",
+     "to": "Organizations API",
+     "data": "name, members and collections of a new group",
+     "kind": "chiama",
+     "cite": "src/api/core/organizations.rs:3065",
+     "has": "/organizations/<org_id>/groups"
+    },
+    {
+     "from": "Bitwarden clients",
+     "to": "Organizations API",
+     "data": "name, members and collections of an existing group",
+     "kind": "chiama",
+     "cite": "src/api/core/organizations.rs:3098",
+     "has": "/organizations/<org_id>/groups/<group_id>"
+    },
+    {
+     "from": "Organizations API",
+     "to": "Collections",
+     "data": "old access of the group removed on a change",
+     "kind": "scrive",
+     "cite": "src/api/core/organizations.rs:3122",
+     "has": "CollectionGroup::delete_all_by_group("
+    },
+    {
+     "from": "Organizations API",
+     "to": "Groups",
+     "data": "group",
+     "kind": "scrive",
+     "cite": "src/api/core/organizations.rs:3147",
+     "has": "group.save(conn)"
+    },
+    {
+     "from": "Organizations API",
+     "to": "Collections",
+     "data": "access of the group to the collections",
+     "kind": "scrive",
+     "cite": "src/api/core/organizations.rs:3151",
+     "has": "collection_group.save("
+    },
+    {
+     "from": "Organizations API",
+     "to": "Groups",
+     "data": "members of the group",
+     "kind": "scrive",
+     "cite": "src/api/core/organizations.rs:3156",
+     "has": "user_entry.save(conn)"
+    },
+    {
+     "from": "Organizations API",
+     "to": "Event log API",
+     "data": "event for each member added",
+     "kind": "chiama",
+     "cite": "src/api/core/organizations.rs:3158",
+     "has": "log_event("
+    },
+    {
+     "from": "Event log API",
+     "to": "Event records",
+     "data": "event with user, device and IP",
+     "kind": "scrive",
+     "cite": "src/api/core/events.rs:393",
+     "has": "event.save(conn)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Organizations API",
+     "kind": "rotta",
+     "what": "POST /api/organizations/<org_id>/groups or PUT /api/organizations/<org_id>/groups/<group_id>, when ORG_GROUPS_ENABLED"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Groups",
+     "kind": "state change",
+     "what": "group with its members"
+    },
+    {
+     "node": "Collections",
+     "kind": "state change",
+     "what": "access of the group"
+    }
+   ]
+  },
+  {
+   "name": "Organization member revocation and removal",
+   "area": "amministrazione",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Bitwarden clients",
+    "Organizations API",
+    "Memberships",
+    "Event log API",
+    "Event records",
+    "Notifications hub"
+   ],
+   "arrows": [
+    {
+     "from": "Bitwarden clients",
+     "to": "Organizations API",
+     "data": "member to revoke",
+     "kind": "chiama",
+     "cite": "src/api/core/organizations.rs:2709",
+     "has": "/organizations/<org_id>/users/<member_id>/revoke"
+    },
+    {
+     "from": "Organizations API",
+     "to": "Memberships",
+     "data": "membership revoked",
+     "kind": "scrive",
+     "cite": "src/api/core/organizations.rs:2789",
+     "has": "member.save(conn)"
+    },
+    {
+     "from": "Organizations API",
+     "to": "Event log API",
+     "data": "member revoked event",
+     "kind": "chiama",
+     "cite": "src/api/core/organizations.rs:2791",
+     "has": "log_event("
+    },
+    {
+     "from": "Bitwarden clients",
+     "to": "Organizations API",
+     "data": "member to remove",
+     "kind": "chiama",
+     "cite": "src/api/core/organizations.rs:1874",
+     "has": "#[delete(\"/organizations/<org_id>/users/<member_id>\")]"
+    },
+    {
+     "from": "Organizations API",
+     "to": "Event log API",
+     "data": "member removed event",
+     "kind": "chiama",
+     "cite": "src/api/core/organizations.rs:1913",
+     "has": "log_event("
+    },
+    {
+     "from": "Event log API",
+     "to": "Event records",
+     "data": "event with user, device and IP",
+     "kind": "scrive",
+     "cite": "src/api/core/events.rs:393",
+     "has": "event.save(conn)"
+    },
+    {
+     "from": "Organizations API",
+     "to": "Notifications hub",
+     "data": "key sync message for the removed member",
+     "kind": "chiama",
+     "cite": "src/api/core/organizations.rs:1925",
+     "has": "nt.send_user_update("
+    },
+    {
+     "from": "Notifications hub",
+     "to": "Bitwarden clients",
+     "data": "WebSocket sync message",
+     "kind": "trasferisce",
+     "cite": "src/api/notifications.rs:387",
+     "has": "sender.send(Message::binary(data.clone()))"
+    },
+    {
+     "from": "Organizations API",
+     "to": "Memberships",
+     "data": "membership deleted",
+     "kind": "scrive",
+     "cite": "src/api/core/organizations.rs:1937",
+     "has": "member_to_delete.delete(conn)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Organizations API",
+     "kind": "rotta",
+     "what": "PUT /api/organizations/<org_id>/users/<member_id>/revoke, or DELETE /api/organizations/<org_id>/users/<member_id>"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Memberships",
+     "kind": "state change",
+     "what": "member without access, or no longer in the organization"
+    }
+   ]
+  },
+  {
+   "name": "Organization vault export",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Bitwarden clients",
+    "Organizations API",
+    "Collections",
+    "Vault items"
+   ],
+   "arrows": [
+    {
+     "from": "Bitwarden clients",
+     "to": "Organizations API",
+     "data": "organization to export",
+     "kind": "chiama",
+     "cite": "src/api/core/organizations.rs:3822",
+     "has": "/organizations/<org_id>/export"
+    },
+    {
+     "from": "Collections",
+     "to": "Organizations API",
+     "data": "collections of the organization",
+     "kind": "legge",
+     "cite": "src/api/core/organizations.rs:3829",
+     "has": "get_org_collections_impl("
+    },
+    {
+     "from": "Vault items",
+     "to": "Organizations API",
+     "data": "items of the organization",
+     "kind": "legge",
+     "cite": "src/api/core/organizations.rs:3830",
+     "has": "get_org_details_impl("
+    },
+    {
+     "from": "Organizations API",
+     "to": "Bitwarden clients",
+     "data": "encrypted collections and items",
+     "kind": "trasferisce",
+     "cite": "src/api/core/organizations.rs:3828",
+     "has": "Ok(Json(json!({"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Organizations API",
+     "kind": "rotta",
+     "what": "GET /api/organizations/<org_id>/export"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Bitwarden clients",
+     "kind": "shown value",
+     "what": "encrypted data of the organization, for the export file"
+    }
+   ]
+  },
+  {
+   "name": "Vulnerability scan of the repository",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Docker Hub",
+    "Github Actions",
+    "GitHub API"
+   ],
+   "arrows": [
+    {
+     "from": "Docker Hub",
+     "to": "Github Actions",
+     "data": "Trivy vulnerability databases, with other registries as a fallback",
+     "kind": "legge",
+     "cite": ".github/workflows/trivy.yml:43",
+     "has": "docker.io/aquasec/trivy-db"
+    },
+    {
+     "from": "Github Actions",
+     "to": "GitHub API",
+     "data": "findings of the scan, for the Security tab",
+     "kind": "trasferisce",
+     "cite": ".github/workflows/trivy.yml:53",
+     "has": "upload-sarif@"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Github Actions",
+     "kind": "evento del repository",
+     "what": "push, pull request or daily schedule of trivy.yml, in the upstream repository only"
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub API",
+     "kind": "state change",
+     "what": "high and critical findings listed in the Security tab"
+    }
+   ]
+  },
+  {
+   "name": "Build cache cleanup",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Github Actions",
+    "GitHub Container Registry"
+   ],
+   "arrows": [
+    {
+     "from": "Github Actions",
+     "to": "GitHub Container Registry",
+     "data": "deletion of every version of the vaultwarden-buildcache package",
+     "kind": "chiama",
+     "cite": ".github/workflows/releasecache-cleanup.yml:29",
+     "has": "actions/delete-package-versions@"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Github Actions",
+     "kind": "orario",
+     "what": "every Friday at 01:00, or a manual run of releasecache-cleanup.yml"
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub Container Registry",
+     "kind": "state change",
+     "what": "build cache emptied"
     }
    ]
   }
@@ -3994,12 +7455,12 @@
    "why": "The configuration expects one for the client IP header and TLS, but no proxy configuration ships in the repository; not modelled as a node."
   },
   {
-   "what": "Keycloak, MariaDB, MySQL and Postgres containers and Maildev in playwright/docker-compose.yml",
-   "why": "Test-only services of the Playwright stack; the scenarios node stands for them, the runtime database nodes stand for production backends."
+   "what": "Keycloak, MariaDB, MySQL, Postgres and Maildev as separate services of playwright/docker-compose.yml",
+   "why": "Test-only services: the end-to-end test flow shows them through the external systems whose part they play (OpenID Connect provider, MySQL or MariaDB, Postgres, Mail server), and the graph lists them as externals. The KeycloakSetup container that fills the test realm (playwright/docker-compose.yml:118) is not a node."
   },
   {
    "what": "Syslog and the log file (USE_SYSLOG, LOG_FILE at src/config.rs:811, :813)",
-   "why": "Optional log sinks with no data flow back into the system; left as configuration only."
+   "why": "Optional log sinks with no data flow back into the system: the log file is a store of the graph (files/log) without a node, syslog is configuration only."
   },
   {
    "what": "The Bitwarden client applications as separate programs",
@@ -4015,7 +7476,7 @@
   },
   {
    "what": "Migrations under migrations/sqlite, migrations/mysql, migrations/postgresql and migrations/cockroachdb",
-   "why": "Embedded at build time and run at startup by diesel_migrations (src/db/mod.rs:511, :530); folded into the Database node rather than modelled as a process. No Cargo feature selects cockroachdb in this commit."
+   "why": "Embedded at build time and run at startup by diesel_migrations (src/db/mod.rs:511, :530); the Server startup flow shows them as writes to each backend and the files are members of the Database node. No Cargo feature selects cockroachdb in this commit."
   }
  ]
 }

@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "caprine",
   "commit": "c3cbcf94e0c2f964fc9a709a8192625e57ce5206",
-  "made": "2026-12-01",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -668,6 +668,208 @@
       "why": "No debug script or launch configuration is declared; Electron runs Node.js in its main process and supports the standard --inspect flag ahead of the declared electron . start, while electron-debug already enables renderer DevTools.",
       "what": "Starts Caprine with the Node.js V8 inspector attached to the Electron main process on port 5858.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "caprine",
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yml:59",
+      "has": "curl",
+      "what": "Upload the Linux package to Gemfury from the Ubuntu job.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "job": "build",
+        "step": 10,
+        "conditional": true,
+        "command": "curl"
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "caprine",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "apt",
+        "update"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/deb/addRepo.sh:82",
+      "has": "sudo apt update",
+      "what": "Update APT after adding the repository to the source list.",
+      "in_daodan": "not measured",
+      "platform": "linux",
+      "needs": {
+        "tools": [
+          {
+            "name": "apt",
+            "at": "packages/deb/addRepo.sh:52"
+          },
+          {
+            "name": "sudo",
+            "at": "packages/deb/addRepo.sh:82"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "caprine",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "apt",
+        "install",
+        "-y",
+        "caprine"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/deb/addRepo.sh:94",
+      "has": "sudo apt install -y caprine",
+      "what": "Install Caprine if the user chooses installation in the repository helper.",
+      "in_daodan": "not measured",
+      "platform": "linux",
+      "before": [
+        {
+          "argv": [
+            "sudo",
+            "apt",
+            "update"
+          ],
+          "root": ".",
+          "declared_in": "packages/deb/addRepo.sh:82"
+        }
+      ]
+    },
+    {
+      "kind": "deploys",
+      "unit": "caprine",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "release"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:29",
+      "has": "np --no-publish",
+      "what": "Starts a release: np raises the version, commits, tags and pushes without publishing to npm; the pushed tag starts build.yml, which packages the app and uploads the packages.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "npm",
+            "at": "package.json:29"
+          },
+          {
+            "name": "np",
+            "at": "package.json:29"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "checks",
+      "unit": "caprine",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "test:tsc",
+        "&&",
+        "npm",
+        "run",
+        "lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:23",
+      "has": "npm run test:tsc && npm run lint",
+      "also_in": [
+        "package.json:191"
+      ],
+      "what": "Compiles the TypeScript sources, then runs both linters; it holds no test of the product.",
+      "in_daodan": "not measured",
+      "note": "A husky hook written in package.json runs it before each push."
+    },
+    {
+      "kind": "checks",
+      "unit": "caprine",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "lint:xo",
+        "&&",
+        "npm",
+        "run",
+        "lint:stylelint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:21",
+      "has": "npm run lint:xo && npm run lint:stylelint",
+      "what": "Runs the linters of the sources and of the styles, one after the other.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "caprine",
+      "root": ".",
+      "argv": [
+        "xo"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:19",
+      "has": "xo",
+      "also_in": [
+        ".github/workflows/tests.yml:49"
+      ],
+      "what": "Lints the TypeScript sources with xo.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "caprine",
+      "root": ".",
+      "argv": [
+        "stylelint",
+        "css/**/*.css"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:20",
+      "has": "stylelint \\\"css/**/*.css\\\"",
+      "also_in": [
+        ".github/workflows/tests.yml:63"
+      ],
+      "what": "Lints the style sheets with Stylelint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "caprine",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "EyeCantCU/rpmlint-action@v0.1.1"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/tests.yml:69",
+      "has": "EyeCantCU/rpmlint-action@v0.1.1",
+      "what": "Lints the RPM spec file with rpmlint.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -736,11 +938,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": [
-        ".github/workflows/build.yml:45",
-        ".github/workflows/build.yml:50",
-        ".github/workflows/build.yml:56"
-      ],
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -769,7 +967,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/build.yml:55",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -885,12 +1083,6 @@
       "why": "interactive chat flows require a real Facebook Messenger or Workplace account, and release jobs require GitHub, Apple code-signing, Snap Store, and Gemfury secrets"
     },
     {
-      "class": "other_kind",
-      "unit": "caprine",
-      "what": "npm test (package.json:23), npm run lint (package.json:21), npm run lint:xo / xo (package.json:19, .github/workflows/tests.yml:49), npm run lint:stylelint / stylelint \"css/**/*.css\" (package.json:20, .github/workflows/tests.yml:63), EyeCantCU/rpmlint-action (.github/workflows/tests.yml:69), npm run release / np --no-publish (package.json:29, readme.md:396), Gemfury curl upload (.github/workflows/build.yml:59), husky pre-push hook (package.json:191), and packages/deb/addRepo.sh end-user APT installer",
-      "why": "linting, release publishing, git hooks, and end-user package installation scripts are none of the five command kinds"
-    },
-    {
       "class": "not_established",
       "unit": "caprine",
       "what": "how packages/rpm/caprine.spec is invoked with rpmbuild or mock",
@@ -901,6 +1093,12 @@
       "unit": "caprine",
       "what": "Homebrew, Arch Linux Community, Flathub Flatpak, Fedora Copr RPM build jobs, and Chocolatey packaging definitions",
       "why": "readme.md documents those third-party distribution channels, whose build recipes are maintained outside this repository"
+    },
+    {
+      "what": "No declared debugger invocation for this checkout.",
+      "why": "Checked tracked editor profiles, task definitions, workflows and setup instructions. Debug builds or logging alone do not declare how to attach a debugger.",
+      "class": "no_debug",
+      "unit": "caprine"
     }
   ]
 }

@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "wger",
   "commit": "d4cc7d7769e6d77354242510a08cac89e8704c69",
-  "made": "2026-11-29",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "tests",
@@ -1542,6 +1542,315 @@
       "what": "Runs the script that compiles the style sheet.",
       "note": "npm module of package.json",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@v7",
+        "job": "path-context",
+        "step": 6
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docker-base.yml:46",
+      "has": "docker/build-push-action@v7",
+      "what": "Build and push the container image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@v7",
+        "job": "demo",
+        "step": 5
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docker-demo.yml:43",
+      "has": "docker/build-push-action@v7",
+      "what": "Build and push the container image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@v7",
+        "job": "build-prod",
+        "step": 10
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docker.yml:104",
+      "has": "docker/build-push-action@v7",
+      "what": "Build and push the container image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "wger",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "ruff",
+        "check",
+        "--output-format=github"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ruff.yml:34",
+      "has": "uv run ruff check --output-format=github",
+      "also_in": [
+        "AGENTS.md:11"
+      ],
+      "what": "Lints the Python code with ruff and shows the violations in the pull request.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "wger",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "ruff",
+        "format",
+        "--check"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ruff.yml:37",
+      "has": "uv run ruff format --check",
+      "what": "Checks the format of the Python code with ruff without changing it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "wger",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "ruff",
+        "check",
+        "--fix",
+        "--exit-zero"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/formatter.yml:36",
+      "has": "uv run ruff check --fix --exit-zero",
+      "what": "Corrects the lint errors that ruff can fix by itself; a later step commits and pushes the change.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the sources."
+    },
+    {
+      "kind": "checks",
+      "unit": "wger",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "ruff",
+        "format"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/formatter.yml:39",
+      "has": "uv run ruff format",
+      "also_in": [
+        "AGENTS.md:12"
+      ],
+      "what": "Formats the Python code with ruff; the next step commits and pushes the change.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the sources."
+    },
+    {
+      "kind": "prepares",
+      "unit": "wger",
+      "root": ".",
+      "argv": [
+        "uv",
+        "sync",
+        "--only-group",
+        "dev"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ruff.yml:30",
+      "has": "uv sync --only-group dev",
+      "also_in": [
+        ".github/workflows/formatter.yml:29"
+      ],
+      "what": "Installs only the development tools, ruff among them, for the lint and format jobs.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "wger",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "./manage.py",
+        "makemigrations",
+        "--check",
+        "--dry-run"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:58",
+      "has": "uv run ./manage.py makemigrations --check --dry-run",
+      "also_in": [
+        "AGENTS.md:13"
+      ],
+      "what": "Fails when a model has a change without its migration, or an application has two heads of migrations.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "wger",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "coverage",
+        "lcov"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:65",
+      "has": "uv run coverage lcov",
+      "what": "Writes the coverage report of the tests that have just run, which a later step sends to Coveralls.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "wger",
+      "root": ".",
+      "argv": [
+        "docker",
+        "buildx",
+        "imagetools",
+        "create",
+        "$(jq -cr .tags | map(\"-t \" + .) | join(\" \") <<< $DOCKER_METADATA_OUTPUT_JSON)",
+        "$(printf ${{ env.REGISTRY_IMAGE }}@sha256:%s  *)"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docker.yml:176",
+      "has": "docker buildx imagetools create $(jq -cr '.tags | map(\"-t \" + .) | join(\" \")' <<< \"$DOCKER_METADATA_OUTPUT_JSON\")",
+      "what": "Joins the images built for each platform under the version tags and publishes the list to Docker Hub.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "wger",
+      "root": ".",
+      "argv": [
+        "docker",
+        "buildx",
+        "imagetools",
+        "inspect",
+        "${{ env.REGISTRY_IMAGE }}:${{ steps.meta.outputs.version }}"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docker.yml:181",
+      "has": "docker buildx imagetools inspect ${{ env.REGISTRY_IMAGE }}:${{ steps.meta.outputs.version }}",
+      "what": "Reads back from Docker Hub the image that the job has just published.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "wger",
+      "root": "wger",
+      "argv": [
+        "uv",
+        "run",
+        "python",
+        "../manage.py",
+        "makemessages",
+        "--all",
+        "--extension",
+        "html,txt,py,tpl"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "AGENTS.md:93",
+      "has": "uv run python ../manage.py makemessages --all --extension html,txt,py,tpl",
+      "from_docs": true,
+      "what": "Extracts the texts to translate from the code and the templates and updates the .po files kept in the repository.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "wger",
+      "root": "extras/authors",
+      "argv": [
+        "uv",
+        "run",
+        "generate_authors_api.py"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "extras/authors/README.md:17",
+      "has": "uv run generate_authors_api.py",
+      "from_docs": true,
+      "what": "Generates the list of the authors from the commits, with their GitHub profiles, before a release.",
+      "in_daodan": "not measured",
+      "note": "GitHub may limit the requests; a token raises the limit."
+    },
+    {
+      "kind": "maintains",
+      "unit": "wger",
+      "root": ".",
+      "argv": [
+        "python",
+        "manage.py",
+        "dumpdata",
+        "nutrition",
+        ">",
+        "extras/scripts/data.json"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "extras/open-food-facts/README.md:47",
+      "has": "python manage.py dumpdata nutrition > extras/scripts/data.json",
+      "from_docs": true,
+      "what": "Exports the nutrition data of the database to a file, the first step in updating the fixtures of the ingredients.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "wger",
+      "root": "extras/scripts",
+      "argv": [
+        "python",
+        "filter-fixtures.py"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "extras/open-food-facts/README.md:49",
+      "has": "python filter-fixtures.py",
+      "from_docs": true,
+      "what": "Turns the exported data into the fixtures of ingredients and weight units, which the next lines compress with zip.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -1589,6 +1898,16 @@
         {
           "where": "docs",
           "at": "AGENTS.md:9",
+          "how": "literal"
+        },
+        {
+          "at": "wger/tasks.py:209",
+          "where": "script",
+          "how": "variable"
+        },
+        {
+          "at": "wger/tasks.py:213",
+          "where": "script",
           "how": "literal"
         }
       ],
@@ -1821,7 +2140,7 @@
       "default_in": "settings/main.py:101",
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "wger/core/management/commands/generate-jwt-keys.py:79",
           "how": "reference"
         }
@@ -1843,7 +2162,7 @@
       "default_in": "settings/main.py:102",
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "wger/core/management/commands/generate-jwt-keys.py:78",
           "how": "reference"
         }
@@ -1926,7 +2245,7 @@
       "default_in": "settings/main.py:128",
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "wger/core/management/commands/generate-oidc-key.py:66",
           "how": "reference"
         }
@@ -3647,7 +3966,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "extras/open-food-facts/docker-compose.yml:9",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3657,7 +3976,7 @@
           "how": "literal"
         }
       ],
-      "what": "User of the temporary MongoDB."
+      "what": "User of the temporary MongoDB. The entrypoint of the mongo image reads it."
     },
     {
       "name": "MONGO_INITDB_ROOT_PASSWORD",
@@ -3666,7 +3985,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "extras/open-food-facts/docker-compose.yml:10",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3676,7 +3995,7 @@
           "how": "literal"
         }
       ],
-      "what": "Password of the temporary MongoDB."
+      "what": "Password of the temporary MongoDB. The entrypoint of the mongo image reads it."
     },
     {
       "name": "ME_CONFIG_MONGODB_ADMINUSERNAME",
@@ -3685,7 +4004,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "extras/open-food-facts/docker-compose.yml:18",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3695,7 +4014,7 @@
           "how": "literal"
         }
       ],
-      "what": "User with which Mongo Express reads the database."
+      "what": "User with which Mongo Express reads the database. The mongo-express image reads it."
     },
     {
       "name": "ME_CONFIG_MONGODB_ADMINPASSWORD",
@@ -3704,7 +4023,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "extras/open-food-facts/docker-compose.yml:19",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3714,7 +4033,7 @@
           "how": "literal"
         }
       ],
-      "what": "Password with which Mongo Express reads the database."
+      "what": "Password with which Mongo Express reads the database. The mongo-express image reads it."
     },
     {
       "name": "ME_CONFIG_MONGODB_URL",
@@ -3723,7 +4042,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "extras/open-food-facts/docker-compose.yml:20",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3733,7 +4052,7 @@
           "how": "literal"
         }
       ],
-      "what": "Address of the database for Mongo Express, with a password in it."
+      "what": "Address of the database for Mongo Express, with a password in it. The mongo-express image reads it."
     },
     {
       "name": "DOCKERHUB_USERNAME",
@@ -3846,6 +4165,120 @@
       "default_in": ".mcp.json:11",
       "set_in": [],
       "what": "Address of the instance the editor's MCP server talks to."
+    },
+    {
+      "name": "GITHUB_ENV",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/docker-base.yml:41",
+        ".github/workflows/docker.yml:43",
+        ".github/workflows/docker.yml:100"
+      ],
+      "default_in": null,
+      "what": "GitHub Actions runner variable used by workflow steps.",
+      "used_for": [
+        "release"
+      ],
+      "units": [],
+      "set_in": []
+    },
+    {
+      "name": "GITHUB_OUTPUT",
+      "secret": false,
+      "required": false,
+      "read_in": ".github/workflows/docker.yml:58",
+      "default_in": null,
+      "what": "GitHub Actions runner variable used by workflow steps.",
+      "used_for": [
+        "release"
+      ],
+      "units": [],
+      "set_in": []
+    },
+    {
+      "name": "RECAPTCHA_TESTING",
+      "secret": false,
+      "required": false,
+      "read_in": null,
+      "default_in": null,
+      "what": "Set by the base test case to skip the reCAPTCHA check. Nothing reads it: neither the project nor django-recaptcha 4.1.0, the version of the lockfile.",
+      "used_for": [
+        "tests"
+      ],
+      "units": [],
+      "set_in": [
+        {
+          "at": "wger/core/tests/base_testcase.py:161",
+          "where": "test",
+          "how": "literal"
+        }
+      ]
+    },
+    {
+      "name": "REGISTRY_IMAGE",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/docker.yml:74",
+        ".github/workflows/docker.yml:111",
+        ".github/workflows/docker.yml:165",
+        ".github/workflows/docker.yml:177",
+        ".github/workflows/docker.yml:181"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "what": "Image name passed to the metadata, push and manifest steps.",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker.yml:11",
+          "how": "reference"
+        }
+      ]
+    },
+    {
+      "name": "PLATFORM_PAIR",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/docker.yml:130"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "what": "Platform label used to name the digest artifact.",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker.yml:43",
+          "how": "variable"
+        }
+      ]
+    },
+    {
+      "name": "PATH",
+      "secret": false,
+      "required": false,
+      "read_in": "extras/docker/production/Dockerfile:79",
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "what": "Existing search path included when adding the local bin directory.",
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "extras/docker/production/Dockerfile:79",
+          "how": "variable"
+        }
+      ]
     }
   ],
   "logins": [
@@ -4040,12 +4473,6 @@
       "why": "the tests use Django's test client; there is no Selenium, Playwright or Cypress in the manifests"
     },
     {
-      "class": "other_kind",
-      "unit": "wger",
-      "what": "uv run ruff check --output-format=github and ruff format --check (.github/workflows/ruff.yml:34 and 37), ruff check --fix --exit-zero and ruff format (formatter.yml:36 and 39), uv sync --only-group dev for them, makemigrations --check --dry-run and coverage lcov (ci.yml:58 and 65), docker buildx imagetools (docker.yml:176 and 181), makemessages (AGENTS.md:93), uv run generate_authors_api.py (extras/authors/README.md:17), filter-fixtures.py and dumpdata (extras/open-food-facts/README.md:47 to 49)",
-      "why": "lint, format, migration check, coverage report, release and maintenance"
-    },
-    {
       "class": "port_not_declared",
       "unit": "wger",
       "what": "the port of the Flower page",
@@ -4146,6 +4573,11 @@
       "unit": "wger",
       "what": "wger start",
       "why": "the task exists at wger/tasks.py:58 but make_program does not register it (wger/tasks.py:308), so it is not a command"
+    },
+    {
+      "what": "No declared debugger launch or attach command.",
+      "why": "The console script, manage.py, CI workflows and tracked editor configuration provide no debugger launcher. The debugpy command is a proposal.",
+      "class": "no_debug"
     }
   ]
 }

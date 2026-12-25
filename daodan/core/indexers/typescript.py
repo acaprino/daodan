@@ -41,6 +41,12 @@ failed, a Node the preparation could not install (the preparation's log, `prepar
 a package folder no restore serves, an alias two units give different targets, a tsconfig that extends a file no
 install step generated (`_not_generated`).
 
+The container receives the memory and CPU budget `preparation.resources(preparation.node, ...)` grants (at least
+`MIN_FREE`, with `DAODAN_CPUS` and taskset affinity); Node's V8 heap is capped at
+`preparation.node.heap_mb(budget["memory"])` via `NODE_OPTIONS` for both `scip-typescript` and `typescript_unbound.js`.
+Past its heap Node aborts (exit 134, in the run's failure); past the container's cgroup limit the kernel kills it
+(`memory_limit_reached`).
+
 `hops` reads the statement that defines a name: `a = b`, `k: b.c`, `exports.f = g` and `{ k: name } = …` lead
 to the symbol the index references at the value or the key (CommonJS `module.exports = { f }` needs none: the
 index states it as a shared range); a function value leads to the function the snapshot declares there. A
@@ -142,8 +148,10 @@ cp {CONFIG} tsconfig.json || exit 70
 NODE_OPTIONS=--max-old-space-size={{heap}} {T}/node/bin/node "$(readlink -f {T}/npm/bin/scip-typescript)" index\
  --cwd {WORK} --output {OUT}/index.scip --no-progress-bar
 indexed=$?
-NODE_OPTIONS=--max-old-space-size={{heap}} {T}/node/bin/node {UNBOUND} {WORK}\
- "$(readlink -f {T}/npm/bin/scip-typescript)" > {OUT}/unbound.jsonl
+if [ "$indexed" -eq 0 ]; then
+  NODE_OPTIONS=--max-old-space-size={{heap}} {T}/node/bin/node {UNBOUND} {WORK}\
+ "$(readlink -f {T}/npm/bin/scip-typescript)" > {OUT}/unbound.jsonl || echo "DAODAN_UNBOUND $?"
+fi
 exit "$indexed"
 '''
 SUFFIXES = (".ts", ".tsx", ".mts", ".cts", ".js", ".jsx", ".mjs", ".cjs")
@@ -631,22 +639,21 @@ def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, tsc
     work_dir.mkdir(parents=True, exist_ok=True)
     runtime.clear(work_dir, "scip-typescript")
     aliases, gaps = _aliases(paths, members)
-    restored = _prepared(project_dir, roots, refused)
+    restored = node_modules(project_dir, _prepared(project_dir, roots, refused, runtime_roots=(), toolchains=toolchains),
+                            "TypeScript's resolver reads no .pnp.cjs")
     plan = restored["restores"]
     # A package another reaches by name (a member, a `file:` dependency) is installed by the restore that reaches it.
     reached = set((members or {}).values())
     gaps += [gap for gap in restored["gaps"] if gap["path"] not in reached]
-    # Resolve a range that excludes the image just as the dependency installer does. A range
-    # already met by the bundled interpreter needs no additional tool or network permission.
-    bundled = preparation.NEEDS["node"]["version"]
-    requested = [t for t in toolchains if t.get("tool") == "node" and t.get("version")]
-    use_bundled = all(versions.tool_request(str(t["version"])) == "range"
-                      and versions.admits("node", t["version"], bundled) is True for t in requested)
-    stated = [] if use_bundled else requested
-    chains = preparation.toolchains(stated)
+    stated = [t for t in toolchains if t.get("tool") == "node" and t.get("version")]
+    chains = preparation.toolchains(stated, required=("node",))
+    runtime_plan = restored.get("runtime", {})
+    gaps.extend(runtime_plan.get("gaps", ()))
+    chains["files"] = list(dict.fromkeys([*chains["files"], *runtime_plan.get("files", ())]))
+    chains["hosts"] = (*chains["hosts"], *runtime_plan.get("hosts", ()))
     # A name such as latest and a range need the interpreter selected inside Kiri.
     pin = next((str(t["version"]) for t in stated if versions.tool_request(str(t["version"])) == "pin"), "")
-    known = versions.npm_major(bundled if use_bundled else pin)
+    known = versions.npm_major(pin)
     major = str(known) if known is not None else """$(node -p 'process.versions.node.split(".")[0]')"""
     types = " ".join(["python3", TYPES, WORK, major, TYPES_DIR, *(shlex.quote(root or ".") for root in sorted(roots))])
     if files is None:
@@ -660,7 +667,8 @@ def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, tsc
                                               *components.include(parts)], tsconfig, aliases)
     extensions = list(_extending(project_dir, tsconfigs))
     generators = sorted({(folder, command) for _here, folder, _file, command in extensions if command})
-    restore_lines, shared = node_preparation.options(restored, stated, (declared or {}).get("hosts", ()))
+    restore_lines, shared = node_preparation.options(
+        restored, stated, (declared or {}).get("hosts", ()), install_runtime=True)
     prepare = PREPARE.format(node="\n".join(preparation.setup(["node"])["lines"]), install=INSTALL,
                              chains="\n".join(chains["lines"]),
                              restores="\n".join(restore_lines), types=types,
@@ -703,8 +711,18 @@ def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, tsc
         error["path"] for error in said if error["kind"] == "generation_failed"
         and any(command.startswith(error["manager"] + " ") for _f, command in generators)}
     log = out_dir / "execute.log"
-    gaps += _not_generated(project_dir, log.read_text(encoding="utf-8", errors="replace") if log.is_file() else "",
-                           ran, extensions=extensions)
+    exec_text = log.read_text(encoding="utf-8", errors="replace") if log.is_file() else ""
+    gaps += _not_generated(project_dir, exec_text, ran, extensions=extensions)
+    gaps += [
+        {
+            "kind": "checker_not_run",
+            "path": ".",
+            "detail": f"TypeScript's unbound-member pass ended with code {parts[1]} in the container: a member the index "
+                      "names nothing at keeps no cause",
+        }
+        for line in exec_text.splitlines()
+        if line.startswith("DAODAN_UNBOUND ") and len(parts := line.split()) >= 2 and parts[1].isdigit()
+    ]
     output = work_dir / "scip-typescript-0.scip"
     if result["state"] == "done" and result.get("exit_code") == 0 and (out_dir / "out/index.scip").is_file():
         os.replace(out_dir / "out/index.scip", output)

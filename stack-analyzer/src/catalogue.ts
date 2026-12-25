@@ -1,5 +1,19 @@
 import type { Rule, RuleDependency } from './types/rule.js';
 
+// Names kept for compatibility with stored maps. The rule completeness test rejects a live detector here.
+export const catalogueOnly = new Set([
+  'fabric',
+  'meilisearchcloud',
+  'railway.mongodb',
+  'railway.mysql',
+  'railway.postgres',
+  'railway.redis',
+  'replit.postgres',
+  'typesensecloud',
+  'apple.maps',
+  'vialink',
+]);
+
 /** A regular expression as a caller can rebuild it: `new RegExp(pattern, flags)`. `flags` is there only when there are some. */
 export interface CataloguePattern {
   pattern: string;
@@ -22,6 +36,7 @@ export interface CatalogueEntry {
   files?: { computed: true } | CataloguePattern | string[];
   dotenv?: string[];
   extensions?: string[];
+  catalogueOnly?: true;
 }
 
 function patternOf(expression: RegExp): CataloguePattern {
@@ -68,6 +83,7 @@ export function catalogue(rules: readonly Rule[]): CatalogueEntry[] {
       if (dotenv) entry.dotenv = dotenv;
       const extensions = listOf(rule.extensions);
       if (extensions) entry.extensions = extensions;
+      if (catalogueOnly.has(rule.tech)) entry.catalogueOnly = true;
       return entry;
     });
 }

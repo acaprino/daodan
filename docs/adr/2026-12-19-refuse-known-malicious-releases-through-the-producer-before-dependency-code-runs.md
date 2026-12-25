@@ -6,7 +6,7 @@
 ## Context
 
 Kiri's Node preparation installs the packages of a root and then runs their lifecycle scripts in a phase of its own.
-That code runs in the container before the dependency check of step 9 gives its verdict. A release that a
+That code runs in the container before the dependency check gives its verdict. A release that a
 malicious-package record names should not get that far, so a preventive decision must precede the install it protects.
 
 The preventive check lived in `daodan/security/`: it received the path of the npm lockfile, parsed it and extracted
@@ -89,7 +89,7 @@ on the local catalog.
 
 ## Related
 
-- [Run the analysis as nine steps with one owner per fact](2026-12-13-run-the-analysis-as-nine-steps-with-one-owner-per-fact.md)
+- [Run independent checks within the selected analysis steps](2026-12-22-run-independent-checks-within-the-selected-analysis-steps.md)
 - [Evolve the dependency check with each technology Daodan recognizes](2026-12-13-evolve-the-dependency-check-with-each-technology-daodan-recognizes.md)
 - [Check dependencies against one verified local edition](2026-12-13-check-dependencies-against-one-verified-local-edition.md)
 - [Install Node packages without their lifecycle scripts, then run the scripts in a phase of their own](2026-11-28-install-node-packages-without-lifecycle-scripts-then-rebuild.md)

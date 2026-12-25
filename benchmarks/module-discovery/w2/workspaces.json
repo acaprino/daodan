@@ -1,0 +1,63 @@
+[
+  {
+    "case": "hono",
+    "commit": "717dc17cb80bff270ddc557614fe3c3e1b916a1f",
+    "daodan": "2c0c841a62bf0f0b045fd0902365174ac99e55d5",
+    "packages": [
+      ".",
+      "adapters/aws-lambda",
+      "adapters/bun",
+      "adapters/cloudflare-workers",
+      "adapters/deno",
+      "adapters/lambda-edge",
+      "adapters/netlify",
+      "adapters/service-worker",
+      "adapters/vercel",
+      "benchmarks/query-param",
+      "benchmarks/routers"
+    ],
+    "failed": [
+      "benchmarks/jsx"
+    ]
+  },
+  {
+    "case": "polar",
+    "commit": "ee8e1c01492eeeb6bd773d35a51a01ed53e613dc",
+    "daodan": "2c0c841a62bf0f0b045fd0902365174ac99e55d5",
+    "packages": [
+      "clients",
+      "clients/adapters/adapter-utils",
+      "clients/adapters/better-auth",
+      "clients/adapters/nextjs",
+      "clients/adapters/nuxt",
+      "clients/adapters/tanstack-start",
+      "clients/apps/app",
+      "clients/apps/demo-app",
+      "clients/apps/mcp",
+      "clients/apps/orbit",
+      "clients/apps/web",
+      "clients/packages/checkout",
+      "clients/packages/cli",
+      "clients/packages/client",
+      "clients/packages/currency",
+      "clients/packages/i18n",
+      "clients/packages/orbit",
+      "clients/packages/oxlint-config",
+      "clients/packages/polar",
+      "clients/packages/typescript-config",
+      "clients/packages/ui",
+      "clients/scripts/box-codemod",
+      "docs",
+      "handbook",
+      "sdk/e2e",
+      "sdk/typescript",
+      "server/emails",
+      "server/polar/backoffice"
+    ],
+    "failed": [
+      ".",
+      "sdk/cli-commands",
+      "sdk/generator/cli_commands/template"
+    ]
+  }
+]

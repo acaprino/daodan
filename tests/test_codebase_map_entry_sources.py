@@ -100,9 +100,44 @@ def test_a_framework_source_runs_only_for_a_framework_the_stack_found():
     assert entry_points._chosen(None, ["remixrun", "tailwind"]) == (noir, react_router)
 
 
-def test_the_entry_points_follow_the_frameworks_of_the_stack_record_of_its_inventory(tmp_path):
-    """A stack record of this inventory chooses the sources, and the record is stale once it names other frameworks; a stack
-    that did not run, or a record of another inventory, chooses nothing."""
+def test_unknown_method_stays_explicit_and_sibling_modules_keep_their_own_routes():
+    endpoint = {"url": "/health", "protocol": "http", "handler": {"path": "/work/shared.py", "name": "health"}}
+    [route] = noir.rows({"endpoints": [endpoint]}, "/work")
+    assert "method" in route and route["method"] is None
+    first = {**route, "reader": "next", "module": "a", "method": "GET", "schema": "/health"}
+    second = {**first, "reader": "noir", "module": "b"}
+    assert entry_points.one_entry([first, second]) == [first, second]
+    unknown = {**second, "method": None, "module": "a"}
+    assert entry_points.one_entry([first, unknown]) == [first, unknown]
+
+
+@pytest.mark.parametrize("expr, expected", [
+    ("this.send.bind(this)", True), ("this.send.bind(other)", False), ("this.send.bind(this, 1)", False),
+    ("other.send.bind(this)", False), ("this.save.bind(this)", False), ("this.send()", False),
+])
+def test_bound_method_follows_only_the_same_receiver_and_member(expr, expected):
+    from daodan.core import entries
+    source = expr.encode()
+    value = entries._parse(source, "javascript").named_children[0].named_children[0]
+    assert entries._bound_receiver(value, source, "send") is expected
+
+
+def test_step_six_keeps_declared_starts_across_modules_without_reconstructing_in_flows(tmp_path):
+    files = {f"{root}/package.json": '{"scripts":{"start":"node secret-argument.js"}}' for root in ("ui", "tools/ui")}
+    _, manifest = manifest_of(tmp_path, files)
+    report = premap.write(manifest)
+    assert len(report["starts"]) == 2
+    record = entry_points.write(manifest, sources=(), stated=report)
+    direct, gaps = entry_points.rows(record)
+    assert {row["declared_in"] for row in direct} == {start["declared_in"] for start in report["starts"]}
+    assert all(row["gap"] and row["reader"] == "manifesto" for row in direct)
+    assert "secret-argument" not in json.dumps(direct)
+    assert evidence(manifest) == (direct, gaps)
+    assert entry_points._premap_inputs({**report, "starts": []}) != record["binding"]["premap"]
+
+
+def test_the_entry_points_keep_direct_framework_declarations_even_when_the_stack_misses_them(tmp_path):
+    """Only a change in effective sources invalidates the record."""
     from daodan.core import stack_recognition
     from daodan.core.snapshot_store import inventory_digest, open_snapshot
     _, manifest = manifest_of(tmp_path, {"web/package.json": '{"dependencies": {"next": "15.0.0"}}\n'})
@@ -126,12 +161,12 @@ def test_the_entry_points_follow_the_frameworks_of_the_stack_record_of_its_inven
     stack(["nodejs"])
     premap.write(manifest)
     record = entry_points.ensure(manifest, sources=(noir, nextjs), runner=run)
-    assert [s["source"].partition("@")[0] for s in record["sources"]] == ["noir"] and nextjs.NAME not in asked
+    assert [s["source"].partition("@")[0] for s in record["sources"]] == ["noir", "next"] and nextjs.NAME in asked
     assert entry_points.state(manifest, sources=(noir, nextjs), runner=run)["state"] == "fresh"
     stack(["nextjs"], strength="mentioned")
     assert entry_points.state(manifest, sources=(noir, nextjs), runner=run)["state"] == "fresh"
     stack(["nextjs", "nodejs"])
-    assert entry_points.state(manifest, sources=(noir, nextjs), runner=run)["state"] == "stale"
+    assert entry_points.state(manifest, sources=(noir, nextjs), runner=run)["state"] == "fresh"
     record = entry_points.ensure(manifest, sources=(noir, nextjs), runner=run)
     assert [s["source"].partition("@")[0] for s in record["sources"]] == ["noir", "next"] and nextjs.NAME in asked
     for other in ({"inventory": "another"}, {"ran": "failed"}):  # every source again
@@ -152,3 +187,126 @@ def test_the_entry_points_are_a_step_of_their_own_after_scan(tmp_path):
     assert result["find_entry_points"]["entry_points"] == str(entry_points.path(manifest))
     assert entry_points.state(manifest)["state"] == "fresh"
     assert {event["step"] for event in seen} == {"find_entry_points"}
+
+
+def test_find_entry_points_reports_declaration_gaps_on_bus_and_in_summary(tmp_path):
+    from daodan.core import pipeline
+
+    _, manifest = manifest_of(tmp_path, {
+        "package.json": '{"dependencies": {"react-router-dom": "^7.0.0"}}\n',
+        "src/app.js": "export function run() {}\n",
+    })
+    pipeline.run(manifest, start="find_modules", stop="find_modules", fast_scan=True)
+    seen = []
+    result = pipeline.run(manifest, listeners=[seen.append], start="find_entry_points", stop="find_entry_points",
+                          fast_scan=True)
+    record = entry_points.read_record(manifest)
+    assert record["declaration_gaps"]
+    assert any("react-router-dom" in g["detail"] for g in record["declaration_gaps"])
+    assert result["find_entry_points"]["gaps"] == len(record["gaps"]) + len(record["declaration_gaps"])
+    emitted = [e["data"]["gap"] for e in seen if e["kind"] == "gap" and e["step"] == "find_entry_points"]
+    for gap in record["declaration_gaps"]:
+        assert gap in emitted
+    fresh = pipeline.run(manifest, start="find_entry_points", stop="find_entry_points", fast_scan=True)
+    assert fresh["find_entry_points"]["gaps"] == result["find_entry_points"]["gaps"]
+
+
+def test_frameworks_folders_recognizes_npm_aliases_and_ignores_shadowed_names():
+    from types import SimpleNamespace
+    from daodan.core.entry_points import frameworks
+
+    files = {
+        "aliased/package.json": json.dumps({"dependencies": {"my-next": "npm:next@^15.5.0"}}),
+        "scoped/package.json": json.dumps({"devDependencies": {"ng": "NpM:@angular/core@^20.0.0"}}),
+        "shadowed/package.json": json.dumps({"dependencies": {"next": "npm:other@^1.0.0"}}),
+        "invalid/package.json": json.dumps({"dependencies": {"bad": "npm:./local", "nested": "npm:next@npm:other"}}),
+        "plain/package.json": json.dumps({"dependencies": {"next": "16.0.0"}}),
+        "peer/package.json": json.dumps({"peerDependencies": {"my-next": "npm:next@^15.5.0"}}),
+    }
+    inventory = SimpleNamespace(files=list(files), text=files.__getitem__)
+    context = SimpleNamespace(inventory=inventory, stated={})
+    assert frameworks.folders(context, ("next",)) == ["aliased", "plain"]
+    assert frameworks.folders(context, ("@angular/core",)) == ["scoped"]
+    assert frameworks.package_version(context, "aliased", ("next",)) == "^15.5.0"
+    assert frameworks.package_version(context, "plain", ("next",)) == "16.0.0"
+    assert frameworks.package_version(context, "shadowed", ("next",)) is None
+
+    catalog_files = {"cat/package.json": json.dumps({"dependencies": {"my-next": "catalog:"}})}
+    cat_ctx = SimpleNamespace(
+        inventory=SimpleNamespace(files=list(catalog_files), text=catalog_files.__getitem__),
+        stated={"packages": [{"ecosystem": "npm", "name": "my-next", "package_name": "next",
+                              "group": "dependencies", "declared_in": "cat/package.json#L1", "version": "^15.5.0"}]},
+    )
+    assert frameworks.folders(cat_ctx, ("next",)) == ["cat"]
+    assert frameworks.package_version(cat_ctx, "cat", ("next",)) == "^15.5.0"
+
+
+def test_inline_bound_method_resolves_and_extra_bound_args_emit_gap(tmp_path):
+    from daodan.core import entries
+
+    source = (
+        "class Panel {\n"
+        "  constructor() {\n"
+        "    this.onPartial = this.onPartial.bind(this, 42);\n"
+        "  }\n"
+        "  init(button, other) {\n"
+        "    button.addEventListener('click', this.onClick.bind(this));\n"
+        "    button.addEventListener('click', this.onClick.bind(this, 1));\n"
+        "    button.addEventListener('click', this.onPartial);\n"
+        "    button.addEventListener('click', this.onClick.bind(other));\n"
+        "  }\n"
+        "  onClick() {}\n"
+        "  onPartial(x) {}\n"
+        "}\n"
+    )
+    _, manifest = manifest_of(tmp_path, {"panel.js": source})
+    rows = [r for r in entries._stored_rows(manifest) if r.get("event") == "click"]
+    by_site = {r["site"]: r for r in rows}
+    assert by_site["panel.js:6"]["symbol"] == "panel.js::Panel.onClick"
+    assert by_site["panel.js:6"].get("gap") is None
+    assert by_site["panel.js:6"]["handler_source"] == "classe"
+    assert "extra arguments" in by_site["panel.js:7"]["gap"]
+    assert by_site["panel.js:7"]["symbol"] == "panel.js::Panel.init"
+    assert "extra arguments" in by_site["panel.js:8"]["gap"]
+    assert by_site["panel.js:8"]["symbol"] == "panel.js::Panel.init"
+    assert "panel.js:9" not in by_site
+
+
+def test_entry_points_inputs_track_helper_scripts_and_queries(monkeypatch):
+    from pathlib import Path
+    from daodan.core.router import CatalogRouter
+
+    assert isinstance(entry_points._READER_ROUTER, CatalogRouter)
+    base = entry_points._inputs("d", "/root", "p", entry_points.SOURCES)
+    real_read_bytes = Path.read_bytes
+    for name in ("angular_templates.mjs", "astro_templates.mjs", "nuxt_pages.mjs", "entry-queries.json"):
+        monkeypatch.setattr(
+            Path, "read_bytes",
+            lambda self, target=name: b"modified" if self.name == target else real_read_bytes(self),
+        )
+        assert entry_points._inputs("d", "/root", "p", entry_points.SOURCES) != base, name
+
+
+def test_ipc_command_adapter_emits_gap_when_target_has_no_graph_node():
+    from types import SimpleNamespace
+    from daodan.core import link_strategies
+
+    facts = SimpleNamespace(
+        declarations={"src-tauri/src/lib.rs::save_item": {"file": "src-tauri/src/lib.rs", "line": 10}},
+        node=lambda _ident: None,
+    )
+    ref = {
+        "kind": "call",
+        "file": "src/ui.ts",
+        "span": [5, 2, 5, 18],
+        "target_id": "src-tauri/src/lib.rs::save_item",
+        "lexical_target_id": "src-tauri/src/lib.rs::save_item",
+        "tauri_command": "save_item",
+    }
+    match, gap = link_strategies.IpcCommandAdapter().match_ref(ref, facts, "src/ui.ts::save", "src/ui.ts:5")
+    assert match is None
+    assert gap == {
+        "site": "src/ui.ts:5",
+        "symbol": "src/ui.ts::save",
+        "reason": "Tauri invoke: target function has no graph node",
+    }

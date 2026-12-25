@@ -12,7 +12,6 @@
         "python",
         "makefile",
         "batch",
-        "restructuredtext",
         "markdown"
       ],
       "toolchains": [
@@ -35,11 +34,6 @@
           "tool": "python",
           "version": "py310, py311, py312, py313, py314, py315",
           "declared_in": "tox.ini:6"
-        },
-        {
-          "tool": "python",
-          "version": "3.12",
-          "declared_in": ".readthedocs.yml:17"
         },
         {
           "tool": "python",
@@ -76,22 +70,18 @@
         "tox",
         "attrs",
         "typing-extensions",
-        "sphinx",
-        "sphinx-rtd-theme",
-        "sphinx-copybutton",
-        "restructuredtext",
         "asv",
         "codespell",
         "faqtory",
         "wcwidth",
         "emoji",
+        "click",
         "ctypes",
         "make",
         "github.actions",
         "codecov",
         "codeql",
-        "dependabot",
-        "readthedocs"
+        "dependabot"
       ],
       "test": {
         "command": "uv run pytest tests -v --cov=./rich --cov-report=xml:./coverage.xml --cov-report term-missing",
@@ -104,9 +94,57 @@
       "category": "module",
       "kind": "library",
       "surfaces": []
+    },
+    {
+      "name": null,
+      "root": "docs",
+      "tool": "pip",
+      "manifest": "docs/requirements.txt",
+      "lockfile": null,
+      "languages": [
+        "restructuredtext",
+        "python",
+        "makefile",
+        "batch"
+      ],
+      "toolchains": [
+        {
+          "tool": "python",
+          "version": "3.12",
+          "declared_in": ".readthedocs.yml:17"
+        }
+      ],
+      "technologies": [
+        "python",
+        "pip",
+        "sphinx",
+        "sphinx-rtd-theme",
+        "sphinx-copybutton",
+        "restructuredtext",
+        "make",
+        "readthedocs"
+      ],
+      "runnable": false,
+      "description": "Sphinx site of Rich: user guide and API reference, built by Read the Docs, make docs or the tox docs environment.",
+      "category": "support",
+      "kind": "docs",
+      "surfaces": []
     }
   ],
-  "module_edges": [],
+  "module_edges": [
+    {
+      "from": "docs",
+      "to": "rich",
+      "kind": "docs",
+      "at": "docs/source/reference/console.rst:4",
+      "via": "autodoc imports the installed package to read its docstrings, and docs/source/conf.py takes the version from its metadata",
+      "declared_in": [
+        "docs/source/conf.py:41",
+        "docs/source/conf.py:32",
+        ".readthedocs.yml:22"
+      ]
+    }
+  ],
   "externals": [
     {
       "registry": "github.actions",
@@ -204,6 +242,7 @@
       ]
     },
     {
+      "registry": "pypi",
       "name": "PyPI",
       "type": "servizio o API",
       "url": "https://pypi.org/simple",
@@ -233,10 +272,42 @@
       "type": "servizio o API",
       "url": "https://cdnjs.cloudflare.com",
       "declared_in": [
-        "docs/source/conf.py:76"
+        "docs/source/conf.py:76",
+        "rich/_export_format.py:28"
       ],
       "used_by": [
-        "docs/source/conf.py:76"
+        "docs/source/conf.py:76",
+        "rich/_export_format.py:28"
+      ]
+    },
+    {
+      "name": "randomuser.me",
+      "type": "servizio o API",
+      "declared_in": [
+        "examples/columns.py:25"
+      ],
+      "used_by": [
+        "examples/columns.py"
+      ]
+    },
+    {
+      "name": "www.textualize.io",
+      "type": "servizio o API",
+      "declared_in": [
+        "examples/file_progress.py:7"
+      ],
+      "used_by": [
+        "examples/file_progress.py"
+      ]
+    },
+    {
+      "name": "User-supplied download URL",
+      "type": "servizio o API",
+      "declared_in": [
+        "examples/downloader.py:50"
+      ],
+      "used_by": [
+        "examples/downloader.py"
       ]
     }
   ],
@@ -264,6 +335,86 @@
         "module": "rich",
         "at": "rich/tree.py:204",
         "how": "python -m rich.tree (README.md:323): shows a tree demo"
+      },
+      {
+        "module": "rich",
+        "at": "rich/json.py:105",
+        "how": "python -m rich.json cats.json (docs/source/console.rst:91): pretty prints a JSON file, or standard input with -"
+      },
+      {
+        "module": "rich",
+        "at": "rich/markdown.py:707",
+        "how": "python -m rich.markdown README.md (docs/source/markdown.rst:25): renders a Markdown file, or standard input with -, in the system pager with --page"
+      },
+      {
+        "module": "rich",
+        "at": "rich/syntax.py:858",
+        "how": "python -m rich.syntax syntax.py (docs/source/syntax.rst:52): highlights a source file, or standard input with -"
+      },
+      {
+        "module": "rich",
+        "at": "rich/default_styles.py:173",
+        "how": "python -m rich.default_styles (docs/source/style.rst:147): lists the default styles, as HTML with --html"
+      },
+      {
+        "module": "rich",
+        "at": "rich/theme.py:114",
+        "how": "python -m rich.theme (docs/source/style.rst:146): prints the default theme"
+      },
+      {
+        "module": "rich",
+        "at": "rich/box.py:423",
+        "how": "python -m rich.box (docs/source/appendix/box.rst:18): shows the box styles"
+      },
+      {
+        "module": "rich",
+        "at": "rich/status.py:108",
+        "how": "python -m rich.status (docs/source/console.rst:123): shows a status demo"
+      },
+      {
+        "module": "rich",
+        "at": "rich/layout.py:408",
+        "how": "python -m rich.layout (docs/source/layout.rst:8): shows a layout demo"
+      },
+      {
+        "module": "rich",
+        "at": "rich/live.py:300",
+        "how": "python -m rich.live (docs/source/live.rst:10): shows a live display demo"
+      },
+      {
+        "module": "rich",
+        "at": "rich/markup.py:236",
+        "how": "python -m rich.markup (docs/source/markup.rst:10): shows a console markup demo"
+      },
+      {
+        "module": "rich",
+        "at": "rich/emoji.py:76",
+        "how": "python -m rich.emoji (docs/source/markup.rst:97): shows the emoji list"
+      },
+      {
+        "module": "rich",
+        "at": "rich/pretty.py:939",
+        "how": "python -m rich.pretty (docs/source/pretty.rst:8): shows a pretty printing demo"
+      },
+      {
+        "module": "rich",
+        "at": "rich/repr.py:109",
+        "how": "python -m rich.repr (docs/source/pretty.rst:72): shows a rich repr demo"
+      },
+      {
+        "module": "rich",
+        "at": "rich/progress.py:1647",
+        "how": "python -m rich.progress (docs/source/progress.rst:12): shows a progress bar demo"
+      },
+      {
+        "module": "rich",
+        "at": "rich/prompt.py:362",
+        "how": "python -m rich.prompt (docs/source/prompt.rst:40): shows a prompt demo"
+      },
+      {
+        "module": "rich",
+        "at": "rich/traceback.py:886",
+        "how": "python -m rich.traceback (docs/source/traceback.rst:8): shows a traceback demo"
       }
     ],
     "example": [
@@ -592,6 +743,198 @@
         "symbol": "rich/_extension.py::load_ipython_extension",
         "at": "rich/_extension.py:4",
         "what": "IPython extension loaded with %load_ext rich"
+      },
+      {
+        "module": "rich",
+        "symbol": "rich/prompt.py::FloatPrompt",
+        "at": "rich/prompt.py:324",
+        "what": "decimal number prompt"
+      },
+      {
+        "module": "rich",
+        "symbol": "rich/progress.py::open",
+        "at": "rich/progress.py:414",
+        "what": "open a file and show progress while it is read"
+      },
+      {
+        "module": "rich",
+        "symbol": "rich/json.py::JSON",
+        "at": "rich/json.py:9",
+        "what": "JSON pretty printing renderable"
+      },
+      {
+        "module": "rich",
+        "symbol": "rich/theme.py::Theme",
+        "at": "rich/theme.py:7",
+        "what": "named styles, also read from a configuration file"
+      },
+      {
+        "module": "rich",
+        "symbol": "rich/style.py::Style",
+        "at": "rich/style.py:40",
+        "what": "text style"
+      },
+      {
+        "module": "rich",
+        "symbol": "rich/color.py::Color",
+        "at": "rich/color.py:303",
+        "what": "terminal color"
+      },
+      {
+        "module": "rich",
+        "symbol": "rich/status.py::Status",
+        "at": "rich/status.py:10",
+        "what": "status line with a spinner"
+      },
+      {
+        "module": "rich",
+        "symbol": "rich/spinner.py::Spinner",
+        "at": "rich/spinner.py:13",
+        "what": "spinner animation"
+      },
+      {
+        "module": "rich",
+        "symbol": "rich/columns.py::Columns",
+        "at": "rich/columns.py:16",
+        "what": "columns"
+      },
+      {
+        "module": "rich",
+        "symbol": "rich/layout.py::Layout",
+        "at": "rich/layout.py:132",
+        "what": "screen divided into regions"
+      },
+      {
+        "module": "rich",
+        "symbol": "rich/console.py::Group",
+        "at": "rich/console.py:444",
+        "what": "group of renderables"
+      },
+      {
+        "module": "rich",
+        "symbol": "rich/console.py::group",
+        "at": "rich/console.py:477",
+        "what": "decorator that makes a group from an iterable"
+      },
+      {
+        "module": "rich",
+        "symbol": "rich/rule.py::Rule",
+        "at": "rich/rule.py:10",
+        "what": "horizontal rule"
+      },
+      {
+        "module": "rich",
+        "symbol": "rich/align.py::Align",
+        "at": "rich/align.py:17",
+        "what": "alignment"
+      },
+      {
+        "module": "rich",
+        "symbol": "rich/padding.py::Padding",
+        "at": "rich/padding.py:19",
+        "what": "padding"
+      },
+      {
+        "module": "rich",
+        "symbol": "rich/styled.py::Styled",
+        "at": "rich/styled.py:11",
+        "what": "style applied to a renderable"
+      },
+      {
+        "module": "rich",
+        "symbol": "rich/bar.py::Bar",
+        "at": "rich/bar.py:15",
+        "what": "solid bar"
+      },
+      {
+        "module": "rich",
+        "symbol": "rich/progress_bar.py::ProgressBar",
+        "at": "rich/progress_bar.py:18",
+        "what": "progress bar renderable"
+      },
+      {
+        "module": "rich",
+        "symbol": "rich/emoji.py::Emoji",
+        "at": "rich/emoji.py:20",
+        "what": "emoji by name"
+      },
+      {
+        "module": "rich",
+        "symbol": "rich/markup.py::render",
+        "at": "rich/markup.py:106",
+        "what": "console markup to styled text"
+      },
+      {
+        "module": "rich",
+        "symbol": "rich/markup.py::escape",
+        "at": "rich/markup.py:48",
+        "what": "escape text so that it is not read as markup"
+      },
+      {
+        "module": "rich",
+        "symbol": "rich/highlighter.py::Highlighter",
+        "at": "rich/highlighter.py:17",
+        "what": "base class of highlighters"
+      },
+      {
+        "module": "rich",
+        "symbol": "rich/highlighter.py::RegexHighlighter",
+        "at": "rich/highlighter.py:61",
+        "what": "highlighter driven by regular expressions"
+      },
+      {
+        "module": "rich",
+        "symbol": "rich/pretty.py::Pretty",
+        "at": "rich/pretty.py:237",
+        "what": "pretty printed object as a renderable"
+      },
+      {
+        "module": "rich",
+        "symbol": "rich/pretty.py::pretty_repr",
+        "at": "rich/pretty.py:862",
+        "what": "pretty printed object as a string"
+      },
+      {
+        "module": "rich",
+        "symbol": "rich/repr.py::auto",
+        "at": "rich/repr.py:23",
+        "what": "decorator that writes the repr of a class"
+      },
+      {
+        "module": "rich",
+        "symbol": "rich/traceback.py::Traceback",
+        "at": "rich/traceback.py:250",
+        "what": "traceback renderable"
+      },
+      {
+        "module": "rich",
+        "symbol": "rich/segment.py::Segment",
+        "at": "rich/segment.py:48",
+        "what": "piece of text with a style, the unit of the console protocol"
+      },
+      {
+        "module": "rich",
+        "symbol": "rich/measure.py::Measurement",
+        "at": "rich/measure.py:11",
+        "what": "minimum and maximum width of a renderable"
+      },
+      {
+        "module": "rich",
+        "symbol": "rich/control.py::Control",
+        "at": "rich/control.py:48",
+        "what": "terminal control codes as a renderable"
+      },
+      {
+        "module": "rich",
+        "symbol": "rich/protocol.py::is_renderable",
+        "at": "rich/protocol.py:9",
+        "what": "whether an object can be rendered"
+      },
+      {
+        "module": "rich",
+        "symbol": "rich/abc.py::RichRenderable",
+        "at": "rich/abc.py:4",
+        "what": "base class that recognises rich renderables"
       }
     ],
     "scheduled": [
@@ -603,8 +946,14 @@
       },
       {
         "module": "rich",
-        "what": "Dependabot updates of pip and GitHub Actions dependencies",
+        "what": "Dependabot updates of pip dependencies",
         "at": ".github/dependabot.yml:11",
+        "every": "daily"
+      },
+      {
+        "module": "rich",
+        "what": "Dependabot updates of GitHub Actions",
+        "at": ".github/dependabot.yml:15",
         "every": "daily"
       }
     ],
@@ -1188,6 +1537,21 @@
       "what": "Read the Docs installs docs/requirements.txt and the package with pip"
     },
     {
+      "caller": "docs/source/conf.py:71",
+      "to": "Python documentation",
+      "what": "intersphinx reads the object inventory for links to the standard library"
+    },
+    {
+      "caller": "docs/source/conf.py:76",
+      "to": "cdnjs",
+      "what": "every documentation page links the Fira Code style sheet"
+    },
+    {
+      "caller": "rich/_export_format.py:28",
+      "to": "cdnjs",
+      "what": "the exported SVG names the Fira Code web fonts, which its viewer downloads"
+    },
+    {
       "caller": "rich/jupyter.py:91",
       "to": "jupyter",
       "what": "IPython display of the rendered HTML and text"
@@ -1209,7 +1573,7 @@
     },
     {
       "caller": "examples/downloader.py:50",
-      "to": "any URL given on the command line",
+      "to": "User-supplied download URL",
       "what": "the downloader example downloads files"
     }
   ],
@@ -1255,6 +1619,52 @@
       "writes": [
         "asv.conf.json:22"
       ],
+      "reads": [
+        "benchmarks/README.md:17"
+      ]
+    },
+    "file/input files": {
+      "node_type": "filesystem",
+      "kind": "files at paths chosen by the caller: source code, Markdown, JSON or any file read with progress",
+      "writes": [],
+      "reads": [
+        "rich/syntax.py:347",
+        "rich/markdown.py:777",
+        "rich/json.py:134",
+        "rich/progress.py:1366"
+      ]
+    },
+    "file/theme files": {
+      "node_type": "filesystem",
+      "kind": "theme configuration files with a styles section, at a path chosen by the caller",
+      "writes": [],
+      "reads": [
+        "rich/theme.py:73"
+      ]
+    },
+    "file/benchmark website": {
+      "node_type": "filesystem",
+      "kind": "static HTML pages generated by asv publish, ignored by git",
+      "declared_in": [
+        "asv.conf.json:21",
+        ".gitignore:118"
+      ],
+      "writes": [
+        "benchmarks/README.md:25"
+      ],
+      "reads": [
+        "benchmarks/README.md:26"
+      ]
+    },
+    "file/example output files": {
+      "node_type": "filesystem",
+      "kind": "files the example scripts write in the current folder or at a path given as argument",
+      "writes": [
+        "examples/downloader.py:56",
+        "examples/cp_progress.py:16",
+        "examples/export.py:33",
+        "examples/export.py:45"
+      ],
       "reads": []
     }
   },
@@ -1266,7 +1676,9 @@
         "rich/console.py:679"
       ],
       "reads": [
-        "rich/console.py:679"
+        "rich/console.py:679",
+        "rich/console.py:1024",
+        "rich/diagnose.py:32"
       ],
       "note": "console width when no width is given"
     },
@@ -1277,7 +1689,9 @@
         "rich/console.py:683"
       ],
       "reads": [
-        "rich/console.py:683"
+        "rich/console.py:683",
+        "rich/console.py:1027",
+        "rich/diagnose.py:32"
       ],
       "note": "console height when no height is given"
     },
@@ -1288,7 +1702,8 @@
         "rich/console.py:654"
       ],
       "reads": [
-        "rich/console.py:654"
+        "rich/console.py:654",
+        "rich/diagnose.py:32"
       ],
       "note": "width inside Jupyter"
     },
@@ -1299,7 +1714,8 @@
         "rich/console.py:660"
       ],
       "reads": [
-        "rich/console.py:660"
+        "rich/console.py:660",
+        "rich/diagnose.py:32"
       ],
       "note": "height inside Jupyter"
     },
@@ -1310,7 +1726,8 @@
         "rich/console.py:722"
       ],
       "reads": [
-        "rich/console.py:722"
+        "rich/console.py:722",
+        "rich/diagnose.py:32"
       ],
       "note": "disables color when set to a non-empty value"
     },
@@ -1321,7 +1738,8 @@
         "rich/console.py:725"
       ],
       "reads": [
-        "rich/console.py:725"
+        "rich/console.py:725",
+        "rich/diagnose.py:32"
       ],
       "note": "forces interactive mode on or off"
     },
@@ -1332,7 +1750,8 @@
         "rich/console.py:799"
       ],
       "reads": [
-        "rich/console.py:799"
+        "rich/console.py:799",
+        "rich/diagnose.py:32"
       ],
       "note": "truecolor or 24bit selects the truecolor system"
     },
@@ -1343,7 +1762,9 @@
         "rich/console.py:802"
       ],
       "reads": [
-        "rich/console.py:802"
+        "rich/console.py:802",
+        "rich/console.py:980",
+        "rich/diagnose.py:32"
       ],
       "note": "selects the color system; dumb or unknown disable terminal features"
     },
@@ -1354,7 +1775,8 @@
         "rich/console.py:949"
       ],
       "reads": [
-        "rich/console.py:949"
+        "rich/console.py:949",
+        "rich/diagnose.py:32"
       ],
       "note": "forces terminal mode on or off"
     },
@@ -1390,6 +1812,50 @@
         "rich/_unicode_data/__init__.py:61"
       ],
       "note": "Unicode version of the cell width table, latest by default"
+    },
+    {
+      "key": "CLICOLOR",
+      "kind": "environment variable",
+      "declared_in": [
+        "rich/diagnose.py:18"
+      ],
+      "reads": [
+        "rich/diagnose.py:32"
+      ],
+      "note": "only shown in the report of python -m rich.diagnose"
+    },
+    {
+      "key": "JPY_PARENT_PID",
+      "kind": "environment variable",
+      "declared_in": [
+        "rich/diagnose.py:21"
+      ],
+      "reads": [
+        "rich/diagnose.py:32"
+      ],
+      "note": "only shown in the report of python -m rich.diagnose"
+    },
+    {
+      "key": "TERM_PROGRAM",
+      "kind": "environment variable",
+      "declared_in": [
+        "rich/diagnose.py:26"
+      ],
+      "reads": [
+        "rich/diagnose.py:32"
+      ],
+      "note": "only shown in the report of python -m rich.diagnose"
+    },
+    {
+      "key": "VSCODE_VERBOSE_LOGGING",
+      "kind": "environment variable",
+      "declared_in": [
+        "rich/diagnose.py:30"
+      ],
+      "reads": [
+        "rich/diagnose.py:32"
+      ],
+      "note": "only shown in the report of python -m rich.diagnose"
     },
     {
       "key": "TERM",
@@ -1457,6 +1923,141 @@
       ],
       "reads": [],
       "note": "module-root = \"\": the package is rich/ at the root"
+    },
+    {
+      "key": "MANPAGER",
+      "kind": "environment variable read by pydoc",
+      "declared_in": [
+        "docs/source/console.rst:349"
+      ],
+      "reads": [
+        "rich/pager.py:21"
+      ],
+      "note": "pager program of console.pager(), before PAGER"
+    },
+    {
+      "key": "PAGER",
+      "kind": "environment variable read by pydoc",
+      "declared_in": [
+        "docs/source/console.rst:349"
+      ],
+      "reads": [
+        "rich/pager.py:21"
+      ],
+      "note": "pager program of console.pager() when MANPAGER is not set"
+    },
+    {
+      "key": "SPHINXOPTS",
+      "kind": "environment variable read by make",
+      "declared_in": [
+        "docs/Makefile:6"
+      ],
+      "reads": [
+        "docs/Makefile:20",
+        "docs/make.bat:28"
+      ],
+      "note": "extra options for sphinx-build"
+    },
+    {
+      "key": "SPHINXBUILD",
+      "kind": "environment variable read by make",
+      "value": "sphinx-build",
+      "declared_in": [
+        "docs/Makefile:7"
+      ],
+      "reads": [
+        "docs/Makefile:20",
+        "docs/make.bat:28"
+      ],
+      "note": "path of sphinx-build"
+    },
+    {
+      "key": "CODECOV_TOKEN",
+      "kind": "CI workflow secret",
+      "declared_in": [
+        ".github/workflows/pythonpackage.yml:36"
+      ],
+      "reads": [
+        ".github/workflows/pythonpackage.yml:36"
+      ],
+      "note": "token of the coverage upload, kept in the repository secrets"
+    },
+    {
+      "key": "O",
+      "kind": "make variable, also read from the environment",
+      "declared_in": [
+        "docs/Makefile:18"
+      ],
+      "reads": [
+        "docs/Makefile:20",
+        "docs/make.bat:28"
+      ],
+      "note": "shortcut for extra sphinx-build options, after SPHINXOPTS"
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "kind": "CI workflow secret",
+      "declared_in": [
+        ".github/workflows/readmechanged.yml:17"
+      ],
+      "reads": [
+        ".github/workflows/readmechanged.yml:24"
+      ],
+      "note": "token of gh for the README announcement, from the repository secret GHP_README_WORKFLOW"
+    },
+    {
+      "key": "GIT_SHA",
+      "kind": "CI workflow variable",
+      "declared_in": [
+        ".github/workflows/readmechanged.yml:18"
+      ],
+      "reads": [
+        ".github/workflows/readmechanged.yml:20",
+        ".github/workflows/readmechanged.yml:22"
+      ],
+      "note": "commit named in the README announcement"
+    },
+    {
+      "key": "TITLE",
+      "kind": "CI workflow variable",
+      "declared_in": [
+        ".github/workflows/newissue.yml:18"
+      ],
+      "reads": [
+        ".github/workflows/newissue.yml:19"
+      ],
+      "note": "title of the new issue"
+    },
+    {
+      "key": "OS",
+      "kind": "CI workflow variable",
+      "declared_in": [
+        ".github/workflows/pythonpackage.yml:40"
+      ],
+      "reads": [
+        ".github/workflows/pythonpackage.yml:40"
+      ],
+      "note": "named in env_vars of the coverage upload; the workflow does not set it"
+    },
+    {
+      "key": "PYTHON",
+      "kind": "CI workflow variable",
+      "declared_in": [
+        ".github/workflows/pythonpackage.yml:40"
+      ],
+      "reads": [
+        ".github/workflows/pythonpackage.yml:40"
+      ],
+      "note": "named in env_vars of the coverage upload; the workflow does not set it"
+    },
+    {
+      "key": "PIP_NO_BUILD_ISOLATION",
+      "kind": "environment variable set by the asv build command",
+      "value": "false",
+      "declared_in": [
+        "asv.conf.json:16"
+      ],
+      "reads": []
     }
   ],
   "gaps": [
@@ -1466,7 +2067,11 @@
     },
     {
       "class": "not_enumerated",
-      "what": "42 more modules of rich/ end with an if __name__ == \"__main__\" demo (46 in all, four listed under main); they are manual demonstrations, not entry points of the product"
+      "what": "26 more modules of rich/ end with an if __name__ == \"__main__\" demo (46 in all, 20 listed under main): no page of the repository documents a command for them, so they are left out as manual demonstrations"
+    },
+    {
+      "class": "not_enumerated",
+      "what": "library_api lists the main classes and functions of the 36 modules documented under docs/source/reference; exceptions, progress columns, secondary helpers and methods are not listed one by one"
     },
     {
       "class": "dynamic_import",
@@ -1478,7 +2083,7 @@
     },
     {
       "class": "dependency_outside_manifest",
-      "what": "tools/make_width_tables.py:4 imports wcwidth and tools/make_emoji.py:2 imports emoji; neither is declared by pyproject.toml"
+      "what": "tools/make_width_tables.py:4 imports wcwidth, tools/make_emoji.py:2 imports emoji and examples/suppress.py:5 imports click; none is declared by pyproject.toml (wcwidth and click are in uv.lock only as dependencies of other packages)"
     },
     {
       "class": "missing_file",
@@ -1491,10 +2096,6 @@
     {
       "class": "note",
       "what": "no HTTP routes: rich is a library; its outputs are the terminal, Jupyter and files the caller names"
-    },
-    {
-      "class": "not_read",
-      "what": "the secret passed as token to the codecov action (.github/workflows/pythonpackage.yml:36) was masked and not read"
     }
   ]
 }

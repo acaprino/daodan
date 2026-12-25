@@ -79,6 +79,19 @@ def test_a_secret_is_never_in_the_conversation(shared):
     assert ui_dialogue.messages(P)["asks"][0]["answer"] == ui_dialogue.SECRET
 
 
+def test_an_answer_that_waits_is_read_only_by_the_process_that_asked(shared, monkeypatch):
+    ui_dialogue.begin(P)
+    monkeypatch.setattr(ui_dialogue, "POLL", 0.5)
+    thread, found, ask_id = _asking({"kind": "secret", "question": "Password?", "password": "open"})
+    assert ui_dialogue.password_of(P, ask_id) == "open" and ui_dialogue.password_of(P, "another") is None
+    ui_dialogue.reply(P, ask_id, "hunter2-value")
+    waiting = json.loads((shared / ui_dialogue.FILE).read_text())[P]["answers"]
+    assert list(waiting) == [ask_id] and "hunter2" not in json.dumps(waiting)
+    thread.join(5)
+    assert found == {"state": "answered", "value": "hunter2-value"}
+    assert "key" not in ui_dialogue.messages(P)["messages"][0]
+
+
 def test_declined_expired_stopped_and_unanswerable(monkeypatch):
     ui_dialogue.begin(P)
     thread, found, ask_id = _asking({"kind": "input", "question": "Codice?"})
@@ -122,3 +135,14 @@ def test_a_request_is_checked_before_it_is_asked():
         with pytest.raises(ValueError):
             ui_dialogue.ask(P, need)
 
+
+
+def test_a_request_is_never_written_without_its_id(monkeypatch):
+    written, write = [], egress._write  # the page reads the file without the lock: each write is one it can meet
+
+    def kept(name, value):
+        written.append([item.get("id") for item in value[P]["messages"] if item["kind"] == "ask"])
+        write(name, value)
+    monkeypatch.setattr(egress, "_write", kept)
+    assert ui_dialogue.ask(P, {"kind": "secret", "question": "Password di prova"}, seconds=0) == {"state": "expired"}
+    assert [ids for ids in written if ids] and None not in sum(written, [])

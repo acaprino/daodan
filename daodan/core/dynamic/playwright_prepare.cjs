@@ -59,27 +59,34 @@ if (require.main === module) {
         const {cli, version} = cliAt(cwd);
         const plan = path.join(temp, String(index));
         const listed = spawnSync(process.execPath, [cli, 'test', ...args, '--list', '--pass-with-no-tests',
-          '--reporter', __filename, 'daodan-absent-' + randomUUID()], {cwd, stdio: 'inherit',
+          '--reporter', __filename, 'daodan-absent-' + randomUUID()], {cwd, stdio: 'inherit', timeout: 120000,
           env: {...process.env, DAODAN_BROWSER_PLAN: plan, DAODAN_BROWSER_PROJECTS: JSON.stringify(projects),
             DAODAN_BROWSER_HEADED: args.includes('--headed') ? '1' : ''}});
-        if (listed.status !== 0) throw new Error('configuration could not be listed');
+        if (listed.error) throw listed.error;
+        if (listed.status !== 0) throw new Error(`configuration could not be listed (exit ${listed.status})`);
         const group = needed.get(version) || {cli, cwd, browsers: new Set(), runs: []};
         for (const browser of JSON.parse(fs.readFileSync(plan, 'utf8'))) group.browsers.add(browser);
         group.runs.push(index);
         needed.set(version, group);
-      } catch { console.error('DAODAN-BROWSER-UNAVAILABLE', index); }
+      } catch (error) {
+        console.error('playwright prepare failed:', index, String(error?.message || error).slice(0, 300));
+        console.error('DAODAN-BROWSER-UNAVAILABLE', index);
+      }
     }
     for (const {cli, cwd, browsers, runs} of needed.values()) {
       if (browsers.size === 0) continue;
       const flags = [];
       if (browsers.delete('chromium-headless-shell') && !browsers.has('chromium')) {
         browsers.add('chromium');
-        const help = spawnSync(process.execPath, [cli, 'install', '--help'], {cwd, encoding: 'utf8'});
+        const help = spawnSync(process.execPath, [cli, 'install', '--help'], {cwd, encoding: 'utf8', timeout: 30000});
         if (help.stdout?.includes('--only-shell')) flags.push('--only-shell');
       }
       const result = spawnSync(process.execPath, [cli, 'install', '--with-deps', ...flags, ...browsers],
-        {cwd, stdio: 'inherit'});
-      if (result.status !== 0) for (const index of runs) console.error('DAODAN-BROWSER-UNAVAILABLE', index);
+        {cwd, stdio: 'inherit', timeout: 900000});
+      if (result.error || result.status !== 0) {
+        if (result.error) console.error('playwright install failed:', String(result.error.message || result.error).slice(0, 300));
+        for (const index of runs) console.error('DAODAN-BROWSER-UNAVAILABLE', index);
+      }
     }
   } finally { fs.rmSync(temp, {recursive: true, force: true}); }
 }

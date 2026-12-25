@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "bubbletea-lib",
   "commit": "61462ec8dab90dc853fcbe9de2c1316db4b1e8dc",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "tests",
@@ -25,7 +25,8 @@
       "declared_in": "Taskfile.yaml:14",
       "has": "go test -race -count 4 -cpu 1,4 ./...",
       "what": "Run the root Bubble Tea Go unit test suite four times with the race detector across 1 and 4 CPUs.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "task test runs this line and adds the arguments given after --."
     },
     {
       "kind": "tests",
@@ -125,7 +126,7 @@
           "declared_in": ".github/workflows/build.yml:39"
         }
       ],
-      "note": "The PATH preparation is a GitHub Actions step using GITHUB_PATH."
+      "note": "The PATH preparation is a GitHub Actions step using GITHUB_PATH. The js wrapper runs the tests with Node.js, which no step installs: it comes with the runner image."
     },
     {
       "kind": "prepares",
@@ -179,8 +180,8 @@
       },
       "source": "ci",
       "grade": "dichiarato",
-      "declared_in": ".github/workflows/build.yml:73",
-      "has": "for d in */; do",
+      "declared_in": ".github/workflows/build.yml:83",
+      "has": "go build -o /dev/null ./\"$d\"",
       "before": [
         {
           "root": "examples",
@@ -223,8 +224,8 @@
       },
       "source": "ci",
       "grade": "dichiarato",
-      "declared_in": ".github/workflows/build.yml:73",
-      "has": "for d in */; do",
+      "declared_in": ".github/workflows/build.yml:83",
+      "has": "go build -o /dev/null ./\"$d\"",
       "before": [
         {
           "root": "examples",
@@ -299,7 +300,15 @@
         }
       ],
       "what": "Starts the counter TUI used to exercise program resume.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "Go 1.26.7",
+            "at": "examples/go.mod:3"
+          }
+        ]
+      }
     },
     {
       "kind": "starts",
@@ -318,7 +327,15 @@
       "declared_in": "examples/isbn-form/isbn-form.tape:1",
       "has": "go run ./isbn-form",
       "what": "Run the isbn-form interactive Bubble Tea TUI example as recorded in its VHS tape.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "Go 1.26.7",
+            "at": "examples/go.mod:3"
+          }
+        ]
+      }
     },
     {
       "kind": "starts",
@@ -348,10 +365,24 @@
         }
       ],
       "what": "Start the compiled progress-download TUI example to download a remote file with a progress bar.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "Go 1.26.7",
+            "at": "examples/go.mod:3"
+          }
+        ],
+        "services": [
+          {
+            "name": "User-supplied HTTP host",
+            "at": "examples/progress-download/main.go:43"
+          }
+        ]
+      }
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "tutorial",
       "root": "tutorials",
       "argv": [
@@ -364,6 +395,737 @@
       "declared_in": ".github/workflows/examples.yml:31",
       "has": "go mod tidy",
       "what": "Synchronize tutorials/go.mod and tutorials/go.sum dependencies against the local Bubble Tea module.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "charm.land/bubbletea/v2",
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:14",
+      "has": "charmbracelet/meta/.github/workflows/goreleaser.yml@main",
+      "what": "On a tag v*.*.*, hands the release to the shared GoReleaser workflow with the credentials of GitHub, Docker Hub, X, Mastodon and Discord.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "charmbracelet/meta/.github/workflows/goreleaser.yml@main",
+        "job": "goreleaser"
+      },
+      "configured_in": ".goreleaser.yml:5",
+      "needs": {
+        "env": [
+          {
+            "name": "DOCKERHUB_USERNAME",
+            "at": ".github/workflows/release.yml:16"
+          },
+          {
+            "name": "DOCKERHUB_TOKEN",
+            "at": ".github/workflows/release.yml:17"
+          },
+          {
+            "name": "PERSONAL_ACCESS_TOKEN",
+            "at": ".github/workflows/release.yml:18"
+          },
+          {
+            "name": "GORELEASER_KEY",
+            "at": ".github/workflows/release.yml:19"
+          },
+          {
+            "name": "TWITTER_CONSUMER_KEY",
+            "at": ".github/workflows/release.yml:20"
+          },
+          {
+            "name": "TWITTER_CONSUMER_SECRET",
+            "at": ".github/workflows/release.yml:21"
+          },
+          {
+            "name": "TWITTER_ACCESS_TOKEN",
+            "at": ".github/workflows/release.yml:22"
+          },
+          {
+            "name": "TWITTER_ACCESS_TOKEN_SECRET",
+            "at": ".github/workflows/release.yml:23"
+          },
+          {
+            "name": "MASTODON_CLIENT_ID",
+            "at": ".github/workflows/release.yml:24"
+          },
+          {
+            "name": "MASTODON_CLIENT_SECRET",
+            "at": ".github/workflows/release.yml:25"
+          },
+          {
+            "name": "MASTODON_ACCESS_TOKEN",
+            "at": ".github/workflows/release.yml:26"
+          },
+          {
+            "name": "DISCORD_WEBHOOK_ID",
+            "at": ".github/workflows/release.yml:27"
+          },
+          {
+            "name": "DISCORD_WEBHOOK_TOKEN",
+            "at": ".github/workflows/release.yml:28"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "charm.land/bubbletea/v2",
+      "root": ".",
+      "argv": [
+        "go",
+        "get",
+        "charm.land/bubbletea/v2@latest"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:25",
+      "has": "go get charm.land/bubbletea/v2@latest",
+      "what": "Adds the latest published Bubble Tea to the module of a host application.",
+      "from_docs": true,
+      "note": "It runs in the module of the application that uses the library, not in this checkout.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "charm.land/bubbletea/v2",
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yml:6",
+      "has": "charmbracelet/meta/.github/workflows/build.yml@main",
+      "what": "Hands the build of every push and pull request to the shared workflow, with its default Go version.",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "charmbracelet/meta/.github/workflows/build.yml@main",
+        "job": "build"
+      },
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "charm.land/bubbletea/v2",
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yml:9",
+      "has": "charmbracelet/meta/.github/workflows/build.yml@main",
+      "what": "Hands the build to the shared workflow with the Go version of go.mod.",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "charmbracelet/meta/.github/workflows/build.yml@main",
+        "job": "build-go-mod"
+      },
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yml:16",
+      "has": "charmbracelet/meta/.github/workflows/build.yml@main",
+      "what": "Hands the build of the examples module to the shared workflow, except for the pushes of Dependabot.",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "charmbracelet/meta/.github/workflows/build.yml@main",
+        "job": "build-examples"
+      },
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "charm.land/bubbletea/v2",
+      "root": ".",
+      "argv": [
+        "task",
+        "release"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Taskfile.yaml:34",
+      "has": "git push origin main --follow-tags",
+      "what": "Creates an empty commit and a signed tag with the next semantic version, then pushes them. The tag starts the release workflow.",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "git",
+            "fetch",
+            "--tags"
+          ],
+          "declared_in": "Taskfile.yaml:38"
+        }
+      ],
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "task",
+            "at": "Taskfile.yaml:3"
+          },
+          {
+            "name": "git",
+            "at": "Taskfile.yaml:32"
+          },
+          {
+            "name": "gh",
+            "at": "Taskfile.yaml:27"
+          },
+          {
+            "name": "svu",
+            "at": "Taskfile.yaml:20"
+          }
+        ]
+      },
+      "note": "It asks for confirmation (Taskfile.yaml:21) and stops when the branch is not main, the tree is dirty or build.yml did not pass on the commit (Taskfile.yaml:22-28). Without svu it runs it with go run. git tag --sign needs a signing key.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "examples",
+      "root": "examples/simple",
+      "argv": [
+        "dlv",
+        "debug",
+        "--headless",
+        "--api-version=2",
+        "--listen=127.0.0.1:43000",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:283",
+      "has": "dlv debug --headless --api-version=2 --listen=127.0.0.1:43000 .",
+      "what": "Builds the application of the current folder and starts it under a headless Delve server.",
+      "from_docs": true,
+      "targets": [
+        "tutorial"
+      ],
+      "port": 43000,
+      "port_in": "README.md:283",
+      "interface": "Example TUI applications",
+      "surface": "tui",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "dlv",
+            "at": "README.md:283"
+          },
+          {
+            "name": "Go 1.26.7",
+            "at": "examples/go.mod:3"
+          }
+        ]
+      },
+      "note": "The README gives the command for the folder of any Bubble Tea application. examples/simple stands for the 65 examples and the two tutorials.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "examples",
+      "root": ".",
+      "argv": [
+        "dlv",
+        "connect",
+        "127.0.0.1:43000"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:287",
+      "has": "dlv connect 127.0.0.1:43000",
+      "what": "Connects a Delve client to the headless server from another terminal.",
+      "from_docs": true,
+      "targets": [
+        "tutorial"
+      ],
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "dlv",
+            "at": "README.md:287"
+          }
+        ]
+      },
+      "note": "The headless server of README.md:283 has to be listening on port 43000.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "tutorial",
+      "root": "tutorials",
+      "argv": [
+        "go",
+        "run",
+        "./basics"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "tutorials/go.mod:1",
+      "has": "module tutorial",
+      "what": "Starts the shopping list of the first tutorial.",
+      "interface": "Tutorial TUI applications",
+      "surface": "tui",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Go 1.24.2",
+            "at": "tutorials/go.mod:3"
+          }
+        ]
+      },
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "tutorial",
+      "root": "tutorials",
+      "argv": [
+        "go",
+        "run",
+        "./commands"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "tutorials/go.mod:1",
+      "has": "module tutorial",
+      "what": "Starts the second tutorial, which checks the status of charm.sh.",
+      "interface": "Tutorial TUI applications",
+      "surface": "tui",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Go 1.24.2",
+            "at": "tutorials/go.mod:3"
+          }
+        ],
+        "services": [
+          {
+            "name": "Charm website",
+            "at": "tutorials/commands/main.go:21"
+          }
+        ]
+      },
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "go",
+        "run",
+        "./simple"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "examples/go.mod:1",
+      "has": "module examples",
+      "what": "Starts the countdown example, which logs to the file of BUBBLETEA_LOG when it is set.",
+      "interface": "Example TUI applications",
+      "surface": "tui",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Go 1.26.7",
+            "at": "examples/go.mod:3"
+          }
+        ],
+        "env": [
+          {
+            "name": "BUBBLETEA_LOG",
+            "at": "examples/simple/main.go:17"
+          }
+        ]
+      },
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "go",
+        "run",
+        "./clickable"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "examples/go.mod:1",
+      "has": "module examples",
+      "what": "Starts the example with dialogs to open, drag and close with the mouse, which logs to the file of TEA_LOGFILE when it is set.",
+      "interface": "Example TUI applications",
+      "surface": "tui",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Go 1.26.7",
+            "at": "examples/go.mod:3"
+          }
+        ],
+        "env": [
+          {
+            "name": "TEA_LOGFILE",
+            "at": "examples/clickable/main.go:345"
+          }
+        ]
+      },
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "go",
+        "run",
+        "./help"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "examples/go.mod:1",
+      "has": "module examples",
+      "what": "Starts the example with a short and a full help, which logs to debug.log when HELP_DEBUG is set.",
+      "interface": "Example TUI applications",
+      "surface": "tui",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Go 1.26.7",
+            "at": "examples/go.mod:3"
+          }
+        ],
+        "env": [
+          {
+            "name": "HELP_DEBUG",
+            "at": "examples/help/main.go:134"
+          }
+        ]
+      },
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "go",
+        "run",
+        "./exec"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "examples/go.mod:1",
+      "has": "module examples",
+      "what": "Starts the example that opens the editor of EDITOR, or vim, with the key e.",
+      "interface": "Example TUI applications",
+      "surface": "tui",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Go 1.26.7",
+            "at": "examples/go.mod:3"
+          }
+        ],
+        "env": [
+          {
+            "name": "EDITOR",
+            "at": "examples/exec/main.go:15"
+          }
+        ]
+      },
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "go",
+        "run",
+        "./autocomplete"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "examples/go.mod:1",
+      "has": "module examples",
+      "what": "Starts the text input that suggests the repository names of the GitHub API.",
+      "interface": "Example TUI applications",
+      "surface": "tui",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Go 1.26.7",
+            "at": "examples/go.mod:3"
+          }
+        ],
+        "services": [
+          {
+            "name": "GitHub API",
+            "at": "examples/autocomplete/main.go:43"
+          }
+        ]
+      },
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "go",
+        "run",
+        "./http"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "examples/go.mod:1",
+      "has": "module examples",
+      "what": "Starts the example that checks the status of charm.sh.",
+      "interface": "Example TUI applications",
+      "surface": "tui",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Go 1.26.7",
+            "at": "examples/go.mod:3"
+          }
+        ],
+        "services": [
+          {
+            "name": "Charm website",
+            "at": "examples/http/main.go:75"
+          }
+        ]
+      },
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples/pager",
+      "argv": [
+        "go",
+        "run",
+        "."
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "examples/go.mod:1",
+      "has": "module examples",
+      "what": "Starts the pager on its sample text.",
+      "interface": "Example TUI applications",
+      "surface": "tui",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Go 1.26.7",
+            "at": "examples/go.mod:3"
+          }
+        ],
+        "files": [
+          {
+            "name": "artichoke.md",
+            "at": "examples/pager/main.go:120"
+          }
+        ]
+      },
+      "note": "The file name is relative, so the example has to start in its own folder.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "sh",
+        "-c",
+        "echo \"some text\" | go run ./pipe"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "examples/go.mod:1",
+      "has": "module examples",
+      "what": "Starts the example that takes its first text from a pipe and the keys from the terminal.",
+      "interface": "Example TUI applications",
+      "surface": "tui",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Go 1.26.7",
+            "at": "examples/go.mod:3"
+          }
+        ]
+      },
+      "note": "Without piped input it prints a hint and exits (examples/pipe/main.go:26). The text is free.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "go",
+        "run",
+        "./tui-daemon-combo",
+        "-d"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "examples/go.mod:1",
+      "has": "module examples",
+      "what": "Starts the job example as a daemon: no interface, one log line for each job.",
+      "interface": "Example TUI applications",
+      "surface": "tui",
+      "needs": {
+        "tools": [
+          {
+            "name": "Go 1.26.7",
+            "at": "examples/go.mod:3"
+          }
+        ]
+      },
+      "note": "Without -d, and with a terminal as output, it shows the interface instead (examples/tui-daemon-combo/main.go:39).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "charm.land/bubbletea/v2",
+      "root": ".",
+      "argv": [
+        "task",
+        "lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Taskfile.yaml:6",
+      "has": "lint:",
+      "also_in": [
+        "Taskfile.yaml:9",
+        ".github/workflows/lint.yml:8"
+      ],
+      "what": "Lints the Go sources with golangci-lint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "charm.land/bubbletea/v2",
+      "root": ".",
+      "argv": [
+        "task",
+        "fetch-tags"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Taskfile.yaml:36",
+      "has": "fetch-tags:",
+      "also_in": [
+        "Taskfile.yaml:38",
+        "Taskfile.yaml:30"
+      ],
+      "what": "Fetches the git tags of the repository before a release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "charm.land/bubbletea/v2",
+      "root": ".",
+      "argv": [
+        "tail",
+        "-f",
+        "debug.log"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:316",
+      "has": "tail -f debug.log",
+      "from_docs": true,
+      "what": "Follows the log file that a program writes while it occupies the terminal.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "charm.land/bubbletea/v2",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "codecov/codecov-action@v6"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/coverage.yml:26",
+      "has": "codecov/codecov-action@v6",
+      "what": "Uploads the coverage report of the tests to Codecov.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "charm.land/bubbletea/v2",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "stefanzweifel/git-auto-commit-action@v7"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/examples.yml:32",
+      "has": "stefanzweifel/git-auto-commit-action@v7",
+      "what": "Commits to the main branch the module files of the examples and tutorials that go mod tidy changed.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "charmbracelet/meta/.github/workflows/dependabot-sync.yml@main"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/dependabot-sync.yml:13",
+      "has": "charmbracelet/meta/.github/workflows/dependabot-sync.yml@main",
+      "what": "Synchronizes the Dependabot configuration of the repository with the one shared by the organization.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "charmbracelet/meta/.github/workflows/lint-sync.yml@main"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/lint-sync.yml:14",
+      "has": "charmbracelet/meta/.github/workflows/lint-sync.yml@main",
+      "what": "Synchronizes the lint configuration of the repository with the one shared by the organization.",
       "in_daodan": "not measured"
     }
   ],
@@ -383,7 +1145,13 @@
       "required": false,
       "feature": "runtime output and event trace log file",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "tea_test.go:99",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
       "what": "File path to which Program appends internal input and ANSI output trace logs when set."
     },
     {
@@ -426,7 +1194,13 @@
       "required": false,
       "feature": "terminal capability and input decoder selection",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "tea_test.go:890",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Terminal type used by Ultraviolet's input reader, renderer, and synchronized-output capability probe."
     },
     {
@@ -442,7 +1216,13 @@
       "required": false,
       "feature": "synchronized output capability heuristic",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "tea_test.go:890",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Terminal emulator identifier checked to avoid synchronized-output probes on Apple Terminal."
     },
     {
@@ -494,7 +1274,18 @@
       "required": false,
       "feature": "fallback terminal width",
       "default_in": "tty.go:234",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "tty_test.go:33",
+          "where": "test",
+          "how": "empty"
+        },
+        {
+          "at": "tty_test.go:73",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Fallback terminal column width used when TTY size reporting returns non-positive width or under WASM (defaults to 80)."
     },
     {
@@ -514,12 +1305,23 @@
       "required": false,
       "feature": "fallback terminal height",
       "default_in": "tty.go:235",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "tty_test.go:34",
+          "where": "test",
+          "how": "empty"
+        },
+        {
+          "at": "tty_test.go:74",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Fallback terminal row height used when TTY size reporting returns non-positive height or under WASM (defaults to 24)."
     },
     {
       "name": "OSC7577_TOKEN",
-      "secret": false,
+      "secret": true,
       "units": [
         "charm.land/bubbletea/v2",
         "examples"
@@ -530,13 +1332,14 @@
       ],
       "read_in": [
         "cursed_renderer.go:53",
-        "examples/program-resume/main.go:32"
+        "examples/program-resume/main.go:32",
+        "exec.go:132"
       ],
       "required": false,
       "feature": "OSC 7577 program resume protocol",
       "default_in": null,
       "set_in": [],
-      "what": "Terminal-provided session token enabling OSC 7577 Program Resume reporting (read via ansi.ProgramResumeTokenEnv in cursed_renderer.go)."
+      "what": "Session token the terminal gives to the program. Each OSC 7577 resume report carries it, and the variable is removed from the child processes while the program reports (read via ansi.ProgramResumeTokenEnv)."
     },
     {
       "name": "BUBBLETEA_LOG",
@@ -614,7 +1417,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/coverage.yml:12",
+      "read_in": null,
       "required": false,
       "feature": "explicit Go module mode in CI coverage job",
       "default_in": null,
@@ -625,7 +1428,7 @@
           "how": "literal"
         }
       ],
-      "what": "Forces Go module mode on during the coverage GitHub Actions workflow."
+      "what": "Forces Go module mode on during the coverage GitHub Actions workflow. The go command reads it."
     },
     {
       "name": "GOOS",
@@ -638,10 +1441,7 @@
         "tests",
         "builds"
       ],
-      "read_in": [
-        ".github/workflows/build.yml:42",
-        ".github/workflows/build.yml:69"
-      ],
+      "read_in": null,
       "required": false,
       "feature": "cross-compilation OS target (wasip1, js)",
       "default_in": null,
@@ -657,7 +1457,7 @@
           "how": "variable"
         }
       ],
-      "what": "Go target operating system set to wasip1 or js in WebAssembly CI test and build jobs."
+      "what": "Go target operating system set to wasip1 or js in WebAssembly CI test and build jobs. The go command reads it."
     },
     {
       "name": "GOARCH",
@@ -670,10 +1470,7 @@
         "tests",
         "builds"
       ],
-      "read_in": [
-        ".github/workflows/build.yml:43",
-        ".github/workflows/build.yml:70"
-      ],
+      "read_in": null,
       "required": false,
       "feature": "cross-compilation architecture target (wasm)",
       "default_in": null,
@@ -689,34 +1486,390 @@
           "how": "variable"
         }
       ],
-      "what": "Go target architecture set to wasm in WebAssembly CI test and build jobs."
+      "what": "Go target architecture set to wasm in WebAssembly CI test and build jobs. The go command reads it."
+    },
+    {
+      "name": "GITHUB_PATH",
+      "secret": false,
+      "units": [
+        "charm.land/bubbletea/v2"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": ".github/workflows/build.yml:39",
+      "required": true,
+      "feature": "WebAssembly tests in CI",
+      "default_in": null,
+      "set_in": [],
+      "what": "File of the runner to which the WebAssembly job adds the folder of Go's exec wrappers. GitHub Actions sets it."
+    },
+    {
+      "name": "CODECOV_TOKEN",
+      "secret": true,
+      "units": [
+        "charm.land/bubbletea/v2"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": ".github/workflows/coverage.yml:29",
+      "required": false,
+      "feature": "coverage upload",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/coverage.yml:29",
+          "how": "secret"
+        }
+      ],
+      "what": "Codecov upload token, passed to the Codecov action."
+    },
+    {
+      "name": "DOCKERHUB_USERNAME",
+      "secret": true,
+      "units": [
+        "charm.land/bubbletea/v2"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/release.yml:16",
+      "required": false,
+      "feature": "release",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:16",
+          "how": "secret"
+        }
+      ],
+      "what": "Docker Hub user name, passed to the shared release workflow."
+    },
+    {
+      "name": "DOCKERHUB_TOKEN",
+      "secret": true,
+      "units": [
+        "charm.land/bubbletea/v2"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/release.yml:17",
+      "required": false,
+      "feature": "release",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:17",
+          "how": "secret"
+        }
+      ],
+      "what": "Docker Hub token, passed to the shared release workflow."
+    },
+    {
+      "name": "PERSONAL_ACCESS_TOKEN",
+      "secret": true,
+      "units": [
+        "charm.land/bubbletea/v2"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/release.yml:18",
+        ".github/workflows/dependabot-sync.yml:17"
+      ],
+      "required": false,
+      "feature": "release and settings sync",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:18",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/dependabot-sync.yml:17",
+          "how": "secret"
+        }
+      ],
+      "what": "GitHub token of a person, passed to the shared release workflow and to the weekly workflow that synchronizes the Dependabot settings."
+    },
+    {
+      "name": "GORELEASER_KEY",
+      "secret": true,
+      "units": [
+        "charm.land/bubbletea/v2"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/release.yml:19",
+      "required": false,
+      "feature": "release",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:19",
+          "how": "secret"
+        }
+      ],
+      "what": "Licence key of GoReleaser Pro, passed to the shared release workflow."
+    },
+    {
+      "name": "TWITTER_CONSUMER_KEY",
+      "secret": true,
+      "units": [
+        "charm.land/bubbletea/v2"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/release.yml:20",
+      "required": false,
+      "feature": "release",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:20",
+          "how": "secret"
+        }
+      ],
+      "what": "Consumer key of the X application, passed to the shared release workflow."
+    },
+    {
+      "name": "TWITTER_CONSUMER_SECRET",
+      "secret": true,
+      "units": [
+        "charm.land/bubbletea/v2"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/release.yml:21",
+      "required": false,
+      "feature": "release",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:21",
+          "how": "secret"
+        }
+      ],
+      "what": "Consumer secret of the X application, passed to the shared release workflow."
+    },
+    {
+      "name": "TWITTER_ACCESS_TOKEN",
+      "secret": true,
+      "units": [
+        "charm.land/bubbletea/v2"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/release.yml:22",
+      "required": false,
+      "feature": "release",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:22",
+          "how": "secret"
+        }
+      ],
+      "what": "Access token of the X account, passed to the shared release workflow."
+    },
+    {
+      "name": "TWITTER_ACCESS_TOKEN_SECRET",
+      "secret": true,
+      "units": [
+        "charm.land/bubbletea/v2"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/release.yml:23",
+      "required": false,
+      "feature": "release",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:23",
+          "how": "secret"
+        }
+      ],
+      "what": "Secret of the X access token, passed to the shared release workflow."
+    },
+    {
+      "name": "MASTODON_CLIENT_ID",
+      "secret": true,
+      "units": [
+        "charm.land/bubbletea/v2"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/release.yml:24",
+      "required": false,
+      "feature": "release",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:24",
+          "how": "secret"
+        }
+      ],
+      "what": "Client id of the Mastodon application, passed to the shared release workflow."
+    },
+    {
+      "name": "MASTODON_CLIENT_SECRET",
+      "secret": true,
+      "units": [
+        "charm.land/bubbletea/v2"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/release.yml:25",
+      "required": false,
+      "feature": "release",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:25",
+          "how": "secret"
+        }
+      ],
+      "what": "Client secret of the Mastodon application, passed to the shared release workflow."
+    },
+    {
+      "name": "MASTODON_ACCESS_TOKEN",
+      "secret": true,
+      "units": [
+        "charm.land/bubbletea/v2"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/release.yml:26",
+      "required": false,
+      "feature": "release",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:26",
+          "how": "secret"
+        }
+      ],
+      "what": "Access token of the Mastodon account, passed to the shared release workflow."
+    },
+    {
+      "name": "DISCORD_WEBHOOK_ID",
+      "secret": true,
+      "units": [
+        "charm.land/bubbletea/v2"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/release.yml:27",
+      "required": false,
+      "feature": "release",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:27",
+          "how": "secret"
+        }
+      ],
+      "what": "Id of the Discord webhook, passed to the shared release workflow."
+    },
+    {
+      "name": "DISCORD_WEBHOOK_TOKEN",
+      "secret": true,
+      "units": [
+        "charm.land/bubbletea/v2"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/release.yml:28",
+      "required": false,
+      "feature": "release",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:28",
+          "how": "secret"
+        }
+      ],
+      "what": "Token of the Discord webhook, passed to the shared release workflow."
     }
   ],
   "logins": [],
   "gaps": [
     {
-      "class": "no_debug",
-      "unit": "charm.land/bubbletea/v2",
-      "what": "No standalone debug launch command for the root library",
-      "why": "The root module is a library without a runnable main package; debugging happens through go test or a host application."
-    },
-    {
       "class": "no_login",
       "unit": null,
       "what": "No authentication or user login flows",
-      "why": "Bubble Tea and its bundled example/tutorial apps require no login or user accounts (GitHub API and charm.sh calls are unauthenticated GET requests)."
-    },
-    {
-      "class": "other_kind",
-      "unit": "charm.land/bubbletea/v2",
-      "what": "Non-lifecycle Taskfile tasks: lint (golangci-lint run), release (semver git tag/push), and fetch-tags (git fetch --tags)",
-      "why": "Declared in Taskfile.yaml lines 6-38; linting and git tag release tasks fall outside tests, starts, builds, prepares, and debug."
+      "why": "No example or tutorial asks for an account: the requests to GitHub and charm.sh carry no credential (examples/autocomplete/main.go:40-43, examples/http/main.go:75, tutorials/commands/main.go:21). The Password field of examples/textinputs/main.go:62 is only an input that nothing checks."
     },
     {
       "class": "outside_repository",
       "unit": "charm.land/bubbletea/v2",
       "what": "Reusable CI workflows and GoReleaser configuration in charmbracelet/meta",
-      "why": ".github/workflows/build.yml, lint.yml, release.yml, dependabot-sync.yml, lint-sync.yml, and .goreleaser.yml delegate native build, lint, sync, and release steps to charmbracelet/meta outside this checkout."
+      "why": "build.yml:6, :9 and :16, lint.yml:8, release.yml:14, dependabot-sync.yml:13, lint-sync.yml:14 and .goreleaser.yml:5 use charmbracelet/meta at the branch main. The checkout does not hold their steps, so the flags of the shared build and the content of the release are unknown."
+    },
+    {
+      "class": "no_tests",
+      "unit": "examples",
+      "what": "The examples have no active test",
+      "why": "The only test file, examples/simple/main_test.go, is inside one block comment."
+    },
+    {
+      "class": "no_tests",
+      "unit": "tutorial",
+      "what": "The tutorials have no test",
+      "why": "No *_test.go file is tracked under tutorials/."
+    },
+    {
+      "class": "no_ui_tests",
+      "unit": "charm.land/bubbletea/v2",
+      "what": "No test drives a program in a real terminal emulator",
+      "why": "The tests run in the test process and give the program buffers or pipes (tty_linux_test.go:51, shutdown_input_test.go:193). No VHS, tmux or terminal emulator run is declared as a test."
+    },
+    {
+      "class": "not_established",
+      "unit": "examples",
+      "what": "The start commands of 53 of the 65 examples are not listed one by one",
+      "why": "Each one has its own main function (entry_points.main of graph.json) and starts with go run ./<folder> from examples/. The twelve listed are the declared ones and those that need a file, a variable, a service, piped text or an argument of their own."
+    },
+    {
+      "class": "not_established",
+      "unit": "examples",
+      "what": "How to run an example in WebAssembly",
+      "why": "tea.go:22 gives wasmtime app.wasm between two stty commands, but no file says how app.wasm is built: the CI builds of .github/workflows/build.yml:83 write to /dev/null."
+    },
+    {
+      "class": "not_established",
+      "unit": "charm.land/bubbletea/v2",
+      "what": "Variables that only the libraries read are not listed",
+      "why": "colorprofile.Detect (tea.go:1233) receives the whole environment, and the default Go HTTP client of the examples can read proxy variables. Their source is not in the checkout. examples/file-picker/main.go:88 asks Go for the home folder, which comes from HOME or USERPROFILE. DEBUG at README.md:306 is only a sample for the reader's own program: no Go file reads it."
     }
   ]
 }

@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "spring-boot-admin",
   "commit": "af1e29efb90ca3fbbcfefc773add48f714d2cbab",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "tests",
@@ -126,7 +126,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "builds",
+      "kind": "deploys",
       "unit": "de.codecentric:spring-boot-admin",
       "root": ".",
       "argv": [
@@ -162,7 +162,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "builds",
+      "kind": "deploys",
       "unit": "de.codecentric:spring-boot-admin",
       "root": ".",
       "argv": [
@@ -1705,6 +1705,421 @@
       ],
       "what": "Runs the Spring Boot smoke test for the ZooKeeper sample.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "JamesIves/github-pages-deploy-action@v4.9.0",
+        "job": "publish-snapshot",
+        "step": 8
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-main.yml:102",
+      "has": "JamesIves/github-pages-deploy-action@v4.9.0",
+      "what": "Publish the site on GitHub Pages.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "JamesIves/github-pages-deploy-action@v4.9.0",
+        "job": "deploy-documentation",
+        "step": 7
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/deploy-documentation.yml:59",
+      "has": "JamesIves/github-pages-deploy-action@v4.9.0",
+      "what": "Publish the site on GitHub Pages.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "JamesIves/github-pages-deploy-action@v4.9.0",
+        "job": "deploy-documentation",
+        "step": 8,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/deploy-documentation.yml:67",
+      "has": "JamesIves/github-pages-deploy-action@v4.9.0",
+      "what": "Publish the site on GitHub Pages.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "JamesIves/github-pages-deploy-action@v4.9.0",
+        "job": "deploy-documentation",
+        "step": 9,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/deploy-documentation.yml:76",
+      "has": "JamesIves/github-pages-deploy-action@v4.9.0",
+      "what": "Publish the site on GitHub Pages.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "JamesIves/github-pages-deploy-action@v4.9.0",
+        "job": "publish-central-and-pages",
+        "step": 9
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release-to-maven-central.yml:83",
+      "has": "JamesIves/github-pages-deploy-action@v4.9.0",
+      "what": "Publish the site on GitHub Pages.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "JamesIves/github-pages-deploy-action@v4.9.0",
+        "job": "publish-central-and-pages",
+        "step": 10,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release-to-maven-central.yml:91",
+      "has": "JamesIves/github-pages-deploy-action@v4.9.0",
+      "what": "Publish the site on GitHub Pages.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "JamesIves/github-pages-deploy-action@v4.9.0",
+        "job": "publish-central-and-pages",
+        "step": 11,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release-to-maven-central.yml:100",
+      "has": "JamesIves/github-pages-deploy-action@v4.9.0",
+      "what": "Publish the site on GitHub Pages.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "softprops/action-gh-release@v3.0.4",
+        "job": "publish-github-release",
+        "step": 1
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release-to-maven-central.yml:117",
+      "has": "softprops/action-gh-release@v3.0.4",
+      "what": "Create or update a GitHub release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "spring-boot-admin-server-ui",
+      "root": "spring-boot-admin-server-ui",
+      "argv": [
+        "eslint",
+        "--ext",
+        ".js,.ts,.vue",
+        "src/main/frontend"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "spring-boot-admin-server-ui/package.json:14",
+      "has": "eslint --ext .js,.ts,.vue src/main/frontend",
+      "also_in": [
+        "CONTRIBUTING.md:16"
+      ],
+      "what": "Lints the web interface with ESLint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "spring-boot-admin-server-ui",
+      "root": "spring-boot-admin-server-ui",
+      "argv": [
+        "eslint",
+        "--ext",
+        ".js,.ts,.vue",
+        "--fix",
+        "src/main/frontend"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "spring-boot-admin-server-ui/package.json:15",
+      "has": "eslint --ext .js,.ts,.vue --fix src/main/frontend",
+      "what": "Lints the web interface with ESLint and rewrites what it can correct.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "spring-boot-admin-server-ui",
+      "root": "spring-boot-admin-server-ui",
+      "argv": [
+        "prettier",
+        "src/main/frontend",
+        "--check"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "spring-boot-admin-server-ui/package.json:16",
+      "has": "prettier src/main/frontend --check",
+      "also_in": [
+        "CONTRIBUTING.md:16"
+      ],
+      "what": "Checks the format of the web interface with Prettier.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "spring-boot-admin-server-ui",
+      "root": "spring-boot-admin-server-ui",
+      "argv": [
+        "prettier",
+        "src/main/frontend",
+        "--write"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "spring-boot-admin-server-ui/package.json:17",
+      "has": "prettier src/main/frontend --write",
+      "also_in": [
+        ".github/copilot-instructions.md:106"
+      ],
+      "what": "Formats the web interface with Prettier.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "spring-boot-admin-e2e",
+      "root": "spring-boot-admin-e2e",
+      "argv": [
+        "playwright",
+        "show-report",
+        "target/playwright-report"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "spring-boot-admin-e2e/package.json:11",
+      "has": "playwright show-report target/playwright-report",
+      "what": "Opens the HTML report of the last Playwright run.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "spring-boot-admin-e2e",
+      "root": "spring-boot-admin-e2e",
+      "argv": [
+        "tsc",
+        "-p",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "spring-boot-admin-e2e/package.json:12",
+      "has": "tsc -p .",
+      "also_in": [
+        ".github/workflows/e2e.yml:53"
+      ],
+      "what": "Checks the types of the end to end suite.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "spring-boot-admin-e2e",
+      "root": "spring-boot-admin-e2e",
+      "argv": [
+        "prettier",
+        ".",
+        "--check"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "spring-boot-admin-e2e/package.json:13",
+      "has": "prettier . --check",
+      "also_in": [
+        ".github/workflows/e2e.yml:52"
+      ],
+      "what": "Checks the format of the end to end suite with Prettier.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "spring-boot-admin-e2e",
+      "root": "spring-boot-admin-e2e",
+      "argv": [
+        "prettier",
+        ".",
+        "--write"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "spring-boot-admin-e2e/package.json:14",
+      "has": "prettier . --write",
+      "what": "Formats the end to end suite with Prettier.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "de.codecentric:spring-boot-admin",
+      "root": ".",
+      "argv": [
+        "./mvnw",
+        "checkstyle:check"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".github/copilot-instructions.md:34",
+      "has": "./mvnw checkstyle:check",
+      "from_docs": true,
+      "also_in": [
+        "pom.xml:185"
+      ],
+      "what": "Checks the Java sources against the Checkstyle rules of the project.",
+      "in_daodan": "not measured",
+      "note": "The build runs the same check by itself."
+    },
+    {
+      "kind": "checks",
+      "unit": "de.codecentric:spring-boot-admin",
+      "root": ".",
+      "argv": [
+        "./mvnw",
+        "spring-javaformat:validate"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".github/copilot-instructions.md:30",
+      "has": "./mvnw spring-javaformat:validate",
+      "from_docs": true,
+      "also_in": [
+        "pom.xml:266"
+      ],
+      "what": "Checks the format of the Java sources with Spring Java Format.",
+      "in_daodan": "not measured",
+      "note": "The build runs the same check by itself."
+    },
+    {
+      "kind": "checks",
+      "unit": "de.codecentric:spring-boot-admin",
+      "root": ".",
+      "argv": [
+        "./mvnw",
+        "spring-javaformat:apply"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CONTRIBUTING.md:12",
+      "has": "./mvnw spring-javaformat:apply",
+      "from_docs": true,
+      "also_in": [
+        ".github/copilot-instructions.md:29",
+        ".github/copilot-instructions.md:33",
+        ".github/copilot-instructions.md:92",
+        ".github/copilot-instructions.md:106"
+      ],
+      "what": "Formats the Java sources with Spring Java Format.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "de.codecentric:spring-boot-admin",
+      "root": ".",
+      "argv": [
+        "./mvnw",
+        "versions:set",
+        "-DnewVersion=${{ github.event.inputs.releaseversion }}",
+        "--no-transfer-progress"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release-to-maven-central.yml:68",
+      "has": "./mvnw versions:set \"-DnewVersion=${{ github.event.inputs.releaseversion }}\" --no-transfer-progress",
+      "also_in": [
+        ".github/workflows/deploy-documentation.yml:50"
+      ],
+      "what": "Writes the version of the release in the Maven files of the runner before the publication of the artifacts or of the documentation.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "de.codecentric:spring-boot-admin",
+      "root": ".",
+      "argv": [
+        "semgrep",
+        "ci"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/vulnerability-scan.yml:23",
+      "has": "semgrep ci",
+      "what": "Scans the code for security defects with Semgrep.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "de.codecentric:spring-boot-admin",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "getplumber/plumber@v0.7.23"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/plumber.yml:31",
+      "has": "getplumber/plumber@v0.7.23",
+      "what": "Judges the GitHub workflows with Plumber and fails under a set score.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -1745,7 +2160,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/issue-metrics.yml:49",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -1755,7 +2170,7 @@
           "how": "secret"
         }
       ],
-      "what": "GitHub token read by the scheduled issue-metrics workflow."
+      "what": "GitHub token of the scheduled issue-metrics workflow. The action github-community-projects/issue-metrics reads it."
     },
     {
       "name": "SEARCH_QUERY",
@@ -1764,9 +2179,9 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/issue-metrics.yml:50",
+      "read_in": null,
       "required": false,
-      "default_in": ".github/workflows/issue-metrics.yml:50",
+      "default_in": null,
       "set_in": [
         {
           "where": "ci",
@@ -1774,7 +2189,7 @@
           "how": "literal"
         }
       ],
-      "what": "GitHub search filter used by the monthly issue-metrics workflow."
+      "what": "GitHub search filter used by the monthly issue-metrics workflow. The action github-community-projects/issue-metrics reads it."
     },
     {
       "name": "SEMGREP_RULES",
@@ -1783,9 +2198,9 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/vulnerability-scan.yml:25",
+      "read_in": null,
       "required": false,
-      "default_in": ".github/workflows/vulnerability-scan.yml:25",
+      "default_in": null,
       "set_in": [
         {
           "where": "ci",
@@ -1793,7 +2208,7 @@
           "how": "literal"
         }
       ],
-      "what": "Semgrep rule pack executed by the manual vulnerability scan workflow."
+      "what": "Semgrep rule pack executed by the manual vulnerability scan workflow. The semgrep command reads it."
     },
     {
       "name": "MAVEN_USERNAME",
@@ -1903,9 +2318,9 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/release-to-maven-central.yml:74",
+      "read_in": null,
       "required": false,
-      "default_in": ".github/workflows/release-to-maven-central.yml:74",
+      "default_in": null,
       "set_in": [
         {
           "where": "ci",
@@ -1913,7 +2328,7 @@
           "how": "literal"
         }
       ],
-      "what": "JVM --add-opens flags supplied during the Maven Central release deploy step."
+      "what": "JVM --add-opens flags supplied during the Maven Central release deploy step. The java launcher reads it."
     },
     {
       "name": "PROJECT_VERSION",
@@ -1930,12 +2345,12 @@
       "default_in": "spring-boot-admin-server-ui/vite.config.mts:24",
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": "spring-boot-admin-server-ui/pom.xml:253",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "spring-boot-admin-samples/spring-boot-admin-sample-custom-ui/pom.xml:70",
           "how": "reference"
         }
@@ -1961,7 +2376,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": "spring-boot-admin-docs/pom.xml:44",
           "how": "literal"
         },
@@ -1997,17 +2412,17 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "spring-boot-admin-server-ui/pom.xml:163",
+      "read_in": null,
       "required": false,
       "default_in": "spring-boot-admin-server-ui/pom.xml:42",
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": "spring-boot-admin-server-ui/pom.xml:163",
           "how": "reference"
         }
       ],
-      "what": "Overrides the npm registry URL when building spring-boot-admin-server-ui with -PlocalNpm."
+      "what": "Overrides the npm registry URL when building spring-boot-admin-server-ui with -PlocalNpm. npm reads it."
     },
     {
       "name": "VERSION",
@@ -2029,7 +2444,7 @@
       "default_in": "spring-boot-admin-docs/src/site/docusaurus.config.ts:15",
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": "spring-boot-admin-docs/pom.xml:45",
           "how": "reference"
         },
@@ -2114,7 +2529,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "spring-boot-admin-samples/spring-boot-admin-sample-eureka/docker-compose.yml:28",
+      "read_in": "spring-boot-admin-samples/spring-boot-admin-sample-eureka/src/main/java/de/codecentric/boot/admin/SpringBootAdminEurekaApplication.java:51",
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2124,7 +2539,7 @@
           "how": "literal"
         }
       ],
-      "what": "Configures Eureka sample services in Docker Compose to register by container IP."
+      "what": "Configures Eureka sample services in Docker Compose to register by container IP. In the admin container Spring Boot reads it at start, as the property eureka.instance.prefer-ip-address."
     },
     {
       "name": "LOGGING_FILE",
@@ -2135,7 +2550,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "spring-boot-admin-samples/spring-boot-admin-sample-eureka/docker-compose.yml:29",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2145,7 +2560,7 @@
           "how": "literal"
         }
       ],
-      "what": "Log file path inside the Eureka sample admin container."
+      "what": "Meant as the log file path inside the Eureka sample admin container. Nothing reads it: Spring Boot 4 takes the path from logging.file.name, whose variable is LOGGING_FILE_NAME."
     },
     {
       "name": "AUTH",
@@ -2154,7 +2569,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "spring-boot-admin-samples/spring-boot-admin-sample-eureka/docker-compose.yml:98",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2164,7 +2579,7 @@
           "how": "literal"
         }
       ],
-      "what": "Boolean authentication toggle (no) passed to the demo MongoDB container in the Eureka sample compose stack."
+      "what": "Boolean authentication toggle (no) passed to the demo MongoDB container in the Eureka sample compose stack. The tutum/mongodb image reads it."
     },
     {
       "name": "VCAP_APPLICATION",
@@ -2251,6 +2666,59 @@
       "default_in": null,
       "set_in": [],
       "what": "Optional HTTP Basic password for downloading the Maven Wrapper distribution."
+    },
+    {
+      "name": "OSS_SONATYPE_USERNAME",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/release-to-maven-central.yml:75",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-to-maven-central.yml:75",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
+    },
+    {
+      "name": "OSS_SONATYPE_PASSWORD",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/release-to-maven-central.yml:76",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-to-maven-central.yml:76",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
+    },
+    {
+      "name": "GITHUB_ENV",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        ".github/workflows/issue-metrics.yml:44"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Path of the runner file for environment updates in later steps."
     }
   ],
   "logins": [
@@ -2288,7 +2756,6 @@
         "user": "user"
       },
       "needed_for": [
-        "tests of spring-boot-admin-e2e",
         "Form sign-in and session creation"
       ],
       "what": "Form login credentials used by Playwright E2E auth.setup.ts and security.spec.ts against the secure /admin scenario."
@@ -2325,24 +2792,6 @@
       "unit": "spring-boot-admin-server-ui",
       "what": "Dev server ports for Vite (spring-boot-admin-server-ui, sample-custom-ui), Docusaurus (site), and Consul/ZooKeeper samples are not explicitly declared",
       "why": "vite.config.mts, docusaurus.config.ts, and the Consul/ZooKeeper application.yml files rely on framework defaults (5173, 4173, 3000, 8080)."
-    },
-    {
-      "class": "other_kind",
-      "unit": "spring-boot-admin-server-ui",
-      "what": "Non-lifecycle scripts in spring-boot-admin-server-ui: lint, lint:fix, format, format:fix",
-      "why": "ESLint and Prettier lint/format scripts declared in spring-boot-admin-server-ui/package.json:14-17."
-    },
-    {
-      "class": "other_kind",
-      "unit": "spring-boot-admin-e2e",
-      "what": "Non-lifecycle scripts in spring-boot-admin-e2e: report, typecheck, format, format:fix",
-      "why": "Playwright HTML report viewer, TypeScript check, and Prettier scripts declared in spring-boot-admin-e2e/package.json:11-14 and run in .github/workflows/e2e.yml:52-53."
-    },
-    {
-      "class": "other_kind",
-      "unit": "de.codecentric:spring-boot-admin",
-      "what": "Maven Checkstyle, spring-javaformat:apply, versions:set, and Semgrep vulnerability scan commands",
-      "why": "Formatting, version bumping, and security scanning commands declared in pom.xml, CONTRIBUTING.md:12, and .github/workflows/vulnerability-scan.yml."
     },
     {
       "class": "secret_in_source",

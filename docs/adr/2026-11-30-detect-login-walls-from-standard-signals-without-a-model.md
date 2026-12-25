@@ -23,8 +23,7 @@ page's `login` record or null. The evidence is only what a standard names:
 
 The record is `login` (`kind` `form`, `http` or `external`, `asks`, `marked`). `marked` is false where one password
 field alone cannot be told from another secret. `explore.cjs` counts the pages, redirected routes and controls in the
-gap `login_not_passed`. A route that redirects is not pressed: the explorer visits its landing page once. No credential is
-given.
+gap `login_not_passed`. A route that redirects is not pressed: the explorer visits its landing page once.
 
 ## Alternatives considered
 
@@ -40,20 +39,22 @@ given.
   `spring-petclinic`, eight pages with forms gave no false positive.
 - Declared limits: a sign-in and a sign-up shown together outside any `form` read as one form that sets a password; a
   provider reached through a popup with no standard parameter (Firebase's handler) is not seen.
-- Passing the wall (sessions from the project's tests, credentials from the person) and recognising other barriers are
-  separate proposals ([Pass access barriers the project's way first, then with test credentials kept in the system keyring](2026-11-29-pass-access-barriers-the-projects-way-first-then-with-test-credentials-in-the-keyring.md), [Recognise access barriers only from protocol signals, official parsers and servers' structured logs](2026-12-09-recognize-access-barriers-from-protocol-signals-and-structured-logs.md), [Explore programmatically first, and let a model act only on the gaps through a closed-schema channel](2026-12-09-explore-programmatically-first-and-let-a-model-act-only-on-the-gaps.md)).
+- Passing the wall with the person's login is another decision ([Ask in the conversation for what a start needs, and give the answer to no model](2026-12-24-ask-in-the-conversation-for-what-a-start-needs.md)). A session from the project's tests and
+  the recognition of other barriers are separate proposals ([Reuse the session the project's own tests create before asking for a login](2026-11-29-reuse-the-session-the-projects-tests-create-before-asking-for-a-login.md), [Recognise access barriers only from protocol signals, official parsers and servers' structured logs](2026-12-09-recognize-access-barriers-from-protocol-signals-and-structured-logs.md), [Explore programmatically first, and let a model act only on the gaps through a closed-schema channel](2026-12-09-explore-programmatically-first-and-let-a-model-act-only-on-the-gaps.md)).
 
 ## Evidence
 
 - [`daodan/core/dynamic/login_wall.cjs`](../../daodan/core/dynamic/login_wall.cjs) header
 - [`tests/login_wall.test.cjs`](../../tests/login_wall.test.cjs),
   [`tests/test_codebase_map_dynamic_explore.py`](../../tests/test_codebase_map_dynamic_explore.py)
-- [Refactoring plan](../plans/refactoring.md), the login-wall step, «Esito (30 novembre 2026)»
+- `docs/plans/refactoring.md` (removed from the tree; `git show d83d58e78:docs/plans/refactoring.md`), the login-wall
+  step, «Esito (30 novembre 2026)»
 - [Access and credentials](../specs/proposed/access-and-credentials.md)
 - [AI touchpoints](../architecture/services/ai-touchpoints.md), «Inventory»
 
 ## Related
 
-- [Pass access barriers the project's way first, then with test credentials kept in the system keyring](2026-11-29-pass-access-barriers-the-projects-way-first-then-with-test-credentials-in-the-keyring.md)
+- [Ask in the conversation for what a start needs, and give the answer to no model](2026-12-24-ask-in-the-conversation-for-what-a-start-needs.md)
+- [Reuse the session the project's own tests create before asking for a login](2026-11-29-reuse-the-session-the-projects-tests-create-before-asking-for-a-login.md)
 - [Recognise access barriers only from protocol signals, official parsers and servers' structured logs](2026-12-09-recognize-access-barriers-from-protocol-signals-and-structured-logs.md)
 - [Explore programmatically first, and let a model act only on the gaps through a closed-schema channel](2026-12-09-explore-programmatically-first-and-let-a-model-act-only-on-the-gaps.md)

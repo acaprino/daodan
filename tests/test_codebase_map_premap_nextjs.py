@@ -167,6 +167,7 @@ def test_typegen_failing_in_one_folder_is_that_folder_s_gap_and_the_other_is_sti
     answers = {"apps/a": failed("Error: Cannot find module 'next/dist/bin/next'"), "apps/b": done()}
     record, [gap], _ = read(tmp_path, files, answers)
     assert gap["kind"] == "model_failed" and gap["path"] == "apps/a"
+    assert (gap["stage"], gap["exit"]) == ("typegen", 1)
     assert "exited with 1" in gap["detail"] and "Cannot find module" in gap["detail"]
     assert found(record) == {f"apps/b/{site}": row for site, row in CANDIDATES.items()}
 
@@ -174,6 +175,7 @@ def test_typegen_failing_in_one_folder_is_that_folder_s_gap_and_the_other_is_sti
 def test_a_validator_that_typegen_did_not_write_is_a_gap_naming_the_likely_causes(tmp_path):
     record, [gap], _ = read(tmp_path, SHOP, {".": (done()[0], failed("")[1])})
     assert gap["kind"] == "model_failed" and gap["path"] == "."
+    assert (gap["stage"], gap["exit"]) == ("validator", 1)
     assert "distDir" in gap["detail"] and "typegen" in gap["detail"] and ".next/types/validator.ts" in gap["detail"]
     assert "framework_entries" not in record
 
@@ -218,7 +220,7 @@ def test_each_package_json_declaring_next_among_its_dependencies_or_dev_dependen
                                                           ("apps/b", "npx"), ("apps/b", "cat")]
 
 
-def test_the_commands_use_the_projects_own_next_without_network_and_the_setup_installs_no_package(tmp_path):
+def test_the_commands_use_the_projects_own_next_without_network_and_the_setup_installs_no_package(tmp_path, node_registry):
     from daodan.core import preparation
     from daodan.core.snapshot_store import open_snapshot
     project, manifest = manifest_of(tmp_path, {"package.json": '{"dependencies": {"next": "16.4.6"}}\n'})
@@ -237,12 +239,12 @@ def test_the_commands_use_the_projects_own_next_without_network_and_the_setup_in
     with patch.object(container, "run_commands", fake):
         container_runner.runner(manifest)(asked)
     first, *rest = calls[0]["commands"]
-    plan = preparation.node_prepare(["package.json"], lambda rel: (project / rel).read_text(encoding="utf-8"))
+    plan = preparation.node_prepare(["package.json"], lambda rel: (project / rel).read_text(encoding="utf-8"), runtime_roots=())
     assert f"( {plan['lines'][0]} )" in first["argv"][-1] and "install -g" not in first["argv"][-1]
     assert [c["phase"] for c in rest] == ["execute", "execute"]
 
 
-def test_in_an_analysis_the_source_has_a_preparation_that_takes_the_shared_restore_before_its_commands(tmp_path):
+def test_in_an_analysis_the_source_has_a_preparation_that_takes_the_shared_restore_before_its_commands(tmp_path, node_registry):
     from daodan.core import node_preparation
     from daodan.core.snapshot_store import open_snapshot
     _, manifest = manifest_of(tmp_path, {"package.json": '{"dependencies": {"next": "16.4.6"}}\n'})
@@ -256,7 +258,7 @@ def test_in_an_analysis_the_source_has_a_preparation_that_takes_the_shared_resto
     assert [c["phase"] for c in call["commands"][1:]] == ["execute", "execute"]
 
 
-def test_no_engine_carries_the_reason_and_never_runs_typegen_on_the_host(tmp_path):
+def test_no_engine_carries_the_reason_and_never_runs_typegen_on_the_host(tmp_path, node_registry):
     _, manifest = manifest_of(tmp_path, SHOP)
     _, run = recorder(state="gap")
     premap.write(manifest)
@@ -328,3 +330,23 @@ def test_each_row_carries_the_path_schema_as_rest_reads_it_and_the_page_mark_fro
     assert "page" not in by_file["app/layout.tsx"]
     from daodan.core.entry_points import nextjs
     assert nextjs._next_path("/docs/[...slug]") is None and nextjs._next_path("/a/[[...x]]") is None
+
+
+def test_next_14_without_typegen_records_version_command_unavailable_and_masked_diagnostic(tmp_path):
+    from secret_formats import BY_NAME
+
+    token = BY_NAME["github-classic-pat"].value("nextjs/typegen")
+    files = {
+        **SHOP,
+        "package.json": '{"name": "old-next", "dependencies": {"next": "14.2.3", "react": "18.3.1"}}\n',
+    }
+    raw_error = f"⨯ Invalid project directory provided, no such directory: /work/typegen (token {token})"
+    record, [gap], _ = read(tmp_path, files, {".": failed(raw_error)})
+    assert gap["kind"] == "model_failed" and gap["path"] == "."
+    assert (gap["stage"], gap["exit"]) == ("typegen", 1)
+    assert gap["version"] == "14.2.3"
+    assert gap["command_available"] is False
+    assert "unavailable" in gap["detail"] and "14.2.3" in gap["detail"] and "15.5.0" in gap["detail"]
+    assert "no such directory: /work/typegen" in gap["detail"]
+    assert token not in gap["detail"]
+    assert "framework_entries" not in record

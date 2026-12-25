@@ -3,7 +3,7 @@
  "root": "iced-lib",
  "scope": "sistema",
  "commit": "280cd8f8a6e6478417872597800131e8cbd2bfa6",
- "made": "2026-12-02",
+ "made": "2026-12-23",
  "nodes": [
   {
    "name": "Iced",
@@ -25,7 +25,7 @@
    "members": [
     "src"
    ],
-   "what": "Combines boot, update and view functions to construct and run an application.",
+   "what": "Combines boot, update and view functions to construct and run an application or a daemon, and attaches the debug tools or the test recorder when their features are on.",
    "proof": [
     {
      "at": "src/application.rs:82",
@@ -40,13 +40,18 @@
    "members": [
     "winit/src",
     "runtime/src",
-    "program/src"
+    "program/src",
+    "futures/src"
    ],
-   "what": "Runs native window events and updates the widget interface.",
+   "what": "Runs the window event loop, updates the widget interface, runs tasks and subscriptions, and performs window, clipboard, font, image and system actions.",
    "proof": [
     {
      "at": "winit/src/lib.rs:423",
      "has": "event_loop.run_app"
+    },
+    {
+     "at": "winit/src/lib.rs:1159",
+     "has": "update(&mut program, &mut runtime, &mut messages)"
     }
    ],
    "inside": "Iced"
@@ -58,13 +63,20 @@
     "widget/src",
     "renderer/src",
     "wgpu/src",
-    "vello_cpu/src"
+    "vello_cpu/src",
+    "core/src",
+    "graphics/src",
+    "highlighter/src"
    ],
-   "what": "Renders composed widgets using the selected GPU or CPU backend.",
+   "what": "Lays out composed widgets and renders them with the selected GPU (wgpu) or CPU (vello_cpu) backend.",
    "proof": [
     {
-     "at": "runtime/src/user_interface.rs:557",
-     "has": "pub fn draw"
+     "at": "renderer/src/fallback.rs:258",
+     "has": "match A::new("
+    },
+    {
+     "at": "wgpu/src/window/compositor.rs:252",
+     "has": "renderer.engine.queue.present(frame)"
     }
    ],
    "inside": "Iced"
@@ -85,18 +97,340 @@
    "inside": "Iced"
   },
   {
-   "name": "Workspace test automation",
+   "name": "Continuous integration workflows",
    "type": "altro",
    "members": [
-    ".github/workflows",
-    "test/src",
-    "tester/src"
+    ".github/workflows"
    ],
-   "what": "Runs workspace targets on a cross-platform Rust matrix using a software backend.",
+   "what": "Tests, checks, builds and documents the workspace on pushes and pull requests.",
    "proof": [
     {
-     "at": ".github/workflows/test.yml:8",
-     "has": "ICED_TEST_BACKEND: vello_cpu"
+     "at": ".github/workflows/test.yml:26",
+     "has": "cargo test --verbose --workspace"
+    },
+    {
+     "at": ".github/workflows/build.yml:20",
+     "has": "cargo build --verbose --profile release-opt --package todos"
+    },
+    {
+     "at": ".github/workflows/document.yml:39",
+     "has": "peaceiris/actions-gh-pages"
+    }
+   ],
+   "inside": "Iced"
+  },
+  {
+   "name": "Debug tools",
+   "type": "funzionalità",
+   "members": [
+    "devtools/src",
+    "debug/src",
+    "beacon/src"
+   ],
+   "what": "Optional developer layer: debug metrics, F12 hotkey, time travel, hot reloading and the client of the Comet debugger.",
+   "proof": [
+    {
+     "at": "devtools/src/lib.rs:380",
+     "has": "Named::F12"
+    },
+    {
+     "at": "debug/src/lib.rs:329",
+     "has": "client::connect(metadata.clone())"
+    }
+   ],
+   "inside": "Iced"
+  },
+  {
+   "name": "Test recorder",
+   "type": "funzionalità",
+   "members": [
+    "tester/src"
+   ],
+   "what": "Optional developer tool that wraps an application, records the interactions as an .ice test, and plays them back.",
+   "proof": [
+    {
+     "at": "src/application.rs:198",
+     "has": "iced_tester::attach(self)"
+    },
+    {
+     "at": "tester/src/lib.rs:229",
+     "has": "Event::Record"
+    }
+   ],
+   "inside": "Iced"
+  },
+  {
+   "name": "Headless test library",
+   "type": "funzionalità",
+   "members": [
+    "test/src",
+    "selector/src"
+   ],
+   "what": "Simulator, emulator and .ice runner that exercise an interface without a window.",
+   "proof": [
+    {
+     "at": "test/src/lib.rs:123",
+     "has": "pub fn run<P"
+    },
+    {
+     "at": "test/src/simulator.rs:260",
+     "has": "pub fn snapshot"
+    }
+   ],
+   "inside": "Iced"
+  },
+  {
+   "name": "Dependency audit",
+   "type": "lavoro a orario",
+   "members": [
+    ".github/workflows/audit.yml"
+   ],
+   "what": "Daily check of the resolved dependencies against known vulnerabilities. It also runs on pushes and pull requests.",
+   "proof": [
+    {
+     "at": ".github/workflows/audit.yml:6",
+     "has": "cron: '0 0 * * *'"
+    }
+   ],
+   "inside": "Continuous integration workflows"
+  },
+  {
+   "name": "Pokedex example",
+   "type": "applicazione",
+   "members": [
+    "examples/pokedex"
+   ],
+   "what": "Shows a random Pokemon with its description and picture.",
+   "proof": [
+    {
+     "at": "examples/pokedex/src/main.rs:30",
+     "has": "Task::perform(Pokemon::search(), Message::PokemonFound)"
+    }
+   ],
+   "inside": "Iced"
+  },
+  {
+   "name": "Gallery example",
+   "type": "applicazione",
+   "members": [
+    "examples/gallery"
+   ],
+   "what": "Browses popular Civitai images with blurred previews and a full size viewer.",
+   "proof": [
+    {
+     "at": "examples/gallery/src/main.rs:69",
+     "has": "Task::perform(Image::list(), Message::ImagesListed)"
+    }
+   ],
+   "inside": "Iced"
+  },
+  {
+   "name": "Download progress example",
+   "type": "applicazione",
+   "members": [
+    "examples/download_progress"
+   ],
+   "what": "Downloads a large file several times in parallel and shows the progress of each download.",
+   "proof": [
+    {
+     "at": "examples/download_progress/src/main.rs:114",
+     "has": "Task::sip("
+    }
+   ],
+   "inside": "Iced"
+  },
+  {
+   "name": "Changelog generator",
+   "type": "applicazione",
+   "members": [
+    "examples/changelog"
+   ],
+   "what": "Maintainer tool that turns merged pull requests into entries of CHANGELOG.md.",
+   "proof": [
+    {
+     "at": "examples/changelog/src/main.rs:59",
+     "has": "Task::perform(Changelog::list(), Message::ChangelogListed)"
+    }
+   ],
+   "inside": "Iced"
+  },
+  {
+   "name": "WebSocket example",
+   "type": "applicazione",
+   "members": [
+    "examples/websocket/src/main.rs",
+    "examples/websocket/src/echo.rs"
+   ],
+   "what": "Chat-like client that keeps a WebSocket connection open and shows the messages it receives.",
+   "proof": [
+    {
+     "at": "examples/websocket/src/main.rs:82",
+     "has": "Subscription::run(echo::connect)"
+    }
+   ],
+   "inside": "Iced"
+  },
+  {
+   "name": "WebSocket echo server",
+   "type": "servizio o API",
+   "members": [
+    "examples/websocket/src/echo/server.rs"
+   ],
+   "what": "Local server on port 3030, started by the WebSocket example, that returns each message to its sender.",
+   "proof": [
+    {
+     "at": "examples/websocket/src/echo/server.rs:34",
+     "has": "warp::serve(routes).run(([127, 0, 0, 1], 3030))"
+    }
+   ],
+   "inside": "Iced"
+  },
+  {
+   "name": "Editor example",
+   "type": "applicazione",
+   "members": [
+    "examples/editor"
+   ],
+   "what": "Text editor with syntax highlighting that opens and saves files.",
+   "proof": [
+    {
+     "at": "examples/editor/src/main.rs:128",
+     "has": "Task::perform(save_file(self.file.clone(), text), Message::FileSaved)"
+    }
+   ],
+   "inside": "Iced"
+  },
+  {
+   "name": "Markdown example",
+   "type": "applicazione",
+   "members": [
+    "examples/markdown"
+   ],
+   "what": "Markdown editor with a live preview, remote images and links.",
+   "proof": [
+    {
+     "at": "examples/markdown/src/main.rs:94",
+     "has": "markdown::Content::parse(&self.raw.text())"
+    }
+   ],
+   "inside": "Iced"
+  },
+  {
+   "name": "Integration example",
+   "type": "applicazione",
+   "members": [
+    "examples/integration"
+   ],
+   "what": "Application with its own winit loop and wgpu scene that draws Iced controls on top.",
+   "proof": [
+    {
+     "at": "examples/integration/src/main.rs:298",
+     "has": "interface.draw("
+    }
+   ],
+   "inside": "Iced"
+  },
+  {
+   "name": "Multi-window example",
+   "type": "applicazione",
+   "members": [
+    "examples/multi_window"
+   ],
+   "what": "Daemon that opens windows with their own title, theme and scale factor.",
+   "proof": [
+    {
+     "at": "examples/multi_window/src/main.rs:10",
+     "has": "iced::daemon(Example::new, Example::update, Example::view)"
+    }
+   ],
+   "inside": "Iced"
+  },
+  {
+   "name": "Screenshot example",
+   "type": "applicazione",
+   "members": [
+    "examples/screenshot"
+   ],
+   "what": "Captures its own window, crops the picture and saves it as a PNG file.",
+   "proof": [
+    {
+     "at": "examples/screenshot/src/main.rs:48",
+     "has": ".and_then(window::screenshot)"
+    }
+   ],
+   "inside": "Iced"
+  },
+  {
+   "name": "System information example",
+   "type": "applicazione",
+   "members": [
+    "examples/system_information"
+   ],
+   "what": "Shows the operating system, processor, memory and graphics backend in use.",
+   "proof": [
+    {
+     "at": "examples/system_information/src/main.rs:30",
+     "has": "system::information().map(Message::InformationReceived)"
+    }
+   ],
+   "inside": "Iced"
+  },
+  {
+   "name": "URL handler example",
+   "type": "applicazione",
+   "members": [
+    "examples/url_handler"
+   ],
+   "what": "Shows the last URL that macOS handed to the application.",
+   "proof": [
+    {
+     "at": "examples/url_handler/src/main.rs:31",
+     "has": "event::listen_url().map(Message::UrlReceived)"
+    }
+   ],
+   "inside": "Iced"
+  },
+  {
+   "name": "Game of Life example",
+   "type": "applicazione",
+   "members": [
+    "examples/game_of_life"
+   ],
+   "what": "Computes generations of the Game of Life in the background while the grid stays interactive.",
+   "proof": [
+    {
+     "at": "examples/game_of_life/src/main.rs:74",
+     "has": "Task::perform(task, Message::Grid.with(version))"
+    }
+   ],
+   "inside": "Iced"
+  },
+  {
+   "name": "Solar system example",
+   "type": "applicazione",
+   "members": [
+    "examples/solar_system"
+   ],
+   "what": "Animated solar system with a list to change the graphics backend while it runs.",
+   "proof": [
+    {
+     "at": "examples/solar_system/src/main.rs:67",
+     "has": "backend::configure(backend::Settings {"
+    }
+   ],
+   "inside": "Iced"
+  },
+  {
+   "name": "Release summary script",
+   "type": "funzionalità",
+   "members": [
+    "docs/release_summary.py"
+   ],
+   "what": "Lists the merged pull requests of a milestone by category, with their authors.",
+   "proof": [
+    {
+     "at": "docs/release_summary.py:55",
+     "has": "prs = get_merged_prs("
     }
    ],
    "inside": "Iced"
@@ -105,7 +439,7 @@
    "name": "Example user",
    "type": "attore",
    "position": "external",
-   "what": "Starts the example and interacts with its widgets.",
+   "what": "Starts an example and interacts with its widgets.",
    "proof": [
     {
      "at": "examples/README.md:41",
@@ -117,7 +451,7 @@
    "name": "Native GUI display",
    "type": "dispositivo",
    "position": "external",
-   "what": "Shows the rendered widget tree and provides window events.",
+   "what": "Shows the rendered widget tree and provides pointer, keyboard, touch and window events.",
    "proof": [
     {
      "at": "winit/src/lib.rs:176",
@@ -153,7 +487,7 @@
    "name": "Github Actions",
    "type": "servizio o API",
    "position": "external",
-   "what": "Builds examples and validates the workspace.",
+   "what": "Runs the workflows of the repository and keeps the binaries they upload.",
    "proof": [
     {
      "at": ".github/workflows/test.yml:1",
@@ -162,8 +496,361 @@
    ],
    "registry": "github.actions",
    "family": "provider",
-   "role": "Rust builds and tests",
+   "role": "Rust builds, tests, documentation and dependency audits",
    "mode": "GitHub Actions workflow"
+  },
+  {
+   "name": "Application developer",
+   "type": "attore",
+   "position": "external",
+   "what": "Builds an application on Iced and uses the debug, test and hot reloading tools.",
+   "proof": [
+    {
+     "at": "devtools/src/lib.rs:356",
+     "has": "Press F12 to open debug metrics"
+    }
+   ]
+  },
+  {
+   "name": "Maintainer",
+   "type": "attore",
+   "position": "external",
+   "what": "Works on the Iced repository: pushes changes and prepares the changelog of a release.",
+   "proof": [
+    {
+     "at": ".github/workflows/build.yml:5",
+     "has": "master"
+    },
+    {
+     "at": "examples/changelog/src/changelog.rs:142",
+     "has": "fs::write(\"CHANGELOG.md\", changelog)"
+    }
+   ]
+  },
+  {
+   "name": "System clipboard",
+   "type": "dispositivo",
+   "position": "external",
+   "what": "Clipboard of the operating system. It is unavailable in the browser build.",
+   "proof": [
+    {
+     "at": "winit/src/clipboard.rs:35",
+     "has": "arboard::Clipboard::new()"
+    }
+   ]
+  },
+  {
+   "name": "Desktop operating system",
+   "type": "dispositivo",
+   "position": "external",
+   "what": "Reports the color scheme and system facts, shows the file dialogs and, on macOS, hands over the URLs opened with the application.",
+   "proof": [
+    {
+     "at": "winit/src/lib.rs:1020",
+     "has": "WindowEvent::ThemeChanged(theme)"
+    },
+    {
+     "at": "winit/src/lib.rs:242",
+     "has": "fn received_url"
+    },
+    {
+     "at": "winit/src/lib.rs:1881",
+     "has": "System::new_all()"
+    },
+    {
+     "at": "examples/editor/src/main.rs:234",
+     "has": "rfd::AsyncFileDialog::new()"
+    }
+   ]
+  },
+  {
+   "name": "Web browser",
+   "type": "dispositivo",
+   "position": "external",
+   "what": "Opens the links that the examples hand over to the default browser.",
+   "proof": [
+    {
+     "at": "examples/markdown/src/main.rs:102",
+     "has": "webbrowser::open(&link)"
+    }
+   ]
+  },
+  {
+   "name": "Local image files",
+   "type": "filesystem",
+   "position": "external",
+   "what": "Pictures and SVG files that a widget names by path.",
+   "proof": [
+    {
+     "at": "graphics/src/image.rs:115",
+     "has": "ImageReader::open(path)"
+    },
+    {
+     "at": "wgpu/src/image/vector.rs:76",
+     "has": "fs::read_to_string(path)"
+    }
+   ]
+  },
+  {
+   "name": "User text files",
+   "type": "filesystem",
+   "position": "external",
+   "what": "Text files that the user picks in the Editor example.",
+   "proof": [
+    {
+     "at": "examples/editor/src/main.rs:248",
+     "has": "tokio::fs::read_to_string(&path)"
+    }
+   ]
+  },
+  {
+   "name": "Screenshot PNG file",
+   "type": "filesystem",
+   "position": "external",
+   "what": "screenshot.png in the working directory of the Screenshot example.",
+   "proof": [
+    {
+     "at": "examples/screenshot/src/main.rs:232",
+     "has": "\"screenshot.png\""
+    }
+   ]
+  },
+  {
+   "name": "Iced repository checkout",
+   "type": "filesystem",
+   "position": "external",
+   "what": "Working copy of the repository: CHANGELOG.md and the git history read by the changelog generator.",
+   "proof": [
+    {
+     "at": "examples/changelog/src/changelog.rs:40",
+     "has": "fs::read_to_string(\"CHANGELOG.md\")"
+    },
+    {
+     "at": "examples/changelog/src/changelog.rs:292",
+     "has": "process::Command::new(\"git\")"
+    }
+   ]
+  },
+  {
+   "name": "Interface test files",
+   "type": "filesystem",
+   "position": "external",
+   "what": "Recorded .ice tests, plus the errors folder where a failed test leaves its screenshot and reproduction.",
+   "proof": [
+    {
+     "at": "test/src/lib.rs:150",
+     "has": "fs::read_to_string(file.path())"
+    },
+    {
+     "at": "test/src/lib.rs:134",
+     "has": "join(\"errors\")"
+    }
+   ]
+  },
+  {
+   "name": "Snapshot files",
+   "type": "filesystem",
+   "position": "external",
+   "what": "Stored PNG pictures or SHA-256 hashes of expected interfaces.",
+   "proof": [
+    {
+     "at": "test/src/simulator.rs:360",
+     "has": "fs::read_to_string(&path)"
+    }
+   ]
+  },
+  {
+   "name": "Comet debugger",
+   "type": "applicazione",
+   "position": "external",
+   "what": "Separate program that receives the debug metrics and sends the time travel commands.",
+   "proof": [
+    {
+     "at": "devtools/src/comet.rs:34",
+     "has": "process::Command::new(\"iced_comet\")"
+    },
+    {
+     "at": "beacon/src/client.rs:222",
+     "has": "127.0.0.1:9167"
+    }
+   ],
+   "family": "provider",
+   "role": "Debugger of Iced applications",
+   "mode": "Child process that listens on a local TCP port, by default 9167"
+  },
+  {
+   "name": "cargo-hot server",
+   "type": "applicazione",
+   "position": "external",
+   "what": "Development server that rebuilds changed functions and patches the running application.",
+   "proof": [
+    {
+     "at": "debug/src/lib.rs:431",
+     "has": "cargo_hot::connect()"
+    }
+   ],
+   "family": "provider",
+   "role": "Hot patch delivery during development",
+   "mode": "Connection opened by the cargo_hot crate"
+  },
+  {
+   "name": "GitHub",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Serves pull request data, the Comet source and the sprites of the PokeAPI repository.",
+   "proof": [
+    {
+     "at": "examples/changelog/src/changelog.rs:345",
+     "has": "https://api.github.com/repos/iced-rs/iced/pulls/"
+    },
+    {
+     "at": "devtools/src/comet.rs:58",
+     "has": "https://github.com/iced-rs/comet.git"
+    },
+    {
+     "at": "examples/pokedex/src/main.rs:170",
+     "has": "https://raw.githubusercontent.com/PokeAPI/sprites"
+    }
+   ],
+   "registry": "github",
+   "family": "provider",
+   "role": "Pull request API, git hosting and raw files",
+   "mode": "HTTPS. The pull request calls send the token held in GITHUB_TOKEN"
+  },
+  {
+   "name": "PokéAPI",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Returns the name and the descriptions of a Pokemon species.",
+   "proof": [
+    {
+     "at": "examples/pokedex/src/main.rs:142",
+     "has": "https://pokeapi.co/api/v2/pokemon-species/"
+    }
+   ],
+   "family": "provider",
+   "role": "Pokemon data",
+   "mode": "Public REST API, no credentials"
+  },
+  {
+   "name": "Civitai API",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Lists popular images and serves their files.",
+   "proof": [
+    {
+     "at": "examples/gallery/src/civitai.rs:28",
+     "has": "https://civitai.com/api/v1/images"
+    }
+   ],
+   "family": "provider",
+   "role": "Image catalog",
+   "mode": "Public REST API, no credentials"
+  },
+  {
+   "name": "Hugging Face",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Serves the model file that the example downloads.",
+   "proof": [
+    {
+     "at": "examples/download_progress/src/main.rs:116",
+     "has": "https://huggingface.co/"
+    }
+   ],
+   "registry": "huggingface",
+   "family": "provider",
+   "role": "Source of a large file",
+   "mode": "HTTPS download, no credentials"
+  },
+  {
+   "name": "Web servers of Markdown images",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Any HTTP or HTTPS host named by an image of the document.",
+   "proof": [
+    {
+     "at": "examples/markdown/src/main.rs:322",
+     "has": ".get(url)"
+    }
+   ],
+   "family": "provider",
+   "role": "Source of the images in a document",
+   "mode": "HTTP or HTTPS address written by the user"
+  },
+  {
+   "name": "Github Pages",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Publishes the API documentation from the iced-rs/docs repository at docs.iced.rs.",
+   "proof": [
+    {
+     "at": ".github/workflows/document.yml:39",
+     "has": "peaceiris/actions-gh-pages"
+    },
+    {
+     "at": ".github/workflows/document.yml:42",
+     "has": "external_repository: iced-rs/docs"
+    }
+   ],
+   "registry": "github.pages",
+   "family": "provider",
+   "role": "Documentation hosting",
+   "mode": "Push with a deploy key kept in the Actions secret DOCS_DEPLOY_KEY"
+  },
+  {
+   "name": "GitHub Container Registry",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Holds the iced-rs images with the cross compilation environments for ARM Linux.",
+   "proof": [
+    {
+     "at": "Cross.toml:2",
+     "has": "ghcr.io/iced-rs/aarch64:latest"
+    },
+    {
+     "at": "Cross.toml:6",
+     "has": "ghcr.io/iced-rs/armv7:latest"
+    }
+   ],
+   "family": "provider",
+   "role": "Build images of cross",
+   "mode": "Container image pull"
+  },
+  {
+   "name": "crates.io",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Provides the cargo tools and the dependency versions that the workflows install or resolve.",
+   "proof": [
+    {
+     "at": ".github/workflows/build.yml:12",
+     "has": "cargo install cargo-deb"
+    },
+    {
+     "at": ".github/workflows/audit.yml:16",
+     "has": "cargo update"
+    }
+   ],
+   "registry": "crates-io",
+   "family": "provider",
+   "role": "Rust package registry",
+   "mode": "cargo"
+  },
+  {
+   "name": "RustSec Advisory Database",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Lists the known vulnerabilities of Rust crates that cargo audit compares with the lockfile.",
+   "proof": [
+    {
+     "at": ".github/workflows/audit.yml:18",
+     "has": "cargo audit"
+    }
+   ],
+   "family": "provider",
+   "role": "Vulnerability advisories",
+   "mode": "Database fetched by cargo audit"
   }
  ],
  "flows": [
@@ -178,8 +865,8 @@
     "Todos example",
     "Iced application API",
     "Window and event runtime",
-    "Widgets and rendering",
-    "Native GUI display"
+    "Native GUI display",
+    "Widgets and rendering"
    ],
    "arrows": [
     {
@@ -203,8 +890,24 @@
      "to": "Window and event runtime",
      "kind": "chiama",
      "data": "Run the native window loop",
-     "cite": "winit/src/lib.rs:423",
-     "has": "event_loop.run_app"
+     "cite": "src/application.rs:216",
+     "has": "shell::run(program)"
+    },
+    {
+     "from": "Window and event runtime",
+     "to": "Native GUI display",
+     "kind": "chiama",
+     "data": "Create the window with the settings of the application",
+     "cite": "winit/src/lib.rs:336",
+     "has": ".create_window(window_attributes)"
+    },
+    {
+     "from": "Window and event runtime",
+     "to": "Widgets and rendering",
+     "kind": "chiama",
+     "data": "Create the graphics compositor for the first window",
+     "cite": "winit/src/lib.rs:565",
+     "has": "Compositor::new("
     },
     {
      "from": "Window and event runtime",
@@ -218,9 +921,9 @@
      "from": "Widgets and rendering",
      "to": "Native GUI display",
      "kind": "scrive",
-     "data": "Render the visible widgets",
-     "cite": "runtime/src/user_interface.rs:557",
-     "has": "pub fn draw"
+     "data": "Present the rendered frame",
+     "cite": "wgpu/src/window/compositor.rs:252",
+     "has": "renderer.engine.queue.present(frame)"
     }
    ],
    "entries": [
@@ -253,23 +956,31 @@
      "from": "Example user",
      "to": "Todos example",
      "kind": "attiva",
-     "data": "Open or change the list",
-     "cite": "examples/todos/src/main.rs:77",
-     "has": "fn update"
+     "data": "Type a task, or create, edit, complete or delete one",
+     "cite": "examples/todos/src/main.rs:209",
+     "has": ".on_input(Message::InputChanged)"
     },
     {
      "from": "Todos JSON file",
      "to": "Todos example",
      "kind": "legge",
-     "data": "Restore task records from the native data path",
+     "data": "Restore task records from the native data path at start. An unreadable file gives an empty list",
      "cite": "examples/todos/src/main.rs:514",
      "has": "tokio::fs::read_to_string"
     },
     {
      "from": "Todos example",
+     "to": "Todos example",
+     "kind": "trasforma",
+     "data": "Mark the list dirty and start one save at a time",
+     "cite": "examples/todos/src/main.rs:173",
+     "has": "Command::perform("
+    },
+    {
+     "from": "Todos example",
      "to": "Todos JSON file",
      "kind": "scrive",
-     "data": "Persist local task state as JSON",
+     "data": "Persist local task state as JSON, then wait 500 ms before the next save",
      "cite": "examples/todos/src/main.rs:535",
      "has": "tokio::fs::write"
     }
@@ -304,23 +1015,31 @@
      "from": "Example user",
      "to": "Todos example",
      "kind": "attiva",
-     "data": "Open or change the browser example",
-     "cite": "examples/todos/src/main.rs:77",
-     "has": "fn update"
+     "data": "Type a task, or create, edit, complete or delete one in the browser",
+     "cite": "examples/todos/src/main.rs:209",
+     "has": ".on_input(Message::InputChanged)"
     },
     {
      "from": "Browser local storage",
      "to": "Todos example",
      "kind": "legge",
-     "data": "Read saved state from the browser",
+     "data": "Read saved state from the browser at start. Missing state gives an empty list",
      "cite": "examples/todos/src/main.rs:559",
      "has": ".get_item(\"state\")"
     },
     {
      "from": "Todos example",
+     "to": "Todos example",
+     "kind": "trasforma",
+     "data": "Mark the list dirty and start one save at a time",
+     "cite": "examples/todos/src/main.rs:173",
+     "has": "Command::perform("
+    },
+    {
+     "from": "Todos example",
      "to": "Browser local storage",
      "kind": "scrive",
-     "data": "Write the updated example list",
+     "data": "Write the updated example list, then wait 2 seconds before the next save",
      "cite": "examples/todos/src/main.rs:572",
      "has": ".set_item(\"state\", &json)"
     }
@@ -347,25 +1066,34 @@
    ],
    "nodes": [
     "Github Actions",
-    "Workspace test automation",
+    "Continuous integration workflows",
+    "Headless test library",
     "Widgets and rendering"
    ],
    "arrows": [
     {
      "from": "Github Actions",
-     "to": "Workspace test automation",
+     "to": "Continuous integration workflows",
      "kind": "attiva",
-     "data": "Select the test matrix and run workspace suites",
-     "cite": ".github/workflows/test.yml:26",
-     "has": "cargo test --verbose --workspace"
+     "data": "Select Linux, Windows or macOS and the stable, beta or 1.93 toolchain",
+     "cite": ".github/workflows/test.yml:11",
+     "has": "os: [ubuntu-latest, windows-latest, macOS-latest]"
     },
     {
-     "from": "Workspace test automation",
+     "from": "Continuous integration workflows",
+     "to": "Headless test library",
+     "kind": "chiama",
+     "data": "Run the workspace tests, the ignored tests and the tests with all features",
+     "cite": ".github/workflows/test.yml:27",
+     "has": "cargo test --verbose --workspace -- --ignored"
+    },
+    {
+     "from": "Headless test library",
      "to": "Widgets and rendering",
      "kind": "chiama",
-     "data": "Test using the vello_cpu software backend",
-     "cite": ".github/workflows/test.yml:8",
-     "has": "ICED_TEST_BACKEND: vello_cpu"
+     "data": "Create the software renderer named by ICED_TEST_BACKEND",
+     "cite": "test/src/simulator.rs:69",
+     "has": "block_on(Renderer::new("
     }
    ],
    "entries": [
@@ -377,8 +1105,2665 @@
    ],
    "effects": [
     {
-     "node": "Workspace test automation",
-     "what": "Test outcomes for three suites and platform/toolchain matrix"
+     "node": "Continuous integration workflows",
+     "what": "Outcome of the three test runs for each operating system and toolchain"
+    }
+   ]
+  },
+  {
+   "name": "Turn a user input into an updated frame",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "ui_ux"
+   ],
+   "nodes": [
+    "Native GUI display",
+    "Window and event runtime",
+    "Widgets and rendering",
+    "Iced application API"
+   ],
+   "arrows": [
+    {
+     "from": "Native GUI display",
+     "to": "Window and event runtime",
+     "kind": "invia",
+     "data": "Window event",
+     "cite": "winit/src/lib.rs:1056",
+     "has": "conversion::window_event("
+    },
+    {
+     "from": "Window and event runtime",
+     "to": "Widgets and rendering",
+     "kind": "chiama",
+     "data": "Offer the pending events to the widgets of the window",
+     "cite": "winit/src/lib.rs:1094",
+     "has": "user_interfaces"
+    },
+    {
+     "from": "Widgets and rendering",
+     "to": "Window and event runtime",
+     "kind": "invia",
+     "data": "Message of the activated widget, such as a pressed button",
+     "cite": "widget/src/button.rs:329",
+     "has": "shell.publish(on_press.get())"
+    },
+    {
+     "from": "Window and event runtime",
+     "to": "Iced application API",
+     "kind": "chiama",
+     "data": "Update the state of the application with the message",
+     "cite": "winit/src/lib.rs:1248",
+     "has": "program.update(message)"
+    },
+    {
+     "from": "Window and event runtime",
+     "to": "Iced application API",
+     "kind": "chiama",
+     "data": "Ask for the new view of the window",
+     "cite": "winit/src/lib.rs:1223",
+     "has": "program.view(id)"
+    },
+    {
+     "from": "Window and event runtime",
+     "to": "Widgets and rendering",
+     "kind": "chiama",
+     "data": "Draw the rebuilt interface when the window asks for a redraw",
+     "cite": "winit/src/lib.rs:905",
+     "has": "interface.draw("
+    },
+    {
+     "from": "Widgets and rendering",
+     "to": "Native GUI display",
+     "kind": "scrive",
+     "data": "Present the new frame",
+     "cite": "wgpu/src/window/compositor.rs:252",
+     "has": "renderer.engine.queue.present(frame)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Native GUI display",
+     "kind": "evento hardware",
+     "what": "Pointer, keyboard or touch input on a window"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Native GUI display",
+     "what": "New frame that shows the updated state"
+    }
+   ]
+  },
+  {
+   "name": "Run an asynchronous task and deliver its messages",
+   "area": "funzioni principali",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Iced application API",
+    "Window and event runtime"
+   ],
+   "arrows": [
+    {
+     "from": "Iced application API",
+     "to": "Window and event runtime",
+     "kind": "invia",
+     "data": "Task returned by the update function",
+     "cite": "winit/src/lib.rs:1250",
+     "has": "runtime::task::into_stream(task)"
+    },
+    {
+     "from": "Window and event runtime",
+     "to": "Window and event runtime",
+     "kind": "trasforma",
+     "data": "Poll the task at once and move it to the executor when it is still pending",
+     "cite": "winit/src/lib.rs:1267",
+     "has": "runtime.run(stream)"
+    },
+    {
+     "from": "Window and event runtime",
+     "to": "Window and event runtime",
+     "kind": "trasforma",
+     "data": "Wake the event loop with each output, at most 100 unprocessed at a time",
+     "cite": "winit/src/proxy.rs:48",
+     "has": "proxy.send_event(message)"
+    },
+    {
+     "from": "Window and event runtime",
+     "to": "Iced application API",
+     "kind": "chiama",
+     "data": "Update the state with the message of the task",
+     "cite": "winit/src/lib.rs:1248",
+     "has": "program.update(message)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Iced application API",
+     "kind": "cambio di un dato",
+     "what": "The update function returns a task"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Iced application API",
+     "what": "State updated with the result of the task"
+    }
+   ]
+  },
+  {
+   "name": "Track the subscriptions of the application",
+   "area": "funzioni principali",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Window and event runtime",
+    "Iced application API"
+   ],
+   "arrows": [
+    {
+     "from": "Window and event runtime",
+     "to": "Iced application API",
+     "kind": "chiama",
+     "data": "Ask for the current subscriptions after each update",
+     "cite": "winit/src/lib.rs:1280",
+     "has": "program.subscription()"
+    },
+    {
+     "from": "Window and event runtime",
+     "to": "Window and event runtime",
+     "kind": "trasforma",
+     "data": "Start the new streams, keep the known ones and drop the missing ones",
+     "cite": "winit/src/lib.rs:1283",
+     "has": "runtime.track(recipes)"
+    },
+    {
+     "from": "Window and event runtime",
+     "to": "Window and event runtime",
+     "kind": "trasforma",
+     "data": "Hand window, keyboard and pointer events to the subscriptions with their status",
+     "cite": "winit/src/lib.rs:1134",
+     "has": "runtime.broadcast(subscription::Event::Interaction"
+    },
+    {
+     "from": "Window and event runtime",
+     "to": "Iced application API",
+     "kind": "chiama",
+     "data": "Update the state with the message of a subscription",
+     "cite": "winit/src/lib.rs:1248",
+     "has": "program.update(message)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Iced application API",
+     "kind": "cambio di un dato",
+     "what": "The state changes and the subscriptions are computed again"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Iced application API",
+     "what": "Messages of the active subscriptions reach the application"
+    }
+   ]
+  },
+  {
+   "name": "Choose a GPU or software renderer at start",
+   "area": "funzioni principali",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Window and event runtime",
+    "Widgets and rendering"
+   ],
+   "arrows": [
+    {
+     "from": "Window and event runtime",
+     "to": "Widgets and rendering",
+     "kind": "chiama",
+     "data": "Create the compositor with the backend settings",
+     "cite": "winit/src/lib.rs:565",
+     "has": "Compositor::new("
+    },
+    {
+     "from": "Widgets and rendering",
+     "to": "Widgets and rendering",
+     "kind": "trasforma",
+     "data": "Try the primary renderer, wgpu",
+     "cite": "renderer/src/fallback.rs:258",
+     "has": "match A::new("
+    },
+    {
+     "from": "Widgets and rendering",
+     "to": "Widgets and rendering",
+     "kind": "trasforma",
+     "data": "Fall back to the software renderer, vello_cpu",
+     "cite": "renderer/src/fallback.rs:272",
+     "has": "match B::new("
+    },
+    {
+     "from": "Widgets and rendering",
+     "to": "Window and event runtime",
+     "kind": "invia",
+     "data": "All errors when no renderer can start",
+     "cite": "renderer/src/fallback.rs:286",
+     "has": "backend::Error::List(errors)"
+    },
+    {
+     "from": "Window and event runtime",
+     "to": "Window and event runtime",
+     "kind": "trasforma",
+     "data": "Stop the event loop with the error",
+     "cite": "winit/src/lib.rs:608",
+     "has": "Control::Crash(error.into())"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Window and event runtime",
+     "kind": "avvio di un processo",
+     "what": "The first window is created"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Window and event runtime",
+     "what": "Compositor in use, or the program ends with the list of the errors"
+    }
+   ]
+  },
+  {
+   "name": "Recover a lost drawing surface",
+   "area": "funzioni principali",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Widgets and rendering",
+    "Window and event runtime",
+    "Native GUI display"
+   ],
+   "arrows": [
+    {
+     "from": "Widgets and rendering",
+     "to": "Window and event runtime",
+     "kind": "invia",
+     "data": "Surface error",
+     "cite": "wgpu/src/window/compositor.rs:261",
+     "has": "Err(compositor::SurfaceError::Lost)"
+    },
+    {
+     "from": "Window and event runtime",
+     "to": "Widgets and rendering",
+     "kind": "chiama",
+     "data": "Create a new surface for the window, at most once a second",
+     "cite": "winit/src/lib.rs:985",
+     "has": ".create_surface(window.raw.clone())"
+    },
+    {
+     "from": "Window and event runtime",
+     "to": "Native GUI display",
+     "kind": "chiama",
+     "data": "Request a new drawing of the window",
+     "cite": "winit/src/lib.rs:989",
+     "has": "window.raw.request_redraw()"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Widgets and rendering",
+     "kind": "evento del sistema operativo",
+     "what": "The graphics system reports a lost or outdated surface"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Native GUI display",
+     "what": "Window drawn again on the recovered surface"
+    }
+   ]
+  },
+  {
+   "name": "Load an image file in the background",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Widgets and rendering",
+    "Local image files",
+    "Native GUI display"
+   ],
+   "arrows": [
+    {
+     "from": "Widgets and rendering",
+     "to": "Widgets and rendering",
+     "kind": "trasforma",
+     "data": "Queue the image for the worker thread",
+     "cite": "wgpu/src/image/cache.rs:374",
+     "has": "worker.load(handle, false)"
+    },
+    {
+     "from": "Local image files",
+     "to": "Widgets and rendering",
+     "kind": "legge",
+     "data": "Decode the file and apply its EXIF orientation",
+     "cite": "graphics/src/image.rs:115",
+     "has": "ImageReader::open(path)"
+    },
+    {
+     "from": "Widgets and rendering",
+     "to": "Widgets and rendering",
+     "kind": "trasforma",
+     "data": "Upload the pixels to a texture and ask for a new layout",
+     "cite": "wgpu/src/image/cache.rs:588",
+     "has": "self.queue.submit([encoder.finish()])"
+    },
+    {
+     "from": "Widgets and rendering",
+     "to": "Native GUI display",
+     "kind": "scrive",
+     "data": "Present the frame with the image",
+     "cite": "wgpu/src/window/compositor.rs:252",
+     "has": "renderer.engine.queue.present(frame)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Widgets and rendering",
+     "kind": "cambio di un dato",
+     "what": "A widget shows an image that is not in memory"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Native GUI display",
+     "what": "Image drawn after its upload to the GPU"
+    }
+   ]
+  },
+  {
+   "name": "Draw an SVG file",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Local image files",
+    "Widgets and rendering",
+    "Native GUI display"
+   ],
+   "arrows": [
+    {
+     "from": "Local image files",
+     "to": "Widgets and rendering",
+     "kind": "legge",
+     "data": "Text of the SVG file. An unreadable or invalid file draws nothing",
+     "cite": "wgpu/src/image/vector.rs:76",
+     "has": "fs::read_to_string(path)"
+    },
+    {
+     "from": "Widgets and rendering",
+     "to": "Widgets and rendering",
+     "kind": "trasforma",
+     "data": "Turn the tree into pixels, again at each new size",
+     "cite": "wgpu/src/image/vector.rs:151",
+     "has": "resvg::render("
+    },
+    {
+     "from": "Widgets and rendering",
+     "to": "Widgets and rendering",
+     "kind": "trasforma",
+     "data": "Upload the pixels to the texture atlas",
+     "cite": "wgpu/src/image/vector.rs:173",
+     "has": "atlas.upload("
+    },
+    {
+     "from": "Widgets and rendering",
+     "to": "Native GUI display",
+     "kind": "scrive",
+     "data": "Present the frame with the picture",
+     "cite": "wgpu/src/window/compositor.rs:252",
+     "has": "renderer.engine.queue.present(frame)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Widgets and rendering",
+     "kind": "cambio di un dato",
+     "what": "A widget shows an SVG that is not rasterized at its size"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Native GUI display",
+     "what": "Vector picture drawn at the size of the widget"
+    }
+   ]
+  },
+  {
+   "name": "Copy selected text to the clipboard",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Native GUI display",
+    "Window and event runtime",
+    "Widgets and rendering",
+    "System clipboard"
+   ],
+   "arrows": [
+    {
+     "from": "Native GUI display",
+     "to": "Window and event runtime",
+     "kind": "invia",
+     "data": "Key press that no widget handled",
+     "cite": "runtime/src/user_interface.rs:415",
+     "has": "keyboard::Key::Character(\"c\")"
+    },
+    {
+     "from": "Window and event runtime",
+     "to": "Widgets and rendering",
+     "kind": "chiama",
+     "data": "Collect the selected text of the widgets",
+     "cite": "runtime/src/user_interface.rs:419",
+     "has": "self.operate(renderer"
+    },
+    {
+     "from": "Window and event runtime",
+     "to": "System clipboard",
+     "kind": "scrive",
+     "data": "Write the text on a separate thread",
+     "cite": "winit/src/clipboard.rs:116",
+     "has": "set.text(text)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Native GUI display",
+     "kind": "evento hardware",
+     "what": "Ctrl+C, or Cmd+C on macOS, with text selected"
+    }
+   ],
+   "effects": [
+    {
+     "node": "System clipboard",
+     "what": "Selected text available to other programs"
+    }
+   ]
+  },
+  {
+   "name": "Paste clipboard text into a text widget",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Native GUI display",
+    "Window and event runtime",
+    "Widgets and rendering",
+    "System clipboard"
+   ],
+   "arrows": [
+    {
+     "from": "Native GUI display",
+     "to": "Window and event runtime",
+     "kind": "invia",
+     "data": "Key press",
+     "cite": "winit/src/lib.rs:1056",
+     "has": "conversion::window_event("
+    },
+    {
+     "from": "Window and event runtime",
+     "to": "Widgets and rendering",
+     "kind": "chiama",
+     "data": "Offer the key press to the focused widget",
+     "cite": "winit/src/lib.rs:1094",
+     "has": "user_interfaces"
+    },
+    {
+     "from": "Widgets and rendering",
+     "to": "Window and event runtime",
+     "kind": "chiama",
+     "data": "Ask for the text of the clipboard",
+     "cite": "widget/src/text_editor.rs:430",
+     "has": "shell.read_clipboard(clipboard::Kind::Text)"
+    },
+    {
+     "from": "System clipboard",
+     "to": "Window and event runtime",
+     "kind": "legge",
+     "data": "Clipboard text, or an error when the clipboard is unavailable",
+     "cite": "winit/src/clipboard.rs:69",
+     "has": "get.text().map(Content::Text)"
+    },
+    {
+     "from": "Window and event runtime",
+     "to": "Widgets and rendering",
+     "kind": "invia",
+     "data": "Clipboard event with the result",
+     "cite": "winit/src/lib.rs:1921",
+     "has": "core::clipboard::Event::Read("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Native GUI display",
+     "kind": "evento hardware",
+     "what": "Paste shortcut in a focused text widget"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Widgets and rendering",
+     "what": "Clipboard text handed to the text widget"
+    }
+   ]
+  },
+  {
+   "name": "Move the keyboard focus in Todos with Tab",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "ui_ux"
+   ],
+   "nodes": [
+    "Native GUI display",
+    "Window and event runtime",
+    "Todos example",
+    "Widgets and rendering"
+   ],
+   "arrows": [
+    {
+     "from": "Native GUI display",
+     "to": "Window and event runtime",
+     "kind": "invia",
+     "data": "Key press",
+     "cite": "winit/src/lib.rs:1056",
+     "has": "conversion::window_event("
+    },
+    {
+     "from": "Window and event runtime",
+     "to": "Todos example",
+     "kind": "invia",
+     "data": "Tab key, with or without Shift",
+     "cite": "examples/todos/src/main.rs:262",
+     "has": "keyboard::listen()"
+    },
+    {
+     "from": "Todos example",
+     "to": "Window and event runtime",
+     "kind": "chiama",
+     "data": "Ask for the next focusable widget, or the previous one with Shift",
+     "cite": "examples/todos/src/main.rs:156",
+     "has": "operation::focus_next()"
+    },
+    {
+     "from": "Window and event runtime",
+     "to": "Widgets and rendering",
+     "kind": "chiama",
+     "data": "Apply the operation to the widgets of every window",
+     "cite": "winit/src/lib.rs:1700",
+     "has": "ui.operate("
+    },
+    {
+     "from": "Widgets and rendering",
+     "to": "Widgets and rendering",
+     "kind": "trasforma",
+     "data": "Give the focus to one text field and take it from the others",
+     "cite": "widget/src/text_input.rs:325",
+     "has": "operation.focusable("
+    },
+    {
+     "from": "Window and event runtime",
+     "to": "Native GUI display",
+     "kind": "chiama",
+     "data": "Request a new drawing of the windows",
+     "cite": "winit/src/lib.rs:1715",
+     "has": "window.raw.request_redraw()"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Native GUI display",
+     "kind": "evento hardware",
+     "what": "Tab or Shift+Tab pressed in the Todos window"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Native GUI display",
+     "what": "Focus shown on the next or previous text field"
+    }
+   ]
+  },
+  {
+   "name": "Follow the light or dark mode of the system",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "ui_ux"
+   ],
+   "nodes": [
+    "Desktop operating system",
+    "Window and event runtime",
+    "Iced application API",
+    "Native GUI display"
+   ],
+   "arrows": [
+    {
+     "from": "Desktop operating system",
+     "to": "Window and event runtime",
+     "kind": "invia",
+     "data": "New theme of the window",
+     "cite": "winit/src/lib.rs:1020",
+     "has": "WindowEvent::ThemeChanged(theme)"
+    },
+    {
+     "from": "Desktop operating system",
+     "to": "Window and event runtime",
+     "kind": "invia",
+     "data": "On Linux, stream of the color scheme preference",
+     "cite": "winit/src/lib.rs:506",
+     "has": "mundy::Preferences::stream(mundy::Interest::ColorScheme)"
+    },
+    {
+     "from": "Window and event runtime",
+     "to": "Iced application API",
+     "kind": "invia",
+     "data": "System theme change for the subscriptions",
+     "cite": "winit/src/lib.rs:1027",
+     "has": "subscription::Event::SystemThemeChanged(mode)"
+    },
+    {
+     "from": "Window and event runtime",
+     "to": "Iced application API",
+     "kind": "chiama",
+     "data": "Ask for the style with the new default theme, when the application sets no theme",
+     "cite": "winit/src/window/state.rs:185",
+     "has": "program.style(&self.default_theme)"
+    },
+    {
+     "from": "Window and event runtime",
+     "to": "Native GUI display",
+     "kind": "chiama",
+     "data": "Request a new drawing of the window",
+     "cite": "winit/src/window/state.rs:186",
+     "has": "window.request_redraw()"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Desktop operating system",
+     "kind": "evento del sistema operativo",
+     "what": "The user changes the color scheme of the system"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Iced application API",
+     "what": "Subscribed application informed of the new mode"
+    },
+    {
+     "node": "Native GUI display",
+     "what": "Windows without a theme of their own drawn in the new mode"
+    }
+   ]
+  },
+  {
+   "name": "Open and close windows in the multi-window example",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Example user",
+    "Multi-window example",
+    "Window and event runtime",
+    "Native GUI display"
+   ],
+   "arrows": [
+    {
+     "from": "Example user",
+     "to": "Multi-window example",
+     "kind": "attiva",
+     "data": "Press New Window",
+     "cite": "examples/multi_window/src/main.rs:175",
+     "has": ".on_press(Message::OpenWindow)"
+    },
+    {
+     "from": "Multi-window example",
+     "to": "Window and event runtime",
+     "kind": "chiama",
+     "data": "Open a window 20 pixels away from the last one",
+     "cite": "examples/multi_window/src/main.rs:73",
+     "has": "window::open(window::Settings {"
+    },
+    {
+     "from": "Window and event runtime",
+     "to": "Native GUI display",
+     "kind": "chiama",
+     "data": "Create the window",
+     "cite": "winit/src/lib.rs:336",
+     "has": ".create_window(window_attributes)"
+    },
+    {
+     "from": "Native GUI display",
+     "to": "Window and event runtime",
+     "kind": "invia",
+     "data": "Close request of a window",
+     "cite": "winit/src/lib.rs:1033",
+     "has": "WindowEvent::CloseRequested"
+    },
+    {
+     "from": "Window and event runtime",
+     "to": "Multi-window example",
+     "kind": "invia",
+     "data": "Identifier of the closed window",
+     "cite": "examples/multi_window/src/main.rs:146",
+     "has": "window::close_events().map(Message::WindowClosed)"
+    },
+    {
+     "from": "Multi-window example",
+     "to": "Window and event runtime",
+     "kind": "chiama",
+     "data": "Exit when no window is left",
+     "cite": "examples/multi_window/src/main.rs:94",
+     "has": "iced::exit()"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Example user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Press New Window or close a window"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Native GUI display",
+     "what": "Windows opened next to each other. The program ends when the last one closes"
+    }
+   ]
+  },
+  {
+   "name": "Receive a URL opened on macOS",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Desktop operating system",
+    "Window and event runtime",
+    "URL handler example"
+   ],
+   "arrows": [
+    {
+     "from": "Desktop operating system",
+     "to": "Window and event runtime",
+     "kind": "invia",
+     "data": "URL",
+     "cite": "winit/src/lib.rs:242",
+     "has": "fn received_url"
+    },
+    {
+     "from": "Window and event runtime",
+     "to": "Window and event runtime",
+     "kind": "trasforma",
+     "data": "Broadcast the URL to the subscriptions",
+     "cite": "winit/src/lib.rs:713",
+     "has": "subscription::MacOS::ReceivedUrl(url)"
+    },
+    {
+     "from": "Window and event runtime",
+     "to": "URL handler example",
+     "kind": "invia",
+     "data": "URL as a message",
+     "cite": "examples/url_handler/src/main.rs:31",
+     "has": "event::listen_url().map(Message::UrlReceived)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Desktop operating system",
+     "kind": "evento del sistema operativo",
+     "what": "macOS opens a URL with the bundled application"
+    }
+   ],
+   "effects": [
+    {
+     "node": "URL handler example",
+     "what": "Received URL shown in the window"
+    }
+   ]
+  },
+  {
+   "name": "Show the system information",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Example user",
+    "System information example",
+    "Window and event runtime",
+    "Widgets and rendering",
+    "Desktop operating system"
+   ],
+   "arrows": [
+    {
+     "from": "Example user",
+     "to": "System information example",
+     "kind": "attiva",
+     "data": "Refresh the information",
+     "cite": "examples/system_information/src/main.rs:130",
+     "has": "Message::Refresh"
+    },
+    {
+     "from": "System information example",
+     "to": "Window and event runtime",
+     "kind": "chiama",
+     "data": "Request the system information",
+     "cite": "examples/system_information/src/main.rs:30",
+     "has": "system::information()"
+    },
+    {
+     "from": "Window and event runtime",
+     "to": "Widgets and rendering",
+     "kind": "chiama",
+     "data": "Ask for the graphics adapter and backend",
+     "cite": "winit/src/lib.rs:1624",
+     "has": "compositor.information()"
+    },
+    {
+     "from": "Desktop operating system",
+     "to": "Window and event runtime",
+     "kind": "legge",
+     "data": "System name, kernel, processor and memory",
+     "cite": "winit/src/lib.rs:1881",
+     "has": "System::new_all()"
+    },
+    {
+     "from": "Window and event runtime",
+     "to": "System information example",
+     "kind": "invia",
+     "data": "Collected information",
+     "cite": "winit/src/lib.rs:1629",
+     "has": "_channel.send(information)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Example user",
+     "kind": "avvio di un processo",
+     "what": "Start the example or press its refresh button"
+    }
+   ],
+   "effects": [
+    {
+     "node": "System information example",
+     "what": "System, processor, memory and graphics facts displayed"
+    }
+   ]
+  },
+  {
+   "name": "Capture the window and save it as PNG",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Example user",
+    "Screenshot example",
+    "Window and event runtime",
+    "Widgets and rendering",
+    "Screenshot PNG file"
+   ],
+   "arrows": [
+    {
+     "from": "Example user",
+     "to": "Screenshot example",
+     "kind": "attiva",
+     "data": "Press the screenshot button or F5",
+     "cite": "examples/screenshot/src/main.rs:176",
+     "has": "Message::Screenshot"
+    },
+    {
+     "from": "Screenshot example",
+     "to": "Window and event runtime",
+     "kind": "chiama",
+     "data": "Capture the latest window",
+     "cite": "examples/screenshot/src/main.rs:48",
+     "has": ".and_then(window::screenshot)"
+    },
+    {
+     "from": "Window and event runtime",
+     "to": "Widgets and rendering",
+     "kind": "chiama",
+     "data": "Render the window to pixels",
+     "cite": "winit/src/lib.rs:1561",
+     "has": "compositor.screenshot("
+    },
+    {
+     "from": "Window and event runtime",
+     "to": "Screenshot example",
+     "kind": "invia",
+     "data": "Pixels, size and scale factor",
+     "cite": "winit/src/lib.rs:1567",
+     "has": "core::window::Screenshot::new("
+    },
+    {
+     "from": "Screenshot example",
+     "to": "Screenshot PNG file",
+     "kind": "scrive",
+     "data": "Encode the captured or cropped picture",
+     "cite": "examples/screenshot/src/main.rs:235",
+     "has": "img::save_buffer("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Example user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Take a screenshot, then save it"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Screenshot PNG file",
+     "what": "PNG picture of the window"
+    }
+   ]
+  },
+  {
+   "name": "Simulate the Game of Life in the background",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Example user",
+    "Game of Life example",
+    "Window and event runtime"
+   ],
+   "arrows": [
+    {
+     "from": "Example user",
+     "to": "Game of Life example",
+     "kind": "attiva",
+     "data": "Start the playback",
+     "cite": "examples/game_of_life/src/main.rs:141",
+     "has": "Message::TogglePlayback"
+    },
+    {
+     "from": "Game of Life example",
+     "to": "Window and event runtime",
+     "kind": "chiama",
+     "data": "Subscribe to a timer with the chosen speed",
+     "cite": "examples/game_of_life/src/main.rs:105",
+     "has": "time::every("
+    },
+    {
+     "from": "Window and event runtime",
+     "to": "Game of Life example",
+     "kind": "invia",
+     "data": "Tick of the timer",
+     "cite": "examples/game_of_life/src/main.rs:105",
+     "has": "Message::Tick"
+    },
+    {
+     "from": "Game of Life example",
+     "to": "Game of Life example",
+     "kind": "trasforma",
+     "data": "Compute the queued generations in a task and drop results of an older grid",
+     "cite": "examples/game_of_life/src/main.rs:74",
+     "has": "Task::perform(task, Message::Grid.with(version))"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Example user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Press play"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Game of Life example",
+     "what": "Grid advanced by one or more generations"
+    }
+   ]
+  },
+  {
+   "name": "Switch the graphics backend while the program runs",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "tecnico"
+   ],
+   "nodes": [
+    "Example user",
+    "Solar system example",
+    "Window and event runtime",
+    "Widgets and rendering"
+   ],
+   "arrows": [
+    {
+     "from": "Example user",
+     "to": "Solar system example",
+     "kind": "attiva",
+     "data": "Pick a backend in the list",
+     "cite": "examples/solar_system/src/main.rs:100",
+     "has": ".on_select(Message::BackendSelected"
+    },
+    {
+     "from": "Solar system example",
+     "to": "Window and event runtime",
+     "kind": "chiama",
+     "data": "Ask for the chosen backend",
+     "cite": "examples/solar_system/src/main.rs:67",
+     "has": "backend::configure(backend::Settings {"
+    },
+    {
+     "from": "Window and event runtime",
+     "to": "Widgets and rendering",
+     "kind": "chiama",
+     "data": "Create a compositor for the backend. A failure keeps the current one",
+     "cite": "winit/src/lib.rs:1734",
+     "has": "runtime.block_on(C::new("
+    },
+    {
+     "from": "Window and event runtime",
+     "to": "Widgets and rendering",
+     "kind": "chiama",
+     "data": "Replace the renderer and the surface of every window",
+     "cite": "winit/src/lib.rs:1756",
+     "has": "new_compositor.create_renderer("
+    },
+    {
+     "from": "Window and event runtime",
+     "to": "Solar system example",
+     "kind": "invia",
+     "data": "Outcome of the change",
+     "cite": "winit/src/lib.rs:1765",
+     "has": "sender.send(Ok(()))"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Example user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Choose a graphics backend"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Solar system example",
+     "what": "Scene drawn by the chosen backend, or the error shown and the previous backend kept"
+    }
+   ]
+  },
+  {
+   "name": "Draw Iced controls over a custom wgpu scene",
+   "area": "funzioni principali",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Native GUI display",
+    "Integration example",
+    "Window and event runtime",
+    "Widgets and rendering"
+   ],
+   "arrows": [
+    {
+     "from": "Native GUI display",
+     "to": "Integration example",
+     "kind": "invia",
+     "data": "Window events",
+     "cite": "examples/integration/src/main.rs:337",
+     "has": "conversion::window_event("
+    },
+    {
+     "from": "Integration example",
+     "to": "Window and event runtime",
+     "kind": "chiama",
+     "data": "Update the interface and collect the messages of the controls",
+     "cite": "examples/integration/src/main.rs:354",
+     "has": "interface.update("
+    },
+    {
+     "from": "Integration example",
+     "to": "Integration example",
+     "kind": "trasforma",
+     "data": "Draw the scene of the application",
+     "cite": "examples/integration/src/main.rs:256",
+     "has": "scene.draw(&mut render_pass)"
+    },
+    {
+     "from": "Integration example",
+     "to": "Window and event runtime",
+     "kind": "chiama",
+     "data": "Draw the controls",
+     "cite": "examples/integration/src/main.rs:298",
+     "has": "interface.draw("
+    },
+    {
+     "from": "Integration example",
+     "to": "Widgets and rendering",
+     "kind": "chiama",
+     "data": "Render the controls into the texture of the frame",
+     "cite": "examples/integration/src/main.rs:306",
+     "has": "renderer.present("
+    },
+    {
+     "from": "Integration example",
+     "to": "Native GUI display",
+     "kind": "scrive",
+     "data": "Present the frame",
+     "cite": "examples/integration/src/main.rs:309",
+     "has": "queue.present(frame)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Integration example",
+     "kind": "avvio di un processo",
+     "what": "The example starts its own event loop"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Native GUI display",
+     "what": "Scene and controls in the same frame"
+    }
+   ]
+  },
+  {
+   "name": "Open a text file in the editor",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Example user",
+    "Editor example",
+    "Window and event runtime",
+    "User text files",
+    "Desktop operating system"
+   ],
+   "arrows": [
+    {
+     "from": "Example user",
+     "to": "Editor example",
+     "kind": "attiva",
+     "data": "Press Open file",
+     "cite": "examples/editor/src/main.rs:150",
+     "has": "Message::OpenFile"
+    },
+    {
+     "from": "Editor example",
+     "to": "Window and event runtime",
+     "kind": "chiama",
+     "data": "Run the open action over the main window",
+     "cite": "examples/editor/src/main.rs:98",
+     "has": "window::run(id, open_file)"
+    },
+    {
+     "from": "Editor example",
+     "to": "Desktop operating system",
+     "kind": "chiama",
+     "data": "Ask for the file to open",
+     "cite": "examples/editor/src/main.rs:234",
+     "has": "rfd::AsyncFileDialog::new()"
+    },
+    {
+     "from": "User text files",
+     "to": "Editor example",
+     "kind": "legge",
+     "data": "Text of the picked file. A closed dialog or a read error leaves the content unchanged",
+     "cite": "examples/editor/src/main.rs:248",
+     "has": "tokio::fs::read_to_string(&path)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Example user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Press Open file and pick a file"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Editor example",
+     "what": "Content of the file in the editor"
+    }
+   ]
+  },
+  {
+   "name": "Save the edited text to a file",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Example user",
+    "Editor example",
+    "User text files",
+    "Desktop operating system"
+   ],
+   "arrows": [
+    {
+     "from": "Example user",
+     "to": "Editor example",
+     "kind": "attiva",
+     "data": "Press the save shortcut",
+     "cite": "examples/editor/src/main.rs:209",
+     "has": "text_editor::Binding::Custom(Message::SaveFile)"
+    },
+    {
+     "from": "Editor example",
+     "to": "Desktop operating system",
+     "kind": "chiama",
+     "data": "Ask for a path when the text has none",
+     "cite": "examples/editor/src/main.rs:260",
+     "has": "rfd::AsyncFileDialog::new()"
+    },
+    {
+     "from": "Editor example",
+     "to": "User text files",
+     "kind": "scrive",
+     "data": "Edited text",
+     "cite": "examples/editor/src/main.rs:269",
+     "has": "tokio::fs::write(&path, contents)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Example user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Press Save file, Ctrl+S or Cmd+S"
+    }
+   ],
+   "effects": [
+    {
+     "node": "User text files",
+     "what": "File with the edited text"
+    }
+   ]
+  },
+  {
+   "name": "Show a random Pokemon",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Example user",
+    "Pokedex example",
+    "PokéAPI",
+    "GitHub"
+   ],
+   "arrows": [
+    {
+     "from": "Example user",
+     "to": "Pokedex example",
+     "kind": "attiva",
+     "data": "Search again",
+     "cite": "examples/pokedex/src/main.rs:71",
+     "has": ".on_press(Message::Search)"
+    },
+    {
+     "from": "Pokedex example",
+     "to": "PokéAPI",
+     "kind": "chiama",
+     "data": "Request the species with a random number",
+     "cite": "examples/pokedex/src/main.rs:144",
+     "has": "reqwest::get(&url)"
+    },
+    {
+     "from": "Pokedex example",
+     "to": "GitHub",
+     "kind": "chiama",
+     "data": "Request the sprite of the same number",
+     "cite": "examples/pokedex/src/main.rs:175",
+     "has": "reqwest::get(&url)"
+    },
+    {
+     "from": "Pokedex example",
+     "to": "Pokedex example",
+     "kind": "trasforma",
+     "data": "Join both answers and keep the English description",
+     "cite": "examples/pokedex/src/main.rs:148",
+     "has": "try_join(fetch_entry, Self::fetch_image(id))"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Example user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Open the example or press Keep searching"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Pokedex example",
+     "what": "Name, description and picture, or an error with a retry button"
+    }
+   ]
+  },
+  {
+   "name": "Browse the image gallery",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Example user",
+    "Gallery example",
+    "Civitai API",
+    "Window and event runtime"
+   ],
+   "arrows": [
+    {
+     "from": "Example user",
+     "to": "Gallery example",
+     "kind": "attiva",
+     "data": "Scroll an image into view",
+     "cite": "examples/gallery/src/main.rs:348",
+     "has": "Message::ImagePoppedIn"
+    },
+    {
+     "from": "Gallery example",
+     "to": "Civitai API",
+     "kind": "chiama",
+     "data": "Request the most liked images of the month",
+     "cite": "examples/gallery/src/civitai.rs:28",
+     "has": "https://civitai.com/api/v1/images"
+    },
+    {
+     "from": "Gallery example",
+     "to": "Gallery example",
+     "kind": "trasforma",
+     "data": "Decode the blurred preview of a visible image",
+     "cite": "examples/gallery/src/civitai.rs:56",
+     "has": "blurhash::decode("
+    },
+    {
+     "from": "Gallery example",
+     "to": "Civitai API",
+     "kind": "chiama",
+     "data": "Download the thumbnail of a visible image",
+     "cite": "examples/gallery/src/civitai.rs:81",
+     "has": "let bytes = CLIENT"
+    },
+    {
+     "from": "Gallery example",
+     "to": "Window and event runtime",
+     "kind": "chiama",
+     "data": "Upload the thumbnail before it is shown",
+     "cite": "examples/gallery/src/main.rs:173",
+     "has": ".then(image::allocate)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Example user",
+     "kind": "avvio di un processo",
+     "what": "Open the gallery and scroll it"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Gallery example",
+     "what": "Thumbnails that replace their blurred previews"
+    }
+   ]
+  },
+  {
+   "name": "Open a gallery image in full size",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Example user",
+    "Gallery example",
+    "Civitai API",
+    "Window and event runtime"
+   ],
+   "arrows": [
+    {
+     "from": "Example user",
+     "to": "Gallery example",
+     "kind": "attiva",
+     "data": "Open the image",
+     "cite": "examples/gallery/src/main.rs:339",
+     "has": "Message::Open(metadata.id)"
+    },
+    {
+     "from": "Gallery example",
+     "to": "Civitai API",
+     "kind": "chiama",
+     "data": "Download the original file",
+     "cite": "examples/gallery/src/main.rs:217",
+     "has": "image.download(Size::Original)"
+    },
+    {
+     "from": "Gallery example",
+     "to": "Window and event runtime",
+     "kind": "chiama",
+     "data": "Upload the image before it is shown",
+     "cite": "examples/gallery/src/main.rs:219",
+     "has": "image::allocate("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Example user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Click a thumbnail"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Gallery example",
+     "what": "Original image in the viewer"
+    }
+   ]
+  },
+  {
+   "name": "Download a file and show its progress",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Example user",
+    "Download progress example",
+    "Hugging Face"
+   ],
+   "arrows": [
+    {
+     "from": "Example user",
+     "to": "Download progress example",
+     "kind": "attiva",
+     "data": "Start one of the downloads",
+     "cite": "examples/download_progress/src/main.rs:165",
+     "has": "Message::Download(self.id)"
+    },
+    {
+     "from": "Download progress example",
+     "to": "Hugging Face",
+     "kind": "chiama",
+     "data": "Request the file",
+     "cite": "examples/download_progress/src/download.rs:8",
+     "has": "reqwest::get(url.as_ref())"
+    },
+    {
+     "from": "Hugging Face",
+     "to": "Download progress example",
+     "kind": "trasferisce",
+     "data": "Chunks of the file",
+     "cite": "examples/download_progress/src/download.rs:16",
+     "has": "byte_stream.next().await"
+    },
+    {
+     "from": "Download progress example",
+     "to": "Download progress example",
+     "kind": "trasforma",
+     "data": "Turn the received bytes into a percentage",
+     "cite": "examples/download_progress/src/download.rs:22",
+     "has": "percent: 100.0 * downloaded as f32"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Example user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Press the download button"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Download progress example",
+     "what": "Progress up to the end, or an error with a retry. The bytes are not saved"
+    }
+   ]
+  },
+  {
+   "name": "Preview a document with remote images",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Example user",
+    "Markdown example",
+    "Web servers of Markdown images"
+   ],
+   "arrows": [
+    {
+     "from": "Example user",
+     "to": "Markdown example",
+     "kind": "attiva",
+     "data": "Change the text",
+     "cite": "examples/markdown/src/main.rs:178",
+     "has": ".on_action(Message::Edit)"
+    },
+    {
+     "from": "Markdown example",
+     "to": "Markdown example",
+     "kind": "trasforma",
+     "data": "Parse the text again",
+     "cite": "examples/markdown/src/main.rs:94",
+     "has": "markdown::Content::parse(&self.raw.text())"
+    },
+    {
+     "from": "Markdown example",
+     "to": "Web servers of Markdown images",
+     "kind": "chiama",
+     "data": "Download an image that becomes visible. Other schemes are refused",
+     "cite": "examples/markdown/src/main.rs:322",
+     "has": ".get(url)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Example user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Edit the Markdown text"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Markdown example",
+     "what": "Preview with the downloaded images, or an error in their place"
+    }
+   ]
+  },
+  {
+   "name": "Open a link of the preview in the browser",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Example user",
+    "Markdown example",
+    "Web browser"
+   ],
+   "arrows": [
+    {
+     "from": "Example user",
+     "to": "Markdown example",
+     "kind": "attiva",
+     "data": "Click the link",
+     "cite": "examples/markdown/src/main.rs:263",
+     "has": "Message::LinkClicked(url)"
+    },
+    {
+     "from": "Markdown example",
+     "to": "Web browser",
+     "kind": "attiva",
+     "data": "Address of the link",
+     "cite": "examples/markdown/src/main.rs:102",
+     "has": "webbrowser::open(&link)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Example user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Click a link of the rendered document"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Web browser",
+     "what": "Linked page opened"
+    }
+   ]
+  },
+  {
+   "name": "Exchange messages with the local echo server",
+   "area": "comunicazioni",
+   "types": [
+    "funzionale",
+    "tecnico"
+   ],
+   "nodes": [
+    "WebSocket example",
+    "WebSocket echo server",
+    "Example user"
+   ],
+   "arrows": [
+    {
+     "from": "WebSocket example",
+     "to": "WebSocket echo server",
+     "kind": "attiva",
+     "data": "Start the server in the same process",
+     "cite": "examples/websocket/src/main.rs:34",
+     "has": "echo::server::run()"
+    },
+    {
+     "from": "WebSocket example",
+     "to": "WebSocket echo server",
+     "kind": "chiama",
+     "data": "Connect, and retry every second after a failure",
+     "cite": "examples/websocket/src/echo.rs:20",
+     "has": "connect_async(ECHO_SERVER)"
+    },
+    {
+     "from": "Example user",
+     "to": "WebSocket example",
+     "kind": "attiva",
+     "data": "Send the typed text",
+     "cite": "examples/websocket/src/main.rs:107",
+     "has": ".on_press(Message::Send(message))"
+    },
+    {
+     "from": "WebSocket example",
+     "to": "WebSocket echo server",
+     "kind": "invia",
+     "data": "Text message",
+     "cite": "examples/websocket/src/echo.rs:50",
+     "has": "websocket.send(tungstenite::Message::Text("
+    },
+    {
+     "from": "WebSocket echo server",
+     "to": "WebSocket example",
+     "kind": "invia",
+     "data": "The same message",
+     "cite": "examples/websocket/src/echo/server.rs:43",
+     "has": "user_ws_tx.send(message)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Example user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Type a message and press Send"
+    }
+   ],
+   "effects": [
+    {
+     "node": "WebSocket example",
+     "what": "Echoed message added to the log"
+    }
+   ]
+  },
+  {
+   "name": "Compile the changelog from merged pull requests",
+   "area": "esercizio",
+   "types": [
+    "operativo",
+    "dati"
+   ],
+   "nodes": [
+    "Iced repository checkout",
+    "Changelog generator",
+    "GitHub",
+    "Maintainer",
+    "Web browser"
+   ],
+   "arrows": [
+    {
+     "from": "Iced repository checkout",
+     "to": "Changelog generator",
+     "kind": "legge",
+     "data": "Entries and authors already in the changelog",
+     "cite": "examples/changelog/src/changelog.rs:40",
+     "has": "fs::read_to_string(\"CHANGELOG.md\")"
+    },
+    {
+     "from": "Iced repository checkout",
+     "to": "Changelog generator",
+     "kind": "legge",
+     "data": "Pull request numbers in the commits after the latest release",
+     "cite": "examples/changelog/src/changelog.rs:292",
+     "has": "process::Command::new(\"git\")"
+    },
+    {
+     "from": "Changelog generator",
+     "to": "GitHub",
+     "kind": "chiama",
+     "data": "Request the title, description, labels and author of a pull request",
+     "cite": "examples/changelog/src/changelog.rs:377",
+     "has": "request.send().await?.json().await?"
+    },
+    {
+     "from": "Maintainer",
+     "to": "Changelog generator",
+     "kind": "attiva",
+     "data": "Adjust the title and the category, then press Next",
+     "cite": "examples/changelog/src/main.rs:311",
+     "has": ".on_press(Message::Next)"
+    },
+    {
+     "from": "Changelog generator",
+     "to": "Iced repository checkout",
+     "kind": "scrive",
+     "data": "Changelog with the new entry",
+     "cite": "examples/changelog/src/changelog.rs:142",
+     "has": "fs::write(\"CHANGELOG.md\", changelog)"
+    },
+    {
+     "from": "Changelog generator",
+     "to": "Web browser",
+     "kind": "attiva",
+     "data": "Page of the pull request, when its title is clicked",
+     "cite": "examples/changelog/src/main.rs:194",
+     "has": "webbrowser::open("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Maintainer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Start the generator and confirm each entry"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Iced repository checkout",
+     "what": "Entry added to the Unreleased section of CHANGELOG.md"
+    }
+   ]
+  },
+  {
+   "name": "Summarize the pull requests of a milestone",
+   "area": "esercizio",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Maintainer",
+    "Release summary script",
+    "GitHub"
+   ],
+   "arrows": [
+    {
+     "from": "Maintainer",
+     "to": "Release summary script",
+     "kind": "attiva",
+     "data": "Run the script with GITHUB_TOKEN set",
+     "cite": "docs/release_summary.py:75",
+     "has": "main()"
+    },
+    {
+     "from": "Release summary script",
+     "to": "GitHub",
+     "kind": "chiama",
+     "data": "Request the closed pull requests page by page",
+     "cite": "docs/release_summary.py:17",
+     "has": "requests.get(url, params=params, headers=headers)"
+    },
+    {
+     "from": "Release summary script",
+     "to": "Release summary script",
+     "kind": "trasforma",
+     "data": "Group them by label and print the summary",
+     "cite": "docs/release_summary.py:56",
+     "has": "categorize_prs(prs)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Maintainer",
+     "kind": "comando",
+     "what": "Run the release summary script"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Release summary script",
+     "what": "Categorized list and authors printed on the standard output"
+    }
+   ]
+  },
+  {
+   "name": "Launch the Comet debugger with F12",
+   "area": "esercizio",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Application developer",
+    "Debug tools",
+    "Comet debugger"
+   ],
+   "arrows": [
+    {
+     "from": "Application developer",
+     "to": "Debug tools",
+     "kind": "attiva",
+     "data": "F12 key",
+     "cite": "devtools/src/lib.rs:380",
+     "has": "Named::F12"
+    },
+    {
+     "from": "Debug tools",
+     "to": "Debug tools",
+     "kind": "trasforma",
+     "data": "Ask a connected debugger to quit instead of launching it",
+     "cite": "devtools/src/lib.rs:200",
+     "has": "debug::quit()"
+    },
+    {
+     "from": "Debug tools",
+     "to": "Debug tools",
+     "kind": "trasforma",
+     "data": "Check the installed revision with cargo install --list",
+     "cite": "devtools/src/comet.rs:28",
+     "has": "revision != COMPATIBLE_REVISION"
+    },
+    {
+     "from": "Debug tools",
+     "to": "Comet debugger",
+     "kind": "attiva",
+     "data": "Start the program",
+     "cite": "devtools/src/comet.rs:34",
+     "has": "process::Command::new(\"iced_comet\")"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Application developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Press F12 in an application built with the debug feature"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Comet debugger",
+     "what": "Compatible debugger running, or an offer to install it"
+    }
+   ]
+  },
+  {
+   "name": "Install the compatible Comet revision",
+   "area": "esercizio",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Application developer",
+    "Debug tools",
+    "GitHub",
+    "Comet debugger"
+   ],
+   "arrows": [
+    {
+     "from": "Application developer",
+     "to": "Debug tools",
+     "kind": "attiva",
+     "data": "Press the install button",
+     "cite": "devtools/src/lib.rs:449",
+     "has": "Message::InstallComet"
+    },
+    {
+     "from": "Debug tools",
+     "to": "GitHub",
+     "kind": "chiama",
+     "data": "Fetch and build the pinned revision with cargo install",
+     "cite": "devtools/src/comet.rs:58",
+     "has": "https://github.com/iced-rs/comet.git"
+    },
+    {
+     "from": "Debug tools",
+     "to": "Debug tools",
+     "kind": "trasforma",
+     "data": "Show the log of cargo and any failure",
+     "cite": "devtools/src/comet.rs:82",
+     "has": "install::Event::Logged("
+    },
+    {
+     "from": "Debug tools",
+     "to": "Comet debugger",
+     "kind": "attiva",
+     "data": "Start the installed debugger",
+     "cite": "devtools/src/lib.rs:247",
+     "has": "comet::launch().discard()"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Application developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Accept the installation or the update"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Comet debugger",
+     "what": "Debugger installed and started"
+    }
+   ]
+  },
+  {
+   "name": "Stream the debug metrics to Comet",
+   "area": "esercizio",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Iced application API",
+    "Debug tools",
+    "Window and event runtime",
+    "Comet debugger"
+   ],
+   "arrows": [
+    {
+     "from": "Iced application API",
+     "to": "Debug tools",
+     "kind": "chiama",
+     "data": "Name, theme and time travel support of the application",
+     "cite": "src/application.rs:191",
+     "has": "iced_debug::init("
+    },
+    {
+     "from": "Window and event runtime",
+     "to": "Debug tools",
+     "kind": "chiama",
+     "data": "Measure the steps of the event loop, such as a draw",
+     "cite": "winit/src/lib.rs:904",
+     "has": "debug::draw(id)"
+    },
+    {
+     "from": "Debug tools",
+     "to": "Comet debugger",
+     "kind": "chiama",
+     "data": "Connect to the local port, and retry every 2 seconds",
+     "cite": "beacon/src/client.rs:229",
+     "has": "net::TcpStream::connect(server_address_from_env())"
+    },
+    {
+     "from": "Debug tools",
+     "to": "Comet debugger",
+     "kind": "invia",
+     "data": "Encoded debug event",
+     "cite": "beacon/src/client.rs:189",
+     "has": "send(&mut writer, message)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Iced application API",
+     "kind": "avvio di un processo",
+     "what": "An application with the debug feature starts"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Comet debugger",
+     "what": "Timings, themes and events of the application"
+    }
+   ]
+  },
+  {
+   "name": "Rewind the application to an earlier message",
+   "area": "esercizio",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Comet debugger",
+    "Debug tools",
+    "Iced application API"
+   ],
+   "arrows": [
+    {
+     "from": "Comet debugger",
+     "to": "Debug tools",
+     "kind": "invia",
+     "data": "Command, ignored without the time travel feature",
+     "cite": "beacon/src/client.rs:157",
+     "has": "receive(&mut reader, &mut buffer)"
+    },
+    {
+     "from": "Debug tools",
+     "to": "Iced application API",
+     "kind": "chiama",
+     "data": "Boot a fresh state",
+     "cite": "devtools/src/time_machine.rs:35",
+     "has": "program.boot()"
+    },
+    {
+     "from": "Debug tools",
+     "to": "Iced application API",
+     "kind": "chiama",
+     "data": "Replay the recorded messages up to the chosen one",
+     "cite": "devtools/src/time_machine.rs:40",
+     "has": "program.update(&mut state, message.clone())"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Comet debugger",
+     "kind": "messaggio",
+     "what": "Rewind or go live command"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Iced application API",
+     "what": "Interface drawn from the rebuilt state"
+    }
+   ]
+  },
+  {
+   "name": "Apply hot reloaded code to the running application",
+   "area": "esercizio",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Debug tools",
+    "cargo-hot server",
+    "Window and event runtime",
+    "Iced application API",
+    "Native GUI display"
+   ],
+   "arrows": [
+    {
+     "from": "Debug tools",
+     "to": "cargo-hot server",
+     "kind": "chiama",
+     "data": "Connect at start",
+     "cite": "debug/src/lib.rs:431",
+     "has": "cargo_hot::connect()"
+    },
+    {
+     "from": "cargo-hot server",
+     "to": "Debug tools",
+     "kind": "attiva",
+     "data": "Patch handler. A patch that changes types asks for a restart",
+     "cite": "debug/src/lib.rs:472",
+     "has": "cargo_hot::subsecond::register_handler("
+    },
+    {
+     "from": "Debug tools",
+     "to": "Window and event runtime",
+     "kind": "attiva",
+     "data": "Reload action",
+     "cite": "winit/src/lib.rs:96",
+     "has": "proxy.send_action(Action::Reload)"
+    },
+    {
+     "from": "Window and event runtime",
+     "to": "Iced application API",
+     "kind": "chiama",
+     "data": "Build the view of every window again",
+     "cite": "winit/src/lib.rs:1223",
+     "has": "program.view(id)"
+    },
+    {
+     "from": "Window and event runtime",
+     "to": "Native GUI display",
+     "kind": "chiama",
+     "data": "Request a new drawing",
+     "cite": "winit/src/lib.rs:1792",
+     "has": "window.raw.request_redraw()"
+    }
+   ],
+   "entries": [
+    {
+     "node": "cargo-hot server",
+     "kind": "messaggio",
+     "what": "A changed function has been rebuilt"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Native GUI display",
+     "what": "Interface redrawn with the new code"
+    }
+   ]
+  },
+  {
+   "name": "Record interactions and export a test",
+   "area": "esercizio",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Application developer",
+    "Test recorder",
+    "Headless test library",
+    "Interface test files",
+    "Desktop operating system"
+   ],
+   "arrows": [
+    {
+     "from": "Application developer",
+     "to": "Test recorder",
+     "kind": "attiva",
+     "data": "Start the recording",
+     "cite": "tester/src/lib.rs:747",
+     "has": "Event::Record"
+    },
+    {
+     "from": "Test recorder",
+     "to": "Headless test library",
+     "kind": "chiama",
+     "data": "Run the application in an emulator with the chosen preset",
+     "cite": "tester/src/lib.rs:235",
+     "has": "Emulator::with_preset("
+    },
+    {
+     "from": "Test recorder",
+     "to": "Test recorder",
+     "kind": "trasforma",
+     "data": "Turn a click on a text into an expectation while asserting",
+     "cite": "tester/src/lib.rs:524",
+     "has": "Instruction::Expect("
+    },
+    {
+     "from": "Test recorder",
+     "to": "Desktop operating system",
+     "kind": "chiama",
+     "data": "Ask where to export the test",
+     "cite": "tester/src/lib.rs:323",
+     "has": "rfd::AsyncFileDialog::new()"
+    },
+    {
+     "from": "Test recorder",
+     "to": "Interface test files",
+     "kind": "scrive",
+     "data": "Test written to the chosen path",
+     "cite": "tester/src/lib.rs:332",
+     "has": "fs::write(file.path(), ice.to_string())"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Application developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Press Record in an application built with the tester feature"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Interface test files",
+     "what": "New .ice test"
+    }
+   ]
+  },
+  {
+   "name": "Import and play a recorded test",
+   "area": "esercizio",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Application developer",
+    "Test recorder",
+    "Interface test files",
+    "Headless test library",
+    "Desktop operating system"
+   ],
+   "arrows": [
+    {
+     "from": "Application developer",
+     "to": "Test recorder",
+     "kind": "attiva",
+     "data": "Import a test or press Play",
+     "cite": "tester/src/lib.rs:738",
+     "has": "Event::Play"
+    },
+    {
+     "from": "Test recorder",
+     "to": "Desktop operating system",
+     "kind": "chiama",
+     "data": "Ask for the file to import",
+     "cite": "tester/src/lib.rs:295",
+     "has": "rfd::AsyncFileDialog::new()"
+    },
+    {
+     "from": "Interface test files",
+     "to": "Test recorder",
+     "kind": "legge",
+     "data": "Recorded test",
+     "cite": "tester/src/lib.rs:303",
+     "has": "fs::read_to_string(file.path())"
+    },
+    {
+     "from": "Test recorder",
+     "to": "Headless test library",
+     "kind": "chiama",
+     "data": "Run the instructions one by one",
+     "cite": "tester/src/lib.rs:456",
+     "has": "emulator.run(program, instruction)"
+    },
+    {
+     "from": "Test recorder",
+     "to": "Test recorder",
+     "kind": "trasforma",
+     "data": "Set the outcome",
+     "cite": "tester/src/lib.rs:450",
+     "has": "*outcome = Outcome::Failed"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Application developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Import an .ice file and press Play"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Test recorder",
+     "what": "Success or failure shown for the instructions"
+    }
+   ]
+  },
+  {
+   "name": "Run the recorded tests of an application",
+   "area": "esercizio",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Application developer",
+    "Todos example",
+    "Headless test library",
+    "Interface test files",
+    "Widgets and rendering"
+   ],
+   "arrows": [
+    {
+     "from": "Application developer",
+     "to": "Todos example",
+     "kind": "attiva",
+     "data": "Run its test with cargo",
+     "cite": "examples/todos/src/main.rs:655",
+     "has": "fn it_passes_the_ice_tests()"
+    },
+    {
+     "from": "Todos example",
+     "to": "Headless test library",
+     "kind": "chiama",
+     "data": "Application and folder of its tests",
+     "cite": "examples/todos/src/main.rs:656",
+     "has": "iced_test::run("
+    },
+    {
+     "from": "Interface test files",
+     "to": "Headless test library",
+     "kind": "legge",
+     "data": "Instructions and presets",
+     "cite": "test/src/lib.rs:150",
+     "has": "fs::read_to_string(file.path())"
+    },
+    {
+     "from": "Headless test library",
+     "to": "Widgets and rendering",
+     "kind": "chiama",
+     "data": "Create the renderer named by ICED_TEST_BACKEND",
+     "cite": "test/src/emulator.rs:102",
+     "has": "P::Renderer::new("
+    },
+    {
+     "from": "Headless test library",
+     "to": "Headless test library",
+     "kind": "trasforma",
+     "data": "Run each instruction in the emulator",
+     "cite": "test/src/lib.rs:249",
+     "has": "emulator.run(&program, instruction)"
+    },
+    {
+     "from": "Headless test library",
+     "to": "Interface test files",
+     "kind": "scrive",
+     "data": "Picture and reproduction of a failed test",
+     "cite": "test/src/lib.rs:237",
+     "has": "fs::write(errors_dir.join(file.file_name()), reproduction.to_string())"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Application developer",
+     "kind": "comando",
+     "what": "Run the ignored tests of the Todos example"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Headless test library",
+     "what": "All tests passed, or the first failure reported"
+    },
+    {
+     "node": "Interface test files",
+     "what": "Screenshot and shortened test of the failure in the errors folder"
+    }
+   ]
+  },
+  {
+   "name": "Compare an interface with its stored snapshot",
+   "area": "esercizio",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Application developer",
+    "Todos example",
+    "Headless test library",
+    "Widgets and rendering",
+    "Snapshot files"
+   ],
+   "arrows": [
+    {
+     "from": "Application developer",
+     "to": "Todos example",
+     "kind": "attiva",
+     "data": "Run its test with cargo",
+     "cite": "examples/todos/src/main.rs:627",
+     "has": "fn it_creates_a_new_task()"
+    },
+    {
+     "from": "Todos example",
+     "to": "Headless test library",
+     "kind": "chiama",
+     "data": "Simulate the input and take a snapshot",
+     "cite": "examples/todos/src/main.rs:644",
+     "has": "ui.snapshot(&Theme::Dark)"
+    },
+    {
+     "from": "Headless test library",
+     "to": "Widgets and rendering",
+     "kind": "chiama",
+     "data": "Render the interface to pixels",
+     "cite": "test/src/simulator.rs:274",
+     "has": ".screenshot(physical_size, scale_factor, base.background_color)"
+    },
+    {
+     "from": "Snapshot files",
+     "to": "Headless test library",
+     "kind": "legge",
+     "data": "Stored hash",
+     "cite": "test/src/simulator.rs:360",
+     "has": "fs::read_to_string(&path)"
+    },
+    {
+     "from": "Headless test library",
+     "to": "Snapshot files",
+     "kind": "scrive",
+     "data": "Hash of the first run",
+     "cite": "test/src/simulator.rs:368",
+     "has": "fs::write(path, hash)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Application developer",
+     "kind": "comando",
+     "what": "Run the snapshot test of the Todos example"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Headless test library",
+     "what": "Equal or different result. A missing snapshot is created"
+    }
+   ]
+  },
+  {
+   "name": "Check the browser and standalone widget builds",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Github Actions",
+    "Continuous integration workflows",
+    "Iced application API",
+    "Todos example",
+    "Widgets and rendering"
+   ],
+   "arrows": [
+    {
+     "from": "Github Actions",
+     "to": "Continuous integration workflows",
+     "kind": "attiva",
+     "data": "Start the check jobs",
+     "cite": ".github/workflows/check.yml:2",
+     "has": "on: [push, pull_request]"
+    },
+    {
+     "from": "Continuous integration workflows",
+     "to": "Iced application API",
+     "kind": "usa",
+     "data": "Compile the library for the browser",
+     "cite": ".github/workflows/check.yml:13",
+     "has": "cargo check --package iced --target wasm32-unknown-unknown"
+    },
+    {
+     "from": "Continuous integration workflows",
+     "to": "Todos example",
+     "kind": "usa",
+     "data": "Compile the Todos example for the browser. The Tour example is compiled too",
+     "cite": ".github/workflows/check.yml:17",
+     "has": "cargo build --package todos --target wasm32-unknown-unknown"
+    },
+    {
+     "from": "Continuous integration workflows",
+     "to": "Widgets and rendering",
+     "kind": "usa",
+     "data": "Compile iced_widget alone",
+     "cite": ".github/workflows/check.yml:25",
+     "has": "cargo check --package iced_widget"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Github Actions",
+     "kind": "evento del repository",
+     "what": "Push or pull request"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Continuous integration workflows",
+     "what": "Compilation result for the wasm32 target and iced_widget"
+    }
+   ]
+  },
+  {
+   "name": "Build the Todos binaries for each platform",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Maintainer",
+    "Github Actions",
+    "Continuous integration workflows",
+    "crates.io",
+    "Todos example",
+    "GitHub Container Registry"
+   ],
+   "arrows": [
+    {
+     "from": "Maintainer",
+     "to": "Github Actions",
+     "kind": "attiva",
+     "data": "Push to master",
+     "cite": ".github/workflows/build.yml:5",
+     "has": "- master"
+    },
+    {
+     "from": "Github Actions",
+     "to": "Continuous integration workflows",
+     "kind": "attiva",
+     "data": "Start the build jobs",
+     "cite": ".github/workflows/build.yml:8",
+     "has": "runs-on: ubuntu-latest"
+    },
+    {
+     "from": "Continuous integration workflows",
+     "to": "crates.io",
+     "kind": "chiama",
+     "data": "Install cargo-deb and cross",
+     "cite": ".github/workflows/build.yml:12",
+     "has": "cargo install cargo-deb"
+    },
+    {
+     "from": "Continuous integration workflows",
+     "to": "Todos example",
+     "kind": "usa",
+     "data": "Build the example with the release-opt profile",
+     "cite": ".github/workflows/build.yml:20",
+     "has": "cargo build --verbose --profile release-opt --package todos"
+    },
+    {
+     "from": "Continuous integration workflows",
+     "to": "GitHub Container Registry",
+     "kind": "usa",
+     "data": "Cross compile in the image of each ARM target",
+     "cite": "Cross.toml:2",
+     "has": "ghcr.io/iced-rs/aarch64:latest"
+    },
+    {
+     "from": "Continuous integration workflows",
+     "to": "Github Actions",
+     "kind": "trasferisce",
+     "data": "Built binaries and package",
+     "cite": ".github/workflows/build.yml:22",
+     "has": "actions/upload-artifact@v4"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Github Actions",
+     "kind": "evento del repository",
+     "what": "Push to master"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Github Actions",
+     "what": "Linux, .deb, Windows, macOS and ARM artifacts of the run. No release is published"
+    }
+   ]
+  },
+  {
+   "name": "Publish the API documentation",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Github Actions",
+    "Continuous integration workflows",
+    "Github Pages"
+   ],
+   "arrows": [
+    {
+     "from": "Github Actions",
+     "to": "Continuous integration workflows",
+     "kind": "attiva",
+     "data": "Start the documentation job",
+     "cite": ".github/workflows/document.yml:2",
+     "has": "on: [push, pull_request]"
+    },
+    {
+     "from": "Continuous integration workflows",
+     "to": "Continuous integration workflows",
+     "kind": "trasforma",
+     "data": "Generate the rustdoc pages with a pinned nightly toolchain",
+     "cite": ".github/workflows/document.yml:16",
+     "has": "cargo doc --no-deps --all-features"
+    },
+    {
+     "from": "Continuous integration workflows",
+     "to": "Github Pages",
+     "kind": "trasferisce",
+     "data": "Generated pages, only from master",
+     "cite": ".github/workflows/document.yml:39",
+     "has": "peaceiris/actions-gh-pages@v3"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Github Actions",
+     "kind": "evento del repository",
+     "what": "Push. A pull request only builds the documentation"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Github Pages",
+     "what": "Documentation of master at docs.iced.rs"
+    }
+   ]
+  },
+  {
+   "name": "Audit the dependencies every day",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Github Actions",
+    "Dependency audit",
+    "crates.io",
+    "RustSec Advisory Database"
+   ],
+   "arrows": [
+    {
+     "from": "Github Actions",
+     "to": "Dependency audit",
+     "kind": "attiva",
+     "data": "Scheduled run",
+     "cite": ".github/workflows/audit.yml:6",
+     "has": "cron: '0 0 * * *'"
+    },
+    {
+     "from": "Dependency audit",
+     "to": "crates.io",
+     "kind": "chiama",
+     "data": "Install cargo-audit and resolve the newest compatible versions",
+     "cite": ".github/workflows/audit.yml:16",
+     "has": "cargo update"
+    },
+    {
+     "from": "Dependency audit",
+     "to": "RustSec Advisory Database",
+     "kind": "chiama",
+     "data": "Compare the lockfile with the advisories",
+     "cite": ".github/workflows/audit.yml:18",
+     "has": "cargo audit"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Github Actions",
+     "kind": "orario",
+     "what": "Every day at 00:00 UTC"
+    },
+    {
+     "node": "Github Actions",
+     "kind": "evento del repository",
+     "what": "Push or pull request"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Dependency audit",
+     "what": "Failed run when a dependency has a known vulnerability"
     }
    ]
   }
@@ -402,11 +3787,11 @@
   },
   {
    "name": "integrazioni esterne",
-   "present": false
+   "present": true
   },
   {
    "name": "comunicazioni",
-   "present": false
+   "present": true
   },
   {
    "name": "amministrazione",
@@ -786,12 +4171,20 @@
  ],
  "gaps": [
   {
-   "what": "Full example catalog and external endpoints",
-   "why": "The module graph includes the Cargo examples. The representative flows use Todos rather than drawing each demonstration's behaviors."
+   "what": "Examples that only change their own state have no flow of their own.",
+   "why": "40 of the 55 examples go through the same input, task and subscription flows of the library and reach no service or process of their own. The exceptions are the pictures that ferris, svg and tour read from their folder, the list of the system fonts that text asks for (examples/text/src/main.rs:38), and the Trunk page that tour opens in the browser (examples/tour/src/main.rs:133). They are: arc, bezier_tool, checkbox, clock, color_palette, combo_box, component, counter, custom_quad, custom_shader, custom_widget, delineate, events, exit, ferris, geometry, gradient, layout, lazy, loading_spinners, loupe, modal, multitouch, pane_grid, pick_list, progress_bar, qr_code, sandpiles, scrollable, sierpinski_triangle, slider, stopwatch, styling, svg, table, text, the_matrix, toast, tour, vectorial_text."
+  },
+  {
+   "what": "The format and lint workflows have no flow of their own.",
+   "why": "cargo fmt --check (.github/workflows/format.yml:12) and cargo lint (.github/workflows/lint.yml:17) only pass or fail on a push or a pull request. They write nothing and call no service. The other five workflows have a flow."
+  },
+  {
+   "what": "The behavior of Comet and cargo-hot past the connection is not described.",
+   "why": "Both are programs of other repositories. The checkout holds only the client side (beacon/src/client.rs, debug/src/lib.rs) and the server library beacon/src/lib.rs, which no crate of the workspace calls."
   },
   {
    "what": "Separate notices for the bundled icon fonts are not established.",
-   "why": "The Fira Sans font metadata states OFL 1.1 or later. The bundled icon fonts do not expose an embedded license description."
+   "why": "The name tables of the six icon fonts (graphics/fonts/Iced-Icons.ttf, tester/fonts/iced_tester-icons.ttf and the fonts of the checkbox, editor, markdown and todos examples) have no license entry, and five of them only name fontello.com as their origin. The only license files of the repository are LICENSE and core/src/layout/DRUID_LICENSE. FiraSans-Regular.ttf states the Open Font License 1.1 or later in its own metadata."
   }
  ]
 }

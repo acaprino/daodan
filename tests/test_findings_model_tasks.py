@@ -162,14 +162,9 @@ def test_a_complete_host_review_lets_find_modules_skip(real_stack, secretlint_to
     assert passes[-1] == "step.skipped" and len(engine.tasks) == 1, {"passes": passes, "calls": len(engine.tasks)}
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "A host review that answers only some of the sites makes step 4 (`find_modules`) run again, and ask the model "
-    "again, on every fast scan (F8, R2-1)"))
 def test_a_partial_host_review_does_not_rerun_find_modules_forever(real_stack, secretlint_token, tmp_path,
                                                                   monkeypatch):
-    """The model reviews 1 of the 2 sites (`box_hosts_unanswered`). Correct: at most one retry, then the third fast
-    scan skips `find_modules`: an optional review does not govern the freshness of the step that owns the build
-    model."""
+    """A review of just one of the two sites leaves a gap. Both subsequent scans reuse the build model."""
     manifest = host_project(tmp_path)
     engine = Said('{"reviews":[{"site":1,"context":"test"}]}')
     monkeypatch.setattr(delegated_tasks, "engine_of", lambda *_: engine)
@@ -180,7 +175,7 @@ def test_a_partial_host_review_does_not_rerun_find_modules_forever(real_stack, s
             and any(g["kind"] == "box_hosts_unanswered" for g in record.get("gaps") or ())):
         pytest.fail(f"setup: no partial host review: {record.get('state')} {record.get('gaps')}")
     passes += [find_modules_pass(manifest), find_modules_pass(manifest)]
-    assert passes[-1] == "step.skipped" and len(engine.tasks) <= 2, {"passes": passes, "calls": len(engine.tasks)}
+    assert passes[1:] == ["step.skipped", "step.skipped"] and len(engine.tasks) == 1, {"passes": passes, "calls": len(engine.tasks)}
 
 
 @pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
@@ -441,14 +436,14 @@ def test_documents_that_a_seed_command_of_the_corpus_is_dropped(tmp_path):
 
 
 def test_documents_that_the_normcap_reference_expects_no_system_package():
-    """The normcap reference expects `uv sync` and `pip install normcap` as `prepares`, and no system package (its
-    tesseract is only in a note)."""
+    """The normcap reference expects `uv sync` and `pip install normcap` as `prepares`, alongside the Ubuntu APT
+    install of `tesseract-ocr` added by reference-intake (`README.md:77`, `.github/workflows/cicd.yaml:53`)."""
     # Open decision D9: which installations the task asks for decides what its references expect.
     path = Path(box.__file__).resolve().parents[3] / "examples" / "normcap" / "commands.json"
     expected = box.label(json.loads(path.read_text(encoding="utf-8")))["commands"]
     installs = [command["argv"] for command in expected if command["kind"] == "prepares"]
     assert ["uv", "sync"] in installs and ["pip", "install", "normcap"] in installs
-    assert not any("tesseract" in word for argv in installs for word in argv)
+    assert any("tesseract-ocr" in (system_packages.requested(argv) or ()) for argv in installs)
 
 
 def test_a_proposed_test_command_runs_as_proposed():
@@ -482,16 +477,17 @@ def test_a_proposed_javascript_test_command_runs_or_is_told_truly():
     assert planned["runs"] or not false, planned
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "A proposal is identified by its position in the model's answer, so the same start gets another identity when "
-    "another proposal comes before it, and the person's choice no longer names it (C05.5, R3-D.2)"))
 def test_the_same_proposed_start_keeps_its_identity_in_another_answer():
     """The proposal `npm run dev` in `web`, alone, then after another one for `api`. Correct: the same identity."""
     web = one(root="web", argv=["npm", "run", "dev"], declared_in="web/package.json", has="dev")
     api = one(root="api", argv=["npm", "run", "serve"], declared_in="api/package.json", has="serve")
     before = [o["declared_in"] for o in dynamic.offered(None, box.merged({}, said(web))) if o["root"] == "web"]
     after = [o["declared_in"] for o in dynamic.offered(None, box.merged({}, said(api, web))) if o["root"] == "web"]
-    assert before == after, (before, after)
+    assert len(before) == 1 and before == after
+    assert box._proposal_site(web) == box._proposal_site({**web, "why": "another explanation"})
+    for change in ({"port": 8091}, {"surface": "desktop"}, {"argv": ["npm", "start"]},
+                   {"declared_in": "README.md:5"}, {"runner": "pnpm"}):
+        assert box._proposal_site(web) != box._proposal_site({**web, **change})
 
 
 def test_v9_the_same_planned_start_keeps_its_identity_in_another_answer():

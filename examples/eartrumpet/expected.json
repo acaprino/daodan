@@ -37,10 +37,6 @@
    "language": "YAML"
   },
   {
-   "path": "COMPILING.md",
-   "language": "Markdown"
-  },
-  {
    "path": ".chocolatey/tools/chocolateyinstall.ps1",
    "language": "PowerShell"
   }
@@ -76,6 +72,16 @@
   }
  ],
  "units": [
+  {
+   "name": "EarTrumpet.vs15.sln",
+   "kind": "dotnet-solution",
+   "root": ".",
+   "manifest": "EarTrumpet.vs15.sln",
+   "source_roots": [
+    "."
+   ],
+   "depends_on": []
+  },
   {
    "name": "EarTrumpet",
    "kind": "dotnet-project",
@@ -131,6 +137,7 @@
  "workspace": {
   "tool": "dotnet",
   "root": ".",
+  "manifest": "EarTrumpet.vs15.sln",
   "members": [
    "EarTrumpet",
    "EarTrumpet.ColorTool",
@@ -152,6 +159,11 @@
    "tool": "Windows SDK",
    "version": "10.0.14393.0",
    "declared_in": "EarTrumpet.Package/EarTrumpet.Package.wapproj#L22"
+  },
+  {
+   "tool": "GitVersion",
+   "version": "5.x",
+   "declared_in": ".github/workflows/main.yml#L55"
   }
  ],
  "dependencies": [
@@ -161,7 +173,7 @@
    "declared": "2.2.0",
    "resolved": null,
    "scope": "runtime",
-   "declared_in": "EarTrumpet/packages.config"
+   "declared_in": "EarTrumpet/packages.config#L3"
   },
   {
    "unit": "EarTrumpet",
@@ -169,7 +181,7 @@
    "declared": "2.2.0",
    "resolved": null,
    "scope": "runtime",
-   "declared_in": "EarTrumpet/packages.config"
+   "declared_in": "EarTrumpet/packages.config#L4"
   },
   {
    "unit": "EarTrumpet",
@@ -177,7 +189,7 @@
    "declared": "5.5.1",
    "resolved": null,
    "scope": "build",
-   "declared_in": "EarTrumpet/packages.config"
+   "declared_in": "EarTrumpet/packages.config#L5"
   },
   {
    "unit": "EarTrumpet",
@@ -185,7 +197,7 @@
    "declared": "13.0.2",
    "resolved": null,
    "scope": "runtime",
-   "declared_in": "EarTrumpet/packages.config"
+   "declared_in": "EarTrumpet/packages.config#L6"
   },
   {
    "unit": "EarTrumpet",
@@ -193,27 +205,73 @@
    "declared": "2.1.0",
    "resolved": null,
    "scope": "runtime",
-   "declared_in": "EarTrumpet/packages.config"
+   "declared_in": "EarTrumpet/packages.config#L7"
   }
  ],
  "frameworks": [
   {
    "name": "WPF",
    "unit": "EarTrumpet",
-   "evidence": "EarTrumpet/App.xaml#L1"
+   "evidence": "EarTrumpet/EarTrumpet.csproj#L74"
+  },
+  {
+   "name": "Windows Forms",
+   "unit": "EarTrumpet",
+   "evidence": "EarTrumpet/EarTrumpet.csproj#L61"
   },
   {
    "name": "WPF",
    "unit": "EarTrumpet.ColorTool",
-   "evidence": "EarTrumpet.ColorTool/App.xaml#L1"
+   "evidence": "EarTrumpet.ColorTool/EarTrumpet.ColorTool.csproj#L46"
   },
   {
    "name": "Desktop Bridge",
    "unit": "EarTrumpet.Package",
-   "evidence": "EarTrumpet.Package/EarTrumpet.Package.wapproj#L48"
+   "evidence": "EarTrumpet.Package/EarTrumpet.Package.wapproj#L19"
   }
  ],
- "services": [],
+ "services": [
+  {
+   "name": "Bugsnag",
+   "kind": "error reporting",
+   "evidence": "EarTrumpet/Diagnosis/ErrorReporter.cs#L48"
+  },
+  {
+   "name": "GitHub",
+   "kind": "HTTPS",
+   "evidence": "EarTrumpet/UI/ViewModels/EarTrumpetAboutPageViewModel.cs#L51"
+  },
+  {
+   "name": "Github Actions",
+   "kind": "ci",
+   "evidence": ".github/workflows/main.yml#L1"
+  },
+  {
+   "name": "Azure Pipelines",
+   "kind": "ci",
+   "evidence": ".azure-pipelines.yml#L33"
+  },
+  {
+   "name": "Crowdin",
+   "kind": "localization",
+   "evidence": ".github/workflows/translators.yml#L23"
+  },
+  {
+   "name": "NuGet",
+   "kind": "registry",
+   "evidence": ".github/workflows/main.yml#L94"
+  },
+  {
+   "name": "Azure Code Signing",
+   "kind": "signing",
+   "evidence": ".github/workflows/main.yml#L308"
+  },
+  {
+   "name": "Microsoft Partner Center",
+   "kind": "store",
+   "evidence": ".github/workflows/main.yml#L474"
+  }
+ ],
  "needs": {
   "container": false,
   "reason": "The desktop build and runtime require Windows, .NET Framework targeting, MSBuild Desktop Bridge targets and the Windows SDK. No container runtime is declared."
@@ -221,7 +279,10 @@
  "traps": [
   "Legacy MSBuild project XML and packages.config use NuGet restore, Visual Studio desktop tooling and the Windows SDK.",
   "The main application and package target x86. VSDebug is a separate configuration that alters the package identity check.",
-  "EarTrumpet.Package and EarTrumpet.ColorTool reference the main WPF project. The packaging project launches that executable and does not add a separate runtime.",
-  "The main MSBuild project obtains a version with GitVersionTask and passes ChannelVersion to prebuild.ps1, which updates the package manifest. Official release builds stage additional version metadata and signing artifacts."
+  "EarTrumpet.Package and EarTrumpet.ColorTool reference the main WPF project. The packaging project wraps that executable and starts it with a startup task, it does not add a separate runtime.",
+  "The main MSBuild project obtains a version with GitVersionTask and passes ChannelVersion to prebuild.ps1, which updates the package manifest. Official release builds stage additional version metadata and signing artifacts.",
+  "Building EarTrumpet changes a file of another project: prebuild.ps1 writes the version in EarTrumpet.Package/Package.appxmanifest.",
+  "The Actions add-on is compiled into the EarTrumpet assembly and is not a module. It is loaded only when the package name ends with (dev) or in a VSDebug build.",
+  "EarTrumpet.ColorTool is a separate executable that the main app starts by name from its developer menu, only in debug builds."
  ]
 }

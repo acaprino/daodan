@@ -48,7 +48,8 @@ the perimeter and its own hypothesis:
 | Persistence, transactions, caches | `senior-review:data-integrity-auditor` |
 | Statement cost, data volume, timeouts | `senior-review:sql-efficiency-auditor` |
 | Initialization order, startup | `senior-review:chicken-egg-detector` |
-| UI timing, layout, focus, scroll | `senior-review:ui-race-auditor` |
+| UI timing, focus, scroll, geometry read too early or too late | `senior-review:ui-race-auditor` |
+| UI layers, content displaced or hidden by another element | `senior-review:ui-layering-auditor` |
 | Handles, connections, locks, threads | `senior-review:resource-lifecycle-auditor` |
 | Calls and messages across services | `senior-review:distributed-flow-auditor` |
 | State, ordering, invariants | `senior-review:logic-integrity-auditor` |

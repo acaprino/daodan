@@ -1,0 +1,1543 @@
+{
+  "case": "libxev",
+  "root": "libxev-451a2bc0-git",
+  "scope": "sistema",
+  "commit": "451a2bc03644c2b70fb28a808313d12989bfa8e3",
+  "made": "2026-12-25",
+  "nodes": [
+    {
+      "name": "libxev",
+      "type": "altro",
+      "members": [
+        "src",
+        "include",
+        "examples",
+        "docs",
+        "website",
+        "nix",
+        "build.zig",
+        "build.zig.zon",
+        "flake.nix",
+        "flake.lock",
+        "shell.nix",
+        ".envrc",
+        ".github"
+      ],
+      "what": "Cross-platform proactor event loop library written in Zig with a C ABI, lock-free thread pool, platform backends, examples, benchmarks, scdoc man pages, Nix packaging, scaffolded Next.js/Nextra website, and GitHub Actions CI.",
+      "proof": [
+        {
+          "at": "build.zig.zon:2",
+          "has": ".name = .libxev"
+        },
+        {
+          "at": "README.md:3",
+          "has": "libxev is a cross-platform event loop"
+        }
+      ]
+    },
+    {
+      "name": "Event loop core",
+      "type": "funzionalità",
+      "inside": "libxev",
+      "members": [
+        "src/main.zig",
+        "src/api.zig",
+        "src/backend.zig",
+        "src/dynamic.zig",
+        "src/loop.zig",
+        "src/backend",
+        "src/watcher",
+        "src/ThreadPool.zig",
+        "src/heap.zig",
+        "src/queue.zig",
+        "src/queue_mpsc.zig",
+        "src/posix.zig",
+        "src/darwin.zig",
+        "src/windows.zig",
+        "src/linux",
+        "src/debug.zig"
+      ],
+      "what": "The Zig event loop library core implementing static and dynamic backend selection, high-level watchers, five OS backends, intrusive data structures, a lock-free work-stealing thread pool, and OS compatibility shims.",
+      "proof": [
+        {
+          "at": "build.zig:14",
+          "has": "_ = b.addModule(\"xev\", .{"
+        },
+        {
+          "at": "src/main.zig:7",
+          "has": "const xev = Backend.default().Api();"
+        }
+      ]
+    },
+    {
+      "name": "Zig API and backend dispatch",
+      "type": "funzionalità",
+      "inside": "Event loop core",
+      "members": [
+        "src/main.zig",
+        "src/api.zig",
+        "src/backend.zig",
+        "src/dynamic.zig",
+        "src/loop.zig",
+        "src/debug.zig",
+        "store:memory/dynamic-backend"
+      ],
+      "what": "Package facade exporting default compile-time API, explicit per-backend APIs, common loop types (Options, RunMode, CallbackAction, CompletionState), and runtime-detected xev.Dynamic fallback dispatch.",
+      "proof": [
+        {
+          "at": "src/main.zig:71",
+          "has": "pub const Dynamic = DynamicXev(Backend.candidates());"
+        },
+        {
+          "at": "src/dynamic.zig:96",
+          "has": "pub fn detect() error{NoAvailableBackends}!void"
+        }
+      ]
+    },
+    {
+      "name": "High-level watchers",
+      "type": "funzionalità",
+      "inside": "Event loop core",
+      "members": [
+        "src/watcher"
+      ],
+      "what": "Platform-agnostic proactor abstractions built over Loop completions: Timer, Async, File, Process, TCP, UDP, and composable Stream / WriteQueue.",
+      "proof": [
+        {
+          "at": "src/api.zig:60",
+          "has": "pub const Async = @import(\"watcher/async.zig\").Async(Self);"
+        },
+        {
+          "at": "src/watcher/stream.zig:116",
+          "has": "pub fn Stream(comptime xev: type"
+        }
+      ]
+    },
+    {
+      "name": "Platform backends",
+      "type": "funzionalità",
+      "inside": "Event loop core",
+      "members": [
+        "src/backend",
+        "src/linux",
+        "store:memory/loop-queues",
+        "store:memory/timer-heap"
+      ],
+      "what": "Low-level event loop implementations for Linux io_uring, Linux epoll (plus timerfd wrapper), macOS/FreeBSD kqueue, Windows IOCP, and WebAssembly WASI poll_oneoff.",
+      "proof": [
+        {
+          "at": "src/backend/io_uring.zig:35",
+          "has": "pub const Loop = struct"
+        },
+        {
+          "at": "src/backend/kqueue.zig:51",
+          "has": "pub const Loop = struct"
+        },
+        {
+          "at": "src/backend/iocp.zig:31",
+          "has": "pub const Loop = struct"
+        }
+      ]
+    },
+    {
+      "name": "Thread pool",
+      "type": "funzionalità",
+      "inside": "Event loop core",
+      "members": [
+        "src/ThreadPool.zig",
+        "store:memory/threadpool-queues"
+      ],
+      "what": "Lock-free, allocation-free work-stealing thread pool adapted from kprotty/zap, supporting batch scheduling for standalone callers and blocking file/close offloading on epoll and kqueue.",
+      "proof": [
+        {
+          "at": "src/ThreadPool.zig:89",
+          "has": "pub fn init(config: Config) ThreadPool"
+        },
+        {
+          "at": "src/ThreadPool.zig:141",
+          "has": "pub fn schedule(self: *ThreadPool, batch: Batch) void"
+        }
+      ]
+    },
+    {
+      "name": "Intrusive data structures",
+      "type": "funzionalità",
+      "inside": "Event loop core",
+      "members": [
+        "src/heap.zig",
+        "src/queue.zig",
+        "src/queue_mpsc.zig"
+      ],
+      "what": "Zero-allocation intrusive pairing heap for timers, intrusive FIFO queue for loop queues and WriteQueue, and lock-free Vyukov MPSC queue for thread-pool completion return.",
+      "proof": [
+        {
+          "at": "src/heap.zig:24",
+          "has": "pub fn Intrusive("
+        },
+        {
+          "at": "src/queue_mpsc.zig:21",
+          "has": "pub fn Intrusive(comptime T: type) type"
+        }
+      ]
+    },
+    {
+      "name": "OS compatibility shims",
+      "type": "funzionalità",
+      "inside": "Event loop core",
+      "members": [
+        "src/posix.zig",
+        "src/darwin.zig",
+        "src/windows.zig"
+      ],
+      "what": "Zig 0.14–0.16 compatibility shims for POSIX socket/pipe/read/write syscalls, Darwin Mach IPC headers and mach_msg, and Win32 kernel32/ws2_32/mswsock/JobObject APIs.",
+      "proof": [
+        {
+          "at": "src/posix.zig:1",
+          "has": "A lot of compatibility shims over the years of Zig updates"
+        },
+        {
+          "at": "src/windows.zig:2",
+          "has": "compat shim for Win32 APIs removed from std.os.windows in Zig 0.16"
+        }
+      ]
+    },
+    {
+      "name": "C ABI bindings",
+      "type": "servizio o API",
+      "inside": "libxev",
+      "members": [
+        "src/c_api.zig",
+        "include/xev.h"
+      ],
+      "what": "Exports C-compatible functions for Loop, Completion, ThreadPool, Timer, and Async backed by fixed-size opaque structs in include/xev.h, compiled as static and native dynamic libxev libraries.",
+      "proof": [
+        {
+          "at": "src/c_api.zig:19",
+          "has": "export fn xev_loop_init(loop: *xev.Loop) c_int"
+        },
+        {
+          "at": "include/xev.h:65",
+          "has": "int xev_loop_init(xev_loop* loop);"
+        }
+      ]
+    },
+    {
+      "name": "Examples and benchmarks",
+      "type": "altro",
+      "inside": "libxev",
+      "members": [
+        "examples",
+        "src/bench"
+      ],
+      "what": "Optional C and Zig example programs and ReleaseFast Zig benchmark suites discovered dynamically by build.zig.",
+      "proof": [
+        {
+          "at": "build.zig:109",
+          "has": "const benchmarks = try buildBenchmarks(b, target);"
+        },
+        {
+          "at": "build.zig:110",
+          "has": "const examples = try buildExamples(b, target, optimize, static_lib);"
+        }
+      ]
+    },
+    {
+      "name": "C and Zig examples",
+      "type": "altro",
+      "inside": "Examples and benchmarks",
+      "members": [
+        "examples"
+      ],
+      "what": "Five example executables demonstrating Zig and C timer, async wakeup, million-timers, and thread pool usage, installed to zig-out/bin/example/ with -Demit-example.",
+      "proof": [
+        {
+          "at": "examples/_basic.zig:4",
+          "has": "pub fn main() !void"
+        },
+        {
+          "at": "examples/threadpool.c:27",
+          "has": "int main(void)"
+        }
+      ]
+    },
+    {
+      "name": "Performance benchmarks",
+      "type": "altro",
+      "inside": "Examples and benchmarks",
+      "members": [
+        "src/bench"
+      ],
+      "what": "Twelve libuv-inspired ReleaseFast Zig benchmarks (async1-8, async_pummel_1-8, million-timers, ping-pongs, ping-udp1, udp_pummel_1v1) installed to zig-out/bin/bench/ with -Demit-bench.",
+      "proof": [
+        {
+          "at": "src/bench/million-timers.zig:7",
+          "has": "pub fn main(init: std.process.Init) !void"
+        },
+        {
+          "at": "src/bench/ping-pongs.zig:13",
+          "has": "pub fn main(init: std.process.Init) !void"
+        }
+      ]
+    },
+    {
+      "name": "Build and packaging",
+      "type": "altro",
+      "inside": "libxev",
+      "members": [
+        "build.zig",
+        "build.zig.zon",
+        "flake.nix",
+        "flake.lock",
+        "shell.nix",
+        "nix",
+        ".envrc"
+      ],
+      "what": "Zig build graph, zero-dependency package manifest, Nix flake devShell and package derivation, legacy shell.nix shim, and direnv integration.",
+      "proof": [
+        {
+          "at": "build.zig:10",
+          "has": "pub fn build(b: *std.Build) !void"
+        },
+        {
+          "at": "nix/package.nix:8",
+          "has": "stdenv.mkDerivation rec {"
+        }
+      ]
+    },
+    {
+      "name": "Documentation",
+      "type": "altro",
+      "inside": "libxev",
+      "members": [
+        "docs",
+        "website"
+      ],
+      "what": "Manual page sources in scdoc format and a scaffolded Next.js + Nextra documentation website.",
+      "proof": [
+        {
+          "at": "docs/xev.7.scd:1",
+          "has": "xev(7)"
+        },
+        {
+          "at": "website/package.json:2",
+          "has": "\"name\": \"website\","
+        }
+      ]
+    },
+    {
+      "name": "Man pages",
+      "type": "altro",
+      "inside": "Documentation",
+      "members": [
+        "docs"
+      ],
+      "what": "Seven scdoc source manuals (xev.7, xev-zig.7, xev-c.7, xev-faq.7, xev_completion_state.3, xev_completion_zero.3, xev_threadpool.3) compiled with scdoc via -Demit-man-pages.",
+      "proof": [
+        {
+          "at": "build.zig:308",
+          "has": "const cmd = b.addSystemCommand(&.{\"scdoc\"});"
+        },
+        {
+          "at": "docs/xev_threadpool.3.scd:1",
+          "has": "xev_threadpool(3)"
+        }
+      ]
+    },
+    {
+      "name": "Documentation website",
+      "type": "altro",
+      "inside": "Documentation",
+      "members": [
+        "website"
+      ],
+      "routes": [
+        "GET /",
+        "GET /getting-started",
+        "GET /getting-started/concepts",
+        "GET /api-docs/concepts",
+        "GET /api/hello"
+      ],
+      "what": "Scaffolded Next.js 13 + Nextra 2 docs site with placeholder MDX pages and default create-next-app /api/hello route; not wired into CI.",
+      "proof": [
+        {
+          "at": "website/next.config.js:6",
+          "has": "const withNextra = require('nextra')({"
+        },
+        {
+          "at": "website/pages/api/hello.ts:8",
+          "has": "export default function handler("
+        }
+      ]
+    },
+    {
+      "name": "Repository automation",
+      "type": "altro",
+      "inside": "libxev",
+      "members": [
+        ".github"
+      ],
+      "what": "GitHub Actions CI test/cross-compile workflow and Dependabot GitHub Actions update configuration.",
+      "proof": [
+        {
+          "at": ".github/workflows/test.yml:2",
+          "has": "name: Test"
+        },
+        {
+          "at": ".github/dependabot.yml:4",
+          "has": "package-ecosystem: \"github-actions\""
+        }
+      ]
+    },
+    {
+      "name": "CI test workflow",
+      "type": "altro",
+      "inside": "Repository automation",
+      "on": [
+        "Github Actions",
+        "Namespace Cloud"
+      ],
+      "members": [
+        ".github/workflows/test.yml"
+      ],
+      "what": "Runs native tests and example/benchmark builds on Linux (Nix), FreeBSD (VM), macOS, and Windows, plus a 7-target cross-compilation matrix.",
+      "proof": [
+        {
+          "at": ".github/workflows/test.yml:85",
+          "has": "nix develop -c zig build test --summary all"
+        },
+        {
+          "at": ".github/workflows/test.yml:54",
+          "has": "nix develop -c zig build --summary all -Dtarget=${{ matrix.target }}"
+        }
+      ]
+    },
+    {
+      "name": "Dependabot configuration",
+      "type": "altro",
+      "inside": "Repository automation",
+      "on": [
+        "Dependabot"
+      ],
+      "members": [
+        ".github/dependabot.yml"
+      ],
+      "what": "Schedules daily GitHub Actions dependency update checks for the repository root.",
+      "proof": [
+        {
+          "at": ".github/dependabot.yml:8",
+          "has": "interval: \"daily\""
+        }
+      ]
+    },
+    {
+      "name": "Developer",
+      "type": "attore",
+      "position": "external",
+      "evidence": [
+        "README.md:299",
+        "README.md:310",
+        "website/package.json:6"
+      ],
+      "what": "Library author, contributor, or downstream developer building, testing, benchmarking, packaging, or editing documentation.",
+      "proof": [
+        {
+          "at": "README.md:299",
+          "has": "zig build install"
+        }
+      ]
+    },
+    {
+      "name": "Calling program",
+      "type": "applicazione",
+      "position": "external",
+      "family": "piattaforma di integrazione",
+      "role": "Zig or C host application embedding libxev",
+      "mode": "in-process Zig @import(\"xev\") calls or C ABI calls via include/xev.h",
+      "evidence": [
+        "README.md:135",
+        "README.md:171",
+        "examples/_basic.zig:2",
+        "examples/_basic.c:3"
+      ],
+      "what": "Any Zig or C/FFI program that imports the xev module or links static/dynamic libxev to drive timers, async wakeups, sockets, files, processes, or the thread pool.",
+      "proof": [
+        {
+          "at": "README.md:135",
+          "has": "const xev = @import(\"xev\");"
+        },
+        {
+          "at": "README.md:171",
+          "has": "#include <xev.h>"
+        }
+      ]
+    },
+    {
+      "name": "Host OS kernel and runtime",
+      "type": "dispositivo",
+      "position": "external",
+      "evidence": [
+        "src/backend/io_uring.zig:72",
+        "src/backend/epoll.zig:132",
+        "src/backend/kqueue.zig:493",
+        "src/backend/iocp.zig:333",
+        "src/backend/wasi_poll.zig:276"
+      ],
+      "what": "Underlying Linux (io_uring, epoll, eventfd, pidfd, timerfd), macOS/FreeBSD (kqueue, Mach ports), Windows (IOCP, WinSock2, Job Objects), or WASI runtime.",
+      "proof": [
+        {
+          "at": "src/backend/io_uring.zig:72",
+          "has": "linux.IoUring.init(entries, 0)"
+        },
+        {
+          "at": "src/backend/iocp.zig:333",
+          "has": "windows.GetQueuedCompletionStatusEx"
+        }
+      ]
+    },
+    {
+      "name": "Local filesystem and sockets",
+      "type": "filesystem",
+      "position": "external",
+      "evidence": [
+        "src/watcher/file.zig:336",
+        "src/watcher/tcp.zig:62",
+        "src/watcher/udp.zig:81",
+        "src/posix.zig:367"
+      ],
+      "what": "Regular files, pipes, PTYs, and TCP/UDP network sockets operated on by libxev watchers and test suites.",
+      "proof": [
+        {
+          "at": "src/watcher/file.zig:336",
+          "has": "createFile(io, path"
+        },
+        {
+          "at": "src/watcher/tcp.zig:62",
+          "has": "xev_posix.socket("
+        }
+      ]
+    },
+    {
+      "name": "Install prefix",
+      "type": "filesystem",
+      "position": "external",
+      "evidence": [
+        "build.zig:141",
+        "nix/package.nix:27",
+        "README.md:301"
+      ],
+      "what": "Output prefix directory (zig-out/ by default, or --prefix / Nix $out) receiving built libraries, xev.h, xev-test, and optional man pages, examples, and benchmarks.",
+      "proof": [
+        {
+          "at": "build.zig:141",
+          "has": "if (static_lib) |v| b.installArtifact(v);"
+        },
+        {
+          "at": "nix/package.nix:27",
+          "has": "--prefix $out install"
+        }
+      ]
+    },
+    {
+      "name": "Github Actions",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github.actions",
+      "family": "provider",
+      "role": "CI workflow orchestration and hosted macOS/Windows runners",
+      "mode": "GitHub Actions workflow triggered on push and pull_request",
+      "evidence": [
+        ".github/workflows/test.yml:1",
+        ".github/workflows/test.yml:122",
+        ".github/workflows/test.yml:141"
+      ],
+      "what": "Orchestrates the Test workflow and provides macos-latest and windows-latest runners plus action execution.",
+      "proof": [
+        {
+          "at": ".github/workflows/test.yml:1",
+          "has": "on: [push, pull_request]"
+        }
+      ]
+    },
+    {
+      "name": "Dependabot",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "dependabot",
+      "family": "provider",
+      "role": "automated GitHub Actions version update checker",
+      "mode": "daily update checks configured via .github/dependabot.yml",
+      "evidence": [
+        ".github/dependabot.yml:1",
+        ".github/dependabot.yml:4"
+      ],
+      "what": "Checks daily for updates to GitHub Actions used in .github/workflows/test.yml.",
+      "proof": [
+        {
+          "at": ".github/dependabot.yml:4",
+          "has": "package-ecosystem: \"github-actions\""
+        }
+      ]
+    },
+    {
+      "name": "GitHub",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github",
+      "family": "provider",
+      "role": "source host and Nix flake input archive host",
+      "mode": "Git pushes/PRs and HTTPS archive fetches for flake-utils, zig-overlay, flake-compat, nixpkgs, and nix-systems",
+      "evidence": [
+        "flake.nix:6",
+        "flake.nix:7",
+        "flake.nix:11",
+        "shell.nix:7"
+      ],
+      "what": "Hosts the libxev repository, GitHub Actions repositories, and pinned Nix flake inputs.",
+      "proof": [
+        {
+          "at": "flake.nix:7",
+          "has": "zig.url = \"github:mitchellh/zig-overlay\";"
+        },
+        {
+          "at": "shell.nix:7",
+          "has": "https://github.com/edolstra/flake-compat/archive/"
+        }
+      ]
+    },
+    {
+      "name": "Namespace Cloud",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "custom Linux CI runners and persistent /nix + /zig cache service",
+      "mode": "runs-on namespace-profile-mitchellh-sm(-systemd) and namespacelabs/nscloud-cache-action@v1.4.3",
+      "evidence": [
+        ".github/workflows/test.yml:10",
+        ".github/workflows/test.yml:37",
+        ".github/workflows/test.yml:97"
+      ],
+      "what": "Executes Linux Nix test/build jobs, 7-target cross-builds, and the systemd-enabled host for the FreeBSD VM.",
+      "proof": [
+        {
+          "at": ".github/workflows/test.yml:37",
+          "has": "namespacelabs/nscloud-cache-action@v1.4.3"
+        }
+      ]
+    },
+    {
+      "name": "NixOS channels",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "Nixpkgs channel tarball distribution",
+      "mode": "HTTPS download of nixos-25.05 and nixos-unstable channel archives",
+      "evidence": [
+        "flake.nix:5",
+        "flake.lock:56",
+        ".github/workflows/test.yml:46"
+      ],
+      "what": "Supplies nixpkgs expressions pinned in flake.lock and configured in CI's install-nix-action.",
+      "proof": [
+        {
+          "at": "flake.nix:5",
+          "has": "https://channels.nixos.org/nixos-25.05/nixexprs.tar.xz"
+        }
+      ]
+    },
+    {
+      "name": "Zig download mirror",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "official Zig compiler release tarball host",
+      "mode": "HTTPS download via wget in FreeBSD CI and mlugg/setup-zig on macOS/Windows",
+      "evidence": [
+        ".github/workflows/test.yml:115",
+        ".github/workflows/test.yml:128"
+      ],
+      "what": "Serves Zig 0.16.0 binary tarballs for CI test runs outside Nix.",
+      "proof": [
+        {
+          "at": ".github/workflows/test.yml:115",
+          "has": "https://ziglang.org/download/"
+        }
+      ]
+    },
+    {
+      "name": "npm Registry",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "JavaScript package registry for website dependencies",
+      "mode": "HTTPS tarball fetches locked in website/package-lock.json",
+      "evidence": [
+        "website/package-lock.json:27"
+      ],
+      "what": "Hosts Next.js, Nextra, React, TypeScript, ESLint, and transitive npm packages for website/.",
+      "proof": [
+        {
+          "at": "website/package-lock.json:27",
+          "has": "https://registry.npmjs.org/"
+        }
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "name": "Dynamic backend selection and loop initialization",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "tecnico"
+      ],
+      "nodes": [
+        "Calling program",
+        "Zig API and backend dispatch",
+        "Platform backends",
+        "Host OS kernel and runtime"
+      ],
+      "arrows": [
+        {
+          "from": "Calling program",
+          "to": "Zig API and backend dispatch",
+          "data": "runtime backend probe and loop initialization options",
+          "kind": "chiama",
+          "cite": "src/dynamic.zig:96",
+          "has": "pub fn detect() error{NoAvailableBackends}!void"
+        },
+        {
+          "from": "Zig API and backend dispatch",
+          "to": "Platform backends",
+          "data": "candidate availability check and selected backend Loop.init call",
+          "kind": "chiama",
+          "cite": "src/dynamic.zig:134",
+          "has": "try api.Loop.init(opts)"
+        },
+        {
+          "from": "Platform backends",
+          "to": "Host OS kernel and runtime",
+          "data": "kernel event-queue creation (io_uring, epoll_create1, kqueue, CreateIoCompletionPort)",
+          "kind": "chiama",
+          "cite": "src/backend/io_uring.zig:72",
+          "has": "linux.IoUring.init(entries, 0)"
+        },
+        {
+          "from": "Platform backends",
+          "to": "Calling program",
+          "data": "initialized caller-owned Loop value with cached monotonic clock",
+          "kind": "trasferisce",
+          "cite": "src/backend/io_uring.zig:76",
+          "has": "return result;"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Calling program",
+          "kind": "comando",
+          "what": "xev.Dynamic.detect() or xev.Dynamic.prefer() followed by xev.Loop.init(opts)"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Calling program",
+          "kind": "returned value",
+          "what": "initialized event loop bound to the active OS backend"
+        }
+      ]
+    },
+    {
+      "name": "Timer scheduling, cancellation, and expiration",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Calling program",
+        "High-level watchers",
+        "Platform backends",
+        "Intrusive data structures",
+        "Host OS kernel and runtime"
+      ],
+      "arrows": [
+        {
+          "from": "Calling program",
+          "to": "High-level watchers",
+          "data": "timer duration in milliseconds, caller-owned Completion, userdata, and comptime callback",
+          "kind": "chiama",
+          "cite": "examples/_basic.zig:16",
+          "has": "timer.run(&loop, &c, 1, void, null, timerCallback);"
+        },
+        {
+          "from": "High-level watchers",
+          "to": "Platform backends",
+          "data": "timer, timer_reset, or cancel completion queued onto the loop",
+          "kind": "chiama",
+          "cite": "src/watcher/timer.zig:62",
+          "has": "loop.timer(c, next_ms, userdata"
+        },
+        {
+          "from": "Platform backends",
+          "to": "Intrusive data structures",
+          "data": "timer node inserted or removed in the intrusive pairing heap and submission queue",
+          "kind": "scrive",
+          "cite": "src/heap.zig:38",
+          "has": "pub fn insert(self: *Self, v: *T) void"
+        },
+        {
+          "from": "Platform backends",
+          "to": "Host OS kernel and runtime",
+          "data": "io_uring IORING_TIMEOUT_ABS submission or bounded wait timeout in epoll_wait/kevent/GetQueuedCompletionStatusEx/poll_oneoff",
+          "kind": "chiama",
+          "cite": "src/backend/io_uring.zig:513",
+          "has": "sqe.prep_timeout("
+        },
+        {
+          "from": "Platform backends",
+          "to": "Calling program",
+          "data": "timer expiration or cancellation callback returning disarm or rearm",
+          "kind": "chiama",
+          "cite": "src/backend/io_uring.zig:197",
+          "has": "switch (c.invoke(self, cqe.res))"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Calling program",
+          "kind": "comando",
+          "what": "xev.Timer.run / reset / cancel followed by loop.run()"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Calling program",
+          "kind": "returned value",
+          "what": "callback invoked after expiration or with error.Canceled, leaving completion dead or rearmed"
+        }
+      ]
+    },
+    {
+      "name": "Cross-thread async wakeup notification",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Calling program",
+        "High-level watchers",
+        "OS compatibility shims",
+        "Platform backends",
+        "Host OS kernel and runtime"
+      ],
+      "arrows": [
+        {
+          "from": "Calling program",
+          "to": "High-level watchers",
+          "data": "async wait registration on loop thread and async.notify() from any thread",
+          "kind": "chiama",
+          "cite": "src/watcher/async.zig:202",
+          "has": "pub fn notify(self: Self) !void"
+        },
+        {
+          "from": "High-level watchers",
+          "to": "OS compatibility shims",
+          "data": "8-byte eventfd write on Linux/FreeBSD or empty Mach message via darwin.mach_msg on macOS",
+          "kind": "chiama",
+          "cite": "src/watcher/async.zig:205",
+          "has": "xev_posix.write(self.fd, &val)"
+        },
+        {
+          "from": "High-level watchers",
+          "to": "Platform backends",
+          "data": "poll/read/machport/async_wait completion queued on loop or IOCP/WASI async_notify",
+          "kind": "chiama",
+          "cite": "src/watcher/async.zig:188",
+          "has": "loop.add(c);"
+        },
+        {
+          "from": "Platform backends",
+          "to": "Host OS kernel and runtime",
+          "data": "kernel wakeup via eventfd, Mach port, or PostQueuedCompletionStatus",
+          "kind": "chiama",
+          "cite": "src/backend/iocp.zig:862",
+          "has": "windows.PostQueuedCompletionStatus("
+        },
+        {
+          "from": "Platform backends",
+          "to": "Calling program",
+          "data": "coalesced async wakeup callback on the event loop thread",
+          "kind": "chiama",
+          "cite": "src/backend/iocp.zig:305",
+          "has": "c.callback(c.userdata, self, c, .{ .async_wait = {} })"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Calling program",
+          "kind": "comando",
+          "what": "xev.Async.wait() and cross-thread xev.Async.notify()"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Calling program",
+          "kind": "returned value",
+          "what": "blocked event loop wakes up and executes the async callback"
+        }
+      ]
+    },
+    {
+      "name": "Asynchronous TCP, UDP, and stream I/O",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Calling program",
+        "High-level watchers",
+        "OS compatibility shims",
+        "Platform backends",
+        "Host OS kernel and runtime",
+        "Local filesystem and sockets"
+      ],
+      "arrows": [
+        {
+          "from": "Calling program",
+          "to": "High-level watchers",
+          "data": "TCP/UDP/Stream accept, connect, read, write, queueWrite, poll, shutdown, or close request",
+          "kind": "chiama",
+          "cite": "src/watcher/tcp.zig:107",
+          "has": "pub fn accept("
+        },
+        {
+          "from": "High-level watchers",
+          "to": "OS compatibility shims",
+          "data": "socket creation, bind, listen, or overlapped WinSock2 setup",
+          "kind": "chiama",
+          "cite": "src/watcher/tcp.zig:62",
+          "has": "xev_posix.socket("
+        },
+        {
+          "from": "High-level watchers",
+          "to": "Platform backends",
+          "data": "I/O completion or head of WriteQueue submitted to the loop",
+          "kind": "chiama",
+          "cite": "src/watcher/stream.zig:875",
+          "has": "if (q.empty()) loop.add(&req.completion);"
+        },
+        {
+          "from": "Platform backends",
+          "to": "Host OS kernel and runtime",
+          "data": "OS async I/O submission or readiness poll (io_uring, epoll_wait, kevent, GetQueuedCompletionStatusEx)",
+          "kind": "chiama",
+          "cite": "src/backend/epoll.zig:474",
+          "has": "epoll_helper.epoll_wait(self.fd, &events, timeout)"
+        },
+        {
+          "from": "Host OS kernel and runtime",
+          "to": "Local filesystem and sockets",
+          "data": "socket, pipe, or PTY byte transfer and connection state change",
+          "kind": "scrive",
+          "cite": "src/posix.zig:576",
+          "has": "system.sendto("
+        },
+        {
+          "from": "Platform backends",
+          "to": "Calling program",
+          "data": "completion callback with transferred byte count, accepted socket, or error",
+          "kind": "chiama",
+          "cite": "src/backend/epoll.zig:493",
+          "has": "c.callback(c.userdata, self, c, res)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Calling program",
+          "kind": "comando",
+          "what": "xev.TCP, xev.UDP, or xev.Stream I/O method followed by loop.run()"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Local filesystem and sockets",
+          "kind": "state change",
+          "what": "network or stream data transferred and caller completion callback executed"
+        }
+      ]
+    },
+    {
+      "name": "Offloaded file I/O via thread pool",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "tecnico"
+      ],
+      "nodes": [
+        "Calling program",
+        "High-level watchers",
+        "Platform backends",
+        "Thread pool",
+        "OS compatibility shims",
+        "Local filesystem and sockets",
+        "Intrusive data structures"
+      ],
+      "arrows": [
+        {
+          "from": "Calling program",
+          "to": "High-level watchers",
+          "data": "xev.File read, write, pread, pwrite, or close request",
+          "kind": "chiama",
+          "cite": "src/watcher/file.zig:75",
+          "has": "pub fn pread("
+        },
+        {
+          "from": "High-level watchers",
+          "to": "Platform backends",
+          "data": "file completion tagged with flags.threadpool = true on epoll/kqueue",
+          "kind": "chiama",
+          "cite": "src/watcher/file.zig:143",
+          "has": "c.flags.threadpool = true;"
+        },
+        {
+          "from": "Platform backends",
+          "to": "Thread pool",
+          "data": "Task batch scheduled onto worker threads",
+          "kind": "chiama",
+          "cite": "src/backend/kqueue.zig:886",
+          "has": "pool.schedule(ThreadPool.Batch.from(&c.task));"
+        },
+        {
+          "from": "Thread pool",
+          "to": "OS compatibility shims",
+          "data": "worker executes blocking read/write/pread/pwrite/close syscall",
+          "kind": "chiama",
+          "cite": "src/backend/epoll.zig:549",
+          "has": "c.task_result = c.perform();"
+        },
+        {
+          "from": "OS compatibility shims",
+          "to": "Local filesystem and sockets",
+          "data": "blocking file I/O on local disk",
+          "kind": "scrive",
+          "cite": "src/posix.zig:500",
+          "has": "pwrite_fn(fd, bytes.ptr"
+        },
+        {
+          "from": "Thread pool",
+          "to": "Intrusive data structures",
+          "data": "completed task pushed to lock-free MPSC thread_pool_completions queue",
+          "kind": "scrive",
+          "cite": "src/backend/kqueue.zig:963",
+          "has": "c.task_loop.thread_pool_completions.push(c);"
+        },
+        {
+          "from": "Thread pool",
+          "to": "Platform backends",
+          "data": "loop wakeup via eventfd or Mach port to drain MPSC queue on the loop thread",
+          "kind": "attiva",
+          "cite": "src/backend/kqueue.zig:967",
+          "has": "c.task_loop.wakeup() catch {};"
+        },
+        {
+          "from": "Platform backends",
+          "to": "Calling program",
+          "data": "file completion callback invoked on main event loop thread",
+          "kind": "chiama",
+          "cite": "src/backend/epoll.zig:443",
+          "has": "while (self.thread_pool_completions.pop()) |c|"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Calling program",
+          "kind": "comando",
+          "what": "xev.File I/O call on a loop configured with Options.thread_pool"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Local filesystem and sockets",
+          "kind": "state change",
+          "what": "file bytes read or written off the event loop thread and result delivered on the loop thread"
+        }
+      ]
+    },
+    {
+      "name": "Child process exit monitoring",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Calling program",
+        "High-level watchers",
+        "OS compatibility shims",
+        "Platform backends",
+        "Host OS kernel and runtime"
+      ],
+      "arrows": [
+        {
+          "from": "Calling program",
+          "to": "High-level watchers",
+          "data": "child process PID or Windows HANDLE passed to xev.Process.init and wait",
+          "kind": "chiama",
+          "cite": "src/watcher/process.zig:42",
+          "has": "pub fn init(pid: posix.pid_t) !Self"
+        },
+        {
+          "from": "High-level watchers",
+          "to": "OS compatibility shims",
+          "data": "Windows JobObject creation/association or Linux pidfd_open",
+          "kind": "chiama",
+          "cite": "src/watcher/process.zig:264",
+          "has": "windows.exp.CreateJobObject(null, null)"
+        },
+        {
+          "from": "High-level watchers",
+          "to": "Platform backends",
+          "data": "poll (pidfd), EVFILT_PROC (kqueue), or job_object (IOCP) completion added to loop",
+          "kind": "chiama",
+          "cite": "src/watcher/process.zig:133",
+          "has": "loop.add(c);"
+        },
+        {
+          "from": "Platform backends",
+          "to": "Host OS kernel and runtime",
+          "data": "kernel waitid / kevent / IOCP query monitoring child process exit",
+          "kind": "chiama",
+          "cite": "src/watcher/process.zig:109",
+          "has": "linux.waitid(.PIDFD, fd"
+        },
+        {
+          "from": "Platform backends",
+          "to": "Calling program",
+          "data": "reaped process exit code delivered to wait callback",
+          "kind": "chiama",
+          "cite": "src/watcher/process.zig:215",
+          "has": "reapProcess(c_inner.op.proc.pid);"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Calling program",
+          "kind": "comando",
+          "what": "xev.Process.init(pid) and process.wait()"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Calling program",
+          "kind": "returned value",
+          "what": "child process reaped and exit status delivered to the caller callback"
+        }
+      ]
+    },
+    {
+      "name": "C ABI event loop and thread pool calls",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Calling program",
+        "C ABI bindings",
+        "High-level watchers",
+        "Platform backends",
+        "Thread pool"
+      ],
+      "arrows": [
+        {
+          "from": "Calling program",
+          "to": "C ABI bindings",
+          "data": "opaque xev_loop, xev_watcher, xev_completion, or xev_threadpool pointers and C callback",
+          "kind": "chiama",
+          "cite": "examples/_basic.c:34",
+          "has": "xev_timer_run(&w, &loop, &c, 1, NULL, &timerCallback);"
+        },
+        {
+          "from": "C ABI bindings",
+          "to": "Platform backends",
+          "data": "loop init, deinit, run, now, and update_now forwarding",
+          "kind": "chiama",
+          "cite": "src/c_api.zig:29",
+          "has": "export fn xev_loop_run(loop: *xev.Loop, mode: xev.RunMode) c_int"
+        },
+        {
+          "from": "C ABI bindings",
+          "to": "High-level watchers",
+          "data": "stores runtime C callback pointer in opaque Completion tail and invokes Zig Timer or Async watcher",
+          "kind": "chiama",
+          "cite": "src/c_api.zig:160",
+          "has": "extern_c.c_callback = @as(*const anyopaque, @ptrCast(cb));"
+        },
+        {
+          "from": "C ABI bindings",
+          "to": "Thread pool",
+          "data": "forwards xev_threadpool_init, schedule, shutdown, and deinit with C task trampoline",
+          "kind": "chiama",
+          "cite": "src/c_api.zig:92",
+          "has": "pool.schedule(batch.*);"
+        },
+        {
+          "from": "C ABI bindings",
+          "to": "Calling program",
+          "data": "invokes C callback with c_int status code (0 or @intFromError(err))",
+          "kind": "chiama",
+          "cite": "src/c_api.zig:175",
+          "has": "if (r) |_| 0 else |err| errorCode(err),"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Calling program",
+          "kind": "comando",
+          "what": "C or FFI calls to exported xev_* functions declared in include/xev.h"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Calling program",
+          "kind": "returned value",
+          "what": "C callbacks executed and integer status codes returned to the C host program"
+        }
+      ]
+    },
+    {
+      "name": "Library, examples, benchmarks, and man pages build",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Developer",
+        "Build and packaging",
+        "Event loop core",
+        "C ABI bindings",
+        "C and Zig examples",
+        "Performance benchmarks",
+        "Man pages",
+        "Install prefix"
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "Build and packaging",
+          "data": "zig build (with optional -Demit-man-pages, -Demit-example, -Demit-bench, -Dtarget) or nix build",
+          "kind": "attiva",
+          "cite": "build.zig:10",
+          "has": "pub fn build(b: *std.Build) !void"
+        },
+        {
+          "from": "Build and packaging",
+          "to": "Event loop core",
+          "data": "registers xev Zig module and builds xev-test from src/main.zig",
+          "kind": "usa",
+          "cite": "build.zig:14",
+          "has": "_ = b.addModule(\"xev\", .{"
+        },
+        {
+          "from": "Build and packaging",
+          "to": "C ABI bindings",
+          "data": "builds static and native dynamic libxev from src/c_api.zig and stages include/xev.h",
+          "kind": "usa",
+          "cite": "build.zig:40",
+          "has": "const static_lib = b.addLibrary(.{"
+        },
+        {
+          "from": "Build and packaging",
+          "to": "C and Zig examples",
+          "data": "enumerates examples/ and compiles Zig and C99 example executables when -Demit-example is set",
+          "kind": "usa",
+          "cite": "build.zig:225",
+          "has": "b.root.openDir(io, \"examples\""
+        },
+        {
+          "from": "Build and packaging",
+          "to": "Performance benchmarks",
+          "data": "enumerates src/bench/ and compiles ReleaseFast Zig benchmarks when -Demit-bench is set",
+          "kind": "usa",
+          "cite": "build.zig:176",
+          "has": "b.root.openDir(io, \"src/bench\""
+        },
+        {
+          "from": "Build and packaging",
+          "to": "Man pages",
+          "data": "enumerates docs/*.scd and pipes each source through scdoc when -Demit-man-pages is enabled",
+          "kind": "usa",
+          "cite": "build.zig:308",
+          "has": "b.addSystemCommand(&.{\"scdoc\"})"
+        },
+        {
+          "from": "Build and packaging",
+          "to": "Install prefix",
+          "data": "installs libraries, xev.h, xev-test, and optional man pages, examples, and benchmarks",
+          "kind": "scrive",
+          "cite": "build.zig:145",
+          "has": "b.installArtifact(test_exe);"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Developer",
+          "kind": "comando",
+          "what": "zig build install (with optional -D flags) or nix build"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Install prefix",
+          "kind": "state change",
+          "what": "FHS-structured zig-out/ or Nix $out populated with libraries, headers, test runner, and optional artifacts"
+        }
+      ]
+    },
+    {
+      "name": "Cross-platform CI build and test matrix",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Developer",
+        "GitHub",
+        "CI test workflow",
+        "Namespace Cloud",
+        "NixOS channels",
+        "Zig download mirror",
+        "Build and packaging"
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "GitHub",
+          "data": "git push or pull request",
+          "kind": "scrive",
+          "cite": ".github/workflows/test.yml:1",
+          "has": "on: [push, pull_request]"
+        },
+        {
+          "from": "GitHub",
+          "to": "CI test workflow",
+          "data": "workflow trigger across Linux, FreeBSD, macOS, Windows, and cross-compile jobs",
+          "kind": "attiva",
+          "cite": ".github/workflows/test.yml:2",
+          "has": "name: Test"
+        },
+        {
+          "from": "CI test workflow",
+          "to": "Namespace Cloud",
+          "data": "provisions custom Linux runners and restores/saves /nix and /zig cache",
+          "kind": "usa",
+          "cite": ".github/workflows/test.yml:37",
+          "has": "namespacelabs/nscloud-cache-action@v1.4.3"
+        },
+        {
+          "from": "NixOS channels",
+          "to": "CI test workflow",
+          "data": "Nixpkgs channel expressions for nix flake check, nix develop, and nix build",
+          "kind": "legge",
+          "cite": ".github/workflows/test.yml:46",
+          "has": "nix_path: nixpkgs=channel:nixos-unstable"
+        },
+        {
+          "from": "Zig download mirror",
+          "to": "CI test workflow",
+          "data": "Zig 0.16.0 binary archives for FreeBSD VM, macOS, and Windows runners",
+          "kind": "legge",
+          "cite": ".github/workflows/test.yml:115",
+          "has": "https://ziglang.org/download/"
+        },
+        {
+          "from": "CI test workflow",
+          "to": "Build and packaging",
+          "data": "executes nix flake check, zig build test, -Demit-example -Demit-bench, nix build, and 7 cross-targets",
+          "kind": "attiva",
+          "cite": ".github/workflows/test.yml:85",
+          "has": "nix develop -c zig build test --summary all"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Developer",
+          "kind": "evento del repository",
+          "what": "push or pull_request triggering .github/workflows/test.yml"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Build and packaging",
+          "kind": "returned value",
+          "what": "pass/fail status across Linux, FreeBSD, macOS, Windows, and 7 cross-compilation targets"
+        }
+      ]
+    },
+    {
+      "name": "Documentation website development and build",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Developer",
+        "npm Registry",
+        "Documentation website"
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "Documentation website",
+          "data": "npm ci and npm run dev / build / start / lint in website/",
+          "kind": "attiva",
+          "cite": "website/package.json:6",
+          "has": "\"dev\": \"next dev\","
+        },
+        {
+          "from": "npm Registry",
+          "to": "Documentation website",
+          "data": "locked Next.js 13.1.2, Nextra 2.2.5, React 18.2.0, TypeScript, and ESLint packages",
+          "kind": "legge",
+          "cite": "website/package-lock.json:27",
+          "has": "https://registry.npmjs.org/"
+        },
+        {
+          "from": "Documentation website",
+          "to": "Developer",
+          "data": "served Nextra documentation pages and /api/hello JSON response, or production .next build",
+          "kind": "trasferisce",
+          "cite": "website/pages/api/hello.ts:12",
+          "has": "res.status(200).json({ name: 'John Doe' })"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Developer",
+          "kind": "comando",
+          "what": "npm run dev or npm run build inside website/"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Developer",
+          "kind": "shown value",
+          "what": "local Nextra documentation server or compiled Next.js output"
+        }
+      ]
+    },
+    {
+      "name": "Automated GitHub Actions dependency updates",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Dependabot",
+        "Dependabot configuration",
+        "CI test workflow",
+        "GitHub"
+      ],
+      "arrows": [
+        {
+          "from": "Dependabot configuration",
+          "to": "Dependabot",
+          "data": "daily github-actions update schedule from .github/dependabot.yml",
+          "kind": "legge",
+          "cite": ".github/dependabot.yml:8",
+          "has": "interval: \"daily\""
+        },
+        {
+          "from": "CI test workflow",
+          "to": "Dependabot",
+          "data": "pinned GitHub Actions versions in .github/workflows/test.yml",
+          "kind": "legge",
+          "cite": ".github/dependabot.yml:4",
+          "has": "package-ecosystem: \"github-actions\""
+        },
+        {
+          "from": "Dependabot",
+          "to": "GitHub",
+          "data": "checks upstream action tags and opens pull requests on updates",
+          "kind": "chiama",
+          "cite": ".github/workflows/test.yml:34",
+          "has": "actions/checkout@v6"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Dependabot",
+          "kind": "orario",
+          "what": "daily Dependabot schedule defined in .github/dependabot.yml"
+        }
+      ],
+      "effects": [
+        {
+          "node": "GitHub",
+          "kind": "state change",
+          "what": "pull requests proposing updated GitHub Actions versions"
+        }
+      ]
+    }
+  ],
+  "areas": [
+    {
+      "name": "accesso e identità",
+      "present": false
+    },
+    {
+      "name": "funzioni principali",
+      "present": true
+    },
+    {
+      "name": "pagamenti e abbonamenti",
+      "present": false
+    },
+    {
+      "name": "dati dell'utente",
+      "present": false
+    },
+    {
+      "name": "integrazioni esterne",
+      "present": false
+    },
+    {
+      "name": "comunicazioni",
+      "present": false
+    },
+    {
+      "name": "amministrazione",
+      "present": false
+    },
+    {
+      "name": "esercizio",
+      "present": true
+    }
+  ],
+  "packages": [
+    {
+      "path": ".",
+      "manifest": "build.zig.zon",
+      "kind": "zig-package"
+    },
+    {
+      "path": "website",
+      "manifest": "website/package.json",
+      "kind": "npm-package"
+    }
+  ],
+  "gaps": [
+    {
+      "what": "Downstream Zig and C consumers of libxev are outside the repository; Calling program stands for all of them.",
+      "why": "libxev is a standalone library with only internal examples, benchmarks, and tests in this checkout."
+    },
+    {
+      "what": "src/debug.zig is in no flow and is not compiled.",
+      "why": "It is never imported by build.zig or src/main.zig and uses pre-Zig-0.14 capitalized @typeInfo enum tags."
+    },
+    {
+      "what": "WASI backend execution (src/backend/wasi_poll.zig) is not active in CI at this commit.",
+      "why": ".github/workflows/test.yml:18 and :86-88 comment out wasm32-wasi as regressed since Zig 0.13, and src/backend/wasi_poll.zig:22 references std.atomic.Atomic."
+    },
+    {
+      "what": "Deployment target and hosting of website/ are not established.",
+      "why": "website/ is early Next.js/Nextra scaffolding with TODO MDX pages, no deployment manifest, and no CI workflow job; website/theme.config.jsx:5 references a separate website branch."
+    }
+  ]
+}

@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "tilt-example-microservices",
   "commit": "2223f74df7c7c2a62fe0f0dcdfd24e1d93d47894",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -44,6 +44,10 @@
       "kind": "tests",
       "unit": null,
       "whole_system": true,
+      "targets": [
+        "api",
+        "web"
+      ],
       "root": ".",
       "argv": [
         "tilt",
@@ -85,13 +89,17 @@
           }
         ]
       },
-      "what": "Builds both service images, deploys deploy/api.yaml and deploy/web.yaml into Kubernetes, and exits once all resources become ready.",
+      "what": "Builds both service images, deploys deploy/api.yaml and deploy/web.yaml into Kubernetes, and exits once all resources become ready. Only api declares a readiness probe (deploy/api.yaml:22).",
       "in_daodan": "not measured"
     },
     {
       "kind": "starts",
       "unit": null,
       "whole_system": true,
+      "targets": [
+        "api",
+        "web"
+      ],
       "interface": "Web app",
       "surface": "web",
       "root": ".",
@@ -187,6 +195,10 @@
       "kind": "starts",
       "unit": null,
       "whole_system": true,
+      "targets": [
+        "api",
+        "web"
+      ],
       "interface": "Web app",
       "surface": "web",
       "root": ".",
@@ -263,12 +275,17 @@
         ]
       },
       "what": "Runs tilt up inside the tilt-up Compose container against the cluster container's kubeconfig volume, exposing ports 10350, 5734, and 5735.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "The repository is mounted at /app, the working directory of the container (compose-dev.yaml:54, compose-dev.yaml:58)."
     },
     {
       "kind": "starts",
       "unit": null,
       "whole_system": true,
+      "targets": [
+        "api",
+        "web"
+      ],
       "interface": "Web app",
       "surface": "web",
       "root": ".",
@@ -354,7 +371,8 @@
         ]
       },
       "what": "Installs Python dependencies (flask, python-avatars, werkzeug) for the Avatar API.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "Runs in /app of the image, where deploy/api.dockerfile:6 copies api/requirements.txt."
     },
     {
       "kind": "prepares",
@@ -378,6 +396,12 @@
             "at": "Tiltfile:20"
           }
         ],
+        "env": [
+          {
+            "name": "PIP_DISABLE_PIP_VERSION_CHECK",
+            "at": "deploy/api.dockerfile:3"
+          }
+        ],
         "tools": [
           {
             "name": "tilt",
@@ -389,8 +413,8 @@
           }
         ]
       },
-      "what": "Re-installs Python dependencies inside the running tilt-avatar-api container when api/requirements.txt changes during Tilt live_update.",
-      "note": "Tiltfile:17 syncs ./api/ to /app/api/ while line 19 runs pip against /app/requirements.txt (copied at build time by deploy/api.dockerfile:6).",
+      "what": "Runs pip again inside the running tilt-avatar-api container when api/requirements.txt changes during Tilt live_update.",
+      "note": "Tiltfile:17 syncs ./api/ to /app/api/, while line 19 installs from /app/requirements.txt, the copy made at build time by deploy/api.dockerfile:6: as declared, the changed file is not the one installed.",
       "in_daodan": "not measured"
     },
     {
@@ -420,7 +444,8 @@
         ]
       },
       "what": "Builds the tilt-avatar-api container image from the repository root build context.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "docker_build of the Tiltfile builds it without a typed command; deploy/api.dockerfile:7 uses RUN --mount=type=cache, which needs BuildKit."
     },
     {
       "kind": "starts",
@@ -594,7 +619,8 @@
         ]
       },
       "what": "Installs locked JavaScript dependencies for the React/Vite web frontend.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "Runs in /app of the image, where deploy/web.dockerfile:8 copies the manifest and the lockfile; Tiltfile:56 runs it again in the running container when one of the two changes."
     },
     {
       "kind": "builds",
@@ -627,38 +653,16 @@
         ],
         "tools": [
           {
+            "name": "node",
+            "at": "deploy/web.dockerfile:1"
+          },
+          {
             "name": "yarn",
             "at": "deploy/web.dockerfile:10"
           }
         ]
       },
-      "what": "Bundles the React SPA into static production assets under web/dist/.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "builds",
-      "unit": "web",
-      "root": "web",
-      "argv": [
-        "vite",
-        "build"
-      ],
-      "source": "project",
-      "grade": "dichiarato",
-      "declared_in": "web/package.json:7",
-      "has": "\"build\": \"vite build\"",
-      "inside": "web/package.json:7",
-      "before": [
-        {
-          "root": "web",
-          "argv": [
-            "yarn",
-            "install"
-          ],
-          "declared_in": "deploy/web.dockerfile:10"
-        }
-      ],
-      "what": "The Vite production build invocation run by yarn build.",
+      "what": "Bundles the React SPA into static production assets under web/dist/ (the script runs vite build). No container, Tiltfile or CI step runs it.",
       "in_daodan": "not measured"
     },
     {
@@ -688,7 +692,8 @@
         ]
       },
       "what": "Builds the tilt-avatar-web container image from the repository root build context.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "docker_build of the Tiltfile builds it without a typed command; deploy/web.dockerfile:9 uses RUN --mount=type=cache, which needs BuildKit."
     },
     {
       "kind": "starts",
@@ -790,6 +795,12 @@
             "name": "VITE_CLIENT_PORT",
             "at": "web/vite.config.js:14"
           }
+        ],
+        "tools": [
+          {
+            "name": "node",
+            "at": "deploy/web.dockerfile:1"
+          }
         ]
       },
       "what": "The Vite dev server invocation declared as the dev script in web/package.json.",
@@ -829,6 +840,12 @@
         }
       ],
       "needs": {
+        "services": [
+          {
+            "name": "api",
+            "at": "web/vite.config.js:18"
+          }
+        ],
         "commands": [
           {
             "name": "yarn build",
@@ -837,59 +854,17 @@
         ],
         "tools": [
           {
+            "name": "node",
+            "at": "deploy/web.dockerfile:1"
+          },
+          {
             "name": "yarn",
             "at": "deploy/web.dockerfile:10"
           }
         ]
       },
-      "what": "Serves the static production build from web/dist/ via the package.json serve script.",
-      "note": "No project file declares its listening port (Vite default is 4173), and web/vite.config.js defines only server.proxy, not preview.proxy.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "starts",
-      "unit": "web",
-      "interface": "Web app",
-      "surface": "web",
-      "root": "web",
-      "argv": [
-        "vite",
-        "preview"
-      ],
-      "source": "project",
-      "grade": "dichiarato",
-      "declared_in": "web/package.json:8",
-      "has": "\"serve\": \"vite preview\"",
-      "inside": "web/package.json:8",
-      "port": null,
-      "before": [
-        {
-          "root": "web",
-          "argv": [
-            "yarn",
-            "install"
-          ],
-          "declared_in": "deploy/web.dockerfile:10"
-        },
-        {
-          "root": "web",
-          "argv": [
-            "yarn",
-            "build"
-          ],
-          "declared_in": "web/package.json:7"
-        }
-      ],
-      "needs": {
-        "commands": [
-          {
-            "name": "yarn build",
-            "at": "web/package.json:7"
-          }
-        ]
-      },
-      "what": "The Vite preview server invocation run by yarn serve.",
-      "note": "No project file declares its listening port (Vite default is 4173), and web/vite.config.js defines only server.proxy, not preview.proxy.",
+      "what": "Serves the static production build from web/dist/ (the script runs vite preview).",
+      "note": "No project file declares its listening port (Vite default is 4173). web/vite.config.js sets no preview.proxy, and vite preview takes server.proxy in that case, so /api still goes to http://api.",
       "in_daodan": "not measured"
     },
     {
@@ -946,6 +921,89 @@
       ],
       "why": "No debug configuration is declared; node --inspect is the documented Node.js debugger convention for running the Vite dev server with an inspector attached.",
       "what": "Starts the Vite development server with the Node.js inspector listening on port 9229.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "kubectl",
+        "get",
+        "nodes"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "compose-dev.yaml:22",
+      "has": "kubectl get nodes",
+      "what": "Asks the state of the nodes of the local cluster until it answers; the start of Tilt waits for it.",
+      "in_daodan": "not measured",
+      "note": "The healthcheck of the cluster service."
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "ctlptl",
+        "delete",
+        "cluster",
+        "kind-tilt-avatars",
+        "--cascade=true"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "compose-dev.yaml:33",
+      "has": "ctlptl delete cluster kind-tilt-avatars --cascade=true",
+      "what": "Deletes the local cluster and its image registry.",
+      "in_daodan": "not measured",
+      "note": "The cluster-down service of the cli profile, run only by hand."
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "docker",
+        "compose",
+        "run",
+        "--rm",
+        "ctlptl",
+        "get",
+        "clusters"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "compose-dev.yaml:63",
+      "has": "docker compose run --rm ctlptl get clusters",
+      "what": "Runs a ctlptl command on the local clusters, here the list of them.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "docker",
+        "compose",
+        "run",
+        "--rm",
+        "tilt",
+        "get",
+        "session"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "compose-dev.yaml:72",
+      "has": "docker compose run --rm tilt get session",
+      "also_in": [
+        "compose-dev.yaml:75"
+      ],
+      "what": "Runs a Tilt command inside the container where Tilt is already running, here the state of its session.",
       "in_daodan": "not measured"
     }
   ],
@@ -1005,7 +1063,10 @@
         "prepares",
         "builds"
       ],
-      "read_in": "deploy/api.dockerfile:8",
+      "read_in": [
+        "deploy/api.dockerfile:8",
+        "Tiltfile:19"
+      ],
       "required": false,
       "feature": "suppress pip self-update version check",
       "default_in": null,
@@ -1016,7 +1077,7 @@
           "how": "literal"
         }
       ],
-      "what": "Disables pip's version check warning during container build."
+      "what": "Disables pip's version check warning during the image build and the pip install of the live update."
     },
     {
       "name": "YARN_CACHE_FOLDER",
@@ -1028,7 +1089,10 @@
         "prepares",
         "builds"
       ],
-      "read_in": "deploy/web.dockerfile:10",
+      "read_in": [
+        "deploy/web.dockerfile:10",
+        "Tiltfile:56"
+      ],
       "required": false,
       "feature": "BuildKit cache mount directory for Yarn",
       "default_in": null,
@@ -1090,7 +1154,7 @@
         "prepares",
         "starts"
       ],
-      "read_in": "compose-dev.yaml:10",
+      "read_in": null,
       "required": false,
       "feature": "attaching kind cluster to the Compose default network",
       "default_in": null,
@@ -1101,7 +1165,7 @@
           "how": "reference"
         }
       ],
-      "what": "Experimental kind variable selecting the Docker network attached to the cluster created by ctlptl."
+      "what": "Experimental kind variable selecting the Docker network attached to the cluster created by ctlptl. kind reads it, started by ctlptl."
     },
     {
       "name": "TILT_DISABLE_ANALYTICS",
@@ -1110,7 +1174,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "compose-dev.yaml:48",
+      "read_in": null,
       "required": false,
       "feature": "disable Tilt telemetry",
       "default_in": null,
@@ -1121,7 +1185,7 @@
           "how": "literal"
         }
       ],
-      "what": "Disables Tilt analytics inside the tilt-up Compose container."
+      "what": "Disables Tilt analytics inside the tilt-up Compose container. The tilt command reads it."
     },
     {
       "name": "TILT_HOST",
@@ -1130,7 +1194,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "compose-dev.yaml:48",
+      "read_in": null,
       "required": false,
       "feature": "expose Tilt web UI on container network interface",
       "default_in": null,
@@ -1141,19 +1205,19 @@
           "how": "literal"
         }
       ],
-      "what": "Binds the Tilt web UI/API to 0.0.0.0 inside the tilt-up Compose container so host port 10350 can reach it."
+      "what": "Binds the Tilt web UI/API to 0.0.0.0 inside the tilt-up Compose container so host port 10350 can reach it. The tilt command reads it."
     }
   ],
   "logins": [],
   "gaps": [
     {
-      "class": "no_tests",
+      "class": "no_unit_tests",
       "unit": "api",
-      "what": "api has no unit or integration tests",
-      "why": "api/ contains only __init__.py, app.py, requirements.txt, and two SVG shirt assets"
+      "what": "api has no unit tests",
+      "why": "api/ contains only __init__.py, app.py, requirements.txt, and two SVG shirt assets; tilt ci only waits for the pod to answer GET /ready"
     },
     {
-      "class": "no_tests",
+      "class": "no_unit_tests",
       "unit": "web",
       "what": "web has no unit tests",
       "why": "web/package.json declares no test script or test runner and web/src/ contains no test files"
@@ -1167,7 +1231,7 @@
     {
       "class": "no_start_outside_containers",
       "unit": "web",
-      "what": "web's /api proxy cannot reach api outside Kubernetes or container DNS without editing web/vite.config.js",
+      "what": "web starts outside the cluster, but its /api proxy cannot reach api there without a host named api or an edit of web/vite.config.js",
       "why": "web/vite.config.js:18 hardcodes target: 'http://api' with no environment variable override"
     },
     {
@@ -1185,14 +1249,32 @@
     {
       "class": "other_kind",
       "unit": null,
-      "what": "compose-dev.yaml healthcheck (kubectl get nodes at compose-dev.yaml:22), cli profile helpers (cluster-down: ctlptl delete cluster kind-tilt-avatars --cascade=true at compose-dev.yaml:33, ctlptl at compose-dev.yaml:66, tilt exec at compose-dev.yaml:75), and tilt down (Tiltfile:82)",
-      "why": "cluster healthcheck, teardown, and inspection utilities rather than tests, starts, builds, prepares, or debug commands"
+      "what": "tilt down, in the comment of Tiltfile:82.",
+      "why": "The comment only explains an option of Tilt; no file or page of the project runs the command."
+    },
+    {
+      "class": "outside_repository",
+      "unit": null,
+      "what": "versions of tilt, ctlptl, kind and kubectl that the containers bring",
+      "why": "compose-dev.yaml:3, compose-dev.yaml:40 and .circleci/config.yml:5 use images with no tag or with latest, and their Dockerfiles are not in this repository; the only declared bound is Tilt >=0.22.2 (Tiltfile:4)"
+    },
+    {
+      "unit": null,
+      "class": "no_debug",
+      "what": "An explicit debugger launch or attach command.",
+      "why": "The review included api/requirements.txt, the tracked IDE configurations, scripts and workflow steps. No debugger profile or invocation was confirmed. The suggested command remains a proposal."
     },
     {
       "class": "not_established",
-      "unit": "web",
-      "what": "explicit Vite container port declaration discrepancy",
-      "why": "deploy/web.yaml:24 declares containerPort 3000 while Tiltfile:71 forwards 5735:5173 relying on Vite 4's default port 5173 without setting server.port in web/vite.config.js"
+      "unit": null,
+      "what": "A release to an external environment.",
+      "why": "The deployment review included api/requirements.txt, CI jobs and local orchestration. No separate production release command was confirmed."
+    },
+    {
+      "unit": null,
+      "class": "not_established",
+      "what": "A separate deployment to a shared or production environment.",
+      "why": "Tiltfile:11,28,46,65 builds two images and applies the API and web manifests for tilt up and tilt ci. compose-dev.yaml describes the local stack. No separate promotion or publication step is established by these files or the CI scripts."
     }
   ]
 }

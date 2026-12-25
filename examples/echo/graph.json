@@ -65,7 +65,7 @@
         "govulncheck",
         "benchstat",
         "docker",
-        "golangci-lint"
+        "golangcilint"
       ],
       "test": {
         "command": "go test -race --coverprofile=coverage.coverprofile --covermode=atomic ./...",
@@ -136,6 +136,17 @@
       "note": "module downloads and go install ...@latest; no file names the host"
     },
     {
+      "name": "Go vulnerability database",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/checks.yml:84"
+      ],
+      "used_by": [
+        ".github/workflows/checks.yml:84"
+      ],
+      "note": "published vulnerabilities that govulncheck reads by default; no file names the host"
+    },
+    {
       "name": "Upstream servers",
       "type": "servizio o API",
       "declared_in": [
@@ -151,6 +162,40 @@
   "entry_points": {
     "route": [],
     "main": [],
+    "http_handler": [
+      {
+        "module": "github.com/labstack/echo/v5",
+        "symbol": "echo.go::ServeHTTP",
+        "at": "echo.go:859",
+        "how": "Echo implements http.Handler; every request of a host program enters here"
+      },
+      {
+        "module": "github.com/labstack/echo/v5",
+        "symbol": "vhost.go::NewVirtualHostHandler",
+        "at": "vhost.go:12",
+        "how": "an Echo instance whose handler chooses another instance by the Host header"
+      }
+    ],
+    "server": [
+      {
+        "module": "github.com/labstack/echo/v5",
+        "symbol": "echo.go::Start",
+        "at": "echo.go:906",
+        "how": "HTTP on the given address with the default settings, stopped by SIGINT or SIGTERM"
+      },
+      {
+        "module": "github.com/labstack/echo/v5",
+        "symbol": "server.go::Start",
+        "at": "server.go:64",
+        "how": "HTTP or HTTPS as StartConfig says: address, network (tcp by default, server.go:121) or a listener given by the host"
+      },
+      {
+        "module": "github.com/labstack/echo/v5",
+        "symbol": "server.go::StartTLS",
+        "at": "server.go:71",
+        "how": "HTTPS with a certificate and key given as file names or as bytes; HTTP/2 through ALPN by default (server.go:91)"
+      }
+    ],
     "event": [
       {
         "module": "github.com/labstack/echo/v5",
@@ -163,6 +208,16 @@
         "what": "end of the StartConfig context triggers server.Shutdown",
         "symbol": "server.go::gracefulShutdown",
         "at": "server.go:182"
+      },
+      {
+        "module": "github.com/labstack/echo/v5",
+        "what": "push or pull request on master, or manual dispatch, runs the CI workflow",
+        "at": ".github/workflows/ci.yml:3"
+      },
+      {
+        "module": "github.com/labstack/echo/v5",
+        "what": "push or pull request on master, or manual dispatch, runs the Checks workflow",
+        "at": ".github/workflows/checks.yml:3"
       }
     ],
     "test": [
@@ -233,6 +288,11 @@
       "what": "uploads the coverage profile of the ubuntu job on the latest Go"
     },
     {
+      "caller": "middleware/proxy.go:439",
+      "to": "Upstream servers",
+      "what": "RoundTrip of each attempt, with X-Real-IP and X-Forwarded-Proto set again on the outgoing request"
+    },
+    {
       "caller": ".github/workflows/ci.yml:53",
       "to": "github.actions",
       "what": "actions/setup-go installs the matrix Go version"
@@ -251,19 +311,35 @@
       "caller": "Makefile:32",
       "to": "docker-hub",
       "what": "docker run pulls golang:$(goversion)"
+    },
+    {
+      "caller": ".github/workflows/ci.yml:73",
+      "to": "github.actions",
+      "what": "restores the Go build and module cache of the job; runs other than pull requests save a new one (ci.yml:86; checks.yml:62 and 88 do the same)"
+    },
+    {
+      "caller": ".github/workflows/checks.yml:84",
+      "to": "Go vulnerability database",
+      "what": "govulncheck compares the packages and their dependencies with the published vulnerabilities"
+    },
+    {
+      "caller": "Makefile:8",
+      "to": "Go module proxy",
+      "what": "make init installs golint and staticcheck at their latest version"
     }
   ],
   "stores": {
     "memory/router/tree": {
       "node_type": "entità",
-      "kind": "in-memory radix tree of routes of a DefaultRouter",
+      "kind": "in-memory radix tree and list of the routes of a DefaultRouter",
       "declared_in": [
-        "router.go:65"
+        "router.go:66",
+        "router.go:70"
       ],
       "writes": [
-        "router.go::Add",
-        "router.go::Remove",
-        "echo.go::add"
+        "router.go::insert",
+        "router.go::storeRouteInfo",
+        "router.go::Remove"
       ],
       "reads": [
         "router.go::Route",
@@ -278,11 +354,57 @@
         "middleware/rate_limiter.go:237"
       ],
       "writes": [
-        "middleware/rate_limiter.go::AllowContext",
+        "middleware/rate_limiter.go:277",
+        "middleware/rate_limiter.go:280",
+        "middleware/rate_limiter.go:284",
         "middleware/rate_limiter.go::cleanupStaleVisitors"
       ],
       "reads": [
-        "middleware/rate_limiter.go::AllowContext"
+        "middleware/rate_limiter.go:273"
+      ]
+    },
+    "memory/middleware/proxy/targets": {
+      "node_type": "entità",
+      "kind": "in-memory list of the upstream targets of a random or round-robin balancer, changeable while the server runs",
+      "declared_in": [
+        "middleware/proxy.go:105"
+      ],
+      "writes": [
+        "middleware/proxy.go:131",
+        "middleware/proxy.go:141",
+        "middleware/proxy.go::AddTarget",
+        "middleware/proxy.go::RemoveTarget"
+      ],
+      "reads": [
+        "middleware/proxy.go:186",
+        "middleware/proxy.go:226"
+      ]
+    },
+    "memory/context/values": {
+      "node_type": "entità",
+      "kind": "per-request map of values shared by the middleware and the handler of one request; cleared when the Context is reused",
+      "declared_in": [
+        "context.go:86"
+      ],
+      "writes": [
+        "context.go:454",
+        "context.go:148"
+      ],
+      "reads": [
+        "context.go:443"
+      ]
+    },
+    "memory/bind/bindStructCache": {
+      "node_type": "entità",
+      "kind": "process-wide cache of the binding tags of each struct type",
+      "declared_in": [
+        "bind.go:209"
+      ],
+      "writes": [
+        "bind.go:230"
+      ],
+      "reads": [
+        "bind.go:212"
       ]
     },
     "cookie/csrf": {
@@ -325,7 +447,7 @@
     },
     "files/_fixture": {
       "node_type": "filesystem",
-      "kind": "test fixtures: static files, images, a test certificate and key, and JSON test data (the .pem files were not opened)",
+      "kind": "test fixtures: static files, images, a test certificate and key, and JSON test data (only the header lines of the .pem files were read)",
       "declared_in": [
         "_fixture",
         "middleware/testdata",
@@ -359,6 +481,49 @@
       ],
       "reads": [
         "server.go:100"
+      ]
+    },
+    {
+      "key": "echo.RouterConfig",
+      "kind": "Go struct given to NewRouter: 404, 405 and OPTIONS handlers, route overwriting, path unescaping and matching, automatic HEAD",
+      "declared_in": [
+        "router.go:81"
+      ],
+      "reads": [
+        "router.go:133"
+      ]
+    },
+    {
+      "key": "middleware.*Config",
+      "kind": "22 Go structs, one for each configurable middleware and one for the rate limiter's memory store; each is read by its ToMiddleware method or constructor",
+      "declared_in": [
+        "middleware/basic_auth.go:21",
+        "middleware/body_dump.go:19",
+        "middleware/body_limit.go:14",
+        "middleware/compress.go:25",
+        "middleware/context_timeout.go:15",
+        "middleware/cors.go:17",
+        "middleware/csrf.go:27",
+        "middleware/decompress.go:17",
+        "middleware/key_auth.go:19",
+        "middleware/method_override.go:14",
+        "middleware/proxy.go:27",
+        "middleware/rate_limiter.go:38",
+        "middleware/rate_limiter.go:244",
+        "middleware/recover.go:15",
+        "middleware/redirect.go:15",
+        "middleware/request_id.go:11",
+        "middleware/request_logger.go:124",
+        "middleware/rewrite.go:15",
+        "middleware/secure.go:13",
+        "middleware/slash.go:15",
+        "middleware/slash.go:85",
+        "middleware/static.go:24"
+      ],
+      "reads": [
+        "middleware/middleware.go:140",
+        "middleware/request_logger.go:238",
+        "middleware/rate_limiter.go:225"
       ]
     },
     {
@@ -417,6 +582,17 @@
         ".golangci.yaml:1"
       ],
       "reads": []
+    },
+    {
+      "key": "GITHUB_OUTPUT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yml:69"
+      ],
+      "reads": [
+        ".github/workflows/ci.yml:69",
+        ".github/workflows/checks.yml:58"
+      ]
     }
   ],
   "gaps": [
@@ -437,8 +613,12 @@
       "class": "test_only_dependency"
     },
     {
-      "what": "the Makefile's PKG is github.com/labstack/echo while the module is github.com/labstack/echo/v5; go list github.com/labstack/echo/... is expected to match the v5 packages, not verified by running it",
+      "what": "the Makefile's PKG is github.com/labstack/echo while the module is github.com/labstack/echo/v5; the pattern github.com/labstack/echo/... should match the v5 packages, but only a run of go list can confirm it, and the workflows use ./... instead",
       "class": "not_verified"
+    },
+    {
+      "what": "the object pools are not listed as stores: request Contexts (echo.go:91), JSON buffers (json.go:18), body dump buffers (middleware/body_dump.go:172), gzip writers, buffers and readers (middleware/compress.go:284, middleware/compress.go:296, middleware/decompress.go:45) and random string readers and buffers (middleware/util.go:45, middleware/util.go:61); they reuse memory and keep no data between requests",
+      "class": "not_enumerated"
     }
   ]
 }

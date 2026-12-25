@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "android-architecture",
   "commit": "ee66e1526b84c026615df032c705842b7d2a521f",
-  "made": "2026-12-01",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "tests",
@@ -409,6 +409,42 @@
       "why": "No debug launch configuration is committed; Android debug builds support launching TodoActivity with am start -D and attaching a JDWP debugger over adb.",
       "what": "Launches TodoActivity paused for a JDWP debugger to attach over adb.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": ":",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "gradle",
+        "type": "com.diffplug.gradle.spotless.SpotlessPlugin"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "gradle/init.gradle.kts:37",
+      "has": "com.diffplug.gradle.spotless.SpotlessPlugin",
+      "what": "Checks the format of the Kotlin code and the licence headers of the Kotlin, Gradle and XML files, and can write them.",
+      "in_daodan": "not measured",
+      "note": "It is applied only with the init script gradle/init.gradle.kts and without the configuration cache; the repository does not write the whole command."
+    },
+    {
+      "kind": "maintains",
+      "unit": ":",
+      "root": ".",
+      "argv": [
+        "git",
+        "merge",
+        "origin/main"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/copy-branch.yml:31",
+      "has": "git merge origin/main",
+      "also_in": [
+        ".github/workflows/copy-branch.yml:32"
+      ],
+      "what": "Brings the branch main into the old branch master; the next line pushes it.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -586,12 +622,6 @@
       "why": "All four screens are accessible directly on launch without accounts or credentials (confirmed by source and README.md:26)."
     },
     {
-      "class": "other_kind",
-      "unit": ":",
-      "what": "Spotless code formatting and license checks (gradle/init.gradle.kts:37, run with --init-script gradle/init.gradle.kts --no-configuration-cache) and main-to-master branch mirroring (.github/workflows/copy-branch.yml:28)",
-      "why": "Code formatting and Git branch mirroring are outside the five command kinds."
-    },
-    {
       "class": "not_established",
       "unit": ":app",
       "what": "Location of the local Android SDK (compileSdk 35)",
@@ -602,6 +632,16 @@
       "unit": ":app",
       "what": "CI execution of local JVM unit tests under app/src/test",
       "why": ".github/workflows/build_test.yaml:52 only runs ./gradlew :app:connectedCheck; running :app:testDebugUnitTest is established by Gradle/AGP convention rather than a CI step."
+    },
+    {
+      "what": "No declared debugger launch or attach command.",
+      "why": "The app and shared-test Gradle scripts and CI workflow declare build and test variants. No committed debugger profile or attach invocation was found.",
+      "class": "no_debug"
+    },
+    {
+      "what": "No deployment or publication command was found.",
+      "why": "The test and branch-copy workflows and Gradle scripts contain no store upload or release step. Copying a branch does not publish an application.",
+      "class": "not_established"
     }
   ]
 }

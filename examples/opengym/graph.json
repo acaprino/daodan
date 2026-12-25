@@ -13,8 +13,7 @@
     "python",
     "shell",
     "dockerfile",
-    "yaml",
-    "nix"
+    "yaml"
    ],
    "toolchains": [
     {
@@ -40,7 +39,6 @@
     "docker-compose",
     "nginx",
     "kubernetes",
-    "nix",
     "github.actions",
     "gitlab-ci",
     "telegram",
@@ -59,7 +57,7 @@
     "source": "ci"
    },
    "runnable": true,
-   "description": "Repository root holding the exercise catalogue, its build scripts and the community routines submission service (scripts/routines/service/server.mjs) with Telegram moderation.",
+   "description": "Repository root: the exercise catalogue, the static opengym.ch pages, the scripts that generate and check them, the nginx web image and the community routines submission service (scripts/routines/service/server.mjs) with Telegram moderation.",
    "category": "module",
    "kind": "service",
    "surfaces": []
@@ -211,7 +209,8 @@
     "mcp-sdk",
     "zod",
     "vitest",
-    "docker"
+    "docker",
+    "mcp"
    ],
    "start": {
     "command": "npm start",
@@ -629,6 +628,39 @@
    "category": "module",
    "kind": "service",
    "surfaces": []
+  },
+  {
+   "name": null,
+   "root": "contrib/nix",
+   "tool": "nix",
+   "manifest": "contrib/nix/flake.nix",
+   "lockfile": "contrib/nix/flake.lock",
+   "languages": [
+    "nix"
+   ],
+   "toolchains": [],
+   "technologies": [
+    "nix",
+    "nixos",
+    "systemd",
+    "caddy",
+    "nginx"
+   ],
+   "build": {
+    "command": "nix build .#opengym-api",
+    "declared_in": "docs/NIX.md:88"
+   },
+   "test": {
+    "command": "nix flake check",
+    "declared_in": "docs/NIX.md:92",
+    "runner": "nix",
+    "source": "project"
+   },
+   "runnable": false,
+   "description": "Contributed Nix flake that packages the API, the frontend and the MCP server and gives a NixOS module to run them.",
+   "category": "support",
+   "kind": "config",
+   "surfaces": []
   }
  ],
  "module_edges": [
@@ -636,113 +668,446 @@
    "from": "opengym-frontend",
    "to": "gym-api",
    "kind": "http",
-   "at": "frontend/vite.config.js:118",
-   "note": "calls /api/* over HTTP and directly imports ../../../api/coach/core/*",
-   "via": "http-api-and-shared-source"
+   "at": "frontend/src/lib/api.js:108",
+   "note": "every call of the app to /api/*, through nginx in production and the Vite proxy in development (frontend/vite.config.js:118)",
+   "via": "http-api"
+  },
+  {
+   "from": "opengym-frontend",
+   "to": "gym-api",
+   "kind": "dependency",
+   "at": "frontend/src/lib/coach-local.js:20",
+   "note": "imports ../../../api/coach/core/* (payload, providers, streak, starter plans, routine library), allowed by frontend/vite.config.js:113",
+   "via": "shared-source"
   },
   {
    "from": "opengym-mcp",
    "to": "gym-api",
    "kind": "http",
-   "at": "mcp/src/api-client.js:47",
-   "note": "calls /api/token/* and /api/data, reads DATA_DIR/state-<uid>.json, and imports api/coach/core/streak.js",
-   "via": "http-api-and-shared-filesystem"
+   "at": "mcp/src/api-client.js:73",
+   "note": "reads /api/token/* or /api/data and writes the profile document with a scoped token or a paired session",
+   "via": "http-api"
+  },
+  {
+   "from": "opengym-mcp",
+   "to": "gym-api",
+   "kind": "shared-storage",
+   "at": "mcp/src/state.js:28",
+   "note": "reads db.json and state-<uid>.json from the data folder the API writes, when OPENGYM_DATA is set",
+   "via": "shared-filesystem"
   },
   {
    "from": "opengym-mcp",
    "to": "opengym-frontend",
    "kind": "dependency",
-   "at": "mcp/Dockerfile:35",
-   "note": "imports training helpers from frontend/src/lib/*",
+   "at": "mcp/src/tools.js:6",
+   "note": "imports training helpers from frontend/src/lib/*; through its streak.js also api/coach/core (mcp/Dockerfile:35,37)",
    "via": "shared-source"
   },
   {
    "from": "opengym-zepp",
    "to": "gym-api",
    "kind": "http",
-   "at": "watch-zepp/lib/relay-client.js:13",
-   "note": "Side Service posts watch events to /api/watch/box and redeems pairing codes at /api/watch/redeem",
+   "at": "watch-zepp/app-side/index.js:37",
+   "note": "Side Service posts watch events to /api/watch/box and redeems pairing codes at /api/watch/redeem (line 60)",
    "via": "http-api"
   },
   {
    "from": ":app",
    "to": "opengym-frontend",
-   "kind": "ipc",
+   "kind": "embeds",
    "at": "frontend/capacitor.config.json:4",
-   "note": "bundles frontend/dist and exposes native plugins to WebView",
+   "note": "bundles frontend/dist and shows it in the Capacitor WebView",
    "via": "capacitor-webview-host"
+  },
+  {
+   "from": "opengym-frontend",
+   "to": ":app",
+   "kind": "ipc",
+   "at": "frontend/src/lib/rest-alert.js:111",
+   "note": "calls the Java plugins by name (RestAlert, HealthConnect, WatchBridge, GymReminder, Install, ...) that MainActivity registers",
+   "via": "capacitor-bridge"
   },
   {
    "from": ":app",
    "to": "gym-api",
    "kind": "http",
    "at": "frontend/android/app/src/main/java/ch/duartesantos/opengym/GymReminder.java:480",
-   "note": "native background gym reminder queries GET /api/nudge-check",
+   "note": "native background gym reminder and nudge check (NudgeCheckJob.java:77) query GET /api/nudge-check",
    "via": "http-api"
   },
   {
    "from": ":wear",
    "to": ":app",
-   "kind": "dependency",
+   "kind": "message",
    "at": "frontend/android/wear/src/main/java/ch/duartesantos/opengym/wear/PhoneLink.kt:103",
-   "note": "Wear OS watch exchanges workout snapshots and set events with Android phone app",
+   "note": "the watch puts its workout events on the Data Layer for the phone",
+   "via": "wearable-data-layer"
+  },
+  {
+   "from": ":app",
+   "to": ":wear",
+   "kind": "message",
+   "at": "frontend/android/app/src/gms/java/ch/duartesantos/opengym/WatchBridgePlugin.java:177",
+   "note": "the phone puts the workout snapshot and the exercise clips on the Data Layer for the watch",
    "via": "wearable-data-layer"
   },
   {
    "from": "App",
    "to": "opengym-frontend",
-   "kind": "ipc",
-   "at": "frontend/ios/App/App/MainViewController.swift:11",
-   "note": "bundles frontend/dist in WKWebView and registers Swift plugins",
+   "kind": "embeds",
+   "at": "frontend/ios/App/App.xcodeproj/project.pbxproj:331",
+   "note": "the App target copies public/, the built frontend that cap sync puts there, and shows it in WKWebView",
    "via": "capacitor-webview-host"
+  },
+  {
+   "from": "opengym-frontend",
+   "to": "App",
+   "kind": "ipc",
+   "at": "frontend/src/lib/live-activity.js:567",
+   "note": "calls the Swift plugins by name (LiveActivity, AppleHealth, WatchBridge, GymMapPicker, ...) that MainViewController registers",
+   "via": "capacitor-bridge"
   },
   {
    "from": "App",
    "to": "gym-api",
    "kind": "http",
-   "at": "frontend/ios/App/App/GymReminderPlugin.swift:255",
-   "note": "native background gym reminder and nudge check query GET /api/nudge-check",
+   "at": "frontend/ios/App/App/NudgeCheckPlugin.swift:110",
+   "note": "native background nudge check and gym reminder (GymReminderPlugin.swift:255) query GET /api/nudge-check",
    "via": "http-api"
   },
   {
    "from": "App",
    "to": "CueAudioCore",
    "kind": "dependency",
-   "at": "frontend/ios/App/CueAudioCore/Package.swift:3",
-   "note": "CueAudioLedger.swift compiled into App target",
+   "at": "frontend/ios/App/App.xcodeproj/project.pbxproj:412",
+   "note": "CueAudioLedger.swift compiled into the App target",
    "via": "swift-source-inclusion"
   },
   {
    "from": "App",
    "to": "GymReminderCore",
    "kind": "dependency",
-   "at": "frontend/ios/App/GymReminderCore/Package.swift:3",
-   "note": "GymReminderRules.swift compiled into App target",
+   "at": "frontend/ios/App/App.xcodeproj/project.pbxproj:411",
+   "note": "GymReminderRules.swift compiled into the App target",
    "via": "swift-source-inclusion"
   },
   {
    "from": "App",
    "to": "WatchCore",
    "kind": "dependency",
-   "at": "frontend/ios/App/WatchCore/Package.swift:4",
-   "note": "WatchCore compiled into Apple Watch and iPhone targets via ios/ci/add-watch-app.rb",
+   "at": "frontend/ios/App/App.xcodeproj/project.pbxproj:407",
+   "note": "ClipCodec, HealthReadCore and HealthWriteCore compiled into the App target; ios/ci/add-watch-app.rb:34 compiles the whole package into the Apple Watch app",
    "via": "swift-source-inclusion"
   },
   {
    "from": "frontend/garmin",
    "to": ":app",
-   "kind": "dependency",
-   "at": "frontend/android/app/src/ciq/java/ch/duartesantos/opengym/GarminLink.java:60",
-   "note": "Connect IQ snapshots and set logs bridged via Garmin Connect Mobile",
+   "kind": "message",
+   "at": "frontend/garmin/source/App.mc:271",
+   "note": "the watch transmits its workout events to the phone app through Garmin Connect Mobile",
    "via": "connect-iq-bridge"
   },
   {
    "from": "frontend/garmin",
    "to": "App",
-   "kind": "dependency",
-   "at": "frontend/ios/App/App/GarminLink.swift:21",
-   "note": "Connect IQ snapshots and set logs bridged via Garmin Connect Mobile",
+   "kind": "message",
+   "at": "frontend/garmin/source/App.mc:271",
+   "note": "the watch transmits its workout events to the phone app through Garmin Connect Mobile",
    "via": "connect-iq-bridge"
+  },
+  {
+   "from": ":app",
+   "to": "frontend/garmin",
+   "kind": "message",
+   "at": "frontend/android/app/src/ciq/java/ch/duartesantos/opengym/GarminLink.java:367",
+   "note": "the phone sends the workout snapshot to the watch app",
+   "via": "connect-iq-bridge"
+  },
+  {
+   "from": "App",
+   "to": "frontend/garmin",
+   "kind": "message",
+   "at": "frontend/ios/App/App/GarminLink.swift:251",
+   "note": "the phone sends the workout snapshot to the watch app",
+   "via": "connect-iq-bridge"
+  },
+  {
+   "from": ":",
+   "to": ":app",
+   "kind": "workspace-member",
+   "at": "frontend/android/settings.gradle:1"
+  },
+  {
+   "from": ":",
+   "to": ":wear",
+   "kind": "workspace-member",
+   "at": "frontend/android/settings.gradle:6",
+   "note": "included when the folder is there; the F-Droid build deletes it"
+  },
+  {
+   "from": "opengym-frontend",
+   "to": ".",
+   "kind": "codegen",
+   "at": "scripts/catalogue/build.mjs:125",
+   "note": "exercises-data.js and the instruction, name and description packs under frontend/src are written by scripts/catalogue/build.mjs from catalogue/; hevy-id-map.js by scripts/build-hevy-id-map.mjs",
+   "via": "generated-source"
+  },
+  {
+   "from": "gym-api",
+   "to": ".",
+   "kind": "codegen",
+   "at": "scripts/build-coach-assets.mjs:83",
+   "note": "library-data.js and prompts.js under api/coach/core are written by scripts/build-coach-assets.mjs",
+   "via": "generated-source"
+  },
+  {
+   "from": "opengym",
+   "to": "gym-api",
+   "kind": "embeds",
+   "at": "helm/templates/deployment.yaml:41",
+   "note": "deploys the published opengym-api image",
+   "via": "container-image"
+  },
+  {
+   "from": "contrib/nix",
+   "to": "gym-api",
+   "kind": "embeds",
+   "at": "contrib/nix/api.nix:14",
+   "note": "packages the API",
+   "via": "nix-package"
+  },
+  {
+   "from": "contrib/nix",
+   "to": "opengym-frontend",
+   "kind": "embeds",
+   "at": "contrib/nix/frontend.nix:15",
+   "note": "builds and packages the frontend with its exercise media",
+   "via": "nix-package"
+  },
+  {
+   "from": "contrib/nix",
+   "to": "opengym-mcp",
+   "kind": "embeds",
+   "at": "contrib/nix/mcp.nix:14",
+   "note": "packages the MCP server with frontend/src/lib beside it",
+   "via": "nix-package"
+  },
+  {
+   "from": "cloudflare",
+   "to": "opengym-frontend",
+   "kind": "embeds",
+   "at": "cloudflare/build.sh:21",
+   "note": "builds the browser-only demo (VITE_DEMO=1) into the static assets of the Worker",
+   "via": "static-assets"
+  },
+  {
+   "from": "cloudflare",
+   "to": ".",
+   "kind": "embeds",
+   "at": "cloudflare/build.sh:9",
+   "note": "copies website/ into the static assets and builds the community routines pages (line 26)",
+   "via": "static-assets"
+  },
+  {
+   "from": ".",
+   "to": "opengym-frontend",
+   "kind": "embeds",
+   "at": "web/Dockerfile:83",
+   "note": "the web image of web/ builds the frontend in its first stage and serves dist/",
+   "via": "docker-image"
+  },
+  {
+   "from": ".",
+   "to": "gym-api",
+   "kind": "http",
+   "at": "web/nginx.conf.template:63",
+   "note": "nginx of the web image proxies /api/ and the OAuth /.well-known documents to BACKEND:PORT",
+   "via": "nginx-proxy"
+  },
+  {
+   "from": ".",
+   "to": "opengym-mcp",
+   "kind": "http",
+   "at": "web/nginx.conf.template:94",
+   "note": "nginx of the web image proxies /mcp to MCP_BACKEND:MCP_PORT and answers 503 when that container is not running",
+   "via": "nginx-proxy"
+  },
+  {
+   "from": "opengym",
+   "to": "opengym-frontend",
+   "kind": "embeds",
+   "at": "helm/templates/deployment.yaml:64",
+   "note": "deploys the published opengym-web image, nginx with the built frontend, in the same pod",
+   "via": "container-image"
+  },
+  {
+   "from": "gym-api",
+   "to": "opengym-frontend",
+   "kind": "codegen",
+   "at": "api/scripts/build-nudge-copy.mjs:18",
+   "note": "nudge-copy.js, checkin-copy.js, wrapped-copy.js and trainers/push-copy.js are written by the api/scripts/build-*-copy.mjs scripts from the words and locales of the frontend",
+   "via": "generated-source"
+  },
+  {
+   "from": ":wear",
+   "to": "opengym-frontend",
+   "kind": "codegen",
+   "at": "frontend/android/wear/wear-strings.mjs:260",
+   "note": "the strings.xml files are written from frontend/src/locales",
+   "via": "generated-source"
+  },
+  {
+   "from": "App",
+   "to": "opengym-frontend",
+   "kind": "codegen",
+   "at": "frontend/ios/ci/watch-strings.mjs:330",
+   "note": "the Localizable.strings files of the Apple Watch app are written from frontend/src/locales",
+   "via": "generated-source"
+  },
+  {
+   "from": "frontend/garmin",
+   "to": ":wear",
+   "kind": "codegen",
+   "at": "frontend/garmin/garmin-strings.mjs:138",
+   "note": "the resource strings are written from the strings.xml files of the Wear OS app",
+   "via": "generated-source"
+  },
+  {
+   "from": "opengym-zepp",
+   "to": ":wear",
+   "kind": "codegen",
+   "at": "watch-zepp/zepp-strings.mjs:162",
+   "note": "lib/strings.js and the i18n files are written from the strings.xml files of the Wear OS app",
+   "via": "generated-source"
+  },
+  {
+   "from": ".",
+   "to": "gym-api",
+   "kind": "codegen",
+   "at": "scripts/build-api-docs.mjs:24",
+   "note": "website/api.html is written from api/openapi.yaml",
+   "via": "generated-source"
+  },
+  {
+   "from": ".",
+   "to": "opengym-frontend",
+   "kind": "dependency",
+   "at": "scripts/media/make-pack-manifests.mjs:31",
+   "note": "repository scripts import exercises-data.js and helpers of frontend/src/lib",
+   "via": "shared-source"
+  },
+  {
+   "from": ".",
+   "to": "gym-api",
+   "kind": "dependency",
+   "at": "scripts/routines/validate.mjs:10",
+   "note": "the routines scripts import starter-plans.js of api/coach/core",
+   "via": "shared-source"
+  },
+  {
+   "from": "opengym-frontend",
+   "to": ".",
+   "kind": "assets",
+   "at": "frontend/vite.config.js:25",
+   "note": "the development server serves catalogue/media; build:mobile (frontend/package.json:9) runs scripts/catalogue/stage-media.mjs",
+   "via": "static-assets"
+  },
+  {
+   "from": "contrib/nix",
+   "to": ".",
+   "kind": "assets",
+   "at": "contrib/nix/frontend.nix:44",
+   "note": "stages catalogue/media into the packaged frontend with scripts/catalogue/stage-media.mjs",
+   "via": "static-assets"
+  },
+  {
+   "from": "opengym-frontend",
+   "to": ".",
+   "kind": "http",
+   "at": "frontend/src/lib/routine-library.js:35",
+   "note": "reads the index.json of the community routines pages that scripts/routines/build.mjs writes for opengym.ch",
+   "via": "http-static"
+  },
+  {
+   "from": "cloudflare",
+   "to": ".",
+   "kind": "http",
+   "at": "cloudflare/worker.js:63",
+   "note": "probes the real opengym.ch, whose pages are website/, and passes requests on to it (line 21)",
+   "via": "http-static"
+  },
+  {
+   "from": ".",
+   "to": "gym-api",
+   "kind": "launches",
+   "at": "docker-compose.yml:7",
+   "note": "the api service of the Compose stack",
+   "via": "docker-compose"
+  },
+  {
+   "from": ".",
+   "to": "opengym-mcp",
+   "kind": "launches",
+   "at": "docker-compose.yml:80",
+   "note": "the mcp service of the Compose stack, only with the mcp profile",
+   "via": "docker-compose"
+  },
+  {
+   "from": "opengym",
+   "to": ".",
+   "kind": "embeds",
+   "at": "helm/templates/deployment.yaml:64",
+   "note": "the opengym-web image is built by web/Dockerfile of the root module",
+   "via": "container-image"
+  },
+  {
+   "from": "opengym-mcp",
+   "to": "gym-api",
+   "kind": "tests",
+   "at": "mcp/test/oauth.e2e.test.js:73",
+   "note": "the OAuth end-to-end test starts api/server.js as a child process",
+   "via": "test"
+  },
+  {
+   "from": "gym-api",
+   "to": "opengym-frontend",
+   "kind": "tests",
+   "at": "api/test/payload-parity.test.js:15",
+   "note": "parity tests import the frontend rules they mirror",
+   "via": "test"
+  },
+  {
+   "from": "opengym-frontend",
+   "to": "gym-api",
+   "kind": "tests",
+   "at": "frontend/src/lib/challenges.test.js:9",
+   "note": "parity tests import the API modules they mirror",
+   "via": "test"
+  },
+  {
+   "from": "opengym-frontend",
+   "to": "App",
+   "kind": "tests",
+   "at": "frontend/src/lib/watch-sync.protocol.test.js:265",
+   "note": "protocol tests read the Swift sources of the watch app",
+   "via": "test"
+  },
+  {
+   "from": "opengym-frontend",
+   "to": ":app",
+   "kind": "tests",
+   "at": "frontend/src/lib/rest-alert-early.test.js:8",
+   "note": "tests read the Java sources of the plugins",
+   "via": "test"
+  },
+  {
+   "from": "opengym-zepp",
+   "to": ":wear",
+   "kind": "tests",
+   "at": "watch-zepp/test/session.test.js:13",
+   "note": "replays the session fixtures of the Wear OS tests",
+   "via": "test"
   }
  ],
  "externals": [
@@ -768,7 +1133,8 @@
    ],
    "used_by": [
     "api/coach/core/adapters/anthropic.js",
-    "api/coach/adapters/claude.js"
+    "api/coach/adapters/claude.js",
+    "api/coach/core/adapters/http.js"
    ]
   },
   {
@@ -783,7 +1149,10 @@
    "used_by": [
     "api/coach/core/adapters/openai.js",
     "api/coach/adapters/codex.js",
-    "api/coach/adapters/chatgpt.js"
+    "api/coach/adapters/chatgpt.js",
+    "api/coach/core/adapters/http.js",
+    "api/coach/chatgpt-plan.js",
+    "api/coach/adapters/spawn.js"
    ]
   },
   {
@@ -794,7 +1163,8 @@
     "api/coach/core/providers.js:36"
    ],
    "used_by": [
-    "api/coach/core/adapters/gemini.js"
+    "api/coach/core/adapters/gemini.js",
+    "api/coach/core/adapters/http.js"
    ]
   },
   {
@@ -807,7 +1177,8 @@
    ],
    "used_by": [
     "api/coach/core/adapters/openrouter.js",
-    "api/coach/core/openrouter-oauth.js"
+    "api/coach/core/openrouter-oauth.js",
+    "api/coach/core/adapters/http.js"
    ]
   },
   {
@@ -818,7 +1189,8 @@
     "api/coach/core/providers.js:48"
    ],
    "used_by": [
-    "api/coach/core/adapters/minimax.js"
+    "api/coach/core/adapters/minimax.js",
+    "api/coach/core/adapters/http.js"
    ]
   },
   {
@@ -851,8 +1223,7 @@
    "name": "Web Push service",
    "type": "servizio o API",
    "declared_in": [
-    "api/package.json:15",
-    "api/server.js:13"
+    "api/server.js:372"
    ],
    "used_by": [
     "api/server.js:372",
@@ -867,7 +1238,8 @@
     "api/integrations/providers/strava.js:21"
    ],
    "used_by": [
-    "api/integrations/providers/strava.js"
+    "api/integrations/providers/strava.js",
+    "api/integrations/index.js"
    ]
   },
   {
@@ -888,7 +1260,8 @@
     "frontend/src/lib/import-hevy.js:17"
    ],
    "used_by": [
-    "frontend/src/lib/import-hevy.js"
+    "frontend/src/lib/import-hevy.js",
+    "scripts/build-hevy-id-map.mjs"
    ]
   },
   {
@@ -898,7 +1271,8 @@
     "frontend/src/lib/webdav.js:37"
    ],
    "used_by": [
-    "frontend/src/lib/webdav-run.js"
+    "frontend/src/lib/webdav-run.js",
+    "frontend/src/lib/webdav.js"
    ]
   },
   {
@@ -977,7 +1351,7 @@
    "type": "servizio o API",
    "declared_in": [
     "frontend/android/app/build.gradle:129",
-    "frontend/ios/ci/add-garmin.rb:1"
+    "frontend/ios/ci/add-garmin.rb:14"
    ],
    "used_by": [
     "frontend/android/app/src/ciq/java/ch/duartesantos/opengym/GarminLink.java",
@@ -989,11 +1363,13 @@
    "type": "servizio o API",
    "declared_in": [
     "frontend/vite.config.js:42",
-    "website/about.html:33"
+    "website/about.html:33",
+    "website/index.html:47"
    ],
    "used_by": [
     "frontend/vite.config.js",
-    "website/about.html"
+    "website/about.html",
+    "website/index.html"
    ]
   },
   {
@@ -1016,8 +1392,7 @@
    "declared_in": [
     "frontend/src/lib/update.js:17",
     "website/site.js:6",
-    "scripts/routines/service/server.mjs:206",
-    "docker-compose.yml:7"
+    "scripts/routines/service/server.mjs:206"
    ],
    "used_by": [
     "frontend/src/lib/update.js",
@@ -1091,10 +1466,13 @@
    "registry": "gitlab",
    "type": "servizio o API",
    "declared_in": [
-    ".github/workflows/mirror.yml:14"
+    ".github/workflows/mirror.yml:60",
+    ".gitlab-ci.yml:320",
+    ".gitlab-ci.yml:839"
    ],
    "used_by": [
-    ".github/workflows/mirror.yml"
+    ".github/workflows/mirror.yml",
+    ".gitlab-ci.yml"
    ]
   },
   {
@@ -1115,12 +1493,171 @@
    "declared_in": [
     "api/Dockerfile:14",
     "web/Dockerfile:29",
-    "mcp/Dockerfile:10"
+    "mcp/Dockerfile:10",
+    "scripts/routines/service/Dockerfile:4",
+    ".gitlab-ci.yml:52"
    ],
    "used_by": [
     "api/Dockerfile",
     "web/Dockerfile",
-    "mcp/Dockerfile"
+    "mcp/Dockerfile",
+    "scripts/routines/service/Dockerfile",
+    ".gitlab-ci.yml"
+   ]
+  },
+  {
+   "name": "GitHub Container Registry",
+   "type": "altro",
+   "url": "https://ghcr.io",
+   "declared_in": [
+    ".github/workflows/docker-publish.yml:90",
+    "docker-compose.yml:7",
+    "helm/values.yaml:97",
+    "kubernetes/deployment.yaml:25"
+   ],
+   "used_by": [
+    ".github/workflows/docker-publish.yml",
+    "docker-compose.yml",
+    "helm/templates/deployment.yaml",
+    "kubernetes/deployment.yaml"
+   ]
+  },
+  {
+   "name": "Dependabot",
+   "registry": "dependabot",
+   "type": "servizio o API",
+   "declared_in": [
+    ".github/dependabot.yml:16"
+   ],
+   "used_by": [
+    ".github/dependabot.yml"
+   ]
+  },
+  {
+   "name": "Renovate",
+   "registry": "renovate",
+   "type": "servizio o API",
+   "declared_in": [
+    ".gitlab-ci.yml:916"
+   ],
+   "used_by": [
+    ".gitlab-ci.yml"
+   ]
+  },
+  {
+   "name": "CodeRabbit",
+   "type": "servizio o API",
+   "declared_in": [
+    ".coderabbit.yaml:21"
+   ],
+   "used_by": [
+    ".coderabbit.yaml"
+   ]
+  },
+  {
+   "name": "Kubernetes",
+   "registry": "kubernetes",
+   "type": "servizio o API",
+   "declared_in": [
+    "kubernetes/deployment.yaml:1",
+    "helm/templates/deployment.yaml:1"
+   ],
+   "used_by": [
+    "kubernetes/deployment.yaml",
+    "helm/templates/deployment.yaml"
+   ]
+  },
+  {
+   "name": "opengym.ch routine library",
+   "type": "servizio o API",
+   "url": "https://opengym.ch/routines/index.json",
+   "declared_in": [
+    "api/coach/core/routine-library.js:14"
+   ],
+   "used_by": [
+    "frontend/src/lib/routine-library.js"
+   ]
+  },
+  {
+   "name": "OAuth client metadata document",
+   "type": "servizio o API",
+   "declared_in": [
+    "api/oauth.js:197"
+   ],
+   "used_by": [
+    "api/oauth.js"
+   ]
+  },
+  {
+   "name": "Google Play",
+   "type": "servizio o API",
+   "declared_in": [
+    "frontend/android/app/build.gradle:119"
+   ],
+   "used_by": [
+    "frontend/android/app/src/play/java/ch/duartesantos/opengym/AnimationPacksPlugin.java"
+   ]
+  },
+  {
+   "name": "App Store",
+   "type": "servizio o API",
+   "registry": "app-store",
+   "declared_in": [
+    "frontend/ios/App/AnimationPacksDownloader/AnimationPacksDownloader.swift:1"
+   ],
+   "used_by": [
+    "frontend/ios/App/App/AnimationPacksPlugin.swift",
+    "frontend/ios/App/AnimationPacksDownloader/AnimationPacksDownloader.swift"
+   ]
+  },
+  {
+   "name": "Apple Maps",
+   "type": "servizio o API",
+   "registry": "apple.maps",
+   "declared_in": [
+    "frontend/ios/App/App/GymMapPickerPlugin.swift:60"
+   ],
+   "used_by": [
+    "frontend/ios/App/App/GymMapPickerPlugin.swift"
+   ]
+  },
+  {
+   "name": "npm registry",
+   "registry": "npm",
+   "type": "servizio o API",
+   "declared_in": [
+    "api/Dockerfile:52",
+    "web/Dockerfile:20",
+    "mcp/Dockerfile:29",
+    "scripts/ci/deps-audit.mjs:15"
+   ],
+   "used_by": [
+    "api/Dockerfile",
+    "web/Dockerfile",
+    "mcp/Dockerfile",
+    "scripts/ci/deps-audit.mjs"
+   ]
+  },
+  {
+   "name": "Trivy",
+   "registry": "trivy",
+   "type": "altro",
+   "declared_in": [
+    ".gitlab-ci.yml:52"
+   ],
+   "used_by": [
+    ".gitlab-ci.yml:770"
+   ]
+  },
+  {
+   "name": "Cloudflare Access",
+   "type": "autenticazione",
+   "declared_in": [
+    "frontend/src/lib/cf-access.js:31"
+   ],
+   "used_by": [
+    "frontend/src/lib/cf-access.js",
+    "frontend/src/lib/api.js"
    ]
   }
  ],
@@ -2202,6 +2739,12 @@
     "literal": "'submit'",
     "at": "scripts/routines/service/server.mjs:516",
     "handler": "scripts/routines/service/server.mjs::createApp"
+   },
+   {
+    "module": "opengym-mcp",
+    "method": "GET",
+    "path": "/health",
+    "at": "mcp/src/http.js:111"
    }
   ],
   "page": [
@@ -2386,62 +2929,62 @@
     "at": "frontend/src/App.jsx:436"
    },
    {
-    "module": null,
+    "module": ".",
     "template": "website/index.html",
     "at": "website/index.html:1"
    },
    {
-    "module": null,
+    "module": ".",
     "template": "website/docs.html",
     "at": "website/docs.html:1"
    },
    {
-    "module": null,
+    "module": ".",
     "template": "website/about.html",
     "at": "website/about.html:1"
    },
    {
-    "module": null,
+    "module": ".",
     "template": "website/api.html",
     "at": "website/api.html:1"
    },
    {
-    "module": null,
+    "module": ".",
     "template": "website/brand.html",
     "at": "website/brand.html:1"
    },
    {
-    "module": null,
+    "module": ".",
     "template": "website/privacy.html",
     "at": "website/privacy.html:1"
    },
    {
-    "module": null,
+    "module": ".",
     "template": "website/r/index.html",
     "at": "website/r/index.html:1"
    },
    {
-    "module": null,
+    "module": ".",
     "template": "website/nfc/index.html",
     "at": "website/nfc/index.html:1"
    },
    {
-    "module": null,
+    "module": ".",
     "template": "website/openrouter/index.html",
     "at": "website/openrouter/index.html:1"
    },
    {
-    "module": null,
+    "module": ".",
     "template": "website/go/android/index.html",
     "at": "website/go/android/index.html:1"
    },
    {
-    "module": null,
+    "module": ".",
     "template": "website/go/ios/index.html",
     "at": "website/go/ios/index.html:1"
    },
    {
-    "module": null,
+    "module": ".",
     "template": "website/go/survey/index.html",
     "at": "website/go/survey/index.html:1"
    }
@@ -2576,7 +3119,7 @@
     "module": "cloudflare",
     "symbol": "cloudflare/worker.js",
     "at": "cloudflare/worker.js:14",
-    "how": "Cloudflare Worker fetch and scheduled exports"
+    "how": "Cloudflare Worker: fetch handler (line 15) and scheduled handler (line 44)"
    },
    {
     "module": ":app",
@@ -2619,6 +3162,36 @@
     "symbol": "watch-zepp/app-side/index.js",
     "at": "watch-zepp/app-side/index.js:19",
     "how": "Zepp OS phone Side Service"
+   },
+   {
+    "module": "App",
+    "symbol": "frontend/ios/App/OpenGymWidgets/OpenGymWidgets.swift::OpenGymWidgets",
+    "at": "frontend/ios/App/OpenGymWidgets/OpenGymWidgets.swift:15",
+    "how": "WidgetKit extension of the iPhone app, added by ios/ci/add-widgets.rb"
+   },
+   {
+    "module": "App",
+    "symbol": "frontend/ios/App/WatchWidgets/OpenGymWidgets.swift::OpenGymWidgets",
+    "at": "frontend/ios/App/WatchWidgets/OpenGymWidgets.swift:202",
+    "how": "WidgetKit extension of the Apple Watch app, added by ios/ci/add-watch-app.rb"
+   },
+   {
+    "module": "App",
+    "symbol": "frontend/ios/App/AnimationPacksDownloader/AnimationPacksDownloader.swift::AnimationPacksDownloader",
+    "at": "frontend/ios/App/AnimationPacksDownloader/AnimationPacksDownloader.swift:12",
+    "how": "Background Assets downloader extension, added by ios/ci/add-asset-downloader.rb"
+   },
+   {
+    "module": "opengym-zepp",
+    "symbol": "watch-zepp/app-widget/index.js",
+    "at": "watch-zepp/app-widget/index.js:17",
+    "how": "Zepp OS shortcut card"
+   },
+   {
+    "module": "opengym-zepp",
+    "symbol": "watch-zepp/setting/index.js",
+    "at": "watch-zepp/setting/index.js:14",
+    "how": "Settings page in the Zepp phone app"
    }
   ],
   "scheduled": [
@@ -2633,6 +3206,12 @@
     "what": "WebAuthn challenge, pairing code, watch code, and rate-limit sweeps",
     "at": "api/server.js:937",
     "every": "60 seconds"
+   },
+   {
+    "module": "gym-api",
+    "what": "live workout presence sweep",
+    "at": "api/server.js:1063",
+    "every": "30 seconds"
    },
    {
     "module": "gym-api",
@@ -2656,19 +3235,21 @@
     "module": "gym-api",
     "what": "trainer offer expiration sweep",
     "at": "api/server.js:2400",
-    "every": "periodic when TRAINERS=on"
+    "every": "1 hour, when TRAINERS=on"
    },
    {
     "module": "gym-api",
     "what": "AI Coach scheduled weekly review cadence",
     "symbol": "api/coach/cadence.js::startCadence",
-    "at": "api/coach/cadence.js:24"
+    "at": "api/coach/cadence.js:24",
+    "every": "60 seconds"
    },
    {
     "module": "gym-api",
     "what": "local AI Coach prompt cache warmup",
     "symbol": "api/coach/warmup.js::startWarmup",
-    "at": "api/coach/warmup.js:69"
+    "at": "api/coach/warmup.js:69",
+    "every": "30 minutes, and 5 seconds after the start"
    },
    {
     "module": "gym-api",
@@ -2679,7 +3260,7 @@
    },
    {
     "module": ".",
-    "what": "Telegram getUpdates long-poll and known routines reload",
+    "what": "Telegram getUpdates long poll for the moderation buttons",
     "symbol": "scripts/routines/service/server.mjs::createApp",
     "at": "scripts/routines/service/server.mjs:537"
    },
@@ -2694,7 +3275,31 @@
     "module": "opengym-frontend",
     "what": "daily WebDAV backup check",
     "symbol": "frontend/src/lib/use-daily-webdav.js::useDailyWebdav",
-    "at": "frontend/src/App.jsx:172"
+    "at": "frontend/src/App.jsx:172",
+    "every": "1 hour, 15 seconds after the start and when the app comes back on screen"
+   },
+   {
+    "module": "opengym-frontend",
+    "what": "automatic AI Coach review on a phone with its own provider key, or question to the paired server",
+    "symbol": "frontend/src/lib/coach-schedule.js::initCoachSchedule",
+    "at": "frontend/src/lib/coach-schedule.js:56",
+    "every": "1 minute while the app is open"
+   },
+   {
+    "module": ":app",
+    "what": "Background nudge check before the reminders of the day (JobScheduler)",
+    "at": "frontend/android/app/src/main/java/ch/duartesantos/opengym/NudgeCheck.java:142"
+   },
+   {
+    "module": "App",
+    "what": "Background nudge check before the reminders of the day (BGTaskScheduler)",
+    "at": "frontend/ios/App/App/NudgeCheckPlugin.swift:65"
+   },
+   {
+    "module": ".",
+    "what": "reload of the published routines",
+    "at": "scripts/routines/service/server.mjs:539",
+    "every": "60 seconds"
    }
   ],
   "event": [
@@ -2711,8 +3316,79 @@
    },
    {
     "module": ":app",
-    "what": "Android geofence, boot, rest alert, widget action, and workout card BroadcastReceivers",
-    "at": "frontend/android/app/src/main/java/ch/duartesantos/opengym/GymReminderReceiver.java:1"
+    "what": "Alarm receiver of the gym reminder and its geofence",
+    "at": "frontend/android/app/src/main/AndroidManifest.xml:280",
+    "symbol": "frontend/android/app/src/main/java/ch/duartesantos/opengym/GymReminderReceiver.java::GymReminderReceiver"
+   },
+   {
+    "module": ":app",
+    "what": "Deep links https://opengym.ch/nfc, /r and /routines and the opengym: scheme open the app",
+    "at": "frontend/android/app/src/main/AndroidManifest.xml:32"
+   },
+   {
+    "module": ":app",
+    "what": "Rest timer alarm (RestAlertReceiver)",
+    "at": "frontend/android/app/src/main/AndroidManifest.xml:243"
+   },
+   {
+    "module": ":app",
+    "what": "Workout events of the Wear OS watch on the Data Layer (WatchListenerService)",
+    "at": "frontend/android/app/src/main/AndroidManifest.xml:253"
+   },
+   {
+    "module": ":app",
+    "what": "Device restart and app update set the gym reminders again (GymReminderBootReceiver)",
+    "at": "frontend/android/app/src/main/AndroidManifest.xml:293"
+   },
+   {
+    "module": ":app",
+    "what": "Buttons of the workout card notification (WorkoutCardReceiver)",
+    "at": "frontend/android/app/src/main/AndroidManifest.xml:304"
+   },
+   {
+    "module": ":app",
+    "what": "Buttons and refresh of the home screen widgets (WidgetActionReceiver, OpenGymWidgetProvider)",
+    "at": "frontend/android/app/src/main/AndroidManifest.xml:310"
+   },
+   {
+    "module": ":wear",
+    "what": "Snapshots and messages of the phone on the Data Layer (WearListener)",
+    "at": "frontend/android/wear/src/main/java/ch/duartesantos/opengym/wear/WearListener.kt:19"
+   },
+   {
+    "module": ":wear",
+    "what": "Tile request (OpenGymTileService)",
+    "at": "frontend/android/wear/src/main/java/ch/duartesantos/opengym/wear/OpenGymTileService.kt:27"
+   },
+   {
+    "module": ":wear",
+    "what": "Complication request (ProgressComplicationService)",
+    "at": "frontend/android/wear/src/main/java/ch/duartesantos/opengym/wear/ProgressComplicationService.kt:22"
+   },
+   {
+    "module": ":wear",
+    "what": "Keep going button of the still training notification (IdleNoticeReceiver)",
+    "at": "frontend/android/wear/src/main/AndroidManifest.xml:59"
+   },
+   {
+    "module": "App",
+    "what": "Messages and queued events of the Apple Watch over WatchConnectivity",
+    "at": "frontend/ios/App/App/WatchBridgePlugin.swift:369"
+   },
+   {
+    "module": "App",
+    "what": "Custom scheme and universal links open the app",
+    "at": "frontend/ios/App/App/AppDelegate.swift:74"
+   },
+   {
+    "module": "App",
+    "what": "Workout events of the Garmin watch",
+    "at": "frontend/ios/App/App/GarminLink.swift:285"
+   },
+   {
+    "module": "frontend/garmin",
+    "what": "Snapshot of the phone (registerForPhoneAppMessages)",
+    "at": "frontend/garmin/source/App.mc:116"
    }
   ],
   "test": [
@@ -4177,54 +4853,59 @@
   },
   {
    "caller": "website/routines/list.js:302",
-   "module": "website",
+   "module": ".",
    "method": "GET",
    "path": "/routines/api/stats",
    "handler": "scripts/routines/service/server.mjs:512"
   },
   {
    "caller": "website/routines/routine.js:19",
-   "module": "website",
+   "module": ".",
    "method": "POST",
    "path": "/routines/api/copy",
    "handler": "scripts/routines/service/server.mjs:514"
   },
   {
    "caller": "website/routines/submit.js:155",
-   "module": "website",
+   "module": ".",
    "method": "POST",
    "path": "/routines/api/preview",
    "handler": "scripts/routines/service/server.mjs:515"
   },
   {
    "caller": "website/routines/submit.js:282",
-   "module": "website",
+   "module": ".",
    "method": "POST",
    "path": "/routines/api/submit",
    "handler": "scripts/routines/service/server.mjs:516"
+  },
+  {
+   "caller": "frontend/public/sw.js:242",
+   "module": "opengym-frontend",
+   "method": "POST",
+   "path": "/api/push/subscribe",
+   "handler": "api/server.js:3230"
   }
  ],
  "external_calls": [
   {
-   "caller": "api/coach/core/providers.js:16",
+   "caller": "api/coach/core/adapters/http.js:389",
    "to": "Anthropic",
    "method": "POST",
    "path": "/v1/messages",
-   "what": "AI Coach prompt completion via Anthropic API",
+   "what": "AI Coach prompt completion through the Anthropic Messages API",
    "used_by": [
-    "api/coach/core/adapters/anthropic.js",
-    "api/coach/adapters/claude.js"
+    "api/coach/core/adapters/anthropic.js"
    ]
   },
   {
-   "caller": "api/coach/core/adapters/openai.js:17",
+   "caller": "api/coach/core/adapters/http.js:389",
    "to": "Openai",
    "method": "POST",
    "path": "/v1/chat/completions",
-   "what": "AI Coach prompt completion via OpenAI API or Codex CLI",
+   "what": "AI Coach prompt completion through the OpenAI API",
    "used_by": [
-    "api/coach/core/adapters/openai.js",
-    "api/coach/adapters/codex.js"
+    "api/coach/core/adapters/openai.js"
    ]
   },
   {
@@ -4238,27 +4919,27 @@
    ]
   },
   {
-   "caller": "api/coach/chatgpt-plan.js:24",
+   "caller": "api/coach/chatgpt-plan.js:86",
    "to": "Openai",
    "method": "POST",
    "path": "/api/accounts/oauth/token",
-   "what": "ChatGPT Plan OAuth token exchange and JWKS discovery",
+   "what": "ChatGPT plan sign-in: OAuth code and refresh token exchange (the key set is read at api/coach/routes.js:431)",
    "used_by": [
     "api/coach/routes.js:420"
    ]
   },
   {
-   "caller": "api/coach/core/providers.js:36",
+   "caller": "api/coach/core/adapters/http.js:389",
    "to": "Gemini AI",
    "method": "POST",
-   "path": "/v1beta/models",
+   "path": "/v1beta/models/{model}:generateContent",
    "what": "AI Coach prompt completion via Gemini API",
    "used_by": [
     "api/coach/core/adapters/gemini.js"
    ]
   },
   {
-   "caller": "api/coach/core/providers.js:59",
+   "caller": "api/coach/core/adapters/http.js:389",
    "to": "OpenRouter",
    "method": "POST",
    "path": "/api/v1/chat/completions",
@@ -4278,7 +4959,7 @@
    ]
   },
   {
-   "caller": "api/coach/core/providers.js:48",
+   "caller": "api/coach/core/adapters/http.js:389",
    "to": "MiniMax",
    "method": "POST",
    "path": "/v1/chat/completions",
@@ -4316,20 +4997,23 @@
    "what": "VAPID-signed encrypted push notification delivery to browser endpoints"
   },
   {
-   "caller": "api/integrations/providers/strava.js:23",
+   "caller": "api/integrations/providers/strava.js:224",
    "to": "Strava",
    "method": "POST",
    "path": "/api/v3/activities",
-   "what": "OAuth token exchange and completed workout upload to Strava",
+   "what": "Completed workout upload to Strava (the OAuth token exchange is at lines 145 and 182)",
    "used_by": [
     "api/integrations/index.js"
    ]
   },
   {
-   "caller": "api/integrations/providers/webhook.js:143",
+   "caller": "api/integrations/providers/webhook.js:95",
    "to": "Outbound webhook receiver",
    "method": "POST",
-   "what": "HMAC-SHA256 signed workout, PR, and weigh-in webhook event delivery"
+   "what": "HMAC-SHA256 signed workout, PR, and weigh-in webhook event delivery",
+   "used_by": [
+    "api/integrations/index.js"
+   ]
   },
   {
    "caller": "api/sources/nutrition.js:63",
@@ -4353,27 +5037,27 @@
    "what": "One-off Hevy workout and routine import with user API key"
   },
   {
-   "caller": "frontend/src/lib/webdav-run.js:58",
+   "caller": "frontend/src/lib/webdav.js:170",
    "to": "WebDAV server",
    "method": "PUT",
-   "what": "Daily JSON backup upload and index management"
-  },
-  {
-   "caller": "frontend/src/lib/gym-places.js:25",
-   "to": "OpenStreetMap",
-   "method": "GET",
-   "path": "/search",
-   "what": "Nominatim gym geocoding and Leaflet tile fetches",
+   "what": "Daily JSON backup upload and index management",
    "used_by": [
-    "frontend/src/components/GymMap.jsx:42"
+    "frontend/src/lib/webdav-run.js"
    ]
   },
   {
-   "caller": "frontend/src/lib/gym-places.js:26",
+   "caller": "frontend/src/lib/gym-places.js:109",
+   "to": "OpenStreetMap",
+   "method": "GET",
+   "path": "/search",
+   "what": "Nominatim gym search"
+  },
+  {
+   "caller": "frontend/src/lib/gym-places.js:184",
    "to": "Photon geocoder",
    "method": "GET",
    "path": "/api",
-   "what": "Fallback gym place autocomplete"
+   "what": "Gym place autocomplete as the person types (the reverse lookup is at line 223)"
   },
   {
    "caller": "frontend/src/components/YouTubeVideo.jsx:24",
@@ -4390,14 +5074,14 @@
    "what": "Sideload Android APK version check"
   },
   {
-   "caller": "website/site.js:6",
+   "caller": "website/site.js:298",
    "to": "GitHub",
    "method": "GET",
    "path": "/repos/DuarteSantos8/openGym",
-   "what": "Website repository stars and release timeline fetch"
+   "what": "Website repository stars (the releases are read at line 356)"
   },
   {
-   "caller": "website/site.js:12",
+   "caller": "website/site.js:327",
    "to": "Discord",
    "method": "GET",
    "path": "/api/v10/invites/e62jY6fwVb",
@@ -4432,12 +5116,12 @@
    "what": "Add or delete opengym.ch/* fallback route on homelab outage or recovery"
   },
   {
-   "caller": "frontend/android/app/src/main/java/ch/duartesantos/opengym/HealthConnectPlugin.java:139",
+   "caller": "frontend/android/app/src/main/java/ch/duartesantos/opengym/HealthConnectPlugin.java:576",
    "to": "Health Connect",
    "what": "Native Android workout write and weight/heart-rate read"
   },
   {
-   "caller": "frontend/ios/App/App/AppleHealthPlugin.swift:46",
+   "caller": "frontend/ios/App/App/AppleHealthPlugin.swift:173",
    "to": "Apple Health",
    "what": "Native iOS HealthKit workout write and weight/heart-rate read"
   },
@@ -4450,6 +5134,72 @@
    "caller": "frontend/ios/App/App/GarminLink.swift:251",
    "to": "Garmin Connect Mobile",
    "what": "Connect IQ Mobile SDK snapshot push and set event receive on iOS"
+  },
+  {
+   "caller": "api/coach/adapters/claude.js:116",
+   "to": "Anthropic",
+   "what": "AI Coach job through the Claude Agent SDK when the instance uses a Claude account"
+  },
+  {
+   "caller": "api/coach/adapters/spawn.js:87",
+   "to": "Openai",
+   "what": "AI Coach job through the Codex CLI child process, present only in the coach image target",
+   "used_by": [
+    "api/coach/adapters/codex.js"
+   ]
+  },
+  {
+   "caller": "frontend/src/components/GymMap.jsx:42",
+   "to": "OpenStreetMap",
+   "method": "GET",
+   "path": "/{z}/{x}/{y}.png",
+   "what": "Map tiles of the gym map"
+  },
+  {
+   "caller": "frontend/src/lib/routine-library.js:35",
+   "to": "opengym.ch routine library",
+   "method": "GET",
+   "path": "/routines/index.json",
+   "what": "Community routine index, cached for a day; an instance can set another address or switch it off"
+  },
+  {
+   "caller": "api/oauth.js:197",
+   "to": "OAuth client metadata document",
+   "method": "GET",
+   "what": "Metadata document of an MCP client whose client_id is an https address"
+  },
+  {
+   "caller": "frontend/android/app/src/play/java/ch/duartesantos/opengym/AnimationPacksPlugin.java:244",
+   "to": "Google Play",
+   "what": "Download of the sharper exercise animation packs in the Play build"
+  },
+  {
+   "caller": "frontend/ios/App/App/AnimationPacksPlugin.swift:216",
+   "to": "App Store",
+   "what": "Download of the sharper exercise animation packs in the App Store build"
+  },
+  {
+   "caller": "frontend/ios/App/App/GymMapPickerPlugin.swift:60",
+   "to": "Apple Maps",
+   "what": "Gym place search and autocomplete in the iPhone app"
+  },
+  {
+   "caller": "scripts/build-hevy-id-map.mjs:262",
+   "to": "Hevy",
+   "method": "GET",
+   "what": "Exercise templates read by the maintainer script that generates frontend/src/lib/hevy-id-map.js"
+  },
+  {
+   "caller": "website/index.html:47",
+   "to": "Umami",
+   "method": "GET",
+   "path": "/script.js",
+   "what": "Website page-view analytics script on the home page"
+  },
+  {
+   "caller": "scripts/ci/deps-audit.mjs:15",
+   "to": "npm registry",
+   "what": "npm audit asks for the known advisories of the locked dependencies"
   }
  ],
  "stores": {
@@ -4461,11 +5211,13 @@
     "api/server.js:235"
    ],
    "writes": [
-    "api/server.js::saveDb"
+    "api/server.js:234",
+    "api/server.js:235"
    ],
    "reads": [
-    "api/server.js::loadDb",
-    "mcp/src/state.js"
+    "api/server.js:176",
+    "api/server.js:184",
+    "mcp/src/state.js:47"
    ]
   },
   "data/state-uid.json": {
@@ -4475,14 +5227,15 @@
     "api/server.js:244"
    ],
    "writes": [
-    "api/server.js:3177",
-    "api/server.js:2804"
+    "api/server.js:520",
+    "api/server.js:566",
+    "api/server.js:1591"
    ],
    "reads": [
-    "api/server.js::readState",
-    "api/server.js::readStateStrict",
-    "api/coach/jobs.js::readState",
-    "mcp/src/state.js"
+    "api/server.js:261",
+    "api/server.js:269",
+    "api/coach/jobs.js:114",
+    "mcp/src/state.js:111"
    ]
   },
   "data/watch-uid.json": {
@@ -4492,21 +5245,19 @@
     "api/server.js:247"
    ],
    "writes": [
-    "api/server.js:2919",
-    "api/server.js:2951"
+    "api/server.js:959",
+    "api/server.js:1592",
+    "api/server.js:2914"
    ],
    "reads": [
-    "api/server.js:2929",
-    "api/server.js:2945",
-    "api/server.js:2951"
+    "api/server.js:958"
    ]
   },
   "data/uploads": {
    "node_type": "entità",
    "kind": "per-user content-addressed media blobs and .gc.json",
    "declared_in": [
-    "api/media.js:6",
-    "api/media.js:446"
+    "api/server.js:2178"
    ],
    "writes": [
     "api/media.js:723",
@@ -4514,7 +5265,8 @@
     "api/media.js:840"
    ],
    "reads": [
-    "api/media.js:760"
+    "api/media.js:760",
+    "api/media.js:519"
    ]
   },
   "data/coach.json": {
@@ -4524,13 +5276,10 @@
     "api/coach/config.js:34"
    ],
    "writes": [
-    "api/coach/routes.js:271",
-    "api/coach/routes.js:381",
-    "api/coach/routes.js:444"
+    "api/coach/config.js:187"
    ],
    "reads": [
-    "api/coach/config.js",
-    "api/coach/routes.js:198"
+    "api/coach/config.js:157"
    ]
   },
   "data/coach": {
@@ -4540,13 +5289,13 @@
     "api/coach/jobs.js:52"
    ],
    "writes": [
-    "api/coach/jobs.js::enqueue",
-    "api/coach/jobs.js::resolvePending",
-    "api/coach/jobs.js::removeUser"
+    "api/coach/jobs.js:62",
+    "api/coach/jobs.js:79",
+    "api/coach/jobs.js:92"
    ],
    "reads": [
-    "api/coach/jobs.js::readUser",
-    "api/coach/jobs.js::status"
+    "api/coach/jobs.js:56",
+    "api/coach/jobs.js:563"
    ]
   },
   "data/integrations": {
@@ -4554,32 +5303,35 @@
    "kind": "sealed per-user webhook and Strava connections plus durable retrying outbox",
    "declared_in": [
     "api/integrations/index.js:58",
-    "api/integrations/store.js:78"
+    "api/integrations/store.js:78",
+    "api/integrations/index.js:65"
    ],
    "writes": [
-    "api/integrations/outbox.js:91",
-    "api/integrations/routes.js:31"
+    "api/integrations/store.js:96",
+    "api/integrations/outbox.js:91"
    ],
    "reads": [
-    "api/integrations/outbox.js:164",
-    "api/integrations/routes.js:27"
+    "api/integrations/store.js:85",
+    "api/integrations/outbox.js:69"
    ]
   },
   "data/shared": {
    "node_type": "entità",
    "kind": "community library items.json, blocklist.json, and shared media blobs",
    "declared_in": [
+    "api/server.js:2318",
     "api/library/store.js:37",
     "api/library/store.js:38",
     "api/library/store.js:39"
    ],
    "writes": [
-    "api/library/routes.js:162",
-    "api/library/moderation.js:86"
+    "api/library/store.js:61",
+    "api/library/store.js:64",
+    "api/library/store.js:120"
    ],
    "reads": [
-    "api/library/routes.js:127",
-    "api/library/moderation.js:64"
+    "api/library/store.js:44",
+    "api/library/store.js:31"
    ]
   },
   "data/org.json": {
@@ -4589,12 +5341,12 @@
     "api/server.js:218"
    ],
    "writes": [
-    "api/trainers/routes.js:148",
-    "api/trainers/routes.js:293"
+    "api/trainers/org-store.js:75",
+    "api/trainers/org-store.js:76"
    ],
    "reads": [
-    "api/trainers/routes.js:111",
-    "api/trainers/dashboard-routes.js:122"
+    "api/trainers/org-store.js:64",
+    "api/trainers/org-store.js:69"
    ]
   },
   "data/share": {
@@ -4605,11 +5357,11 @@
     "api/share-log.js:17"
    ],
    "writes": [
-    "api/share-log.js"
+    "api/share-log.js:40",
+    "api/share-log.js:111"
    ],
    "reads": [
-    "api/trainers/routes.js:210",
-    "api/trainers/routes.js:218"
+    "api/share-log.js:23"
    ]
   },
   "data/secret": {
@@ -4642,14 +5394,15 @@
    "node_type": "entità",
    "kind": "JSON-lines security and admin activity log",
    "declared_in": [
-    "api/server.js:1077"
+    "api/server.js:1082"
    ],
    "writes": [
-    "api/server.js:92",
-    "api/server.js:1158"
+    "api/server.js:1151",
+    "api/server.js:1132",
+    "api/server.js:3596"
    ],
    "reads": [
-    "api/server.js:3570"
+    "api/server.js:1111"
    ]
   },
   "coach-auth": {
@@ -4660,7 +5413,7 @@
     "docker-compose.yml:33"
    ],
    "writes": [
-    "api/coach/adapters/codex.js"
+    "api/coach/config.js:362"
    ],
    "reads": [
     "api/coach/config.js:45"
@@ -4668,13 +5421,12 @@
   },
   "localStorage/gym_state_v1": {
    "node_type": "entità",
-   "kind": "browser localStorage profile state plus mobile Capacitor filesystem mirror",
+   "kind": "browser localStorage copy of the profile state",
    "declared_in": [
     "frontend/src/store/useStore.js:37"
    ],
    "writes": [
-    "frontend/src/store/useStore.js:734",
-    "frontend/src/store/useStore.js:633"
+    "frontend/src/store/useStore.js:734"
    ],
    "reads": [
     "frontend/src/store/useStore.js:371",
@@ -4693,43 +5445,303 @@
     "frontend/public/sw.js:194"
    ],
    "reads": [
-    "frontend/public/sw.js:179",
-    "frontend/public/sw.js:293"
+    "frontend/public/sw.js:179"
    ]
   },
   "routines-data/pending": {
    "node_type": "filesystem",
-   "kind": "community routines service pending and approved submissions plus counts.json",
+   "kind": "community routines waiting for moderation, one JSON file and an optional cover each",
    "declared_in": [
-    "scripts/routines/service/server.mjs:286",
-    "scripts/routines/service/server.mjs:299"
+    "scripts/routines/service/server.mjs:286"
    ],
    "writes": [
     "scripts/routines/service/server.mjs:392",
-    "scripts/routines/service/server.mjs:303"
+    "scripts/routines/service/server.mjs:393"
    ],
    "reads": [
     "scripts/routines/service/server.mjs:412",
-    "scripts/routines/service/server.mjs:301"
+    "scripts/routines/service/server.mjs:313"
    ]
   },
   "routines-data/approved": {
    "node_type": "filesystem",
-   "kind": "community routines service pending and approved submissions plus counts.json",
+   "kind": "approved community routines, kept on the server when no GitHub token is configured or the commit fails",
    "declared_in": [
     "scripts/routines/service/server.mjs:286"
    ],
-   "writes": [],
-   "reads": []
+   "writes": [
+    "scripts/routines/service/server.mjs:430",
+    "scripts/routines/service/server.mjs:431"
+   ],
+   "reads": [
+    "scripts/routines/service/server.mjs:316"
+   ]
   },
   "routines-data/counts.json": {
    "node_type": "filesystem",
-   "kind": "community routines service pending and approved submissions plus counts.json",
+   "kind": "copy count of each published community routine",
    "declared_in": [
-    "scripts/routines/service/server.mjs:286"
+    "scripts/routines/service/server.mjs:299"
    ],
-   "writes": [],
-   "reads": []
+   "writes": [
+    "scripts/routines/service/server.mjs:303",
+    "scripts/routines/service/server.mjs:529"
+   ],
+   "reads": [
+    "scripts/routines/service/server.mjs:301"
+   ]
+  },
+  "data/coach-auth-uid.json": {
+   "node_type": "entità",
+   "kind": "per-user AI provider credentials when each profile brings its own account (mode 0600)",
+   "declared_in": [
+    "api/coach/config.js:226"
+   ],
+   "writes": [
+    "api/coach/config.js:232"
+   ],
+   "reads": [
+    "api/coach/config.js:229"
+   ]
+  },
+  "capacitor-filesystem/opengym-state.json": {
+   "node_type": "entità",
+   "kind": "copy of the profile state in the private storage of the phone apps, written to a second file first and then moved",
+   "declared_in": [
+    "frontend/src/lib/mobile.js:51"
+   ],
+   "writes": [
+    "frontend/src/lib/mobile.js:78",
+    "frontend/src/lib/mobile.js:79"
+   ],
+   "reads": [
+    "frontend/src/lib/mobile.js:63"
+   ]
+  },
+  "indexeddb/opengym-media": {
+   "node_type": "entità",
+   "kind": "photos, videos and sounds of the profile in the browser",
+   "declared_in": [
+    "frontend/src/lib/media-store-idb.js:12"
+   ],
+   "writes": [
+    "frontend/src/lib/media-store-idb.js:84",
+    "frontend/src/lib/media-store-idb.js:93"
+   ],
+   "reads": [
+    "frontend/src/lib/media-store-idb.js:71"
+   ]
+  },
+  "capacitor-filesystem/opengym-media": {
+   "node_type": "filesystem",
+   "kind": "photos, videos and sounds of the profile as files in the Library folder of the phone apps, with an index.json",
+   "declared_in": [
+    "frontend/src/lib/media-store-fs.js:28"
+   ],
+   "writes": [
+    "frontend/src/lib/media-store-fs.js:138",
+    "frontend/src/lib/media-store-fs.js:143"
+   ],
+   "reads": [
+    "frontend/src/lib/media-store-fs.js:91"
+   ]
+  },
+  "secure-storage/coach-secrets": {
+   "node_type": "entità",
+   "kind": "Keychain or Keystore entries with the AI provider and WebDAV credentials of the phone apps",
+   "declared_in": [
+    "frontend/src/lib/coach-secrets.js:24"
+   ],
+   "writes": [
+    "frontend/src/lib/coach-secrets.js:53"
+   ],
+   "reads": [
+    "frontend/src/lib/coach-secrets.js:44"
+   ]
+  },
+  "wear-prefs/opengym-wear": {
+   "node_type": "entità",
+   "kind": "SharedPreferences of the Wear OS app: the outbox of events and the last snapshot",
+   "declared_in": [
+    "frontend/android/wear/src/main/java/ch/duartesantos/opengym/wear/WearStore.kt:135"
+   ],
+   "writes": [
+    "frontend/android/wear/src/main/java/ch/duartesantos/opengym/wear/PhoneLink.kt:48",
+    "frontend/android/wear/src/main/java/ch/duartesantos/opengym/wear/WearStore.kt:220"
+   ],
+   "reads": [
+    "frontend/android/wear/src/main/java/ch/duartesantos/opengym/wear/PhoneLink.kt:41",
+    "frontend/android/wear/src/main/java/ch/duartesantos/opengym/wear/WearStore.kt:136"
+   ]
+  },
+  "watch-defaults/session": {
+   "node_type": "entità",
+   "kind": "UserDefaults of the Apple Watch app: session state and outbox",
+   "declared_in": [
+    "frontend/ios/App/Watch/SessionStore.swift:176"
+   ],
+   "writes": [
+    "frontend/ios/App/Watch/SessionStore.swift:262",
+    "frontend/ios/App/Watch/SessionStore.swift:1428"
+   ],
+   "reads": [
+    "frontend/ios/App/Watch/SessionStore.swift:176",
+    "frontend/ios/App/Watch/SessionStore.swift:1417"
+   ]
+  },
+  "garmin-storage": {
+   "node_type": "entità",
+   "kind": "Connect IQ application storage: session state and outbox",
+   "declared_in": [
+    "frontend/garmin/source/App.mc:61"
+   ],
+   "writes": [
+    "frontend/garmin/source/App.mc:61",
+    "frontend/garmin/source/App.mc:76"
+   ],
+   "reads": [
+    "frontend/garmin/source/App.mc:86"
+   ]
+  },
+  "zepp-localstorage": {
+   "node_type": "entità",
+   "kind": "LocalStorage of the Zepp OS app: state, outbox and link (og_state, og_outbox, og_link)",
+   "declared_in": [
+    "watch-zepp/lib/store.js:7"
+   ],
+   "writes": [
+    "watch-zepp/lib/store.js:23",
+    "watch-zepp/lib/store.js:24",
+    "watch-zepp/lib/store.js:25"
+   ],
+   "reads": [
+    "watch-zepp/lib/store.js:12"
+   ]
+  },
+  "android-prefs/opengym": {
+   "node_type": "entità",
+   "kind": "SharedPreferences of the Android app: widget snapshot, gym reminder settings and server access sealed with a Keystore key, planned nudges, workout card with its queued taps, last rest alert",
+   "declared_in": [
+    "frontend/android/app/src/main/java/ch/duartesantos/opengym/OpenGymWidgetProvider.java:36",
+    "frontend/android/app/src/main/java/ch/duartesantos/opengym/GymReminder.java:60",
+    "frontend/android/app/src/main/java/ch/duartesantos/opengym/NudgeCheck.java:39",
+    "frontend/android/app/src/main/java/ch/duartesantos/opengym/WorkoutNotification.java:34",
+    "frontend/android/app/src/main/java/ch/duartesantos/opengym/RestAlert.java:45"
+   ],
+   "writes": [
+    "frontend/android/app/src/main/java/ch/duartesantos/opengym/WidgetBridgePlugin.java:48",
+    "frontend/android/app/src/main/java/ch/duartesantos/opengym/GymReminder.java:91",
+    "frontend/android/app/src/main/java/ch/duartesantos/opengym/NudgeCheck.java:50",
+    "frontend/android/app/src/main/java/ch/duartesantos/opengym/WorkoutNotification.java:80",
+    "frontend/android/app/src/main/java/ch/duartesantos/opengym/RestAlert.java:177"
+   ],
+   "reads": [
+    "frontend/android/app/src/main/java/ch/duartesantos/opengym/OpenGymWidgetProvider.java:71",
+    "frontend/android/app/src/main/java/ch/duartesantos/opengym/GymReminder.java:96",
+    "frontend/android/app/src/main/java/ch/duartesantos/opengym/NudgeCheck.java:56",
+    "frontend/android/app/src/main/java/ch/duartesantos/opengym/WorkoutNotification.java:51",
+    "frontend/android/app/src/main/java/ch/duartesantos/opengym/RestAlert.java:188"
+   ]
+  },
+  "ios-app-group/opengym": {
+   "node_type": "entità",
+   "kind": "App Group shared by the iOS app and its widgets: widget.json, state and queued taps of the Live Activity, weigh-ins said to Siri",
+   "declared_in": [
+    "frontend/ios/App/App/WorkoutActivity.swift:22",
+    "frontend/ios/App/App/WorkoutActivity.swift:23"
+   ],
+   "writes": [
+    "frontend/ios/App/App/WidgetBridgePlugin.swift:58",
+    "frontend/ios/App/App/WorkoutActivity.swift:1021",
+    "frontend/ios/App/App/WorkoutActivity.swift:1032",
+    "frontend/ios/App/App/VoiceIntents.swift:66"
+   ],
+   "reads": [
+    "frontend/ios/App/App/WorkoutActivity.swift:946",
+    "frontend/ios/App/App/WorkoutActivity.swift:1026",
+    "frontend/ios/App/App/VoiceIntents.swift:59"
+   ]
+  },
+  "ios-keychain/server-access": {
+   "node_type": "entità",
+   "kind": "Keychain entries with the server address and the sign-in used by the background nudge check and the gym reminder of the iOS app",
+   "declared_in": [
+    "frontend/ios/App/App/NudgeCheckPlugin.swift:168",
+    "frontend/ios/App/App/GymReminderPlugin.swift:234"
+   ],
+   "writes": [
+    "frontend/ios/App/App/NudgeCheckPlugin.swift:168",
+    "frontend/ios/App/App/GymReminderPlugin.swift:234"
+   ],
+   "reads": [
+    "frontend/ios/App/App/NudgeCheckPlugin.swift:176",
+    "frontend/ios/App/App/GymReminderPlugin.swift:242"
+   ]
+  },
+  "capacitor-filesystem/opengym-coach.json": {
+   "node_type": "entità",
+   "kind": "settings of the on-device AI Coach of the phone apps: provider, model, limits, runs of the day and waiting proposal",
+   "declared_in": [
+    "frontend/src/lib/coach-device.js:15"
+   ],
+   "writes": [
+    "frontend/src/lib/coach-device.js:59"
+   ],
+   "reads": [
+    "frontend/src/lib/coach-device.js:47"
+   ]
+  },
+  "capacitor-filesystem/opengym-remote.json": {
+   "node_type": "entità",
+   "kind": "address and session token of the server a phone app is paired with, kept out of the device backups",
+   "declared_in": [
+    "frontend/src/lib/mobile.js:91"
+   ],
+   "writes": [
+    "frontend/src/lib/mobile.js:143"
+   ],
+   "reads": [
+    "frontend/src/lib/mobile.js:124"
+   ]
+  },
+  "sessionStorage/repo_meta_gh2": {
+   "node_type": "entità",
+   "kind": "Browser sessionStorage entry accessed under a literal key.",
+   "declared_in": [
+    "website/site.js:304"
+   ],
+   "writes": [
+    "website/site.js:304"
+   ],
+   "reads": [
+    "website/site.js:295"
+   ]
+  },
+  "sessionStorage/discord_members": {
+   "node_type": "entità",
+   "kind": "Browser sessionStorage entry accessed under a literal key.",
+   "declared_in": [
+    "website/site.js:332"
+   ],
+   "writes": [
+    "website/site.js:332"
+   ],
+   "reads": [
+    "website/site.js:324"
+   ]
+  },
+  "sessionStorage/repo_releases_gh2": {
+   "node_type": "entità",
+   "kind": "Browser sessionStorage entry accessed under a literal key.",
+   "declared_in": [
+    "website/site.js:360"
+   ],
+   "writes": [
+    "website/site.js:360"
+   ],
+   "reads": [
+    "website/site.js:353"
+   ]
   }
  },
  "config": [
@@ -4741,7 +5753,10 @@
    ],
    "reads": [
     "api/server.js:3787",
-    "web/nginx.conf.template:60"
+    "web/nginx.conf.template:60",
+    "api/server.js:68",
+    "scripts/routines/service/server.mjs:28",
+    "scripts/android/gym-reminder-approach-emulator.sh:27"
    ],
    "value": 3000
   },
@@ -4754,7 +5769,10 @@
    "reads": [
     "api/server.js:144",
     "api/coach/config.js:33",
-    "api/admin-socket.js:30"
+    "api/admin-socket.js:30",
+    "api/server.js:69",
+    "api/coach/jobs.js:38",
+    "scripts/routines/service/server.mjs:32"
    ],
    "value": "/data"
   },
@@ -4766,7 +5784,8 @@
    ],
    "reads": [
     "api/server.js:2649",
-    "api/server.js:2721"
+    "api/server.js:2721",
+    "api/server.js:70"
    ],
    "value": "localhost"
   },
@@ -4778,7 +5797,9 @@
    ],
    "reads": [
     "api/server.js:142",
-    "mcp/src/http.js:51"
+    "mcp/src/http.js:51",
+    "api/server.js:71",
+    "cloudflare/worker.js:79"
    ],
    "value": "http://localhost:8080"
   },
@@ -4789,7 +5810,8 @@
     ".env.example:8"
    ],
    "reads": [
-    "api/server.js:2618"
+    "api/server.js:2618",
+    "api/server.js:72"
    ],
    "value": "openGym"
   },
@@ -4822,7 +5844,8 @@
     ".env.example:183"
    ],
    "reads": [
-    "web/nginx.conf.template:60"
+    "web/nginx.conf.template:60",
+    "docker-compose.yml:90"
    ],
    "value": "api"
   },
@@ -4835,7 +5858,10 @@
    ],
    "reads": [
     "web/nginx.conf.template:13",
-    "api/server.js:2442"
+    "api/server.js:2442",
+    "api/server.js:2403",
+    "mcp/src/http.js:53",
+    "web/05-check-base-path.sh:12"
    ]
   },
   {
@@ -4845,7 +5871,8 @@
     ".env.example:33"
    ],
    "reads": [
-    "api/server.js:89"
+    "api/server.js:89",
+    "api/server.js:85"
    ]
   },
   {
@@ -4855,7 +5882,8 @@
     ".env.example:40"
    ],
    "reads": [
-    "api/server.js:199"
+    "api/server.js:199",
+    "api/server.js:76"
    ]
   },
   {
@@ -4865,7 +5893,8 @@
     ".env.example:47"
    ],
    "reads": [
-    "api/server.js:2555"
+    "api/server.js:2555",
+    "api/server.js:77"
    ]
   },
   {
@@ -4875,7 +5904,8 @@
     ".env.example:55"
    ],
    "reads": [
-    "api/server.js:2555"
+    "api/server.js:2555",
+    "api/server.js:98"
    ]
   },
   {
@@ -4885,7 +5915,8 @@
     ".env.example:74"
    ],
    "reads": [
-    "api/server.js:1612"
+    "api/server.js:1612",
+    "api/server.js:102"
    ]
   },
   {
@@ -4895,7 +5926,8 @@
     ".env.example:91"
    ],
    "reads": [
-    "api/oidc/provider.js:46"
+    "api/oidc/provider.js:46",
+    "api/oidc/config.js:13"
    ]
   },
   {
@@ -4905,7 +5937,8 @@
     ".env.example:92"
    ],
    "reads": [
-    "api/oidc/routes.js:137"
+    "api/oidc/routes.js:137",
+    "api/oidc/config.js:14"
    ]
   },
   {
@@ -4915,7 +5948,7 @@
     ".env.example:93"
    ],
    "reads": [
-    "api/oidc/provider.js"
+    "api/oidc/config.js:33"
    ]
   },
   {
@@ -4925,7 +5958,8 @@
     ".env.example:324"
    ],
    "reads": [
-    "api/integrations/index.js:49"
+    "api/integrations/index.js:49",
+    "api/integrations/index.js:35"
    ]
   },
   {
@@ -4955,7 +5989,8 @@
     ".env.example:350"
    ],
    "reads": [
-    "api/server.js:114"
+    "api/server.js:114",
+    "api/library/config.js:20"
    ]
   },
   {
@@ -4965,7 +6000,8 @@
     ".env.example:362"
    ],
    "reads": [
-    "api/server.js:2400"
+    "api/server.js:2400",
+    "api/server.js:105"
    ]
   },
   {
@@ -4975,7 +6011,8 @@
     ".env.example:369"
    ],
    "reads": [
-    "api/server.js:2363"
+    "api/server.js:2363",
+    "api/sources/nutrition.js:83"
    ]
   },
   {
@@ -4985,7 +6022,8 @@
     ".env.example:370"
    ],
    "reads": [
-    "api/sources/nutrition.js:63"
+    "api/sources/nutrition.js:63",
+    "api/sources/nutrition.js:83"
    ]
   },
   {
@@ -4995,7 +6033,7 @@
     ".env.example:285"
    ],
    "reads": [
-    "api/coach/routes.js"
+    "api/coach/config.js:46"
    ]
   },
   {
@@ -5005,7 +6043,8 @@
     ".env.example:390"
    ],
    "reads": [
-    "api/server.js:2966"
+    "api/server.js:2966",
+    "api/server.js:1287"
    ]
   },
   {
@@ -5015,14 +6054,16 @@
     ".env.example:399"
    ],
    "reads": [
-    "api/server.js:2454"
+    "api/server.js:2454",
+    "api/server.js:1288"
    ]
   },
   {
    "key": "MCP_PORT",
    "declared_in": [
     "mcp/src/http.js:166",
-    "mcp/Dockerfile:41"
+    "mcp/Dockerfile:41",
+    "web/Dockerfile:112"
    ],
    "reads": [
     "mcp/src/http.js:166",
@@ -5048,7 +6089,8 @@
     "mcp/src/index.js:20"
    ],
    "reads": [
-    "mcp/src/state.js:9"
+    "mcp/src/state.js:9",
+    "mcp/src/index.js:20"
    ]
   },
   {
@@ -5058,7 +6100,8 @@
     "mcp/src/index.js:20"
    ],
    "reads": [
-    "mcp/src/api-client.js:56"
+    "mcp/src/api-client.js:56",
+    "mcp/src/index.js:20"
    ]
   },
   {
@@ -5068,7 +6111,8 @@
     "cloudflare/wrangler.jsonc:4"
    ],
    "reads": [
-    "cloudflare/worker.js:85"
+    "cloudflare/worker.js:85",
+    "cloudflare/worker.js:80"
    ]
   },
   {
@@ -5077,7 +6121,8 @@
     "scripts/routines/service/server.mjs:36"
    ],
    "reads": [
-    "scripts/routines/service/server.mjs:281"
+    "scripts/routines/service/server.mjs:281",
+    "scripts/routines/service/server.mjs:36"
    ]
   },
   {
@@ -5086,7 +6131,1955 @@
     "scripts/routines/service/server.mjs:38"
    ],
    "reads": [
-    "scripts/routines/service/server.mjs:282"
+    "scripts/routines/service/server.mjs:282",
+    "scripts/routines/service/server.mjs:38"
+   ]
+  },
+  {
+   "key": "ADMIN_SOCKET_DIR",
+   "declared_in": [
+    "api/admin-socket.js:29"
+   ],
+   "reads": [
+    "api/admin-socket.js:29"
+   ]
+  },
+  {
+   "key": "COACH_EFFORT",
+   "declared_in": [
+    "api/coach/adapters/claude.js:60",
+    ".env.example:302"
+   ],
+   "reads": [
+    "api/coach/adapters/claude.js:60"
+   ]
+  },
+  {
+   "key": "FIXTURE_MODE",
+   "declared_in": [
+    "api/coach/adapters/index.js:42"
+   ],
+   "reads": [
+    "api/coach/adapters/index.js:42",
+    "api/coach/fixture-cli.mjs:14"
+   ]
+  },
+  {
+   "key": "COACH_CHATGPT_PLAN",
+   "declared_in": [
+    "api/coach/chatgpt-plan.js:37",
+    ".env.example:304"
+   ],
+   "reads": [
+    "api/coach/chatgpt-plan.js:37"
+   ]
+  },
+  {
+   "key": "COACH_CREDENTIAL_DIR",
+   "declared_in": [
+    "api/coach/config.js:45"
+   ],
+   "reads": [
+    "api/coach/config.js:45"
+   ]
+  },
+  {
+   "key": "COACH_JOB_TIMEOUT_MS",
+   "declared_in": [
+    "api/coach/jobs.js:44",
+    ".env.example:294"
+   ],
+   "reads": [
+    "api/coach/jobs.js:44"
+   ]
+  },
+  {
+   "key": "DEFAULT_LANG",
+   "declared_in": [
+    "api/coach/jobs.js:392",
+    ".env.example:64"
+   ],
+   "reads": [
+    "api/coach/jobs.js:392",
+    "api/server.js:125"
+   ]
+  },
+  {
+   "key": "INTEGRATIONS_ALLOW_LAN",
+   "declared_in": [
+    "api/integrations/index.js:47",
+    ".env.example:333"
+   ],
+   "reads": [
+    "api/integrations/index.js:47"
+   ]
+  },
+  {
+   "key": "SHARING",
+   "declared_in": [
+    "api/library/config.js:20"
+   ],
+   "reads": [
+    "api/library/config.js:20"
+   ]
+  },
+  {
+   "key": "SHARE_PERSONAL_MEDIA",
+   "declared_in": [
+    "api/library/config.js:21",
+    ".env.example:352"
+   ],
+   "reads": [
+    "api/library/config.js:21"
+   ]
+  },
+  {
+   "key": "SHARE_TYPES",
+   "declared_in": [
+    "api/library/config.js:23"
+   ],
+   "reads": [
+    "api/library/config.js:23"
+   ]
+  },
+  {
+   "key": "SHARE_REVIEW",
+   "declared_in": [
+    "api/library/config.js:31",
+    ".env.example:351"
+   ],
+   "reads": [
+    "api/library/config.js:31"
+   ]
+  },
+  {
+   "key": "SHARE_QUOTA_MB",
+   "declared_in": [
+    "api/library/config.js:33",
+    ".env.example:353"
+   ],
+   "reads": [
+    "api/library/config.js:33"
+   ]
+  },
+  {
+   "key": "SHARE_VIDEO_MAX_MB",
+   "declared_in": [
+    "api/library/config.js:34",
+    ".env.example:354"
+   ],
+   "reads": [
+    "api/library/config.js:34"
+   ]
+  },
+  {
+   "key": "SHARE_IMAGE_MAX_MB",
+   "declared_in": [
+    "api/library/config.js:35"
+   ],
+   "reads": [
+    "api/library/config.js:35"
+   ]
+  },
+  {
+   "key": "SHARE_GIF_MAX_MB",
+   "declared_in": [
+    "api/library/config.js:36"
+   ],
+   "reads": [
+    "api/library/config.js:36"
+   ]
+  },
+  {
+   "key": "SHARE_SOUND_MAX_MB",
+   "declared_in": [
+    "api/library/config.js:37"
+   ],
+   "reads": [
+    "api/library/config.js:37"
+   ]
+  },
+  {
+   "key": "SHARE_SOUND_MAX_SEC",
+   "declared_in": [
+    "api/library/config.js:38"
+   ],
+   "reads": [
+    "api/library/config.js:38"
+   ]
+  },
+  {
+   "key": "SHARE_AVATAR_MAX_KB",
+   "declared_in": [
+    "api/library/config.js:39"
+   ],
+   "reads": [
+    "api/library/config.js:39"
+   ]
+  },
+  {
+   "key": "SHARE_AUTOHIDE_REPORTS",
+   "declared_in": [
+    "api/library/config.js:40",
+    ".env.example:355"
+   ],
+   "reads": [
+    "api/library/config.js:40"
+   ]
+  },
+  {
+   "key": "SHARE_ITEMS_PER_TYPE",
+   "declared_in": [
+    "api/library/config.js:41"
+   ],
+   "reads": [
+    "api/library/config.js:41"
+   ]
+  },
+  {
+   "key": "SHARE_GC_GRACE_DAYS",
+   "declared_in": [
+    "api/library/config.js:42"
+   ],
+   "reads": [
+    "api/library/config.js:42"
+   ]
+  },
+  {
+   "key": "MEDIA_UPLOADS",
+   "declared_in": [
+    "api/media.js:72",
+    ".env.example:219"
+   ],
+   "reads": [
+    "api/media.js:72"
+   ]
+  },
+  {
+   "key": "MEDIA_QUOTA_MB",
+   "declared_in": [
+    "api/media.js:73",
+    ".env.example:227"
+   ],
+   "reads": [
+    "api/media.js:73"
+   ]
+  },
+  {
+   "key": "MEDIA_IMAGE_MAX_MB",
+   "declared_in": [
+    "api/media.js:74",
+    ".env.example:228"
+   ],
+   "reads": [
+    "api/media.js:74"
+   ]
+  },
+  {
+   "key": "MEDIA_GIF_MAX_MB",
+   "declared_in": [
+    "api/media.js:75",
+    ".env.example:229"
+   ],
+   "reads": [
+    "api/media.js:75"
+   ]
+  },
+  {
+   "key": "MEDIA_VIDEO_MAX_MB",
+   "declared_in": [
+    "api/media.js:76",
+    ".env.example:230"
+   ],
+   "reads": [
+    "api/media.js:76"
+   ]
+  },
+  {
+   "key": "MEDIA_VIDEO_MAX_SEC",
+   "declared_in": [
+    "api/media.js:77",
+    ".env.example:231"
+   ],
+   "reads": [
+    "api/media.js:77"
+   ]
+  },
+  {
+   "key": "MEDIA_AUDIO_MAX_MB",
+   "declared_in": [
+    "api/media.js:78",
+    ".env.example:232"
+   ],
+   "reads": [
+    "api/media.js:78"
+   ]
+  },
+  {
+   "key": "MEDIA_GC_GRACE_DAYS",
+   "declared_in": [
+    "api/media.js:79",
+    ".env.example:237"
+   ],
+   "reads": [
+    "api/media.js:79"
+   ]
+  },
+  {
+   "key": "MEDIA_UPLOADS_PER_HOUR",
+   "declared_in": [
+    "api/media.js:80",
+    ".env.example:244"
+   ],
+   "reads": [
+    "api/media.js:80"
+   ]
+  },
+  {
+   "key": "MEDIA_MIN_FREE_MB",
+   "declared_in": [
+    "api/media.js:81",
+    ".env.example:245"
+   ],
+   "reads": [
+    "api/media.js:81"
+   ]
+  },
+  {
+   "key": "ALLOWED_PRIVATE_IPS",
+   "declared_in": [
+    "api/net-guard.js:24"
+   ],
+   "reads": [
+    "api/net-guard.js:24"
+   ]
+  },
+  {
+   "key": "OIDC_SCOPES",
+   "declared_in": [
+    "api/oidc/config.js:22",
+    ".env.example:95"
+   ],
+   "reads": [
+    "api/oidc/config.js:22"
+   ]
+  },
+  {
+   "key": "OIDC_REDIRECT_URI",
+   "declared_in": [
+    "api/oidc/config.js:24",
+    ".env.example:106"
+   ],
+   "reads": [
+    "api/oidc/config.js:24"
+   ]
+  },
+  {
+   "key": "OIDC_TOKEN_AUTH",
+   "declared_in": [
+    "api/oidc/config.js:26",
+    ".env.example:105"
+   ],
+   "reads": [
+    "api/oidc/config.js:26"
+   ]
+  },
+  {
+   "key": "OIDC_ROLE_MAP",
+   "declared_in": [
+    "api/oidc/config.js:27",
+    ".env.example:100"
+   ],
+   "reads": [
+    "api/oidc/config.js:27"
+   ]
+  },
+  {
+   "key": "OIDC_LABEL",
+   "declared_in": [
+    "api/oidc/config.js:36",
+    ".env.example:94"
+   ],
+   "reads": [
+    "api/oidc/config.js:36"
+   ]
+  },
+  {
+   "key": "OIDC_ONLY",
+   "declared_in": [
+    "api/oidc/config.js:37",
+    ".env.example:102"
+   ],
+   "reads": [
+    "api/oidc/config.js:37"
+   ]
+  },
+  {
+   "key": "OIDC_GROUPS_CLAIM",
+   "declared_in": [
+    "api/oidc/config.js:38",
+    ".env.example:98"
+   ],
+   "reads": [
+    "api/oidc/config.js:38"
+   ]
+  },
+  {
+   "key": "OIDC_ALLOWED_GROUPS",
+   "declared_in": [
+    "api/oidc/config.js:39",
+    ".env.example:99"
+   ],
+   "reads": [
+    "api/oidc/config.js:39"
+   ]
+  },
+  {
+   "key": "OIDC_EMAIL_LINKING",
+   "declared_in": [
+    "api/oidc/config.js:41",
+    ".env.example:103"
+   ],
+   "reads": [
+    "api/oidc/config.js:41"
+   ]
+  },
+  {
+   "key": "OIDC_LOGOUT",
+   "declared_in": [
+    "api/oidc/config.js:42",
+    ".env.example:104"
+   ],
+   "reads": [
+    "api/oidc/config.js:42"
+   ]
+  },
+  {
+   "key": "TRAINERS_LEAD_ACCESS",
+   "declared_in": [
+    "api/server.js:108",
+    ".env.example:363"
+   ],
+   "reads": [
+    "api/server.js:108"
+   ]
+  },
+  {
+   "key": "ADMIN_DATA_VIEW",
+   "declared_in": [
+    "api/server.js:111",
+    ".env.example:376"
+   ],
+   "reads": [
+    "api/server.js:111"
+   ]
+  },
+  {
+   "key": "TRUST_PROXY",
+   "declared_in": [
+    "api/server.js:134",
+    ".env.example:83"
+   ],
+   "reads": [
+    "api/server.js:134"
+   ]
+  },
+  {
+   "key": "SESSION_DAYS",
+   "declared_in": [
+    "api/server.js:139",
+    ".env.example:171"
+   ],
+   "reads": [
+    "api/server.js:139"
+   ]
+  },
+  {
+   "key": "SHARE_LOG_DAYS",
+   "declared_in": [
+    "api/server.js:219",
+    ".env.example:364"
+   ],
+   "reads": [
+    "api/server.js:219"
+   ]
+  },
+  {
+   "key": "VAPID_SUBJECT",
+   "declared_in": [
+    "api/server.js:295",
+    ".env.example:262"
+   ],
+   "reads": [
+    "api/server.js:295"
+   ]
+  },
+  {
+   "key": "REMINDER_TICK_MS",
+   "declared_in": [
+    "api/server.js:456"
+   ],
+   "reads": [
+    "api/server.js:456"
+   ]
+  },
+  {
+   "key": "STATE_CACHE_TTL_MS",
+   "declared_in": [
+    "api/server.js:477"
+   ],
+   "reads": [
+    "api/server.js:477"
+   ]
+  },
+  {
+   "key": "SESSION_SAMESITE",
+   "declared_in": [
+    "api/server.js:812",
+    ".env.example:107"
+   ],
+   "reads": [
+    "api/server.js:812"
+   ]
+  },
+  {
+   "key": "AUDIT_LOG",
+   "declared_in": [
+    "api/server.js:1077",
+    ".env.example:120"
+   ],
+   "reads": [
+    "api/server.js:1077"
+   ]
+  },
+  {
+   "key": "AUDIT_MAX",
+   "declared_in": [
+    "api/server.js:1078",
+    ".env.example:125"
+   ],
+   "reads": [
+    "api/server.js:1078"
+   ]
+  },
+  {
+   "key": "AUDIT_DAYS",
+   "declared_in": [
+    "api/server.js:1079",
+    ".env.example:126"
+   ],
+   "reads": [
+    "api/server.js:1079"
+   ]
+  },
+  {
+   "key": "AUDIT_IP",
+   "declared_in": [
+    "api/server.js:1080",
+    ".env.example:132"
+   ],
+   "reads": [
+    "api/server.js:1080",
+    "api/server.js:1081"
+   ]
+  },
+  {
+   "key": "TOKEN_READS_PER_MIN",
+   "declared_in": [
+    "api/server.js:1293",
+    ".env.example:391"
+   ],
+   "reads": [
+    "api/server.js:1293"
+   ]
+  },
+  {
+   "key": "TOKEN_WRITES_PER_HOUR",
+   "declared_in": [
+    "api/server.js:1294",
+    ".env.example:392"
+   ],
+   "reads": [
+    "api/server.js:1294"
+   ]
+  },
+  {
+   "key": "OAUTH_ANON_PER_MIN",
+   "declared_in": [
+    "api/server.js:2431"
+   ],
+   "reads": [
+    "api/server.js:2431"
+   ]
+  },
+  {
+   "key": "BODY_TIMEOUT_MS",
+   "declared_in": [
+    "api/server.js:3660"
+   ],
+   "reads": [
+    "api/server.js:3660"
+   ]
+  },
+  {
+   "key": "ROUTE_PATTERN",
+   "declared_in": [
+    "cloudflare/worker.js:77"
+   ],
+   "reads": [
+    "cloudflare/worker.js:77"
+   ]
+  },
+  {
+   "key": "SCRIPT_NAME",
+   "declared_in": [
+    "cloudflare/worker.js:78"
+   ],
+   "reads": [
+    "cloudflare/worker.js:78"
+   ]
+  },
+  {
+   "key": "ZONE_ID",
+   "declared_in": [
+    "cloudflare/worker.js:80"
+   ],
+   "reads": [
+    "cloudflare/worker.js:80",
+    "cloudflare/worker.js:84"
+   ]
+  },
+  {
+   "key": "VITE_DEMO",
+   "declared_in": [
+    "frontend/src/lib/demo.js:12"
+   ],
+   "reads": [
+    "frontend/src/lib/demo.js:12"
+   ]
+  },
+  {
+   "key": "VITE_MOBILE",
+   "declared_in": [
+    "frontend/src/lib/mobile.js:20"
+   ],
+   "reads": [
+    "frontend/src/lib/mobile.js:20",
+    "frontend/src/lib/sound.js:219",
+    "frontend/vite.config.js:89"
+   ]
+  },
+  {
+   "key": "API_TARGET",
+   "declared_in": [
+    "frontend/vite.config.js:10",
+    ".env.example:279"
+   ],
+   "reads": [
+    "frontend/vite.config.js:10",
+    "docker-compose.yml:15"
+   ]
+  },
+  {
+   "key": "API_ORIGIN",
+   "declared_in": [
+    "frontend/vite.config.js:16"
+   ],
+   "reads": [
+    "frontend/vite.config.js:16"
+   ]
+  },
+  {
+   "key": "MEDIA_TARGET",
+   "declared_in": [
+    "frontend/vite.config.js:19"
+   ],
+   "reads": [
+    "frontend/vite.config.js:19"
+   ]
+  },
+  {
+   "key": "VITE_UMAMI_SRC",
+   "declared_in": [
+    "frontend/vite.config.js:42"
+   ],
+   "reads": [
+    "frontend/vite.config.js:42"
+   ]
+  },
+  {
+   "key": "VITE_UMAMI_ID",
+   "declared_in": [
+    "frontend/vite.config.js:43"
+   ],
+   "reads": [
+    "frontend/vite.config.js:43"
+   ]
+  },
+  {
+   "key": "VITE_SEASON_CLOCK",
+   "declared_in": [
+    "frontend/vite.config.js:109"
+   ],
+   "reads": [
+    "frontend/vite.config.js:109"
+   ]
+  },
+  {
+   "key": "VITE_IMG_BASE",
+   "declared_in": [
+    "frontend/src/lib/exercises.js:194"
+   ],
+   "reads": [
+    "frontend/src/lib/exercises.js:194"
+   ]
+  },
+  {
+   "key": "VITE_GIF_BASE",
+   "declared_in": [
+    "frontend/src/lib/exercises.js:195"
+   ],
+   "reads": [
+    "frontend/src/lib/exercises.js:195"
+   ]
+  },
+  {
+   "key": "VITE_CLIP_EXT",
+   "declared_in": [
+    "frontend/src/lib/exercises.js:200"
+   ],
+   "reads": [
+    "frontend/src/lib/exercises.js:200",
+    "scripts/catalogue/stage-media.mjs:21"
+   ]
+  },
+  {
+   "key": "VITE_BUILTIN_CLIP_PX",
+   "declared_in": [
+    "frontend/src/lib/anim-quality.js:25"
+   ],
+   "reads": [
+    "frontend/src/lib/anim-quality.js:25"
+   ]
+  },
+  {
+   "key": "VITE_APK_VARIANT",
+   "declared_in": [
+    "frontend/src/lib/apk-variant.js:14"
+   ],
+   "reads": [
+    "frontend/src/lib/apk-variant.js:14"
+   ]
+  },
+  {
+   "key": "APP_MEDIA_DIR",
+   "declared_in": [
+    "scripts/catalogue/stage-media.mjs:20"
+   ],
+   "reads": [
+    "scripts/catalogue/stage-media.mjs:20"
+   ]
+  },
+  {
+   "key": "OPENGYM_URL",
+   "declared_in": [
+    "mcp/src/api-client.js:55"
+   ],
+   "reads": [
+    "mcp/src/api-client.js:55",
+    "mcp/src/index.js:20"
+   ]
+  },
+  {
+   "key": "MCP_PATH",
+   "declared_in": [
+    "mcp/src/http.js:45"
+   ],
+   "reads": [
+    "mcp/src/http.js:45",
+    "mcp/src/http.js:171"
+   ]
+  },
+  {
+   "key": "MCP_ALLOWED_ORIGINS",
+   "declared_in": [
+    "mcp/src/http.js:46"
+   ],
+   "reads": [
+    "mcp/src/http.js:46"
+   ]
+  },
+  {
+   "key": "OPENGYM_SOURCE",
+   "declared_in": [
+    "mcp/src/index.js:20"
+   ],
+   "reads": [
+    "mcp/src/index.js:20"
+   ]
+  },
+  {
+   "key": "OPENGYM_UID",
+   "declared_in": [
+    "mcp/src/state.js:57"
+   ],
+   "reads": [
+    "mcp/src/state.js:57",
+    "mcp/src/state.js:186"
+   ]
+  },
+  {
+   "key": "SITE_BASE",
+   "declared_in": [
+    "scripts/routines/service/server.mjs:26"
+   ],
+   "reads": [
+    "scripts/routines/service/server.mjs:26",
+    "scripts/routines/service/Dockerfile:15"
+   ]
+  },
+  {
+   "key": "SITE_DIR",
+   "declared_in": [
+    "scripts/routines/service/server.mjs:31"
+   ],
+   "reads": [
+    "scripts/routines/service/server.mjs:31"
+   ]
+  },
+  {
+   "key": "CATALOGUE",
+   "declared_in": [
+    "scripts/routines/service/server.mjs:33"
+   ],
+   "reads": [
+    "scripts/routines/service/server.mjs:33"
+   ]
+  },
+  {
+   "key": "ENV_LABEL",
+   "declared_in": [
+    "scripts/routines/service/server.mjs:34"
+   ],
+   "reads": [
+    "scripts/routines/service/server.mjs:34"
+   ]
+  },
+  {
+   "key": "PUBLIC_ORIGIN",
+   "declared_in": [
+    "scripts/routines/service/server.mjs:35"
+   ],
+   "reads": [
+    "scripts/routines/service/server.mjs:35"
+   ]
+  },
+  {
+   "key": "TELEGRAM_CHAT_ID",
+   "declared_in": [
+    "scripts/routines/service/server.mjs:37"
+   ],
+   "reads": [
+    "scripts/routines/service/server.mjs:37"
+   ]
+  },
+  {
+   "key": "GITHUB_REPO",
+   "declared_in": [
+    "scripts/routines/service/server.mjs:39"
+   ],
+   "reads": [
+    "scripts/routines/service/server.mjs:39"
+   ]
+  },
+  {
+   "key": "GITHUB_BRANCH",
+   "declared_in": [
+    "scripts/routines/service/server.mjs:40"
+   ],
+   "reads": [
+    "scripts/routines/service/server.mjs:40"
+   ]
+  },
+  {
+   "key": "GITHUB_BASE",
+   "declared_in": [
+    "scripts/routines/service/server.mjs:41"
+   ],
+   "reads": [
+    "scripts/routines/service/server.mjs:41"
+   ]
+  },
+  {
+   "key": "CWEBP",
+   "declared_in": [
+    "scripts/routines/service/server.mjs:42"
+   ],
+   "reads": [
+    "scripts/routines/service/server.mjs:42"
+   ]
+  },
+  {
+   "key": "TELEGRAM_POLL",
+   "declared_in": [
+    "scripts/routines/service/server.mjs:43"
+   ],
+   "reads": [
+    "scripts/routines/service/server.mjs:43"
+   ]
+  },
+  {
+   "key": "RESOLVER",
+   "declared_in": [
+    "web/Dockerfile:96"
+   ],
+   "reads": [
+    "web/nginx.conf.template:59",
+    "web/nginx.conf.template:92",
+    "web/nginx.conf.template:111",
+    "web/nginx.conf.template:141"
+   ]
+  },
+  {
+   "key": "CF_CONNECTING_IP",
+   "declared_in": [
+    "web/Dockerfile:101",
+    ".env.example:153"
+   ],
+   "reads": [
+    "web/nginx.conf.template:77",
+    "web/nginx.conf.template:151"
+   ]
+  },
+  {
+   "key": "MEDIA_UPLOAD_MAX",
+   "declared_in": [
+    "web/Dockerfile:109",
+    ".env.example:250"
+   ],
+   "reads": [
+    "web/nginx.conf.template:136"
+   ]
+  },
+  {
+   "key": "MCP_BACKEND",
+   "declared_in": [
+    "web/Dockerfile:111"
+   ],
+   "reads": [
+    "web/nginx.conf.template:93"
+   ]
+  },
+  {
+   "key": "CONTENT_SECURITY_POLICY",
+   "declared_in": [
+    "web/Dockerfile:121"
+   ],
+   "reads": [
+    "web/nginx.conf.template:38",
+    "web/nginx.conf.template:188",
+    "web/nginx.conf.template:200",
+    "web/nginx.conf.template:215",
+    "web/nginx.conf.template:223",
+    "web/nginx.conf.template:238"
+   ]
+  },
+  {
+   "key": "APP_BUILD",
+   "declared_in": [
+    "web/Dockerfile:26"
+   ],
+   "reads": [
+    "frontend/vite.config.js:104"
+   ]
+  },
+  {
+   "key": "HEVY_API_KEY",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.example:382"
+   ],
+   "reads": [
+    "scripts/build-hevy-id-map.mjs:30"
+   ]
+  },
+  {
+   "key": "CHROME",
+   "kind": "environment variable",
+   "declared_in": [
+    "frontend/scripts/pdf/chrome-pdf.mjs:17"
+   ],
+   "reads": [
+    "frontend/scripts/pdf/chrome-pdf.mjs:17",
+    "scripts/brand/render-kit.mjs:19",
+    "scripts/brand/render-book.mjs:14",
+    "scripts/store/feature-graphic.mjs:18"
+   ]
+  },
+  {
+   "key": "INTER_DIR",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts/brand/build.sh:11"
+   ],
+   "reads": [
+    "scripts/brand/build.sh:11",
+    "scripts/brand/book.py:10"
+   ]
+  },
+  {
+   "key": "PUPPETEER_FROM",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts/brand/render-book.mjs:9"
+   ],
+   "reads": [
+    "scripts/brand/render-book.mjs:9",
+    "scripts/brand/render-kit.mjs:16"
+   ]
+  },
+  {
+   "key": "ROBOTO",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts/brand/render-kit.mjs:20"
+   ],
+   "reads": [
+    "scripts/brand/render-kit.mjs:20"
+   ]
+  },
+  {
+   "key": "PUPPETEER_CONFIG",
+   "kind": "environment variable",
+   "declared_in": [
+    "docs/diagrams/render.sh:9"
+   ],
+   "reads": [
+    "docs/diagrams/render.sh:9"
+   ]
+  },
+  {
+   "key": "MEDIA_BUILD",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts/media/build-media.py:35"
+   ],
+   "reads": [
+    "scripts/media/build-media.py:35"
+   ]
+  },
+  {
+   "key": "VERBOSE",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts/build-hevy-id-map.mjs:329"
+   ],
+   "reads": [
+    "scripts/build-hevy-id-map.mjs:329"
+   ]
+  },
+  {
+   "key": "TMPDIR",
+   "kind": "environment variable",
+   "declared_in": [
+    "api/coach/routes.js:211"
+   ],
+   "reads": [
+    "api/coach/routes.js:211",
+    "api/coach/routes.js:360",
+    "scripts/ios/finish-ipa.sh:30",
+    "frontend/scripts/pdf/chrome-pdf.mjs:31"
+   ]
+  },
+  {
+   "key": "JAVA_HOME",
+   "kind": "environment variable",
+   "declared_in": [
+    "frontend/android/gradlew:122"
+   ],
+   "reads": [
+    "frontend/android/gradlew:122",
+    "scripts/android/build-fdroid-reference.sh:32"
+   ]
+  },
+  {
+   "key": "NODE_ENV",
+   "kind": "environment variable",
+   "declared_in": [
+    "api/Dockerfile:63",
+    "mcp/Dockerfile:40",
+    "scripts/routines/service/Dockerfile:11",
+    "contrib/nix/api.nix:39",
+    "contrib/nix/frontend.nix:30"
+   ],
+   "reads": [
+    "frontend/src/lib/season-clock.build.test.js:11"
+   ]
+  },
+  {
+   "key": "SIMULATOR_MODEL_IDENTIFIER",
+   "kind": "environment variable",
+   "declared_in": [
+    "frontend/ios/App/App/LiveActivityPlugin.swift:72"
+   ],
+   "reads": [
+    "frontend/ios/App/App/LiveActivityPlugin.swift:72"
+   ]
+  },
+  {
+   "key": "PROPERTY_RUNS",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/audit.yml:96"
+   ],
+   "reads": [
+    "frontend/src/lib/plates.property.test.js:11",
+    "frontend/src/lib/sync-merge.property.test.js:80",
+    "frontend/src/store/backup-roundtrip.property.test.jsx:22"
+   ]
+  },
+  {
+   "key": "SYNC_FUZZ_SEED_BASE",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/audit.yml:97"
+   ],
+   "reads": [
+    "frontend/src/lib/sync-fuzz.test.js:398"
+   ]
+  },
+  {
+   "key": "WATCH_SIM_RUNS",
+   "kind": "environment variable",
+   "declared_in": [
+    "docs/WATCH_SYNC.md:267"
+   ],
+   "reads": [
+    "frontend/src/lib/watch-sync.property.test.js:26"
+   ]
+  },
+  {
+   "key": "SEED_FROM",
+   "kind": "environment variable",
+   "declared_in": [
+    "docs/WATCH_SYNC.md:267"
+   ],
+   "reads": [
+    "frontend/src/lib/watch-sync.property.test.js:27"
+   ]
+  },
+  {
+   "key": "WATCH_SIM_DUMP",
+   "kind": "environment variable",
+   "declared_in": [
+    "docs/WATCH_SYNC.md:267"
+   ],
+   "reads": [
+    "frontend/src/lib/watch-sync.property.test.js:322"
+   ]
+  },
+  {
+   "key": "WATCH_SIM_LOG",
+   "kind": "environment variable",
+   "declared_in": [
+    "frontend/src/lib/watch-sync.property.test.js:324"
+   ],
+   "reads": [
+    "frontend/src/lib/watch-sync.property.test.js:324"
+   ]
+  },
+  {
+   "key": "RUN_SEED",
+   "kind": "environment variable",
+   "declared_in": [
+    "docs/WATCH_SYNC.md:266"
+   ],
+   "reads": [
+    "frontend/src/lib/watch-sync.property.test.js:329",
+    "frontend/android/wear/src/test/java/ch/duartesantos/opengym/wear/WearPropertyTest.kt:378"
+   ]
+  },
+  {
+   "key": "WEAR_SIM_RUNS",
+   "kind": "environment variable",
+   "declared_in": [
+    "frontend/android/wear/src/test/java/ch/duartesantos/opengym/wear/WearPropertyTest.kt:379"
+   ],
+   "reads": [
+    "frontend/android/wear/src/test/java/ch/duartesantos/opengym/wear/WearPropertyTest.kt:379"
+   ]
+  },
+  {
+   "key": "UPDATE_GARMIN_FIXTURES",
+   "kind": "environment variable",
+   "declared_in": [
+    "docs/GARMIN.md:153"
+   ],
+   "reads": [
+    "frontend/src/lib/garmin-snapshot.test.js:22"
+   ]
+  },
+  {
+   "key": "UPDATE_WEAR_FIXTURES",
+   "kind": "environment variable",
+   "declared_in": [
+    "frontend/src/lib/watch-sync.wear.test.js:46"
+   ],
+   "reads": [
+    "frontend/src/lib/watch-sync.wear.test.js:46",
+    "frontend/android/wear/src/test/java/ch/duartesantos/opengym/wear/OfflineSyncTest.kt:84"
+   ]
+  },
+  {
+   "key": "TZ",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/audit.yml:94"
+   ],
+   "reads": [
+    "frontend/src/lib/import-apps.test.js:8",
+    "frontend/src/lib/seasonal.test.js:18"
+   ]
+  },
+  {
+   "key": "FAKE_PRELOAD",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/audit.yml:116"
+   ],
+   "reads": [
+    ".github/workflows/audit.yml:128",
+    ".github/workflows/audit.yml:134"
+   ]
+  },
+  {
+   "key": "CIQ_SDK",
+   "kind": "environment variable",
+   "declared_in": [
+    "frontend/garmin/sim/run.sh:36"
+   ],
+   "reads": [
+    "frontend/garmin/sim/run.sh:36",
+    "frontend/garmin/check.mjs:98"
+   ]
+  },
+  {
+   "key": "CIQ_KEY",
+   "kind": "environment variable",
+   "declared_in": [
+    "frontend/garmin/sim/run.sh:37"
+   ],
+   "reads": [
+    "frontend/garmin/sim/run.sh:37"
+   ]
+  },
+  {
+   "key": "SIM_LIBS",
+   "kind": "environment variable",
+   "declared_in": [
+    "frontend/garmin/sim/run.sh:38"
+   ],
+   "reads": [
+    "frontend/garmin/sim/run.sh:38"
+   ]
+  },
+  {
+   "key": "SIM_FONTS",
+   "kind": "environment variable",
+   "declared_in": [
+    "frontend/garmin/sim/run.sh:39"
+   ],
+   "reads": [
+    "frontend/garmin/sim/run.sh:39"
+   ]
+  },
+  {
+   "key": "SIM_OUT",
+   "kind": "environment variable",
+   "declared_in": [
+    "frontend/garmin/sim/run.sh:40"
+   ],
+   "reads": [
+    "frontend/garmin/sim/run.sh:40"
+   ]
+  },
+  {
+   "key": "SIM_DISPLAY",
+   "kind": "environment variable",
+   "declared_in": [
+    "frontend/garmin/sim/run.sh:41"
+   ],
+   "reads": [
+    "frontend/garmin/sim/run.sh:41"
+   ]
+  },
+  {
+   "key": "CIQ_DEVICES",
+   "kind": "environment variable",
+   "declared_in": [
+    "frontend/garmin/sim/run.sh:42"
+   ],
+   "reads": [
+    "frontend/garmin/sim/run.sh:42"
+   ]
+  },
+  {
+   "key": "SIM_LONG",
+   "kind": "environment variable",
+   "declared_in": [
+    "frontend/garmin/sim/run.sh:324"
+   ],
+   "reads": [
+    "frontend/garmin/sim/gen.mjs:27"
+   ]
+  },
+  {
+   "key": "SIM_SMALL",
+   "kind": "environment variable",
+   "declared_in": [
+    "frontend/garmin/sim/gen.mjs:38"
+   ],
+   "reads": [
+    "frontend/garmin/sim/gen.mjs:38"
+   ]
+  },
+  {
+   "key": "SIM_NONE",
+   "kind": "environment variable",
+   "declared_in": [
+    "docs/GARMIN.md:429"
+   ],
+   "reads": [
+    "frontend/garmin/sim/gen.mjs:64"
+   ]
+  },
+  {
+   "key": "SIM_PAUSE",
+   "kind": "environment variable",
+   "declared_in": [
+    "frontend/garmin/sim/gen.mjs:68"
+   ],
+   "reads": [
+    "frontend/garmin/sim/gen.mjs:68"
+   ]
+  },
+  {
+   "key": "ANDROID_HOME",
+   "kind": "environment variable",
+   "declared_in": [
+    "docs/APP_STORES.md:54"
+   ],
+   "reads": [
+    "scripts/android/build-release.sh:43",
+    "scripts/android/build-wear.sh:16",
+    "scripts/android/build-fdroid-reference.sh:24",
+    "scripts/android/check-offline.sh:40",
+    ".gitlab-ci.yml:550",
+    "scripts/android/check-fdroid.sh:31"
+   ]
+  },
+  {
+   "key": "QUALITY_ROOT",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts/android/build-release.sh:36"
+   ],
+   "reads": [
+    "scripts/android/build-release.sh:36"
+   ]
+  },
+  {
+   "key": "APK_PX",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts/android/build-release.sh:37"
+   ],
+   "reads": [
+    "scripts/android/build-release.sh:37"
+   ]
+  },
+  {
+   "key": "PLUS_PX",
+   "kind": "environment variable",
+   "declared_in": [
+    "docs/APP_STORES.md:64",
+    "scripts/android/build-release.sh:45"
+   ],
+   "reads": [
+    "scripts/android/build-release.sh:38"
+   ]
+  },
+  {
+   "key": "HD_PX",
+   "kind": "environment variable",
+   "declared_in": [
+    "docs/APP_STORES.md:64",
+    "scripts/android/build-release.sh:45"
+   ],
+   "reads": [
+    "scripts/android/build-release.sh:39"
+   ]
+  },
+  {
+   "key": "OFFLINE",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts/android/build-release.sh:45"
+   ],
+   "reads": [
+    "scripts/android/build-release.sh:40"
+   ]
+  },
+  {
+   "key": "PLAY_PX",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts/android/build-release.sh:41"
+   ],
+   "reads": [
+    "scripts/android/build-release.sh:41"
+   ]
+  },
+  {
+   "key": "AAB_ONLY",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts/android/build-release.sh:45"
+   ],
+   "reads": [
+    "scripts/android/build-release.sh:45"
+   ]
+  },
+  {
+   "key": "APK_ONLY",
+   "kind": "environment variable",
+   "declared_in": [
+    "docs/APP_STORES.md:58"
+   ],
+   "reads": [
+    "scripts/android/build-release.sh:45"
+   ]
+  },
+  {
+   "key": "GRADLE_ARGS",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts/android/build-release.sh:46"
+   ],
+   "reads": [
+    "scripts/android/build-release.sh:46",
+    "scripts/android/build-wear.sh:20",
+    "scripts/android/build-fdroid-reference.sh:34"
+   ]
+  },
+  {
+   "key": "NO_PACKS",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts/android/build-release.sh:118"
+   ],
+   "reads": [
+    "scripts/android/build-release.sh:118"
+   ]
+  },
+  {
+   "key": "PACK_PX",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts/android/build-release.sh:120"
+   ],
+   "reads": [
+    "scripts/android/build-release.sh:120"
+   ]
+  },
+  {
+   "key": "BUNDLETOOL",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts/android/build-release.sh:138"
+   ],
+   "reads": [
+    "scripts/android/build-release.sh:138"
+   ]
+  },
+  {
+   "key": "FDROID_UNSIGNED",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts/android/build-fdroid-reference.sh:38"
+   ],
+   "reads": [
+    "scripts/android/build-fdroid-reference.sh:38"
+   ]
+  },
+  {
+   "key": "RCODESIGN",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts/ios/finish-ipa.sh:29"
+   ],
+   "reads": [
+    "scripts/ios/finish-ipa.sh:29"
+   ]
+  },
+  {
+   "key": "EXT_PROFILE",
+   "kind": "environment variable",
+   "declared_in": [
+    "docs/APP_STORES.md:107"
+   ],
+   "reads": [
+    "scripts/ios/finish-ipa.sh:102"
+   ]
+  },
+  {
+   "key": "WIDGETS_PROFILE",
+   "kind": "environment variable",
+   "declared_in": [
+    "docs/APP_STORES.md:107"
+   ],
+   "reads": [
+    "scripts/ios/finish-ipa.sh:123"
+   ]
+  },
+  {
+   "key": "WATCH_PROFILE",
+   "kind": "environment variable",
+   "declared_in": [
+    "docs/APP_STORES.md:108"
+   ],
+   "reads": [
+    "scripts/ios/finish-ipa.sh:144"
+   ]
+  },
+  {
+   "key": "WATCH_WIDGET_PROFILE",
+   "kind": "environment variable",
+   "declared_in": [
+    "docs/APP_STORES.md:108"
+   ],
+   "reads": [
+    "scripts/ios/finish-ipa.sh:160"
+   ]
+  },
+  {
+   "key": "CHECK_OFFLINE_SKIP_GRADLE",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts/android/build-release.sh:79"
+   ],
+   "reads": [
+    "scripts/android/check-offline.sh:23"
+   ]
+  },
+  {
+   "key": "AAPT2",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts/android/build-release.sh:79"
+   ],
+   "reads": [
+    "scripts/android/check-offline.sh:40"
+   ]
+  },
+  {
+   "key": "ADB",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts/android/gym-reminder-emulator.sh:21"
+   ],
+   "reads": [
+    "scripts/android/gym-reminder-emulator.sh:21",
+    "scripts/android/gym-reminder-approach-emulator.sh:23"
+   ]
+  },
+  {
+   "key": "CDP",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts/android/gym-reminder-emulator.sh:22"
+   ],
+   "reads": [
+    "scripts/android/gym-reminder-emulator.sh:22",
+    "scripts/android/gym-reminder-approach-emulator.sh:24"
+   ]
+  },
+  {
+   "key": "PKG",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts/android/gym-reminder-emulator.sh:23"
+   ],
+   "reads": [
+    "scripts/android/gym-reminder-emulator.sh:23",
+    "scripts/android/gym-reminder-approach-emulator.sh:25"
+   ]
+  },
+  {
+   "key": "EXEMPT",
+   "kind": "environment variable",
+   "declared_in": [
+    "docs/MOBILE.md:540"
+   ],
+   "reads": [
+    "scripts/android/gym-reminder-approach-emulator.sh:28"
+   ]
+  },
+  {
+   "key": "OPENGYM_DATA_DIR",
+   "kind": "environment variable",
+   "declared_in": [
+    "contrib/nix/flake.nix:133"
+   ],
+   "reads": [
+    "contrib/nix/flake.nix:133"
+   ]
+  },
+  {
+   "key": "OPENGYM_API_PORT",
+   "kind": "environment variable",
+   "declared_in": [
+    "contrib/nix/flake.nix:134"
+   ],
+   "reads": [
+    "contrib/nix/flake.nix:134"
+   ]
+  },
+  {
+   "key": "OPENGYM_WEB_PORT",
+   "kind": "environment variable",
+   "declared_in": [
+    "contrib/nix/flake.nix:135"
+   ],
+   "reads": [
+    "contrib/nix/flake.nix:135"
+   ]
+  },
+  {
+   "key": "OPENGYM_RP_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    "contrib/nix/flake.nix:140"
+   ],
+   "reads": [
+    "contrib/nix/flake.nix:140"
+   ]
+  },
+  {
+   "key": "OPENGYM_ORIGIN",
+   "kind": "environment variable",
+   "declared_in": [
+    "contrib/nix/flake.nix:141"
+   ],
+   "reads": [
+    "contrib/nix/flake.nix:141"
+   ]
+  },
+  {
+   "key": "GITLAB_MIRROR_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/mirror.yml:49"
+   ],
+   "reads": [
+    ".github/workflows/mirror.yml:51"
+   ]
+  },
+  {
+   "key": "ANDROID_KEYSTORE_B64",
+   "kind": "environment variable",
+   "declared_in": [
+    ".gitlab-ci.yml:514"
+   ],
+   "reads": [
+    ".gitlab-ci.yml:551"
+   ]
+  },
+  {
+   "key": "ANDROID_KEY_ALIAS",
+   "kind": "environment variable",
+   "declared_in": [
+    ".gitlab-ci.yml:516"
+   ],
+   "reads": [
+    ".gitlab-ci.yml:557"
+   ]
+  },
+  {
+   "key": "CI_REGISTRY",
+   "kind": "environment variable",
+   "declared_in": [
+    ".gitlab-ci.yml:310"
+   ],
+   "reads": [
+    ".gitlab-ci.yml:310"
+   ]
+  },
+  {
+   "key": "CI_REGISTRY_USER",
+   "kind": "environment variable",
+   "declared_in": [
+    ".gitlab-ci.yml:310"
+   ],
+   "reads": [
+    ".gitlab-ci.yml:310",
+    ".gitlab-ci.yml:755"
+   ]
+  },
+  {
+   "key": "CI_REGISTRY_PASSWORD",
+   "kind": "environment variable",
+   "declared_in": [
+    ".gitlab-ci.yml:310"
+   ],
+   "reads": [
+    ".gitlab-ci.yml:310",
+    ".gitlab-ci.yml:756"
+   ]
+  },
+  {
+   "key": "CI_REGISTRY_IMAGE",
+   "kind": "environment variable",
+   "declared_in": [
+    ".gitlab-ci.yml:320"
+   ],
+   "reads": [
+    ".gitlab-ci.yml:320",
+    ".gitlab-ci.yml:709"
+   ]
+  },
+  {
+   "key": "CI_JOB_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    ".gitlab-ci.yml:587"
+   ],
+   "reads": [
+    ".gitlab-ci.yml:587",
+    ".gitlab-ci.yml:661",
+    ".gitlab-ci.yml:774"
+   ]
+  },
+  {
+   "key": "CI_API_V4_URL",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts/ci/fork-mr-pipelines.py:27"
+   ],
+   "reads": [
+    "scripts/ci/fork-mr-pipelines.py:27",
+    ".gitlab-ci.yml:589"
+   ]
+  },
+  {
+   "key": "CI_PROJECT_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts/ci/fork-mr-pipelines.py:28"
+   ],
+   "reads": [
+    "scripts/ci/fork-mr-pipelines.py:28",
+    ".gitlab-ci.yml:589"
+   ]
+  },
+  {
+   "key": "IOS_RUNNER_TAG",
+   "kind": "environment variable",
+   "declared_in": [
+    ".gitlab-ci.yml:629"
+   ],
+   "reads": [
+    ".gitlab-ci.yml:629",
+    ".gitlab-ci.yml:675"
+   ]
+  },
+  {
+   "key": "PUBLISH_LATEST",
+   "kind": "environment variable",
+   "declared_in": [
+    ".gitlab-ci.yml:321"
+   ],
+   "reads": [
+    ".gitlab-ci.yml:321",
+    ".gitlab-ci.yml:735"
+   ]
+  },
+  {
+   "key": "SCHEDULE_JOB",
+   "kind": "environment variable",
+   "declared_in": [
+    ".gitlab-ci.yml:932"
+   ],
+   "reads": [
+    ".gitlab-ci.yml:932",
+    ".gitlab-ci.yml:958"
+   ]
+  },
+  {
+   "key": "RENOVATE_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    ".gitlab-ci.yml:932"
+   ],
+   "reads": [
+    ".gitlab-ci.yml:932"
+   ]
+  },
+  {
+   "key": "PIPELINE_API_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    ".gitlab-ci.yml:944"
+   ],
+   "reads": [
+    "scripts/ci/fork-mr-pipelines.py:29",
+    ".gitlab-ci.yml:956"
+   ]
+  },
+  {
+   "key": "FORK_MR_MAX_TRIGGERS",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts/ci/fork-mr-pipelines.py:30"
+   ],
+   "reads": [
+    "scripts/ci/fork-mr-pipelines.py:30"
+   ]
+  },
+  {
+   "key": "NODE_IMAGE",
+   "kind": "environment variable",
+   "declared_in": [
+    ".gitlab-ci.yml:49"
+   ],
+   "reads": [
+    ".gitlab-ci.yml:96"
+   ]
+  },
+  {
+   "key": "DOCKER_IMAGE",
+   "kind": "environment variable",
+   "declared_in": [
+    ".gitlab-ci.yml:50"
+   ],
+   "reads": [
+    ".gitlab-ci.yml:101"
+   ]
+  },
+  {
+   "key": "DOCKER_DIND_IMAGE",
+   "kind": "environment variable",
+   "declared_in": [
+    ".gitlab-ci.yml:51"
+   ],
+   "reads": [
+    ".gitlab-ci.yml:103"
+   ]
+  },
+  {
+   "key": "TRIVY_IMAGE",
+   "kind": "environment variable",
+   "declared_in": [
+    ".gitlab-ci.yml:52"
+   ],
+   "reads": [
+    ".gitlab-ci.yml:746"
+   ]
+  },
+  {
+   "key": "GRADLE_OPTS",
+   "kind": "environment variable",
+   "declared_in": [
+    ".gitlab-ci.yml:529"
+   ],
+   "reads": [
+    "frontend/android/gradlew:246"
+   ]
+  },
+  {
+   "key": "GITHUB_STEP_SUMMARY",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/audit.yml:59"
+   ],
+   "reads": [
+    ".github/workflows/audit.yml:59",
+    ".github/workflows/audit.yml:139",
+    ".github/workflows/ios.yml:179",
+    ".github/workflows/ios.yml:436",
+    ".github/workflows/test.yml:563",
+    ".github/workflows/test.yml:584"
+   ]
+  },
+  {
+   "key": "GITHUB_ENV",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/audit.yml:114"
+   ],
+   "reads": [
+    ".github/workflows/audit.yml:114",
+    ".github/workflows/audit.yml:115",
+    ".github/workflows/audit.yml:116"
+   ]
+  },
+  {
+   "key": "GITHUB_REF_NAME",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/docker-publish.yml:66"
+   ],
+   "reads": [
+    ".github/workflows/docker-publish.yml:66",
+    ".github/workflows/release-check.yml:41"
+   ]
+  },
+  {
+   "key": "GITHUB_OUTPUT",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/docker-publish.yml:70"
+   ],
+   "reads": [
+    ".github/workflows/docker-publish.yml:70",
+    ".github/workflows/docker-publish.yml:81",
+    ".github/workflows/docker-publish.yml:82",
+    ".github/workflows/docker-publish.yml:83",
+    ".github/workflows/ios.yml:76"
+   ]
+  },
+  {
+   "key": "GITHUB_REF",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/docker-publish.yml:77"
+   ],
+   "reads": [
+    ".github/workflows/docker-publish.yml:77",
+    ".github/workflows/docker-publish.yml:78"
+   ]
+  },
+  {
+   "key": "GITHUB_SHA",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/docker-publish.yml:82"
+   ],
+   "reads": [
+    ".github/workflows/docker-publish.yml:82",
+    ".github/workflows/ios.yml:495",
+    ".github/workflows/release-check.yml:40",
+    ".github/workflows/release-check.yml:41"
+   ]
+  },
+  {
+   "key": "RUNNER_TEMP",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/test.yml:357"
+   ],
+   "reads": [
+    ".github/workflows/test.yml:357"
    ]
   }
  ],
@@ -5108,7 +8101,7 @@
    "class": "no_caller_in_repository"
   },
   {
-   "what": "Cross-package relative imports (frontend/src importing ../../../api/coach/core/* and mcp/src importing frontend/src/lib/* and api/coach/core/*) do not appear in any package.json dependency list.",
+   "what": "Cross-package relative imports (frontend/src importing ../../../api/coach/core/* and mcp/src importing frontend/src/lib/*) are in no package.json dependency list: module_edges has them with the line of one import each.",
    "class": "undeclared_cross_module_import"
   },
   {
@@ -5124,8 +8117,12 @@
    "class": "dynamic_dispatch"
   },
   {
-   "what": "Over 70 optional environment variables tune media quotas, library caps, audit retention, OIDC claims, and Coach timeouts; config lists the primary architectural keys while commands.json enumerates the complete environment catalog.",
-   "class": "not_enumerated_by_scale"
+   "what": "The Android build scripts, the iOS signing script and docs/APP_STORES.md prepare signed packages, but no script or workflow uploads them: the upload to Google Play (docs/APP_STORES.md:72) and to App Store Connect (docs/APP_STORES.md:115) is a manual step, so external_calls has only the animation pack downloads of the two stores.",
+   "class": "outside_repository"
+  },
+  {
+   "what": "kubernetes/ (plain manifests with a kustomization.yaml) and frontend/garmin/sim (a second monkey.jungle that builds ../source for the simulator) are not modules of their own: the first only deploys the opengym-api and opengym-web images, the second belongs to the Garmin app. The two images with a Dockerfile of their own, web/ (published as opengym-web) and scripts/routines/service, have no manifest and are described inside the root module.",
+   "class": "not_a_build_unit"
   }
  ]
 }

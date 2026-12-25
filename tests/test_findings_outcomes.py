@@ -54,9 +54,6 @@ def test_the_driver_finds_the_port_of_a_silent_server_when_it_verifies_http(tmp_
     assert verified["state"] == "ready" and verified.get("port_source") == "process", verified
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "The driver looks for the port a start listens on only when it verifies HTTP, so a live backend that prints "
-    "nothing and declares no port is `no_address` and reported as not started (C10.3, R3-E.3)"))
 def test_the_driver_finds_the_port_of_a_silent_server(tmp_path):
     """The same server without `DAODAN_VERIFY_HTTP`. Correct: `ready`, with the port found."""
     plain = drive(tmp_path, "plain", "10")
@@ -70,6 +67,31 @@ def outcome_of(tmp_path: Path, state: str) -> tuple[dict, list[dict]]:
     return runner.outcome(START, 0, None, "ended", tmp_path)
 
 
+@pytest.mark.parametrize("state", ["exited", "not_ready", "no_address"])
+def test_a_start_that_stopped_says_the_names_its_output_has_read_on_the_host(tmp_path, state):
+    """The lines kept of the output can be stack frames: the chat asks by the names (`start_dialogue.named`). They are
+    read after the host's mask, from the whole output where it came back and from the lines kept where it did not, and
+    never taken from the record: in the container a part of a private value has the form of a name."""
+    frames = {"state": state, "exit": 1, "port": 8080, "tail": "at node:internal/main/run_main_module:36:49"}
+
+    def names(record: dict, **more) -> list:
+        (tmp_path / "app-0.json").write_text(json.dumps(record), encoding="utf-8")
+        return [gap.get("names") for gap in runner.outcome(START, 0, None, "ended", tmp_path, **more)[1]]
+
+    assert names(frames) == [None]
+    assert names(frames, named=["SHOP_API_KEY"]) == [["SHOP_API_KEY"]]
+    assert names({**frames, "names": ["DB_ROOT_PW9"]}) == [None]  # what a record says of names is not read
+    assert names({**frames, "tail": "set SHOP_JWT_SECRET | at boot (server.js:4)"}) == [["SHOP_JWT_SECRET"]]
+    # a variable that has a value is in the text only as what stands in place of it: no name of the program's
+    assert names({**frames, "tail": "bad region que[user:SHOP_REGION] | [.env:DB_URL,user:DB_URL] refused"}) == [None]
+    (tmp_path / "app-0.log").write_text("\x1b[31mSHOP_JWT_SECRET\x1b[0m is not set (NODE_ENV)\n    at boot (server.js:4)\n" * 2
+                                        + " ".join(f"NAME_{n}" for n in range(60)), encoding="utf-8")
+    assert names(frames) == [[f"NAME_{n}" for n in range(10, 60)]]
+    (tmp_path / "app-0.log").write_text("\x1b[31mSHOP_JWT_SECRET\x1b[0m is not set (NODE_ENV)\n at x (y.js:1:2) lower_case Plain A1",
+                                        encoding="utf-8")
+    assert names(frames) == [["SHOP_JWT_SECRET", "NODE_ENV"]]
+
+
 def test_a_start_the_driver_did_not_launch_is_not_started(tmp_path):
     """A start the driver could not launch (`not_launched`): `not_started`, with `app_not_started`."""
     entry, gaps = outcome_of(tmp_path, "not_launched")
@@ -78,20 +100,169 @@ def test_a_start_the_driver_did_not_launch_is_not_started(tmp_path):
 
 @pytest.mark.parametrize("state,kind", [("no_address", "port_not_declared"), ("not_ready", "not_ready"),
                                         ("exited", "app_not_started")])
-def test_documents_that_a_live_or_ended_start_is_not_started(tmp_path, state, kind):
-    """A start alive with no address, alive and not ready, or ended with exit 0: all `not_started`, each with its
-    gap."""
-    # Open decisions D2 (whether «ready» means the process serves or the app is healthy) and D6 (whether CLIs and
-    # workers are starts with a state of their own, `completed` or `running`): the states a start can end in follow.
+def test_a_process_with_a_port_still_needs_a_ready_listener(tmp_path, state, kind):
     entry, gaps = outcome_of(tmp_path, state)
     assert entry["state"] == "not_started" and [gap["kind"] for gap in gaps] == [kind]
 
 
+@pytest.mark.parametrize("driver,state", [
+    ({"state": "exited", "exit": 0, "stopped": "exited"}, "completed"),
+    ({"state": "no_address", "stopped": "term"}, "running"),
+    ({"state": "exited", "exit": 2}, "not_started"),
+    ({"state": "exited", "signal": "SIGTERM"}, "not_started"),
+    ({"state": "no_address", "stopped": "external"}, "not_started"),
+])
+def test_a_command_without_a_declared_ui_or_port_needs_process_evidence(tmp_path, driver, state):
+    (tmp_path / "app-0.json").write_text(json.dumps(driver))
+    entry, gaps = runner.outcome(START, 0, None, "ended", tmp_path)
+    assert entry["state"] == state and bool(gaps) == (state == "not_started")
+    for target in ({"port": 8080}, {"surface": "desktop"}, {"requires_http": True}):
+        entry, gaps = runner.outcome({**START, **target}, 0, None, "ended", tmp_path)
+        assert entry["state"] == "not_started" and gaps
+
+
+def test_a_start_that_exits_gives_its_code_to_its_voice(tmp_path):
+    """A start that exits before it is ready keeps its exit code, as a build and a test do, so a correction round can
+    tell `exit 2` (a usage error) from `exit 1` (a missing setting)."""
+    (tmp_path / "app-0.json").write_text(json.dumps({"state": "exited", "exit": 2, "tail": "usage: shop run"}))
+    entry, gaps = runner.outcome(START, 0, None, "ended", tmp_path)
+    assert (entry["state"], entry["exit"]) == ("not_started", 2)
+    voices = runner.module_voices(START, 0, "passed", {}, [], set(), entry, gaps)
+    assert voices[-1] == {"voice": "start", "state": "failed", "exit_code": 2, "gap": "app_not_started"}
+    (tmp_path / "app-0.json").write_text(json.dumps({"state": "exited", "signal": "SIGKILL"}))
+    entry, gaps = runner.outcome(START, 0, None, "ended", tmp_path)
+    assert "exit" not in entry and "exit_code" not in runner.module_voices(START, 0, "passed", {}, [], set(), entry,
+                                                                           gaps)[-1]
+
+
+def test_a_start_shows_its_real_port_when_a_private_setting_has_the_same_number(tmp_path):
+    from daodan.core import container
+
+    driver = {"state": "ready", "port": 8080, "address": "http://localhost:8080/"}
+    values, path = {"PORT": "8080"}, tmp_path / "app-0.json"
+    for more, shown, port, address in (({}, [8080], 8080, "http://localhost:8080/"),
+                                       ({"BASE": "/"}, [8080], 8080, "http://localhost:8080[ledger/.env:BASE]"),
+                                       ({}, [], None, "http://localhost:[ledger/.env:PORT]/")):
+        path.write_text(json.dumps(container._redact(driver, container.masker({"ledger/.env": {**values, **more}}, shown))))
+        entry, gaps = runner.outcome({**START, "port": 8080}, 0, None, "ended", tmp_path)
+        assert (entry["state"], entry["port"], entry["address"], gaps) == ("ready", port, address, [])
+
+
+@pytest.mark.parametrize("status", [200, 500])
+def test_private_digits_in_a_probe_preserve_the_start_without_claiming_health(tmp_path, status):
+    from daodan.core import container
+
+    driver = {"state": "ready", "port": 3811, "probe": {"status": status, "path": "/"}}
+    hide = container.masker({".env": {"DEBUG": "0", "PORT": "3811"}})
+    path = tmp_path / "app-0.json"
+    path.write_text(json.dumps(container._redact(driver, hide)))
+    entry, [gap] = runner.outcome(START, 0, None, "ended", tmp_path)
+    assert entry["state"] == "ready" and entry["port"] is None and "probe" not in entry
+    assert gap["kind"] == "output_withheld" and gap["path"] == START["declared_in"]
+    assert "DEBUG" not in json.dumps([entry, gap])
+    driver["probe"]["status"] = "status unavailable"
+    path.write_text(json.dumps(driver))
+    assert runner.outcome(START, 0, None, "ended", tmp_path)[0]["state"] == "not_started"
+
+
+@pytest.mark.parametrize("argv", [["make", "test"], ["sh", "suite.sh"]])
+@pytest.mark.parametrize("code", [1, 2])
+def test_a_wrapper_exit_code_does_not_erase_tests_that_ran(argv, code):
+    run = {**START, "runner": argv[0], "script": True, "argv": argv}
+    marks = {"exit": f"{code} 1", "python": "3.12 1"}
+    summary = "1 failed, 1 passed in 0.02s\n"
+    for log, processes in [(summary, 1), (summary, 0), ("setup failed", 1), ("1 skipped in 0.01s", 1)]:
+        row, gaps = observer._outcome(run, marks, log, processes, "ended")
+        ran = log == summary and processes
+        assert row["state"] == ("ran" if ran else "not_started")
+        assert row["exit_code"] == code
+        assert gaps[0]["kind"] == ("tests_failed" if ran else "tests_not_started")
+
+
+@pytest.mark.parametrize("argv", [["python", "-m", "unittest"], ["python", "-m", "pytest"]])
+def test_a_direct_runner_keeps_its_own_exit_code_even_when_called_as_a_script(argv):
+    run = {**START, "runner": "python", "script": True, "argv": argv}
+    row, [gap] = observer._outcome(run, {"exit": "1 2", "python": "3.12 1"}, "", 1, "ended")
+    assert row["state"] == "ran" and gap["kind"] == "tests_failed"
+
+
+def test_a_wrapper_import_error_retains_the_exit_and_the_cause_without_claiming_a_test_failed():
+    run = {**START, "runner": "task", "script": True, "argv": ["task", "check"]}
+    log = "ModuleNotFoundError: No module named 'store'"
+    row, [gap] = observer._outcome(run, {"exit": "1 0", "python": "3.12 1"}, log, 1, "ended")
+    assert row["state"] == "not_started" and row["processes"] == row["exit_code"] == 1
+    assert gap["kind"] == "tests_not_started" and log in gap["detail"]
+
+
+def test_django_test_requires_a_unittest_summary_on_nonzero_exit_and_passes_on_zero():
+    test = {"root": ".", "runner": "django test", "argv": ["python", "manage.py", "test"],
+            "declared_in": ".github/workflows/tests.yml#jobs.test.steps.5", "source": "ci"}
+    inv = observer.invocation(test)
+    assert inv == {"argv": ["python", "manage.py", "test"], "script": True}
+    run = {**test, **inv}
+    setup_err, [gap] = observer._outcome(
+        run, {"exit": "1 1", "python": "3.12.3 1"}, "django.core.exceptions.ImproperlyConfigured: SECRET_KEY", 1, "ended")
+    assert setup_err["state"] == "not_started" and gap["kind"] == "tests_not_started"
+    failed, [fail_gap] = observer._outcome(
+        run, {"exit": "1 4", "python": "3.12.3 1"}, "Ran 18 tests in 0.412s\n\nFAILED (failures=2)\n", 1, "ended")
+    assert failed["state"] == "ran" and fail_gap["kind"] == "tests_failed"
+    assert "some tests failed" in fail_gap["detail"]
+    passed, ok_gaps = observer._outcome(
+        run, {"exit": "0 3", "python": "3.12.3 1"}, "Ran 18 tests in 0.390s\n\nOK\n", 1, "ended")
+    assert passed["state"] == "ran" and ok_gaps == []
+
+
+def test_django_test_behind_coverage_run_strips_coverage_and_keeps_manage_py():
+    from daodan.core.dynamic import module_runtime
+
+    cov_manage = {
+        "root": ".", "runner": "django test",
+        "argv": ["coverage", "run", "--omit=*/tests/*,*/migrations/*", "--source=hc", "manage.py", "test"],
+        "declared_in": ".github/workflows/coverage.yml#jobs.test.steps.3", "source": "ci",
+    }
+    assert observer.invocation(cov_manage) == {"argv": ["manage.py", "test"]}
+    assert observer.invocation({
+        "root": ".", "runner": "django test",
+        "argv": ["python3", "-m", "coverage", "run", "--source=app", "src/manage.py", "test", "--keepdb"],
+    }) == {"argv": ["src/manage.py", "test", "--keepdb"]}
+    assert observer.invocation({
+        "root": ".", "runner": "django test",
+        "argv": ["uv", "run", "coverage", "run", "-m", "django", "test", "--noinput"],
+    }) == {"argv": ["-m", "django", "test", "--noinput"]}
+    # Direct manage.py invocation without coverage stays unchanged.
+    assert observer.invocation({
+        "root": ".", "runner": "django test", "argv": ["python", "manage.py", "test"],
+    }) == {"argv": ["python", "manage.py", "test"], "script": True}
+    # Module runtime verify gate also unwraps coverage run so it does not fail with exit 127.
+    planned = module_runtime.tests(
+        {"tests": [cov_manage]}, {"root": ".", "family": "python"},
+    )
+    assert [row["argv"] for row in planned] == [["python3", "manage.py", "test"]]
+
+
+@pytest.mark.parametrize("summary, processes, verified", [
+    ("Ran 1 test in 0.020s\n\nFAILED (errors=1)", 1, True),
+    ("Ran 20 tests in 2.150s\r\n\r\nFAILED (failures=1)\r\n", 1, True),
+    ("Ran 0 tests in 0.000s\n\nFAILED (errors=1)", 1, False),
+    ("Ran 3 tests in 0.011s\n\nFAILED (errors=1)", 0, False),
+    ("Ran 3 tests in 0.011s\n\nOK\nPackaging FAILED", 1, True),
+    ("Ran 3 tests in 0.011s\n\nOK (skipped=2)", 1, True),
+    ("Ran 3 tests in 0.011s\n\nOK (skipped=3)", 1, False),
+    ("Ran 3 tests in 0.011s\n\nFAILED (errors=1, skipped=3)", 1, False),
+    ("Ran 3 tests in 0.011s\n\nOK (skipped=2, expected failures=1)", 1, True),
+    ("Ran 3 tests in 0.011s\n\nFAILED (", 1, False),
+    ("9" * 5000 + " passed in 1.01s", 1, False),
+])
+def test_a_failed_wrapper_needs_the_unittest_summary_and_recorder(summary, processes, verified):
+    run = {**START, "runner": "tool", "argv": ["tool", "check"], "script": True}
+    row, [gap] = observer._outcome(run, {"exit": "1 5", "python": "3.13 1"}, summary, processes, "ended")
+    assert row["state"] == ("ran" if verified else "not_started")
+    assert gap["kind"] == ("tests_failed" if verified else "tests_not_started")
+    assert "some tests failed" not in gap["detail"]
+
+
 # ------------------------------------------------------------------------------- what the map shows of it
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "An observed page that answered HTTP 500 becomes a screen of the map like any other, and no field keeps its "
-    "status (C10.9, R3-E.9)"))
 def test_an_error_page_is_not_an_ordinary_screen():
     """The exploration saw `/broken` answer 500 («500 Internal Server Error»). Correct: no screen for it, or the
     screen keeps the status 500."""
@@ -99,29 +270,26 @@ def test_an_error_page_is_not_an_ordinary_screen():
     observed = [{"root": ".", "pages": [{"url": "/broken", "title": "500 Internal Server Error", "status": 500,
                                          "controls": []}]}]
     screens = visual._collect_screens(".", {}, [], [], observed, {"/broken": "route:/broken"})
-    screen = screens.get("route:/broken")
-    assert screen is None or 500 in screen.values(), screen
+    assert screens["route:/broken"]["http_error"] == 500
+    observed[0]["pages"].extend({"url": "/broken", "status": code} for code in (200, 404, 999, "599"))
+    screens = visual._collect_screens(".", {}, [], [], observed, {"/broken": "route:/broken"})
+    assert screens["route:/broken"]["http_error"] == 500
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "A start with no declared surface and no UI target is planned as `web`, and nothing says the surface is a "
-    "default (C10.10, R3-E.10)"))
 def test_a_start_with_no_declared_surface_says_so():
     """`npm run start` with no surface stated. Correct: the planned start is not `web`, or it says the surface is a
     default."""
     start = {**START, "runner": "npm", "port": None, "needs_build": False}
     [planned] = app.plan({"starts": [start]})["apps"]
-    assert planned["surface"] != app.WEB or "surface_defaulted" in planned, planned
+    assert planned["surface"] == app.WEB and planned["surface_defaulted"] and not planned.get("requires_http")
+    [explicit] = app.plan({"starts": [{**start, "surface": app.WEB}]})["apps"]
+    assert explicit["requires_http"] and "surface_defaulted" not in explicit
 
 
 # ---------------------------------------------------------------------------- the image a preparation commits
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "A preparation with both a generation step and CI steps with packages commits two containers under the same tag "
-    "`daodan-prepared-<token>`, so the first image loses its name (R1-F.5)"))
 def test_a_preparation_commits_each_image_under_its_own_name():
-    """The fake engine; a run with `generate` and one CI step installing `file`. Correct: one commit, or one name
-    per commit."""
+    """CI starts from the prepared image. Execution uses the CI image and cleanup removes both."""
     import test_codebase_map_container as kit
     from daodan.core import container, preparation
     case = kit.FakeEngineTest("test_project_is_never_mounted_or_written_and_outputs_come_back")
@@ -130,10 +298,16 @@ def test_a_preparation_commits_each_image_under_its_own_name():
         step = {"declared_in": "w#s.0", "cwd": ".", "packages": ["file"]}
         with container.beside([], {}, [step]):
             case.run_operation(["exit", "0"], image=preparation.IMAGE, prepare=["exit", "0"], generate="true")
-        commits = [call for call in case.calls() if call[0] == "commit"]
+        calls = case.calls()
+        prepared, final = [call[2] for call in calls if call[0] == "commit"]
+        assert prepared != final
+        assert [image for create in case.created() for image in (prepared, final) if image in create] == [
+            prepared, prepared, final]
+        for image in (prepared, final):
+            assert ["image", "rm", "-f", image] in calls
+            assert not (case.state / "images" / image).exists()
     finally:
         case.doCleanups()
-    assert len(commits) <= 1 or len({call[2] for call in commits}) == len(commits), commits
 
 
 # ------------------------------------------------------------------------------------- a suite with no test

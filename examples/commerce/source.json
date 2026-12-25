@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/vercel/commerce",
+  "commit": "f7521d57d29f0eb3d23c1399cf9bb299d61fcd21",
+  "licence": "MIT",
+  "why": "Vercel Next.js 15.6 App Router e-commerce storefront (next.config.ts, pnpm-lock.yaml, React 19, Tailwind CSS v4, Server Actions, Route Handlers, Shopify Storefront GraphQL API, .env.example) giving Daodan a clean Next.js >= 15.5 (next typegen) App Router reference case beside next-subscriptions (14.2.3)."
+}

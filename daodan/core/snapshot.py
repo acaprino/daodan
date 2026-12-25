@@ -22,9 +22,9 @@ Subcommands:
         Write a structural snapshot; reuse parses only after checking file bytes.
         Also builds the lexical index, the module graph and the pre-map beside it
         (`--no-index` skips the first, `--no-modules` the other two; `modules.py` owns
-        the graph, `premap/` the pre-map built on it), then
-        starts the call-resolution engine pass in the background (`--no-engine`
-        skips it; `resolve_edges.py` owns it).
+        the graph, `premap/` the pre-map built on it). By default the background
+        engine pass runs the deferred build and route tools (`resolve_edges.py`).
+        With `--no-engine`, standalone discovery keeps those tools and skips the pass.
     diff <parent_run> <target> --out <run_dir>
         Diff a parent run's snapshot against the worktree; write changes.json/changes.md.
     carry <parent_run> <run_dir>
@@ -63,35 +63,34 @@ import tempfile
 import time
 from pathlib import Path
 
-from daodan.core.languages import READERS, SUPPORTED_EXTENSIONS, detect_language, get_adapter  # noqa: E402
-from daodan.core.languages.base import MAX_SYMBOL_LINE as MAX_STYLESHEET_LINE  # noqa: E402,F401
-from daodan.core.tree_scope import Perimeter  # noqa: E402
-from daodan.core import file_inventory  # noqa: E402
-from daodan.core import confinement  # noqa: E402
-from daodan.core.file_inventory import write as write_inventory, SCHEMA, _read_source, _temporary_beside, _text  # noqa: E402,F401
-from daodan.core.snapshot_store import (SnapshotStore, artifact_digest, file_headers, open_snapshot, resolve_run_snapshot)  # noqa: E402
-from daodan.core.source_files import (DOC_EXTENSIONS, git_info, hash_text, iter_files,  # noqa: E402,F401
-                          MANIFEST_FILES, MAX_FILE_BYTES, MAX_PARSE_BYTES, PRESENTATION_EXTENSIONS, read_text,
+from daodan.core.languages import READERS, SUPPORTED_EXTENSIONS, detect_language, get_adapter
+from daodan.core.languages.base import MAX_SYMBOL_LINE as MAX_STYLESHEET_LINE  # noqa: F401
+from daodan.core.tree_scope import Perimeter
+from daodan.core import file_inventory
+from daodan.core import confinement
+from daodan.core.file_inventory import write as write_inventory, SCHEMA, _read_source, _temporary_beside, _text  # noqa: F401
+from daodan.core.snapshot_store import (SnapshotStore, artifact_digest, file_headers, open_snapshot, resolve_run_snapshot)
+from daodan.core.source_files import (DOC_EXTENSIONS, git_info, hash_text, iter_files,  # noqa: F401
+                          MAX_FILE_BYTES, MAX_PARSE_BYTES, PRESENTATION_EXTENSIONS,
                           relative_to_root, repo_root, scope_record)
-from daodan.core.parser_identity import grammar_gaps, parser_fingerprint, PARSER_PACKAGES, parser_profile  # noqa: E402,F401
-from daodan.core.symbol_records import MAX_SIGNATURE_TEXT, signature_record, symbol_spans  # noqa: E402,F401
-from daodan.core.symbols_at import (_entity_record, MAX_DIFF_CHARS, parse_unified_diff, _snapshot_info,  # noqa: E402,F401
+from daodan.core.parser_identity import grammar_gaps, parser_fingerprint, parser_profile
+from daodan.core.symbol_records import MAX_SIGNATURE_TEXT, symbol_spans  # noqa: F401
+from daodan.core.symbols_at import (_entity_record, MAX_DIFF_CHARS, parse_unified_diff, _snapshot_info,  # noqa: F401
                         symbols_at, SYMBOLS_AT_SCHEMA)
-from daodan.core.import_resolution import (blast_radius, build_import_index, _by_basename, c_family_contexts,  # noqa: E402,F401
+from daodan.core.import_resolution import (blast_radius, build_import_index, _by_basename, c_family_contexts,  # noqa: F401
                                _C_FAMILY_SUFFIXES, context_key, iter_resolved_imports, module_targets,
                                _python_module_candidates, resolve_module, resolved_imports, _strip_jsonc_comments,
                                ts_path_config)
-from daodan.core.run_store import (_acquire_registry_lock, _artifact_bytes, _artifact_hash, CANONICAL_STORE,  # noqa: E402,F401
+from daodan.core.run_store import (_acquire_registry_lock, _artifact_bytes, _artifact_hash, CANONICAL_STORE,  # noqa: F401
                        _effective_flags, _hold, keep_local, own_store, _read_json, _read_registry, _reject_links,
                        _reject_links_below, _run_context,
                        RunControlError, STORE_MARKER, store_project, STORE_SCHEMA, update_registration, validate_store,
                        _write_json_atomic)
-from daodan.core.change_set import (_changes_markdown, cited_symbols, cmd_carry, _legacy_check, MARKER_PREFIX,  # noqa: E402,F401
-                        _match_cited_path, _path_index, PHASE_FILES, recommend, renumber_line, scan_claims)
+from daodan.core.change_set import (_changes_markdown, cited_symbols, cmd_carry, _legacy_check, MARKER_PREFIX,  # noqa: F401
+                        _match_cited_path, _path_index, PHASE_FILES, recommend, scan_claims)
 
 __all__ = [
     "DOC_EXTENSIONS",
-    "MANIFEST_FILES",
     "MARKER_PREFIX",
     "PHASE_FILES",
     "PRESENTATION_EXTENSIONS",
@@ -106,16 +105,13 @@ __all__ = [
     "module_targets",
     "parser_fingerprint",
     "parser_profile",
-    "read_text",
     "recommend",
-    "renumber_line",
     "repo_root",
     "resolve_module",
     "resolved_imports",
     "scan_claims",
     "parse_unified_diff",
     "scope_record",
-    "signature_record",
     "symbol_spans",
     "symbols_at",
     "ts_path_config",
@@ -125,10 +121,18 @@ _DETECT = object()  # `file_entry`'s language when none is given: detect it
 
 # A presentation file the product cannot read says so in its entry, never silently.
 UNREAD_STYLESHEETS = {
+    ".jade": "not read: no Pug reader in the product",
     ".pug": "not read: no Pug reader in the product",
     ".styl": "not read: no Stylus reader in the product",
     ".stylus": "not read: no Stylus reader in the product",
 }
+
+
+def _headers_only(manifest) -> dict[str, dict]:
+    """File headers without decompressing symbol payloads when `manifest` is a `SnapshotStore`."""
+    if isinstance(manifest, SnapshotStore):
+        return dict(manifest.iter_file_headers_only())
+    return manifest.get("files", {})
 
 
 def _record_parse(entry: dict, result, text: str, lines: list[str], profile: dict) -> dict:
@@ -144,7 +148,8 @@ def _record_parse(entry: dict, result, text: str, lines: list[str], profile: dic
     # this result as a successful native parse. The reader returns it in full.
     # A component without a script gives its grammar nothing to parse: no fallback.
     if profile["backend"] == "tree-sitter" and not any(
-        note.startswith(("parser=tree-sitter", "parser=sfc-no-script")) for note in result.notes
+        note == "parser=tree-sitter" or note.startswith(("parser=tree-sitter ", "parser=sfc-no-script"))
+        for note in result.notes
     ):
         entry["status"] = "parse-error"
     # A bare specifier can be a configured alias or workspace package. Its
@@ -262,16 +267,23 @@ class _SnapshotPass:
     """
 
     def __init__(self, format: str, previous, reusable: bool, fast_reuse: bool, metrics: dict, progress, rows: dict,
-                 unplanned: frozenset | set = frozenset()):
+                 unplanned: frozenset | set = frozenset(), root: Path | None = None):
         self.format = format
         self.previous = previous
         self.reusable = reusable
-        self.fast_reuse = fast_reuse
-        self.verified_headers = previous.verified_reusable_headers() if fast_reuse else {}
+        verified = previous.verified_reusable_headers() if fast_reuse else None
+        if verified is None:
+            self.fast_reuse = False
+            self.verified_headers = {}
+        else:
+            self.fast_reuse = fast_reuse
+            self.verified_headers = verified
         self.metrics = metrics
         self.progress = progress
         self.rows = rows  # the inventory's rows by path, corrected where a file changed since
         self.unplanned = unplanned  # the files the plan puts in no parse node: read as file-level, with the cause
+        self.root = root
+        self._stated_python: dict[str, dict | None] = {}
         self.writer = None
         self.count = 0
         self.exact_reused_paths: list[str] = []
@@ -279,6 +291,31 @@ class _SnapshotPass:
         self.profiles: list[dict] = []
         self.rejected: dict[str, list[tuple]] = {}  # One batch per reader that offers a native retry.
         self.gaps: list[dict] = []
+
+    def _python_newer_holds(self, old: dict, root: Path | None, rel: str) -> bool:
+        """A Python entry parsed via `python_newer.reread` is reusable only while its folder still states the same
+        newer Python from the same declaration file."""
+        if old.get("language") != "python":
+            return True
+        marker = next(
+            (note for note in (old.get("parser_notes") or ())
+             if isinstance(note, str) and note.startswith("parsed by Python ")),
+            None,
+        )
+        if marker is None:
+            return True
+        if root is None:
+            return False
+        from daodan.core.languages import python_newer
+        folder = rel.rsplit("/", 1)[0] if "/" in rel else ""
+        if folder not in self._stated_python:
+            self._stated_python[folder] = python_newer.stated(root, folder)
+        found = self._stated_python[folder]
+        return (
+            found is not None
+            and python_newer.newer(str(found["version"]))
+            and marker.endswith(f"for {found['version']} ({found['declared_in']})")
+        )
 
     def _advance(self) -> None:
         self.count += 1
@@ -294,12 +331,14 @@ class _SnapshotPass:
             self.writer.connection.execute("INSERT INTO observed_coverage VALUES(?,?)",
                                            (rel, _pack(observed_coverage(entry, data))))
 
-    def _fast_reused(self, rel: str, path: Path, row: dict) -> bool:
+    def _fast_reused(self, rel: str, path: Path, row: dict, *, macro_key: str | None = None) -> bool:
         """A header the previous SQLite snapshot verified, copied in bulk at the end instead of rewritten."""
         if not (self.fast_reuse and rel in self.verified_headers) or rel in self.unplanned:
             return False
         old_h = self.verified_headers[rel]
-        if not _reusable(old_h, path, row["raw_hash"], language=row["language"]):
+        if not _reusable(old_h, path, row["raw_hash"], macro_key, language=row["language"]):
+            return False
+        if not self._python_newer_holds(old_h, self.root, rel):
             return False
         self.metrics["cache_hits"] += 1
         self.profiles.append(old_h["parser_profile"])
@@ -317,7 +356,8 @@ class _SnapshotPass:
         old = self.previous.get_file(rel) if self.reusable else None
         language = None if rel in self.unplanned else self.rows[rel]["language"]
         key = None if macros is None else context_key(macros)
-        if old is not None and _reusable(old, path, raw_digest, key, language=language):
+        if (old is not None and _reusable(old, path, raw_digest, key, language=language)
+                and self._python_newer_holds(old, self.root, rel)):
             old["size"], old["mtime"] = len(data), mtime
             self.metrics["cache_hits"] += 1
             entry = old
@@ -398,7 +438,12 @@ class _SnapshotPass:
         deferred.reverse()  # popped from the end, in reading order, each source released once written
         while deferred:
             path, rel, mtime, data, parsed, raw_digest = deferred.pop()
-            entry = self._entry(path, rel, data, raw_digest, mtime, parsed, contexts[rel])
+            macros = contexts[rel]
+            if parsed is None and self._fast_reused(rel, path, self.rows[rel], macro_key=context_key(macros)):
+                del data
+                self._advance()
+                continue
+            entry = self._entry(path, rel, data, raw_digest, mtime, parsed, macros)
             self._put(rel, entry, data)
             del entry, data
             self._advance()
@@ -563,7 +608,7 @@ def _reading_of(listed, format: str, previous, progress) -> tuple[dict, "_Snapsh
     rows = dict(listed.iter_inventory())
     parse = {node["id"] for node in planning.parse_nodes(rows.items())}
     run = _SnapshotPass(format, previous, reusable, fast_reuse, metrics, progress, rows,
-                        {path for path, row in rows.items() if planning.node_of(row) not in parse})
+                        {path for path, row in rows.items() if planning.node_of(row) not in parse}, root=root)
     header = {"target": target_key, "root": root, "fingerprint": fingerprint, "metrics": metrics,
               "scope": listed.metadata["scope"], "unread": listed.metadata.get("unread") or {}, "git": listed.get("git"),
               "left_out": {key: listed.metadata[key] for key in ("excluded", "excluded_unknown", "gaps")
@@ -621,7 +666,7 @@ def compare_files(manifest: dict, target: Path, verify: bool = False,
         if isinstance(recorded_root, str) and recorded_root
         else repo_root(target).resolve()
     )
-    old = file_headers(manifest)
+    old = _headers_only(manifest)
     structural_refresh = manifest.get("parser_fingerprint") != parser_fingerprint()
     # What the inventory leaves out is not a file of the tree here either, or every comparison would call it added.
     current = file_inventory.inventoried_paths(target, root, manifest.get("gaps"))
@@ -905,7 +950,8 @@ def _bound_manifest(run_dir: Path, root: Path, state: dict, fresh: bool = False)
                 raise RunControlError("snapshot and state target bindings differ")
             if Path(manifest["root"]).resolve() != repo_root(target).resolve():
                 raise RunControlError("snapshot root differs from the target's repository binding")
-            for name in file_headers(manifest):
+            headers = _headers_only(manifest)
+            for name in headers:
                 relative = Path(name)
                 source = (Path(manifest["root"]) / relative).resolve()
                 if relative.is_absolute() or ".." in relative.parts:
@@ -925,7 +971,7 @@ def _bound_manifest(run_dir: Path, root: Path, state: dict, fresh: bool = False)
                 comparison = compare_files(manifest, target, verify=True)
                 if comparison["added"] or comparison["removed"] or comparison["modified"]:
                     raise RunControlError("worktree changed since the run snapshot; start a new run or update")
-                for name, entry in file_headers(manifest).items():
+                for name, entry in headers.items():
                     source = Path(manifest["root"]) / name
                     if not source.is_file() or hashlib.sha256(source.read_bytes()).hexdigest() != entry.get("raw_hash"):
                         raise RunControlError("worktree bytes changed since the run snapshot; start a new run or update")
@@ -1517,12 +1563,12 @@ def _since_published(published: Path, pstate: dict, manifest: Path) -> tuple[dic
     with ExitStack() as stack:
         base = stack.enter_context(open_snapshot(resolve_run_snapshot(published, pstate)))
         current = stack.enter_context(open_snapshot(manifest))
-        old, new = file_headers(base), file_headers(current)
+        old, new = _headers_only(base), _headers_only(current)
         delta = {"added": sorted(set(new) - set(old)), "removed": sorted(set(old) - set(new))}
         delta["modified"] = sorted(name for name in set(old) & set(new)
                                    if old[name].get("hash") != new[name].get("hash"))
         delta["unchanged"] = sorted(set(old) & set(new) - set(delta["modified"]))
-        return delta, compare_symbols(base, delta, entries=new)
+        return delta, compare_symbols(base, delta, entries=file_headers(current))
 
 
 def _refresh_locked(root: Path, published: Path, working: Path) -> dict:
@@ -1544,7 +1590,7 @@ def _refresh_locked(root: Path, published: Path, working: Path) -> dict:
             base = stack.enter_context(open_snapshot(resolve_run_snapshot(published if born else working, state)))
             raw: dict = {}
             comparison = compare_files(base, target, verify=True, raw_hashes=raw)
-            headers = file_headers(base)
+            headers = _headers_only(base)
             changed = sorted(comparison["added"] + comparison["removed"] + comparison["modified"]
                              + [name for name in comparison["unchanged"]
                                 if raw.get(name) != headers[name].get("raw_hash")])
@@ -1561,7 +1607,7 @@ def _refresh_locked(root: Path, published: Path, working: Path) -> dict:
         index = retrieval.ensure_index(manifest)
         if index["state"] != "fresh":
             raise ValueError(f"index: {index['state']}: {index.get('reason', '')}")
-        piped = pipeline.run(manifest, discovery_only=True, fast_scan=True)
+        piped = pipeline.initial_map(manifest)
         scanned = piped[pipeline.FindModules.NAME]
         if "failed" in scanned:
             raise ValueError(f"modules: {scanned['failed']}")
@@ -1803,8 +1849,8 @@ def cmd_write(args: argparse.Namespace) -> int:
     if not getattr(args, "no_modules", False):
         # The steps to `find_entry_points`: the stack, structure and module stack, then the entry points.
         from daodan.core import pipeline
-        piped = pipeline.run(Path(args.out), discovery_only=True,
-                             allow_all_hosts=getattr(args, "allow_all_hosts", False))
+        piped = pipeline.initial_map(Path(args.out), standalone=getattr(args, "no_engine", False),
+                                     allow_all_hosts=getattr(args, "allow_all_hosts", False))
         scanned = piped[pipeline.FindModules.NAME]
         if "failed" in scanned:
             print(f"modules: {scanned['failed']}", file=sys.stderr)
@@ -1974,6 +2020,9 @@ def cmd_symbols_at(args: argparse.Namespace) -> int:
 def cmd_stale_callers(args: argparse.Namespace) -> int:
     try:
         from daodan.core.semantic_store import build_stale_callers
+        if gate := query_gate(Path(args.manifest)):
+            print(json.dumps(gate, indent=2, sort_keys=True))
+            return 1
         with ExitStack() as stack:
             candidate = stack.enter_context(open_snapshot(Path(args.manifest)))
             base = stack.enter_context(open_snapshot(Path(args.base)))

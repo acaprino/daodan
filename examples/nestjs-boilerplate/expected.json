@@ -13,7 +13,7 @@
   {
    "name": "TypeORM",
    "unit": "nestjs-boilerplate",
-   "evidence": "package.json#L9"
+   "evidence": "package.json#L96"
   },
   {
    "name": "Mongoose",
@@ -73,7 +73,7 @@
    "evidence": "env-example-relational#L31"
   },
   {
-   "name": "Google Sign-In",
+   "name": "Google OAuth",
    "kind": "authentication",
    "evidence": "package.json#L77"
   },
@@ -83,9 +83,24 @@
    "evidence": "package.json#L72"
   },
   {
-   "name": "Facebook Login",
+   "name": "Facebook",
    "kind": "authentication",
    "evidence": "src/auth-facebook/auth-facebook.service.ts#L11"
+  },
+  {
+   "name": "Github Actions",
+   "kind": "ci",
+   "evidence": ".github/workflows/docker-e2e.yml#L1"
+  },
+  {
+   "name": "GitHub",
+   "kind": "releases",
+   "evidence": "package.json#L166"
+  },
+  {
+   "name": "Heroku",
+   "kind": "hosting",
+   "evidence": "README.md#L20"
   }
  ],
  "unknown": [

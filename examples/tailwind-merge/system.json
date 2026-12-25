@@ -3,7 +3,7 @@
  "root": "tailwind-merge",
  "scope": "sistema",
  "commit": "583baa23a75e6ccd6bc3982379657bdf41668e53",
- "made": "2026-12-02",
+ "made": "2026-12-23",
  "nodes": [
   {
    "name": "tailwind-merge",
@@ -11,7 +11,7 @@
    "members": [
     "."
    ],
-   "what": "Utility to merge Tailwind CSS classes without style conflicts and framework plugins.",
+   "what": "Library that merges Tailwind CSS classes without style conflicts, with a generator and Vite and Next.js plugins that adapt it to the theme of a project.",
    "proof": [
     {
      "at": "packages/tailwind-merge/src/lib/tw-merge.ts:4",
@@ -22,7 +22,7 @@
   {
    "name": "Library consumer",
    "type": "attore",
-   "what": "Combines Tailwind CSS class strings in an application.",
+   "what": "Application developer or component author who combines Tailwind CSS class strings with the library or its plugins.",
    "proof": [
     {
      "at": "README.md:19",
@@ -58,7 +58,11 @@
     }
    ],
    "members": [
-    "packages/tailwind-merge/src/lib/merge-classlist.ts"
+    "packages/tailwind-merge/src/lib/merge-classlist.ts",
+    "packages/tailwind-merge/src/lib/class-group-utils.ts",
+    "packages/tailwind-merge/src/lib/config-utils.ts",
+    "packages/tailwind-merge/src/lib/parse-class-name.ts",
+    "packages/tailwind-merge/src/lib/sort-modifiers.ts"
    ],
    "inside": "tailwind-merge"
   },
@@ -95,27 +99,35 @@
   {
    "name": "Plugin runtime generation",
    "type": "funzionalità",
-   "what": "Shared core and configurator generate the project-specific merge runtime.",
+   "what": "Shared plugin core that keeps the generated merge runtime of a project and regenerates it when its CSS files or used classes change.",
    "proof": [
     {
-     "at": "packages/vite/src/index.ts:11",
-     "has": "from '@tailwind-merge/plugin-core'"
+     "at": "packages/plugin-core/src/generation.ts:109",
+     "has": "const result = await generate({"
+    },
+    {
+     "at": "packages/plugin-core/src/generation-session.ts:25",
+     "has": "export function createGenerationSession"
     }
    ],
    "members": [
-    "packages/plugin-core/src",
-    "packages/configurator/src"
+    "packages/plugin-core/src/generation.ts",
+    "packages/plugin-core/src/generation-session.ts"
    ],
    "inside": "tailwind-merge"
   },
   {
    "name": "Github Actions",
    "type": "servizio o API",
-   "what": "Builds packages and runs export gates in GitHub Actions.",
+   "what": "Runs the workflows of the repository: checks, publications, reports, labels and analyses.",
    "proof": [
     {
      "at": ".github/workflows/test.yml:37",
      "has": "test:exports"
+    },
+    {
+     "at": ".github/workflows/test.yml:3",
+     "has": "on:"
     }
    ],
    "position": "external",
@@ -136,9 +148,475 @@
    ],
    "members": [
     ".github/workflows/test.yml",
-    "packages/tailwind-merge/scripts",
+    "packages/tailwind-merge/scripts/test-built-package-exports.cjs",
+    "packages/tailwind-merge/scripts/test-built-package-exports.mjs",
     "packages/vite/scripts",
     "packages/next/scripts"
+   ],
+   "inside": "tailwind-merge"
+  },
+  {
+   "name": "Workspace test suite",
+   "type": "altro",
+   "what": "Vitest suites of the five packages and of the local GitHub actions, run together from the root.",
+   "proof": [
+    {
+     "at": "vitest.config.mts:9",
+     "has": "'packages/*'"
+    }
+   ],
+   "members": [
+    "vitest.config.mts",
+    "packages/tailwind-merge/tests",
+    "packages/configurator/tests",
+    "packages/plugin-core/tests",
+    "packages/vite/tests",
+    "packages/next/tests"
+   ],
+   "inside": "tailwind-merge"
+  },
+  {
+   "name": "Merge function configuration",
+   "type": "funzionalità",
+   "what": "Creates a merge function from the default configuration, an extension or a full configuration of the consumer.",
+   "proof": [
+    {
+     "at": "packages/tailwind-merge/src/lib/extend-tailwind-merge.ts:23",
+     "has": "mergeConfigs(getDefaultConfig(), configExtension)"
+    }
+   ],
+   "members": [
+    "packages/tailwind-merge/src/lib/extend-tailwind-merge.ts",
+    "packages/tailwind-merge/src/lib/merge-configs.ts",
+    "packages/tailwind-merge/src/lib/default-config.ts",
+    "packages/tailwind-merge/src/lib/from-theme.ts"
+   ],
+   "inside": "tailwind-merge"
+  },
+  {
+   "name": "Merged class list cache",
+   "type": "entità",
+   "what": "In-memory cache of the merged class lists of one merge function.",
+   "proof": [
+    {
+     "at": "packages/tailwind-merge/src/lib/lru-cache.ts:20",
+     "has": "let cache: Record<Key, Value>"
+    }
+   ],
+   "members": [
+    "packages/tailwind-merge/src/lib/lru-cache.ts"
+   ],
+   "inside": "tailwind-merge"
+  },
+  {
+   "name": "CSS entrypoint discovery",
+   "type": "funzionalità",
+   "what": "Finds the only Tailwind CSS root of a project, or fails when several files can be the root.",
+   "proof": [
+    {
+     "at": "packages/plugin-core/src/discovery.ts:24",
+     "has": "export async function discoverCssRoot"
+    }
+   ],
+   "members": [
+    "packages/plugin-core/src/discovery.ts"
+   ],
+   "inside": "tailwind-merge"
+  },
+  {
+   "name": "Configuration generator",
+   "type": "funzionalità",
+   "what": "Loads the Tailwind design system of a project, classifies its classes and emits a merge module, pruned to the used classes on request.",
+   "proof": [
+    {
+     "at": "packages/configurator/src/generate.ts:59",
+     "has": "export async function generate("
+    }
+   ],
+   "members": [
+    "packages/configurator/src"
+   ],
+   "inside": "tailwind-merge"
+  },
+  {
+   "name": "Source class scanning",
+   "type": "funzionalità",
+   "what": "Finds the class names used in the project sources with the Tailwind scanner and applies the inline safelist.",
+   "proof": [
+    {
+     "at": "packages/configurator/src/scan.ts:87",
+     "has": "scanner.scan()"
+    }
+   ],
+   "members": [
+    "packages/configurator/src/scan.ts"
+   ],
+   "inside": "tailwind-merge"
+  },
+  {
+   "name": "Configurator command line",
+   "type": "funzionalità",
+   "what": "Writes the generated merge module to a file or checks that a committed file is up to date.",
+   "proof": [
+    {
+     "at": "packages/configurator/src/cli.ts:3",
+     "has": "await runCli(process.argv.slice(2))"
+    }
+   ],
+   "members": [
+    "packages/configurator/src/cli.ts",
+    "packages/configurator/src/run-cli.ts"
+   ],
+   "inside": "tailwind-merge"
+  },
+  {
+   "name": "Tailwind CSS entrypoint",
+   "type": "filesystem",
+   "what": "CSS file of the consumer project that imports Tailwind and holds its theme.",
+   "proof": [
+    {
+     "at": "packages/plugin-core/src/generation.ts:83",
+     "has": "readFile(options.cssPath"
+    },
+    {
+     "at": "packages/configurator/src/run-cli.ts:33",
+     "has": "readFile(inputPath"
+    }
+   ],
+   "position": "external"
+  },
+  {
+   "name": "Project source files",
+   "type": "filesystem",
+   "what": "Templates and components of the consumer project where Tailwind classes are used.",
+   "proof": [
+    {
+     "at": "packages/plugin-core/src/generation.ts:98",
+     "has": "autoDetectBases: options.prune.autoDetectBases"
+    }
+   ],
+   "position": "external"
+  },
+  {
+   "name": "Generated merge module file",
+   "type": "filesystem",
+   "what": "Module that the consumer project keeps when it uses the configurator command line.",
+   "proof": [
+    {
+     "at": "packages/configurator/src/run-cli.ts:90",
+     "has": "writeFile(outputPath, code)"
+    }
+   ],
+   "position": "external"
+  },
+  {
+   "name": "Repository maintainer",
+   "type": "attore",
+   "what": "Prepares and publishes the releases of the packages.",
+   "proof": [
+    {
+     "at": "agents/release-workflow.md:3",
+     "has": "preparing release changelog entries"
+    },
+    {
+     "at": "packages/tailwind-merge/package.json:68",
+     "has": "pnpm version --tag-version-prefix=tailwind-merge@"
+    }
+   ],
+   "position": "external"
+  },
+  {
+   "name": "Contributor",
+   "type": "attore",
+   "what": "Opens pull requests, issues and discussions on the repository.",
+   "proof": [
+    {
+     "at": ".github/workflows/label.yml:6",
+     "has": "pull_request_target:"
+    },
+    {
+     "at": ".github/workflows/metrics-report.yml:3",
+     "has": "pull_request"
+    }
+   ],
+   "position": "external"
+  },
+  {
+   "name": "GitHub",
+   "type": "servizio o API",
+   "what": "Hosts the repository, its releases, issues, pull requests and discussions.",
+   "proof": [
+    {
+     "at": ".github/actions/release-commenter/index.js:16",
+     "has": "https://api.github.com"
+    }
+   ],
+   "position": "external",
+   "registry": "github",
+   "family": "provider",
+   "role": "source repository, releases, issues and pull requests",
+   "mode": "REST and GraphQL calls from actions, gh CLI in workflows"
+  },
+  {
+   "name": "npm registry",
+   "type": "servizio o API",
+   "what": "Serves the published packages and receives the dev and release versions.",
+   "proof": [
+    {
+     "at": ".github/workflows/npm-publish.yml:189",
+     "has": "pnpm publish --access public --provenance"
+    },
+    {
+     "at": ".github/actions/release-commenter/index.js:12",
+     "has": "https://registry.npmjs.org"
+    }
+   ],
+   "position": "external",
+   "registry": "npm",
+   "family": "provider",
+   "role": "registry of the published packages",
+   "mode": "pnpm publish from CI with provenance, HTTPS reads of versions and tarballs"
+  },
+  {
+   "name": "CodSpeed",
+   "type": "servizio o API",
+   "what": "Receives the benchmark results of the library.",
+   "proof": [
+    {
+     "at": ".github/workflows/benchmark.yml:27",
+     "has": "CodSpeedHQ/action"
+    }
+   ],
+   "position": "external",
+   "family": "provider",
+   "role": "performance tracking",
+   "mode": "GitHub action with tokenless upload"
+  },
+  {
+   "name": "GitHub CodeQL",
+   "type": "servizio o API",
+   "what": "Analyses the JavaScript code and the workflows for security defects.",
+   "proof": [
+    {
+     "at": ".github/workflows/codeql-analysis.yml:41",
+     "has": "github/codeql-action/analyze"
+    }
+   ],
+   "position": "external",
+   "registry": "github.codeql",
+   "family": "provider",
+   "role": "code scanning",
+   "mode": "workflow action"
+  },
+  {
+   "name": "Renovate",
+   "type": "servizio o API",
+   "what": "Proposes the dependency updates of the repository.",
+   "proof": [
+    {
+     "at": ".github/renovate.json:3",
+     "has": "\"extends\""
+    }
+   ],
+   "position": "external",
+   "registry": "renovate",
+   "family": "provider",
+   "role": "dependency update pull requests",
+   "mode": "repository configuration file read by the bot"
+  },
+  {
+   "name": "Release preparation scripts",
+   "type": "altro",
+   "what": "Bump the version of one package, move the documentation links to its new tag and refresh its README.",
+   "proof": [
+    {
+     "at": "scripts/update-pinned-links.mjs:98",
+     "has": "fs.writeFileSync(filePath, nextContent)"
+    }
+   ],
+   "members": [
+    "scripts/update-pinned-links.mjs",
+    "scripts/pin-readme-links.mjs",
+    "packages/tailwind-merge/scripts/update-readme.mjs"
+   ],
+   "inside": "tailwind-merge"
+  },
+  {
+   "name": "Package documentation",
+   "type": "filesystem",
+   "what": "README files and documentation pages of the repository whose links point to a release tag.",
+   "proof": [
+    {
+     "at": "README.md:3",
+     "has": "This section is autogenerated"
+    }
+   ],
+   "members": [
+    "README.md",
+    "packages/tailwind-merge/docs",
+    "packages/tailwind-merge/README.md",
+    "packages/vite/README.md",
+    "packages/next/README.md"
+   ],
+   "inside": "tailwind-merge"
+  },
+  {
+   "name": "Package publication",
+   "type": "altro",
+   "what": "Workflow that builds, checks and publishes the packages to npm.",
+   "proof": [
+    {
+     "at": ".github/workflows/npm-publish.yml:189",
+     "has": "pnpm publish --access public --provenance"
+    }
+   ],
+   "members": [
+    ".github/workflows/npm-publish.yml"
+   ],
+   "inside": "tailwind-merge"
+  },
+  {
+   "name": "Dev version stamping",
+   "type": "altro",
+   "what": "Writes a version with the commit SHA in the manifests and pins the plugins to the library of the same commit.",
+   "proof": [
+    {
+     "at": "scripts/stamp-dev-version.mjs:27",
+     "has": "`${manifest.version}${devSuffix}`"
+    }
+   ],
+   "members": [
+    "scripts/stamp-dev-version.mjs"
+   ],
+   "inside": "tailwind-merge"
+  },
+  {
+   "name": "Published library check",
+   "type": "altro",
+   "what": "Stops a plugin release when the published library lacks an export that the plugin imports.",
+   "proof": [
+    {
+     "at": "scripts/check-library-release.mjs:21",
+     "has": "collectUnstableImports("
+    }
+   ],
+   "members": [
+    "scripts/check-library-release.mjs"
+   ],
+   "inside": "tailwind-merge"
+  },
+  {
+   "name": "Release commenter",
+   "type": "altro",
+   "what": "GitHub action that comments the issues and pull requests contained in a release.",
+   "proof": [
+    {
+     "at": ".github/actions/release-commenter/index.js:388",
+     "has": "await postCommentsAndLabels("
+    }
+   ],
+   "members": [
+    ".github/actions/release-commenter",
+    ".github/workflows/comment-released-prs-and-issues.yml"
+   ],
+   "inside": "tailwind-merge"
+  },
+  {
+   "name": "Bundle size report",
+   "type": "altro",
+   "what": "GitHub action that measures the library at the head and base of a pull request.",
+   "proof": [
+    {
+     "at": ".github/actions/metrics-report/src/get-package-size.mjs:23",
+     "has": "export async function getPackageSize"
+    }
+   ],
+   "members": [
+    ".github/actions/metrics-report/src/main.mjs",
+    ".github/actions/metrics-report/src/get-package-size.mjs",
+    ".github/actions/metrics-report/src/get-size-metrics-report-content.mjs",
+    ".github/workflows/metrics-report.yml"
+   ],
+   "inside": "tailwind-merge"
+  },
+  {
+   "name": "Metrics report comment body",
+   "type": "filesystem",
+   "what": "Text file passed as an artifact from the job that measures to the job that comments.",
+   "proof": [
+    {
+     "at": ".github/workflows/metrics-report.yml:24",
+     "has": "metrics-report-comment.md"
+    }
+   ],
+   "members": [
+    ".github/workflows/metrics-report.yml"
+   ],
+   "inside": "tailwind-merge"
+  },
+  {
+   "name": "Metrics comment posting",
+   "type": "altro",
+   "what": "Script that creates or updates the size comment of a pull request.",
+   "proof": [
+    {
+     "at": ".github/actions/metrics-report/src/post-comment.mjs:14",
+     "has": "await setMetricsReportComment({"
+    }
+   ],
+   "members": [
+    ".github/actions/metrics-report/src/post-comment.mjs",
+    ".github/actions/metrics-report/src/metrics-report-comment.mjs"
+   ],
+   "inside": "tailwind-merge"
+  },
+  {
+   "name": "Release drafts and labels",
+   "type": "altro",
+   "what": "Workflows that keep one release draft per package and label issues, pull requests and discussions.",
+   "proof": [
+    {
+     "at": ".github/workflows/draft-release.yml:19",
+     "has": "release-drafter/release-drafter"
+    }
+   ],
+   "members": [
+    ".github/workflows/draft-release.yml",
+    ".github/workflows/label.yml",
+    ".github/release-drafter-tailwind-merge.yml",
+    ".github/release-drafter-vite.yml",
+    ".github/release-drafter-next.yml"
+   ],
+   "inside": "tailwind-merge"
+  },
+  {
+   "name": "Merge benchmark",
+   "type": "altro",
+   "what": "Benchmark of twMerge run in CI.",
+   "proof": [
+    {
+     "at": ".github/workflows/benchmark.yml:31",
+     "has": "pnpm --filter tailwind-merge bench"
+    }
+   ],
+   "members": [
+    "packages/tailwind-merge/tests/tw-merge.benchmark.ts",
+    ".github/workflows/benchmark.yml"
+   ],
+   "inside": "tailwind-merge"
+  },
+  {
+   "name": "Weekly code scanning",
+   "type": "lavoro a orario",
+   "what": "CodeQL analysis started every week, on pushes to main and on pull requests that touch actions or workflows.",
+   "proof": [
+    {
+     "at": ".github/workflows/codeql-analysis.yml:12",
+     "has": "cron: '30 8 * * 5'"
+    }
+   ],
+   "members": [
+    ".github/workflows/codeql-analysis.yml"
    ],
    "inside": "tailwind-merge"
   }
@@ -153,6 +631,7 @@
    "nodes": [
     "Library consumer",
     "twMerge library API",
+    "Merged class list cache",
     "Conflict resolution"
    ],
    "entries": [
@@ -160,6 +639,16 @@
      "node": "Library consumer",
      "kind": "comando",
      "what": "Calls twMerge with a set of Tailwind class strings."
+    }
+   ],
+   "effects": [
+    {
+     "node": "twMerge library API",
+     "what": "Returns the surviving class string, for example h-min from h-10 h-min."
+    },
+    {
+     "node": "Merged class list cache",
+     "what": "Keeps the result, so the same class list is not resolved again."
     }
    ],
    "arrows": [
@@ -172,6 +661,14 @@
      "has": "twMerge('px-2"
     },
     {
+     "from": "Merged class list cache",
+     "to": "twMerge library API",
+     "kind": "legge",
+     "data": "Result already computed for the same joined class list",
+     "cite": "packages/tailwind-merge/src/lib/create-tailwind-merge.ts:35",
+     "has": "cacheGet(classList)"
+    },
+    {
      "from": "twMerge library API",
      "to": "Conflict resolution",
      "kind": "chiama",
@@ -181,17 +678,1913 @@
     },
     {
      "from": "Conflict resolution",
+     "to": "Conflict resolution",
+     "kind": "trasforma",
+     "data": "Classes scanned from the last to the first, dropping the ones a later class overrides",
+     "cite": "packages/tailwind-merge/src/lib/merge-classlist.ts:97",
+     "has": "classGroupsInConflict.indexOf(classId)"
+    },
+    {
+     "from": "Conflict resolution",
      "to": "twMerge library API",
      "kind": "trasferisce",
      "data": "Class list with earlier conflicts removed",
-     "cite": "packages/tailwind-merge/src/lib/merge-classlist.ts:97",
-     "has": "classGroupsInConflict.indexOf(classId)"
+     "cite": "packages/tailwind-merge/src/lib/merge-classlist.ts:114",
+     "has": "return result"
+    },
+    {
+     "from": "twMerge library API",
+     "to": "Merged class list cache",
+     "kind": "scrive",
+     "data": "Merged class list",
+     "cite": "packages/tailwind-merge/src/lib/create-tailwind-merge.ts:42",
+     "has": "cacheSet(classList, result)"
+    }
+   ]
+  },
+  {
+   "name": "Load the generated merge runtime in Vite",
+   "area": "funzioni principali",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Library consumer",
+    "Vite integration",
+    "CSS entrypoint discovery",
+    "Tailwind CSS entrypoint",
+    "Plugin runtime generation",
+    "Source class scanning",
+    "Project source files",
+    "Configuration generator",
+    "twMerge library API"
+   ],
+   "entries": [
+    {
+     "node": "Library consumer",
+     "kind": "comando",
+     "what": "Runs a Vite build of a project that imports the runtime of the plugin."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Vite integration",
+     "what": "The bundle holds the merge function of the project theme, pruned to the used classes, and a failed generation stops the build."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Library consumer",
+     "to": "Vite integration",
+     "kind": "attiva",
+     "data": "Plugin and its options in the Vite configuration",
+     "cite": "packages/vite/README.md:11",
+     "has": "tailwindMerge()"
+    },
+    {
+     "from": "Vite integration",
+     "to": "CSS entrypoint discovery",
+     "kind": "chiama",
+     "data": "Project root to search, when the css option is not set",
+     "cite": "packages/vite/src/index.ts:87",
+     "has": "discoverCssRoot(config.root"
+    },
+    {
+     "from": "Tailwind CSS entrypoint",
+     "to": "CSS entrypoint discovery",
+     "kind": "legge",
+     "data": "CSS files that import Tailwind or use its directives",
+     "cite": "packages/plugin-core/src/discovery.ts:104",
+     "has": "readFile(file, 'utf-8')"
+    },
+    {
+     "from": "Vite integration",
+     "to": "Plugin runtime generation",
+     "kind": "attiva",
+     "data": "CSS entrypoint, prune settings and Vite resolvers",
+     "cite": "packages/vite/src/index.ts:266",
+     "has": "createGenerationSession({"
+    },
+    {
+     "from": "Tailwind CSS entrypoint",
+     "to": "Plugin runtime generation",
+     "kind": "legge",
+     "data": "Text of the CSS entrypoint",
+     "cite": "packages/plugin-core/src/generation.ts:83",
+     "has": "readFile(options.cssPath"
+    },
+    {
+     "from": "Plugin runtime generation",
+     "to": "Source class scanning",
+     "kind": "chiama",
+     "data": "CSS text and base directories to scan",
+     "cite": "packages/plugin-core/src/generation.ts:95",
+     "has": "createSourceScanner({"
+    },
+    {
+     "from": "Project source files",
+     "to": "Source class scanning",
+     "kind": "legge",
+     "data": "Class names found in the sources",
+     "cite": "packages/configurator/src/scan.ts:87",
+     "has": "scanner.scan()"
+    },
+    {
+     "from": "Plugin runtime generation",
+     "to": "Configuration generator",
+     "kind": "chiama",
+     "data": "CSS text, encoding, cache size and used classes",
+     "cite": "packages/plugin-core/src/generation.ts:109",
+     "has": "await generate({"
+    },
+    {
+     "from": "Configuration generator",
+     "to": "Configuration generator",
+     "kind": "trasforma",
+     "data": "Class groups reduced to the used classes",
+     "cite": "packages/configurator/src/generate.ts:154",
+     "has": "prunePlan(plan, usedClasses)"
+    },
+    {
+     "from": "Configuration generator",
+     "to": "Plugin runtime generation",
+     "kind": "trasferisce",
+     "data": "Generated module source",
+     "cite": "packages/configurator/src/generate.ts:156",
+     "has": "emitModule(finalPlan, emitOptions)"
+    },
+    {
+     "from": "Vite integration",
+     "to": "Plugin runtime generation",
+     "kind": "chiama",
+     "data": "Request of the module for the virtual runtime import",
+     "cite": "packages/vite/src/index.ts:355",
+     "has": "session.generation"
+    },
+    {
+     "from": "Plugin runtime generation",
+     "to": "Vite integration",
+     "kind": "trasferisce",
+     "data": "Generated module source when generation succeeds",
+     "cite": "packages/vite/src/index.ts:359",
+     "has": "generated.code"
+    },
+    {
+     "from": "Vite integration",
+     "to": "twMerge library API",
+     "kind": "usa",
+     "data": "Library functions that the generated module imports",
+     "cite": "packages/vite/src/tailwind-merge.ts:8",
+     "has": "export * from 'tailwind-merge'"
+    }
+   ]
+  },
+  {
+   "name": "Generate the merge runtime in the Next.js loader",
+   "area": "funzioni principali",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Library consumer",
+    "Next.js integration",
+    "CSS entrypoint discovery",
+    "Tailwind CSS entrypoint",
+    "Plugin runtime generation",
+    "Source class scanning",
+    "Project source files",
+    "Configuration generator",
+    "twMerge library API"
+   ],
+   "entries": [
+    {
+     "node": "Library consumer",
+     "kind": "comando",
+     "what": "Runs next build or next dev on a project wrapped with withTailwindMerge."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Next.js integration",
+     "what": "The loader returns the module of the project theme and registers its files, so a later change runs it again."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Library consumer",
+     "to": "Next.js integration",
+     "kind": "attiva",
+     "data": "The documented Next.js example wraps the existing configuration.",
+     "cite": "packages/next/docs/getting-started.md:39",
+     "has": "withTailwindMerge(nextConfig)"
+    },
+    {
+     "from": "Next.js integration",
+     "to": "Next.js integration",
+     "kind": "usa",
+     "data": "Loader rule on the runtime file for Turbopack and webpack",
+     "cite": "packages/next/src/index.ts:74",
+     "has": "webpackConfig.module.rules.push"
+    },
+    {
+     "from": "Next.js integration",
+     "to": "CSS entrypoint discovery",
+     "kind": "chiama",
+     "data": "Project root to search, when the css option is not set",
+     "cite": "packages/next/src/loader.ts:65",
+     "has": "discoverCssRoot(root"
+    },
+    {
+     "from": "Tailwind CSS entrypoint",
+     "to": "CSS entrypoint discovery",
+     "kind": "legge",
+     "data": "CSS files that import Tailwind or use its directives",
+     "cite": "packages/plugin-core/src/discovery.ts:104",
+     "has": "readFile(file, 'utf-8')"
+    },
+    {
+     "from": "Next.js integration",
+     "to": "Plugin runtime generation",
+     "kind": "chiama",
+     "data": "First generation or refresh of the existing session",
+     "cite": "packages/next/src/loader.ts:102",
+     "has": "session.refresh()"
+    },
+    {
+     "from": "Plugin runtime generation",
+     "to": "Plugin runtime generation",
+     "kind": "usa",
+     "data": "Modification times of the CSS files and hash of the used classes, to reuse an unchanged module",
+     "cite": "packages/plugin-core/src/generation-session.ts:69",
+     "has": "dependenciesChanged(previous)"
+    },
+    {
+     "from": "Tailwind CSS entrypoint",
+     "to": "Plugin runtime generation",
+     "kind": "legge",
+     "data": "Text of the CSS entrypoint",
+     "cite": "packages/plugin-core/src/generation.ts:83",
+     "has": "readFile(options.cssPath"
+    },
+    {
+     "from": "Plugin runtime generation",
+     "to": "Source class scanning",
+     "kind": "chiama",
+     "data": "CSS text and project directory, when pruning is on",
+     "cite": "packages/plugin-core/src/generation.ts:95",
+     "has": "createSourceScanner({"
+    },
+    {
+     "from": "Project source files",
+     "to": "Source class scanning",
+     "kind": "legge",
+     "data": "Class names found in the sources",
+     "cite": "packages/configurator/src/scan.ts:87",
+     "has": "scanner.scan()"
+    },
+    {
+     "from": "Plugin runtime generation",
+     "to": "Configuration generator",
+     "kind": "chiama",
+     "data": "CSS text, encoding, cache size and used classes",
+     "cite": "packages/plugin-core/src/generation.ts:109",
+     "has": "await generate({"
+    },
+    {
+     "from": "Configuration generator",
+     "to": "Plugin runtime generation",
+     "kind": "trasferisce",
+     "data": "Generated module source",
+     "cite": "packages/configurator/src/generate.ts:156",
+     "has": "emitModule(finalPlan, emitOptions)"
+    },
+    {
+     "from": "Plugin runtime generation",
+     "to": "twMerge library API",
+     "kind": "usa",
+     "data": "Library functions that the generated module imports",
+     "cite": "packages/plugin-core/src/generation.ts:225",
+     "has": "export { createTailwindMerge, mergeConfigs, twJoin, validators }"
+    },
+    {
+     "from": "Plugin runtime generation",
+     "to": "Next.js integration",
+     "kind": "trasferisce",
+     "data": "Generated module source",
+     "cite": "packages/next/src/loader.ts:38",
+     "has": "generated?.code"
+    },
+    {
+     "from": "Next.js integration",
+     "to": "Tailwind CSS entrypoint",
+     "kind": "ascolta",
+     "data": "CSS and configuration files whose change runs the loader again",
+     "cite": "packages/next/src/loader.ts:143",
+     "has": "context.addDependency(dependency)"
+    },
+    {
+     "from": "Next.js integration",
+     "to": "Project source files",
+     "kind": "ascolta",
+     "data": "Source folders whose change runs the loader again, when pruning is on",
+     "cite": "packages/next/src/loader.ts:148",
+     "has": "context.addContextDependency(source.base)"
+    }
+   ]
+  },
+  {
+   "name": "Create a merge function with custom classes",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Library consumer",
+    "Merge function configuration",
+    "twMerge library API",
+    "Conflict resolution"
+   ],
+   "entries": [
+    {
+     "node": "Library consumer",
+     "kind": "comando",
+     "what": "Calls extendTailwindMerge with extra class groups, theme values or a configuration callback."
     }
    ],
    "effects": [
     {
      "node": "twMerge library API",
-     "what": "Returns the surviving class string, for example h-min from h-10 h-min."
+     "what": "Returns a merge function that builds its configuration on the first call."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Library consumer",
+     "to": "Merge function configuration",
+     "kind": "chiama",
+     "data": "Configuration extension",
+     "cite": "packages/tailwind-merge/docs/recipes.md:18",
+     "has": "extendTailwindMerge({"
+    },
+    {
+     "from": "Merge function configuration",
+     "to": "Merge function configuration",
+     "kind": "trasforma",
+     "data": "Default configuration merged with the extension",
+     "cite": "packages/tailwind-merge/src/lib/extend-tailwind-merge.ts:23",
+     "has": "mergeConfigs(getDefaultConfig(), configExtension)"
+    },
+    {
+     "from": "Merge function configuration",
+     "to": "twMerge library API",
+     "kind": "chiama",
+     "data": "Configuration callback of the new merge function",
+     "cite": "packages/tailwind-merge/src/lib/extend-tailwind-merge.ts:22",
+     "has": "createTailwindMerge("
+    },
+    {
+     "from": "twMerge library API",
+     "to": "Conflict resolution",
+     "kind": "attiva",
+     "data": "Class lookup, parser and cache built from the configuration on the first call",
+     "cite": "packages/tailwind-merge/src/lib/create-tailwind-merge.ts:26",
+     "has": "createConfigUtils(config)"
+    }
+   ]
+  },
+  {
+   "name": "Generate a merge module from the command line",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Library consumer",
+    "Configurator command line",
+    "Tailwind CSS entrypoint",
+    "Source class scanning",
+    "Project source files",
+    "Configuration generator",
+    "Generated merge module file"
+   ],
+   "entries": [
+    {
+     "node": "Library consumer",
+     "kind": "comando",
+     "what": "Runs the configurator with the CSS entrypoint, the output path and, on request, --prune."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Generated merge module file",
+     "what": "Holds a merge module that matches the theme of the project."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Library consumer",
+     "to": "Configurator command line",
+     "kind": "chiama",
+     "data": "Input, output, format, encoding and prune arguments",
+     "cite": "packages/configurator/docs/cli.md:6",
+     "has": "node packages/configurator/src/cli.ts"
+    },
+    {
+     "from": "Tailwind CSS entrypoint",
+     "to": "Configurator command line",
+     "kind": "legge",
+     "data": "Text of the CSS entrypoint",
+     "cite": "packages/configurator/src/run-cli.ts:33",
+     "has": "readFile(inputPath"
+    },
+    {
+     "from": "Configurator command line",
+     "to": "Source class scanning",
+     "kind": "chiama",
+     "data": "Base directory of the source detection, only with --prune",
+     "cite": "packages/configurator/src/run-cli.ts:55",
+     "has": "createSourceScanner({"
+    },
+    {
+     "from": "Project source files",
+     "to": "Source class scanning",
+     "kind": "legge",
+     "data": "Class names found in the sources",
+     "cite": "packages/configurator/src/scan.ts:87",
+     "has": "scanner.scan()"
+    },
+    {
+     "from": "Configurator command line",
+     "to": "Configuration generator",
+     "kind": "chiama",
+     "data": "CSS text, encoding and used classes",
+     "cite": "packages/configurator/src/run-cli.ts:65",
+     "has": "await generate({"
+    },
+    {
+     "from": "Configuration generator",
+     "to": "Configuration generator",
+     "kind": "trasforma",
+     "data": "Tailwind theme and utilities turned into class groups, conflicts and validators",
+     "cite": "packages/configurator/src/generate.ts:78",
+     "has": "buildPlan({"
+    },
+    {
+     "from": "Configuration generator",
+     "to": "Configurator command line",
+     "kind": "trasferisce",
+     "data": "Generated module source",
+     "cite": "packages/configurator/src/generate.ts:156",
+     "has": "emitModule(finalPlan, emitOptions)"
+    },
+    {
+     "from": "Configurator command line",
+     "to": "Generated merge module file",
+     "kind": "scrive",
+     "data": "Generated module",
+     "cite": "packages/configurator/src/run-cli.ts:90",
+     "has": "writeFile(outputPath, code)"
+    }
+   ]
+  },
+  {
+   "name": "Check a committed merge module",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "devops"
+   ],
+   "nodes": [
+    "Library consumer",
+    "Configurator command line",
+    "Configuration generator",
+    "Generated merge module file",
+    "Tailwind CSS entrypoint"
+   ],
+   "entries": [
+    {
+     "node": "Library consumer",
+     "kind": "comando",
+     "what": "Runs the configurator with --check, usually in CI."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Configurator command line",
+     "what": "Exits with 0 when the file is identical and with 1 when it is missing or out of date, without writing it."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Library consumer",
+     "to": "Configurator command line",
+     "kind": "chiama",
+     "data": "Same arguments as the generation and --check",
+     "cite": "packages/configurator/docs/cli.md:29",
+     "has": "--check"
+    },
+    {
+     "from": "Tailwind CSS entrypoint",
+     "to": "Configurator command line",
+     "kind": "legge",
+     "data": "Text of the CSS entrypoint",
+     "cite": "packages/configurator/src/run-cli.ts:33",
+     "has": "readFile(inputPath"
+    },
+    {
+     "from": "Configurator command line",
+     "to": "Configuration generator",
+     "kind": "chiama",
+     "data": "CSS text and options",
+     "cite": "packages/configurator/src/run-cli.ts:65",
+     "has": "await generate({"
+    },
+    {
+     "from": "Generated merge module file",
+     "to": "Configurator command line",
+     "kind": "legge",
+     "data": "Committed module to compare with the generated one",
+     "cite": "packages/configurator/src/run-cli.ts:76",
+     "has": "readFile(outputPath"
+    },
+    {
+     "from": "Configurator command line",
+     "to": "Library consumer",
+     "kind": "invia",
+     "data": "Message that the file is up to date, missing or out of date",
+     "cite": "packages/configurator/src/run-cli.ts:81",
+     "has": "console.error("
+    }
+   ]
+  },
+  {
+   "name": "Reload the Vite page after a CSS change",
+   "area": "funzioni principali",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Tailwind CSS entrypoint",
+    "Vite integration",
+    "Plugin runtime generation",
+    "Configuration generator",
+    "Library consumer"
+   ],
+   "entries": [
+    {
+     "node": "Tailwind CSS entrypoint",
+     "kind": "cambio di un dato",
+     "what": "The developer saves the CSS entrypoint or a file it depends on while the dev server runs."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Library consumer",
+     "what": "The page reloads with the new merge function. Nothing is sent when the generated module is identical."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Tailwind CSS entrypoint",
+     "to": "Vite integration",
+     "kind": "attiva",
+     "data": "Path of the changed CSS or configuration file",
+     "cite": "packages/vite/src/index.ts:378",
+     "has": "session.dependencies.has(changed)"
+    },
+    {
+     "from": "Vite integration",
+     "to": "Vite integration",
+     "kind": "ascolta",
+     "data": "Changes of 100 ms grouped into one update",
+     "cite": "packages/vite/src/updates.ts:22",
+     "has": "setTimeout("
+    },
+    {
+     "from": "Vite integration",
+     "to": "Plugin runtime generation",
+     "kind": "chiama",
+     "data": "Regeneration of the module",
+     "cite": "packages/vite/src/index.ts:219",
+     "has": "session.regenerate()"
+    },
+    {
+     "from": "Plugin runtime generation",
+     "to": "Configuration generator",
+     "kind": "chiama",
+     "data": "Changed CSS text",
+     "cite": "packages/plugin-core/src/generation.ts:109",
+     "has": "await generate({"
+    },
+    {
+     "from": "Plugin runtime generation",
+     "to": "Vite integration",
+     "kind": "trasferisce",
+     "data": "New module and its hash, compared with the previous one",
+     "cite": "packages/vite/src/index.ts:155",
+     "has": "generated.hash === previousHash"
+    },
+    {
+     "from": "Vite integration",
+     "to": "Library consumer",
+     "kind": "invia",
+     "data": "full-reload message to the browser over the dev server WebSocket",
+     "cite": "packages/vite/src/index.ts:167",
+     "has": "type: 'full-reload'"
+    }
+   ]
+  },
+  {
+   "name": "Prune again after a source change in the Vite dev server",
+   "area": "funzioni principali",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Project source files",
+    "Vite integration",
+    "Source class scanning",
+    "Plugin runtime generation",
+    "Configuration generator",
+    "Library consumer"
+   ],
+   "entries": [
+    {
+     "node": "Project source files",
+     "kind": "cambio di un dato",
+     "what": "The developer saves a source file while prune.dev is on."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Library consumer",
+     "what": "The page reloads only when the used classes change the generated module. A failed scan keeps the current one."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Project source files",
+     "to": "Vite integration",
+     "kind": "attiva",
+     "data": "Changed source file",
+     "cite": "packages/vite/src/index.ts:382",
+     "has": "schedule('sources')"
+    },
+    {
+     "from": "Vite integration",
+     "to": "Source class scanning",
+     "kind": "chiama",
+     "data": "New scan of the sources",
+     "cite": "packages/vite/src/index.ts:197",
+     "has": "pruning.scanner.scan()"
+    },
+    {
+     "from": "Project source files",
+     "to": "Source class scanning",
+     "kind": "legge",
+     "data": "Class names found in the sources",
+     "cite": "packages/configurator/src/scan.ts:87",
+     "has": "scanner.scan()"
+    },
+    {
+     "from": "Vite integration",
+     "to": "Plugin runtime generation",
+     "kind": "chiama",
+     "data": "Used classes, when their hash changed",
+     "cite": "packages/vite/src/index.ts:210",
+     "has": "session.reprune(scan)"
+    },
+    {
+     "from": "Plugin runtime generation",
+     "to": "Configuration generator",
+     "kind": "chiama",
+     "data": "Used classes applied to the classification already loaded",
+     "cite": "packages/plugin-core/src/generation.ts:155",
+     "has": "generated.result.prune(scan.classes)"
+    },
+    {
+     "from": "Vite integration",
+     "to": "Library consumer",
+     "kind": "invia",
+     "data": "full-reload message to the browser",
+     "cite": "packages/vite/src/index.ts:167",
+     "has": "type: 'full-reload'"
+    }
+   ]
+  },
+  {
+   "name": "Serve the default merge runtime without a CSS entrypoint",
+   "area": "funzioni principali",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Vite integration",
+    "CSS entrypoint discovery",
+    "Next.js integration",
+    "Tailwind CSS entrypoint",
+    "Library consumer",
+    "Plugin runtime generation",
+    "twMerge library API"
+   ],
+   "entries": [
+    {
+     "node": "Library consumer",
+     "kind": "comando",
+     "what": "Starts Vite or Next.js on a project where no Tailwind CSS root is found."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Vite integration",
+     "what": "Vite resolves the runtime file of the package, with the default configuration."
+    },
+    {
+     "node": "Next.js integration",
+     "what": "The loader returns the default runtime."
+    },
+    {
+     "node": "Library consumer",
+     "what": "Sees a warning that asks to set the css option."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Library consumer",
+     "to": "Vite integration",
+     "kind": "attiva",
+     "data": "Plugin and its options in the Vite configuration",
+     "cite": "packages/vite/README.md:11",
+     "has": "tailwindMerge()"
+    },
+    {
+     "from": "Library consumer",
+     "to": "Next.js integration",
+     "kind": "attiva",
+     "data": "The documented Next.js example wraps the existing configuration.",
+     "cite": "packages/next/docs/getting-started.md:39",
+     "has": "withTailwindMerge(nextConfig)"
+    },
+    {
+     "from": "Vite integration",
+     "to": "CSS entrypoint discovery",
+     "kind": "chiama",
+     "data": "Vite project root",
+     "cite": "packages/vite/src/index.ts:87",
+     "has": "discoverCssRoot(config.root"
+    },
+    {
+     "from": "Next.js integration",
+     "to": "CSS entrypoint discovery",
+     "kind": "chiama",
+     "data": "Next.js project directory",
+     "cite": "packages/next/src/loader.ts:65",
+     "has": "discoverCssRoot(root"
+    },
+    {
+     "from": "Tailwind CSS entrypoint",
+     "to": "CSS entrypoint discovery",
+     "kind": "legge",
+     "data": "CSS files without a Tailwind import or directive",
+     "cite": "packages/plugin-core/src/discovery.ts:104",
+     "has": "readFile(file, 'utf-8')"
+    },
+    {
+     "from": "Vite integration",
+     "to": "Library consumer",
+     "kind": "invia",
+     "data": "Warning about the missing CSS root",
+     "cite": "packages/vite/src/index.ts:92",
+     "has": "config.logger.warn("
+    },
+    {
+     "from": "Next.js integration",
+     "to": "Library consumer",
+     "kind": "invia",
+     "data": "Warning about the missing CSS root",
+     "cite": "packages/next/src/loader.ts:67",
+     "has": "console.warn("
+    },
+    {
+     "from": "Next.js integration",
+     "to": "Plugin runtime generation",
+     "kind": "chiama",
+     "data": "Default runtime source",
+     "cite": "packages/next/src/loader.ts:38",
+     "has": "fallbackModuleCode(IMPORT_SOURCE)"
+    },
+    {
+     "from": "Vite integration",
+     "to": "twMerge library API",
+     "kind": "usa",
+     "data": "Runtime file of the package, which exports the default library",
+     "cite": "packages/vite/src/runtime.ts:18",
+     "has": "from 'tailwind-merge'"
+    }
+   ]
+  },
+  {
+   "name": "Recover from a failed generation in development",
+   "area": "funzioni principali",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Tailwind CSS entrypoint",
+    "Plugin runtime generation",
+    "Vite integration",
+    "Next.js integration",
+    "Library consumer"
+   ],
+   "entries": [
+    {
+     "node": "Tailwind CSS entrypoint",
+     "kind": "cambio di un dato",
+     "what": "The CSS entrypoint has an error, or a Tailwind plugin it needs is missing."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Library consumer",
+     "what": "Reads the error in the terminal and keeps the previous merge function, or the default one when none was generated. A build fails instead."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Tailwind CSS entrypoint",
+     "to": "Plugin runtime generation",
+     "kind": "legge",
+     "data": "CSS text that Tailwind cannot compile",
+     "cite": "packages/plugin-core/src/generation.ts:83",
+     "has": "readFile(options.cssPath"
+    },
+    {
+     "from": "Plugin runtime generation",
+     "to": "Vite integration",
+     "kind": "trasferisce",
+     "data": "Error and previous module",
+     "cite": "packages/plugin-core/src/generation-session.ts:109",
+     "has": "onError(error, current)"
+    },
+    {
+     "from": "Plugin runtime generation",
+     "to": "Next.js integration",
+     "kind": "trasferisce",
+     "data": "Error and previous module",
+     "cite": "packages/plugin-core/src/generation-session.ts:109",
+     "has": "onError(error, current)"
+    },
+    {
+     "from": "Vite integration",
+     "to": "Library consumer",
+     "kind": "invia",
+     "data": "Error of the generation",
+     "cite": "packages/vite/src/index.ts:280",
+     "has": "config.logger.error("
+    },
+    {
+     "from": "Next.js integration",
+     "to": "Library consumer",
+     "kind": "invia",
+     "data": "Error of the generation",
+     "cite": "packages/next/src/loader.ts:88",
+     "has": "console.error("
+    },
+    {
+     "from": "Vite integration",
+     "to": "Plugin runtime generation",
+     "kind": "chiama",
+     "data": "Default runtime source when no module exists",
+     "cite": "packages/vite/src/index.ts:357",
+     "has": "fallbackModuleCode(INTERNAL_TAILWIND_MERGE)"
+    },
+    {
+     "from": "Next.js integration",
+     "to": "Plugin runtime generation",
+     "kind": "chiama",
+     "data": "Default runtime source when no module exists",
+     "cite": "packages/next/src/loader.ts:38",
+     "has": "fallbackModuleCode(IMPORT_SOURCE)"
+    }
+   ]
+  },
+  {
+   "name": "Serve the full configuration when the source scan fails",
+   "area": "funzioni principali",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Library consumer",
+    "Vite integration",
+    "Next.js integration",
+    "Plugin runtime generation",
+    "Source class scanning",
+    "Configuration generator"
+   ],
+   "entries": [
+    {
+     "node": "Library consumer",
+     "kind": "comando",
+     "what": "Builds a project with pruning on, and the scanner cannot read its sources."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Library consumer",
+     "what": "Sees a warning and gets a merge function with the whole configuration of the theme. The build does not fail."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Library consumer",
+     "to": "Vite integration",
+     "kind": "attiva",
+     "data": "Plugin and its options in the Vite configuration",
+     "cite": "packages/vite/README.md:11",
+     "has": "tailwindMerge()"
+    },
+    {
+     "from": "Library consumer",
+     "to": "Next.js integration",
+     "kind": "attiva",
+     "data": "The documented Next.js example wraps the existing configuration.",
+     "cite": "packages/next/docs/getting-started.md:39",
+     "has": "withTailwindMerge(nextConfig)"
+    },
+    {
+     "from": "Vite integration",
+     "to": "Plugin runtime generation",
+     "kind": "attiva",
+     "data": "CSS entrypoint and prune settings",
+     "cite": "packages/vite/src/index.ts:266",
+     "has": "createGenerationSession({"
+    },
+    {
+     "from": "Next.js integration",
+     "to": "Plugin runtime generation",
+     "kind": "attiva",
+     "data": "CSS entrypoint and prune settings",
+     "cite": "packages/next/src/loader.ts:74",
+     "has": "createGenerationSession({"
+    },
+    {
+     "from": "Plugin runtime generation",
+     "to": "Source class scanning",
+     "kind": "chiama",
+     "data": "CSS text and base directories to scan",
+     "cite": "packages/plugin-core/src/generation.ts:95",
+     "has": "createSourceScanner({"
+    },
+    {
+     "from": "Plugin runtime generation",
+     "to": "Plugin runtime generation",
+     "kind": "trasforma",
+     "data": "Scan error kept beside the module, with no used classes",
+     "cite": "packages/plugin-core/src/generation.ts:103",
+     "has": "pruningError = error instanceof Error"
+    },
+    {
+     "from": "Plugin runtime generation",
+     "to": "Configuration generator",
+     "kind": "chiama",
+     "data": "CSS text without used classes, so nothing is pruned",
+     "cite": "packages/plugin-core/src/generation.ts:121",
+     "has": "scanned?.scan.classes ?? null"
+    },
+    {
+     "from": "Vite integration",
+     "to": "Library consumer",
+     "kind": "invia",
+     "data": "Warning about the failed scan",
+     "cite": "packages/vite/src/index.ts:102",
+     "has": "config.logger.warn("
+    },
+    {
+     "from": "Next.js integration",
+     "to": "Library consumer",
+     "kind": "invia",
+     "data": "Warning about the failed scan",
+     "cite": "packages/next/src/loader.ts:168",
+     "has": "console.warn("
+    }
+   ]
+  },
+  {
+   "name": "Run the test suites on every push",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Contributor",
+    "Github Actions",
+    "Workspace test suite",
+    "twMerge library API",
+    "Vite integration",
+    "Next.js integration"
+   ],
+   "entries": [
+    {
+     "node": "Contributor",
+     "kind": "evento del repository",
+     "what": "A push to any branch or a pull request starts the test workflow."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Github Actions",
+     "what": "The run fails when a lint, type check or test fails, and the builds and export checks do not start."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Contributor",
+     "to": "Github Actions",
+     "kind": "attiva",
+     "data": "Pushed commits or commits of the pull request",
+     "cite": ".github/workflows/test.yml:4",
+     "has": "push:"
+    },
+    {
+     "from": "Github Actions",
+     "to": "Workspace test suite",
+     "kind": "attiva",
+     "data": "Every Vitest project of the workspace, once and with coverage",
+     "cite": ".github/workflows/test.yml:27",
+     "has": "pnpm test"
+    },
+    {
+     "from": "Workspace test suite",
+     "to": "twMerge library API",
+     "kind": "chiama",
+     "data": "Class lists with a known result",
+     "cite": "packages/tailwind-merge/tests/tw-merge.test.ts:7",
+     "has": "twMerge('h-10 h-min')"
+    },
+    {
+     "from": "Workspace test suite",
+     "to": "Vite integration",
+     "kind": "attiva",
+     "data": "Fixture project served by a real Vite server",
+     "cite": "packages/vite/tests/helpers.ts:97",
+     "has": "await createServer({"
+    },
+    {
+     "from": "Workspace test suite",
+     "to": "Next.js integration",
+     "kind": "attiva",
+     "data": "Fixture application built with a real next build",
+     "cite": "packages/next/tests/helpers.ts:136",
+     "has": "spawnNext(root, ['build'"
+    }
+   ]
+  },
+  {
+   "name": "Check built package exports",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Contributor",
+    "Github Actions",
+    "Built package checks"
+   ],
+   "entries": [
+    {
+     "node": "Contributor",
+     "kind": "evento del repository",
+     "what": "A push to any branch or a pull request starts the test workflow."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Built package checks",
+     "what": "Checks the exports of the built packages."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Contributor",
+     "to": "Github Actions",
+     "kind": "attiva",
+     "data": "Pushed commits or commits of the pull request",
+     "cite": ".github/workflows/test.yml:4",
+     "has": "push:"
+    },
+    {
+     "from": "Github Actions",
+     "to": "Built package checks",
+     "kind": "attiva",
+     "data": "Check the library exports in the CI workspace",
+     "cite": ".github/workflows/test.yml:34",
+     "has": "pnpm --filter tailwind-merge test:exports"
+    },
+    {
+     "from": "Github Actions",
+     "to": "Built package checks",
+     "kind": "attiva",
+     "data": "Check the vite plugin exports after the build",
+     "cite": ".github/workflows/test.yml:37",
+     "has": "@tailwind-merge/vite test:exports"
+    },
+    {
+     "from": "Github Actions",
+     "to": "Built package checks",
+     "kind": "attiva",
+     "data": "Check the next plugin exports after the build",
+     "cite": ".github/workflows/test.yml:40",
+     "has": "@tailwind-merge/next test:exports"
+    }
+   ]
+  },
+  {
+   "name": "Publish the dev builds of a commit",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "GitHub",
+    "Github Actions",
+    "Package publication",
+    "Dev version stamping",
+    "npm registry",
+    "Built package checks"
+   ],
+   "entries": [
+    {
+     "node": "GitHub",
+     "kind": "evento del repository",
+     "what": "A push to main."
+    }
+   ],
+   "effects": [
+    {
+     "node": "npm registry",
+     "what": "Receives the three packages under the dev tag, with the commit SHA in the version."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "GitHub",
+     "to": "Github Actions",
+     "kind": "attiva",
+     "data": "Commit pushed to main",
+     "cite": ".github/workflows/npm-publish.yml:4",
+     "has": "push:"
+    },
+    {
+     "from": "Github Actions",
+     "to": "Package publication",
+     "kind": "attiva",
+     "data": "Build of the library and of the two plugins",
+     "cite": ".github/workflows/npm-publish.yml:28",
+     "has": "--filter @tailwind-merge/next build"
+    },
+    {
+     "from": "Package publication",
+     "to": "Built package checks",
+     "kind": "chiama",
+     "data": "Built library and packed plugins to check",
+     "cite": ".github/workflows/npm-publish.yml:29",
+     "has": "@tailwind-merge/next test:exports"
+    },
+    {
+     "from": "Package publication",
+     "to": "Dev version stamping",
+     "kind": "chiama",
+     "data": "Manifest of each package",
+     "cite": ".github/workflows/npm-publish.yml:85",
+     "has": "stamp-dev-version.mjs"
+    },
+    {
+     "from": "Dev version stamping",
+     "to": "Dev version stamping",
+     "kind": "trasforma",
+     "data": "Version with the commit SHA and exact library dependency",
+     "cite": "scripts/stamp-dev-version.mjs:48",
+     "has": "manifest.dependencies[dependencyName] = pinnedVersion"
+    },
+    {
+     "from": "Package publication",
+     "to": "npm registry",
+     "kind": "invia",
+     "data": "Library with provenance under the dev tag",
+     "cite": ".github/workflows/npm-publish.yml:89",
+     "has": "pnpm publish --access public --tag dev"
+    },
+    {
+     "from": "Package publication",
+     "to": "npm registry",
+     "kind": "invia",
+     "data": "Vite plugin with provenance under the dev tag",
+     "cite": ".github/workflows/npm-publish.yml:91",
+     "has": "pnpm publish --access public --tag dev"
+    },
+    {
+     "from": "Package publication",
+     "to": "npm registry",
+     "kind": "invia",
+     "data": "Next.js plugin with provenance under the dev tag",
+     "cite": ".github/workflows/npm-publish.yml:93",
+     "has": "pnpm publish --access public --tag dev"
+    }
+   ]
+  },
+  {
+   "name": "Publish the first dev build of a new package by hand",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Repository maintainer",
+    "Dev version stamping",
+    "npm registry"
+   ],
+   "entries": [
+    {
+     "node": "Repository maintainer",
+     "kind": "comando",
+     "what": "Publishes from a clean checkout of main a package that npm does not know yet."
+    }
+   ],
+   "effects": [
+    {
+     "node": "npm registry",
+     "what": "Holds the package, so its trusted publisher can be set. The script stops when the library of the same commit is not published."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Repository maintainer",
+     "to": "Dev version stamping",
+     "kind": "chiama",
+     "data": "Package folder and the --check-registry flag",
+     "cite": "agents/release-workflow.md:72",
+     "has": "stamp-dev-version.mjs --check-registry"
+    },
+    {
+     "from": "Dev version stamping",
+     "to": "Dev version stamping",
+     "kind": "trasforma",
+     "data": "Version with the commit SHA and exact library dependency",
+     "cite": "scripts/stamp-dev-version.mjs:48",
+     "has": "manifest.dependencies[dependencyName] = pinnedVersion"
+    },
+    {
+     "from": "npm registry",
+     "to": "Dev version stamping",
+     "kind": "legge",
+     "data": "Library version of the same commit",
+     "cite": "scripts/stamp-dev-version.mjs:100",
+     "has": "fetch(`${REGISTRY_URL}"
+    },
+    {
+     "from": "Repository maintainer",
+     "to": "npm registry",
+     "kind": "invia",
+     "data": "Dev build of the package, without provenance",
+     "cite": "agents/release-workflow.md:73",
+     "has": "pnpm publish --tag dev"
+    }
+   ]
+  },
+  {
+   "name": "Prepare a package release",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Repository maintainer",
+    "Release preparation scripts",
+    "Package documentation",
+    "GitHub"
+   ],
+   "entries": [
+    {
+     "node": "Repository maintainer",
+     "kind": "comando",
+     "what": "Runs pnpm release with the new version in the folder of a package."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Package documentation",
+     "what": "Its links point to the tag of the new release."
+    },
+    {
+     "node": "GitHub",
+     "what": "Receives the version commit and the package tag, and the new release page opens."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Repository maintainer",
+     "to": "Release preparation scripts",
+     "kind": "attiva",
+     "data": "New version of the package",
+     "cite": "packages/tailwind-merge/package.json:68",
+     "has": "pnpm version --tag-version-prefix=tailwind-merge@"
+    },
+    {
+     "from": "Package documentation",
+     "to": "Release preparation scripts",
+     "kind": "legge",
+     "data": "Files that link to the previous tag",
+     "cite": "scripts/update-pinned-links.mjs:65",
+     "has": "readFileSync(filePath, 'utf8')"
+    },
+    {
+     "from": "Release preparation scripts",
+     "to": "Package documentation",
+     "kind": "scrive",
+     "data": "Links moved to the new tag",
+     "cite": "scripts/update-pinned-links.mjs:98",
+     "has": "writeFileSync(filePath, nextContent)"
+    },
+    {
+     "from": "Release preparation scripts",
+     "to": "Package documentation",
+     "kind": "scrive",
+     "data": "README of the package and of the repository, from the package documentation",
+     "cite": "packages/tailwind-merge/scripts/update-readme.mjs:44",
+     "has": "writeFile(README_PATH"
+    },
+    {
+     "from": "Release preparation scripts",
+     "to": "Package documentation",
+     "kind": "scrive",
+     "data": "README of a plugin, with its relative links pinned to the new tag",
+     "cite": "scripts/pin-readme-links.mjs:47",
+     "has": "writeFileSync(readmePath, rewritten)"
+    },
+    {
+     "from": "Release preparation scripts",
+     "to": "GitHub",
+     "kind": "invia",
+     "data": "Commit and tag, only on the maintainer's computer",
+     "cite": "packages/tailwind-merge/package.json:71",
+     "has": "git push --follow-tags"
+    }
+   ]
+  },
+  {
+   "name": "Publish a package release",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Repository maintainer",
+    "GitHub",
+    "Github Actions",
+    "Package publication",
+    "Built package checks",
+    "Published library check",
+    "npm registry",
+    "Workspace test suite"
+   ],
+   "entries": [
+    {
+     "node": "Repository maintainer",
+     "kind": "evento del repository",
+     "what": "Publishes a GitHub release whose tag names one package."
+    }
+   ],
+   "effects": [
+    {
+     "node": "npm registry",
+     "what": "Receives the released package with provenance. An unknown tag or a failed check stops the publication."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Repository maintainer",
+     "to": "GitHub",
+     "kind": "invia",
+     "data": "Release with a package tag",
+     "cite": "agents/release-workflow.md:40",
+     "has": "release.published"
+    },
+    {
+     "from": "GitHub",
+     "to": "Github Actions",
+     "kind": "attiva",
+     "data": "Published release",
+     "cite": ".github/workflows/npm-publish.yml:6",
+     "has": "release:"
+    },
+    {
+     "from": "Github Actions",
+     "to": "Package publication",
+     "kind": "attiva",
+     "data": "Release tag, resolved to one package",
+     "cite": ".github/workflows/npm-publish.yml:109",
+     "has": "case \"$RELEASE_TAG\" in"
+    },
+    {
+     "from": "Package publication",
+     "to": "Workspace test suite",
+     "kind": "chiama",
+     "data": "Every suite of the workspace before the build",
+     "cite": ".github/workflows/npm-publish.yml:140",
+     "has": "pnpm test"
+    },
+    {
+     "from": "Package publication",
+     "to": "Built package checks",
+     "kind": "chiama",
+     "data": "Built package to check",
+     "cite": ".github/workflows/npm-publish.yml:146",
+     "has": "test:exports"
+    },
+    {
+     "from": "Package publication",
+     "to": "Published library check",
+     "kind": "chiama",
+     "data": "Library version required by a plugin",
+     "cite": ".github/workflows/npm-publish.yml:151",
+     "has": "test:library-release"
+    },
+    {
+     "from": "npm registry",
+     "to": "Published library check",
+     "kind": "legge",
+     "data": "Manifest and tarball of the published library",
+     "cite": "scripts/check-library-release.mjs:131",
+     "has": "fetch(`${REGISTRY_URL}"
+    },
+    {
+     "from": "Package publication",
+     "to": "npm registry",
+     "kind": "invia",
+     "data": "Released package with provenance",
+     "cite": ".github/workflows/npm-publish.yml:189",
+     "has": "pnpm publish --access public --provenance"
+    }
+   ]
+  },
+  {
+   "name": "Comment the issues and pull requests of a release",
+   "area": "comunicazioni",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "GitHub",
+    "Release commenter",
+    "Repository maintainer",
+    "npm registry",
+    "Github Actions"
+   ],
+   "entries": [
+    {
+     "node": "GitHub",
+     "kind": "evento del repository",
+     "what": "A release is published, or the npm Publish run of a push to main ends with success."
+    },
+    {
+     "node": "Repository maintainer",
+     "kind": "comando",
+     "what": "Starts the workflow by hand, with an optional dry run."
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "what": "Each issue and pull request of the release gets a comment with the link to it. A dev build skips the ones that already have a release comment. For a stable release, a comment of another stable release or of the same one stops the run before anything is posted."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "GitHub",
+     "to": "Release commenter",
+     "kind": "attiva",
+     "data": "Release tag or commit of the dev build",
+     "cite": ".github/workflows/comment-released-prs-and-issues.yml:4",
+     "has": "release:"
+    },
+    {
+     "from": "Repository maintainer",
+     "to": "Release commenter",
+     "kind": "attiva",
+     "data": "Tag, base tag and dry run choice",
+     "cite": ".github/workflows/comment-released-prs-and-issues.yml:10",
+     "has": "workflow_dispatch"
+    },
+    {
+     "from": "GitHub",
+     "to": "Release commenter",
+     "kind": "legge",
+     "data": "Library version at the published commit, to name the dev build",
+     "cite": ".github/workflows/comment-released-prs-and-issues.yml:60",
+     "has": "gh api"
+    },
+    {
+     "from": "npm registry",
+     "to": "Release commenter",
+     "kind": "legge",
+     "data": "Published versions, to find the previous dev build",
+     "cite": ".github/actions/release-commenter/index.js:1592",
+     "has": "fetch(npmRegistryPath(packageName)"
+    },
+    {
+     "from": "GitHub",
+     "to": "Release commenter",
+     "kind": "legge",
+     "data": "Published releases, to find the previous one of the package",
+     "cite": ".github/actions/release-commenter/index.js:447",
+     "has": "requestPaginated("
+    },
+    {
+     "from": "GitHub",
+     "to": "Release commenter",
+     "kind": "legge",
+     "data": "Commits between the previous and the new release",
+     "cite": ".github/actions/release-commenter/index.js:310",
+     "has": "/compare/"
+    },
+    {
+     "from": "GitHub",
+     "to": "Release commenter",
+     "kind": "legge",
+     "data": "Pull requests and issues linked to each commit",
+     "cite": ".github/actions/release-commenter/index.js:486",
+     "has": "requestGraphQL("
+    },
+    {
+     "from": "GitHub",
+     "to": "Release commenter",
+     "kind": "legge",
+     "data": "Existing comments, to avoid a duplicate",
+     "cite": ".github/actions/release-commenter/index.js:820",
+     "has": "/comments"
+    },
+    {
+     "from": "Release commenter",
+     "to": "Release commenter",
+     "kind": "trasforma",
+     "data": "Commits and pull requests kept only when they change the paths of the released package",
+     "cite": ".github/actions/release-commenter/index.js:476",
+     "has": "hasPackageChanges("
+    },
+    {
+     "from": "Release commenter",
+     "to": "GitHub",
+     "kind": "invia",
+     "data": "Release comment",
+     "cite": ".github/actions/release-commenter/index.js:886",
+     "has": "/comments"
+    },
+    {
+     "from": "Release commenter",
+     "to": "Github Actions",
+     "kind": "scrive",
+     "data": "Addresses of the posted comments, in the summary of the run",
+     "cite": ".github/actions/release-commenter/index.js:946",
+     "has": "appendFileSync(stepSummaryPath"
+    }
+   ]
+  },
+  {
+   "name": "Report the bundle size on a pull request",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Contributor",
+    "Bundle size report",
+    "Metrics report comment body",
+    "Metrics comment posting",
+    "GitHub"
+   ],
+   "entries": [
+    {
+     "node": "Contributor",
+     "kind": "evento del repository",
+     "what": "Opens or updates a pull request."
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "what": "The pull request shows one updated comment with the sizes before and after. A pull request from a fork has the report only in the log."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Contributor",
+     "to": "Bundle size report",
+     "kind": "attiva",
+     "data": "Commit and base branch of the pull request",
+     "cite": ".github/workflows/metrics-report.yml:22",
+     "has": "./.github/actions/metrics-report"
+    },
+    {
+     "from": "Bundle size report",
+     "to": "Bundle size report",
+     "kind": "trasforma",
+     "data": "Library built and bundled at the pull request and at its base branch, sizes compared",
+     "cite": ".github/actions/metrics-report/src/main.mjs:30",
+     "has": "getPackageSize({ shouldOmitFailures: true })"
+    },
+    {
+     "from": "Bundle size report",
+     "to": "Metrics report comment body",
+     "kind": "scrive",
+     "data": "Text of the comment",
+     "cite": ".github/actions/metrics-report/src/main.mjs:45",
+     "has": "writeFile(commentBodyPath, commentBody)"
+    },
+    {
+     "from": "Metrics report comment body",
+     "to": "Metrics comment posting",
+     "kind": "legge",
+     "data": "Text of the comment",
+     "cite": ".github/actions/metrics-report/src/post-comment.mjs:13",
+     "has": "readFile(commentBodyPath"
+    },
+    {
+     "from": "GitHub",
+     "to": "Metrics comment posting",
+     "kind": "legge",
+     "data": "Comments of the pull request",
+     "cite": ".github/actions/metrics-report/src/post-comment.mjs:65",
+     "has": "/comments?per_page=100"
+    },
+    {
+     "from": "Metrics comment posting",
+     "to": "GitHub",
+     "kind": "invia",
+     "data": "Updated comment, when one exists",
+     "cite": ".github/actions/metrics-report/src/post-comment.mjs:88",
+     "has": "method: 'PATCH'"
+    },
+    {
+     "from": "Metrics comment posting",
+     "to": "GitHub",
+     "kind": "invia",
+     "data": "New comment, otherwise",
+     "cite": ".github/actions/metrics-report/src/post-comment.mjs:102",
+     "has": "method: 'POST'"
+    }
+   ]
+  },
+  {
+   "name": "Update the release drafts",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "GitHub",
+    "Release drafts and labels"
+   ],
+   "entries": [
+    {
+     "node": "GitHub",
+     "kind": "evento del repository",
+     "what": "A push to main."
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "what": "Holds one draft for the library, one for the Vite plugin and one for the Next.js plugin."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "GitHub",
+     "to": "Release drafts and labels",
+     "kind": "attiva",
+     "data": "Merged pull requests",
+     "cite": ".github/workflows/draft-release.yml:4",
+     "has": "push:"
+    },
+    {
+     "from": "Release drafts and labels",
+     "to": "GitHub",
+     "kind": "invia",
+     "data": "Release draft of the library",
+     "cite": ".github/workflows/draft-release.yml:21",
+     "has": "release-drafter-tailwind-merge.yml"
+    },
+    {
+     "from": "Release drafts and labels",
+     "to": "GitHub",
+     "kind": "invia",
+     "data": "Release draft of the Vite plugin",
+     "cite": ".github/workflows/draft-release.yml:34",
+     "has": "release-drafter-vite.yml"
+    },
+    {
+     "from": "Release drafts and labels",
+     "to": "GitHub",
+     "kind": "invia",
+     "data": "Release draft of the Next.js plugin",
+     "cite": ".github/workflows/draft-release.yml:47",
+     "has": "release-drafter-next.yml"
+    }
+   ]
+  },
+  {
+   "name": "Label new issues, pull requests and discussions",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Contributor",
+    "Release drafts and labels",
+    "GitHub"
+   ],
+   "entries": [
+    {
+     "node": "Contributor",
+     "kind": "evento del repository",
+     "what": "Opens an issue, a pull request or a discussion."
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "what": "The item has the label of the current major version, and a pull request also the category of its branch name."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Contributor",
+     "to": "Release drafts and labels",
+     "kind": "attiva",
+     "data": "New issue, pull request or discussion",
+     "cite": ".github/workflows/label.yml:4",
+     "has": "issues:"
+    },
+    {
+     "from": "Release drafts and labels",
+     "to": "GitHub",
+     "kind": "invia",
+     "data": "Label of a new issue",
+     "cite": ".github/workflows/label.yml:31",
+     "has": "gh issue edit"
+    },
+    {
+     "from": "Release drafts and labels",
+     "to": "GitHub",
+     "kind": "invia",
+     "data": "Label of a new pull request",
+     "cite": ".github/workflows/label.yml:37",
+     "has": "gh pr edit"
+    },
+    {
+     "from": "Release drafts and labels",
+     "to": "GitHub",
+     "kind": "invia",
+     "data": "Label of a new discussion",
+     "cite": ".github/workflows/label.yml:59",
+     "has": "addLabelsToLabelable"
+    },
+    {
+     "from": "Release drafts and labels",
+     "to": "GitHub",
+     "kind": "invia",
+     "data": "Category label chosen from the branch name",
+     "cite": ".github/workflows/draft-release.yml:58",
+     "has": "autolabeler"
+    }
+   ]
+  },
+  {
+   "name": "Track the speed of the library",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Contributor",
+    "Merge benchmark",
+    "twMerge library API",
+    "CodSpeed"
+   ],
+   "entries": [
+    {
+     "node": "Contributor",
+     "kind": "evento del repository",
+     "what": "A push to main or a pull request."
+    }
+   ],
+   "effects": [
+    {
+     "node": "CodSpeed",
+     "what": "Compares the benchmark results of the commit."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Contributor",
+     "to": "Merge benchmark",
+     "kind": "attiva",
+     "data": "Commit to measure",
+     "cite": ".github/workflows/benchmark.yml:7",
+     "has": "pull_request"
+    },
+    {
+     "from": "Merge benchmark",
+     "to": "twMerge library API",
+     "kind": "chiama",
+     "data": "Class lists of the benchmark",
+     "cite": "packages/tailwind-merge/tests/tw-merge.benchmark.ts:24",
+     "has": "describe('twMerge'"
+    },
+    {
+     "from": "Merge benchmark",
+     "to": "CodSpeed",
+     "kind": "invia",
+     "data": "Benchmark results in simulation mode",
+     "cite": ".github/workflows/benchmark.yml:27",
+     "has": "CodSpeedHQ/action"
+    }
+   ]
+  },
+  {
+   "name": "Scan the code for security defects",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Weekly code scanning",
+    "GitHub CodeQL"
+   ],
+   "entries": [
+    {
+     "node": "Weekly code scanning",
+     "kind": "orario",
+     "what": "Every Friday at 08:30 UTC, besides pushes to main and pull requests on actions or workflows."
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub CodeQL",
+     "what": "Gives the findings on the JavaScript code and on the workflows."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Weekly code scanning",
+     "to": "GitHub CodeQL",
+     "kind": "chiama",
+     "data": "JavaScript code, with the packages built first",
+     "cite": ".github/workflows/codeql-analysis.yml:41",
+     "has": "codeql-action/analyze"
+    },
+    {
+     "from": "Weekly code scanning",
+     "to": "GitHub CodeQL",
+     "kind": "chiama",
+     "data": "Workflows, with the extended security queries",
+     "cite": ".github/workflows/codeql-analysis.yml:59",
+     "has": "security-extended"
+    }
+   ]
+  },
+  {
+   "name": "Propose dependency updates",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Renovate",
+    "GitHub"
+   ],
+   "entries": [
+    {
+     "node": "Renovate",
+     "kind": "orario",
+     "what": "Monthly schedule."
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "what": "Receives pull requests with the dependency updates, labelled and assigned to the maintainer."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Renovate",
+     "to": "GitHub",
+     "kind": "invia",
+     "data": "Pull requests with grouped minor and patch updates",
+     "cite": ".github/renovate.json:10",
+     "has": "schedule:monthly"
     }
    ]
   }
@@ -219,7 +2612,7 @@
   },
   {
    "name": "comunicazioni",
-   "present": false
+   "present": true
   },
   {
    "name": "amministrazione",
@@ -269,8 +2662,16 @@
  ],
  "gaps": [
   {
-   "what": "Representative library merge and integration entry points",
-   "why": "Vite and Next.js plugins are consumed by host projects. Nested Next.js fixtures are test inputs outside the pnpm workspace member list."
+   "what": "Node of the consumer browser",
+   "why": "The merge function runs where the consumer application runs, in the browser or on its server. No application of this kind is in the repository, so the flows stop at the function and at the module given to the bundler."
+  },
+  {
+   "what": "Classes left without a group by the generator",
+   "why": "The configurator reports the custom classes it cannot classify (packages/configurator/src/run-cli.ts). Which ones depend on the theme of the consumer project, so they are not known without a run."
+  },
+  {
+   "what": "Renovate runs",
+   "why": ".github/renovate.json is the only trace of the bot in the repository. The installation of its app and the pull requests it opens are outside the source."
   }
  ]
 }

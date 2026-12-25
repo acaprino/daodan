@@ -10,7 +10,7 @@ Scala code. Family: [JVM build tools](families/jvm.md).
 | Support level | 4/5 ([scale](README.md#support-scale)): no step 5 index |
 | Capabilities | container model, command nodes, restore, step 7 observed tests, builds and starts |
 | Official site | [scala-sbt.org](https://www.scala-sbt.org/) |
-| Pinned version | launcher `1.13.1`: `VERSION` and `ARCHIVE` in `daodan/core/preparation/sbt.py`, `VERSION` and `DOWNLOAD` in `daodan/core/premap/sbt.py`. The launcher loads the `sbt.version` the build states |
+| Project version | [mise](mise.md) selects the declared launcher or the latest stable launcher. The launcher loads the `sbt.version` the build states. |
 | Trigger files | `build.sbt`, `project/build.properties` |
 | `build-tools.json` gate | none: the `sbt` source runs on every project that holds a trigger file |
 

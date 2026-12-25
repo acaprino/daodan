@@ -4,10 +4,11 @@
 // gives the page's `login` record, or null. It says what was seen, never whether a credential would pass.
 //
 // The evidence is what a standard names, none of it a framework's or a word on the page:
-// - HTTP (RFC 9110): the document answered 401 (`http`, with its `WWW-Authenticate` as sent); the addresses the page
-//   asked that answered 401 or 403 (`refused`) or did not answer (`unanswered`: the run has no network, and a backend
-//   that is not started answers nothing, so a refusal is often not there to see). Addresses, not requests: an app
-//   that asks again gives the same count.
+// - HTTP (RFC 9110): the document answered 401 (`http`, with its `WWW-Authenticate` as sent: `answerable` says whether
+//   a scheme of it is one a browser answers with a user and a password); the addresses the page asked that answered
+//   401 or 403 (`refused`) or did not answer (`unanswered`: the run has no network, and a backend that is not started
+//   answers nothing, so a refusal is often not there to see). Addresses, not requests: an app that asks again gives
+//   the same count.
 // - HTML: the visible fields that ask for a credential, in every frame that is itself visible: `type=password` and the
 //   `autocomplete` tokens `current-password`, `new-password`, `one-time-code`, `webauthn`, `username`.
 // - OAuth 2.0 (RFC 6749, 4.1.1: `response_type` and `client_id`) and SAML (`SAMLRequest`): a navigation of the page to
@@ -31,6 +32,26 @@ const FIELDS = 'input[type=password], input[autocomplete]';
 const PAGE_REQUEST = new Set(['fetch', 'xhr']);
 
 const FRAME = 2000; // ms a frame has to give its fields: one that does not answer has none, the exploration goes on
+const ANSWERED = new Set(['basic', 'digest', 'ntlm', 'negotiate']); // the schemes a browser answers with a user and a password
+
+// Whether a `WWW-Authenticate` value holds a challenge of a scheme in `ANSWERED` (RFC 9110, 11.6.1). Challenges and
+// their parameters share the commas: a scheme is the word that starts a part and that no `=` follows.
+// Evaluated: Chromium's own reading (`Fetch.authRequired` of CDP gives the scheme) asks to intercept every request of
+// the page; the parsers on npm are not in the container, which has Playwright alone.
+// shortcut: a comma in a quoted string after an escaped quote splits that string; read the quoted strings by the
+// grammar when a challenge of a project is found read wrong.
+function answerable(challenge) {
+  const parts = [''];
+  let quoted = false;
+  for (let at = 0; at < challenge.length; at++) {
+    if (challenge[at] === '"' && challenge[at - 1] !== '\\') quoted = !quoted;
+    if (challenge[at] === ',' && !quoted) parts.push(''); else parts[parts.length - 1] += challenge[at];
+  }
+  return parts.some(part => {
+    const [word, ...rest] = part.trim().split(' ');
+    return !word.includes('=') && !rest.join('').startsWith('=') && ANSWERED.has(word.toLowerCase());
+  });
+}
 
 // In the page: the visible fields of one document, as `{password, tokens, form}`; `form` numbers the field's form
 // owner, the same for those with none. An attribute's value has no grammar beyond words between white space: a
@@ -65,17 +86,20 @@ function provider(address, origin, body) {
 function observe(page, origin) {
   const seen = { document: null, refused: new Set(), unanswered: new Set(), exit: null };
   const asked = request => request.url().split('?')[0]; // the address without its query: what is counted once
-  const top = request => { try { return request.frame() === page.mainFrame(); } catch (error) { return false; } };
+  const mainDocument = request => {
+    try { return request.isNavigationRequest() && request.frame() === page.mainFrame(); }
+    catch { return false; } // no frame yet
+  };
   page.on('request', request => {
-    if (!request.isNavigationRequest() || !top(request)) return;
+    if (!mainDocument(request)) return;
     const there = provider(request.url(), origin, request.postData());
     if (there) seen.exit = there;
   });
   page.on('response', response => {
     const request = response.request(), status = response.status();
-    if (request.isNavigationRequest() && top(request)) {
+    if (mainDocument(request)) {
       const challenge = response.headers()['www-authenticate'];
-      seen.document = { status, ...(challenge ? { challenge: challenge.slice(0, 80) } : {}) };
+      seen.document = { status, ...(challenge ? { challenge } : {}) }; // whole: the host shortens it after its mask (`app._exploration`)
     } else if (PAGE_REQUEST.has(request.resourceType()) && (status === 401 || status === 403)) seen.refused.add(asked(request));
   });
   page.on('requestfailed', request => { // a navigation aborts the requests of the page it leaves: not a missing answer
@@ -89,6 +113,7 @@ function observe(page, origin) {
   const fieldsOf = async (frame, number) => (await shown(frame) ? await frame.locator(FIELDS).evaluateAll(fieldsIn) : [])
     .map(field => ({ ...field, form: `${number}.${field.form}` }));
   return {
+    mainDocument,
     exit: () => seen.exit,
     forget: () => { seen.exit = null; }, // before a press: the exit read after it is the press's own
     async read() {
@@ -106,6 +131,13 @@ function observe(page, origin) {
 
 const ASKS = ['password', 'one-time-code', 'webauthn', 'username'];
 
+// Whether the tokens of one form's fields, as `{password, tokens}`, say that it signs in and sets no password.
+function marked(form) {
+  const has = token => form.some(field => field.tokens.includes(token));
+  return !has('new-password') && (has('current-password') || has('one-time-code') || has('webauthn') ||
+    (form.filter(field => field.password).length === 1 && has('username')));
+}
+
 // The page's `login` record from `{landed, document, refused, unanswered, exit, fields}`, or null where it shows no
 // login. `landed` is null where the page left the app.
 function judge(evidence) {
@@ -121,13 +153,12 @@ function judge(evidence) {
     if (passwords > 1) continue; // it sets a password
     let asks = ASKS.slice(0, 3).filter(one => (one === 'password' ? passwords || has('current-password') : has(one)));
     if (!asks.length && has('username') && !has('new-password')) asks = ['username']; // a first step, or a recovery
-    const marked = !has('new-password') && (has('current-password') || has('one-time-code') || has('webauthn') || (passwords === 1 && has('username')));
-    if (asks.length) found.push({ asks, marked });
+    if (asks.length) found.push({ asks, marked: marked(form) });
   }
   if (!found.length) return null;
-  const marked = found.some(form => form.marked), kept = found.filter(form => form.marked === marked).flatMap(form => form.asks);
-  return { kind: 'form', asks: ASKS.filter(one => kept.includes(one)), marked,
+  const signs = found.some(form => form.marked), kept = found.filter(form => form.marked === signs).flatMap(form => form.asks);
+  return { kind: 'form', asks: ASKS.filter(one => kept.includes(one)), marked: signs,
     ...(evidence.refused ? { refused: evidence.refused } : {}), ...(evidence.unanswered ? { unanswered: evidence.unanswered } : {}) };
 }
 
-module.exports = { observe, judge, provider, fieldsIn };
+module.exports = { observe, judge, marked, provider, fieldsIn, answerable };

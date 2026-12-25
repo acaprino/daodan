@@ -170,6 +170,8 @@ async function attempt(...readings) {
 test('recheck before dispatch and stop on unconfirmed delivery', async () => {
   assert.deepEqual(await attempt(changed), { calls: 0, reply: { status: 'stale' } });
   assert.deepEqual(await attempt(before, before), { calls: 1, reply: { status: 'unknown' } });
+  const refused = windowAdapter(before, assert.fail, async () => false); // past the cap of presses
+  assert.deepEqual(await refused.press({ snapshot_id: refused.observe().snapshot_id, ref: 'r0' }), { status: 'blocked' });
 });
 
 test('wait for a stable view without dispatching a second time', async () => {
@@ -182,7 +184,9 @@ test('wait for a stable view without dispatching a second time', async () => {
 });
 
 test('keep a confirmed action but refuse an ambiguous or unstable next target', async () => {
-  for (const sequence of [[{ ...changed, apps: 2 }], [{ ...changed, cut: true }], [before, changed, before, changed]]) {
+  const invalid = [{ apps: 2 }, { cut: true }, { complete: false }];
+  for (const part of invalid) assert.equal(windowAdapter({ ...before, ...part }).observe(), null);
+  for (const sequence of [...invalid.map(part => Array(5).fill({ ...changed, ...part })), [before, changed, before, changed]]) {
     const { calls, reply } = await attempt(before, changed, ...sequence);
     assert.equal(calls, 1);
     assert.equal(reply.status, 'executed');
@@ -190,36 +194,116 @@ test('keep a confirmed action but refuse an ambiguous or unstable next target', 
   }
 });
 
-test('only the read-only pilot exposes public links beside a credential form',
-  { skip: !process.env.DAODAN_PLAYWRIGHT, timeout: 30000 }, async t => {
-    const fs = require('node:fs'), path = require('node:path');
-    const dir = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'public-links-'));
-    t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
-    // Same file layout as the Kiri pilot. Intercept the private pipe at its adapter.
-    for (const file of ['app.cjs', 'explore.cjs', 'login_wall.cjs']) {
-      fs.copyFileSync(path.resolve(__dirname, '../../daodan/core/dynamic', file), path.join(dir, file));
+test('a press the window reader refused was not sent, one it lost may have been', async () => {
+  for (const [delivery, status] of [['not_delivered', 'blocked'], ['uncertain', 'unknown']]) {
+    let reply;
+    const ask = async ([command]) => command === 'press' ? { pressed: false, reason: 'refused', delivery } : before;
+    const guide = async (first, read, invoke) => {
+      const adapter = windowAdapter(first, read, invoke, async () => {});
+      reply = await adapter.press({ snapshot_id: adapter.observe().snapshot_id, ref: 'r0' });
+    };
+    const recorder = { mark: async () => ({ ok: true, sites: [] }) };
+    const report = await pressWindow(before, recorder, {}, '', ask, guide, 'w');
+    assert.deepEqual([reply, report.pages[0].controls[0].delivery], [{ status }, delivery]);
+  }
+});
+
+// The web driver on a page of its own, laid out as in the Kiri pilot, its private pipe intercepted at `drive`.
+async function webDriver(t, body, drive) {
+  const fs = require('node:fs'), path = require('node:path');
+  const dir = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'web-driver-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  for (const file of ['app.cjs', 'explore.cjs', 'login_wall.cjs']) {
+    fs.copyFileSync(path.resolve(__dirname, '../../daodan/core/dynamic', file), path.join(dir, file));
+  }
+  for (const file of ['agent_driver.cjs', 'convertx.cjs']) {
+    fs.copyFileSync(path.join(__dirname, file), path.join(dir, file));
+  }
+  const pilot = await require(path.join(dir, 'explore.cjs')).browserPilot();
+  t.after(() => pilot.close());
+  const origin = 'http://ui.invalid';
+  const { page } = await pilot.visit();
+  await page.route('**/*', route => route.fulfill({ contentType: 'text/html', body }));
+  await page.goto(origin);
+  t.mock.method(require(path.join(dir, 'agent_driver.cjs')), 'drive', drive);
+  const { guide } = require(path.join(dir, 'convertx.cjs'));
+  return { page, guide: (measure, reader) => guide(page, origin, measure, reader) };
+}
+const browser = { skip: !process.env.DAODAN_PLAYWRIGHT, timeout: 30000 };
+
+test('only the read-only pilot exposes public links beside a credential form', browser, async t => {
+  const views = [];
+  const { guide } = await webDriver(t, `
+    <form><input type=password><button>Start</button><a href="/inside">Inside</a></form>
+    <a href="https://outside.invalid">External</a><a href="/bye" download>Download</a>
+    <a href="/logout/">Sign out</a><a href="/query?id=1">Query</a>
+    <a href="/docs/">Help</a><button type="button">Action</button>`,
+  async (_, adapter) => { views.push(await adapter.observe()); });
+  await guide(null, 'native');
+  await guide(null, 'public-links');
+  assert.deepEqual(views[0].buttons, []);
+  assert.deepEqual(views[1].buttons, [{ role: 'link', name: 'Help', target: '/docs/' }]);
+  assert.equal(views[1].capture, false);
+});
+
+test('a web press says it was not sent only when nothing was sent', browser, async t => {
+  const sent = (_, dispatch) => dispatch();
+  const cases = {
+    pressed: ['executed', 1, sent],
+    'another screen': ['stale', 0, sent, () => { document.querySelector('p button').textContent = 'Later'; }],
+    covered: ['blocked', 0, sent, () => { document.body.append(Object.assign(document.createElement('div'), { style: 'position:fixed;inset:0' })); }],
+    'over its cap': ['blocked', 0, async () => false],
+    'receipt lost': ['unknown', 1, async (_, dispatch) => { await dispatch(); throw Error('the page is gone'); }],
+    'next view lost': ['executed', 1, async (_, dispatch) => {
+      const hit = await dispatch();
+      t.mock.method(page, 'ariaSnapshotJSON', async () => { throw Error('the page is gone'); }, { times: 1 });
+      return hit;
+    }],
+  };
+  let change, replies;
+  const { page, guide } = await webDriver(t, `<script>window.clicks = 0;</script>
+    <button type="button" onclick="clicks += 1">Save</button><p><button type="button">Next</button></p>`,
+  async (_, adapter) => {
+    async function* commands() {
+      if (change) await page.evaluate(change);
+      yield JSON.stringify({ snapshot_id: replies[0].snapshot_id, ref: 'r0' });
     }
-    for (const file of ['agent_driver.cjs', 'convertx.cjs']) {
-      fs.copyFileSync(path.join(__dirname, file), path.join(dir, file));
-    }
-    const pilot = await require(path.join(dir, 'explore.cjs')).browserPilot();
-    t.after(() => pilot.close());
-    const origin = 'http://ui.invalid';
-    const { page } = await pilot.visit();
-    await page.route('**/*', route => route.fulfill({ contentType: 'text/html', body: `
-      <form><input type=password><button>Start</button><a href="/inside">Inside</a></form>
-      <a href="https://outside.invalid">External</a><a href="/bye" download>Download</a>
-      <a href="/logout/">Sign out</a><a href="/query?id=1">Query</a>
-      <a href="/docs/">Help</a><button type="button">Action</button>` }));
-    await page.goto(origin);
-    const views = [];
-    t.mock.method(require(path.join(dir, 'agent_driver.cjs')), 'drive', async (_, adapter) => {
-      views.push(await adapter.observe());
-    });
-    const { guide } = require(path.join(dir, 'convertx.cjs'));
-    await guide(page, origin, null, 'native');
-    await guide(page, origin, null, 'public-links');
-    assert.deepEqual(views[0].buttons, []);
-    assert.deepEqual(views[1].buttons, [{ role: 'link', name: 'Help', target: '/docs/' }]);
-    assert.equal(views[1].capture, false);
+    await drive({ input: commands(), send: reply => replies.push(reply) }, adapter);
   });
+  for (const [name, [status, clicks, measure, during]] of Object.entries(cases)) {
+    await page.reload();
+    replies = []; change = during;
+    await guide(measure, 'native');
+    assert.deepEqual([name, replies[1].status, await page.evaluate(() => window.clicks)], [name, status, clicks]);
+  }
+});
+
+test('a web point is sent only on the pixels it was chosen on', browser, async t => {
+  const cover = () => document.body.append(Object.assign(document.createElement('button'),
+    { textContent: 'Delete all', style: 'position:fixed;inset:0', onclick: () => { window.clicks += 1; } }));
+  let page;
+  const cases = {
+    pressed: ['executed', 1, (_, dispatch) => dispatch()],
+    'another screen before the point': ['stale', 0, (_, dispatch) => dispatch(), cover],
+    'another screen while the recorder opens': ['stale', 0, async (_, dispatch) => { await page.evaluate(cover); return dispatch(); }],
+  };
+  let change, replies;
+  const web = await webDriver(t, `<script>window.clicks = 0;</script>
+    <nav><a href="/next" onclick="clicks += 1; return false">Next</a></nav>`,
+  async (_, adapter) => {
+    async function* commands() {
+      yield JSON.stringify({ snapshot_id: replies[0].snapshot_id, capture: true });
+      if (change) await page.evaluate(change);
+      const { view, image_id } = replies[1];
+      yield JSON.stringify({ snapshot_id: view.snapshot_id, image_id, x: 10, y: 8 });
+    }
+    await drive({ input: commands(), send: reply => replies.push(reply) }, adapter);
+  });
+  page = web.page;
+  for (const [name, [status, clicks, measure, during]] of Object.entries(cases)) {
+    await page.reload();
+    replies = []; change = during;
+    await web.guide(measure, 'hybrid');
+    assert.deepEqual([name, replies[2].status, await page.evaluate(() => window.clicks)], [name, status, clicks]);
+  }
+});

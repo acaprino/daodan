@@ -54,6 +54,10 @@ test('a phase of the modules’ run is said in the App’s words from the data t
   assert.equal(words({ phase: 'plan', root: 'api', technologies: ['python'], toolchains: [], services: [], dependency_manager: null }), 'api · Tecnologie: python');
   assert.equal(words({ phase: 'result', root: 'api', state: 'ready', versions: { node: '22.1.0', npm: '10.9.0' } }), 'api · Modulo disponibile · node 22.1.0, npm 10.9.0');
   assert.equal(words({ phase: 'result', root: 'api', state: 'not_ready', versions: {} }), 'api · Avvio non riuscito');
+  // Every state of `module_runtime.STARTED` is a start that worked: a module whose tests failed is not a failed start.
+  assert.deepEqual(['not_verified', 'completed', 'running', 'not_started', undefined].map(state => words({ phase: 'result', root: 'ui', state })), [
+    'ui · Avviato, ma i suoi test non lo confermano', 'ui · Comando terminato senza errori', 'ui · Avviato e ancora in corso alla fine della prova',
+    'ui · Avvio non riuscito', 'ui · Avvio non riuscito']);
   assert.equal(words({ phase: 'altro', root: 'api' }), undefined);
   const event = { kind: 'log', step: 'run_and_observe', analyzer: 'app', at: '2026-12-10T09:00:04Z' };
   const details = logItems({ events: [
@@ -101,6 +105,8 @@ test('the status row and the foot say the server that is read, lost, idle or at 
   assert.deepEqual(statusOf(of({ job: { state: 'preparing', step: 'snapshot' } })), { state: 'Preparazione in corso', tone: 'info', text: 'Snapshot del codice e modello di build', percent: null });
   assert.equal(statusOf(of({ job: { state: 'failed', step: 'checkout' } })).text, 'Preparazione non riuscita (Checkout del branch)');
   assert.deepEqual(statusOf(run('fresh')), { state: 'Contesto pronto', tone: 'success', text: 'Analisi completata', percent: null });
+  // A graph an engine left partial is over: the window does not wait for more.
+  assert.deepEqual(statusOf(run('partial')), { state: 'Contesto pronto', tone: 'warning', text: 'Analisi completata con lacune', percent: null });
   // A step under way is the plan's, not an event's: the events alone say none.
   assert.equal(statusOf(run('running', [{ kind: 'step.started', step: 'link_calls' }])).text, 'In attesa del passaggio del grafo');
   assert.equal(serviceLine(of({ engine: { engine: 'claude_code' } })), 'App locale · Motore: Claude Code');
@@ -109,8 +115,8 @@ test('the status row and the foot say the server that is read, lost, idle or at 
 
 test('the pass, the map and the links say what is missing and why', () => {
   assert.equal(passAlert(run('fresh')), null);
-  assert.deepEqual(['fresh', 'unavailable', 'failed', 'off', 'running', undefined].map(state => passWord(run(state))),
-    ['completato', 'non disponibile', 'non riuscito', 'spento', 'in corso', '']);
+  assert.deepEqual(['fresh', 'partial', 'unavailable', 'failed', 'off', 'running', undefined].map(state => passWord(run(state))),
+    ['completato', 'completato in parte', 'non disponibile', 'non riuscito', 'spento', 'in corso', '']);
   assert.deepEqual(['failed', 'unavailable', 'off'].map(state => passAlert(run(state))!.tone), ['error', 'warning', 'warning']);
   assert.equal(passAlert(run('failed'))!.message, 'Nessuna causa registrata.');
   const mapped = (map: object | undefined) => mapNotice(of({ mapped: map }));

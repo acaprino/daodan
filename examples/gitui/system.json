@@ -3,7 +3,7 @@
  "root": "gitui",
  "scope": "sistema",
  "commit": "d7214eccb3cac52ce3f8d9ca18f218671821eeee",
- "made": "2026-12-02",
+ "made": "2026-12-23",
  "nodes": [
   {
    "name": "GitUI",
@@ -26,7 +26,8 @@
     "src/main.rs",
     "src/gitui.rs",
     "src/app.rs",
-    "src/components"
+    "src/components",
+    "src/popups/stashmsg.rs"
    ],
    "what": "Initializes the TTY and renders tabs for Git state and actions.",
    "proof": [
@@ -41,7 +42,8 @@
    "name": "Asynchronous Git operations",
    "type": "funzionalità",
    "members": [
-    "asyncgit/src"
+    "asyncgit/src",
+    "asyncgit/src/sync/stash.rs"
    ],
    "what": "Reads repository status and applies Git index updates outside the UI presentation code.",
    "proof": [
@@ -148,6 +150,37 @@
    "family": "provider",
    "role": "CI platform builds and tests",
    "mode": "GitHub Actions workflow"
+  },
+  {
+   "name": "AWS S3",
+   "registry": "aws.s3",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "Nightly archive storage",
+   "mode": "AWS CLI",
+   "what": "Stores the nightly archives uploaded by the release matrix.",
+   "proof": [
+    {
+     "at": ".github/workflows/nightly.yml:94",
+     "has": "aws s3 cp"
+    }
+   ]
+  },
+  {
+   "name": "Configured Git remote",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "repository",
+   "mode": "Git transport selected by repository configuration",
+   "what": "The remote configured by the opened repository.",
+   "proof": [
+    {
+     "at": "asyncgit/src/sync/remotes/tags.rs:141",
+     "has": "remote.push"
+    }
+   ]
   }
  ],
  "flows": [
@@ -323,6 +356,238 @@
      "what": "Reports compile and test outcomes"
     }
    ]
+  },
+  {
+   "name": "Build and upload nightly packages",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Github Actions",
+    "Build and test automation",
+    "AWS S3"
+   ],
+   "entries": [
+    {
+     "node": "Github Actions",
+     "kind": "orario",
+     "what": "Daily schedule"
+    },
+    {
+     "node": "Github Actions",
+     "kind": "evento del repository",
+     "what": "Manual workflow dispatch"
+    }
+   ],
+   "effects": [
+    {
+     "node": "AWS S3",
+     "what": "Receive the archive produced by each successful platform job."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Github Actions",
+     "to": "Build and test automation",
+     "kind": "attiva",
+     "data": "Start the nightly matrix on the daily schedule.",
+     "cite": ".github/workflows/nightly.yml:5",
+     "has": "cron:"
+    },
+    {
+     "from": "Github Actions",
+     "to": "Build and test automation",
+     "kind": "attiva",
+     "data": "Start the same matrix on a manual request.",
+     "cite": ".github/workflows/nightly.yml:6",
+     "has": "workflow_dispatch:"
+    },
+    {
+     "from": "Build and test automation",
+     "to": "AWS S3",
+     "kind": "trasferisce",
+     "data": "Upload gitui-linux-armv7.tar.gz from the matching platform job.",
+     "cite": ".github/workflows/nightly.yml:94",
+     "has": "aws s3 cp"
+    },
+    {
+     "from": "Build and test automation",
+     "to": "AWS S3",
+     "kind": "trasferisce",
+     "data": "Upload gitui-linux-arm.tar.gz from the matching platform job.",
+     "cite": ".github/workflows/nightly.yml:95",
+     "has": "aws s3 cp"
+    },
+    {
+     "from": "Build and test automation",
+     "to": "AWS S3",
+     "kind": "trasferisce",
+     "data": "Upload gitui-linux-aarch64.tar.gz from the matching platform job.",
+     "cite": ".github/workflows/nightly.yml:96",
+     "has": "aws s3 cp"
+    },
+    {
+     "from": "Build and test automation",
+     "to": "AWS S3",
+     "kind": "trasferisce",
+     "data": "Upload gitui-linux-x86_64.tar.gz from the matching platform job.",
+     "cite": ".github/workflows/nightly.yml:105",
+     "has": "aws s3 cp"
+    },
+    {
+     "from": "Build and test automation",
+     "to": "AWS S3",
+     "kind": "trasferisce",
+     "data": "Upload gitui-mac.tar.gz from the matching platform job.",
+     "cite": ".github/workflows/nightly.yml:114",
+     "has": "aws s3 cp"
+    },
+    {
+     "from": "Build and test automation",
+     "to": "AWS S3",
+     "kind": "trasferisce",
+     "data": "Upload gitui-mac-x86.tar.gz from the matching platform job.",
+     "cite": ".github/workflows/nightly.yml:115",
+     "has": "aws s3 cp"
+    },
+    {
+     "from": "Build and test automation",
+     "to": "AWS S3",
+     "kind": "trasferisce",
+     "data": "Upload gitui-win.msi from the matching platform job.",
+     "cite": ".github/workflows/nightly.yml:124",
+     "has": "aws s3 cp"
+    },
+    {
+     "from": "Build and test automation",
+     "to": "AWS S3",
+     "kind": "trasferisce",
+     "data": "Upload gitui-win.tar.gz from the matching platform job.",
+     "cite": ".github/workflows/nightly.yml:125",
+     "has": "aws s3 cp"
+    }
+   ]
+  },
+  {
+   "name": "Push repository tags to the selected remote",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Repository user",
+    "GitUI terminal app",
+    "Asynchronous Git operations",
+    "Configured Git remote"
+   ],
+   "entries": [
+    {
+     "node": "Repository user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Choose the push tags action."
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitUI terminal app",
+     "what": "The popup closes after the operation and queues an error message on failure."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Repository user",
+     "to": "GitUI terminal app",
+     "kind": "attiva",
+     "data": "Trigger the tag push.",
+     "cite": "src/app.rs:846",
+     "has": "self.push_tags_popup.push_tags()"
+    },
+    {
+     "from": "GitUI terminal app",
+     "to": "Asynchronous Git operations",
+     "kind": "chiama",
+     "data": "Submit the asynchronous tag request.",
+     "cite": "src/popups/push_tags.rs:107",
+     "has": "self.git_push.request"
+    },
+    {
+     "from": "Asynchronous Git operations",
+     "to": "Configured Git remote",
+     "kind": "chiama",
+     "data": "Push the tag reference.",
+     "cite": "asyncgit/src/sync/remotes/tags.rs:141",
+     "has": "remote.push"
+    },
+    {
+     "from": "Asynchronous Git operations",
+     "to": "GitUI terminal app",
+     "kind": "trasferisce",
+     "data": "Inspect the final result.",
+     "cite": "src/popups/push_tags.rs:132",
+     "has": "self.git_push.last_result()"
+    },
+    {
+     "from": "GitUI terminal app",
+     "to": "GitUI terminal app",
+     "kind": "trasforma",
+     "data": "Queue a message if the push failed.",
+     "cite": "src/popups/push_tags.rs:133",
+     "has": "InternalEvent::ShowErrorMsg"
+    }
+   ]
+  },
+  {
+   "name": "Save uncommitted changes in a stash",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Repository user",
+    "GitUI terminal app",
+    "Asynchronous Git operations",
+    "Local Git repository"
+   ],
+   "entries": [
+    {
+     "node": "Repository user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Press Enter in the stash dialog."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Repository user",
+     "to": "GitUI terminal app",
+     "kind": "attiva",
+     "data": "Confirm the stash options and optional message.",
+     "cite": "src/popups/stashmsg.rs:61",
+     "has": "self.key_config.keys.enter"
+    },
+    {
+     "from": "GitUI terminal app",
+     "to": "Asynchronous Git operations",
+     "kind": "chiama",
+     "data": "Save the changes using the include-untracked option from the dialog.",
+     "cite": "src/popups/stashmsg.rs:62",
+     "has": "sync::stash_save("
+    },
+    {
+     "from": "Asynchronous Git operations",
+     "to": "Local Git repository",
+     "kind": "scrive",
+     "data": "Create the stash entry with the selected options.",
+     "cite": "asyncgit/src/sync/stash.rs:122",
+     "has": "repo.stash_save2("
+    }
+   ],
+   "effects": [
+    {
+     "node": "Local Git repository",
+     "what": "A successful save creates a stash entry. The include-untracked flag determines whether untracked files are included."
+    }
+   ]
   }
  ],
  "areas": [
@@ -398,8 +663,8 @@
  ],
  "gaps": [
   {
-   "what": "Remote Git services and credentials",
-   "why": "Local repo interactions are modeled. Remote hosts and account configuration depend on the opened repository."
+   "what": "Host, transport and account of the selected Git remote.",
+   "why": "The application looks up the remote by name in the opened repository. Its configuration is outside this checkout."
   },
   {
    "what": "Other Git workflow tabs",

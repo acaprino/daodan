@@ -1,0 +1,696 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "scala-java8-compat",
+  "modules": [
+    {
+      "name": "scala-java8-compat",
+      "root": ".",
+      "tool": "sbt",
+      "manifest": "build.sbt",
+      "lockfile": null,
+      "languages": [
+        "scala",
+        "java",
+        "hocon",
+        "ini",
+        "yaml",
+        "markdown"
+      ],
+      "toolchains": [
+        {
+          "tool": "sbt",
+          "version": "1.13.2",
+          "declared_in": "project/build.properties:1"
+        },
+        {
+          "tool": "scala",
+          "version": "2.13.18 (crossScalaVersions: 2.13.18, 2.12.21, 2.11.12, 3.3.9)",
+          "declared_in": "build.sbt:22"
+        },
+        {
+          "tool": "java",
+          "version": ">=8 (CI matrix: 8, 11, 17, 21, 25; release: 8)",
+          "declared_in": "build.sbt:116"
+        }
+      ],
+      "technologies": [
+        "scala",
+        "java",
+        "sbt",
+        "junit",
+        "junit-interface",
+        "sbt-scala-module",
+        "sbt-osgi",
+        "mima",
+        "genjavadoc",
+        "commons-lang3",
+        "coursier",
+        "github.actions",
+        "dependabot",
+        "scala-steward",
+        "sonatype"
+      ],
+      "test": {
+        "command": "sbt test",
+        "declared_in": ".github/workflows/ci.yml:26",
+        "runner": "junit",
+        "source": "ci"
+      },
+      "runnable": false,
+      "description": "Official Scala/Java 8 interoperability library providing function/lambda converters, Future/CompletionStage bridges, Option/Optional and Duration conversions, PrimitiveIterator wrappers, and Scala collection-to-Java Stream/Stepper/Accumulator adapters across Scala 2.11, 2.12, 2.13, and 3.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
+    },
+    {
+      "name": "java8-compat-bench",
+      "root": "benchmark",
+      "tool": "sbt",
+      "manifest": "benchmark/build.sbt",
+      "lockfile": null,
+      "languages": [
+        "scala",
+        "markdown",
+        "text"
+      ],
+      "toolchains": [
+        {
+          "tool": "sbt",
+          "version": null,
+          "declared_in": "benchmark/build.sbt:1"
+        },
+        {
+          "tool": "scala",
+          "version": "2.11.12",
+          "declared_in": "benchmark/build.sbt:8"
+        }
+      ],
+      "technologies": [
+        "scala",
+        "sbt",
+        "sbt-jmh",
+        "jmh"
+      ],
+      "note": "Standalone nested sbt project not aggregated by root build.sbt; lacks benchmark/project/build.properties and references ../target/scala-2.11/scala-java8-compat_2.11-0.9.0-SNAPSHOT.jar via unmanagedJars.",
+      "runnable": false,
+      "description": "Standalone nested sbt JMH benchmark suite that generates JmhBench.scala for Scala 2.11 collection/Stream comparisons, runs JMH benchmarks, and parses results/jmhbench.log into ASCII charts.",
+      "category": "support",
+      "kind": "benchmark",
+      "surfaces": []
+    }
+  ],
+  "module_edges": [
+    {
+      "from": "java8-compat-bench",
+      "to": "scala-java8-compat",
+      "kind": "dependency",
+      "declared_in": "benchmark/build.sbt:12",
+      "via": "unmanagedJars referencing ../target/scala-2.11/scala-java8-compat_2.11-0.9.0-SNAPSHOT.jar built by sbt package in the root project"
+    }
+  ],
+  "externals": [
+    {
+      "registry": "github",
+      "type": "servizio o API",
+      "declared_in": [
+        "CODE_OF_CONDUCT.md:3",
+        ".github/workflows/ci.yml:3",
+        ".github/workflows/release.yml:3",
+        "src/test/scala/scala/compat/java8/Issue247Test.scala:43"
+      ],
+      "used_by": [
+        ".github/workflows/ci.yml:16",
+        ".github/workflows/release.yml:9",
+        "src/test/scala/scala/compat/java8/Issue247Test.scala::Issue247Test.runMainMatrix"
+      ]
+    },
+    {
+      "registry": "github.actions",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/ci.yml:1",
+        ".github/workflows/cla.yml:1",
+        ".github/workflows/release.yml:1"
+      ],
+      "used_by": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/cla.yml",
+        ".github/workflows/release.yml"
+      ]
+    },
+    {
+      "registry": "sonatype",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/release.yml:17",
+        ".github/workflows/release.yml:21",
+        ".github/workflows/release.yml:22"
+      ],
+      "used_by": [
+        ".github/workflows/release.yml:17"
+      ]
+    },
+    {
+      "registry": "maven-central",
+      "type": "servizio o API",
+      "declared_in": [
+        "README.md:1",
+        "src/test/scala/scala/compat/java8/Issue247Test.scala:63"
+      ],
+      "used_by": [
+        "src/test/scala/scala/compat/java8/Issue247Test.scala::Issue247Test.runMainMatrix"
+      ]
+    },
+    {
+      "registry": "dependabot",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/dependabot.yml:1",
+        ".github/dependabot.yml:3"
+      ],
+      "used_by": [
+        ".github/dependabot.yml"
+      ]
+    },
+    {
+      "name": "Scala Steward",
+      "type": "servizio o API",
+      "declared_in": [
+        ".scala-steward.conf:1",
+        ".scala-steward.conf:3"
+      ],
+      "used_by": [
+        ".scala-steward.conf"
+      ]
+    }
+  ],
+  "entry_points": {
+    "main": [
+      {
+        "module": "java8-compat-bench",
+        "symbol": "benchmark/src/main/scala/bench/CodeGen.scala::GenJmhBench.main",
+        "at": "benchmark/src/main/scala/bench/CodeGen.scala:249",
+        "how": "sbt generateJmh entry point (benchmark/build.sbt:15) generating benchmark/JmhBench.scala"
+      },
+      {
+        "module": "java8-compat-bench",
+        "symbol": "benchmark/src/main/scala/bench/ParseJmhLog.scala::ParseJmhLog.main",
+        "at": "benchmark/src/main/scala/bench/ParseJmhLog.scala:159",
+        "how": "sbt parseJmh entry point (benchmark/build.sbt:16) reading results/jmhbench.log and printing normalized ASCII speed charts"
+      },
+      {
+        "module": "scala-java8-compat",
+        "symbol": "src/test/scala/scala/compat/java8/issue247/Main.scala::Main.main",
+        "at": "src/test/scala/scala/compat/java8/issue247/Main.scala:21",
+        "how": "test fixture main class invoked directly and via forked java -cp subprocesses by Issue247Test"
+      }
+    ],
+    "public_api": [
+      {
+        "module": "scala-java8-compat",
+        "symbol": "src/main/scala/scala/compat/java8/FutureConverters.scala::FutureConverters",
+        "at": "src/main/scala/scala/compat/java8/FutureConverters.scala:51",
+        "how": "Scala/Java bridge between Future/Promise and CompletionStage/CompletableFuture, plus ExecutionContext factories"
+      },
+      {
+        "module": "scala-java8-compat",
+        "symbol": "src/main/scala/scala/compat/java8/OptionConverters.scala::OptionConverters",
+        "at": "src/main/scala/scala/compat/java8/OptionConverters.scala:53",
+        "how": "bidirectional converters between scala.Option and java.util.Optional/OptionalDouble/OptionalInt/OptionalLong"
+      },
+      {
+        "module": "scala-java8-compat",
+        "symbol": "src/main/scala/scala/compat/java8/DurationConverters.scala::DurationConverters",
+        "at": "src/main/scala/scala/compat/java8/DurationConverters.scala:27",
+        "how": "bidirectional converters between scala.concurrent.duration.FiniteDuration and java.time.Duration"
+      },
+      {
+        "module": "scala-java8-compat",
+        "symbol": "src/main/scala/scala/compat/java8/PrimitiveIteratorConversions.scala::PrimitiveIteratorConverters",
+        "at": "src/main/scala/scala/compat/java8/PrimitiveIteratorConversions.scala:34",
+        "how": "extension methods wrapping Scala and Java iterators of Double/Int/Long as java.util.PrimitiveIterator.Of*"
+      },
+      {
+        "module": "scala-java8-compat",
+        "symbol": "src/main/scala/scala/compat/java8/WrapperTraits.scala::WrappedAsScala",
+        "at": "src/main/scala/scala/compat/java8/WrapperTraits.scala:16",
+        "how": "marker trait for Java-to-Scala wrapper classes"
+      },
+      {
+        "module": "scala-java8-compat",
+        "symbol": "src/main/scala/scala/compat/java8/WrapperTraits.scala::WrappedAsJava",
+        "at": "src/main/scala/scala/compat/java8/WrapperTraits.scala:22",
+        "how": "marker trait for Scala-to-Java wrapper classes"
+      },
+      {
+        "module": "scala-java8-compat",
+        "symbol": "src/main/scala-2.13+/scala/compat/java8/StreamConverters.scala::StreamConverters",
+        "at": "src/main/scala-2.13+/scala/compat/java8/StreamConverters.scala:499",
+        "how": "Scala 2.13+/3 collection-to-Java-Stream and Stream-to-Scala/Accumulator extension methods"
+      },
+      {
+        "module": "scala-java8-compat",
+        "symbol": "src/main/scala-2.13-/scala/compat/java8/StreamConverters.scala::StreamConverters",
+        "at": "src/main/scala-2.13-/scala/compat/java8/StreamConverters.scala:187",
+        "how": "Scala 2.11/2.12 collection-to-Java-Stream, Stepper, and Accumulator extension methods"
+      },
+      {
+        "module": "scala-java8-compat",
+        "symbol": "src/main/java-2.13+/scala/compat/java8/ScalaStreamSupport.java::ScalaStreamSupport",
+        "at": "src/main/java-2.13+/scala/compat/java8/ScalaStreamSupport.java:30",
+        "how": "Java static facade creating Stream/DoubleStream/IntStream/LongStream from Scala collections (Scala 2.13+/3)"
+      },
+      {
+        "module": "scala-java8-compat",
+        "symbol": "src/main/java-2.13-/scala/compat/java8/ScalaStreamSupport.java::ScalaStreamSupport",
+        "at": "src/main/java-2.13-/scala/compat/java8/ScalaStreamSupport.java:30",
+        "how": "Java static facade creating Stream/DoubleStream/IntStream/LongStream from Scala 2.11/2.12 collections"
+      },
+      {
+        "module": "scala-java8-compat",
+        "symbol": "src/main/scala-2.13-/scala/compat/java8/SpliteratorConverters.scala::SpliteratorConverters",
+        "at": "src/main/scala-2.13-/scala/compat/java8/SpliteratorConverters.scala:31",
+        "how": "Scala 2.11/2.12 implicit conversions from java.util.Spliterator* to Stepper*"
+      },
+      {
+        "module": "scala-java8-compat",
+        "symbol": "src/main/scala-2.13-/scala/compat/java8/collectionImpl/Stepper.scala::Stepper",
+        "at": "src/main/scala-2.13-/scala/compat/java8/collectionImpl/Stepper.scala:53",
+        "how": "Scala 2.11/2.12 Iterator/Spliterator hybrid trait underlying StreamConverters (aliased to scala.collection.Stepper on 2.13+)"
+      },
+      {
+        "module": "scala-java8-compat",
+        "symbol": "src/main/scala-2.13-/scala/compat/java8/collectionImpl/Accumulator.scala::Accumulator",
+        "at": "src/main/scala-2.13-/scala/compat/java8/collectionImpl/Accumulator.scala:23",
+        "how": "Scala 2.11/2.12 parallel-mergeable stream accumulator (aliased to scala.jdk.AnyAccumulator on 2.13+)"
+      },
+      {
+        "module": "scala-java8-compat",
+        "symbol": "src/main/scala-2.11/scala/compat/java8/runtime/LambdaDeserializer.scala::LambdaDeserializer",
+        "at": "src/main/scala-2.11/scala/compat/java8/runtime/LambdaDeserializer.scala:24",
+        "how": "Scala 2.11 runtime entry point called by scalac-generated $deserializeLambda$ methods"
+      },
+      {
+        "module": "scala-java8-compat",
+        "symbol": "project/WrapFnGen.scala::WrapFnGen",
+        "at": "project/WrapFnGen.scala:15",
+        "how": "compile-time generator producing the public scala.compat.java8.FunctionConverters package object and 43 java.util.function converters"
+      },
+      {
+        "module": "scala-java8-compat",
+        "symbol": "project/CodeGen.scala::CodeGen",
+        "at": "project/CodeGen.scala:35",
+        "how": "compile-time generator producing public JFunction, JFunction0..22, JProcedure0..22, and Scala 2.11 specialized functional interfaces"
+      }
+    ],
+    "test": [
+      {
+        "module": "scala-java8-compat",
+        "at": "src/test/java/scala/compat/java8/BoxingTest.java:18",
+        "symbol": "src/test/java/scala/compat/java8/BoxingTest.java::BoxingTest",
+        "runner": "junit",
+        "name": "BoxingTest",
+        "how": "JUnit 4 tests for null-to-zero unboxing on specialized JFunction1/JFunction2"
+      },
+      {
+        "module": "scala-java8-compat",
+        "at": "src/test/java/scala/compat/java8/DurationConvertersJavaTest.java:23",
+        "symbol": "src/test/java/scala/compat/java8/DurationConvertersJavaTest.java::DurationConvertersJavaTest",
+        "runner": "junit",
+        "name": "DurationConvertersJavaTest",
+        "how": "JUnit 4 Java accessibility test for DurationConverters"
+      },
+      {
+        "module": "scala-java8-compat",
+        "at": "src/test/java/scala/compat/java8/FutureConvertersTest.java:27",
+        "symbol": "src/test/java/scala/compat/java8/FutureConvertersTest.java::FutureConvertersTest",
+        "runner": "junit",
+        "name": "FutureConvertersTest",
+        "how": "25 JUnit 4 Java tests for Future/CompletionStage conversion, async combinators, and wrapper avoidance"
+      },
+      {
+        "module": "scala-java8-compat",
+        "at": "src/test/java/scala/compat/java8/LambdaTest.java:25",
+        "symbol": "src/test/java/scala/compat/java8/LambdaTest.java::LambdaTest",
+        "runner": "junit",
+        "name": "LambdaTest",
+        "how": "JUnit 4 Java tests for JFunction/JProcedure lambdas (arities 0..22) and SerializationUtils round-trips"
+      },
+      {
+        "module": "scala-java8-compat",
+        "at": "src/test/java/scala/compat/java8/OptionConvertersTest.scala:18",
+        "symbol": "src/test/java/scala/compat/java8/OptionConvertersTest.scala::OptionConvertersTest",
+        "runner": "junit",
+        "name": "OptionConvertersTest",
+        "how": "JUnit 4 Scala test placed under src/test/java/ testing Option/Optional conversions"
+      },
+      {
+        "module": "scala-java8-compat",
+        "at": "src/test/java/scala/compat/java8/SpecializedTest.scala:18",
+        "symbol": "src/test/java/scala/compat/java8/SpecializedTest.scala::SpecializedTest",
+        "runner": "junit",
+        "name": "SpecializedTest",
+        "how": "JUnit 4 Scala test placed under src/test/java/ verifying specialized apply$mcII$sp dispatch"
+      },
+      {
+        "module": "scala-java8-compat",
+        "at": "src/test/java/scala/compat/java8/StreamConvertersExampleTest.java:19",
+        "symbol": "src/test/java/scala/compat/java8/StreamConvertersExampleTest.java::StreamConvertersExampleTest",
+        "runner": "junit",
+        "name": "StreamConvertersExampleTest",
+        "how": "JUnit 4 Java test exercising ScalaStreamSupport.stream on ArrayBuffer"
+      },
+      {
+        "module": "scala-java8-compat",
+        "at": "src/test/java-2.11/scala/compat/java8/runtime/LambdaDeserializerTest.java:27",
+        "symbol": "src/test/java-2.11/scala/compat/java8/runtime/LambdaDeserializerTest.java::LambdaDeserializerTest",
+        "runner": "junit",
+        "name": "LambdaDeserializerTest",
+        "how": "11 Scala 2.11-only JUnit 4 tests for LambdaDeserializer (most skipped on Java 17+)"
+      },
+      {
+        "module": "scala-java8-compat",
+        "at": "src/test/scala/scala/compat/java8/DurationConvertersTest.scala:22",
+        "symbol": "src/test/scala/scala/compat/java8/DurationConvertersTest.scala::DurationConvertersTest",
+        "runner": "junit",
+        "name": "DurationConvertersTest",
+        "how": "7 JUnit 4 Scala tests for DurationConverters bounds and overflow exceptions"
+      },
+      {
+        "module": "scala-java8-compat",
+        "at": "src/test/scala/scala/compat/java8/FunctionConvertersTest.scala:18",
+        "symbol": "src/test/scala/scala/compat/java8/FunctionConvertersTest.scala::FunctionConvertersTest",
+        "runner": "junit",
+        "name": "FunctionConvertersTest",
+        "how": "43 JUnit 4 Scala tests covering every java.util.function converter generated by WrapFnGen"
+      },
+      {
+        "module": "scala-java8-compat",
+        "at": "src/test/scala/scala/compat/java8/Issue247Test.scala:26",
+        "symbol": "src/test/scala/scala/compat/java8/Issue247Test.scala::Issue247Test",
+        "runner": "junit",
+        "name": "Issue247Test",
+        "how": "JUnit 4 test running issue247.Main directly and across published 0.9.1/1.0.0/1.0.1 JARs fetched via Coursier on Linux/macOS"
+      },
+      {
+        "module": "scala-java8-compat",
+        "at": "src/test/scala-2.13+/scala/compat/java8/StepConvertersTest.scala:18",
+        "symbol": "src/test/scala-2.13+/scala/compat/java8/StepConvertersTest.scala::StepConvertersTest",
+        "runner": "junit",
+        "name": "StepConvertersTest (2.13+)",
+        "how": "Scala 2.13+/3 JUnit 4 tests verifying Stepper shapes across Scala collection types"
+      },
+      {
+        "module": "scala-java8-compat",
+        "at": "src/test/scala-2.13+/scala/compat/java8/StepperTest.scala:142",
+        "symbol": "src/test/scala-2.13+/scala/compat/java8/StepperTest.scala::StepperTest",
+        "runner": "junit",
+        "name": "StepperTest (2.13+)",
+        "how": "14 Scala 2.13+/3 JUnit 4 tests for Stepper operations and splitting"
+      },
+      {
+        "module": "scala-java8-compat",
+        "at": "src/test/scala-2.13+/scala/compat/java8/StreamConvertersTest.scala:23",
+        "symbol": "src/test/scala-2.13+/scala/compat/java8/StreamConvertersTest.scala::StreamConvertersTest",
+        "runner": "junit",
+        "name": "StreamConvertersTest (2.13+)",
+        "how": "Scala 2.13+/3 JUnit 4 tests for StreamConverters, Accumulators, unboxing, and dirty Vector regression"
+      },
+      {
+        "module": "scala-java8-compat",
+        "at": "src/test/scala-2.13-/scala/compat/java8/StepConvertersTest.scala:18",
+        "symbol": "src/test/scala-2.13-/scala/compat/java8/StepConvertersTest.scala::StepConvertersTest",
+        "runner": "junit",
+        "name": "StepConvertersTest (2.13-)",
+        "how": "Scala 2.11/2.12 JUnit 4 tests verifying custom StepConverters across Scala 2.11/2.12 collections"
+      },
+      {
+        "module": "scala-java8-compat",
+        "at": "src/test/scala-2.13-/scala/compat/java8/StepperTest.scala:125",
+        "symbol": "src/test/scala-2.13-/scala/compat/java8/StepperTest.scala::StepperTest",
+        "runner": "junit",
+        "name": "StepperTest (2.13-)",
+        "how": "15 Scala 2.11/2.12 JUnit 4 tests for NextStepper, TryStepper, and Spliterator conversion"
+      },
+      {
+        "module": "scala-java8-compat",
+        "at": "src/test/scala-2.13-/scala/compat/java8/StreamConvertersTest.scala:25",
+        "symbol": "src/test/scala-2.13-/scala/compat/java8/StreamConvertersTest.scala::StreamConvertersTest",
+        "runner": "junit",
+        "name": "StreamConvertersTest (2.13-)",
+        "how": "Scala 2.11/2.12 JUnit 4 tests for StreamConverters, Accumulators, and dirty Vector regression"
+      }
+    ],
+    "workflow": [
+      {
+        "module": "scala-java8-compat",
+        "at": ".github/workflows/ci.yml:1",
+        "name": "test",
+        "triggers": [
+          "push (main)",
+          "pull_request"
+        ],
+        "how": "20-cell GitHub Actions matrix (Java 8/11/17/21/25 x Scala 2.11.x/2.12.x/2.13.x/3.x) running sbt test headerCheck versionPolicyCheck publishLocal"
+      },
+      {
+        "module": "scala-java8-compat",
+        "at": ".github/workflows/cla.yml:1",
+        "name": "Check Scala CLA",
+        "triggers": [
+          "pull_request"
+        ],
+        "how": "verifies PR author CLA via scala/cla-checker@v1"
+      },
+      {
+        "module": "scala-java8-compat",
+        "at": ".github/workflows/release.yml:1",
+        "name": "Release",
+        "triggers": [
+          "push (tags: *)"
+        ],
+        "how": "publishes signed cross-versioned artifacts on Temurin Java 8 via sbt versionCheck ci-release"
+      }
+    ]
+  },
+  "routes": [],
+  "external_calls": [
+    {
+      "caller": ".github/workflows/ci.yml:16",
+      "to": "github.actions",
+      "what": "checks out full git history via actions/checkout@v7"
+    },
+    {
+      "caller": ".github/workflows/ci.yml:19",
+      "to": "github.actions",
+      "what": "restores/saves Coursier artifact cache via coursier/cache-action@v9"
+    },
+    {
+      "caller": ".github/workflows/ci.yml:20",
+      "to": "github.actions",
+      "what": "installs matrix Temurin JDK (8, 11, 17, 21, 25) via actions/setup-java@v6"
+    },
+    {
+      "caller": ".github/workflows/ci.yml:24",
+      "to": "github.actions",
+      "what": "installs sbt launcher via sbt/setup-sbt@v1"
+    },
+    {
+      "caller": ".github/workflows/cla.yml:9",
+      "to": "github.actions",
+      "what": "verifies pull request author Scala CLA via scala/cla-checker@v1"
+    },
+    {
+      "caller": ".github/workflows/release.yml:9",
+      "to": "github.actions",
+      "what": "checks out full git history via actions/checkout@v7"
+    },
+    {
+      "caller": ".github/workflows/release.yml:12",
+      "to": "github.actions",
+      "what": "installs Temurin Java 8 via actions/setup-java@v6"
+    },
+    {
+      "caller": ".github/workflows/release.yml:16",
+      "to": "github.actions",
+      "what": "installs sbt launcher via sbt/setup-sbt@v1"
+    },
+    {
+      "caller": ".github/workflows/release.yml:17",
+      "to": "sonatype",
+      "what": "uploads signed cross-built artifacts to Sonatype via sbt versionCheck ci-release"
+    },
+    {
+      "caller": "src/test/scala/scala/compat/java8/Issue247Test.scala:43",
+      "to": "github",
+      "what": "downloads Coursier CLI launcher from https://git.io/coursier-cli via curl when cs/coursier is not on PATH"
+    },
+    {
+      "caller": "src/test/scala/scala/compat/java8/Issue247Test.scala:63",
+      "to": "maven-central",
+      "what": "fetches published org.scala-lang.modules:scala-java8-compat_{2.11,2.12,2.13,3} JARs (0.9.1, 1.0.0, 1.0.1) via coursier fetch --classpath"
+    }
+  ],
+  "stores": {
+    "files/generated-sources": {
+      "node_type": "filesystem",
+      "kind": "sbt-managed Scala and Java sources emitted into target/scala-*/src_managed/ (FunctionConverters.scala from WrapFnGen.code; JFunction*, JProcedure*, PackageDummy from CodeGen; TestApi.java from CodeGen.testApi)",
+      "declared_in": [
+        "build.sbt:87",
+        "build.sbt:93",
+        "build.sbt:107"
+      ],
+      "writes": [
+        "build.sbt:10",
+        "build.sbt:89",
+        "project/WrapFnGen.scala::WrapFnGen.code",
+        "project/CodeGen.scala::CodeGen"
+      ],
+      "reads": [
+        "build.sbt:87",
+        "build.sbt:93",
+        "build.sbt:107"
+      ]
+    },
+    "files/benchmark-generated": {
+      "node_type": "filesystem",
+      "kind": "gitignored benchmark/JmhBench.scala generated by bench.codegen.GenJmhBench / Generator.jmhBench before running sbt jmh:run",
+      "declared_in": [
+        "benchmark/src/main/scala/bench/CodeGen.scala:250",
+        ".gitignore:8"
+      ],
+      "writes": [
+        "benchmark/src/main/scala/bench/CodeGen.scala::GenJmhBench.main",
+        "benchmark/src/main/scala/bench/CodeGen.scala::Generator.jmhBench"
+      ],
+      "reads": [
+        "benchmark/build.sbt:1"
+      ]
+    },
+    "files/benchmark-results": {
+      "node_type": "filesystem",
+      "kind": "checked-in JMH benchmark log (benchmark/results/jmhbench.log) and ASCII comparison report (benchmark/results/jmhbench.graphs.ascii) read by bench.examine.ParseJmhLog",
+      "declared_in": [
+        "benchmark/results/jmhbench.log",
+        "benchmark/results/jmhbench.graphs.ascii",
+        "benchmark/src/main/scala/bench/ParseJmhLog.scala:20"
+      ],
+      "writes": [
+        "benchmark/README.md:21"
+      ],
+      "reads": [
+        "benchmark/src/main/scala/bench/ParseJmhLog.scala::ParseJmhLog.apply"
+      ]
+    },
+    "files/coursier-cli": {
+      "node_type": "filesystem",
+      "kind": "on-demand downloaded Coursier CLI executable at target/coursier used by Issue247Test.runMainMatrix on Linux/macOS when cs/coursier is not already on PATH",
+      "declared_in": [
+        "src/test/scala/scala/compat/java8/Issue247Test.scala:41"
+      ],
+      "writes": [
+        "src/test/scala/scala/compat/java8/Issue247Test.scala::Issue247Test.runMainMatrix"
+      ],
+      "reads": [
+        "src/test/scala/scala/compat/java8/Issue247Test.scala::Issue247Test.runMainMatrix"
+      ]
+    }
+  },
+  "config": [
+    {
+      "key": "nodocs",
+      "kind": "JVM system property",
+      "declared_in": [
+        "build.sbt:2"
+      ],
+      "reads": [
+        "build.sbt:2",
+        "build.sbt:122"
+      ]
+    },
+    {
+      "key": "java.version",
+      "kind": "JVM system property",
+      "declared_in": [
+        "build.sbt:4"
+      ],
+      "reads": [
+        "build.sbt:4",
+        "build.sbt:122"
+      ]
+    },
+    {
+      "key": "java.specification.version",
+      "kind": "JVM system property",
+      "declared_in": [
+        "build.sbt:115"
+      ],
+      "reads": [
+        "build.sbt:115",
+        "build.sbt:116"
+      ]
+    },
+    {
+      "key": "sbt.version",
+      "kind": "sbt launcher property",
+      "value": "1.13.2",
+      "declared_in": [
+        "project/build.properties:1"
+      ],
+      "reads": []
+    },
+    {
+      "key": "-Xmx4G",
+      "kind": "JVM heap option in .jvmopts",
+      "declared_in": [
+        ".jvmopts:1"
+      ],
+      "reads": []
+    },
+    {
+      "key": "PGP_PASSPHRASE",
+      "kind": "CI release secret environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:19"
+      ],
+      "reads": []
+    },
+    {
+      "key": "PGP_SECRET",
+      "kind": "CI release secret environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:20"
+      ],
+      "reads": []
+    },
+    {
+      "key": "SONATYPE_PASSWORD",
+      "kind": "CI release secret environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:21"
+      ],
+      "reads": []
+    },
+    {
+      "key": "SONATYPE_USERNAME",
+      "kind": "CI release secret environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:22"
+      ],
+      "reads": []
+    }
+  ],
+  "gaps": [
+    {
+      "what": "Generated Scala and Java public API files (FunctionConverters.scala, JFunction*, JProcedure*, PackageDummy, TestApi.java) do not exist in the tracked tree.",
+      "why": "They are emitted into target/scala-*/src_managed/ by build.sbt sourceGenerators (WrapFnGen and CodeGen) at compile/test time; no project code was run."
+    },
+    {
+      "what": "Exact transitive dependencies and tasks injected by org.scala-lang.modules:sbt-scala-module:3.4.1 and pl.project13.scala:sbt-jmh:0.2.6.",
+      "why": "sbt has no lockfile and no build was executed; SbtOsgi, MiMa/versionPolicyCheck, headerCheck, versionCheck, ci-release, and JMH runtime dependencies are resolved externally by sbt."
+    },
+    {
+      "what": "Whether benchmark/ currently builds or runs cleanly with a modern sbt launcher.",
+      "why": "benchmark/build.sbt uses sbt 0.13-era syntax without benchmark/project/build.properties, references ../target/scala-2.11/scala-java8-compat_2.11-0.9.0-SNAPSHOT.jar, and is not run by CI."
+    }
+  ]
+}

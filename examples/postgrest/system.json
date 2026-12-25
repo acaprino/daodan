@@ -3,7 +3,7 @@
   "root": "postgrest",
   "scope": "sistema",
   "commit": "ad0180282780070d4f8affe1fe3f557a3ca19c5a",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "nodes": [
     {
       "name": "PostgREST",
@@ -151,7 +151,7 @@
       "type": "autenticazione",
       "inside": "API server",
       "members": ["src/library/PostgREST/Auth.hs", "src/library/PostgREST/Auth/Jwt.hs", "src/library/PostgREST/Auth/Types.hs"],
-      "what": "Validates the Bearer JWT (signature, exp, nbf, aud) and takes the database role from the configured claim, falling back to db-anon-role.",
+      "what": "Validates the Bearer JWT (signature, exp, nbf, iat, aud) and takes the database role from the configured claim, falling back to db-anon-role.",
       "proof": [
         {"at": "src/library/PostgREST/Auth.hs:29", "has": "parseClaims conf time =<< lookupJwtCache"},
         {"at": "src/library/PostgREST/Auth/Jwt.hs:118", "has": "role defaults to anon if not specified in jwt"}
@@ -509,9 +509,9 @@
       "registry": "github",
       "family": "piattaforma di integrazione",
       "role": "source repository and release host",
-      "mode": "gh CLI in the release workflow",
-      "evidence": [".github/workflows/release.yaml:112"],
-      "what": "Hosts the repository and the release archives of each version.",
+      "mode": "gh CLI, git pushes and bot actions in the workflows, and tarball downloads by Nix",
+      "evidence": [".github/workflows/release.yaml:112", ".github/workflows/ci.yaml:67", ".github/workflows/linkcheck.yaml:40", ".github/workflows/backport.yaml:53", "default.nix:26"],
+      "what": "Hosts the repository, its tags, issues and pull requests, and the release archives of each version.",
       "proof": [{"at": ".github/workflows/release.yaml:112", "has": "gh release create \"${GITHUB_REF_NAME}\""}]
     },
     {
@@ -582,6 +582,29 @@
       "evidence": ["nix/tools/cabalTools.nix:41", "nix/tools/cabalTools.nix:45"],
       "what": "Package index from which cabal resolves the Haskell dependencies outside Nix.",
       "proof": [{"at": "nix/tools/cabalTools.nix:41", "has": "Update cabal's package list from hackage.haskell.org"}]
+    },
+    {
+      "name": "Stackage",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "Haskell package snapshots",
+      "mode": "stack build with the resolver of stack.yaml",
+      "evidence": ["stack.yaml:2", ".github/workflows/build.yaml:172"],
+      "what": "Package set lts-24.48 from which Stack takes GHC 9.10.3 and the dependency versions of the FreeBSD, macOS and Windows builds.",
+      "proof": [{"at": "stack.yaml:2", "has": "resolver: lts-24.48"}]
+    },
+    {
+      "name": "Renovate",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "renovate",
+      "family": "piattaforma di integrazione",
+      "role": "dependency update bot",
+      "mode": "reads .github/renovate.json and opens pull requests on the main and release branches",
+      "evidence": [".github/renovate.json:2"],
+      "what": "Proposes updates of the dependencies it detects, such as the pinned actions; the haskell-cabal and pip_requirements managers are switched off in its configuration.",
+      "proof": [{"at": ".github/renovate.json:4", "has": "config:best-practices"}]
     },
     {
       "name": "Configuration file",
@@ -795,10 +818,11 @@
       "name": "Schema cache load at startup",
       "area": "amministrazione",
       "types": ["tecnico", "dati"],
-      "nodes": ["PostgREST server", "Schema cache loader", "Configuration loader", "Connection pool", "Postgres", "Postgres system catalog", "Schema cache"],
+      "nodes": ["PostgREST server", "Schema cache loader", "Configuration loader", "In-database configuration", "Connection pool", "Postgres", "Postgres system catalog", "Schema cache"],
       "arrows": [
         {"from": "PostgREST server", "to": "Schema cache loader", "data": "load request at start", "kind": "attiva", "cite": "src/library/PostgREST/App.hs:106", "has": "AppState.schemaCacheLoader appState"},
         {"from": "Schema cache loader", "to": "Configuration loader", "data": "in-database configuration read when db-config is on", "kind": "chiama", "cite": "src/library/PostgREST/AppState/Reload.hs:107", "has": "when configDbConfig $ readInDbConfig False appState"},
+        {"from": "In-database configuration", "to": "Configuration loader", "data": "pgrst.* role settings and db-pre-config results", "kind": "legge", "cite": "src/library/PostgREST/Config/Database.hs:106", "has": "FROM pg_catalog.pg_db_role_setting"},
         {"from": "Schema cache loader", "to": "Connection pool", "data": "server version query and catalog queries in a read-only transaction", "kind": "chiama", "cite": "src/library/PostgREST/AppState/Reload.hs:114", "has": "usePool appState (SQL.transactionNoRetry SQL.ReadCommitted SQL.Read $ querySchemaCache pgVer conf)"},
         {"from": "Connection pool", "to": "Postgres", "data": "catalog queries over libpq", "kind": "chiama", "cite": "src/library/PostgREST/AppState/Pool.hs:47", "has": "SQL.use statePool sess"},
         {"from": "Postgres system catalog", "to": "Schema cache loader", "data": "tables, views, columns, relationships, routines and media handlers", "kind": "legge", "cite": "src/library/PostgREST/SchemaCache.hs:126", "has": "tabs <- sqlTimedStmt gucTbls conf"},
@@ -819,7 +843,8 @@
         {"from": "Schema cache loader", "to": "Connection pool", "data": "catalog queries in a read-only transaction", "kind": "chiama", "cite": "src/library/PostgREST/AppState/Reload.hs:114", "has": "querySchemaCache pgVer conf"},
         {"from": "Connection pool", "to": "Postgres", "data": "catalog queries over libpq", "kind": "chiama", "cite": "src/library/PostgREST/AppState/Pool.hs:47", "has": "SQL.use statePool sess"},
         {"from": "Postgres system catalog", "to": "Schema cache loader", "data": "current tables, relationships and routines", "kind": "legge", "cite": "src/library/PostgREST/SchemaCache.hs:126", "has": "tabs <- sqlTimedStmt gucTbls conf"},
-        {"from": "Schema cache loader", "to": "Schema cache", "data": "replaced schema cache", "kind": "scrive", "cite": "src/library/PostgREST/AppState/Reload.hs:127", "has": "putSchemaCache appState $ Just sCache"}
+        {"from": "Schema cache loader", "to": "Schema cache", "data": "replaced schema cache", "kind": "scrive", "cite": "src/library/PostgREST/AppState/Reload.hs:127", "has": "putSchemaCache appState $ Just sCache"},
+        {"from": "Schema cache loader", "to": "Connection pool", "data": "flush, so that no connection keeps stale session entries", "kind": "chiama", "cite": "src/library/PostgREST/AppState/Reload.hs:132", "has": "flushPool appState"}
       ],
       "entries": [{"node": "Database listener", "kind": "messaggio", "what": "NOTIFY on db-channel with 'reload schema'"}],
       "effects": [{"node": "Schema cache", "kind": "state change", "what": "new tables, columns and functions become API paths"}]
@@ -835,7 +860,8 @@
         {"from": "Schema cache loader", "to": "Connection pool", "data": "catalog queries in a read-only transaction", "kind": "chiama", "cite": "src/library/PostgREST/AppState/Reload.hs:114", "has": "querySchemaCache pgVer conf"},
         {"from": "Connection pool", "to": "Postgres", "data": "catalog queries over libpq", "kind": "chiama", "cite": "src/library/PostgREST/AppState/Pool.hs:47", "has": "SQL.use statePool sess"},
         {"from": "Postgres system catalog", "to": "Schema cache loader", "data": "current tables, relationships and routines", "kind": "legge", "cite": "src/library/PostgREST/SchemaCache.hs:126", "has": "tabs <- sqlTimedStmt gucTbls conf"},
-        {"from": "Schema cache loader", "to": "Schema cache", "data": "replaced schema cache", "kind": "scrive", "cite": "src/library/PostgREST/AppState/Reload.hs:127", "has": "putSchemaCache appState $ Just sCache"}
+        {"from": "Schema cache loader", "to": "Schema cache", "data": "replaced schema cache", "kind": "scrive", "cite": "src/library/PostgREST/AppState/Reload.hs:127", "has": "putSchemaCache appState $ Just sCache"},
+        {"from": "Schema cache loader", "to": "Connection pool", "data": "flush, so that no connection keeps stale session entries", "kind": "chiama", "cite": "src/library/PostgREST/AppState/Reload.hs:132", "has": "flushPool appState"}
       ],
       "entries": [{"node": "Signal handlers", "kind": "evento del sistema operativo", "what": "SIGUSR1 sent to the postgrest process"}],
       "effects": [{"node": "Schema cache", "kind": "state change", "what": "schema cache reloaded"}]
@@ -844,7 +870,7 @@
       "name": "Configuration reload",
       "area": "amministrazione",
       "types": ["operativo", "tecnico"],
-      "nodes": ["Database administrator", "Operator", "Postgres", "Database listener", "Signal handlers", "Configuration loader", "Connection pool", "In-database configuration", "Configuration file"],
+      "nodes": ["Database administrator", "Operator", "Postgres", "Database listener", "Signal handlers", "Configuration loader", "Connection pool", "In-database configuration", "Configuration file", "JWT cache"],
       "arrows": [
         {"from": "Database administrator", "to": "Postgres", "data": "NOTIFY pgrst, 'reload config' after ALTER ROLE ... SET pgrst.*", "kind": "attiva", "cite": "docs/references/configuration.rst:142", "has": "NOTIFY pgrst, 'reload config'"},
         {"from": "Postgres", "to": "Database listener", "data": "notification on the db-channel channel", "kind": "trasferisce", "cite": "src/library/PostgREST/AppState/Reload.hs:290", "has": "SQL.waitForNotifications handleNotification db"},
@@ -852,8 +878,10 @@
         {"from": "Operator", "to": "Signal handlers", "data": "SIGUSR2", "kind": "attiva", "cite": "src/library/PostgREST/Unix.hs:32", "has": "install Signals.sigUSR2 usr2"},
         {"from": "Signal handlers", "to": "Configuration loader", "data": "configuration reload request", "kind": "attiva", "cite": "src/library/PostgREST/App.hs:98", "has": "(AppState.readInDbConfig False appState)"},
         {"from": "Configuration loader", "to": "Connection pool", "data": "query of the in-database settings and role settings", "kind": "chiama", "cite": "src/library/PostgREST/AppState/Reload.hs:176", "has": "queryDbSettings (quoteQi <$> configDbPreConfig oldConf)"},
+        {"from": "Connection pool", "to": "Postgres", "data": "settings queries over libpq", "kind": "chiama", "cite": "src/library/PostgREST/AppState/Pool.hs:47", "has": "SQL.use statePool sess"},
         {"from": "In-database configuration", "to": "Configuration loader", "data": "pgrst.* role settings and db-pre-config results", "kind": "legge", "cite": "src/library/PostgREST/Config/Database.hs:106", "has": "FROM pg_catalog.pg_db_role_setting"},
-        {"from": "Configuration file", "to": "Configuration loader", "data": "configuration keys read again", "kind": "legge", "cite": "src/library/PostgREST/AppState/Reload.hs:194", "has": "readAppConfig dbSettings (configFilePath oldConf)"}
+        {"from": "Configuration file", "to": "Configuration loader", "data": "configuration keys read again", "kind": "legge", "cite": "src/library/PostgREST/AppState/Reload.hs:194", "has": "readAppConfig dbSettings (configFilePath oldConf)"},
+        {"from": "Configuration loader", "to": "JWT cache", "data": "new secret and size, which drop or resize the cached claims", "kind": "chiama", "cite": "src/library/PostgREST/AppState/Reload.hs:205", "has": "update (getJwtCacheState appState) newConf"}
       ],
       "entries": [
         {"node": "Database listener", "kind": "messaggio", "what": "NOTIFY on db-channel with 'reload config'"},
@@ -969,23 +997,26 @@
       "name": "Static binary and Docker image build",
       "area": "esercizio",
       "types": ["devops"],
-      "nodes": ["Github Actions", "Nix toolbox", "PostgREST server"],
+      "nodes": ["Github Actions", "Nix toolbox", "PostgREST server", "Stackage", "Hackage", "Cachix"],
       "arrows": [
         {"from": "Github Actions", "to": "Nix toolbox", "data": "nix-build of the static executable and its tests", "kind": "chiama", "cite": ".github/workflows/build.yaml:58", "has": "nix-build -A postgrestStatic -A postgrestStatic.tests"},
         {"from": "Nix toolbox", "to": "PostgREST server", "data": "static executable built from postgrest.cabal", "kind": "usa", "cite": "nix/static.nix:55", "has": "postgrestStatic = makeExecutableStatic"},
         {"from": "Github Actions", "to": "PostgREST server", "data": "stack build of the executable on FreeBSD, macOS and Windows", "kind": "chiama", "cite": ".github/workflows/build.yaml:172", "has": "stack build --lock-file error-on-write --local-bin-path result --copy-bins"},
-        {"from": "Nix toolbox", "to": "Github Actions", "data": "Docker image tarball with /bin/postgrest", "kind": "trasferisce", "cite": ".github/workflows/build.yaml:67", "has": "nix-build -A docker.image"}
+        {"from": "Nix toolbox", "to": "Github Actions", "data": "Docker image tarball with /bin/postgrest", "kind": "trasferisce", "cite": ".github/workflows/build.yaml:67", "has": "nix-build -A docker.image"},
+        {"from": "Github Actions", "to": "Stackage", "data": "snapshot lts-24.48 for the stack build", "kind": "chiama", "cite": "stack.yaml:2", "has": "resolver: lts-24.48"},
+        {"from": "Github Actions", "to": "Hackage", "data": "dependencies of the cabal build of all components with GHC 9.10.3 and 9.12.3", "kind": "chiama", "cite": ".github/workflows/build.yaml:216", "has": "cabal build --only-dependencies"},
+        {"from": "Nix toolbox", "to": "Cachix", "data": "store paths built by the job, when the workflow has the cache token", "kind": "trasferisce", "cite": ".github/actions/setup-nix/action.yaml:19", "has": "cachix/cachix-action"}
       ],
-      "entries": [{"node": "Github Actions", "kind": "evento del repository", "what": "push to main or a v* tag, or a release workflow call"}],
+      "entries": [{"node": "Github Actions", "kind": "evento del repository", "what": "push to main or a release branch, a release tag, or a pull request that touches the build files"}],
       "effects": [{"node": "Github Actions", "kind": "state change", "what": "binaries and Docker images stored as workflow artifacts"}]
     },
     {
       "name": "Release publishing",
       "area": "esercizio",
       "types": ["devops"],
-      "nodes": ["Developer", "GitHub", "Github Actions", "Docker Hub", "GitHub Container Registry"],
+      "nodes": ["GitHub", "Github Actions", "Docker Hub", "GitHub Container Registry"],
       "arrows": [
-        {"from": "Developer", "to": "GitHub", "data": "push of a v* or devel tag", "kind": "attiva", "cite": ".github/workflows/release.yaml:7", "has": "- v*"},
+        {"from": "Github Actions", "to": "GitHub", "data": "v* or devel tag pushed by the tag job of the CI workflow", "kind": "trasferisce", "cite": ".github/workflows/ci.yaml:67", "has": "git push origin \"v$cabal_version\""},
         {"from": "GitHub", "to": "Github Actions", "data": "tag push event", "kind": "attiva", "cite": ".github/workflows/release.yaml:4", "has": "push:"},
         {"from": "Github Actions", "to": "GitHub", "data": "release archives for Linux, macOS, FreeBSD and Windows with the CHANGELOG extract", "kind": "trasferisce", "cite": ".github/workflows/release.yaml:112", "has": "gh release create \"${GITHUB_REF_NAME}\""},
         {"from": "Github Actions", "to": "Docker Hub", "data": "arm64 and amd64 images and the manifest", "kind": "trasferisce", "cite": ".github/workflows/release.yaml:150", "has": "docker push \"$DOCKER_REPO/postgrest:${GITHUB_REF_NAME}-linux-arm64\""},
@@ -994,7 +1025,8 @@
       "entries": [{"node": "GitHub", "kind": "evento del repository", "what": "push of a v* or devel tag"}],
       "effects": [
         {"node": "GitHub", "kind": "state change", "what": "GitHub release created or the devel prerelease replaced"},
-        {"node": "Docker Hub", "kind": "state change", "what": "tagged and latest images published"}
+        {"node": "Docker Hub", "kind": "state change", "what": "tagged and latest images published"},
+        {"node": "GitHub Container Registry", "kind": "state change", "what": "the same tagged and latest images published"}
       ]
     },
     {
@@ -1007,7 +1039,7 @@
         {"from": "Nix toolbox", "to": "Documentation site", "data": "sphinx-build of the HTML pages with warnings as errors", "kind": "chiama", "cite": "nix/tools/docs.nix:45", "has": "sphinx-build --color -W -a -n . -b"},
         {"from": "Documentation site", "to": "Read The Docs", "data": "docs/conf.py and docs/requirements.txt", "kind": "legge", "cite": ".readthedocs.yaml:3", "has": "configuration: docs/conf.py"}
       ],
-      "entries": [{"node": "Github Actions", "kind": "evento del repository", "what": "pull request touching docs/ or nix/"}],
+      "entries": [{"node": "Github Actions", "kind": "evento del repository", "what": "push to main or a release branch, or a pull request touching docs/ or nix/"}],
       "effects": [{"node": "Read The Docs", "kind": "state change", "what": "documentation site rebuilt"}]
     },
     {
@@ -1021,6 +1053,233 @@
       ],
       "entries": [{"node": "Nix toolbox", "kind": "comando", "what": "postgrest-push-cachix"}],
       "effects": [{"node": "Cachix", "kind": "state change", "what": "store paths available to CI and other developers"}]
+    },
+    {
+      "name": "Allowed methods lookup with OPTIONS",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["API client", "API server", "Request parser", "Table and view endpoints", "Function endpoints", "Query planner", "Response encoder", "Schema cache"],
+      "arrows": [
+        {"from": "API client", "to": "API server", "data": "OPTIONS /, /{relation} or /rpc/{function}", "kind": "chiama", "cite": "src/library/PostgREST/App.hs:124", "has": "Warp.runSettingsSocket appServerSettings mainSocket app"},
+        {"from": "API server", "to": "Request parser", "data": "WAI request", "kind": "chiama", "cite": "src/library/PostgREST/App.hs:235", "has": "ApiRequest.userApiRequest"},
+        {"from": "Request parser", "to": "Table and view endpoints", "data": "relation info action", "kind": "chiama", "cite": "src/library/PostgREST/ApiRequest.hs:202", "has": "(ResourceRelation rel, \"OPTIONS\")"},
+        {"from": "Request parser", "to": "Function endpoints", "data": "routine info action", "kind": "chiama", "cite": "src/library/PostgREST/ApiRequest.hs:194", "has": "(ResourceRoutine rout, \"OPTIONS\")"},
+        {"from": "Table and view endpoints", "to": "Query planner", "data": "relation name, planned without a database transaction", "kind": "chiama", "cite": "src/library/PostgREST/Plan.hs:194", "has": "ActRelationInfo ident -> pure . NoDb"},
+        {"from": "Function endpoints", "to": "Query planner", "data": "function name, resolved to a routine", "kind": "chiama", "cite": "src/library/PostgREST/Plan.hs:195", "has": "ActRoutineInfo ident inv ->"},
+        {"from": "Query planner", "to": "Response encoder", "data": "info plan with no database result", "kind": "chiama", "cite": "src/library/PostgREST/MainTx.hs:172", "has": "NoDbTx $ NoDbResult x"},
+        {"from": "Schema cache", "to": "Response encoder", "data": "insertable, updatable and deletable flags of the relation", "kind": "legge", "cite": "src/library/PostgREST/Response.hs:219", "has": "case HM.lookup qi dbTables of"}
+      ],
+      "entries": [{"node": "API server", "kind": "rotta", "what": "OPTIONS on the root, a relation or a function"}],
+      "effects": [{"node": "Response encoder", "kind": "shown value", "what": "200 with the Allow header"}]
+    },
+    {
+      "name": "Root path answered by the db-root-spec function",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["API client", "API server", "Request parser", "Configuration loader", "Function endpoints", "Query planner", "SQL query builder", "Transaction runner", "Exposed tables, views and functions", "Response encoder"],
+      "arrows": [
+        {"from": "API client", "to": "API server", "data": "GET, HEAD or POST /", "kind": "chiama", "cite": "src/library/PostgREST/App.hs:124", "has": "Warp.runSettingsSocket appServerSettings mainSocket app"},
+        {"from": "API server", "to": "Request parser", "data": "WAI request for the empty path", "kind": "chiama", "cite": "src/library/PostgREST/App.hs:235", "has": "ApiRequest.userApiRequest"},
+        {"from": "Configuration loader", "to": "Request parser", "data": "db-root-spec and openapi-mode", "kind": "legge", "cite": "src/library/PostgREST/ApiRequest.hs:178", "has": "getResource AppConfig{configOpenApiMode, configDbRootSpec}"},
+        {"from": "Request parser", "to": "Function endpoints", "data": "configured function in place of the schema resource", "kind": "chiama", "cite": "src/library/PostgREST/ApiRequest.hs:182", "has": "(_, Just qi) -> Right $ ResourceRoutine (qiName qi)"},
+        {"from": "Function endpoints", "to": "Query planner", "data": "routine action: read for GET and HEAD, plain call for POST", "kind": "chiama", "cite": "src/library/PostgREST/App.hs:236", "has": "Plan.actionPlan iAction conf apiReq sCache"},
+        {"from": "Query planner", "to": "SQL query builder", "data": "call plan", "kind": "chiama", "cite": "src/library/PostgREST/Query.hs:71", "has": "Statements.mainCall crProc crCallPlan args"},
+        {"from": "SQL query builder", "to": "Transaction runner", "data": "transaction variables and the function call statement", "kind": "chiama", "cite": "src/library/PostgREST/App.hs:250", "has": "MainTx.mainTx mainQ conf authResult apiReq plan sCache"},
+        {"from": "Transaction runner", "to": "Exposed tables, views and functions", "data": "invocation of the root function", "kind": "chiama", "cite": "src/library/PostgREST/Query.hs:71", "has": "Statements.mainCall crProc crCallPlan args"},
+        {"from": "Transaction runner", "to": "Response encoder", "data": "function result", "kind": "chiama", "cite": "src/library/PostgREST/App.hs:268", "has": "Response.actionResponse txResult"}
+      ],
+      "entries": [{"node": "API server", "kind": "rotta", "what": "GET, HEAD or POST / when db-root-spec is set"}],
+      "effects": [{"node": "Response encoder", "kind": "shown value", "what": "result of the root function in place of the OpenAPI document"}]
+    },
+    {
+      "name": "Requests refused while the schema cache is missing",
+      "area": "esercizio",
+      "types": ["operativo", "tecnico"],
+      "nodes": ["Schema cache loader", "Connection pool", "Postgres", "Schema cache", "API server", "API client"],
+      "arrows": [
+        {"from": "Schema cache loader", "to": "Connection pool", "data": "version and catalog queries, repeated with exponential backoff capped at 32 seconds", "kind": "chiama", "cite": "src/library/PostgREST/AppState/Reload.hs:147", "has": "capDelay delayMicroseconds $ exponentialBackoff oneSecondInUs"},
+        {"from": "Connection pool", "to": "Postgres", "data": "connection attempts and queries over libpq", "kind": "chiama", "cite": "src/library/PostgREST/AppState/Pool.hs:47", "has": "SQL.use statePool sess"},
+        {"from": "Schema cache", "to": "API server", "data": "no schema cache yet", "kind": "legge", "cite": "src/library/PostgREST/App.hs:164", "has": "maybeSchemaCache <- AppState.getSchemaCache appState"},
+        {"from": "API client", "to": "API server", "data": "any API request", "kind": "chiama", "cite": "src/library/PostgREST/App.hs:124", "has": "Warp.runSettingsSocket appServerSettings mainSocket app"},
+        {"from": "API server", "to": "API client", "data": "503 error with a Retry-After header, whose delay stays at its initial 0 because nothing writes it", "kind": "trasferisce", "cite": "src/library/PostgREST/App.hs:228", "has": "throwError Error.NoSchemaCacheError"},
+        {"from": "Schema cache loader", "to": "Schema cache", "data": "schema cache once the database answers", "kind": "scrive", "cite": "src/library/PostgREST/AppState/Reload.hs:127", "has": "putSchemaCache appState $ Just sCache"}
+      ],
+      "entries": [{"node": "API server", "kind": "rotta", "what": "any API request before the first schema cache load succeeds"}],
+      "effects": [
+        {"node": "API client", "kind": "shown value", "what": "503 instead of a result"},
+        {"node": "Schema cache", "kind": "state change", "what": "schema cache loaded when the database is back"}
+      ]
+    },
+    {
+      "name": "Process exit on a fatal database error",
+      "area": "esercizio",
+      "types": ["operativo", "tecnico"],
+      "nodes": ["PostgREST server", "Schema cache loader", "Connection pool", "Postgres", "Logger"],
+      "arrows": [
+        {"from": "PostgREST server", "to": "Schema cache loader", "data": "load request at start", "kind": "attiva", "cite": "src/library/PostgREST/App.hs:106", "has": "AppState.schemaCacheLoader appState"},
+        {"from": "Schema cache loader", "to": "Connection pool", "data": "server version query", "kind": "chiama", "cite": "src/library/PostgREST/AppState/Reload.hs:85", "has": "usePool appState queryPgVersion"},
+        {"from": "Connection pool", "to": "Postgres", "data": "connection attempt and query over libpq", "kind": "chiama", "cite": "src/library/PostgREST/AppState/Pool.hs:47", "has": "SQL.use statePool sess"},
+        {"from": "Postgres", "to": "Connection pool", "data": "refused password, or an error of a pooler mode PostgREST does not support", "kind": "trasferisce", "cite": "src/library/PostgREST/AppState/Pool.hs:56", "has": "FATAL:  password authentication failed"},
+        {"from": "Connection pool", "to": "Logger", "data": "reason of the exit", "kind": "chiama", "cite": "src/library/PostgREST/AppState/Pool.hs:57", "has": "ExitDBFatalError ServerAuthError"},
+        {"from": "Connection pool", "to": "PostgREST server", "data": "stop of the main thread", "kind": "attiva", "cite": "src/library/PostgREST/AppState/Pool.hs:58", "has": "killApp appState"},
+        {"from": "Schema cache loader", "to": "PostgREST server", "data": "stop when the Postgres version is older than the minimum, or when db-pool-automatic-recovery is off", "kind": "attiva", "cite": "src/library/PostgREST/AppState/Reload.hs:91", "has": "killApp appState"}
+      ],
+      "entries": [{"node": "PostgREST server", "kind": "avvio di un processo", "what": "postgrest start; the same errors end the process during a later request"}],
+      "effects": [{"node": "PostgREST server", "kind": "state change", "what": "process ended, with the reason in the log"}]
+    },
+    {
+      "name": "Request timeout while waiting for a connection",
+      "area": "esercizio",
+      "types": ["operativo", "tecnico"],
+      "nodes": ["API client", "API server", "Connection pool", "Configuration loader", "Logger"],
+      "arrows": [
+        {"from": "API client", "to": "API server", "data": "any API request that needs the database", "kind": "chiama", "cite": "src/library/PostgREST/App.hs:124", "has": "Warp.runSettingsSocket appServerSettings mainSocket app"},
+        {"from": "API server", "to": "Connection pool", "data": "database session for the request", "kind": "chiama", "cite": "src/library/PostgREST/App.hs:257", "has": "AppState.usePool appState dbSession"},
+        {"from": "Configuration loader", "to": "Connection pool", "data": "db-pool and db-pool-acquisition-timeout", "kind": "legge", "cite": "src/library/PostgREST/AppState/Pool.hs:37", "has": "SQL.acquisitionTimeout"},
+        {"from": "Connection pool", "to": "Logger", "data": "acquisition timeout", "kind": "chiama", "cite": "src/library/PostgREST/AppState/Pool.hs:53", "has": "observer PoolAcqTimeoutObs"},
+        {"from": "API server", "to": "API client", "data": "504 with the PGRST003 error", "kind": "trasferisce", "cite": "src/library/PostgREST/Error.hs:527", "has": "SQL.AcquisitionTimeoutUsageError = HTTP.status504"}
+      ],
+      "entries": [{"node": "API server", "kind": "rotta", "what": "API request while every connection of the pool is in use"}],
+      "effects": [{"node": "API client", "kind": "shown value", "what": "504 after db-pool-acquisition-timeout seconds, 10 by default"}]
+    },
+    {
+      "name": "Listener reconnection after a lost connection",
+      "area": "amministrazione",
+      "types": ["operativo", "tecnico"],
+      "nodes": ["Postgres", "Database listener", "Logger", "Schema cache loader", "Schema cache"],
+      "arrows": [
+        {"from": "Postgres", "to": "Database listener", "data": "error of the LISTEN connection", "kind": "trasferisce", "cite": "src/library/PostgREST/AppState/Reload.hs:242", "has": "observer $ DBListenFail dbChannel (Right err)"},
+        {"from": "Database listener", "to": "Logger", "data": "failure and retry delay", "kind": "chiama", "cite": "src/library/PostgREST/AppState/Reload.hs:250", "has": "observer $ DBListenRetry delay"},
+        {"from": "Database listener", "to": "Postgres", "data": "new LISTEN connection after a delay doubled up to 32 seconds", "kind": "chiama", "cite": "src/library/PostgREST/AppState/Reload.hs:274", "has": "SQL.listen db $ SQL.toPgIdentifier dbChannel"},
+        {"from": "Database listener", "to": "Schema cache loader", "data": "reload, since notifications may have been lost", "kind": "attiva", "cite": "src/library/PostgREST/AppState/Reload.hs:282", "has": "schemaCacheLoader appState"},
+        {"from": "Schema cache loader", "to": "Schema cache", "data": "replaced schema cache", "kind": "scrive", "cite": "src/library/PostgREST/AppState/Reload.hs:127", "has": "putSchemaCache appState $ Just sCache"}
+      ],
+      "entries": [{"node": "Database listener", "kind": "messaggio", "what": "loss of the LISTEN connection to Postgres"}],
+      "effects": [
+        {"node": "Database listener", "kind": "state change", "what": "listening again on db-channel"},
+        {"node": "Schema cache", "kind": "state change", "what": "schema cache reloaded after the reconnection"}
+      ]
+    },
+    {
+      "name": "Request and diagnostic logging",
+      "area": "esercizio",
+      "types": ["operativo"],
+      "nodes": ["API server", "Logger", "Connection pool", "Configuration loader", "Operator"],
+      "arrows": [
+        {"from": "API server", "to": "Logger", "data": "role, request, status and length of every response", "kind": "chiama", "cite": "src/library/PostgREST/App.hs:184", "has": "genResponseObs (getLast authRole) req response"},
+        {"from": "Connection pool", "to": "Logger", "data": "pool events, acquisition timeouts and fatal database errors", "kind": "chiama", "cite": "src/library/PostgREST/AppState/Pool.hs:53", "has": "observer PoolAcqTimeoutObs"},
+        {"from": "Configuration loader", "to": "Logger", "data": "log-level, read again after a reload", "kind": "legge", "cite": "src/library/PostgREST/AppState.hs:65", "has": "Logger.init (configLogLevel <$> readIORef confRef)"},
+        {"from": "Logger", "to": "Operator", "data": "access log lines on stdout and diagnostics on stderr", "kind": "trasferisce", "cite": "src/library/PostgREST/Logger.hs:105", "has": "putStr $ apacheFormat maybeRole"}
+      ],
+      "entries": [{"node": "API server", "kind": "rotta", "what": "any API request"}],
+      "effects": [{"node": "Logger", "kind": "shown value", "what": "lines filtered by log-level"}]
+    },
+    {
+      "name": "Server stop on SIGINT or SIGTERM",
+      "area": "esercizio",
+      "types": ["operativo"],
+      "nodes": ["Operator", "Signal handlers", "Logger", "Admin server", "API server", "PostgREST server", "Connection pool"],
+      "arrows": [
+        {"from": "Operator", "to": "Signal handlers", "data": "SIGINT or SIGTERM", "kind": "attiva", "cite": "src/library/PostgREST/Unix.hs:30", "has": "install Signals.sigTERM"},
+        {"from": "Signal handlers", "to": "Logger", "data": "name of the received signal", "kind": "chiama", "cite": "src/library/PostgREST/Unix.hs:30", "has": "Observation.TerminationUnixSignalObs \"SIGTERM\""},
+        {"from": "Signal handlers", "to": "Admin server", "data": "close of the admin socket", "kind": "chiama", "cite": "src/library/PostgREST/App.hs:96", "has": "ensureSocketClosed adminSocket"},
+        {"from": "Signal handlers", "to": "API server", "data": "close of the API socket, which ends the accept loop", "kind": "chiama", "cite": "src/library/PostgREST/App.hs:97", "has": "ensureSocketClosed =<< readIORef mainSocketRef"},
+        {"from": "API server", "to": "PostgREST server", "data": "end of the run command", "kind": "trasferisce", "cite": "src/library/PostgREST/App.hs:125", "has": "`finally` clearMainSocketRef"},
+        {"from": "PostgREST server", "to": "Connection pool", "data": "release of the pool on exit", "kind": "chiama", "cite": "src/library/PostgREST/CLI.hs:53", "has": "AppState.destroy"}
+      ],
+      "entries": [{"node": "Signal handlers", "kind": "evento del sistema operativo", "what": "SIGINT or SIGTERM sent to the postgrest process"}],
+      "effects": [{"node": "Connection pool", "kind": "state change", "what": "database connections closed"}]
+    },
+    {
+      "name": "Idle and expired connection closing",
+      "area": "esercizio",
+      "types": ["tecnico"],
+      "nodes": ["Connection pool", "Database client library", "Postgres", "Logger"],
+      "arrows": [
+        {"from": "Connection pool", "to": "Database client library", "data": "pool size, maximum lifetime and idle time", "kind": "usa", "cite": "src/library/PostgREST/AppState/Pool.hs:34", "has": "SQL.acquire $"},
+        {"from": "Database client library", "to": "Postgres", "data": "release of the connections past their lifetime or idle time", "kind": "chiama", "cite": "src/hasql/Hasql/Pool.hs:103", "has": "Connection.release (entryConnection entry)"},
+        {"from": "Database client library", "to": "Logger", "data": "reason of each closed connection", "kind": "chiama", "cite": "src/hasql/Hasql/Pool.hs:105", "has": "observeOrFailSilently entry $ TerminatedConnectionStatus reason"}
+      ],
+      "entries": [{"node": "Database client library", "kind": "orario", "what": "every second, on the manager thread of the pool"}],
+      "effects": [{"node": "Connection pool", "kind": "state change", "what": "capacity given back for new connections"}]
+    },
+    {
+      "name": "Local documentation preview",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": ["Developer", "Nix toolbox", "Documentation site", "Browser"],
+      "arrows": [
+        {"from": "Developer", "to": "Nix toolbox", "data": "postgrest-docs-serve with an optional language", "kind": "attiva", "cite": "nix/tools/docs.nix:110", "has": "name = \"postgrest-docs-serve\""},
+        {"from": "Nix toolbox", "to": "Documentation site", "data": "first build, then a rebuild when an .rst or .po file changes", "kind": "chiama", "cite": "nix/tools/docs.nix:102", "has": "server.watch(\"**/*.rst\", shell(build))"},
+        {"from": "Documentation site", "to": "Browser", "data": "HTML pages with live reload", "kind": "trasferisce", "cite": "nix/tools/docs.nix:104", "has": "server.serve(root="}
+      ],
+      "entries": [{"node": "Nix toolbox", "kind": "comando", "what": "postgrest-docs-serve"}],
+      "effects": [{"node": "Browser", "kind": "shown value", "what": "documentation pages reloaded at each change"}]
+    },
+    {
+      "name": "Weekly documentation link check",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": ["Github Actions", "CI workflows", "Nix toolbox", "Documentation site", "GitHub"],
+      "arrows": [
+        {"from": "Github Actions", "to": "CI workflows", "data": "schedule event of every Wednesday at 02:01 UTC", "kind": "attiva", "cite": ".github/workflows/linkcheck.yaml:5", "has": "cron: '1 2 * * 3'"},
+        {"from": "CI workflows", "to": "Nix toolbox", "data": "postgrest-docs-linkcheck", "kind": "chiama", "cite": ".github/workflows/linkcheck.yaml:26", "has": "run: postgrest-docs-linkcheck"},
+        {"from": "Nix toolbox", "to": "Documentation site", "data": "sphinx-build with the linkcheck builder", "kind": "chiama", "cite": "nix/tools/docs.nix:175", "has": "-b linkcheck"},
+        {"from": "CI workflows", "to": "GitHub", "data": "comment on issue 4106 when the check fails", "kind": "trasferisce", "cite": ".github/workflows/linkcheck.yaml:40", "has": "peter-evans/create-or-update-comment"}
+      ],
+      "entries": [{"node": "CI workflows", "kind": "orario", "what": "weekly cron, or a manual run"}],
+      "effects": [{"node": "GitHub", "kind": "external message", "what": "comment that names the failed run"}]
+    },
+    {
+      "name": "Version bump",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": ["Developer", "CI workflows", "Nix toolbox", "GitHub"],
+      "arrows": [
+        {"from": "Developer", "to": "CI workflows", "data": "manual run of the Bump version workflow", "kind": "attiva", "cite": ".github/workflows/bump-version.yaml:4", "has": "workflow_dispatch:"},
+        {"from": "CI workflows", "to": "Nix toolbox", "data": "postgrest-release without confirmation", "kind": "chiama", "cite": ".github/workflows/bump-version.yaml:33", "has": "run: postgrest-release --skip-confirmation"},
+        {"from": "Nix toolbox", "to": "GitHub", "data": "commits that update postgrest.cabal, docs/conf.py and CHANGELOG.md, and the new release branch from main", "kind": "trasferisce", "cite": "nix/tools/release.nix:98", "has": "$push1"}
+      ],
+      "entries": [{"node": "CI workflows", "kind": "comando", "what": "workflow_dispatch of bump-version.yaml"}],
+      "effects": [{"node": "GitHub", "kind": "state change", "what": "version commits and release branch pushed"}]
+    },
+    {
+      "name": "Release tag creation",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": ["GitHub", "Github Actions", "CI workflows"],
+      "arrows": [
+        {"from": "GitHub", "to": "Github Actions", "data": "push to main or a release branch", "kind": "attiva", "cite": ".github/workflows/ci.yaml:4", "has": "push:"},
+        {"from": "Github Actions", "to": "CI workflows", "data": "docs, test and build jobs, then the tag job when RELEASE_ENABLED is set", "kind": "attiva", "cite": ".github/workflows/ci.yaml:47", "has": "if: vars.RELEASE_ENABLED"},
+        {"from": "CI workflows", "to": "GitHub", "data": "v tag of a new version, or the devel tag moved to the latest commit", "kind": "trasferisce", "cite": ".github/workflows/ci.yaml:71", "has": "git push -f origin \"devel\""}
+      ],
+      "entries": [{"node": "Github Actions", "kind": "evento del repository", "what": "push to main or a release branch"}],
+      "effects": [{"node": "GitHub", "kind": "state change", "what": "tag that starts the release workflow"}]
+    },
+    {
+      "name": "Backport of a merged pull request",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": ["GitHub", "Github Actions", "CI workflows"],
+      "arrows": [
+        {"from": "GitHub", "to": "Github Actions", "data": "pull request closed or labeled", "kind": "attiva", "cite": ".github/workflows/backport.yaml:5", "has": "pull_request_target:"},
+        {"from": "Github Actions", "to": "CI workflows", "data": "backport job for a merged pull request", "kind": "attiva", "cite": ".github/workflows/backport.yaml:24", "has": "github.event.pull_request.merged"},
+        {"from": "CI workflows", "to": "GitHub", "data": "pull request with the commits on the release branch", "kind": "trasferisce", "cite": ".github/workflows/backport.yaml:53", "has": "korthout/backport-action"}
+      ],
+      "entries": [{"node": "Github Actions", "kind": "evento del repository", "what": "merged pull request with a backport label"}],
+      "effects": [{"node": "GitHub", "kind": "state change", "what": "backport pull request opened"}]
+    },
+    {
+      "name": "Dependency update pull requests",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": ["CI workflows", "Renovate", "GitHub"],
+      "arrows": [
+        {"from": "CI workflows", "to": "Renovate", "data": "update rules, base branches and disabled managers", "kind": "legge", "cite": ".github/renovate.json:4", "has": "config:best-practices"},
+        {"from": "Renovate", "to": "GitHub", "data": "pull requests with the deps-update label", "kind": "trasferisce", "cite": ".github/renovate.json:15", "has": "deps-update"}
+      ],
+      "entries": [{"node": "Renovate", "kind": "orario", "what": "schedule of the hosted bot, not declared in the repository"}],
+      "effects": [{"node": "GitHub", "kind": "state change", "what": "update pull requests opened"}]
     }
   ],
   "areas": [
@@ -1052,7 +1311,15 @@
     },
     {
       "what": "Benchmarks and load tests (test/load, test/pgbench, the loadtest-pool benchmark) are inside Test suites with no flow of their own",
-      "why": "They measure throughput against a running server and change no state of the system"
+      "why": "They run in CI (.github/workflows/test.yaml:171 and 218) and compare throughput between versions, but they change no state of the system; test/pgbench is run by hand"
+    },
+    {
+      "what": "The schedule and the hosting of Renovate are not known",
+      "why": ".github/renovate.json holds only its rules, and no workflow of .github/workflows runs it; whether the hosted app is installed is visible only on GitHub"
+    },
+    {
+      "what": "What starts the Read the Docs build is not known",
+      "why": ".readthedocs.yaml holds only the build settings, and no workflow of .github/workflows calls the service; the webhook and the published versions are settings of the Read the Docs project"
     }
   ]
 }

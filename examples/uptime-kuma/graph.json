@@ -99,7 +99,10 @@
         "prettier",
         "testcontainers",
         "docker",
-        "pm2"
+        "pm2",
+        "axios",
+        "marked",
+        "dompurify"
       ],
       "start": {
         "command": "node --run start-server",
@@ -254,6 +257,41 @@
       "kind": "http",
       "declared_in": "extra/push-examples/typescript-fetch/index.ts:6",
       "via": "http-call"
+    },
+    {
+      "from": "kuma-pr",
+      "to": "uptime-kuma",
+      "kind": "launches",
+      "declared_in": "extra/kuma-pr/index.mjs:23",
+      "via": "docker run of the PR test image, spawned at extra/kuma-pr/index.mjs:15"
+    },
+    {
+      "from": "uptime-kuma",
+      "to": "kuma-pr",
+      "kind": "dependency",
+      "declared_in": "extra/checkout-pr.mjs:2",
+      "via": "relative import of pr-lib.mjs"
+    },
+    {
+      "from": "uptime-kuma",
+      "to": "extra/push-examples/javascript-fetch",
+      "kind": "assets",
+      "declared_in": "server/socket-handlers/general-socket-handler.js:131",
+      "via": "example source read from disk by getPushExample and shown in the push monitor form"
+    },
+    {
+      "from": "uptime-kuma",
+      "to": "extra/push-examples/typescript-fetch",
+      "kind": "assets",
+      "declared_in": "server/socket-handlers/general-socket-handler.js:131",
+      "via": "example source read from disk by getPushExample and shown in the push monitor form"
+    },
+    {
+      "from": "docker-latest-warning",
+      "to": "uptime-kuma",
+      "kind": "build-dependency",
+      "declared_in": "extra/docker-latest-warning/Dockerfile.latest-warning:4",
+      "via": "base image louislam/uptime-kuma:1.23.17-debian"
     }
   ],
   "externals": [
@@ -274,10 +312,13 @@
       "type": "database",
       "declared_in": [
         "package.json:127",
-        "server/embedded-mariadb.js:13",
+        "server/database.js:355",
+        "server/setup-database.js:248",
+        "server/embedded-mariadb.js:128",
         "docker/debian-base.dockerfile:69"
       ],
       "used_by": [
+        "server/database.js",
         "server/embedded-mariadb.js::EmbeddedMariaDB",
         "server/setup-database.js::SetupDatabase"
       ]
@@ -287,11 +328,10 @@
       "type": "database",
       "declared_in": [
         "package.json:127",
-        "server/monitor-types/mysql.js:4"
+        "server/monitor-types/mysql.js:73"
       ],
       "used_by": [
-        "server/monitor-types/mysql.js::MysqlMonitorType",
-        "server/database.js"
+        "server/monitor-types/mysql.js::MysqlMonitorType"
       ]
     },
     {
@@ -341,9 +381,11 @@
       "registry": "apache_kafka",
       "type": "coda",
       "declared_in": [
-        "package.json:117"
+        "package.json:117",
+        "server/util.ts:124"
       ],
       "used_by": [
+        "server/util.ts::kafkaProducerAsync",
         "server/model/monitor.js::Monitor"
       ]
     },
@@ -373,12 +415,14 @@
       "registry": "docker",
       "type": "altro",
       "declared_in": [
-        "server/docker.js:69",
-        "server/model/monitor.js:856"
+        "server/docker.js:87",
+        "server/model/monitor.js:872",
+        "extra/kuma-pr/index.mjs:15"
       ],
       "used_by": [
         "server/docker.js::DockerHost",
-        "server/model/monitor.js::Monitor"
+        "server/model/monitor.js::Monitor",
+        "extra/kuma-pr/index.mjs"
       ]
     },
     {
@@ -386,7 +430,7 @@
       "type": "servizio o API",
       "declared_in": [
         "package.json:130",
-        "server/socket-handlers/cloudflared-socket-handler.js:9"
+        "server/socket-handlers/cloudflared-socket-handler.js:67"
       ],
       "used_by": [
         "server/socket-handlers/cloudflared-socket-handler.js::cloudflaredSocketHandler"
@@ -431,10 +475,12 @@
       "type": "servizio o API",
       "declared_in": [
         "server/notification.js:77",
-        "server/notification-providers/telegram.js:104"
+        "server/notification-providers/telegram.js:104",
+        "src/components/notifications/Telegram.vue:185"
       ],
       "used_by": [
-        "server/notification-providers/telegram.js::Telegram"
+        "server/notification-providers/telegram.js::Telegram",
+        "src/components/notifications/Telegram.vue"
       ]
     },
     {
@@ -464,7 +510,7 @@
       "type": "servizio o API",
       "declared_in": [
         "server/notification.js:46",
-        "server/notification-providers/opsgenie.js:9"
+        "server/notification-providers/opsgenie.js:85"
       ],
       "used_by": [
         "server/notification-providers/opsgenie.js::Opsgenie"
@@ -475,7 +521,7 @@
       "type": "servizio o API",
       "declared_in": [
         "server/notification.js:100",
-        "server/notification-providers/send-grid.js:4"
+        "server/notification-providers/send-grid.js:49"
       ],
       "used_by": [
         "server/notification-providers/send-grid.js::SendGrid"
@@ -486,7 +532,7 @@
       "type": "servizio o API",
       "declared_in": [
         "server/notification.js:103",
-        "server/notification-providers/resend.js:4"
+        "server/notification-providers/resend.js:32"
       ],
       "used_by": [
         "server/notification-providers/resend.js::Resend"
@@ -496,8 +542,8 @@
       "registry": "matomo",
       "type": "servizio o API",
       "declared_in": [
-        "server/analytics/analytics.js:4",
-        "server/analytics/matomo-analytics.js:11"
+        "server/analytics/analytics.js:25",
+        "server/analytics/matomo-analytics.js:39"
       ],
       "used_by": [
         "server/analytics/matomo-analytics.js::getMatomoAnalyticsScript"
@@ -507,8 +553,8 @@
       "registry": "plausible",
       "type": "servizio o API",
       "declared_in": [
-        "server/analytics/analytics.js:3",
-        "server/analytics/plausible-analytics.js:11"
+        "server/analytics/analytics.js:20",
+        "server/analytics/plausible-analytics.js:30"
       ],
       "used_by": [
         "server/analytics/plausible-analytics.js::getPlausibleAnalyticsScript"
@@ -518,23 +564,953 @@
       "registry": "github",
       "type": "servizio o API",
       "declared_in": [
-        ".github/workflows/auto-test.yml:14",
-        ".github/workflows/release-3.yml:171"
+        ".github/workflows/auto-test.yml:30",
+        "extra/release/lib.mjs:386",
+        "extra/release/merge-pr.mjs:74",
+        "extra/download-dist.js:11"
       ],
       "used_by": [
-        "extra/release/upload-artifacts.mjs",
-        "extra/release/create-release.mjs"
+        "extra/release/lib.mjs",
+        "extra/release/merge-pr.mjs",
+        "extra/release/generate-changelog.mjs",
+        "extra/release/update-wiki.mjs",
+        "extra/close-incorrect-issue.mjs",
+        "extra/download-dist.js"
       ]
     },
     {
       "registry": "docker-hub",
       "type": "altro",
       "declared_in": [
-        ".github/workflows/build-docker-base.yml:29",
-        "package.json:39"
+        "extra/release/lib.mjs:149",
+        "extra/release/lib.mjs:232",
+        "package.json:39",
+        ".github/workflows/build-docker-base.yml:48"
       ],
       "used_by": [
-        "extra/release/build-images.mjs"
+        "extra/release/lib.mjs",
+        "extra/release/build-images.mjs",
+        "extra/release/nightly.mjs",
+        "extra/docker-latest-warning/package.json",
+        "extra/uptime-kuma-push/package.json",
+        "extra/kuma-pr/index.mjs",
+        "package.json"
+      ]
+    },
+    {
+      "name": "Demo SSH host",
+      "type": "servizio o API",
+      "declared_in": "extra/deploy-demo-server.js:15",
+      "used_by": [
+        "extra/deploy-demo-server.js"
+      ]
+    },
+    {
+      "name": "Globalping API",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/monitor-types/globalping.js:92"
+      ],
+      "used_by": [
+        "server/monitor-types/globalping.js"
+      ]
+    },
+    {
+      "name": "Remote Playwright browser",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/monitor-types/real-browser-monitor-type.js:102"
+      ],
+      "used_by": [
+        "server/monitor-types/real-browser-monitor-type.js"
+      ]
+    },
+    {
+      "name": "IANA RDAP and TLD servers",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/model/domain_expiry.js:54",
+        "server/model/domain_expiry.js:121"
+      ],
+      "used_by": [
+        "server/model/domain_expiry.js"
+      ]
+    },
+    {
+      "name": "Have I Been Pwned API",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/better-auth.ts:193"
+      ],
+      "used_by": [
+        "server/better-auth.ts"
+      ]
+    },
+    {
+      "name": "Uptime Kuma version feed",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/check-version.js:24"
+      ],
+      "used_by": [
+        "server/check-version.js"
+      ]
+    },
+    {
+      "name": "SMTP mail server",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/notification-providers/smtp.js:93"
+      ],
+      "used_by": [
+        "server/notification-providers/smtp.js"
+      ]
+    },
+    {
+      "name": "Webhook and notification endpoints",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/notification-providers/webhook.js:63"
+      ],
+      "used_by": [
+        "server/notification-providers/webhook.js",
+        "server/notification-providers/HaloPSA.js",
+        "server/notification-providers/alerta.js",
+        "server/notification-providers/alertnow.js",
+        "server/notification-providers/apprise.js",
+        "server/notification-providers/bark.js",
+        "server/notification-providers/bitrix24.js",
+        "server/notification-providers/call-me-bot.js",
+        "server/notification-providers/dingding.js",
+        "server/notification-providers/feishu.js",
+        "server/notification-providers/flowtriq.js",
+        "server/notification-providers/fluxer.js",
+        "server/notification-providers/goalert.js",
+        "server/notification-providers/gorush.js",
+        "server/notification-providers/gotify.js",
+        "server/notification-providers/grafana-oncall.js",
+        "server/notification-providers/home-assistant.js",
+        "server/notification-providers/indigo.js",
+        "server/notification-providers/keep.js",
+        "server/notification-providers/milky.js",
+        "server/notification-providers/nostr.js",
+        "server/notification-providers/ntfy.js",
+        "server/notification-providers/onebot.js",
+        "server/notification-providers/onesender.js",
+        "server/notification-providers/openwa.js",
+        "server/notification-providers/opsimate.js",
+        "server/notification-providers/pinglet.js",
+        "server/notification-providers/pumble.js",
+        "server/notification-providers/signal.js",
+        "server/notification-providers/signl4.js",
+        "server/notification-providers/sms-gateway.js",
+        "server/notification-providers/smseagle.js",
+        "server/notification-providers/squadcast.js",
+        "server/notification-providers/stackfield.js",
+        "server/notification-providers/teams.js",
+        "server/notification-providers/teltonika.js",
+        "server/notification-providers/waha.js",
+        "server/notification-providers/yzj.js",
+        "server/notification-providers/zoho-cliq.js"
+      ]
+    },
+    {
+      "name": "Browser push service",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/notification-providers/Webpush.js:25"
+      ],
+      "used_by": [
+        "server/notification-providers/Webpush.js"
+      ]
+    },
+    {
+      "name": "360Messenger",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/notification-providers/360messenger.js:76",
+        "src/components/notifications/360messenger.vue:261"
+      ],
+      "used_by": [
+        "server/notification-providers/360messenger.js",
+        "src/components/notifications/360messenger.vue"
+      ]
+    },
+    {
+      "name": "AmootSMS",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/notification-providers/amootsms.js:141"
+      ],
+      "used_by": [
+        "server/notification-providers/amootsms.js:141",
+        "server/notification-providers/amootsms.js:216",
+        "server/notification-providers/amootsms.js:270"
+      ]
+    },
+    {
+      "name": "Brevo",
+      "registry": "brevo",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/notification-providers/brevo.js:43"
+      ],
+      "used_by": [
+        "server/notification-providers/brevo.js:43"
+      ]
+    },
+    {
+      "name": "Cellsynt",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/notification-providers/cellsynt.js:26"
+      ],
+      "used_by": [
+        "server/notification-providers/cellsynt.js:26"
+      ]
+    },
+    {
+      "name": "Free Mobile",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/notification-providers/freemobile.js:16"
+      ],
+      "used_by": [
+        "server/notification-providers/freemobile.js:16"
+      ]
+    },
+    {
+      "name": "Microsoft Graph",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/notification-providers/microsoft-graph.js:69"
+      ],
+      "used_by": [
+        "server/notification-providers/microsoft-graph.js:69"
+      ]
+    },
+    {
+      "name": "Pushy",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/notification-providers/pushy.js:16"
+      ],
+      "used_by": [
+        "server/notification-providers/pushy.js:16"
+      ]
+    },
+    {
+      "name": "SignalGrid",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/notification-providers/signalgrid.js:38"
+      ],
+      "used_by": [
+        "server/notification-providers/signalgrid.js:38"
+      ]
+    },
+    {
+      "name": "Techulus Push",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/notification-providers/techulus-push.js:29"
+      ],
+      "used_by": [
+        "server/notification-providers/techulus-push.js:29"
+      ]
+    },
+    {
+      "name": "Telnyx",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/notification-providers/telnyx.js:32"
+      ],
+      "used_by": [
+        "server/notification-providers/telnyx.js:32"
+      ]
+    },
+    {
+      "name": "Trigv",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/notification-providers/trigv.js:51"
+      ],
+      "used_by": [
+        "server/notification-providers/trigv.js:51"
+      ]
+    },
+    {
+      "name": "Twilio",
+      "registry": "twilio",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/notification-providers/twilio.js:34"
+      ],
+      "used_by": [
+        "server/notification-providers/twilio.js:34"
+      ]
+    },
+    {
+      "name": "WeCom",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/notification-providers/wecom.js:23"
+      ],
+      "used_by": [
+        "server/notification-providers/wecom.js:23"
+      ]
+    },
+    {
+      "name": "WPush",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/notification-providers/wpush.js:22"
+      ],
+      "used_by": [
+        "server/notification-providers/wpush.js:22"
+      ]
+    },
+    {
+      "name": "WxPusher",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/notification-providers/wxpusher.js:40"
+      ],
+      "used_by": [
+        "server/notification-providers/wxpusher.js:40"
+      ]
+    },
+    {
+      "name": "Microsoft OAuth",
+      "registry": "microsoft.oauth",
+      "type": "autenticazione",
+      "declared_in": [
+        "server/notification-providers/microsoft-graph.js:99"
+      ],
+      "used_by": [
+        "server/notification-providers/microsoft-graph.js:99"
+      ]
+    },
+    {
+      "name": "Monitored endpoints and services",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/model/monitor.js:1237",
+        "server/monitor-types/tcp.js:13"
+      ],
+      "used_by": [
+        "server/model/monitor.js::Monitor",
+        "server/monitor-types",
+        "server/util.ts",
+        "server/monitor-types/dns.js",
+        "server/monitor-types/gamedig.js",
+        "server/monitor-types/grpc.js",
+        "server/monitor-types/mqtt.js",
+        "server/monitor-types/ntp.js",
+        "server/monitor-types/sftp.js",
+        "server/monitor-types/sip-options.js",
+        "server/monitor-types/smtp.js",
+        "server/monitor-types/snmp.js",
+        "server/monitor-types/tcp.js",
+        "server/monitor-types/websocket-upgrade.js",
+        "server/monitor-types/real-browser-monitor-type.js",
+        "server/modules/ping/lib/ping-promise.js"
+      ]
+    },
+    {
+      "name": "Host service managers",
+      "type": "altro",
+      "declared_in": [
+        "server/monitor-types/system-service.js:48",
+        "server/util/pm2.js:28"
+      ],
+      "used_by": [
+        "server/monitor-types/system-service.js",
+        "server/util/pm2.js"
+      ]
+    },
+    {
+      "name": "Steam Web API",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/monitor-types/steam.js:42"
+      ],
+      "used_by": [
+        "server/monitor-types/steam.js"
+      ]
+    },
+    {
+      "name": "Tailscale",
+      "registry": "tailscale",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/monitor-types/tailscale-ping.js:30"
+      ],
+      "used_by": [
+        "server/monitor-types/tailscale-ping.js"
+      ]
+    },
+    {
+      "name": "Google Analytics",
+      "registry": "google.analytics",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/analytics/google-analytics.js:21"
+      ],
+      "used_by": [
+        "server/analytics/google-analytics.js::getGoogleAnalyticsScript"
+      ]
+    },
+    {
+      "name": "Umami",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/analytics/umami-analytics.js:30"
+      ],
+      "used_by": [
+        "server/analytics/umami-analytics.js::getUmamiAnalyticsScript"
+      ]
+    },
+    {
+      "name": "Rybbit",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/analytics/rybbit-analytics.js:30"
+      ],
+      "used_by": [
+        "server/analytics/rybbit-analytics.js::getRybbitAnalyticsScript"
+      ]
+    },
+    {
+      "name": "GitHub Container Registry",
+      "type": "altro",
+      "declared_in": [
+        "extra/release/lib.mjs:97",
+        "extra/release/lib.mjs:179"
+      ],
+      "used_by": [
+        "extra/release/lib.mjs",
+        "extra/release/build-images.mjs",
+        "extra/release/nightly.mjs"
+      ]
+    },
+    {
+      "name": "Atlas Cloud",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/actions/setup-atlascloud/action.yml:27",
+        ".github/ai-review/opencode.ci.json:12"
+      ],
+      "used_by": [
+        ".github/workflows/ai-review.yml",
+        "extra/release/generate-changelog.mjs",
+        ".github/workflows/duplicate-issues.yml"
+      ]
+    },
+    {
+      "name": "46elks",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/notification-providers/46elks.js:12"
+      ],
+      "used_by": [
+        "server/notification-providers/46elks.js"
+      ]
+    },
+    {
+      "name": "Alibaba Cloud SMS",
+      "registry": "alibabacloud",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/notification-providers/aliyun-sms.js:72"
+      ],
+      "used_by": [
+        "server/notification-providers/aliyun-sms.js"
+      ]
+    },
+    {
+      "name": "Bale",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/notification-providers/bale.js:12",
+        "src/components/notifications/Bale.vue:87"
+      ],
+      "used_by": [
+        "server/notification-providers/bale.js",
+        "src/components/notifications/Bale.vue"
+      ]
+    },
+    {
+      "name": "BearSMS",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/notification-providers/bearsms.js:34"
+      ],
+      "used_by": [
+        "server/notification-providers/bearsms.js"
+      ]
+    },
+    {
+      "name": "ClickSend",
+      "registry": "clicksend",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/notification-providers/clicksendsms.js:12"
+      ],
+      "used_by": [
+        "server/notification-providers/clicksendsms.js"
+      ]
+    },
+    {
+      "name": "ClickUp",
+      "registry": "clickup",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/notification-providers/clickup.js:37"
+      ],
+      "used_by": [
+        "server/notification-providers/clickup.js"
+      ]
+    },
+    {
+      "name": "EgoSMS",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/notification-providers/egosms.js:23"
+      ],
+      "used_by": [
+        "server/notification-providers/egosms.js"
+      ]
+    },
+    {
+      "name": "Evolution API",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/notification-providers/evolution.js:35"
+      ],
+      "used_by": [
+        "server/notification-providers/evolution.js"
+      ]
+    },
+    {
+      "name": "FlashDuty",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/notification-providers/flashduty.js:84"
+      ],
+      "used_by": [
+        "server/notification-providers/flashduty.js"
+      ]
+    },
+    {
+      "name": "Google Chat",
+      "registry": "google.chat",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/notification-providers/google-chat.js:21"
+      ],
+      "used_by": [
+        "server/notification-providers/google-chat.js"
+      ]
+    },
+    {
+      "name": "Google Sheets",
+      "registry": "google.sheets",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/notification-providers/google-sheets.js:51"
+      ],
+      "used_by": [
+        "server/notification-providers/google-sheets.js"
+      ]
+    },
+    {
+      "name": "GTX Messaging",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/notification-providers/gtx-messaging.js:23"
+      ],
+      "used_by": [
+        "server/notification-providers/gtx-messaging.js"
+      ]
+    },
+    {
+      "name": "Heii On-Call",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/notification-providers/heii-oncall.js:28"
+      ],
+      "used_by": [
+        "server/notification-providers/heii-oncall.js"
+      ]
+    },
+    {
+      "name": "Jira Service Management",
+      "registry": "atlassian.jira",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/notification-providers/jira-service-management.js:15"
+      ],
+      "used_by": [
+        "server/notification-providers/jira-service-management.js"
+      ]
+    },
+    {
+      "name": "Kook",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/notification-providers/kook.js:12"
+      ],
+      "used_by": [
+        "server/notification-providers/kook.js"
+      ]
+    },
+    {
+      "name": "kwtSMS",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/notification-providers/kwtsms.js:15"
+      ],
+      "used_by": [
+        "server/notification-providers/kwtsms.js"
+      ]
+    },
+    {
+      "name": "LINE",
+      "registry": "line",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/notification-providers/line.js:13"
+      ],
+      "used_by": [
+        "server/notification-providers/line.js"
+      ]
+    },
+    {
+      "name": "LunaSea",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/notification-providers/lunasea.js:13"
+      ],
+      "used_by": [
+        "server/notification-providers/lunasea.js"
+      ]
+    },
+    {
+      "name": "Matrix",
+      "registry": "matrix",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/notification-providers/matrix.js:40"
+      ],
+      "used_by": [
+        "server/notification-providers/matrix.js"
+      ]
+    },
+    {
+      "name": "Mattermost",
+      "registry": "mattermost",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/notification-providers/mattermost.js:23"
+      ],
+      "used_by": [
+        "server/notification-providers/mattermost.js"
+      ]
+    },
+    {
+      "name": "MAX messenger",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/notification-providers/max.js:12"
+      ],
+      "used_by": [
+        "server/notification-providers/max.js"
+      ]
+    },
+    {
+      "name": "Nextcloud Talk",
+      "registry": "nextcloud",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/notification-providers/nextcloudtalk.js:47"
+      ],
+      "used_by": [
+        "server/notification-providers/nextcloudtalk.js"
+      ]
+    },
+    {
+      "name": "Notifery",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/notification-providers/notifery.js:14"
+      ],
+      "used_by": [
+        "server/notification-providers/notifery.js"
+      ]
+    },
+    {
+      "name": "NotifyApp",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/notification-providers/notifyapp.js:5"
+      ],
+      "used_by": [
+        "server/notification-providers/notifyapp.js"
+      ]
+    },
+    {
+      "name": "Octopush",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/notification-providers/octopush.js:12"
+      ],
+      "used_by": [
+        "server/notification-providers/octopush.js"
+      ]
+    },
+    {
+      "name": "OneChat",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/notification-providers/onechat.js:13"
+      ],
+      "used_by": [
+        "server/notification-providers/onechat.js"
+      ]
+    },
+    {
+      "name": "Ooredoo SMS",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/notification-providers/ooredoo.js:16"
+      ],
+      "used_by": [
+        "server/notification-providers/ooredoo.js"
+      ]
+    },
+    {
+      "name": "PagerTree",
+      "registry": "pagertree",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/notification-providers/pagertree.js:88"
+      ],
+      "used_by": [
+        "server/notification-providers/pagertree.js"
+      ]
+    },
+    {
+      "name": "Plivo",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/notification-providers/plivo.js:25"
+      ],
+      "used_by": [
+        "server/notification-providers/plivo.js"
+      ]
+    },
+    {
+      "name": "PromoSMS",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/notification-providers/promosms.js:12"
+      ],
+      "used_by": [
+        "server/notification-providers/promosms.js"
+      ]
+    },
+    {
+      "name": "Pushbullet",
+      "registry": "pushbullet",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/notification-providers/pushbullet.js:14"
+      ],
+      "used_by": [
+        "server/notification-providers/pushbullet.js"
+      ]
+    },
+    {
+      "name": "PushDeer",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/notification-providers/pushdeer.js:13"
+      ],
+      "used_by": [
+        "server/notification-providers/pushdeer.js"
+      ]
+    },
+    {
+      "name": "PushPlus",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/notification-providers/pushplus.js:18"
+      ],
+      "used_by": [
+        "server/notification-providers/pushplus.js"
+      ]
+    },
+    {
+      "name": "Rocket.Chat",
+      "registry": "rocket-chat",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/notification-providers/rocket-chat.js:25"
+      ],
+      "used_by": [
+        "server/notification-providers/rocket-chat.js"
+      ]
+    },
+    {
+      "name": "ServerChan",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/notification-providers/serverchan.js:18"
+      ],
+      "used_by": [
+        "server/notification-providers/serverchan.js"
+      ]
+    },
+    {
+      "name": "SerwerSMS",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/notification-providers/serwersms.js:12"
+      ],
+      "used_by": [
+        "server/notification-providers/serwersms.js"
+      ]
+    },
+    {
+      "name": "seven.io",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/notification-providers/sevenio.js:21"
+      ],
+      "used_by": [
+        "server/notification-providers/sevenio.js"
+      ]
+    },
+    {
+      "name": "SMSPlanet",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/notification-providers/sms-planet.js:12"
+      ],
+      "used_by": [
+        "server/notification-providers/sms-planet.js"
+      ]
+    },
+    {
+      "name": "SMSC",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/notification-providers/smsc.js:12"
+      ],
+      "used_by": [
+        "server/notification-providers/smsc.js"
+      ]
+    },
+    {
+      "name": "SMS.ir",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/notification-providers/smsir.js:12"
+      ],
+      "used_by": [
+        "server/notification-providers/smsir.js"
+      ]
+    },
+    {
+      "name": "SMS Manager",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/notification-providers/smsmanager.js:12"
+      ],
+      "used_by": [
+        "server/notification-providers/smsmanager.js"
+      ]
+    },
+    {
+      "name": "SMSPartner",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/notification-providers/smspartner.js:12"
+      ],
+      "used_by": [
+        "server/notification-providers/smspartner.js"
+      ]
+    },
+    {
+      "name": "Splunk",
+      "registry": "splunk",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/notification-providers/splunk.js:103"
+      ],
+      "used_by": [
+        "server/notification-providers/splunk.js"
+      ]
+    },
+    {
+      "name": "SpugPush",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/notification-providers/spugpush.js:27"
+      ],
+      "used_by": [
+        "server/notification-providers/spugpush.js"
+      ]
+    },
+    {
+      "name": "Threema Gateway",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/notification-providers/threema.js:11"
+      ],
+      "used_by": [
+        "server/notification-providers/threema.js"
+      ]
+    },
+    {
+      "name": "TurboSMTP",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/notification-providers/turbosmtp.js:47"
+      ],
+      "used_by": [
+        "server/notification-providers/turbosmtp.js"
+      ]
+    },
+    {
+      "name": "VK",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/notification-providers/vk.js:12"
+      ],
+      "used_by": [
+        "server/notification-providers/vk.js"
+      ]
+    },
+    {
+      "name": "VK Teams",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/notification-providers/vkteams.js:12"
+      ],
+      "used_by": [
+        "server/notification-providers/vkteams.js"
+      ]
+    },
+    {
+      "name": "Whapi",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/notification-providers/whapi.js:29"
+      ],
+      "used_by": [
+        "server/notification-providers/whapi.js"
       ]
     }
   ],
@@ -804,6 +1780,89 @@
         "handler": "test/e2e/e2e-router.ts",
         "at": "test/e2e/e2e-router.ts:47",
         "note": "only mounted when E2E_TEST=1"
+      },
+      {
+        "module": "uptime-kuma",
+        "method": "GET",
+        "path": "/screenshots/*",
+        "literal": "this.app.use(\"/screenshots\"",
+        "handler": "server/uptime-kuma-server.ts",
+        "at": "server/uptime-kuma-server.ts:221",
+        "auth": "Session"
+      },
+      {
+        "module": "uptime-kuma",
+        "method": "GET",
+        "path": "/upload/*",
+        "literal": "app.use(\"/upload\"",
+        "handler": "server/server.js",
+        "at": "server/server.js:354"
+      },
+      {
+        "module": "uptime-kuma",
+        "method": "OPTIONS",
+        "path": "/*",
+        "handler": "server/server.js",
+        "at": "server/server.js:292",
+        "note": "development only"
+      },
+      {
+        "module": "uptime-kuma",
+        "method": "GET",
+        "path": "/",
+        "handler": "server/setup-database.js",
+        "at": "server/setup-database.js:148",
+        "note": "pre-boot setup server"
+      },
+      {
+        "module": "uptime-kuma",
+        "method": "GET",
+        "path": "/*",
+        "literal": "app.get(\"*\"",
+        "handler": "server/setup-database.js",
+        "at": "server/setup-database.js:302",
+        "note": "pre-boot setup server"
+      },
+      {
+        "module": "uptime-kuma",
+        "method": "OPTIONS",
+        "path": "/*",
+        "literal": "app.options(\"*\"",
+        "handler": "server/setup-database.js",
+        "at": "server/setup-database.js:306",
+        "note": "pre-boot setup server"
+      },
+      {
+        "module": "uptime-kuma",
+        "method": "GET",
+        "path": "/",
+        "handler": "server/utils/simple-migration-server.js",
+        "at": "server/utils/simple-migration-server.js:39",
+        "note": "temporary server during the aggregate table migration"
+      },
+      {
+        "module": "uptime-kuma",
+        "method": "GET",
+        "path": "/migrate-status",
+        "handler": "server/utils/simple-migration-server.js",
+        "at": "server/utils/simple-migration-server.js:54",
+        "note": "temporary server during the aggregate table migration"
+      },
+      {
+        "module": "uptime-kuma",
+        "method": "GET",
+        "path": "/_e2e/take-sqlite-snapshot",
+        "handler": "test/e2e/e2e-router.ts",
+        "at": "test/e2e/e2e-router.ts:13",
+        "note": "only mounted when E2E_TEST=1"
+      },
+      {
+        "module": "uptime-kuma",
+        "method": "GET",
+        "path": "/_e2e/restore-sqlite-snapshot",
+        "handler": "test/e2e/e2e-router.ts",
+        "at": "test/e2e/e2e-router.ts:21",
+        "note": "only mounted when E2E_TEST=1"
       }
     ],
     "page": [
@@ -1021,9 +2080,111 @@
       },
       {
         "module": "uptime-kuma",
+        "event": "getMonitorList",
+        "handler": "server/server.js",
+        "at": "server/server.js:689"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "getMonitor",
+        "handler": "server/server.js",
+        "at": "server/server.js:705"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "checkDomain",
+        "handler": "server/server.js",
+        "at": "server/server.js:727"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "getHeartbeatHistory",
+        "handler": "server/server.js",
+        "at": "server/server.js:747"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "getMonitorBeats",
+        "handler": "server/server.js",
+        "at": "server/server.js:765"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "resumeMonitor",
+        "handler": "server/server.js",
+        "at": "server/server.js:801"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "pauseMonitor",
+        "handler": "server/server.js",
+        "at": "server/server.js:820"
+      },
+      {
+        "module": "uptime-kuma",
         "event": "deleteMonitor",
         "handler": "server/server.js",
         "at": "server/server.js:839"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "getTags",
+        "handler": "server/server.js",
+        "at": "server/server.js:929"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "addTag",
+        "handler": "server/server.js",
+        "at": "server/server.js:947"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "editTag",
+        "handler": "server/server.js",
+        "at": "server/server.js:968"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "deleteTag",
+        "handler": "server/server.js",
+        "at": "server/server.js:999"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "addMonitorTag",
+        "handler": "server/server.js",
+        "at": "server/server.js:1018"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "editMonitorTag",
+        "handler": "server/server.js",
+        "at": "server/server.js:1043"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "deleteMonitorTag",
+        "handler": "server/server.js",
+        "at": "server/server.js:1068"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "monitorImportantHeartbeatListCount",
+        "handler": "server/server.js",
+        "at": "server/server.js:1093"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "monitorImportantHeartbeatListPaged",
+        "handler": "server/server.js",
+        "at": "server/server.js:1116"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "getSettings",
+        "handler": "server/server.js",
+        "at": "server/server.js:1158"
       },
       {
         "module": "uptime-kuma",
@@ -1039,15 +2200,69 @@
       },
       {
         "module": "uptime-kuma",
+        "event": "deleteNotification",
+        "handler": "server/server.js",
+        "at": "server/server.js:1273"
+      },
+      {
+        "module": "uptime-kuma",
         "event": "testNotification",
         "handler": "server/server.js",
         "at": "server/server.js:1293"
       },
       {
         "module": "uptime-kuma",
+        "event": "checkApprise",
+        "handler": "server/server.js",
+        "at": "server/server.js:1313"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "getWebpushVapidPublicKey",
+        "handler": "server/server.js",
+        "at": "server/server.js:1322"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "clearEvents",
+        "handler": "server/server.js",
+        "at": "server/server.js:1348"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "clearHeartbeats",
+        "handler": "server/server.js",
+        "at": "server/server.js:1367"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "clearStatistics",
+        "handler": "server/server.js",
+        "at": "server/server.js:1395"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "dashboardRendered",
+        "handler": "server/server.js",
+        "at": "server/server.js:1561"
+      },
+      {
+        "module": "uptime-kuma",
         "event": "addAPIKey",
         "handler": "server/socket-handlers/api-key-socket-handler.js::apiKeySocketHandler",
         "at": "server/socket-handlers/api-key-socket-handler.js:18"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "getAPIKeyList",
+        "handler": "server/socket-handlers/api-key-socket-handler.js::apiKeySocketHandler",
+        "at": "server/socket-handlers/api-key-socket-handler.js:63"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "deleteAPIKey",
+        "handler": "server/socket-handlers/api-key-socket-handler.js::apiKeySocketHandler",
+        "at": "server/socket-handlers/api-key-socket-handler.js:95"
       },
       {
         "module": "uptime-kuma",
@@ -1063,9 +2278,39 @@
       },
       {
         "module": "uptime-kuma",
+        "event": "cloudflared_join",
+        "handler": "server/socket-handlers/cloudflared-socket-handler.js::cloudflaredSocketHandler",
+        "at": "server/socket-handlers/cloudflared-socket-handler.js:37"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "cloudflared_leave",
+        "handler": "server/socket-handlers/cloudflared-socket-handler.js::cloudflaredSocketHandler",
+        "at": "server/socket-handlers/cloudflared-socket-handler.js:49"
+      },
+      {
+        "module": "uptime-kuma",
         "event": "cloudflared_start",
         "handler": "server/socket-handlers/cloudflared-socket-handler.js::cloudflaredSocketHandler",
         "at": "server/socket-handlers/cloudflared-socket-handler.js:58"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "cloudflared_stop",
+        "handler": "server/socket-handlers/cloudflared-socket-handler.js::cloudflaredSocketHandler",
+        "at": "server/socket-handlers/cloudflared-socket-handler.js:73"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "cloudflared_removeToken",
+        "handler": "server/socket-handlers/cloudflared-socket-handler.js::cloudflaredSocketHandler",
+        "at": "server/socket-handlers/cloudflared-socket-handler.js:89"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "getDatabaseSize",
+        "handler": "server/socket-handlers/database-socket-handler.js::databaseSocketHandler",
+        "at": "server/socket-handlers/database-socket-handler.js:11"
       },
       {
         "module": "uptime-kuma",
@@ -1081,9 +2326,117 @@
       },
       {
         "module": "uptime-kuma",
+        "event": "deleteDockerHost",
+        "handler": "server/socket-handlers/docker-socket-handler.js::dockerSocketHandler",
+        "at": "server/socket-handlers/docker-socket-handler.js:33"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "testDockerHost",
+        "handler": "server/socket-handlers/docker-socket-handler.js::dockerSocketHandler",
+        "at": "server/socket-handlers/docker-socket-handler.js:53"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "initServerTimezone",
+        "handler": "server/socket-handlers/general-socket-handler.js::generalSocketHandler",
+        "at": "server/socket-handlers/general-socket-handler.js:45"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "getGameList",
+        "handler": "server/socket-handlers/general-socket-handler.js::generalSocketHandler",
+        "at": "server/socket-handlers/general-socket-handler.js:57"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "getPM2ProcessList",
+        "handler": "server/socket-handlers/general-socket-handler.js::generalSocketHandler",
+        "at": "server/socket-handlers/general-socket-handler.js:72"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "testChrome",
+        "handler": "server/socket-handlers/general-socket-handler.js::generalSocketHandler",
+        "at": "server/socket-handlers/general-socket-handler.js:87"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "getPushExample",
+        "handler": "server/socket-handlers/general-socket-handler.js::generalSocketHandler",
+        "at": "server/socket-handlers/general-socket-handler.js:116"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "disconnectOtherSocketClients",
+        "handler": "server/socket-handlers/general-socket-handler.js::generalSocketHandler",
+        "at": "server/socket-handlers/general-socket-handler.js:152"
+      },
+      {
+        "module": "uptime-kuma",
         "event": "addMaintenance",
         "handler": "server/socket-handlers/maintenance-socket-handler.js::maintenanceSocketHandler",
         "at": "server/socket-handlers/maintenance-socket-handler.js:16"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "editMaintenance",
+        "handler": "server/socket-handlers/maintenance-socket-handler.js::maintenanceSocketHandler",
+        "at": "server/socket-handlers/maintenance-socket-handler.js:46"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "addMonitorMaintenance",
+        "handler": "server/socket-handlers/maintenance-socket-handler.js::maintenanceSocketHandler",
+        "at": "server/socket-handlers/maintenance-socket-handler.js:73"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "addMaintenanceStatusPage",
+        "handler": "server/socket-handlers/maintenance-socket-handler.js::maintenanceSocketHandler",
+        "at": "server/socket-handlers/maintenance-socket-handler.js:105"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "getMaintenance",
+        "handler": "server/socket-handlers/maintenance-socket-handler.js::maintenanceSocketHandler",
+        "at": "server/socket-handlers/maintenance-socket-handler.js:136"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "getMaintenanceList",
+        "handler": "server/socket-handlers/maintenance-socket-handler.js::maintenanceSocketHandler",
+        "at": "server/socket-handlers/maintenance-socket-handler.js:156"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "getMonitorMaintenance",
+        "handler": "server/socket-handlers/maintenance-socket-handler.js::maintenanceSocketHandler",
+        "at": "server/socket-handlers/maintenance-socket-handler.js:172"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "getMaintenanceStatusPage",
+        "handler": "server/socket-handlers/maintenance-socket-handler.js::maintenanceSocketHandler",
+        "at": "server/socket-handlers/maintenance-socket-handler.js:196"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "deleteMaintenance",
+        "handler": "server/socket-handlers/maintenance-socket-handler.js::maintenanceSocketHandler",
+        "at": "server/socket-handlers/maintenance-socket-handler.js:220"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "pauseMaintenance",
+        "handler": "server/socket-handlers/maintenance-socket-handler.js::maintenanceSocketHandler",
+        "at": "server/socket-handlers/maintenance-socket-handler.js:250"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "resumeMaintenance",
+        "handler": "server/socket-handlers/maintenance-socket-handler.js::maintenanceSocketHandler",
+        "at": "server/socket-handlers/maintenance-socket-handler.js:283"
       },
       {
         "module": "uptime-kuma",
@@ -1093,15 +2446,69 @@
       },
       {
         "module": "uptime-kuma",
+        "event": "deleteProxy",
+        "handler": "server/socket-handlers/proxy-socket-handler.js::proxySocketHandler",
+        "at": "server/socket-handlers/proxy-socket-handler.js:39"
+      },
+      {
+        "module": "uptime-kuma",
         "event": "addRemoteBrowser",
         "handler": "server/socket-handlers/remote-browser-socket-handler.js::remoteBrowserSocketHandler",
         "at": "server/socket-handlers/remote-browser-socket-handler.js:14"
       },
       {
         "module": "uptime-kuma",
+        "event": "deleteRemoteBrowser",
+        "handler": "server/socket-handlers/remote-browser-socket-handler.js::remoteBrowserSocketHandler",
+        "at": "server/socket-handlers/remote-browser-socket-handler.js:35"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "testRemoteBrowser",
+        "handler": "server/socket-handlers/remote-browser-socket-handler.js::remoteBrowserSocketHandler",
+        "at": "server/socket-handlers/remote-browser-socket-handler.js:55"
+      },
+      {
+        "module": "uptime-kuma",
         "event": "postIncident",
         "handler": "server/socket-handlers/status-page-socket-handler.js::statusPageSocketHandler",
         "at": "server/socket-handlers/status-page-socket-handler.js:34"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "unpinIncident",
+        "handler": "server/socket-handlers/status-page-socket-handler.js::statusPageSocketHandler",
+        "at": "server/socket-handlers/status-page-socket-handler.js:84"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "getIncidentHistory",
+        "handler": "server/socket-handlers/status-page-socket-handler.js::statusPageSocketHandler",
+        "at": "server/socket-handlers/status-page-socket-handler.js:103"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "editIncident",
+        "handler": "server/socket-handlers/status-page-socket-handler.js::statusPageSocketHandler",
+        "at": "server/socket-handlers/status-page-socket-handler.js:124"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "deleteIncident",
+        "handler": "server/socket-handlers/status-page-socket-handler.js::statusPageSocketHandler",
+        "at": "server/socket-handlers/status-page-socket-handler.js:187"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "resolveIncident",
+        "handler": "server/socket-handlers/status-page-socket-handler.js::statusPageSocketHandler",
+        "at": "server/socket-handlers/status-page-socket-handler.js:227"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "getStatusPage",
+        "handler": "server/socket-handlers/status-page-socket-handler.js::statusPageSocketHandler",
+        "at": "server/socket-handlers/status-page-socket-handler.js:268"
       },
       {
         "module": "uptime-kuma",
@@ -1114,6 +2521,236 @@
         "event": "addStatusPage",
         "handler": "server/socket-handlers/status-page-socket-handler.js::statusPageSocketHandler",
         "at": "server/socket-handlers/status-page-socket-handler.js:436"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "deleteStatusPage",
+        "handler": "server/socket-handlers/status-page-socket-handler.js::statusPageSocketHandler",
+        "at": "server/socket-handlers/status-page-socket-handler.js:482"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "info",
+        "handler": "src/mixins/socket.js",
+        "at": "src/mixins/socket.js:159",
+        "note": "received by the browser"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "setup",
+        "handler": "src/mixins/socket.js",
+        "at": "src/mixins/socket.js:164",
+        "note": "received by the browser"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "session",
+        "handler": "src/mixins/socket.js",
+        "at": "src/mixins/socket.js:168",
+        "note": "received by the browser"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "loginRequired",
+        "handler": "src/mixins/socket.js",
+        "at": "src/mixins/socket.js:177",
+        "note": "received by the browser"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "monitorList",
+        "handler": "src/mixins/socket.js",
+        "at": "src/mixins/socket.js:183",
+        "note": "received by the browser"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "updateMonitorIntoList",
+        "handler": "src/mixins/socket.js",
+        "at": "src/mixins/socket.js:202",
+        "note": "received by the browser"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "deleteMonitorFromList",
+        "handler": "src/mixins/socket.js",
+        "at": "src/mixins/socket.js:209",
+        "note": "received by the browser"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "monitorTypeList",
+        "handler": "src/mixins/socket.js",
+        "at": "src/mixins/socket.js:215",
+        "note": "received by the browser"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "maintenanceList",
+        "handler": "src/mixins/socket.js",
+        "at": "src/mixins/socket.js:219",
+        "note": "received by the browser"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "notificationList",
+        "handler": "src/mixins/socket.js",
+        "at": "src/mixins/socket.js:223",
+        "note": "received by the browser"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "statusPageList",
+        "handler": "src/mixins/socket.js",
+        "at": "src/mixins/socket.js:227",
+        "note": "received by the browser"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "proxyList",
+        "handler": "src/mixins/socket.js",
+        "at": "src/mixins/socket.js:232",
+        "note": "received by the browser"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "dockerHostList",
+        "handler": "src/mixins/socket.js",
+        "at": "src/mixins/socket.js:242",
+        "note": "received by the browser"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "remoteBrowserList",
+        "handler": "src/mixins/socket.js",
+        "at": "src/mixins/socket.js:246",
+        "note": "received by the browser"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "heartbeat",
+        "handler": "src/mixins/socket.js",
+        "at": "src/mixins/socket.js:250",
+        "note": "received by the browser"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "heartbeatList",
+        "handler": "src/mixins/socket.js",
+        "at": "src/mixins/socket.js:291",
+        "note": "received by the browser"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "heartbeatLists",
+        "handler": "src/mixins/socket.js",
+        "at": "src/mixins/socket.js:302",
+        "note": "received by the browser"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "avgPing",
+        "handler": "src/mixins/socket.js",
+        "at": "src/mixins/socket.js:312",
+        "note": "received by the browser"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "stats",
+        "handler": "src/mixins/socket.js",
+        "at": "src/mixins/socket.js:316",
+        "note": "received by the browser"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "uptime",
+        "handler": "src/mixins/socket.js",
+        "at": "src/mixins/socket.js:325",
+        "note": "received by the browser"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "certInfo",
+        "handler": "src/mixins/socket.js",
+        "at": "src/mixins/socket.js:329",
+        "note": "received by the browser"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "domainInfo",
+        "handler": "src/mixins/socket.js",
+        "at": "src/mixins/socket.js:333",
+        "note": "received by the browser"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "connect_error",
+        "handler": "src/mixins/socket.js",
+        "at": "src/mixins/socket.js:337",
+        "note": "received by the browser"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "disconnect",
+        "handler": "src/mixins/socket.js",
+        "at": "src/mixins/socket.js:345",
+        "note": "received by the browser"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "connect",
+        "handler": "src/mixins/socket.js",
+        "at": "src/mixins/socket.js:356",
+        "note": "received by the browser"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "cloudflared_installed",
+        "handler": "src/mixins/socket.js",
+        "at": "src/mixins/socket.js:376",
+        "note": "received by the browser"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "cloudflared_running",
+        "handler": "src/mixins/socket.js",
+        "at": "src/mixins/socket.js:377",
+        "note": "received by the browser"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "cloudflared_message",
+        "handler": "src/mixins/socket.js",
+        "at": "src/mixins/socket.js:378",
+        "note": "received by the browser"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "cloudflared_errorMessage",
+        "handler": "src/mixins/socket.js",
+        "at": "src/mixins/socket.js:379",
+        "note": "received by the browser"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "cloudflared_token",
+        "handler": "src/mixins/socket.js",
+        "at": "src/mixins/socket.js:380",
+        "note": "received by the browser"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "initServerTimezone",
+        "handler": "src/mixins/socket.js",
+        "at": "src/mixins/socket.js:382",
+        "note": "received by the browser"
+      },
+      {
+        "module": "uptime-kuma",
+        "event": "refresh",
+        "handler": "src/mixins/socket.js",
+        "at": "src/mixins/socket.js:386",
+        "note": "received by the browser"
       }
     ],
     "main": [
@@ -1166,6 +2803,11 @@
         "module": "extra/uptime-kuma-push",
         "at": "extra/uptime-kuma-push/uptime-kuma-push.go:34",
         "what": "Standalone Go push monitor agent"
+      },
+      {
+        "module": "uptime-kuma",
+        "at": "extra/deploy-demo-server.js:11",
+        "what": "Interactive deployment of the demo server"
       }
     ],
     "scheduled": [
@@ -1207,9 +2849,9 @@
       {
         "module": "uptime-kuma",
         "name": "stats-refresh",
-        "schedule": "periodic stats cache refresh",
+        "schedule": "5 seconds after start, then every 15 minutes",
         "handler": "server/stats-refresh.ts::startStatsRefresh",
-        "at": "server/server.js:1469"
+        "at": "server/stats-refresh.ts:24"
       }
     ],
     "test": [
@@ -1217,13 +2859,13 @@
         "module": "uptime-kuma",
         "runner": "node --test",
         "at": "extra/run-backend-tests.mjs:5",
-        "what": "105 backend tests under test/backend-test/ and 6 frontend unit tests under test/frontend-test/"
+        "what": "104 files matched under test/backend-test/ (103 tests and the helper notification-providers/mock-webhook.js) and 6 frontend unit tests under test/frontend-test/"
       },
       {
         "module": "uptime-kuma",
         "runner": "playwright",
         "at": "playwright.config.js:18",
-        "what": "22 Playwright browser E2E spec files under test/e2e/specs/"
+        "what": "22 Playwright browser E2E files under test/e2e/specs/: 21 .spec.js and setup-process.once.js"
       },
       {
         "module": "uptime-kuma",
@@ -1352,92 +2994,134 @@
       "method": "WS",
       "path": "/socket.io/",
       "handler": "server/server.js"
+    },
+    {
+      "caller": "src/pages/StatusPage.vue:1426",
+      "module": "uptime-kuma",
+      "method": "GET",
+      "path": "/api/status-page/:slug/incident-history",
+      "handler": "server/routers/status-page-router.js"
+    },
+    {
+      "caller": "src/pages/SetupDatabase.vue:243",
+      "module": "uptime-kuma",
+      "method": "GET",
+      "path": "/setup-database-info",
+      "handler": "server/setup-database.js"
+    },
+    {
+      "caller": "src/auth-client.ts:19",
+      "module": "uptime-kuma",
+      "method": "GET",
+      "path": "/api/auth/*",
+      "handler": "server/routers/better-auth-router.ts::createBetterAuthRouter"
+    },
+    {
+      "caller": "src/components/TwoFADialog.vue:200",
+      "module": "uptime-kuma",
+      "method": "POST",
+      "path": "/api/auth/*",
+      "handler": "server/routers/better-auth-router.ts::createBetterAuthRouter"
+    },
+    {
+      "caller": "src/components/TwoFADialog.vue:225",
+      "module": "uptime-kuma",
+      "method": "POST",
+      "path": "/api/auth/*",
+      "handler": "server/routers/better-auth-router.ts::createBetterAuthRouter"
+    },
+    {
+      "caller": "src/components/TwoFADialog.vue:247",
+      "module": "uptime-kuma",
+      "method": "GET",
+      "path": "/api/auth/*",
+      "handler": "server/routers/better-auth-router.ts::createBetterAuthRouter"
     }
   ],
   "external_calls": [
     {
-      "caller": "server/database.js:154",
+      "caller": "server/database.js:417",
       "to": "sqlite",
       "what": "Knex and RedBeanNode SQLite database connection"
     },
     {
-      "caller": "server/embedded-mariadb.js:13",
+      "caller": "server/embedded-mariadb.js:128",
       "to": "mariadb",
-      "what": "Container-embedded mariadbd child process and mysql2 connection"
+      "what": "mariadbd child process of the full container image"
     },
     {
-      "caller": "server/monitor-types/mysql.js:19",
+      "caller": "server/monitor-types/mysql.js:82",
       "to": "mysql",
       "what": "MySQL/MariaDB monitor query probe via mysql2"
     },
     {
-      "caller": "server/monitor-types/postgres.js:13",
+      "caller": "server/monitor-types/postgres.js:63",
       "to": "postgresql",
       "what": "PostgreSQL monitor query probe via pg"
     },
     {
-      "caller": "server/monitor-types/mongodb.js:12",
+      "caller": "server/monitor-types/mongodb.js:57",
       "to": "mongodb",
       "what": "MongoDB monitor probe via mongodb client"
     },
     {
-      "caller": "server/monitor-types/redis.js:11",
+      "caller": "server/monitor-types/redis.js:36",
       "to": "redis",
       "what": "Redis PING monitor probe via redis client"
     },
     {
-      "caller": "server/monitor-types/rabbitmq.js:12",
+      "caller": "server/monitor-types/rabbitmq.js:85",
       "to": "rabbitmq",
       "what": "RabbitMQ Management HTTP healthcheck probe via axios"
     },
     {
-      "caller": "server/monitor-types/mssql.js:19",
+      "caller": "server/monitor-types/mssql.js:72",
       "to": "mssql",
       "what": "MS SQL Server monitor query probe via mssql"
     },
     {
-      "caller": "server/monitor-types/oracledb.js:19",
+      "caller": "server/monitor-types/oracledb.js:78",
       "to": "oracledatabase",
       "what": "Oracle Database monitor query probe via oracledb"
     },
     {
       "caller": "server/docker.js:87",
       "to": "docker",
-      "what": "Docker Engine HTTP API container list and status inspection"
+      "what": "Docker Engine container list, to test a Docker host"
     },
     {
       "caller": "server/socket-handlers/cloudflared-socket-handler.js:67",
       "to": "cloudflare",
-      "what": "Cloudflare Tunnel daemon connection via node-cloudflared-tunnel"
+      "what": "Start of the Cloudflare tunnel process from the settings page"
     },
     {
       "caller": "server/monitor-types/globalping.js:92",
-      "to": "globalping",
+      "to": "Globalping API",
       "what": "Globalping distributed measurement API request"
     },
     {
       "caller": "server/monitor-types/real-browser-monitor-type.js:102",
-      "to": "remote-playwright",
+      "to": "Remote Playwright browser",
       "what": "Remote Playwright browser WebSocket connection"
     },
     {
       "caller": "server/model/domain_expiry.js:54",
-      "to": "iana-rdap",
-      "what": "IANA RDAP bootstrap JSON and TLD RDAP domain expiry lookup"
+      "to": "IANA RDAP and TLD servers",
+      "what": "Download of the IANA RDAP bootstrap file"
     },
     {
-      "caller": "server/better-auth.ts:11",
-      "to": "haveibeenpwned",
+      "caller": "server/better-auth.ts:193",
+      "to": "Have I Been Pwned API",
       "what": "Leaked-password screening via Better Auth haveIBeenPwned plugin"
     },
     {
       "caller": "server/check-version.js:24",
-      "to": "uptime-kuma-version-feed",
+      "to": "Uptime Kuma version feed",
       "what": "48-hour check against https://uptime.kuma.pet/version"
     },
     {
       "caller": "server/notification-providers/smtp.js:93",
-      "to": "smtp",
+      "to": "SMTP mail server",
       "what": "Outgoing alert e-mail via nodemailer"
     },
     {
@@ -1467,18 +3151,1262 @@
     },
     {
       "caller": "server/notification-providers/webhook.js:63",
-      "to": "webhook",
+      "to": "Webhook and notification endpoints",
       "what": "Generic HTTP webhook notification POST"
     },
     {
       "caller": "server/notification-providers/Webpush.js:25",
-      "to": "webpush",
+      "to": "Browser push service",
       "what": "Browser Web Push VAPID notification"
     },
     {
-      "caller": "server/util.ts:124",
+      "caller": "server/util.ts:146",
       "to": "apache_kafka",
       "what": "Apache Kafka producer monitor check via kafkajs"
+    },
+    {
+      "to": "docker-hub",
+      "caller": "extra/docker-latest-warning/package.json:6",
+      "what": "Push the latest and 1 container tags."
+    },
+    {
+      "to": "docker-hub",
+      "caller": "extra/uptime-kuma-push/package.json:3",
+      "what": "Push the multi-platform push tag."
+    },
+    {
+      "caller": "extra/deploy-demo-server.js:15",
+      "to": "Demo SSH host",
+      "what": "Connect by SSH and update the selected version."
+    },
+    {
+      "caller": "server/notification-providers/360messenger.js:76",
+      "to": "360Messenger",
+      "kind": "http",
+      "what": "Send a monitor notification through 360Messenger"
+    },
+    {
+      "caller": "server/notification-providers/360messenger.js:87",
+      "to": "360Messenger",
+      "kind": "http",
+      "what": "Send a monitor notification through 360Messenger"
+    },
+    {
+      "caller": "server/notification-providers/360messenger.js:100",
+      "to": "360Messenger",
+      "kind": "http",
+      "what": "Send a monitor notification through 360Messenger"
+    },
+    {
+      "caller": "server/notification-providers/360messenger.js:113",
+      "to": "360Messenger",
+      "kind": "http",
+      "what": "Send a monitor notification through 360Messenger"
+    },
+    {
+      "caller": "server/notification-providers/amootsms.js:141",
+      "to": "AmootSMS",
+      "kind": "http",
+      "what": "Send a monitor notification through AmootSMS"
+    },
+    {
+      "caller": "server/notification-providers/amootsms.js:216",
+      "to": "AmootSMS",
+      "kind": "http",
+      "what": "Send a monitor notification through AmootSMS"
+    },
+    {
+      "caller": "server/notification-providers/amootsms.js:270",
+      "to": "AmootSMS",
+      "kind": "http",
+      "what": "Send a monitor notification through AmootSMS"
+    },
+    {
+      "caller": "server/notification-providers/brevo.js:43",
+      "to": "Brevo",
+      "kind": "http",
+      "what": "Send a monitor notification through Brevo"
+    },
+    {
+      "caller": "server/notification-providers/cellsynt.js:26",
+      "to": "Cellsynt",
+      "kind": "http",
+      "what": "Send a monitor notification through Cellsynt"
+    },
+    {
+      "caller": "server/notification-providers/freemobile.js:16",
+      "to": "Free Mobile",
+      "kind": "http",
+      "what": "Send a monitor notification through Free Mobile"
+    },
+    {
+      "caller": "server/notification-providers/microsoft-graph.js:69",
+      "to": "Microsoft Graph",
+      "kind": "http",
+      "what": "Send a monitor notification through Microsoft Graph"
+    },
+    {
+      "caller": "server/notification-providers/pushy.js:16",
+      "to": "Pushy",
+      "kind": "http",
+      "what": "Send a monitor notification through Pushy"
+    },
+    {
+      "caller": "server/notification-providers/resend.js:32",
+      "to": "resend",
+      "kind": "http",
+      "what": "Send a monitor notification through Resend"
+    },
+    {
+      "caller": "server/notification-providers/send-grid.js:49",
+      "to": "sendgrid",
+      "kind": "http",
+      "what": "Send a monitor notification through SendGrid"
+    },
+    {
+      "caller": "server/notification-providers/signalgrid.js:38",
+      "to": "SignalGrid",
+      "kind": "http",
+      "what": "Send a monitor notification through SignalGrid"
+    },
+    {
+      "caller": "server/notification-providers/techulus-push.js:29",
+      "to": "Techulus Push",
+      "kind": "http",
+      "what": "Send a monitor notification through Techulus Push"
+    },
+    {
+      "caller": "server/notification-providers/telnyx.js:32",
+      "to": "Telnyx",
+      "kind": "http",
+      "what": "Send a monitor notification through Telnyx"
+    },
+    {
+      "caller": "server/notification-providers/trigv.js:51",
+      "to": "Trigv",
+      "kind": "http",
+      "what": "Send a monitor notification through Trigv"
+    },
+    {
+      "caller": "server/notification-providers/twilio.js:34",
+      "to": "Twilio",
+      "kind": "http",
+      "what": "Send a monitor notification through Twilio"
+    },
+    {
+      "caller": "server/notification-providers/wecom.js:23",
+      "to": "WeCom",
+      "kind": "http",
+      "what": "Send a monitor notification through WeCom"
+    },
+    {
+      "caller": "server/notification-providers/wpush.js:22",
+      "to": "WPush",
+      "kind": "http",
+      "what": "Send a monitor notification through WPush"
+    },
+    {
+      "caller": "server/notification-providers/wxpusher.js:40",
+      "to": "WxPusher",
+      "kind": "http",
+      "what": "Send a monitor notification through WxPusher"
+    },
+    {
+      "caller": "server/notification-providers/microsoft-graph.js:99",
+      "to": "Microsoft OAuth",
+      "kind": "http",
+      "what": "Obtain an access token for the Microsoft Graph notification provider"
+    },
+    {
+      "caller": "server/model/monitor.js:1237",
+      "to": "Monitored endpoints and services",
+      "what": "HTTP, keyword and JSON query monitor request via axios"
+    },
+    {
+      "caller": "server/model/monitor.js:1230",
+      "to": "Monitored endpoints and services",
+      "what": "HTTP monitor request with NTLM authentication"
+    },
+    {
+      "caller": "server/util.ts:242",
+      "to": "Monitored endpoints and services",
+      "what": "RADIUS access request of the radius monitor"
+    },
+    {
+      "caller": "server/monitor-types/dns.js:180",
+      "to": "Monitored endpoints and services",
+      "what": "DNS record lookup against the configured resolver"
+    },
+    {
+      "caller": "server/monitor-types/gamedig.js:13",
+      "to": "Monitored endpoints and services",
+      "what": "Game server query via GameDig"
+    },
+    {
+      "caller": "server/monitor-types/grpc.js:62",
+      "to": "Monitored endpoints and services",
+      "what": "gRPC unary request of the gRPC keyword monitor"
+    },
+    {
+      "caller": "server/monitor-types/mqtt.js:165",
+      "to": "Monitored endpoints and services",
+      "what": "MQTT broker connection and topic subscription"
+    },
+    {
+      "caller": "server/monitor-types/ntp.js:97",
+      "to": "Monitored endpoints and services",
+      "what": "NTP query over a UDP socket"
+    },
+    {
+      "caller": "server/monitor-types/sftp.js:81",
+      "to": "Monitored endpoints and services",
+      "what": "SFTP login and optional path check"
+    },
+    {
+      "caller": "server/monitor-types/sip-options.js:31",
+      "to": "Monitored endpoints and services",
+      "what": "SIP OPTIONS request through the sipsak command"
+    },
+    {
+      "caller": "server/monitor-types/smtp.js:21",
+      "to": "Monitored endpoints and services",
+      "what": "SMTP server handshake check via nodemailer"
+    },
+    {
+      "caller": "server/monitor-types/snmp.js:49",
+      "to": "Monitored endpoints and services",
+      "what": "SNMP OID read via net-snmp"
+    },
+    {
+      "caller": "server/monitor-types/tcp.js:13",
+      "to": "Monitored endpoints and services",
+      "what": "TCP port connection check"
+    },
+    {
+      "caller": "server/monitor-types/websocket-upgrade.js:127",
+      "to": "Monitored endpoints and services",
+      "what": "WebSocket upgrade handshake"
+    },
+    {
+      "caller": "server/monitor-types/real-browser-monitor-type.js:264",
+      "to": "Monitored endpoints and services",
+      "what": "Page load of the monitored URL in Chromium"
+    },
+    {
+      "caller": "server/modules/ping/lib/ping-promise.js:49",
+      "to": "Monitored endpoints and services",
+      "what": "ICMP ping through the ping command of the host"
+    },
+    {
+      "caller": "server/monitor-types/system-service.js:48",
+      "to": "Host service managers",
+      "what": "systemd unit state read with systemctl is-active"
+    },
+    {
+      "caller": "server/monitor-types/system-service.js:88",
+      "to": "Host service managers",
+      "what": "Windows service state read with PowerShell"
+    },
+    {
+      "caller": "server/util/pm2.js:28",
+      "to": "Host service managers",
+      "what": "PM2 process list read with the pm2 command"
+    },
+    {
+      "caller": "server/monitor-types/steam.js:51",
+      "to": "Steam Web API",
+      "what": "Game server list lookup by address"
+    },
+    {
+      "caller": "server/monitor-types/tailscale-ping.js:30",
+      "to": "Tailscale",
+      "what": "tailscale ping command run against a tailnet host"
+    },
+    {
+      "caller": "server/analytics/google-analytics.js:21",
+      "to": "Google Analytics",
+      "kind": "client-script",
+      "what": "Script tag written in the public status page; the browser of the visitor loads it"
+    },
+    {
+      "caller": "server/analytics/umami-analytics.js:30",
+      "to": "Umami",
+      "kind": "client-script",
+      "what": "Script tag written in the public status page; the browser of the visitor loads it"
+    },
+    {
+      "caller": "server/analytics/plausible-analytics.js:30",
+      "to": "plausible",
+      "kind": "client-script",
+      "what": "Script tag written in the public status page; the browser of the visitor loads it"
+    },
+    {
+      "caller": "server/analytics/matomo-analytics.js:39",
+      "to": "matomo",
+      "kind": "client-script",
+      "what": "Script tag written in the public status page; the browser of the visitor loads it"
+    },
+    {
+      "caller": "server/analytics/rybbit-analytics.js:30",
+      "to": "Rybbit",
+      "kind": "client-script",
+      "what": "Script tag written in the public status page; the browser of the visitor loads it"
+    },
+    {
+      "caller": "extra/release/lib.mjs:149",
+      "to": "GitHub Container Registry",
+      "what": "Multi-arch image push with docker buildx"
+    },
+    {
+      "caller": "extra/release/lib.mjs:179",
+      "to": "GitHub Container Registry",
+      "kind": "http",
+      "what": "Check that every pushed tag has a manifest"
+    },
+    {
+      "caller": ".github/workflows/ai-review.yml:151",
+      "to": "Atlas Cloud",
+      "what": "Pull request review by a language model through opencode"
+    },
+    {
+      "caller": "extra/release/generate-changelog.mjs:241",
+      "to": "Atlas Cloud",
+      "what": "Changelog categorization by a language model through opencode"
+    },
+    {
+      "caller": ".github/workflows/duplicate-issues.yml:100",
+      "to": "Atlas Cloud",
+      "what": "Duplicate issue search by a language model through opencode"
+    },
+    {
+      "caller": "extra/release/lib.mjs:149",
+      "to": "docker-hub",
+      "what": "Multi-arch image push with docker buildx for releases and nightly builds"
+    },
+    {
+      "caller": "extra/release/lib.mjs:232",
+      "to": "docker-hub",
+      "kind": "http",
+      "what": "Check that the release tag does not exist yet"
+    },
+    {
+      "caller": "package.json:39",
+      "to": "docker-hub",
+      "what": "Push the base3 image"
+    },
+    {
+      "caller": "package.json:40",
+      "to": "docker-hub",
+      "what": "Push the base3-slim image"
+    },
+    {
+      "caller": "package.json:41",
+      "to": "docker-hub",
+      "what": "Push the builder-go3 image"
+    },
+    {
+      "caller": "package.json:43",
+      "to": "docker-hub",
+      "what": "Push the pr-test3 image"
+    },
+    {
+      "caller": "extra/kuma-pr/index.mjs:15",
+      "to": "docker",
+      "what": "docker run of the pull request test image"
+    },
+    {
+      "caller": "extra/release/lib.mjs:386",
+      "to": "github",
+      "what": "Create the draft release"
+    },
+    {
+      "caller": "extra/release/lib.mjs:418",
+      "to": "github",
+      "what": "Upload the release assets"
+    },
+    {
+      "caller": "extra/release/lib.mjs:660",
+      "to": "github",
+      "what": "Open the release pull request"
+    },
+    {
+      "caller": "extra/release/lib.mjs:272",
+      "to": "github",
+      "what": "Find the open release pull request"
+    },
+    {
+      "caller": "extra/release/lib.mjs:296",
+      "to": "github",
+      "what": "Read the state of the release pull request"
+    },
+    {
+      "caller": "extra/release/lib.mjs:315",
+      "to": "github",
+      "what": "Read the merge commit of the release pull request"
+    },
+    {
+      "caller": "extra/release/lib.mjs:335",
+      "to": "github",
+      "what": "Check whether the release exists"
+    },
+    {
+      "caller": "extra/release/merge-pr.mjs:74",
+      "to": "github",
+      "what": "Squash merge the release pull request"
+    },
+    {
+      "caller": "extra/release/generate-changelog.mjs:316",
+      "to": "github",
+      "what": "List the merged pull requests"
+    },
+    {
+      "caller": "extra/release/update-wiki.mjs:73",
+      "to": "github",
+      "what": "Push the new version to the wiki repository"
+    },
+    {
+      "caller": "extra/download-dist.js:24",
+      "to": "github",
+      "what": "Download dist.tar.gz of the installed version"
+    },
+    {
+      "caller": "extra/close-incorrect-issue.mjs:18",
+      "to": "github",
+      "what": "Read the labels of the issue, comment on it and close it"
+    },
+    {
+      "caller": "server/model/monitor.js:872",
+      "to": "docker",
+      "what": "Container state and health inspection of the docker monitor"
+    },
+    {
+      "caller": "server/database.js:355",
+      "to": "mariadb",
+      "what": "External MariaDB connection that creates the database when it is missing"
+    },
+    {
+      "caller": "server/setup-database.js:248",
+      "to": "mariadb",
+      "what": "Connection test of the setup wizard"
+    },
+    {
+      "caller": "server/model/domain_expiry.js:121",
+      "to": "IANA RDAP and TLD servers",
+      "what": "RDAP domain record request to the registry of the TLD"
+    },
+    {
+      "caller": "server/socket-handlers/cloudflared-socket-handler.js:116",
+      "to": "cloudflare",
+      "what": "Start of the Cloudflare tunnel process at server startup"
+    },
+    {
+      "caller": "server/monitor-types/globalping.js:196",
+      "to": "Globalping API",
+      "what": "HTTP measurement request"
+    },
+    {
+      "caller": "server/monitor-types/globalping.js:290",
+      "to": "Globalping API",
+      "what": "DNS measurement request"
+    },
+    {
+      "caller": "server/monitor-types/real-browser-monitor-type.js:236",
+      "to": "Remote Playwright browser",
+      "what": "Connection test of a remote browser"
+    },
+    {
+      "caller": "src/components/notifications/Telegram.vue:185",
+      "to": "telegram",
+      "kind": "http",
+      "what": "Chat id lookup from the browser of the operator"
+    },
+    {
+      "caller": "src/components/notifications/360messenger.vue:261",
+      "to": "360Messenger",
+      "kind": "http",
+      "what": "Group list lookup from the browser of the operator"
+    },
+    {
+      "caller": "server/notification-providers/46elks.js:30",
+      "to": "46elks",
+      "kind": "http",
+      "what": "Send a monitor notification through 46elks"
+    },
+    {
+      "caller": "server/notification-providers/HaloPSA.js:66",
+      "to": "Webhook and notification endpoints",
+      "kind": "http",
+      "what": "Send a monitor notification to the HaloPSA endpoint of the configuration"
+    },
+    {
+      "caller": "server/notification-providers/alerta.js:46",
+      "to": "Webhook and notification endpoints",
+      "kind": "http",
+      "what": "Send a monitor notification to the alerta endpoint of the configuration"
+    },
+    {
+      "caller": "server/notification-providers/alerta.js:61",
+      "to": "Webhook and notification endpoints",
+      "kind": "http",
+      "what": "Send a monitor notification to the alerta endpoint of the configuration"
+    },
+    {
+      "caller": "server/notification-providers/alerta.js:65",
+      "to": "Webhook and notification endpoints",
+      "kind": "http",
+      "what": "Send a monitor notification to the alerta endpoint of the configuration"
+    },
+    {
+      "caller": "server/notification-providers/alertnow.js:46",
+      "to": "Webhook and notification endpoints",
+      "kind": "http",
+      "what": "Send a monitor notification to the alertnow endpoint of the configuration"
+    },
+    {
+      "caller": "server/notification-providers/aliyun-sms.js:81",
+      "to": "Alibaba Cloud SMS",
+      "kind": "http",
+      "what": "Send a monitor notification through Alibaba Cloud SMS"
+    },
+    {
+      "caller": "server/notification-providers/apprise.js:19",
+      "to": "Webhook and notification endpoints",
+      "what": "Apprise command run with the configured URL"
+    },
+    {
+      "caller": "server/notification-providers/bale.js:15",
+      "to": "Bale",
+      "kind": "http",
+      "what": "Send a monitor notification through Bale"
+    },
+    {
+      "caller": "server/notification-providers/bark.js:105",
+      "to": "Webhook and notification endpoints",
+      "kind": "http",
+      "what": "Send a monitor notification to the bark endpoint of the configuration"
+    },
+    {
+      "caller": "server/notification-providers/bark.js:107",
+      "to": "Webhook and notification endpoints",
+      "kind": "http",
+      "what": "Send a monitor notification to the bark endpoint of the configuration"
+    },
+    {
+      "caller": "server/notification-providers/bearsms.js:36",
+      "to": "BearSMS",
+      "kind": "http",
+      "what": "Send a monitor notification through BearSMS"
+    },
+    {
+      "caller": "server/notification-providers/bitrix24.js:23",
+      "to": "Webhook and notification endpoints",
+      "kind": "http",
+      "what": "Send a monitor notification to the bitrix24 endpoint of the configuration"
+    },
+    {
+      "caller": "server/notification-providers/call-me-bot.js:16",
+      "to": "Webhook and notification endpoints",
+      "kind": "http",
+      "what": "Send a monitor notification to the call-me-bot endpoint of the configuration"
+    },
+    {
+      "caller": "server/notification-providers/clicksendsms.js:37",
+      "to": "ClickSend",
+      "kind": "http",
+      "what": "Send a monitor notification through ClickSend"
+    },
+    {
+      "caller": "server/notification-providers/clickup.js:39",
+      "to": "ClickUp",
+      "kind": "http",
+      "what": "Send a monitor notification through ClickUp"
+    },
+    {
+      "caller": "server/notification-providers/dingding.js:76",
+      "to": "Webhook and notification endpoints",
+      "kind": "http",
+      "what": "Send a monitor notification to the dingding endpoint of the configuration"
+    },
+    {
+      "caller": "server/notification-providers/discord.js:31",
+      "to": "discord",
+      "kind": "http",
+      "what": "Send a monitor notification through Discord"
+    },
+    {
+      "caller": "server/notification-providers/discord.js:65",
+      "to": "discord",
+      "kind": "http",
+      "what": "Send a monitor notification through Discord"
+    },
+    {
+      "caller": "server/notification-providers/discord.js:118",
+      "to": "discord",
+      "kind": "http",
+      "what": "Send a monitor notification through Discord"
+    },
+    {
+      "caller": "server/notification-providers/discord.js:175",
+      "to": "discord",
+      "kind": "http",
+      "what": "Send a monitor notification through Discord"
+    },
+    {
+      "caller": "server/notification-providers/discord.js:255",
+      "to": "discord",
+      "kind": "http",
+      "what": "Send a monitor notification through Discord"
+    },
+    {
+      "caller": "server/notification-providers/egosms.js:25",
+      "to": "EgoSMS",
+      "kind": "http",
+      "what": "Send a monitor notification through EgoSMS"
+    },
+    {
+      "caller": "server/notification-providers/evolution.js:39",
+      "to": "Evolution API",
+      "kind": "http",
+      "what": "Send a monitor notification through Evolution API"
+    },
+    {
+      "caller": "server/notification-providers/feishu.js:23",
+      "to": "Webhook and notification endpoints",
+      "kind": "http",
+      "what": "Send a monitor notification to the feishu endpoint of the configuration"
+    },
+    {
+      "caller": "server/notification-providers/feishu.js:53",
+      "to": "Webhook and notification endpoints",
+      "kind": "http",
+      "what": "Send a monitor notification to the feishu endpoint of the configuration"
+    },
+    {
+      "caller": "server/notification-providers/feishu.js:83",
+      "to": "Webhook and notification endpoints",
+      "kind": "http",
+      "what": "Send a monitor notification to the feishu endpoint of the configuration"
+    },
+    {
+      "caller": "server/notification-providers/flashduty.js:102",
+      "to": "FlashDuty",
+      "kind": "http",
+      "what": "Send a monitor notification through FlashDuty"
+    },
+    {
+      "caller": "server/notification-providers/flowtriq.js:66",
+      "to": "Webhook and notification endpoints",
+      "kind": "http",
+      "what": "Send a monitor notification to the flowtriq endpoint of the configuration"
+    },
+    {
+      "caller": "server/notification-providers/fluxer.js:22",
+      "to": "Webhook and notification endpoints",
+      "kind": "http",
+      "what": "Send a monitor notification to the fluxer endpoint of the configuration"
+    },
+    {
+      "caller": "server/notification-providers/fluxer.js:50",
+      "to": "Webhook and notification endpoints",
+      "kind": "http",
+      "what": "Send a monitor notification to the fluxer endpoint of the configuration"
+    },
+    {
+      "caller": "server/notification-providers/fluxer.js:71",
+      "to": "Webhook and notification endpoints",
+      "kind": "http",
+      "what": "Send a monitor notification to the fluxer endpoint of the configuration"
+    },
+    {
+      "caller": "server/notification-providers/fluxer.js:93",
+      "to": "Webhook and notification endpoints",
+      "kind": "http",
+      "what": "Send a monitor notification to the fluxer endpoint of the configuration"
+    },
+    {
+      "caller": "server/notification-providers/fluxer.js:143",
+      "to": "Webhook and notification endpoints",
+      "kind": "http",
+      "what": "Send a monitor notification to the fluxer endpoint of the configuration"
+    },
+    {
+      "caller": "server/notification-providers/fluxer.js:214",
+      "to": "Webhook and notification endpoints",
+      "kind": "http",
+      "what": "Send a monitor notification to the fluxer endpoint of the configuration"
+    },
+    {
+      "caller": "server/notification-providers/goalert.js:28",
+      "to": "Webhook and notification endpoints",
+      "kind": "http",
+      "what": "Send a monitor notification to the goalert endpoint of the configuration"
+    },
+    {
+      "caller": "server/notification-providers/google-chat.js:21",
+      "to": "Google Chat",
+      "kind": "http",
+      "what": "Send a monitor notification through Google Chat"
+    },
+    {
+      "caller": "server/notification-providers/google-sheets.js:51",
+      "to": "Google Sheets",
+      "kind": "http",
+      "what": "Send a monitor notification through Google Sheets"
+    },
+    {
+      "caller": "server/notification-providers/gorush.js:35",
+      "to": "Webhook and notification endpoints",
+      "kind": "http",
+      "what": "Send a monitor notification to the gorush endpoint of the configuration"
+    },
+    {
+      "caller": "server/notification-providers/gotify.js:18",
+      "to": "Webhook and notification endpoints",
+      "kind": "http",
+      "what": "Send a monitor notification to the gotify endpoint of the configuration"
+    },
+    {
+      "caller": "server/notification-providers/grafana-oncall.js:26",
+      "to": "Webhook and notification endpoints",
+      "kind": "http",
+      "what": "Send a monitor notification to the grafana-oncall endpoint of the configuration"
+    },
+    {
+      "caller": "server/notification-providers/grafana-oncall.js:34",
+      "to": "Webhook and notification endpoints",
+      "kind": "http",
+      "what": "Send a monitor notification to the grafana-oncall endpoint of the configuration"
+    },
+    {
+      "caller": "server/notification-providers/grafana-oncall.js:42",
+      "to": "Webhook and notification endpoints",
+      "kind": "http",
+      "what": "Send a monitor notification to the grafana-oncall endpoint of the configuration"
+    },
+    {
+      "caller": "server/notification-providers/gtx-messaging.js:25",
+      "to": "GTX Messaging",
+      "kind": "http",
+      "what": "Send a monitor notification through GTX Messaging"
+    },
+    {
+      "caller": "server/notification-providers/heii-oncall.js:35",
+      "to": "Heii On-Call",
+      "kind": "http",
+      "what": "Send a monitor notification through Heii On-Call"
+    },
+    {
+      "caller": "server/notification-providers/heii-oncall.js:40",
+      "to": "Heii On-Call",
+      "kind": "http",
+      "what": "Send a monitor notification through Heii On-Call"
+    },
+    {
+      "caller": "server/notification-providers/heii-oncall.js:44",
+      "to": "Heii On-Call",
+      "kind": "http",
+      "what": "Send a monitor notification through Heii On-Call"
+    },
+    {
+      "caller": "server/notification-providers/home-assistant.js:25",
+      "to": "Webhook and notification endpoints",
+      "kind": "http",
+      "what": "Send a monitor notification to the home-assistant endpoint of the configuration"
+    },
+    {
+      "caller": "server/notification-providers/indigo.js:52",
+      "to": "Webhook and notification endpoints",
+      "kind": "http",
+      "what": "Send a monitor notification to the indigo endpoint of the configuration"
+    },
+    {
+      "caller": "server/notification-providers/jira-service-management.js:51",
+      "to": "Jira Service Management",
+      "kind": "http",
+      "what": "Send a monitor notification through Jira Service Management"
+    },
+    {
+      "caller": "server/notification-providers/jira-service-management.js:93",
+      "to": "Jira Service Management",
+      "kind": "http",
+      "what": "Send a monitor notification through Jira Service Management"
+    },
+    {
+      "caller": "server/notification-providers/keep.js:36",
+      "to": "Webhook and notification endpoints",
+      "kind": "http",
+      "what": "Send a monitor notification to the keep endpoint of the configuration"
+    },
+    {
+      "caller": "server/notification-providers/kook.js:26",
+      "to": "Kook",
+      "kind": "http",
+      "what": "Send a monitor notification through Kook"
+    },
+    {
+      "caller": "server/notification-providers/kwtsms.js:48",
+      "to": "kwtSMS",
+      "kind": "http",
+      "what": "Send a monitor notification through kwtSMS"
+    },
+    {
+      "caller": "server/notification-providers/line.js:33",
+      "to": "LINE",
+      "kind": "http",
+      "what": "Send a monitor notification through LINE"
+    },
+    {
+      "caller": "server/notification-providers/line.js:50",
+      "to": "LINE",
+      "kind": "http",
+      "what": "Send a monitor notification through LINE"
+    },
+    {
+      "caller": "server/notification-providers/line.js:67",
+      "to": "LINE",
+      "kind": "http",
+      "what": "Send a monitor notification through LINE"
+    },
+    {
+      "caller": "server/notification-providers/lunasea.js:23",
+      "to": "LunaSea",
+      "kind": "http",
+      "what": "Send a monitor notification through LunaSea"
+    },
+    {
+      "caller": "server/notification-providers/lunasea.js:35",
+      "to": "LunaSea",
+      "kind": "http",
+      "what": "Send a monitor notification through LunaSea"
+    },
+    {
+      "caller": "server/notification-providers/lunasea.js:47",
+      "to": "LunaSea",
+      "kind": "http",
+      "what": "Send a monitor notification through LunaSea"
+    },
+    {
+      "caller": "server/notification-providers/matrix.js:40",
+      "to": "Matrix",
+      "kind": "http",
+      "what": "Send a monitor notification through Matrix"
+    },
+    {
+      "caller": "server/notification-providers/mattermost.js:23",
+      "to": "Mattermost",
+      "kind": "http",
+      "what": "Send a monitor notification through Mattermost"
+    },
+    {
+      "caller": "server/notification-providers/mattermost.js:95",
+      "to": "Mattermost",
+      "kind": "http",
+      "what": "Send a monitor notification through Mattermost"
+    },
+    {
+      "caller": "server/notification-providers/max.js:38",
+      "to": "MAX messenger",
+      "kind": "http",
+      "what": "Send a monitor notification through MAX messenger"
+    },
+    {
+      "caller": "server/notification-providers/milky.js:49",
+      "to": "Webhook and notification endpoints",
+      "kind": "http",
+      "what": "Send a monitor notification to the milky endpoint of the configuration"
+    },
+    {
+      "caller": "server/notification-providers/nextcloudtalk.js:47",
+      "to": "Nextcloud Talk",
+      "kind": "http",
+      "what": "Send a monitor notification through Nextcloud Talk"
+    },
+    {
+      "caller": "server/notification-providers/nostr.js:41",
+      "to": "Webhook and notification endpoints",
+      "what": "Nostr message published to the configured relays"
+    },
+    {
+      "caller": "server/notification-providers/nostr.js:46",
+      "to": "Webhook and notification endpoints",
+      "what": "Nostr message published to the configured relays"
+    },
+    {
+      "caller": "server/notification-providers/nostr.js:58",
+      "to": "Webhook and notification endpoints",
+      "what": "Nostr message published to the configured relays"
+    },
+    {
+      "caller": "server/notification-providers/notifery.js:46",
+      "to": "Notifery",
+      "kind": "http",
+      "what": "Send a monitor notification through Notifery"
+    },
+    {
+      "caller": "server/notification-providers/notifyapp.js:36",
+      "to": "NotifyApp",
+      "kind": "http",
+      "what": "Send a monitor notification through NotifyApp"
+    },
+    {
+      "caller": "server/notification-providers/ntfy.js:60",
+      "to": "Webhook and notification endpoints",
+      "kind": "http",
+      "what": "Send a monitor notification to the ntfy endpoint of the configuration"
+    },
+    {
+      "caller": "server/notification-providers/ntfy.js:129",
+      "to": "Webhook and notification endpoints",
+      "kind": "http",
+      "what": "Send a monitor notification to the ntfy endpoint of the configuration"
+    },
+    {
+      "caller": "server/notification-providers/octopush.js:38",
+      "to": "Octopush",
+      "kind": "http",
+      "what": "Send a monitor notification through Octopush"
+    },
+    {
+      "caller": "server/notification-providers/octopush.js:61",
+      "to": "Octopush",
+      "kind": "http",
+      "what": "Send a monitor notification through Octopush"
+    },
+    {
+      "caller": "server/notification-providers/onebot.js:41",
+      "to": "Webhook and notification endpoints",
+      "kind": "http",
+      "what": "Send a monitor notification to the onebot endpoint of the configuration"
+    },
+    {
+      "caller": "server/notification-providers/onechat.js:30",
+      "to": "OneChat",
+      "kind": "http",
+      "what": "Send a monitor notification through OneChat"
+    },
+    {
+      "caller": "server/notification-providers/onechat.js:42",
+      "to": "OneChat",
+      "kind": "http",
+      "what": "Send a monitor notification through OneChat"
+    },
+    {
+      "caller": "server/notification-providers/onechat.js:54",
+      "to": "OneChat",
+      "kind": "http",
+      "what": "Send a monitor notification through OneChat"
+    },
+    {
+      "caller": "server/notification-providers/onesender.js:37",
+      "to": "Webhook and notification endpoints",
+      "kind": "http",
+      "what": "Send a monitor notification to the onesender endpoint of the configuration"
+    },
+    {
+      "caller": "server/notification-providers/ooredoo.js:50",
+      "to": "Ooredoo SMS",
+      "kind": "http",
+      "what": "Send a monitor notification through Ooredoo SMS"
+    },
+    {
+      "caller": "server/notification-providers/openwa.js:43",
+      "to": "Webhook and notification endpoints",
+      "kind": "http",
+      "what": "Send a monitor notification to the openwa endpoint of the configuration"
+    },
+    {
+      "caller": "server/notification-providers/opsgenie.js:85",
+      "to": "opsgenie",
+      "kind": "http",
+      "what": "Send a monitor notification through Opsgenie"
+    },
+    {
+      "caller": "server/notification-providers/opsimate.js:36",
+      "to": "Webhook and notification endpoints",
+      "kind": "http",
+      "what": "Send a monitor notification to the opsimate endpoint of the configuration"
+    },
+    {
+      "caller": "server/notification-providers/pagertree.js:88",
+      "to": "PagerTree",
+      "kind": "http",
+      "what": "Send a monitor notification through PagerTree"
+    },
+    {
+      "caller": "server/notification-providers/pinglet.js:31",
+      "to": "Webhook and notification endpoints",
+      "kind": "http",
+      "what": "Send a monitor notification to the pinglet endpoint of the configuration"
+    },
+    {
+      "caller": "server/notification-providers/plivo.js:36",
+      "to": "Plivo",
+      "kind": "http",
+      "what": "Send a monitor notification through Plivo"
+    },
+    {
+      "caller": "server/notification-providers/plivo.js:43",
+      "to": "Plivo",
+      "kind": "http",
+      "what": "Send a monitor notification through Plivo"
+    },
+    {
+      "caller": "server/notification-providers/promosms.js:44",
+      "to": "PromoSMS",
+      "kind": "http",
+      "what": "Send a monitor notification through PromoSMS"
+    },
+    {
+      "caller": "server/notification-providers/pumble.js:27",
+      "to": "Webhook and notification endpoints",
+      "kind": "http",
+      "what": "Send a monitor notification to the pumble endpoint of the configuration"
+    },
+    {
+      "caller": "server/notification-providers/pumble.js:41",
+      "to": "Webhook and notification endpoints",
+      "kind": "http",
+      "what": "Send a monitor notification to the pumble endpoint of the configuration"
+    },
+    {
+      "caller": "server/notification-providers/pushbullet.js:30",
+      "to": "Pushbullet",
+      "kind": "http",
+      "what": "Send a monitor notification through Pushbullet"
+    },
+    {
+      "caller": "server/notification-providers/pushbullet.js:40",
+      "to": "Pushbullet",
+      "kind": "http",
+      "what": "Send a monitor notification through Pushbullet"
+    },
+    {
+      "caller": "server/notification-providers/pushbullet.js:50",
+      "to": "Pushbullet",
+      "kind": "http",
+      "what": "Send a monitor notification through Pushbullet"
+    },
+    {
+      "caller": "server/notification-providers/pushdeer.js:37",
+      "to": "PushDeer",
+      "kind": "http",
+      "what": "Send a monitor notification through PushDeer"
+    },
+    {
+      "caller": "server/notification-providers/pushover.js:56",
+      "to": "pushover",
+      "kind": "http",
+      "what": "Send a monitor notification through Pushover"
+    },
+    {
+      "caller": "server/notification-providers/pushplus.js:32",
+      "to": "PushPlus",
+      "kind": "http",
+      "what": "Send a monitor notification through PushPlus"
+    },
+    {
+      "caller": "server/notification-providers/rocket-chat.js:25",
+      "to": "Rocket.Chat",
+      "kind": "http",
+      "what": "Send a monitor notification through Rocket.Chat"
+    },
+    {
+      "caller": "server/notification-providers/rocket-chat.js:59",
+      "to": "Rocket.Chat",
+      "kind": "http",
+      "what": "Send a monitor notification through Rocket.Chat"
+    },
+    {
+      "caller": "server/notification-providers/serverchan.js:23",
+      "to": "ServerChan",
+      "kind": "http",
+      "what": "Send a monitor notification through ServerChan"
+    },
+    {
+      "caller": "server/notification-providers/serwersms.js:34",
+      "to": "SerwerSMS",
+      "kind": "http",
+      "what": "Send a monitor notification through SerwerSMS"
+    },
+    {
+      "caller": "server/notification-providers/sevenio.js:32",
+      "to": "seven.io",
+      "kind": "http",
+      "what": "Send a monitor notification through seven.io"
+    },
+    {
+      "caller": "server/notification-providers/sevenio.js:51",
+      "to": "seven.io",
+      "kind": "http",
+      "what": "Send a monitor notification through seven.io"
+    },
+    {
+      "caller": "server/notification-providers/signal.js:27",
+      "to": "Webhook and notification endpoints",
+      "kind": "http",
+      "what": "Send a monitor notification to the signal endpoint of the configuration"
+    },
+    {
+      "caller": "server/notification-providers/signl4.js:45",
+      "to": "Webhook and notification endpoints",
+      "kind": "http",
+      "what": "Send a monitor notification to the signl4 endpoint of the configuration"
+    },
+    {
+      "caller": "server/notification-providers/slack.js:178",
+      "to": "slack",
+      "kind": "http",
+      "what": "Send a monitor notification through Slack"
+    },
+    {
+      "caller": "server/notification-providers/slack.js:214",
+      "to": "slack",
+      "kind": "http",
+      "what": "Send a monitor notification through Slack"
+    },
+    {
+      "caller": "server/notification-providers/sms-gateway.js:28",
+      "to": "Webhook and notification endpoints",
+      "kind": "http",
+      "what": "Send a monitor notification to the sms-gateway endpoint of the configuration"
+    },
+    {
+      "caller": "server/notification-providers/sms-planet.js:29",
+      "to": "SMSPlanet",
+      "kind": "http",
+      "what": "Send a monitor notification through SMSPlanet"
+    },
+    {
+      "caller": "server/notification-providers/smsc.js:35",
+      "to": "SMSC",
+      "kind": "http",
+      "what": "Send a monitor notification through SMSC"
+    },
+    {
+      "caller": "server/notification-providers/smseagle.js:68",
+      "to": "Webhook and notification endpoints",
+      "kind": "http",
+      "what": "Send a monitor notification to the smseagle endpoint of the configuration"
+    },
+    {
+      "caller": "server/notification-providers/smseagle.js:120",
+      "to": "Webhook and notification endpoints",
+      "kind": "http",
+      "what": "Send a monitor notification to the smseagle endpoint of the configuration"
+    },
+    {
+      "caller": "server/notification-providers/smsir.js:50",
+      "to": "SMS.ir",
+      "kind": "http",
+      "what": "Send a monitor notification through SMS.ir"
+    },
+    {
+      "caller": "server/notification-providers/smsmanager.js:25",
+      "to": "SMS Manager",
+      "kind": "http",
+      "what": "Send a monitor notification through SMS Manager"
+    },
+    {
+      "caller": "server/notification-providers/smspartner.js:34",
+      "to": "SMSPartner",
+      "kind": "http",
+      "what": "Send a monitor notification through SMSPartner"
+    },
+    {
+      "caller": "server/notification-providers/splunk.js:103",
+      "to": "Splunk",
+      "kind": "http",
+      "what": "Send a monitor notification through Splunk"
+    },
+    {
+      "caller": "server/notification-providers/spugpush.js:29",
+      "to": "SpugPush",
+      "kind": "http",
+      "what": "Send a monitor notification through SpugPush"
+    },
+    {
+      "caller": "server/notification-providers/squadcast.js:49",
+      "to": "Webhook and notification endpoints",
+      "kind": "http",
+      "what": "Send a monitor notification to the squadcast endpoint of the configuration"
+    },
+    {
+      "caller": "server/notification-providers/stackfield.js:37",
+      "to": "Webhook and notification endpoints",
+      "kind": "http",
+      "what": "Send a monitor notification to the stackfield endpoint of the configuration"
+    },
+    {
+      "caller": "server/notification-providers/teams.js:223",
+      "to": "Webhook and notification endpoints",
+      "kind": "http",
+      "what": "Send a monitor notification to the teams endpoint of the configuration"
+    },
+    {
+      "caller": "server/notification-providers/teltonika.js:65",
+      "to": "Webhook and notification endpoints",
+      "kind": "http",
+      "what": "Send a monitor notification to the teltonika endpoint of the configuration"
+    },
+    {
+      "caller": "server/notification-providers/teltonika.js:82",
+      "to": "Webhook and notification endpoints",
+      "kind": "http",
+      "what": "Send a monitor notification to the teltonika endpoint of the configuration"
+    },
+    {
+      "caller": "server/notification-providers/threema.js:42",
+      "to": "Threema Gateway",
+      "kind": "http",
+      "what": "Send a monitor notification through Threema Gateway"
+    },
+    {
+      "caller": "server/notification-providers/turbosmtp.js:47",
+      "to": "TurboSMTP",
+      "kind": "http",
+      "what": "Send a monitor notification through TurboSMTP"
+    },
+    {
+      "caller": "server/notification-providers/vk.js:25",
+      "to": "VK",
+      "kind": "http",
+      "what": "Send a monitor notification through VK"
+    },
+    {
+      "caller": "server/notification-providers/vkteams.js:36",
+      "to": "VK Teams",
+      "kind": "http",
+      "what": "Send a monitor notification through VK Teams"
+    },
+    {
+      "caller": "server/notification-providers/waha.js:31",
+      "to": "Webhook and notification endpoints",
+      "kind": "http",
+      "what": "Send a monitor notification to the waha endpoint of the configuration"
+    },
+    {
+      "caller": "server/notification-providers/whapi.js:32",
+      "to": "Whapi",
+      "kind": "http",
+      "what": "Send a monitor notification through Whapi"
+    },
+    {
+      "caller": "server/notification-providers/yzj.js:31",
+      "to": "Webhook and notification endpoints",
+      "kind": "http",
+      "what": "Send a monitor notification to the yzj endpoint of the configuration"
+    },
+    {
+      "caller": "server/notification-providers/zoho-cliq.js:31",
+      "to": "Webhook and notification endpoints",
+      "kind": "http",
+      "what": "Send a monitor notification to the zoho-cliq endpoint of the configuration"
+    },
+    {
+      "caller": "src/components/notifications/Bale.vue:87",
+      "to": "Bale",
+      "kind": "http",
+      "what": "Chat id lookup from the browser of the operator"
     }
   ],
   "stores": {
@@ -1490,7 +4418,8 @@
       ],
       "writes": [
         "server/routers/better-auth-router.ts::createFirstAdmin",
-        "extra/remove-2fa.mts"
+        "server/better-auth.ts::migrateUser",
+        "extra/remove-2fa.mts:40"
       ],
       "reads": [
         "server/routers/better-auth-router.ts::hasUser",
@@ -1518,10 +4447,11 @@
       ],
       "writes": [
         "server/routers/better-auth-router.ts::createFirstAdmin",
+        "server/better-auth.ts::migrateUser",
         "extra/reset-password.mts"
       ],
       "reads": [
-        "server/better-auth.ts::auth"
+        "server/better-auth.ts:243"
       ]
     },
     "primary_db/better_auth_verification": {
@@ -1537,18 +4467,22 @@
         "server/better-auth.ts::auth"
       ]
     },
-    "primary_db/better_auth_twoFactor": {
+    "primary_db/better_auth_twofactor": {
       "node_type": "entità",
       "kind": "SQL table",
       "declared_in": [
-        "db/knex_migrations/2026-06-08-0000-better-auth-2fa.js:6"
+        "db/knex_migrations/2026-06-08-0000-better-auth-2fa.js:6",
+        "server/better-auth.ts:201",
+        "db/knex_migrations/2026-11-18-0000-better-auth-2fa-lowercase.js"
       ],
       "writes": [
         "server/better-auth.ts::auth",
-        "extra/remove-2fa.mts"
+        "server/better-auth.ts:528",
+        "extra/remove-2fa.mts:39"
       ],
       "reads": [
-        "server/better-auth.ts::auth"
+        "server/better-auth.ts::auth",
+        "extra/remove-2fa.mts:28"
       ]
     },
     "primary_db/better_auth_apikey": {
@@ -1576,7 +4510,8 @@
         "server/auth.ts::login"
       ],
       "reads": [
-        "server/routers/better-auth-router.ts::hasUser",
+        "server/routers/better-auth-router.ts:102",
+        "server/better-auth.ts:358",
         "server/auth.ts::login"
       ]
     },
@@ -1588,11 +4523,11 @@
         "server/model/api_key.js:5"
       ],
       "writes": [
-        "server/socket-handlers/api-key-socket-handler.js::apiKeySocketHandler"
+        "server/socket-handlers/api-key-socket-handler.js:101"
       ],
       "reads": [
-        "server/auth.ts::verifyLegacyAPIKey",
-        "server/socket-handlers/api-key-socket-handler.js::apiKeySocketHandler"
+        "server/auth.ts:81",
+        "server/socket-handlers/api-key-socket-handler.js:73"
       ]
     },
     "primary_db/monitor": {
@@ -1600,16 +4535,19 @@
       "kind": "SQL table",
       "declared_in": [
         "db/knex_init_db.js:66",
-        "server/model/monitor.js:480"
+        "server/model/monitor.js:80"
       ],
       "writes": [
-        "server/server.js",
+        "server/server.js:425",
         "server/docker.js::DockerHost.delete",
-        "server/remote-browser.js::RemoteBrowser.delete"
+        "server/remote-browser.js::RemoteBrowser.delete",
+        "server/proxy.js:190",
+        "server/model/monitor.js:2157"
       ],
       "reads": [
         "server/server.js::startMonitors",
-        "server/routers/api-router.js"
+        "server/routers/api-router.js:391",
+        "server/notification.js:343"
       ]
     },
     "primary_db/monitor_tls_info": {
@@ -1619,10 +4557,13 @@
         "db/knex_init_db.js:359"
       ],
       "writes": [
-        "server/model/monitor.js::Monitor.updateTlsInfo"
+        "server/model/monitor.js::Monitor.updateTlsInfo",
+        "server/monitor-types/globalping.js:461"
       ],
       "reads": [
-        "server/model/monitor.js::Monitor.getCertExpiry"
+        "server/model/monitor.js::Monitor.getCertExpiry",
+        "server/monitor-types/globalping.js:458",
+        "server/routers/api-router.js:818"
       ]
     },
     "primary_db/monitor_notification": {
@@ -1636,7 +4577,9 @@
         "server/notification.js::applyNotificationEveryMonitor"
       ],
       "reads": [
-        "server/model/monitor.js::Monitor.getNotificationList"
+        "server/model/monitor.js::Monitor.getNotificationList",
+        "server/util.ts:849",
+        "server/notification.js:346"
       ]
     },
     "primary_db/monitor_tag": {
@@ -1646,10 +4589,13 @@
         "db/knex_init_db.js:337"
       ],
       "writes": [
-        "server/server.js"
+        "server/server.js:1022",
+        "server/server.js:1047",
+        "server/server.js:1072"
       ],
       "reads": [
-        "server/model/monitor.js::Monitor.getTags"
+        "server/model/monitor.js::Monitor.getTags",
+        "server/model/monitor.js:1918"
       ]
     },
     "primary_db/heartbeat": {
@@ -1660,13 +4606,19 @@
         "server/model/heartbeat.js:13"
       ],
       "writes": [
-        "server/model/monitor.js::Monitor.start",
-        "server/routers/api-router.js",
-        "server/jobs/clear-old-data.js::clearOldData"
+        "server/model/monitor.js:1135",
+        "server/routers/api-router.js:487",
+        "server/jobs/clear-old-data.js::clearOldData",
+        "server/uptime-calculator.js:826",
+        "server/server.js:1354",
+        "server/database.js:1064"
       ],
       "reads": [
-        "server/routers/status-page-router.js",
-        "server/client.js"
+        "server/routers/status-page-router.js:88",
+        "server/client.js:46",
+        "server/model/monitor.js:518",
+        "server/model/status_page.js:284",
+        "server/server.js:1099"
       ]
     },
     "primary_db/stat_minutely": {
@@ -1676,10 +4628,12 @@
         "db/knex_migrations/2023-08-16-0000-create-uptime.js:3"
       ],
       "writes": [
-        "server/uptime-calculator.js::UptimeCalculator"
+        "server/uptime-calculator.js::UptimeCalculator",
+        "extra/reset-migrate-aggregate-table-state.js"
       ],
       "reads": [
-        "server/uptime-calculator.js::UptimeCalculator"
+        "server/uptime-calculator.js::UptimeCalculator",
+        "server/monitor-stats.ts::MonitorStats"
       ]
     },
     "primary_db/stat_hourly": {
@@ -1689,10 +4643,12 @@
         "db/knex_migrations/2023-12-22-0000-hourly-uptime.js:2"
       ],
       "writes": [
-        "server/uptime-calculator.js::UptimeCalculator"
+        "server/uptime-calculator.js::UptimeCalculator",
+        "extra/reset-migrate-aggregate-table-state.js"
       ],
       "reads": [
-        "server/uptime-calculator.js::UptimeCalculator"
+        "server/uptime-calculator.js::UptimeCalculator",
+        "server/monitor-stats.ts::MonitorStats"
       ]
     },
     "primary_db/stat_daily": {
@@ -1703,10 +4659,12 @@
       ],
       "writes": [
         "server/uptime-calculator.js::UptimeCalculator",
-        "server/jobs/clear-old-data.js::clearOldData"
+        "server/jobs/clear-old-data.js::clearOldData",
+        "extra/reset-migrate-aggregate-table-state.js"
       ],
       "reads": [
-        "server/uptime-calculator.js::UptimeCalculator"
+        "server/uptime-calculator.js::UptimeCalculator",
+        "server/monitor-stats.ts::MonitorStats"
       ]
     },
     "primary_db/notification": {
@@ -1721,7 +4679,9 @@
         "server/notification.js::Notification.delete"
       ],
       "reads": [
-        "server/model/monitor.js::Monitor.getNotificationList"
+        "server/model/monitor.js::Monitor.getNotificationList",
+        "server/client.js:19",
+        "server/util.ts:849"
       ]
     },
     "primary_db/notification_sent_history": {
@@ -1731,7 +4691,9 @@
         "db/knex_init_db.js:373"
       ],
       "writes": [
-        "server/model/monitor.js::Monitor.sendCertNotificationByTargetDays"
+        "server/model/monitor.js::Monitor.sendCertNotificationByTargetDays",
+        "server/model/monitor.js:1348",
+        "server/monitor-types/globalping.js:474"
       ],
       "reads": [
         "server/model/monitor.js::Monitor.sendCertNotificationByTargetDays"
@@ -1745,11 +4707,15 @@
         "server/model/status_page.js:24"
       ],
       "writes": [
-        "server/socket-handlers/status-page-socket-handler.js::statusPageSocketHandler"
+        "server/socket-handlers/status-page-socket-handler.js:348",
+        "server/socket-handlers/status-page-socket-handler.js:458",
+        "server/socket-handlers/status-page-socket-handler.js:507"
       ],
       "reads": [
-        "server/routers/status-page-router.js",
-        "server/model/status_page.js::StatusPage.handleStatusPageResponse"
+        "server/routers/status-page-router.js:46",
+        "server/model/status_page.js:39",
+        "server/model/status_page.js:64",
+        "server/model/status_page.js:355"
       ]
     },
     "primary_db/status_page_cname": {
@@ -1759,10 +4725,12 @@
         "db/knex_init_db.js:391"
       ],
       "writes": [
-        "server/socket-handlers/status-page-socket-handler.js::statusPageSocketHandler"
+        "server/model/status_page.js:391",
+        "server/model/status_page.js:404",
+        "server/model/status_page.js:409"
       ],
       "reads": [
-        "server/model/status_page.js::StatusPage"
+        "server/model/status_page.js:353"
       ]
     },
     "primary_db/group": {
@@ -1773,10 +4741,13 @@
         "server/model/group.js:4"
       ],
       "writes": [
-        "server/socket-handlers/status-page-socket-handler.js::statusPageSocketHandler"
+        "server/socket-handlers/status-page-socket-handler.js:373",
+        "server/socket-handlers/status-page-socket-handler.js:403",
+        "server/socket-handlers/status-page-socket-handler.js:504"
       ],
       "reads": [
-        "server/routers/status-page-router.js"
+        "server/model/status_page.js:331",
+        "server/socket-handlers/status-page-socket-handler.js:360"
       ]
     },
     "primary_db/monitor_group": {
@@ -1786,10 +4757,13 @@
         "db/knex_init_db.js:248"
       ],
       "writes": [
-        "server/socket-handlers/status-page-socket-handler.js::statusPageSocketHandler"
+        "server/socket-handlers/status-page-socket-handler.js:375",
+        "server/socket-handlers/status-page-socket-handler.js:393"
       ],
       "reads": [
-        "server/routers/status-page-router.js"
+        "server/routers/status-page-router.js:77",
+        "server/routers/status-page-router.js:188",
+        "server/routers/api-router.js:994"
       ]
     },
     "primary_db/incident": {
@@ -1800,10 +4774,13 @@
         "server/model/incident.js:5"
       ],
       "writes": [
-        "server/socket-handlers/status-page-socket-handler.js::statusPageSocketHandler"
+        "server/socket-handlers/status-page-socket-handler.js:70",
+        "server/socket-handlers/status-page-socket-handler.js:501"
       ],
       "reads": [
-        "server/routers/status-page-router.js"
+        "server/model/status_page.js:318",
+        "server/model/status_page.js:527",
+        "server/socket-handlers/status-page-socket-handler.js:47"
       ]
     },
     "primary_db/maintenance": {
@@ -1818,21 +4795,8 @@
         "server/model/maintenance.js::Maintenance"
       ],
       "reads": [
-        "server/model/monitor.js::Monitor",
-        "server/socket-handlers/maintenance-socket-handler.js::maintenanceSocketHandler"
-      ]
-    },
-    "primary_db/maintenance_timeslot": {
-      "node_type": "entità",
-      "kind": "SQL table",
-      "declared_in": [
-        "db/knex_init_db.js:228"
-      ],
-      "writes": [
-        "server/model/maintenance.js::Maintenance"
-      ],
-      "reads": [
-        "server/model/maintenance.js::Maintenance"
+        "server/uptime-kuma-server.ts:360",
+        "server/socket-handlers/maintenance-socket-handler.js:142"
       ]
     },
     "primary_db/monitor_maintenance": {
@@ -1845,7 +4809,9 @@
         "server/socket-handlers/maintenance-socket-handler.js::maintenanceSocketHandler"
       ],
       "reads": [
-        "server/socket-handlers/maintenance-socket-handler.js::maintenanceSocketHandler"
+        "server/model/monitor.js:1709",
+        "server/model/monitor.js:1946",
+        "server/socket-handlers/maintenance-socket-handler.js:179"
       ]
     },
     "primary_db/maintenance_status_page": {
@@ -1858,7 +4824,8 @@
         "server/socket-handlers/maintenance-socket-handler.js::maintenanceSocketHandler"
       ],
       "reads": [
-        "server/socket-handlers/maintenance-socket-handler.js::maintenanceSocketHandler"
+        "server/model/status_page.js:570",
+        "server/socket-handlers/maintenance-socket-handler.js:203"
       ]
     },
     "primary_db/tag": {
@@ -1869,11 +4836,13 @@
         "server/model/tag.js:3"
       ],
       "writes": [
-        "server/server.js"
+        "server/server.js:951",
+        "server/server.js:1003"
       ],
       "reads": [
-        "server/prometheus.js::Prometheus.init",
-        "server/server.js"
+        "server/prometheus.js:73",
+        "server/server.js:933",
+        "server/model/monitor.js:281"
       ]
     },
     "primary_db/setting": {
@@ -1898,14 +4867,13 @@
       "kind": "SQL table",
       "declared_in": [
         "db/knex_migrations/2025-09-02-0000-add-domain-expiry.js:6",
-        "server/model/domain_expiry.js:1"
+        "server/model/domain_expiry.js:170"
       ],
       "writes": [
-        "server/model/domain_expiry.js::DomainExpiry"
+        "server/model/domain_expiry.js:294"
       ],
       "reads": [
-        "server/model/domain_expiry.js::DomainExpiry",
-        "server/model/monitor.js::Monitor"
+        "server/model/domain_expiry.js:176"
       ]
     },
     "primary_db/proxy": {
@@ -1919,7 +4887,8 @@
         "server/proxy.js::Proxy"
       ],
       "reads": [
-        "server/model/monitor.js::Monitor"
+        "server/model/monitor.js:663",
+        "server/client.js:159"
       ]
     },
     "primary_db/docker_host": {
@@ -1934,7 +4903,8 @@
         "server/docker.js::DockerHost.delete"
       ],
       "reads": [
-        "server/model/monitor.js::Monitor"
+        "server/model/monitor.js:856",
+        "server/client.js:189"
       ]
     },
     "primary_db/remote_browser": {
@@ -1957,10 +4927,13 @@
       "node_type": "filesystem",
       "kind": "JSON config file",
       "declared_in": [
-        "server/database.js:223"
+        "server/database.js:223",
+        "server/database.js:241"
       ],
       "writes": [
-        "server/setup-database.js::SetupDatabase"
+        "server/setup-database.js:274",
+        "server/setup-database.js:110",
+        "server/better-auth.ts:268"
       ],
       "reads": [
         "server/database.js::readDBConfig"
@@ -1973,10 +4946,10 @@
         "server/database.js:159"
       ],
       "writes": [
-        "server/socket-handlers/status-page-socket-handler.js::statusPageSocketHandler"
+        "server/socket-handlers/status-page-socket-handler.js:318"
       ],
       "reads": [
-        "server/server.js"
+        "server/server.js:354"
       ]
     },
     "data_dir/screenshots": {
@@ -1986,10 +4959,10 @@
         "server/database.js:166"
       ],
       "writes": [
-        "server/monitor-types/real-browser-monitor-type.js"
+        "server/monitor-types/real-browser-monitor-type.js:276"
       ],
       "reads": [
-        "server/server.js"
+        "server/uptime-kuma-server.ts:230"
       ]
     },
     "data_dir/error.log": {
@@ -2002,6 +4975,62 @@
         "server/uptime-kuma-server.ts::errorLog"
       ],
       "reads": []
+    },
+    "data_dir/kuma.db": {
+      "node_type": "filesystem",
+      "kind": "SQLite database file, with its -wal and -shm files",
+      "declared_in": [
+        "server/database.js:154"
+      ],
+      "writes": [
+        "server/database.js:314",
+        "server/database.js:417"
+      ],
+      "reads": [
+        "server/database.js:417"
+      ]
+    },
+    "data_dir/docker-tls": {
+      "node_type": "filesystem",
+      "kind": "directory of Docker TLS client certificates, one folder per host",
+      "declared_in": [
+        "server/database.js:171"
+      ],
+      "writes": [],
+      "reads": [
+        "server/docker.js:160"
+      ]
+    },
+    "data_dir/mariadb": {
+      "node_type": "filesystem",
+      "kind": "data directory of the embedded MariaDB",
+      "declared_in": [
+        "server/embedded-mariadb.js:15"
+      ],
+      "writes": [
+        "server/embedded-mariadb.js:192",
+        "server/embedded-mariadb.js:128"
+      ],
+      "reads": [
+        "server/embedded-mariadb.js:128"
+      ]
+    },
+    "localStorage/monitorCollapsed": {
+      "node_type": "entità",
+      "kind": "Browser localStorage entry accessed under a literal key.",
+      "declared_in": [
+        "src/components/MonitorList.vue:481"
+      ],
+      "writes": [
+        "src/components/MonitorList.vue:481",
+        "src/components/MonitorListItem.vue:229"
+      ],
+      "reads": [
+        "src/components/MonitorList.vue:323",
+        "src/components/MonitorList.vue:472",
+        "src/components/MonitorListItem.vue:200",
+        "src/components/MonitorListItem.vue:222"
+      ]
     }
   },
   "config": [
@@ -2012,7 +5041,9 @@
         "extra/healthcheck.go:23"
       ],
       "reads": [
-        "server/config.js:12"
+        "server/config.js:12",
+        "extra/healthcheck.go:23",
+        "extra/healthcheck.go:55"
       ]
     },
     {
@@ -2022,7 +5053,8 @@
         "extra/healthcheck.go:44"
       ],
       "reads": [
-        "server/config.js:10"
+        "server/config.js:10",
+        "extra/healthcheck.go:44"
       ]
     },
     {
@@ -2040,7 +5072,8 @@
         "server/setup-database.js:98"
       ],
       "reads": [
-        "server/setup-database.js:101"
+        "server/setup-database.js:101",
+        "server/setup-database.js:98"
       ]
     },
     {
@@ -2105,7 +5138,12 @@
         "server/server.js:81"
       ],
       "reads": [
-        "server/server.js:81"
+        "server/server.js:81",
+        "server/monitor-types/real-browser-monitor-type.js:117",
+        "server/server.js:94",
+        "server/uptime-kuma-server.ts:550",
+        "server/uptime-kuma-server.ts:565",
+        "server/uptime-kuma-server.ts:619"
       ]
     },
     {
@@ -2123,7 +5161,8 @@
         "server/initial-admin.ts:11"
       ],
       "reads": [
-        "server/initial-admin.ts:11"
+        "server/initial-admin.ts:11",
+        "test/backend-test/test-initial-admin.ts:22"
       ]
     },
     {
@@ -2132,7 +5171,8 @@
         "server/initial-admin.ts:12"
       ],
       "reads": [
-        "server/initial-admin.ts:12"
+        "server/initial-admin.ts:12",
+        "test/backend-test/test-initial-admin.ts:28"
       ]
     },
     {
@@ -2141,7 +5181,8 @@
         "server/better-auth.ts:38"
       ],
       "reads": [
-        "server/better-auth.ts:38"
+        "server/better-auth.ts:38",
+        "test/backend-test/test-initial-admin.ts:64"
       ]
     },
     {
@@ -2160,7 +5201,10 @@
       ],
       "reads": [
         "server/server.js:76",
-        "server/uptime-kuma-server.ts:180"
+        "server/uptime-kuma-server.ts:180",
+        "server/server.js:77",
+        "server/server.js:83",
+        "server/server.js:84"
       ]
     },
     {
@@ -2189,26 +5233,953 @@
       ],
       "reads": [
         "server/server.js:72",
-        "src/auth-client.ts:7"
+        "src/auth-client.ts:7",
+        "server/server.js:73",
+        "server/server.js:80",
+        "server/uptime-kuma-server.ts:107",
+        "server/util.ts:507",
+        "server/util.ts:531",
+        "src/main.js:51",
+        "src/mixins/public.js:4",
+        "src/mixins/socket.js:145",
+        "src/util.ts:13"
+      ]
+    },
+    {
+      "key": "UPTIME_KUMA_GH_REPO",
+      "declared_in": [
+        "extra/checkout-pr.mjs:4"
+      ],
+      "reads": [
+        "extra/checkout-pr.mjs:4"
+      ]
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "declared_in": [
+        "extra/close-incorrect-issue.mjs:5"
+      ],
+      "reads": [
+        "extra/close-incorrect-issue.mjs:5",
+        "extra/release/update-wiki.mjs:96",
+        ".github/workflows/ai-review.yml:49",
+        ".github/workflows/ai-review.yml:75",
+        ".github/workflows/ai-review.yml:92",
+        ".github/workflows/ai-review.yml:124",
+        ".github/workflows/ai-review.yml:131",
+        ".github/workflows/ai-review.yml:156",
+        ".github/workflows/ai-review.yml:176",
+        ".github/workflows/ai-review.yml:192",
+        ".github/workflows/close-incorrect-issue.yml:31",
+        ".github/workflows/conflict-labeler.yml:32",
+        ".github/workflows/duplicate-issues.yml:50",
+        ".github/workflows/duplicate-issues.yml:112",
+        ".github/workflows/npm-update.yml:34",
+        ".github/workflows/npm-update.yml:80",
+        ".github/workflows/npm-update.yml:92",
+        ".github/workflows/pr-title.yml:53",
+        ".github/workflows/prevent-file-change.yml:16"
+      ]
+    },
+    {
+      "key": "ISSUE_NUMBER",
+      "declared_in": [
+        "extra/close-incorrect-issue.mjs:6"
+      ],
+      "reads": [
+        "extra/close-incorrect-issue.mjs:6",
+        ".github/workflows/duplicate-issues.yml:54"
+      ]
+    },
+    {
+      "key": "ISSUE_USER_LOGIN",
+      "declared_in": [
+        "extra/close-incorrect-issue.mjs:7"
+      ],
+      "reads": [
+        "extra/close-incorrect-issue.mjs:7"
+      ]
+    },
+    {
+      "key": "UPTIME_KUMA_DEMO_HOST",
+      "declared_in": [
+        "extra/deploy-demo-server.js:16"
+      ],
+      "reads": [
+        "extra/deploy-demo-server.js:16"
+      ]
+    },
+    {
+      "key": "UPTIME_KUMA_DEMO_PORT",
+      "declared_in": [
+        "extra/deploy-demo-server.js:17"
+      ],
+      "reads": [
+        "extra/deploy-demo-server.js:17"
+      ]
+    },
+    {
+      "key": "UPTIME_KUMA_DEMO_USERNAME",
+      "declared_in": [
+        "extra/deploy-demo-server.js:18"
+      ],
+      "reads": [
+        "extra/deploy-demo-server.js:18"
+      ]
+    },
+    {
+      "key": "UPTIME_KUMA_DEMO_PRIVATE_KEY_PATH",
+      "declared_in": [
+        "extra/deploy-demo-server.js:19"
+      ],
+      "reads": [
+        "extra/deploy-demo-server.js:19"
+      ]
+    },
+    {
+      "key": "UPTIME_KUMA_DEMO_CWD",
+      "declared_in": [
+        "extra/deploy-demo-server.js:22"
+      ],
+      "reads": [
+        "extra/deploy-demo-server.js:22"
+      ]
+    },
+    {
+      "key": "UPTIME_KUMA_SSL_KEY",
+      "declared_in": [
+        "extra/healthcheck.go:34"
+      ],
+      "reads": [
+        "extra/healthcheck.go:34",
+        "server/config.js:16"
+      ]
+    },
+    {
+      "key": "SSL_KEY",
+      "declared_in": [
+        "extra/healthcheck.go:36"
+      ],
+      "reads": [
+        "extra/healthcheck.go:36",
+        "server/config.js:16"
+      ]
+    },
+    {
+      "key": "UPTIME_KUMA_SSL_CERT",
+      "declared_in": [
+        "extra/healthcheck.go:39"
+      ],
+      "reads": [
+        "extra/healthcheck.go:39",
+        "server/config.js:17"
+      ]
+    },
+    {
+      "key": "SSL_CERT",
+      "declared_in": [
+        "extra/healthcheck.go:41"
+      ],
+      "reads": [
+        "extra/healthcheck.go:41",
+        "server/config.js:17"
+      ]
+    },
+    {
+      "key": "HOST",
+      "declared_in": [
+        "extra/healthcheck.go:46"
+      ],
+      "reads": [
+        "extra/healthcheck.go:46",
+        "server/config.js:9"
+      ]
+    },
+    {
+      "key": "PORT",
+      "declared_in": [
+        "extra/healthcheck.go:58"
+      ],
+      "reads": [
+        "extra/healthcheck.go:58",
+        "server/config.js:12"
+      ]
+    },
+    {
+      "key": "DRY_RUN",
+      "declared_in": [
+        "extra/release/build-and-upload-assets.mjs:29"
+      ],
+      "reads": [
+        "extra/release/build-and-upload-assets.mjs:29",
+        "extra/release/build-images.mjs:29",
+        "extra/release/create-draft-release.mjs:24",
+        "extra/release/lib.mjs:12",
+        "extra/release/merge-pr.mjs:20",
+        "extra/release/prepare-release.mjs:31",
+        "extra/release/release.mjs:30",
+        "extra/release/update-wiki.mjs:35"
+      ]
+    },
+    {
+      "key": "RELEASE_PREVIOUS_VERSION",
+      "declared_in": [
+        "extra/release/create-draft-release.mjs:23"
+      ],
+      "reads": [
+        "extra/release/create-draft-release.mjs:23",
+        "extra/release/create-release.mjs:5",
+        "extra/release/prepare-release.mjs:30"
+      ]
+    },
+    {
+      "key": "RELEASE_BASE_BRANCH",
+      "declared_in": [
+        "extra/release/generate-changelog.mjs:324"
+      ],
+      "reads": [
+        "extra/release/generate-changelog.mjs:324",
+        "extra/release/lib.mjs:655"
+      ]
+    },
+    {
+      "key": "RELEASE_DRY_RUN",
+      "declared_in": [
+        "extra/release/lib.mjs:12"
+      ],
+      "reads": [
+        "extra/release/lib.mjs:12"
+      ]
+    },
+    {
+      "key": "RELEASE_VERSION",
+      "declared_in": [
+        "extra/release/lib.mjs:19"
+      ],
+      "reads": [
+        "extra/release/lib.mjs:19",
+        "extra/release/update-version.mjs:11",
+        "extra/release/upload-artifacts.mjs:3"
+      ]
+    },
+    {
+      "key": "RELEASE_BETA_VERSION",
+      "declared_in": [
+        "extra/release/lib.mjs:19"
+      ],
+      "reads": [
+        "extra/release/lib.mjs:19",
+        "extra/release/lib.mjs:27",
+        "extra/release/upload-artifacts-beta.mjs:3"
+      ]
+    },
+    {
+      "key": "RELEASE_IS_BETA",
+      "declared_in": [
+        "extra/release/lib.mjs:27"
+      ],
+      "reads": [
+        "extra/release/lib.mjs:27",
+        "extra/release/release.mjs:26"
+      ]
+    },
+    {
+      "key": "MERGE_SHA",
+      "declared_in": [
+        "extra/release/lib.mjs:61"
+      ],
+      "reads": [
+        "extra/release/lib.mjs:61",
+        "extra/release/lib.mjs:62"
+      ]
+    },
+    {
+      "key": "RELEASE_REPO_NAMES",
+      "declared_in": [
+        "extra/release/lib.mjs:93"
+      ],
+      "reads": [
+        "extra/release/lib.mjs:93",
+        "extra/release/lib.mjs:95"
+      ]
+    },
+    {
+      "key": "PR_NUMBER",
+      "declared_in": [
+        "extra/release/merge-pr.mjs:34"
+      ],
+      "reads": [
+        "extra/release/merge-pr.mjs:34",
+        "extra/release/merge-pr.mjs:35"
+      ]
+    },
+    {
+      "key": "WIKI_REMOTE",
+      "declared_in": [
+        "extra/release/update-wiki.mjs:92"
+      ],
+      "reads": [
+        "extra/release/update-wiki.mjs:92",
+        "extra/release/update-wiki.mjs:93"
+      ]
+    },
+    {
+      "key": "WIKI_TOKEN",
+      "declared_in": [
+        "extra/release/update-wiki.mjs:96"
+      ],
+      "reads": [
+        "extra/release/update-wiki.mjs:96"
+      ]
+    },
+    {
+      "key": "RELEASE_GITHUB_TOKEN",
+      "declared_in": [
+        "extra/release/upload-artifacts-beta.mjs:4"
+      ],
+      "reads": [
+        "extra/release/upload-artifacts-beta.mjs:4",
+        "extra/release/upload-artifacts.mjs:4"
+      ]
+    },
+    {
+      "key": "HEADLESS_E2E_TESTS",
+      "declared_in": [
+        "playwright.config.js:13"
+      ],
+      "reads": [
+        "playwright.config.js:13"
+      ]
+    },
+    {
+      "key": "TEST_CHECK_VERSION",
+      "declared_in": [
+        "server/check-version.js:27"
+      ],
+      "reads": [
+        "server/check-version.js:27"
+      ]
+    },
+    {
+      "key": "UPTIME_KUMA_SSL_KEY_PASSPHRASE",
+      "declared_in": [
+        "server/config.js:20"
+      ],
+      "reads": [
+        "server/config.js:20"
+      ]
+    },
+    {
+      "key": "SSL_KEY_PASSPHRASE",
+      "declared_in": [
+        "server/config.js:21"
+      ],
+      "reads": [
+        "server/config.js:21"
+      ]
+    },
+    {
+      "key": "UPTIME_KUMA_DB_POOL_MAX_CONNECTIONS",
+      "declared_in": [
+        "server/database.js:275"
+      ],
+      "reads": [
+        "server/database.js:275",
+        "server/database.js:277"
+      ]
+    },
+    {
+      "key": "UPTIME_KUMA_SQLITE_SINGLE_CONNECTION",
+      "declared_in": [
+        "server/database.js:326"
+      ],
+      "reads": [
+        "server/database.js:326"
+      ]
+    },
+    {
+      "key": "SQL_LOG",
+      "declared_in": [
+        "server/database.js:421"
+      ],
+      "reads": [
+        "server/database.js:421"
+      ]
+    },
+    {
+      "key": "SET_MIGRATE_AGGREGATE_TABLE_TO_TRUE",
+      "declared_in": [
+        "server/database.js:926"
+      ],
+      "reads": [
+        "server/database.js:926"
+      ]
+    },
+    {
+      "key": "UPTIME_KUMA_LOG_RESPONSE_BODY_MONITOR_ID",
+      "declared_in": [
+        "server/model/monitor.js:738"
+      ],
+      "reads": [
+        "server/model/monitor.js:738"
+      ]
+    },
+    {
+      "key": "UPTIME_KUMA_ALLOW_ALL_CHROME_EXEC",
+      "declared_in": [
+        "server/monitor-types/real-browser-monitor-type.js:64"
+      ],
+      "reads": [
+        "server/monitor-types/real-browser-monitor-type.js:64"
+      ]
+    },
+    {
+      "key": "NOTIFICATION_PROXY",
+      "declared_in": [
+        "server/notification-providers/notification-provider.js:176"
+      ],
+      "reads": [
+        "server/notification-providers/notification-provider.js:176"
+      ]
+    },
+    {
+      "key": "UPTIME_KUMA_DISABLE_FRAME_SAMEORIGIN",
+      "declared_in": [
+        "server/server.js:161"
+      ],
+      "reads": [
+        "server/server.js:161"
+      ]
+    },
+    {
+      "key": "E2E_TEST",
+      "declared_in": [
+        "server/server.js:311"
+      ],
+      "reads": [
+        "server/server.js:311"
+      ]
+    },
+    {
+      "key": "UPTIME_KUMA_DB_SOCKET",
+      "declared_in": [
+        "server/setup-database.js:107"
+      ],
+      "reads": [
+        "server/setup-database.js:107",
+        "server/setup-database.js:166",
+        "server/setup-database.js:210",
+        "server/setup-database.js:211"
+      ]
+    },
+    {
+      "key": "TEST_BACKEND",
+      "declared_in": [
+        "server/uptime-calculator.js:125"
+      ],
+      "reads": [
+        "server/uptime-calculator.js:125",
+        "server/uptime-calculator.js:304",
+        "server/util.ts:782"
+      ]
+    },
+    {
+      "key": "TZ",
+      "declared_in": [
+        "server/uptime-kuma-server.ts:239"
+      ],
+      "reads": [
+        "server/uptime-kuma-server.ts:239",
+        "server/uptime-kuma-server.ts:240",
+        "server/uptime-kuma-server.ts:241",
+        "server/uptime-kuma-server.ts:448",
+        "server/uptime-kuma-server.ts:449",
+        "server/uptime-kuma-server.ts:450",
+        "server/uptime-kuma-server.ts:453",
+        "server/uptime-kuma-server.ts:516"
+      ]
+    },
+    {
+      "key": "TIMELOGGER",
+      "declared_in": [
+        "server/util.ts:403"
+      ],
+      "reads": [
+        "server/util.ts:403",
+        "src/util.ts:414"
+      ]
+    },
+    {
+      "key": "UPTIME_KUMA_HIDE_LOG",
+      "declared_in": [
+        "src/util.ts:221"
+      ],
+      "reads": [
+        "src/util.ts:221",
+        "src/util.ts:222",
+        "test/backend-test/test-domain.js:1"
+      ]
+    },
+    {
+      "key": "UPTIME_KUMA_LOG_FORMAT",
+      "declared_in": [
+        "src/util.ts:263"
+      ],
+      "reads": [
+        "src/util.ts:263"
+      ]
+    },
+    {
+      "key": "UPTIME_KUMA_DB_SSL",
+      "declared_in": [
+        "server/setup-database.js:108"
+      ],
+      "reads": [
+        "server/setup-database.js:108"
+      ]
+    },
+    {
+      "key": "UPTIME_KUMA_DB_CA",
+      "declared_in": [
+        "server/setup-database.js:109"
+      ],
+      "reads": [
+        "server/setup-database.js:109"
+      ]
+    },
+    {
+      "key": "UPTIME_KUMA_DB_USERNAME_FILE",
+      "declared_in": [
+        "server/setup-database.js:21"
+      ],
+      "reads": [
+        "server/setup-database.js:21",
+        "server/setup-database.js:105"
+      ]
+    },
+    {
+      "key": "UPTIME_KUMA_DB_PASSWORD_FILE",
+      "declared_in": [
+        "server/setup-database.js:21"
+      ],
+      "reads": [
+        "server/setup-database.js:21",
+        "server/setup-database.js:106"
+      ]
+    },
+    {
+      "key": "UPTIME_KUMA_DB_SSL_FILE",
+      "declared_in": [
+        "server/setup-database.js:21"
+      ],
+      "reads": [
+        "server/setup-database.js:21",
+        "server/setup-database.js:108"
+      ]
+    },
+    {
+      "key": "UPTIME_KUMA_DB_CA_FILE",
+      "declared_in": [
+        "server/setup-database.js:21"
+      ],
+      "reads": [
+        "server/setup-database.js:21",
+        "server/setup-database.js:109"
+      ]
+    },
+    {
+      "key": "notification_proxy",
+      "declared_in": [
+        "server/notification-providers/notification-provider.js:176"
+      ],
+      "reads": [
+        "server/notification-providers/notification-provider.js:176"
+      ]
+    },
+    {
+      "key": "LOCALAPPDATA",
+      "declared_in": [
+        "server/monitor-types/real-browser-monitor-type.js:22"
+      ],
+      "reads": [
+        "server/monitor-types/real-browser-monitor-type.js:22"
+      ]
+    },
+    {
+      "key": "PROGRAMFILES",
+      "declared_in": [
+        "server/monitor-types/real-browser-monitor-type.js:23"
+      ],
+      "reads": [
+        "server/monitor-types/real-browser-monitor-type.js:23",
+        "server/monitor-types/real-browser-monitor-type.js:28"
+      ]
+    },
+    {
+      "key": "ProgramFiles(x86)",
+      "declared_in": [
+        "server/monitor-types/real-browser-monitor-type.js:24"
+      ],
+      "reads": [
+        "server/monitor-types/real-browser-monitor-type.js:24",
+        "server/monitor-types/real-browser-monitor-type.js:29",
+        "server/monitor-types/real-browser-monitor-type.js:32"
+      ]
+    },
+    {
+      "key": "SystemRoot",
+      "declared_in": [
+        "server/modules/ping/lib/builder/factory.js:114"
+      ],
+      "reads": [
+        "server/modules/ping/lib/builder/factory.js:114"
+      ]
+    },
+    {
+      "key": "npm_package_version",
+      "declared_in": [
+        "vite.config.mjs:16"
+      ],
+      "reads": [
+        "vite.config.mjs:16",
+        "server/notification-providers/HaloPSA.js:47"
+      ]
+    },
+    {
+      "key": "CI",
+      "declared_in": [
+        "playwright.config.js:13"
+      ],
+      "reads": [
+        "playwright.config.js:13",
+        "playwright.config.js:25",
+        "playwright.config.js:28",
+        "test/backend-test/monitors/test-grpc.js:81"
+      ]
+    },
+    {
+      "key": "GITHUB_RUN_ID",
+      "declared_in": [
+        "extra/release/prepare-release.mjs:34"
+      ],
+      "reads": [
+        "extra/release/prepare-release.mjs:34"
+      ]
+    },
+    {
+      "key": "SKIP_TESTCONTAINER",
+      "kind": "environment variable",
+      "declared_in": [
+        "package.json:34"
+      ],
+      "reads": [
+        "test/backend-test/monitors/test-postgres.js:12",
+        "test/backend-test/monitors/test-mysql.js:27"
+      ]
+    },
+    {
+      "key": "TEST_EMBEDDED_MARIADB",
+      "kind": "environment variable",
+      "declared_in": [
+        "test/backend-test/test-reset-password-embedded.js:17"
+      ],
+      "reads": [
+        "test/backend-test/test-reset-password-embedded.js:17"
+      ]
+    },
+    {
+      "key": "PLAYWRIGHT_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/auto-test.yml:160"
+      ],
+      "reads": [
+        ".github/workflows/auto-test.yml:200",
+        ".github/workflows/auto-test.yml:205"
+      ]
+    },
+    {
+      "key": "JUST_FOR_TEST",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/auto-test.yml:128"
+      ],
+      "reads": [
+        ".github/workflows/auto-test.yml:128"
+      ]
+    },
+    {
+      "key": "DOCKERHUB_USERNAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/auto-test.yml:112",
+        ".github/workflows/build-docker-base.yml:29",
+        ".github/workflows/build-docker-pr-test.yml:33",
+        ".github/workflows/build-docker-push.yml:33",
+        ".github/workflows/release-3.yml:251",
+        ".github/workflows/release-nightly.yml:34",
+        ".github/workflows/release.yml:246"
+      ],
+      "reads": [
+        ".github/workflows/auto-test.yml:112",
+        ".github/workflows/build-docker-base.yml:29",
+        ".github/workflows/build-docker-pr-test.yml:33",
+        ".github/workflows/build-docker-push.yml:33",
+        ".github/workflows/release-3.yml:251",
+        ".github/workflows/release-nightly.yml:34",
+        ".github/workflows/release.yml:246"
+      ]
+    },
+    {
+      "key": "DOCKERHUB_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/auto-test.yml:113",
+        ".github/workflows/build-docker-base.yml:30",
+        ".github/workflows/build-docker-pr-test.yml:34",
+        ".github/workflows/build-docker-push.yml:34",
+        ".github/workflows/release-3.yml:252",
+        ".github/workflows/release-nightly.yml:35",
+        ".github/workflows/release.yml:247"
+      ],
+      "reads": [
+        ".github/workflows/auto-test.yml:113",
+        ".github/workflows/build-docker-base.yml:30",
+        ".github/workflows/build-docker-pr-test.yml:34",
+        ".github/workflows/build-docker-push.yml:34",
+        ".github/workflows/release-3.yml:252",
+        ".github/workflows/release-nightly.yml:35",
+        ".github/workflows/release.yml:247"
+      ]
+    },
+    {
+      "key": "GHCR_USERNAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-docker-base.yml:36",
+        ".github/workflows/release-3.yml:258",
+        ".github/workflows/release-nightly.yml:41",
+        ".github/workflows/release.yml:253"
+      ],
+      "reads": [
+        ".github/workflows/build-docker-base.yml:36",
+        ".github/workflows/release-3.yml:258",
+        ".github/workflows/release-nightly.yml:41",
+        ".github/workflows/release.yml:253"
+      ]
+    },
+    {
+      "key": "GHCR_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-docker-base.yml:37",
+        ".github/workflows/release-3.yml:259",
+        ".github/workflows/release-nightly.yml:42",
+        ".github/workflows/release.yml:254"
+      ],
+      "reads": [
+        ".github/workflows/build-docker-base.yml:37",
+        ".github/workflows/release-3.yml:259",
+        ".github/workflows/release-nightly.yml:42",
+        ".github/workflows/release.yml:254"
+      ]
+    },
+    {
+      "key": "RELEASE_PAT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release-3.yml:60",
+        ".github/workflows/release-3.yml:113",
+        ".github/workflows/release-3.yml:163",
+        ".github/workflows/release-3.yml:196",
+        ".github/workflows/release-3.yml:296",
+        ".github/workflows/release.yml:56",
+        ".github/workflows/release.yml:108",
+        ".github/workflows/release.yml:158",
+        ".github/workflows/release.yml:191",
+        ".github/workflows/release.yml:289"
+      ],
+      "reads": [
+        ".github/workflows/release-3.yml:60",
+        ".github/workflows/release-3.yml:113",
+        ".github/workflows/release-3.yml:163",
+        ".github/workflows/release-3.yml:196",
+        ".github/workflows/release-3.yml:296",
+        ".github/workflows/release.yml:56",
+        ".github/workflows/release.yml:108",
+        ".github/workflows/release.yml:158",
+        ".github/workflows/release.yml:191",
+        ".github/workflows/release.yml:289"
+      ]
+    },
+    {
+      "key": "ATLASCLOUD_API_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ai-review.yml:132",
+        ".github/workflows/duplicate-issues.yml:34",
+        ".github/workflows/release-3.yml:149",
+        ".github/workflows/release-3.yml:164",
+        ".github/workflows/release.yml:145",
+        ".github/workflows/release.yml:159"
+      ],
+      "reads": [
+        ".github/workflows/ai-review.yml:132",
+        ".github/workflows/duplicate-issues.yml:34",
+        ".github/workflows/release-3.yml:149",
+        ".github/workflows/release-3.yml:164",
+        ".github/workflows/release.yml:145",
+        ".github/workflows/release.yml:159"
+      ]
+    },
+    {
+      "key": "GITHUB_ACTIONS",
+      "kind": "environment variable",
+      "declared_in": [
+        "test/backend-test/test-uptime-calculator.js:496"
+      ],
+      "reads": [
+        "test/backend-test/test-uptime-calculator.js:496"
+      ]
+    },
+    {
+      "key": "BASE_IMAGE",
+      "kind": "environment variable",
+      "declared_in": [
+        "extra/release/lib.mjs:439"
+      ],
+      "reads": [
+        "docker/dockerfile:36"
+      ]
+    },
+    {
+      "key": "APPRISE_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        "docker/debian-base.dockerfile:39"
+      ],
+      "reads": [
+        "docker/debian-base.dockerfile:39"
+      ]
+    },
+    {
+      "key": "TARGETPLATFORM",
+      "kind": "environment variable",
+      "declared_in": [
+        "docker/builder-go.dockerfile:14"
+      ],
+      "reads": [
+        "docker/builder-go.dockerfile:14",
+        "extra/uptime-kuma-push/Dockerfile:8"
+      ]
+    },
+    {
+      "key": "VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        "extra/release/lib.mjs:527"
+      ],
+      "reads": [
+        "docker/dockerfile:125"
+      ]
+    },
+    {
+      "key": "GITHUB_REPOSITORY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ai-review.yml:51"
+      ],
+      "reads": [
+        ".github/workflows/ai-review.yml:51",
+        ".github/workflows/ai-review.yml:100",
+        ".github/workflows/ai-review.yml:112",
+        ".github/workflows/ai-review.yml:126",
+        ".github/workflows/ai-review.yml:160",
+        ".github/workflows/ai-review.yml:165",
+        ".github/workflows/ai-review.yml:169",
+        ".github/workflows/ai-review.yml:181",
+        ".github/workflows/ai-review.yml:187",
+        ".github/workflows/ai-review.yml:194",
+        ".github/workflows/duplicate-issues.yml:54",
+        ".github/workflows/duplicate-issues.yml:56",
+        ".github/workflows/duplicate-issues.yml:116"
+      ]
+    },
+    {
+      "key": "GITHUB_OUTPUT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ai-review.yml:86"
+      ],
+      "reads": [
+        ".github/workflows/ai-review.yml:86",
+        ".github/workflows/ai-review.yml:87",
+        ".github/workflows/ai-review.yml:105",
+        ".github/workflows/ai-review.yml:119",
+        ".github/workflows/ai-review.yml:126",
+        ".github/workflows/auto-test.yml:78",
+        ".github/workflows/auto-test.yml:194",
+        ".github/workflows/npm-update.yml:54",
+        ".github/workflows/npm-update.yml:56",
+        ".github/workflows/npm-update.yml:84",
+        ".github/workflows/npm-update.yml:86",
+        ".github/workflows/release-3.yml:82",
+        ".github/workflows/release-3.yml:120",
+        ".github/workflows/release.yml:78",
+        ".github/workflows/release.yml:115"
+      ]
+    },
+    {
+      "key": "RUNNER_TEMP",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ai-review.yml:150"
+      ],
+      "reads": [
+        ".github/workflows/ai-review.yml:150",
+        ".github/workflows/ai-review.yml:151"
+      ]
+    },
+    {
+      "key": "GITHUB_PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/auto-test.yml:60"
+      ],
+      "reads": [
+        ".github/workflows/auto-test.yml:60"
       ]
     }
   ],
   "gaps": [
     {
-      "what": "68 Socket.io event listeners across server/server.js and server/socket-handlers/ are summarized by 18 representative socket_event entries rather than listing every CRUD/query event individually",
-      "class": "large_surface_not_enumerated"
+      "what": "src/mixins/socket.js:652 emits uploadBackup, and no server handler listens to it",
+      "class": "dead_code",
+      "why": "The backup import was removed from the server. The client method uploadBackup has no caller either."
     },
     {
-      "what": "105 backend tests under test/backend-test/, 6 frontend unit tests under test/frontend-test/, and 22 Playwright E2E specs under test/e2e/specs/ are grouped by runner in entry_points.test rather than individually enumerated",
-      "class": "large_surface_not_enumerated"
+      "what": "src/mixins/socket.js:312 and :325 listen to avgPing and uptime, and server/client.js:126 can send importantHeartbeatList, but the other side of each event is missing",
+      "class": "dead_code",
+      "why": "No server file emits avgPing or uptime (the averages travel in the stats event), sendImportantHeartbeatList has no caller, and no browser file listens to its event. The client method getMonitorBeats of src/mixins/socket.js:691 has no caller either."
     },
     {
-      "what": "114 notification providers under server/notification-providers/ are represented in externals and external_calls by the primary registry-matched services (SMTP, Discord, Slack, Telegram, Pagerduty, Pushover, Opsgenie, SendGrid, Resend, generic Webhook, Web Push)",
-      "class": "large_surface_not_enumerated"
+      "what": "104 files matched by the backend test runner, 6 frontend unit tests and 22 Playwright E2E files are grouped by runner in entry_points.test rather than listed one by one",
+      "class": "large_surface_not_enumerated",
+      "why": "The runner finds the files with the patterns of extra/run-backend-tests.mjs:4 and playwright.config.js."
+    },
+    {
+      "what": "38 of the 113 notification adapters send to a host that only the saved notification configuration gives",
+      "class": "address_from_environment",
+      "why": "Each adapter has its own call in external_calls, but the target is the single external \"Webhook and notification endpoints\". The other 75 adapters have an external of their own."
     },
     {
       "what": "Better Auth dynamically registers sub-routes under /api/auth/* (sign-in/username, sign-out, get-session, change-password, two-factor/*, api-key/*) at runtime via toNodeHandler(auth())",
       "class": "framework_routing"
+    },
+    {
+      "what": "Hosts reached only while an image or a CI job is built are not listed as externals",
+      "class": "large_surface_not_enumerated",
+      "why": "They serve installers, package lists and certificates: astral.sh, pkg.cloudflare.com and letsencrypt.org at docker/debian-base.dockerfile:38, :46 and :60, deb.nodesource.com at docker/builder-go.dockerfile:12, cli.github.com at docker/dockerfile:77, opencode.ai at .github/workflows/release-3.yml:145. The running application never calls them."
     }
   ]
 }

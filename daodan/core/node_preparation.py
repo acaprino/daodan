@@ -33,6 +33,12 @@ def child_environment() -> dict:
     return {CHILD_ENV: str(folder)} if folder else {}
 
 
+def engine_running() -> bool:
+    """Whether this analysis has started its engine, here or in the process that started this one."""
+    folder = _session()
+    return folder is not None and (folder / "engine").is_file()
+
+
 def windows_engine(discover):
     """Kiri's daemon belongs to the analysis. Only the parent releases its daemon and installation lock."""
     from daodan.core import container
@@ -57,7 +63,7 @@ def windows_engine(discover):
             from daodan.core import kiri_linux
             return kiri_linux.handoff_engine(name)
         # Reconstruct Daodan's fixed daemon command. No executable or arguments come from the handoff.
-        return container.Engine(name, (*container.distro_argv(), "/usr/bin/docker", "-H", container.SOCKET))
+        return container.Engine(name, (*container.distro_argv(), container.DOCKER, "-H", container.SOCKET))
     return discover()
 
 
@@ -104,32 +110,37 @@ def analysis():
                     engine.stop()
 
 
-def options(restored: dict, toolchains=(), hosts=(), *, steps=()) -> tuple[list[str], dict]:
+def options(restored: dict, toolchains=(), hosts=(), *, steps=(), env=None, services=(),
+            keep_root: bool = False, install_runtime: bool = False) -> tuple[list[str], dict]:
     """The standalone restore, its packages' lifecycle scripts as `run_in_container`'s `generate` (behind the
     run's proxy, `preparation.rebuild`), or the instructions to build both once in the current analysis."""
     alone = {"generate": "\n".join(restored["generate"])} if restored.get("generate") else {}
+    setup = restored.get("runtime", {}).get("lines", ()) if install_runtime else ()
+    standalone = [*setup, *restored["lines"]]
     # Bun's fallback executable is installed by the restore. The seed clone carries only work and caches.
     if not restored["lines"] or _session() is None or restored.get("restores", {}).get("bun"):
-        return restored["lines"], alone
+        return standalone, alone
     from daodan.core import container
     beside = container.BESIDE.get()
-    if any(step.get("packages") for step in (steps or (beside[2] if beside else ()))):
-        return restored["lines"], alone  # shared volumes do not carry the CI image's headers
-    if beside and (beside[1] or (beside[0] and beside[2])):
+    effective_services = services or (beside[0] if beside else ())
+    effective_env = env or (beside[1] if beside else {})
+    effective_steps = steps or (beside[2] if beside else ())
+    if keep_root or any(step.get("packages") for step in effective_steps):
+        return standalone, alone  # shared volumes do not carry the CI image's headers or root state
+    if effective_env or (effective_services and effective_steps):
         # A lifecycle hook may require the CI's environment or a service already running beside the CI steps.
-        return restored["lines"], alone
-    chains = preparation.toolchains([t for t in toolchains if t.get("tool") == "node" and t.get("version")])
-    runtime = restored.get("runtime") or {}
+        return standalone, alone
+    chains = restored.get("runtime") or preparation.toolchains(
+        [t for t in toolchains if t.get("tool") == "node"], required=("node",))
     node = preparation.setup(["node"])  # as root, before the restore (`container.tool_phase`)
-    script = "\n".join([f"mkdir -p {preparation.T}/bin \"$HOME\"", *chains["lines"], *runtime.get("lines", ()),
+    script = "\n".join([f"mkdir -p {preparation.T}/bin \"$HOME\"", *chains["lines"],
                         "cd /work || exit 70",
                         *restored["lines"]])
     return [], {"node_restore": {"tools": {"lines": node["lines"], "caps": node["caps"]}, "script": script,
                                  "generate": "\n".join(["cd /work || exit 70", *restored.get("generate", ())]),
                                  "inputs": [f"{preparation.IN}/{name}" for _, _, name in
-                                                              (preparation.NODE, *chains["files"], *runtime.get("files", ()))],
-                                 "hosts": sorted({*preparation.NODE_REGISTRIES, *restored["hosts"], *chains["hosts"],
-                                                  *runtime.get("hosts", ()), *hosts})}}
+                                                              (preparation.NODE, *chains["files"])],
+                                 "hosts": sorted({*preparation.NODE_REGISTRIES, *restored["hosts"], *chains["hosts"], *hosts})}}
 
 
 def _volumes(token):
@@ -203,7 +214,7 @@ def _seed(engine, image, request, limits, timeout, out_dir, shared, lock, owner,
     lease = lock.parent / f"{token}.lease"
     network, proxy = f"daodan-net-{token}", f"daodan-proxy-{token}"
     lease.touch()
-    run[1].update(pid=owner, names=names)
+    run[1].update(pid=owner, names=list(names))  # a list of its own: what the run creates later is not kept with these
     container.record_volumes(entry, **run[1])
     logged = []  # the proxy whose refusals are still to read
 
@@ -231,13 +242,13 @@ def _seed(engine, image, request, limits, timeout, out_dir, shared, lock, owner,
             asking.append(asked)
         paused = asking[0].waiting if asking else None
         script = request["script"]  # dotenv_copy masked the checkout before the seed was split
-        env = {**preparation.ENV, **container.proxy_environment(f"http://proxy:{container.PROXY_PORT}")}
+        env = dict(preparation.ENV)
         mounts = [f"{names[0]}:{container.WORKDIR}", f"{names[1]}:{container.STATE}"]
         (out_dir / "node-restore.log").unlink(missing_ok=True)  # the tools, then the restore, write it
         # the copy given to `NOBODY`, Node installed as root without /work, the restore as `NOBODY` (`T3.A.6b`)
         for step in (lambda: container.own(engine, image, shared, mounts, limits, timeout, out_dir, False),
                      lambda: container.tool_phase(engine, image, request["tools"], network, env, mounts[1], limits,
-                                                  timeout, out_dir, log="node-restore")):
+                                                  timeout, out_dir, log="node-restore", paused=paused)):
             made = step()
             container.append_record(out_dir / container.RECORD_NAME, {**made, "preparation": lock.name})
             if made.get("outcome") != "exited" or made.get("exit_code") != 0:
@@ -255,15 +266,21 @@ def _seed(engine, image, request, limits, timeout, out_dir, shared, lock, owner,
                                   timeout=timeout, copy=None, outputs=[], out_dir=out_dir, volumes=mounts,
                                   flags=container.RESTORE, log="node-restore", paused=paused)
             container.append_record(out_dir / container.RECORD_NAME, {**row, "preparation": lock.name})
+        denied_late: list[dict] = []
         if asking:
-            asking.pop().end()
-        asked, denied = egress.collect(project, refusals())  # before the proxy goes
+            active_ask = asking.pop()
+            active_ask.end()
+            denied_late, _ = active_ask.settle()
+        found_refusals = refusals()
+        if denied_late:
+            found_refusals = [*found_refusals, *(r for r in denied_late if r not in found_refusals)]
+        asked, denied = egress.collect(project, found_refusals)  # before the proxy goes
         if row.get("outcome") != "exited" or row.get("exit_code") != 0:  # the run says the gaps of its proxy
             raise container.Gap(row.get("cause") or "Node dependency preparation failed", "see node-restore.log",
                                  [*denied, *closed, *egress.approval_gap(asked)])
         log = Path(began).read_text(encoding="utf-8", errors="replace")  # the restore's, then the scripts'
         gaps = [*preparation.log_gaps(log), *denied, *closed]
-        if not gaps:  # a partial install remains usable by this consumer alone
+        if not gaps and not asked:  # a partial install or one with unapproved hosts stays local to this consumer
             ready.write_text(token, encoding="ascii")
         finished = True
     finally:

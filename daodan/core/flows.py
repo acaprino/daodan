@@ -16,8 +16,10 @@ Where, one of:
 - `callee`: `file::name`, a project function the call resolves to, or a value of that
   name declared there and called by its name (a store hook a library creates).
 - `written`: the callee as written, dotted, for calls that go through a library
-  object (`router.post`, `db.*.find_one|find`); `*` is any part, `|` separates
-  alternatives. `in` restricts it to directories or single files.
+  object (`router.post`, `db.*.find_one|find`); `*` is a whole part, `|` separates
+  alternatives of one part, never two dotted callees: `a.save|b.save` is two rules. The part
+  of a receiver that is no name is `(expr)`: `items().find()` is `(expr).find`. `in`
+  restricts it to directories or single files.
 - `attribute`: a markup attribute bound to a handler (`on*`), within `in`.
 
 What (`link`):
@@ -72,6 +74,9 @@ first call (`dedotto`, with the engine's resolver); a call in a test file is no 
 `in_tests`. Code outside
 any named function, a callback passed as an argument included, belongs to its module,
 the node `file::<module>`; a route it declares or an entry point needs a named function.
+A call whose destination the static analysis leaves open (`edge_view.undecided`) links what is proved, the
+declaration of its contract, and goes in `undecided` with its candidates: no candidate is a link, and a run that saw
+one of them adds that link and takes none away.
 A component written as an element (`<Paywall />`) is called by the function that writes it.
 
     python flows.py links MANIFEST --rules RULES
@@ -218,6 +223,8 @@ def validate_rules(rules: list, *, recorded=False) -> list[dict]:
 
 def _under(file: str, prefixes) -> bool:
     # not `paths.inside`, where '' is the root: here an empty prefix (a rule's `in`, `--boundary`) holds no file
+    if isinstance(prefixes, str):  # one place written as a text: read letter by letter, a dot in it would be the root
+        prefixes = [prefixes]
     return not prefixes or any(p == "." or file == p or file.startswith(p.rstrip("/") + "/") for p in prefixes)
 
 
@@ -283,11 +290,14 @@ class Facts:
                              for row in db.execute("SELECT id,file,name,kind,l0,c0,l1,payload FROM sem_declarations")}
         self.functions = defaultdict(list)
         self.by_name = defaultdict(list)
+        self.bindings_by_file = defaultdict(list)
         for declaration in self.declarations.values():
             if declaration["kind"] in ("function", "method"):
                 self.functions[declaration["file"]].append(declaration)
             if declaration.get("scope") == "module":
                 self.by_name[declaration["name"]].append(declaration)
+                if declaration["kind"] == "binding":
+                    self.bindings_by_file[declaration["file"]].append(declaration)
         self.resolver = semantic_store._Resolver(db)
         self._trees: dict[str, Tree | str] = {}  # a file's tree, else why it has none
         self._grammars: dict[str, str | None] = {}
@@ -302,9 +312,10 @@ class Facts:
         for edge in view.get("occurrences") or ():
             if edge.get("c0") is not None:
                 self.occurrences[(edge["file"], edge["l0"], edge["c0"])].append(edge["symbol"])
+        from daodan.core import link_strategies
         self.called = defaultdict(list)
         self.calls_at = defaultdict(list)  # the calls the snapshot records, by where their callee starts
-        self.native_dispatch_callers = {r["caller"] for r in view["references"] if "tauri_command" in r}
+        self.native_dispatch_callers = link_strategies.native_dispatch_callers(view)
         for ref in view["references"]:
             span = ref.get("span") or [None, None]
             self.calls_at[(ref["file"], span[0], span[1])].append(ref)
@@ -329,6 +340,10 @@ class Facts:
         self._nodes: dict[str, str | None] = {}
         self.route_named: dict[str, str] = {}  # a function written in place as a route handler: its route
         self._held: dict[str, Counter] = {}  # per file: how many functions hold each node as their own (`own_node`)
+        self.env_constants: dict[str, str] = {}
+        self._map_loaded: set[str] = set()
+        self._map_poisoned: set[tuple[str, tuple[str, ...]]] = set()
+        self._map_values: dict[tuple[tuple[str, tuple[str, ...]], str], list[tuple[Tree, object]]] = defaultdict(list)
 
     def targets(self, name: str, file: str, line: int, column: int, kinds: tuple) -> list[str]:
         """Declarations an identifier names: its resolved read, else the one module-level
@@ -528,23 +543,215 @@ class Facts:
             return []
         return [self.declarations[target] for target in self.targets(name, file, line, column, ("binding",))]
 
-    def literal(self, node, tree: Tree) -> str | None:
-        """The text of a string literal, or of a constant bound to one; None when computed: a concatenation, a
-        parameter, a name the snapshot does not resolve. A template keeps its `${...}` parts for the caller to
-        accept or refuse."""
+    def _fold_template(self, node, tree: Tree, raw: str, seen: frozenset) -> str:
         from daodan.core import entries
+        from tree_sitter import QueryCursor
+
+        if node.type == "template_string":
+            subs = [ch for ch in node.named_children if ch.type == "template_substitution"]
+            if not subs:
+                return raw
+            out: list[str] = []
+            pos = node.start_byte + 1
+            end = node.end_byte - 1
+            for sub in subs:
+                out.append(tree.source[pos:sub.start_byte].decode("utf-8", errors="replace"))
+                inner = next((ch for ch in sub.named_children if not ch.is_extra), None)
+                val = self._literal(inner, tree, seen) if inner is not None else None
+                out.append(val if val is not None else "${}")
+                pos = sub.end_byte
+            out.append(tree.source[pos:end].decode("utf-8", errors="replace"))
+            return "".join(out)
+
+        query = entries._query(tree.grammar, "strings") if tree.grammar in entries.QUERIES["strings"] else None
+        if query is None:
+            return raw
+        pieces: dict[int, tuple[bool, object]] = {}
+        for _, captures in QueryCursor(query).matches(node):
+            for kind in ("fragment", "hole"):
+                pieces.update({found.start_byte: (kind == "hole", found) for found in captures.get(kind, []) if found.parent == node})
+        if not any(is_hole for is_hole, _ in pieces.values()):
+            return raw
+        parts: list[str] = []
+        for _, (is_hole, found) in sorted(pieces.items()):
+            if not is_hole:
+                parts.append(entries._text(tree.source, found))
+                continue
+            exprs = [ch for ch in found.named_children if not ch.is_extra]
+            val = self._literal(exprs[0], tree, seen) if len(exprs) == 1 else None
+            parts.append(val if val is not None else "${}")
+        return "".join(parts)
+
+    def _map_holder(self, node, tree: Tree) -> tuple[str, tuple[str, ...]] | None:
+        from daodan.core import entries
+
+        cur = _unwrapped(node)
+        attrs: list[str] = []
+        while cur is not None and cur.type in MEMBERS:
+            prop = cur.child_by_field_name("property") or cur.child_by_field_name("attribute")
+            if prop is None:
+                return None
+            attrs.append(entries._text(tree.source, prop))
+            cur = _unwrapped(cur.child_by_field_name("object"))
+        if cur is None or cur.type not in ("identifier", "this"):
+            return None
+        attrs.reverse()
+        root_name = entries._text(tree.source, cur)
+        line, col = entries._at(cur)
+        if root_name in entries.RECEIVERS and attrs:
+            cls = entries._holder(self.classes, tree.file, line)
+            return (cls["id"], tuple(attrs)) if cls is not None else None
+        reads = self.reads.get((tree.file, line, col), ())
+        if any(edge_view.uncertainty(ref) for ref in reads):
+            return None
+        for ref in reads:
+            if vid := (ref.get("binding_id") or ref.get("value_id")):
+                return vid, tuple(attrs)
+        scope_id = reads[0].get("scope") if reads and reads[0].get("scope") else None
+        if not scope_id:
+            enc = self.enclosing(tree.file, line, column=col)
+            scope_id = f"scope-{enc['id'].split('::', 1)[1]}" if enc is not None and "::" in enc["id"] else "module"
+        bound = self.bound(tree.file, scope_id, root_name)
+        if bound and bound[0] == "declaration":
+            return bound[1], tuple(attrs)
+        targets = self.targets(root_name, tree.file, line, col, ("binding",))
+        return (targets[0], tuple(attrs)) if len(targets) == 1 else None
+
+    def _index_map_file(self, decl_file: str) -> None:
+        if decl_file in self._map_loaded:
+            return
+        self._map_loaded.add(decl_file)
+        from daodan.core import entries
+
+        related = [decl_file, *(rel for rel, targets in self.imports.items() if decl_file in targets)]
+        for rel in related:
+            if semantic_store._is_test_path(rel):
+                continue
+            home = self.tree(rel)
+            if isinstance(home, str):
+                continue
+            for item in self.bindings_by_file.get(rel, ()):
+                init = _unwrapped(home.placed.get((item["line"], item["column"])))
+                if init is not None and init.type in OBJECTS:
+                    members = _members(init, home)
+                    holder = (item["id"], ())
+                    if members is None or members[1]:
+                        self._map_poisoned.add(holder)
+                    else:
+                        for k_name, v_node in members[0].items():
+                            if v_node is not None:
+                                self._map_values[(holder, k_name)].append((home, v_node))
+            for _target, _at, rhs in entries._assignments({}, rel, home.source, home.root):
+                parent = rhs.parent
+                lhs = parent.child_by_field_name("left") if parent is not None else None
+                lhs = _unwrapped(lhs)
+                if lhs is None or lhs.type not in SUBSCRIPTS:
+                    continue
+                base = lhs.child_by_field_name("object") or lhs.child_by_field_name("value")
+                holder = self._map_holder(base, home)
+                if holder is None:
+                    continue
+                idx_node = _unwrapped(lhs.child_by_field_name("index") or lhs.child_by_field_name("subscript"))
+                key_lit = entries._string(idx_node, home.source, home.grammar, exact=True) if idx_node is not None else None
+                if key_lit is None or "${" in key_lit:
+                    self._map_poisoned.add(holder)
+                else:
+                    self._map_values[(holder, key_lit)].append((home, rhs))
+
+    def _env_call_literal(self, node, tree: Tree, seen: frozenset) -> str | None:
+        from daodan.core import entries, protocol_stores
+
+        callee = node.child_by_field_name("function") or (
+            node if node.type == "method_invocation" else (node.named_children[0] if node.named_children else None)
+        )
+        if callee is None:
+            return None
+        refs = self.calls_at.get((tree.file, *entries._at(callee)), ())
+        if not refs or any(edge_view.uncertainty(ref) for ref in refs):
+            return None
+        specs = [protocol_stores.env_reader(ref) for ref in refs]
+        if not all(specs):
+            return None
+        spec = specs[0]
+        args = _positional(node, tree)
+        if args is None:
+            return None
+        call = {"file": tree.file, "line": entries._at(node)[0], "parts": [], "tree": tree, "node": node,
+                "args": args, "scope": None, "callees": refs[0].get("external_symbols") or [],
+                "parameters": spec.get("parameters")}
+        key_node = _argument(call, spec["key"], self)
+        if key_node is None or key_node is ABSENT:
+            return None
+        env_key = self._literal(key_node, tree, seen)
+        if env_key is None or "${" in env_key:
+            return None
+        if env_key in self.env_constants:
+            return self.env_constants[env_key]
+        if "default" in spec:
+            def_node = _argument(call, spec["default"], self)
+            if def_node is not None and def_node is not ABSENT:
+                return self._literal(def_node, tree, seen)
+        return None
+
+    def literal(self, node, tree: Tree) -> str | None:
+        """The text of a string literal, or of a constant bound to one; None when computed: a concatenation with a
+        non-constant, a parameter, a name the snapshot does not resolve. A template folds constant holes and keeps
+        non-constant `${...}` parts for the caller to accept or refuse."""
+        return self._literal(node, tree, frozenset())
+
+    def _literal(self, node, tree: Tree, seen: frozenset) -> str | None:
+        from daodan.core import entries
+
         node = _unwrapped(node)
-        if node is None:
+        if node is None or len(seen) > 16:
             return None
         found = entries._string(node, tree.source, tree.grammar, exact=True)
-        if found is not None or not (node.type in NAMES or node.type in MEMBERS and _dotted(node)):
-            return found
-        for declaration in self.constants(entries._text(tree.source, node), tree.file, *entries._at(node)):
-            home = self.tree(declaration["file"])
-            value = _unwrapped(home.placed.get((declaration["line"], declaration["column"]))) if isinstance(home, Tree) else None
-            found = entries._string(value, home.source, home.grammar, exact=True) if value is not None else None
-            if found is not None:
-                return found
+        if found is not None:
+            return self._fold_template(node, tree, found, seen) if "${" in found else found
+        if node.type in ("binary_expression", "binary_operator") and any(not ch.is_named and ch.type == "+" for ch in node.children):
+            left, right = node.child_by_field_name("left"), node.child_by_field_name("right")
+            if left is not None and right is not None:
+                lhs, rhs = self._literal(left, tree, seen), self._literal(right, tree, seen)
+                if lhs is not None and rhs is not None:
+                    return lhs + rhs
+            return None
+        if node.type in NAMES or (node.type in MEMBERS and _dotted(node)):
+            for declaration in self.constants(entries._text(tree.source, node), tree.file, *entries._at(node)):
+                visit = (declaration["file"], declaration["line"], declaration["column"])
+                if visit in seen:
+                    continue
+                home = self.tree(declaration["file"])
+                value = _unwrapped(home.placed.get((declaration["line"], declaration["column"]))) if isinstance(home, Tree) else None
+                if value is not None and (resolved := self._literal(value, home, seen | {visit})) is not None:
+                    return resolved
+            return None
+        if node.type in SUBSCRIPTS:
+            base = node.child_by_field_name("object") or node.child_by_field_name("value")
+            idx_node = node.child_by_field_name("index") or node.child_by_field_name("subscript")
+            key_str = self._literal(idx_node, tree, seen) if idx_node is not None else None
+            if key_str is None or "${" in key_str:
+                return None
+            holder = self._map_holder(base, tree)
+            if holder is None or "::" not in holder[0]:
+                return None
+            self._index_map_file(holder[0].split("::", 1)[0])
+            if holder in self._map_poisoned:
+                return None
+            writes = self._map_values.get((holder, key_str))
+            if not writes:
+                return None
+            evaluated: set[str] = set()
+            for home, rhs in writes:
+                site_visit = (home.file, *entries._at(rhs))
+                if site_visit in seen:
+                    return None
+                val = self._literal(rhs, home, seen | {site_visit})
+                if val is None:
+                    return None
+                evaluated.add(val)
+            return next(iter(evaluated)) if len(evaluated) == 1 else None
+        if entries._arg_list_node(node) is not None:
+            return self._env_call_literal(node, tree, seen)
         return None
 
     def handler(self, node, source: bytes, file: str) -> str | None:
@@ -655,7 +862,7 @@ def _positional(node, tree: Tree) -> list | None:
     (`f(a, key=b)`: its place is not the one a rule counts, `_argument` reads it by the engine's binding, `_named`);
     None when the node is no call."""
     from daodan.core import entries
-    listed = node.child_by_field_name("arguments")
+    listed = entries._arg_list_node(node)
     if listed is None or not listed.children or listed.children[0].type != "(":
         return None
     return [None if keyword else value for keyword, value in entries._arguments(node, tree.source)]
@@ -663,11 +870,26 @@ def _positional(node, tree: Tree) -> list | None:
 
 def _named(node) -> list[tuple]:
     """The arguments of a call node passed by name, `(keyword node, value node)`, as `entries._arguments` reads them."""
+    from daodan.core import entries
     out = []
-    for child in node.child_by_field_name("arguments").named_children:
+    listed = entries._arg_list_node(node)
+    for child in listed.named_children if listed is not None else ():
+        if child.is_extra:
+            continue
         name, value = child.child_by_field_name("name"), child.child_by_field_name("value")
-        if not child.is_extra and name is not None and value is not None:
+        if name is not None and value is not None:
             out.append((name, value))
+        elif child.type == "argument":
+            colon = next((sub for sub in child.named_children if sub.type == "name_colon"), None)
+            expr = next((sub for sub in reversed(child.named_children) if sub is not colon and not sub.is_extra), None)
+            if colon is not None and expr is not None:
+                kw = colon.child_by_field_name("name") or (colon.named_children[0] if colon.named_children else None)
+                if kw is not None:
+                    out.append((kw, expr))
+        elif child.type == "value_argument":
+            named = [sub for sub in child.named_children if not sub.is_extra]
+            if len(named) >= 2 and any(tok.type == "=" for tok in child.children):
+                out.append((named[0], named[-1]))
     return out
 
 
@@ -1137,12 +1359,16 @@ def link_facts(manifest: Path, rules: list[dict], *, module_graph=None) -> dict:
             (written if "written" in rule else attributes).append(rule)
     wanted = {rule["callee"].rsplit("::", 1)[1].split(".")[-1] for rule in rules if "callee" in rule}
     recorded = {id(rule) for rule in rules}  # the rules of the file: not the ones `http_wrappers` proves, nor the client table's
+    met: set[int] = set()  # the rules a call or a markup attribute matched; the others are `unmet_rules`
     accesses, entries, actions, routes_offered, route_calls, gaps, calls = [], [], [], [], [], [], []
     held: dict[tuple[str, str, str], str] = {}
     called: dict[tuple[str, str, str], tuple] = {}  # (caller, ecosystem, package) -> site, resolver, file of 1st call
     with open_snapshot(manifest) as store, semantic_store.semantic_reader(store) as db:
         view = edge_view.load_edge_view(store)
         facts = Facts(store, db, view)
+        from daodan.core import profile_flows
+        declared_profiles = profile_flows.load_profiles(manifest)
+        facts.env_constants = profile_flows.config_constants(declared_profiles)
         candidates = entry_reader._cached_rows(manifest, (facts, db, view))
         from daodan.core import entry_points
         from daodan.core.entry_points.flow_entries import evidence
@@ -1167,7 +1393,10 @@ def link_facts(manifest: Path, rules: list[dict], *, module_graph=None) -> dict:
         # An event has its own callable scope, including when it has no outgoing call.
         facts._nodes.update((symbol, symbol) for symbol in callbacks)
         members = {id(rule): facts.property_functions(rule["actions_in"]) for rule in rules if rule.get("actions_in")}
-        plain, sent, heard = [], [], []
+        plain, ipc_events = [], []
+        undecided: dict[tuple, dict] = {}  # the calls whose destination the static analysis leaves open, once per site
+        from daodan.core import link_strategies
+        link_router = link_strategies.default_link_router()
         for ref in view["references"]:
             target = facts.named(ref.get("target_id")) if ref["resolution"] == "resolved" else None
             named = facts.node(ref.get("caller"))
@@ -1179,28 +1408,17 @@ def link_facts(manifest: Path, rules: list[dict], *, module_graph=None) -> dict:
             if package and package.get("manager") in ECOSYSTEMS:
                 called.setdefault((caller, ECOSYSTEMS[package["manager"]], package["package"]),
                                   (site, ref.get("resolver"), ref["file"]))
-            if "tauri_event" in ref:  # a call Tauri owns (`semantic.TAURI_PAGE_EVENTS`, `TAURI_RUST_EVENTS`): the name is the key
-                happened = ref["tauri_event"]
-                if happened["name"] is None:
-                    gaps.append({"site": site, "symbol": caller, "reason": "Tauri event: the name is not a string literal"})
-                else:
-                    callback = happened.get("handler") or {}
-                    named_callback = facts.targets(callback["name"], ref["file"], callback["line"], callback["column"],
-                                                   ("function", "method")) if callback.get("name") else []
-                    # a listener ends at the function its callback is; a closure is no declaration: it ends where it is held
-                    (heard if happened["kind"] == "listen" else sent).append({
-                        "name": happened["name"], "file": ref["file"], "site": site,
-                        "node": (facts.node(named_callback[0]) if len(named_callback) == 1 else None) or caller})
-            # Delegate cross-boundary IPC calls (e.g. Tauri invoke -> Rust command) to the registered link router.
+            # Delegate cross-boundary IPC commands and events to the registered link router.
             native = None
-            from daodan.core import link_strategies
-            for ipc_match, ipc_gap in link_strategies.default_link_router().match_ref(ref, facts, caller, site):
-                if ipc_match is not None:
+            for ipc_match, ipc_gap in link_router.match_ref(ref, facts, caller, site):
+                if ipc_match is not None and ipc_match.kind == "ipc_command":
                     native = ipc_match.attributes["native"]
                     calls.append({"from": ipc_match.source, "to": ipc_match.target, "site": ipc_match.site,
                                   "target_site": ipc_match.attributes["target_site"],
                                   "origin": ipc_match.confidence, "resolver": ipc_match.resolver,
                                   "command": ipc_match.attributes["command"]})
+                elif ipc_match is not None and ipc_match.kind == "ipc_event":
+                    ipc_events.append(ipc_match)
                 elif ipc_gap is not None:
                     gaps.append(ipc_gap)
             for end in edge_view.call_ends(ref):
@@ -1214,11 +1432,18 @@ def link_facts(manifest: Path, rules: list[dict], *, module_graph=None) -> dict:
                         if end["confidence"] == edge_view.OBSERVED:
                             evidence["origin"] = "osservato"
                     calls.append({"from": caller, "to": callee, "site": site, **evidence})
+            if found := edge_view.undecided(ref):
+                ends = sorted({node for end in found["target_ids"] if (node := facts.node(end))})
+                reason = f"call to {parts[-1] if parts else '?'}: undecided destination, {found['reason']}"
+                undecided.setdefault((caller, site, reason, *ends), {
+                    "site": site, "symbol": caller, "origin": "diretto", "confidence": "uncertain",
+                    "resolver": found["resolver"], **({"candidates": ends} if ends else {}), "reason": reason})
             if target is None and len(parts) == 1 and parts[0] in wanted:
                 # A callable value: the call names the binding the rule names.
                 holders = facts.targets(parts[0], ref["file"], -1, -1, ("binding",))
                 target = facts.named(holders[0]) if holders else None
             matched = by_callee.get(target or "", []) + [rule for rule in written if _written(rule, parts, ref["file"])]
+            met.update(map(id, matched))
             if (spec := http_wrappers.asked(ref)) and (ref["file"], *span[:2]) not in proved \
                     and not any(rule["link"] == "rotta" for rule in matched):
                 matched.append({"link": "rotta", "route": {"service": asking, "method": spec["method"],
@@ -1312,13 +1537,11 @@ def link_facts(manifest: Path, rules: list[dict], *, module_graph=None) -> dict:
             if component:
                 calls.append({"from": facts.node(holder) or f"{file}::{MODULE}", "to": component,
                               "site": f"{file}:{line}"})
-        # An emit and a listen of the same name on the two sides of the bridge, Rust and the page, are linked, each pair: the name is
-        # the key and an event has no declaration, so the link has both positions. Several listeners are normal, none a gap.
-        for out in sent:
-            for into in heard:
-                if out["name"] == into["name"] and out["file"].endswith(".rs") != into["file"].endswith(".rs"):
-                    calls.append({"from": out["node"], "to": into["node"], "site": out["site"], "target_site": into["site"],
-                                  "origin": "dedotto", "resolver": "tauri-event", "event": out["name"]})
+        for paired in link_strategies.IpcEventAdapter.pair_endpoints(ipc_events):
+            calls.append({"from": paired.source, "to": paired.target, "site": paired.site,
+                          "target_site": paired.attributes["target_site"],
+                          "origin": paired.confidence, "resolver": paired.resolver,
+                          "event": paired.attributes["event"]})
         # A store function held in a variable is called where that variable is called.
         for file, name, caller, site, scope in plain:
             owner = callbacks.get(caller, caller)
@@ -1331,7 +1554,8 @@ def link_facts(manifest: Path, rules: list[dict], *, module_graph=None) -> dict:
                 if captured is None or captured != outer:
                     continue
             calls.append({"from": caller, "to": target, "site": site, "origin": "dedotto", "rule": True})
-        _classify_entries(candidates, attributes, decisions, held, actions, entries, gaps)
+        _classify_entries(candidates, attributes, decisions, held, actions, entries, gaps, met)
+        entries = _read_once(entries)
         starts = {entry["symbol"] for entry in entries if entry.get("reader") != "observed"}
         entries[:] = [entry for entry in entries if entry.get("reader") != "observed" or entry["symbol"] not in starts]
         actions[:] = [action for action in actions if action.get("reader") != "observed" or action["handler"] not in starts]
@@ -1348,9 +1572,20 @@ def link_facts(manifest: Path, rules: list[dict], *, module_graph=None) -> dict:
         observed_offered = _observed_route_targets(entries, routes_offered)
         external = _external_nodes(manifest, module_graph)
         ties = _package_services(manifest)
-        from daodan.core import profile_flows
-        declared_profiles = profile_flows.load_profiles(manifest)
-        modules_of = _file_modules_from(manifest, module_graph) if declared_profiles else {}
+        from daodan.core import memory_stores, protocol_stores
+        ruled_callees = {rule["callee"] for rule in rules if "callee" in rule and "shape" not in rule
+                         and rule.get("link") in ("scrive", "legge", "offre", "ingresso")}
+        accesses.extend(memory_stores.collect(facts, view, ruled_callees, ties, ECOSYSTEMS))
+        all_modules_of = _file_modules_from(manifest, module_graph)
+        modules_of = all_modules_of if declared_profiles else {}
+        form_routes, proto_accesses, store_declarations, proto_gaps = protocol_stores.collect(
+            facts, store, view, asking, ruled_callees, all_modules_of,
+            manifest=manifest, apps=apps, entries_list=entries,
+            observed_offered=observed_offered, source_gaps=source_gaps,
+        )
+        route_calls.extend(form_routes)
+        accesses.extend(proto_accesses)
+        gaps.extend(proto_gaps)
         caller_literals: dict[str, frozenset[str]] = {}
         if declared_profiles and route_calls:
             for call in route_calls:
@@ -1366,11 +1601,40 @@ def link_facts(manifest: Path, rules: list[dict], *, module_graph=None) -> dict:
 
     edges = [{"type": "chiama", "origin": "diretto", **call}
              for call in calls]
+    static_store_edges: dict[tuple[str, str, str, str], list[dict]] = defaultdict(list)
+    observed_store_seen: set[tuple[str, str, str, str, str]] = set()
     for access in accesses:
+        if access.get("origin") == "osservato":
+            continue
         store_node = f"store:{access['store']}/{access['key']}"
         ends = (access["symbol"], store_node) if access["link"] == "scrive" else (store_node, access["symbol"])
-        edges.append({"from": ends[0], "to": ends[1], "type": access["link"], "origin": "dedotto",
-                      **{k: access[k] for k in ("site", "confidence", "resolver", "conflict", "rule") if k in access}})
+        edge = {"from": ends[0], "to": ends[1], "type": access["link"], "origin": "dedotto",
+                **{k: access[k] for k in ("site", "confidence", "resolver", "conflict", "rule") if k in access}}
+        edges.append(edge)
+        if not edge_view.uncertainty(edge):
+            static_store_edges[(access["symbol"], access["link"], access["store"], access["key"])].append(edge)
+    for access in accesses:
+        if access.get("origin") != "osservato":
+            continue
+        match_key = (access["symbol"], access["link"], access["store"], access["key"])
+        existing = static_store_edges.get(match_key)
+        if existing:
+            for edge in existing:
+                prior = edge.get("confidence") or "confirmed"
+                edge["grades"] = list(dict.fromkeys([*(edge.get("grades") or [prior]), edge_view.OBSERVED]))
+                edge["confidence"] = edge_view.OBSERVED
+            continue
+        obs_key = (*match_key, access.get("site") or "")
+        if obs_key in observed_store_seen:
+            continue
+        observed_store_seen.add(obs_key)
+        store_node = f"store:{access['store']}/{access['key']}"
+        ends = (access["symbol"], store_node) if access["link"] == "scrive" else (store_node, access["symbol"])
+        edges.append({
+            "from": ends[0], "to": ends[1], "type": access["link"], "origin": "osservato",
+            "confidence": edge_view.OBSERVED, "grades": [edge_view.OBSERVED],
+            **{k: access[k] for k in ("site", "resolver") if k in access},
+        })
     route_edges: list[dict] = []
     # Count answered requests before expanding profiles and collapsing equivalent presentation edges.
     linked_calls = 0
@@ -1392,8 +1656,8 @@ def link_facts(manifest: Path, rules: list[dict], *, module_graph=None) -> dict:
             if found:
                 gap.update(candidates=sorted(o["symbol"] for o in found), offered=sorted(o["site"] for o in found))
             else:
-                gap.update(kind="unmatched_route",
-                           remedy="Compare the request method and path with the routes exposed by the service.")
+                gap["kind"] = "unmatched_route"
+                gap["remedy"] = "Compare the request method and path with the routes exposed by the service."
             gaps.append(gap)
             continue
         linked_calls += 1
@@ -1444,9 +1708,14 @@ def link_facts(manifest: Path, rules: list[dict], *, module_graph=None) -> dict:
                                   tuple(edge.get("route") or ()), edge.get("profile")), edge)
         if edge.get("rule"):  # the same link given twice keeps the rule one of the two came from
             kept["rule"] = True
+    store_types = {"sql": "database"} if any(name.startswith("sql/") for name in stores) else {}
+    if any(name.startswith("files/") for name in stores):
+        store_types["files"] = "filesystem"
+    store_types.update({rule["store"]: rule["node_type"] for rule in rules if rule.get("node_type")})
     return {"schema": LINKS_SCHEMA, "manifest": str(manifest),
             **({"passive": reports} if reports else {}),
             **({"environments": view["environments"]} if view.get("environments") else {}),
+            **({"store_declarations": store_declarations} if store_declarations else {}),
             "symbol_coverage": _symbol_coverage(symbols_by_file, entries, unique.values()),
             "stores": {name: {"writes": sorted(v["writes"]), "reads": sorted(v["reads"])} for name, v in sorted(stores.items())},
             "entries": sorted({(e["symbol"], e["kind"], e["site"], e.get("column"), e.get("shape"),
@@ -1457,14 +1726,16 @@ def link_facts(manifest: Path, rules: list[dict], *, module_graph=None) -> dict:
                                              e.get("path") or "")),
             "source_gaps": source_gaps,
             "edges": sorted(unique.values(), key=lambda e: (e["from"], e["to"], e["type"], e["site"], e.get("profile") or "")),
-            "store_types": {rule["store"]: rule["node_type"] for rule in rules if rule.get("node_type")},
+            "unmet_rules": [rule for rule in rules if "shape" not in rule and id(rule) not in met],
+            "store_types": store_types,
             "routes": {"offered": len({o["key"] for o in routes_offered}),
                        "called": len(route_calls),
                        "linked": linked_calls,
                        "observed": sum(1 for e in unique.values() if e.get("route") and e.get("observed"))},
             "external": [{"id": m["id"], "name": m["name"], "status": m["status"],
                           **({"in_tests": in_tests[m["id"]]} if m["id"] in in_tests else {})} for m in external],
-            "gaps": sorted(gaps, key=lambda g: (g["site"], g["reason"]))}
+            "gaps": sorted(gaps, key=lambda g: (g["site"], g["reason"])),
+            "undecided": sorted(undecided.values(), key=lambda g: (g["site"], g["reason"]))}
 
 
 def reached_symbols(entries, edges, *, kinds=("chiama", "attiva")) -> set[str]:
@@ -1496,16 +1767,25 @@ def _links_reader_digest() -> str:
     digest = hashlib.sha256()
     for path in (Path(__file__), SCRIPT_DIR / "binder.py", SCRIPT_DIR / "edge_view.py", SCRIPT_DIR / "edge_store.py", SCRIPT_DIR / "entries.py",
                  SCRIPT_DIR / "entry_points" / "__init__.py", SCRIPT_DIR / "entry_points" / "flow_entries.py",
+                 SCRIPT_DIR / "entry_points" / "frameworks.py",
                  SCRIPT_DIR / "entry_points" / "desktop.py", SCRIPT_DIR / "script_discovery" / "launchers.py",
                  SCRIPT_DIR / "stack_recognition.py", SCRIPT_DIR.parent / "data" / "service-registry.json",
                  SCRIPT_DIR / "entry_points" / "noir.py", SCRIPT_DIR / "link_types.py", SCRIPT_DIR / "link_strategies.py",
                  *(Path(source.__file__) for source in (*FRAMEWORK_SOURCES, *TEMPLATE_SOURCES)),
-                 SCRIPT_DIR / "entry_points" / "angular_templates.mjs", SCRIPT_DIR / "technologies.py",
+                 SCRIPT_DIR / "entry_points" / "angular_templates.mjs",
+                 SCRIPT_DIR / "entry_points" / "astro_templates.mjs",
+                 SCRIPT_DIR / "entry_points" / "nuxt_pages.mjs",
+                 SCRIPT_DIR / "technologies.py",
                  SCRIPT_DIR / "premap" / "python_build.py", SCRIPT_DIR / "languages" / "rust.py",
                  SCRIPT_DIR / "engine_pass.py", SCRIPT_DIR.parent / "data" / "entry-queries.json",
-                 SCRIPT_DIR / "http_wrappers.py", SCRIPT_DIR / "profile_flows.py", SCRIPT_DIR / "passive.py",
-                 SCRIPT_DIR / "observed_entries.py",
-                 SCRIPT_DIR.parent / "data" / "http-clients.json"):
+                 SCRIPT_DIR / "http_wrappers.py", SCRIPT_DIR / "memory_stores.py",
+                 SCRIPT_DIR / "protocol_stores.py",
+                 SCRIPT_DIR / "languages" / "markup.py", SCRIPT_DIR / "languages" / "sql.py",
+                 SCRIPT_DIR / "profile_flows.py", SCRIPT_DIR / "passive.py",
+                 SCRIPT_DIR / "observed_entries.py", SCRIPT_DIR / "node_model.py",
+                 SCRIPT_DIR / "edge_grading.py", SCRIPT_DIR / "service_registry.py",
+                 SCRIPT_DIR.parent / "data" / "http-clients.json",
+                 SCRIPT_DIR.parent / "data" / "protocol-stores.json"):
         digest.update(path.name.encode() + b"\0" + path.read_bytes().replace(b"\r\n", b"\n"))
     return digest.hexdigest()
 
@@ -1523,10 +1803,12 @@ def _links_stamp(manifest: Path, *, premap=True) -> list:
     if premap:  # the pre-map's record, the entry points', and the stack step's: its services are the links' external nodes
         from daodan.core import entry_points
         from daodan.core import observed_entries
+        from daodan.core import protocol_stores
         from daodan.core import technologies
         from daodan.core.premap import path
         files += (path(manifest), entry_points.path(manifest), technologies.path(manifest),
-                  manifest.with_name(observed_entries.FILE))
+                  manifest.with_name(observed_entries.FILE),
+                  manifest.with_name(protocol_stores.OBSERVED_STORES_FILE))
     stamp = []
     for path in files:
         try:
@@ -1746,6 +2028,7 @@ def _observed_route_calls(apps: list[dict], store, facts, entries: list[dict], a
                 tree = observed_entries.call_tree(joined, (control["handler_id"],) if control.get("handler_id") else ())
                 ctrl_meta = {"name": control.get("name") or "", "role": control.get("role") or "",
                              "page": screen_path,
+                             **{key: control[key] for key in ("run_id", "press_id", "effect") if key in control},
                              **({"opened_by": control["opened_by"]} if control.get("opened_by") else {})}
                 for item in sent:
                     method = item.get("method")
@@ -1763,6 +2046,7 @@ def _observed_route_calls(apps: list[dict], store, facts, entries: list[dict], a
                             "method": str(method or "").upper(),
                             "url": clean_url(str(item.get("url") or target_url)),
                             "path": str(item.get("path") or observed_entries._path(str(item.get("url") or target_url))),
+                            **{key: item[key] for key in ("status", "failed") if key in item},
                         },
                         **({"server_calls": tree} if tree else {}),
                     })
@@ -1807,23 +2091,59 @@ def _join_observed_routes(observed_asked: list[dict], observed_offered: list[dic
             "request": call["request"],
             **({"server_calls": call["server_calls"]} if call.get("server_calls") else {}),
         }
+        def _merge_observed(edge: dict, payload: dict) -> None:
+            current = edge.get("observed")
+            if current is None:
+                edge["observed"] = payload
+                return
+            sig = lambda p: (
+                (p.get("control") or {}).get("name"),
+                (p.get("control") or {}).get("page"),
+                (p.get("control") or {}).get("press_id"),
+                (p.get("request") or {}).get("path"),
+                (p.get("request") or {}).get("status"),
+            )
+            seen_sigs = {sig(current), *(sig(extra) for extra in current.get("additional") or ())}
+            if sig(payload) not in seen_sigs:
+                extras = list(current.get("additional") or ())
+                if len(extras) < 20:
+                    extras.append({k: payload[k] for k in ("control", "request") if k in payload})
+                    current["additional"] = extras
+            if payload.get("server_calls"):
+                merged = list(current.get("server_calls") or ())
+                seen_calls = {(c.get("caller"), c.get("callee"), c.get("reference_id")) for c in merged}
+                for item in payload["server_calls"]:
+                    key_call = (item.get("caller"), item.get("callee"), item.get("reference_id"))
+                    if key_call not in seen_calls:
+                        seen_calls.add(key_call)
+                        merged.append(item)
+                current["server_calls"] = merged
+
         match_key = (src_symbol, target["symbol"], route_key[1], route_key[2])
         if existing := by_static.get(match_key):
-            for edge in existing:
+            profiles_present = {edge.get("profile") for edge in existing if edge.get("profile")}
+            # Never smear an un-profiled runtime observation across multiple distinct declared profiles.
+            targets_to_upgrade = [e for e in existing if not e.get("profile")] if len(profiles_present) > 1 else existing
+            for edge in targets_to_upgrade:
+                prior = edge.get("confidence") or ("declared" if edge.get("origin") == "dichiarato" else "confirmed")
+                edge["grades"] = list(dict.fromkeys([*(edge.get("grades") or [prior]), edge_view.OBSERVED]))
                 edge["confidence"] = edge_view.OBSERVED
-                edge["grades"] = ["confirmed", edge_view.OBSERVED]
-                edge.setdefault("observed", obs_payload)
-            continue
-        added.setdefault(match_key, {
-            "from": src_symbol, "to": target["symbol"], "type": "chiama", "origin": "osservato",
-            "confidence": edge_view.OBSERVED, "grades": [edge_view.OBSERVED],
-            "site": src_site, "route": route_key, "offered": target["site"], "observed": obs_payload,
-            **({"spec": True} if target.get("spec") else {}), **_by_rule(call, target),
-        })
+                _merge_observed(edge, obs_payload)
+            if targets_to_upgrade:
+                continue
+        if match_key in added:
+            _merge_observed(added[match_key], obs_payload)
+        else:
+            added[match_key] = {
+                "from": src_symbol, "to": target["symbol"], "type": "chiama", "origin": "osservato",
+                "confidence": edge_view.OBSERVED, "grades": [edge_view.OBSERVED],
+                "site": src_site, "route": route_key, "offered": target["site"], "observed": obs_payload,
+                **({"spec": True} if target.get("spec") else {}), **_by_rule(call, target),
+            }
     return list(added.values())
 
 
-def _classify_entries(candidates, attributes, decisions, held, actions, found, gaps):
+def _classify_entries(candidates, attributes, decisions, held, actions, found, gaps, met):
     """Apply classifications to snapshot evidence, including the original attribute glob rules."""
     from daodan.core import entries
     registered = entries.registry_rules(candidates)
@@ -1844,8 +2164,9 @@ def _classify_entries(candidates, attributes, decisions, held, actions, found, g
                 continue
             item = {**item, "handler_source": "regola"}
         shape = item["shape"]
-        legacy = item["reader"] == entries.ATTRIBUTE and any(
-            _under(file, rule.get("in")) and fnmatch.fnmatchcase(shape, rule["attribute"]) for rule in attributes)
+        legacy = [rule for rule in attributes if item["reader"] == entries.ATTRIBUTE
+                  and _under(file, rule.get("in")) and fnmatch.fnmatchcase(shape, rule["attribute"])]
+        met.update(map(id, legacy))
         rule = by_shape.get((item["reader"], shape))
         if (rule is None and not legacy) or (rule and rule["entry"] == entries.NO_ENTRY):
             continue
@@ -1864,6 +2185,19 @@ def _classify_entries(candidates, attributes, decisions, held, actions, found, g
         if owner:
             actions.append({"symbol": owner, "site": site, "handler": handler, **evidence, "label": item.get("label") or shape,
                             **({"rule": True} if source in RULE_SOURCES or item.get("unbound") else {})})
+
+
+def _read_once(entries: list[dict]) -> list[dict]:
+    """One start, one entry across the readers (`entry_points.one_entry` joins the declared rows alone). Two rows say less than
+    another and only open the same flow again: a route with no path, on a function a tool declares a route with its path for, and
+    the row a rule gives (it has no reader) where a reader has the same function at the same place.
+    shortcut: a rule or a syntax reader has no path to compare, so a second route of that function the tool missed adds no entry;
+    when their rows carry the path, compare it."""
+    routed = {entry["symbol"] for entry in entries if entry["kind"] == "rotta" and "schema" in entry}
+    read = {(entry["symbol"], entry["site"]) for entry in entries if entry.get("reader") not in (None, "observed")}
+    return [entry for entry in entries
+            if not (entry["kind"] == "rotta" and "schema" not in entry and entry["symbol"] in routed)
+            and not ("reader" not in entry and (entry["symbol"], entry["site"]) in read)]
 
 
 def _external_nodes(manifest: Path, graph=None) -> list[dict]:
@@ -1926,8 +2260,21 @@ def _service_uses(called: dict, ties: dict, external: list[dict], added: set[str
 
 # ---------------------------------------------------------------- flows
 
+def trace_index(links: dict, profile: str | None = None) -> tuple[dict[str, list[dict]], dict[str, list[dict]]]:
+    """Precompute `(outgoing, incoming)` adjacency lists for `trace` so multi-entry loops avoid O(|entries|*|E|) rebuilds."""
+    outgoing: dict[str, list[dict]] = defaultdict(list)
+    incoming: dict[str, list[dict]] = defaultdict(list)
+    for edge in links["edges"]:
+        if profile is not None and edge.get("profile") not in (None, profile):
+            continue
+        outgoing[edge["from"]].append(edge)
+        incoming[edge["to"]].append(edge)
+    return outgoing, incoming
+
+
 def trace(links: dict, start: str, direction: str, boundary: list[str] | None = None,
-          max_edges: int = MAX_EDGES, profile: str | None = None) -> dict:
+          max_edges: int = MAX_EDGES, profile: str | None = None,
+          *, index: tuple[dict, dict] | None = None) -> dict:
     """Follow links from a node, each once, until nothing is left, a boundary or the budget stops it.
 
     `from` follows what the node causes: calls, activations, writes and the readers of
@@ -1936,12 +2283,7 @@ def trace(links: dict, start: str, direction: str, boundary: list[str] | None = 
     `from` flow contains the node. With `profile`, only edges active in that profile
     (`profile` None or equal to `profile`) are followed.
     """
-    outgoing, incoming = defaultdict(list), defaultdict(list)
-    for edge in links["edges"]:
-        if profile is not None and edge.get("profile") not in (None, profile):
-            continue
-        outgoing[edge["from"]].append(edge)
-        incoming[edge["to"]].append(edge)
+    outgoing, incoming = index if index is not None else trace_index(links, profile=profile)
     if direction == "through":
         hits, incomplete = [], []
         proven = {entry["symbol"] for entry in links["entries"] if not edge_view.uncertainty(entry)}
@@ -1980,10 +2322,16 @@ def _inside(boundary, node):
     return "::" not in node or _under(node.split("::", 1)[0], boundary)
 
 
+def open_links(links):
+    """What a path meets and cannot cross: the gaps of the links, then the calls the static analysis leaves open. The
+    calls have a list of their own because a project has one for each call of a contract, too many for its gaps."""
+    return [*links["gaps"], *links.get("undecided", ())]
+
+
 def _reached_gaps(links, seen):
     """The gaps of the reached symbols, and those with no symbol whose site is in a reached file."""
     files = {node.split("::", 1)[0] for node in seen if "::" in node}
-    return files, [gap for gap in links["gaps"] if gap.get("symbol") in seen or (
+    return files, [gap for gap in open_links(links) if gap.get("symbol") in seen or (
         not gap.get("symbol") and gap.get("site", "").rsplit(":", 1)[0] in files)]
 
 
@@ -2043,11 +2391,11 @@ def investigate(links: dict, start: str, direction: str = "from", boundary: list
 
     The links are those `trace` follows in `direction`, plus the ones it stops at: a link with a
     conflict (`edge_view.uncertainty`), even when a run saw one destination, and each candidate of a
-    gap with `candidates` (a route several handlers meet). Crossing either costs 1, any other link 0;
-    a gap with no candidate still ends its branch. Each link gets the least total cost of a path
-    from `start` that reaches it (Dijkstra with costs 0 and 1, `graph_algorithms.least_cost`, the
-    totals of a 0-1 BFS) and `max_edges` keeps the cheapest: alternatives that lead to the same
-    node stay. Every returned link carries `uncertain_steps`; an uncertain one also `uncertain`
+    gap with `candidates` (a route several handlers meet, a call the static analysis leaves open).
+    Crossing either costs 1, any other link 0; a gap with no candidate still ends its branch. Each
+    link gets the least total cost of a path from `start` that reaches it (Dijkstra with costs 0 and
+    1, `graph_algorithms.least_cost`, the totals of a 0-1 BFS) and `max_edges` keeps the cheapest:
+    alternatives that lead to the same node stay. Every returned link carries `uncertain_steps`; an uncertain one also `uncertain`
     (its reason) and a candidate `candidate: true`. `cut` counts the links left out by the budget.
     The count orders the search and proves nothing: the result has its own schema and no `complete`,
     and `trace` is unchanged. Only what `start` reaches is priced; the budget then cuts the result.
@@ -2059,15 +2407,15 @@ def investigate(links: dict, start: str, direction: str = "from", boundary: list
         outgoing[edge["from"]].append(edge)
         incoming[edge["to"]].append(edge)
     offered = set()  # a static and an observed gap can name the same candidates of one call
-    for gap in links["gaps"]:
+    for gap in open_links(links):
         if not gap.get("symbol") or profile is not None and gap.get("profile") not in (None, profile):
             continue
         for candidate in gap.get("candidates") or ():
-            if (gap["symbol"], candidate) not in offered:
-                offered.add((gap["symbol"], candidate))
+            if (key := (gap["symbol"], gap.get("site"), candidate)) not in offered:
+                offered.add(key)
                 outgoing[gap["symbol"]].append({
                     "from": gap["symbol"], "to": candidate, "type": "chiama", "site": gap.get("site"),
-                    **{key: gap[key] for key in ("origin", "confidence", "profile") if key in gap},
+                    **{key: gap[key] for key in ("origin", "confidence", "resolver", "profile") if key in gap},
                     "candidate": True, "uncertain": gap.get("reason") or "several candidates"})
 
     def doubt(edge):
@@ -2255,8 +2603,9 @@ def units(links: dict, sizes: dict[str, int], perimeter: list[str], limit: int, 
         for file in block:
             blocks_of.setdefault(file, block)
     out, cuts = [], []
+    adj = trace_index(links)
     for entry in links["entries"]:
-        flow = trace(links, entry["symbol"], "from")
+        flow = trace(links, entry["symbol"], "from", index=adj)
         blocks, placed = [], set()
         for node in [flow["start"]] + [edge["to"] for edge in flow["edges"]]:
             for file in files_of([node]):

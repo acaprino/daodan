@@ -1,0 +1,68 @@
+{
+  "about": "Standard protocol store and environment functions, keyed by the SCIP analyzer's external symbol (manager, package, descriptors without version or overload disambiguator). Only official platform specifications (WHATWG/W3C Web Storage and Cookie Store in TypeScript's lib.dom.d.ts) and language standard libraries (Python python-stdlib PEP 249 sqlite3, http.cookies and os; Java JDK java.sql and java.lang.System; Go stdlib database/sql, net/http and os) appear here. Keys are read only when literal or constant-bound; values and SQL bind parameters are never read.",
+  "markup_languages": ["markup", "vue", "svelte", "astro"],
+  "storage_receivers": [
+    {"manager": "npm", "package": "typescript", "descriptors": "lib/`lib.dom.d.ts`/WindowLocalStorage#localStorage.", "store": "localStorage"},
+    {"manager": "npm", "package": "typescript", "descriptors": "lib/`lib.dom.d.ts`/localStorage.", "store": "localStorage"},
+    {"manager": "npm", "package": "typescript", "descriptors": "lib/`lib.dom.d.ts`/WindowSessionStorage#sessionStorage.", "store": "sessionStorage"},
+    {"manager": "npm", "package": "typescript", "descriptors": "lib/`lib.dom.d.ts`/sessionStorage.", "store": "sessionStorage"}
+  ],
+  "operations": [
+    {"manager": "npm", "package": "typescript", "descriptors": "lib/`lib.dom.d.ts`/Storage#getItem().", "protocol": "web_storage", "link": "legge", "keys": ["arg0"]},
+    {"manager": "npm", "package": "typescript", "descriptors": "lib/`lib.dom.d.ts`/Storage#setItem().", "protocol": "web_storage", "link": "scrive", "keys": ["arg0"]},
+    {"manager": "npm", "package": "typescript", "descriptors": "lib/`lib.dom.d.ts`/Storage#removeItem().", "protocol": "web_storage", "link": "scrive", "keys": ["arg0"]},
+
+    {"manager": "npm", "package": "typescript", "descriptors": "lib/`lib.dom.d.ts`/CookieStore#get().", "protocol": "cookie", "store": "cookies", "link": "legge", "keys": ["arg0", "arg0.name"]},
+    {"manager": "npm", "package": "typescript", "descriptors": "lib/`lib.dom.d.ts`/CookieStore#set().", "protocol": "cookie", "store": "cookies", "link": "scrive", "keys": ["arg0", "arg0.name"]},
+    {"manager": "npm", "package": "typescript", "descriptors": "lib/`lib.dom.d.ts`/CookieStore#delete().", "protocol": "cookie", "store": "cookies", "link": "scrive", "keys": ["arg0", "arg0.name"]},
+    {"manager": "python", "package": "python-stdlib", "descriptors": "`http.cookies`/BaseCookie#__setitem__().", "protocol": "cookie", "store": "cookies", "link": "scrive", "keys": ["arg0"], "parameters": ["key", "val"]},
+    {"manager": "python", "package": "python-stdlib", "descriptors": "`http.cookies`/BaseCookie#__getitem__().", "protocol": "cookie", "store": "cookies", "link": "legge", "keys": ["arg0"], "parameters": ["key"]},
+    {"manager": "python", "package": "python-stdlib", "descriptors": "`http.cookies`/BaseCookie#get().", "protocol": "cookie", "store": "cookies", "link": "legge", "keys": ["arg0"], "parameters": ["key", "d"]},
+    {"manager": "gomod", "package": "github.com/golang/go/src", "descriptors": "`net/http`/Request#Cookie().", "protocol": "cookie", "store": "cookies", "link": "legge", "keys": ["arg0"]},
+
+    {"manager": "python", "package": "python-stdlib", "descriptors": "sqlite3/Cursor#execute().", "protocol": "sql", "keys": ["arg0"], "parameters": ["sql", "parameters"]},
+    {"manager": "python", "package": "python-stdlib", "descriptors": "sqlite3/Cursor#executemany().", "protocol": "sql", "keys": ["arg0"], "parameters": ["sql", "seq_of_parameters"]},
+    {"manager": "python", "package": "python-stdlib", "descriptors": "sqlite3/Cursor#executescript().", "protocol": "sql", "keys": ["arg0"], "parameters": ["sql_script"]},
+    {"manager": "python", "package": "python-stdlib", "descriptors": "sqlite3/Connection#execute().", "protocol": "sql", "keys": ["arg0"], "parameters": ["sql", "parameters"]},
+    {"manager": "python", "package": "python-stdlib", "descriptors": "sqlite3/Connection#executemany().", "protocol": "sql", "keys": ["arg0"], "parameters": ["sql", "seq_of_parameters"]},
+    {"manager": "python", "package": "python-stdlib", "descriptors": "sqlite3/Connection#executescript().", "protocol": "sql", "keys": ["arg0"], "parameters": ["sql_script"]},
+
+    {"manager": "maven", "package": "jdk", "descriptors": "java/sql/Connection#prepareStatement().", "protocol": "sql", "keys": ["arg0"]},
+    {"manager": "maven", "package": "jdk", "descriptors": "java/sql/Connection#prepareCall().", "protocol": "sql", "keys": ["arg0"]},
+    {"manager": "maven", "package": "jdk", "descriptors": "java/sql/Statement#execute().", "protocol": "sql", "keys": ["arg0"]},
+    {"manager": "maven", "package": "jdk", "descriptors": "java/sql/Statement#executeQuery().", "protocol": "sql", "keys": ["arg0"]},
+    {"manager": "maven", "package": "jdk", "descriptors": "java/sql/Statement#executeUpdate().", "protocol": "sql", "keys": ["arg0"]},
+    {"manager": "maven", "package": "jdk", "descriptors": "java/sql/Statement#executeLargeUpdate().", "protocol": "sql", "keys": ["arg0"]},
+    {"manager": "maven", "package": "jdk", "descriptors": "java/sql/Statement#addBatch().", "protocol": "sql", "keys": ["arg0"]},
+
+    {"manager": "gomod", "package": "github.com/golang/go/src", "descriptors": "`database/sql`/DB#Query().", "protocol": "sql", "keys": ["arg0"]},
+    {"manager": "gomod", "package": "github.com/golang/go/src", "descriptors": "`database/sql`/DB#QueryContext().", "protocol": "sql", "keys": ["arg1"]},
+    {"manager": "gomod", "package": "github.com/golang/go/src", "descriptors": "`database/sql`/DB#QueryRow().", "protocol": "sql", "keys": ["arg0"]},
+    {"manager": "gomod", "package": "github.com/golang/go/src", "descriptors": "`database/sql`/DB#QueryRowContext().", "protocol": "sql", "keys": ["arg1"]},
+    {"manager": "gomod", "package": "github.com/golang/go/src", "descriptors": "`database/sql`/DB#Exec().", "protocol": "sql", "keys": ["arg0"]},
+    {"manager": "gomod", "package": "github.com/golang/go/src", "descriptors": "`database/sql`/DB#ExecContext().", "protocol": "sql", "keys": ["arg1"]},
+    {"manager": "gomod", "package": "github.com/golang/go/src", "descriptors": "`database/sql`/DB#Prepare().", "protocol": "sql", "keys": ["arg0"]},
+    {"manager": "gomod", "package": "github.com/golang/go/src", "descriptors": "`database/sql`/DB#PrepareContext().", "protocol": "sql", "keys": ["arg1"]},
+    {"manager": "gomod", "package": "github.com/golang/go/src", "descriptors": "`database/sql`/Tx#Query().", "protocol": "sql", "keys": ["arg0"]},
+    {"manager": "gomod", "package": "github.com/golang/go/src", "descriptors": "`database/sql`/Tx#QueryContext().", "protocol": "sql", "keys": ["arg1"]},
+    {"manager": "gomod", "package": "github.com/golang/go/src", "descriptors": "`database/sql`/Tx#QueryRow().", "protocol": "sql", "keys": ["arg0"]},
+    {"manager": "gomod", "package": "github.com/golang/go/src", "descriptors": "`database/sql`/Tx#QueryRowContext().", "protocol": "sql", "keys": ["arg1"]},
+    {"manager": "gomod", "package": "github.com/golang/go/src", "descriptors": "`database/sql`/Tx#Exec().", "protocol": "sql", "keys": ["arg0"]},
+    {"manager": "gomod", "package": "github.com/golang/go/src", "descriptors": "`database/sql`/Tx#ExecContext().", "protocol": "sql", "keys": ["arg1"]},
+    {"manager": "gomod", "package": "github.com/golang/go/src", "descriptors": "`database/sql`/Tx#Prepare().", "protocol": "sql", "keys": ["arg0"]},
+    {"manager": "gomod", "package": "github.com/golang/go/src", "descriptors": "`database/sql`/Tx#PrepareContext().", "protocol": "sql", "keys": ["arg1"]},
+    {"manager": "gomod", "package": "github.com/golang/go/src", "descriptors": "`database/sql`/Conn#QueryContext().", "protocol": "sql", "keys": ["arg1"]},
+    {"manager": "gomod", "package": "github.com/golang/go/src", "descriptors": "`database/sql`/Conn#QueryRowContext().", "protocol": "sql", "keys": ["arg1"]},
+    {"manager": "gomod", "package": "github.com/golang/go/src", "descriptors": "`database/sql`/Conn#ExecContext().", "protocol": "sql", "keys": ["arg1"]},
+    {"manager": "gomod", "package": "github.com/golang/go/src", "descriptors": "`database/sql`/Conn#PrepareContext().", "protocol": "sql", "keys": ["arg1"]}
+  ],
+  "env_readers": [
+    {"manager": "python", "package": "python-stdlib", "descriptors": "os/getenv().", "key": 0, "default": 1, "parameters": ["key", "default"]},
+    {"manager": "python", "package": "python-stdlib", "descriptors": "os/_Environ#get().", "key": 0, "default": 1, "parameters": ["key", "default"]},
+    {"manager": "python", "package": "python-stdlib", "descriptors": "os/_Environ#__getitem__().", "key": 0, "parameters": ["key"]},
+    {"manager": "maven", "package": "jdk", "descriptors": "java/lang/System#getenv().", "key": 0},
+    {"manager": "maven", "package": "jdk", "descriptors": "java/lang/System#getProperty().", "key": 0, "default": 1},
+    {"manager": "gomod", "package": "github.com/golang/go/src", "descriptors": "os/Getenv().", "key": 0},
+    {"manager": "gomod", "package": "github.com/golang/go/src", "descriptors": "os/LookupEnv().", "key": 0}
+  ]
+}

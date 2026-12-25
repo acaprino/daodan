@@ -181,25 +181,47 @@ node to another, with the data that passes), an area from a closed list (`system
 | `ui_ux` | user interface and experience |
 
 An arrow between two nodes with code is **proved** by the flow links: a link from a member of the first node to a
-member of the second, or a write and a read of the same store key. It then asserts only what those links say. An
+member of the second, a write and a read of the same store key, or a synchronous `chiama` link in the opposite
+direction when the arrow returns data (`trasferisce`). It then asserts only what those links say
+([ADR](../adr/2026-12-23-prove-call-returns-unambiguous-scopes-and-runtime-wrappers.md)). An
 arrow with an end without code is **declared**: it names its kind and cites a `path:line`. An arrow that nothing
 supports is **refused** with the reason. How links are found is in [flows-and-links.md](flows-and-links.md).
 
 ### What verified means
 
-Suppose “Place an order” names the web app as its entry and the orders database as its effect. A request
-that reaches the service only gets us part of the way. Daodan also needs evidence connecting the database
-to the flow through its store.
+**Example.** A scheduled job reads orders and updates the stock cache. Daodan keeps the read from
+orders to the job and the write from the job to the cache. With both links proved, the person sees a
+verified flow even though the job cannot reach orders by following the arrows forward.
+
+**Example.** The billing job also reads orders. A flow that combines these two jobs through their
+common input alone stays incomplete. A read attributed only to a neighbouring function in the same
+file also leaves the flow incomplete.
 
 Without declared entries and effects, `reachability` is `not_declared`. With endpoints declared, it starts
 as `unproved`. Once the nodes are accepted and at least one arrow stands, `system_map._flow_verdict`
 applies two checks.
 
-1. **Connectivity.** Every listed node must be reachable from some entry and able to reach some
-   effect in the direction of the arrows. Both `proved` and `declared` arrows count. Refused arrows are skipped.
+1. **Connectivity.** Follow `proved` and `declared` arrows from entries to effects. Every node must lie on
+   such a path except for [proved store inputs](../adr/2026-12-23-keep-store-reads-beside-the-directed-flow.md).
+   When entries and effects are disjoint, an input may have only precise, proved `legge` arrows into
+   these paths. Removing all such inputs must leave the paths connected.
 2. **Evidence for the effects.** Each effect must pass `_effect_store_proved`. An unlinked effect fails.
-   An effect with store members needs a proved arrow touching it through at least one of those stores.
-   An internal database or entity without a store fails this check.
+   An effect with store members needs a proved arrow on the paths through at least one of those stores; an internal
+   node whose `members` name a non-local value symbol (`path::name`) also owns its deduced
+   `store:memory/<path>/<qualified_name>` store, an internal node owning a `.sql` DDL file (or `path::table`
+   declaration) owns the `store:sql/<table>` stores declared there by `CREATE TABLE` or `CREATE VIEW`, and an internal
+   node owning a file or directory member owns the `store:files/<path>` stores inside it. An internal
+   database or entity without a proved store fails this check.
+
+**Example.** The shop map defines an internal `entità` node «Duplicate request cache» with member
+`payments/Controller.java::cache`, while «Payments API» owns `payments/Controller.java`. Because the controller checks
+and updates that field, Daodan proves both `legge` and `scrive` through
+`store:memory/payments/Controller.java/Controller.cache` and marks the flow's reachability `verified`.
+
+**Example.** The shop map defines an internal `database` node «Orders DB» with member `db/schema.sql`, where
+`CREATE TABLE orders` is declared, and «Orders API» runs `INSERT INTO orders ...` through a standard database cursor.
+Daodan links both through `store:sql/orders`, proves the arrow `Orders API → Orders DB` (`scrive`) and marks the flow's
+reachability `verified`.
 
 Passing both checks gives `verified`. The flow's overall `status` is separate. For example, an extra refused
 arrow can leave it `incomplete` even when reachability is `verified`. Whether a particular order was saved
@@ -234,7 +256,12 @@ Rules the code enforces:
   refused.
 - A `trasforma` arrow starts and ends on the same node.
 - `stessa informazione` and `trasforma` arrows are always declared: no link between two nodes proves them.
-- A write and a read of the same store key by two nodes prove `trasferisce` between them.
+- A write and a read of the same store key by two nodes, or a synchronous `chiama` link from the second node to the
+  first, prove `trasferisce` between them.
+
+**Example.** Checkout calls the payments API and uses its HTTP reply to update the screen. Daodan proves the return
+arrow from the payments API back to checkout as `trasferisce` from that synchronous call, while refusing a `chiama`
+arrow in the reverse direction.
 
 When a view shows a flow, each step is matched to the drawn edge that carries it: same visible ends, a kind that
 corresponds to the verb, same profile and same site. A `chiama` step matches a `calls` relation, `scrive` matches
@@ -373,6 +400,9 @@ The map has no minimum and no maximum number of nodes. Nothing is cut in silence
   again when a group opens.
 - A group that holds more than 300 children (`app_view.BLOCK`) opens in blocks: the first 300 by name and a node
   «altri N» («N more») that holds the rest and opens into the next block in its place. No child is lost.
+- A view too large for the page to [lay out in time](../../benchmarks/codebase-explorer/README.md#component) can be drawn
+  in part, on request: what is nearest to the thing the person looks at, with the number of nodes left out in view.
+  Choosing another thing moves the part. Its arrows keep their grade and evidence.
 
 ---
 

@@ -42,7 +42,12 @@
         "mysql",
         "meilisearch",
         "prometheus",
-        "docker"
+        "docker",
+        "bleve",
+        "goth",
+        "go-webauthn",
+        "goldmark",
+        "chroma"
       ],
       "start": {
         "command": "go run -ldflags \"-X $(VERSION_PKG)=$(GIT_TAG)\" . --config config.yml",
@@ -96,7 +101,9 @@
         "basecoat",
         "codemirror",
         "dompurify",
-        "marked"
+        "marked",
+        "highlight.js",
+        "katex"
       ],
       "sources": "public (the root option of public/vite.config.js)",
       "start": {
@@ -154,6 +161,37 @@
       "category": "support",
       "kind": "docs",
       "surfaces": []
+    },
+    {
+      "name": null,
+      "declared_name": "opengist",
+      "root": "helm/opengist",
+      "tool": "helm",
+      "manifest": "helm/opengist/Chart.yaml",
+      "lockfile": "helm/opengist/Chart.lock",
+      "languages": [
+        "yaml",
+        "gotemplate"
+      ],
+      "toolchains": [
+        {
+          "tool": "helm",
+          "version": "latest",
+          "declared_in": ".github/workflows/helm.yml:17"
+        }
+      ],
+      "technologies": [
+        "helm",
+        "kubernetes",
+        "postgresql",
+        "meilisearch"
+      ],
+      "note": "Chart.yaml declares name: opengist, the name of the npm package of the root; the chart is named by its folder helm/opengist.",
+      "runnable": false,
+      "description": "Helm chart that installs the Opengist image on Kubernetes as a Deployment or a StatefulSet, with optional PostgreSQL and Meilisearch subcharts.",
+      "category": "support",
+      "kind": "config",
+      "surfaces": []
     }
   ],
   "module_edges": [
@@ -189,6 +227,13 @@
       ]
     },
     {
+      "from": "opengist",
+      "to": "github.com/thomiceli/opengist",
+      "kind": "build-dependency",
+      "at": "public/css/main.css:8",
+      "via": "Tailwind @source on ../../templates/**/*.html; public/css/embed.css:26 reads templates/partials/gist_embed.html"
+    },
+    {
       "from": "opengist-docs",
       "to": "github.com/thomiceli/opengist",
       "kind": "build-dependency",
@@ -201,6 +246,16 @@
       "kind": "build-dependency",
       "at": "docs/changelog.md:6",
       "via": "CHANGELOG.md"
+    },
+    {
+      "from": "helm/opengist",
+      "to": "github.com/thomiceli/opengist",
+      "kind": "config",
+      "declared_in": [
+        "helm/opengist/templates/deployment.yaml:68",
+        "helm/opengist/values.yaml:19"
+      ],
+      "via": "deployment-chart"
     }
   ],
   "externals": [
@@ -274,7 +329,8 @@
         "go.mod:21"
       ],
       "used_by": [
-        "internal/auth/oauth/github.go::GitHubProvider"
+        "internal/auth/oauth/github.go::GitHubProvider",
+        "internal/auth/oauth/provider.go"
       ]
     },
     {
@@ -353,7 +409,12 @@
         "docs/.vitepress/theme/components/home/Hero.vue:30"
       ],
       "used_by": [
-        "docs/.vitepress/theme/components/home/Hero.vue:30"
+        "docs/.vitepress/theme/components/home/Hero.vue:30",
+        "docs/.vitepress/theme/components/home/Hero.vue:72",
+        "docs/.vitepress/config.mts:184",
+        ".github/workflows/release.yml:33",
+        ".github/workflows/docs.yml:41",
+        ".github/workflows/helm.yml:50"
       ]
     },
     {
@@ -365,6 +426,19 @@
         ".github/workflows/docs.yml",
         ".github/workflows/helm.yml"
       ],
+      "used_by": [
+        ".github/workflows/go.yml:132",
+        ".github/workflows/release.yml:84",
+        ".github/workflows/docs.yml:26",
+        ".github/workflows/helm.yml:27"
+      ]
+    },
+    {
+      "registry": "dependabot",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/dependabot.yml"
+      ],
       "used_by": []
     },
     {
@@ -374,15 +448,45 @@
         ".github/workflows/release.yml:56",
         "helm/opengist/values.yaml:19"
       ],
-      "used_by": []
+      "used_by": [
+        ".github/workflows/release.yml:84",
+        "helm/opengist/templates/deployment.yaml:68"
+      ]
     },
     {
       "registry": "docker-hub",
       "type": "servizio o API",
       "declared_in": [
-        ".github/workflows/release.yml:57"
+        ".github/workflows/release.yml:57",
+        "Dockerfile:1",
+        "helm/opengist/templates/deployment.yaml:52"
       ],
-      "used_by": []
+      "used_by": [
+        ".github/workflows/release.yml:84",
+        "helm/opengist/templates/deployment.yaml:52"
+      ]
+    },
+    {
+      "name": "Bitnami Helm registry",
+      "type": "altro",
+      "url": "oci://registry-1.docker.io/bitnamicharts",
+      "declared_in": [
+        "helm/opengist/Chart.yaml:13"
+      ],
+      "used_by": [
+        ".github/workflows/helm.yml:22"
+      ]
+    },
+    {
+      "name": "Meilisearch chart repository",
+      "type": "altro",
+      "url": "https://meilisearch.github.io/meilisearch-kubernetes",
+      "declared_in": [
+        "helm/opengist/Chart.yaml:17"
+      ],
+      "used_by": [
+        ".github/workflows/helm.yml:22"
+      ]
     },
     {
       "registry": "kubernetes",
@@ -391,7 +495,10 @@
         "helm/opengist/templates/deployment.yaml",
         "helm/opengist/templates/statefulset.yaml"
       ],
-      "used_by": []
+      "used_by": [
+        "helm/opengist/templates/deployment.yaml:3",
+        "helm/opengist/templates/statefulset.yaml:69"
+      ]
     }
   ],
   "entry_points": {
@@ -2844,6 +2951,18 @@
         "at": "internal/actions/actions.go:55",
         "every": "@every 72h",
         "started_at": "internal/actions/cron.go:24"
+      },
+      {
+        "module": null,
+        "schedule": "weekly",
+        "at": ".github/dependabot.yml:6",
+        "runs": "Dependabot, outside the project: pull requests for the GitHub Actions"
+      },
+      {
+        "module": null,
+        "schedule": "weekly",
+        "at": ".github/dependabot.yml:10",
+        "runs": "Dependabot, outside the project: pull requests for the base images of the Dockerfile"
       }
     ],
     "event": [
@@ -3164,9 +3283,10 @@
         "runner": "go test"
       },
       {
+        "module": "helm/opengist",
         "at": "helm/opengist/templates/tests/test-connection.yaml:8",
         "runner": "helm test",
-        "note": "a pod of the chart that asks the HTTP service; the chart is not a module here"
+        "note": "a pod of the chart that asks the HTTP service"
       }
     ]
   },
@@ -4541,6 +4661,11 @@
       "what": "the index deleted, on a rebuild"
     },
     {
+      "caller": "internal/index/meilisearch.go:85",
+      "to": "meilisearch",
+      "what": "wait for the end of the deletion"
+    },
+    {
       "caller": "internal/index/meilisearch.go:116",
       "to": "meilisearch",
       "what": "a gist added"
@@ -4591,6 +4716,11 @@
       "method": "GET",
       "path": "/{nickname}.keys",
       "what": "public SSH keys of the account"
+    },
+    {
+      "caller": "internal/auth/oauth/github.go:83",
+      "to": "github.oauth",
+      "what": "avatar address the browser loads"
     },
     {
       "caller": "internal/auth/oauth/gitlab.go:74",
@@ -4644,6 +4774,20 @@
       "method": "GET",
       "path": "/repos/thomiceli/opengist",
       "what": "number of stars, from the browser"
+    },
+    {
+      "caller": "docs/.vitepress/theme/components/home/Hero.vue:72",
+      "to": "github",
+      "method": "GET",
+      "path": "/thomiceli/opengist/master/public/img/opengist.svg",
+      "what": "logo of the landing page, loaded by the browser"
+    },
+    {
+      "caller": "docs/.vitepress/config.mts:184",
+      "to": "github",
+      "method": "GET",
+      "path": "/thomiceli/opengist/master/public/img/opengist.svg",
+      "what": "logo of the navigation bar, loaded by the browser"
     }
   ],
   "stores": {
@@ -6032,6 +6176,160 @@
       "reads": [
         "Makefile:92"
       ]
+    },
+    {
+      "key": "UID",
+      "kind": "environment variable",
+      "declared_in": [
+        "docs/installation/docker.md:39"
+      ],
+      "reads": [
+        "docker/entrypoint.sh:17"
+      ]
+    },
+    {
+      "key": "GID",
+      "kind": "environment variable",
+      "declared_in": [
+        "docs/installation/docker.md:40"
+      ],
+      "reads": [
+        "docker/entrypoint.sh:18"
+      ]
+    },
+    {
+      "key": "USER",
+      "kind": "environment variable",
+      "declared_in": [
+        "docker/entrypoint.sh:16"
+      ],
+      "reads": [
+        "docker/entrypoint.sh:19"
+      ]
+    },
+    {
+      "key": "GIT_PUSH_OPTION_COUNT",
+      "kind": "environment variable",
+      "declared_in": [
+        "internal/hooks/hook.go:14"
+      ],
+      "reads": [
+        "internal/hooks/hook.go:14"
+      ]
+    },
+    {
+      "key": "GIT_CONFIG_GLOBAL",
+      "kind": "environment variable",
+      "declared_in": [
+        "internal/web/test/server.go:250"
+      ],
+      "reads": [
+        "internal/web/test/server.go:250"
+      ]
+    },
+    {
+      "key": "GOOS",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/build-all.sh:15"
+      ],
+      "reads": [
+        "scripts/build-all.sh:42"
+      ]
+    },
+    {
+      "key": "GOARCH",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/build-all.sh:16"
+      ],
+      "reads": [
+        "scripts/build-all.sh:42"
+      ]
+    },
+    {
+      "key": "GOARM",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/build-all.sh:21"
+      ],
+      "reads": [
+        "scripts/build-all.sh:42"
+      ]
+    },
+    {
+      "key": "PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        "Dockerfile:12",
+        "Dockerfile:17"
+      ],
+      "reads": [
+        "Dockerfile:12"
+      ]
+    },
+    {
+      "key": "OPENGIST_ADMIN_PASSWORD",
+      "kind": "environment variable",
+      "declared_in": [
+        "docs/administration/create-user.md:31"
+      ],
+      "reads": [
+        "docs/administration/create-user.md:31"
+      ]
+    },
+    {
+      "key": "STATIC_REPO",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/docs.yml:31",
+        ".github/workflows/helm.yml:40"
+      ],
+      "reads": [
+        ".github/workflows/docs.yml:31"
+      ]
+    },
+    {
+      "key": "STATIC_REPO_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/docs.yml:31",
+        ".github/workflows/helm.yml:40"
+      ],
+      "reads": [
+        ".github/workflows/docs.yml:31"
+      ]
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:40",
+        ".github/workflows/release.yml:75"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:40"
+      ]
+    },
+    {
+      "key": "DOCKERHUB_USERNAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:80"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:80"
+      ]
+    },
+    {
+      "key": "DOCKERHUB_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:81"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:81"
+      ]
     }
   ],
   "gaps": [
@@ -6090,10 +6388,6 @@
     {
       "what": "the Vite manifest and the bundled assets are build output and not in the checkout; the templates name the entries by their source path (ts/main.ts)",
       "class": "generated_code"
-    },
-    {
-      "what": "the Helm chart helm/opengist is not a module here: expected.json has no unit for it and its name, opengist, is the name of the npm package; it is in the packages of system.json",
-      "class": "modelling"
     },
     {
       "what": "the routes of the VitePress site are files and the rewrites of docs/.vitepress/config.mts; the Markdown pages of the guides are not listed one by one",

@@ -40,7 +40,7 @@ vcpkg installs `.pc` files that Meson could find through `PKG_CONFIG_PATH`.
 - The dynamic step builds a Debug project on Release libraries. CMakeDeps writes the dependencies' files for the
   consumer's type.
 - The index and the dynamic step do not use the project's Conan profiles.
-- vcpkg's setup and its ports reach GitHub hosts, which ask for approval ([Approve every other host in the App, holding the connection, or for one analysis by an explicit command-line flag](2026-12-12-approve-other-hosts-in-the-app-holding-the-connection-or-for-one-analysis-by-a-flag.md)).
+- vcpkg's setup and its ports reach GitHub hosts, which ask for approval ([Scope host decisions and waiting to one analysis](2026-12-22-scope-host-decisions-and-waiting-to-one-analysis.md)).
 
 ## Evidence
 
@@ -53,6 +53,6 @@ vcpkg installs `.pc` files that Meson could find through `PKG_CONFIG_PATH`.
 
 ## Related
 
-- [Approve every other host in the App, holding the connection, or for one analysis by an explicit command-line flag](2026-12-12-approve-other-hosts-in-the-app-holding-the-connection-or-for-one-analysis-by-a-flag.md)
+- [Scope host decisions and waiting to one analysis](2026-12-22-scope-host-decisions-and-waiting-to-one-analysis.md)
 - [Collect dependencies during module discovery and indexing](2026-12-13-collect-dependencies-during-module-discovery-and-indexing.md)
 - [Observe calls with exact recorders injected through the command's environment](2026-11-28-observe-calls-with-exact-recorders-injected-through-the-environment.md)

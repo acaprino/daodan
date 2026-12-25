@@ -3,6 +3,9 @@
 Zig is a compiler whose build system is a Zig program (`build.zig`, with the packages of `build.zig.zon`). It belongs
 to no family page: this card is complete by itself ([index of the cards](README.md)).
 
+The problems met with it, the rule that holds today and the tests to run when it changes are in the
+[tool playbook](../tool-playbook.md#rust-go-net-and-zig).
+
 ## At a glance
 
 | Field | Value |
@@ -10,7 +13,7 @@ to no family page: this card is complete by itself ([index of the cards](README.
 | Support level | 4/5: no step-6 index ([scale](README.md#support-scale)) |
 | Capabilities | Read on host: partial (`build.zig.zon` only). Model: yes. Command nodes: yes. Restore: yes (the package fetch of `zig build --list-steps`). Index: no. Run and test: yes (build steps run offline; no call observer) |
 | Official site | [ziglang.org](https://ziglang.org/) |
-| Pinned version | `0.16.0` (`VERSION` in `daodan/core/preparation/zig.py`, with the archive's SHA-256; `daodan/core/premap/zig.py` reads the same constant) |
+| Bundled tools | `0.16.0` (`VERSION` in `daodan/core/preparation/zig.py`, with the archive's SHA-256; `daodan/core/premap/zig.py` reads the same constant) |
 | Trigger files | `build.zig` (model, command nodes), `build.zig.zon` (static reading, restore) |
 | Gate | None: `daodan/data/build-tools.json` does not name the `zig` source, so it runs on every project and emits a command only where a `build.zig` exists |
 
@@ -26,8 +29,8 @@ to no family page: this card is complete by itself ([index of the cards](README.
 | [5 `link_calls`](../../architecture/steps/05-link-calls.md) | Nowhere | Zig is not among the languages the snapshot reads, and no analyzer lists it | Nothing |
 | [7 `run_and_observe`](../../architecture/steps/07-run-and-observe.md) | Container (`dynamic/runner.py`, family `zig`) | The preparation fetches the packages where the folder holds a `build.zig.zon`; the execution runs the chosen `zig build <step>` offline. No observer records Zig calls | Built, started or tested steps, with their outcome |
 
-A Zig version the project declares, whole or partial, is installed by mise in place of the pin
-([Install the most specific version of each declared toolchain, with mise, in the container](../../adr/2026-12-12-install-the-most-specific-declared-toolchain-version-with-mise.md)).
+mise installs the project's whole or partial Zig version, or the latest stable Zig release if unspecified
+([Resolve project toolchains in Kiri and use the latest stable release by default](../../adr/2026-12-23-resolve-project-toolchains-and-use-the-latest-stable-by-default.md)).
 
 ## Commands Daodan runs
 

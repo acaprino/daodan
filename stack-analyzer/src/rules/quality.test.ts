@@ -4,6 +4,7 @@ import path from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
+import { catalogueOnly } from '../catalogue.js';
 import { dependencies, rawList } from '../loader.js';
 import { registeredRules } from '../register.js';
 import { PLATFORM_PACKAGE } from './spec/php/component.js';
@@ -328,13 +329,19 @@ describe('dependency names', () => {
 // Shared parsers emit these IDs directly. Parent products can be inferred from a
 // registered child. The remaining historical product names have no direct detector.
 const sharedReaderIds = [
+  'buildkite',
   'cargo',
-  'phpcomposer',
+  'crates-io',
   'exunit',
   'ffmpeg',
   'googlefonts',
+  'istio',
+  'jsdelivr',
   'mapkit',
+  'mergify',
   'msbuild',
+  'node-test',
+  'phpcomposer',
   'pypi',
   'swiftpm',
   'swiftui',
@@ -343,18 +350,6 @@ const sharedReaderIds = [
   'wpf',
 ];
 const parentIds = ['adobe', 'microsoft'];
-const catalogueOnly = [
-  'fabric',
-  'meilisearchcloud',
-  'railway.mongodb',
-  'railway.mysql',
-  'railway.postgres',
-  'railway.redis',
-  'replit.postgres',
-  'typesensecloud',
-  'apple.maps',
-  'vialink',
-];
 const indirect = new Set([...sharedReaderIds, ...parentIds, ...catalogueOnly]);
 
 describe('rule completeness', () => {

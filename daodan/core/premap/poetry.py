@@ -7,6 +7,8 @@ lock and writes nothing in the project: `POETRY_VIRTUALENVS_CREATE=false` create
 in; its installed packages are not read). `read` gives one `package_graphs` entry per folder (`ecosystem` `pypi`, the
 path its `poetry.lock`): the project's node (its `pyproject.toml` as `manifest`, its name and version as declared),
 a node per locked package, an edge from each to what it requires. A command that fails is a `model_failed` gap.
+`poetry show` does not say where a package comes from: the lock's `source` table does, for each package PyPI does not
+give. `origins` reads it for `python_build`, which states it without a container.
 """
 from __future__ import annotations
 
@@ -17,10 +19,12 @@ import tomllib
 
 from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand, quoted
 
-from daodan.core import preparation
+from daodan.core import preparation, python_manifests
 from daodan.core.build_units import normalize_pypi_name as canonicalize_name
+from daodan.core.premap.origins import PYPI, source, whole
 
 NAME, VERSION, RANK = "poetry", preparation.POETRY_VERSION, "model"
+CACHE_KEYS = ("poetry-package-origins-v4",)
 ENV = {"POETRY_VIRTUALENVS_CREATE": "false", "POETRY_NO_INTERACTION": "1", "NO_COLOR": "1"}
 SHOW = ["poetry", "show", "--format", "json", "--all"]
 WHY, TOP = "--why", "--top-level"  # the last word of each command: its answer's key
@@ -37,16 +41,28 @@ def _listed(answer: dict) -> list[dict]:
     """The packages a `poetry show --format json` printed: its last line, the JSON list."""
     lines = (answer.get("stdout") or "").strip().splitlines()
     found = json.loads(lines[-1]) if lines else []
+    if not isinstance(found, list):
+        raise ValueError("expected a JSON list")
     return [item for item in found if isinstance(item, dict) and item.get("name")]
 
 
 def _declared(context, manifest: str) -> tuple[str, str | None]:
     """The project's name and version as its pyproject.toml declares them (`[project]`, else `[tool.poetry]`)."""
     data = tomllib.loads(context.inventory.text(manifest) or "")
-    for table in (data.get("project") or {}, (data.get("tool") or {}).get("poetry") or {}):
+    for table in (python_manifests.table(data.get("project")),
+                  python_manifests.table(python_manifests.table(data.get("tool")).get("poetry"))):
         if table.get("name"):
             return str(table["name"]), (str(table["version"]) if table.get("version") else None)
     return posixpath.basename(posixpath.dirname(manifest)) or ".", None
+
+
+def origins(text: str) -> list:
+    """The packages of a `poetry.lock` that a source other than PyPI gives: an index, a repository, an archive or a path."""
+    pairs, packages = [], tomllib.loads(text).get("package")
+    for package in map(python_manifests.table, packages if isinstance(packages, list) else ()):
+        if isinstance(package.get("name"), str):
+            pairs.append((canonicalize_name(package["name"]), source(python_manifests.table(package.get("source")).get("url"))))
+    return whole("pypi", pairs, PYPI)
 
 
 def read(context: FactContext, commands: list[NativeCommand], results: list[CommandResult]) -> FactResult | None:
@@ -64,7 +80,12 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
             gaps.append({"kind": "model_failed", "path": folder, "detail": f"poetry show printed no JSON: {error}"})
             continue
         manifest = posixpath.join(folder, "pyproject.toml").removeprefix("./")
-        name, version = _declared(context, manifest)
+        try:
+            name, version = _declared(context, manifest)
+        except (tomllib.TOMLDecodeError, ValueError) as error:
+            gaps.append({"kind": "model_partial", "path": manifest,
+                         "detail": f"Cannot read project metadata in {manifest}: {error}"})
+            name, version = posixpath.basename(posixpath.dirname(manifest)) or ".", None
         locked = sorted(locked, key=lambda item: (canonicalize_name(item["name"]), str(item.get("version"))))
         indices: dict[str, list[int]] = {}
         for index, item in enumerate(locked, start=1):

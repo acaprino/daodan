@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "kotlinconf",
   "commit": "146e891c150cd1062c6f6c78847ea0aa17fb379d",
-  "made": "2026-11-29",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "tests",
@@ -718,6 +718,113 @@
       "why": "The project declares no debug configuration: the backend starts with the task run of Gradle's application plugin, a JavaExec, and for the JVM the documented convention is JDWP, which Gradle opens with --debug-jvm.",
       "what": "Starts the backend suspended, waiting for a JDWP debugger.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": ":app:webApp",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/deploy-pages@v5"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/web-deploy.yml:56",
+      "has": "actions/deploy-pages@v5",
+      "what": "Publish the generated site to GitHub Pages.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "iosApp",
+      "root": "app/iosApp",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "app/iosApp/KotlinConf.xcodeproj/xcshareddata/xcschemes/KotlinConfAppScheme.xcscheme:33",
+      "has": "Xcode.DebuggerFoundation.Debugger.LLDB",
+      "what": "Launches iosApp for iOS under LLDB with the KotlinConfAppScheme scheme and Debug configuration.",
+      "in_daodan": "not measured",
+      "interface": "App",
+      "surface": "ios",
+      "launcher": {
+        "tool": "Xcode",
+        "type": "LaunchAction",
+        "request": "launch",
+        "project": "KotlinConf.xcodeproj",
+        "scheme": "KotlinConfAppScheme",
+        "configuration": "Debug",
+        "debugger": "Xcode.DebuggerFoundation.Debugger.LLDB"
+      }
+    },
+    {
+      "kind": "maintains",
+      "unit": ":",
+      "root": ".",
+      "argv": [
+        "./gradlew",
+        "prepareRelease"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CLAUDE.md:31",
+      "has": "./gradlew prepareRelease",
+      "from_docs": true,
+      "also_in": [
+        "gradle/releases.gradle.kts:24"
+      ],
+      "what": "Raises the version on every platform and writes the library definitions again.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": ":",
+      "root": ".",
+      "argv": [
+        "./cleanup.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "cleanup.sh:3",
+      "has": "./gradlew clean",
+      "what": "Deletes the build output, the Gradle cache and the files of the editors, and runs the Gradle clean.",
+      "in_daodan": "not measured",
+      "note": "Its last lines name iosApp folders that are no longer at that path."
+    },
+    {
+      "kind": "prepares",
+      "unit": ":app:webApp",
+      "root": ".",
+      "argv": [
+        "chmod",
+        "-v",
+        "-R",
+        "+rX",
+        "app/webApp/build/dist/composeWebCompatibility/productionExecutable/"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/web-deploy.yml:28",
+      "has": "chmod -v -R +rX \"app/webApp/build/dist/composeWebCompatibility/productionExecutable/\"",
+      "what": "Makes the built web app readable before it is published.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ":app:webApp",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/upload-pages-artifact@v5"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/web-deploy.yml:33",
+      "has": "actions/upload-pages-artifact@v5",
+      "what": "Packs the built web app for the deployment to GitHub Pages that the next job makes.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -899,6 +1006,21 @@
       "default_in": null,
       "set_in": [],
       "what": "With the value YES, the build phase Compile Kotlin of Xcode skips the call to Gradle."
+    },
+    {
+      "name": "SRCROOT",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "app/iosApp/KotlinConf.xcodeproj/project.pbxproj:205"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Xcode source root used by the build phase that invokes Gradle."
     }
   ],
   "logins": [
@@ -938,9 +1060,7 @@
         ],
         "at": "backend/src/test/resources/test-application.yaml:32"
       },
-      "needed_for": [
-        "tests of :backend"
-      ],
+      "needed_for": [],
       "what": "The admin token of the tests, equal to the default of the tests' configuration."
     },
     {
@@ -1044,28 +1164,10 @@
       "why": "The project declares none and the runtime is the browser: no convention of attaching from a command line."
     },
     {
-      "class": "no_debug",
-      "unit": "iosApp",
-      "what": "No debug configuration for the iOS app beyond the scheme.",
-      "why": "The scheme's LaunchAction starts in Debug inside Xcode; no command."
-    },
-    {
       "class": "port_not_declared",
       "unit": ":app:webApp",
       "what": "The port of the web app's development server.",
       "why": "wasmJsBrowserDevelopmentRun uses the default of webpack's development server: the module's build.gradle.kts configures only the name of the output file."
-    },
-    {
-      "class": "other_kind",
-      "unit": ":",
-      "what": "./gradlew prepareRelease (release: raises the version on every platform and writes the library definitions again) and cleanup.sh (cleanup: deletes .idea, .gradle and the build folders and calls ./gradlew clean).",
-      "why": "Declared in gradle/releases.gradle.kts:24 (documented in CLAUDE.md:31) and in cleanup.sh:3: neither is one of the five kinds. The last lines of cleanup.sh name iosApp folders that no longer exist at that path."
-    },
-    {
-      "class": "other_kind",
-      "unit": ":app:webApp",
-      "what": "The publication of the web app to GitHub Pages: chmod of the produced folder, upload-pages-artifact and deploy-pages.",
-      "why": "They are release steps of the workflow web-deploy.yml (lines 26-56), not one of the five kinds."
     },
     {
       "class": "secret_in_source",

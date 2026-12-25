@@ -20,6 +20,7 @@ import time
 from collections import Counter
 from contextlib import closing
 from pathlib import Path
+from types import SimpleNamespace
 from urllib.parse import quote, urlencode
 
 import keyring
@@ -166,6 +167,21 @@ def test_a_checkout_runs_nothing_the_user_s_configuration_or_the_repository_name
         repository._clone(origin.as_uri(), "--upload-pack=x", work / "r", work, transports=("file",))
 
 
+def test_clearing_a_checkout_frees_a_read_only_file_and_never_what_a_link_points_to(tmp_path):
+    held, outside, link = tmp_path / "pack", tmp_path / "outside", tmp_path / "link"
+    for file in (held, outside):
+        file.write_text("x", encoding="utf-8")
+        file.chmod(0o444)
+    mode = outside.stat().st_mode
+    try:
+        link.symlink_to(outside)
+    except OSError:
+        pytest.skip("this account cannot make symbolic links")
+    repository._unlock(None, str(held), PermissionError())
+    repository._unlock(None, str(link), PermissionError())
+    assert not held.exists() and outside.stat().st_mode == mode
+
+
 def _fake_mukade(tmp_path: Path, body: str, name: str = "mukade") -> Path:
     """Create a cross-platform fake `mukade` CLI script runnable on POSIX and Windows."""
     script = tmp_path / f"{name}_impl.py"
@@ -276,6 +292,28 @@ def test_a_saved_engine_comes_back_at_the_next_start_and_its_key_is_only_in_the_
     assert {name: again[name] for name in (*saved, "api_key")} == {**saved, "api_key": "sk-secret"}
     assert engines.described(again)["unkept"] is None and list(deposit.held.values()) == ["sk-secret"]
     assert not [path for path in work.rglob("*") if path.is_file() and b"sk-secret" in path.read_bytes()]
+
+
+def test_app_propagates_configured_engine_to_detached_passes_without_persisting_keys(tmp_path, deposit, monkeypatch):
+    from daodan.core import delegated_tasks, mcp_service, resolve_edges
+    from daodan.core.delegated_tasks import module_commands
+
+    app = launcher.App(tmp_path / "work", environment={})
+    assert app._task_environment() == {}
+    app.configure({"engine": "remote", "base_url": "https://e.example/v1", "model": "m", "api_key": "sk-secret"})
+    task_env = app._task_environment()
+    assert "sk-secret" not in task_env["DAODAN_TASK"] and "sk-secret" not in task_env["DAODAN_UI_ENGINE"]
+    assert task_env["DAODAN_APP_API_KEY"] == "sk-secret" and module_commands.enabled(task_env)
+    built = delegated_tasks.engine_of(delegated_tasks.setting("commands", task_env), task_env)
+    assert isinstance(built, engines.MukadeRemote) and built.api_key == "sk-secret"
+    seen_env: dict = {}
+    monkeypatch.setattr(resolve_edges, "ensure_edges",
+                        lambda manifest, **kw: seen_env.update(kw) or {"state": "running", "action": "started"})
+    proj = tmp_path / "proj"
+    proj.mkdir()
+    svc = mcp_service.MapService(proj, task_environment=app._task_environment)
+    svc._engine({}, proj / "manifest.sqlite", repair=True)
+    assert seen_env["env"] == task_env
 
 
 def test_what_daodan_s_variables_of_the_environment_name_wins_over_what_was_saved(tmp_path):
@@ -408,6 +446,76 @@ def test_a_setting_that_cannot_be_written_is_refused_and_changes_nothing(tmp_pat
     assert app.engine["engine"] is None and app.engine["api_key"] == "" and deposit.held == {}
 
 
+def test_multiple_named_ai_profiles_keep_isolated_keys_and_switch_cleanly(tmp_path, deposit, monkeypatch):
+    from daodan.core import delegated_tasks, ui_context
+
+    work = tmp_path / "work"
+    endpoints_dir = tmp_path / "mukade-data"
+    endpoints_dir.mkdir()
+    (endpoints_dir / "endpoints.json").write_text(
+        json.dumps({"endpoints": {"janura-fast": {"protocol": "openai-chat", "base_url": "https://llm.example/v1/", "model": "qwen3"}}}),
+        encoding="utf-8",
+    )
+    env = {"MUKADE_DATA_DIR": str(endpoints_dir), "DAODAN_WORK_DIR": str(work)}
+    app = launcher.App(work, environment=env)
+    app._harnesses = {
+        "available": True,
+        "vago": "/tools/vago",
+        "error": None,
+        "installations": [
+            {"target": "codex@native", "harness": "codex", "display": "Codex", "name": "codex@native", "kind": "system",
+             "bundled": False, "status": "ok", "active": True, "version": "0.1", "executable": str(tmp_path / "codex"),
+             "home": str(tmp_path), "selectable": True},
+        ],
+    }
+
+    first = app.configure({
+        "profile_id": "new",
+        "profile_label": "OpenAI Lavoro",
+        "engine": "remote",
+        "base_url": "https://api.openai.com/v1",
+        "model": "gpt-5.4",
+        "api_key": "sk-work",
+    })
+    assert first["active_profile"] == "openai-lavoro" and first["api_key"] == "set"
+
+    second = app.configure({
+        "profile_id": "new",
+        "profile_label": "OpenAI Personale",
+        "engine": "remote",
+        "base_url": "https://api.openai.com/v1",
+        "model": "gpt-5.4-mini",
+        "api_key": "sk-personal",
+    })
+    assert second["active_profile"] == "openai-personale" and second["api_key"] == "set"
+    profile_ids = [p["id"] for p in second["profiles"]]
+    assert {"openai-lavoro", "openai-personale", "mukade-janura-fast", "vago-codex-native"} <= set(profile_ids)
+
+    # Switching back to OpenAI Lavoro restores its isolated keyring secret without touching OpenAI Personale's key.
+    switched = app.configure({"select_profile": "openai-lavoro"})
+    assert switched["active_profile"] == "openai-lavoro"
+    assert app.engine["model"] == "gpt-5.4" and app.engine["api_key"] == "sk-work"
+
+    # DAODAN_PROFILE resolves both delegated_tasks and ui_context using the profile's keyring secret without leaking keys in JSON.
+    prof_env = {**env, "DAODAN_PROFILE": "openai-personale"}
+    raw = delegated_tasks.raw_setting("commands", prof_env)
+    assert raw is not None and "sk-personal" not in raw and "sk-work" not in raw
+    built = delegated_tasks.engine_of(json.loads(raw), prof_env)
+    assert isinstance(built, engines.MukadeRemote) and built.model == "gpt-5.4-mini" and built.api_key == "sk-personal"
+    assert ui_context._has_runtime(prof_env) is True
+    ui_built = ui_context._runtime_engine(prof_env)
+    assert isinstance(ui_built, engines.MukadeRemote) and ui_built.api_key == "sk-personal"
+
+    # Selecting a Vago or Mukade profile activates it cleanly; deleting a saved profile removes only its own secret.
+    codex_desc = app.configure({"select_profile": "vago-codex-native"})
+    assert codex_desc["active_profile"] == "vago-codex-native" and app.engine["engine"] == "codex"
+    after_del = app.configure({"delete_profile": "openai-personale"})
+    assert "openai-personale" not in {p["id"] for p in after_del["profiles"]}
+    assert ("daodan", "openai-api-key:openai-lavoro") in deposit.held
+    assert ("daodan", "openai-api-key:openai-personale") not in deposit.held
+    assert not [path for path in work.rglob("*") if path.is_file() and (b"sk-work" in path.read_bytes() or b"sk-personal" in path.read_bytes())]
+
+
 def test_a_probe_tries_the_setting_it_is_given_and_keeps_nothing(tmp_path, deposit):
     log_path = tmp_path / "probe-log.json"
     mukade = _fake_mukade(
@@ -487,7 +595,7 @@ def test_engine_harnesses_and_models_http_routes_enforce_auth_and_validation(tmp
         server.server_close()
 
 
-def test_the_mcp_command_imports_nothing_from_the_folder_it_is_started_in(tmp_path):
+def test_the_mcp_command_imports_nothing_from_the_folder_it_is_started_in(tmp_path, monkeypatch):
     """A harness starts the command in the analysed project's folder: a file there named as a module of Daodan or
     of the standard library is no code of the host's, and running it would leave its mark."""
     import importlib.util
@@ -499,14 +607,19 @@ def test_the_mcp_command_imports_nothing_from_the_folder_it_is_started_in(tmp_pa
     assert launch["args"][0] == ("-I" if sys.flags.isolated else "-P")
     assert launch["args"][1:] == ["-m", "daodan.core.mcp_server", "--project", (tmp_path / "checkout").as_posix()]
     app = object.__new__(launcher.App)
-    app._lock, app.context = threading.Lock(), {"path": str(tmp_path / "checkout" / "tree")}
+    app._lock, app._wake, app._version = threading.Lock(), threading.Condition(), 0
+    app.context = {"path": str(tmp_path / "checkout" / "tree")}
     assert app.mcp() == launch and launcher._mcp_launch(None) is None
+    # This fixture runs from source. Both children need the same package root as an installed app.
+    monkeypatch.setenv("PYTHONPATH", str(HERE.parent))
     done = subprocess.run([launch["command"], *launch["args"][:-2], "--help"], cwd=project, capture_output=True,
-                          text=True, timeout=300, stdin=subprocess.DEVNULL,
-                          env={**os.environ, "PYTHONPATH": str(HERE.parent)})
+                          text=True, timeout=300, stdin=subprocess.DEVNULL)
     assert not mark.exists(), done.stderr
     if importlib.util.find_spec("mcp") is not None:  # with the SDK the server itself answers, the checkout's
         assert done.returncode == 0 and "--project" in done.stdout, done.stderr
+        monkeypatch.chdir(project)
+        app._warm()
+        assert app.mcp_ready == "ready" and not mark.exists()
 
 
 @pytest.mark.parametrize(("harness", "policy"), [
@@ -903,7 +1016,8 @@ def test_the_first_level_is_the_graph_in_groups_and_reads_no_outline(levels, tmp
     shown = ("grouping", "edges", "files", "unassigned")
     assert {key: top[key] for key in shown} == {key: whole[key] for key in shown}
     # no node is in an open group; an external service is a node of the nature fisico, a group of codice
-    assert [{**node, "group": None, "level": "fisico" if node["location"] == "external" else "codice"}
+    assert [{**node, "group": None, "level": "fisico" if node["location"] == "external" else "codice",
+             "natures": ["logico", "fisico"] if node["location"] == "external" else ["codice"]}
             for node in whole["nodes"]] == top["nodes"]
     assert (top["levels"], top["grouping"], top["open"]) == (["codice", "fisico"], "modules", [])
     web, server = group_of(top, "web/api.ts"), group_of(top, "server/app.py")
@@ -1954,6 +2068,56 @@ def test_the_button_keeps_the_choice_starts_a_chosen_pass_and_follows_its_end_ag
     assert service.ran == [None, "chosen", "none"] and recorded == ["done"] * 3
 
 
+def test_what_the_starts_lack_is_asked_with_the_choices_in_view_and_keeps_none(tmp_path, monkeypatch):
+    """`/api/app/foresee`: the choices as `run` checks them and the names of the values typed reach `plan.foresee`."""
+    from daodan.core import commands
+    service, asked = Choosing(("fresh",)), []
+    service.foresee = lambda *given: asked.append(given) or [{"root": ".", "state": "ready", "reasons": []}]
+    app = launcher.App(tmp_path / "work", environment={})
+    app.context = {"path": str(tmp_path)}
+    monkeypatch.setattr(app, "_active", lambda: (service, "run-1"))
+    typed = [{"root": ".", "names": ["TOKEN"]}]
+    assert app.foresee({"choices": [CI], "typed": typed}) == {"starts": [{"root": ".", "state": "ready", "reasons": []}]}
+    [(run_id, project, choices, names)] = asked
+    assert run_id == "run-1" and (project, choices, names) == (app._project(), [commands._choice(app._project(), CI)], typed)
+    for wrong in ({}, {"choices": {}}, {"choices": [], "typed": [{"root": "."}]}, {"choices": [], "typed": [{"root": ".", "names": [1]}]},
+                  {"choices": [{**CI, "port": 80}]}):
+        with pytest.raises(ValueError):
+            app.foresee(wrong)
+    assert len(asked) == 1 and commands.chosen(app._project()) is None and service.ran == []
+
+
+def test_a_file_of_a_start_is_kept_on_this_computer_only_where_the_start_has_it(tmp_path, monkeypatch):
+    """`/api/app/start-file`: the bytes of a path that a start of the folder has are kept, forgotten on request, and
+    refused for any other path and while an analysis runs."""
+    from daodan.core import commands
+    monkeypatch.setattr(commands, "shared_cache_dir", lambda: tmp_path / "shared")
+    alternative = {"kind": "starts", "root": "web", "files": [{"path": "/keys/public.pem", "saved": False}]}
+    app = launcher.App(tmp_path / "work", environment={})
+    app.context = {"path": str(tmp_path)}
+    service = SimpleNamespace(status=lambda *_, **__: {"plan": {"actions": [{}, {"alternatives": [alternative]}]}})
+    monkeypatch.setattr(app, "_active", lambda: (service, "run-1"))
+    monkeypatch.setattr(app, "state", lambda query: {"run": None})
+    server = app.serve(token="t")
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        port = server.server_address[1]
+        assert _upload(port, "/api/app/start-file?root=web&path=%2Fkeys%2Fpublic.pem", b"\x00key") == (200, {"run": None})
+        assert commands.start_files(app._project()) == {commands.env_slot_key("starts", "web"): {"/keys/public.pem": b"\x00key"}}
+        assert not (tmp_path / "shared").exists()  # in the vault alone
+        for query, data in (("root=web&path=%2Fetc%2Fpasswd", b"x"), ("root=api&path=%2Fkeys%2Fpublic.pem", b"x"), ("root=web", b"x"),
+                            ("root=web&path=%2Fkeys%2Fpublic.pem", b"x" * (commands.MAX_START_FILE + 1))):
+            assert _upload(port, f"/api/app/start-file?{query}", data)[0] == 400
+        app._following = app.context
+        with pytest.raises(ValueError, match="running"):
+            app.start_file(None, {"root": "web", "path": "/keys/public.pem"})
+        app._following = None
+        app.start_file(None, {"root": "web", "path": "/keys/public.pem"})
+        assert commands.start_files(app._project()) == {}
+    finally:
+        app.close()
+
+
 def test_an_analysis_that_is_over_is_made_again_whatever_its_end_and_refused_while_it_runs(tmp_path, monkeypatch):
     """`/api/app/retry`: a pass that ended fresh too is started again with what the person chose to run, and its end is
     followed again, so the project file gets the new revision; rules and a map recorded before ask no engine."""
@@ -2184,6 +2348,24 @@ def test_a_busy_project_is_no_failure_the_stream_skips_a_turn_and_a_read_answers
         server.server_close()
 
 
+@pytest.mark.parametrize("state", ["fresh", "partial", "unavailable", "failed", "off"])
+def test_the_stream_reads_a_pass_that_is_over_once(tmp_path, monkeypatch, state):
+    """A pass that is over, also with a graph an engine left partial, is not read again until a journal changes."""
+    class Service:
+        asked, root = 0, tmp_path / "map"
+
+        def status(self, run_id, *, delivery=True):
+            Service.asked += 1
+            return {"plan": None, "progress": None, "engine": {"state": state, "reason": None}}
+
+    monkeypatch.setattr(launcher, "TURN", 0.01)
+    monkeypatch.setattr(launcher, "RECHECK", 0.01)
+    app = launcher.App(tmp_path / "work", environment={})
+    app.service, app.context = Service(), {"run_id": "r", "path": str(tmp_path / "checkout")}
+    list(app.stream(quiet)({"run": "r", "max_seconds": "0.2"}, lambda: False))
+    assert Service.asked == 1
+
+
 def test_entry_questions_resume_after_the_run_budget_with_one_context_per_event(tmp_path, monkeypatch):
     from daodan.core import mcp_service
     from daodan.core import secret_mask
@@ -2295,6 +2477,8 @@ def test_the_app_classifies_one_form_once_for_two_callbacks_and_keeps_the_rule(t
         def run(self, task, say, cancelled):
             if "Classify this code shape" in task["prompt"]:
                 decision = {"kind": "controllo dell'interfaccia"}
+            elif "whole-system structure" in task["prompt"]:
+                decision = {"parts": "asked last"}
             else:
                 decision = {"disposition": "unresolved", "reason": "handler has no outgoing evidence"}
             decisions.append(decision)
@@ -2305,7 +2489,7 @@ def test_the_app_classifies_one_form_once_for_two_callbacks_and_keeps_the_rule(t
         app.map({})
         state = settled(app, "mapped")
         assert state["discovery"]["reviewed"]["unresolved"] == 2
-        assert [list(item)[0] for item in decisions] == ["kind", "disposition", "disposition"]
+        assert [list(item)[0] for item in decisions] == ["kind", "disposition", "disposition", "parts"]
         service.flows("panel", rules=[])
         restored = mcp_service.MapService(project)
         assert restored.flows("panel", shape_offset=0)["count"] == 0
@@ -2407,8 +2591,9 @@ def test_review_asks_a_refused_question_once_more_with_the_cause(tmp_path):
     wrong = {"text": '{"kind":"nonsense"}'}
     again = unknown.advance(wrong)
     assert again.endswith(shape) and "the kind 'nonsense' is not one of the allowed answers" in again
-    with pytest.raises(ValueError, match="entry form still unanswered: the kind 'nonsense' is not one"):
-        unknown.advance(wrong)
+    assert unknown.advance(wrong) is None  # refused twice, it stays open and no other question is left
+    left = unknown.counts["unanswered"]
+    assert left["count"] == 1 and "the kind 'nonsense' is not one of the allowed answers" in left["questions"][0]["cause"]
 
     review = flow_questions.Review(service, "again")
     assert review.prompt() == shape  # a refused answer recorded nothing
@@ -2421,8 +2606,8 @@ def test_review_asks_a_refused_question_once_more_with_the_cause(tmp_path):
     again = review.advance(long)
     said = f"the reason is {flow_paths.REASON_LIMIT + 1} characters long; at most {flow_paths.REASON_LIMIT} are taken"
     assert again.endswith(trace) and said in again
-    with pytest.raises(ValueError, match="the current entry is still unanswered: the reason is"):
-        review.advance(long)
+    assert review.advance(long) is None and said in review.counts["unanswered"]["questions"][0]["cause"]
+    assert review.counts["remaining"] == 1
     with pytest.raises(ValueError, match="requires a short reason"):
         flow_paths.review_reason("  ")
     assert review.counts["reviewed"] == {"accepted": 0, "excluded": 0, "unresolved": 0}
@@ -2830,7 +3015,8 @@ def test_each_analysis_keeps_its_own_pipeline_in_the_project_even_on_the_same_sn
     first, second = before["pipeline"]["steps"], after["pipeline"]["steps"]
     assert [s["id"] for s in first] == [s["id"] for s in second] == list(pipeline.IDS)
     assert first[6]["requested"] is False and first[6]["state"] == "skipped" and "outcome" not in first[6]
-    assert second[5]["reused"] and second[6]["requested"] is True and second[6]["outcome"] == "none"
+    assert second[pipeline.IDS.index("link_calls")]["reused"]
+    assert second[6]["requested"] is True and second[6]["outcome"] == "none"
     assert second[6]["problems"][0]["remedy"] == "start Docker"
     assert "local-only" not in json.dumps(after) and "problems" not in first[6]
     assert first[0]["outcome"] == "total" and first[1]["actions"][0]["outcome"] == "total"
@@ -3425,7 +3611,7 @@ def test_replacement_server_rebinds_an_existing_checkout_without_starting_work(t
         assert replacement.context["path"] == str(checkout)
         assert replacement.context["run_id"] == "app-" + commit[:12]
         assert replacement.service is service
-        factory.assert_called_once_with(checkout.parent)
+        factory.assert_called_once_with(checkout.parent, task_environment=replacement._task_environment)
         server = replacement.serve(token="t")
         threading.Thread(target=server.serve_forever, daemon=True).start()
         try:
@@ -3437,3 +3623,114 @@ def test_replacement_server_rebinds_an_existing_checkout_without_starting_work(t
             server.server_close()
         service.index.assert_not_called()
         service.create_run.assert_not_called()
+
+
+def test_replacement_server_restores_recorded_rev_resumes_running_pass_and_logs_corrupt_marker(tmp_path, monkeypatch, capsys):
+    from unittest.mock import Mock
+
+    commit = "c" * 40
+    url = "https://github.com/demo/shop"
+    checkout = tmp_path / "repositories" / "demo" / "shop" / commit / repository.CHECKOUT
+    checkout.mkdir(parents=True)
+    _sample_project_file(repository.project_path(checkout))
+    service = Mock()
+    service.runs.return_value = {"runs": [{"run_id": "app-" + commit[:12], "readable": True}]}
+    service.status.return_value = {"engine": {"state": "running"}}
+    monkeypatch.setattr(launcher, "MapService", Mock(return_value=service))
+    warmed, followed = threading.Event(), threading.Event()
+    monkeypatch.setattr(launcher.App, "_warm", lambda self: warmed.set())
+    monkeypatch.setattr(launcher.App, "_follow", lambda self: followed.set())
+
+    with closing(launcher.App(tmp_path, environment={}, desktop_session="same")) as first:
+        first.context = {"repository": repository.parse(url), "branch": "main", "commit": commit,
+                         "committed_at": "yesterday", "path": str(checkout)}
+        first.service = service
+        first._remember_selection()
+    with closing(launcher.App(tmp_path, environment={}, desktop_session="same")) as replacement:
+        assert replacement.recorded == {"state": "done", "rev": 1, "cause": None}
+        assert warmed.wait(2)
+        assert followed.wait(2)
+        service.index.assert_not_called()
+        service.create_run.assert_not_called()
+
+    (tmp_path / ".desktop-selection.json").write_text("{broken", encoding="utf-8")
+    with closing(launcher.App(tmp_path, environment={}, desktop_session="same")) as broken:
+        assert broken.context is None
+    assert "restore_selection skipped" in capsys.readouterr().err
+
+
+def test_open_file_prunes_previous_opened_copy(tmp_path):
+    first_sample = _sample_project_file(tmp_path / "one.daodan")
+    second_sample = _sample_project_file(tmp_path / "two.daodan")
+    work = tmp_path / "work"
+    with closing(launcher.App(work, environment={}, desktop_session="one")) as app:
+        first_copy = Path(app.project_open({"path": str(first_sample)})["project"])
+        assert first_copy.is_file()
+        second_copy = Path(app.project_open({"path": str(second_sample)})["project"])
+        assert second_copy.is_file()
+        assert not first_copy.exists()
+        assert list((work / "opened").glob("*.daodan")) == [second_copy]
+
+
+def test_held_caches_engine_catalog_and_opened_commands_until_changed(tmp_path, monkeypatch):
+    from daodan.core import commands as cmd_mod
+    from daodan.core import engines as eng_mod
+
+    sample = _sample_project_file(tmp_path / "shop.daodan")
+    work = tmp_path / "work"
+    catalog_calls = 0
+    listed_calls = 0
+    real_catalog = eng_mod.catalog_profiles
+    real_listed = cmd_mod.listed
+
+    def counting_catalog(*args, **kwargs):
+        nonlocal catalog_calls
+        catalog_calls += 1
+        return real_catalog(*args, **kwargs)
+
+    def counting_listed(*args, **kwargs):
+        nonlocal listed_calls
+        listed_calls += 1
+        return real_listed(*args, **kwargs)
+
+    with closing(launcher.App(work, environment={})) as app:
+        app.project_open({"path": str(sample)})
+        monkeypatch.setattr(eng_mod, "catalog_profiles", counting_catalog)
+        monkeypatch.setattr(cmd_mod, "listed", counting_listed)
+        first = app._held()
+        second = app._held()
+        assert first == second
+        assert catalog_calls == 1
+        assert listed_calls == 1
+        app.configure({"engine": None})
+        catalog_calls = 0
+        app._held()
+        app._held()
+        assert catalog_calls == 1
+        assert listed_calls == 1
+
+
+def test_reading_opens_project_file_once_per_request(tmp_path, monkeypatch):
+    sample = _sample_project_file(tmp_path / "shop.daodan")
+    work = tmp_path / "work"
+    opens = 0
+    real_open = project_file.open_project
+
+    def counting_open(*args, **kwargs):
+        nonlocal opens
+        opens += 1
+        return real_open(*args, **kwargs)
+
+    with closing(launcher.App(work, environment={})) as app:
+        app.project_open({"path": str(sample)})
+        monkeypatch.setattr(project_file, "open_project", counting_open)
+        history = app.project_history({})
+        assert history["head"] == 1
+        assert opens == 1
+
+
+def test_select_refuses_while_follow_is_finalizing(tmp_path):
+    with closing(launcher.App(tmp_path / "work", environment={})) as app:
+        app._finalizing = True
+        with pytest.raises(ValueError, match="work is in progress"):
+            app.select({"url": "https://github.com/demo/shop", "branch": "main"})

@@ -61,7 +61,7 @@ class Step(ABC, Generic[T]):
     WITHOUT: ClassVar[str | None] = None
     EXECUTES: ClassVar[str] = "no"
     DISCOVERY: ClassVar[bool] = False
-    AFTER_FAILURE: ClassVar[str | None] = None
+    AFTER_FAILURE: ClassVar[tuple[str, ...]] = ()
     TASKS: ClassVar[tuple[str, ...]] = ()
 
     def __init_subclass__(cls, **kwargs):
@@ -153,7 +153,8 @@ class Registry:
             self.by_name[step.NAME] = step
             self.products.update(step.PRODUCTS)
         for i, step in enumerate(self.steps):
-            if step.AFTER_FAILURE and self.by_name.get(step.AFTER_FAILURE) not in self.steps[i + 1:]:
+            following = tuple(other.NAME for other in self.steps[i + 1:] if other.NAME in step.AFTER_FAILURE)
+            if following != step.AFTER_FAILURE:
                 raise ValueError(f"{step.NAME}: invalid failure continuation")
 
     def replacing(self, *services: type[Step]) -> Registry:
@@ -192,7 +193,10 @@ class Registry:
         failed = record(**fixed, state={"const": "failed"}, outputs=record())
         return deepcopy({"input": record(**fixed, inputs=inputs), "output": {"oneOf": [success, partial, failed]},
                          "executes": step.EXECUTES, "discovery": step.DISCOVERY, "tasks": list(step.TASKS),
-                         "stops": step.WITHOUT is None, "after_failure": step.AFTER_FAILURE})
+                         "stops": step.WITHOUT is None,
+                         # Keep the first successor for clients reading the original v1 catalog.
+                         "after_failure": next(iter(step.AFTER_FAILURE), None),
+                         "continuations": list(step.AFTER_FAILURE)})
 
 
 def validate(message: dict, schema: dict) -> None:

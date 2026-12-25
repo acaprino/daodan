@@ -42,14 +42,14 @@ logic of Daodan's; the model is limited upstream; a later phase's work is done e
 ## Decision
 
 One owner in Daodan holds the fact «this code talks to this address», under the owner's rule that
-[code gathers the facts, the model judges and only a person confirms](2026-12-05-let-code-gather-facts-the-model-judge-and-only-a-person-confirm.md).
+[code gathers the facts, the model judges and only a person confirms](2026-12-22-separate-a-model-proposal-from-permission-to-run-it.md).
 The stack recognizer returns to declarations.
 
 ### Prerequisite and disclosure
 
 The [implementation plan](../plans/indirizzi-e-connessioni.md) starts with the
 [environment rules for Kiri](../specs/module-preparation-and-start.md#rules-for-an-authorised-run).
-Daodan checks every in-scope environment file with Secretlint, examples included. Kiri can already supply
+Daodan's secret check reads every in-scope environment file, examples included. Kiri can already supply
 [selected file and process inputs](../reference/configuration.md#project-settings-in-kiri) independently.
 Services receive their own declared references. Neither a model response nor a clean scan authorises a value.
 Private runs [check their output](../architecture/services/secrets-and-masking.md#how-daodan-checks-a-runs-output)
@@ -57,7 +57,7 @@ before publication. The proposed address task must also protect the source fragm
 
 For each candidate the configured model, including a remote one, may read the expression and only the
 declarations needed to explain its missing parts. Daodan substitutes references for known private values,
-then checks the text with Secretlint. If either protection fails the text is withheld and the reason recorded.
+then checks the text with the secret engine. If either protection fails the text is withheld and the reason recorded.
 The model may still see proprietary source. The task sends neither whole files nor the private mapping.
 
 ### Ownership and evidence

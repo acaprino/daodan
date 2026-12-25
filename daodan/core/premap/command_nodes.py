@@ -293,7 +293,8 @@ def just_imports(file: str, text: str) -> list[str]:
     root, said, picked = _tree("just", text)
     found = []
     for one in picked(root, ["import"]):
-        word = said(one.named_children[-1]).strip() if one.named_children else ""
+        parts = [child for child in one.named_children if child.type != "comment"]
+        word = said(parts[-1]).strip() if parts else ""
         quote = next((mark for mark in ("'''", '"""', "'", '"') if len(word) >= 2 * len(mark)
                       and word.startswith(mark) and word.endswith(mark)), "")
         path = word[len(quote):len(word) - len(quote)] if quote else word
@@ -303,21 +304,34 @@ def just_imports(file: str, text: str) -> list[str]:
 
 
 def _pairs(held, said):
-    """`(key, value node, line)` of a JSON object's pairs (the `json` grammar); a key is unquoted by `json` itself."""
+    """`(key, value node, line)` of a JSON/JSONC object's pairs; a key is unquoted by `json` itself."""
     for pair in held.named_children if held is not None and held.type == "object" else ():
         key, value = pair.child_by_field_name("key"), pair.child_by_field_name("value")
-        if pair.type == "pair" and key is not None and value is not None:
-            yield json.loads(said(key)), value, _line(pair)
+        if pair.type == "pair" and key is not None and key.type == "string" and value is not None:
+            try:
+                yield json.loads(said(key)), value, _line(pair)
+            except ValueError:
+                continue
 
 
 def json_strings(node, said) -> list[str]:
-    """The JSON string value (or string elements of a JSON array) of a tree-sitter `json` node."""
+    """The JSON string value (or string elements of a JSON array) of a tree-sitter `json`/`javascript` node."""
     if node is None:
         return []
     if node.type == "string":
-        return [json.loads(said(node))]
+        try:
+            return [json.loads(said(node))]
+        except ValueError:
+            return []
     if node.type == "array":
-        return [json.loads(said(item)) for item in node.named_children if item.type == "string"]
+        out = []
+        for item in node.named_children:
+            if item.type == "string":
+                try:
+                    out.append(json.loads(said(item)))
+                except ValueError:
+                    continue
+        return out
     return []
 
 
@@ -349,9 +363,16 @@ def _npm(file: str, text: str, npm: str):
 
 
 def _turbo(file: str, text: str, npm: str):
-    """Static reader for `turbo.json` / `turbo.jsonc` (v2 `tasks` or v1 `pipeline`) via tree-sitter `json`."""
-    root, said, _ = _tree("json", text)
-    top = next((part for part in root.named_children if part.type == "object"), None)
+    """Static reader for `turbo.json` / `turbo.jsonc` (v2 `tasks` or v1 `pipeline`)."""
+    if file.endswith(".jsonc"):
+        root, said, _ = _tree("javascript", f"({text}\n)")
+        stmt = next((part for part in root.named_children if part.type == "expression_statement"), None)
+        paren = next((part for part in (stmt.named_children if stmt else ())
+                      if part.type == "parenthesized_expression"), None)
+        top = next((part for part in (paren.named_children if paren else ()) if part.type == "object"), None)
+    else:
+        root, said, _ = _tree("json", text)
+        top = next((part for part in root.named_children if part.type == "object"), None)
     fields = {key: value for key, value, _ in _pairs(top, said)}
     section = fields.get("tasks") or fields.get("pipeline")
     nodes = []
@@ -359,8 +380,7 @@ def _turbo(file: str, text: str, npm: str):
         spec_fields = {key: value for key, value, _ in _pairs(spec, said)}
         needs = json_strings(spec_fields.get("dependsOn"), said)
         nodes.append(_node(file, line, name, ["npx", "--no", "turbo", "run", name], [], needs=needs))
-    gaps = [] if file.endswith(".jsonc") and nodes else _errors(root)
-    return nodes, {}, gaps
+    return nodes, {}, _errors(root)
 
 
 def _toml(text: str) -> tuple[dict, dict, list[str]]:
@@ -521,6 +541,15 @@ def _names(yaml, node) -> list[str]:
     return list(compose.mapping(node))
 
 
+def _build(yaml, node):
+    """A Compose `build` value with `args` reduced to argument names so values never leak."""
+    if not isinstance(node, yaml.MappingNode):
+        return _plain(yaml, node, set())
+    seen = {id(node)}
+    return {key: _names(yaml, value) if key == "args" else _plain(yaml, value, seen)
+            for key, (_, value) in compose.mapping(node).items()}
+
+
 def _compose(file: str, text: str, npm: str):
     yaml, document = _yaml(text)
     services = compose.mapping(document).get("services")
@@ -533,7 +562,8 @@ def _compose(file: str, text: str, npm: str):
         for field in COMPOSE_KEYS:
             if field in fields:
                 at, value = fields[field]
-                held = _names(yaml, value) if field == "environment" else _plain(yaml, value, set())
+                held = (_names(yaml, value) if field == "environment" else
+                        _build(yaml, value) if field == "build" else _plain(yaml, value, set()))
                 runs.append((_line_of(at), f"{field}: " + (
                     held if isinstance(held, str) else " ".join(held) if field == "environment"
                     else json.dumps(held, ensure_ascii=False, separators=(",", ":")))))

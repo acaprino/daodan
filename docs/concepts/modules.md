@@ -2,12 +2,38 @@
 
 [← Gaps](gaps.md) · [L2 · Concepts 4 of 5](../README.md#l2--concepts) · [Data model →](data-model.md)
 
-A **module** is a named part of a project. In the [example shop](../overview/what-is-daodan.md), the web app
-and the API are separate modules. Each has its own build configuration.
+A **technical module** is a unit that can be built, run or used independently. A web application,
+an API, a reusable library and a Terraform configuration can each be a technical module.
+A library needs no start command. Technical identity follows evidence from the project.
 
-**Is “Orders” a module too?** A folder of order handlers inside the API still belongs to the API's build.
-If the team wants to group the web form and its server handlers by responsibility, it can declare a logical
-module called “Orders”. The files keep their original owners.
+A technical module can itself contain technical modules. A build may include a library
+that in turn registers plugins. Each keeps its own identity and owns its own files.
+Record each direct membership with its evidence. A child of the library becomes a direct
+member of the outer build only if that build also registers it. Folder nesting determines
+file ownership. It cannot establish membership, a dependency or a functional grouping by itself.
+
+An independently usable development environment or orchestrator can be a technical parent.
+Check what the tools actually configure and which members they identify. A package manager
+version or an empty lockfile importer alone leaves both questions open. If a probe fails,
+preserve the declarations and report the gap.
+
+A Node package outside a workspace can still own a module. When a workspace omits it,
+Step 4 looks for its own dependencies and script source within its nearest package boundary.
+After a failed probe, the package also needs its own lock, a script or public entry, and
+no other package in that manager scope. A workspace definition leaves the decision
+to the manager. A package with a `workspace:` request needs evidence of its own
+start and build. If the inventory contains exposed script sources, at least one must
+parse. The declaration keeps its gap and cannot establish membership or a resolved
+dependency. See [Node project scope](../adr/2026-12-21-query-node-projects-at-their-declared-workspace-scope.md).
+
+A **functional module** groups the parts that carry out a responsibility. In the
+[example shop](../overview/what-is-daodan.md), “Orders” can include the web form, its API
+handlers and part of a shared library. A payment function can also coincide exactly with
+one technical module. Either way, file ownership and the technical count stay unchanged.
+
+Workflows, work cards and semantic analysis supply evidence for functional boundaries.
+Step 4 preserves explicit declarations and proposals. Inferring functions belongs to flow
+analysis. A folder name alone cannot establish one.
 
 To follow a request between the two modules, see [Flows and links](flows-and-links.md). To see how Daodan
 finds the modules themselves, see [Module discovery](../architecture/steps/04-find-modules.md) and the
@@ -15,7 +41,9 @@ finds the modules themselves, see [Module discovery](../architecture/steps/04-fi
 
 ## What a module is
 
-`modules.json` holds four sorts of module, on two levels that never mix.
+`modules.json` records four kinds of node. Its existing wire names distinguish structural
+nodes from logical groupings. In particular, `nature: virtual` denotes a structural container
+such as a workspace or a fallback source tree. It establishes no functional boundary.
 
 | Module | Where it comes from | `provenance` | `nature` |
 |---|---|---|---|
@@ -30,7 +58,7 @@ symbols (`path::Symbol`).
 
 Three rules hold everywhere:
 
-1. **A physical module comes from a build manifest, never from a folder name.** A project with `src/auth/`,
+1. **A technical module needs evidence of independent use.** A project with `src/auth/`,
    `src/billing/` and `src/orders/` under one `pyproject.toml` has one build unit. A split by responsibility is a
    declared or proposed module. See the
    [ADR](../adr/2026-12-09-take-modules-from-the-build-and-pagerank-only-as-a-reading-order.md).
@@ -66,10 +94,16 @@ is the gap `manifest_unreadable`.
   `packages/`. Its files belong to the build unit whose folder holds them.
 - **A member that a glob only selects.** A workspace pattern such as `packages/*` selects the units found there; it
   declares none. A member named without a glob and absent from the snapshot is the gap `member_missing`.
-- **A `Dockerfile`, a Compose file or a `requirements*.txt` alone.** These are runtime files: none is a build unit,
-  but each is enough for the source tree module to exist.
-- **Code that is not the project's own.** Paths the file inventory excludes (vendored, generated, documentation) are
-  left out of a module's language counts and of the pre-map's coverage check.
+- **A supporting file on its own.** A requirements list describes an environment. Adjacent Python
+  source gives the installer a usable project to describe. A valid Terraform configuration can
+  stand alone even when it calls no local modules. Comments alone supply no configuration.
+- **A file name or folder label.** A Compose service that can run independently is a technical
+  unit. Its image can come from an external registry. A Dockerfile, Helm chart or CocoaPods
+  declaration needs evidence of the corresponding build, distribution or usable target.
+  Keep the declaration and its links visible while that evidence is missing.
+- **An assumption about ownership.** Apply the same evidence rule to examples, templates,
+  generated files, caches and vendored code. A separate library can be maintained by the same
+  team. An external relationship preserves analysis of the files and the link to the consumer.
 
 Where the root holds no build unit and some file with a language, or a runtime file, lies outside every build unit,
 Daodan adds one module of provenance `virtual` and kind `source-tree` at `.`, so that those files have an owner.
@@ -107,7 +141,7 @@ root.
 
 A name counts as taken also when an unnamed unit sits in a folder of that name. `tool` is the tool as written, not
 its family. In `modules.json` every module has a name, so the tasks use only the first three forms. See the
-[ADR](../adr/2026-12-12-make-each-build-unit-a-module-and-classify-modules-on-four-orthogonal-axes-with-a-deterministic-key.md).
+[ADR](../adr/2026-12-21-preserve-technical-module-identity-across-nested-builds.md).
 
 ## File membership
 
@@ -246,7 +280,7 @@ command runs in the container ([safety model](../overview/safety-model.md)).
 `commands` is asked for every module, unless its setting selects the per-module planner, which plans only the
 modules `runnable` keeps. `runnable` judges each module; selecting among the commands the per-unit task gathered by
 that judgement is not applied yet
-([ADR](../adr/2026-12-18-let-the-model-plan-each-modules-environment-and-start-and-correct-it-from-kiris-report.md)).
+([ADR](../adr/2026-12-23-plan-module-commands-with-the-model-and-resolve-tool-versions-in-preparation.md)).
 
 ## Edges between modules
 
@@ -255,7 +289,7 @@ that judgement is not applied yet
 | `kind` | From → to | Source |
 |---|---|---|
 | `declares` | a build unit → the build unit it depends on | a dependency in the manifest that resolves to one unit of the project, by path or by name within the family; a dependency between two units of the pre-map |
-| `contains` | a workspace → its member | the workspace's member pattern |
+| `contains` | a technical parent → its direct member | a membership declaration or the build model, including nested workspaces |
 | `imports` | a module → the module that owns the imported file or symbol | resolved imports of the snapshot |
 | `calls` | a module → the module that owns the called symbol | resolved and observed calls between physical units or between responsibility modules, deduplicated by reference and target |
 | `uses` | a module → an external module | the evidence lines of the external module |
@@ -307,7 +341,8 @@ lists `modules`, each a build unit with `name`, `root`, `tool`, `manifest`, the 
 
 The classification constraints, which the product only flags, are errors in a reference. A case's `commands.json`
 (`daodan/real-commands-expected/v1`) lists the commands of each unit with the kinds `tests`, `starts`, `builds`,
-`prepares` and `debug`; a declared command has the grade `dichiarato` (declared), a proposal `proposto`.
+`prepares`, `debug`, `deploys`, `checks` and `maintains`. A declared command has the grade `dichiarato` (declared), a proposal `proposto`.
+The corpus accepts the last three only as declared commands, never as proposals. It grants no permission to run them.
 
 ## Structural limits
 

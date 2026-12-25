@@ -6,8 +6,8 @@ scripts, run by turbo), Playwright (`playwright test`); a script that names none
 the runner is whatever it starts). A script of the package it runs (`npm run test:unit`, `yarn test:unit`,
 `pnpm test:unit`) is read through. npm's placeholder (`echo "Error: no test specified" && exit 1`) declares nothing.
 
-Each is a `tests` entry `{root, runner, declared_in, args}`, `args` empty: the command is `npm run` of the script
-`declared_in` names, `npm test` for `test`. A package without the script states nothing: the dynamic step's gap,
+Each is a `tests` entry `{root, runner, declared_in, args}`, `args` empty. The package manager runs the script
+`declared_in` names. A package without the script states nothing: the dynamic step's gap,
 never a guessed command.
 
 A runner the package's other scripts start in a folder (a `cd` before it) where `test` starts none, as the

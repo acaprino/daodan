@@ -45,7 +45,8 @@ def reduce(out: Path) -> dict:
                for row in premap.get("sources") or ()}
     return {"modules": modules, "edges": [list(edge) for edge in edges],
             "module_gaps": [_gap(gap) for gap in graph.get("gaps") or ()],
-            "premap": {"sources": sources,
+            "premap": {"sources": sources, "routes": premap.get("routes", {}),
+                       "packages": len(premap.get("packages", ())),
                        "units": [{"root": unit.get("root"), "kind": unit.get("kind"), "name": unit.get("name"),
                                   "manifest": unit.get("manifest")} for unit in premap.get("units") or ()],
                        "gaps": [_gap(gap) for gap in premap.get("gaps") or ()]}}

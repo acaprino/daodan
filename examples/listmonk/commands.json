@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "listmonk",
   "commit": "14035ecb4d7381cfe8c02338d284e1c8f86fcde2",
-  "made": "2026-12-01",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "tests",
@@ -1167,6 +1167,626 @@
       "what": "Starts the listmonk Go backend under the Delve debugger.",
       "note": "Delve (dlv) must be installed separately.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "github.com/knadh/listmonk",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "goreleaser/goreleaser-action@v6"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:59",
+      "has": "goreleaser/goreleaser-action@v6",
+      "what": "Publish the release with GoReleaser.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "github.com/knadh/listmonk",
+      "root": ".",
+      "argv": [
+        "make",
+        "release"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:139",
+      "has": "release:",
+      "what": "Run the production GoReleaser publication target.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "peaceiris/actions-gh-pages@v3",
+        "job": "deploy",
+        "step": 10
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/github-pages.yml:67",
+      "has": "peaceiris/actions-gh-pages@v3",
+      "what": "Publish the site on GitHub Pages.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "docker push",
+        "job": "nightly",
+        "step": 13,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/nightly.yml:111",
+      "has": "docker push",
+      "what": "Push the container image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "docker push",
+        "job": "nightly",
+        "step": 13,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/nightly.yml:112",
+      "has": "docker push",
+      "what": "Push the container image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "docker push",
+        "job": "nightly",
+        "step": 13,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/nightly.yml:113",
+      "has": "docker push",
+      "what": "Push the container image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "docker push",
+        "job": "nightly",
+        "step": 13,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/nightly.yml:114",
+      "has": "docker push",
+      "what": "Push the container image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "docker push",
+        "job": "nightly",
+        "step": 13,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/nightly.yml:115",
+      "has": "docker push",
+      "what": "Push the container image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "docker push",
+        "job": "nightly",
+        "step": 13,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/nightly.yml:116",
+      "has": "docker push",
+      "what": "Push the container image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "docker push",
+        "job": "nightly",
+        "step": 13,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/nightly.yml:117",
+      "has": "docker push",
+      "what": "Push the container image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "docker push",
+        "job": "nightly",
+        "step": 13,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/nightly.yml:118",
+      "has": "docker push",
+      "what": "Push the container image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "gh release create",
+        "job": "nightly",
+        "step": 16,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/nightly.yml:145",
+      "has": "gh release create",
+      "what": "Create the GitHub release (prerelease).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/knadh/listmonk",
+      "root": ".",
+      "argv": [
+        "make",
+        "build-icons"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:88",
+      "has": "build-icons:",
+      "what": "Build the SVG icon sprite.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "Makefile:88"
+          },
+          {
+            "name": "python3",
+            "at": "Makefile:88"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/knadh/listmonk",
+      "root": ".",
+      "argv": [
+        "make",
+        "build-email-builder"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:107",
+      "has": "build-email-builder:",
+      "what": "Build the visual editor bundle.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "Makefile:107"
+          },
+          {
+            "name": "bun",
+            "at": "Makefile:107"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "tests",
+      "unit": "github.com/knadh/listmonk",
+      "root": ".",
+      "argv": [
+        "make",
+        "test"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:117",
+      "has": "test:",
+      "what": "Run the Go test suite.",
+      "in_daodan": "not measured",
+      "runner": "go test",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "Makefile:117"
+          },
+          {
+            "name": "go",
+            "at": "Makefile:117"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/knadh/listmonk",
+      "root": ".",
+      "argv": [
+        "make",
+        "pack-bin"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:129",
+      "has": "pack-bin:",
+      "what": "Embed the static assets into the existing executable.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "Makefile:129"
+          },
+          {
+            "name": "stuffbin",
+            "at": "Makefile:129"
+          },
+          {
+            "name": "bun",
+            "at": "Makefile:129"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/knadh/listmonk",
+      "root": ".",
+      "argv": [
+        "make",
+        "release-dry"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:134",
+      "has": "release-dry:",
+      "what": "Build a GoReleaser snapshot with publication skipped.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "Makefile:134"
+          },
+          {
+            "name": "goreleaser",
+            "at": "Makefile:134"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/knadh/listmonk",
+      "root": ".",
+      "argv": [
+        "make",
+        "build-dev-docker"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:144",
+      "has": "build-dev-docker:",
+      "what": "Build the local development services.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "Makefile:144"
+          },
+          {
+            "name": "docker",
+            "at": "Makefile:144"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/knadh/listmonk",
+      "root": ".",
+      "argv": [
+        "make",
+        "run-dev-docker"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:149",
+      "has": "run-dev-docker:",
+      "what": "Bring up the development services, wait for readiness and open a shell in dev.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "Makefile:149"
+          },
+          {
+            "name": "docker",
+            "at": "Makefile:149"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/knadh/listmonk",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "goreleaser/goreleaser-action@v6"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/nightly.yml:100",
+      "has": "goreleaser/goreleaser-action@v6",
+      "what": "Build the nightly snapshot with .goreleaser-nightly.yml. Separate later steps push container images and create the release.",
+      "in_daodan": "not measured",
+      "configured_in": [
+        ".github/workflows/nightly.yml:103"
+      ]
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/knadh/listmonk",
+      "root": ".",
+      "argv": [
+        "rm",
+        "-f",
+        "$(BIN)",
+        "$(FRONTEND_ICONS)",
+        "static/public/static/altcha.umd.js"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:111",
+      "has": "rm -f \"$(BIN)\" \"$(FRONTEND_ICONS)\" static/public/static/altcha.umd.js",
+      "what": "Deletes the program and the generated files of the frontend; the next line deletes the build output of the e-mail builder and dist.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/knadh/listmonk",
+      "root": ".",
+      "argv": [
+        "docker",
+        "compose",
+        "-f",
+        "dev/docker-compose.yml",
+        "down"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:156",
+      "has": "docker compose -f dev/docker-compose.yml down",
+      "what": "Stops the development services and keeps the database.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/knadh/listmonk",
+      "root": ".",
+      "argv": [
+        "docker",
+        "compose",
+        "-f",
+        "dev/docker-compose.yml",
+        "down",
+        "-v"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:161",
+      "has": "docker compose -f dev/docker-compose.yml down -v",
+      "what": "Removes the development services with their storage.",
+      "in_daodan": "not measured",
+      "note": "It erases the development database."
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "docker",
+        "buildx",
+        "imagetools",
+        "create",
+        "-t",
+        "listmonk/listmonk:nightly",
+        "listmonk/listmonk:nightly-amd64",
+        "listmonk/listmonk:nightly-arm64v8",
+        "listmonk/listmonk:nightly-armv6",
+        "listmonk/listmonk:nightly-armv7"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/nightly.yml:123",
+      "has": "docker buildx imagetools create -t listmonk/listmonk:nightly",
+      "what": "Publishes the nightly image for all the architectures under one name on Docker Hub; line 130 does it on the GitHub registry.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "docker",
+        "buildx",
+        "imagetools",
+        "inspect",
+        "listmonk/listmonk:nightly"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/nightly.yml:138",
+      "has": "docker buildx imagetools inspect listmonk/listmonk:nightly",
+      "what": "Prints the manifest of the nightly image just published on Docker Hub, and fails when it is not there; the next line does the same for the GitHub registry.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "scripts",
+      "root": ".",
+      "argv": [
+        "python3",
+        "scripts/check-i18n.py"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/docs/content/i18n.md:41",
+      "has": "python3 scripts/check-i18n.py",
+      "from_docs": true,
+      "what": "Checks the translation files against the English one and against the texts that the code uses.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "scripts",
+      "root": ".",
+      "argv": [
+        "python3",
+        "scripts/populate-dummy.py",
+        "--db",
+        "<address>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/populate-dummy.py:120",
+      "has": "p.add_argument(\"--db\"",
+      "what": "Fills a development database with generated lists, subscribers, campaigns, users and statistics, and replaces its mail server settings with a local mailhog.",
+      "in_daodan": "not measured",
+      "note": "No page or script names the command. It needs pg8000 from scripts/requirements.txt."
+    },
+    {
+      "kind": "maintains",
+      "unit": "scripts",
+      "root": ".",
+      "argv": [
+        "jq",
+        "-s",
+        "--indent",
+        "4",
+        "--sort-keys"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/refresh-i18n.sh:13",
+      "has": "jq -s --indent 4 --sort-keys",
+      "what": "The step of scripts/refresh-i18n.sh that gives every translation file the keys of the English one, with the English text where a translation is missing.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "maintains",
+      "unit": "scripts",
+      "root": ".",
+      "argv": [
+        "python3",
+        "scripts/translate-i18n.py"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/translate-i18n.py:36",
+      "has": "for f in glob(",
+      "what": "Has a language model of OpenAI translate the texts still in English in every translation file.",
+      "in_daodan": "not measured",
+      "note": "It needs $OPENAI_API_KEY and rewrites the files."
     }
   ],
   "environment": [
@@ -1479,7 +2099,7 @@
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/playwright.config.js:34",
           "how": "literal"
         }
@@ -1511,7 +2131,7 @@
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/playwright.config.js:34",
           "how": "literal"
         }
@@ -1672,11 +2292,10 @@
         "starts"
       ],
       "read_in": [
-        "docker-compose.yml:5",
-        "dev/docker-compose.yml:17"
+        "dev/docker-compose.yml:21"
       ],
       "required": true,
-      "default_in": "docker-compose.yml:5",
+      "default_in": null,
       "set_in": [
         {
           "where": "compose",
@@ -1689,7 +2308,7 @@
           "how": "literal"
         }
       ],
-      "what": "Superuser name for the PostgreSQL container in Docker Compose."
+      "what": "Superuser name for the PostgreSQL container in Docker Compose. The postgres image reads it, and so does the health check of the development container."
     },
     {
       "name": "POSTGRES_PASSWORD",
@@ -1698,12 +2317,9 @@
       "used_for": [
         "starts"
       ],
-      "read_in": [
-        "docker-compose.yml:6",
-        "dev/docker-compose.yml:16"
-      ],
+      "read_in": null,
       "required": true,
-      "default_in": "docker-compose.yml:6",
+      "default_in": null,
       "set_in": [
         {
           "where": "compose",
@@ -1716,7 +2332,7 @@
           "how": "literal"
         }
       ],
-      "what": "Superuser password for the PostgreSQL container in Docker Compose."
+      "what": "Superuser password for the PostgreSQL container in Docker Compose. The postgres image reads it."
     },
     {
       "name": "POSTGRES_DB",
@@ -1726,11 +2342,10 @@
         "starts"
       ],
       "read_in": [
-        "docker-compose.yml:7",
-        "dev/docker-compose.yml:18"
+        "dev/docker-compose.yml:21"
       ],
       "required": true,
-      "default_in": "docker-compose.yml:7",
+      "default_in": null,
       "set_in": [
         {
           "where": "compose",
@@ -1743,7 +2358,7 @@
           "how": "literal"
         }
       ],
-      "what": "Initial database created by the PostgreSQL container in Docker Compose."
+      "what": "Initial database created by the PostgreSQL container in Docker Compose. The postgres image reads it, and so does the health check of the development container."
     },
     {
       "name": "TZ",
@@ -1752,9 +2367,9 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "docker-compose.yml:38",
+      "read_in": null,
       "required": false,
-      "default_in": "docker-compose.yml:38",
+      "default_in": null,
       "set_in": [
         {
           "where": "compose",
@@ -1762,7 +2377,7 @@
           "how": "literal"
         }
       ],
-      "what": "Container timezone set in docker-compose.yml."
+      "what": "Container timezone set in docker-compose.yml, used for the time of the logs. The Go runtime reads it."
     },
     {
       "name": "LISTMONK_URL",
@@ -2028,7 +2643,7 @@
       ],
       "read_in": ".github/workflows/hodor-review.yml:30",
       "required": false,
-      "default_in": ".github/workflows/hodor-review.yml:30",
+      "default_in": null,
       "set_in": [
         {
           "where": "ci",
@@ -2037,6 +2652,121 @@
         }
       ],
       "what": "Model name used by the Hodor AI PR review workflow (default gpt-5.2)."
+    },
+    {
+      "name": "GITHUB_TOKEN",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/github-pages.yml:69",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/github-pages.yml:69",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/nightly.yml:143",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:64",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
+    },
+    {
+      "name": "GITHUB_OUTPUT",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/nightly.yml:33",
+        ".github/workflows/nightly.yml:36",
+        ".github/workflows/nightly.yml:92"
+      ],
+      "default_in": null,
+      "what": "GitHub Actions runner variable used by workflow steps.",
+      "used_for": [
+        "release"
+      ],
+      "units": [],
+      "set_in": []
+    },
+    {
+      "name": "NODE_ENV",
+      "secret": false,
+      "required": false,
+      "read_in": "static/admin/assets/js/email-builder/vite.config.ts:8",
+      "default_in": null,
+      "what": "Build or development mode selected by the frontend toolchain.",
+      "used_for": [
+        "builds",
+        "starts"
+      ],
+      "units": [
+        "@listmonk/email-builder"
+      ],
+      "set_in": []
+    },
+    {
+      "name": "TMPDIR",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/subimporter/importer.go:437",
+        "cmd/import.go:131"
+      ],
+      "default_in": null,
+      "what": "Folder for temporary files. The import of subscribers writes there through the Go library, and its tests set it to a folder of their own.",
+      "used_for": [
+        "tests"
+      ],
+      "units": [],
+      "set_in": [
+        {
+          "at": "internal/subimporter/importer_test.go:257",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "internal/subimporter/importer_test.go:651",
+          "where": "test",
+          "how": "variable"
+        }
+      ]
+    },
+    {
+      "name": "CI",
+      "secret": false,
+      "required": false,
+      "read_in": "tests/playwright.config.js:11",
+      "default_in": null,
+      "units": [
+        "listmonk-tests"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Selects the list reporter instead of list plus an HTML report."
+    },
+    {
+      "name": "HOME",
+      "secret": false,
+      "required": false,
+      "read_in": "listmonk@.service:13",
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "what": "Home directory of the systemd user, expanded by ExecStartPre to create the uploads directory."
     }
   ],
   "logins": [
@@ -2192,18 +2922,6 @@
       "unit": "@listmonk/email-builder",
       "what": "ports of vite and vite preview",
       "why": "neither package.json nor vite.config.ts specifies a server port; Vite defaults apply"
-    },
-    {
-      "class": "other_kind",
-      "unit": "github.com/knadh/listmonk",
-      "what": "Makefile targets clean (Makefile:110), release-dry (Makefile:134), release (Makefile:139), stop-dev-docker (Makefile:155), rm-dev-docker (Makefile:160), plus GoReleaser, Docker push, and GitHub release steps in .github/workflows/release.yml and nightly.yml",
-      "why": "cleanup, container teardown, and release publishing commands outside the five kinds"
-    },
-    {
-      "class": "other_kind",
-      "unit": "scripts",
-      "what": "scripts/check-i18n.py, scripts/populate-dummy.py, scripts/refresh-i18n.sh, and scripts/translate-i18n.py",
-      "why": "translation validation, AI translation, and dummy database population helper scripts"
     },
     {
       "class": "secret_in_source",

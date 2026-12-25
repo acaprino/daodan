@@ -11,6 +11,9 @@ only in Daodan's container
 `premap.EXECUTES` names the unit kinds `cmake-target`, `meson-target`, `make-target` and `autotools-project` for
 that reason.
 
+The problems met with these tools, the rule that holds today and the tests to run when one changes are in the
+[tool playbook](../../tool-playbook.md#c-and-c).
+
 ## How the family is recognised
 
 None of the family's sources (`cmake`, `meson`, `autotools`, `autotools-model`, `vcpkg`) is named in
@@ -37,7 +40,8 @@ Autotools configure first, into a build folder outside the project's copy:
 - The commands run through `container_runner.py`, behind the run's proxy, which opens the package registries and the
   hosts the person approved.
 - A cross compiler a preset, a Conan profile or a Meson cross file names is brought onto the path only where
-  `preparation.COMPILERS` knows it: `arm-none-eabi-gcc`, `-g++`, `-cc` and `-c++` (Arm GNU toolchain `15.2.rel1`).
+  `preparation.COMPILERS` knows it. For `arm-none-eabi-gcc`, `-g++`, `-cc` and `-c++`, Kiri installs
+  the requested Arm GNU toolchain or its latest stable release, verified against Arm's SHA-256 file.
   Any other compiler stays the configure's own failure.
 
 ## The compilation database is the common product
@@ -63,8 +67,8 @@ it. It is the one input of the C and C++ index, and every build gives it from it
 
 ## Ninja
 
-Ninja `1.13.2` is the wheel published on PyPI, checked by SHA-256 (`premap/meson.py`, `DOWNLOAD`;
-`preparation/meson.py`, `NINJA`). Daodan never reads a `build.ninja` file and Ninja has no card.
+Kiri prepares Ninja through [mise](../mise.md). An unversioned build uses the latest stable release.
+Daodan never reads a `build.ninja` file and Ninja has no card.
 
 - With Meson it is carried in every step, as Meson's backend.
 - With CMake it is carried in step 4 only, as a generator a preset may name (`container_runner.py`,

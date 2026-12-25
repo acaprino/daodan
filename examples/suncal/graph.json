@@ -1,0 +1,773 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "suncal",
+  "modules": [
+    {
+      "name": "suncal",
+      "root": ".",
+      "manifest": "pyproject.toml",
+      "tool": "setuptools",
+      "lockfile": null,
+      "languages": [
+        "python",
+        "ini",
+        "toml",
+        "yaml",
+        "shell",
+        "batchfile",
+        "inno-setup",
+        "markdown",
+        "tex",
+        "css",
+        "jupyter-notebook"
+      ],
+      "toolchains": [
+        {
+          "tool": "python",
+          "version": ">= 3.10",
+          "declared_in": "setup.cfg:32"
+        },
+        {
+          "tool": "python",
+          "version": "3.12.13",
+          "declared_in": "environment.yaml:7"
+        },
+        {
+          "tool": "setuptools",
+          "version": "*",
+          "declared_in": "pyproject.toml:2"
+        },
+        {
+          "tool": "pyqt",
+          "version": "6.11.0",
+          "declared_in": "environment.yaml:14"
+        },
+        {
+          "tool": "nuitka",
+          "version": "4.1.2",
+          "declared_in": "environment.yaml:18"
+        }
+      ],
+      "technologies": [
+        "python",
+        "pyqt",
+        "setuptools",
+        "pip",
+        "numpy",
+        "scipy",
+        "matplotlib",
+        "sympy",
+        "pint",
+        "markdown",
+        "pyyaml",
+        "python-dateutil",
+        "pytest",
+        "pytest-cov",
+        "flake8",
+        "pylint",
+        "conda",
+        "nuitka",
+        "pyinstaller",
+        "inno-setup",
+        "pandoc",
+        "jupyter"
+      ],
+      "start": {
+        "command": "python -m suncal.gui",
+        "declared_in": "README.md:67"
+      },
+      "test": {
+        "command": "py.test",
+        "declared_in": "test/readme.md:5",
+        "runner": "pytest",
+        "source": "project"
+      },
+      "runnable": true,
+      "description": "Sandia Uncertainty Calculator (SUNCAL): Python metrology library, five console CLI tools, and optional-extra PyQt6 desktop GUI for uncertainty propagation, curve fitting, decision risk, calibration intervals, R&R ANOVA, and end-to-end MQA.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "desktop"
+      ]
+    }
+  ],
+  "module_edges": [],
+  "externals": [
+    {
+      "name": "Pandoc",
+      "type": "altro",
+      "declared_in": [
+        "suncal/common/report.py:24",
+        "doc/Manual/buildman.sh:6"
+      ],
+      "used_by": [
+        "suncal/common/report.py::Report.save_odt",
+        "suncal/common/report.py::Report.save_docx",
+        "suncal/common/report.py::Report.save_tex",
+        "suncal/common/report.py::Report.save_pdf",
+        "doc/Manual/buildman.sh"
+      ]
+    },
+    {
+      "name": "pdfLaTeX",
+      "type": "altro",
+      "declared_in": [
+        "suncal/common/report.py:23"
+      ],
+      "used_by": [
+        "suncal/common/report.py::Report.save_pdf",
+        "suncal/gui/gui_settings.py::Settings"
+      ]
+    },
+    {
+      "name": "System clipboard",
+      "type": "servizio o API",
+      "declared_in": [
+        "suncal/gui/widgets/table.py:148"
+      ],
+      "used_by": [
+        "suncal/gui/widgets/table.py:148",
+        "suncal/gui/widgets/table.py:221",
+        "suncal/gui/page_csvload.py:61",
+        "suncal/gui/page_sweep.py:112"
+      ]
+    },
+    {
+      "name": "Default desktop programs",
+      "type": "applicazione",
+      "declared_in": [
+        "suncal/gui/gui_main.py:550"
+      ],
+      "used_by": [
+        "suncal/gui/gui_main.py::MainGUI.showmanual"
+      ]
+    },
+    {
+      "name": "jsDelivr",
+      "registry": "jsdelivr",
+      "type": "servizio o API",
+      "url": "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js",
+      "declared_in": [
+        "suncal/common/report.py:48"
+      ],
+      "used_by": [
+        "suncal/common/report.py::Report.get_html"
+      ]
+    },
+    {
+      "name": "PyPI",
+      "registry": "pypi",
+      "type": "servizio o API",
+      "declared_in": [
+        "README.md:30",
+        "doc/Manual/manual.md:714",
+        "environment.yaml:16"
+      ],
+      "used_by": [
+        "README.md",
+        "environment.yaml"
+      ]
+    },
+    {
+      "name": "GitHub",
+      "registry": "github",
+      "type": "servizio o API",
+      "url": "https://github.com/sandialabs/suncal",
+      "declared_in": [
+        "setup.cfg:14"
+      ],
+      "used_by": [
+        "setup.cfg"
+      ]
+    },
+    {
+      "name": "Github Pages",
+      "registry": "github.pages",
+      "type": "servizio o API",
+      "url": "https://sandialabs.github.io/suncal/",
+      "declared_in": [
+        "setup.cfg:6",
+        "README.md:59",
+        "installer.iss:7",
+        "suncal/common/report.py:1118"
+      ],
+      "used_by": [
+        "suncal/common/report.py::Report.save_html",
+        "setup.cfg",
+        "installer.iss"
+      ]
+    }
+  ],
+  "entry_points": {
+    "main": [
+      {
+        "module": "suncal",
+        "name": "Desktop GUI (python -m suncal.gui)",
+        "symbol": "suncal/gui/__main__.py::main",
+        "at": "suncal/gui/__main__.py:38",
+        "how": "python -m suncal.gui [project.yaml] (README.md:67); shows splash screen, warms Matplotlib/Markdown, optionally loads argv[1], and opens MainGUI"
+      },
+      {
+        "module": "suncal",
+        "name": "Desktop GUI installed gui_script (suncalui)",
+        "symbol": "suncal/gui/gui_main.py::main",
+        "at": "setup.cfg:54",
+        "how": "suncalui (README.md:63, setup.cfg:54); launches MainGUI directly without splash screen or CLI filename argument"
+      },
+      {
+        "module": "suncal",
+        "name": "CLI YAML project runner (suncalf / python -m suncal)",
+        "symbol": "suncal/__main__.py::main_setup",
+        "at": "setup.cfg:49",
+        "how": "suncalf <file.yaml> or python -m suncal <file.yaml> (suncal/__main__.py:412)"
+      },
+      {
+        "module": "suncal",
+        "name": "CLI uncertainty propagation (suncal)",
+        "symbol": "suncal/__main__.py::main_unc",
+        "at": "setup.cfg:48",
+        "how": "suncal <funcs...> --variables ... --uncerts ..."
+      },
+      {
+        "module": "suncal",
+        "name": "CLI reverse uncertainty (suncalrev)",
+        "symbol": "suncal/__main__.py::main_reverse",
+        "at": "setup.cfg:50",
+        "how": "suncalrev <funcs...> --solvefor ... --target ... --targetunc ..."
+      },
+      {
+        "module": "suncal",
+        "name": "CLI decision risk (suncalrisk)",
+        "symbol": "suncal/__main__.py::main_risk",
+        "at": "setup.cfg:51",
+        "how": "suncalrisk -LL ... -UL ... --procdist ..."
+      },
+      {
+        "module": "suncal",
+        "name": "CLI curve fit uncertainty (suncalfit)",
+        "symbol": "suncal/__main__.py::main_curvefit",
+        "at": "setup.cfg:52",
+        "how": "suncalfit -x ... -y ..."
+      },
+      {
+        "module": "suncal",
+        "name": "Third-party license generator",
+        "symbol": "suncal/gui/gen_licenses.py::build_license_html",
+        "at": "suncal/gui/gen_licenses.py:969",
+        "how": "python suncal/gui/gen_licenses.py (buildexe.bat:2, buildapp.sh:13)"
+      }
+    ],
+    "command": [
+      {
+        "module": "suncal",
+        "what": "suncal: compute GUM and Monte Carlo uncertainty propagation from CLI expressions",
+        "handler": "suncal/__main__.py::main_unc",
+        "at": "suncal/__main__.py:77"
+      },
+      {
+        "module": "suncal",
+        "what": "suncalf: run all calculations declared in a Suncal YAML project file",
+        "handler": "suncal/__main__.py::main_setup",
+        "at": "suncal/__main__.py:33"
+      },
+      {
+        "module": "suncal",
+        "what": "suncalrev: compute reverse uncertainty propagation solving for a target variable",
+        "handler": "suncal/__main__.py::main_reverse",
+        "at": "suncal/__main__.py:173"
+      },
+      {
+        "module": "suncal",
+        "what": "suncalrisk: compute process risk, PFA, and PFR given specification limits and distributions",
+        "handler": "suncal/__main__.py::main_risk",
+        "at": "suncal/__main__.py:259"
+      },
+      {
+        "module": "suncal",
+        "what": "suncalfit: compute curve fit uncertainty (line, polynomial, or exponential)",
+        "handler": "suncal/__main__.py::main_curvefit",
+        "at": "suncal/__main__.py:346"
+      }
+    ],
+    "screen": [
+      {
+        "module": "suncal",
+        "title": "Suncal Main Window",
+        "symbol": "suncal/gui/gui_main.py::MainGUI",
+        "at": "suncal/gui/gui_main.py:205"
+      },
+      {
+        "module": "suncal",
+        "title": "Select project component",
+        "symbol": "suncal/gui/gui_main.py::InsertCalcWidget",
+        "at": "suncal/gui/gui_main.py:129"
+      },
+      {
+        "module": "suncal",
+        "title": "Uncertainty Propagation",
+        "symbol": "suncal/gui/page_uncert.py::UncertPropWidget",
+        "at": "suncal/gui/page_uncert.py:14"
+      },
+      {
+        "module": "suncal",
+        "title": "Uncertainty Wizard",
+        "symbol": "suncal/gui/page_wizard.py::UncertWizard",
+        "at": "suncal/gui/page_wizard.py:43"
+      },
+      {
+        "module": "suncal",
+        "title": "Reverse Uncertainty",
+        "symbol": "suncal/gui/page_reverse.py::UncertReverseWidget",
+        "at": "suncal/gui/page_reverse.py:145"
+      },
+      {
+        "module": "suncal",
+        "title": "Uncertainty Sweep and Reverse Sweep",
+        "symbol": "suncal/gui/page_sweep.py::UncertSweepWidget",
+        "at": "suncal/gui/page_sweep.py:421"
+      },
+      {
+        "module": "suncal",
+        "title": "Curve Fit",
+        "symbol": "suncal/gui/page_curvefit.py::CurveFitWidget",
+        "at": "suncal/gui/page_curvefit.py:1345"
+      },
+      {
+        "module": "suncal",
+        "title": "Repeatability & Reproducibility Data",
+        "symbol": "suncal/gui/page_dataset.py::DataSetWidget",
+        "at": "suncal/gui/page_dataset.py:121"
+      },
+      {
+        "module": "suncal",
+        "title": "Decision Risk",
+        "symbol": "suncal/gui/page_risk.py::RiskWidget",
+        "at": "suncal/gui/page_risk.py:41"
+      },
+      {
+        "module": "suncal",
+        "title": "Calibration Intervals",
+        "symbol": "suncal/gui/page_interval.py::IntervalA3Widget",
+        "at": "suncal/gui/page_interval.py:477"
+      },
+      {
+        "module": "suncal",
+        "title": "End-to-end MQA",
+        "symbol": "suncal/gui/page_mqa.py::MqaWidget",
+        "at": "suncal/gui/page_mqa.py:1095"
+      },
+      {
+        "module": "suncal",
+        "title": "All-in-one Measurement System",
+        "symbol": "suncal/gui/page_meassys.py::MeasSysPage",
+        "at": "suncal/gui/page_meassys.py:1073"
+      },
+      {
+        "module": "suncal",
+        "title": "Distribution Explorer",
+        "symbol": "suncal/gui/page_distexplore.py::DistExploreWidget",
+        "at": "suncal/gui/page_distexplore.py:210"
+      },
+      {
+        "module": "suncal",
+        "title": "Suncal Settings",
+        "symbol": "suncal/gui/page_settings.py::PgSettingsDlg",
+        "at": "suncal/gui/page_settings.py:284"
+      },
+      {
+        "module": "suncal",
+        "title": "CSV Data Importer",
+        "symbol": "suncal/gui/page_csvload.py::SelectCSVData",
+        "at": "suncal/gui/page_csvload.py:28"
+      },
+      {
+        "module": "suncal",
+        "title": "Save report options",
+        "symbol": "suncal/gui/widgets/mkdown.py::SaveReportOptions",
+        "at": "suncal/gui/widgets/mkdown.py:149"
+      },
+      {
+        "module": "suncal",
+        "title": "About Suncal",
+        "symbol": "suncal/gui/page_about.py::AboutBox",
+        "at": "suncal/gui/page_about.py:37"
+      },
+      {
+        "module": "suncal",
+        "title": "Units Converter",
+        "symbol": "suncal/gui/tool_units.py::UnitsConverter",
+        "at": "suncal/gui/tool_units.py:18"
+      },
+      {
+        "module": "suncal",
+        "title": "t-Table",
+        "symbol": "suncal/gui/tool_ttable.py::TTableDialog",
+        "at": "suncal/gui/tool_ttable.py:14"
+      },
+      {
+        "module": "suncal",
+        "title": "Basic Risk Calculator",
+        "symbol": "suncal/gui/tool_risk.py::SimpleRiskWidget",
+        "at": "suncal/gui/tool_risk.py:11"
+      },
+      {
+        "module": "suncal",
+        "title": "Risk Curves",
+        "symbol": "suncal/gui/tool_riskcurves.py::RiskSweeper",
+        "at": "suncal/gui/tool_riskcurves.py:197"
+      }
+    ],
+    "action": [
+      {
+        "module": "suncal",
+        "label": "Project -> New / Load / Save / Calculate All / Save Project Report / Preferences / Exit",
+        "in": "suncal/gui/gui_main.py",
+        "at": "suncal/gui/gui_main.py:258",
+        "handler": "suncal/gui/gui_main.py::MainGUI.load_project",
+        "does": "manages multi-component YAML projects, batch calculations, project reports, and QSettings preferences"
+      },
+      {
+        "module": "suncal",
+        "label": "Insert calculation component buttons and submenu",
+        "in": "suncal/gui/gui_main.py",
+        "at": "suncal/gui/gui_main.py:146",
+        "handler": "suncal/gui/gui_main.py::MainGUI.add_component",
+        "does": "instantiates a new project component and attaches its calculation page and menu"
+      },
+      {
+        "module": "suncal",
+        "label": "Calculate button on Uncertainty Propagation",
+        "in": "suncal/gui/page_uncert_input.py",
+        "at": "suncal/gui/page_uncert_input.py:1283",
+        "handler": "suncal/gui/page_uncert.py::UncertPropWidget.calculate",
+        "does": "validates functions and units, runs GUM and Monte Carlo calculation, and slides to PageOutput"
+      },
+      {
+        "module": "suncal",
+        "label": "Save Report and Save Monte Carlo Samples (CSV / NPZ)",
+        "in": "suncal/gui/page_uncert.py",
+        "at": "suncal/gui/page_uncert.py:71",
+        "handler": "suncal/gui/page_uncert.py::UncertPropWidget.save_report",
+        "does": "exports reports via SaveReportOptions or writes Monte Carlo samples to CSV/NPZ"
+      },
+      {
+        "module": "suncal",
+        "label": "Tools menu utility dialogs",
+        "in": "suncal/gui/gui_main.py",
+        "at": "suncal/gui/gui_main.py:342",
+        "handler": "suncal/gui/gui_main.py::MainGUI.showunits",
+        "does": "opens Units Converter, t-Table, Basic Risk Calculator, Risk Curves, or Distribution Explorer"
+      },
+      {
+        "module": "suncal",
+        "label": "Help -> Help / User Manual / About",
+        "in": "suncal/gui/gui_main.py",
+        "at": "suncal/gui/gui_main.py:268",
+        "handler": "suncal/gui/gui_main.py::MainGUI.showmanual",
+        "does": "toggles the inline HelpWindow dock, opens SUNCALmanual.pdf via QDesktopServices, or opens AboutBox"
+      }
+    ],
+    "event": [
+      {
+        "module": "suncal",
+        "what": "OS light/dark color scheme change updates Matplotlib plot style and Markdown viewer CSS",
+        "symbol": "suncal/gui/gui_styles.py::darkmode_signal",
+        "at": "suncal/gui/gui_main.py:375"
+      },
+      {
+        "module": "suncal",
+        "what": "MainGUI closeEvent prompts for confirmation when the project contains components",
+        "symbol": "suncal/gui/gui_main.py::MainGUI.closeEvent",
+        "at": "suncal/gui/gui_main.py:738"
+      }
+    ],
+    "hook": [
+      {
+        "module": "suncal",
+        "symbol": "suncal/gui/gui_common.py::handle_exception",
+        "at": "suncal/gui/gui_common.py:36",
+        "runs": "installed on sys.excepthook when suncal.gui.gui_common is imported to display unhandled exceptions in a QMessageBox"
+      },
+      {
+        "module": "suncal",
+        "symbol": "suncal/gui/gui_common.py::_qtbreakpoint",
+        "at": "suncal/gui/gui_common.py:16",
+        "runs": "installed on sys.breakpointhook to call pyqtRemoveInputHook() before pdb.set_trace()"
+      }
+    ],
+    "test": [
+      {
+        "module": "suncal",
+        "at": "test/test_cli.py:14",
+        "symbol": "test/test_cli.py::test_file",
+        "runner": "pytest"
+      },
+      {
+        "module": "suncal",
+        "at": "test/test_config.py:11",
+        "symbol": "test/test_config.py::test_color",
+        "runner": "pytest"
+      },
+      {
+        "module": "suncal",
+        "at": "test/test_uncertainty.py:13",
+        "symbol": "test/test_uncertainty.py::test_chain",
+        "runner": "pytest"
+      },
+      {
+        "module": "suncal",
+        "at": "test/test_curvefit.py:29",
+        "symbol": "test/test_curvefit.py::test_linefit1",
+        "runner": "pytest"
+      },
+      {
+        "module": "suncal",
+        "at": "test/test_risk.py:7",
+        "symbol": "test/test_risk.py::test_risknorm",
+        "runner": "pytest"
+      },
+      {
+        "module": "suncal",
+        "at": "test/test_project.py:14",
+        "symbol": "test/test_project.py::test_saveload_fname",
+        "runner": "pytest"
+      },
+      {
+        "module": "suncal",
+        "at": "test/test_report.py:10",
+        "symbol": "test/test_report.py::test_format",
+        "runner": "pytest"
+      },
+      {
+        "module": "suncal",
+        "at": "test/test_mqa.py:9",
+        "symbol": "test/test_mqa.py::test_cannonball",
+        "runner": "pytest"
+      }
+    ]
+  },
+  "routes": [],
+  "external_calls": [
+    {
+      "caller": "suncal/common/report.py:1133",
+      "to": "Pandoc",
+      "kind": "subprocess",
+      "what": "Converts Markdown report on stdin to ODT via pandoc -o <fname>.",
+      "at": "suncal/common/report.py:1133"
+    },
+    {
+      "caller": "suncal/common/report.py:1155",
+      "to": "Pandoc",
+      "kind": "subprocess",
+      "what": "Converts Markdown report on stdin to DOCX via pandoc -o <fname>.",
+      "at": "suncal/common/report.py:1155"
+    },
+    {
+      "caller": "suncal/common/report.py:1183",
+      "to": "Pandoc",
+      "kind": "subprocess",
+      "what": "Converts Markdown report on stdin to standalone LaTeX (.tex) extracting media into images/.",
+      "at": "suncal/common/report.py:1183"
+    },
+    {
+      "caller": "suncal/common/report.py:1212",
+      "to": "Pandoc",
+      "kind": "subprocess",
+      "what": "Converts Markdown report on stdin to PDF via pandoc -o <fname> --pdf-engine=<latex_path>.",
+      "at": "suncal/common/report.py:1212"
+    },
+    {
+      "caller": "suncal/common/report.py:1212",
+      "to": "pdfLaTeX",
+      "kind": "subprocess",
+      "what": "Passed to Pandoc as --pdf-engine to typeset PDF reports.",
+      "at": "suncal/common/report.py:1212"
+    },
+    {
+      "caller": "suncal/gui/widgets/table.py:148",
+      "to": "System clipboard",
+      "kind": "desktop clipboard",
+      "what": "Reads clipboard text to paste rows into editable measurement tables.",
+      "at": "suncal/gui/widgets/table.py:148"
+    },
+    {
+      "caller": "suncal/gui/widgets/table.py:221",
+      "to": "System clipboard",
+      "kind": "desktop clipboard",
+      "what": "Copies selected measurement table cells to the system clipboard.",
+      "at": "suncal/gui/widgets/table.py:221"
+    },
+    {
+      "caller": "suncal/gui/page_csvload.py:61",
+      "to": "System clipboard",
+      "kind": "desktop clipboard",
+      "what": "Reads raw CSV text from the system clipboard when importing from clipboard.",
+      "at": "suncal/gui/page_csvload.py:61"
+    },
+    {
+      "caller": "suncal/gui/gui_main.py:550",
+      "to": "Default desktop programs",
+      "kind": "desktop API",
+      "what": "Opens bundled SUNCALmanual.pdf with QtGui.QDesktopServices.openUrl.",
+      "at": "suncal/gui/gui_main.py:550"
+    },
+    {
+      "caller": "suncal/common/report.py:48",
+      "to": "jsdelivr",
+      "kind": "HTTPS",
+      "method": "GET",
+      "path": "/npm/mathjax@3/es5/tex-svg.js",
+      "what": "Embedded script src URL in generated HTML reports when mathfmt is latex (loaded by browser).",
+      "at": "suncal/common/report.py:48"
+    },
+    {
+      "caller": "suncal/common/report.py:1118",
+      "to": "github.pages",
+      "kind": "HTTPS",
+      "what": "Footer hyperlink to https://sandiapsl.github.io embedded in saved HTML reports.",
+      "at": "suncal/common/report.py:1118"
+    }
+  ],
+  "stores": {
+    "settings/SandiaUncertCalc.ini": {
+      "kind": "ini file (Qt QSettings)",
+      "declared_in": "suncal/gui/gui_settings.py:24",
+      "reads": [
+        "suncal/gui/gui_settings.py:46",
+        "suncal/gui/gui_settings.py:144",
+        "suncal/gui/gui_settings.py:241",
+        "suncal/gui/gui_settings.py:252",
+        "suncal/gui/gui_settings.py:263"
+      ],
+      "writes": [
+        "suncal/gui/gui_settings.py:53",
+        "suncal/gui/gui_settings.py:154",
+        "suncal/gui/gui_settings.py:247",
+        "suncal/gui/gui_settings.py:257",
+        "suncal/gui/gui_settings.py:272"
+      ]
+    },
+    "filesystem/project_yaml": {
+      "kind": "user YAML project files",
+      "declared_in": "suncal/project/project.py:115",
+      "reads": [
+        "suncal/project/project.py:142",
+        "suncal/project/component.py:111"
+      ],
+      "writes": [
+        "suncal/project/project.py:125",
+        "suncal/project/component.py:93"
+      ]
+    },
+    "filesystem/data_files": {
+      "kind": "user CSV, NPZ, and YAML equipment files",
+      "declared_in": "suncal/gui/page_csvload.py:64",
+      "reads": [
+        "suncal/gui/page_csvload.py:64",
+        "suncal/gui/widgets/equipment.py:331"
+      ],
+      "writes": [
+        "suncal/project/proj_uncert.py:143",
+        "suncal/project/proj_uncert.py:148",
+        "suncal/gui/page_curvefit.py:808",
+        "suncal/gui/widgets/equipment.py:324"
+      ]
+    },
+    "filesystem/report_files": {
+      "kind": "exported HTML, Markdown, LaTeX, ODT, DOCX, and PDF reports",
+      "declared_in": "suncal/common/report.py:1120",
+      "reads": [],
+      "writes": [
+        "suncal/__main__.py:29",
+        "suncal/common/report.py:1120",
+        "suncal/common/report.py:1133",
+        "suncal/common/report.py:1155",
+        "suncal/common/report.py:1183",
+        "suncal/common/report.py:1212",
+        "suncal/gui/widgets/mkdown.py:254"
+      ]
+    },
+    "filesystem/manual_pdf": {
+      "kind": "bundled PDF user manual",
+      "declared_in": "suncal/gui/gui_main.py:549",
+      "reads": [
+        "suncal/gui/gui_main.py:549"
+      ],
+      "writes": [
+        "doc/Manual/buildman.sh:11"
+      ]
+    }
+  },
+  "config": [
+    {
+      "name": "pyproject.toml",
+      "at": "pyproject.toml:1",
+      "what": "PEP 517/518 build-system declaration using setuptools.build_meta."
+    },
+    {
+      "name": "setup.cfg",
+      "at": "setup.cfg:1",
+      "what": "Package metadata, Python >= 3.10 constraint, install_requires, optional gui extra (pyqt6), 5 console_scripts, and suncalui gui_scripts."
+    },
+    {
+      "name": "MANIFEST.in",
+      "at": "MANIFEST.in:1",
+      "what": "Source distribution inclusion rules for LICENSE, changes.md, Matplotlib styles, bundled PDF manual, and test fixtures."
+    },
+    {
+      "name": "environment.yaml",
+      "at": "environment.yaml:1",
+      "what": "Conda environment (suncalbuild, Python 3.12.13, PyQt 6.11.0, Nuitka 4.1.2, pip-licenses) for building the Windows standalone executable."
+    },
+    {
+      "name": ".flake8",
+      "at": ".flake8:1",
+      "what": "Flake8 linter configuration (max-line-length = 120)."
+    },
+    {
+      "name": ".pylintrc",
+      "at": ".pylintrc:1",
+      "what": "Pylint configuration (max-line-length = 120, mathematical good-names, legacy PyQt5 extension-pkg-whitelist)."
+    },
+    {
+      "name": "installer.iss",
+      "at": "installer.iss:1",
+      "what": "Inno Setup script building SuncalInstall from dist\\Suncal\\, doc\\Examples\\, and doc\\SUNCALmanual.pdf."
+    },
+    {
+      "name": "uncertwin.spec",
+      "at": "uncertwin.spec:1",
+      "what": "Legacy PyInstaller onedir spec for Windows targeting suncal\\gui\\__main__.py."
+    },
+    {
+      "name": "uncertwinonefile.spec",
+      "at": "uncertwinonefile.spec:1",
+      "what": "Legacy PyInstaller onefile spec for Windows targeting suncal\\gui\\__main__.py."
+    },
+    {
+      "name": "uncertmac.spec",
+      "at": "uncertmac.spec:1",
+      "what": "Legacy PyInstaller macOS .app spec referencing removed suncal/startui.py."
+    },
+    {
+      "name": "suncal/common/style/suncal_light.mplstyle",
+      "at": "suncal/common/style/suncal_light.mplstyle:1",
+      "what": "Bundled Matplotlib light-mode plot style loaded by activate_plotstyle."
+    },
+    {
+      "name": "suncal/common/style/suncal_dark.mplstyle",
+      "at": "suncal/common/style/suncal_dark.mplstyle:1",
+      "what": "Bundled Matplotlib dark-mode plot style loaded by activate_plotstyle."
+    }
+  ],
+  "gaps": [
+    {
+      "what": "No HTTP routes or network servers exist in suncal",
+      "why": "Suncal is a local desktop GUI, CLI suite, and Python scientific library; external URLs are static links and an HTML MathJax CDN script tag."
+    },
+    {
+      "what": "Standalone debug __main__ blocks in individual GUI pages were not listed as product entry points",
+      "why": "suncal/gui/page_meassys.py:1227, page_mqa.py:1260, page_risk.py:467, page_settings.py:426, page_wizard.py:1324, tool_risk.py:112, and tool_riskcurves.py:272 are ad-hoc developer harnesses for single widgets rather than user entry points."
+    }
+  ]
+}

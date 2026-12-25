@@ -45,6 +45,10 @@ is missing, wrong, or set where the technology has no card.
 | `support` | How far Daodan supports the entry: `full`, `partial` or `none` | Stack Analyzer's rule, the category and `READERS` (`registry_build.support`) |
 | `card` | The technology's [planner card](planner-cards.md): the file of the expert that holds it, from `daodan/core/` | `PLANNING` of the experts in `preparation.TECHNOLOGIES` (`registry_build.cards`) |
 
+The `from` field identifies the source of a name. Entries marked `catalogue_only` preserve
+identifiers for older maps and have `support: none`. Stack Analyzer exports this flag as
+`catalogueOnly`. Shared readers and parent rules can still supply evidence for other entries.
+
 For a framework or library, `none` means no detection rule, `partial` means detection alone and
 `full` adds a dedicated reader. For tools and services, detection alone counts as `full`.
 A UI tag identifies a target. Check [launch support](../technology-support.md#interfaces-and-devices)

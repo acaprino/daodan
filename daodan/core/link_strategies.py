@@ -82,10 +82,14 @@ class IpcCommandAdapter:
         declaration = facts.declarations.get(lexical) if facts is not None else None
         if (command and declaration and declaration["file"].endswith(".rs") and not edge_view.uncertainty(ref)
                 and (ref.get("target_id") == lexical or edge_view.into_command_sdk(ref))):
+            target = facts.node(lexical)
+            if target is None:
+                return None, {"site": site, "symbol": caller,
+                              "reason": "Tauri invoke: target function has no graph node"}
             return LinkMatch(
                 kind=self.kind,
                 source=caller,
-                target=facts.node(lexical),
+                target=target,
                 site=site,
                 confidence="dedotto",
                 resolver="tauri-invoke",
@@ -115,7 +119,81 @@ class IpcCommandAdapter:
         return matches, gaps
 
 
+class IpcEventAdapter:
+    """Isolated IPC event link adapter encapsulating Tauri emit/listen bindings outside generic link assembly."""
+
+    @property
+    def kind(self) -> str:
+        return "ipc_event"
+
+    def match_ref(self, ref: dict, facts: Any, caller: str, site: str) -> tuple[LinkMatch | None, dict | None]:
+        if "tauri_event" not in ref:
+            return None, None
+        happened = ref["tauri_event"]
+        if happened["name"] is None:
+            return None, {"site": site, "symbol": caller, "reason": "Tauri event: the name is not a string literal"}
+        callback = happened.get("handler") or {}
+        named_callback = (
+            facts.targets(callback["name"], ref["file"], callback["line"], callback["column"], ("function", "method"))
+            if facts is not None and callback.get("name") else []
+        )
+        # A listener ends at the function its callback names; a closure is no declaration and stays where it is held.
+        node = (facts.node(named_callback[0]) if len(named_callback) == 1 else None) or caller
+        return LinkMatch(
+            kind=self.kind,
+            source=node,
+            target=happened["name"],
+            site=site,
+            confidence="dedotto",
+            resolver="tauri-event",
+            attributes={"direction": happened["kind"], "file": ref["file"], "name": happened["name"]},
+        ), None
+
+    @staticmethod
+    def pair_endpoints(matches: list[LinkMatch]) -> list[LinkMatch]:
+        """Pair cross-bridge emit and listen endpoints (Rust <-> UI page) sharing one event name."""
+        sent = [m for m in matches if m.attributes.get("direction") != "listen"]
+        heard = [m for m in matches if m.attributes.get("direction") == "listen"]
+        paired: list[LinkMatch] = []
+        for out in sent:
+            out_rs = str(out.attributes.get("file") or "").endswith(".rs")
+            for into in heard:
+                if out.attributes.get("name") == into.attributes.get("name") and (
+                    out_rs != str(into.attributes.get("file") or "").endswith(".rs")
+                ):
+                    paired.append(LinkMatch(
+                        kind=out.kind,
+                        source=out.source,
+                        target=into.source,
+                        site=out.site,
+                        confidence=out.confidence,
+                        resolver=out.resolver,
+                        attributes={"target_site": into.site, "event": out.attributes["name"]},
+                    ))
+        return paired
+
+    def match(self, facts: Any, view: dict, rules: list[dict]) -> tuple[list[LinkMatch], list[dict]]:
+        endpoints: list[LinkMatch] = []
+        gaps: list[dict] = []
+        for ref in view.get("references") or ():
+            if ref.get("kind") != "call":
+                continue
+            caller = (facts.node(ref["caller"]) if facts is not None and ref.get("caller") else None) or ref["file"]
+            site = f"{ref['file']}:{ref['span'][0]}"
+            found, gap = self.match_ref(ref, facts, caller, site)
+            if found is not None:
+                endpoints.append(found)
+            if gap is not None:
+                gaps.append(gap)
+        return self.pair_endpoints(endpoints), gaps
+
+
+def native_dispatch_callers(view: dict) -> set[str]:
+    """Callers that dispatch native IPC commands in `view`."""
+    return {r["caller"] for r in view.get("references") or () if "tauri_command" in r and r.get("caller")}
+
+
 @functools.cache
 def default_link_router() -> LinkRouter:
     """Default router of registered pluggable boundary link adapters."""
-    return LinkRouter((IpcCommandAdapter(),))
+    return LinkRouter((IpcCommandAdapter(), IpcEventAdapter()))

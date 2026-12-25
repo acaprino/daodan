@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "chi",
   "commit": "c64ed7d6635f33a8b2feaff7dcfa55677023ac7d",
-  "made": "2026-12-01",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "tests",
@@ -174,7 +174,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/go-chi/chi/v5",
       "root": ".",
       "argv": [
@@ -199,7 +199,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "rest-example",
       "root": "_examples/rest",
       "argv": [
@@ -673,6 +673,81 @@
       "what": "Starts the versions example HTTP server under the Delve debugger.",
       "note": "dlv must be installed separately, and _examples/versions/main.go:14-17 imports github.com/go-chi/chi/v5/_examples/versions/... rather than module versions.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "github.com/go-chi/chi/v5",
+      "root": ".",
+      "argv": [
+        "make",
+        "test-router"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:13",
+      "has": "test-router:",
+      "what": "Run the race-enabled Go tests for the root router.",
+      "in_daodan": "not measured",
+      "runner": "go test",
+      "scope": "unit",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "Makefile:13"
+          },
+          {
+            "name": "go",
+            "at": "Makefile:13"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "tests",
+      "unit": "github.com/go-chi/chi/v5",
+      "root": ".",
+      "argv": [
+        "make",
+        "test-middleware"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:17",
+      "has": "test-middleware:",
+      "what": "Run the race-enabled Go tests for the middleware package.",
+      "in_daodan": "not measured",
+      "runner": "go test",
+      "scope": "unit",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "Makefile:17"
+          },
+          {
+            "name": "go",
+            "at": "Makefile:17"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/go-chi/chi/v5",
+      "root": ".",
+      "argv": [
+        "goimports",
+        "-w",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CONTRIBUTING.md:22",
+      "has": "goimports -w .",
+      "from_docs": true,
+      "what": "Formats the Go code and puts its imports in order.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -725,8 +800,8 @@
     {
       "class": "other_kind",
       "unit": "github.com/go-chi/chi/v5",
-      "what": "Makefile:2 (all banner target) and CONTRIBUTING.md:22 (goimports -w . formatter)",
-      "why": "informational echo target and code formatting command: none of the five kinds"
+      "what": "make all (Makefile:2).",
+      "why": "It only prints a banner."
     },
     {
       "class": "secret_in_source",
@@ -757,6 +832,11 @@
       "unit": "github.com/go-chi/chi/v5",
       "what": "_examples/logging/main.go starts nothing",
       "why": "its main() body is empty and only points readers to external github.com/go-chi/httplog"
+    },
+    {
+      "what": "No deployment or publication command was found.",
+      "why": "The root Makefile and the GitHub Actions CI workflow cover tests and a local documentation server. Neither publishes a release.",
+      "class": "not_established"
     }
   ]
 }

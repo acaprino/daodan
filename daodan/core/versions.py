@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from functools import lru_cache
 from itertools import takewhile
 from pathlib import PurePosixPath
-from string import ascii_letters, digits
+from string import ascii_letters, ascii_lowercase, digits
 
 from packaging.specifiers import InvalidSpecifier, SpecifierSet
 from packaging.version import Version as PythonVersion
@@ -19,6 +19,7 @@ from semver import Version as SemVer
 from daodan.core import ecosystems
 
 NODE_TOOLS = {"node", "deno", "bun", "pnpm", "npm"}
+SEMVER_TOOLS = NODE_TOOLS | {"go", "dotnet"}
 MAX_LENGTH = 512
 
 
@@ -33,7 +34,7 @@ def parse_version(eco, value):
     text = _text(value)
     if eco in ("pypi", "python"):
         return PythonVersion(text)
-    if eco in NODE_TOOLS:
+    if eco in SEMVER_TOOLS:
         return SemVer.parse(text.removeprefix("v"))
     if eco == "crates":
         return SemVer.parse(text)
@@ -95,6 +96,30 @@ def numeric_release(text: str) -> tuple[int, ...]:
         return ()
 
 
+def release_order(text: str) -> PythonVersion:
+    """Comparable release order where trailing zeros match (`1.24 == 1.24.0`) and pre-releases sort below finals."""
+    try:
+        return PythonVersion(_text(text).removeprefix("go").removeprefix("v"))
+    except (ValueError, TypeError):
+        return PythonVersion("0")
+
+
+def semver_at_least(text: str, minimum: tuple[int, int, int]) -> bool:
+    """Whether strict SemVer `text` (ignoring build metadata) is at least `minimum` (pre-releases sort below)."""
+    try:
+        parsed = SemVer.parse(_text(text).removeprefix("v"))
+    except ValueError:
+        return False
+    return parsed >= SemVer(*minimum)
+
+
+def go_release_at_least(current: str, tag: str) -> bool:
+    """Whether Go toolchain `current` satisfies a `//go:build` `go1.N` release tag."""
+    if not tag.startswith("go1.") or not tag[4:].isdigit():
+        return False
+    return release_order(current) >= release_order(tag[2:])
+
+
 def narrow_prefix(held: str, other: str) -> str | None:
     """mise accepts a numeric prefix. Return the more specific of two compatible prefixes."""
     short, long = sorted((v.split(".") for v in (held, other)), key=len)
@@ -127,6 +152,24 @@ def python_series(text: str) -> str | None:
             return None  # a recognized prerelease or post release cannot stand for the final series
     if len(base.split(".")) <= 3 and narrow_prefix(base, base):
         return base
+    return None
+
+
+def python_minor(spec: str) -> tuple[int, int] | None:
+    """`(major, minor)` of a virtualenv/tox Python spec (`py313`, `3.11`, `cpython-3.11`, `pypy-3.10`, `python3.12`,
+    `cpython3.12-64`), or None when no minor is stated or the spec is a path."""
+    if not isinstance(spec, str) or len(spec) > MAX_LENGTH:
+        return None
+    token = next(iter(spec.split()), "").lower()
+    rest = token.lstrip(ascii_lowercase)
+    if rest != token:
+        rest = rest.removeprefix("-")
+    lead = rest[:len(rest) - len(rest.lstrip(digits + "."))]
+    parts = lead.split(".")
+    if 2 <= len(parts) <= 3 and all(p.isascii() and p.isdigit() for p in parts):
+        return int(parts[0]), int(parts[1])
+    if len(parts) == 1 and parts[0].isascii() and parts[0].isdigit() and int(parts[0]) > 9:
+        return int(parts[0][0]), int(parts[0][1:])
     return None
 
 
@@ -163,14 +206,18 @@ def _cargo(text):
     Cargo metadata is authoritative for resolutions. Only translate the shared SemVer subset
     for offline candidates. Never give an npm union or hyphen range Cargo semantics.
     """
-    if "|" in text or " - " in text or text.startswith("v"):
+    if "|" in text or " - " in text:
         raise ValueError("unsupported Cargo requirement")
     terms = []
     for term in text.split(","):
         term = term.strip()
-        if not term or len(term.lstrip("<>=~^").strip().split()) != 1:
+        body = term.lstrip("<>=~^").strip()
+        if not term or len(body.split()) != 1:
             raise ValueError("invalid Cargo comparator")
-        if term[0].isdigit() and not {"*", "x", "X"}.intersection(term.split(".")):
+        if body.startswith(("v", "V")):
+            raise ValueError("unsupported Cargo requirement")
+        core = term.partition("-")[0].partition("+")[0]
+        if term[0].isdigit() and not {"*", "x", "X"}.intersection(core.split(".")):
             term = "^" + term
         terms.append(term)
     return " ".join(terms)
@@ -213,7 +260,10 @@ class Requirement:
             starts.update(SemVer.parse(str(c.semver)) for c in arm if c.semver is not ANY)
         for start in starts:
             after = start.replace(prerelease=start.prerelease + ".0") if start.prerelease else start.bump_patch()
-            for value in (start, after, start.finalize_version()):
+            candidates = (start, after, start.finalize_version())
+            if start.prerelease:
+                candidates = (*candidates, start.replace(prerelease="0", build=None))
+            for value in candidates:
                 if self._allows(value):
                     yield value
 
@@ -224,7 +274,7 @@ def requirement(eco: str, stated: str) -> Requirement:
     text = _text(stated)
     if eco in ("pypi", "python"):
         return Requirement(eco, tuple(SpecifierSet(s) for s in python_specs(text, tool=eco == "python")))
-    if eco in NODE_TOOLS or eco == "crates":
+    if eco in SEMVER_TOOLS or eco == "crates":
         # npm's native semver runs only in Kiri. The standalone host uses its Python port.
         from nodesemver import Range
         spec = _cargo(text) if eco == "crates" else text
@@ -261,6 +311,16 @@ def library_key(item: dict) -> tuple:
     else:
         name = ecosystems.key(eco, item["name"])
     return eco, name, item.get("marker"), item.get("target")
+
+
+def npm_lock_slot(row: dict) -> tuple[str, str] | None:
+    """The exact consumer and local import name recorded by the producer. Keep transitive slots separate."""
+    location = row["location"]
+    if row.get("declared_in"):
+        return row["declared_in"], location.rsplit("/node_modules/", 1)[-1]
+    if location.startswith("node_modules/") and "/node_modules/" not in location:
+        return PurePosixPath(row["path"]).with_name("package.json").as_posix(), location.removeprefix("node_modules/")
+    return None
 
 
 def npm_alias_target(item: dict) -> str | None:
@@ -336,7 +396,9 @@ def npm_major(stated: str, *, locked: str = "") -> int | None:
             return None
         major, = majors
         # Open ranges may also admit later majors without having a comparator there.
-        return None if constraint.accepts(str(SemVer(major + 1))) else major
+        if constraint.accepts(str(SemVer(major + 1))) or constraint.accepts(f"{major + 1}.0.0-0"):
+            return None
+        return major
     except (ValueError, TypeError, OverflowError):
         return None
 
@@ -352,6 +414,21 @@ def python_at_least(stated: str, minimum: tuple) -> bool | None:
         return requirement("python", stated).intersects(lower)
     except (ValueError, TypeError, OverflowError):
         return None
+
+
+def python_disjoint(one: str, other: str) -> bool:
+    """Whether no interpreter release satisfies both requirements. A pre-release counts as its release, as for uv and
+    pip: 3.15.0rc2 is one of `>=3.15`."""
+    def final(stated):
+        try:
+            return PythonVersion(stated.strip().removeprefix("v")).base_version
+        except ValueError:
+            return stated
+    try:
+        return all(a.is_disjoint(b) for a in requirement("python", final(one)).alternatives
+                   for b in requirement("python", final(other)).alternatives)
+    except (ValueError, TypeError, OverflowError):
+        return False
 
 
 def constrain_tool(tool: str, selected: str, stated: str) -> str:
@@ -373,9 +450,10 @@ def constrain_tool(tool: str, selected: str, stated: str) -> str:
             return "conflict"
         # Let mise install a prefix directly only when one entire comparator set admits the series.
         from nodesemver import ANY
+        upper_floor = end.replace(prerelease="0")
         for arm in asked.npm.set:
             if all(c.semver is ANY or (c.operator in (">", ">=") and c.test(str(low)))
-                   or (c.operator in ("<", "<=") and SemVer.parse(str(c.semver)) >= end) for c in arm):
+                   or (c.operator in ("<", "<=") and SemVer.parse(str(c.semver)) >= upper_floor) for c in arm):
                 return "keep"
         return "resolve"
     except (ValueError, TypeError, OverflowError):

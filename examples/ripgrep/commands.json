@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "ripgrep",
   "commit": "3e85c6c148fdce38a99ceeb9d2780dc7b03b4a4f",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -707,6 +707,705 @@
       "what": "Compiles the grep facade crate.",
       "grade": "dichiarato",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "cargo publish",
+        "job": "publish",
+        "step": 3
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish.yml:19",
+      "has": "cargo publish",
+      "what": "Publish the Rust crate.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "gh release create",
+        "job": "create-release",
+        "step": 5,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:48",
+      "has": "gh release create",
+      "what": "Create the GitHub release as a draft.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "gh release create",
+        "job": "create-release",
+        "step": 6,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:53",
+      "has": "gh release create",
+      "what": "Create the GitHub release as a draft.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "gh release upload",
+        "job": "build-release",
+        "step": 15
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:303",
+      "has": "gh release upload",
+      "what": "Upload assets to the GitHub release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "gh release upload",
+        "job": "build-release-deb",
+        "step": 11
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:392",
+      "has": "gh release upload",
+      "what": "Upload assets to the GitHub release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "ripgrep",
+      "root": ".",
+      "argv": [
+        "python3",
+        "benchsuite/benchsuite"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "benchsuite/benchsuite:1188",
+      "has": "Command line search tool benchmark suite",
+      "what": "Run the command-line search benchmark suite against prepared data.",
+      "in_daodan": "not measured",
+      "runner": "benchsuite",
+      "needs": {
+        "tools": [
+          {
+            "name": "python3",
+            "at": "benchsuite/benchsuite:1"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "ripgrep",
+      "root": ".",
+      "argv": [
+        "python3",
+        "benchsuite/benchsuite",
+        "--download",
+        "all"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "benchsuite/benchsuite:1193",
+      "has": "--download",
+      "what": "Download and prepare the benchmark corpora, then exit without measurements.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "ripgrep",
+      "root": ".",
+      "argv": [
+        "tar",
+        "czf",
+        "$ARCHIVE.tar.gz",
+        "$ARCHIVE"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:287",
+      "has": "tar czf",
+      "what": "Create the compressed release archive for non-Windows targets.",
+      "in_daodan": "not measured",
+      "shell": true
+    },
+    {
+      "kind": "builds",
+      "unit": "ripgrep",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "doc",
+        "--no-deps",
+        "--document-private-items",
+        "--workspace"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:253",
+      "has": "cargo doc",
+      "what": "Generate the private and public workspace documentation in CI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "ripgrep",
+      "root": ".",
+      "argv": [
+        "$BIN",
+        "--generate",
+        "complete-bash"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:228",
+      "has": "--generate complete-bash",
+      "what": "Generate the complete-bash release asset using the binary built for the job and redirect its output to the staging directory.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "rg",
+            "at": ".github/workflows/release.yml:228"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "ripgrep",
+      "root": ".",
+      "argv": [
+        "$BIN",
+        "--generate",
+        "complete-fish"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:229",
+      "has": "--generate complete-fish",
+      "what": "Generate the complete-fish release asset using the binary built for the job and redirect its output to the staging directory.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "rg",
+            "at": ".github/workflows/release.yml:229"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "ripgrep",
+      "root": ".",
+      "argv": [
+        "$BIN",
+        "--generate",
+        "complete-nushell"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:230",
+      "has": "--generate complete-nushell",
+      "what": "Generate the complete-nushell release asset using the binary built for the job and redirect its output to the staging directory.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "rg",
+            "at": ".github/workflows/release.yml:230"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "ripgrep",
+      "root": ".",
+      "argv": [
+        "$BIN",
+        "--generate",
+        "complete-powershell"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:231",
+      "has": "--generate complete-powershell",
+      "what": "Generate the complete-powershell release asset using the binary built for the job and redirect its output to the staging directory.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "rg",
+            "at": ".github/workflows/release.yml:231"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "ripgrep",
+      "root": ".",
+      "argv": [
+        "$BIN",
+        "--generate",
+        "complete-zsh"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:232",
+      "has": "--generate complete-zsh",
+      "what": "Generate the complete-zsh release asset using the binary built for the job and redirect its output to the staging directory.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "rg",
+            "at": ".github/workflows/release.yml:232"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "ripgrep",
+      "root": ".",
+      "argv": [
+        "$BIN",
+        "--generate",
+        "man"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:233",
+      "has": "--generate man",
+      "what": "Generate the man release asset using the binary built for the job and redirect its output to the staging directory.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "rg",
+            "at": ".github/workflows/release.yml:233"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "ripgrep",
+      "root": ".",
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "-v",
+        "$PWD/target:/target:Z",
+        "ghcr.io/cross-rs/${{ matrix.target }}:$CROSS_VERSION",
+        "${{ matrix.qemu }}",
+        "/$BIN",
+        "--generate",
+        "complete-bash"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:247",
+      "has": "--generate complete-bash",
+      "what": "Generate the complete-bash release asset under emulation when the matrix requires QEMU and redirect its output to the staging directory.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": ".github/workflows/release.yml:243"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "ripgrep",
+      "root": ".",
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "-v",
+        "$PWD/target:/target:Z",
+        "ghcr.io/cross-rs/${{ matrix.target }}:$CROSS_VERSION",
+        "${{ matrix.qemu }}",
+        "/$BIN",
+        "--generate",
+        "complete-fish"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:252",
+      "has": "--generate complete-fish",
+      "what": "Generate the complete-fish release asset under emulation when the matrix requires QEMU and redirect its output to the staging directory.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": ".github/workflows/release.yml:248"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "ripgrep",
+      "root": ".",
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "-v",
+        "$PWD/target:/target:Z",
+        "ghcr.io/cross-rs/${{ matrix.target }}:$CROSS_VERSION",
+        "${{ matrix.qemu }}",
+        "/$BIN",
+        "--generate",
+        "complete-nushell"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:257",
+      "has": "--generate complete-nushell",
+      "what": "Generate the complete-nushell release asset under emulation when the matrix requires QEMU and redirect its output to the staging directory.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": ".github/workflows/release.yml:253"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "ripgrep",
+      "root": ".",
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "-v",
+        "$PWD/target:/target:Z",
+        "ghcr.io/cross-rs/${{ matrix.target }}:$CROSS_VERSION",
+        "${{ matrix.qemu }}",
+        "/$BIN",
+        "--generate",
+        "complete-powershell"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:262",
+      "has": "--generate complete-powershell",
+      "what": "Generate the complete-powershell release asset under emulation when the matrix requires QEMU and redirect its output to the staging directory.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": ".github/workflows/release.yml:258"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "ripgrep",
+      "root": ".",
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "-v",
+        "$PWD/target:/target:Z",
+        "ghcr.io/cross-rs/${{ matrix.target }}:$CROSS_VERSION",
+        "${{ matrix.qemu }}",
+        "/$BIN",
+        "--generate",
+        "complete-zsh"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:267",
+      "has": "--generate complete-zsh",
+      "what": "Generate the complete-zsh release asset under emulation when the matrix requires QEMU and redirect its output to the staging directory.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": ".github/workflows/release.yml:263"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "ripgrep",
+      "root": ".",
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "-v",
+        "$PWD/target:/target:Z",
+        "ghcr.io/cross-rs/${{ matrix.target }}:$CROSS_VERSION",
+        "${{ matrix.qemu }}",
+        "/$BIN",
+        "--generate",
+        "man"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:272",
+      "has": "--generate man",
+      "what": "Generate the man release asset under emulation when the matrix requires QEMU and redirect its output to the staging directory.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": ".github/workflows/release.yml:268"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "ripgrep",
+      "root": ".",
+      "argv": [
+        "$BIN",
+        "--generate",
+        "man"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:359",
+      "has": "--generate man",
+      "what": "Generate the man release asset using the binary built for the job and redirect its output to the staging directory.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "rg",
+            "at": ".github/workflows/release.yml:359"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "ripgrep",
+      "root": ".",
+      "argv": [
+        "$BIN",
+        "--generate",
+        "complete-bash"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:364",
+      "has": "--generate complete-bash",
+      "what": "Generate the complete-bash release asset using the binary built for the job and redirect its output to the staging directory.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "rg",
+            "at": ".github/workflows/release.yml:364"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "ripgrep",
+      "root": ".",
+      "argv": [
+        "$BIN",
+        "--generate",
+        "complete-fish"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:365",
+      "has": "--generate complete-fish",
+      "what": "Generate the complete-fish release asset using the binary built for the job and redirect its output to the staging directory.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "rg",
+            "at": ".github/workflows/release.yml:365"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "ripgrep",
+      "root": ".",
+      "argv": [
+        "$BIN",
+        "--generate",
+        "complete-nushell"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:366",
+      "has": "--generate complete-nushell",
+      "what": "Generate the complete-nushell release asset using the binary built for the job and redirect its output to the staging directory.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "rg",
+            "at": ".github/workflows/release.yml:366"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "ripgrep",
+      "root": ".",
+      "argv": [
+        "$BIN",
+        "--generate",
+        "complete-zsh"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:367",
+      "has": "--generate complete-zsh",
+      "what": "Generate the complete-zsh release asset using the binary built for the job and redirect its output to the staging directory.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "rg",
+            "at": ".github/workflows/release.yml:367"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "maintains",
+      "unit": "fuzz",
+      "root": "fuzz",
+      "argv": [
+        "cargo",
+        "fuzz",
+        "list"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "fuzz/README.md:28",
+      "has": "cargo fuzz list",
+      "from_docs": true,
+      "what": "Lists the fuzz targets of the project.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "ripgrep",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "fmt",
+        "--all",
+        "--check"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:239",
+      "has": "cargo fmt --all --check",
+      "what": "Checks the format of the Rust code of all the crates.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "ripgrep",
+      "root": ".",
+      "argv": [
+        "ci/sha256-releases",
+        "{VERSION}",
+        ">>",
+        "pkg/brew/ripgrep-bin.rb"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "RELEASE-CHECKLIST.md:45",
+      "has": "ci/sha256-releases {VERSION} >> pkg/brew/ripgrep-bin.rb",
+      "from_docs": true,
+      "what": "Downloads the archives of a release and adds their checksums to the Homebrew formula, which a person then edits.",
+      "in_daodan": "not measured",
+      "note": "It runs by hand after a release."
+    },
+    {
+      "kind": "maintains",
+      "unit": "ripgrep",
+      "root": ".",
+      "argv": [
+        "scripts/copy-examples",
+        "--rust-file",
+        "src/cookbook.rs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/copy-examples:17",
+      "has": "'--rust-file', default='src/cookbook.rs'",
+      "what": "Copies the code blocks of a cookbook written in Rust comments to files of examples.",
+      "in_daodan": "not measured",
+      "note": "No page or workflow calls it, and its default paths, src/cookbook.rs and grep/examples, do not exist at this commit."
     }
   ],
   "environment": [
@@ -729,6 +1428,11 @@
           "where": "docs",
           "at": "FAQ.md:458",
           "how": "literal"
+        },
+        {
+          "at": "tests/feature.rs:332",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "File path to a ripgrep rc file whose non-comment lines are prepended to CLI arguments unless --no-config is passed."
@@ -747,7 +1451,13 @@
       "required": false,
       "feature": "default worker thread count",
       "default_in": "crates/core/flags/hiargs.rs:1367",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "tests/feature.rs:624",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Default number of search threads used when -j/--threads is not explicitly specified."
     },
     {
@@ -1025,10 +1735,7 @@
         "builds",
         "release"
       ],
-      "read_in": [
-        ".github/workflows/release.yml:76",
-        ".github/workflows/release.yml:315"
-      ],
+      "read_in": null,
       "required": false,
       "feature": "static PCRE2 C library linking",
       "default_in": null,
@@ -1049,7 +1756,7 @@
           "how": "literal"
         }
       ],
-      "what": "Forces pcre2-sys to build and statically link PCRE2 instead of dynamically linking a system library."
+      "what": "Forces pcre2-sys to build and statically link PCRE2 instead of dynamically linking a system library. The build script of pcre2-sys reads it."
     },
     {
       "name": "RUST_BACKTRACE",
@@ -1062,10 +1769,7 @@
         "builds",
         "release"
       ],
-      "read_in": [
-        ".github/workflows/ci.yml:48",
-        ".github/workflows/release.yml:74"
-      ],
+      "read_in": null,
       "required": false,
       "feature": "Rust panic backtraces in CI",
       "default_in": null,
@@ -1086,7 +1790,7 @@
           "how": "literal"
         }
       ],
-      "what": "Enables Rust panic backtraces during CI test and release builds."
+      "what": "Enables Rust panic backtraces during CI test and release builds. The Rust runtime reads it."
     },
     {
       "name": "RUSTDOCFLAGS",
@@ -1097,7 +1801,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": ".github/workflows/ci.yml:252",
+      "read_in": null,
       "required": false,
       "feature": "strict rustdoc warnings in CI",
       "default_in": null,
@@ -1108,7 +1812,7 @@
           "how": "literal"
         }
       ],
-      "what": "Passes -D warnings to rustdoc in the CI documentation check job."
+      "what": "Passes -D warnings to rustdoc in the CI documentation check job. cargo reads it."
     },
     {
       "name": "TARGET_DIR",
@@ -1171,7 +1875,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/publish.yml:22",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -1181,7 +1885,7 @@
           "how": "reference"
         }
       ],
-      "what": "Short-lived OIDC token minted by rust-lang/crates-io-auth-action to publish crates to crates.io."
+      "what": "Short-lived OIDC token minted by rust-lang/crates-io-auth-action to publish crates to crates.io. cargo publish reads it."
     },
     {
       "name": "GITHUB_TOKEN",
@@ -1221,6 +1925,226 @@
         }
       ],
       "what": "GitHub Actions token used by gh CLI to create draft releases and upload release archives and Debian packages."
+    },
+    {
+      "name": "RUNNER_TEMP",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".github/workflows/ci.yml:148",
+        ".github/workflows/release.yml:177"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "builds",
+        "prepares",
+        "release",
+        "tests"
+      ],
+      "what": "GitHub Actions supplies the temporary directory on the runner to the cited steps."
+    },
+    {
+      "name": "GITHUB_PATH",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".github/workflows/ci.yml:150",
+        ".github/workflows/release.yml:179"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "builds",
+        "prepares",
+        "release",
+        "tests"
+      ],
+      "what": "GitHub Actions supplies the file used to extend PATH for later steps to the cited steps."
+    },
+    {
+      "name": "GITHUB_ENV",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".github/workflows/ci.yml:154",
+        ".github/workflows/ci.yml:155",
+        ".github/workflows/ci.yml:156",
+        ".github/workflows/release.yml:183",
+        ".github/workflows/release.yml:188",
+        ".github/workflows/release.yml:189",
+        ".github/workflows/release.yml:207",
+        ".github/workflows/release.yml:213",
+        ".github/workflows/release.yml:280",
+        ".github/workflows/release.yml:281",
+        ".github/workflows/release.yml:289",
+        ".github/workflows/release.yml:290",
+        ".github/workflows/release.yml:32",
+        ".github/workflows/release.yml:347",
+        ".github/workflows/release.yml:354",
+        ".github/workflows/release.yml:374",
+        ".github/workflows/release.yml:375",
+        ".github/workflows/release.yml:383"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "builds",
+        "prepares",
+        "release",
+        "tests"
+      ],
+      "what": "GitHub Actions supplies the file used to export variables to later steps to the cited steps."
+    },
+    {
+      "name": "CROSS_VERSION",
+      "secret": false,
+      "units": [
+        "ripgrep"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/release.yml:181",
+        ".github/workflows/release.yml:241",
+        ".github/workflows/release.yml:245",
+        ".github/workflows/release.yml:250",
+        ".github/workflows/release.yml:255",
+        ".github/workflows/release.yml:260",
+        ".github/workflows/release.yml:265",
+        ".github/workflows/release.yml:270"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".github/workflows/release.yml:72",
+          "where": "ci",
+          "how": "literal"
+        }
+      ],
+      "what": "Release build input for the selected binary, cross image or packaging directory."
+    },
+    {
+      "name": "BIN",
+      "secret": false,
+      "units": [
+        "ripgrep"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/release.yml:219",
+        ".github/workflows/release.yml:227",
+        ".github/workflows/release.yml:228",
+        ".github/workflows/release.yml:229",
+        ".github/workflows/release.yml:230",
+        ".github/workflows/release.yml:231",
+        ".github/workflows/release.yml:232",
+        ".github/workflows/release.yml:233",
+        ".github/workflows/release.yml:242",
+        ".github/workflows/release.yml:246",
+        ".github/workflows/release.yml:251",
+        ".github/workflows/release.yml:256",
+        ".github/workflows/release.yml:261",
+        ".github/workflows/release.yml:266",
+        ".github/workflows/release.yml:271",
+        ".github/workflows/release.yml:359",
+        ".github/workflows/release.yml:364",
+        ".github/workflows/release.yml:365",
+        ".github/workflows/release.yml:366",
+        ".github/workflows/release.yml:367"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".github/workflows/release.yml:207",
+          "where": "ci",
+          "how": "variable"
+        },
+        {
+          "at": ".github/workflows/release.yml:347",
+          "where": "ci",
+          "how": "variable"
+        }
+      ],
+      "what": "Release build input for the selected binary, cross image or packaging directory."
+    },
+    {
+      "name": "ARCHIVE",
+      "secret": false,
+      "units": [
+        "ripgrep"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/release.yml:218",
+        ".github/workflows/release.yml:219",
+        ".github/workflows/release.yml:220",
+        ".github/workflows/release.yml:221",
+        ".github/workflows/release.yml:228",
+        ".github/workflows/release.yml:229",
+        ".github/workflows/release.yml:230",
+        ".github/workflows/release.yml:231",
+        ".github/workflows/release.yml:232",
+        ".github/workflows/release.yml:233",
+        ".github/workflows/release.yml:247",
+        ".github/workflows/release.yml:252",
+        ".github/workflows/release.yml:257",
+        ".github/workflows/release.yml:262",
+        ".github/workflows/release.yml:267",
+        ".github/workflows/release.yml:272",
+        ".github/workflows/release.yml:278",
+        ".github/workflows/release.yml:279",
+        ".github/workflows/release.yml:280",
+        ".github/workflows/release.yml:281",
+        ".github/workflows/release.yml:287",
+        ".github/workflows/release.yml:288",
+        ".github/workflows/release.yml:289",
+        ".github/workflows/release.yml:290"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".github/workflows/release.yml:213",
+          "where": "ci",
+          "how": "variable"
+        }
+      ],
+      "what": "Release build input for the selected binary, cross image or packaging directory."
+    },
+    {
+      "name": "DEPLOY_DIR",
+      "secret": false,
+      "units": [
+        "ripgrep"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/release.yml:359",
+        ".github/workflows/release.yml:364",
+        ".github/workflows/release.yml:365",
+        ".github/workflows/release.yml:366",
+        ".github/workflows/release.yml:367"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".github/workflows/release.yml:354",
+          "where": "ci",
+          "how": "variable"
+        }
+      ],
+      "what": "Release build input for the selected binary, cross image or packaging directory."
     }
   ],
   "logins": [],
@@ -1240,20 +2164,8 @@
     {
       "class": "no_debug",
       "unit": "ripgrep",
-      "what": "No debug launcher or IDE debug configuration is declared for rg",
-      "why": "The repository contains no .vscode/launch.json or native debugger script; debugging a compiled Rust CLI requires an external debugger such as rust-gdb or rust-lldb rather than a runtime attach flag."
-    },
-    {
-      "class": "other_kind",
-      "unit": "ripgrep",
-      "what": "Formatting, rustdoc, release publishing, release packaging, checksum, benchmark, and helper scripts outside the 5 command kinds: cargo fmt --all --check (.github/workflows/ci.yml:239), cargo doc --no-deps --document-private-items --workspace (.github/workflows/ci.yml:253), cargo publish -p $crate (.github/workflows/publish.yml:19), gh release create/upload (.github/workflows/release.yml:48,303,392), ci/sha256-releases, benchsuite/benchsuite, and scripts/copy-examples",
-      "why": "Formatting checks, API doc generation, release publishing/upload, benchmark comparison harnesses, and documentation example extraction fall outside tests, starts, builds, prepares, and debug."
-    },
-    {
-      "class": "other_kind",
-      "unit": "fuzz",
-      "what": "Fuzz target listing command: cargo fuzz list (fuzz/README.md:28)",
-      "why": "Listing available libFuzzer targets is an inspection utility outside the five command kinds."
+      "what": "Formatting and helper operations such as cargo fmt --all --check, ci/sha256-releases and scripts/copy-examples.",
+      "why": "Formatting and checksum maintenance do not deploy an artifact. Benchmarks and explicitly declared publication steps are recorded separately."
     }
   ]
 }

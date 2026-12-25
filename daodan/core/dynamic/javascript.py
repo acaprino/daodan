@@ -17,7 +17,7 @@ are reported (`not_observed`); the step takes no profiler as a source.
 `plan` reads the pre-map, and a Playwright script's configuration. The command is the one the project declares:
 the `test` script of each package and, for a folder and runner it does not reach, the package's script that starts
 that runner (its `tests` entries, from `premap/npm_tests.py`: Jest, Vitest, Mocha, `node --test`, Turborepo,
-Playwright, Bun, any other), run as `npm run` of the script `declared_in` names in the package's folder; a project
+Playwright, Bun, any other), run by the package's manager in the folder the script belongs to. A project
 where no package declares one is a `no_test_command` gap, never a command of ours. A Playwright script whose
 configuration's webServer is `dotnet run` of an Aspire app host does not run: the host starts its services
 as containers, the `tests_need_container_engine` gap of a C# test project that is one (`dynamic/dotnet.py`,
@@ -111,7 +111,10 @@ LIMIT = 3600  # the seconds one run of the tests may take
 OUT = "/daodan/out"
 IN, T = preparation.IN, preparation.T
 CORE = f"{T}/npm/lib/node_modules/@babel/core"
-UNREACHABLE = re.compile(r"(?:ECONNREFUSED|ENOTFOUND|EAI_AGAIN|ENETUNREACH)(?:[ \t]+([^\s,;'\"()]+))?")  # and where
+# What Node's errors say of a connection that went nowhere, and where; the last two are the run's gateway refusing a
+# host (the TLS alert access_denied as OpenSSL words it, and Node's code for it), which name no address.
+UNREACHABLE = re.compile(r"(?:ECONNREFUSED|ENOTFOUND|EAI_AGAIN|ENETUNREACH)(?:[ \t]+([^\s,;'\"()]+))?"
+                         r"|tlsv1 alert access denied|ERR_SSL_TLSV1_ALERT_ACCESS_DENIED")
 NO_TESTS = re.compile(r"^[ℹ#] tests 0$", re.M)  # Node's runner, spec or TAP reporter, that found no test file
 # Why a runner's tests may run where the recorder's preload does not reach, beside the script's own NODE_OPTIONS.
 UNREACHED = {"turbo": "Turborepo gives its tasks only the variables its env mode lets through, and strict, its "
@@ -227,17 +230,20 @@ def _script(run: dict) -> str:
 def _command(run: dict) -> str:
     if run.get("script"):
         return shlex.join(run["argv"])
-    return "npm test" if _script(run) == "test" else f"npm run {_script(run)}"
+    return shlex.join([module_runtime.package_manager(run.get("scope", {})), "run", _script(run)])
 
 
 def _browser_args(run: dict, read) -> list[str]:
     """Only literal browser/config selections of the package's Playwright invocation, as CLI arguments."""
-    if not read:
-        return []
-    try:
-        manifest = json.loads(read(posixpath.normpath(posixpath.join(run["root"], "package.json"))) or "{}")
-        words = iter(shlex.split(manifest.get("scripts", {}).get(_script(run), "")))
-    except (ValueError, OSError, AttributeError, TypeError):
+    if "#scripts." not in str(run.get("declared_in") or "") and isinstance(run.get("argv"), list):
+        words = iter(str(word) for word in run["argv"])
+    elif read:
+        try:
+            manifest = json.loads(read(posixpath.normpath(posixpath.join(run["root"], "package.json"))) or "{}")
+            words = iter(shlex.split(manifest.get("scripts", {}).get(_script(run), "")))
+        except (ValueError, OSError, AttributeError, TypeError):
+            return []
+    else:
         return []
     for word in words:
         if posixpath.basename(word) == "playwright" and next(words, None) == "test":
@@ -260,22 +266,25 @@ def _browser_args(run: dict, read) -> list[str]:
 
 
 def scripts(planned: dict, restores: list[str], *, open_inspector: bool = False,
-            install_bun: bool = True) -> tuple[str, str, dict]:
+            runtime: dict | None = None) -> tuple[str, str, dict]:
     """The preparation's script, the execution's, and the stated Node's install (`preparation.toolchains`):
     `restores` are the lines of the project's own restore."""
-    chains = preparation.toolchains([item for item in planned.get("toolchains") or () if item.get("version")])
     runs = planned["runs"]
     bun_needed = any(run["runner"] == "bun" for run in runs)
+    required = ("node", "bun") if bun_needed else ("node",)
+    chains = runtime or preparation.toolchains(planned.get("toolchains") or [], required=required)
     prepare = ["set -u", f'mkdir -p {T}/bin "$HOME"', *preparation.setup(["node"])["lines"],
                # before a stated Node is first on the path: Daodan's npm installs it
                f"{{ npm install -g --prefix {T}/npm --ignore-scripts --no-audit --no-fund --loglevel=error"
                f" @babel/core@{BABEL} ; }} >&2",
                f"[ -e {CORE}/package.json ] || {{ echo 'DAODAN-MISSING @babel/core@{BABEL}' >&2; exit 70; }}",
-                *chains["lines"], *([preparation.BUN_INSTALL] if bun_needed and install_bun else []),
+               *chains["lines"],
                 "cd /work || exit 70", *restores]
-    # Only a Playwright run gets the fourth argument (its DOM preload).
+    # Only a Playwright run gets the extra argument (its DOM preload).
     preload = f"--require {IN}/{RECORDER.name}"
+    script_preload = preload
     browser_env = ""
+    script_browser_env = ""
     browser_runs = [{"index": i, "root": run["root"], "args": run.get("browser_args", []),
                      "projects": [value for flag, value in zip(run.get("browser_args", []),
                                                               run.get("browser_args", [])[1:]) if flag == "--project"]}
@@ -283,12 +292,14 @@ def scripts(planned: dict, restores: list[str], *, open_inspector: bool = False,
     if browser_runs:
         # apt as the image's sources name it, plain HTTP: the proxy passes it to the archives (`ARCHIVES`)
         prepare.append(f"node {IN}/{PLAYWRIGHT_PREPARE.name} {shlex.quote(json.dumps(browser_runs))} >&2")
-        preload += '${4:+ --require $4}'
-        browser_env = f'DYN_CONTROLS_OUT="${{4:+{OUT}/controls-$1}}" '
+        preload += '${5:+ --require $5}'
+        script_preload += '${4:+ --require $4}'
+        browser_env = f'DYN_CONTROLS_OUT="${{5:+{OUT}/controls-$1}}" '
+        script_browser_env = f'DYN_CONTROLS_OUT="${{4:+{OUT}/controls-$1}}" '
     # TURBO_ENV_MODE: Turborepo's strict env mode passes its tasks NODE_OPTIONS but not the DYN_ variables.
     # NX_*: disable Nx daemon, cloud, and replay cache so Nx/Lerna 6+ test runs execute live under the recorder.
 
-    def function(name: str, env: str, command: str) -> list[str]:  # $1 the run, $2 its folder, $3 what it starts
+    def function(name: str, env: str, command: str) -> list[str]:  # run number, folder, then command or manager and script
         return [f"{name}() {{", "  start=$(date +%s)",
                 f'  ( cd "/work/$2" && {env} DYN_OUT={OUT}/observed-$1-%p.json'
                 f' exec timeout -k 30 {LIMIT} {command} )'
@@ -297,25 +308,27 @@ def scripts(planned: dict, restores: list[str], *, open_inspector: bool = False,
 
     def invoke(number: int, run: dict) -> str:
         at = f"{number} {shlex.quote(run['root'])}"
+        manager = module_runtime.package_manager(run.get("scope", {}))
+        controls = f" {IN}/{PLAYWRIGHT_CONTROLS.name}" if run["runner"] == "playwright" else ""
         if run["runner"] == "bun":
-            argv = run["argv"] if run.get("script") else ["npm", "run", _script(run)]
+            argv = run["argv"] if run.get("script") else [manager, "run", _script(run)]
             return f"bun_run {at} {shlex.quote('exec ' + shlex.join(argv))}"
         if run.get("script"):
             prefix = "CI=true " if run["runner"] == "nx" else ""
-            return f"script {at} {shlex.quote(prefix + 'exec ' + shlex.join(run['argv']))}"
-        controls = f" {IN}/{PLAYWRIGHT_CONTROLS.name}" if run["runner"] == "playwright" else ""
-        return f"run {at} {shlex.quote(_script(run))}{controls}"
+            return f"script {at} {shlex.quote(prefix + 'exec ' + shlex.join(run['argv']))}{controls}"
+        return f"run {at} {manager} {shlex.quote(_script(run))}{controls}"
 
     execute = ["set -u", module_runtime.CPUS_LINE, f"mkdir -p {OUT}",
                f"export DYN_ROOT=/work DYN_BABEL={CORE} TURBO_ENV_MODE=loose TURBO_FORCE=true TURBO_TELEMETRY_DISABLED=1"
                f" NX_DAEMON=false NX_NO_CLOUD=true NX_SKIP_NX_CACHE=true DYN_TEST_INSPECTOR={int(open_inspector)}",
-               *function("run", f'{browser_env}NODE_OPTIONS="{preload}"', 'npm run "$3"'),
+               *function("run", f'{browser_env}NODE_OPTIONS="{preload}"', '"$3" run "$4"'),
                # an arbitrary command, its words quoted as one line by Daodan
-               *(function("script", f'NODE_OPTIONS="--require {IN}/{RECORDER.name}"', 'sh -c "$3"')
+               *(function("script", f'{script_browser_env}NODE_OPTIONS="{script_preload}"', 'sh -c "$3"')
                   if any(run.get("script") and run["runner"] != "bun" for run in runs) else ()),
                 *(function("bun_run", "", f'sh {IN}/{BUN_LAUNCHER.name} sh -c "$3"') if bun_needed else ()),
                 *(line for number, run in enumerate(runs)
-                  for line in ["(", *preparation.node.module_lines(run), invoke(number, run), ")"])]
+                  for line in ["(", *preparation.node.module_lines(run),
+                               preparation.node.prefix(run.get("scope", {})) + invoke(number, run), ")"])]
     return "\n".join([*prepare, "exit 0"]) + "\n", "\n".join([*execute, "exit 0"]) + "\n", chains
 
 
@@ -441,7 +454,7 @@ def _outcome(run: dict, mark: str, log: str, observations: list[dict], processes
     """One run's entry and its gaps, from the mark its script printed, its tests' log and what it recorded."""
     entry = {key: run[key] for key in ("root", "runner", "declared_in")}
     code, _, seconds = mark.partition(" ")
-    entry.update(state="not_started", exit_code=int(code) if code else None,
+    entry.update(state="not_started", exit_code=int(code) if code.isdigit() else None,
                  seconds=int(seconds) if seconds.isdigit() else None, processes=processes)
     tail = " | ".join(line.strip() for line in log.strip().splitlines()[-8:])[-600:]
     error = next((line.strip() for line in log.splitlines() if ERROR.match(line)), None)
@@ -453,7 +466,7 @@ def _outcome(run: dict, mark: str, log: str, observations: list[dict], processes
         return {"kind": kind, "path": run["root"], **more, "detail": detail}
 
     command = f"{_command(run)} in {run['root']}"
-    if not code:
+    if entry["exit_code"] is None:
         return entry, [gap("tests_not_started", f"{command}: the run ended before the tests' exit ({ended})")]
     prefix = "DAODAN-BUN-UNOBSERVED "
     warnings = ({line.removeprefix(prefix) for line in log.splitlines() if line.startswith(prefix)}
@@ -526,22 +539,31 @@ def observe(project: Path, planned: ObservationPlan, out_dir: Path, engine=None)
     for phase in ("prepare", "execute"):
         (out_dir / f"{phase}.log").unlink(missing_ok=True)
     free = container.free_memory()
-    fits = container.configured(project) or container.shape(free)
+    fits = container.allocation(project, free, container.WORKER)
     unrun = list(planned.get("unrun") or ())
-    if fits is None:
+    if free is not None and free < fits[1]:
         return {"state": "gap", "cause": f"{free / 2**30:.1f} GB of memory free; one process of the tests under the "
-                                         f"recorder needs {container.WORKER / 2**30:.1f} GB", "remedy": "close programs to "
+                                         f"recorder has a {fits[1] / 2**30:.1f} GB budget", "remedy": "close programs to "
                                          "free memory", "sites": [], "runs": [], "gaps": unrun}
     cpus, memory = fits
     from daodan.core import node_preparation
-    restored = typescript._prepared(project, planned.get("roots") or (), planned.get("refused") or ())
-    restore_lines, shared = node_preparation.options(restored, planned.get("toolchains") or (),
+    roots: dict[str, set[str]] = {}
+    for run in planned["runs"]:
+        tools = roots.setdefault(posixpath.normpath(run["root"] or "."), set())
+        if run["runner"] == "bun":
+            tools.add("bun")
+    restored = preparation.node.prepared_roots(project, planned.get("roots") or (), planned.get("refused") or (),
+                                              runtime_roots=roots, toolchains=planned.get("toolchains") or ())
+    scopes = restored.get("runtime", {}).get("scopes", {})
+    runs = [{**run, "scope": scopes.get(posixpath.normpath(run["root"] or "."), {})} for run in planned["runs"]]
+    _, corepack = preparation.corepack_prepare({"apps": runs}, scopes)
+    restore_lines, shared = node_preparation.options(restored, (),
                                                   (planned.get("declared") or {}).get("hosts", ()))
     beside = container.BESIDE.get()
     # Service containers share the execution's loopback in a CI pod.
-    prepare, execute, chains = scripts(planned, restore_lines, open_inspector=not (beside and beside[0]),
-                                       install_bun=not restored["restores"].get("bun"))
-    runs = planned["runs"]
+    prepare, execute, chains = scripts({**planned, "runs": runs}, [*restore_lines, *corepack],
+                                       open_inspector=not (beside and beside[0]),
+                                       runtime=restored.get("runtime"))
 
     def inputs() -> dict:
         return {f"{IN}/{RECORDER.name}": RECORDER,
@@ -552,16 +574,23 @@ def observe(project: Path, planned: ObservationPlan, out_dir: Path, engine=None)
                 **{f"{IN}/{name}": preparation.fetched(url, digest, name)
                    for url, digest, name in (preparation.NODE, *chains["files"])}}
 
+    status_lines: list[str] = []
+
+    def read_status(log_text: str) -> None:
+        status_lines.extend(line for line in log_text.splitlines()
+                            if MARK.match(line) or line.startswith(module_runtime.CPUS_MARK + " "))
+
     browser_needed = any(run["runner"] == "playwright" for run in runs)
-    result = container.run_in_container(
-        project, ["sh", "-c", execute], image=typescript.IMAGE, out_dir=out_dir, prepare=["sh", "-c", prepare],
-        outputs=[OUT], **preparation.resources(preparation.node, shape=fits,
-                                               env={**preparation.ENV, "TERM": "dumb", "CI": "true"}),
-        timeout=len(runs) * (LIMIT + 120), prepare_timeout=3600, engine=engine, inputs=inputs, **shared,
-        keep_root=browser_needed,
-        registries=tuple(dict.fromkeys([*preparation.NODE_REGISTRIES, *(BROWSER_HOSTS if browser_needed else ()),
-                                        *restored["hosts"], *chains["hosts"],
-                                        *(planned.get("declared") or {}).get("hosts", ())])))  # `dynamic.run`'s
+    with container.phase_reporting(None, read_status=read_status):
+        result = container.run_in_container(
+            project, ["sh", "-c", execute], image=typescript.IMAGE, out_dir=out_dir, prepare=["sh", "-c", prepare],
+            outputs=[OUT], **preparation.resources(preparation.node, shape=fits,
+                                                   env={**preparation.ENV, "TERM": "dumb", "CI": "true"}),
+            timeout=len(runs) * (LIMIT + 120), prepare_timeout=3600, engine=engine, inputs=inputs, **shared,
+            keep_root=browser_needed,
+            registries=tuple(dict.fromkeys([*preparation.NODE_REGISTRIES, *(BROWSER_HOSTS if browser_needed else ()),
+                                            *restored["hosts"], *chains["hosts"],
+                                            *(planned.get("declared") or {}).get("hosts", ())])))  # `dynamic.run`'s
     if result["state"] == "gap":
         return {"state": "gap", "cause": result["cause"], "remedy": result["remedy"], "sites": [], "runs": [],
                 "gaps": unrun}
@@ -576,7 +605,7 @@ def observe(project: Path, planned: ObservationPlan, out_dir: Path, engine=None)
             cause = f"@babel/core {BABEL} could not be installed in the container (check the network): {cause}"
         return {"state": "failed", "cause": cause, "remedy": f"see prepare.log and execute.log in {out_dir}",
                 "sites": [], "runs": [], "gaps": gaps}
-    log = _text(out_dir / "execute.log")
+    log = "\n".join(status_lines) if status_lines else _text(out_dir / "execute.log")
     if seen := module_runtime.cpus_seen(log):
         cpus = min(cpus, seen[0])
     marks = {int(number): rest.strip() for number, mark, rest in MARK.findall(log)

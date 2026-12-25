@@ -112,7 +112,7 @@ def test_a_question_carries_its_modules_sites_and_never_anothers():
     assert len({s["id"] for s in api["sites"]}) == len(api["sites"])
 
 
-def test_selection_is_ranked_bounded_and_counted():
+def test_selection_is_ranked_bounded_and_counted(monkeypatch):
     record, facts, graph = project()
     record["units"][1]["libraries"][0]["conflicts"] = [{"field": "group", "value": "dev", "source": "uv@1"}]
     data = stack_review.build(record, facts, graph)
@@ -122,6 +122,10 @@ def test_selection_is_ranked_bounded_and_counted():
     many = {"modules": [module(f"m{i}", f"m{i}", f"m{i}/pyproject.toml") for i in range(6)]}
     units = [unit(f"m{i}", [library("celery", f"m{i}/pyproject.toml", 1, "project.dependencies")],
                   {"celery": {"path": f"m{i}/pyproject.toml", "line": 1}}) for i in range(6)]
+    # With the default budget (64), all 6 modules with open questions are reviewed without skipping.
+    full = stack_review.build({"units": units, "technologies": []}, {"inputs_digest": SCAN}, many)
+    assert [c["module"] for c in full["calls"]] == [f"m{i}" for i in range(6)] and not full["gaps"]
+    monkeypatch.setattr(stack_review, "CALLS", 4)
     data = stack_review.build({"units": units, "technologies": []}, {"inputs_digest": SCAN}, many)
     assert [c["module"] for c in data["calls"]] == ["m0", "m1", "m2", "m3"]
     assert [g["kind"] for g in data["gaps"]] == ["box_stack_review_questions_skipped", "box_stack_review_modules_skipped"]
@@ -452,7 +456,7 @@ def test_a_question_too_large_for_the_call_leaves_room_for_the_next():
     data = stack_review.build(record, facts, graph)
     assert [q["candidate"] for q in calls(data)["api"]["questions"]] == ["redis"]
     assert data["gaps"] == [{"kind": "box_stack_review_questions_skipped",
-                             "detail": "1 questions left out by the budget of 4 calls of 12000 characters"}]
+                             "detail": f"1 questions left out by the budget of {stack_review.CALLS} calls of 12000 characters"}]
 
 
 def test_masking_failure_withholds_the_call_and_no_engine_is_a_stub(tmp_path, monkeypatch):
@@ -495,6 +499,7 @@ def test_a_change_of_the_records_or_the_setting_makes_the_review_stale(tmp_path,
 
 def test_the_budget_gaps_are_settled_and_do_not_make_a_review_stale(tmp_path, monkeypatch):
     monkeypatch.setattr(delegated_tasks, "_masked", lambda text: text)
+    monkeypatch.setattr(stack_review, "CALLS", 4)
     many = {"modules": [module(f"m{i}", f"m{i}", f"m{i}/pyproject.toml") for i in range(5)]}
     units = [unit(f"m{i}", [library("celery", f"m{i}/pyproject.toml", 1, "project.dependencies")],
                   {"celery": {"path": f"m{i}/pyproject.toml", "line": 1}}) for i in range(5)]

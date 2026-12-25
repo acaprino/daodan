@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "react-email",
   "commit": "02cbb444c3a8ba1d338ea20ad82fdfada0852b46",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "unit": null,
@@ -20,7 +20,16 @@
       "root": ".",
       "grade": "dichiarato",
       "in_daodan": "not measured",
-      "whole_system": true
+      "whole_system": true,
+      "also_in": [
+        ".github/workflows/e2e.yml:34",
+        ".github/workflows/lint.yml:28",
+        ".github/workflows/typecheck.yml:28",
+        ".github/workflows/preview-release.yml:27",
+        ".github/workflows/release.yml:30",
+        ".github/workflows/release.yml:99",
+        ".github/workflows/bump.yml:34"
+      ]
     },
     {
       "unit": null,
@@ -52,10 +61,16 @@
       "needs": {
         "env": [
           {
-            "name": "REDIS_URL"
+            "name": "REDIS_URL",
+            "at": ".github/workflows/tests.yml:38"
           }
         ]
-      }
+      },
+      "also_in": [
+        ".github/workflows/e2e.yml:38",
+        ".github/workflows/preview-release.yml:37"
+      ],
+      "note": "The spam check host and port and the Turborepo cache token are passed too, but they are empty for a pull request from a fork (tests.yml:39-42)."
     },
     {
       "unit": null,
@@ -93,10 +108,15 @@
           "declared_in": ".github/workflows/tests.yml:36"
         }
       ],
-      "scope": "unit"
+      "scope": "unit",
+      "note": "turbo.json:61 builds the dependencies of each package first. The editor runs a Chromium project too; in CI the browser comes with the Playwright image (tests.yml:20, 46).",
+      "also_in": [
+        "AGENTS.md:29",
+        "apps/docs/contributing/development-workflow/2-running-tests.mdx:21"
+      ]
     },
     {
-      "unit": null,
+      "unit": "react-email-monorepo",
       "kind": "tests",
       "argv": [
         "pnpm",
@@ -106,13 +126,12 @@
         "scripts/publish-tarballs.spec.mts"
       ],
       "declared_in": ".github/workflows/tests.yml:55",
-      "has": "pnpm vitest run scripts/release.spec.mts",
-      "what": "Runs the release helper's unit tests separately from the workspaces.",
+      "has": "pnpm vitest run scripts/release.spec.mts scripts/publish-tarballs.spec.mts",
+      "what": "Runs the unit tests of the release and publish scripts, which are outside the workspaces.",
       "source": "ci",
       "root": ".",
       "grade": "dichiarato",
       "in_daodan": "not measured",
-      "whole_system": true,
       "runner": "Vitest",
       "scope": "unit",
       "before": [
@@ -126,9 +145,6 @@
           ],
           "declared_in": ".github/workflows/tests.yml:34"
         }
-      ],
-      "targets": [
-        "react-email-monorepo"
       ]
     },
     {
@@ -173,7 +189,7 @@
       ],
       "declared_in": ".github/workflows/e2e.yml:46",
       "has": "pnpm turbo test:e2e",
-      "what": "Runs browser-driven integration tests for Tailwind and rendering.",
+      "what": "Runs the integration tests of react-email and @react-email/render, which build and serve the Next.js and Vite fixtures.",
       "source": "ci",
       "root": ".",
       "grade": "dichiarato",
@@ -216,7 +232,8 @@
       "targets": [
         "react-email",
         "@react-email/render"
-      ]
+      ],
+      "note": "Only @react-email/render drives a browser (packages/render/e2e/integrations.spec.ts:146); the Tailwind tests only build their fixtures."
     },
     {
       "unit": "demo",
@@ -309,7 +326,7 @@
       "grade": "dichiarato",
       "in_daodan": "not measured",
       "surface": "web",
-      "interface": "Template preview server",
+      "interface": "Preview app",
       "before": [
         {
           "root": ".",
@@ -405,7 +422,11 @@
           "declared_in": ".github/workflows/tests.yml:36"
         }
       ],
-      "note": "Build the workspace dependencies first. The email-dev wrapper runs the TypeScript CLI, which resolves locally built workspace exports."
+      "note": "Build the workspace dependencies first. The email-dev wrapper runs the TypeScript CLI, which resolves locally built workspace exports.",
+      "also_in": [
+        "playground/README.md:34",
+        "apps/docs/contributing/development-workflow/6-editing-the-components.mdx:38"
+      ]
     },
     {
       "unit": "playground",
@@ -478,14 +499,21 @@
           "declared_in": ".github/workflows/tests.yml:36"
         }
       ],
-      "note": "Build the workspace dependencies first. The web API also expects REDIS_URL.",
+      "note": "Build the workspace dependencies first. The rate limiter stops the test-send route when REDIS_URL is unset (rate-limiter.ts:7-9).",
       "needs": {
         "env": [
           {
-            "name": "REDIS_URL"
+            "name": "REDIS_URL",
+            "at": "apps/web/src/lib/rate-limiter.ts:6"
           }
         ]
-      }
+      },
+      "port": 3000,
+      "port_in": "apps/web/README.md:15",
+      "interface": "Website and email checks",
+      "also_in": [
+        "apps/web/README.md:12"
+      ]
     },
     {
       "unit": "web",
@@ -521,11 +549,12 @@
           "declared_in": ".github/workflows/tests.yml:36"
         }
       ],
-      "note": "Build the workspace dependencies first. The web API also expects REDIS_URL.",
+      "note": "Build the workspace dependencies first. The rate limiter stops the test-send route when REDIS_URL is unset (rate-limiter.ts:7-9).",
       "needs": {
         "env": [
           {
-            "name": "REDIS_URL"
+            "name": "REDIS_URL",
+            "at": "apps/web/src/lib/rate-limiter.ts:6"
           }
         ]
       }
@@ -556,7 +585,15 @@
           ],
           "declared_in": ".github/workflows/tests.yml:34"
         }
-      ]
+      ],
+      "port": 3000,
+      "port_in": "apps/docs/contributing.mdx:50",
+      "also_in": [
+        "apps/docs/contributing.mdx:47",
+        "apps/docs/contributing/development-workflow/5-writing-docs.mdx:12"
+      ],
+      "note": "npx downloads the pinned Mintlify command line; the port is the one the contributing page gives.",
+      "interface": "Documentation site"
     },
     {
       "unit": "@react-email/render",
@@ -602,7 +639,27 @@
       "has": "vitest run --bail 1",
       "what": "Runs the website's Vitest tests once.",
       "grade": "dichiarato",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile",
+            "--prefer-offline"
+          ],
+          "declared_in": ".github/workflows/tests.yml:34"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "build"
+          ],
+          "declared_in": ".github/workflows/tests.yml:36"
+        }
+      ]
     },
     {
       "kind": "tests",
@@ -619,24 +676,28 @@
       "has": "vitest run",
       "what": "Runs the scaffolder's Vitest tests once.",
       "grade": "dichiarato",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "starts",
-      "unit": "create-email",
-      "root": "packages/create-email",
-      "argv": [
-        "node",
-        "src/index.js"
-      ],
-      "source": "proposal",
-      "rests_on": [
-        "packages/create-email/package.json:36"
-      ],
-      "why": "No script starts it; its bin is the plain JavaScript file src/index.js, which Node runs from source.",
-      "what": "Runs the create-email command line from source.",
-      "grade": "proposto",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "Its only suite is skipped (packages/create-email/src/index.spec.ts:7), so no test runs at this commit.",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile",
+            "--prefer-offline"
+          ],
+          "declared_in": ".github/workflows/tests.yml:34"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "build"
+          ],
+          "declared_in": ".github/workflows/tests.yml:36"
+        }
+      ]
     },
     {
       "kind": "tests",
@@ -647,13 +708,48 @@
         "test"
       ],
       "runner": "vitest",
-      "scope": "unit",
       "source": "project",
       "declared_in": "packages/editor/package.json:84",
       "has": "vitest run",
       "what": "Runs the editor's Vitest projects (unit and browser) once.",
       "grade": "dichiarato",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile",
+            "--prefer-offline"
+          ],
+          "declared_in": ".github/workflows/tests.yml:34"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "build"
+          ],
+          "declared_in": ".github/workflows/tests.yml:36"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "exec",
+            "playwright",
+            "install",
+            "chromium",
+            "--with-deps"
+          ],
+          "declared_in": ".github/workflows/e2e.yml:36"
+        }
+      ],
+      "note": "Runs both projects of packages/editor/vitest.config.ts:17-46: unit in happy-dom and browser in headless Chromium, which must be installed.",
+      "also_in": [
+        "packages/editor/readme.md:44"
+      ]
     },
     {
       "kind": "tests",
@@ -670,7 +766,27 @@
       "has": "vitest run",
       "what": "Runs the Vitest tests of the CLI and the components once.",
       "grade": "dichiarato",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile",
+            "--prefer-offline"
+          ],
+          "declared_in": ".github/workflows/tests.yml:34"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "build"
+          ],
+          "declared_in": ".github/workflows/tests.yml:36"
+        }
+      ]
     },
     {
       "kind": "starts",
@@ -688,7 +804,9 @@
       "has": "node .",
       "what": "Runs the email command line from its TypeScript source (../src/cli/index.ts) through tsx.",
       "grade": "dichiarato",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "The script passes no command, so the CLI prints its help; the apps call the same wrapper as email-dev with dev, build, start or export (packages/react-email/dev/index.js:13).",
+      "interface": "Source CLI wrapper"
     },
     {
       "kind": "starts",
@@ -704,7 +822,34 @@
       "has": "tsx ./scripts/dev.mts",
       "what": "Starts the Next.js development server of the preview app alone, without the CLI.",
       "grade": "dichiarato",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "port": 3000,
+      "port_in": "packages/ui/readme.md:33",
+      "interface": "Preview app",
+      "also_in": [
+        "packages/ui/readme.md:26"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile",
+            "--prefer-offline"
+          ],
+          "declared_in": ".github/workflows/tests.yml:34"
+        },
+        {
+          "root": "packages/ui",
+          "argv": [
+            "pnpm",
+            "dev:seed"
+          ],
+          "declared_in": "packages/ui/package.json:10"
+        }
+      ],
+      "note": "The script writes .env.local and removes it at exit (packages/ui/scripts/dev.mts:23, 40), then runs next dev (line 33)."
     },
     {
       "kind": "tests",
@@ -721,10 +866,30 @@
       "has": "vitest run",
       "what": "Runs the preview app's Vitest tests once.",
       "grade": "dichiarato",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile",
+            "--prefer-offline"
+          ],
+          "declared_in": ".github/workflows/tests.yml:34"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "build"
+          ],
+          "declared_in": ".github/workflows/tests.yml:36"
+        }
+      ]
     },
     {
-      "kind": "starts",
+      "kind": "tests",
       "unit": "@benchmarks/tailwind-component",
       "root": "benchmarks/tailwind",
       "argv": [
@@ -734,12 +899,33 @@
       "source": "project",
       "declared_in": "benchmarks/tailwind/package.json:7",
       "has": "tsx ./src/benchmark-with-vs-without",
-      "what": "Runs the benchmark of rendering with and without the Tailwind component.",
+      "what": "Benchmark: measures the rendering of one email with and without the Tailwind component.",
       "grade": "dichiarato",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "runner": "tinybench",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile",
+            "--prefer-offline"
+          ],
+          "declared_in": ".github/workflows/tests.yml:34"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "build"
+          ],
+          "declared_in": ".github/workflows/tests.yml:36"
+        }
+      ]
     },
     {
-      "kind": "starts",
+      "kind": "tests",
       "unit": "@benchmarks/ui",
       "root": "benchmarks/ui",
       "argv": [
@@ -749,8 +935,3313 @@
       "source": "project",
       "declared_in": "benchmarks/ui/package.json:7",
       "has": "tsx ./src/email-previews.ts",
-      "what": "Runs the benchmark of hot email previews against a preview server it starts.",
+      "what": "Benchmark: measures hot email previews against a preview server of apps/demo that it starts.",
       "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "runner": "tinybench",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile",
+            "--prefer-offline"
+          ],
+          "declared_in": ".github/workflows/tests.yml:34"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "build"
+          ],
+          "declared_in": ".github/workflows/tests.yml:36"
+        }
+      ],
+      "note": "It starts dist/cli/index.js of react-email (benchmarks/ui/src/email-previews.ts:9) with apps/demo as folder (src/utils/run-server.ts:13-14) and writes bench-results-30-iterations.json."
+    },
+    {
+      "kind": "tests",
+      "unit": "web",
+      "root": "apps/web",
+      "argv": [
+        "pnpm",
+        "run",
+        "test:watch"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/web/package.json:10",
+      "has": "\"test:watch\":",
+      "what": "Starts Vitest in watch mode for web.",
+      "in_daodan": "not measured",
+      "runner": "vitest"
+    },
+    {
+      "kind": "builds",
+      "unit": "@react-email/editor",
+      "root": "packages/editor",
+      "argv": [
+        "pnpm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/editor/package.json:79",
+      "has": "\"build\":",
+      "what": "Builds @react-email/editor with tsdown.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile",
+            "--prefer-offline"
+          ],
+          "declared_in": ".github/workflows/tests.yml:34"
+        }
+      ],
+      "also_in": [
+        "packages/editor/readme.md:38"
+      ],
+      "note": "tsdown runs build:css after a successful build (packages/editor/tsdown.config.ts:17)."
+    },
+    {
+      "kind": "tests",
+      "unit": "@react-email/editor",
+      "root": "packages/editor",
+      "argv": [
+        "pnpm",
+        "run",
+        "test:watch"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/editor/package.json:87",
+      "has": "\"test:watch\":",
+      "what": "Starts Vitest in watch mode for @react-email/editor.",
+      "in_daodan": "not measured",
+      "runner": "vitest"
+    },
+    {
+      "kind": "builds",
+      "unit": "@react-email/editor",
+      "root": "packages/editor",
+      "argv": [
+        "pnpm",
+        "run",
+        "build:watch"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/editor/package.json:81",
+      "has": "\"build:watch\":",
+      "what": "Rebuilds @react-email/editor with tsdown as the sources change.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "react-email",
+      "root": "packages/react-email",
+      "argv": [
+        "pnpm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/react-email/package.json:15",
+      "has": "\"build\":",
+      "what": "Builds react-email with tsdown.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile",
+            "--prefer-offline"
+          ],
+          "declared_in": ".github/workflows/tests.yml:34"
+        }
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": "react-email",
+      "root": "packages/react-email",
+      "argv": [
+        "pnpm",
+        "run",
+        "test:watch"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/react-email/package.json:20",
+      "has": "\"test:watch\":",
+      "what": "Starts Vitest in watch mode for react-email.",
+      "in_daodan": "not measured",
+      "runner": "vitest"
+    },
+    {
+      "kind": "builds",
+      "unit": "react-email",
+      "root": "packages/react-email",
+      "argv": [
+        "pnpm",
+        "run",
+        "build:watch"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/react-email/package.json:16",
+      "has": "\"build:watch\":",
+      "what": "Rebuilds react-email with tsdown as the sources change.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "react-email",
+      "root": "packages/react-email",
+      "argv": [
+        "pnpm",
+        "run",
+        "test:e2e"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/react-email/package.json:19",
+      "has": "\"test:e2e\":",
+      "what": "Publishes react-email to a local yalc store, then installs and builds the Next.js and Vite fixtures of the Tailwind component.",
+      "in_daodan": "not measured",
+      "runner": "vitest",
+      "scope": "integration",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile",
+            "--prefer-offline"
+          ],
+          "declared_in": ".github/workflows/tests.yml:34"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "build"
+          ],
+          "declared_in": ".github/workflows/tests.yml:36"
+        }
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "@react-email/render",
+      "root": "packages/render",
+      "argv": [
+        "pnpm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/render/package.json:98",
+      "has": "\"build\":",
+      "what": "Builds @react-email/render with tsdown.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile",
+            "--prefer-offline"
+          ],
+          "declared_in": ".github/workflows/tests.yml:34"
+        }
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": "@react-email/render",
+      "root": "packages/render",
+      "argv": [
+        "pnpm",
+        "run",
+        "test:watch"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/render/package.json:103",
+      "has": "\"test:watch\":",
+      "what": "Starts Vitest in watch mode for @react-email/render.",
+      "in_daodan": "not measured",
+      "runner": "vitest"
+    },
+    {
+      "kind": "builds",
+      "unit": "@react-email/render",
+      "root": "packages/render",
+      "argv": [
+        "pnpm",
+        "run",
+        "build:watch"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/render/package.json:99",
+      "has": "\"build:watch\":",
+      "what": "Rebuilds @react-email/render with tsdown as the sources change.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@react-email/render",
+      "root": "packages/render",
+      "argv": [
+        "pnpm",
+        "run",
+        "test:e2e"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/render/package.json:102",
+      "has": "\"test:e2e\":",
+      "what": "Publishes @react-email/render to a local yalc store, then builds and serves its Next.js and Vite fixtures and opens them in Chromium.",
+      "in_daodan": "not measured",
+      "runner": "vitest",
+      "scope": "integration",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile",
+            "--prefer-offline"
+          ],
+          "declared_in": ".github/workflows/tests.yml:34"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "build"
+          ],
+          "declared_in": ".github/workflows/tests.yml:36"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "exec",
+            "playwright",
+            "install",
+            "chromium",
+            "--with-deps"
+          ],
+          "declared_in": ".github/workflows/e2e.yml:36"
+        }
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "@react-email/ui",
+      "root": "packages/ui",
+      "argv": [
+        "pnpm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/ui/package.json:6",
+      "has": "\"build\":",
+      "what": "Builds the Next.js preview app, then removes its cache and replaces linked modules with copies so that the package can be published.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile",
+            "--prefer-offline"
+          ],
+          "declared_in": ".github/workflows/tests.yml:34"
+        }
+      ],
+      "note": "packages/ui/scripts/build.mts:7 runs pnpm next build."
+    },
+    {
+      "kind": "tests",
+      "unit": "@react-email/ui",
+      "root": "packages/ui",
+      "argv": [
+        "pnpm",
+        "run",
+        "test:watch"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/ui/package.json:12",
+      "has": "\"test:watch\":",
+      "what": "Starts Vitest in watch mode for @react-email/ui.",
+      "in_daodan": "not measured",
+      "runner": "vitest"
+    },
+    {
+      "kind": "tests",
+      "unit": "@react-email/editor",
+      "root": "packages/editor",
+      "argv": [
+        "pnpm",
+        "run",
+        "test:unit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/editor/package.json:85",
+      "has": "\"test:unit\":",
+      "what": "Selects the editor unit project in Vitest.",
+      "in_daodan": "not measured",
+      "runner": "vitest",
+      "scope": "unit",
+      "also_in": [
+        "packages/editor/readme.md:47"
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": "@react-email/editor",
+      "root": "packages/editor",
+      "argv": [
+        "pnpm",
+        "run",
+        "test:browser"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/editor/package.json:86",
+      "has": "\"test:browser\":",
+      "what": "Runs the editor browser project in Vitest.",
+      "in_daodan": "not measured",
+      "runner": "vitest",
+      "scope": "ui",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile",
+            "--prefer-offline"
+          ],
+          "declared_in": ".github/workflows/tests.yml:34"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "build"
+          ],
+          "declared_in": ".github/workflows/tests.yml:36"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "exec",
+            "playwright",
+            "install",
+            "chromium",
+            "--with-deps"
+          ],
+          "declared_in": ".github/workflows/e2e.yml:36"
+        }
+      ],
+      "also_in": [
+        "packages/editor/readme.md:50"
+      ],
+      "note": "Headless Chromium through Playwright (packages/editor/vitest.config.ts:38-43)."
+    },
+    {
+      "kind": "builds",
+      "unit": "@react-email/editor",
+      "root": "packages/editor",
+      "argv": [
+        "pnpm",
+        "run",
+        "build:css"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/editor/package.json:80",
+      "has": "\"build:css\":",
+      "what": "Copies the editor styles into dist and resolves the imports of the theme files.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "playground",
+      "root": "playground",
+      "argv": [
+        "pnpm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "playground/package.json:6",
+      "has": "\"build\":",
+      "what": "Builds the email preview application for the playground.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile",
+            "--prefer-offline"
+          ],
+          "declared_in": ".github/workflows/tests.yml:34"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "build"
+          ],
+          "declared_in": ".github/workflows/tests.yml:36"
+        }
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "web",
+      "root": "apps/web",
+      "argv": [
+        "pnpm",
+        "run",
+        "components:build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/web/package.json:13",
+      "has": "\"components:build\":",
+      "what": "Builds the email preview from the website components directory.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile",
+            "--prefer-offline"
+          ],
+          "declared_in": ".github/workflows/tests.yml:34"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "build"
+          ],
+          "declared_in": ".github/workflows/tests.yml:36"
+        }
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "web",
+      "root": "apps/web",
+      "argv": [
+        "pnpm",
+        "run",
+        "start"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/web/package.json:9",
+      "has": "\"start\":",
+      "what": "Runs the production Next.js website.",
+      "in_daodan": "not measured",
+      "surface": "web",
+      "interface": "Website and email checks",
+      "port": null,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile",
+            "--prefer-offline"
+          ],
+          "declared_in": ".github/workflows/tests.yml:34"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "build"
+          ],
+          "declared_in": ".github/workflows/tests.yml:36"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "REDIS_URL",
+            "at": "apps/web/src/lib/rate-limiter.ts:6"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "unit": "web",
+      "root": "apps/web",
+      "argv": [
+        "pnpm",
+        "run",
+        "components:dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/web/package.json:12",
+      "has": "\"components:dev\":",
+      "what": "Starts the email preview server for the website components.",
+      "in_daodan": "not measured",
+      "surface": "web",
+      "interface": "Template preview server",
+      "port": 3000,
+      "port_in": "packages/react-email/src/cli/index.ts:76",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile",
+            "--prefer-offline"
+          ],
+          "declared_in": ".github/workflows/tests.yml:34"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "build"
+          ],
+          "declared_in": ".github/workflows/tests.yml:36"
+        }
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "playground",
+      "root": "playground",
+      "argv": [
+        "pnpm",
+        "run",
+        "start"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "playground/package.json:9",
+      "has": "\"start\":",
+      "what": "Starts the built playground preview server.",
+      "in_daodan": "not measured",
+      "surface": "web",
+      "interface": "Preview app",
+      "port": null,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile",
+            "--prefer-offline"
+          ],
+          "declared_in": ".github/workflows/tests.yml:34"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "build"
+          ],
+          "declared_in": ".github/workflows/tests.yml:36"
+        },
+        {
+          "root": "playground",
+          "argv": [
+            "pnpm",
+            "run",
+            "build"
+          ],
+          "declared_in": "playground/package.json:6"
+        }
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "test:watch"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:16",
+      "has": "\"test:watch\":",
+      "what": "Runs the workspace test watchers through Turbo.",
+      "in_daodan": "not measured",
+      "runner": "Vitest",
+      "whole_system": true
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "pkg-pr-new",
+        "publish",
+        "$CHANGED_PACKAGES",
+        "--pnpm"
+      ],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "pnpm pkg-pr-new publish",
+        "job": "preview-release",
+        "step": 7,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/preview-release.yml:48",
+      "has": "pnpm pkg-pr-new publish $CHANGED_PACKAGES --pnpm",
+      "what": "Publishes to pkg.pr.new a preview of the packages that a pull request changed.",
+      "in_daodan": "not measured",
+      "shell": true,
+      "targets": [
+        "create-email",
+        "@react-email/editor",
+        "react-email",
+        "@react-email/render",
+        "@react-email/ui"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile",
+            "--prefer-offline"
+          ],
+          "declared_in": ".github/workflows/tests.yml:34"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "build"
+          ],
+          "declared_in": ".github/workflows/tests.yml:36"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "CHANGED_PACKAGES",
+            "at": ".github/workflows/preview-release.yml:47"
+          }
+        ]
+      },
+      "note": "Only when files under packages/ changed and the branch is in the same repository, not in a fork (preview-release.yml:45)."
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "release:github",
+        "--github-releases",
+        "release-results/results.json"
+      ],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "pnpm release:github",
+        "job": "github-release",
+        "step": 6,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:106",
+      "has": "pnpm release:github --github-releases release-results/results.json",
+      "what": "Creates one Git tag and one GitHub release for each package that npm accepted, with its changelog entry as text.",
+      "in_daodan": "not measured",
+      "targets": [
+        "create-email",
+        "@react-email/editor",
+        "react-email",
+        "@react-email/render",
+        "@react-email/ui"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile",
+            "--prefer-offline"
+          ],
+          "declared_in": ".github/workflows/tests.yml:34"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "node",
+            "scripts/publish-tarballs.mjs",
+            "release-artifacts"
+          ],
+          "declared_in": ".github/workflows/release.yml:70"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/release.yml:108"
+          }
+        ]
+      },
+      "note": "Runs also when some packages failed, and then ends with an error (release.yml:82, scripts/release.mts:525-527)."
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "release:github"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:13",
+      "has": "\"release:github\"",
+      "what": "Creates the Git tags and GitHub releases of the packages without publishing to npm.",
+      "in_daodan": "not measured",
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": "scripts/release.mts:16"
+          }
+        ]
+      },
+      "targets": [
+        "create-email",
+        "@react-email/editor",
+        "react-email",
+        "@react-email/render",
+        "@react-email/ui"
+      ],
+      "note": "Without --github-releases <file>, --skip-npm-publish or SKIP_NPM_PUBLISH it stops with an error, and outside GitHub Actions too (scripts/release.mts:457-466)."
+    },
+    {
+      "unit": null,
+      "kind": "builds",
+      "argv": [
+        "pnpm",
+        "run",
+        "build"
+      ],
+      "declared_in": "package.json:6",
+      "has": "\"build\": \"turbo run build\"",
+      "what": "Builds every workspace package and app through Turborepo.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile",
+            "--prefer-offline"
+          ],
+          "declared_in": ".github/workflows/tests.yml:34"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "REDIS_URL",
+            "at": "turbo.json:24"
+          }
+        ]
+      },
+      "also_in": [
+        "apps/web/README.md:6"
+      ]
+    },
+    {
+      "unit": null,
+      "kind": "builds",
+      "argv": [
+        "pnpm",
+        "run",
+        "release:build"
+      ],
+      "declared_in": "package.json:11",
+      "has": "\"release:build\": \"turbo run build --filter=./packages/*\"",
+      "what": "Builds only the packages under packages/, before they are packed.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile",
+            "--prefer-offline"
+          ],
+          "declared_in": ".github/workflows/tests.yml:34"
+        }
+      ],
+      "also_in": [
+        "scripts/release.mts:436"
+      ]
+    },
+    {
+      "unit": null,
+      "kind": "builds",
+      "argv": [
+        "pnpm",
+        "run",
+        "release:dry-run"
+      ],
+      "declared_in": "package.json:12",
+      "has": "\"release:dry-run\": \"node --import tsx/esm ./scripts/release.mts --dry-run\"",
+      "what": "Dry run of the release: prints which packages would go to npm, in which order and with which tag. It publishes nothing.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile",
+            "--prefer-offline"
+          ],
+          "declared_in": ".github/workflows/tests.yml:34"
+        }
+      ],
+      "note": "It asks the npm registry for the published versions (scripts/release.mts:196-200)."
+    },
+    {
+      "unit": null,
+      "kind": "builds",
+      "argv": [
+        "pnpm",
+        "run",
+        "release:pack"
+      ],
+      "declared_in": "package.json:14",
+      "has": "\"release:pack\": \"node --import tsx/esm ./scripts/release.mts --pack\"",
+      "what": "Builds the packages whose version is not on npm yet and packs them as tarballs with a manifest. It publishes nothing.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile",
+            "--prefer-offline"
+          ],
+          "declared_in": ".github/workflows/tests.yml:34"
+        }
+      ],
+      "note": "CI calls it with the folder release-artifacts (release.yml:33) and keeps the tarballs as an artifact. It accepts only the branches main and canary (scripts/release.mts:394-415).",
+      "also_in": [
+        ".github/workflows/release.yml:33"
+      ],
+      "targets": [
+        "create-email",
+        "@react-email/editor",
+        "react-email",
+        "@react-email/render",
+        "@react-email/ui"
+      ]
+    },
+    {
+      "unit": null,
+      "kind": "tests",
+      "argv": [
+        "pnpm",
+        "run",
+        "test"
+      ],
+      "declared_in": "package.json:15",
+      "has": "\"test\": \"turbo run test\"",
+      "what": "Runs the test script of every workspace package through Turborepo.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile",
+            "--prefer-offline"
+          ],
+          "declared_in": ".github/workflows/tests.yml:34"
+        }
+      ],
+      "runner": "Vitest"
+    },
+    {
+      "unit": "react-email-monorepo",
+      "kind": "prepares",
+      "argv": [
+        "pnpm",
+        "install",
+        "--frozen-lockfile",
+        "--filter",
+        ".",
+        "--ignore-scripts"
+      ],
+      "declared_in": ".github/workflows/pin-dependencies-check.yml:28",
+      "has": "pnpm install --frozen-lockfile --filter . --ignore-scripts",
+      "what": "Installs only the dependencies of the root, for the check of pinned versions.",
+      "source": "ci",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": null,
+      "kind": "prepares",
+      "argv": [
+        "npm",
+        "install",
+        "-g",
+        "pnpm"
+      ],
+      "declared_in": "apps/docs/contributing/development-workflow/1-setup.mdx:22",
+      "has": "npm install -g pnpm",
+      "what": "Installs pnpm on the computer of a contributor.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "from_docs": true,
+      "also_in": [
+        "apps/docs/contributing/codebase-overview.mdx:71"
+      ]
+    },
+    {
+      "unit": null,
+      "kind": "prepares",
+      "argv": [
+        "pnpm",
+        "install"
+      ],
+      "declared_in": "apps/docs/contributing/development-workflow/1-setup.mdx:27",
+      "has": "pnpm install",
+      "what": "Installs the monorepo dependencies on the computer of a contributor.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "from_docs": true,
+      "also_in": [
+        "apps/docs/contributing.mdx:35"
+      ]
+    },
+    {
+      "unit": "email-dev",
+      "kind": "prepares",
+      "argv": [
+        "pnpm",
+        "link",
+        "./packages/react-email/dev",
+        "-g"
+      ],
+      "declared_in": "apps/docs/contributing/development-workflow/1-setup.mdx:32",
+      "has": "pnpm link ./packages/react-email/dev -g",
+      "what": "Makes email-dev, the command line run from its source, available everywhere on the computer.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "from_docs": true
+    },
+    {
+      "unit": null,
+      "kind": "deploys",
+      "argv": [
+        "node",
+        "scripts/publish-tarballs.mjs",
+        "release-artifacts"
+      ],
+      "declared_in": ".github/workflows/release.yml:70",
+      "has": "node scripts/publish-tarballs.mjs release-artifacts",
+      "what": "Publishes the packed packages on npm with provenance, in dependency order: latest for a stable version, the prerelease name (canary) for a prerelease.",
+      "source": "ci",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "targets": [
+        "create-email",
+        "@react-email/editor",
+        "react-email",
+        "@react-email/render",
+        "@react-email/ui"
+      ],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "node scripts/publish-tarballs.mjs release-artifacts",
+        "job": "publish",
+        "step": 3,
+        "conditional": true
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile",
+            "--prefer-offline"
+          ],
+          "declared_in": ".github/workflows/tests.yml:34"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "release:pack",
+            "release-artifacts"
+          ],
+          "declared_in": ".github/workflows/release.yml:33"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "npm",
+            "at": "scripts/publish-tarballs.mjs:115"
+          },
+          {
+            "name": "tar",
+            "at": "scripts/publish-tarballs.mjs:87"
+          }
+        ]
+      },
+      "note": "npm trusts the identity of the workflow (id-token, release.yml:51): no npm token is stored. The script skips the packages that depend on a failed one (publish-tarballs.mjs:51-56)."
+    },
+    {
+      "unit": null,
+      "kind": "deploys",
+      "argv": [
+        "gh",
+        "workflow",
+        "run",
+        "sync-from-repo.yml",
+        "--repo",
+        "resend/resend-skills",
+        "--field",
+        "repo=react-email",
+        "--field",
+        "skill-path=skills/react-email",
+        "--field",
+        "skill-name=react-email",
+        "--field",
+        "sha=${{ github.sha }}",
+        "--field",
+        "reviewer=${{ github.actor }}"
+      ],
+      "declared_in": ".github/workflows/sync-skills.yml:21",
+      "has": "gh workflow run sync-from-repo.yml",
+      "what": "Starts the workflow of resend/resend-skills that copies the agent skill of React Email there.",
+      "source": "ci",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "gh workflow run sync-from-repo.yml",
+        "job": "sync",
+        "step": 1
+      },
+      "needs": {
+        "env": [
+          {
+            "name": "GH_TOKEN",
+            "at": ".github/workflows/sync-skills.yml:19"
+          }
+        ],
+        "tools": [
+          {
+            "name": "gh",
+            "at": ".github/workflows/sync-skills.yml:21"
+          }
+        ]
+      },
+      "note": "On a push to main that changes skills/, or by hand (sync-skills.yml:4-7)."
+    },
+    {
+      "unit": "create-email",
+      "kind": "starts",
+      "argv": [
+        "node",
+        "src/index.js"
+      ],
+      "declared_in": "packages/create-email/package.json:36",
+      "has": "\"create-email\": \"src/index.js\"",
+      "what": "Runs the project scaffolder from source: the bin of the package is a plain JavaScript file.",
+      "source": "convention",
+      "root": "packages/create-email",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "interface": "Project scaffolding",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile",
+            "--prefer-offline"
+          ],
+          "declared_in": ".github/workflows/tests.yml:34"
+        }
+      ],
+      "note": "The tests start the same file with a folder name (packages/create-email/src/index.spec.ts:14-16). It asks the npm registry for the version to write (src/index.js:17-19)."
+    },
+    {
+      "unit": "create-email",
+      "kind": "starts",
+      "argv": [
+        "npx",
+        "create-email"
+      ],
+      "declared_in": "packages/create-email/readme.md:18",
+      "has": "npx create-email",
+      "what": "Runs the published scaffolder, which creates a folder with a starter project.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "interface": "Project scaffolding",
+      "also_in": [
+        "packages/create-email/readme.md:28",
+        "apps/docs/getting-started/automatic-setup.mdx:20"
+      ],
+      "note": "Runs in the folder of the user, not in this repository."
+    },
+    {
+      "unit": "@react-email/ui",
+      "kind": "prepares",
+      "argv": [
+        "pnpm",
+        "run",
+        "dev:seed"
+      ],
+      "declared_in": "packages/ui/package.json:10",
+      "has": "\"dev:seed\": \"tsx ./scripts/seed.mts\"",
+      "what": "Copies the default email templates into packages/ui/emails, for the development of the preview app.",
+      "source": "project",
+      "root": "packages/ui",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "also_in": [
+        "packages/ui/readme.md:18"
+      ]
+    },
+    {
+      "unit": "@react-email/ui",
+      "kind": "maintains",
+      "argv": [
+        "pnpm",
+        "run",
+        "caniemail:fetch"
+      ],
+      "declared_in": "packages/ui/package.json:7",
+      "has": "\"caniemail:fetch\": \"tsx ./scripts/fill-caniemail-data.mts\"",
+      "what": "Downloads the Can I Email data and writes the TypeScript file that the compatibility check reads.",
+      "source": "project",
+      "root": "packages/ui",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "note": "Writes packages/ui/src/actions/email-validation/caniemail-data.ts (packages/ui/scripts/fill-caniemail-data.mts:8, 24-25)."
+    },
+    {
+      "unit": "@benchmarks/tailwind-component",
+      "kind": "tests",
+      "argv": [
+        "pnpm",
+        "run",
+        "flamegraph-render-tailwind"
+      ],
+      "declared_in": "benchmarks/tailwind/package.json:8",
+      "has": "\"flamegraph-render-tailwind\": \"tsx --prof ./src/tailwind-render && node --prof-process --preprocess -j isolate*.log | flamebearer\"",
+      "what": "Benchmark: records a V8 profile of the Tailwind rendering and turns it into a flame graph.",
+      "source": "project",
+      "root": "benchmarks/tailwind",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "runner": "node --prof",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile",
+            "--prefer-offline"
+          ],
+          "declared_in": ".github/workflows/tests.yml:34"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "build"
+          ],
+          "declared_in": ".github/workflows/tests.yml:36"
+        }
+      ],
+      "shell": true
+    },
+    {
+      "unit": "@benchmarks/ui",
+      "kind": "tests",
+      "argv": [
+        "pnpm",
+        "run",
+        "cold-email-previews"
+      ],
+      "declared_in": "benchmarks/ui/package.json:6",
+      "has": "\"cold-email-previews\": \"tsx ./src/cold-email-previews.ts\"",
+      "what": "Benchmark: measures the first preview, starting a new preview server of apps/demo each time.",
+      "source": "project",
+      "root": "benchmarks/ui",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "runner": "tinybench",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile",
+            "--prefer-offline"
+          ],
+          "declared_in": ".github/workflows/tests.yml:34"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "build"
+          ],
+          "declared_in": ".github/workflows/tests.yml:36"
+        }
+      ],
+      "note": "It starts dist/cli/index.js of react-email (benchmarks/ui/src/cold-email-previews.ts:9)."
+    },
+    {
+      "unit": "react-email-starter",
+      "kind": "prepares",
+      "argv": [
+        "npm",
+        "install"
+      ],
+      "declared_in": "packages/create-email/template/readme.md:10",
+      "has": "npm install",
+      "what": "Installs the dependencies of the starter project.",
+      "source": "project",
+      "root": "packages/create-email/template",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "note": "Runs in the project that create-email writes: here the versions of react-email and @react-email/ui are placeholders (packages/create-email/src/index.js:86)."
+    },
+    {
+      "unit": "react-email-starter",
+      "kind": "starts",
+      "argv": [
+        "npm",
+        "run",
+        "dev"
+      ],
+      "declared_in": "packages/create-email/template/package.json:7",
+      "has": "\"dev\": \"email dev\"",
+      "what": "Starts the preview server of the starter project.",
+      "source": "project",
+      "root": "packages/create-email/template",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "surface": "web",
+      "interface": "Template preview server",
+      "port": 3000,
+      "port_in": "packages/create-email/template/readme.md:23",
+      "before": [
+        {
+          "root": "packages/create-email/template",
+          "argv": [
+            "npm",
+            "install"
+          ],
+          "declared_in": "packages/create-email/template/readme.md:10"
+        }
+      ],
+      "note": "Runs in the project that create-email writes: here the versions of react-email and @react-email/ui are placeholders (packages/create-email/src/index.js:86)."
+    },
+    {
+      "unit": "react-email-starter",
+      "kind": "builds",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "declared_in": "packages/create-email/template/package.json:6",
+      "has": "\"build\": \"email build\"",
+      "what": "Builds the production preview of the starter project.",
+      "source": "project",
+      "root": "packages/create-email/template",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": "packages/create-email/template",
+          "argv": [
+            "npm",
+            "install"
+          ],
+          "declared_in": "packages/create-email/template/readme.md:10"
+        }
+      ],
+      "note": "Runs in the project that create-email writes: here the versions of react-email and @react-email/ui are placeholders (packages/create-email/src/index.js:86)."
+    },
+    {
+      "unit": "react-email-starter",
+      "kind": "builds",
+      "argv": [
+        "npm",
+        "run",
+        "export"
+      ],
+      "declared_in": "packages/create-email/template/package.json:8",
+      "has": "\"export\": \"email export\"",
+      "what": "Exports the templates of the starter project into files.",
+      "source": "project",
+      "root": "packages/create-email/template",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": "packages/create-email/template",
+          "argv": [
+            "npm",
+            "install"
+          ],
+          "declared_in": "packages/create-email/template/readme.md:10"
+        }
+      ],
+      "note": "Runs in the project that create-email writes: here the versions of react-email and @react-email/ui are placeholders (packages/create-email/src/index.js:86)."
+    },
+    {
+      "unit": "nextjs-with-tailwind",
+      "kind": "prepares",
+      "argv": [
+        "npm",
+        "run",
+        "preinstall"
+      ],
+      "declared_in": "packages/react-email/src/components/tailwind/e2e/nextjs/package.json:9",
+      "has": "\"preinstall\": \"yalc add react-email\"",
+      "what": "Takes the local build of react-email from the yalc store before the Next.js fixture is installed.",
+      "source": "project",
+      "root": "packages/react-email/src/components/tailwind/e2e/nextjs",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": "packages/react-email",
+          "argv": [
+            "yalc",
+            "publish"
+          ],
+          "declared_in": "packages/react-email/src/components/tailwind/e2e/integrations.spec.ts:24"
+        }
+      ]
+    },
+    {
+      "unit": "nextjs-with-tailwind",
+      "kind": "builds",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "declared_in": "packages/react-email/src/components/tailwind/e2e/nextjs/package.json:7",
+      "has": "\"build\": \"next build\"",
+      "what": "Builds the Next.js fixture that uses react-email.",
+      "source": "project",
+      "root": "packages/react-email/src/components/tailwind/e2e/nextjs",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": "packages/react-email",
+          "argv": [
+            "yalc",
+            "publish"
+          ],
+          "declared_in": "packages/react-email/src/components/tailwind/e2e/integrations.spec.ts:24"
+        },
+        {
+          "root": "packages/react-email/src/components/tailwind/e2e/nextjs",
+          "argv": [
+            "npm",
+            "install"
+          ],
+          "declared_in": "packages/react-email/src/components/tailwind/e2e/integrations.spec.ts:33"
+        }
+      ]
+    },
+    {
+      "unit": "nextjs-with-tailwind",
+      "kind": "starts",
+      "argv": [
+        "npm",
+        "run",
+        "dev"
+      ],
+      "declared_in": "packages/react-email/src/components/tailwind/e2e/nextjs/package.json:6",
+      "has": "\"dev\": \"next dev\"",
+      "what": "Starts the development server of the Next.js fixture that uses react-email.",
+      "source": "project",
+      "root": "packages/react-email/src/components/tailwind/e2e/nextjs",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "surface": "web",
+      "before": [
+        {
+          "root": "packages/react-email",
+          "argv": [
+            "yalc",
+            "publish"
+          ],
+          "declared_in": "packages/react-email/src/components/tailwind/e2e/integrations.spec.ts:24"
+        },
+        {
+          "root": "packages/react-email/src/components/tailwind/e2e/nextjs",
+          "argv": [
+            "npm",
+            "install"
+          ],
+          "declared_in": "packages/react-email/src/components/tailwind/e2e/integrations.spec.ts:33"
+        }
+      ],
+      "interface": "Integration fixtures"
+    },
+    {
+      "unit": "nextjs-with-tailwind",
+      "kind": "starts",
+      "argv": [
+        "npm",
+        "run",
+        "start"
+      ],
+      "declared_in": "packages/react-email/src/components/tailwind/e2e/nextjs/package.json:8",
+      "has": "\"start\": \"next start\"",
+      "what": "Serves the built Next.js fixture that uses react-email.",
+      "source": "project",
+      "root": "packages/react-email/src/components/tailwind/e2e/nextjs",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "surface": "web",
+      "before": [
+        {
+          "root": "packages/react-email",
+          "argv": [
+            "yalc",
+            "publish"
+          ],
+          "declared_in": "packages/react-email/src/components/tailwind/e2e/integrations.spec.ts:24"
+        },
+        {
+          "root": "packages/react-email/src/components/tailwind/e2e/nextjs",
+          "argv": [
+            "npm",
+            "install"
+          ],
+          "declared_in": "packages/react-email/src/components/tailwind/e2e/integrations.spec.ts:33"
+        },
+        {
+          "root": "packages/react-email/src/components/tailwind/e2e/nextjs",
+          "argv": [
+            "npm",
+            "run",
+            "build"
+          ],
+          "declared_in": "packages/react-email/src/components/tailwind/e2e/nextjs/package.json:7"
+        }
+      ],
+      "interface": "Integration fixtures"
+    },
+    {
+      "unit": "vite-with-tailwind",
+      "kind": "prepares",
+      "argv": [
+        "npm",
+        "run",
+        "preinstall"
+      ],
+      "declared_in": "packages/react-email/src/components/tailwind/e2e/vite/package.json:9",
+      "has": "\"preinstall\": \"yalc add react-email\"",
+      "what": "Takes the local build of react-email from the yalc store before the Vite fixture is installed.",
+      "source": "project",
+      "root": "packages/react-email/src/components/tailwind/e2e/vite",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": "packages/react-email",
+          "argv": [
+            "yalc",
+            "publish"
+          ],
+          "declared_in": "packages/react-email/src/components/tailwind/e2e/integrations.spec.ts:24"
+        }
+      ]
+    },
+    {
+      "unit": "vite-with-tailwind",
+      "kind": "builds",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "declared_in": "packages/react-email/src/components/tailwind/e2e/vite/package.json:8",
+      "has": "\"build\": \"vite build\"",
+      "what": "Builds the Vite fixture that uses react-email.",
+      "source": "project",
+      "root": "packages/react-email/src/components/tailwind/e2e/vite",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": "packages/react-email",
+          "argv": [
+            "yalc",
+            "publish"
+          ],
+          "declared_in": "packages/react-email/src/components/tailwind/e2e/integrations.spec.ts:24"
+        },
+        {
+          "root": "packages/react-email/src/components/tailwind/e2e/vite",
+          "argv": [
+            "npm",
+            "install"
+          ],
+          "declared_in": "packages/react-email/src/components/tailwind/e2e/integrations.spec.ts:41"
+        }
+      ]
+    },
+    {
+      "unit": "vite-with-tailwind",
+      "kind": "starts",
+      "argv": [
+        "npm",
+        "run",
+        "dev"
+      ],
+      "declared_in": "packages/react-email/src/components/tailwind/e2e/vite/package.json:7",
+      "has": "\"dev\": \"vite\"",
+      "what": "Starts the development server of the Vite fixture that uses react-email.",
+      "source": "project",
+      "root": "packages/react-email/src/components/tailwind/e2e/vite",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "surface": "web",
+      "before": [
+        {
+          "root": "packages/react-email",
+          "argv": [
+            "yalc",
+            "publish"
+          ],
+          "declared_in": "packages/react-email/src/components/tailwind/e2e/integrations.spec.ts:24"
+        },
+        {
+          "root": "packages/react-email/src/components/tailwind/e2e/vite",
+          "argv": [
+            "npm",
+            "install"
+          ],
+          "declared_in": "packages/react-email/src/components/tailwind/e2e/integrations.spec.ts:41"
+        }
+      ],
+      "interface": "Integration fixtures"
+    },
+    {
+      "unit": "vite-with-tailwind",
+      "kind": "starts",
+      "argv": [
+        "npm",
+        "run",
+        "preview"
+      ],
+      "declared_in": "packages/react-email/src/components/tailwind/e2e/vite/package.json:10",
+      "has": "\"preview\": \"vite preview\"",
+      "what": "Serves the built Vite fixture that uses react-email.",
+      "source": "project",
+      "root": "packages/react-email/src/components/tailwind/e2e/vite",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "surface": "web",
+      "before": [
+        {
+          "root": "packages/react-email",
+          "argv": [
+            "yalc",
+            "publish"
+          ],
+          "declared_in": "packages/react-email/src/components/tailwind/e2e/integrations.spec.ts:24"
+        },
+        {
+          "root": "packages/react-email/src/components/tailwind/e2e/vite",
+          "argv": [
+            "npm",
+            "install"
+          ],
+          "declared_in": "packages/react-email/src/components/tailwind/e2e/integrations.spec.ts:41"
+        },
+        {
+          "root": "packages/react-email/src/components/tailwind/e2e/vite",
+          "argv": [
+            "npm",
+            "run",
+            "build"
+          ],
+          "declared_in": "packages/react-email/src/components/tailwind/e2e/vite/package.json:8"
+        }
+      ],
+      "interface": "Integration fixtures"
+    },
+    {
+      "unit": "render-nextjs-integration",
+      "kind": "prepares",
+      "argv": [
+        "npm",
+        "run",
+        "preinstall"
+      ],
+      "declared_in": "packages/render/e2e/nextjs/package.json:6",
+      "has": "\"preinstall\": \"yalc add @react-email/render\"",
+      "what": "Takes the local build of @react-email/render from the yalc store before the Next.js fixture is installed.",
+      "source": "project",
+      "root": "packages/render/e2e/nextjs",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": "packages/render",
+          "argv": [
+            "yalc",
+            "publish"
+          ],
+          "declared_in": "packages/render/e2e/integrations.spec.ts:144"
+        }
+      ]
+    },
+    {
+      "unit": "render-nextjs-integration",
+      "kind": "builds",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "declared_in": "packages/render/e2e/nextjs/package.json:8",
+      "has": "\"build\": \"next build\"",
+      "what": "Builds the Next.js fixture that uses @react-email/render.",
+      "source": "project",
+      "root": "packages/render/e2e/nextjs",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": "packages/render",
+          "argv": [
+            "yalc",
+            "publish"
+          ],
+          "declared_in": "packages/render/e2e/integrations.spec.ts:144"
+        },
+        {
+          "root": "packages/render/e2e/nextjs",
+          "argv": [
+            "npm",
+            "install"
+          ],
+          "declared_in": "packages/render/e2e/integrations.spec.ts:158"
+        }
+      ]
+    },
+    {
+      "unit": "render-nextjs-integration",
+      "kind": "starts",
+      "argv": [
+        "npm",
+        "run",
+        "dev"
+      ],
+      "declared_in": "packages/render/e2e/nextjs/package.json:7",
+      "has": "\"dev\": \"next dev --turbopack --hostname 127.0.0.1 --port 3000\"",
+      "what": "Starts the development server of the Next.js fixture that uses @react-email/render.",
+      "source": "project",
+      "root": "packages/render/e2e/nextjs",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "surface": "web",
+      "before": [
+        {
+          "root": "packages/render",
+          "argv": [
+            "yalc",
+            "publish"
+          ],
+          "declared_in": "packages/render/e2e/integrations.spec.ts:144"
+        },
+        {
+          "root": "packages/render/e2e/nextjs",
+          "argv": [
+            "npm",
+            "install"
+          ],
+          "declared_in": "packages/render/e2e/integrations.spec.ts:158"
+        }
+      ],
+      "port": 3000,
+      "port_in": "packages/render/e2e/nextjs/package.json:7",
+      "interface": "Integration fixtures"
+    },
+    {
+      "unit": "render-nextjs-integration",
+      "kind": "starts",
+      "argv": [
+        "npm",
+        "run",
+        "start"
+      ],
+      "declared_in": "packages/render/e2e/nextjs/package.json:9",
+      "has": "\"start\": \"next start --hostname 127.0.0.1 --port 3001\"",
+      "what": "Serves the built Next.js fixture that uses @react-email/render.",
+      "source": "project",
+      "root": "packages/render/e2e/nextjs",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "surface": "web",
+      "before": [
+        {
+          "root": "packages/render",
+          "argv": [
+            "yalc",
+            "publish"
+          ],
+          "declared_in": "packages/render/e2e/integrations.spec.ts:144"
+        },
+        {
+          "root": "packages/render/e2e/nextjs",
+          "argv": [
+            "npm",
+            "install"
+          ],
+          "declared_in": "packages/render/e2e/integrations.spec.ts:158"
+        },
+        {
+          "root": "packages/render/e2e/nextjs",
+          "argv": [
+            "npm",
+            "run",
+            "build"
+          ],
+          "declared_in": "packages/render/e2e/nextjs/package.json:8"
+        }
+      ],
+      "port": 3001,
+      "port_in": "packages/render/e2e/nextjs/package.json:9",
+      "interface": "Integration fixtures"
+    },
+    {
+      "unit": "render-vite-integration",
+      "kind": "prepares",
+      "argv": [
+        "npm",
+        "run",
+        "preinstall"
+      ],
+      "declared_in": "packages/render/e2e/vite/package.json:7",
+      "has": "\"preinstall\": \"yalc add @react-email/render\"",
+      "what": "Takes the local build of @react-email/render from the yalc store before the Vite fixture is installed.",
+      "source": "project",
+      "root": "packages/render/e2e/vite",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": "packages/render",
+          "argv": [
+            "yalc",
+            "publish"
+          ],
+          "declared_in": "packages/render/e2e/integrations.spec.ts:144"
+        }
+      ]
+    },
+    {
+      "unit": "render-vite-integration",
+      "kind": "builds",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "declared_in": "packages/render/e2e/vite/package.json:9",
+      "has": "\"build\": \"vite build\"",
+      "what": "Builds the Vite fixture that uses @react-email/render.",
+      "source": "project",
+      "root": "packages/render/e2e/vite",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": "packages/render",
+          "argv": [
+            "yalc",
+            "publish"
+          ],
+          "declared_in": "packages/render/e2e/integrations.spec.ts:144"
+        },
+        {
+          "root": "packages/render/e2e/vite",
+          "argv": [
+            "npm",
+            "install"
+          ],
+          "declared_in": "packages/render/e2e/integrations.spec.ts:262"
+        }
+      ]
+    },
+    {
+      "unit": "render-vite-integration",
+      "kind": "starts",
+      "argv": [
+        "npm",
+        "run",
+        "dev"
+      ],
+      "declared_in": "packages/render/e2e/vite/package.json:8",
+      "has": "\"dev\": \"vite\"",
+      "what": "Starts the development server of the Vite fixture that uses @react-email/render.",
+      "source": "project",
+      "root": "packages/render/e2e/vite",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "surface": "web",
+      "before": [
+        {
+          "root": "packages/render",
+          "argv": [
+            "yalc",
+            "publish"
+          ],
+          "declared_in": "packages/render/e2e/integrations.spec.ts:144"
+        },
+        {
+          "root": "packages/render/e2e/vite",
+          "argv": [
+            "npm",
+            "install"
+          ],
+          "declared_in": "packages/render/e2e/integrations.spec.ts:262"
+        }
+      ],
+      "port": 5173,
+      "port_in": "packages/render/e2e/vite/vite.config.ts:8",
+      "interface": "Integration fixtures"
+    },
+    {
+      "unit": "render-vite-integration",
+      "kind": "starts",
+      "argv": [
+        "npm",
+        "run",
+        "preview"
+      ],
+      "declared_in": "packages/render/e2e/vite/package.json:10",
+      "has": "\"preview\": \"vite preview\"",
+      "what": "Serves the built Vite fixture that uses @react-email/render.",
+      "source": "project",
+      "root": "packages/render/e2e/vite",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "surface": "web",
+      "before": [
+        {
+          "root": "packages/render",
+          "argv": [
+            "yalc",
+            "publish"
+          ],
+          "declared_in": "packages/render/e2e/integrations.spec.ts:144"
+        },
+        {
+          "root": "packages/render/e2e/vite",
+          "argv": [
+            "npm",
+            "install"
+          ],
+          "declared_in": "packages/render/e2e/integrations.spec.ts:262"
+        },
+        {
+          "root": "packages/render/e2e/vite",
+          "argv": [
+            "npm",
+            "run",
+            "build"
+          ],
+          "declared_in": "packages/render/e2e/vite/package.json:9"
+        }
+      ],
+      "port": 4173,
+      "port_in": "packages/render/e2e/vite/vite.config.ts:13",
+      "interface": "Integration fixtures"
+    },
+    {
+      "unit": "react-email-with-aws-ses",
+      "kind": "builds",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "declared_in": "examples/aws-ses/package.json:12",
+      "has": "\"build\": \"tsdown src/index.tsx --format esm --target node20\"",
+      "what": "Bundles the aws-ses example script, which sends one email, into dist.",
+      "source": "project",
+      "root": "examples/aws-ses",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "note": "The example is outside the pnpm workspace and has no lockfile: its dependencies are installed on their own."
+    },
+    {
+      "unit": "react-email-with-aws-ses",
+      "kind": "builds",
+      "argv": [
+        "npm",
+        "run",
+        "dev"
+      ],
+      "declared_in": "examples/aws-ses/package.json:13",
+      "has": "\"dev\": \"tsdown src/index.tsx --format esm --target node20 --watch\"",
+      "what": "Bundles the aws-ses example again as its sources change; it does not send the email.",
+      "source": "project",
+      "root": "examples/aws-ses",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "note": "The example is outside the pnpm workspace and has no lockfile: its dependencies are installed on their own."
+    },
+    {
+      "unit": "react-email-with-azure-communication-email",
+      "kind": "builds",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "declared_in": "examples/azure-communication-email/package.json:12",
+      "has": "\"build\": \"tsdown src/index.tsx --format esm --target node20\"",
+      "what": "Bundles the azure-communication-email example script, which sends one email, into dist.",
+      "source": "project",
+      "root": "examples/azure-communication-email",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "note": "The example is outside the pnpm workspace and has no lockfile: its dependencies are installed on their own."
+    },
+    {
+      "unit": "react-email-with-azure-communication-email",
+      "kind": "builds",
+      "argv": [
+        "npm",
+        "run",
+        "dev"
+      ],
+      "declared_in": "examples/azure-communication-email/package.json:13",
+      "has": "\"dev\": \"tsdown src/index.tsx --format esm --target node20 --watch\"",
+      "what": "Bundles the azure-communication-email example again as its sources change; it does not send the email.",
+      "source": "project",
+      "root": "examples/azure-communication-email",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "note": "The example is outside the pnpm workspace and has no lockfile: its dependencies are installed on their own."
+    },
+    {
+      "unit": "react-email-with-brevo",
+      "kind": "builds",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "declared_in": "examples/brevo/package.json:12",
+      "has": "\"build\": \"tsdown src/index.tsx --format esm --target node20\"",
+      "what": "Bundles the brevo example script, which sends one email, into dist.",
+      "source": "project",
+      "root": "examples/brevo",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "note": "The example is outside the pnpm workspace and has no lockfile: its dependencies are installed on their own."
+    },
+    {
+      "unit": "react-email-with-brevo",
+      "kind": "builds",
+      "argv": [
+        "npm",
+        "run",
+        "dev"
+      ],
+      "declared_in": "examples/brevo/package.json:13",
+      "has": "\"dev\": \"tsdown src/index.tsx --format esm --target node20 --watch\"",
+      "what": "Bundles the brevo example again as its sources change; it does not send the email.",
+      "source": "project",
+      "root": "examples/brevo",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "note": "The example is outside the pnpm workspace and has no lockfile: its dependencies are installed on their own."
+    },
+    {
+      "unit": "react-email-with-eusend",
+      "kind": "builds",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "declared_in": "examples/eusend/package.json:12",
+      "has": "\"build\": \"tsdown src/index.tsx --format esm --target node20\"",
+      "what": "Bundles the eusend example script, which sends one email, into dist.",
+      "source": "project",
+      "root": "examples/eusend",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "note": "The example is outside the pnpm workspace and has no lockfile: its dependencies are installed on their own."
+    },
+    {
+      "unit": "react-email-with-eusend",
+      "kind": "builds",
+      "argv": [
+        "npm",
+        "run",
+        "dev"
+      ],
+      "declared_in": "examples/eusend/package.json:13",
+      "has": "\"dev\": \"tsdown src/index.tsx --format esm --target node20 --watch\"",
+      "what": "Bundles the eusend example again as its sources change; it does not send the email.",
+      "source": "project",
+      "root": "examples/eusend",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "note": "The example is outside the pnpm workspace and has no lockfile: its dependencies are installed on their own."
+    },
+    {
+      "unit": "react-email-with-lettermint",
+      "kind": "builds",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "declared_in": "examples/lettermint/package.json:12",
+      "has": "\"build\": \"tsdown src/index.tsx --format esm --target node20\"",
+      "what": "Bundles the lettermint example script, which sends one email, into dist.",
+      "source": "project",
+      "root": "examples/lettermint",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "note": "The example is outside the pnpm workspace and has no lockfile: its dependencies are installed on their own."
+    },
+    {
+      "unit": "react-email-with-lettermint",
+      "kind": "builds",
+      "argv": [
+        "npm",
+        "run",
+        "dev"
+      ],
+      "declared_in": "examples/lettermint/package.json:13",
+      "has": "\"dev\": \"tsdown src/index.tsx --format esm --target node20 --watch\"",
+      "what": "Bundles the lettermint example again as its sources change; it does not send the email.",
+      "source": "project",
+      "root": "examples/lettermint",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "note": "The example is outside the pnpm workspace and has no lockfile: its dependencies are installed on their own."
+    },
+    {
+      "unit": "react-email-with-mailchimp-transactional",
+      "kind": "builds",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "declared_in": "examples/mailchimp-transactional/package.json:12",
+      "has": "\"build\": \"tsdown src/index.tsx --format esm --target node20\"",
+      "what": "Bundles the mailchimp-transactional example script, which sends one email, into dist.",
+      "source": "project",
+      "root": "examples/mailchimp-transactional",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "note": "The example is outside the pnpm workspace and has no lockfile: its dependencies are installed on their own."
+    },
+    {
+      "unit": "react-email-with-mailchimp-transactional",
+      "kind": "builds",
+      "argv": [
+        "npm",
+        "run",
+        "dev"
+      ],
+      "declared_in": "examples/mailchimp-transactional/package.json:13",
+      "has": "\"dev\": \"tsdown src/index.tsx --format esm --target node20 --watch\"",
+      "what": "Bundles the mailchimp-transactional example again as its sources change; it does not send the email.",
+      "source": "project",
+      "root": "examples/mailchimp-transactional",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "note": "The example is outside the pnpm workspace and has no lockfile: its dependencies are installed on their own."
+    },
+    {
+      "unit": "react-email-with-mailersend",
+      "kind": "builds",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "declared_in": "examples/mailersend/package.json:12",
+      "has": "\"build\": \"tsdown src/index.tsx --format esm --target node20\"",
+      "what": "Bundles the mailersend example script, which sends one email, into dist.",
+      "source": "project",
+      "root": "examples/mailersend",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "note": "The example is outside the pnpm workspace and has no lockfile: its dependencies are installed on their own."
+    },
+    {
+      "unit": "react-email-with-mailersend",
+      "kind": "builds",
+      "argv": [
+        "npm",
+        "run",
+        "dev"
+      ],
+      "declared_in": "examples/mailersend/package.json:13",
+      "has": "\"dev\": \"tsdown src/index.tsx --format esm --target node20 --watch\"",
+      "what": "Bundles the mailersend example again as its sources change; it does not send the email.",
+      "source": "project",
+      "root": "examples/mailersend",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "note": "The example is outside the pnpm workspace and has no lockfile: its dependencies are installed on their own."
+    },
+    {
+      "unit": "react-email-with-mailgun",
+      "kind": "builds",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "declared_in": "examples/mailgun/package.json:12",
+      "has": "\"build\": \"tsdown src/index.tsx --format esm --target node20\"",
+      "what": "Bundles the mailgun example script, which sends one email, into dist.",
+      "source": "project",
+      "root": "examples/mailgun",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "note": "The example is outside the pnpm workspace and has no lockfile: its dependencies are installed on their own."
+    },
+    {
+      "unit": "react-email-with-mailgun",
+      "kind": "builds",
+      "argv": [
+        "npm",
+        "run",
+        "dev"
+      ],
+      "declared_in": "examples/mailgun/package.json:13",
+      "has": "\"dev\": \"tsdown src/index.tsx --format esm --target node20 --watch\"",
+      "what": "Bundles the mailgun example again as its sources change; it does not send the email.",
+      "source": "project",
+      "root": "examples/mailgun",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "note": "The example is outside the pnpm workspace and has no lockfile: its dependencies are installed on their own."
+    },
+    {
+      "unit": "react-email-with-mailtrap",
+      "kind": "builds",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "declared_in": "examples/mailtrap/package.json:12",
+      "has": "\"build\": \"tsdown src/index.tsx --format esm --target node20\"",
+      "what": "Bundles the mailtrap example script, which sends one email, into dist.",
+      "source": "project",
+      "root": "examples/mailtrap",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "note": "The example is outside the pnpm workspace and has no lockfile: its dependencies are installed on their own."
+    },
+    {
+      "unit": "react-email-with-mailtrap",
+      "kind": "builds",
+      "argv": [
+        "npm",
+        "run",
+        "dev"
+      ],
+      "declared_in": "examples/mailtrap/package.json:13",
+      "has": "\"dev\": \"tsdown src/index.tsx --format esm --target node20 --watch\"",
+      "what": "Bundles the mailtrap example again as its sources change; it does not send the email.",
+      "source": "project",
+      "root": "examples/mailtrap",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "note": "The example is outside the pnpm workspace and has no lockfile: its dependencies are installed on their own."
+    },
+    {
+      "unit": "react-email-with-nodemailer",
+      "kind": "builds",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "declared_in": "examples/nodemailer/package.json:12",
+      "has": "\"build\": \"tsdown src/index.tsx --format esm --target node20\"",
+      "what": "Bundles the nodemailer example script, which sends one email, into dist.",
+      "source": "project",
+      "root": "examples/nodemailer",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "note": "The example is outside the pnpm workspace and has no lockfile: its dependencies are installed on their own."
+    },
+    {
+      "unit": "react-email-with-nodemailer",
+      "kind": "builds",
+      "argv": [
+        "npm",
+        "run",
+        "dev"
+      ],
+      "declared_in": "examples/nodemailer/package.json:13",
+      "has": "\"dev\": \"tsdown src/index.tsx --format esm --target node20 --watch\"",
+      "what": "Bundles the nodemailer example again as its sources change; it does not send the email.",
+      "source": "project",
+      "root": "examples/nodemailer",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "note": "The example is outside the pnpm workspace and has no lockfile: its dependencies are installed on their own."
+    },
+    {
+      "unit": "react-email-with-plunk",
+      "kind": "builds",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "declared_in": "examples/plunk/package.json:12",
+      "has": "\"build\": \"tsdown src/index.tsx --format esm --target node20\"",
+      "what": "Bundles the plunk example script, which sends one email, into dist.",
+      "source": "project",
+      "root": "examples/plunk",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "note": "The example is outside the pnpm workspace and has no lockfile: its dependencies are installed on their own."
+    },
+    {
+      "unit": "react-email-with-plunk",
+      "kind": "builds",
+      "argv": [
+        "npm",
+        "run",
+        "dev"
+      ],
+      "declared_in": "examples/plunk/package.json:13",
+      "has": "\"dev\": \"tsdown src/index.tsx --format esm --target node20 --watch\"",
+      "what": "Bundles the plunk example again as its sources change; it does not send the email.",
+      "source": "project",
+      "root": "examples/plunk",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "note": "The example is outside the pnpm workspace and has no lockfile: its dependencies are installed on their own."
+    },
+    {
+      "unit": "react-email-with-postmark",
+      "kind": "builds",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "declared_in": "examples/postmark/package.json:12",
+      "has": "\"build\": \"tsdown src/index.tsx --format esm --target node20\"",
+      "what": "Bundles the postmark example script, which sends one email, into dist.",
+      "source": "project",
+      "root": "examples/postmark",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "note": "The example is outside the pnpm workspace and has no lockfile: its dependencies are installed on their own."
+    },
+    {
+      "unit": "react-email-with-postmark",
+      "kind": "builds",
+      "argv": [
+        "npm",
+        "run",
+        "dev"
+      ],
+      "declared_in": "examples/postmark/package.json:13",
+      "has": "\"dev\": \"tsdown src/index.tsx --format esm --target node20 --watch\"",
+      "what": "Bundles the postmark example again as its sources change; it does not send the email.",
+      "source": "project",
+      "root": "examples/postmark",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "note": "The example is outside the pnpm workspace and has no lockfile: its dependencies are installed on their own."
+    },
+    {
+      "unit": "react-email-with-rasket",
+      "kind": "builds",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "declared_in": "examples/rasket/package.json:12",
+      "has": "\"build\": \"tsdown src/index.tsx --format esm --target node20\"",
+      "what": "Bundles the rasket example script, which sends one email, into dist.",
+      "source": "project",
+      "root": "examples/rasket",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "note": "The example is outside the pnpm workspace and has no lockfile: its dependencies are installed on their own."
+    },
+    {
+      "unit": "react-email-with-rasket",
+      "kind": "builds",
+      "argv": [
+        "npm",
+        "run",
+        "dev"
+      ],
+      "declared_in": "examples/rasket/package.json:13",
+      "has": "\"dev\": \"tsdown src/index.tsx --format esm --target node20 --watch\"",
+      "what": "Bundles the rasket example again as its sources change; it does not send the email.",
+      "source": "project",
+      "root": "examples/rasket",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "note": "The example is outside the pnpm workspace and has no lockfile: its dependencies are installed on their own."
+    },
+    {
+      "unit": "react-email-with-resend",
+      "kind": "builds",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "declared_in": "examples/resend/package.json:7",
+      "has": "\"build\": \"next build\"",
+      "what": "Builds the Next.js example resend.",
+      "source": "project",
+      "root": "examples/resend",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "note": "The example is outside the pnpm workspace and has no lockfile: its dependencies are installed on their own."
+    },
+    {
+      "unit": "react-email-with-resend",
+      "kind": "starts",
+      "argv": [
+        "npm",
+        "run",
+        "dev"
+      ],
+      "declared_in": "examples/resend/package.json:8",
+      "has": "\"dev\": \"next dev\"",
+      "what": "Starts the development server of the Next.js example resend, whose route /api/send sends one email.",
+      "source": "project",
+      "root": "examples/resend",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "surface": "web",
+      "note": "The example is outside the pnpm workspace and has no lockfile: its dependencies are installed on their own.",
+      "interface": "Provider examples"
+    },
+    {
+      "unit": "react-email-with-resend",
+      "kind": "starts",
+      "argv": [
+        "npm",
+        "run",
+        "start"
+      ],
+      "declared_in": "examples/resend/package.json:9",
+      "has": "\"start\": \"next start\"",
+      "what": "Serves the built Next.js example resend.",
+      "source": "project",
+      "root": "examples/resend",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "surface": "web",
+      "before": [
+        {
+          "root": "examples/resend",
+          "argv": [
+            "npm",
+            "run",
+            "build"
+          ],
+          "declared_in": "examples/resend/package.json:7"
+        }
+      ],
+      "interface": "Provider examples"
+    },
+    {
+      "unit": "react-email-with-next-scaleway",
+      "kind": "builds",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "declared_in": "examples/scaleway/next/package.json:7",
+      "has": "\"build\": \"next build\"",
+      "what": "Builds the Next.js example scaleway/next.",
+      "source": "project",
+      "root": "examples/scaleway/next",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "note": "The example is outside the pnpm workspace and has no lockfile: its dependencies are installed on their own."
+    },
+    {
+      "unit": "react-email-with-next-scaleway",
+      "kind": "starts",
+      "argv": [
+        "npm",
+        "run",
+        "dev"
+      ],
+      "declared_in": "examples/scaleway/next/package.json:8",
+      "has": "\"dev\": \"next dev\"",
+      "what": "Starts the development server of the Next.js example scaleway/next, whose route /api/send sends one email.",
+      "source": "project",
+      "root": "examples/scaleway/next",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "surface": "web",
+      "note": "The example is outside the pnpm workspace and has no lockfile: its dependencies are installed on their own.",
+      "interface": "Provider examples"
+    },
+    {
+      "unit": "react-email-with-next-scaleway",
+      "kind": "starts",
+      "argv": [
+        "npm",
+        "run",
+        "start"
+      ],
+      "declared_in": "examples/scaleway/next/package.json:9",
+      "has": "\"start\": \"next start\"",
+      "what": "Serves the built Next.js example scaleway/next.",
+      "source": "project",
+      "root": "examples/scaleway/next",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "surface": "web",
+      "before": [
+        {
+          "root": "examples/scaleway/next",
+          "argv": [
+            "npm",
+            "run",
+            "build"
+          ],
+          "declared_in": "examples/scaleway/next/package.json:7"
+        }
+      ],
+      "interface": "Provider examples"
+    },
+    {
+      "unit": "react-email-with-node-scaleway",
+      "kind": "builds",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "declared_in": "examples/scaleway/node/package.json:12",
+      "has": "\"build\": \"tsdown src/index.tsx --format esm --target node20\"",
+      "what": "Bundles the scaleway/node example script, which sends one email, into dist.",
+      "source": "project",
+      "root": "examples/scaleway/node",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "note": "The example is outside the pnpm workspace and has no lockfile: its dependencies are installed on their own."
+    },
+    {
+      "unit": "react-email-with-node-scaleway",
+      "kind": "builds",
+      "argv": [
+        "npm",
+        "run",
+        "dev"
+      ],
+      "declared_in": "examples/scaleway/node/package.json:13",
+      "has": "\"dev\": \"tsdown src/index.tsx --format esm --target node20 --watch\"",
+      "what": "Bundles the scaleway/node example again as its sources change; it does not send the email.",
+      "source": "project",
+      "root": "examples/scaleway/node",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "note": "The example is outside the pnpm workspace and has no lockfile: its dependencies are installed on their own."
+    },
+    {
+      "unit": "react-email-with-sendgrid",
+      "kind": "builds",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "declared_in": "examples/sendgrid/package.json:12",
+      "has": "\"build\": \"tsdown src/index.tsx --format esm --target node20\"",
+      "what": "Bundles the sendgrid example script, which sends one email, into dist.",
+      "source": "project",
+      "root": "examples/sendgrid",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "note": "The example is outside the pnpm workspace and has no lockfile: its dependencies are installed on their own."
+    },
+    {
+      "unit": "react-email-with-sendgrid",
+      "kind": "builds",
+      "argv": [
+        "npm",
+        "run",
+        "dev"
+      ],
+      "declared_in": "examples/sendgrid/package.json:13",
+      "has": "\"dev\": \"tsdown src/index.tsx --format esm --target node20 --watch\"",
+      "what": "Bundles the sendgrid example again as its sources change; it does not send the email.",
+      "source": "project",
+      "root": "examples/sendgrid",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "note": "The example is outside the pnpm workspace and has no lockfile: its dependencies are installed on their own."
+    },
+    {
+      "unit": "react-email-with-zeptomail",
+      "kind": "builds",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "declared_in": "examples/zeptomail/package.json:12",
+      "has": "\"build\": \"tsdown src/index.tsx --format esm --target node20\"",
+      "what": "Bundles the zeptomail example script, which sends one email, into dist.",
+      "source": "project",
+      "root": "examples/zeptomail",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "note": "The example is outside the pnpm workspace and has no lockfile: its dependencies are installed on their own."
+    },
+    {
+      "unit": "react-email-with-zeptomail",
+      "kind": "builds",
+      "argv": [
+        "npm",
+        "run",
+        "dev"
+      ],
+      "declared_in": "examples/zeptomail/package.json:13",
+      "has": "\"dev\": \"tsdown src/index.tsx --format esm --target node20 --watch\"",
+      "what": "Bundles the zeptomail example again as its sources change; it does not send the email.",
+      "source": "project",
+      "root": "examples/zeptomail",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "note": "The example is outside the pnpm workspace and has no lockfile: its dependencies are installed on their own."
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "canary:enter"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:7",
+      "has": "\"canary:enter\":",
+      "what": "Enter Changesets prerelease mode for the canary channel.",
+      "in_daodan": "not measured",
+      "whole_system": true
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "canary:exit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:8",
+      "has": "\"canary:exit\":",
+      "what": "Leave Changesets prerelease mode.",
+      "in_daodan": "not measured",
+      "whole_system": true
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "version"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:18",
+      "has": "\"version\":",
+      "what": "Apply Changesets version changes, install without a frozen lockfile and apply lint fixes.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "also_in": [
+        ".github/workflows/bump.yml:42"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile",
+            "--prefer-offline"
+          ],
+          "declared_in": ".github/workflows/bump.yml:34"
+        }
+      ]
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "biome",
+        "check"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:9",
+      "has": "biome check",
+      "also_in": [
+        ".github/workflows/lint.yml:30"
+      ],
+      "what": "Lints the repository and checks its format with Biome.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "biome",
+        "check",
+        "--write",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:10",
+      "has": "biome check --write .",
+      "what": "Lints and formats the repository with Biome and corrects what it can.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "turbo",
+        "run",
+        "typecheck"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:17",
+      "has": "turbo run typecheck",
+      "also_in": [
+        ".github/workflows/typecheck.yml:30"
+      ],
+      "what": "Runs the type check of every package that has one.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "web",
+      "root": "apps/web",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/web/package.json:8",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the package with TypeScript.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@react-email/editor",
+      "root": "packages/editor",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/editor/package.json:83",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the package with TypeScript.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "react-email",
+      "root": "packages/react-email",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/react-email/package.json:21",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the package with TypeScript.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@react-email/editor",
+      "root": "packages/editor",
+      "argv": [
+        "rm",
+        "-rf",
+        "dist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/editor/package.json:82",
+      "has": "rm -rf dist",
+      "what": "Deletes the build output of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@react-email/render",
+      "root": "packages/render",
+      "argv": [
+        "rm",
+        "-rf",
+        "dist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/render/package.json:100",
+      "has": "rm -rf dist",
+      "what": "Deletes the build output of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "react-email",
+      "root": "packages/react-email",
+      "argv": [
+        "rm",
+        "-rf",
+        "dist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/react-email/package.json:17",
+      "has": "rm -rf dist",
+      "what": "Deletes the build output of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "react-email-with-aws-ses",
+      "root": "examples/aws-ses",
+      "argv": [
+        "rm",
+        "-rf",
+        "dist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/aws-ses/package.json:14",
+      "has": "rm -rf dist",
+      "what": "Deletes the build output of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "react-email-with-azure-communication-email",
+      "root": "examples/azure-communication-email",
+      "argv": [
+        "rm",
+        "-rf",
+        "dist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/azure-communication-email/package.json:14",
+      "has": "rm -rf dist",
+      "what": "Deletes the build output of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "react-email-with-brevo",
+      "root": "examples/brevo",
+      "argv": [
+        "rm",
+        "-rf",
+        "dist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/brevo/package.json:14",
+      "has": "rm -rf dist",
+      "what": "Deletes the build output of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "react-email-with-eusend",
+      "root": "examples/eusend",
+      "argv": [
+        "rm",
+        "-rf",
+        "dist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/eusend/package.json:14",
+      "has": "rm -rf dist",
+      "what": "Deletes the build output of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "react-email-with-lettermint",
+      "root": "examples/lettermint",
+      "argv": [
+        "rm",
+        "-rf",
+        "dist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/lettermint/package.json:14",
+      "has": "rm -rf dist",
+      "what": "Deletes the build output of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "react-email-with-mailchimp-transactional",
+      "root": "examples/mailchimp-transactional",
+      "argv": [
+        "rm",
+        "-rf",
+        "dist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/mailchimp-transactional/package.json:14",
+      "has": "rm -rf dist",
+      "what": "Deletes the build output of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "react-email-with-mailersend",
+      "root": "examples/mailersend",
+      "argv": [
+        "rm",
+        "-rf",
+        "dist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/mailersend/package.json:14",
+      "has": "rm -rf dist",
+      "what": "Deletes the build output of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "react-email-with-mailgun",
+      "root": "examples/mailgun",
+      "argv": [
+        "rm",
+        "-rf",
+        "dist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/mailgun/package.json:14",
+      "has": "rm -rf dist",
+      "what": "Deletes the build output of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "react-email-with-mailtrap",
+      "root": "examples/mailtrap",
+      "argv": [
+        "rm",
+        "-rf",
+        "dist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/mailtrap/package.json:14",
+      "has": "rm -rf dist",
+      "what": "Deletes the build output of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "react-email-with-nodemailer",
+      "root": "examples/nodemailer",
+      "argv": [
+        "rm",
+        "-rf",
+        "dist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/nodemailer/package.json:14",
+      "has": "rm -rf dist",
+      "what": "Deletes the build output of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "react-email-with-plunk",
+      "root": "examples/plunk",
+      "argv": [
+        "rm",
+        "-rf",
+        "dist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/plunk/package.json:14",
+      "has": "rm -rf dist",
+      "what": "Deletes the build output of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "react-email-with-postmark",
+      "root": "examples/postmark",
+      "argv": [
+        "rm",
+        "-rf",
+        "dist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/postmark/package.json:14",
+      "has": "rm -rf dist",
+      "what": "Deletes the build output of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "react-email-with-rasket",
+      "root": "examples/rasket",
+      "argv": [
+        "rm",
+        "-rf",
+        "dist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/rasket/package.json:14",
+      "has": "rm -rf dist",
+      "what": "Deletes the build output of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "react-email-with-sendgrid",
+      "root": "examples/sendgrid",
+      "argv": [
+        "rm",
+        "-rf",
+        "dist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/sendgrid/package.json:14",
+      "has": "rm -rf dist",
+      "what": "Deletes the build output of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "react-email-with-zeptomail",
+      "root": "examples/zeptomail",
+      "argv": [
+        "rm",
+        "-rf",
+        "dist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/zeptomail/package.json:14",
+      "has": "rm -rf dist",
+      "what": "Deletes the build output of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@react-email/ui",
+      "root": "packages/ui",
+      "argv": [
+        "rimraf",
+        "dist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/ui/package.json:8",
+      "has": "rimraf dist",
+      "what": "Deletes the build output of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "exec",
+        "tsx",
+        "./scripts/check-dependency-versions.ts"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/pin-dependencies-check.yml:30",
+      "has": "pnpm exec tsx ./scripts/check-dependency-versions.ts",
+      "what": "Checks that the dependencies of the root, the apps, the benchmarks and the playground are pinned to exact versions, and only the development dependencies of the folders in packages.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "node",
+        "./scripts/pull-request-title-check.ts"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/pull-request-title-check.yml:19",
+      "has": "node ./scripts/pull-request-title-check.ts",
+      "what": "Checks the title of a pull request.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "git",
+        "config",
+        "--global",
+        "--add",
+        "safe.directory",
+        "$GITHUB_WORKSPACE"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/tests.yml:26",
+      "has": "git config --global --add safe.directory $GITHUB_WORKSPACE",
+      "also_in": [
+        ".github/workflows/bump.yml:30",
+        ".github/workflows/release.yml:26",
+        ".github/workflows/release.yml:95",
+        ".github/workflows/preview-release.yml:23",
+        ".github/workflows/e2e.yml:26"
+      ],
+      "what": "Makes Git trust the checkout in the container of the job.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "git",
+        "config",
+        "user.name",
+        "resend-version-bump[bot]"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/bump.yml:37",
+      "has": "git config user.name \"resend-version-bump[bot]\"",
+      "also_in": [
+        ".github/workflows/bump.yml:38"
+      ],
+      "what": "Sets the name and the e-mail address of the bot that commits the new versions.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "tsx",
+        "scripts/backfill-changelog-entries.mts",
+        "--since",
+        "YYYY-MM-DD"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/backfill-changelog-entries.mts:32",
+      "has": "--since YYYY-MM-DD",
+      "what": "Writes the missing entries of the changelog page from the GitHub releases with the claude command, and commits them.",
+      "in_daodan": "not measured",
+      "note": "No script or workflow starts it; it needs GITHUB_TOKEN."
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "resend/public-shared-workflows/.github/actions/sync_prs_to_linear@a54e4298f03be11600192b1004b021501545f4c5"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/sync-prs-to-linear.yml:20",
+      "has": "resend/public-shared-workflows/.github/actions/sync_prs_to_linear@a54e4298f03be11600192b1004b021501545f4c5",
+      "what": "Copies the open pull requests to Linear each day.",
       "in_daodan": "not measured"
     }
   ],
@@ -770,8 +4261,23 @@
         "builds",
         "starts"
       ],
-      "what": "Configures Redis for the website test-send API rate limiter. The web module rejects an unset value. CI supplies its own endpoint.",
+      "what": "Address of the Redis server that counts the test emails by IP address and by recipient. The module stops when it is unset.",
       "set_in": [
+        {
+          "where": "ci",
+          "how": "literal",
+          "at": ".github/workflows/e2e.yml:40"
+        },
+        {
+          "where": "ci",
+          "how": "literal",
+          "at": ".github/workflows/e2e.yml:48"
+        },
+        {
+          "where": "ci",
+          "how": "literal",
+          "at": ".github/workflows/preview-release.yml:43"
+        },
         {
           "where": "ci",
           "how": "literal",
@@ -780,17 +4286,1380 @@
         {
           "where": "ci",
           "how": "literal",
-          "at": ".github/workflows/e2e.yml:40"
+          "at": ".github/workflows/tests.yml:47"
         }
       ]
+    },
+    {
+      "name": "NODE_OPTIONS",
+      "secret": false,
+      "units": [
+        "@react-email/ui"
+      ],
+      "used_for": [
+        "builds",
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "packages/ui/package.json:6",
+        "packages/ui/package.json:9"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "packages/ui/package.json:6",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "packages/ui/package.json:9",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "packages/ui/package.json:11",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "packages/ui/package.json:12",
+          "how": "literal"
+        },
+        {
+          "where": "code",
+          "at": "packages/react-email/src/cli/commands/build.ts:162",
+          "how": "literal"
+        },
+        {
+          "where": "code",
+          "at": "packages/react-email/src/cli/commands/build.ts:164",
+          "how": "literal"
+        }
+      ],
+      "what": "Turns on the VM modules of Node, with which the preview app loads the templates. The built preview gets the same options (build.ts:162, 164)."
+    },
+    {
+      "name": "GITHUB_TOKEN",
+      "secret": true,
+      "required": false,
+      "units": [
+        "react-email-monorepo"
+      ],
+      "read_in": [
+        "scripts/release.mts:16",
+        "scripts/backfill-changelog-entries.mts:17"
+      ],
+      "default_in": "scripts/release.mts:16",
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/bump.yml:47"
+        },
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/release.yml:108"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "Token for the GitHub API: tags and releases in the release job, the version pull request in bump.yml (there it is the token of the GitHub App), and the list of releases for the changelog script, which stops without it. release.mts has a harmless placeholder as default."
+    },
+    {
+      "name": "SPAM_ASSASSIN_HOST",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "apps/web/src/utils/spam-assassin/send-to-spamd.ts:4"
+      ],
+      "default_in": null,
+      "units": [
+        "web"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "what": "Host of the SpamAssassin daemon. Without it the spam check answers with an error; CI keeps it among the secrets.",
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/e2e.yml:41"
+        },
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/e2e.yml:49"
+        },
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/preview-release.yml:39"
+        },
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/tests.yml:39"
+        },
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/tests.yml:48"
+        }
+      ]
+    },
+    {
+      "name": "SPAM_ASSASSIN_PORT",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "apps/web/src/utils/spam-assassin/send-to-spamd.ts:5"
+      ],
+      "default_in": null,
+      "units": [
+        "web"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "what": "Port of the SpamAssassin daemon, needed together with the host.",
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/e2e.yml:42"
+        },
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/e2e.yml:50"
+        },
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/preview-release.yml:40"
+        },
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/tests.yml:40"
+        },
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/tests.yml:49"
+        }
+      ]
+    },
+    {
+      "name": "RESEND_API_KEY",
+      "secret": true,
+      "required": true,
+      "read_in": [
+        "apps/web/src/app/api/send/test/route.ts:59",
+        "examples/resend/src/lib/resend.ts:3"
+      ],
+      "default_in": null,
+      "units": [
+        "web",
+        "react-email-with-resend"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "what": "Key of the Resend API that sends the test emails of the website and of the Resend example.",
+      "set_in": [
+        {
+          "at": "apps/web/src/app/api/send/test/route.spec.ts:36",
+          "where": "test",
+          "how": "literal"
+        }
+      ]
+    },
+    {
+      "name": "SUPABASE_URL",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        "apps/web/src/app/api/send/test/route.ts:60"
+      ],
+      "default_in": null,
+      "units": [
+        "web"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "what": "Address of the Supabase project where the website records each test email. The route stops when one of the three is unset.",
+      "set_in": [
+        {
+          "at": "apps/web/src/app/api/send/test/route.spec.ts:37",
+          "where": "test",
+          "how": "literal"
+        }
+      ]
+    },
+    {
+      "name": "SUPABASE_ANON_KEY",
+      "secret": true,
+      "required": true,
+      "read_in": [
+        "apps/web/src/app/api/send/test/route.ts:61"
+      ],
+      "default_in": null,
+      "units": [
+        "web"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "what": "Anonymous key of the Supabase project where the website records each test email. The route stops when one of the three is unset.",
+      "set_in": [
+        {
+          "at": "apps/web/src/app/api/send/test/route.spec.ts:38",
+          "where": "test",
+          "how": "literal"
+        }
+      ]
+    },
+    {
+      "name": "SUPABASE_TABLE_NAME",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        "apps/web/src/app/api/send/test/route.ts:62"
+      ],
+      "default_in": null,
+      "units": [
+        "web"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "what": "Name of the Supabase table where the website records each test email. The route stops when one of the three is unset.",
+      "set_in": [
+        {
+          "at": "apps/web/src/app/api/send/test/route.spec.ts:39",
+          "where": "test",
+          "how": "literal"
+        }
+      ]
+    },
+    {
+      "name": "URL",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "apps/web/src/components/sections/playground/code-example.tsx:70"
+      ],
+      "default_in": null,
+      "units": [
+        "web"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "what": "Host for the logo in the example email of the home page. Without it the image address is relative."
+    },
+    {
+      "name": "VERCEL_URL",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "apps/demo/emails/01-Barebone/activation.tsx:23",
+        "packages/create-email/template/emails/notion-magic-link.tsx:17",
+        "benchmarks/tailwind/src/emails/with-tailwind.tsx:17",
+        "packages/react-email/src/components/tailwind/e2e/nextjs/emails/vercel-invite-user.tsx:31",
+        "packages/react-email/src/components/tailwind/e2e/vite/emails/vercel-invite-user.tsx:31"
+      ],
+      "default_in": null,
+      "units": [
+        "demo",
+        "react-email-starter",
+        "nextjs-with-tailwind",
+        "vite-with-tailwind",
+        "@benchmarks/tailwind-component"
+      ],
+      "used_for": [
+        "starts",
+        "builds"
+      ],
+      "what": "Host that Vercel gives to a deployment: the sample templates put it before the address of their images. 71 template files read it with the same line; without it the images are relative."
+    },
+    {
+      "name": "REACT_EMAIL_INTERNAL_EMAILS_DIR_ABSOLUTE_PATH",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        "packages/ui/src/app/env.ts:11",
+        "packages/ui/src/utils/is-path-within-emails-directory.ts:21"
+      ],
+      "default_in": null,
+      "units": [
+        "@react-email/ui"
+      ],
+      "used_for": [
+        "starts",
+        "builds",
+        "tests"
+      ],
+      "what": "Folder of the templates. The preview app refuses every path outside it.",
+      "set_in": [
+        {
+          "where": "code",
+          "how": "variable",
+          "at": "packages/react-email/src/cli/utils/preview/get-env-variables-for-preview-app.ts:14"
+        },
+        {
+          "where": "code",
+          "how": "variable",
+          "at": "packages/react-email/src/cli/commands/build.ts:47"
+        },
+        {
+          "where": "script",
+          "how": "variable",
+          "at": "packages/ui/scripts/dev.mts:26"
+        },
+        {
+          "at": "packages/ui/src/actions/render-email-by-path.spec.ts:18",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "packages/ui/src/utils/is-path-within-emails-directory.spec.ts:21",
+          "where": "test",
+          "how": "variable"
+        }
+      ]
+    },
+    {
+      "name": "REACT_EMAIL_INTERNAL_USER_PROJECT_LOCATION",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        "packages/ui/src/app/env.ts:3"
+      ],
+      "default_in": null,
+      "units": [
+        "@react-email/ui"
+      ],
+      "used_for": [
+        "starts",
+        "builds",
+        "tests"
+      ],
+      "what": "Folder of the project that uses the preview app.",
+      "set_in": [
+        {
+          "where": "code",
+          "how": "variable",
+          "at": "packages/react-email/src/cli/utils/preview/get-env-variables-for-preview-app.ts:19"
+        },
+        {
+          "where": "code",
+          "how": "variable",
+          "at": "packages/react-email/src/cli/commands/build.ts:49"
+        },
+        {
+          "where": "script",
+          "how": "variable",
+          "at": "packages/ui/scripts/dev.mts:27"
+        }
+      ]
+    },
+    {
+      "name": "REACT_EMAIL_INTERNAL_PREVIEW_SERVER_LOCATION",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        "packages/ui/src/app/env.ts:7"
+      ],
+      "default_in": null,
+      "units": [
+        "@react-email/ui"
+      ],
+      "used_for": [
+        "starts",
+        "builds",
+        "tests"
+      ],
+      "what": "Folder of the preview app itself.",
+      "set_in": [
+        {
+          "where": "code",
+          "how": "variable",
+          "at": "packages/react-email/src/cli/utils/preview/get-env-variables-for-preview-app.ts:18"
+        },
+        {
+          "where": "code",
+          "how": "variable",
+          "at": "packages/react-email/src/cli/commands/build.ts:48"
+        },
+        {
+          "where": "script",
+          "how": "variable",
+          "at": "packages/ui/scripts/dev.mts:28"
+        }
+      ]
+    },
+    {
+      "name": "REACT_EMAIL_INTERNAL_RESEND_API_KEY",
+      "secret": true,
+      "required": false,
+      "read_in": [
+        "packages/ui/src/app/env.ts:14"
+      ],
+      "default_in": null,
+      "units": [
+        "@react-email/ui"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "what": "Resend key that the command line saved with email resend setup and passes to the preview app, for the upload of templates.",
+      "set_in": [
+        {
+          "where": "code",
+          "how": "variable",
+          "at": "packages/react-email/src/cli/utils/preview/get-env-variables-for-preview-app.ts:20"
+        }
+      ]
+    },
+    {
+      "name": "REACT_EMAIL_INTERNAL_ESBUILD_PLUGINS_PATH",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "packages/ui/src/app/env.ts:18"
+      ],
+      "default_in": null,
+      "units": [
+        "@react-email/ui"
+      ],
+      "used_for": [
+        "starts",
+        "builds",
+        "tests"
+      ],
+      "what": "Module with the esbuild plugins of the user, from the option --esbuild-plugins.",
+      "set_in": [
+        {
+          "where": "code",
+          "how": "variable",
+          "at": "packages/react-email/src/cli/utils/preview/get-env-variables-for-preview-app.ts:26"
+        },
+        {
+          "where": "code",
+          "how": "variable",
+          "at": "packages/react-email/src/cli/commands/build.ts:52"
+        },
+        {
+          "at": "packages/ui/src/utils/esbuild/load-esbuild-plugins.spec.ts:40",
+          "where": "test",
+          "how": "variable"
+        }
+      ]
+    },
+    {
+      "name": "NEXT_PUBLIC_IS_BUILDING",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "packages/ui/src/app/env.ts:20"
+      ],
+      "default_in": null,
+      "units": [
+        "@react-email/ui"
+      ],
+      "used_for": [
+        "builds",
+        "starts"
+      ],
+      "what": "Marks the static preview made by email build: the page renders without the live parts.",
+      "set_in": [
+        {
+          "where": "code",
+          "how": "literal",
+          "at": "packages/react-email/src/cli/commands/build.ts:45"
+        }
+      ]
+    },
+    {
+      "name": "NEXT_PUBLIC_IS_PREVIEW_DEVELOPMENT",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "packages/ui/src/app/env.ts:23"
+      ],
+      "default_in": null,
+      "units": [
+        "@react-email/ui"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "what": "Marks the preview app started alone for its own development.",
+      "set_in": [
+        {
+          "where": "script",
+          "how": "literal",
+          "at": "packages/ui/scripts/dev.mts:29"
+        }
+      ]
+    },
+    {
+      "name": "COMPATIBILITY_EMAIL_CLIENTS",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "packages/ui/src/utils/caniemail/email-clients.ts:39"
+      ],
+      "default_in": "packages/ui/src/utils/caniemail/email-clients.ts:28",
+      "units": [
+        "@react-email/ui"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "what": "Email clients the compatibility check covers, separated by commas. The option --clients replaces it.",
+      "set_in": [
+        {
+          "where": "code",
+          "how": "variable",
+          "at": "packages/react-email/src/cli/utils/preview/get-env-variables-for-preview-app.ts:23"
+        }
+      ]
+    },
+    {
+      "name": "NODE_ENV",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "packages/react-email/src/cli/utils/preview/start-dev-server.ts:135"
+      ],
+      "default_in": "packages/react-email/src/cli/utils/preview/start-dev-server.ts:134",
+      "units": [
+        "react-email"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "what": "Mode of the preview server; a value of the user wins over the default development."
+    },
+    {
+      "name": "ESBUILD_BINARY_PATH",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "packages/react-email/src/cli/utils/preview/start-dev-server.ts:148"
+      ],
+      "default_in": "packages/react-email/src/cli/utils/preview/start-dev-server.ts:158",
+      "units": [
+        "react-email"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "what": "Program of esbuild. When it is unset, the command line looks for the one of the platform and sets it.",
+      "set_in": [
+        {
+          "at": "packages/react-email/src/cli/utils/preview/start-dev-server.ts:158",
+          "where": "code",
+          "how": "variable"
+        }
+      ]
+    },
+    {
+      "name": "NPM_CONFIG_INCLUDE",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "packages/react-email/src/cli/commands/build.ts:268"
+      ],
+      "default_in": null,
+      "units": [
+        "react-email"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "what": "Option of npm: email build sets it to dev while it installs the copied preview app, then puts the previous value back.",
+      "set_in": [
+        {
+          "where": "code",
+          "how": "literal",
+          "at": "packages/react-email/src/cli/commands/build.ts:269"
+        },
+        {
+          "at": "packages/react-email/src/cli/commands/build.ts:281",
+          "where": "code",
+          "how": "variable"
+        }
+      ]
+    },
+    {
+      "name": "TERM",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "packages/react-email/src/cli/utils/spinner.ts:61",
+        "packages/ui/src/utils/spinner.ts:61",
+        "packages/create-email/src/index.js:46"
+      ],
+      "default_in": null,
+      "units": [
+        "react-email",
+        "@react-email/ui",
+        "create-email"
+      ],
+      "used_for": [
+        "starts",
+        "builds"
+      ],
+      "what": "Kind of terminal: with dumb the commands show no spinner."
+    },
+    {
+      "name": "CI",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "packages/react-email/src/cli/utils/spinner.ts:62",
+        "packages/ui/src/utils/spinner.ts:62",
+        "packages/create-email/src/index.js:47"
+      ],
+      "default_in": null,
+      "units": [
+        "react-email",
+        "@react-email/ui",
+        "create-email"
+      ],
+      "used_for": [
+        "starts",
+        "builds",
+        "tests"
+      ],
+      "what": "Set by the CI runner: the commands show no spinner.",
+      "set_in": [
+        {
+          "at": "packages/react-email/src/cli/utils/spinner.spec.ts:22",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "packages/react-email/src/cli/utils/spinner.spec.ts:29",
+          "where": "test",
+          "how": "variable"
+        }
+      ]
+    },
+    {
+      "name": "SKIP_NPM_PUBLISH",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "scripts/release.mts:458"
+      ],
+      "default_in": null,
+      "units": [
+        "react-email-monorepo"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "With 1, true or yes, the release script creates the tags and releases of every public package without a results file. No workflow sets it."
+    },
+    {
+      "name": "GITHUB_EVENT_PATH",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        "scripts/pull-request-title-check.ts:3"
+      ],
+      "default_in": null,
+      "units": [
+        "react-email-monorepo"
+      ],
+      "used_for": [
+        "checks"
+      ],
+      "what": "File with the event of the run, written by GitHub Actions; the title check reads the pull request from it."
+    },
+    {
+      "name": "CHANGED_PACKAGES",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".github/workflows/preview-release.yml:48"
+      ],
+      "default_in": null,
+      "units": [
+        "react-email-monorepo"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "Folders of the packages a pull request changed, computed by the step before.",
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "variable",
+          "at": ".github/workflows/preview-release.yml:47"
+        }
+      ]
+    },
+    {
+      "name": "PLAYWRIGHT_BROWSERS_PATH",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "turbo.json:10"
+      ],
+      "default_in": null,
+      "units": [
+        "@react-email/editor"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Folder of the browsers in the Playwright image. Playwright reads it; turbo.json lets it reach the tests.",
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "literal",
+          "at": ".github/workflows/tests.yml:46"
+        }
+      ]
+    },
+    {
+      "name": "TURBO_TOKEN",
+      "secret": true,
+      "required": false,
+      "read_in": [
+        ".github/workflows/tests.yml:41"
+      ],
+      "default_in": null,
+      "units": [
+        "react-email-monorepo"
+      ],
+      "used_for": [
+        "builds",
+        "tests"
+      ],
+      "what": "Token of the Turborepo remote cache, read by turbo itself. Without it the cache is local.",
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/e2e.yml:43"
+        },
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/e2e.yml:51"
+        },
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/preview-release.yml:41"
+        },
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/tests.yml:41"
+        },
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/tests.yml:50"
+        },
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/typecheck.yml:32"
+        }
+      ]
+    },
+    {
+      "name": "TURBO_TEAM",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/tests.yml:42"
+      ],
+      "default_in": null,
+      "units": [
+        "react-email-monorepo"
+      ],
+      "used_for": [
+        "builds",
+        "tests"
+      ],
+      "what": "Team of the Turborepo remote cache, read by turbo itself.",
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/e2e.yml:44"
+        },
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/e2e.yml:52"
+        },
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/preview-release.yml:42"
+        },
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/tests.yml:42"
+        },
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/tests.yml:51"
+        },
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/typecheck.yml:33"
+        }
+      ]
+    },
+    {
+      "name": "GH_TOKEN",
+      "secret": true,
+      "required": true,
+      "read_in": null,
+      "default_in": null,
+      "units": [
+        "react-email-monorepo"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "Token of the gh command that may start the workflow of resend/resend-skills. The secret is called SYNC_SKILLS_TO_RESEND_SKILLS.",
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/sync-skills.yml:19"
+        }
+      ]
+    },
+    {
+      "name": "BOT_APP_ID",
+      "secret": true,
+      "required": true,
+      "read_in": [
+        ".github/workflows/bump.yml:21"
+      ],
+      "default_in": null,
+      "units": [
+        "react-email-monorepo"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "Identifier of the GitHub App that opens the version pull request, an input of actions/create-github-app-token.",
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/bump.yml:21"
+        }
+      ]
+    },
+    {
+      "name": "BOT_APP_PRIVATE_KEY",
+      "secret": true,
+      "required": true,
+      "read_in": [
+        ".github/workflows/bump.yml:22"
+      ],
+      "default_in": null,
+      "units": [
+        "react-email-monorepo"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "Private key of the GitHub App that opens the version pull request.",
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/bump.yml:22"
+        }
+      ]
+    },
+    {
+      "name": "LINEAR_API_KEY",
+      "secret": true,
+      "required": true,
+      "read_in": [
+        ".github/workflows/sync-prs-to-linear.yml:22"
+      ],
+      "default_in": null,
+      "units": [
+        "react-email-monorepo"
+      ],
+      "used_for": [
+        "maintains"
+      ],
+      "what": "Key of the Linear API for the daily synchronization of the open pull requests.",
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/sync-prs-to-linear.yml:22"
+        }
+      ]
+    },
+    {
+      "name": "LINEAR_TEAM_ID",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".github/workflows/sync-prs-to-linear.yml:23"
+      ],
+      "default_in": null,
+      "units": [
+        "react-email-monorepo"
+      ],
+      "used_for": [
+        "maintains"
+      ],
+      "what": "Linear team that receives the open pull requests; kept among the secrets.",
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/sync-prs-to-linear.yml:23"
+        }
+      ]
+    },
+    {
+      "name": "AWS_SES_REGION",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        "examples/aws-ses/src/index.tsx:6"
+      ],
+      "default_in": null,
+      "units": [
+        "react-email-with-aws-ses"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "what": "AWS region of Amazon SES. The SDK finds the credentials on its own."
+    },
+    {
+      "name": "AZURE_EMAIL_CONNECTION_STRING",
+      "secret": true,
+      "required": true,
+      "read_in": [
+        "examples/azure-communication-email/src/index.tsx:5"
+      ],
+      "default_in": null,
+      "units": [
+        "react-email-with-azure-communication-email"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "what": "Connection string, with its key, of Azure Communication Services, with which the example sends its email."
+    },
+    {
+      "name": "BREVO_API_KEY",
+      "secret": true,
+      "required": true,
+      "read_in": [
+        "examples/brevo/src/index.tsx:5"
+      ],
+      "default_in": null,
+      "units": [
+        "react-email-with-brevo"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "what": "Credential of the provider of examples/brevo, with which the example sends its email."
+    },
+    {
+      "name": "EUSEND_API_KEY",
+      "secret": true,
+      "required": true,
+      "read_in": [
+        "examples/eusend/src/index.tsx:4"
+      ],
+      "default_in": null,
+      "units": [
+        "react-email-with-eusend"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "what": "Credential of the provider of examples/eusend, with which the example sends its email."
+    },
+    {
+      "name": "LETTERMINT_SENDING_TOKEN",
+      "secret": true,
+      "required": true,
+      "read_in": [
+        "examples/lettermint/src/index.tsx:5"
+      ],
+      "default_in": null,
+      "units": [
+        "react-email-with-lettermint"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "what": "Credential of the provider of examples/lettermint, with which the example sends its email."
+    },
+    {
+      "name": "MAILCHIMP_API_KEY",
+      "secret": true,
+      "required": true,
+      "read_in": [
+        "examples/mailchimp-transactional/src/index.tsx:5"
+      ],
+      "default_in": null,
+      "units": [
+        "react-email-with-mailchimp-transactional"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "what": "Credential of the provider of examples/mailchimp-transactional, with which the example sends its email."
+    },
+    {
+      "name": "MAILERSEND_API_KEY",
+      "secret": true,
+      "required": true,
+      "read_in": [
+        "examples/mailersend/src/index.tsx:6"
+      ],
+      "default_in": null,
+      "units": [
+        "react-email-with-mailersend"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "what": "Credential of the provider of examples/mailersend, with which the example sends its email."
+    },
+    {
+      "name": "MAILGUN_API_KEY",
+      "secret": true,
+      "required": true,
+      "read_in": [
+        "examples/mailgun/src/index.tsx:9"
+      ],
+      "default_in": null,
+      "units": [
+        "react-email-with-mailgun"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "what": "Credential of the provider of examples/mailgun, with which the example sends its email."
+    },
+    {
+      "name": "MAILGUN_DOMAIN",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        "examples/mailgun/src/index.tsx:14"
+      ],
+      "default_in": null,
+      "units": [
+        "react-email-with-mailgun"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "what": "Sending domain registered in Mailgun."
+    },
+    {
+      "name": "MAILTRAP_TOKEN",
+      "secret": true,
+      "required": true,
+      "read_in": [
+        "examples/mailtrap/src/index.tsx:6"
+      ],
+      "default_in": null,
+      "units": [
+        "react-email-with-mailtrap"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "what": "Credential of the provider of examples/mailtrap, with which the example sends its email."
+    },
+    {
+      "name": "PLUNK_API_KEY",
+      "secret": true,
+      "required": true,
+      "read_in": [
+        "examples/plunk/src/index.tsx:12"
+      ],
+      "default_in": null,
+      "units": [
+        "react-email-with-plunk"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "what": "Credential of the provider of examples/plunk, with which the example sends its email."
+    },
+    {
+      "name": "POSTMARK_API_KEY",
+      "secret": true,
+      "required": true,
+      "read_in": [
+        "examples/postmark/src/index.tsx:5"
+      ],
+      "default_in": null,
+      "units": [
+        "react-email-with-postmark"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "what": "Credential of the provider of examples/postmark, with which the example sends its email."
+    },
+    {
+      "name": "RASKET_API_KEY",
+      "secret": true,
+      "required": true,
+      "read_in": [
+        "examples/rasket/src/index.tsx:5"
+      ],
+      "default_in": null,
+      "units": [
+        "react-email-with-rasket"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "what": "Credential of the provider of examples/rasket, with which the example sends its email."
+    },
+    {
+      "name": "ACCESS_KEY",
+      "secret": true,
+      "required": true,
+      "read_in": [
+        "examples/scaleway/next/src/lib/scaleway.ts:4",
+        "examples/scaleway/node/src/index.tsx:6"
+      ],
+      "default_in": null,
+      "units": [
+        "react-email-with-next-scaleway",
+        "react-email-with-node-scaleway"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "what": "Access key of Scaleway, with which the example sends its email."
+    },
+    {
+      "name": "SECRET_KEY",
+      "secret": true,
+      "required": true,
+      "read_in": [
+        "examples/scaleway/next/src/lib/scaleway.ts:5",
+        "examples/scaleway/node/src/index.tsx:7"
+      ],
+      "default_in": null,
+      "units": [
+        "react-email-with-next-scaleway",
+        "react-email-with-node-scaleway"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "what": "Secret key of Scaleway, with which the example sends its email."
+    },
+    {
+      "name": "PROJECT_ID",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        "examples/scaleway/next/src/lib/scaleway.ts:6",
+        "examples/scaleway/node/src/index.tsx:8"
+      ],
+      "default_in": null,
+      "units": [
+        "react-email-with-next-scaleway",
+        "react-email-with-node-scaleway"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "what": "Scaleway project that owns the transactional email service."
+    },
+    {
+      "name": "SENDGRID_API_KEY",
+      "secret": true,
+      "required": true,
+      "read_in": [
+        "examples/sendgrid/src/index.tsx:5"
+      ],
+      "default_in": null,
+      "units": [
+        "react-email-with-sendgrid"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "what": "Credential of the provider of examples/sendgrid, with which the example sends its email."
+    },
+    {
+      "name": "ZEPTOMAIL_TOKEN",
+      "secret": true,
+      "required": true,
+      "read_in": [
+        "examples/zeptomail/src/index.tsx:7"
+      ],
+      "default_in": null,
+      "units": [
+        "react-email-with-zeptomail"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "what": "Credential of the provider of examples/zeptomail, with which the example sends its email."
+    },
+    {
+      "name": "GITHUB_WORKSPACE",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".github/workflows/bump.yml:30",
+        ".github/workflows/e2e.yml:26",
+        ".github/workflows/preview-release.yml:23",
+        ".github/workflows/release.yml:26",
+        ".github/workflows/release.yml:95",
+        ".github/workflows/tests.yml:26"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "builds",
+        "prepares",
+        "release",
+        "tests"
+      ],
+      "what": "GitHub Actions supplies the checkout workspace path to the cited steps."
     }
   ],
-  "logins": [],
+  "logins": [
+    {
+      "interface": "Email CLI",
+      "unit": "react-email",
+      "method": "api key",
+      "external": "Resend",
+      "at": "packages/react-email/src/cli/commands/resend/setup.ts:17",
+      "has": "Enter your API Key",
+      "checked_at": "packages/ui/src/actions/upload-template-to-resend.ts:22",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": "packages/react-email/src/cli/commands/resend/setup.ts:21",
+        "documented_in": "apps/docs/cli.mdx:213"
+      },
+      "needed_for": [
+        "Save or remove the Resend key of the CLI",
+        "Upload templates to Resend"
+      ],
+      "what": "email resend setup asks for a Resend API key and saves it encrypted in the configuration folder of the user; email resend reset deletes it. The preview server uses it for the upload of templates, where Resend checks it."
+    },
+    {
+      "interface": null,
+      "unit": null,
+      "method": "external provider",
+      "external": "npm registry",
+      "at": ".github/workflows/release.yml:51",
+      "has": "id-token",
+      "checked_at": "scripts/publish-tarballs.mjs:117",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": ".github/workflows/release.yml:46"
+      },
+      "needed_for": [
+        "Publish the packages to npm and GitHub"
+      ],
+      "what": "The publish job proves its identity to npm with the OIDC token of GitHub Actions (trusted publishing); no npm token is stored."
+    }
+  ],
   "gaps": [
     {
+      "class": "outside_repository",
+      "what": "How the website, the demo and the documentation reach their hosts.",
+      "why": "No deployment file or workflow exists (searched vercel.json, netlify.toml, Dockerfile, .github/workflows). The website uses the Vercel firewall and headers (apps/web/src/app/api/send/test/route.ts:24, 70), apps/docs/cli.mdx:75 says the demo is on Vercel, and next.config.ts:28 sends /docs to a Mintlify address: these are settings of the hosting accounts."
+    },
+    {
+      "class": "outside_repository",
+      "what": "What sync-from-repo.yml of resend/resend-skills and the action sync_prs_to_linear of resend/public-shared-workflows do.",
+      "why": "Their source is in other repositories (sync-skills.yml:21-22, sync-prs-to-linear.yml:20)."
+    },
+    {
+      "class": "no_debug",
+      "what": "No debug command or profile.",
+      "why": "Searched launch.json, .run, .idea, inspector flags and debug scripts: .vscode/settings.json and apps/web/.vscode/settings.json hold only editor settings. The only profiler is the flame graph of benchmarks/tailwind."
+    },
+    {
+      "class": "port_not_declared",
+      "what": "The port of next start, for the website, the built previews of apps/demo and the playground, the Tailwind fixtures and the two Next.js examples, and of vite in the Tailwind fixture.",
+      "why": "No script passes a port and no file sets one: it is the default of Next.js or Vite. email start runs next start with no port either (packages/react-email/src/cli/commands/start.ts:22)."
+    },
+    {
+      "class": "no_login",
+      "unit": "web",
+      "what": "The website has no sign-in.",
+      "why": "Searched apps/web/src for sessions, cookies and authorization: its API routes are public and only limited by rate (route.ts:24, 51)."
+    },
+    {
+      "class": "no_login",
+      "unit": "@react-email/ui",
+      "what": "The preview app has no sign-in.",
+      "why": "It is a local server; its server actions only check that a path is inside the templates folder (is-path-within-emails-directory.ts:20)."
+    },
+    {
+      "class": "external_account_required",
+      "what": "Accounts of Resend and Supabase for the test email of the website, and of the 17 email services of the 18 examples.",
+      "why": "Each value is read from the environment (Nodemailer from placeholders in the source) and no sandbox or test account is declared."
+    },
+    {
       "class": "other_kind",
-      "what": "Independent mail provider examples",
-      "why": "These examples are tracked but outside the pnpm workspace globs and require separate provider setup."
+      "what": "How the 16 examples built with tsdown are run after the build.",
+      "why": "Their manifests have only build, dev (a build in watch mode) and clean, and no readme or integration page gives the command. The field main names dist/index.js (dist/index.mjs for mailgun); whether tsdown writes that name needs a build."
+    },
+    {
+      "class": "not_established",
+      "what": "Whether the benchmarks of benchmarks/ui still start.",
+      "why": "They run node_modules/react-email/dist/cli/index.js (email-previews.ts:9, cold-email-previews.ts:9), while the bin of the package is dist/cli/index.mjs (packages/react-email/package.json:6). Only a build shows if the .js file exists."
+    },
+    {
+      "class": "not_established",
+      "what": "The commands of benchmarks/tailwind/README.md:33 and 42-48 (pnpm compile, before-perf-vs-after-perf).",
+      "why": "The page is older than the manifest: benchmarks/tailwind/package.json:7-8 has no such scripts."
+    },
+    {
+      "class": "not_established",
+      "what": "Three variables that are declared and that nothing here reads: NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY (turbo.json:26-27), and SKIP_ENV_VALIDATION (lint.yml:32).",
+      "why": "Searched the whole tree with git grep: each name occurs only where it is declared."
     }
   ]
 }

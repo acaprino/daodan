@@ -17,14 +17,14 @@ The requests still to answer and the answers that last for an analysis are share
 the child that is refused, the app that answers, the analysis that reads the answer. They are two files in the
 per-user shared folder (`embedding_worker.shared_cache_dir`; `PENDING_FILE`, `SESSION_FILE`), written whole with a
 temporary file and `os.replace`, under an OS lock
-(`locked`); a missing or corrupt file is an empty one. `begin` empties a project's requests when its analysis starts and
+(`locked`); a missing or corrupt file is an empty one. `begin` claims replies given between analyses for one fresh identifier and
 `end` its answers when it ends (`analysis`), so "once" lasts for the analysis the answer is used by. `PENDING` is this
 process's copy of the requests; the answers are read from their file each time, so one that an analysis ended
 elsewhere has forgotten is never kept here.
 
 Where a person can answer (`answerable`: the analyses the app starts), a run asks as a PC's firewall does: its proxy holds
 each connection to a host that asks (`container.PROXY_SCRIPT`, `ASKED`), the request is pending at once, and the
-connection waits for the answer, with no time limit (`container.Asked`); a run that has not started waits for its
+connection waits for its answer up to `ANSWER_TIMEOUT` (`container.Asked`); a run that has not started waits for its
 tool's hosts the same way (`preflight`). Elsewhere (MCP, the command line) nobody answers: the proxy refuses at once and
 the request stays (`approval_required`).
 
@@ -57,6 +57,7 @@ from pathlib import Path
 
 from daodan.core import egress_proxy  # noqa: E402
 from daodan.core.embedding_worker import shared_cache_dir  # noqa: E402
+from daodan.core.review_experience import REPLACE_TRIES, REPLACE_WAIT  # noqa: E402  how long a refused `replace` is tried again
 from daodan.core.run_store import _try_lock  # noqa: E402  the OS byte-range lock the store takes for its registry
 
 # Daodan's canonical package/toolchain whitelist (`package-managers.json`), passed explicitly into `egress_proxy`
@@ -69,14 +70,16 @@ POLICY = egress_proxy.EgressPolicy(canonical=REGISTRIES)
 
 PENDING_FILE, SESSION_FILE, LOCK = "egress-pending.json", "egress-session.json", "egress.lock"
 LOCK_SECONDS = 5  # past it the file is read and written without the lock: a stuck holder must not stop an analysis
-PENDING: dict[str, dict] = {}  # project -> its requests still to answer, by (host, port): the analysis's register
-WHERE: dict[str, dict] = {}  # project -> {host: [files that declare it]}, from `declare`
+PENDING: dict[str, dict] = {}  # analysis -> its requests still to answer, by (host, port): the analysis's register
+WHERE: dict[str, dict] = {}  # analysis -> {host: [files that declare it]}, from `declare`
 MARK = egress_proxy.MARK_REFUSED
+UNREACHED = egress_proxy.MARK_UNREACHED
 FULL = egress_proxy.MARK_FULL
 ASKED = egress_proxy.MARK_ASKED
 GONE = egress_proxy.MARK_GONE
 ANSWERS = "DAODAN_ANSWERS"  # "app" in the processes the app starts, where a person answers (`answerable`)
 POLL = 0.5  # how often a run that waits for an answer reads the answers again, in seconds
+ANSWER_TIMEOUT = 600  # seconds for a person to answer a preflight, or one host a run's proxy holds
 LOOKUPS = 16  # the names one analysis looks up at most, counted in its row of `SESSION_FILE` ("looked")
 LOOKUP_SECONDS = 5  # how long the names of one run's refusals are looked up, all together
 REPLIES = ("always", "once", "no", "block")
@@ -84,9 +87,38 @@ EMPTY = {"always": [], "block": []}  # the lists of a project with none (`load`)
 ASKER = contextvars.ContextVar("egress_asker", default="")  # the tool whose runs ask now (`asking`); "" none named
 PROJECT = contextvars.ContextVar("egress_project", default="")  # the analysed project's name (`within`); "" none
 FLAG = "flag"  # the author of the answers `--dangerously-allow-all-hosts` gives (`answered`)
-ALLOWS_ALL: set[str] = set()  # the projects this process analyses with the flag (`allowing_all`); its threads share it
+SCOPE = contextvars.ContextVar("egress_scope", default=("", ""))  # (project, analysis id), also in analyzer stages
+ALLOWS_ALL: set[str] = set()  # the analyses this process analyses with the flag (`allowing_all`); its threads share it
 _ALLOWS_ALL_LOCK = threading.Lock()
 _ALLOWS_ALL_COUNTS: Counter[str] = Counter()
+
+
+def analysis_id(project: str) -> str:
+    owner, identifier = SCOPE.get()
+    return identifier if project == owner else ""
+
+
+def _key(project: str) -> str:
+    """Only transient state uses this key. A path cannot contain NUL."""
+    identifier = analysis_id(project)
+    return f"{project}\0{identifier}" if identifier else project
+
+
+def flagged(project: str) -> bool:
+    return _key(project) in ALLOWS_ALL
+
+
+@contextlib.contextmanager
+def scope(project: str, identifier: str):
+    """Join the caller's temporary register without starting an analysis or changing its lifetime."""
+    if not isinstance(identifier, str) or (identifier and (
+            len(identifier) != 32 or any(c not in "0123456789abcdef" for c in identifier))):
+        raise ValueError("invalid network analysis identifier")
+    token = SCOPE.set((project, identifier))
+    try:
+        yield
+    finally:
+        SCOPE.reset(token)
 
 
 def project_of(manifest: Path) -> str:
@@ -117,17 +149,18 @@ def allowing_all(project: str):
     """Within it this process answers the project's requests in the person's place (`collect`): "once" for a public
     host, "no" for the user's own network. `analysis` enters it for an analysis started with the flag, and a stage of
     that analysis in its own process enters it alone (`resolve_edges`): the answers are the analysis's, not the stage's."""
+    key = _key(project)
     with _ALLOWS_ALL_LOCK:
-        _ALLOWS_ALL_COUNTS[project] += 1
-        ALLOWS_ALL.add(project)
+        _ALLOWS_ALL_COUNTS[key] += 1
+        ALLOWS_ALL.add(key)
     try:
         yield
     finally:
         with _ALLOWS_ALL_LOCK:
-            _ALLOWS_ALL_COUNTS[project] -= 1
-            if _ALLOWS_ALL_COUNTS[project] <= 0:
-                _ALLOWS_ALL_COUNTS.pop(project, None)
-                ALLOWS_ALL.discard(project)
+            _ALLOWS_ALL_COUNTS[key] -= 1
+            if _ALLOWS_ALL_COUNTS[key] <= 0:
+                _ALLOWS_ALL_COUNTS.pop(key, None)
+                ALLOWS_ALL.discard(key)
 
 
 @contextlib.contextmanager
@@ -136,15 +169,16 @@ def analysis(project: str, *, allow_all_hosts: bool = False):
     its "once" and "no" answers when it ends, however it ends (`end`); its runs ask under the project's name.
     `allow_all_hosts` is the command line's `--dangerously-allow-all-hosts`, the one way in (`allowing_all`): it says
     so on stderr, and the answers it gave (`answered`) end with the analysis as every other."""
-    begin(project)
-    try:
-        if allow_all_hosts:
-            print(f"warning: --dangerously-allow-all-hosts: the analysis of {project} reaches every public host its "
-                  "code asks for, with no approval", file=sys.stderr, flush=True)
-        with within(project), allowing_all(project) if allow_all_hosts else contextlib.nullcontext():
-            yield
-    finally:
-        end(project)
+    with within(project), scope(project, secrets.token_hex(16)):
+        begin(project)
+        try:
+            if allow_all_hosts:
+                print(f"warning: --dangerously-allow-all-hosts: the analysis of {project} reaches every public host its "
+                      "code asks for, with no approval", file=sys.stderr, flush=True)
+            with allowing_all(project) if allow_all_hosts else contextlib.nullcontext():
+                yield
+        finally:
+            end(project)
 
 
 @contextlib.contextmanager
@@ -203,14 +237,26 @@ def _read(name: str) -> dict:
     return held if isinstance(held, dict) else {}
 
 
+def replace(whole: Path | str, target: Path | str) -> None:
+    """`os.replace`, tried again where it is refused: Windows refuses it while another process has either file open, as
+    the app has for an instant each time it reads a file that an analysis writes."""
+    for left in range(REPLACE_TRIES - 1, -1, -1):
+        try:
+            return os.replace(whole, target)
+        except PermissionError:
+            if not left:
+                raise
+            time.sleep(REPLACE_WAIT)
+
+
 def _replace(path: Path, value: dict) -> None:
-    """`path` holds `value`, written whole: a temporary file of its own beside it, then `os.replace`."""
+    """`path` holds `value`, written whole: a temporary file of its own beside it, then `replace`."""
     path.parent.mkdir(parents=True, exist_ok=True)
     descriptor, partial = tempfile.mkstemp(prefix=f"{path.name}.", suffix=".partial", dir=path.parent)
     try:
         with os.fdopen(descriptor, "w", encoding="utf-8") as stream:
             stream.write(json.dumps(value, sort_keys=True, indent=1))
-        os.replace(partial, path)
+        replace(partial, path)
     except BaseException:
         Path(partial).unlink(missing_ok=True)
         raise
@@ -220,7 +266,7 @@ def _write(name: str, value: dict) -> None:
     try:
         _replace(shared_cache_dir() / name, value)
     except OSError:
-        pass  # the requests' copy in this process still holds them
+        pass  # the requests' copy in this process still holds them; a question of the conversation expires or still waits
 
 
 def _hosts(value) -> list[str]:
@@ -228,7 +274,7 @@ def _hosts(value) -> list[str]:
 
 
 def _row(shared: dict, project: str) -> dict:
-    row = shared.get(project)
+    row = shared.get(_key(project))
     return row if isinstance(row, dict) else {}
 
 
@@ -257,6 +303,7 @@ def respond(host: str, project: str, reply: str, *, by: str = "", request: dict 
     the analysis's answers, shared; the request is no longer pending. Called by whoever answers, in any process. An
     answer given in the person's place names its author (`by`: `FLAG`) and its `request`, kept beside the analysis's
     answers (`answered`); the person's later answer about the host takes its place."""
+    identity = _key(project)
     with locked():
         _, answers = answer(EMPTY, session(project), host, project, reply)
         if reply in ("always", "block"):
@@ -269,12 +316,12 @@ def respond(host: str, project: str, reply: str, *, by: str = "", request: dict 
                          "tool": (request or {}).get("tool", ""), "answer": reply, "by": by})
         if said or "answered" in row:
             row["answered"] = said
-        shared[project] = row
+        shared[identity] = row
         _write(SESSION_FILE, shared)
         rows = _read(PENDING_FILE)
-        rows[project] = [row for row in rows.get(project, []) if row.get("host") != host.lower()]
+        rows[identity] = [row for row in rows.get(identity, []) if row.get("host") != host.lower()]
         _write(PENDING_FILE, rows)
-    pending_map = PENDING.get(project)
+    pending_map = PENDING.get(identity)
     if pending_map:
         for key in [k for k in pending_map if k[0] == host.lower()]:
             pending_map.pop(key, None)
@@ -294,20 +341,38 @@ def answered(project: str) -> list[dict]:
 
 
 def begin(project: str) -> None:
-    """An analysis starts: the requests of the one before are gone, the run will ask again for what it still needs."""
+    """Claim between-run answers once. Concurrent analyses own distinct registers."""
+    identity = _key(project)
     with locked():
+        if identity != project:
+            shared = _read(SESSION_FILE)
+            inherited = shared.pop(project, None)
+            if inherited:
+                shared[identity] = inherited
+                _write(SESSION_FILE, shared)
         rows = _read(PENDING_FILE)
         rows.pop(project, None)
         _write(PENDING_FILE, rows)
-    PENDING.pop(project, None)
+        PENDING.pop(project, None)
 
 
 def end(project: str) -> None:
-    """An analysis ends: what the user said "once" or "no" to for it is forgotten."""
+    """Drop this analysis's temporary permissions. Keep unanswered requests visible for the next run."""
+    identity = _key(project)
     with locked():
         shared = _read(SESSION_FILE)
-        shared.pop(project, None)
+        shared.pop(identity, None)
         _write(SESSION_FILE, shared)
+        if identity != project:
+            rows = _read(PENDING_FILE)
+            if identity in rows:
+                remaining = rows.pop(identity)
+                if remaining:
+                    previous = rows.get(project, [])
+                    rows[project] = [*(previous if isinstance(previous, list) else []), *remaining]
+                _write(PENDING_FILE, rows)
+            PENDING.pop(identity, None)
+            WHERE.pop(identity, None)
 
 
 IDENTITY_FILE = "local-identity"  # machine-local secret outside every `.daodan` file
@@ -531,16 +596,19 @@ def answerable(project: str | None = None) -> bool:
     app's analyses, where a person answers (`ANSWERS`, set by the app for the processes it starts), and an analysis
     started with the flag, answered at once (`allowing_all`). There a held connection waits for the answer; MCP and
     the command line without the flag have nobody, and refuse at once."""
-    return os.environ.get(ANSWERS) == "app" or (project or PROJECT.get()) in ALLOWS_ALL
+    return os.environ.get(ANSWERS) == "app" or flagged(project or PROJECT.get())
 
 
-def wait(project: str, hosts, stop=None) -> None:
-    """Until the user has answered for each of `hosts` (none decides "ask" any more), read again every `POLL` seconds,
-    with no time limit: the app's analysis stops there for the person. `stop`, an Event, ends the wait sooner."""
+def wait(project: str, hosts, stop=None, *, deadline: float | None = None) -> bool:
+    """Return whether every host received a decision. Expiry grants nothing and leaves the requests pending."""
     stop = stop or threading.Event()
+    if deadline is None:
+        deadline = time.monotonic() + ANSWER_TIMEOUT
     while any(decide(host, project, load(project), session(project)) == "ask" for host in hosts):
-        if stop.wait(POLL):
-            return
+        remaining = deadline - time.monotonic()
+        if remaining <= 0 or stop.wait(min(remaining, POLL)):
+            return False
+    return True
 
 
 def refused(log: str, mark: str = MARK) -> list[dict]:
@@ -600,7 +668,7 @@ def resolve(requests: list[dict], lookups: int = LOOKUPS, seconds: float = LOOKU
 
 def requests(refused: list[dict], project: str, state: dict, session: dict, where: dict | None = None,
              lookups: int = LOOKUPS, known: dict | None = None, *,
-             resolve_dns: bool = False) -> tuple[list[dict], list[dict]]:
+             resolve_dns: bool = False, proxy_refused: bool = True) -> tuple[list[dict], list[dict]]:
     """What the refusals of a run (`refused`) are: the requests to answer, each `{host, port, address, network,
     declared_in}` (literal IPs are always classified; host DNS lookup only runs when `resolve_dns=True`, preventing
     unapproved container-triggered DNS exfiltration on the host), and the `host_denied` gaps."""
@@ -613,66 +681,81 @@ def requests(refused: list[dict], project: str, state: dict, session: dict, wher
     asked = [{**row, "address": (fresh.get(key) or known[key]).get("address"),
               "network": bool((fresh.get(key) or known[key]).get("network")), "declared_in": where.get(row["host"], [])}
              for row, decision in decided if decision == "ask" for key in [(row["host"], row["port"])]]
-    why = {"deny": "the user blocked it or said no to it",
-           "allow": "the proxy opens an allowed host at port 443 only (an apt archive at 80, for its files)"}
-    return asked, [{"kind": "host_denied", "host": row["host"], "port": row["port"],
-                    "declared_in": where.get(row["host"], []),
-                    "detail": f"{row['host']}:{row['port']} was refused: {why[decision]}"}
-                   for row, decision in decided if decision == "deny" or decision == "allow" and row["port"] != "443"]
+    gaps = []
+    for row, decision in decided:
+        if decision == "deny":
+            reason = "the user blocked it or said no to it"
+        elif decision == "allow" and row["port"] != "443":
+            reason = "the proxy opens an allowed host at port 443 only (an apt archive at 80, for its files)"
+        elif decision == "allow" and proxy_refused:
+            reason = "the host is allowed but this run's proxy refused the connection"
+        else:
+            continue
+        gaps.append({"kind": "host_denied", "host": row["host"], "port": row["port"],
+                     "declared_in": where.get(row["host"], []),
+                     "detail": f"{row['host']}:{row['port']} was refused: {reason}"})
+    return asked, gaps
 
 
 def collect(project: str, refused: list[dict], where: dict | None = None,
-            waits: bool = False, *, resolve_dns: bool = False) -> tuple[list[dict], list[dict]]:
+            waits: bool = False, *, resolve_dns: bool = False, proxy_refused: bool = True) -> tuple[list[dict], list[dict]]:
     """The refusals of a run (`container.run_in_container`): the requests join the project's pending ones, in this
-    process and in the shared file, and come back with the `host_denied` gaps, `(asked, gaps)`. Unapproved hostnames
+    process and in the shared file, and come back with the `host_denied` gaps, `(asked, gaps)`. Pass
+    `proxy_refused=False` for declarations. A held request is still waiting for an answer. Unapproved hostnames
     are NOT automatically DNS-resolved on the host unless `resolve_dns=True` (blocking DNS exfiltration channels)."""
+    identity = _key(project)
     known = {(row["host"], row["port"]): row for row in pending(project)}
     state, answers, budget = load(project), session(project), max(LOOKUPS - _looked(project), 0)
-    asks, gaps = requests(refused, project, state, answers, WHERE.get(project) if where is None else where, budget,
-                          known, resolve_dns=resolve_dns)
+    asks, gaps = requests(refused, project, state, answers, WHERE.get(identity) if where is None else where, budget,
+                          known, resolve_dns=resolve_dns, proxy_refused=proxy_refused and not waits)
     asks = [{**row, "tool": (known.get((row["host"], row["port"])) or {}).get("tool", ASKER.get()),
              **({"held": True} if waits else {})} for row in asks]
     looked = (min(len({_name(row["host"]) for row in asks if (row["host"], row["port"]) not in known} - {None}), budget)
               if resolve_dns else 0)
-    held = PENDING.setdefault(project, {})
+    held = PENDING.setdefault(identity, {})
     for row in asks:
         held.setdefault((row["host"], row["port"]), row)
     if asks:
         with locked():
             rows = _read(PENDING_FILE)
-            there = rows.get(project) if isinstance(rows.get(project), list) else []
+            there = rows.get(identity) if isinstance(rows.get(identity), list) else []
             have = {(row.get("host"), row.get("port")) for row in there if isinstance(row, dict)}
-            rows[project] = [*there, *(row for row in asks if (row["host"], row["port"]) not in have)]
+            rows[identity] = [*there, *(row for row in asks if (row["host"], row["port"]) not in have)]
             _write(PENDING_FILE, rows)
             if looked:
                 shared = _read(SESSION_FILE)
-                shared[project] = {**_row(shared, project), "looked": _looked(project) + looked}
+                shared[identity] = {**_row(shared, project), "looked": _looked(project) + looked}
                 _write(SESSION_FILE, shared)
-        if project in ALLOWS_ALL:  # the flag answers each request once, as the person would, through `respond`
+        if flagged(project):  # the flag answers each request once, as the person would, through `respond`
             for row in asks:
                 respond(row["host"], project, "no" if row["network"] else "once", by=FLAG, request=row)
-            return requests(refused, project, state, session(project), WHERE.get(project) if where is None else where)
+            # Reclassify only the new answers. They do not describe a second attempt through the proxy.
+            pending_now, blocked = requests(asks, project, state, session(project),
+                                            WHERE.get(identity) if where is None else where, proxy_refused=False)
+            return pending_now, [*gaps, *blocked]
     return asks, gaps
 
 
 def declare(project: str, where: dict) -> None:
     """The files that declare each host of the project's run (`preparation.declared`'s `where`), which the requests
     of its runs name; this process's, set by the step that reads them."""
-    WHERE[project] = dict(where)
+    WHERE[_key(project)] = dict(where)
 
 
 def preflight(project: str, hosts: tuple[str, ...]) -> tuple[list[dict], list[dict]]:
     """The hosts a run is about to open that the user has not decided, before it starts: `(asked, gaps)`, the requests
     (now pending) and the `approval_required` gap of the step that does not start. A host that is allowed, or that the
     user refused, does not stop it: the proxy refuses the latter and says `host_denied` if the run reaches it. Where a
-    person answers (`answerable`), the run waits for the answers instead (`wait`) and starts after them: nothing stops it."""
+    person answers (`answerable`), start only when all the answers arrive within the limit (`wait`)."""
     state, answers = load(project), session(project)
     ask = [{"host": host.removeprefix("http://"), "port": "80" if host.startswith("http://") else "443"}
            for host in dict.fromkeys(name.lower() for name in hosts) if decide(host, project, state, answers) == "ask"]
-    asked, _ = collect(project, ask, waits=answerable(project))
+    asked, _ = collect(project, ask, waits=answerable(project), proxy_refused=False)
     if asked and answerable(project):
-        wait(project, [row["host"] for row in asked])
-        return [], []
+        if wait(project, [row["host"] for row in asked]):
+            return [], []
+        state, answers = load(project), session(project)
+        asked = [row for row in asked if decide(row["host"], project, state, answers) == "ask"]
     return asked, approval_gap(asked, "before")
 
 
@@ -693,10 +776,11 @@ def approval_gap(asked: list[dict], how: str = "failed") -> list[dict]:
 
 def pending(project: str) -> list[dict]:
     """The requests of the project's analysis that wait for an answer, whichever process was refused."""
-    shared = _read(PENDING_FILE).get(project)
+    identity = _key(project)
+    shared = _read(PENDING_FILE).get(identity)
     if isinstance(shared, list):  # the file is the truth: a request answered in another process is gone from it
         return [row for row in shared if isinstance(row, dict) and "host" in row and "port" in row]
-    return list(PENDING.get(project, {}).values())
+    return list(PENDING.get(identity, {}).values())
 
 
 def groups(projects: list[str]) -> list[dict]:
@@ -704,16 +788,27 @@ def groups(projects: list[str]) -> list[dict]:
     the order asked: `[{"tool", "project", "requests": [{"host", "port", "address", "network", "declared_in"}]}]`;
     `tool` is "" for runs no tool named (`asking`)."""
     found = {}
+    shared = _read(PENDING_FILE)
     for project in dict.fromkeys(projects):
-        for row in pending(project):
-            tool = row.get("tool") if isinstance(row.get("tool"), str) else ""
-            found.setdefault((project, tool), {"tool": tool, "project": project, "requests": []})["requests"].append(
-                {"host": row["host"], "port": row["port"], "address": row.get("address"),
-                 "network": bool(row.get("network")), "declared_in": list(row.get("declared_in") or ())})
+        keys = [key for key in shared if key.startswith(project + "\0")]
+        for key in [project, *keys]:
+            identifier = key.partition("\0")[2]
+            requests = shared.get(key)
+            if not isinstance(requests, list):
+                requests = list(PENDING.get(key, {}).values())
+            for row in requests:
+                if not isinstance(row, dict) or "host" not in row or "port" not in row:
+                    continue
+                tool = row.get("tool") if isinstance(row.get("tool"), str) else ""
+                group = found.setdefault((key, tool), {"tool": tool, "project": project, "requests": [],
+                                                       **({"analysis": identifier} if identifier else {})})
+                group["requests"].append({"host": row["host"], "port": row["port"], "address": row.get("address"),
+                                          "network": bool(row.get("network")),
+                                          "declared_in": list(row.get("declared_in") or ())})
     return list(found.values())
 
 
-def reply(project: str, hosts: list[str], said: str) -> None:
+def reply(project: str, hosts: list[str], said: str, *, analysis: str | None = None) -> None:
     """The user's answer `said` (one of `REPLIES`) to the requests of `project` for `hosts`, a group of them: the
     app's action, the only one a person answers with (MCP and the command line only read `groups`; the command line's
     `--dangerously-allow-all-hosts` answers by itself, `allowing_all`). A host that does not wait
@@ -722,11 +817,12 @@ def reply(project: str, hosts: list[str], said: str) -> None:
         raise ValueError(f"the answer must be one of {', '.join(REPLIES)}")
     if not isinstance(hosts, list) or not hosts or not all(isinstance(host, str) for host in hosts):
         raise ValueError("hosts must be a nonempty list of the hosts asked")
-    waiting = {row["host"] for row in pending(project)}
-    if unknown := sorted({host.lower() for host in hosts} - waiting):
-        raise ValueError(f"no request waits for an answer for {', '.join(unknown)}")
-    for host in dict.fromkeys(host.lower() for host in hosts):
-        respond(host, project, said)
+    with locked(), scope(project, analysis_id(project) if analysis is None else analysis):
+        waiting = {row["host"] for row in pending(project)}
+        if unknown := sorted({host.lower() for host in hosts} - waiting):
+            raise ValueError(f"no request waits for an answer for {', '.join(unknown)}")
+        for host in dict.fromkeys(host.lower() for host in hosts):
+            respond(host, project, said)
 
 
 def main(argv: list[str] | None = None) -> int:

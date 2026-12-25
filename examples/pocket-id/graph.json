@@ -27,7 +27,8 @@
    ],
    "technologies": [
     "pnpm-workspace",
-    "vite-plus"
+    "vite-plus",
+    "vite"
    ],
    "runnable": false,
    "description": "pnpm workspace root of Pocket ID: scripts that run the frontend, the e2e suite and the checks; no product code of its own.",
@@ -66,7 +67,9 @@
     "simplewebauthn",
     "paraglide-js",
     "opentelemetry",
-    "zod"
+    "zod",
+    "rollup",
+    "typescript"
    ],
    "runnable": true,
    "description": "The SvelteKit web interface of Pocket ID: sign-in with passkeys, account settings and the admin pages for users, groups, OIDC clients and configuration.",
@@ -97,7 +100,9 @@
    "technologies": [
     "svelte",
     "bits-ui",
-    "svelte-package"
+    "svelte-package",
+    "tailwind",
+    "typescript"
    ],
    "runnable": false,
    "description": "The Svelte components and design tokens of Pocket ID, used by the frontend.",
@@ -128,7 +133,8 @@
     "playwright",
     "docker-compose",
     "kind",
-    "jose"
+    "jose",
+    "dotenv"
    ],
    "runnable": false,
    "description": "Playwright end-to-end suite of Pocket ID with the Docker Compose and kind stacks it runs against.",
@@ -156,7 +162,8 @@
    "technologies": [
     "react",
     "react-email",
-    "tsx"
+    "tsx",
+    "react-dom"
    ],
    "runnable": false,
    "description": "React Email templates of the emails Pocket ID sends, compiled into Go templates under backend/resources/email-templates.",
@@ -197,7 +204,8 @@
     "mcp-go-sdk",
     "go-jose",
     "jwx",
-    "caarlos0-env"
+    "caarlos0-env",
+    "testify"
    ],
    "runnable": true,
    "description": "The Pocket ID server in Go: the OIDC provider with passkey login, its REST API, LDAP sync and the embedded web interface, on port 1411.",
@@ -237,18 +245,85 @@
    "via": "workspace-dependency"
   },
   {
-   "from": "pocket-id-frontend",
-   "to": "github.com/pocket-id/pocket-id/backend",
-   "kind": "build-dependency",
-   "declared_in": "frontend/vite.config.ts:29",
-   "via": "build-output"
+   "from": "github.com/pocket-id/pocket-id/backend",
+   "to": "pocket-id-frontend",
+   "kind": "embeds",
+   "declared_in": [
+    "backend/frontend/frontend_included.go:25",
+    "frontend/vite.config.ts:29"
+   ],
+   "via": "go:embed of the static build in backend/frontend/dist"
   },
   {
-   "from": "pocketid-email-templates",
-   "to": "github.com/pocket-id/pocket-id/backend",
+   "from": "github.com/pocket-id/pocket-id/backend",
+   "to": "pocketid-email-templates",
    "kind": "codegen",
-   "declared_in": "packages/email-templates/build.ts:5",
-   "via": "generates"
+   "declared_in": [
+    "packages/email-templates/build.ts:5",
+    "backend/resources/files.go:7"
+   ],
+   "via": "the build writes the Go templates the server embeds"
+  },
+  {
+   "from": "pocket-id-repo",
+   "to": "pocket-id-frontend",
+   "kind": "workspace-member",
+   "at": "pnpm-workspace.yaml:2"
+  },
+  {
+   "from": "pocket-id-repo",
+   "to": "@pocket-id/ui",
+   "kind": "workspace-member",
+   "at": "pnpm-workspace.yaml:3"
+  },
+  {
+   "from": "pocket-id-repo",
+   "to": "pocket-id-tests",
+   "kind": "workspace-member",
+   "at": "pnpm-workspace.yaml:3"
+  },
+  {
+   "from": "pocket-id-repo",
+   "to": "pocketid-email-templates",
+   "kind": "workspace-member",
+   "at": "pnpm-workspace.yaml:3"
+  },
+  {
+   "from": "pocket-id-frontend",
+   "to": "github.com/pocket-id/pocket-id/backend",
+   "kind": "http",
+   "declared_in": [
+    "frontend/src/lib/services/api-service.ts:13",
+    "frontend/vite.config.ts:51"
+   ],
+   "via": "same origin /api, proxied to the server by the dev server"
+  },
+  {
+   "from": "pocket-id-tests",
+   "to": "github.com/pocket-id/pocket-id/backend",
+   "kind": "tests",
+   "declared_in": [
+    "packages/tests/utils/cleanup.util.ts:4",
+    "packages/tests/setup/docker-compose.yml:41"
+   ],
+   "via": "Playwright against an image built with BUILD_TAGS=e2etest"
+  },
+  {
+   "from": "pocket-id-tests",
+   "to": "pocket-id",
+   "kind": "tests",
+   "declared_in": "packages/tests/setup/kubernetes/up.sh:27",
+   "via": "helm upgrade --install of the chart in the kind cluster"
+  },
+  {
+   "from": "pocket-id",
+   "to": "github.com/pocket-id/pocket-id/backend",
+   "kind": "config",
+   "declared_in": [
+    "charts/pocket-id/templates/deployment.yaml:58",
+    "charts/pocket-id/values.yaml:37"
+   ],
+   "via": "deployment-chart"
   }
  ],
  "externals": [
@@ -281,10 +356,13 @@
    "type": "database",
    "declared_in": [
     "backend/internal/common/env_config.go:94",
-    "backend/go.mod:13"
+    "backend/go.mod:9"
    ],
    "used_by": [
-    "backend/internal/storage/s3.go::Save"
+    "backend/internal/storage/s3.go::Save",
+    "backend/internal/storage/s3.go:88",
+    "backend/internal/storage/s3.go:102",
+    "backend/internal/storage/s3.go:117"
    ]
   },
   {
@@ -302,10 +380,13 @@
    "type": "servizio o API",
    "declared_in": [
     "backend/internal/environment/service.go:24",
-    "backend/internal/bootstrap/upgrade_tool_bootstrap.go:66"
+    "backend/internal/bootstrap/upgrade_tool_bootstrap.go:66",
+    ".goreleaser.yaml:260"
    ],
    "used_by": [
-    "backend/internal/environment/service.go:114"
+    "backend/internal/environment/service.go:114",
+    "backend/internal/bootstrap/upgrade_tool_bootstrap.go:145",
+    ".github/workflows/release.yml:213"
    ]
   },
   {
@@ -316,7 +397,10 @@
     "backend/internal/bootstrap/observability_boostrap.go:146"
    ],
    "used_by": [
-    "backend/internal/tracing/telemetry_controller.go:75"
+    "backend/internal/tracing/telemetry_controller.go:75",
+    "backend/internal/bootstrap/observability_boostrap.go:88",
+    "backend/internal/bootstrap/observability_boostrap.go:150",
+    "backend/internal/bootstrap/observability_boostrap.go:194"
    ]
   },
   {
@@ -327,7 +411,8 @@
     ".github/workflows/crowdin-upload.yml:30"
    ],
    "used_by": [
-    ".github/workflows/crowdin-download.yml:46"
+    ".github/workflows/crowdin-download.yml:46",
+    ".github/workflows/crowdin-upload.yml"
    ]
   },
   {
@@ -349,7 +434,195 @@
     "docker-compose.yml:3"
    ],
    "used_by": [
-    ".goreleaser.yaml:123"
+    ".goreleaser.yaml:123",
+    ".github/workflows/build-next.yml:77",
+    "scripts/development/deploy-development-image.sh:3"
+   ]
+  },
+  {
+   "name": "GitHub Container Registry",
+   "type": "altro",
+   "declared_in": [
+    ".goreleaser.yaml:124",
+    "charts/pocket-id/values.yaml:37"
+   ],
+   "used_by": [
+    ".goreleaser.yaml:124",
+    ".github/workflows/release.yml:360"
+   ]
+  },
+  {
+   "registry": "npm",
+   "name": "npm",
+   "type": "servizio o API",
+   "declared_in": [
+    ".github/workflows/release.yml:335"
+   ],
+   "used_by": [
+    ".github/workflows/release.yml:335"
+   ]
+  },
+  {
+   "registry": "depotdev",
+   "name": "Depot.dev",
+   "type": "servizio o API",
+   "declared_in": [
+    "depot.json:1",
+    ".github/workflows/release.yml:235"
+   ],
+   "used_by": [
+    ".github/workflows/release.yml:38",
+    ".github/workflows/build-next.yml:23"
+   ]
+  },
+  {
+   "registry": "discord",
+   "name": "Discord",
+   "type": "servizio o API",
+   "declared_in": [
+    ".goreleaser.yaml:251"
+   ],
+   "used_by": [
+    ".github/workflows/release.yml:257"
+   ]
+  },
+  {
+   "registry": "apple",
+   "name": "Apple notary service",
+   "type": "servizio o API",
+   "declared_in": [
+    ".goreleaser.yaml:240"
+   ],
+   "used_by": [
+    ".github/workflows/release.yml:257"
+   ]
+  },
+  {
+   "registry": "dependabot",
+   "name": "Dependabot",
+   "type": "servizio o API",
+   "declared_in": [
+    ".github/dependabot.yml:3"
+   ],
+   "used_by": [
+    ".github/dependabot.yml:19"
+   ]
+  },
+  {
+   "registry": "jsdelivr",
+   "name": "jsDelivr (selfh.st icon library)",
+   "type": "servizio o API",
+   "declared_in": [
+    "backend/internal/common/env_config.go:52"
+   ],
+   "used_by": [
+    "backend/internal/logopreset/service.go:110"
+   ]
+  },
+  {
+   "name": "FIDO Alliance Metadata Service",
+   "type": "servizio o API",
+   "declared_in": [
+    "backend/internal/common/env_config.go:54",
+    "backend/internal/common/env_config.go:56"
+   ],
+   "used_by": [
+    "backend/internal/webauthn/metadata_job.go:284"
+   ]
+  },
+  {
+   "name": "Pocket ID analytics service",
+   "type": "servizio o API",
+   "declared_in": [
+    "backend/internal/analytics/job.go:19"
+   ],
+   "used_by": [
+    "backend/internal/analytics/job.go:90"
+   ]
+  },
+  {
+   "name": "Pocket ID documentation site",
+   "type": "servizio o API",
+   "declared_in": [
+    "backend/internal/mcp/docs.go:26"
+   ],
+   "used_by": [
+    "backend/internal/mcp/docs.go:157"
+   ]
+  },
+  {
+   "name": "LDAP directory",
+   "type": "autenticazione",
+   "declared_in": [
+    "backend/internal/appconfig/model.go:58",
+    "backend/go.mod:23"
+   ],
+   "used_by": [
+    "backend/internal/ldapsync/service.go:107"
+   ]
+  },
+  {
+   "name": "SMTP server",
+   "type": "servizio o API",
+   "declared_in": [
+    "backend/internal/email/module.go:256"
+   ],
+   "used_by": [
+    "backend/internal/email/module.go:208"
+   ]
+  },
+  {
+   "name": "SCIM service provider",
+   "type": "servizio o API",
+   "declared_in": [
+    "backend/internal/scimsync/service.go:281"
+   ],
+   "used_by": [
+    "backend/internal/scimsync/service.go:897"
+   ]
+  },
+  {
+   "name": "Relying party application",
+   "type": "attore",
+   "declared_in": [
+    "backend/internal/backchannellogout/service.go:347"
+   ],
+   "used_by": [
+    "backend/internal/backchannellogout/service.go:353",
+    "backend/internal/oidc/cimd.go:85"
+   ]
+  },
+  {
+   "name": "Federated client identity issuer",
+   "type": "servizio o API",
+   "declared_in": [
+    "backend/internal/oidc/federated_client_auth.go:259"
+   ],
+   "used_by": [
+    "backend/internal/oidc/federated_client_auth.go:277"
+   ]
+  },
+  {
+   "name": "Standalone Francis runtime",
+   "type": "servizio o API",
+   "declared_in": [
+    "backend/internal/common/env_config.go:150"
+   ],
+   "used_by": [
+    "backend/internal/bootstrap/actors_bootstrap.go:143",
+    "backend/internal/bootstrap/actors_client_bootstrap.go:32"
+   ]
+  },
+  {
+   "name": "Host of a client logo or an LDAP picture",
+   "type": "servizio o API",
+   "declared_in": [
+    "backend/internal/oidc/client_service.go:1076",
+    "backend/internal/ldapsync/service.go:814"
+   ],
+   "used_by": [
+    "backend/internal/oidc/client_service.go:1083",
+    "backend/internal/ldapsync/service.go:820"
    ]
   }
  ],
@@ -471,6 +744,12 @@
     "what": "GeoLite2 refresh when older than 14 days",
     "symbol": "backend/internal/geolite/refresh.go",
     "at": "backend/internal/geolite/refresh.go:18"
+   },
+   {
+    "module": "github.com/pocket-id/pocket-id/backend",
+    "what": "Session expiry (an alarm at the end of each session)",
+    "symbol": "backend/internal/session/actor.go::sessionsActor.Alarm",
+    "at": "backend/internal/session/actor.go:268"
    }
   ],
   "page": [
@@ -665,6 +944,24 @@
     "template": "frontend/src/routes/settings/admin/application-configuration/[category]/+page.svelte",
     "route": "/settings/admin/application-configuration/[category]",
     "at": "frontend/src/routes/settings/admin/application-configuration/[category]/+page.svelte:1"
+   },
+   {
+    "module": "pocket-id-frontend",
+    "template": "frontend/src/routes/lc/+page.ts",
+    "route": "/lc",
+    "at": "frontend/src/routes/lc/+page.ts:10"
+   },
+   {
+    "module": "pocket-id-frontend",
+    "template": "frontend/src/routes/lc/[code]/+page.ts",
+    "route": "/lc/[code]",
+    "at": "frontend/src/routes/lc/[code]/+page.ts:15"
+   },
+   {
+    "module": "pocket-id-frontend",
+    "template": "frontend/src/routes/st/[token]/+page.ts",
+    "route": "/st/[token]",
+    "at": "frontend/src/routes/st/[token]/+page.ts:15"
    }
   ],
   "email": [
@@ -3235,6 +3532,55 @@
    "method": "GET",
    "path": "/api/version/latest",
    "handler": "backend/internal/environment/handler.go::handler.getLatestVersion"
+  },
+  {
+   "caller": "frontend/src/lib/services/apis-service.ts:24",
+   "module": "github.com/pocket-id/pocket-id/backend",
+   "method": "GET",
+   "path": "/api/admin/apis",
+   "handler": "backend/internal/api/handler.go::handler.list"
+  },
+  {
+   "caller": "frontend/src/lib/services/user-service.ts:65",
+   "module": "github.com/pocket-id/pocket-id/backend",
+   "method": "DELETE",
+   "path": "/api/admin/users/:id/webauthn-credentials/:credentialId",
+   "handler": "backend/internal/users/handler.go::handler.deleteUserWebauthnCredentialHandler"
+  },
+  {
+   "caller": "frontend/src/lib/services/user-service.ts:117",
+   "module": "github.com/pocket-id/pocket-id/backend",
+   "method": "POST",
+   "path": "/api/one-time-access-token",
+   "handler": "backend/internal/onetimeaccess/handler.go::handler.exchangeToken"
+  },
+  {
+   "caller": "frontend/src/routes/preview/sign-in-again/+page.svelte:18",
+   "module": "github.com/pocket-id/pocket-id/backend",
+   "method": "POST",
+   "path": "/api/webauthn/logout",
+   "handler": "backend/internal/webauthn/handler.go::handler.logout"
+  },
+  {
+   "caller": "frontend/src/routes/settings/admin/application-configuration/[category]/+page.ts:16",
+   "module": "github.com/pocket-id/pocket-id/backend",
+   "method": "GET",
+   "path": "/.well-known/openid-configuration",
+   "handler": "backend/internal/oidc/discovery_handler.go::discoveryHandler.openIDConfigurationHandler"
+  },
+  {
+   "caller": "frontend/src/routes/settings/admin/oidc-clients/[id]/+page.ts:18",
+   "module": "github.com/pocket-id/pocket-id/backend",
+   "method": "GET",
+   "path": "/.well-known/openid-configuration",
+   "handler": "backend/internal/oidc/discovery_handler.go::discoveryHandler.openIDConfigurationHandler"
+  },
+  {
+   "caller": "frontend/src/lib/utils/tracing-util.ts:86",
+   "module": "github.com/pocket-id/pocket-id/backend",
+   "method": "POST",
+   "path": "/internal/telemetry/traces",
+   "handler": "backend/internal/tracing/telemetry_controller.go::forwardTraces"
   }
  ],
  "external_calls": [
@@ -3280,7 +3626,7 @@
   },
   {
    "caller": "backend/internal/logopreset/service.go:110",
-   "to": "selfh.st icon library",
+   "to": "jsDelivr (selfh.st icon library)",
    "what": "icon index download"
   },
   {
@@ -3299,7 +3645,7 @@
    "what": "LDAP connection, bind and search"
   },
   {
-   "caller": "backend/internal/scimsync/service.go:281",
+   "caller": "backend/internal/scimsync/service.go:897",
    "to": "SCIM service provider",
    "what": "SCIM /Users and /Groups calls"
   },
@@ -3309,9 +3655,109 @@
    "what": "back-channel logout token POST"
   },
   {
-   "caller": "backend/internal/email/module.go:228",
+   "caller": "backend/internal/email/module.go:208",
    "to": "SMTP server",
    "what": "SMTP delivery"
+  },
+  {
+   "caller": "backend/internal/storage/s3.go:88",
+   "to": "aws.s3",
+   "what": "GetObject of a stored file, whole"
+  },
+  {
+   "caller": "backend/internal/storage/s3.go:102",
+   "to": "aws.s3",
+   "what": "GetObject of a byte range of a stored file"
+  },
+  {
+   "caller": "backend/internal/storage/s3.go:117",
+   "to": "aws.s3",
+   "what": "DeleteObject of a stored file"
+  },
+  {
+   "caller": "backend/internal/bootstrap/upgrade_tool_bootstrap.go:145",
+   "to": "github",
+   "what": "download of the upgrade tool, checked against a pinned SHA-256"
+  },
+  {
+   "caller": ".github/workflows/release.yml:213",
+   "to": "github",
+   "what": "draft release of the tag"
+  },
+  {
+   "caller": "backend/internal/bootstrap/observability_boostrap.go:88",
+   "to": "otel-collector",
+   "what": "log export of the server"
+  },
+  {
+   "caller": "backend/internal/bootstrap/observability_boostrap.go:150",
+   "to": "otel-collector",
+   "what": "span export of the server"
+  },
+  {
+   "caller": "backend/internal/bootstrap/observability_boostrap.go:194",
+   "to": "otel-collector",
+   "what": "metric export of the server"
+  },
+  {
+   "caller": "backend/internal/oidc/client_service.go:1083",
+   "to": "Host of a client logo or an LDAP picture",
+   "what": "download of a client logo from the address given by an administrator"
+  },
+  {
+   "caller": "backend/internal/ldapsync/service.go:820",
+   "to": "Host of a client logo or an LDAP picture",
+   "what": "download of the profile picture an LDAP user points at"
+  },
+  {
+   "caller": "backend/internal/oidc/federated_client_auth.go:277",
+   "to": "Federated client identity issuer",
+   "what": "download and refresh of the JWKS that signs client assertions"
+  },
+  {
+   "caller": "backend/internal/oidc/cimd.go:85",
+   "to": "Relying party application",
+   "what": "client ID metadata document fetched from the client_id URL"
+  },
+  {
+   "caller": "backend/internal/bootstrap/actors_bootstrap.go:143",
+   "to": "Standalone Francis runtime",
+   "what": "connection of the actor host"
+  },
+  {
+   "caller": "backend/internal/bootstrap/actors_client_bootstrap.go:32",
+   "to": "Standalone Francis runtime",
+   "what": "connection of a command as an actor client"
+  },
+  {
+   "caller": ".goreleaser.yaml:124",
+   "to": "GitHub Container Registry",
+   "what": "release image push"
+  },
+  {
+   "caller": ".github/workflows/release.yml:360",
+   "to": "GitHub Container Registry",
+   "what": "push of the Helm chart as an OCI artifact"
+  },
+  {
+   "caller": ".github/workflows/release.yml:335",
+   "to": "npm",
+   "what": "publication of @pocket-id/ui"
+  },
+  {
+   "caller": ".goreleaser.yaml:251",
+   "to": "discord",
+   "what": "release announcement"
+  },
+  {
+   "caller": ".goreleaser.yaml:240",
+   "to": "apple",
+   "what": "notarization of the macOS binaries"
+  },
+  {
+   "caller": "scripts/development/deploy-development-image.sh:3",
+   "to": "docker-hub",
+   "what": "push of the development image"
   }
  ],
  "stores": {
@@ -3322,9 +3768,39 @@
     "backend/resources/migrations/sqlite/20261114130000_baseline.sql:60"
    ],
    "writes": [
-    "backend/internal/users/service.go:372",
     "backend/internal/users/service.go:296",
-    "backend/internal/usersignup/cleanup_job.go:89"
+    "backend/internal/users/service.go:372",
+    "backend/internal/users/service.go:736",
+    "backend/internal/users/service.go:931",
+    "backend/internal/emailverification/service.go:239",
+    "backend/internal/usersignup/service.go:143",
+    "backend/internal/usersignup/cleanup_job.go:73"
+   ],
+   "reads": [
+    "backend/internal/users/service.go:102",
+    "backend/internal/users/service.go:178",
+    "backend/internal/users/service.go:193",
+    "backend/internal/users/service.go:273",
+    "backend/internal/users/service.go:467",
+    "backend/internal/users/service.go:515",
+    "backend/internal/users/service.go:618",
+    "backend/internal/users/service.go:677",
+    "backend/internal/users/service.go:891",
+    "backend/internal/users/service.go:953",
+    "backend/internal/auditlogs/signin.go:132",
+    "backend/internal/devicelogin/service.go:286",
+    "backend/internal/email/module.go:82",
+    "backend/internal/emailverification/service.go:65",
+    "backend/internal/ldapsync/service.go:768",
+    "backend/internal/oidc/authorization_service.go:252",
+    "backend/internal/oidc/authorization_service.go:655",
+    "backend/internal/oidc/client_service.go:818",
+    "backend/internal/oidc/client_service.go:920",
+    "backend/internal/oidc/client_service.go:1017",
+    "backend/internal/onetimeaccess/service.go:221",
+    "backend/internal/usergroups/service.go:357",
+    "backend/internal/usersignup/cleanup_job.go:90",
+    "backend/internal/scimsync/service.go:703"
    ]
   },
   "database/user_groups": {
@@ -3334,8 +3810,28 @@
     "backend/resources/migrations/sqlite/20261114130000_baseline.sql:3"
    ],
    "writes": [
+    "backend/internal/usergroups/service.go:137",
     "backend/internal/usergroups/service.go:187",
-    "backend/internal/usergroups/service.go:137"
+    "backend/internal/usergroups/service.go:267",
+    "backend/internal/usergroups/service.go:392"
+   ],
+   "reads": [
+    "backend/internal/oidc/authorization_service.go:659",
+    "backend/internal/customclaims/service.go:227",
+    "backend/internal/ldapsync/service.go:790",
+    "backend/internal/oidc/client_service.go:764",
+    "backend/internal/usergroups/service.go:71",
+    "backend/internal/usergroups/service.go:89",
+    "backend/internal/usergroups/service.go:206",
+    "backend/internal/usergroups/service.go:298",
+    "backend/internal/usergroups/service.go:412",
+    "backend/internal/users/service.go:346",
+    "backend/internal/users/service.go:426",
+    "backend/internal/users/service.go:800",
+    "backend/internal/users/service.go:863",
+    "backend/internal/usersignup/service.go:363",
+    "backend/internal/usersignup/service.go:439",
+    "backend/internal/scimsync/service.go:681"
    ]
   },
   "database/user_groups_users": {
@@ -3343,6 +3839,17 @@
    "kind": "SQL join table",
    "declared_in": [
     "backend/resources/migrations/sqlite/20261114130000_baseline.sql:11"
+   ],
+   "writes": [
+    "backend/internal/usergroups/service.go:373",
+    "backend/internal/users/service.go:436",
+    "backend/internal/users/service.go:813"
+   ],
+   "reads": [
+    "backend/internal/ldapsync/service.go:566",
+    "backend/internal/usergroups/service.go:152",
+    "backend/internal/users/service.go:851",
+    "backend/internal/scimsync/service.go:722"
    ]
   },
   "database/custom_claims": {
@@ -3350,6 +3857,16 @@
    "kind": "SQL table (GORM)",
    "declared_in": [
     "backend/resources/migrations/sqlite/20261114130000_baseline.sql:20"
+   ],
+   "writes": [
+    "backend/internal/customclaims/service.go:150",
+    "backend/internal/customclaims/service.go:180"
+   ],
+   "reads": [
+    "backend/internal/customclaims/service.go:131",
+    "backend/internal/customclaims/service.go:192",
+    "backend/internal/customclaims/service.go:208",
+    "backend/internal/customclaims/service.go:260"
    ]
   },
   "database/kv": {
@@ -3359,8 +3876,26 @@
     "backend/resources/migrations/sqlite/20261114130000_baseline.sql:45"
    ],
    "writes": [
+    "backend/internal/instanceid/instanceid.go:27",
+    "backend/internal/appassets/bootstrap.go:66",
+    "backend/internal/appassets/service.go:152",
+    "backend/internal/appassets/service.go:165",
+    "backend/internal/environment/service.go:95",
+    "backend/internal/version/version.go:61",
+    "backend/internal/version/version.go:79",
     "backend/internal/webauthn/metadata_job.go:257",
-    "backend/internal/environment/service.go:95"
+    "backend/internal/utils/jwk/key_provider_database.go:109",
+    "backend/internal/utils/jwk/key_provider_database.go:139"
+   ],
+   "reads": [
+    "backend/internal/appassets/bootstrap.go:29",
+    "backend/internal/appassets/service.go:31",
+    "backend/internal/appassets/service.go:157",
+    "backend/internal/environment/service.go:70",
+    "backend/internal/utils/jwk/key_provider_database.go:59",
+    "backend/internal/version/version.go:66",
+    "backend/internal/version/version.go:86",
+    "backend/internal/webauthn/metadata_job.go:71"
    ]
   },
   "database/storage": {
@@ -3368,6 +3903,19 @@
    "kind": "SQL table (database file backend)",
    "declared_in": [
     "backend/resources/migrations/sqlite/20261114130000_baseline.sql:51"
+   ],
+   "writes": [
+    "backend/internal/storage/database.go:103",
+    "backend/internal/storage/database.go:199",
+    "backend/internal/storage/database.go:215",
+    "backend/internal/storage/database.go:229"
+   ],
+   "reads": [
+    "backend/internal/storage/database.go:124",
+    "backend/internal/storage/database.go:147",
+    "backend/internal/storage/database.go:183",
+    "backend/internal/storage/database.go:253",
+    "backend/internal/storage/database.go:292"
    ]
   },
   "database/user_authorized_oidc_clients": {
@@ -3375,6 +3923,18 @@
    "kind": "SQL table (GORM)",
    "declared_in": [
     "backend/resources/migrations/sqlite/20261114130000_baseline.sql:78"
+   ],
+   "writes": [
+    "backend/internal/oidc/authorization_service.go:899",
+    "backend/internal/oidc/authorization_service.go:920",
+    "backend/internal/oidc/client_service.go:888",
+    "backend/internal/oidc/store.go:252"
+   ],
+   "reads": [
+    "backend/internal/oidc/authorization_service.go:909",
+    "backend/internal/oidc/authorization_service.go:932",
+    "backend/internal/oidc/client_service.go:870",
+    "backend/internal/oidc/end_session_service.go:85"
    ]
   },
   "database/apis": {
@@ -3382,6 +3942,20 @@
    "kind": "SQL table (GORM)",
    "declared_in": [
     "backend/resources/migrations/sqlite/20261114130000_baseline.sql:86"
+   ],
+   "writes": [
+    "backend/internal/api/bootstrap.go:43",
+    "backend/internal/api/service.go:126",
+    "backend/internal/api/service.go:160",
+    "backend/internal/api/service.go:190",
+    "backend/internal/api/service.go:295",
+    "backend/internal/api/service.go:358"
+   ],
+   "reads": [
+    "backend/internal/api/bootstrap.go:24",
+    "backend/internal/api/module.go:110",
+    "backend/internal/api/service.go:105",
+    "backend/internal/api/service.go:488"
    ]
   },
   "database/api_permissions": {
@@ -3390,6 +3964,21 @@
    "declared_in": [
     "backend/resources/migrations/sqlite/20261114130000_baseline.sql:94",
     "backend/internal/api/models.go:35"
+   ],
+   "writes": [
+    "backend/internal/api/bootstrap.go:60",
+    "backend/internal/api/service.go:272",
+    "backend/internal/api/service.go:287",
+    "backend/internal/api/service.go:338",
+    "backend/internal/api/service.go:348",
+    "backend/internal/api/service.go:1156"
+   ],
+   "reads": [
+    "backend/internal/api/bootstrap.go:83",
+    "backend/internal/api/service.go:105",
+    "backend/internal/api/service.go:445",
+    "backend/internal/api/service.go:602",
+    "backend/internal/claimmappingpolicy/custom_scope.go:143"
    ]
   },
   "database/oauth2_jtis": {
@@ -3397,6 +3986,13 @@
    "kind": "SQL table (GORM)",
    "declared_in": [
     "backend/resources/migrations/sqlite/20261114130000_baseline.sql:111"
+   ],
+   "writes": [
+    "backend/internal/oidc/store.go:327",
+    "backend/internal/oidc/cleanup.go:27"
+   ],
+   "reads": [
+    "backend/internal/oidc/store.go:315"
    ]
   },
   "database/interaction_sessions": {
@@ -3406,7 +4002,13 @@
     "backend/resources/migrations/sqlite/20261114130000_baseline.sql:118"
    ],
    "writes": [
+    "backend/internal/oidc/interaction_session_service.go:27",
+    "backend/internal/oidc/interaction_session_service.go:62",
+    "backend/internal/oidc/interaction_session_service.go:76",
     "backend/internal/oidc/cleanup.go:35"
+   ],
+   "reads": [
+    "backend/internal/oidc/interaction_session_service.go:40"
    ]
   },
   "database/webauthn_sessions": {
@@ -3416,7 +4018,17 @@
     "backend/resources/migrations/sqlite/20261114130000_baseline.sql:140"
    ],
    "writes": [
-    "backend/internal/webauthn/cleanup_job.go:62"
+    "backend/internal/webauthn/service.go:175",
+    "backend/internal/webauthn/service.go:215",
+    "backend/internal/webauthn/service.go:349",
+    "backend/internal/webauthn/service.go:373",
+    "backend/internal/webauthn/service.go:581",
+    "backend/internal/webauthn/cleanup.go:17"
+   ],
+   "reads": [
+    "backend/internal/webauthn/service.go:215",
+    "backend/internal/webauthn/service.go:373",
+    "backend/internal/webauthn/service.go:581"
    ]
   },
   "database/oauth2_sessions": {
@@ -3426,7 +4038,28 @@
     "backend/resources/migrations/sqlite/20261114130000_baseline.sql:151"
    ],
    "writes": [
+    "backend/internal/oidc/store.go:260",
+    "backend/internal/oidc/store.go:423",
+    "backend/internal/oidc/store.go:459",
+    "backend/internal/oidc/store.go:469",
+    "backend/internal/oidc/store.go:601",
+    "backend/internal/oidc/store.go:674",
+    "backend/internal/oidc/store.go:685",
+    "backend/internal/oidc/store.go:763",
+    "backend/internal/oidc/store.go:822",
+    "backend/internal/oidc/store.go:878",
+    "backend/internal/oidc/store.go:893",
+    "backend/internal/oidc/store.go:959",
+    "backend/internal/oidc/store.go:1033",
+    "backend/internal/oidc/store.go:1041",
     "backend/internal/oidc/cleanup.go:19"
+   ],
+   "reads": [
+    "backend/internal/oidc/store.go:520",
+    "backend/internal/oidc/store.go:574",
+    "backend/internal/oidc/store.go:644",
+    "backend/internal/oidc/store.go:1003",
+    "backend/internal/oidc/store.go:1018"
    ]
   },
   "database/api_keys": {
@@ -3437,8 +4070,14 @@
    ],
    "writes": [
     "backend/internal/apikey/service.go:81",
+    "backend/internal/apikey/service.go:132",
+    "backend/internal/apikey/service.go:219",
     "backend/internal/apikey/service.go:239",
+    "backend/internal/apikey/service.go:271",
     "backend/internal/apikey/service.go:318"
+   ],
+   "reads": [
+    "backend/internal/apikey/service.go:108"
    ]
   },
   "database/oidc_clients": {
@@ -3446,6 +4085,33 @@
    "kind": "SQL table (GORM)",
    "declared_in": [
     "backend/resources/migrations/sqlite/20261114130000_baseline.sql:180"
+   ],
+   "writes": [
+    "backend/internal/oidc/client_service.go:163",
+    "backend/internal/oidc/client_service.go:247",
+    "backend/internal/oidc/client_service.go:249",
+    "backend/internal/oidc/client_service.go:449",
+    "backend/internal/oidc/client_service.go:525",
+    "backend/internal/oidc/client_service.go:586",
+    "backend/internal/oidc/client_service.go:726",
+    "backend/internal/oidc/client_service.go:1181",
+    "backend/internal/oidc/authorization_service.go:340",
+    "backend/internal/oidc/store.go:300",
+    "backend/internal/oidc/store.go:307",
+    "backend/internal/claimmappingpolicy/service.go:194",
+    "backend/internal/claimmappingpolicy/service.go:224"
+   ],
+   "reads": [
+    "backend/internal/api/service.go:885",
+    "backend/internal/feature/service.go:146",
+    "backend/internal/oidc/authorization_service.go:53",
+    "backend/internal/oidc/client_service.go:91",
+    "backend/internal/oidc/client_service.go:121",
+    "backend/internal/oidc/client_service.go:125",
+    "backend/internal/oidc/client_service.go:1160",
+    "backend/internal/oidc/store.go:341",
+    "backend/internal/scimsync/service.go:218",
+    "backend/internal/usergroups/service.go:456"
    ]
   },
   "database/reauthentication_tokens": {
@@ -3455,7 +4121,12 @@
     "backend/resources/migrations/sqlite/20261114130000_baseline.sql:208"
    ],
    "writes": [
-    "backend/internal/webauthn/cleanup_job.go:74"
+    "backend/internal/webauthn/service.go:713",
+    "backend/internal/webauthn/service.go:736",
+    "backend/internal/webauthn/cleanup.go:26"
+   ],
+   "reads": [
+    "backend/internal/webauthn/service.go:713"
    ]
   },
   "database/scim_service_providers": {
@@ -3463,6 +4134,19 @@
    "kind": "SQL table (GORM)",
    "declared_in": [
     "backend/resources/migrations/sqlite/20261114130000_baseline.sql:217"
+   ],
+   "writes": [
+    "backend/internal/scimsync/service.go:148",
+    "backend/internal/scimsync/service.go:201",
+    "backend/internal/scimsync/service.go:230",
+    "backend/internal/scimsync/service.go:324",
+    "backend/internal/cmds/encryption_key_rotate.go:226"
+   ],
+   "reads": [
+    "backend/internal/scimsync/service.go:90",
+    "backend/internal/scimsync/service.go:105",
+    "backend/internal/scimsync/service.go:117",
+    "backend/internal/scimsync/service.go:170"
    ]
   },
   "database/webauthn_credentials": {
@@ -3470,6 +4154,14 @@
    "kind": "SQL table (GORM)",
    "declared_in": [
     "backend/resources/migrations/sqlite/20261114130000_baseline.sql:228"
+   ],
+   "writes": [
+    "backend/internal/webauthn/service.go:290",
+    "backend/internal/webauthn/service.go:465",
+    "backend/internal/webauthn/service.go:491"
+   ],
+   "reads": [
+    "backend/internal/webauthn/service.go:442"
    ]
   },
   "database/oidc_claim_mapping_policies": {
@@ -3477,6 +4169,23 @@
    "kind": "SQL table (GORM)",
    "declared_in": [
     "backend/resources/migrations/sqlite/20261114130000_baseline.sql:243"
+   ],
+   "writes": [
+    "backend/internal/claimmappingpolicy/bootstrap.go:63",
+    "backend/internal/claimmappingpolicy/service.go:258",
+    "backend/internal/claimmappingpolicy/service.go:268",
+    "backend/internal/claimmappingpolicy/service.go:331",
+    "backend/internal/claimmappingpolicy/service.go:337",
+    "backend/internal/claimmappingpolicy/service.go:344",
+    "backend/internal/claimmappingpolicy/service.go:416",
+    "backend/internal/claimmappingpolicy/service.go:423"
+   ],
+   "reads": [
+    "backend/internal/claimmappingpolicy/bootstrap.go:39",
+    "backend/internal/claimmappingpolicy/custom_scope.go:175",
+    "backend/internal/claimmappingpolicy/custom_scope.go:203",
+    "backend/internal/claimmappingpolicy/service.go:113",
+    "backend/internal/claimmappingpolicy/service.go:366"
    ]
   },
   "database/audit_logs": {
@@ -3486,7 +4195,15 @@
     "backend/resources/migrations/sqlite/20261114130000_baseline.sql:251"
    ],
    "writes": [
-    "backend/internal/auditlogs/service.go:64"
+    "backend/internal/auditlogs/service.go:64",
+    "backend/internal/auditlogs/service.go:86",
+    "backend/internal/auditlogs/cleanup_job.go:63"
+   ],
+   "reads": [
+    "backend/internal/auditlogs/service.go:192",
+    "backend/internal/auditlogs/service.go:229",
+    "backend/internal/auditlogs/signin.go:64",
+    "backend/internal/auditlogs/signin.go:81"
    ]
   },
   "database/oidc_custom_scopes": {
@@ -3494,6 +4211,19 @@
    "kind": "SQL table (GORM)",
    "declared_in": [
     "backend/resources/migrations/sqlite/20261114130000_baseline.sql:267"
+   ],
+   "writes": [
+    "backend/internal/claimmappingpolicy/custom_scope.go:91",
+    "backend/internal/claimmappingpolicy/custom_scope.go:125",
+    "backend/internal/claimmappingpolicy/custom_scope.go:169"
+   ],
+   "reads": [
+    "backend/internal/claimmappingpolicy/custom_scope.go:38",
+    "backend/internal/claimmappingpolicy/custom_scope.go:76",
+    "backend/internal/claimmappingpolicy/custom_scope.go:108",
+    "backend/internal/claimmappingpolicy/custom_scope.go:240",
+    "backend/internal/claimmappingpolicy/custom_scope.go:252",
+    "backend/internal/api/service.go:219"
    ]
   },
   "actor-state/francis.db": {
@@ -3501,6 +4231,25 @@
    "kind": "Francis actor state (SQLite file, or the main Postgres)",
    "declared_in": [
     "backend/internal/bootstrap/actors_bootstrap.go:246"
+   ],
+   "writes": [
+    "backend/internal/appconfig/appconfig_actor.go:110",
+    "backend/internal/cmds/encryption_key_rotate.go:146",
+    "backend/internal/devicelogin/actor.go:260",
+    "backend/internal/devicelogin/actor.go:297",
+    "backend/internal/emailverification/actor.go:135",
+    "backend/internal/emailverification/actor.go:162",
+    "backend/internal/emailverification/actor.go:179",
+    "backend/internal/emailverification/actor.go:212",
+    "backend/internal/ldapsync/actor.go:136",
+    "backend/internal/onetimeaccess/actor.go:132",
+    "backend/internal/onetimeaccess/actor.go:163",
+    "backend/internal/onetimeaccess/service.go:294",
+    "backend/internal/scimsync/actor.go:168",
+    "backend/internal/session/actor.go:489",
+    "backend/internal/session/actor.go:496",
+    "backend/internal/usersignup/actor.go:178",
+    "backend/internal/usersignup/actor.go:197"
    ]
   },
   "files/uploads": {
@@ -3512,8 +4261,25 @@
    ],
    "writes": [
     "backend/internal/users/service.go:224",
+    "backend/internal/users/service.go:257",
+    "backend/internal/users/service.go:917",
+    "backend/internal/appassets/bootstrap.go:81",
+    "backend/internal/appassets/service.go:117",
+    "backend/internal/appassets/service.go:127",
+    "backend/internal/appassets/service.go:143",
+    "backend/internal/oidc/client_service.go:470",
+    "backend/internal/oidc/client_service.go:474",
+    "backend/internal/oidc/client_service.go:670",
+    "backend/internal/oidc/client_service.go:739",
+    "backend/internal/oidc/client_service.go:1129",
+    "backend/internal/oidc/client_service.go:1195",
+    "backend/internal/ldapsync/service.go:185",
+    "backend/internal/webauthn/metadata_job.go:210",
     "backend/internal/webauthn/metadata_job.go:341",
-    "backend/internal/storage/cleanup_job.go:49"
+    "backend/internal/webauthn/attestation_metadata.go:72",
+    "backend/internal/storage/cleanup_job.go:49",
+    "backend/internal/backup/import.go:175",
+    "backend/internal/backup/import.go:191"
    ]
   },
   "files/cache": {
@@ -3531,28 +4297,49 @@
    "node_type": "entità",
    "kind": "SQL table (GORM)",
    "declared_in": [
-    "backend/resources/migrations/postgres/20261114130000_baseline.sql:115"
+    "backend/resources/migrations/sqlite/20261114130000_baseline.sql:36"
    ],
-   "writes": [],
-   "reads": []
+   "writes": [
+    "backend/internal/oidc/client_service.go:224",
+    "backend/internal/oidc/client_service.go:778",
+    "backend/internal/usergroups/service.go:470"
+   ],
+   "reads": [
+    "backend/internal/oidc/authorization_service.go:659",
+    "backend/internal/oidc/client_service.go:121"
+   ]
   },
   "database/oidc_clients_allowed_apis": {
    "node_type": "entità",
    "kind": "SQL table (GORM)",
    "declared_in": [
-    "backend/resources/migrations/postgres/20261114130000_baseline.sql:31"
+    "backend/resources/migrations/sqlite/20261114130000_baseline.sql:133"
    ],
-   "writes": [],
-   "reads": []
+   "writes": [
+    "backend/internal/api/service.go:517",
+    "backend/internal/api/service.go:839",
+    "backend/internal/api/service.go:1179"
+   ],
+   "reads": [
+    "backend/internal/api/module.go:65",
+    "backend/internal/api/service.go:417",
+    "backend/internal/api/service.go:578"
+   ]
   },
   "database/oidc_clients_allowed_api_permissions": {
    "node_type": "entità",
    "kind": "SQL table (GORM)",
    "declared_in": [
-    "backend/resources/migrations/postgres/20261114130000_baseline.sql:31"
+    "backend/resources/migrations/sqlite/20261114130000_baseline.sql:104"
    ],
-   "writes": [],
-   "reads": []
+   "writes": [
+    "backend/internal/api/service.go:530",
+    "backend/internal/api/service.go:847"
+   ],
+   "reads": [
+    "backend/internal/api/service.go:445",
+    "backend/internal/api/service.go:602"
+   ]
   }
  },
  "config": [
@@ -3563,7 +4350,8 @@
     ".env.example:4"
    ],
    "reads": [
-    "backend/internal/common/env_config.go:227"
+    "backend/internal/common/env_config.go:227",
+    "packages/tests/playwright.config.ts:33"
    ]
   },
   {
@@ -3655,7 +4443,8 @@
     "backend/internal/common/env_config.go:103"
    ],
    "reads": [
-    "backend/internal/common/env_config.go:227"
+    "backend/internal/common/env_config.go:227",
+    "frontend/vite.config.ts:47"
    ]
   },
   {
@@ -4155,7 +4944,656 @@
     "frontend/src/lib/services/api-service.ts:17"
    ],
    "reads": [
-    "frontend/src/lib/services/api-service.ts:17"
+    "frontend/src/lib/services/api-service.ts:17",
+    "frontend/vite.config.ts:52"
+   ]
+  },
+  {
+   "key": "OTEL_LOGS_EXPORTER",
+   "declared_in": [
+    "backend/internal/bootstrap/observability_boostrap.go:85"
+   ],
+   "reads": [
+    "backend/internal/bootstrap/observability_boostrap.go:85"
+   ]
+  },
+  {
+   "key": "OTEL_TRACES_EXPORTER",
+   "declared_in": [
+    "backend/internal/bootstrap/observability_boostrap.go:146"
+   ],
+   "reads": [
+    "backend/internal/bootstrap/observability_boostrap.go:146",
+    "backend/internal/tracing/telemetry_controller.go:46"
+   ]
+  },
+  {
+   "key": "OTEL_METRICS_EXPORTER",
+   "declared_in": [
+    "backend/internal/bootstrap/observability_boostrap.go:190"
+   ],
+   "reads": [
+    "backend/internal/bootstrap/observability_boostrap.go:190"
+   ]
+  },
+  {
+   "key": "OTEL_EXPORTER_OTLP_TRACES_ENDPOINT",
+   "declared_in": [
+    "backend/internal/tracing/telemetry_controller.go:154"
+   ],
+   "reads": [
+    "backend/internal/tracing/telemetry_controller.go:154"
+   ]
+  },
+  {
+   "key": "OTEL_EXPORTER_OTLP_ENDPOINT",
+   "declared_in": [
+    "backend/internal/tracing/telemetry_controller.go:159"
+   ],
+   "reads": [
+    "backend/internal/tracing/telemetry_controller.go:159"
+   ]
+  },
+  {
+   "key": "NOTIFY_SOCKET",
+   "declared_in": [
+    "backend/internal/utils/systemd/sdnotify.go:12"
+   ],
+   "reads": [
+    "backend/internal/utils/systemd/sdnotify.go:12"
+   ]
+  },
+  {
+   "key": "BUILD_OUTPUT_PATH",
+   "kind": "environment variable",
+   "declared_in": [
+    "docker/Dockerfile:23"
+   ],
+   "reads": [
+    "frontend/vite.config.ts:29"
+   ]
+  },
+  {
+   "key": "E2E_SHARD",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/ci.yml:479",
+    ".github/workflows/ci.yml:613"
+   ],
+   "reads": [
+    "packages/tests/playwright.config.ts:8",
+    "packages/tests/utils/fs.util.ts:5"
+   ]
+  },
+  {
+   "key": "SCIM_SERVICE_PROVIDER_URL",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/ci.yml:480",
+    ".github/workflows/ci.yml:614"
+   ],
+   "reads": [
+    "packages/tests/utils/cleanup.util.ts:24",
+    "packages/tests/specs/scim.spec.ts:104",
+    "packages/tests/specs/scim.spec.ts:187"
+   ]
+  },
+  {
+   "key": "APP_PORT",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/ci.yml:443",
+    ".github/workflows/ci.yml:613"
+   ],
+   "reads": [
+    "packages/tests/setup/docker-compose.yml:22"
+   ]
+  },
+  {
+   "key": "SCIM_PORT",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/ci.yml:443",
+    ".github/workflows/ci.yml:613"
+   ],
+   "reads": [
+    "packages/tests/setup/docker-compose.yml:16"
+   ]
+  },
+  {
+   "key": "POCKET_ID_TEST_POSTGRES_URL",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/ci.yml:178",
+    "AGENTS.md:23"
+   ],
+   "reads": [
+    "backend/internal/utils/testing/database.go:132"
+   ]
+  },
+  {
+   "key": "POCKET_ID_TEST_POSTGRES_REQUIRED",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/ci.yml:179"
+   ],
+   "reads": [
+    "backend/internal/utils/testing/database.go:134"
+   ]
+  },
+  {
+   "key": "BUILD_TAGS",
+   "kind": "environment variable",
+   "declared_in": [
+    "packages/tests/setup/docker-compose.yml:41"
+   ],
+   "reads": [
+    "docker/Dockerfile:44"
+   ]
+  },
+  {
+   "key": "FRANCIS_VERSION",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/ci.yml:336"
+   ],
+   "reads": [
+    "packages/tests/setup/docker-compose-francis.yml:15"
+   ]
+  },
+  {
+   "key": "SCIM_SERVICE_PROVIDER_URL_INTERNAL",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/ci.yml:480",
+    ".github/workflows/ci.yml:614"
+   ],
+   "reads": [
+    "packages/tests/specs/scim.spec.ts:19",
+    "packages/tests/specs/scim.spec.ts:104"
+   ]
+  },
+  {
+   "key": "E2E_KUBERNETES_NAMESPACE",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/ci.yml:613"
+   ],
+   "reads": [
+    "packages/tests/specs/cli.spec.ts:17"
+   ]
+  },
+  {
+   "key": "GITHUB_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/release.yml:259",
+    ".github/workflows/build-next.yml:79",
+    ".github/workflows/release.yml:121",
+    ".github/workflows/release.yml:244",
+    ".github/workflows/release.yml:355",
+    ".github/workflows/build-next.yml:54"
+   ],
+   "reads": [
+    ".github/workflows/release.yml:259",
+    ".github/workflows/build-next.yml:79",
+    ".github/workflows/release.yml:121",
+    ".github/workflows/release.yml:244",
+    ".github/workflows/release.yml:355",
+    ".github/workflows/build-next.yml:54"
+   ]
+  },
+  {
+   "key": "GORELEASER_KEY",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/release.yml:260",
+    ".github/workflows/build-next.yml:82"
+   ],
+   "reads": [
+    ".github/workflows/release.yml:260",
+    ".github/workflows/build-next.yml:82"
+   ]
+  },
+  {
+   "key": "MACOS_SIGN_P12",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/release.yml:261",
+    ".github/workflows/build-next.yml:83"
+   ],
+   "reads": [
+    ".github/workflows/release.yml:261",
+    ".github/workflows/build-next.yml:83"
+   ]
+  },
+  {
+   "key": "MACOS_SIGN_PASSWORD",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/release.yml:262",
+    ".github/workflows/build-next.yml:84"
+   ],
+   "reads": [
+    ".github/workflows/release.yml:262",
+    ".github/workflows/build-next.yml:84"
+   ]
+  },
+  {
+   "key": "MACOS_NOTARY_KEY",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/release.yml:263",
+    ".github/workflows/build-next.yml:85"
+   ],
+   "reads": [
+    ".github/workflows/release.yml:263",
+    ".github/workflows/build-next.yml:85"
+   ]
+  },
+  {
+   "key": "MACOS_NOTARY_KEY_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/release.yml:264",
+    ".github/workflows/build-next.yml:86"
+   ],
+   "reads": [
+    ".github/workflows/release.yml:264",
+    ".github/workflows/build-next.yml:86"
+   ]
+  },
+  {
+   "key": "MACOS_NOTARY_ISSUER_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/release.yml:265",
+    ".github/workflows/build-next.yml:87"
+   ],
+   "reads": [
+    ".github/workflows/release.yml:265",
+    ".github/workflows/build-next.yml:87"
+   ]
+  },
+  {
+   "key": "DISCORD_WEBHOOK_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/release.yml:266"
+   ],
+   "reads": [
+    ".github/workflows/release.yml:266"
+   ]
+  },
+  {
+   "key": "DISCORD_WEBHOOK_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/release.yml:267"
+   ],
+   "reads": [
+    ".github/workflows/release.yml:267"
+   ]
+  },
+  {
+   "key": "DOCKERHUB_USERNAME",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/release.yml:249",
+    ".github/workflows/build-next.yml:59"
+   ],
+   "reads": [
+    ".github/workflows/release.yml:249",
+    ".github/workflows/build-next.yml:59"
+   ]
+  },
+  {
+   "key": "DOCKERHUB_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/release.yml:250",
+    ".github/workflows/build-next.yml:60"
+   ],
+   "reads": [
+    ".github/workflows/release.yml:250",
+    ".github/workflows/build-next.yml:60"
+   ]
+  },
+  {
+   "key": "CROWDIN_PERSONAL_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/crowdin-upload.yml:39",
+    ".github/workflows/crowdin-download.yml:56",
+    ".github/workflows/release.yml:32"
+   ],
+   "reads": [
+    ".github/workflows/crowdin-upload.yml:39",
+    ".github/workflows/crowdin-download.yml:56",
+    ".github/workflows/release.yml:32"
+   ]
+  },
+  {
+   "key": "BOT_APP_PRIVATE_KEY",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/release.yml:139",
+    ".github/workflows/crowdin-download.yml:63",
+    ".github/workflows/pr-quality.yml:18",
+    ".github/workflows/release.yml:33"
+   ],
+   "reads": [
+    ".github/workflows/release.yml:139",
+    ".github/workflows/release.yml:198",
+    ".github/workflows/release.yml:290",
+    ".github/workflows/crowdin-download.yml:63",
+    ".github/workflows/pr-quality.yml:18",
+    ".github/workflows/release.yml:33"
+   ]
+  },
+  {
+   "key": "APP_SLUG",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/crowdin-download.yml:70",
+    ".github/workflows/release.yml:150"
+   ],
+   "reads": [
+    ".github/workflows/crowdin-download.yml:73",
+    ".github/workflows/release.yml:153"
+   ]
+  },
+  {
+   "key": "BUMP",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/release.yml:68"
+   ],
+   "reads": [
+    ".github/workflows/release.yml:70"
+   ]
+  },
+  {
+   "key": "VERSION",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/release.yml:118",
+    ".github/workflows/release.yml:146"
+   ],
+   "reads": [
+    ".github/workflows/release.yml:123",
+    ".github/workflows/release.yml:125"
+   ]
+  },
+  {
+   "key": "UI_VERSION",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/release.yml:119"
+   ],
+   "reads": [
+    ".github/workflows/release.yml:126",
+    ".github/workflows/release.yml:127"
+   ]
+  },
+  {
+   "key": "RELEASE_TAG",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/release.yml:120",
+    ".github/workflows/release.yml:147",
+    ".github/workflows/release.yml:184",
+    ".github/workflows/release.yml:297"
+   ],
+   "reads": [
+    ".github/workflows/release.yml:131",
+    ".github/workflows/release.yml:161",
+    ".github/workflows/release.yml:206",
+    ".github/workflows/release.yml:300"
+   ]
+  },
+  {
+   "key": "UI_TAG",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/release.yml:148"
+   ],
+   "reads": [
+    ".github/workflows/release.yml:163",
+    ".github/workflows/release.yml:164"
+   ]
+  },
+  {
+   "key": "GH_REPO",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/release.yml:296"
+   ],
+   "reads": [
+    ".github/workflows/release.yml:300"
+   ]
+  },
+  {
+   "key": "OWNER",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/release.yml:356"
+   ],
+   "reads": [
+    ".github/workflows/release.yml:360"
+   ]
+  },
+  {
+   "key": "REPO",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/ci.yml:37"
+   ],
+   "reads": [
+    ".github/workflows/ci.yml:48",
+    ".github/workflows/ci.yml:52"
+   ]
+  },
+  {
+   "key": "EVENT_NAME",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/ci.yml:38"
+   ],
+   "reads": [
+    ".github/workflows/ci.yml:46",
+    ".github/workflows/ci.yml:80"
+   ]
+  },
+  {
+   "key": "PR_NUMBER",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/ci.yml:39"
+   ],
+   "reads": [
+    ".github/workflows/ci.yml:48"
+   ]
+  },
+  {
+   "key": "BEFORE",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/ci.yml:40"
+   ],
+   "reads": [
+    ".github/workflows/ci.yml:52"
+   ]
+  },
+  {
+   "key": "SHA",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/ci.yml:41"
+   ],
+   "reads": [
+    ".github/workflows/ci.yml:52"
+   ]
+  },
+  {
+   "key": "LOCALE_FILES",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/ci.yml:96"
+   ],
+   "reads": [
+    ".github/workflows/ci.yml:99"
+   ]
+  },
+  {
+   "key": "E2E_SHARDS",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/ci.yml:276",
+    ".github/workflows/ci.yml:542"
+   ],
+   "reads": [
+    ".github/workflows/ci.yml:441",
+    ".github/workflows/ci.yml:477",
+    ".github/workflows/ci.yml:481"
+   ]
+  },
+  {
+   "key": "DOCKER_COMPOSE_FILE",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/ci.yml:332"
+   ],
+   "reads": [
+    ".github/workflows/ci.yml:343",
+    ".github/workflows/ci.yml:444"
+   ]
+  },
+  {
+   "key": "RESULTS",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/ci.yml:673"
+   ],
+   "reads": [
+    ".github/workflows/ci.yml:677"
+   ]
+  },
+  {
+   "key": "CI",
+   "kind": "environment variable",
+   "declared_in": [
+    "docker/Dockerfile:10",
+    ".oss-scanner/Dockerfile:11"
+   ],
+   "reads": [
+    "packages/tests/playwright.config.ts:25",
+    "packages/tests/playwright.config.ts:26"
+   ]
+  },
+  {
+   "key": "SKIP_LDAP_TESTS",
+   "kind": "environment variable",
+   "declared_in": [
+    "packages/tests/specs/ldap.spec.ts:8"
+   ],
+   "reads": [
+    "packages/tests/specs/ldap.spec.ts:8",
+    "packages/tests/utils/cleanup.util.ts:6"
+   ]
+  },
+  {
+   "key": "GITHUB_REF_NAME",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/build-next.yml:64"
+   ],
+   "reads": [
+    ".github/workflows/build-next.yml:64",
+    ".github/workflows/build-next.yml:68",
+    ".github/workflows/build-next.yml:69"
+   ]
+  },
+  {
+   "key": "GITHUB_ENV",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/build-next.yml:65"
+   ],
+   "reads": [
+    ".github/workflows/build-next.yml:65",
+    ".github/workflows/build-next.yml:66",
+    ".github/workflows/build-next.yml:68",
+    ".github/workflows/build-next.yml:69",
+    ".github/workflows/ci.yml:178",
+    ".github/workflows/ci.yml:179",
+    ".github/workflows/ci.yml:332"
+   ]
+  },
+  {
+   "key": "GITHUB_OUTPUT",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/ci.yml:77"
+   ],
+   "reads": [
+    ".github/workflows/ci.yml:77",
+    ".github/workflows/ci.yml:82",
+    ".github/workflows/ci.yml:85",
+    ".github/workflows/ci.yml:317",
+    ".github/workflows/ci.yml:318",
+    ".github/workflows/ci.yml:319",
+    ".github/workflows/crowdin-download.yml:89",
+    ".github/workflows/release.yml:77",
+    ".github/workflows/release.yml:78",
+    ".github/workflows/release.yml:99",
+    ".github/workflows/release.yml:100",
+    ".github/workflows/release.yml:170"
+   ]
+  },
+  {
+   "key": "GITHUB_STEP_SUMMARY",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/ci.yml:110"
+   ],
+   "reads": [
+    ".github/workflows/ci.yml:110",
+    ".github/workflows/crowdin-download.yml:82",
+    ".github/workflows/crowdin-download.yml:86",
+    ".github/workflows/release.yml:73",
+    ".github/workflows/release.yml:79",
+    ".github/workflows/release.yml:94",
+    ".github/workflows/release.yml:101",
+    ".github/workflows/release.yml:300"
+   ]
+  },
+  {
+   "key": "GITHUB_REF",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/crowdin-download.yml:34"
+   ],
+   "reads": [
+    ".github/workflows/crowdin-download.yml:34",
+    ".github/workflows/release.yml:47"
+   ]
+  },
+  {
+   "key": "RUNNER_TEMP",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/release.yml:127"
+   ],
+   "reads": [
+    ".github/workflows/release.yml:127",
+    ".github/workflows/release.yml:128",
+    ".github/workflows/release.yml:212",
+    ".github/workflows/release.yml:213",
+    ".github/workflows/release.yml:332",
+    ".github/workflows/release.yml:335",
+    ".github/workflows/release.yml:358",
+    ".github/workflows/release.yml:360"
    ]
   }
  ],
@@ -4165,11 +5603,11 @@
    "class": "large_surface_not_enumerated"
   },
   {
-   "what": "Database writers are listed only for the tables whose write lines were read; readers of every table are not enumerated",
+   "what": "Writers are listed for every table from the GORM and SQL write calls of the server; the e2e test seeder (backend/internal/e2etest) and the backup import, which writes every table by name (backend/internal/backup/import.go:342), are not repeated under each table; readers of the tables are not enumerated",
    "class": "large_surface_not_enumerated"
   },
   {
-   "what": "Application settings live both in environment variables (env_config.go) and in the database-backed AppConfig model (backend/internal/appconfig/model.go, 51 fields with an env tag) read at runtime; only the server's environment variables of env_config.go are listed in config, the build, test and CI variables are in commands.json",
+   "what": "Application settings live both in environment variables (env_config.go) and in the database-backed AppConfig model (backend/internal/appconfig/model.go, 51 fields with an env tag) read at runtime; only the environment variables the server reads (env_config.go, plus the OpenTelemetry and systemd ones read directly) are listed in config, the build, test and CI variables are in commands.json",
    "class": "large_surface_not_enumerated"
   },
   {
@@ -4178,6 +5616,14 @@
   },
   {
    "what": "26 Playwright spec files in packages/tests/specs are not listed one by one",
+   "class": "large_surface_not_enumerated"
+  },
+  {
+   "what": ".oss-scanner/Dockerfile builds the server twice (once with the e2etest tag) for an external code scanner; no workflow, script or compose file of the repository builds or runs it, so it is not a module",
+   "class": "build_wiring"
+  },
+  {
+   "what": "Interface preferences kept by the browser in localStorage (frontend/src/lib/stores/keep-signed-in-store.svelte.ts:26, frontend/src/lib/utils/cached-asset-util.ts:119 and the PersistedState values of the shell and tables) are not listed as a store: no store kind describes the browser's storage",
    "class": "large_surface_not_enumerated"
   }
  ]

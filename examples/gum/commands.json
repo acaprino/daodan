@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "gum",
   "commit": "b4a8eceee6552a61d683934ff736b998e3d4c80b",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -19,7 +19,434 @@
       "has": "go install charm.land/gum/v2@latest",
       "what": "Installs the latest published CLI, which may differ from the pinned checkout.",
       "in_daodan": "not measured",
-      "from_docs": true
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Go 1.26.7",
+            "at": "go.mod:3"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "charm.land/gum/v2",
+      "root": ".",
+      "argv": [
+        "brew",
+        "install",
+        "gum"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:66",
+      "has": "brew install gum",
+      "what": "Installs the published gum with Homebrew on macOS or Linux.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Homebrew",
+            "at": "README.md:66"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "charm.land/gum/v2",
+      "root": ".",
+      "argv": [
+        "pacman",
+        "-S",
+        "gum"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:69",
+      "has": "pacman -S gum",
+      "what": "Installs the published gum on Arch Linux.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "pacman",
+            "at": "README.md:69"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "charm.land/gum/v2",
+      "root": ".",
+      "argv": [
+        "dnf",
+        "install",
+        "gum"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:72",
+      "has": "dnf install gum",
+      "what": "Installs the published gum on Fedora or EPEL 10.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "dnf",
+            "at": "README.md:72"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "charm.land/gum/v2",
+      "root": ".",
+      "argv": [
+        "nix-env",
+        "-iA",
+        "nixpkgs.gum"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:75",
+      "has": "nix-env -iA nixpkgs.gum",
+      "what": "Installs the gum of nixpkgs, not the package of this checkout.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Nix",
+            "at": "README.md:75"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "charm.land/gum/v2",
+      "root": ".",
+      "argv": [
+        "flox",
+        "install",
+        "gum"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:78",
+      "has": "flox install gum",
+      "what": "Installs the published gum with Flox.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Flox",
+            "at": "README.md:78"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "charm.land/gum/v2",
+      "root": ".",
+      "argv": [
+        "winget",
+        "install",
+        "charmbracelet.gum"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:81",
+      "has": "winget install charmbracelet.gum",
+      "what": "Installs the published gum on Windows with WinGet.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "WinGet",
+            "at": "README.md:81"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "charm.land/gum/v2",
+      "root": ".",
+      "argv": [
+        "scoop",
+        "install",
+        "charm-gum"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:82",
+      "has": "scoop install charm-gum",
+      "what": "Installs the published gum on Windows with Scoop.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Scoop",
+            "at": "README.md:82"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "charm.land/gum/v2",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "apt",
+        "install",
+        "gum"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:92",
+      "has": "sudo apt install gum",
+      "what": "Installs the published gum on Debian or Ubuntu from the package repository of Charm.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "apt",
+            "at": "README.md:92"
+          }
+        ]
+      },
+      "before": [
+        {
+          "argv": [
+            "sudo",
+            "mkdir",
+            "-p",
+            "/etc/apt/keyrings"
+          ],
+          "root": ".",
+          "declared_in": "README.md:89"
+        },
+        {
+          "argv": [
+            "sh",
+            "-c",
+            "curl -fsSL https://repo.charm.sh/apt/gpg.key | sudo gpg --dearmor -o /etc/apt/keyrings/charm.gpg"
+          ],
+          "root": ".",
+          "declared_in": "README.md:90"
+        },
+        {
+          "argv": [
+            "sh",
+            "-c",
+            "echo \"deb [signed-by=/etc/apt/keyrings/charm.gpg] https://repo.charm.sh/apt/ * *\" | sudo tee /etc/apt/sources.list.d/charm.list"
+          ],
+          "root": ".",
+          "declared_in": "README.md:91"
+        },
+        {
+          "argv": [
+            "sudo",
+            "apt",
+            "update"
+          ],
+          "root": ".",
+          "declared_in": "README.md:92"
+        }
+      ]
+    },
+    {
+      "kind": "prepares",
+      "unit": "charm.land/gum/v2",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "yum",
+        "install",
+        "gum"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:110",
+      "has": "sudo yum install gum",
+      "what": "Installs the published gum on Fedora or RHEL from the package repository of Charm.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "yum",
+            "at": "README.md:110"
+          }
+        ]
+      },
+      "before": [
+        {
+          "argv": [
+            "sh",
+            "-c",
+            "echo '[charm]\nname=Charm\nbaseurl=https://repo.charm.sh/yum/\nenabled=1\ngpgcheck=1\ngpgkey=https://repo.charm.sh/yum/gpg.key' | sudo tee /etc/yum.repos.d/charm.repo"
+          ],
+          "root": ".",
+          "declared_in": "README.md:101"
+        },
+        {
+          "argv": [
+            "sudo",
+            "rpm",
+            "--import",
+            "https://repo.charm.sh/yum/gpg.key"
+          ],
+          "root": ".",
+          "declared_in": "README.md:107"
+        }
+      ]
+    },
+    {
+      "kind": "prepares",
+      "unit": "charm.land/gum/v2",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "zypper",
+        "install",
+        "gum"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:114",
+      "has": "sudo zypper install gum",
+      "what": "Installs the published gum on openSUSE from the package repository of Charm.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "zypper",
+            "at": "README.md:114"
+          }
+        ]
+      },
+      "before": [
+        {
+          "argv": [
+            "sh",
+            "-c",
+            "echo '[charm]\nname=Charm\nbaseurl=https://repo.charm.sh/yum/\nenabled=1\ngpgcheck=1\ngpgkey=https://repo.charm.sh/yum/gpg.key' | sudo tee /etc/yum.repos.d/charm.repo"
+          ],
+          "root": ".",
+          "declared_in": "README.md:101"
+        },
+        {
+          "argv": [
+            "sudo",
+            "rpm",
+            "--import",
+            "https://repo.charm.sh/yum/gpg.key"
+          ],
+          "root": ".",
+          "declared_in": "README.md:107"
+        },
+        {
+          "argv": [
+            "sudo",
+            "zypper",
+            "refresh"
+          ],
+          "root": ".",
+          "declared_in": "README.md:113"
+        }
+      ]
+    },
+    {
+      "kind": "prepares",
+      "unit": "charm.land/gum/v2",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "pkg",
+        "install",
+        "gum"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:124",
+      "has": "sudo pkg install gum",
+      "what": "Installs the published gum package on FreeBSD.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "pkg",
+            "at": "README.md:124"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "charm.land/gum/v2",
+      "root": ".",
+      "argv": [
+        "sh",
+        "-c",
+        "cd /usr/ports/devel/gum && sudo make install clean"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:127",
+      "has": "sudo make install clean",
+      "what": "Builds and installs gum from the FreeBSD ports tree.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "FreeBSD ports",
+            "at": "README.md:127"
+          }
+        ]
+      },
+      "note": "The command moves to the ports tree of the system. Nothing runs in the checkout."
+    },
+    {
+      "kind": "prepares",
+      "unit": "charm.land/gum/v2",
+      "root": ".",
+      "argv": [
+        "go",
+        "mod",
+        "download"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "go.mod:1",
+      "has": "module charm.land/gum/v2",
+      "what": "Downloads the modules of go.mod before a build or a test.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "Go 1.26.7",
+            "at": "go.mod:3"
+          }
+        ]
+      }
     },
     {
       "kind": "starts",
@@ -38,7 +465,8 @@
       "from_docs": true,
       "surface": "tui",
       "interactive": true,
-      "note": "This documented example assumes an installed Gum binary on PATH."
+      "note": "This documented example assumes an installed Gum binary on PATH.",
+      "interface": "Text input prompt"
     },
     {
       "kind": "starts",
@@ -65,7 +493,8 @@
       "from_docs": true,
       "surface": "tui",
       "interactive": true,
-      "note": "This documented example assumes an installed Gum binary on PATH."
+      "note": "This documented example assumes an installed Gum binary on PATH.",
+      "interface": "Option list prompt"
     },
     {
       "kind": "starts",
@@ -91,7 +520,8 @@
       "from_docs": true,
       "surface": "tui",
       "interactive": true,
-      "note": "This documented example assumes an installed Gum binary on PATH."
+      "note": "This documented example assumes an installed Gum binary on PATH.",
+      "interface": "Spinner execution"
     },
     {
       "kind": "starts",
@@ -114,7 +544,295 @@
       "what": "Formats the supplied short Markdown document.",
       "in_daodan": "not measured",
       "from_docs": true,
+      "note": "This documented example assumes an installed Gum binary on PATH.",
+      "interface": "Text formatting"
+    },
+    {
+      "kind": "starts",
+      "unit": "charm.land/gum/v2",
+      "root": ".",
+      "argv": [
+        "sh",
+        "-c",
+        "cat main.go | gum format -t code"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:355",
+      "has": "cat main.go | gum format -t code",
+      "what": "Highlights the syntax of a source file.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "interface": "Text formatting",
       "note": "This documented example assumes an installed Gum binary on PATH."
+    },
+    {
+      "kind": "starts",
+      "unit": "charm.land/gum/v2",
+      "root": ".",
+      "argv": [
+        "sh",
+        "-c",
+        "gum write > story.txt"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:209",
+      "has": "gum write > story.txt",
+      "what": "Asks for long text and saves it in a file.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "interface": "Long text prompt",
+      "surface": "tui",
+      "interactive": true,
+      "note": "This documented example assumes an installed Gum binary on PATH."
+    },
+    {
+      "kind": "starts",
+      "unit": "charm.land/gum/v2",
+      "root": ".",
+      "argv": [
+        "sh",
+        "-c",
+        "gum filter < flavors.txt > selection.txt"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:222",
+      "has": "gum filter < flavors.txt > selection.txt",
+      "what": "Filters the lines of a file and saves the selected one.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "interface": "Filter prompt",
+      "surface": "tui",
+      "interactive": true,
+      "note": "This documented example assumes an installed Gum binary on PATH. The README creates flavors.txt with the three lines before it."
+    },
+    {
+      "kind": "starts",
+      "unit": "charm.land/gum/v2",
+      "root": ".",
+      "argv": [
+        "sh",
+        "-c",
+        "gum confirm && rm file.txt || echo \"File not removed\""
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:260",
+      "has": "gum confirm && rm file.txt",
+      "what": "Asks for a confirmation and removes a sample file when the answer is yes.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "interface": "Confirmation prompt",
+      "surface": "tui",
+      "interactive": true,
+      "note": "This documented example assumes an installed Gum binary on PATH."
+    },
+    {
+      "kind": "starts",
+      "unit": "charm.land/gum/v2",
+      "root": ".",
+      "argv": [
+        "sh",
+        "-c",
+        "$EDITOR $(gum file $HOME)"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:270",
+      "has": "$EDITOR $(gum file $HOME)",
+      "what": "Picks a file under the home folder and opens it in the editor.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "interface": "File picker",
+      "surface": "tui",
+      "interactive": true,
+      "needs": {
+        "env": [
+          {
+            "name": "EDITOR",
+            "at": "README.md:270"
+          }
+        ]
+      },
+      "note": "This documented example assumes an installed Gum binary on PATH."
+    },
+    {
+      "kind": "starts",
+      "unit": "charm.land/gum/v2",
+      "root": ".",
+      "argv": [
+        "sh",
+        "-c",
+        "gum pager < README.md"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:280",
+      "has": "gum pager < README.md",
+      "what": "Scrolls the README in the pager.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "interface": "Terminal pager",
+      "surface": "tui",
+      "interactive": true,
+      "also_in": [
+        "examples/test.sh:49"
+      ],
+      "note": "This documented example assumes an installed Gum binary on PATH."
+    },
+    {
+      "kind": "starts",
+      "unit": "charm.land/gum/v2",
+      "root": ".",
+      "argv": [
+        "sh",
+        "-c",
+        "gum table < flavors.csv | cut -d ',' -f 1"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:305",
+      "has": "gum table < flavors.csv",
+      "what": "Selects a row of a CSV file and keeps its first column.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "interface": "CSV table",
+      "surface": "tui",
+      "interactive": true,
+      "note": "This documented example assumes an installed Gum binary on PATH. flavors.csv is not in the checkout: table/example.csv, which examples/test.sh:46 uses, can stand for it."
+    },
+    {
+      "kind": "starts",
+      "unit": "charm.land/gum/v2",
+      "root": ".",
+      "argv": [
+        "gum",
+        "style",
+        "--foreground",
+        "212",
+        "--border-foreground",
+        "212",
+        "--border",
+        "double",
+        "--align",
+        "center",
+        "--width",
+        "50",
+        "--margin",
+        "1 2",
+        "--padding",
+        "2 4",
+        "Bubble Gum (1¢)",
+        "So sweet and so fresh!"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:315",
+      "has": "gum style \\",
+      "what": "Prints two lines in a coloured double border.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "interface": "Text styling and joining",
+      "note": "This documented example assumes an installed Gum binary on PATH."
+    },
+    {
+      "kind": "starts",
+      "unit": "charm.land/gum/v2",
+      "root": ".",
+      "argv": [
+        "gum",
+        "join",
+        "--vertical",
+        "Vertical",
+        "Join"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/test.sh:31",
+      "has": "gum join --vertical \"Vertical\" \"Join\"",
+      "what": "Joins two texts one above the other.",
+      "in_daodan": "not measured",
+      "interface": "Text styling and joining",
+      "note": "It assumes an installed gum binary on PATH."
+    },
+    {
+      "kind": "starts",
+      "unit": "charm.land/gum/v2",
+      "root": ".",
+      "argv": [
+        "gum",
+        "log",
+        "--structured",
+        "--level",
+        "debug",
+        "Creating file...",
+        "name",
+        "file.txt"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:378",
+      "has": "gum log --structured --level debug",
+      "what": "Writes a structured debug message on stderr.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "interface": "Message logging",
+      "note": "This documented example assumes an installed Gum binary on PATH."
+    },
+    {
+      "kind": "starts",
+      "unit": "charm.land/gum/v2",
+      "root": ".",
+      "argv": [
+        "gum",
+        "version-check",
+        "~> 0.15"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "gum.go:225",
+      "has": "gum version-check '~> 0.15'",
+      "what": "Checks that the installed gum meets a version constraint.",
+      "in_daodan": "not measured",
+      "interface": "Version check",
+      "note": "It assumes an installed gum binary on PATH. The example is in a comment of the source. A binary built from the source without linker flags has no semantic version, so the check ends with an error."
+    },
+    {
+      "kind": "starts",
+      "unit": "charm.land/gum/v2",
+      "root": ".",
+      "argv": [
+        "gum",
+        "completion",
+        "bash"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "completion/command.go:14",
+      "has": "Bash Bash",
+      "what": "Prints the completion script for bash. zsh and fish are the other two values.",
+      "in_daodan": "not measured",
+      "interface": "Shell completion scripts",
+      "note": "It assumes an installed gum binary on PATH."
+    },
+    {
+      "kind": "starts",
+      "unit": "charm.land/gum/v2",
+      "root": ".",
+      "argv": [
+        "gum",
+        "man"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "gum.go:33",
+      "has": "Man man.Man",
+      "what": "Prints the man page in roff.",
+      "in_daodan": "not measured",
+      "interface": "Man page",
+      "note": "It assumes an installed gum binary on PATH."
     },
     {
       "kind": "starts",
@@ -133,7 +851,455 @@
       "surface": "tui",
       "interactive": true,
       "declared_in": "go.mod:1",
-      "has": "module charm.land/gum/v2"
+      "has": "module charm.land/gum/v2",
+      "interface": "Text input prompt",
+      "needs": {
+        "tools": [
+          {
+            "name": "Go 1.26.7",
+            "at": "go.mod:3"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "unit": "charm.land/gum/v2",
+      "root": ".",
+      "argv": [
+        "nix",
+        "run",
+        ".",
+        "--",
+        "input"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "flake.nix:13",
+      "has": "packages.default",
+      "what": "Builds the flake package and runs its input prompt.",
+      "in_daodan": "not measured",
+      "interface": "Text input prompt",
+      "needs": {
+        "tools": [
+          {
+            "name": "Nix with flakes",
+            "at": "flake.nix:1"
+          }
+        ]
+      },
+      "note": "flake.nix declares no app: Nix takes the program from the name of the package, gum. The locked nixpkgs is of 16 January 2025 (flake.lock:23), older than the Go 1.26.7 of go.mod:3, so the build may need a newer lock.",
+      "surface": "tui",
+      "interactive": true
+    },
+    {
+      "kind": "starts",
+      "unit": "charm.land/gum/v2",
+      "root": "examples",
+      "argv": [
+        "./demo.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/demo.tape:9",
+      "has": "Type \"./demo.sh\"",
+      "what": "Runs the demo that the README shows: prompts, spinners and styled text in one script.",
+      "in_daodan": "not measured",
+      "interface": "Example scripts",
+      "note": "It calls the gum installed on PATH.",
+      "surface": "tui",
+      "interactive": true,
+      "also_in": [
+        "README.md:18"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "gum",
+            "at": "README.md:140"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "unit": "charm.land/gum/v2",
+      "root": "examples",
+      "argv": [
+        "./commit.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/commit.tape:8",
+      "has": "Type \"./commit.sh\"",
+      "what": "Asks for the parts of a conventional commit and commits.",
+      "in_daodan": "not measured",
+      "interface": "Example scripts",
+      "note": "It calls the gum installed on PATH. It commits what is staged in the current repository.",
+      "surface": "tui",
+      "interactive": true,
+      "also_in": [
+        "README.md:58"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "gum",
+            "at": "README.md:140"
+          },
+          {
+            "name": "git",
+            "at": "examples/commit.sh:28"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "unit": "charm.land/gum/v2",
+      "root": "examples",
+      "argv": [
+        "./git-stage.sh"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "examples/git-stage.sh:1",
+      "has": "#!/bin/bash",
+      "what": "Stages or restores the files chosen from git status.",
+      "in_daodan": "not measured",
+      "interface": "Example scripts",
+      "note": "It calls the gum installed on PATH.",
+      "surface": "tui",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "gum",
+            "at": "README.md:140"
+          },
+          {
+            "name": "git",
+            "at": "examples/git-stage.sh:9"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "unit": "charm.land/gum/v2",
+      "root": "examples",
+      "argv": [
+        "./git-branch-manager.sh"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "examples/git-branch-manager.sh:1",
+      "has": "#! /bin/sh",
+      "what": "Rebases, deletes or updates the chosen branches.",
+      "in_daodan": "not measured",
+      "interface": "Example scripts",
+      "note": "It calls the gum installed on PATH. It changes the branches of the current repository.",
+      "surface": "tui",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "gum",
+            "at": "README.md:140"
+          },
+          {
+            "name": "git",
+            "at": "examples/git-branch-manager.sh:24"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "unit": "charm.land/gum/v2",
+      "root": "examples",
+      "argv": [
+        "./convert-to-gif.sh"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "examples/convert-to-gif.sh:1",
+      "has": "#!/bin/bash",
+      "what": "Converts a chosen video to a GIF behind a spinner.",
+      "in_daodan": "not measured",
+      "interface": "Example scripts",
+      "note": "It calls the gum installed on PATH.",
+      "surface": "tui",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "gum",
+            "at": "README.md:140"
+          },
+          {
+            "name": "ffmpeg",
+            "at": "examples/convert-to-gif.sh:15"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "unit": "charm.land/gum/v2",
+      "root": "examples",
+      "argv": [
+        "./filter-key-value.sh"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "examples/filter-key-value.sh:1",
+      "has": "#!/bin/bash",
+      "what": "Filters the keys of a list and prints the value of the chosen one.",
+      "in_daodan": "not measured",
+      "interface": "Example scripts",
+      "note": "It calls the gum installed on PATH.",
+      "surface": "tui",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "gum",
+            "at": "README.md:140"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "unit": "charm.land/gum/v2",
+      "root": "examples",
+      "argv": [
+        "bash",
+        "kaomoji.sh"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "examples/kaomoji.sh:1",
+      "has": "#!/usr/bin/env bash",
+      "what": "Offers kaomojis generated by mods and copies the chosen one.",
+      "in_daodan": "not measured",
+      "interface": "Example scripts",
+      "note": "It calls the gum installed on PATH. The file is not executable, and mods needs a language model of its own.",
+      "surface": "tui",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "gum",
+            "at": "README.md:140"
+          },
+          {
+            "name": "mods",
+            "at": "examples/kaomoji.sh:21"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "unit": "charm.land/gum/v2",
+      "root": "examples",
+      "argv": [
+        "./magic.sh"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "examples/magic.sh:1",
+      "has": "#!/bin/bash",
+      "what": "Plays a card trick with choose, join and style.",
+      "in_daodan": "not measured",
+      "interface": "Example scripts",
+      "note": "It calls the gum installed on PATH.",
+      "surface": "tui",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "gum",
+            "at": "README.md:140"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "unit": "charm.land/gum/v2",
+      "root": "examples",
+      "argv": [
+        "./posix.sh"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "examples/posix.sh:1",
+      "has": "#!/bin/sh",
+      "what": "Asks for the favourite shell from a POSIX script.",
+      "in_daodan": "not measured",
+      "interface": "Example scripts",
+      "note": "It calls the gum installed on PATH.",
+      "surface": "tui",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "gum",
+            "at": "README.md:140"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "unit": "charm.land/gum/v2",
+      "root": "examples",
+      "argv": [
+        "./skate.sh"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "examples/skate.sh:1",
+      "has": "#!/bin/sh",
+      "what": "Picks a database and a value of skate.",
+      "in_daodan": "not measured",
+      "interface": "Example scripts",
+      "note": "It calls the gum installed on PATH.",
+      "surface": "tui",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "gum",
+            "at": "README.md:140"
+          },
+          {
+            "name": "skate",
+            "at": "examples/skate.sh:6"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "unit": "charm.land/gum/v2",
+      "root": "examples",
+      "argv": [
+        "./diyfetch"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "examples/diyfetch:1",
+      "has": "#!/bin/sh",
+      "what": "Prints a system summary laid out with style and join, as the terminal size allows.",
+      "in_daodan": "not measured",
+      "interface": "Example scripts",
+      "note": "It calls the gum installed on PATH.",
+      "interactive": false,
+      "needs": {
+        "tools": [
+          {
+            "name": "gum",
+            "at": "README.md:140"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "unit": "charm.land/gum/v2",
+      "root": "examples",
+      "argv": [
+        "node",
+        "gum.js"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "examples/gum.js:1",
+      "has": "const { spawn } = require(\"child_process\");",
+      "what": "Calls gum choose from Node.js.",
+      "in_daodan": "not measured",
+      "interface": "Example scripts",
+      "note": "It calls the gum installed on PATH.",
+      "surface": "tui",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "gum",
+            "at": "README.md:140"
+          },
+          {
+            "name": "Node.js",
+            "at": "examples/gum.js:1"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "unit": "charm.land/gum/v2",
+      "root": "examples",
+      "argv": [
+        "python",
+        "gum.py"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "examples/gum.py:1",
+      "has": "import subprocess",
+      "what": "Calls gum choose from Python.",
+      "in_daodan": "not measured",
+      "interface": "Example scripts",
+      "note": "It calls the gum installed on PATH.",
+      "surface": "tui",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "gum",
+            "at": "README.md:140"
+          },
+          {
+            "name": "Python",
+            "at": "examples/gum.py:1"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "unit": "charm.land/gum/v2",
+      "root": "examples",
+      "argv": [
+        "ruby",
+        "gum.rb"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "examples/gum.rb:1",
+      "has": "puts 'What is your name?'",
+      "what": "Calls gum input, choose and style from Ruby.",
+      "in_daodan": "not measured",
+      "interface": "Example scripts",
+      "note": "It calls the gum installed on PATH.",
+      "surface": "tui",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "gum",
+            "at": "README.md:140"
+          },
+          {
+            "name": "Ruby",
+            "at": "examples/gum.rb:2"
+          }
+        ]
+      }
     },
     {
       "kind": "tests",
@@ -150,9 +1316,43 @@
       "declared_in": "go.mod:1",
       "has": "module charm.land/gum/v2",
       "evidence": "filter/filter_test.go:10",
-      "what": "Runs the Go unit tests of the module (the filter package).",
+      "what": "Runs the two Go unit tests of the module, both in the filter package.",
       "grade": "dichiarato",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "Go 1.26.7",
+            "at": "go.mod:3"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "tests",
+      "unit": "charm.land/gum/v2",
+      "root": ".",
+      "argv": [
+        "./examples/test.sh"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "examples/test.sh:1",
+      "has": "#!/bin/sh",
+      "what": "Goes through choose, confirm, filter, format, input, join, spin, style, write, table, pager and file by hand. It asserts nothing: a person looks at each result.",
+      "in_daodan": "not measured",
+      "runner": "sh",
+      "scope": "ui",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "gum",
+            "at": "README.md:140"
+          }
+        ]
+      },
+      "note": "It calls the gum installed on PATH. It starts from the root of the repository, because it reads table/example.csv and README.md."
     },
     {
       "kind": "builds",
@@ -166,8 +1366,349 @@
       "source": "convention",
       "declared_in": "go.mod:1",
       "has": "module charm.land/gum/v2",
-      "what": "Compiles every package of the module, including the gum binary.",
+      "what": "Compiles every package of the module as a check. With more than one package go build writes no binary.",
       "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "Go 1.26.7",
+            "at": "go.mod:3"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "charm.land/gum/v2",
+      "root": ".",
+      "argv": [
+        "go",
+        "build",
+        "."
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "go.mod:1",
+      "has": "module charm.land/gum/v2",
+      "what": "Builds the gum binary in the root folder.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "Go 1.26.7",
+            "at": "go.mod:3"
+          }
+        ]
+      },
+      "note": ".gitignore:6 leaves the binary out of git. The version stays «unknown» without the linker flags."
+    },
+    {
+      "kind": "builds",
+      "unit": "charm.land/gum/v2",
+      "root": ".",
+      "argv": [
+        "nix",
+        "build"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "flake.nix:13",
+      "has": "packages.default",
+      "what": "Builds gum with buildGoModule from default.nix.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "Nix with flakes",
+            "at": "flake.nix:1"
+          }
+        ],
+        "files": [
+          {
+            "name": "default.nix",
+            "at": "default.nix:3"
+          }
+        ]
+      },
+      "note": "The locked nixpkgs is of 16 January 2025 (flake.lock:23), older than the Go 1.26.7 of go.mod:3, so the build may need a newer lock."
+    },
+    {
+      "kind": "builds",
+      "unit": "charm.land/gum/v2",
+      "root": ".",
+      "argv": [
+        "docker",
+        "build",
+        "-t",
+        "gum",
+        "."
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:1",
+      "has": "FROM gcr.io/distroless/static",
+      "what": "Builds the image around a gum binary that already exists in the root folder.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "go",
+            "build",
+            "."
+          ],
+          "root": ".",
+          "declared_in": "go.mod:1"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Docker",
+            "at": "Dockerfile:1"
+          }
+        ],
+        "files": [
+          {
+            "name": "gum",
+            "at": "Dockerfile:2"
+          }
+        ]
+      },
+      "note": "The base image has no C library, so the binary has to be a static Linux one (CGO_ENABLED=0). In a release GoReleaser supplies it."
+    },
+    {
+      "kind": "starts",
+      "unit": "charm.land/gum/v2",
+      "root": ".",
+      "argv": [
+        "/usr/local/bin/gum"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:3",
+      "has": "ENTRYPOINT",
+      "what": "Uses Gum as the container entry point. The caller supplies the desired terminal subcommand.",
+      "in_daodan": "not measured",
+      "surface": "tui",
+      "interactive": true,
+      "port": null,
+      "interface": "Gum command dispatcher",
+      "note": "It runs in the image built from the Dockerfile, with a terminal attached."
+    },
+    {
+      "kind": "builds",
+      "unit": "charm.land/gum/v2",
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yml:11",
+      "has": "uses: charmbracelet/meta",
+      "what": "Delegates the build of main and of pull requests to the shared workflow. It publishes nothing that the checkout shows.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "charmbracelet/meta/.github/workflows/build.yml@main",
+        "job": "build"
+      },
+      "needs": {
+        "env": [
+          {
+            "name": "PERSONAL_ACCESS_TOKEN",
+            "at": ".github/workflows/build.yml:13"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": "charm.land/gum/v2",
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/goreleaser.yml:16",
+      "has": "uses: charmbracelet/meta",
+      "what": "Delegates the release of a version tag to the shared GoReleaser workflow. It receives the credentials for Docker Hub, Gemfury, the package signature and the macOS signature and notarization.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "charmbracelet/meta/.github/workflows/goreleaser.yml@main",
+        "job": "goreleaser"
+      },
+      "needs": {
+        "env": [
+          {
+            "name": "DOCKERHUB_USERNAME",
+            "at": ".github/workflows/goreleaser.yml:18"
+          },
+          {
+            "name": "DOCKERHUB_TOKEN",
+            "at": ".github/workflows/goreleaser.yml:19"
+          },
+          {
+            "name": "PERSONAL_ACCESS_TOKEN",
+            "at": ".github/workflows/goreleaser.yml:20"
+          },
+          {
+            "name": "GORELEASER_KEY",
+            "at": ".github/workflows/goreleaser.yml:21"
+          },
+          {
+            "name": "FURY_TOKEN",
+            "at": ".github/workflows/goreleaser.yml:22"
+          },
+          {
+            "name": "NFPM_GPG_KEY",
+            "at": ".github/workflows/goreleaser.yml:23"
+          },
+          {
+            "name": "NFPM_PASSPHRASE",
+            "at": ".github/workflows/goreleaser.yml:24"
+          },
+          {
+            "name": "MACOS_SIGN_P12",
+            "at": ".github/workflows/goreleaser.yml:25"
+          },
+          {
+            "name": "MACOS_SIGN_PASSWORD",
+            "at": ".github/workflows/goreleaser.yml:26"
+          },
+          {
+            "name": "MACOS_NOTARY_ISSUER_ID",
+            "at": ".github/workflows/goreleaser.yml:27"
+          },
+          {
+            "name": "MACOS_NOTARY_KEY_ID",
+            "at": ".github/workflows/goreleaser.yml:28"
+          },
+          {
+            "name": "MACOS_NOTARY_KEY",
+            "at": ".github/workflows/goreleaser.yml:29"
+          }
+        ],
+        "files": [
+          {
+            "name": ".goreleaser.yml",
+            "at": ".goreleaser.yml:3"
+          },
+          {
+            "name": "Dockerfile",
+            "at": "Dockerfile:1"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": "charm.land/gum/v2",
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/nightly.yml:10",
+      "has": "uses: charmbracelet/meta",
+      "what": "Delegates the nightly publication of main to a shared workflow, on every push to main. It receives the credentials for Docker Hub and the macOS signature and notarization.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "charmbracelet/meta/.github/workflows/nightly.yml@main",
+        "job": "nightly"
+      },
+      "needs": {
+        "env": [
+          {
+            "name": "DOCKERHUB_USERNAME",
+            "at": ".github/workflows/nightly.yml:12"
+          },
+          {
+            "name": "DOCKERHUB_TOKEN",
+            "at": ".github/workflows/nightly.yml:13"
+          },
+          {
+            "name": "GORELEASER_KEY",
+            "at": ".github/workflows/nightly.yml:14"
+          },
+          {
+            "name": "MACOS_SIGN_P12",
+            "at": ".github/workflows/nightly.yml:15"
+          },
+          {
+            "name": "MACOS_SIGN_PASSWORD",
+            "at": ".github/workflows/nightly.yml:16"
+          },
+          {
+            "name": "MACOS_NOTARY_ISSUER_ID",
+            "at": ".github/workflows/nightly.yml:17"
+          },
+          {
+            "name": "MACOS_NOTARY_KEY_ID",
+            "at": ".github/workflows/nightly.yml:18"
+          },
+          {
+            "name": "MACOS_NOTARY_KEY",
+            "at": ".github/workflows/nightly.yml:19"
+          }
+        ],
+        "files": [
+          {
+            "name": ".goreleaser.yml",
+            "at": ".goreleaser.yml:3"
+          },
+          {
+            "name": "Dockerfile",
+            "at": "Dockerfile:1"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "checks",
+      "unit": "charm.land/gum/v2",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "charmbracelet/meta/.github/workflows/lint.yml@main"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/lint.yml:8",
+      "has": "charmbracelet/meta/.github/workflows/lint.yml@main",
+      "what": "Lints the Go code with golangci-lint, through the shared workflow of Charm.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "charm.land/gum/v2",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "charmbracelet/meta/.github/workflows/dependabot-sync.yml@main"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/dependabot-sync.yml:13",
+      "has": "charmbracelet/meta/.github/workflows/dependabot-sync.yml@main",
+      "what": "Brings the Dependabot settings that all the projects of Charm share into the repository, every Sunday.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "charm.land/gum/v2",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "charmbracelet/meta/.github/workflows/lint-sync.yml@main"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/lint-sync.yml:14",
+      "has": "charmbracelet/meta/.github/workflows/lint-sync.yml@main",
+      "what": "Brings the lint settings that all the projects of Charm share into the repository, every Sunday.",
       "in_daodan": "not measured"
     }
   ],
@@ -183,7 +1724,17 @@
       "units": [
         "charm.land/gum/v2"
       ],
-      "what": "Sets the input placeholder."
+      "what": "Sets the input placeholder.",
+      "used_for": [
+        "starts"
+      ],
+      "set_in": [
+        {
+          "where": "docs",
+          "how": "literal",
+          "at": "README.md:183"
+        }
+      ]
     },
     {
       "name": "GUM_INPUT_PROMPT",
@@ -196,7 +1747,17 @@
       "units": [
         "charm.land/gum/v2"
       ],
-      "what": "Sets the text displayed before the input."
+      "what": "Sets the text displayed before the input.",
+      "used_for": [
+        "starts"
+      ],
+      "set_in": [
+        {
+          "where": "docs",
+          "how": "literal",
+          "at": "README.md:184"
+        }
+      ]
     },
     {
       "name": "GUM_INPUT_WIDTH",
@@ -209,7 +1770,2246 @@
       "units": [
         "charm.land/gum/v2"
       ],
-      "what": "Sets the input width, with zero using terminal width."
+      "what": "Sets the input width, with zero using terminal width.",
+      "used_for": [
+        "starts"
+      ],
+      "set_in": [
+        {
+          "where": "docs",
+          "how": "literal",
+          "at": "README.md:185"
+        }
+      ]
+    },
+    {
+      "name": "GUM_CHOOSE_ORDERED",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "choose/options.go:14"
+      ],
+      "default_in": null,
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Option of gum choose: returns the options in the order they were selected, and sorts the list by name first (choose/command.go:71).",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GUM_CHOOSE_HEIGHT",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "choose/options.go:15"
+      ],
+      "default_in": "choose/options.go:15",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Option of gum choose: height of the list.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GUM_CHOOSE_CURSOR",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "choose/options.go:16"
+      ],
+      "default_in": "choose/options.go:16",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Option of gum choose: prefix to show on item that corresponds to the cursor position.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GUM_CHOOSE_SHOW_HELP",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "choose/options.go:17"
+      ],
+      "default_in": "choose/options.go:17",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Option of gum choose: show help keybinds.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GUM_CHOOSE_TIMEOUT",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "choose/options.go:18"
+      ],
+      "default_in": "choose/options.go:18",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Option of gum choose: time after which the prompt ends with no result and exit code 124. Its help text says that a value is returned.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GUM_CHOOSE_HEADER",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "choose/options.go:19"
+      ],
+      "default_in": "choose/options.go:19",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Option of gum choose: header value.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GUM_CHOOSE_CURSOR_PREFIX",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "choose/options.go:20"
+      ],
+      "default_in": "choose/options.go:20",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Option of gum choose: prefix to show on the cursor item (hidden if limit is 1).",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GUM_CHOOSE_SELECTED_PREFIX",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "choose/options.go:21"
+      ],
+      "default_in": "choose/options.go:21",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Option of gum choose: prefix to show on selected items (hidden if limit is 1).",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GUM_CHOOSE_UNSELECTED_PREFIX",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "choose/options.go:22"
+      ],
+      "default_in": "choose/options.go:22",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Option of gum choose: prefix to show on unselected items (hidden if limit is 1).",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GUM_CHOOSE_SELECTED",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "choose/options.go:23"
+      ],
+      "default_in": "choose/options.go:23",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Option of gum choose: options that should start as selected (selects all if given *).",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GUM_CHOOSE_INPUT_DELIMITER",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "choose/options.go:25"
+      ],
+      "default_in": "choose/options.go:25",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Option of gum choose: option delimiter when reading from STDIN.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GUM_CHOOSE_OUTPUT_DELIMITER",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "choose/options.go:26"
+      ],
+      "default_in": "choose/options.go:26",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Option of gum choose: option delimiter when writing to STDOUT.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GUM_CHOOSE_LABEL_DELIMITER",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "choose/options.go:27"
+      ],
+      "default_in": "choose/options.go:27",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Option of gum choose: allows to set a delimiter, so options can be set as label:value.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GUM_CHOOSE_STRIP_ANSI",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "choose/options.go:28"
+      ],
+      "default_in": "choose/options.go:28",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Option of gum choose: strip ANSI sequences when reading from STDIN.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GUM_CHOOSE_PADDING",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "choose/options.go:29"
+      ],
+      "default_in": "main.go:67",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Option of gum choose: padding.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GUM_CHOOSE_QUIET_EMPTY",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "choose/options.go:30"
+      ],
+      "default_in": "choose/options.go:30",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Option of gum choose: do not print diagnostics if no options are selected.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GUM_CONFIRM_SHOW_HELP",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "confirm/options.go:22"
+      ],
+      "default_in": "confirm/options.go:22",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Option of gum confirm: show help key binds.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GUM_CONFIRM_TIMEOUT",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "confirm/options.go:23"
+      ],
+      "default_in": "confirm/options.go:23",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Option of gum confirm: timeout until confirm returns selected value or default if provided.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GUM_CONFIRM_PADDING",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "confirm/options.go:24"
+      ],
+      "default_in": "main.go:67",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Option of gum confirm: padding.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GUM_FILE_PATH",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "file/options.go:12"
+      ],
+      "default_in": "file/command.go:23",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Option of gum file: the path to the folder to begin traversing.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GUM_FILE_CURSOR",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "file/options.go:14"
+      ],
+      "default_in": "file/options.go:14",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Option of gum file: the cursor character.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GUM_FILE_ALL",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "file/options.go:15"
+      ],
+      "default_in": "file/options.go:15",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Option of gum file: show hidden and 'dot' files.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GUM_FILE_PERMISSION",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "file/options.go:16"
+      ],
+      "default_in": "file/options.go:16",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Option of gum file: show file permissions.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GUM_FILE_SIZE",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "file/options.go:17"
+      ],
+      "default_in": "file/options.go:17",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Option of gum file: show file size.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GUM_FILE_FILE",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "file/options.go:18"
+      ],
+      "default_in": "file/options.go:18",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Option of gum file: allow files selection.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GUM_FILE_DIRECTORY",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "file/options.go:19"
+      ],
+      "default_in": "file/options.go:19",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Option of gum file: allow directories selection.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GUM_FILE_SHOW_HELP",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "file/options.go:20"
+      ],
+      "default_in": "file/options.go:20",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Option of gum file: show help key binds.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GUM_FILE_TIMEOUT",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "file/options.go:21"
+      ],
+      "default_in": "file/options.go:21",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Option of gum file: timeout until command aborts without a selection.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GUM_FILE_HEADER",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "file/options.go:22"
+      ],
+      "default_in": "file/options.go:22",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Option of gum file: header value.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GUM_FILE_HEIGHT",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "file/options.go:23"
+      ],
+      "default_in": "file/options.go:23",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Option of gum file: maximum number of files to display.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GUM_FILE_PADDING",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "file/options.go:33"
+      ],
+      "default_in": "main.go:67",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Option of gum file: padding.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GUM_FILTER_INDICATOR",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "filter/options.go:13"
+      ],
+      "default_in": "filter/options.go:13",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Option of gum filter: character for selection.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GUM_FILTER_SELECTED",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "filter/options.go:18"
+      ],
+      "default_in": "filter/options.go:18",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Option of gum filter: options that should start as selected (selects all if given *).",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GUM_FILTER_SHOW_HELP",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "filter/options.go:19"
+      ],
+      "default_in": "filter/options.go:19",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Option of gum filter: show help keybinds.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GUM_FILTER_SELECTED_PREFIX",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "filter/options.go:21"
+      ],
+      "default_in": "filter/options.go:21",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Option of gum filter: character to indicate selected items (hidden if limit is 1).",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GUM_FILTER_UNSELECTED_PREFIX",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "filter/options.go:23"
+      ],
+      "default_in": "filter/options.go:23",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Option of gum filter: character to indicate unselected items (hidden if limit is 1).",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GUM_FILTER_HEADER",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "filter/options.go:26"
+      ],
+      "default_in": "filter/options.go:26",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Option of gum filter: header value.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GUM_FILTER_PLACEHOLDER",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "filter/options.go:30"
+      ],
+      "default_in": "filter/options.go:30",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Option of gum filter: placeholder value.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GUM_FILTER_PROMPT",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "filter/options.go:31"
+      ],
+      "default_in": "filter/options.go:31",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Option of gum filter: prompt to display.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GUM_FILTER_WIDTH",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "filter/options.go:34"
+      ],
+      "default_in": "filter/options.go:34",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Option of gum filter: input width.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GUM_FILTER_HEIGHT",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "filter/options.go:35"
+      ],
+      "default_in": "filter/options.go:35",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Option of gum filter: input height.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GUM_FILTER_VALUE",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "filter/options.go:36"
+      ],
+      "default_in": "filter/options.go:36",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Option of gum filter: initial filter value.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GUM_FILTER_REVERSE",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "filter/options.go:37"
+      ],
+      "default_in": null,
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Option of gum filter: display from the bottom of the screen.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GUM_FILTER_FUZZY",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "filter/options.go:38"
+      ],
+      "default_in": "filter/options.go:38",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Option of gum filter: enable fuzzy matching. Without it an option matches when it contains the text anywhere, in any case (filter/filter.go:504), although the help says from the start of a word.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GUM_FILTER_FUZZY_SORT",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "filter/options.go:39",
+        "filter/options.go:48"
+      ],
+      "default_in": "filter/options.go:39",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Option of gum filter: sort fuzzy results by their scores.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GUM_FILTER_TIMEOUT",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "filter/options.go:40"
+      ],
+      "default_in": "filter/options.go:40",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Option of gum filter: timeout until filter command aborts.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GUM_FILTER_INPUT_DELIMITER",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "filter/options.go:41"
+      ],
+      "default_in": "filter/options.go:41",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Option of gum filter: option delimiter when reading from STDIN.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GUM_FILTER_OUTPUT_DELIMITER",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "filter/options.go:42"
+      ],
+      "default_in": "filter/options.go:42",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Option of gum filter: option delimiter when writing to STDOUT.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GUM_FILTER_STRIP_ANSI",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "filter/options.go:43"
+      ],
+      "default_in": "filter/options.go:43",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Option of gum filter: strip ANSI sequences when reading from STDIN.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GUM_FILTER_PADDING",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "filter/options.go:44"
+      ],
+      "default_in": "main.go:67",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Option of gum filter: padding.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GUM_FILTER_QUIET_EMPTY",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "filter/options.go:45"
+      ],
+      "default_in": "filter/options.go:45",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Option of gum filter: do not print diagnostics if no options are selected.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GUM_FORMAT_THEME",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "format/options.go:7"
+      ],
+      "default_in": "format/options.go:7",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Option of gum format: glamour theme to use for markdown formatting.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GUM_FORMAT_LANGUAGE",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "format/options.go:8"
+      ],
+      "default_in": "format/options.go:8",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Option of gum format: programming language to parse code.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GUM_FORMAT_STRIP_ANSI",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "format/options.go:10"
+      ],
+      "default_in": "format/options.go:10",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Option of gum format: strip ANSI sequences when reading from STDIN.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GUM_FORMAT_TYPE",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "format/options.go:12"
+      ],
+      "default_in": "format/options.go:12",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Option of gum format: format to use (markdown,template,code,emoji).",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GUM_INPUT_CURSOR_MODE",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "input/options.go:16"
+      ],
+      "default_in": "input/options.go:16",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Option of gum input: cursor mode.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GUM_INPUT_SHOW_HELP",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "input/options.go:21"
+      ],
+      "default_in": "input/options.go:21",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Option of gum input: show help keybinds.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GUM_INPUT_HEADER",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "input/options.go:22"
+      ],
+      "default_in": "input/options.go:22",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Option of gum input: header value.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GUM_INPUT_TIMEOUT",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "input/options.go:24"
+      ],
+      "default_in": "input/options.go:24",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Option of gum input: timeout until input aborts.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GUM_INPUT_STRIP_ANSI",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "input/options.go:25"
+      ],
+      "default_in": "input/options.go:25",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Option of gum input: strip ANSI sequences when reading from STDIN.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GUM_INPUT_PADDING",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "input/options.go:26"
+      ],
+      "default_in": "main.go:67",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Option of gum input: padding.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GUM_LOG_LEVEL",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "log/options.go:19"
+      ],
+      "default_in": "log/options.go:19",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Option of gum log: minimal level to show.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GUM_PAGER_TIMEOUT",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "pager/options.go:19"
+      ],
+      "default_in": "pager/options.go:19",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Option of gum pager: timeout until command exits.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GUM_SPIN_SHOW_OUTPUT",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "spin/options.go:13"
+      ],
+      "default_in": "spin/options.go:13",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Option of gum spin: show or pipe output of command during execution (shows both STDOUT and STDERR).",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GUM_SPIN_SHOW_ERROR",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "spin/options.go:14"
+      ],
+      "default_in": "spin/options.go:14",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Option of gum spin: show output of command only if the command fails.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GUM_SPIN_SHOW_STDOUT",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "spin/options.go:15"
+      ],
+      "default_in": "spin/options.go:15",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Option of gum spin: show STDOUT output.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GUM_SPIN_SHOW_STDERR",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "spin/options.go:16"
+      ],
+      "default_in": "spin/options.go:16",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Option of gum spin: show STDERR output.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GUM_SPIN_SPINNER",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "spin/options.go:17"
+      ],
+      "default_in": "spin/options.go:17",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Option of gum spin: spinner type.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GUM_SPIN_TITLE",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "spin/options.go:19"
+      ],
+      "default_in": "spin/options.go:19",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Option of gum spin: text to display to user while spinning.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GUM_SPIN_ALIGN",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "spin/options.go:21"
+      ],
+      "default_in": "spin/options.go:21",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Option of gum spin: alignment of spinner with regard to the title.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GUM_SPIN_TIMEOUT",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "spin/options.go:22"
+      ],
+      "default_in": "spin/options.go:22",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Option of gum spin: timeout until spin command aborts.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GUM_SPIN_PADDING",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "spin/options.go:23"
+      ],
+      "default_in": "main.go:67",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Option of gum spin: padding.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GUM_TABLE_SHOW_HELP",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "table/options.go:18"
+      ],
+      "default_in": "table/options.go:18",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Option of gum table: show help keybinds.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GUM_TABLE_HIDE_COUNT",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "table/options.go:19"
+      ],
+      "default_in": "table/options.go:19",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Option of gum table: hide item count on help keybinds.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GUM_TABLE_LAZY_QUOTES",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "table/options.go:20"
+      ],
+      "default_in": "table/options.go:20",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Option of gum table: if LazyQuotes is true, a quote may appear in an unquoted field and a non-doubled quote may appear in a quoted field.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GUM_TABLE_FIELDS_PER_RECORD",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "table/options.go:21"
+      ],
+      "default_in": "table/options.go:21",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Option of gum table: sets the number of expected fields per record.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GUM_TABLE_TIMEOUT",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "table/options.go:28"
+      ],
+      "default_in": "table/options.go:28",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Option of gum table: time after which the prompt ends with no result and exit code 124. Its help text says that a value is returned.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GUM_TABLE_PADDING",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "table/options.go:29"
+      ],
+      "default_in": "main.go:67",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Option of gum table: padding.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GUM_WRITE_WIDTH",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "write/options.go:11"
+      ],
+      "default_in": "write/options.go:11",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Option of gum write: text area width (0 for terminal width).",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GUM_WRITE_HEIGHT",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "write/options.go:12"
+      ],
+      "default_in": "write/options.go:12",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Option of gum write: text area height.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GUM_WRITE_HEADER",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "write/options.go:13"
+      ],
+      "default_in": "write/options.go:13",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Option of gum write: header value.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GUM_WRITE_PLACEHOLDER",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "write/options.go:14"
+      ],
+      "default_in": "write/options.go:14",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Option of gum write: placeholder value.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GUM_WRITE_PROMPT",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "write/options.go:15"
+      ],
+      "default_in": "write/options.go:15",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Option of gum write: prompt to display.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GUM_WRITE_SHOW_CURSOR_LINE",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "write/options.go:16"
+      ],
+      "default_in": "write/options.go:16",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Option of gum write: show cursor line.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GUM_WRITE_SHOW_LINE_NUMBERS",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "write/options.go:17"
+      ],
+      "default_in": "write/options.go:17",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Option of gum write: show line numbers.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GUM_WRITE_VALUE",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "write/options.go:18"
+      ],
+      "default_in": "write/options.go:18",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Option of gum write: initial value (can be passed via stdin).",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GUM_WRITE_SHOW_HELP",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "write/options.go:21"
+      ],
+      "default_in": "write/options.go:21",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Option of gum write: show help key binds.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GUM_WRITE_CURSOR_MODE",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "write/options.go:22"
+      ],
+      "default_in": "write/options.go:22",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Option of gum write: cursor mode.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GUM_WRITE_TIMEOUT",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "write/options.go:23"
+      ],
+      "default_in": "write/options.go:23",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Option of gum write: time after which the prompt ends with no result and exit code 124. Its help text says that a value is returned.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GUM_WRITE_STRIP_ANSI",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "write/options.go:24"
+      ],
+      "default_in": "write/options.go:24",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Option of gum write: strip ANSI sequences when reading from STDIN.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GUM_WRITE_PADDING",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "write/options.go:35"
+      ],
+      "default_in": "main.go:67",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Option of gum write: padding.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GUM_STYLE_STRIP_ANSI",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "style/options.go:7"
+      ],
+      "default_in": "style/options.go:7",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Option of gum style: strip ANSI sequences when reading from STDIN.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "FOREGROUND",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "style/options.go:49"
+      ],
+      "default_in": "main.go:65",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Style option of gum style: foreground color. The name has no prefix for this command.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "BACKGROUND",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "style/options.go:50"
+      ],
+      "default_in": "main.go:64",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Style option of gum style: background color. The name has no prefix for this command.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "BORDER",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "style/options.go:53"
+      ],
+      "default_in": "main.go:61",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Style option of gum style: border style. The name has no prefix for this command.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "BORDER_BACKGROUND",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "style/options.go:54"
+      ],
+      "default_in": "main.go:63",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Style option of gum style: border background color. The name has no prefix for this command.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "BORDER_FOREGROUND",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "style/options.go:55"
+      ],
+      "default_in": "main.go:62",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Style option of gum style: border foreground color. The name has no prefix for this command.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "ALIGN",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "style/options.go:58"
+      ],
+      "default_in": "main.go:60",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Style option of gum style: text alignment. The name has no prefix for this command.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "HEIGHT",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "style/options.go:59"
+      ],
+      "default_in": "main.go:58",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Style option of gum style: text height. The name has no prefix for this command.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "WIDTH",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "style/options.go:60"
+      ],
+      "default_in": "main.go:59",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Style option of gum style: text width. The name has no prefix for this command.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "MARGIN",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "style/options.go:61"
+      ],
+      "default_in": "main.go:66",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Style option of gum style: text margin. The name has no prefix for this command.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "PADDING",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "style/options.go:62"
+      ],
+      "default_in": "main.go:67",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Style option of gum style: text padding. The name has no prefix for this command.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "BOLD",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "style/options.go:65"
+      ],
+      "default_in": "main.go:69",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Style option of gum style: bold text. The name has no prefix for this command.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "FAINT",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "style/options.go:66"
+      ],
+      "default_in": "main.go:70",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Style option of gum style: faint text. The name has no prefix for this command.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "ITALIC",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "style/options.go:67"
+      ],
+      "default_in": "main.go:71",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Style option of gum style: italicize text. The name has no prefix for this command.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "STRIKETHROUGH",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "style/options.go:68"
+      ],
+      "default_in": "main.go:72",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Style option of gum style: strikethrough text. The name has no prefix for this command.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "UNDERLINE",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "style/options.go:69"
+      ],
+      "default_in": "main.go:68",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Style option of gum style: underline text. The name has no prefix for this command.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "GUM_INPUT_CURSOR_FOREGROUND",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "input/options.go:15",
+        "style/options.go:19"
+      ],
+      "default_in": "input/options.go:15",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Colour of the cursor of gum input. The prefix and the FOREGROUND style variable make the name.",
+      "used_for": [
+        "starts"
+      ],
+      "set_in": [
+        {
+          "where": "docs",
+          "how": "literal",
+          "at": "README.md:181"
+        }
+      ]
+    },
+    {
+      "name": "GUM_INPUT_PROMPT_FOREGROUND",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "input/options.go:13",
+        "style/options.go:19"
+      ],
+      "default_in": "main.go:65",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Colour of the prompt of gum input. The prefix and the FOREGROUND style variable make the name.",
+      "used_for": [
+        "starts"
+      ],
+      "set_in": [
+        {
+          "where": "docs",
+          "how": "literal",
+          "at": "README.md:182"
+        }
+      ]
+    },
+    {
+      "name": "NO_COLOR",
+      "secret": false,
+      "required": false,
+      "read_in": "internal/tty/tty.go:14",
+      "default_in": null,
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Turns the colours of the output off. The colorprofile library reads it from the environment that gum passes.",
+      "used_for": [
+        "starts"
+      ],
+      "documented_in": "internal/tty/tty.go:18"
+    },
+    {
+      "name": "CLICOLOR",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/tty/tty.go:14",
+        "internal/tty/tty.go:18"
+      ],
+      "default_in": null,
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Allows or refuses colours on a terminal. The colorprofile library reads it from the environment that gum passes.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "CLICOLOR_FORCE",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/tty/tty.go:14",
+        "internal/tty/tty.go:18"
+      ],
+      "default_in": null,
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Keeps the colours when stdout is not a terminal. The colorprofile library reads it from the environment that gum passes.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "BASH_COMP_DEBUG_FILE",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "completion/bash.go:101"
+      ],
+      "default_in": null,
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "File where the generated bash completion script appends its debug lines.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "EDITOR",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "README.md:270",
+        "README.md:411",
+        "examples/diyfetch:35"
+      ],
+      "default_in": "examples/diyfetch:35",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Editor that the documented one-liners open and that the diyfetch example prints. Ctrl+E in gum write also opens an editor, chosen by a library outside the checkout.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "SHELL",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "examples/diyfetch:34"
+      ],
+      "default_in": null,
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Shell name that the diyfetch example prints.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "USER",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "examples/diyfetch:29"
+      ],
+      "default_in": null,
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "User name that the diyfetch example prints.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "PROMPT_HEIGHT",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "examples/diyfetch:68"
+      ],
+      "default_in": "examples/diyfetch:68",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Lines of the shell prompt that the diyfetch example keeps free.",
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "PERSONAL_ACCESS_TOKEN",
+      "secret": true,
+      "required": false,
+      "read_in": [
+        ".github/workflows/build.yml:13",
+        ".github/workflows/goreleaser.yml:20",
+        ".github/workflows/dependabot-sync.yml:17"
+      ],
+      "default_in": null,
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "GitHub token handed to the shared build, release and Dependabot sync workflows. The step that reads it is in charmbracelet/meta.",
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/build.yml:13"
+        },
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/goreleaser.yml:20"
+        },
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/dependabot-sync.yml:17"
+        }
+      ]
+    },
+    {
+      "name": "DOCKERHUB_USERNAME",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/goreleaser.yml:18",
+        ".github/workflows/nightly.yml:12"
+      ],
+      "default_in": null,
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Docker Hub account of the published images. The step that reads it is in charmbracelet/meta.",
+      "used_for": [
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/goreleaser.yml:18"
+        },
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/nightly.yml:12"
+        }
+      ]
+    },
+    {
+      "name": "DOCKERHUB_TOKEN",
+      "secret": true,
+      "required": false,
+      "read_in": [
+        ".github/workflows/goreleaser.yml:19",
+        ".github/workflows/nightly.yml:13"
+      ],
+      "default_in": null,
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Docker Hub credential of the published images. The step that reads it is in charmbracelet/meta.",
+      "used_for": [
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/goreleaser.yml:19"
+        },
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/nightly.yml:13"
+        }
+      ]
+    },
+    {
+      "name": "GORELEASER_KEY",
+      "secret": true,
+      "required": false,
+      "read_in": [
+        ".github/workflows/goreleaser.yml:21",
+        ".github/workflows/nightly.yml:14"
+      ],
+      "default_in": null,
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Licence key of GoReleaser Pro, whose settings schema .goreleaser.yml uses. The step that reads it is in charmbracelet/meta.",
+      "used_for": [
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/goreleaser.yml:21"
+        },
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/nightly.yml:14"
+        }
+      ]
+    },
+    {
+      "name": "FURY_TOKEN",
+      "secret": true,
+      "required": false,
+      "read_in": [
+        ".github/workflows/goreleaser.yml:22"
+      ],
+      "default_in": null,
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Gemfury credential for the Linux packages. The step that reads it is in charmbracelet/meta.",
+      "used_for": [
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/goreleaser.yml:22"
+        }
+      ]
+    },
+    {
+      "name": "NFPM_GPG_KEY",
+      "secret": true,
+      "required": false,
+      "read_in": [
+        ".github/workflows/goreleaser.yml:23"
+      ],
+      "default_in": null,
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "GPG key that signs the Linux packages. The step that reads it is in charmbracelet/meta.",
+      "used_for": [
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/goreleaser.yml:23"
+        }
+      ]
+    },
+    {
+      "name": "NFPM_PASSPHRASE",
+      "secret": true,
+      "required": false,
+      "read_in": [
+        ".github/workflows/goreleaser.yml:24"
+      ],
+      "default_in": null,
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Passphrase of the GPG key of the Linux packages. The step that reads it is in charmbracelet/meta.",
+      "used_for": [
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/goreleaser.yml:24"
+        }
+      ]
+    },
+    {
+      "name": "MACOS_SIGN_P12",
+      "secret": true,
+      "required": false,
+      "read_in": [
+        ".github/workflows/goreleaser.yml:25",
+        ".github/workflows/nightly.yml:15"
+      ],
+      "default_in": null,
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Certificate that signs the macOS binaries. The step that reads it is in charmbracelet/meta.",
+      "used_for": [
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/goreleaser.yml:25"
+        },
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/nightly.yml:15"
+        }
+      ]
+    },
+    {
+      "name": "MACOS_SIGN_PASSWORD",
+      "secret": true,
+      "required": false,
+      "read_in": [
+        ".github/workflows/goreleaser.yml:26",
+        ".github/workflows/nightly.yml:16"
+      ],
+      "default_in": null,
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Password of the macOS signing certificate. The step that reads it is in charmbracelet/meta.",
+      "used_for": [
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/goreleaser.yml:26"
+        },
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/nightly.yml:16"
+        }
+      ]
+    },
+    {
+      "name": "MACOS_NOTARY_ISSUER_ID",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/goreleaser.yml:27",
+        ".github/workflows/nightly.yml:17"
+      ],
+      "default_in": null,
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Issuer of the App Store Connect key used for the notarization. The step that reads it is in charmbracelet/meta.",
+      "used_for": [
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/goreleaser.yml:27"
+        },
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/nightly.yml:17"
+        }
+      ]
+    },
+    {
+      "name": "MACOS_NOTARY_KEY_ID",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/goreleaser.yml:28",
+        ".github/workflows/nightly.yml:18"
+      ],
+      "default_in": null,
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Identifier of the App Store Connect key used for the notarization. The step that reads it is in charmbracelet/meta.",
+      "used_for": [
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/goreleaser.yml:28"
+        },
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/nightly.yml:18"
+        }
+      ]
+    },
+    {
+      "name": "MACOS_NOTARY_KEY",
+      "secret": true,
+      "required": false,
+      "read_in": [
+        ".github/workflows/goreleaser.yml:29",
+        ".github/workflows/nightly.yml:19"
+      ],
+      "default_in": null,
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Private App Store Connect key used for the notarization. The step that reads it is in charmbracelet/meta.",
+      "used_for": [
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/goreleaser.yml:29"
+        },
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/nightly.yml:19"
+        }
+      ]
     }
   ],
   "logins": [],
@@ -217,20 +4017,50 @@
     {
       "class": "outside_repository",
       "unit": "charm.land/gum/v2",
-      "what": "CI delegates build and release commands.",
-      "why": "The pinned workflow references charmbracelet/meta rather than declaring the shared build script locally."
+      "what": "The commands that CI runs to build, lint and release are not in the checkout.",
+      "why": "The six workflows call reusable workflows of charmbracelet/meta at main, and .goreleaser.yml:9 includes goreleaser-full.yaml from there. The entries of the jobs carry the launcher in place of a command. Which of the credentials are mandatory is not visible for the same reason."
     },
     {
       "class": "no_debug",
       "unit": "charm.land/gum/v2",
-      "what": "No debugger workflow is declared.",
-      "why": "The Go module exposes an ordinary main package."
+      "what": "No debug session is declared.",
+      "why": "The tracked files were searched for .vscode, .idea, .run, dlv, delve, pprof and debug flags. The only hits are the use of runtime/debug for the version (main.go:34) and the debug lines of the generated completion script (completion/bash.go:101)."
     },
     {
       "class": "no_login",
       "unit": "charm.land/gum/v2",
-      "what": "No application login.",
-      "why": "Subcommands prompt for caller data locally in a shell."
+      "what": "No login.",
+      "why": "gum opens no connection and keeps no account. gum input --password only hides the typed characters (input/command.go:45-48)."
+    },
+    {
+      "class": "no_ui_tests",
+      "unit": "charm.land/gum/v2",
+      "what": "No automated test drives a prompt.",
+      "why": "filter/filter_test.go is the only test file and covers two text functions. examples/test.sh opens the prompts for a person and asserts nothing."
+    },
+    {
+      "class": "other_kind",
+      "unit": "charm.land/gum/v2",
+      "what": "The ten VHS tapes of examples/, for example examples/choose.tape:1.",
+      "why": "They are the scripts of the demo GIF files, and the repository writes no command that records them."
+    },
+    {
+      "class": "not_established",
+      "unit": "charm.land/gum/v2",
+      "what": "The 825 style variables made of a prefix and a style name are not listed one by one, except the two that README.md sets.",
+      "why": "55 envprefix tags in the options.go files, such as GUM_CHOOSE_CURSOR_ (choose/options.go:32), each combine with the 15 variables of style/options.go:19-39. An example is GUM_CHOOSE_CURSOR_FOREGROUND."
+    },
+    {
+      "unit": "charm.land/gum/v2",
+      "class": "not_established",
+      "what": "The usage examples of the documentation are represented by one entry for each command, not listed one by one.",
+      "why": "48 lines in the code blocks of README.md call a command of gum and 13 of them have an entry. The other 35, with the 7 of format/README.md, change the flags of the same commands or join them with git, gh, tmux, brew and skate (README.md:404-460)."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "charm.land/gum/v2",
+      "what": "Variables that only the libraries read have no entry.",
+      "why": "The checkout calls glamour.WithEnvironmentConfig (format/formats.go:15), colorprofile with the whole environment (internal/tty/tty.go:14) and the editor package (write/write.go:194) without naming their variables. Only NO_COLOR, CLICOLOR and CLICOLOR_FORCE are named, in a comment (internal/tty/tty.go:18)."
     }
   ]
 }

@@ -3,7 +3,7 @@
  "root": "kotlinconf-146e891c",
  "scope": "sistema",
  "commit": "146e891c150cd1062c6f6c78847ea0aa17fb379d",
- "made": "2026-11-29",
+ "made": "2026-12-23",
  "nodes": [
   {
    "name": "KotlinConf",
@@ -4174,6 +4174,130 @@
      "kind": "trasferisce",
      "cite": "backend/build.gradle.kts:91",
      "has": "configuration = \"adminDistribution\""
+    }
+   ]
+  },
+  {
+   "name": "Connect the server database and run migrations",
+   "area": "esercizio",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Backend",
+    "Database",
+    "Postgres",
+    "H2 database file",
+    "Heroku"
+   ],
+   "arrows": [
+    {
+     "from": "Backend",
+     "to": "Database",
+     "data": "initialize the database through the configured pool",
+     "kind": "chiama",
+     "cite": "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/repositories/KotlinConfRepository.kt:57",
+     "has": "Database.connect(connectionPool)"
+    },
+    {
+     "from": "Database",
+     "to": "Postgres",
+     "data": "select the PostgreSQL URL when the configured host is nonblank",
+     "kind": "usa",
+     "cite": "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/repositories/KotlinConfRepository.kt:43",
+     "has": "jdbc:postgresql:"
+    },
+    {
+     "from": "Database",
+     "to": "H2 database file",
+     "data": "otherwise select the file-backed H2 fallback",
+     "kind": "usa",
+     "cite": "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/repositories/KotlinConfRepository.kt:50",
+     "has": "jdbc:h2:file:"
+    },
+    {
+     "from": "Database",
+     "to": "Database",
+     "data": "initialize the JDBC connection pool",
+     "kind": "trasforma",
+     "cite": "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/repositories/KotlinConfRepository.kt:56",
+     "has": "HikariDataSource(hikariConfig)"
+    },
+    {
+     "from": "Database",
+     "to": "Database",
+     "data": "run migrations after connecting",
+     "kind": "trasforma",
+     "cite": "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/repositories/KotlinConfRepository.kt:60",
+     "has": "MigrationRunner.migrate()"
+    },
+    {
+     "from": "Heroku",
+     "to": "Backend",
+     "kind": "attiva",
+     "data": "Run the declared backend JAR on the assigned PORT when deployed using this Procfile.",
+     "cite": "Procfile:1",
+     "has": "java -jar backend/build/libs/backend.jar"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Backend",
+     "kind": "avvio di un processo",
+     "what": "Backend initialization"
+    },
+    {
+     "node": "Heroku",
+     "kind": "avvio di un processo",
+     "what": "When using the Heroku deployment descriptor, start the web process."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Database",
+     "what": "A connection pool is selected and database migrations are invoked."
+    }
+   ]
+  },
+  {
+   "name": "Open the conference app in a desktop window",
+   "area": "esercizio",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Computer",
+    "Desktop app"
+   ],
+   "entries": [
+    {
+     "node": "Computer",
+     "kind": "avvio di un processo",
+     "what": "Launch the desktop application."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Desktop app",
+     "what": "Display the conference UI inside the Compose window."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Computer",
+     "to": "Desktop app",
+     "kind": "attiva",
+     "data": "Open the desktop window.",
+     "cite": "app/desktopApp/src/main/kotlin/org/jetbrains/kotlinconf/main.kt:35",
+     "has": "Window("
+    },
+    {
+     "from": "Desktop app",
+     "to": "Desktop app",
+     "kind": "trasforma",
+     "data": "Render the common application with its dependency graph.",
+     "cite": "app/desktopApp/src/main/kotlin/org/jetbrains/kotlinconf/main.kt:41",
+     "has": "App(graph)"
     }
    ]
   }

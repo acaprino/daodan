@@ -209,8 +209,10 @@ def test_unresolved_gitlab_runner_syntax_and_multiline_actions_expressions_stay_
     variables, computed, _ = renovate._variables({"A": "${VALUE:-fallback}", "B": "$1", "C": "$$price"}, {})
     assert variables == {"A": "${VALUE:-fallback}", "B": "$1", "C": "$price"}
     assert computed == ["A", "B"]
-    step = renovate._step_fact("ci", {"run": "echo ${{\n secrets.KEY\n }}"}, ".", {}, None)
+    step = renovate._step_fact("ci", {"daodanUbuntu": True, "run": "echo ${{\n secrets.KEY\n }}"}, ".", {}, None)
     assert "CI expression" in step["cause"] and "KEY" not in step["cause"] and "run" not in step
+    missing = renovate._step_fact("ci", {"run": "echo missing"}, ".", {}, None)
+    assert missing["cause"] == renovate.UNRESOLVED and "run" not in missing
 
 
 def test_a_malformed_service_registry_is_a_gap():
@@ -319,7 +321,7 @@ def test_on_modal_renovate_s_yaml_library_with_the_reader_s_visitor_marks_each_g
     assert run.returncode == 0 and stdout.splitlines()[0] == renovate.GITLAB, stderr
     doc = json.loads(stdout.splitlines()[1])
     assert doc["test"] == {"services": mark(".setup", "services"), "script": [mark(".setup", "script"), "npm test"]}
-    found, gaps = renovate._gitlab(renovate.GITLAB, renovate._referenced(doc))
+    found, gaps = renovate._gitlab(renovate.GITLAB, renovate._referenced(doc, doc))
     assert [service["image"] for service in found] == ["postgres:16"]
 
 
@@ -426,14 +428,17 @@ def test_a_step_that_starts_docker_compose_is_a_fact_with_where_it_runs_and_its_
         "env": {"TOKEN": "${{ secrets.T }}"}, "steps": [
             {"run": "docker compose -f stack.yml up -d api", "env": {"TAG": 1}},
             {"run": 'docker compose -f "$STACK" up -d', "working-directory": "."}]}}}
-    out = read_services(tmp_path, f".github/workflows/test-backend.yml\n{json.dumps(BACKEND)}\n"
-                                  f".github/workflows/e2e.yml\n{json.dumps(other)}\n")
+    out = read_services(tmp_path, f".github/workflows/test-backend.yml\n{json.dumps(ubuntu_fixture(BACKEND))}\n"
+                                  f".github/workflows/e2e.yml\n{json.dumps(ubuntu_fixture(other))}\n")
     assert out["facts"]["compose"] == [UP, {
         "declared_in": ".github/workflows/e2e.yml#jobs.e2e.steps.0", "cwd": "deploy",
         "argv": ["docker", "compose", "-f", "stack.yml", "up", "-d", "api"], "env": {"MODE": "ci", "TAG": "1"},
         "job_env": {"MODE": "ci", "TOKEN": "${{ secrets.T }}"}}]
-    [gap] = out["gaps"]
+    [gap] = [row for row in out["gaps"] if row["kind"] == "compose_not_read"]
     assert (gap["kind"], gap["path"]) == ("compose_not_read", ".github/workflows/e2e.yml#jobs.e2e.steps.1")
+    [computed] = [row for row in out["gaps"] if row is not gap]
+    assert (computed["kind"], computed["path"]) == (
+        "model_partial", ".github/workflows/test-backend.yml#jobs.test-backend.steps.6")
     assert 'docker compose -f "$STACK" up -d' in gap["detail"]
     with context_of(tmp_path / "b", {"package.json": "{}\n", ".github/workflows/t.yml": "run: docker compose up\n"}) \
             as context:
@@ -632,6 +637,14 @@ FASTAPI_SCRIPTS = {  # fastapi/full-stack-fastapi-template's, at the commit of B
                                'tests/\ncoverage report\ncoverage html --title "${@-coverage}"\n'}
 
 
+def ubuntu_fixture(doc):
+    """Supply the Actions verdicts assumed by these Ubuntu fixtures. Conditional steps remain unresolved."""
+    jobs = {key: {**job, "daodanUbuntu": True, "steps": [
+        {**step, "daodanUbuntu": None if "if" in step else True} for step in job["steps"]]}
+        for key, job in doc["jobs"].items()}
+    return {**doc, "jobs": jobs}
+
+
 def read_steps(tmp_path, files: dict, tests: list[dict], workflows: dict) -> dict:
     """What the workflow reader states of `workflows` (`{path: document}`, as Renovate's YAML library prints them)
     for a project of `files` whose `tests` entries the readers before it state."""
@@ -639,7 +652,8 @@ def read_steps(tmp_path, files: dict, tests: list[dict], workflows: dict) -> dic
         context.stated = {"tests": tests}
         commands = renovate.commands(context)
         report = {"repositories": {"local": {"packageFiles": {}}}}
-        printed = "".join(f"{path}\n{json.dumps(doc)}\n" for path, doc in workflows.items())
+        printed = "".join(f"{path}\n{json.dumps(ubuntu_fixture(doc) if 'jobs' in doc else doc)}\n"
+                          for path, doc in workflows.items())
         return renovate.read(context, commands, [{"returncode": 0, "stdout": json.dumps(report), "stderr": ""},
                                                  {"returncode": 0, "stdout": printed, "stderr": ""}])
 
@@ -657,8 +671,14 @@ def test_the_steps_a_job_runs_before_its_tests_are_facts_with_where_and_how_gith
              {"root": ".", "runner": "jest", "declared_in": "package.json#scripts.frontend:test"},
              {"root": "backend", "runner": "pytest", "declared_in": "backend/pyproject.toml"}]
     files = {"package.json": json.dumps({"scripts": TUDUDI_SCRIPTS}), **FASTAPI_SCRIPTS}
-    out = read_steps(tmp_path, files, tests, {".github/workflows/ci.yml": CI,
-                                              ".github/workflows/test-backend.yml": BACKEND})
+    # The real workflow appends a computed argument. It cannot authorize the script until resolved.
+    path = ".github/workflows/test-backend.yml"
+    original = read_steps(tmp_path / "computed", files, tests, {path: BACKEND})
+    assert not any(step.get("test") for step in original["facts"].get("ci_steps", ()))
+    assert original.get("gaps"), original
+    backend = ubuntu_fixture(BACKEND)
+    backend["jobs"]["test-backend"]["steps"][6]["run"] = 'uv run bash scripts/tests-start.sh "Coverage for abc"'
+    out = read_steps(tmp_path / "resolved", files, tests, {".github/workflows/ci.yml": CI, path: backend})
     assert out["facts"]["ci_steps"] == [*TUDUDI_STEPS, {
         "declared_in": ".github/workflows/ci.yml#jobs.test.steps.5", "tests": "package.json#scripts.test",
         "name": "Run backend tests", "test": True, "env": {"DATABASE_URL": DATABASE_URL}}, {
@@ -666,7 +686,7 @@ def test_the_steps_a_job_runs_before_its_tests_are_facts_with_where_and_how_gith
         "name": "Migrate DB", "cwd": "backend", "run": "uv run bash scripts/prestart.sh"}, {
         "declared_in": ".github/workflows/test-backend.yml#jobs.test-backend.steps.6", "tests": "backend/pyproject.toml",
         "name": "Run tests", "test": True, "env": {"FASTAPI_ENV": "development"}}]
-    assert "gaps" not in out
+    assert "gaps" not in out, out.get("gaps")
 
 
 def test_a_step_before_the_tests_that_daodan_does_not_run_is_a_fact_with_its_cause(tmp_path):
@@ -696,7 +716,7 @@ def test_a_step_before_the_tests_that_daodan_does_not_run_is_a_fact_with_its_cau
                                   "SHA": "$GITHUB_SHA"}, "computed": ["SHA"]}  # a value the shell computes
     assert facts["7"] == {"declared_in": path + "7", "tests": "package.json#scripts.test", "name": "Build", "cwd": ".",
                           "run": "npm run build", "env": {"TOKEN": "x", "MODE": "ci"}, "shell": "bash"}
-    for number, said in (("2", "actions/cache@v4"), ("3", "github.event_name == 'push'"),
+    for number, said in (("2", "actions/cache@v4"), ("3", renovate.UNRESOLVED),
                          ("4", "CI expression"), ("5", "pwsh"), ("6", "docker compose exec")):
         assert said in facts[number]["cause"] and "run" not in facts[number], (number, facts[number])
     assert facts["3"]["name"] == "Seed"
@@ -1283,17 +1303,13 @@ def test_an_example_env_file_is_public_by_its_name_and_only_the_true_files_value
 
 def test_every_environment_file_is_one_name_rule_for_the_host_the_copy_and_the_container_s_shell(tmp_path):
     """`secrets.ENV_PATTERNS` is the one rule: the copy names a tracked `service.env` among the files whose values
-    are read in the container alone, and the matching shell expression finds it too."""
-    import subprocess
+    are read in the container alone."""
     assert secrets.ENV_PATTERNS == (".env", ".env.*", ".env-*", ".env_*", ".flaskenv", ".flaskenv.*", "*.env")
     write_files = {"service.env": "KEY=one\n", ".env.docker": "A=b\n", ".env-prod": "P=q\n",
                    ".flaskenv": "F=g\n", "app/.env": "C=d\n", "env.txt": "E=f\n"}
-    for rel, text in write_files.items():
-        (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
-        (tmp_path / rel).write_text(text, encoding="utf-8")
-    found = subprocess.run(["sh", "-c", secrets.find_env_shell(".")], cwd=tmp_path, capture_output=True, text=True,
-                           check=True).stdout.split()
-    assert sorted(found) == ["./.env-prod", "./.env.docker", "./.flaskenv", "./app/.env", "./service.env"]
+    assert [rel for rel, _ in secrets.filter_env_paths(write_files)] == [
+        ".env-prod", ".env.docker", ".flaskenv", "app/.env", "service.env"
+    ]
     assert container.RESOLVE.count(repr(list(secrets.ENV_PATTERNS)).replace("'", '"')) == 1
 
 
@@ -1310,6 +1326,92 @@ def test_private_output_masks_even_short_embedded_numeric_and_boolean_values():
         "[.env:DB] not[.env:FIRST_SUPERUSER_PASSWORD,.env:SECRET_KEY] -DVERSION=[.env:VERSION]x [.env:DB]lication "
         "/[.env:DB]/")
     assert container.masker({".env": {"EMPTY": ""}}) is None
+
+
+def test_a_masker_takes_the_longest_of_its_values_at_each_place():
+    import itertools
+    import re
+    words = ["".join(word) for size in (1, 2, 4) for word in itertools.product("a.[", repeat=size)][::3] + ["a" * n for n in range(50, 120)]
+    text = "".join(itertools.chain(*itertools.product("a.[c", repeat=5))) + "c".join("a" * n for n in range(45, 125))
+    plain = re.compile("|".join(map(re.escape, sorted(words, key=len, reverse=True))))
+    labels = {word: str(number) for number, word in enumerate(words)}
+    assert container.masker({"x": {name: word for word, name in labels.items()}})(text) == plain.sub(
+        lambda match: f"[x:{labels[match.group()]}]", text)
+
+
+@pytest.mark.parametrize("path, content, hidden", [
+    ("/run/secrets/db", "correct.horse\n", True), ("/etc/password", "correct.horse\n", True), ("/etc/motd", "correct.horse\n", False),
+    ("/etc/app.yaml", "region: x\ndb.password: 'correct.horse'\n", True), ("/etc/app.yaml", "name: correct.horse\n", False),
+    ("/etc/app.yaml", "url: postgres://shop:correct.horse@db/shop\n", True)])
+def test_a_config_file_hides_its_credentials_alone_and_a_secret_everything(path, content, hidden):
+    config = [path] if path.startswith("/etc") else ()
+    hide = container.masker({"file": container.file_pieces({path: content.encode()}, config)}) or str
+    assert ("correct.horse" not in hide(content)) is hidden
+
+
+@pytest.mark.parametrize("config", [True, False])
+@pytest.mark.parametrize("content", [
+    "redis: localhost:6379,password=long-word", "password: long-word # the shop",
+    '{"password": "long-word"}', '{"db": {"user": "shop", "password": "long-word"}, "port": 1}',
+    "db=Server=db;Password=long-word;Port=1", "- https://shop:long-word@pay.example.com/a"])
+def test_a_password_is_hidden_wherever_its_file_writes_it(content, config):
+    hide = container.masker({"file": container.file_pieces({"/etc/app": content.encode()}, ["/etc/app"] * config)})
+    assert "long-word" not in hide("Connecting to localhost:6379,password=long-word") + hide("refused 'long-word'")
+
+
+def test_a_password_that_begins_as_the_container_s_own_address_is_hidden():
+    assert "localhost:long-word" in container.file_pieces({"/etc/app": b"password=localhost:long-word"}, ["/etc/app"]).values()
+
+
+def test_each_secret_of_a_config_file_is_hidden(monkeypatch):
+    from daodan.core import secret_mask
+    monkeypatch.setattr(secret_mask, "masked", lambda text, path, secrets: secrets.update(text.split()))
+    pieces = container.file_pieces({"/etc/app": b"first-word second-word"}, ["/etc/app"])
+    assert set(pieces.values()) >= {"first-word", "second-word"}
+
+
+def test_a_secret_the_engine_knows_is_hidden_in_a_config_file(secretlint_token):
+    pieces = container.file_pieces({"/etc/app.txt": f"we use {secretlint_token} here\n".encode()}, ["/etc/app.txt"])
+    assert secretlint_token not in container.masker({"file": pieces})(f"said {secretlint_token}")
+
+
+def test_an_address_with_a_mask_in_it_is_still_read():
+    from daodan.core import observed_entries
+    masked = "http://localhost:8080[file:/etc/app.conf:1:value]/cart"
+    assert observed_entries._path(masked) == observed_entries._asked(masked) == masked
+
+
+@pytest.mark.parametrize("line, config", [
+    ("host: localhost", False), ("url: http://localhost:8080", False), ("context-path=/Shop/cart", True), ("host: localhost", True)])
+def test_a_page_keeps_its_address_when_a_supplied_file_names_it(tmp_path, line, config):
+    from daodan.core import observed_entries
+    page = "http://localhost:8080/Shop/cart"
+    (tmp_path / "explore-0.json").write_text(json.dumps({"pages": [{"url": page}], "note": "key-of-the-shop"}))
+    values = {"file": container.file_pieces({"/etc/app.conf": f"{line}\nkey=key-of-the-shop\n".encode()}, ["/etc/app.conf"] * config)}
+    container.scrubbed([str(tmp_path / "explore-0.json")], container.masker(values), values, tmp_path)
+    assert json.loads((tmp_path / "explore-0.json").read_text()) == {"pages": [{"url": page}], "note": "[file:/etc/app.conf:2:value]"}
+    assert observed_entries._path(page) == "/Shop/cart"
+
+
+def test_a_start_s_own_address_keeps_the_port_its_plan_showed():
+    values = {"ledger/.env": {"PORT": "8080", "APP_URL": "http://localhost:8080", "HOME": "http://localhost:8080/"}}
+    page, port, url = "http://localhost:8080/login", "[ledger/.env:PORT]", "[ledger/.env:APP_URL]"
+    hidden = "[ledger/.env:HOME]login"
+    assert container.masker(values)(page) == hidden
+    hide = container.masker(values, [8080])
+    for own in (page, "at localhost:8080", "https://127.0.0.1:8080/", "http://[::1]:8080/a"):
+        assert hide(own) == own
+    assert hide("PIN 8080, http://0.0.0.0:8080/") == f"PIN {port}, http://0.0.0.0:{port}/"  # any other place
+    assert hide("http://localhost:80801/") == f"{url}1/"
+    assert container.masker(values, [3000])(page) == hidden  # a port no plan showed
+
+
+@pytest.mark.parametrize("secret", ["http://localhost:8080/long-word", "localhost:8080/long-word", "8080/long-word",
+                                    "http://user:long-word@localhost:8080", "/long-word"])
+def test_a_private_value_that_goes_past_a_start_s_own_address_is_hidden(secret):
+    hide = container.masker({".env": {"PORT": "8080", "CALLBACK": secret}}, [8080])
+    text = secret if "user" in secret else "http://localhost:8080/long-word"
+    assert "long-word" not in hide(f"see {text} and more")
 
 
 @pytest.mark.parametrize("encoding", ["utf-16-le", "utf-32"])
@@ -1438,6 +1540,10 @@ def test_a_pre_map_command_never_sees_a_value_and_only_daodan_s_helper_gets_them
 
     with mock.patch.object(container, "run_commands", recorded), \
             mock.patch.object(container_runner, "fetched", lambda url, sha, name: Path("/host") / name):
+        from daodan.core import egress, preparation
+        asked, _ = egress.preflight(str(project.resolve()), preparation.toolchains([], required=["rust"])["hosts"])
+        for request in asked:
+            egress.respond(request["host"], str(project.resolve()), "once")
         for tool in ("daodan-dockerfile", "renovate", "cargo"):
             container_runner.runner(manifest)([{"tool": tool, "argv": [tool], "cwd": ".", "env": {}}])
     assert given == [True, False, False]
@@ -1462,7 +1568,7 @@ def test_on_the_host_the_readers_start_no_program_and_run_nothing_of_the_project
     leave = f'touch "{mark.as_posix()}"'
     files = {"package.json": json.dumps({"scripts": {"pretest": "bash scripts/ci.sh", "test": "jest"}}),
              "scripts/ci.sh": f"#!/bin/sh\n{leave}\ndocker compose up -d db\n", ".github/workflows/ci.yml": WORKFLOW}
-    workflow = {"jobs": {"test": {"steps": [{"run": "bash scripts/ci.sh"}, {"run": "npm test"}]}}}
+    workflow = ubuntu_fixture({"jobs": {"test": {"steps": [{"run": "bash scripts/ci.sh"}, {"run": "npm test"}]}}})
     config = {"services": {"db": {"image": "postgres:16", "healthcheck": {"test": ["CMD-SHELL", leave]},
                                   "command": ["sh", "-c", leave]}}}
     refused = mock.Mock(side_effect=AssertionError("a program started on the host"))
@@ -1492,7 +1598,8 @@ def test_a_command_source_reads_what_the_sources_before_it_state(tmp_path):
                                                        "phase": "execute"}],
                             read=lambda context, commands, results: {"facts": {"compose": [UP]}})
     later = SimpleNamespace(NAME="later", VERSION="1", RANK="model",
-                            commands=lambda context: seen.update(context.stated) or None)
+                            commands=lambda context: seen.update(context.stated) or None,
+                            read=lambda *_: pytest.fail("no command needs a model result"))
     with context_of(tmp_path, {"package.json": "{}\n"}) as context:
         premap.derive(context.manifest, context.store, sources=[first, later],
                       runner=lambda commands: [{"returncode": 0, "stdout": "", "stderr": "", "root": "/work"}])
@@ -1632,6 +1739,11 @@ SERVICES = r'''
 import json as _json, sys as _sys
 from pathlib import Path as _Path
 _state, _args = _Path(_sys.argv[1]), _sys.argv[2:]
+if _args[:1] == ["create"] and "--env-file" in _args:  # logged as the variables it gives, after those of `-e`
+    _at = _args.index("--env-file")
+    assert _args[_at + 1].startswith("/run/daodan-env-")
+    _args[_at:_at + 2] = [_word for _line in _sys.stdin.read().splitlines() for _word in ("-e", _line)]
+    _sys.argv[2:] = _args
 
 
 def _log():
@@ -1813,6 +1925,52 @@ class PodTest(unittest.TestCase):
         assert all(s["outcome"] == "ready" for s in result["services"])
         assert [c[-1] for c in self.created("daodan-svc-")] == [api, web]
 
+    def test_the_end_of_what_a_silent_app_printed_is_kept_and_no_other_s(self):
+        web, api = "daodan-app-000000000001", "daodan-app-000000000002"
+        services = [{"name": name, "local_image": True, "image": image} for name, image in (("web", web), ("api", api))]
+        printed = "\n".join([*(f"line {n}" for n in range(12)), "no credentials for my-own-word", "Worker failed to boot."])
+        (self.state / "logs.json").write_text(json.dumps({web: printed, api: "a visitor sent this"}), encoding="utf-8")
+        result = self.run_operation(services, unanswered=lambda: ["web"], secret_env={"KEY": "my-own-word"})
+        assert list(result["service_logs"]) == ["web"] and result["state"] == "done"
+        tail = result["service_logs"]["web"].split(" | ")
+        assert len(tail) == 8 and tail[-1] == "Worker failed to boot." and "line 5" not in tail
+        assert tail[-2].startswith("no credentials for [") and "my-own-word" not in json.dumps(result)
+        assert "a visitor sent this" not in json.dumps(result)
+        assert "Worker failed" not in (self.out / container.RECORD_NAME).read_text(encoding="utf-8")
+
+    def test_what_an_app_that_did_not_start_named_above_its_last_lines_is_kept_as_names(self):
+        """Node ends a throw with its stack frames: the variable is above the five lines of the cause."""
+        web = "daodan-app-000000000001"
+        frames = [f"    at Module.frame{n} (node:internal/modules/cjs/loader:{n}:1)" for n in range(9)]
+        printed = "\n".join(["Error: SHOP_JWT_SECRET is not set (my-own-word, NODE_ENV)", *frames])
+        (self.state / "logs.json").write_text(json.dumps({web: printed}), encoding="utf-8")
+        (self.state / "states.json").write_text(json.dumps({web: ["exited "]}), encoding="utf-8")
+        result = self.run_operation([{"name": "web", "local_image": True, "image": web}], secret_env={"KEY": "my-own-word"})
+        [row] = result["services"]
+        assert row["outcome"] == "failed" and "SHOP_JWT_SECRET" not in row["cause"]
+        assert row["names"] == ["SHOP_JWT_SECRET", "NODE_ENV"] and "my-own-word" not in json.dumps(result)
+        assert container.names_in(["A_B c_d", "A_B E2_F " + " ".join(f"N_{n}" for n in range(60))])[:2] == ["N_10", "N_11"]
+
+    def test_the_end_of_a_log_is_what_was_printed_last_whichever_stream_it_went_to(self):
+        """The two streams one after the other would end with an old warning, or with the rest of a cut key."""
+        script = ("import sys\nfor n in range(9): print('warning', n, file=sys.stderr, flush=True)\n"
+                  "print('APPLICATION FAILED TO START', flush=True)")
+
+        def run(*args, timeout, **streams):
+            return subprocess.run([sys.executable, "-c", script], capture_output=not streams, timeout=timeout,
+                                  **({"stdout": subprocess.PIPE, **streams} if streams else {}))
+        assert container.log_end(run, "box", 2) == ("warning 8 | APPLICATION FAILED TO START", [])
+        refused = subprocess.CompletedProcess([], 1, b"Error: No such container: box")
+        assert container.log_end(lambda *args, **options: refused, "box", 2) == ("", [])
+        assert container.log_end(mock.Mock(side_effect=subprocess.TimeoutExpired("logs", 60)), "box", 2) == ("", [])
+
+    def test_a_passive_app_is_judged_after_its_visit(self):
+        order = []
+        self.run_operation([{"name": "web", "local_image": True, "image": "daodan-app-000000000001"}],
+                           after_execute=lambda run: order.append("visit") or {},
+                           unanswered=lambda: order.append("asked") or [])
+        assert order == ["visit", "asked"]
+
     def test_failed_build_blocks_dependants_and_preserves_independent_services(self):
         tag = "daodan-app-0123456789ab"
         self.states(tag, "running ")
@@ -1917,12 +2075,13 @@ class PodTest(unittest.TestCase):
         with mock.patch.object(container, "SERVICE_WAIT", 0):
             shutil.rmtree(self.out)
             (self.state / "reach.json").write_text(json.dumps({"5432": [1]}), encoding="utf-8")
+            (self.state / "logs.json").write_text(json.dumps({PINNED: "no space left on device"}), encoding="utf-8")
             for turns in self.state.glob("reach-*"):
                 turns.unlink()
             result = self.run_operation([waiting])
         [service] = result["services"]
         self.assertEqual(service["outcome"], "failed")
-        self.assertIn("its ports 5432 accepted no connection", service["cause"])
+        self.assertIn("its ports 5432 accepted no connection in 0 s: no space left on device", service["cause"])
         shutil.rmtree(self.out)
         (self.state / "calls.jsonl").unlink()
         (self.state / "ports.json").write_text(json.dumps({PINNED: None}), encoding="utf-8")
@@ -2023,8 +2182,15 @@ class PodTest(unittest.TestCase):
              {"declared_in": "ci.yml#jobs.test.steps.6", "cwd": ".", "run": "echo after > after.txt", "shell": "sh"}]
 
     def phases(self) -> list[list[str]]:
-        """The create calls of the preparation and the execution, in order."""
-        return [c for c in self.created("daodan-") if re.fullmatch(r"daodan-[0-9a-f]{12}", c[c.index("--name") + 1])]
+        """The create calls of the preparation and the execution, in order: not the one of the container that never
+        starts, which only writes the resolver's file into its volume (`container.name_resolver`)."""
+        return [c for c in self.created("daodan-") if re.fullmatch(r"daodan-[0-9a-f]{12}", c[c.index("--name") + 1])
+                and not self.writes_the_resolver(c)]
+
+    @staticmethod
+    def writes_the_resolver(created: list[str]) -> bool:
+        return (created[-1] == "true" and created[created.index("--network") + 1] == "none"
+                and any(word.endswith(":/dns") for word in created))
 
     def stepped(self) -> list[dict]:
         lines = (self.out / container.RECORD_NAME).read_text(encoding="utf-8").splitlines()
@@ -2053,7 +2219,12 @@ class PodTest(unittest.TestCase):
         [prepare, execute] = self.phases()
         self.assertEqual(prepare[prepare.index("--network") + 1], f"container:{name}")
         self.assertEqual(execute[execute.index("--network") + 1], f"container:{name}")
-        self.assertIn("HTTPS_PROXY=http://proxy:3128", execute)
+        [names] = [c[-1] for c in calls if c[:2] == ["volume", "create"] and c[-1].startswith("daodan-dns-")]
+        [writer] = [c for c in self.created("daodan-") if self.writes_the_resolver(c)]
+        self.assertIn(f"{names}:/dns", writer)
+        for joined in (prepare, execute):  # the proxy is the pod's resolver, and no tool is told of a proxy
+            self.assertIn(f"type=volume,src={names},dst=/etc/resolv.conf,volume-subpath=resolv.conf,readonly", joined)
+            self.assertFalse([word for word in joined if "_proxy=" in word.lower()])
         self.assertLess(calls.index(["start", service[service.index("--name") + 1]]), calls.index(prepare))
         [proxy] = [c[-1] for c in calls if c[:2] == ["network", "connect"]]
         self.assertLess(calls.index(execute), calls.index(["rm", "-f", proxy]))  # the proxy outlives the tests
@@ -2206,6 +2377,42 @@ class PodTest(unittest.TestCase):
             else:
                 assert "changethis" not in path.read_text() and "MODE=app-only" not in args
         assert "MODE=app-only" not in self.phases()[-1]
+
+    def test_a_supplied_file_reaches_the_app_alone_and_is_masked_in_what_it_prints(self):
+        key = "-----BEGIN KEY-----\nMFkwEwYHKoZIzj0CAQYI\npassphrase: 'correct horse'\n-----END KEY-----\n"
+        project, files = self.dotenv_project(), {"/keys/a/public.pem": key.encode(), "/keys/raw": b"\xff\x00\x01"}
+        with container.beside([{**SPEC, "proxied": True, "name": name} for name in ("app", "sibling")], {}):
+            result = container.run_in_container(
+                project, ["sh", "-c", "echo MFkwEwYHKoZIzj0CAQYI; echo bad correct horse"], image="fake/runtime:1",
+                out_dir=self.out, engine=self.engine, app_service="app", secret_files=files)
+        assert result["state"] == "done", result
+        app, sibling = (self.state / "containers" / args[args.index("--name") + 1] / "fs" for args in self.created("daodan-svc-"))
+        assert (app / "keys/a/public.pem").read_text() == key and (app / "keys/raw").read_bytes() == files["/keys/raw"]
+        assert not (sibling / "keys").exists()
+        assert (self.out / "execute.log").read_text().endswith(
+            "\n[file:/keys/a/public.pem:2]\nbad [file:/keys/a/public.pem:3:value]\n")
+        kept = "\n".join(path.read_text(encoding="utf-8") for path in self.out.rglob("*") if path.is_file())
+        assert "MFkw" not in kept + json.dumps(result) and "correct horse" not in kept
+
+    def test_a_supplied_file_reaches_a_process_after_its_build_and_its_tests(self):
+        seen, original = [], container.phase
+
+        def look(engine, name, **kwargs):
+            copy = kwargs["copy"]  # the project's tar at a path; the supplied files as what opens theirs, at no path
+            with (copy() if callable(copy) else copy.open("rb")) if copy else contextlib.nullcontext() as handle, \
+                    tarfile.open(fileobj=handle) if copy else contextlib.nullcontext([]) as bundle:
+                seen.append((name, [member.name for member in bundle if "public.pem" in member.name]))
+            return original(engine, name, **kwargs)
+
+        options = dict(image="fake/runtime:1", out_dir=self.out, engine=self.engine, secret_files={"/keys/public.pem": b"key"})
+        with mock.patch.object(container, "phase", look):
+            result = container.run_in_container(self.dotenv_project(), ["exit", "0"], prepare=["exit", "0"],
+                                                before_start=["exit", "0"], **options)
+        assert result["state"] == "done", result
+        assert seen[-1] == ("execute", ["keys/public.pem"]) and len(seen) == 3
+        assert not any(found for _, found in seen[:-1])
+        with pytest.raises(ValueError, match="preparation"):
+            container.run_in_container(self.dotenv_project(), ["exit", "0"], **options)
 
     def test_selected_file_is_cleaned_up_even_when_the_execution_is_cancelled(self):
         project = self.dotenv_project()
@@ -3083,7 +3290,7 @@ def test_env_wins_over_wildcard_example_dotenv_and_user_secret_env_is_masked_nev
     assert "tok=[user:USER_TOK]" in log_text
     assert "my-private-token-77" not in log_text
 
-    # Verify `.daodan` holds only the source id ("user") while the secret stays in shared_cache_dir.
+    # Verify `.daodan` holds only the source id ("user") while the secret stays in the vault.
     daodan_path = tmp_path / "proj.daodan"
     project_file.ensure(daodan_path)
     proj_key = str(proj.resolve())
@@ -3094,6 +3301,7 @@ def test_env_wins_over_wildcard_example_dotenv_and_user_secret_env_is_masked_nev
                                     "declared_in": "package.json#scripts.dev", "argv": None,
                                     "env_profile": "ci", "env": {"USER_TOK": "user"}}])
         kept_choice = commands.chosen(proj_key)
+        kept_values = commands.env_values(proj_key)
     assert kept_choice and kept_choice[0]["env"] == {"USER_TOK": "user"}
     assert b"my-private-token-77" not in daodan_path.read_bytes()
-    assert commands.env_values(proj_key)[commands.env_slot_key("starts", ".")] == {"USER_TOK": "my-private-token-77"}
+    assert kept_values[commands.env_slot_key("starts", ".")] == {"USER_TOK": "my-private-token-77"}

@@ -23,7 +23,7 @@ it. The figures are measured again with a full run at `develop`.
 
 | # | Class | Projects | Side | Official source to use |
 | --- | --- | --- | --- | --- |
-| 3 | Hosts refused at port 80: DigiCert and Symantec CRL and OCSP (NuGet signatures), Ubuntu archives in Node runs | 31 | to verify | |
+| 3 | Hosts refused at port 80: DigiCert and Symantec CRL and OCSP (NuGet signatures), Ubuntu archives in Node runs | 31 | accepted security limit (owner decision, 25 Dec 2026) | |
 | 4 | Toolchain: two versions of one tool in one run (Go `1.19.3` against `1.25.0`), an image tag read as a version (`go alpine`) | 9 + 3 | Daodan | `go.mod` (`go`, `toolchain`) as Go reads it; mise. |
 | 5 | A workspace member not installed («no workspace above names this folder») | 8 | Daodan | The workspace's manager (pnpm, yarn, npm). |
 | 6 | Port: an image without `EXPOSE`, a start without a declared port | 15 + 15 | to verify | |
@@ -38,3 +38,33 @@ it. The figures are measured again with a full run at `develop`.
   `--locked`), warnings treated as errors (NuGet `NU1902`), Windows apps on Linux (`NETSDK1100`).
 - Model errors (112 projects): provider timeout (42), connection failed (28), output limit (27). With
   `openrouter-sonnet` they do not appear (runs `48852140626`, `48853784847`).
+
+## Open after later runs
+
+Source: the native run of 100 corpus projects on 24 December 2026 and the `D28.6` candidate run, as the
+[tool playbook](../../docs/reference/tool-playbook.md) recorded them through `601849ce`. The counts are the ones
+written then, not measured again. A class leaves this section in the pull request that corrects it, which writes the
+problem and the rule that holds in the playbook.
+
+| Class | Projects | What settles it | Test to add |
+| --- | --- | --- | --- |
+| Python: an unconstrained default lands on `3.14` or `3.15`, where old pinned C-extension packages (`sqlalchemy==1.4.54`, `uwsgi`, `psycopg2-binary`, `MarkupSafe==2.1.3`) have no prebuilt wheel | 15+ (`microblog`, `bank-of-anthos`, `robot-shop`, `mealie`, `linkding`, `full-stack-fastapi`, `glances`) | A policy or a fallback for wheel-only Python defaults | |
+| Android: `cmdline-tools 15859902` fails to install, and `sdkmanager` fails after it | `kotlinconf` | | |
+| Build order and runtime: `//go:embed` fails before the UI build (`gotify`, `pocket-id`); Rust and Go TUIs need a PTY (`bubbletea-lib`, `lazydocker`, `bottom`; same class as no. 7 above); Rust `winit` GUIs need `DISPLAY` (`iced-lib`); .NET projects hit `NU1903` as an error (`ardalis`), `MSB1011` and `pwsh` (`ilspy`) and a macOS workload (`devtoys`) | as named | | TUI and GUI runtime signals (`tests/test_codebase_map_dynamic_app.py`): tell a TUI that needs a PTY from a `winit` GUI that needs `DISPLAY` |
+| Images: unset `ARG`s that make the invalid base tag `rust:-alpine` (`lapce`); `redis:8.4` and its `setpriv` cap (`bakerydemo`); `EADDRINUSE` in a pod on shared ports (`robot-shop`); `gpg --recv-keys` over `hkp` (`lldap`); a BuildKit `RUN` sees the host's CPUs and its OOM surfaces as `image_build_failed` | as named | | |
+
+Verified on 25 December 2026 (closed from the open list above):
+
+- Offline static guard of the pilot plan (`tests/test_pilot_plan_guard.py`, wired in `.github/verify.json`): verifies the 5 pilot pin/label mappings, `base-1` non-LLM flags, portable Cargo member suites, `uv.lock` Python ranges (`R-0019`), Django `coverage run` unwrapping (`32bf9b06f`), and Temurin 17 JVM pre-map/Gradle wrapper pinning (`R-0017`).
+- Pod joiner transparent gateway resolver (`tests/test_codebase_map_container.py::RealEngineSmokeTest::test_a_pod_joiner_resolves_its_service_and_reaches_an_allowed_host_through_the_gateway`): **1 passed in 11.55 s** ([`ap-Fnq0oTpjY0xPWVSOgB4VLV`](https://modal.com/apps/alfio-caprino/main/ap-Fnq0oTpjY0xPWVSOgB4VLV)).
+- Encrypted vault + start dialogue round-trip on real Kiri (`tests/test_kiri_dotenv.py::test_start_dialogue_vault_secret_reaches_kiri_start_without_leaking`): **1 passed in 52.22 s** ([`ap-TCY0uCSUeiDD8WYO3WqrRd`](https://modal.com/apps/alfio-caprino/main/ap-TCY0uCSUeiDD8WYO3WqrRd), 3 phases `ready`, zero plaintext leaks).
+- Real `lldap` start with temporary secrets behind the transparent gateway (`selected_command.py lldap app 18 --pilot --execute --fresh LLDAP_JWT_SECRET --fresh LLDAP_KEY_SEED --fresh LLDAP_LDAP_USER_PASS`): **`state: ready`, HTTP `200` on port `17170` in `90 s`** ([`ap-oBlP7bIR0BaGwmoAnuXrnz`](https://modal.com/apps/alfio-caprino/main/ap-oBlP7bIR0BaGwmoAnuXrnz), `248.8 s` total).
+
+Open as well, and written where they belong:
+
+- `R-0017` to `R-0023` of the cycle's register were closed under `DR-D28` in PR #236 (`0be3b798f`) and PR #237
+  (`b01b7dc80`, recorded in PR #238).
+- The tests known to be red: [findings](../minimum-product/findings.md#tests-known-to-be-red) (all historical 24 Dec rows resolved in PR #236/#237).
+- Plain HTTP at port 80 (no. 3 above): **decided on 25 December 2026** — stays permanently closed (except APT archive
+  `dists/` and `pool/`), with the 31/234 projects recorded as an accepted security limit
+  ([gateway decision](../../docs/adr/2026-12-24-make-the-runs-proxy-the-transparent-gateway-of-its-network.md#consequences)).

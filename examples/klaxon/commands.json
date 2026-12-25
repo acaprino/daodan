@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "klaxon",
   "commit": "1173bdc568a6d339b45cf24a6a9c5c2f6847f42d",
-  "made": "2026-12-01",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -349,6 +349,159 @@
       "has": "kotlin(\"jvm\")",
       "what": "Compiles and packages the :klaxon-jackson JAR depending on :klaxon and jackson-databind.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "klaxon-root",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "./gradlew",
+        "job": "build",
+        "step": 4
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish-maven-central.yml:40",
+      "has": "./gradlew",
+      "what": "Publish the signed artifacts to the Maven Central staging repository.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "klaxon-root",
+      "root": ".",
+      "argv": [
+        "./gradlew",
+        "publish"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.publish:4",
+      "has": "./gradlew publish",
+      "what": "Publish to the Maven staging repository before manual promotion.",
+      "in_daodan": "not measured",
+      "from_docs": true
+    },
+    {
+      "kind": "builds",
+      "unit": "klaxon",
+      "root": ".",
+      "argv": [
+        "./gradlew",
+        "publishToMavenLocal"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:56",
+      "has": "./gradlew publishToMavenLocal",
+      "what": "Build and install the publication in the local Maven repository without uploading it to a remote service.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "java",
+            "at": "build.gradle.kts:18"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "klaxon",
+      "root": ".",
+      "argv": [
+        "./gradlew",
+        "signCustomPublication"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:57",
+      "has": "./gradlew signCustomPublication",
+      "what": "Generate signature files for the publication. This step does not publish to a registry.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "java",
+            "at": "build.gradle.kts:18"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "klaxon-root",
+      "root": ".",
+      "argv": [
+        "cat",
+        "<(echo -e \"$GPG_SECRET_KEY\")",
+        "|",
+        "gpg",
+        "--batch",
+        "--import"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish-maven-central.yml:30",
+      "has": "gpg --batch --import",
+      "also_in": [
+        ".github/workflows/publish-maven-central.yml:31"
+      ],
+      "what": "Imports the signing key; the next line exports it to the key ring file that the publication reads.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "klaxon-root",
+      "root": ".",
+      "argv": [
+        "./gradlew",
+        "uploadArchives"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "gradle/publishing-maven.gradle:39",
+      "has": "./gradlew uploadArchives",
+      "what": "Old publication of the library to the Sonatype repositories.",
+      "in_daodan": "not measured",
+      "note": "No build file applies gradle/publishing.gradle, so the task does not exist in the build."
+    },
+    {
+      "kind": "deploys",
+      "unit": "klaxon-root",
+      "root": ".",
+      "argv": [
+        "./gradlew",
+        "artifactoryPublish"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "gradle/publishing-jcenter.gradle:3",
+      "has": "./gradlew artifactoryPublish",
+      "what": "Old publication of a snapshot to Artifactory.",
+      "in_daodan": "not measured",
+      "note": "No build file applies gradle/publishing.gradle, so the task does not exist in the build."
+    },
+    {
+      "kind": "deploys",
+      "unit": "klaxon-root",
+      "root": ".",
+      "argv": [
+        "./gradlew",
+        "bintrayUpload"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "gradle/publishing-jcenter.gradle:4",
+      "has": "./gradlew bintrayUpload",
+      "what": "Old publication of a release to JCenter through Bintray.",
+      "in_daodan": "not measured",
+      "note": "No build file applies gradle/publishing.gradle, so the task does not exist in the build."
     }
   ],
   "environment": [
@@ -554,6 +707,23 @@
       "default_in": null,
       "set_in": [],
       "what": "Artifactory base URL read only by the unapplied legacy gradle/publishing-jcenter.gradle script."
+    },
+    {
+      "name": "HOME",
+      "secret": false,
+      "units": [
+        "klaxon"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/publish-maven-central.yml:31"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Home directory used for the signing keyring during the release job."
     }
   ],
   "logins": [],
@@ -565,16 +735,16 @@
       "why": "klaxon-jackson/src/test does not exist; Parser.jackson() is exercised by klaxon-root tests (src/test/kotlin/com/beust/klaxon/KlaxonTest.kt and TestTypes.kt)"
     },
     {
-      "class": "other_kind",
+      "class": "not_established",
       "unit": "klaxon",
-      "what": "./gradlew publish (README.publish:4), ./gradlew publishToMavenLocal (README.md:56), ./gradlew signCustomPublication (README.md:57, klaxon/build.gradle.kts:123), and task publishSnapshotOnly (klaxon/build.gradle.kts:112)",
-      "why": "release publication and artifact signing tasks are none of the five command kinds"
+      "what": "The conditional publishSnapshotOnly task in klaxon/build.gradle.kts:112",
+      "why": "Whether it schedules a publication depends on the version selected during Gradle configuration."
     },
     {
       "class": "other_kind",
       "unit": "klaxon-root",
-      "what": "GPG import/export and ./gradlew ... publish in .github/workflows/publish-maven-central.yml:30-40, unused legacy publishing commands ./gradlew uploadArchives (gradle/publishing-maven.gradle:39), ./gradlew artifactoryPublish and ./gradlew bintrayUpload (gradle/publishing-jcenter.gradle:3-4), and commented-out legacy ./kobaltw --noIncrementalKotlin test (.travis.yml:8)",
-      "why": "release/signing commands and commented-out or unapplied legacy build/publishing commands are outside the five active command kinds"
+      "what": "The kobaltw test line of .travis.yml:8.",
+      "why": "It is commented out and runs nothing."
     },
     {
       "class": "no_login",
@@ -593,6 +763,12 @@
       "unit": "klaxon",
       "what": "MapTest.bigFile (klaxon/src/test/kotlin/com/beust/klaxon/MapTest.kt:101) is disabled and Issue122Test.kt has no active tests",
       "why": "MapTest.bigFile is annotated @Test(enabled = false) because /data.json sits in root src/test/resources rather than klaxon/src/test/resources, and Issue122Test.kt defines only helper types/converter and a commented-out main function with no @Test methods"
+    },
+    {
+      "what": "No declared debugger session",
+      "why": "Checked the tracked IDE launch profiles, task declarations, CI, startup instructions and debugger flags. No tracked command launches or attaches a debugger.",
+      "class": "no_debug",
+      "unit": "klaxon-root"
     }
   ]
 }

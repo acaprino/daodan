@@ -22,7 +22,10 @@ edge in every flow that starts there.
 - The record `entry-points.json` keeps every source's rows apart: no two rows are one fact.
 - One route is one entry: where a bound, gap-free row of a framework source has the same path schema in the same file
   or on the same function with a compatible method, Noir's row is dropped; otherwise both stay
-  (`entry_points.one_entry`, called by `flows.link_facts` when the links are made).
+  (`entry_points.one_entry`, called by `flows.link_facts` when the links are made). The syntax readers and the link
+  rules follow the same principle, for controls too (`flows._read_once`): the row that says less is dropped, a route
+  without a path where a tool declares one with its path on the same function, and a rule's row where a reader has the
+  same function at the same place.
 - Binding is deterministic and never guesses (`entry_points.bound`, `binder.bind`): through the snapshot's export table,
   or by handler name and site. A row without exactly one target carries an explicit gap, never an ambiguous link.
 - A source that fails is a gap of that source (`source_failed`, `model_failed`), never a failed step. An
@@ -36,8 +39,13 @@ edge in every flow that starts there.
 - Hand-written route readers for frameworks without a usable tool: removed after measurement
   ([decision of 2026-12-09](2026-12-09-take-express-hono-django-fastapi-and-flask-routes-from-noir-only.md)).
 
+- Keep a rule's row beside the tool's: rejected; the model is asked twice about one start and can record one path
+  under two names. On two measured projects 39 of 106 and 29 of 155 entries were such copies.
+
 ## Consequences
 
+- The syntax readers and the rules give no path to compare. Where a tool finds only one of the two routes of a function,
+  the other adds no entry; the function and its flow stay.
 - The union is made with the links, not in the step's record, so the static entries of a project live in
   `entry-points.json`, `entry-candidates.json` (the host readers' cache) and the pre-map's manifest entries.
 - Anonymous default exports and ambiguous multi-function spans stay binding gaps; Step 7's exploration can prove the
@@ -48,11 +56,14 @@ edge in every flow that starts there.
 ## Evidence
 
 - [Step 06 · `find_entry_points`](../architecture/steps/06-find-entry-points.md)
+- [`benchmarks/blind-discovery`](../../benchmarks/blind-discovery/README.md#what-the-two-runs-lost)
+- [`tests/test_codebase_map_flows_declared_routes.py`](../../tests/test_codebase_map_flows_declared_routes.py),
+  [`tests/test_codebase_map_flows_noir_binding.py`](../../tests/test_codebase_map_flows_noir_binding.py)
 - [`tests/test_codebase_map_entry_binder.py`](../../tests/test_codebase_map_entry_binder.py),
   [`tests/test_codebase_map_entry_sources.py`](../../tests/test_codebase_map_entry_sources.py)
 
 ## Related
 
 - [Run the analysed project's code only in Daodan's container](2026-12-11-run-project-code-only-in-daodans-container.md)
-- [Run the analysis as nine steps with one owner per fact](2026-12-13-run-the-analysis-as-nine-steps-with-one-owner-per-fact.md)
+- [Run independent checks within the selected analysis steps](2026-12-22-run-independent-checks-within-the-selected-analysis-steps.md)
 - [Join flow links only on a shared literal key, with one link type](2026-11-27-join-flow-links-only-on-a-shared-literal-key.md)

@@ -102,16 +102,19 @@ def _declared_requirements(work_dir: Path, manifests: list[str], uv: str, env: d
                 with tempfile.TemporaryDirectory(prefix="daodan-uv-export-") as copy_dir:
                     for item in ("pyproject.toml", "uv.lock"):
                         shutil.copyfile(path.parent / item, Path(copy_dir) / item)
-                    done = subprocess.run(
-                        [
-                            uv, "export", "--frozen", "--no-build", "--no-emit-project", "--no-emit-workspace",
-                            "--all-groups", "--all-extras", "--no-hashes", "--no-header",
-                            "--format", "requirements-txt", *uv_options,
-                        ],
-                        cwd=copy_dir, stdin=subprocess.DEVNULL, capture_output=True, text=True,
-                        timeout=600, env=env,
-                    )
-                    exported = done.stdout.splitlines() if done.returncode == 0 else None
+                    try:
+                        done = subprocess.run(
+                            [
+                                uv, "export", "--frozen", "--no-build", "--no-emit-project", "--no-emit-workspace",
+                                "--all-groups", "--all-extras", "--no-hashes", "--no-header",
+                                "--format", "requirements-txt", *uv_options,
+                            ],
+                            cwd=copy_dir, stdin=subprocess.DEVNULL, capture_output=True, text=True,
+                            timeout=600, env=env,
+                        )
+                        exported = done.stdout.splitlines() if done.returncode == 0 else None
+                    except subprocess.TimeoutExpired:
+                        exported = None
             if exported is None and (path.parent / "poetry.lock").is_file():
                 exported = _poetry_locked(path.parent / "poetry.lock")
             if exported is None:
@@ -200,12 +203,15 @@ def _venv_python_version(venv: Path) -> str | None:
     """Return the Python version of `venv` without importing site modules."""
     py = venv / "bin" / "python"
     if py.is_file():
-        done = subprocess.run(
-            [str(py), "-I", "-S", "-c", "import platform; print(platform.python_version())"],
-            stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=30,
-        )
-        if done.returncode == 0 and done.stdout.strip():
-            return done.stdout.strip()
+        try:
+            done = subprocess.run(
+                [str(py), "-I", "-S", "-c", "import platform; print(platform.python_version())"],
+                stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=30,
+            )
+            if done.returncode == 0 and done.stdout.strip():
+                return done.stdout.strip()
+        except (subprocess.TimeoutExpired, OSError):
+            pass
     cfg = venv / "pyvenv.cfg"
     if cfg.is_file():
         for line in cfg.read_text(encoding="utf-8", errors="replace").splitlines():
@@ -248,56 +254,71 @@ def prepare(
     shutil.rmtree(venv, ignore_errors=True)
     venv.parent.mkdir(parents=True, exist_ok=True)
     target_py = python_version or "python3"
-    made = subprocess.run(
-        [uv, "venv", "--no-config", str(venv), "--python", target_py],
-        cwd=str(venv.parent), stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=1800, env=env,
-    )
-    if made.returncode != 0 and python_version:
-        python_unavailable = f"uv could not provide Python {python_version}: {made.stderr.strip()[-400:]}"
-        shutil.rmtree(venv, ignore_errors=True)
-        made = subprocess.run(
-            [uv, "venv", "--no-config", str(venv), "--python", "python3"],
-            cwd=str(venv.parent), stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=600, env=env,
-        )
-
     packages: list[dict] = []
     ran_python: str | None = platform.python_version()
-    if made.returncode != 0:
-        shutil.rmtree(venv, ignore_errors=True)
-        failed.append({"requirement": "(venv)", "cause": " ".join(made.stderr.split())[-400:]})
-    else:
-        if requirements:
-            req_file = venv / "daodan-requirements.txt"
-            req_file.write_text("\n".join(requirements) + "\n", encoding="utf-8")
-
-            def _install(*args: str, timeout: int = 1800) -> bool:
-                _inert(venv)
-                done = subprocess.run(
-                    [uv, "pip", "install", "--no-config", "--python", str(venv), "--only-binary", ":all:", *args],
-                    cwd=str(venv.parent), stdin=subprocess.DEVNULL, capture_output=True, text=True,
-                    timeout=timeout, env=env,
+    try:
+        try:
+            made = subprocess.run(
+                [uv, "venv", "--no-config", str(venv), "--python", target_py],
+                cwd=str(venv.parent), stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=1800, env=env,
+            )
+        except subprocess.TimeoutExpired:
+            made = None
+        if (made is None or made.returncode != 0) and python_version:
+            cause = "timed out after 1800s" if made is None else made.stderr.strip()[-400:]
+            python_unavailable = f"uv could not provide Python {python_version}: {cause}"
+            shutil.rmtree(venv, ignore_errors=True)
+            try:
+                made = subprocess.run(
+                    [uv, "venv", "--no-config", str(venv), "--python", "python3"],
+                    cwd=str(venv.parent), stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=600, env=env,
                 )
-                if done.returncode != 0 and args[0] != "-r":
-                    failed.append({"requirement": args[0], "cause": " ".join(done.stderr.split())[-400:]})
-                return done.returncode == 0
+            except subprocess.TimeoutExpired:
+                made = None
 
-            if not _install("-r", str(req_file)):
-                for req in requirements:
-                    _install(req, timeout=600)
-            _inert(venv)
-        packages = _packages(venv)
-        ran_python = _venv_python_version(venv) or ran_python
+        if made is None or made.returncode != 0:
+            shutil.rmtree(venv, ignore_errors=True)
+            cause = "uv venv timed out" if made is None else " ".join(made.stderr.split())[-400:]
+            failed.append({"requirement": "(venv)", "cause": cause})
+        else:
+            if requirements:
+                req_file = venv / "daodan-requirements.txt"
+                req_file.write_text("\n".join(requirements) + "\n", encoding="utf-8")
 
-    meta = {
-        "python": ran_python,
-        "requirements": requirements,
-        "packages": {pkg["name"]: pkg["version"] for pkg in packages},
-        "failed": failed,
-        "python_unavailable": python_unavailable,
-    }
-    out_env.parent.mkdir(parents=True, exist_ok=True)
-    out_env.write_text(json.dumps(packages), encoding="utf-8")
-    out_meta.write_text(json.dumps(meta), encoding="utf-8")
+                def _install(*args: str, timeout: int = 1800) -> bool:
+                    _inert(venv)
+                    try:
+                        done = subprocess.run(
+                            [uv, "pip", "install", "--no-config", "--python", str(venv), "--only-binary", ":all:", *args],
+                            cwd=str(venv.parent), stdin=subprocess.DEVNULL, capture_output=True, text=True,
+                            timeout=timeout, env=env,
+                        )
+                    except subprocess.TimeoutExpired:
+                        if args[0] != "-r":
+                            failed.append({"requirement": args[0], "cause": f"uv pip install timed out after {timeout}s"})
+                        return False
+                    if done.returncode != 0 and args[0] != "-r":
+                        failed.append({"requirement": args[0], "cause": " ".join(done.stderr.split())[-400:]})
+                    return done.returncode == 0
+
+                if not _install("-r", str(req_file)):
+                    for req in requirements:
+                        _install(req, timeout=600)
+                _inert(venv)
+            packages = _packages(venv)
+            ran_python = _venv_python_version(venv) or ran_python
+    finally:
+        meta = {
+            "python": ran_python,
+            "requirements": requirements,
+            "packages": {pkg["name"]: pkg["version"] for pkg in packages},
+            "failed": failed,
+            "python_unavailable": python_unavailable,
+        }
+        out_env.parent.mkdir(parents=True, exist_ok=True)
+        out_env.write_text(json.dumps(packages), encoding="utf-8")
+        out_meta.parent.mkdir(parents=True, exist_ok=True)
+        out_meta.write_text(json.dumps(meta), encoding="utf-8")
     return meta
 
 

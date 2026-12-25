@@ -39,7 +39,7 @@ from daodan.core import preparation  # noqa: E402
 from daodan.core import node_preparation  # noqa: E402
 from daodan.core.preparation import go_modules  # noqa: E402
 from daodan.core.entry_points import noir  # noqa: E402
-from daodan.core.premap import ant, bazel, clojure, cmake, compose, gradle, maven, meson, nx, profiles, renovate, sbt, tsc  # noqa: E402
+from daodan.core.premap import ant, clojure, compose, gradle, nx, profiles, renovate, tsc  # noqa: E402
 
 IMAGE = "buildpack-deps:noble@sha256:890e8b5c0040e1deff5cc7dc7b4414e67069f79e3301afc4ec5bd49d64ef13e5"  # gcc, make,
 # python3, git, xz: what the tools and their setup use (`indexers/clang.py` IMAGE)
@@ -47,25 +47,15 @@ SECONDS = 1800  # what the commands of one run have together, in its execution
 STATE, IN, T = preparation.STATE, preparation.IN, preparation.T
 PATH, ENV = preparation.PATH, preparation.ENV
 NODE, GO = preparation.NODE, preparation.GO
-NINJA = (*meson.DOWNLOAD[1], "ninja.whl")
+JDK = (*preparation.TEMURIN, preparation.JDK_IN.rsplit("/", 1)[1])
 UNPACK = {
     "node": preparation.NEEDS["node"]["setup"][0],
     "go": preparation.NEEDS["go"]["setup"][0],
-    "ninja": f"python3 -m zipfile -e {IN}/ninja.whl {T}/ninja-whl"
-             f" && cp {T}/ninja-whl/ninja-*.data/scripts/ninja {T}/bin/ && chmod 755 {T}/bin/ninja",
 }
 
 
 def _npm(package: str) -> str:
     return f"npm install -g --prefix {T}/npm --ignore-scripts --no-audit --no-fund --loglevel=error {package}"
-
-JDK = (*preparation.TEMURIN, preparation.JDK_IN.rsplit("/", 1)[1])  # carried by the JVM build tools
-
-
-def _jar(name: str, folder: str, program: str) -> str:
-    """Unpack a zip with the JDK's own `jar` (the base has no unzip) and put its program on the path."""
-    return (f"cd {T} && jar xf {IN}/{name} && chmod 755 {T}/{folder}/bin/{program}"
-            f" && ln -sf {T}/{folder}/bin/{program} {T}/bin/{program}")
 
 
 def _modules() -> Path:
@@ -91,7 +81,7 @@ TOOLS = {  # tool -> files (url, sha256, name; no url: Daodan's own; a function:
     # whether it needs the registries, extra hosts, memory GB
     "noir": {"files": [noir.DOWNLOAD], "setup": [f"install -m 755 {IN}/noir {T}/bin/noir"]},
     "go": {"files": [GO], "setup": [UNPACK["go"]], "runs_on": ("go",)},
-    "zig": {"files": preparation.NEEDS["zig"]["files"], "setup": preparation.NEEDS["zig"]["setup"],
+    "zig": {"files": [], "setup": [],
             "runs_on": ("zig",), "memory": 4,
             "env": {"PATH": f"{T}/bin:{T}/zig:{PATH}", "NO_COLOR": "1", "ZIG_GLOBAL_CACHE_DIR": f"{STATE}/zig-cache"}},
     # `values`: the true values of the tracked .env files beside the copy (`container.run_commands`), which Daodan's
@@ -103,18 +93,14 @@ TOOLS = {  # tool -> files (url, sha256, name; no url: Daodan's own; a function:
                           "setup": [UNPACK["go"], DOCKERFILE, f"cp {IN}/docker-compose {T}/bin/docker-compose"
                                                               f" && chmod 755 {T}/bin/docker-compose"],
                           "values": True},
-    "cargo": {"files": preparation.NEEDS["rust"]["files"], "setup": preparation.NEEDS["rust"]["setup"],
+    "cargo": {"files": [], "setup": [],
               "runs_on": ("rust",)},
-    # uv reads the lock with no interpreter (`premap.uv`): it runs on no Python of the project
-    # Poetry reads the lock (`premap.poetry`); `preparation.NEEDS["poetry"]` installs it from PyPI: the registries
     "poetry": {"files": [], "setup": [], "registries": True},
-    # tox reads tox.ini/tox.toml/pyproject.toml/setup.cfg offline (`premap.tox`); `preparation.NEEDS["tox"]` installs it
     "tox": {"files": [], "setup": [], "registries": True},
     # uv resolves a unit's requirements files (`premap.uv_pip`): the registries, as pip would install them
     "uv-pip": {"files": [preparation.UV], "registries": True,
                "setup": [f"tar -xzf {IN}/uv.tar.gz -C {T} && cp {T}/uv-x86_64-unknown-linux-gnu/uv {T}/bin/"]},
-    "uv": {"files": [preparation.UV],
-           "setup": [f"tar -xzf {IN}/uv.tar.gz -C {T} && cp {T}/uv-x86_64-unknown-linux-gnu/uv {T}/bin/"]},
+    "uv": {"files": [], "setup": []},
     "npm": {"files": [NODE], "setup": [UNPACK["node"]], "runs_on": ("node",)},
     "npm-installed": {"files": [NODE, (None, None, "npm_installed.cjs")], "setup": [UNPACK["node"]],
                       "registries": True, "runs_on": ("node",), "restores": "node", "memory": 3},
@@ -186,42 +172,26 @@ TOOLS = {  # tool -> files (url, sha256, name; no url: Daodan's own; a function:
                            f"cp {IN}/skaffold {T}/bin/skaffold && chmod 755 {T}/bin/skaffold",
                            f"tar -xzf {IN}/helm.tar.gz -C {T} linux-amd64/helm"
                            f" && cp {T}/linux-amd64/helm {T}/bin/helm && chmod 755 {T}/bin/helm"]},
-    "cmake": {"files": [(*cmake.DOWNLOAD[0], "cmake.tar.gz"), NINJA],
-              "setup": [f"tar -xzf {IN}/cmake.tar.gz -C {T} && mv {T}/cmake-4.4.5-linux-x86_64 {T}/cmake",
-                        UNPACK["ninja"]]},
-    "meson": {"files": [(*meson.DOWNLOAD[0], "meson.whl"), NINJA],
-              "setup": [f"python3 -m zipfile -e {IN}/meson.whl {T}/meson && printf '%s\\n' '#!/bin/sh'"
-                        f" 'PYTHONPATH={T}/meson exec python3 -m mesonbuild.mesonmain \"$@\"' > {T}/bin/meson"
-                        f" && chmod 755 {T}/bin/meson", UNPACK["ninja"]]},
+    "cmake": {"files": [], "setup": []},
+    "meson": {"files": [], "setup": []},
     "make": {"files": [], "setup": []},  # the image's GNU Make
     "autotools-model": {"files": [], "setup": []},  # the image's autoconf, automake, libtool and GNU Make
-    "just": {key: preparation.NEEDS["just"][key] for key in ("files", "setup")},
+    "just": {"files": [], "setup": []},
     "mise": {key: preparation.NEEDS["mise"][key] for key in ("files", "setup")},
-    "task": {key: preparation.NEEDS["task"][key] for key in ("files", "setup")},
-    # the JVM build tools: on the base with Temurin's JDK (`preparation.UNPACK_JDK`, first), each command with
-    # Java's proxy settings
-    "clojure": {"files": [JDK, clojure.DOWNLOAD], "setup": [preparation.UNPACK_JDK, clojure.SETUP],
-                "image": preparation.IMAGE, "java": True},
-    "ant": {"files": [*preparation.NEEDS["ant"]["files"], (None, None, ant.WRAPPER)],
-            "setup": preparation.NEEDS["ant"]["setup"], "image": preparation.IMAGE, "java": True},
-    "maven": {"files": [JDK, (*maven.DOWNLOAD[0], "maven.zip")],
-              "setup": [preparation.UNPACK_JDK, _jar("maven.zip", "apache-maven-3.10.0", "mvn")],
-              "image": preparation.IMAGE, "java": True},
-    "gradle": {"files": [JDK, ("https://services.gradle.org/distributions/gradle-9.9.1-bin.zip",
-                               "d8a18a7a841dd5df825d35a685fad6f2d7f12ac0c280e57b67c27b4a520ba228", "gradle.zip")],
-               "setup": [preparation.UNPACK_JDK, _jar("gradle.zip", "gradle-9.9.1", "gradle")],
-               "image": preparation.IMAGE, "java": True,
+    "task": {"files": [], "setup": []},
+    # AntModel.java reads the verified Ant library. The project command uses the selected Ant release.
+    "ant": {"files": [preparation.ANT, (None, None, ant.WRAPPER)],
+            "setup": [preparation.UNPACK_ANT], "java": True},
+    "clojure": {"files": [clojure.DOWNLOAD], "setup": [clojure.SETUP], "java": True},
+    "maven": {"files": [], "setup": [], "java": True},
+    "gradle": {"files": [], "setup": [], "java": True,
                "hosts": preparation.RESTORES["gradle"]["hosts"], "memory": 3, "asks": gradle.asked_jdk,
-               "named": gradle.retry},  # the repositories its builds' settings declare
-    "sbt": {"files": [JDK, (*sbt.DOWNLOAD[0], "sbt.tgz")],
-            "setup": [preparation.UNPACK_JDK, f"tar -xzf {IN}/sbt.tgz -C {T} && ln -sf {T}/sbt/bin/sbt {T}/bin/sbt"],
-            "image": preparation.IMAGE,
-            "java": True, "hosts": ("repo.scala-sbt.org", "scala.jfrog.io"), "memory": 3},
-    "dotnet": {"files": preparation.NEEDS["dotnet"]["files"], "setup": preparation.NEEDS["dotnet"]["setup"],
+               "named": gradle.retry},
+    "sbt": {"files": [], "setup": [], "java": True, "hosts": preparation.sbt.NEED["hosts"], "memory": 3},
+    "dotnet": {"files": [], "setup": [],
                "env": {"DOTNET_CLI_TELEMETRY_OPTOUT": "1", "DOTNET_NOLOGO": "1",
                        "DOTNET_SYSTEM_GLOBALIZATION_INVARIANT": "1"}, "runs_on": ("dotnet",)},
-    "bazel": {"files": [(*bazel.DOWNLOAD[0], "bazel")],
-              "setup": [f"cp {IN}/bazel {T}/bin/bazel && chmod 755 {T}/bin/bazel"],
+    "bazel": {"files": [], "setup": [],
               "env": {"USER": "daodan"},  # Bazel's GetUserName needs a label for the preparation's numeric UID.
               "hosts": ("bcr.bazel.build", "github.com", "objects.githubusercontent.com",
                         "release-assets.githubusercontent.com", "mirror.bazel.build", "codeload.github.com"),
@@ -238,7 +208,6 @@ def fetched(url, sha256: str | None, name: str) -> Path:
     return preparation.fetched(url, sha256, name)
 
 
-
 def plan(tool: str, commands: list[dict], stated: list[dict] = (), restores=(), needs=()) -> tuple:
     """The setup command, the files it unpacks, the hosts beside the registries, the gaps known before it runs and the
     tools that install as root before it (`container.tool_phase`, `T3.A.6b`): the tool's own (`TOOLS`), the project's
@@ -249,37 +218,58 @@ def plan(tool: str, commands: list[dict], stated: list[dict] = (), restores=(), 
     root (tools None)."""
     spec = TOOLS[tool]
     bundled = {"go": preparation.NEEDS["go"]["version"]} if tool == "go" else None
-    chains = preparation.toolchains([t for t in stated if t.get("tool") in spec.get("runs_on", ())], bundled=bundled)
+    managers = {c.get("env", {}).get("DAODAN_WORKSPACE") for c in commands} if tool == "npm" else set()
+    required = set(spec.get("runs_on", ()))
+    if tool in preparation.MISE_HOSTS:
+        required.add(tool)
+    if tool in ("meson", "cmake"):
+        required.add("ninja")
+    if "bun" in managers:
+        required.add("bun")
     asked = {*needs, *(n for c in commands for n in c.get("needs", ()))}
+    required.update(asked & (preparation.cmake.PROJECT_MANAGERS | {"arm-none-eabi"}))
+    jdk = preparation.jvm.wanted_jdk(preparation.jvm.for_tool(stated, tool)) if spec.get("java") else None
+    requests = [*(item for item in stated if item.get("tool") in required), *([jdk] if jdk else ())]
+    chains = preparation.toolchains(requests, required=required, bundled=bundled)
+    supplied = preparation.mised_tools(requests, required=required)
+    asked.difference_update(supplied)
     needs = preparation.setup(asked)
     phase = "prepare" if spec.get("registries") or needs["lines"] or chains["lines"] or restores or any(
         c.get("phase") == "prepare" for c in commands) else "execute"
     tools = None if asked & set(preparation.IMAGE_NEEDS) else {"lines": needs["lines"], "caps": needs["caps"]}
-    lines = [f"mkdir -p {T}/bin {ENV['HOME']}", *spec["setup"], *chains["lines"],
+    # Keep Go's archive only when the project declared a minimum that the bundled Go satisfies.
+    replaced = tool == "go" and "go" in supplied
+    bundled_jdk = bool(spec.get("java")) and "java" not in supplied
+    lines = [f"mkdir -p {T}/bin {ENV['HOME']}", *([] if replaced else spec["setup"]),
+             *((preparation.UNPACK_JDK,) if bundled_jdk else ()), *chains["lines"],
              *(needs["lines"] if tools is None else ()), *restores]
+    if managers & {"yarn", "pnpm"}:
+        lines.append(preparation.COREPACK_INSTALL)
+    registries = preparation.NODE_REGISTRIES if managers - {None} else ()
     # Tool archives carry upstream uid/gid values. Kiri needs only the files and modes in its state volume.
     first = {"tool": tool, "argv": ["sh", "-c", " && ".join(f"( {line} )" for line in lines)], "cwd": ".",
              "env": {**ENV, "TAR_OPTIONS": "--no-same-owner"}, "phase": phase}
-    files = [*spec["files"], *chains["files"], *needs["files"]]
+    files = [*([] if replaced else spec["files"]), *((JDK,) if bundled_jdk else ()), *chains["files"], *needs["files"]]
     if tool == "renovate" and any(c.get("env", {}).get("DAODAN_WORKFLOW") for c in commands):
         files.extend([renovate.EXPRESSIONS, (None, None, "workflow_linux.mjs")])
     return (first, files,
-            (*spec.get("hosts", ()), *chains["hosts"], *needs["hosts"]), chains["gaps"], tools)
+            (*spec.get("hosts", ()), *chains["hosts"], *needs["hosts"], *registries), chains["gaps"], tools)
 
 
-def _node(project: Path, refused=()) -> dict:
+def _node(project: Path, refused=(), toolchains=()) -> dict:
     """The restore of the Node packages the copy of the project holds (`preparation.node_prepare`), from the
     manifests and lockfiles the snapshot perimeter walks: the snapshot itself keeps no `yarn.lock`; a folder the
     pre-map `refused` (`preparation.refusals`: a `yarn.lock` entry outside the copy) does not restore."""
     return preparation.node_prepare(preparation.perimeter_files(project),
-                                    lambda rel: (project / rel).read_text(encoding="utf-8", errors="replace"), refused)
+                                    lambda rel: (project / rel).read_text(encoding="utf-8", errors="replace"), refused,
+                                    runtime_roots=(), toolchains=toolchains)
 
 
 def prepared(project: Path, commands: list[NativeCommand], toolchains=(), refused=()) -> tuple:
     """What one container run of a tool's `commands` over `project` is given before it starts (`runner`): the files
     the commands carry (`{name: text}`, at `IN/name` beside the tool's own: a list too long for an argument), the
     commands it runs (the setup of `plan`, with the restore of `_node` where the tool `restores` the Node packages,
-    then each command in the container's environment, a JVM tool's on the JDK it unpacks, with Java's proxy), the
+    then each command in the container's environment, a JVM tool's on the selected JDK with the JVM's home at HOME), the
     files the setup unpacks, the hosts beside the registries, the gaps known before it runs (the toolchains, a package
     folder no restore installs), the tools that install as root first and the options of the restore
     (`node_preparation.options`)."""
@@ -291,12 +281,16 @@ def prepared(project: Path, commands: list[NativeCommand], toolchains=(), refuse
     if any("/" in name or name in ("", ".", "..") for name in carried):
         raise ValueError(f"a file a command carries is a name, not a path: {sorted(carried)}")
     commands = [{k: v for k, v in c.items() if k != "inputs"} for c in commands]
-    restored = _node(project, refused) if spec.get("restores") == "node" else {"lines": [], "hosts": (), "gaps": []}
-    restore_lines, shared = (node_preparation.options(restored, toolchains) if spec.get("restores") == "node"
+    restored = _node(project, refused, toolchains) if spec.get("restores") == "node" else {"lines": [], "hosts": (), "gaps": []}
+    restore_lines, shared = (node_preparation.options(restored, toolchains, install_runtime=True) if spec.get("restores") == "node"
                              else (restored["lines"], {}))
     first, files, hosts, gaps, tools = plan(tool, commands, toolchains, restore_lines, restored.get("needs", ()))
+    runtime = restored.get("runtime", {})
+    files = list(dict.fromkeys([*files, *runtime.get("files", ())]))
+    hosts = (*hosts, *runtime.get("hosts", ()))
+    gaps = [*gaps, *runtime.get("gaps", ())]
     ran = [first, *({**c, "env": {**ENV, **spec.get("env", {}), **(c.get("env") or {})},
-                     **({"argv": ["sh", "-c", f'{preparation.UNPACK_JDK}{preparation.JAVA_PROXY}; exec "$@"',
+                     **({"argv": ["sh", "-c", f'{preparation.JAVA_USER_HOME}; exec "$@"',
                                  c["tool"], *c["argv"]]}
                         if spec.get("java") else {})} for c in commands)]
     return carried, ran, files, (*hosts, *restored["hosts"]), [*gaps, *restored["gaps"]], tools, shared
@@ -332,8 +326,8 @@ def runner(manifest: Path, engine=None, toolchains: list[dict] = ()) -> CommandR
             standing) or `host_denied` (`egress.collect`). A command no longer runs again for an approved one: every
             command is behind the proxy, which opens it in the run itself (`T1.F.3`)."""
             found = [host for answer in answers[1:] for host in named(answer)]
-            asked, denied = egress.collect(str(project.resolve()), [{"host": host, "port": "443"}
-                                                                    for host in dict.fromkeys(found)])
+            declarations = [{"host": host, "port": "443"} for host in dict.fromkeys(found)]
+            asked, denied = egress.collect(str(project.resolve()), declarations, proxy_refused=False)
             return [gap for gap in denied if gap not in gaps] + egress.approval_gap(asked, "ran")
 
         def contained(given: list[dict], allowed: tuple, out: str) -> dict:

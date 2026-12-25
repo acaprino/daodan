@@ -1,7 +1,9 @@
 """.NET SDK in a container run: its pin, telemetry-free environment, and solution/project `dotnet restore`."""
 from __future__ import annotations
 
-from .base import IN, T, TAR, runs
+import posixpath
+
+from .base import IN, T, TAR, nearest_toolchains, runs
 
 # Guidance for the experimental planner, keyed by Stack Analyzer technology ID.
 PLANNING = {
@@ -48,4 +50,6 @@ def used(one: dict) -> bool:
 
 
 def toolchains(record: dict, one: dict) -> list[dict]:
-    return [item for item in record.get("toolchains") or () if item.get("tool") == "dotnet"] if used(one) else []
+    if not used(one):
+        return []
+    return nearest_toolchains(record.get("toolchains") or (), posixpath.normpath(one.get("root") or "."), {"dotnet"})

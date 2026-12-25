@@ -10,7 +10,7 @@ Just is a command runner: a `justfile` declares recipes with parameters and depe
 | Support level | 5/5 ([scale](README.md#support-scale)) |
 | Capabilities | static read, model in the container, command nodes, run in step 7; no restore, no step 5 index |
 | Official site | [just.systems](https://just.systems/) · [github.com/casey/just](https://github.com/casey/just) |
-| Pinned version | `1.59.0`, a static musl binary for Linux x86-64 with its SHA-256 (`preparation/just.py`, `VERSION` and `ARCHIVE`) |
+| Project version | [mise](mise.md) installs the declared release or the latest stable release. |
 | Trigger files | `justfile`, `Justfile`, `.justfile` (`premap/command_nodes.py`, `JUSTFILES`) |
 | `build-tools.json` gate | none: the source runs on every project |
 
@@ -39,8 +39,7 @@ Step 4, for each justfile, in its folder:
 just --justfile <name> --dump --dump-format json
 ```
 
-Preparation (steps 4 and 7): `tar -xzf /daodan/state/in/just.tar.gz -C /daodan/state/tools/bin --no-same-owner just`
-(the paths are `preparation.base.IN` and `T`).
+In steps 4 and 7, [mise](mise.md) prepares the release in Kiri before the command runs.
 
 Step 7: the node's call, `just <recipe>`.
 

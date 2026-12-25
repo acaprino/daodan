@@ -21,10 +21,10 @@ FULL_STACK_TOOLS = frozenset({"compose", "skaffold", "kustomize", "helm"})
 
 
 def load_profiles(manifest: Path) -> list[dict[str, Any]]:
-    """Read declared profiles from `premap.json` beside `manifest`; empty list when absent or unreadable."""
+    """Read declared profiles from `premap.json` beside `manifest`; empty list when `premap.json` is unavailable."""
     try:
         raw = premap.load_record(manifest).get("profiles", ())
-    except (OSError, ValueError, TypeError):
+    except premap.Unavailable:
         return []
     return [row for row in raw if isinstance(row.get("profile"), str) and row["profile"]]
 
@@ -184,6 +184,38 @@ def _config_entries(profile_row: dict[str, Any]) -> list[tuple[str, str, str]]:
     return entries
 
 
+def config_constants(profiles: list[dict[str, Any]]) -> dict[str, str]:
+    """Return unanimous string or URL-path constants declared across `profiles` (`configmaps` / `environment`)."""
+    if not profiles:
+        return {}
+    by_key: dict[str, set[str]] = defaultdict(set)
+    for row in profiles:
+        for key, value, _site in _config_entries(row):
+            by_key[key].add(value)
+    out: dict[str, str] = {}
+    for key, values in by_key.items():
+        if len(values) == 1:
+            out[key] = next(iter(values))
+            continue
+        paths: set[str] = set()
+        schemes: set[str] = set()
+        for val in values:
+            if "://" not in val:
+                paths.clear()
+                break
+            scheme, rest = val.split("://", 1)
+            if scheme.lower() not in ("http", "https") or "/" not in rest:
+                paths.clear()
+                break
+            schemes.add(scheme.lower())
+            url_path = "/" + rest.split("/", 1)[1].split("?", 1)[0].split("#", 1)[0]
+            paths.add(url_path)
+        if len(paths) == 1:
+            chosen_scheme = next(iter(schemes)) if len(schemes) == 1 else "http"
+            out[key] = f"{chosen_scheme}://${{}}{next(iter(paths))}"
+    return out
+
+
 def file_string_literals(facts, rel: str) -> frozenset[str]:
     """String literal contents in `rel` read from its tree-sitter syntax tree."""
     from daodan.core import entries
@@ -205,6 +237,65 @@ def _literal_mentions_key(literals: frozenset[str], key: str) -> bool:
     return any(lit == key or placeholder in lit for lit in literals)
 
 
+def _match_service_deployment(
+    label: str,
+    profile_row: dict[str, Any],
+    candidates: list[dict[str, Any]],
+    modules_of: dict[str, str],
+) -> dict[str, Any] | None:
+    """Resolve a Kubernetes/Compose Service name to a candidate via declared `service_targets -> images -> artifacts`."""
+    cfg = profile_row.get("config")
+    if not isinstance(cfg, dict):
+        return None
+    targets_map = cfg.get("service_targets")
+    if not isinstance(targets_map, dict):
+        return None
+    workloads = [
+        str(w).casefold()
+        for svc, ws in targets_map.items()
+        if str(svc).casefold() == label
+        for w in (ws or ())
+        if w
+    ]
+    if not workloads:
+        return None
+    images_map = cfg.get("images") if isinstance(cfg.get("images"), dict) else {}
+    img_names = {
+        image_name(str(img)).casefold()
+        for wk, imgs in images_map.items()
+        if str(wk).casefold() in workloads
+        for img in (imgs or ())
+        if img
+    }
+    contexts: set[str] = set()
+    for art in cfg.get("artifacts") or ():
+        if not isinstance(art, dict):
+            continue
+        art_img = image_name(str(art.get("image") or "")).casefold()
+        if art_img and (art_img in img_names or art_img in workloads):
+            ctx = str(art.get("context") or "").strip().strip("/")
+            if ctx and ctx != ".":
+                contexts.add(ctx.casefold())
+            df = str(art.get("dockerfile") or "").strip()
+            if df and "/" in df:
+                contexts.add(df.rsplit("/", 1)[0].casefold())
+    if contexts:
+        ctx_hits = [
+            cand for cand in candidates
+            if any(
+                cand["symbol"].split("::", 1)[0].casefold().startswith(ctx + "/")
+                or cand["symbol"].split("::", 1)[0].casefold() == ctx
+                for ctx in contexts
+            )
+        ]
+        if len(ctx_hits) == 1:
+            return ctx_hits[0]
+    for token in sorted(img_names | set(workloads)):
+        if hit := _match_candidate(token, candidates, modules_of):
+            return hit
+    return None
+
+
 def _resolve_by_config_keys(
     found: list[dict[str, Any]],
     profiles: list[dict[str, Any]],
@@ -212,25 +303,25 @@ def _resolve_by_config_keys(
     caller_literals: frozenset[str],
 ) -> list[tuple[str, dict[str, Any], str, str]]:
     """Score diverging config keys across profiles and pick the key that disambiguates `found` best."""
-    by_key: dict[str, dict[str, tuple[str, str]]] = defaultdict(dict)
+    by_key: dict[str, dict[str, tuple[str, str, dict[str, Any]]]] = defaultdict(dict)
     for row in sorted(profiles, key=lambda p: (p["profile"], p.get("tool") or "", p.get("declared_in") or "")):
         prof = row["profile"]
         for key, value, site in _config_entries(row):
-            by_key[key].setdefault(prof, (value, site))
+            by_key[key].setdefault(prof, (value, site, row))
 
     best_score: tuple[int, int, int, str] | None = None
     best_picks: list[tuple[str, dict[str, Any], str, str]] = []
     for key, per_profile in sorted(by_key.items()):
-        distinct_values = {val for val, _ in per_profile.values()}
+        distinct_values = {val for val, _, _ in per_profile.values()}
         if len(distinct_values) < 2:
             continue
         picks: list[tuple[str, dict[str, Any], str, str]] = []
         for prof in sorted(per_profile):
-            val, site = per_profile[prof]
+            val, site, row = per_profile[prof]
             label = host_label(val)
             if not label:
                 continue
-            matched = _match_candidate(label, found, modules_of)
+            matched = _match_service_deployment(label, row, found, modules_of) or _match_candidate(label, found, modules_of)
             if matched is not None:
                 picks.append((prof, matched, site, f"{key}={val}"))
         if not picks:

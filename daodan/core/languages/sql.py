@@ -32,7 +32,7 @@ from .base import (
 from .comments import CommentToken, extract_sql_comments
 from .reading import code_lines
 
-__all__ = ["adapter"]
+__all__ = ["adapter", "statement_tables"]
 
 _LANGUAGE_NAME = "sql"
 
@@ -105,14 +105,241 @@ def _byte_span(content: str, start: int, end: int) -> list[int]:
     return [l0, c0, l1, c1]
 
 
+_HOLE_TOKEN = "__daodan_hole__"
+_SKIP_LEAD_WORDS = frozenset({
+    "begin", "commit", "end", "rollback", "savepoint", "release", "pragma",
+    "set", "show", "deallocate", "discard", "listen", "unlisten", "notify", "checkpoint",
+})
+
+
+def _leading_keyword(stmt: str) -> str:
+    idx = 0
+    size = len(stmt)
+    while idx < size:
+        if stmt[idx].isspace():
+            idx += 1
+        elif stmt.startswith("--", idx):
+            nl = stmt.find("\n", idx + 2)
+            idx = size if nl < 0 else nl + 1
+        elif stmt.startswith("/*", idx):
+            end = stmt.find("*/", idx + 2)
+            idx = size if end < 0 else end + 2
+        else:
+            break
+    start = idx
+    while idx < size and (stmt[idx].isalpha() or stmt[idx] == "_"):
+        idx += 1
+    return stmt[start:idx].casefold()
+
+
+def _replace_unquoted_holes(content: str) -> str | None:
+    """Replace `${...}` holes and PEP 249 `%s` / `%(name)s` placeholders outside SQL quotes and comments."""
+    out: list[str] = []
+    idx = 0
+    size = len(content)
+    while idx < size:
+        ch = content[idx]
+        if content.startswith("--", idx):
+            nl = content.find("\n", idx + 2)
+            end = size if nl < 0 else nl + 1
+            out.append(content[idx:end])
+            idx = end
+            continue
+        if content.startswith("/*", idx):
+            close = content.find("*/", idx + 2)
+            end = size if close < 0 else close + 2
+            out.append(content[idx:end])
+            idx = end
+            continue
+        if ch in ("'", '"', "`", "["):
+            quote = "]" if ch == "[" else ch
+            out.append(ch)
+            idx += 1
+            while idx < size:
+                cur = content[idx]
+                out.append(cur)
+                idx += 1
+                if cur == "\\" and quote == "'" and idx < size:
+                    out.append(content[idx])
+                    idx += 1
+                    continue
+                if cur == quote:
+                    if idx < size and content[idx] == quote:
+                        out.append(content[idx])
+                        idx += 1
+                        continue
+                    break
+            continue
+        if content.startswith("${", idx):
+            depth = 0
+            end = idx + 1
+            while end < size:
+                if content[end] == "{":
+                    depth += 1
+                elif content[end] == "}":
+                    depth -= 1
+                    if depth == 0:
+                        break
+                end += 1
+            if depth != 0:
+                return None
+            out.append(_HOLE_TOKEN)
+            idx = end + 1
+            continue
+        if ch == "%" and idx + 1 < size:
+            nxt = content[idx + 1]
+            if nxt == "%":
+                out.append("%")
+                idx += 2
+                continue
+            if nxt == "s" and (idx + 2 >= size or not (content[idx + 2].isalnum() or content[idx + 2] in ("_", "$"))):
+                if idx == 0 or not (content[idx - 1].isalnum() or content[idx - 1] in ("_", "$", ")", '"', "'", "`", "]")):
+                    out.append("?")
+                    idx += 2
+                    continue
+            if nxt == "(":
+                end = content.find(")s", idx + 2)
+                if end > idx + 2 and "\n" not in content[idx + 2:end] and (
+                    end + 2 >= size or not (content[end + 2].isalnum() or content[end + 2] in ("_", "$"))
+                ):
+                    out.append("?")
+                    idx = end + 2
+                    continue
+        out.append(ch)
+        idx += 1
+    return "".join(out)
+
+
+def _split_top_statements(content: str) -> list[tuple[int, str]]:
+    """Split `content` on top-level semicolons using `_mask_sql_comments` so comments and literals stay intact."""
+    masked = _mask_sql_comments(content)
+    parts: list[tuple[int, str]] = []
+    start = 0
+    for idx, ch in enumerate(masked):
+        if ch == ";":
+            chunk = content[start:idx].strip()
+            if chunk:
+                offset = start + (len(content[start:idx]) - len(content[start:idx].lstrip()))
+                parts.append((_line_no(content, offset), chunk))
+            start = idx + 1
+    tail = content[start:].strip()
+    if tail:
+        offset = start + (len(content[start:]) - len(content[start:].lstrip()))
+        parts.append((_line_no(content, offset), tail))
+    return parts
+
+
+def statement_tables(content: str) -> tuple[list[dict[str, object]], bool, bool]:
+    """Parse ANSI/vendor-neutral SQL via `sqlglot` AST into table reads/writes and DDL declarations.
+
+    Returns `(rows, has_dynamic_table, parse_failed)` where each row is
+    `{"line": int, "link": "scrive"|"legge", "schema": str, "table": str, "raw": str, "ddl": bool}`.
+    """
+    try:
+        import sqlglot  # type: ignore
+        from sqlglot import exp  # type: ignore
+    except Exception:
+        return [], False, True
+
+    statements = _split_top_statements(content)
+    if not statements:
+        return [], False, False
+
+    rows: list[dict[str, object]] = []
+    dynamic_table = False
+    parse_failed = False
+
+    for stmt_line, stmt_text in statements:
+        if _leading_keyword(stmt_text) in _SKIP_LEAD_WORDS:
+            continue
+        prepared = _replace_unquoted_holes(stmt_text)
+        if prepared is None:
+            parse_failed = True
+            continue
+        try:
+            try:
+                parsed_nodes = sqlglot.parse(prepared)
+            except sqlglot.errors.ParseError:
+                # SQLite's grammar also accepts identifiers quoted with backticks or square brackets.
+                if "`" not in prepared and "[" not in prepared:
+                    raise
+                parsed_nodes = sqlglot.parse(prepared, read="sqlite")
+        except Exception:
+            parse_failed = True
+            continue
+        for ast_node in parsed_nodes:
+            if ast_node is None:
+                continue
+            ctes = {
+                str(cte.alias_or_name).casefold()
+                for cte in ast_node.find_all(exp.CTE)
+                if getattr(cte, "alias_or_name", None)
+            }
+            write_ids: set[int] = set()
+            ddl_ids: set[int] = set()
+            if isinstance(ast_node, exp.Create):
+                create_kind = str(ast_node.args.get("kind") or "").upper()
+                if create_kind in ("TABLE", "VIEW", "MATERIALIZED VIEW"):
+                    target = ast_node.this.this if isinstance(ast_node.this, exp.Schema) else ast_node.this
+                    if isinstance(target, exp.Table):
+                        write_ids.add(id(target))
+                        ddl_ids.add(id(target))
+                else:
+                    continue
+            elif isinstance(ast_node, exp.Insert):
+                target = ast_node.this.this if isinstance(ast_node.this, exp.Schema) else ast_node.this
+                if isinstance(target, exp.Table):
+                    write_ids.add(id(target))
+            elif isinstance(ast_node, (exp.Update, exp.Delete, exp.Merge)):
+                target = ast_node.this
+                if isinstance(target, exp.Table):
+                    write_ids.add(id(target))
+            elif isinstance(ast_node, exp.TruncateTable):
+                for tbl in ast_node.find_all(exp.Table):
+                    write_ids.add(id(tbl))
+
+            seen_stmt: set[tuple[str, str, str, bool]] = set()
+            for tbl in ast_node.find_all(exp.Table):
+                if tbl.find_ancestor(exp.Reference, exp.ForeignKey) is not None:
+                    continue
+                raw_name = str(getattr(tbl, "name", None) or "")
+                raw_schema = str(getattr(tbl, "db", None) or "")
+                raw_catalog = str(getattr(tbl, "catalog", None) or "")
+                if not raw_name:
+                    continue
+                if any(_HOLE_TOKEN in part.casefold() for part in (raw_name, raw_schema, raw_catalog)):
+                    dynamic_table = True
+                    continue
+                low_name = raw_name.casefold()
+                low_schema = raw_schema.casefold()
+                if not low_schema and low_name in ctes:
+                    continue
+                if low_name == "dual" or low_schema == "information_schema":
+                    continue
+                link = "scrive" if id(tbl) in write_ids else "legge"
+                is_ddl = id(tbl) in ddl_ids
+                dedup_key = (link, low_schema, low_name, is_ddl)
+                if dedup_key in seen_stmt:
+                    continue
+                seen_stmt.add(dedup_key)
+                rows.append({
+                    "line": stmt_line,
+                    "link": link,
+                    "schema": low_schema,
+                    "table": low_name,
+                    "raw": raw_name,
+                    "ddl": is_ddl,
+                })
+    return rows, dynamic_table, parse_failed
+
+
 def _try_sqlglot_tables(content: str) -> tuple[set[str], set[str], bool]:
-    """Use optional sqlglot AST parser when installed to extract referenced tables and CTEs."""
+    """Use optional sqlglot AST parser when installed to extract CTE names."""
     try:
         import sqlglot  # type: ignore
         from sqlglot import exp  # type: ignore
     except Exception:
         return set(), set(), False
-    tables: set[str] = set()
     ctes: set[str] = set()
     try:
         for ast_node in sqlglot.parse(content):
@@ -122,15 +349,9 @@ def _try_sqlglot_tables(content: str) -> tuple[set[str], set[str], bool]:
                 alias = getattr(cte, "alias", None)
                 if alias:
                     ctes.add(str(alias).lower())
-            for tbl in ast_node.find_all(exp.Table):
-                tname = getattr(tbl, "name", None)
-                if tname:
-                    db = getattr(tbl, "db", None)
-                    full = f"{db}.{tname}" if db else str(tname)
-                    tables.add(full)
     except Exception:
         return set(), set(), False
-    return tables - ctes, ctes, True
+    return set(), ctes, True
 
 
 def _line_no(content: str, idx: int) -> int:
@@ -317,6 +538,7 @@ def _parse(
     language: str = _LANGUAGE_NAME,
     *,
     masked_content: str | None = None,
+    subprograms: dict[int, FunctionInfo] | None = None,
 ) -> ParseResult:
     masked = masked_content if masked_content is not None else _mask_sql_comments(content)
     classes: list[ClassInfo] = []
@@ -356,6 +578,8 @@ def _parse(
             line_number=_line_no(masked, m.start()),
         )
         functions.append(fn)
+        if subprograms is not None:
+            subprograms[m.start("name")] = fn
         exported.append(name)
         ddl_spans.append((m.start(), m.end("name"), name, "function", fn))
     for m in _CREATE_PROCEDURE_RE.finditer(masked):
@@ -369,6 +593,8 @@ def _parse(
         # Use visibility to mark as procedure for downstream reporting.
         fn.visibility = "procedure"
         functions.append(fn)
+        if subprograms is not None:
+            subprograms[m.start("name")] = fn
         exported.append(name)
         ddl_spans.append((m.start(), m.end("name"), name, "function", fn))
 
@@ -403,7 +629,7 @@ def _parse(
 
     ddl_spans.sort(key=lambda item: item[0])
     cte_names = {m.group("name").lower() for m in _CTE_RE.finditer(masked)}
-    sg_tables, sg_ctes, has_sqlglot = _try_sqlglot_tables(content)
+    _, sg_ctes, has_sqlglot = _try_sqlglot_tables(content)
     cte_names.update(sg_ctes)
 
     declarations = []

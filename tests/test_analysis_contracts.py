@@ -24,6 +24,8 @@ def test_the_catalog_describes_every_producer_and_is_detached_from_the_registry(
         for field in ("input", "output"):
             Draft202012Validator.check_schema(contract[field])
         assert set(contract["tasks"]).issubset(catalog["tasks"])
+        assert contract["continuations"] == list(step.AFTER_FAILURE)
+        assert contract["after_failure"] == next(iter(step.AFTER_FAILURE), None)
         inputs = contract["input"]["properties"]["inputs"]
         assert set(inputs["properties"]) == set(step.INPUTS) <= produced
         assert set(inputs["required"]) == set(step.INPUTS) - set(step.OPTIONAL)
@@ -148,7 +150,7 @@ def test_programmatic_and_json_calls_share_order_history_and_partial_results(che
 
 @pytest.mark.parametrize("discovery,failed,expected", [
     (True, "recognize_stack", ["recognize_stack", "find_modules", "find_entry_points", "check_dependencies"]),
-    (False, "link_calls", ["recognize_stack", "find_modules", "link_calls", "find_entry_points"]),
+    (False, "link_calls", ["recognize_stack", "find_modules", "link_calls", "find_entry_points", "check_dependencies"]),
     (False, "assemble_graph", list(pipeline.IDS[2:])),
 ])
 def test_failure_continuation_is_scoped_to_the_plan(checkout, discovery, failed, expected):
@@ -164,6 +166,24 @@ def test_failure_continuation_is_scoped_to_the_plan(checkout, discovery, failed,
                 assert "private" not in json.dumps(reply)
         assert calls == expected
         assert "private diagnostic" in session.reports[failed]["failed"]
+
+
+@pytest.mark.parametrize("batch", [False, True])
+@pytest.mark.parametrize("failed", ["link_calls", "find_entry_points", "run_and_observe", "assemble_graph"])
+def test_a_blocking_failure_keeps_only_the_selected_independent_steps(checkout, batch, failed):
+    calls = []
+    failures = {failed: pipeline.StepFailed("unavailable", "retry")}
+    if failed == "link_calls":
+        failures["find_entry_points"] = pipeline.StepFailed("missing entry data", "retry")
+    registry = _services(calls, **failures)
+    if batch:
+        pipeline.run(checkout[1], registry=registry, fast_scan=True, run_commands="none")
+    else:
+        with analysis.Session(*checkout, registry=registry, fast_scan=True) as session:
+            while session.request() is not None:
+                session.run_next()
+    assert calls == [*pipeline.IDS[2:pipeline.IDS.index(failed) + 1], *registry.require(failed).AFTER_FAILURE]
+    assert calls.count("check_dependencies") == 1
 
 
 @pytest.mark.parametrize("batch", [False, True])
@@ -345,7 +365,7 @@ def test_a_new_language_can_specialize_the_graph_strategy_without_changing_the_e
         @property
         def descriptor(self):
             from dataclasses import replace
-            return replace(super().descriptor, policy=analyzer_strategy.ContainerPolicy(required=False))
+            return replace(super().descriptor, needs_container=False)
 
     example = SimpleNamespace(STRATEGY=Example, NAME="example-index", LANGUAGES=("example",), UNIT_KINDS=(),
                               NEEDS_CONTAINER=True, MIN_FREE=1, index=lambda *args: {})

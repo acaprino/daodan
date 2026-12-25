@@ -16,6 +16,14 @@ from daodan.core import preparation
 from daodan.core import snapshot
 
 
+@pytest.fixture(autouse=True)
+def approve_requested_node_hosts_for_fake_engine(tmp_path):
+    project = str((tmp_path / "project").resolve())
+    asked, _ = egress.preflight(project, preparation.toolchains([], required=["node"])["hosts"])
+    for row in asked:
+        egress.respond(row["host"], project, "once")
+
+
 @pytest.fixture
 def engine(tmp_path, monkeypatch):
     states, phases, written, arrived = {}, [], set(), {}
@@ -23,7 +31,14 @@ def engine(tmp_path, monkeypatch):
     monkeypatch.setattr(container, "find_engine", lambda: fake)
     monkeypatch.setattr(container, "free_memory", lambda: 16 * 2**30)
     monkeypatch.setattr(container, "volume_registry", lambda: tmp_path / "registry")
-    monkeypatch.setattr(container, "start_proxy", lambda *args: None)
+    def start_proxy(engine_, _box, network, *rest):
+        """As the proxy's start ends (`container.name_resolver`): a volume of the run in course is the resolver of its
+        network. The run removes it at its end: the seed keeps its own two volumes, not this one."""
+        volume = f"daodan-dns-{network[-12:]}"
+        container.hold("names", volume)
+        container.cli(engine_, "volume", "create", volume)
+        monkeypatch.setitem(container.RESOLVERS, network, volume)
+    monkeypatch.setattr(container, "start_proxy", start_proxy)
     def cli(_engine, *args, **options):
         if args[:2] == ("volume", "create"):
             states[args[2]] = set()
@@ -66,7 +81,9 @@ def engine(tmp_path, monkeypatch):
             work.add("node_modules/restored")
         elif name == "node-generate":  # the lifecycle scripts, behind the restore's proxy, as 65532 (`T3.A.6d`, `T1.F.3`)
             assert network.startswith("daodan-net-") and copy is None and opts["flags"] == container.RESTORE
-            assert opts["env"]["HTTPS_PROXY"] == f"http://proxy:{container.PROXY_PORT}"
+            _, mount = container.resolver(network)  # told of no proxy: its names are asked to its network's
+            assert "volume-subpath=resolv.conf" in mount and mount.endswith(",readonly")
+            assert not any("_proxy" in key.lower() for key in opts["env"])
             assert work == {"node_modules/restored"} and "npm rebuild" in command[-1]
         elif name == "clone-node":
             assert network == "none" and all(v.endswith(":ro") for v in volumes[2:])
@@ -120,9 +137,6 @@ def test_tsc_index_and_observer_share_one_restore_and_isolate_every_consumer(tmp
         container_runner.runner(manifest, fake)(tsc)
         assert [name for name, _, _ in phases].count("node-restore") == 2
         assert len(volumes) == 4
-        for host in ("github.com", "codeload.github.com", "objects.githubusercontent.com",
-                     "release-assets.githubusercontent.com"):  # mise takes node from GitHub: approved for this analysis
-            egress.respond(host, str(project.resolve()), "once")
         container_runner.runner(manifest, fake)(tsc, toolchains=[{"tool": "node", "version": "20.19.0"}])
         assert [name for name, _, _ in phases].count("node-restore") == 3
     assert volumes == {}
@@ -197,8 +211,8 @@ def test_failed_node_seed_is_removed_before_the_consumer_can_start(tmp_path, mon
 
 def _refusing(monkeypatch, lines):
     """The proxies started, each with the project it serves; the first, the seed's, says `lines` in its log."""
-    started, cli = [], container.cli
-    monkeypatch.setattr(container, "start_proxy", lambda *args: started.append(args))
+    started, cli, start = [], container.cli, container.start_proxy
+    monkeypatch.setattr(container, "start_proxy", lambda *args: started.append(args) or start(*args))
     monkeypatch.setattr(container, "cli", lambda engine, *args, **options: subprocess.CompletedProcess(
         args, 0, "".join(f"{egress.MARK}{line}\n" for line in lines).encode(), b"")
         if args[:1] == ("logs",) and started and args[1] == started[0][1] else cli(engine, *args, **options))

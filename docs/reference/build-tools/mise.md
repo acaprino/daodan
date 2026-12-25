@@ -13,7 +13,7 @@ installs the toolchains any project declares, in every step that runs in the con
 | Official site | [mise.jdx.dev](https://mise.jdx.dev/) · [github.com/jdx/mise](https://github.com/jdx/mise) |
 | Pinned version | `2026.11.8`, the Linux x64 binary with its SHA-256 (`preparation/mise.py`, `VERSION` and `BINARY`) |
 | Trigger files (tasks) | `mise.toml`, `.mise.toml`, `mise/config.toml`, `.mise/config.toml`, `.config/mise.toml`, `.config/mise/mise.toml`, `.config/mise/config.toml` (`premap/command_nodes.py`, `MISEFILES`) |
-| Trigger (toolchains) | a `toolchains` entry of `premap.json` with a version, a name or a range (`preparation.is_range`) |
+| Trigger (toolchains) | A project declaration or a tool required by a command. `versions.tool_request` classifies declarations. |
 | `build-tools.json` gate | none: the source runs on every project |
 
 ## In the pipeline
@@ -37,21 +37,27 @@ What differs from the family
 - In step 7 a `mise` module gets the toolchains declared by mise configurations and `.tool-versions` files in its
   folder and the folders above it, the nearest declaration of each tool (`preparation/mise.py`, `toolchains_at`).
 
-## Installer of declared toolchains
+## Project toolchains
+
+**Example.** A Python command with no version requirement gets the latest stable Python. A sibling module
+that declares a version keeps it. The model supplies neither version. Kiri resolves the unversioned tool with
+`mise latest` once during preparation and uses that release for execution. If resolution fails or the answer
+is a preview, preparation stops and reports the missing tool.
 
 `preparation.toolchains` installs each toolchain the pre-map states at the most specific release its declaration
 allows: what the project states is kept, and each level it does not state takes the newest release. It wraps every
 program of it in `/daodan/state/tools/bin`
-([Install the most specific version of each declared toolchain, with mise, in the container](../../adr/2026-12-12-install-the-most-specific-declared-toolchain-version-with-mise.md)).
+([Resolve project toolchains in Kiri and use the latest stable release by default](../../adr/2026-12-23-resolve-project-toolchains-and-use-the-latest-stable-by-default.md)).
 
 - Tools with an installer: `node`, `go`, `python`, `java`, `ruby`, `rust`, `dotnet`, `swift`, `zig`, `bun`, `deno`,
-  `cmake`, `bazel`, `uv`, `maven`, `gradle` (`MISE_HOSTS`, which also names the hosts each download needs).
+  `cmake`, `bazel`, `uv`, `maven`, `gradle`, `ant`, `clojure`, `sbt`, `just`, `task`, `meson`, `tox`, `poetry`,
+  `pnpm`, `yarn`, `npm`, `helm`, `ninja`. `MISE_HOSTS` records known endpoints. Further hosts require approval.
 - A whole or partial version (`EXACT`) and a name (`NAME`: `lts`, `lts/hydrogen`, `latest`, `stable`, `nightly`) go to
   mise as written: mise turns a partial version into the newest release that starts with it, and a name into a release
   through its own aliases. nvm's names that mise does not take become mise's for Node: `node` and `stable` are
   `latest`, `lts/*` is `lts` (`node.NVM`).
-- A range is anything else, an x-range such as `20.x` included (`is_range`). Its tool's official resolver turns it into
-  one release in the container (`RESOLVERS`), and mise installs that release. For Node, Bun and Deno, npm's semver,
+- A range includes an x-range such as `20.x` (`versions.tool_request`). Its tool's official resolver turns it into
+  one release in the container (`RESOLVERS`), and mise installs that release. For Node, npm, Bun and Deno, npm's semver,
   from the npm of Daodan's pinned Node, picks the newest release of `mise ls-remote <tool>` that satisfies every range
   of the tool (`node.newest`). For Python, the pinned uv picks the newest final CPython of its built-in download list
   that every PEP 440 specifier admits (`python.newest`). A range of any other tool is a gap.
@@ -71,7 +77,8 @@ Step 4, in each folder with a configuration, with `MISE_TRUSTED_CONFIG_PATHS=/wo
 mise tasks ls --json --hidden
 ```
 
-Preparation: `install -m 755 /daodan/state/in/mise /daodan/state/tools/bin/mise`, then for each toolchain:
+Preparation installs mise with `install -m 755 /daodan/state/in/mise /daodan/state/tools/bin/mise`.
+For an unconstrained tool, `mise latest <tool>` supplies the release for both commands below.
 
 ```sh
 MISE_DATA_DIR=/daodan/state/tools/mise MISE_YES=1 /daodan/state/tools/bin/mise install <tool>@<version>
@@ -81,7 +88,7 @@ MISE_DATA_DIR=/daodan/state/tools/mise MISE_YES=1 /daodan/state/tools/bin/mise b
 Each program found is wrapped as `exec env … mise x <tool>@<version> -- <program> "$@"`.
 
 A range is resolved first, in the same line, and the release is kept in `$v` for `mise install <tool>@"$v"`. Node,
-Bun and Deno, after the pinned Node is unpacked:
+npm, Bun and Deno, after the pinned Node is unpacked:
 
 ```sh
 mise ls-remote <tool> | /daodan/state/tools/node/bin/node -e <newest> -- <npm's semver> <tool>@<ranges> <range>...
@@ -110,7 +117,7 @@ mise run <task>
   `folder`.
 - [`daodan/core/preparation/mise.py`](../../../daodan/core/preparation/mise.py): the pin, `ENV`, `toolchains_at`.
 - [`daodan/core/preparation/__init__.py`](../../../daodan/core/preparation/__init__.py): `toolchains`, `_requests`,
-  `is_range`, `EXACT`, `NAME`, `RESOLVERS`, `MISE_HOSTS`.
+  `RESOLVERS`, `MISE_HOSTS`. [Version matching](../../../daodan/core/versions.py) classifies each request.
 - [`daodan/core/preparation/node.py`](../../../daodan/core/preparation/node.py): `newest`, `NVM`, `SEMVER`.
 - [`daodan/core/preparation/python.py`](../../../daodan/core/preparation/python.py): `newest`.
 - [`daodan/core/container_runner.py`](../../../daodan/core/container_runner.py): `TOOLS["mise"]` and `plan`.
@@ -119,12 +126,12 @@ mise run <task>
 
 - Not read as task files: the personal `*.local.toml`, the `conf.d/*.toml` fragments and the `mise.<env>.toml` of an
   environment.
-- `toolchain_unavailable`: a tool without an installer, a declaration without a version, an image's tag that names no
-  release, a range of a tool no resolver reads (all but Node, Bun, Deno and Python), a range no release satisfies, a
+- `toolchain_unavailable`: a tool without an installer, an unavailable stable release, an image's tag that names no
+  release, a range of a tool no resolver reads (all but Node, npm, Bun, Deno and Python), a range no release satisfies, a
   JDK vendor mise does not carry (`ADOPTOPENJDK`, `APPLE`, `HEWLETT_PACKARD`), or a second version or name of a tool in
   one run.
 - A partial version, a name and a range resolve to the newest release on the day of the run: two runs can install two
-  releases. The newest CPython is the newest the pinned uv knows.
+  releases. Python ranges use the newest CPython that uv knows. Unconstrained Python follows mise.
 - An install that fails writes `DAODAN-MISSING <tool>@<version>` on the preparation's log, read back as a
   `toolchain_unavailable` gap (`preparation.missing`).
 - Step 7 runs tasks with `MISE_TASK_RUN_AUTO_INSTALL=false`: a toolchain the preparation did not install is the

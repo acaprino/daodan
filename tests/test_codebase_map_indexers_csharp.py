@@ -39,7 +39,7 @@ from daodan.core import preparation  # noqa: E402
 from daodan.core import resolve_edges  # noqa: E402
 import test_codebase_map_code_graph as graph_tests  # noqa: E402
 from daodan.core.indexers import csharp  # noqa: E402
-from test_codebase_map_container import FAKE_CLI  # noqa: E402
+from test_codebase_map_container import FAKE_CLI, PROXY  # noqa: E402
 from test_codebase_map_indexers_jvm import PLAY, Recorder, digest, log  # noqa: E402
 
 GLOBAL_JSON = {"tool": "dotnet", "version": "8.0.404", "declared_in": "global.json"}
@@ -228,7 +228,8 @@ class RunTest(unittest.TestCase):
     def created(self) -> list[list[str]]:
         path = self.state / "calls.jsonl"
         calls = [json.loads(row) for row in path.read_text(encoding="utf-8").splitlines()] if path.exists() else []
-        return [call for call in calls if call[0] == "create"]
+        # but the one that only receives the run's resolver file and never starts (`container.name_resolver`)
+        return [call for call in calls if call[0] == "create" and call[-1] != "true"]
 
     def arrived(self, phase: int = 1) -> Path:
         """The file system of a created container (0 is the proxy, 1 the preparation)."""
@@ -256,7 +257,7 @@ class RunTest(unittest.TestCase):
         self.play_success()
         self.index()
         script = self.script("prepare")
-        setup = preparation.setup(["dotnet"])["lines"][0]
+        setup = "latest dotnet"
         restore = preparation.restore("dotnet", [".", "tools/T"])
         source = f"tar -xzf {preparation.IN}/scip-dotnet.tar.gz -C {csharp.HOME}/src --strip-components=1 || return"
         build = (f"{preparation.T}/dotnet/dotnet publish ScipDotnet/ScipDotnet.csproj -c Release -f $f"
@@ -265,7 +266,7 @@ class RunTest(unittest.TestCase):
             self.assertIn(line, script)
         self.assertLess(script.index(setup), script.index("step tool"))
         self.assertLess(script.index("step tool"), script.index("step restore"))
-        self.assertNotIn("mise", script)
+        self.assertIn("mise install dotnet@", script)
         self.assertNotIn(" index ", script)  # the indexer runs with no network, in the execution
         carried = self.arrived(1) / preparation.IN.lstrip("/")
         self.assertEqual((carried / "scip-dotnet.tar.gz").read_bytes(), TOOL)
@@ -278,7 +279,10 @@ class RunTest(unittest.TestCase):
         proxy, prepare, execute = self.created()
         for phase in (prepare, execute):
             self.assertIn("DOTNET_PROCESSOR_COUNT", " ".join(phase))
-        self.assertEqual(proxy[proxy.index(str(container.PROXY_PORT)) + 1:], ["api.nuget.org"])
+        routed = proxy[proxy.index(PROXY) + 1:]
+        self.assertIn("api.nuget.org", routed)
+        self.assertIn("mise-versions.jdx.dev", routed)
+        self.assertLessEqual(set(routed), {"api.nuget.org", *preparation.MISE_OWN, *preparation.MISE_HOSTS["dotnet"]})
         self.assertTrue(prepare[prepare.index("--network") + 1].startswith("daodan-net-"))
         self.assertEqual(execute[execute.index("--network") + 1], prepare[prepare.index("--network") + 1])  # T1.F.3
         for call in (prepare, execute):

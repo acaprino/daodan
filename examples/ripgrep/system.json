@@ -3,23 +3,33 @@
   "root": "ripgrep",
   "scope": "sistema",
   "commit": "3e85c6c148fdce38a99ceeb9d2780dc7b03b4a4f",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "nodes": [
     {
       "name": "ripgrep",
       "type": "altro",
-      "members": ["."],
+      "members": [
+        "."
+      ],
       "what": "Line-oriented recursive regex search CLI (rg) and reusable Rust search library ecosystem (globset, ignore, grep, grep-cli, grep-matcher, grep-regex, grep-pcre2, grep-searcher, grep-printer).",
       "proof": [
-        { "at": "Cargo.toml:2", "has": "name = \"ripgrep\"" },
-        { "at": "Cargo.toml:30", "has": "path = \"crates/core/main.rs\"" }
+        {
+          "at": "Cargo.toml:2",
+          "has": "name = \"ripgrep\""
+        },
+        {
+          "at": "Cargo.toml:30",
+          "has": "path = \"crates/core/main.rs\""
+        }
       ]
     },
     {
       "name": "rg CLI",
       "type": "applicazione",
       "inside": "ripgrep",
-      "on": ["Terminal"],
+      "on": [
+        "Terminal"
+      ],
       "members": [
         "Cargo.toml",
         "Cargo.lock",
@@ -31,8 +41,14 @@
       ],
       "what": "Executable command-line application (rg) that parses flags and config, walks directories, searches files or stdin, prints matches or JSON, and generates help, man pages, and shell completions.",
       "proof": [
-        { "at": "Cargo.toml:31", "has": "name = \"rg\"" },
-        { "at": "crates/core/main.rs:43", "has": "fn main() -> ExitCode" }
+        {
+          "at": "Cargo.toml:31",
+          "has": "name = \"rg\""
+        },
+        {
+          "at": "crates/core/main.rs:43",
+          "has": "fn main() -> ExitCode"
+        }
       ]
     },
     {
@@ -49,8 +65,14 @@
       ],
       "what": "Command-line interface parser that merges RIPGREP_CONFIG_PATH rc arguments with argv via lexopt, loads -f pattern files, and builds high-level search, walker, matcher, and printer configurations.",
       "proof": [
-        { "at": "crates/core/flags/parse.rs:49", "has": "pub(crate) fn parse() -> ParseResult<HiArgs>" },
-        { "at": "crates/core/flags/hiargs.rs:117", "has": "pub(crate) fn from_low_args(mut low: LowArgs)" }
+        {
+          "at": "crates/core/flags/parse.rs:49",
+          "has": "pub(crate) fn parse() -> ParseResult<HiArgs>"
+        },
+        {
+          "at": "crates/core/flags/hiargs.rs:117",
+          "has": "pub(crate) fn from_low_args(mut low: LowArgs)"
+        }
       ]
     },
     {
@@ -66,8 +88,14 @@
       ],
       "what": "Core runtime dispatcher for single-threaded and parallel search, file listing, type listing, stdin reading, decompression/preprocessor delegation, and summary statistics.",
       "proof": [
-        { "at": "crates/core/main.rs:77", "has": "fn run(result: crate::flags::ParseResult<HiArgs>)" },
-        { "at": "crates/core/search.rs:245", "has": "pub(crate) fn search(" }
+        {
+          "at": "crates/core/main.rs:77",
+          "has": "fn run(result: crate::flags::ParseResult<HiArgs>)"
+        },
+        {
+          "at": "crates/core/search.rs:245",
+          "has": "pub(crate) fn search("
+        }
       ]
     },
     {
@@ -80,8 +108,14 @@
       ],
       "what": "Generates short and long --help text, --version / --pcre2-version banners, roff man pages, and shell completion scripts for bash, zsh, fish, nushell, and PowerShell.",
       "proof": [
-        { "at": "crates/core/main.rs:367", "has": "fn generate(mode: crate::flags::GenerateMode)" },
-        { "at": "crates/core/flags/doc/man.rs:27", "has": "pub(crate) fn generate() -> String" }
+        {
+          "at": "crates/core/main.rs:367",
+          "has": "fn generate(mode: crate::flags::GenerateMode)"
+        },
+        {
+          "at": "crates/core/flags/doc/man.rs:27",
+          "has": "pub(crate) fn generate() -> String"
+        }
       ]
     },
     {
@@ -96,8 +130,14 @@
       ],
       "what": "Cargo build script injecting git revision hash and Windows MSVC long-path/UTF-8 manifest, static CRT linker config, Homebrew formula, and Debian packaging metadata.",
       "proof": [
-        { "at": "build.rs:1", "has": "fn main()" },
-        { "at": "pkg/windows/Manifest.xml:25", "has": "<ws2:longPathAware>true</ws2:longPathAware>" }
+        {
+          "at": "build.rs:1",
+          "has": "fn main()"
+        },
+        {
+          "at": "pkg/windows/Manifest.xml:25",
+          "has": "<ws2:longPathAware>true</ws2:longPathAware>"
+        }
       ]
     },
     {
@@ -110,30 +150,52 @@
       ],
       "what": "Recursive single-threaded and parallel directory traversal with gitignore, .ignore, .rgignore, file-type, and glob filtering.",
       "proof": [
-        { "at": "crates/ignore/Cargo.toml:2", "has": "name = \"ignore\"" },
-        { "at": "crates/globset/Cargo.toml:2", "has": "name = \"globset\"" }
+        {
+          "at": "crates/ignore/Cargo.toml:2",
+          "has": "name = \"ignore\""
+        },
+        {
+          "at": "crates/globset/Cargo.toml:2",
+          "has": "name = \"globset\""
+        }
       ]
     },
     {
       "name": "Ignore and directory walker",
       "type": "altro",
       "inside": "Directory walker and ignore engine",
-      "members": ["crates/ignore"],
+      "members": [
+        "crates/ignore"
+      ],
       "what": "Workspace crate ignore implementing parallel work-stealing directory walks, hierarchical .gitignore/.ignore/.rgignore/.git/info/exclude matching, global git config parsing, and file type filters.",
       "proof": [
-        { "at": "crates/ignore/src/walk.rs:510", "has": "pub struct WalkBuilder" },
-        { "at": "crates/ignore/src/dir.rs:454", "has": "\".gitignore\"" }
+        {
+          "at": "crates/ignore/src/walk.rs:510",
+          "has": "pub struct WalkBuilder"
+        },
+        {
+          "at": "crates/ignore/src/dir.rs:454",
+          "has": "\".gitignore\""
+        }
       ]
     },
     {
       "name": "Glob matcher",
       "type": "altro",
       "inside": "Directory walker and ignore engine",
-      "members": ["crates/globset"],
+      "members": [
+        "crates/globset"
+      ],
       "what": "Workspace crate globset compiling sets of shell-style globs into fast regex and literal matchers for ignore rules, overrides, file types, and decompression globs.",
       "proof": [
-        { "at": "crates/globset/src/lib.rs:320", "has": "pub struct GlobSet" },
-        { "at": "crates/globset/src/lib.rs:597", "has": "pub struct GlobSetBuilder" }
+        {
+          "at": "crates/globset/src/lib.rs:320",
+          "has": "pub struct GlobSet"
+        },
+        {
+          "at": "crates/globset/src/lib.rs:597",
+          "has": "pub struct GlobSetBuilder"
+        }
       ]
     },
     {
@@ -151,85 +213,147 @@
       ],
       "what": "Composable Rust library suite providing pattern matching traits, Rust regex and optional PCRE2 engines, line-oriented file/stream searching, output printers, and CLI process helpers.",
       "proof": [
-        { "at": "crates/grep/Cargo.toml:2", "has": "name = \"grep\"" },
-        { "at": "crates/grep/src/lib.rs:15", "has": "pub extern crate grep_cli as cli;" }
+        {
+          "at": "crates/grep/Cargo.toml:2",
+          "has": "name = \"grep\""
+        },
+        {
+          "at": "crates/grep/src/lib.rs:15",
+          "has": "pub extern crate grep_cli as cli;"
+        }
       ]
     },
     {
       "name": "Grep facade",
       "type": "altro",
       "inside": "Grep search library",
-      "members": ["crates/grep"],
+      "members": [
+        "crates/grep"
+      ],
       "what": "High-level re-export crate exposing grep-cli, grep-matcher, grep-regex, optional grep-pcre2, grep-searcher, and grep-printer under a single namespace.",
       "proof": [
-        { "at": "crates/grep/src/lib.rs:15", "has": "pub extern crate grep_cli as cli;" },
-        { "at": "crates/grep/src/lib.rs:21", "has": "pub extern crate grep_searcher as searcher;" }
+        {
+          "at": "crates/grep/src/lib.rs:15",
+          "has": "pub extern crate grep_cli as cli;"
+        },
+        {
+          "at": "crates/grep/src/lib.rs:21",
+          "has": "pub extern crate grep_searcher as searcher;"
+        }
       ]
     },
     {
       "name": "Matcher abstraction",
       "type": "altro",
       "inside": "Grep search library",
-      "members": ["crates/matcher"],
+      "members": [
+        "crates/matcher"
+      ],
       "what": "Workspace crate grep-matcher defining the Matcher and Captures traits and replacement string interpolation shared by regex engines, searcher, and printer.",
       "proof": [
-        { "at": "crates/matcher/src/lib.rs:546", "has": "pub trait Matcher" },
-        { "at": "crates/matcher/src/lib.rs:379", "has": "pub trait Captures" }
+        {
+          "at": "crates/matcher/src/lib.rs:546",
+          "has": "pub trait Matcher"
+        },
+        {
+          "at": "crates/matcher/src/lib.rs:379",
+          "has": "pub trait Captures"
+        }
       ]
     },
     {
       "name": "Rust regex engine",
       "type": "altro",
       "inside": "Grep search library",
-      "members": ["crates/regex"],
+      "members": [
+        "crates/regex"
+      ],
       "what": "Workspace crate grep-regex implementing Matcher over regex-automata with literal extraction, line-terminator handling, and multi-line support.",
       "proof": [
-        { "at": "crates/regex/src/matcher.rs:24", "has": "pub struct RegexMatcherBuilder" },
-        { "at": "crates/regex/src/matcher.rs:367", "has": "pub struct RegexMatcher" }
+        {
+          "at": "crates/regex/src/matcher.rs:24",
+          "has": "pub struct RegexMatcherBuilder"
+        },
+        {
+          "at": "crates/regex/src/matcher.rs:367",
+          "has": "pub struct RegexMatcher"
+        }
       ]
     },
     {
       "name": "PCRE2 regex engine",
       "type": "altro",
       "inside": "Grep search library",
-      "members": ["crates/pcre2"],
+      "members": [
+        "crates/pcre2"
+      ],
       "what": "Optional workspace crate grep-pcre2 implementing Matcher via PCRE2 for look-around assertions, backreferences, and JIT compilation.",
       "proof": [
-        { "at": "crates/pcre2/src/matcher.rs:12", "has": "pub struct RegexMatcherBuilder" },
-        { "at": "crates/pcre2/src/matcher.rs:302", "has": "pub struct RegexMatcher" }
+        {
+          "at": "crates/pcre2/src/matcher.rs:12",
+          "has": "pub struct RegexMatcherBuilder"
+        },
+        {
+          "at": "crates/pcre2/src/matcher.rs:302",
+          "has": "pub struct RegexMatcher"
+        }
       ]
     },
     {
       "name": "Line searcher",
       "type": "altro",
       "inside": "Grep search library",
-      "members": ["crates/searcher"],
+      "members": [
+        "crates/searcher"
+      ],
       "what": "Workspace crate grep-searcher performing line-oriented and multi-line searching over memory-mapped files, buffered readers, and slices with encoding transcoding and binary detection.",
       "proof": [
-        { "at": "crates/searcher/src/searcher/mod.rs:612", "has": "pub struct Searcher" },
-        { "at": "crates/searcher/src/searcher/mod.rs:658", "has": "pub fn search_path" }
+        {
+          "at": "crates/searcher/src/searcher/mod.rs:612",
+          "has": "pub struct Searcher"
+        },
+        {
+          "at": "crates/searcher/src/searcher/mod.rs:658",
+          "has": "pub fn search_path"
+        }
       ]
     },
     {
       "name": "Result printer",
       "type": "altro",
       "inside": "Grep search library",
-      "members": ["crates/printer"],
+      "members": [
+        "crates/printer"
+      ],
       "what": "Workspace crate grep-printer implementing Sink for standard human/colored output with terminal hyperlinks, JSON event streams, and summary/count reports.",
       "proof": [
-        { "at": "crates/printer/src/standard.rs:488", "has": "pub struct Standard<W>" },
-        { "at": "crates/printer/src/json.rs:488", "has": "pub struct JSON<W>" }
+        {
+          "at": "crates/printer/src/standard.rs:488",
+          "has": "pub struct Standard<W>"
+        },
+        {
+          "at": "crates/printer/src/json.rs:488",
+          "has": "pub struct JSON<W>"
+        }
       ]
     },
     {
       "name": "CLI I/O and process helpers",
       "type": "altro",
       "inside": "Grep search library",
-      "members": ["crates/cli"],
+      "members": [
+        "crates/cli"
+      ],
       "what": "Workspace crate grep-cli handling PATH binary resolution, streaming child-process decompression and preprocessing, pattern-file loading, platform hostname lookup, and colorized stdout writers.",
       "proof": [
-        { "at": "crates/cli/src/decompress.rs:223", "has": "pub struct DecompressionReaderBuilder" },
-        { "at": "crates/cli/src/process.rs:171", "has": "pub struct CommandReader" }
+        {
+          "at": "crates/cli/src/decompress.rs:223",
+          "has": "pub struct DecompressionReaderBuilder"
+        },
+        {
+          "at": "crates/cli/src/process.rs:171",
+          "has": "pub struct CommandReader"
+        }
       ]
     },
     {
@@ -243,8 +367,14 @@
       ],
       "what": "End-to-end integration test suite for rg (including compressed binary test fixtures), standalone cargo-fuzz target for globset, and Python benchmark comparison suite.",
       "proof": [
-        { "at": "tests/tests.rs:14", "has": "mod feature;" },
-        { "at": "fuzz/fuzz_targets/fuzz_glob.rs:7", "has": "libfuzzer_sys::fuzz_target!" }
+        {
+          "at": "tests/tests.rs:14",
+          "has": "mod feature;"
+        },
+        {
+          "at": "fuzz/fuzz_targets/fuzz_glob.rs:7",
+          "has": "libfuzzer_sys::fuzz_target!"
+        }
       ]
     },
     {
@@ -258,72 +388,126 @@
       ],
       "what": "GitHub Actions workflows and helper scripts for cross-platform CI testing, zsh completion verification, release tarball/zip/deb packaging, crates.io publishing, and cookbook example copying.",
       "proof": [
-        { "at": ".github/workflows/ci.yml:1", "has": "name: ci" },
-        { "at": ".github/workflows/release.yml:1", "has": "name: release" }
+        {
+          "at": ".github/workflows/ci.yml:1",
+          "has": "name: ci"
+        },
+        {
+          "at": ".github/workflows/release.yml:1",
+          "has": "name: release"
+        }
       ]
     },
     {
       "name": "User",
       "type": "attore",
       "position": "external",
-      "evidence": ["crates/core/main.rs:43", "README.md:464"],
+      "evidence": [
+        "crates/core/main.rs:43",
+        "README.md:464"
+      ],
       "what": "Developer or terminal user invoking rg to search files, inspect file lists, or generate documentation and shell completions.",
       "proof": [
-        { "at": "crates/core/flags/parse.rs:72", "has": "std::env::args_os().skip(1)" }
+        {
+          "at": "crates/core/flags/parse.rs:72",
+          "has": "std::env::args_os().skip(1)"
+        }
       ]
     },
     {
       "name": "Maintainer",
       "type": "attore",
       "position": "external",
-      "evidence": ["RELEASE-CHECKLIST.md:1", ".github/workflows/publish.yml:3"],
+      "evidence": [
+        "RELEASE-CHECKLIST.md:1",
+        ".github/workflows/publish.yml:3"
+      ],
       "what": "Project maintainer building releases, pushing semver tags, dispatching crates.io publications, and updating Homebrew checksums.",
       "proof": [
-        { "at": ".github/workflows/release.yml:8", "has": "workflow_dispatch:" }
+        {
+          "at": ".github/workflows/release.yml:8",
+          "has": "workflow_dispatch:"
+        }
       ]
     },
     {
       "name": "Terminal",
       "type": "dispositivo",
       "position": "external",
-      "evidence": ["crates/core/flags/hiargs.rs:159", "crates/cli/src/wtr.rs:23"],
+      "evidence": [
+        "crates/core/flags/hiargs.rs:159",
+        "crates/cli/src/wtr.rs:23"
+      ],
       "what": "Local terminal or shell environment on Linux, macOS, or Windows providing argv, stdin, stdout, stderr, TTY detection, and ANSI color/hyperlink rendering.",
       "proof": [
-        { "at": "crates/core/flags/hiargs.rs:159", "has": "is_terminal_stdout" },
-        { "at": "crates/cli/src/wtr.rs:23", "has": "pub fn stdout(color_choice: termcolor::ColorChoice)" }
+        {
+          "at": "crates/core/flags/hiargs.rs:159",
+          "has": "is_terminal_stdout"
+        },
+        {
+          "at": "crates/cli/src/wtr.rs:23",
+          "has": "pub fn stdout(color_choice: termcolor::ColorChoice)"
+        }
       ]
     },
     {
       "name": "Target files and directories",
       "type": "filesystem",
       "position": "external",
-      "evidence": ["crates/core/flags/hiargs.rs:897", "crates/searcher/src/searcher/mod.rs:658"],
+      "evidence": [
+        "crates/core/flags/hiargs.rs:897",
+        "crates/searcher/src/searcher/mod.rs:658"
+      ],
       "what": "Local files and directory trees traversed and searched by ripgrep.",
       "proof": [
-        { "at": "crates/core/flags/hiargs.rs:897", "has": "ignore::WalkBuilder::new" },
-        { "at": "crates/searcher/src/searcher/mod.rs:658", "has": "pub fn search_path" }
+        {
+          "at": "crates/core/flags/hiargs.rs:897",
+          "has": "ignore::WalkBuilder::new"
+        },
+        {
+          "at": "crates/searcher/src/searcher/mod.rs:658",
+          "has": "pub fn search_path"
+        }
       ]
     },
     {
       "name": "Ignore and git config files",
       "type": "filesystem",
       "position": "external",
-      "evidence": ["crates/ignore/src/dir.rs:454", "crates/ignore/src/gitignore.rs:663"],
+      "evidence": [
+        "crates/ignore/src/dir.rs:454",
+        "crates/ignore/src/gitignore.rs:663"
+      ],
       "what": "Local .gitignore, .ignore, .rgignore, .git/info/exclude, global/system git config files, and custom --ignore-file files read to filter traversal.",
       "proof": [
-        { "at": "crates/ignore/src/dir.rs:440", "has": "\".ignore\"" },
-        { "at": "crates/ignore/src/gitignore.rs:663", "has": "GIT_CONFIG_GLOBAL" }
+        {
+          "at": "crates/ignore/src/dir.rs:440",
+          "has": "\".ignore\""
+        },
+        {
+          "at": "crates/ignore/src/gitignore.rs:663",
+          "has": "GIT_CONFIG_GLOBAL"
+        }
       ]
     },
     {
       "name": "Ripgrep config and pattern files",
       "type": "filesystem",
       "position": "external",
-      "evidence": ["crates/core/flags/config.rs:17", "crates/cli/src/pattern.rs:84"],
+      "evidence": [
+        "crates/core/flags/config.rs:17",
+        "crates/cli/src/pattern.rs:84"
+      ],
       "what": "User configuration file pointed to by RIPGREP_CONFIG_PATH and pattern files passed via -f/--file.",
       "proof": [
-        { "at": "crates/core/flags/config.rs:17", "has": "RIPGREP_CONFIG_PATH" },
-        { "at": "crates/cli/src/pattern.rs:84", "has": "std::fs::File::open(path)" }
+        {
+          "at": "crates/core/flags/config.rs:17",
+          "has": "RIPGREP_CONFIG_PATH"
+        },
+        {
+          "at": "crates/cli/src/pattern.rs:84",
+          "has": "std::fs::File::open(path)"
+        }
       ]
     },
     {
@@ -333,11 +517,21 @@
       "family": "provider",
       "role": "out-of-process decompression, file preprocessing, and custom hostname lookup",
       "mode": "local subprocess spawn with piped stdout and stderr",
-      "evidence": ["crates/cli/src/decompress.rs:597", "crates/core/search.rs:305", "crates/core/flags/hiargs.rs:1515"],
+      "evidence": [
+        "crates/cli/src/decompress.rs:597",
+        "crates/core/search.rs:305",
+        "crates/core/flags/hiargs.rs:1515"
+      ],
       "what": "Host CLI utilities (gzip, bzip2, xz, lz4, brotli, zstd, uncompress, user --pre binary, and --hostname-bin) spawned as child processes when requested.",
       "proof": [
-        { "at": "crates/cli/src/decompress.rs:597", "has": "ARGS_GZIP" },
-        { "at": "crates/core/search.rs:305", "has": "std::process::Command::new(bin)" }
+        {
+          "at": "crates/cli/src/decompress.rs:597",
+          "has": "ARGS_GZIP"
+        },
+        {
+          "at": "crates/core/search.rs:305",
+          "has": "std::process::Command::new(bin)"
+        }
       ]
     },
     {
@@ -347,10 +541,15 @@
       "family": "provider",
       "role": "build-time commit hash retrieval",
       "mode": "subprocess invocation of git rev-parse from build.rs",
-      "evidence": ["build.rs:37"],
+      "evidence": [
+        "build.rs:37"
+      ],
       "what": "Local git executable invoked during Cargo compilation to embed the short HEAD revision hash into rg --version.",
       "proof": [
-        { "at": "build.rs:37", "has": "Command::new(\"git\").args(args).output()" }
+        {
+          "at": "build.rs:37",
+          "has": "Command::new(\"git\").args(args).output()"
+        }
       ]
     },
     {
@@ -361,11 +560,21 @@
       "family": "provider",
       "role": "continuous integration, cross-platform release builds, and crate publishing",
       "mode": "hosted CI workflows triggered on push, pull request, schedule, tags, and manual dispatch",
-      "evidence": [".github/workflows/ci.yml:1", ".github/workflows/release.yml:1", ".github/workflows/publish.yml:1"],
+      "evidence": [
+        ".github/workflows/ci.yml:1",
+        ".github/workflows/release.yml:1",
+        ".github/workflows/publish.yml:1"
+      ],
       "what": "GitHub Actions runners executing Linux, macOS, Windows, cross-compiled, wasm, rustfmt, rustdoc, benchmark, fuzz, release, and crates.io publish jobs.",
       "proof": [
-        { "at": ".github/workflows/ci.yml:8", "has": "cron: '00 01 * * *'" },
-        { "at": ".github/workflows/release.yml:7", "has": "[0-9]+.[0-9]+.[0-9]+" }
+        {
+          "at": ".github/workflows/ci.yml:8",
+          "has": "cron: '00 01 * * *'"
+        },
+        {
+          "at": ".github/workflows/release.yml:7",
+          "has": "[0-9]+.[0-9]+.[0-9]+"
+        }
       ]
     },
     {
@@ -376,11 +585,21 @@
       "family": "provider",
       "role": "release archive, checksum, and Debian package hosting",
       "mode": "gh CLI release creation and asset upload plus curl checksum verification",
-      "evidence": [".github/workflows/release.yml:48", ".github/workflows/release.yml:303", "pkg/brew/ripgrep-bin.rb:7"],
+      "evidence": [
+        ".github/workflows/release.yml:48",
+        ".github/workflows/release.yml:303",
+        "pkg/brew/ripgrep-bin.rb:7"
+      ],
       "what": "GitHub Releases hosting prebuilt cross-platform rg archives, Debian packages, build provenance attestations, and SHA256 checksums.",
       "proof": [
-        { "at": ".github/workflows/release.yml:48", "has": "gh release create $VERSION" },
-        { "at": ".github/workflows/release.yml:303", "has": "gh release upload" }
+        {
+          "at": ".github/workflows/release.yml:48",
+          "has": "gh release create $VERSION"
+        },
+        {
+          "at": ".github/workflows/release.yml:303",
+          "has": "gh release upload"
+        }
       ]
     },
     {
@@ -391,11 +610,20 @@
       "family": "provider",
       "role": "Rust crate registry for publishing ripgrep and workspace libraries",
       "mode": "OIDC trusted publishing via rust-lang/crates-io-auth-action and cargo publish",
-      "evidence": [".github/workflows/publish.yml:14", ".github/workflows/publish.yml:19"],
+      "evidence": [
+        ".github/workflows/publish.yml:14",
+        ".github/workflows/publish.yml:19"
+      ],
       "what": "Official Rust package registry receiving published versions of globset, ignore, grep-*, grep, and ripgrep.",
       "proof": [
-        { "at": ".github/workflows/publish.yml:14", "has": "rust-lang/crates-io-auth-action@v1" },
-        { "at": ".github/workflows/publish.yml:19", "has": "cargo publish -p $crate" }
+        {
+          "at": ".github/workflows/publish.yml:14",
+          "has": "rust-lang/crates-io-auth-action@v1"
+        },
+        {
+          "at": ".github/workflows/publish.yml:19",
+          "has": "cargo publish -p $crate"
+        }
       ]
     }
   ],
@@ -403,7 +631,9 @@
     {
       "name": "Search files with regex",
       "area": "funzioni principali",
-      "types": ["funzionale"],
+      "types": [
+        "funzionale"
+      ],
       "nodes": [
         "User",
         "CLI flag and config parser",
@@ -551,7 +781,9 @@
     {
       "name": "Search with PCRE2 engine",
       "area": "funzioni principali",
-      "types": ["funzionale"],
+      "types": [
+        "funzionale"
+      ],
       "nodes": [
         "User",
         "CLI flag and config parser",
@@ -655,7 +887,9 @@
     {
       "name": "Search compressed or preprocessed files",
       "area": "funzioni principali",
-      "types": ["funzionale"],
+      "types": [
+        "funzionale"
+      ],
       "nodes": [
         "User",
         "CLI flag and config parser",
@@ -750,7 +984,9 @@
     {
       "name": "Search standard input",
       "area": "funzioni principali",
-      "types": ["funzionale"],
+      "types": [
+        "funzionale"
+      ],
       "nodes": [
         "User",
         "Terminal",
@@ -817,7 +1053,9 @@
     {
       "name": "List searchable files and file types",
       "area": "funzioni principali",
-      "types": ["funzionale"],
+      "types": [
+        "funzionale"
+      ],
       "nodes": [
         "User",
         "CLI flag and config parser",
@@ -894,7 +1132,9 @@
     {
       "name": "Generate help, man page and shell completions",
       "area": "funzioni principali",
-      "types": ["funzionale"],
+      "types": [
+        "funzionale"
+      ],
       "nodes": [
         "User",
         "CLI flag and config parser",
@@ -944,7 +1184,9 @@
     {
       "name": "Embed build-time git hash and Windows manifest",
       "area": "esercizio",
-      "types": ["devops"],
+      "types": [
+        "devops"
+      ],
       "nodes": [
         "Maintainer",
         "Build script and packaging",
@@ -994,7 +1236,9 @@
     {
       "name": "Run continuous integration tests and checks",
       "area": "esercizio",
-      "types": ["devops"],
+      "types": [
+        "devops"
+      ],
       "nodes": [
         "Github Actions",
         "CI and release automation",
@@ -1044,7 +1288,9 @@
     {
       "name": "Package release archives and publish crates",
       "area": "esercizio",
-      "types": ["devops"],
+      "types": [
+        "devops"
+      ],
       "nodes": [
         "Maintainer",
         "Github Actions",
@@ -1074,10 +1320,26 @@
         {
           "from": "Maintainer",
           "to": "Github Actions",
-          "data": "semver tag push or manual workflow dispatch",
+          "data": "push a matching version tag",
           "kind": "attiva",
           "cite": ".github/workflows/release.yml:6",
           "has": "tags:"
+        },
+        {
+          "from": "Maintainer",
+          "to": "Github Actions",
+          "data": "dispatch a release for the supplied version",
+          "kind": "attiva",
+          "cite": ".github/workflows/release.yml:8",
+          "has": "workflow_dispatch:"
+        },
+        {
+          "from": "Maintainer",
+          "to": "Github Actions",
+          "data": "start the distinct crates.io publication workflow",
+          "kind": "attiva",
+          "cite": ".github/workflows/publish.yml:3",
+          "has": "workflow_dispatch:"
         },
         {
           "from": "Github Actions",
@@ -1115,27 +1377,95 @@
     }
   ],
   "areas": [
-    { "name": "accesso e identità", "present": false },
-    { "name": "funzioni principali", "present": true },
-    { "name": "pagamenti e abbonamenti", "present": false },
-    { "name": "dati dell'utente", "present": false },
-    { "name": "integrazioni esterne", "present": false },
-    { "name": "comunicazioni", "present": false },
-    { "name": "amministrazione", "present": false },
-    { "name": "esercizio", "present": true }
+    {
+      "name": "accesso e identità",
+      "present": false
+    },
+    {
+      "name": "funzioni principali",
+      "present": true
+    },
+    {
+      "name": "pagamenti e abbonamenti",
+      "present": false
+    },
+    {
+      "name": "dati dell'utente",
+      "present": false
+    },
+    {
+      "name": "integrazioni esterne",
+      "present": false
+    },
+    {
+      "name": "comunicazioni",
+      "present": false
+    },
+    {
+      "name": "amministrazione",
+      "present": false
+    },
+    {
+      "name": "esercizio",
+      "present": true
+    }
   ],
   "packages": [
-    { "path": ".", "manifest": "Cargo.toml", "kind": "cargo-crate" },
-    { "path": "crates/cli", "manifest": "crates/cli/Cargo.toml", "kind": "cargo-crate" },
-    { "path": "crates/globset", "manifest": "crates/globset/Cargo.toml", "kind": "cargo-crate" },
-    { "path": "crates/grep", "manifest": "crates/grep/Cargo.toml", "kind": "cargo-crate" },
-    { "path": "crates/ignore", "manifest": "crates/ignore/Cargo.toml", "kind": "cargo-crate" },
-    { "path": "crates/matcher", "manifest": "crates/matcher/Cargo.toml", "kind": "cargo-crate" },
-    { "path": "crates/pcre2", "manifest": "crates/pcre2/Cargo.toml", "kind": "cargo-crate" },
-    { "path": "crates/printer", "manifest": "crates/printer/Cargo.toml", "kind": "cargo-crate" },
-    { "path": "crates/regex", "manifest": "crates/regex/Cargo.toml", "kind": "cargo-crate" },
-    { "path": "crates/searcher", "manifest": "crates/searcher/Cargo.toml", "kind": "cargo-crate" },
-    { "path": "fuzz", "manifest": "fuzz/Cargo.toml", "kind": "cargo-crate" }
+    {
+      "path": ".",
+      "manifest": "Cargo.toml",
+      "kind": "cargo-crate"
+    },
+    {
+      "path": "crates/cli",
+      "manifest": "crates/cli/Cargo.toml",
+      "kind": "cargo-crate"
+    },
+    {
+      "path": "crates/globset",
+      "manifest": "crates/globset/Cargo.toml",
+      "kind": "cargo-crate"
+    },
+    {
+      "path": "crates/grep",
+      "manifest": "crates/grep/Cargo.toml",
+      "kind": "cargo-crate"
+    },
+    {
+      "path": "crates/ignore",
+      "manifest": "crates/ignore/Cargo.toml",
+      "kind": "cargo-crate"
+    },
+    {
+      "path": "crates/matcher",
+      "manifest": "crates/matcher/Cargo.toml",
+      "kind": "cargo-crate"
+    },
+    {
+      "path": "crates/pcre2",
+      "manifest": "crates/pcre2/Cargo.toml",
+      "kind": "cargo-crate"
+    },
+    {
+      "path": "crates/printer",
+      "manifest": "crates/printer/Cargo.toml",
+      "kind": "cargo-crate"
+    },
+    {
+      "path": "crates/regex",
+      "manifest": "crates/regex/Cargo.toml",
+      "kind": "cargo-crate"
+    },
+    {
+      "path": "crates/searcher",
+      "manifest": "crates/searcher/Cargo.toml",
+      "kind": "cargo-crate"
+    },
+    {
+      "path": "fuzz",
+      "manifest": "fuzz/Cargo.toml",
+      "kind": "cargo-crate"
+    }
   ],
   "gaps": [
     {

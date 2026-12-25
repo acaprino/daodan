@@ -95,12 +95,9 @@ def test_the_structure_names_the_containers_runs_and_their_rust():
 def test_the_container_prepares_rust_and_the_crates_then_checks_and_indexes_with_no_network():
     prepare, execute, needs = rust.scripts([".", "ws"], [])
     assert "cargo fetch" in prepare and preparation.restore("cargo", [".", "ws"]) in prepare
-    tools = preparation.setup(["rust"])  # Daodan's rustc and cargo, as root before the preparation (`T3.A.6b`)
-    assert needs["tools"] == {"lines": tools["lines"], "caps": tools["caps"]} and tools["lines"][0] not in prepare
-    assert all(name in prepare for name in ("rust-std.tar.xz", "rust-src.tar.xz"))
-    assert {name for _url, _digest, name in needs["files"]} >= {"rustc.tar.xz", "cargo.tar.xz", "rust-std.tar.xz",
-                                                                 "rust-src.tar.xz"}
-    assert "CARGO_NET_OFFLINE=true" in execute and "mise" not in prepare
+    assert "latest rust" in prepare and "rustup component add rust-src" in prepare
+    assert needs["files"] == [preparation.MISE] and not needs["tools"]["lines"]
+    assert "CARGO_NET_OFFLINE=true" in execute
     assert f"chmod 755 {rust.ANALYZER}" in prepare  # the copy carries a file's bytes, not its mode
     # The same check rust-analyzer starts, through its own compiler wrapper, so its run finds the scripts done.
     assert "RUSTC_WRAPPER=" in execute and "RA_RUSTC_WRAPPER=1" in execute

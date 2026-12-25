@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "streamlit-uber-pickups",
   "commit": "62fa70f59da265450b97429e9bfae99b85bcacdd",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -78,6 +78,12 @@
         }
       ],
       "needs": {
+        "services": [
+          {
+            "name": "GitHub, which serves the script",
+            "at": "README.md:11"
+          }
+        ],
         "commands": [
           {
             "name": "pip install --upgrade streamlit",
@@ -99,8 +105,10 @@
         "run",
         "streamlit_app.py"
       ],
-      "source": "proposal",
-      "grade": "proposto",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "requirements.txt:1",
+      "has": "streamlit==1.40.0",
       "port": null,
       "surface": "web",
       "before": [
@@ -129,115 +137,8 @@
           }
         ]
       },
-      "rests_on": [
-        "streamlit_app.py:27",
-        "requirements.txt:1",
-        "README.md:11"
-      ],
-      "why": "README.md:11 runs streamlit against the remote GitHub raw URL; running streamlit run streamlit_app.py starts the checked-out application locally using the pinned dependency and local archive.",
-      "what": "Starts the checked-out Streamlit ridesharing dashboard locally.",
-      "note": "Falls back to downloading uber-raw-data-sep14.csv.gz from GitHub if the local archive is absent (streamlit_app.py:34-35). Streamlit listens on its default port (8501), which no file in the repository declares.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "starts",
-      "unit": null,
-      "whole_system": true,
-      "interface": "Ridesharing dashboard",
-      "root": ".",
-      "argv": [
-        "streamlit",
-        "run",
-        "streamlit_app.py"
-      ],
-      "source": "proposal",
-      "grade": "proposto",
-      "port": null,
-      "surface": "web",
-      "before": [
-        {
-          "root": ".",
-          "argv": [
-            "pip",
-            "install",
-            "-r",
-            "requirements.txt"
-          ],
-          "declared_in": "requirements.txt:1"
-        }
-      ],
-      "needs": {
-        "files": [
-          {
-            "name": "uber-raw-data-sep14.csv.gz",
-            "at": "streamlit_app.py:33"
-          }
-        ],
-        "commands": [
-          {
-            "name": "pip install -r requirements.txt",
-            "at": "requirements.txt:1"
-          }
-        ]
-      },
-      "rests_on": [
-        "streamlit_app.py:27",
-        "requirements.txt:1",
-        "README.md:11"
-      ],
-      "why": "The entire system is a single Streamlit process with no separate backend or database; README.md:11 targets the remote GitHub raw URL, so running streamlit run streamlit_app.py starts the complete checked-out application locally.",
-      "what": "Starts the complete single-process NYC Uber Pickups Demo application locally.",
-      "note": "Falls back to downloading uber-raw-data-sep14.csv.gz from GitHub if the local archive is absent (streamlit_app.py:34-35). Streamlit listens on its default port (8501), which no file in the repository declares.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "debug",
-      "unit": ".",
-      "interface": "Ridesharing dashboard",
-      "root": ".",
-      "argv": [
-        "python",
-        "-m",
-        "debugpy",
-        "--listen",
-        "5678",
-        "-m",
-        "streamlit",
-        "run",
-        "streamlit_app.py",
-        "--server.fileWatcherType",
-        "none"
-      ],
-      "source": "proposal",
-      "grade": "proposto",
-      "surface": "web",
-      "before": [
-        {
-          "root": ".",
-          "argv": [
-            "pip",
-            "install",
-            "-r",
-            "requirements.txt"
-          ],
-          "declared_in": "requirements.txt:1"
-        }
-      ],
-      "needs": {
-        "tools": [
-          {
-            "name": "debugpy",
-            "at": "requirements.txt:1"
-          }
-        ]
-      },
-      "rests_on": [
-        "streamlit_app.py:27",
-        "requirements.txt:1"
-      ],
-      "why": "debugpy is the documented convention to attach a debugger to a Python process; disabling Streamlit's file watcher keeps debugging attached to a single server process.",
-      "what": "Starts the local Streamlit ridesharing dashboard under debugpy listening on port 5678.",
-      "note": "debugpy is not listed in requirements.txt and must be installed separately.",
+      "what": "Starts the checked-out Streamlit ridesharing dashboard, which is the whole system.",
+      "note": "The run command of the Streamlit version that requirements.txt pins, on the only script of the repository. README.md:11 declares the same command with the address of the upstream copy of the script. Falls back to downloading uber-raw-data-sep14.csv.gz from GitHub if the local archive is absent (streamlit_app.py:34-35). Streamlit listens on its default port (8501), which no file in the repository declares.",
       "in_daodan": "not measured"
     }
   ],
@@ -248,13 +149,7 @@
       "class": "no_tests",
       "unit": ".",
       "what": "no automated tests exist for the Python application",
-      "why": "the repository contains only streamlit_app.py, requirements.txt, the dataset archive, demo image, documentation and CODEOWNERS, with no test files or test runner"
-    },
-    {
-      "class": "no_ui_tests",
-      "unit": ".",
-      "what": "no UI or browser tests exist for Ridesharing dashboard",
-      "why": "no Playwright, Selenium, Cypress or Streamlit AppTest suite is present in the repository"
+      "why": "the 7 tracked files are streamlit_app.py, requirements.txt, the dataset archive, the demo image, README.md, LICENSE and .github/CODEOWNERS: no test file, no test runner in requirements.txt, no Streamlit AppTest or browser suite"
     },
     {
       "class": "port_not_declared",
@@ -272,7 +167,7 @@
       "class": "not_established",
       "unit": ".",
       "what": "Mapbox token configuration for the PyDeck basemap style",
-      "why": "streamlit_app.py:59 passes map_style='mapbox://styles/mapbox/light-v9' without reading MAPBOX_API_KEY or declaring a Streamlit config file; token handling depends on PyDeck/Streamlit defaults or runtime environment"
+      "why": "streamlit_app.py:59 gives only the style address and the source reads no environment variable, no st.secrets and has no .streamlit folder; which token the map request carries, if any, is decided by pydeck, Streamlit and the browser, and only a run shows it"
     },
     {
       "class": "not_established",
@@ -285,6 +180,12 @@
       "unit": ".",
       "what": "Streamlit Community Cloud hosting configuration",
       "why": "README.md:1 and streamlit_app.py:114 link to share.streamlit.io/streamlit/demo-uber-nyc-pickups/main, which is configured outside this repository"
+    },
+    {
+      "class": "no_debug",
+      "unit": ".",
+      "what": "no debug configuration or command",
+      "why": "no .vscode, .idea, launch file or debug script is tracked, and neither README.md nor requirements.txt names a debugger"
     }
   ]
 }

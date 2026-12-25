@@ -153,8 +153,8 @@ budget and gaps before asking for more code.
 
 | Call | Returns |
 |---|---|
-| No recorded rules and none given | `status` `needs_rules`, `run_id`, `shapes`, `format`, and `technologies` (with `technologies_remaining` and `technologies_lookup` when cut, or `technologies_unavailable`) |
-| Rules recorded, no `start` | `status` `ok`, `run_id`, `entries`, `entry_count`, `routes`, `stores`, `store_count`, `gaps`, `gap_count`, `external`, `source_gaps` |
+| No recorded rules and none given | `status` `needs_rules`, `run_id`, `shapes`, `format`, and `technologies` (with `technologies_remaining` and `technologies_lookup` when cut, or `technologies_unavailable`). `blocked` when the pre-map is missing, stale or unreadable: its cause and remedy, as no rule could be applied |
+| Rules recorded, no `start` | `status` `ok`, `run_id`, `entries`, `entry_count`, `routes`, `stores`, `store_count`, `gaps`, `gap_count`, `undecided_count`, `unmet_rules` (the recorded rules that match nothing in the code, whole, at most `limit`), `unmet_rule_count`, `external`, `source_gaps`. See [A rule that matches nothing](../concepts/flows-and-links.md#a-rule-that-matches-nothing) |
 | `start` with `from` or `to` | `status` `ok`, `run_id`, the flow with `edges` and `edge_count`, and `card` (`name`, `type`, `text`, `fresh`, `changed_files`, `evidence_changed`) when one is kept |
 | `start` with `through` | `status` `ok`, `run_id`, `entries`, `entries_count`, `incomplete_entries`, `incomplete_entries_count` |
 | `brief` | `status` `ok`, `run_id`, `brief`, `truncated`, `steps`, `areas`, `format`. With no recorded rules: the `needs_rules` record above with `brief`, `truncated` and `steps` added |
@@ -174,14 +174,14 @@ links the recorded rules give, and the snapshot's alone before any rule, so it n
 | `start` | string, required | A node: `file::symbol`, `store:name/key` or `module:name`; at most 1000 characters |
 | `direction` | string, `"from"` | `from`, `to` or `through`; with `uncertain`, `from` or `to` |
 | `level` | string, `"codice"` | As for `codebase_map_flows`; with `uncertain`, `codice` |
-| `limit` | integer, 100 | 1 to 1000; with `uncertain`, the links kept, cheapest first |
+| `limit` | integer, 100 | 1 to 1000: the links and the gaps listed; with `uncertain`, the links kept, cheapest first, and the gaps listed |
 | `uncertain` | boolean, false | Also follow the alternatives a trace stops at ([Investigating uncertain paths](../specs/proposed/uncertain-paths.md)) |
 
 | Call | Returns |
 |---|---|
 | `from` or `to` | `status` `ok`, `run_id`, the flow with `edges` and `edge_count`, and no card |
 | `through` | `status` `ok`, `run_id`, `entries`, `entries_count`, `incomplete_entries`, `incomplete_entries_count` |
-| `uncertain` | `status` `ok`, `run_id` and the investigation (`schema` `daodan/investigation/v1`): `nodes`, `edges` each with `uncertain_steps` and, where uncertain, its reason in `uncertain`, `gaps`, `files`, `outside_boundary`, `stopped`, and `cut` when the limit left links out. It has no `complete` |
+| `uncertain` | `status` `ok`, `run_id` and the investigation (`schema` `daodan/investigation/v1`): `nodes`, `edges` each with `uncertain_steps` and, where uncertain, its reason in `uncertain`, `gaps` and `gap_count`, `files`, `outside_boundary`, `stopped`, and `cut` when the limit left links out. It has no `complete` |
 
 Errors of its own: an unknown `direction` or `level`; `uncertain` with `through` or with a level other than `codice`.
 
@@ -198,7 +198,7 @@ and correlate effects before claiming that a request completed.
 | `codebase_map_context` | writing | `run_id` (string, required); `request` (object, required); `recipient` (object, required); `out` (string, `"context"`: a folder beside the snapshot); `cursor` (string or null, null); `base_run_id` (string or null, null); `embedding_result` (string or null, null) | The written packet's `path`, `sha256`, `status`, `counts`, `budget` and `input_digest`, `cursor_path`, `cursor_sha256`, `map_slice_path`, `map_slice_sha256`, `gaps` (a count), `dispatch_gap`, `run_id`, `cursor` (relative to the run) | A `base` in the request without `base_run_id`; an embedding receipt outside the snapshot folder; the run id `working` |
 | `codebase_map_edit_impact` | read-only, gated | `run_id` (string, required); `targets` (list of strings, required); `neighbors` (integer, 20; 1 to 200); `history` (integer, 5; 1 to 200); `include_source` (boolean, true); `hops` (integer, 1; 1 or 2); `include_neighbor_source` (boolean, false); `include_slices` (boolean, false); `budget_chars` (integer, 120000; 1000 to 4000000); `engine_store` (string or null, null) | `schema` (`daodan/edit-impact/v2`), `edge_view`, `freshness_basis`, `root`, `target`, `targets`, `unknown_targets`, `truncated_targets`, `disclosure`, `budget`, `bytes`, `run_id`, and `source` and `neighbor_source` when asked | A JSON snapshot; a snapshot with no Meta-Code index; a result over 4000000 characters |
 | `codebase_map_symbols_at` | read-only, gated | `run_id` (string, required); `requests` (list of objects or null, null; each `{path, ranges: [{start, end}]}`, at most 100 requests and 100 ranges); `base_run_id` (string or null, null); `diff` (string or null, null; at most 4000000 characters) | Ranges: `schema`, `mode` (`ranges`), `candidate`, `results`, `summary`. Diff: `schema`, `mode` (`diff`), `base`, `candidate`, `hunks`, `summary`. Each with `run_id` | `requests` with `diff`; `diff` without `base_run_id`; `base_run_id` without `diff` |
-| `codebase_map_stale_callers` | read-only | `run_id` (string, required); `base_run_id` (string, required); `limit` (integer, 100; 1 to 1000); `base_engine_store` (string or null, null); `candidate_engine_store` (string or null, null) | `schema`, `freshness_basis`, `lexical_callee_drift`, `engine_callee_drift`, `edge_views`, `base`, `candidate`, `changed`, `edit_impact`, `validation_impact`, `do_not_touch`, `components`, `incompatible`, `unavailable_edge_kinds`, `summary`, `run_id`, `base_run_id` | A JSON snapshot on either side |
+| `codebase_map_stale_callers` | read-only, gated on the candidate | `run_id` (string, required); `base_run_id` (string, required); `limit` (integer, 100; 1 to 1000); `base_engine_store` (string or null, null); `candidate_engine_store` (string or null, null) | `schema`, `freshness_basis`, `lexical_callee_drift`, `engine_callee_drift`, `edge_views`, `base`, `candidate`, `changed`, `edit_impact`, `validation_impact`, `do_not_touch`, `components`, `incompatible`, `unavailable_edge_kinds`, `summary`, `run_id`, `base_run_id` | A JSON snapshot on either side |
 | `codebase_map_meta_query` | read-only | `run_id` (string, required); `paths` (list of strings or null, null); `symbol` (string or null, null); `freshness` (string or null, null: `fresh`, `stale_body`, `stale_interface`, `stale_callee`, `orphan` or `uncovered`); `include_history` (boolean, true); `limit` (integer, 100; 1 to 1000) | `summary`, `symbols`, `orphans`, `changesets`, `run_id` | A JSON snapshot; an unknown `freshness` |
 | `codebase_map_diff` | read-only | `run_id` (string, required) | `run_id`, `files` (`added`, `removed`, `modified`), `symbols` (`added`, `removed`, `changed`), `raw_changed`, `parser_changed`, `source_available`, `unchanged` | |
 

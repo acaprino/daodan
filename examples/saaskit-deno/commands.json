@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "saaskit-deno",
   "commit": "bc8043e85a1e8ba8d097ce21af3b7b49e7dfc5ad",
-  "made": "2026-12-01",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "tests",
@@ -215,7 +215,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": ".",
       "root": ".",
       "argv": [
@@ -238,8 +238,9 @@
           }
         ]
       },
-      "what": "Project task deno task db:restore: prompts for confirmation and restores Deno KV entries from a JSON backup file argument.",
-      "in_daodan": "not measured"
+      "what": "Writes into the Deno KV database the entries of a JSON backup file given as argument, after a confirmation (deno task db:restore).",
+      "in_daodan": "not measured",
+      "note": "It overwrites the current values of the same keys and does not delete the entries that the backup lacks."
     },
     {
       "kind": "prepares",
@@ -585,6 +586,152 @@
       "why": "No debug command is declared; Deno supports the V8 inspector flag --inspect in front of the declared start command.",
       "what": "Starts the Fresh development server with the Deno V8 inspector enabled for debugger attachment.",
       "in_daodan": "not measured"
+    },
+    {
+      "unit": ".",
+      "kind": "deploys",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "denoland/deployctl@v1"
+      },
+      "declared_in": ".github/workflows/deploy.yml:31",
+      "has": "denoland/deployctl@v1",
+      "source": "ci",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "what": "Publish ./main.ts to the saaskit project after deno task build on pushes or pull requests to main."
+    },
+    {
+      "kind": "maintains",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "deno",
+        "run",
+        "--allow-read",
+        "--allow-env",
+        "tasks/db_dump.ts"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "deno.json:5",
+      "has": "deno run --allow-read --allow-env tasks/db_dump.ts",
+      "what": "Dumps the content of the Deno KV database as JSON.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "deno",
+        "run",
+        "--allow-read",
+        "--allow-env",
+        "tasks/db_reset.ts"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "deno.json:9",
+      "has": "deno run --allow-read --allow-env tasks/db_reset.ts",
+      "what": "Deletes every entry of the Deno KV database.",
+      "in_daodan": "not measured",
+      "note": "It erases the data of the database."
+    },
+    {
+      "kind": "checks",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "deno",
+        "run",
+        "--allow-read",
+        "--allow-write",
+        "tasks/check_license.ts"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "deno.json:12",
+      "has": "deno run --allow-read --allow-write tasks/check_license.ts",
+      "what": "Checks that the source files carry the licence header, and writes it where it is missing.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "deno",
+        "check",
+        "main.ts",
+        "&&",
+        "deno",
+        "check",
+        "dev.ts",
+        "&&",
+        "deno",
+        "check",
+        "tasks/*.ts"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "deno.json:13",
+      "has": "deno check main.ts && deno check dev.ts && deno check tasks/*.ts",
+      "what": "Checks the types of the two entry points and of the task scripts.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "deno",
+        "run",
+        "-A",
+        "-r",
+        "https://fresh.deno.dev/update",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "deno.json:15",
+      "has": "deno run -A -r https://fresh.deno.dev/update .",
+      "what": "Updates the Fresh framework of the project with its remote updater.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": ".",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "crate-ci/typos@master"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:29",
+      "has": "crate-ci/typos@master",
+      "what": "Checks the spelling of the repository with typos.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": ".",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "codecov/codecov-action@v5"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:35",
+      "has": "codecov/codecov-action@v5",
+      "what": "Uploads the coverage report of the tests to Codecov.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -862,6 +1009,7 @@
         "documented_in": "README.md:51"
       },
       "needed_for": [
+        "GitHub OAuth sign-in",
         "Project submission",
         "Project upvoting",
         "User sign-out",
@@ -884,7 +1032,7 @@
         "at": "e2e_test.ts:253"
       },
       "needed_for": [
-        "tests of ."
+        "Session resolution and access guard"
       ],
       "what": "In-process e2e tests insert a random User into in-memory Deno KV and send its sessionId via the site-session request cookie."
     }
@@ -909,12 +1057,6 @@
       "why": "Stripe features require STRIPE_SECRET_KEY, STRIPE_PREMIUM_PLAN_PRICE_ID, and STRIPE_WEBHOOK_SECRET from a Stripe account."
     },
     {
-      "class": "other_kind",
-      "unit": ".",
-      "what": "deno task db:dump (deno.json:5), deno task db:reset (deno.json:9), deno task check:license (deno.json:12), deno task check:types (deno.json:13), deno task update (deno.json:15), deno fmt --check, deno lint (deno.json:14), crate-ci/typos (.github/workflows/ci.yml:29), codecov/codecov-action@v5 (.github/workflows/ci.yml:35), and denoland/deployctl@v1 (.github/workflows/deploy.yml:31)",
-      "why": "Backup, reset, formatting, linting, license/type/typo checks, Fresh updater, coverage upload, and Deno Deploy release are outside the five command kinds."
-    },
-    {
       "class": "not_established",
       "unit": ".",
       "what": "Port 8000 is Fresh's default rather than an explicit CLI flag on deno task start or main.ts",
@@ -925,6 +1067,11 @@
       "unit": ".",
       "what": "Executable migration steps of deno task db:migrate",
       "why": "tasks/db_migrate.ts contains only a JSDoc comment and no migration code at this commit."
+    },
+    {
+      "what": "No declared debugger launch or attach command.",
+      "why": "Deno tasks, the Dockerfile and .vscode/settings.json do not configure an inspector or an attach profile. The debug entry is a proposal.",
+      "class": "no_debug"
     }
   ]
 }

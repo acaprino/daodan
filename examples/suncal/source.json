@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/sandialabs/suncal",
+  "commit": "1c3bb6846ccf9eb62ef3337230da72b551716fa5",
+  "licence": "GPL-3.0",
+  "why": "Sandia Uncertainty Calculator: PyQt6 desktop GUI and five CLI tools declared together in setup.cfg (gui_scripts + console_scripts) with PyQt6 only in the optional gui extra, providing a second independent PyQt6 desktop case in examples/."
+}

@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "jellyfin",
   "commit": "07bcec2e1f4e835bc3a667c856dd444ec46b4611",
-  "made": "2026-11-29",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "tests",
@@ -387,12 +387,15 @@
       "grade": "dichiarato",
       "declared_in": "tests/Jellyfin.Server.Implementations.Tests/Jellyfin.Server.Implementations.Tests.csproj:21",
       "has": "xunit.v3",
+      "note": "Data/SqliteDatabaseStatisticsTests.cs and EfMigrations/EfMigrationTests.cs test the SQLite provider itself, which the project reaches through its references.",
       "evidence": "tests/Jellyfin.Server.Implementations.Tests/Cryptography/CryptographyProviderTests.cs:12",
-      "what": "Tests of Emby.Server.Implementations and of Jellyfin.Server.Implementations.",
+      "what": "Tests of Emby.Server.Implementations, of Jellyfin.Server.Implementations and of the database layer on SQLite.",
       "in_daodan": "not measured",
       "targets": [
         "Emby.Server.Implementations",
-        "Jellyfin.Server.Implementations"
+        "Jellyfin.Server.Implementations",
+        "Jellyfin.Database.Implementations",
+        "Jellyfin.Database.Providers.Sqlite"
       ]
     },
     {
@@ -410,12 +413,13 @@
       "declared_in": "tests/Jellyfin.Server.Integration.Tests/Jellyfin.Server.Integration.Tests.csproj:13",
       "has": "xunit.v3",
       "evidence": "tests/Jellyfin.Server.Integration.Tests/Controllers/ActivityLogControllerTests.cs:18",
-      "what": "Starts the server in process and calls its routes.",
+      "what": "Starts the server in process and calls its routes; ImageProcessorTests.cs takes the image processor of Jellyfin.Drawing from it.",
       "note": "The factory sets JELLYFIN_FFMPEG__NOVALIDATION itself and uses a folder of the temporary directory.",
       "in_daodan": "not measured",
       "targets": [
         "Jellyfin.Server",
-        "Jellyfin.Api"
+        "Jellyfin.Api",
+        "Jellyfin.Drawing"
       ]
     },
     {
@@ -461,12 +465,17 @@
       ]
     },
     {
-      "kind": "starts",
+      "kind": "tests",
       "unit": "Emby.Server.Implementations.Fuzz",
+      "targets": [
+        "Emby.Server.Implementations"
+      ],
       "root": "fuzz/Emby.Server.Implementations.Fuzz",
       "argv": [
-        "fuzz.sh"
+        "./fuzz.sh",
+        "$1"
       ],
+      "runner": "afl-fuzz",
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "fuzz/README.md:19",
@@ -485,12 +494,15 @@
         ]
       },
       "what": "Builds, instruments and fuzzes one case of the server implementations.",
-      "note": "It takes the name of the case as a parameter: PathExtensions.TryReplaceSubPath or SqliteItemRepository.ItemImageInfoFromValueString.",
+      "note": "It takes the name of the case as a parameter: PathExtensions.TryReplaceSubPath or SqliteItemRepository.ItemImageInfoFromValueString. The harness does not compile at this commit: Program.cs:47 uses SqliteItemRepository, a class no source file declares.",
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "builds",
       "unit": "Emby.Server.Implementations.Fuzz",
+      "targets": [
+        "Emby.Server.Implementations"
+      ],
       "root": "fuzz/Emby.Server.Implementations.Fuzz",
       "argv": [
         "dotnet",
@@ -506,7 +518,7 @@
       "declared_in": "fuzz/Emby.Server.Implementations.Fuzz/fuzz.sh:5",
       "has": "--output bin",
       "inside": "fuzz/Emby.Server.Implementations.Fuzz/fuzz.sh",
-      "what": "Builds the assembly to instrument.",
+      "what": "Builds the product assembly to instrument.",
       "in_daodan": "not measured"
     },
     {
@@ -564,11 +576,15 @@
       "has": "dotnet build",
       "inside": "fuzz/Emby.Server.Implementations.Fuzz/fuzz.sh",
       "what": "Builds the harness.",
+      "note": "The harness does not compile at this commit: Program.cs:47 uses SqliteItemRepository, a class no source file declares.",
       "in_daodan": "not measured"
     },
     {
-      "kind": "starts",
+      "kind": "tests",
       "unit": "Emby.Server.Implementations.Fuzz",
+      "targets": [
+        "Emby.Server.Implementations"
+      ],
       "root": "fuzz/Emby.Server.Implementations.Fuzz",
       "argv": [
         "afl-fuzz",
@@ -581,6 +597,7 @@
         "./bin/Debug/net10.0/Emby.Server.Implementations.Fuzz",
         "$1"
       ],
+      "runner": "afl-fuzz",
       "shell": true,
       "env": {
         "AFL_SKIP_BIN_CHECK": "1"
@@ -608,12 +625,17 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "starts",
+      "kind": "tests",
       "unit": "Jellyfin.Api.Fuzz",
+      "targets": [
+        "Jellyfin.Api"
+      ],
       "root": "fuzz/Jellyfin.Api.Fuzz",
       "argv": [
-        "fuzz.sh"
+        "./fuzz.sh",
+        "$1"
       ],
+      "runner": "afl-fuzz",
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "fuzz/README.md:19",
@@ -636,8 +658,11 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "builds",
       "unit": "Jellyfin.Api.Fuzz",
+      "targets": [
+        "Jellyfin.Api"
+      ],
       "root": "fuzz/Jellyfin.Api.Fuzz",
       "argv": [
         "dotnet",
@@ -653,7 +678,7 @@
       "declared_in": "fuzz/Jellyfin.Api.Fuzz/fuzz.sh:5",
       "has": "--output bin",
       "inside": "fuzz/Jellyfin.Api.Fuzz/fuzz.sh",
-      "what": "Builds the assembly to instrument.",
+      "what": "Builds the product assembly to instrument.",
       "in_daodan": "not measured"
     },
     {
@@ -714,8 +739,11 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "starts",
+      "kind": "tests",
       "unit": "Jellyfin.Api.Fuzz",
+      "targets": [
+        "Jellyfin.Api"
+      ],
       "root": "fuzz/Jellyfin.Api.Fuzz",
       "argv": [
         "afl-fuzz",
@@ -728,6 +756,7 @@
         "./bin/Debug/net10.0/Jellyfin.Api.Fuzz",
         "$1"
       ],
+      "runner": "afl-fuzz",
       "shell": true,
       "env": {
         "AFL_SKIP_BIN_CHECK": "1"
@@ -778,6 +807,47 @@
       "in_daodan": "not measured"
     },
     {
+      "kind": "prepares",
+      "unit": "Emby.Server.Implementations.Fuzz",
+      "targets": [
+        "Emby.Server.Implementations.Fuzz",
+        "Jellyfin.Api.Fuzz"
+      ],
+      "root": ".",
+      "argv": [
+        "sudo",
+        "make",
+        "install"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "fuzz/README.md:10",
+      "has": "sudo make install",
+      "from_docs": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "git",
+            "clone",
+            "https://github.com/AFLplusplus/AFLplusplus"
+          ],
+          "declared_in": "fuzz/README.md:7"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "make",
+            "all"
+          ],
+          "declared_in": "fuzz/README.md:9"
+        }
+      ],
+      "what": "Builds AFL++ from its source and installs it for the fuzz projects.",
+      "note": "make runs inside the clone, the folder AFLplusplus, which is no folder of this repository.",
+      "in_daodan": "not measured"
+    },
+    {
       "kind": "builds",
       "unit": "Jellyfin.Server",
       "root": ".",
@@ -804,6 +874,25 @@
         ]
       },
       "what": "Builds the server and everything it references, for the comparison of the public interface.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "tool",
+        "install",
+        "--global",
+        "Microsoft.DotNet.ApiCompat.Tool"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci-compat.yml:101",
+      "has": "dotnet tool install --global Microsoft.DotNet.ApiCompat.Tool",
+      "what": "Installs the tool that compares the public interface of eight libraries between a pull request and its base.",
       "in_daodan": "not measured"
     },
     {
@@ -950,11 +1039,48 @@
           "root": ".",
           "argv": [
             "sudo",
+            "apt-get",
+            "install",
+            "software-properties-common",
+            "-y"
+          ],
+          "declared_in": ".devcontainer/install-ffmpeg.sh:14"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
             "add-apt-repository",
             "universe",
             "-y"
           ],
           "declared_in": ".devcontainer/install-ffmpeg.sh:15"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "curl",
+            "-fsSL",
+            "https://repo.jellyfin.org/jellyfin_team.gpg.key",
+            "|",
+            "sudo",
+            "gpg",
+            "--batch",
+            "--yes",
+            "--dearmor",
+            "-o",
+            "/etc/apt/keyrings/jellyfin.gpg"
+          ],
+          "declared_in": ".devcontainer/install-ffmpeg.sh:18"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "tee",
+            "/etc/apt/sources.list.d/jellyfin.sources"
+          ],
+          "declared_in": ".devcontainer/install-ffmpeg.sh:22"
         },
         {
           "root": ".",
@@ -967,6 +1093,22 @@
           "declared_in": ".devcontainer/install-ffmpeg.sh:31"
         }
       ],
+      "needs": {
+        "env": [
+          {
+            "name": "VERSION_OS",
+            "at": ".devcontainer/install-ffmpeg.sh:24"
+          },
+          {
+            "name": "VERSION_CODENAME",
+            "at": ".devcontainer/install-ffmpeg.sh:25"
+          },
+          {
+            "name": "DPKG_ARCHITECTURE",
+            "at": ".devcontainer/install-ffmpeg.sh:27"
+          }
+        ]
+      },
       "what": "Installs the FFmpeg package from the Jellyfin repository.",
       "in_daodan": "not measured"
     },
@@ -983,11 +1125,14 @@
       "grade": "dichiarato",
       "declared_in": ".config/dotnet-tools.json:5",
       "has": "dotnet-ef",
+      "also_in": [
+        "src/Jellyfin.Database/readme.md:23"
+      ],
       "what": "Installs the Entity Framework tool the manifest pins.",
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "Jellyfin.Database.Providers.Sqlite",
       "root": ".",
       "argv": [
@@ -997,7 +1142,7 @@
         "add",
         "{MIGRATION_NAME}",
         "--project",
-        "\"src/Jellyfin.Database/Jellyfin.Database.Providers.Sqlite\"",
+        "src/Jellyfin.Database/Jellyfin.Database.Providers.Sqlite",
         "--output-dir",
         "Migrations",
         "--",
@@ -1030,6 +1175,7 @@
         ]
       },
       "what": "Generates a new migration of the SQLite database.",
+      "note": "The design-time factory (Migrations/SqliteDesignTimeJellyfinDbFactory.cs) builds the context for SQLite whatever follows the --; the general form on line 12 of the same page writes the option as --provider.",
       "in_daodan": "not measured"
     },
     {
@@ -1049,6 +1195,9 @@
       "grade": "dichiarato",
       "declared_in": "README.md:108",
       "has": "dotnet run --project Jellyfin.Server",
+      "env": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      },
       "from_docs": true,
       "port": 8096,
       "port_in": "MediaBrowser.Common/Net/NetworkConfiguration.cs:15",
@@ -1068,10 +1217,18 @@
             "name": "the built jellyfin-web, from another repository",
             "at": "Jellyfin.Server/Program.cs:120"
           }
+        ],
+        "env": [
+          {
+            "name": "ASPNETCORE_ENVIRONMENT",
+            "at": "Jellyfin.Server/Properties/launchSettings.json:8"
+          }
         ]
       },
       "what": "Starts the whole system: one process that holds the server, the jobs and the database.",
-      "in_daodan": "not measured"
+      "note": "Without --launch-profile dotnet run takes the first profile of launchSettings.json, Jellyfin.Server, which sets the environment to Development.",
+      "in_daodan": "not measured",
+      "configured_in": "Jellyfin.Server/Properties/launchSettings.json:3"
     },
     {
       "kind": "starts",
@@ -1091,8 +1248,11 @@
       "grade": "dichiarato",
       "declared_in": "README.md:108",
       "has": "dotnet run --project Jellyfin.Server",
+      "env": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      },
       "from_docs": true,
-      "configured_in": "Jellyfin.Server/Properties/launchSettings.json:6",
+      "configured_in": "Jellyfin.Server/Properties/launchSettings.json:3",
       "port": 8096,
       "port_in": "MediaBrowser.Common/Net/NetworkConfiguration.cs:15",
       "needs": {
@@ -1111,9 +1271,16 @@
             "name": "the built jellyfin-web, from another repository",
             "at": "Jellyfin.Server/Program.cs:120"
           }
+        ],
+        "env": [
+          {
+            "name": "ASPNETCORE_ENVIRONMENT",
+            "at": "Jellyfin.Server/Properties/launchSettings.json:8"
+          }
         ]
       },
       "what": "Starts the server, which serves the web client under /web.",
+      "note": "Without --launch-profile dotnet run takes the first profile of launchSettings.json, Jellyfin.Server, which sets the environment to Development.",
       "in_daodan": "not measured"
     },
     {
@@ -1155,6 +1322,7 @@
         ]
       },
       "what": "Starts the built executable.",
+      "note": "On Windows the file is jellyfin.exe.",
       "in_daodan": "not measured"
     },
     {
@@ -1171,25 +1339,35 @@
         "Jellyfin.Server (API Docs)"
       ],
       "surface": "web",
-      "source": "proposal",
-      "grade": "proposto",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "Jellyfin.Server/Properties/launchSettings.json:18",
+      "has": "Jellyfin.Server (API Docs)",
+      "env": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      },
       "port": 8096,
-      "port_in": "Jellyfin.Server/Properties/launchSettings.json:22",
-      "rests_on": [
-        "Jellyfin.Server/Properties/launchSettings.json:18",
-        "README.md:108",
-        "Jellyfin.Server/Extensions/ApiApplicationBuilderExtensions.cs:50"
-      ],
-      "why": "the launch profile starts the server without the web client and opens api-docs/swagger; dotnet run takes a profile by name",
+      "port_in": "MediaBrowser.Common/Net/NetworkConfiguration.cs:15",
       "needs": {
         "tools": [
           {
             "name": "ffmpeg",
             "at": "README.md:65"
+          },
+          {
+            "name": "dotnet SDK 10",
+            "at": "global.json:3"
+          }
+        ],
+        "env": [
+          {
+            "name": "ASPNETCORE_ENVIRONMENT",
+            "at": "Jellyfin.Server/Properties/launchSettings.json:24"
           }
         ]
       },
       "what": "Starts the server without the web client, with the API documentation.",
+      "note": "dotnet run takes a profile whose commandName is Project by its name; it passes the profile's commandLineArgs and does not open the browser the profile asks for.",
       "in_daodan": "not measured"
     },
     {
@@ -1206,25 +1384,35 @@
         "Jellyfin.Server (nowebclient)"
       ],
       "surface": "web",
-      "source": "proposal",
-      "grade": "proposto",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "Jellyfin.Server/Properties/launchSettings.json:11",
+      "has": "Jellyfin.Server (nowebclient)",
+      "env": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      },
       "port": 8096,
       "port_in": "MediaBrowser.Common/Net/NetworkConfiguration.cs:15",
-      "rests_on": [
-        "Jellyfin.Server/Properties/launchSettings.json:11",
-        "Jellyfin.Server/Program.cs:105",
-        "README.md:108"
-      ],
-      "why": "the startup page answers on the same port while the server starts, or stays when the start fails",
       "needs": {
         "tools": [
           {
             "name": "ffmpeg",
             "at": "README.md:65"
+          },
+          {
+            "name": "dotnet SDK 10",
+            "at": "global.json:3"
+          }
+        ],
+        "env": [
+          {
+            "name": "ASPNETCORE_ENVIRONMENT",
+            "at": "Jellyfin.Server/Properties/launchSettings.json:14"
           }
         ]
       },
-      "what": "Starts the server without the web client; the startup page shows until the start ends.",
+      "what": "Starts the server without the web client; on the same port the startup page (Jellyfin.Server/Program.cs:105) shows until the start ends.",
+      "note": "dotnet run takes a profile whose commandName is Project by its name; it passes the profile's commandLineArgs and does not open the browser the profile asks for.",
       "in_daodan": "not measured"
     },
     {
@@ -1245,11 +1433,40 @@
       "grade": "dichiarato",
       "declared_in": "README.md:108",
       "has": "dotnet run --project Jellyfin.Server",
+      "env": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      },
       "from_docs": true,
       "port": 8096,
       "port_in": "MediaBrowser.Common/Net/NetworkConfiguration.cs:15",
+      "needs": {
+        "tools": [
+          {
+            "name": "ffmpeg",
+            "at": "README.md:65"
+          },
+          {
+            "name": "dotnet SDK 10",
+            "at": "global.json:3"
+          }
+        ],
+        "files": [
+          {
+            "name": "the built jellyfin-web, from another repository",
+            "at": "Jellyfin.Server/Program.cs:120"
+          }
+        ],
+        "env": [
+          {
+            "name": "ASPNETCORE_ENVIRONMENT",
+            "at": "Jellyfin.Server/Properties/launchSettings.json:8"
+          }
+        ]
+      },
       "what": "The page opens inside the web client, from the plugin list.",
-      "in_daodan": "not measured"
+      "note": "Without --launch-profile dotnet run takes the first profile of launchSettings.json, Jellyfin.Server, which sets the environment to Development.",
+      "in_daodan": "not measured",
+      "configured_in": "Jellyfin.Server/Properties/launchSettings.json:3"
     },
     {
       "kind": "starts",
@@ -1269,11 +1486,40 @@
       "grade": "dichiarato",
       "declared_in": "README.md:108",
       "has": "dotnet run --project Jellyfin.Server",
+      "env": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      },
       "from_docs": true,
       "port": 8096,
       "port_in": "MediaBrowser.Common/Net/NetworkConfiguration.cs:15",
+      "needs": {
+        "tools": [
+          {
+            "name": "ffmpeg",
+            "at": "README.md:65"
+          },
+          {
+            "name": "dotnet SDK 10",
+            "at": "global.json:3"
+          }
+        ],
+        "files": [
+          {
+            "name": "the built jellyfin-web, from another repository",
+            "at": "Jellyfin.Server/Program.cs:120"
+          }
+        ],
+        "env": [
+          {
+            "name": "ASPNETCORE_ENVIRONMENT",
+            "at": "Jellyfin.Server/Properties/launchSettings.json:8"
+          }
+        ]
+      },
       "what": "The page opens inside the web client, from the plugin list.",
-      "in_daodan": "not measured"
+      "note": "Without --launch-profile dotnet run takes the first profile of launchSettings.json, Jellyfin.Server, which sets the environment to Development.",
+      "in_daodan": "not measured",
+      "configured_in": "Jellyfin.Server/Properties/launchSettings.json:3"
     },
     {
       "kind": "starts",
@@ -1293,11 +1539,40 @@
       "grade": "dichiarato",
       "declared_in": "README.md:108",
       "has": "dotnet run --project Jellyfin.Server",
+      "env": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      },
       "from_docs": true,
       "port": 8096,
       "port_in": "MediaBrowser.Common/Net/NetworkConfiguration.cs:15",
+      "needs": {
+        "tools": [
+          {
+            "name": "ffmpeg",
+            "at": "README.md:65"
+          },
+          {
+            "name": "dotnet SDK 10",
+            "at": "global.json:3"
+          }
+        ],
+        "files": [
+          {
+            "name": "the built jellyfin-web, from another repository",
+            "at": "Jellyfin.Server/Program.cs:120"
+          }
+        ],
+        "env": [
+          {
+            "name": "ASPNETCORE_ENVIRONMENT",
+            "at": "Jellyfin.Server/Properties/launchSettings.json:8"
+          }
+        ]
+      },
       "what": "The page opens inside the web client, from the plugin list.",
-      "in_daodan": "not measured"
+      "note": "Without --launch-profile dotnet run takes the first profile of launchSettings.json, Jellyfin.Server, which sets the environment to Development.",
+      "in_daodan": "not measured",
+      "configured_in": "Jellyfin.Server/Properties/launchSettings.json:3"
     },
     {
       "kind": "starts",
@@ -1317,11 +1592,40 @@
       "grade": "dichiarato",
       "declared_in": "README.md:108",
       "has": "dotnet run --project Jellyfin.Server",
+      "env": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      },
       "from_docs": true,
       "port": 8096,
       "port_in": "MediaBrowser.Common/Net/NetworkConfiguration.cs:15",
+      "needs": {
+        "tools": [
+          {
+            "name": "ffmpeg",
+            "at": "README.md:65"
+          },
+          {
+            "name": "dotnet SDK 10",
+            "at": "global.json:3"
+          }
+        ],
+        "files": [
+          {
+            "name": "the built jellyfin-web, from another repository",
+            "at": "Jellyfin.Server/Program.cs:120"
+          }
+        ],
+        "env": [
+          {
+            "name": "ASPNETCORE_ENVIRONMENT",
+            "at": "Jellyfin.Server/Properties/launchSettings.json:8"
+          }
+        ]
+      },
       "what": "The page opens inside the web client, from the plugin list.",
-      "in_daodan": "not measured"
+      "note": "Without --launch-profile dotnet run takes the first profile of launchSettings.json, Jellyfin.Server, which sets the environment to Development.",
+      "in_daodan": "not measured",
+      "configured_in": "Jellyfin.Server/Properties/launchSettings.json:3"
     },
     {
       "kind": "starts",
@@ -1341,11 +1645,40 @@
       "grade": "dichiarato",
       "declared_in": "README.md:108",
       "has": "dotnet run --project Jellyfin.Server",
+      "env": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      },
       "from_docs": true,
       "port": 8096,
       "port_in": "MediaBrowser.Common/Net/NetworkConfiguration.cs:15",
+      "needs": {
+        "tools": [
+          {
+            "name": "ffmpeg",
+            "at": "README.md:65"
+          },
+          {
+            "name": "dotnet SDK 10",
+            "at": "global.json:3"
+          }
+        ],
+        "files": [
+          {
+            "name": "the built jellyfin-web, from another repository",
+            "at": "Jellyfin.Server/Program.cs:120"
+          }
+        ],
+        "env": [
+          {
+            "name": "ASPNETCORE_ENVIRONMENT",
+            "at": "Jellyfin.Server/Properties/launchSettings.json:8"
+          }
+        ]
+      },
       "what": "The page opens inside the web client, from the plugin list.",
-      "in_daodan": "not measured"
+      "note": "Without --launch-profile dotnet run takes the first profile of launchSettings.json, Jellyfin.Server, which sets the environment to Development.",
+      "in_daodan": "not measured",
+      "configured_in": "Jellyfin.Server/Properties/launchSettings.json:3"
     },
     {
       "kind": "starts",
@@ -1365,11 +1698,40 @@
       "grade": "dichiarato",
       "declared_in": "README.md:108",
       "has": "dotnet run --project Jellyfin.Server",
+      "env": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      },
       "from_docs": true,
       "port": 8096,
       "port_in": "MediaBrowser.Common/Net/NetworkConfiguration.cs:15",
+      "needs": {
+        "tools": [
+          {
+            "name": "ffmpeg",
+            "at": "README.md:65"
+          },
+          {
+            "name": "dotnet SDK 10",
+            "at": "global.json:3"
+          }
+        ],
+        "files": [
+          {
+            "name": "the built jellyfin-web, from another repository",
+            "at": "Jellyfin.Server/Program.cs:120"
+          }
+        ],
+        "env": [
+          {
+            "name": "ASPNETCORE_ENVIRONMENT",
+            "at": "Jellyfin.Server/Properties/launchSettings.json:8"
+          }
+        ]
+      },
       "what": "The page opens inside the web client, from the plugin list.",
-      "in_daodan": "not measured"
+      "note": "Without --launch-profile dotnet run takes the first profile of launchSettings.json, Jellyfin.Server, which sets the environment to Development.",
+      "in_daodan": "not measured",
+      "configured_in": "Jellyfin.Server/Properties/launchSettings.json:3"
     },
     {
       "kind": "debug",
@@ -1389,6 +1751,25 @@
       "grade": "dichiarato",
       "declared_in": ".vscode/launch.json:5",
       "has": ".NET Launch (console)",
+      "also_in": [
+        "README.md:100"
+      ],
+      "port": 8096,
+      "port_in": "MediaBrowser.Common/Net/NetworkConfiguration.cs:15",
+      "needs": {
+        "tools": [
+          {
+            "name": "ffmpeg",
+            "at": "README.md:65"
+          }
+        ],
+        "files": [
+          {
+            "name": "jellyfin-web beside the built executable",
+            "at": "Jellyfin.Server/Helpers/StartupHelpers.cs:122"
+          }
+        ]
+      },
       "before": [
         {
           "root": ".",
@@ -1423,6 +1804,19 @@
       "grade": "dichiarato",
       "declared_in": ".vscode/launch.json:21",
       "has": ".NET Launch (nowebclient)",
+      "also_in": [
+        "README.md:141"
+      ],
+      "port": 8096,
+      "port_in": "MediaBrowser.Common/Net/NetworkConfiguration.cs:15",
+      "needs": {
+        "tools": [
+          {
+            "name": "ffmpeg",
+            "at": "README.md:65"
+          }
+        ]
+      },
       "before": [
         {
           "root": ".",
@@ -1459,6 +1853,19 @@
       "grade": "dichiarato",
       "declared_in": ".vscode/launch.json:33",
       "has": "ghcs .NET Launch",
+      "also_in": [
+        "README.md:149"
+      ],
+      "port": 8096,
+      "port_in": "MediaBrowser.Common/Net/NetworkConfiguration.cs:15",
+      "needs": {
+        "tools": [
+          {
+            "name": "jellyfin-ffmpeg7",
+            "at": ".devcontainer/install-ffmpeg.sh:32"
+          }
+        ]
+      },
       "before": [
         {
           "root": ".",
@@ -1515,11 +1922,26 @@
       "grade": "dichiarato",
       "declared_in": "Jellyfin.Server/Properties/launchSettings.json:3",
       "has": "Jellyfin.Server",
+      "also_in": [
+        "README.md:92"
+      ],
       "needs": {
         "env": [
           {
             "name": "ASPNETCORE_ENVIRONMENT",
             "at": "Jellyfin.Server/Properties/launchSettings.json:8"
+          }
+        ],
+        "tools": [
+          {
+            "name": "ffmpeg",
+            "at": "README.md:65"
+          }
+        ],
+        "files": [
+          {
+            "name": "jellyfin-web beside the built executable",
+            "at": "Jellyfin.Server/Helpers/StartupHelpers.cs:122"
           }
         ]
       },
@@ -1545,6 +1967,11 @@
       "grade": "dichiarato",
       "declared_in": "Jellyfin.Server/Properties/launchSettings.json:11",
       "has": "Jellyfin.Server (nowebclient)",
+      "also_in": [
+        "README.md:171"
+      ],
+      "port": 8096,
+      "port_in": "MediaBrowser.Common/Net/NetworkConfiguration.cs:15",
       "needs": {
         "env": [
           {
@@ -1554,6 +1981,7 @@
         ]
       },
       "what": "The Visual Studio profile of the server without the web client.",
+      "note": "README.md:171 calls it Jellyfin.Server (nowebcontent).",
       "in_daodan": "not measured"
     },
     {
@@ -1590,6 +2018,439 @@
       },
       "what": "The Visual Studio profile that opens the API documentation.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "Jellyfin.Server",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "appleboy/scp-action@ff85246acaad7bdce478db94a363cd2bf7c90345",
+        "job": "publish-unstable",
+        "step": 3,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/openapi-merge.yml:37",
+      "has": "appleboy/scp-action@ff85246acaad7bdce478db94a363cd2bf7c90345",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "test",
+            "tests/Jellyfin.Server.Integration.Tests/Jellyfin.Server.Integration.Tests.csproj",
+            "-c",
+            "Release",
+            "--filter",
+            "Jellyfin.Server.Integration.Tests.OpenApiSpecTests"
+          ],
+          "declared_in": ".github/workflows/openapi-generate.yml:36"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "REPO_HOST",
+            "at": ".github/workflows/openapi-merge.yml:39"
+          },
+          {
+            "name": "REPO_USER",
+            "at": ".github/workflows/openapi-merge.yml:40"
+          },
+          {
+            "name": "REPO_KEY",
+            "at": ".github/workflows/openapi-merge.yml:41"
+          },
+          {
+            "name": "JELLYFIN_VERSION",
+            "at": ".github/workflows/openapi-merge.yml:44"
+          }
+        ]
+      },
+      "what": "Copies the unstable OpenAPI document of the server to the incoming folder of the repository server over SCP (push to master).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "Jellyfin.Server",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2",
+        "job": "publish-unstable",
+        "step": 4,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/openapi-merge.yml:46",
+      "has": "appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2",
+      "needs": {
+        "env": [
+          {
+            "name": "REPO_HOST",
+            "at": ".github/workflows/openapi-merge.yml:48"
+          },
+          {
+            "name": "REPO_USER",
+            "at": ".github/workflows/openapi-merge.yml:49"
+          },
+          {
+            "name": "REPO_KEY",
+            "at": ".github/workflows/openapi-merge.yml:50"
+          },
+          {
+            "name": "JELLYFIN_VERSION",
+            "at": ".github/workflows/openapi-merge.yml:62"
+          }
+        ]
+      },
+      "what": "Puts the unstable OpenAPI document in place on the repository server over SSH and moves the links jellyfin-openapi-unstable.json and its _previous.json (push to master).",
+      "in_daodan": "not measured",
+      "note": "When the document equals the last published one it deletes the copy and publishes nothing."
+    },
+    {
+      "kind": "deploys",
+      "unit": "Jellyfin.Server",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "appleboy/scp-action@ff85246acaad7bdce478db94a363cd2bf7c90345",
+        "job": "publish-stable",
+        "step": 3,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/openapi-merge.yml:98",
+      "has": "appleboy/scp-action@ff85246acaad7bdce478db94a363cd2bf7c90345",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "test",
+            "tests/Jellyfin.Server.Integration.Tests/Jellyfin.Server.Integration.Tests.csproj",
+            "-c",
+            "Release",
+            "--filter",
+            "Jellyfin.Server.Integration.Tests.OpenApiSpecTests"
+          ],
+          "declared_in": ".github/workflows/openapi-generate.yml:36"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "REPO_HOST",
+            "at": ".github/workflows/openapi-merge.yml:100"
+          },
+          {
+            "name": "REPO_USER",
+            "at": ".github/workflows/openapi-merge.yml:101"
+          },
+          {
+            "name": "REPO_KEY",
+            "at": ".github/workflows/openapi-merge.yml:102"
+          },
+          {
+            "name": "JELLYFIN_VERSION",
+            "at": ".github/workflows/openapi-merge.yml:105"
+          }
+        ]
+      },
+      "what": "Copies the stable OpenAPI document of the server to the incoming folder of the repository server over SCP (tag v*).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "Jellyfin.Server",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2",
+        "job": "publish-stable",
+        "step": 4,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/openapi-merge.yml:107",
+      "has": "appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2",
+      "needs": {
+        "env": [
+          {
+            "name": "REPO_HOST",
+            "at": ".github/workflows/openapi-merge.yml:109"
+          },
+          {
+            "name": "REPO_USER",
+            "at": ".github/workflows/openapi-merge.yml:110"
+          },
+          {
+            "name": "REPO_KEY",
+            "at": ".github/workflows/openapi-merge.yml:111"
+          },
+          {
+            "name": "JELLYFIN_VERSION",
+            "at": ".github/workflows/openapi-merge.yml:123"
+          }
+        ]
+      },
+      "what": "Puts the stable OpenAPI document in place on the repository server over SSH and moves the links jellyfin-openapi-stable.json and its _previous.json (tag v*).",
+      "in_daodan": "not measured",
+      "note": "When the document equals the last published one it deletes the copy and publishes nothing."
+    },
+    {
+      "kind": "deploys",
+      "unit": "Jellyfin.Server",
+      "root": "deployment/unraid/docker-templates",
+      "argv": [],
+      "launcher": {
+        "tool": "unraid",
+        "type": "docker template",
+        "image": "jellyfin/jellyfin",
+        "template": "jellyfin.xml"
+      },
+      "interactive": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "deployment/unraid/docker-templates/README.md:13",
+      "has": "Add Container and select jellyfin",
+      "from_docs": true,
+      "configured_in": "deployment/unraid/docker-templates/jellyfin.xml:23",
+      "port": 8096,
+      "port_in": "deployment/unraid/docker-templates/jellyfin.xml:32",
+      "what": "Runs the published image of the server on an Unraid machine, from the template its web interface loads.",
+      "note": "Host network; /config, /media and /cache are folders of the machine (jellyfin.xml:38-52). The image is built in another repository.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "format",
+        "--verify-no-changes",
+        "--verbosity",
+        "minimal"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci-format.yml:25",
+      "has": "dotnet format --verify-no-changes --verbosity minimal",
+      "what": "Checks the format and the code style of the solution without changing the files.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "apicompat",
+        "--left",
+        "./abi-base/${file}",
+        "--right",
+        "./abi-head/${file}"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci-compat.yml:109",
+      "has": "apicompat --left ./abi-base/${file} --right ./abi-head/${file}",
+      "what": "Compares the public interface of the libraries between a pull request and its base, to find changes that break who uses them.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "github/codeql-action/analyze@9b3254085494b55a0f7c4c2b3d2d52cc712ce370"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci-codeql-analysis.yml:44",
+      "has": "github/codeql-action/analyze@9b3254085494b55a0f7c4c2b3d2d52cc712ce370",
+      "also_in": [
+        ".github/workflows/ci-codeql-analysis.yml:41"
+      ],
+      "what": "Scans the code for security defects with CodeQL, on the build that its automatic step makes.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "Jellyfin.Server",
+      "root": ".",
+      "argv": [
+        "docker",
+        "run",
+        "-v",
+        "/tmp/openapi-report:/data",
+        "openapitools/openapi-diff:2.1.6",
+        "/data/base.json",
+        "/data/head.json",
+        "--state",
+        "-l",
+        "ERROR",
+        "--markdown",
+        "/data/openapi-report.md"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/openapi-pull-request.yml:75",
+      "has": "docker run -v /tmp/openapi-report:/data openapitools/openapi-diff:2.1.6 /data/base.json /data/head.json --state -l ERROR --markdown /data/openapi-report.md",
+      "what": "Compares the OpenAPI description of the server between a pull request and its base and writes a report.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "danielpalme/ReportGenerator-GitHub-Action@861674232075b2c6bd1405a04c4bb9b150653e81"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci-tests.yml:38",
+      "has": "danielpalme/ReportGenerator-GitHub-Action@861674232075b2c6bd1405a04c4bb9b150653e81",
+      "what": "Merges the coverage files of the test projects into one report.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "./bump_version",
+        "${{ env.NEXT_VERSION }}"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release-bump-version.yaml:51",
+      "has": "./bump_version ${{ env.NEXT_VERSION }}",
+      "also_in": [
+        ".github/workflows/release-bump-version.yaml:74"
+      ],
+      "what": "Writes the next version in the shared version file, the library projects and the issue form; the workflow then commits and pushes it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "peter-evans/create-or-update-comment@e8674b075228eee787fea43ef493e45ece1004c9"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci-compat.yml:126",
+      "has": "peter-evans/create-or-update-comment@e8674b075228eee787fea43ef493e45ece1004c9",
+      "what": "Writes or updates the comment with the interface changes of a pull request.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "thollander/actions-comment-pull-request@24bffb9b452ba05a4f3f77933840a6a841d1b32b"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/openapi-workflow-run.yml:54",
+      "has": "thollander/actions-comment-pull-request@24bffb9b452ba05a4f3f77933840a6a841d1b32b",
+      "what": "Writes the report on the OpenAPI changes as a comment of the pull request.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "cirrus-actions/rebase@b87d48154a87a85666003575337e27b8cd65f691"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/commands.yml:33",
+      "has": "cirrus-actions/rebase@b87d48154a87a85666003575337e27b8cd65f691",
+      "what": "Rebases a pull request when a member asks the bot in a comment.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/stale@4391f3da665fdf50b6810c1a66712fb9ba21aa93"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/issue-stale.yml:19",
+      "has": "actions/stale@4391f3da665fdf50b6810c1a66712fb9ba21aa93",
+      "what": "Marks and closes issues without activity.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/stale@4391f3da665fdf50b6810c1a66712fb9ba21aa93"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/pull-request-stale.yaml:18",
+      "has": "actions/stale@4391f3da665fdf50b6810c1a66712fb9ba21aa93",
+      "what": "Closes, in a run every twelve hours, the pull requests that carry the label `merge conflict` and have had no activity for 90 days. It marks none itself.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "eps1lon/actions-label-merge-conflict@0273be72a0bbd58fcd71d0d6c02c209b50d1e5e1"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/pull-request-conflict.yml:20",
+      "has": "eps1lon/actions-label-merge-conflict@0273be72a0bbd58fcd71d0d6c02c209b50d1e5e1",
+      "what": "Labels the pull requests that have merge conflicts and comments on them.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -1625,7 +2486,7 @@
       "feature": null,
       "default_in": "Jellyfin.Server/Helpers/StartupHelpers.cs:101",
       "set_in": [],
-      "what": "Folder of the configuration; also --configdir."
+      "what": "Folder of the configuration; also --configdir. By default the folder config of the data folder; on Linux, without --datadir and when that folder is not there, jellyfin under XDG_CONFIG_HOME."
     },
     {
       "name": "JELLYFIN_CACHE_DIR",
@@ -1677,9 +2538,15 @@
       ],
       "required": false,
       "feature": null,
-      "default_in": "Jellyfin.Server/Program.cs:93",
-      "set_in": [],
-      "what": "Folder of the logs; also --logdir. The program sets it for the logging configuration."
+      "default_in": "Jellyfin.Server/Helpers/StartupHelpers.cs:128",
+      "set_in": [
+        {
+          "where": "code",
+          "at": "Jellyfin.Server/Program.cs:93",
+          "how": "variable"
+        }
+      ],
+      "what": "Folder of the logs; also --logdir. The program then sets it to the folder in use, for the logging configuration."
     },
     {
       "name": "JELLYFIN_ENABLE_IIS",
@@ -1709,7 +2576,9 @@
       ],
       "read_in": [
         "Jellyfin.Server/Program.cs:410",
-        "MediaBrowser.Controller/Extensions/ConfigurationExtensions.cs:25"
+        "MediaBrowser.Controller/Extensions/ConfigurationExtensions.cs:84",
+        "Jellyfin.Server/Program.cs:120",
+        "Jellyfin.Server/Startup.cs:202"
       ],
       "required": false,
       "feature": "web client",
@@ -1740,7 +2609,7 @@
       "feature": null,
       "default_in": "Emby.Server.Implementations/ConfigurationOptions.cs:17",
       "set_in": [],
-      "what": "Where a request of the root is redirected."
+      "what": "Where a request of the root is redirected: web/ by default, api-docs/swagger when the web client is not hosted (Jellyfin.Server/Program.cs:402)."
     },
     {
       "name": "JELLYFIN_PublishedServerUrl",
@@ -1795,7 +2664,8 @@
       ],
       "read_in": [
         "Jellyfin.Server/Program.cs:410",
-        "MediaBrowser.MediaEncoding/Encoder/MediaEncoder.cs:437"
+        "MediaBrowser.MediaEncoding/Encoder/MediaEncoder.cs:437",
+        "MediaBrowser.Controller/MediaEncoding/EncodingHelper.cs:7352"
       ],
       "required": false,
       "feature": null,
@@ -1815,7 +2685,8 @@
       ],
       "read_in": [
         "Jellyfin.Server/Program.cs:410",
-        "MediaBrowser.MediaEncoding/Encoder/MediaEncoder.cs:436"
+        "MediaBrowser.MediaEncoding/Encoder/MediaEncoder.cs:436",
+        "MediaBrowser.Controller/MediaEncoding/EncodingHelper.cs:7336"
       ],
       "required": false,
       "feature": null,
@@ -1842,7 +2713,7 @@
       "default_in": "Emby.Server.Implementations/ConfigurationOptions.cs:22",
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/Jellyfin.Server.Integration.Tests/JellyfinApplicationFactory.cs:73",
           "how": "literal"
         }
@@ -1964,6 +2835,25 @@
       "what": "Whether the server reacts to network changes; also --nonetchange."
     },
     {
+      "name": "JELLYFIN_MIGRATION-PROVIDER",
+      "secret": false,
+      "units": [
+        "Jellyfin.Server.Implementations"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "Jellyfin.Server/Program.cs:410",
+        "Jellyfin.Server.Implementations/Extensions/ServiceCollectionExtensions.cs:86"
+      ],
+      "required": false,
+      "feature": null,
+      "default_in": "Jellyfin.Server.Implementations/Extensions/ServiceCollectionExtensions.cs:99",
+      "set_in": [],
+      "what": "The database provider to use while database.xml names none; Jellyfin-SQLite by default. No option of the server sets it."
+    },
+    {
       "name": "JELLYFIN_TRANSLITERATOR_ID",
       "secret": false,
       "units": [
@@ -1994,6 +2884,38 @@
       "default_in": "Jellyfin.Server/Helpers/StartupHelpers.cs:168",
       "set_in": [],
       "what": "Base of the cache folder on Unix."
+    },
+    {
+      "name": "XDG_DATA_HOME",
+      "secret": false,
+      "units": [
+        "Jellyfin.Server"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "Jellyfin.Server/Helpers/StartupHelpers.cs:87",
+      "required": false,
+      "feature": null,
+      "default_in": null,
+      "set_in": [],
+      "what": "Base of the data folder on Linux, read by .NET (LocalApplicationData); without it .local/share of the home folder."
+    },
+    {
+      "name": "XDG_CONFIG_HOME",
+      "secret": false,
+      "units": [
+        "Jellyfin.Server"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "Jellyfin.Server/Helpers/StartupHelpers.cs:101",
+      "required": false,
+      "feature": null,
+      "default_in": null,
+      "set_in": [],
+      "what": "Base of the configuration folder on Linux, read by .NET (ApplicationData); without it .config of the home folder."
     },
     {
       "name": "XDG_RUNTIME_DIR",
@@ -2028,10 +2950,121 @@
       "what": "Where SQLite rebuilds the database; the code only writes it in the log."
     },
     {
-      "name": "ASPNETCORE_ENVIRONMENT",
+      "name": "NEOReadDebugKeys",
       "secret": false,
       "units": [
         "Jellyfin.Server"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "feature": "tone mapping on Intel VAAPI",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "code",
+          "at": "Jellyfin.Server/Program.cs:96",
+          "how": "literal"
+        }
+      ],
+      "what": "Set by the server for the Intel OpenCL driver of the FFmpeg processes it starts; this code never reads it."
+    },
+    {
+      "name": "EnableExtendedVaFormats",
+      "secret": false,
+      "units": [
+        "Jellyfin.Server"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "feature": "tone mapping on Intel VAAPI",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "code",
+          "at": "Jellyfin.Server/Program.cs:97",
+          "how": "literal"
+        }
+      ],
+      "what": "Set by the server for the Intel OpenCL driver of the FFmpeg processes it starts; this code never reads it."
+    },
+    {
+      "name": "LIBVA_DRIVER_NAME",
+      "secret": false,
+      "units": [
+        "MediaBrowser.Controller"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "feature": "VAAPI transcoding",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "code",
+          "at": "MediaBrowser.Controller/MediaEncoding/EncodingHelper.cs:1059",
+          "how": "literal"
+        }
+      ],
+      "what": "Set when the device uses the Intel i965 driver, for the libva of the FFmpeg processes; this code never reads it."
+    },
+    {
+      "name": "LIBVA_DRIVER_NAME_JELLYFIN",
+      "secret": false,
+      "units": [
+        "MediaBrowser.Controller"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "feature": "VAAPI transcoding",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "code",
+          "at": "MediaBrowser.Controller/MediaEncoding/EncodingHelper.cs:1060",
+          "how": "literal"
+        }
+      ],
+      "what": "The same choice for the libva inside the FFmpeg of Jellyfin; this code never reads it."
+    },
+    {
+      "name": "AMD_DEBUG",
+      "secret": false,
+      "units": [
+        "MediaBrowser.Controller"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "feature": "VAAPI transcoding",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "code",
+          "at": "MediaBrowser.Controller/MediaEncoding/EncodingHelper.cs:1078",
+          "how": "literal"
+        }
+      ],
+      "what": "Set on AMD devices to turn off one feature of the Mesa driver in the FFmpeg processes; this code never reads it."
+    },
+    {
+      "name": "ASPNETCORE_ENVIRONMENT",
+      "secret": false,
+      "units": [
+        "Jellyfin.Server",
+        "Jellyfin.Api"
       ],
       "used_for": [
         "starts",
@@ -2039,29 +3072,30 @@
       ],
       "read_in": [
         "Jellyfin.Server/Startup.cs:179",
-        "Jellyfin.Server/Extensions/WebHostBuilderExtensions.cs:88"
+        "Jellyfin.Server/Extensions/WebHostBuilderExtensions.cs:88",
+        "Jellyfin.Api/Middleware/ExceptionMiddleware.cs:96"
       ],
       "required": false,
       "feature": "developer error page and development certificate",
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": "Jellyfin.Server/Properties/launchSettings.json:8",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "Jellyfin.Server/Properties/launchSettings.json:14",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "Jellyfin.Server/Properties/launchSettings.json:24",
           "how": "literal"
         }
       ],
-      "what": "The ASP.NET Core environment."
+      "what": "The ASP.NET Core environment. In Development the errors are shown in full and HTTPS takes the development certificate."
     },
     {
       "name": "DOTNET_CLI_TELEMETRY_OPTOUT",
@@ -2072,21 +3106,18 @@
         "tests",
         "debug"
       ],
-      "read_in": [
-        ".vscode/tasks.json:27",
-        ".vscode/launch.json:52"
-      ],
+      "read_in": null,
       "required": false,
       "feature": null,
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": ".vscode/tasks.json:27",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": ".vscode/launch.json:52",
           "how": "literal"
         }
@@ -2101,12 +3132,9 @@
         "Jellyfin.Api.Fuzz"
       ],
       "used_for": [
-        "starts"
+        "tests"
       ],
-      "read_in": [
-        "fuzz/Emby.Server.Implementations.Fuzz/fuzz.sh:11",
-        "fuzz/Jellyfin.Api.Fuzz/fuzz.sh:11"
-      ],
+      "read_in": null,
       "required": true,
       "feature": null,
       "default_in": null,
@@ -2125,6 +3153,66 @@
       "what": "Lets afl-fuzz run a .NET program that is not instrumented itself."
     },
     {
+      "name": "VERSION_OS",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": ".devcontainer/install-ffmpeg.sh:24",
+      "required": true,
+      "feature": null,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": ".devcontainer/install-ffmpeg.sh:19",
+          "how": "variable"
+        }
+      ],
+      "what": "Name of the distribution, for the address of the Jellyfin package repository."
+    },
+    {
+      "name": "VERSION_CODENAME",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": ".devcontainer/install-ffmpeg.sh:25",
+      "required": true,
+      "feature": null,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": ".devcontainer/install-ffmpeg.sh:20",
+          "how": "variable"
+        }
+      ],
+      "what": "Code name of the distribution's release, for the same package source."
+    },
+    {
+      "name": "DPKG_ARCHITECTURE",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": ".devcontainer/install-ffmpeg.sh:27",
+      "required": true,
+      "feature": null,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": ".devcontainer/install-ffmpeg.sh:21",
+          "how": "variable"
+        }
+      ],
+      "what": "Processor architecture of the packages, for the same package source."
+    },
+    {
       "name": "SDK_VERSION",
       "secret": false,
       "units": [],
@@ -2137,7 +3225,7 @@
       ],
       "required": true,
       "feature": null,
-      "default_in": ".github/workflows/ci-tests.yml:12",
+      "default_in": null,
       "set_in": [
         {
           "where": "ci",
@@ -2161,7 +3249,15 @@
       ],
       "read_in": [
         ".github/workflows/openapi-merge.yml:44",
-        ".github/workflows/openapi-merge.yml:105"
+        ".github/workflows/openapi-merge.yml:62",
+        ".github/workflows/openapi-merge.yml:63",
+        ".github/workflows/openapi-merge.yml:67",
+        ".github/workflows/openapi-merge.yml:73",
+        ".github/workflows/openapi-merge.yml:105",
+        ".github/workflows/openapi-merge.yml:123",
+        ".github/workflows/openapi-merge.yml:124",
+        ".github/workflows/openapi-merge.yml:128",
+        ".github/workflows/openapi-merge.yml:134"
       ],
       "required": true,
       "feature": null,
@@ -2189,7 +3285,12 @@
       ],
       "read_in": [
         ".github/workflows/release-bump-version.yaml:26",
-        ".github/workflows/release-bump-version.yaml:71"
+        ".github/workflows/release-bump-version.yaml:38",
+        ".github/workflows/release-bump-version.yaml:57",
+        ".github/workflows/release-bump-version.yaml:59",
+        ".github/workflows/release-bump-version.yaml:71",
+        ".github/workflows/release-bump-version.yaml:80",
+        ".github/workflows/release-bump-version.yaml:82"
       ],
       "required": true,
       "feature": null,
@@ -2217,7 +3318,9 @@
       ],
       "read_in": [
         ".github/workflows/release-bump-version.yaml:51",
-        ".github/workflows/release-bump-version.yaml:74"
+        ".github/workflows/release-bump-version.yaml:58",
+        ".github/workflows/release-bump-version.yaml:74",
+        ".github/workflows/release-bump-version.yaml:81"
       ],
       "required": true,
       "feature": null,
@@ -2234,7 +3337,7 @@
           "how": "reference"
         }
       ],
-      "what": "The next version."
+      "what": "The next version. The automatic job adds one to the patch of the version in build.yaml, through CURRENT_VERSION, CURRENT_MAJOR_MINOR and CURRENT_PATCH, which it also writes to the environment and no later step reads; the manual job takes it as an input."
     },
     {
       "name": "REPO_HOST",
@@ -2245,7 +3348,9 @@
       ],
       "read_in": [
         ".github/workflows/openapi-merge.yml:39",
-        ".github/workflows/openapi-merge.yml:100"
+        ".github/workflows/openapi-merge.yml:48",
+        ".github/workflows/openapi-merge.yml:100",
+        ".github/workflows/openapi-merge.yml:109"
       ],
       "required": true,
       "feature": null,
@@ -2254,6 +3359,21 @@
         {
           "where": "ci",
           "at": ".github/workflows/openapi-merge.yml:39",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/openapi-merge.yml:48",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/openapi-merge.yml:100",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/openapi-merge.yml:109",
           "how": "secret"
         }
       ],
@@ -2268,7 +3388,11 @@
       ],
       "read_in": [
         ".github/workflows/openapi-merge.yml:40",
-        ".github/workflows/openapi-merge.yml:101"
+        ".github/workflows/openapi-merge.yml:49",
+        ".github/workflows/openapi-merge.yml:55",
+        ".github/workflows/openapi-merge.yml:101",
+        ".github/workflows/openapi-merge.yml:110",
+        ".github/workflows/openapi-merge.yml:116"
       ],
       "required": true,
       "feature": null,
@@ -2277,6 +3401,31 @@
         {
           "where": "ci",
           "at": ".github/workflows/openapi-merge.yml:40",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/openapi-merge.yml:49",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/openapi-merge.yml:55",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/openapi-merge.yml:101",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/openapi-merge.yml:110",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/openapi-merge.yml:116",
           "how": "secret"
         }
       ],
@@ -2291,7 +3440,9 @@
       ],
       "read_in": [
         ".github/workflows/openapi-merge.yml:41",
-        ".github/workflows/openapi-merge.yml:102"
+        ".github/workflows/openapi-merge.yml:50",
+        ".github/workflows/openapi-merge.yml:102",
+        ".github/workflows/openapi-merge.yml:111"
       ],
       "required": true,
       "feature": null,
@@ -2300,6 +3451,21 @@
         {
           "where": "ci",
           "at": ".github/workflows/openapi-merge.yml:41",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/openapi-merge.yml:50",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/openapi-merge.yml:102",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/openapi-merge.yml:111",
           "how": "secret"
         }
       ],
@@ -2314,8 +3480,16 @@
       ],
       "read_in": [
         ".github/workflows/ci-compat.yml:132",
+        ".github/workflows/ci-compat.yml:151",
         ".github/workflows/commands.yml:22",
-        ".github/workflows/openapi-workflow-run.yml:56"
+        ".github/workflows/commands.yml:29",
+        ".github/workflows/commands.yml:35",
+        ".github/workflows/commands.yml:60",
+        ".github/workflows/issue-stale.yml:21",
+        ".github/workflows/issue-template-check.yml:30",
+        ".github/workflows/openapi-workflow-run.yml:56",
+        ".github/workflows/pull-request-conflict.yml:24",
+        ".github/workflows/pull-request-stale.yaml:20"
       ],
       "required": true,
       "feature": "comments and labels of the project's bot",
@@ -2325,9 +3499,59 @@
           "where": "ci",
           "at": ".github/workflows/ci-compat.yml:132",
           "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci-compat.yml:151",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/commands.yml:22",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/commands.yml:29",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/commands.yml:35",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/commands.yml:60",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/issue-stale.yml:21",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/issue-template-check.yml:30",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/openapi-workflow-run.yml:56",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/pull-request-conflict.yml:24",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/pull-request-stale.yaml:20",
+          "how": "secret"
         }
       ],
-      "what": "GitHub token of the project's bot, for comments, rebases and labels."
+      "what": "GitHub token of the project's bot, for comments, rebases, stale issues and labels."
     },
     {
       "name": "GH_PROJECTS_TOKEN",
@@ -2357,11 +3581,12 @@
         "release"
       ],
       "read_in": [
-        ".github/workflows/openapi-workflow-run.yml:21",
-        ".github/workflows/commands.yml:35"
+        ".github/workflows/openapi-workflow-run.yml:24",
+        ".github/workflows/openapi-workflow-run.yml:52",
+        ".github/workflows/commands.yml:33"
       ],
       "required": true,
-      "feature": "OpenAPI report on a pull request",
+      "feature": "OpenAPI report on a pull request, rebase on request",
       "default_in": null,
       "set_in": [
         {
@@ -2375,7 +3600,7 @@
           "how": "secret"
         }
       ],
-      "what": "GitHub token of the workflow."
+      "what": "GitHub token of the gh command and of the download of the report; the rebase action gets the token of the bot under this name."
     },
     {
       "name": "GH_TOKEN",
@@ -2384,10 +3609,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": [
-        ".github/workflows/commands.yml:60",
-        ".github/workflows/issue-template-check.yml:30"
-      ],
+      "read_in": null,
       "required": true,
       "feature": "triage scripts",
       "default_in": null,
@@ -2412,10 +3634,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": [
-        ".github/workflows/commands.yml:61",
-        ".github/workflows/issue-template-check.yml:31"
-      ],
+      "read_in": null,
       "required": true,
       "feature": "triage scripts",
       "default_in": null,
@@ -2424,9 +3643,14 @@
           "where": "ci",
           "at": ".github/workflows/commands.yml:61",
           "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/issue-template-check.yml:31",
+          "how": "reference"
         }
       ],
-      "what": "Repository the triage scripts work on."
+      "what": "Repository the triage scripts work on. They live in another repository (jellyfin/jellyfin-triage-script) and read it there."
     },
     {
       "name": "ISSUE",
@@ -2435,10 +3659,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": [
-        ".github/workflows/commands.yml:62",
-        ".github/workflows/issue-template-check.yml:32"
-      ],
+      "read_in": null,
       "required": true,
       "feature": "triage scripts",
       "default_in": null,
@@ -2447,9 +3668,14 @@
           "where": "ci",
           "at": ".github/workflows/commands.yml:62",
           "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/issue-template-check.yml:32",
+          "how": "reference"
         }
       ],
-      "what": "Issue the triage scripts work on."
+      "what": "Issue the triage scripts work on. They live in another repository (jellyfin/jellyfin-triage-script) and read it there."
     },
     {
       "name": "COMMENT_ID",
@@ -2458,7 +3684,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/commands.yml:63",
+      "read_in": null,
       "required": true,
       "feature": "triage scripts",
       "default_in": null,
@@ -2469,7 +3695,7 @@
           "how": "reference"
         }
       ],
-      "what": "Comment that asked for the rename."
+      "what": "Comment that asked for the rename. Read by the rename script of another repository (jellyfin/jellyfin-triage-script)."
     },
     {
       "name": "HEAD_REF",
@@ -2498,7 +3724,10 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/openapi-workflow-run.yml:24",
+      "read_in": [
+        ".github/workflows/openapi-workflow-run.yml:24",
+        ".github/workflows/openapi-workflow-run.yml:28"
+      ],
       "required": true,
       "feature": "OpenAPI report on a pull request",
       "default_in": null,
@@ -2510,6 +3739,77 @@
         }
       ],
       "what": "Commit whose pull request is searched."
+    },
+    {
+      "name": "GITHUB_REPOSITORY",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/openapi-workflow-run.yml:24",
+        ".github/workflows/openapi-workflow-run.yml:27"
+      ],
+      "required": true,
+      "feature": "OpenAPI report on a pull request",
+      "default_in": null,
+      "set_in": [],
+      "what": "Repository of the run, set by the runner."
+    },
+    {
+      "name": "GITHUB_REF",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/openapi-merge.yml:91",
+      "required": true,
+      "feature": null,
+      "default_in": null,
+      "set_in": [],
+      "what": "Tag of the run, set by the runner; the stable version is read from it."
+    },
+    {
+      "name": "GITHUB_ENV",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/openapi-merge.yml:30",
+        ".github/workflows/openapi-merge.yml:91",
+        ".github/workflows/release-bump-version.yaml:45",
+        ".github/workflows/release-bump-version.yaml:46",
+        ".github/workflows/release-bump-version.yaml:47",
+        ".github/workflows/release-bump-version.yaml:48"
+      ],
+      "required": true,
+      "feature": null,
+      "default_in": null,
+      "set_in": [],
+      "what": "File of the variables for the next steps, set by the runner."
+    },
+    {
+      "name": "GITHUB_OUTPUT",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/ci-compat.yml:115",
+        ".github/workflows/openapi-pull-request.yml:28",
+        ".github/workflows/openapi-workflow-run.yml:32"
+      ],
+      "required": true,
+      "feature": null,
+      "default_in": null,
+      "set_in": [],
+      "what": "File of the step outputs, set by the runner."
     }
   ],
   "logins": [
@@ -2527,11 +3827,27 @@
       },
       "needed_for": [
         "Sign-in with name and password",
-        "First-run setup",
         "Library browsing",
         "Plugin settings change"
       ],
-      "what": "The name and password of a user; at the first run the wizard creates the administrator, named as the system user, and sets the password."
+      "what": "The name and password of a user. At the first run the server creates the administrator, named as the system user, and the wizard, which needs no sign-in until it is completed, renames it and sets its password."
+    },
+    {
+      "interface": "Web client",
+      "unit": "Jellyfin.Server.Implementations",
+      "method": "form",
+      "at": "Jellyfin.Api/Controllers/UserController.cs:566",
+      "has": "ForgotPassword/Pin",
+      "checked_at": "Jellyfin.Server.Implementations/Users/DefaultPasswordResetProvider.cs:70",
+      "account": {
+        "from": "registration",
+        "env": [],
+        "at": "Jellyfin.Server.Implementations/Users/UserManager.cs:745"
+      },
+      "needed_for": [
+        "Password reset by PIN"
+      ],
+      "what": "A PIN the server writes in a file of its data folder, for a request that comes from the local network; the PIN becomes the password of the user. It lasts 30 minutes."
     },
     {
       "interface": "Web client",
@@ -2566,7 +3882,7 @@
         "Token check of a request",
         "WebSocket connection"
       ],
-      "what": "The access token a sign-in gave to the device, in the authorization header of each request and of the WebSocket."
+      "what": "The access token a sign-in gave to the device, in the authorization header of each request and of the WebSocket, or in the query parameter ApiKey; three older headers and api_key only while EnableLegacyAuthorization is on."
     },
     {
       "interface": null,
@@ -2581,10 +3897,9 @@
         "at": "Jellyfin.Api/Controllers/ApiKeyController.cs:54"
       },
       "needed_for": [
-        "API key creation",
         "Token check of a request"
       ],
-      "what": "A key an administrator created for another program; it has the administrator role."
+      "what": "A key an administrator, already signed in, created for another program; it travels where the access token does and has the administrator role."
     },
     {
       "interface": null,
@@ -2599,7 +3914,7 @@
         "at": "tests/Jellyfin.Server.Integration.Tests/AuthHelper.cs:25"
       },
       "needed_for": [
-        "tests of Jellyfin.Server.Integration.Tests"
+        "Test run"
       ],
       "what": "The integration tests read the first user the server creates and sign in with it."
     }
@@ -2609,43 +3924,25 @@
       "class": "no_tests",
       "unit": "Emby.Photos",
       "what": "no test inside the project",
-      "why": "no test project references it"
+      "why": "no test project references it and no file under tests names its namespace"
     },
     {
       "class": "no_tests",
       "unit": "Jellyfin.Data",
-      "what": "no test inside the project",
-      "why": "no test project references it directly"
+      "what": "no test of its own classes",
+      "why": "no test project references it directly; eleven of them use its enumerations, queries and user helpers only to test other modules"
     },
     {
       "class": "no_tests",
       "unit": "MediaBrowser.LocalMetadata",
       "what": "no test inside the project",
-      "why": "no test project references it directly"
+      "why": "no test project references it directly and no file under tests names its namespace"
     },
     {
       "class": "no_tests",
       "unit": "Jellyfin.CodeAnalysis",
       "what": "no test",
-      "why": "no test project references it"
-    },
-    {
-      "class": "no_tests",
-      "unit": "Jellyfin.Database.Implementations",
-      "what": "no test inside the project",
-      "why": "Jellyfin.Server.Implementations.Tests references it"
-    },
-    {
-      "class": "no_tests",
-      "unit": "Jellyfin.Database.Providers.Sqlite",
-      "what": "no test inside the project",
-      "why": "no test project references it directly"
-    },
-    {
-      "class": "no_tests",
-      "unit": "Jellyfin.Drawing",
-      "what": "no test inside the project",
-      "why": "no test project references it directly"
+      "why": "no test project references it and no file under tests names its namespace"
     },
     {
       "class": "no_ui_tests",
@@ -2668,20 +3965,38 @@
     {
       "class": "outside_repository",
       "unit": null,
+      "what": "the packing and publication of the NuGet packages (eight projects declare a PackageId, as MediaBrowser.Common/MediaBrowser.Common.csproj:10)",
+      "why": "no file of this repository runs dotnet pack or dotnet nuget push; bump_version:22 only raises the version of six of them; the property Stability that turns on the unstable packages (MediaBrowser.Common/MediaBrowser.Common.csproj:35) is set nowhere here"
+    },
+    {
+      "class": "outside_repository",
+      "unit": null,
       "what": "the scripts of the Commands and Check Issue Template workflows and the action of Project Automation",
       "why": "they are checked out from jellyfin/jellyfin-triage-script and jellyfin/jellyfin-packaging"
     },
     {
-      "class": "other_kind",
+      "class": "not_established",
       "unit": "Jellyfin.Server",
-      "what": "dotnet format --verify-no-changes --verbosity minimal (.github/workflows/ci-format.yml:25), the ApiCompat tool (.github/workflows/ci-compat.yml:101), CodeQL (.github/workflows/ci-codeql-analysis.yml:41), the openapi-diff container (.github/workflows/openapi-pull-request.yml:75) and ./bump_version (.github/workflows/release-bump-version.yaml:51)",
-      "why": "format, compatibility, analysis and release: none of the five kinds"
+      "what": "the version the automatic job auto_bump_version writes after a release",
+      "why": "the job reads it from build.yaml (.github/workflows/release-bump-version.yaml:42) and no file of that name is in the commit; the manual job takes the version as an input"
+    },
+    {
+      "class": "not_established",
+      "unit": "Emby.Server.Implementations.Fuzz",
+      "what": "whether ./fuzz.sh can run for this project",
+      "why": "fuzz/Emby.Server.Implementations.Fuzz/Program.cs:47 and 68 use SqliteItemRepository, a class that no source file of the commit declares, so its dotnet build must fail; the project is not in Jellyfin.slnx and no workflow builds it"
+    },
+    {
+      "class": "not_established",
+      "unit": "Jellyfin.Server",
+      "what": "the variables JELLYFIN_Serilog__* of the logging configuration, and the DOTNET_ and ASPNETCORE_ variables of the framework beyond ASPNETCORE_ENVIRONMENT",
+      "why": "every variable with the prefix JELLYFIN_ enters the configuration Serilog reads (Jellyfin.Server/Program.cs:410, Jellyfin.Server/Helpers/StartupHelpers.cs:265): the names follow the keys of logging.json, so there is no closed list; the .NET host builder (Jellyfin.Server/Program.cs:178) reads its own variables, which no file here names: Jellyfin.Server/Helpers/StartupHelpers.cs:28 has only the prefixes, to write them in the log"
     },
     {
       "class": "other_kind",
       "unit": "Jellyfin.Server",
-      "what": "the startup modes --mode MigrateSystem and SeedSystem of the executable (Jellyfin.Server/Configuration/StartupMode.cs)",
-      "why": "options of the program, written in no script"
+      "what": "The startup modes MigrateSystem and SeedSystem (Jellyfin.Server/Configuration/StartupMode.cs:18 and 23) and the option --restore-archive (Jellyfin.Server/StartupOptions.cs:80) of the executable",
+      "why": "They are options of the program that migrate, seed or restore. No script and no page of this repository writes a command with them."
     },
     {
       "class": "secret_in_source",
@@ -2710,20 +4025,20 @@
     {
       "class": "secret_in_source",
       "unit": "Jellyfin.Server.Integration.Tests",
-      "what": "tests/Jellyfin.Server.Integration.Tests/Controllers/StartupControllerTests.cs:80",
-      "why": "a password of a test user is a literal"
+      "what": "tests/Jellyfin.Server.Integration.Tests/Controllers/StartupControllerTests.cs:80, tests/Jellyfin.Server.Integration.Tests/Controllers/UserControllerTests.cs:143 and tests/Jellyfin.Server.Integration.Tests/StartOverTests.cs:99",
+      "why": "the passwords of test users are literals"
+    },
+    {
+      "class": "secret_in_source",
+      "unit": "Jellyfin.XbmcMetadata.Tests",
+      "what": "tests/Jellyfin.XbmcMetadata.Tests/Test Data/American Gods.nfo:127",
+      "why": "a TMDb key is in an address of the sample file"
     },
     {
       "class": "external_account_required",
       "unit": "Jellyfin.LiveTv",
       "what": "a Schedules Direct account, for the guide of that provider only",
       "why": "the provider signs in with the account the administrator types; no start and no test needs it"
-    },
-    {
-      "class": "not_established",
-      "unit": "Jellyfin.Server",
-      "what": "whether dotnet run --launch-profile opens the pages as the proposals say",
-      "why": "the profiles are written for Visual Studio and nothing was run"
     }
   ]
 }

@@ -136,7 +136,7 @@ current assignment, proposed decision and scope, and any missing evidence side b
 unknown components available for review by the [catalog maintainer](../../../.claude/agents/stack-catalog.md).
 
 Store checked answers as **proposals**. Validation establishes that the cited sites exist and are
-in scope. [Only a person confirms a judgement](../../adr/2026-12-05-let-code-gather-facts-the-model-judge-and-only-a-person-confirm.md).
+in scope. [Only a person confirms a judgement](../../adr/2026-12-22-separate-a-model-proposal-from-permission-to-run-it.md).
 A challenge cannot erase a declaration. A suggestion cannot register a technology, enable a reader
 or a planner card, or change the dependency security inventory. Keep `stack.json`, `technologies.json`,
 the base plan, tool selection, approvals and graph intact. Kiri alone executes project code.

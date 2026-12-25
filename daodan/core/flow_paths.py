@@ -36,8 +36,9 @@ def _digest(value):
 
 @cache
 def _reader_id():
+    from daodan.core import edge_view, node_model
     digest = hashlib.sha256()
-    for path in (Path(__file__), Path(system_map.__file__)):
+    for path in (Path(__file__), Path(system_map.__file__), Path(edge_view.__file__), Path(node_model.__file__)):
         digest.update(path.name.encode() + b"\0" + path.read_bytes().replace(b"\r\n", b"\n"))
     return digest.hexdigest()
 
@@ -137,7 +138,7 @@ class _PathGraph:
                 nodes.update((src, dst))
                 if _effect(edge):
                     effects.add(dst)
-        for gap in links["gaps"]:
+        for gap in flows.open_links(links):
             if gap.get("symbol"):
                 self.gaps[gap["symbol"]].append(gap)
             else:
@@ -146,9 +147,9 @@ class _PathGraph:
             for rows in index.values():
                 rows.sort(key=_digest)
 
-        components = semantic_store._tarjan_scc(nodes, calls)
-        self.owner = {node: i for i, group in enumerate(components) for node in group["symbols"]}
-        downstream = [set() for group in components]
+        components = sorted(graph_algorithms.strongly_connected_components(nodes, lambda node: calls.get(node, ())))
+        self.owner = {node: i for i, group in enumerate(components) for node in group}
+        downstream = [set() for _group in components]
         for src, destinations in calls.items():
             i = self.owner[src]
             downstream[i].update(self.owner[dst] for dst in destinations if self.owner[dst] != i)
@@ -168,7 +169,7 @@ class _PathGraph:
         # reads its callees'
         for i in TopologicalSorter(dict(enumerate(downstream))).static_order():
             facts = []
-            for node in components[i]["symbols"]:
+            for node in components[i]:
                 edges = self.outgoing[node]
                 edges.sort(key=lambda e: (self.owner.get(e["to"]) not in self.proven,
                                           e["to"] in self.shared, e["site"], e["to"], _digest(e)))
@@ -436,7 +437,7 @@ def _decision(manifest, rules, decision, update):
                 raise ValueError("an admitted flow already covers this entry")
             disposition = decision["disposition"]
             if disposition not in DISPOSITIONS:
-                raise ValueError(_REVIEW_REFUSED)
+                raise ValueError(f"the disposition {disposition!r:.80} is neither excluded nor unresolved")
             update["review"] = {"status": disposition, "card_id": card_id, "reason": review_reason(decision.get("reason"))}
             return update["review"]
         chain = _chain(links, card, decision, manifest, cacheable)
@@ -534,6 +535,16 @@ def _reviews(manifest, links, cards, revision):
     if saved.is_file():
         from daodan.core.store_graph import source_stamp
         stamp = source_stamp(saved)
+        declared_stamp = None
+        try:
+            with open_snapshot(manifest) as store:
+                declared_path = Path(store["root"]) / system_map.DECLARED_FILE
+            if declared_path.is_file():
+                declared_stamp = source_stamp(declared_path)
+        except (OSError, ValueError, KeyError):
+            declared_stamp = None
+        cache_stamp = (stamp, declared_stamp)
+        stamp_valid = bool(stamp[-1]) and (declared_stamp is None or bool(declared_stamp[-1]))
         def accepted():
             # Recheck the saved map. A historical trace_verified flag is insufficient when rules or proofs changed.
             headers = system_map._headers(manifest)
@@ -547,8 +558,8 @@ def _reviews(manifest, links, cards, revision):
                         if ident := binding["card_id"]:
                             result[ident] = {"status": "accepted", "flow": flow["id"]}
             return result
-        reviews.update(_saved(manifest, revision + ":accepted:" + _digest(stamp), accepted)
-                       if revision and stamp[-1] else accepted())
+        reviews.update(_saved(manifest, revision + ":accepted:" + _digest(cache_stamp), accepted)
+                       if revision and stamp_valid else accepted())
     return reviews
 
 
@@ -559,15 +570,22 @@ def _write_coverage(links):
     for edge in links["edges"]:
         if edge["type"] == "chiama":
             if edge["from"] not in reached:
-                outgoing[edge["from"]].append(edge)
+                outgoing[edge["from"]].append(edge["to"])
             elif edge["to"] not in reached and (reason := _uncertain(edge)):
                 stopped.setdefault(edge["to"], {"site": edge["site"], "reason": reason})
         elif _effect(edge) and not _uncertain(edge):
-            writes.add((edge["from"], edge["site"], edge["to"]))
+            if not flows.semantic_store._is_test_path(edge["from"].split("::", 1)[0]):
+                writes.add((edge["from"], edge["site"], edge["to"]))
+    for gap in flows.open_links(links):  # the destinations a reached call leaves open stop a path too
+        for candidate in gap.get("candidates") or ():
+            if gap.get("symbol") not in reached:
+                outgoing[gap.get("symbol")].append(candidate)
+            elif candidate not in reached:
+                stopped.setdefault(candidate, {"site": gap["site"], "reason": gap["reason"]})
 
     # Explain an orphan downstream of an uncertain call, without counting its call chain as proved.
     below = graph_algorithms.breadth_first_search(sorted(stopped), lambda caller: [
-        edge["to"] for edge in outgoing[caller] if edge["to"] not in reached])
+        target for target in outgoing[caller] if target not in reached])
     for target, (_, caller) in below.items():  # a parent comes before its children
         if caller is not None:
             stopped[target] = stopped[caller]
@@ -601,15 +619,19 @@ def orphan_effects(manifest, rules, offset=0, limit=20):
     return page
 
 
-def next_question(manifest: Path, rules: list[dict]):
-    """One fresh context per unreviewed classified control, resumed on the same evidence."""
+def next_question(manifest: Path, rules: list[dict], set_aside=()):
+    """One fresh context per unreviewed classified control, resumed on the same evidence. The cards `set_aside` are
+    not offered and still count as remaining."""
     links, cards, revision = _deck(manifest, rules)
     coverage = _effect_inventory(manifest, links, revision)
     reviewed = _reviews(manifest, links, cards, revision)
     counts = dict.fromkeys(("accepted", "excluded", "unresolved"), 0)
     for row in reviewed.values():
         counts[row["status"]] += 1
-    first = next((card for ident, card in cards.items() if ident not in reviewed), None)
-    return {"status": "pending" if first else "complete", "count": len(cards), "remaining": len(cards) - len(reviewed),
+    first = next((card for ident, card in cards.items() if ident not in reviewed and ident not in set_aside), None)
+    remaining = len(cards) - len(reviewed)
+    still_aside = {"still_aside": [ident for ident in set_aside if ident in cards and ident not in reviewed]}
+    return {"status": "pending" if remaining else "complete", "count": len(cards), "remaining": remaining,
+            **(still_aside if set_aside else {}),
             "reviewed": counts, "effect_coverage": {k: coverage[k] for k in ("writes", "reached", "without_entry")},
             "question": _visible(first) if first else None}

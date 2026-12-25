@@ -213,7 +213,9 @@
    "source_roots": [
     "app"
    ],
-   "depends_on": []
+   "depends_on": [
+    "localsend_isolates"
+   ]
   },
   {
    "name": "localsend_isolates",
@@ -223,7 +225,10 @@
    "source_roots": [
     "packages/localsend_isolates"
    ],
-   "depends_on": []
+   "depends_on": [
+    "packages/localsend_isolates/rust_builder",
+    "typed_isolates"
+   ]
   },
   {
    "name": "typed_isolates",
@@ -273,7 +278,9 @@
    "source_roots": [
     "packages/localsend_isolates/rust"
    ],
-   "depends_on": []
+   "depends_on": [
+    "localsend"
+   ]
   },
   {
    "name": "server",
@@ -283,7 +290,9 @@
    "source_roots": [
     "server"
    ],
-   "depends_on": []
+   "depends_on": [
+    "localsend"
+   ]
   },
   {
    "name": "localsend-cli",
@@ -293,7 +302,9 @@
    "source_roots": [
     "cli"
    ],
-   "depends_on": []
+   "depends_on": [
+    "localsend"
+   ]
   },
   {
    "name": "app/android",
@@ -313,7 +324,9 @@
    "source_roots": [
     "app/android/app"
    ],
-   "depends_on": []
+   "depends_on": [
+    "localsend_app"
+   ]
   },
   {
    "name": "packages/localsend_isolates/rust_builder/android",
@@ -323,7 +336,9 @@
    "source_roots": [
     "packages/localsend_isolates/rust_builder/android"
    ],
-   "depends_on": []
+   "depends_on": [
+    "packages/localsend_isolates/rust"
+   ]
   },
   {
    "name": "app/ios",
@@ -365,5 +380,16 @@
    ],
    "depends_on": []
   }
- ]
+ ],
+ "workspace": {
+  "tool": "cargo",
+  "root": ".",
+  "manifest": "Cargo.toml",
+  "members": [
+   "cli",
+   "packages/core",
+   "packages/localsend_isolates/rust",
+   "server"
+  ]
+ }
 }

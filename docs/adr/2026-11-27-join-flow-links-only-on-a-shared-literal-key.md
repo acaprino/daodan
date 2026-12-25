@@ -35,8 +35,8 @@ Adapters per framework would be the shape rules the golden rule forbids.
 - Same key is not same moment: a link says two points touch the same information, not that one reaches the other at a
   given time.
 - A single side is legitimate (an event nobody listens to) and is explained, not corrected.
-- Boundary kinds other than REST and stores have no link type until a benchmark case justifies one. Tauri's IPC
-  commands and events are joined outside `link_types`, by name, in `flows.link_facts` (`tauri_event`, resolver
+- Boundary kinds other than REST and stores have no link type until a benchmark case justifies one. Tauri's IPC commands
+  and events are joined outside `link_types`, by name, in `link_strategies.IpcEventAdapter` (`tauri_event`, resolver
   `tauri-event`) and `link_strategies.IpcCommandAdapter` (resolver `tauri-invoke`): the test matches whole names only
   and does not read `link_strategies.py`, so it does not see them.
 
@@ -49,6 +49,6 @@ Adapters per framework would be the shape rules the golden rule forbids.
 ## Related
 
 - [Find entry points with each framework's own tool first and Noir on every project](2026-11-25-find-entry-points-with-framework-tools-first-and-noir-everywhere.md)
-- [Run the analysis as nine steps with one owner per fact](2026-12-13-run-the-analysis-as-nine-steps-with-one-owner-per-fact.md)
+- [Run independent checks within the selected analysis steps](2026-12-22-run-independent-checks-within-the-selected-analysis-steps.md)
 - [List HTTP client functions in a data table keyed by the analyzer's symbol](2026-11-27-list-http-client-functions-in-a-data-table.md)
 - [Reject OpenTelemetry auto-instrumentation for runtime frontiers](2026-12-01-reject-opentelemetry-for-runtime-frontiers.md)

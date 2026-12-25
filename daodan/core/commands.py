@@ -31,6 +31,7 @@ presses the button.
 """
 from __future__ import annotations
 
+import base64
 import contextlib
 import json
 import os
@@ -43,13 +44,16 @@ from pathlib import Path, PureWindowsPath
 from daodan.core import egress  # noqa: E402
 from daodan.core import project_file  # noqa: E402
 from daodan.core import repository  # noqa: E402
+from daodan.core import vault  # noqa: E402
 from daodan.core.embedding_worker import shared_cache_dir  # noqa: E402
 
 FILE = repository.PROJECT  # where a command is kept, its `declared_in` (`merged`): the project file
 KINDS = ("tests", "starts", "builds")
 GRADES = {"user": "confermato", "assistant": "proposto"}
-ENV_PROFILES = ("ci", "example")  # whole-source profiles a person can pick for a slot's variables (`T3.B.35`)
-ENV_VALUES_FILE = "command-env-values.json"  # per-user machine cache: user-written values stay here, never in `.daodan`
+ENV_PROFILES = ("ci", "example", "kubernetes")  # whole-source profiles a person can pick for a slot's variables (`T3.B.35`)
+# The values and the files the person gave are in the vault (`vault`). They were in these plain files before it.
+PLAIN = {"values": "command-env-values.json", "files": "start-files.json"}
+MAX_START_FILE = 1024 * 1024  # bytes: the limit Kubernetes gives a Secret and a ConfigMap
 MEMORY_FILE = "run-memory.json"  # per-user machine cache: the memory a project's runs may take on this machine
 HELD: dict[str, dict] = {}  # {<project>: {"commands": [entry], "choice": {choices, author} | None}}, with no file
 _HELD_LOCK = threading.Lock()
@@ -101,9 +105,7 @@ def entry(project: str, given: dict, by: str) -> dict:
     if not _words(argv):
         raise ValueError("argv must be a nonempty list of nonempty strings")
     from daodan.core.registry_build import SURFACES
-    port, surface = given.get("port"), given.get("surface")
-    if port is not None and (type(port) is not int or not 0 < port < 65536):
-        raise ValueError(f"port must be a number from 1 to 65535: {port!r}")
+    port, surface = _port(given), given.get("surface")
     if surface is not None and surface not in SURFACES:
         raise ValueError(f"surface must be one of {', '.join(SURFACES)}: {surface!r}")
     kept = {"kind": kind, "root": _root(project, given.get("root", ".")), "argv": list(argv), "by": by,
@@ -149,6 +151,16 @@ def _file(project: str | sqlite3.Connection, write: bool = False):
         yield db
 
 
+def _listed(db, rows, approved):
+    """Attribution is a view. Local approvals still name only the exact signed log row."""
+    writers = project_file.command_writers(db) if rows else {}
+    result = [_graded(row, approved) for row in rows]
+    for row in result:
+        if writer := writers.get(_key(row)):
+            row["written_by"] = writer
+    return result
+
+
 def listed(project: str | sqlite3.Connection) -> list[dict]:
     """The project's commands that hold, each with its `grade` (see the module's docstring); none where its file
     cannot be read."""
@@ -158,9 +170,9 @@ def listed(project: str | sqlite3.Connection) -> list[dict]:
                 return [_graded(dict(row), None) for row in HELD.get(project, {}).get("commands", ())]
             rows = project_file.commands_kept(db)
             approved = _approved(db, "commands")
+            return _listed(db, rows, approved)
     except (sqlite3.Error, ValueError, OSError):  # `ProjectError` is a ValueError
         return []
-    return [_graded(row, approved) for row in rows]
 
 
 def _add(project: str | sqlite3.Connection, decide) -> list[dict]:
@@ -181,7 +193,7 @@ def _add(project: str | sqlite3.Connection, decide) -> list[dict]:
         egress.approve(place, "commands", [project_file.fingerprint("commands", other) for other in rows],
                        [project_file.fingerprint("commands", row)] if row in rows and row["by"] == "user" else [])
         approved = egress.approved(place, "commands")
-    return [_graded(row, approved) for row in rows]
+        return _listed(db, rows, approved)
 
 
 def set(project: str, given: dict, by: str) -> list[dict]:  # noqa: A001 - the module's verb, `commands.set`
@@ -241,10 +253,17 @@ def remove(project: str, kind: str, root: str, runner: str | None = None) -> lis
     return _add(project, decide)
 
 
+def _port(given: dict) -> int | None:
+    port = given.get("port")
+    if port is not None and (type(port) is not int or not 0 < port < 65536):
+        raise ValueError(f"port must be a number from 1 to 65535: {port!r}")
+    return port
+
+
 def _choice(project: str, given: dict) -> dict:
     """The choice `given` as it is kept, checked: a ValueError names what is wrong. Optional `env_profile`, `env`
-    (variable name -> source id or null, never a secret value) and `ci_steps` (list of `declared_in` paths) are kept
-    when given."""
+    (variable name -> source id or null, never a secret value), `ci_steps` (list of `declared_in` paths) and, for a
+    start, the `port` the app answers on are kept when given."""
     from daodan.core.dynamic import SOURCES, private_choice
     from daodan.core.dynamic.runner import STAGE_RUNNER
     if not isinstance(given, dict):
@@ -266,6 +285,10 @@ def _choice(project: str, given: dict) -> dict:
         raise ValueError("passive_scan requires an explicit start command and a boolean choice")
     if passive:
         out["passive_scan"] = True  # part of the locally approved fingerprint of the entire choice
+    if (port := _port(given)) is not None:
+        if kind != "starts":
+            raise ValueError("only a start has a port")
+        out["port"] = port
     if "env_profile" in given:
         profile = given["env_profile"]
         if profile is not None and profile not in ENV_PROFILES:
@@ -369,16 +392,109 @@ def set_memory_gb(project: str, value: int | None) -> int | None:
     return value
 
 
-def env_values(project: str) -> dict[str, dict[str, str]]:
-    """User-written custom variable values for `project`, keyed by `env_slot_key`. Stored ONLY in this user's local
-    machine cache (`shared_cache_dir`), never in `.daodan` (which can be shared with others)."""
-    key = str(Path(project).resolve())
+def _vault_key(project: str) -> str:
+    """The project's place in the vault: the repository of a checkout of the app, the same for every commit, on every
+    computer and however its address was written (GitHub reads `Acme/Shop` and `acme/shop` as one), or the folder of any
+    other project."""
+    folder = Path(project).resolve()
+    if egress.project_file_of(str(folder)) is not None:
+        owner, name = folder.parts[-4:-2]
+        return f"{owner}/{name}".lower()
+    return str(folder)
+
+
+def _slots(held) -> dict:
+    """`held` as the slots it has, each with what it holds by name; whatever has another shape is not there."""
+    return {slot: named for slot, named in held.items() if isinstance(named, dict)} if isinstance(held, dict) else {}
+
+
+def _given(section: str, project: str) -> dict:
+    """What the person gave to the commands of `project`: `values` or `files`. The plain files that kept them before
+    the vault are read until it is opened (`into_vault`), and what is kept lies over them name by name."""
     with egress.locked():
-        held = _read_store(ENV_VALUES_FILE).get(key)
-    if not isinstance(held, dict):
-        return {}
+        kept = _slots(vault.read().get(section, {}).get(_vault_key(project)))
+        plain = _slots(_read_store(PLAIN[section]).get(str(Path(project).resolve())))
+    return {slot: {**plain.get(slot, {}), **kept.get(slot, {})} for slot in {**plain, **kept}}
+
+
+@contextlib.contextmanager
+def _giving(section: str, project: str):
+    """The same, to be changed: written in the vault when the block ends (`vault.Locked` where it is not open)."""
+    with vault.changed() as content:
+        slots = content.setdefault(section, {}).setdefault(_vault_key(project), {})
+        yield slots
+        for slot in [slot for slot, held in slots.items() if not held]:
+            del slots[slot]
+
+
+def outside_vault() -> bool:
+    """Whether the plain files still hold something the person gave."""
+    return any((shared_cache_dir() / name).is_file() for name in PLAIN.values())
+
+
+def _written(path: Path) -> float:
+    """When the file or folder at `path` was last written; 0 where it is not there."""
+    try:
+        return path.stat().st_mtime
+    except OSError:
+        return 0.0
+
+
+def into_vault() -> None:
+    """Move what the plain files hold into the vault just opened, and remove them. They kept the values by checkout and
+    without a date: of the checkouts of one repository the one made last wins, and the vault's own values win unless the
+    plain file was written after the vault, as an older Daodan used again does. A file that cannot be read now stays,
+    for the next opening."""
+    with egress.locked():
+        kept_at = _written(vault.path())  # before the first section is moved: moving it writes the vault
+        for section, name in PLAIN.items():
+            path = shared_cache_dir() / name
+            try:
+                projects = json.loads(path.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                continue
+            if not isinstance(projects, dict):
+                continue
+            moved: dict = {}
+            for project in sorted(projects, key=lambda checkout: _written(Path(checkout))):
+                for slot, given in _slots(projects[project]).items():
+                    moved.setdefault(_vault_key(project), {}).setdefault(slot, {}).update(given)
+            later = _written(path) > kept_at
+            with vault.changed() as content:
+                for key, slots in moved.items():
+                    held = content.setdefault(section, {}).setdefault(key, {})
+                    for slot, given in slots.items():
+                        held[slot] = {**held.get(slot, {}), **given} if later else {**given, **held.get(slot, {})}
+            path.unlink()
+
+
+def start_files(project: str) -> dict[str, dict[str, bytes]]:
+    """The files the person supplied to the starts of `project`, keyed by `env_slot_key` and then by their path in the
+    container. They stay in the vault, as `env_values` does."""
+    return {slot: {path: base64.b64decode(text) for path, text in files.items()}
+            for slot, files in _given("files", project).items()}
+
+
+def set_start_file(project: str, root: str, path: str, data: bytes | None) -> None:
+    """Keep `data` as the file at `path` in the container of the start of `root` (`start_files`); None forgets it."""
+    if not isinstance(path, str) or not path.startswith("/") or path != posixpath.normpath(path) or path.startswith("//"):
+        raise ValueError(f"path must be the absolute path of a file in the container: {path!r}")
+    if data is not None and not 0 < len(data) <= MAX_START_FILE:
+        raise ValueError("the file is empty or larger than 1 MiB")
+    slot = env_slot_key("starts", _root(project, root))
+    with _giving("files", project) as slots:
+        files = slots.setdefault(slot, {})
+        if data is None:
+            files.pop(path, None)
+        else:
+            files[path] = base64.b64encode(data).decode("ascii")
+
+
+def env_values(project: str) -> dict[str, dict[str, str]]:
+    """User-written custom variable values for `project`, keyed by `env_slot_key`. Stored ONLY in the vault, never in
+    `.daodan` (which can be shared with others): none where the vault is closed."""
     return {slot: {k: v for k, v in vals.items() if isinstance(k, str) and isinstance(v, str)}
-            for slot, vals in held.items() if isinstance(slot, str) and isinstance(vals, dict)}
+            for slot, vals in _given("values", project).items() if isinstance(vals, dict)}
 
 
 def set_env_values(project: str, entries: list[dict]) -> dict[str, dict[str, str]]:
@@ -411,26 +527,15 @@ def set_env_values(project: str, entries: list[dict]) -> dict[str, dict[str, str
         if suite is not None and (kind != "tests" or not isinstance(suite, str) or not suite):
             raise ValueError("suite must name a test declaration")
         cleaned.append((env_slot_key(kind, root, runner, suite), slot_vals))
-    key = str(Path(project).resolve())
-    with egress.locked():
-        store = _read_store(ENV_VALUES_FILE)
-        proj = dict(store.get(key) or {}) if isinstance(store.get(key), dict) else {}
-        for slot, slot_vals in cleaned:
-            cur = dict(proj.get(slot) or {}) if isinstance(proj.get(slot), dict) else {}
-            for var_name, val in slot_vals.items():
-                if val is None:
-                    cur.pop(var_name, None)
-                else:
-                    cur[var_name] = val
-            if cur:
-                proj[slot] = cur
-            else:
-                proj.pop(slot, None)
-        if proj:
-            store[key] = proj
-        else:
-            store.pop(key, None)
-        _write_store(ENV_VALUES_FILE, store)
+    if cleaned:
+        with _giving("values", project) as slots:
+            for slot, slot_vals in cleaned:
+                held = slots.setdefault(slot, {})
+                for var_name, val in slot_vals.items():
+                    if val is None:
+                        held.pop(var_name, None)
+                    else:
+                        held[var_name] = val
     return env_values(project)
 
 

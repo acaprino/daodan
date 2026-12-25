@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "clsx",
   "commit": "925494cf31bcd97d3337aacd34e659e80cae7fe2",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -188,6 +188,39 @@
       ],
       "what": "Run the uvu test suite under c8 coverage instrumentation in CI on Node.js 18+.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "clsx",
+      "root": ".",
+      "argv": [
+        "c8",
+        "report",
+        "--reporter=text-lcov",
+        ">",
+        "coverage.lcov"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:45",
+      "has": "c8 report --reporter=text-lcov > coverage.lcov",
+      "what": "Writes the coverage of the tests in the lcov format.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "clsx",
+      "root": ".",
+      "argv": [
+        "bash",
+        "<(curl -s https://codecov.io/bash)"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:46",
+      "has": "bash <(curl -s https://codecov.io/bash)",
+      "what": "Downloads the uploader of Codecov and sends the coverage with it.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -227,10 +260,9 @@
       "why": "The repository declares no .vscode/launch.json or node --inspect script, and clsx is a library with no local start command."
     },
     {
-      "class": "other_kind",
-      "unit": "clsx",
-      "what": "CI coverage reporting commands outside the five command kinds: c8 report --reporter=text-lcov > coverage.lcov and bash <(curl -s https://codecov.io/bash) (.github/workflows/ci.yml:45-46)",
-      "why": "Formatting LCOV reports and uploading coverage metrics to Codecov fall outside tests, starts, builds, prepares, and debug."
+      "what": "No deployment or publication command was found.",
+      "why": "The package scripts and CI workflow build bundles, run tests and upload coverage. No npm publish or release action is declared.",
+      "class": "not_established"
     }
   ]
 }

@@ -158,7 +158,8 @@ def match(units: list[Unit], found: list[Detected]) -> tuple[dict[str, str], lis
     return matched, duplicates, extras
 
 
-def ownership(units: list[Unit], found: list[Detected], matched: dict[str, str], scope: set[str]) -> dict:
+def ownership(units: list[Unit], found: list[Detected], matched: dict[str, str], scope: set[str],
+              *, samples: int | None = SAMPLES) -> dict:
     """Each file of the detected modules against the expected unit that holds it most specifically; a wrong file
     whose expected units are all of a family outside Step 4's scope is marked so."""
     by_id = {one.id: one for one in found}
@@ -192,7 +193,7 @@ def ownership(units: list[Unit], found: list[Detected], matched: dict[str, str],
             wrong[(" | ".join(sorted(expected)) or "(no unit)", " | ".join(sorted(got)), inside)].append(path)
     return {"files": len(owners), "correct": correct, "shared": shared,
             "wrong": [{"expected": exp, "detected": got, "in_scope": inside, "count": len(paths),
-                       "sample": sorted(paths)[:SAMPLES]}
+                       "sample": sorted(paths)[:samples]}
                       for (exp, got, inside), paths in sorted(wrong.items(), key=lambda item: (-len(item[1]), item[0]))]}
 
 
@@ -364,12 +365,12 @@ def totals(cases: dict) -> dict:
                       "recall": _ratio(edges["correct"], edges["expected"])}}
 
 
-def report(results: Path) -> dict:
+def report(results: Path, *, rows: dict[str, dict[str, list[dict]]] | None = None) -> dict:
     listed = {one["case"]: one["groups"] for one in
               json.loads((HERE / "cases.json").read_text(encoding="utf-8"))["cases"]}
     scope = daodan_families()
     out: dict = {"scope_families": sorted(scope), "modes": {}}
-    for mode, cases in _rows(results).items():
+    for mode, cases in (_rows(results) if rows is None else rows).items():
         done = {}
         for case, rows in sorted(cases.items()):
             graph = json.loads((REPO / "examples" / case / "graph.json").read_text(encoding="utf-8"))

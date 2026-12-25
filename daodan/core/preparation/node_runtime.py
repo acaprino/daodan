@@ -7,8 +7,9 @@ from .node import (
     pnpm,
     prefix,
     restore_scoped as restore,
+    scoped_steps,
     toolchains_at,
     verify,
 )
 
-__all__ = ["corepack_names", "plan", "pnpm", "prefix", "restore", "toolchains_at", "verify"]
+__all__ = ["corepack_names", "plan", "pnpm", "prefix", "restore", "scoped_steps", "toolchains_at", "verify"]

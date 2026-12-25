@@ -18,6 +18,9 @@ the analysis, the App, the CLI and MCP. Only the pipeline writes the report for 
 - `daodan/security/inventory.py` preserves declarations, resolutions, locks, installations and referenced
   packages with their sites. `engine_pass.indexed_dependencies` checks the snapshot binding, producer
   and model options. An ambiguous reference cannot establish a package version.
+- A public advisory is matched only where the recorded origin can be the public registry. Step 4 records the origins,
+  and the inventory keeps a package from [another source](../architecture/services/security.md#packages-from-another-source)
+  with its cause. The same coordinate from two origins is two components.
 - `daodan/core/versions.py` owns comparisons. A declaration can yield a possible match. A release
   selected by a tool or identified by the index can yield a finding. A registry tag has a separate target
   and observation time. Kiri resolves named runtimes and checks their constraints before a restore.
@@ -34,6 +37,8 @@ the analysis, the App, the CLI and MCP. Only the pipeline writes the report for 
 
 - A registry query for every package during a scan would disclose the inventory and prevent offline checks.
 - A single mutable feed path can serve a different generation between reading the index and the last download.
+- [Offline OSV-Scanner with a generated inventory](../../benchmarks/minimum-product/README.md#dr-d17--offline-comparison)
+  would add another database format and version matcher while leaving origin checks to Daodan.
 - Recording a moving tag as installed would attribute a registry change to an unchanged deployment.
 
 ## Consequences
@@ -54,5 +59,5 @@ A release match establishes neither execution nor exploitation.
 ## Related
 
 - [Collect dependencies during module discovery and indexing](2026-12-13-collect-dependencies-during-module-discovery-and-indexing.md)
-- [Run the analysis as nine steps with one owner per fact](2026-12-13-run-the-analysis-as-nine-steps-with-one-owner-per-fact.md)
+- [Run independent checks within the selected analysis steps](2026-12-22-run-independent-checks-within-the-selected-analysis-steps.md)
 - [Evolve the dependency check with each technology Daodan recognizes](2026-12-13-evolve-the-dependency-check-with-each-technology-daodan-recognizes.md)

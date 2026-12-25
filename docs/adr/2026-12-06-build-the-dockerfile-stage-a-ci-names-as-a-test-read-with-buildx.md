@@ -7,12 +7,12 @@
 
 Many projects run their tests inside a Dockerfile stage and build that stage by name. The rule written before the
 measurement: code enters only if at least 6 of 10 sample repositories (the first public results of a code search for
-`"AS test" filename:Dockerfile` whose stage runs tests) declare the stage as a build target in a file Daodan reads,
-and never through a rule on a stage's name. Result: 7 of 10 (3 Compose `build.target`, 2 `docker/build-push-action`
-`target:`, 2 `docker build --target` in a CI step). Step 7 already built a Compose `build.target` with the start. A
-first reading proposed no code for a CI step's stage: reading a `docker build` command needs Buildx's flag set, a new
-dependency, for a build that observes no call. The owner approved Buildx's own `build` command as the reader the same
-day.
+`"AS test" filename:Dockerfile` whose stage runs tests) declare the stage as a build target in a file Daodan reads, and
+never through a rule on a stage's name. Result: 7 of 10 (3 Compose `build.target`, 2 `docker/build-push-action`
+`target:`, 2 `docker build --target` in a CI step). The dynamic observation already built a Compose `build.target` with
+the start. A first reading proposed no code for a CI step's stage: reading a `docker build` command needs Buildx's flag
+set, a new dependency, for a build that observes no call. The owner approved Buildx's own `build` command as the reader
+the same day.
 
 ## Decision
 
@@ -39,8 +39,8 @@ day.
   observer of the module's language.
 - Measured on Modal on 2026-12-06, two stages fail for reasons that stay gaps: `oetiker/znapzend`'s `test` stage
   downloads from CPAN over HTTP on port 80, which the proxy opens only to apt archives (`host_denied`
-  `www.cpan.org`); `baloise/gitopscli` mounts `.git` in a `RUN`, which Daodan's copy does not carry
-  (`"/.git": not found`).
+  `www.cpan.org`; [Make the run's proxy the transparent gateway of its network](2026-12-24-make-the-runs-proxy-the-transparent-gateway-of-its-network.md));
+  `baloise/gitopscli` mounts `.git` in a `RUN`, which Daodan's copy does not carry (`"/.git": not found`).
 - The base-image registries a stage asks for go through the normal network approval.
 
 ## Evidence

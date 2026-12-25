@@ -477,6 +477,17 @@
     {"unit": "locust", "name": "psycopg", "declared": ">=3.2.1", "resolved": "3.3.6", "scope": "dev", "declared_in": "pyproject.toml#dependency-groups.docs"},
     {"unit": "locust", "name": "pymongo", "declared": ">=4.8.0", "resolved": "4.19.0", "scope": "dev", "declared_in": "pyproject.toml#dependency-groups.docs"},
     {"unit": "locust", "name": "pymongo", "declared": ">=4.18.2", "resolved": "4.19.0", "scope": "dev", "declared_in": "pyproject.toml#dependency-groups.pymongo"},
+    {"unit": "locust", "name": "pymilvus", "declared": ">=2.5.0", "resolved": "3.0.2", "scope": "dev", "declared_in": "pyproject.toml#dependency-groups.docs"},
+    {"unit": "locust", "name": "qdrant-client", "declared": ">=1.16.2", "resolved": "1.20.0", "scope": "dev", "declared_in": "pyproject.toml#dependency-groups.docs"},
+    {"unit": "locust", "name": "pymilvus", "declared": ">=2.5.0", "resolved": "3.0.2", "scope": "dev", "declared_in": "pyproject.toml#dependency-groups.milvus"},
+    {"unit": "locust", "name": "paho-mqtt", "declared": ">=2.1.0", "resolved": "2.1.0", "scope": "dev", "declared_in": "pyproject.toml#dependency-groups.mqtt"},
+    {"unit": "locust", "name": "dnspython", "declared": ">=2.9.2", "resolved": "2.9.0", "scope": "dev", "declared_in": "pyproject.toml#dependency-groups.dns"},
+    {"unit": "locust", "name": "opentelemetry-sdk", "declared": ">=1.45.2", "resolved": "1.45.1", "scope": "dev", "declared_in": "pyproject.toml#dependency-groups.otel"},
+    {"unit": "locust", "name": "opentelemetry-exporter-otlp-proto-grpc", "declared": ">=1.45.2", "resolved": "1.45.1", "scope": "dev", "declared_in": "pyproject.toml#dependency-groups.otel"},
+    {"unit": "locust", "name": "opentelemetry-exporter-otlp-proto-http", "declared": ">=1.45.2", "resolved": "1.45.1", "scope": "dev", "declared_in": "pyproject.toml#dependency-groups.otel"},
+    {"unit": "locust", "name": "opentelemetry-instrumentation-requests", "declared": ">=0.66b2", "resolved": "0.66b1", "scope": "dev", "declared_in": "pyproject.toml#dependency-groups.otel"},
+    {"unit": "locust", "name": "opentelemetry-instrumentation-urllib3", "declared": ">=0.66b2", "resolved": "0.66b1", "scope": "dev", "declared_in": "pyproject.toml#dependency-groups.otel"},
+    {"unit": "locust", "name": "qdrant-client", "declared": ">=1.16.2", "resolved": "1.20.0", "scope": "dev", "declared_in": "pyproject.toml#dependency-groups.qdrant"},
     {"unit": "locust-ui", "name": "@emotion/react", "declared": "^11.14.0", "resolved": "11.14.0", "scope": "peer", "declared_in": "locust/webui/package.json#peerDependencies"},
     {"unit": "locust-ui", "name": "@emotion/styled", "declared": "^11.14.1", "resolved": "11.14.1", "scope": "peer", "declared_in": "locust/webui/package.json#peerDependencies"},
     {"unit": "locust-ui", "name": "@mui/icons-material", "declared": "^7.1.1", "resolved": "9.2.0", "scope": "peer", "declared_in": "locust/webui/package.json#peerDependencies"},
@@ -662,14 +673,39 @@
       "evidence": ".github/workflows/tests.yml#L519"
     },
     {
-      "name": "npm",
-      "kind": "registry",
-      "evidence": ".github/workflows/tests.yml#L547"
+      "name": "GitHub",
+      "kind": "api",
+      "evidence": ".github/workflows/stale.yml#L19"
+    },
+    {
+      "name": "Google Analytics",
+      "kind": "analytics",
+      "evidence": "docs/conf.py#L178"
     },
     {
       "name": "Read the Docs",
       "kind": "docs",
       "evidence": ".readthedocs.yaml#L15"
+    },
+    {
+      "name": "GitHub Actions",
+      "kind": "ci",
+      "evidence": ".github/workflows/tests.yml#L29"
+    },
+    {
+      "name": "Dependabot",
+      "kind": "automation",
+      "evidence": ".github/dependabot.yaml#L4"
+    },
+    {
+      "name": "AWS",
+      "kind": "cloud",
+      "evidence": "examples/terraform/aws/provisioner.tf#L1"
+    },
+    {
+      "name": "Azure Load Testing",
+      "kind": "cloud",
+      "evidence": "examples/azure/README.md#L5"
     }
   ],
   "connections": [
@@ -897,7 +933,8 @@
     "locust/webui/.yarn/releases/yarn-4.12.0.cjs is a vendored Yarn CLI bundle and locust/webui/package.tgz is a committed binary archive.",
     "examples/grpc/hello_pb2.py and hello_pb2_grpc.py are protoc-generated files, and examples/azure and examples/terraform/aws declare nested sub-manifests outside the main build.",
     "Vagrantfile:4 references examples/vagrant/vagrant.sh, which is absent from the repository (missing-file).",
-    "locust/webui/package.json declares overlapping peerDependencies and dependencies with slightly different version ranges (e.g. @mui/material ^7.1.1 peer vs ^9.2.0 runtime, react ^19.2.3 peer vs ^19.2.7 runtime)."
+    "locust/webui/package.json declares overlapping peerDependencies and dependencies with slightly different version ranges (e.g. @mui/material ^7.1.1 peer vs ^9.2.0 runtime, react ^19.2.3 peer vs ^19.2.7 runtime).",
+    "uv.lock is older than pyproject.toml: it records dnspython >=2.8.0 (uv.lock:1432) and locks 2.9.0 (uv.lock:654), while pyproject.toml:60 asks for >=2.9.2; the OpenTelemetry packages differ in the same way, so uv sync has to lock again before it installs the extras."
   ],
   "cases": [
     "shared-root",

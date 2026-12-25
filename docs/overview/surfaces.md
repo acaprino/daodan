@@ -41,17 +41,18 @@ gap ([ADR](../adr/2026-12-11-run-project-code-only-in-daodans-container.md), [Sa
 ## Network approvals
 
 A container run reaches the network only through Daodan's egress proxy
-([ADR](../adr/2026-11-27-use-daodans-own-zero-dependency-egress-proxy.md)). Package registries and toolchain download
-hosts are open without a question
+([ADR](../adr/2026-12-24-make-the-runs-proxy-the-transparent-gateway-of-its-network.md)). Package
+registries and toolchain download hosts are open without a question
 ([ADR](../adr/2026-11-27-open-only-package-registries-and-toolchain-hosts-without-asking.md)). Any other host needs
 one of four answers: `once` and `no` last for the analysis, `always` and `block` are kept for the project.
 
 - **The App and the window.** The proxy holds the connection, the App shows the request, and the run waits for the
-  person with no time limit. `always` and `block` are written to the repository's project file, and only the rows
+  person up to ten minutes for each host
+  ([ADR](../adr/2026-12-22-scope-host-decisions-and-waiting-to-one-analysis.md)). `always` and `block` are written to the repository's project file, and only the rows
   written by the person running Daodan apply
   ([ADR](../adr/2026-12-12-keep-network-answers-as-a-log-in-the-daodan-applied-only-where-the-person-approved-them.md)).
-- **MCP, the plugins and the CLI.** Nobody can answer, so the proxy refuses at once and the step records the gap
-  `approval_required` with the host. A local folder has no project file, so it has no kept answers either.
+- **MCP, the plugins and the CLI.** Nobody can answer, so the proxy refuses at once and a step that fails for it records
+  the gap `approval_required` with the host. A local folder has no project file, so it has no kept answers either.
   `codebase_map_status` and `daodan egress PROJECT…` list the waiting requests; neither can answer one.
 
 - **The CLI with `--dangerously-allow-all-hosts`** (`daodan snapshot write`, `daodan resolve_edges MANIFEST --pass`).
@@ -59,10 +60,10 @@ one of four answers: `once` and `no` last for the analysis, `always` and `block`
   link-local or cloud-metadata address is answered `no`. Nothing is kept after the analysis, a warning goes to stderr
   and each answer is recorded in the journal with the author `flag`. The project's code can then send data to any
   public host: the flag is for corpora and benchmarks, not for a repository that is not trusted
-  ([ADR](../adr/2026-12-12-approve-other-hosts-in-the-app-holding-the-connection-or-for-one-analysis-by-a-flag.md)).
+  ([ADR](../adr/2026-12-22-scope-host-decisions-and-waiting-to-one-analysis.md)).
 
 Only the App takes a person's answer
-([ADR](../adr/2026-12-12-approve-other-hosts-in-the-app-holding-the-connection-or-for-one-analysis-by-a-flag.md)). The flag is not available
+([ADR](../adr/2026-12-22-scope-host-decisions-and-waiting-to-one-analysis.md)). The flag is not available
 from the App, from MCP or through an environment variable.
 
 ## Desktop window
@@ -84,7 +85,9 @@ carries an access token. The server (`daodan/core/app.py`) serves two pages, bot
 
 - **The App** (`/app/`): choose a repository and branch, follow the nine steps, read the graph, the code, the entry
   points and the calls, answer network requests, state or confirm commands, configure the engine and ask it
-  questions, and open, save or review the project file.
+  questions, and open, save or review the project file. The sidebar starts as a column of
+  icons, with a dot on **Problemi** when there are open problems. Widened, it shows names, groups and the number of
+  problems, and it stays so at the next start. In a narrow window a button opens it.
 - **The map** (`/`): the explorer of one run's graph, with its flows and node details. In the window the two pages
   replace each other; in a browser the map opens in another tab.
 
@@ -96,6 +99,26 @@ key in the system's credential store.
 What it cannot do: analyze a local folder or a private repository, or have more than one repository and branch active
 at a time. When a fresh analysis ends and an engine is configured, the App also asks the engine for the link rules and
 the system map; Daodan checks them against the snapshot before it stores them.
+
+### Read the code, its changes and its problems
+
+Three places of the App read the project, each with its list beside the code:
+
+- **Codice**: the files the analysis read, as a tree. **Struttura** lists the symbols, calls and problems of the open file.
+- **Modifiche**: the files that differ between the analysed commit and another one, and the change of the chosen file
+  line by line. The other commit is the previous one, or one this computer has already analysed for the same branch.
+  Text that looks like a secret is masked, as in every source the App shows. A change too large to show is named
+  without its lines. **Verificato** marks a file as read while the App stays open.
+- **Problemi**: the findings of finished Senior Reviews and the advisories on dependencies, the most severe first. A
+  finding with a file opens it at its line.
+
+**Example.** The shop's last commit makes `charge` save the order and then write an audit line. **Modifiche** shows the
+removed line and the two added ones in `src/main.ts`. A review found that a payment can repeat: **Problemi** lists it
+under **Critici**, and choosing it opens `src/main.ts` at line 3 with the cause and the remedy beside the code.
+
+The comparison reads Git objects and runs nothing of the project
+([ADR](../adr/2026-12-23-compare-the-analysed-commit-on-request.md)). It can fetch the previous commit from GitHub
+the first time it is asked for.
 
 ### Read a project's history
 
@@ -246,7 +269,7 @@ Each of these runs one module alone, without an analysis.
   and `runnable` (which modules start and can be observed). `SOURCE` is a snapshot's `manifest.sqlite` or a JSON
   input file. `--input` and `--prompt` print what would be sent and ask nothing; `--engine` replaces the environment
   setting. With no engine the record is a stub. The division of work between code, model and person:
-  [ADR](../adr/2026-12-05-let-code-gather-facts-the-model-judge-and-only-a-person-confirm.md). Every place a model
+  [ADR](../adr/2026-12-22-separate-a-model-proposal-from-permission-to-run-it.md). Every place a model
   enters: [AI touchpoints](../architecture/services/ai-touchpoints.md).
 
 ---

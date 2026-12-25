@@ -87,7 +87,7 @@
   },
   {
    "name": "Angular",
-   "unit": "CleanArchitecture.Web",
+   "unit": "src/Web/ClientApp",
    "evidence": "src/Web/ClientApp/angular.json#L18"
   },
   {
@@ -158,9 +158,9 @@
   "needs"
  ],
  "traps": [
-  "the repository is a dotnet new template: <!--#if (UsePostgreSQL)--> and #if (UseSqlServer) blocks are XML or C# comments in the committed files, so all three databases, both clients and their packages are present at this commit",
+  "the repository is a dotnet new template: the <!--#if (UsePostgreSQL)--> blocks of the XML files are comments, so all three databases, both clients and their packages are present at this commit; the #if (UseSqlServer) blocks of the C# files are preprocessor directives whose symbols nothing defines, so the checkout as it is compiles only the SQLite branch",
   "the two clients have the same npm name cleanarchitecture.web: they are referred to by root, src/Web/ClientApp (Angular) and src/Web/ClientApp-React (React with Vite)",
-  "Angular is attributed to the angular.json project CleanArchitecture.Web; Vitest runs through @angular/build:unit-test of that project",
+  "Angular belongs to src/Web/ClientApp, whose only angular.json project is named CleanArchitecture.Web, the AssemblyName of the Web project; Vitest runs through @angular/build:unit-test of that project",
   "the .NET units are named after their .csproj files (Web, Infrastructure, AppHost), not after their AssemblyName (CleanArchitecture.Web, ...)",
   "PostgreSQL and SQL Server come from Aspire's Azure resources (AddAzurePostgresFlexibleServer, AddAzureSqlServer) that run as containers locally; SQLite is the default connection string",
   "Azure Key Vault is used only when AZURE_KEY_VAULT_ENDPOINT is set; Azure Container Apps is the Aspire deployment target",
@@ -204,7 +204,10 @@
    "source_roots": [
     "src/AppHost"
    ],
-   "depends_on": []
+   "depends_on": [
+    "Shared",
+    "Web"
+   ]
   },
   {
    "name": "ServiceDefaults",
@@ -224,7 +227,9 @@
    "source_roots": [
     "src/Application"
    ],
-   "depends_on": []
+   "depends_on": [
+    "Domain"
+   ]
   },
   {
    "name": "Domain",
@@ -244,7 +249,10 @@
    "source_roots": [
     "src/Infrastructure"
    ],
-   "depends_on": []
+   "depends_on": [
+    "Application",
+    "Shared"
+   ]
   },
   {
    "name": "Shared",
@@ -264,7 +272,11 @@
    "source_roots": [
     "src/Web"
    ],
-   "depends_on": []
+   "depends_on": [
+    "Application",
+    "Infrastructure",
+    "ServiceDefaults"
+   ]
   },
   {
    "name": "src/Web/ClientApp",
@@ -294,7 +306,11 @@
    "source_roots": [
     "tests/Application.FunctionalTests"
    ],
-   "depends_on": []
+   "depends_on": [
+    "Shared",
+    "Web",
+    "TestAppHost"
+   ]
   },
   {
    "name": "TestAppHost",
@@ -304,7 +320,9 @@
    "source_roots": [
     "tests/TestAppHost"
    ],
-   "depends_on": []
+   "depends_on": [
+    "Shared"
+   ]
   },
   {
    "name": "Application.UnitTests",
@@ -314,7 +332,10 @@
    "source_roots": [
     "tests/Application.UnitTests"
    ],
-   "depends_on": []
+   "depends_on": [
+    "Application",
+    "Infrastructure"
+   ]
   },
   {
    "name": "Domain.UnitTests",
@@ -324,7 +345,9 @@
    "source_roots": [
     "tests/Domain.UnitTests"
    ],
-   "depends_on": []
+   "depends_on": [
+    "Domain"
+   ]
   },
   {
    "name": "Infrastructure.IntegrationTests",
@@ -344,7 +367,10 @@
    "source_roots": [
     "tests/Web.AcceptanceTests"
    ],
-   "depends_on": []
+   "depends_on": [
+    "AppHost",
+    "Shared"
+   ]
   }
  ]
 }

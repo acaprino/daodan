@@ -74,8 +74,46 @@ def test_the_file_opens_and_follows_the_project_file_spec(tmp_path):
     assert [step["fields"]["label"] for step in steps] == ["order", "bill", "card"]
     # Both control step 0 (Shop -> Orders) and legge step 1 (Billing -> Orders) join into step 2 (Orders -> Stripe).
     assert [len(step["transitions"]) for step in steps] == [1, 1, 0]
-    assert of("record") == []
+    registers = {r["fields"]["payload"]["section"]: r["fields"]["payload"]["items"] for r in of("record")}
+    assert set(registers) == {"commands", "environment", "logins", "gaps", "areas", "packages",
+                              "entry_points", "config", "technologies", "externals"}
+    for source, names in ((SYSTEM, ("areas", "packages")), (COMMANDS, ("commands", "environment", "logins", "gaps")),
+                          (GRAPH, ("config", "externals", "entry_points"))):
+        for name in names:
+            assert registers[name] == source[name]
+    assert registers["technologies"][0]["technologies"] == root_attrs["technologies"]
+    attrs = of("flow")[0]["fields"]["attributes"]
+    assert attrs["entry_kind"] == "rotta" and attrs["effects"] == SYSTEM["flows"][0]["effects"]
     assert len(of("gap")) == 3
+
+
+def test_registers_round_trip_without_granting_execution_or_copying_values(tmp_path):
+    from daodan.core import project_records
+
+    command = {"unit": ".", "kind": "deploys", "argv": ["npm", "publish"], "declared_in": "package.json:7",
+               "has": "publish", "env": {"TOKEN": "omitted"}, "source": "project", "grade": "dichiarato"}
+    commands = {**COMMANDS, "commands": [command, {"kind": "debug", "argv": [], "launcher": {"tool": "IDE"}}],
+                "environment": [{"name": "TOKEN", "secret": True, "value": "omitted"}],
+                "logins": [{"method": "form", "account": {"user": "omitted", "from": "seed"}}]}
+    module = {**GRAPH["modules"][0], "category": "module", "kind": "app", "libraries": ["existing"]}
+    graph = {**GRAPH, "modules": [module], "config": [{"key": "TOKEN", "default": "omitted"}]}
+    rows = project_files.rows_of({}, SYSTEM, graph, commands)
+    path = tmp_path / "example.daodan"
+    project_file.create(path, name="Shop", author="reference", rows=project_rows.assign(rows, {}),
+                        source={"git_commit": "a" * 40}, analysis={"daodan_version": "reference", "config": {}})
+    with closing(project_file.open_project(path)) as db:
+        records = project_records.kept(db, kind="reference")
+        assert not project_file.command_log(db) and project_file.choice_kept(db) is None
+        assert project_records.EDITABLE["reference"] == ()
+        assert "omitted" not in str(records)
+        data = {r["key"]: r["payload"]["items"] for r in records}
+        assert data["reference:technologies"][0]["libraries"] == ["existing", "my-helper"]
+        assert data["reference:commands"][0]["env"] == ["TOKEN"]
+        assert data["reference:commands"][0]["argv"] == command["argv"]
+        assert data["reference:commands"][1]["launcher"] == {"tool": "IDE"}
+        assert data["reference:environment"] == [{"name": "TOKEN", "secret": True}]
+        assert data["reference:logins"][0]["account"] == {"from": "seed"}
+        assert data["reference:config"] == [{"key": "TOKEN"}]
 
 
 def test_technology_resolution_guards_ecosystems_and_avoids_redundant_manifest_edges():
@@ -308,6 +346,19 @@ def test_step_transitions_connects_terminal_reads_and_parallel_entries():
     assert rows["flow:FanOut#step:0"]["transitions"] == [{"to_step_id": "flow:FanOut#step:1"}]
 
 
+def test_chained_reads_and_independent_writers_do_not_imply_a_sequence():
+    flow = {**SYSTEM["flows"][0], "arrows": [
+        {"from": "Billing", "to": "Orders", "kind": "legge", "data": "cached", "cite": "app.py:3", "has": "x"},
+        {"from": "Orders", "to": "Shop", "kind": "legge", "data": "read", "cite": "app.py:4", "has": "y"},
+        {"from": "Stripe", "to": "Shop", "kind": "scrive", "data": "metric", "cite": "app.py:5", "has": "z"},
+    ]}
+    rows = {r["key"]: r for r in project_files.rows_of({}, {**SYSTEM, "flows": [flow]}, GRAPH, COMMANDS)}
+    assert rows["flow:Purchase#step:0"]["transitions"] == [{"to_step_id": "flow:Purchase#step:1"}]
+    assert not rows["flow:Purchase#step:1"]["transitions"]
+    assert rows["gap:flow:Purchase:trigger:2"]["fields"]["subject_id"] == "flow:Purchase"
+    assert rows["flow:Purchase"]["fields"]["attributes"]["entries"] == flow["entries"]
+
+
 def test_a_stessa_informazione_arrow_is_an_edge_and_never_a_step():
     same = {"from": "Billing", "to": "Orders", "data": "copy", "kind": "stessa informazione", "cite": "app.py:6",
             "has": "c"}
@@ -331,6 +382,9 @@ def test_flow_steps_match_view_edges_when_system_nodes_realize_modules_or_extern
                         analysis={"daodan_version": "reference", "config": {}})
     with closing(project_file.open_project(path)) as db:
         env = project_rows.to_envelope(db)
+    # Unseen host applications keep type external in the technical envelope.
+    host = next(item for item in env["entities"] if item["ref"] == "node:Billing")
+    host.update(species="applicazione", node_type="applicazione")
     view = app_view.view(env)
     view_edge_ids = {e["id"] for e in view["edges"]}
     fl = app_view.flow(env, "flow:Purchase")
@@ -693,3 +747,83 @@ def test_shared_registry_externals_unknown_calls_cross_alias_collisions_and_mult
     }
     with pytest.raises(ValueError, match="ambiguous"):
         project_files.rows_of({"repo": "r", "commit": "1" * 40}, base_sys, amb_root_graph, {}, frozenset({"ui"}), strict=True)
+
+
+def _declared() -> dict:
+    """Orders asks Stripe, which decides: paid goes on to Billing, refused ends. The arrows are listed out of order."""
+    at = {"cite": "app.py:7", "has": "if"}
+    return {**SYSTEM["flows"][0], "arrows": [
+        {"id": "refused", "from": "Stripe", "to": "Orders", "data": "refusal", "kind": "chiama", "cite": "app.py:8", "has": "no", "next": []},
+        {"id": "buy", "from": "Shop", "to": "Orders", "data": "order", "kind": "chiama", "cite": "app.py:3", "has": "buy",
+         "when": "SHOP_OPEN", "next": [{"to": "ask", "cite": "app.py:5", "has": "pay"}]},
+        {"id": "paid", "from": "Stripe", "to": "Billing", "data": "bill", "kind": "chiama", "cite": "app.py:9", "has": "yes"},
+        {"id": "ask", "from": "Orders", "to": "Stripe", "data": "card", "kind": "chiama", "cite": "app.py:5", "has": "pay",
+         "next": [{"to": "paid", "when": "the card is accepted", **at}, {"to": "refused", "else": True, **at}]},
+    ]}
+
+
+def _envelope_of(tmp_path, flow: dict, name="x") -> dict:
+    rows = project_files.rows_of({"repo": "r", "commit": "c"}, {**SYSTEM, "flows": [flow]}, GRAPH, COMMANDS, frozenset({"web"}))
+    path = tmp_path / f"{name}.daodan"
+    project_file.create(path, name="Shop", author="reference", rows=project_rows.assign(rows, {}),
+                        source={"repository_uri": "r", "git_commit": "c" * 40}, analysis={"daodan_version": "reference", "config": {}})
+    with closing(project_file.open_project(path)) as db:
+        return project_rows.to_envelope(db)
+
+
+def test_a_declared_succession_is_written_as_the_transitions_and_nothing_else():
+    rows = {r["key"]: r for r in project_files.rows_of({}, {**SYSTEM, "flows": [_declared()]}, GRAPH, COMMANDS)}
+    step = lambda order: rows[f"flow:Purchase#step:{order}"]["transitions"]
+    to = lambda order, condition=None: {"to_step_id": f"flow:Purchase#step:{order}", "condition": condition}
+    assert [step(order) for order in range(4)] == [
+        [], [to(3)], [], [to(2, "the card is accepted"), to(0, "else")]]
+    assert not [key for key in rows if ":trigger:" in key]  # the one start is the declared entry
+
+
+def test_a_declared_start_that_is_no_entry_is_a_gap():
+    flow = _declared()
+    flow["arrows"].append({"id": "nightly", "from": "Billing", "to": "Stripe", "data": "nightly", "kind": "chiama",
+                           "cite": "app.py:9", "has": "yes", "next": []})
+    rows = {r["key"]: r for r in project_files.rows_of({}, {**SYSTEM, "flows": [flow]}, GRAPH, COMMANDS)}
+    assert "gap:flow:Purchase:trigger:4" in rows
+
+
+def test_the_app_answers_the_declared_branches_with_their_conditions(tmp_path):
+    from daodan.core import app_view
+
+    steps = {s["relation"]["label"]: s for s in app_view.flow(_envelope_of(tmp_path, _declared()), "flow:Purchase")["steps"]}
+    n = {label: step["n"] for label, step in steps.items()}
+    assert steps["order"]["next"] == [{"to": n["card"], "site": "app.py:5"}]
+    assert steps["card"]["next"] == [{"to": n["bill"], "when": "the card is accepted", "site": "app.py:7"},
+                                     {"to": n["refusal"], "else": True, "site": "app.py:7"}]
+    assert steps["refusal"]["next"] == []  # read in the source: it ends here
+    assert "next" not in steps["bill"]  # not verified yet
+    assert {label: step["parent"] for label, step in steps.items()} == {
+        "order": None, "card": n["order"], "bill": n["card"], "refusal": n["card"]}
+    assert steps["order"]["condition"] == "SHOP_OPEN" and "condition" not in steps["card"]
+
+
+def test_one_arrow_in_two_flows_keeps_the_condition_of_each():
+    flow = lambda name, **extra: {**SYSTEM["flows"][0], "name": name, "arrows": [
+        {"from": "Shop", "to": "Orders", "data": "order", "kind": "chiama", "cite": "app.py:3", "has": "buy", **extra}]}
+    rows = {r["key"]: r for r in project_files.rows_of(
+        {}, {**SYSTEM, "flows": [flow("Always"), flow("Open", when="SHOP_OPEN")]}, GRAPH, COMMANDS)}
+    condition = lambda name: rows[rows[f"flow:{name}#step:0"]["edges"][0]]["fields"]["attributes"].get("condition")
+    assert (condition("Always"), condition("Open")) == (None, "SHOP_OPEN")
+
+
+def test_a_condition_nobody_could_read_reaches_the_app_with_its_gap(tmp_path):
+    from daodan.core import app_view
+
+    flow = _declared()
+    flow["arrows"][3]["next"] = [{"to": "paid", "when": None, "gap": "g", "cite": "app.py:7", "has": "if"}]
+    steps = app_view.flow(_envelope_of(tmp_path, flow), "flow:Purchase")["steps"]
+    assert steps[3]["next"] == [{"to": 3, "when": None, "gap": "g", "site": "app.py:7"}]
+
+
+def test_a_flow_with_no_declared_succession_answers_as_before(tmp_path):
+    from daodan.core import app_view
+
+    env = _envelope_of(tmp_path, SYSTEM["flows"][0])
+    assert "succession" not in env["flows"][0]
+    assert all("next" not in step for step in app_view.flow(env, "flow:Purchase")["steps"])

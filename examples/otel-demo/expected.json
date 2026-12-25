@@ -1895,14 +1895,16 @@
     "frontend",
     "react-native-app",
     "src/load-generator",
-    "src/shared"
+    "src/shared",
+    "test/telemetry"
    ],
    "evidence": [
     "src/frontend/pages/api/cart.ts",
     "src/frontend/gateways/Api.gateway.ts",
     "src/react-native-app/gateways/Api.gateway.ts",
     "src/load-generator/locustfile.py",
-    "src/shared/tools.py"
+    "src/shared/tools.py",
+    "test/telemetry/conftest.py"
    ]
   },
   {
@@ -1915,14 +1917,16 @@
     "frontend",
     "react-native-app",
     "src/load-generator",
-    "src/shared"
+    "src/shared",
+    "test/telemetry"
    ],
    "evidence": [
     "src/frontend/pages/api/checkout.ts",
     "src/frontend/gateways/Api.gateway.ts",
     "src/react-native-app/gateways/Api.gateway.ts",
     "src/load-generator/locustfile.py",
-    "src/shared/tools.py"
+    "src/shared/tools.py",
+    "test/telemetry/conftest.py"
    ]
   },
   {
@@ -2024,18 +2028,50 @@
   },
   {
    "kind": "http-route",
+   "key": "GET /api/read",
+   "provided_by": [
+    "flagd_ui"
+   ],
+   "used_by": [
+    "frontend"
+   ],
+   "evidence": [
+    "src/flagd-ui/lib/flagd_ui_web/router.ex",
+    "src/frontend/cypress/e2e/CheckoutPaymentFailure.cy.ts",
+    "src/frontend-proxy/envoy.tmpl.yaml"
+   ]
+  },
+  {
+   "kind": "http-route",
+   "key": "POST /api/write",
+   "provided_by": [
+    "flagd_ui"
+   ],
+   "used_by": [
+    "frontend"
+   ],
+   "evidence": [
+    "src/flagd-ui/lib/flagd_ui_web/router.ex",
+    "src/frontend/cypress/e2e/CheckoutPaymentFailure.cy.ts",
+    "src/frontend-proxy/envoy.tmpl.yaml"
+   ]
+  },
+  {
+   "kind": "http-route",
    "key": "POST /prompt",
    "provided_by": [
     "src/agent"
    ],
    "used_by": [
     "src/chatbot",
-    "src/load-generator"
+    "src/load-generator",
+    "test/telemetry"
    ],
    "evidence": [
     "src/agent/src/agents/agents.py",
     "src/chatbot/src/chat_interface/chat_interface.py",
-    "src/load-generator/locustfile.py"
+    "src/load-generator/locustfile.py",
+    "test/telemetry/conftest.py"
    ]
   },
   {
@@ -2045,12 +2081,14 @@
     "src/mcp"
    ],
    "used_by": [
-    "src/agent"
+    "src/agent",
+    "test/telemetry"
    ],
    "evidence": [
     "src/mcp/src/mcp_server/astronomy_shop_mcp_server.py",
     "src/agent/src/agents/agents.py",
-    "compose.agent.yaml"
+    "compose.agent.yaml",
+    "test/telemetry/conftest.py"
    ]
   },
   {
@@ -2346,7 +2384,8 @@
     ".env",
     "compose.yaml",
     "compose.full.yaml",
-    "compose.agent.yaml"
+    "compose.agent.yaml",
+    "src/frontend-proxy/envoy.tmpl.yaml"
    ]
   },
   {
@@ -2373,11 +2412,13 @@
    ],
    "used_by": [
     "src/chatbot",
-    "src/load-generator"
+    "src/load-generator",
+    "test/telemetry"
    ],
    "evidence": [
     ".env",
-    "compose.agent.yaml"
+    "compose.agent.yaml",
+    "test/telemetry/conftest.py"
    ]
   },
   {
@@ -2387,11 +2428,13 @@
     "src/mcp"
    ],
    "used_by": [
-    "src/agent"
+    "src/agent",
+    "test/telemetry"
    ],
    "evidence": [
     ".env",
-    "compose.agent.yaml"
+    "compose.agent.yaml",
+    "test/telemetry/conftest.py"
    ]
   },
   {

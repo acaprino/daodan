@@ -3,7 +3,7 @@
  "root": "rich",
  "scope": "sistema",
  "commit": "3a109ccdffe5b2d0e30684a304fbd388e99ce57b",
- "made": "2026-12-02",
+ "made": "2026-12-23",
  "nodes": [
   {
    "name": "Rich",
@@ -61,7 +61,7 @@
    "on": [
     "Terminal"
    ],
-   "what": "The runnable demos of the package: python -m rich prints a test card, python -m rich.diagnose prints a report of the console and its environment.",
+   "what": "The runnable demos of the package: python -m rich prints a test card, python -m rich.diagnose prints a report of the console and its environment. The file viewers rich.json, rich.markdown and rich.syntax live in their library modules.",
    "proof": [
     {
      "at": "rich/__main__.py:209",
@@ -702,6 +702,72 @@
    ]
   },
   {
+   "name": "Input files",
+   "type": "filesystem",
+   "position": "external",
+   "evidence": [
+    "rich/syntax.py:347",
+    "rich/markdown.py:777",
+    "rich/json.py:134",
+    "rich/progress.py:1366"
+   ],
+   "what": "Files at paths the caller gives: source code, Markdown or JSON to show, or any file read with a progress bar.",
+   "proof": [
+    {
+     "at": "rich/syntax.py:347",
+     "has": "Path(path).read_text(encoding=encoding)"
+    }
+   ]
+  },
+  {
+   "name": "Theme files",
+   "type": "filesystem",
+   "position": "external",
+   "evidence": [
+    "rich/theme.py:73"
+   ],
+   "what": "Configuration files with a styles section from which Theme.read makes a theme.",
+   "proof": [
+    {
+     "at": "rich/theme.py:73",
+     "has": "open(path, encoding=encoding)"
+    }
+   ]
+  },
+  {
+   "name": "Example output files",
+   "type": "filesystem",
+   "position": "external",
+   "evidence": [
+    "examples/downloader.py:53",
+    "examples/cp_progress.py:16",
+    "examples/export.py:32"
+   ],
+   "what": "Files the example scripts write: downloads, a copied file, exported tables.",
+   "proof": [
+    {
+     "at": "examples/downloader.py:53",
+     "has": "with open(path, \"wb\") as dest_file"
+    }
+   ]
+  },
+  {
+   "name": "Benchmark website",
+   "type": "filesystem",
+   "position": "external",
+   "evidence": [
+    "asv.conf.json:21",
+    "benchmarks/README.md:17"
+   ],
+   "what": "Static HTML pages that asv publish generates in benchmarks/html, ignored by git and copied by hand to another repository.",
+   "proof": [
+    {
+     "at": "asv.conf.json:21",
+     "has": "\"html_dir\": \"./benchmarks/html\""
+    }
+   ]
+  },
+  {
    "name": "Developer",
    "type": "attore",
    "position": "external",
@@ -898,6 +964,7 @@
     ".github/workflows/codespell.yml:8",
     ".github/workflows/newissue.yml:15"
    ],
+   "registry": "pypi",
    "family": "provider",
    "role": "package index for dependencies and tools",
    "mode": "HTTPS downloads by uv sync and pip install",
@@ -906,6 +973,97 @@
     {
      "at": "uv.lock:13",
      "has": "https://pypi.org/simple"
+    }
+   ]
+  },
+  {
+   "name": "Python documentation",
+   "type": "servizio o API",
+   "position": "external",
+   "evidence": [
+    "docs/source/conf.py:71"
+   ],
+   "family": "provider",
+   "role": "object inventory for links to the standard library",
+   "mode": "HTTP download by the Sphinx intersphinx extension",
+   "what": "The Python 3 documentation site that the Rich documentation links to.",
+   "proof": [
+    {
+     "at": "docs/source/conf.py:71",
+     "has": "intersphinx_mapping"
+    }
+   ]
+  },
+  {
+   "name": "cdnjs",
+   "type": "servizio o API",
+   "position": "external",
+   "evidence": [
+    "docs/source/conf.py:76",
+    "rich/_export_format.py:28"
+   ],
+   "family": "provider",
+   "role": "web font host",
+   "mode": "URLs written in the documentation pages and in the exported SVG, fetched by the viewer",
+   "what": "Content delivery network that serves the Fira Code font.",
+   "proof": [
+    {
+     "at": "docs/source/conf.py:76",
+     "has": "cdnjs.cloudflare.com"
+    }
+   ]
+  },
+  {
+   "name": "randomuser.me",
+   "type": "servizio o API",
+   "position": "external",
+   "evidence": [
+    "examples/columns.py:25"
+   ],
+   "family": "provider",
+   "role": "source of sample people",
+   "mode": "HTTPS GET answered with JSON",
+   "what": "Public API of random people, read by the columns example.",
+   "proof": [
+    {
+     "at": "examples/columns.py:25",
+     "has": "randomuser.me/api"
+    }
+   ]
+  },
+  {
+   "name": "www.textualize.io",
+   "type": "servizio o API",
+   "position": "external",
+   "evidence": [
+    "examples/file_progress.py:7"
+   ],
+   "family": "provider",
+   "role": "web page read as sample data",
+   "mode": "HTTPS GET of the page",
+   "what": "Web site whose home page the file progress example reads.",
+   "proof": [
+    {
+     "at": "examples/file_progress.py:7",
+     "has": "www.textualize.io"
+    }
+   ]
+  },
+  {
+   "name": "User-supplied download URL",
+   "type": "servizio o API",
+   "position": "external",
+   "evidence": [
+    "examples/downloader.py:50"
+   ],
+   "family": "provider",
+   "role": "source of the files to download",
+   "mode": "HTTP GET of each address given on the command line",
+   "what": "Any web server the person names to the downloader example.",
+   "proof": [
+    {
+     "at": "examples/downloader.py:50",
+     "has": "urlopen(url)"
     }
    ]
   }
@@ -954,8 +1112,8 @@
      "to": "Console",
      "data": "styled segments of the text",
      "kind": "trasferisce",
-     "cite": "rich/text.py:677",
-     "has": "def __rich_console__("
+     "cite": "rich/text.py:693",
+     "has": "yield from all_lines.render"
     },
     {
      "from": "Console",
@@ -978,6 +1136,57 @@
      "node": "Terminal",
      "kind": "valore mostrato",
      "what": "styled, highlighted text in the terminal"
+    }
+   ]
+  },
+  {
+   "name": "Text with ANSI codes to styled text",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Developer",
+    "Text and markup"
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Text and markup",
+     "data": "text that holds ANSI codes",
+     "kind": "chiama",
+     "cite": "rich/text.py:282",
+     "has": "def from_ansi("
+    },
+    {
+     "from": "Text and markup",
+     "to": "Text and markup",
+     "data": "codes decoded into styles, line by line",
+     "kind": "trasforma",
+     "cite": "rich/text.py:316",
+     "has": "decoder.decode("
+    },
+    {
+     "from": "Text and markup",
+     "to": "Developer",
+     "data": "styled text",
+     "kind": "trasferisce",
+     "cite": "rich/text.py:317",
+     "has": "return result"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Text and markup",
+     "kind": "comando",
+     "what": "Text.from_ansi()"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Developer",
+     "kind": "valore restituito",
+     "what": "Text object with the styles of the codes"
     }
    ]
   },
@@ -1015,8 +1224,8 @@
      "to": "Console",
      "data": "segments laid out to the width",
      "kind": "trasferisce",
-     "cite": "rich/table.py:465",
-     "has": "def __rich_console__("
+     "cite": "rich/table.py:505",
+     "has": "yield from self._render"
     },
     {
      "from": "Console",
@@ -1080,6 +1289,14 @@
      "has": "self.console.print(Control())"
     },
     {
+     "from": "Live display and progress",
+     "to": "Console",
+     "data": "lines the program writes to standard output or error, printed above the live content",
+     "kind": "chiama",
+     "cite": "rich/file_proxy.py:47",
+     "has": "console.print(output)"
+    },
+    {
      "from": "Console",
      "to": "Terminal",
      "data": "ANSI-styled text",
@@ -1126,6 +1343,22 @@
      "has": "def install("
     },
     {
+     "from": "Developer",
+     "to": "Console",
+     "data": "Print the traceback assembled from the exception.",
+     "kind": "chiama",
+     "cite": "rich/console.py:1900",
+     "has": "self.print(traceback)"
+    },
+    {
+     "from": "Console",
+     "to": "Tracebacks",
+     "data": "exception being handled and what to show of it",
+     "kind": "chiama",
+     "cite": "rich/console.py:1891",
+     "has": "Traceback("
+    },
+    {
      "from": "Program source files",
      "to": "Tracebacks",
      "data": "source lines around each frame",
@@ -1155,6 +1388,11 @@
      "node": "Tracebacks",
      "kind": "comando",
      "what": "traceback.install(), then an uncaught exception reaches sys.excepthook"
+    },
+    {
+     "node": "Console",
+     "kind": "comando",
+     "what": "console.print_exception() in an except block"
     }
    ],
    "effects": [
@@ -1174,6 +1412,7 @@
    "nodes": [
     "Developer",
     "Logging handler",
+    "Tracebacks",
     "Console",
     "Terminal"
    ],
@@ -1185,6 +1424,14 @@
      "kind": "chiama",
      "cite": "rich/logging.py:138",
      "has": "def emit("
+    },
+    {
+     "from": "Logging handler",
+     "to": "Tracebacks",
+     "data": "exception of the record, when rich_tracebacks is on",
+     "kind": "chiama",
+     "cite": "rich/logging.py:152",
+     "has": "Traceback.from_exception("
     },
     {
      "from": "Logging handler",
@@ -1317,19 +1564,35 @@
      "has": "result = input()"
     },
     {
+     "from": "Terminal",
+     "to": "Console",
+     "data": "hidden answer when password=True",
+     "kind": "legge",
+     "cite": "rich/console.py:2178",
+     "has": "_getpass_mod.getpass("
+    },
+    {
+     "from": "Prompts",
+     "to": "Console",
+     "data": "error for an invalid answer, before the prompt is asked again",
+     "kind": "chiama",
+     "cite": "rich/prompt.py:263",
+     "has": "self.console.print(error, markup=True)"
+    },
+    {
      "from": "Prompts",
      "to": "Developer",
      "data": "validated answer",
      "kind": "trasferisce",
-     "cite": "rich/prompt.py:225",
-     "has": "def process_response("
+     "cite": "rich/prompt.py:254",
+     "has": "return return_value"
     }
    ],
    "entries": [
     {
      "node": "Prompts",
      "kind": "comando",
-     "what": "Prompt.ask(), IntPrompt.ask() or Confirm.ask()"
+     "what": "Prompt.ask(), IntPrompt.ask(), FloatPrompt.ask() or Confirm.ask()"
     }
    ],
    "effects": [
@@ -1337,6 +1600,11 @@
      "node": "Developer",
      "kind": "valore restituito",
      "what": "the validated answer"
+    },
+    {
+     "node": "Terminal",
+     "kind": "valore mostrato",
+     "what": "error message and a new prompt when the answer is not valid"
     }
    ]
   },
@@ -1350,7 +1618,8 @@
     "Developer",
     "Console",
     "Export",
-    "Exported files"
+    "Exported files",
+    "cdnjs"
    ],
    "arrows": [
     {
@@ -1366,8 +1635,8 @@
      "to": "Console",
      "data": "HTML and SVG templates and terminal theme",
      "kind": "legge",
-     "cite": "rich/console.py:32",
-     "has": "from ._export_format import CONSOLE_HTML_FORMAT, CONSOLE_SVG_FORMAT"
+     "cite": "rich/console.py:2270",
+     "has": "CONSOLE_HTML_FORMAT if code_format is None"
     },
     {
      "from": "Console",
@@ -1376,6 +1645,14 @@
      "kind": "scrive",
      "cite": "rich/console.py:2631",
      "has": "write_file.write(svg)"
+    },
+    {
+     "from": "cdnjs",
+     "to": "Exported files",
+     "data": "Fira Code web fonts named in the SVG, downloaded by its viewer",
+     "kind": "legge",
+     "cite": "rich/_export_format.py:28",
+     "has": "cdnjs.cloudflare.com"
     }
    ],
    "entries": [
@@ -1413,6 +1690,14 @@
      "kind": "chiama",
      "cite": "rich/console.py:1646",
      "has": "def print("
+    },
+    {
+     "from": "Jupyter notebook",
+     "to": "Console",
+     "data": "kind of IPython shell, by which the console finds that it runs in a notebook",
+     "kind": "legge",
+     "cite": "rich/console.py:510",
+     "has": "ZMQInteractiveShell"
     },
     {
      "from": "Console",
@@ -1461,7 +1746,7 @@
     {
      "from": "Terminal",
      "to": "Console",
-     "data": "TERM, COLORTERM, NO_COLOR, FORCE_COLOR, COLUMNS, LINES and whether the stream is a tty",
+     "data": "TERM, COLORTERM, NO_COLOR, FORCE_COLOR, TTY_COMPATIBLE, TTY_INTERACTIVE, COLUMNS, LINES and whether the stream is a tty",
      "kind": "legge",
      "cite": "rich/console.py:799",
      "has": "COLORTERM"
@@ -1507,6 +1792,66 @@
    ]
   },
   {
+   "name": "Cell width table selection",
+   "area": "funzioni principali",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Text and markup",
+    "Cell width tables",
+    "Terminal"
+   ],
+   "arrows": [
+    {
+     "from": "Text and markup",
+     "to": "Cell width tables",
+     "data": "plain text to measure in terminal cells",
+     "kind": "chiama",
+     "cite": "rich/text.py:215",
+     "has": "cell_len(self.plain)"
+    },
+    {
+     "from": "Terminal",
+     "to": "Cell width tables",
+     "data": "UNICODE_VERSION, the latest version when it is unset or not valid",
+     "kind": "legge",
+     "cite": "rich/_unicode_data/__init__.py:61",
+     "has": "UNICODE_VERSION"
+    },
+    {
+     "from": "Cell width tables",
+     "to": "Cell width tables",
+     "data": "nearest version with a table, whose module is imported by name",
+     "kind": "trasforma",
+     "cite": "rich/_unicode_data/__init__.py:84",
+     "has": "import_module(module_name"
+    },
+    {
+     "from": "Cell width tables",
+     "to": "Text and markup",
+     "data": "Display width calculated directly for long strings. The preceding branch uses the cache for strings shorter than 512 characters.",
+     "kind": "trasferisce",
+     "cite": "rich/cells.py:110",
+     "has": "return _cell_len"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Cell width tables",
+     "kind": "comando",
+     "what": "first measurement of a text in terminal cells"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Text and markup",
+     "kind": "valore restituito",
+     "what": "width of the text under the chosen Unicode version"
+    }
+   ]
+  },
+  {
    "name": "Legacy Windows console output",
    "area": "funzioni principali",
    "types": [
@@ -1530,10 +1875,10 @@
     {
      "from": "Windows console support",
      "to": "Terminal",
-     "data": "text and Win32 console attributes",
+     "data": "Write plain text to the Windows terminal, followed by a flush, without modifying style.",
      "kind": "scrive",
-     "cite": "rich/_win32_console.py:396",
-     "has": "def write_text("
+     "cite": "rich/_win32_console.py:402",
+     "has": "self.write(text)"
     }
    ],
    "entries": [
@@ -1548,6 +1893,963 @@
      "node": "Terminal",
      "kind": "comando a un dispositivo",
      "what": "styled text drawn through the Win32 console API"
+    }
+   ]
+  },
+  {
+   "name": "Markdown rendering",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Developer",
+    "Renderables",
+    "Input files",
+    "Console",
+    "Terminal"
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Renderables",
+     "data": "Markdown text",
+     "kind": "chiama",
+     "cite": "rich/markdown.py:513",
+     "has": "class Markdown"
+    },
+    {
+     "from": "Input files",
+     "to": "Renderables",
+     "data": "Markdown file given to python -m rich.markdown",
+     "kind": "legge",
+     "cite": "rich/markdown.py:777",
+     "has": "open(args.path"
+    },
+    {
+     "from": "Renderables",
+     "to": "Renderables",
+     "data": "Markdown text parsed into tokens by markdown-it-py",
+     "kind": "trasforma",
+     "cite": "rich/markdown.py:561",
+     "has": "parser.parse(markup)"
+    },
+    {
+     "from": "Console",
+     "to": "Renderables",
+     "data": "console options with the available width",
+     "kind": "chiama",
+     "cite": "rich/console.py:1313",
+     "has": "renderable.__rich_console__(self, _options)"
+    },
+    {
+     "from": "Renderables",
+     "to": "Console",
+     "data": "segments of headings, lists, tables, quotes and code blocks",
+     "kind": "trasferisce",
+     "cite": "rich/markdown.py:685",
+     "has": "console.render(element, context.options)"
+    },
+    {
+     "from": "Console",
+     "to": "Terminal",
+     "data": "ANSI-styled text",
+     "kind": "scrive",
+     "cite": "rich/console.py:2118",
+     "has": "self.file.write(text)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Renderables",
+     "kind": "comando",
+     "what": "console.print(Markdown(text))"
+    },
+    {
+     "node": "Renderables",
+     "kind": "comando",
+     "what": "python -m rich.markdown FILE, or - for standard input"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Terminal",
+     "kind": "valore mostrato",
+     "what": "the formatted document"
+    }
+   ]
+  },
+  {
+   "name": "Syntax highlighting of a file",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Developer",
+    "Renderables",
+    "Input files",
+    "Console",
+    "Terminal"
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Renderables",
+     "data": "path or code, lexer and theme",
+     "kind": "chiama",
+     "cite": "rich/syntax.py:307",
+     "has": "def from_path("
+    },
+    {
+     "from": "Input files",
+     "to": "Renderables",
+     "data": "source code",
+     "kind": "legge",
+     "cite": "rich/syntax.py:347",
+     "has": "read_text(encoding=encoding)"
+    },
+    {
+     "from": "Renderables",
+     "to": "Renderables",
+     "data": "code split into tokens by a Pygments lexer and styled with the theme",
+     "kind": "trasforma",
+     "cite": "rich/syntax.py:532",
+     "has": "lexer.get_tokens(code)"
+    },
+    {
+     "from": "Console",
+     "to": "Renderables",
+     "data": "console options with the available width",
+     "kind": "chiama",
+     "cite": "rich/console.py:1313",
+     "has": "renderable.__rich_console__(self, _options)"
+    },
+    {
+     "from": "Renderables",
+     "to": "Console",
+     "data": "Collect the rendered syntax segments before the optional padding branch.",
+     "kind": "trasferisce",
+     "cite": "rich/syntax.py:633",
+     "has": "Segments(self._get_syntax"
+    },
+    {
+     "from": "Console",
+     "to": "Terminal",
+     "data": "ANSI-styled text",
+     "kind": "scrive",
+     "cite": "rich/console.py:2118",
+     "has": "self.file.write(text)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Renderables",
+     "kind": "comando",
+     "what": "Syntax(code, lexer) or Syntax.from_path(path), then console.print()"
+    },
+    {
+     "node": "Renderables",
+     "kind": "comando",
+     "what": "python -m rich.syntax FILE, or - for standard input"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Terminal",
+     "kind": "valore mostrato",
+     "what": "the highlighted source code"
+    }
+   ]
+  },
+  {
+   "name": "JSON pretty print",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Developer",
+    "Console",
+    "Renderables",
+    "Input files",
+    "Terminal"
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Console",
+     "data": "JSON text or data",
+     "kind": "chiama",
+     "cite": "rich/console.py:1752",
+     "has": "def print_json("
+    },
+    {
+     "from": "Console",
+     "to": "Renderables",
+     "data": "JSON text and format options",
+     "kind": "chiama",
+     "cite": "rich/console.py:1800",
+     "has": "JSON("
+    },
+    {
+     "from": "Input files",
+     "to": "Renderables",
+     "data": "JSON file given to python -m rich.json",
+     "kind": "legge",
+     "cite": "rich/json.py:134",
+     "has": "read_text()"
+    },
+    {
+     "from": "Renderables",
+     "to": "Renderables",
+     "data": "JSON decoded, indented again and highlighted",
+     "kind": "trasforma",
+     "cite": "rich/json.py:37",
+     "has": "loads(json)"
+    },
+    {
+     "from": "Renderables",
+     "to": "Console",
+     "data": "styled text",
+     "kind": "trasferisce",
+     "cite": "rich/json.py:102",
+     "has": "return self.text"
+    },
+    {
+     "from": "Console",
+     "to": "Terminal",
+     "data": "ANSI-styled text",
+     "kind": "scrive",
+     "cite": "rich/console.py:2118",
+     "has": "self.file.write(text)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Console",
+     "kind": "comando",
+     "what": "rich.print_json() or console.print_json()"
+    },
+    {
+     "node": "Renderables",
+     "kind": "comando",
+     "what": "python -m rich.json FILE, or - for standard input"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Terminal",
+     "kind": "valore mostrato",
+     "what": "indented and highlighted JSON"
+    },
+    {
+     "node": "Terminal",
+     "kind": "valore mostrato",
+     "what": "\"Unable to read\" error and a failing exit status when the file cannot be read"
+    }
+   ]
+  },
+  {
+   "name": "Object inspection",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Developer",
+    "Console",
+    "Pretty printing and inspect",
+    "Terminal"
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Console",
+     "data": "object to inspect and what to show of it",
+     "kind": "chiama",
+     "cite": "rich/__init__.py:120",
+     "has": "def inspect("
+    },
+    {
+     "from": "Console",
+     "to": "Pretty printing and inspect",
+     "data": "object and options",
+     "kind": "chiama",
+     "cite": "rich/__init__.py:161",
+     "has": "Inspect("
+    },
+    {
+     "from": "Pretty printing and inspect",
+     "to": "Console",
+     "data": "panel with the signature, documentation, value and attributes",
+     "kind": "trasferisce",
+     "cite": "rich/_inspect.py:75",
+     "has": "return Panel.fit("
+    },
+    {
+     "from": "Console",
+     "to": "Terminal",
+     "data": "ANSI-styled text",
+     "kind": "scrive",
+     "cite": "rich/console.py:2118",
+     "has": "self.file.write(text)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Console",
+     "kind": "comando",
+     "what": "rich.inspect(object)"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Terminal",
+     "kind": "valore mostrato",
+     "what": "report on the object"
+    }
+   ]
+  },
+  {
+   "name": "Progress over a file read",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Developer",
+    "Live display and progress",
+    "Input files",
+    "Console",
+    "Terminal"
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Live display and progress",
+     "data": "path of the file to open, or an open file to wrap",
+     "kind": "chiama",
+     "cite": "rich/progress.py:414",
+     "has": "def open("
+    },
+    {
+     "from": "Input files",
+     "to": "Live display and progress",
+     "data": "bytes of the file",
+     "kind": "legge",
+     "cite": "rich/progress.py:1366",
+     "has": "io.open(file, \"rb\""
+    },
+    {
+     "from": "Live display and progress",
+     "to": "Live display and progress",
+     "data": "bytes read turned into progress of the task",
+     "kind": "trasforma",
+     "cite": "rich/progress.py:240",
+     "has": "self.progress.advance("
+    },
+    {
+     "from": "Live display and progress",
+     "to": "Developer",
+     "data": "data read",
+     "kind": "trasferisce",
+     "cite": "rich/progress.py:241",
+     "has": "return block"
+    },
+    {
+     "from": "Live display and progress",
+     "to": "Console",
+     "data": "redrawn progress bar",
+     "kind": "chiama",
+     "cite": "rich/live.py:271",
+     "has": "self.console.print(Control())"
+    },
+    {
+     "from": "Console",
+     "to": "Terminal",
+     "data": "ANSI-styled text",
+     "kind": "scrive",
+     "cite": "rich/console.py:2118",
+     "has": "self.file.write(text)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Live display and progress",
+     "kind": "comando",
+     "what": "progress.open(path) or progress.wrap_file(file)"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Terminal",
+     "kind": "valore mostrato",
+     "what": "progress bar of the read"
+    },
+    {
+     "node": "Developer",
+     "kind": "valore restituito",
+     "what": "content of the file"
+    }
+   ]
+  },
+  {
+   "name": "Console log line",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Developer",
+    "Console",
+    "Pretty printing and inspect",
+    "Logging handler",
+    "Terminal"
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Console",
+     "data": "objects to log",
+     "kind": "chiama",
+     "cite": "rich/console.py:1941",
+     "has": "def log("
+    },
+    {
+     "from": "Console",
+     "to": "Pretty printing and inspect",
+     "data": "local variables of the caller, when log_locals is on",
+     "kind": "chiama",
+     "cite": "rich/console.py:1998",
+     "has": "render_scope(locals_map"
+    },
+    {
+     "from": "Console",
+     "to": "Logging handler",
+     "data": "objects with the time, file and line of the caller",
+     "kind": "chiama",
+     "cite": "rich/console.py:2001",
+     "has": "self._log_render("
+    },
+    {
+     "from": "Logging handler",
+     "to": "Console",
+     "data": "row with time, content and path",
+     "kind": "trasferisce",
+     "cite": "rich/_log_render.py:85",
+     "has": "return output"
+    },
+    {
+     "from": "Console",
+     "to": "Terminal",
+     "data": "ANSI-styled text",
+     "kind": "scrive",
+     "cite": "rich/console.py:2118",
+     "has": "self.file.write(text)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Console",
+     "kind": "comando",
+     "what": "console.log()"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Terminal",
+     "kind": "valore mostrato",
+     "what": "content with the time and the calling line"
+    }
+   ]
+  },
+  {
+   "name": "Paged output",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Developer",
+    "Console",
+    "Renderables",
+    "Terminal"
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Console",
+     "data": "output to page",
+     "kind": "chiama",
+     "cite": "rich/console.py:1107",
+     "has": "def pager("
+    },
+    {
+     "from": "Renderables",
+     "to": "Terminal",
+     "data": "rendered Markdown handed to the system pager",
+     "kind": "trasferisce",
+     "cite": "rich/markdown.py:796",
+     "has": "pydoc.pager("
+    },
+    {
+     "from": "Console",
+     "to": "Renderables",
+     "data": "width and content of the Markdown to page",
+     "kind": "chiama",
+     "cite": "rich/console.py:1313",
+     "has": "renderable.__rich_console__(self, _options)"
+    },
+    {
+     "from": "Console",
+     "to": "Terminal",
+     "data": "collected output, without styles by default, handed to the system pager",
+     "kind": "trasferisce",
+     "cite": "rich/pager.py:21",
+     "has": "pager(content)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Console",
+     "kind": "comando",
+     "what": "with console.pager()"
+    },
+    {
+     "node": "Renderables",
+     "kind": "comando",
+     "what": "python -m rich.markdown --page FILE"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Terminal",
+     "kind": "valore mostrato",
+     "what": "output in the pager of the system"
+    }
+   ]
+  },
+  {
+   "name": "Theme from a configuration file",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Developer",
+    "Console",
+    "Theme files"
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Console",
+     "data": "path of the theme file",
+     "kind": "chiama",
+     "cite": "rich/theme.py:60",
+     "has": "def read("
+    },
+    {
+     "from": "Theme files",
+     "to": "Console",
+     "data": "styles section",
+     "kind": "legge",
+     "cite": "rich/theme.py:73",
+     "has": "open(path, encoding=encoding)"
+    },
+    {
+     "from": "Console",
+     "to": "Console",
+     "data": "style definitions parsed and added to the default styles",
+     "kind": "trasforma",
+     "cite": "rich/theme.py:55",
+     "has": "Style.parse(value)"
+    },
+    {
+     "from": "Console",
+     "to": "Developer",
+     "data": "theme to give to a Console",
+     "kind": "trasferisce",
+     "cite": "rich/theme.py:74",
+     "has": "return cls.from_file("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Console",
+     "kind": "comando",
+     "what": "Theme.read(path)"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Developer",
+     "kind": "valore restituito",
+     "what": "theme with the styles of the file"
+    }
+   ]
+  },
+  {
+   "name": "Full-screen display",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Developer",
+    "Console",
+    "Live display and progress",
+    "Terminal"
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Console",
+     "data": "request for the alternate screen",
+     "kind": "chiama",
+     "cite": "rich/console.py:1257",
+     "has": "def screen("
+    },
+    {
+     "from": "Console",
+     "to": "Live display and progress",
+     "data": "content that fills the screen",
+     "kind": "chiama",
+     "cite": "rich/console.py:405",
+     "has": "Screen(style=style)"
+    },
+    {
+     "from": "Live display and progress",
+     "to": "Console",
+     "data": "alternate screen of a Live display with screen=True",
+     "kind": "chiama",
+     "cite": "rich/live.py:127",
+     "has": "self.console.set_alt_screen(True)"
+    },
+    {
+     "from": "Console",
+     "to": "Terminal",
+     "data": "control code that enters or leaves the alternate screen",
+     "kind": "scrive",
+     "cite": "rich/console.py:1211",
+     "has": "Control.alt_screen(enable)"
+    },
+    {
+     "from": "Console",
+     "to": "Terminal",
+     "data": "ANSI-styled text",
+     "kind": "scrive",
+     "cite": "rich/console.py:2118",
+     "has": "self.file.write(text)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Console",
+     "kind": "comando",
+     "what": "with console.screen()"
+    },
+    {
+     "node": "Live display and progress",
+     "kind": "comando",
+     "what": "Live(..., screen=True)"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Terminal",
+     "kind": "cambio di stato",
+     "what": "alternate screen while the block runs, then the previous content"
+    }
+   ]
+  },
+  {
+   "name": "Captured output",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Developer",
+    "Console"
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Console",
+     "data": "output to capture",
+     "kind": "chiama",
+     "cite": "rich/console.py:1090",
+     "has": "def capture("
+    },
+    {
+     "from": "Console",
+     "to": "Console",
+     "data": "buffered segments rendered to one string",
+     "kind": "trasforma",
+     "cite": "rich/console.py:870",
+     "has": "self._render_buffer(self._buffer)"
+    },
+    {
+     "from": "Console",
+     "to": "Developer",
+     "data": "captured text",
+     "kind": "trasferisce",
+     "cite": "rich/console.py:873",
+     "has": "return render_result"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Console",
+     "kind": "comando",
+     "what": "with console.capture(), then capture.get()"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Developer",
+     "kind": "valore restituito",
+     "what": "the output as a string, with nothing written to the terminal"
+    }
+   ]
+  },
+  {
+   "name": "Broken pipe exit",
+   "area": "funzioni principali",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Console",
+    "Terminal"
+   ],
+   "arrows": [
+    {
+     "from": "Console",
+     "to": "Terminal",
+     "data": "ANSI-styled text",
+     "kind": "scrive",
+     "cite": "rich/console.py:2118",
+     "has": "self.file.write(text)"
+    },
+    {
+     "from": "Terminal",
+     "to": "Console",
+     "data": "broken pipe error of the write",
+     "kind": "attiva",
+     "cite": "rich/console.py:2050",
+     "has": "except BrokenPipeError"
+    },
+    {
+     "from": "Console",
+     "to": "Console",
+     "data": "console made quiet and standard output sent to the null device",
+     "kind": "trasforma",
+     "cite": "rich/console.py:2035",
+     "has": "os.dup2("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Terminal",
+     "kind": "evento del sistema operativo",
+     "what": "the program that reads the piped output closes the pipe"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Console",
+     "kind": "cambio di stato",
+     "what": "output stopped and the program ended with exit status 1"
+    }
+   ]
+  },
+  {
+   "name": "Live display in a notebook",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Developer",
+    "Live display and progress",
+    "Jupyter notebook",
+    "Console",
+    "Jupyter integration"
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Live display and progress",
+     "data": "live content or tasks to track inside a notebook",
+     "kind": "chiama",
+     "cite": "rich/live.py:111",
+     "has": "def start("
+    },
+    {
+     "from": "Live display and progress",
+     "to": "Jupyter notebook",
+     "data": "output widget of the live display",
+     "kind": "trasferisce",
+     "cite": "rich/live.py:264",
+     "has": "display(self.ipy_widget)"
+    },
+    {
+     "from": "Live display and progress",
+     "to": "Console",
+     "data": "current content, on each refresh",
+     "kind": "chiama",
+     "cite": "rich/live.py:268",
+     "has": "self.console.print(self._live_render.renderable)"
+    },
+    {
+     "from": "Console",
+     "to": "Jupyter integration",
+     "data": "buffered segments",
+     "kind": "chiama",
+     "cite": "rich/console.py:2065",
+     "has": "display(self._buffer"
+    },
+    {
+     "from": "Jupyter integration",
+     "to": "Jupyter notebook",
+     "data": "HTML and text bundle inside the widget",
+     "kind": "trasferisce",
+     "cite": "rich/jupyter.py:91",
+     "has": "ipython_display("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Live display and progress",
+     "kind": "comando",
+     "what": "track(), Progress or Live in a Jupyter kernel"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Jupyter notebook",
+     "kind": "valore mostrato",
+     "what": "content redrawn in the widget of the cell"
+    },
+    {
+     "node": "Developer",
+     "kind": "valore mostrato",
+     "what": "warning to install ipywidgets when it is missing"
+    }
+   ]
+  },
+  {
+   "name": "Renderable as a notebook cell value",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Jupyter notebook",
+    "Jupyter integration",
+    "Console"
+   ],
+   "arrows": [
+    {
+     "from": "Jupyter notebook",
+     "to": "Jupyter integration",
+     "data": "value of the cell, a Rich renderable",
+     "kind": "chiama",
+     "cite": "rich/jupyter.py:41",
+     "has": "def _repr_mimebundle_("
+    },
+    {
+     "from": "Jupyter integration",
+     "to": "Console",
+     "data": "renderable and console options",
+     "kind": "chiama",
+     "cite": "rich/jupyter.py:48",
+     "has": "console.render(self, console.options)"
+    },
+    {
+     "from": "Jupyter integration",
+     "to": "Jupyter notebook",
+     "data": "HTML and plain text of the renderable",
+     "kind": "trasferisce",
+     "cite": "rich/jupyter.py:56",
+     "has": "return data"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Jupyter notebook",
+     "kind": "comando",
+     "what": "a renderable as the last expression of a cell"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Jupyter notebook",
+     "kind": "valore mostrato",
+     "what": "the renderable as HTML in the cell"
+    }
+   ]
+  },
+  {
+   "name": "IPython extension load",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Jupyter notebook",
+    "Pretty printing and inspect",
+    "Tracebacks"
+   ],
+   "arrows": [
+    {
+     "from": "Jupyter notebook",
+     "to": "Pretty printing and inspect",
+     "data": "running IPython shell",
+     "kind": "chiama",
+     "cite": "rich/_extension.py:4",
+     "has": "def load_ipython_extension("
+    },
+    {
+     "from": "Pretty printing and inspect",
+     "to": "Jupyter notebook",
+     "data": "plain text formatter that pretty prints values",
+     "kind": "scrive",
+     "cite": "rich/pretty.py:234",
+     "has": "formatters[\"text/plain\"] = rich_formatter"
+    },
+    {
+     "from": "Pretty printing and inspect",
+     "to": "Tracebacks",
+     "data": "installation of the traceback display",
+     "kind": "chiama",
+     "cite": "rich/_extension.py:10",
+     "has": "tr_install()"
+    },
+    {
+     "from": "Tracebacks",
+     "to": "Jupyter notebook",
+     "data": "traceback display of the shell",
+     "kind": "scrive",
+     "cite": "rich/traceback.py:190",
+     "has": "ip._showtraceback = ipy_display_traceback"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Jupyter notebook",
+     "kind": "comando",
+     "what": "%load_ext rich"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Jupyter notebook",
+     "kind": "cambio di stato",
+     "what": "values and exceptions of the session shown by Rich"
     }
    ]
   },
@@ -1746,6 +3048,348 @@
    ]
   },
   {
+   "name": "File downloads with progress bars",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Developer",
+    "Examples",
+    "User-supplied download URL",
+    "Example output files",
+    "Live display and progress",
+    "Console",
+    "Terminal"
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Examples",
+     "data": "addresses to download, up to four at a time",
+     "kind": "attiva",
+     "cite": "examples/downloader.py:78",
+     "has": "if sys.argv[1:]"
+    },
+    {
+     "from": "Examples",
+     "to": "User-supplied download URL",
+     "data": "request for the file",
+     "kind": "chiama",
+     "cite": "examples/downloader.py:50",
+     "has": "urlopen(url)"
+    },
+    {
+     "from": "User-supplied download URL",
+     "to": "Examples",
+     "data": "content of the file in blocks",
+     "kind": "legge",
+     "cite": "examples/downloader.py:55",
+     "has": "response.read"
+    },
+    {
+     "from": "Examples",
+     "to": "Example output files",
+     "data": "blocks of the file",
+     "kind": "scrive",
+     "cite": "examples/downloader.py:56",
+     "has": "dest_file.write(data)"
+    },
+    {
+     "from": "Examples",
+     "to": "Live display and progress",
+     "data": "bytes received",
+     "kind": "chiama",
+     "cite": "examples/downloader.py:57",
+     "has": "progress.update(task_id, advance=len(data))"
+    },
+    {
+     "from": "Terminal",
+     "to": "Examples",
+     "data": "interrupt from the keyboard, which stops the downloads",
+     "kind": "attiva",
+     "cite": "examples/downloader.py:44",
+     "has": "signal.signal(signal.SIGINT, handle_sigint)"
+    },
+    {
+     "from": "Live display and progress",
+     "to": "Console",
+     "data": "redrawn progress bar",
+     "kind": "chiama",
+     "cite": "rich/live.py:271",
+     "has": "self.console.print(Control())"
+    },
+    {
+     "from": "Console",
+     "to": "Terminal",
+     "data": "ANSI-styled text",
+     "kind": "scrive",
+     "cite": "rich/console.py:2118",
+     "has": "self.file.write(text)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Examples",
+     "kind": "comando",
+     "what": "python downloader.py URL1 URL2 URL3"
+    },
+    {
+     "node": "Terminal",
+     "kind": "evento del sistema operativo",
+     "what": "interrupt signal (Ctrl+C) while the files download"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Example output files",
+     "kind": "cambio di stato",
+     "what": "one file for each address, in the current folder"
+    },
+    {
+     "node": "Terminal",
+     "kind": "valore mostrato",
+     "what": "one progress bar for each download"
+    }
+   ]
+  },
+  {
+   "name": "People cards from a web API",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Developer",
+    "Examples",
+    "randomuser.me",
+    "Renderables",
+    "Console",
+    "Terminal"
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Examples",
+     "data": "python columns.py",
+     "kind": "attiva",
+     "cite": "examples/README.md:3",
+     "has": "python example.py"
+    },
+    {
+     "from": "Examples",
+     "to": "randomuser.me",
+     "data": "request for thirty random people",
+     "kind": "chiama",
+     "cite": "examples/columns.py:25",
+     "has": "urlopen("
+    },
+    {
+     "from": "randomuser.me",
+     "to": "Examples",
+     "data": "people as JSON",
+     "kind": "legge",
+     "cite": "examples/columns.py:25",
+     "has": ".read())[\"results\"]"
+    },
+    {
+     "from": "Examples",
+     "to": "Renderables",
+     "data": "one panel for each person, laid out in columns",
+     "kind": "chiama",
+     "cite": "examples/columns.py:27",
+     "has": "Panel(get_content(user), expand=True)"
+    },
+    {
+     "from": "Examples",
+     "to": "Console",
+     "data": "columns to print",
+     "kind": "chiama",
+     "cite": "examples/columns.py:28",
+     "has": "console.print(Columns(user_renderables))"
+    },
+    {
+     "from": "Console",
+     "to": "Terminal",
+     "data": "ANSI-styled text",
+     "kind": "scrive",
+     "cite": "rich/console.py:2118",
+     "has": "self.file.write(text)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Examples",
+     "kind": "comando",
+     "what": "python columns.py"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Terminal",
+     "kind": "valore mostrato",
+     "what": "names and countries of thirty people in columns"
+    }
+   ]
+  },
+  {
+   "name": "Web page read with a progress bar",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Developer",
+    "Examples",
+    "www.textualize.io",
+    "Live display and progress",
+    "Console",
+    "Terminal"
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Examples",
+     "data": "python file_progress.py",
+     "kind": "attiva",
+     "cite": "examples/README.md:3",
+     "has": "python example.py"
+    },
+    {
+     "from": "Examples",
+     "to": "www.textualize.io",
+     "data": "request for the home page",
+     "kind": "chiama",
+     "cite": "examples/file_progress.py:7",
+     "has": "urlopen(\"https://www.textualize.io\")"
+    },
+    {
+     "from": "www.textualize.io",
+     "to": "Examples",
+     "data": "size of the page from its headers",
+     "kind": "legge",
+     "cite": "examples/file_progress.py:9",
+     "has": "response.headers[\"Content-Length\"]"
+    },
+    {
+     "from": "Examples",
+     "to": "Live display and progress",
+     "data": "response to read and its size",
+     "kind": "chiama",
+     "cite": "examples/file_progress.py:13",
+     "has": "wrap_file(response, size)"
+    },
+    {
+     "from": "Live display and progress",
+     "to": "Console",
+     "data": "redrawn progress bar",
+     "kind": "chiama",
+     "cite": "rich/live.py:271",
+     "has": "self.console.print(Control())"
+    },
+    {
+     "from": "Console",
+     "to": "Terminal",
+     "data": "ANSI-styled text",
+     "kind": "scrive",
+     "cite": "rich/console.py:2118",
+     "has": "self.file.write(text)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Examples",
+     "kind": "comando",
+     "what": "python file_progress.py"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Terminal",
+     "kind": "valore mostrato",
+     "what": "text of the page under a progress bar"
+    }
+   ]
+  },
+  {
+   "name": "Local contribution checks",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Maintainer",
+    "Packaging",
+    "PyPI",
+    "Test suite",
+    "Rich library"
+   ],
+   "arrows": [
+    {
+     "from": "Maintainer",
+     "to": "Packaging",
+     "data": "environment, test, type and format commands",
+     "kind": "chiama",
+     "cite": "CONTRIBUTING.md:58",
+     "has": "make test"
+    },
+    {
+     "from": "Packaging",
+     "to": "PyPI",
+     "data": "download of the locked packages",
+     "kind": "usa",
+     "cite": "CONTRIBUTING.md:26",
+     "has": "uv sync"
+    },
+    {
+     "from": "Packaging",
+     "to": "Test suite",
+     "data": "pytest run with coverage",
+     "kind": "attiva",
+     "cite": "Makefile:2",
+     "has": "uv run pytest"
+    },
+    {
+     "from": "Test suite",
+     "to": "Rich library",
+     "data": "calls under test",
+     "kind": "chiama",
+     "cite": "tests/test_console.py:49",
+     "has": "console.print(\"foo \" * 10)"
+    },
+    {
+     "from": "Rich library",
+     "to": "Packaging",
+     "data": "package sources checked by mypy",
+     "kind": "legge",
+     "cite": "Makefile:10",
+     "has": "uv run mypy -p rich"
+    },
+    {
+     "from": "Packaging",
+     "to": "Maintainer",
+     "data": "missing lines of the coverage report",
+     "kind": "trasferisce",
+     "cite": "Makefile:2",
+     "has": "--cov-report term-missing"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Packaging",
+     "kind": "comando",
+     "what": "make test, make typecheck or make format-check"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Maintainer",
+     "kind": "valore mostrato",
+     "what": "result of the tests and checks, with the coverage"
+    }
+   ]
+  },
+  {
    "name": "Pull request checks",
    "area": "esercizio",
    "types": [
@@ -1814,8 +3458,8 @@
      "to": "Rich library",
      "data": "calls under test",
      "kind": "chiama",
-     "cite": "tests/test_console.py:11",
-     "has": "from rich import errors"
+     "cite": "tests/test_console.py:49",
+     "has": "console.print(\"foo \" * 10)"
     },
     {
      "from": "Test workflow",
@@ -2092,7 +3736,7 @@
     {
      "node": "GitHub",
      "kind": "cambio di stato",
-     "what": "comment added to the translators' discussion"
+     "what": "comment added to the README authors' discussion"
     }
    ]
   },
@@ -2106,7 +3750,8 @@
    "nodes": [
     "Dependency update settings",
     "Dependabot",
-    "Packaging"
+    "Packaging",
+    "Repository automation"
    ],
    "arrows": [
     {
@@ -2120,10 +3765,18 @@
     {
      "from": "Packaging",
      "to": "Dependabot",
-     "data": "pip manifest and lockfile at the root",
+     "data": "Python package manifest at the root",
      "kind": "legge",
      "cite": ".github/dependabot.yml:9",
      "has": "directory: \"/\""
+    },
+    {
+     "from": "Repository automation",
+     "to": "Dependabot",
+     "data": "versions of the actions used by the workflows",
+     "kind": "legge",
+     "cite": ".github/dependabot.yml:12",
+     "has": "package-ecosystem: \"github-actions\""
     }
    ],
    "entries": [
@@ -2152,7 +3805,10 @@
     "Documentation",
     "PyPI",
     "Packaging",
-    "Rich library"
+    "Rich library",
+    "Python documentation",
+    "cdnjs",
+    "Maintainer"
    ],
    "arrows": [
     {
@@ -2194,6 +3850,38 @@
      "kind": "trasferisce",
      "cite": ".readthedocs.yml:12",
      "has": "formats: all"
+    },
+    {
+     "from": "Python documentation",
+     "to": "Documentation",
+     "data": "object inventory of the standard library",
+     "kind": "legge",
+     "cite": "docs/source/conf.py:71",
+     "has": "intersphinx_mapping"
+    },
+    {
+     "from": "cdnjs",
+     "to": "Documentation",
+     "data": "Fira Code style sheet linked by every page",
+     "kind": "legge",
+     "cite": "docs/source/conf.py:76",
+     "has": "cdnjs.cloudflare.com"
+    },
+    {
+     "from": "Maintainer",
+     "to": "Packaging",
+     "data": "local documentation build",
+     "kind": "chiama",
+     "cite": "CONTRIBUTING.md:112",
+     "has": "make docs"
+    },
+    {
+     "from": "Packaging",
+     "to": "Documentation",
+     "data": "html target of the Sphinx Makefile",
+     "kind": "attiva",
+     "cite": "Makefile:15",
+     "has": "cd docs; make html"
     }
    ],
    "entries": [
@@ -2201,6 +3889,11 @@
      "node": "Read The Docs",
      "kind": "evento del repository",
      "what": "change of the repository"
+    },
+    {
+     "node": "Packaging",
+     "kind": "comando",
+     "what": "make docs"
     }
    ],
    "effects": [
@@ -2208,6 +3901,11 @@
      "node": "Read The Docs",
      "kind": "valore mostrato",
      "what": "published documentation site"
+    },
+    {
+     "node": "Documentation",
+     "kind": "cambio di stato",
+     "what": "HTML pages written to docs/build by a local build"
     }
    ]
   },
@@ -2237,8 +3935,8 @@
      "to": "Rich library",
      "data": "timed rendering calls",
      "kind": "chiama",
-     "cite": "benchmarks/benchmarks.py:5",
-     "has": "from rich.console import Console"
+     "cite": "benchmarks/benchmarks.py:41",
+     "has": "self.text.render(self.console)"
     },
     {
      "from": "Benchmarks",
@@ -2261,6 +3959,72 @@
      "node": "Benchmark results",
      "kind": "cambio di stato",
      "what": "new result files"
+    }
+   ]
+  },
+  {
+   "name": "Benchmark website preview",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Maintainer",
+    "Benchmarks",
+    "Benchmark results",
+    "Benchmark website"
+   ],
+   "arrows": [
+    {
+     "from": "Maintainer",
+     "to": "Benchmarks",
+     "data": "request to generate the website",
+     "kind": "attiva",
+     "cite": "benchmarks/README.md:25",
+     "has": "asv publish"
+    },
+    {
+     "from": "Benchmark results",
+     "to": "Benchmarks",
+     "data": "timings of past runs",
+     "kind": "legge",
+     "cite": "benchmarks/README.md:17",
+     "has": "browsing the results"
+    },
+    {
+     "from": "Benchmarks",
+     "to": "Benchmark website",
+     "data": "static HTML pages",
+     "kind": "scrive",
+     "cite": "asv.conf.json:21",
+     "has": "\"html_dir\": \"./benchmarks/html\""
+    },
+    {
+     "from": "Benchmark website",
+     "to": "Maintainer",
+     "data": "pages served locally for a check before the copy",
+     "kind": "legge",
+     "cite": "benchmarks/README.md:26",
+     "has": "asv preview"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Benchmarks",
+     "kind": "comando",
+     "what": "asv publish, then asv preview"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Benchmark website",
+     "kind": "cambio di stato",
+     "what": "HTML pages written to benchmarks/html"
+    },
+    {
+     "node": "Maintainer",
+     "kind": "valore mostrato",
+     "what": "dashboard served by a local web server"
     }
    ]
   },
@@ -2348,6 +4112,11 @@
    "path": ".",
    "manifest": "pyproject.toml",
    "kind": "python-package"
+  },
+  {
+   "path": "docs",
+   "manifest": "docs/requirements.txt",
+   "kind": "python-project"
   }
  ],
  "gaps": [
@@ -2356,20 +4125,12 @@
    "why": "tools/make_emoji.py:11 writes _emoji_codes.py in the current working directory, not into rich/; how the file reaches rich/_emoji_codes.py and was reformatted is not written in the repository."
   },
   {
-   "what": "The network calls of three examples are not nodes: examples/columns.py:25 (randomuser.me), examples/file_progress.py:7 (textualize.io) and examples/downloader.py:50 (any URL given on the command line).",
-   "why": "Demonstration scripts only; the library itself makes no network call."
+   "what": "The other module demos (if __name__ == \"__main__\" blocks in rich/*.py, such as python -m rich.spinner and python -m rich.tree, README.md:306 and README.md:323) are not nodes of their own; only the file viewers rich.json, rich.markdown and rich.syntax are entries of flows.",
+   "why": "Each prints a fixed sample of the module that holds it, which the flow of that module already describes."
   },
   {
-   "what": "Paged output (Console.pager, rich/pager.py) is not a flow.",
-   "why": "rich/pager.py:21 hands the text to pydoc.pager, which chooses an external pager program outside the repository."
-  },
-  {
-   "what": "The 44 other module demos (if __name__ == \"__main__\" blocks in rich/*.py, such as python -m rich.spinner and python -m rich.tree, README.md:306 and README.md:323) are not nodes of their own.",
-   "why": "Each is a short manual demonstration inside a library module; they are part of the modules that hold them."
-  },
-  {
-   "what": "Publishing of the benchmark dashboard (asv publish, then copy to the rich-benchmarks repository) and of releases to PyPI.",
-   "why": "benchmarks/README.md:25-29 describes a manual copy to another repository, and no workflow or script of this repository uploads the package; both happen outside the checkout."
+   "what": "Publishing of the benchmark dashboard (copy of benchmarks/html to the rich-benchmarks repository) and of releases to PyPI.",
+   "why": "benchmarks/README.md:27-29 describes a manual copy to another repository, and no workflow or script of this repository uploads the package; both happen outside the checkout."
   },
   {
    "what": "The asv build command (asv.conf.json:14-15) cannot work at this commit.",
@@ -2380,8 +4141,8 @@
    "why": "It is a Sphinx batch file with SOURCEDIR=source (make.bat:10), and there is no source/ folder at the root; docs/make.bat is the working one."
   },
   {
-   "what": "The IPython extension (%load_ext rich, rich/_extension.py:4) and the IPython traceback path (rich/traceback.py:199) are not separate flows.",
-   "why": "They install the same display and exception hooks as the Pretty REPL output and Exception traceback flows, inside an IPython kernel."
+   "what": "The command that builds FAQ.md with FAQtory is not a flow.",
+   "why": "FAQ.md:113 says the file is generated by FAQtory and faq.yml configures it, but no file of the repository declares the build command or who runs it; the workflow only uses faqtory suggest (.github/workflows/newissue.yml:19)."
   }
  ]
 }

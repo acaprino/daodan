@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "voting-app",
   "commit": "63e9150ca17af4ed05880d4245e486481f73fcb4",
-  "made": "2026-11-29",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "starts",
@@ -86,7 +86,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "starts",
+      "kind": "deploys",
       "unit": null,
       "whole_system": true,
       "root": ".",
@@ -132,7 +132,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "starts",
+      "kind": "deploys",
       "unit": null,
       "whole_system": true,
       "root": ".",
@@ -1026,6 +1026,125 @@
       "what": "Writes the files posta and postb, the request bodies that ab sends.",
       "note": "A RUN step of the Dockerfile: the two files are made while the image is built.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "vote",
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/call-docker-build-vote.yaml:26",
+      "has": "dockersamples/.github/.github/workflows/reusable-docker-build.yaml@main",
+      "what": "Delegate the vote image build to the reusable Docker workflow. Publication is conditional on the event. Pull requests are for builds only.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "dockersamples/.github/.github/workflows/reusable-docker-build.yaml@main",
+        "job": "call-docker-build",
+        "conditional": true
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": "result",
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/call-docker-build-result.yaml:26",
+      "has": "dockersamples/.github/.github/workflows/reusable-docker-build.yaml@main",
+      "what": "Delegate the result image build to the reusable Docker workflow. Publication is conditional on the event. Pull requests are for builds only.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "dockersamples/.github/.github/workflows/reusable-docker-build.yaml@main",
+        "job": "call-docker-build",
+        "conditional": true
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": "Worker",
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/call-docker-build-worker.yaml:26",
+      "has": "dockersamples/.github/.github/workflows/reusable-docker-build.yaml@main",
+      "what": "Delegate the worker image build to the reusable Docker workflow. Publication is conditional on the event. Pull requests are for builds only.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "dockersamples/.github/.github/workflows/reusable-docker-build.yaml@main",
+        "job": "call-docker-build",
+        "conditional": true
+      }
+    },
+    {
+      "kind": "maintains",
+      "unit": "vote",
+      "root": "vote",
+      "argv": [
+        "curl",
+        "-f",
+        "http://localhost"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker-compose.yml:14",
+      "has": "\"curl\", \"-f\", \"http://localhost\"",
+      "what": "Tells Docker whether the vote app answers.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "/healthchecks/redis.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker-compose.yml:59",
+      "has": "/healthchecks/redis.sh",
+      "what": "Tells Docker whether Redis answers.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "/healthchecks/postgres.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker-compose.yml:73",
+      "has": "/healthchecks/postgres.sh",
+      "what": "Tells Docker whether PostgreSQL answers a query.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "kubectl",
+        "delete",
+        "-f",
+        "k8s-specifications/"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:46",
+      "has": "kubectl delete -f k8s-specifications/",
+      "from_docs": true,
+      "what": "Removes the whole system from the Kubernetes cluster.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -1295,6 +1414,27 @@
         }
       ],
       "what": "The Docker Hub token for the publication of the images: a secret of the repository, passed by the three workflows."
+    },
+    {
+      "name": "FLASK_ENV",
+      "secret": false,
+      "required": false,
+      "read_in": null,
+      "default_in": null,
+      "what": "Development mode of Flask, set by the image. No line of the project reads it: Flask does, and whether it has an effect depends on Flask's version.",
+      "used_for": [
+        "starts"
+      ],
+      "units": [
+        "vote"
+      ],
+      "set_in": [
+        {
+          "at": "vote/Dockerfile:19",
+          "where": "dockerfile",
+          "how": "literal"
+        }
+      ]
     }
   ],
   "logins": [],
@@ -1338,14 +1478,8 @@
     {
       "class": "outside_repository",
       "unit": null,
-      "what": "no CI command: the three workflows have no run steps",
-      "why": "they call the reusable workflow dockersamples/.github/.github/workflows/reusable-docker-build.yaml@main with the context, the image names, the tags and the platforms: the build and push commands are outside the repository"
-    },
-    {
-      "class": "other_kind",
-      "unit": null,
-      "what": "the health checks /healthchecks/redis.sh, /healthchecks/postgres.sh and curl -f http://localhost (docker-compose.yml:59, 73, 14), and kubectl delete -f k8s-specifications/ (README.md:46)",
-      "why": "they are commands declared for the whole system, of no module, that do not test, start, build, prepare or debug: Docker runs the first ones inside the containers, the last one removes the deployment from Kubernetes"
+      "what": "Implementation of the reusable Docker build and push job",
+      "why": "The three workflow calls specify contexts, images and tag rules, but the job body and exact publication conditions reside in another repository at a mutable ref."
     },
     {
       "class": "no_start_outside_containers",
@@ -1362,8 +1496,8 @@
     {
       "class": "not_established",
       "unit": "vote",
-      "what": "FLASK_ENV=development, set by the stage dev (vote/Dockerfile:19), is not among the variables",
-      "why": "no line of the project reads it: Flask would, and its version is not pinned; app.run has debug=True anyway"
+      "what": "whether FLASK_ENV=development, set by the stage dev (vote/Dockerfile:19), changes anything",
+      "why": "no line of the project reads it: Flask would, and vote/requirements.txt does not pin its version; app.run has debug=True anyway"
     },
     {
       "class": "secret_in_source",

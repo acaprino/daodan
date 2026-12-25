@@ -398,3 +398,54 @@ def test_every_file_linguist_calls_a_dockerfile_is_recorded_by_the_snapshot():
     for name in ("Dockerfile", "Containerfile", "api/web.Dockerfile", "x.containerfile"):
         assert linguist_name(Path(name)) == ["Dockerfile"] and is_inventory_path(Path(name)), name
     assert not is_inventory_path(Path("Dockerfile.dev"))  # Linguist gives it no name: Compose may still name it
+
+
+def test_sql_oracle_words_require_identifier_boundaries():
+    assert detection.detect(Path("a.sql"), "SELECT nextprocess, textprocessor, subfilename FROM jobs;\n") == (
+        detection.Detection("sql", "extension")
+    )
+    assert detection.detect(Path("a.sql"), "SELECT extproc_id, bfilename_col FROM jobs;\n") == (
+        detection.Detection("sql", "extension")
+    )
+    assert detection.detect(Path("a.sql"), "SELECT bfilename('DIR', 'a.png') FROM dual;\n") == (
+        detection.Detection("plsql", "sql.oracle-words")
+    )
+    assert detection.detect(Path("a.sql"), "CREATE LIBRARY lib AS 'x' AGENT extproc;\n") == (
+        detection.Detection("plsql", "sql.oracle-words")
+    )
+    assert detection.detect(Path("a.sql"), "PRAGMA AUTONOMOUS_TRANSACTION;\n") == (
+        detection.Detection("plsql", "sql.oracle-words")
+    )
+
+
+def test_header_raw_string_literals_and_objc_ifdef_guards():
+    raw_cpp = (
+        'const char *doc = R"delim(\n'
+        '@interface NotObjectiveC\n'
+        '/* not an unclosed comment\n'
+        ')delim";\n'
+        'namespace demo { int value = 1; }\n'
+    )
+    assert detection.detect_language(Path("raw.h"), raw_cpp) == "cpp"
+
+    c_with_objc_guard = (
+        "#ifdef __OBJC__\n"
+        "@class NSWindow;\n"
+        "@protocol MTLDevice;\n"
+        "#endif\n"
+        "typedef struct Window Window;\n"
+        "int open_window(Window *w);\n"
+    )
+    assert detection.detect_language(Path("window.h"), c_with_objc_guard) == "c"
+
+    cpp_with_objc_guard = (
+        "#if defined(__OBJC__)\n"
+        "@class NSView;\n"
+        "#else\n"
+        "class NSView;\n"
+        "#endif\n"
+        "namespace ui { class Panel { int id; }; }\n"
+    )
+    assert detection.detect_language(Path("panel.h"), cpp_with_objc_guard) == "cpp"
+
+    assert detection.detect_language(Path("real.h"), "#ifdef __OBJC__\n#endif\n@interface Real : NSObject\n@end\n") is None

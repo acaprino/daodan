@@ -16,18 +16,17 @@ Neither creates virtual environments, installs packages, or runs project code.
 from __future__ import annotations
 
 import configparser
-import string
 import tomllib
 from pathlib import PurePosixPath
 
 from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand, quoted
 
-from daodan.core import build_units, preparation
+from daodan.core import build_units, preparation, versions
 from daodan.core.premap import command_nodes, python_tests
 
 NAME, VERSION, RANK = "tox", preparation.tox.VERSION, "model"
 # the second: a parse error said by its line, never its text (`build_units.parse_error`)
-CACHE_KEYS = ("locked-uv-and-tox-models-v6", "tox-parse-errors-by-line-v1")
+CACHE_KEYS = ("locked-uv-and-tox-models-v6", "tox-parse-errors-by-line-v1", "tox-django-runner-v1")
 COMMAND_NODES = True
 COMMAND_MANIFESTS = ("tox.ini", "tox.toml")
 # tox 4 precedence order inside a folder (tox.wiki/en/latest/config.html)
@@ -101,28 +100,11 @@ def _env_lines(rel: str, text: str) -> dict[str, dict]:
     return {node["name"]: node for node in nodes}
 
 
-def _python(base_python: str) -> tuple[int, int] | None:
-    """`(major, minor)` of the `base_python` tox resolved, which it takes from the environment name's factor (`py313`,
-    `3.11`, `cpython-3.11`, `pypy-3.10`) or as set. The spec is read in the form virtualenv's
-    `PythonSpec.from_string_spec` reads it, letters then the version, dotted or not (`python3.11`, `pypy3.10`, `3.11`,
-    `cpython3.12-64`): that parser is in tox's environment in the container, not on the host. A spec without a minor
-    (`py3`) gives None.
-    shortcut: a path (`/usr/bin/python3.11`) gives None, its version known only once tox finds the interpreter; ask tox
-    for it when a project names its Python by a path."""
-    spec = next(iter(base_python.split()), "").lower().lstrip(string.ascii_lowercase)
-    parts = spec[:len(spec) - len(spec.lstrip(string.digits + "."))].split(".")
-    if 2 <= len(parts) <= 3 and all(p.isascii() and p.isdigit() for p in parts[:2]):
-        return int(parts[0]), int(parts[1])
-    if len(parts) == 1 and parts[0].isdigit() and int(parts[0]) > 9:
-        return int(parts[0][0]), int(parts[0][1:])
-    return None
-
-
 def _env_rank(name: str, base_python: str) -> tuple[int, int, str] | None:
     """Preference tuple for picking a recorder-compatible (`>= 3.12`) test environment; None if explicitly `< 3.12`."""
-    found = _python(base_python)
+    found = versions.python_minor(base_python)
     if found is not None:
-        if found < (3, 12):
+        if not versions.admits("python", ">=3.12", f"{found[0]}.{found[1]}"):
             return None
         if found == (3, 13):
             return (0, 0, name)

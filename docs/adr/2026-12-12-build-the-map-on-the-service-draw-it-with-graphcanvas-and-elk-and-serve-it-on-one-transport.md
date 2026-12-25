@@ -20,8 +20,8 @@
 - Opening, closing or filtering must update the drawing that is there, moving the nodes that stay no more than needed
   (Dogrusoz et al., 2018). A layout from scratch at every change made them jump.
 - On 2026-11-23 the owner ruled that every app of the suite has one look: only the components of Sigrid, the suite's
-  design system, inside the Imago shell, with no component, class or stylesheet of the app's own; what is missing is
-  added to Sigrid or Imago (`AGENTS.md`, «Un solo aspetto per tutta la suite»). Sigrid offers `GraphCanvas`
+  design system, inside its desktop shell, with no component, class or stylesheet of the app's own; what is missing is
+  added to Sigrid (`AGENTS.md`, «Un solo aspetto per tutta la suite»). Sigrid offers `GraphCanvas`
   (`@acaprino/sigrid/graph`), built on React Flow.
 - The owner's choice of 12 December 2026: the map is not served read-only. The MCP server is how a harness works with
   Daodan, and the App is the full server for everything else.
@@ -70,16 +70,21 @@
   orchestrator.
 - The explorer (`viewer/src`) and the App (`viewer/app`) draw and navigate graphs with `GraphCanvas` of
   `@acaprino/sigrid/graph` (`viewer/src/explorer.tsx`, `viewer/app/graph-screen.tsx`) and Sigrid's other components,
-  inside Imago's shell (`defineApp` in `viewer/src/page.ts`, `startApp` in each page's `main.tsx`). React Flow
-  reaches the viewer only through Sigrid: `viewer/package.json` does not depend on it. The canvas creates and deletes
-  no edge (no `editable`). The pages take their styles from Sigrid alone: `systemStyles` in `viewer/vite.config.ts`
-  stops the build on any other stylesheet. What `GraphCanvas` lacks for a function is requested from Sigrid, generic
-  for every app; Daodan does not draw it.
+  inside Sigrid's desktop shell (`@acaprino/sigrid/shell`: `defineApp` in `viewer/src/page.ts`, `startApp` in each
+  page's `main.tsx`). React Flow reaches the viewer only through Sigrid: `viewer/package.json` does not depend on it.
+  The canvas creates and deletes no edge (no `editable`). The pages take their styles from Sigrid alone: `systemStyles`
+  in `viewer/vite.config.ts` stops the build on any other stylesheet. What `GraphCanvas` lacks for a function is
+  requested from Sigrid, generic for every app; Daodan does not draw it.
 - The map's graph, in the explorer and in the App's graph screen, is laid out by ELK (`elkjs`), node positions and
   edge routes, in a Web Worker (`viewer/src/layout.worker.ts`, through `viewer/src/useLayout.ts`). A layout that takes
   more than 5,000 ms ends its worker, and the page offers a recoverable state (`createLayoutClient` in
-  `viewer/src/layoutClient.ts`). The App's preview of the graph while it takes shape (`viewer/app/preview.tsx`),
+  `viewer/src/layoutClient.ts`). A layout asked while another runs ends that worker too. The App's preview of the graph while it takes shape (`viewer/app/preview.tsx`),
   which opens no group, lets `GraphCanvas` lay it out.
+- From that state the person goes on without reloading: «Mostra una parte del grafo» («Show a part of the graph») draws
+  what is nearest to the thing they look at (`partAround` in `viewer/src/part.ts`), at most 150 nodes and open groups
+  and 350 arrows. The part follows what they choose, open or close, says how many nodes it leaves out and ends with
+  «Azzera filtri» («Clear filters»). With a direction chosen in the App it follows the arrows that way alone. It takes nodes and arrows out of the view and computes none: an arrow keeps its
+  id, grade and evidence, and one that would pass through a node left out is not drawn. The 5,000 ms stay.
 - The layout is incremental with ELK's own options: `elkGraphOf` (`viewer/src/elkGraph.ts`) gives the nodes that stay
   their previous `elk.position`, turns on the `INTERACTIVE` cycle breaking and layering of `layered` and its
   semi-interactive crossing minimisation, and turns component repacking off during an update; nested groups are laid
@@ -136,6 +141,9 @@
   met the criterion.
 - Computing the projection in the page: rejected; it is a second computation of the view and needs the whole graph in
   the page.
+- For a view past the layout limit: a longer limit, or a second layout engine. Rejected; the densest view needs about a
+  minute, and two engines would place the same graph in two ways.
+- Drawing the part by itself when a layout runs out of time: rejected; the person would read a part as the whole.
 - Applying open, close and filter in separate places: rejected; the order of commands would change the result.
 - One read-only server, with every action in a command line: rejected. The App is one window, and the person acts from
   its page.
@@ -158,9 +166,11 @@
   is stopped and the page shows the recoverable state. Where ELK ends within the budget (33 nodes), the first usable
   drawing takes 1.25-1.30 s and selection p95 is 48-50 ms. The bottleneck is ELK on dense graphs, not the service.
   The canvas draws only the nodes in sight.
+- On five views past the limit (300-600 nodes, 851-3,997 edges) ELK places each of 40 parts in at most 0.9 s. The parts
+  are measured without the page.
 - A file that several modules hold is not drawn once per module: the view puts it under one, and the envelope keeps
   every membership and the `shared_member` gap.
-- Verify runs `sigrid-check` (rule `own-class`) and `imago-check` on the viewer. The React Flow version follows
+- Verify runs `sigrid-check` (rule `own-class`) on the viewer. The React Flow version follows
   Sigrid's pin.
 - The whole envelope stays at `/data/visual.json`, behind the token where there is one; the pages do not ask for it.
 - An action is reviewed by where it reaches: the snapshot, a `.daodan` file, the container or the engine. An action
@@ -178,7 +188,7 @@
 - `tests/test_codebase_map_visual_server.py`: listings, traversals, links and other hosts refused; a token guards
   routes and actions; refused posts change nothing; an image takes the token in the query; the serve command answers
   without a token; the shipped viewer loads nothing remote; the view and flow routes match `app_view`.
-- `viewer/test/elkGraph.test.ts`, `viewer/test/layoutClient.test.ts`.
+- `viewer/test/elkGraph.test.ts`, `viewer/test/layoutClient.test.ts`, `viewer/test/part.test.ts`.
 - Renderer probe of 2026-11-12 on one hand-written `daodan/visual@1` fixture (no results file is kept): LikeC4 Model
   Builder lost 2 of 2 multiple memberships; ELK laid out expandable compound groups (`INCLUDE_CHILDREN`), the first
   layout in 227 ms.
@@ -189,6 +199,6 @@
 - [Carry flows as references to map entities, one per entry point, and leave grouping by outcome to a model](2026-12-12-carry-flows-as-references-to-map-entities-one-per-entry-point.md)
 - [Version in the `.daodan` the envelope the App shows, without symbols](2026-11-28-version-the-envelope-the-app-shows-without-symbols.md)
 - [Write manual edits only to the `.daodan`, never to the analysed project](2026-11-28-write-manual-edits-only-to-the-daodan-file.md)
-- [Run the analysis as nine steps with one owner per fact](2026-12-13-run-the-analysis-as-nine-steps-with-one-owner-per-fact.md)
+- [Run independent checks within the selected analysis steps](2026-12-22-run-independent-checks-within-the-selected-analysis-steps.md)
 - [Run a selected Codex in a read-only sandbox](2026-12-14-run-a-selected-codex-in-a-read-only-sandbox.md)
-- [Approve every other host in the App, holding the connection, or for one analysis by an explicit command-line flag](2026-12-12-approve-other-hosts-in-the-app-holding-the-connection-or-for-one-analysis-by-a-flag.md)
+- [Scope host decisions and waiting to one analysis](2026-12-22-scope-host-decisions-and-waiting-to-one-analysis.md)

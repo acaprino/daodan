@@ -3,7 +3,7 @@
  "root": "postal",
  "scope": "sistema",
  "commit": "7cd8bf8f2def2bca6cb857b41cb5ec39cd855dfc",
- "made": "2026-12-02",
+ "made": "2026-12-23",
  "nodes": [
   {
    "name": "Postal",
@@ -342,9 +342,17 @@
     "GET /org/:org_permalink/servers/:id/spam",
     "GET /org/:org_permalink/servers/:id/advanced",
     "POST /org/:org_permalink/servers/:id/suspend",
-    "POST /org/:org_permalink/servers/:id/unsuspend"
+    "POST /org/:org_permalink/servers/:id/unsuspend",
+    "GET /organizations/new",
+    "POST /organizations",
+    "GET /organizations/:id/edit",
+    "PATCH /organizations/:id",
+    "DELETE /organizations/:id",
+    "GET /org/:org_permalink/servers/new",
+    "GET /org/:org_permalink/servers/:id/edit",
+    "GET /org/:org_permalink/servers/:id/delete"
    ],
-   "what": "Organization switcher, mail server dashboard with Chartist throughput charts, queue viewer, and server settings, retention, spam, send-limit, and suspension screens.",
+   "what": "Organization switcher, mail server dashboard with Chartist throughput charts, queue viewer, and server settings, retention, spam, send-limit, suspension and deletion screens.",
    "proof": [
     {
      "at": "app/views/organizations/index.html.haml:4",
@@ -430,7 +438,21 @@
     "GET /org/:org_permalink/servers/:server_id/track_domains",
     "POST /org/:org_permalink/servers/:server_id/track_domains",
     "POST /org/:org_permalink/servers/:server_id/track_domains/:id/check",
-    "POST /org/:org_permalink/servers/:server_id/track_domains/:id/toggle_ssl"
+    "POST /org/:org_permalink/servers/:server_id/track_domains/:id/toggle_ssl",
+    "GET /org/:org_permalink/domains/new",
+    "DELETE /org/:org_permalink/domains/:id",
+    "GET /org/:org_permalink/domains/:id/verify",
+    "POST /org/:org_permalink/domains/:id/verify",
+    "GET /org/:org_permalink/domains/:id/setup",
+    "POST /org/:org_permalink/domains/:id/check",
+    "POST /org/:org_permalink/domains/:id/regenerate_dkim",
+    "POST /org/:org_permalink/domains/:id/cancel_dkim_regeneration",
+    "GET /org/:org_permalink/servers/:server_id/domains/new",
+    "DELETE /org/:org_permalink/servers/:server_id/domains/:id",
+    "GET /org/:org_permalink/servers/:server_id/track_domains/new",
+    "GET /org/:org_permalink/servers/:server_id/track_domains/:id/edit",
+    "PATCH /org/:org_permalink/servers/:server_id/track_domains/:id",
+    "DELETE /org/:org_permalink/servers/:server_id/track_domains/:id"
    ],
    "what": "Screens for adding organization or server domains, verifying ownership by DNS TXT or email code, checking SPF/DKIM/MX/return-path DNS records, rotating DKIM keys, and configuring tracking domains.",
    "proof": [
@@ -469,7 +491,23 @@
     "GET /org/:org_permalink/servers/:server_id/smtp_endpoints",
     "POST /org/:org_permalink/servers/:server_id/smtp_endpoints",
     "GET /org/:org_permalink/servers/:server_id/address_endpoints",
-    "POST /org/:org_permalink/servers/:server_id/address_endpoints"
+    "POST /org/:org_permalink/servers/:server_id/address_endpoints",
+    "GET /org/:org_permalink/servers/:server_id/routes/new",
+    "GET /org/:org_permalink/servers/:server_id/routes/:id/edit",
+    "PATCH /org/:org_permalink/servers/:server_id/routes/:id",
+    "DELETE /org/:org_permalink/servers/:server_id/routes/:id",
+    "GET /org/:org_permalink/servers/:server_id/http_endpoints/new",
+    "GET /org/:org_permalink/servers/:server_id/http_endpoints/:id/edit",
+    "PATCH /org/:org_permalink/servers/:server_id/http_endpoints/:id",
+    "DELETE /org/:org_permalink/servers/:server_id/http_endpoints/:id",
+    "GET /org/:org_permalink/servers/:server_id/smtp_endpoints/new",
+    "GET /org/:org_permalink/servers/:server_id/smtp_endpoints/:id/edit",
+    "PATCH /org/:org_permalink/servers/:server_id/smtp_endpoints/:id",
+    "DELETE /org/:org_permalink/servers/:server_id/smtp_endpoints/:id",
+    "GET /org/:org_permalink/servers/:server_id/address_endpoints/new",
+    "GET /org/:org_permalink/servers/:server_id/address_endpoints/:id/edit",
+    "PATCH /org/:org_permalink/servers/:server_id/address_endpoints/:id",
+    "DELETE /org/:org_permalink/servers/:server_id/address_endpoints/:id"
    ],
    "what": "Screens for configuring incoming email routes and their HTTP, SMTP, and forwarding address endpoints.",
    "proof": [
@@ -498,7 +536,9 @@
     "GET /org/:org_permalink/servers/:server_id/credentials",
     "POST /org/:org_permalink/servers/:server_id/credentials",
     "PATCH /org/:org_permalink/servers/:server_id/credentials/:id",
-    "DELETE /org/:org_permalink/servers/:server_id/credentials/:id"
+    "DELETE /org/:org_permalink/servers/:server_id/credentials/:id",
+    "GET /org/:org_permalink/servers/:server_id/credentials/new",
+    "GET /org/:org_permalink/servers/:server_id/credentials/:id/edit"
    ],
    "what": "Screens for creating, editing, and revoking SMTP, API, and SMTP-IP server credentials.",
    "proof": [
@@ -527,7 +567,11 @@
     "GET /org/:org_permalink/servers/:server_id/webhooks",
     "POST /org/:org_permalink/servers/:server_id/webhooks",
     "GET /org/:org_permalink/servers/:server_id/webhooks/history",
-    "GET /org/:org_permalink/servers/:server_id/webhooks/history/:uuid"
+    "GET /org/:org_permalink/servers/:server_id/webhooks/history/:uuid",
+    "GET /org/:org_permalink/servers/:server_id/webhooks/new",
+    "GET /org/:org_permalink/servers/:server_id/webhooks/:id/edit",
+    "PATCH /org/:org_permalink/servers/:server_id/webhooks/:id",
+    "DELETE /org/:org_permalink/servers/:server_id/webhooks/:id"
    ],
    "what": "Screens for configuring event webhook URLs and inspecting historical webhook delivery attempts.",
    "proof": [
@@ -579,7 +623,27 @@
     "GET /org/:org_permalink/ip_pool_rules",
     "GET /org/:org_permalink/servers/:server_id/ip_pool_rules",
     "GET /org/:org_permalink/servers/:server_id/help/outgoing",
-    "GET /org/:org_permalink/servers/:server_id/help/incoming"
+    "GET /org/:org_permalink/servers/:server_id/help/incoming",
+    "GET /users/new",
+    "GET /users/:id/edit",
+    "GET /ip_pools/new",
+    "GET /ip_pools/:id/edit",
+    "PATCH /ip_pools/:id",
+    "DELETE /ip_pools/:id",
+    "GET /ip_pools/:ip_pool_id/ip_addresses/new",
+    "GET /ip_pools/:ip_pool_id/ip_addresses/:id/edit",
+    "PATCH /ip_pools/:ip_pool_id/ip_addresses/:id",
+    "DELETE /ip_pools/:ip_pool_id/ip_addresses/:id",
+    "GET /org/:org_permalink/ip_pool_rules/new",
+    "POST /org/:org_permalink/ip_pool_rules",
+    "GET /org/:org_permalink/ip_pool_rules/:id/edit",
+    "PATCH /org/:org_permalink/ip_pool_rules/:id",
+    "DELETE /org/:org_permalink/ip_pool_rules/:id",
+    "GET /org/:org_permalink/servers/:server_id/ip_pool_rules/new",
+    "POST /org/:org_permalink/servers/:server_id/ip_pool_rules",
+    "GET /org/:org_permalink/servers/:server_id/ip_pool_rules/:id/edit",
+    "PATCH /org/:org_permalink/servers/:server_id/ip_pool_rules/:id",
+    "DELETE /org/:org_permalink/servers/:server_id/ip_pool_rules/:id"
    ],
    "what": "Global user administration, personal account settings, IP pool and address administration, IP pool routing rules, and sending/receiving help screens.",
    "proof": [
@@ -687,6 +751,9 @@
      "at": "config/initializers/omniauth.rb:17",
      "has": "provider :openid_connect"
     }
+   ],
+   "routes": [
+    "POST /auth/oidc"
    ]
   },
   {
@@ -1554,6 +1621,10 @@
     {
      "at": "lib/postal/http.rb:46",
      "has": "X-Postal-Signature-256"
+    },
+    {
+     "at": "lib/postal/http.rb:44",
+     "has": "X-Postal-Signature-KID"
     }
    ]
   },
@@ -1714,25 +1785,6 @@
    ]
   },
   {
-   "name": "Gravatar",
-   "type": "servizio o API",
-   "position": "external",
-   "registry": "gravatar",
-   "family": "provider",
-   "role": "avatar image URLs for legacy user invite records",
-   "mode": "MD5-hashed HTTPS avatar URL generation",
-   "evidence": [
-    "app/models/user_invite.rb:37"
-   ],
-   "what": "Gravatar avatar endpoint referenced by UserInvite#avatar_url (not currently rendered by active views).",
-   "proof": [
-    {
-     "at": "app/models/user_invite.rb:37",
-     "has": "https://secure.gravatar.com/avatar/"
-    }
-   ]
-  },
-  {
    "name": "Github Actions",
    "type": "servizio o API",
    "position": "external",
@@ -1749,6 +1801,30 @@
     {
      "at": ".github/workflows/ci.yml:22",
      "has": "runs-on: ubuntu-latest"
+    }
+   ]
+  },
+  {
+   "name": "GitHub",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "github",
+   "family": "provider",
+   "role": "host of the releases, tags, issues and pull requests of the project",
+   "mode": "GitHub API calls of the release-please and stale actions",
+   "evidence": [
+    ".github/workflows/ci.yml:15",
+    ".github/workflows/close.yml:13"
+   ],
+   "what": "Receives the release pull request, tag and release that release-please writes, and the labels and closures of stale issues and pull requests.",
+   "proof": [
+    {
+     "at": ".github/workflows/ci.yml:15",
+     "has": "google-github-actions/release-please-action@v3"
+    },
+    {
+     "at": ".github/workflows/close.yml:13",
+     "has": "actions/stale@v9"
     }
    ]
   },
@@ -2083,8 +2159,8 @@
      "to": "Sign-in and password reset",
      "data": "new password submitted to /login/reset/:token",
      "kind": "attiva",
-     "cite": "app/controllers/sessions_controller.rb:58",
-     "has": "@user.password = params[:password]"
+     "cite": "app/views/sessions/finish_password_reset.html.haml:10",
+     "has": "form_tag ''"
     },
     {
      "from": "Sign-in and password reset",
@@ -2329,7 +2405,8 @@
     "Credentials",
     "Domains and tracking domains",
     "Stored messages and raw bodies",
-    "Queued messages"
+    "Queued messages",
+    "Organizations and servers"
    ],
    "arrows": [
     {
@@ -2357,6 +2434,14 @@
      "has": "Credential.where(type: \"SMTP\""
     },
     {
+     "from": "SMTP listener and protocol handler",
+     "to": "Credentials",
+     "data": "last use of the credential",
+     "kind": "scrive",
+     "cite": "app/lib/smtp_server/client.rb:235",
+     "has": "@credential.use"
+    },
+    {
      "from": "Domains and tracking domains",
      "to": "SMTP listener and protocol handler",
      "data": "verified From/Sender domain lookup",
@@ -2371,6 +2456,14 @@
      "kind": "scrive",
      "cite": "app/lib/smtp_server/client.rb:506",
      "has": "message.save"
+    },
+    {
+     "from": "SMTP listener and protocol handler",
+     "to": "Organizations and servers",
+     "data": "incremented global message statistics",
+     "kind": "scrive",
+     "cite": "lib/postal/message_db/message.rb:602",
+     "has": "Statistic.global.increment!"
     },
     {
      "from": "SMTP listener and protocol handler",
@@ -2418,7 +2511,8 @@
     "DNS nameservers",
     "External SMTP servers",
     "Deliveries and spam checks",
-    "Webhooks and webhook queue"
+    "Webhooks and webhook queue",
+    "Organizations and servers"
    ],
    "arrows": [
     {
@@ -2470,6 +2564,22 @@
      "has": "suppression_list.get(:recipient"
     },
     {
+     "from": "Organizations and servers",
+     "to": "Message delivery processor",
+     "data": "send limit of the mail server, which holds the message once exceeded",
+     "kind": "legge",
+     "cite": "app/lib/message_dequeuer/outgoing_message_processor.rb:119",
+     "has": "send_limit_exceeded?"
+    },
+    {
+     "from": "Message delivery processor",
+     "to": "Organizations and servers",
+     "data": "time the send limit was approached or exceeded",
+     "kind": "scrive",
+     "cite": "app/lib/message_dequeuer/outgoing_message_processor.rb:122",
+     "has": "send_limit_exceeded_at: Time.now"
+    },
+    {
      "from": "Message delivery processor",
      "to": "DNS nameservers",
      "data": "MX and A/AAAA queries for recipient domain",
@@ -2492,6 +2602,14 @@
      "kind": "scrive",
      "cite": "lib/postal/message_db/delivery.rb:16",
      "has": "message.database.insert(\"deliveries\""
+    },
+    {
+     "from": "Message delivery processor",
+     "to": "Stored messages and raw bodies",
+     "data": "status, last attempt and hold of the message",
+     "kind": "scrive",
+     "cite": "lib/postal/message_db/message.rb:141",
+     "has": "update(status: status"
     },
     {
      "from": "Message delivery processor",
@@ -2557,7 +2675,10 @@
     "Queued messages",
     "Message delivery processor",
     "Customer webhook and HTTP endpoints",
-    "Deliveries and spam checks"
+    "Deliveries and spam checks",
+    "Configuration and signing key files",
+    "DNS nameservers",
+    "Webhooks and webhook queue"
    ],
    "arrows": [
     {
@@ -2565,8 +2686,8 @@
      "to": "SMTP listener and protocol handler",
      "data": "incoming SMTP email for a routed domain",
      "kind": "chiama",
-     "cite": "app/lib/smtp_server/client.rb:376",
-     "has": "Route.find_by_name_and_domain"
+     "cite": "app/lib/smtp_server/client.rb:102",
+     "has": "rcpt_to(data)"
     },
     {
      "from": "Routes and endpoints",
@@ -2609,12 +2730,36 @@
      "has": "case queued_message.message.endpoint"
     },
     {
+     "from": "Stored messages and raw bodies",
+     "to": "Message delivery processor",
+     "data": "headers, bodies or raw message to pass on",
+     "kind": "legge",
+     "cite": "app/lib/message_dequeuer/incoming_message_processor.rb:178",
+     "has": "sender.send_message(queued_message.message)"
+    },
+    {
+     "from": "Configuration and signing key files",
+     "to": "Message delivery processor",
+     "data": "RSA key that signs the POST to an HTTP endpoint",
+     "kind": "legge",
+     "cite": "lib/postal/http.rb:46",
+     "has": "Postal.signer.sign64"
+    },
+    {
      "from": "Message delivery processor",
      "to": "Customer webhook and HTTP endpoints",
      "data": "signed JSON or form-encoded incoming email POST",
      "kind": "chiama",
      "cite": "app/senders/http_sender.rb:28",
      "has": "Postal::HTTP.post(@endpoint.url, request_options)"
+    },
+    {
+     "from": "Message delivery processor",
+     "to": "DNS nameservers",
+     "data": "MX query for the domain of an address endpoint",
+     "kind": "chiama",
+     "cite": "app/senders/smtp_sender.rb:165",
+     "has": "DNSResolver.local.mx(@domain"
     },
     {
      "from": "Message delivery processor",
@@ -2631,6 +2776,38 @@
      "kind": "scrive",
      "cite": "app/lib/message_dequeuer/incoming_message_processor.rb:126",
      "has": "create_delivery \"Processed\""
+    },
+    {
+     "from": "Message delivery processor",
+     "to": "Stored messages and raw bodies",
+     "data": "status, last attempt and hold of the message",
+     "kind": "scrive",
+     "cite": "lib/postal/message_db/message.rb:141",
+     "has": "update(status: status"
+    },
+    {
+     "from": "Message delivery processor",
+     "to": "Webhooks and webhook queue",
+     "data": "MessageSent, MessageDelayed, MessageDeliveryFailed, or MessageHeld event",
+     "kind": "scrive",
+     "cite": "lib/postal/message_db/delivery.rb:56",
+     "has": "WebhookRequest.trigger"
+    },
+    {
+     "from": "Message delivery processor",
+     "to": "Routes and endpoints",
+     "data": "last use of the endpoint",
+     "kind": "scrive",
+     "cite": "app/lib/message_dequeuer/incoming_message_processor.rb:210",
+     "has": "endpoint.mark_as_used"
+    },
+    {
+     "from": "Message delivery processor",
+     "to": "Queued messages",
+     "data": "queue deletion or retry_after update",
+     "kind": "scrive",
+     "cite": "app/lib/message_dequeuer/incoming_message_processor.rb:202",
+     "has": "queued_message.retry_later"
     }
    ],
    "entries": [
@@ -2655,6 +2832,11 @@
      "node": "Deliveries and spam checks",
      "kind": "state change",
      "what": "incoming routing outcome recorded"
+    },
+    {
+     "node": "Webhooks and webhook queue",
+     "kind": "state change",
+     "what": "delivery event queued for webhooks"
     }
    ]
   },
@@ -2757,6 +2939,81 @@
      "node": "Webhooks and webhook queue",
      "kind": "state change",
      "what": "MessageBounced webhook queued"
+    }
+   ]
+  },
+  {
+   "name": "Bounce message returned for undeliverable incoming mail",
+   "area": "funzioni principali",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Routes and endpoints",
+    "Message delivery processor",
+    "Stored messages and raw bodies",
+    "Queued messages",
+    "Deliveries and spam checks"
+   ],
+   "arrows": [
+    {
+     "from": "Routes and endpoints",
+     "to": "Message delivery processor",
+     "data": "route in Bounce or Reject mode",
+     "kind": "legge",
+     "cite": "app/lib/message_dequeuer/incoming_message_processor.rb:147",
+     "has": "route.mode == \"Bounce\""
+    },
+    {
+     "from": "Stored messages and raw bodies",
+     "to": "Message delivery processor",
+     "data": "sender, subject and raw content of the undeliverable message",
+     "kind": "legge",
+     "cite": "app/models/bounce_message.rb:12",
+     "has": "@message.mail_from"
+    },
+    {
+     "from": "Message delivery processor",
+     "to": "Stored messages and raw bodies",
+     "data": "new outgoing bounce message with the original attached",
+     "kind": "scrive",
+     "cite": "app/models/bounce_message.rb:30",
+     "has": "message.save"
+    },
+    {
+     "from": "Message delivery processor",
+     "to": "Queued messages",
+     "data": "bounce message queued like any outgoing message",
+     "kind": "scrive",
+     "cite": "lib/postal/message_db/message.rb:604",
+     "has": "add_to_message_queue if queue"
+    },
+    {
+     "from": "Message delivery processor",
+     "to": "Deliveries and spam checks",
+     "data": "HardFail delivery that names the bounce message",
+     "kind": "scrive",
+     "cite": "app/lib/message_dequeuer/incoming_message_processor.rb:153",
+     "has": "create_delivery \"HardFail\""
+    }
+   ],
+   "entries": [
+    {
+     "node": "Message delivery processor",
+     "kind": "cambio di un dato",
+     "what": "Incoming message whose route bounces it, whose delivery fails for good, or that reached the maximum number of attempts"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Queued messages",
+     "kind": "state change",
+     "what": "bounce message queued for the original sender"
+    },
+    {
+     "node": "Deliveries and spam checks",
+     "kind": "state change",
+     "what": "incoming message marked HardFail"
     }
    ]
   },
@@ -2873,14 +3130,13 @@
     "Stored messages and raw bodies",
     "Deliveries and spam checks",
     "Queued messages",
-    "Legacy HTTP API",
-    "Mail client application"
+    "Suppressions, stats, and webhook logs"
    ],
    "arrows": [
     {
      "from": "Organization user",
      "to": "Messages and queue views",
-     "data": "test outgoing/incoming email submission or retry/cancel-hold action",
+     "data": "test outgoing or incoming e-mail submission",
      "kind": "attiva",
      "cite": "app/views/messages/new.html.haml:19",
      "has": "form_tag [organization, @server, :messages]"
@@ -2888,7 +3144,7 @@
     {
      "from": "Messages and queue views",
      "to": "Stored messages and raw bodies",
-     "data": "new test message or hold cancellation",
+     "data": "new test message",
      "kind": "scrive",
      "cite": "app/controllers/messages_controller.rb:35",
      "has": "@message.create_messages"
@@ -2918,12 +3174,131 @@
      "has": "@message.spam_checks"
     },
     {
+     "from": "Suppressions, stats, and webhook logs",
+     "to": "Messages and queue views",
+     "data": "addresses on the suppression list",
+     "kind": "legge",
+     "cite": "app/controllers/messages_controller.rb:159",
+     "has": "suppression_list.all_with_pagination"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Messages and queue views",
+     "kind": "rotta",
+     "what": "POST /org/:org_permalink/servers/:server_id/messages and retry/inspect routes"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Queued messages",
+     "kind": "state change",
+     "what": "test or retried message queued"
+    },
+    {
+     "node": "Messages and queue views",
+     "kind": "shown value",
+     "what": "message inspection pages and search results rendered"
+    }
+   ]
+  },
+  {
+   "name": "Release or cancellation of a held message",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Stored messages and raw bodies",
+    "Messages and queue views",
+    "Organization user",
+    "Queued messages",
+    "Deliveries and spam checks"
+   ],
+   "arrows": [
+    {
+     "from": "Stored messages and raw bodies",
+     "to": "Messages and queue views",
+     "data": "messages held by a send limit, a suppression, a quarantine or a route",
+     "kind": "legge",
+     "cite": "app/controllers/messages_controller.rb:84",
+     "has": "get_messages(\"held\")"
+    },
+    {
+     "from": "Organization user",
+     "to": "Messages and queue views",
+     "data": "Release message or Cancel hold",
+     "kind": "attiva",
+     "cite": "app/views/messages/_deliveries.html.haml:16",
+     "has": "Release message"
+    },
+    {
+     "from": "Messages and queue views",
+     "to": "Queued messages",
+     "data": "message queued again as a manual delivery, which skips the holds",
+     "kind": "scrive",
+     "cite": "app/controllers/messages_controller.rb:134",
+     "has": "add_to_message_queue(manual: true)"
+    },
+    {
+     "from": "Messages and queue views",
+     "to": "Deliveries and spam checks",
+     "data": "HoldCancelled entry when the hold is dropped without sending",
+     "kind": "scrive",
+     "cite": "lib/postal/message_db/message.rb:556",
+     "has": "create_delivery(\"HoldCancelled\""
+    }
+   ],
+   "entries": [
+    {
+     "node": "Messages and queue views",
+     "kind": "rotta",
+     "what": "POST retry and POST cancel_hold of a message"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Queued messages",
+     "kind": "state change",
+     "what": "released message queued for delivery"
+    },
+    {
+     "node": "Deliveries and spam checks",
+     "kind": "state change",
+     "what": "hold recorded as cancelled"
+    }
+   ]
+  },
+  {
+   "name": "Message and delivery lookup via Legacy HTTP API",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Mail client application",
+    "Legacy HTTP API",
+    "Credentials",
+    "Stored messages and raw bodies",
+    "Deliveries and spam checks",
+    "Tracking links, clicks, and loads"
+   ],
+   "arrows": [
+    {
      "from": "Mail client application",
      "to": "Legacy HTTP API",
-     "data": "API query for message details or deliveries",
+     "data": "message id and the requested expansions, with X-Server-API-Key",
      "kind": "chiama",
      "cite": "config/routes.rb:7",
      "has": "/api/v1/messages/message"
+    },
+    {
+     "from": "Credentials",
+     "to": "Legacy HTTP API",
+     "data": "API credential and the mail server it belongs to",
+     "kind": "legge",
+     "cite": "app/controllers/legacy_api/base_controller.rb:81",
+     "has": "Credential.where(type: \"API\""
     },
     {
      "from": "Stored messages and raw bodies",
@@ -2940,14 +3315,25 @@
      "kind": "legge",
      "cite": "app/controllers/legacy_api/messages_controller.rb:114",
      "has": "message.deliveries.map"
+    },
+    {
+     "from": "Tracking links, clicks, and loads",
+     "to": "Legacy HTTP API",
+     "data": "clicks and loads of the message",
+     "kind": "legge",
+     "cite": "app/controllers/legacy_api/messages_controller.rb:90",
+     "has": "message.clicks"
+    },
+    {
+     "from": "Legacy HTTP API",
+     "to": "Mail client application",
+     "data": "JSON with the message or its deliveries, or MessageNotFound",
+     "kind": "trasferisce",
+     "cite": "app/controllers/legacy_api/messages_controller.rb:94",
+     "has": "render_success message_hash"
     }
    ],
    "entries": [
-    {
-     "node": "Messages and queue views",
-     "kind": "rotta",
-     "what": "POST /org/:org_permalink/servers/:server_id/messages and retry/inspect routes"
-    },
     {
      "node": "Legacy HTTP API",
      "kind": "rotta",
@@ -2956,14 +3342,9 @@
    ],
    "effects": [
     {
-     "node": "Queued messages",
-     "kind": "state change",
-     "what": "test or retried message queued"
-    },
-    {
-     "node": "Messages and queue views",
-     "kind": "shown value",
-     "what": "message inspection pages and search results rendered"
+     "node": "Mail client application",
+     "kind": "returned value",
+     "what": "message details or delivery attempts as JSON"
     }
    ]
   },
@@ -2985,7 +3366,7 @@
     {
      "from": "Organization user",
      "to": "Domains and tracking domains views",
-     "data": "domain add, verify, DNS check, or DKIM key rotation request",
+     "data": "domain add, verify, or DNS check request",
      "kind": "attiva",
      "cite": "app/views/domains/_verify_with_dns.html.haml:12",
      "has": "Verify TXT record"
@@ -2993,7 +3374,7 @@
     {
      "from": "Domains and tracking domains views",
      "to": "Domains and tracking domains",
-     "data": "new domain, pending DKIM RSA key, or verification timestamp",
+     "data": "new domain with its DKIM RSA key, or verification timestamp",
      "kind": "scrive",
      "cite": "app/controllers/domains_controller.rb:37",
      "has": "if @domain.save"
@@ -3035,14 +3416,180 @@
     {
      "node": "Domains and tracking domains views",
      "kind": "rotta",
-     "what": "POST verify, check, regenerate_dkim, and track_domains check routes"
+     "what": "POST domains, POST verify and POST check routes"
     }
    ],
    "effects": [
     {
      "node": "Domains and tracking domains",
      "kind": "state change",
-     "what": "domain marked verified, DNS statuses updated, or pending DKIM promoted"
+     "what": "domain marked verified and DNS statuses updated"
+    }
+   ]
+  },
+  {
+   "name": "DKIM key rotation",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Organization user",
+    "Domains and tracking domains views",
+    "Domains and tracking domains",
+    "DNS nameservers"
+   ],
+   "arrows": [
+    {
+     "from": "Organization user",
+     "to": "Domains and tracking domains views",
+     "data": "Regenerate DKIM key or Cancel new DKIM key",
+     "kind": "attiva",
+     "cite": "app/views/domains/setup.html.haml:90",
+     "has": "Regenerate DKIM key"
+    },
+    {
+     "from": "Domains and tracking domains views",
+     "to": "Domains and tracking domains",
+     "data": "pending DKIM key and identifier, kept beside the active key when that key is verified",
+     "kind": "scrive",
+     "cite": "app/controllers/domains_controller.rb:110",
+     "has": "regenerate_dkim_key!"
+    },
+    {
+     "from": "Domains and tracking domains views",
+     "to": "DNS nameservers",
+     "data": "TXT lookup of the pending DKIM record at the next check",
+     "kind": "chiama",
+     "cite": "app/models/concerns/has_dns_checks.rb:115",
+     "has": "resolver.txt("
+    },
+    {
+     "from": "Domains and tracking domains views",
+     "to": "Domains and tracking domains",
+     "data": "pending key made the active one once its record is live",
+     "kind": "scrive",
+     "cite": "app/models/concerns/has_dns_checks.rb:80",
+     "has": "activate_pending_dkim_key"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Domains and tracking domains views",
+     "kind": "rotta",
+     "what": "POST regenerate_dkim, POST cancel_dkim_regeneration and POST check of a domain"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Domains and tracking domains",
+     "kind": "state change",
+     "what": "new DKIM key active, or pending key discarded"
+    }
+   ]
+  },
+  {
+   "name": "Tracking domain setup and CNAME check",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Organization user",
+    "Domains and tracking domains views",
+    "Domains and tracking domains",
+    "DNS nameservers"
+   ],
+   "arrows": [
+    {
+     "from": "Organization user",
+     "to": "Domains and tracking domains views",
+     "data": "name, parent domain and click and open tracking choices",
+     "kind": "attiva",
+     "cite": "app/views/track_domains/_form.html.haml:1",
+     "has": "form_for [organization, @server, @track_domain]"
+    },
+    {
+     "from": "Domains and tracking domains views",
+     "to": "Domains and tracking domains",
+     "data": "new tracking domain or its SSL setting",
+     "kind": "scrive",
+     "cite": "app/controllers/track_domains_controller.rb:19",
+     "has": "@track_domain.save"
+    },
+    {
+     "from": "Domains and tracking domains views",
+     "to": "DNS nameservers",
+     "data": "CNAME lookup of the tracking host name",
+     "kind": "chiama",
+     "cite": "app/models/track_domain.rb:57",
+     "has": "resolver.cname(full_name)"
+    },
+    {
+     "from": "Domains and tracking domains views",
+     "to": "Domains and tracking domains",
+     "data": "OK, Missing or Invalid DNS status",
+     "kind": "scrive",
+     "cite": "app/models/track_domain.rb:69",
+     "has": "save!"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Domains and tracking domains views",
+     "kind": "rotta",
+     "what": "POST track_domains, POST check and POST toggle_ssl of a tracking domain"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Domains and tracking domains",
+     "kind": "state change",
+     "what": "tracking domain usable for link and image rewriting when its CNAME is right"
+    }
+   ]
+  },
+  {
+   "name": "Webhook configuration",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Organization user",
+    "Webhooks views",
+    "Webhooks and webhook queue"
+   ],
+   "arrows": [
+    {
+     "from": "Organization user",
+     "to": "Webhooks views",
+     "data": "webhook URL and the events it receives",
+     "kind": "attiva",
+     "cite": "app/views/webhooks/_form.html.haml:1",
+     "has": "form_for [organization, @server, @webhook]"
+    },
+    {
+     "from": "Webhooks views",
+     "to": "Webhooks and webhook queue",
+     "data": "saved webhook with its event list, or all events",
+     "kind": "scrive",
+     "cite": "app/controllers/webhooks_controller.rb:19",
+     "has": "@webhook.save"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Webhooks views",
+     "kind": "rotta",
+     "what": "POST, PATCH and DELETE webhooks"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Webhooks and webhook queue",
+     "kind": "state change",
+     "what": "later events of the mail server queue requests for this webhook"
     }
    ]
   },
@@ -3165,17 +3712,25 @@
      "has": "MessageInspection.scan(self, scope&.to_sym)"
     },
     {
+     "from": "Stored messages and raw bodies",
+     "to": "Message inspection pipeline",
+     "data": "raw message to scan",
+     "kind": "legge",
+     "cite": "lib/postal/message_inspectors/rspamd.rb:34",
+     "has": "message.raw_message"
+    },
+    {
      "from": "Message inspection pipeline",
      "to": "Rspamd",
-     "data": "raw message POSTed to /checkv2",
+     "data": "raw message POSTed to /checkv2, when Rspamd is enabled",
      "kind": "chiama",
-     "cite": "lib/postal/message_inspectors/rspamd.rb:36",
-     "has": "Net::HTTP::Post.new(\"/checkv2\")"
+     "cite": "lib/postal/message_inspectors/rspamd.rb:58",
+     "has": "http.request(request)"
     },
     {
      "from": "Message inspection pipeline",
      "to": "SpamAssassin",
-     "data": "raw message sent over SPAMC/1.2 TCP socket",
+     "data": "raw message sent over SPAMC/1.2 TCP socket, only when Rspamd is not enabled",
      "kind": "chiama",
      "cite": "lib/postal/message_inspectors/spam_assassin.rb:17",
      "has": "REPORT SPAMC/1.2"
@@ -3232,15 +3787,15 @@
     "tecnico"
    ],
    "nodes": [
-    "Mail client application",
+    "Customer webhook and HTTP endpoints",
     "JWKS signing key endpoint",
     "Configuration and signing key files"
    ],
    "arrows": [
     {
-     "from": "Mail client application",
+     "from": "Customer webhook and HTTP endpoints",
      "to": "JWKS signing key endpoint",
-     "data": "GET /.well-known/jwks.json",
+     "data": "GET /.well-known/jwks.json, to check the signature of a POST",
      "kind": "chiama",
      "cite": "config/routes.rb:102",
      "has": ".well-known/jwks.json"
@@ -3255,7 +3810,7 @@
     },
     {
      "from": "JWKS signing key endpoint",
-     "to": "Mail client application",
+     "to": "Customer webhook and HTTP endpoints",
      "data": "JSON Web Key Set document",
      "kind": "trasferisce",
      "cite": "app/controllers/well_known_controller.rb:12",
@@ -3271,14 +3826,14 @@
    ],
    "effects": [
     {
-     "node": "Mail client application",
+     "node": "Customer webhook and HTTP endpoints",
      "kind": "returned value",
      "what": "public RS256 JWK set JSON returned"
     }
    ]
   },
   {
-   "name": "Send-limit and server suspension notifications",
+   "name": "Send-limit notifications",
    "area": "comunicazioni",
    "types": [
     "operativo"
@@ -3288,10 +3843,7 @@
     "Organizations and servers",
     "Application mailer",
     "Application SMTP server",
-    "Webhooks and webhook queue",
-    "Administrator",
-    "Organizations and servers overview",
-    "CLI and operational scripts"
+    "Webhooks and webhook queue"
    ],
    "arrows": [
     {
@@ -3312,59 +3864,27 @@
     },
     {
      "from": "Scheduled maintenance tasks",
+     "to": "Organizations and servers",
+     "data": "time of the notice, so that it is not sent again at once",
+     "kind": "scrive",
+     "cite": "app/models/server.rb:218",
+     "has": "_notified_at\", Time.now"
+    },
+    {
+     "from": "Scheduled maintenance tasks",
      "to": "Webhooks and webhook queue",
-     "data": "SendLimitApproaching or SendLimitExceeded webhook",
+     "data": "SendLimitApproaching or SendLimitExceeded webhook, received only by webhooks set to all events",
      "kind": "scrive",
      "cite": "app/models/server.rb:219",
      "has": "WebhookRequest.trigger(self, \"SendLimit"
     },
     {
-     "from": "Administrator",
-     "to": "Organizations and servers overview",
-     "data": "POST suspend server with reason",
-     "kind": "attiva",
-     "cite": "app/controllers/servers_controller.rb:87",
-     "has": "@server.suspend(params[:reason])"
-    },
-    {
-     "from": "Organizations and servers overview",
-     "to": "Organizations and servers",
-     "data": "suspended_at and suspension_reason",
-     "kind": "scrive",
-     "cite": "app/models/server.rb:279",
-     "has": "save!"
-    },
-    {
-     "from": "Organizations and servers overview",
-     "to": "Application mailer",
-     "data": "server suspension notification",
-     "kind": "chiama",
-     "cite": "app/models/server.rb:281",
-     "has": "AppMailer.server_suspended(self).deliver"
-    },
-    {
-     "from": "Administrator",
-     "to": "CLI and operational scripts",
-     "data": "bin/postal test-app-smtp <address>",
-     "kind": "attiva",
-     "cite": "bin/postal:52",
-     "has": "script/test_app_smtp.rb"
-    },
-    {
-     "from": "CLI and operational scripts",
-     "to": "Application mailer",
-     "data": "SMTP diagnostic test email",
-     "kind": "chiama",
-     "cite": "script/test_app_smtp.rb:18",
-     "has": "AppMailer.test_message(ARGV[0]).deliver"
-    },
-    {
      "from": "Application mailer",
      "to": "Application SMTP server",
-     "data": "notification and test emails over SMTP",
+     "data": "warning e-mail to every user of the organization",
      "kind": "chiama",
      "cite": "config/initializers/smtp.rb:7",
-     "has": "ActionMailer::Base.delivery_method = :smtp"
+     "has": "delivery_method = :smtp"
     }
    ],
    "entries": [
@@ -3372,16 +3892,6 @@
      "node": "Scheduled maintenance tasks",
      "kind": "orario",
      "what": "SendNotificationsScheduledTask running every minute"
-    },
-    {
-     "node": "Organizations and servers overview",
-     "kind": "rotta",
-     "what": "POST /org/:org_permalink/servers/:id/suspend"
-    },
-    {
-     "node": "CLI and operational scripts",
-     "kind": "comando",
-     "what": "bin/postal test-app-smtp"
     }
    ],
    "effects": [
@@ -3394,22 +3904,77 @@
      "node": "Webhooks and webhook queue",
      "kind": "state change",
      "what": "send-limit webhook queued"
+    },
+    {
+     "node": "Organizations and servers",
+     "kind": "state change",
+     "what": "time of the notice recorded"
     }
    ]
   },
   {
-   "name": "User profile update and raw message download",
+   "name": "Application SMTP test from the command line",
+   "area": "comunicazioni",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Administrator",
+    "CLI and operational scripts",
+    "Application mailer",
+    "Application SMTP server"
+   ],
+   "arrows": [
+    {
+     "from": "Administrator",
+     "to": "CLI and operational scripts",
+     "data": "bin/postal test-app-smtp <address>",
+     "kind": "attiva",
+     "cite": "bin/postal:52",
+     "has": "script/test_app_smtp.rb"
+    },
+    {
+     "from": "CLI and operational scripts",
+     "to": "Application mailer",
+     "data": "address for the test e-mail",
+     "kind": "chiama",
+     "cite": "script/test_app_smtp.rb:18",
+     "has": "AppMailer.test_message(ARGV[0]).deliver"
+    },
+    {
+     "from": "Application mailer",
+     "to": "Application SMTP server",
+     "data": "SMTP diagnostic test e-mail",
+     "kind": "chiama",
+     "cite": "config/initializers/smtp.rb:7",
+     "has": "delivery_method = :smtp"
+    }
+   ],
+   "entries": [
+    {
+     "node": "CLI and operational scripts",
+     "kind": "comando",
+     "what": "bin/postal test-app-smtp"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Application SMTP server",
+     "kind": "state change",
+     "what": "test e-mail sent, or the SMTP error printed"
+    }
+   ]
+  },
+  {
+   "name": "User profile update",
    "area": "dati dell'utente",
    "types": [
-    "funzionale",
-    "dati"
+    "funzionale"
    ],
    "nodes": [
     "Organization user",
     "Administration and account settings views",
-    "Users and sessions",
-    "Messages and queue views",
-    "Stored messages and raw bodies"
+    "Users and sessions"
    ],
    "arrows": [
     {
@@ -3435,7 +4000,36 @@
      "kind": "scrive",
      "cite": "app/controllers/user_controller.rb:55",
      "has": "if @user.save"
-    },
+    }
+   ],
+   "entries": [
+    {
+     "node": "Administration and account settings views",
+     "kind": "rotta",
+     "what": "PATCH /settings"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Users and sessions",
+     "kind": "state change",
+     "what": "user settings updated"
+    }
+   ]
+  },
+  {
+   "name": "Raw message and attachment download",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Organization user",
+    "Messages and queue views",
+    "Stored messages and raw bodies"
+   ],
+   "arrows": [
     {
      "from": "Organization user",
      "to": "Messages and queue views",
@@ -3463,22 +4057,12 @@
    ],
    "entries": [
     {
-     "node": "Administration and account settings views",
-     "kind": "rotta",
-     "what": "PATCH /settings"
-    },
-    {
      "node": "Messages and queue views",
      "kind": "rotta",
      "what": "GET download and GET attachment routes"
     }
    ],
    "effects": [
-    {
-     "node": "Users and sessions",
-     "kind": "state change",
-     "what": "user settings updated"
-    },
     {
      "node": "Organization user",
      "kind": "returned value",
@@ -3556,7 +4140,7 @@
     {
      "node": "Scheduled maintenance tasks",
      "kind": "orario",
-     "what": "Daily 03:00 retention/suppression tasks and hourly webhook/session/held-expiry tasks"
+     "what": "Retention and suppression tasks daily at 03:00, webhook log pruning at quarter to each hour, session cleanup at quarter past each hour"
     }
    ],
    "effects": [
@@ -3569,6 +4153,64 @@
      "node": "Suppressions, stats, and webhook logs",
      "kind": "state change",
      "what": "expired suppressions and webhook logs removed"
+    },
+    {
+     "node": "Users and sessions",
+     "kind": "state change",
+     "what": "expired sessions removed"
+    }
+   ]
+  },
+  {
+   "name": "Organization creation by an administrator",
+   "area": "amministrazione",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Administrator",
+    "Organizations and servers overview",
+    "Organizations and servers",
+    "IP pools and rules"
+   ],
+   "arrows": [
+    {
+     "from": "Administrator",
+     "to": "Organizations and servers overview",
+     "data": "organization name and permalink",
+     "kind": "attiva",
+     "cite": "app/views/organizations/new.html.haml:8",
+     "has": "form_for @organization"
+    },
+    {
+     "from": "Organizations and servers overview",
+     "to": "Organizations and servers",
+     "data": "new organization owned by the administrator",
+     "kind": "scrive",
+     "cite": "app/controllers/organizations_controller.rb:29",
+     "has": "@organization.save"
+    },
+    {
+     "from": "IP pools and rules",
+     "to": "Organizations and servers overview",
+     "data": "default IP pool, given to the new organization",
+     "kind": "legge",
+     "cite": "app/models/organization.rb:53",
+     "has": "IPPool.default"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Organizations and servers overview",
+     "kind": "rotta",
+     "what": "POST /organizations"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Organizations and servers",
+     "kind": "state change",
+     "what": "organization ready to hold mail servers"
     }
    ]
   },
@@ -3640,6 +4282,277 @@
    ]
   },
   {
+   "name": "Mail server activity dashboard",
+   "area": "amministrazione",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Organization user",
+    "Organizations and servers overview",
+    "Suppressions, stats, and webhook logs",
+    "Stored messages and raw bodies"
+   ],
+   "arrows": [
+    {
+     "from": "Organization user",
+     "to": "Organizations and servers overview",
+     "data": "choice of a mail server",
+     "kind": "attiva",
+     "cite": "app/views/servers/index.html.haml:26",
+     "has": "link_to [organization, server]"
+    },
+    {
+     "from": "Suppressions, stats, and webhook logs",
+     "to": "Organizations and servers overview",
+     "data": "incoming, outgoing and bounced messages by hour or by day",
+     "kind": "legge",
+     "cite": "app/controllers/servers_controller.rb:17",
+     "has": "message_db.statistics.get(:daily"
+    },
+    {
+     "from": "Stored messages and raw bodies",
+     "to": "Organizations and servers overview",
+     "data": "last six messages of the server",
+     "kind": "legge",
+     "cite": "app/controllers/servers_controller.rb:28",
+     "has": "message_db.messages(order: \"id\""
+    },
+    {
+     "from": "Organizations and servers overview",
+     "to": "Organization user",
+     "data": "throughput chart and recent messages",
+     "kind": "trasferisce",
+     "cite": "app/views/servers/show.html.haml:27",
+     "has": "mailGraph"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Organizations and servers overview",
+     "kind": "rotta",
+     "what": "GET /org/:org_permalink/servers/:id"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Organizations and servers overview",
+     "kind": "shown value",
+     "what": "activity of the mail server in the last day or month"
+    }
+   ]
+  },
+  {
+   "name": "Mail server settings change",
+   "area": "amministrazione",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Organization user",
+    "Organizations and servers overview",
+    "Organizations and servers"
+   ],
+   "arrows": [
+    {
+     "from": "Organization user",
+     "to": "Organizations and servers overview",
+     "data": "name, mode, spam thresholds and, for an administrator, send limit and retention",
+     "kind": "attiva",
+     "cite": "app/views/servers/_form.html.haml:1",
+     "has": "form_for [organization, @server]"
+    },
+    {
+     "from": "Organizations and servers overview",
+     "to": "Organizations and servers",
+     "data": "updated settings of the mail server",
+     "kind": "scrive",
+     "cite": "app/controllers/servers_controller.rb:60",
+     "has": "@server.update(safe_params(*extra_params))"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Organizations and servers overview",
+     "kind": "rotta",
+     "what": "PATCH /org/:org_permalink/servers/:id"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Organizations and servers",
+     "kind": "state change",
+     "what": "settings used by the next deliveries, inspections and cleanups"
+    }
+   ]
+  },
+  {
+   "name": "Mail server suspension by an administrator",
+   "area": "amministrazione",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Administrator",
+    "Organizations and servers overview",
+    "Organizations and servers",
+    "Application mailer",
+    "Application SMTP server",
+    "Message delivery processor"
+   ],
+   "arrows": [
+    {
+     "from": "Administrator",
+     "to": "Organizations and servers overview",
+     "data": "suspension reason, or the request to lift it",
+     "kind": "attiva",
+     "cite": "app/views/servers/advanced.html.haml:70",
+     "has": "form_tag [:suspend, organization, @server]"
+    },
+    {
+     "from": "Organizations and servers overview",
+     "to": "Organizations and servers",
+     "data": "suspended_at and suspension_reason",
+     "kind": "scrive",
+     "cite": "app/models/server.rb:279",
+     "has": "save!"
+    },
+    {
+     "from": "Organizations and servers overview",
+     "to": "Application mailer",
+     "data": "server suspension notice for the users of the organization",
+     "kind": "chiama",
+     "cite": "app/models/server.rb:281",
+     "has": "AppMailer.server_suspended(self).deliver"
+    },
+    {
+     "from": "Application mailer",
+     "to": "Application SMTP server",
+     "data": "suspension e-mail",
+     "kind": "chiama",
+     "cite": "config/initializers/smtp.rb:7",
+     "has": "delivery_method = :smtp"
+    },
+    {
+     "from": "Organizations and servers",
+     "to": "Message delivery processor",
+     "data": "suspended server, whose queued messages are held",
+     "kind": "legge",
+     "cite": "app/lib/message_dequeuer/single_message_processor.rb:42",
+     "has": "queued_message.server.suspended?"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Organizations and servers overview",
+     "kind": "rotta",
+     "what": "POST /org/:org_permalink/servers/:id/suspend and POST unsuspend"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Organizations and servers",
+     "kind": "state change",
+     "what": "mail server suspended or active again"
+    },
+    {
+     "node": "Application SMTP server",
+     "kind": "state change",
+     "what": "suspension e-mail sent"
+    }
+   ]
+  },
+  {
+   "name": "Deletion of a mail server or an organization",
+   "area": "amministrazione",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Organization user",
+    "Organizations and servers overview",
+    "Organizations and servers",
+    "Scheduled maintenance tasks",
+    "Message database",
+    "MariaDB"
+   ],
+   "arrows": [
+    {
+     "from": "Organization user",
+     "to": "Organizations and servers overview",
+     "data": "name of the server or, for an administrator, of the organization, typed to confirm",
+     "kind": "attiva",
+     "cite": "app/views/servers/delete.html.haml:15",
+     "has": "form_tag [organization, @server]"
+    },
+    {
+     "from": "Organizations and servers overview",
+     "to": "Organizations and servers",
+     "data": "deleted_at mark that hides the server or organization",
+     "kind": "scrive",
+     "cite": "app/controllers/servers_controller.rb:77",
+     "has": "@server.soft_destroy"
+    },
+    {
+     "from": "Organizations and servers",
+     "to": "Scheduled maintenance tasks",
+     "data": "soft-deleted organizations and servers",
+     "kind": "legge",
+     "cite": "app/scheduled_tasks/action_deletions_scheduled_task.rb:6",
+     "has": "Organization.deleted.each"
+    },
+    {
+     "from": "Scheduled maintenance tasks",
+     "to": "Organizations and servers",
+     "data": "rows of the server and of what depends on it removed",
+     "kind": "scrive",
+     "cite": "app/scheduled_tasks/action_deletions_scheduled_task.rb:13",
+     "has": "server.destroy"
+    },
+    {
+     "from": "Scheduled maintenance tasks",
+     "to": "Message database",
+     "data": "drop of the database of the server",
+     "kind": "chiama",
+     "cite": "app/models/server.rb:101",
+     "has": "message_db.provisioner.drop"
+    },
+    {
+     "from": "Message database",
+     "to": "MariaDB",
+     "data": "DROP DATABASE",
+     "kind": "scrive",
+     "cite": "lib/postal/message_db/provisioner.rb:48",
+     "has": "DROP DATABASE"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Organizations and servers overview",
+     "kind": "rotta",
+     "what": "DELETE /org/:org_permalink/servers/:id and DELETE /org/:org_permalink/delete"
+    },
+    {
+     "node": "Scheduled maintenance tasks",
+     "kind": "orario",
+     "what": "ActionDeletionsScheduledTask at quarter past each hour"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Organizations and servers",
+     "kind": "state change",
+     "what": "server or organization hidden at once and removed within the hour"
+    },
+    {
+     "node": "MariaDB",
+     "kind": "state change",
+     "what": "message database of the server dropped"
+    }
+   ]
+  },
+  {
    "name": "Global user creation via CLI and admin UI",
    "area": "amministrazione",
    "types": [
@@ -3706,7 +4619,59 @@
    ]
   },
   {
-   "name": "IP pool and routing administration",
+   "name": "User permission change and removal by an administrator",
+   "area": "amministrazione",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Administrator",
+    "Administration and account settings views",
+    "Users and sessions"
+   ],
+   "arrows": [
+    {
+     "from": "Administrator",
+     "to": "Administration and account settings views",
+     "data": "names, administrator flag and organizations of the user, or the request to delete the user",
+     "kind": "attiva",
+     "cite": "app/views/users/_form.html.haml:1",
+     "has": "form_for @user"
+    },
+    {
+     "from": "Administration and account settings views",
+     "to": "Users and sessions",
+     "data": "changed user and organization memberships",
+     "kind": "scrive",
+     "cite": "app/controllers/users_controller.rb:39",
+     "has": "if @user.save"
+    },
+    {
+     "from": "Administration and account settings views",
+     "to": "Users and sessions",
+     "data": "removed user; one cannot delete oneself",
+     "kind": "scrive",
+     "cite": "app/controllers/users_controller.rb:52",
+     "has": "@user.destroy!"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Administration and account settings views",
+     "kind": "rotta",
+     "what": "PATCH /users/:id and DELETE /users/:id"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Users and sessions",
+     "kind": "state change",
+     "what": "permissions of the user changed, or the user removed"
+    }
+   ]
+  },
+  {
+   "name": "IP pool and IP pool rule administration",
    "area": "amministrazione",
    "types": [
     "funzionale"
@@ -3715,52 +4680,153 @@
     "Administrator",
     "Organization user",
     "Administration and account settings views",
-    "Routing and endpoints views",
-    "Credentials views",
-    "IP pools and rules",
-    "Routes and endpoints",
-    "Credentials"
+    "IP pools and rules"
    ],
    "arrows": [
     {
      "from": "Administrator",
      "to": "Administration and account settings views",
-     "data": "IP pool, IPv4/IPv6 address, and organization pool assignments",
+     "data": "IP pool and IPv4/IPv6 address",
      "kind": "attiva",
-     "cite": "app/controllers/ip_pools_controller.rb:16",
-     "has": "def create"
+     "cite": "app/views/ip_pools/_form.html.haml:1",
+     "has": "form_for @ip_pool"
     },
     {
      "from": "Administration and account settings views",
      "to": "IP pools and rules",
-     "data": "saved IP pools, addresses, and routing rules",
+     "data": "saved IP pool",
      "kind": "scrive",
      "cite": "app/controllers/ip_pools_controller.rb:18",
      "has": "if @ip_pool.save"
     },
     {
+     "from": "Administration and account settings views",
+     "to": "IP pools and rules",
+     "data": "saved IP address of the pool",
+     "kind": "scrive",
+     "cite": "app/controllers/ip_addresses_controller.rb:15",
+     "has": "@ip_address.save"
+    },
+    {
+     "from": "Administration and account settings views",
+     "to": "IP pools and rules",
+     "data": "pools assigned to an organization",
+     "kind": "scrive",
+     "cite": "app/controllers/organization_ip_pools_controller.rb:14",
+     "has": "organization.save!"
+    },
+    {
+     "from": "Organization user",
+     "to": "Administration and account settings views",
+     "data": "sender and recipient conditions that choose a pool",
+     "kind": "attiva",
+     "cite": "app/views/ip_pool_rules/_form.html.haml:2",
+     "has": "form_for [organization, @server, @ip_pool_rule]"
+    },
+    {
+     "from": "Administration and account settings views",
+     "to": "IP pools and rules",
+     "data": "saved IP pool rule",
+     "kind": "scrive",
+     "cite": "app/controllers/ip_pool_rules_controller.rb:31",
+     "has": "@ip_pool_rule.save"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Administration and account settings views",
+     "kind": "rotta",
+     "what": "IP pools, IP addresses, and IP pool rules routes"
+    }
+   ],
+   "effects": [
+    {
+     "node": "IP pools and rules",
+     "kind": "state change",
+     "what": "outbound IP pools and rules updated"
+    }
+   ]
+  },
+  {
+   "name": "Incoming route and endpoint configuration",
+   "area": "amministrazione",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Organization user",
+    "Routing and endpoints views",
+    "Routes and endpoints",
+    "Domains and tracking domains"
+   ],
+   "arrows": [
+    {
      "from": "Organization user",
      "to": "Routing and endpoints views",
-     "data": "incoming route and HTTP/SMTP/Address endpoint settings",
+     "data": "HTTP, SMTP or address endpoint, and the route that uses it",
      "kind": "attiva",
-     "cite": "app/controllers/routes_controller.rb:18",
-     "has": "def create"
+     "cite": "app/views/routes/_form.html.haml:1",
+     "has": "form_for [organization, @server, @route]"
     },
     {
      "from": "Routing and endpoints views",
      "to": "Routes and endpoints",
-     "data": "saved route and endpoint records",
+     "data": "saved HTTP endpoint",
+     "kind": "scrive",
+     "cite": "app/controllers/http_endpoints_controller.rb:20",
+     "has": "@http_endpoint.save"
+    },
+    {
+     "from": "Routing and endpoints views",
+     "to": "Routes and endpoints",
+     "data": "saved route with its spam mode and endpoints",
      "kind": "scrive",
      "cite": "app/controllers/routes_controller.rb:20",
      "has": "if @route.save"
     },
     {
+     "from": "Domains and tracking domains",
+     "to": "Routing and endpoints views",
+     "data": "domains the route can receive for",
+     "kind": "legge",
+     "cite": "app/views/routes/_form.html.haml:10",
+     "has": "domain_options_for_select(@server"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Routing and endpoints views",
+     "kind": "rotta",
+     "what": "Routes and endpoints CRUD routes"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Routes and endpoints",
+     "kind": "state change",
+     "what": "inbound routes and endpoints updated"
+    }
+   ]
+  },
+  {
+   "name": "Server credential creation and removal",
+   "area": "amministrazione",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Organization user",
+    "Credentials views",
+    "Credentials"
+   ],
+   "arrows": [
+    {
      "from": "Organization user",
      "to": "Credentials views",
-     "data": "SMTP, API, or SMTP-IP credential creation",
+     "data": "type, name and hold setting of an SMTP, API or SMTP-IP credential",
      "kind": "attiva",
-     "cite": "app/controllers/credentials_controller.rb:18",
-     "has": "def create"
+     "cite": "app/views/credentials/_form.html.haml:1",
+     "has": "form_for [organization, @server, @credential]"
     },
     {
      "from": "Credentials views",
@@ -3769,19 +4835,17 @@
      "kind": "scrive",
      "cite": "app/controllers/credentials_controller.rb:20",
      "has": "if @credential.save"
+    },
+    {
+     "from": "Credentials views",
+     "to": "Credentials",
+     "data": "removed credential",
+     "kind": "scrive",
+     "cite": "app/controllers/credentials_controller.rb:36",
+     "has": "@credential.destroy"
     }
    ],
    "entries": [
-    {
-     "node": "Administration and account settings views",
-     "kind": "rotta",
-     "what": "IP pools, IP addresses, and IP pool rules routes"
-    },
-    {
-     "node": "Routing and endpoints views",
-     "kind": "rotta",
-     "what": "Routes and endpoints CRUD routes"
-    },
     {
      "node": "Credentials views",
      "kind": "rotta",
@@ -3790,24 +4854,14 @@
    ],
    "effects": [
     {
-     "node": "IP pools and rules",
-     "kind": "state change",
-     "what": "outbound IP pools and rules updated"
-    },
-    {
-     "node": "Routes and endpoints",
-     "kind": "state change",
-     "what": "inbound routes and endpoints updated"
-    },
-    {
      "node": "Credentials",
      "kind": "state change",
-     "what": "API/SMTP credentials created"
+     "what": "clients can sign in with the new credential, or no longer with the removed one"
     }
    ]
   },
   {
-   "name": "Scheduled DNS checks, deletion actions, and queue tidying",
+   "name": "Periodic DNS re-check of domains",
    "area": "esercizio",
    "types": [
     "operativo"
@@ -3817,11 +4871,7 @@
     "Worker locks and schedule state",
     "Domains and tracking domains",
     "DNS nameservers",
-    "Webhooks and webhook queue",
-    "Organizations and servers",
-    "Message database",
-    "Queued messages",
-    "Stored messages and raw bodies"
+    "Webhooks and webhook queue"
    ],
    "arrows": [
     {
@@ -3865,20 +4915,59 @@
      "has": "WebhookRequest.trigger(owner, \"DomainDNSError\""
     },
     {
-     "from": "Organizations and servers",
-     "to": "Scheduled maintenance tasks",
-     "data": "soft-deleted organizations and servers",
-     "kind": "legge",
-     "cite": "app/scheduled_tasks/action_deletions_scheduled_task.rb:6",
-     "has": "Organization.deleted.each"
+     "from": "Scheduled maintenance tasks",
+     "to": "Domains and tracking domains",
+     "data": "updated DNS statuses, or a pending DKIM key made active",
+     "kind": "scrive",
+     "cite": "app/models/concerns/has_dns_checks.rb:21",
+     "has": "save!"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Scheduled maintenance tasks",
+     "kind": "orario",
+     "what": "CheckAllDNSScheduledTask at quarter past each hour, run by the worker that holds the tasks role"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Worker locks and schedule state",
+     "kind": "state change",
+     "what": "next_run_after updated"
     },
     {
-     "from": "Scheduled maintenance tasks",
-     "to": "Message database",
-     "data": "DROP DATABASE on permanently destroyed server",
-     "kind": "scrive",
-     "cite": "app/models/server.rb:101",
-     "has": "message_db.provisioner.drop"
+     "node": "Domains and tracking domains",
+     "kind": "state change",
+     "what": "DNS statuses updated"
+    },
+    {
+     "node": "Webhooks and webhook queue",
+     "kind": "state change",
+     "what": "DomainDNSError webhook queued when a domain of a server fails"
+    }
+   ]
+  },
+  {
+   "name": "Cleanup of stale queue locks and expired holds",
+   "area": "esercizio",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Queued messages",
+    "Scheduled maintenance tasks",
+    "Stored messages and raw bodies",
+    "Deliveries and spam checks"
+   ],
+   "arrows": [
+    {
+     "from": "Queued messages",
+     "to": "Scheduled maintenance tasks",
+     "data": "queued messages whose lock is older than the configured days",
+     "kind": "legge",
+     "cite": "app/scheduled_tasks/tidy_queued_messages_task.rb:6",
+     "has": "with_stale_lock"
     },
     {
      "from": "Scheduled maintenance tasks",
@@ -3889,41 +4978,44 @@
      "has": "message.destroy"
     },
     {
+     "from": "Stored messages and raw bodies",
+     "to": "Scheduled maintenance tasks",
+     "data": "held messages past their expiry",
+     "kind": "legge",
+     "cite": "app/scheduled_tasks/expire_held_messages_scheduled_task.rb:7",
+     "has": "server.message_db.messages("
+    },
+    {
      "from": "Scheduled maintenance tasks",
-     "to": "Stored messages and raw bodies",
-     "data": "cancellation of expired held messages",
+     "to": "Deliveries and spam checks",
+     "data": "HoldCancelled entry for each expired hold",
      "kind": "scrive",
-     "cite": "app/scheduled_tasks/expire_held_messages_scheduled_task.rb:12",
-     "has": "messages.each(&:cancel_hold)"
+     "cite": "lib/postal/message_db/message.rb:556",
+     "has": "create_delivery(\"HoldCancelled\""
     }
    ],
    "entries": [
     {
      "node": "Scheduled maintenance tasks",
      "kind": "orario",
-     "what": "Worker tasks loop waking every 60 seconds and running due tasks"
+     "what": "TidyQueuedMessagesTask at quarter to each hour and ExpireHeldMessagesScheduledTask at quarter past"
     }
    ],
    "effects": [
-    {
-     "node": "Worker locks and schedule state",
-     "kind": "state change",
-     "what": "next_run_after updated"
-    },
     {
      "node": "Queued messages",
      "kind": "state change",
      "what": "stale locks purged"
     },
     {
-     "node": "Message database",
+     "node": "Deliveries and spam checks",
      "kind": "state change",
-     "what": "deleted server databases dropped"
+     "what": "expired holds cancelled"
     }
    ]
   },
   {
-   "name": "Process health checks, metrics, error reporting, and logging",
+   "name": "Health checks and metrics scraping",
    "area": "esercizio",
    "types": [
     "tecnico"
@@ -3931,12 +5023,7 @@
    "nodes": [
     "Prometheus",
     "Worker health and metrics server",
-    "SMTP health and metrics server",
-    "Background worker",
-    "SMTP server",
-    "Web application",
-    "Sentry",
-    "Graylog"
+    "SMTP health and metrics server"
    ],
    "arrows": [
     {
@@ -3970,54 +5057,6 @@
      "kind": "trasferisce",
      "cite": "app/lib/smtp_server/server.rb:312",
      "has": "postal_smtp_server_connections_total"
-    },
-    {
-     "from": "Background worker",
-     "to": "Sentry",
-     "data": "captured job and task exceptions",
-     "kind": "chiama",
-     "cite": "app/lib/worker/process.rb:289",
-     "has": "Sentry.capture_exception(e)"
-    },
-    {
-     "from": "SMTP server",
-     "to": "Sentry",
-     "data": "captured SMTP socket/client exceptions",
-     "kind": "chiama",
-     "cite": "app/lib/smtp_server/server.rb:140",
-     "has": "Sentry.capture_exception(e"
-    },
-    {
-     "from": "Web application",
-     "to": "Sentry",
-     "data": "captured Rails and TrackingMiddleware exceptions",
-     "kind": "chiama",
-     "cite": "config/initializers/sentry.rb:6",
-     "has": "Sentry.init"
-    },
-    {
-     "from": "Web application",
-     "to": "Graylog",
-     "data": "structured request and mailer GELF log events",
-     "kind": "chiama",
-     "cite": "lib/postal/config.rb:133",
-     "has": "GELF::Notifier.new"
-    },
-    {
-     "from": "Background worker",
-     "to": "Graylog",
-     "data": "structured worker job and task GELF log events",
-     "kind": "chiama",
-     "cite": "app/lib/worker/process.rb:277",
-     "has": "Postal.logger"
-    },
-    {
-     "from": "SMTP server",
-     "to": "Graylog",
-     "data": "structured SMTP connection and protocol GELF log events",
-     "kind": "chiama",
-     "cite": "app/lib/smtp_server/server.rb:308",
-     "has": "Postal.logger"
     }
    ],
    "entries": [
@@ -4037,7 +5076,90 @@
      "node": "Prometheus",
      "kind": "returned value",
      "what": "metrics scraped"
+    }
+   ]
+  },
+  {
+   "name": "Error reporting and log shipping",
+   "area": "esercizio",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Background worker",
+    "Sentry",
+    "SMTP server",
+    "Web application",
+    "Graylog"
+   ],
+   "arrows": [
+    {
+     "from": "Background worker",
+     "to": "Sentry",
+     "data": "captured job and task exceptions",
+     "kind": "chiama",
+     "cite": "app/lib/worker/process.rb:289",
+     "has": "Sentry.capture_exception(e)"
     },
+    {
+     "from": "SMTP server",
+     "to": "Sentry",
+     "data": "captured SMTP socket/client exceptions",
+     "kind": "chiama",
+     "cite": "app/lib/smtp_server/server.rb:140",
+     "has": "Sentry.capture_exception(e"
+    },
+    {
+     "from": "Web application",
+     "to": "Sentry",
+     "data": "captured exceptions of the tracking middleware",
+     "kind": "chiama",
+     "cite": "lib/tracking_middleware.rb:48",
+     "has": "Sentry.capture_exception(e)"
+    },
+    {
+     "from": "Web application",
+     "to": "Graylog",
+     "data": "structured request and mailer log events over GELF",
+     "kind": "chiama",
+     "cite": "config/initializers/logging.rb:37",
+     "has": "Postal.logger.info(string, **payload)"
+    },
+    {
+     "from": "Background worker",
+     "to": "Graylog",
+     "data": "structured worker job and task GELF log events",
+     "kind": "chiama",
+     "cite": "app/lib/worker/process.rb:287",
+     "has": "logger.error \"#{e.class} (#{e.message})\""
+    },
+    {
+     "from": "SMTP server",
+     "to": "Graylog",
+     "data": "structured SMTP connection and protocol GELF log events",
+     "kind": "chiama",
+     "cite": "app/lib/smtp_server/server.rb:88",
+     "has": "logger.info \"Listening on"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Background worker",
+     "kind": "cambio di un dato",
+     "what": "an exception in a job or task, or a log line"
+    },
+    {
+     "node": "SMTP server",
+     "kind": "cambio di un dato",
+     "what": "an exception on a connection, or a log line"
+    },
+    {
+     "node": "Web application",
+     "kind": "cambio di un dato",
+     "what": "an exception, or a finished request"
+    }
+   ],
+   "effects": [
     {
      "node": "Sentry",
      "kind": "state change",
@@ -4086,8 +5208,8 @@
      "to": "MariaDB",
      "data": "DDL statements updating main Postal schema",
      "kind": "scrive",
-     "cite": "config/database.yml:10",
-     "has": "Postal::Config.main_db.database"
+     "cite": "lib/tasks/postal.rake:38",
+     "has": "Rake::Task[\"db:schema:load\"].invoke"
     },
     {
      "from": "CLI and operational scripts",
@@ -4122,6 +5244,131 @@
    ]
   },
   {
+   "name": "Return-path DKIM record printed for the administrator",
+   "area": "esercizio",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Administrator",
+    "CLI and operational scripts",
+    "Configuration and signing key files"
+   ],
+   "arrows": [
+    {
+     "from": "Administrator",
+     "to": "CLI and operational scripts",
+     "data": "bin/postal default-dkim-record",
+     "kind": "attiva",
+     "cite": "bin/postal:44",
+     "has": "script/default_dkim_record.rb"
+    },
+    {
+     "from": "Configuration and signing key files",
+     "to": "CLI and operational scripts",
+     "data": "public half of the RSA signing key",
+     "kind": "legge",
+     "cite": "lib/postal/config.rb:123",
+     "has": "signer.private_key.public_key"
+    },
+    {
+     "from": "CLI and operational scripts",
+     "to": "Administrator",
+     "data": "TXT record to publish in the DNS",
+     "kind": "trasferisce",
+     "cite": "script/default_dkim_record.rb:5",
+     "has": "puts Postal.rp_dkim_dns_record"
+    }
+   ],
+   "entries": [
+    {
+     "node": "CLI and operational scripts",
+     "kind": "comando",
+     "what": "bin/postal default-dkim-record"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Administrator",
+     "kind": "returned value",
+     "what": "DKIM record of the return-path domain printed"
+    }
+   ]
+  },
+  {
+   "name": "Process start with the wait for pending migrations",
+   "area": "esercizio",
+   "types": [
+    "tecnico",
+    "operativo"
+   ],
+   "nodes": [
+    "Configuration and signing key files",
+    "Web server runtime and assets",
+    "Main database",
+    "SMTP server",
+    "Background worker"
+   ],
+   "arrows": [
+    {
+     "from": "SMTP server",
+     "to": "Web server runtime and assets",
+     "data": "load of the Rails environment, with the same configuration and wait",
+     "kind": "chiama",
+     "cite": "script/smtp_server.rb:6",
+     "has": "require_relative \"../config/environment\""
+    },
+    {
+     "from": "Background worker",
+     "to": "Web server runtime and assets",
+     "data": "load of the Rails environment, with the same configuration and wait",
+     "kind": "chiama",
+     "cite": "script/worker.rb:7",
+     "has": "require_relative \"../config/environment\""
+    },
+    {
+     "from": "Configuration and signing key files",
+     "to": "Web server runtime and assets",
+     "data": "environment, .env and YAML configuration merged at boot",
+     "kind": "legge",
+     "cite": "lib/postal/config.rb:54",
+     "has": "File.read(config_file_path)"
+    },
+    {
+     "from": "Main database",
+     "to": "Web server runtime and assets",
+     "data": "number of pending migrations, read again after each pause",
+     "kind": "legge",
+     "cite": "lib/migration_waiter.rb:18",
+     "has": "pending_migrations.size"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Web server runtime and assets",
+     "kind": "avvio di un processo",
+     "what": "start of Puma; the wait runs only when MIGRATION_WAITER_ENABLED is true"
+    },
+    {
+     "node": "SMTP server",
+     "kind": "avvio di un processo",
+     "what": "start of the SMTP server, which loads the Rails environment first"
+    },
+    {
+     "node": "Background worker",
+     "kind": "avvio di un processo",
+     "what": "start of the worker, which loads the Rails environment first"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Web server runtime and assets",
+     "kind": "state change",
+     "what": "process serves once no migration is pending, or exits with an error after the configured attempts"
+    }
+   ]
+  },
+  {
    "name": "CI build, test suite, and container release",
    "area": "esercizio",
    "types": [
@@ -4136,16 +5383,25 @@
     "RubyGems",
     "GitHub Container Registry",
     "Test suite",
-    "MariaDB"
+    "MariaDB",
+    "Github Actions"
    ],
    "arrows": [
     {
      "from": "Developer",
-     "to": "CI and image release workflow",
-     "data": "git push triggering CI workflow",
+     "to": "Github Actions",
+     "data": "git push of a branch",
      "kind": "attiva",
      "cite": ".github/workflows/ci.yml:3",
      "has": "on: [push]"
+    },
+    {
+     "from": "Github Actions",
+     "to": "CI and image release workflow",
+     "data": "run of the CI workflow",
+     "kind": "attiva",
+     "cite": ".github/workflows/ci.yml:22",
+     "has": "runs-on: ubuntu-latest"
     },
     {
      "from": "CI and image release workflow",
@@ -4158,10 +5414,18 @@
     {
      "from": "Docker Hub",
      "to": "Container and deployment configuration",
-     "data": "ruby:3.4.13-slim-bookworm and mariadb base images",
+     "data": "ruby:3.4.13-slim-bookworm base image",
      "kind": "legge",
      "cite": "Dockerfile:1",
      "has": "FROM ruby:3.4.13-slim-bookworm AS base"
+    },
+    {
+     "from": "Docker Hub",
+     "to": "Container and deployment configuration",
+     "data": "mariadb image of the test stack",
+     "kind": "legge",
+     "cite": "docker-compose.yml:23",
+     "has": "image: mariadb"
     },
     {
      "from": "NodeSource",
@@ -4182,10 +5446,18 @@
     {
      "from": "Container and deployment configuration",
      "to": "GitHub Container Registry",
-     "data": "pushed ci, branch, latest, and stable images",
+     "data": "pushed ci image, and the latest or branch image",
      "kind": "scrive",
      "cite": ".github/workflows/ci.yml:36",
      "has": "ghcr.io/postalserver/postal:ci-"
+    },
+    {
+     "from": "GitHub Container Registry",
+     "to": "CI and image release workflow",
+     "data": "CI image pulled for the test job",
+     "kind": "legge",
+     "cite": ".github/workflows/ci.yml:55",
+     "has": "docker compose pull"
     },
     {
      "from": "CI and image release workflow",
@@ -4200,8 +5472,8 @@
      "to": "MariaDB",
      "data": "test schema setup and RSpec database queries",
      "kind": "scrive",
-     "cite": "docker-compose.yml:22",
-     "has": "mariadb:"
+     "cite": "spec/rails_helper.rb:23",
+     "has": "maintain_test_schema!"
     }
    ],
    "entries": [
@@ -4215,12 +5487,132 @@
     {
      "node": "GitHub Container Registry",
      "kind": "state change",
-     "what": "CI and release container images published"
+     "what": "CI, latest and branch container images published"
     },
     {
      "node": "Test suite",
      "kind": "returned value",
      "what": "RSpec suite pass/fail status"
+    }
+   ]
+  },
+  {
+   "name": "Versioned release and stable image publication",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Developer",
+    "Github Actions",
+    "CI and image release workflow",
+    "GitHub",
+    "Container and deployment configuration",
+    "GitHub Container Registry"
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Github Actions",
+     "data": "merge of the release pull request into main",
+     "kind": "attiva",
+     "cite": ".github/workflows/ci.yml:8",
+     "has": "refs/heads/main"
+    },
+    {
+     "from": "Github Actions",
+     "to": "CI and image release workflow",
+     "data": "release-please and publish-image jobs",
+     "kind": "attiva",
+     "cite": ".github/workflows/ci.yml:114",
+     "has": "needs: [build, test, release-please]"
+    },
+    {
+     "from": "CI and image release workflow",
+     "to": "GitHub",
+     "data": "release pull request, then tag and GitHub release",
+     "kind": "chiama",
+     "cite": ".github/workflows/ci.yml:15",
+     "has": "release-please-action"
+    },
+    {
+     "from": "CI and image release workflow",
+     "to": "Container and deployment configuration",
+     "data": "multi-stage build of the full target with the released version",
+     "kind": "chiama",
+     "cite": ".github/workflows/ci.yml:133",
+     "has": "target: full"
+    },
+    {
+     "from": "Container and deployment configuration",
+     "to": "GitHub Container Registry",
+     "data": "stable and versioned images",
+     "kind": "scrive",
+     "cite": ".github/workflows/ci.yml:129",
+     "has": "postal:stable"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Github Actions",
+     "kind": "evento del repository",
+     "what": "push to the main branch"
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "kind": "state change",
+     "what": "release pull request updated, or tag and release created"
+    },
+    {
+     "node": "GitHub Container Registry",
+     "kind": "state change",
+     "what": "stable and versioned images published when a release is created"
+    }
+   ]
+  },
+  {
+   "name": "Closing of stale issues and pull requests",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Github Actions",
+    "Stale issue closer",
+    "GitHub"
+   ],
+   "arrows": [
+    {
+     "from": "Github Actions",
+     "to": "Stale issue closer",
+     "data": "daily schedule at 01:30 UTC, or a manual run",
+     "kind": "attiva",
+     "cite": ".github/workflows/close.yml:4",
+     "has": "cron: '30 1 * * *'"
+    },
+    {
+     "from": "Stale issue closer",
+     "to": "GitHub",
+     "data": "stale label and message, then closure after the declared days",
+     "kind": "chiama",
+     "cite": ".github/workflows/close.yml:13",
+     "has": "actions/stale@v9"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Stale issue closer",
+     "kind": "orario",
+     "what": "daily at 01:30 UTC"
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "kind": "state change",
+     "what": "inactive issues and pull requests marked or closed"
     }
    ]
   }
@@ -4276,8 +5668,8 @@
    "why": "contain only empty .keep placeholder files in git (vendored frontend assets live under app/assets/javascripts/application/vendor/ and app/assets/stylesheets/application/vendor/)"
   },
   {
-   "what": "docker/ci-config/ contains a tracked signing key file",
-   "why": "secret key file excluded from inspection and citations per security rules; referenced only via docker-compose.yml volume mount"
+   "what": "docker/ci-config/ holds a tracked private key and belongs to no node",
+   "why": "secrets.json cites the key only by its first line; docker-compose.yml:8 mounts the folder and docker-compose.yml:9 points POSTAL_SIGNING_KEY_PATH at it"
   },
   {
    "what": "track_certificates table in db/schema.rb:285 has no ActiveRecord model or code references",
@@ -4285,11 +5677,15 @@
   },
   {
    "what": "UserInvite model (app/models/user_invite.rb) and UserController#new/#create actions have no routes in config/routes.rb",
-   "why": "legacy invitation flow left in codebase without active routes; its Gravatar avatar_url method is likewise unreferenced by active views"
+   "why": "legacy invitation flow left in the code without routes and nothing creates an invite; its avatar_url method, the only place that names Gravatar, has no caller, so Gravatar is not a node of the map"
   },
   {
    "what": "external reverse proxy terminating HTTPS and setting X-Postal-Track-Host: 1 is outside this repository",
    "why": "Postal expects a reverse proxy (e.g., Caddy or Nginx from postalserver/install) in front of Puma to route tracking hostnames"
+  },
+  {
+   "what": "the nodes Postal and Repository automation are in no flow",
+   "why": "they only group the parts inside them, which hold the flows"
   }
  ]
 }

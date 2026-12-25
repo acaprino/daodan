@@ -73,8 +73,8 @@ def local(tmp_path, monkeypatch):
     return path
 
 
-class _PublicAdvisoryForPrivateSource(AssertionError):
-    """D09.2. The recorded registry was ignored when matching a resolved package."""
+def _origins(eco, stated):
+    return [{"ecosystem": eco, "path": path, "origins": rows} for path, rows in stated.items()]
 
 
 # D09.1: one recorded selection, without a checkout, package manager or live feed.
@@ -83,12 +83,7 @@ class _PublicAdvisoryForPrivateSource(AssertionError):
     ("pypi", "our_lib", "1.9", "1.10", "CVE-2000-0001", "python-project", "pyproject.toml"),
     ("crates", "widget", "1.9.9", "2.0.0", "RUSTSEC-test", "cargo-crate", "Cargo.toml"),
 ], ids=["npm", "pypi", "crates"])
-@pytest.mark.parametrize("case", [
-    "affected", "fixed", "no-catalog",
-    pytest.param("private", marks=pytest.mark.xfail(
-        strict=True, raises=_PublicAdvisoryForPrivateSource,
-        reason="D09.2: a private registry is ignored when matching the public package of the same name and version")),
-])
+@pytest.mark.parametrize("case", ["affected", "fixed", "no-catalog", "private"])
 def test_minimum_product_recorded_selection(local, eco, name, affected, fixed, advisory, kind, manifest, case):
     selected = {"ecosystem": eco, "name": name, "version": fixed if case == "fixed" else affected,
                 "path": manifest, "direct": True}
@@ -98,10 +93,8 @@ def test_minimum_product_recorded_selection(local, eco, name, affected, fixed, a
     if case == "private":
         # The only declared source is private. A coincident public name and release prove no identity.
         origins = ["https://packages.example.invalid"]
-        if eco == "npm":
-            facts["node_declarations"] = [{"root": ".", "registries": origins}]
-        else:
-            unit["registries"] = origins
+        facts["package_origins"] = _origins(eco, {".": {"*": origins[0]}})
+        (unit if eco != "npm" else facts.setdefault("node_declarations", [{"root": "."}])[0])["registries"] = origins
 
     report = scan.report(None if case == "no-catalog" else local, stack, facts)
     component, = report["components"]
@@ -110,18 +103,179 @@ def test_minimum_product_recorded_selection(local, eco, name, affected, fixed, a
         assert report["state"] == "unavailable" and not report["findings"]
         assert component["state"] == "missing_feed" and report["coverage"]["incomplete"] == 1
     elif case == "private":
-        if report["findings"]:
-            finding, = report["findings"]
-            assert (finding["ecosystem"], finding["id"], finding["version"]) == (eco, advisory, affected)
-            assert finding["name"] == catalog.key(eco, name)
-            assert component["state"] == "checked" and report["checked"] == 1
-            raise _PublicAdvisoryForPrivateSource(f"{eco}: {advisory} for a private selection")
-        assert report["state"] != "ready" and report["checked"] == 0
-        assert report["coverage"]["uncertain"] + report["coverage"]["incomplete"] == 1
+        assert not report["findings"] and report["state"] != "ready" and report["checked"] == 0
+        assert (component["state"], component["origin"]) == ("unsupported_source", origins[0])
+        assert report["coverage"]["incomplete"] == 1
     else:
         assert component["state"] == "checked" and report["coverage"]["checked"] == 1
         assert [row["id"] for row in report["findings"]] == ([advisory] if case == "affected" else [])
         assert report["coverage"]["affected"] == int(case == "affected")
+
+
+PRIVATE = "https://packages.example.invalid"
+
+
+# D09.2, DR-D17: the module's own folder states where it takes the package from.
+@pytest.mark.parametrize("eco,name,version,kind", [
+    ("npm", "@scope/example", "2.1.0", "npm-package"), ("pypi", "our_lib", "1.9", "python-project"),
+    ("crates", "widget", "1.9.9", "cargo-crate")], ids=["npm", "pypi", "crates"])
+@pytest.mark.parametrize("order", [("web", "tool"), ("tool", "web")])
+def test_one_release_from_two_sources_is_checked_only_where_it_is_the_public_one(local, eco, name, version, kind, order):
+    stack = {"modules": [{"id": module, "resolved_libraries": [
+        {"ecosystem": eco, "name": name, "version": version, "path": f"{module}/lock"}]} for module in order]}
+    unit = {"kind": kind, "root": "tool", "registries": [PRIVATE]}
+    report = scan.report(local, stack, {"units": [unit], "package_origins": _origins(eco, {"tool": {name: PRIVATE}})})
+    public, private = sorted(report["components"], key=lambda row: "origin" in row)
+    assert (public["state"], public["affected"], "origin" in public) == ("checked", True, False)
+    assert (private["state"], private["origin"], "affected" in private) == ("unsupported_source", PRIVATE, False)
+    assert [[site["module"] for site in row["evidence"]] for row in (public, private)] == [["web"], ["tool"]]
+    [finding] = report["findings"]
+    assert [site["module"] for site in finding["evidence"]] == ["web"]
+    assert not any("tool" in json.dumps(row) for row in report["releases"])
+    [gap] = [row for row in report["coverage_gaps"] if row["kind"] == "unsupported_source"]
+    assert (gap["module"], gap["name"], gap["version"], gap["origin"]) == (
+        "tool", catalog.key(eco, name), version, PRIVATE)
+    assert report["state"] == "partial" and report["gaps"]["unsupported_source"] == 1
+    assert (report["checked"], report["coverage"]["checked"], report["coverage"]["incomplete"]) == (1, 1, 1)
+
+
+NPM = "https://registry.npmjs.org"
+
+
+@pytest.mark.parametrize("stated,origin", [
+    ({"web": {"other": PRIVATE}}, None),  # another package's
+    ({"web": {"@scope/example": PRIVATE}}, PRIVATE),
+    ({"web": {"@scope/": PRIVATE}}, PRIVATE),
+    ({"web": {"@else/": PRIVATE}}, None),
+    ({"web": {"*": PRIVATE}}, PRIVATE),
+    ({"web": {"*": PRIVATE, "@scope/example": NPM}}, None),
+    ({"web": {"@scope/example": "file:"}}, "file:"),
+    ({".": {"*": PRIVATE}}, PRIVATE),  # the workspace's
+    ({"web": {"*": PRIVATE, "@scope/": NPM}}, None),
+    ({"web": {"*": PRIVATE, "@scope/example": "http://registry.npmjs.org"}}, None),
+    ({".": {"*": PRIVATE}, "web": {"*": NPM}}, None),
+    ({"tool": {"*": PRIVATE}}, None),  # a folder beside it
+    ({".": {"@scope/example": PRIVATE}, "web": {"*": NPM}}, PRIVATE),  # the root's lock names it, the member's settings not
+    ({".": {"@scope/": PRIVATE}, "web": {"*": NPM}}, PRIVATE),
+    ({"web": {"*": PRIVATE, "==": NPM}}, None),  # the lock was made before the registry was set
+    ({"web": {"*": PRIVATE, "==": NPM, "@scope/example": PRIVATE}}, PRIVATE),
+    ({".": {"==": NPM}, "web": {"*": PRIVATE}}, PRIVATE),  # a folder that the lock above does not hold
+    ({"web/package.json": {"*": PRIVATE}, "web": {"==": NPM}}, PRIVATE),  # the file itself
+])
+def test_the_nearest_place_that_states_a_source_decides(local, stated, origin):
+    stack = {"modules": [{"id": "web", "resolved_libraries": [
+        {"ecosystem": "npm", "name": "@scope/example", "version": "2.1.0", "path": "web/package.json"}]}]}
+    report = scan.report(local, stack, {"package_origins": _origins("npm", stated)})
+    [component] = report["components"]
+    assert component.get("origin") == origin
+    assert component["state"] == ("unsupported_source" if origin else "checked")
+    assert len(report["findings"]) == (origin is None)
+
+
+def test_the_scope_of_an_alias_does_not_say_where_the_package_it_names_comes_from(local):
+    tree = {"root": ".", "observed_at": 1, "installed": [{"name": "@scope/example", "alias": "@acme/example",
+                                                          "version": "2.1.0", "direct": True, "location": "x"}]}
+    facts = {"node_installations": [tree], "package_origins": _origins("npm", {".": {"@acme/": PRIVATE}})}
+    [component] = scan.report(local, {"modules": []}, facts)["components"]
+    assert component["state"] == "checked"
+
+
+def test_each_member_of_a_shared_lock_states_its_own_origins(local):
+    graph = {"ecosystem": "crates", "path": "Cargo.lock", "nodes": [
+        {"name": root, "version": "1", "manifest": f"{root}/Cargo.toml", "dependencies": [{"to": 2}]}
+        for root in ("app", "core")] + [{"name": "widget", "version": "1.9.9", "dependencies": []}]}
+    facts = {"package_graphs": [graph], "package_origins": _origins("crates", {"core": {"widget": PRIVATE}})}
+    rows = scan.report(local, {"modules": []}, facts)["components"]
+    assert {site["declared_in"]: row["state"] for row in rows for site in row["evidence"]} == {
+        "app/Cargo.toml": "checked", "core/Cargo.toml": "unsupported_source"}
+
+
+PYPI = "https://pypi.org"
+
+
+@pytest.mark.parametrize("stated,private", [
+    # A lock, beside a requirements file with its own index: what no file selects by name is the lock's.
+    ({".": {"==": PYPI}, "requirements.txt": {"*": PRIVATE}}, {"our-lib"}),
+    ({".": {"*": PRIVATE}, "requirements.txt": {"*": PYPI}}, {"six", "loose"}),
+    ({"svc": {"*": PRIVATE}}, {"our-lib", "six", "loose"}),  # a project that the environment of the folder above installs
+    ({"svc": {"six": PRIVATE}}, {"six"}),  # its lock names a package that the root declares too
+    ({"docs/requirements.txt": {"*": PRIVATE}}, set()),  # a file that the environment does not install
+])
+def test_an_installed_python_package_comes_from_where_the_file_that_selects_it_takes_it(local, stated, private):
+    selecting = "svc/pyproject.toml" if "svc" in stated else "requirements.txt"
+    facts = {"units": [{"kind": "python-project", "root": "."}], "package_origins": _origins("pypi", stated),
+             "packages": [{"ecosystem": "pypi", "name": "our-lib", "version": "==1.9", "declared_in": selecting},
+                          {"ecosystem": "pypi", "name": "six", "version": "==1.0", "declared_in": "pyproject.toml"}]}
+    locked = {"id": "svc", "resolved_libraries": [{"ecosystem": "pypi", "name": "six", "version": "1.0",
+                                                   "path": "svc/poetry.lock", "declared_in": "svc/pyproject.toml"}]}
+    environment = {"source": "index", "packages": {".": {"our-lib": "1.9", "six": "1.0", "loose": "1.0"}}}
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr("daodan.core.technologies.python_environments", lambda _: {selecting: ".", "pyproject.toml": "."})
+        report = scan.report(local, {"modules": [locked] if "svc" in stated else []}, facts, environment)
+    assert {row["name"] for row in report["components"] if row["state"] == "unsupported_source"} == private
+    assert bool(report["findings"]) == ("our-lib" not in private)
+
+
+def test_several_files_select_an_installed_or_an_imported_python_package(local):
+    """`docs/requirements.txt` selects it too and is not installed. `requirements.txt` takes it from its own index: the
+    lock's word, which the resolution declared in `pyproject.toml` has, comes first."""
+    facts = {"units": [{"kind": "python-project", "root": "."}],
+             "packages": [{"ecosystem": "pypi", "name": "our-lib", "version": "==1.9", "declared_in": path}
+                          for path in ("requirements.txt", "docs/requirements.txt")],
+             "package_origins": _origins("pypi", {
+                 ".": {"==": PYPI}, "requirements.txt": {"*": PRIVATE}, "docs/requirements.txt": {"*": PRIVATE}})}
+    locked = {"id": ".", "resolved_libraries": [{"ecosystem": "pypi", "name": "our-lib", "version": "1.9",
+                                                 "path": "poetry.lock", "declared_in": "pyproject.toml"}]}
+    environment = {"source": "index", "packages": {".": {"our-lib": "1.9"}}}
+    imports = [{"manager": "pip", "package": "our-lib", "version": "1.9", "path": path, "source": "scip-python",
+                "language": "python"} for path in ("app.py", "docs/conf.py")]
+
+    def origins(files, modules=(locked,)):
+        with pytest.MonkeyPatch.context() as patch:
+            patch.setattr("daodan.core.technologies.python_environments", lambda _: dict.fromkeys(files, "."))
+            rows = scan.report(local, {"modules": modules}, facts, environment, references=imports)["components"]
+        return {site.get("path") or site["kind"]: row.get("origin") for row in rows for site in row["evidence"]
+                if site["kind"] in ("installed", "referenced")}
+
+    assert origins(["pyproject.toml", "requirements.txt"]) == {"installed": None, "app.py": None, "docs/conf.py": PRIVATE}
+    assert origins(["requirements.txt"])["installed"] == PRIVATE
+    facts["package_origins"].pop(1)
+    assert origins(["requirements.txt"], ())["installed"] is None  # not from the index of `docs/requirements.txt`
+
+
+def test_a_python_environment_changes_no_other_origin_and_one_of_several_is_always_the_same(local):
+    """`src/lib.rs` belongs to the crate of `native`, beside a Python project. Its requirements files have an index each."""
+    files = [f"requirements-{letter}.txt" for letter in "hgfedcba"]
+    facts = {"units": [{"kind": "python-project", "root": "."}],
+             "packages": [{"ecosystem": "crates", "name": "widget", "version": "1.9.9", "declared_in": "native/Cargo.toml"},
+                          *({"ecosystem": "pypi", "name": "our-lib", "version": "==1.9", "declared_in": f} for f in files)],
+             "package_origins": [*_origins("crates", {"native": {"widget": PRIVATE}}),
+                                 *_origins("pypi", {f: {"*": f"https://{f[13]}.example"} for f in files})]}
+    reference = {"manager": "cargo", "package": "widget", "version": "1.9.9", "path": "src/lib.rs", "source": "rust-analyzer",
+                 "language": "rust"}
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr("daodan.core.technologies.python_environments", lambda _: dict.fromkeys(files, "."))
+        report = scan.report(local, {"modules": []}, facts, {"source": "index", "packages": {".": {"our-lib": "1.9"}}},
+                             references=[reference])
+    seen = {site["kind"]: row.get("origin") for row in report["components"] for site in row["evidence"]
+            if site["kind"] != "declared"}
+    assert seen == {"referenced": PRIVATE, "installed": "https://a.example"}
+
+
+def test_a_request_or_a_tag_for_another_registry_gets_no_public_candidate(local):
+    request = {"ecosystem": "npm", "name": "pretty", "package_name": "@scope/example"}
+    tree = {"root": "web", "observed_at": 1, "installed": [
+        {"name": "@scope/example", "alias": "pretty", "version": "2.1.0", "tag": "latest", "direct": True,
+         "location": "web/node_modules/pretty"}]}
+    facts = {"packages": [{**request, "version": "^2", "declared_in": "api/package.json"}],
+             "package_origins": _origins("npm", {root: {"pretty": PRIVATE} for root in ("api", "web")}),
+             "node_installations": [tree]}
+    report = scan.report(local, {"modules": []}, facts)
+    assert not (report["findings"] or report["unresolved"] or report["tags"] or report["releases"])
+    assert [(row["state"], row["origin"]) for row in report["components"]] == [("unsupported_source", PRIVATE)] * 2
+    facts["package_origins"] = []
+    report = scan.report(local, {"modules": []}, facts)
+    assert report["findings"] and report["unresolved"][0]["candidates"] and report["tags"]
 
 
 def test_resolutions_and_installations_are_distinct_and_grouped_by_cve(local):
@@ -267,8 +421,9 @@ def test_offline_pipeline_and_cached_modules_recheck_the_feed(local, prefix, tmp
     [release] = data["releases"]
     assert release["eol"] and release["latest"] == "2.1.1" and release["newer"]
     assert finding["malware"] and finding["evidence"][0]["path"] == prefix + "package-lock.json"
-    assert "private.example" not in path.read_text() and "token@" not in path.read_text()
-    assert data["gaps"]["ignored_lock_entries"] == 1
+    assert "token" not in path.read_text() and "x.tgz" not in path.read_text()
+    [private] = [row for row in data["coverage_gaps"] if row["kind"] == "unsupported_source"]
+    assert (private["name"], private["version"], private["origin"]) == ("private", "1.2.3", "https://private.example")
     assert cli.main(["scan", str(manifest)]) == 1
     _update(local, {"npm": _zip(_record("npm", "MAL-b", "other", versions=["1.0.0"]))})
     again = pipeline.run(manifest, discovery_only=True, fast_scan=True)
@@ -387,6 +542,51 @@ def test_bound_service_uses_active_project_and_offline_catalog(local, tmp_path):
     assert found["run_id"] == "example" and found["findings"][0]["id"] == "MAL-a"
     with pytest.raises(ValueError):
         service.security("../another")
+
+
+def test_the_app_the_cli_and_the_mcp_server_give_one_report_with_every_excluded_component(local, tmp_path, capsys, monkeypatch):
+    """D09.2: one inventory and one catalogue, asked from the three surfaces."""
+    import importlib.util
+    from daodan.core import app, mcp_service
+    from test_codebase_map_reactive_server import _load_mcp_server, _run_mcp_check  # a stub of `mcp` without it
+    project = tmp_path / "workspace"
+    files = {
+        "src/main.py": "value = 1\n",
+        "src/web/package.json": json.dumps({"name": "web", "dependencies": {"@scope/example": "2.1.0"}}),
+        "src/web/package-lock.json": json.dumps({"lockfileVersion": 3, "packages": {"node_modules/@scope/example": {
+            "version": "2.1.0", "resolved": "https://registry.npmjs.org/@scope/example/-/example-2.1.0.tgz"}}}),
+        "src/tool/package.json": json.dumps({"name": "tool", "dependencies": {"@scope/example": "2.1.0"}}),
+        "src/tool/.yarnrc.yml": f"npmScopes:\n  scope:\n    npmRegistryServer: {PRIVATE}\n",
+        "src/compose.yaml": "services:\n  cache:\n    image: redis:7.2\n",
+    }
+    for rel, text in files.items():
+        (project / rel).parent.mkdir(parents=True, exist_ok=True)
+        (project / rel).write_text(text, encoding="utf-8")
+    service = mcp_service.MapService(project)
+    service.create_run("src", "one", engine=False)
+    monkeypatch.setattr(app.engines, "recalled", lambda *_: {})  # it reads the person's own deposit of secrets
+    launcher = app.App(tmp_path / "app", environment={})
+    launcher.service, launcher.context = service, {"run_id": "one"}
+    report = json.loads(json.dumps(launcher.security({})))
+    assert cli.main(["scan", str(service.root / "runs/one/snapshot/manifest.sqlite")]) == 1
+    assert {"run_id": "one", **json.loads(capsys.readouterr().out)} == report
+
+    async def check():
+        server, call = _load_mcp_server().create_server(project), ("codebase_map_security", {"run_id": "one"})
+        if importlib.util.find_spec("mcp") is None:
+            answer = await server.call_tool(*call)
+        else:
+            from mcp import Client
+            async with Client(server) as client:
+                answer = json.loads((await client.call_tool(*call)).content[0].text)
+        assert json.loads(json.dumps(answer)) == report
+
+    _run_mcp_check(check())
+    assert {(row["name"], row.get("origin")): row["state"] for row in report["components"]} == {
+        ("@scope/example", None): "checked", ("@scope/example", PRIVATE): "unsupported_source",
+        ("redis", None): "unsupported_ecosystem"}
+    assert report["findings"][0]["id"] == "MAL-a"
+    assert {row["kind"] for row in report["coverage_gaps"]} >= {"unsupported_source", "unsupported_ecosystem"}
 
 
 def _mirror(client, key, files, *, inspect=None):
@@ -808,7 +1008,7 @@ def test_check_runs_once_after_assembly_without_http_links(local, tmp_path, monk
     def unavailable(*args):
         raise ValueError("routes unavailable")
 
-    monkeypatch.setattr(pipeline.LinkCalls, "run", lambda ctx: {"languages": {}})
+    monkeypatch.setattr(pipeline.LinkCalls, "run", lambda ctx: {"available": True, "languages": {}})
     monkeypatch.setattr(pipeline.RunAndObserve, "run", observe)
     monkeypatch.setattr(flows, "cached_links", unavailable)
     monkeypatch.setattr(engine_pass, "indexed_dependencies",
@@ -909,7 +1109,7 @@ def test_a_failed_security_write_leaves_the_graph_usable(tmp_path, monkeypatch):
     def fail(*args):
         raise OSError("no space left")
     monkeypatch.setattr(run_store, "_write_json_atomic", fail)
-    monkeypatch.setattr(pipeline.AssembleGraph, "run", lambda context: {"assembly": {"state": "ready"}})
+    monkeypatch.setattr(pipeline.AssembleGraph, "run", lambda context: {"assembly": {"state": "ready", "gaps": []}})
     result = pipeline.run(manifest, start="assemble_graph")
     assert result["assemble_graph"]["assembly"]["state"] == "ready"
     assert result["check_dependencies"] == {"state": "unavailable", "reason": "no space left"}
@@ -1317,3 +1517,26 @@ def test_projection_of_one_workspace_member_does_not_hide_the_others():
     rows = scan.report(None, stack, {"package_graphs": [graph]})["components"]
     assert [(row["version"], [site["declared_in"] for site in row["evidence"]]) for row in rows] == [
         ("1.0.0", ["a/Cargo.toml"]), ("2.0.0", ["b/Cargo.toml"])]
+
+
+def test_snapshot_uses_verified_fresh_technologies_without_raw_recorded(local, tmp_path, monkeypatch):
+    from daodan.core import premap, technologies
+
+    manifest = tmp_path / "manifest.sqlite"
+    manifest.write_bytes(b"")
+    verified = {"modules": [{"id": "app", "resolved_libraries": [
+        {"ecosystem": "npm", "name": "@scope/example", "version": "2.1.0", "path": "package-lock.json", "direct": True}]}]}
+    facts = {"inputs_digest": "premap-1"}
+
+    monkeypatch.setattr(premap, "current", lambda path: facts)
+    monkeypatch.setattr(technologies, "fresh", lambda path, *, facts=None: verified)
+    monkeypatch.setattr(technologies, "recorded",
+                        lambda path: pytest.fail("scan.snapshot must not call unverified technologies.recorded"))
+
+    result = scan.snapshot(manifest)
+    assert result["state"] == "ready"
+    assert [finding["id"] for finding in result["findings"]] == ["MAL-a"]
+
+    monkeypatch.setattr(technologies, "fresh", lambda path, *, facts=None: None)
+    stale = scan.snapshot(manifest)
+    assert stale["state"] == "unavailable" and "stale" in stale["reason"]

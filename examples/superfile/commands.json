@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "superfile",
   "commit": "59e64c57384bdef070a90323f5b2678a54790e6f",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -18,7 +18,21 @@
       "declared_in": ".github/workflows/superfile-build-test.yml:45",
       "has": "go mod download",
       "what": "Downloads Go module dependencies.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "go",
+            "at": ".github/workflows/superfile-build-test.yml:32"
+          }
+        ],
+        "env": [
+          {
+            "name": "GOMODCACHE",
+            "at": ".github/workflows/superfile-build-test.yml:47"
+          }
+        ]
+      }
     },
     {
       "kind": "builds",
@@ -34,7 +48,26 @@
       "what": "Builds the spf binary on a Unix host.",
       "in_daodan": "not measured",
       "from_docs": true,
-      "note": "Uses a compatible Go toolchain; the script sets CGO_ENABLED as needed."
+      "note": "build.sh runs go build -o ./bin/spf with CGO_ENABLED=1 on macOS (build.sh:5), where the trash code is Objective-C, and CGO_ENABLED=0 elsewhere (build.sh:7).",
+      "also_in": [
+        ".github/workflows/testsuite-run.yml:27",
+        "website/src/content/docs/getting-started/installation.mdx:185",
+        "testsuite/README.md:36"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "go",
+            "at": "README.md:110"
+          }
+        ],
+        "env": [
+          {
+            "name": "CGO_ENABLED",
+            "at": "build.sh:7"
+          }
+        ]
+      }
     },
     {
       "kind": "builds",
@@ -52,7 +85,11 @@
       "has": "go build -o bin/spf.exe",
       "what": "Builds the Windows executable.",
       "in_daodan": "not measured",
-      "from_docs": true
+      "from_docs": true,
+      "also_in": [
+        "testsuite/README.md:63"
+      ],
+      "platform": "windows"
     },
     {
       "kind": "builds",
@@ -70,7 +107,21 @@
       "has": "go build -v ./...",
       "what": "Checks compilation of all Go packages.",
       "in_daodan": "not measured",
-      "note": "CI runs on Linux, macOS and Windows."
+      "note": "CI runs on Linux, macOS and Windows.",
+      "needs": {
+        "tools": [
+          {
+            "name": "go",
+            "at": ".github/workflows/superfile-build-test.yml:32"
+          }
+        ],
+        "env": [
+          {
+            "name": "GOMODCACHE",
+            "at": ".github/workflows/superfile-build-test.yml:52"
+          }
+        ]
+      }
     },
     {
       "kind": "prepares",
@@ -88,7 +139,47 @@
       "has": "winget install --id yorukot.superfile",
       "what": "Installs the published Windows application.",
       "in_daodan": "not measured",
-      "from_docs": true
+      "from_docs": true,
+      "also_in": [
+        "website/src/content/docs/getting-started/installation.mdx:92"
+      ],
+      "platform": "windows"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/yorukot/superfile",
+      "root": ".",
+      "argv": [
+        "git",
+        "clone",
+        "https://github.com/yorukot/superfile.git",
+        "--depth=1"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:117",
+      "has": "git clone https://github.com/yorukot/superfile.git --depth=1",
+      "what": "Downloads the source for a build on the person's computer.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "also_in": [
+        "website/src/content/docs/getting-started/installation.mdx:183"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "git",
+            "at": "README.md:117"
+          }
+        ],
+        "services": [
+          {
+            "name": "GitHub",
+            "at": "README.md:117"
+          }
+        ]
+      },
+      "note": "A shallow clone has no release tags; the build of the website fetches them (website/scripts/sync-versions.mjs:133)."
     },
     {
       "kind": "prepares",
@@ -107,7 +198,16 @@
       "what": "Installs the locally built program on the documented system path.",
       "in_daodan": "not measured",
       "from_docs": true,
-      "note": "Optional Unix install step after ./build.sh. Requires administrator access."
+      "note": "Optional Unix install step after ./build.sh. Requires administrator access.",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "./build.sh"
+          ],
+          "declared_in": "README.md:131"
+        }
+      ]
     },
     {
       "kind": "tests",
@@ -127,7 +227,48 @@
       "in_daodan": "not measured",
       "runner": "go test",
       "scope": "unit",
-      "note": "CI installs exiftool and zoxide on Linux."
+      "note": "On Linux the zoxide test fails without the zoxide program; on the other systems it is skipped (src/internal/model_zoxide_test.go:67).",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "apt-get",
+            "install",
+            "-y",
+            "exiftool",
+            "zoxide"
+          ],
+          "declared_in": ".github/workflows/superfile-build-test.yml:27"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "go",
+            "mod",
+            "download"
+          ],
+          "declared_in": ".github/workflows/superfile-build-test.yml:45"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "exiftool",
+            "at": ".github/workflows/superfile-build-test.yml:27"
+          },
+          {
+            "name": "zoxide",
+            "at": ".github/workflows/superfile-build-test.yml:27"
+          }
+        ],
+        "env": [
+          {
+            "name": "GOMODCACHE",
+            "at": ".github/workflows/superfile-build-test.yml:57"
+          }
+        ]
+      }
     },
     {
       "kind": "tests",
@@ -141,11 +282,40 @@
       "grade": "dichiarato",
       "declared_in": "Makefile:24",
       "has": "./dev.sh --testsuite",
-      "what": "Runs the development workflow and Python integration tests.",
+      "what": "Runs dev.sh --testsuite: go mod tidy, format, lint and unit tests, then the Python end to end suite in a virtual environment, then the build of bin/spf.",
       "in_daodan": "not measured",
       "runner": "composite",
       "scope": "integration",
-      "note": "Requires a Unix shell, Go, Python 3 and a terminal harness. The Unix setup documents tmux."
+      "note": "The suite drives the bin/spf that is already there: dev.sh builds a new one only afterwards (dev.sh:297-303). dev.sh --use-global-env installs the requirements outside a virtual environment (dev.sh:248) and --verbose runs main.py --debug (dev.sh:276).",
+      "targets": [
+        "testsuite"
+      ],
+      "also_in": [
+        "dev.sh:265",
+        "dev.sh:284"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "golangci-lint",
+            "at": "dev.sh:196"
+          },
+          {
+            "name": "python3",
+            "at": "dev.sh:230"
+          },
+          {
+            "name": "tmux",
+            "at": "testsuite/README.md:21"
+          }
+        ],
+        "env": [
+          {
+            "name": "FORCE_COLOR",
+            "at": "Makefile:24"
+          }
+        ]
+      }
     },
     {
       "kind": "starts",
@@ -158,11 +328,11 @@
       "grade": "dichiarato",
       "declared_in": "README.md:151",
       "has": "spf",
-      "what": "Starts the superfile terminal file manager in the current directory.",
+      "what": "Starts the superfile terminal file manager in the folder of the setting default_directory, by default the current one.",
       "in_daodan": "not measured",
       "surface": "tui",
       "interactive": true,
-      "note": "Requires the spf binary built by build.sh on PATH and an interactive terminal.",
+      "note": "Requires an interactive terminal and spf on PATH. Paths given as arguments open one panel each (website/src/content/docs/reference/cli.md:18).",
       "before": [
         {
           "root": ".",
@@ -181,7 +351,11 @@
           ],
           "declared_in": "README.md:137"
         }
-      ]
+      ],
+      "also_in": [
+        "website/src/content/docs/getting-started/installation.mdx:197"
+      ],
+      "interface": "Superfile TUI"
     },
     {
       "kind": "debug",
@@ -198,7 +372,11 @@
       "what": "Prints diagnostic information about the installation and available tools.",
       "in_daodan": "not measured",
       "from_docs": true,
-      "note": "Requires an installed spf on PATH."
+      "note": "Requires an installed spf on PATH.",
+      "also_in": [
+        "SECURITY.md:20",
+        "website/src/content/docs/reference/dependencies.md:9"
+      ]
     },
     {
       "kind": "debug",
@@ -238,7 +416,22 @@
       "declared_in": ".github/workflows/website-ci.yml:54",
       "has": "pnpm install --frozen-lockfile",
       "what": "Installs website dependencies from its own lockfile.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "website/README.md:11"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "pnpm",
+            "at": "website/package.json:27"
+          },
+          {
+            "name": "node",
+            "at": ".github/workflows/website-ci.yml:49"
+          }
+        ]
+      }
     },
     {
       "kind": "starts",
@@ -252,13 +445,27 @@
       "grade": "dichiarato",
       "declared_in": "website/README.md:12",
       "has": "pnpm dev",
-      "what": "Starts the Astro documentation development server.",
+      "what": "Copies the docs of the released versions out of the git tags (scripts/sync-versions.mjs), then starts the Astro development server.",
       "in_daodan": "not measured",
       "surface": "web",
       "from_docs": true,
       "port": 4321,
       "port_in": "website/README.md:12",
-      "note": "Requires website dependencies. Independent from the desktop TUI."
+      "note": "Independent from the terminal program. The search does not work here, because its index is made by the build (website/README.md:14).",
+      "also_in": [
+        "website/package.json:6"
+      ],
+      "before": [
+        {
+          "root": "website",
+          "argv": [
+            "pnpm",
+            "install"
+          ],
+          "declared_in": "website/README.md:11"
+        }
+      ],
+      "interface": "Documentation website"
     },
     {
       "kind": "builds",
@@ -272,19 +479,2530 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/website-ci.yml:60",
       "has": "pnpm build",
-      "what": "Builds the documentation and Pagefind search index.",
+      "what": "Copies the docs of the released versions out of the git tags, builds the static site into dist and creates the Pagefind search index.",
       "in_daodan": "not measured",
-      "note": "CI requires release tags for the versioned documentation sync."
+      "note": "With CI set and no release tag the build stops, unless DOCS_WITHOUT_VERSIONS is set (website/scripts/sync-versions.mjs:150). The workflow only checks the build: it publishes nothing.",
+      "also_in": [
+        "website/package.json:5",
+        "website/README.md:13"
+      ],
+      "before": [
+        {
+          "root": "website",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/website-ci.yml:54"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "git",
+            "at": "website/scripts/sync-versions.mjs:26"
+          }
+        ],
+        "env": [
+          {
+            "name": "CI",
+            "at": "website/scripts/sync-versions.mjs:150"
+          },
+          {
+            "name": "DOCS_WITHOUT_VERSIONS",
+            "at": "website/scripts/sync-versions.mjs:150"
+          },
+          {
+            "name": "GITHUB_WORKSPACE",
+            "at": "website/src/lib/themes.ts:11"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "unit": "superfile-website",
+      "root": "website",
+      "argv": [
+        "pnpm",
+        "run",
+        "preview"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "website/package.json:8",
+      "has": "\"preview\":",
+      "what": "Serves the built website locally with Astro preview.",
+      "in_daodan": "not measured",
+      "surface": "web",
+      "port": null,
+      "also_in": [
+        "website/README.md:14"
+      ],
+      "before": [
+        {
+          "root": "website",
+          "argv": [
+            "pnpm",
+            "build"
+          ],
+          "declared_in": "website/README.md:13"
+        }
+      ],
+      "interface": "Documentation website"
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/yorukot/superfile",
+      "root": ".",
+      "argv": [
+        "make",
+        "dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:8",
+      "has": "./dev.sh",
+      "what": "Runs dev.sh: go mod tidy, format, lint, Go tests and the build of bin/spf. It is the default target of the Makefile.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "Makefile:4",
+        "dev.sh:301"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "golangci-lint",
+            "at": "dev.sh:196"
+          }
+        ],
+        "env": [
+          {
+            "name": "FORCE_COLOR",
+            "at": "Makefile:8"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/yorukot/superfile",
+      "root": ".",
+      "argv": [
+        "make",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:12",
+      "has": "./dev.sh --skip-tests",
+      "what": "Runs dev.sh without the tests: go mod tidy, format, lint and the build of bin/spf.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "dev.sh:301"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "golangci-lint",
+            "at": "dev.sh:196"
+          }
+        ],
+        "env": [
+          {
+            "name": "FORCE_COLOR",
+            "at": "Makefile:12"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "tests",
+      "unit": "github.com/yorukot/superfile",
+      "root": ".",
+      "argv": [
+        "make",
+        "test"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:16",
+      "has": "go test ./...",
+      "what": "Runs the Go test suite across the module.",
+      "in_daodan": "not measured",
+      "runner": "go test",
+      "scope": "unit",
+      "also_in": [
+        "dev.sh:214"
+      ]
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/yorukot/superfile",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "apt-get",
+        "install",
+        "-y",
+        "exiftool",
+        "zoxide"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/superfile-build-test.yml:27",
+      "has": "sudo apt-get install -y exiftool zoxide",
+      "what": "Installs the two programs the Go tests use on Linux.",
+      "in_daodan": "not measured",
+      "platform": "linux",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "apt-get",
+            "update"
+          ],
+          "declared_in": ".github/workflows/superfile-build-test.yml:26"
+        }
+      ]
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/yorukot/superfile",
+      "root": ".",
+      "argv": [
+        "go",
+        "mod",
+        "tidy"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/go-mod-tidy.yml:49",
+      "has": "go mod tidy",
+      "what": "Writes go.mod and go.sum again from the imports; the workflow then fails when the two files changed.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "dev.sh:178"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "go",
+            "at": ".github/workflows/go-mod-tidy.yml:36"
+          }
+        ],
+        "env": [
+          {
+            "name": "GOMODCACHE",
+            "at": ".github/workflows/go-mod-tidy.yml:51"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "testsuite",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "apt-get",
+        "install",
+        "-y",
+        "tmux"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/testsuite-run.yml:20",
+      "has": "sudo apt-get install -y tmux",
+      "what": "Installs tmux, the terminal the end to end suite drives.",
+      "in_daodan": "not measured",
+      "platform": "linux",
+      "note": "The same line runs sudo apt-get update first."
+    },
+    {
+      "kind": "prepares",
+      "unit": "testsuite",
+      "root": ".",
+      "argv": [
+        "timeout",
+        "1s",
+        "bin/spf"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/testsuite-run.yml:31",
+      "has": "timeout 1s bin/spf",
+      "what": "Starts the built program for one second, so that it writes its configuration folders before the suite.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "./build.sh"
+          ],
+          "declared_in": ".github/workflows/testsuite-run.yml:27"
+        }
+      ],
+      "note": "The step may fail (continue-on-error, line 32). It also prints the paths with bin/spf path-list."
+    },
+    {
+      "kind": "prepares",
+      "unit": "testsuite",
+      "root": ".",
+      "argv": [
+        "sed",
+        "-i",
+        "s/debug = false/debug = true/g",
+        "/home/runner/.config/superfile/config.toml"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/testsuite-run.yml:34",
+      "has": "sed -i 's/debug = false/debug = true/g'",
+      "what": "Turns on the debug log in the configuration the program wrote.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "timeout",
+            "1s",
+            "bin/spf"
+          ],
+          "declared_in": ".github/workflows/testsuite-run.yml:31"
+        }
+      ],
+      "platform": "linux",
+      "note": "The suite starts spf with src/superfile_config/config.toml instead (testsuite/core/base_test.py:60 and 95), so the setting changed here does not reach its tests."
+    },
+    {
+      "kind": "prepares",
+      "unit": "testsuite",
+      "root": ".",
+      "argv": [
+        "pip",
+        "install",
+        "-r",
+        "testsuite/requirements.txt"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/testsuite-run.yml:42",
+      "has": "pip install -r testsuite/requirements.txt",
+      "what": "Installs the Python requirements of the end to end suite.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "python 3.15",
+            "at": ".github/workflows/testsuite-run.yml:39"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "tests",
+      "unit": "testsuite",
+      "root": ".",
+      "argv": [
+        "python",
+        "testsuite/main.py",
+        "-d"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/testsuite-run.yml:45",
+      "has": "python testsuite/main.py -d",
+      "what": "Runs the end to end suite with debug logs: each test starts bin/spf in tmux, sends keys and checks the files.",
+      "in_daodan": "not measured",
+      "runner": "testsuite/main.py",
+      "scope": "integration",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "./build.sh"
+          ],
+          "declared_in": ".github/workflows/testsuite-run.yml:27"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pip",
+            "install",
+            "-r",
+            "testsuite/requirements.txt"
+          ],
+          "declared_in": ".github/workflows/testsuite-run.yml:42"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "tmux",
+            "at": ".github/workflows/testsuite-run.yml:20"
+          }
+        ],
+        "env": [
+          {
+            "name": "XDG_DATA_HOME",
+            "at": "testsuite/core/fs_manager.py:20"
+          }
+        ]
+      },
+      "platform": "linux"
+    },
+    {
+      "kind": "prepares",
+      "unit": "testsuite",
+      "root": "testsuite",
+      "argv": [
+        "python3",
+        "-m",
+        "venv",
+        ".venv"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "testsuite/README.md:27",
+      "has": "python3 -m venv .venv",
+      "what": "Creates the Python virtual environment of the suite.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "testsuite/README.md:54",
+        "dev.sh:65"
+      ],
+      "from_docs": true
+    },
+    {
+      "kind": "prepares",
+      "unit": "testsuite",
+      "root": "testsuite",
+      "argv": [
+        ".venv/bin/pip",
+        "install",
+        "--upgrade",
+        "pip"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "testsuite/README.md:28",
+      "has": ".venv/bin/pip install --upgrade pip",
+      "what": "Updates pip in the virtual environment.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "testsuite/README.md:55",
+        "dev.sh:95"
+      ],
+      "from_docs": true
+    },
+    {
+      "kind": "prepares",
+      "unit": "testsuite",
+      "root": "testsuite",
+      "argv": [
+        ".venv/bin/pip",
+        "install",
+        "-r",
+        "requirements.txt"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "testsuite/README.md:29",
+      "has": ".venv/bin/pip install -r requirements.txt",
+      "what": "Installs the requirements in the virtual environment.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": "testsuite",
+          "argv": [
+            "python3",
+            "-m",
+            "venv",
+            ".venv"
+          ],
+          "declared_in": "testsuite/README.md:27"
+        }
+      ],
+      "also_in": [
+        "dev.sh:265"
+      ],
+      "from_docs": true
+    },
+    {
+      "kind": "tests",
+      "unit": "testsuite",
+      "root": "testsuite",
+      "argv": [
+        ".venv/bin/python3",
+        "main.py"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "testsuite/README.md:41",
+      "has": ".venv/bin/python3 main.py",
+      "what": "Runs the end to end suite on macOS or Linux.",
+      "in_daodan": "not measured",
+      "runner": "testsuite/main.py",
+      "scope": "integration",
+      "before": [
+        {
+          "root": "testsuite",
+          "argv": [
+            ".venv/bin/pip",
+            "install",
+            "-r",
+            "requirements.txt"
+          ],
+          "declared_in": "testsuite/README.md:29"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "./build.sh"
+          ],
+          "declared_in": "testsuite/README.md:36"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "tmux",
+            "at": "testsuite/README.md:21"
+          }
+        ]
+      },
+      "also_in": [
+        "dev.sh:284"
+      ],
+      "note": "Options: --debug, --close-wait-time, --spf-path and --tests (testsuite/main.py:34-41).",
+      "from_docs": true
+    },
+    {
+      "kind": "prepares",
+      "unit": "testsuite",
+      "root": "testsuite",
+      "argv": [
+        ".venv\\Scripts\\pip",
+        "install",
+        "-r",
+        "requirements.txt"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "testsuite/README.md:56",
+      "has": ".venv\\Scripts\\pip install -r requirements.txt",
+      "what": "Installs the requirements in the virtual environment on Windows.",
+      "in_daodan": "not measured",
+      "platform": "windows",
+      "before": [
+        {
+          "root": "testsuite",
+          "argv": [
+            "python3",
+            "-m",
+            "venv",
+            ".venv"
+          ],
+          "declared_in": "testsuite/README.md:54"
+        }
+      ],
+      "from_docs": true
+    },
+    {
+      "kind": "tests",
+      "unit": "testsuite",
+      "root": "testsuite",
+      "argv": [
+        ".venv\\Scripts\\python",
+        "main.py"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "testsuite/README.md:71",
+      "has": ".venv\\Scripts\\python main.py",
+      "what": "Runs the end to end suite on Windows, where pyautogui sends the keys to the program in focus.",
+      "in_daodan": "not measured",
+      "runner": "testsuite/main.py",
+      "scope": "integration",
+      "platform": "windows",
+      "interactive": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "go",
+            "build",
+            "-o",
+            "bin/spf.exe"
+          ],
+          "declared_in": "testsuite/README.md:63"
+        }
+      ],
+      "note": "Without --spf-path the suite looks for bin/spf (testsuite/main.py:51), while the documented build writes bin/spf.exe.",
+      "from_docs": true
+    },
+    {
+      "kind": "tests",
+      "unit": "testsuite",
+      "root": "testsuite",
+      "argv": [
+        "python",
+        "main.py",
+        "-d",
+        "-t",
+        "RenameTest",
+        "CopyTest"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "testsuite/README.md:79",
+      "has": "python main.py -d -t RenameTest CopyTest",
+      "what": "Runs only the named tests, with debug logs.",
+      "in_daodan": "not measured",
+      "runner": "testsuite/main.py",
+      "scope": "integration",
+      "from_docs": true
+    },
+    {
+      "kind": "debug",
+      "unit": "testsuite",
+      "root": ".",
+      "argv": [
+        "tmux",
+        "-L",
+        "superfile",
+        "attach",
+        "-t",
+        "spf_session"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "testsuite/core/tmux_manager.py:11",
+      "has": "tmux -L superfile attach -t spf_session",
+      "what": "Attaches a terminal to the session in which a running test drives spf.",
+      "in_daodan": "not measured",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "tmux",
+            "at": "testsuite/README.md:21"
+          }
+        ]
+      },
+      "platform": "unix"
+    },
+    {
+      "kind": "tests",
+      "unit": "github.com/yorukot/superfile",
+      "root": "src/internal/ui/metadata",
+      "argv": [
+        "go",
+        "test",
+        "-cover"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/internal/ui/metadata/README.md:15",
+      "has": "go test -cover",
+      "what": "Runs the tests of the metadata package with their coverage.",
+      "in_daodan": "not measured",
+      "runner": "go test",
+      "scope": "unit",
+      "from_docs": true
+    },
+    {
+      "kind": "tests",
+      "unit": "github.com/yorukot/superfile",
+      "root": "src/internal/ui/prompt",
+      "argv": [
+        "go",
+        "test",
+        "-cover"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/internal/ui/prompt/README.md:12",
+      "has": "go test -cover",
+      "what": "Runs the tests of the prompt package with their coverage.",
+      "in_daodan": "not measured",
+      "runner": "go test",
+      "scope": "unit",
+      "from_docs": true
+    },
+    {
+      "kind": "tests",
+      "unit": "github.com/yorukot/superfile",
+      "root": "src/internal/ui/prompt",
+      "argv": [
+        "go",
+        "test",
+        "-coverprofile=coverage.out",
+        "&&",
+        "go",
+        "tool",
+        "cover",
+        "-html=coverage.out",
+        "-o",
+        "coverage.html"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/internal/ui/prompt/README.md:15",
+      "has": "go test -coverprofile=coverage.out",
+      "what": "Runs the tests of the prompt package and writes the coverage as an HTML page.",
+      "in_daodan": "not measured",
+      "runner": "go test",
+      "scope": "unit",
+      "shell": true,
+      "from_docs": true
+    },
+    {
+      "kind": "tests",
+      "unit": "github.com/yorukot/superfile",
+      "root": "src/internal/ui/sidebar",
+      "argv": [
+        "go",
+        "test",
+        "-cover"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/internal/ui/sidebar/README.md:15",
+      "has": "go test -cover",
+      "what": "Runs the tests of the sidebar package with their coverage.",
+      "in_daodan": "not measured",
+      "runner": "go test",
+      "scope": "unit",
+      "from_docs": true
+    },
+    {
+      "kind": "tests",
+      "unit": "github.com/yorukot/superfile",
+      "root": "src/internal/ui/zoxide",
+      "argv": [
+        "go",
+        "test",
+        "-cover"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/internal/ui/zoxide/README.md:37",
+      "has": "go test -cover",
+      "what": "Runs the tests of the zoxide package with their coverage.",
+      "in_daodan": "not measured",
+      "runner": "go test",
+      "scope": "unit",
+      "from_docs": true
+    },
+    {
+      "kind": "tests",
+      "unit": "github.com/yorukot/superfile",
+      "root": "src/internal/ui/zoxide",
+      "argv": [
+        "go",
+        "test",
+        "-coverprofile=coverage.out",
+        "&&",
+        "go",
+        "tool",
+        "cover",
+        "-html=coverage.out",
+        "-o",
+        "coverage.html"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/internal/ui/zoxide/README.md:40",
+      "has": "go test -coverprofile=coverage.out",
+      "what": "Runs the tests of the zoxide package and writes the coverage as an HTML page.",
+      "in_daodan": "not measured",
+      "runner": "go test",
+      "scope": "unit",
+      "shell": true,
+      "from_docs": true
+    },
+    {
+      "kind": "tests",
+      "unit": "github.com/yorukot/superfile",
+      "root": ".",
+      "argv": [
+        "go",
+        "test",
+        "-bench=.",
+        "./src/internal"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "src/internal/function_test.go:123",
+      "has": "func Benchmark_renameIfDuplicate",
+      "what": "Runs the one Go benchmark, on the names given to duplicate files, together with the tests of its package.",
+      "in_daodan": "not measured",
+      "runner": "go test",
+      "note": "No script or workflow of the project runs it."
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/yorukot/superfile",
+      "root": ".",
+      "argv": [
+        "go",
+        "install",
+        "github.com/google/go-licenses@v1.6.0"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/notice.yml:54",
+      "has": "go install github.com/google/go-licenses@v1.6.0",
+      "what": "Installs go-licenses, which the notice generator calls.",
+      "in_daodan": "not measured",
+      "needs": {
+        "env": [
+          {
+            "name": "GOMODCACHE",
+            "at": ".github/workflows/notice.yml:56"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/yorukot/superfile",
+      "root": ".",
+      "argv": [
+        "make",
+        "notice"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:32",
+      "has": "go run ./scripts/generate_notice.go",
+      "what": "Generates NOTICE.md: runs go-licenses for six pairs of system and architecture and joins the sections.",
+      "in_daodan": "not measured",
+      "also_in": [
+        ".github/workflows/notice.yml:59"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "go",
+            "install",
+            "github.com/google/go-licenses@v1.6.0"
+          ],
+          "declared_in": ".github/workflows/notice.yml:54"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "go-licenses",
+            "at": "scripts/generate_notice.go:71"
+          }
+        ],
+        "env": [
+          {
+            "name": "GOOS",
+            "at": "scripts/generate_notice.go:72"
+          },
+          {
+            "name": "GOARCH",
+            "at": "scripts/generate_notice.go:72"
+          }
+        ]
+      },
+      "note": "The workflow then fails when NOTICE.md changed (.github/workflows/notice.yml:65)."
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/yorukot/superfile",
+      "root": ".",
+      "argv": [
+        "nix",
+        "develop",
+        "--extra-experimental-features",
+        "nix-command flakes",
+        ".#",
+        "-c",
+        "gomod2nix"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/update-gomod2nix.yml:24",
+      "has": "nix develop --extra-experimental-features",
+      "what": "Writes gomod2nix.toml again from go.mod inside the Nix development shell.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "nix",
+            "at": ".github/workflows/update-gomod2nix.yml:17"
+          }
+        ]
+      },
+      "configured_in": "flake.nix:69",
+      "note": "When the file changed, the workflow commits it and pushes it to the branch that started it (.github/workflows/update-gomod2nix.yml:29-31)."
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/yorukot/superfile",
+      "root": ".",
+      "argv": [
+        "nix",
+        "develop"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "flake.nix:58",
+      "has": "default = pkgs.mkShell",
+      "what": "Enters the development shell with Go, delve, golangci-lint and gomod2nix.",
+      "in_daodan": "not measured",
+      "configured_in": "flake.nix:59",
+      "also_in": [
+        ".envrc:1"
+      ],
+      "interactive": true,
+      "note": ".envrc loads the same shell through direnv (use flake)."
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/yorukot/superfile",
+      "root": ".",
+      "argv": [
+        "nix",
+        "build",
+        ".#superfile"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "flake.nix:28",
+      "has": "superfile = pkgs.buildGoApplication",
+      "what": "Builds the Nix package of the program from gomod2nix.toml, without the tests.",
+      "in_daodan": "not measured",
+      "configured_in": "flake.nix:33",
+      "note": "doCheck is false, because the zoxide tests fail in the Nix sandbox (flake.nix:35-37)."
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/yorukot/superfile",
+      "root": ".",
+      "argv": [
+        "nix",
+        "run",
+        ".#superfile"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "flake.nix:52",
+      "has": "${packages.superfile}/bin/superfile",
+      "what": "Builds the Nix package and starts the terminal file manager from it.",
+      "in_daodan": "not measured",
+      "surface": "tui",
+      "interactive": true,
+      "note": "Here the program is called superfile, not spf.",
+      "interface": "Superfile TUI"
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/yorukot/superfile",
+      "root": "release",
+      "argv": [
+        "bash",
+        "-euo",
+        "pipefail",
+        "release.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "release/release.sh:1",
+      "has": "bash -euo pipefail",
+      "what": "Builds the program for macOS, Linux and Windows on amd64 and arm64 and packs each one in release/dist, as tar.gz or zip.",
+      "in_daodan": "not measured",
+      "platform": "macos",
+      "also_in": [
+        "release/release.sh:24",
+        "release/release.sh:26",
+        "release/release.sh:38",
+        "release/release.sh:47"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "go",
+            "at": "release/release.sh:8"
+          },
+          {
+            "name": "zip",
+            "at": "release/release.sh:38"
+          },
+          {
+            "name": "tar",
+            "at": "release/release.sh:47"
+          }
+        ],
+        "env": [
+          {
+            "name": "GOOS",
+            "at": "release/release.sh:24"
+          },
+          {
+            "name": "GOARCH",
+            "at": "release/release.sh:24"
+          },
+          {
+            "name": "CGO_ENABLED",
+            "at": "release/release.sh:24"
+          },
+          {
+            "name": "COPYFILE_DISABLE",
+            "at": "release/release.sh:16"
+          }
+        ]
+      },
+      "note": "It must run on macOS, because the macOS build uses cgo (release/release.sh:8-11), and in the folder release, since it goes up one folder to build. The file has no execute permission in git. It uploads nothing."
+    },
+    {
+      "kind": "deploys",
+      "unit": "github.com/yorukot/superfile",
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/winget.yml:13",
+      "has": "vedantmgoyal2009/winget-releaser@v2",
+      "what": "Submits the zip files of a published release to the Windows Package Manager as yorukot.superfile.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "vedantmgoyal2009/winget-releaser@v2",
+        "job": "publish",
+        "step": 1
+      },
+      "platform": "windows",
+      "also_in": [
+        ".github/workflows/winget.yml:15"
+      ],
+      "needs": {
+        "services": [
+          {
+            "name": "WinGet community repository",
+            "at": ".github/workflows/winget.yml:12"
+          }
+        ],
+        "env": [
+          {
+            "name": "WINGET_TOKEN",
+            "at": ".github/workflows/winget.yml:19"
+          }
+        ]
+      },
+      "note": "It starts when a GitHub release that is not a pre-release is published (.github/workflows/winget.yml:4-5)."
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/mirror.yml:19",
+      "has": "yesolutions/mirror-action@master",
+      "what": "Pushes every branch and tag to the mirror of the repository on Codeberg.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "launcher": {
+        "tool": "github-actions",
+        "type": "yesolutions/mirror-action@master",
+        "job": "mirror",
+        "step": 2
+      },
+      "also_in": [
+        ".github/workflows/mirror.yml:21"
+      ],
+      "needs": {
+        "services": [
+          {
+            "name": "Codeberg",
+            "at": ".github/workflows/mirror.yml:21"
+          }
+        ],
+        "env": [
+          {
+            "name": "CODEBERG_TOKEN",
+            "at": ".github/workflows/mirror.yml:23"
+          }
+        ]
+      },
+      "note": "It publishes the source, not a built program, at every push to any branch."
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/yorukot/superfile",
+      "root": ".",
+      "argv": [
+        "bash",
+        "-c",
+        "$(curl -sLo- https://superfile.dev/install.sh)"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:73",
+      "has": "bash -c \"$(curl -sLo- https://superfile.dev/install.sh)\"",
+      "what": "Installs a published release on Linux or macOS: the script finds the latest version, downloads its archive from GitHub and moves spf to /usr/local/bin or ~/.local/bin.",
+      "in_daodan": "not measured",
+      "shell": true,
+      "platform": "unix",
+      "configured_in": "website/public/install.sh:85",
+      "also_in": [
+        "website/src/content/docs/getting-started/installation.mdx:36",
+        "website/src/content/docs/getting-started/installation.mdx:42",
+        "website/src/content/docs/getting-started/installation.mdx:48"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "curl",
+            "at": "website/public/install.sh:43"
+          }
+        ],
+        "services": [
+          {
+            "name": "GitHub",
+            "at": "website/public/install.sh:85"
+          }
+        ],
+        "env": [
+          {
+            "name": "SPF_INSTALL_VERSION",
+            "at": "website/public/install.sh:59"
+          }
+        ]
+      },
+      "note": "The documentation gives wget as the alternative for fetching the script and SPF_INSTALL_VERSION to choose the version.",
+      "from_docs": true
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/yorukot/superfile",
+      "root": ".",
+      "argv": [
+        "powershell",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-Command",
+        "Invoke-Expression ((New-Object System.Net.WebClient).DownloadString('https://superfile.dev/install.ps1'))"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:83",
+      "has": "DownloadString('https://superfile.dev/install.ps1')",
+      "what": "Installs a published release on Windows in the user's Programs folder and adds it to PATH.",
+      "in_daodan": "not measured",
+      "platform": "windows",
+      "configured_in": "website/public/install.ps1:131",
+      "also_in": [
+        "website/src/content/docs/getting-started/installation.mdx:70",
+        "website/src/content/docs/getting-started/installation.mdx:86"
+      ],
+      "needs": {
+        "services": [
+          {
+            "name": "GitHub",
+            "at": "website/public/install.ps1:131"
+          }
+        ],
+        "env": [
+          {
+            "name": "SPF_INSTALL_VERSION",
+            "at": "website/public/install.ps1:40"
+          }
+        ]
+      },
+      "from_docs": true
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/yorukot/superfile",
+      "root": ".",
+      "argv": [
+        "scoop",
+        "install",
+        "superfile"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:97",
+      "has": "scoop install superfile",
+      "what": "Installs the published program on Windows with Scoop.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "platform": "windows",
+      "also_in": [
+        "website/src/content/docs/getting-started/installation.mdx:98"
+      ]
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/yorukot/superfile",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "pacman",
+        "-S",
+        "superfile"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "website/src/content/docs/getting-started/installation.mdx:112",
+      "has": "sudo pacman -S superfile",
+      "what": "Installs the package of Arch Linux.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "platform": "linux",
+      "also_in": [
+        "website/src/lib/install-methods.ts:29"
+      ]
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/yorukot/superfile",
+      "root": ".",
+      "argv": [
+        "yay",
+        "-S",
+        "superfile-git"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "website/src/content/docs/getting-started/installation.mdx:118",
+      "has": "yay -S superfile-git",
+      "what": "Installs the Arch package built from the newest commit.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "platform": "linux"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/yorukot/superfile",
+      "root": ".",
+      "argv": [
+        "brew",
+        "install",
+        "superfile"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "website/src/content/docs/getting-started/installation.mdx:126",
+      "has": "brew install superfile",
+      "what": "Installs the published program with Homebrew.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "also_in": [
+        "website/src/lib/install-methods.ts:26"
+      ]
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/yorukot/superfile",
+      "root": ".",
+      "argv": [
+        "nix",
+        "profile",
+        "install",
+        "github:yorukot/superfile#superfile"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "website/src/content/docs/getting-started/installation.mdx:134",
+      "has": "nix profile install github:yorukot/superfile#superfile",
+      "what": "Installs the Nix package of the repository's flake in the user's profile.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "configured_in": "flake.nix:28",
+      "also_in": [
+        "website/src/lib/install-methods.ts:30"
+      ]
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/yorukot/superfile",
+      "root": ".",
+      "argv": [
+        "pixi",
+        "global",
+        "install",
+        "superfile"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "website/src/content/docs/getting-started/installation.mdx:167",
+      "has": "pixi global install superfile",
+      "what": "Installs the published program with Pixi.",
+      "in_daodan": "not measured",
+      "from_docs": true
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/yorukot/superfile",
+      "root": ".",
+      "argv": [
+        "x",
+        "env",
+        "use",
+        "superfile"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "website/src/content/docs/getting-started/installation.mdx:175",
+      "has": "x env use superfile",
+      "what": "Installs the published program with x-cmd.",
+      "in_daodan": "not measured",
+      "from_docs": true
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/yorukot/superfile",
+      "root": ".",
+      "argv": [
+        "spf",
+        "-c",
+        "/path/to/your/config.toml"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "website/src/content/docs/configure/config-file-path.mdx:46",
+      "has": "spf -c /path/to/your/config.toml",
+      "what": "Starts the file manager with another configuration file.",
+      "in_daodan": "not measured",
+      "surface": "tui",
+      "interactive": true,
+      "from_docs": true,
+      "interface": "Superfile TUI"
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/yorukot/superfile",
+      "root": ".",
+      "argv": [
+        "spf",
+        "--hotkey-file",
+        "/path/to/your/hotkeys.toml"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "website/src/content/docs/configure/config-file-path.mdx:52",
+      "has": "spf --hotkey-file /path/to/your/hotkeys.toml",
+      "what": "Starts the file manager with another file of hotkeys.",
+      "in_daodan": "not measured",
+      "surface": "tui",
+      "interactive": true,
+      "from_docs": true,
+      "interface": "Superfile TUI"
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/yorukot/superfile",
+      "root": ".",
+      "argv": [
+        "spf",
+        "--chooser-file",
+        "$chosen"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "website/src/content/docs/guides/shell-integration.md:30",
+      "has": "spf --chooser-file \"$chosen\"",
+      "what": "Starts the file manager as a file picker: it writes the chosen paths to the file and quits.",
+      "in_daodan": "not measured",
+      "shell": true,
+      "surface": "tui",
+      "interactive": true,
+      "from_docs": true,
+      "interface": "Superfile TUI"
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/yorukot/superfile",
+      "root": ".",
+      "argv": [
+        "spf",
+        "pl"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "website/src/content/docs/configure/config-file-path.mdx:11",
+      "has": "spf pl",
+      "what": "Prints the paths of the configuration, hotkey, log and data files and exits.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "README.md:212",
+        "website/src/content/docs/reference/cli.md:61"
+      ],
+      "note": "With --ld it prints the lastdir file, which the shell functions of cd_on_quit read (cd_on_quit/cd_on_quit.sh:6).",
+      "from_docs": true,
+      "interface": "Command line"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/yorukot/superfile",
+      "root": ".",
+      "argv": [
+        "spf",
+        "--fix-config-file"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "website/src/content/docs/configure/superfile-config.mdx:25",
+      "has": "spf --fix-config-file",
+      "what": "Adds the missing settings to the user's configuration file, after a backup.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "note": "The file is written again and loses its comments, which stay only in the backup beside it."
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/yorukot/superfile",
+      "root": ".",
+      "argv": [
+        "spf",
+        "--fix-hotkeys"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "website/src/content/docs/configure/custom-hotkeys.mdx:45",
+      "has": "spf --fix-hotkeys",
+      "what": "Adds the missing hotkeys to the user's hotkey file, after a backup.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "note": "The file is written again and loses its comments, which stay only in the backup beside it."
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/yorukot/superfile",
+      "root": ".",
+      "argv": [
+        "golangci-lint",
+        "run"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:20",
+      "has": "golangci-lint run",
+      "also_in": [
+        "dev.sh:196"
+      ],
+      "what": "Lints the Go sources with golangci-lint (make lint); dev.sh runs it too before the build.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/yorukot/superfile",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "golangci/golangci-lint-action@v9"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/superfile-build-test.yml:67",
+      "has": "golangci/golangci-lint-action@v9",
+      "what": "Lints the Go sources in CI on Linux and macOS.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/yorukot/superfile",
+      "root": ".",
+      "argv": [
+        "go",
+        "fmt",
+        "./..."
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/superfile-build-test.yml:62",
+      "has": "go fmt ./...",
+      "also_in": [
+        "dev.sh:187"
+      ],
+      "what": "Formats the Go sources; in CI the job then fails when a file changed.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/yorukot/superfile",
+      "root": ".",
+      "argv": [
+        "rm",
+        "-rf",
+        "./bin/"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:28",
+      "has": "rm -rf ./bin/",
+      "what": "Deletes the built programs (make clean).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "superfile-website",
+      "root": "website",
+      "argv": [
+        "prettier",
+        "--write",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "website/package.json:7",
+      "has": "prettier --write .",
+      "also_in": [
+        "website/README.md:15"
+      ],
+      "what": "Formats the files of the website with Prettier.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "superfile-website",
+      "root": "website",
+      "argv": [
+        "pnpm",
+        "exec",
+        "prettier",
+        "--check",
+        "."
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/website-ci.yml:57",
+      "has": "pnpm exec prettier --check .",
+      "what": "Checks in CI the format of the files of the website.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/yorukot/superfile",
+      "root": ".",
+      "argv": [
+        "release/remove_all_spf_config.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "release/remove_all_spf_config.sh:3",
+      "has": "rm -r \"$HOME/.config/superfile\"",
+      "what": "Deletes the configuration, state and data folders of superfile of the current user.",
+      "in_daodan": "not measured",
+      "note": "It erases data."
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/yorukot/superfile",
+      "root": ".",
+      "argv": [
+        "bash",
+        "-c",
+        "$(curl -sLo- https://superfile.dev/uninstall.sh)"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:193",
+      "has": "bash -c \"$(curl -sLo- https://superfile.dev/uninstall.sh)\"",
+      "from_docs": true,
+      "also_in": [
+        "website/src/content/docs/getting-started/installation.mdx:58"
+      ],
+      "what": "Removes the installed program on macOS or Linux with its configuration, data, state and cache folders.",
+      "in_daodan": "not measured",
+      "note": "It erases data."
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/yorukot/superfile",
+      "root": ".",
+      "argv": [
+        "powershell",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-Command",
+        "Invoke-Expression ((New-Object System.Net.WebClient).DownloadString('https://superfile.dev/uninstall.ps1'))"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:205",
+      "has": "powershell -ExecutionPolicy Bypass -Command \"Invoke-Expression ((New-Object System.Net.WebClient).DownloadString('https://superfile.dev/uninstall.ps1'))\"",
+      "from_docs": true,
+      "what": "Removes the installed program on Windows.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/labeler@v6"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/labeler.yml:19",
+      "has": "actions/labeler@v6",
+      "what": "Labels a pull request after the files it changes.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "amannn/action-semantic-pull-request@v6"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/lint-pr-title.yml:19",
+      "has": "amannn/action-semantic-pull-request@v6",
+      "what": "Checks that the title of a pull request follows Conventional Commits; the next steps write or delete a comment about it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/first-interaction@v3"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/first-interaction.yml:17",
+      "has": "actions/first-interaction@v3",
+      "what": "Welcomes a person at the first issue or pull request.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gh",
+        "pr",
+        "edit",
+        "$PR_NUMBER",
+        "--repo",
+        "$REPO",
+        "--add-label",
+        "awaiting pr review"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/default-pr-labels.yml:23",
+      "has": "gh pr edit \"$PR_NUMBER\" --repo \"$REPO\" --add-label \"awaiting pr review\"",
+      "what": "Adds the label that asks for a review to a pull request.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "config:recommended"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".github/renovate.json:3",
+      "has": "config:recommended",
+      "what": "Has Renovate propose the dependency updates and merge the minor and patch ones.",
+      "in_daodan": "not measured"
     }
   ],
-  "environment": [],
+  "environment": [
+    {
+      "name": "FORCE_COLOR",
+      "secret": false,
+      "units": [
+        "github.com/yorukot/superfile"
+      ],
+      "used_for": [
+        "builds",
+        "tests"
+      ],
+      "read_in": "dev.sh:13",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "Makefile:8",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "Makefile:12",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "Makefile:24",
+          "how": "literal"
+        }
+      ],
+      "what": "Set to 1, keeps the colours of dev.sh when it runs under make or without a terminal."
+    },
+    {
+      "name": "MAKEFLAGS",
+      "secret": false,
+      "units": [
+        "github.com/yorukot/superfile"
+      ],
+      "used_for": [
+        "builds",
+        "tests"
+      ],
+      "read_in": "dev.sh:13",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Set by make; dev.sh then writes no colours, unless FORCE_COLOR is 1."
+    },
+    {
+      "name": "VIRTUAL_ENV",
+      "secret": false,
+      "units": [
+        "testsuite"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "dev.sh:88",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Set when a Python virtual environment is active; dev.sh stops when it is empty after the activation."
+    },
+    {
+      "name": "EDITOR",
+      "secret": false,
+      "units": [
+        "github.com/yorukot/superfile"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "src/internal/handle_file_operations.go:506",
+      "required": false,
+      "default_in": "src/internal/handle_file_operations.go:514",
+      "set_in": [],
+      "what": "Editor that opens a file when the setting editor is empty; also printed by spf --debug-info."
+    },
+    {
+      "name": "SYSTEMROOT",
+      "secret": false,
+      "units": [
+        "github.com/yorukot/superfile"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "src/internal/handle_panel_movement.go:80",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Windows folder that holds rundll32.exe, with which a file is opened."
+    },
+    {
+      "name": "TERM",
+      "secret": false,
+      "units": [
+        "github.com/yorukot/superfile"
+      ],
+      "used_for": [
+        "starts",
+        "builds",
+        "debug"
+      ],
+      "read_in": "src/pkg/file_preview/kitty.go:18",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Name of the terminal: decides whether images use the Kitty protocol. dev.sh writes no colours when it is dumb (dev.sh:13)."
+    },
+    {
+      "name": "TERM_PROGRAM",
+      "secret": false,
+      "units": [
+        "github.com/yorukot/superfile"
+      ],
+      "used_for": [
+        "starts",
+        "debug"
+      ],
+      "read_in": "src/pkg/file_preview/kitty.go:17",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Name of the terminal program: decides whether images use the Kitty protocol."
+    },
+    {
+      "name": "RUNEWIDTH_EASTASIAN",
+      "secret": false,
+      "units": [
+        "github.com/yorukot/superfile"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "go.mod:87",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "website/src/content/docs/troubleshooting.md:23",
+          "how": "literal"
+        }
+      ],
+      "what": "Width of the ambiguous characters. The code of the project does not read it: the documentation says to set it to 0 when the borders look wrong, and go-runewidth is the library that measures the text."
+    },
+    {
+      "name": "XDG_CONFIG_HOME",
+      "secret": false,
+      "units": [
+        "github.com/yorukot/superfile"
+      ],
+      "used_for": [
+        "starts",
+        "prepares"
+      ],
+      "read_in": "src/config/fixed_variable.go:34",
+      "required": false,
+      "default_in": "website/public/uninstall.sh:43",
+      "set_in": [],
+      "what": "Base folder of the configuration and themes, read through the library adrg/xdg; the uninstall script reads it too."
+    },
+    {
+      "name": "XDG_DATA_HOME",
+      "secret": false,
+      "units": [
+        "github.com/yorukot/superfile",
+        "testsuite"
+      ],
+      "used_for": [
+        "starts",
+        "tests",
+        "prepares"
+      ],
+      "read_in": "src/internal/trash/trash_linux.go:130",
+      "required": false,
+      "default_in": "src/internal/trash/trash_linux.go:137",
+      "set_in": [
+        {
+          "where": "test",
+          "at": "testsuite/core/fs_manager.py:20",
+          "how": "variable"
+        },
+        {
+          "at": "src/internal/trash/trash_linux_test.go:24",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "testsuite/core/fs_manager.py:74",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
+      "what": "Base folder of the data files and, on Linux, of the trash; also read through adrg/xdg. The end to end suite sets it to a temporary folder."
+    },
+    {
+      "name": "XDG_CACHE_HOME",
+      "secret": false,
+      "units": [
+        "github.com/yorukot/superfile"
+      ],
+      "used_for": [
+        "starts",
+        "prepares"
+      ],
+      "read_in": "src/config/fixed_variable.go:35",
+      "required": false,
+      "default_in": "website/public/uninstall.sh:45",
+      "set_in": [],
+      "what": "Base folder of the cache, read through adrg/xdg; the uninstall script reads it too."
+    },
+    {
+      "name": "XDG_STATE_HOME",
+      "secret": false,
+      "units": [
+        "github.com/yorukot/superfile"
+      ],
+      "used_for": [
+        "starts",
+        "prepares"
+      ],
+      "read_in": "src/config/fixed_variable.go:37",
+      "required": false,
+      "default_in": "website/public/uninstall.sh:46",
+      "set_in": [],
+      "what": "Base folder of the log and of the lastdir file, read through adrg/xdg; the uninstall script reads it too."
+    },
+    {
+      "name": "HOME",
+      "secret": false,
+      "units": [
+        "github.com/yorukot/superfile"
+      ],
+      "used_for": [
+        "starts",
+        "prepares"
+      ],
+      "read_in": "src/internal/trash/trash_linux.go:133",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Home folder of the user (os.UserHomeDir, and the installers)."
+    },
+    {
+      "name": "SHELL",
+      "secret": false,
+      "units": [
+        "github.com/yorukot/superfile"
+      ],
+      "used_for": [
+        "debug",
+        "prepares"
+      ],
+      "read_in": "website/public/install.sh:110",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Login shell: the installer chooses from it which start file receives the new PATH; also printed by spf --debug-info."
+    },
+    {
+      "name": "PATH",
+      "secret": false,
+      "units": [
+        "github.com/yorukot/superfile"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "website/public/install.sh:108",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "website/public/install.ps1:158",
+          "how": "variable"
+        }
+      ],
+      "what": "The installers add the folder of spf to it when it is missing, on Windows as a variable of the user (website/public/install.ps1:158)."
+    },
+    {
+      "name": "SPF_INSTALL_VERSION",
+      "secret": false,
+      "units": [
+        "github.com/yorukot/superfile"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "website/public/install.sh:59",
+      "required": false,
+      "default_in": "website/public/install.sh:59",
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "website/src/content/docs/getting-started/installation.mdx:48",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "website/src/content/docs/getting-started/installation.mdx:86",
+          "how": "literal"
+        }
+      ],
+      "what": "Version to install; without it the scripts ask GitHub for the latest release. install.ps1 reads it too (line 40)."
+    },
+    {
+      "name": "TERM_PROGRAM_VERSION",
+      "secret": false,
+      "units": [
+        "github.com/yorukot/superfile"
+      ],
+      "used_for": [
+        "debug"
+      ],
+      "read_in": "src/cmd/debug_info.go:71",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "TERM_PROGRAM_VERSION, printed by spf --debug-info with the other facts about the terminal session."
+    },
+    {
+      "name": "VISUAL",
+      "secret": false,
+      "units": [
+        "github.com/yorukot/superfile"
+      ],
+      "used_for": [
+        "debug"
+      ],
+      "read_in": "src/cmd/debug_info.go:74",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "VISUAL, printed by spf --debug-info with the other facts about the terminal session."
+    },
+    {
+      "name": "XDG_SESSION_TYPE",
+      "secret": false,
+      "units": [
+        "github.com/yorukot/superfile"
+      ],
+      "used_for": [
+        "debug"
+      ],
+      "read_in": "src/cmd/debug_info.go:75",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "XDG_SESSION_TYPE, printed by spf --debug-info with the other facts about the terminal session."
+    },
+    {
+      "name": "WAYLAND_DISPLAY",
+      "secret": false,
+      "units": [
+        "github.com/yorukot/superfile"
+      ],
+      "used_for": [
+        "debug"
+      ],
+      "read_in": "src/cmd/debug_info.go:76",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "WAYLAND_DISPLAY, printed by spf --debug-info with the other facts about the terminal session."
+    },
+    {
+      "name": "DISPLAY",
+      "secret": false,
+      "units": [
+        "github.com/yorukot/superfile"
+      ],
+      "used_for": [
+        "debug"
+      ],
+      "read_in": "src/cmd/debug_info.go:77",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "DISPLAY, printed by spf --debug-info with the other facts about the terminal session."
+    },
+    {
+      "name": "COMSPEC",
+      "secret": false,
+      "units": [
+        "github.com/yorukot/superfile"
+      ],
+      "used_for": [
+        "debug"
+      ],
+      "read_in": "src/cmd/debug_info.go:65",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "COMSPEC, printed by spf --debug-info with the other facts about the terminal session."
+    },
+    {
+      "name": "APPDATA",
+      "secret": false,
+      "units": [
+        "github.com/yorukot/superfile"
+      ],
+      "used_for": [
+        "debug"
+      ],
+      "read_in": "src/cmd/debug_info.go:66",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "APPDATA, printed by spf --debug-info with the other facts about the terminal session."
+    },
+    {
+      "name": "LOCALAPPDATA",
+      "secret": false,
+      "units": [
+        "github.com/yorukot/superfile"
+      ],
+      "used_for": [
+        "debug"
+      ],
+      "read_in": "src/cmd/debug_info.go:67",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "LOCALAPPDATA, printed by spf --debug-info with the other facts about the terminal session."
+    },
+    {
+      "name": "CGO_ENABLED",
+      "secret": false,
+      "units": [
+        "github.com/yorukot/superfile"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "build.sh:5",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "build.sh:7",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "dev.sh:299",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "dev.sh:301",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "release/release.sh:24",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "release/release.sh:26",
+          "how": "literal"
+        }
+      ],
+      "what": "Read by the go command. It is 1 on macOS, where the trash code needs cgo (src/internal/trash/trash_darwin.go:1), and 0 elsewhere."
+    },
+    {
+      "name": "GOOS",
+      "secret": false,
+      "units": [
+        "github.com/yorukot/superfile"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": "release/release.sh:24",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "release/release.sh:24",
+          "how": "variable"
+        },
+        {
+          "where": "script",
+          "at": "release/release.sh:26",
+          "how": "variable"
+        },
+        {
+          "where": "script",
+          "at": "scripts/generate_notice.go:72",
+          "how": "variable"
+        }
+      ],
+      "what": "System to build for, read by the go command; the notice generator gives it to go-licenses."
+    },
+    {
+      "name": "GOARCH",
+      "secret": false,
+      "units": [
+        "github.com/yorukot/superfile"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "release/release.sh:24",
+          "how": "variable"
+        },
+        {
+          "where": "script",
+          "at": "release/release.sh:26",
+          "how": "variable"
+        },
+        {
+          "where": "script",
+          "at": "scripts/generate_notice.go:72",
+          "how": "variable"
+        }
+      ],
+      "what": "Architecture to build for, read by the go command; the notice generator gives it to go-licenses."
+    },
+    {
+      "name": "COPYFILE_DISABLE",
+      "secret": false,
+      "units": [
+        "github.com/yorukot/superfile"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "release/release.sh:16",
+          "how": "literal"
+        }
+      ],
+      "what": "Keeps the tar of macOS from adding ._ files to the archives. That tar itself reads it."
+    },
+    {
+      "name": "GOMODCACHE",
+      "secret": false,
+      "units": [
+        "github.com/yorukot/superfile"
+      ],
+      "used_for": [
+        "prepares",
+        "builds",
+        "tests"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/superfile-build-test.yml:47",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/superfile-build-test.yml:52",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/superfile-build-test.yml:57",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/go-mod-tidy.yml:51",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/notice.yml:56",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/notice.yml:61",
+          "how": "variable"
+        }
+      ],
+      "what": "Folder of the downloaded Go modules, read by the go command; CI puts it in the runner's temporary folder."
+    },
+    {
+      "name": "SPF_TEST_TRASH_NAME",
+      "secret": false,
+      "units": [
+        "testsuite"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "testsuite/core/trash_utils.py:88",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "test",
+          "at": "testsuite/core/trash_utils.py:97",
+          "how": "variable"
+        }
+      ],
+      "what": "Name to look for in the Windows Recycle Bin: the suite gives it to its PowerShell script."
+    },
+    {
+      "name": "CI",
+      "secret": false,
+      "units": [
+        "superfile-website"
+      ],
+      "used_for": [
+        "builds",
+        "starts"
+      ],
+      "read_in": "website/scripts/sync-versions.mjs:150",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Set by a build service: without release tags the build then stops, instead of making the current docs only."
+    },
+    {
+      "name": "DOCS_WITHOUT_VERSIONS",
+      "secret": false,
+      "units": [
+        "superfile-website"
+      ],
+      "used_for": [
+        "builds",
+        "starts"
+      ],
+      "read_in": "website/scripts/sync-versions.mjs:150",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Set to 1, lets a build service build the current docs without the released versions."
+    },
+    {
+      "name": "GITHUB_WORKSPACE",
+      "secret": false,
+      "units": [
+        "superfile-website"
+      ],
+      "used_for": [
+        "builds",
+        "starts"
+      ],
+      "read_in": "website/src/lib/themes.ts:11",
+      "required": false,
+      "default_in": "website/src/lib/themes.ts:11",
+      "set_in": [],
+      "what": "Folder of the repository from which the site reads the themes and the embedded files (also website/src/components/code.astro:16). GitHub Actions sets it."
+    },
+    {
+      "name": "WINGET_TOKEN",
+      "secret": true,
+      "units": [
+        "github.com/yorukot/superfile"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/winget.yml:19",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/winget.yml:19",
+          "how": "secret"
+        }
+      ],
+      "what": "Repository secret with which winget-releaser opens the request in the Windows Package Manager repository."
+    },
+    {
+      "name": "CODEBERG_TOKEN",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/mirror.yml:23",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/mirror.yml:23",
+          "how": "secret"
+        }
+      ],
+      "what": "Repository secret used as the git password of the user yorukot on Codeberg."
+    },
+    {
+      "name": "GITHUB_TOKEN",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": ".github/workflows/lint-pr-title.yml:22",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/lint-pr-title.yml:22",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/first-interaction.yml:19",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/update-gomod2nix.yml:19",
+          "how": "secret"
+        }
+      ],
+      "what": "Token GitHub Actions gives to each run: checks the title of a pull request, greets new contributors and downloads the Nix inputs."
+    },
+    {
+      "name": "GH_TOKEN",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "maintains"
+      ],
+      "read_in": null,
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/default-pr-labels.yml:20",
+          "how": "secret"
+        }
+      ],
+      "what": "The token of the run, with which gh adds the label to the pull request. gh itself reads it."
+    },
+    {
+      "name": "PR_NUMBER",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "maintains"
+      ],
+      "read_in": ".github/workflows/default-pr-labels.yml:23",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/default-pr-labels.yml:21",
+          "how": "variable"
+        }
+      ],
+      "what": "Number of the pull request that receives the label."
+    },
+    {
+      "name": "REPO",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "maintains"
+      ],
+      "read_in": ".github/workflows/default-pr-labels.yml:23",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/default-pr-labels.yml:22",
+          "how": "variable"
+        }
+      ],
+      "what": "Repository of the pull request that receives the label."
+    }
+  ],
   "logins": [],
   "gaps": [
     {
       "class": "no_login",
       "unit": "github.com/yorukot/superfile",
-      "what": "No account required for local browsing.",
-      "why": "The TUI manages directories accessible to the local user."
+      "what": "The program has no login.",
+      "why": "It works on the files the local user can reach, and its only request over the network, for the latest release, has no credential (src/cmd/main.go:318-322)."
+    },
+    {
+      "class": "external_account_required",
+      "unit": "superfile-website",
+      "what": "Who writes a comment under a docs page needs an account outside the site.",
+      "why": "The page only loads the giscus client (website/src/components/Giscus.astro:34), which keeps the comments as GitHub discussions (website/src/lib/comments.ts:1). The sign-in happens in the frame of giscus and no file here describes it."
+    },
+    {
+      "class": "no_tests",
+      "unit": "superfile-website",
+      "what": "The website has no test.",
+      "why": "website/package.json:4-9 declares build, dev, format and preview only, website-ci.yml checks the format and the build, and no test file was found under website."
+    },
+    {
+      "class": "port_not_declared",
+      "unit": "superfile-website",
+      "what": "Port of pnpm preview.",
+      "why": "website/README.md:12 gives 4321 for pnpm dev only; website/astro.config.mjs has no server setting and website/package.json:8 passes no port."
+    },
+    {
+      "class": "no_debug",
+      "unit": "github.com/yorukot/superfile",
+      "what": "No declared command starts or attaches a debugger.",
+      "why": "The repository has no launch configuration for an editor and no dlv line; delve is only one of the packages of the Nix shell (flake.nix:61). The debug commands listed print facts, raise the log level or attach a terminal to a test."
+    },
+    {
+      "class": "other_kind",
+      "unit": "github.com/yorukot/superfile",
+      "what": "make help (Makefile:35)",
+      "why": "It only prints the list of the Makefile targets."
+    },
+    {
+      "class": "not_established",
+      "unit": "superfile-website",
+      "what": "How superfile.dev is published, and where.",
+      "why": "Only the build is declared (.github/workflows/website-ci.yml:60). website/public/_headers and website/public/_redirects suit a static host and scripts/sync-versions.mjs speaks of a build service, but no file names the host, its project or its settings. The changelog only says that the site moved from superfile.netlify.app (website/src/content/docs/changelog.md:360). Searched the workflows, website and the root for a hosting configuration."
+    },
+    {
+      "class": "not_established",
+      "unit": "github.com/yorukot/superfile",
+      "what": "Who creates the tag and the GitHub release and uploads the archives.",
+      "why": "release/release.sh only fills release/dist, release/release_check.md is a list of two checks, and no workflow creates a release: winget.yml starts from one that exists and install.sh downloads from it (website/public/install.sh:85)."
+    },
+    {
+      "class": "not_established",
+      "unit": "github.com/yorukot/superfile",
+      "what": "The command that records the six VHS tapes.",
+      "why": "vhs/*.tape are scripts for VHS that all write asset/demo.gif (vhs/demo.tape:1), and no script, workflow or document runs vhs or says which tape makes the picture of the README, asset/readme/demo.gif."
+    },
+    {
+      "class": "not_established",
+      "unit": "github.com/yorukot/superfile",
+      "what": "The variables a person can name in the prompt.",
+      "why": "In the prompt of the program ${NAME} is replaced with any variable of the process (src/internal/ui/prompt/tokenize.go:65), so the list of what the program reads has no end."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "github.com/yorukot/superfile",
+      "what": "The packages of Scoop, Arch, Homebrew, Pixi and x-cmd.",
+      "why": "The documentation calls the packages of this list community maintained (website/src/content/docs/getting-started/installation.mdx:101) or only gives the install command; their recipes are in other repositories."
     }
   ]
 }

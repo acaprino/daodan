@@ -26,7 +26,7 @@ from daodan.core.premap.suffix_table import NAMES
 from daodan.core.service_registry import load as load_registry, marked
 from daodan.core.snapshot_store import open_snapshot, resolve_run_snapshot
 from daodan.core.system_levels import NATURES, _contract, natures_asked
-from daodan.core.technologies import module_declaration
+from daodan.core.technologies import REVIEW_FIELDS, module_declaration
 
 STRUCTURE = ("file", "directory", "symbol")
 EVIDENCE = 20  # sites kept per relation, as the envelope keeps
@@ -74,7 +74,7 @@ def _dependencies(module: dict) -> list[dict]:
     rows = [{"name": item["name"], "scope": item["ecosystem"], "state": "declared",
              "source": item["path"] + (f":{item['line']}" if item.get("line") else ""),
              **{k: item[k] for k in ("marker", "group", "target", "alias", "package_name", "role",
-                                     "catalog", "version_from", "conflicts") if item.get(k)},
+                                     "catalog", "version_from", "conflicts", "optional") if item.get(k)},
              **({"declaration_sources": item["sources"]} if item.get("sources") else {}),
              **({"version": item["version"]} if item.get("version") else {})}
             for item in libraries]
@@ -206,17 +206,26 @@ def premap(stack: dict, modules: dict, files: dict, symbols: dict = {}, excluded
         for service in module.get("configured_services", []):
             service_roots.setdefault((service["name"], service["declared_in"]), set()).add(root)
         declared = [tool["declared_in"] for tool in module.get("toolchains", [])]
-        units.append({
+        mod_info = described.get(module["id"], {})
+        unit_desc = mod_info.get("description") or module.get("ai_description") or ""
+        desc_prov = mod_info.get("description_provenance") or ("model" if not mod_info.get("description") and module.get("ai_description") else None)
+        unit_row = {
             "id": module["id"], "name": module["name"], "root": root, "kind": module.get("kind"),
-            "status": described.get(module["id"], {}).get("status"),
-            "description": described.get(module["id"], {}).get("description") or "",
+            "status": mod_info.get("status"),
+            "description": unit_desc,
+            **({"description_provenance": desc_prov} if desc_prov else {}),
+            **{k: module[k] for k in REVIEW_FIELDS if k in module},
             "manifest": next(iter(declared + [item["path"] for item in module.get("libraries", [])]), None),
-            "dependencies": _dependencies(module)})
+            "dependencies": _dependencies(module),
+        }
+        units.append(unit_row)
         library_sources = {item["id"]: item for item in module.get("libraries", []) if item.get("id")}
         installed_versions = defaultdict(set)
         for lib, row in zip(module.get("libraries", []), units[-1]["dependencies"]):
             if lib.get("id") and row.get("installed_version"):
                 installed_versions[lib["id"]].add(row["installed_version"])
+        scopes = module.get("technology_scopes") or {}
+        challenged = {item["id"]: item for item in module.get("challenged_technologies") or () if isinstance(item, dict) and item.get("id")}
         for ident in module.get("technologies", []):
             found = known.get(ident)
             if found is None:
@@ -225,10 +234,29 @@ def premap(stack: dict, modules: dict, files: dict, symbols: dict = {}, excluded
             if sign is None:  # older records did not retain the module's declaring site
                 signs = (s for s in found.get("signs", []) if module_declaration(s))
                 sign = library_sources.get(ident) or next((s for s in signs if any(inside(s["path"], path) for path in paths)), {})
+            review_meta = {}
+            if ident in scopes:
+                review_meta = {"scope": scopes[ident], "review": "supported", "review_provenance": "model"}
+            elif ident in challenged:
+                review_meta = {"scope": challenged[ident].get("scope") or "unknown", "review": "challenged", "review_provenance": "model"}
             technologies.append({"name": found["name"], "category": found.get("category") or "tecnologia",
                                  "source": (sign.get("path") or "") + (f":{sign['line']}" if sign.get("line") else ""),
                                  **({"version": next(iter(installed_versions[ident]))} if len(installed_versions[ident]) == 1 else {}),
-                                 "unit": root, "state": "recognized", **({"mark": ident} if ident in logos else {})})
+                                 "unit": root, "state": "recognized", **review_meta,
+                                 **({"mark": ident} if ident in logos else {})})
+        for sug in module.get("suggested_technologies") or ():
+            cited = (sug.get("cited") or [{}])[0]
+            cite_src = (cited.get("path") or "") + (f":{cited['line']}" if cited.get("line") else "")
+            technologies.append({
+                "name": sug["name"],
+                "category": sug.get("category") or "tecnologia",
+                "source": cite_src,
+                "unit": root,
+                "state": "inferred",
+                "provenance": "model",
+                "scope": sug.get("scope") or "unknown",
+                **({"mark": sug["id"]} if sug.get("id") in logos else {}),
+            })
         technologies.extend({"name": tool["tool"], "category": "toolchain", "version": tool.get("version") or "",
                              "source": tool["declared_in"], "unit": root, "state": "declared"}
                             for tool in module.get("toolchains", []))
@@ -283,7 +311,10 @@ def graph(envelope: dict) -> dict:
 
 def _has_persone(envelope: dict) -> bool:
     """Whether `envelope` carries UI nodes of nature `persone` (`applicazione` or `schermata`)."""
-    return any(item.get("type") in ("applicazione", "schermata") for item in envelope.get("entities", ()))
+    # An unseen host application is an external entity. Its species still puts it on the people level
+    # in _node_level, so view() must include that level when flow() addresses its edges.
+    return any(item.get("type") in ("applicazione", "schermata") or item.get("species") in ("applicazione", "schermata")
+               for item in envelope.get("entities", ()))
 
 
 def _node_level(item: dict) -> str:
@@ -660,37 +691,19 @@ def flows_list(envelope: dict, profile: str | None = None) -> dict:
             **({"profiles": profs} if profs else {})}
 
 
-def flow(
+def _flow_context(
     envelope: dict,
-    ref: str,
     groups: tuple = (),
     symbols_of=None,
     profile: str | None = None,
     natures: list | None = None,
     mode: str = "highlight",
 ) -> dict:
-    """The envelope's flow `ref` step by step with `groups` open in place (`_open`, as `view` opens them).
-
-    Each step, in the order the flow was followed (`n`), goes from `source` to `target` as the graph shows its ends
-    now (a symbol's file, a file's closed group; the same node at both ends is a step inside it), names the step that
-    reached its source (`parent`, none from the entry), and keeps the arc it was (`relation`: ends, type, origin,
-    site) and its site (`proof`, plus any profile configuration site). A step carries `profile` and `condition` only
-    where a profile source establishes them; common steps omit both keys. With `profile`, selects the matching profile
-    variant (or filters steps to common + `profile`); without `profile`, returns all profiles' steps together with any
-    `variants` and `divergences`. With `natures` and `mode="hide"`, `step["edge"]` resolves onto the projected `via`
-    arrow of the hidden-node view. Each closed node the flow crosses (`groups`) lists where it enters (`entries`) and
-    leaves (`exits`): the step and its end inside. A closed group summarises its arrows, and reads as a path from what
-    enters it to what it reaches: `to_prove` lists each such path (a step of the flow into the group, then an arc of
-    the envelope's flows out of it) where no arc inside the group joins the end entered to the end that leaves, the
-    rule of `system_levels._contract`; with one such arc the flow follows it and the path is its steps."""
-    from daodan.core.visual import _site
+    """Precompute shared graph opening, edge indexes and flow step pool once across flows of one envelope."""
     profile = _check_profile(profile)
     if mode not in MODES:
         raise ValueError(f"mode is one of {', '.join(MODES)}")
     asked = None if natures is None else natures_asked(natures)
-    found = next((item for item in envelope.get("flows", []) if item["ref"] == ref), None)
-    if found is None:
-        raise ValueError(f"the run has no flow {json.dumps(ref, ensure_ascii=False)}")
     include_ui = _has_persone(envelope)
     _, entities, _, nodes, owner, holder, opened, read = _open(
         envelope, groups, symbols_of, include_ui=include_ui
@@ -714,6 +727,81 @@ def flow(
         for h_edge in hide_edges:
             for part in h_edge.get("steps") or ():
                 projected_map[part["id"]].append(h_edge)
+    pool = list({
+        (item["source"], item["target"], item["type"], item["site"], item.get("profile")): item
+        for other in envelope.get("flows", []) for item in other["steps"]
+        if (profile is None or item.get("profile") in (None, profile)) and not edge_view.uncertainty(item)
+    }.values())
+    flows_by_ref = {item["ref"]: item for item in envelope.get("flows", [])}
+    return {
+        "profile": profile, "nodes": nodes, "owner": owner, "ends": ends, "by_ends": by_ends,
+        "projected_map": projected_map, "visible_edge_ids": visible_edge_ids,
+        "pool": pool, "flows_by_ref": flows_by_ref,
+    }
+
+
+def flows_all(
+    envelope: dict,
+    groups: tuple = (),
+    symbols_of=None,
+    profile: str | None = None,
+    natures: list | None = None,
+    mode: str = "highlight",
+) -> list[dict]:
+    """Project every flow in `envelope`, computing `_open`, edge indexes and the shared step pool once."""
+    ctx = _flow_context(envelope, groups, symbols_of, profile, natures, mode)
+    return [flow(envelope, item["ref"], groups, symbols_of, profile, natures, mode, _context=ctx)
+            for item in envelope.get("flows", [])]
+
+
+def flow(
+    envelope: dict,
+    ref: str,
+    groups: tuple = (),
+    symbols_of=None,
+    profile: str | None = None,
+    natures: list | None = None,
+    mode: str = "highlight",
+    *,
+    _context: dict | None = None,
+) -> dict:
+    """The envelope's flow `ref` step by step with `groups` open in place (`_open`, as `view` opens them).
+
+    Each step, in the order the flow was followed (`n`), goes from `source` to `target` as the graph shows its ends
+    now (a symbol's file, a file's closed group; the same node at both ends is a step inside it), names the step that
+    reached its source (`parent`, none from the entry), and keeps the arc it was (`relation`: ends, type, origin,
+    site) and its site (`proof`, plus any profile configuration site). A step carries `profile` only where a
+    profile source establishes it, and `condition` where that source or a reference gives one; common steps omit both
+    keys. In a flow whose succession was read in the
+    source, `next` lists what follows a step (`to`, `site`, and `when`, `else` or the `gap` of an unknown condition),
+    is empty where the flow ends and absent where nobody verified it, and `parent` is the first step that leads to it.
+    With `profile`, selects the matching profile variant (or filters steps to common + `profile`); without `profile`, returns all profiles' steps together with any
+    `variants` and `divergences`. With `natures` and `mode="hide"`, `step["edge"]` resolves onto the projected `via`
+    arrow of the hidden-node view. Each closed node the flow crosses (`groups`) lists where it enters (`entries`) and
+    leaves (`exits`): the step and its end inside. A closed group summarises its arrows, and reads as a path from what
+    enters it to what it reaches: `to_prove` lists each such path (a step of the flow into the group, then an arc of
+    the envelope's flows out of it) where no arc inside the group joins the end entered to the end that leaves, the
+    rule of `system_levels._contract`; with one such arc the flow follows it and the path is its steps."""
+    from daodan.core.visual import _site
+    if _context is None:
+        profile = _check_profile(profile)
+        if mode not in MODES:
+            raise ValueError(f"mode is one of {', '.join(MODES)}")
+        if not any(item["ref"] == ref for item in envelope.get("flows", [])):
+            raise ValueError(f"the run has no flow {json.dumps(ref, ensure_ascii=False)}")
+        ctx = _flow_context(envelope, groups, symbols_of, profile, natures, mode)
+    else:
+        ctx = _context
+        profile = ctx["profile"]
+    found = ctx["flows_by_ref"].get(ref)
+    if found is None:
+        raise ValueError(f"the run has no flow {json.dumps(ref, ensure_ascii=False)}")
+    nodes = ctx["nodes"]
+    owner = ctx["owner"]
+    ends = ctx["ends"]
+    by_ends = ctx["by_ends"]
+    projected_map = ctx["projected_map"]
+    visible_edge_ids = ctx["visible_edge_ids"]
 
     def seen(end: str) -> str:
         if end in owner or not end.startswith("symbol:"):
@@ -758,9 +846,17 @@ def flow(
                 if end in nodes and end != held:
                     crossed.setdefault(end, {"id": end, "name": nodes[end]["name"], "entries": [], "exits": []})[side].append(
                         {"step": n, "end": held})
-    pool = list({(item["source"], item["target"], item["type"], item["site"], item.get("profile")): item
-                 for other in envelope.get("flows", []) for item in other["steps"]
-                 if (profile is None or item.get("profile") in (None, profile)) and not edge_view.uncertainty(item)}.values())
+    # A profile that leaves steps out renumbers them: the declared succession holds only for the whole flow.
+    if found.get("succession") and len(raw_steps) == len(found["steps"]):
+        first: dict[int, int] = {}
+        for item in found["succession"]:
+            if "next" in item:
+                steps[item["step"] - 1]["next"] = item["next"]
+            for follower in item.get("next", ()):
+                first.setdefault(follower["to"], item["step"])
+        for step in steps:
+            step["parent"] = first.get(step["n"])
+    pool = ctx["pool"]
     to_prove = []
     for group in sorted(crossed):
         inner = {end for item in pool for end in (item["source"], item["target"]) if seen(end) == group}
@@ -1039,7 +1135,7 @@ def _node(item: dict, name: str, status: str | None = None) -> dict:
             "evidence": item.get("evidence", []), "files": [],
             **{key: item[key] for key in ("surface", "ui_kind", "technology", "root", "analysis_name",
                                           "module_category", "module_kind", "surfaces", "runnable",
-                                          "generators", "field_provenance")
+                                          "generators", "field_provenance", "http_error")
                if item.get(key) is not None},
             # a name or a description chosen by hand (`project_file.applied`), and an open conflict on it
             **{key: True for key in ("manual", "conflict") if item.get(key)}}

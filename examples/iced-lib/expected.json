@@ -23,6 +23,18 @@
   {
    "path": "examples/README.md",
    "language": "Markdown"
+  },
+  {
+   "path": "examples/custom_shader/src/shaders/cubes.wgsl",
+   "language": "WGSL"
+  },
+  {
+   "path": "docs/release_summary.py",
+   "language": "Python"
+  },
+  {
+   "path": "examples/tour/index.html",
+   "language": "HTML"
   }
  ],
  "excluded": [
@@ -63,7 +75,6 @@
     "iced_devtools",
     "iced_tester",
     "iced_highlighter",
-    "iced",
     "iced_test",
     "iced_wgpu"
    ],
@@ -1011,8 +1022,7 @@
     "iced_renderer",
     "iced_runtime",
     "iced_highlighter",
-    "iced_test",
-    "iced_widget"
+    "iced_test"
    ],
    "config": {}
   },
@@ -1126,6 +1136,11 @@
    "tool": "rust",
    "version": "beta",
    "declared_in": ".github/workflows/test.yml#L12"
+  },
+  {
+   "tool": "rust",
+   "version": "nightly-2026-02-20",
+   "declared_in": ".github/workflows/document.yml#L11"
   }
  ],
  "dependencies": [
@@ -2460,9 +2475,70 @@
    "name": "Iced",
    "unit": "todos",
    "evidence": "examples/todos/Cargo.toml#L12"
+  },
+  {
+   "name": "wgpu",
+   "unit": "iced_wgpu",
+   "evidence": "wgpu/Cargo.toml#L42"
+  },
+  {
+   "name": "vello_cpu",
+   "unit": "iced_vello_cpu",
+   "evidence": "vello_cpu/Cargo.toml#L36"
+  },
+  {
+   "name": "Criterion",
+   "unit": "iced",
+   "evidence": "Cargo.toml#L121"
   }
  ],
- "services": [],
+ "services": [
+  {
+   "name": "Github Actions",
+   "kind": "ci",
+   "evidence": ".github/workflows/test.yml#L1"
+  },
+  {
+   "name": "GitHub",
+   "kind": "api",
+   "evidence": "examples/changelog/src/changelog.rs#L344"
+  },
+  {
+   "name": "Github Pages",
+   "kind": "hosting",
+   "evidence": ".github/workflows/document.yml#L39"
+  },
+  {
+   "name": "crates.io",
+   "kind": "registry",
+   "evidence": "Cargo.lock#L8"
+  },
+  {
+   "name": "GitHub Container Registry",
+   "kind": "registry",
+   "evidence": "Cross.toml#L2"
+  },
+  {
+   "name": "Hugging Face",
+   "kind": "http",
+   "evidence": "examples/download_progress/src/main.rs#L116"
+  },
+  {
+   "name": "Civitai API",
+   "kind": "api",
+   "evidence": "examples/gallery/src/civitai.rs#L28"
+  },
+  {
+   "name": "PokéAPI",
+   "kind": "api",
+   "evidence": "examples/pokedex/src/main.rs#L142"
+  },
+  {
+   "name": "RustSec Advisory Database",
+   "kind": "api",
+   "evidence": ".github/workflows/audit.yml#L18"
+  }
+ ],
  "needs": {
   "container": false,
   "reason": "The examples are normally desktop processes or browser WASM builds. CI uses a Rust workspace and platform libraries."
@@ -2471,6 +2547,10 @@
   "The root is a library rather than a standalone executable. Each demonstration is a separate Cargo package.",
   "Workspace dependency versions are shared and inherited by many members. A single Cargo.lock governs the whole workspace.",
   "Todos uses a native JSON file but browser localStorage under WASM.",
-  "CI explicitly separates ordinary, ignored, and all-feature workspace tests and sets the vello_cpu software backend."
+  "CI explicitly separates ordinary, ignored, and all-feature workspace tests and sets the vello_cpu software backend.",
+  "README.md and the comment of core/src/backend.rs still name tiny-skia as the software renderer. The crate is iced_vello_cpu.",
+  "iced and iced_widget name themselves as development dependencies, to turn features on for their tests. This is not a cycle between units.",
+  "iced_beacon has both ends of the debugging protocol, but the server runs only in Comet, a separate program.",
+  "examples/changelog/src/icon.rs is not compiled: main.rs declares only the module changelog, and the font that the file includes is not in the repository."
  ]
 }

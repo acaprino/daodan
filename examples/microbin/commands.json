@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "microbin",
   "commit": "5268924116f87139dc83459893457d8f02ad1149",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "tests",
@@ -164,6 +164,14 @@
       "from_docs": true,
       "declared_in": "README.md:24",
       "has": "cargo install microbin;",
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust toolchain with Cargo (rust-version 1.88.0)",
+            "at": "Cargo.toml:6"
+          }
+        ]
+      },
       "what": "Installs the published microbin crate from crates.io as documented in the README.",
       "in_daodan": "not measured"
     },
@@ -253,9 +261,41 @@
       "declared_in": "docker-setup.sh:38",
       "has": "docker compose --env-file .env up --detach",
       "configured_in": "compose.yaml:3",
-      "what": "Starts the published danielszabo99/microbin:latest container with every MICROBIN_* variable taken from .env; the host port is MICROBIN_PORT mapped to 8080.",
-      "note": "docker-setup.sh first downloads .env and compose.yaml from the master branch into the chosen folder and asks the port and public path.",
-      "in_daodan": "not measured"
+      "needs": {
+        "tools": [
+          {
+            "name": "docker compose",
+            "at": "docker-setup.sh:38"
+          }
+        ],
+        "env": [
+          {
+            "name": "MICROBIN_PORT",
+            "at": "compose.yaml:6"
+          }
+        ]
+      },
+      "what": "Starts the published danielszabo99/microbin:latest container with the MICROBIN_* variables that compose.yaml takes from .env; the host port is MICROBIN_PORT mapped to 8080.",
+      "note": "docker-setup.sh runs it in the installation folder chosen by the operator (line 18), after the two downloads, made with curl -O where wget is missing (line 6), and after writing the port in .env (line 32).",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "wget",
+            "https://raw.githubusercontent.com/szabodanika/microbin/master/.env"
+          ],
+          "declared_in": "docker-setup.sh:19"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "wget",
+            "https://raw.githubusercontent.com/szabodanika/microbin/master/compose.yaml"
+          ],
+          "declared_in": "docker-setup.sh:20"
+        }
+      ]
     },
     {
       "kind": "starts",
@@ -309,6 +349,7 @@
     {
       "kind": "starts",
       "unit": "microbin",
+      "interface": "Web application",
       "root": ".",
       "argv": [
         "cargo",
@@ -320,9 +361,284 @@
       "source": "convention",
       "declared_in": "Cargo.toml:2",
       "has": "name = \"microbin\"",
-      "what": "Starts the pastebin server from source.",
+      "what": "Starts the server from source with the default settings, on 0.0.0.0:8080.",
       "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "configured_in": "src/args.rs:50"
+    },
+    {
+      "kind": "deploys",
+      "unit": "microbin",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "softprops/action-gh-release@v0.1.15",
+        "job": "release",
+        "step": 8,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:137",
+      "has": "softprops/action-gh-release@v0.1.15",
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/release.yml:144"
+          }
+        ]
+      },
+      "what": "Uploads the tar.gz or zip archive of each target of the matrix to the GitHub release of the pushed tag; a tag that does not end in three numbers is a pre-release (line 142).",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "microbin",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@v2",
+        "job": "docker",
+        "step": 5,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:173",
+      "has": "docker/build-push-action@v2",
+      "configured_in": "Dockerfile",
+      "needs": {
+        "env": [
+          {
+            "name": "DOCKERHUB_REPO",
+            "at": ".github/workflows/release.yml:156"
+          },
+          {
+            "name": "DOCKERHUB_USERNAME",
+            "at": ".github/workflows/release.yml:170"
+          },
+          {
+            "name": "DOCKERHUB_TOKEN",
+            "at": ".github/workflows/release.yml:171"
+          }
+        ]
+      },
+      "what": "Builds the image for linux/amd64 and linux/arm64 and pushes it to Docker Hub with the version tags, after the release job of a pushed tag.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "microbin",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions-rs/cargo@v1",
+        "job": "release",
+        "step": 6
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:97",
+      "has": "actions-rs/cargo@v1",
+      "also_in": [
+        ".github/workflows/release.yml:100",
+        ".github/workflows/release.yml:101"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "apt-get",
+            "install",
+            "-y",
+            "libssl-dev"
+          ],
+          "declared_in": ".github/workflows/release.yml:84"
+        }
+      ],
+      "what": "Locked release build of each target of the matrix (build --locked --release --target=${{ matrix.target }} ${{ matrix.cargo-flags }}), with cross instead of cargo where the matrix sets use-cross; the arm64 Windows target is built with --no-default-features --features no-c-deps (line 28).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "microbin",
+      "root": ".",
+      "argv": [
+        "tar",
+        "czf",
+        "$archive",
+        "*"
+      ],
+      "shell": true,
+      "platform": "unix",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:132",
+      "has": "tar czf $archive *",
+      "needs": {
+        "env": [
+          {
+            "name": "target",
+            "at": ".github/workflows/release.yml:107"
+          },
+          {
+            "name": "version",
+            "at": ".github/workflows/release.yml:108"
+          },
+          {
+            "name": "GITHUB_REPOSITORY",
+            "at": ".github/workflows/release.yml:112"
+          },
+          {
+            "name": "RUNNER_OS",
+            "at": ".github/workflows/release.yml:118"
+          }
+        ]
+      },
+      "what": "Packs the binary of a Linux or macOS target in <name>-<version>-<target>.tar.gz.",
+      "note": "Runs in the dist folder that the step creates (lines 122-124), on the Linux and macOS runners.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "microbin",
+      "root": ".",
+      "argv": [
+        "7z",
+        "a",
+        "$archive",
+        "*"
+      ],
+      "shell": true,
+      "platform": "windows",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:128",
+      "has": "7z a $archive *",
+      "needs": {
+        "env": [
+          {
+            "name": "target",
+            "at": ".github/workflows/release.yml:107"
+          },
+          {
+            "name": "version",
+            "at": ".github/workflows/release.yml:108"
+          },
+          {
+            "name": "GITHUB_REPOSITORY",
+            "at": ".github/workflows/release.yml:112"
+          },
+          {
+            "name": "RUNNER_OS",
+            "at": ".github/workflows/release.yml:118"
+          }
+        ]
+      },
+      "what": "Packs the binary of a Windows target in <name>-<version>-<target>.zip.",
+      "note": "Runs in the dist folder that the step creates (lines 122-124), under bash.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "bash",
+        "<(curl -s https://microbin.eu/docker.sh)"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:18",
+      "has": "bash <(curl -s https://microbin.eu/docker.sh)",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "README.md:16"
+          }
+        ]
+      },
+      "what": "Quick Docker installation with the script served by microbin.eu, which is not in the repository.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "./docker-setup.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker-setup.sh:1",
+      "has": "#!/bin/bash",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker compose",
+            "at": "docker-setup.sh:38"
+          },
+          {
+            "name": "wget or curl",
+            "at": "docker-setup.sh:4"
+          }
+        ]
+      },
+      "what": "Interactive installation with Docker: asks the folder, the public path and the port, downloads .env and compose.yaml from the master branch, writes the port in .env and ends with the docker compose start of line 38.",
+      "note": "The default folder is /usr/share/microbin (line 14).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "microbin",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "install",
+        "clippy-sarif",
+        "sarif-fmt"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/rust-clippy.yml:41",
+      "has": "cargo install clippy-sarif sarif-fmt",
+      "what": "Installs the two tools that turn the output of Clippy into a report for GitHub.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "microbin",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "clippy",
+        "--all-features",
+        "--message-format=json",
+        "|",
+        "clippy-sarif",
+        "|",
+        "tee",
+        "rust-clippy-results.sarif",
+        "|",
+        "sarif-fmt"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/rust-clippy.yml:45",
+      "has": "cargo clippy",
+      "what": "Lints the Rust code with Clippy and writes a report, which the next step sends to the code scanning page of GitHub.",
+      "in_daodan": "not measured",
+      "note": "A finding does not fail the job: continue-on-error is on."
     }
   ],
   "environment": [
@@ -366,7 +682,7 @@
           "how": "reference"
         }
       ],
-      "what": "Password of the optional HTTP basic authentication (src/util/auth.rs:16)."
+      "what": "Password of the optional HTTP basic authentication (src/util/auth.rs:16). With the username set and this one unset every request is refused (src/util/auth.rs:19-24), although the comment at .env:16-17 says that it can be left empty."
     },
     {
       "name": "MICROBIN_ADMIN_USERNAME",
@@ -388,7 +704,7 @@
         },
         {
           "where": "env file",
-          "at": ".env",
+          "at": ".env:33",
           "how": "literal"
         }
       ],
@@ -414,7 +730,7 @@
         },
         {
           "where": "env file",
-          "at": ".env",
+          "at": ".env:39",
           "how": "literal"
         }
       ],
@@ -440,7 +756,7 @@
         },
         {
           "where": "env file",
-          "at": ".env",
+          "at": ".env:189",
           "how": "literal"
         }
       ],
@@ -487,7 +803,7 @@
         },
         {
           "where": "env file",
-          "at": ".env",
+          "at": ".env:53",
           "how": "literal"
         }
       ],
@@ -513,7 +829,7 @@
         },
         {
           "where": "env file",
-          "at": ".env",
+          "at": ".env:49",
           "how": "literal"
         }
       ],
@@ -539,7 +855,7 @@
         },
         {
           "where": "env file",
-          "at": ".env",
+          "at": ".env:58",
           "how": "literal"
         }
       ],
@@ -565,11 +881,11 @@
         },
         {
           "where": "env file",
-          "at": ".env",
+          "at": ".env:63",
           "how": "literal"
         }
       ],
-      "what": "Turns off the /list page (src/endpoints/list.rs:18)."
+      "what": "Turns off the /list page (src/endpoints/list.rs:18) and hides its link (templates/header.html:50)."
     },
     {
       "name": "MICROBIN_HIGHLIGHTSYNTAX",
@@ -591,11 +907,11 @@
         },
         {
           "where": "env file",
-          "at": ".env",
+          "at": ".env:69",
           "how": "literal"
         }
       ],
-      "what": "Syntax highlighting of text uploads, true by default (templates/guide.html:24)."
+      "what": "Syntax choice of the upload form and highlighting of text uploads, true by default (templates/index.html:169, templates/upload.html:89, templates/guide.html:24)."
     },
     {
       "name": "MICROBIN_PORT",
@@ -612,7 +928,7 @@
       "set_in": [
         {
           "where": "env file",
-          "at": ".env",
+          "at": ".env:73",
           "how": "literal"
         },
         {
@@ -643,11 +959,11 @@
         },
         {
           "where": "env file",
-          "at": ".env",
+          "at": ".env:78",
           "how": "literal"
         }
       ],
-      "what": "Address the server binds, 0.0.0.0 by default (src/main.rs:166)."
+      "what": "IP address the server binds, 0.0.0.0 by default (src/main.rs:166); a host name is refused, because the setting is an IpAddr (src/args.rs:54)."
     },
     {
       "name": "MICROBIN_PRIVATE",
@@ -669,11 +985,11 @@
         },
         {
           "where": "env file",
-          "at": ".env",
+          "at": ".env:85",
           "how": "literal"
         }
       ],
-      "what": "Offers the private privacy levels in the upload form, true by default (templates/index.html:211)."
+      "what": "Offers the unlisted privacy level in the upload form, true by default (templates/index.html:217)."
     },
     {
       "name": "MICROBIN_PURE_HTML",
@@ -695,7 +1011,7 @@
         },
         {
           "where": "env file",
-          "at": ".env",
+          "at": ".env:91",
           "how": "literal"
         }
       ],
@@ -721,7 +1037,7 @@
         },
         {
           "where": "env file",
-          "at": ".env",
+          "at": ".env:101",
           "how": "literal"
         }
       ],
@@ -751,7 +1067,7 @@
           "how": "variable"
         }
       ],
-      "what": "Public URL of the instance (docker-setup.sh:31 rewrites its line in .env, where it is commented out at .env:109), prefixed to every link and redirect (src/args.rs:164); the admin page warns when it is not set (src/endpoints/admin.rs:66)."
+      "what": "Public URL of the instance, prefixed to every link and redirect (src/args.rs:164); the admin page warns when it is not set (src/endpoints/admin.rs:66). docker-setup.sh:31 rewrites its line in .env, which stays commented out (.env:109), so the answer given to the script has no effect."
     },
     {
       "name": "MICROBIN_SHORT_PATH",
@@ -815,11 +1131,11 @@
         },
         {
           "where": "env file",
-          "at": ".env",
+          "at": ".env:129",
           "how": "literal"
         }
       ],
-      "what": "Read-only mode: with an uploader password set, new uploads need it (src/endpoints/create.rs:325, templates/index.html:263)."
+      "what": "Read-only mode: with an uploader password set, new uploads need it (src/endpoints/create.rs:325, templates/index.html:263). Without an uploader password uploads stay open, although the comment of .env calls it a server-wide lockdown."
     },
     {
       "name": "MICROBIN_SHOW_READ_STATS",
@@ -841,7 +1157,7 @@
         },
         {
           "where": "env file",
-          "at": ".env",
+          "at": ".env:133",
           "how": "literal"
         }
       ],
@@ -888,7 +1204,7 @@
         },
         {
           "where": "env file",
-          "at": ".env",
+          "at": ".env:144",
           "how": "literal"
         }
       ],
@@ -914,7 +1230,7 @@
         },
         {
           "where": "env file",
-          "at": ".env",
+          "at": ".env:151",
           "how": "literal"
         }
       ],
@@ -940,11 +1256,11 @@
         },
         {
           "where": "env file",
-          "at": ".env",
+          "at": ".env:155",
           "how": "literal"
         }
       ],
-      "what": "Offers the burn-after-reads choice, true by default (templates/guide.html:14)."
+      "what": "Offers the burn-after-reads choice, true by default (templates/index.html:123, templates/guide.html:14)."
     },
     {
       "name": "MICROBIN_DEFAULT_BURN_AFTER",
@@ -966,7 +1282,7 @@
         },
         {
           "where": "env file",
-          "at": ".env",
+          "at": ".env:160",
           "how": "literal"
         }
       ],
@@ -992,7 +1308,7 @@
         },
         {
           "where": "env file",
-          "at": ".env",
+          "at": ".env:165",
           "how": "literal"
         }
       ],
@@ -1018,7 +1334,7 @@
         },
         {
           "where": "env file",
-          "at": ".env",
+          "at": ".env:170",
           "how": "literal"
         }
       ],
@@ -1044,7 +1360,7 @@
         },
         {
           "where": "env file",
-          "at": ".env",
+          "at": ".env:174",
           "how": "literal"
         }
       ],
@@ -1070,11 +1386,11 @@
         },
         {
           "where": "env file",
-          "at": ".env",
+          "at": ".env:181",
           "how": "literal"
         }
       ],
-      "what": "Offers the read-only privacy level, true by default (src/endpoints/create.rs:174)."
+      "what": "Offers the read-only privacy level, true by default (templates/index.html:221, src/endpoints/create.rs:174)."
     },
     {
       "name": "MICROBIN_DEFAULT_EXPIRY",
@@ -1096,7 +1412,7 @@
         },
         {
           "where": "env file",
-          "at": ".env",
+          "at": ".env:195",
           "how": "literal"
         }
       ],
@@ -1117,11 +1433,11 @@
       "set_in": [
         {
           "where": "env file",
-          "at": ".env",
+          "at": ".env:201",
           "how": "literal"
         }
       ],
-      "what": "Longest expiry accepted, 1week by default (src/endpoints/create.rs:207)."
+      "what": "Longest expiry accepted, 1week by default (src/endpoints/create.rs:207); compose.yaml does not pass it, so the value of .env has no effect under Compose."
     },
     {
       "name": "MICROBIN_DATA_DIR",
@@ -1143,7 +1459,7 @@
         },
         {
           "where": "env file",
-          "at": ".env",
+          "at": ".env:96",
           "how": "literal"
         }
       ],
@@ -1169,7 +1485,7 @@
         },
         {
           "where": "env file",
-          "at": ".env",
+          "at": ".env:205",
           "how": "literal"
         }
       ],
@@ -1216,7 +1532,7 @@
         },
         {
           "where": "env file",
-          "at": ".env",
+          "at": ".env:216",
           "how": "literal"
         }
       ],
@@ -1242,7 +1558,7 @@
         },
         {
           "where": "env file",
-          "at": ".env",
+          "at": ".env:265",
           "how": "literal"
         }
       ],
@@ -1268,7 +1584,7 @@
         },
         {
           "where": "env file",
-          "at": ".env",
+          "at": ".env:261",
           "how": "literal"
         }
       ],
@@ -1294,7 +1610,7 @@
         },
         {
           "where": "env file",
-          "at": ".env",
+          "at": ".env:255",
           "how": "literal"
         }
       ],
@@ -1320,11 +1636,11 @@
         },
         {
           "where": "env file",
-          "at": ".env",
+          "at": ".env:231",
           "how": "literal"
         }
       ],
-      "what": "Offers the secret level encrypted in the browser, true by default (templates/index.html:211)."
+      "what": "Offers the secret level, encrypted in the browser, true by default (templates/index.html:231)."
     },
     {
       "name": "MICROBIN_ENCRYPTION_SERVER_SIDE",
@@ -1346,11 +1662,11 @@
         },
         {
           "where": "env file",
-          "at": ".env",
+          "at": ".env:224",
           "how": "literal"
         }
       ],
-      "what": "Offers the private levels encrypted on the server, true by default (templates/index.html:211)."
+      "what": "Offers the private level, encrypted on the server, true by default (templates/index.html:228)."
     },
     {
       "name": "MICROBIN_DEFAULT_PRIVACY",
@@ -1393,7 +1709,7 @@
         },
         {
           "where": "env file",
-          "at": ".env",
+          "at": ".env:250",
           "how": "literal"
         }
       ],
@@ -1419,7 +1735,7 @@
         },
         {
           "where": "env file",
-          "at": ".env",
+          "at": ".env:244",
           "how": "literal"
         }
       ],
@@ -1450,7 +1766,7 @@
         "tests",
         "builds"
       ],
-      "read_in": ".github/workflows/rust.yml:10",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1460,7 +1776,7 @@
           "how": "literal"
         }
       ],
-      "what": "Colored cargo output in the Rust CI workflow."
+      "what": "Colored cargo output in the Rust CI workflow; cargo reads it."
     },
     {
       "name": "CARGO_NET_GIT_FETCH_WITH_CLI",
@@ -1471,7 +1787,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": "Dockerfile:12",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1481,7 +1797,7 @@
           "how": "literal"
         }
       ],
-      "what": "Makes cargo fetch git dependencies with the git command during the image build."
+      "what": "Makes cargo, which reads it, fetch git dependencies with the git command during the image build."
     },
     {
       "name": "DEBIAN_FRONTEND",
@@ -1492,7 +1808,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "Dockerfile:5",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1502,7 +1818,7 @@
           "how": "literal"
         }
       ],
-      "what": "Non-interactive apt-get in the build stage."
+      "what": "Non-interactive apt-get in the build stage; debconf, which apt-get runs, reads it."
     },
     {
       "name": "GITHUB_TOKEN",
@@ -1627,7 +1943,10 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/release.yml:118",
+      "read_in": [
+        ".github/workflows/release.yml:118",
+        ".github/workflows/release.yml:126"
+      ],
       "required": true,
       "default_in": null,
       "set_in": [],
@@ -1674,6 +1993,69 @@
         }
       ],
       "what": "Version from the Check Tag step output, used in the archive name."
+    },
+    {
+      "name": "CARGO_PKG_VERSION",
+      "secret": false,
+      "units": [
+        "microbin"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "src/util/version.rs:23",
+        "src/util/version.rs:24"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Version of the crate, set by Cargo at compile time from Cargo.toml:3; compared with the latest release in the admin page."
+    },
+    {
+      "name": "CARGO_PKG_VERSION_MAJOR",
+      "secret": false,
+      "units": [
+        "microbin"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "src/util/version.rs:20",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Major number of the version of the crate, set by Cargo at compile time from Cargo.toml:3; compared with the latest release in the admin page."
+    },
+    {
+      "name": "CARGO_PKG_VERSION_MINOR",
+      "secret": false,
+      "units": [
+        "microbin"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "src/util/version.rs:21",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Minor number of the version of the crate, set by Cargo at compile time from Cargo.toml:3; compared with the latest release in the admin page."
+    },
+    {
+      "name": "CARGO_PKG_VERSION_PATCH",
+      "secret": false,
+      "units": [
+        "microbin"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "src/util/version.rs:22",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Patch number of the version of the crate, set by Cargo at compile time from Cargo.toml:3; compared with the latest release in the admin page."
     }
   ],
   "logins": [
@@ -1720,9 +2102,13 @@
         "Upload editing",
         "Upload removal",
         "Upload list browsing",
-        "Admin dashboard access"
+        "Admin dashboard access",
+        "Secret upload with client-side encryption",
+        "Private upload editing",
+        "Uploader password check",
+        "Update availability check"
       ],
-      "what": "Optional HTTP basic authentication over /, /upload, /list, /edit, /remove, /auth_admin and /admin, active only when MICROBIN_BASIC_AUTH_USERNAME is set."
+      "what": "Optional HTTP basic authentication over the pages and forms of the protected scope (src/main.rs:141-162): /, /{status}, POST /upload, /list, /edit, /edit_private, /submit_edit_private, /remove, /auth_admin and /admin; active only when MICROBIN_BASIC_AUTH_USERNAME is set. Opening, reading raw and downloading an upload stay outside it."
     },
     {
       "interface": "New upload",
@@ -1740,9 +2126,32 @@
       },
       "needed_for": [
         "Uploader password check",
-        "Upload creation"
+        "Upload creation",
+        "Secret upload with client-side encryption"
       ],
       "what": "Uploader password field of the upload form, checked only when MICROBIN_READONLY is on and MICROBIN_UPLOADER_PASSWORD is set."
+    },
+    {
+      "interface": "Password prompt",
+      "unit": "microbin",
+      "method": "form",
+      "at": "templates/auth_upload.html:5",
+      "has": "id=\"auth-form\"",
+      "checked_at": "src/endpoints/pasta.rs:75",
+      "account": {
+        "from": "registration",
+        "env": [],
+        "at": "templates/index.html:242"
+      },
+      "needed_for": [
+        "Protected upload unlocking",
+        "Raw text access",
+        "Encrypted file download",
+        "Upload editing",
+        "Private upload editing",
+        "Upload removal"
+      ],
+      "what": "Password of one upload, chosen by the person who creates it; it is not kept, a right one decrypts the content or the key of the upload. The edit form asks it itself for a read-only upload (templates/edit.html:16)."
     }
   ],
   "gaps": [
@@ -1750,7 +2159,7 @@
       "class": "no_ui_tests",
       "unit": "microbin",
       "what": "No browser or HTTP tests of the pages and routes.",
-      "why": "The only tests are the two #[test] functions of src/util/animalnumbers.rs (lines 32 and 56)."
+      "why": "The only tests are the two #[test] functions of src/util/animalnumbers.rs (lines 32 and 56); .gitignore:17-19 ignores node_modules, playwright-report and test-results, so a browser suite may exist outside the commit."
     },
     {
       "class": "no_debug",
@@ -1759,22 +2168,16 @@
       "why": "The repository has no editor launch file or debug profile; Rust has no attach convention to propose."
     },
     {
-      "class": "other_kind",
-      "unit": "microbin",
-      "what": "Clippy lint of all features converted to SARIF (.github/workflows/rust-clippy.yml:45, after cargo install clippy-sarif sarif-fmt at line 41); release job: archive of each target's binary uploaded to the GitHub release (.github/workflows/release.yml:137) and multi-platform image build and push to Docker Hub (.github/workflows/release.yml:173).",
-      "why": "Lint with code scanning upload and publishing are none of tests, starts, builds, prepares or debug."
-    },
-    {
       "class": "not_established",
       "unit": "microbin",
-      "what": "The release build of each target is a uses: actions-rs/cargo@v1 step with command build (.github/workflows/release.yml:100) and args --locked --release --target=${{ matrix.target }} ${{ matrix.cargo-flags }} (line 101; --no-default-features --features no-c-deps for one target, line 28).",
-      "why": "The arguments are written, but the program is chosen by the action: cargo, or cross where the matrix sets use-cross (line 99)."
+      "what": "The exact program of the release build step (.github/workflows/release.yml:97-101) for each target.",
+      "why": "The action chooses it: cargo, or cross where the matrix sets use-cross (line 99); its code is not in the repository, so the command is recorded with its launcher."
     },
     {
       "class": "environment_file",
       "unit": "microbin",
       "what": ".env is a tracked file of literal values for 35 MICROBIN_* variables, used by docker-setup.sh:38 and README.md:26.",
-      "why": "Its values were not read; only the names were taken."
+      "why": "Its values are not copied here; the places that hold a credential are in secrets.json."
     },
     {
       "class": "secret_in_source",
@@ -1805,6 +2208,12 @@
       "unit": "microbin",
       "what": "The one-line installer bash <(curl -s https://microbin.eu/docker.sh) of README.md:18.",
       "why": "The script is served by microbin.eu; the repository holds docker-setup.sh, which may or may not be the same file."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "microbin",
+      "what": "Publication of the crate on crates.io, from which README.md:24 installs it.",
+      "why": "No workflow, script or document of the repository runs cargo publish."
     }
   ]
 }

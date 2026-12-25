@@ -35,6 +35,14 @@
     {
       "path": "README.md",
       "language": "Markdown"
+    },
+    {
+      "path": ".devcontainer/post-create.sh",
+      "language": "Shell"
+    },
+    {
+      "path": "src-tauri/packages/windows/installer.nsi",
+      "language": "NSIS"
     }
   ],
   "excluded": [
@@ -59,7 +67,8 @@
       "manifest": "package.json",
       "source_roots": [
         "src",
-        "scripts"
+        "scripts",
+        "scripts-workflow"
       ],
       "depends_on": [],
       "config": {
@@ -728,7 +737,7 @@
       "name": "commander",
       "scope": "dev",
       "declared": "^15.0.0",
-      "resolved": null,
+      "resolved": "15.0.0",
       "declared_in": "package.json"
     },
     {
@@ -929,7 +938,7 @@
       "scope": "runtime",
       "declared": "2.5.0",
       "resolved": "2.5.0",
-      "declared_in": "src-tauri/Cargo.toml"
+      "declared_in": "Cargo.toml#workspace.dependencies"
     },
     {
       "unit": "src-tauri",
@@ -937,7 +946,7 @@
       "scope": "runtime",
       "declared": "2.12.7",
       "resolved": "2.12.7",
-      "declared_in": "src-tauri/Cargo.toml"
+      "declared_in": "Cargo.toml#workspace.dependencies"
     },
     {
       "unit": "src-tauri",
@@ -945,7 +954,7 @@
       "scope": "runtime",
       "declared": "0.13.0",
       "resolved": null,
-      "declared_in": "src-tauri/Cargo.toml"
+      "declared_in": "Cargo.toml#workspace.dependencies"
     },
     {
       "unit": "src-tauri",
@@ -953,7 +962,7 @@
       "scope": "runtime",
       "declared": "1.0.105",
       "resolved": "1.0.105",
-      "declared_in": "src-tauri/Cargo.toml"
+      "declared_in": "Cargo.toml#workspace.dependencies"
     },
     {
       "unit": "src-tauri",
@@ -961,7 +970,7 @@
       "scope": "runtime",
       "declared": "1.54.1",
       "resolved": "1.54.1",
-      "declared_in": "src-tauri/Cargo.toml"
+      "declared_in": "Cargo.toml#workspace.dependencies"
     },
     {
       "unit": "src-tauri",
@@ -969,7 +978,7 @@
       "scope": "runtime",
       "declared": "0.4.35",
       "resolved": "0.4.35",
-      "declared_in": "src-tauri/Cargo.toml"
+      "declared_in": "Cargo.toml#workspace.dependencies"
     },
     {
       "unit": "src-tauri",
@@ -977,7 +986,7 @@
       "scope": "runtime",
       "declared": "1.0.229",
       "resolved": "1.0.229",
-      "declared_in": "src-tauri/Cargo.toml"
+      "declared_in": "Cargo.toml#workspace.dependencies"
     },
     {
       "unit": "src-tauri",
@@ -985,7 +994,7 @@
       "scope": "runtime",
       "declared": "1.0.154",
       "resolved": "1.0.154",
-      "declared_in": "src-tauri/Cargo.toml"
+      "declared_in": "Cargo.toml#workspace.dependencies"
     },
     {
       "unit": "src-tauri",
@@ -993,7 +1002,7 @@
       "scope": "runtime",
       "declared": "0.10.0",
       "resolved": "0.10.0",
-      "declared_in": "src-tauri/Cargo.toml"
+      "declared_in": "Cargo.toml#workspace.dependencies"
     },
     {
       "unit": "src-tauri",
@@ -1009,7 +1018,7 @@
       "scope": "runtime",
       "declared": "0.6.5",
       "resolved": "0.6.5",
-      "declared_in": "src-tauri/Cargo.toml"
+      "declared_in": "Cargo.toml#workspace.dependencies"
     },
     {
       "unit": "src-tauri",
@@ -1065,7 +1074,7 @@
       "scope": "runtime",
       "declared": "0.4.45",
       "resolved": "0.4.45",
-      "declared_in": "src-tauri/Cargo.toml"
+      "declared_in": "Cargo.toml#workspace.dependencies"
     },
     {
       "unit": "src-tauri",
@@ -1097,7 +1106,7 @@
       "scope": "runtime",
       "declared": "0.13.5",
       "resolved": null,
-      "declared_in": "src-tauri/Cargo.toml"
+      "declared_in": "Cargo.toml#workspace.dependencies"
     },
     {
       "unit": "src-tauri",
@@ -1225,7 +1234,7 @@
       "scope": "runtime",
       "declared": "0.3.34",
       "resolved": "0.3.34",
-      "declared_in": "src-tauri/Cargo.toml"
+      "declared_in": "Cargo.toml#workspace.dependencies"
     },
     {
       "unit": "src-tauri",
@@ -1265,7 +1274,7 @@
       "scope": "runtime",
       "declared": "0.1.44",
       "resolved": "0.1.44",
-      "declared_in": "src-tauri/Cargo.toml"
+      "declared_in": "Cargo.toml#workspace.dependencies"
     },
     {
       "unit": "src-tauri",
@@ -1393,7 +1402,7 @@
       "scope": "dev",
       "declared": "1.54.1",
       "resolved": "1.54.1",
-      "declared_in": "src-tauri/Cargo.toml"
+      "declared_in": "Cargo.toml#workspace.dependencies"
     },
     {
       "unit": "src-tauri",
@@ -1472,7 +1481,7 @@
       "name": "winreg",
       "scope": "runtime",
       "declared": "0.56.0",
-      "resolved": null,
+      "resolved": "0.56.0",
       "declared_in": "src-tauri/Cargo.toml#target.cfg(windows).dependencies"
     },
     {
@@ -1529,7 +1538,7 @@
       "scope": "runtime",
       "declared": "0.13.0",
       "resolved": null,
-      "declared_in": "crates/clash-verge-draft/Cargo.toml"
+      "declared_in": "Cargo.toml#workspace.dependencies"
     },
     {
       "unit": "clash-verge-draft",
@@ -1537,7 +1546,7 @@
       "scope": "runtime",
       "declared": "1.0.105",
       "resolved": "1.0.105",
-      "declared_in": "crates/clash-verge-draft/Cargo.toml"
+      "declared_in": "Cargo.toml#workspace.dependencies"
     },
     {
       "unit": "clash-verge-draft",
@@ -1545,7 +1554,7 @@
       "scope": "runtime",
       "declared": "1.54.1",
       "resolved": "1.54.1",
-      "declared_in": "crates/clash-verge-draft/Cargo.toml"
+      "declared_in": "Cargo.toml#workspace.dependencies"
     },
     {
       "unit": "clash-verge-draft",
@@ -1561,7 +1570,7 @@
       "scope": "runtime",
       "declared": "0.3.34",
       "resolved": "0.3.34",
-      "declared_in": "crates/clash-verge-task/Cargo.toml"
+      "declared_in": "Cargo.toml#workspace.dependencies"
     },
     {
       "unit": "clash-verge-task",
@@ -1569,7 +1578,7 @@
       "scope": "runtime",
       "declared": "0.13.0",
       "resolved": null,
-      "declared_in": "crates/clash-verge-task/Cargo.toml"
+      "declared_in": "Cargo.toml#workspace.dependencies"
     },
     {
       "unit": "clash-verge-task",
@@ -1577,7 +1586,7 @@
       "scope": "runtime",
       "declared": "1.54.1",
       "resolved": "1.54.1",
-      "declared_in": "crates/clash-verge-task/Cargo.toml"
+      "declared_in": "Cargo.toml#workspace.dependencies"
     },
     {
       "unit": "clash-verge-task",
@@ -1585,7 +1594,7 @@
       "scope": "dev",
       "declared": "1.54.1",
       "resolved": "1.54.1",
-      "declared_in": "crates/clash-verge-task/Cargo.toml"
+      "declared_in": "Cargo.toml#workspace.dependencies"
     },
     {
       "unit": "clash-verge-media-unlock",
@@ -1601,7 +1610,7 @@
       "scope": "runtime",
       "declared": "0.4.45",
       "resolved": "0.4.45",
-      "declared_in": "crates/clash-verge-media-unlock/Cargo.toml"
+      "declared_in": "Cargo.toml#workspace.dependencies"
     },
     {
       "unit": "clash-verge-media-unlock",
@@ -1609,7 +1618,7 @@
       "scope": "runtime",
       "declared": "0.4.35",
       "resolved": "0.4.35",
-      "declared_in": "crates/clash-verge-media-unlock/Cargo.toml"
+      "declared_in": "Cargo.toml#workspace.dependencies"
     },
     {
       "unit": "clash-verge-media-unlock",
@@ -1617,7 +1626,7 @@
       "scope": "runtime",
       "declared": "0.13.5",
       "resolved": null,
-      "declared_in": "crates/clash-verge-media-unlock/Cargo.toml"
+      "declared_in": "Cargo.toml#workspace.dependencies"
     },
     {
       "unit": "clash-verge-media-unlock",
@@ -1625,7 +1634,7 @@
       "scope": "runtime",
       "declared": "0.2.0",
       "resolved": "0.2.0",
-      "declared_in": "crates/clash-verge-media-unlock/Cargo.toml"
+      "declared_in": "Cargo.toml#workspace.dependencies"
     },
     {
       "unit": "clash-verge-media-unlock",
@@ -1633,7 +1642,7 @@
       "scope": "runtime",
       "declared": "1.0.229",
       "resolved": "1.0.229",
-      "declared_in": "crates/clash-verge-media-unlock/Cargo.toml"
+      "declared_in": "Cargo.toml#workspace.dependencies"
     },
     {
       "unit": "clash-verge-media-unlock",
@@ -1641,7 +1650,7 @@
       "scope": "runtime",
       "declared": "1.0.154",
       "resolved": "1.0.154",
-      "declared_in": "crates/clash-verge-media-unlock/Cargo.toml"
+      "declared_in": "Cargo.toml#workspace.dependencies"
     },
     {
       "unit": "clash-verge-media-unlock",
@@ -1649,7 +1658,7 @@
       "scope": "runtime",
       "declared": "1.54.1",
       "resolved": "1.54.1",
-      "declared_in": "crates/clash-verge-media-unlock/Cargo.toml"
+      "declared_in": "Cargo.toml#workspace.dependencies"
     },
     {
       "unit": "clash-verge-logging",
@@ -1657,7 +1666,7 @@
       "scope": "runtime",
       "declared": "0.4.35",
       "resolved": "0.4.35",
-      "declared_in": "crates/clash-verge-logging/Cargo.toml"
+      "declared_in": "Cargo.toml#workspace.dependencies"
     },
     {
       "unit": "clash-verge-logging",
@@ -1665,7 +1674,7 @@
       "scope": "runtime",
       "declared": "0.13.0",
       "resolved": null,
-      "declared_in": "crates/clash-verge-logging/Cargo.toml"
+      "declared_in": "Cargo.toml#workspace.dependencies"
     },
     {
       "unit": "clash-verge-logging",
@@ -1673,7 +1682,7 @@
       "scope": "runtime",
       "declared": "1.0.105",
       "resolved": "1.0.105",
-      "declared_in": "crates/clash-verge-logging/Cargo.toml"
+      "declared_in": "Cargo.toml#workspace.dependencies"
     },
     {
       "unit": "clash-verge-logging",
@@ -1681,7 +1690,7 @@
       "scope": "runtime",
       "declared": "0.32.0",
       "resolved": "0.32.0",
-      "declared_in": "crates/clash-verge-logging/Cargo.toml"
+      "declared_in": "Cargo.toml#workspace.dependencies"
     },
     {
       "unit": "clash-verge-logging",
@@ -1697,7 +1706,7 @@
       "scope": "runtime",
       "declared": "0.4.35",
       "resolved": "0.4.35",
-      "declared_in": "crates/clash-verge-signal/Cargo.toml"
+      "declared_in": "Cargo.toml#workspace.dependencies"
     },
     {
       "unit": "clash-verge-signal",
@@ -1705,7 +1714,7 @@
       "scope": "runtime",
       "declared": "1.54.1",
       "resolved": "1.54.1",
-      "declared_in": "crates/clash-verge-signal/Cargo.toml"
+      "declared_in": "Cargo.toml#workspace.dependencies"
     },
     {
       "unit": "tauri-plugin-clash-verge-sysinfo",
@@ -1721,7 +1730,7 @@
       "scope": "runtime",
       "declared": "2.12.7",
       "resolved": "2.12.7",
-      "declared_in": "crates/tauri-plugin-clash-verge-sysinfo/Cargo.toml"
+      "declared_in": "Cargo.toml#workspace.dependencies"
     },
     {
       "unit": "tauri-plugin-clash-verge-sysinfo",
@@ -1729,7 +1738,7 @@
       "scope": "runtime",
       "declared": "2.5.0",
       "resolved": "2.5.0",
-      "declared_in": "crates/tauri-plugin-clash-verge-sysinfo/Cargo.toml"
+      "declared_in": "Cargo.toml#workspace.dependencies"
     },
     {
       "unit": "tauri-plugin-clash-verge-sysinfo",
@@ -1737,7 +1746,7 @@
       "scope": "runtime",
       "declared": "0.13.0",
       "resolved": null,
-      "declared_in": "crates/tauri-plugin-clash-verge-sysinfo/Cargo.toml"
+      "declared_in": "Cargo.toml#workspace.dependencies"
     },
     {
       "unit": "tauri-plugin-clash-verge-sysinfo",
@@ -1745,7 +1754,7 @@
       "scope": "runtime",
       "declared": "1.0.229",
       "resolved": "1.0.229",
-      "declared_in": "crates/tauri-plugin-clash-verge-sysinfo/Cargo.toml"
+      "declared_in": "Cargo.toml#workspace.dependencies"
     },
     {
       "unit": "tauri-plugin-clash-verge-sysinfo",
@@ -1807,17 +1816,17 @@
     {
       "name": "Material UI",
       "unit": ".",
-      "evidence": "package.json"
+      "evidence": "package.json#L48"
     },
     {
       "name": "Tauri",
       "unit": "src-tauri",
-      "evidence": "src-tauri/Cargo.toml"
+      "evidence": "src-tauri/Cargo.toml#L41"
     },
     {
       "name": "Tokio",
       "unit": "src-tauri",
-      "evidence": "src-tauri/Cargo.toml"
+      "evidence": "src-tauri/Cargo.toml#L51"
     }
   ],
   "services": [
@@ -1830,6 +1839,146 @@
       "name": "GitHub Releases",
       "kind": "http",
       "evidence": "src-tauri/tauri.conf.json#L36"
+    },
+    {
+      "name": "Bahamut Anime",
+      "kind": "http",
+      "evidence": "crates/clash-verge-media-unlock/src/bahamut.rs#L17"
+    },
+    {
+      "name": "Disney+",
+      "kind": "http",
+      "evidence": "crates/clash-verge-media-unlock/src/disney_plus.rs#L157"
+    },
+    {
+      "name": "Gemini AI",
+      "kind": "http",
+      "evidence": "crates/clash-verge-media-unlock/src/gemini.rs#L10"
+    },
+    {
+      "name": "Netflix",
+      "kind": "http",
+      "evidence": "crates/clash-verge-media-unlock/src/netflix.rs#L74"
+    },
+    {
+      "name": "Fast.com",
+      "kind": "http",
+      "evidence": "crates/clash-verge-media-unlock/src/netflix.rs#L100"
+    },
+    {
+      "name": "Prime Video",
+      "kind": "http",
+      "evidence": "crates/clash-verge-media-unlock/src/prime_video.rs#L8"
+    },
+    {
+      "name": "Spotify",
+      "kind": "http",
+      "evidence": "crates/clash-verge-media-unlock/src/spotify.rs#L11"
+    },
+    {
+      "name": "YouTube",
+      "kind": "http",
+      "evidence": "crates/clash-verge-media-unlock/src/youtube.rs#L10"
+    },
+    {
+      "name": "Mihomo sidecar",
+      "kind": "process",
+      "evidence": "src-tauri/src/core/manager/state.rs#L246"
+    },
+    {
+      "name": "Github Actions",
+      "kind": "ci",
+      "evidence": ".github/workflows/release.yml#L7"
+    },
+    {
+      "name": "Subscription server",
+      "kind": "http",
+      "evidence": "src-tauri/src/config/prfitem.rs#L271"
+    },
+    {
+      "name": "Clash Verge service",
+      "kind": "ipc",
+      "evidence": "src-tauri/src/core/service.rs#L548"
+    },
+    {
+      "name": "Update download mirrors",
+      "kind": "http",
+      "evidence": "src-tauri/src/core/updater.rs#L178"
+    },
+    {
+      "name": "IP geolocation services",
+      "kind": "http",
+      "evidence": "src/services/api.ts#L285"
+    },
+    {
+      "name": "Latency test sites",
+      "kind": "http",
+      "evidence": "src-tauri/src/feat/clash.rs#L137"
+    },
+    {
+      "name": "Icon hosts",
+      "kind": "http",
+      "evidence": "src-tauri/src/feat/icon.rs#L89"
+    },
+    {
+      "name": "OpenAI (ChatGPT)",
+      "kind": "http",
+      "evidence": "crates/clash-verge-media-unlock/src/chatgpt.rs#L10"
+    },
+    {
+      "name": "Anthropic (Claude)",
+      "kind": "http",
+      "evidence": "crates/clash-verge-media-unlock/src/claude.rs#L12"
+    },
+    {
+      "name": "TikTok",
+      "kind": "http",
+      "evidence": "crates/clash-verge-media-unlock/src/tiktok.rs#L10"
+    },
+    {
+      "name": "Bilibili",
+      "kind": "http",
+      "evidence": "crates/clash-verge-media-unlock/src/bilibili.rs#L18"
+    },
+    {
+      "name": "Muse AI",
+      "kind": "http",
+      "evidence": "crates/clash-verge-media-unlock/src/muse.rs#L19"
+    },
+    {
+      "name": "Telegram",
+      "kind": "http",
+      "evidence": "scripts/telegram.mjs#L114"
+    },
+    {
+      "name": "WinGet",
+      "kind": "http",
+      "evidence": ".github/workflows/release.yml#L628"
+    },
+    {
+      "name": "SignPath",
+      "kind": "http",
+      "evidence": ".github/workflows/signpath-test.yml#L63"
+    },
+    {
+      "name": "GitHub Copilot",
+      "kind": "http",
+      "evidence": ".github/workflows/pr-ai-slop-review.lock.yml#L1090"
+    },
+    {
+      "name": "Renovate",
+      "kind": "http",
+      "evidence": "renovate.json#L2"
+    },
+    {
+      "name": "SourceForge (NSIS)",
+      "kind": "http",
+      "evidence": "scripts/prebuild.mjs#L482"
+    },
+    {
+      "name": "Web dashboards of the core",
+      "kind": "http",
+      "evidence": "src/components/setting/mods/web-ui-viewer.tsx#L103"
     }
   ],
   "needs": {

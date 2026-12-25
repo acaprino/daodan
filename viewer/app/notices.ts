@@ -9,7 +9,7 @@ import type { Links, Mapped, Memory, ModulePhase, RunEvent } from './server.ts';
 
 export type Message = { tone: 'info' | 'warning' | 'error'; title: string; message: string };
 
-const PASS: Record<string, string> = { fresh: 'completato', unavailable: 'non disponibile', failed: 'non riuscito', off: 'spento' };
+const PASS: Record<string, string> = { fresh: 'completato', partial: 'completato in parte', unavailable: 'non disponibile', failed: 'non riuscito', off: 'spento' };
 // The state of the pass that refines the graph of the calls; empty where the run says none.
 export function passWord(s: Pick<Snapshot, 'server'>): string {
   const { state } = pass(s);
@@ -56,6 +56,11 @@ const PHASE: Record<string, string> = {
   build: 'Build del modulo in Kiri',
   start: 'Avvio del modulo e verifica della disponibilità',
 };
+// How a module's start ended, for the states of a start that worked (`module_runtime.STARTED`): any other one did not start.
+const STARTED: Record<string, string> = {
+  ready: 'Modulo disponibile', completed: 'Comando terminato senza errori', running: 'Avviato e ancora in corso alla fine della prova',
+  not_verified: 'Avviato, ma i suoi test non lo confermano',
+};
 const TEST: Record<string, string> = { running: 'Test in corso', passed: 'Test riuscito', failed: 'Test fallito' };
 // The step a process of which the kernel killed at the container's memory limit (the phase `memory`, `module_runtime.memory_kills`).
 const DURING: Record<string, string> = { build: 'la build', test: 'il test', start: 'l’avvio' };
@@ -73,7 +78,7 @@ export function phaseWords(d: ModulePhase): string | undefined {
           d.dependency_manager ? `Dipendenze tramite ${d.dependency_manager}` : '',
           listed('Servizi', d.services)]
           : d.phase === 'result' ? [
-            d.state === 'ready' ? 'Modulo disponibile' : 'Avvio non riuscito',
+            STARTED[d.state ?? ''] ?? 'Avvio non riuscito',
             Object.entries(d.versions ?? {}).map(([name, version]) => `${name} ${version}`).join(', ')]
             : [PHASE[d.phase ?? '']];
   return parts[0] ? [d.root, ...parts].filter(Boolean).join(' · ') : undefined;

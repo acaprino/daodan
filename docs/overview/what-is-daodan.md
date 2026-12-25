@@ -37,7 +37,13 @@ from a starting point gives you a **flow**. The map cites the file and, when kno
 If two handlers match equally well and Daodan cannot tell them apart, it records a **gap**. You can inspect
 both candidates. The trace stops at that choice and can continue along other branches.
 
-You can also ask Daodan to run tests or the app in its [container](safety-model.md) and record what happens.
+Daodan looks for build, test and start commands in the project and its tools. With AI enabled, the model
+can build on those findings. For example, it can pair a launch script with an argument documented only in
+the README. You may see fewer commands with AI off.
+
+You can run tests or the app in Daodan's [container](safety-model.md). You choose which AI suggestions
+to run. Daodan records what happened, such as whether the intended service answered a request.
+
 The [dependency check](../architecture/steps/09-check-dependencies.md) also works without running tests or the app.
 
 ## Who uses it
@@ -88,11 +94,11 @@ Read the first column for the facts and the other two to find out how Daodan est
 
 | Fact | Established by | Step |
 |---|---|---|
-| `POST /api/orders` enters at `web/app/api/orders/route.ts::POST` | Next.js's own `next typegen`, then the binder | 5 |
-| At line 11, `POST` calls `fetch("/orders", {method: "POST"})`, an HTTP call | The TypeScript compiler's SCIP indexer, and the table `daodan/data/http-clients.json` | 6 |
-| `POST /orders` is answered by `api/orders/service.py::create_order` | OWASP Noir, then the binder | 5 |
+| `POST /api/orders` enters at `web/app/api/orders/route.ts::POST` | Next.js's own `next typegen`, then the binder | 6 |
+| At line 11, `POST` calls `fetch("/orders", {method: "POST"})`, an HTTP call | The TypeScript compiler's SCIP indexer, and the table `daodan/data/http-clients.json` | 5 |
+| `POST /orders` is answered by `api/orders/service.py::create_order` | OWASP Noir, then the binder | 6 |
 | The call and the route form one link, joined on method and path | The link join | 8 |
-| `create_order` calls `session.add` and `session.commit` of SQLAlchemy | The Python SCIP indexer | 6 |
+| `create_order` calls `session.add` and `session.commit` of SQLAlchemy | The Python SCIP indexer | 5 |
 | The project uses PostgreSQL | stack-analyser, from `docker-compose.yml` | 3 |
 | `pytest` in `api/` and `pnpm run dev` in `web/` can run | The build tools; offered by step 7, not run until asked | 4, 7 |
 
@@ -125,7 +131,7 @@ services that call each other over HTTP with a signed token, two databases and a
   ([ADR](../adr/2026-12-12-make-every-edge-in-deterministic-code-mark-its-generators-and-keep-it-no-more-certain-than-its-nodes.md); the two cases where
   its output decides an edge, and how the edge says so, are in the [safety model](safety-model.md)). A command a model
   proposes runs only after a person confirms it
-  ([ADR](../adr/2026-12-05-let-code-gather-facts-the-model-judge-and-only-a-person-confirm.md)).
+  ([ADR](../adr/2026-12-22-separate-a-model-proposal-from-permission-to-run-it.md)).
 - **Not a proof of runtime behavior.** Static analysis does not prove what runs. Observed calls exist only where the
   project's tests or app ran in the container. Code that no test executed keeps its static status: it is not read as
   never called.

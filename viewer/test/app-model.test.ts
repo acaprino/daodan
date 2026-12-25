@@ -5,7 +5,7 @@ import type { Notify } from '@acaprino/sigrid/shell';
 import { commandList, NONE } from '../app/commands.ts';
 import { groupKey } from '../app/egress.ts';
 import { createModel } from '../app/model.ts';
-import type { Command } from '../app/server.ts';
+import type { Command, Host } from '../app/server.ts';
 import { ORPHAN_WRITES } from '../app/snapshot.ts';
 import { DEFAULTS, readKept, STORAGE } from '../app/storage.ts';
 
@@ -38,21 +38,27 @@ function stack() {
   return { notices, notify };
 }
 
-function setup(routes: Record<string, (call: Call) => unknown> = {}, kept?: unknown) {
-  const store: Record<string, string> = kept === undefined ? {} : { [STORAGE]: JSON.stringify(kept) };
+// A storage of the browser, over what it holds.
+const shelf = (store: Record<string, string> = {}) => ({ getItem: (key: string) => store[key] ?? null, setItem: (key: string, value: string) => { store[key] = value; } });
+
+// `browser`: what a test changes of where the page runs: a session it shares with another page, the token of another run of the server.
+function setup(routes: Record<string, (call: Call) => unknown> = {}, kept?: unknown, browser: Partial<Host> = {}) {
+  const store: Record<string, string> = kept === undefined ? {} : { [STORAGE]: JSON.stringify(kept) }, session = shelf();
   const calls: Call[] = [], sources: FakeSource[] = [];
   const { notices, notify } = stack();
   const made = createModel({
     token: 'segreto',
     fetch: async (address, init) => {
       const url = new URL(address, 'http://daodan.test');
-      const call = { path: url.pathname, query: url.searchParams, init, body: init?.body && JSON.parse(String(init.body)) };
+      const call = { path: url.pathname, query: url.searchParams, init, body: init?.body instanceof Blob ? init.body : init?.body && JSON.parse(String(init.body)) };
       calls.push(call);
       const found = await (routes[url.pathname] ?? (() => fails(404)))(call) as any;
       return (typeof found?.json === 'function' ? found : { status: 200, ok: true, json: async () => found }) as Response;
     },
     stream: address => { const source = new FakeSource(address); sources.push(source); return source as never; },
-    storage: () => ({ getItem: key => store[key] ?? null, setItem: (key, value) => { store[key] = value; } }),
+    storage: () => shelf(store),
+    session: () => session,
+    ...browser,
   });
   const model = { ...made, start: () => made.start(notify) };
   return {
@@ -155,7 +161,7 @@ test('what the person looks at is kept, and a storage that refuses it is said on
   model.navigate('engine');
   assert.equal(keptNow().screen, 'engine');
   const blocked = createModel({
-    token: '', fetch: async () => fails(404) as never, stream: () => new FakeSource('') as never, storage: () => { throw new Error('blocked'); },
+    token: '', fetch: async () => fails(404) as never, stream: () => new FakeSource('') as never, storage: () => { throw new Error('blocked'); }, session: () => { throw new Error('blocked'); },
   });
   const { notices, notify } = stack();
   blocked.start(notify);
@@ -295,6 +301,177 @@ test('Yes starts all commands once with the token and No sends no commands', asy
   assert.equal(asked('/api/app/run').length, 2);
 });
 
+test('the port typed for a start goes with the button, stays in view, and a wrong one starts nothing', async () => {
+  const { model, sources, now, asked } = setup({ '/api/app/run': () => ready });
+  model.start();
+  sources[0].send('app', ready);
+  const key = commandList(DONE)[2].slots[0].key;
+  const { pick } = commandList(DONE)[2].slots[0];
+  model.editPort(key, pick, '70000');
+  await model.runCommands(true);
+  assert.equal(asked('/api/app/run').length, 0);
+  model.editPort(key, pick, '4173');
+  await model.runCommands(true);
+  assert.deepEqual(asked('/api/app/run')[0].body.choices.map((choice: { root: string; port?: number }) => [choice.root, choice.port]),
+    [['api', undefined], ['.', undefined], ['web', 4173]]);
+  assert.deepEqual(now().envDrafts[key].port, { pick, value: '4173' });
+  model.pickCommand(key, commandList(DONE)[2].slots[0].choices[1].value);  // it was of the other start
+  await model.runCommands(true);
+  assert.ok(!('port' in asked('/api/app/run')[1].body.choices[2]));
+});
+
+test('the server says the state of what is not sent, once a field is left; its silence shows none; the list left unrun forgets it', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const doubt = { root: 'web', state: 'to_verify', reasons: [{ kind: 'served_address', state: 'to_verify', about: null }] };
+  let answer: () => unknown = () => ({ starts: [doubt] });
+  const { model, sources, now, asked, notices } = setup({ '/api/app/foresee': () => answer(), '/api/app/run': () => ready });
+  const pause = async () => { t.mock.timers.tick(300); await turn(); await turn(); };
+  const web = () => commandList(now().server?.run?.plan, now().commandPicks, now().envDrafts, now().unsentStarts)[2].slots[0];
+  const type = (value: string) => model.editPort(web().key, web().pick, value), leave = () => model.leaveField(web().key);
+  model.start();
+  sources[0].send('app', ready);
+  assert.equal(web().start?.state, 'ready');
+  model.addEnvVar(web().key, 'KEY', 'very-secret');
+  await pause();
+  type('80');
+  type('8080');
+  await pause();
+  assert.equal(asked('/api/app/foresee').length, 1);  // nothing moves while the person types: it is asked once the field is left
+  model.leaveField(web().key);
+  model.leaveField(web().key);
+  await pause();
+  const names = [{ root: 'web', names: ['KEY'] }];
+  assert.deepEqual(asked('/api/app/foresee').map(({ body }) => [body.choices[2].port, body.typed]), [[undefined, names], [8080, names]]);
+  assert.ok(!JSON.stringify(asked('/api/app/foresee')).includes('very-secret'));
+  assert.equal(web().start?.state, 'to_verify');
+  answer = () => fails(400, 'no');
+  type('8081');
+  leave();
+  await pause();
+  assert.deepEqual([web().start, notices.length], [null, 0]);
+  // While the analysis runs nothing is asked; when it ends the list is of another plan.
+  sources[0].send('app', { ...ready, run: { ...ready.run, plan: { ...DONE, steps: DONE.steps.map((step: object) => ({ ...step, state: 'running' })) } } });
+  type('8082');
+  leave();
+  await pause();
+  assert.equal(asked('/api/app/foresee').length, 3);
+  answer = () => ({ starts: [doubt] });
+  sources[0].send('app', ready);
+  await pause();
+  assert.deepEqual([asked('/api/app/foresee').length, web().start?.state], [4, 'to_verify']);
+  type('8083');
+  leave();
+  await model.runCommands(false);
+  await pause();
+  assert.deepEqual([asked('/api/app/foresee').length, now().unsentStarts, web().start?.state], [4, {}, 'ready']);
+});
+
+test('a file of a start is sent as it is, once, and the state of what is not sent is asked again', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  let answer: () => unknown = () => ready;
+  const { model, sources, asked, said, now } = setup({
+    '/api/app/start-file': () => answer(), '/api/app/start-file/remove': () => ready,
+    '/api/app/foresee': () => ({ starts: [{ root: 'web', state: 'ready', reasons: [] }] }),
+  });
+  const pause = async () => { t.mock.timers.tick(300); await turn(); await turn(); };
+  model.start();
+  sources[0].send('app', ready);
+  const file = new File(['-----BEGIN PUBLIC KEY-----'], 'k.pem');
+  const sent = model.setStartFile('web', '/keys/public.pem', file);
+  assert.equal(await model.setStartFile('web', '/keys/public.pem', file), false);  // one at a time
+  assert.equal(await sent, true);
+  await pause();
+  const [call, ...more] = asked('/api/app/start-file');
+  assert.deepEqual([call.query.get('root'), call.query.get('path'), call.body, more.length], ['web', '/keys/public.pem', file, 0]);
+  assert.equal(asked('/api/app/foresee').length, 0);  // nothing else is unsent: the plan that came back says its state
+  const { key, pick } = commandList(DONE)[2].slots[0];
+  model.editPort(key, pick, '8080');
+  model.leaveField(key);
+  await pause();
+  assert.equal(await model.setStartFile('web', '/keys/public.pem', null), true);
+  await pause();
+  assert.deepEqual(asked('/api/app/start-file/remove')[0].body, { root: 'web', path: '/keys/public.pem' });
+  assert.equal(asked('/api/app/foresee').length, 2);
+  answer = () => fails(400, 'Il file supera il limite.');
+  assert.equal(await model.setStartFile('web', '/keys/public.pem', file), false);
+  assert.deepEqual([said().at(-1), now().commandBusy], ['Il file supera il limite.', '']);
+});
+
+const vaultIn = (state: string, more = {}) => ({ state, cause: null, path: '/home/ada/.cache/daodan/secrets.daodan-vault', plain: false, ...more });
+
+test('the window of the vault opens with the page only where something waits for its password, and its password is sent once', async () => {
+  for (const [vault, view] of [[vaultIn('locked'), 'locked'], [vaultIn('none', { plain: true }), 'none'], [vaultIn('unreadable'), 'unreadable'],
+    [vaultIn('none'), null], [vaultIn('open'), null], [undefined, null]] as const) {
+    const { model, sources, now } = setup();
+    model.start();
+    sources[0].send('app', { ...none, vault });
+    assert.equal(now().vaultView, view);
+  }
+  let answer: (value: unknown) => void = () => undefined;
+  const { model, sources, now, asked } = setup({ '/api/app/vault': call => (call.body.password === 'sbagliata'
+    ? fails(400, 'La password non apre la cassaforte.') : new Promise(resolve => { answer = resolve; })) });
+  model.start();
+  sources[0].send('app', { ...none, vault: vaultIn('locked') });
+  await model.openVault('sbagliata');
+  assert.deepEqual([now().vaultView, now().vaultError, now().vaultBusy], ['locked', 'La password non apre la cassaforte.', false]);
+  const sent = model.openVault('quella giusta');
+  model.openVault('quella giusta');  // one at a time
+  model.hideVault();
+  sources[0].send('app', { ...none, vault: vaultIn('open') });  // the stream is faster than the answer: the window stays as it is
+  assert.deepEqual([asked('/api/app/vault').length, now().vaultView, now().vaultError], [2, 'locked', '']);
+  answer({ ...none, vault: vaultIn('open') });
+  await sent;
+  assert.deepEqual([now().vaultView, now().vaultBusy, now().server?.vault?.state], [null, false, 'open']);
+  assert.ok(!JSON.stringify(now()).includes('quella giusta'));  // what is typed is in no state of the page
+  sources[0].send('app', { ...none, vault: vaultIn('locked') });  // asked once: from here on it is what needs the vault that asks
+  assert.equal(now().vaultView, null);
+});
+
+test('a lost password sets the vault aside only after the question, and asks the new one', async () => {
+  const { model, sources, now, asked } = setup({ '/api/app/vault': () => ({ ...none, vault: vaultIn('none') }) });
+  model.start();
+  sources[0].send('app', { ...none, vault: vaultIn('locked') });
+  model.showVault('restart');
+  sources[0].send('app', { ...none, vault: vaultIn('locked') });  // a frame of the state does not take the question away
+  assert.equal(now().vaultView, 'restart');
+  model.showVault();  // «Annulla»
+  assert.deepEqual([now().vaultView, asked('/api/app/vault').length], ['locked', 0]);
+  model.showVault('restart');
+  await model.restartVault();
+  assert.deepEqual([asked('/api/app/vault').map(call => call.body), now().vaultView], [[{ restart: true }], 'none']);
+});
+
+test('a value or a file waits for the vault to be open, then goes on by itself; without it nothing is sent', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const shut = { ...ready, vault: vaultIn('none') }, open = { ...ready, vault: vaultIn('open') };
+  const { model, sources, now, asked } = setup({ '/api/app/vault': () => open, '/api/app/run': () => open, '/api/app/start-file': () => open,
+    '/api/app/foresee': () => ({ starts: [] }) });
+  model.start();
+  sources[0].send('app', shut);
+  const key = commandList(DONE)[2].slots[0].key;
+  model.addEnvVar(key, 'SHOP_TOKEN', 'abc');
+  const refused = model.runCommands(true);
+  assert.equal(now().vaultView, 'none');
+  model.hideVault();  // «Più tardi»
+  assert.equal(await refused, false);
+  assert.equal(asked('/api/app/run').length, 0);
+  const run = model.runCommands(true);
+  await model.openVault('una password lunga');
+  await run;
+  assert.deepEqual(asked('/api/app/run')[0].body.env_values.map((one: { values: object }) => one.values), [{ SHOP_TOKEN: 'abc' }]);
+  sources[0].send('app', shut);
+  const file = new File(['x'], 'k.pem'), kept = model.setStartFile('web', '/keys/public.pem', file);
+  model.hideVault();
+  assert.equal(await kept, false);
+  const again = model.setStartFile('web', '/keys/public.pem', file);
+  await model.openVault('una password lunga');
+  assert.equal(await again, true);
+  assert.equal(asked('/api/app/start-file').length, 1);
+  sources[0].send('app', shut);
+  await model.runCommands(true);  // no value of the person in it: it needs no vault
+  assert.deepEqual([asked('/api/app/run').length, now().vaultView], [2, null]);
+});
+
 test('the memory typed for the project\'s containers goes with the button, once, and a wrong one starts nothing', async () => {
   const { model, sources, now, asked } = setup({ '/api/app/run': () => ready });
   model.start();
@@ -353,6 +530,35 @@ test('what a step wrote is read when its page is on screen, and again when a ste
   assert.deepEqual([now().entries, now().unlinked], [null, null]);
 });
 
+test('the change set and the problems are asked when their list is in view, and another commit takes the place of the first', async () => {
+  const held: Record<string, (value: unknown) => void> = {};
+  const changes = (base: string) => ({ commit: 'c', base, bases: [], files: [], total: 0, cause: null });
+  const { model, sources, now, asked } = setup({ '/api/app/changes': call => new Promise(answer => { held[call.query.get('base') ?? ''] = answer; }),
+    '/api/findings': () => ({ findings: [], gaps: [] }) }, { ...DEFAULTS, screen: 'code', runId: 'r1' });
+  model.start();
+  sources[0].send('app', ready);
+  await turn();
+  assert.deepEqual([asked('/api/app/changes').length, asked('/api/findings').length], [0, 1]);  // no comparison until it is asked for
+  model.showCode('changes');
+  model.showCode('changes');
+  await turn();
+  assert.deepEqual([asked('/api/app/changes').length, now().changesLoading], [1, true]);
+  model.showChange('a.ts');
+  model.compareWith('b1');
+  await turn();
+  held['b1'](changes('b1'));
+  held['']?.(changes('parent'));  // the first answer comes last, and is dropped
+  await turn();
+  assert.deepEqual([now().changes!.base, now().changesLoading, now().changeFile], ['b1', false, '']);
+  model.showCode('problems');  // a review can have ended: read again
+  await turn();
+  assert.equal(asked('/api/findings').length, 2);
+  model.openCode('a.ts', 3);  // a place in the code is read among the files
+  assert.deepEqual([now().kept.codeMode, now().kept.codeFile, now().kept.codeLine], ['files', 'a.ts', 3]);
+  sources[0].send('app', none);
+  assert.deepEqual([now().changes, now().findings, now().changeBase], [null, null, '']);
+});
+
 test('an answer for a run no longer in view changes nothing of the one that is', async () => {
   const graphs: ((found: unknown) => void)[] = [], premaps: ((found: unknown) => void)[] = [];
   const { model, sources, now } = setup({
@@ -379,11 +585,12 @@ test('an answer for a run no longer in view changes nothing of the one that is',
 });
 
 test('what was kept of another run is dropped; without a context the analysis is the repository alone', () => {
-  const { model, sources, now } = setup({}, { ...DEFAULTS, analysisStage: 'assemble_graph', runId: 'r0', chosen: { list_files: { query: 'x' } }, graphOpen: ['a'], graphRoot: 'a' });
+  const { model, sources, now } = setup({}, { ...DEFAULTS, analysisStage: 'assemble_graph', runId: 'r0', chosen: { list_files: { query: 'x' } }, graphOpen: ['a'], graphRoot: 'a', graphAround: ['a'], graphDepth: 'near' });
   model.start();
   sources[0].send('app', ready);
-  const { analysisStage, runId, chosen, graphOpen, graphRoot } = now().kept;
+  const { analysisStage, runId, chosen, graphOpen, graphRoot, graphAround, graphDepth } = now().kept;
   assert.deepEqual([analysisStage, runId, chosen, graphOpen, graphRoot], ['list_files', 'r1', {}, [], '']);  // the first step of the plan
+  assert.deepEqual([graphAround, graphDepth], [[], 'all']);  // no part of a graph nobody asked it of
   sources[0].send('app', none);
   assert.deepEqual([now().kept.analysisStage, now().kept.runId], ['repository', '']);
 });
@@ -638,7 +845,11 @@ test('the graph is asked with the groups open on its own screen, and a group the
   assert.deepEqual([openAsked(), now().graph!.nodes.map(n => n.id), now().kept.graphRoot], [null, ['a', 'b'], 'a']);
   model.openGroup('a');
   await turn();
-  assert.deepEqual([openAsked(), now().kept.graphRoot], ['["a"]', 'a/x']);  // the focus stays inside the group
+  assert.deepEqual([openAsked(), now().kept.graphRoot, now().kept.graphAround], ['["a"]', 'a/x', ['a']]);  // the focus stays inside the group, and a part is drawn around it
+  model.openGroup('more:a#1');
+  assert.deepEqual([now().kept.graphRoot, now().kept.graphAround], ['a/x', ['a', 'more:a#1']]);
+  model.keep({ graphOpen: ['a'] });
+  await turn();
   model.openGroup('gone');
   await turn();
   assert.deepEqual(notices.at(-1), { text: 'Il gruppo «gone» non si può più aprire nel grafo di questo run.', kind: 'error' });
@@ -648,10 +859,11 @@ test('the graph is asked with the groups open on its own screen, and a group the
   assert.deepEqual([openAsked(), now().graph!.open], [null, []]);
   model.navigate('graph');
   await turn();
+  model.selectNode('b');
   model.closeGroup('a');
   assert.deepEqual([now().graph!.open.length, now().graphLoading], [1, true]);  // what is drawn stays until the answer
   await turn();
-  assert.deepEqual([now().kept.graphOpen, now().kept.graphRoot, now().graphLoading, now().graph!.open], [[], 'a', false, []]);
+  assert.deepEqual([now().kept.graphOpen, now().kept.graphRoot, now().kept.graphAround, now().graphLoading, now().graph!.open], [[], 'a', ['a'], false, []]);
   model.toggleGroup('a');  // by what is drawn, not by what is asked
   model.toggleGroup('a');
   await turn();
@@ -700,7 +912,7 @@ test('the graph screen is to show the details of the group the person chose, ope
     assert.equal(wanted(), true);
     model.groupShown();
   }
-  assert.deepEqual([now().kept.graphRoot, now().kept.graphOpen], ['a', []]);
+  assert.deepEqual([now().kept.graphRoot, now().kept.graphAround, now().kept.graphOpen], ['a', ['a'], []]);
   model.navigate('graph');  // who comes to the screen finds the graph alone
   assert.equal(wanted(), false);
   model.showNode('b');
@@ -901,6 +1113,10 @@ test('the setting of the engine is saved without a key left empty; the key is fo
   assert.deepEqual([now().engineSaid, now().engineTone], ['remote: non risponde. rifiutato', 'bad']);
   await model.forgetKey();
   assert.deepEqual([asked('/api/app/engine')[1].body, now().engineSaid], [{ api_key: '' }, 'Chiave rimossa.']);
+  // The same outcome again is another one: the form draws its note anew, and it is announced.
+  const at = now().engineSaidAt;
+  await model.forgetKey();
+  assert.deepEqual([now().engineSaid, now().engineSaidAt], ['Chiave rimossa.', at + 1]);
 });
 
 test('the engine is asked each thing once at a time, and is busy with it until it is answered, well or not', async () => {
@@ -972,6 +1188,43 @@ test('Vago harnesses and Mukade models load through the engine actions, stay qui
   racing.editEngine({ engine: 'claude_code', base_url: 'https://evil.test/v1', api_key: 'sk-hidden', model: '' });
   await racing.saveEngine();
   assert.deepEqual(racingAsked('/api/app/engine')[1].body, { engine: 'claude_code', model: '' });
+
+  // Creating, switching, deleting, and pre-selecting named AI profiles before starting an analysis
+  const profilesList = [
+    { id: 'openai-work', label: 'OpenAI Lavoro', source: 'saved' as const, engine: 'remote', base_url: 'https://api.openai.com/v1', model: 'gpt-5.4', api_key: 'set' },
+    { id: 'vago-codex', label: 'Codex', source: 'vago' as const, engine: 'codex', harness_target: 'codex@native' },
+  ];
+  const { model: multi, sources: multiSources, now: multiNow, asked: multiAsked } = setup({
+    '/api/app/check': () => ({ state: 'accessible', repository: context.repository, default: 'main', branches: [{ name: 'main', commit: context.commit }] }),
+    '/api/app/engine': call => ({
+      engine: call.body.select_profile === 'vago-codex' ? 'codex' : 'remote',
+      engines: ['remote', 'codex'],
+      active_profile: call.body.select_profile || 'openai-2',
+      profile_id: call.body.select_profile || 'openai-2',
+      profile_label: call.body.profile_label || 'Codex',
+      profiles: profilesList,
+    }),
+    '/api/app/select': () => ({ ...none, job: { state: 'preparing', step: 'checkout', detail: 'main' } }),
+  });
+  multi.start();
+  multiSources[0].send('app', {
+    ...none,
+    engine: { engine: 'remote', engines: ['remote', 'codex'], active_profile: 'openai-work', profile_id: 'openai-work', profiles: profilesList },
+  });
+  assert.equal(multiNow().analysisProfile, 'openai-work');
+  multi.startNewProfile();
+  multi.editEngine({ profile_label: 'OpenAI Personale', model: 'gpt-5.4-mini', api_key: 'sk-2' });
+  await multi.saveEngine();
+  assert.equal(multiAsked('/api/app/engine')[0].body.profile_id, 'new');
+  assert.equal(multiAsked('/api/app/engine')[0].body.profile_label, 'OpenAI Personale');
+  await multi.selectEngineProfile('vago-codex');
+  assert.deepEqual(multiAsked('/api/app/engine')[1].body, { select_profile: 'vago-codex' });
+  assert.equal(multiNow().analysisProfile, 'vago-codex');
+  multi.setRepositoryUrl('https://github.com/demo/shop');
+  await multi.verifyRepositoryUrl();
+  multi.pickAnalysisProfile('openai-work');
+  await multi.selectRepository();
+  assert.deepEqual(multiAsked('/api/app/select')[0].body, { url: 'https://github.com/demo/shop', branch: 'main', profile: 'openai-work' });
 });
 
 test('a question is asked once and its answer read to the end', async t => {
@@ -1218,4 +1471,143 @@ test('graph refusal regex parses only the trailing quoted group id even when ear
   await turn();
   assert.deepEqual(now().kept.graphOpen, ['keep']);
   assert.equal(now().graphError, '');
+});
+
+// The conversation of an exploration, as the server gives it: where it arrived, and a page of it.
+const talk = (next: number, waiting: string[] = []) => ({ token: 't', next, waiting });
+const secret = { n: 1, at: '', from: 'explorer', kind: 'ask', text: 'Valore?', id: 't-1', state: 'waiting', ask: { kind: 'secret', question: 'Valore?' } };
+
+test('the conversation goes with the run it is of: a file opened after it shows none, even with a reading still to come', async () => {
+  const said = (n: number) => ({ n, at: '', from: 'explorer', kind: 'update', text: `Passo ${n}` });
+  const file = { ...ready, context: { ...context, opened_file: 'sent.daodan', run_id: 'file-1' }, run: null, dialogue: null };
+  let late: (page: unknown) => void = () => undefined;
+  const { model, sources, now } = setup({ '/api/app/dialogue': call => (call.query.get('after') === '0'
+    ? { token: 't', next: 2, messages: [said(1)], asks: [] } : new Promise(resolve => { late = resolve; })) });
+  const texts = () => now().dialogue.messages.map(message => message.text);
+  model.start();
+  sources[0].send('app', { ...ready, dialogue: talk(2) });
+  await turn();
+  assert.deepEqual(texts(), ['Passo 1']);
+  sources[0].send('app', file);
+  assert.deepEqual(texts(), []);
+  sources[0].send('app', { ...ready, dialogue: talk(2) });  // back on the project: read again, from the start
+  await turn();
+  assert.deepEqual(texts(), ['Passo 1']);
+  sources[0].send('app', { ...ready, dialogue: talk(3) });  // more of it is being read as the file opens
+  await turn();
+  sources[0].send('app', file);
+  late({ token: 't', next: 3, messages: [said(2)], asks: [] });
+  await turn();
+  assert.deepEqual(texts(), []);
+});
+
+test('a page of the conversation that arrives late is not taken for the one of the project that took its place', async () => {
+  const said = (text: string) => ({ n: 1, at: '', from: 'explorer', kind: 'update', text });
+  const pages: ((page: unknown) => void)[] = [];
+  const { model, sources, now } = setup({ '/api/app/dialogue': () => new Promise(resolve => { pages.push(resolve); }) });
+  const texts = () => now().dialogue.messages.map(message => message.text);
+  model.start();
+  sources[0].send('app', { ...ready, dialogue: talk(2) });  // the reading of this conversation starts from 0 and is still to come
+  await turn();
+  sources[0].send('app', { ...ready, context: { ...context, run_id: 'r2' }, dialogue: { token: 'u', next: 2, waiting: [] } });  // another project, read from 0 too
+  pages[0]({ token: 't', next: 2, messages: [said('Password per entrare in shop')], asks: [] });
+  await turn();
+  assert.deepEqual(texts(), []);
+  pages[1]({ token: 'u', next: 2, messages: [said('Passo di altro')], asks: [] });
+  await turn();
+  assert.deepEqual(texts(), ['Passo di altro']);
+});
+
+test('of a file that a password protects, nothing that names its things is written in the storage of the browser', () => {
+  const looked = { graphRoot: 'module:billing', graphSearch: 'billing', graphOpen: ['module:billing'], graphAround: ['module:billing'], graphProfile: 'prod-eu',
+    treeSelected: 'billing', treeOpen: { billing: true }, chosen: { find_entry_points: { path: 'billing' } }, codeFile: 'billing/pay.ts', codeLine: 7,
+    requestsClosed: ['answers [["billing.example","always","ada@pc-of-ada"]]'] };
+  for (const locked of [true, false]) {
+    const { model, sources, now, keptNow } = setup();
+    model.start();
+    sources[0].send('app', { ...none, context: { ...context, opened_file: 'sent.daodan', run_id: 'file-1', protected: locked } });
+    model.keep(looked);
+    model.navigate('graph');  // what says nothing of the file is kept as before
+    assert.deepEqual([now().kept.graphRoot, now().kept.codeLine, keptNow().screen, keptNow().runId], ['module:billing', 7, 'graph', 'file-1']);
+    // A search on the stored text, which has no grammar to read here: every name above holds one of these words.
+    assert.equal(/billing|prod-eu|ada|"codeLine":7/.test(JSON.stringify(keptNow())), !locked);
+    // Once another project, or none, is in view the storage is written as of any project: nothing of the protected file is
+    // left to write. What asked in a file without a password is kept, as it is for any project.
+    for (const next of [{ ...context, run_id: 'own-1' }, null]) {
+      model.keep(looked);
+      sources[0].send('app', { ...none, context: { ...context, opened_file: 'sent.daodan', run_id: 'file-1', protected: locked } });
+      sources[0].send('app', { ...none, context: next });
+      assert.equal(/billing|prod-eu|ada|"codeLine":7/.test(JSON.stringify(keptNow())), !locked, String(next?.run_id));
+      assert.equal(/prod-eu|"codeLine":7/.test(JSON.stringify(keptNow())), false);
+    }
+  }
+});
+
+test('a second Enter on a secret sends nothing until the conversation has been read again', async () => {
+  const state = (waiting: string[]) => ({ ...ready, dialogue: talk(2, waiting) });
+  let read: (page: unknown) => void = () => undefined;
+  const { model, sources, now, asked } = setup({ '/api/app/dialogue': call => (call.init?.method === 'POST' ? state([])
+    : call.query.get('after') === '0' ? { token: 't', next: 2, messages: [secret], asks: [{ id: 't-1', state: 'waiting' }] } : new Promise(resolve => { read = resolve; })) });
+  const sent = () => asked('/api/app/dialogue').filter(call => call.init?.method === 'POST').length;
+  model.start();
+  sources[0].send('app', state(['t-1']));
+  await turn();
+  const first = model.tellExplorer({ ask: 't-1', value: 'v' });
+  await turn();  // the server has answered, and the conversation is being read
+  assert.deepEqual([await Promise.race([model.tellExplorer({ ask: 't-1', value: 'v' }), turn()]), sent(), now().dialogueBusy], [false, 1, 't-1']);
+  read({ token: 't', next: 2, messages: [], asks: [{ id: 't-1', state: 'answered', answer: '••••' }] });
+  assert.equal(await first, true);
+  assert.deepEqual([now().dialogueBusy, now().dialogue.messages.map(message => message.state)], ['', ['answered']]);
+});
+
+test('while a secret is asked, what is written in the field of the chat is not sent: it would stay readable', async () => {
+  let waits = true;
+  const state = () => ({ ...ready, dialogue: talk(2, waits ? ['t-1'] : []) });
+  const { model, sources, asked, said } = setup({ '/api/app/dialogue': call => (call.init?.method === 'POST' ? state()
+    : { token: 't', next: 2, messages: [secret], asks: [{ id: 't-1', state: waits ? 'waiting' : 'answered' }] }) });
+  const sent = () => asked('/api/app/dialogue').filter(call => call.init?.method === 'POST').map(call => call.body);
+  model.start();
+  sources[0].send('app', state());
+  await turn();
+  assert.equal(await model.tellExplorer({ say: 'scritto nel campo sbagliato' }), false);
+  assert.deepEqual([sent(), said().at(-1)], [[], 'Scrivi il valore nel campo che lo nasconde: qui resterebbe leggibile.']);
+  waits = false;
+  sources[0].send('app', state());
+  await turn();
+  assert.equal(await model.tellExplorer({ say: 'Prova Report' }), true);  // an indication, once nothing hidden is asked
+  assert.deepEqual(sent(), [{ say: 'Prova Report' }]);
+});
+
+test('«Più tardi» lasts for this run of the server: the page loaded again does not ask by itself, and what needs the vault still asks', async () => {
+  const locked = { ...none, vault: vaultIn('locked') }, session = shelf(), sameWindow = { session: () => session };
+  const first = setup({}, undefined, sameWindow);
+  first.model.start();
+  first.sources[0].send('app', locked);
+  assert.equal(first.now().vaultView, 'locked');
+  first.model.hideVault();
+  const again = setup({}, undefined, sameWindow);  // back from the map, or the page read again
+  again.model.start();
+  again.sources[0].send('app', locked);
+  assert.equal(again.now().vaultView, null);
+  again.model.showVault();  // the palette
+  assert.equal(again.now().vaultView, 'locked');
+  const kept = again.model.setStartFile('web', '/keys/public.pem', new File(['x'], 'k.pem'));  // what needs the vault
+  assert.equal(again.now().vaultView, 'locked');
+  again.model.hideVault();
+  assert.equal(await kept, false);
+  const restarted = setup({}, undefined, { ...sameWindow, token: 'segreto'.toUpperCase() });  // another run of the server
+  restarted.model.start();
+  restarted.sources[0].send('app', locked);
+  assert.equal(restarted.now().vaultView, 'locked');
+  // A window that closes because the vault opened puts nothing off.
+  const other = shelf(), otherWindow = { session: () => other };
+  const opened = setup({ '/api/app/vault': () => ({ ...none, vault: vaultIn('open') }) }, undefined, otherWindow);
+  opened.model.start();
+  opened.sources[0].send('app', locked);
+  await opened.model.openVault('una password lunga');
+  assert.deepEqual([opened.now().vaultView, opened.now().server?.vault?.state], [null, 'open']);
+  const shutAgain = setup({}, undefined, otherWindow);
+  shutAgain.model.start();
+  shutAgain.sources[0].send('app', locked);
+  assert.equal(shutAgain.now().vaultView, 'locked');
 });

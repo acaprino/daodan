@@ -10,15 +10,11 @@ that another tool, Make or Ninja, then runs. Family: [C and C++](families/c-cpp.
 | Support level | 5/5 ([scale](README.md#support-scale)) |
 | Capabilities | static read, container model, command nodes, restore through [Conan](conan.md) or [vcpkg](vcpkg.md), step 5 index, step 7 tests and starts |
 | Official site | [cmake.org](https://cmake.org/) |
-| Pinned version | step 4: `4.4.5` (`VERSION` and `DOWNLOAD` in `daodan/core/premap/cmake.py`), with Ninja `1.13.2`; steps 5 and 7: `3.28.3` (`CMAKE` in `daodan/core/preparation/cmake.py`) |
+| Project version | Project constraint or the latest stable release from mise |
 | Trigger files | `CMakeLists.txt`; beside it `CMakePresets.json`, `vcpkg.json`, `conanfile.txt`, `conanfile.py` |
 | `build-tools.json` gate | none: the source runs on every project |
 
-Why two versions:
-[Model CMake builds with a recent CMake, and configure them for the index and the run with Ubuntu 24.04's](../../adr/2026-12-11-model-cmake-with-a-recent-cmake-and-build-with-ubuntus.md).
-A `cmake_minimum_required` above `3.28.3` is installed at that version with mise in steps 5 and 7
-([Install the declared toolchains exactly, with mise](../../adr/2026-12-12-install-the-most-specific-declared-toolchain-version-with-mise.md));
-where mise cannot install it, that is a gap and the configure runs with the pin.
+[How the CMake requirement is applied](../../adr/2026-12-23-use-the-projects-cmake-requirement-or-the-latest-stable-release.md)
 
 ## In the pipeline
 
@@ -102,8 +98,9 @@ cmake --build /daodan/state/build/cmake-<key>                                   
    not read, a computed compiler, or a File API reply missing a project name or directory.
 2. In step 5 FetchContent downloads nothing. A root that needs a download is `unavailable`
    (`download-outside-registries`) with the hosts CMake recorded; hosts nobody decided give `approval_required`,
-   refused ones `host_denied`. The proxy opens only `https` URLs at port 443: git's scp form (`git@host:path`) is
-   never opened. `file(DOWNLOAD)` and `ExternalProject` are not recorded.
+   refused ones `host_denied`. Daodan takes a host only from an `https` URL at port 443 (`clang_run._host`): for
+   any other URL, git's scp form (`git@host:path`) among them, it asks for nothing and the root stays `unavailable`.
+   `file(DOWNLOAD)` and `ExternalProject` are not recorded.
 3. A configure that reads a git submodule not checked out makes its unit `unavailable` (`submodule-absent`).
 4. After a configure alone CTest lists the tests without their program, so every `EXECUTABLE` target is then a
    possible start, tests' programs included.

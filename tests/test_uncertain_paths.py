@@ -43,6 +43,13 @@ class InvestigateTest(unittest.TestCase):
         self.assertEqual(len(flow["gaps"]), 2)
         self.assertNotIn("web.ts::retry", {edge["from"] for edge in flow["edges"]})
 
+    def test_two_calls_that_leave_the_same_candidate_open_are_two_links(self):
+        gap = {"symbol": "a.py::f", "reason": "call to run: undecided destination", "candidates": ["b.py::run"]}
+        links = {"edges": [], "gaps": [], "undecided": [
+            {**gap, "site": "a.py:2"}, {**gap, "site": "a.py:9"}, {**gap, "site": "a.py:9", "reason": "seen in a run"}]}
+        self.assertEqual([(edge["site"], edge["to"]) for edge in flows.investigate(links, "a.py::f")["edges"]],
+                         [("a.py:2", "b.py::run"), ("a.py:9", "b.py::run")])
+
     def test_the_budget_keeps_the_cheapest_links_and_reports_the_cut(self):
         links = {"gaps": [], "edges": [
             call("a.py::f", "a.py::maybe", conflict=True), call("a.py::f", "a.py::g"), call("a.py::g", "a.py::h"),

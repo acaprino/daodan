@@ -10,6 +10,11 @@ With an archive of 80,001 entities and 300 nodes in the first graph:
 1. How long does the service take to compute a view, and how many bytes does it send?
 2. How long does the page take to lay the view out and draw it, and how fast does a selection answer?
 
+On the graphs of real projects:
+
+3. Where does a graph pass the layout limit, and which part of the time causes it?
+4. Past the limit, can the part of the graph the page offers be laid out in time wherever the person goes?
+
 ## Hidden node projection
 
 These cases measure how the service [projects arrows through hidden nodes](../../docs/architecture/services/hidden-node-projection.md)
@@ -163,6 +168,7 @@ The projected arrow keeps all three references.
 | The view computed on the service | `daodan/core/app_view.py` (`view`; `BLOCK = 300` children shown of an open group at once) |
 | The server and its `/api/view` route | `daodan/core/visual.py` (`make_server`, `export_routes`, `mark_files`) |
 | The committed pages | `daodan/assets/viewer` |
+| The part of a graph drawn past the limit | `viewer/src/part.ts` (`partAround`), `part.mjs` |
 | The layout worker and its time budget | `viewer/src/layoutClient.ts` (`createLayoutClient`, 5,000 ms), `viewer/src/layout.worker.ts` (ELK) |
 | The canvas | Sigrid's `GraphCanvas`, used in `viewer/src/explorer.tsx` |
 
@@ -201,11 +207,51 @@ The decisions these measures support are
     stable for two frames;
   - 20 selections spread over the visible nodes, each up to the updated title of the detail: median, p95, maximum;
   - the JavaScript heap after a collection, and the DOM nodes.
+- **Real graphs.** `page_real.py` opens a case of `examples/` as the App does, serves it with the same pages and drives
+  the same `measure.js`. `--rank` counts the first graph of all 238 cases and names the densest. `+all` serves a
+  graph with every group of the first level already open. `scale:<n>` is the synthetic export of `scale.py`, whose first
+  graph shows 0.9 n nodes with about 2.3 edges each, like `polar`, `yaak` and `healthchecks`; `dense` is the archive
+  above. Each graph is loaded five times. The times and the p95 of the selections are medians of the loads that have
+  them, the service's time is the median of five calls. When the page stops a layout, the same worker runs the same
+  request again without the page's budget, for up to 60 s.
 - **Rerun.**
 
   ```sh
   modal run benchmarks/codebase-explorer/modal_page_scale.py --out benchmarks/codebase-explorer/results/page-scale.json
   python tests/fixtures/benchmarks/codebase-explorer/view_scale.py --reps 5
+  ```
+
+  The real graphs need Node.js, `playwright-core` and its Chromium, and no Modal:
+
+  ```sh
+  python benchmarks/codebase-explorer/page_real.py --rank 5
+  NODE_PATH=<folder with playwright-core> python benchmarks/codebase-explorer/page_real.py \
+      healthchecks polar+web polar+all tududi+all yaak yazi \
+      scale:200 scale:300 scale:350 scale:400 scale:450 dense \
+      --repeat 5 --out benchmarks/codebase-explorer/results/page-real.json
+  ```
+
+  `polar` alone shows a graph that is drawn, `dense` alone one that never is.
+
+- **Part of a graph.** `page_real.py --part` takes views past the limit and asks `partAround` (`viewer/src/part.ts`) and
+  ELK, in Node.js without the page, for 40 parts in a row: the first around the node with most relations, each of the
+  others around a thing of the part before, whose layout ELK gets as it does in the page. It needs the packages of the
+  viewer.
+
+  ```sh
+  npm ci --ignore-scripts --prefix viewer
+  python benchmarks/codebase-explorer/page_real.py --part scale:400 scale:450 \
+      dense dense+component:c0001 dense+component:c0000 --out benchmarks/codebase-explorer/results/part.json
+  ```
+
+- **Part of a graph in the page.** `page_real.py --press` opens the same views in Chromium, as for the real graphs. When
+  the page stops the layout, `measure.js` presses «Mostra una parte del grafo», then goes to ten things among those on the
+  screen, one after the other. Each time runs from the press to the drawing, with the details of the thing shown. It
+  also counts the documents the page loads and its errors.
+
+  ```sh
+  NODE_PATH=<folder with playwright-core> python benchmarks/codebase-explorer/page_real.py --press scale:400 scale:450 \
+      dense "dense+componente 1" "dense+componente 0" --out benchmarks/codebase-explorer/results/part-page.json
   ```
 
 ## Decision rule
@@ -215,6 +261,7 @@ Targets, measured and not promised:
 1. Up to 300 visible nodes: layout and first drawing within 2 s.
 2. Selection: p95 within 100 ms over 20 selections.
 3. A layout that exceeds the page's budget of 5,000 ms counts as not drawn.
+4. Every part of a graph past the limit: ELK within half the budget, so that a slower computer has room.
 
 ## Result
 
@@ -262,10 +309,89 @@ date or commit: the measure is recorded as run `ap-lqlr4h7SonRCd8tJHABn01` of 20
   `Impossibile disporre il grafo` (the graph could not be laid out), with no page error.
 - The service is not the limit: it answers in under 0.7 s on the server for every case.
 
+### Real graphs on the page
+
+Provenance: 22 December 2026, a cloud session with 4 cores and no other job running, Chromium headless 159.0.8154.112 at
+61 to 62 frames a second; file [`results/page-real.json`](results/page-real.json), 0 page errors. The machine is not the
+one of the table above: compare the rows of this table with each other.
+
+| Graph | Nodes | Edges | View on the service | View over HTTP | ELK worker | Loads drawn | First usable drawing | Selection p95 | ELK without the budget |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `healthchecks` | 125 | 265 | 12 ms | 257 ms | 718 ms | 5 of 5 | 1,489 ms | 104 ms |  |
+| `polar` | 157 | 332 | 12 ms | 296 ms | 871 ms | 5 of 5 | 1,697 ms | 100 ms |  |
+| `polar`, group `web` open | 162 | 340 |  | 71 ms | 530 ms | 5 of 5 | 853 ms | 111 ms |  |
+| `polar`, 15 groups open | 221 | 405 | 12 ms | 354 ms | 1,262 ms | 5 of 5 | 2,202 ms | 98 ms |  |
+| `tududi`, 96 groups open | 476 | 308 | 17 ms | 34 ms | 1,536 ms | 5 of 5 | 3,134 ms | 132 ms |  |
+| `yaak` | 133 | 307 | 6 ms | 174 ms | 902 ms | 5 of 5 | 1,599 ms | 77 ms |  |
+| `yazi` | 46 | 301 | 4 ms | 75 ms | 1,184 ms | 5 of 5 | 1,768 ms | 94 ms |  |
+| `scale:200` | 180 | 420 | 8 ms | 165 ms | 1,823 ms | 5 of 5 | 2,624 ms | 88 ms |  |
+| `scale:300` | 270 | 631 | 14 ms | 221 ms | 2,760 ms | 5 of 5 | 3,842 ms | 96 ms |  |
+| `scale:350` | 315 | 738 | 16 ms | 243 ms | 3,767 ms | 5 of 5 | 4,769 ms | 100 ms |  |
+| `scale:400` | 360 | 851 | 23 ms | 44 ms | 5,000 ms | 1 of 5 | 6,076 ms | 98 ms | 5,660 ms |
+| `scale:450` | 405 | 933 | 24 ms | 43 ms | 5,000 ms | 1 of 5 | 6,044 ms | 95 ms | 5,199 ms |
+| `dense` | 300 | 3,643 | 237 ms | 334 ms | 5,000 ms | 0 of 5 | none | not measured | 58,145 ms |
+
+When the layout is stopped the page shows `Impossibile disporre il grafo`, the cause `la disposizione ha richiesto più
+di 5000 ms` and the button `Riprova` (try again).
+
+- **No real graph of the corpus reaches the limit.** The first graph of the 238 cases has a median of 23 nodes and 37
+  edges. The four with the most edges are in the table and are drawn within 2 s. With every group open, `polar` and
+  `tududi` are drawn too, in 2.2 and 3.1 s.
+- **On the synthetic graphs the limit is a band, not a number.** Up to 315 nodes all five loads are drawn, at 360 and 405
+  one of five. The layouts that do not make it need 4.9 to 6.3 s alone, so the state of the machine decides. A run of
+  the same graphs twenty minutes earlier, not kept, drew four loads of five at 315 nodes and none at 360 and 405.
+- **The number of nodes alone does not set the limit.** `tududi` with its groups open has 476 nodes and 308 edges, and
+  its layout takes about half the time of `scale:300`, with 270 nodes and 631 edges. At about 300 nodes, 3,643 edges
+  instead of 631 take the layout from 3 s to about a minute. The series of `scale.py` holds for graphs with about 2.3
+  edges a node: `yazi` has 6.5, and no larger graph of that density is measured.
+- **The layout is what grows.** ELK takes from half to two thirds of the time to the first drawing on the real graphs,
+  and about three quarters or more on the synthetic ones from 270 nodes. The service answers in 4 to 17 ms on the real graphs.
+- **The dense archive would need a budget of about a minute.** Its layout alone takes from 54 s to more than 60 s.
+- Target 1 holds on the first graph of every real case measured. `polar` with every group open misses it by 0.2 s and the
+  synthetic graphs miss it from 180 nodes. Target 2 is missed by up to 32 ms on `healthchecks`, on `polar` with `web`
+  open and on `tududi` with its groups open.
+
+### Part of a graph past the limit
+
+Provenance: 22 December 2026, the same cloud session with 4 cores and no other job running, Node.js 22.24.0, elkjs
+0.12.1; file [`results/part.json`](results/part.json).
+
+| Graph | Nodes | Edges | Nodes in a part | Edges in a part | ELK, median | ELK, slowest of 40 | Nodes seen in 40 parts |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `scale:400` | 360 | 851 | 150 | 258–285 | 290 ms | 626 ms | 357 |
+| `scale:450` | 405 | 933 | 150 | 236–274 | 260 ms | 621 ms | 403 |
+| `dense` | 300 | 3,643 | 51–115 | 349–350 | 320 ms | 893 ms | 300 |
+| `dense`, group `c0001` open | 372 | 3,718 | 51–116 | 350 | 270 ms | 875 ms | 309 |
+| `dense`, group `c0000` open in blocks | 600 | 3,997 | 53–149 | 114–350 | 288 ms | 821 ms | 495 |
+
+- **Target 4 is met**: the slowest of the 200 layouts takes 893 ms of the 5,000 ms. Taking the part out of the graph
+  takes at most 13 ms.
+- The nodes seen say that the parts move over the graph. They depend on the walk of the script, not on a limit.
+
+In the page, on the same day and machine, Chromium 159.0.8154.112 headless at 61 frames a second, the committed pages of
+`a33baaee`; file [`results/part-page.json`](results/part-page.json). The page stopped the layout of every graph:
+
+| Graph | Nodes | Edges | Nodes in a part | Edges in a part | First part | Next, median of 10 | Next, slowest | Things visited |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `scale:400` | 360 | 851 | 150 | 263–276 | 1,354 ms | 528 ms | 1,578 ms | 11 |
+| `scale:450` | 405 | 933 | 150 | 247–268 | 1,247 ms | 546 ms | 783 ms | 11 |
+| `dense` | 300 | 3,643 | 52–108 | 347–350 | 1,154 ms | 522 ms | 1,204 ms | 10 |
+| `dense`, group `c0001` open | 372 | 3,718 | 121 | 350 | 1,594 ms | 107 ms | 230 ms | 3 |
+| `dense`, group `c0000` open in blocks | 600 | 3,997 | 149 | 115–235 | 959 ms | 384 ms | 801 ms | 9 |
+
+- **The person goes on without a reload**: all 55 parts are drawn, in the document that the page loaded once and with no
+  error of the page.
+- With `c0001` open the ten steps meet three things alone, the group and two of its files. All three have the same part,
+  which keeps its layout.
+
 ## Limits
 
-- The envelope is synthetic and dense (3,643 edges between 300 nodes). No real run is measured.
-- The time ELK needs beyond 5,000 ms is not measured.
+- In the page a part is measured once, on a walk of ten things among those on the screen. The 40 parts in a row are
+  measured without the page.
+- The envelope of the 80,001 entities is synthetic and dense (3,643 edges between 300 nodes).
+- The real graphs are the saved references of `examples/`, not the output of a run. Two are measured with every group of
+  the first level open. Groups opened inside those are not measured.
+- The real graphs ran on a cloud machine without a graphics card, not on a person's computer.
 - The service view is measured on `app_view.view` alone: not the HTTP service of the App (`app.App`) with its view
   cache, nor the read of `visual.json` from disk.
 - The weight is not broken down by field.

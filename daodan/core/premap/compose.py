@@ -44,6 +44,7 @@ from daodan.core.analysis_services import CommandResult, FactContext, FactResult
 
 from daodan.core import confinement
 from daodan.core import graph_algorithms, source_files
+from daodan.core.paths import is_template_path
 from daodan.core.build_units import _table
 from daodan.core.module_inventory import StaleSource
 from daodan.core.premap import make, npm_lock, shell
@@ -163,7 +164,7 @@ def env_examples(context) -> tuple[list[dict], list[dict]]:
     pairs: dict[str, tuple[str, str]] = {}
     withheld: dict[str, dict] = {}
     for rel in sorted(getattr(inventory, "files", None) or ()):
-        if not is_compose_file(posixpath.basename(rel)):
+        if is_template_path(rel) or not is_compose_file(posixpath.basename(rel)):
             continue
         for service in file_services(rel, read_text(rel))[0]:
             for name in service.get("env_files") or ():
@@ -429,11 +430,19 @@ def _made(words: list[str], cwd: str, read, gaps: list[dict], depth: int = 0) ->
     folder, given, targets, i = cwd, None, [], 1
     while i < len(words):
         word = words[i]
-        value = word[2:] if word[:2] in ("-C", "-f") and len(word) > 2 else words[i + 1] if i + 1 < len(words) else ""
-        if word[:2] == "-C" or word in ("--directory",):
-            folder, i = posixpath.normpath(posixpath.join(folder, value)), i + (1 if len(word) > 2 else 2)
-        elif word[:2] == "-f" or word in ("--file", "--makefile"):
-            given, i = value, i + (1 if len(word) > 2 else 2)
+        if word[:2] == "-C" and len(word) > 2:
+            folder, i = posixpath.normpath(posixpath.join(folder, word[2:])), i + 1
+        elif word.startswith("--directory="):
+            folder, i = posixpath.normpath(posixpath.join(folder, word.partition("=")[2])), i + 1
+        elif word in ("-C", "--directory"):
+            value = words[i + 1] if i + 1 < len(words) else ""
+            folder, i = posixpath.normpath(posixpath.join(folder, value)), i + 2
+        elif word[:2] == "-f" and len(word) > 2:
+            given, i = word[2:], i + 1
+        elif word.startswith(("--file=", "--makefile=")):
+            given, i = word.partition("=")[2], i + 1
+        elif word in ("-f", "--file", "--makefile"):
+            given, i = (words[i + 1] if i + 1 < len(words) else ""), i + 2
         elif word.startswith("-"):
             i += 2 if word in MAKE_VALUED else 1
         else:
@@ -441,7 +450,9 @@ def _made(words: list[str], cwd: str, read, gaps: list[dict], depth: int = 0) ->
             i += 1
     names = [posixpath.normpath(posixpath.join(folder, given))] if given else [
         posixpath.join(folder, name) if folder != "." else name for name in make.MAKEFILES]
-    makefile = next((rel for rel in names if not rel.startswith(("/", "..")) and read(rel) is not None), None)
+    makefile = next((rel for rel in names
+                     if not rel.startswith("/") and rel != ".." and not rel.startswith("../")
+                     and read(rel) is not None), None)
     if makefile is None:
         return None
     from daodan.core.premap import command_nodes
@@ -586,6 +597,8 @@ def _primary_files(context) -> list[str]:
     files = getattr(getattr(context, "inventory", None), "files", None) or ()
     chosen: dict[str, str] = {}
     for rel in files:
+        if is_template_path(rel):
+            continue
         folder, name = posixpath.dirname(rel), posixpath.basename(rel)
         if name in COMPOSE_FILES and (folder not in chosen or COMPOSE_FILES.index(name)
                                       < COMPOSE_FILES.index(posixpath.basename(chosen[folder]))):
@@ -605,30 +618,35 @@ def _overrides(context) -> dict[str, str]:
     return found
 
 
-def _secondaries(context) -> dict[str, str]:
-    """Each Compose file beside a folder's primary (`_primary_files`) that is neither that primary nor its override,
-    with the primary. Whether it is a file of its own or a layer over the primary Compose says (`_layer`)."""
+def _secondaries(context) -> dict[str, str | None]:
+    """Each Compose file that is neither a folder's primary (`_primary_files`) nor an override (`OVERRIDE_FILES`),
+    with its folder's primary (or None for a standalone non-default Compose file). Whether a file beside a primary is
+    a file of its own or a layer over the primary Compose says (`_layer`)."""
     files = getattr(getattr(context, "inventory", None), "files", None) or ()
     primaries = {posixpath.dirname(rel): rel for rel in _primary_files(context)}
-    return {rel: primaries[posixpath.dirname(rel)] for rel in sorted(files)
-            if is_compose_file(name := posixpath.basename(rel)) and name not in COMPOSE_FILES
-            and name not in OVERRIDE_FILES and posixpath.dirname(rel) in primaries}
+    return {rel: primaries.get(posixpath.dirname(rel)) for rel in sorted(files)
+            if not is_template_path(rel) and is_compose_file(name := posixpath.basename(rel))
+            and name not in COMPOSE_FILES and name not in OVERRIDE_FILES}
 
 
 def _secondary_commands(context) -> list[dict]:
-    """Two `config` runs for each secondary file (`_secondaries`): alone, and after its primary, in Compose's
-    order of `-f` files. `read` keeps the first Compose accepts (`_layer`)."""
-    return [{"tool": NAME, "argv": ["docker-compose", *given, "config", "--format", "json"],
-             "cwd": posixpath.dirname(rel) or ".", "env": {}, "phase": "execute"}
-            for rel, primary in _secondaries(context).items()
-            for given in (["-f", posixpath.basename(rel)],
-                          ["-f", posixpath.basename(primary), "-f", posixpath.basename(rel)])]
+    """`config` runs for each secondary file (`_secondaries`): alone, and (where a primary sits beside it) after its
+    primary, in Compose's order of `-f` files. `read` keeps the first Compose accepts (`_layer`)."""
+    out = []
+    for rel, primary in _secondaries(context).items():
+        forms = [["-f", posixpath.basename(rel)]]
+        if primary is not None:
+            forms.append(["-f", posixpath.basename(primary), "-f", posixpath.basename(rel)])
+        for given in forms:
+            out.append({"tool": NAME, "argv": ["docker-compose", *given, "config", "--format", "json"],
+                        "cwd": posixpath.dirname(rel) or ".", "env": {}, "phase": "execute"})
+    return out
 
 
 def _profile_commands(context) -> list[dict]:
     """One `docker-compose -f <file> --profile <p> config --format json` per profile declared in Compose files; a
     primary file with its override (`_overrides`), which is never read alone; a secondary file (`_secondaries`) in
-    the two forms of `_secondary_commands`, of which `read` keeps the one `_layer` keeps for the file."""
+    the forms of `_secondary_commands`, of which `read` keeps the one `_layer` keeps for the file."""
     files = getattr(getattr(context, "inventory", None), "files", None) or ()
     read_text = getattr(getattr(context, "inventory", None), "text", None)
     if not files or not callable(read_text):
@@ -637,13 +655,13 @@ def _profile_commands(context) -> list[dict]:
     out: list[dict] = []
     for rel in sorted(files):
         name = posixpath.basename(rel)
-        if not is_compose_file(name) or rel in overrides.values():
+        if is_template_path(rel) or not is_compose_file(name) or rel in overrides.values():
             continue
         merged = [rel, *([overrides[rel]] if rel in overrides else [])]
         services = [svc for path in merged for svc in file_services(path, read_text(path))[0]]
         profiles = sorted({p for svc in services for p in (svc.get("profiles") or ()) if p})
         cwd = posixpath.dirname(rel) or "."
-        forms = [merged, *([[secondaries[rel], rel]] if rel in secondaries else [])]
+        forms = [merged, *([[secondaries[rel], rel]] if secondaries.get(rel) else [])]
         for prof in profiles:
             for form in forms:
                 given = [word for path in form for word in ("-f", posixpath.basename(path))]
@@ -739,16 +757,22 @@ def _tcp_port(ports) -> int | None:
 
 def _build_spec(compose_rel: str | None, folder: str, name: str, build: dict, root: str, files: dict) -> dict:
     """One BuildKit input for both an app and a dependency, relative to the project copy."""
+    from daodan.core import container
+
     ctx_raw = str(build.get("context") or ".")
-    inside = bool(root and (ctx_raw == root or ctx_raw.startswith(root.rstrip("/") + "/")))
-    ctx_rel = _relative(ctx_raw, root)
-    if not inside and not posixpath.isabs(ctx_rel) and folder:
-        ctx_rel = posixpath.normpath(posixpath.join(folder, ctx_rel))
-    else:
-        ctx_rel = posixpath.normpath(ctx_rel)
     df_raw = str(build.get("dockerfile") or "Dockerfile")
-    df_rel = posixpath.normpath(_relative(df_raw, root)) if posixpath.isabs(df_raw) else posixpath.normpath(
-        posixpath.join(ctx_rel, df_raw))
+    if container.remote_context(ctx_raw):
+        ctx_rel = ctx_raw.strip()
+        df_rel = df_raw
+    else:
+        inside = bool(root and (ctx_raw == root or ctx_raw.startswith(root.rstrip("/") + "/")))
+        ctx_rel = _relative(ctx_raw, root)
+        if not inside and not posixpath.isabs(ctx_rel) and folder:
+            ctx_rel = posixpath.normpath(posixpath.join(folder, ctx_rel))
+        else:
+            ctx_rel = posixpath.normpath(ctx_rel)
+        df_rel = posixpath.normpath(_relative(df_raw, root)) if posixpath.isabs(df_raw) else posixpath.normpath(
+            posixpath.join(ctx_rel, df_raw))
     return {"compose_service": name, **({"compose_file": compose_rel} if compose_rel else {}),
             "dockerfile": df_rel, "context": ctx_rel,
             "args": {key: str(val) for key, val in (build.get("args") or {}).items() if val is not None},
@@ -758,12 +782,13 @@ def _build_spec(compose_rel: str | None, folder: str, name: str, build: dict, ro
 
 def _build_start(compose_rel: str, folder: str, name: str, service: dict, all_services: dict, root: str) -> dict | None:
     """Compose's app and its transitive dependencies. Each service carries only its own build and direct edges."""
+    from daodan.core import container
+
     if not isinstance(service.get("build"), dict):
         return None
     app = _service(compose_rel, name, service, root, None)
     ctx_rel = app["build"]["context"]
-    start_root = ctx_rel if (ctx_rel and not posixpath.isabs(ctx_rel) and ctx_rel != ".."
-                             and not ctx_rel.startswith("../") and "${" not in ctx_rel) else (folder or ".")
+    start_root = ctx_rel if (ctx_rel and not container.outside(ctx_rel) and "${" not in ctx_rel) else (folder or ".")
     deps = graph_algorithms.breadth_first_search(app.get("after") or (), lambda other: (
         all_services.get(other, {}).get("depends_on") or ()) if other != name else ())
     siblings = []
@@ -907,7 +932,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
     steps = (getattr(context, "stated", None) or {}).get("compose") or []
     commands, results, gaps = _prepared(commands, results)
     gaps += env_examples(context)[1]  # the examples the secret check withholds: why Compose finds no file there
-    facts, starts, profile_facts, command_files, seen_starts = [], [], [], [], set()
+    facts, starts, image_builds, profile_facts, command_files, seen_starts = [], [], [], [], [], set()
     packages: dict[tuple[str, str], dict] = {}
     units = {}
     primaries = {PurePosixPath(rel).parent: rel for rel in _primary_files(context)}
@@ -936,8 +961,12 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
         given, named, no_deps, env = options(step["argv"])
         first = _first_file(given, {**(step.get("env") or {}), **env})  # the environment `commands` runs it with
         cwd = PurePosixPath(step["cwd"])
-        compose_rel = (posixpath.normpath(cwd / first) if first else
-                       next((primaries[p] for p in (cwd, *cwd.parents) if p in primaries), None))
+        if first:
+            candidate = posixpath.normpath(posixpath.join(step["cwd"], first))
+            compose_rel = None if (posixpath.isabs(first) or candidate.startswith("/")
+                                   or candidate == ".." or candidate.startswith("../")) else candidate
+        else:
+            compose_rel = next((primaries[p] for p in (cwd, *cwd.parents) if p in primaries), None)
         services = (json.loads(result["stdout"]) or {}).get("services") or {}
         if compose_rel:
             remember(compose_rel, services)
@@ -949,15 +978,22 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                     fact.pop("optional_after", None)
                 facts.append({**fact, "source_path": step["source_path"]} if step.get("source_path") else fact)
     resolved = set()
-    secondary = len(_secondary_commands(context))
-    ending = len(commands) - secondary
+    expected_secondary = _secondary_commands(context)
+    secondary = len(expected_secondary)
+    ending = (len(commands) - secondary
+              if secondary and len(commands) >= len(steps) + secondary
+              and commands[-secondary:] == expected_secondary
+              else len(commands))
     listings, missing, layered = _layer(context, commands[ending:], results[ending:])
     command_files += listings
     gaps += missing
     for command, result in zip(commands[len(steps):ending], results[len(steps):ending]):
         cwd = command.get("cwd") or "."
         argv = command["argv"]
-        compose_rel = posixpath.normpath(posixpath.join(cwd, argv[2]))
+        raw_file = argv[2]
+        compose_rel = posixpath.normpath(posixpath.join(cwd, raw_file))
+        if posixpath.isabs(raw_file) or compose_rel.startswith("/") or compose_rel == ".." or compose_rel.startswith("../"):
+            continue
         folder = posixpath.dirname(compose_rel)
         if "--services" in argv:
             if compose_rel not in resolved and result["returncode"] == 0:
@@ -1006,11 +1042,17 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                 if key not in seen_starts:
                     seen_starts.add(key)
                     starts.append(entry)
+                    named = _named(service.get("image") or "", {})
+                    if named and "${" not in named:  # the name its build gives the image: a manifest can run it
+                        image_builds.append({"image": named, "declared_in": entry["declared_in"], **{
+                            field: entry["image"][field] for field in ("context", "dockerfile", "target")
+                            if entry["image"].get(field)}})
     out_facts = {
         **({"units": list(units.values())} if units else {}),
         **({"packages": list(packages.values())} if packages else {}),
         **({"services": facts} if facts else {}),
         **({"starts": starts} if starts else {}),
+        **({"image_builds": image_builds} if image_builds else {}),
         **({"profiles": profile_facts} if profile_facts else {}),
         **({"command_files": command_files} if command_files else {}),
     }

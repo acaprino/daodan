@@ -155,18 +155,23 @@ def test_kiri_dotenv(tmp_path: Path, case: str) -> None:
         pytest.fail(f"{case}: private database setting in a saved file")
 
 
-def test_two_starts_receive_distinct_settings_only_after_checks(tmp_path: Path) -> None:
+@pytest.mark.parametrize("failure", ["none", "test", "build"])
+def test_two_starts_receive_distinct_settings_only_after_checks(tmp_path: Path, failure: str) -> None:
     """Run the actual module scripts, including a build, a test and an HTTP readiness check."""
+    from unittest.mock import patch
+
     from daodan.core import commands
     from daodan.core.dynamic import app
 
     project = tmp_path / "modules"
     record = {"starts": [], "tests": [], "builds": []}
     selections = []
+    # The original control masks the zeroes in HTTP 200. Keep the status readable in the failed-test case.
+    debug = "off" if failure == "test" else "0"
     for root, other in (("api", "web"), ("web", "api")):
         folder = project / root
         folder.mkdir(parents=True)
-        (folder / ".env").write_text(f"URL='file-{root}'\nDENIED=4567\nPORT=3811\nDEBUG=0\n", encoding="utf-8")
+        (folder / ".env").write_text(f"URL='file-{root}'\nDENIED=4567\nPORT=3811\nDEBUG={debug}\n", encoding="utf-8")
         (folder / ".env.example").write_text("URL=example-default\n", encoding="utf-8")
         (folder / "package.json").write_text(json.dumps({"name": root, "scripts": {
             "start": "node probe.cjs start", "build": "node probe.cjs build", "test": "node probe.cjs test"}}))
@@ -178,6 +183,7 @@ if (!sibling.URL.startsWith('./daodan-dotenv-') || sibling.DENIED === '4567') pr
 if (process.argv[2] !== 'start') {{
   if (!own.URL.startsWith('./daodan-dotenv-') || own.DENIED === '4567' || 'URL' in process.env) process.exit(42);
   fs.writeFileSync(process.argv[2] + '.ok', '');
+  if ('{root}' === 'web' && process.argv[2] === '{failure}') process.exit(23);
 }} else {{
   if (!fs.existsSync('build.ok') || !fs.existsSync('test.ok') || 'DENIED' in own) process.exit(43);
   if (own.URL !== 'file-{root}' || ('URL' in process.env) !== ('{root}' === 'web')) process.exit(44);
@@ -187,9 +193,12 @@ if (process.argv[2] !== 'start') {{
 }}
 """, encoding="utf-8")
         for action in ("build", "test", "start"):
-            record[action + "s"].append({"root": root, "runner": "npm", "mode": action, "port": 3811,
+            record[action + "s"].append({"root": root, "runner": "npm", "mode": action,
+                                         **({"port": 3811} if action == "start" else {}),
                                          "argv": ["npm", "run", action], "needs_build": action == "start",
                                          "declared_in": f"{root}/package.json#scripts.{action}"})
+        # An approved start does not authorize its checks. Select the suite whose marker the start requires.
+        selections.append({**record["tests"][-1], "kind": "tests", "source": "project"})
         selections.append({**record["starts"][-1], "kind": "starts", "source": "project",
                            "file_env": {f"{root}/.env": ["URL", "PORT", "DEBUG"]},
                            "env": {"URL": "user"} if root == "web" else {}})
@@ -198,13 +207,28 @@ if (process.argv[2] !== 'start') {{
     commands.set_env_values(str(project), [{"kind": "starts", "root": "web", "values": {"URL": "override-web"}}])
     choices = commands.choose(str(project), selections)
     planned = app.plan(record, project=project, choices=choices, verify=True)
+    assert [[test["path"] for test in one["verify"]] for one in planned["apps"]] == [
+        [f"{root}/package.json#scripts.test"] for root in ("api", "web")]
     with egress.analysis(str(project), allow_all_hosts=True), egress.asking("dotenv"):
         try:
-            result = app.observe(project, planned, tmp_path / "runs")
+            with patch.object(container, "deliver", wraps=container.deliver) as delivery:
+                result = app.observe(project, planned, tmp_path / "runs")
         finally:
             print("DOTENV_NETWORK modules", json.dumps(egress.answered(str(project))), flush=True)
-    assert [row["state"] for row in result["apps"]] == ["ready", "ready"], result.get("gaps")
-    assert all(row["tests"][0]["state"] == "passed" for row in result["apps"])
+    api, web = result["apps"]
+    assert api["state"] == "ready" and api["tests"][0]["state"] == "passed"
+    assert delivery.call_count == (1 if failure == "build" else 2)
+    if failure == "build":
+        assert web["state"] == "not_started" and web["tests"][0]["state"] == "not_run"
+        assert any(voice["voice"] == "build" and voice["exit_code"] == 23 for voice in web["voices"])
+    elif failure == "test":
+        assert web["state"] == "not_verified" and web["tests"][0]["exit"] == 23
+        assert web["probe"]["status"] == 200
+    else:
+        assert web["state"] == "ready" and web["tests"][0]["state"] == "passed"
+        assert "probe" not in web
+        assert any(gap["kind"] == "output_withheld" and gap.get("path") == web["declared_in"]
+                   for gap in result["gaps"])
 
 
 def test_failed_node_app_hides_the_full_password_before_shortening_the_tail(tmp_path: Path) -> None:
@@ -227,3 +251,125 @@ def test_failed_node_app_hides_the_full_password_before_shortening_the_tail(tmp_
     assert failed["state"] == "exited"
     assert "phrase" not in failed["tail"]
     assert "[user:PASSWORD]" in failed["tail"]
+
+
+def test_start_dialogue_vault_secret_reaches_kiri_start_without_leaking(tmp_path: Path, monkeypatch) -> None:
+    """Real Kiri start driven by `start_dialogue` + encrypted `secrets.daodan-vault`:
+    run 1 stops naming `SHOP_JWT_SECRET`, the dialogue asks for the secret and creates the vault,
+    run 2 starts ready in Kiri with the secret from the vault; then after closing the vault, a second
+    analysis unlocks it with the password alone and starts ready in 1 Kiri run with zero plaintext leaks."""
+    import threading
+    import time
+
+    from daodan.core import commands, sealing, vault
+    from daodan.core.dynamic import app, start_dialogue, ui_dialogue
+
+    secret_val = "vault-secret-for-kiri-42"
+    vault_pass = "vault-pass-kiri-99"
+    shared = tmp_path / "shared"
+    for module in (egress, ui_dialogue, commands):
+        monkeypatch.setattr(module, "shared_cache_dir", lambda: shared)
+    monkeypatch.setenv(egress.ANSWERS, "app")
+    monkeypatch.setattr(ui_dialogue, "POLL", 0.01)
+    monkeypatch.setattr(sealing, "COST", {"n": 2**4, "r": 8, "p": 1})
+
+    project = tmp_path / "vault-app"
+    project.mkdir()
+    reversed_secret = secret_val[::-1]
+    server_code = (
+        "const secret = process.env.SHOP_JWT_SECRET;\n"
+        "if (!secret) { console.error('set SHOP_JWT_SECRET first'); process.exit(1); }\n"
+        f"if (secret.split('').reverse().join('') !== '{reversed_secret}') {{ console.error('wrong value'); process.exit(42); }}\n"
+        "console.log('token=' + secret);\n"
+        "require('node:http').createServer((req, res) => res.end('ok')).listen(3812);\n"
+    )
+    (project / "package.json").write_text(
+        json.dumps({"name": "vault-app", "scripts": {"start": "node server.cjs"}}),
+        encoding="utf-8",
+    )
+    (project / "server.cjs").write_text(server_code, encoding="utf-8")
+    subprocess.run(["git", *GIT_OPTIONS, "init", "-q"], cwd=project, check=True)
+    subprocess.run(["git", *GIT_OPTIONS, "add", "."], cwd=project, check=True)
+
+    start = {
+        "kind": "starts",
+        "root": ".",
+        "runner": "npm",
+        "mode": "start",
+        "source": "project",
+        "port": 3812,
+        "argv": ["npm", "run", "start"],
+        "needs_build": False,
+        "declared_in": "package.json#scripts.start",
+    }
+    record = {"starts": [start], "tests": [], "builds": []}
+
+    def _run_dialogue(answers: list[str], phase_name: str):
+        asked: list[tuple[str, str, str | None]] = []
+        done = False
+        pending = list(answers)
+
+        def _responder() -> None:
+            while not done:
+                for msg in ui_dialogue.messages(str(project))["messages"]:
+                    if msg["kind"] == "ask" and msg["state"] == "waiting" and msg.get("id"):
+                        asked.append((msg["ask"]["kind"], msg["text"], msg["ask"].get("password")))
+                        reply_val = pending.pop(0) if pending else None
+                        ui_dialogue.reply(str(project), msg["id"], reply_val)
+                time.sleep(0.01)
+
+        runs = 0
+
+        def _execute(picks, choices, again=False):
+            nonlocal runs
+            runs += 1
+            planned = app.plan(record, picked=picks, project=project, choices=choices, explore=False)
+            with egress.analysis(str(project), allow_all_hosts=True), egress.asking("app"):
+                observed = app.observe(project, planned, tmp_path / "runs" / f"{phase_name}-{runs}")
+            return {"kept": 0, **observed}
+
+        thread = threading.Thread(target=_responder, daemon=True)
+        thread.start()
+        try:
+            seen, last = start_dialogue.explore(
+                _execute, record, [start], None, str(project), lambda: [server_code]
+            )
+        finally:
+            done = True
+            thread.join(5)
+        return seen, last, runs, asked
+
+    vault.close()
+    try:
+        # Phase 1: run 1 stops on missing SHOP_JWT_SECRET -> dialogue asks secret + new vault password -> run 2 ready
+        seen1, last1, runs1, asked1 = _run_dialogue([secret_val, vault_pass, vault_pass], "first")
+        assert runs1 == 2, (runs1, seen1, asked1)
+        assert seen1["apps"][0]["state"] == "ready", seen1
+        assert last1["apps"][0]["state"] == "ready", last1
+        assert [(kind, pwd) for kind, _, pwd in asked1] == [("secret", None), ("secret", "new"), ("secret", "again")]
+        assert vault.state() == "open" and vault.path().is_file()
+        assert secret_val.encode() not in vault.path().read_bytes()
+
+        # Phase 2: close vault -> second analysis unlocks vault with password alone (never re-asking SHOP_JWT_SECRET)
+        vault.close()
+        assert vault.state() == "locked"
+        seen2, last2, runs2, asked2 = _run_dialogue([vault_pass], "second")
+        assert runs2 == 2, (runs2, seen2, asked2)
+        assert seen2["apps"][0]["state"] == "ready", seen2
+        assert [(kind, pwd) for kind, _, pwd in asked2] == [("secret", "open")]
+
+        # Phase 3: with the vault already open, a fresh analysis starts ready in 1 Kiri run with zero questions
+        seen3, last3, runs3, asked3 = _run_dialogue([], "third")
+        assert runs3 == 1, (runs3, seen3, asked3)
+        assert seen3["apps"][0]["state"] == "ready", seen3
+        assert asked3 == []
+
+        # Secret never leaks in results, dialogue file, or any file saved from Kiri runs.
+        assert secret_val not in json.dumps([seen1, last1, seen2, last2, seen3, last3])
+        assert secret_val not in (shared / ui_dialogue.FILE).read_text(encoding="utf-8")
+        for saved in (tmp_path / "runs").rglob("*"):
+            if saved.is_file():
+                assert secret_val.encode() not in saved.read_bytes(), saved
+    finally:
+        vault.close()
+

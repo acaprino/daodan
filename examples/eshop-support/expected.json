@@ -681,6 +681,11 @@
       "evidence": "src/PythonInference/routers/classifier.py#L6"
     },
     {
+      "name": "Microsoft Entra ID",
+      "kind": "authentication",
+      "evidence": "test/EvaluationTests/EvaluationTests.cs#L62"
+    },
+    {
       "name": "Docker",
       "kind": "runtime",
       "evidence": "src/AppHost/Ollama/OllamaResourceExtensions.cs#L27"
@@ -737,7 +742,8 @@
       "evidence": [
         "src/Backend/Api/TicketApi.cs#L17",
         "src/ServiceDefaults/Clients/Backend/StaffBackendClient.cs#L12",
-        "src/StaffWebUI/Components/Pages/Tickets/Tickets.razor#L51"
+        "src/StaffWebUI/Components/Pages/Tickets/Tickets.razor#L51",
+        "test/E2ETest/Infrastructure/AppHostFixture.cs#L33"
       ]
     },
     {

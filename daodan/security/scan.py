@@ -97,15 +97,16 @@ def report(path: Path | None, stack: dict, facts: dict, environment=None, *, ref
             eco, name, value = item.ecosystem, item.name, item.value
             row = item.describe()
             rows.append(row)
-            if eco not in catalog.ECOSYSTEMS:
+            # A name and a release on another registry are not the package a public advisory speaks of.
+            if eco not in catalog.ECOSYSTEMS or item.origin:
                 if not item.requested and value:
                     resolved = True
-                row["state"] = "unsupported_ecosystem"
-                gaps["unsupported_ecosystem"] += 1
+                row["state"] = "unsupported_ecosystem" if eco not in catalog.ECOSYSTEMS else "unsupported_source"
+                gaps[row["state"]] += 1
                 for site in item.evidence:
-                    missing.append({**site, "kind": "unsupported_ecosystem", "evidence_kind": site["kind"],
+                    missing.append({**site, "kind": row["state"], "evidence_kind": site["kind"],
                                     "ecosystem": eco, "name": name,
-                                    **{k: row[k] for k in ("version", "requirement") if k in row}})
+                                    **{k: row[k] for k in ("version", "requirement", "origin") if k in row}})
                 continue
             if not item.comparable:
                 row["state"] = "unresolved_version"
@@ -130,9 +131,11 @@ def report(path: Path | None, stack: dict, facts: dict, environment=None, *, ref
             if hits:
                 row.update(affected=True, malware=any(hit["malware"] for hit in hits))
                 findings.extend(hits)
+        elsewhere = {(site["root"], site["location"]) for item in inventory if item.origin for site in item.evidence
+                     if site["kind"] == "installed" and "location" in site}
         for tree in facts.get("node_installations", ()):
             for row in tree["installed"]:
-                if "tag" not in row:
+                if "tag" not in row or (tree["root"], row["location"]) in elsewhere:
                     continue
                 name = catalog.key("npm", row["name"])
                 site = {"kind": "registry", "tag": row["tag"], "root": tree["root"],
@@ -226,8 +229,9 @@ def snapshot(manifest: Path):
         from daodan.core import premap, technologies
         confinement.reject_link_chain(technologies.path(manifest))
         facts = premap.current(manifest)
-        if technologies.state(manifest, facts=facts) != "fresh":
+        tech = technologies.fresh(manifest, facts=facts)
+        if tech is None:
             return _unavailable("stale dependency evidence, refresh the snapshot first")
-        return _analyze(path, manifest, technologies.recorded(manifest), facts)
+        return _analyze(path, manifest, tech, facts)
     except Exception as error:
         return _unavailable(f"{type(error).__name__}: {error}")

@@ -61,4 +61,5 @@ yes = [
 no = [
   "CREATE TABLE invoice (id INT PRIMARY KEY);\n",
   "CREATE OR REPLACE FUNCTION total() RETURNS int AS $$ BEGIN RETURN 1; END $$ LANGUAGE plpgsql;\n",
+  "SELECT nextprocess, textprocessor, subfilename FROM jobs;\n",
 ]

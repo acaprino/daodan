@@ -125,7 +125,7 @@ test('an app\'s exploration and the tests open the window of their command; a st
 
 test('the analysis is made again when there is one and it is over, and why not otherwise', () => {
   const over = { ...PLAN, steps: PLAN.steps.map(step => ({ ...step, state: 'done' as const })) };
-  for (const state of ['fresh', 'failed', 'unavailable', 'off']) assert.equal(againOff(of(over, { pass: { state } })), '', state);
+  for (const state of ['fresh', 'partial', 'failed', 'unavailable', 'off']) assert.equal(againOff(of(over, { pass: { state } })), '', state);
   assert.equal(againOff(of(PLAN)), 'L’analisi è in corso.');
   assert.equal(againOff(of(over, { pass: { state: 'fresh' } }, { mapped: { state: 'running' } })), 'L’analisi è in corso.');
   assert.equal(againOff(of(over, { pass: { state: 'fresh' } }, { links: { state: 'running' } })), 'L’analisi è in corso.');

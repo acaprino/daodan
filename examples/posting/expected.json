@@ -123,6 +123,14 @@
    "why": "generated"
   },
   {
+   "path": "docs/stylesheets/palettes.css",
+   "why": "generated"
+  },
+  {
+   "path": "docs/stylesheets/home-palettes.css",
+   "why": "generated"
+  },
+  {
    "path": "internal/ui/testdata/",
    "why": "generated"
   },
@@ -643,6 +651,11 @@
    "name": "GitHub Pages",
    "kind": "static hosting",
    "evidence": ".github/workflows/docs.yml#L28"
+  },
+  {
+   "name": "Google Fonts",
+   "kind": "web fonts",
+   "evidence": "docs/overrides/main.html#L6"
   }
  ],
  "needs": {
@@ -692,6 +705,21 @@
     "src/posting/locations.py",
     "internal/collection/dir.go",
     "src/posting/collection.py"
+   ]
+  },
+  {
+   "kind": "file",
+   "key": "$XDG_DATA_HOME/posting/themes (user themes *.yaml)",
+   "provided_by": [],
+   "used_by": [
+    "github.com/darrenburns/posting/v3",
+    "posting"
+   ],
+   "evidence": [
+    "internal/paths/paths.go",
+    "internal/themes/themes.go",
+    "src/posting/locations.py",
+    "src/posting/themes.py"
    ]
   }
  ],

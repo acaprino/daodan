@@ -11,6 +11,10 @@ the command. Reading every evidence file in pieces finds most commands, but cost
 
 ## Decision
 
+This governs the per-unit `commands` task, which runs where the `commands` setting selects `variant: "commands"`
+(`module_commands.enabled`); with an engine and no such setting the
+[module planner](2026-12-23-plan-module-commands-with-the-model-and-resolve-tool-versions-in-preparation.md) runs.
+
 - **The index.** For each unit the task shows the files that may write a command, as path and size with no text: the
   files no code analyzer reads (manifests, CI, container and launch files, documents), the text files Git tracks that
   the snapshot does not record (`justfile`, a script without a suffix, `.devcontainer/`, `.vscode/`) and, in a unit
@@ -44,8 +48,6 @@ characters.
 - A file longer than the budget is not read at all: 7 of 54 uncovered groups of needs were lost that way
   (`justfile` of czkawka, `build.zig` of zls, a `README.md` of healthchecks).
 - One run per setting, one model: the spread between runs is about 5%.
-- The instruction that made every target and script a command of its own (`every`) entered here and gave way to the
-  task's scope of starts and tests.
 
 ## Evidence
 
@@ -54,5 +56,5 @@ characters.
 
 ## Related
 
-- [Let code gather the facts, the model judge, and only a person confirm](2026-12-05-let-code-gather-facts-the-model-judge-and-only-a-person-confirm.md)
-- [Let the model plan each module's environment and start, and correct the plan from Kiri's report](2026-12-18-let-the-model-plan-each-modules-environment-and-start-and-correct-it-from-kiris-report.md)
+- [Separate a model proposal from permission to run it](2026-12-22-separate-a-model-proposal-from-permission-to-run-it.md)
+- [Plan module commands with the model and resolve tool versions in preparation](2026-12-23-plan-module-commands-with-the-model-and-resolve-tool-versions-in-preparation.md)

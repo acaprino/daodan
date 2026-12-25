@@ -89,7 +89,8 @@
         "prettier",
         "npm",
         "nodejs",
-        "docker"
+        "docker",
+        "react-dom"
       ],
       "start": {
         "command": "npm run dev",
@@ -162,7 +163,8 @@
         "server/index.ts:100",
         "app/utils/misc.tsx:73",
         "remix.init/index.mjs:197",
-        "remix.init/index.mjs:355"
+        "remix.init/index.mjs:355",
+        ".github/workflows/deploy.yml:182"
       ]
     },
     {
@@ -2986,6 +2988,16 @@
       "caller": ".github/workflows/deploy.yml:226",
       "to": "flyio",
       "what": "flyctl deploy --image: releases the production image (the staging one at line 217)"
+    },
+    {
+      "to": "flyio",
+      "caller": ".github/workflows/deploy.yml:170",
+      "what": "Build and push the staging image from dev."
+    },
+    {
+      "to": "flyio",
+      "caller": ".github/workflows/deploy.yml:217",
+      "what": "Deploy the staging image on a dev push."
     }
   ],
   "stores": {
@@ -3859,7 +3871,8 @@
         "app/utils/env.server.ts:16",
         "app/utils/providers/github.server.ts:24",
         "app/utils/providers/github.server.ts:57",
-        "tests/mocks/github.ts:132"
+        "tests/mocks/github.ts:132",
+        "app/utils/providers/github.server.ts:46"
       ]
     },
     {
@@ -3869,7 +3882,8 @@
       ],
       "reads": [
         "app/utils/env.server.ts:17",
-        "app/utils/providers/github.server.ts:58"
+        "app/utils/providers/github.server.ts:58",
+        "app/utils/providers/github.server.ts:47"
       ]
     },
     {
@@ -3889,7 +3903,8 @@
       ],
       "reads": [
         "app/utils/env.server.ts:18",
-        "app/utils/providers/github.server.ts:59"
+        "app/utils/providers/github.server.ts:59",
+        "app/utils/providers/github.server.ts:48"
       ]
     },
     {
@@ -4023,7 +4038,12 @@
         ".github/workflows/deploy.yml:221",
         ".github/workflows/deploy.yml:229"
       ],
-      "reads": []
+      "reads": [
+        ".github/workflows/deploy.yml:177",
+        ".github/workflows/deploy.yml:190",
+        ".github/workflows/deploy.yml:221",
+        ".github/workflows/deploy.yml:229"
+      ]
     },
     {
       "key": "CI",
@@ -4032,7 +4052,9 @@
       ],
       "reads": [
         "playwright.config.ts:12",
-        "playwright.config.ts:31"
+        "playwright.config.ts:31",
+        "playwright.config.ts:13",
+        "playwright.config.ts:14"
       ]
     },
     {

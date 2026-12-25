@@ -3,7 +3,7 @@
   "root": "zlib-51b7f2ab-git",
   "scope": "sistema",
   "commit": "51b7f2abdade71cd9bb0e7a373ef2610ec6f9daf",
-  "made": "2026-12-01",
+  "made": "2026-12-23",
   "nodes": [
     {
       "name": "zlib",
@@ -212,7 +212,7 @@
       "what": "File-oriented gzip utilities and libraries: inflateBack decompressor (gun), in-place appender (gzappend), stream concatenator (gzjoin), crash-safe gzip log (gzlog), and stream normalizer (gznorm).",
       "proof": [
         {"at": "examples/gun.c:631", "has": "int main(int argc, char **argv)"},
-        {"at": "examples/gzlog.c:1", "has": "gzlog.c"}
+        {"at": "examples/gzlog.c:2", "has": "gzlog.c"}
       ]
     },
     {
@@ -293,7 +293,7 @@
       "type": "altro",
       "inside": "Contributed packages",
       "members": ["contrib/vstudio", "contrib/nuget", "contrib/testzlib", "contrib/gcc_gvmat64"],
-      "what": "Visual Studio solutions (vc9 through vc17) producing zlibwapi.dll with bundled minizip and testzlib benchmark tool, NuGet native package project (madler.zlib.redist), and GCC x86-64 assembly longest_match.",
+      "what": "Visual Studio solutions (vc9 through vc17) producing zlibwapi.dll with bundled minizip and testzlib benchmark tool, NuGet native package project (madler.zlib.redist.win, .linux or .osx), and GCC x86-64 assembly longest_match.",
       "proof": [
         {"at": "contrib/vstudio/vc17/zlibvc.sln:6", "has": "zlibvc.vcxproj"},
         {"at": "contrib/nuget/nuget.csproj:5", "has": "<PackageId>madler.zlib.redist</PackageId>"},
@@ -423,7 +423,7 @@
       "type": "filesystem",
       "position": "external",
       "evidence": ["test/minigzip.c:410", "test/minigzip.c:465", "contrib/minizip/minizip.c:452", "contrib/minizip/miniunz.c:423", "contrib/untgz/untgz.c:481"],
-      "what": "Uncompressed input and extracted output files on the host filesystem processed by minigzip, MiniZip, untgz, gun, puff, and blast.",
+      "what": "Uncompressed input and extracted output files on the host filesystem processed by minigzip, MiniZip, untgz, gun, gzappend, puff, and testzlib, and the side files that gzlog keeps beside its log.",
       "proof": [
         {"at": "test/minigzip.c:410", "has": "fopen(file, \"rb\")"},
         {"at": "contrib/untgz/untgz.c:481", "has": "fopen(fname,\"wb\")"}
@@ -438,6 +438,17 @@
       "proof": [
         {"at": "configure:901", "has": "> Makefile"},
         {"at": "CMakeLists.txt:83", "has": "configure_file("}
+      ]
+    },
+    {
+      "name": "Installed library files",
+      "type": "filesystem",
+      "position": "external",
+      "evidence": ["Makefile.in:302", "Makefile.in:332", "CMakeLists.txt:182"],
+      "what": "Install folders under the prefix that receive the libz libraries, zlib.h and zconf.h, the zlib.3 man page, and zlib.pc.",
+      "proof": [
+        {"at": "Makefile.in:335", "has": "cp $(SRCDIR)zlib.h zconf.h $(DESTDIR)$(includedir)"},
+        {"at": "CMakeLists.txt:182", "has": "install(TARGETS zlib zlibstatic"}
       ]
     },
     {
@@ -523,6 +534,44 @@
       ],
       "entries": [{"node": "Inflate decompressor", "kind": "comando", "what": "inflateInit/inflate/inflateEnd or uncompress/uncompress2 C API calls"}],
       "effects": [{"node": "Developer", "kind": "returned value", "what": "decompressed byte buffer verified against stream checksum"}]
+    },
+    {
+      "name": "Compression and decompression with a preset dictionary",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["Developer", "Deflate compressor", "Checksums", "Inflate decompressor"],
+      "arrows": [
+        {"from": "Developer", "to": "Deflate compressor", "data": "dictionary bytes given before the first deflate call", "kind": "attiva", "cite": "deflate.c:550", "has": "int ZEXPORT deflateSetDictionary("},
+        {"from": "Deflate compressor", "to": "Checksums", "data": "dictionary bytes for the Adler-32 that identifies the dictionary", "kind": "chiama", "cite": "deflate.c:567", "has": "adler32(strm->adler, dictionary, dictLength)"},
+        {"from": "Deflate compressor", "to": "Developer", "data": "zlib header with the dictionary identifier, then the compressed data", "kind": "trasferisce", "cite": "deflate.c:1017", "has": "putShortMSB(s, (uInt)(strm->adler >> 16));"},
+        {"from": "Inflate decompressor", "to": "Developer", "data": "request for the dictionary whose identifier is in the stream", "kind": "trasferisce", "cite": "inflate.c:819", "has": "return Z_NEED_DICT;"},
+        {"from": "Developer", "to": "Inflate decompressor", "data": "the same dictionary bytes", "kind": "attiva", "cite": "inflate.c:1298", "has": "int ZEXPORT inflateSetDictionary("},
+        {"from": "Inflate decompressor", "to": "Checksums", "data": "dictionary bytes to compare with the identifier", "kind": "chiama", "cite": "inflate.c:1313", "has": "dictid = adler32(dictid, dictionary, dictLength);"}
+      ],
+      "entries": [
+        {"node": "Deflate compressor", "kind": "comando", "what": "deflateSetDictionary API call"},
+        {"node": "Inflate decompressor", "kind": "comando", "what": "inflateSetDictionary API call after Z_NEED_DICT"}
+      ],
+      "effects": [
+        {"node": "Developer", "kind": "returned value", "what": "stream that only the same dictionary decompresses; Z_DATA_ERROR when the dictionary is another one"}
+      ]
+    },
+    {
+      "name": "Recovery of a damaged stream with inflateSync",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["Developer", "Inflate decompressor"],
+      "arrows": [
+        {"from": "Developer", "to": "Inflate decompressor", "data": "compressed input after a data error", "kind": "attiva", "cite": "inflate.c:1375", "has": "int ZEXPORT inflateSync("},
+        {"from": "Inflate decompressor", "to": "Inflate decompressor", "data": "search of the input for the marker of a full flush, then a reset of the state to a new block", "kind": "trasforma", "cite": "inflate.c:1403", "has": "len = syncsearch(&(state->have), strm->next_in, strm->avail_in);"},
+        {"from": "Inflate decompressor", "to": "Developer", "data": "input position after the marker, from which inflate can go on", "kind": "trasferisce", "cite": "inflate.c:1405", "has": "strm->next_in += len;"}
+      ],
+      "entries": [
+        {"node": "Inflate decompressor", "kind": "comando", "what": "inflateSync API call"}
+      ],
+      "effects": [
+        {"node": "Developer", "kind": "returned value", "what": "Z_OK when a flush point was found, Z_DATA_ERROR when none was found in the input"}
+      ]
     },
     {
       "name": "Gzip file writing",
@@ -621,6 +670,22 @@
       "effects": [{"node": "Local files", "kind": "state change", "what": "archived entries extracted to disk (or listed to stdout with -l)"}]
     },
     {
+      "name": "ZIP archive repair with unzRepair",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["Developer", "MiniZip", "ZIP archives"],
+      "arrows": [
+        {"from": "Developer", "to": "MiniZip", "data": "paths of the damaged archive, the output and a temporary file", "kind": "attiva", "cite": "contrib/minizip/mztools.c:30", "has": "unzRepair("},
+        {"from": "ZIP archives", "to": "MiniZip", "data": "local headers and compressed entries of the damaged archive", "kind": "legge", "cite": "contrib/minizip/mztools.c:43", "has": "fread(header, 1, 30, fpZip)"},
+        {"from": "MiniZip", "to": "ZIP archives", "data": "recovered entries followed by a rebuilt central directory", "kind": "scrive", "cite": "contrib/minizip/mztools.c:256", "has": "fwrite(buffer, 1, nRead, fpOut)"}
+      ],
+      "entries": [{"node": "MiniZip", "kind": "comando", "what": "unzRepair API call"}],
+      "effects": [
+        {"node": "ZIP archives", "kind": "state change", "what": "new archive with the recovered entries"},
+        {"node": "Developer", "kind": "returned value", "what": "number of recovered entries and bytes"}
+      ]
+    },
+    {
       "name": "Tar-gzip archive extraction with untgz",
       "area": "funzioni principali",
       "types": ["funzionale"],
@@ -655,13 +720,78 @@
       ]
     },
     {
+      "name": "Data append to an existing gzip file (gzappend)",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["CLI user", "Gzip manipulation examples", "Gzip files", "Inflate decompressor", "Local files", "Checksums", "Deflate compressor"],
+      "arrows": [
+        {"from": "CLI user", "to": "Gzip manipulation examples", "data": "gzip file, files to append and compression level", "kind": "attiva", "cite": "examples/gzappend.c:466", "has": "int main(int argc, char **argv)"},
+        {"from": "Gzip files", "to": "Gzip manipulation examples", "data": "existing gzip stream, read to its last deflate block", "kind": "legge", "cite": "examples/gzappend.c:184", "has": "read(in->fd, in->buf, 1 << in->size)"},
+        {"from": "Gzip manipulation examples", "to": "Inflate decompressor", "data": "block by block decode that finds the end of the last block and the last 32 KB", "kind": "chiama", "cite": "examples/gzappend.c:310", "has": "ret = inflate(strm, Z_BLOCK);"},
+        {"from": "Local files", "to": "Gzip manipulation examples", "data": "content of the files to append", "kind": "legge", "cite": "examples/gzappend.c:411", "has": "len = read(fd, in, CHUNK);"},
+        {"from": "Gzip manipulation examples", "to": "Checksums", "data": "appended bytes for the new CRC-32 trailer", "kind": "chiama", "cite": "examples/gzappend.c:420", "has": "strm->adler = crc32(strm->adler, in, (unsigned)len);"},
+        {"from": "Gzip manipulation examples", "to": "Deflate compressor", "data": "appended bytes, compressed with the previous data as dictionary", "kind": "chiama", "cite": "examples/gzappend.c:426", "has": "ret = deflate(strm,"},
+        {"from": "Gzip manipulation examples", "to": "Gzip files", "data": "compressed bytes written in place at the end of the stream", "kind": "scrive", "cite": "examples/gzappend.c:429", "has": "write(gd, out + CHUNK"}
+      ],
+      "entries": [{"node": "Gzip manipulation examples", "kind": "comando", "what": "gzappend [-level] FILE.gz [ADDTHIS ...]"}],
+      "effects": [{"node": "Gzip files", "kind": "state change", "what": "same gzip file extended with the new data and a new trailer"}]
+    },
+    {
+      "name": "Gzip file concatenation without recompression (gzjoin)",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["CLI user", "Gzip manipulation examples", "Gzip files", "Inflate decompressor", "Checksums"],
+      "arrows": [
+        {"from": "CLI user", "to": "Gzip manipulation examples", "data": "paths of the gzip files to join", "kind": "attiva", "cite": "examples/gzjoin.c:427", "has": "int main(int argc, char **argv)"},
+        {"from": "Gzip files", "to": "Gzip manipulation examples", "data": "compressed input bytes", "kind": "legge", "cite": "examples/gzjoin.c:131", "has": "read(in->fd, in->buf + in->left"},
+        {"from": "Gzip manipulation examples", "to": "Inflate decompressor", "data": "decode of each stream to find the last block bit", "kind": "chiama", "cite": "examples/gzjoin.c:329", "has": "ret = inflate(&strm, Z_BLOCK);"},
+        {"from": "Gzip manipulation examples", "to": "Checksums", "data": "CRC-32 values of the files to combine", "kind": "chiama", "cite": "examples/gzjoin.c:411", "has": "crc32_combine(*crc, bget4(in), len)"},
+        {"from": "Gzip manipulation examples", "to": "CLI user", "data": "one gzip stream on stdout", "kind": "trasferisce", "cite": "examples/gzjoin.c:320", "has": "fwrite(start, 1, strm.next_in - start, out);"}
+      ],
+      "entries": [{"node": "Gzip manipulation examples", "kind": "comando", "what": "gzjoin F1.gz [F2.gz ...] > JOINED.gz"}],
+      "effects": [{"node": "CLI user", "kind": "shown value", "what": "single gzip stream with the content of all the files"}]
+    },
+    {
+      "name": "Gzip stream normalization to one member (gznorm)",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["CLI user", "Gzip manipulation examples", "Inflate decompressor", "Checksums"],
+      "arrows": [
+        {"from": "CLI user", "to": "Gzip manipulation examples", "data": "gzip stream on stdin, possibly with several members", "kind": "attiva", "cite": "examples/gznorm.c:465", "has": "gzip_normalize(stdin, stdout, &err)"},
+        {"from": "Gzip manipulation examples", "to": "Inflate decompressor", "data": "decode that finds member and block boundaries", "kind": "chiama", "cite": "examples/gznorm.c:148", "has": "int ret = inflate(&strm, Z_BLOCK);"},
+        {"from": "Gzip manipulation examples", "to": "Checksums", "data": "CRC-32 values of the members to combine", "kind": "chiama", "cite": "examples/gznorm.c:395", "has": "crc32_combine(crc, part, len2)"},
+        {"from": "Gzip manipulation examples", "to": "CLI user", "data": "single member gzip stream with a canonical header on stdout", "kind": "trasferisce", "cite": "examples/gznorm.c:111", "has": "fwrite(\"\\x1f\\x8b\\x08"}
+      ],
+      "entries": [{"node": "Gzip manipulation examples", "kind": "comando", "what": "gznorm < IN.gz > OUT.gz"}],
+      "effects": [{"node": "CLI user", "kind": "shown value", "what": "normalized gzip stream"}]
+    },
+    {
+      "name": "Crash-safe gzip log writing and recovery (gzlog)",
+      "area": "funzioni principali",
+      "types": ["funzionale", "operativo"],
+      "nodes": ["Developer", "Gzip manipulation examples", "Local files", "Gzip files", "Checksums", "Deflate compressor"],
+      "arrows": [
+        {"from": "Developer", "to": "Gzip manipulation examples", "data": "log path and entry to append", "kind": "attiva", "cite": "examples/gzlog.c:997", "has": "int gzlog_write(gzlog *logd, void *data, size_t len)"},
+        {"from": "Gzip manipulation examples", "to": "Local files", "data": "entry saved in the .add side file before the log is changed", "kind": "scrive", "cite": "examples/gzlog.c:1019", "has": "ret = (size_t)write(fd, data, len) != len;"},
+        {"from": "Gzip manipulation examples", "to": "Gzip files", "data": "entry appended uncompressed in stored blocks", "kind": "scrive", "cite": "examples/gzlog.c:521", "has": "write(log->fd, data, put)"},
+        {"from": "Gzip manipulation examples", "to": "Checksums", "data": "appended bytes for the log CRC-32", "kind": "chiama", "cite": "examples/gzlog.c:524", "has": "log->tcrc = crc32(log->tcrc, data, put);"},
+        {"from": "Gzip manipulation examples", "to": "Deflate compressor", "data": "stored entries to compress once enough have accumulated", "kind": "chiama", "cite": "examples/gzlog.c:661", "has": "deflate(&strm, len ? Z_NO_FLUSH : Z_PARTIAL_FLUSH);"},
+        {"from": "Local files", "to": "Gzip manipulation examples", "data": ".add side file read again to finish an interrupted append or compress", "kind": "legge", "cite": "examples/gzlog.c:763", "has": "ret = (size_t)read(fd, data, len) != len;"}
+      ],
+      "entries": [{"node": "Gzip manipulation examples", "kind": "comando", "what": "gzlog_open, gzlog_write, gzlog_compress and gzlog_close calls"}],
+      "effects": [
+        {"node": "Gzip files", "kind": "state change", "what": ".gz log extended, and still a valid gzip file after each write"},
+        {"node": "Local files", "kind": "state change", "what": ".add, .dict, .temp, .lock and .repairs side files created, renamed or removed beside the log"}
+      ]
+    },
+    {
       "name": "Random-access stream indexing and extraction (zran)",
       "area": "funzioni principali",
       "types": ["funzionale"],
       "nodes": ["CLI user", "Random-access index example (zran)", "Gzip files", "Inflate decompressor"],
       "arrows": [
         {"from": "CLI user", "to": "Random-access index example (zran)", "data": "compressed file path and optional byte offset", "kind": "attiva", "cite": "examples/zran.c:466", "has": "int main(int argc, char **argv)"},
-        {"from": "Gzip files", "to": "Random-access index example (zran)", "data": "compressed stream bytes", "kind": "legge", "cite": "examples/zran.c:472", "has": "FILE *in = fopen(argv[1], \"rb\");"},
+        {"from": "Gzip files", "to": "Random-access index example (zran)", "data": "compressed stream bytes", "kind": "legge", "cite": "examples/zran.c:148", "has": "fread(buf, 1, sizeof(buf), in)"},
         {"from": "Random-access index example (zran)", "to": "Inflate decompressor", "data": "block-boundary inflate pass and dictionary-primed seek decode", "kind": "chiama", "cite": "examples/zran.c:187", "has": "ret = inflate(&strm, Z_BLOCK);"},
         {"from": "Random-access index example (zran)", "to": "CLI user", "data": "extracted uncompressed slice written to stdout", "kind": "trasferisce", "cite": "examples/zran.c:523", "has": "fwrite(buf, 1, got, stdout);"}
       ],
@@ -681,6 +811,41 @@
       ],
       "entries": [{"node": "Stream compression examples", "kind": "comando", "what": "zpipe [-d] < source > dest"}],
       "effects": [{"node": "CLI user", "kind": "shown value", "what": "transformed zlib stream on stdout"}]
+    },
+    {
+      "name": "Compression to a block of fixed size (fitblk)",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["CLI user", "Stream compression examples", "Deflate compressor", "Inflate decompressor"],
+      "arrows": [
+        {"from": "CLI user", "to": "Stream compression examples", "data": "size of the output block and input on stdin", "kind": "attiva", "cite": "examples/fitblk.c:127", "has": "int main(int argc, char **argv)"},
+        {"from": "Stream compression examples", "to": "Deflate compressor", "data": "input until the block is full, then the recompressed data", "kind": "chiama", "cite": "examples/fitblk.c:117", "has": "ret = deflate(def, flush);"},
+        {"from": "Stream compression examples", "to": "Inflate decompressor", "data": "first result to decompress for the second and third compression", "kind": "chiama", "cite": "examples/fitblk.c:106", "has": "ret = inflate(inf, Z_NO_FLUSH);"},
+        {"from": "Stream compression examples", "to": "CLI user", "data": "one zlib stream that fits the block, on stdout", "kind": "trasferisce", "cite": "examples/fitblk.c:219", "has": "fwrite(blk, 1, have, stdout)"}
+      ],
+      "entries": [
+        {"node": "Stream compression examples", "kind": "comando", "what": "fitblk SIZE < input > block"}
+      ],
+      "effects": [
+        {"node": "CLI user", "kind": "shown value", "what": "block of at most the requested size, with the unused bytes counted on stderr"}
+      ]
+    },
+    {
+      "name": "Calculation of the inflate table size (enough)",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["CLI user", "Stream compression examples"],
+      "arrows": [
+        {"from": "CLI user", "to": "Stream compression examples", "data": "number of symbols, root table bits and longest code", "kind": "attiva", "cite": "examples/enough.c:498", "has": "int main(int argc, char **argv)"},
+        {"from": "Stream compression examples", "to": "Stream compression examples", "data": "examination of all possible Huffman codes for the largest table", "kind": "trasforma", "cite": "examples/enough.c:469", "has": "examine(n, left, g.root + 1, 1 << g.root, 0);"},
+        {"from": "Stream compression examples", "to": "CLI user", "data": "largest number of table entries and the codes that need it", "kind": "trasferisce", "cite": "examples/enough.c:479", "has": "printf(\"maximum of %d table entries"}
+      ],
+      "entries": [
+        {"node": "Stream compression examples", "kind": "comando", "what": "enough [SYMBOLS [ROOT [MAX]]]"}
+      ],
+      "effects": [
+        {"node": "CLI user", "kind": "shown value", "what": "value behind the constants ENOUGH_LENS and ENOUGH_DISTS of inftrees.h"}
+      ]
     },
     {
       "name": "Managed .NET compression via DotZLib",
@@ -703,17 +868,46 @@
       ]
     },
     {
-      "name": "Standalone deflate and DCL decompression (puff and blast)",
+      "name": "Raw deflate decompression with puff",
       "area": "funzioni principali",
       "types": ["funzionale"],
       "nodes": ["CLI user", "Standalone decompressors (blast, puff, infback9)", "Local files"],
       "arrows": [
-        {"from": "CLI user", "to": "Standalone decompressors (blast, puff, infback9)", "data": "compressed deflate or PKWare DCL input file", "kind": "attiva", "cite": "contrib/puff/pufftest.c:88", "has": "int main(int argc, char **argv)"},
-        {"from": "Local files", "to": "Standalone decompressors (blast, puff, infback9)", "data": "raw compressed stream bytes", "kind": "legge", "cite": "contrib/puff/pufftest.c:70", "has": "fopen(name, \"rb\")"},
+        {"from": "CLI user", "to": "Standalone decompressors (blast, puff, infback9)", "data": "raw deflate file or stdin and options", "kind": "attiva", "cite": "contrib/puff/pufftest.c:88", "has": "int main(int argc, char **argv)"},
+        {"from": "Local files", "to": "Standalone decompressors (blast, puff, infback9)", "data": "raw compressed stream bytes", "kind": "legge", "cite": "contrib/puff/pufftest.c:73", "has": "fread((char *)buf + *len, 1, size - *len, in)"},
         {"from": "Standalone decompressors (blast, puff, infback9)", "to": "CLI user", "data": "decompressed bytes on stdout", "kind": "trasferisce", "cite": "contrib/puff/pufftest.c:158", "has": "fwrite(dest, 1, destlen, stdout);"}
       ],
-      "entries": [{"node": "Standalone decompressors (blast, puff, infback9)", "kind": "comando", "what": "puff -w FILE or blast < FILE.pk"}],
-      "effects": [{"node": "CLI user", "kind": "shown value", "what": "decompressed output written to stdout without linking libz"}]
+      "entries": [{"node": "Standalone decompressors (blast, puff, infback9)", "kind": "comando", "what": "puff [-w] [-f] [-SKIP] [FILE]"}],
+      "effects": [{"node": "CLI user", "kind": "shown value", "what": "decompressed output on stdout with -w, or only the result of the check"}]
+    },
+    {
+      "name": "PKWare DCL decompression with blast",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["CLI user", "Standalone decompressors (blast, puff, infback9)"],
+      "arrows": [
+        {"from": "CLI user", "to": "Standalone decompressors (blast, puff, infback9)", "data": "PKWare DCL stream on stdin", "kind": "attiva", "cite": "contrib/blast/blast.c:453", "has": "ret = blast(inf, stdin, outf, stdout, &left, NULL);"},
+        {"from": "Standalone decompressors (blast, puff, infback9)", "to": "CLI user", "data": "decompressed bytes on stdout", "kind": "trasferisce", "cite": "contrib/blast/blast.c:442", "has": "fwrite(buf, 1, len, (FILE *)how)"}
+      ],
+      "entries": [{"node": "Standalone decompressors (blast, puff, infback9)", "kind": "comando", "what": "blast < FILE.pk"}],
+      "effects": [{"node": "CLI user", "kind": "shown value", "what": "decompressed output on stdout"}]
+    },
+    {
+      "name": "Deflate64 decompression with infback9",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["Developer", "Standalone decompressors (blast, puff, infback9)", "Core utilities and public API"],
+      "arrows": [
+        {"from": "Developer", "to": "Standalone decompressors (blast, puff, infback9)", "data": "callbacks that supply the input and take the output, and a 64 KB window", "kind": "attiva", "cite": "contrib/infback9/infback9.c:212", "has": "int ZEXPORT inflateBack9("},
+        {"from": "Standalone decompressors (blast, puff, infback9)", "to": "Core utilities and public API", "data": "default allocator of zutil.c for the decoder state", "kind": "usa", "cite": "contrib/infback9/infback9.c:30", "has": "strm->zalloc = zcalloc;"},
+        {"from": "Standalone decompressors (blast, puff, infback9)", "to": "Developer", "data": "decompressed window passed to the output callback", "kind": "trasferisce", "cite": "contrib/infback9/infback9.c:178", "has": "out(out_desc, put, (unsigned)left)"}
+      ],
+      "entries": [
+        {"node": "Standalone decompressors (blast, puff, infback9)", "kind": "comando", "what": "inflateBack9Init/inflateBack9/inflateBack9End C API calls"}
+      ],
+      "effects": [
+        {"node": "Developer", "kind": "returned value", "what": "decompressed data of method 9, or Z_DATA_ERROR"}
+      ]
     },
     {
       "name": "Unix configure, build, and test",
@@ -755,6 +949,33 @@
       "effects": [{"node": "Generated build artifacts", "kind": "state change", "what": "gcov coverage files produced for inflate sources"}]
     },
     {
+      "name": "MiniZip round-trip test (make minizip-test)",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": ["Developer", "Unix configure and Make build", "MiniZip", "ZIP archives"],
+      "arrows": [
+        {"from": "Developer", "to": "Unix configure and Make build", "data": "make minizip-test invocation", "kind": "attiva", "cite": "Makefile.in:362", "has": "minizip-test: static"},
+        {"from": "Unix configure and Make build", "to": "MiniZip", "data": "make test in contrib/minizip", "kind": "attiva", "cite": "Makefile.in:363", "has": "$(MAKE) test"},
+        {"from": "MiniZip", "to": "ZIP archives", "data": "test.zip created from a text file", "kind": "scrive", "cite": "contrib/minizip/Makefile:21", "has": "./minizip test test.txt"},
+        {"from": "ZIP archives", "to": "MiniZip", "data": "test.zip listed and extracted", "kind": "legge", "cite": "contrib/minizip/Makefile:24", "has": "./miniunz test.zip"}
+      ],
+      "entries": [{"node": "Unix configure and Make build", "kind": "comando", "what": "make minizip-test, or make test in contrib/minizip"}],
+      "effects": [{"node": "Unix configure and Make build", "kind": "returned value", "what": "exit status of the comparison between the original and the extracted file"}]
+    },
+    {
+      "name": "Library installation with make install",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": ["Developer", "Unix configure and Make build", "Generated build artifacts", "Installed library files"],
+      "arrows": [
+        {"from": "Developer", "to": "Unix configure and Make build", "data": "make install invocation", "kind": "attiva", "cite": "Makefile.in:332", "has": "install: install-libs"},
+        {"from": "Generated build artifacts", "to": "Unix configure and Make build", "data": "built libz libraries, zconf.h and zlib.pc", "kind": "legge", "cite": "Makefile.in:309", "has": "cp $(STATICLIB)"},
+        {"from": "Unix configure and Make build", "to": "Installed library files", "data": "libraries, headers, man page and zlib.pc copied under the prefix", "kind": "scrive", "cite": "Makefile.in:335", "has": "$(DESTDIR)$(includedir)"}
+      ],
+      "entries": [{"node": "Unix configure and Make build", "kind": "comando", "what": "make install [prefix=DIR] [DESTDIR=DIR]"}],
+      "effects": [{"node": "Installed library files", "kind": "state change", "what": "zlib installed under the prefix; make uninstall removes it"}]
+    },
+    {
       "name": "CMake configuration, build, and CTest run",
       "area": "esercizio",
       "types": ["devops"],
@@ -771,6 +992,18 @@
       ]
     },
     {
+      "name": "Library installation with CMake",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": ["Developer", "CMake build", "Installed library files"],
+      "arrows": [
+        {"from": "Developer", "to": "CMake build", "data": "build of the install target", "kind": "attiva", "cite": "CMakeLists.txt:182", "has": "install(TARGETS zlib zlibstatic"},
+        {"from": "CMake build", "to": "Installed library files", "data": "libraries, headers, man page and zlib.pc copied to the INSTALL_* folders", "kind": "scrive", "cite": "CMakeLists.txt:188", "has": "install(FILES ${ZLIB_PUBLIC_HDRS}"}
+      ],
+      "entries": [{"node": "CMake build", "kind": "comando", "what": "cmake --install build"}],
+      "effects": [{"node": "Installed library files", "kind": "state change", "what": "zlib installed under CMAKE_INSTALL_PREFIX"}]
+    },
+    {
       "name": "CMake CI matrix build and test",
       "area": "esercizio",
       "types": ["devops"],
@@ -780,7 +1013,8 @@
         {"from": "Github Actions", "to": "CMake CI workflow", "data": "matrix jobs across Ubuntu, Windows, and macOS", "kind": "attiva", "cite": ".github/workflows/cmake.yml:4", "has": "ci-cmake:"},
         {"from": "CMake CI workflow", "to": "Chocolatey", "data": "Ninja installation on Windows runners", "kind": "usa", "cite": ".github/workflows/cmake.yml:66", "has": "choco install --no-progress ninja"},
         {"from": "CMake CI workflow", "to": "CMake build", "data": "cmake generate and build invocations", "kind": "attiva", "cite": ".github/workflows/cmake.yml:69", "has": "cmake -S"},
-        {"from": "CMake CI workflow", "to": "Library self-test (example)", "data": "ctest test execution", "kind": "attiva", "cite": ".github/workflows/cmake.yml:78", "has": "ctest -C Release"}
+        {"from": "CMake CI workflow", "to": "Library self-test (example)", "data": "ctest test execution", "kind": "attiva", "cite": ".github/workflows/cmake.yml:78", "has": "ctest -C Release"},
+        {"from": "CMake CI workflow", "to": "Github Actions", "data": "CMake error logs uploaded as an artifact when a job fails", "kind": "trasferisce", "cite": ".github/workflows/cmake.yml:82", "has": "uses: actions/upload-artifact@v3"}
       ],
       "entries": [{"node": "CMake CI workflow", "kind": "evento del repository", "what": "push or pull_request"}],
       "effects": [{"node": "CMake CI workflow", "kind": "returned value", "what": "matrix pass/fail status and CMake error logs on failure"}]
@@ -795,7 +1029,8 @@
         {"from": "Github Actions", "to": "Configure CI workflow", "data": "11 native and cross-architecture matrix jobs", "kind": "attiva", "cite": ".github/workflows/configure.yml:4", "has": "ci-configure:"},
         {"from": "Configure CI workflow", "to": "Ubuntu APT repositories", "data": "cross-compiler and QEMU package installs", "kind": "usa", "cite": ".github/workflows/configure.yml:104", "has": "sudo apt-get install -y"},
         {"from": "Configure CI workflow", "to": "Unix configure and Make build", "data": "./configure --warn, make -j2, and make test", "kind": "attiva", "cite": ".github/workflows/configure.yml:110", "has": "/configure ${{ matrix.configure-args }}"},
-        {"from": "Configure CI workflow", "to": "Inflate coverage test (infcover)", "data": "make cover execution (under QEMU when cross-compiling)", "kind": "attiva", "cite": ".github/workflows/configure.yml:124", "has": "make cover"}
+        {"from": "Configure CI workflow", "to": "Inflate coverage test (infcover)", "data": "make cover execution (under QEMU when cross-compiling)", "kind": "attiva", "cite": ".github/workflows/configure.yml:124", "has": "make cover"},
+        {"from": "Configure CI workflow", "to": "Github Actions", "data": "configure.log uploaded as an artifact when a job fails", "kind": "trasferisce", "cite": ".github/workflows/configure.yml:130", "has": "uses: actions/upload-artifact@v3"}
       ],
       "entries": [{"node": "Configure CI workflow", "kind": "evento del repository", "what": "push or pull_request"}],
       "effects": [{"node": "Configure CI workflow", "kind": "returned value", "what": "matrix pass/fail status and configure.log artifact on failure"}]
@@ -808,7 +1043,8 @@
       "arrows": [
         {"from": "Developer", "to": "Github Actions", "data": "pull request event", "kind": "attiva", "cite": ".github/workflows/fuzz.yml:2", "has": "on: [pull_request]"},
         {"from": "Github Actions", "to": "OSS-Fuzz workflow", "data": "Fuzzing job dispatch", "kind": "attiva", "cite": ".github/workflows/fuzz.yml:4", "has": "Fuzzing:"},
-        {"from": "OSS-Fuzz workflow", "to": "OSS-Fuzz", "data": "CIFuzz build and 300-second fuzzing run for project zlib", "kind": "chiama", "cite": ".github/workflows/fuzz.yml:14", "has": "run_fuzzers@master"}
+        {"from": "OSS-Fuzz workflow", "to": "OSS-Fuzz", "data": "CIFuzz build and 300-second fuzzing run for project zlib", "kind": "chiama", "cite": ".github/workflows/fuzz.yml:14", "has": "run_fuzzers@master"},
+        {"from": "OSS-Fuzz workflow", "to": "Github Actions", "data": "crash artifacts uploaded when fuzzing fails", "kind": "trasferisce", "cite": ".github/workflows/fuzz.yml:21", "has": "uses: actions/upload-artifact@v3"}
       ],
       "entries": [{"node": "OSS-Fuzz workflow", "kind": "evento del repository", "what": "pull_request"}],
       "effects": [{"node": "OSS-Fuzz workflow", "kind": "returned value", "what": "fuzzing pass/fail status and crash artifact upload on failure"}]
@@ -857,18 +1093,46 @@
       ]
     },
     {
-      "name": "Visual Studio zlibwapi DLL and NuGet packaging",
+      "name": "Visual Studio build of the zlibwapi DLL",
       "area": "esercizio",
       "types": ["devops"],
       "nodes": ["Developer", "Windows Visual Studio, NuGet, and assembly extras", "Compression library", "MiniZip", "Generated build artifacts"],
       "arrows": [
-        {"from": "Developer", "to": "Windows Visual Studio, NuGet, and assembly extras", "data": "Visual Studio build and dotnet/MSBuild NuGet pack invocation", "kind": "attiva", "cite": "contrib/vstudio/readme.txt:21", "has": "vcbuild /rebuild"},
+        {"from": "Developer", "to": "Windows Visual Studio, NuGet, and assembly extras", "data": "Visual Studio solution build", "kind": "attiva", "cite": "contrib/vstudio/readme.txt:21", "has": "vcbuild /rebuild"},
         {"from": "Windows Visual Studio, NuGet, and assembly extras", "to": "Compression library", "data": "compilation of core zlib C sources into zlibwapi.dll and zlibstat.lib", "kind": "usa", "cite": "contrib/vstudio/vc17/zlibvc.vcxproj:820", "has": "deflate.c"},
         {"from": "Windows Visual Studio, NuGet, and assembly extras", "to": "MiniZip", "data": "compilation of zip, unzip, ioapi, and iowin32 into zlibwapi.dll", "kind": "usa", "cite": "contrib/vstudio/vc17/zlibvc.vcxproj:843", "has": "zip.c"},
-        {"from": "Windows Visual Studio, NuGet, and assembly extras", "to": "Generated build artifacts", "data": "zlibwapi.dll, PDB symbols, and madler.zlib.redist NuGet package", "kind": "scrive", "cite": "contrib/nuget/nuget.csproj:24", "has": "zlibwapi.dll"}
+        {"from": "Windows Visual Studio, NuGet, and assembly extras", "to": "Generated build artifacts", "data": "zlibwapi.dll and its PDB symbols", "kind": "scrive", "cite": "contrib/vstudio/vc17/zlibvc.vcxproj:311", "has": "$(OutDir)zlibwapi.dll"}
       ],
-      "entries": [{"node": "Windows Visual Studio, NuGet, and assembly extras", "kind": "comando", "what": "Visual Studio solution build (vc9..vc17) and NuGet pack of contrib/nuget/nuget.csproj"}],
-      "effects": [{"node": "Generated build artifacts", "kind": "state change", "what": "zlibwapi.dll, static libs, test binaries, and platform NuGet .nupkg artifact"}]
+      "entries": [{"node": "Windows Visual Studio, NuGet, and assembly extras", "kind": "comando", "what": "Visual Studio solution build (vc9..vc17)"}],
+      "effects": [{"node": "Generated build artifacts", "kind": "state change", "what": "zlibwapi.dll, static libs, and test binaries"}]
+    },
+    {
+      "name": "NuGet packaging of prebuilt zlib binaries",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": ["Developer", "Windows Visual Studio, NuGet, and assembly extras", "Generated build artifacts"],
+      "arrows": [
+        {"from": "Developer", "to": "Windows Visual Studio, NuGet, and assembly extras", "data": "pack of contrib/nuget/nuget.csproj", "kind": "attiva", "cite": "contrib/nuget/nuget.csproj:1", "has": "Microsoft.Build.NoTargets/3.5.6"},
+        {"from": "Generated build artifacts", "to": "Windows Visual Studio, NuGet, and assembly extras", "data": "zlibwapi.dll and PDB files on Windows, libz.so on Linux or libz.dylib on macOS, built before", "kind": "legge", "cite": "contrib/nuget/nuget.csproj:24", "has": "zlibwapi.dll"},
+        {"from": "Windows Visual Studio, NuGet, and assembly extras", "to": "Generated build artifacts", "data": "madler.zlib.redist.win, .linux or .osx package written in the project folder", "kind": "scrive", "cite": "contrib/nuget/nuget.csproj:17", "has": "<PackageOutputPath>"}
+      ],
+      "entries": [{"node": "Windows Visual Studio, NuGet, and assembly extras", "kind": "comando", "what": "NuGet pack of contrib/nuget/nuget.csproj"}],
+      "effects": [{"node": "Generated build artifacts", "kind": "state change", "what": ".nupkg package of the current operating system; nothing in the repository publishes it"}]
+    },
+    {
+      "name": "Compression benchmark with testzlib",
+      "area": "funzioni principali",
+      "types": ["tecnico"],
+      "nodes": ["CLI user", "Windows Visual Studio, NuGet, and assembly extras", "Local files", "Deflate compressor", "Inflate decompressor"],
+      "arrows": [
+        {"from": "CLI user", "to": "Windows Visual Studio, NuGet, and assembly extras", "data": "file to measure, block sizes and compression level", "kind": "attiva", "cite": "contrib/testzlib/testzlib.c:145", "has": "int main(int argc, char *argv[])"},
+        {"from": "Local files", "to": "Windows Visual Studio, NuGet, and assembly extras", "data": "whole input file", "kind": "legge", "cite": "contrib/testzlib/testzlib.c:137", "has": "fread(ptr, 1, *plFileSize,stream)"},
+        {"from": "Windows Visual Studio, NuGet, and assembly extras", "to": "Deflate compressor", "data": "input blocks to compress and time", "kind": "chiama", "cite": "contrib/testzlib/testzlib.c:209", "has": "ret=deflate(&zcpr"},
+        {"from": "Windows Visual Studio, NuGet, and assembly extras", "to": "Inflate decompressor", "data": "compressed blocks to decompress and time", "kind": "chiama", "cite": "contrib/testzlib/testzlib.c:250", "has": "ret=inflate(&zcpr"},
+        {"from": "Windows Visual Studio, NuGet, and assembly extras", "to": "CLI user", "data": "sizes, times and result of the comparison", "kind": "trasferisce", "cite": "contrib/testzlib/testzlib.c:270", "has": "compare ok"}
+      ],
+      "entries": [{"node": "Windows Visual Studio, NuGet, and assembly extras", "kind": "comando", "what": "testzlib FILE [BLOCK_COMPRESS] [BLOCK_UNCOMPRESS] [LEVEL]"}],
+      "effects": [{"node": "CLI user", "kind": "shown value", "what": "compressed size, timings and comparison with the original"}]
     }
   ],
   "areas": [
@@ -946,7 +1210,7 @@
       "why": "HAVE_BZIP2 is disabled by default with no bzip2 dependency declared in the repository, and ZIP encryption is archive-level symmetric obfuscation on CLI rather than user identity authentication."
     },
     {
-      "what": "contrib/dotzlib/DotZLib/DotZLib.csproj references nunit.framework via a machine-local HintPath (E:\\apps\\NUnit V2.1\\bin\\nunit.framework.dll) and requires uncommenting or defining -d:nunit.",
+      "what": "The NUnit tests of contrib/dotzlib are not a flow: contrib/dotzlib/DotZLib/DotZLib.csproj points to nunit.framework.dll with a machine-local HintPath and never defines nunit, so its build leaves the tests out. The NAnt build defines nunit by default (contrib/dotzlib/DotZLib.build:9).",
       "why": "The NUnit assembly is not vendored or fetched by any manifest in the repository."
     }
   ]

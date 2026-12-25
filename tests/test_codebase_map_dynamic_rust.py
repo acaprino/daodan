@@ -416,6 +416,13 @@ def reader(texts: dict):
     return lambda rel: texts.get(rel, "")
 
 
+def test_rust_test_attributes_belong_to_functions_and_ignore_string_contents():
+    assert observer._has_rust_test("#[tokio::test(flavor = \"current_thread\")] async fn works() {}")
+    assert observer._has_rust_test("#[rstest] fn with_args() {}")
+    assert not observer._has_rust_test('// #[test]\nfn helper() { let s = "#[test]"; }')
+    assert not observer._has_rust_test("#[cfg(test)] mod tests { fn helper() {} }")
+
+
 def test_each_crate_or_workspace_with_tests_is_a_run_of_cargo_test():
     files = {"Cargo.toml": "", "src/lib.rs": "#[cfg(test)]\nmod t {\n    #[test]\n    fn a() {}\n}\n",
              "tools/Cargo.toml": "", "tools/tests/it.rs": "fn helper() {}\n"}
@@ -433,6 +440,65 @@ def test_a_workspace_runs_once_at_its_root_and_a_crate_without_tests_is_a_gap():
     assert [run["root"] for run in planned["runs"]] == ["."]
     [gap] = planned["gaps"]
     assert (gap["kind"], gap["path"]) == ("no_tests", "c") and "#[test]" in gap["detail"]
+
+
+def test_workspace_member_features_need_their_exact_selection_and_keep_the_nearest_toolchain():
+    files = {"shop/src/lib.rs": "#[test] fn works() {}"}
+    chain = {"tool": "rust", "version": "nightly", "declared_in": "shop/rust-toolchain.toml"}
+    given = record("shop", workspace=[("", ["shop"])], toolchains=[chain])
+    proposal = {"root": "./shop", "runner": "cargo test", "argv": ["cargo", "test", "--features=cart"],
+                "declared_in": "commands#cart", "by": "assistant", "grade": "proposto"}
+    given["tests"] = [proposal, {**proposal, "declared_in": "commands#pay",
+                                 "argv": ["cargo", "test", "--features=pay"]}]
+    options = dynamic.offered(observer, given, sorted(files), reader(files))
+    [base] = dynamic.preselected(options)
+    assert base["root"] == "." and base["argv"] == observer.ARGV
+    cart, pay = [one for one in options if one["source"] == "assistant"]
+    assert cart["root"] == pay["root"] == "shop"
+    assert not dynamic.picked(options, [{**cart, "argv": pay["argv"]}])
+
+    def selected(choices):
+        picks = dynamic.picked(options, choices)
+        planned = observer.plan(dynamic._planned(given, options, picks), sorted(files), reader(files))
+        assert not dynamic.unplanned(picks, planned)
+        return planned
+
+    assert selected(None) == observer.plan({**given, "tests": []}, sorted(files), reader(files))
+    plan = selected([pay])
+    assert [run["argv"] for run in plan["runs"]] == [observer.ARGV, pay["argv"]]
+    assert plan["toolchains"] == [chain]
+    both = selected([cart, pay])
+    assert [run["root"] for run in both["runs"]] == [".", "shop", "shop"]
+    assert both["toolchains"] == [chain]
+
+
+def test_workspace_member_runs_require_a_real_crate_and_a_declared_command():
+    files = {"store/tests/check.rs": ""}
+    given = record(".", "store", workspace=[(".", [".", "store", "missing"])])
+    test = {"runner": "cargo test", "argv": ["cargo", "test"], "declared_in": "commands#test"}
+    given["tests"] = [{**test, "root": "."}, {**test, "root": "missing"},
+                      {**test, "root": "store", "argv": None}, {**test, "root": "store", "declared_in": None}]
+    assert observer.plan(given, sorted(files), reader(files))["runs"] == [{**test, "root": "."}]
+
+
+def test_package_targeted_ci_cargo_tests_are_preselected_beside_the_workspace_run():
+    files = {"Cargo.toml": "", "alacritty/Cargo.toml": "", "alacritty_terminal/Cargo.toml": "",
+             "alacritty_terminal/src/lib.rs": "#[test]\nfn term() {}\n"}
+    given = record("alacritty", "alacritty_terminal", workspace=[(".", ["alacritty", "alacritty_terminal"])])
+    ws = {"root": ".", "runner": "cargo test", "argv": ["cargo", "test", "--release"],
+          "declared_in": ".github/workflows/release.yml#jobs.linux.steps.3", "source": "ci"}
+    pkg = {"root": ".", "runner": "cargo test",
+           "argv": ["cargo", "test", "-p", "alacritty_terminal", "--no-default-features"],
+           "declared_in": ".github/workflows/ci.yml#jobs.test.steps.4", "source": "ci"}
+    given["tests"] = [ws, pkg]
+    options = dynamic.offered(observer, given, sorted(files), reader(files))
+    picks = dynamic.preselected(options)
+    assert [one["argv"] for one in picks] == [ws["argv"], pkg["argv"]]
+    planned = observer.plan(dynamic._planned(given, options, picks), sorted(files), reader(files))
+    assert not dynamic.unplanned(picks, planned)
+    assert [run["argv"] for run in planned["runs"]] == [ws["argv"], pkg["argv"]]
+    only_pkg = observer.plan({**given, "tests": [pkg]}, sorted(files), reader(files))
+    assert [run["argv"] for run in only_pkg["runs"]] == [observer.ARGV, pkg["argv"]]
 
 
 def fixture_plan(name: str, extra_units=()) -> dict:
@@ -497,8 +563,8 @@ def recorded(tmp_path_factory):
     traces = folder / "traces"
     traces.mkdir()
     options = [option.replace(callgrind.TRACES, str(traces)) for option in callgrind.OPTIONS]
-    env = {**os.environ, "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUNNER": " ".join(["valgrind", *options]),
-           **observer.ENV}
+    runner = " ".join(["env", "-u", observer.RUNNER_VARIABLE, "valgrind", *options])
+    env = {**os.environ, observer.RUNNER_VARIABLE: runner, **observer.ENV}
     env.pop("CARGO_NET_OFFLINE")
     done = subprocess.run(observer.ARGV, cwd=copy, env=env, capture_output=True, text=True, timeout=900)
     assert done.returncode == 0, done.stdout + done.stderr
@@ -545,6 +611,24 @@ def test_valgrind_comes_from_the_archives_pool_and_from_launchpad_when_the_pool_
             callgrind.inputs()
     assert archive in raised.value.cause and launchpad in raised.value.cause
     assert raised.value.remedy == "check the network"
+
+
+@pytest.mark.skipif(not os.environ.get("DAODAN_CARGO_RUNNER_SMOKE"), reason="needs Cargo and Valgrind in Kiri")
+def test_the_cargo_runner_stays_out_of_a_real_suites_child_commands(tmp_path):
+    """assert_cmd uses Cargo's runner again if it reaches the suite. Its empty-environment fixture then fails."""
+    from real_build_tools import checkout_source
+
+    project = tmp_path / "project"
+    checkout_source(project, {"repo": "https://github.com/assert-rs/assert_cmd",
+                              "commit": "bc7285432afc6d441e23addb3ae15c83fd6d7cda"})
+    run = {"root": ".", "runner": observer.RUNNER, "argv": ["cargo", "test", "--test", "cargo"],
+           "declared_in": "tests/cargo.rs"}
+    with egress.analysis(str(project), allow_all_hosts=True), egress.asking(observer.NAME), egress.within(str(project)):
+        result = observer.observe(project, {"runs": [run]}, tmp_path / "out")
+    [entry] = result["runs"]
+    assert entry["exit_code"] == 0 and entry["tests"] == {"passed": 6, "failed": 0}
+    assert {"tests/cargo.rs", "src/bin/bin_fixture.rs"} <= {site["file"] for site in result["sites"]}
+
 
 class ObserveTest(unittest.TestCase):
     def setUp(self):
@@ -601,7 +685,7 @@ class ObserveTest(unittest.TestCase):
         return [json.loads(row) for row in path.read_text(encoding="utf-8").splitlines()] if path.exists() else []
 
     def created(self) -> list[list[str]]:
-        return [call for call in self.calls() if call[0] == "create"]
+        return [call for call in self.calls() if call[0] == "create" and not any(w.endswith(":/dns") for w in call)]
 
     def script(self, phase: str) -> str:
         return (self.state / "scripts" / f"{phase}.sh").read_text(encoding="utf-8")
@@ -637,7 +721,7 @@ class ObserveTest(unittest.TestCase):
     def test_the_dependencies_arrive_in_the_preparation_and_the_tests_run_behind_the_same_proxy(self):
         self.play_run()
         self.observe()
-        _owned, proxy, _tools, prepare, execute = self.created()  # `T3.A`: the copy given to 65532, the recipes as root
+        _owned, proxy, prepare, execute = self.created()  # rustup is installed in the preparation
         for phase in (prepare, execute):
             self.assertIn("CARGO_BUILD_JOBS", " ".join(phase))
             self.assertIn("RUST_TEST_THREADS", " ".join(phase))
@@ -652,8 +736,10 @@ class ObserveTest(unittest.TestCase):
         self.assertIn("export CARGO_NET_OFFLINE=true", executed)
         self.assertNotIn("cargo fetch", executed)
         runner = "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUNNER="
-        self.assertIn(runner, executed)
-        self.assertIn("--tool=callgrind", executed.split(runner, 1)[1].split("\n", 1)[0])
+        setting = executed.split(runner, 1)[1].split("\n", 1)[0]
+        self.assertIn("/usr/bin/env -u " + observer.RUNNER_VARIABLE + " " + callgrind.VALGRIND_BIN, setting)
+        self.assertIn("--tool=callgrind", setting)
+        self.assertIn("--trace-children=yes", setting)
         self.assertLess(executed.index("recorder.code"), executed.index("cargo test --workspace"))
         self.assertLess(executed.index("cargo test --workspace"), executed.index("callgrind_sites.py"))
 
@@ -666,13 +752,12 @@ class ObserveTest(unittest.TestCase):
         carried = self.state / "containers" / prepare[prepare.index("--name") + 1] / "fs"
         self.assertEqual((carried / preparation.IN.lstrip("/") / "callgrind_sites.py").read_bytes(),
                          callgrind.READER.read_bytes())
-        for name in ("valgrind.deb", "pyelftools.whl", "rustc.tar.xz", "cargo.tar.xz", "rust-std.tar.xz"):
+        for name in ("valgrind.deb", "pyelftools.whl", "mise"):
             self.assertTrue((carried / preparation.IN.lstrip("/") / name).is_file(), name)
         self.assertEqual((carried / "work/src/lib.rs").read_text(encoding="utf-8"), SOURCE)
-        prepared = self.script("prepare")  # rustc and cargo alone compile nothing: the standard library beside them
-        self.assertIn(observer.STD_SETUP, prepared)
-        self.assertIn("rust-std-*/rust-std-*/.", observer.STD_SETUP)
-        self.assertNotIn("for c in rustc cargo", prepared)  # rustc and cargo before it, as root (`tools`)
+        prepared = self.script("prepare")
+        self.assertIn("latest rust", prepared)
+        self.assertNotIn("rust-std.tar.xz", prepared)
 
     def test_a_rust_version_a_rustup_file_names_is_installed_by_the_preparation(self):
         self.play_run()
@@ -698,6 +783,7 @@ class ObserveTest(unittest.TestCase):
         result = self.observe()
         [gap] = result["gaps"]
         self.assertEqual((gap["kind"], gap["path"]), ("tests_failed", "."))
+        self.assertIn("Callgrind", gap["detail"])
         self.assertEqual((result["runs"][0]["state"], result["runs"][0]["tests"]), ("ran", {"passed": 1, "failed": 1}))
         self.assertTrue(result["sites"])
 

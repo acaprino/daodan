@@ -1,0 +1,443 @@
+{
+  "languages": [
+    {
+      "path": "src/main.zig",
+      "language": "Zig"
+    },
+    {
+      "path": "build.zig",
+      "language": "Zig"
+    },
+    {
+      "path": "build.zig.zon",
+      "language": "Zig"
+    },
+    {
+      "path": "include/xev.h",
+      "language": "C"
+    },
+    {
+      "path": "examples/_basic.c",
+      "language": "C"
+    },
+    {
+      "path": "flake.nix",
+      "language": "Nix"
+    },
+    {
+      "path": "nix/package.nix",
+      "language": "Nix"
+    },
+    {
+      "path": "shell.nix",
+      "language": "Nix"
+    },
+    {
+      "path": "flake.lock",
+      "language": "JSON"
+    },
+    {
+      "path": ".github/workflows/test.yml",
+      "language": "YAML"
+    },
+    {
+      "path": ".github/dependabot.yml",
+      "language": "YAML"
+    },
+    {
+      "path": "README.md",
+      "language": "Markdown"
+    },
+    {
+      "path": "docs/xev.7.scd",
+      "language": "scdoc"
+    },
+    {
+      "path": ".envrc",
+      "language": "Shell"
+    },
+    {
+      "path": "website/pages/_app.tsx",
+      "language": "TypeScript"
+    },
+    {
+      "path": "website/pages/api/hello.ts",
+      "language": "TypeScript"
+    },
+    {
+      "path": "website/next.config.js",
+      "language": "JavaScript"
+    },
+    {
+      "path": "website/theme.config.jsx",
+      "language": "JavaScript"
+    },
+    {
+      "path": "website/pages/index.mdx",
+      "language": "MDX"
+    },
+    {
+      "path": "website/styles/globals.css",
+      "language": "CSS"
+    },
+    {
+      "path": "website/package.json",
+      "language": "JSON"
+    },
+    {
+      "path": "website/public/next.svg",
+      "language": "SVG"
+    }
+  ],
+  "excluded": [
+    {
+      "path": "src/ThreadPool.zig",
+      "why": "vendored"
+    },
+    {
+      "path": "src/darwin.zig",
+      "why": "vendored"
+    },
+    {
+      "path": "docs/",
+      "why": "documentation"
+    },
+    {
+      "path": "website/public/favicon.ico",
+      "why": "binary"
+    }
+  ],
+  "units": [
+    {
+      "name": "libxev",
+      "kind": "zig-package",
+      "root": ".",
+      "manifest": "build.zig.zon",
+      "source_roots": [
+        "src",
+        "include",
+        "examples"
+      ],
+      "depends_on": [],
+      "config": {
+        "include_dirs": [
+          "include"
+        ],
+        "entry_files": [
+          "src/main.zig",
+          "src/c_api.zig",
+          "include/xev.h",
+          "examples/_basic.zig",
+          "examples/_basic.c",
+          "examples/async.c",
+          "examples/million-timers.c",
+          "examples/threadpool.c",
+          "src/bench/async1.zig",
+          "src/bench/async2.zig",
+          "src/bench/async4.zig",
+          "src/bench/async8.zig",
+          "src/bench/async_pummel_1.zig",
+          "src/bench/async_pummel_2.zig",
+          "src/bench/async_pummel_4.zig",
+          "src/bench/async_pummel_8.zig",
+          "src/bench/million-timers.zig",
+          "src/bench/ping-pongs.zig",
+          "src/bench/ping-udp1.zig",
+          "src/bench/udp_pummel_1v1.zig"
+        ],
+        "build_tags": [
+          "emit-man-pages",
+          "emit-bench",
+          "emit-example",
+          "test-filter"
+        ]
+      }
+    },
+    {
+      "name": "website",
+      "kind": "npm-package",
+      "root": "website",
+      "manifest": "website/package.json",
+      "source_roots": [
+        "website/pages",
+        "website/styles"
+      ],
+      "depends_on": [],
+      "config": {
+        "entry_files": [
+          "website/pages/_app.tsx",
+          "website/pages/_document.tsx",
+          "website/pages/api/hello.ts",
+          "website/pages/index.mdx"
+        ]
+      }
+    }
+  ],
+  "workspace": null,
+  "toolchains": [
+    {
+      "tool": "zig",
+      "version": "0.16.0",
+      "declared_in": "build.zig.zon#minimum_zig_version"
+    },
+    {
+      "tool": "zig",
+      "version": "0.16.0",
+      "declared_in": ".github/workflows/test.yml#env.ZIG_VERSION"
+    },
+    {
+      "tool": "zig",
+      "version": "0.16.0",
+      "declared_in": "flake.nix#outputs.overlays"
+    },
+    {
+      "tool": "nix",
+      "version": null,
+      "declared_in": "flake.nix"
+    },
+    {
+      "tool": "scdoc",
+      "version": null,
+      "declared_in": "build.zig#emit-man-pages"
+    },
+    {
+      "tool": "mandoc",
+      "version": null,
+      "declared_in": "flake.nix#devShells.default"
+    },
+    {
+      "tool": "wabt",
+      "version": null,
+      "declared_in": "flake.nix#devShells.default"
+    },
+    {
+      "tool": "wasmtime",
+      "version": null,
+      "declared_in": "flake.nix#devShells.default"
+    },
+    {
+      "tool": "wasmer",
+      "version": null,
+      "declared_in": "flake.nix#devShells.default"
+    },
+    {
+      "tool": "nodejs",
+      "version": null,
+      "declared_in": "flake.nix#devShells.default"
+    },
+    {
+      "tool": "pkg-config",
+      "version": null,
+      "declared_in": "nix/package.nix#nativeBuildInputs"
+    }
+  ],
+  "dependencies": [
+    {
+      "unit": "libxev",
+      "name": "libc",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "build.zig#static_lib"
+    },
+    {
+      "unit": "libxev",
+      "name": "ws2_32",
+      "declared": null,
+      "resolved": null,
+      "scope": "optional",
+      "declared_in": "build.zig#static_lib"
+    },
+    {
+      "unit": "libxev",
+      "name": "mswsock",
+      "declared": null,
+      "resolved": null,
+      "scope": "optional",
+      "declared_in": "build.zig#static_lib"
+    },
+    {
+      "unit": "website",
+      "name": "@next/font",
+      "declared": "13.1.2",
+      "resolved": "13.1.2",
+      "scope": "runtime",
+      "declared_in": "website/package.json#dependencies"
+    },
+    {
+      "unit": "website",
+      "name": "@types/node",
+      "declared": "18.11.18",
+      "resolved": "18.11.18",
+      "scope": "runtime",
+      "declared_in": "website/package.json#dependencies"
+    },
+    {
+      "unit": "website",
+      "name": "@types/react",
+      "declared": "18.0.26",
+      "resolved": "18.0.26",
+      "scope": "runtime",
+      "declared_in": "website/package.json#dependencies"
+    },
+    {
+      "unit": "website",
+      "name": "@types/react-dom",
+      "declared": "18.0.10",
+      "resolved": "18.0.10",
+      "scope": "runtime",
+      "declared_in": "website/package.json#dependencies"
+    },
+    {
+      "unit": "website",
+      "name": "eslint",
+      "declared": "8.32.0",
+      "resolved": "8.32.0",
+      "scope": "runtime",
+      "declared_in": "website/package.json#dependencies"
+    },
+    {
+      "unit": "website",
+      "name": "eslint-config-next",
+      "declared": "13.1.2",
+      "resolved": "13.1.2",
+      "scope": "runtime",
+      "declared_in": "website/package.json#dependencies"
+    },
+    {
+      "unit": "website",
+      "name": "next",
+      "declared": "13.1.2",
+      "resolved": "13.1.2",
+      "scope": "runtime",
+      "declared_in": "website/package.json#dependencies"
+    },
+    {
+      "unit": "website",
+      "name": "nextra",
+      "declared": "^2.2.5",
+      "resolved": "2.2.5",
+      "scope": "runtime",
+      "declared_in": "website/package.json#dependencies"
+    },
+    {
+      "unit": "website",
+      "name": "nextra-theme-docs",
+      "declared": "^2.2.5",
+      "resolved": "2.2.5",
+      "scope": "runtime",
+      "declared_in": "website/package.json#dependencies"
+    },
+    {
+      "unit": "website",
+      "name": "react",
+      "declared": "18.2.0",
+      "resolved": "18.2.0",
+      "scope": "runtime",
+      "declared_in": "website/package.json#dependencies"
+    },
+    {
+      "unit": "website",
+      "name": "react-dom",
+      "declared": "18.2.0",
+      "resolved": "18.2.0",
+      "scope": "runtime",
+      "declared_in": "website/package.json#dependencies"
+    },
+    {
+      "unit": "website",
+      "name": "typescript",
+      "declared": "4.9.4",
+      "resolved": "4.9.4",
+      "scope": "runtime",
+      "declared_in": "website/package.json#dependencies"
+    }
+  ],
+  "frameworks": [
+    {
+      "name": "Next.js",
+      "unit": "website",
+      "evidence": "website/package.json#L18"
+    },
+    {
+      "name": "Nextra",
+      "unit": "website",
+      "evidence": "website/package.json#L19"
+    },
+    {
+      "name": "React",
+      "unit": "website",
+      "evidence": "website/package.json#L21"
+    }
+  ],
+  "services": [
+    {
+      "name": "Github Actions",
+      "kind": "ci",
+      "evidence": ".github/workflows/test.yml#L1"
+    },
+    {
+      "name": "Dependabot",
+      "kind": "ci",
+      "evidence": ".github/dependabot.yml#L1"
+    },
+    {
+      "name": "GitHub",
+      "kind": "api",
+      "evidence": "flake.nix#L6"
+    },
+    {
+      "name": "Namespace Cloud",
+      "kind": "ci",
+      "evidence": ".github/workflows/test.yml#L10"
+    },
+    {
+      "name": "NixOS channels",
+      "kind": "storage",
+      "evidence": "flake.nix#L5"
+    },
+    {
+      "name": "Zig download mirror",
+      "kind": "storage",
+      "evidence": ".github/workflows/test.yml#L115"
+    },
+    {
+      "name": "npm Registry",
+      "kind": "storage",
+      "evidence": "website/package-lock.json#L27"
+    }
+  ],
+  "needs": {
+    "container": true,
+    "reason": "build.zig executes Zig build code that enumerates docs/, src/bench/, and examples/ at configure time, probes PATH for scdoc, runs scdoc to compile man pages, compiles C/Zig targets, and enforces minimum_zig_version 0.16.0; Daodan runs builds only in a container"
+  },
+  "traps": [
+    "build.zig dynamically opens docs/, src/bench/, and examples/ at configure time via b.root.openDir to register 7 scdoc man-page steps, 12 ReleaseFast Zig benchmark executables, and 5 Zig/C example executables, and auto-enables -Demit-man-pages when scdoc is found on PATH (build.zig:18-22, 165-319)",
+    "build.zig produces the Zig module xev (src/main.zig), a static C library xev (src/c_api.zig, skipped on WASI, linking libc plus ws2_32 and mswsock on Windows), a native-only dynamic C library xev (with a stale comment citing libxml2 at build.zig:59), installs include/xev.h, and unconditionally installs xev-test (build.zig:145); libxev.pc pkg-config generation is commented out with a Zig 0.17 FIXME (build.zig:81-102)",
+    "README.md documents stale build flags that do not exist in build.zig: -Dman-pages (README.md:255), -Dexample-name=_basic.zig (README.md:278), -Dinstall-tests (README.md:323), and -Dwasmtime (README.md:334); build.zig instead defines -Demit-man-pages, -Demit-example, -Demit-bench, and -Dtest-filter. README.md:32 and docs/xev.7.scd:23 also claim Windows support is planned even though src/backend/iocp.zig and CI test-x86_64-windows are active",
+    "build.zig.zon declares zero external Zig dependencies and .version = \"0.0.0\", while nix/package.nix:10 declares version = \"0.1.0\"",
+    "In src/main.zig:108-128, macOS falls into else => {} and does not explicitly import Kqueue in the switch, yet Kqueue is still tested on macOS because line 102 references Dynamic and DynamicXev(Backend.candidates()) collapses single-backend candidate lists directly to bes[0].Api() (src/dynamic.zig:39)",
+    "src/ThreadPool.zig is adapted almost directly from github.com/kprotty/zap (MIT) and uses Zig 0.16 std.Io.Threaded.global_single_threaded.io() for futexes (src/ThreadPool.zig:46); src/darwin.zig is copied from Zig 0.14 stdlib (src/darwin.zig:1-3); src/posix.zig and src/windows.zig are Zig 0.15/0.16 compatibility shims",
+    "src/debug.zig is unreferenced legacy code using pre-0.14 capitalized @typeInfo enum tags (.Type, .Void, .Struct) and is never imported by build.zig or src/main.zig",
+    "src/backend/wasi_poll.zig is commented out in CI (regressed since Zig 0.13 at .github/workflows/test.yml:18, 86-88) and still references pre-0.16 std.atomic.Atomic (src/backend/wasi_poll.zig:22)",
+    "website/ is an independent nested Next.js 13 + Nextra 2 docs package (website/package.json + website/package-lock.json) with placeholder TODO pages and the default create-next-app API route website/pages/api/hello.ts; it is not run by CI and all 12 dependencies (including eslint, typescript, @types/*) are placed in dependencies rather than devDependencies",
+    "include/xev.h defines fixed-size opaque C structs (XEV_SIZEOF_LOOP = 512, XEV_SIZEOF_COMPLETION = 320, XEV_SIZEOF_WATCHER = 256, etc.) enforced at test time by src/c_api.zig:345 (test \"c-api sizes\"), while src/c_api.zig:338 returns unstable @intFromError(err) codes; C examples compile with -std=c99 -D_POSIX_C_SOURCE=199309L against static_lib and error with UnsupportedPlatform on WASI",
+    ".github/workflows/test.yml runs Linux and FreeBSD jobs on custom Namespace Cloud runners (namespace-profile-mitchellh-sm and namespace-profile-mitchellh-sm-systemd) using namespacelabs/nscloud-cache-action, cachix/install-nix-action, vmactions/freebsd-vm, and mlugg/setup-zig"
+  ],
+  "cases": [
+    "vendored-code",
+    "needs-build",
+    "no-lockfile",
+    "locked-versions",
+    "build-variants",
+    "nested-module",
+    "multi-ecosystem",
+    "independent-units",
+    "documentation-tree",
+    "dot-folder-facts",
+    "binary-file",
+    "version-disagree",
+    "path-alias",
+    "framework-from-files"
+  ]
+}

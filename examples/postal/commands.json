@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "postal",
   "commit": "7cd8bf8f2def2bca6cb857b41cb5ec39cd855dfc",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "tests",
@@ -121,8 +121,8 @@
           }
         ]
       },
-      "what": "Executes all 58 RSpec model, library, sender, worker, SMTP, view, request, and Legacy API specs against MariaDB.",
-      "note": "spec/rails_helper.rb:23 runs ActiveRecord::Migration.maintain_test_schema! and FactoryBot.lint against the configured test MariaDB server.",
+      "what": "Executes all 58 RSpec files (models, library, senders, worker, SMTP server and client, views, requests, and Legacy API) against MariaDB.",
+      "note": "spec/rails_helper.rb:23 runs ActiveRecord::Migration.maintain_test_schema! and FactoryBot.lint against the configured test MariaDB server. In CI it runs in the ci image, in /opt/postal/app (Dockerfile:34).",
       "in_daodan": "not measured"
     },
     {
@@ -150,10 +150,13 @@
         {
           "root": ".",
           "argv": [
-            "bin/postal",
-            "initialize"
+            "openssl",
+            "genrsa",
+            "-out",
+            "config/postal/signing.key",
+            "2048"
           ],
-          "declared_in": "bin/postal:26"
+          "declared_in": "CONTRIBUTING.md:32"
         }
       ],
       "needs": {
@@ -181,6 +184,10 @@
           {
             "name": "config/postal/postal.test.yml",
             "at": "spec/rails_helper.rb:3"
+          },
+          {
+            "name": "config/postal/signing.key",
+            "at": "spec/lib/postal_spec.rb:9"
           }
         ],
         "tools": [
@@ -195,7 +202,7 @@
         ]
       },
       "what": "Runs the RSpec test suite locally through the Bundler binstub.",
-      "note": "Requires a running MariaDB/MySQL server configured via config/postal/postal.test.yml, .env.test, or environment variables.",
+      "note": "Requires a running MariaDB/MySQL server configured via config/postal/postal.test.yml (from config/examples/test.yml, CONTRIBUTING.md:35), .env.test, or environment variables. bin/postal initialize reads the development file unless POSTAL_CONFIG_FILE_PATH names the test one, so it does not prepare the test database by itself.",
       "in_daodan": "not measured"
     },
     {
@@ -223,6 +230,7 @@
         ]
       },
       "what": "Installs the pinned Bundler 2.7.2 version in the container image.",
+      "note": "Runs while the image is built, in /opt/postal/app (Dockerfile:34).",
       "in_daodan": "not measured"
     },
     {
@@ -294,6 +302,7 @@
         ]
       },
       "what": "Installs all Ruby gem dependencies from Gemfile and Gemfile.lock.",
+      "note": "Dockerfile:42 runs it in the image, in /opt/postal/app; the other places run it in the checkout.",
       "in_daodan": "not measured"
     },
     {
@@ -343,6 +352,7 @@
         ]
       },
       "what": "Grants the Ruby binary capability to bind privileged SMTP port 25 as the non-root postal user.",
+      "note": "Runs as root while the image is built, before the folder of the application exists.",
       "in_daodan": "not measured"
     },
     {
@@ -807,45 +817,6 @@
     },
     {
       "kind": "prepares",
-      "unit": ".",
-      "root": ".",
-      "argv": [
-        "bundle",
-        "exec",
-        "ruby",
-        "script/generate_tls_certificate.rb"
-      ],
-      "source": "proposal",
-      "grade": "proposto",
-      "rests_on": [
-        "script/generate_tls_certificate.rb:6",
-        "lib/postal/config_schema.rb:296",
-        "lib/postal/config_schema.rb:302"
-      ],
-      "why": "script/generate_tls_certificate.rb generates a local SMTP TLS key and self-signed certificate at smtp_server.tls_private_key_path and tls_certificate_path, but no wrapper script invokes it.",
-      "needs": {
-        "env": [
-          {
-            "name": "SMTP_SERVER_TLS_CERTIFICATE_PATH",
-            "at": "lib/postal/config_schema.rb:296"
-          },
-          {
-            "name": "SMTP_SERVER_TLS_PRIVATE_KEY_PATH",
-            "at": "lib/postal/config_schema.rb:302"
-          }
-        ],
-        "commands": [
-          {
-            "name": "bundle install",
-            "at": "Dockerfile:42"
-          }
-        ]
-      },
-      "what": "Generates a self-signed TLS private key and certificate for local SMTP STARTTLS testing.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "prepares",
       "unit": null,
       "whole_system": true,
       "root": ".",
@@ -923,6 +894,7 @@
         ]
       },
       "what": "Compiles CoffeeScript, SCSS, jQuery, Turbolinks, and static image/font assets with Sprockets and Uglifier.",
+      "note": "Runs while the full target is built, in /opt/postal/app; Dockerfile:68 then marks the assets as prebuilt. The ci target skips it.",
       "in_daodan": "not measured"
     },
     {
@@ -1692,6 +1664,360 @@
       "what": "Starts the Puma web server under Ruby's rdbg remote debugger on port 12345.",
       "note": "The debug gem is bundled with Ruby 3.4 but not declared in Gemfile; ensure it is available in the environment when attaching.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": ".",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@v4",
+        "job": "build",
+        "step": 4
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:33",
+      "has": "docker/build-push-action@v4",
+      "what": "Builds the ci target (no compiled assets) for linux/amd64 on every push and pushes it to GitHub Container Registry as ghcr.io/postalserver/postal:ci-<commit>, the image the test job pulls.",
+      "configured_in": "Dockerfile:62",
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/ci.yml:32"
+          }
+        ]
+      },
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": ".",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@v4",
+        "job": "release-branch",
+        "step": 6,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:99",
+      "has": "docker/build-push-action@v4",
+      "what": "Builds the full target for linux/amd64 and pushes it to GitHub Container Registry as ghcr.io/postalserver/postal:latest on main, or as :branch-<name> on another branch.",
+      "configured_in": "Dockerfile:65",
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/ci.yml:80"
+          },
+          {
+            "name": "VERSION",
+            "at": ".github/workflows/ci.yml:108"
+          },
+          {
+            "name": "BRANCH",
+            "at": ".github/workflows/ci.yml:109"
+          }
+        ]
+      },
+      "note": "Skipped for tags and for the branches of release-please and dependabot (ci.yml:66-69). It waits for the image build only, not for the test job (ci.yml:65).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": ".",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "google-github-actions/release-please-action@v3",
+        "job": "release-please",
+        "step": 1,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:15",
+      "has": "google-github-actions/release-please-action@v3",
+      "what": "On main, keeps the release pull request (CHANGELOG.md and version) up to date and, once it is merged, creates the tag, without a v, and the GitHub Release that publish-image waits for.",
+      "configured_in": "release-please-config.json:5",
+      "note": "The action gets no token of its own in the workflow (ci.yml:17-18), so it uses the one of the run.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": ".",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@v4",
+        "job": "publish-image",
+        "step": 5,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:125",
+      "has": "docker/build-push-action@v4",
+      "what": "Builds the full target for linux/amd64 and pushes it to GitHub Container Registry as ghcr.io/postalserver/postal:stable and :<version>.",
+      "configured_in": "Dockerfile:65",
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/ci.yml:124"
+          },
+          {
+            "name": "VERSION",
+            "at": ".github/workflows/ci.yml:135"
+          }
+        ]
+      },
+      "note": "Runs only when release-please created a release in the same run, after the image build and the tests (ci.yml:114-115).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "bundle",
+        "exec",
+        "rails",
+        "console"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "bin/postal:40",
+      "has": "bundle exec rails console",
+      "what": "Opens the Rails console of the installation (postal console).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "bundle",
+        "exec",
+        "ruby",
+        "script/default_dkim_record.rb"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "bin/postal:44",
+      "has": "bundle exec ruby script/default_dkim_record.rb",
+      "what": "Prints the DKIM record of the DNS for the signing key of the installation (postal default-dkim-record).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "bundle",
+        "exec",
+        "ruby",
+        "script/test_app_smtp.rb",
+        "$2"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "bin/postal:52",
+      "has": "bundle exec ruby script/test_app_smtp.rb $2",
+      "what": "Sends a test message through the SMTP server that the app uses for its own mail (postal test-app-smtp).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "bundle",
+        "exec",
+        "ruby",
+        "script/version.rb"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "bin/postal:56",
+      "has": "bundle exec ruby script/version.rb",
+      "what": "Prints the version of Postal (postal version).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "rake",
+        "postal:generate_config_docs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "lib/tasks/postal.rake:13",
+      "has": "generate_config_docs",
+      "also_in": [
+        "lib/postal/config_schema.rb:10"
+      ],
+      "what": "Writes again the pages of doc/config that list the environment variables and the YAML settings.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "rake",
+        "postal:generate_helm_env_vars"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "lib/tasks/postal.rake:25",
+      "has": "generate_helm_env_vars",
+      "what": "Prints the environment variables of the settings in the form a Helm chart takes.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": ".",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "rake",
+        "type": "AnnotateRb::Core.load_rake_tasks"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "lib/tasks/annotate_rb.rake:11",
+      "has": "AnnotateRb::Core.load_rake_tasks",
+      "what": "Writes the columns of the tables as comments in the models after the database tasks, in development only.",
+      "in_daodan": "not measured",
+      "note": "The variable ANNOTATERB_SKIP_ON_DB_TASKS turns it off."
+    },
+    {
+      "kind": "debug",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "script/insert-bounce.rb",
+        "[serverid]",
+        "[messageid]"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "script/insert-bounce.rb:7",
+      "has": "insert-bounce.rb [serverid] [messageid]",
+      "what": "Puts in the database a message that looks like the bounce of a given message, to try how bounces are handled.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "ruby",
+        "script/generate_tls_certificate.rb"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "script/generate_tls_certificate.rb:9",
+      "has": "unless File.exist?(key_path)",
+      "what": "Creates a private key and a self signed certificate for the SMTP server, where there are none.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "ruby",
+        "script/queue_size.rb"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "script/queue_size.rb:14",
+      "has": "SELECT COUNT(id) as size",
+      "what": "Prints how many messages of the queue are ready to be sent.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "ruby",
+        "script/send_html_email.rb",
+        "<from>",
+        "<to>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "script/send_html_email.rb:13",
+      "has": "ruby send-html-email.rb <from> <to>",
+      "what": "Sends a sample HTML message to the SMTP server on port 2525 of the same machine, to try the delivery by hand.",
+      "in_daodan": "not measured",
+      "note": "The usage line of the script names send-html-email.rb, which is not the name of the file."
+    },
+    {
+      "kind": "maintains",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "bin/rails",
+        "log:clear",
+        "tmp:clear"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "bin/setup:32",
+      "has": "bin/rails log:clear tmp:clear",
+      "also_in": [
+        "bin/update:27"
+      ],
+      "what": "Empties the logs and the temporary files during the setup and the update.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "bin/rails",
+        "restart"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "bin/setup:35",
+      "has": "bin/rails restart",
+      "also_in": [
+        "bin/update:30"
+      ],
+      "what": "Tells a running application server to restart.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": ".",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/stale@v9"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/close.yml:13",
+      "has": "actions/stale@v9",
+      "what": "Marks as stale every day the issues with no activity for 30 days and the pull requests with none for 45, and closes them 5 and 10 days later.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -1738,6 +2064,27 @@
       "default_in": "lib/postal/config.rb:43",
       "set_in": [],
       "what": "Suppresses startup warnings about configuration file location and legacy format when set to true."
+    },
+    {
+      "name": "SILENCE_POSTAL_CONFIG_LOCATION_MESSAGE",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "script/default_dkim_record.rb:3",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "script/default_dkim_record.rb:3",
+          "how": "literal"
+        }
+      ],
+      "what": "Set by the default-dkim-record script and read by nothing: lib/postal/config.rb:43 reads SILENCE_POSTAL_CONFIG_MESSAGES, so the message about the configuration file is not silenced. The cited line is the one that sets it."
     },
     {
       "name": "PORT",
@@ -1835,7 +2182,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": "Dockerfile:67",
+      "read_in": "config/application.rb:15",
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1904,7 +2251,9 @@
     {
       "name": "DEBUG",
       "secret": false,
-      "units": [],
+      "units": [
+        "."
+      ],
       "used_for": [
         "starts",
         "tests"
@@ -1919,7 +2268,9 @@
     {
       "name": "WAIT_FOR_TARGETS",
       "secret": false,
-      "units": [],
+      "units": [
+        "."
+      ],
       "used_for": [
         "starts",
         "tests"
@@ -1940,7 +2291,9 @@
     {
       "name": "WAIT_FOR_TIMEOUT",
       "secret": false,
-      "units": [],
+      "units": [
+        "."
+      ],
       "used_for": [
         "starts",
         "tests"
@@ -1988,7 +2341,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": "docker-compose.yml:17",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1998,7 +2351,7 @@
           "how": "literal"
         }
       ],
-      "what": "Environment variable set in docker-compose.yml (note: ConfigSchema reads LOGGING_RAILS_LOG_ENABLED)."
+      "what": "Set in docker-compose.yml and read by nothing: the schema reads LOGGING_RAILS_LOG_ENABLED (lib/postal/config_schema.rb:221)."
     },
     {
       "name": "MARIADB_DATABASE",
@@ -2007,7 +2360,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": "docker-compose.yml:26",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2026,7 +2379,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": "docker-compose.yml:27",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2036,7 +2389,7 @@
           "how": "literal"
         }
       ],
-      "what": "Allows passwordless MariaDB startup for the CI test container."
+      "what": "Meant to allow passwordless MariaDB startup for the CI test container, but nothing reads it: the mariadb image reads MARIADB_ALLOW_EMPTY_ROOT_PASSWORD, set on the next line."
     },
     {
       "name": "MARIADB_ALLOW_EMPTY_ROOT_PASSWORD",
@@ -2045,7 +2398,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": "docker-compose.yml:28",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2055,7 +2408,7 @@
           "how": "literal"
         }
       ],
-      "what": "Allows passwordless MariaDB root login for the CI test container."
+      "what": "Allows passwordless MariaDB root login for the CI test container; the mariadb image reads it."
     },
     {
       "name": "VERSION",
@@ -2105,6 +2458,48 @@
         }
       ],
       "what": "Docker build argument written into the BRANCH file inside branch release images."
+    },
+    {
+      "name": "GITHUB_TOKEN",
+      "secret": true,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "release",
+        "tests"
+      ],
+      "read_in": [
+        ".github/workflows/ci.yml:32",
+        ".github/workflows/ci.yml:54",
+        ".github/workflows/ci.yml:80",
+        ".github/workflows/ci.yml:124"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:32",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:54",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:80",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:124",
+          "how": "secret"
+        }
+      ],
+      "what": "Token GitHub Actions gives to each run: signs in to ghcr.io to push the ci, branch and release images and to pull the ci image for the tests."
     },
     {
       "name": "POSTAL_WEB_HOSTNAME",
@@ -2322,7 +2717,7 @@
           "how": "literal"
         }
       ],
-      "what": "Filesystem path to the RSA private key used to sign webhooks, HTTP endpoint payloads, and JWKS."
+      "what": "Filesystem path to the RSA private key that signs webhooks and HTTP endpoint payloads, the return-path DKIM header, and is published at the JWKS endpoint."
     },
     {
       "name": "POSTAL_SMTP_RELAYS",
@@ -2615,12 +3010,12 @@
         {
           "where": "template",
           "at": "config/examples/development.yml:15",
-          "how": "literal"
+          "how": "empty"
         },
         {
           "where": "template",
           "at": "config/examples/test.yml:10",
-          "how": "literal"
+          "how": "empty"
         }
       ],
       "what": "Password for the main MariaDB/MySQL database server."
@@ -2789,12 +3184,12 @@
         {
           "where": "template",
           "at": "config/examples/development.yml:21",
-          "how": "literal"
+          "how": "empty"
         },
         {
           "where": "template",
           "at": "config/examples/test.yml:16",
-          "how": "literal"
+          "how": "empty"
         }
       ],
       "what": "Password for the MessageDB MariaDB server."
@@ -2831,7 +3226,7 @@
       "required": false,
       "default_in": "lib/postal/config_schema.rb:216",
       "set_in": [],
-      "what": "Prefix prepended to per-server database names (<prefix>-server-<id>)."
+      "what": "Prefix prepended to per-server database names (<prefix>-server-<id>). The two example files set message_db.prefix (config/examples/development.yml:22, config/examples/test.yml:17), the legacy name, which the version 2 schema does not declare."
     },
     {
       "name": "LOGGING_RAILS_LOG_ENABLED",
@@ -4110,6 +4505,41 @@
       "default_in": null,
       "set_in": [],
       "what": "Manual OIDC JWKS URI when OIDC_DISCOVERY is false."
+    },
+    {
+      "name": "GITHUB_REF",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": ".github/workflows/ci.yml:85",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the value of GITHUB_REF provided to the job on GitHub Actions. Local execution does not require the runner context."
+    },
+    {
+      "name": "GITHUB_OUTPUT",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/ci.yml:89",
+        ".github/workflows/ci.yml:90",
+        ".github/workflows/ci.yml:92",
+        ".github/workflows/ci.yml:94",
+        ".github/workflows/ci.yml:96",
+        ".github/workflows/ci.yml:98"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the file used to pass step outputs on GitHub Actions. Local execution does not require the runner context."
     }
   ],
   "logins": [
@@ -4133,8 +4563,21 @@
         "Domain ownership verification and DNS checks",
         "Mail server creation and MessageDB provisioning",
         "Global user creation via CLI and admin UI",
-        "IP pool and routing administration",
-        "User profile update and raw message download"
+        "IP pool and IP pool rule administration",
+        "User profile update",
+        "Release or cancellation of a held message",
+        "DKIM key rotation",
+        "Tracking domain setup and CNAME check",
+        "Webhook configuration",
+        "Raw message and attachment download",
+        "Organization creation by an administrator",
+        "Mail server activity dashboard",
+        "Mail server settings change",
+        "Mail server suspension by an administrator",
+        "Deletion of a mail server or an organization",
+        "User permission change and removal by an administrator",
+        "Incoming route and endpoint configuration",
+        "Server credential creation and removal"
       ],
       "what": "Local web login with email address and bcrypt password using an administrator account created interactively via bin/postal make-user."
     },
@@ -4152,10 +4595,10 @@
         "user": "user1@example.com"
       },
       "needed_for": [
-        "tests of .",
         "Local web sign-in"
       ],
-      "what": "Local web login used by RSpec request specs via the FactoryBot :user factory."
+      "what": "Local web login used by RSpec request specs via the FactoryBot :user factory.",
+      "note": "Command context · tests of .."
     },
     {
       "interface": "Web application",
@@ -4193,11 +4636,10 @@
         "at": "spec/factories/credential_factory.rb:20"
       },
       "needed_for": [
-        "Outgoing message submission via Legacy HTTP API",
-        "Web UI test message dispatch and queue inspection",
-        "tests of ."
+        "Outgoing message submission via Legacy HTTP API"
       ],
-      "what": "Per-server API credential key passed in the X-Server-API-Key HTTP header (created via Web UI in local runs or FactoryBot in specs)."
+      "what": "Per-server API credential key passed in the X-Server-API-Key HTTP header (created via Web UI in local runs or FactoryBot in specs).",
+      "note": "Command context · tests of .."
     },
     {
       "interface": null,
@@ -4212,10 +4654,10 @@
         "at": "spec/factories/credential_factory.rb:20"
       },
       "needed_for": [
-        "Outgoing message submission via SMTP",
-        "tests of ."
+        "Outgoing message submission via SMTP"
       ],
-      "what": "Per-server SMTP credential key authenticating outgoing SMTP sessions via AUTH PLAIN, AUTH LOGIN, AUTH CRAM-MD5, or SMTP-IP allowlisting."
+      "what": "Per-server SMTP credential key authenticating outgoing SMTP sessions via AUTH PLAIN, AUTH LOGIN (app/lib/smtp_server/client.rb:99), or AUTH CRAM-MD5 (client.rb:100). A credential of type SMTP-IP needs no key: the address of the client is enough (client.rb:393).",
+      "note": "Command context · tests of .."
     }
   ],
   "gaps": [
@@ -4234,50 +4676,44 @@
     {
       "class": "other_kind",
       "unit": ".",
-      "what": "bin/postal console (bin/postal:39), bin/postal default-dkim-record (bin/postal:43), bin/postal test-app-smtp (bin/postal:51), bin/postal version (bin/postal:55), rake postal:generate_config_docs (lib/tasks/postal.rake:13), rake postal:generate_helm_env_vars (lib/tasks/postal.rake:25), rubocop (.rubocop.yml:1), annotaterb (lib/tasks/annotate_rb.rake:6), script/insert-bounce.rb, script/queue_size.rb, script/send_html_email.rb, bin/rails log:clear tmp:clear & bin/rails restart (bin/setup:32,35), CI release-please/release-branch/publish-image (.github/workflows/ci.yml:6,62,111), and .github/workflows/close.yml",
-      "why": "interactive console, operational diagnostics, doc/Helm generators, linting, schema annotation, maintenance scripts, and CI release/issue workflows are outside the five command kinds"
-    },
-    {
-      "class": "secret_in_source",
-      "unit": ".",
-      "what": "tracked RSA key file docker/ci-config/signing.key mounted by docker-compose.yml:8",
-      "why": "secret key file excluded from inspection and citation per security policy"
-    },
-    {
-      "class": "secret_in_source",
-      "unit": ".",
-      "what": "example passwords and Rails secret keys in config/examples/development.yml (lines 15, 21, 30), config/examples/test.yml (lines 10, 16, 25), and spec/examples/full_legacy_config_file.yml (lines 33, 42, 90, 96, 103)",
-      "why": "example and fixture config files contain literal credential strings that were masked and not read"
-    },
-    {
-      "class": "secret_in_source",
-      "unit": ".",
-      "what": "test user password literals in spec/factories/user_factory.rb:34 and request specs",
-      "why": "hardcoded test credentials used for RSpec authentication tests; values were not copied"
+      "what": "RuboCop, set up in .rubocop.yml and listed in the Gemfile.",
+      "why": "No script, workflow, hook or document runs it."
     },
     {
       "class": "no_test_account",
       "unit": ".",
       "what": "no non-interactive default web UI account is seeded by db/seeds.rb",
-      "why": "db/seeds.rb is empty; local exploration of the web UI requires running the interactive bin/postal make-user command first"
+      "why": "db/seeds.rb holds only comments; local exploration of the web UI requires running the interactive bin/postal make-user command first"
     },
     {
       "class": "external_account_required",
       "unit": ".",
-      "what": "optional external integrations (OIDC provider, Sentry, Graylog, application SMTP relay, Rspamd with password, GHCR CI login) require external service accounts or credentials",
-      "why": "these integrations are disabled by default and need external credentials to test end-to-end"
+      "what": "optional external integrations (OIDC provider, Sentry, Graylog, Rspamd with password, an authenticated SMTP server for application e-mails) require external services or credentials",
+      "why": "OIDC, Sentry, Graylog and Rspamd are off unless configured; application e-mails go by default to 127.0.0.1:25 without a user (lib/postal/config_schema.rb:411,416,419), where the repository starts no mail server for them"
     },
     {
       "class": "outside_repository",
       "unit": ".",
       "what": "production multi-service Docker Compose deployment and HTTPS/tracking reverse proxy configuration",
-      "why": "config/examples/development.yml:3 refers to https://github.com/postalserver/install for production deployment; docker-compose.yml in this repo is only the CI test stack"
+      "why": "config/examples/development.yml:3 refers to https://github.com/postalserver/install for production deployment; docker-compose.yml in this repo is only the CI test stack: its entrypoint (docker-compose.yml:6) names no Postal process, and the image's own command (Dockerfile:59) only prints the usage of bin/postal"
     },
     {
       "class": "not_established",
       "unit": ".",
       "what": "contents of gitignored .env, .env.test, config/postal/postal.yml, and config/postal/postal.test.yml",
       "why": "loaded at runtime by lib/postal/config.rb:40,49 and spec/rails_helper.rb:3,6 but absent from the repository checkout"
+    },
+    {
+      "class": "not_established",
+      "unit": ".",
+      "what": "how the database of a local test run is created",
+      "why": "CONTRIBUTING.md:35-37 and doc/config/configuration.md:15 say only where the test configuration goes; spec/rails_helper.rb:23 loads a pending schema, and whether it also creates a missing database needs a run. In CI the MariaDB container creates it (docker-compose.yml:26)"
+    },
+    {
+      "class": "not_established",
+      "unit": ".",
+      "what": "how to run script/generate_tls_certificate.rb so that it writes the SMTP certificate",
+      "why": "nothing in the repository calls it or documents it. It loads only lib/postal/config (line 3), which does not load SMTPServer::Server, the class line 23 names (app/lib/smtp_server/server.rb): run as a plain Ruby script it would write the private key and stop there"
     }
   ]
 }

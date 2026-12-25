@@ -27,9 +27,6 @@ None recorded.
 
 - The index reads a package layout that the project itself does not use, and the gap names each folder.
 - Each indexed Yarn Berry project on Plug'n'Play carries a `build_edited` gap.
-- The JavaScript test observer still restores through `typescript._prepared` without `runtime_roots`
-  (`dynamic/javascript.py`), so its recorded tests run on the node_modules layout, with the same gap. The rule is not
-  yet carried there.
 
 ## Evidence
 
@@ -42,4 +39,4 @@ None recorded.
 ## Related
 
 - [Resolve calls through one evidence model over SCIP indexes from the official compilers](2026-11-27-resolve-calls-through-one-evidence-model-over-scip-indexes.md)
-- [Run project commands for observation only when the person asks](2026-12-13-run-project-commands-for-observation-only-when-the-person-asks.md)
+- [Verify only selected suites before application starts](2026-12-21-verify-only-selected-suites-before-application-starts.md)

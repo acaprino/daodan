@@ -13,7 +13,7 @@ from daodan.core.dynamic import python as dynamic  # noqa: E402
 
 def held(files, locks=()):
     """The folder -> manager of what the restore makes, the lockfiles being the ones the checkout holds (`locks`)."""
-    return preparation.python_environments(files, lambda rel: rel in locks)
+    return preparation.python_environments([*files, *preparation.python_locks(files, lambda rel: rel in locks)])
 
 
 def test_a_plain_root_project_has_the_environment_of_the_root_and_every_folder_below_it_runs_in_it():
@@ -84,3 +84,40 @@ def test_the_dynamic_step_takes_the_interpreter_and_the_environment_from_the_sam
     for env, manager in ((".", "pip"), ("api", "uv"), ("api", "poetry")):
         assert dynamic._interpreter(0, {"env": env, "manager": manager}) == preparation.python_interpreter(env, manager, "/work")
     assert dynamic._interpreter(3, {"env": None, "manager": None}) == f"{preparation.python.venv('.daodan-3')}/bin/python"
+
+
+def test_a_project_with_only_other_requirements_files_is_restored_from_them(tmp_path):
+    """No `requirements.txt`, `pyproject.toml` or `setup.py` anywhere: the folder each requirements file speaks for is an
+    environment. pip gets the files a folder has, `requirements.txt` first, then a project's manifest, and the first
+    alone when they do not install together."""
+    import os
+    import subprocess
+    assert held(["requirements-dev.txt", "app.py"]) == {".": "pip"} == held(["requirements/base.txt", "app.py"])
+    assert held(["api/requirements/base.txt", "worker/requirements-test.txt"]) == {"api": "pip", "worker": "pip"}
+    assert held(["docs/notes.txt", "requirements-dev.in"]) == {}
+    # one marked folder is the project's statement of where its environments are
+    assert held(["pyproject.toml", "docs/requirements-docs.txt"]) == {".": "pip"}
+    assert preparation.restores(["requirements-dev.txt", "package-lock.json", "package.json"]) == {
+        "npm": ["."], "pip": ["."]}
+    layouts = {"plain": (["requirements.txt"], ["requirements.txt"]),
+               "both": (["pyproject.toml", "requirements-dev.txt"], ["pyproject.toml", "requirements-dev.txt"]),
+               "setup": (["setup.py", "requirements/test.txt"], ["setup.py", "requirements/test.txt"]),
+               "all": (["requirements.txt", "pyproject.toml", "requirements-dev.txt"], ["requirements.txt", "requirements-dev.txt"]),
+               "dev": (["requirements-dev.txt"], ["requirements-dev.txt"]),
+               "folder": (["requirements/base.txt", "requirements/dev.txt"], ["requirements/base.txt", "requirements/dev.txt"])}
+    programs = tmp_path / "programs"
+    programs.mkdir()
+    (programs / "uv").write_text('#!/bin/sh\n[ "$1" = venv ] || { echo "${PWD##*/} $*" >> "$CALLS"; exit 1; }\n',
+                                 encoding="utf-8")
+    (programs / "uv").chmod(0o755)
+    for name, (files, _) in layouts.items():
+        for rel in files:
+            (tmp_path / name / rel).parent.mkdir(parents=True, exist_ok=True)
+            (tmp_path / name / rel).write_text("", encoding="utf-8")
+    script = preparation.restore("pip", list(layouts)).replace(preparation.LOG, str(tmp_path / "restore.log"))
+    subprocess.run(["sh", "-c", script], cwd=tmp_path, check=True, timeout=60, capture_output=True,
+                   env={**os.environ, "PATH": f"{programs}:{os.environ['PATH']}", "CALLS": str(tmp_path / "calls")})
+    said = [line.split() for line in (tmp_path / "calls").read_text(encoding="utf-8").splitlines()]
+    for name, (_, asked) in layouts.items():
+        calls = [[word for word in words if word.endswith((".txt", ".toml", ".py"))] for words in said if words[0] == name]
+        assert calls == [asked, *([asked[:1]] if len(asked) > 1 else [])], name

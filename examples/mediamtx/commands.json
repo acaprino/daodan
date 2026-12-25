@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "mediamtx",
   "commit": "a84d3ac0123bdeb898d59ddd306b1f13c33d2746",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "tests",
@@ -31,7 +31,7 @@
         ]
       },
       "note": "make test builds a golang:1.27-alpine image and runs make test-nodocker in it with the checkout mounted at /s; the next step of the job (codecov-action, test.yml:23) uploads the coverage files with CODECOV_TOKEN.",
-      "what": "Runs every Go test with the race detector on amd64, inside Docker.",
+      "what": "Runs the Go tests of internal/ without a build tag, with the race detector on amd64, inside Docker.",
       "in_daodan": "not measured"
     },
     {
@@ -60,7 +60,7 @@
           }
         ]
       },
-      "what": "Runs every Go test on an i386 image, without the race detector.",
+      "what": "Runs the same Go tests on an i386 image, without the race detector.",
       "in_daodan": "not measured"
     },
     {
@@ -229,7 +229,7 @@
         ]
       },
       "note": "Builds the test image (golang:1.27-alpine with make, gcc and musl-dev) and runs make test-nodocker in it with the checkout mounted at /s.",
-      "what": "Runs every Go test with the race detector on amd64, inside Docker.",
+      "what": "Runs the Go tests of internal/ without a build tag, with the race detector on amd64, inside Docker.",
       "in_daodan": "not measured"
     },
     {
@@ -254,7 +254,7 @@
           }
         ]
       },
-      "what": "Runs every Go test on an i386 image, without the race detector.",
+      "what": "Runs the same Go tests on an i386 image, without the race detector.",
       "in_daodan": "not measured"
     },
     {
@@ -402,20 +402,20 @@
           {
             "name": "go",
             "at": ".github/workflows/lint.yml:23"
-          },
-          {
-            "name": "git",
-            "at": "internal/core/versiongetter/main.go:113"
           }
         ],
         "services": [
           {
             "name": "GitHub",
             "at": "internal/servers/hls/hlsjsdownloader/main.go:33"
+          },
+          {
+            "name": "GitHub",
+            "at": "internal/staticsources/rpicamera/mtxrpicamdownloader/main.go:100"
           }
         ]
       },
-      "note": "Writes internal/core/VERSION from the git tags, downloads hls.min.js and the mtxrpicam builds from GitHub releases; the build embeds them.",
+      "note": "Runs the three go:generate lines of the repository. The version is read from .git with the go-git library (internal/core/versiongetter/main.go:89), not with the git command, and is v0.0.0 when no tag is found (main.go:127-128); the build embeds the three results.",
       "what": "Generates the version file and downloads the assets the binary embeds.",
       "in_daodan": "not measured"
     },
@@ -463,15 +463,295 @@
           {
             "name": "go",
             "at": "go.mod:3"
-          },
-          {
-            "name": "git",
-            "at": "scripts/binaries.mk:5"
           }
         ]
       },
       "note": "The same line opens make test-e2e-nodocker (test-e2e.mk:2) and is a RUN of the inline build Dockerfile of make binaries (binaries.mk:14).",
       "what": "Generates the version file and downloads the assets the binary embeds.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/bluenviron/mediamtx",
+      "root": "internal/core",
+      "argv": [
+        "go",
+        "run",
+        "./versiongetter"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "internal/core/core.go:45",
+      "has": "//go:generate go run ./versiongetter",
+      "also_in": [
+        "internal/core/versiongetter/main.go:113"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "go",
+            "at": "go.mod:3"
+          }
+        ]
+      },
+      "note": "Run by go generate ./... in the folder of the package.",
+      "what": "Writes internal/core/VERSION from the git tags, or v0.0.0.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/bluenviron/mediamtx",
+      "root": "internal/servers/hls",
+      "argv": [
+        "go",
+        "run",
+        "./hlsjsdownloader"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "internal/servers/hls/http_server.go:23",
+      "has": "//go:generate go run ./hlsjsdownloader",
+      "needs": {
+        "tools": [
+          {
+            "name": "go",
+            "at": "go.mod:3"
+          }
+        ],
+        "services": [
+          {
+            "name": "GitHub",
+            "at": "internal/servers/hls/hlsjsdownloader/main.go:33"
+          }
+        ]
+      },
+      "note": "Run by go generate ./... in the folder of the package.",
+      "what": "Downloads hls.min.js from the hls.js release and checks its hash.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/bluenviron/mediamtx",
+      "root": "internal/staticsources/rpicamera",
+      "argv": [
+        "go",
+        "run",
+        "./mtxrpicamdownloader"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "internal/staticsources/rpicamera/downloader.go:3",
+      "has": "//go:generate go run ./mtxrpicamdownloader",
+      "needs": {
+        "tools": [
+          {
+            "name": "go",
+            "at": "go.mod:3"
+          }
+        ],
+        "services": [
+          {
+            "name": "GitHub",
+            "at": "internal/staticsources/rpicamera/mtxrpicamdownloader/main.go:100"
+          }
+        ]
+      },
+      "note": "Run by go generate ./... in the folder of the package.",
+      "what": "Downloads the two mtxrpicam builds of the Raspberry Pi camera and checks their hashes.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/bluenviron/mediamtx",
+      "root": ".",
+      "argv": [
+        "go",
+        "generate",
+        "./..."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/7-misc/1-compile.md:12",
+      "has": "go generate ./...",
+      "from_docs": true,
+      "also_in": [
+        "docs/7-misc/1-compile.md:35",
+        "docs/7-misc/1-compile.md:59"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "go",
+            "at": "docs/7-misc/1-compile.md:5"
+          }
+        ]
+      },
+      "what": "Generates the version file and downloads the assets the binary embeds, before a build by hand.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/bluenviron/mediamtx",
+      "root": ".",
+      "argv": [
+        "make",
+        "apidocs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/apidocs.mk:1",
+      "has": "apidocs:",
+      "needs": {
+        "tools": [
+          {
+            "name": "go",
+            "at": "go.mod:3"
+          }
+        ]
+      },
+      "what": "Generates api/openapi.yaml, the description of the control API, from the Go code.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/bluenviron/mediamtx",
+      "root": ".",
+      "argv": [
+        "go",
+        "run",
+        "./internal/apidocsgen"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/apidocs.mk:2",
+      "has": "go run ./internal/apidocsgen",
+      "inside": "scripts/apidocs.mk:1",
+      "needs": {
+        "tools": [
+          {
+            "name": "go",
+            "at": "go.mod:3"
+          }
+        ]
+      },
+      "what": "Generates api/openapi.yaml from internal/apidocsgen/openapi.template.yaml and the Go code.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/bluenviron/mediamtx",
+      "root": ".",
+      "argv": [
+        "./mediamtx",
+        "--upgrade"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/1-kickoff/3-upgrade.md:10",
+      "has": "./mediamtx --upgrade",
+      "from_docs": true,
+      "also_in": [
+        "internal/core/core.go:201"
+      ],
+      "needs": {
+        "services": [
+          {
+            "name": "GitHub",
+            "at": "internal/upgrade/upgrade.go:20"
+          }
+        ]
+      },
+      "note": "Only a released version upgrades itself (internal/upgrade/upgrade.go:61). --check-version (core.go:200) only says, with exit code 2, that a newer one exists.",
+      "what": "Replaces the executable with the one of the latest GitHub release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/bluenviron/mediamtx",
+      "root": ".",
+      "argv": [
+        "makepkg",
+        "-si"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/1-kickoff/2-install.md:94",
+      "has": "makepkg -si",
+      "from_docs": true,
+      "platform": "linux",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "git",
+            "clone",
+            "https://aur.archlinux.org/mediamtx.git"
+          ],
+          "declared_in": "docs/1-kickoff/2-install.md:92"
+        }
+      ],
+      "note": "Runs in the cloned AUR folder; the recipe is not in this repository.",
+      "what": "Installs the server on Arch Linux from the package recipe of the AUR.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/bluenviron/mediamtx",
+      "root": ".",
+      "argv": [
+        "cd",
+        "/usr/ports/multimedia/mediamtx",
+        "&&",
+        "make",
+        "install",
+        "clean"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/1-kickoff/2-install.md:102",
+      "has": "cd /usr/ports/multimedia/mediamtx && make install clean",
+      "from_docs": true,
+      "platform": "freebsd",
+      "note": "The port is not in this repository.",
+      "what": "Installs the server on FreeBSD from the ports tree.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/bluenviron/mediamtx",
+      "root": ".",
+      "argv": [
+        "pkg",
+        "install",
+        "mediamtx"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/1-kickoff/2-install.md:103",
+      "has": "pkg install mediamtx",
+      "from_docs": true,
+      "platform": "freebsd",
+      "note": "The package is not made by this repository.",
+      "what": "Installs the server on FreeBSD from the binary package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/bluenviron/mediamtx",
+      "root": ".",
+      "argv": [
+        "WinSW-x64",
+        "install"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/2-features/16-start-on-boot.md:113",
+      "has": "WinSW-x64 install",
+      "from_docs": true,
+      "platform": "windows",
+      "note": "WinSW is downloaded by hand; the page writes its WinSW-x64.xml beside mediamtx.exe (16-start-on-boot.md:97-108).",
+      "what": "Installs mediamtx.exe as a Windows service that starts at boot.",
       "in_daodan": "not measured"
     },
     {
@@ -529,9 +809,6 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/release.yml:23",
       "has": "make binaries",
-      "also_in": [
-        ".github/workflows/nightly_binaries.yml:18"
-      ],
       "needs": {
         "tools": [
           {
@@ -540,7 +817,7 @@
           }
         ]
       },
-      "note": "A multi-stage Dockerfile written inline runs go generate and GOOS/GOARCH go build for windows amd64, linux amd64, armv6, armv7, arm64 and darwin amd64, arm64, then packs binaries/*.tar.gz and .zip.",
+      "note": "A multi-stage Dockerfile written inline runs go generate and GOOS/GOARCH go build for windows amd64, linux amd64, armv6, armv7, arm64 and darwin amd64, arm64, then packs binaries/*.tar.gz and .zip. The next step writes their checksums and the job keeps binaries/ as an artifact for the jobs that publish.",
       "what": "Builds the release archives for every supported platform.",
       "in_daodan": "not measured"
     },
@@ -590,46 +867,6 @@
       "root": ".",
       "argv": [
         "make",
-        "dockerhub"
-      ],
-      "source": "ci",
-      "grade": "dichiarato",
-      "declared_in": ".github/workflows/release.yml:151",
-      "has": "make dockerhub",
-      "needs": {
-        "tools": [
-          {
-            "name": "docker buildx",
-            "at": "scripts/dockerhub.mk:9"
-          }
-        ],
-        "env": [
-          {
-            "name": "DOCKER_USER",
-            "at": ".github/workflows/release.yml:153"
-          },
-          {
-            "name": "DOCKER_PASSWORD",
-            "at": ".github/workflows/release.yml:154"
-          }
-        ],
-        "services": [
-          {
-            "name": "Docker Hub",
-            "at": "scripts/dockerhub.mk:41"
-          }
-        ]
-      },
-      "note": "Logs in to Docker Hub, then builds the four image variants for several platforms and pushes them; needs the archives of make binaries.",
-      "what": "Builds and publishes the container images.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "builds",
-      "unit": "github.com/bluenviron/mediamtx",
-      "root": ".",
-      "argv": [
-        "make",
         "binaries"
       ],
       "source": "project",
@@ -652,38 +889,445 @@
       "unit": "github.com/bluenviron/mediamtx",
       "root": ".",
       "argv": [
-        "make",
-        "dockerhub"
+        "go",
+        "build",
+        "-o",
+        "tmp/$(BINARY_NAME).exe"
       ],
+      "env": {
+        "CGO_ENABLED": "0",
+        "GOOS": "windows",
+        "GOARCH": "amd64"
+      },
       "source": "project",
       "grade": "dichiarato",
-      "declared_in": "scripts/dockerhub.mk:3",
-      "has": "dockerhub:",
+      "declared_in": "scripts/binaries.mk:17",
+      "has": "GOOS=windows GOARCH=amd64 go build -o",
+      "inside": "scripts/binaries.mk:57",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "go",
+            "generate",
+            "./..."
+          ],
+          "declared_in": "scripts/binaries.mk:14"
+        }
+      ],
+      "note": "A RUN of the Dockerfile written inline for make binaries, in /s of the image; line 20 packs it, after go-winres, in a zip with mediamtx.yml and LICENSE. CGO_ENABLED is set at binaries.mk:10.",
+      "what": "Compiles the released program for windows amd64.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/bluenviron/mediamtx",
+      "root": ".",
+      "argv": [
+        "go",
+        "build",
+        "-o",
+        "tmp/$(BINARY_NAME)"
+      ],
+      "env": {
+        "CGO_ENABLED": "0",
+        "GOOS": "linux",
+        "GOARCH": "amd64"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/binaries.mk:23",
+      "has": "GOOS=linux GOARCH=amd64 go build -o",
+      "inside": "scripts/binaries.mk:57",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "go",
+            "generate",
+            "./..."
+          ],
+          "declared_in": "scripts/binaries.mk:14"
+        }
+      ],
+      "note": "A RUN of the Dockerfile written inline for make binaries, in /s of the image; line 24 packs it in a tar.gz with mediamtx.yml and LICENSE. CGO_ENABLED is set at binaries.mk:10.",
+      "what": "Compiles the released program for linux amd64.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/bluenviron/mediamtx",
+      "root": ".",
+      "argv": [
+        "go",
+        "build",
+        "-o",
+        "tmp/$(BINARY_NAME)"
+      ],
+      "env": {
+        "CGO_ENABLED": "0",
+        "GOOS": "darwin",
+        "GOARCH": "amd64"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/binaries.mk:27",
+      "has": "GOOS=darwin GOARCH=amd64 go build -o",
+      "inside": "scripts/binaries.mk:57",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "go",
+            "generate",
+            "./..."
+          ],
+          "declared_in": "scripts/binaries.mk:14"
+        }
+      ],
+      "note": "A RUN of the Dockerfile written inline for make binaries, in /s of the image; line 28 packs it in a tar.gz with mediamtx.yml and LICENSE. CGO_ENABLED is set at binaries.mk:10.",
+      "what": "Compiles the released program for darwin amd64.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/bluenviron/mediamtx",
+      "root": ".",
+      "argv": [
+        "go",
+        "build",
+        "-o",
+        "tmp/$(BINARY_NAME)"
+      ],
+      "env": {
+        "CGO_ENABLED": "0",
+        "GOOS": "darwin",
+        "GOARCH": "arm64"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/binaries.mk:31",
+      "has": "GOOS=darwin GOARCH=arm64 go build -o",
+      "inside": "scripts/binaries.mk:57",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "go",
+            "generate",
+            "./..."
+          ],
+          "declared_in": "scripts/binaries.mk:14"
+        }
+      ],
+      "note": "A RUN of the Dockerfile written inline for make binaries, in /s of the image; line 32 packs it in a tar.gz with mediamtx.yml and LICENSE. CGO_ENABLED is set at binaries.mk:10.",
+      "what": "Compiles the released program for darwin arm64.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/bluenviron/mediamtx",
+      "root": ".",
+      "argv": [
+        "go",
+        "build",
+        "-o",
+        "tmp/$(BINARY_NAME)"
+      ],
+      "env": {
+        "CGO_ENABLED": "0",
+        "GOOS": "linux",
+        "GOARCH": "arm",
+        "GOARM": "6"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/binaries.mk:35",
+      "has": "GOOS=linux GOARCH=arm GOARM=6 go build -o",
+      "inside": "scripts/binaries.mk:57",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "go",
+            "generate",
+            "./..."
+          ],
+          "declared_in": "scripts/binaries.mk:14"
+        }
+      ],
+      "note": "A RUN of the Dockerfile written inline for make binaries, in /s of the image; line 36 packs it in a tar.gz with mediamtx.yml and LICENSE. CGO_ENABLED is set at binaries.mk:10.",
+      "what": "Compiles the released program for linux arm v6.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/bluenviron/mediamtx",
+      "root": ".",
+      "argv": [
+        "go",
+        "build",
+        "-o",
+        "tmp/$(BINARY_NAME)"
+      ],
+      "env": {
+        "CGO_ENABLED": "0",
+        "GOOS": "linux",
+        "GOARCH": "arm",
+        "GOARM": "7"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/binaries.mk:39",
+      "has": "GOOS=linux GOARCH=arm GOARM=7 go build -o",
+      "inside": "scripts/binaries.mk:57",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "go",
+            "generate",
+            "./..."
+          ],
+          "declared_in": "scripts/binaries.mk:14"
+        }
+      ],
+      "note": "A RUN of the Dockerfile written inline for make binaries, in /s of the image; line 40 packs it in a tar.gz with mediamtx.yml and LICENSE. CGO_ENABLED is set at binaries.mk:10.",
+      "what": "Compiles the released program for linux arm v7.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/bluenviron/mediamtx",
+      "root": ".",
+      "argv": [
+        "go",
+        "build",
+        "-o",
+        "tmp/$(BINARY_NAME)"
+      ],
+      "env": {
+        "CGO_ENABLED": "0",
+        "GOOS": "linux",
+        "GOARCH": "arm64"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/binaries.mk:43",
+      "has": "GOOS=linux GOARCH=arm64 go build -o",
+      "inside": "scripts/binaries.mk:57",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "go",
+            "generate",
+            "./..."
+          ],
+          "declared_in": "scripts/binaries.mk:14"
+        }
+      ],
+      "note": "A RUN of the Dockerfile written inline for make binaries, in /s of the image; line 44 packs it in a tar.gz with mediamtx.yml and LICENSE. CGO_ENABLED is set at binaries.mk:10.",
+      "what": "Compiles the released program for linux arm64.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/bluenviron/mediamtx",
+      "root": ".",
+      "argv": [
+        "go-winres",
+        "patch",
+        "--in",
+        "scripts/winres.json",
+        "--product-version",
+        "$(cat internal/core/VERSION | sed ...)",
+        "--file-version",
+        "$(cat internal/core/VERSION | sed ...)",
+        "tmp/mediamtx.exe"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/binaries.mk:19",
+      "has": "go-winres patch --in scripts/winres.json",
+      "inside": "scripts/binaries.mk:57",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "go",
+            "install",
+            "github.com/tc-hib/go-winres@v0.3.3"
+          ],
+          "declared_in": "scripts/binaries.mk:18"
+        }
+      ],
+      "configured_in": "scripts/winres.json",
+      "note": "The two sed programs, shortened here, keep the three numbers of the version.",
+      "what": "Writes the product name and version in the resources of the Windows program.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/bluenviron/mediamtx",
+      "root": ".",
+      "argv": [
+        "go",
+        "build",
+        "."
+      ],
+      "env": {
+        "CGO_ENABLED": "0",
+        "GOOS": "my_os",
+        "GOARCH": "my_arch"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/7-misc/1-compile.md:60",
+      "has": "CGO_ENABLED=0 GOOS=my_os GOARCH=my_arch go build .",
+      "from_docs": true,
+      "also_in": [
+        "docs/7-misc/1-compile.md:72",
+        "docs/7-misc/1-compile.md:78",
+        "docs/7-misc/1-compile.md:84"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "go",
+            "generate",
+            "./..."
+          ],
+          "declared_in": "docs/7-misc/1-compile.md:59"
+        }
+      ],
       "needs": {
         "tools": [
           {
-            "name": "docker buildx",
-            "at": "scripts/dockerhub.mk:9"
-          }
-        ],
-        "env": [
-          {
-            "name": "DOCKER_USER",
-            "at": "scripts/dockerhub.mk:6"
+            "name": "go",
+            "at": "docs/7-misc/1-compile.md:52"
           },
           {
-            "name": "DOCKER_PASSWORD",
-            "at": "scripts/dockerhub.mk:6"
-          }
-        ],
-        "services": [
-          {
-            "name": "Docker Hub",
-            "at": "scripts/dockerhub.mk:41"
+            "name": "git",
+            "at": "docs/7-misc/1-compile.md:52"
           }
         ]
       },
-      "what": "Builds and publishes the container images.",
+      "note": "my_os and my_arch stand for the target; the examples add GOARM for arm and GOMIPS for mips.",
+      "what": "Builds the program for another system or architecture.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/bluenviron/mediamtx",
+      "root": ".",
+      "argv": [
+        "make",
+        "binaries"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/7-misc/1-compile.md:94",
+      "has": "make binaries",
+      "from_docs": true,
+      "also_in": [
+        "docs/7-misc/1-compile.md:106"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "docs/7-misc/1-compile.md:91"
+          }
+        ]
+      },
+      "what": "Builds the release archives for every supported platform.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/bluenviron/mediamtx",
+      "root": ".",
+      "argv": [
+        "make",
+        "binaries"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/nightly_binaries.yml:18",
+      "has": "make binaries",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "scripts/binaries.mk:58"
+          }
+        ]
+      },
+      "note": "The workflow starts only with workflow_dispatch (nightly_binaries.yml:4).",
+      "what": "Builds the archives of the current commit by hand; they are only kept as a workflow artifact, not published.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/bluenviron/mediamtx",
+      "root": ".",
+      "argv": [
+        "cd",
+        "binaries",
+        "&&",
+        "sha256sum",
+        "-b",
+        "*",
+        ">",
+        "checksums.sha256"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:25",
+      "has": "sha256sum -b * > checksums.sha256",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "make",
+            "binaries"
+          ],
+          "declared_in": ".github/workflows/release.yml:23"
+        }
+      ],
+      "what": "Writes the checksum file published beside the archives.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/bluenviron/mediamtx",
+      "root": "internal/teste2e",
+      "argv": [
+        "docker",
+        "build",
+        "images/<image>",
+        "-t",
+        "mediamtx-test-<image>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "internal/teste2e/build_images_test.go:15",
+      "has": "exec.Command(\"docker\", \"build\"",
+      "configured_in": "internal/teste2e/images/gstreamer/Dockerfile",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "internal/teste2e/build_images_test.go:15"
+          }
+        ]
+      },
+      "note": "TestBuildImages runs it once for each folder of internal/teste2e/images: ffmpeg/Dockerfile, gstreamer/Dockerfile (which also compiles exitafterframe.c with gcc) and vlc/Dockerfile.",
+      "what": "Builds the FFmpeg, GStreamer and VLC images of the end-to-end tests.",
       "in_daodan": "not measured"
     },
     {
@@ -708,6 +1352,16 @@
           "service": "RTSP",
           "port": 8554,
           "port_in": "mediamtx.yml:245"
+        },
+        {
+          "service": "RTP (UDP)",
+          "port": 8000,
+          "port_in": "mediamtx.yml:249"
+        },
+        {
+          "service": "RTCP (UDP)",
+          "port": 8001,
+          "port_in": "mediamtx.yml:251"
         },
         {
           "service": "RTMP",
@@ -735,9 +1389,14 @@
           "port_in": "mediamtx.yml:434"
         },
         {
-          "service": "MoQ WebTransport",
+          "service": "MoQ web pages (TCP)",
           "port": 8892,
           "port_in": "mediamtx.yml:446"
+        },
+        {
+          "service": "MoQ WebTransport (UDP)",
+          "port": 8892,
+          "port_in": "mediamtx.yml:449"
         },
         {
           "service": "MoQ QUIC (UDP)",
@@ -764,7 +1423,7 @@
           }
         ]
       },
-      "note": "Reads mediamtx.yml from the working folder; the API (9997), metrics (9998), pprof (9999) and playback (9996) servers are off by default.",
+      "note": "Reads rtsp-simple-server.yml or mediamtx.yml from the working folder, then the system folders of internal/core/core.go:57-61; the API (9997), metrics (9998), pprof (9999) and playback (9996) servers are off by default, as are RTSPS (8322) and RTMPS (1936).",
       "what": "Runs the server from the source.",
       "in_daodan": "not measured"
     },
@@ -803,14 +1462,19 @@
           "declared_in": "docs/7-misc/1-compile.md:13"
         }
       ],
-      "note": "The documentation starts a binary downloaded from the releases page; built from the repository, it is the binary of go build. One process is the whole system.",
+      "note": "The documentation starts a binary downloaded from the releases page; built from the repository, it is the binary of go build. One process is the whole system. The configuration page writes the same command after an MTX_ variable.",
       "what": "Starts the whole product, all its servers in one process.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "docs/2-features/04-configuration.md:38",
+        "docs/2-features/04-configuration.md:50",
+        "docs/2-features/04-configuration.md:86"
+      ]
     },
     {
       "kind": "starts",
       "unit": "github.com/bluenviron/mediamtx",
-      "root": "docker",
+      "root": ".",
       "argv": [
         "/mediamtx"
       ],
@@ -848,7 +1512,7 @@
           "declared_in": "docs/7-misc/1-compile.md:112"
         }
       ],
-      "note": "The image has no WORKDIR, so the server runs from /; the release archive copied into the image (standard.Dockerfile:4, binaries.mk:24) holds mediamtx.yml, which lands at /mediamtx.yml, one of the default configuration paths (internal/core/core.go:54). MTX_ variables override it.",
+      "note": "In the image the program is /mediamtx. The image has no WORKDIR, so the server runs from /; the release archive copied into the image (standard.Dockerfile:4, binaries.mk:24) holds mediamtx.yml, which lands at /mediamtx.yml, one of the default configuration paths (internal/core/core.go:54). MTX_ variables override it.",
       "what": "Starts the server in the container image.",
       "in_daodan": "not measured"
     },
@@ -915,6 +1579,679 @@
       "in_daodan": "not measured"
     },
     {
+      "kind": "starts",
+      "unit": "github.com/bluenviron/mediamtx",
+      "root": ".",
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "-it",
+        "--network=host",
+        "bluenviron/mediamtx:1"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/1-kickoff/2-install.md:47",
+      "has": "docker run --rm -it --network=host",
+      "from_docs": true,
+      "port": 8554,
+      "port_in": "mediamtx.yml:245",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "docs/1-kickoff/2-install.md:47"
+          }
+        ]
+      },
+      "note": "Runs the published image, not one built from the checkout. Not for Windows, macOS and Kubernetes (2-install.md:44).",
+      "what": "Starts the published container on the network of the host, which keeps the UDP transport of RTSP.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/bluenviron/mediamtx",
+      "root": ".",
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "-it",
+        "-p",
+        "8554:8554",
+        "-p",
+        "1935:1935",
+        "-p",
+        "8888:8888",
+        "-p",
+        "8889:8889",
+        "-p",
+        "8892:8892",
+        "-p",
+        "8890:8890/udp",
+        "-p",
+        "8189:8189/udp",
+        "-p",
+        "8892:8892/udp",
+        "-p",
+        "8893:8893/udp",
+        "-v",
+        "$PWD/mediamtx-config:/etc/mediamtx",
+        "-w",
+        "/etc/mediamtx",
+        "bluenviron/mediamtx:1",
+        "./mediamtx.yml"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/2-features/04-configuration.md:18",
+      "has": "docker run --rm -it",
+      "from_docs": true,
+      "port": 8554,
+      "port_in": "docs/2-features/04-configuration.md:19",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "mkdir",
+            "mediamtx-config"
+          ],
+          "declared_in": "docs/2-features/04-configuration.md:16"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "wget",
+            "https://raw.githubusercontent.com/bluenviron/mediamtx/{version_tag}/mediamtx.yml",
+            "-O",
+            "mediamtx-config/mediamtx.yml"
+          ],
+          "declared_in": "docs/2-features/04-configuration.md:17"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "docs/2-features/04-configuration.md:18"
+          }
+        ]
+      },
+      "note": "Runs the published image, not one built from the checkout.",
+      "what": "Starts the published container with a configuration file kept in a folder of the host.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/bluenviron/mediamtx",
+      "root": ".",
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "-it",
+        "--network=host",
+        "-e",
+        "MTX_PATHS_TEST_SOURCE=rtsp://myurl",
+        "bluenviron/mediamtx:1"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/2-features/04-configuration.md:63",
+      "has": "docker run --rm -it",
+      "from_docs": true,
+      "port": 8554,
+      "port_in": "mediamtx.yml:245",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "docs/2-features/04-configuration.md:63"
+          }
+        ],
+        "env": [
+          {
+            "name": "MTX_PATHS_TEST_SOURCE",
+            "at": "docs/2-features/04-configuration.md:65"
+          }
+        ]
+      },
+      "note": "Runs the published image, not one built from the checkout.",
+      "what": "Starts the published container with one path that pulls a remote source, set by a variable.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/bluenviron/mediamtx",
+      "root": ".",
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "-it",
+        "--network=host",
+        "--privileged",
+        "--tmpfs",
+        "/dev/shm:exec",
+        "-v",
+        "/run/udev:/run/udev:ro",
+        "-e",
+        "MTX_PATHS_CAM_SOURCE=rpiCamera",
+        "bluenviron/mediamtx:1-rpi"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/3-publish/14-raspberry-pi-cameras.md:30",
+      "has": "docker run --rm -it",
+      "from_docs": true,
+      "platform": "linux",
+      "port": 8554,
+      "port_in": "mediamtx.yml:245",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "docs/3-publish/14-raspberry-pi-cameras.md:30"
+          }
+        ],
+        "env": [
+          {
+            "name": "MTX_PATHS_CAM_SOURCE",
+            "at": "docs/3-publish/14-raspberry-pi-cameras.md:35"
+          }
+        ]
+      },
+      "note": "Runs the published image, not one built from the checkout. It needs a Raspberry Pi with a camera.",
+      "what": "Starts the published Raspberry Pi image with the camera on path cam.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/bluenviron/mediamtx",
+      "root": ".",
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "-it",
+        "-e",
+        "GOGC=400",
+        "-e",
+        "GOMEMLIMIT=1GiB",
+        "--network=host",
+        "bluenviron/mediamtx:1"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/2-features/28-decrease-cpu-consumption.md:15",
+      "has": "docker run --rm -it",
+      "from_docs": true,
+      "port": 8554,
+      "port_in": "mediamtx.yml:245",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "docs/2-features/28-decrease-cpu-consumption.md:15"
+          }
+        ],
+        "env": [
+          {
+            "name": "GOGC",
+            "at": "docs/2-features/28-decrease-cpu-consumption.md:16"
+          },
+          {
+            "name": "GOMEMLIMIT",
+            "at": "docs/2-features/28-decrease-cpu-consumption.md:17"
+          }
+        ]
+      },
+      "note": "Runs the published image, not one built from the checkout.",
+      "what": "Starts the published container with fewer garbage collections and a memory limit.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/bluenviron/mediamtx",
+      "root": ".",
+      "argv": [
+        "docker",
+        "run",
+        "-d",
+        "--name",
+        "mediamtx",
+        "--restart",
+        "always",
+        "--network",
+        "host",
+        "bluenviron/mediamtx:1"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/2-features/18-scalability.md:30",
+      "has": "docker run -d",
+      "from_docs": true,
+      "also_in": [
+        "docs/2-features/18-scalability.md:196",
+        "docs/2-features/18-scalability.md:293"
+      ],
+      "port": 8554,
+      "port_in": "mediamtx.yml:245",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "docs/2-features/18-scalability.md:30"
+          }
+        ]
+      },
+      "note": "Runs the published image, not one built from the checkout. Line 196 is the user data of an EC2 instance, line 293 the origin behind a CDN.",
+      "what": "Starts the published container in the background on the origin machine of a scaled setup.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/bluenviron/mediamtx",
+      "root": ".",
+      "argv": [
+        "docker",
+        "run",
+        "-d",
+        "--name",
+        "mediamtx",
+        "--restart",
+        "always",
+        "--network",
+        "host",
+        "-v",
+        "$PWD/mediamtx.yml:/mediamtx.yml",
+        "bluenviron/mediamtx:1"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/2-features/18-scalability.md:55",
+      "has": "docker run -d",
+      "from_docs": true,
+      "also_in": [
+        "docs/2-features/18-scalability.md:225",
+        "docs/2-features/18-scalability.md:334"
+      ],
+      "port": 8554,
+      "port_in": "mediamtx.yml:245",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "docs/2-features/18-scalability.md:55"
+          }
+        ]
+      },
+      "note": "Runs the published image, not one built from the checkout. Line 225 is the user data of an EC2 launch template and mounts /etc/mediamtx/mediamtx.yml; line 334 is the origin behind an AWS CDN.",
+      "what": "Starts a read replica in the background, with the configuration that pulls every path from the origin.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/bluenviron/mediamtx",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "systemctl",
+        "start",
+        "mediamtx"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/2-features/16-start-on-boot.md:49",
+      "has": "sudo systemctl start mediamtx",
+      "from_docs": true,
+      "platform": "linux",
+      "port": 8554,
+      "port_in": "mediamtx.yml:245",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "systemctl",
+            "daemon-reload"
+          ],
+          "declared_in": "docs/2-features/16-start-on-boot.md:47"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "systemctl",
+            "enable",
+            "mediamtx"
+          ],
+          "declared_in": "docs/2-features/16-start-on-boot.md:48"
+        }
+      ],
+      "note": "The unit file is written by hand from the page: it runs /usr/local/bin/mediamtx in /usr/local/etc/mediamtx (16-start-on-boot.md:19-28).",
+      "what": "Starts the installed program as a systemd service.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/bluenviron/mediamtx",
+      "root": ".",
+      "argv": [
+        "/etc/init.d/mediamtx",
+        "start"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/2-features/16-start-on-boot.md:86",
+      "has": "/etc/init.d/mediamtx start",
+      "from_docs": true,
+      "platform": "linux",
+      "port": 8554,
+      "port_in": "mediamtx.yml:245",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "chmod",
+            "+x",
+            "/etc/init.d/mediamtx"
+          ],
+          "declared_in": "docs/2-features/16-start-on-boot.md:84"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "/etc/init.d/mediamtx",
+            "enable"
+          ],
+          "declared_in": "docs/2-features/16-start-on-boot.md:85"
+        }
+      ],
+      "note": "The init script is written by hand from the page (16-start-on-boot.md:66-79).",
+      "what": "Starts the installed program as a procd service of OpenWrt.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/bluenviron/mediamtx",
+      "root": ".",
+      "argv": [
+        "./mediamtx",
+        "--validate-conf=/path/to/mediamtx.yml"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/2-features/04-configuration.md:76",
+      "has": "./mediamtx --validate-conf=/path/to/mediamtx.yml",
+      "from_docs": true,
+      "also_in": [
+        "internal/core/core.go:202"
+      ],
+      "port": null,
+      "note": "Exits with 1 when the file is not valid (internal/core/core.go:317-323).",
+      "what": "Checks a configuration file and exits, without starting the server.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "docker",
+        "run",
+        "-d",
+        "--name",
+        "traefik",
+        "--restart",
+        "always",
+        "--network",
+        "host",
+        "-v",
+        "$PWD/traefik.yml:/etc/traefik/traefik.yml",
+        "-v",
+        "$PWD/dynamic_conf.yml:/etc/traefik/dynamic_conf.yml",
+        "traefik:v3.6.14"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/2-features/18-scalability.md:155",
+      "has": "docker run -d",
+      "from_docs": true,
+      "whole_system": true,
+      "port": 8554,
+      "port_in": "docs/2-features/18-scalability.md:68",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "docs/2-features/18-scalability.md:155"
+          }
+        ]
+      },
+      "note": "Its two configuration files are written by hand from the page.",
+      "what": "Starts only a Traefik load balancer in front of the read replicas; it does not start the server.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "docker",
+        "run",
+        "--name=keycloak",
+        "-p",
+        "8080:8080",
+        "-e",
+        "KEYCLOAK_ADMIN=admin",
+        "-e",
+        "KEYCLOAK_ADMIN_PASSWORD=<password>",
+        "quay.io/keycloak/keycloak:23.0.7",
+        "start-dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/2-features/05-authentication.md:207",
+      "has": "docker run --name=keycloak -p 8080:8080",
+      "from_docs": true,
+      "whole_system": true,
+      "port": 8080,
+      "port_in": "docs/2-features/05-authentication.md:207",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "docs/2-features/05-authentication.md:207"
+          }
+        ],
+        "env": [
+          {
+            "name": "KEYCLOAK_ADMIN",
+            "at": "docs/2-features/05-authentication.md:208"
+          },
+          {
+            "name": "KEYCLOAK_ADMIN_PASSWORD",
+            "at": "docs/2-features/05-authentication.md:208"
+          }
+        ]
+      },
+      "note": "The page writes a sample password, replaced here with a word in angle brackets.",
+      "what": "Starts only a Keycloak identity server that issues the JWTs of the tutorial; it does not start the server.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "-it",
+        "--network=host",
+        "coturn/coturn",
+        "--log-file=stdout",
+        "-v",
+        "--no-udp",
+        "--no-dtls",
+        "--no-tls",
+        "--min-port=49152",
+        "--max-port=65535",
+        "--use-auth-secret",
+        "--static-auth-secret=<secret>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/2-features/24-webrtc-specific-features.md:104",
+      "has": "docker run --rm -it",
+      "from_docs": true,
+      "whole_system": true,
+      "port": 3478,
+      "port_in": "docs/2-features/24-webrtc-specific-features.md:124",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "docs/2-features/24-webrtc-specific-features.md:104"
+          }
+        ]
+      },
+      "note": "The page writes a sample shared secret, replaced here with a word in angle brackets.",
+      "what": "Starts only a Coturn TURN server for WebRTC clients that no other method reaches; it does not start the server.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "github.com/bluenviron/mediamtx",
+      "root": ".",
+      "argv": [
+        "go",
+        "tool",
+        "pprof",
+        "-text",
+        "http://localhost:9999/debug/pprof/heap"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/2-features/22-monitor-performance.md:12",
+      "has": "go tool pprof -text http://localhost:9999/debug/pprof/heap",
+      "from_docs": true,
+      "port": 9999,
+      "port_in": "mediamtx.yml:195",
+      "needs": {
+        "tools": [
+          {
+            "name": "go",
+            "at": "docs/2-features/22-monitor-performance.md:3"
+          }
+        ],
+        "env": [
+          {
+            "name": "MTX_PPROF",
+            "at": "internal/conf/env/env.go:300"
+          }
+        ],
+        "services": [
+          {
+            "name": "the server with pprof on",
+            "at": "docs/2-features/22-monitor-performance.md:5"
+          }
+        ]
+      },
+      "note": "pprof is off by default (mediamtx.yml:193) and by default answers only the machine itself (mediamtx.yml:90-96).",
+      "what": "Shows the memory in use of a running server.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "github.com/bluenviron/mediamtx",
+      "root": ".",
+      "argv": [
+        "go",
+        "tool",
+        "pprof",
+        "-text",
+        "http://localhost:9999/debug/pprof/profile?seconds=15"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/2-features/22-monitor-performance.md:61",
+      "has": "go tool pprof -text http://localhost:9999/debug/pprof/profile?seconds=15",
+      "from_docs": true,
+      "port": 9999,
+      "port_in": "mediamtx.yml:195",
+      "needs": {
+        "tools": [
+          {
+            "name": "go",
+            "at": "docs/2-features/22-monitor-performance.md:3"
+          }
+        ],
+        "env": [
+          {
+            "name": "MTX_PPROF",
+            "at": "internal/conf/env/env.go:300"
+          }
+        ],
+        "services": [
+          {
+            "name": "the server with pprof on",
+            "at": "docs/2-features/22-monitor-performance.md:5"
+          }
+        ]
+      },
+      "note": "pprof is off by default (mediamtx.yml:193) and by default answers only the machine itself (mediamtx.yml:90-96).",
+      "what": "Records 15 seconds of CPU profile of a running server and shows it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "github.com/bluenviron/mediamtx",
+      "root": ".",
+      "argv": [
+        "go",
+        "tool",
+        "pprof",
+        "-text",
+        "http://localhost:9999/debug/pprof/goroutine"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/2-features/22-monitor-performance.md:120",
+      "has": "go tool pprof -text http://localhost:9999/debug/pprof/goroutine",
+      "from_docs": true,
+      "port": 9999,
+      "port_in": "mediamtx.yml:195",
+      "needs": {
+        "tools": [
+          {
+            "name": "go",
+            "at": "docs/2-features/22-monitor-performance.md:3"
+          }
+        ],
+        "env": [
+          {
+            "name": "MTX_PPROF",
+            "at": "internal/conf/env/env.go:300"
+          }
+        ],
+        "services": [
+          {
+            "name": "the server with pprof on",
+            "at": "docs/2-features/22-monitor-performance.md:5"
+          }
+        ]
+      },
+      "note": "pprof is off by default (mediamtx.yml:193) and by default answers only the machine itself (mediamtx.yml:90-96).",
+      "what": "Shows the goroutines of a running server.",
+      "in_daodan": "not measured"
+    },
+    {
       "kind": "debug",
       "unit": "github.com/bluenviron/mediamtx",
       "root": ".",
@@ -931,7 +2268,7 @@
         "go.mod:1",
         "main.go:10"
       ],
-      "why": "The project ships no debugger configuration; Delve is the attach convention of the Go runtime, and dlv debug builds and runs the same main package that the from-source start runs with go run . after go generate.",
+      "why": "The project declares no debugger. Its only declared diagnosis is the pprof server read with go tool pprof, which profiles a running server and does not stop it. dlv debug builds and runs the same main package that the documentation runs with go run . after go generate.",
       "before": [
         {
           "root": ".",
@@ -943,15 +2280,689 @@
           "declared_in": "docs/7-misc/1-compile.md:35"
         }
       ],
+      "note": "The dlv program (Delve) has to be installed: the repository does not name it.",
+      "what": "Runs the server from the source under the Delve debugger.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "github.com/bluenviron/mediamtx",
+      "root": ".",
+      "argv": [
+        "make",
+        "dockerhub"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:151",
+      "has": "make dockerhub",
       "needs": {
         "tools": [
           {
-            "name": "dlv",
-            "at": "go.mod:1"
+            "name": "docker buildx",
+            "at": "scripts/dockerhub.mk:9"
+          }
+        ],
+        "env": [
+          {
+            "name": "DOCKER_USER",
+            "at": ".github/workflows/release.yml:153"
+          },
+          {
+            "name": "DOCKER_PASSWORD",
+            "at": ".github/workflows/release.yml:154"
+          }
+        ],
+        "services": [
+          {
+            "name": "Docker Hub",
+            "at": "scripts/dockerhub.mk:41"
           }
         ]
       },
-      "what": "Runs the server from the source under the Delve debugger.",
+      "note": "The job takes the archives of the binaries job as an artifact (release.yml:146). The image tags come from git describe --tags (scripts/dockerhub.mk:4).",
+      "what": "Builds the four container images for several platforms and pushes them to Docker Hub, on a version tag.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "make",
+            "binaries"
+          ],
+          "declared_in": ".github/workflows/release.yml:23"
+        }
+      ]
+    },
+    {
+      "kind": "deploys",
+      "unit": "github.com/bluenviron/mediamtx",
+      "root": ".",
+      "argv": [
+        "make",
+        "dockerhub"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/dockerhub.mk:3",
+      "has": "dockerhub:",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker buildx",
+            "at": "scripts/dockerhub.mk:9"
+          }
+        ],
+        "env": [
+          {
+            "name": "DOCKER_USER",
+            "at": "scripts/dockerhub.mk:6"
+          },
+          {
+            "name": "DOCKER_PASSWORD",
+            "at": "scripts/dockerhub.mk:6"
+          }
+        ],
+        "services": [
+          {
+            "name": "Docker Hub",
+            "at": "scripts/dockerhub.mk:41"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "make",
+            "binaries"
+          ],
+          "declared_in": "docs/7-misc/1-compile.md:106"
+        }
+      ],
+      "note": "Logs in to Docker Hub, makes a buildx builder, runs four docker build --push and removes the builder.",
+      "what": "Builds the four container images and pushes them, with their version, 1 and latest tags, to Docker Hub.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "github.com/bluenviron/mediamtx",
+      "root": ".",
+      "argv": [
+        "docker",
+        "build",
+        "--builder=builder",
+        "-f",
+        "docker/ffmpeg-rpi.Dockerfile",
+        ".",
+        "--platform=linux/arm/v7,linux/arm64",
+        "-t",
+        "$(DOCKER_REPOSITORY):$(VERSION)-ffmpeg-rpi",
+        "-t",
+        "$(DOCKER_REPOSITORY):1-ffmpeg-rpi",
+        "-t",
+        "$(DOCKER_REPOSITORY):latest-ffmpeg-rpi",
+        "--push"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/dockerhub.mk:12",
+      "has": "-f docker/ffmpeg-rpi.Dockerfile",
+      "inside": "scripts/dockerhub.mk:3",
+      "configured_in": "docker/ffmpeg-rpi.Dockerfile",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "docker",
+            "login",
+            "-u",
+            "$(DOCKER_USER)",
+            "-p",
+            "$(DOCKER_PASSWORD)"
+          ],
+          "declared_in": "scripts/dockerhub.mk:6"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "docker",
+            "buildx",
+            "create",
+            "--name=builder"
+          ],
+          "declared_in": "scripts/dockerhub.mk:9"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "docker buildx",
+            "at": "scripts/dockerhub.mk:9"
+          }
+        ],
+        "services": [
+          {
+            "name": "Docker Hub",
+            "at": "scripts/dockerhub.mk:17"
+          }
+        ]
+      },
+      "note": "The command begins at line 11 and pushes the tags at line 17; the repository is bluenviron/mediamtx (dockerhub.mk:1).",
+      "what": "Builds and pushes to Docker Hub the image with FFmpeg and the Raspberry Pi camera libraries.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "github.com/bluenviron/mediamtx",
+      "root": ".",
+      "argv": [
+        "docker",
+        "build",
+        "--builder=builder",
+        "-f",
+        "docker/rpi.Dockerfile",
+        ".",
+        "--platform=linux/arm/v7,linux/arm64",
+        "-t",
+        "$(DOCKER_REPOSITORY):$(VERSION)-rpi",
+        "-t",
+        "$(DOCKER_REPOSITORY):1-rpi",
+        "-t",
+        "$(DOCKER_REPOSITORY):latest-rpi",
+        "--push"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/dockerhub.mk:20",
+      "has": "-f docker/rpi.Dockerfile",
+      "inside": "scripts/dockerhub.mk:3",
+      "configured_in": "docker/rpi.Dockerfile",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "docker",
+            "login",
+            "-u",
+            "$(DOCKER_USER)",
+            "-p",
+            "$(DOCKER_PASSWORD)"
+          ],
+          "declared_in": "scripts/dockerhub.mk:6"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "docker",
+            "buildx",
+            "create",
+            "--name=builder"
+          ],
+          "declared_in": "scripts/dockerhub.mk:9"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "docker buildx",
+            "at": "scripts/dockerhub.mk:9"
+          }
+        ],
+        "services": [
+          {
+            "name": "Docker Hub",
+            "at": "scripts/dockerhub.mk:25"
+          }
+        ]
+      },
+      "note": "The command begins at line 19 and pushes the tags at line 25; the repository is bluenviron/mediamtx (dockerhub.mk:1).",
+      "what": "Builds and pushes to Docker Hub the image with the Raspberry Pi camera libraries.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "github.com/bluenviron/mediamtx",
+      "root": ".",
+      "argv": [
+        "docker",
+        "build",
+        "--builder=builder",
+        "-f",
+        "docker/ffmpeg.Dockerfile",
+        ".",
+        "--platform=linux/amd64,linux/arm/v7,linux/arm64",
+        "-t",
+        "$(DOCKER_REPOSITORY):$(VERSION)-ffmpeg",
+        "-t",
+        "$(DOCKER_REPOSITORY):1-ffmpeg",
+        "-t",
+        "$(DOCKER_REPOSITORY):latest-ffmpeg",
+        "--push"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/dockerhub.mk:28",
+      "has": "-f docker/ffmpeg.Dockerfile",
+      "inside": "scripts/dockerhub.mk:3",
+      "configured_in": "docker/ffmpeg.Dockerfile",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "docker",
+            "login",
+            "-u",
+            "$(DOCKER_USER)",
+            "-p",
+            "$(DOCKER_PASSWORD)"
+          ],
+          "declared_in": "scripts/dockerhub.mk:6"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "docker",
+            "buildx",
+            "create",
+            "--name=builder"
+          ],
+          "declared_in": "scripts/dockerhub.mk:9"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "docker buildx",
+            "at": "scripts/dockerhub.mk:9"
+          }
+        ],
+        "services": [
+          {
+            "name": "Docker Hub",
+            "at": "scripts/dockerhub.mk:33"
+          }
+        ]
+      },
+      "note": "The command begins at line 27 and pushes the tags at line 33; the repository is bluenviron/mediamtx (dockerhub.mk:1).",
+      "what": "Builds and pushes to Docker Hub the image with FFmpeg.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "github.com/bluenviron/mediamtx",
+      "root": ".",
+      "argv": [
+        "docker",
+        "build",
+        "--builder=builder",
+        "-f",
+        "docker/standard.Dockerfile",
+        ".",
+        "--platform=linux/amd64,linux/arm/v7,linux/arm64",
+        "-t",
+        "$(DOCKER_REPOSITORY):$(VERSION)",
+        "-t",
+        "$(DOCKER_REPOSITORY):1",
+        "-t",
+        "$(DOCKER_REPOSITORY):latest",
+        "--push"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/dockerhub.mk:36",
+      "has": "-f docker/standard.Dockerfile",
+      "inside": "scripts/dockerhub.mk:3",
+      "configured_in": "docker/standard.Dockerfile",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "docker",
+            "login",
+            "-u",
+            "$(DOCKER_USER)",
+            "-p",
+            "$(DOCKER_PASSWORD)"
+          ],
+          "declared_in": "scripts/dockerhub.mk:6"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "docker",
+            "buildx",
+            "create",
+            "--name=builder"
+          ],
+          "declared_in": "scripts/dockerhub.mk:9"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "docker buildx",
+            "at": "scripts/dockerhub.mk:9"
+          }
+        ],
+        "services": [
+          {
+            "name": "Docker Hub",
+            "at": "scripts/dockerhub.mk:41"
+          }
+        ]
+      },
+      "note": "The command begins at line 35 and pushes the tags at line 41; the repository is bluenviron/mediamtx (dockerhub.mk:1).",
+      "what": "Builds and pushes to Docker Hub the image with only the program and its configuration.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "github.com/bluenviron/mediamtx",
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:27",
+      "has": "actions/attest@v4.2.2",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/attest@v4.2.2",
+        "job": "binaries",
+        "step": 4
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "make",
+            "binaries"
+          ],
+          "declared_in": ".github/workflows/release.yml:23"
+        }
+      ],
+      "what": "Publishes on GitHub the attestation of the archives and of their checksum file.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "github.com/bluenviron/mediamtx",
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:73",
+      "has": "github.rest.repos.createRelease",
+      "what": "Creates the GitHub release of the pushed version tag, with a text to complete by hand.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/github-script@v9",
+        "job": "github_release",
+        "step": 2
+      },
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/release.yml:48"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "make",
+            "binaries"
+          ],
+          "declared_in": ".github/workflows/release.yml:23"
+        }
+      ]
+    },
+    {
+      "kind": "deploys",
+      "unit": "github.com/bluenviron/mediamtx",
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:83",
+      "has": "github.rest.repos.uploadReleaseAsset",
+      "what": "Uploads the archives and their checksum file to the new GitHub release.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/github-script@v9",
+        "job": "github_release",
+        "step": 2
+      },
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/release.yml:48"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "make",
+            "binaries"
+          ],
+          "declared_in": ".github/workflows/release.yml:23"
+        }
+      ]
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/bluenviron/mediamtx",
+      "root": ".",
+      "argv": [
+        "golangci-lint",
+        "run",
+        "-v"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/lint.mk:10",
+      "has": "golangci-lint run -v",
+      "what": "Lints the Go code with golangci-lint in its Docker image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/bluenviron/mediamtx",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "golangci/golangci-lint-action@v9"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/lint.yml:27",
+      "has": "golangci/golangci-lint-action@v9",
+      "what": "Lints the Go code with golangci-lint in the CI, after generating the files the code embeds.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/bluenviron/mediamtx",
+      "root": ".",
+      "argv": [
+        "go",
+        "mod",
+        "tidy",
+        "-diff"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/lint.mk:13",
+      "has": "go mod tidy -diff",
+      "also_in": [
+        ".github/workflows/lint.yml:41"
+      ],
+      "what": "Checks that go.mod and go.sum are tidy, without changing them.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/bluenviron/mediamtx",
+      "root": ".",
+      "argv": [
+        "go",
+        "test",
+        "-v",
+        "-tags",
+        "enable_linters",
+        "./internal/linters/conf"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/lint.mk:16",
+      "has": "go test -v -tags enable_linters ./internal/linters/conf",
+      "also_in": [
+        ".github/workflows/lint.yml:53"
+      ],
+      "what": "Looks for the deprecated yes and no values in mediamtx.yml.",
+      "in_daodan": "not measured",
+      "note": "It is written as a Go test but checks no code of the server."
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/bluenviron/mediamtx",
+      "root": ".",
+      "argv": [
+        "go",
+        "test",
+        "-v",
+        "-tags",
+        "enable_linters",
+        "./internal/linters/docslinks"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/lint.mk:19",
+      "has": "go test -v -tags enable_linters ./internal/linters/docslinks",
+      "also_in": [
+        ".github/workflows/lint.yml:65"
+      ],
+      "what": "Checks the links between the pages of the documentation.",
+      "in_daodan": "not measured",
+      "note": "It is written as a Go test but checks no code of the server."
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/bluenviron/mediamtx",
+      "root": ".",
+      "argv": [
+        "go",
+        "test",
+        "-v",
+        "-tags",
+        "enable_linters",
+        "./internal/linters/docsorder"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/lint.mk:22",
+      "has": "go test -v -tags enable_linters ./internal/linters/docsorder",
+      "also_in": [
+        ".github/workflows/lint.yml:77"
+      ],
+      "what": "Checks the order numbers in the names of the pages of the documentation.",
+      "in_daodan": "not measured",
+      "note": "It is written as a Go test but checks no code of the server."
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/bluenviron/mediamtx",
+      "root": ".",
+      "argv": [
+        "go",
+        "run",
+        "./internal/apidocsgen",
+        "--check"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/lint.mk:25",
+      "has": "go run ./internal/apidocsgen --check",
+      "also_in": [
+        ".github/workflows/lint.yml:85"
+      ],
+      "what": "Checks that the description of the control API agrees with the Go code; the next lines lint the two OpenAPI files with Redocly in a container.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/bluenviron/mediamtx",
+      "root": ".",
+      "argv": [
+        "prettier",
+        "--check",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/lint.mk:33",
+      "has": "prettier --check .",
+      "also_in": [
+        ".github/workflows/lint.yml:93"
+      ],
+      "what": "Checks the formatting of the other files with Prettier in a container.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/bluenviron/mediamtx",
+      "root": ".",
+      "argv": [
+        "golangci-lint",
+        "fmt"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/format.mk:10",
+      "has": "golangci-lint fmt",
+      "what": "Formats the Go code with golangci-lint in its Docker image.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/bluenviron/mediamtx",
+      "root": ".",
+      "argv": [
+        "prettier",
+        "--write",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/format.mk:15",
+      "has": "prettier --write .",
+      "what": "Formats the other files with Prettier in a container.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/bluenviron/mediamtx",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/github-script@v9"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:97",
+      "has": "actions/github-script@v9",
+      "what": "Comments, after a release, on the issues that its commits name.",
       "in_daodan": "not measured"
     }
   ],
@@ -985,7 +2996,13 @@
       "required": false,
       "feature": "encrypted configuration file",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "internal/conf/conf_test.go:439",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
       "what": "Legacy name of MTX_CONFKEY."
     },
     {
@@ -1000,12 +3017,22 @@
       "read_in": "internal/conf/env/env.go:300",
       "required": false,
       "feature": null,
-      "default_in": null,
+      "default_in": "mediamtx.yml:240",
       "set_in": [
         {
           "where": "docs",
           "at": "docs/1-kickoff/2-install.md:28",
           "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/2-features/04-configuration.md:44",
+          "how": "literal"
+        },
+        {
+          "at": "internal/conf/conf_test.go:371",
+          "where": "test",
+          "how": "empty"
         }
       ],
       "what": "Overrides rtspTransports; tcp turns off the UDP transport behind Docker's network."
@@ -1022,7 +3049,7 @@
       "read_in": "internal/conf/env/env.go:300",
       "required": false,
       "feature": "WebRTC through Docker's network",
-      "default_in": null,
+      "default_in": "mediamtx.yml:410",
       "set_in": [
         {
           "where": "docs",
@@ -1039,7 +3066,8 @@
         "github.com/bluenviron/mediamtx"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "debug"
       ],
       "read_in": "internal/conf/env/env.go:300",
       "required": false,
@@ -1104,7 +3132,7 @@
         "github.com/bluenviron/mediamtx"
       ],
       "used_for": [
-        "builds"
+        "release"
       ],
       "read_in": [
         ".github/workflows/release.yml:153",
@@ -1129,7 +3157,7 @@
         "github.com/bluenviron/mediamtx"
       ],
       "used_for": [
-        "builds"
+        "release"
       ],
       "read_in": [
         ".github/workflows/release.yml:154",
@@ -1146,6 +3174,1820 @@
         }
       ],
       "what": "Docker Hub password of make dockerhub."
+    },
+    {
+      "name": "MTX_RTSPADDRESS",
+      "secret": false,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "internal/conf/env/env.go:300",
+      "required": false,
+      "feature": null,
+      "default_in": "mediamtx.yml:245",
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "docs/2-features/04-configuration.md:38",
+          "how": "literal"
+        }
+      ],
+      "what": "Overrides rtspAddress, the address of the RTSP listener."
+    },
+    {
+      "name": "MTX_PATHS_TEST_SOURCE",
+      "secret": false,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "internal/conf/env/env.go:300",
+      "required": false,
+      "feature": "static source",
+      "default_in": "mediamtx.yml:498",
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "docs/2-features/04-configuration.md:50",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/2-features/04-configuration.md:65",
+          "how": "literal"
+        }
+      ],
+      "what": "Overrides the source of the path test: the example of a variable for an entry of a map."
+    },
+    {
+      "name": "MTX_PATHS_CAM_SOURCE",
+      "secret": false,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "internal/conf/env/env.go:300",
+      "required": false,
+      "feature": "Raspberry Pi camera",
+      "default_in": "mediamtx.yml:498",
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "docs/3-publish/14-raspberry-pi-cameras.md:35",
+          "how": "literal"
+        }
+      ],
+      "what": "Overrides the source of the path cam: rpiCamera reads the Raspberry Pi camera."
+    },
+    {
+      "name": "MTX_AUTHINTERNALUSERS_0_USER",
+      "secret": false,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "internal/conf/env/env.go:300",
+      "required": false,
+      "feature": "internal users",
+      "default_in": "mediamtx.yml:69",
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "docs/2-features/04-configuration.md:56",
+          "how": "literal"
+        },
+        {
+          "at": "internal/conf/conf_test.go:475",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
+      "what": "User name of the first internal user."
+    },
+    {
+      "name": "MTX_AUTHINTERNALUSERS_0_PASS",
+      "secret": true,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "internal/conf/env/env.go:300",
+      "required": false,
+      "feature": "internal users",
+      "default_in": "mediamtx.yml:71",
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "docs/2-features/04-configuration.md:57",
+          "how": "literal"
+        }
+      ],
+      "what": "Password of the first internal user, plain or hashed."
+    },
+    {
+      "name": "GOGC",
+      "secret": false,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "feature": "memory tuning",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "docs/2-features/28-decrease-cpu-consumption.md:16",
+          "how": "literal"
+        }
+      ],
+      "what": "How often the garbage collector of the Go runtime runs, 100 by default; the code of the repository does not read it.",
+      "documented_in": "docs/2-features/28-decrease-cpu-consumption.md:7"
+    },
+    {
+      "name": "GOMEMLIMIT",
+      "secret": false,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "feature": "memory tuning",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "docs/2-features/28-decrease-cpu-consumption.md:17",
+          "how": "literal"
+        }
+      ],
+      "what": "Soft memory limit of the Go runtime; the code of the repository does not read it.",
+      "documented_in": "docs/2-features/28-decrease-cpu-consumption.md:8"
+    },
+    {
+      "name": "MTX_PATH",
+      "secret": false,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "internal/core/test_on_demand/main.go:39",
+      "required": false,
+      "feature": "hook commands",
+      "default_in": null,
+      "set_in": [],
+      "what": "Name of the path. The server gives it to every hook command (internal/core/path.go:844); the hook program of the core tests reads it."
+    },
+    {
+      "name": "MTX_QUERY",
+      "secret": false,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "internal/core/test_on_demand/main.go:15",
+      "required": false,
+      "feature": "hook commands",
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "internal/hooks/on_available.go:29",
+          "where": "code",
+          "how": "variable"
+        },
+        {
+          "at": "internal/hooks/on_demand.go:27",
+          "where": "code",
+          "how": "variable"
+        },
+        {
+          "at": "internal/hooks/on_online.go:29",
+          "where": "code",
+          "how": "variable"
+        },
+        {
+          "at": "internal/hooks/on_read.go:30",
+          "where": "code",
+          "how": "variable"
+        }
+      ],
+      "what": "Query of the request, escaped. The server gives it to the hook commands of demand, availability and reading (internal/hooks/on_demand.go:27); the hook program of the core tests checks it."
+    },
+    {
+      "name": "RTSP_PORT",
+      "secret": false,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "internal/core/test_on_demand/main.go:39",
+      "required": false,
+      "feature": "hook commands",
+      "default_in": null,
+      "set_in": [],
+      "what": "Port of the RTSP server. The server gives it to every hook command (internal/core/path.go:846, internal/hooks/on_connect.go:30); the hook program of the core tests publishes to it."
+    },
+    {
+      "name": "G1",
+      "secret": false,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "internal/core/test_on_demand/main.go:18",
+      "required": false,
+      "feature": "hook commands",
+      "default_in": null,
+      "set_in": [],
+      "what": "First group of a path that is a regular expression; G2 and the others follow. The server gives them to the hook commands (internal/core/path.go:851); the hook program of the core tests checks the first."
+    },
+    {
+      "name": "ON_DEMAND",
+      "secret": false,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "internal/core/test_on_demand/main.go:50",
+      "required": false,
+      "feature": null,
+      "default_in": null,
+      "set_in": [],
+      "what": "File that the hook program of the core tests writes to show that it ran; the hook command of internal/core/path_test.go:64 sets it."
+    },
+    {
+      "name": "CGO_ENABLED",
+      "secret": false,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": null,
+      "required": false,
+      "feature": null,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "scripts/binaries.mk:10",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/7-misc/1-compile.md:13",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/7-misc/1-compile.md:60",
+          "how": "literal"
+        }
+      ],
+      "what": "0 compiles the program without cgo; the race detector of the tests needs cgo. The go command reads it."
+    },
+    {
+      "name": "GOOS",
+      "secret": false,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": null,
+      "required": false,
+      "feature": null,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "scripts/binaries.mk:17",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "scripts/binaries.mk:23",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "scripts/binaries.mk:27",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "scripts/binaries.mk:31",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "scripts/binaries.mk:35",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "scripts/binaries.mk:39",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "scripts/binaries.mk:43",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/7-misc/1-compile.md:60",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/7-misc/1-compile.md:72",
+          "how": "literal"
+        }
+      ],
+      "what": "Operating system the go command compiles for; only the go command reads it."
+    },
+    {
+      "name": "GOARCH",
+      "secret": false,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": null,
+      "required": false,
+      "feature": null,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "scripts/binaries.mk:17",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "scripts/binaries.mk:23",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "scripts/binaries.mk:27",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "scripts/binaries.mk:31",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "scripts/binaries.mk:35",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "scripts/binaries.mk:39",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "scripts/binaries.mk:43",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/7-misc/1-compile.md:60",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/7-misc/1-compile.md:72",
+          "how": "literal"
+        }
+      ],
+      "what": "Architecture the go command compiles for; only the go command reads it."
+    },
+    {
+      "name": "GOARM",
+      "secret": false,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": null,
+      "required": false,
+      "feature": null,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "scripts/binaries.mk:35",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "scripts/binaries.mk:39",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/7-misc/1-compile.md:78",
+          "how": "literal"
+        }
+      ],
+      "what": "ARM version of a 32-bit ARM build, which the go command reads; the upgrade takes it back from the build information inside the program, not from the environment, to choose the archive (internal/core/core.go:122)."
+    },
+    {
+      "name": "GOMIPS",
+      "secret": false,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": null,
+      "required": false,
+      "feature": null,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "docs/7-misc/1-compile.md:84",
+          "how": "literal"
+        }
+      ],
+      "what": "Floating point mode of a MIPS build, in the example of the documentation; the go command reads it."
+    },
+    {
+      "name": "ARCH",
+      "secret": false,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "scripts/test.mk:17",
+      "required": true,
+      "feature": null,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "scripts/test.mk:26",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "scripts/test.mk:33",
+          "how": "literal"
+        }
+      ],
+      "what": "Build argument of the inline test image: the architecture of its Go image, amd64 for make test and i386 for make test-32."
+    },
+    {
+      "name": "TARGETPLATFORM",
+      "secret": false,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": [
+        "docker/standard.Dockerfile:12",
+        "docker/ffmpeg.Dockerfile:14",
+        "docker/rpi.Dockerfile:41",
+        "docker/rpi.Dockerfile:43",
+        "docker/ffmpeg-rpi.Dockerfile:41",
+        "docker/ffmpeg-rpi.Dockerfile:47"
+      ],
+      "required": false,
+      "feature": null,
+      "default_in": null,
+      "set_in": [],
+      "what": "Platform of the image, which BuildKit gives: it chooses the archive copied into it."
+    },
+    {
+      "name": "KEYCLOAK_ADMIN",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "feature": "JWT tutorial",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "docs/2-features/05-authentication.md:208",
+          "how": "literal"
+        }
+      ],
+      "what": "First administrator of the Keycloak container of the JWT tutorial, read by that image."
+    },
+    {
+      "name": "KEYCLOAK_ADMIN_PASSWORD",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "feature": "JWT tutorial",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "docs/2-features/05-authentication.md:208",
+          "how": "literal"
+        }
+      ],
+      "what": "Password of the first administrator of the Keycloak container of the JWT tutorial, read by that image."
+    },
+    {
+      "name": "RTSP_PROTOCOLS",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/conf/conf.go:589"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Local test fixture set by the test and consumed by the configuration loader or the test harness.",
+      "set_in": [
+        {
+          "at": "internal/conf/conf_test.go:306",
+          "how": "literal",
+          "where": "test"
+        }
+      ]
+    },
+    {
+      "name": "MTX_PATHS_CAM1_SOURCE",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/conf/conf.go:594"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Local test fixture set by the test and consumed by the configuration loader or the test harness.",
+      "set_in": [
+        {
+          "at": "internal/conf/conf_test.go:309",
+          "how": "literal",
+          "where": "test"
+        },
+        {
+          "at": "internal/conf/conf_test.go:337",
+          "how": "literal",
+          "where": "test"
+        }
+      ]
+    },
+    {
+      "name": "MTX_RTMPDISABLE",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/conf/conf.go:594"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Local test fixture set by the test and consumed by the configuration loader or the test harness.",
+      "set_in": [
+        {
+          "at": "internal/conf/conf_test.go:312",
+          "how": "literal",
+          "where": "test"
+        }
+      ]
+    },
+    {
+      "name": "MTX_PATHS_CAM2_DISABLEPUBLISHEROVERRIDE",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/conf/conf.go:594"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Local test fixture set by the test and consumed by the configuration loader or the test harness.",
+      "set_in": [
+        {
+          "at": "internal/conf/conf_test.go:315",
+          "how": "literal",
+          "where": "test"
+        }
+      ]
+    },
+    {
+      "name": "MTX_AUTHINTERNALUSERS_0_IPS",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/conf/conf.go:594"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Local test fixture set by the test and consumed by the configuration loader or the test harness.",
+      "set_in": [
+        {
+          "at": "internal/conf/conf_test.go:349",
+          "how": "literal",
+          "where": "test"
+        }
+      ]
+    },
+    {
+      "name": "MTX_LOGDESTINATIONS",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/conf/conf.go:594"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Local test fixture set by the test and consumed by the configuration loader or the test harness.",
+      "set_in": [
+        {
+          "at": "internal/conf/conf_test.go:361",
+          "how": "literal",
+          "where": "test"
+        }
+      ]
+    },
+    {
+      "name": "MTX_RTSP",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/conf/conf.go:594"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Local test fixture set by the test and consumed by the configuration loader or the test harness.",
+      "set_in": [
+        {
+          "at": "internal/conf/conf_test.go:381",
+          "how": "literal",
+          "where": "test"
+        }
+      ]
+    },
+    {
+      "name": "MTX_RTSPAUTHMETHODS",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/conf/conf.go:594"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Local test fixture set by the test and consumed by the configuration loader or the test harness.",
+      "set_in": [
+        {
+          "at": "internal/conf/conf_test.go:382",
+          "how": "literal",
+          "where": "test"
+        }
+      ]
+    },
+    {
+      "name": "MTX_PATHS_MYPATH_ALWAYSAVAILABLE",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/conf/conf.go:594"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Local test fixture set by the test and consumed by the configuration loader or the test harness.",
+      "set_in": [
+        {
+          "at": "internal/conf/conf_test.go:396",
+          "how": "literal",
+          "where": "test"
+        }
+      ]
+    },
+    {
+      "name": "MTX_PATHS_MYPATH_ALWAYSAVAILABLETRACKS_0_CODEC",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/conf/conf.go:594"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Local test fixture set by the test and consumed by the configuration loader or the test harness.",
+      "set_in": [
+        {
+          "at": "internal/conf/conf_test.go:397",
+          "how": "literal",
+          "where": "test"
+        }
+      ]
+    },
+    {
+      "name": "MTX_PATHS_MYPATH_ALWAYSAVAILABLETRACKS_0_CHANNELCOUNT",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/conf/conf.go:594"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Local test fixture set by the test and consumed by the configuration loader or the test harness.",
+      "set_in": [
+        {
+          "at": "internal/conf/conf_test.go:398",
+          "how": "literal",
+          "where": "test"
+        }
+      ]
+    },
+    {
+      "name": "MTX_PATHS_MYPATH_ALWAYSAVAILABLETRACKS_0_SAMPLERATE",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/conf/conf.go:594"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Local test fixture set by the test and consumed by the configuration loader or the test harness.",
+      "set_in": [
+        {
+          "at": "internal/conf/conf_test.go:407",
+          "how": "literal",
+          "where": "test"
+        }
+      ]
+    },
+    {
+      "name": "MYPREFIX_MYSTRING",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/conf/env/env_test.go:81"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Local test fixture set by the test and consumed by the configuration loader or the test harness.",
+      "set_in": [
+        {
+          "at": "internal/conf/env/env_test.go:65",
+          "how": "literal",
+          "where": "test"
+        }
+      ]
+    },
+    {
+      "name": "MYPREFIX_MYSTRINGOPT",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/conf/env/env_test.go:81"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Local test fixture set by the test and consumed by the configuration loader or the test harness.",
+      "set_in": [
+        {
+          "at": "internal/conf/env/env_test.go:66",
+          "how": "literal",
+          "where": "test"
+        }
+      ]
+    },
+    {
+      "name": "MYPREFIX_MYINT",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/conf/env/env_test.go:81"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Local test fixture set by the test and consumed by the configuration loader or the test harness.",
+      "set_in": [
+        {
+          "at": "internal/conf/env/env_test.go:67",
+          "how": "literal",
+          "where": "test"
+        }
+      ]
+    },
+    {
+      "name": "MYPREFIX_MYINTOPT",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/conf/env/env_test.go:81"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Local test fixture set by the test and consumed by the configuration loader or the test harness.",
+      "set_in": [
+        {
+          "at": "internal/conf/env/env_test.go:68",
+          "how": "literal",
+          "where": "test"
+        }
+      ]
+    },
+    {
+      "name": "MYPREFIX_MYUINT",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/conf/env/env_test.go:81"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Local test fixture set by the test and consumed by the configuration loader or the test harness.",
+      "set_in": [
+        {
+          "at": "internal/conf/env/env_test.go:69",
+          "how": "literal",
+          "where": "test"
+        }
+      ]
+    },
+    {
+      "name": "MYPREFIX_MYUINTOPT",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/conf/env/env_test.go:81"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Local test fixture set by the test and consumed by the configuration loader or the test harness.",
+      "set_in": [
+        {
+          "at": "internal/conf/env/env_test.go:70",
+          "how": "literal",
+          "where": "test"
+        }
+      ]
+    },
+    {
+      "name": "MYPREFIX_MYFLOAT",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/conf/env/env_test.go:81"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Local test fixture set by the test and consumed by the configuration loader or the test harness.",
+      "set_in": [
+        {
+          "at": "internal/conf/env/env_test.go:71",
+          "how": "literal",
+          "where": "test"
+        }
+      ]
+    },
+    {
+      "name": "MYPREFIX_MYFLOATOPT",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/conf/env/env_test.go:81"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Local test fixture set by the test and consumed by the configuration loader or the test harness.",
+      "set_in": [
+        {
+          "at": "internal/conf/env/env_test.go:72",
+          "how": "literal",
+          "where": "test"
+        }
+      ]
+    },
+    {
+      "name": "MYPREFIX_MYBOOL",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/conf/env/env_test.go:81"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Local test fixture set by the test and consumed by the configuration loader or the test harness.",
+      "set_in": [
+        {
+          "at": "internal/conf/env/env_test.go:73",
+          "how": "literal",
+          "where": "test"
+        }
+      ]
+    },
+    {
+      "name": "MYPREFIX_MYBOOLOPT",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/conf/env/env_test.go:81"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Local test fixture set by the test and consumed by the configuration loader or the test harness.",
+      "set_in": [
+        {
+          "at": "internal/conf/env/env_test.go:74",
+          "how": "literal",
+          "where": "test"
+        }
+      ]
+    },
+    {
+      "name": "MYPREFIX_MYDURATION",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/conf/env/env_test.go:81"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Local test fixture set by the test and consumed by the configuration loader or the test harness.",
+      "set_in": [
+        {
+          "at": "internal/conf/env/env_test.go:75",
+          "how": "literal",
+          "where": "test"
+        }
+      ]
+    },
+    {
+      "name": "MYPREFIX_MYDURATIONOPT",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/conf/env/env_test.go:81"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Local test fixture set by the test and consumed by the configuration loader or the test harness.",
+      "set_in": [
+        {
+          "at": "internal/conf/env/env_test.go:76",
+          "how": "literal",
+          "where": "test"
+        }
+      ]
+    },
+    {
+      "name": "MYPREFIX_MYMAP_MYKEY",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/conf/env/env_test.go:81"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Local test fixture set by the test and consumed by the configuration loader or the test harness.",
+      "set_in": [
+        {
+          "at": "internal/conf/env/env_test.go:77",
+          "how": "literal",
+          "where": "test"
+        }
+      ]
+    },
+    {
+      "name": "MYPREFIX_MYMAP_MYKEY2_MYVALUE",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/conf/env/env_test.go:81"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Local test fixture set by the test and consumed by the configuration loader or the test harness.",
+      "set_in": [
+        {
+          "at": "internal/conf/env/env_test.go:78",
+          "how": "literal",
+          "where": "test"
+        }
+      ]
+    },
+    {
+      "name": "MYPREFIX_MYMAP_MYKEY2_MYSTRUCT_MYPARAM",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/conf/env/env_test.go:81"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Local test fixture set by the test and consumed by the configuration loader or the test harness.",
+      "set_in": [
+        {
+          "at": "internal/conf/env/env_test.go:79",
+          "how": "literal",
+          "where": "test"
+        }
+      ]
+    },
+    {
+      "name": "MYPREFIX_MYSLICEFLOAT",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/conf/env/env_test.go:132"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Local test fixture set by the test and consumed by the configuration loader or the test harness.",
+      "set_in": [
+        {
+          "at": "internal/conf/env/env_test.go:126",
+          "how": "literal",
+          "where": "test"
+        }
+      ]
+    },
+    {
+      "name": "MYPREFIX_MYSLICESTRING",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/conf/env/env_test.go:132"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Local test fixture set by the test and consumed by the configuration loader or the test harness.",
+      "set_in": [
+        {
+          "at": "internal/conf/env/env_test.go:127",
+          "how": "literal",
+          "where": "test"
+        }
+      ]
+    },
+    {
+      "name": "MYPREFIX_MYSLICESTRINGEMPTY",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/conf/env/env_test.go:132"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Local test fixture set by the test and consumed by the configuration loader or the test harness.",
+      "set_in": [
+        {
+          "at": "internal/conf/env/env_test.go:128",
+          "how": "literal",
+          "where": "test"
+        }
+      ]
+    },
+    {
+      "name": "MYPREFIX_MYSLICESTRINGOPT",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/conf/env/env_test.go:132"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Local test fixture set by the test and consumed by the configuration loader or the test harness.",
+      "set_in": [
+        {
+          "at": "internal/conf/env/env_test.go:129",
+          "how": "literal",
+          "where": "test"
+        }
+      ]
+    },
+    {
+      "name": "MYPREFIX_MYSLICESTRINGOPTEMPTY",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/conf/env/env_test.go:132"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Local test fixture set by the test and consumed by the configuration loader or the test harness.",
+      "set_in": [
+        {
+          "at": "internal/conf/env/env_test.go:130",
+          "how": "literal",
+          "where": "test"
+        }
+      ]
+    },
+    {
+      "name": "MYPREFIX",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/conf/env/env_test.go:152",
+        "internal/conf/env/env_test.go:159"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Local test fixture set by the test and consumed by the configuration loader or the test harness.",
+      "set_in": [
+        {
+          "at": "internal/conf/env/env_test.go:150",
+          "how": "literal",
+          "where": "test"
+        },
+        {
+          "at": "internal/conf/env/env_test.go:157",
+          "how": "literal",
+          "where": "test"
+        }
+      ]
+    },
+    {
+      "name": "MYPREFIX_MYSLICESUBSTRUCT_0_URL",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/conf/env/env_test.go:188"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Local test fixture set by the test and consumed by the configuration loader or the test harness.",
+      "set_in": [
+        {
+          "at": "internal/conf/env/env_test.go:181",
+          "how": "literal",
+          "where": "test"
+        }
+      ]
+    },
+    {
+      "name": "MYPREFIX_MYSLICESUBSTRUCT_0_USERNAME",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/conf/env/env_test.go:188"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Local test fixture set by the test and consumed by the configuration loader or the test harness.",
+      "set_in": [
+        {
+          "at": "internal/conf/env/env_test.go:182",
+          "how": "literal",
+          "where": "test"
+        }
+      ]
+    },
+    {
+      "name": "MYPREFIX_MYSLICESUBSTRUCT_0_PASSWORD",
+      "secret": true,
+      "required": false,
+      "read_in": [
+        "internal/conf/env/env_test.go:188"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Local test fixture set by the test and consumed by the configuration loader or the test harness.",
+      "set_in": [
+        {
+          "at": "internal/conf/env/env_test.go:183",
+          "how": "literal",
+          "where": "test"
+        }
+      ]
+    },
+    {
+      "name": "MYPREFIX_MYSLICESUBSTRUCT_1_URL",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/conf/env/env_test.go:188"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Local test fixture set by the test and consumed by the configuration loader or the test harness.",
+      "set_in": [
+        {
+          "at": "internal/conf/env/env_test.go:184",
+          "how": "literal",
+          "where": "test"
+        }
+      ]
+    },
+    {
+      "name": "MYPREFIX_MYSLICESUBSTRUCT_1_PASSWORD",
+      "secret": true,
+      "required": false,
+      "read_in": [
+        "internal/conf/env/env_test.go:188"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Local test fixture set by the test and consumed by the configuration loader or the test harness.",
+      "set_in": [
+        {
+          "at": "internal/conf/env/env_test.go:185",
+          "how": "literal",
+          "where": "test"
+        }
+      ]
+    },
+    {
+      "name": "MYPREFIX_MYSLICESUBSTRUCTOPT_0_PASSWORD",
+      "secret": true,
+      "required": false,
+      "read_in": [
+        "internal/conf/env/env_test.go:188"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Local test fixture set by the test and consumed by the configuration loader or the test harness.",
+      "set_in": [
+        {
+          "at": "internal/conf/env/env_test.go:186",
+          "how": "literal",
+          "where": "test"
+        }
+      ]
+    },
+    {
+      "name": "MYPREFIX_MYSLICESUBSTRUCTEMPTY",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/conf/env/env_test.go:228"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Local test fixture set by the test and consumed by the configuration loader or the test harness.",
+      "set_in": [
+        {
+          "at": "internal/conf/env/env_test.go:226",
+          "how": "literal",
+          "where": "test"
+        }
+      ]
+    },
+    {
+      "name": "MYPREFIX_MYSLICESUBSTRUCTPRELOADED_0_URL",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/conf/env/env_test.go:267"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Local test fixture set by the test and consumed by the configuration loader or the test harness.",
+      "set_in": [
+        {
+          "at": "internal/conf/env/env_test.go:264",
+          "how": "literal",
+          "where": "test"
+        }
+      ]
+    },
+    {
+      "name": "MYPREFIX_MYSLICESUBSTRUCTPRELOADED2_1_URL",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/conf/env/env_test.go:267"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Local test fixture set by the test and consumed by the configuration loader or the test harness.",
+      "set_in": [
+        {
+          "at": "internal/conf/env/env_test.go:265",
+          "how": "literal",
+          "where": "test"
+        }
+      ]
+    },
+    {
+      "name": "MTX_WRITEQUEUESIZE",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/conf/conf.go:594"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Local test fixture set by the test and consumed by the configuration loader or the test harness.",
+      "set_in": [
+        {
+          "at": "internal/core/core_test.go:295",
+          "how": "literal",
+          "where": "test"
+        }
+      ]
+    },
+    {
+      "name": "MTX_CONN_TYPE",
+      "secret": false,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "docs/2-features/19-hooks.md:16",
+        "docs/2-features/19-hooks.md:28"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "internal/hooks/on_connect.go:31",
+          "where": "code",
+          "how": "variable"
+        }
+      ],
+      "what": "Value exported by the server to the configured hook command and used by the documented webhook example."
+    },
+    {
+      "name": "MTX_CONN_ID",
+      "secret": false,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "docs/2-features/19-hooks.md:16",
+        "docs/2-features/19-hooks.md:28"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "internal/hooks/on_connect.go:32",
+          "where": "code",
+          "how": "variable"
+        }
+      ],
+      "what": "Value exported by the server to the configured hook command and used by the documented webhook example."
+    },
+    {
+      "name": "MTX_SOURCE_TYPE",
+      "secret": false,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "docs/2-features/19-hooks.md:99",
+        "docs/2-features/19-hooks.md:112",
+        "docs/2-features/19-hooks.md:132",
+        "docs/2-features/19-hooks.md:145"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "internal/hooks/on_available.go:31",
+          "where": "code",
+          "how": "variable"
+        },
+        {
+          "at": "internal/hooks/on_online.go:31",
+          "where": "code",
+          "how": "variable"
+        }
+      ],
+      "what": "Value exported by the server to the configured hook command and used by the documented webhook example."
+    },
+    {
+      "name": "MTX_SOURCE_ID",
+      "secret": false,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "docs/2-features/19-hooks.md:99",
+        "docs/2-features/19-hooks.md:112",
+        "docs/2-features/19-hooks.md:132",
+        "docs/2-features/19-hooks.md:145"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "internal/hooks/on_available.go:32",
+          "where": "code",
+          "how": "variable"
+        },
+        {
+          "at": "internal/hooks/on_online.go:32",
+          "where": "code",
+          "how": "variable"
+        }
+      ],
+      "what": "Value exported by the server to the configured hook command and used by the documented webhook example."
+    },
+    {
+      "name": "MTX_READER_TYPE",
+      "secret": false,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "docs/2-features/19-hooks.md:164",
+        "docs/2-features/19-hooks.md:177"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "internal/hooks/on_read.go:31",
+          "where": "code",
+          "how": "variable"
+        }
+      ],
+      "what": "Value exported by the server to the configured hook command and used by the documented webhook example."
+    },
+    {
+      "name": "MTX_READER_ID",
+      "secret": false,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "docs/2-features/19-hooks.md:164",
+        "docs/2-features/19-hooks.md:177"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "internal/hooks/on_read.go:32",
+          "where": "code",
+          "how": "variable"
+        }
+      ],
+      "what": "Value exported by the server to the configured hook command and used by the documented webhook example."
+    },
+    {
+      "name": "MTX_SEGMENT_PATH",
+      "secret": false,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "docs/2-features/19-hooks.md:193",
+        "docs/2-features/19-hooks.md:210"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "internal/core/path.go:1071",
+          "where": "code",
+          "how": "variable"
+        },
+        {
+          "at": "internal/core/path.go:1087",
+          "where": "code",
+          "how": "variable"
+        }
+      ],
+      "what": "Recording segment path passed to the create and completion hook commands."
+    },
+    {
+      "name": "MTX_SEGMENT_DURATION",
+      "secret": false,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "internal/core/path_test.go:704",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "internal/core/path.go:1088",
+          "where": "code",
+          "how": "variable"
+        }
+      ],
+      "what": "Recording duration, in seconds, delivered to a configured completion hook. The hook implementation is external; the hook command of a core test writes it to a file.",
+      "documented_in": [
+        "docs/2-features/19-hooks.md:206",
+        "mediamtx.yml:864"
+      ]
+    },
+    {
+      "name": "QUIC_GO_DISABLE_RECEIVE_BUFFER_WARNING",
+      "secret": false,
+      "units": [
+        "github.com/bluenviron/mediamtx"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "internal/protocols/httpp3/server.go:186",
+        "internal/protocols/httpp3/server.go:188",
+        "internal/servers/moq/native_listener.go:77"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "internal/protocols/httpp3/server.go:105",
+          "where": "code",
+          "how": "literal"
+        },
+        {
+          "at": "internal/servers/moq/native_listener.go:45",
+          "where": "code",
+          "how": "literal"
+        }
+      ],
+      "what": "Flag set by the HTTP/3 and MoQ listeners for the external QUIC library."
     }
   ],
   "logins": [
@@ -1163,6 +5005,7 @@
         "user": "any"
       },
       "needed_for": [
+        "Check a client's access",
         "Publish a stream over RTSP",
         "Read a stream with a media player",
         "Watch a stream in the browser over WebRTC",
@@ -1172,7 +5015,7 @@
         "Publish a stream over RTMP or SRT",
         "Play back a recording"
       ],
-      "what": "The default internal user any, with no password, may publish, read and play back from any address; credentials come as HTTP Basic, Bearer user:pass, RTSP authentication or the query."
+      "what": "The default internal user any, with no password, may publish, read and play back from any address; credentials come as HTTP Basic, Bearer user:pass, RTSP authentication or the query. An HLS client then holds a session, checked by a random value in the hlsSession cookie or, over HTTP, in the address (internal/servers/hls/session.go:299-312)."
     },
     {
       "interface": null,
@@ -1213,9 +5056,15 @@
         "Publish a stream over RTSP",
         "Read a stream with a media player",
         "Watch a stream in the browser over WebRTC",
+        "Publish from the browser over WebRTC",
         "Watch a stream over HLS",
+        "Watch a stream over MoQ in the browser",
+        "Publish a stream over RTMP or SRT",
         "Play back a recording",
-        "Change a path through the control API"
+        "Change a path through the control API",
+        "Inspect and kick clients through the control API",
+        "Manage recordings through the control API",
+        "Scrape the metrics"
       ],
       "what": "With authMethod http, an external server of the operator accepts or refuses each request."
     },
@@ -1237,11 +5086,73 @@
         "Publish a stream over RTSP",
         "Read a stream with a media player",
         "Watch a stream in the browser over WebRTC",
+        "Publish from the browser over WebRTC",
         "Watch a stream over HLS",
+        "Watch a stream over MoQ in the browser",
+        "Publish a stream over RTMP or SRT",
         "Play back a recording",
-        "Change a path through the control API"
+        "Change a path through the control API",
+        "Inspect and kick clients through the control API",
+        "Manage recordings through the control API",
+        "Scrape the metrics"
       ],
       "what": "With authMethod jwt, a JWT from an identity provider whose keys are read from authJWTJWKS; its claim lists the permissions."
+    },
+    {
+      "interface": null,
+      "unit": "github.com/bluenviron/mediamtx",
+      "method": "basic",
+      "at": "internal/auth/manager.go:248",
+      "has": "authenticateLegacy",
+      "checked_at": "internal/auth/manager.go:259",
+      "account": {
+        "from": "none",
+        "env": [],
+        "at": "internal/conf/path.go:256"
+      },
+      "needed_for": [
+        "Publish a stream over RTSP",
+        "Read a stream with a media player",
+        "Watch a stream over HLS",
+        "Publish a stream over RTMP or SRT",
+        "Play back a recording"
+      ],
+      "what": "With the deprecated publishUser, publishPass, readUser and readPass of a path, and their IP lists, these replace the internal users; the API, the metrics and pprof then answer only the machine itself. No file sets them."
+    },
+    {
+      "interface": null,
+      "unit": "github.com/bluenviron/mediamtx",
+      "method": "token",
+      "at": "internal/servers/hls/http_server.go:245",
+      "has": "isCDN :=",
+      "checked_at": "internal/servers/hls/http_server.go:252",
+      "account": {
+        "from": "none",
+        "env": [],
+        "at": "mediamtx.yml:366"
+      },
+      "needed_for": [
+        "Watch a stream over HLS"
+      ],
+      "what": "A CDN in front of the HLS server sends the shared secret hlsCDNSecret as a Bearer header and gets the segments through a session of its own, without the usual access check for each viewer. The secret is empty by default, which turns it off."
+    },
+    {
+      "interface": null,
+      "unit": "github.com/bluenviron/mediamtx",
+      "method": "token",
+      "at": "internal/servers/srt/conn.go:30",
+      "has": "func srtCheckPassphrase",
+      "checked_at": "internal/servers/srt/conn.go:39",
+      "account": {
+        "from": "none",
+        "env": [],
+        "at": "mediamtx.yml:601"
+      },
+      "needed_for": [
+        "Publish a stream over RTMP or SRT",
+        "Read a stream with a media player"
+      ],
+      "what": "When a path has srtPublishPassphrase or srtReadPassphrase, an SRT client must also encrypt with that passphrase or is refused; both are empty by default."
     }
   ],
   "gaps": [
@@ -1249,37 +5160,31 @@
       "class": "no_ui_tests",
       "unit": "github.com/bluenviron/mediamtx",
       "what": "the read and publish pages of WebRTC, HLS and MoQ have no tests",
-      "why": "no test runner for HTML or JavaScript in the repository"
-    },
-    {
-      "class": "other_kind",
-      "unit": "github.com/bluenviron/mediamtx",
-      "what": "make lint (golangci-lint in Docker, go mod tidy -diff, the conf, docslinks and docsorder linters as go test -tags enable_linters, apidocsgen --check with Redocly, prettier --check), make format and make apidocs",
-      "why": "linters, formatting and documentation generation are none of the five kinds; CI runs them in lint.yml"
+      "why": "no test runner for HTML or JavaScript in the repository; the Go tests only read the answers of the servers that send the pages"
     },
     {
       "class": "outside_repository",
       "unit": "github.com/bluenviron/mediamtx",
-      "what": "the documented ./mediamtx and docker run start a released binary or the published image",
+      "what": "the documented ./mediamtx starts a released binary and every documented docker run the published image; the custom image of docs/1-kickoff/2-install.md:84 is built from a Dockerfile the reader writes",
       "why": "docs/1-kickoff/2-install.md downloads them; built from the checkout they are go build and the Dockerfiles"
     },
     {
       "class": "external_account_required",
       "unit": "github.com/bluenviron/mediamtx",
-      "what": "make dockerhub needs a Docker Hub account and the release workflow a GitHub token",
-      "why": "scripts/dockerhub.mk logs in before pushing"
+      "what": "make dockerhub needs a Docker Hub account that can push to bluenviron/mediamtx",
+      "why": "scripts/dockerhub.mk:6 logs in before pushing, with two repository secrets of release.yml:153-154; the token of the GitHub release is given by GitHub to the workflow itself"
     },
     {
       "class": "not_established",
       "unit": "github.com/bluenviron/mediamtx",
-      "what": "every setting of the configuration can be overridden by a variable named MTX (or the legacy RTSP, internal/conf/conf.go:589) plus _ and the upper-case JSON name of the field (internal/conf/env/env.go:181-182); entries of a map such as paths add an upper-case key (MTX_PATHS_<NAME>_<FIELD>, env.go:136-163) and items of a list their index (env.go:259): only the variables a command or document sets are listed",
-      "why": "env.go builds the names by reflection over the configuration struct; no file writes the full list"
+      "what": "Configuration variable names derived from user-defined paths, lists and map keys.",
+      "why": "internal/conf/env/env.go derives keys from user configuration. The register includes literal test setters and documented names. User-selected keys and indices are not fixed in the checkout."
     },
     {
       "class": "not_established",
       "unit": "github.com/bluenviron/mediamtx",
-      "what": "internal/core/test_on_demand/main.go, a hook the core tests run, reads MTX_QUERY, MTX_PATH and RTSP_PORT (set by the server for every hook, internal/core/path.go:844-846, internal/hooks/on_demand.go:27), ON_DEMAND (set by the hook command written in internal/core/path_test.go:64) and G1 (test_on_demand/main.go:18), the first capture group of a regular-expression path, set by the server for the hook (internal/core/path.go:851)",
-      "why": "none is set by a person before a command, so they are not environment entries"
+      "what": "Which operators configure each external hook and which additional variables those commands consume.",
+      "why": "The server supplies connection, stream and recording metadata. docs/2-features/19-hooks.md gives sample commands, but the operator selects the actual external command at runtime."
     }
   ]
 }

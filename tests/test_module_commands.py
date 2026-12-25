@@ -227,7 +227,7 @@ def test_the_instruction_and_schema_keep_within_the_budget_of_rule_m():
         assert branch["required"] == list(branch["properties"]) and branch["additionalProperties"] is False
     assert {kind: set(branch["properties"]) - {"type"} for branch in actions
             for kind in branch["properties"]["type"]["enum"]} == {
-        "toolchain": {"names"}, "packages": {"names"}, "restore": {"names"}, "ci_step": set(),
+        "packages": {"names"}, "restore": {"names"}, "ci_step": set(),
         "service": {"names"}, "env": {"names"}, "command": {"argv"}, "test": {"argv", "runner"},
         "start": {"argv", "surface", "port"}}
     assert [set(s["properties"]) for s in sources] == [{"node", "args"}, {"declared_in", "has"}, {"rests_on", "why"}]
@@ -252,6 +252,38 @@ def test_planner_rejects_mixed_fields_before_grounding_and_keeps_valid_siblings(
     assert [gap["kind"] for gap in record["gaps"]] == ["box_item_malformed"] * len(malformed)
 
 
+def test_tool_versions_are_read_only_in_plans_and_corrections(tmp_path):
+    """Even a correct quote cannot turn a runtime version into an action. Keep the adjacent test."""
+    given, _ = _given(tmp_path, "web")
+    write(tmp_path, {".nvmrc": "20.11.1-rc.2\n"})
+    project = commands.project(tmp_path)
+    quoted = {"root": ".", "action": {"type": "toolchain", "names": ["node@20.11.1"]},
+              "source": {"declared_in": ".nvmrc:1", "has": "20.11.1-rc.2"}}
+    inferred = {"root": ".", "action": {"type": "toolchain", "names": ["python@3.12"]},
+                "source": {"rests_on": ["Makefile"], "why": "use a recent release"}}
+    valid = {"root": ".", "action": {"type": "test", "argv": None, "runner": None},
+             "source": {"node": "tests:0", "args": None}}
+    for report in ("", "REPORT: build failed"):
+        given["modules"]["web"]["report"] = report
+        engine = Said(json.dumps(answer(quoted, inferred, valid)))
+        result = delegated_tasks.run(module_commands.TASK, given, engine, project)
+        [kept] = result["output"]["modules"]["web"]["plan"]
+        assert kept["argv"] == ["vitest", "run"]
+        assert [gap["kind"] for gap in result["gaps"]] == ["box_item_malformed"] * 2
+
+
+def test_a_previous_planner_cannot_supply_a_version_even_when_replayed(tmp_path):
+    raw = _ran(web=[{"type": "toolchain", "root": ".", "names": ["node@20.11.1"], "id": "previous"}])
+    raw.update(schema=delegated_tasks.SCHEMA, box=commands.NAME, version=16)
+    manifest = tmp_path / "manifest.sqlite"
+    module_commands.path(manifest).write_text(json.dumps(raw), encoding="utf-8")
+    assert module_commands.recorded(manifest)["state"] == "missing"
+    for project in ({}, {"toolchains": [{"tool": "node", "version": "20.11.1-rc.2", "declared_in": ".nvmrc"}]}):
+        before = json.loads(json.dumps(project))
+        assert module_commands.merged(project, raw, {"revision": "r1"}) == before
+        assert project == before
+
+
 def test_a_node_gives_an_item_its_folder_words_and_place_and_one_call_asks_a_unit(tmp_path):
     given, project = _given(tmp_path, "web", "api")
     start = _item(node="Makefile:start", root="apps/web", argv=["npm", "start"], surface="web")
@@ -261,7 +293,7 @@ def test_a_node_gives_an_item_its_folder_words_and_place_and_one_call_asks_a_uni
     record = delegated_tasks.run(module_commands.TASK, given, engine, project)
     assert sorted(task["prompt"] for task in engine.tasks) == ["UNIT: api", "UNIT: web"]  # one call a unit, its text
     assert not any("FILES:" in task["prompt"] or "LAST" in task["prompt"] for task in engine.tasks)
-    assert list(record["output"]["modules"]) == ["api", "web"] and record["version"] == module_commands.VERSION == 16
+    assert list(record["output"]["modules"]) == ["api", "web"] and record["version"] == module_commands.VERSION == 17
     web = record["output"]["modules"]["web"]
     assert web["root"] == "apps/web" and web["set_aside"] == [{"what": "Makefile:build", "why": "a release build"}]
     packages, run, tests, made = web["plan"]
@@ -321,9 +353,9 @@ INSTALLATIONS = (
 
 
 def test_each_type_keeps_an_item_that_holds_and_drops_one_that_does_not(tmp_path):
-    """One kept item of each of the nine types and, for each, those dropped, with the why of each."""
+    """One kept item of each type and, for each, those dropped, with the why of each."""
     given, project = _given(tmp_path, "web")
-    write(tmp_path, {".nvmrc": "20.11.1\n", "scripts/setup.sh": "#!/bin/sh\napt-get install -y libpq-dev\n",
+    write(tmp_path, {"scripts/setup.sh": "#!/bin/sh\napt-get install -y libpq-dev\n",
                      ".github/workflows/ci.yml": "jobs:\n  test:\n    steps:\n      - run: make build\n",
                      ".env.example": "# the port it serves on\nPORT=\n", "ops/deploy.sh": "true\n"})
     project = commands.project(tmp_path)
@@ -331,7 +363,6 @@ def test_each_type_keeps_an_item_that_holds_and_drops_one_that_does_not(tmp_path
     given = {**given, "services": [{"name": "db"}], "ci_steps": [{"declared_in": step}]}
     rests = {"rests_on": ["Makefile"], "why": "the Makefile needs it"}
     kept = [
-        _item(type="toolchain", names=["node@20.11.1"], declared_in=".nvmrc:1", has="20.11.1"),
         _item(type="packages", names=["libpq-dev"], declared_in="scripts/setup.sh:2",
               has="apt-get install -y libpq-dev"),
         _item(type="restore", root="apps/web", names=["npm"], **rests),
@@ -342,13 +373,7 @@ def test_each_type_keeps_an_item_that_holds_and_drops_one_that_does_not(tmp_path
         _item(type="test", node="tests:0"),
         _item(root=".", argv=["./manage.py", "runserver"], declared_in="README.md:5", has="./manage.py runserver",
               surface="web")]
-    nvmrc = {"declared_in": ".nvmrc:1", "has": "20.11.1"}
     dropped = [
-        (_item(type="toolchain", names=["nodejs@20"], **rests), "nodejs 20: no installer for this tool"),
-        # a cited version stands whole in its quote, and a range is one its tool reads
-        (_item(type="toolchain", names=["node@1"], **nvmrc), "'20.11.1' does not hold '1'"),
-        (_item(type="toolchain", names=["node@20.11"], **nvmrc), "'20.11.1' does not hold '20.11'"),
-        (_item(type="toolchain", names=["node@18; rm -rf /"], **rests), "node 18; rm -rf /: no range node reads"),
         (_item(type="packages", names=["--index-url", "x"], **rests), "'--index-url' is no APT package name"),
         (_item(type="packages", names=["libpq-dev", "evil"], declared_in="scripts/setup.sh:2",
                has="apt-get install -y libpq-dev"), "the quoted command does not show this installation"),
@@ -373,13 +398,13 @@ def test_each_type_keeps_an_item_that_holds_and_drops_one_that_does_not(tmp_path
     assert [one["type"] for one in plan] == list(module_commands.TYPES) and not gaps
     result = delegated_tasks.run(module_commands.TASK, given, Said(json.dumps(_reply(*kept))), project)
     assert not result["gaps"] and result["output"]["modules"]["web"]["plan"] == plan
-    assert plan[0]["names"] == ["node@20.11.1"] and plan[2]["root"] == "apps/web"
+    assert plan[0]["names"] == ["libpq-dev"] and plan[1]["root"] == "apps/web"
     assert {item["type"] for item, _ in dropped} == set(module_commands.TYPES)
     for item, why in dropped:
         assert _plan(given, project, item) == ([], [f"web: {why}"]), item
     # until the input lists them, no service and no CI step can be named
     bare = {key: value for key, value in given.items() if key not in ("services", "ci_steps")}
-    assert _plan(bare, project, kept[3], kept[4])[1] == ["web: no CI step is listed for a ci_step to cite",
+    assert _plan(bare, project, kept[2], kept[3])[1] == ["web: no CI step is listed for a ci_step to cite",
                                                        "web: no service is listed for a service to name"]
     # an item's id is its content, its folder among it; one that cites nothing keeps no quote
     here, there = _plan(given, project, _item(type="command", argv=["make"], has="made up", **rests),
@@ -402,7 +427,7 @@ def test_an_item_that_cites_holds_its_quote_near_its_line_and_one_that_rests_say
     assert gaps == ["web: 'README.md:1' does not hold './manage.py runserver'",
                     "web: 'README.md:5' does not write './manage.py flush --noinput'",
                     "web: an item that cites nothing rests on places of the project and says why",
-                    "web: it rests on 'nowhere.md', no place of the project", "web: '# Shop' does not hold '22'",
+                    "web: it rests on 'nowhere.md', no place of the project", "web: unsupported plan action",
                     "web: the same as an earlier item", "web: args are the words a node leaves open",
                     "web: command needs argv"]
 
@@ -843,6 +868,32 @@ def test_correction_identifies_the_selected_start_even_when_the_failure_message_
     assert SECRET not in other["text"] and original["failed"] != other["failed"]
 
 
+def test_the_same_failure_twice_is_the_same_even_when_its_numbers_change_and_a_start_without_a_log_is_its_gaps():
+    """The same pytest failure at another address and another temporary file is one failure: a batch ends instead of
+    asking again. A start with no log of its own is told apart by its gaps' details: a usage error is not a missing
+    setting."""
+    voices = [{"voice": "environment", "state": "passed"},
+              {"voice": "test:0", "path": "apps/web/package.json", "state": "failed", "exit_code": 1,
+               "gap": "module_test_failed"}, {"voice": "start", "state": "not_run", "after": "test:0"}]
+
+    def failed(log):
+        return module_commands.report(_entry(voices=voices), [], lambda voice: log)["failed"]
+
+    once = "EPERM: chown 'node_modules/.pnpm/lock.yaml.1284711419' Reply <QDBusReply at 0x7f9455e1cf40> in 23.52s"
+    again = "EPERM: chown 'node_modules/.pnpm/lock.yaml.995718809' Reply <QDBusReply at 0x7fa0a4c72ac0> in 22.82s"
+    assert failed(once) == failed(again) != failed("EACCES: open 'node_modules/.pnpm/lock.yaml.1'")
+
+    start = [{"voice": "environment", "state": "passed"},
+             {"voice": "start", "state": "failed", "exit_code": 1, "gap": "app_not_started"}]
+    site = "apps/web/package.json#scripts.dev"
+
+    def started(detail):
+        gaps = [{"kind": "app_not_started", "path": site, "detail": detail}]
+        return module_commands.report(_entry(voices=start), gaps)["failed"]
+
+    assert started("exited with code 1: no DISPLAY is set") != started("exited with code 1: libXcursor.so.1 missing")
+
+
 def test_a_report_is_none_where_nothing_failed_or_the_run_waits_for_the_person(monkeypatch):
     passed = [{"voice": "environment", "state": "passed"}, {"voice": "start", "state": "passed"}]
     assert module_commands.report(_entry(state="ready", voices=passed), []) is None
@@ -878,7 +929,7 @@ def test_a_correction_round_asks_only_the_unit_that_planned_the_failed_folder_on
     # `api` planned nothing in the folder and `lib` is no unit's: only `web` is asked, and its digest holds the report
     assert list(asked["modules"]) == ["web"] and asked["modules"]["web"]["digest"] != "web"
     assert asked["modules"]["web"]["report"] == (
-        "\nSO FAR:\n 0 start | npm run dev | root apps/web | apps/web/package.json:4 needs_build"
+        "\nSO FAR:\n 0 start | npm run dev | root apps/web | apps/web/package.json:4 needs_build surface web"
         "\nREPORT:\n start failed gap app_not_started")
     fixed = _item(node="Makefile:start", surface="web")
     engine = Asking(lambda prompt: _reply(fixed, read=[{"path": "GUIDE.md", "from": 1, "to": 2}],
@@ -900,6 +951,10 @@ def test_a_correction_round_asks_only_the_unit_that_planned_the_failed_folder_on
     assert module_commands.joined(first, {**again, "output": {**again["output"], "modules": {
         "web": first["output"]["modules"]["web"]}}}) is first
     assert module_commands.joined(first, {**again, "state": "failed"}) is first
+    # a round that only rewrites its prose (why, set_aside) changes nothing Kiri runs: no revision either
+    reworded = {**first["output"]["modules"]["web"], "set_aside": [{"what": "base:0", "why": "said again"}],
+                "plan": [{**one, "why": "said otherwise"} for one in first["output"]["modules"]["web"]["plan"]]}
+    assert module_commands.joined(first, {**again, "output": {**again["output"], "modules": {"web": reworded}}}) is first
     assert module_commands.joined(first, {**again, "output": {**again["output"], "base": "other"}}) is first
     assert module_commands.revised(given, {"state": "failed"}, {"apps/web": "\n x"})["modules"] == {}
 
@@ -957,8 +1012,8 @@ def test_a_base_item_one_the_record_holds_and_one_of_a_folder_the_person_set_add
 
 def test_a_start_a_test_a_command_and_packages_are_offered_as_proposals_named_by_their_content():
     """Each in the record's form, `proposto` and at `commands-box.json#<id>`; packages as the v8 task's installation
-    proposed there (`system_packages.option`), one the record installs not again. A toolchain, a restore, a CI step, a
-    service and an env add nothing: Kiri reads them from the plan (F4)."""
+    proposed there (`system_packages.option`), one the record installs not again. A restore, CI step, service and
+    environment name add no commands."""
     from daodan.core.preparation import system_packages
     item, grade = module_commands.item, {"by": "assistant", "grade": "proposto", "proposed_by": commands.PROPOSED_BY}
     cited = {"declared_in": "README.md:7", "has": "see it"}
@@ -966,7 +1021,7 @@ def test_a_start_a_test_a_command_and_packages_are_offered_as_proposals_named_by
     test = item("test", "web", argv=["npx", "vitest", "run"], runner=None, **cited)
     build = item("command", "web", argv=["npm", "run", "build:prod"], **cited)
     graphviz = item("packages", ".", names=["graphviz"], why="the docs draw graphs", **cited)
-    plan = [item("toolchain", ".", names=["node@20"], **cited), item("restore", "web", names=["npm"]),
+    plan = [item("restore", "web", names=["npm"]),
             item("ci_step", ".", declared_in=".github/workflows/ci.yml#jobs.test.steps.0", has="make"),
             item("service", ".", names=["db"]), item("env", "web", names=["API_URL"]),
             item("packages", ".", names=["jq"], **cited), graphviz, start, test, build]
@@ -1230,11 +1285,11 @@ def test_setting_gated_planner_plans_runnable_units_and_system_unit_on_a_module_
 
     engine = FixtureEngine()
     env = {
-        "DAODAN_TASK_COMMANDS": json.dumps({"engine": "remote", "endpoint": "janura-bench",
-                                            "variant": module_commands.VARIANT}),
-        "DAODAN_TASK_RUNNABLE": json.dumps({"engine": "remote", "endpoint": "janura-bench"}),
+        "DAODAN_TASK": json.dumps({"engine": "remote", "endpoint": "janura-bench"}),
     }
-    assert not module_commands.enabled({}) and module_commands.enabled(env)
+    assert not module_commands.enabled({})
+    assert not module_commands.enabled({"DAODAN_TASK_COMMANDS": '{"engine":"codex","variant":"commands"}'})
+    assert module_commands.enabled({"DAODAN_ENGINE": "codex"}) and module_commands.enabled(env)
     monkeypatch.setattr(delegated_tasks, "engine_of", lambda _chosen, _env=None: engine)
     for key, val in env.items():
         monkeypatch.setenv(key, val)
@@ -1341,7 +1396,7 @@ def test_pilot_never_credits_a_base_rerun_to_a_missing_or_stale_model(tmp_path, 
 
 def test_pilot_selects_only_offered_steps_and_keeps_the_defaults_of_each_suite(tmp_path, monkeypatch):
     from daodan.core import container, dynamic
-    from daodan.core.dynamic import runner, rust
+    from daodan.core.dynamic import recipe, rust
 
     monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "benchmarks/module-runtime"))
     import modal_corpus
@@ -1357,6 +1412,7 @@ def test_pilot_selects_only_offered_steps_and_keeps_the_defaults_of_each_suite(t
     native = {"units": [{"kind": "cargo-crate", "root": root} for root in roots],
               "starts": [{"root": "app", "argv": ["cargo", "run"], "declared_in": "app/Cargo.toml"}],
               "tests": [suite("app"), suite("lib"), {**suite("lib"), "declared_in": "other"}],
+              "services": [{"name": "queue", "image": "redis:7", "declared_in": "ci.yml#jobs.lib.services.queue"}],
               "ci_steps": [step("app"), step("lib"), step("lib"),
                            {**step("lib"), "declared_in": "other-install", "tests": "other"},
                            {"declared_in": "optional", "optional": True, "cwd": "lib", "run": "make opt"}]}
@@ -1368,7 +1424,7 @@ def test_pilot_selects_only_offered_steps_and_keeps_the_defaults_of_each_suite(t
     model = {"state": "ran", "output": {"base": "base", "modules": {"lib": {"plan": plan}}}}
     record, picked, _, choices = modal_corpus._planned_run(native, model, base)
     assert len(picked) == 1
-    setup = runner.beside(record, picked, choices=choices)
+    setup = recipe.Needs(record, choices=choices).together(picked)
     assert not setup["gaps"]
     assert {s["declared_in"] for s in setup["steps"] if s.get("run")} == {step("app")["declared_in"]}
     assert [s["packages"] for s in setup["steps"] if s.get("packages")] == [["libx11-dev"]]
@@ -1377,6 +1433,8 @@ def test_pilot_selects_only_offered_steps_and_keeps_the_defaults_of_each_suite(t
 
     def observe(project, planned, output, engine=None):
         [run] = planned["runs"]
+        services = [service["name"] for service in container.BESIDE.get()[0]]
+        assert services == (["queue"] if run["root"] == "lib" else [])
         seen[run["root"]] = run["argv"], container.BESIDE.get()[2]
         return {"state": "ran", "runs": [run], "sites": [], "gaps": []}
 
@@ -1396,3 +1454,76 @@ def test_pilot_selects_only_offered_steps_and_keeps_the_defaults_of_each_suite(t
     assert [s["packages"] for s in seen["extra"][1]] == [["libpq-dev"]]
     assert seen["conventional"][0] == rust.ARGV
     assert [s["packages"] for s in seen["conventional"][1]] == [["libxcb1-dev"]]
+
+
+def test_revise_updates_plan_from_masked_kiri_failure_report_and_keeps_items_proposto(tmp_path, monkeypatch):
+    from daodan.core import dynamic, script_discovery
+    from daodan.core.delegated_tasks import runnable
+    from test_boxes import SECRET
+    from test_module_evidence import _snapshot
+
+    guide = "Start with:\n  npm run dev\nOr preview:\n  npx vite preview --port 4173\n"
+    manifest = _snapshot(tmp_path, {"apps/web/GUIDE.md": guide}, root=False)
+    record = commands._premap(manifest)
+
+    class RevisingEngine:
+        NAME = "revising"
+
+        def __init__(self):
+            self.prompts: list[str] = []
+
+        def run(self, task, say=lambda *a, **kw: None, cancelled=lambda: False):
+            prompt = task["prompt"]
+            self.prompts.append(prompt)
+            if task["schema"] == runnable.OUTPUT:
+                return {"state": "done", "session": None, "cause": None, "text": json.dumps({"modules": [
+                    {"unit": "api", "category": "module", "kind": "library", "surfaces": [],
+                     "runnable": False, "description": "Library."},
+                    {"unit": "web", "category": "module", "kind": "app", "surfaces": ["web"],
+                     "runnable": True, "description": "Web app."},
+                ]})}
+            if "\nUNIT: the whole system\n" in prompt:
+                return {"state": "done", "session": None, "cause": None, "text": json.dumps(_reply())}
+            if "READ:\n=== apps/web/GUIDE.md ===" not in prompt and "\nREPORT:" not in prompt:
+                return {"state": "done", "session": None, "cause": None,
+                        "text": json.dumps(answer(read=[{"path": "apps/web/GUIDE.md", "from": 1, "to": 4}]))}
+            if "\nREPORT:" in prompt:
+                fixed = _item(type="start", root="apps/web", argv=["npx", "vite", "preview", "--port", "4173"],
+                              surface="web", port=4173, rests_on=["apps/web/package.json:1"],
+                              why="dev server exited 2; use built preview")
+                return {"state": "done", "session": None, "cause": None, "text": json.dumps(_reply(fixed))}
+            first = _item(type="start", root="apps/web", argv=["npm", "run", "dev"],
+                          surface="web", port=5173, declared_in="apps/web/GUIDE.md:2", has="npm run dev")
+            return {"state": "done", "session": None, "cause": None, "text": json.dumps(_reply(first))}
+
+    engine = RevisingEngine()
+    env = {"DAODAN_ENGINE": "codex"}
+    monkeypatch.setattr(delegated_tasks, "engine_of", lambda _chosen, _env=None: engine)
+    for key, val in env.items():
+        monkeypatch.setenv(key, val)
+
+    initial = script_discovery.assist(manifest)
+    assert initial["state"] == "ran" and initial["version"] == module_commands.VERSION
+    out_dir = tmp_path / "kiri-app" / "out"
+    out_dir.mkdir(parents=True)
+    (out_dir / "app-0.log").write_text(f"token={SECRET}\nError: missing flag --port 4173\n", encoding="utf-8")
+    failed_seen = {
+        "state": "ran",
+        "apps": [{"root": "apps/web", "declared_in": "apps/web/package.json#scripts.start", "state": "not_started",
+                  "voices": [{"voice": "environment", "state": "passed"},
+                             {"voice": "start", "state": "failed", "exit_code": 2, "gap": "app_not_started"}]}],
+        "gaps": [{"kind": "app_not_started", "path": "apps/web/package.json#scripts.start",
+                  "detail": f"start failed with {SECRET}"}],
+    }
+    waiting_seen = {**failed_seen, "gaps": [*failed_seen["gaps"], {"kind": "approval_required", "detail": "host"}]}
+    before_calls = len(engine.prompts)
+    assert module_commands.revise(manifest, waiting_seen, out_dir.parent, environment=env, engine=engine) is None
+    assert len(engine.prompts) == before_calls
+
+    updated = module_commands.revise(manifest, failed_seen, out_dir.parent, environment=env, engine=engine)
+    assert updated is not None and updated["digest"] == initial["digest"]
+    assert SECRET not in engine.prompts[-1] and "\nSO FAR:" in engine.prompts[-1] and "\nREPORT:" in engine.prompts[-1]
+    assert module_commands.state(manifest, environment=env) == "fresh"
+    proposed = _proposto(dynamic.offered(None, script_discovery.proposed(manifest, record)))
+    assert [one["argv"] for one in proposed] == [["npx", "vite", "preview", "--port", "4173"]]
+    assert not dynamic.preselected(proposed)

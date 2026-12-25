@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "gui-for-singbox",
   "commit": "4e457a9f8ec26f51be896fb3067c59e668a684e7",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -139,7 +139,7 @@
       "grade": "dichiarato",
       "declared_in": "wails.json:7",
       "has": "pnpm run dev",
-      "what": "Starts the Vite frontend watcher used by Wails development. A bare browser does not have the full native bridge.",
+      "what": "Starts the Vite development server of the interface (vite --host, so it also listens on the network). wails dev runs it by itself; in a plain browser the page shows only the WebView2 error, because the Wails bridge is missing.",
       "in_daodan": "not measured",
       "surface": "webview",
       "interface": "Vue desktop webview",
@@ -169,7 +169,12 @@
       "also_in": [
         "frontend/package.json:7"
       ],
-      "note": "Wails detects the dev server URL via its auto setting."
+      "note": "wails.json:8 sets the server address to auto, so Wails takes it from the output of this command.",
+      "evidence": [
+        "frontend/package.json:7",
+        "frontend/index.html:32"
+      ],
+      "port": null
     },
     {
       "kind": "builds",
@@ -257,6 +262,93 @@
       ]
     },
     {
+      "kind": "prepares",
+      "unit": "guiforcores",
+      "root": ".",
+      "argv": [
+        "go",
+        "mod",
+        "vendor"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:97",
+      "has": "go mod vendor",
+      "what": "Copies the Go dependencies into vendor on the macOS runner, so that the Wails sources can be patched before the build.",
+      "in_daodan": "not measured",
+      "platform": "macos",
+      "needs": {
+        "tools": [
+          {
+            "name": "Go 1.27.3",
+            "at": "go.mod:3"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "guiforcores",
+      "root": ".",
+      "argv": [
+        "sed",
+        "-i",
+        "\"\"",
+        "s/\\[NSApp setActivationPolicy:NSApplicationActivationPolicyRegular\\]/[NSApp setActivationPolicy:NSApplicationActivationPolicyAccessory]/g",
+        "vendor/github.com/wailsapp/wails/v2/internal/frontend/desktop/darwin/AppDelegate.m"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:98",
+      "has": "NSApplicationActivationPolicyAccessory",
+      "what": "Patches the vendored Wails sources so that the macOS program runs as an accessory, without a Dock icon.",
+      "in_daodan": "not measured",
+      "platform": "macos",
+      "shell": true,
+      "note": "The argument after -i is an empty string, written here with its shell quotes.",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "go",
+            "mod",
+            "vendor"
+          ],
+          "declared_in": ".github/workflows/release.yml:97"
+        }
+      ]
+    },
+    {
+      "kind": "prepares",
+      "unit": "guiforcores",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "apt-get",
+        "install",
+        "libgtk-3-dev",
+        "libwebkit2gtk-4.1-dev"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:147",
+      "has": "sudo apt-get install libgtk-3-dev libwebkit2gtk-4.1-dev",
+      "what": "Installs the GTK 3 and WebKitGTK 4.1 headers the Linux build needs. The README does not mention them.",
+      "in_daodan": "not measured",
+      "platform": "linux",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "apt-get",
+            "update"
+          ],
+          "declared_in": ".github/workflows/release.yml:146"
+        }
+      ]
+    },
+    {
       "kind": "builds",
       "unit": null,
       "root": ".",
@@ -268,7 +360,7 @@
       "grade": "dichiarato",
       "declared_in": "README.md:36",
       "has": "wails build",
-      "what": "Builds the desktop application from the source checkout.",
+      "what": "Builds the desktop program for the current system into build/bin. Wails also runs the frontend install and build commands of wails.json:5-6, and Go embeds frontend/dist (main.go:21).",
       "in_daodan": "not measured",
       "whole_system": true,
       "from_docs": true,
@@ -319,7 +411,15 @@
             "at": "README.md:23"
           }
         ]
-      }
+      },
+      "also_in": [
+        "build/README.md:16",
+        "build/README.md:27"
+      ],
+      "targets": [
+        "guiforcores",
+        "frontend"
+      ]
     },
     {
       "kind": "starts",
@@ -330,9 +430,9 @@
         "wails",
         "dev"
       ],
-      "source": "convention",
+      "source": "project",
       "grade": "dichiarato",
-      "what": "Starts the native desktop development window together with the frontend watcher.",
+      "what": "Starts the desktop program in development mode: Wails builds the Go host, opens its window and runs the frontend watcher of wails.json:7.",
       "surface": "webview",
       "interface": "Vue desktop webview",
       "before": [
@@ -371,8 +471,12 @@
         "guiforcores",
         "frontend"
       ],
-      "declared_in": "wails.json:2",
-      "has": "wails.io/schemas/config.v2.json"
+      "declared_in": "build/README.md:21",
+      "has": "wails dev",
+      "from_docs": true,
+      "port": null,
+      "note": "The README of the project stops at wails build; the page of the build folder names this command for the macOS development file.",
+      "configured_in": "wails.json:7"
     },
     {
       "kind": "debug",
@@ -383,15 +487,9 @@
         "wails",
         "dev"
       ],
-      "source": "proposal",
-      "grade": "proposto",
-      "rests_on": [
-        "wails.json:7",
-        "main.go:112",
-        "main.go:113"
-      ],
-      "why": "The native Wails debug options enable the webview inspector at startup.",
-      "what": "Opens the desktop development build with the webview inspector.",
+      "source": "convention",
+      "grade": "dichiarato",
+      "what": "Opens the development build with the inspector of the webview at startup, as the Wails debug options of the program ask. It debugs the interface; no file configures a debugger for the Go code.",
       "surface": "webview",
       "interface": "Vue desktop webview",
       "before": [
@@ -429,7 +527,14 @@
       "targets": [
         "guiforcores",
         "frontend"
-      ]
+      ],
+      "declared_in": "main.go:113",
+      "has": "OpenInspectorOnStartup: true",
+      "also_in": [
+        "wails.json:7",
+        "build/README.md:21"
+      ],
+      "port": null
     },
     {
       "kind": "builds",
@@ -450,7 +555,7 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/release.yml:64",
       "has": "wails build",
-      "what": "Compiles the Windows desktop build from the shared renderer artifact.",
+      "what": "Compiles the Windows program for amd64, arm64 and 386 from the shared frontend artifact, with the developer tools of the webview left on. It only makes a CI artifact; the Release job publishes it.",
       "in_daodan": "not measured",
       "whole_system": true,
       "shell": true,
@@ -489,9 +594,28 @@
             "name": "frontend-dist artifact at frontend/dist",
             "at": ".github/workflows/release.yml:53"
           }
+        ],
+        "env": [
+          {
+            "name": "APP_NAME",
+            "at": ".github/workflows/release.yml:42"
+          },
+          {
+            "name": "GOOS",
+            "at": ".github/workflows/release.yml:60"
+          },
+          {
+            "name": "GOARCH",
+            "at": ".github/workflows/release.yml:61"
+          }
         ]
       },
-      "note": "The CI packaging function sets GOARCH for amd64, arm64, 386, downloads the Build-Frontend artifact and archives the resulting build."
+      "note": "Runs once for each value of $arches (release.yml:72-73). -m, -s and -skipbindings skip go mod tidy, the frontend build and the bindings, which are committed.",
+      "platform": "windows",
+      "targets": [
+        "guiforcores",
+        "frontend"
+      ]
     },
     {
       "kind": "builds",
@@ -512,7 +636,7 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/release.yml:107",
       "has": "wails build",
-      "what": "Compiles the macOS desktop build from the shared renderer artifact.",
+      "what": "Compiles the macOS program for amd64 and arm64 from the shared frontend artifact, with the developer tools of the webview left on. It only makes a CI artifact; the Release job publishes it.",
       "in_daodan": "not measured",
       "whole_system": true,
       "shell": true,
@@ -538,6 +662,17 @@
             "vendor"
           ],
           "declared_in": ".github/workflows/release.yml:97"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "sed",
+            "-i",
+            "\"\"",
+            "s/\\[NSApp setActivationPolicy:NSApplicationActivationPolicyRegular\\]/[NSApp setActivationPolicy:NSApplicationActivationPolicyAccessory]/g",
+            "vendor/github.com/wailsapp/wails/v2/internal/frontend/desktop/darwin/AppDelegate.m"
+          ],
+          "declared_in": ".github/workflows/release.yml:98"
         }
       ],
       "needs": {
@@ -560,9 +695,28 @@
             "name": "frontend-dist artifact at frontend/dist",
             "at": ".github/workflows/release.yml:95"
           }
+        ],
+        "env": [
+          {
+            "name": "APP_NAME",
+            "at": ".github/workflows/release.yml:84"
+          },
+          {
+            "name": "GOOS",
+            "at": ".github/workflows/release.yml:104"
+          },
+          {
+            "name": "GOARCH",
+            "at": ".github/workflows/release.yml:104"
+          }
         ]
       },
-      "note": "The CI packaging function sets GOARCH for amd64, arm64, downloads the Build-Frontend artifact and archives the resulting build."
+      "note": "Runs once for each architecture (release.yml:114). The vendored Wails sources are patched first (release.yml:98). -m, -s and -skipbindings skip go mod tidy, the frontend build and the bindings.",
+      "platform": "macos",
+      "targets": [
+        "guiforcores",
+        "frontend"
+      ]
     },
     {
       "kind": "builds",
@@ -585,7 +739,7 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/release.yml:156",
       "has": "wails build",
-      "what": "Compiles the Linux desktop build from the shared renderer artifact.",
+      "what": "Compiles the Linux program for amd64 and arm64, each on its own runner, from the shared frontend artifact, with the developer tools of the webview left on. It only makes a CI artifact; the Release job publishes it.",
       "in_daodan": "not measured",
       "whole_system": true,
       "shell": true,
@@ -640,9 +794,497 @@
             "name": "frontend-dist artifact at frontend/dist",
             "at": ".github/workflows/release.yml:144"
           }
+        ],
+        "env": [
+          {
+            "name": "APP_NAME",
+            "at": ".github/workflows/release.yml:133"
+          },
+          {
+            "name": "GOOS",
+            "at": ".github/workflows/release.yml:153"
+          },
+          {
+            "name": "GOARCH",
+            "at": ".github/workflows/release.yml:153"
+          }
         ]
       },
-      "note": "The CI packaging function sets GOARCH for amd64 and arm64 native runners, downloads the Build-Frontend artifact and archives the resulting build."
+      "note": "The matrix gives one architecture to each runner (release.yml:126-130). The step then renames the binary without .exe (release.yml:159). -m, -s and -skipbindings skip go mod tidy, the frontend build and the bindings.",
+      "platform": "linux",
+      "targets": [
+        "guiforcores",
+        "frontend"
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "whole_system": true,
+      "targets": [
+        "guiforcores",
+        "frontend"
+      ],
+      "root": "build/bin",
+      "argv": [
+        "Compress-Archive",
+        "-Path",
+        "$env:APP_NAME.exe",
+        "-DestinationPath",
+        "$zipName",
+        "-Force"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:68",
+      "has": "Compress-Archive -Path \"$env:APP_NAME.exe\"",
+      "what": "Packs the Windows program into GUI.for.SingBox-windows-<arch>.zip, a CI artifact until the Release job publishes it. The updater of the program looks for this name.",
+      "in_daodan": "not measured",
+      "shell": true,
+      "platform": "windows",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "~/go/bin/wails",
+            "build",
+            "-m",
+            "-s",
+            "-trimpath",
+            "-skipbindings",
+            "-devtools",
+            "-o",
+            "$env:APP_NAME.exe"
+          ],
+          "declared_in": ".github/workflows/release.yml:64"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "PowerShell",
+            "at": ".github/workflows/release.yml:56"
+          }
+        ],
+        "env": [
+          {
+            "name": "APP_NAME",
+            "at": ".github/workflows/release.yml:42"
+          }
+        ]
+      },
+      "evidence": [
+        ".github/workflows/release.yml:67",
+        "frontend/src/stores/app.ts:204"
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "whole_system": true,
+      "targets": [
+        "guiforcores",
+        "frontend"
+      ],
+      "root": "build/bin",
+      "argv": [
+        "zip",
+        "-q",
+        "-r",
+        "$APP_NAME-darwin-$arch.zip",
+        "$APP_NAME.app"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:110",
+      "has": "zip -q -r $APP_NAME-darwin-$arch.zip $APP_NAME.app",
+      "what": "Packs the macOS application bundle into GUI.for.SingBox-darwin-<arch>.zip, a CI artifact until the Release job publishes it. No step signs or notarizes it.",
+      "in_daodan": "not measured",
+      "shell": true,
+      "platform": "macos",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "~/go/bin/wails",
+            "build",
+            "-m",
+            "-s",
+            "-trimpath",
+            "-skipbindings",
+            "-devtools",
+            "-o",
+            "$APP_NAME.exe"
+          ],
+          "declared_in": ".github/workflows/release.yml:107"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "APP_NAME",
+            "at": ".github/workflows/release.yml:84"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "whole_system": true,
+      "targets": [
+        "guiforcores",
+        "frontend"
+      ],
+      "root": "build/bin",
+      "argv": [
+        "zip",
+        "$APP_NAME-linux-$arch.zip",
+        "$APP_NAME"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:160",
+      "has": "zip $APP_NAME-linux-$arch.zip $APP_NAME",
+      "what": "Packs the Linux program into GUI.for.SingBox-linux-<arch>.zip, a CI artifact until the Release job publishes it.",
+      "in_daodan": "not measured",
+      "shell": true,
+      "platform": "linux",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "~/go/bin/wails",
+            "build",
+            "-m",
+            "-s",
+            "-trimpath",
+            "-skipbindings",
+            "-devtools",
+            "-tags",
+            "webkit2_41",
+            "-o",
+            "$APP_NAME.exe"
+          ],
+          "declared_in": ".github/workflows/release.yml:156"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "APP_NAME",
+            "at": ".github/workflows/release.yml:133"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "frontend",
+      "root": "frontend",
+      "argv": [
+        "zip",
+        "-r",
+        "rolling-release.zip",
+        "rolling-release"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/rolling-release.yml:43",
+      "has": "zip -r rolling-release.zip rolling-release",
+      "what": "Packs the built interface, with the short commit in version.txt, for the rolling release.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": "frontend",
+          "argv": [
+            "pnpm",
+            "build-only"
+          ],
+          "declared_in": ".github/workflows/rolling-release.yml:37"
+        }
+      ],
+      "note": "The same step writes dist/version.txt from git rev-parse (rolling-release.yml:40) and renames dist to rolling-release (rolling-release.yml:42)."
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "softprops/action-gh-release@v3",
+        "job": "Release",
+        "step": 2,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:179",
+      "has": "softprops/action-gh-release@v3",
+      "what": "Creates the GitHub Release of the pushed v* tag with the seven zip archives of Windows, macOS and Linux; a tag that contains dev becomes a prerelease.",
+      "in_daodan": "not measured",
+      "targets": [
+        "guiforcores",
+        "frontend"
+      ],
+      "needs": {
+        "files": [
+          {
+            "name": "zip archives of the three native build jobs",
+            "at": ".github/workflows/release.yml:175"
+          }
+        ]
+      },
+      "note": "Only in the repository GUI-for-Cores/GUI.for.SingBox: the condition is on Build-Frontend (release.yml:18), which every other job needs. The step names no token, so the action uses the one of the job, with contents: write (release.yml:9).",
+      "evidence": [
+        ".github/workflows/release.yml:5",
+        ".github/workflows/release.yml:183",
+        ".github/workflows/release.yml:185"
+      ]
+    },
+    {
+      "kind": "deploys",
+      "unit": "frontend",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "svenstaro/upload-release-action@v2",
+        "job": "Build",
+        "step": 8,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/rolling-release.yml:55",
+      "has": "svenstaro/upload-release-action@v2",
+      "what": "Publishes the built interface alone, with its version file and changelog, on the prerelease rolling-release, replacing the files of the run before. The program can load it in place of the embedded interface.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": "frontend",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/rolling-release.yml:35"
+        },
+        {
+          "root": "frontend",
+          "argv": [
+            "pnpm",
+            "build-only"
+          ],
+          "declared_in": ".github/workflows/rolling-release.yml:37"
+        },
+        {
+          "root": "frontend",
+          "argv": [
+            "zip",
+            "-r",
+            "rolling-release.zip",
+            "rolling-release"
+          ],
+          "declared_in": ".github/workflows/rolling-release.yml:43"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/rolling-release.yml:57"
+          }
+        ],
+        "files": [
+          {
+            "name": "rolling-release.zip, version.txt and changelog.md",
+            "at": ".github/workflows/rolling-release.yml:58"
+          }
+        ]
+      },
+      "evidence": [
+        ".github/workflows/rolling-release.yml:5",
+        ".github/workflows/rolling-release.yml:7",
+        ".github/workflows/rolling-release.yml:9",
+        "bridge/utils.go:193"
+      ],
+      "note": "Runs on a push to main that changes frontend/ or by hand, only in the repository GUI-for-Cores/GUI.for.SingBox (rolling-release.yml:19)."
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "targets": [
+        "guiforcores",
+        "frontend"
+      ],
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/winget.yml:32",
+      "has": "vedantmgoyal9/winget-releaser@v2",
+      "what": "Submits the Windows archives of a release to WinGet as Ayideyia.GUI-for-SingBox, through the fork of the user Ayideyia.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "vedantmgoyal9/winget-releaser@v2",
+        "job": "Publish-WinGet",
+        "step": 2,
+        "conditional": true
+      },
+      "needs": {
+        "env": [
+          {
+            "name": "WINGET_TOKEN",
+            "at": ".github/workflows/winget.yml:38"
+          },
+          {
+            "name": "GH_TOKEN",
+            "at": ".github/workflows/winget.yml:22"
+          },
+          {
+            "name": "INPUT_TAG",
+            "at": ".github/workflows/winget.yml:23"
+          }
+        ],
+        "services": [
+          {
+            "name": "A published GitHub Release with the Windows archives",
+            "at": ".github/workflows/winget.yml:36"
+          }
+        ]
+      },
+      "evidence": [
+        ".github/workflows/winget.yml:4",
+        ".github/workflows/winget.yml:27",
+        ".github/workflows/winget.yml:34"
+      ],
+      "note": "Started by hand, with a tag or with the latest release (gh release view, winget.yml:27), only in the repository GUI-for-Cores/GUI.for.SingBox (winget.yml:17)."
+    },
+    {
+      "kind": "checks",
+      "unit": "frontend",
+      "root": "frontend",
+      "argv": [
+        "vue-tsc",
+        "--build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "frontend/package.json:10",
+      "has": "vue-tsc --build",
+      "what": "Checks the types of the Vue and TypeScript sources; the build script runs it too.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "frontend",
+      "root": "frontend",
+      "argv": [
+        "run-s",
+        "lint:*"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "frontend/package.json:11",
+      "has": "run-s \\\"lint:*\\\"",
+      "what": "Runs the two linters one after the other.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "frontend",
+      "root": "frontend",
+      "argv": [
+        "oxlint",
+        ".",
+        "--fix"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "frontend/package.json:12",
+      "has": "oxlint . --fix",
+      "what": "Checks the front end with Oxlint and repairs what it can.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "frontend",
+      "root": "frontend",
+      "argv": [
+        "eslint",
+        ".",
+        "--fix",
+        "--cache"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "frontend/package.json:13",
+      "has": "eslint . --fix --cache",
+      "what": "Checks the front end with ESLint and repairs what it can.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "frontend",
+      "root": "frontend",
+      "argv": [
+        "oxfmt",
+        "src/"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "frontend/package.json:14",
+      "has": "oxfmt src/",
+      "what": "Formats the sources of the front end.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "git",
+        "log",
+        "$LAST_COMMIT..HEAD",
+        "--pretty=format:* %s",
+        ">>",
+        "changelog.md"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/rolling-release.yml:49",
+      "has": "git log $LAST_COMMIT..HEAD --pretty=format:\"* %s\" >> changelog.md",
+      "what": "Writes the notes of the rolling release from the commits made since the last one, whose commit an earlier line downloads.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gh",
+        "release",
+        "view",
+        "--repo",
+        "${{ github.repository }}",
+        "--json",
+        "tagName",
+        "-q",
+        ".tagName"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/winget.yml:27",
+      "has": "gh release view --repo \"${{ github.repository }}\" --json tagName -q .tagName",
+      "what": "Finds the tag of the latest release, which the next step submits to WinGet, when none was given.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -661,7 +1303,320 @@
         "bridge/bridge.go:226"
       ],
       "default_in": "bridge/bridge.go:230",
-      "what": "Optional Linux base for the application data directory when absolute."
+      "what": "On Linux, base folder of the application data when it is an absolute path; otherwise ~/.local/share. --data-dir, --portable or a data folder beside the program take its place.",
+      "set_in": []
+    },
+    {
+      "name": "HOME",
+      "units": [
+        "guiforcores",
+        "frontend"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "starts",
+        "debug"
+      ],
+      "read_in": [
+        "bridge/bridge.go:229",
+        "bridge/bridge.go:235",
+        "frontend/src/utils/helper.ts:192",
+        "frontend/src/utils/helper.ts:197"
+      ],
+      "default_in": null,
+      "set_in": [],
+      "what": "Home folder on Linux and macOS: base of the application data and of the autostart file (LaunchAgents or .config/autostart)."
+    },
+    {
+      "name": "LocalAppData",
+      "units": [
+        "guiforcores"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "starts",
+        "debug"
+      ],
+      "read_in": "bridge/bridge.go:232",
+      "default_in": null,
+      "set_in": [],
+      "what": "On Windows, base folder of the application data; the code gets it through os.UserCacheDir."
+    },
+    {
+      "name": "XDG_CURRENT_DESKTOP",
+      "units": [
+        "guiforcores"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "starts",
+        "debug"
+      ],
+      "read_in": "bridge/system_proxy.go:608",
+      "default_in": null,
+      "set_in": [],
+      "what": "Name of the Linux desktop; it chooses between the KDE and the GNOME settings when the program reads or sets the system proxy.",
+      "feature": "system proxy on Linux"
+    },
+    {
+      "name": "HTTP_PROXY",
+      "units": [
+        "guiforcores"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "starts",
+        "debug"
+      ],
+      "read_in": "bridge/utils.go:37",
+      "default_in": null,
+      "set_in": [],
+      "what": "Proxy of plain HTTP requests. Go reads it (or its lowercase name) through http.ProxyFromEnvironment, when a request made by the Go side has no proxy of its own.",
+      "feature": "proxy of outgoing requests"
+    },
+    {
+      "name": "HTTPS_PROXY",
+      "units": [
+        "guiforcores"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "starts",
+        "debug"
+      ],
+      "read_in": "bridge/utils.go:37",
+      "default_in": null,
+      "set_in": [],
+      "what": "Proxy of HTTPS requests. Go reads it (or its lowercase name) through http.ProxyFromEnvironment, when a request made by the Go side has no proxy of its own.",
+      "feature": "proxy of outgoing requests"
+    },
+    {
+      "name": "NO_PROXY",
+      "units": [
+        "guiforcores"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "starts",
+        "debug"
+      ],
+      "read_in": "bridge/utils.go:37",
+      "default_in": null,
+      "set_in": [],
+      "what": "Hosts reached without the proxy. Go reads it (or its lowercase name) through http.ProxyFromEnvironment, when a request made by the Go side has no proxy of its own.",
+      "feature": "proxy of outgoing requests"
+    },
+    {
+      "name": "__COMPAT_LAYER",
+      "units": [
+        "guiforcores"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "starts",
+        "debug"
+      ],
+      "read_in": "bridge/exec_windows.go:145",
+      "default_in": null,
+      "set_in": [],
+      "what": "Windows compatibility layer inherited from a start as administrator; the program removes it from the environment when it restarts without privileges.",
+      "feature": "restart without administrator rights"
+    },
+    {
+      "name": "VITE_APP_TITLE",
+      "units": [
+        "frontend"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "starts",
+        "builds"
+      ],
+      "read_in": [
+        "frontend/src/utils/env.ts:1",
+        "frontend/index.html:7"
+      ],
+      "default_in": "frontend/.env:1",
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "frontend/.env:1",
+          "how": "literal"
+        }
+      ],
+      "what": "Name of the app in the page: title, autostart entry, user agent, and the names of the archives the updater looks for."
+    },
+    {
+      "name": "VITE_APP_VERSION",
+      "units": [
+        "frontend"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "starts",
+        "builds"
+      ],
+      "read_in": "frontend/src/utils/env.ts:3",
+      "default_in": "frontend/.env:2",
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "frontend/.env:2",
+          "how": "literal"
+        }
+      ],
+      "what": "Version the interface shows and compares with the latest release. The Go program holds its own copy (bridge/bridge.go:33)."
+    },
+    {
+      "name": "VITE_APP_PROJECT_URL",
+      "units": [
+        "frontend"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "starts",
+        "builds"
+      ],
+      "read_in": "frontend/src/utils/env.ts:9",
+      "default_in": "frontend/.env:3",
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "frontend/.env:3",
+          "how": "literal"
+        }
+      ],
+      "what": "Address of the project page, opened from the app."
+    },
+    {
+      "name": "VITE_APP_VERSION_API",
+      "units": [
+        "frontend"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "starts",
+        "builds"
+      ],
+      "read_in": "frontend/src/utils/env.ts:5",
+      "default_in": "frontend/.env:4",
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "frontend/.env:4",
+          "how": "literal"
+        }
+      ],
+      "what": "GitHub API address of the latest release, read by the update check."
+    },
+    {
+      "name": "VITE_APP_LOCALES_URL",
+      "units": [
+        "frontend"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "starts",
+        "builds"
+      ],
+      "read_in": "frontend/src/utils/env.ts:7",
+      "default_in": "frontend/.env:5",
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "frontend/.env:5",
+          "how": "literal"
+        }
+      ],
+      "what": "Address of the folder of translations: the settings open it and download a language file from its raw address."
+    },
+    {
+      "name": "VITE_APP_TG_GROUP",
+      "units": [
+        "frontend"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "starts",
+        "builds"
+      ],
+      "read_in": "frontend/src/utils/env.ts:11",
+      "default_in": "frontend/.env:6",
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "frontend/.env:6",
+          "how": "literal"
+        }
+      ],
+      "what": "Address of the Telegram group, opened from the app."
+    },
+    {
+      "name": "VITE_APP_TG_CHANNEL",
+      "units": [
+        "frontend"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "starts",
+        "builds"
+      ],
+      "read_in": "frontend/src/utils/env.ts:13",
+      "default_in": "frontend/.env:7",
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "frontend/.env:7",
+          "how": "literal"
+        }
+      ],
+      "what": "Address of the Telegram channel, opened from the app."
+    },
+    {
+      "name": "BASE_URL",
+      "units": [
+        "frontend"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "starts",
+        "builds"
+      ],
+      "read_in": "frontend/src/router/index.ts:6",
+      "default_in": "frontend/vite.config.ts:7",
+      "set_in": [],
+      "what": "Base path of the router, given by Vite through import.meta.env from the base option."
+    },
+    {
+      "name": "DEV",
+      "units": [
+        "frontend"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "starts",
+        "builds"
+      ],
+      "read_in": "frontend/src/utils/env.ts:15",
+      "default_in": null,
+      "set_in": [],
+      "what": "Development mode, given by Vite through import.meta.env. The code exports it as isDev and no other file uses it."
     },
     {
       "name": "APP_NAME",
@@ -669,38 +1624,299 @@
         "guiforcores"
       ],
       "secret": false,
-      "required": false,
+      "required": true,
       "used_for": [
         "builds"
       ],
       "read_in": [
         ".github/workflows/release.yml:64",
+        ".github/workflows/release.yml:67",
+        ".github/workflows/release.yml:68",
         ".github/workflows/release.yml:107",
-        ".github/workflows/release.yml:156"
+        ".github/workflows/release.yml:110",
+        ".github/workflows/release.yml:156",
+        ".github/workflows/release.yml:159",
+        ".github/workflows/release.yml:160"
       ],
-      "default_in": ".github/workflows/release.yml:42",
-      "what": "Set by the native CI jobs to name their executable and archive artifacts."
+      "default_in": null,
+      "what": "Name of the executable and of the archives in the three native build jobs.",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:42",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:84",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:133",
+          "how": "literal"
+        }
+      ]
+    },
+    {
+      "name": "GOOS",
+      "units": [
+        "guiforcores"
+      ],
+      "secret": false,
+      "required": true,
+      "used_for": [
+        "builds"
+      ],
+      "read_in": null,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:60",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:104",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:153",
+          "how": "literal"
+        }
+      ],
+      "what": "Target system of the Go build in the native jobs; Wails and the go command it runs read it."
+    },
+    {
+      "name": "GOARCH",
+      "units": [
+        "guiforcores"
+      ],
+      "secret": false,
+      "required": true,
+      "used_for": [
+        "builds"
+      ],
+      "read_in": null,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:61",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:104",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:153",
+          "how": "variable"
+        }
+      ],
+      "what": "Target architecture of the Go build in the native jobs, one for each pass or runner; Wails and the go command it runs read it."
+    },
+    {
+      "name": "GITHUB_TOKEN",
+      "secret": true,
+      "required": true,
+      "units": [
+        "frontend"
+      ],
+      "read_in": ".github/workflows/rolling-release.yml:57",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/rolling-release.yml:57",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "Token of the workflow run that uploads the files of the rolling release (repo_token of the action). The release workflow never names it: it only gives the token of its run contents: write (.github/workflows/release.yml:9), which the release action takes by itself (release.yml:179)."
+    },
+    {
+      "name": "WINGET_TOKEN",
+      "units": [],
+      "secret": true,
+      "required": true,
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/winget.yml:38",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/winget.yml:38",
+          "how": "secret"
+        }
+      ],
+      "what": "Repository secret with the GitHub token the WinGet action uses to push to the fork and open the pull request."
+    },
+    {
+      "name": "GH_TOKEN",
+      "units": [],
+      "secret": true,
+      "required": false,
+      "used_for": [
+        "release"
+      ],
+      "read_in": null,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/winget.yml:22",
+          "how": "secret"
+        }
+      ],
+      "what": "Token of the workflow run for gh, which looks up the latest release when no tag is given."
+    },
+    {
+      "name": "INPUT_TAG",
+      "units": [],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/winget.yml:25",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/winget.yml:23",
+          "how": "variable"
+        }
+      ],
+      "what": "Release tag typed when the WinGet workflow is started; empty means the latest release."
+    },
+    {
+      "name": "GITHUB_OUTPUT",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/winget.yml:30",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the file used to pass step outputs on GitHub Actions. Local execution does not require the runner context."
     }
   ],
-  "logins": [],
+  "logins": [
+    {
+      "interface": "Vue desktop webview",
+      "unit": "frontend",
+      "external": "sing-box core",
+      "method": "token",
+      "at": "frontend/src/api/request.ts:51",
+      "has": "Authorization: `Bearer",
+      "account": {
+        "from": "none",
+        "env": [],
+        "at": "frontend/src/constant/profile.ts:66"
+      },
+      "needed_for": [
+        "Start the sing-box core",
+        "Attach to the running core at startup",
+        "Watch live traffic, connections and logs",
+        "Close open connections",
+        "Select a proxy in a group",
+        "Measure the delay of proxies",
+        "Change the routing mode"
+      ],
+      "what": "The interface signs its requests to the Clash API of the local sing-box core with the secret of the profile, and puts it in the address of the WebSocket channels (frontend/src/api/websocket.ts:23). A random secret is generated for each new profile; the person can change or empty it."
+    },
+    {
+      "interface": "Vue desktop webview",
+      "unit": "frontend",
+      "external": "GitHub",
+      "method": "token",
+      "at": "frontend/src/utils/others.ts:228",
+      "has": "appSettings.app.githubApiToken",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": "frontend/src/views/SettingsView/components/components/NetworkSettings.vue:127"
+      },
+      "needed_for": [
+        "Refresh the plugin hub",
+        "Install or update the sing-box core",
+        "Install an update of the application"
+      ],
+      "what": "Optional personal token typed in the settings and saved in user.yaml. The app sends it when it looks up releases of itself and of the core and when it reads the plugin lists from api.github.com; without it the requests are anonymous."
+    },
+    {
+      "interface": "Vue desktop webview",
+      "unit": "frontend",
+      "external": "sing-box core",
+      "method": "basic",
+      "at": "frontend/src/utils/generator.ts:109",
+      "has": "user.split",
+      "account": {
+        "from": "registration",
+        "env": [],
+        "at": "frontend/src/views/ProfilesView/components/InboundsConfig.vue:136"
+      },
+      "needed_for": [
+        "Update a subscription",
+        "Update a rule set",
+        "Test the proxy used for requests"
+      ],
+      "what": "Optional users of the local http, socks and mixed inbounds: the person writes them in the profile and the core asks its proxy clients for them. The app uses the first one when it sends its own requests through the core (frontend/src/utils/helper.ts:174). The default is no user."
+    }
+  ],
   "gaps": [
     {
       "class": "no_login",
       "unit": null,
-      "what": "The local desktop app shell needs no sign-in.",
-      "why": "The mapped UI stores application preferences locally and uses native window lifecycle APIs."
+      "what": "The program has no account and no sign-in of its own.",
+      "why": "None of the routes in frontend/src/router/routes.ts is a login page and no Go method checks a user. The logins listed here are those of the app towards the core and GitHub."
     },
     {
       "class": "outside_repository",
       "unit": null,
-      "what": "External core operation is outside the mapped desktop lifecycle.",
-      "why": "The referenced commands build and launch the app shell. Core installations and their runtime behavior depend on local setup."
+      "what": "What the sing-box core does once it is started, and the ports it opens.",
+      "why": "The core is a separate program that the app downloads from the releases of SagerNet/sing-box (frontend/src/hooks/useCoreBranch.ts:34) and starts as a child process (frontend/src/stores/kernelApi.ts:276) with the arguments of frontend/src/constant/kernel.ts:332. The checkout holds only the configuration the app generates for it; the ports come from the profile of the person, whose default gives the Clash API 127.0.0.1:20123 (frontend/src/constant/profile.ts:62)."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "guiforcores",
+      "what": "Environment variables whose names are chosen at run time.",
+      "why": "Plugins can read any variable through GetEnv (bridge/bridge.go:114), and the person can add variables for the core in the settings (frontend/src/utils/helper.ts:437). Plugins are in another repository, so their names cannot be listed."
+    },
+    {
+      "class": "not_established",
+      "unit": "guiforcores",
+      "what": "The command that starts the packaged program.",
+      "why": "The README stops at wails build and the workflows never run what they build. The program accepts --data-dir, --portable, --window-start-state and --restart-from (bridge/bridge.go:186-190), but no document or script gives a command line."
+    },
+    {
+      "class": "port_not_declared",
+      "unit": "frontend",
+      "what": "Port of the Vite development server, alone and under wails dev.",
+      "why": "Neither frontend/package.json:7 nor frontend/vite.config.ts sets a port, and wails.json:8 leaves the address to auto, so the defaults of Vite and Wails apply."
+    },
+    {
+      "class": "external_account_required",
+      "unit": null,
+      "what": "The three publications need the accounts of the project on GitHub and WinGet.",
+      "why": "The workflows run only in GUI-for-Cores/GUI.for.SingBox and take WINGET_TOKEN from its secrets (winget.yml:17 and 38). The repository names no test target."
     },
     {
       "class": "no_tests",
       "unit": "guiforcores",
       "what": "Tests of the Go application",
-      "why": "No _test.go file in the repository and no test step in the workflows, which only build release artifacts."
+      "why": "No _test.go file is tracked and none of the three workflows runs a test."
     },
     {
       "class": "no_tests",

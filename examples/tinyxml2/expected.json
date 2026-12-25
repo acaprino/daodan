@@ -27,6 +27,22 @@
     {
       "path": "setversion.py",
       "language": "Python"
+    },
+    {
+      "path": "xmltest.cpp",
+      "language": "C++"
+    },
+    {
+      "path": "test/CMakeLists.txt",
+      "language": "CMake"
+    },
+    {
+      "path": "cmake/tinyxml2-config.cmake",
+      "language": "CMake"
+    },
+    {
+      "path": "meson_options.txt",
+      "language": "Meson"
     }
   ],
   "excluded": [
@@ -62,7 +78,8 @@
           "_FILE_OFFSET_BITS=64",
           "TINYXML2_DEBUG",
           "TINYXML2_IMPORT",
-          "TINYXML2_EXPORT"
+          "TINYXML2_EXPORT",
+          "_CRT_SECURE_NO_WARNINGS"
         ]
       }
     },
@@ -216,6 +233,11 @@
       "tool": "cmake",
       "version": "3.x",
       "declared_in": ".github/workflows/test.yml#jobs.test.strategy.matrix.cmake"
+    },
+    {
+      "tool": "ninja",
+      "version": null,
+      "declared_in": ".github/workflows/test.yml#jobs.test.steps"
     }
   ],
   "dependencies": [
@@ -240,9 +262,9 @@
     "the CMake library is static or shared by BUILD_SHARED_LIBS (or tinyxml2_SHARED_LIBS); its defines are generator expressions: TINYXML2_DEBUG only in Debug, TINYXML2_IMPORT only for consumers of a shared build, TINYXML2_EXPORT as DEFINE_SYMBOL, _CRT_SECURE_NO_WARNINGS only with MSVC, _FILE_OFFSET_BITS=64 always",
     "xmltest under CMake exists only when tinyxml2_BUILD_TESTING is on (default BUILD_TESTING from include(CTest)); under Meson only with the tests option (default true)",
     "tinyxml2.h is C++ (namespace tinyxml2, classes) although .h is also a C and Objective-C extension; its classes carry the export macro TINYXML2_LIB (class TINYXML2_LIB XMLNode)",
-    "contrib/html5-printer.cpp is compiled by no build",
+    "contrib/html5-printer.cpp is compiled by no build; its XMLPrinterHTML5::CloseElement() has no parameter and hides XMLPrinter::CloseElement(bool compactMode) instead of overriding it",
     "no C++ standard is declared by any build file",
-    "docs/ is Doxygen output (HTML, JavaScript, CSS) checked in; dox is the Doxygen configuration; resources/ holds XML test inputs that xmltest reads from the working directory",
+    "docs/ is Doxygen output (HTML, JavaScript, CSS) checked in; dox is the Doxygen configuration; resources/ holds XML test inputs that xmltest reads from the working directory; the committed pages still show version 10.0.0 while dox says 11.0.0",
     "setversion.py is a release helper that rewrites the version in the sources and build files; it is not part of any build",
     "CI runs a matrix of three operating systems and two CMake versions (3.15 and the latest 3.x), with Ninja"
   ],

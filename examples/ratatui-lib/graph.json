@@ -14,8 +14,52 @@
       "languages": [
         "rust"
       ],
-      "technologies": [],
-      "description": "Cargo workspace root aggregating the crates of ratatui-lib."
+      "technologies": [
+        "cargo",
+        "rust",
+        "github.actions",
+        "release-plz",
+        "git-cliff",
+        "cargo-deny",
+        "cargo-machete",
+        "cargo-minimal-versions",
+        "cargo-semver-checks",
+        "typos",
+        "tombi",
+        "markdownlint-cli2",
+        "zizmor",
+        "bacon",
+        "vhs"
+      ],
+      "description": "Virtual Cargo workspace of the Ratatui crates, their examples and the xtask task runner. It also holds the CI, release and lint settings and the scripts that record the examples.",
+      "lockfile": "Cargo.lock",
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.88.0",
+          "declared_in": "Cargo.toml:29"
+        },
+        {
+          "tool": "rust",
+          "version": "stable",
+          "declared_in": "rust-toolchain.toml:2"
+        },
+        {
+          "tool": "rust",
+          "version": "nightly-2026-07-14",
+          "declared_in": ".github/workflows/ci.yml:74"
+        },
+        {
+          "tool": "rust",
+          "version": "beta",
+          "declared_in": ".github/workflows/daily.yml:29"
+        },
+        {
+          "tool": "tombi",
+          "version": "0.9.19",
+          "declared_in": ".github/workflows/ci.yml:42"
+        }
+      ]
     },
     {
       "name": "advanced-widget-impl",
@@ -27,13 +71,22 @@
         "rust"
       ],
       "technologies": [
-        "Rust"
+        "rust",
+        "color-eyre",
+        "crossterm"
       ],
       "runnable": false,
       "description": "Example terminal app showing an advanced implementation of Ratatui widgets.",
       "category": "support",
       "kind": "example",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.88.0",
+          "declared_in": "Cargo.toml:29"
+        }
+      ]
     },
     {
       "name": "async-github",
@@ -45,13 +98,25 @@
         "rust"
       ],
       "technologies": [
-        "Rust"
+        "rust",
+        "color-eyre",
+        "crossterm",
+        "octocrab",
+        "tokio",
+        "tokio-stream"
       ],
       "runnable": false,
       "description": "Example terminal app that loads GitHub pull requests asynchronously and renders them with Ratatui.",
       "category": "support",
       "kind": "example",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.88.0",
+          "declared_in": "Cargo.toml:29"
+        }
+      ]
     },
     {
       "name": "canvas",
@@ -63,13 +128,22 @@
         "rust"
       ],
       "technologies": [
-        "Rust"
+        "rust",
+        "color-eyre",
+        "crossterm"
       ],
       "runnable": false,
       "description": "Example terminal app demonstrating the Ratatui canvas widget.",
       "category": "support",
       "kind": "example",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.88.0",
+          "declared_in": "Cargo.toml:29"
+        }
+      ]
     },
     {
       "name": "chart",
@@ -81,13 +155,22 @@
         "rust"
       ],
       "technologies": [
-        "Rust"
+        "rust",
+        "color-eyre",
+        "crossterm"
       ],
       "runnable": false,
       "description": "Example terminal app demonstrating the Ratatui chart widget.",
       "category": "support",
       "kind": "example",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.88.0",
+          "declared_in": "Cargo.toml:29"
+        }
+      ]
     },
     {
       "name": "color-explorer",
@@ -99,13 +182,22 @@
         "rust"
       ],
       "technologies": [
-        "Rust"
+        "rust",
+        "color-eyre",
+        "crossterm"
       ],
       "runnable": false,
       "description": "Example terminal app that demonstrates how to handle colors in Ratatui.",
       "category": "support",
       "kind": "example",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.88.0",
+          "declared_in": "Cargo.toml:29"
+        }
+      ]
     },
     {
       "name": "colors-rgb",
@@ -117,13 +209,23 @@
         "rust"
       ],
       "technologies": [
-        "Rust"
+        "rust",
+        "color-eyre",
+        "crossterm",
+        "palette (Rust crate)"
       ],
       "runnable": false,
       "description": "Example terminal app showing the full range of RGB colors the terminal can display.",
       "category": "support",
       "kind": "example",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.88.0",
+          "declared_in": "Cargo.toml:29"
+        }
+      ]
     },
     {
       "name": "constraint-explorer",
@@ -135,13 +237,23 @@
         "rust"
       ],
       "technologies": [
-        "Rust"
+        "rust",
+        "color-eyre",
+        "crossterm",
+        "strum"
       ],
       "runnable": false,
       "description": "Example terminal app for exploring Ratatui layout constraints interactively.",
       "category": "support",
       "kind": "example",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.88.0",
+          "declared_in": "Cargo.toml:29"
+        }
+      ]
     },
     {
       "name": "constraints",
@@ -153,13 +265,23 @@
         "rust"
       ],
       "technologies": [
-        "Rust"
+        "rust",
+        "color-eyre",
+        "crossterm",
+        "strum"
       ],
       "runnable": false,
       "description": "Example terminal app demonstrating Ratatui layout constraints.",
       "category": "support",
       "kind": "example",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.88.0",
+          "declared_in": "Cargo.toml:29"
+        }
+      ]
     },
     {
       "name": "custom-widget",
@@ -171,13 +293,22 @@
         "rust"
       ],
       "technologies": [
-        "Rust"
+        "rust",
+        "color-eyre",
+        "crossterm"
       ],
       "runnable": false,
       "description": "Example terminal app showing how to write a custom Ratatui widget.",
       "category": "support",
       "kind": "example",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.88.0",
+          "declared_in": "Cargo.toml:29"
+        }
+      ]
     },
     {
       "name": "demo",
@@ -189,13 +320,26 @@
         "rust"
       ],
       "technologies": [
-        "Rust"
+        "rust",
+        "clap",
+        "crossterm",
+        "rand",
+        "termwiz",
+        "termion",
+        "termina"
       ],
       "runnable": false,
-      "description": "The original Ratatui demo terminal app showing many widgets.",
+      "description": "The original Ratatui demo terminal app showing many widgets, with one event loop for each of the four backends.",
       "category": "support",
       "kind": "example",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.88.0",
+          "declared_in": "Cargo.toml:29"
+        }
+      ]
     },
     {
       "name": "demo2",
@@ -207,13 +351,28 @@
         "rust"
       ],
       "technologies": [
-        "Rust"
+        "rust",
+        "color-eyre",
+        "crossterm",
+        "palette (Rust crate)",
+        "rand",
+        "rand_chacha",
+        "strum",
+        "jiff",
+        "unicode-width"
       ],
       "runnable": false,
       "description": "Second Ratatui demo terminal app showcasing widgets and styling.",
       "category": "support",
       "kind": "example",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.88.0",
+          "declared_in": "Cargo.toml:29"
+        }
+      ]
     },
     {
       "name": "flex",
@@ -225,13 +384,23 @@
         "rust"
       ],
       "technologies": [
-        "Rust"
+        "rust",
+        "color-eyre",
+        "crossterm",
+        "strum"
       ],
       "runnable": false,
       "description": "Example terminal app demonstrating Ratatui flex layouts.",
       "category": "support",
       "kind": "example",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.88.0",
+          "declared_in": "Cargo.toml:29"
+        }
+      ]
     },
     {
       "name": "gauge",
@@ -243,13 +412,22 @@
         "rust"
       ],
       "technologies": [
-        "Rust"
+        "rust",
+        "color-eyre",
+        "crossterm"
       ],
       "runnable": false,
       "description": "Example terminal app demonstrating the Ratatui gauge widget.",
       "category": "support",
       "kind": "example",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.88.0",
+          "declared_in": "Cargo.toml:29"
+        }
+      ]
     },
     {
       "name": "hello-world",
@@ -261,13 +439,22 @@
         "rust"
       ],
       "technologies": [
-        "Rust"
+        "rust",
+        "color-eyre",
+        "crossterm"
       ],
       "runnable": false,
       "description": "Minimal hello world terminal app built with Ratatui.",
       "category": "support",
       "kind": "example",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.88.0",
+          "declared_in": "Cargo.toml:29"
+        }
+      ]
     },
     {
       "name": "hyperlink",
@@ -279,13 +466,22 @@
         "rust"
       ],
       "technologies": [
-        "Rust"
+        "rust",
+        "color-eyre",
+        "crossterm"
       ],
       "runnable": false,
       "description": "Example terminal app showing hyperlinks in Ratatui.",
       "category": "support",
       "kind": "example",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.88.0",
+          "declared_in": "Cargo.toml:29"
+        }
+      ]
     },
     {
       "name": "inline",
@@ -297,13 +493,23 @@
         "rust"
       ],
       "technologies": [
-        "Rust"
+        "rust",
+        "color-eyre",
+        "crossterm",
+        "rand"
       ],
       "runnable": false,
-      "description": "Example terminal app demonstrating the inline viewport.",
+      "description": "Example terminal app that shows simulated downloads of worker threads in an inline viewport.",
       "category": "support",
       "kind": "example",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.88.0",
+          "declared_in": "Cargo.toml:29"
+        }
+      ]
     },
     {
       "name": "inline-resizable",
@@ -315,13 +521,22 @@
         "rust"
       ],
       "technologies": [
-        "Rust"
+        "rust",
+        "color-eyre",
+        "crossterm"
       ],
       "runnable": false,
       "description": "Example terminal app demonstrating the resizable inline viewport.",
       "category": "support",
       "kind": "example",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.88.0",
+          "declared_in": "Cargo.toml:29"
+        }
+      ]
     },
     {
       "name": "input-form",
@@ -333,13 +548,24 @@
         "rust"
       ],
       "technologies": [
-        "Rust"
+        "rust",
+        "color-eyre",
+        "crossterm",
+        "serde",
+        "serde-json"
       ],
       "runnable": false,
       "description": "Example terminal app that demonstrates input form focus handling.",
       "category": "support",
       "kind": "example",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.88.0",
+          "declared_in": "Cargo.toml:29"
+        }
+      ]
     },
     {
       "name": "minimal",
@@ -351,13 +577,21 @@
         "rust"
       ],
       "technologies": [
-        "Rust"
+        "rust",
+        "crossterm"
       ],
       "runnable": false,
       "description": "A minimal example of a Ratatui application.",
       "category": "support",
       "kind": "example",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.88.0",
+          "declared_in": "Cargo.toml:29"
+        }
+      ]
     },
     {
       "name": "modifiers",
@@ -369,13 +603,22 @@
         "rust"
       ],
       "technologies": [
-        "Rust"
+        "rust",
+        "color-eyre",
+        "crossterm"
       ],
       "runnable": false,
       "description": "Example terminal app demonstrating text style modifiers.",
       "category": "support",
       "kind": "example",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.88.0",
+          "declared_in": "Cargo.toml:29"
+        }
+      ]
     },
     {
       "name": "mouse-drawing",
@@ -387,13 +630,24 @@
         "rust"
       ],
       "technologies": [
-        "Rust"
+        "rust",
+        "color-eyre",
+        "crossterm",
+        "line_drawing",
+        "rand"
       ],
       "runnable": false,
       "description": "Example terminal app that draws with mouse events.",
       "category": "support",
       "kind": "example",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.88.0",
+          "declared_in": "Cargo.toml:29"
+        }
+      ]
     },
     {
       "name": "panic",
@@ -405,13 +659,22 @@
         "rust"
       ],
       "technologies": [
-        "Rust"
+        "rust",
+        "color-eyre",
+        "crossterm"
       ],
       "runnable": false,
       "description": "Example terminal app showing how to restore the terminal on panic.",
       "category": "support",
       "kind": "example",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.88.0",
+          "declared_in": "Cargo.toml:29"
+        }
+      ]
     },
     {
       "name": "popup",
@@ -423,13 +686,22 @@
         "rust"
       ],
       "technologies": [
-        "Rust"
+        "rust",
+        "color-eyre",
+        "crossterm"
       ],
       "runnable": false,
       "description": "Example terminal app that demonstrates how to handle popups.",
       "category": "support",
       "kind": "example",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.88.0",
+          "declared_in": "Cargo.toml:29"
+        }
+      ]
     },
     {
       "name": "release-header",
@@ -441,13 +713,21 @@
         "rust"
       ],
       "technologies": [
-        "Rust"
+        "rust",
+        "color-eyre"
       ],
       "runnable": false,
       "description": "Release helper that renders the terminal banner used in Ratatui's README, docs and release materials.",
       "category": "support",
       "kind": "tooling",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.88.0",
+          "declared_in": "Cargo.toml:29"
+        }
+      ]
     },
     {
       "name": "scrollbar",
@@ -459,13 +739,22 @@
         "rust"
       ],
       "technologies": [
-        "Rust"
+        "rust",
+        "color-eyre",
+        "crossterm"
       ],
       "runnable": false,
       "description": "Example terminal app demonstrating the Ratatui scrollbar widget.",
       "category": "support",
       "kind": "example",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.88.0",
+          "declared_in": "Cargo.toml:29"
+        }
+      ]
     },
     {
       "name": "table",
@@ -477,13 +766,24 @@
         "rust"
       ],
       "technologies": [
-        "Rust"
+        "rust",
+        "color-eyre",
+        "crossterm",
+        "fakeit",
+        "unicode-width"
       ],
       "runnable": false,
       "description": "Example terminal app demonstrating the Ratatui table widget.",
       "category": "support",
       "kind": "example",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.88.0",
+          "declared_in": "Cargo.toml:29"
+        }
+      ]
     },
     {
       "name": "table-detail-tea",
@@ -495,13 +795,22 @@
         "rust"
       ],
       "technologies": [
-        "Rust"
+        "rust",
+        "color-eyre",
+        "crossterm"
       ],
       "runnable": false,
       "description": "Example terminal app showing the Elm architecture with a table and a detail view.",
       "category": "support",
       "kind": "example",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.88.0",
+          "declared_in": "Cargo.toml:29"
+        }
+      ]
     },
     {
       "name": "todo-list",
@@ -513,13 +822,22 @@
         "rust"
       ],
       "technologies": [
-        "Rust"
+        "rust",
+        "color-eyre",
+        "crossterm"
       ],
       "runnable": false,
       "description": "Example terminal app implementing a todo list with Ratatui.",
       "category": "support",
       "kind": "example",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.88.0",
+          "declared_in": "Cargo.toml:29"
+        }
+      ]
     },
     {
       "name": "tracing",
@@ -531,13 +849,25 @@
         "rust"
       ],
       "technologies": [
-        "Rust"
+        "rust",
+        "color-eyre",
+        "crossterm",
+        "tracing",
+        "tracing-appender",
+        "tracing-subscriber"
       ],
       "runnable": false,
       "description": "Example terminal app showing how to use tracing with Ratatui.",
       "category": "support",
       "kind": "example",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.88.0",
+          "declared_in": "Cargo.toml:29"
+        }
+      ]
     },
     {
       "name": "user-input",
@@ -549,13 +879,22 @@
         "rust"
       ],
       "technologies": [
-        "Rust"
+        "rust",
+        "color-eyre",
+        "crossterm"
       ],
       "runnable": false,
       "description": "Example terminal app demonstrating text user input.",
       "category": "support",
       "kind": "example",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.88.0",
+          "declared_in": "Cargo.toml:29"
+        }
+      ]
     },
     {
       "name": "volatility-surface",
@@ -567,13 +906,24 @@
         "rust"
       ],
       "technologies": [
-        "Rust"
+        "rust",
+        "color-eyre",
+        "colorgrad",
+        "crossterm",
+        "rand"
       ],
       "runnable": false,
       "description": "Example terminal app demonstrating 3D perspective projection in the terminal.",
       "category": "support",
       "kind": "example",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.88.0",
+          "declared_in": "Cargo.toml:29"
+        }
+      ]
     },
     {
       "name": "weather",
@@ -585,13 +935,23 @@
         "rust"
       ],
       "technologies": [
-        "Rust"
+        "rust",
+        "color-eyre",
+        "crossterm",
+        "rand"
       ],
       "runnable": false,
-      "description": "Example terminal app rendering weather data with the BarChart widget.",
+      "description": "Example terminal app rendering random temperatures with the BarChart widget.",
       "category": "support",
       "kind": "example",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.88.0",
+          "declared_in": "Cargo.toml:29"
+        }
+      ]
     },
     {
       "name": "widget-ref-container",
@@ -603,13 +963,22 @@
         "rust"
       ],
       "technologies": [
-        "Rust"
+        "rust",
+        "color-eyre",
+        "crossterm"
       ],
       "runnable": false,
       "description": "Example showing how to store heterogeneous widgets in a container with WidgetRef.",
       "category": "support",
       "kind": "example",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.88.0",
+          "declared_in": "Cargo.toml:29"
+        }
+      ]
     },
     {
       "name": "ratatui-state-examples",
@@ -621,13 +990,22 @@
         "rust"
       ],
       "technologies": [
-        "Rust"
+        "rust",
+        "color-eyre",
+        "crossterm"
       ],
       "runnable": false,
       "description": "Examples of state management patterns in Ratatui applications.",
       "category": "support",
       "kind": "example",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.88.0",
+          "declared_in": "Cargo.toml:29"
+        }
+      ]
     },
     {
       "name": "ratatui",
@@ -639,7 +1017,16 @@
         "rust"
       ],
       "technologies": [
-        "Rust"
+        "rust",
+        "palette (Rust crate)",
+        "serde",
+        "criterion",
+        "crossterm",
+        "fakeit",
+        "rand",
+        "rstest",
+        "serde-json",
+        "jiff"
       ],
       "toolchains": [
         {
@@ -649,7 +1036,7 @@
         }
       ],
       "runnable": false,
-      "description": "Library for building terminal user interfaces in Rust.",
+      "description": "Library for building terminal user interfaces in Rust. It re-exports the core, widget, macro and backend crates, and starts and restores the terminal.",
       "category": "module",
       "kind": "library",
       "surfaces": []
@@ -664,13 +1051,27 @@
         "rust"
       ],
       "technologies": [
-        "Rust"
+        "rust",
+        "hashbrown",
+        "jiff",
+        "chrono",
+        "color-eyre",
+        "crossterm",
+        "rstest",
+        "time"
       ],
       "runnable": false,
       "description": "A calendar widget for Ratatui terminal user interfaces.",
       "category": "module",
       "kind": "library",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.88.0",
+          "declared_in": "Cargo.toml:29"
+        }
+      ]
     },
     {
       "name": "ratatui-core",
@@ -682,13 +1083,36 @@
         "rust"
       ],
       "technologies": [
-        "Rust"
+        "rust",
+        "anstyle",
+        "bitflags",
+        "compact_str",
+        "critical-section",
+        "hashbrown",
+        "kasuari",
+        "lru",
+        "palette (Rust crate)",
+        "serde",
+        "strum",
+        "thiserror",
+        "unicode-segmentation",
+        "unicode-truncate",
+        "unicode-width",
+        "rstest",
+        "serde-json"
       ],
       "runnable": false,
       "description": "Core types and traits of Ratatui shared by widget and backend crates.",
       "category": "module",
       "kind": "library",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.88.0",
+          "declared_in": "Cargo.toml:29"
+        }
+      ]
     },
     {
       "name": "ratatui-crossterm",
@@ -700,13 +1124,22 @@
         "rust"
       ],
       "technologies": [
-        "Rust"
+        "rust",
+        "crossterm",
+        "rstest"
       ],
       "runnable": false,
       "description": "Crossterm backend for the Ratatui terminal UI library.",
       "category": "module",
       "kind": "library",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.88.0",
+          "declared_in": "Cargo.toml:29"
+        }
+      ]
     },
     {
       "name": "ratatui-macros",
@@ -718,13 +1151,21 @@
         "rust"
       ],
       "technologies": [
-        "Rust"
+        "rust",
+        "trybuild"
       ],
       "runnable": false,
       "description": "Macros that simplify building Ratatui layouts and text.",
       "category": "module",
       "kind": "library",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "stable",
+          "declared_in": "rust-toolchain.toml:2"
+        }
+      ]
     },
     {
       "name": "ratatui-termina",
@@ -736,13 +1177,22 @@
         "rust"
       ],
       "technologies": [
-        "Rust"
+        "rust",
+        "termina",
+        "color-eyre"
       ],
       "runnable": false,
       "description": "Termina backend for the Ratatui terminal UI library.",
       "category": "module",
       "kind": "library",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.88.0",
+          "declared_in": "Cargo.toml:29"
+        }
+      ]
     },
     {
       "name": "ratatui-termion",
@@ -754,13 +1204,21 @@
         "rust"
       ],
       "technologies": [
-        "Rust"
+        "rust",
+        "termion"
       ],
       "runnable": false,
       "description": "Termion backend for the Ratatui terminal UI library.",
       "category": "module",
       "kind": "library",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.88.0",
+          "declared_in": "Cargo.toml:29"
+        }
+      ]
     },
     {
       "name": "ratatui-termwiz",
@@ -772,13 +1230,21 @@
         "rust"
       ],
       "technologies": [
-        "Rust"
+        "rust",
+        "termwiz"
       ],
       "runnable": false,
       "description": "Termwiz backend for the Ratatui terminal UI library.",
       "category": "module",
       "kind": "library",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.88.0",
+          "declared_in": "Cargo.toml:29"
+        }
+      ]
     },
     {
       "name": "ratatui-widgets",
@@ -790,13 +1256,29 @@
         "rust"
       ],
       "technologies": [
-        "Rust"
+        "rust",
+        "bitflags",
+        "line-clipping",
+        "serde",
+        "strum",
+        "unicode-segmentation",
+        "unicode-width",
+        "color-eyre",
+        "crossterm",
+        "rstest"
       ],
       "runnable": false,
       "description": "The built-in widgets of Ratatui.",
       "category": "module",
       "kind": "library",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.88.0",
+          "declared_in": "Cargo.toml:29"
+        }
+      ]
     },
     {
       "name": "xtask",
@@ -808,13 +1290,39 @@
         "rust"
       ],
       "technologies": [
-        "Rust"
+        "rust",
+        "clap",
+        "clap-verbosity-flag",
+        "color-eyre",
+        "duct",
+        "tracing",
+        "tracing-subscriber",
+        "cargo-hack",
+        "cargo-llvm-cov",
+        "cargo-udeps",
+        "cargo-rdme",
+        "cargo-docs-rs",
+        "tombi",
+        "typos",
+        "markdownlint-cli2"
       ],
       "runnable": false,
       "description": "Development task runner of the repository for CI, linting, testing and docs.",
       "category": "support",
       "kind": "tooling",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "stable",
+          "declared_in": "rust-toolchain.toml:2"
+        },
+        {
+          "tool": "rust",
+          "version": "nightly",
+          "declared_in": "xtask/src/main.rs:85"
+        }
+      ]
     }
   ],
   "module_edges": [
@@ -822,7 +1330,7 @@
       "from": "advanced-widget-impl",
       "to": "ratatui",
       "kind": "dependency",
-      "at": "examples/apps/advanced-widget-impl/Cargo.toml",
+      "at": "examples/apps/advanced-widget-impl/Cargo.toml:11",
       "scopes": [
         "runtime"
       ],
@@ -832,7 +1340,7 @@
       "from": "async-github",
       "to": "ratatui",
       "kind": "dependency",
-      "at": "examples/apps/async-github/Cargo.toml",
+      "at": "examples/apps/async-github/Cargo.toml:19",
       "scopes": [
         "runtime"
       ],
@@ -842,7 +1350,7 @@
       "from": "canvas",
       "to": "ratatui",
       "kind": "dependency",
-      "at": "examples/apps/canvas/Cargo.toml",
+      "at": "examples/apps/canvas/Cargo.toml:12",
       "scopes": [
         "runtime"
       ],
@@ -852,7 +1360,7 @@
       "from": "chart",
       "to": "ratatui",
       "kind": "dependency",
-      "at": "examples/apps/chart/Cargo.toml",
+      "at": "examples/apps/chart/Cargo.toml:11",
       "scopes": [
         "runtime"
       ],
@@ -862,7 +1370,7 @@
       "from": "color-explorer",
       "to": "ratatui",
       "kind": "dependency",
-      "at": "examples/apps/color-explorer/Cargo.toml",
+      "at": "examples/apps/color-explorer/Cargo.toml:12",
       "scopes": [
         "runtime"
       ],
@@ -872,7 +1380,7 @@
       "from": "colors-rgb",
       "to": "ratatui",
       "kind": "dependency",
-      "at": "examples/apps/colors-rgb/Cargo.toml",
+      "at": "examples/apps/colors-rgb/Cargo.toml:12",
       "scopes": [
         "runtime"
       ],
@@ -882,7 +1390,7 @@
       "from": "constraint-explorer",
       "to": "ratatui",
       "kind": "dependency",
-      "at": "examples/apps/constraint-explorer/Cargo.toml",
+      "at": "examples/apps/constraint-explorer/Cargo.toml:12",
       "scopes": [
         "runtime"
       ],
@@ -892,7 +1400,7 @@
       "from": "constraints",
       "to": "ratatui",
       "kind": "dependency",
-      "at": "examples/apps/constraints/Cargo.toml",
+      "at": "examples/apps/constraints/Cargo.toml:11",
       "scopes": [
         "runtime"
       ],
@@ -902,7 +1410,7 @@
       "from": "custom-widget",
       "to": "ratatui",
       "kind": "dependency",
-      "at": "examples/apps/custom-widget/Cargo.toml",
+      "at": "examples/apps/custom-widget/Cargo.toml:11",
       "scopes": [
         "runtime"
       ],
@@ -912,7 +1420,7 @@
       "from": "demo",
       "to": "ratatui",
       "kind": "dependency",
-      "at": "examples/apps/demo/Cargo.toml",
+      "at": "examples/apps/demo/Cargo.toml:19",
       "scopes": [
         "runtime"
       ],
@@ -922,7 +1430,7 @@
       "from": "demo2",
       "to": "ratatui",
       "kind": "dependency",
-      "at": "examples/apps/demo2/Cargo.toml",
+      "at": "examples/apps/demo2/Cargo.toml:16",
       "scopes": [
         "runtime"
       ],
@@ -932,7 +1440,7 @@
       "from": "flex",
       "to": "ratatui",
       "kind": "dependency",
-      "at": "examples/apps/flex/Cargo.toml",
+      "at": "examples/apps/flex/Cargo.toml:11",
       "scopes": [
         "runtime"
       ],
@@ -942,7 +1450,7 @@
       "from": "gauge",
       "to": "ratatui",
       "kind": "dependency",
-      "at": "examples/apps/gauge/Cargo.toml",
+      "at": "examples/apps/gauge/Cargo.toml:11",
       "scopes": [
         "runtime"
       ],
@@ -952,7 +1460,7 @@
       "from": "hello-world",
       "to": "ratatui",
       "kind": "dependency",
-      "at": "examples/apps/hello-world/Cargo.toml",
+      "at": "examples/apps/hello-world/Cargo.toml:11",
       "scopes": [
         "runtime"
       ],
@@ -962,7 +1470,7 @@
       "from": "hyperlink",
       "to": "ratatui",
       "kind": "dependency",
-      "at": "examples/apps/hyperlink/Cargo.toml",
+      "at": "examples/apps/hyperlink/Cargo.toml:12",
       "scopes": [
         "runtime"
       ],
@@ -972,7 +1480,7 @@
       "from": "inline",
       "to": "ratatui",
       "kind": "dependency",
-      "at": "examples/apps/inline/Cargo.toml",
+      "at": "examples/apps/inline/Cargo.toml:12",
       "scopes": [
         "runtime"
       ],
@@ -982,7 +1490,7 @@
       "from": "inline-resizable",
       "to": "ratatui",
       "kind": "dependency",
-      "at": "examples/apps/inline-resizable/Cargo.toml",
+      "at": "examples/apps/inline-resizable/Cargo.toml:11",
       "scopes": [
         "runtime"
       ],
@@ -992,7 +1500,7 @@
       "from": "input-form",
       "to": "ratatui",
       "kind": "dependency",
-      "at": "examples/apps/input-form/Cargo.toml",
+      "at": "examples/apps/input-form/Cargo.toml:11",
       "scopes": [
         "runtime"
       ],
@@ -1002,7 +1510,7 @@
       "from": "minimal",
       "to": "ratatui",
       "kind": "dependency",
-      "at": "examples/apps/minimal/Cargo.toml",
+      "at": "examples/apps/minimal/Cargo.toml:10",
       "scopes": [
         "runtime"
       ],
@@ -1012,7 +1520,7 @@
       "from": "modifiers",
       "to": "ratatui",
       "kind": "dependency",
-      "at": "examples/apps/modifiers/Cargo.toml",
+      "at": "examples/apps/modifiers/Cargo.toml:11",
       "scopes": [
         "runtime"
       ],
@@ -1022,7 +1530,7 @@
       "from": "mouse-drawing",
       "to": "ratatui",
       "kind": "dependency",
-      "at": "examples/apps/mouse-drawing/Cargo.toml",
+      "at": "examples/apps/mouse-drawing/Cargo.toml:14",
       "scopes": [
         "runtime"
       ],
@@ -1032,7 +1540,7 @@
       "from": "panic",
       "to": "ratatui",
       "kind": "dependency",
-      "at": "examples/apps/panic/Cargo.toml",
+      "at": "examples/apps/panic/Cargo.toml:11",
       "scopes": [
         "runtime"
       ],
@@ -1042,7 +1550,7 @@
       "from": "popup",
       "to": "ratatui",
       "kind": "dependency",
-      "at": "examples/apps/popup/Cargo.toml",
+      "at": "examples/apps/popup/Cargo.toml:11",
       "scopes": [
         "runtime"
       ],
@@ -1052,7 +1560,7 @@
       "from": "release-header",
       "to": "ratatui",
       "kind": "dependency",
-      "at": "examples/apps/release-header/Cargo.toml",
+      "at": "examples/apps/release-header/Cargo.toml:10",
       "scopes": [
         "runtime"
       ],
@@ -1062,7 +1570,7 @@
       "from": "scrollbar",
       "to": "ratatui",
       "kind": "dependency",
-      "at": "examples/apps/scrollbar/Cargo.toml",
+      "at": "examples/apps/scrollbar/Cargo.toml:11",
       "scopes": [
         "runtime"
       ],
@@ -1072,7 +1580,7 @@
       "from": "table",
       "to": "ratatui",
       "kind": "dependency",
-      "at": "examples/apps/table/Cargo.toml",
+      "at": "examples/apps/table/Cargo.toml:13",
       "scopes": [
         "runtime"
       ],
@@ -1082,7 +1590,7 @@
       "from": "table-detail-tea",
       "to": "ratatui",
       "kind": "dependency",
-      "at": "examples/apps/table-detail-tea/Cargo.toml",
+      "at": "examples/apps/table-detail-tea/Cargo.toml:11",
       "scopes": [
         "runtime"
       ],
@@ -1092,7 +1600,7 @@
       "from": "todo-list",
       "to": "ratatui",
       "kind": "dependency",
-      "at": "examples/apps/todo-list/Cargo.toml",
+      "at": "examples/apps/todo-list/Cargo.toml:11",
       "scopes": [
         "runtime"
       ],
@@ -1102,7 +1610,7 @@
       "from": "tracing",
       "to": "ratatui",
       "kind": "dependency",
-      "at": "examples/apps/tracing/Cargo.toml",
+      "at": "examples/apps/tracing/Cargo.toml:11",
       "scopes": [
         "runtime"
       ],
@@ -1112,7 +1620,7 @@
       "from": "user-input",
       "to": "ratatui",
       "kind": "dependency",
-      "at": "examples/apps/user-input/Cargo.toml",
+      "at": "examples/apps/user-input/Cargo.toml:11",
       "scopes": [
         "runtime"
       ],
@@ -1122,7 +1630,7 @@
       "from": "volatility-surface",
       "to": "ratatui",
       "kind": "dependency",
-      "at": "examples/apps/volatility-surface/Cargo.toml",
+      "at": "examples/apps/volatility-surface/Cargo.toml:13",
       "scopes": [
         "runtime"
       ],
@@ -1132,7 +1640,7 @@
       "from": "weather",
       "to": "ratatui",
       "kind": "dependency",
-      "at": "examples/apps/weather/Cargo.toml",
+      "at": "examples/apps/weather/Cargo.toml:12",
       "scopes": [
         "runtime"
       ],
@@ -1142,7 +1650,7 @@
       "from": "widget-ref-container",
       "to": "ratatui",
       "kind": "dependency",
-      "at": "examples/apps/widget-ref-container/Cargo.toml",
+      "at": "examples/apps/widget-ref-container/Cargo.toml:11",
       "scopes": [
         "runtime"
       ],
@@ -1152,7 +1660,7 @@
       "from": "ratatui-state-examples",
       "to": "ratatui",
       "kind": "dependency",
-      "at": "examples/concepts/state/Cargo.toml",
+      "at": "examples/concepts/state/Cargo.toml:11",
       "scopes": [
         "runtime"
       ],
@@ -1162,17 +1670,18 @@
       "from": "ratatui",
       "to": "ratatui-calendar",
       "kind": "dependency",
-      "at": "ratatui/Cargo.toml",
+      "at": "ratatui/Cargo.toml:136",
       "scopes": [
         "runtime"
       ],
-      "via": "depends_on"
+      "via": "depends_on",
+      "optional": true
     },
     {
       "from": "ratatui",
       "to": "ratatui-core",
       "kind": "dependency",
-      "at": "ratatui/Cargo.toml",
+      "at": "ratatui/Cargo.toml:137",
       "scopes": [
         "runtime"
       ],
@@ -1182,47 +1691,51 @@
       "from": "ratatui",
       "to": "ratatui-crossterm",
       "kind": "dependency",
-      "at": "ratatui/Cargo.toml",
+      "at": "ratatui/Cargo.toml:138",
       "scopes": [
         "runtime"
       ],
-      "via": "depends_on"
+      "via": "depends_on",
+      "optional": true
     },
     {
       "from": "ratatui",
       "to": "ratatui-macros",
       "kind": "dependency",
-      "at": "ratatui/Cargo.toml",
+      "at": "ratatui/Cargo.toml:139",
       "scopes": [
         "runtime"
       ],
-      "via": "depends_on"
+      "via": "depends_on",
+      "optional": true
     },
     {
       "from": "ratatui",
       "to": "ratatui-termina",
       "kind": "dependency",
-      "at": "ratatui/Cargo.toml",
+      "at": "ratatui/Cargo.toml:140",
       "scopes": [
         "runtime"
       ],
-      "via": "depends_on"
+      "via": "depends_on",
+      "optional": true
     },
     {
       "from": "ratatui",
       "to": "ratatui-termwiz",
       "kind": "dependency",
-      "at": "ratatui/Cargo.toml",
+      "at": "ratatui/Cargo.toml:141",
       "scopes": [
         "runtime"
       ],
-      "via": "depends_on"
+      "via": "depends_on",
+      "optional": true
     },
     {
       "from": "ratatui",
       "to": "ratatui-widgets",
       "kind": "dependency",
-      "at": "ratatui/Cargo.toml",
+      "at": "ratatui/Cargo.toml:142",
       "scopes": [
         "runtime"
       ],
@@ -1232,17 +1745,19 @@
       "from": "ratatui",
       "to": "ratatui-termion",
       "kind": "dependency",
-      "at": "ratatui/Cargo.toml",
+      "at": "ratatui/Cargo.toml:146",
       "scopes": [
         "runtime"
       ],
-      "via": "depends_on"
+      "via": "depends_on",
+      "optional": true,
+      "when": "not(windows)"
     },
     {
       "from": "ratatui-calendar",
       "to": "ratatui-core",
       "kind": "dependency",
-      "at": "ratatui-calendar/Cargo.toml",
+      "at": "ratatui-calendar/Cargo.toml:30",
       "scopes": [
         "runtime"
       ],
@@ -1252,7 +1767,7 @@
       "from": "ratatui-calendar",
       "to": "ratatui-widgets",
       "kind": "dependency",
-      "at": "ratatui-calendar/Cargo.toml",
+      "at": "ratatui-calendar/Cargo.toml:31",
       "scopes": [
         "runtime"
       ],
@@ -1261,8 +1776,8 @@
     {
       "from": "ratatui-calendar",
       "to": "ratatui",
-      "kind": "dependency",
-      "at": "ratatui-calendar/Cargo.toml",
+      "kind": "dev-dependency",
+      "at": "ratatui-calendar/Cargo.toml:37",
       "scopes": [
         "test"
       ],
@@ -1272,7 +1787,7 @@
       "from": "ratatui-crossterm",
       "to": "ratatui-core",
       "kind": "dependency",
-      "at": "ratatui-crossterm/Cargo.toml",
+      "at": "ratatui-crossterm/Cargo.toml:63",
       "scopes": [
         "runtime"
       ],
@@ -1282,7 +1797,7 @@
       "from": "ratatui-macros",
       "to": "ratatui-core",
       "kind": "dependency",
-      "at": "ratatui-macros/Cargo.toml",
+      "at": "ratatui-macros/Cargo.toml:13",
       "scopes": [
         "runtime"
       ],
@@ -1292,7 +1807,7 @@
       "from": "ratatui-macros",
       "to": "ratatui-widgets",
       "kind": "dependency",
-      "at": "ratatui-macros/Cargo.toml",
+      "at": "ratatui-macros/Cargo.toml:14",
       "scopes": [
         "runtime"
       ],
@@ -1302,7 +1817,7 @@
       "from": "ratatui-termina",
       "to": "ratatui-core",
       "kind": "dependency",
-      "at": "ratatui-termina/Cargo.toml",
+      "at": "ratatui-termina/Cargo.toml:41",
       "scopes": [
         "runtime"
       ],
@@ -1311,8 +1826,8 @@
     {
       "from": "ratatui-termina",
       "to": "ratatui",
-      "kind": "dependency",
-      "at": "ratatui-termina/Cargo.toml",
+      "kind": "dev-dependency",
+      "at": "ratatui-termina/Cargo.toml:46",
       "scopes": [
         "test"
       ],
@@ -1322,7 +1837,7 @@
       "from": "ratatui-termion",
       "to": "ratatui-core",
       "kind": "dependency",
-      "at": "ratatui-termion/Cargo.toml",
+      "at": "ratatui-termion/Cargo.toml:33",
       "scopes": [
         "runtime"
       ],
@@ -1332,7 +1847,7 @@
       "from": "ratatui-termwiz",
       "to": "ratatui-core",
       "kind": "dependency",
-      "at": "ratatui-termwiz/Cargo.toml",
+      "at": "ratatui-termwiz/Cargo.toml:36",
       "scopes": [
         "runtime"
       ],
@@ -1341,8 +1856,8 @@
     {
       "from": "ratatui-termwiz",
       "to": "ratatui",
-      "kind": "dependency",
-      "at": "ratatui-termwiz/Cargo.toml",
+      "kind": "dev-dependency",
+      "at": "ratatui-termwiz/Cargo.toml:40",
       "scopes": [
         "test"
       ],
@@ -1352,7 +1867,7 @@
       "from": "ratatui-widgets",
       "to": "ratatui-core",
       "kind": "dependency",
-      "at": "ratatui-widgets/Cargo.toml",
+      "at": "ratatui-widgets/Cargo.toml:56",
       "scopes": [
         "runtime"
       ],
@@ -1361,25 +1876,686 @@
     {
       "from": "ratatui-widgets",
       "to": "ratatui",
-      "kind": "dependency",
-      "at": "ratatui-widgets/Cargo.toml",
+      "kind": "dev-dependency",
+      "at": "ratatui-widgets/Cargo.toml:66",
       "scopes": [
         "test"
       ],
       "via": "depends_on"
+    },
+    {
+      "from": ".",
+      "to": "advanced-widget-impl",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "async-github",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "canvas",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "chart",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "color-explorer",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "colors-rgb",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "constraint-explorer",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "constraints",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "custom-widget",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "demo",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "demo2",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "flex",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "gauge",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "hello-world",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "hyperlink",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "inline",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "inline-resizable",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "input-form",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "minimal",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "modifiers",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "mouse-drawing",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "panic",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "popup",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "release-header",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "scrollbar",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "table",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "table-detail-tea",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "todo-list",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "tracing",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "user-input",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "volatility-surface",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "weather",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "widget-ref-container",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "ratatui-state-examples",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "ratatui",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "ratatui-calendar",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "ratatui-core",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "ratatui-crossterm",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "ratatui-macros",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "ratatui-termina",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "ratatui-termion",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "ratatui-termwiz",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "ratatui-widgets",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "xtask",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "advanced-widget-impl",
+      "kind": "launches",
+      "at": "examples/vhs/advanced-widget-impl.tape:8",
+      "what": "A VHS script starts the program to record it."
+    },
+    {
+      "from": ".",
+      "to": "async-github",
+      "kind": "launches",
+      "at": "examples/vhs/async-github.tape:8",
+      "what": "A VHS script starts the program to record it."
+    },
+    {
+      "from": ".",
+      "to": "canvas",
+      "kind": "launches",
+      "at": "examples/vhs/canvas.tape:9",
+      "what": "A VHS script starts the program to record it."
+    },
+    {
+      "from": ".",
+      "to": "chart",
+      "kind": "launches",
+      "at": "examples/vhs/chart.tape:8",
+      "what": "A VHS script starts the program to record it."
+    },
+    {
+      "from": ".",
+      "to": "color-explorer",
+      "kind": "launches",
+      "at": "examples/vhs/color-explorer.tape:8",
+      "what": "A VHS script starts the program to record it."
+    },
+    {
+      "from": ".",
+      "to": "colors-rgb",
+      "kind": "launches",
+      "at": "examples/vhs/colors-rgb.tape:16",
+      "what": "A VHS script starts the program to record it."
+    },
+    {
+      "from": ".",
+      "to": "constraint-explorer",
+      "kind": "launches",
+      "at": "examples/vhs/constraint-explorer.tape:9",
+      "what": "A VHS script starts the program to record it."
+    },
+    {
+      "from": ".",
+      "to": "constraints",
+      "kind": "launches",
+      "at": "examples/vhs/constraints.tape:9",
+      "what": "A VHS script starts the program to record it."
+    },
+    {
+      "from": ".",
+      "to": "custom-widget",
+      "kind": "launches",
+      "at": "examples/vhs/custom-widget.tape:8",
+      "what": "A VHS script starts the program to record it."
+    },
+    {
+      "from": ".",
+      "to": "demo",
+      "kind": "launches",
+      "at": "examples/vhs/demo.tape:9",
+      "what": "A VHS script starts the program to record it."
+    },
+    {
+      "from": ".",
+      "to": "demo2",
+      "kind": "launches",
+      "at": "examples/vhs/demo2-destroy.tape:13",
+      "what": "A VHS script starts the program to record it."
+    },
+    {
+      "from": ".",
+      "to": "flex",
+      "kind": "launches",
+      "at": "examples/vhs/flex.tape:8",
+      "what": "A VHS script starts the program to record it."
+    },
+    {
+      "from": ".",
+      "to": "gauge",
+      "kind": "launches",
+      "at": "examples/vhs/gauge.tape:8",
+      "what": "A VHS script starts the program to record it."
+    },
+    {
+      "from": ".",
+      "to": "hello-world",
+      "kind": "launches",
+      "at": "examples/vhs/hello-world.tape:8",
+      "what": "A VHS script starts the program to record it."
+    },
+    {
+      "from": ".",
+      "to": "hyperlink",
+      "kind": "launches",
+      "at": "examples/vhs/hyperlink.tape:8",
+      "what": "A VHS script starts the program to record it."
+    },
+    {
+      "from": ".",
+      "to": "inline-resizable",
+      "kind": "launches",
+      "at": "examples/vhs/inline-resizable.tape:7",
+      "what": "A VHS script starts the program to record it."
+    },
+    {
+      "from": ".",
+      "to": "inline",
+      "kind": "launches",
+      "at": "examples/vhs/inline.tape:7",
+      "what": "A VHS script starts the program to record it."
+    },
+    {
+      "from": ".",
+      "to": "minimal",
+      "kind": "launches",
+      "at": "examples/vhs/minimal.tape:8",
+      "what": "A VHS script starts the program to record it."
+    },
+    {
+      "from": ".",
+      "to": "modifiers",
+      "kind": "launches",
+      "at": "examples/vhs/modifiers.tape:11",
+      "what": "A VHS script starts the program to record it."
+    },
+    {
+      "from": ".",
+      "to": "panic",
+      "kind": "launches",
+      "at": "examples/vhs/panic.tape:7",
+      "what": "A VHS script starts the program to record it."
+    },
+    {
+      "from": ".",
+      "to": "popup",
+      "kind": "launches",
+      "at": "examples/vhs/popup.tape:8",
+      "what": "A VHS script starts the program to record it."
+    },
+    {
+      "from": ".",
+      "to": "release-header",
+      "kind": "launches",
+      "at": "examples/vhs/release-header.tape:13",
+      "what": "A VHS script starts the program to record it."
+    },
+    {
+      "from": ".",
+      "to": "scrollbar",
+      "kind": "launches",
+      "at": "examples/vhs/scrollbar.tape:8",
+      "what": "A VHS script starts the program to record it."
+    },
+    {
+      "from": ".",
+      "to": "table-detail-tea",
+      "kind": "launches",
+      "at": "examples/vhs/table-detail-tea.tape:8",
+      "what": "A VHS script starts the program to record it."
+    },
+    {
+      "from": ".",
+      "to": "table",
+      "kind": "launches",
+      "at": "examples/vhs/table.tape:8",
+      "what": "A VHS script starts the program to record it."
+    },
+    {
+      "from": ".",
+      "to": "todo-list",
+      "kind": "launches",
+      "at": "examples/vhs/todo-list.tape:8",
+      "what": "A VHS script starts the program to record it."
+    },
+    {
+      "from": ".",
+      "to": "tracing",
+      "kind": "launches",
+      "at": "examples/vhs/tracing.tape:7",
+      "what": "A VHS script starts the program to record it."
+    },
+    {
+      "from": ".",
+      "to": "user-input",
+      "kind": "launches",
+      "at": "examples/vhs/user-input.tape:8",
+      "what": "A VHS script starts the program to record it."
+    },
+    {
+      "from": ".",
+      "to": "volatility-surface",
+      "kind": "launches",
+      "at": "examples/vhs/volatility-surface.tape:9",
+      "what": "A VHS script starts the program to record it."
+    },
+    {
+      "from": "xtask",
+      "to": "ratatui-crossterm",
+      "kind": "tests",
+      "at": "xtask/src/commands.rs:200",
+      "what": "test-libs runs the unit tests of this crate once with Crossterm 0.28 and once with 0.29. The other default crates are tested together through cargo-hack."
+    },
+    {
+      "from": "xtask",
+      "to": "ratatui",
+      "kind": "tests",
+      "at": "xtask/src/commands/check.rs:62",
+      "what": "check --all-features reads the dependency tree and fails when one Crossterm feature brings in another version."
+    },
+    {
+      "from": "xtask",
+      "to": "ratatui-calendar",
+      "kind": "docs",
+      "at": "xtask/src/commands/rdme.rs:18",
+      "what": "The readme command writes or checks the README of the crate from its crate documentation, with cargo-rdme."
+    },
+    {
+      "from": "xtask",
+      "to": "ratatui-core",
+      "kind": "docs",
+      "at": "xtask/src/commands/rdme.rs:19",
+      "what": "The readme command writes or checks the README of the crate from its crate documentation, with cargo-rdme."
+    },
+    {
+      "from": "xtask",
+      "to": "ratatui-crossterm",
+      "kind": "docs",
+      "at": "xtask/src/commands/rdme.rs:20",
+      "what": "The readme command writes or checks the README of the crate from its crate documentation, with cargo-rdme."
+    },
+    {
+      "from": "xtask",
+      "to": "ratatui-macros",
+      "kind": "docs",
+      "at": "xtask/src/commands/rdme.rs:21",
+      "what": "The readme command writes or checks the README of the crate from its crate documentation, with cargo-rdme."
+    },
+    {
+      "from": "xtask",
+      "to": "ratatui-termion",
+      "kind": "docs",
+      "at": "xtask/src/commands/rdme.rs:22",
+      "what": "The readme command writes or checks the README of the crate from its crate documentation, with cargo-rdme."
+    },
+    {
+      "from": "xtask",
+      "to": "ratatui-termina",
+      "kind": "docs",
+      "at": "xtask/src/commands/rdme.rs:23",
+      "what": "The readme command writes or checks the README of the crate from its crate documentation, with cargo-rdme."
+    },
+    {
+      "from": "xtask",
+      "to": "ratatui-termwiz",
+      "kind": "docs",
+      "at": "xtask/src/commands/rdme.rs:24",
+      "what": "The readme command writes or checks the README of the crate from its crate documentation, with cargo-rdme."
+    },
+    {
+      "from": "xtask",
+      "to": "ratatui-widgets",
+      "kind": "docs",
+      "at": "xtask/src/commands/rdme.rs:25",
+      "what": "The readme command writes or checks the README of the crate from its crate documentation, with cargo-rdme."
     }
   ],
   "externals": [
     {
       "name": "Interactive terminal",
       "type": "dispositivo",
-      "declared_in": "ratatui-crossterm/src/lib.rs:284"
+      "declared_in": "ratatui-crossterm/src/lib.rs:284",
+      "used_by": [
+        "ratatui-crossterm/src/lib.rs:284",
+        "ratatui-termion/src/lib.rs:267",
+        "ratatui-termina/src/lib.rs:192",
+        "ratatui-termwiz/src/lib.rs:309",
+        "ratatui/src/init.rs:467",
+        "ratatui/src/init.rs:626",
+        "examples/apps/hello-world/src/main.rs:54",
+        "examples/apps/async-github/src/main.rs:76",
+        "examples/apps/demo/src/crossterm.rs:57",
+        "examples/apps/demo/src/termion.rs:74",
+        "examples/apps/demo/src/termina.rs:71",
+        "examples/apps/demo/src/termwiz.rs:46",
+        "examples/apps/mouse-drawing/src/main.rs:41",
+        "examples/concepts/state/src/lib.rs:5"
+      ]
     },
     {
       "name": "Github Actions",
       "type": "servizio o API",
       "registry": "github.actions",
-      "declared_in": ".github/workflows/ci.yml:288"
+      "declared_in": ".github/workflows/ci.yml:1",
+      "used_by": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-plz.yml",
+        ".github/workflows/daily.yml",
+        ".github/workflows/check-pr.yml",
+        ".github/workflows/check-dependencies.yml",
+        ".github/workflows/check-semver.yml",
+        ".github/workflows/zizmor.yml"
+      ]
+    },
+    {
+      "name": "GitHub",
+      "registry": "github",
+      "type": "servizio o API",
+      "url": "https://api.github.com",
+      "declared_in": "examples/apps/async-github/src/main.rs:150",
+      "used_by": [
+        "examples/apps/async-github/src/main.rs:150",
+        ".github/workflows/check-pr.yml:27",
+        ".github/workflows/check-pr.yml:32",
+        ".github/workflows/check-pr.yml:47",
+        ".github/workflows/check-pr.yml:77",
+        ".github/workflows/daily.yml:79",
+        ".github/workflows/daily.yml:82",
+        ".github/workflows/daily.yml:84",
+        ".github/workflows/daily.yml:86",
+        ".github/workflows/release-plz.yml:40",
+        ".github/workflows/release-plz.yml:70",
+        ".github/workflows/zizmor.yml:26",
+        "examples/vhs/generate.bash:43"
+      ],
+      "note": "The async example lists pull requests without a token. The workflows write releases, release pull requests, comments, labels, issues and security findings."
+    },
+    {
+      "name": "crates.io",
+      "registry": "crates-io",
+      "type": "servizio o API",
+      "url": "https://crates.io",
+      "declared_in": ".config/deny.toml:45",
+      "used_by": [
+        ".github/workflows/release-plz.yml:35",
+        ".github/workflows/release-plz.yml:40",
+        ".github/workflows/release-plz.yml:70",
+        ".github/workflows/check-semver.yml:22",
+        "Cargo.lock:8"
+      ],
+      "note": "Source of the locked crates and destination of the releases. The release job gets a short-lived token through the identity of the workflow."
+    },
+    {
+      "name": "Codecov",
+      "registry": "codecov",
+      "type": "servizio o API",
+      "declared_in": "codecov.yml:1",
+      "used_by": [
+        ".github/workflows/ci.yml:135"
+      ]
+    },
+    {
+      "name": "Dependabot",
+      "registry": "dependabot",
+      "type": "servizio o API",
+      "declared_in": ".github/dependabot.yml:6",
+      "used_by": [
+        ".github/dependabot.yml:9",
+        ".github/dependabot.yml:30"
+      ]
+    },
+    {
+      "name": "docs.rs",
+      "type": "servizio o API",
+      "url": "https://docs.rs",
+      "declared_in": "ratatui/Cargo.toml:16",
+      "used_by": [
+        "ratatui/Cargo.toml:16",
+        "ratatui-calendar/Cargo.toml:16",
+        "ratatui-core/Cargo.toml:19",
+        "ratatui-crossterm/Cargo.toml:16",
+        "ratatui-termina/Cargo.toml:16",
+        "ratatui-termion/Cargo.toml:16",
+        "ratatui-termwiz/Cargo.toml:16",
+        "ratatui-widgets/Cargo.toml:18"
+      ],
+      "note": "It builds the documentation of a published version with these settings. No step of the repository calls it: ratatui-macros has only the address."
+    },
+    {
+      "name": "RustSec Advisory Database",
+      "type": "servizio o API",
+      "declared_in": ".config/deny.toml:30",
+      "used_by": [
+        ".github/workflows/check-dependencies.yml:43",
+        ".github/workflows/daily.yml:45"
+      ],
+      "note": "Default source of the advisories of cargo-deny. The configuration does not name another one."
+    },
+    {
+      "name": "Local cargo and maintenance commands",
+      "type": "altro",
+      "declared_in": "xtask/src/main.rs:78",
+      "used_by": [
+        "xtask/src/main.rs:78",
+        "xtask/src/main.rs:86",
+        "xtask/src/commands/check.rs:58",
+        "xtask/src/commands/format.rs:37",
+        "xtask/src/commands/typos.rs:19",
+        "xtask/src/commands.rs:152",
+        "examples/vhs/generate.bash:33"
+      ],
+      "note": "Programs that must be installed on the computer: cargo and its subcommands, tombi, typos, markdownlint-cli2, vhs."
     }
   ],
   "entry_points": {
@@ -1388,18 +2564,692 @@
         "module": "ratatui",
         "symbol": "ratatui/src/init.rs::run",
         "at": "ratatui/src/init.rs:323"
+      },
+      {
+        "module": "ratatui",
+        "symbol": "ratatui/src/init.rs::run_with_options",
+        "at": "ratatui/src/init.rs:379",
+        "what": "The same with the options of the caller, for example an inline viewport."
+      },
+      {
+        "module": "ratatui",
+        "symbol": "ratatui/src/init.rs::init",
+        "at": "ratatui/src/init.rs:433",
+        "what": "Starts the terminal and panics when that fails."
+      },
+      {
+        "module": "ratatui",
+        "symbol": "ratatui/src/init.rs::try_init",
+        "at": "ratatui/src/init.rs:465",
+        "what": "Sets the panic hook, turns raw mode on and enters the alternate screen."
+      },
+      {
+        "module": "ratatui",
+        "symbol": "ratatui/src/init.rs::init_with_options",
+        "at": "ratatui/src/init.rs:517"
+      },
+      {
+        "module": "ratatui",
+        "symbol": "ratatui/src/init.rs::try_init_with_options",
+        "at": "ratatui/src/init.rs:560",
+        "what": "Does not enter the alternate screen."
+      },
+      {
+        "module": "ratatui",
+        "symbol": "ratatui/src/init.rs::restore",
+        "at": "ratatui/src/init.rs:592",
+        "what": "Restores the terminal and prints an error when that fails."
+      },
+      {
+        "module": "ratatui",
+        "symbol": "ratatui/src/init.rs::try_restore",
+        "at": "ratatui/src/init.rs:622"
+      },
+      {
+        "module": "ratatui-core",
+        "symbol": "ratatui-core/src/terminal/init.rs::new",
+        "at": "ratatui-core/src/terminal/init.rs:56"
+      },
+      {
+        "module": "ratatui-core",
+        "symbol": "ratatui-core/src/terminal/init.rs::with_options",
+        "at": "ratatui-core/src/terminal/init.rs:122"
+      },
+      {
+        "module": "ratatui-core",
+        "symbol": "ratatui-core/src/terminal/render.rs::draw",
+        "at": "ratatui-core/src/terminal/render.rs:81"
+      },
+      {
+        "module": "ratatui-core",
+        "symbol": "ratatui-core/src/terminal/render.rs::try_draw",
+        "at": "ratatui-core/src/terminal/render.rs:189"
+      },
+      {
+        "module": "ratatui-core",
+        "symbol": "ratatui-core/src/terminal/insert.rs::insert_before",
+        "at": "ratatui-core/src/terminal/insert.rs:109"
+      },
+      {
+        "module": "ratatui-core",
+        "symbol": "ratatui-core/src/terminal/resize.rs::resize",
+        "at": "ratatui-core/src/terminal/resize.rs:23"
+      },
+      {
+        "module": "ratatui-core",
+        "symbol": "ratatui-core/src/terminal/frame.rs::render_widget",
+        "at": "ratatui-core/src/terminal/frame.rs:106"
+      },
+      {
+        "module": "ratatui-core",
+        "symbol": "ratatui-core/src/terminal/frame.rs::render_stateful_widget",
+        "at": "ratatui-core/src/terminal/frame.rs:147"
+      },
+      {
+        "module": "ratatui-core",
+        "symbol": "ratatui-core/src/layout/layout.rs::split",
+        "at": "ratatui-core/src/layout/layout.rs:725"
+      },
+      {
+        "module": "ratatui-core",
+        "symbol": "ratatui-core/src/layout/layout.rs::init_cache",
+        "at": "ratatui-core/src/layout/layout.rs:347"
+      },
+      {
+        "module": "ratatui-core",
+        "symbol": "ratatui-core/src/backend.rs::Backend",
+        "at": "ratatui-core/src/backend.rs:160"
+      },
+      {
+        "module": "ratatui-core",
+        "symbol": "ratatui-core/src/backend/test.rs::TestBackend",
+        "at": "ratatui-core/src/backend/test.rs:32"
+      },
+      {
+        "module": "ratatui-core",
+        "symbol": "ratatui-core/src/widgets/widget.rs::Widget",
+        "at": "ratatui-core/src/widgets/widget.rs:70"
+      },
+      {
+        "module": "ratatui-core",
+        "symbol": "ratatui-core/src/widgets/stateful_widget.rs::StatefulWidget",
+        "at": "ratatui-core/src/widgets/stateful_widget.rs:124"
+      },
+      {
+        "module": "ratatui-widgets",
+        "symbol": "ratatui-widgets/src/barchart.rs::BarChart",
+        "at": "ratatui-widgets/src/barchart.rs:83"
+      },
+      {
+        "module": "ratatui-widgets",
+        "symbol": "ratatui-widgets/src/block.rs::Block",
+        "at": "ratatui-widgets/src/block.rs:217"
+      },
+      {
+        "module": "ratatui-widgets",
+        "symbol": "ratatui-widgets/src/canvas.rs::Canvas",
+        "at": "ratatui-widgets/src/canvas.rs:723"
+      },
+      {
+        "module": "ratatui-widgets",
+        "symbol": "ratatui-widgets/src/chart.rs::Chart",
+        "at": "ratatui-widgets/src/chart.rs:528"
+      },
+      {
+        "module": "ratatui-widgets",
+        "symbol": "ratatui-widgets/src/clear.rs::Clear",
+        "at": "ratatui-widgets/src/clear.rs:30"
+      },
+      {
+        "module": "ratatui-widgets",
+        "symbol": "ratatui-widgets/src/fill.rs::Fill",
+        "at": "ratatui-widgets/src/fill.rs:51"
+      },
+      {
+        "module": "ratatui-widgets",
+        "symbol": "ratatui-widgets/src/gauge.rs::Gauge",
+        "at": "ratatui-widgets/src/gauge.rs:45"
+      },
+      {
+        "module": "ratatui-widgets",
+        "symbol": "ratatui-widgets/src/gauge.rs::LineGauge",
+        "at": "ratatui-widgets/src/gauge.rs:274"
+      },
+      {
+        "module": "ratatui-widgets",
+        "symbol": "ratatui-widgets/src/list.rs::List",
+        "at": "ratatui-widgets/src/list.rs:110"
+      },
+      {
+        "module": "ratatui-widgets",
+        "symbol": "ratatui-widgets/src/logo.rs::RatatuiLogo",
+        "at": "ratatui-widgets/src/logo.rs:59"
+      },
+      {
+        "module": "ratatui-widgets",
+        "symbol": "ratatui-widgets/src/mascot.rs::RatatuiMascot",
+        "at": "ratatui-widgets/src/mascot.rs:66"
+      },
+      {
+        "module": "ratatui-widgets",
+        "symbol": "ratatui-widgets/src/paragraph.rs::Paragraph",
+        "at": "ratatui-widgets/src/paragraph.rs:84"
+      },
+      {
+        "module": "ratatui-widgets",
+        "symbol": "ratatui-widgets/src/scrollbar.rs::Scrollbar",
+        "at": "ratatui-widgets/src/scrollbar.rs:83"
+      },
+      {
+        "module": "ratatui-widgets",
+        "symbol": "ratatui-widgets/src/sparkline.rs::Sparkline",
+        "at": "ratatui-widgets/src/sparkline.rs:71"
+      },
+      {
+        "module": "ratatui-widgets",
+        "symbol": "ratatui-widgets/src/table.rs::Table",
+        "at": "ratatui-widgets/src/table.rs:235"
+      },
+      {
+        "module": "ratatui-widgets",
+        "symbol": "ratatui-widgets/src/tabs.rs::Tabs",
+        "at": "ratatui-widgets/src/tabs.rs:51"
+      },
+      {
+        "module": "ratatui-calendar",
+        "symbol": "ratatui-calendar/src/lib.rs::Monthly",
+        "at": "ratatui-calendar/src/lib.rs:156"
+      },
+      {
+        "module": "ratatui-macros",
+        "symbol": "ratatui-macros/src/layout.rs::constraint",
+        "at": "ratatui-macros/src/layout.rs:21"
+      },
+      {
+        "module": "ratatui-macros",
+        "symbol": "ratatui-macros/src/layout.rs::constraints",
+        "at": "ratatui-macros/src/layout.rs:77"
+      },
+      {
+        "module": "ratatui-macros",
+        "symbol": "ratatui-macros/src/layout.rs::vertical",
+        "at": "ratatui-macros/src/layout.rs:178"
+      },
+      {
+        "module": "ratatui-macros",
+        "symbol": "ratatui-macros/src/layout.rs::horizontal",
+        "at": "ratatui-macros/src/layout.rs:199"
+      },
+      {
+        "module": "ratatui-macros",
+        "symbol": "ratatui-macros/src/line.rs::line",
+        "at": "ratatui-macros/src/line.rs:53"
+      },
+      {
+        "module": "ratatui-macros",
+        "symbol": "ratatui-macros/src/row.rs::row",
+        "at": "ratatui-macros/src/row.rs:51"
+      },
+      {
+        "module": "ratatui-macros",
+        "symbol": "ratatui-macros/src/span.rs::span",
+        "at": "ratatui-macros/src/span.rs:98"
+      },
+      {
+        "module": "ratatui-macros",
+        "symbol": "ratatui-macros/src/text.rs::text",
+        "at": "ratatui-macros/src/text.rs:55"
+      },
+      {
+        "module": "ratatui-crossterm",
+        "symbol": "ratatui-crossterm/src/lib.rs::CrosstermBackend",
+        "at": "ratatui-crossterm/src/lib.rs:165"
+      },
+      {
+        "module": "ratatui-termion",
+        "symbol": "ratatui-termion/src/lib.rs::TermionBackend",
+        "at": "ratatui-termion/src/lib.rs:97"
+      },
+      {
+        "module": "ratatui-termina",
+        "symbol": "ratatui-termina/src/lib.rs::TerminaBackend",
+        "at": "ratatui-termina/src/lib.rs:82"
+      },
+      {
+        "module": "ratatui-termwiz",
+        "symbol": "ratatui-termwiz/src/lib.rs::TermwizBackend",
+        "at": "ratatui-termwiz/src/lib.rs:100"
       }
     ],
     "cli": [
+      {
+        "module": "xtask",
+        "symbol": "xtask/src/main.rs::main",
+        "at": "xtask/src/main.rs:38"
+      }
+    ],
+    "cli_subcommand": [
+      {
+        "module": "xtask",
+        "name": "ci",
+        "at": "xtask/src/commands.rs:31"
+      },
+      {
+        "module": "xtask",
+        "name": "lint",
+        "at": "xtask/src/commands.rs:35"
+      },
+      {
+        "module": "xtask",
+        "name": "build",
+        "at": "xtask/src/commands.rs:39"
+      },
+      {
+        "module": "xtask",
+        "name": "check",
+        "at": "xtask/src/commands.rs:42"
+      },
+      {
+        "module": "xtask",
+        "name": "test",
+        "at": "xtask/src/commands.rs:46"
+      },
+      {
+        "module": "xtask",
+        "name": "check-backend",
+        "at": "xtask/src/commands.rs:50"
+      },
+      {
+        "module": "xtask",
+        "name": "readme",
+        "at": "xtask/src/commands.rs:54"
+      },
+      {
+        "module": "xtask",
+        "name": "coverage",
+        "at": "xtask/src/commands.rs:58"
+      },
+      {
+        "module": "xtask",
+        "name": "clippy",
+        "at": "xtask/src/commands.rs:62"
+      },
+      {
+        "module": "xtask",
+        "name": "docs",
+        "at": "xtask/src/commands.rs:66"
+      },
+      {
+        "module": "xtask",
+        "name": "format",
+        "at": "xtask/src/commands.rs:70"
+      },
+      {
+        "module": "xtask",
+        "name": "lint-markdown",
+        "at": "xtask/src/commands.rs:74"
+      },
+      {
+        "module": "xtask",
+        "name": "typos",
+        "at": "xtask/src/commands.rs:78"
+      },
+      {
+        "module": "xtask",
+        "name": "udeps",
+        "at": "xtask/src/commands.rs:81"
+      },
+      {
+        "module": "xtask",
+        "name": "test-backend",
+        "at": "xtask/src/commands.rs:85"
+      },
+      {
+        "module": "xtask",
+        "name": "test-docs",
+        "at": "xtask/src/commands.rs:89"
+      },
+      {
+        "module": "xtask",
+        "name": "test-libs",
+        "at": "xtask/src/commands.rs:93"
+      },
+      {
+        "module": "xtask",
+        "name": "hack",
+        "at": "xtask/src/commands.rs:97"
+      }
+    ],
+    "example": [
+      {
+        "module": "advanced-widget-impl",
+        "symbol": "examples/apps/advanced-widget-impl/src/main.rs::main",
+        "at": "examples/apps/advanced-widget-impl/src/main.rs:22"
+      },
+      {
+        "module": "async-github",
+        "symbol": "examples/apps/async-github/src/main.rs::main",
+        "at": "examples/apps/async-github/src/main.rs:49"
+      },
+      {
+        "module": "canvas",
+        "symbol": "examples/apps/canvas/src/main.rs::main",
+        "at": "examples/apps/canvas/src/main.rs:30"
+      },
+      {
+        "module": "chart",
+        "symbol": "examples/apps/chart/src/main.rs::main",
+        "at": "examples/apps/chart/src/main.rs:22"
+      },
+      {
+        "module": "color-explorer",
+        "symbol": "examples/apps/color-explorer/src/main.rs::main",
+        "at": "examples/apps/color-explorer/src/main.rs:20"
+      },
+      {
+        "module": "colors-rgb",
+        "symbol": "examples/apps/colors-rgb/src/main.rs::main",
+        "at": "examples/apps/colors-rgb/src/main.rs:32"
+      },
+      {
+        "module": "constraint-explorer",
+        "symbol": "examples/apps/constraint-explorer/src/main.rs::main",
+        "at": "examples/apps/constraint-explorer/src/main.rs:27"
+      },
+      {
+        "module": "constraints",
+        "symbol": "examples/apps/constraints/src/main.rs::main",
+        "at": "examples/apps/constraints/src/main.rs:34"
+      },
+      {
+        "module": "custom-widget",
+        "symbol": "examples/apps/custom-widget/src/main.rs::main",
+        "at": "examples/apps/custom-widget/src/main.rs:24"
+      },
+      {
+        "module": "demo",
+        "symbol": "examples/apps/demo/src/main.rs::main",
+        "at": "examples/apps/demo/src/main.rs:45"
+      },
+      {
+        "module": "demo2",
+        "symbol": "examples/apps/demo2/src/main.rs::main",
+        "at": "examples/apps/demo2/src/main.rs:40"
+      },
+      {
+        "module": "flex",
+        "symbol": "examples/apps/flex/src/main.rs::main",
+        "at": "examples/apps/flex/src/main.rs:29"
+      },
+      {
+        "module": "gauge",
+        "symbol": "examples/apps/gauge/src/main.rs::main",
+        "at": "examples/apps/gauge/src/main.rs:44"
+      },
       {
         "module": "hello-world",
         "symbol": "examples/apps/hello-world/src/main.rs::main",
         "at": "examples/apps/hello-world/src/main.rs:22"
       },
       {
-        "module": "xtask",
-        "symbol": "xtask/src/main.rs::main",
-        "at": "xtask/src/main.rs:38"
+        "module": "hyperlink",
+        "symbol": "examples/apps/hyperlink/src/main.rs::main",
+        "at": "examples/apps/hyperlink/src/main.rs:18"
+      },
+      {
+        "module": "inline",
+        "symbol": "examples/apps/inline/src/main.rs::main",
+        "at": "examples/apps/inline/src/main.rs:52"
+      },
+      {
+        "module": "inline-resizable",
+        "symbol": "examples/apps/inline-resizable/src/main.rs::main",
+        "at": "examples/apps/inline-resizable/src/main.rs:35"
+      },
+      {
+        "module": "input-form",
+        "symbol": "examples/apps/input-form/src/main.rs::main",
+        "at": "examples/apps/input-form/src/main.rs:27"
+      },
+      {
+        "module": "minimal",
+        "symbol": "examples/apps/minimal/src/main.rs::main",
+        "at": "examples/apps/minimal/src/main.rs:14"
+      },
+      {
+        "module": "modifiers",
+        "symbol": "examples/apps/modifiers/src/main.rs::main",
+        "at": "examples/apps/modifiers/src/main.rs:46"
+      },
+      {
+        "module": "mouse-drawing",
+        "symbol": "examples/apps/mouse-drawing/src/main.rs::main",
+        "at": "examples/apps/mouse-drawing/src/main.rs:22"
+      },
+      {
+        "module": "panic",
+        "symbol": "examples/apps/panic/src/main.rs::main",
+        "at": "examples/apps/panic/src/main.rs:44"
+      },
+      {
+        "module": "popup",
+        "symbol": "examples/apps/popup/src/main.rs::main",
+        "at": "examples/apps/popup/src/main.rs:19"
+      },
+      {
+        "module": "release-header",
+        "symbol": "examples/apps/release-header/src/main.rs::main",
+        "at": "examples/apps/release-header/src/main.rs:55"
+      },
+      {
+        "module": "scrollbar",
+        "symbol": "examples/apps/scrollbar/src/main.rs::main",
+        "at": "examples/apps/scrollbar/src/main.rs:30"
+      },
+      {
+        "module": "table",
+        "symbol": "examples/apps/table/src/main.rs::main",
+        "at": "examples/apps/table/src/main.rs:35"
+      },
+      {
+        "module": "table-detail-tea",
+        "symbol": "examples/apps/table-detail-tea/src/main.rs::main",
+        "at": "examples/apps/table-detail-tea/src/main.rs:409"
+      },
+      {
+        "module": "todo-list",
+        "symbol": "examples/apps/todo-list/src/main.rs::main",
+        "at": "examples/apps/todo-list/src/main.rs:28"
+      },
+      {
+        "module": "tracing",
+        "symbol": "examples/apps/tracing/src/main.rs::main",
+        "at": "examples/apps/tracing/src/main.rs:33"
+      },
+      {
+        "module": "user-input",
+        "symbol": "examples/apps/user-input/src/main.rs::main",
+        "at": "examples/apps/user-input/src/main.rs:31"
+      },
+      {
+        "module": "volatility-surface",
+        "symbol": "examples/apps/volatility-surface/src/main.rs::main",
+        "at": "examples/apps/volatility-surface/src/main.rs:23"
+      },
+      {
+        "module": "weather",
+        "symbol": "examples/apps/weather/src/main.rs::main",
+        "at": "examples/apps/weather/src/main.rs:20"
+      },
+      {
+        "module": "widget-ref-container",
+        "symbol": "examples/apps/widget-ref-container/src/main.rs::main",
+        "at": "examples/apps/widget-ref-container/src/main.rs:22"
+      },
+      {
+        "module": "ratatui-state-examples",
+        "symbol": "examples/concepts/state/src/bin/component-trait.rs::main",
+        "at": "examples/concepts/state/src/bin/component-trait.rs:47"
+      },
+      {
+        "module": "ratatui-state-examples",
+        "symbol": "examples/concepts/state/src/bin/immutable-consuming.rs::main",
+        "at": "examples/concepts/state/src/bin/immutable-consuming.rs:47"
+      },
+      {
+        "module": "ratatui-state-examples",
+        "symbol": "examples/concepts/state/src/bin/immutable-function.rs::main",
+        "at": "examples/concepts/state/src/bin/immutable-function.rs:46"
+      },
+      {
+        "module": "ratatui-state-examples",
+        "symbol": "examples/concepts/state/src/bin/immutable-shared-ref.rs::main",
+        "at": "examples/concepts/state/src/bin/immutable-shared-ref.rs:46"
+      },
+      {
+        "module": "ratatui-state-examples",
+        "symbol": "examples/concepts/state/src/bin/mutable-function.rs::main",
+        "at": "examples/concepts/state/src/bin/mutable-function.rs:47"
+      },
+      {
+        "module": "ratatui-state-examples",
+        "symbol": "examples/concepts/state/src/bin/mutable-widget.rs::main",
+        "at": "examples/concepts/state/src/bin/mutable-widget.rs:48"
+      },
+      {
+        "module": "ratatui-state-examples",
+        "symbol": "examples/concepts/state/src/bin/nested-mutable-widget.rs::main",
+        "at": "examples/concepts/state/src/bin/nested-mutable-widget.rs:50"
+      },
+      {
+        "module": "ratatui-state-examples",
+        "symbol": "examples/concepts/state/src/bin/nested-stateful-widget.rs::main",
+        "at": "examples/concepts/state/src/bin/nested-stateful-widget.rs:51"
+      },
+      {
+        "module": "ratatui-state-examples",
+        "symbol": "examples/concepts/state/src/bin/refcell.rs::main",
+        "at": "examples/concepts/state/src/bin/refcell.rs:59"
+      },
+      {
+        "module": "ratatui-state-examples",
+        "symbol": "examples/concepts/state/src/bin/stateful-widget.rs::main",
+        "at": "examples/concepts/state/src/bin/stateful-widget.rs:50"
+      },
+      {
+        "module": "ratatui-state-examples",
+        "symbol": "examples/concepts/state/src/bin/widget-with-mutable-ref.rs::main",
+        "at": "examples/concepts/state/src/bin/widget-with-mutable-ref.rs:57"
+      },
+      {
+        "module": "ratatui-calendar",
+        "symbol": "ratatui-calendar/examples/calendar-explorer.rs::main",
+        "at": "ratatui-calendar/examples/calendar-explorer.rs:36"
+      },
+      {
+        "module": "ratatui-calendar",
+        "symbol": "ratatui-calendar/examples/calendar.rs::main",
+        "at": "ratatui-calendar/examples/calendar.rs:28"
+      },
+      {
+        "module": "ratatui-calendar",
+        "symbol": "ratatui-calendar/examples/chrono.rs::main",
+        "at": "ratatui-calendar/examples/chrono.rs:22"
+      },
+      {
+        "module": "ratatui-calendar",
+        "symbol": "ratatui-calendar/examples/minimal.rs::main",
+        "at": "ratatui-calendar/examples/minimal.rs:20"
+      },
+      {
+        "module": "ratatui-calendar",
+        "symbol": "ratatui-calendar/examples/time.rs::main",
+        "at": "ratatui-calendar/examples/time.rs:21"
+      },
+      {
+        "module": "ratatui-termina",
+        "symbol": "ratatui-termina/examples/termina.rs::main",
+        "at": "ratatui-termina/examples/termina.rs:28"
+      },
+      {
+        "module": "ratatui-widgets",
+        "symbol": "ratatui-widgets/examples/barchart-grouped.rs::main",
+        "at": "ratatui-widgets/examples/barchart-grouped.rs:27"
+      },
+      {
+        "module": "ratatui-widgets",
+        "symbol": "ratatui-widgets/examples/barchart.rs::main",
+        "at": "ratatui-widgets/examples/barchart.rs:25"
+      },
+      {
+        "module": "ratatui-widgets",
+        "symbol": "ratatui-widgets/examples/block.rs::main",
+        "at": "ratatui-widgets/examples/block.rs:25"
+      },
+      {
+        "module": "ratatui-widgets",
+        "symbol": "ratatui-widgets/examples/canvas.rs::main",
+        "at": "ratatui-widgets/examples/canvas.rs:26"
+      },
+      {
+        "module": "ratatui-widgets",
+        "symbol": "ratatui-widgets/examples/chart.rs::main",
+        "at": "ratatui-widgets/examples/chart.rs:26"
+      },
+      {
+        "module": "ratatui-widgets",
+        "symbol": "ratatui-widgets/examples/collapsed-borders.rs::main",
+        "at": "ratatui-widgets/examples/collapsed-borders.rs:28"
+      },
+      {
+        "module": "ratatui-widgets",
+        "symbol": "ratatui-widgets/examples/gauge.rs::main",
+        "at": "ratatui-widgets/examples/gauge.rs:25"
+      },
+      {
+        "module": "ratatui-widgets",
+        "symbol": "ratatui-widgets/examples/line-gauge.rs::main",
+        "at": "ratatui-widgets/examples/line-gauge.rs:28"
+      },
+      {
+        "module": "ratatui-widgets",
+        "symbol": "ratatui-widgets/examples/list.rs::main",
+        "at": "ratatui-widgets/examples/list.rs:24"
+      },
+      {
+        "module": "ratatui-widgets",
+        "symbol": "ratatui-widgets/examples/logo.rs::main",
+        "at": "ratatui-widgets/examples/logo.rs:25"
+      },
+      {
+        "module": "ratatui-widgets",
+        "symbol": "ratatui-widgets/examples/paragraph.rs::main",
+        "at": "ratatui-widgets/examples/paragraph.rs:25"
+      },
+      {
+        "module": "ratatui-widgets",
+        "symbol": "ratatui-widgets/examples/scrollbar.rs::main",
+        "at": "ratatui-widgets/examples/scrollbar.rs:26"
+      },
+      {
+        "module": "ratatui-widgets",
+        "symbol": "ratatui-widgets/examples/shadow.rs::main",
+        "at": "ratatui-widgets/examples/shadow.rs:25"
+      },
+      {
+        "module": "ratatui-widgets",
+        "symbol": "ratatui-widgets/examples/sparkline.rs::main",
+        "at": "ratatui-widgets/examples/sparkline.rs:27"
+      },
+      {
+        "module": "ratatui-widgets",
+        "symbol": "ratatui-widgets/examples/table.rs::main",
+        "at": "ratatui-widgets/examples/table.rs:25"
+      },
+      {
+        "module": "ratatui-widgets",
+        "symbol": "ratatui-widgets/examples/tabs.rs::main",
+        "at": "ratatui-widgets/examples/tabs.rs:25"
       }
     ],
     "test": [
@@ -1407,6 +3257,261 @@
         "module": "ratatui-macros",
         "at": "ratatui-macros/tests/macros.rs:103",
         "name": "Trybuild UI tests"
+      },
+      {
+        "module": "ratatui",
+        "name": "backend_termion_should_only_write_diffs",
+        "at": "ratatui/tests/backend_termion.rs:3"
+      },
+      {
+        "module": "ratatui",
+        "name": "default_state_serialize",
+        "at": "ratatui/tests/state_serde.rs:119"
+      },
+      {
+        "module": "ratatui",
+        "name": "render_dyn_widgets",
+        "at": "ratatui/tests/stateful_widget_ref_dyn.rs:57"
+      },
+      {
+        "module": "ratatui",
+        "name": "barchart_can_be_stylized",
+        "at": "ratatui/tests/stylize.rs:9"
+      },
+      {
+        "module": "ratatui",
+        "name": "swap_buffer_clears_prev_buffer",
+        "at": "ratatui/tests/terminal.rs:9"
+      },
+      {
+        "module": "ratatui",
+        "name": "prerendered_background_is_kept_under_unstyled_text",
+        "at": "ratatui/tests/text_style.rs:20"
+      },
+      {
+        "module": "ratatui",
+        "name": "widgets_barchart_not_full_below_max_value",
+        "at": "ratatui/tests/widgets_barchart.rs:9"
+      },
+      {
+        "module": "ratatui",
+        "name": "widgets_block_renders",
+        "at": "ratatui/tests/widgets_block.rs:11"
+      },
+      {
+        "module": "ratatui",
+        "name": "days_layout",
+        "at": "ratatui/tests/widgets_calendar.rs:21"
+      },
+      {
+        "module": "ratatui",
+        "name": "widgets_canvas_draw_labels",
+        "at": "ratatui/tests/widgets_canvas.rs:9"
+      },
+      {
+        "module": "ratatui",
+        "name": "widgets_chart_can_render_on_small_areas",
+        "at": "ratatui/tests/widgets_chart.rs:43"
+      },
+      {
+        "module": "ratatui",
+        "name": "widgets_gauge_renders",
+        "at": "ratatui/tests/widgets_gauge.rs:10"
+      },
+      {
+        "module": "ratatui",
+        "name": "list_should_shows_the_length",
+        "at": "ratatui/tests/widgets_list.rs:13"
+      },
+      {
+        "module": "ratatui",
+        "name": "widgets_paragraph_renders_double_width_graphemes",
+        "at": "ratatui/tests/widgets_paragraph.rs:21"
+      },
+      {
+        "module": "ratatui",
+        "name": "widgets_table_column_spacing_can_be_changed",
+        "at": "ratatui/tests/widgets_table.rs:61"
+      },
+      {
+        "module": "ratatui",
+        "name": "widgets_tabs_should_not_panic_on_narrow_areas",
+        "at": "ratatui/tests/widgets_tabs.rs:9"
+      },
+      {
+        "module": "ratatui-calendar",
+        "name": "monthly_keeps_auto_traits",
+        "at": "ratatui-calendar/tests/auto_traits.rs:9"
+      },
+      {
+        "module": "ratatui-core",
+        "name": "inner",
+        "at": "ratatui-core/tests/rect.rs:25"
+      },
+      {
+        "module": "ratatui-macros",
+        "name": "layout_constraints_macro",
+        "at": "ratatui-macros/tests/macros.rs:6"
+      },
+      {
+        "module": "ratatui-macros",
+        "name": "span_formats_styled_content",
+        "at": "ratatui-macros/tests/text_styling.rs:8"
+      },
+      {
+        "module": "ratatui-widgets",
+        "name": "block_backed_widgets_keep_auto_traits",
+        "at": "ratatui-widgets/tests/auto_traits.rs:18"
+      },
+      {
+        "module": "constraints",
+        "name": "apple_terminal_before_build_465_does_not_support_true_color",
+        "at": "examples/apps/constraints/src/main.rs:457"
+      },
+      {
+        "module": "table",
+        "name": "constraint_len_calculator",
+        "at": "examples/apps/table/src/main.rs:354"
+      },
+      {
+        "module": "table-detail-tea",
+        "name": "quit_asks_the_runtime_to_quit",
+        "at": "examples/apps/table-detail-tea/src/main.rs:424"
+      },
+      {
+        "module": "tracing",
+        "name": "should_exit_only_on_q_key_press",
+        "at": "examples/apps/tracing/src/main.rs:112"
+      }
+    ],
+    "benchmark": [
+      {
+        "module": "ratatui",
+        "at": "ratatui/benches/main.rs:21",
+        "declared_in": "ratatui/Cargo.toml:165",
+        "runner": "criterion",
+        "what": "Runs the sixteen benchmark groups of widgets, layout, buffer and text."
+      }
+    ],
+    "worker": [
+      {
+        "module": "async-github",
+        "at": "examples/apps/async-github/src/main.rs:143",
+        "what": "One background task loads the pull requests and writes them into the shared state."
+      },
+      {
+        "module": "demo",
+        "at": "examples/apps/demo/src/termion.rs:72",
+        "what": "Reads the keys and sends them on a channel. Termion only."
+      },
+      {
+        "module": "demo",
+        "at": "examples/apps/demo/src/termion.rs:81",
+        "what": "Sends a tick at the chosen rate. Termion only."
+      },
+      {
+        "module": "inline",
+        "at": "examples/apps/inline/src/main.rs:236",
+        "what": "One thread for each worker, which simulates the downloads that it receives on a channel."
+      },
+      {
+        "module": "table-detail-tea",
+        "at": "examples/apps/table-detail-tea/src/main.rs:378",
+        "what": "Forwards the terminal input to the message loop."
+      },
+      {
+        "module": "table-detail-tea",
+        "at": "examples/apps/table-detail-tea/src/main.rs:390",
+        "what": "Simulates loading the table, then sends the rows as a message."
+      },
+      {
+        "module": "tracing",
+        "at": "examples/apps/tracing/src/main.rs:90",
+        "what": "Writes the log file from a thread of tracing-appender."
+      }
+    ],
+    "scheduled": [
+      {
+        "module": ".",
+        "name": "Daily Checks",
+        "schedule": "30 6 * * *",
+        "at": ".github/workflows/daily.yml:6",
+        "what": "Lints and tests with beta Rust, checks the advisories and keeps one tracking issue for each check."
+      },
+      {
+        "module": ".",
+        "name": "dependabot cargo",
+        "schedule": "weekly",
+        "at": ".github/dependabot.yml:12"
+      },
+      {
+        "module": ".",
+        "name": "dependabot github-actions",
+        "schedule": "weekly",
+        "at": ".github/dependabot.yml:33"
+      }
+    ],
+    "workflow": [
+      {
+        "module": ".",
+        "name": "Continuous Integration",
+        "at": ".github/workflows/ci.yml:1",
+        "triggers": [
+          "workflow_dispatch",
+          "push",
+          "pull_request"
+        ]
+      },
+      {
+        "module": ".",
+        "name": "Release-plz",
+        "at": ".github/workflows/release-plz.yml:1",
+        "triggers": [
+          "push",
+          "workflow_dispatch"
+        ]
+      },
+      {
+        "module": ".",
+        "name": "Daily Checks",
+        "at": ".github/workflows/daily.yml:1",
+        "triggers": [
+          "schedule",
+          "workflow_dispatch"
+        ]
+      },
+      {
+        "module": ".",
+        "name": "Check Dependencies",
+        "at": ".github/workflows/check-dependencies.yml:1",
+        "triggers": [
+          "pull_request"
+        ]
+      },
+      {
+        "module": ".",
+        "name": "Check Pull Requests",
+        "at": ".github/workflows/check-pr.yml:1",
+        "triggers": [
+          "pull_request_target"
+        ]
+      },
+      {
+        "module": ".",
+        "name": "Check Semver",
+        "at": ".github/workflows/check-semver.yml:1",
+        "triggers": [
+          "pull_request"
+        ]
+      },
+      {
+        "module": ".",
+        "name": "GitHub Actions Security Analysis with zizmor",
+        "at": ".github/workflows/zizmor.yml:1",
+        "triggers": [
+          "push",
+          "pull_request"
+        ]
       }
     ]
   },
@@ -1425,23 +3530,578 @@
       "to": "Interactive terminal",
       "kind": "terminal input",
       "what": "Polls for input events in the Hello World example."
+    },
+    {
+      "caller": "ratatui-termion/src/lib.rs:267",
+      "at": "ratatui-termion/src/lib.rs:267",
+      "to": "Interactive terminal",
+      "kind": "terminal output",
+      "what": "Writes the changed cells and their colors as one string of escape sequences."
+    },
+    {
+      "caller": "ratatui-termina/src/lib.rs:192",
+      "at": "ratatui-termina/src/lib.rs:192",
+      "to": "Interactive terminal",
+      "kind": "terminal output",
+      "what": "Writes the changed cells and their attributes as one string of escape sequences."
+    },
+    {
+      "caller": "ratatui-termwiz/src/lib.rs:309",
+      "at": "ratatui-termwiz/src/lib.rs:309",
+      "to": "Interactive terminal",
+      "kind": "terminal output",
+      "what": "Sends the changes collected in the Termwiz buffer to the terminal."
+    },
+    {
+      "caller": "ratatui/src/init.rs:467",
+      "at": "ratatui/src/init.rs:467",
+      "to": "Interactive terminal",
+      "kind": "terminal mode",
+      "what": "Turns raw mode on before the alternate screen opens."
+    },
+    {
+      "caller": "ratatui/src/init.rs:626",
+      "at": "ratatui/src/init.rs:626",
+      "to": "Interactive terminal",
+      "kind": "terminal mode",
+      "what": "Leaves the alternate screen, after raw mode was turned off."
+    },
+    {
+      "caller": "ratatui-crossterm/src/lib.rs:313",
+      "at": "ratatui-crossterm/src/lib.rs:313",
+      "to": "Interactive terminal",
+      "kind": "terminal query",
+      "what": "Asks the terminal for the cursor position."
+    },
+    {
+      "caller": "ratatui-termion/src/lib.rs:201",
+      "at": "ratatui-termion/src/lib.rs:201",
+      "to": "Interactive terminal",
+      "kind": "terminal query",
+      "what": "Asks the terminal for the cursor position."
+    },
+    {
+      "caller": "ratatui-termina/src/lib.rs:211",
+      "at": "ratatui-termina/src/lib.rs:211",
+      "to": "Interactive terminal",
+      "kind": "terminal query",
+      "what": "Waits for the answer to the request of the cursor position."
+    },
+    {
+      "caller": "ratatui-termwiz/src/lib.rs:127",
+      "at": "ratatui-termwiz/src/lib.rs:127",
+      "to": "Interactive terminal",
+      "kind": "terminal mode",
+      "what": "Opens the system terminal. The next two lines set raw mode and enter the alternate screen."
+    },
+    {
+      "caller": "examples/apps/async-github/src/main.rs:76",
+      "at": "examples/apps/async-github/src/main.rs:76",
+      "to": "Interactive terminal",
+      "kind": "terminal input",
+      "what": "Waits for the next event of the asynchronous stream."
+    },
+    {
+      "caller": "examples/apps/demo/src/crossterm.rs:57",
+      "at": "examples/apps/demo/src/crossterm.rs:57",
+      "to": "Interactive terminal",
+      "kind": "terminal input",
+      "what": "Waits for a key until the next tick, with Crossterm."
+    },
+    {
+      "caller": "examples/apps/demo/src/termion.rs:74",
+      "at": "examples/apps/demo/src/termion.rs:74",
+      "to": "Interactive terminal",
+      "kind": "terminal input",
+      "what": "Reads the keys in a thread, with Termion."
+    },
+    {
+      "caller": "examples/apps/demo/src/termina.rs:71",
+      "at": "examples/apps/demo/src/termina.rs:71",
+      "to": "Interactive terminal",
+      "kind": "terminal input",
+      "what": "Waits for a key until the next tick, with Termina."
+    },
+    {
+      "caller": "examples/apps/demo/src/termwiz.rs:46",
+      "at": "examples/apps/demo/src/termwiz.rs:46",
+      "to": "Interactive terminal",
+      "kind": "terminal input",
+      "what": "Waits for a key or a resize until the next tick, with Termwiz."
+    },
+    {
+      "caller": "examples/apps/mouse-drawing/src/main.rs:41",
+      "at": "examples/apps/mouse-drawing/src/main.rs:41",
+      "to": "Interactive terminal",
+      "kind": "terminal mode",
+      "what": "Asks the terminal for mouse events."
+    },
+    {
+      "caller": "examples/concepts/state/src/lib.rs:5",
+      "at": "examples/concepts/state/src/lib.rs:5",
+      "to": "Interactive terminal",
+      "kind": "terminal input",
+      "what": "Reads the exit key for the eleven programs of the crate."
+    },
+    {
+      "caller": "examples/apps/async-github/src/main.rs:150",
+      "at": "examples/apps/async-github/src/main.rs:150",
+      "to": "GitHub",
+      "kind": "http",
+      "method": "GET",
+      "path": "/repos/{owner}/{repo}/pulls",
+      "client": "octocrab",
+      "what": "Lists the pull requests of ratatui/ratatui, last updated first, once at the start."
+    },
+    {
+      "caller": ".github/workflows/release-plz.yml:40",
+      "at": ".github/workflows/release-plz.yml:40",
+      "to": "crates.io",
+      "kind": "registry",
+      "what": "release-plz publishes the crates whose version is not in the registry."
+    },
+    {
+      "caller": ".github/workflows/release-plz.yml:35",
+      "at": ".github/workflows/release-plz.yml:35",
+      "to": "crates.io",
+      "kind": "token exchange",
+      "what": "Exchanges the identity token of the workflow for a short-lived registry token."
+    },
+    {
+      "caller": ".github/workflows/release-plz.yml:40",
+      "at": ".github/workflows/release-plz.yml:40",
+      "to": "GitHub",
+      "kind": "http",
+      "what": "release-plz creates the tags and the releases."
+    },
+    {
+      "caller": ".github/workflows/release-plz.yml:70",
+      "at": ".github/workflows/release-plz.yml:70",
+      "to": "GitHub",
+      "kind": "http",
+      "what": "release-plz opens or updates the pull request with the new versions and the changelog. Manual runs only."
+    },
+    {
+      "caller": ".github/workflows/check-semver.yml:22",
+      "at": ".github/workflows/check-semver.yml:22",
+      "to": "crates.io",
+      "kind": "registry",
+      "what": "The cargo-semver-checks action looks for breaking changes of the public API on pull requests. The workflow names no version to compare with."
+    },
+    {
+      "caller": ".github/workflows/ci.yml:135",
+      "at": ".github/workflows/ci.yml:135",
+      "to": "Codecov",
+      "kind": "coverage upload",
+      "what": "Uploads the coverage report of the xtask coverage command."
+    },
+    {
+      "caller": ".github/workflows/check-pr.yml:27",
+      "at": ".github/workflows/check-pr.yml:27",
+      "to": "GitHub",
+      "kind": "http",
+      "what": "Checks the title of the pull request."
+    },
+    {
+      "caller": ".github/workflows/check-pr.yml:32",
+      "at": ".github/workflows/check-pr.yml:32",
+      "to": "GitHub",
+      "kind": "http",
+      "what": "Writes a comment when the title breaks the rule. The next step deletes it."
+    },
+    {
+      "caller": ".github/workflows/check-pr.yml:77",
+      "at": ".github/workflows/check-pr.yml:77",
+      "to": "GitHub",
+      "kind": "http",
+      "method": "POST",
+      "what": "Adds the breaking change label to the pull request."
+    },
+    {
+      "caller": ".github/workflows/daily.yml:79",
+      "at": ".github/workflows/daily.yml:79",
+      "to": "GitHub",
+      "kind": "command line",
+      "what": "Looks for the open tracking issue of a daily check."
+    },
+    {
+      "caller": ".github/workflows/daily.yml:82",
+      "at": ".github/workflows/daily.yml:82",
+      "to": "GitHub",
+      "kind": "command line",
+      "what": "Closes the tracking issue when the check passes again."
+    },
+    {
+      "caller": ".github/workflows/daily.yml:84",
+      "at": ".github/workflows/daily.yml:84",
+      "to": "GitHub",
+      "kind": "command line",
+      "what": "Updates the tracking issue with the latest failed run."
+    },
+    {
+      "caller": ".github/workflows/daily.yml:86",
+      "at": ".github/workflows/daily.yml:86",
+      "to": "GitHub",
+      "kind": "command line",
+      "what": "Opens a tracking issue for a failed daily check."
+    },
+    {
+      "caller": ".github/workflows/zizmor.yml:26",
+      "at": ".github/workflows/zizmor.yml:26",
+      "to": "GitHub",
+      "kind": "http",
+      "what": "The zizmor action checks the workflows and may write security events."
+    },
+    {
+      "caller": "examples/vhs/generate.bash:43",
+      "at": "examples/vhs/generate.bash:43",
+      "to": "GitHub",
+      "kind": "command line",
+      "what": "Opens the pull request with the new recordings."
+    },
+    {
+      "caller": ".github/workflows/check-dependencies.yml:43",
+      "at": ".github/workflows/check-dependencies.yml:43",
+      "to": "RustSec Advisory Database",
+      "kind": "advisories",
+      "what": "Checks the locked crates for advisories on pull requests that change the dependencies."
+    },
+    {
+      "caller": ".github/workflows/daily.yml:45",
+      "at": ".github/workflows/daily.yml:45",
+      "to": "RustSec Advisory Database",
+      "kind": "advisories",
+      "what": "Checks the locked crates for advisories every day."
+    },
+    {
+      "caller": "xtask/src/main.rs:78",
+      "at": "xtask/src/main.rs:78",
+      "to": "Local cargo and maintenance commands",
+      "kind": "process",
+      "what": "Runs a cargo subcommand with the current toolchain."
+    },
+    {
+      "caller": "xtask/src/main.rs:86",
+      "at": "xtask/src/main.rs:86",
+      "to": "Local cargo and maintenance commands",
+      "kind": "process",
+      "what": "Runs cargo with the nightly toolchain, for formatting, documentation and unused dependencies."
+    },
+    {
+      "caller": "xtask/src/commands/check.rs:58",
+      "at": "xtask/src/commands/check.rs:58",
+      "to": "Local cargo and maintenance commands",
+      "kind": "process",
+      "what": "Reads the dependency tree of ratatui with cargo tree."
+    },
+    {
+      "caller": "xtask/src/commands/format.rs:37",
+      "at": "xtask/src/commands/format.rs:37",
+      "to": "Local cargo and maintenance commands",
+      "kind": "process",
+      "what": "Formats the TOML files."
+    },
+    {
+      "caller": "xtask/src/commands/typos.rs:19",
+      "at": "xtask/src/commands/typos.rs:19",
+      "to": "Local cargo and maintenance commands",
+      "kind": "process",
+      "what": "Checks the spelling."
+    },
+    {
+      "caller": "xtask/src/commands.rs:152",
+      "at": "xtask/src/commands.rs:152",
+      "to": "Local cargo and maintenance commands",
+      "kind": "process",
+      "what": "Checks the Markdown files."
+    },
+    {
+      "caller": "examples/vhs/generate.bash:33",
+      "at": "examples/vhs/generate.bash:33",
+      "to": "Local cargo and maintenance commands",
+      "kind": "process",
+      "what": "Records each tape of examples/vhs."
     }
   ],
-  "stores": {},
+  "stores": {
+    "tracing_log": {
+      "kind": "filesystem",
+      "declared_in": "examples/apps/tracing/src/main.rs:89",
+      "reads": [
+        "examples/vhs/tracing.tape:11"
+      ],
+      "writes": [
+        "examples/apps/tracing/src/main.rs:90"
+      ],
+      "what": "tracing.log in the current folder, created again at each start of the tracing example."
+    },
+    "coverage_report": {
+      "kind": "filesystem",
+      "declared_in": "xtask/src/commands/coverage.rs:39",
+      "reads": [
+        ".github/workflows/ci.yml:135"
+      ],
+      "writes": [
+        "xtask/src/commands/coverage.rs:38"
+      ],
+      "what": "LCOV report of the coverage command. The Codecov step that follows it in CI names no file and looks for the report by itself."
+    },
+    "layout_cache": {
+      "kind": "memory",
+      "declared_in": "ratatui-core/src/layout/layout.rs:50",
+      "reads": [
+        "ratatui-core/src/layout/layout.rs:793",
+        "ratatui-core/src/layout/layout.rs:809"
+      ],
+      "writes": [
+        "ratatui-core/src/layout/layout.rs:793",
+        "ratatui-core/src/layout/layout.rs:822"
+      ],
+      "what": "LRU cache of computed layouts, one for each thread with std and one behind a critical section without it. Only with the feature layout-cache. Nothing is kept on disk."
+    }
+  },
   "config": [
     {
-      "at": "Cargo.toml:1",
-      "what": "Virtual workspace with explicit default members."
+      "at": "Cargo.toml:4",
+      "what": "The default members leave out xtask and ratatui-termion, which does not compile on Windows."
     },
     {
       "at": ".cargo/config.toml:2",
       "what": "Cargo alias runs the xtask workspace member."
+    },
+    {
+      "at": "ratatui/Cargo.toml:29",
+      "what": "Default features of the main crate: all widgets, Crossterm, layout cache, macros and underline color."
+    },
+    {
+      "at": "ratatui-crossterm/Cargo.toml:34",
+      "what": "Features choose Crossterm 0.28 or 0.29. With both, the backend uses 0.29."
+    },
+    {
+      "at": "ratatui-core/Cargo.toml:46",
+      "what": "Layout cache of the core crate. Without std it needs a critical-section implementation from the program."
+    },
+    {
+      "at": "Cargo.toml:29",
+      "what": "Oldest supported Rust version, which the check job of CI compiles."
+    },
+    {
+      "at": "rust-toolchain.toml:2",
+      "what": "Default toolchain of the checkout."
+    },
+    {
+      "key": "RATATUI_NIGHTLY_TOOLCHAIN",
+      "declared_in": "xtask/src/main.rs:85",
+      "reads": [
+        "xtask/src/main.rs:85"
+      ],
+      "note": "Nightly toolchain of the xtask commands that need one. The default is nightly. CI pins one for the unused dependency check (ci.yml:74)."
+    },
+    {
+      "key": "RUST_LOG",
+      "declared_in": "examples/apps/tracing/src/main.rs:93",
+      "reads": [
+        "examples/apps/tracing/src/main.rs:96"
+      ],
+      "note": "Log filter of the tracing example. The default level is debug. The code reads it through EnvFilter and writes the name only in comments."
+    },
+    {
+      "key": "TERM_PROGRAM",
+      "declared_in": "examples/apps/constraints/src/main.rs:400",
+      "reads": [
+        "examples/apps/constraints/src/main.rs:400",
+        "examples/apps/flex/src/main.rs:605",
+        "examples/apps/gauge/src/main.rs:236"
+      ],
+      "note": "Three examples use it to recognize the macOS Terminal, which may not have true color."
+    },
+    {
+      "key": "TERM_PROGRAM_VERSION",
+      "declared_in": "examples/apps/constraints/src/main.rs:401",
+      "reads": [
+        "examples/apps/constraints/src/main.rs:401",
+        "examples/apps/flex/src/main.rs:607",
+        "examples/apps/gauge/src/main.rs:238"
+      ],
+      "note": "Version of the macOS Terminal, read with TERM_PROGRAM."
+    },
+    {
+      "at": "examples/apps/demo/src/main.rs:38",
+      "what": "Option --tick-rate of the demo, 250 ms by default. Option --unicode turns the Unicode symbols on or off."
+    },
+    {
+      "at": "ratatui-widgets/examples/logo.rs:30",
+      "what": "First argument of the logo example: small or tiny."
+    },
+    {
+      "at": "release-plz.toml:1",
+      "what": "release-plz writes one changelog for the workspace, formatted by cliff.toml, and releases only after a release pull request."
+    },
+    {
+      "at": "cliff.toml:4",
+      "what": "Changelog template of git-cliff, with the links to the commits and pull requests on GitHub."
+    },
+    {
+      "at": "codecov.yml:1",
+      "what": "Codecov ignores the examples and benches and accepts a drop of one percent."
+    },
+    {
+      "at": ".config/deny.toml:3",
+      "what": "Allowed licences and sources of cargo-deny, and one advisory that is ignored."
+    },
+    {
+      "at": "bacon.toml:8",
+      "what": "Jobs of the bacon watcher, which call the xtask commands and zizmor."
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/release-plz.yml:42",
+        ".github/workflows/release-plz.yml:72",
+        ".github/workflows/check-pr.yml:30",
+        ".github/workflows/check-pr.yml:75"
+      ],
+      "reads": [
+        ".github/workflows/release-plz.yml:42",
+        ".github/workflows/release-plz.yml:72",
+        ".github/workflows/check-pr.yml:30",
+        ".github/workflows/check-pr.yml:75"
+      ]
+    },
+    {
+      "key": "CARGO_REGISTRY_TOKEN",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/release-plz.yml:43",
+        ".github/workflows/release-plz.yml:73"
+      ],
+      "reads": [
+        ".github/workflows/release-plz.yml:43",
+        ".github/workflows/release-plz.yml:73"
+      ]
+    },
+    {
+      "key": "CODECOV_TOKEN",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/ci.yml:137"
+      ],
+      "reads": [
+        ".github/workflows/ci.yml:137"
+      ]
+    },
+    {
+      "key": "NO_COLOR",
+      "kind": "environment",
+      "declared_in": [
+        "examples/vhs/modifiers.tape:9"
+      ],
+      "reads": [
+        "examples/vhs/modifiers.tape:9"
+      ]
+    },
+    {
+      "key": "RESULT",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/daily.yml:75"
+      ],
+      "reads": [
+        ".github/workflows/daily.yml:81",
+        ".github/workflows/daily.yml:83",
+        ".github/workflows/daily.yml:85"
+      ]
+    },
+    {
+      "key": "RUN_URL",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/daily.yml:76"
+      ],
+      "reads": [
+        ".github/workflows/daily.yml:82",
+        ".github/workflows/daily.yml:84",
+        ".github/workflows/daily.yml:87"
+      ]
+    },
+    {
+      "key": "TITLE",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/daily.yml:77"
+      ],
+      "reads": [
+        ".github/workflows/daily.yml:79",
+        ".github/workflows/daily.yml:86"
+      ]
+    },
+    {
+      "key": "PR_TITLE",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/check-pr.yml:59"
+      ],
+      "reads": [
+        ".github/workflows/check-pr.yml:66"
+      ]
+    },
+    {
+      "key": "GITHUB_OUTPUT",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/check-pr.yml:67"
+      ],
+      "reads": [
+        ".github/workflows/check-pr.yml:67",
+        ".github/workflows/check-pr.yml:69"
+      ]
+    },
+    {
+      "key": "NEEDS_JSON",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/ci.yml:335"
+      ],
+      "reads": [
+        ".github/workflows/ci.yml:343"
+      ]
+    },
+    {
+      "key": "HAS_FAILED_JOB",
+      "kind": "environment",
+      "declared_in": [
+        ".github/workflows/ci.yml:336"
+      ],
+      "reads": [
+        ".github/workflows/ci.yml:344"
+      ]
     }
   ],
   "gaps": [
     {
-      "what": "Representative Crossterm example",
-      "why": "Ratatui supports other backend crates and rendering examples. The map follows Hello World without imposing one application loop on library consumers."
+      "what": "routes is empty, and no database is among the stores.",
+      "why": "No tracked Rust file opens a listening socket, registers an HTTP handler or connects to a database. The only network client is octocrab in the async-github example."
+    },
+    {
+      "what": "The library entry points are the main functions, traits, widgets, macros and backends, not every public symbol.",
+      "why": "The setters of the widgets, the style and text types, the color palettes and the symbol sets are used through these entries."
+    },
+    {
+      "what": "entry_points names 26 of the 1589 functions marked with #[test] or #[rstest].",
+      "why": "It has the first test of each of the 21 files in the tests folders, the first one of each of the four examples with tests, and the trybuild test. The others are mostly unit tests beside the code: 119 files have tests. Cases of rstest and documentation tests are not counted."
+    },
+    {
+      "what": "external_calls does not list the terminal input of every example.",
+      "why": "59 files of the examples read terminal events. The calls show Hello World, the four backends of the demo, the asynchronous stream and the shared function of the state examples. The others read them with Crossterm, except the example of ratatui-termina, which reads them with Termina."
+    },
+    {
+      "what": "The environment variables that the Termwiz backend reads.",
+      "why": "ratatui-termwiz/src/lib.rs:127 asks termwiz for the capabilities of the terminal. The names are in that crate, which is not in the checkout."
+    },
+    {
+      "what": "Which crates a release publishes, and their tags.",
+      "why": "release-plz compares the versions of the manifests with crates.io when it runs. release-plz.toml names no crate, and the steps of the action are not in the checkout."
     }
   ]
 }

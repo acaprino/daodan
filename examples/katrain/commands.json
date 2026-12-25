@@ -1,0 +1,1398 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "katrain",
+  "commit": "b124f2ad6e08e73948c9faaacd07c0c09b5734e3",
+  "made": "2026-12-25",
+  "commands": [
+    {
+      "unit": "KaTrain",
+      "kind": "prepares",
+      "argv": [
+        "uv",
+        "sync"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "root": ".",
+      "declared_in": "INSTALL.md:123",
+      "has": "uv sync",
+      "from_docs": true,
+      "also_in": [
+        ".github/actions/setup-python-uv/action.yml:32"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "uv",
+            "at": "INSTALL.md:120"
+          }
+        ],
+        "files": [
+          {
+            "name": "uv.lock",
+            "at": "uv.lock:1"
+          }
+        ]
+      },
+      "what": "Creates the virtual environment and installs locked runtime and default dev dependencies from uv.lock.",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "KaTrain",
+      "kind": "prepares",
+      "argv": [
+        "uv",
+        "sync",
+        "--group",
+        "dev"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "root": ".",
+      "declared_in": ".github/actions/setup-python-uv/action.yml:30",
+      "has": "uv sync --group ${{ inputs.sync-groups }}",
+      "evidence": [
+        ".github/workflows/test_and_build.yaml:53",
+        ".github/workflows/test_and_build.yaml:268"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "uv",
+            "at": ".github/actions/setup-python-uv/action.yml:22"
+          }
+        ]
+      },
+      "what": "Installs locked project and dev-group dependencies in CI via the setup-python-uv composite action.",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "KaTrain",
+      "kind": "prepares",
+      "argv": [
+        "pip",
+        "install",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "root": ".",
+      "declared_in": "INSTALL.md:98",
+      "has": "pip install .",
+      "from_docs": true,
+      "also_in": [
+        "INSTALL.md:65"
+      ],
+      "what": "Installs KaTrain and its katrain console script into the active Python environment from the local checkout.",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "KaTrain",
+      "kind": "prepares",
+      "argv": [
+        "pipx",
+        "install",
+        "katrain"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "root": ".",
+      "declared_in": "README.md:64",
+      "has": "pipx install katrain",
+      "from_docs": true,
+      "also_in": [
+        "INSTALL.md:38",
+        "INSTALL.md:85"
+      ],
+      "what": "Installs the published KaTrain release from PyPI in an isolated pipx environment.",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "KaTrain",
+      "kind": "prepares",
+      "argv": [
+        "sudo",
+        "apt-get",
+        "install",
+        "-y",
+        "libmtdev1",
+        "ocl-icd-libopencl1",
+        "xauth",
+        "xclip",
+        "xvfb"
+      ],
+      "platform": "linux",
+      "source": "ci",
+      "grade": "dichiarato",
+      "root": ".",
+      "declared_in": ".github/workflows/test_and_build.yaml:202",
+      "has": "sudo apt-get install -y libmtdev1 ocl-icd-libopencl1 xauth xclip xvfb",
+      "what": "Installs Linux packaging, OpenCL loader, clipboard (xclip) and Xvfb smoke-test system packages on Ubuntu CI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "KaTrain",
+      "kind": "prepares",
+      "argv": [
+        "sudo",
+        "apt-get",
+        "install",
+        "python3-pip",
+        "build-essential",
+        "git",
+        "python3",
+        "python3-dev",
+        "ffmpeg",
+        "libsdl2-dev",
+        "libsdl2-image-dev",
+        "libsdl2-mixer-dev",
+        "libsdl2-ttf-dev",
+        "libportmidi-dev",
+        "libswscale-dev",
+        "libavformat-dev",
+        "libavcodec-dev",
+        "zlib1g-dev",
+        "libgstreamer1.0-0",
+        "gstreamer1.0-plugins-base",
+        "gstreamer1.0-plugins-good",
+        "libpulse-dev",
+        "pkg-config",
+        "libgl-dev",
+        "opencl-headers",
+        "ocl-icd-opencl-dev",
+        "libzip-dev"
+      ],
+      "platform": "linux",
+      "source": "project",
+      "grade": "dichiarato",
+      "root": ".",
+      "declared_in": "INSTALL.md:115",
+      "has": "sudo apt-get install python3-pip build-essential git",
+      "from_docs": true,
+      "what": "Installs Debian/Ubuntu system libraries for building Kivy from source and running KataGo/audio on Linux.",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "KaTrain",
+      "kind": "prepares",
+      "argv": [
+        "sudo",
+        "apt-get",
+        "install",
+        "xclip"
+      ],
+      "platform": "linux",
+      "source": "project",
+      "grade": "dichiarato",
+      "root": ".",
+      "declared_in": "README.md:245",
+      "has": "sudo apt-get install xclip",
+      "from_docs": true,
+      "what": "Installs xclip on Linux to provide the Kivy clipboard/cutbuffer backend.",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "KaTrain",
+      "kind": "prepares",
+      "argv": [
+        "brew",
+        "install",
+        "katago"
+      ],
+      "platform": "macos",
+      "source": "project",
+      "grade": "dichiarato",
+      "root": ".",
+      "declared_in": "INSTALL.md:36",
+      "has": "brew install katago",
+      "from_docs": true,
+      "also_in": [
+        "ENGINE.md:46",
+        "ENGINE.md:53"
+      ],
+      "what": "Installs a Metal-enabled KataGo binary on macOS via Homebrew (required when running from source because no macOS KataGo binary is checked in).",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "KaTrain",
+      "kind": "prepares",
+      "argv": [
+        "brew",
+        "install",
+        "libzip",
+        "ninja",
+        "protobuf",
+        "abseil"
+      ],
+      "platform": "macos",
+      "source": "ci",
+      "grade": "dichiarato",
+      "root": ".",
+      "declared_in": ".github/workflows/test_and_build.yaml:133",
+      "has": "HOMEBREW_NO_AUTO_UPDATE=1 brew install libzip ninja protobuf abseil",
+      "needs": {
+        "env": [
+          {
+            "name": "HOMEBREW_NO_AUTO_UPDATE",
+            "at": ".github/workflows/test_and_build.yaml:133"
+          }
+        ]
+      },
+      "what": "Installs Homebrew C++ build prerequisites for compiling KataGo on macOS CI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "KaTrain",
+      "kind": "prepares",
+      "argv": [
+        "brew",
+        "install",
+        "--build-from-source",
+        "sdl2",
+        "sdl2_image",
+        "sdl2_ttf",
+        "sdl2_mixer"
+      ],
+      "platform": "macos",
+      "source": "ci",
+      "grade": "dichiarato",
+      "root": ".",
+      "declared_in": ".github/workflows/test_and_build.yaml:134",
+      "has": "HOMEBREW_NO_AUTO_UPDATE=1 brew install --build-from-source sdl2 sdl2_image sdl2_ttf sdl2_mixer",
+      "needs": {
+        "env": [
+          {
+            "name": "HOMEBREW_NO_AUTO_UPDATE",
+            "at": ".github/workflows/test_and_build.yaml:134"
+          }
+        ]
+      },
+      "what": "Installs SDL2 libraries from source on macOS CI for Kivy PyInstaller bundling.",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "KaTrain",
+      "kind": "prepares",
+      "argv": [
+        "uvx",
+        "pre-commit",
+        "install"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "root": ".",
+      "declared_in": "CONTRIBUTIONS.md:10",
+      "has": "uvx pre-commit install",
+      "from_docs": true,
+      "configured_in": ".pre-commit-config.yaml:1",
+      "what": "Installs the ruff-pre-commit Git hooks declared in .pre-commit-config.yaml.",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "KaTrain",
+      "kind": "starts",
+      "argv": [
+        "uv",
+        "run",
+        "katrain"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "root": ".",
+      "declared_in": "INSTALL.md:100",
+      "has": "uv run katrain",
+      "from_docs": true,
+      "also_in": [
+        "INSTALL.md:131"
+      ],
+      "configured_in": "pyproject.toml:37",
+      "surface": "desktop",
+      "interface": "KaTrain desktop app",
+      "interactive": true,
+      "port": null,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "sync"
+          ],
+          "declared_in": "INSTALL.md:123"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "uv",
+            "at": "INSTALL.md:100"
+          }
+        ]
+      },
+      "what": "Starts the Kivy KaTrain desktop application from the local checkout using uv and the locked environment.",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "KaTrain",
+      "kind": "starts",
+      "argv": [
+        "katrain"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "root": ".",
+      "declared_in": "pyproject.toml:37",
+      "has": "katrain = \"katrain.__main__:run_app\"",
+      "also_in": [
+        "INSTALL.md:42",
+        "INSTALL.md:66",
+        "INSTALL.md:87",
+        "INSTALL.md:99"
+      ],
+      "surface": "desktop",
+      "interface": "KaTrain desktop app",
+      "interactive": true,
+      "port": null,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pip",
+            "install",
+            "."
+          ],
+          "declared_in": "INSTALL.md:98"
+        }
+      ],
+      "what": "Starts the KaTrain desktop application via the installed console script entry point.",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "KaTrain",
+      "kind": "tests",
+      "argv": [
+        "uv",
+        "run",
+        "pytest",
+        "tests"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "root": ".",
+      "declared_in": ".github/workflows/test_and_build.yaml:56",
+      "has": "uv run pytest tests",
+      "runner": "pytest",
+      "scope": "unit",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "sync",
+            "--group",
+            "dev"
+          ],
+          "declared_in": ".github/actions/setup-python-uv/action.yml:30"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "pytest",
+            "at": "pyproject.toml:43"
+          }
+        ]
+      },
+      "what": "Runs the pytest suite under tests/ across Python 3.11, 3.12 and 3.13; test_ai_strategies skips when CI=true because GitHub runners lack OpenCL.",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "KaTrain",
+      "kind": "tests",
+      "argv": [
+        "xvfb-run",
+        "-a",
+        "timeout",
+        "20s",
+        "dist/KaTrain-${KATRAIN_VERSION}-x86_64.AppImage",
+        "--appimage-extract-and-run"
+      ],
+      "platform": "linux",
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "root": ".",
+      "declared_in": ".github/workflows/test_and_build.yaml:239",
+      "has": "xvfb-run -a timeout 20s \"$APPIMAGE\" --appimage-extract-and-run",
+      "runner": "shell",
+      "scope": "ui",
+      "surface": "desktop",
+      "interface": "KaTrain desktop app",
+      "needs": {
+        "tools": [
+          {
+            "name": "xvfb-run",
+            "at": ".github/workflows/test_and_build.yaml:202"
+          }
+        ],
+        "env": [
+          {
+            "name": "KATRAIN_VERSION",
+            "at": ".github/workflows/test_and_build.yaml:222"
+          },
+          {
+            "name": "HOME",
+            "at": ".github/workflows/test_and_build.yaml:237"
+          }
+        ]
+      },
+      "what": "Smoke-tests the built Linux AppImage under Xvfb for 20s and verifies it stays alive (exit 124) and creates $HOME/.katrain/config.json.",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "KaTrain",
+      "kind": "builds",
+      "argv": [
+        "uv",
+        "build"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "root": ".",
+      "declared_in": ".github/workflows/test_and_build.yaml:62",
+      "has": "uv build",
+      "also_in": [
+        ".github/workflows/test_and_build.yaml:277"
+      ],
+      "configured_in": "pyproject.toml:73",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "sync",
+            "--group",
+            "dev"
+          ],
+          "declared_in": ".github/actions/setup-python-uv/action.yml:30"
+        }
+      ],
+      "what": "Builds the KaTrain source distribution and wheel using Hatchling.",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "KaTrain",
+      "kind": "builds",
+      "argv": [
+        "uv",
+        "run",
+        "pyinstaller",
+        "spec/katrain.spec",
+        "--clean",
+        "--noconfirm"
+      ],
+      "platform": "windows",
+      "source": "ci",
+      "grade": "dichiarato",
+      "root": ".",
+      "declared_in": ".github/workflows/test_and_build.yaml:77",
+      "has": "uv run pyinstaller spec/katrain.spec --clean --noconfirm",
+      "also_in": [
+        ".github/workflows/test_and_build.yaml:156"
+      ],
+      "configured_in": "spec/KaTrain.spec:86",
+      "needs": {
+        "tools": [
+          {
+            "name": "pyinstaller",
+            "at": "pyproject.toml:42"
+          }
+        ],
+        "env": [
+          {
+            "name": "KATRAIN_VERSION",
+            "at": ".github/workflows/test_and_build.yaml:68"
+          },
+          {
+            "name": "KIVY_HEADLESS",
+            "at": ".github/workflows/test_and_build.yaml:153"
+          },
+          {
+            "name": "KIVY_NO_WINDOW",
+            "at": ".github/workflows/test_and_build.yaml:154"
+          },
+          {
+            "name": "KIVY_GL_BACKEND",
+            "at": ".github/workflows/test_and_build.yaml:155"
+          }
+        ]
+      },
+      "what": "Builds Windows KaTrain.exe/DebugKaTrain.exe (and macOS KaTrain.app) bundles with PyInstaller.",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "KaTrain",
+      "kind": "builds",
+      "argv": [
+        "xvfb-run",
+        "-a",
+        "uv",
+        "run",
+        "pyinstaller",
+        "spec/KaTrain.spec",
+        "--clean",
+        "--noconfirm"
+      ],
+      "platform": "linux",
+      "source": "ci",
+      "grade": "dichiarato",
+      "root": ".",
+      "declared_in": ".github/workflows/test_and_build.yaml:209",
+      "has": "xvfb-run -a uv run pyinstaller spec/KaTrain.spec --clean --noconfirm",
+      "configured_in": "spec/KaTrain.spec:86",
+      "needs": {
+        "tools": [
+          {
+            "name": "pyinstaller",
+            "at": "pyproject.toml:42"
+          },
+          {
+            "name": "xvfb-run",
+            "at": ".github/workflows/test_and_build.yaml:202"
+          }
+        ],
+        "env": [
+          {
+            "name": "KIVY_HEADLESS",
+            "at": ".github/workflows/test_and_build.yaml:206"
+          },
+          {
+            "name": "KIVY_NO_WINDOW",
+            "at": ".github/workflows/test_and_build.yaml:207"
+          },
+          {
+            "name": "KIVY_GL_BACKEND",
+            "at": ".github/workflows/test_and_build.yaml:208"
+          }
+        ]
+      },
+      "what": "Builds the Linux PyInstaller bundle dist/KaTrain under Xvfb.",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "KaTrain",
+      "kind": "builds",
+      "argv": [
+        "spec/build_appimage.sh",
+        "${KATRAIN_VERSION}",
+        "./appimagetool"
+      ],
+      "platform": "linux",
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "root": ".",
+      "declared_in": ".github/workflows/test_and_build.yaml:218",
+      "has": "spec/build_appimage.sh \"${{ env.KATRAIN_VERSION }}\" ./appimagetool",
+      "configured_in": "spec/build_appimage.sh:11",
+      "needs": {
+        "env": [
+          {
+            "name": "KATRAIN_VERSION",
+            "at": ".github/workflows/test_and_build.yaml:191"
+          },
+          {
+            "name": "ARCH",
+            "at": "spec/build_appimage.sh:13"
+          },
+          {
+            "name": "APPIMAGE_EXTRACT_AND_RUN",
+            "at": "spec/build_appimage.sh:82"
+          }
+        ]
+      },
+      "what": "Packages dist/KaTrain into dist/KaTrain-<version>-x86_64.AppImage and unpacks the nested KataGo AppImage.",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "KaTrain",
+      "kind": "builds",
+      "argv": [
+        "cmake",
+        "-G",
+        "Ninja",
+        ".",
+        "-DUSE_BACKEND=${BACKEND}",
+        "-DBUILD_DISTRIBUTED=1"
+      ],
+      "platform": "macos",
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "root": ".",
+      "declared_in": ".github/workflows/test_and_build.yaml:141",
+      "has": "cmake -G Ninja . -DUSE_BACKEND=${{ matrix.backend }} -DBUILD_DISTRIBUTED=1",
+      "what": "Configures and builds KataGo (Metal on arm64, OpenCL on x86_64) from upstream source during macOS CI packaging.",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "KaTrain",
+      "kind": "builds",
+      "argv": [
+        "uv",
+        "run",
+        "python",
+        "i18n.py"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "root": ".",
+      "declared_in": ".github/workflows/test_and_build.yaml:271",
+      "has": "uv run python i18n.py",
+      "needs": {
+        "tools": [
+          {
+            "name": "polib",
+            "at": "pyproject.toml:41"
+          }
+        ]
+      },
+      "what": "Validates active locale .po catalogs against Python and .kv keys and compiles .mo catalogs before PyPI publication.",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "KaTrain",
+      "kind": "checks",
+      "argv": [
+        "uv",
+        "run",
+        "python",
+        "i18n.py",
+        "-todo"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "root": ".",
+      "declared_in": ".github/workflows/test_and_build.yaml:59",
+      "has": "uv run python i18n.py -todo",
+      "needs": {
+        "tools": [
+          {
+            "name": "polib",
+            "at": "pyproject.toml:41"
+          }
+        ]
+      },
+      "what": "Checks i18n catalogs for missing keys, duplicate msgids and mismatched format placeholders, prints TODO entries and recompiles .mo files.",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "KaTrain",
+      "kind": "checks",
+      "argv": [
+        "uv",
+        "run",
+        "ruff",
+        "format"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "root": ".",
+      "declared_in": "CONTRIBUTIONS.md:11",
+      "has": "uv run ruff format",
+      "from_docs": true,
+      "configured_in": "pyproject.toml:53",
+      "needs": {
+        "tools": [
+          {
+            "name": "ruff",
+            "at": "pyproject.toml:44"
+          }
+        ]
+      },
+      "what": "Formats Python sources with ruff using line-length 120 and target-version py311.",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "KaTrain",
+      "kind": "checks",
+      "argv": [
+        "uv",
+        "run",
+        "ruff",
+        "check",
+        "--fix"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "root": ".",
+      "declared_in": "CONTRIBUTIONS.md:11",
+      "has": "uv run ruff check --fix",
+      "from_docs": true,
+      "configured_in": "pyproject.toml:58",
+      "needs": {
+        "tools": [
+          {
+            "name": "ruff",
+            "at": "pyproject.toml:44"
+          }
+        ]
+      },
+      "what": "Lints and auto-fixes Python sources with ruff rules E4, E7, E9, F, I and RUF100 (ignoring E402).",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "KaTrain",
+      "kind": "debug",
+      "argv": [
+        "debugkatrain.exe"
+      ],
+      "platform": "windows",
+      "source": "project",
+      "grade": "dichiarato",
+      "root": ".",
+      "declared_in": "ENGINE.md:63",
+      "has": "debugkatrain.exe",
+      "from_docs": true,
+      "surface": "desktop",
+      "interface": "KaTrain desktop app",
+      "interactive": true,
+      "evidence": [
+        "spec/KaTrain.spec:122",
+        ".github/workflows/test_and_build.yaml:91"
+      ],
+      "what": "Console-enabled Windows PyInstaller build included in KaTrain.zip to show startup and KataGo stdout/stderr diagnostics.",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "KaTrain",
+      "kind": "debug",
+      "argv": [
+        "katrain/KataGo/katago"
+      ],
+      "platform": "linux",
+      "source": "project",
+      "grade": "dichiarato",
+      "root": ".",
+      "declared_in": "ENGINE.md:80",
+      "has": "katrain/KataGo/katago",
+      "from_docs": true,
+      "what": "Runs the bundled Linux KataGo binary directly from the checkout to diagnose startup or shared-library errors.",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "KaTrain",
+      "kind": "deploys",
+      "argv": [
+        "uv",
+        "publish",
+        "--verbose"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "root": ".",
+      "declared_in": ".github/workflows/test_and_build.yaml:278",
+      "has": "uv publish --verbose",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "build"
+          ],
+          "declared_in": ".github/workflows/test_and_build.yaml:277"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "UV_PUBLISH_TOKEN",
+            "at": ".github/workflows/test_and_build.yaml:275"
+          }
+        ]
+      },
+      "what": "Publishes built sdist and wheel to PyPI when workflow_dispatch is invoked with publish_pypi=true.",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "KaTrain",
+      "kind": "deploys",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "softprops/action-gh-release@v3",
+        "job": "create-release",
+        "step": 2,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "root": ".",
+      "declared_in": ".github/workflows/test_and_build.yaml:296",
+      "has": "softprops/action-gh-release@v3",
+      "what": "Creates a draft GitHub release v<VERSION> attaching Windows, macOS and Linux artifacts when workflow_dispatch is invoked with create_release=true.",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "KaTrain",
+      "kind": "maintains",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/stale@v8",
+        "job": "stale",
+        "step": 1
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "root": ".",
+      "declared_in": ".github/workflows/stale.yml:13",
+      "has": "actions/stale@v8",
+      "what": "Scheduled daily workflow that marks issues and pull requests stale after 90 days of inactivity and closes them after 30 more days.",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "KaTrain",
+      "kind": "maintains",
+      "argv": [
+        "pipx",
+        "upgrade",
+        "katrain"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "root": ".",
+      "declared_in": "INSTALL.md:44",
+      "has": "pipx upgrade katrain",
+      "from_docs": true,
+      "also_in": [
+        "INSTALL.md:85"
+      ],
+      "what": "Upgrades an installed pipx KaTrain package to the newest PyPI version.",
+      "in_daodan": "not measured"
+    }
+  ],
+  "environment": [
+    {
+      "name": "KCFG_KIVY_LOG_LEVEL",
+      "units": [
+        "KaTrain"
+      ],
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "katrain/__main__.py:7"
+      ],
+      "default_in": "katrain/__main__.py:7",
+      "used_for": [
+        "starts",
+        "debug"
+      ],
+      "set_in": [
+        {
+          "at": "katrain/__main__.py:7",
+          "where": "code",
+          "how": "variable"
+        }
+      ],
+      "what": "Kivy log level read on startup and defaulted to 'warning' before importing Kivy."
+    },
+    {
+      "name": "KIVY_AUDIO",
+      "units": [
+        "KaTrain"
+      ],
+      "secret": false,
+      "required": false,
+      "read_in": null,
+      "default_in": "katrain/__main__.py:11",
+      "used_for": [
+        "starts"
+      ],
+      "set_in": [
+        {
+          "at": "katrain/__main__.py:11",
+          "where": "code",
+          "how": "literal"
+        }
+      ],
+      "what": "Read by Kivy's audio provider loader; setdefault('sdl2,avplayer') on macOS to avoid ffpyplayer SDL2 conflicts."
+    },
+    {
+      "name": "KIVY_IMAGE",
+      "units": [
+        "KaTrain"
+      ],
+      "secret": false,
+      "required": false,
+      "read_in": null,
+      "default_in": "katrain/__main__.py:12",
+      "used_for": [
+        "starts"
+      ],
+      "set_in": [
+        {
+          "at": "katrain/__main__.py:12",
+          "where": "code",
+          "how": "literal"
+        }
+      ],
+      "what": "Read by Kivy's image provider loader; setdefault('tex,imageio,dds,sdl2,pil,gif') on macOS."
+    },
+    {
+      "name": "SSL_CERT_FILE",
+      "units": [
+        "KaTrain"
+      ],
+      "secret": false,
+      "required": false,
+      "read_in": null,
+      "default_in": null,
+      "used_for": [
+        "starts"
+      ],
+      "set_in": [
+        {
+          "at": "katrain/__main__.py:49",
+          "where": "code",
+          "how": "variable"
+        }
+      ],
+      "what": "Read by OpenSSL/Python ssl; in frozen PyInstaller builds where default cafile is None, set to bundled certifi/cacert.pem."
+    },
+    {
+      "name": "PATH",
+      "units": [
+        "KaTrain"
+      ],
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "katrain/core/engine.py:98"
+      ],
+      "default_in": "katrain/core/engine.py:98",
+      "used_for": [
+        "starts"
+      ],
+      "set_in": [],
+      "what": "Searched (alongside /opt/homebrew/bin/) to locate a bare katago executable name when no path is given."
+    },
+    {
+      "name": "CI",
+      "units": [
+        "KaTrain"
+      ],
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "tests/test_ai.py:16"
+      ],
+      "default_in": null,
+      "used_for": [
+        "tests"
+      ],
+      "set_in": [],
+      "what": "Supplied by CI runners; when equal to 'true', skips TestAI.test_ai_strategies because GitHub Actions lacks OpenCL."
+    },
+    {
+      "name": "GITHUB_ACTIONS",
+      "units": [
+        "KaTrain"
+      ],
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "spec/KaTrain.spec:178"
+      ],
+      "default_in": null,
+      "used_for": [
+        "builds"
+      ],
+      "set_in": [],
+      "what": "Supplied by GitHub Actions; skips local Windows PowerShell Authenticode signing in spec/KaTrain.spec when set."
+    },
+    {
+      "name": "KATRAIN_VERSION",
+      "units": [
+        "KaTrain"
+      ],
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "spec/KaTrain.spec:219",
+        ".github/workflows/test_and_build.yaml:103",
+        ".github/workflows/test_and_build.yaml:149",
+        ".github/workflows/test_and_build.yaml:166",
+        ".github/workflows/test_and_build.yaml:218",
+        ".github/workflows/test_and_build.yaml:222"
+      ],
+      "default_in": "spec/KaTrain.spec:219",
+      "used_for": [
+        "builds",
+        "tests",
+        "release"
+      ],
+      "set_in": [
+        {
+          "at": ".github/actions/get-version/action.yml:17",
+          "where": "ci",
+          "how": "variable"
+        },
+        {
+          "at": ".github/workflows/test_and_build.yaml:68",
+          "where": "ci",
+          "how": "reference"
+        },
+        {
+          "at": ".github/workflows/test_and_build.yaml:120",
+          "where": "ci",
+          "how": "reference"
+        },
+        {
+          "at": ".github/workflows/test_and_build.yaml:191",
+          "where": "ci",
+          "how": "reference"
+        }
+      ],
+      "what": "KaTrain version string extracted from katrain.core.constants.VERSION and used to stamp macOS Info.plist and release artifact filenames."
+    },
+    {
+      "name": "KIVY_HEADLESS",
+      "units": [
+        "KaTrain"
+      ],
+      "secret": false,
+      "required": false,
+      "read_in": null,
+      "default_in": null,
+      "used_for": [
+        "builds"
+      ],
+      "set_in": [
+        {
+          "at": "spec/KaTrain.spec:8",
+          "where": "config",
+          "how": "literal"
+        },
+        {
+          "at": ".github/workflows/test_and_build.yaml:153",
+          "where": "ci",
+          "how": "literal"
+        },
+        {
+          "at": ".github/workflows/test_and_build.yaml:206",
+          "where": "ci",
+          "how": "literal"
+        }
+      ],
+      "what": "Read by Kivy during PyInstaller analysis to suppress window initialization."
+    },
+    {
+      "name": "KIVY_NO_WINDOW",
+      "units": [
+        "KaTrain"
+      ],
+      "secret": false,
+      "required": false,
+      "read_in": null,
+      "default_in": null,
+      "used_for": [
+        "builds"
+      ],
+      "set_in": [
+        {
+          "at": "spec/KaTrain.spec:9",
+          "where": "config",
+          "how": "literal"
+        },
+        {
+          "at": ".github/workflows/test_and_build.yaml:154",
+          "where": "ci",
+          "how": "literal"
+        },
+        {
+          "at": ".github/workflows/test_and_build.yaml:207",
+          "where": "ci",
+          "how": "literal"
+        }
+      ],
+      "what": "Read by Kivy during PyInstaller analysis to prevent creating a desktop window."
+    },
+    {
+      "name": "KIVY_GL_BACKEND",
+      "units": [
+        "KaTrain"
+      ],
+      "secret": false,
+      "required": false,
+      "read_in": null,
+      "default_in": null,
+      "used_for": [
+        "builds"
+      ],
+      "set_in": [
+        {
+          "at": "spec/KaTrain.spec:10",
+          "where": "config",
+          "how": "literal"
+        },
+        {
+          "at": ".github/workflows/test_and_build.yaml:155",
+          "where": "ci",
+          "how": "literal"
+        },
+        {
+          "at": ".github/workflows/test_and_build.yaml:208",
+          "where": "ci",
+          "how": "literal"
+        }
+      ],
+      "what": "Read by Kivy during PyInstaller analysis; set to 'mock' so headless runners do not require OpenGL."
+    },
+    {
+      "name": "ARCH",
+      "units": [
+        "KaTrain"
+      ],
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "spec/build_appimage.sh:13",
+        "spec/build_appimage.sh:16",
+        "spec/build_appimage.sh:82"
+      ],
+      "default_in": "spec/build_appimage.sh:13",
+      "used_for": [
+        "builds"
+      ],
+      "set_in": [
+        {
+          "at": "spec/build_appimage.sh:13",
+          "where": "script",
+          "how": "variable"
+        },
+        {
+          "at": "spec/build_appimage.sh:82",
+          "where": "script",
+          "how": "reference"
+        }
+      ],
+      "what": "Target architecture passed to appimagetool and embedded in the AppImage output filename (defaults to x86_64)."
+    },
+    {
+      "name": "APPIMAGE_EXTRACT_AND_RUN",
+      "units": [
+        "KaTrain"
+      ],
+      "secret": false,
+      "required": false,
+      "read_in": null,
+      "default_in": null,
+      "used_for": [
+        "builds"
+      ],
+      "set_in": [
+        {
+          "at": "spec/build_appimage.sh:82",
+          "where": "script",
+          "how": "literal"
+        }
+      ],
+      "what": "Read by appimagetool so it runs without FUSE on CI runners."
+    },
+    {
+      "name": "LD_LIBRARY_PATH_ORIG",
+      "units": [
+        "KaTrain"
+      ],
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "spec/build_appimage.sh:43",
+        "spec/build_appimage.sh:44"
+      ],
+      "default_in": null,
+      "used_for": [
+        "starts"
+      ],
+      "set_in": [],
+      "what": "Preserved by the PyInstaller bootloader and read by the generated AppImage KataGo wrapper script to restore host LD_LIBRARY_PATH."
+    },
+    {
+      "name": "LD_LIBRARY_PATH",
+      "units": [
+        "KaTrain"
+      ],
+      "secret": false,
+      "required": false,
+      "read_in": null,
+      "default_in": null,
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "set_in": [
+        {
+          "at": "spec/build_appimage.sh:44",
+          "where": "script",
+          "how": "reference"
+        },
+        {
+          "at": ".github/workflows/test_and_build.yaml:235",
+          "where": "ci",
+          "how": "variable"
+        }
+      ],
+      "what": "Read by the Linux dynamic linker; restored by the AppImage KataGo wrapper and simulated during the CI AppImage smoke test."
+    },
+    {
+      "name": "HOMEBREW_NO_AUTO_UPDATE",
+      "units": [
+        "KaTrain"
+      ],
+      "secret": false,
+      "required": false,
+      "read_in": null,
+      "default_in": null,
+      "used_for": [
+        "prepares",
+        "builds"
+      ],
+      "set_in": [
+        {
+          "at": ".github/workflows/test_and_build.yaml:133",
+          "where": "ci",
+          "how": "literal"
+        },
+        {
+          "at": ".github/workflows/test_and_build.yaml:134",
+          "where": "ci",
+          "how": "literal"
+        }
+      ],
+      "what": "Read by Homebrew on macOS CI to prevent automatic formula updates during dependency installation."
+    },
+    {
+      "name": "HOME",
+      "units": [
+        "KaTrain"
+      ],
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/test_and_build.yaml:243"
+      ],
+      "default_in": null,
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "set_in": [
+        {
+          "at": ".github/workflows/test_and_build.yaml:237",
+          "where": "ci",
+          "how": "variable"
+        }
+      ],
+      "what": "User home directory expanded by os.path.expanduser('~/.katrain'); isolated to a temporary directory during the Linux AppImage smoke test."
+    },
+    {
+      "name": "UV_PUBLISH_TOKEN",
+      "units": [],
+      "secret": true,
+      "required": true,
+      "read_in": null,
+      "default_in": null,
+      "used_for": [
+        "release"
+      ],
+      "set_in": [
+        {
+          "at": ".github/workflows/test_and_build.yaml:275",
+          "where": "ci",
+          "how": "secret"
+        }
+      ],
+      "what": "Read by uv publish in the publish-pypi CI job; populated from the GitHub Actions secret PYPI_TOKEN."
+    },
+    {
+      "name": "GITHUB_ENV",
+      "units": [],
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/actions/get-version/action.yml:17"
+      ],
+      "default_in": null,
+      "used_for": [
+        "builds"
+      ],
+      "set_in": [],
+      "what": "GitHub Actions runner file where get-version exports KATRAIN_VERSION."
+    },
+    {
+      "name": "GITHUB_OUTPUT",
+      "units": [],
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/actions/get-version/action.yml:16"
+      ],
+      "default_in": null,
+      "used_for": [
+        "builds"
+      ],
+      "set_in": [],
+      "what": "GitHub Actions runner file where get-version writes the version step output."
+    }
+  ],
+  "logins": [
+    {
+      "unit": "KaTrain",
+      "interface": "Settings and dialogs UI",
+      "external": "KataGo distributed training server",
+      "method": "form",
+      "account": {
+        "from": "external",
+        "env": []
+      },
+      "at": "katrain/gui/popups.py:840",
+      "has": "self.katrain.config(\"contribute/username\")",
+      "needed_for": [
+        "Contributing self-play games to katagotraining.org distributed training"
+      ],
+      "what": "Optional katagotraining.org username and password entered in ContributePopup (F9), saved in ~/.katrain/config.json and passed to katago contribute via -override-config; normal play and analysis require no login."
+    }
+  ],
+  "gaps": [
+    {
+      "class": "outside_repository",
+      "unit": "KaTrain",
+      "what": "Graphical display, OpenCL/Metal/CPU runtime and macOS KataGo binary",
+      "why": "Starting KaTrain requires a GUI display (or Xvfb on Linux) and a working KataGo executable; macOS checkouts bundle no KataGo binary and rely on Homebrew or CI compilation from lightvector/KataGo (.github/workflows/test_and_build.yaml:139, ENGINE.md:46)."
+    },
+    {
+      "class": "external_account_required",
+      "unit": "KaTrain",
+      "what": "katagotraining.org account for distributed training contribution",
+      "why": "ContributePopup (katrain/gui/popups.py:840) requires a user-registered username and password on katagotraining.org; no test account or credential is provided in the repository."
+    },
+    {
+      "class": "no_debug",
+      "unit": "KaTrain",
+      "what": "IDE or remote debugger configuration",
+      "why": "No .vscode/launch.json, .idea run configuration or debugpy setup is tracked (.gitignore:9 excludes .idea); diagnostics rely on general/debug_level, debugkatrain.exe on Windows, and optional undeclared yappi profiling on F10/F11 (katrain/__main__.py:829)."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "KaTrain",
+      "what": "PyPI publishing secret and release approval",
+      "why": "Publishing to PyPI uses secrets.PYPI_TOKEN (.github/workflows/test_and_build.yaml:275) and both PyPI publishing and draft GitHub releases require manual workflow_dispatch flags."
+    },
+    {
+      "class": "not_established",
+      "unit": "KaTrain",
+      "what": "Local Windows Authenticode code-signing certificate",
+      "why": "spec/KaTrain.spec:178 runs Set-AuthenticodeSignature using Cert:\\CurrentUser\\My -CodeSigningCert outside GitHub Actions; the signing certificate is machine-local and absent from the repository."
+    }
+  ]
+}

@@ -3,7 +3,7 @@
 import { readFile } from 'node:fs/promises';
 
 const assets = new URL('../../daodan/assets/', import.meta.url);
-export const envelope = JSON.parse(await readFile(new URL('./fixture.json', import.meta.url)));
+const envelope = JSON.parse(await readFile(new URL('./fixture.json', import.meta.url)));
 // The plan of the run, as the server gives it (`plan.json`, under way), and the same plan once every step is done.
 export const plan = JSON.parse(await readFile(new URL('./plan.json', import.meta.url)));
 export const planDone = { ...plan, steps: plan.steps.map(step => ({ ...step, state: 'done',
@@ -26,7 +26,22 @@ envelope.flows.push({ ...envelope.flows[1], ref: 'flow:lungo', label: 'Flusso lu
 
 // What the fixture server does next, so that a test can make a route fail or wait.
 export const engineRequests = [], askRequests = [], stopAskRequests = [], checkRequests = [], selectRequests = [], markRequests = [], commandRequests = [], hostRequests = [], releaseRequests = [];
-export const mode = { graphStatus: 200, premapStatus: 200, premapDelay: 0, linkStatus: 200, checkDelay: 0, selectRefused: '', exportBroken: false, exportDelay: 0, exportBusy: 0, layoutLost: false, pathsBroken: false, pathsClassified: false, marks: false, bigGroup: false, appFlows: false, profiles: false, renamedNode: null, mapRenamed: null, egress: [] };
+export const mode = { graphStatus: 200, premapStatus: 200, premapDelay: 0, linkStatus: 200, checkDelay: 0, selectRefused: '', exportBroken: false, exportDelay: 0, exportBusy: 0, layoutLost: false, pathsBroken: false, pathsClassified: false, marks: false, bigGroup: false, appFlows: false, profiles: false, renamedNode: null, mapRenamed: null, egress: [], findings: { findings: [], gaps: [] }, changesCause: null };
+// What a review keeps, and two commits compared, as `ui_findings` and `commit_changes.py` answer them.
+export const REVIEW = { findings: [
+  { file: 'src/main.ts', line: 3, severity: 'Critical', title: 'Il pagamento si ripete se la risposta si perde', premise: 'charge() non porta una chiave di idempotenza.',
+    trigger: 'La rete cade dopo che il servizio ha incassato.', evidence: 'store.save riceve l’ordine senza chiave.', example: 'Il cliente preme due volte e paga due volte.',
+    fix: 'Passa l’id dell’ordine come chiave di idempotenza.', confidence: 'alta', request: 1 },
+  { file: 'src/lib/util.ts', line: 8, severity: 'Medium', title: 'Il totale arrotonda ogni riga', premise: 'La somma perde i centesimi.', request: 1 },
+  { severity: 'Low', title: 'Manca una prova del rimborso parziale', request: 1 }], gaps: ['server/orders.ts non letto'] };
+const patch = (from, to) => `@@ -1,4 +1,5 @@\n export function charge(order: Order) {\n-  ${from}\n+  ${to}\n+  audit(order.id);\n }\n `;
+const bases = [{ commit: '0'.repeat(40), kind: 'parent', committed_at: null }, { commit: 'b'.repeat(40), kind: 'analysed', committed_at: '2026-12-01T10:00:00+00:00' }];
+const changesOf = base => ({ commit: '1'.repeat(40), base: base ?? bases[0].commit, bases, total: 5, cause: mode.changesCause, files: mode.changesCause ? [] : [
+  { path: 'src/main.ts', status: 'modified', patch: patch('return store.save(order);', 'await store.save(order);') },
+  { path: 'src/lib/util.ts', status: 'renamed', old_path: 'src/util.ts', patch: patch('return total;', 'return round(total);') },
+  { path: 'src/new.ts', status: 'added', patch: '@@ -0,0 +1,2 @@\n+export const VAT = 0.22;\n+export const CURRENCY = \'EUR\';' },
+  { path: 'src/old.ts', status: 'deleted', patch: '@@ -1 +0,0 @@\n-export const VAT = 0.2;' },
+  { path: 'package-lock.json', status: 'modified', patch: '', omitted: 'size' }] });
 export const run = { repository: { owner: 'demo', name: 'shop' }, branch: 'main', commit: '1'.repeat(40), run_id: 'demo' };
 const passive = { coverage: 'complete', counts: { Medium: 1 }, alert_without_entry: 0 };
 const alerts = [{ name: 'Anti-clickjacking Header', rule: '10020-1', method: 'GET', risk: 'Medium', url: '/' }];
@@ -322,6 +337,11 @@ function mapFlowDetail(id, openIds, profile = null) {
     },
   ].filter(step => !profile || step.profile === profile) : [];
   const steps = [...baseSteps, ...profileSteps].map((step, index) => ({ ...step, n: index + 1 }));
+  // One flow whose succession was read: its first step leads to the second only when an order is unpaid.
+  if (reconcile) {
+    steps[0].next = [{ to: 2, when: 'the order is unpaid', site: 'server/jobs.ts:7' }];
+    steps[1].next = [];
+  }
   return {
     flow: found.ref,
     entry: seen(found.entry),
@@ -396,8 +416,20 @@ export const respond = async route => {
     const kept = body.action === 'set' ? [{ ...body.command, by: 'user', grade: 'confermato' }] : [];
     return route.fulfill({ json: { ...fresh, commands: kept } });
   }
+  // A file of a start is kept, or forgotten: the plan that comes back says which files the person supplied.
+  if (path.startsWith('/api/app/start-file')) {
+    const saved = !path.endsWith('/remove'), held = JSON.parse(JSON.stringify(fresh));
+    for (const { alternatives = [] } of held.run.plan.actions) for (const { files = [] } of alternatives) for (const file of files) file.saved = saved;
+    return route.fulfill({ json: held });
+  }
+  if (path === '/api/app/foresee') {  // a start whose port nobody says is the one doubt
+    const doubt = { kind: 'process_port', state: 'to_verify', about: 'port', settled_by: 'process_listener' };
+    const starts = route.request().postDataJSON().choices.filter(({ kind }) => kind === 'starts');
+    return route.fulfill({ json: { starts: starts.map(({ root, port, declared_in }) => (port || declared_in.endsWith('.start')
+      ? { root, state: 'ready', reasons: [] } : { root, state: 'to_verify', reasons: [doubt] })) } });
+  }
   if (path === '/api/app/security') {
-    const findings = Array.from({ length: 7 }, (_, index) => ({
+    const findings = Array.from({ length: 20 }, (_, index) => ({
       ecosystem: 'npm', name: 'lib-ciao', version: '20.1.7', id: 'MAL-test-' + index, malware: true,
       sources: {}, kev: {}, epss: {}, evidence: [{ kind: 'locked', path: 'web/package-lock.json' }],
     }));
@@ -425,6 +457,8 @@ export const respond = async route => {
           calls: [{ source: `${file}::charge`, target: 'file:server/store.ts', status: 'observed', evidence: [{ path: file.slice(5), line: 5 }] }] }
       : { file: 'child', symbols: [{ id: 'child::save', name: 'save', lines: [1, 5] }], calls: [] } });
   }
+  if (path === '/api/findings') return route.fulfill({ json: mode.findings });
+  if (path === '/api/app/changes') return route.fulfill({ json: changesOf(url.searchParams.get('base')) });
   if (path === '/api/app/source') {
     const file = url.searchParams.get('file');
     sourceRequests.push(file);
@@ -583,56 +617,6 @@ export const respond = async route => {
           {
             n: 3, parent: 2, source: 'Server', target: 'Server',
             edge: null, edge_reason: 'interno al gruppo chiuso',
-            relation: { source: 'symbol:pay/a.py::charge', target: 'symbol:pay/b.py::record', type: 'chiama', origin: 'diretto', site: 'Server/file1.ts:22' },
-            proof: [{ path: 'Server/file1.ts', line: 22 }],
-          },
-        ],
-        groups: [{
-          id: 'Server', name: 'Pagamenti',
-          entries: [{ step: 1, end: 'symbol:pay/a.py::charge' }],
-          exits: [{ step: 3, end: 'symbol:pay/b.py::record' }],
-        }],
-        to_prove: [{
-          group: 'Server', from: 'Client', to: 'Server',
-          enters: ['symbol:pay/a.py::charge'], leaves: ['symbol:pay/b.py::record'],
-          reason: 'nessun arco interno collega entrata e uscita',
-        }],
-        gaps: [],
-      },
-    });
-  }
-  if (path === '/api/app/flow') {
-    if (!mode.appFlows) return route.fulfill({ json: { flows: [] } });
-    const id = url.searchParams.get('id');
-    if (!id) {
-      return route.fulfill({
-        json: {
-          flows: [{
-            ref: 'flow:checkout', name: 'Pagamento', entry: 'Client', entry_kind: 'azione',
-            site: 'Client/file0.ts:3', complete: true, steps: 3,
-          }],
-        },
-      });
-    }
-    if (id !== 'flow:checkout') return route.fulfill({ status: 400, json: { error: `unknown flow ${id}` } });
-    return route.fulfill({
-      json: {
-        flow: 'flow:checkout',
-        entry: 'Client',
-        complete: true,
-        steps: [
-          {
-            n: 1, parent: null, source: 'Client', target: 'Server', edge: '0',
-            relation: { source: 'symbol:Client/file0.ts::submit', target: 'symbol:pay/a.py::charge', type: 'chiama', origin: 'diretto', site: 'Client/file0.ts:10' },
-            proof: [{ path: 'Client/file0.ts', line: 10 }],
-          },
-          {
-            n: 2, parent: 1, source: 'Client', target: 'Server', edge: '1', condition: 'CARD_ENABLED',
-            relation: { source: 'symbol:Client/file0.ts::pay', target: 'symbol:pay/a.py::charge', type: 'chiama', origin: 'osservato', site: 'Client/file0.ts:3' },
-            proof: [{ path: 'Client/file0.ts', line: 3 }],
-          },
-          {
-            n: 3, parent: 2, source: 'Server', target: 'Server', edge: null, edge_reason: 'interno al gruppo chiuso',
             relation: { source: 'symbol:pay/a.py::charge', target: 'symbol:pay/b.py::record', type: 'chiama', origin: 'diretto', site: 'Server/file1.ts:22' },
             proof: [{ path: 'Server/file1.ts', line: 22 }],
           },

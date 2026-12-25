@@ -153,6 +153,39 @@
           "apps/ui-kit/examples/react/src/main.tsx"
         ]
       }
+    },
+    {
+      "name": null,
+      "kind": "source-tree",
+      "root": "docs",
+      "manifest": "requirements.txt",
+      "source_roots": ["docs"],
+      "depends_on": ["beekeeper-studio"],
+      "config": {
+        "entry_files": ["mkdocs.yml"]
+      }
+    },
+    {
+      "name": null,
+      "kind": "docker-project",
+      "root": "dev/docker_mongodb_kerberos",
+      "manifest": "dev/docker_mongodb_kerberos/docker-compose.yml",
+      "source_roots": ["dev/docker_mongodb_kerberos"],
+      "depends_on": ["beekeeper-studio"],
+      "config": {
+        "entry_files": ["dev/docker_mongodb_kerberos/run.sh", "dev/docker_mongodb_kerberos/tests/entrypoint.sh"]
+      }
+    },
+    {
+      "name": null,
+      "kind": "docker-project",
+      "root": "dev/docker_sqlserver_kerberos",
+      "manifest": "dev/docker_sqlserver_kerberos/docker-compose.yml",
+      "source_roots": ["dev/docker_sqlserver_kerberos"],
+      "depends_on": ["beekeeper-studio"],
+      "config": {
+        "entry_files": ["dev/docker_sqlserver_kerberos/run.sh", "dev/docker_sqlserver_kerberos/tests/entrypoint.sh"]
+      }
     }
   ],
   "workspace": {
@@ -182,16 +215,25 @@
     { "name": "Vitest", "unit": "@beekeeperstudio/ui-kit", "evidence": "apps/ui-kit/vitest.config.js#L1" },
     { "name": "Vite", "unit": "html", "evidence": "apps/ui-kit/examples/html/vite.config.js#L1" },
     { "name": "React", "unit": "react", "evidence": "apps/ui-kit/examples/react/package.json#L14" },
-    { "name": "Vite", "unit": "react", "evidence": "apps/ui-kit/examples/react/vite.config.ts#L1" }
+    { "name": "Vite", "unit": "react", "evidence": "apps/ui-kit/examples/react/vite.config.ts#L1" },
+    { "name": "MkDocs", "unit": "docs", "evidence": "requirements.txt#L1" }
   ],
   "services": [
-    { "name": "Beekeeper Studio Cloud", "kind": "api", "evidence": "apps/studio/src/lib/cloud/CloudClient.ts#L57" },
-    { "name": "GitHub", "kind": "api", "evidence": "apps/studio/src/services/extension/ExtensionRepositoryService.ts#L25" },
+    { "name": "Beekeeper Studio Cloud", "kind": "api", "evidence": "apps/studio/src/lib/cloud/CloudClient.ts#L61" },
+    { "name": "GitHub", "kind": "api", "evidence": "apps/studio/src/services/extension/ExtensionRepositoryService.ts#L166" },
     { "name": "SQLite", "kind": "database", "evidence": "apps/studio/src/common/appdb/Connection.ts#L71" },
-    { "name": "AWS", "kind": "cloud", "evidence": "apps/studio/src/lib/db/authentication/amazon-redshift.ts#L1" },
+    { "name": "AWS", "kind": "cloud", "evidence": "apps/studio/src/lib/db/authentication/amazon-redshift.ts#L139" },
     { "name": "Microsoft Entra ID", "kind": "auth", "evidence": "apps/studio/src/lib/db/authentication/azure.ts#L184" },
-    { "name": "Google BigQuery", "kind": "database", "evidence": "apps/studio/src/lib/db/clients/bigquery.ts#L123" },
-    { "name": "Oracle", "kind": "cdn", "evidence": "apps/studio/src/services/driverDeps/providers/OracleInstantClientProvider.ts#L19" }
+    { "name": "Google BigQuery", "kind": "database", "evidence": "apps/studio/src/lib/db/clients/bigquery.ts#L223" },
+    { "name": "Oracle", "kind": "cdn", "evidence": "apps/studio/src/services/driverDeps/providers/OracleInstantClientProvider.ts#L19" },
+    { "name": "npm", "kind": "registry", "evidence": ".github/workflows/ui-kit-publish.yml#L31" },
+    { "name": "Netlify", "kind": "hosting", "evidence": ".github/workflows/docs-deploy.yml#L34" },
+    { "name": "Cloudflare R2", "kind": "storage", "evidence": ".github/workflows/release-published.yml#L154" },
+    { "name": "Snap Store", "kind": "registry", "evidence": ".github/workflows/release-published.yml#L225" },
+    { "name": "Slack", "kind": "api", "evidence": ".github/scripts/notify_slack.sh#L12" },
+    { "name": "Google Cloud KMS", "kind": "security", "evidence": "apps/studio/build/win/sign.js#L36" },
+    { "name": "Apple notary service", "kind": "security", "evidence": "apps/studio/electron-builder-config.js#L183" },
+    { "name": "AWS CloudFront", "kind": "cdn", "evidence": ".github/workflows/studio-publish.yml#L321" }
   ],
   "needs": {
     "container": true,

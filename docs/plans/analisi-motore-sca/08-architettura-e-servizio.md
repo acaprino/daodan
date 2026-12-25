@@ -116,10 +116,9 @@ catalogo, distribuzione e servizio. Le eccezioni sono elencate con il motivo (§
 
 **Scopo.** Impedire che un malware noto esegua codice nel container prima che il passo 9 lo veda: script
 `preinstall` e `postinstall` di npm, build di sdist Python (`setup.py`, backend PEP 517), `build.rs` e proc-macro di
-Cargo, plugin Gradle e Maven, `extconf.rb` delle gem, script di Composer. L'ADR
-`2026-12-13-run-the-analysis-as-nine-steps-with-one-owner-per-fact.md:72-75` fissa già il principio: «A preventive
-decision must precede the install it protects». La decisione resta stretta: «A possible overlap, a moving tag or an
-ordinary vulnerability cannot justify that refusal».
+Cargo, plugin Gradle e Maven, `extconf.rb` delle gem, script di Composer. Il [controllo preventivo](../../adr/2026-12-19-refuse-known-malicious-releases-through-the-producer-before-dependency-code-runs.md)
+spetta al produttore prima dell'installazione. Il [passo 9](../../adr/2026-12-22-run-independent-checks-within-the-selected-analysis-steps.md) esamina i dati già registrati.
+Una possibile corrispondenza, un tag mobile o una vulnerabilità ordinaria non giustificano da soli un blocco.
 
 **Contratto (D1).**
 

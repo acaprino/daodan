@@ -11,7 +11,7 @@ does not read it? The restore is `corepack pnpm install`, and Corepack reads onl
 `pnpm` in `daodan/core/preparation/node.py`, which picks the pnpm of a restore folder: a Corepack declaration first,
 then an exact `engines.pnpm`, then the lockfile format (`pnpm_lock_version`) through the table `PNPM_LOCKS`. The
 decision is in
-[Choose the pnpm version from Corepack, then `engines`, then the lockfile](../../docs/adr/2026-12-10-choose-the-pnpm-version-from-corepack-then-engines-then-the-lockfile.md);
+[Choose the pnpm version from Corepack, then `engines`, then the lockfile](../../docs/adr/2026-12-23-use-pnpm-declarations-and-keep-lockfile-formats-separate.md);
 the row of `PNPM_LOCKS`, with when it is removed, is in the register of
 [`docs/upstream-gaps.md`](../../docs/upstream-gaps.md).
 
